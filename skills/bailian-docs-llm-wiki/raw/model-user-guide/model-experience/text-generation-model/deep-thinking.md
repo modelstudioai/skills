@@ -251,6 +251,14 @@
 
 混合思考模式，默认开启思考模式：antdigital/Ling-3.1-flash
 
+<a id="xing"></a>
+
+<a id="xing-h4"></a>
+
+#### Xing
+
+混合思考模式，默认开启思考模式：Xing/Xing4.1-Preview
+
 <a id="快速开始"></a>
 
 <a id="0be77a07d89w8"></a>

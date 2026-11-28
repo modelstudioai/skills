@@ -2,6 +2,10 @@
 
 为语音助手和客服应用接入实时语音对话与工具调用。
 
+> **说明**
+>
+> Qwen-Audio-Live 的旧 WebSocket 路径 `/api-ws/v1/realtime` 仍可使用，但后续不再维护。已使用旧路径的应用请尽快切换到 `/api-ws/v1/live`。
+
 Qwen-Audio-Live 的前台模型负责听取用户语音、提问和回复。遇到需要调用业务接口或进行推理的任务，可以把任务交给应用或后台模型，继续与用户对话。
 
 以查订单为例，查询期间，前台模型仍可以接收用户补充的订单号，并播报查询进展和结果。Client 模式由应用处理任务并回传结果。Responses 模式由百炼调用配置的后台模型处理任务，并将结果交给前台模型。
@@ -65,7 +69,7 @@ from pathlib import Path
 
 from websockets.sync.client import connect
 
-WEBSOCKET_URL = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=qwen-audio-3.1-live"
+WEBSOCKET_URL = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-3.1-live"
 SESSION_MODEL = "qwen-audio-4.0-realtime-preview"
 REPLY_TIMEOUT_SECONDS = 12
 
@@ -163,7 +167,7 @@ python live_quickstart.py input.pcm
 
 两种接入方式都先建立 WebSocket 主连接。您可以用这条连接直接收发音频，也可以另外建立一条 WebRTC 或 AOQ 媒体连接来收发音频。
 
--   **[仅用 WebSocket](../../../../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)**。适合用录音验证接入，或由服务端直接处理音频。音频、字幕和任务事件都走同一条连接。
+-   **[仅用 WebSocket](../../../../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)**。适合用录音验证接入，或由服务端直接处理音频。音频、字幕和任务事件都走同一条连接。 可使用 [C# SDK](../../../../_short/qwen-audio-live-csharp-sdk-8a1102e0ca7de642.md) 或 [Ruby SDK](../../../../_short/qwen-audio-live-ruby-sdk-7edb169c22ea1171.md) 建立这条连接。
     
     ![应用与百炼共用一条 WebSocket 连接收发音频和事件。](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f901d.png)
 -   **WebSocket + WebRTC 或 AOQ**。保留 WebSocket 主连接，用它配置会话、协商媒体连接和发送任务请求。媒体连接就绪后，用它收发音频，同时可从 WebSocket 主连接或媒体连接接收服务端事件。
@@ -420,7 +424,7 @@ from pathlib import Path
 
 from websockets.sync.client import connect
 
-WEBSOCKET_URL = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=qwen-audio-3.1-live"
+WEBSOCKET_URL = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-3.1-live"
 SESSION_MODEL = "qwen-audio-4.0-realtime-preview"
 REPLY_TIMEOUT_SECONDS = 30
 
@@ -562,7 +566,7 @@ import uuid
 
 from websockets.sync.client import connect
 
-WEBSOCKET_URL = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=qwen-audio-3.1-live"
+WEBSOCKET_URL = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-3.1-live"
 SESSION_MODEL = "qwen-audio-4.0-realtime-preview"
 REPLY_TIMEOUT_SECONDS = 30
 
@@ -708,7 +712,7 @@ from pathlib import Path
 
 from websockets.sync.client import connect
 
-WEBSOCKET_URL = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=qwen-audio-3.1-live"
+WEBSOCKET_URL = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-3.1-live"
 SESSION_MODEL = "qwen-audio-4.0-realtime-preview"
 REPLY_TIMEOUT_SECONDS = 30
 

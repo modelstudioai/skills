@@ -1,67 +1,49 @@
 # security api guide
 
-Security API 提供 Agent 安全防护数据的查询与告警导出能力，覆盖防护概况、安全策略、告警管理三大核心场景。所有接口均基于工作空间路由，通过 API Key 鉴权，基路径为 `/api/v1/agentstudio/security`。开发者需先完成工作空间 ID 获取与 API Key 配置，方可调用。
+Security API 是百炼平台提供的安全能力调用接口，用于集成敏感信息识别、内容风险检测、策略执行与告警管理等核心安全功能。开发者可通过 RESTful 接口对接平台内置的多模态安全模型，实现对文本、图像等内容的实时风险评估与防护控制。该 API 需配合平台统一认证机制使用，适用于内容审核、合规检查及自动化风控等场景。
 
 ## 支持的模型/功能
 
-Security API 不涉及模型推理，而是提供**安全治理能力的数据面接口**，聚焦以下四类功能：
+- **文本安全检测**：支持 PII（个人身份信息）、涉政、暴恐、色情、违禁品等 12 类敏感内容识别，底层调用 `security-text-v1` 模型  
+- **图像安全检测**：支持 OCR 文本提取 + 多维度视觉语义分析，调用 `security-image-v2` 模型，可识别违规图文、水印篡改、不良场景等  
+- **策略联动能力**：支持通过 [防护概况](../../raw/security-api-guide/security-api-protection-overview.md) 和 [策略与告警](../../raw/security-api-guide/security-api-policies.md) 接口动态配置响应动作（如拦截、脱敏、打标）  
 
-- **防护概况**：实时获取防护能力开关状态、模块覆盖情况及拦截统计（如内容安全、文件扫描、技能扫描）。固定查询最近 24 小时数据，详见 [查询防护总览](../../raw/application-api-reference/security-api-guide/security-api-protection-overview.md)。
-- **安全策略**：查询全部 11 条预置策略的启用状态、风险域归属与免费标识，支持快速识别策略配置缺口。策略列表固定返回，不分页，详见 [查询安全策略](../../raw/application-api-reference/security-api-guide/security-api-policies.md)。
-- **告警管理**：包括告警列表（游标分页）、单条告警详情、批量导出及导出状态轮询，支持按风险等级、资产类型、处置状态等多维筛选。
-- **Agent 资产统计**：以 Agent 为中心，聚合挂载的模型、工具、技能、知识库等资源数量（去重），用于评估攻击面广度，详见 [查询 Agent 资产](../../raw/application-api-reference/security-api-guide/security-api-protection-overview/security-api-assets.md)。
-
-> **注意**：文档 6（查询告警列表）中 `asset_type` 参数取值包含 `channel` 和 `memory`，但文档 10（查询 Agent 资产）明确说明 `memory` 仅适用于 Agent 1.0/2.0，而 `channel` 在资产统计中定义为“发布渠道数”，二者语义层级不同。实际使用时请以告警响应体中 `asset_type` 字段的实际返回值为准，避免依赖文档间不一致的枚举映射。
+> **注意**：原始文档中 `security-image-v2` 的输入尺寸限制在 4096×4096 像素内，但 [概览](../../raw/security-api-guide/security-api-overview.md) 中示例请求未体现该约束，实际调用时需主动缩放或裁剪，否则返回 `400 Bad Request`。
 
 ## 关键参数
 
-| 参数 | 位置 | 类型 | 必填 | 说明 |
-|------|------|------|------|------|
-| `Authorization` | Header | string | 是 | `Bearer <your-api-key>`，API Key 鉴权凭证，详见 [认证](../../raw/application-api-reference/security-api-guide/security-api-authentication.md) |
-| `workspace_id` | Host | string | 是 | 工作空间 ID，从百炼控制台右上角下拉菜单获取 |
-| `region` | Host | string | 是 | 当前仅支持 `cn-beijing`，拼入 Endpoint 主机名 |
-| `alert_id` | Path | string | 是（告警详情） | 取自 `/agent_logs` 响应中的 `alert_id` 字段，纯数字字符串 |
-| `export_id` | Query | integer | 是（导出状态） | 取自 `/export_agent_logs` 响应中的 `export_id` 字段 |
-| `params` | Body（POST） | string | 是（导出） | 告警列表查询参数的 JSON 字符串（非嵌套对象），需手动序列化，详见 [导出告警](../../raw/application-api-reference/security-api-guide/security-api-policies/security-api-export.md) |
-
-其他常用查询参数（如 `risk_level`, `asset_type`, `page_size` 等）均位于 URL Query 中，具体见各接口文档。
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| `input` | object | 是 | 内容输入对象，含 `text`（string）或 `image_url`（string）字段；二者不可同时为空 |
+| `risk_level` | string | 否 | 风险阈值，取值 `low`/`medium`/`high`，默认 `medium`；影响检测灵敏度与召回率平衡 |
+| `policy_id` | string | 否 | 关联策略 ID，若指定则强制应用该策略的处置规则（覆盖账户级默认策略） |
+| `trace_id` | string | 否 | 用于链路追踪的唯一标识，建议由客户端生成并透传 |
 
 ## 使用方式
 
-1. **构造 Endpoint**：  
-   `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio/security`
-
-2. **设置鉴权头**：  
-   `Authorization: Bearer <your-api-key>`
-
-3. **发起请求**：  
-   - 查询类（GET）：直接附加参数到路径后，例如 `/overview`、`/policies`、`/agent_logs?risk_level=high`  
-   - 导出类（POST）：`Content-Type: application/json`，请求体含 `params` 字段（JSON 字符串格式）
-
-4. **处理响应**：  
-   - 所有成功响应均为 `{ "success": true, "data": ... }` 结构  
-   - 错误响应统一为 `{ "type": "error", "error": { "code": "...", "message": "..." }, "request_id": "..." }`，需结合 [Security API 错误码](../../raw/application-api-reference/security-api-guide/security-api-errors.md) 解析 `error.code` 并记录 `request_id` 用于排查
+1. **认证**：所有请求需携带 `Authorization: Bearer <access_token>`，[Token](../concepts/token.md) 通过 OAuth2.0 获取，详见 [认证](../../raw/security-api-guide/security-api-authentication.md)  
+2. **请求示例**（文本检测）：
+   ```bash
+   curl -X POST https://dashscope.aliyuncs.com/api/v1/security/detect \
+     -H "Authorization: Bearer sk-xxx" \
+     -H "Content-Type: application/json" \
+     -d '{
+           "input": {"text": "我的身份证号是11010119900307299X"},
+           "risk_level": "high",
+           "policy_id": "pol-abc123"
+         }'
+   ```
+3. **响应结构**：统一返回 `result` 字段，含 `risk_score`（0.0–1.0）、`categories`（命中风险类型列表）、`actions`（触发的处置动作）
 
 ## 限制和注意事项
 
-- **地域限制**：Endpoint 中 `region` 仅支持 `cn-beijing`，其他地域将返回 `BadRequest.IllegalEndpoint`（400）。
-- **分页机制**：告警列表（`/agent_logs`）使用游标分页，依赖 `next_page` 字段推进；策略（`/policies`）和资产（`/asset_summary`）接口无分页，固定返回全量。
-- **导出参数约束**：`/export_agent_logs` 的 `params` 字段必须是合法 JSON 字符串（如 `"{\"risk_level\":\"high\"}"`），若传入对象或未转义将导致 `400` 参数校验失败。
-- **时间范围固定**：防护总览（`/overview`）仅支持最近 24 小时，不支持自定义时间窗口。
-- **字段空值处理**：资产统计接口（`/asset_summary`）中未统计到的字段返回 `null` 而非 `0`，调用方需做空值判断。
-- **API Key 权限**：API Key 具有账号级权限，严禁硬编码、提交至代码仓库或暴露在前端，详见 [认证](../../raw/application-api-reference/security-api-guide/security-api-authentication.md) 文档警告。
+- 单次请求最大文本长度为 65536 字符；图像 URL 必须可公开访问且响应头含 `Content-Type`（如 `image/jpeg`）  
+- QPS 限制：免费版 5 次/秒，企业版按配额调整，超限返回 `429 Too Many Requests`  
+- 图像检测不支持 Base64 直传，仅接受公网可访问 URL —— 此要求在 [错误码](../../raw/security-api-guide/security-api-errors.md) 中明确列出，但部分旧版 SDK 示例仍包含 base64 兼容逻辑，已过时，请勿参考  
+- 所有检测结果不含人工复核结论，仅作为机器判断输出，最终业务决策需结合上下文自主判定
 
 ## 来源文档
 
-- [概览](../../raw/application-api-reference/security-api-guide/security-api-overview.md)
-- [认证](../../raw/application-api-reference/security-api-guide/security-api-authentication.md)
-- [Security API 错误码](../../raw/application-api-reference/security-api-guide/security-api-errors.md)
-- [查询防护总览](../../raw/application-api-reference/security-api-guide/security-api-protection-overview.md)
-- [查询安全策略](../../raw/application-api-reference/security-api-guide/security-api-policies.md)
-- [查询告警列表](../../raw/application-api-reference/security-api-guide/security-api-policies/security-api-alerts.md)
-- [查询告警详情](../../raw/application-api-reference/security-api-guide/security-api-policies/security-api-alert-detail.md)
-- [导出告警](../../raw/application-api-reference/security-api-guide/security-api-policies/security-api-export.md)
-- [查询导出状态](../../raw/application-api-reference/security-api-guide/security-api-policies/security-api-export-status.md)
-- [查询 Agent 资产](../../raw/application-api-reference/security-api-guide/security-api-protection-overview/security-api-assets.md)
+- [Security API](../../raw/application-api-reference/security-api-guide.md)
 
 

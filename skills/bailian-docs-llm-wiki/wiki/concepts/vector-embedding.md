@@ -1,43 +1,56 @@
 # 向量嵌入
 
-向量嵌入（Vector Embedding）是将原始非结构化数据（如文本、图像、视频等）映射到高维连续语义空间中的固定长度稠密向量的过程。该向量能表征输入内容的语义本质，使得语义相似的内容在向量空间中距离更近，从而支撑检索、聚类、去重、RAG 等下游任务。
+向量嵌入（Vector Embedding）是将原始非结构化数据（如文本、图像、音频等）映射到高维连续语义空间中的稠密数值向量的过程。该向量保留了原始内容的语义特征，使得语义相似的内容在向量空间中距离更近，从而支撑检索、聚类、去重、RAG 等下游 AI 应用。
 
-## 在百炼平台的不同场景中如何使用
+## 在百炼平台的不同场景中，这个概念如何使用
 
-- **RAG（知识库检索）**：知识库创建或文档导入时，平台自动调用指定嵌入模型（如 `text-embedding-v4` 或 `qwen3.7-text-embedding`）对文档切片进行向量化，并构建向量索引；后续用户查询时，先将问题转为向量，在索引中执行近似最近邻（ANN）搜索召回候选切片。
-- **语义搜索与跨模态检索**：通过 `vector and sort` 功能，可独立调用文本或多模态嵌入模型（如 `qwen3-vl-embedding`），支持文本→图像、图像→文本、图文混合→统一向量等多种输入组合；启用 `enable_fusion=true` 可生成融合向量，实现跨模态语义对齐。
-- **Agent 与记忆库（Memory Library）**：Agent 执行记忆检索（`memory.search`）时，底层调用嵌入模型将用户指令或上下文编码为向量；记忆库 Pro/Lite 版本差异直接影响嵌入后是否触发 Rerank 精排，进而影响召回质量与 [Token](token.md) 消耗。
-- **框架集成（LlamaIndex / Spring AI Alibaba）**：开发者可通过 `EmbeddingClient` 接口直接调用百炼嵌入服务，无需手动封装 HTTP 请求；框架自动处理 `api_key`、`model` 和 endpoint 配置，与原生 API 行为一致。
-- **异步批量预处理**：对海量文档（如百万级 PDF/网页），可使用 `text-embedding-async-v2` 等异步接口提交批处理任务，单次最多支持 100,000 行，每行 ≤2,048 [Token](token.md)，适用于知识库初始化或定期更新。
+- **RAG 与知识库构建**：知识库导入时，系统自动调用指定的嵌入模型（如 `qwen3.7-text-embedding` 或 `text-embedding-v4`）对文档切片进行向量化，并构建向量索引；检索时通过计算查询向量与切片向量的余弦相似度完成语义召回。
+- **多模态检索**：使用 `qwen3-vl-embedding` 等多模态嵌入模型，可对文本+图像/视频混合输入生成统一语义向量（启用 `enable_fusion=true`），支持跨模态语义对齐与联合检索。
+- **框架集成开发**：在 LlamaIndex 或 Spring AI Alibaba 中，通过 `DashScopeEmbedding` 组件直接调用百炼嵌入服务，无缝接入本地 RAG 流程，无需自行管理模型部署与向量存储。
+- **批量预处理任务**：对海量历史文档（如 10 万条日志、产品手册全文）使用异步批处理接口（`text-embedding-async-v2`）离线生成向量，提升知识库初始化效率。
+- **自定义语义搜索应用**：开发者可独立调用 `/embeddings` 接口，为自有业务数据（如商品标题、用户评论、客服对话）生成向量，再结合 FAISS/Chroma 等本地向量库构建轻量级语义搜索服务。
 
 ## 关键参数和配置
 
-| 参数 | 适用模型/场景 | 说明 | 默认值 | 注意事项 |
-|------|----------------|------|--------|----------|
-| `dimensions` | 同步文本嵌入（`qwen3.7-text-embedding`, `text-embedding-v3/v4`） | 指定向量维度（如 `512`, `1024`, `2048`） | `1024` | `v1/v2` 及异步模型不支持；维度越高，表征能力越强，但存储与计算开销增大 |
-| `encoding_format` | 同步文本嵌入 | 返回格式：`float`（原始浮点数组）或 `base64`（Base64 编码字符串） | `float` | 新网关短请求按设置返回；长请求或老网关强制回落为 `float` |
-| `enable_fusion` | 多模态嵌入（`qwen3-vl-embedding`） | 是否将文本、图像、视频等多模态输入融合为单个向量 | `false` | 设为 `true` 时，`input.contents` 中所有模态被联合编码；设为 `false` 则返回各模态独立向量 |
-| `input` | 所有嵌入接口 | 输入内容：支持字符串、字符串数组、文件 URL（如 `https://xxx.png`）或 `contents` 对象数组（多模态） | — | 文本嵌入单行 [Token](token.md) 上限因模型而异（`qwen3.7-text-embedding`: 128k；`text-embedding-v4`: 8,192） |
+| 参数 | 适用模型 | 说明 | 推荐值 |
+|------|----------|------|--------|
+| `model` | 全部 | 必填，指定嵌入模型名称，如 `"qwen3.7-text-embedding"`、`"text-embedding-v4"`、`"qwen3-vl-embedding"` | 生产环境优先选 `qwen3.7-text-embedding`（128K 上下文）或 `text-embedding-v4`（平衡精度与延迟） |
+| `dimensions` | `qwen3.7-text-embedding`, `text-embedding-v3/v4` | 指定向量维度（256–2560），影响存储开销与检索精度；低维适合边缘部署，高维适合高精度语义匹配 | 默认值即可；如需压缩，可设 `1024`（兼容性好）或 `768`（节省 40% 存储） |
+| `encoding_format` | 同步文本嵌入模型 | 返回格式：`"float"`（默认，易调试）、`"base64"`（节省带宽，适合大 batch）；注意老网关强制返回 `float`，长请求可能降级 | 开发阶段用 `float`；生产高吞吐场景可尝试 `base64`（需客户端解码） |
+| `text_type` | 异步文本嵌入（`text-embedding-async-v2`） | 区分 `"document"`（默认，用于知识库切片）或 `"query"`（用于优化查询向量，提升检索 Recall） | 检索任务中，建议对 query 单独标注 `text_type="query"` |
+| `enable_fusion` | `qwen3-vl-embedding` | 是否将多模态输入（文本+图像）融合为单个向量；关闭则返回多个独立向量 | 多模态联合检索必开；仅需单模态向量时可关（但多数场景推荐开启） |
 
-> ⚠️ 提示：  
-> - 免费额度策略按地域和模型独立配置（如 `text-embedding-v4` 在北京/新加坡均无免费额度），请以控制台最新计费页为准；  
-> - 向量维度变更不影响已有索引，但新嵌入必须与索引维度一致，否则检索失败；  
-> - 多模态嵌入需确保输入文件 URL 可公开访问且有效期 ≥10 分钟（推荐使用 OSS 直传 URL）。
+> ⚠️ 注意：  
+> - `multimodal-embedding-v1` 等旧模型固定 1024 维，不支持 `dimensions`；  
+> - `qwen2.5-vl-embedding` 仅支持融合模式，`enable_fusion` 不可配置；  
+> - 所有嵌入接口均要求 `Authorization: Bearer <API-Key>`，且必须指定 `workspace_id` 构造 Endpoint。
 
-## 面向开发者：简洁实用建议
+## 面向开发者，简洁实用
 
-- ✅ **选型优先级**：实时 RAG 场景用 `qwen3.7-text-embedding`（高精度+低延迟）；海量离线处理用 `text-embedding-async-v2`；跨模态需求首选 `qwen3-vl-embedding` + `enable_fusion=true`。  
-- ✅ **性能优化**：对长文本，建议预切分（如按段落/句子）再向量化，避免超 Token 限制；多模态输入避免混入无关模态（如空 `image` 字段），减少冗余计算。  
-- ✅ **成本控制**：`TopK`（初步召回数）直接影响 Rerank 的 Token 消耗，建议从 `20–50` 起调优；异步任务可结合事件总线回调替代轮询，降低 QPS 压力。  
-- ✅ **调试技巧**：使用 `curl` 或 Postman 测试时，先用小样本（单字符串/单图）验证 `200 OK` 和向量长度；生产环境务必显式指定 `model` 和 `dimensions`，避免依赖默认值导致行为漂移。
+- ✅ **快速上手**：用 OpenAI SDK 调用兼容接口，3 行代码完成嵌入：
+  ```python
+  from openai import OpenAI
+  client = OpenAI(base_url="https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1", api_key="sk-xxx")
+  resp = client.embeddings.create(model="qwen3.7-text-embedding", input=["用户投诉响应慢", "客服处理超时"])
+  vectors = [item.embedding for item in resp.data]  # list of lists (n x dim)
+  ```
+
+- ✅ **生产就绪**：  
+  - 单次同步请求最多支持 2048 token 输入（`qwen3.7-text-embedding` 支持 128K，但单条输入仍受此限）；  
+  - 批量任务用异步接口，单文件 ≤200MB、≤100,000 行，支持公开 URL 直接拉取；  
+  - 多模态输入需按 API 文档组织 JSON 结构（如 `{"text": "...", "image_url": "https://..."}`）。
+
+- ✅ **避坑提示**：  
+  - 不同模型的向量不可混用：`text-embedding-v2` 与 `v4` 的向量空间不兼容，重建索引前务必确认模型版本一致；  
+  - 向量维度变更需全量重跑嵌入——知识库创建后无法修改嵌入模型或 `dimensions`；  
+  - 控制台 Playground 中测试嵌入效果时，注意选择“向量检索”而非“关键词检索”，才能验证语义能力。
 
 ## 关联主题页
 
 - [vector and sort](../api/vector-and-sort.md)
 - [rag api](../api/rag-api.md)
-- [agent billing](../guides/agent-billing.md)
+- [knowledge base](../guides/knowledge-base.md)
 - [frameworks](../api/frameworks.md)
-- [more about models](../api/more-about-models.md)
-- [model production](../api/model-production.md)
+- [use cases](../guides/use-cases.md)
 
 

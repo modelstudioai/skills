@@ -151,7 +151,7 @@ AI 通用型节省计划是针对大模型按量付费使用场景设计的折�
 入门型 AI 通用节省计划还需注意以下使用规则：
 
 -   **额度清零**：每月额度按动态月独立发放，当月未使用完的部分自动清零，不累积到下一周期。**包季**套餐（如 27 元抵 60 元）总额度分 3 个月按月发放（每月 20 元），不一次性到账。
--   **退订政策**：一经支付，不支持退订，请在购买前确认档位和需求。
+-   **退订政策**：未参与新客专享活动的订单支持自助退订，可在[资源退订](https://billing-cost.console.aliyun.com/refund/)控制台操作，能否退款及退款金额以页面实际显示为准。参与新客专享活动（首购优惠）购买的订单不支持退款。请在购买前确认档位和需求。
 -   **抵扣范围**：仅支持抵扣阿里直供模型产生的调用费用，**不支持**第三方直供模型（C 类中的三方直供模型），也不支持 `kimi-k3`、`kimi-k3.1-pro`。
 -   **模型限制**：入门型不支持 `kimi-k3`、`kimi-k3.1-pro` 的调用费用抵扣。
 -   **其他 C 类模型**：除上述 2 个模型外，其他阿里直供 C 类模型（DeepSeek、GLM、MiniMax、未在上述排除范围内的 Kimi 等）仍可抵扣，三方直供版本不支持。
@@ -236,7 +236,7 @@ AI 通用型节省计划是针对大模型按量付费使用场景设计的折�
 
 ### 大语言模型推理资源包
 
-<table><tbody><tr><td><strong>订购地址</strong></td><td><p><a href="https://common-buy.aliyun.com/?commodityCode=sfm_llminference_dp_cn#/buy">大语言模型推理资源包 qwen-plus</a></p></td><td><p><a href="https://common-buy.aliyun.com/?commodityCode=sfm_llminference2_dp_cn#/buy">大语言模型推理资源包 qwen-max</a></p></td></tr><tr><td><strong>适用地域</strong></td><td>华北2（北京）</td><td>华北2（北京）</td></tr><tr><td><strong>适用模型</strong></td><td>qwen-plus 及 qwen-plus-latest的实时推理服务（<a href="../model-experience/text-generation-model/deep-thinking.md">非思考模式</a>）</td><td>qwen-max的实时推理服务（<a href="../model-experience/text-generation-model/deep-thinking.md">非思考模式</a>）</td></tr><tr><td><strong>包含输入和输出总Tokens</strong></td><td>1,200万/1.1亿</td><td>1,800万/3,900万/3.9亿/11.7亿/19.5亿</td></tr><tr><td><strong>价格（元）</strong></td><td>11.66/114.4</td><td>57.6/125/1250/3750/6250</td></tr><tr><td><strong>有效期</strong></td><td>自购买日起生效，有效期可选 3 个月、6 个月或 1 年。</td><td>自购买之日起有效期为 1 年。</td></tr><tr><td><strong>使用限制</strong></td><td colspan="2"><ul><li><strong>qwen-plus</strong>、<strong>qwen-plus-latest</strong><ul><li>仅支持抵扣单次请求输入在<code>0&lt;Token≤128K</code>阶梯范围内的实时推理费用（<a href="../model-experience/text-generation-model/deep-thinking.md">非思考模式</a>，包含输入和输出）。</li><li>不支持抵扣的费用包括：<ul><li>单次请求输入在<code>Token&gt;128K</code>阶梯范围产生的费用。</li><li><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>、<a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>、<a href="../model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>、<a href="../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md">模型部署</a>产生的费用。</li></ul></li></ul></li><li><strong>qwen-max</strong><ul><li>仅支持抵扣实时推理产生的费用（<a href="../model-experience/text-generation-model/deep-thinking.md">非思考模式</a>，包含输入和输出），不支持抵扣<a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>、<a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>、<a href="../model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>、<a href="../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md">模型部署</a>产生的费用。</li></ul></li></ul></td></tr></tbody></table>
+<table><tbody><tr><td><strong>订购地址</strong></td><td><p><a href="https://common-buy.aliyun.com/?commodityCode=sfm_llminference_dp_cn#/buy">大语言模型推理资源包 qwen-plus</a></p></td><td><p><a href="https://common-buy.aliyun.com/?commodityCode=sfm_llminference2_dp_cn#/buy">大语言模型推理资源包 qwen-max</a></p></td></tr><tr><td><strong>适用地域</strong></td><td>华北2（北京）</td><td>华北2（北京）</td></tr><tr><td><strong>适用模型</strong></td><td>qwen-plus 及 qwen-plus-latest的实时推理服务（<a href="../model-experience/text-generation-model/deep-thinking.md">非思考模式</a>）</td><td>qwen-max的实时推理服务（<a href="../model-experience/text-generation-model/deep-thinking.md">非思考模式</a>）</td></tr><tr><td><strong>包含输入和输出总Tokens</strong></td><td>1,200万/1.1亿</td><td>1,800万/3,900万/3.9亿/11.7亿/19.5亿</td></tr><tr><td><strong>价格（元）</strong></td><td>11.66/114.4</td><td>57.6/125/1250/3750/6250</td></tr><tr><td><strong>有效期</strong></td><td>自购买日起生效，有效期可选 3 个月、6 个月或 1 年。</td><td>自购买之日起有效期为 1 年。</td></tr><tr><td><strong>使用限制</strong></td><td colspan="2"><ul><li><strong>qwen-plus</strong>、<strong>qwen-plus-latest</strong><ul><li>仅支持抵扣单次请求输入在<code>0&lt;Token≤128K</code>阶梯范围内的实时推理费用（<a href="../model-experience/text-generation-model/deep-thinking.md">非思考模式</a>，包含输入和输出）。</li><li>不支持抵扣的费用包括：<ul><li>单次请求输入在<code>Token&gt;128K</code>阶梯范围产生的费用。</li><li><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>、<a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>、<a href="../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>、<a href="../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md">模型部署</a>产生的费用。</li></ul></li></ul></li><li><strong>qwen-max</strong><ul><li>仅支持抵扣实时推理产生的费用（<a href="../model-experience/text-generation-model/deep-thinking.md">非思考模式</a>，包含输入和输出），不支持抵扣<a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>、<a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>、<a href="../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>、<a href="../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md">模型部署</a>产生的费用。</li></ul></li></ul></td></tr></tbody></table>
 
 <a id="3ba2fdd174s1x"></a>
 
@@ -260,7 +260,7 @@ AI 通用型节省计划是针对大模型按量付费使用场景设计的折�
 -   复购的新实例默认继承原实例的复购配置、抵扣规则、分账标签、抵扣标签、绑定关系。
 -   复购条件触发后，系统将自动择优使用可用优惠券并支付复购订单。请确保账户内有足够的可用余额；若因余额不足等原因导致复购失败，后续用量会按量计费，且充值后不会再触发复购，需要到产品购买页手动完成复购。
 
-**抵扣顺序、退订、查询账单**：请参见[抵扣、退订与账单](savings-plan-and-resource-package.md#h2-common-rules)。如需自助退订大语言模型推理资源包，操作步骤如下：登录**阿里云控制台**，访问[资源退订](https://billing-cost.console.aliyun.com/refund/refund)页面，在列表中找到对应的大语言模型推理资源包，单击**自助退订**按钮完成退订。
+**抵扣顺序、退订、查询账单**：请参见[抵扣、退订与账单](savings-plan-and-resource-package.md#h2-common-rules)。如需自助退订大语言模型推理资源包，操作步骤如下：登录**阿里云控制台**，访问[资源退订](https://billing-cost.console.aliyun.com/refund/)页面，在列表中找到对应的大语言模型推理资源包，点击**自助退订**按钮完成退订。
 
 <a id="抵扣-退订与账单"></a>
 
@@ -298,19 +298,10 @@ AI 通用型节省计划是针对大模型按量付费使用场景设计的折�
 
 ### 退订与退款
 
--   节省计划：自 2026 年 04 月 03 日 10:00:00（UTC+8）起，符合以下条件的节省计划支持自助退订，可在[资源退订](https://billing-cost.console.aliyun.com/refund/refund)控制台中操作：
-    
-    -   未生效的全预付节省计划。
-    -   已生效但未发生任何抵扣的全预付节省计划。
-    
-    若购买的节省计划已发生抵扣，暂不支持退订，详见[公告](https://www.aliyun.com/notice/118142)。已生效并发生过抵扣的节省计划通常不支持退订，只能等待自然到期。入门型 AI 通用节省计划一经支付，不支持退订。
-    
--   资源包：根据[退订规则](https://help.aliyun.com/zh/user-center/cancel-subscription/)，未发生使用的部分，可按未使用额度费用[申请退款](https://billing-cost.console.aliyun.com/refund/refund?commodityType=RESOURCE_PLANS&refundType=NOREASON_REFUND)；已使用的部分则无法退款。退款将原路返回至支付账户，不会退至阿里云账户余额。
-    
+-   节省计划：支持自助退订，可在[资源退订](https://billing-cost.console.aliyun.com/refund/)控制台操作，具体退订规则见[公告](https://www.aliyun.com/notice/118142)。**入门型 AI 通用节省计划参与活动的订单不支持退款。**
+-   资源包：根据[退订规则](https://help.aliyun.com/zh/user-center/cancel-subscription/)，未发生使用的部分，可按未使用额度费用[申请退款](https://billing-cost.console.aliyun.com/refund/?commodityType=RESOURCE_PLANS&refundType=NOREASON_REFUND)；已使用的部分则无法退款。退款将原路返回至支付账户，不会退至阿里云账户余额。
 -   节省计划与资源包均须在**到期前**申请退订；若已过期，将自动失效/作废，无法再申请退订。
-    
 -   若账号下存在**未到期**的节省计划或资源包，无法直接完成账号注销。建议等待节省计划/资源包**自然到期**失效后再申请账号注销；或在符合退订条件时先完成退订操作。
-    
 
 <a id="查询账单"></a>
 
@@ -345,7 +336,7 @@ AI 通用型节省计划是针对大模型按量付费使用场景设计的折�
 常见原因如下：
 
 1.  **模型不匹配**：购买了其他节省计划，但调用的模型不在适用范围内。例如：购买了大语言模型节省计划，却调用了万相系列模型或向量模型（embedding）、排序模型（rerank）。又如：购买了万相模型节省计划，但调用了 wan2.7-r2v 等属于“百炼大模型-万相模型”商品的视频生成模型。可以选择购买 [AI 通用型节省计划](savings-plan-and-resource-package.md#ghoteqo7uv9wa)以实现跨模型抵扣。
-2.  **使用了不支持的功能**：[模型调优](../model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)、[模型部署](../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)费用不在任何节省计划的抵扣范围内；上下文缓存、批量推理、工具调用等仅 AI 通用型节省计划支持抵扣，详见[使用说明](savings-plan-and-resource-package.md#5rzwfh7emp50y)。
+2.  **使用了不支持的功能**：[模型调优](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)、[模型部署](../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)费用不在任何节省计划的抵扣范围内；上下文缓存、批量推理、工具调用等仅 AI 通用型节省计划支持抵扣，详见[使用说明](savings-plan-and-resource-package.md#5rzwfh7emp50y)。
 3.  **免费额度未用完**：免费额度优先抵扣，用尽后才开始抵扣节省计划，见[抵扣顺序](savings-plan-and-resource-package.md#h3-deduction-order)。
 4.  **按分钟出费**：百炼按分钟计费，账单中的计费时间区间精确到分钟（例如 17:20:00–17:25:00），且不与整点对齐。购买节省计划后，自下一分钟产生的用量起开始抵扣，因此购买时刻正在计量的那个分钟区间可能仍按按量付费出账。
 5.  **额度已用完**：节省计划的承诺额度用尽后，超出部分按量付费出账。可在[节省计划总览页面](https://usercenter2.aliyun.com/resource/spn/overview)查看剩余金额，确认额度是否已耗尽。
@@ -388,11 +379,11 @@ AI 通用型节省计划是针对大模型按量付费使用场景设计的折�
 
 ### 节省计划和资源包是否支持退订？
 
--   节省计划：未生效、或已生效但未发生抵扣的全预付节省计划，支持在[资源退订](https://billing-cost.console.aliyun.com/refund/refund)控制台自助退订；已发生抵扣的暂不支持。
--   资源包：未使用的部分可按未使用额度费用[申请退款](https://billing-cost.console.aliyun.com/refund/refund?commodityType=RESOURCE_PLANS&refundType=NOREASON_REFUND)；已使用的部分无法退款。
+-   节省计划：未生效、或已生效但未发生抵扣的全预付节省计划，支持在[资源退订](https://billing-cost.console.aliyun.com/refund/)控制台自助退订；其他已发生抵扣的节省计划暂不支持。入门型 AI 通用节省计划中，参与新客专享活动购买的订单不支持退款，未参与活动的订单支持自助退订。详见[退订与退款](#h3-unsubscribe)。
+-   资源包：未使用的部分可按未使用额度费用[申请退款](https://billing-cost.console.aliyun.com/refund/?commodityType=RESOURCE_PLANS&refundType=NOREASON_REFUND)；已使用的部分无法退款。
 -   两者均须在**到期前**申请，过期后自动失效作废。
 
-完整条件请参见[退订与退款](savings-plan-and-resource-package.md#h3-unsubscribe)。
+完整条件请参见[公告](https://www.aliyun.com/notice/118142)。
 
 <a id="退订节省计划后-关联权益是否受影响"></a>
 

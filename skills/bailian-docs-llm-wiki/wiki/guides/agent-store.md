@@ -1,40 +1,54 @@
 # agent store
 
-agent store 是百炼平台提供的模型能力与工具注册中心，用于统一管理、发现和调用外部模型、协议（如 MCP）及技能（Skill）。它为 Agent 提供标准化的插件接入机制，支持运行时动态加载与组合。开发者可通过配置声明式地绑定能力，无需硬编码集成。
+agent store 是阿里云百炼平台提供的能力中心，用于统一管理智能体可调用的外部工具与能力包，核心包括 MCP（Model Context Protocol）服务和 Skill 两类资源。MCP 服务遵循开源协议，实现大模型与外部系统（如地图、搜索、数据库）的标准对接；Skill 则是面向文件处理等场景的预封装能力包。二者均可在智能体或工作流中一键集成，无需开发者编写底层接口代码。
 
 ## 支持的模型/功能
 
-agent store 当前支持两类核心能力注册：
-- **MCP（Model Context Protocol）服务**：提供标准化上下文交互协议，支持跨模型上下文传递与结构化工具调用，详见 [Store](../../raw/application-user-guide/agent-store.md)；
-- **Skill（技能）**：封装可复用的业务逻辑单元（如查天气、发邮件），支持参数校验、权限控制与版本管理，同样在 [Store](../../raw/application-user-guide/agent-store.md) 中定义其元数据规范。
+- **MCP 服务**：支持两类接入方式：
+  - **广场 MCP**：包括 One Key MCP（如[联网搜索 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-introduction.md)）和需手动开通的第三方 MCP（如 Amap Maps），均通过 MCP 协议暴露工具列表供模型调用。
+  - **自定义 MCP**：支持三种部署方式——使用脚本（npx/uvx）托管开源或自研服务、从 AI 网关导入现有 RESTful API、从阿里云 OpenAPI 导入云产品能力 [自定义 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/custom-mcp.md)。
+- **Skill**：分为官方 Skill（如 xlsx、pdf 处理）和自定义 Skill（ZIP 包上传）。Skill 由平台自动识别触发条件，无需显式工具调用指令，适用于文件解析、数据清洗等任务 [Skill](../../raw/application-user-guide/agent-store/skill/introduction-to-skill.md)。
 
-> **注意**：原始文档未明确列出支持的模型类型（如 Qwen 系列或第三方 LLM），仅聚焦于能力抽象层；实际可用模型需参考 [Model Registry](../../raw/model-registry/index.md)，该文档与 [Store](../../raw/application-user-guide/agent-store.md) 的能力边界存在隐含耦合，建议以 Model Registry 为准。
+> **注意**：文档 7 和文档 8 均指向 Skill，但文档 8 仅为目录页，所有技术细节以文档 7 的 `introduction-to-skill.md` 为准；文档 1 为 MCP 目录页，实际内容应引用其子文档（如文档 2、3、4）。
 
 ## 关键参数
 
-注册或调用 store 中能力时，需配置以下关键字段：
-- `id`：全局唯一标识符，命名需符合 `[a-z0-9\-]{3,64}` 正则；
-- `type`：取值为 `"mcp"` 或 `"skill"`，决定解析器与执行链路；
-- `endpoint`：HTTP 地址（MCP）或函数路径（Skill），必须可被平台内网访问；
-- `schema`：OpenAPI 3.0 或 JSON Schema 格式，用于参数校验与 UI 自动生成。
+- **MCP 鉴权**：统一使用 `DASHSCOPE_API_KEY`，One Key MCP 无需额外密钥；需开通的广场 MCP（如 Amap Maps）可能需补充第三方 API Key（如 `AMAP_MAPS_API_KEY`）。
+- **MCP 部署模式**：
+  - **基础模式**：按调用时长计费（0.000156 元/秒），适合低频调用，有冷启动延迟。
+  - **极速模式**：按部署时长（0.000036 元/秒）+ 调用时长（0.000156 元/秒）双重计费，适合高频、低延迟场景 [模型上下文协议（MCP）](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-introduction.md)。
+- **Skill 触发关键**：`SKILL.md` 中的 `description` 字段直接影响模型调用准确性，需明确输入类型、支持操作、触发关键词及不适用场景。
 
 ## 使用方式
 
-1. **注册能力**：通过控制台「Agent Store」页或 OpenAPI `/v1/agent-store/register` 提交 YAML/JSON 描述文件；
-2. **在 Agent 中引用**：在 `agent.yaml` 的 `tools` 字段中声明 `store://<id>` 协议 URI；
-3. **调试调用**：使用 `bailian-cli tool invoke --store-id <id>` 进行本地验证。
-
-完整流程与示例见 [Store](../../raw/application-user-guide/agent-store.md)。
+- **MCP 集成**：
+  - 在智能体中：最多添加 5 个 MCP 服务，模型根据对话自动选择调用 [官方 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/official-and-third-party-mcp.md)。
+  - 在工作流中：每个 MCP 节点仅绑定一个工具，需手动配置输入参数（如通过大模型节点提取城市名后传给 `maps_weather` 工具）。
+- **Skill 集成**：在智能体配置页的“技能”区域直接添加，模型依据 `description` 自动触发，无需提示词指定工具名。
+- **外部调用**：
+  - CLI：`bl mcp list` 查看服务，`bl mcp call --target <server>.<tool>` 直接调用。
+  - SDK：通过 MCP SDK 连接 Streamable HTTP 地址（如 `https://dashscope.aliyuncs.com/api/v1/mcps/WebSearch/mcp`），配合 [OpenAI 兼容接口](../concepts/openai-compatible-api.md)实现多轮工具调用 [外部调用](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-external-calls.md)。
 
 ## 限制和注意事项
 
-- 单个 store 实例最多注册 200 个能力，超出需联系平台管理员扩容；
-- MCP 服务响应超时默认为 5s，不可覆盖；Skill 执行超时为 30s，可在注册时通过 `timeout_ms` 覆盖（最小 1000ms）；
-- 所有 store 能力均运行于沙箱环境，禁止访问外网（除非显式申请白名单）；
-- 修改已注册能力的 `schema` 可能导致存量 Agent 调用失败，建议遵循语义化版本升级并同步更新引用方。
+- **MCP 限流**：One Key 联网搜索服务限流 15 QPS，主账号与 RAM 子账号共享额度；部分服务（如 Firecrawl）需自行管理服务商 API Key 余额 [MCP 常见问题](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-faq.md)。
+- **网络与安全**：
+  - 自定义 MCP 服务托管于函数计算 FC，无固定出口 IP，访问云数据库需配置 IP 白名单或 VPC 打通。
+  - 敏感数据（如第三方 API Key）在云部署 MCP Server 创建时默认使用 KMS 加密。
+- **兼容性限制**：
+  - MCP 服务**不能访问本地资源**（如本地文件、硬件），仅支持云端可访问的远程服务。
+  - Skill 无法在直接调用千问 API 时接入，仅限智能体/工作流应用内使用。
+- **版本管理**：npx/uvx 部署的自定义 MCP 服务版本更新后需手动重新部署；自定义 Skill 更新需重新上传 ZIP 包。
 
 ## 来源文档
 
-- [Store](../../raw/application-user-guide/agent-store.md)
+- [MCP](../../raw/application-user-guide/agent-store/model-context-protocol.md)
+- [模型上下文协议（MCP）](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-introduction.md)
+- [官方 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/official-and-third-party-mcp.md)
+- [自定义 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/custom-mcp.md)
+- [外部调用](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-external-calls.md)
+- [MCP 常见问题](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-faq.md)
+- [Skill](../../raw/application-user-guide/agent-store/skill/introduction-to-skill.md)
+- [Skill](../../raw/application-user-guide/agent-store/skill.md)
 
 

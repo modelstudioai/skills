@@ -4,15 +4,11 @@
 
 在终端管理阿里云百炼上的智能体应用与工作流：创建、查询、更新、发布、删除、复制，以及管理工作流画布。
 
-> **说明**
->
-> 应用管理相关能力目前仅对中国站（aliyun.com）账号开放。
-
 > **重要**
 >
 > 任意命令追加 `--help` 可查看完整参数说明，例如 `bl flow-agent create --help`。本文命令明细以 bl 2.10.0 为基准核实。
 
-在各功能页也可查看对应用法，见[调用智能体应用](../../../_short/call-single-agent-application-7bb88312c0915edf.md)。
+在各功能页也可查看对应用法，见[调用智能体应用](../../../application-user-guide/bailian-application-calling/call-single-agent-application.md)。
 
 <a id="命令速查"></a>
 

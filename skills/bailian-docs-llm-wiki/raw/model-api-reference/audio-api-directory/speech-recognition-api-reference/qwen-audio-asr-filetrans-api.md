@@ -5,6 +5,7 @@
 -   [Java SDK](../../../_short/qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md)
 -   [Node.js SDK](../../../_short/qwen-audio-asr-filetrans-nodejs-sdk-6457111def74455c.md)
 -   [C# SDK](../../../_short/qwen-audio-asr-filetrans-csharp-sdk-d2fbeeb054bb2c07.md)
+-   [Ruby SDK](../../../_short/qwen-audio-asr-filetrans-ruby-sdk-73b2b99e9b742db3.md)
 -   [Android SDK](../../../_short/qwen-audio-asr-filetrans-android-sdk-a3c0fbd842a710b1.md)
 -   [iOS SDK](../../../_short/qwen-audio-asr-filetrans-ios-sdk-ac5cc79341721cdd.md)
 -   [HarmonyOS SDK](../../../_short/qwen-audio-asr-filetrans-harmonyos-sdk-bca7ed5502ce3fcf.md)

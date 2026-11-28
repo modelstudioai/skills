@@ -1,46 +1,39 @@
 # [overview](overview.md) 1efecd5ed9835b67
 
-Skill API 是百炼平台用于全生命周期管理 Skill（技能）的核心接口，支持自定义 Skill 与官方 Skill 的创建、查询、删除及版本控制。该 API 采用 RESTful 设计，所有操作均基于工作空间隔离，需通过 API Key 认证。详细错误处理机制和响应规范请参考 [Skill API 错误码](../../raw/overview/errors-9f5f81ed72f2a1c6.md)。
+Skill API 是百炼平台用于全生命周期管理 Skill（技能）的核心接口，支持自定义 Skill 与官方 Skill 的创建、查询、删除及版本控制。该 API 采用 RESTful 设计，所有操作均基于工作空间隔离，需通过 API Key 认证。详细错误处理机制和统一响应结构已在 [Skill API 概览](../../raw/application-api-reference/overview-1efecd5ed9835b67.md) 中明确定义。
 
 ## 支持的模型/功能
 
-- **Skill 管理**：创建、获取单个 Skill、分页列出全部 Skill（含 `customer` 和 `official` 来源）、删除自定义 Skill。
-- **版本管理**：为自定义 Skill 上传新版本、分页列出版本、获取指定版本详情、下载 ZIP 包（返回 2 小时有效期预签名 URL）。
-- **状态驱动可见性**：官方 Skill 仅 `active` 状态可见；自定义 Skill 的版本在 `checking` 或 `rejected` 状态下仍可查询（见 [可见性](../../raw/application-api-reference/overview-1efecd5ed9835b67.md)#可见性），但不可调用执行。
-- 所有接口均遵循统一响应结构，详见 [响应结构](../../raw/application-api-reference/overview-1efecd5ed9835b67.md)#响应结构。
+- **Skill 管理**：创建、获取、列出、删除 Skill（仅限自定义 Skill）  
+- **版本管理**：为自定义 Skill 创建、列出、获取指定版本，以及下载 ZIP 包  
+- **可见性控制**：按 `source`（`customer` / `official`）和 `status`（`active` / `checking` / `rejected` / `deleted`）自动过滤返回结果  
+- **元数据支持**：`SkillDTO` 和 `SkillVersionDTO` 包含展示名称、描述、分类、安全扫描状态等字段，详见 [Skill API 概览](../../raw/application-api-reference/overview-1efecd5ed9835b67.md) 中的数据结构定义  
+
+> **注意**：官方 Skill 不支持创建或删除，仅可查询；其 `classification` 和 `meta_info` 字段仅在官方 Skill 中非空，该行为与 [Skill API 概览](../../raw/application-api-reference/overview-1efecd5ed9835b67.md) 的枚举与数据结构说明一致，无矛盾。
 
 ## 关键参数
 
-- **Endpoint 路径变量**：`{workspace_id}` 必须为当前工作空间 ID，格式为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/skills`。
-- **分页参数**（适用于 `/skills` 和 `/skills/{skill_id}/versions`）：
-  - `pageNo`: 整数，最小值 1，默认 1；
-  - `pageSize`: 整数，范围 1–100，默认 20；
-  - `pageNo × pageSize ≤ 10000`，否则返回 400 错误。
-- **枚举字段**：
-  - `status`: `checking` / `active` / `rejected` / `deleted`；
-  - `source`: `customer`（自定义）或 `official`（官方）。
+- **Endpoint 路径变量**：`{workspace_id}` —— 必须从百炼控制台右上角工作空间菜单中复制，不可替换为区域或服务域名  
+- **分页参数**（`GET /skills`, `GET /skills/{id}/versions`）：  
+  - `pageNo`（整数，默认 1，最小 1）  
+  - `pageSize`（整数，默认 20，范围 1–100），且 `pageNo × pageSize ≤ 10000`  
+- **路径参数**：`skill_id`（如 `sk_abc123`）、`version`（如 `1.0`）  
+- **认证头**：`Authorization: Bearer <api_key>`，API Key 需按 [创建 API Key](../../raw/model-api-reference/preparations/get-api-key.md) 流程获取  
 
 ## 使用方式
 
-1. **前置准备**：确保已开通百炼服务，[创建 API Key](../../raw/model-api-reference/preparations/get-api-key.md)，并从[百炼控制台](https://bailian.console.aliyun.com/)复制工作空间 ID。
-2. **认证**：在请求 Header 中携带 `Authorization: Bearer <api_key>`（参见 [认证](../../raw/overview/authentication-26822a11844efd00.md)）。
-3. **调用示例（创建 Skill）**：
-   ```bash
-   curl -X POST "https://<workspace_id>.cn-beijing.maas.aliyuncs.com/api/v1/skills" \
-     -H "Authorization: Bearer <your_api_key>" \
-     -F "file=@skill-package.zip"
-   ```
-4. **解析响应**：始终检查 `success` 字段；失败时 `error_code` 和 `error_msg` 提供定位依据；`request_id` 用于问题排查。
-
-> **注意**：`SkillDTO` 中 `classification` 和 `meta_info` 字段对自定义 Skill 恒为 `null`，但部分旧文档示例中误将其列为可选非空字段——以本 [原文标题](../../raw/application-api-reference/overview-1efecd5ed9835b67.md) 定义为准。
+1. **前置准备**：开通百炼服务，[创建 API Key](../../raw/model-api-reference/preparations/get-api-key.md)，并获取工作空间 ID  
+2. **构造请求 URL**：例如 `https://my-workspace-id.cn-beijing.maas.aliyuncs.com/api/v1/skills`  
+3. **调用接口**：参考 [Skill API 概览](../../raw/application-api-reference/overview-1efecd5ed9835b67.md) 中的接口列表，按方法、路径和参数要求发送请求  
+4. **解析响应**：所有接口统一返回 `success`、`error_code`、`error_msg`、`data` 和 `request_id` 字段，失败时 `data` 为 `null`  
 
 ## 限制和注意事项
 
-- **权限隔离**：仅主账号及所属工作空间内创建的自定义 Skill 可被管理；官方 Skill 仅可读，不可删除或修改版本。
-- **删除行为**：调用 DELETE `/skills/{skill_id}` 将**级联删除该 Skill 下所有版本记录**，且不可恢复。
-- **ZIP 包约束**：上传 Skill ZIP 时，顶层必须包含 `SKILL.md`；文件总大小上限为 50 MB（具体限制见 [创建 Skill](../../raw/overview/overview/create-44cf2cde0a7d9a72.md)）。
-- **安全扫描异步性**：新创建 Skill 或版本初始状态为 `checking`，需等待扫描完成（通常数秒至数分钟）才可能变为 `active` 或 `rejected`；期间调用 `GET /skills/{id}` 返回 `checking`，但 `GET /skills/{id}/versions/{v}` 仍可访问元数据。
-- **可见性校验逻辑**：按 `skill_id` 访问单个资源时（如 `GET /skills/{id}`），若 Skill 不满足可见性规则（例如官方 Skill 为 `rejected`），API 直接返回 404，而非 403 —— 此行为与常规权限模型不同，请务必在客户端做好容错。
+- 自定义 Skill 删除后，其所有版本一并清除，不可恢复  
+- 官方 Skill 的版本仅返回 `active` 状态；而自定义 Skill 的版本列表包含 `checking` 和 `rejected` 状态（用于调试安全扫描问题）  
+- 下载 ZIP 包的 `file_url` 为预签名链接，有效期仅 **2 小时**，需及时使用  
+- `additional_properties.error_info` 仅在版本 `status === "rejected"` 时存在，用于定位安全扫描失败的具体文件与问题  
+- 所有按 `skill_id` 访问的接口（如 `GET /skills/{id}`）均先校验可见性：若不可见，则返回 404（而非 403），行为与 [Skill API 概览](../../raw/application-api-reference/overview-1efecd5ed9835b67.md) 的“可见性”章节完全一致
 
 ## 来源文档
 

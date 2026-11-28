@@ -2,6 +2,8 @@
 
 Bailian.DashScope SDK 客户端类参考，涵盖语音识别、语音合成、实时语音对话与实时翻译的方法、事件、属性及结果对象。
 
+自 1.2.0 起，可使用 `QwenLiveConversation` 调用 `qwen-audio-3.1-live`。参见 [Qwen-Audio-Live C# SDK](../../../_short/qwen-audio-live-csharp-sdk-8a1102e0ca7de642.md)。
+
 <a id="funasrspeechtranscriber"></a>
 
 <a id="fun-asr-speech-transcriber"></a>

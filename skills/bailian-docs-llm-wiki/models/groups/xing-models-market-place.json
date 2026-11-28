@@ -1,0 +1,77 @@
+{
+  "name": "Xing",
+  "description": "由中国电信天翼AI提供的Xing系列大模型的API服务。",
+  "items": [
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Text"
+        ],
+        "request_modality": [
+          "Text"
+        ]
+      },
+      "description": "让大模型从“会回答”升级为“会做事”的任务执行者。总参数 285B，单次激活 17B，基于全国产昇腾算力生态训练，是面向政企知识库、文档处理与数据分析等复杂任务场景深度优化的 Preview 档大模型。原生支持 1M 超长上下文，可高效处理长程 Agent 任务，支持多步骤规划、工具调用与复杂推理链路执行，保障长会话上下文下任务逻辑连贯、执行稳定。",
+      "features": [
+        "function-calling",
+        "structured-outputs",
+        "cache"
+      ],
+      "provider": "xing",
+      "model": "Xing/Xing4.1-Preview",
+      "prices": [
+        {
+          "priceUnit": "每百万tokens",
+          "price": "1.5",
+          "type": "input_token",
+          "priceName": "输入"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "6",
+          "type": "output_token",
+          "priceName": "输出"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "0.03",
+          "type": "input_token_cache",
+          "priceName": "输入（缓存命中）"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 60,
+          "usage_limit": 1000000,
+          "usage_limit_field": "total_tokens",
+          "count_limit": 300,
+          "usage_limit_period": 60,
+          "type": "model-default"
+        }
+      },
+      "priceTimeBands": [],
+      "capabilities": [
+        "TG"
+      ],
+      "modelAlias": "",
+      "versionTag": "MAJOR",
+      "maxOutputTokens": 131072,
+      "latestOnlineAt": "2026-11-27T02:00:00.000+00:00",
+      "contextWindow": 1048576,
+      "maxInputTokens": 917504,
+      "inferenceProvider": "xing",
+      "name": "Xing/Xing4.1-Preview",
+      "category": "Third-party",
+      "samples": {
+        "openai": {
+          "default": {
+            "curl": "curl -N -X POST \"https://[workspace-id].cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions\" \\\n  -H \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"model\": \"Xing/Xing4.1-Preview\",\n    \"messages\": [\n      {\n        \"role\": \"user\",\n        \"content\": \"你是谁\"\n      }\n    ],\n    \"stream\": true,\n    \"stream_options\": {\n      \"include_usage\": true\n    }\n  }'",
+            "python": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    # 如果没有配置环境变量，请用阿里云百炼 API Key 替换：api_key=\"sk-xxx\"\n    api_key=os.getenv(\"DASHSCOPE_API_KEY\"),\n    base_url=\"https://[workspace-id].cn-beijing.maas.aliyuncs.com/compatible-mode/v1\",\n)\n\nmessages = [{\"role\": \"user\", \"content\": \"你是谁\"}]\n\ncompletion = client.chat.completions.create(\n    model=\"Xing/Xing4.1-Preview\",\n    messages=messages,\n    stream=True,\n    stream_options={\"include_usage\": True},\n)\n\nis_answering = False  # 是否进入回复阶段\nprint(\"\\n\" + \"=\" * 20 + \"思考过程\" + \"=\" * 20)\n\nfor chunk in completion:\n    # 包含 usage 的数据块没有 choices\n    if not chunk.choices:\n        if getattr(chunk, \"usage\", None):\n            print(\"\\n\" + \"=\" * 20 + \"Token 用量\" + \"=\" * 20)\n            print(chunk.usage)\n        continue\n\n    delta = chunk.choices[0].delta\n\n    # venti 使用 reasoning_content，tall 使用 reasoning\n    reasoning = getattr(delta, \"reasoning_content\", None)\n    if reasoning is None:\n        reasoning = getattr(delta, \"reasoning\", None)\n\n    if reasoning and not is_answering:\n        print(reasoning, end=\"\", flush=True)\n\n    # 收到 content，开始输出完整回复\n    if getattr(delta, \"content\", None):\n        if not is_answering:\n            print(\"\\n\" + \"=\" * 20 + \"完整回复\" + \"=\" * 20)\n            is_answering = True\n        print(delta.content, end=\"\", flush=True)",
+            "nodejs": "import OpenAI from \"openai\";\n\nconst client = new OpenAI({\n  // 如果没有配置环境变量，请用阿里云百炼 API Key 替换：apiKey: \"sk-xxx\"\n  apiKey: process.env.DASHSCOPE_API_KEY,\n  baseURL: \"https://[workspace-id].cn-beijing.maas.aliyuncs.com/compatible-mode/v1\",\n});\n\nconst messages = [{ role: \"user\", content: \"你是谁\" }];\n\nconst stream = await client.chat.completions.create({\n  model: \"Xing/Xing4.1-Preview\",\n  messages,\n  stream: true,\n  stream_options: { include_usage: true },\n});\n\nlet isAnswering = false; // 是否进入回复阶段\nconsole.log(\"\\n\" + \"=\".repeat(20) + \"思考过程\" + \"=\".repeat(20));\n\nfor await (const chunk of stream) {\n  // 包含 usage 的数据块没有 choices\n  if (!chunk.choices || chunk.choices.length === 0) {\n    if (chunk.usage) {\n      console.log(\"\\n\" + \"=\".repeat(20) + \"Token 用量\" + \"=\".repeat(20));\n      console.log(chunk.usage);\n    }\n    continue;\n  }\n\n  const delta = chunk.choices[0].delta;\n\n  // venti 使用 reasoning_content，tall 使用 reasoning\n  const reasoning = delta.reasoning_content ?? delta.reasoning;\n\n  if (reasoning && !isAnswering) {\n    process.stdout.write(reasoning);\n  }\n\n  // 收到 content，开始输出完整回复\n  if (delta.content) {\n    if (!isAnswering) {\n      console.log(\"\\n\" + \"=\".repeat(20) + \"完整回复\" + \"=\".repeat(20));\n      isAnswering = true;\n    }\n    process.stdout.write(delta.content);\n  }\n}",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions"
+          }
+        }
+      }
+    }
+  ]
+}

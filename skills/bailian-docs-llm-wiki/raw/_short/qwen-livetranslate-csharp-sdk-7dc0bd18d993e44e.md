@@ -12,7 +12,7 @@
 
 ### 安装 SDK
 
-下载 [Bailian.DashScope-1.1.0.zip](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f9000.zip) 并解压。在 C# 项目中使用时，从[本地 NuGet 源安装 SDK](qwen-audio-realtime-csharp-sdk-7c78b8d6a3bc97a4.md#install-sdk)。
+按 [C# SDK 安装说明](../model-api-reference/more-about-models/csharp-speech-sdk/csharp-sdk.md#installation) 下载并安装 SDK。运行随包示例时，使用该版本压缩包中的 `demo/` 目录。
 
 <a id="快速开始"></a>
 

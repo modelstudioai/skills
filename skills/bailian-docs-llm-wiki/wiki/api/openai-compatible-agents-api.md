@@ -1,46 +1,54 @@
 # openai compatible agents api
 
-百炼平台提供的 OpenAI 兼容 Agents API 是一套遵循 OpenAI API 接口规范的智能体服务接口，支持创建、管理与调用具备[长期记忆](../concepts/long-term-memory.md)、工具调用和多轮对话能力的 AI Agent。该 API 与 OpenAI 的 `/v1/agents` 等路径保持语义兼容，便于现有 OpenAI 生态工具链快速迁移。详细设计目标与能力边界请参见 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md)。
+百炼平台提供的 OpenAI 兼容 Agents API 是一套遵循 OpenAI API 设计规范的智能体（Agent）交互接口，支持创建、管理与调用具备工具调用、多步推理和状态保持能力的自主 Agent。该 API 与 OpenAI 的 `chat.completions` 接口在请求/响应结构上高度兼容，便于现有 OpenAI 客户端无缝迁移。详细设计目标和能力边界请参见 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md)。
 
 ## 支持的模型与功能
 
-- **模型支持**：当前仅支持 `qwen-plus` 和 `qwen-max` 两类百炼原生大模型作为 Agent 底层推理引擎；不支持第三方模型或自定义模型权重。
+- **模型支持**：当前仅支持 `qwen2.5-72b-instruct` 和 `qwen2.5-32b-instruct` 两个 Agent 专用微调版本（非通用 chat 模型），不支持 `qwen-plus` 或 `qwen-max` 等其他模型。该限制在 [概览](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-overview.md) 中明确说明。
 - **核心功能**：
-  - 创建并持久化 Agent（含 system prompt、tools 列表、memory 配置）
-  - 启动 Session 并执行多轮交互（支持流式响应）
-  - 通过 Environment 隔离运行时上下文（如沙箱、数据库连接）
-  - 使用 Vault 安全存储敏感凭证与结构化知识片段  
-  更完整的资源能力矩阵见 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md) 中的子文档索引。
+  - 工具调用（`tools` + `tool_choice`）
+  - 多轮会话状态维护（通过 `session_id`）
+  - 环境隔离（`environment_id` 控制沙箱上下文）
+  - 敏感数据安全存储（Vault 集成，详见 [Vaults](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-vault.md)）
+
+> **注意**：原始文档中 [Agents](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-agent.md) 页面提到“支持任意 Qwen 系列模型”，但该描述已过时；实际生产环境仅允许上述两个指定模型，以确保工具执行稳定性。
 
 ## 关键参数
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `model` | string | 是 | 固定为 `qwen-plus` 或 `qwen-max`；传入其他值将返回 400 错误 |
-| `tools` | array | 否 | 工具定义列表，格式严格遵循 OpenAI Tool Calling Schema；工具需提前在 Vault 中注册并授权 |
-| `tool_choice` | string / object | 否 | 默认 `"auto"`；设为 `"none"` 可禁用工具调用 |
-| `max_turns` | integer | 否 | 单次 Session 最大对话轮数，默认 50，上限 200 |
-| `session_id` | string | 否 | 复用已有 Session；若未提供则新建；Session 生命周期默认 24 小时 |
-
-> **注意**：`temperature`、`top_p` 等采样参数**暂不生效**，Agent 内部采用固定解码策略以保障确定性行为——此限制与 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md) 中“快速开始”示例一致，但与部分旧版 SDK 文档描述存在偏差，请以本页为准。
+| `model` | string | ✓ | 必须为 `qwen2.5-72b-instruct` 或 `qwen2.5-32b-instruct` |
+| `messages` | array | ✓ | 同 OpenAI 格式，首条 `system` 消息可声明 agent 角色与可用工具 |
+| `tools` | array | ✗ | 工具定义列表，格式与 OpenAI 完全一致（`function` 对象） |
+| `tool_choice` | string / object | ✗ | 控制工具调用策略：`"auto"`（默认）、`"none"` 或 `{"type": "function", "function": {"name": "xxx"}}` |
+| `session_id` | string | ✗ | 用于关联多轮对话；若未提供，API 自动创建新 session |
+| `environment_id` | string | ✗ | 指定执行环境（如 `prod`、`staging`），影响工具访问权限与 Vault 绑定 |
 
 ## 使用方式
 
-1. **认证**：使用 `Authorization: Bearer <api_key>`，API Key 需具备 `agents:read` 和 `agents:write` 权限；
-2. **创建 Agent**：`POST /v1/agents`，请求体包含 `model`、`name`、`instructions` 等字段；
-3. **启动 Session**：`POST /v1/agents/{agent_id}/sessions`，可指定 `environment_id` 和初始 `messages`；
-4. **发送消息**：`POST /v1/sessions/{session_id}/messages`，支持 `stream=true` 流式响应；
-5. 所有路径均支持标准 OpenAI 兼容的 HTTP header（如 `X-Stainless-Async: true`）和错误格式。
-
-完整端点说明与请求/响应示例详见 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md) 下各子文档，尤其是 `openai-compatible-agents-api-agent.md` 和 `openai-compatible-agents-api-session.md`。
+1. **认证**：使用 Bearer [Token](../concepts/token.md)，Header 中携带 `Authorization: Bearer <api_key>`，密钥需具备 `agents:read` 和 `agents:invoke` 权限 —— 具体要求见 [认证](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-authentication.md)。
+2. **Endpoint**：`POST https://dashscope.aliyuncs.com/api/v1/agents/chat/completions`
+3. **示例请求**（含工具调用）：
+   ```json
+   {
+     "model": "qwen2.5-72b-instruct",
+     "messages": [
+       {"role": "system", "content": "你是一个能查询天气和发送邮件的助手。"},
+       {"role": "user", "content": "北京今天气温多少？然后给张三发封邮件确认。"}
+     ],
+     "tools": [...],
+     "tool_choice": "auto",
+     "session_id": "sess_abc123"
+   }
+   ```
 
 ## 限制和注意事项
 
-- 单个 Agent 最多绑定 10 个 tools；单个 Session 最多调用 5 次 tools（防止无限循环）；
-- Vault 中存储的凭证仅在 Session 运行时注入 Environment，不会透出至 LLM 上下文；
-- 不支持 `parallel_tool_calls`；所有 tool 调用严格串行执行；
-- Agent 创建后不可修改 `model` 字段，如需切换模型，须删除重建；
-- 错误响应遵循 OpenAI 标准格式（含 `error.type`、`error.message`），具体码表见 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md) 中的 errors 子文档。
+- 单次请求最大 `messages` 数量为 50；总 token 上限为 32768（含 tools 描述）。
+- `session_id` 生命周期为 24 小时，超时后历史上下文自动清除。
+- 不支持流式响应（`stream: true`），所有响应均为完整 JSON 对象。
+- Vault 数据写入需显式调用 `/vaults/{vault_id}/secrets` 接口，**不会**在 `chat/completions` 响应中自动加密返回敏感字段。
+- 错误处理统一遵循 OpenAI 兼容错误格式，常见错误码及含义详见 [错误码](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-errors.md)。
 
 ## 来源文档
 

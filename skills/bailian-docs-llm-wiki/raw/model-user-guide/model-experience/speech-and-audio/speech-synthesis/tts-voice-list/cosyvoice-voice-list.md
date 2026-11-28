@@ -4,7 +4,7 @@ CosyVoice 系统音色列表与试听。
 
 > **说明**
 >
-> 所选音色（`voice`）须在当前模型（`model`）的音色列表中。待合成文本（`text`）须使用该音色支持的语言，否则可能出现发音错误或语音不自然。
+> cosyvoice-v3.5-flash 和 cosyvoice-v3.5-plus 不支持系统音色。使用这两个模型合成语音前，请先通过[音色复刻](../voice-customization/voice-cloning-user-guide.md)或[音色设计](../voice-customization/voice-design-user-guide.md)为所用模型创建音色，再将返回的音色 ID 填入 `voice`。
 
 <a id="cosyvoice-v3-flash"></a>
 
@@ -35,6 +35,8 @@ CosyVoice 系统音色列表与试听。
 <a id="voice-usage"></a>
 
 ## 使用说明
+
+使用系统音色时，所选音色（`voice`）须在当前模型（`model`）的音色列表中。待合成文本（`text`）须使用该音色支持的语言，否则可能出现发音错误或语音不自然。
 
 各音色支持的功能以表格中的“特性支持”列为准：
 

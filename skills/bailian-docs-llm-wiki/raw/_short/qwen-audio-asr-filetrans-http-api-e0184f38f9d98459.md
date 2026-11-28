@@ -1,297 +1,965 @@
-# Qwen-Audio-ASR-Filetrans非实时语音识别HTTP API参考
+# Qwen-Audio-ASR-Filetrans HTTP API
 
-本文介绍Qwen-Audio-ASR-Filetrans非实时语音识别HTTP API的参数和接口细节。
+异步提交录音文件转写任务，查询任务状态，并下载包含转写文本和时间戳的 JSON 结果文件。
 
-关于支持的音频格式、文件大小限制、时长限制等输入要求，请参见[音频规格](../model-user-guide/model-experience/speech-and-audio/speech-recognition/asr-model.md#asr_audio_spec02)。
-
-<a id="流程说明"></a>
+> **说明**
+>
+> 示例使用华北2（北京）地域。将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。
 
 <a id="4a1eca9360nd1"></a>
 
-## 流程说明
+<a id="提交任务"></a>
 
-与DashScope同步调用（一次请求、立即返回结果）不同，异步调用专为处理长音频文件或耗时较长的任务设计，该模式采用“提交-轮询”的两步式流程，避免了因长时间等待而导致的请求超时：
+<a id="418f2ac8ecxm4"></a>
 
-1.  第一步：提交任务
-    
-    -   客户端发起一个异步处理请求。
-    -   服务器验证请求后，不会立即执行任务，而是返回一个唯一的 `task_id`，表示任务已成功创建。
-2.  第二步：获取结果
-    
-    -   客户端使用获取到的 `task_id`，通过轮询方式反复调用结果查询接口。
-    -   当任务处理完成后，结果查询接口将返回最终的识别结果。
-
-<a id="接口地址"></a>
+## 提交任务
 
 <a id="h2-ep"></a>
 
-## 接口地址
-
-<a id="sec-tabs"></a>
-
-<a id="华北2-北京"></a>
-
-<a id="华北2-北京-h4"></a>
-
-#### 华北2（北京）
-
-提交任务接口：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription`
-
-查询任务接口：`GET https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
-
-<a id="新加坡"></a>
-
-<a id="新加坡-h4"></a>
-
-#### 新加坡
-
-提交任务接口：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audio/asr/transcription`
-
-查询任务接口：`GET https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/tasks/{task_id}`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
-
-> **重要**
->
-> 阿里云百炼为华北2（北京）、新加坡地域推出了业务空间专属域名，能够为推理请求提供卓越的性能和更高的稳定性，建议迁移至新域名：
->
-> -   华北2（北京）地域：从 `dashscope.aliyuncs.com` 迁移至 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`
-> -   新加坡地域：从 `dashscope-intl.aliyuncs.com` 迁移至 `{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com`
+POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription`
 
 <a id="请求头"></a>
 
 <a id="h2-hd"></a>
 
-## 请求头
+### 请求头
 
-| 参数 | 类型 | 是否必选 | 说明 |
-| --- | --- | --- | --- |
-| `Authorization` | `string` | 是 | 鉴权令牌，格式为`Bearer <your_api_key>`，使用时，将"`<your_api_key>`"替换为实际的API Key。提交任务接口和查询任务接口均需要传入。 |
-| `Content-Type` | `string` | 是 | 请求参数的媒体类型。仅提交任务接口需要传入，固定为`application/json`。 |
-| `X-DashScope-Async` | `string` | 是 | 异步任务标识。仅提交任务接口需要传入，固定为`enable`，请勿遗漏，否则无法提交任务。 |
+`Authorization`string必填
 
-<a id="提交任务接口"></a>
+使用与请求地址对应的 API Key，格式为 `Bearer <API Key>`。
 
-<a id="418f2ac8ecxm4"></a>
+`Content-Type`string必填
 
-## 提交任务接口
+请求参数的媒体类型，固定为`application/json`。
 
-提交语音识别任务。该接口异步返回，业务侧需结合查询任务接口轮询任务状态。
+`X-DashScope-Async`string必填
+
+异步任务标识。仅提交任务接口需要传入，固定为`enable`，请勿遗漏，否则无法提交任务。
 
 > **说明**
 >
 > 调用独享部署时，如果返回 `current user api does not support asynchronous calls`，将 `X-DashScope-Async` 设为 `disable`，改用同步请求。
 
-<table><tbody><tr><td><a id="493b0f8f2ap0y"></a><h3>请求参数</h3><p><strong>model</strong><code>string</code><strong>（必选）</strong></p><p>模型名称。</p><p><strong>input</strong><code>object</code><strong>（必选）</strong></p><p>输入参数对象。</p><a id="accordion-属性"></a><section><p>属性</p><div><p><strong>file_urls</strong> <code>array[string]</code><strong>（必选）</strong></p><p>音视频文件转写的URL列表，支持HTTP / HTTPS协议，单次请求仅支持1个URL。关于支持的音频格式、文件大小限制、时长限制等输入要求，请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/asr-model.md#asr_audio_spec02">音频规格</a>。</p><p>若录音文件存储在阿里云OSS，使用RESTful API方式支持使用以<code>oss://</code>为前缀的临时 URL，使用SDK方式不支持使用以 oss://为前缀的临时 URL。</p><div><div><p><strong>重要</strong></p><ul><li><p>临时 URL 有效期48小时，过期后无法使用，<strong>请勿用于生产环境。</strong></p></li><li><p>文件上传凭证接口限流为 100 QPS 且不支持扩容，<strong>请勿用于生产环境、高并发及压测场景。</strong></p></li><li><p>生产环境建议使用<a href="https://help.aliyun.com/zh/oss/user-guide/what-is-oss">阿里云OSS</a> 等稳定存储，确保文件长期可用并规避限流问题。</p></li><li><p>录音文件URL设置成OSS临时公网访问不通该如何处理？请求头中将<code>X-DashScope-OssResourceResolve</code>设为<code>enable</code>（不推荐该方式）。</p><p>SDK不支持对请求头进行配置。</p></li></ul></div></div><p><strong>context</strong><code>array(object)</code>（可选）</p><p>消息列表。包含可选的对话上下文（用于提升识别效果）。</p><div><div><p><strong>重要</strong>SDK暂不支持该功能。</p></div></div><div><div><p><strong>重要</strong>上下文功能用于提升专有词汇的识别准确率，使用方法详见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#ctx_enhance_h2">上下文增强</a>。</p><p><strong>约束</strong>：上下文消息（<code>input_text</code> 和 <code>text</code> 类型）各最多 5 条，超出时保留最近的 5 条。每轮上下文文本总长度（<code>user</code> 和 <code>assistant</code> 的 <code>text</code> 字段长度之和）不超过 400 个字符（按字符数计算，每个字符计为 1），超出部分从末尾截断。</p></div></div><div><div><p><strong>重要</strong>携带上下文时，<code>messages</code> 中的消息顺序有要求：上下文消息必须按对话轮次排列，每轮中 <code>user</code>（<code>input_text</code> 类型）必须在对应的 <code>assistant</code>（<code>text</code> 类型）之前；包含 <code>input_audio</code> 的 <code>user</code> 消息必须放在 <code>messages</code> 数组的最后。</p></div></div><a id="accordion-属性-2"></a><section><p>属性</p><div><p><strong>role</strong><code>string</code><strong>（必选）</strong></p><p>消息角色。取值范围：</p><ul><li><code>user</code>：前几轮的识别结果或领域相关的词表。</li><li><code>assistant</code>：前几轮大语言模型的回复内容。</li></ul><p><strong>content</strong><code>array(object)</code><strong>（必选）</strong></p><p>消息内容列表。</p><a id="accordion-属性-3"></a><section><p>属性</p><div><p><strong>type</strong><code>string</code><strong>（必选）</strong></p><p>内容类型。取值范围：</p><ul><li><code>input_text</code>（可选，上下文）：前几轮用户语音的识别结果或领域相关的词表（role为user），需同时传入<code>text</code>字段。</li><li><code>text</code>（可选，上下文）：前几轮大语言模型的回复内容（role为assistant），需同时传入<code>text</code>字段。</li></ul><p><strong>text</strong><code>string</code><strong>（条件必选）</strong></p><p>当<code>type</code>为<code>input_text</code>时，填入前几轮用户语音的识别结果或领域相关的词表；当<code>type</code>为<code>text</code>时，填入前几轮大语言模型的回复内容。文本按字符数计算，每个字符计为 1。每轮上下文中所有消息的 <code>text</code> 字段长度之和不超过 400 个字符，超出部分从末尾截断。</p></div></section></div></section></div></section><p><strong>parameters</strong><code>object</code>（必选）</p><p>必须传入 <code>parameters</code>；无需设置参数时传入空对象 <code>{}</code>。省略该字段会导致已提交的任务识别失败。</p><a id="accordion-属性-4"></a><section><p>属性</p><div><p><strong>keep_dialect</strong> <code>boolean</code>（可选）</p><p>仅 <code>qwen-audio-3.1-asr-flash-filetrans</code> 支持。是否保留方言表达，默认值为 <code>false</code>。<code>false</code>：将方言转写为普通话文本；<code>true</code>：保留方言表达。</p><p><strong>vocabulary_id</strong> <code>string</code>（可选）</p><p>预编译热词列表 ID。</p><p>需预先调用创建热词列表接口生成，识别时传入该 ID 即可使用列表中的热词。</p><p>适用于词汇已知且相对稳定、需要跨请求复用同一词表的场景。</p><p>使用方法请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_precompiled_h3">预编译热词</a>。</p><p><strong>vocabulary</strong> <code>object</code>（可选）</p><p>即时热词。</p><p>以键值对形式传入，键为热词文本（<code>string</code>），值为热词权重（<code>integer</code>），无需预先创建热词列表。权重取值范围为 [1, 5] 或 50：取 [1, 5] 时值越大模型越倾向输出该词；取 50 时为超级热词，召回率大幅提升，但超级热词数量最多不超过 50 个。</p><p>适用于临时性、会话级别的热词优化。</p><p>与预编译热词同时配置时，系统会合并两类热词；合并后超过 2000 个时，随机选择 2000 个使用。使用方法请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_instant_h3">即时热词</a>。</p><p><strong>channel_id</strong> <code>array[integer]</code>（可选）</p><p>指定在多音轨音频文件中需要识别的音轨索引，索引从 0 开始。例如，[0] 表示识别第一个音轨，[0, 1] 表示同时识别第一和第二个音轨。如果省略此参数，则默认处理第一个音轨。</p><div><div><p><strong>重要</strong>指定的每一个音轨都将独立计费。例如，为单个文件请求 [0, 1] 会产生两笔独立的费用。</p></div></div><p>默认值：[0]。</p><p><strong>special_word_filter</strong> <code>string</code>（可选）<a id="special-word-filter"></a></p><p>配置需要替换或移除的词语。参数值为 JSON 字符串，包含以下字段：</p><ul><li><code>filter_with_signed.word_list</code>：字符串数组，将匹配词替换为等长的 <code>*</code>。</li><li><code>filter_with_empty.word_list</code>：字符串数组，将匹配词从结果中移除。</li><li><code>system_reserved_filter</code>：布尔值，默认 <code>true</code>，控制是否同时使用系统预置词表；设为 <code>false</code> 时，自定义规则仍生效。</li></ul><p>未传入该参数时，使用系统内置的<a href="https://dashscope.oss-cn-beijing.aliyuncs.com/samples/audio/paraformer/%E7%99%BE%E7%82%BC%E6%95%8F%E6%84%9F%E8%AF%8D%E5%88%97%E8%A1%A8_20230716.words.txt">阿里云百炼敏感词表</a>，将匹配词替换为等长的 <code>*</code>。</p><p>例如，以等长星号替换“测试”，并移除“开始”，参数值如下：</p><a id="code-block"></a><pre class="language-json"><code>{
-  &quot;special_word_filter&quot;: &quot;{\&quot;filter_with_signed\&quot;:{\&quot;word_list\&quot;:[\&quot;测试\&quot;]},\&quot;filter_with_empty\&quot;:{\&quot;word_list\&quot;:[\&quot;开始\&quot;,\&quot;发生\&quot;]},\&quot;system_reserved_filter\&quot;:true}&quot;
+<a id="请求参数"></a>
+
+<a id="493b0f8f2ap0y"></a>
+
+### 请求参数
+
+`model`string必填
+
+模型名称。
+
+`input`object必填
+
+输入参数对象。
+
+`file_urls`array\[string\]必填
+
+音视频文件 URL 列表，每次提交一个 HTTP 或 HTTPS URL。支持的格式、大小和时长见[音频规格](../model-user-guide/model-experience/speech-and-audio/speech-recognition/asr-model.md#asr_audio_spec02)。
+
+生产、高并发和压测场景建议使用[阿里云 OSS](https://help.aliyun.com/zh/oss/user-guide/what-is-oss)等稳定存储提供的文件 URL。
+
+> **说明**
+>
+> （不推荐使用）仅 HTTP API 支持文件上传接口生成的临时 `oss://` URL。使用时，将请求头 `X-DashScope-OssResourceResolve` 设为 `enable`。临时 URL 有效期为 48 小时，上传凭证接口限流为 100 QPS，不支持扩容。
+
+`context`array\[object\]可选
+
+可选的对话上下文。
+
+`role`string必填
+
+上下文消息的角色。
+
+-   `user`：提供前一轮的用户文本。
+-   `assistant`：提供对应的模型回复。
+
+`content`array\[object\]必填
+
+消息内容列表。
+
+`type`string必填
+
+上下文内容类型。
+
+-   `input_text`：用于 `user` 消息，在 `text` 字段中传入用户文本。
+-   `text`：用于 `assistant` 消息，在 `text` 字段中传入模型回复。
+
+`text`string必填
+
+上下文文本可提高专有词汇的识别准确率，使用方法见[上下文增强](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#ctx_enhance_h2)。根据 `type` 填写以下内容。
+
+-   `input_text`：前几轮用户语音的识别结果，或与当前音频相关的领域词表。
+-   `text`：前几轮对话中的模型回复。
+
+> **说明**
+>
+> -   消息数量：`input_text` 和 `text` 类型的上下文消息各最多 5 条，超出时保留最近的 5 条。
+> -   文本长度：每轮 `user` 和 `assistant` 的 `text` 字段总长度不超过 400 个字符，每个字符计为 1；超出部分从末尾截断。
+> -   消息顺序：按对话轮次排列，每轮中 `user`（`input_text` 类型）必须在对应的 `assistant`（`text` 类型）之前。
+
+`parameters`object必填
+
+必须传入 `parameters`；无需设置参数时传入空对象 `{}`。省略该字段会导致已提交的任务识别失败。
+
+`channel_id`array\[integer\]可选
+
+指定要识别的音轨索引，从 `0` 开始。默认值为 `[0]`。例如，`[0, 1]` 表示识别前两个音轨，各音轨独立计费。
+
+`diarization_enabled`boolean可选
+
+是否启用说话人分离，默认为 `false`。设为 `true` 时，模型区分不同说话人，并在每句话的转写结果中通过 `speaker_id` 标记发言人。
+
+> **说明**
+>
+> 说话人分离仅支持单声道音频。建议音频时长不超过 2 小时，以降低识别失败或超时的风险。
+
+`speaker_count`integer可选
+
+> **说明**
+>
+> 仅在 `diarization_enabled` 为 `true` 时生效。
+
+预估的说话人数。可传入 `2` 至 `100` 的整数，省略时由模型自动判断。该值仅作参考，实际识别的人数可能与设定值不同。
+
+`keep_dialect`boolean可选
+
+> **说明**
+>
+> 仅适用于 qwen-audio-3.1-asr-flash-filetrans。
+
+是否保留方言表达。
+
+-   `false`：将方言转写为普通话文本（默认）。
+-   `true`：保留方言表达。
+
+`language_hints`array\[string\]可选
+
+设置待识别语言代码。如果无法提前确定语种，可不设置，模型会自动识别语种。
+
+最多支持设置 4 个值，超出时仅前 4 个生效。
+
+<a id="accordion-点击查看支持的语言代码"></a>
+
+点击查看支持的语言代码
+
+-   `zh`: 中文
+-   `en`: 英文
+-   `ja`: 日语
+-   `ko`：韩语
+-   `vi`：越南语
+-   `th`：泰语
+-   `id`：印尼语
+-   `ms`：马来语
+-   `tl`：菲律宾语
+-   `hi`：印地语
+-   `ar`：阿拉伯语
+-   `fr`：法语
+-   `de`：德语
+-   `es`：西班牙语
+-   `pt`：葡萄牙语
+-   `ru`：俄语
+-   `it`：意大利语
+-   `nl`：荷兰语
+-   `sv`：瑞典语
+-   `da`：丹麦语
+-   `fi`：芬兰语
+-   `no`：挪威语
+-   `el`：希腊语
+-   `pl`：波兰语
+-   `cs`：捷克语
+-   `hu`：匈牙利语
+-   `ro`：罗马尼亚语
+-   `bg`：保加利亚语
+-   `hr`：克罗地亚语
+-   `sk`：斯洛伐克语
+
+`vocabulary_id`string可选
+
+预编译热词列表 ID。
+
+需预先调用创建热词列表接口生成，识别时传入该 ID 即可使用列表中的热词。
+
+适用于词汇已知且相对稳定、需要跨请求复用同一词表的场景。
+
+使用方法请参见[预编译热词](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_precompiled_h3)。
+
+`vocabulary`object可选
+
+用[即时热词](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_instant_h3)为当前请求指定词汇，无需预先创建词表。键为热词文本（`string`），值为权重（`integer`），例如 `{"祺元": 5, "洛柯": 5, "璇枢": 5}`。
+
+热词权重可取以下值：
+
+-   `1～5`：数值越大，模型越倾向于输出该词。
+-   `50`：超级热词，可显著提高召回率，最多 50 个。
+
+> **说明**
+>
+> 同时传入 `vocabulary_id` 和 `vocabulary` 时，系统会合并两类热词。合并后超过 2000 个时，随机选用 2000 个。
+
+`special_word_filter`string可选
+
+<a id="special-word-filter"></a>
+
+配置需要替换或移除的词语。参数值为 JSON 字符串，包含以下字段：
+
+-   `filter_with_signed.word_list`：字符串数组，将匹配词替换为等长的 `*`。
+-   `filter_with_empty.word_list`：字符串数组，将匹配词从结果中移除。
+-   `system_reserved_filter`：布尔值，默认 `true`，控制是否同时使用系统预置词表；设为 `false` 时，自定义规则仍生效。
+
+未传入该参数时，使用系统内置的[阿里云百炼敏感词表](https://dashscope.oss-cn-beijing.aliyuncs.com/samples/audio/paraformer/%E7%99%BE%E7%82%BC%E6%95%8F%E6%84%9F%E8%AF%8D%E5%88%97%E8%A1%A8_20230716.words.txt)，将匹配词替换为等长的 `*`。
+
+例如，以等长星号替换“测试”，并移除“开始”，参数值如下：
+
+<a id="code-block"></a>
+
+```json
+{
+  "special_word_filter": "{\"filter_with_signed\":{\"word_list\":[\"测试\"]},\"filter_with_empty\":{\"word_list\":[\"开始\",\"发生\"]},\"system_reserved_filter\":true}"
 }
-</code></pre><p><strong>diarization_enabled</strong> <code>boolean</code>（可选）</p><p>是否启用说话人分离，默认关闭。</p><p>仅适用于单声道音频，多声道音频不支持说话人分离。</p><p>启用该功能后，识别结果中将显示<code>speaker_id</code>字段，用于区分不同说话人。</p><div><div><p><strong>说明</strong>如果启用说话人分离功能，建议音频时长不超过2小时，否则可能导致识别失败或超时。</p></div></div><p>有关<code>speaker_id</code>的示例，请参见识别结果说明。</p><p>默认值：false。</p><p><strong>speaker_count</strong> <code>integer</code>（可选）</p><div><div><p><strong>重要</strong>仅在开启说话人分离功能（<code>diarization_enabled</code>设置为<code>true</code>）时生效。</p></div></div><p>说话人数量参考值。取值范围为2至100的整数（包含2和100）。</p><p>默认自动判断说话人数量，如果配置此项，只能辅助算法尽量输出指定人数，无法保证一定会输出此人数。</p><p>无默认值。</p><p><strong>language_hints</strong> <code>array[string]</code>（可选）</p><p>设置待识别语言代码。如果无法提前确定语种，可不设置，模型会自动识别语种。</p><p>最多支持设置 4 个值，超出时仅前 4 个生效。</p><a id="accordion-点击查看支持的语言代码"></a><section><p>点击查看支持的语言代码</p><div><ul><li>zh: 中文</li><li>en: 英文</li><li>ja: 日语</li><li>ko：韩语</li><li>vi：越南语</li><li>th：泰语</li><li>id：印尼语</li><li>ms：马来语</li><li>tl：菲律宾语</li><li>hi：印地语</li><li>ar：阿拉伯语</li><li>fr：法语</li><li>de：德语</li><li>es：西班牙语</li><li>pt：葡萄牙语</li><li>ru：俄语</li><li>it：意大利语</li><li>nl：荷兰语</li><li>sv：瑞典语</li><li>da：丹麦语</li><li>fi：芬兰语</li><li>no：挪威语</li><li>el：希腊语</li><li>pl：波兰语</li><li>cs：捷克语</li><li>hu：匈牙利语</li><li>ro：罗马尼亚语</li><li>bg：保加利亚语</li><li>hr：克罗地亚语</li><li>sk：斯洛伐克语</li></ul></div></section></div></section></td><td><a id="sec-tabs-2"></a><section><a id="普通调用"></a><section><a id="普通调用-h4"></a><h4>普通调用</h4><p>以下为华北2（北京）地域的配置，调用时请将&quot;{WorkspaceId}&quot;替换为真实的业务空间ID，各地域的配置不同。</p><a id="code-block-2"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription' \
-     --header &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
-     --header &quot;Content-Type: application/json&quot; \
-     --header &quot;X-DashScope-Async: enable&quot; \
-     --data '{
-    &quot;model&quot;: &quot;qwen-audio-3.1-asr-flash-filetrans&quot;,
-    &quot;input&quot;: {
-        &quot;file_urls&quot;: [
-            &quot;{YOUR_AUDIO_URL}&quot;
-        ]
-    },
-    &quot;parameters&quot;: {
-        &quot;channel_id&quot;: [0]
-    }
+```
+
+<a id="响应参数"></a>
+
+<a id="h3-st-rs"></a>
+
+### 响应参数
+
+`request_id`string
+
+本次调用的唯一标识符。
+
+`output`object
+
+提交任务返回的数据。
+
+`task_id`string
+
+任务ID。该ID在查询任务接口中作为`string`传入。
+
+`task_status`string
+
+任务状态。提交成功时返回`PENDING`。
+
+<a id="sec-tabs"></a>
+
+<a id="普通转写"></a>
+
+<a id="普通转写-h4"></a>
+
+#### 普通转写
+
+<a id="code-block-2"></a>
+
+```bash
+curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "X-DashScope-Async: enable" \
+  --data '{
+  "model": "qwen-audio-3.1-asr-flash-filetrans",
+  "input": {
+    "file_urls": [
+      "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav"
+    ]
+  },
+  "parameters": {}
 }'
-</code></pre></section><a id="即时热词"></a><section><a id="即时热词-h4"></a><h4>即时热词</h4><p>使用即时热词时格式如下：</p><a id="code-block-3"></a><pre class="language-json"><code>{
-    &quot;model&quot;: &quot;qwen-audio-3.1-asr-flash-filetrans&quot;,
-    &quot;input&quot;: {
-        &quot;file_urls&quot;: [
-            &quot;{YOUR_AUDIO_URL}&quot;
-        ]
-    },
-    &quot;parameters&quot;: {
-        &quot;vocabulary&quot;: {&quot;张三&quot;: 5, &quot;李四&quot;: 5}
-    }
-}
-</code></pre></section><a id="上下文"></a><section><a id="上下文-h4"></a><h4>上下文</h4><p>使用上下文时格式如下：</p><a id="code-block-4"></a><pre class="language-json"><code>{
-    &quot;model&quot;: &quot;qwen-audio-3.1-asr-flash-filetrans&quot;,
-    &quot;input&quot;: {
-        &quot;file_urls&quot;: [
-            &quot;{YOUR_AUDIO_URL}&quot;
-        ],
-        &quot;context&quot;: [
-            {
-                &quot;role&quot;: &quot;user&quot;,
-                &quot;content&quot;: [
-                    {
-                        &quot;type&quot;: &quot;input_text&quot;,
-                        &quot;text&quot;: &quot;你好啊&quot;
-                    }
-                ]
-            },
-            {
-                &quot;role&quot;: &quot;assistant&quot;,
-                &quot;content&quot;: [
-                    {
-                        &quot;type&quot;: &quot;text&quot;,
-                        &quot;text&quot;: &quot;你好啊，我是通义千问，有什么可以帮助你的？&quot;
-                    }
-                ]
-            }
-        ]
-    },
-    &quot;parameters&quot;: {
-        &quot;vocabulary&quot;: {&quot;张三&quot;: 5, &quot;李四&quot;: 5}
-    }
-}
-</code></pre></section></section></td></tr></tbody></table>
+```
 
-<table><tbody><tr><td><a id="h3-st-rs"></a><h3>响应参数</h3><p><strong>request_id</strong><code>string</code></p><p>本次调用的唯一标识符。</p><p><strong>output</strong><code>object</code></p><p>提交任务返回的数据。</p><a id="accordion-属性-5"></a><section><p>属性</p><div><p><strong>task_id</strong><code>string</code></p><p>任务ID。该ID在查询任务接口中作为<code>string</code>传入。</p><p><strong>task_status</strong><code>string</code></p><p>任务状态。提交成功时返回<code>PENDING</code>。</p></div></section></td><td><a id="code-block-5"></a><pre class="language-json"><code>{
-  &quot;output&quot;: {
-    &quot;task_status&quot;: &quot;PENDING&quot;,
-    &quot;task_id&quot;: &quot;c2e5d63b-96e1-4607-bb91-************&quot;
+<a id="code-block-3"></a>
+
+```json
+{
+  "output": {
+    "task_id": "e5e1c28f-b60b-423f-a007-e73e92c4affe",
+    "task_status": "PENDING"
   },
-  &quot;request_id&quot;: &quot;77ae55ae-be17-97b8-9942--************&quot;
+  "request_id": "d96ec3fc-d5e9-95d9-9be0-1f01ae5a8af6"
 }
-</code></pre></td></tr></tbody></table>
+```
 
-<a id="查询任务接口"></a>
+<a id="携带上下文"></a>
 
-<a id="480630e0582sb"></a>
+<a id="携带上下文-h4"></a>
 
-## 查询任务接口
+#### 携带上下文
 
-查询语音识别任务的执行情况和结果。建议轮询调用直至任务终态。
+<a id="code-block-4"></a>
 
-<table><tbody><tr><td><a id="h3-qt-rq"></a><h3>请求参数</h3><p><strong>task_id</strong><code>string</code><strong>（必选）</strong></p><div><div><p><strong>重要</strong>该参数为URL路径参数，无请求参数。</p></div></div><p>查询任务需指定其ID，该ID为提交任务接口被调用后返回的<code>task_id</code>。</p></td><td><p>以下为华北2（北京）地域的配置，调用时请将&quot;{WorkspaceId}&quot;替换为真实的业务空间ID，各地域的配置不同。</p><a id="code-block-6"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}' \
-     --header &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot;
-</code></pre></td></tr></tbody></table>
-
-<table><tbody><tr><td><a id="h3-qt-rs"></a><h3>响应参数</h3><p><strong>request_id</strong><code>string</code></p><p>本次调用的唯一标识符。</p><p><strong>output</strong><code>object</code></p><p>查询任务返回的数据。</p><a id="accordion-属性-6"></a><section><p>属性</p><div><p><strong>task_id</strong><code>string</code></p><p>被查询任务的ID。</p><p><strong>task_status</strong><code>string</code></p><p>被查询任务的状态。</p><div><div><p><strong>说明</strong>当任务包含多个子任务时，只要存在任一子任务成功，整个任务状态将标记为<code>SUCCEEDED</code>，需通过<code>subtask_status</code>字段判断具体子任务结果。</p></div></div><p><strong>submit_time</strong><code>string</code></p><p>任务提交时间。</p><p><strong>scheduled_time</strong><code>string</code></p><p>任务被调度执行的时间。</p><p><strong>end_time</strong><code>string</code></p><p>任务结束时间。</p><p><strong>results</strong><code>array[object]</code></p><p>每个待识别音频文件对应的子任务结果列表。</p><a id="accordion-属性-7"></a><section><p>属性</p><div><p><strong>subtask_status</strong><code>string</code></p><p>子任务状态。</p><p><strong>file_url</strong><code>string</code></p><p>文件转写任务中所处理的文件URL。</p><p><strong>transcription_url</strong><code>string</code></p><p>获取识别结果对应的链接。该链接有效期为24小时，超时后无法查询任务或通过先前查询结果中的URL下载结果。</p><p>识别结果保存为JSON文件，您可以通过上述链接下载该文件或直接通过HTTP请求读取该文件中的内容。JSON数据中各字段含义请参见识别结果说明。</p><p><strong>code</strong><code>string</code></p><div><div><p><strong>重要</strong>仅当子任务失败时返回。</p></div></div><p>子任务失败的错误码。</p><p><strong>message</strong><code>string</code></p><div><div><p><strong>重要</strong>仅当子任务失败时返回。</p></div></div><p>子任务失败的错误信息。</p></div></section><p><strong>task_metrics</strong><code>object</code></p><p>任务整体执行情况统计。</p><a id="accordion-属性-8"></a><section><p>属性</p><div><p><strong>TOTAL</strong><code>integer</code></p><p>子任务总数。</p><p><strong>SUCCEEDED</strong><code>integer</code></p><p>成功的子任务数。</p><p><strong>FAILED</strong><code>integer</code></p><p>失败的子任务数。</p></div></section></div></section></td><td><a id="fig-code-group"></a><div><a id="fig-code-group-正常示例-tab"></a>正常示例<div><a id="code-code-group-正常示例"></a><pre class="language-json"><code>{
-  &quot;request_id&quot;: &quot;f9e1afad-94d3-997e-a83b-************&quot;,
-  &quot;output&quot;: {
-    &quot;task_id&quot;: &quot;f86ec806-4d73-485f-a24f-************&quot;,
-    &quot;task_status&quot;: &quot;SUCCEEDED&quot;,
-    &quot;submit_time&quot;: &quot;2024-09-12 15:11:40.041&quot;,
-    &quot;scheduled_time&quot;: &quot;2024-09-12 15:11:40.071&quot;,
-    &quot;end_time&quot;: &quot;2024-09-12 15:11:40.903&quot;,
-    &quot;results&quot;: [
+```bash
+curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "X-DashScope-Async: enable" \
+  --data '{
+  "model": "qwen-audio-3.1-asr-flash-filetrans",
+  "input": {
+    "file_urls": [
+      "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav"
+    ],
+    "context": [
       {
-        &quot;file_url&quot;: &quot;{YOUR_AUDIO_URL}&quot;,
-        &quot;transcription_url&quot;: &quot;https://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/pre/filetrans-16k/20240912/15%3A11/409a4b92-445b-4dd8-8c1d-f110954d82d8-1.json?Expires=1726211500&amp;OSSAccessKeyId=YOUR_ACCESS_KEY_ID&amp;Signature=YOUR_SIGNATURE&quot;,
-        &quot;subtask_status&quot;: &quot;SUCCEEDED&quot;
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "祺元项目、洛柯、璇枢系统。"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "已记录这些项目和人名。"
+          }
+        ]
       }
-    ],
-    &quot;task_metrics&quot;: {
-      &quot;TOTAL&quot;: 1,
-      &quot;SUCCEEDED&quot;: 1,
-      &quot;FAILED&quot;: 0
-    }
+    ]
   },
-  &quot;usage&quot;: {
-    &quot;duration&quot;: 9
+  "parameters": {}
+}'
+```
+
+<a id="code-block-5"></a>
+
+```json
+{
+  "output": {
+    "task_id": "17df4461-b143-4a70-a51f-cd44a9ced66c",
+    "task_status": "PENDING"
+  },
+  "request_id": "9d0cb596-3465-9574-b1e6-5094335ea5cf"
+}
+```
+
+<a id="说话人分离"></a>
+
+<a id="说话人分离-h4"></a>
+
+#### 说话人分离
+
+<a id="code-block-6"></a>
+
+```bash
+curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "X-DashScope-Async: enable" \
+  --data '{
+  "model": "qwen-audio-3.1-asr-flash-filetrans",
+  "input": {
+    "file_urls": [
+      "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav"
+    ]
+  },
+  "parameters": {
+    "diarization_enabled": true
   }
-}
-</code></pre></div><a id="fig-code-group-异常示例-tab"></a>异常示例<div><a id="code-code-group-异常示例"></a><pre class="language-json"><code>{
-    &quot;task_id&quot;: &quot;7bac899c-06ec-4a79-8875-xxxxxxxxxxxx&quot;,
-    &quot;task_status&quot;: &quot;SUCCEEDED&quot;,
-    &quot;submit_time&quot;: &quot;2024-12-16 16:30:59.170&quot;,
-    &quot;scheduled_time&quot;: &quot;2024-12-16 16:30:59.204&quot;,
-    &quot;end_time&quot;: &quot;2024-12-16 16:31:02.375&quot;,
-    &quot;results&quot;: [
-        {
-            &quot;file_url&quot;: &quot;{YOUR_AUDIO_URL}&quot;,
-            &quot;code&quot;: &quot;FILE_DOWNLOAD_FAILED&quot;,
-            &quot;message&quot;: &quot;FILE_DOWNLOAD_FAILED&quot;,
-            &quot;subtask_status&quot;: &quot;FAILED&quot;
-        }
-    ],
-    &quot;task_metrics&quot;: {
-        &quot;TOTAL&quot;: 1,
-        &quot;SUCCEEDED&quot;: 0,
-        &quot;FAILED&quot;: 1
-    }
-}
-</code></pre></div></div></td></tr></tbody></table>
-
-<a id="其他接口-批量查询任务状态-取消任务"></a>
-
-<a id="012da710f6a6e"></a>
-
-## 其他接口：批量查询任务状态/取消任务
-
-详情请参见[管理异步任务](../model-api-reference/more-about-models/manage-asynchronous-tasks.md)：支持批量查询24小时内提交的非实时语音识别任务，同时支持取消`PENDING`（排队）状态的任务。
-
-<a id="识别结果说明"></a>
-
-<a id="5882b67243tcg"></a>
-
-## 识别结果说明
-
-识别结果保存为JSON文件。
+}'
+```
 
 <a id="code-block-7"></a>
 
 ```json
 {
-    "file_url":"{YOUR_AUDIO_URL}",
-    "properties":{
-        "audio_format":"pcm_s16le",
-        "channels":[
-            0
-        ],
-        "original_sampling_rate":16000,
-        "original_duration_in_milliseconds":3834
-    },
-    "transcripts":[
-        {
-            "channel_id":0,
-            "content_duration_in_milliseconds":3720,
-            "text":"Hello world, 这里是阿里巴巴语音实验室。",
-            "sentences":[
-                {
-                    "begin_time":100,
-                    "end_time":3820,
-                    "text":"Hello world, 这里是阿里巴巴语音实验室。",
-                    "sentence_id":1,
-                    "speaker_id":0, //当开启自动说话人分离功能时才会显示该字段
-                    "words":[
-                        {
-                            "begin_time":100,
-                            "end_time":596,
-                            "text":"Hello ",
-                            "punctuation":""
-                        },
-                        {
-                            "begin_time":596,
-                            "end_time":844,
-                            "text":"world",
-                            "punctuation":", "
-                        }
-                        // 这里省略其它内容
-                    ]
-                }
-            ]
-        }
-    ]
+  "output": {
+    "task_id": "f9368629-ab46-47dc-90f7-730b36a3fa5c",
+    "task_status": "PENDING"
+  },
+  "request_id": "d15aac51-2229-9be3-85d7-34675c50369f"
 }
 ```
 
-需要关注的参数如下：
+<a id="查询任务"></a>
 
-| 参数 | 类型 | 说明 |
-| --- | --- | --- |
-| `audio_format` | `string` | 源文件中音频的格式。 |
-| `channels` | array\[integer\] | 源文件中音频的音轨索引信息，对单轨音频返回\[0\]，对双轨音频返回\[0, 1\]，以此类推。 |
-| `original_sampling_rate` | `integer` | 源文件中音频的采样率（Hz）。 |
-| `original_duration_in_milliseconds` | `integer` | 源文件中的原始音频时长（ms）。 |
-| `channel_id` | `integer` | 转写结果的音轨索引，以0为起始。 |
-| `content_duration` | `integer` | 音轨中被判定为语音内容的时长（ms）。<br><br>> **说明**<br>><br>> 以下计费说明适用于 `qwen-audio-3.0-asr-flash-filetrans`。`qwen-audio-3.1-asr-flash-filetrans` 按 Token 计费。<br><br>语音识别模型服务仅对音轨中被判定为语音内容的时长进行语音转写，并据此进行计量计费，非语音内容不计量、不计费。通常情况下语音内容时长会短于原始音频时长。由于对是否存在语音内容的判定是由AI模型给出的，可能与实际情况存在一定误差。 |
-| `transcript` | `string` | 段落级别的语音转写结果。 |
-| `sentences` | `array` | 句子级别的语音转写结果。 |
-| `words` | `array` | 词级别的语音转写结果。 |
-| `begin_time` | `integer` | 开始时间戳（ms）。 |
-| `end_time` | `integer` | 结束时间戳（ms）。 |
-| `text` | `string` | 语音转写结果。 |
-| `speaker_id` | `integer` | 当前说话人的索引，以0为起始，用于区分不同的说话人。<br><br>仅在启用说话人分离功能时，该字段才会显示于识别结果中。 |
-| `punctuation` | `string` | 预测出的词之后的标点符号（如有）。 |
+<a id="480630e0582sb"></a>
+
+## 查询任务
+
+高并发批量转写建议[配置异步任务回调](../model-api-reference/more-about-models/async-task-api.md)，收到完成通知后再用 `task_id` 查询结果。
+
+<a id="012da710f6a6e"></a>
+
+> **说明**
+>
+> -   主动轮询时，主账号及其子账号的总查询频率默认不超过 20 QPS。可从每个任务 2～5 秒的查询间隔开始，根据并行任务数调整。
+> -   如需批量查询最近 24 小时内提交的任务，或取消 `PENDING` 状态的任务，请参见[管理异步任务](../model-api-reference/more-about-models/manage-asynchronous-tasks.md)。
+
+GET`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
+
+<a id="请求头-2"></a>
+
+### 请求头
+
+`Authorization`string必填
+
+使用与请求地址对应的 API Key，格式为 `Bearer <API Key>`。
+
+<a id="请求参数-2"></a>
+
+<a id="h3-qt-rq"></a>
+
+### 请求参数
+
+`task_id`string必填
+
+提交任务时返回的 `output.task_id`，填入请求 URL 的 `{task_id}` 路径段。
+
+<a id="响应参数-2"></a>
+
+<a id="h3-qt-rs"></a>
+
+### 响应参数
+
+`request_id`string
+
+本次调用的唯一标识符。
+
+`output`object
+
+查询任务返回的数据。
+
+`task_id`string
+
+被查询任务的ID。
+
+`task_status`string
+
+任务状态。
+
+-   `PENDING`：排队中。
+-   `RUNNING`：执行中。
+-   `SUCCEEDED`：当任务包含多个子任务时，只要其中一个子任务成功，整个任务的状态就会标记为 `SUCCEEDED`。请查看 `results[].subtask_status` 判断各文件的转写状态。
+-   `FAILED`：失败。查看 `code` 和 `message`。
+-   `UNKNOWN`：任务不存在或状态未知。
+
+`submit_time`string
+
+任务提交时间。
+
+`scheduled_time`string
+
+任务被调度执行的时间。
+
+`end_time`string
+
+任务结束时间。
+
+`results`array\[object\]
+
+每个待识别音频文件对应的子任务结果列表。
+
+`subtask_status`string
+
+子任务状态。
+
+`file_url`string
+
+文件转写任务中所处理的文件URL。
+
+`transcription_url`string
+
+成功子任务的 JSON 结果文件地址，有效期为 24 小时。下载方式和数据结构见[下载识别结果](#5882b67243tcg)。
+
+`code`string
+
+子任务失败的错误码。
+
+> **说明**
+>
+> 仅当子任务失败时返回。
+
+`message`string
+
+子任务失败的错误信息。
+
+> **说明**
+>
+> 仅当子任务失败时返回。
+
+`task_metrics`object
+
+任务整体执行情况统计。
+
+`TOTAL`integer
+
+子任务总数。
+
+`SUCCEEDED`integer
+
+成功的子任务数。
+
+`FAILED`integer
+
+失败的子任务数。
+
+`code`string
+
+任务失败时返回的错误码。
+
+`message`string
+
+任务失败时返回的错误信息。
+
+`usage`object
+
+用量信息。任务成功后返回。
+
+> **说明**
+>
+> -   qwen-audio-3.0-asr-flash-filetrans 按识别的语音时长计费（`duration`）。
+> -   qwen-audio-3.1-asr-flash-filetrans 按输入和输出 Token 计费（`input_tokens`、`output_tokens`），总数见 `total_tokens`。
+
+`duration`integer
+
+已处理的音频时长，单位为秒。
+
+> **说明**
+>
+> qwen-audio-3.0-asr-flash-filetrans 仅对识别为语音的部分计费，静音等非语音片段不计费。
+
+`input_tokens`integer
+
+本次调用消耗的输入 Token 数。
+
+`output_tokens`integer
+
+本次调用消耗的输出 Token 数。
+
+`total_tokens`integer
+
+本次调用消耗的总 Token 数，等于 `input_tokens` 与 `output_tokens` 之和。
+
+<a id="sec-tabs-2"></a>
+
+<a id="成功"></a>
+
+<a id="成功-h4"></a>
+
+#### 成功
+
+<a id="code-block-8"></a>
+
+```bash
+curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/e5e1c28f-b60b-423f-a007-e73e92c4affe" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
+```
+
+<a id="code-block-9"></a>
+
+```json
+{
+  "request_id": "b0f27e9b-5edf-985b-9d9c-b00261806e85",
+  "output": {
+    "task_id": "e5e1c28f-b60b-423f-a007-e73e92c4affe",
+    "task_status": "SUCCEEDED",
+    "submit_time": "2026-11-26 23:40:27.017",
+    "scheduled_time": "2026-11-26 23:40:27.065",
+    "end_time": "2026-11-26 23:40:27.788",
+    "results": [
+      {
+        "file_url": "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav",
+        "subtask_status": "SUCCEEDED",
+        "transcription_url": "https://example.com/result.json"
+      }
+    ]
+  },
+  "usage": {
+    "duration": 6,
+    "total_tokens": 94,
+    "output_tokens": 16,
+    "input_tokens": 78
+  }
+}
+```
+
+<a id="失败"></a>
+
+<a id="失败-h4"></a>
+
+#### 失败
+
+<a id="code-block-10"></a>
+
+```bash
+curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/70c92287-64f1-4bb5-b2fb-5717ff0f5cc0" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
+```
+
+<a id="code-block-11"></a>
+
+```json
+{
+  "request_id": "a7ec39f3-becd-9927-9fac-cc0808100a00",
+  "output": {
+    "task_id": "70c92287-64f1-4bb5-b2fb-5717ff0f5cc0",
+    "task_status": "FAILED",
+    "submit_time": "2026-11-26 23:40:27.757",
+    "scheduled_time": "2026-11-26 23:40:27.803",
+    "end_time": "2026-11-26 23:40:28.418",
+    "code": "FILE_403_FORBIDDEN",
+    "message": "FILE_403_FORBIDDEN",
+    "results": [
+      {
+        "file_url": "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093-missing.wav",
+        "subtask_status": "FAILED"
+      }
+    ]
+  }
+}
+```
+
+<a id="下载识别结果"></a>
+
+<a id="5882b67243tcg"></a>
+
+## 下载识别结果
+
+将 `TRANSCRIPTION_URL` 设为成功子任务返回的 `transcription_url`。下载链接有效期为 24 小时。
+
+`file_url`string
+
+输入音视频文件的 URL。
+
+`properties`object
+
+源音频的属性。
+
+`audio_format`string
+
+源文件中音频的格式。
+
+`channels`array\[integer\]
+
+源文件中音频的音轨索引信息，对单轨音频返回\[0\]，对双轨音频返回\[0, 1\]，以此类推。
+
+`original_sampling_rate`integer
+
+源文件中音频的采样率（Hz）。
+
+`original_duration_in_milliseconds`integer
+
+源文件中的原始音频时长（ms）。
+
+`transcripts`array\[object\]
+
+各音轨的转写结果。
+
+`channel_id`integer
+
+转写结果的音轨索引，以0为起始。
+
+`content_duration_in_milliseconds`integer
+
+音轨中识别为语音的时长，单位为毫秒。静音等非语音片段不计入该值，因此该值可能小于原始音频时长。
+
+`text`string
+
+段落级别的语音转写结果。
+
+`sentences`array\[object\]
+
+句子级别的语音转写结果。
+
+`sentence_id`integer
+
+句子编号，从1开始。
+
+`begin_time`integer
+
+开始时间戳（ms）。
+
+`end_time`integer
+
+结束时间戳（ms）。
+
+`text`string
+
+语音转写结果。
+
+`speaker_id`integer
+
+当前说话人的索引，以0为起始，用于区分不同的说话人。
+
+> **说明**
+>
+> 仅在启用说话人分离功能时，该字段才会显示于识别结果中。
+
+`words`array\[object\]
+
+词级别的语音转写结果。
+
+`begin_time`integer
+
+开始时间戳（ms）。
+
+`end_time`integer
+
+结束时间戳（ms）。
+
+`text`string
+
+语音转写结果。
+
+`punctuation`string
+
+预测出的词之后的标点符号（如有）。
+
+<a id="code-block-12"></a>
+
+```bash
+curl --location --output transcription.json "$TRANSCRIPTION_URL"
+```
+
+<a id="sec-tabs-3"></a>
+
+<a id="普通转写-2"></a>
+
+<a id="普通转写-2-h4"></a>
+
+#### 普通转写
+
+<a id="code-block-13"></a>
+
+```json
+{
+  "file_url": "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav",
+  "properties": {
+    "audio_format": "pcm_s16le",
+    "channels": [
+      0
+    ],
+    "original_sampling_rate": 16000,
+    "original_duration_in_milliseconds": 6228
+  },
+  "transcripts": [
+    {
+      "channel_id": 0,
+      "content_duration_in_milliseconds": 6050,
+      "text": "请把漆远项目的报告发给罗科，下周我们要上线玄枢系统。",
+      "sentences": [
+        {
+          "begin_time": 160,
+          "end_time": 6210,
+          "text": "请把漆远项目的报告发给罗科，下周我们要上线玄枢系统。",
+          "sentence_id": 1,
+          "words": [
+            {
+              "begin_time": 160,
+              "end_time": 600,
+              "text": "请把",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 600,
+              "end_time": 840,
+              "text": "漆",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 840,
+              "end_time": 1160,
+              "text": "远",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 1160,
+              "end_time": 1680,
+              "text": "项目的",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 1680,
+              "end_time": 2160,
+              "text": "报告",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 2160,
+              "end_time": 2600,
+              "text": "发给",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 2600,
+              "end_time": 2840,
+              "text": "罗",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 2840,
+              "end_time": 3480,
+              "text": "科",
+              "punctuation": "，"
+            },
+            {
+              "begin_time": 3480,
+              "end_time": 4000,
+              "text": "下周",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 4000,
+              "end_time": 4520,
+              "text": "我们要",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 4520,
+              "end_time": 5160,
+              "text": "上线",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 5160,
+              "end_time": 5440,
+              "text": "玄",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 5440,
+              "end_time": 5680,
+              "text": "枢",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 5680,
+              "end_time": 6210,
+              "text": "系统",
+              "punctuation": "。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+<a id="说话人分离-2"></a>
+
+<a id="说话人分离-2-h4"></a>
+
+#### 说话人分离
+
+<a id="code-block-14"></a>
+
+```json
+{
+  "file_url": "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav",
+  "properties": {
+    "audio_format": "pcm_s16le",
+    "channels": [
+      0
+    ],
+    "original_sampling_rate": 16000,
+    "original_duration_in_milliseconds": 6228
+  },
+  "transcripts": [
+    {
+      "channel_id": 0,
+      "content_duration_in_milliseconds": 6050,
+      "text": "请把漆原项目的报告发给罗科，下周我们要上线玄枢系统。",
+      "sentences": [
+        {
+          "begin_time": 160,
+          "end_time": 6210,
+          "text": "请把漆原项目的报告发给罗科，下周我们要上线玄枢系统。",
+          "sentence_id": 1,
+          "speaker_id": 0,
+          "words": [
+            {
+              "begin_time": 160,
+              "end_time": 600,
+              "text": "请把",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 600,
+              "end_time": 840,
+              "text": "漆",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 840,
+              "end_time": 1160,
+              "text": "原",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 1160,
+              "end_time": 1680,
+              "text": "项目的",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 1680,
+              "end_time": 2160,
+              "text": "报告",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 2160,
+              "end_time": 2600,
+              "text": "发给",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 2600,
+              "end_time": 2840,
+              "text": "罗",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 2840,
+              "end_time": 3480,
+              "text": "科",
+              "punctuation": "，"
+            },
+            {
+              "begin_time": 3480,
+              "end_time": 4000,
+              "text": "下周",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 4000,
+              "end_time": 4520,
+              "text": "我们要",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 4520,
+              "end_time": 5160,
+              "text": "上线",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 5160,
+              "end_time": 5440,
+              "text": "玄",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 5440,
+              "end_time": 5680,
+              "text": "枢",
+              "punctuation": ""
+            },
+            {
+              "begin_time": 5680,
+              "end_time": 6210,
+              "text": "系统",
+              "punctuation": "。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```

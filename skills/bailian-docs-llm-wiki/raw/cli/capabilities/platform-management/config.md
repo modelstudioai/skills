@@ -30,7 +30,7 @@ bl auth login --api-key <key> | --console [--no-browser | --token-stdin --consol
 | --- | --- | --- | --- |
 | `--api-key <key>` | string | 否 | 要校验并保存的模型 API Key |
 | `--base-url <url>` | string | 否 | 与 --api-key 一并校验并保存的模型 API Base URL |
-| `--console` | switch | 否 | 通过浏览器登录（默认中国站；国际站使用 --console-site international）。需要时会创建普通 API Key；订阅计划必须使用 --api-key 登录 |
+| `--console` | switch | 否 | 通过浏览器登录。需要时使用 --console-site international。需要时会创建普通 API Key；订阅计划必须使用 --api-key 登录 |
 | `--no-browser` | switch | 否 | 与 --console 同用，只打印登录链接，不自动打开浏览器 |
 | `--token-stdin` | switch | 否 | 与 --console 同用，从标准输入读取并校验一个控制台访问令牌；需要 --console-region，不拉起浏览器或本地服务 |
 | `--console-region <region>` | string | 否 | 控制台网关地域，例如 cn-beijing、ap-southeast-1 |

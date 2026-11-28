@@ -8,7 +8,7 @@
 
 Qwen-Audio-Live 仅支持业务空间专属域名。填写华北2（北京）的业务空间 ID。
 
-WebSocket`wss://WorkspaceId.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=qwen-audio-3.1-live`
+WebSocket`wss://WorkspaceId.cn-beijing.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-3.1-live`
 
 <a id="请求头"></a>
 

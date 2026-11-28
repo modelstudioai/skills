@@ -163,6 +163,18 @@ Function Calling 通过应用程序与大模型之间的多步骤交互实现：
 
 > antdigital/Ling-3.1-flash 不支持 `parallel_tool_calls` 参数。
 
+<a id="xing"></a>
+
+<a id="xing-h4"></a>
+
+#### Xing
+
+-   星辰大模型部署
+    
+    -   Xing/Xing4.1-Preview
+
+> Xing/Xing4.1-Preview 的 `parallel_tool_calls` 默认为 `true`，传入 `false` 不生效，模型仍可能在一轮中返回多个 `tool_calls`，请按实际返回结果处理。
+
 <a id="快速开始"></a>
 
 <a id="dd5a3dca390k9"></a>

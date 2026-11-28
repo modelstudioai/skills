@@ -2,6 +2,8 @@
 
 调用大模型时，不同推理请求可能出现输入内容的重叠（例如多轮对话或对同一本书的多次提问）。上下文缓存（Context Cache）技术可以缓存这些请求的公共前缀，减少推理时的重复计算。这能提升响应速度，并在不影响回复效果的前提下降低您的使用成本。
 
+`qwen4-max`: [Prompt Cache](explicit-cache-qwen4.md).
+
 为满足不同场景的需求，上下文缓存提供两种工作模式，可以根据对便捷性、确定性及成本的需求进行选择：
 
 -   [显式缓存](context-cache.md#825f201c5fy6o)：需要**主动开启**的缓存模式。需要主动为指定内容创建缓存，以在有效期（5分钟）内实现确定性命中。除了输入 Token 计费，用于创建缓存的 Token 通常按输入 Token 标准单价的 125% 计费，后续命中通常仅需支付 10% 的费用，具体价格见[如何计费](context-cache.md#904e3da8aatwp)。 `qwen4-max` 的显式缓存用法请参见 [显式缓存（Qwen4）](explicit-cache-qwen4.md)。
@@ -1075,6 +1077,7 @@ while True:
     -   Stepfun（阶跃星辰部署）：stepfun/step-3.7-flash、stepfun/step-5-preview
     -   Unisound（云知声部署）：unisound/unisound-u2
     -   Ling（蚂蚁数科部署）：antdigital/Ling-3.1-flash
+    -   Xing（星辰大模型部署）：Xing/Xing4.1-Preview
 -   **视觉理解模型**
     -   千问 VL：qwen3-vl-plus
 -   **行业模型**
@@ -1294,6 +1297,7 @@ while True:
 -   GLM（智谱部署）：ZHIPU/GLM-5.3、ZHIPU/GLM-5.2、ZHIPU/GLM-5.1、ZHIPU/GLM-5 均为 **25%**；ZHIPU/GLM-5.3-Flash 为 **28.75%**；ZHIPU/GLM-5.3-FlashX 为 **28.5%**
 -   Stepfun（阶跃星辰部署）：stepfun/step-5-preview 为 **5%**
 -   Ling（蚂蚁数科部署）：antdigital/Ling-3.1-flash 为 **20%**
+-   Xing（星辰大模型部署）：Xing/Xing4.1-Preview 为 **2%**
 
 示例：某请求包含 10,000 个输入 Token，其中 5,000 个命中缓存。费用计算如下：
 

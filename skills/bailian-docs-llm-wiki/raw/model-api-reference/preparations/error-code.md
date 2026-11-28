@@ -140,6 +140,202 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 ## 400
 
+<a id="invalid-format"></a>
+
+<a id="400-invalid-format"></a>
+
+### invalid\_format
+
+<a id="unsupported-json-type"></a>
+
+<a id="400-invalid-format-message-2"></a>
+
+#### unsupported json type
+
+**原因：** 请求字段的数据类型、层级或结构不符合接口要求。
+
+**解决方案：** 请对照 API 文档检查字段类型和请求结构。
+
+<a id="invalid-sampling-config"></a>
+
+<a id="400-invalid-sampling-config"></a>
+
+### invalid\_sampling\_config
+
+<a id="request-validation-failed-sampling-config-max-new-tokens-must-be-greater-than-0-current-value-request-value"></a>
+
+<a id="400-invalid-sampling-config-message-3"></a>
+
+#### Request validation failed: sampling\_config.max\_new\_tokens must be greater than 0. Current value: 〈request value〉
+
+**原因：** 参数不符合模型允许的取值范围。
+
+**解决方案：** 请根据错误信息修改对应参数后重新提交。例如，最大输出 Token 数应大于 0。
+
+<a id="invalid-request"></a>
+
+<a id="400-invalid-request"></a>
+
+### invalid\_request
+
+<a id="request-validation-failed-input-token-number-is-0"></a>
+
+<a id="400-invalid-request-message-4"></a>
+
+#### Request validation failed: Input token number is 0
+
+**原因：** 输入内容为空。
+
+**解决方案：** 请检查请求内容及必填参数，确保输入内容不为空。
+
+<a id="streaming-generation-is-not-supported-set-stream-to-false"></a>
+
+<a id="400-invalid-request-message-5"></a>
+
+#### Streaming generation is not supported. Set stream to false.
+
+**原因：** 所选模型不支持流式输出。
+
+**解决方案：** 请设置 `stream=false` 后重新提交。
+
+<a id="context-length-exceeded"></a>
+
+<a id="400-context-length-exceeded"></a>
+
+### context\_length\_exceeded
+
+<a id="request-validation-failed-request-getinputtokennum-must-be-smaller-than-max-model-seq-len-input-token-count-vs-model-length-limit"></a>
+
+<a id="400-context-length-exceeded-message-6"></a>
+
+#### Request validation failed: request->getInputTokenNum() must be smaller than max\_model\_seq\_len\_, 〈input token count〉 vs 〈model length limit〉
+
+**原因：** 输入 Token 长度超出模型可接受的上下文限制。
+
+**解决方案：** 请缩短输入或拆分请求，并为模型输出预留足够的 Token 空间。
+
+<a id="image-size-exceeded"></a>
+
+<a id="400-image-size-exceeded"></a>
+
+### image\_size\_exceeded
+
+<a id="image-size-exceeds-the-limit"></a>
+
+<a id="400-image-size-exceeded-message-7"></a>
+
+#### image size exceeds the limit
+
+**原因：** 图片宽度、高度或总像素数超过模型支持范围。
+
+**解决方案：** 请缩小图片尺寸或分辨率后重新提交。
+
+<a id="image-file-size-exceeded"></a>
+
+<a id="400-image-file-size-exceeded"></a>
+
+### image\_file\_size\_exceeded
+
+<a id="image-file-size-exceeds-the-limit"></a>
+
+<a id="400-image-file-size-exceeded-message-8"></a>
+
+#### image file size exceeds the limit
+
+**原因：** 图片文件的字节大小超过限制。
+
+**解决方案：** 请压缩或重新编码图片后提交。
+
+<a id="invalid-image-url"></a>
+
+<a id="400-invalid-image-url"></a>
+
+### invalid\_image\_url
+
+<a id="image-url-error"></a>
+
+<a id="400-invalid-image-url-message-9"></a>
+
+#### image url error
+
+**原因：** 图片 URL 无效、已过期或服务端无法访问。
+
+**解决方案：** 请确认 URL 可公网访问、链接未过期，并且访问后直接返回图片内容。
+
+<a id="invalid-image-format"></a>
+
+<a id="400-invalid-image-format"></a>
+
+### invalid\_image\_format
+
+<a id="invalid-image-format-2"></a>
+
+<a id="400-invalid-image-format-message-10"></a>
+
+#### invalid image format
+
+**原因：** 图片文件格式无效、文件损坏或实际内容无法按图片解析。
+
+**解决方案：** 请确认文件可正常打开，并重新编码为模型支持的图片格式。
+
+<a id="invalid-image-base64"></a>
+
+<a id="400-invalid-image-base64"></a>
+
+### invalid\_image\_base64
+
+<a id="image-base64-error"></a>
+
+<a id="400-invalid-image-base64-message-11"></a>
+
+#### image base64 error
+
+**原因：** 图片 Base64 编码不完整、格式错误或与图片类型不一致。
+
+**解决方案：** 请使用原始图片重新生成完整的 Base64 Data URL。
+
+<a id="image-count-exceeded"></a>
+
+<a id="400-image-count-exceeded"></a>
+
+### image\_count\_exceeded
+
+<a id="input-images-numbers-exceed-max-input-image-number-image-count-limit"></a>
+
+<a id="400-image-count-exceeded-message-12"></a>
+
+#### input images numbers exceed max input image number 〈image count limit〉
+
+**原因：** 单次请求包含的图片数量超过模型支持上限。
+
+**解决方案：** 请减少图片数量或拆分为多次请求。
+
+<a id="image-token-mismatch"></a>
+
+<a id="400-image-token-mismatch"></a>
+
+### image\_token\_mismatch
+
+<a id="input-images-number-for-urls-base64-not-match-with-prompt"></a>
+
+<a id="400-image-token-mismatch-message-13"></a>
+
+#### input images number for urls/base64 not match with prompt
+
+**原因：** 图片数量、排列顺序或图片与请求内容的对应关系不一致。
+
+**解决方案：** 请检查请求中的图片数量、顺序及内容结构后重新提交。
+
+<a id="image-cache-id-mismatch"></a>
+
+<a id="400-image-cache-id-mismatch"></a>
+
+### image\_cache\_id\_mismatch
+
+**原因：** 当前请求中的图片信息与对应的请求内容不匹配。
+
+**解决方案：** 请重新构造请求。
+
 <a id="invalidparameter"></a>
 
 <a id="9270b004a1e1p"></a>
@@ -617,7 +813,7 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 **解决方案：** 请检查请求参数，确保所有必需参数都已提供且格式正确。
 
-当报错信息中参数名称为`data_sources`时，通常是因为调用 CreateIndex 接口时未指定必传参数`SourceType`导致后续 SubmitIndexJob 接口报错。基于给定文档创建知识库时，此参数需传入`DATA_CENTER_FILE`；基于给定类目创建知识库时，此参数需传入`DATA_CENTER_CATEGORY`。详见[CreateIndex](../../_short/api-bailian-2023-12-29-createindex-8bc613c75f8af371.md)文档。
+当报错信息中参数名称为`data_sources`时，通常是因为调用 CreateIndex 接口时未指定必传参数`SourceType`导致后续 SubmitIndexJob 接口报错。基于给定文档创建知识库时，此参数需传入`DATA_CENTER_FILE`；基于给定类目创建知识库时，此参数需传入`DATA_CENTER_CATEGORY`。详见[CreateIndex](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-createindex)文档。
 
 <a id="input-must-contain-file-urls"></a>
 
@@ -3997,6 +4193,38 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 ## 429
 
+<a id="rate-limit-exceeded"></a>
+
+<a id="429-rate-limit-exceeded"></a>
+
+### rate\_limit\_exceeded
+
+<a id="running-requests-reach-the-limit-112"></a>
+
+<a id="429-rate-limit-exceeded-message-15"></a>
+
+#### Running requests reach the limit 112
+
+**原因：** 当前请求速率、并发量或在途请求数超过服务限制。
+
+**解决方案：** 请降低请求速率或并发数。
+
+<a id="throttling-data-inspection"></a>
+
+<a id="429-throttling-data-inspection"></a>
+
+### throttling.data\_inspection
+
+<a id="output-inspection-rate-limit-exceeded"></a>
+
+<a id="429-throttling-data-inspection-message-18"></a>
+
+#### Output inspection rate limit exceeded.
+
+**原因：** 内容安全检查请求超过当前服务限制。
+
+**解决方案：** 请降低请求速率。
+
 <a id="throttling"></a>
 
 <a id="5ca0afb383zeh"></a>
@@ -4367,6 +4595,38 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 ## 500
 
+<a id="cuda-error"></a>
+
+<a id="500-cuda-error"></a>
+
+### cuda\_error
+
+<a id="cublas-status-alloc-failed"></a>
+
+<a id="500-cuda-error-message-0"></a>
+
+#### CUBLAS\_STATUS\_ALLOC\_FAILED
+
+**原因：** 模型服务处理过程中发生内部异常。
+
+**解决方案：** 请稍后重试。
+
+<a id="not-implemented"></a>
+
+<a id="500-not-implemented"></a>
+
+### not\_implemented
+
+<a id="unsupported-scalar-type-logits-data-type"></a>
+
+<a id="500-not-implemented-message-1"></a>
+
+#### unsupported scalar type: 〈logits data type〉
+
+**原因：** 请求涉及当前服务暂不支持的能力。
+
+**解决方案：** 请参考模型文档调整请求。
+
 <a id="internalerror-internal-error"></a>
 
 <a id="bd2637cca0gx8"></a>
@@ -4374,6 +4634,16 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 <a id="500-internalerror-internal-error"></a>
 
 ### InternalError/internal\_error
+
+<a id="traceback-most-recent-call-last-model-output-token-ids-tensor-is-not-on-cuda-unknown-samplingmode"></a>
+
+<a id="500-internal-error-engine-message"></a>
+
+#### Traceback (most recent call last): … / model\_output token\_ids tensor is not on cuda / Unknown SamplingMode
+
+**原因：** 模型服务处理过程中发生内部异常。
+
+**解决方案：** 请稍后重试。
 
 <a id="an-internal-error-has-occured-please-try-again-later-or-contact-service-support"></a>
 
@@ -4974,6 +5244,22 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 ## 502
 
+<a id="internal-error-data-inspection"></a>
+
+<a id="502-internal-error-data-inspection"></a>
+
+### internal\_error.data\_inspection
+
+<a id="output-inspection-service-unavailable-output-inspection-failed"></a>
+
+<a id="502-internal-error-data-inspection-message-17"></a>
+
+#### Output inspection service unavailable. / Output inspection failed.
+
+**原因：** 内容安全检查服务暂时不可用或处理失败。
+
+**解决方案：** 请稍后重试。
+
 <a id="sync-source-unreachable"></a>
 
 <a id="agent-error-502-sync-source-unreachable"></a>
@@ -4990,11 +5276,21 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 ## 503
 
-<a id="serviceunavailable-2"></a>
+<a id="serviceunavailable-service-unavailable"></a>
 
 <a id="503-serviceunavailable"></a>
 
-### ServiceUnavailable
+### ServiceUnavailable/service\_unavailable
+
+<a id="server-is-shutting-down"></a>
+
+<a id="503-service-unavailable-shutdown"></a>
+
+#### Server is shutting down
+
+**原因：** 模型服务正在更新、扩容或暂时无法接收新请求。
+
+**解决方案：** 请稍后重试。
 
 <a id="too-many-requests-your-requests-are-being-throttled-due-to-system-capacity-limits-please-try-again-later-2"></a>
 
@@ -5069,6 +5365,22 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 <a id="http-504"></a>
 
 ## 504
+
+<a id="timeout-data-inspection"></a>
+
+<a id="504-timeout-data-inspection"></a>
+
+### timeout.data\_inspection
+
+<a id="output-inspection-timed-out"></a>
+
+<a id="504-timeout-data-inspection-message-19"></a>
+
+#### Output inspection timed out.
+
+**原因：** 等待内容安全检查超过客户端配置的超时时间。
+
+**解决方案：** 请稍后重试。
 
 <a id="gatewaytimeout-inputdownload"></a>
 

@@ -50,7 +50,7 @@
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen4-max</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>10元</p></td><td><p>30元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen3.8-max</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen3.8-max-0902</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>无</p></td></tr><tr><td><p>qwen3.7-max</p><blockquote><p>当前能力等同于qwen3.7-max-2026-05-20</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen3.7-max-2026-06-08</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>无</p></td></tr><tr><td><p>qwen3.7-max-2026-05-20</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>无</p></td></tr><tr><td><p>qwen3.7-max-preview</p><blockquote><p>当前能力等同于qwen3.7-max-2026-05-17</p></blockquote></td><td><p>仅思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>无</p></td></tr><tr><td><p>qwen3.7-max-2026-05-17</p></td><td><p>仅思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen4-max</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>10元</p></td><td><p>30元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen3.8-max</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen3.8-max-0902</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>无</p></td></tr><tr><td><p>qwen3.7-max</p><blockquote><p>当前能力等同于qwen3.7-max-2026-05-20</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>无</p></td></tr><tr><td><p>qwen3.7-max-2026-06-08</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>无</p></td></tr><tr><td><p>qwen3.7-max-2026-05-20</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>无</p></td></tr><tr><td><p>qwen3.7-max-preview</p><blockquote><p>当前能力等同于qwen3.7-max-2026-05-17</p></blockquote></td><td><p>仅思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>无</p></td></tr><tr><td><p>qwen3.7-max-2026-05-17</p></td><td><p>仅思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>12元</p></td><td><p>36元</p></td><td><p>无</p></td></tr></tbody></table>
 
 <a id="b6081e6455dlr"></a>
 
@@ -210,7 +210,7 @@
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen3.8-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.8元</p></td><td><p>2.7元</p></td><td><p>100万Token</p></td></tr><tr><td rowspan="3"><p>qwen3.7-flash</p><blockquote><p>当前能力等同于qwen3.7-flash-2026-07-15</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>0.2元</p></td><td><p>0.8元</p></td><td rowspan="3"><p>100万Token</p></td></tr><tr><td><p>32K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>2.4元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>4.8元</p></td></tr><tr><td rowspan="3"><p>qwen3.7-flash-2026-07-15</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>0.2元</p></td><td><p>0.8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>32K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>2.4元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>4.8元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash</p><blockquote><p>当前能力等同于qwen3.6-flash-2026-04-16</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.2元</p></td><td><p>7.2元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>28.8元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash-2026-04-16</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.2元</p></td><td><p>7.2元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>28.8元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-flash</p><blockquote><p>当前能力等同于qwen3.5-flash-2026-02-23</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.2元</p></td><td><p>2元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.8元</p></td><td><p>8元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-flash-2026-02-23</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.2元</p></td><td><p>2元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.8元</p></td><td><p>8元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="3"><p>qwen-flash</p><blockquote><p>当前能力等同于qwen-flash-2025-07-28</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.15元</p></td><td><p>1.5元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>6元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="3"><p>qwen-flash-2025-07-28</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.15元</p></td><td><p>1.5元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>6元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen3.8-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.8元</p></td><td><p>2.7元</p></td><td><p>100万Token</p></td></tr><tr><td rowspan="3"><p>qwen3.7-flash</p><blockquote><p>当前能力等同于qwen3.7-flash-2026-07-15</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>0.2元</p></td><td><p>0.8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>32K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>2.4元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>4.8元</p></td></tr><tr><td rowspan="3"><p>qwen3.7-flash-2026-07-15</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>0.2元</p></td><td><p>0.8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>32K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>2.4元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>4.8元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash</p><blockquote><p>当前能力等同于qwen3.6-flash-2026-04-16</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.2元</p></td><td><p>7.2元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>28.8元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash-2026-04-16</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.2元</p></td><td><p>7.2元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>28.8元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-flash</p><blockquote><p>当前能力等同于qwen3.5-flash-2026-02-23</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.2元</p></td><td><p>2元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.8元</p></td><td><p>8元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-flash-2026-02-23</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.2元</p></td><td><p>2元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.8元</p></td><td><p>8元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="3"><p>qwen-flash</p><blockquote><p>当前能力等同于qwen-flash-2025-07-28</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.15元</p></td><td><p>1.5元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>6元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="3"><p>qwen-flash-2025-07-28</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.15元</p></td><td><p>1.5元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>6元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-3"></a>
 
@@ -1285,6 +1285,20 @@
 
 <table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p></th></tr></thead><tbody><tr><td><p>antdigital/Ling-3.1-flash</p></td><td><p>原价2元<strong>（限时2.5折）</strong></p></td><td><p>原价6元<strong>（限时2.5折）</strong></p></td><td><p>无</p></td></tr></tbody></table>
 
+<a id="xing"></a>
+
+### Xing
+
+<a id="sec-tabs-33"></a>
+
+<a id="华北2-北京-33"></a>
+
+<a id="华北2-北京-33-h4"></a>
+
+#### 华北2（北京）
+
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p></th></tr></thead><tbody><tr><td><p>Xing/Xing4.1-Preview</p></td><td><p>1.5元</p></td><td><p>6元</p></td><td><p>无</p></td></tr></tbody></table>
+
 <a id="图像生成"></a>
 
 <a id="26310bc5cf4do"></a>
@@ -1318,11 +1332,11 @@
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-33"></a>
+<a id="sec-tabs-34"></a>
 
-<a id="华北2-北京-33"></a>
+<a id="华北2-北京-34"></a>
 
-<a id="华北2-北京-33-h4"></a>
+<a id="华北2-北京-34-h4"></a>
 
 #### 华北2（北京）
 
@@ -1376,11 +1390,11 @@
 
 qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，各地域单价如下。
 
-<a id="sec-tabs-34"></a>
+<a id="sec-tabs-35"></a>
 
-<a id="华北2-北京-34"></a>
+<a id="华北2-北京-35"></a>
 
-<a id="华北2-北京-34-h4"></a>
+<a id="华北2-北京-35-h4"></a>
 
 #### 华北2（北京）
 
@@ -1464,11 +1478,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > 仅输出计费，计费规则请参见[图像生成](model-pricing.md#26310bc5cf4do)。
 
-<a id="sec-tabs-35"></a>
+<a id="sec-tabs-36"></a>
 
-<a id="华北2-北京-35"></a>
+<a id="华北2-北京-36"></a>
 
-<a id="华北2-北京-35-h4"></a>
+<a id="华北2-北京-36-h4"></a>
 
 #### 华北2（北京）
 
@@ -1499,11 +1513,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-36"></a>
+<a id="sec-tabs-37"></a>
 
-<a id="华北2-北京-36"></a>
+<a id="华北2-北京-37"></a>
 
-<a id="华北2-北京-36-h4"></a>
+<a id="华北2-北京-37-h4"></a>
 
 #### 华北2（北京）
 
@@ -1533,11 +1547,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-37"></a>
+<a id="sec-tabs-38"></a>
 
-<a id="华北2-北京-37"></a>
+<a id="华北2-北京-38"></a>
 
-<a id="华北2-北京-37-h4"></a>
+<a id="华北2-北京-38-h4"></a>
 
 #### 华北2（北京）
 
@@ -1599,11 +1613,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-38"></a>
+<a id="sec-tabs-39"></a>
 
-<a id="华北2-北京-38"></a>
+<a id="华北2-北京-39"></a>
 
-<a id="华北2-北京-38-h4"></a>
+<a id="华北2-北京-39-h4"></a>
 
 #### 华北2（北京）
 
@@ -1658,11 +1672,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-39"></a>
+<a id="sec-tabs-40"></a>
 
-<a id="华北2-北京-39"></a>
+<a id="华北2-北京-40"></a>
 
-<a id="华北2-北京-39-h4"></a>
+<a id="华北2-北京-40-h4"></a>
 
 #### 华北2（北京）
 
@@ -1689,11 +1703,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > 仅输出计费，计费规则请参见[图像生成](model-pricing.md#26310bc5cf4do)。
 
-<a id="sec-tabs-40"></a>
+<a id="sec-tabs-41"></a>
 
-<a id="华北2-北京-40"></a>
+<a id="华北2-北京-41"></a>
 
-<a id="华北2-北京-40-h4"></a>
+<a id="华北2-北京-41-h4"></a>
 
 #### 华北2（北京）
 
@@ -1709,11 +1723,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > 仅输出计费，计费规则请参见[图像生成](model-pricing.md#26310bc5cf4do)。
 
-<a id="sec-tabs-41"></a>
+<a id="sec-tabs-42"></a>
 
-<a id="华北2-北京-41"></a>
+<a id="华北2-北京-42"></a>
 
-<a id="华北2-北京-41-h4"></a>
+<a id="华北2-北京-42-h4"></a>
 
 #### 华北2（北京）
 
@@ -1727,11 +1741,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > 仅输出计费，计费规则请参见[图像生成](model-pricing.md#26310bc5cf4do)。
 
-<a id="sec-tabs-42"></a>
+<a id="sec-tabs-43"></a>
 
-<a id="华北2-北京-42"></a>
+<a id="华北2-北京-43"></a>
 
-<a id="华北2-北京-42-h4"></a>
+<a id="华北2-北京-43-h4"></a>
 
 #### 华北2（北京）
 
@@ -1747,11 +1761,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > 仅输出计费，计费规则请参见[图像生成](model-pricing.md#26310bc5cf4do)。
 
-<a id="sec-tabs-43"></a>
+<a id="sec-tabs-44"></a>
 
-<a id="华北2-北京-43"></a>
+<a id="华北2-北京-44"></a>
 
-<a id="华北2-北京-43-h4"></a>
+<a id="华北2-北京-44-h4"></a>
 
 #### 华北2（北京）
 
@@ -1765,11 +1779,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > 仅输出计费，计费规则请参见[图像生成](model-pricing.md#26310bc5cf4do)。
 
-<a id="sec-tabs-44"></a>
+<a id="sec-tabs-45"></a>
 
-<a id="华北2-北京-44"></a>
+<a id="华北2-北京-45"></a>
 
-<a id="华北2-北京-44-h4"></a>
+<a id="华北2-北京-45-h4"></a>
 
 #### 华北2（北京）
 
@@ -1783,11 +1797,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > 仅输出计费，计费规则请参见[图像生成](model-pricing.md#26310bc5cf4do)。
 
-<a id="sec-tabs-45"></a>
+<a id="sec-tabs-46"></a>
 
-<a id="华北2-北京-45"></a>
+<a id="华北2-北京-46"></a>
 
-<a id="华北2-北京-45-h4"></a>
+<a id="华北2-北京-46-h4"></a>
 
 #### 华北2（北京）
 
@@ -1801,11 +1815,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > 仅输出计费，计费规则请参见[图像生成](model-pricing.md#26310bc5cf4do)。
 
-<a id="sec-tabs-46"></a>
+<a id="sec-tabs-47"></a>
 
-<a id="华北2-北京-46"></a>
+<a id="华北2-北京-47"></a>
 
-<a id="华北2-北京-46-h4"></a>
+<a id="华北2-北京-47-h4"></a>
 
 #### 华北2（北京）
 
@@ -1819,11 +1833,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > 仅输出计费，计费规则请参见[图像生成](model-pricing.md#26310bc5cf4do)。
 
-<a id="sec-tabs-47"></a>
+<a id="sec-tabs-48"></a>
 
-<a id="华北2-北京-47"></a>
+<a id="华北2-北京-48"></a>
 
-<a id="华北2-北京-47-h4"></a>
+<a id="华北2-北京-48-h4"></a>
 
 #### 华北2（北京）
 
@@ -1838,11 +1852,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 -   facechain-facedetect：限时免费。
 -   facechain-finetune：按训练次数计费，请求失败不计费。
 
-<a id="sec-tabs-48"></a>
+<a id="sec-tabs-49"></a>
 
-<a id="华北2-北京-48"></a>
+<a id="华北2-北京-49"></a>
 
-<a id="华北2-北京-48-h4"></a>
+<a id="华北2-北京-49-h4"></a>
 
 #### 华北2（北京）
 
@@ -1865,11 +1879,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > 仅输出计费，计费规则请参见[图像生成](model-pricing.md#26310bc5cf4do)。
 
-<a id="sec-tabs-49"></a>
+<a id="sec-tabs-50"></a>
 
-<a id="华北2-北京-49"></a>
+<a id="华北2-北京-50"></a>
 
-<a id="华北2-北京-49-h4"></a>
+<a id="华北2-北京-50-h4"></a>
 
 #### 华北2（北京）
 
@@ -1883,11 +1897,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > 仅输出计费，计费规则请参见[图像生成](model-pricing.md#26310bc5cf4do)。
 
-<a id="sec-tabs-50"></a>
+<a id="sec-tabs-51"></a>
 
-<a id="华北2-北京-50"></a>
+<a id="华北2-北京-51"></a>
 
-<a id="华北2-北京-50-h4"></a>
+<a id="华北2-北京-51-h4"></a>
 
 #### 华北2（北京）
 
@@ -1918,11 +1932,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-51"></a>
+<a id="sec-tabs-52"></a>
 
-<a id="华北2-北京-51"></a>
+<a id="华北2-北京-52"></a>
 
-<a id="华北2-北京-51-h4"></a>
+<a id="华北2-北京-52-h4"></a>
 
 #### 华北2（北京）
 
@@ -1957,11 +1971,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-52"></a>
+<a id="sec-tabs-53"></a>
 
-<a id="华北2-北京-52"></a>
+<a id="华北2-北京-53"></a>
 
-<a id="华北2-北京-52-h4"></a>
+<a id="华北2-北京-53-h4"></a>
 
 #### 华北2（北京）
 
@@ -1996,11 +2010,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-53"></a>
+<a id="sec-tabs-54"></a>
 
-<a id="华北2-北京-53"></a>
+<a id="华北2-北京-54"></a>
 
-<a id="华北2-北京-53-h4"></a>
+<a id="华北2-北京-54-h4"></a>
 
 #### 华北2（北京）
 
@@ -2032,11 +2046,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-54"></a>
+<a id="sec-tabs-55"></a>
 
-<a id="华北2-北京-54"></a>
+<a id="华北2-北京-55"></a>
 
-<a id="华北2-北京-54-h4"></a>
+<a id="华北2-北京-55-h4"></a>
 
 #### 华北2（北京）
 
@@ -2064,11 +2078,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-55"></a>
+<a id="sec-tabs-56"></a>
 
-<a id="华北2-北京-55"></a>
+<a id="华北2-北京-56"></a>
 
-<a id="华北2-北京-55-h4"></a>
+<a id="华北2-北京-56-h4"></a>
 
 #### 华北2（北京）
 
@@ -2114,11 +2128,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-56"></a>
+<a id="sec-tabs-57"></a>
 
-<a id="华北2-北京-56"></a>
+<a id="华北2-北京-57"></a>
 
-<a id="华北2-北京-56-h4"></a>
+<a id="华北2-北京-57-h4"></a>
 
 #### 华北2（北京）
 
@@ -2150,11 +2164,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-57"></a>
+<a id="sec-tabs-58"></a>
 
-<a id="华北2-北京-57"></a>
+<a id="华北2-北京-58"></a>
 
-<a id="华北2-北京-57-h4"></a>
+<a id="华北2-北京-58-h4"></a>
 
 #### 华北2（北京）
 
@@ -2182,11 +2196,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 计费规则：按输入音频的秒数计费，输出不计费。
 
-<a id="sec-tabs-58"></a>
+<a id="sec-tabs-59"></a>
 
-<a id="华北2-北京-58"></a>
+<a id="华北2-北京-59"></a>
 
-<a id="华北2-北京-58-h4"></a>
+<a id="华北2-北京-59-h4"></a>
 
 #### 华北2（北京）
 
@@ -2214,11 +2228,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 计费规则：按输入音频的秒数计费，输出不计费。
 
-<a id="sec-tabs-59"></a>
+<a id="sec-tabs-60"></a>
 
-<a id="华北2-北京-59"></a>
+<a id="华北2-北京-60"></a>
 
-<a id="华北2-北京-59-h4"></a>
+<a id="华北2-北京-60-h4"></a>
 
 #### 华北2（北京）
 
@@ -2235,11 +2249,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 计费规则：按输入音频的秒数计费，输出不计费。
 
-<a id="sec-tabs-60"></a>
+<a id="sec-tabs-61"></a>
 
-<a id="华北2-北京-60"></a>
+<a id="华北2-北京-61"></a>
 
-<a id="华北2-北京-60-h4"></a>
+<a id="华北2-北京-61-h4"></a>
 
 #### 华北2（北京）
 
@@ -2278,11 +2292,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-61"></a>
+<a id="sec-tabs-62"></a>
 
-<a id="华北2-北京-61"></a>
+<a id="华北2-北京-62"></a>
 
-<a id="华北2-北京-61-h4"></a>
+<a id="华北2-北京-62-h4"></a>
 
 #### 华北2（北京）
 
@@ -2322,11 +2336,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-62"></a>
+<a id="sec-tabs-63"></a>
 
-<a id="华北2-北京-62"></a>
+<a id="华北2-北京-63"></a>
 
-<a id="华北2-北京-62-h4"></a>
+<a id="华北2-北京-63-h4"></a>
 
 #### 华北2（北京）
 
@@ -2365,11 +2379,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 复刻音色收取一次性费用，费用在首次使用该音色进行语音合成的时候，与语音合成的费用一同出账。
 
-<a id="sec-tabs-63"></a>
+<a id="sec-tabs-64"></a>
 
-<a id="华北2-北京-63"></a>
+<a id="华北2-北京-64"></a>
 
-<a id="华北2-北京-63-h4"></a>
+<a id="华北2-北京-64-h4"></a>
 
 #### 华北2（北京）
 
@@ -2390,15 +2404,15 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-64"></a>
+<a id="sec-tabs-65"></a>
 
-<a id="华北2-北京-64"></a>
+<a id="华北2-北京-65"></a>
 
-<a id="华北2-北京-64-h4"></a>
+<a id="华北2-北京-65-h4"></a>
 
 #### 华北2（北京）
 
-<a id="sec-tabs-65"></a>
+<a id="sec-tabs-66"></a>
 
 <a id="千问3-tts-flash"></a>
 
@@ -2430,7 +2444,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 新加坡
 
-<a id="sec-tabs-66"></a>
+<a id="sec-tabs-67"></a>
 
 <a id="千问3-tts-flash-2"></a>
 
@@ -2454,15 +2468,15 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-67"></a>
+<a id="sec-tabs-68"></a>
 
-<a id="华北2-北京-65"></a>
+<a id="华北2-北京-66"></a>
 
-<a id="华北2-北京-65-h4"></a>
+<a id="华北2-北京-66-h4"></a>
 
 #### 华北2（北京）
 
-<a id="sec-tabs-68"></a>
+<a id="sec-tabs-69"></a>
 
 <a id="千问3-tts-flash-realtime"></a>
 
@@ -2482,7 +2496,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 新加坡
 
-<a id="sec-tabs-69"></a>
+<a id="sec-tabs-70"></a>
 
 <a id="千问3-tts-flash-realtime-2"></a>
 
@@ -2504,11 +2518,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 计费规则：按输入文本的字符数计费，输出不计费。
 
-<a id="sec-tabs-70"></a>
+<a id="sec-tabs-71"></a>
 
-<a id="华北2-北京-66"></a>
+<a id="华北2-北京-67"></a>
 
-<a id="华北2-北京-66-h4"></a>
+<a id="华北2-北京-67-h4"></a>
 
 #### 华北2（北京）
 
@@ -2522,17 +2536,17 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 ## 音频打标
 
-<a id="qwen-audio-3-1-captioner"></a>
+<a id="qwen-audio-captioner"></a>
 
 <a id="captioner-pricing"></a>
 
-### Qwen-Audio-3.1-Captioner
+### Qwen-Audio-Captioner
 
-<a id="sec-tabs-71"></a>
+<a id="sec-tabs-72"></a>
 
-<a id="华北2-北京-67"></a>
+<a id="华北2-北京-68"></a>
 
-<a id="华北2-北京-67-h4"></a>
+<a id="华北2-北京-68-h4"></a>
 
 #### 华北2（北京）
 
@@ -2554,11 +2568,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 按输入和输出 Token 数分别计费。
 
-<a id="sec-tabs-72"></a>
+<a id="sec-tabs-73"></a>
 
-<a id="华北2-北京-68"></a>
+<a id="华北2-北京-69"></a>
 
-<a id="华北2-北京-68-h4"></a>
+<a id="华北2-北京-69-h4"></a>
 
 #### 华北2（北京）
 
@@ -2609,11 +2623,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-73"></a>
+<a id="sec-tabs-74"></a>
 
-<a id="华北2-北京-69"></a>
+<a id="华北2-北京-70"></a>
 
-<a id="华北2-北京-69-h4"></a>
+<a id="华北2-北京-70-h4"></a>
 
 #### 华北2（北京）
 
@@ -2635,11 +2649,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话至少按 3 秒计费。超过 3 秒时，按实际会话时长计费。发送文字消息、静音或空闲的时间也计入会话时长。百炼调用后台模型时，按该模型的实际 Token 用量和单价另行计费。
 
-<a id="sec-tabs-74"></a>
+<a id="sec-tabs-75"></a>
 
-<a id="华北2-北京-70"></a>
+<a id="华北2-北京-71"></a>
 
-<a id="华北2-北京-70-h4"></a>
+<a id="华北2-北京-71-h4"></a>
 
 #### 华北2（北京）
 
@@ -2677,11 +2691,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-75"></a>
+<a id="sec-tabs-76"></a>
 
-<a id="华北2-北京-71"></a>
+<a id="华北2-北京-72"></a>
 
-<a id="华北2-北京-71-h4"></a>
+<a id="华北2-北京-72-h4"></a>
 
 #### 华北2（北京）
 
@@ -2707,11 +2721,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-76"></a>
+<a id="sec-tabs-77"></a>
 
-<a id="华北2-北京-72"></a>
+<a id="华北2-北京-73"></a>
 
-<a id="华北2-北京-72-h4"></a>
+<a id="华北2-北京-73-h4"></a>
 
 #### 华北2（北京）
 
@@ -2745,11 +2759,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-77"></a>
+<a id="sec-tabs-78"></a>
 
-<a id="华北2-北京-73"></a>
+<a id="华北2-北京-74"></a>
 
-<a id="华北2-北京-73-h4"></a>
+<a id="华北2-北京-74-h4"></a>
 
 #### 华北2（北京）
 
@@ -2781,13 +2795,17 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 ### Fun-Music
 
+> **说明**
+>
+> Fun-Music 目前处于定向邀测阶段。如需申请使用，请联系商务经理，或[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
+
 计费规则：按输出音频的秒数计费，输入不计费。
 
-<a id="sec-tabs-78"></a>
+<a id="sec-tabs-79"></a>
 
-<a id="华北2-北京-74"></a>
+<a id="华北2-北京-75"></a>
 
-<a id="华北2-北京-74-h4"></a>
+<a id="华北2-北京-75-h4"></a>
 
 #### 华北2（北京）
 
@@ -2816,11 +2834,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-79"></a>
+<a id="sec-tabs-80"></a>
 
-<a id="华北2-北京-75"></a>
+<a id="华北2-北京-76"></a>
 
-<a id="华北2-北京-75-h4"></a>
+<a id="华北2-北京-76-h4"></a>
 
 #### 华北2（北京）
 
@@ -2872,11 +2890,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-80"></a>
+<a id="sec-tabs-81"></a>
 
-<a id="华北2-北京-76"></a>
+<a id="华北2-北京-77"></a>
 
-<a id="华北2-北京-76-h4"></a>
+<a id="华北2-北京-77-h4"></a>
 
 #### 华北2（北京）
 
@@ -2928,11 +2946,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-81"></a>
+<a id="sec-tabs-82"></a>
 
-<a id="华北2-北京-77"></a>
+<a id="华北2-北京-78"></a>
 
-<a id="华北2-北京-77-h4"></a>
+<a id="华北2-北京-78-h4"></a>
 
 #### 华北2（北京）
 
@@ -2984,11 +3002,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 请求失败不产生费用，也不占用免费额度。
 
-<a id="sec-tabs-82"></a>
+<a id="sec-tabs-83"></a>
 
-<a id="华北2-北京-78"></a>
+<a id="华北2-北京-79"></a>
 
-<a id="华北2-北京-78-h4"></a>
+<a id="华北2-北京-79-h4"></a>
 
 #### 华北2（北京）
 
@@ -3047,11 +3065,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-83"></a>
+<a id="sec-tabs-84"></a>
 
-<a id="华北2-北京-79"></a>
+<a id="华北2-北京-80"></a>
 
-<a id="华北2-北京-79-h4"></a>
+<a id="华北2-北京-80-h4"></a>
 
 #### 华北2（北京）
 
@@ -3111,11 +3129,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-84"></a>
+<a id="sec-tabs-85"></a>
 
-<a id="华北2-北京-80"></a>
+<a id="华北2-北京-81"></a>
 
-<a id="华北2-北京-80-h4"></a>
+<a id="华北2-北京-81-h4"></a>
 
 #### 华北2（北京）
 
@@ -3159,11 +3177,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-85"></a>
+<a id="sec-tabs-86"></a>
 
-<a id="华北2-北京-81"></a>
+<a id="华北2-北京-82"></a>
 
-<a id="华北2-北京-81-h4"></a>
+<a id="华北2-北京-82-h4"></a>
 
 #### 华北2（北京）
 
@@ -3191,11 +3209,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-86"></a>
+<a id="sec-tabs-87"></a>
 
-<a id="华北2-北京-82"></a>
+<a id="华北2-北京-83"></a>
 
-<a id="华北2-北京-82-h4"></a>
+<a id="华北2-北京-83-h4"></a>
 
 #### 华北2（北京）
 
@@ -3239,11 +3257,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-87"></a>
+<a id="sec-tabs-88"></a>
 
-<a id="华北2-北京-83"></a>
+<a id="华北2-北京-84"></a>
 
-<a id="华北2-北京-83-h4"></a>
+<a id="华北2-北京-84-h4"></a>
 
 #### 华北2（北京）
 
@@ -3277,11 +3295,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 -   输入视频的计费时长不超过 **5 秒**，计算规则参见[计费与限流](../../_short/video-to-video-guide-f63917cdae4414ac.md#6f5774ce5fqie)。
 -   输出视频的计费时长为**成功生成的视频秒数**。
 
-<a id="sec-tabs-88"></a>
+<a id="sec-tabs-89"></a>
 
-<a id="华北2-北京-84"></a>
+<a id="华北2-北京-85"></a>
 
-<a id="华北2-北京-84-h4"></a>
+<a id="华北2-北京-85-h4"></a>
 
 #### 华北2（北京）
 
@@ -3325,11 +3343,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 请求失败不产生费用，也不占用免费额度。
 
-<a id="sec-tabs-89"></a>
+<a id="sec-tabs-90"></a>
 
-<a id="华北2-北京-85"></a>
+<a id="华北2-北京-86"></a>
 
-<a id="华北2-北京-85-h4"></a>
+<a id="华北2-北京-86-h4"></a>
 
 #### 华北2（北京）
 
@@ -3360,11 +3378,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 -   wan2.2-s2v-detect：输入计费，输出不计费。输入按检测的图像张数计费，只要请求成功（无论检测结果通过与否），每张输入图像均计费一次。
 -   wan2.2-s2v：输入不计费，输出按成功生成的视频秒数计费。不同输出视频分辨率（480P/720P）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-90"></a>
+<a id="sec-tabs-91"></a>
 
-<a id="华北2-北京-86"></a>
+<a id="华北2-北京-87"></a>
 
-<a id="华北2-北京-86-h4"></a>
+<a id="华北2-北京-87-h4"></a>
 
 #### 华北2（北京）
 
@@ -3384,11 +3402,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-91"></a>
+<a id="sec-tabs-92"></a>
 
-<a id="华北2-北京-87"></a>
+<a id="华北2-北京-88"></a>
 
-<a id="华北2-北京-87-h4"></a>
+<a id="华北2-北京-88-h4"></a>
 
 #### 华北2（北京）
 
@@ -3416,11 +3434,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-92"></a>
+<a id="sec-tabs-93"></a>
 
-<a id="华北2-北京-88"></a>
+<a id="华北2-北京-89"></a>
 
-<a id="华北2-北京-88-h4"></a>
+<a id="华北2-北京-89-h4"></a>
 
 #### 华北2（北京）
 
@@ -3444,11 +3462,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 采用统一定价；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-93"></a>
+<a id="sec-tabs-94"></a>
 
-<a id="华北2-北京-89"></a>
+<a id="华北2-北京-90"></a>
 
-<a id="华北2-北京-89-h4"></a>
+<a id="华北2-北京-90-h4"></a>
 
 #### 华北2（北京）
 
@@ -3466,11 +3484,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率（540P/720P）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-94"></a>
+<a id="sec-tabs-95"></a>
 
-<a id="华北2-北京-90"></a>
+<a id="华北2-北京-91"></a>
 
-<a id="华北2-北京-90-h4"></a>
+<a id="华北2-北京-91-h4"></a>
 
 #### 华北2（北京）
 
@@ -3492,11 +3510,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率和视频类型（有声/无声）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-95"></a>
+<a id="sec-tabs-96"></a>
 
-<a id="华北2-北京-91"></a>
+<a id="华北2-北京-92"></a>
 
-<a id="华北2-北京-91-h4"></a>
+<a id="华北2-北京-92-h4"></a>
 
 #### 华北2（北京）
 
@@ -3512,11 +3530,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率和视频类型（有声/无声）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-96"></a>
+<a id="sec-tabs-97"></a>
 
-<a id="华北2-北京-92"></a>
+<a id="华北2-北京-93"></a>
 
-<a id="华北2-北京-92-h4"></a>
+<a id="华北2-北京-93-h4"></a>
 
 #### 华北2（北京）
 
@@ -3532,11 +3550,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率和视频类型（有声/无声）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-97"></a>
+<a id="sec-tabs-98"></a>
 
-<a id="华北2-北京-93"></a>
+<a id="华北2-北京-94"></a>
 
-<a id="华北2-北京-93-h4"></a>
+<a id="华北2-北京-94-h4"></a>
 
 #### 华北2（北京）
 
@@ -3552,11 +3570,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输入参考类型、输出视频分辨率和视频类型（有声/无声）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-98"></a>
+<a id="sec-tabs-99"></a>
 
-<a id="华北2-北京-94"></a>
+<a id="华北2-北京-95"></a>
 
-<a id="华北2-北京-94-h4"></a>
+<a id="华北2-北京-95-h4"></a>
 
 #### 华北2（北京）
 
@@ -3574,11 +3592,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 采用统一定价；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-99"></a>
+<a id="sec-tabs-100"></a>
 
-<a id="华北2-北京-95"></a>
+<a id="华北2-北京-96"></a>
 
-<a id="华北2-北京-95-h4"></a>
+<a id="华北2-北京-96-h4"></a>
 
 #### 华北2（北京）
 
@@ -3596,11 +3614,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-100"></a>
+<a id="sec-tabs-101"></a>
 
-<a id="华北2-北京-96"></a>
+<a id="华北2-北京-97"></a>
 
-<a id="华北2-北京-96-h4"></a>
+<a id="华北2-北京-97-h4"></a>
 
 #### 华北2（北京）
 
@@ -3616,11 +3634,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 采用统一定价；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-101"></a>
+<a id="sec-tabs-102"></a>
 
-<a id="华北2-北京-97"></a>
+<a id="华北2-北京-98"></a>
 
-<a id="华北2-北京-97-h4"></a>
+<a id="华北2-北京-98-h4"></a>
 
 #### 华北2（北京）
 
@@ -3638,11 +3656,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同模型、输出视频分辨率和参考视频使用情况的单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-102"></a>
+<a id="sec-tabs-103"></a>
 
-<a id="华北2-北京-98"></a>
+<a id="华北2-北京-99"></a>
 
-<a id="华北2-北京-98-h4"></a>
+<a id="华北2-北京-99-h4"></a>
 
 #### 华北2（北京）
 
@@ -3671,11 +3689,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-103"></a>
+<a id="sec-tabs-104"></a>
 
-<a id="华北2-北京-99"></a>
+<a id="华北2-北京-100"></a>
 
-<a id="华北2-北京-99-h4"></a>
+<a id="华北2-北京-100-h4"></a>
 
 #### 华北2（北京）
 
@@ -3691,11 +3709,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-104"></a>
+<a id="sec-tabs-105"></a>
 
-<a id="华北2-北京-100"></a>
+<a id="华北2-北京-101"></a>
 
-<a id="华北2-北京-100-h4"></a>
+<a id="华北2-北京-101-h4"></a>
 
 #### 华北2（北京）
 
@@ -3711,11 +3729,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-105"></a>
+<a id="sec-tabs-106"></a>
 
-<a id="华北2-北京-101"></a>
+<a id="华北2-北京-102"></a>
 
-<a id="华北2-北京-101-h4"></a>
+<a id="华北2-北京-102-h4"></a>
 
 #### 华北2（北京）
 
@@ -3731,11 +3749,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-106"></a>
+<a id="sec-tabs-107"></a>
 
-<a id="华北2-北京-102"></a>
+<a id="华北2-北京-103"></a>
 
-<a id="华北2-北京-102-h4"></a>
+<a id="华北2-北京-103-h4"></a>
 
 #### 华北2（北京）
 
@@ -3751,11 +3769,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 其中，`计费视频秒数=输入视频秒数+输出视频秒数`，价格由输出视频分辨率决定。
 
-<a id="sec-tabs-107"></a>
+<a id="sec-tabs-108"></a>
 
-<a id="华北2-北京-103"></a>
+<a id="华北2-北京-104"></a>
 
-<a id="华北2-北京-103-h4"></a>
+<a id="华北2-北京-104-h4"></a>
 
 #### 华北2（北京）
 
@@ -3787,11 +3805,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-108"></a>
+<a id="sec-tabs-109"></a>
 
-<a id="华北2-北京-104"></a>
+<a id="华北2-北京-105"></a>
 
-<a id="华北2-北京-104-h4"></a>
+<a id="华北2-北京-105-h4"></a>
 
 #### 华北2（北京）
 
@@ -3830,7 +3848,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-109"></a>
+<a id="sec-tabs-110"></a>
 
 <a id="新加坡-55"></a>
 
@@ -3865,7 +3883,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-110"></a>
+<a id="sec-tabs-111"></a>
 
 <a id="新加坡-56"></a>
 
@@ -3903,11 +3921,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 -   仅基础项：使用Tripo-H3.1文生3D生成白模，费用 = 10 × 0.07元 = 0.7元。
 -   基础项+附加项：使用Tripo-H3.1单图生3D，带高清贴图（4K）和四边面网格，费用 = （20 + 20 + 5）× 0.07元 = 3.15元。
 
-<a id="sec-tabs-111"></a>
+<a id="sec-tabs-112"></a>
 
-<a id="华北2-北京-105"></a>
+<a id="华北2-北京-106"></a>
 
-<a id="华北2-北京-105-h4"></a>
+<a id="华北2-北京-106-h4"></a>
 
 #### 华北2（北京）
 
@@ -3923,11 +3941,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 影响计费的因素：若模型支持[Batch调用](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)，其输入和输出Token单价均按实时推理价格的50%计费。
 
-<a id="sec-tabs-112"></a>
+<a id="sec-tabs-113"></a>
 
-<a id="华北2-北京-106"></a>
+<a id="华北2-北京-107"></a>
 
-<a id="华北2-北京-106-h4"></a>
+<a id="华北2-北京-107-h4"></a>
 
 #### 华北2（北京）
 
@@ -3963,11 +3981,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则：按输入Token计费，输出不计费。
 
-<a id="sec-tabs-113"></a>
+<a id="sec-tabs-114"></a>
 
-<a id="华北2-北京-107"></a>
+<a id="华北2-北京-108"></a>
 
-<a id="华北2-北京-107-h4"></a>
+<a id="华北2-北京-108-h4"></a>
 
 #### 华北2（北京）
 
@@ -3991,11 +4009,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-114"></a>
+<a id="sec-tabs-115"></a>
 
-<a id="华北2-北京-108"></a>
+<a id="华北2-北京-109"></a>
 
-<a id="华北2-北京-108-h4"></a>
+<a id="华北2-北京-109-h4"></a>
 
 #### 华北2（北京）
 
@@ -4030,11 +4048,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则：按输入Token和输出Token计费。
 
-<a id="sec-tabs-115"></a>
+<a id="sec-tabs-116"></a>
 
-<a id="华北2-北京-109"></a>
+<a id="华北2-北京-110"></a>
 
-<a id="华北2-北京-109-h4"></a>
+<a id="华北2-北京-110-h4"></a>
 
 #### 华北2（北京）
 
@@ -4054,11 +4072,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-116"></a>
+<a id="sec-tabs-117"></a>
 
-<a id="华北2-北京-110"></a>
+<a id="华北2-北京-111"></a>
 
-<a id="华北2-北京-110-h4"></a>
+<a id="华北2-北京-111-h4"></a>
 
 #### 华北2（北京）
 
@@ -4121,11 +4139,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则：按输入Token和输出Token计费。
 
-<a id="sec-tabs-117"></a>
+<a id="sec-tabs-118"></a>
 
-<a id="华北2-北京-111"></a>
+<a id="华北2-北京-112"></a>
 
-<a id="华北2-北京-111-h4"></a>
+<a id="华北2-北京-112-h4"></a>
 
 #### 华北2（北京）
 
@@ -4144,11 +4162,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 免费额度有效期：自开通百炼、模型发布或申请通过之日起 90 天内（以较晚者为准）。
 
-<a id="sec-tabs-118"></a>
+<a id="sec-tabs-119"></a>
 
-<a id="华北2-北京-112"></a>
+<a id="华北2-北京-113"></a>
 
-<a id="华北2-北京-112-h4"></a>
+<a id="华北2-北京-113-h4"></a>
 
 #### 华北2（北京）
 

@@ -135,6 +135,16 @@
     
     -   antdigital/Ling-3.1-flash
 
+<a id="xing"></a>
+
+<a id="xing-h4"></a>
+
+#### Xing
+
+-   星辰大模型部署
+    
+    -   Xing/Xing4.1-Preview
+
 <a id="json-schema"></a>
 
 <a id="json-schema-h4"></a>
