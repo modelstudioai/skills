@@ -42,7 +42,7 @@
 
 > **警告**
 >
-> [Batch调用](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)、[模型调优](../model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)、[模型部署](../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)、自定义模型（调优后模型、已部署模型）、PAI-DSW、OSS 存储及请求费用不支持用免费额度抵扣。
+> [Batch调用](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)、[模型调优](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)、[模型部署](../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)、自定义模型（调优后模型、已部署模型）、PAI-DSW、OSS 存储及请求费用不支持用免费额度抵扣。
 
 <a id="注意事项"></a>
 
@@ -197,6 +197,15 @@ ASR 类模型需在百炼控制台业务空间逐一开通权限后方可调用�
 已下架免费额度的模型列表
 
 <a id="sec-tabs"></a>
+
+<a id="2026-11-19"></a>
+
+<a id="2026-11-19-h4"></a>
+
+#### 2026-11-19
+
+-   qwen3.7-flash
+-   qwen3.7-max
 
 <a id="2026-11-15"></a>
 

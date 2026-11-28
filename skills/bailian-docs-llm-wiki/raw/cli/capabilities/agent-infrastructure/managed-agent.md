@@ -4,10 +4,6 @@
 
 在终端管理 Managed Agent 全生命周期：以基础设施即代码方式部署 Agent、初始化与构建本地项目、管理会话与状态，以及直接操作 AgentStudio 中的 Agents、Environments、Skills、Vaults、Deployments、Sessions、Files、Memory Stores 和 Webhooks。 按资源提供查询、创建和运行等操作。Agent、Environment、Skill、Vault、Deployment 和 Memory Store 等创建命令支持通过参数生成资源声明，通过 `--yes` 确认后写入配置并创建资源。
 
-> **说明**
->
-> Managed Agent 相关能力目前仅对中国站（aliyun.com）账号开放。
-
 > **重要**
 >
 > 任意命令追加 `--help` 可查看完整参数说明，例如 `bl managed-agent apply --help`。本文命令明细以 bl 2.5.1 为基准核实。

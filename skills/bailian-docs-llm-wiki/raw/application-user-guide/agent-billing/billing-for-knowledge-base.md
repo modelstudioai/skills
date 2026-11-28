@@ -67,7 +67,7 @@
 >     
 >     > 检索知识库（旗舰版）时，如遇极端情况下模型依赖链路限流（如 Embedding、Rerank 模型等），我们将以最快速度帮您扩容相关服务，但中途可能存在少量检索请求降级，效果会有短暂的下降。
 >     
-> -   **存储空间费用**：以上规格对应价格已含平台存储的费用；若您选择使用自购的 [ADB-PG](https://www.aliyun.com/product/apsaradb/gpdb)，则需额外支付其费用，价格以 [ADB-PG 产品定价](https://www.aliyun.com/product/apsaradb/gpdb/pricing)页为准。
+> -   **存储空间费用**：以上规格对应价格已含平台存储的费用；若您选择使用自购的 [ADB-PG](https://www.aliyun.com/product/apsaradb/gpdb)，则需额外支付其费用，价格以 [ADB-PG 产品定价](https://help.aliyun.com/zh/analyticdb/analyticdb-for-postgresql/product-overview/billable-items)页为准。
 > -   **变配**：按变配发生时间分段计费。变配操作本身不收费。同一知识库 1 个自然日内最多允许变配 1 次。
 
 <a id="免费额度"></a>
@@ -501,7 +501,7 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 ### 知识库数据量很大，旗舰版的平台存储不够用怎么办？
 
-您可以在创建知识库时，选择使用您自购的 ADB-PG 实例作为向量存储。具体配置方法请参见[创建知识库](../agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)章节。
+您可以在创建知识库时，选择使用您自购的 ADB-PG 实例作为向量存储。具体配置方法请参见[创建知识库](../knowledge-base/rag-knowledge-base.md)章节。
 
 <a id="配置变更跨小时如何计费"></a>
 

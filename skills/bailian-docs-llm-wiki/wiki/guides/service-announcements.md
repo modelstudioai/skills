@@ -1,39 +1,38 @@
 # service announcements
 
-服务公告（Service Announcements）是百炼平台面向开发者发布的、影响 API 行为、计费模型、功能可用性或基础设施的正式变更通知。所有公告均按发布时间倒序排列，涵盖产品调整、调价、升级、下线、网络变更等类型。开发者应定期查阅以确保应用兼容性与成本可控性。最新公告可直接在 [产品公告](../../raw/product-updates/service-announcements/product-announcements.md) 中获取。
+服务公告（Service Announcements）是百炼平台面向开发者发布的关于模型、功能、计费、架构及合规性等关键变更的权威信息源。所有正式变更均通过此渠道提前通知，开发者需定期查阅以确保服务稳定性与兼容性。公告按时间倒序排列，涵盖升级、调价、产品调整、网络变更及其他类目，原始信息统一归档于 [产品公告](../../raw/product-updates/service-announcements/product-announcements.md)。
 
 ## 支持的模型/功能
 
-服务公告覆盖以下核心能力范围：
-- **模型生命周期管理**：包括主线/快照模型下线（如 `qwen-turbo` 资源包退市、`Qwen3.5` 旧版本下线）、模型升级（如 `Qwen-Image-2.0-Pro`、`Qwen3-VL-Flash`）、以及商业化启动（如 `千问联网检索 Agent`、`全妙-视频混剪`）；
-- **MCP 相关服务**：MCP 广场整体演进，含 `WebParser` 下线、`天气通MCP` 下线、`4个MCP服务下线` 及 `部分MCP服务下线` 等多轮调整；
-- **配套能力变更**：知识库 Metadata 抽取计费方式调整、记忆库商业化、Managed Agents 商业化、智能路由入口及权限调整、网关变更（多次通告）、DashScope 域名维护等；
-- **基础设施升级**：北京地域公网出口 IP 扩容、美国（弗吉尼亚）业务空间部署模式变更、PTU（预置吞吐）能力升级等。
+公告覆盖全栈能力变更，包括：
+- **模型生命周期管理**：如 `Qwen3.5` 系列旧版本下线（[部分Qwen3.5系列旧版本模型下线通知](../../raw/product-updates/service-announcements/product-announcements.md)）、`DeepSeek-V4.1-Flash` 升级、`Qwen-Image-2.0-Pro` 更新等；
+- **MCP 相关服务**：`MCP广场` 多次调整，含 `WebParser` 下线、`天气通MCP` 下线、以及多批次 MCP 服务下线（如 2026-09-23、2026-09-11、2026-04-13 等），详见 [百炼MCP广场网页解析（WebParser）下线通知](../../raw/product-updates/service-announcements/product-announcements.md)；
+- **智能体与记忆能力**：`Agent1.0长期记忆功能下线`、`Managed Agents 商业化通知`、`记忆库商业化通知`；
+- **知识库与检索**：`星尘知识库和网络搜索功能迁移至百炼并正式商业化收费通知`、`企业知识库（旧）下线通知`、`虚商客户百炼知识库（RAG）下线通知`。
 
-> **注意**：文档中存在多处模型下线时间冲突。例如 `[部分老旧模型下线通知](../../raw/product-updates/service-announcements/product-announcements.md)`（2026-07-14）与 `[部分老旧模型延期下线通知](../../raw/product-updates/service-announcements/product-announcements.md)`（2026-07-06）明确表明原计划下线被推迟，开发者需以延期通知为准。
+> **注意**：文档中存在模型下线时间重叠或延期情况，例如 `部分老旧模型下线通知`（2026-07-14）与后续的 `部分老旧模型延期下线通知`（2026-07-06）存在矛盾，实际执行请以最新公告为准。
 
 ## 关键参数
 
-公告本身不定义运行时参数，但直接影响以下关键配置项的行为或有效性：
-- `model` 名称：下线模型（如 `kimi-k2.5`、`GTE-RERANK`）将返回 `404 Model Not Found`；升级模型（如 `Qwen3.8-Max`）可能引入新字段或弃用旧字段；
-- `endpoint` / `domain`：网关变更（如 `[网关变更通告](../../raw/product-updates/service-announcements/product-announcements.md)` 多次出现）和域名维护（`[百炼DashScope 域名进入维护状态通知](../../raw/product-updates/service-announcements/product-announcements.md)`）要求客户端及时切换至新域名；
-- `pricing tier` / `plan`：`Token Plan` 个人版降价、`Coding Plan Lite` 停止新购与续费、`GLM-5.2 Fast mode` 降价等均需同步更新计费策略；
-- `region`：北京/弗吉尼亚地域变更可能影响延迟与 SLA，需检查 `RegionEndpoint` 配置。
+公告本身不定义运行时参数，但涉及多项影响 API 行为的关键配置变更：
+- **域名与入口**：`DashScope 域名进入维护状态通知`、`智能路由入口及权限调整通知`、`控制台升级及访问入口切换通知`，直接影响请求 endpoint 和鉴权方式；
+- **SLA 与协议**：`《大模型服务平台百炼模型推理服务等级协议（SLA）》变更公告` 明确了可用性承诺与赔偿条款；
+- **字段与接口**：`部分模型字段变更通知`（2026-04-09、2026-04-01）指出响应结构可能调整，需检查 `model_id`、`usage` 等字段兼容性；
+- **PTU 与限流**：`PTU（预置吞吐）能力升级公告`、`多模态交互开发套件默认限流调整通知` 影响资源预留策略与突发流量处理。
 
 ## 使用方式
 
-- **主动订阅**：通过阿里云官网「产品公告」页或控制台消息中心接收推送；
-- **程序化集成**：建议在 CI/CD 流程中定期拉取 [产品公告](../../raw/product-updates/service-announcements/product-announcements.md) 的 Markdown 源文件，解析 `<a id="announcement-XXXXXX">` 锚点及日期标签，构建本地变更日志；
-- **关键路径验证**：对涉及下线/升级的模型或服务，应在公告生效前完成兼容性测试（如替换 `qwen-vl-ocr` 为新版 OCR 模型）；
-- **告警联动**：将高频变更类型（如下线、网关变更）纳入监控系统，当 API 返回 `404` 或 `503` 且时间窗口匹配公告日期时触发告警。
+- 所有公告均在阿里云官网发布，可通过 [产品公告](../../raw/product-updates/service-announcements/product-announcements.md) 页面按日期或类型筛选；
+- 开发者应订阅「百炼服务公告」邮件列表或配置控制台通知，避免遗漏关键变更；
+- 对于模型/功能下线类公告（如 `qwen-turbo 资源包启动退市通知`），需在截止日前完成迁移，并验证新模型的 `model_id`、输入格式与输出 schema；
+- 网关与域名类变更（如 `网关变更通告` 多次出现）要求同步更新客户端 DNS 缓存、HTTP client 配置及反向代理规则。
 
 ## 限制和注意事项
 
-- 所有下线类公告（如 `[Agent1.0长期记忆功能下线](../../raw/product-updates/service-announcements/product-announcements.md)`、`[DMS-数据库安全访问下线通知](../../raw/product-updates/service-announcements/product-announcements.md)`）均无回滚机制，调用将永久失败；
-- 网关变更类通告（如 `[网关变更通告](../../raw/product-updates/service-announcements/product-announcements.md)` 共出现 3 次）通常伴随短暂不可用（<5 分钟），不承诺零中断；
-- 调价类公告（如 `[DeepSeek-V4.1-Flash系列模型缓存命中价格调整通知](../../raw/product-updates/service-announcements/product-announcements.md)`）自生效日起按新单价计费，历史用量不追溯；
-- 模型字段变更（如 `[部分模型字段变更通知](../../raw/product-updates/service-announcements/product-announcements.md)`）可能导致 JSON Schema 校验失败，需更新客户端解析逻辑；
-- “其他”类通告（如 SLA 协议变更、服务协议更新）虽不直接影响 API，但具法律效力，建议法务团队同步审阅。
+- 公告无实时推送机制，依赖开发者主动轮询；建议将 [产品公告](../../raw/product-updates/service-announcements/product-announcements.md) 加入 CI/CD 检查流程，自动扫描近期 `product-adjustment` 和 `deprecation` 类条目；
+- 多数调价公告（如 `DeepSeek-V4-Flash-0731 模型涨价通知`、`Token Plan个人版套餐降价通知`）自发布日起 30 日后生效，但部分商业化通知（如 `千问联网检索 Agent` 商业化）设定了明确生效日（2026-06-30），需严格对齐；
+- “其他”类公告常含重大基础变更，例如 `API Key 加密存储与业务空间专属推理 API 域名升级公告` 涉及凭证安全机制重构，不可忽略；
+- 所有下线操作均为**不可逆终止服务**，未迁移资源将无法恢复，务必在公告标注的“下线日”前完成替代方案验证。
 
 ## 来源文档
 

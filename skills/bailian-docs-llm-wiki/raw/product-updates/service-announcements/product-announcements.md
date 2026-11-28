@@ -6,6 +6,56 @@
 
 ## 2026年
 
+<a id="announcement-118887"></a>
+
+<a id="2026-11-25"></a>
+
+### 2026-11-25
+
+升级
+
+**[模型升级通知](https://www.aliyun.com/notice/118887)**
+
+<a id="announcement-118849"></a>
+
+<a id="2026-11-18"></a>
+
+### 2026-11-18
+
+其他
+
+**[关于发布 API Key 安全使用指南的公告](https://www.aliyun.com/notice/118849)**
+
+<a id="announcement-118844"></a>
+
+<a id="2026-11-17"></a>
+
+### 2026-11-17
+
+升级
+
+**[智能体服务平台联网搜索免费额度适用范围变更通知](https://www.aliyun.com/notice/118844)**
+
+<a id="announcement-118721"></a>
+
+<a id="2026-10-20"></a>
+
+### 2026-10-20
+
+升级
+
+**[DMS产品MCP功能升级通知](https://www.aliyun.com/notice/118721)**
+
+<a id="announcement-118095"></a>
+
+<a id="2026-03-27"></a>
+
+### 2026-03-27
+
+调价
+
+**[星尘知识库和网络搜索功能迁移至百炼并正式商业化收费通知](https://www.aliyun.com/notice/118095)**
+
 <a id="announcement-118829"></a>
 
 <a id="2026-11-13"></a>
@@ -1573,6 +1623,16 @@
 <a id="2024年"></a>
 
 ## 2024年
+
+<a id="announcement-116684"></a>
+
+<a id="2024-08-16"></a>
+
+### 2024-08-16
+
+升级
+
+**[模型服务灵积产品升级通知](https://www.aliyun.com/notice/116684)**
 
 <a id="announcement-116947"></a>
 

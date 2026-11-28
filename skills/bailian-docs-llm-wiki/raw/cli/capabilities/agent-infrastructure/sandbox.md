@@ -6,7 +6,7 @@
 
 > **说明**
 >
-> Sandbox 相关能力目前仅对中国站（aliyun.com）账号开放，要求 cn-beijing 地域并完成 Sandbox SLR 授权。
+> Sandbox 相关能力要求 cn-beijing 地域并完成 Sandbox SLR 授权。
 
 > **重要**
 >

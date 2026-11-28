@@ -2,6 +2,7 @@
 
 -   [Node.js](../../../_short/qwen-audio-realtime-nodejs-sdk-a2a0cc33ba0a85a8.md)
 -   [C#](../../../_short/qwen-audio-realtime-csharp-sdk-7c78b8d6a3bc97a4.md)
+-   [Ruby](../../../_short/qwen-audio-realtime-ruby-sdk-484c4d8df39d901f.md)
 -   [Android](../../../_short/android-sdk-for-qwen-audio-realtime-service-fbe978d80b5ee150.md)
 -   [iOS](../../../_short/ios-sdk-for-qwen-audio-realtime-service-11c3579f6cded913.md)
 -   [HarmonyOS](../../../_short/harmonyos-sdk-for-qwen-audio-realtime-service-c258297df757a167.md)

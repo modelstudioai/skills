@@ -4,10 +4,6 @@
 
 在终端编排 MCP 服务与管理技能注册表：列出已激活的 MCP 服务、查看与调用工具、把 MCP 服务注册进 Agent 原生配置，以及安装、更新与移除技能。
 
-> **说明**
->
-> MCP 相关能力目前仅对中国站（aliyun.com）账号开放。
-
 > **重要**
 >
 > 任意命令追加 `--help` 可查看完整参数说明，例如 `bl mcp call --help`。本文命令明细以 bl 2.5.1 为基准核实。
@@ -136,7 +132,7 @@ bl mcp connect --server <code> --transport <streamable-http|sse> --agent <agent|
 bl mcp connect --server TextGenerateImage --transport streamable-http --agent cursor
 ```
 
--   本期固定注册中国站官方 MCP 地址；模型 API 的 --base-url 不会改变 MCP 地址。
+-   本期固定注册官方 MCP 地址；模型 API 的 --base-url 不会改变 MCP 地址。
 -   解析出的 API Key 会写入所选 Agent 的本地私有配置；CLI 不会覆盖非其管理的同名条目。
 -   qoder、qoderwork、qwenwork 是彼此独立的产品。qwenwork 是千问办公（QwenWork）；qoderwork 是 Qoder Work。
 -   workbuddy 覆盖 CodeBuddy / WorkBuddy。deepseek-harness 是 DeepSeek Harness，仅支持 streamable-http。

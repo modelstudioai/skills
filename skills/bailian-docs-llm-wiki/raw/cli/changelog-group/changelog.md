@@ -2,6 +2,24 @@
 
 阿里云百炼 CLI 的版本更新记录
 
+<a id="2-12-1-2026-11-27"></a>
+
+## 2.12.1 | 2026-11-27
+
+-   新增 `bl finetune preset-datasets`，查询指定基础模型与训练类型下可混入训练的预置数据集（`--base-model`、`--training-type`、可选 `--model-version`）。结果原样保留服务端字段（`dataset_code`、`dataset_title`、`dataset_desc`）；结果为空属于成功。
+-   `bl finetune text create` 新增 `--augmentation-types`（预置数据集编码，按小写下发）与 `--augmentation-ratio`（按位置对应每种数据集的混合倍率，范围 0.0～2.0，两者必须同时提供）。传入 `--augmentation-types` 即开启数据增强。
+-   `bl finetune text create` 的 `--datasets` / `--validations` 支持 `oss://<bucket>/<object key>` 条目，由服务端原地读取，不做本地校验、不上传，并跳过样本数预检。`--oss-region` 指定 Bucket 所在地域（默认 `cn-beijing`），原样下发。
+-   变更 `bl finetune train-options` 结果新增 `status` 字段，说明 `training_options` 为 null 的原因：`configured`（返回了选项）、`not_configured`（模型已在可训练目录中确认存在但没有动态选项）、`unverified`（未返回选项且目录查询失败）。模型 ID 不在目录中时改为报用法错误，不再返回 null；无法识别的响应结构也会报错。
+-   修复 `bl finetune text create` 未指定 `n_epochs`、`batch_size` 或 `max_length` 时，按模型参数配置中的默认值补齐；创建任务接口在缺少这三项时会拒绝任务。
+
+<a id="2-12-0-2026-11-25"></a>
+
+## 2.12.0 | 2026-11-25
+
+-   新增 `bl video retalk`：根据驱动音频生成人像口型视频（固定模型 `videoretalk`，仅北京）。需提供 `--video` 与 `--audio`（URL 或本地路径）；多人视频可选 `--ref-image` / `--face-threshold`；音频长于视频时可使用 `--video-extension`。
+-   新增 `bl video style`：按 8 种预设风格转换视频（固定模型 `video-style-transform`，仅北京），通过 `--style` `0`–`7` 指定；输入为公网视频 URL；可选 `--fps`、`--animate-emotion`、`--min-len`、`--super-resolution`。基于提示词的编辑仍使用 `bl video edit`。
+-   默认 TTS 模型改为 `qwen-audio-3.1-tts-flash`（原 `cosyvoice-v3-flash`）。`bl speech synthesize` 与 Profile `default_speech_model` 未指定时使用新默认；音色 ID 仍与模型绑定，CosyVoice 音色需显式指定 `--model cosyvoice-v3-flash`。
+
 <a id="2-11-2-2026-11-24"></a>
 
 ## 2.11.2 | 2026-11-24

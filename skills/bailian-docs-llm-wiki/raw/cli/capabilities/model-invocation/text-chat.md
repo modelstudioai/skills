@@ -63,7 +63,7 @@ bl text chat --batch --model qwen-plus --message "你好" --timeout 3600
 
 -   `--batch` 发送一次同步 Batch Chat 请求，即使在 TTY 中也强制非流式，不能与 `--prime`、`--api responses` 或 `--stream` 同时使用。`--message` 或 `--messages-file` 表示同一请求的对话上下文，不表示文件中的独立请求。
 -   Batch Chat 请求总超时默认为 300 秒，`--timeout` 取值需为 60–3600 秒。文件批量推理使用 `batch create/get/download`，创建后返回任务 ID，不等待完成。
--   `--batch` 拒绝显式指定的实时、国际站或 Token Plan Endpoint；显式指定 Batch 或自定义代理地址时保留现有凭证。不发生自动回退或 POST 重放。
+-   `--batch` 拒绝显式指定的实时或 Token Plan Endpoint；显式指定 Batch 或自定义代理地址时保留现有凭证。不发生自动回退或 POST 重放。
 -   Prime 模式必须显式指定模型，且当前仅支持 Chat Completions API。
 -   Prime Endpoint：已配置的 --base-url、DASHSCOPE\_BASE\_URL 或 Profile base\_url 优先；否则按 --workspace-id、BAILIAN\_WORKSPACE\_ID、配置项 workspace\_id 解析工作空间。
 -   `--enable-search` 映射为 Chat Completions 的 `enable_search` 参数，需要模型支持内置联网搜索；白名单模型（qwen3.8-max）默认开启，可传 `--enable-search false` 显式关闭；Responses API 请改用 `--tool '{"type":"web_search"}'`。

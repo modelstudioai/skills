@@ -40,10 +40,11 @@ bl finetune text create
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `--base-model <model>` | string | 是 | 要微调的基础模型（例如 qwen3-8b；不是输出模型名称） |
-| `--datasets <ids\|paths>` | string | 是 | 数据集文件 ID 或本地路径，以逗号分隔（文本使用 .jsonl，音频、图片和视频使用 .zip）。本地路径会先验证并上传，再使用对应的 file-id。 |
-| `--validations <ids\|paths>` | string | 否 | 验证数据集文件 ID 或本地路径，以逗号分隔（与 --datasets 一样自动上传）。 |
+| `--datasets <ids\|paths\|oss://...>` | string | 是 | 数据集文件 ID、本地路径（.jsonl）或 OSS 挂载（`oss://<bucket>/<object key>`），以逗号分隔。本地路径会先验证并上传，再使用对应的 file-id；OSS 挂载由服务端原地读取，不做本地校验、不上传。 |
+| `--validations <ids\|paths\|oss://...>` | string | 否 | 验证数据集文件 ID、本地路径或 OSS 挂载（`oss://<bucket>/<object key>`），以逗号分隔，处理方式与 `--datasets` 相同。 |
 | `--model-name <name>` | string | 否 | 训练完成后的输出模型名称 |
 | `--suffix <text>` | string | 否 | 平台追加的输出后缀（finetuned\_output\_suffix） |
+| `--oss-region <region>` | string | 否 | `--datasets` / `--validations` 中 `oss://` 条目所在 Bucket 的地域 ID（默认：`cn-beijing`），原样下发，是否可挂载由服务端判断。 |
 | `--job-name <value>` | string | 否 | 训练任务显示名称（job\_name） |
 | `--priority <value>` | string | 否 | 请求的调度优先级；请核对服务端回执 |
 | `--eval-steps <value>` | number | 否 | 训练验证间隔步数 |
@@ -56,7 +57,9 @@ bl finetune text create
 | `--save-steps <value>` | number | 否 | 按 steps 保存时的间隔 |
 | `--split <value>` | number | 否 | 未指定验证集时训练集所占比例 |
 | `--max-split-val-dataset-sample <value>` | number | 否 | 自动切分验证集的样本数量上限 |
-| `--data-augmentation <value>` | string | 否 | 是否混入平台训练数据（true 或 false） |
+| `--data-augmentation <value>` | string | 否 | 是否混入平台预置训练数据（true 或 false）。仅 sft 和 sft-lora 生效；传入 `--augmentation-types` 时自动开启。 |
+| `--augmentation-types <code,...>` | string | 否 | 要混入的预置数据集编码，以逗号分隔。编码来自 `bl finetune preset-datasets`，按小写下发（例如 mix\_V2 -> mix\_v2）。必须同时提供 `--augmentation-ratio`。 |
+| `--augmentation-ratio <r,...>` | string | 否 | 每种预置数据集的混合倍率，以逗号分隔，与 `--augmentation-types` 按位置对应；取值范围 0.0～2.0，表示相对于训练数据的比例。 |
 | `--training-type <t>` | string | 否 | 训练类型：sft \| sft-lora \| dpo \| dpo-lora \| cpt（默认：sft-lora）。在接口边界转换为服务端值（例如 sft-lora -> efficient\_sft、dpo -> dpo\_full）。 |
 | `--n-epochs <n>` | number | 否 | 训练轮数（默认：3） |
 | `--batch-size <n>` | number | 否 | 单设备 Batch Size（限制在 \[8, 1024\]）。小数据集（<100KB）自动设为 8 |
@@ -73,9 +76,11 @@ bl finetune text create --base-model qwen3-8b --datasets file-xxx
 
 -   训练类型遵循 `<method>` / `<method>-lora` 命名约定：sft（全量）| sft-lora（LoRA）| dpo（全量）| dpo-lora（LoRA）| cpt。这些值会在接口边界映射为服务端 training\_type，因此 CLI 的其他部分不会接触服务端原始字符串。
 -   提交任务前（非 dry-run），会通过 listFoundationModels 检查模型训练能力（无需登录控制台）；如果训练类型不受支持，会立即失败并列出该模型实际支持的训练类型。
--   n\_epochs 默认为 3。其他超参数未设置时使用平台默认值。
+-   创建接口要求 `n_epochs`、`batch_size` 和 `max_length`：未指定时按模型参数配置中的默认值补齐（可通过 `bl finetune params` 查询）；其他未指定的超参数使用平台默认值。
 -   学习率以字符串形式传递，避免 JSON 数字精度损失。
 -   提交前检查：如果训练数据集的样本数不大于 batch\_size，会在上传或消耗额度前拒绝任务（否则平台会在数据处理约 10 分钟后才失败）。
+-   混合训练：`--data-augmentation` 开启混合；`--augmentation-types` 选择预置数据集（通过 `bl finetune preset-datasets` 列出，编码按小写下发，例如 mix\_V2 -> mix\_v2），`--augmentation-ratio` 按位置给出每种数据集的混合倍率（0.0～2.0）。传入 `--augmentation-types` 会自动开启 `--data-augmentation`。这三项在创建接口上有定义但不在模型参数 schema 中，因此不参与 schema 校验；所选模型和训练类型是否支持由服务端决定（文档说明仅 sft 和 sft-lora 支持），混合数据按训练 token 计费。
+-   OSS 挂载：`--datasets` / `--validations` 中的 `oss://<bucket>/<object key>` 条目由服务端原地读取，跳过本地校验、上传和样本数预检。请将未压缩的数据集文件夹原样上传到 OSS（不支持 zip 挂载），多文件数据集请指向其 data.jsonl。全部 `oss://` 条目共用 `--oss-region`。包含 OSS 挂载的请求会使用 `training_datasets` / `validation_datasets` 而非 `training_file_ids` / `validation_file_ids`。
 
 <a id="音频微调"></a>
 
@@ -858,7 +863,7 @@ bl finetune rl authorize [--authorize]
 
 > **警告**
 >
-> CLI 绝不自动创建服务关联角色。缺失角色时返回 REQUIRES\_USER\_ACTION 并中止，需先按[环境准备](../../../model-user-guide/model-training/fine-tuning/rl-overview/rl-training-overview.md#wjp6ghg8df9o4)手动授权。
+> CLI 绝不自动创建服务关联角色。缺失角色时返回 REQUIRES\_USER\_ACTION 并中止，需先按[环境准备](../../../model-user-guide/fine-tuning/rl-overview/rl-training-overview.md#wjp6ghg8df9o4)手动授权。
 
 **示例**：只读探测 RL 准入状态
 
@@ -1162,7 +1167,7 @@ bl finetune opd run --base-model qwen3.5-9b --teacher-model qwen3.5-397b-a17b --
 ```
 
 -   超参数按原样发送（JSON 文件 → `--hp` 覆盖）。省略字段由服务端和所选教师默认值解析，CLI 不填充 recommend\_value。
--   mtu\_capacity 必须等于学生 GPU + 教师 GPU。推荐配置及模型配对参见[模型与训练单元](../../../model-user-guide/model-training/fine-tuning/opd-overview/opd-training-overview.md#opd-models)。
+-   mtu\_capacity 必须等于学生 GPU + 教师 GPU。推荐配置及模型配对参见[模型与训练单元](../../../model-user-guide/fine-tuning/opd-overview/opd-training-overview.md#opd-models)。
 -   `--watch` 超时仅停止等待，不取消云端任务。
 
 <a id="bl-finetune-opd-params"></a>

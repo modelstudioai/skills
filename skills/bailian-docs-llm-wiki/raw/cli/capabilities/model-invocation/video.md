@@ -6,7 +6,7 @@
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl video generate --help`。全部接受文件 URL 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。本文命令明细以 bl 2.8.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl video generate --help`。标注为 `<url-or-path>` 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。本文命令明细中，原有命令以 bl 2.8.0 为基准核实，`bl video retalk` 和 `bl video style` 以 bl 2.12.0 为基准核实。
 
 <a id="命令速查"></a>
 
@@ -144,6 +144,78 @@ bl video edit --video <url> --prompt <text> [flags]
 bl video edit --video https://example.com/input.mp4 --prompt "将整个场景转换为黏土动画风格"
 ```
 
+<a id="bl-video-retalk"></a>
+
+### bl video retalk
+
+根据驱动音频生成人像口型视频（固定模型 videoretalk，仅北京）。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-7"></a>
+
+```bash
+bl video retalk --video <url-or-path> --audio <url-or-path> [flags]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--video <url-or-path>` | string | 是 | 输入视频 URL 或本地文件（mp4/avi/mov） |
+| `--audio <url-or-path>` | string | 是 | 驱动音频 URL 或本地文件（wav/mp3/aac） |
+| `--ref-image <url-or-path>` | string | 否 | 多人视频中可选的参考人脸图 |
+| `--video-extension <bool>` | boolean | 否 | 音频长于视频时，是否通过倒放/正放交替延展视频（默认：false） |
+| `--face-threshold <n>` | number | 否 | 人脸匹配阈值 120–200（默认：170；仅与 --ref-image 联用） |
+| `--download <path>` | string | 否 | 完成后将视频保存到文件（默认：`<output-dir>/videos/<task_id>.mp4`） |
+| `--async` | switch | 否 | 直接返回异步任务 ID，不等待任务完成 |
+| `--poll-interval <seconds>` | number | 否 | 等待任务时的轮询间隔（默认：15 秒） |
+
+**示例**：用音频驱动人像口型
+
+<a id="code-block-8"></a>
+
+```bash
+bl video retalk --video ./face.mp4 --audio ./speech.wav --download out.mp4
+```
+
+-   等待模式下轮询超时至少 600 秒，`--timeout` 小于 600 时按 600 处理。
+
+<a id="bl-video-style"></a>
+
+### bl video style
+
+按 8 种预设风格转换视频（固定模型 video-style-transform，仅北京）。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-9"></a>
+
+```bash
+bl video style --video <url> [flags]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--video <url>` | string | 是 | 输入视频公网 URL（v1 不支持本地路径） |
+| `--style <n>` | number | 否 | 风格编号 0–7（默认：0）：0 日式漫画、1 美式漫画、2 清新漫画、3 3D 卡通、4 国风卡通、5 纸艺、6 简易插画、7 国风水墨 |
+| `--fps <n>` | number | 否 | 输出视频帧率 15–25（默认：15） |
+| `--animate-emotion <bool>` | boolean | 否 | 是否动画化表情（服务端默认：true） |
+| `--min-len <n>` | number | 否 | 短边长度 540 或 720（服务端默认：720；720P 费用高于 540P） |
+| `--super-resolution <bool>` | boolean | 否 | 是否启用超分（服务端默认：false；min-len 设为 540 时输出 1080P，按 540P 计费） |
+| `--download <path>` | string | 否 | 完成后将视频保存到文件（默认：`<output-dir>/videos/<task_id>.mp4`） |
+| `--async` | switch | 否 | 直接返回异步任务 ID，不等待任务完成 |
+| `--poll-interval <seconds>` | number | 否 | 等待任务时的轮询间隔（默认：15 秒） |
+
+**示例**：将视频转换为国风卡通风格
+
+<a id="code-block-10"></a>
+
+```bash
+bl video style --video https://example.com/clip.mp4 --style 4 --download styled.mp4
+```
+
+-   基于提示词的编辑使用 `bl video edit`。
+-   等待模式下轮询超时至少 600 秒，`--timeout` 小于 600 时按 600 处理。
+
 <a id="bl-video-download"></a>
 
 ### bl video download
@@ -152,7 +224,7 @@ bl video edit --video https://example.com/input.mp4 --prompt "将整个场景转
 
 **语法**
 
-<a id="code-block-7"></a>
+<a id="code-block-11"></a>
 
 ```bash
 bl video download --task-id <id> --out <path>
@@ -165,7 +237,7 @@ bl video download --task-id <id> --out <path>
 
 **示例**：通过任务 ID 下载已生成视频
 
-<a id="code-block-8"></a>
+<a id="code-block-12"></a>
 
 ```bash
 bl video download --task-id 3b256896-xxxx --out video.mp4
@@ -179,7 +251,7 @@ bl video download --task-id 3b256896-xxxx --out video.mp4
 
 **语法**
 
-<a id="code-block-9"></a>
+<a id="code-block-13"></a>
 
 ```bash
 bl video task get --task-id <id>
@@ -191,7 +263,7 @@ bl video task get --task-id <id>
 
 **示例**：查询异步任务状态
 
-<a id="code-block-10"></a>
+<a id="code-block-14"></a>
 
 ```bash
 bl video task get --task-id 3b256896-3e70-xxxx-xxxx-xxxxxxxxxxxx

@@ -12,7 +12,7 @@
 
 在[我的模型](https://bailian.console.aliyun.com/model/custom)页面，您可以管理以下两类模型：
 
--   **调优模型：**指在阿里云百炼调优后的模型，详见[模型调优支持的模型](fine-tuning/fine-tune-text-generation-model/model-training-overview.md#adf01c4f4dqxd)。
+-   **调优模型：**指在阿里云百炼调优后的模型，详见[模型调优支持的模型](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#adf01c4f4dqxd)。
     
 -   **导入模型：**指从阿里云对象存储OSS导入的模型。支持导入部分经过 LoRA 微调或全参微调的模型。
     
@@ -222,7 +222,7 @@ if __name__ == "__main__":
 
 模型需成功部署后才能提供推理服务（只能通过API调用）。关于具体操作和计费方式，请参见[部署后调用](../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)。
 
--   **关键限制：**在阿里云百炼[调优](fine-tuning/fine-tune-text-generation-model/model-training-overview.md)后的模型部署成功后，只能使用其所在业务空间的 API-KEY 调用，且目前仅支持通过[DashScope](../../model-api-reference/more-about-models/model-calling-in-sub-workspace.md)方式调用，不支持通过OpenAI兼容方式调用。
+-   **关键限制：**在阿里云百炼[调优](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)后的模型部署成功后，只能使用其所在业务空间的 API-KEY 调用，且目前仅支持通过[DashScope](../../model-api-reference/more-about-models/model-calling-in-sub-workspace.md)方式调用，不支持通过OpenAI兼容方式调用。
 -   **优化推理效果：**请在调用时显式配置推理超参（如`presence_penalty`、`frequency_penalty`和`repetition_penalty`等），并确保与您线下微调后的推理超参设置保持一致。
 
 <a id="模型文件示例"></a>
@@ -270,7 +270,7 @@ if __name__ == "__main__":
     
     在 **导入方式** 中选择 **从OSS导入** 后，页面会显示"您还未授权OSS"的提示信息，在提示栏右侧找到 **前往授权** 链接。
     
-2.  在弹出的对话框中，单击**确认授权**，系统将为您自动开通[OSS服务关联角色](../../application-api-reference/more/bailian-service-linked-role.md)（必要条件）。
+2.  在弹出的对话框中，单击**确认授权**，系统将为您自动开通[OSS服务关联角色](https://help.aliyun.com/zh/model-studio/bailian-service-linked-role)（必要条件）。
     
     > 通常秒级生效，服务高峰期可能会稍有延迟。
     
@@ -337,7 +337,7 @@ if __name__ == "__main__":
         
         **导入方式**选择**OSS**后，界面提示**您还未授权OSS**。
         
-    2.  在弹出的对话框中，单击**确认授权**，系统将为您自动开通[OSS服务关联角色](../../application-api-reference/more/bailian-service-linked-role.md)（必要条件）。
+    2.  在弹出的对话框中，单击**确认授权**，系统将为您自动开通[OSS服务关联角色](https://help.aliyun.com/zh/model-studio/bailian-service-linked-role)（必要条件）。
         
         > 通常秒级生效，服务高峰期可能会稍有延迟。
         

@@ -1,46 +1,66 @@
 # vector and sort
 
-百炼平台的 `vector and sort` 功能涵盖文本/多模态向量化（embedding）与检索后重排序（rerank）两大核心能力，用于构建高精度语义搜索、RAG、跨模态检索等应用。向量模型将原始内容映射到统一语义空间，排序模型则对召回结果进行细粒度相关性打分与重排，二者常协同使用以提升端到端效果。
+百炼平台的 `vector and sort` 功能涵盖文本/多模态向量化（embedding）与检索后重排序（rerank）两大核心能力，用于构建语义搜索、RAG、跨模态检索等AI应用。向量模型将原始内容映射到统一语义空间，排序模型则对召回结果进行精细化相关性打分与重排，二者常协同使用以提升端到端检索质量。
 
-## 支持的模型/功能
+## 支持的模型与功能
 
-- **文本向量模型**：支持同步（`qwen3.7-text-embedding`, `text-embedding-v4`, `text-embedding-v3` 等）与异步批处理（`text-embedding-async-v2`, `text-embedding-async-v1`）两种调用模式，详见 [同步接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-synchronous-api.md) 和 [批处理接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-batch-api.md)。
-- **多模态向量模型**：支持文本、图像、视频及其组合的联合向量化，提供独立向量（各模态单独生成）与融合向量（多模态统一表征）两种模式，覆盖 `qwen3-vl-embedding`、`tongyi-embedding-vision-plus-2026-03-06` 等系列，详见 [Multimodal-Embedding API详情](../../raw/model-api-reference/vector-and-sort/multimodal-vector/multimodal-embedding-api-reference.md)。
-- **排序（Rerank）模型**：支持纯文本（`qwen3.7-text-rerank`, `qwen3-rerank`）、多模态（`qwen3-vl-rerank`）及兼容型（`gte-rerank-v2`）三类，其中 `gte-rerank` 模型将于 2026 年 5 月 30 日下线，[官方公告](https://www.aliyun.com/notice/118217) 明确推荐迁移至 `qwen3-rerank`。
+### 文本向量模型
+支持同步与异步两类调用方式：
+- **同步模型**（详见 [同步接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-synchronous-api.md)）：`qwen3.7-text-embedding`（最高128K token）、`text-embedding-v4`（最高8K token）、`text-embedding-v3`、`text-embedding-v2/v1`。支持多维度输出（如256–2560维），适用于低延迟场景。
+- **异步批处理模型**（详见 [批处理接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-batch-api.md)）：`text-embedding-async-v2`（单次最多100,000行，每行≤2,048 token），适合大规模离线向量化任务。
 
-> **注意**：文档中 `text-embedding-v3` 在北京地域表格中标注“无免费额度”，但在新加坡地域表格中未明确说明；而 `text-embedding-v4` 在两地均标注“无免费额度”。实际以控制台或最新计费页为准，建议通过 [通用文本向量](../../raw/model-api-reference/vector-and-sort/general-text-vector.md) 文档确认当前地域的免费额度策略。
+### 多模态向量模型
+支持文本、图像、视频的联合向量化（详见 [Multimodal-Embedding API详情](../../raw/model-api-reference/vector-and-sort/multimodal-vector/multimodal-embedding-api-reference.md)）：
+- `qwen3-vl-embedding`：支持独立向量与融合向量（通过 `enable_fusion=true`），默认2560维，文本最长32K token，图片≤10 MB。
+- `tongyi-embedding-vision-plus-2026-03-06` 等系列：支持多图（最多64张）、多模态混合输入，但仅部分型号支持融合模式。
+
+### 排序（Rerank）模型
+专用于对召回文档进行二次精排：
+- `qwen3.7-text-rerank`：支持500文档/请求，单条文档最长30K token，总请求token建议≤120K。
+- `qwen3-vl-rerank`：支持文本、图像、视频混合排序，但文档数限制因模态而异（文本100、图片40、视频4）。
+- > **注意**：`gte-rerank` 系列模型（含 `gte-rerank-v2`）将于2026年05月30日下线，官方明确推荐迁移到 `qwen3-rerank` 或 `qwen3.7-text-rerank` [原文标题](../../raw/model-api-reference/vector-and-sort/rerank-model/text-rerank-api.md)。
 
 ## 关键参数
 
-| 参数 | 适用场景 | 说明 |
+| 参数 | 适用模型 | 说明 |
 |------|----------|------|
-| `dimensions` | 同步文本向量（`qwen3.7-text-embedding`, `text-embedding-v3/v4`） | 指定向量维度（如 `1024`, `2048`），默认 `1024`；`v1/v2` 及异步模型不支持该参数。 |
-| `encoding_format` | 同步文本向量 | 可选 `float` 或 `base64`，但受网关限制：老网关强制返回 `float`；新网关短请求按设置返回，长请求仍回落为 `float`。 |
-| `enable_fusion` | 多模态向量（`qwen3-vl-embedding`） | 设为 `true` 启用融合向量模式，将 `contents` 中所有输入（文本+图片+视频等）编码为单个向量。 |
-| `instruct` | 所有 rerank 模型（`qwen3.7-text-rerank`, `qwen3-rerank`, `qwen3-vl-rerank`） | 自定义任务指令（如 `"Given a web search query, retrieve relevant passages..."`），显著影响排序逻辑，建议英文书写。 |
-| `top_n` | 所有 rerank 模型 | 返回排序后前 N 个结果，默认返回全部；若 `N > 文档总数`，则返回全部。 |
-| `fps` | `qwen3-vl-rerank`（视频输入） | 控制视频帧抽取频率（取值 `(0, 5]`，默认 `1.0`），值越小，计算开销越低。 |
+| `dimensions` | `qwen3.7-text-embedding`, `text-embedding-v3/v4` | 指定向量维度（如1024、768），非所有模型均支持；`multimodal-embedding-v1` 固定1024维，不支持该参数。 |
+| `encoding_format` | 同步文本向量模型 | 控制返回格式为 `float` 或 `base64`；但[同步接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-synchronous-api.md)指出：老网关强制返回 `float`，长请求亦会降级至老网关，实际 `base64` 支持受限。 |
+| `text_type` | 异步文本向量模型（`text-embedding-async-v1/v2`） | 可设为 `document`（默认）或 `query`，用于优化非对称检索任务效果。 |
+| `instruct` | `qwen3.7-text-rerank`, `qwen3-rerank`, `qwen3-vl-rerank` | 自定义排序任务指令（如 `"Retrieve semantically similar text."`），显著影响排序逻辑，建议使用英文。 |
+| `enable_fusion` | `qwen3-vl-embedding` | 开启后将多模态输入融合为单个向量；其他模型（如 `qwen2.5-vl-embedding`）仅支持融合，不可关闭。 |
 
 ## 使用方式
 
-- **同步向量调用**：适用于实时性要求高的场景（如在线搜索）。使用 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)或 DashScope HTTP 接口，`input` 支持字符串、字符串数组或文件 URL；需注意不同模型的单行 [Token](../concepts/token.md) 上限（`qwen3.7-text-embedding`: 128k，`text-embedding-v4`: 8,192，`text-embedding-v1/v2`: 2,048）和最大行数（20 / 10 / 25）。
-- **异步批处理调用**：适用于海量数据离线向量化（如知识库预处理）。通过两步完成：① `POST /api/v1/services/embeddings/text-embedding/text-embedding` 创建任务（必须带 `X-DashScope-Async: enable` 头）；② `GET /api/v1/tasks/{task_id}` 查询结果；支持单次最多 100,000 行，每行 ≤2,048 [Token](../concepts/token.md)。
-- **多模态向量调用**：HTTP endpoint 为 `POST https://dashscope.aliyuncs.com/api/v1/services/embeddings/multimodal-embedding/multimodal-embedding`；`input.contents` 为对象数组，每个元素指定 `text`/`image`/`video`/`multi_images`；融合向量需使用 `qwen3-vl-embedding` 并设 `enable_fusion=true`。
-- **排序模型调用**：HTTP endpoint 为 `POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank`；`input.query` 与 `input.documents` 必填；`qwen3-vl-rerank` 的 `query` 和 `documents` 支持字典格式（如 `{"text": "xxx"}` 或 `{"image": "url"}`）以指定模态。
+### 同步调用（推荐开发调试）
+- **HTTP Endpoint**：`POST https://{WorkspaceId}.<region>.maas.aliyuncs.com/compatible-mode/v1/embeddings`（OpenAI兼容）或 `.../api/v1/services/embeddings/text-embedding/text-embedding`（DashScope原生）。
+- **SDK 示例**（Python）：
+  ```python
+  from openai import OpenAI
+  client = OpenAI(base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1", api_key=os.getenv("DASHSCOPE_API_KEY"))
+  resp = client.embeddings.create(model="qwen3.7-text-embedding", input=["hello", "world"], dimensions=1024)
+  ```
+
+### 异步批处理（推荐生产批量任务）
+- **两步流程**：1) `POST /api/v1/services/embeddings/text-embedding/text-embedding` 创建任务（需 `X-DashScope-Async: enable`）；2) `GET /api/v1/tasks/{task_id}` 轮询结果。
+- **输入要求**：文件需为公开可访问URL，每行一条文本，单文件≤200MB，最多100,000行。
+
+### 多模态与排序调用
+- **多模态向量**：统一Endpoint `POST https://dashscope.aliyuncs.com/api/v1/services/embeddings/multimodal-embedding/multimodal-embedding`，`input.contents` 中按对象指定 `text`/`image`/`video`。
+- **排序模型**：`POST https://{WorkspaceId}.<region>.maas.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank`，`input.query` 与 `input.documents` 必填，`documents` 可为字符串数组或模态对象数组。
 
 ## 限制和注意事项
 
-- **[Token](../concepts/token.md) 计算与上限**：  
-  - 向量模型：`text-embedding-v4` 单行上限 8,192 Token，超限将报错；`qwen3.7-text-embedding` 支持 128,000 Token，但需确保服务端 tokenizer 兼容长文本。  
-  - Rerank 模型：`qwen3-vl-rerank` 的“请求最大输入Token” = `Query Tokens × Document 数量 + Document Tokens 总和`，总和不可超过 120,000；单条 Query/Document 超过其对应上限（如 `qwen3-rerank` 单条 4,000 Token）将直接返回 HTTP 400 错误，**不会自动截断**。  
-- **地域与模型可用性**：部分模型（如 `text-embedding-async-v1/v2`）仅在北京地域提供；`qwen3-vl-embedding` 在新加坡地域暂未列出，调用前请确认 [模型概览](../../raw/model-api-reference/vector-and-sort/multimodal-vector/multimodal-embedding-api-reference.md) 中的地域支持表。  
-- **免费额度时效性**：文本向量模型的免费额度（如 100 万 Token）有效期为“百炼开通后 90 天内”，而多模态模型（如 `qwen3-vl-embedding`）为“自开通/模型发布/申请通过之日起 90 天（以较晚者为准）”，需注意起始时间差异。  
-- **兼容性提示**：[OpenAI 兼容接口](../concepts/openai-compatible-interface.md)仅支持同步向量与 `qwen3.7-text-rerank`/`qwen3-rerank` 排序模型，不支持异步向量或多模态 rerank；使用时需配置正确的 `base_url`（如北京地域为 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`）。
+- **[Token](../concepts/token.md) 限制严格**：同步模型对单行输入长度有硬性上限（如 `text-embedding-v4` 限8,192 token），超限直接返回 HTTP 400 错误，**不会自动截断**；异步模型对单行限2,048 token，但单次请求可处理100,000行。
+- **地域与免费额度差异**：北京地域部分模型（如 `qwen3.7-text-embedding`）提供100万[Token](../concepts/token.md)免费额度，而新加坡地域同名模型无免费额度 [原文标题](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-synchronous-api.md)；异步模型 `text-embedding-async-v2` 免费额度为2000万[Token](../concepts/token.md)。
+- **网关兼容性风险**：`encoding_format=base64` 在长请求或老网关下失效，开发者应始终校验响应格式，避免依赖未保证的特性。
+- **模型能力错配风险**：`tongyi-embedding-vision-plus` 系列不支持融合向量，若误传多模态混合内容至该模型，将无法获得预期融合表征；务必依据 [Multimodal-Embedding API详情](../../raw/model-api-reference/vector-and-sort/multimodal-vector/multimodal-embedding-api-reference.md) 的“模型能力对照”表选型。
+- **排序任务设计**：`instruct` 参数虽可提升特定任务效果，但若指令与实际数据分布偏差大（如用问答指令处理纯相似度匹配），可能降低效果，建议在真实数据上AB测试。
 
 ## 来源文档
 
-- [通用文本向量](../../raw/model-api-reference/vector-and-sort/general-text-vector.md)
 - [同步接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-synchronous-api.md)
+- [通用文本向量](../../raw/model-api-reference/vector-and-sort/general-text-vector.md)
 - [批处理接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-batch-api.md)
 - [多模态向量](../../raw/model-api-reference/vector-and-sort/multimodal-vector.md)
 - [Multimodal-Embedding API详情](../../raw/model-api-reference/vector-and-sort/multimodal-vector/multimodal-embedding-api-reference.md)

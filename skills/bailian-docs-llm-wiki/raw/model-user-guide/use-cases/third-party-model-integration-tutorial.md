@@ -14,3 +14,4 @@
 -   [Stepfun-阶跃星辰](third-party-model-integration-tutorial/stepfun.md)
 -   [Unisound-云知声](third-party-model-integration-tutorial/unisound-cloud-sound.md)
 -   [Ling-蚂蚁数科](third-party-model-integration-tutorial/antdigital.md)
+-   [Xing-星辰大模型](third-party-model-integration-tutorial/xing.md)

@@ -45,7 +45,7 @@
     
     | 配置项 | 值 |
     | --- | --- |
-    | 接口地址 | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions` |
+    | 接口地址 | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` |
     | API Key | 上一步获取的 API Key |
     | 模型名称 | 填写[个人版](../token-plan-personal/token-plan-personal-overview.md#tppo-h-models)或[团队版](../token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)支持的文本生成模型 |
     
@@ -61,7 +61,7 @@
     
     | 配置项 | 值 |
     | --- | --- |
-    | 接口地址 | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions`，`{WorkspaceId}` 替换为 [Workspace ID](../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain) |
+    | 接口地址 | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`，`{WorkspaceId}` 替换为 [Workspace ID](../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain) |
     | API Key | 上一步获取的 API Key，需与 Base URL 同地域（华北2 北京） |
     | 模型名称 | `qwen3.8-max` 或 `qwen3.8-flash`（[支持的模型](../../model-api-reference/toolkits-and-frameworks/compatibility-of-openai-with-dashscope.md#7f9c78ae99pwz)） |
     
@@ -75,13 +75,13 @@
     
     | 配置项 | 值 |
     | --- | --- |
-    | 接口地址 | `https://coding.dashscope.aliyuncs.com/v1/chat/completions` |
+    | 接口地址 | `https://coding.dashscope.aliyuncs.com/v1` |
     | API Key | 上一步获取的 Coding Plan API Key |
     | 模型名称 | `qwen3.7-plus`（[支持的模型](../coding-plan-guide/coding-plan.md)） |
     
     > **说明**
     >
-    > 1.  接口地址不会自动补全，需填写完整的 Chat Completions 地址（结尾为 `/chat/completions`）。
+    > 1.  接口地址填写 Base URL 即可，结尾无需包含 `/chat/completions`。
     > 2.  自定义模型仅支持 OpenAI 兼容的 Chat Completions 协议，不支持 Responses API 与 Anthropic 协议。
     
     填写后点击**保存**；可点击**测试连接**确认接口连通。

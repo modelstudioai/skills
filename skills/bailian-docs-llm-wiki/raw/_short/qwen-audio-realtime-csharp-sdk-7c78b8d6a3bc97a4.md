@@ -14,15 +14,7 @@
 
 ### 安装 SDK
 
-下载 [Bailian.DashScope-1.1.0.zip](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f9000.zip) 并解压。SDK 支持 `net8.0` 和 `net10.0`。在项目目录运行以下命令，将示例路径改为解压后的 `packages/` 目录。
-
-<a id="code-block"></a>
-
-```bash
-dotnet add package Bailian.DashScope --version 1.1.0 --source "/path/to/Bailian.DashScope-1.1.0/packages"
-```
-
-也可直接引用解压目录 `sdk/net8.0/` 或 `sdk/net10.0/` 下与项目目标框架对应的 `DashScope.dll`。将 `DashScope.xml` 放在 DLL 同一目录可在 IDE 中查看接口注释。
+按 [C# SDK 安装说明](../model-api-reference/more-about-models/csharp-speech-sdk/csharp-sdk.md#installation) 下载并安装 SDK。运行随包示例时，使用该版本压缩包中的 `demo/` 目录。
 
 <a id="快速开始"></a>
 
@@ -36,7 +28,7 @@ dotnet add package Bailian.DashScope --version 1.1.0 --source "/path/to/Bailian.
 
 在解压目录的 `demo/` 下准备 `input.pcm`，然后运行以下命令。输入必须是 16 kHz、单声道、16 bit 小端裸 PCM。若源文件为 WAV，先转为裸 PCM。
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```bash
 dotnet run --project DashScope.Cli --framework net10.0 -p:TargetFrameworks=net10.0 -- chat --audio input.pcm --model qwen-audio-3.1-realtime-plus --voice longanfengyue_v3.1 --output response.pcm
@@ -54,7 +46,7 @@ dotnet run --project DashScope.Cli --framework net10.0 -p:TargetFrameworks=net10
 
 以下程序将一段裸 PCM 音频按实时节奏发送，等待应答结束，再将音频写到 `output.pcm`。创建 .NET 控制台项目，添加 `Bailian.DashScope` 后，用以下代码替换 `Program.cs`。
 
-<a id="code-block-3"></a>
+<a id="code-block-2"></a>
 
 ```csharp
 using DashScope.Qwen;
@@ -107,7 +99,7 @@ if (status != "completed" || output.Length == 0)
 
 将快速开始中的裸 PCM 文件放到项目目录，运行。
 
-<a id="code-block-4"></a>
+<a id="code-block-3"></a>
 
 ```bash
 dotnet run -- input.pcm qwen-audio-3.1-realtime-plus longanfengyue_v3.1

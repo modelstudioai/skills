@@ -5,3 +5,4 @@
 -   [媒体连接](qwen-audio-live-api-directory/qwen-audio-live-media-connections.md)
 -   [客户端事件](qwen-audio-live-api-directory/qwen-audio-live-client-events.md)
 -   [服务端事件](qwen-audio-live-api-directory/qwen-audio-live-server-events.md)
+-   [WebSocket SDK](qwen-audio-live-api-directory/qwen-audio-live-websocket-sdk.md)

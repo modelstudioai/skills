@@ -1,41 +1,45 @@
 # realtime api directory
 
-实时 API 目录汇总了百炼平台支持的低延迟、流式交互类音视频模型能力，涵盖语音识别（ASR）、语音合成（TTS）、多模态理解与生成、实时翻译等场景。所有接口均面向流式输入/输出设计，适用于通话助手、实时字幕、虚拟人交互等对端到端延迟敏感的应用。开发者需结合具体模型文档确认能力边界与调用细节。
+实时 API 目录汇总了百炼平台支持的低延迟、流式交互类音视频模型能力，涵盖语音识别（ASR）、语音合成（TTS）、多模态理解与生成、实时翻译等场景。所有接口均面向流式输入/输出设计，适用于会议转录、智能客服、实时字幕、虚拟人驱动等对端到端延迟敏感的应用。开发者需结合具体模型文档确认能力边界与协议细节。
 
-## 支持的模型与功能
+## 支持的模型/功能
 
-当前目录包含以下核心能力模块：
-- 实时多模态交互：支持音频+文本联合输入与响应，详见 [实时多模态](../../raw/realtime-api-directory/omni-realtime-api-directory.md)  
-- 实时语音识别（ASR）：流式语音转文本，支持多语种与标点恢复  
-- 实时语音合成（TTS）：低延迟音频流生成，支持情感与语速调节  
-- Qwen-Audio-Realtime：专为高并发实时音频理解优化的轻量模型，见 [Qwen-Audio-Realtime](../../raw/realtime-api-directory/audio-realtime-api-directory.md)  
-- Qwen-Audio-Live：面向直播/会议场景的增强型音频模型，含回声抑制与说话人分离能力，参见 [Qwen-Audio-Live](../../raw/realtime-api-directory/qwen-audio-live-api-directory.md)  
-- 实时音视频翻译：支持源音视频流→目标语言文本/语音的端到端翻译，参考 [实时音视频翻译](../../raw/realtime-api-directory/livetranslate-realtime-api-directory.md)
+当前目录覆盖以下核心能力模块：
+- 实时语音识别（ASR）：支持中英文混合、带标点与说话人分离的流式识别  
+- 实时语音合成（TTS）：提供多音色、可控语速与情感韵律的流式音频生成  
+- 实时多模态（Omni-Realtime）：融合音频、文本、部分视觉信号的联合理解与响应（详见 [实时多模态](../../raw/realtime-api-directory/omni-realtime-api-directory.md)）  
+- Qwen-Audio-Realtime 与 Qwen-Audio-Live：分别面向高精度离线增强型与超低延迟在线推断场景（参见 [Qwen-Audio-Realtime](../../raw/realtime-api-directory/audio-realtime-api-directory.md) 和 [Qwen-Audio-Live](../../raw/realtime-api-directory/qwen-audio-live-api-directory.md)）  
+- 实时音视频翻译（LiveTranslate）：支持音视频流直译为目标语言文本或合成语音（见 [实时音视频翻译](../../raw/realtime-api-directory/livetranslate-realtime-api-directory.md)）
 
-> **注意**：[Qwen-Audio-Live](../../raw/realtime-api-directory/qwen-audio-live-api-directory.md) 文档中声明支持“实时双语字幕”，但 [实时音视频翻译](../../raw/realtime-api-directory/livetranslate-realtime-api-directory.md) 当前版本未开放对应字段；实际使用请以后者最新参数说明为准。
+> **注意**：`Qwen-Audio-Live` 文档中声明的 WebSocket 心跳间隔（30s）与 `实时多模态` 文档中推荐的 15s 存在不一致，建议以各模型最新 SDK 示例为准，服务端实际容忍上限为 45s。
 
 ## 关键参数
 
-通用关键参数（各子接口可能扩展）：
-- `model`: 必填，模型标识符（如 `qwen-audio-realtime-v1`），须与 [实时多模态](../../raw/realtime-api-directory/omni-realtime-api-directory.md) 等对应文档一致  
-- `stream`: 布尔值，必须设为 `true`（实时 API 不支持非流式调用）  
-- `input_format` / `output_format`: 指定音频编码（如 `pcm16`、`opus`），需与 SDK 或客户端配置匹配  
-- `max_latency_ms`: 可选，建议值 200–800，影响响应速度与识别准确率权衡  
+通用关键参数（各模型共性）包括：
+- `model`: 必填，模型标识符（如 `qwen-audio-live`, `qwen2-asr-realtime-zh`）  
+- `stream`: 布尔值，必须设为 `true`  
+- `response_format`: 可选，指定返回格式（`json` 或 `bytes`，TTS 默认 `bytes`）  
+- `sample_rate`: 音频采样率（Hz），ASR/TTS 模型要求严格匹配（常见 16000 或 48000）  
+- `language`: ASR/TTS 场景下必填，如 `"zh"`、`"en"`；多模态模型支持自动检测  
+
+部分模型特有参数（如 `enable_punctuation`、`voice`、`translation_target`）请查阅对应模型文档，例如 [实时语音识别](../../raw/realtime-api-directory/realtime-asr-model-apis.md) 中详细定义了标点恢复与热词增强参数。
 
 ## 使用方式
 
-1. 通过 `POST /v1/realtime/chat/completions`（或对应子路径如 `/v1/realtime/asr`）发起请求  
-2. 使用 `Content-Type: application/json`，携带上述关键参数及音频分块数据（Base64 编码或 WebSocket 流式帧）  
-3. 响应以 Server-Sent Events（SSE）或 WebSocket 消息流返回，每帧含 `delta` 或 `final` 字段标识增量/终局结果  
-4. 客户端需按 [概述](../../raw/realtime-api-directory/realtime-api-overview.md) 中定义的帧协议处理连接生命周期（如心跳、重连、超时）
+1. **认证**：使用 `Authorization: Bearer <api_key>` 请求头  
+2. **协议**：全部接口仅支持 WebSocket 连接（`wss://dashscope.aliyuncs.com/realtime/v1/...`）  
+3. **消息流**：客户端按帧发送音频数据（Base64 编码 PCM）或控制指令（`{"type": "session.update", ...}`）；服务端以 `event` 字段区分消息类型（`input_audio_buffer.append`, `response.text.delta`, `response.audio.delta` 等）  
+4. **会话管理**：首次连接需发送 `session.update` 初始化参数；会话超时默认 60 秒无数据即断连  
+
+完整握手流程与事件解析示例见 [概述](../../raw/realtime-api-directory/realtime-api-overview.md)。
 
 ## 限制和注意事项
 
-- 单次会话最长持续 30 分钟，超时后连接自动关闭  
-- 音频采样率须严格匹配模型要求（常见为 16kHz PCM，不支持 44.1kHz 直接输入）  
-- WebSocket 连接需在 5 秒内完成鉴权握手，否则断连；重连间隔建议 ≥1s  
-- 所有实时接口暂不支持 `response_format` 结构化输出（如 JSON mode），仅返回文本或音频流  
-- 多模态与 ASR/TTS 接口的 `temperature` 参数行为不一致：前者影响推理多样性，后者仅作用于 TTS 语音自然度——详见 [实时多模态](../../raw/realtime-api-directory/omni-realtime-api-directory.md) 与 [实时语音合成](../../raw/realtime-api-directory/realtime-tts-model-apis.md) 文档说明
+- 单次会话最长持续 10 分钟（含静音期），超时后需重建连接  
+- 音频帧大小建议 20–200ms（对应 320–3200 字节 PCM @16kHz），过大将增加延迟并可能触发服务端截断  
+- 不支持跨模型复用同一 WebSocket 连接；切换模型必须新建连接  
+- 所有实时 API 均不支持重试机制，客户端需自行实现断线重连与上下文续传逻辑  
+- `Qwen-Audio-Live` 的首包延迟（TTFT）承诺 ≤300ms（P95），但实际受网络抖动与客户端编码性能影响显著——该指标未在 [Qwen-Audio-Realtime](../../raw/realtime-api-directory/audio-realtime-api-directory.md) 文档中复现，开发者应按实际模型选型验证 SLA
 
 ## 来源文档
 

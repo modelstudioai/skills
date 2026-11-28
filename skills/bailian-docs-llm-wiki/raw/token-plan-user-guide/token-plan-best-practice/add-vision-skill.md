@@ -1,6 +1,6 @@
 # 添加视觉理解能力
 
-Token Plan 支持的部分模型（qwen3.8-max、qwen3.7-plus 等）原生支持视觉理解，可直接处理图片输入。对于 glm-5.2、deepseek-v4-pro 等纯文本模型，可通过添加本地 Skill 使其获得视觉能力。
+Token Plan 支持的部分模型（qwen4-max、qwen3.7-plus 等）原生支持视觉理解，可直接处理图片输入。对于 glm-5.2、deepseek-v4-pro 等纯文本模型，可通过添加本地 Skill 使其获得视觉能力。
 
 > **说明**
 >
@@ -29,13 +29,13 @@ Token Plan 支持的部分模型（qwen3.8-max、qwen3.7-plus 等）原生支持
 
 ## 方法 1：直接使用视觉模型（推荐）
 
-qwen3.8-max、qwen3.7-plus 等模型具备视觉理解能力。如果经常需要处理图片，直接切换到这些模型是最简单、推荐的做法。
+qwen4-max、qwen3.7-plus 等模型具备视觉理解能力。如果经常需要处理图片，直接切换到这些模型是最简单、推荐的做法。
 
 | 工具 | 模型切换方式 |
 | --- | --- |
-| Claude Code | `/model qwen3.8-max`或`/model qwen3.8-flash`或`/model qwen3.7-plus` |
-| OpenCode | `/models`→ 搜索并选择`qwen3.8-max`或`qwen3.8-flash`或`qwen3.7-plus` |
-| Qwen Code | `/model`→ 选择`qwen3.8-max`或`qwen3.8-flash`或`qwen3.7-plus` |
+| Claude Code | `/model qwen4-max`或`/model qwen3.8-flash`或`/model qwen3.7-plus` |
+| OpenCode | `/models`→ 搜索并选择`qwen4-max`或`qwen3.8-flash`或`qwen3.7-plus` |
+| Qwen Code | `/model`→ 选择`qwen4-max`或`qwen3.8-flash`或`qwen3.7-plus` |
 
 更多编程工具中的模型切换方式请参考[接入客户端/开发工具](../use-chat-client-or-development-tool.md)。切换后可直接在对话中引用图片路径，或拖拽/粘贴图片。
 
@@ -195,7 +195,7 @@ OpenCode + 视觉理解模型为什么无法理解图片？
       },
       "models": {
         "qwen3.7-plus": {
-          "name": "Qwen3.6 Plus",
+          "name": "Qwen3.7 Plus",
           "modalities": {
             "input": [
               "text",
@@ -230,8 +230,8 @@ OpenCode + 视觉理解模型为什么无法理解图片？
             }
           }
         },
-        "qwen3.8-max": {
-          "name": "Kimi K2.5",
+        "qwen4-max": {
+          "name": "Qwen4 Max",
           "modalities": {
             "input": [
               "text",
@@ -295,13 +295,13 @@ OpenClaw + 视觉理解模型为什么无法理解图片？
             "maxTokens": 65536
           },
           {
-            "id": "qwen3.8-max",
-            "name": "qwen3.8-max",
+            "id": "qwen4-max",
+            "name": "qwen4-max",
             "reasoning": false,
             "input": ["text", "image"],
             "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
-            "contextWindow": 262144,
-            "maxTokens": 32768
+            "contextWindow": 1000000,
+            "maxTokens": 131072
           }
         ]
       }
@@ -315,7 +315,7 @@ OpenClaw + 视觉理解模型为什么无法理解图片？
       "models": {
         "bailian/qwen3.7-plus": {},
         "bailian/qwen3.8-flash": {},
-        "bailian/qwen3.8-max": {}
+        "bailian/qwen4-max": {}
       }
     }
   },

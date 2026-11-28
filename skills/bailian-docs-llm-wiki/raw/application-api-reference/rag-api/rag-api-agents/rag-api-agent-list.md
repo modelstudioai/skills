@@ -39,7 +39,7 @@
 
 > **说明**
 >
-> 知识库开启 Wiki 后，系统会自动创建对应的 **Wiki 检索** 服务。用 `agent_scene=search` + `search_type=wiki`（可加 `pipeline_id`）即可筛出 Wiki 检索服务并取其 `agent_id`，供[知识检索](../knowledge/knowledgesearch.md)的 Wiki 检索使用。关闭 Wiki 不会删除已创建的 Wiki 检索服务，重新开启后原 `agent_id` 恢复可用。详见[Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md)。
+> 知识库开启 Wiki 后，系统会自动创建对应的 **Wiki 检索** 服务。用 `agent_scene=search` + `search_type=wiki`（可加 `pipeline_id`）即可筛出 Wiki 检索服务并取其 `agent_id`，供[知识检索](../knowledge/knowledgesearch.md)的 Wiki 检索使用。关闭 Wiki 不会删除已创建的 Wiki 检索服务，重新开启后原 `agent_id` 恢复可用。详见[Wiki 与本体知识图谱](../../../application-user-guide/knowledge-base/data-connection-overview/rag-wiki.md)。
 
 <a id="请求示例"></a>
 
@@ -47,7 +47,13 @@
 
 ## 请求示例
 
-<a id="code-block"></a>
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-问答应用-tab"></a>
+
+问答应用
+
+<a id="code-code-group-问答应用"></a>
 
 ```bash
 curl -X POST "$BASE_URL/api/v1/indices/rag/app/list" \
@@ -55,6 +61,43 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/app/list" \
   -H "Content-Type: application/json" \
   -d '{
     "agent_scene": "chat",
+    "page_number": 1,
+    "page_size": 20
+}'
+```
+
+<a id="fig-code-group-向量检索应用-tab"></a>
+
+向量检索应用
+
+<a id="code-code-group-向量检索应用"></a>
+
+```bash
+curl -X POST "$BASE_URL/api/v1/indices/rag/app/list" \
+  -H "Authorization: Bearer $BAILIAN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_scene": "search",
+    "search_type": "chunk",
+    "page_number": 1,
+    "page_size": 20
+}'
+```
+
+<a id="fig-code-group-wiki-检索应用-tab"></a>
+
+Wiki 检索应用
+
+<a id="code-code-group-wiki-检索应用"></a>
+
+```bash
+# 筛出开启 Wiki 时自动创建的 Wiki 检索应用，取 agent_id 供知识检索按页面召回
+curl -X POST "$BASE_URL/api/v1/indices/rag/app/list" \
+  -H "Authorization: Bearer $BAILIAN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_scene": "search",
+    "search_type": "wiki",
     "page_number": 1,
     "page_size": 20
 }'
@@ -70,7 +113,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/app/list" \
 
 操作成功返回 200。
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {
@@ -176,7 +219,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/app/list" \
 
 失败响应示例：
 
-<a id="code-block-3"></a>
+<a id="code-block-2"></a>
 
 ```json
 {

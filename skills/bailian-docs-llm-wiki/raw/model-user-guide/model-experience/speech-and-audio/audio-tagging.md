@@ -82,7 +82,7 @@ for channel in result["transcripts"]:
 
 #### 华北2（北京）
 
--   **Qwen-Audio-3.1-Captioner：**qwen-audio-3.1-captioner
+-   **Qwen-Audio-Captioner：**qwen-audio-3.1-captioner
 
 <a id="api-参考"></a>
 

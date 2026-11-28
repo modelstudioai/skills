@@ -117,7 +117,7 @@
 
 ### Wiki 配置参数
 
-旗舰版知识库（`pipelineCommercialType=enterprise`）且知识场景为基础文档问答（`knowledgeScene=basic_document_qa`）时，可在创建知识库的同时开启 Wiki 与本体知识图谱。功能与计费说明见[Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md)。
+旗舰版知识库（`pipelineCommercialType=enterprise`）且知识场景为基础文档问答（`knowledgeScene=basic_document_qa`）时，可在创建知识库的同时开启 Wiki 与本体知识图谱。功能与计费说明见[Wiki 与本体知识图谱](../../../application-user-guide/knowledge-base/data-connection-overview/rag-wiki.md)。
 
 | 字段 | 必填 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -229,7 +229,7 @@
 
 > **说明**
 >
-> `enableSearch`、`enableLlm` 与查询时的 `metadata_filter` 作用不同。通过 API 调用应用时，如需按元数据过滤文档，应在 `rag_options` 中同时指定 `pipeline_ids` 和 `metadata_filter`，详见[应用调用参数](../../../_short/agent-and-workflow-application-api-reference-ab48d043a951dcb2.md)。索引构建完成后，可通过[查询文件详情](../rag-api-documents/rag-api-list-file-details.md) API 的 `meta_extract_info` 检查实际抽取结果。
+> `enableSearch`、`enableLlm` 与查询时的 `metadata_filter` 作用不同。通过 API 调用应用时，如需按元数据过滤文档，应在 `rag_options` 中同时指定 `pipeline_ids` 和 `metadata_filter`，详见[应用调用参数](https://help.aliyun.com/zh/model-studio/agent-and-workflow-application-api-reference)。索引构建完成后，可通过[查询文件详情](../rag-api-documents/rag-api-list-file-details.md) API 的 `meta_extract_info` 检查实际抽取结果。
 
 <a id="请求示例"></a>
 
@@ -287,6 +287,58 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/create_v2" \
 }
 ```
 
+图片问答知识库（`knowledgeType=image`、`knowledgeScene=image_qa`，须 `sinkType=BUILT_IN` 并指定多模态向量模型）：
+
+<a id="code-block-6"></a>
+
+```bash
+curl -X POST "$BASE_URL/api/v1/indices/rag/index/create_v2" \
+  -H "Authorization: Bearer $BAILIAN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "image-kb",
+    "description": "图片问答知识库",
+    "structureType": "unstructured",
+    "knowledgeType": "image",
+    "knowledgeScene": "image_qa",
+    "sinkType": "BUILT_IN",
+    "sourceType": "DATA_CENTER_FILE",
+    "multimodalEmbeddingModelName": "qwen3-vl-embedding",
+    "docIds": ["your-file-id"],
+    "dataSources": [{"sourceType": "DATA_CENTER_FILE"}]
+  }'
+```
+
+创建旗舰版文档问答知识库并同时开启 Wiki（`wikiEnabled=true`，配置见[Wiki 配置参数](#h-ragapi-create-index-wiki)）：
+
+<a id="code-block-7"></a>
+
+```bash
+curl -X POST "$BASE_URL/api/v1/indices/rag/index/create_v2" \
+  -H "Authorization: Bearer $BAILIAN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "wiki-kb",
+    "description": "产品帮助文档库",
+    "structureType": "unstructured",
+    "knowledgeType": "document",
+    "knowledgeScene": "basic_document_qa",
+    "sourceType": "DATA_CENTER_FILE",
+    "docIds": ["your-file-id"],
+    "dataSources": [{"sourceType": "DATA_CENTER_FILE"}],
+    "pipelineCommercialType": "enterprise",
+    "pipelineCommercialCu": 1,
+    "wikiEnabled": true,
+    "wikiAutoUpdate": true,
+    "wikiConfig": {
+      "extraction": {
+        "synthesisModelId": "qwen3.8-flash",
+        "extractionGranularity": "standard"
+      }
+    }
+  }'
+```
+
 其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`（`{workspace_id}` 为业务空间 ID），`BAILIAN_API_KEY` 为阿里云百炼 API Key。
 
 <a id="响应示例"></a>
@@ -297,7 +349,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/create_v2" \
 
 创建成功返回 200。
 
-<a id="code-block-6"></a>
+<a id="code-block-8"></a>
 
 ```json
 {

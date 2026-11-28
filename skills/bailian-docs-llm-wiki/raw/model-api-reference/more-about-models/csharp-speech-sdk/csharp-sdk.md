@@ -75,6 +75,22 @@ dotnet add package Bailian.DashScope --version 1.1.1 --source "/path/to/Bailian.
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
+<a id="安装-1-2-0"></a>
+
+<a id="install-version-1-2-0"></a>
+
+#### 安装 1.2.0
+
+[Qwen-Audio-Live](../../../_short/qwen-audio-live-csharp-sdk-8a1102e0ca7de642.md) 需要 1.2.0。下载并解压 [Bailian.DashScope-1.2.0.zip](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f9133.zip)，然后在项目目录运行以下命令。将示例路径替换为实际的 `packages/` 目录。
+
+<a id="code-block-4"></a>
+
+```bash
+dotnet add package Bailian.DashScope --version 1.2.0 --source "/path/to/Bailian.DashScope-1.2.0/packages"
+```
+
+如需直接引用 DLL，在 1.2.0 解压目录的 `sdk/net8.0/` 或 `sdk/net10.0/` 中选用与目标框架匹配的 `DashScope.dll`。
+
 <a id="配置连接"></a>
 
 <a id="endpoints"></a>
@@ -104,7 +120,7 @@ shasum -a 256 -c SHA256SUMS.txt
 | 能力 | URL |
 | --- | --- |
 | 实时语音识别 / 实时语音合成 / 音频生成 | `wss://WorkspaceId.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference` |
-| 实时多模态 / 实时语音对话 / 实时音视频翻译 | `wss://WorkspaceId.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime` |
+| 实时多模态 / 实时语音对话 / 实时音视频翻译 | `wss://WorkspaceId.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime`<br><br>Qwen-Audio-Live 的地址见 [Qwen-Audio-Live C# SDK](../../../_short/qwen-audio-live-csharp-sdk-8a1102e0ca7de642.md)。 |
 | Qwen-Audio-ASR-Filetrans / Fun-ASR / Paraformer | `https://WorkspaceId.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription` |
 | Qwen-Audio-ASR / Fun-ASR-Flash | `https://WorkspaceId.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation` |
 
@@ -116,7 +132,7 @@ shasum -a 256 -c SHA256SUMS.txt
 
 在解压包的 `demo/DashScope.Cli/` 目录运行以下命令。示例将音频转换为 16 kHz 单声道 PCM，再调用实时语音识别。将 `WorkspaceId` 替换为与 API Key 对应的业务空间 ID。
 
-<a id="code-block-4"></a>
+<a id="code-block-5"></a>
 
 ```bash
 dotnet build -p:TargetFrameworks=net8.0
@@ -131,13 +147,15 @@ dotnet bin/Debug/net8.0/DashScope.Cli.dll asr --audio input.pcm --model qwen-aud
 
 ## 适用范围和支持模型
 
+自 1.2.0 起，可使用 `QwenLiveConversation` 调用 `qwen-audio-3.1-live`。参见 [Qwen-Audio-Live C# SDK](../../../_short/qwen-audio-live-csharp-sdk-8a1102e0ca7de642.md)。
+
 该 SDK 是纯托管的 .NET 客户端，负责向百炼发送音频或文本并接收结果，不提供本地采集、编解码、唤醒、端侧 VAD 或回声消除。
 
 <table><thead><tr><th>类型</th><th>支持模型</th><th>C# 客户端</th></tr></thead><tbody><tr><td><p>实时多模态</p></td><td><ul><li><strong>Qwen-Omni-Realtime</strong>：qwen3.8-omni-flash-realtime、qwen3.5-omni-plus-realtime、qwen3.5-omni-plus-realtime-2026-03-15、qwen3.5-omni-flash-realtime、qwen3.5-omni-flash-realtime-2026-03-15、qwen3-omni-flash-realtime-2025-09-15</li></ul></td><td><p><code>QwenRealtimeConversation</code></p></td></tr><tr><td><p>实时语音识别</p></td><td><ul><li><strong>Qwen-Audio-ASR-Streaming</strong>：qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.0-asr-flash-streaming</li><li><strong>Qwen-Audio-ASR-Message</strong>：qwen-audio-3.1-asr-flash-message</li><li><strong>Fun-ASR-Realtime</strong>：fun-asr-realtime、fun-asr-flash-8k-realtime、fun-asr-realtime-2026-02-28、fun-asr-flash-8k-realtime-2026-01-28</li><li><strong>Paraformer</strong>：paraformer-realtime-v2、paraformer-realtime-8k-v2</li></ul></td><td><p><code>FunAsrSpeechTranscriber</code></p></td></tr><tr><td><p>实时语音合成</p></td><td><ul><li><strong>Qwen-Audio-TTS</strong>：qwen-audio-3.1-tts-flash、qwen-audio-3.1-tts-plus、qwen-audio-3.0-tts-flash、qwen-audio-3.0-tts-plus</li><li><strong>CosyVoice</strong>：cosyvoice-v3.5-plus、cosyvoice-v3.5-flash、cosyvoice-v3-flash、cosyvoice-v3-plus、cosyvoice-v2</li></ul></td><td><p><code>CosyVoiceSpeechSynthesizer</code></p></td></tr><tr><td><p>实时语音合成</p></td><td><ul><li><strong>Sambert（仅北京地域）</strong>：sambert-beth-v1、sambert-betty-v1、sambert-brian-v1、sambert-cally-v1、sambert-camila-v1、sambert-cindy-v1、sambert-clara-v1、sambert-donna-v1、sambert-eva-v1、sambert-hanna-v1、sambert-indah-v1、sambert-perla-v1、sambert-waan-v1、sambert-zhichu-v1、sambert-zhida-v1、sambert-zhide-v1、sambert-zhifei-v1、sambert-zhigui-v1、sambert-zhihao-v1、sambert-zhijia-v1、sambert-zhijing-v1、sambert-zhilun-v1、sambert-zhimao-v1、sambert-zhimiao-emo-v1、sambert-zhiming-v1、sambert-zhimo-v1、sambert-zhina-v1、sambert-zhinan-v1、sambert-zhiqi-v1、sambert-zhiqian-v1、sambert-zhiru-v1、sambert-zhishu-v1、sambert-zhishuo-v1、sambert-zhistella-v1、sambert-zhiting-v1、sambert-zhiwei-v1、sambert-zhixiang-v1、sambert-zhixiao-v1、sambert-zhiya-v1、sambert-zhiye-v1、sambert-zhiying-v1、sambert-zhiyuan-v1、sambert-zhiyue-v1</li></ul></td><td><p><code>SambertSpeechSynthesizer</code></p></td></tr><tr><td><p>音频生成</p></td><td><ul><li><strong>Qwen-Audio-TTS-Next</strong>：qwen-audio-3.1-tts-next</li></ul></td><td><p><code>CosyVoiceSpeechSynthesizer</code></p></td></tr><tr><td><p>实时语音对话</p></td><td><ul><li><strong>Qwen-Audio-Realtime</strong>：qwen-audio-3.1-realtime-plus、qwen-audio-3.1-realtime-flash、qwen-audio-3.0-realtime-plus、qwen-audio-3.0-realtime-flash</li></ul></td><td><p><code>QwenRealtimeConversation</code></p></td></tr><tr><td><p>实时音视频翻译</p></td><td><ul><li><strong>Qwen-LiveTranslate-Realtime</strong>：qwen3.5-livetranslate-flash-realtime、qwen3.5-livetranslate-flash-realtime-2026-05-19、qwen3.8-livetranslate-flash-realtime</li></ul></td><td><p><code>QwenLiveTranslator</code></p></td></tr><tr><td><p>非实时语音识别（异步）</p></td><td><ul><li><strong>Qwen-Audio-ASR-Filetrans</strong>：qwen-audio-3.1-asr-flash-filetrans、qwen-audio-3.0-asr-flash-filetrans</li><li><strong>Fun-ASR</strong>：fun-asr</li><li><strong>Paraformer</strong>：paraformer-v2、paraformer-8k-v2</li></ul></td><td><p><code>FunAsrFileTranscriber</code></p></td></tr><tr><td><p>非实时语音识别（单次请求）</p></td><td><ul><li><strong>Qwen-Audio-ASR</strong>：qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash</li><li><strong>Fun-ASR-Flash</strong>：fun-asr-flash-2026-06-15</li></ul></td><td><p><code>FunAsrFlashFileTranscriber</code></p></td></tr></tbody></table>
 
 在已编译的示例工程目录中运行以下命令，可查看随包示例程序内置的模型清单。
 
-<a id="code-block-5"></a>
+<a id="code-block-6"></a>
 
 ```bash
 dotnet bin/Debug/net8.0/DashScope.Cli.dll models --names-only
