@@ -1,74 +1,65 @@
-# 智能体 API 方案对比：托管型、流程型与 OpenAI 兼容型
+# 智能体 API 方案对比：Flow Agent、OpenAI 兼容版与托管 Agent
 
-为帮助开发者快速理解百炼平台提供的三类智能体（Agent）API 能力边界与技术定位，本文从架构设计、使用范式、能力覆盖和运维成本等维度进行系统性对比。该对比面向实际工程落地场景，聚焦**技术选型决策依据**，不涉及产品路线图或未来规划。三类方案并非互斥替代关系，而是服务于不同抽象层级与协作模式的智能体构建需求：  
-- **托管型（Managed Agents API）** 面向需深度定制 Agent 行为与生命周期的中大型业务系统；  
-- **流程型（Flow Agent API）** 适用于已封装发布、以“应用”为交付单元的轻量级集成场景；  
-- **OpenAI 兼容型（OpenAI Compatible Agents API）** 专为平滑迁移现有 OpenAI 生态代码、追求接口一致性与开发效率的团队设计。
+为帮助开发者在百炼平台上高效选型，本文对三种主流智能体 API 方案——**Flow Agent API**、**OpenAI 兼容版 Agents API** 和 **托管 Agent API（Managed Agents API）**——进行系统性对比分析。三者定位不同：Flow Agent 侧重**可视化编排的确定性业务流程**，OpenAI 兼容版聚焦**快速迁移与标准协议适配**，而托管 Agent 提供**全生命周期可编程控制的生产级智能体基础设施**。本对比基于当前（2024年Q3）平台正式发布能力，覆盖接口设计、能力边界、运维成本与适用阶段，旨在为技术决策提供客观、可落地的参考依据。
 
----
+## 关键维度对比
 
-## 关键维度对比表
+| 维度 | Flow Agent API | OpenAI 兼容版 Agents API | 托管 Agent API（Managed Agents） |
+|------|----------------|---------------------------|----------------------------------|
+| **核心定位** | 流程化智能体：多节点（LLM/工具/分支/循环）的**声明式编排与复用** | 协议兼容型智能体：**零改造接入 OpenAI 生态**，支持 Session 级上下文与工具调用 | 基础设施级智能体：**全链路可编程管理**（Agent/Session/Environment/Memory/Vault/Skill） |
+| **输入格式** | JSON 对象，严格匹配 Flow 定义的 `input_schema`（如 `{"query": "..."}`）；不支持 message 数组 | 标准 OpenAI `messages` 数组（含 `role: "user"/"system"`），支持 `tools` + `tool_choice` | 类 OpenAI 的 `messages` 数组（`POST /v1/sessions/{id}/chat`），但需显式传入 `session_id`；部分管理端点（如创建 Agent）使用独立 schema |
+| **输出格式** | 同步：完整 JSON 结果对象（含 `output`, `status`, `run_id`）；异步：需轮询 `/v1/runs/{run_id}`；流式：SSE（`data:` 字段） | 同步/流式响应结构与 OpenAI 完全一致（`choices[].message` 或 `choices[].delta`）；工具调用返回 `message.tool_calls` | 同步：标准 JSON（含 `content`, `tool_calls`, `events`）；流式：`text/event-stream`（SSE），事件类型丰富（`agent_message`, `tool_call`, `memory_updated` 等） |
+| **支持模型** | 仅限百炼托管 Qwen 系列 Agent 专用模型：<br>`qwen-max`, `qwen-plus`, `qwen-turbo`（作为节点引擎） | 仅限百炼专属 `-agents` 后缀模型：<br>`qwen-max-agents`, `qwen-plus-agents`（强制启用 Agent 模式） | **不限定模型**：Agent 可绑定平台任意支持的推理模型（如 `qwen-max`, `qwen-plus`, `qwen-turbo`，未来支持第三方模型接入） |
+| **API 端点** | `POST /v1/flows/{flow_id}/run`（主调用）<br>`GET /v1/runs/{run_id}`（状态轮询） | `POST /v1/chat/completions`（主调用，兼容 OpenAI）<br>`POST /v1/agents/sessions`（会话管理） | `POST /v1/agents`（创建 Agent）<br>`POST /v1/sessions`（创建会话）<br>`POST /v1/sessions/{id}/chat`（交互主入口）<br>另含 `/v1/environments`, `/v1/vaults`, `/v1/memory` 等 10+ 管理端点 |
+| **认证方式** | `Authorization: Bearer <access_token>`（DashScope API Key） | `Authorization: Bearer <api_key>`（需开通 Agents 权限的 DashScope API Key） | `x-bailian-auth-token: Bearer <oauth2_token>`（OAuth2 Bearer Token，需通过平台 OAuth2 流程获取） |
+| **计费方式** | 按 **Flow 执行次数** + **实际消耗 token** 计费（LLM 节点、工具调用均计入） | 按 **API 调用次数** + **模型 token 消耗** 计费（与 OpenAI 计费逻辑对齐） | 按 **资源实例数**（Agent/Session/Environment） + **token 消耗** + **Memory/Vault 存储量** 分项计费（细粒度资源计量） |
+| **典型场景** | - 客服工单自动分派与升级流程<br>- 多步骤数据核查与报告生成<br>- 人机协同审批链（含人工确认节点） | - 将现有 OpenAI Agent 应用无缝迁移到百炼<br>- 快速构建带记忆的对话机器人（如客服助手）<br>- 需要标准 SDK（如 `openai-python`）直接调用的轻量级项目 | - 企业级智能助理（需[长期记忆](../concepts/long-term-memory.md)、多环境隔离、凭证安全管控）<br>- AI 工作流平台（需动态注册 Skill、灰度部署 Agent）<br>- 合规敏感场景（需 Vault 凭证审计、Environment 网络策略） |
+| **上下文管理** | Flow 内部变量传递（`input_variables`）；记忆依赖外部向量库绑定（`memory_key`） | Session 级持久化（TTL 24h，默认自动清理）；支持 `session_id` 显式复用 | 全栈记忆：`Session`（短期会话）、`Memory Store`（结构化/向量[长期记忆](../concepts/long-term-memory.md)）、`Vault`（凭证上下文注入） |
+| **工具调用** | 内置工具（知识库检索、HTTP 请求、DB 查询）；需在 Flow 编辑器中预配置 | 支持 OpenAI 格式 `tools` 定义；支持 Webhook、内置插件、自定义函数；需 `tool_choice` 触发 | 最灵活：支持 `Skill`（预注册原子能力）、`Webhook`（外部事件触发）、`Credential` 注入；工具可动态绑定/解绑 |
+| **扩展性与控制力** | 低：流程逻辑固化于控制台 Flow，修改需重新发布；不支持运行时动态加载工具 | 中：可通过 `tools` 参数动态声明工具，但 Session 生命周期与 Environment 隔离能力有限 | 高：所有组件（Agent 行为、Environment 策略、Memory Schema、Vault 凭证）均可通过 API 动态创建、更新、删除 |
 
-| 维度 | 托管型（Managed Agents API） | 流程型（Flow Agent API） | OpenAI 兼容型（OpenAI Compatible Agents API） |
-|------|------------------------------|---------------------------|-----------------------------------------------|
-| **输入格式** | JSON 结构化请求，含 `model_id`、`skills`、`memory_store_id` 等显式配置字段；消息通过 `/messages` 子路径提交，支持 `initial_context` 注入 | 分两类：<br>• 应用调用：JSON body 含 `app_id`/`workflow_id` + `memoryId`（可选）<br>• 组件管理（如记忆）：RESTful 资源路径（如 `/memories/{id}/memoryNodes`），参数嵌入路径或 query | 完全兼容 OpenAI `chat.completions` 格式：`messages` 数组（含 `system`/`user`/`assistant`）、`tools`、`tool_choice`、`session_id` 等字段；无资源路径语义 |
-| **输出格式** | 流式响应（SSE），返回 `text`、`tool_calls`、`status` 及事件元数据；支持 Webhook 异步回调（如 `tool_call.executed`） | 分两类：<br>• 应用调用：同步 JSON 响应，含 `output`、`session_id`、`request_id`；<br>• 组件接口：标准 OpenAPI JSON 响应（如 `CreateMemory` 返回 `memoryId`, `createdTime`） | 同步 JSON 响应，结构与 OpenAI 一致：含 `id`、`choices[0].message`（含 `content` 和 `tool_calls`）、`usage`；**不支持流式（`stream: true`）** |
-| **支持模型** | 仅限平台托管模型：`qwen-max`、`qwen-plus`、`qwen-turbo`（严格校验 model_id 字符串） | **不暴露模型参数**；能力由后端已发布的智能体/工作流应用决定，模型选择在控制台配置阶段完成 | 仅限两个专用 Agent 微调模型：`qwen2.5-72b-instruct`、`qwen2.5-32b-instruct`（其他 Qwen 模型被拒绝） |
-| **API 端点** | 统一 Base URL（如 `https://dashscope.aliyuncs.com/api/v1`），资源路径体现生命周期：`/agents`、`/agents/{id}/sessions`、`/agents/{id}/memory` 等 | **双端点体系**：<br>• 应用调用：`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/v1/apps/{app_id}/chat`<br>• 组件管理：`https://bailian.{regionId}.aliyuncs.com`（AccessKey 签名） | 单一端点：`https://dashscope.aliyuncs.com/api/v1/agents/chat/completions`（与 OpenAI `v1/chat/completions` 对齐） |
-| **认证方式** | OAuth2 Bearer [Token](../concepts/token.md)（`Authorization: Bearer <access_token>`），需通过平台 OAuth2 流程获取 | **鉴权分离**：<br>• 应用调用：Bearer [Token](../concepts/token.md)（API Key）<br>• 组件接口（记忆等）：阿里云 AccessKey 签名（ACS3-HMAC-SHA256），**不支持 Bearer** | Bearer [Token](../concepts/token.md)（API Key），需具备 `agents:read` 和 `agents:invoke` 权限 |
-| **计费方式** | 按 Agent 实例运行时长（秒） + 会话消息数 + 工具调用次数 + 文件解析量（PDF/CSV）多维计费；用量实时可查（`/usage` 接口） | 按调用次数计费：<br>• 应用调用：按次计费（含会话内多轮交互）<br>• 组件接口（如 `CreateMemory`）：单独计费，部分操作（如 `ListMemories`）可能免费 | 按 token 总消耗量（[prompt](../guides/prompt.md) + completion）计费；`session_id` 不产生额外费用；工具描述 tokens 计入总 token |
-| **典型场景** | • 需[长期记忆](../concepts/long-term-memory.md)跨会话复用的客服 Agent<br>• 多技能协同（如“查订单+改地址+发短信”）的销售助手<br>• 要求环境隔离与凭证安全注入的金融合规 Agent | • 前端 App 直接调用已上线的“会议纪要生成”智能体<br>• 低代码平台嵌入工作流应用（如审批流）<br>• 运维侧管理用户[长期记忆](../concepts/long-term-memory.md)（非实时交互，如批量归档） | • 将现有基于 OpenAI 的 Agent 代码（LangChain/LlamaIndex）零改造接入百炼<br>• 快速验证 Agent 工具调用逻辑（原型阶段）<br>• 需统一 SDK 管理多云 Agent 的混合部署场景 |
+## 各方案适用场景建议
 
----
+- **选择 Flow Agent API 当：**  
+  ✅ 业务逻辑高度结构化、步骤明确且变更频率低（如订单审核、合规检查）；  
+  ✅ 团队熟悉可视化编排，希望降低代码开发成本；  
+  ✅ 需要强确定性执行（如必须按 A→B→C 分支走，不容跳过）；  
+  ❌ 不适合需要频繁迭代 Agent 行为、或要求跨会话[长期记忆](../concepts/long-term-memory.md)的场景。
 
-## 适用场景建议
+- **选择 OpenAI 兼容版 Agents API 当：**  
+  ✅ 正在将已有 OpenAI Agent 项目迁移至百炼，追求最小改造成本；  
+  ✅ 快速验证概念（PoC），需利用 `openai-python` 等成熟 SDK；  
+  ✅ 场景以对话交互为主，对 Session 上下文有基础需求，但无需复杂环境隔离或凭证管理；  
+  ❌ 不适合需要深度定制运行时环境、或对 Agent 生命周期（如灰度、回滚）有精细管控要求的生产系统。
 
-### ✅ 推荐选择 **托管型（Managed Agents API）** 当：
-- 你需要**完全掌控 Agent 的生命周期**（创建、暂停、销毁、状态快照）；
-- 业务逻辑复杂，需**动态编排多个 Skill**（如同时调用数据库查询、第三方 API、文件解析），且 Skill 需独立审核与版本管理；
-- 对**会话上下文持久性与一致性要求极高**（例如：用户中断后 7 天内恢复对话，仍能准确引用历史文件与记忆）；
-- 需要**细粒度可观测性**（如监控每个 tool_call 的耗时、错误率、凭证注入日志）；
-- 团队具备 RESTful API 集成经验，能接受稍高的初始配置成本。
+- **选择 托管 Agent API 当：**  
+  ✅ 构建企业级 AI 应用平台，需统一管理数百个 Agent 实例及其依赖资源；  
+  ✅ 对安全性、合规性要求极高（如金融、政务），需 Vault 凭证审计、Environment 网络沙箱；  
+  ✅ 业务需要长期记忆（如用户画像向量库）、动态技能组合（如“查天气+发邮件+存记录”）、以及事件驱动架构（Webhook）；  
+  ❌ 不适合简单脚本式调用或无专职运维团队的早期项目（学习成本与运维开销最高）。
 
-### ✅ 推荐选择 **流程型（Flow Agent API）** 当：
-- 你的智能体已通过百炼控制台**发布为成熟应用（App/Workflow）**，目标是让前端或第三方系统“即插即用”；
-- 集成方**无权限或无意愿管理底层 Agent 配置**，只需传入 `app_id` 和用户输入即可获得结果；
-- 需要**独立管理[长期记忆](../concepts/long-term-memory.md)数据**（如为不同客户创建隔离的记忆体，并定期审计/清理），但不与实时对话强耦合；
-- 你正在构建**低代码/无代码平台**，需将智能体能力作为可拖拽组件提供给业务人员；
-- 技术栈依赖阿里云原生生态（如 RAM 角色、AccessKey 管理），且偏好 OpenAPI 标准协议。
+## 技术选型参考指南（面向开发者）
 
-### ✅ 推荐选择 **OpenAI 兼容型（OpenAI Compatible Agents API）** 当：
-- 你已有大量基于 OpenAI `chat.completions` + `tools` 的 Agent 代码（如 LangChain 的 `ToolCallingAgentExecutor`），希望**最小化迁移成本**；
-- 团队熟悉 OpenAI 的错误码（`400`, `429`, `500`）、重试策略与 token 计算逻辑，**拒绝学习新协议**；
-- 场景对**首字延迟（TTFT）不敏感**，且单次推理结果完整返回即可满足需求（无需 SSE 流式更新）；
-- 你正在做 A/B 测试，需**快速切换底层模型供应商**（如对比 Qwen vs. Claude），而保持上层框架不变；
-- 项目处于 PoC 或 MVP 阶段，优先保障开发速度而非长期运维灵活性。
-
----
-
-## 技术选型参考指南（致开发者）
-
-| 你的关键诉求 | 推荐方案 | 理由说明 |
-|--------------|----------|----------|
-| “我要把公司内部的 CRM 查询 Agent 改造成支持自然语言下单的智能体，且必须保证每次调用都使用最新客户画像” | **托管型** | 唯一支持 `Credential` 安全注入 + `Environment` 绑定动态数据源 + `Memory Store` 关联实时用户画像 ID |
-| “我们 SaaS 产品的客户想在自己的网站嵌入一个‘合同条款解读’小工具，他们只愿提供一个 API Key 和 App ID” | **流程型（应用调用）** | 符合“开箱即用”设计；客户无需理解 Skill、Memory 等概念，只需调用 `/v1/apps/{id}/chat` |
-| “我们用 LangChain 开发了 20+ 个 Agent，现在想迁移到百炼，但不能重写所有 `agent_executor.run()` 调用” | **OpenAI 兼容型** | 请求/响应结构 100% 对齐，替换 `openai.base_url` 和 `api_key` 即可运行，无需修改业务逻辑 |
-| “需要为 VIP 客户建立专属记忆库，并允许客服主管随时查看/编辑其历史交互片段” | **流程型（组件接口）** | `CreateMemory` + `ListMemoryNodes` + `UpdateMemoryNode` 提供完整的 CRUD 能力，且权限可基于 RAM 精确控制 |
-| “Agent 必须在沙箱中执行 Python 代码，并确保每次调用都加载最新的风控规则 YAML 文件” | **托管型** | `Environment` 支持声明式挂载文件、限制网络出口、配置系统工具白名单（如仅允许 `python3`），且 `session_timeout_seconds` 可控防资源泄漏 |
-| “我们用 OpenAPI Explorer 调试过很多阿里云服务，希望智能体记忆管理也有一致的调试体验” | **流程型（组件接口）** | 所有长期记忆接口均支持 OpenAPI Explorer 在线调试，自动生成签名、填充示例、可视化响应结构 |
+| 你的需求 | 推荐方案 | 关键理由 |
+|----------|----------|----------|
+| “我有一个 Python 脚本，目前调用 `openai.ChatCompletion.create()`，想换到百炼但不想改代码” | ✅ OpenAI 兼容版 | 直接替换 `base_url` 和 `api_key`，零代码修改即可运行；`messages` 和 `tools` 参数完全兼容。 |
+| “我要做一个电商售后流程：用户描述问题 → 自动查订单 → 判断是否超时 → 超时则转人工，否则生成补偿方案” | ✅ Flow Agent | 控制台拖拽即可完成条件分支与节点串联；每个环节（查订单、判超时）可封装为独立工具节点，逻辑清晰易维护。 |
+| “我们需要为销售团队部署一个智能 CRM 助手：记住客户历史、调用 CRM API、安全读取邮箱凭证、支持语音转文字输入” | ✅ 托管 Agent | 唯一支持 `Vault` 安全存邮箱密码、`Memory Store` 持久化客户画像、`Webhook` 接入语音服务、`Environment` 隔离 CRM 网络访问的方案。 |
+| “我刚接触智能体，想先做个天气查询机器人试试水” | ⚠️ OpenAI 兼容版 或 ⚠️ Flow Agent | 两者均可快速上手：前者用 SDK 示例秒启；后者在控制台选“天气查询模板”一键发布 Flow。避免初期即用托管 Agent 增加复杂度。 |
+| “我们的 Agent 需要每周灰度发布新版本，并支持一键回滚到上一版” | ✅ 托管 Agent | 唯一提供 `POST /v1/agents/{id}/deploy` 与 `POST /v1/agents/{id}/rollback` 原生支持的 API，符合 DevOps 流程。 |
 
 > **重要提醒**：  
-> - **不要混用认证方式**：流程型的“应用调用”与“组件管理”使用不同密钥体系，强行复用会导致 `403 Forbidden`；  
-> - **模型不可跨方案通用**：`qwen-plus` 仅托管型可用，`qwen2.5-72b-instruct` 仅 OpenAI 兼容型可用，不存在“同一模型在三套 API 中表现一致”的假设；  
-> - **长期记忆非银弹**：托管型的 `Memory Store` 与流程型的“长期记忆（旧）”是两套独立系统，数据不互通，迁移需自行导出导入；  
-> - **生产环境务必设置超时**：托管型默认 `session_timeout_seconds=3600`，OpenAI 兼容型 `session_id` 有效期 24 小时，需根据业务会话特征主动调整，避免资源闲置。  
+> - **模型不是万能钥匙**：`qwen-turbo` 在 Flow Agent 中可用，但在 OpenAI 兼容版中**不可用**（必须用 `-agents` 后缀模型）；反之，`qwen-max-agents` 不能用于普通文本生成 API。选型时务必核对模型支持列表。  
+> - **认证体系差异显著**：Flow Agent 与 OpenAI 兼容版使用 DashScope API Key；托管 Agent 强制使用 OAuth2 Token，需额外集成认证流程。  
+> - **流式响应解析不同**：Flow Agent 用 SSE（需解析 `data:`）；OpenAI 兼容版与托管 Agent 均用标准 SSE，但事件语义不同（托管 Agent 提供更丰富的 `event` 类型）。  
+> - **错误处理策略**：Flow Agent 错误码聚焦流程执行（如 `FLOW_NOT_FOUND`, `NODE_EXECUTION_TIMEOUT`）；OpenAI 兼容版沿用 OpenAI 错误码（如 `invalid_request_error`）；托管 Agent 使用统一 `code` 字段（如 `AGENT_NOT_FOUND`, `VAULT_ACCESS_DENIED`），需单独查阅错误码文档。  
 
-如需进一步评估具体场景，建议使用 [百炼 API Playground](https://playground.bailian.console.aliyun.com) 进行三方案并行测试，并参考各方案的 [Usage 接口](https://dashscope.aliyuncs.com/api/v1/usage) 实时监控资源消耗。
+根据项目阶段、团队能力与长期演进目标，理性选择起点方案。百炼平台支持方案间平滑演进——例如，可先用 Flow Agent 快速上线核心流程，再逐步将关键节点迁移至托管 Agent 以获得更强管控力。
 
 ## 被对比主题页
 
-- [managed agents api](../api/managed-agents-api.md)
 - [flow agent api](../api/flow-agent-api.md)
 - [openai compatible agents api](../api/openai-compatible-agents-api.md)
+- [managed agents api](../api/managed-agents-api.md)
 
 

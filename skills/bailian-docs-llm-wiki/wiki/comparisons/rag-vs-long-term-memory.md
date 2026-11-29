@@ -1,64 +1,71 @@
-# 长期知识增强方案对比：RAG 与长时记忆 API
+# RAG 与[长期记忆](../concepts/long-term-memory.md)能力对比
 
-在构建具备持续学习能力的智能应用（如客服助手、企业知识中枢、个性化 Agent）时，如何高效、可靠地引入“长期知识”是核心工程挑战。百炼平台当前提供两类互补但定位迥异的长期知识增强能力：**RAG API**（面向结构化/非结构化知识库的语义检索与生成增强）与**长时记忆 API（Long Term Memory, LTM）**（面向用户级、会话级状态与上下文的结构化持久化）。本页旨在为开发者提供清晰、可落地的技术选型参考，厘清二者在能力边界、集成方式、适用场景及运维成本上的关键差异，避免因方案错配导致开发返工或效果衰减。
+本页旨在为百炼平台开发者提供 **RAG（[检索增强生成](../concepts/rag.md)）能力** 与 **[长期记忆](../concepts/long-term-memory.md)（Long Term Memory, LTM）能力** 的系统性对比分析，帮助技术团队在构建智能体（Agent）、知识服务、个性化应用等场景中，准确理解二者的设计定位、能力边界与协作关系，避免功能误用或架构冗余。RAG 侧重于**外部结构化/非结构化知识的实时、精准、可解释性检索与问答**；而[长期记忆](../concepts/long-term-memory.md)则聚焦于**用户、会话、技能等动态行为数据的持久化建模、语义沉淀与跨会话复用**。二者并非替代关系，而是互补协同的核心基础设施。
 
 ## 关键维度对比
 
-| 维度 | RAG API | 长时记忆 API（LTM） |
-|------|---------|---------------------|
-| **核心定位** | 外部知识增强：将私有文档、数据库、音视频等**静态或半静态知识源**注入大模型推理过程，提升回答准确性与事实性 | 用户状态管理：持久化并复用**动态、个性化、跨会话的用户上下文**（如偏好、历史行为、画像属性），实现对话连续性与个性化 |
-| **输入格式** | 支持多模态原始内容：<br>• 文本文件（PDF/DOCX/TXT/HTML 等）<br>• 表格（CSV/Excel）<br>• 图片（JPG/PNG）、音视频（MP4/MKV）<br>• 结构化 JSON 数据（需指定 `structureType`） | 严格结构化数据：<br>• 记忆片段（Fragment）：任意 JSON 对象（如 `{"order_id": "O123", "status": "shipped"}`）<br>• 用户画像（Profile）：键值对集合，按 `profile_key`（如 `user_id`）聚合<br>• 检索查询：自然语言描述（如 `"用户最近3次投诉"`) 或标签过滤 |
-| **输出格式** | • 检索结果：带相关性分数的文档片段列表（含原文高亮、元数据）<br>• 问答结果：流式或非流式生成文本（`/knowledge/chat` 必须流式）<br>• Wiki 输出：自动生成的结构化知识摘要（仅限旗舰版） | • 检索结果：匹配的记忆片段数组（JSON 对象列表）或用户画像快照<br>• 注入上下文：作为 `memory_context` 字段嵌入标准 `chat/completions` 请求体，由模型自动融合（非直接返回） |
-| **支持模型** | **全模型兼容**：<br>• 所有百炼平台已接入的大模型（Qwen 系列、GLM、Llama、Mixtral 等）均可通过 RAG Agent 封装调用<br>• 嵌入/重排模型可独立配置（如 `text-embedding-v4`, `qwen3-rerank`） | **模型受限**：<br>• 仅支持 `qwen-max`、`qwen-plus`、`qwen-turbo` 三款 Qwen 模型<br>• 其他模型调用 LTM 接口将返回 `400 UnsupportedModel` 错误 |
-| **API 端点** | 分散式 RESTful 接口：<br>• 知识库管理：`https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/...`<br>• 数据导入：`/api/v1/connector/dash/...`<br>• 运行时调用：`/api/v1/indices/knowledge/search` & `/api/v2/apps/knowledge/chat` | 统一端点 + 客户端封装：<br>• Base URL：`https://dashscope.aliyuncs.com/api/v1`（与 DashScope 主站一致）<br>• SDK 提供高层方法（如 `upsert_fragment()`, `search_fragments()`），屏蔽底层 HTTP 细节 |
-| **计费方式** | 按**调用量分层计费**：<br>• 知识库创建/更新：按次计费<br>• 数据导入：按文件数/大小计费<br>• 检索/问答：按 [Token](../concepts/token.md) 数（输入+输出）计费<br>• 嵌入/重排模型调用：单独计费（计入对应模型账单） | 按**资源配额使用量计费**：<br>• 免费版：10,000 条记忆片段 + 1,000 个用户画像<br>• 付费版：按实际存储条数（片段+画像）和月度活跃用户数（MAU）阶梯计费<br>• 检索调用本身不额外计费（计入配额内） |
-| **典型场景** | • 企业内部知识库问答（制度文档、产品手册）<br>• 客服系统对接工单/FAQ 库实时检索<br>• 多媒体资料库语义搜索（培训视频关键帧定位）<br>• 自动生成 Wiki 或知识图谱摘要 | • 电商助手记住用户购物偏好与历史订单<br>• 金融顾问持续跟踪客户风险承受等级与持仓变化<br>• 教育应用记录学生错题集与薄弱知识点<br>• SaaS 工具中跨会话维护用户操作习惯与界面设置 |
-| **数据生命周期** | • 知识库内容需**显式导入/更新**（手动或定时同步）<br>• 无内置 TTL；过期需通过 `delete_file` 或 `update-index` 清理<br>• 支持增量更新（`add-chunk`）与全量重建 | • 支持**细粒度 TTL**（秒级）：`ttl_seconds=86400` 表示 24 小时后自动过期<br>• 用户画像支持字段级 `partial_update`，避免全量覆盖<br>• 内置垃圾回收机制，无需人工清理 |
+| 维度 | RAG API | 长期记忆（New） |
+|------|---------|----------------|
+| **核心定位** | 外部知识库的全生命周期管理与语义检索问答服务，面向“已知事实”的高效调用 | 用户/会话/技能等动态行为数据的结构化记忆存储与语义检索，面向“经验沉淀”的持续演化 |
+| **输入格式** | 支持多模态：纯文本（`query`）、文档文件（PDF/DOCX/TXT 等）、图片（`images` 数组）、音视频（URL + 元信息）；需显式指定知识库 `agent_id` 或 `index_id` | 文本为主：`messages`（含可选 `image_url`）、`content` 字段；支持结构化元信息（`user_id`, `project_id`, `profile_schema`, `memory_types`）；无需预定义知识库 ID |
+| **输出格式** | 检索结果：JSON 数组（含 `chunks`、`documents`、`score`、`source`）；问答结果：SSE 流式响应（含 `answer`、`references`、`citations`） | 同步写入（`AddMemory`）返回抽取结果（如 `observation_id`, `skill_id`, `profile_extraction_result`）；检索（`SearchMemory`）返回带 `score` 和 `metadata` 的记忆节点列表；异步接口返回 `event_id` 供轮询 |
+| **支持模型/能力** | • 嵌入模型：`text-embedding-v3/v4`、`qwen3.7-text-embedding`<br>• 重排序模型：`qwen3-rerank`<br>• 多模态检索：`unstructured`/`structured`/`image`/`multimedia` 四类知识库<br>• Agent 策略：`turbo`/`agentic` 模式、防泄漏、知识路由 | • 记忆类型：`observation`（事实）、`skill`（流程）、`user_profile`（画像）<br>• 抽取模式：`efficient`（低延迟）、`intelligent`（高精度）、`profile_only`<br>• 计费版本：`lite`（基础检索）、`pro`（支持 `min_score` 过滤、Rerank）<br>• 画像模板：通过 `CreateProfileSchema` 定义结构化 schema |
+| **API 端点（典型）** | • 知识库管理：`/api/v1/indices/rag/index/create_v2`<br>• 联合检索：`/api/v1/indices/knowledge/search`<br>• 流式问答：`/api/v2/apps/knowledge/chat`<br>• Agent 管理：`/api/v1/indices/rag/app/create` | • 写入：`POST /api/v2/apps/memory/add`（同步）、`/api/v2/apps/memory/add_async`（异步）<br>• 检索：`POST /api/v2/apps/memory/search`<br>• 管理：`GET /api/v2/apps/memory/list`、`GET /api/v2/apps/memory/{node_id}`<br>• 画像：`POST /api/v2/apps/profile/schema/create`、`GET /api/v2/apps/profile/user/{user_id}` |
+| **认证与标识** | • 鉴权：`Authorization: Bearer <API-Key>`<br>• 业务空间：`https://{workspace_id}.cn-beijing.maas.aliyuncs.com`<br>• 核心标识：`pipelineId`/`indexId`（知识库）、`agent_id`（运行时） | • 鉴权：`Authorization: Bearer <API-Key>`<br>• 业务空间：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory`<br>• 核心标识：`user_id`（必填）、`project_id`（可选）、`memory_library_id`（可选） |
+| **计费方式** | 按调用量计费：<br>• 知识库创建/更新/删除：按次<br>• 文档切片/嵌入：按 token 数（输入+输出）<br>• 检索/问答：按请求次数 + 返回 chunk 数量 + 模型调用（如重排序）<br>• Agent 运行：按 `agent_id` 实例活跃时长 + 调用频次 | 按调用量与版本分层计费：<br>• `lite` 版本：基础写入与检索（无 `min_score`、无 Rerank）<br>• `pro` 版本：支持高级过滤、Rerank、画像联合抽取<br>• 所有操作均按 API 调用次数 + 数据处理量（如画像字段数、技能标签数）计费<br>• 商业化起始时间：2026 年 8 月 20 日 10:00（北京时间） |
+| **典型场景** | • 企业知识库问答（产品文档、内部 SOP）<br>• 客服工单辅助（历史案例检索）<br>• 多模态内容搜索（PPT 图表识别+文字检索）<br>• 法律/医疗领域专业问答（高可信引用需求） | • 智能体个性化：记住用户偏好（“我常看技术类文章”）、会议习惯（“默认开启字幕”）<br>• 技能沉淀：自动归纳用户高频操作（“用户 A 总是先查库存再下单” → 抽取为 `skill`）<br>• 用户画像构建：从对话中提取年龄、行业、兴趣标签，驱动推荐与风控<br>• 跨会话上下文延续（“上次说要买笔记本，这次直接推荐型号”） |
 
 ## 各方案的适用场景建议
 
-### ✅ 优先选用 RAG API 当：
-- 你的知识源是**批量、静态或低频更新**的（如年度财报、技术白皮书、历史合同扫描件）；
-- 需要处理**多模态内容**（图片中的表格识别、视频语音转文字后检索）；
-- 要求**强事实性保障**，答案必须严格基于提供的文档依据（RAG 可返回引用片段）；
-- 面向**通用用户群体**而非特定个体（如公开 FAQ 服务）；
-- 已有大量非结构化文档资产，亟需快速构建可检索的知识中枢。
+### ✅ 推荐使用 RAG API 的场景：
+- **知识源明确且相对静态**：如企业规章制度、产品手册、技术白皮书、FAQ 库等。
+- **对答案可追溯性要求高**：需清晰标注引用来源（`citations`）、支持人工审核与纠错。
+- **需多模态混合检索**：同时处理文本、图片、表格、音视频片段并统一语义对齐。
+- **已有结构化数据需快速接入**：如数据库导出 CSV、MySQL 表结构映射为 `structured` 知识库。
+- **需要细粒度权限与路由控制**：通过 Agent 配置实现不同角色访问不同知识子集。
 
-### ✅ 优先选用长时记忆 API（LTM）当：
-- 你需要维护**用户专属、动态演进的状态**（如“张三最近三次咨询的物流问题”、“李四偏好的保险类型”）；
-- 应用逻辑依赖**跨会话上下文连贯性**（如多轮导购、渐进式表单填写）；
-- 数据天然为**结构化 JSON**（订单、用户属性、设备状态），无需 OCR/NLP 预处理；
-- 对**写入延迟与一致性要求极高**（LTM 写入平均 < 500ms，最终一致）；
-- 团队希望**最小化模型耦合**——LTM 作为独立服务，未来更换模型时无需重构记忆逻辑。
+### ✅ 推荐使用长期记忆（LTM）的场景：
+- **用户状态/偏好需跨会话保持**：如语言设置、通知偏好、常用联系人、历史筛选条件。
+- **行为模式需自动化提炼**：如从多次会议记录中抽象出“周报生成流程”，形成可复用 `skill`。
+- **需构建动态用户画像**：结合对话、点击、停留等多源信号，实时更新结构化画像字段。
+- **轻量级上下文扩展**：在单次对话中补充用户历史行为（如“您上月咨询过 XX 产品”），而非检索外部知识。
+- **需软删除与审计追踪**：记忆节点支持 `status=delete` 而非物理删除，满足合规要求。
 
-### ⚠️ 注意：二者非互斥，而是协同增强
-在复杂 Agent 场景中，**推荐组合使用**：  
-- **LTM 管理“谁、何时、有何偏好”**（用户画像 + 记忆片段）；  
-- **RAG 管理“什么、在哪、如何做”**（企业知识库 + 产品文档）；  
-- 在 `chat/completions` 请求中，同时注入 `memory_context`（来自 LTM）与 `retrieved_knowledge`（来自 RAG Agent），让模型融合个性化上下文与领域知识，实现真正智能的交互。
+### ⚠️ 不建议单独使用的场景（需组合）：
+- **仅靠 RAG 无法实现个性化**：RAG 不感知 `user_id`，无法区分不同用户的提问意图（如同样问“我的订单”，需 LTM 提供 `user_id` 上下文）。
+- **仅靠 LTM 无法回答领域问题**：LTM 不内置百科或行业知识，无法回答“量子计算原理是什么”，需 RAG 提供权威知识源。
+- **复杂 Agent 工作流**：典型生产级 Agent（如销售助手）需 **RAG 提供产品知识 + LTM 记住客户画像 + LTM 抽取销售话术技能**，三者协同。
 
-## 面向开发者的选型决策树
+## 面向开发者的技术选型参考
+
+作为百炼平台开发者，请按以下决策树进行技术选型：
 
 ```mermaid
 graph TD
-    A[你的知识是否属于用户专属、动态变化的状态？] 
-    A -->|是| B[是否需跨会话保持？]
-    A -->|否| C[是否为文档/数据库/音视频等外部知识源？]
-    
-    B -->|是| D[✅ 选用长时记忆 API<br>• 用 profile_key 标识用户<br>• upsert_fragment 存储事件<br>• search_fragments 检索上下文]
-    B -->|否| E[考虑本地 Session 缓存或 Redis，无需 LTM]
-    
-    C -->|是| F[✅ 选用 RAG API<br>• 创建 document/table/image 类型知识库<br>• 导入文件或同步数据库<br>• 通过 agent_id 调用检索/问答]
-    C -->|否| G[评估是否需要知识增强？若否，直接调用基础模型]
-    
-    H[是否需同时满足以上两类需求？]
-    H -->|是| I[✅ 组合方案<br>• LTM 管理用户状态<br>• RAG 管理领域知识<br>• 在 chat 请求中双注入]
+A[需求目标] --> B{是否需要访问外部知识？}
+B -->|是| C[RAG API]
+B -->|否| D{是否需记忆用户/会话/技能等动态行为？}
+D -->|是| E[长期记忆]
+D -->|否| F[无需二者：使用基础大模型 API 即可]
+
+C --> G{是否需关联用户身份？}
+G -->|是| H[必须配合 LTM 传 user_id，用于会话级知识过滤或个性化重排]
+G -->|否| I[独立使用 RAG 即可]
+
+E --> J{是否需结构化画像或技能？}
+J -->|是| K[使用 CreateProfileSchema + AddMemory with profile_schema]
+J -->|否| L[使用 observation/skill 类型基础写入]
+
+H & K & L --> M[生产环境强烈建议：RAG + LTM 联动]
 ```
 
-> **最后提醒**：  
-> - **不要用 RAG 存储用户会话历史**：RAG 的 chunk 切分、嵌入、检索流程开销大，且无法按用户维度隔离，易引发隐私与性能问题；  
-> - **不要用 LTM 存储产品说明书**：LTM 不支持全文语义检索、多模态解析、文档结构理解，无法替代 RAG 的知识理解能力；  
-> - **鉴权与 Endpoint 差异显著**：RAG 使用业务空间专属 Endpoint + API Key；LTM 使用全局 DashScope Endpoint + 同一 API Key，部署时务必核对凭证配置。
+**关键实践建议：**
+- **命名与隔离**：RAG 使用 `agent_id` 隔离知识域，LTM 使用 `user_id` + `project_id` 隔离用户与业务线，二者命名体系正交，可安全共存。
+- **错误处理差异**：RAG 删除操作不可逆（`404 Not Found` 后无法恢复），LTM 删除为软删（`status=delete`），设计时需据此选择容错策略。
+- **限流策略协同**：RAG 检索接口限流较严（10 次/10 秒），LTM `search` 接口为 300 QPM，高并发场景建议将 LTM 检索前置（获取用户画像），再驱动 RAG 精准查询。
+- **调试技巧**：RAG 问答可通过 `stream=false` 获取完整 JSON 响应；LTM 异步写入务必轮询 `GetEvent` 确认 `status=success`，避免画像提取失败未感知。
+
+二者共同构成百炼平台“知识 + 记忆”双引擎架构。合理分工、明确边界、协同调用，是构建高可用、可演进、强个性化的 AI 应用的关键基础。
 
 ## 被对比主题页
 

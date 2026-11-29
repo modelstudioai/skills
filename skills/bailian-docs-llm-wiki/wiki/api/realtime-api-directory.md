@@ -1,45 +1,46 @@
 # realtime api directory
 
-实时 API 目录汇总了百炼平台支持的低延迟、流式交互类音视频模型能力，涵盖语音识别（ASR）、语音合成（TTS）、多模态理解与生成、实时翻译等场景。所有接口均面向流式输入/输出设计，适用于会议转录、智能客服、实时字幕、虚拟人驱动等对端到端延迟敏感的应用。开发者需结合具体模型文档确认能力边界与协议细节。
+实时 API 目录汇总了百炼平台支持的低延迟、流式交互类音视频模型能力，涵盖语音识别（ASR）、语音合成（TTS）、多模态理解与生成、实时翻译等场景。所有接口均面向流式请求设计，适用于通话助手、实时字幕、虚拟人交互等对端到端延迟敏感的应用。该目录结构化呈现各模型的接入路径、核心参数及约束条件，便于开发者快速选型与集成。
 
 ## 支持的模型/功能
 
-当前目录覆盖以下核心能力模块：
-- 实时语音识别（ASR）：支持中英文混合、带标点与说话人分离的流式识别  
-- 实时语音合成（TTS）：提供多音色、可控语速与情感韵律的流式音频生成  
-- 实时多模态（Omni-Realtime）：融合音频、文本、部分视觉信号的联合理解与响应（详见 [实时多模态](../../raw/realtime-api-directory/omni-realtime-api-directory.md)）  
-- Qwen-Audio-Realtime 与 Qwen-Audio-Live：分别面向高精度离线增强型与超低延迟在线推断场景（参见 [Qwen-Audio-Realtime](../../raw/realtime-api-directory/audio-realtime-api-directory.md) 和 [Qwen-Audio-Live](../../raw/realtime-api-directory/qwen-audio-live-api-directory.md)）  
-- 实时音视频翻译（LiveTranslate）：支持音视频流直译为目标语言文本或合成语音（见 [实时音视频翻译](../../raw/realtime-api-directory/livetranslate-realtime-api-directory.md)）
+当前实时 API 目录覆盖以下核心能力：
+- 实时语音识别（ASR）：支持中文、英文及多语种流式识别，含标点恢复与说话人分离选项  
+- 实时语音合成（TTS）：提供多音色、可控语速/语调的流式音频生成  
+- 实时多模态（Omni-Realtime）：支持音视频输入下的联合理解与响应（如视觉辅助ASR、指令驱动TTS）  
+- Qwen-Audio-Realtime 与 Qwen-Audio-Live：分别面向高精度离线推理与超低延迟在线推流场景  
+- 实时音视频翻译（LiveTranslate）：支持双语实时互译+字幕同步输出  
 
-> **注意**：`Qwen-Audio-Live` 文档中声明的 WebSocket 心跳间隔（30s）与 `实时多模态` 文档中推荐的 15s 存在不一致，建议以各模型最新 SDK 示例为准，服务端实际容忍上限为 45s。
+完整能力列表详见 [音视频（实时）](../../raw/model-api-reference/realtime-api-directory.md)。
 
 ## 关键参数
 
-通用关键参数（各模型共性）包括：
-- `model`: 必填，模型标识符（如 `qwen-audio-live`, `qwen2-asr-realtime-zh`）  
-- `stream`: 布尔值，必须设为 `true`  
-- `response_format`: 可选，指定返回格式（`json` 或 `bytes`，TTS 默认 `bytes`）  
-- `sample_rate`: 音频采样率（Hz），ASR/TTS 模型要求严格匹配（常见 16000 或 48000）  
-- `language`: ASR/TTS 场景下必填，如 `"zh"`、`"en"`；多模态模型支持自动检测  
+通用关键参数（各子接口共用或按需扩展）包括：
+- `model`: 必填，指定模型标识符（如 `qwen-audio-realtime-v1`, `qwen2-asr-streaming`），取值须严格匹配 [音视频（实时）](../../raw/model-api-reference/realtime-api-directory.md) 中定义的模型名  
+- `stream`: 布尔值，必须设为 `true`，所有实时接口仅支持流式响应  
+- `audio_format` / `video_format`: 指定输入媒体格式（如 `pcm`, `opus`, `h264`），需与实际传输一致  
+- `sample_rate`: 音频采样率（ASR/TTS 场景必填），常见值为 `16000` 或 `48000`  
+- `response_format`: 控制输出结构（如 `text`, `srt`, `json`），部分模型支持多格式切换  
 
-部分模型特有参数（如 `enable_punctuation`、`voice`、`translation_target`）请查阅对应模型文档，例如 [实时语音识别](../../raw/realtime-api-directory/realtime-asr-model-apis.md) 中详细定义了标点恢复与热词增强参数。
+> **注意**：`max_duration` 参数在 [实时语音识别](../../raw/realtime-api-directory/realtime-asr-model-apis.md) 中定义为单次会话最大时长（秒），但在 [Qwen-Audio-Live](../../raw/realtime-api-directory/qwen-audio-live-api-directory.md) 文档中已被弃用，实际以连接存活时间为准；请以最新 SDK 示例为准。
 
 ## 使用方式
 
 1. **认证**：使用 `Authorization: Bearer <api_key>` 请求头  
-2. **协议**：全部接口仅支持 WebSocket 连接（`wss://dashscope.aliyuncs.com/realtime/v1/...`）  
-3. **消息流**：客户端按帧发送音频数据（Base64 编码 PCM）或控制指令（`{"type": "session.update", ...}`）；服务端以 `event` 字段区分消息类型（`input_audio_buffer.append`, `response.text.delta`, `response.audio.delta` 等）  
-4. **会话管理**：首次连接需发送 `session.update` 初始化参数；会话超时默认 60 秒无数据即断连  
+2. **Endpoint**：统一基础路径为 `https://dashscope.aliyuncs.com/api/v1/realtime`，后接具体模型子路径（如 `/asr`, `/tts`, `/omni`）  
+3. **请求体**：以 `application/json` 发送初始化配置，后续通过 WebSocket 或 HTTP/2 Server-Sent Events（SSE）持续推送二进制音频/视频帧  
+4. **响应处理**：服务端以 chunked 方式返回结构化 JSON 流（含 `type`, `data`, `timestamp` 字段），客户端需按序解析并拼接  
 
-完整握手流程与事件解析示例见 [概述](../../raw/realtime-api-directory/realtime-api-overview.md)。
+详细协议细节与代码示例参见 [实时多模态](../../raw/realtime-api-directory/omni-realtime-api-directory.md)。
 
 ## 限制和注意事项
 
-- 单次会话最长持续 10 分钟（含静音期），超时后需重建连接  
-- 音频帧大小建议 20–200ms（对应 320–3200 字节 PCM @16kHz），过大将增加延迟并可能触发服务端截断  
-- 不支持跨模型复用同一 WebSocket 连接；切换模型必须新建连接  
-- 所有实时 API 均不支持重试机制，客户端需自行实现断线重连与上下文续传逻辑  
-- `Qwen-Audio-Live` 的首包延迟（TTFT）承诺 ≤300ms（P95），但实际受网络抖动与客户端编码性能影响显著——该指标未在 [Qwen-Audio-Realtime](../../raw/realtime-api-directory/audio-realtime-api-directory.md) 文档中复现，开发者应按实际模型选型验证 SLA
+- 单连接最长存活时间为 30 分钟（含静默期），超时后需重连  
+- 音频流要求恒定采样率与位深，变采样率或压缩格式（如 MP3）需客户端预解码  
+- TTS 接口不支持实时中断重置，若需动态停顿，应使用 `pause`/`resume` 控制帧而非终止连接  
+- 所有实时模型暂不支持跨区域部署，请求必须路由至模型所在地域（如 `cn-shanghai`）  
+
+如遇流式断连或乱序问题，请首先核对客户端帧时间戳连续性，并参考 [实时语音合成](../../raw/realtime-api-directory/realtime-tts-model-apis.md) 中的调试建议。
 
 ## 来源文档
 

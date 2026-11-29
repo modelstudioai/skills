@@ -1,66 +1,54 @@
 # flow agent api
 
-Flow Agent API 是百炼平台提供的两类核心接口集合：一类用于调用已发布的智能体应用与工作流应用（应用调用接口），另一类用于管理 Prompt 模板、[长期记忆](../concepts/long-term-memory.md)等组件（组件类接口）。两类接口在鉴权方式、Base URL、错误响应格式上均不同，开发者需严格区分使用场景与调用规范。
+Flow Agent API 是百炼平台提供的用于构建和调用流程化智能体（Flow Agent）的核心接口，支持将多个模型节点、工具调用与条件分支编排为可复用的业务流程。该 API 采用 RESTful 设计，兼容标准 HTTP 请求，适用于需要复杂推理链路或人机协同决策的场景。详细设计原则与能力边界请参考 [Flow Agent API](../../raw/application-api-reference/flow-agent-api.md)。
 
-## 支持的模型/功能
+## 支持的模型与功能
 
-Flow Agent API **不直接暴露大模型选型参数**，其能力由后端智能体或工作流配置决定。当前支持的核心功能包括：
+- **模型支持**：当前仅支持百炼平台托管的 `qwen-max`、`qwen-plus` 和 `qwen-turbo` 等 Qwen 系列大模型作为节点执行引擎；不支持第三方模型或自定义模型权重接入。
+- **核心功能**：
+  - 多节点流程编排（含 LLM 节点、工具节点、条件分支、循环节点）
+  - 内置工具调用（如知识库检索、HTTP 请求、数据库查询等）
+  - 运行时上下文传递与变量注入（通过 `input_variables` 定义）
+  - 异步执行与状态轮询（`/v1/flows/{flow_id}/run` 返回 `run_id` 后需轮询 `/v1/runs/{run_id}`）
 
-- **应用调用**：通过 DashScope 应用网关调用已发布的智能体应用（Agent App）或工作流应用（Workflow App），适用于终端用户交互场景。
-- **[长期记忆](../concepts/long-term-memory.md)（旧）管理**：提供完整的 CRUD 接口（如 `CreateMemory`、`ListMemories`、`CreateMemoryNode` 等），用于构建带状态的智能体对话体验。该能力在 [长期记忆（旧）](../../raw/application-api-reference/flow-agent-api/api-bailian-2023-12-29-dir-long-term-memory.md) 文档中集中定义。
-- **Prompt 模板管理**：属于百炼 OpenAPI 体系，需通过 `bailian.{regionId}.aliyuncs.com` 调用，具体接口未在本次原始文档中展开，但其存在性已在 [概览](../../raw/application-api-reference/flow-agent-api/flow-agent-api-overview.md) 中明确说明。
-
-> **注意**：文档 5（[长期记忆（旧）](../../raw/application-api-reference/flow-agent-api/api-bailian-2023-12-29-dir-long-term-memory.md)）仅列出接口索引，无功能描述；实际接口细节需查阅其子文档（如文档 4 的 `CreateMemory`）。开发者应以子文档为准，避免仅依赖目录页。
+> **注意**：原始文档中提及的“[长期记忆](../concepts/long-term-memory.md)（旧）”功能已废弃，其对应路径 [长期记忆（旧）](../../raw/application-api-reference/flow-agent-api/api-bailian-2023-12-29-dir-long-term-memory.md) 不再适用；新版本统一使用 [Prompt 模板](../../raw/application-api-reference/flow-agent-api.md) 中定义的记忆管理机制（如 `memory_key` 字段 + 向量库绑定）。
 
 ## 关键参数
 
-### 应用调用接口
-- `workspaceId`：工作空间 ID，构成 Base URL（`https://{workspaceId}.cn-beijing.maas.aliyuncs.com`）。
-- `app_id` 或 `workflow_id`：路径或请求体中指定，标识目标应用。
-- `memoryId`（可选）：若启用[长期记忆](../concepts/long-term-memory.md)，需传入由 `CreateMemory` 创建的有效 ID，使智能体在会话中引用对应记忆体。
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| `flow_id` | string | 是 | 在控制台创建 Flow 后分配的唯一 ID，非模型 ID |
+| `input` | object | 是 | 用户输入数据，结构需与 Flow 中定义的 `input_schema` 严格匹配 |
+| `timeout` | integer | 否 | 最大执行超时（秒），默认 300，最大 1800 |
+| `stream` | boolean | 否 | 是否启用流式响应（仅对含 LLM 节点的 Flow 有效），默认 `false` |
 
-### 组件类接口（长期记忆等）
-- `workspaceId`：必填，位于所有请求路径中（如 `/{{workspaceId}}/memories`）。
-- `memoryId`：多数接口（如 `GetMemory`, `CreateMemoryNode`）必需，由 `CreateMemory` 返回。
-- `memoryNodeId`：操作记忆片段时必需，由 `CreateMemoryNode` 返回。
-- 分页参数：`maxResults`（1–50，默认 10）、`nextToken`（用于分页续查），见 [ListMemories](../../raw/_short/api-bailian-2023-12-29-listmemories-ca86cf5601eec468.md) 和 [ListMemoryNodes](../../raw/_short/api-bailian-2023-12-29-listmemorynodes-ec6bee0a62fb4cb8.md)。
+所有请求必须携带有效的 `Authorization: Bearer <access_token>`，认证方式详见 [认证](../../raw/application-api-reference/flow-agent-api/flow-agent-api-authentication.md)。
 
 ## 使用方式
 
-### 鉴权方式（关键区别）
-- **应用调用接口**：使用阿里云百炼 API Key，Header 中传 `Authorization: Bearer <your-api-key>`。API Key 在 [控制台](https://bailian.console.aliyun.com/?tab=model#/api-key) 创建。
-- **组件类接口（如长期记忆）**：使用阿里云 AccessKey 签名（`ACS3-HMAC-SHA256`），**不支持 `Bearer` [Token](../concepts/token.md)**。强烈推荐使用阿里云官方 SDK 或 [OpenAPI Explorer](https://api.aliyun.com/) 自动签名，避免手动计算。
+1. **准备 Flow**：在百炼控制台创建并发布 Flow，获取 `flow_id`；
+2. **构造请求**：
+   ```bash
+   curl -X POST "https://dashscope.aliyuncs.com/api/v1/flows/{flow_id}/run" \
+     -H "Authorization: Bearer $API_KEY" \
+     -H "Content-Type: application/json" \
+     -d '{"input": {"query": "今天杭州天气如何？"}, "timeout": 120}'
+   ```
+3. **处理响应**：同步模式返回完整结果；异步模式需解析 `run_id` 并轮询 `GET /v1/runs/{run_id}` 获取最终状态。
 
-### 典型流程（长期记忆）
-1. 调用 `POST /{workspaceId}/memories` 创建长期记忆体，获取 `memoryId`；
-2. （可选）调用 `POST /{workspaceId}/memories/{memoryId}/memoryNodes` 手动注入初始记忆片段；
-3. 调用智能体应用时，在请求体中传入 `"memory_id": "<memoryId>"`；
-4. 后续可通过 `GetMemory`、`ListMemoryNodes` 等接口运维记忆数据。
-
-所有组件类接口均支持 OpenAPI Explorer 调试，例如 [CreateMemory](https://api.aliyun.com/api/bailian/2023-12-29/CreateMemory)。
+错误处理应基于 [错误码](../../raw/application-api-reference/flow-agent-api/flow-agent-api-errors.md) 文档进行分类重试或告警。
 
 ## 限制和注意事项
 
-- **限流策略**：长期记忆相关接口（`CreateMemory`、`UpdateMemory`、`GetMemory` 等）要求两次请求间隔 ≥1 秒，否则可能触发限流（HTTP 429）。详见各接口文档的“限流说明”章节。
-- **幂等性**：`CreateMemory` **不具备幂等性**；而 `UpdateMemory`、`GetMemory`、`DeleteMemory`、`ListMemories` 等均为幂等操作（[UpdateMemory](../../raw/_short/api-bailian-2023-12-29-updatememory-b92bc2a2bf604c38.md)、[GetMemory](../../raw/_short/api-bailian-2023-12-29-getmemory-93a2074c0e9ce4e8.md)）。
-- **长期记忆限制**：当前长期记忆体**不支持存储与管理用户画像**，相关操作需通过百炼控制台完成（见 [CreateMemory](../../raw/_short/api-bailian-2023-12-29-creatememory-71d9eb60188e5ed4.md) 说明）。
-- **错误处理**：应用调用接口返回 `request_id` 便于排查；组件类接口遵循阿里云 OpenAPI 标准，错误时返回 `Code` 和 `Message` 字段。通用 HTTP 状态码含义参见 [Flow Agent API 错误码](../../raw/application-api-reference/flow-agent-api/flow-agent-api-errors.md)。
+- 单次 Flow 执行最大节点数：50；单个节点最大 token 输入：32768（受底层模型限制）；
+- `stream=true` 时，响应体为 Server-Sent Events（SSE），需客户端正确解析 `data:` 字段；
+- Flow 中引用的 Prompt 模板必须已发布，未发布的模板会导致 `404 NOT_FOUND` 错误；
+- 不支持跨账号 Flow 调用，`flow_id` 仅对创建者所属主账号及其 RAM 子账号可见。
+
+> **注意**：[应用调用](../../raw/application-api-reference/flow-agent-api.md) 页面中描述的“通过 SDK 直接调用 Flow”方式已过时；当前推荐使用标准 REST API 或最新版 `dashscope` Python SDK（≥v1.20.0）中的 `FlowClient.run()` 方法。
 
 ## 来源文档
 
-- [概览](../../raw/application-api-reference/flow-agent-api/flow-agent-api-overview.md)
-- [认证](../../raw/application-api-reference/flow-agent-api/flow-agent-api-authentication.md)
-- [Flow Agent API 错误码](../../raw/application-api-reference/flow-agent-api/flow-agent-api-errors.md)
-- [CreateMemory - 创建长期记忆体](../../raw/_short/api-bailian-2023-12-29-creatememory-71d9eb60188e5ed4.md)
-- [长期记忆（旧）](../../raw/application-api-reference/flow-agent-api/api-bailian-2023-12-29-dir-long-term-memory.md)
-- [UpdateMemory - 更新长期记忆体](../../raw/_short/api-bailian-2023-12-29-updatememory-b92bc2a2bf604c38.md)
-- [GetMemory - 获取长期记忆体](../../raw/_short/api-bailian-2023-12-29-getmemory-93a2074c0e9ce4e8.md)
-- [DeleteMemory - 删除长期记忆体](../../raw/_short/api-bailian-2023-12-29-deletememory-2e39ced8c987fad3.md)
-- [ListMemories - 获取长期记忆体列表](../../raw/_short/api-bailian-2023-12-29-listmemories-ca86cf5601eec468.md)
-- [CreateMemoryNode - 创建记忆片段](../../raw/_short/api-bailian-2023-12-29-creatememorynode-7e5dec47c8bf17cc.md)
-- [GetMemoryNode - 获取记忆片段](../../raw/_short/api-bailian-2023-12-29-getmemorynode-c43110862c1879b6.md)
-- [UpdateMemoryNode - 更新记忆片段](../../raw/_short/api-bailian-2023-12-29-updatememorynode-c71c6bef92b1ecc3.md)
-- [DeleteMemoryNode - 删除记忆片段](../../raw/_short/api-bailian-2023-12-29-deletememorynode-21f72ddcbaecd822.md)
-- [ListMemoryNodes - 获取记忆片段列表](../../raw/_short/api-bailian-2023-12-29-listmemorynodes-ec6bee0a62fb4cb8.md)
+- [Flow Agent API](../../raw/application-api-reference/flow-agent-api.md)
 
 

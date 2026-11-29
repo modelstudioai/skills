@@ -1,45 +1,55 @@
 # sandbox api
 
-Sandbox API 是阿里云百炼提供的沙箱环境生命周期管理接口，兼容 E2B 协议，支持沙箱实例与模版的创建、查询、控制及文件挂载。所有请求需通过阿里云百炼 API Key 鉴权，并经由工作空间专属 Endpoint 转发。管控面能力（如模版构建、实例调度）与数据面访问（如 envd 连接）分离，开发者需按阶段分步调用。
+Sandbox API 是阿里云百炼提供的沙箱环境生命周期管理接口，兼容 E2B 协议，支持模版构建、实例创建与管控、文件挂载及网络策略配置。所有请求需通过阿里云百炼 API Key 鉴权，并经由工作空间专属 Endpoint 转发。开发者可直接调用 REST 接口，或复用 E2B 官方 SDK（注意其 `api_key` 字段仅作协议占位，实际鉴权以 `Authorization: Bearer <your-api-key>` 为准）[概览](../../raw/application-api-reference/sandbox-api/sandbox-api-overview.md)。
 
 ## 支持的模型/功能
 
-- **沙箱实例管理**：支持创建、列举、获取详情、连接、暂停、恢复和释放实例，状态包括 `running`、`paused` 和 `terminated`；暂停后内存与文件系统保留，恢复即续跑。
-- **沙箱模版管理**：支持创建、列举、获取、更新和删除模版；每次创建或更新均触发镜像构建，需轮询 `/templates/{templateCode}/builds/{buildID}/status` 等待 `status: "ready"` 后方可创建实例。
-- **文件挂载能力**：仅支持通过 [文件上传](../../raw/application-api-reference/sandbox-api/sandbox-api-overview.md) 接口上传 `source=sandbox_template` 且 `status=available` 的文件，并在 `mntConfig` 中声明挂载路径（必须以 `/home/user/workspace/uploads/` 开头）。
-- **网络与生命周期配置**：实例级支持 `allowOut`/`denyOut` 出口规则、`allow_internet_access` 开关；支持 `timeout`、`autoPause`、`on_timeout`（`pause` 或 `kill`）等生命周期策略。
+- **模版管理**：支持创建、列举、获取、更新和删除沙箱模版；模版基于基础镜像（如 `code-interpreter-v1`、`browser`）构建，可挂载预上传文件、配置环境变量、网络规则与资源规格（CPU/内存需匹配平台组合）。
+- **实例管理**：支持全生命周期操作——创建（需模版 `buildStatus=ready`）、列举、获取详情、连接（返回数据面访问凭证）、暂停/恢复（保留内存与文件系统状态）、释放（不可逆）。
+- **文件挂载**：通过统一文件上传接口上传至 `source=sandbox_template` 命名空间，待 `status=available` 后在 `mntConfig` 中引用；支持表单上传（≤50 MB）与预签名地址直传（大文件）[文件上传](../../raw/application-api-reference/sandbox-api/sandbox-api-overview.md#h-sandbox-api-file-upload)。
+- **扩展能力**：支持自定义网络出口白/黑名单、公网访问开关、超时自动暂停/释放、元数据与环境变量注入等。
 
-> **注意**：文档中 `GET /sandboxes`（实例列举）与 `GET /v2/sandboxes` 均被标记为“兼容”，但 [列举实例](../../raw/application-api-reference/sandbox-api/sandbox-api-instances/sandbox-api-list.md) 明确说明推荐使用 `/v2/sandboxes`，而 `/sandboxes` 仅为兼容路由，不保证长期可用。
+> **注意**：文档中多次提及 `POST /templates` 为创建模版的兼容路由，但[创建模版](../../raw/application-api-reference/sandbox-api/sandbox-api-templates/sandbox-api-template-create.md)明确指出主路径为 `POST /v3/templates`，且 `POST /templates` 仅为兼容旧路由；建议新接入统一使用 `/v3/templates`。
 
 ## 关键参数
 
-| 参数 | 位置 | 类型 | 必填 | 说明 |
-|------|------|------|------|------|
-| `workspace_id` | Endpoint 路径 | string | 是 | 阿里云百炼控制台右上角获取的工作空间 ID，用于拼装 Base URL：<br>`https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio/sandbox` |
-| `Authorization` | Header | string | 是 | `Bearer <your-api-key>`，API Key 须在[百炼控制台](https://bailian.console.aliyun.com/?tab=model#/api-key)创建，详见 [认证](../../raw/application-api-reference/sandbox-api/sandbox-api-authentication.md) |
-| `templateID` | 请求体（创建实例）/路径（模版操作） | string | 是（创建实例时） | 模版唯一标识，来自 `/v3/templates` 或 `/templates/{templateCode}` 响应；模版构建状态必须为 `ready` 才可使用 |
-| `sandboxID` | 路径 | string | 是 | 实例唯一 ID，格式如 `sbx-xxx`，来自 `/sandboxes` 创建响应或 `/v2/sandboxes` 列举结果 |
-| `originFileId` | `mntConfig` 数组元素 | string | 是（若挂载文件） | 文件上传后返回的 `id`，且该文件 `source=sandbox_template` 且 `status=available` |
+| 类别 | 参数 | 说明 |
+|--------|------|------|
+| **通用** | `workspace_id`, `region` | Endpoint 必填项；当前仅支持 `cn-beijing` [概览](../../raw/application-api-reference/sandbox-api/sandbox-api-overview.md#h-sandbox-api-endpoint) |
+| **实例创建** | `templateID`, `timeout`, `allow_internet_access`, `envVars`, `lifecycle.on_timeout`, `network.allowOut` | `templateID` 必填且对应已就绪模版；`timeout` 范围 `[300,604800]` 秒；`lifecycle` 和 `network` 支持对象或扁平化字段（如 `autoPause` 等价于 `lifecycle.on_timeout="pause"`） |
+| **模版创建/更新** | `cpuCount` & `memoryMB`, `fromImage`, `mntConfig.originFileId`, `networkConfig.allowOut` | CPU 与内存必须同时指定且匹配平台规格；`mntConfig.originFileId` 必须来自 `source=sandbox_template` 且 `status=available` 的文件；`networkConfig.denyOut` 不支持域名 |
+| **文件上传** | `source=sandbox_template`, `filename`, `mimeType`, `sizeBytes` | `source` 值严格校验，仅允许 `sandbox_template`；文件类型按扩展名限制（`.yaml` 允许，`.csv`/`.yml`/`.sh`/`.whl`/`.tar.gz` 禁止） |
 
 ## 使用方式
 
-1. **前置准备**：完成 SLR 服务授权（见[快速开始](../../application-user-guide/agent-development/sandbox/sandbox-start-using/sandbox-quick-start.md)），获取 `workspace_id` 与 API Key；
-2. **上传文件（可选）**：调用 `POST /api/v1/agentstudio/files` 上传模版所需文件，指定 `source=sandbox_template`，轮询至 `status=available`；
-3. **创建模版**：`POST /v3/templates` 提交模版定义（含 `cpuCount`/`memoryMB` 规格、`mntConfig`、`networkConfig` 等），记录返回的 `templateID` 与 `buildID`；
-4. **等待构建就绪**：轮询 `GET /templates/{templateID}/builds/{buildID}/status`，直至 `status="ready"`；
-5. **创建实例**：`POST /sandboxes` 传入 `templateID` 及可选 `timeout`、`lifecycle`、`envVars` 等参数；
-6. **连接与操作**：调用 `/sandboxes/{sandboxID}/connect` 获取 `envdAccessToken` 和 `domain`，或直接调用 `/pause`/`/resume`/`/delete` 控制实例状态。
+1. **前置准备**  
+   - 开通百炼服务，[创建 API Key](../../raw/application-api-reference/sandbox-api/sandbox-api-authentication.md#h-sandbox-api-auth-get)；  
+   - 在控制台完成 SLR 服务授权（首次使用必做）；  
+   - 获取 `workspace_id`（控制台右上角下拉菜单）。
 
-> **注意**：E2B SDK 可直接接入，但需注意其 `X-API-Key` 仅作协议占位，实际鉴权仍依赖 HTTP Header 中的 `Authorization: Bearer <your-api-key>` —— 此点与 [认证](../../raw/application-api-reference/sandbox-api/sandbox-api-authentication.md) 文档明确一致，无矛盾。
+2. **Endpoint 拼装**  
+   ```text
+   https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio/sandbox
+   ```
+
+3. **核心流程**  
+   - **上传文件** → 调用 `POST /api/v1/agentstudio/files`，`source=sandbox_template`，轮询至 `status=available`；  
+   - **创建模版** → `POST /v3/templates`，在 `mntConfig` 中引用已上传文件 ID，获取 `buildID`；  
+   - **等待就绪** → `GET /templates/{templateID}/builds/{buildID}/status`，直至 `status=ready`；  
+   - **创建实例** → `POST /sandboxes`，传入 `templateID` 及运行时参数；  
+   - **连接使用** → `POST /sandboxes/{sandboxID}/connect` 获取 `domain` 与 `envdAccessToken` 访问数据面。
+
+4. **SDK 接入**  
+   可直接使用 E2B 官方 SDK（如 Python `e2b` 包），但需将 `api_key` 设为占位符（如 `e2b_${ALIYUN_UID}`），真实鉴权仍依赖 HTTP Header 的 `Authorization` [概览](../../raw/application-api-reference/sandbox-api/sandbox-api-overview.md#h-sandbox-api-sdk)。
 
 ## 限制和注意事项
 
-- **地域限制**：当前仅支持 `cn-beijing` 地域，Endpoint 中 `region` 固定为此值；
-- **文件限制**：单文件 ≤ 50 MB，工作空间总容量 ≤ 100 GB，保存时效 30 天；支持 `.yaml`，不支持 `.csv`、`.yml`、`.sh`、`.whl`、`.tar.gz`、`.ts` 等（[文件上传](../../raw/application-api-reference/sandbox-api/sandbox-api-overview.md)）；
-- **模版规格约束**：`cpuCount` 与 `memoryMB` 必须同时提供，且需匹配平台预设的资源组合（如 1 vCPU + 2048 MB）；
-- **实例生命周期**：`timeout` 最小 300 秒（5 分钟），最大 604800 秒（7 天）；`maxRunningTimeout` 优先级高于 `autoPauseTime`；
-- **删除保护**：模版存在任何活跃实例（`running` 或 `paused`）时，`DELETE /templates/{templateCode}` 返回 409，必须先释放所有关联实例；
-- **错误处理**：HTTP 状态码语义遵循标准（400 参数错、401 鉴权失败、404 资源不存在、409 状态冲突、500 内部错误），具体错误码详见 [Sandbox API 错误码](../../raw/application-api-reference/sandbox-api/sandbox-api-errors.md)。
+- **地域与 Endpoint**：当前仅支持 `cn-beijing` 地域，Endpoint 中 `region` 固定为此值，不可替换。
+- **文件限制**：单文件 ≤50 MB，工作空间总容量 ≤100 GB，保存时效 30 天；不支持 `.csv`、`.yml`、`.sh`、`.whl`、`.tar.gz` 等扩展名，`.ts` 会被误判为视频格式报错 [文件上传](../../raw/application-api-reference/sandbox-api/sandbox-api-overview.md#h-sandbox-api-file-upload-limits)。
+- **模版与实例强绑定**：模版删除前必须确保无任何运行中或暂停中的实例（`DELETE /templates/{id}` 返回 409），否则操作被拒绝。
+- **构建状态依赖**：创建实例前，模版构建状态必须为 `ready`；若调用 `POST /sandboxes` 时模版仍在 `building`，将返回 HTTP 409。
+- **错误处理**：接口错误结构贴近 E2B 原生定义（非阿里云统一 `Result<T>` 封装），需按 HTTP 状态码 + `code` 字段联合判断；常见错误如 `11900008`（文件超限）、`11900014`（类型不支持）、`100005`（`source` 非 `sandbox_template`）[Sandbox API 错误码](../../raw/application-api-reference/sandbox-api/sandbox-api-errors.md)。
+- **鉴权特殊性**：E2B SDK 的 `X-API-Key` 头不参与业务鉴权，仅满足协议格式；实际鉴权唯一有效方式是 `Authorization: Bearer <your-api-key>`。
 
 ## 来源文档
 
@@ -56,10 +66,10 @@ Sandbox API 是阿里云百炼提供的沙箱环境生命周期管理接口，�
 - [释放实例](../../raw/application-api-reference/sandbox-api/sandbox-api-instances/sandbox-api-delete.md)
 - [模版管理](../../raw/application-api-reference/sandbox-api/sandbox-api-templates.md)
 - [创建模版](../../raw/application-api-reference/sandbox-api/sandbox-api-templates/sandbox-api-template-create.md)
-- [获取模版](../../raw/application-api-reference/sandbox-api/sandbox-api-templates/sandbox-api-template-get.md)
 - [列举模版](../../raw/application-api-reference/sandbox-api/sandbox-api-templates/sandbox-api-template-list.md)
+- [获取模版](../../raw/application-api-reference/sandbox-api/sandbox-api-templates/sandbox-api-template-get.md)
 - [更新模版](../../raw/application-api-reference/sandbox-api/sandbox-api-templates/sandbox-api-template-update.md)
-- [获取构建状态](../../raw/application-api-reference/sandbox-api/sandbox-api-templates/sandbox-api-template-build-status.md)
 - [删除模版](../../raw/application-api-reference/sandbox-api/sandbox-api-templates/sandbox-api-template-delete.md)
+- [获取构建状态](../../raw/application-api-reference/sandbox-api/sandbox-api-templates/sandbox-api-template-build-status.md)
 
 

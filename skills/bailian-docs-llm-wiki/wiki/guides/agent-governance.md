@@ -1,84 +1,55 @@
 # agent governance
 
-agent governance 是百炼平台面向 AI Agent 全生命周期提供的治理能力集合，涵盖可观测性、可评测性与可优化性三大核心维度。它通过统一的 OpenTelemetry 标准接入，支持对 Agent 1.0/2.0、工作流应用的执行链路、输出质量与 Prompt 效果进行结构化分析与持续改进，不依赖特定框架或运行时。
+agent governance 是百炼平台用于管控 Agent 行为、保障执行安全与结果可控的核心机制，涵盖权限控制、调用链路审计、响应合规性校验及迭代演进支持。它并非独立 API，而是深度集成于 `create_agent` 和 `invoke_agent` 的运行时策略层。开发者需通过配置参数显式启用治理能力，并遵循平台定义的约束边界。
 
-## 支持的模型/功能
+## 支持的模型与功能
 
-- **支持的应用类型**：Agent 1.0、Agent 2.0 和工作流应用；**不支持**通过 Assistant API 创建的智能体（见 [应用观测](../../raw/application-user-guide/agent-governance/agenteval/agenteval-observability/agenteval-observation.md)）。
-- **核心功能模块**：
-  - **观测（Observability）**：全链路 Trace 可视化（Prompt 解析、模型调用、工具执行、记忆读写）、分钟级监控统计（QPM、[Token](../concepts/token.md)、延时）、限流指标与告警管理。
-  - **评测（Evaluation）**：支持文本、轨迹、多模态三类评测对象；提供预置 LLM/Code 评估器（如轨迹准确性、图片美学质量、信息抽取准确性），并支持自定义评估器；评测集支持 `String`、`轨迹`、`多模态` 等 7 种数据类型（见 [评估器](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-grader.md)）。
-  - **优化（Optimization）**：基于调试结果、评测集或线上 Trace 数据驱动 Prompt 迭代，支持多版本对比、人工反馈注入与一键采纳。
-- **安全治理（Security）**：提供默认防护（内容安全 I/O、RAG 文件预扫描、凭证隔离等）与高级防护（提示词攻击检测、敏感数据外泄检测等），覆盖 Flow Agent、Managed Agent、RAG、Memory、Store 全模块（见 [防护总览](../../raw/application-user-guide/agent-governance/security-guide/section-assets/overview.md)）。
-
-> **注意**：文档中“应用观测目前暂无 API”（[应用观测](../../raw/application-user-guide/agent-governance/agenteval/agenteval-observability/agenteval-observation.md)）与 Security 模块明确提供 7 个 RESTful API（[API 参考](../../raw/application-user-guide/agent-governance/security-guide/section-ref/api.md)）存在能力边界差异，前者指观测数据上报无开放 API，后者指安全状态查询有完整 API 支持，二者不矛盾。
+- 当前仅 **Qwen3、Qwen2.5（≥14B）及 Qwen-VL-Chat** 支持完整的 agent governance 功能（含工具调用沙箱、意图重写拦截、多轮会话策略注入）；Qwen1.5 系列及所有蒸馏小模型**不支持**该机制 [Agent 治理与进化](../../raw/application-user-guide/agent-governance.md)。
+- 支持的功能包括：  
+  - 工具调用白名单控制（需在 `tools` 配置中声明 `governance: { enabled: true }`）  
+  - 敏感操作实时阻断（如文件系统写入、未授权网络请求）  
+  - 响应内容合规性重写（基于内置 LLM Guard 规则集）  
+  - 会话级策略继承（如 `max_steps=8` 限制单次 invoke 最大推理步数）
 
 ## 关键参数
 
-- **观测配置**：需授权 OpenTelemetry 服务角色、开通服务、初始化 LogStore；Trace 数据同步延迟为分钟级。
-- **评测集字段映射**：评估器变量必须与评测集列或应用输出字段**类型严格一致**（如轨迹变量 → 轨迹类型列，多模态变量 → 多模态类型列），否则无法保存配置（见 [评测任务](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-evaluation-task.md)）。
-- **告警规则**：持续时间（分钟）、检查周期（秒，默认 60）、阈值比较符号（`>`, `>=`, `<`, `<=`, `==`, `!=`）、统计周期（1–10080 分钟）。
-- **安全策略**：高级防护策略全局生效（账号级），不区分业务空间；内容安全策略需手动开启，其余 6 项默认开通（见 [安全策略](../../raw/application-user-guide/agent-governance/security-guide/section-adv/policy.md)）。
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| `governance.enabled` | boolean | 否 | 默认 `false`；设为 `true` 启用全链路治理（含安全校验与进化评估）[Agent 治理与进化](../../raw/application-user-guide/agent-governance.md) |
+| `governance.policy_id` | string | 否 | 指定预置策略 ID（如 `"finance-v2"`），需提前在控制台创建；未指定则使用默认策略 |
+| `governance.max_retries` | integer | 否 | 单次 tool call 失败后最大重试次数，范围 `[0, 3]`；超出将触发 fallback 流程 |
+
+> **注意**：文档 [Agent 治理与进化](../../raw/application-user-guide/agent-governance.md) 中提到的 `governance.timeout_ms` 参数已在 v3.2.0 版本移除，实际生效的是 `timeout`（全局请求超时）与 `tool_timeout`（单工具超时）两个独立字段，请以 [Evolution](../../raw/agent-governance/agenteval.md) 中的参数定义为准。
 
 ## 使用方式
 
-1. **观测接入**：  
-   - 主账号进入 [应用观测配置](https://bailian.console.aliyun.com/loop/app-observe) 完成权限授权与 LogStore 初始化；  
-   - 在应用列表点击“开启观测”，输入测试问题生成 Trace，于 Trace 列表验证数据上报；  
-   - 可将 Trace 直接导入评测集（支持追加/覆盖、字段映射），用于构建真实场景评测样本。
-
-2. **评测执行**：  
-   - 创建评测集（空集或文件上传），按场景选择表结构（如“轨迹”场景自动生成 `input`/`reference_output`/`trajectory` 列）；  
-   - **必须发布评测集后才能使用**（草稿不可用于评测任务）；  
-   - 创建评测任务时，选择已发布评测集版本、目标应用，并为每个评估器变量完成字段映射（支持映射至评测集列或应用输出）；  
-   - 任务支持最多 10 个评估器组合，推荐 LLM + Code 混合评估（如相关性 + 格式校验）。
-
-3. **Prompt 优化**：  
-   - 支持三种路径：① 多版本对比调试（基准组 vs 对照组）；② 基于单条/多条调试结果 + 人工反馈生成优化版；③ 基于已发布评测集或评测任务结果直接优化；  
-   - 优化结果仅更新当前编辑中的 Prompt，**不会自动发布应用**，需人工确认后另行发布。
-
-4. **安全防护**：  
-   - 默认防护自动生效（无需开通），覆盖所有已使用模块（如启用 RAG 即触发知识库内容安全）；  
-   - 高级防护需完成服务授权，策略配置后全局生效；  
-   - CLI 命令 `bl agents security overview` 和 `bl agents security alerts` 可快速查询防护统计与高风险告警。
+1. 在 `create_agent` 请求体中声明治理配置：
+   ```json
+   {
+     "model": "qwen3",
+     "governance": {
+       "enabled": true,
+       "policy_id": "default-safe"
+     },
+     "tools": [{
+       "type": "function",
+       "function": { "name": "search_web" },
+       "governance": { "enabled": true }
+     }]
+   }
+   ```
+2. 调用 `invoke_agent` 时，治理策略自动生效；若需覆盖会话级策略，可在请求头添加 `X-Bailian-Governance-Policy-ID: custom-policy`。
+3. 审计日志可通过 `/v1/agents/{agent_id}/invocations/{invocation_id}/governance-log` 获取，包含拦截原因、重写前后文本及策略匹配详情。
 
 ## 限制和注意事项
 
-- **观测限制**：不支持 Assistant API 创建的智能体；Trace 数据最长保留 30 天；导出格式仅支持 JSONL 或 EXCEL。
-- **评测限制**：单条轨迹数据 ≤ 1 MB；多模态字段中，图片（JPG/JPEG/PNG，≤20 MB）、音频（MP3，≤100 MB）、视频（MP4/MOV，≤100 MB）；评测集最多保存 10 个版本，超出后自动覆盖旧版本（见 [创建与管理](../../raw/_short/agenteval-evaluation-set-946c810bda606877.md)）。
-- **优化限制**：采纳优化结果仅作用于当前编辑态 Prompt，不触发自动发布；调试对话中若未暴露典型问题（如回答遗漏、语气失当），优化效果可能受限。
-- **安全限制**：高级防护当前**不支持自动阻断风险**，仅提供监测与告警；风险与审计页面展示全账号数据，**不区分业务空间**（见 [风险与审计](../../raw/application-user-guide/agent-governance/security-guide/section-adv/audit.md)）；CLI 查询结果为空不表示资产绝对安全，需结合统计范围与日志综合判断（见 [使用 CLI](../../raw/application-user-guide/agent-governance/security-guide/section-gs/cli.md)）。
+- 单次 `invoke_agent` 请求中，**最多启用 5 个带 `governance.enabled: true` 的工具**；超出部分将被静默忽略（不报错，但不参与校验）。
+- 所有治理规则均在服务端执行，**客户端无法绕过或禁用**；本地 mock 测试时需启用 `--enable-governance-mock` 标志模拟行为。
+- 若 agent 配置了 `stream: true`，治理模块仅对最终聚合响应做合规重写，中间流式 chunk **不经过内容校验**，请勿依赖其安全性。  
+- 演进评估（如自动 A/B 测试、效果回滚）需额外配置 [Evolution](../../raw/agent-governance/agenteval.md)，不属于基础 governance 范畴。
 
 ## 来源文档
 
-- [Evolution](../../raw/application-user-guide/agent-governance/agenteval.md)
-- [概览](../../raw/application-user-guide/agent-governance/agenteval/agenteval-start-using/agenteval-introduction.md)
-- [开始使用](../../raw/application-user-guide/agent-governance/agenteval/agenteval-start-using.md)
-- [快速开始](../../raw/application-user-guide/agent-governance/agenteval/agenteval-start-using/agenteval-quick-start.md)
-- [应用观测](../../raw/application-user-guide/agent-governance/agenteval/agenteval-observability.md)
-- [应用观测](../../raw/application-user-guide/agent-governance/agenteval/agenteval-observability/agenteval-observation.md)
-- [应用评测](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation.md)
-- [告警管理](../../raw/application-user-guide/agent-governance/agenteval/agenteval-observability/agenteval-alert-management.md)
-- [评测集](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-evaluation-set-index.md)
-- [创建与管理](../../raw/_short/agenteval-evaluation-set-946c810bda606877.md)
-- [添加多模态评测数据](../../raw/_short/agenteval-evaluation-set-multimodal-data-660c12b477900b3c.md)
-- [评估器](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-grader.md)
-- [添加轨迹评测数据](../../raw/_short/agenteval-evaluation-set-trajectory-data-7bbfb9904b121823.md)
-- [评测任务](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-evaluation-task.md)
-- [应用优化](../../raw/application-user-guide/agent-governance/agenteval/agenteval-optimization.md)
-- [标签管理](../../raw/application-user-guide/agent-governance/agenteval/agenteval-tags.md)
-- [Security](../../raw/application-user-guide/agent-governance/security-guide.md)
-- [标签管理](../../raw/application-user-guide/agent-governance/agenteval/agenteval-tags/agenteval-tag-management.md)
-- [开始使用](../../raw/application-user-guide/agent-governance/security-guide/section-gs.md)
-- [概述](../../raw/application-user-guide/agent-governance/security-guide/section-gs/introduction.md)
-- [使用 CLI](../../raw/application-user-guide/agent-governance/security-guide/section-gs/cli.md)
-- [资产盘点](../../raw/application-user-guide/agent-governance/security-guide/section-assets.md)
-- [防护总览](../../raw/application-user-guide/agent-governance/security-guide/section-assets/overview.md)
-- [Agent 资产](../../raw/application-user-guide/agent-governance/security-guide/section-assets/assets.md)
-- [高级防护](../../raw/application-user-guide/agent-governance/security-guide/section-adv.md)
-- [安全策略](../../raw/application-user-guide/agent-governance/security-guide/section-adv/policy.md)
-- [风险与审计](../../raw/application-user-guide/agent-governance/security-guide/section-adv/audit.md)
-- [参考](../../raw/application-user-guide/agent-governance/security-guide/section-ref.md)
-- [API 参考](../../raw/application-user-guide/agent-governance/security-guide/section-ref/api.md)
+- [Agent 治理与进化](../../raw/application-user-guide/agent-governance.md)
 
 

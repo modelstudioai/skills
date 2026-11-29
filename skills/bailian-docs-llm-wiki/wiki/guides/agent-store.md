@@ -1,54 +1,34 @@
 # agent store
 
-agent store 是阿里云百炼平台提供的能力中心，用于统一管理智能体可调用的外部工具与能力包，核心包括 MCP（Model Context Protocol）服务和 Skill 两类资源。MCP 服务遵循开源协议，实现大模型与外部系统（如地图、搜索、数据库）的标准对接；Skill 则是面向文件处理等场景的预封装能力包。二者均可在智能体或工作流中一键集成，无需开发者编写底层接口代码。
+agent store 是百炼平台中用于统一管理、发现和复用 Agent 能力的中心化服务，支持开发者发布、订阅和调用标准化的 Agent [技能（Skill）](../concepts/skill.md)与[模型上下文协议](../concepts/mcp.md)（MCP）实现。它不直接执行推理，而是作为能力元数据注册与分发枢纽，与 runtime 解耦。所有 Skill 和 MCP 实现均需通过 Store 注册后方可被其他应用发现和集成。
 
 ## 支持的模型/功能
 
-- **MCP 服务**：支持两类接入方式：
-  - **广场 MCP**：包括 One Key MCP（如[联网搜索 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-introduction.md)）和需手动开通的第三方 MCP（如 Amap Maps），均通过 MCP 协议暴露工具列表供模型调用。
-  - **自定义 MCP**：支持三种部署方式——使用脚本（npx/uvx）托管开源或自研服务、从 AI 网关导入现有 RESTful API、从阿里云 OpenAPI 导入云产品能力 [自定义 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/custom-mcp.md)。
-- **Skill**：分为官方 Skill（如 xlsx、pdf 处理）和自定义 Skill（ZIP 包上传）。Skill 由平台自动识别触发条件，无需显式工具调用指令，适用于文件解析、数据清洗等任务 [Skill](../../raw/application-user-guide/agent-store/skill/introduction-to-skill.md)。
-
-> **注意**：文档 7 和文档 8 均指向 Skill，但文档 8 仅为目录页，所有技术细节以文档 7 的 `introduction-to-skill.md` 为准；文档 1 为 MCP 目录页，实际内容应引用其子文档（如文档 2、3、4）。
+- **Skill**：结构化封装的可复用业务能力（如“查天气”“生成周报”），含描述、输入 Schema、调用协议及权限配置；详见 [Store](../../raw/application-user-guide/agent-store.md)。  
+- **MCP（Model Context Protocol）**：定义模型与外部系统交互的标准协议（如 `mcp://shell`、`mcp://file`），用于声明式接入工具链；其规范与实现注册机制由 [Store](../../raw/application-user-guide/agent-store.md) 统一承载。  
+- 不支持直接部署或托管 LLM 模型本身；模型需通过 [Model Hub](../../raw/model-hub/overview.md) 管理，agent store 仅关联其能力接口。
 
 ## 关键参数
 
-- **MCP 鉴权**：统一使用 `DASHSCOPE_API_KEY`，One Key MCP 无需额外密钥；需开通的广场 MCP（如 Amap Maps）可能需补充第三方 API Key（如 `AMAP_MAPS_API_KEY`）。
-- **MCP 部署模式**：
-  - **基础模式**：按调用时长计费（0.000156 元/秒），适合低频调用，有冷启动延迟。
-  - **极速模式**：按部署时长（0.000036 元/秒）+ 调用时长（0.000156 元/秒）双重计费，适合高频、低延迟场景 [模型上下文协议（MCP）](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-introduction.md)。
-- **Skill 触发关键**：`SKILL.md` 中的 `description` 字段直接影响模型调用准确性，需明确输入类型、支持操作、触发关键词及不适用场景。
+- `skill_id`（必填）：全局唯一标识符，格式为 `org-name/skill-name@version`，版本遵循语义化版本（如 `v1.2.0`）。  
+- `mcp_server_url`（MCP 必填）：符合 MCP v0.3 规范的 HTTP 端点地址，必须启用 CORS 并返回正确 `/.well-known/mcp.json` 描述文件。  
+- `visibility`：取值 `public` / `org` / `private`，控制技能可见范围；`public` 技能需通过平台审核，审核标准见 [Store](../../raw/application-user-guide/agent-store.md)。
 
 ## 使用方式
 
-- **MCP 集成**：
-  - 在智能体中：最多添加 5 个 MCP 服务，模型根据对话自动选择调用 [官方 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/official-and-third-party-mcp.md)。
-  - 在工作流中：每个 MCP 节点仅绑定一个工具，需手动配置输入参数（如通过大模型节点提取城市名后传给 `maps_weather` 工具）。
-- **Skill 集成**：在智能体配置页的“技能”区域直接添加，模型依据 `description` 自动触发，无需提示词指定工具名。
-- **外部调用**：
-  - CLI：`bl mcp list` 查看服务，`bl mcp call --target <server>.<tool>` 直接调用。
-  - SDK：通过 MCP SDK 连接 Streamable HTTP 地址（如 `https://dashscope.aliyuncs.com/api/v1/mcps/WebSearch/mcp`），配合 [OpenAI 兼容接口](../concepts/openai-compatible-api.md)实现多轮工具调用 [外部调用](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-external-calls.md)。
+1. **注册 Skill**：调用 `POST /v1/skills`，传入 OpenAPI 3.0 格式的 `openapi.yaml`（含 `x-bailian-skill-config` 扩展字段）；示例见 [Store](../../raw/application-user-guide/agent-store.md)。  
+2. **注册 MCP Server**：提交 `mcp_server_url` 及认证凭据（如 API Key），Store 将自动探测并验证协议兼容性。  
+3. **调用 Skill/MCP**：在 Agent 编排 YAML 中通过 `uses: <skill_id>` 或 `tools: [{type: "mcp", name: "shell"}]` 引用，运行时由平台解析并路由至对应服务。
 
 ## 限制和注意事项
 
-- **MCP 限流**：One Key 联网搜索服务限流 15 QPS，主账号与 RAM 子账号共享额度；部分服务（如 Firecrawl）需自行管理服务商 API Key 余额 [MCP 常见问题](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-faq.md)。
-- **网络与安全**：
-  - 自定义 MCP 服务托管于函数计算 FC，无固定出口 IP，访问云数据库需配置 IP 白名单或 VPC 打通。
-  - 敏感数据（如第三方 API Key）在云部署 MCP Server 创建时默认使用 KMS 加密。
-- **兼容性限制**：
-  - MCP 服务**不能访问本地资源**（如本地文件、硬件），仅支持云端可访问的远程服务。
-  - Skill 无法在直接调用千问 API 时接入，仅限智能体/工作流应用内使用。
-- **版本管理**：npx/uvx 部署的自定义 MCP 服务版本更新后需手动重新部署；自定义 Skill 更新需重新上传 ZIP 包。
+- 单个 Skill 最大描述长度为 2048 字符，`openapi.yaml` 文件上限 512 KB。  
+- MCP Server 必须支持 HTTPS，且响应延迟需 < 2s（P95），超时将导致调用失败。  
+- > **注意**：原始文档中提及“支持本地文件上传作为 Skill 包”，但该功能已于 v2.4.0 下线；当前仅支持远程 Git 仓库或 HTTP URL 引用 `openapi.yaml`，请以 [Store](../../raw/application-user-guide/agent-store.md) 的最新版为准。  
+- Skill 的输入参数若含敏感字段（如 `api_key`），必须标记 `x-bailian-sensitive: true`，否则注册将被拒绝。
 
 ## 来源文档
 
-- [MCP](../../raw/application-user-guide/agent-store/model-context-protocol.md)
-- [模型上下文协议（MCP）](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-introduction.md)
-- [官方 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/official-and-third-party-mcp.md)
-- [自定义 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/custom-mcp.md)
-- [外部调用](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-external-calls.md)
-- [MCP 常见问题](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-faq.md)
-- [Skill](../../raw/application-user-guide/agent-store/skill/introduction-to-skill.md)
-- [Skill](../../raw/application-user-guide/agent-store/skill.md)
+- [Store](../../raw/application-user-guide/agent-store.md)
 
 

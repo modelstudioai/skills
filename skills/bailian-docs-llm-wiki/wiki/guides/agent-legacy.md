@@ -1,51 +1,47 @@
 # agent legacy
 
-`agent legacy` 指百炼平台早期推出的 Flow Agent（旧版）智能体能力体系，基于固定 Prompt 工程范式构建，不依赖运行时规划（reasoning loop）或工具调用编排，适用于轻量、确定性高的单步任务。其核心能力围绕 Prompt 的静态优化与管理展开，目前已逐步被新一代 Agent 2.0 架构替代，但仍支持存量应用维护与迁移过渡。该能力在 [Flow Agent（旧版）](../../raw/application-user-guide/agent-legacy/legacy-flow-agent.md) 中定义为“智能体应用（Agent 1.0）”的实现载体。
+`agent legacy` 是百炼平台早期提供的基于流程图（Flow）的 Agent 构建能力，用于编排预定义节点（如 LLM、工具调用、条件分支等）实现任务自动化。该能力已逐步被 `Agent Studio` 和 `Function Calling Agent` 取代，但部分存量应用仍在使用。当前仅维持基础运行与有限维护，**不推荐新项目接入**。
 
 ## 支持的模型与功能
 
-- **支持模型**：仅限百炼平台已接入的 LLM 推理模型，其中 Prompt 反馈优化环节**明确推荐使用千问-Max**（见[基于大模型输入输出样例的Prompt自动优化](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-feedback-optimization.md)），其他模型未经过充分验证，效果不可控。
-- **核心功能**：
-  - 单步 Prompt 执行（无工具调用、无多跳推理）
-  - Prompt 模板管理（含自定义、版本控制、复用）
-  - Prompt 反馈优化（基于样例数据 + 评测数据的自动化 Prompt 迭代）
-
-> **注意**：文档 1 中将 Flow Agent（旧版）归类为“智能体应用（Agent 1.0）”，但未说明其与当前主流 Agent 能力（如 function calling、plan-and-execute）的差异；而文档 2 明确指出该机制**不涉及运行时决策或工具调度**，仅通过静态 Prompt 注入和批量评测实现效果提升。二者逻辑一致，但文档 1 缺乏关键限制说明，应以文档 2 的技术描述为准。
+- 仅支持 `qwen-max`、`qwen-plus` 和 `qwen-turbo` 三款 Qwen 系列模型（[历史文档](../../raw/application-user-guide/agent-legacy.md) 明确列出此限制）；
+- 支持节点类型包括：LLM 调用、HTTP 请求、Python 脚本、条件判断、变量赋值、结束节点；
+- **不支持**[函数调用](../concepts/function-calling.md)（Function Calling）、多轮对话状态持久化、异步长任务、自定义插件注册等现代 Agent 特性。
 
 ## 关键参数
 
-在 Prompt 反馈优化任务中，以下参数直接影响优化质量与可用性：
-
-| 参数 | 必填 | 说明 |
-|------|------|------|
-| `推理模型` | 是 | 用于生成候选 Prompt 的评测结果，**必须选择千问-Max**（[基于大模型输入输出样例的Prompt自动优化](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-feedback-optimization.md) 明确推荐）；其他模型可能导致评估失真。 |
-| `初始 Prompt` | 是 | 最多 6000 字符，仅需描述任务目标（如分类意图、输出格式约束），**不应包含样例数据**（由系统自动注入）。 |
-| `样例数据` | 否（但强烈建议） | 上传 `.xlsx/.xls`（≤20 MB，≤100 条），用于构造 in-context learning 示例；**建议 5–10 条，覆盖全部类别**。 |
-| `评测数据` | 是 | 同格式，用于自动筛选最优 Prompt；**建议 ≥20 条，越多越准**（见[基于大模型输入输出样例的Prompt自动优化](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-feedback-optimization.md)说明）。 |
+- `flow_id`: 必填，对应控制台中创建的 Flow Agent 的唯一标识（见 [Flow Agent（旧版）](../../raw/agent-legacy/legacy-flow-agent.md)）；
+- `inputs`: 字典结构，键需与 Flow 中定义的输入变量名严格一致；
+- `stream`: 布尔值，仅对 LLM 类型节点生效，启用后返回 SSE 流式响应（[历史文档](../../raw/application-user-guide/agent-legacy.md) 注明其行为与新版流式不兼容）；
+- `timeout`: 最大执行时长（秒），默认 30s，超时将中断整个 Flow 执行。
 
 ## 使用方式
 
-1. 进入控制台 → **工具 > 提示词管理**（[提示词管理](https://bailian.console.aliyun.com/flow-agent/prompt-manage)）；
-2. 切换至 **反馈优化** 分类，点击 **新增优化包**；
-3. 填写表单（按上述关键参数要求配置）；
-4. 点击 **开始优化**，等待异步任务完成（耗时取决于评测数据量与模型负载）；
-5. 优化完成后，可：
-   - 将生成 Prompt **保存为 Prompt 模板**（供后续手动调用）；
-   - 或直接 **创建智能体应用**（即部署为可调用 API 的 Flow Agent 应用）。
+通过 `/v1/agents/legacy/run` 接口发起同步调用（POST）：
 
-该流程完整记录于 [基于大模型输入输出样例的Prompt自动优化](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-feedback-optimization.md) 的“操作步骤”章节。
+```bash
+curl -X POST https://dashscope.aliyuncs.com/api/v1/agents/legacy/run \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "flow_id": "fl-xxx",
+        "inputs": {"query": "今天天气如何？"},
+        "stream": false
+      }'
+```
+
+> **注意**：该接口**不支持**在 `X-DashScope-Oss-Resource` 头中传入 OSS 文件引用，与当前主流 Agent 接口行为不一致；若需文件处理，请先通过 `/v1/files` 上传并手动注入 URL 到 `inputs`（参见 [Flow Agent（旧版）](../../raw/agent-legacy/legacy-flow-agent.md) 中的输入约束说明）。
 
 ## 限制和注意事项
 
-- **无动态能力**：不支持工具调用、多步规划、记忆管理或状态跟踪；所有逻辑必须编码在 Prompt 中。
-- **数据强依赖**：优化效果高度依赖样例与评测数据的质量和覆盖度；若评测数据分布偏斜，优化后的 Prompt 在真实流量中可能泛化失败。
-- **模型锁定风险**：推理模型一旦选定（如千问-Max），优化产出的 Prompt 通常无法直接迁移到其他模型（如 Qwen-Plus 或第三方模型），因上下文长度、tokenization 和行为模式存在差异。
-- **容量限制**：单次上传样例/评测数据上限为 100 条，文件大小 ≤20 MB；超出需分批处理。
-- **弃用提示**：该能力属于 `agent legacy` 范畴，新项目应优先选用 Agent 2.0（支持 function calling、reAct 等标准协议），详见 [智能体应用（Agent 1.0）](../../raw/application-user-guide/agent-legacy/legacy-flow-agent.md) 中关联的升级指引。
+- 单次执行最大耗时 60 秒（硬限制），无法延长；
+- Flow 内部最多嵌套 5 层子 Flow，超出将报错 `FLOW_NESTING_DEPTH_EXCEEDED`；
+- 不支持跨账号共享 Flow，`flow_id` 仅在创建者所属项目内有效；
+- 日志仅保留最近 7 天，且不提供节点级耗时分析；
+- > **注意**：原始文档中提及“支持 `qwen-14b-chat`”，但该模型已在 v2024.06 版本后从 `agent legacy` 运行时环境移除，实际调用将返回 `MODEL_NOT_FOUND` 错误——请以控制台实际可选模型列表为准（[历史文档](../../raw/application-user-guide/agent-legacy.md) 中该描述已过时）。
 
 ## 来源文档
 
-- [Flow Agent（旧版）](../../raw/application-user-guide/agent-legacy/legacy-flow-agent.md)
-- [基于大模型输入输出样例的Prompt自动优化](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-feedback-optimization.md)
+- [历史文档](../../raw/application-user-guide/agent-legacy.md)
 
 

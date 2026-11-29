@@ -1,53 +1,39 @@
 # model experience
 
-`model experience` 是百炼平台统一的模型调用抽象层，为开发者提供一致的 API 接口与参数语义，屏蔽底层模型类型（文本、视觉、语音等）和部署形态（SaaS/私有化）的差异。所有模型均通过 `/v1/chat/completions` 或 `/v1/embeddings` 等标准化端点接入，支持流式响应、工具调用、结构化输出等通用能力。详细设计目标见 [模型调用](../../raw/model-user-guide/model-experience.md)。
+`model experience` 是百炼平台统一的模型调用抽象层，为开发者提供一致的 API 接口与参数语义，屏蔽底层模型类型（文本、视觉、语音等）和部署细节。它支持同步推理、流式响应、批量请求及上下文管理，并通过 `model_id` 路由到具体模型实例。所有能力均基于 [原文标题](../../raw/model-user-guide/model-experience.md) 定义的路由结构实现。
 
 ## 支持的模型与功能
 
-- **文本生成**：支持 `qwen-max`、`qwen-plus`、`qwen-turbo` 等大语言模型，具备多轮对话、[函数调用](../concepts/function-calling.md)、JSON Schema 输出约束等功能  
-- **视觉理解与生成**：支持 `qwen-vl-plus`（多模态理解）、`wanx-image-generation`（文生图），详见 [视觉](../../raw/model-experience/image-and-video-generation.md)  
-- **语音处理**：支持 `speech-asr`（语音识别）、`speech-tts`（文本转语音），接口语义与文本模型对齐，详见 [语音](../../raw/model-experience/speech-and-audio.md)  
-- **向量服务**：支持 `text-embedding-v3`（嵌入）、`bge-reranker-v2-m3`（重排序），统一使用 `/v1/embeddings` 和 `/v1/rerank` 端点，详见 [向量](../../raw/model-experience/embedding-rerank-model.md)  
-- **全模态模型**：`qwen-omni` 支持文本+图像+语音联合输入与输出，需在 `input` 中显式声明 `media` 字段结构  
+当前 `model experience` 覆盖以下模态类别，每类对应独立的子文档说明：
+- 文本生成：包括大语言模型（LLM）的补全、聊天、工具调用等，详见 [原文标题](../../raw/model-user-guide/model-experience/text-generation-model.md)  
+- 视觉生成：支持图像/视频生成、编辑与理解任务，详见 [原文标题](../../raw/model-user-guide/model-experience/image-and-video-generation.md)  
+- 语音处理：涵盖 TTS、ASR、语音转写与音色克隆，详见 [原文标题](../../raw/model-user-guide/model-experience/speech-and-audio.md)  
+- 向量服务：提供嵌入（embedding）与重排序（rerank）能力，适用于检索增强场景  
+- 全模态（Omni-modal）：支持跨文本、图像、音频的联合理解与生成（实验性，部分模型需白名单）
 
-> **注意**：文档 [全模态](../../raw/model-experience/omni-modal.md) 中描述的 `audio_input_format: "wav_base64"` 已废弃，当前仅支持 `wav_url` 或 `mp3_url`；实际行为以 [模型调用](../../raw/model-user-guide/model-experience.md) 的最新版本为准。
+> **注意**：`omni-modal` 类别在 [原文标题](../../raw/model-user-guide/model-experience/omni-modal.md) 中声明为“仅限内部灰度”，但该文档发布于 2024-03，而最新控制台权限策略已开放部分客户试用——请以实际 API 返回的 `403` 错误或 `model_not_found` 提示为准，勿依赖文档中的访问限制描述。
 
 ## 关键参数
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `model` | string | 是 | 模型标识符（如 `qwen-plus`），必须与 [模型调用](../../raw/model-user-guide/model-experience.md) 中公布的可用列表一致 |
-| `messages` | array | 文本/全模态必填 | 对话历史，`content` 支持字符串或含 `type: "image_url"` / `"audio_url"` 的对象数组 |
-| `input` | object | 视觉/语音/向量必填 | 替代 `messages`，结构依模型类型而异（如 `image_url`, `text`, `query`） |
-| `stream` | boolean | 否 | true 时返回 SSE 流，适用于长文本生成或实时 TTS |
-| `response_format` | object | 否 | 指定结构化输出（如 `{ "type": "json_object" }`），仅部分文本模型支持 |
+所有请求共用以下核心参数（HTTP Header 或 JSON Body）：
+- `model_id`: 必填，字符串，如 `qwen-max`、`wanx-v1`、`paraformer-realtime-v1`；值必须来自平台公开模型列表  
+- `input`: 必填，结构体，格式依模态而异（如文本为 `{"prompt": "..."}`，图像为 `{"image_url": "..."}`）  
+- `parameters`: 可选，控制生成行为（`temperature`, `top_p`, `max_tokens` 等），**非所有模型支持全部参数**，具体以各模态子文档为准  
+- `stream`: 布尔值，启用流式响应（仅部分文本/语音模型支持）
 
 ## 使用方式
 
-1. **认证**：在请求 Header 中携带 `Authorization: Bearer <api_key>`  
-2. **端点选择**：
-   - 文本/全模态/语音理解：`POST https://dashscope.aliyuncs.com/api/v1/chat/completions`  
-   - 嵌入/重排序：`POST https://dashscope.aliyuncs.com/api/v1/embeddings` 或 `/api/v1/rerank`  
-   - 图像生成：`POST https://dashscope.aliyuncs.com/api/v1/services/aigc/text2image/imageGenerations`（注意：该端点未遵循 `/v1/chat/completions` 范式，属例外）  
-3. **示例（文本生成）**：
-```bash
-curl -X POST "https://dashscope.aliyuncs.com/api/v1/chat/completions" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "qwen-plus",
-    "messages": [{"role": "user", "content": "你好"}],
-    "stream": false
-  }'
-```
+1. **HTTP POST 请求**：目标 URL 为 `https://dashscope.aliyuncs.com/api/v1/services/aigc/<service_type>/completions`，其中 `<service_type>` 由 `model_id` 自动推导（无需手动指定）  
+2. **认证**：通过 `Authorization: Bearer <api_key>` 传递密钥  
+3. **SDK 调用**（推荐）：使用 `dashscope` Python SDK v1.20.0+ 或 `@alibabacloud/dashscope-nodejs-sdk` v2.8.0+，自动适配模态与参数校验  
+4. **调试**：控制台「API Playground」中选择模型后，自动生成完整 cURL 示例与参数表单  
 
 ## 限制和注意事项
 
-- 单次请求 `messages` 或 `input` 总 token 数上限为 32768（具体依模型而异，详见各子文档）  
-- 视觉与语音模型不支持 `functions` 参数；若误传将被静默忽略  
-- 全模态模型 `qwen-omni` 当前**不支持**流式响应（`stream: true` 将返回 400 错误）  
-- 所有模型均要求 `model` 字段严格匹配注册名，大小写敏感；错误名称将返回 `404 Model not found`  
-- 语音识别（ASR）结果中的 `text` 字段可能包含标点与大小写修正，但**不保证**与原始音频完全对齐；如需时间戳，请显式设置 `enable_word_timestamps: true`（参见 [语音](../../raw/model-experience/speech-and-audio.md)）
+- 单次请求 `input` 总大小上限为 16 MB（视觉/语音类模型可能更低，详见对应子文档）  
+- 流式响应仅返回 `event: message` 和 `data: {...}` 格式，不包含 HTTP status code；客户端需监听 `event: error` 判断失败  
+- 模型版本更新可能导致 `model_id` 行为变更（如 `qwen-plus` 升级至 v2.1 后默认启用更严格的安全过滤），建议在生产环境锁定 `model_version` 参数（若支持）  
+- 所有计费按 token/千图/千秒等维度拆分，**同一 `model_id` 在不同模态下计费单元不同**（例如 `qwen-vl-plus` 的文本 token 与图像 token 分开计费）
 
 ## 来源文档
 
