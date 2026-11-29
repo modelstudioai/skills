@@ -1,55 +1,52 @@
 # 检索增强生成
 
-检索增强生成（Retrieval-Augmented Generation，简称 RAG）是百炼平台实现“私有知识精准问答”的核心范式：它通过在大模型生成前动态检索相关知识片段，并将检索结果作为上下文注入提示词（Prompt），使模型回答既保持语言连贯性，又严格基于企业真实、可信的私有数据。
+检索增强生成（Retrieval-Augmented Generation，RAG）是百炼平台实现大模型能力与私有知识深度融合的核心范式：它通过在大模型推理前动态检索相关知识片段，并将检索结果作为上下文注入提示词，从而显著提升回答的准确性、时效性与事实一致性，同时有效缓解幻觉问题。
 
 ## 在百炼平台的不同场景中，这个概念如何使用
 
-RAG 在百炼中不是单一功能，而是贯穿多层能力的架构理念，按使用深度分为三类：
+RAG 在百炼中不是单一功能，而是贯穿知识管理、应用构建与运行时服务的横切能力，具体体现为以下三类典型用法：
 
-- **基础检索服务**：调用 `/api/v1/indices/rag/index/retrieve` 接口，传入 `index_id` 和用户问题，直接返回原始切片（chunks）。适用于需完全自控检索逻辑、或需后处理（如规则过滤、多源融合）的开发者。
-- **知识问答服务（RAG 应用）**：通过已发布的 `agent_id` 调用 `/api/v2/apps/knowledge/chat` 或 `/api/v1/indices/knowledge/search`。此时 RAG 策略（如混合检索、重排、Wiki 合成、安全过滤）已在 Agent 中封装，开发者只需关注业务输入与输出。
-- **[Agent 上下文](agent-context.md)增强**：在通用 Agent 调用（`/v1/agents/{agent_id}/chat`）中，通过 `context.knowledge.kb_id` 注入知识库。该方式不改变 Agent 本身行为，仅扩展其“可引用的事实范围”，支持与 Memory、Connector 等能力组合使用，实现复杂任务链（如“查库存（connector）→ 对比规格文档（knowledge）→ 生成推荐话术（LLM）”）。
+- **知识库问答服务**：最常用场景。用户调用 `/api/v2/apps/knowledge/chat` 接口发起多轮对话时，系统自动执行「查询改写 → 多知识库并行检索（支持文档/结构化数据/图片/音视频）→ 混排重排序 → 注入 top_k 片段至 LLM 提示词」全流程，最终生成带引用标注的流式响应。适用于客服机器人、内部知识助手等生产级应用。
 
-所有场景均统一依赖知识库（Knowledge Base）作为 RAG 的数据底座——知识库完成文档解析、智能切片、向量化与索引构建，是 RAG 效果的源头保障。
+- **知识库检索服务**：面向需自主控制生成逻辑的开发者。调用 `/api/v1/indices/knowledge/search` 或底层 `/api/v1/indices/rag/index/retrieve`，仅返回高相关性文本片段（含元数据、相似度分、原文位置），不触发大模型生成。适合构建自定义 Agent 决策链、合规审核前置过滤、或与本地模型集成。
+
+- **Agent 增强型智能体**：在 Agent 2.0 架构中，RAG 是默认启用的“记忆”模块。通过 `agent_config` 配置知识库路由策略（如按问题类型自动选择产品库/合同库）、防泄漏规则（屏蔽敏感字段）、以及 `turbo`（快速轻量）或 `agentic`（多步推理+重检）模式，使 Agent 具备可解释、可审计、可干预的知识调用能力。
+
+> ✅ 提示：所有 RAG 调用均需绑定已发布的 `agent_id`（非知识库 ID），且该 Agent 必须关联至少一个已发布状态的知识库。
 
 ## 关键参数和配置
 
-RAG 效果由以下关键参数协同控制，可在控制台或 API 中配置：
+以下参数直接影响 RAG 效果，建议根据场景明确设置（多数可在控制台知识库配置页或 `agent_config` 中调整）：
 
-- **检索阶段**：
-  - `vector_top_k` / `keyword_top_k`：初筛召回数，范围 1–100；建议设为 20–50 平衡精度与延迟。
-  - `max_retrieved`：最终返回切片数，问答服务上限为 20；流式问答中该值决定上下文长度上限。
-  - `similarity_threshold`：相似度阈值（0.01–1.0），低于此值的切片被自动过滤；默认 0.3，模糊查询可适当调低。
-  - `filter_labels`：字符串数组，用于标签精确过滤（如 `["product_manual", "v2.3"]`），提升领域相关性。
+| 参数名 | 说明 | 推荐值 | 生效位置 |
+|---------|------|--------|-----------|
+| `top_k` | 检索后返回给大模型的文本片段数量 | 简单问答：1–3；复杂分析：5–10 | 知识库配置 / `agent_config.retrieval.top_k` |
+| `similarity_threshold` | 过滤低质量片段的余弦相似度阈值 | 严格场景：0.5–0.7；宽松召回：0.1–0.3 | 知识库配置 / `agent_config.retrieval.similarity_threshold` |
+| `rerank_model` | 对初始检索结果进行精排的模型 | 纯文本：`qwen3-rerank`；图文混合：`qwen3-vl-rerank` | 知识检索服务全局配置 / `agent_config.rerank.model` |
+| `max_chunk_length` | 切片最大 token 数（影响上下文完整性） | 默认 600；技术文档可设 1000–2000 | 创建知识库时固定，不可修改 |
+| `query_rewrite_enabled` | 是否启用多轮对话中的 Query 改写 | 强烈建议开启（提升召回率） | 知识库配置页勾选 |
 
-- **模型配置（创建知识库时指定）**：
-  - `embeddingModelName`：向量模型，推荐 `qwen3.7-text-embedding`（平衡效果与成本）或 `text-embedding-v4`（高精度长文本）。
-  - `rerankModelName`：重排模型，纯文本选 `qwen3-rerank`，含图片/表格等多模态内容选 `qwen3-vl-rerank`。
-  - `synthesisModelId`（仅 Wiki 场景）：用于 Wiki Page 生成与摘要合成，如 `qwen3.8-flash`。
-
-- **高级策略（Agent 封装层）**：
-  - 多知识库路由权重、混排策略、防泄漏（`enable_leak_prevention`）、拒答兜底（`enable_refusal`）等，均在 Agent 配置中定义，无需每次请求重复传入。
-
-> ⚠️ 注意：`index_id`（知识库 ID）与 `agent_id`（服务 ID）是两个独立标识——RAG 能力必须通过已发布的 `agent_id` 调用运行时接口，不可直接用 `index_id` 发起问答。
+⚠️ 注意：`top_k` 与 `similarity_threshold` 存在协同关系——提高阈值时应适当增大 `top_k`，避免因过度过滤导致无结果；反之，降低阈值时需减小 `top_k`，防止噪声干扰生成。
 
 ## 面向开发者，简洁实用
 
-- **快速验证**：用控制台 Playground 选择知识库，输入问题，实时查看检索切片与生成答案，支持切换模型与开启引用高亮。
-- **API 集成**：优先使用 `/api/v2/apps/knowledge/chat`（流式问答）或 `/api/v1/indices/knowledge/search`（结构化检索），传入 `agent_id` 即可，无需管理底层索引细节。
-- **SDK 推荐**：Python 使用 `dashscope` SDK 的 `KnowledgeQaClient`；其他语言参考官方 SDK 文档，避免手动拼接 REST 请求。
-- **调试技巧**：开启 `debug: true` 参数（部分接口支持）可返回检索过程详情（如各切片相似度、重排前后顺序），快速定位召回不足或噪声干扰问题。
-- **避坑提醒**：
-  - 切片方式与最大长度在知识库创建时锁定，后续无法修改——首次导入务必验证切分合理性；
-  - 标签仅支持 `a-z A-Z 0-9 _ -`，且单个不超过 64 字符；
-  - 启用 Wiki 功能需旗舰版知识库，且仅限 `basic_document_qa` 场景；
-  - 所有 RAG 调用必须使用华北2（北京）地域的 `workspace_id` 和 API Key。
+- **快速验证**：直接使用控制台 [Playground](https://bailian.console.aliyun.com/?tab=playground) 选择知识库，切换「知识问答」模式，输入问题实时观察检索片段与生成结果。
+- **API 集成**：  
+  - 检索服务：`POST /api/v1/indices/knowledge/search` + `{"agent_id": "...", "query": "..."}`  
+  - 问答服务：`POST /api/v2/apps/knowledge/chat` + `{"stream": true, "input": {"messages": [...]}}`  
+  - 所有请求必须携带 `Authorization: Bearer <API-Key>` 及正确 `workspace_id` 构造的 Base URL。
+- **调试技巧**：  
+  - 查看响应中的 `retrieved_chunks` 字段，确认检索是否命中预期内容；  
+  - 若结果不准，优先检查知识库文档是否已成功解析（通过 `/api/v1/indices/rag/index/files` 查询状态）；  
+  - 使用 `RequestId` 提交工单时，务必附上完整请求体与响应体（脱敏后），便于定位检索或重排环节问题。
+- **性能提示**：单次问答默认最多召回 10 个片段；若需更高精度，建议优化知识库切片策略（如按语义段落切分而非固定长度），而非盲目增大 `top_k`。
 
 ## 关联主题页
 
 - [rag api](../api/rag-api.md)
 - [knowledge base](../guides/knowledge-base.md)
-- [use cases](../guides/use-cases.md)
 - [application use cases](../guides/application-use-cases.md)
-- [agent context](../guides/agent-context.md)
+- [use cases](../guides/use-cases.md)
+- [application support](../guides/application-support.md)
 
 

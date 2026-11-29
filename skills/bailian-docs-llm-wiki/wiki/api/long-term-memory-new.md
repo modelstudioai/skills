@@ -1,64 +1,79 @@
 # long term memory new
 
-[长期记忆](../concepts/long-term-memory.md)（Long Term Memory, LTM）是百炼平台提供的结构化用户状态持久化能力，用于跨会话保存和检索用户画像、对话片段、业务实体等关键上下文。它通过统一的 API 接口与大模型应用解耦，支持开发者按需读写、条件查询与生命周期管理。该能力已在多个生产级 Agent 应用中验证稳定性与低延迟表现。
+[长期记忆](../concepts/long-term-memory.md)（Long Term Memory）是百炼平台提供的结构化记忆存储与检索服务，支持事实记忆（observation）、技能记忆（skill）和用户画像（user profile）三类核心能力。所有接口通过业务空间专属域名提供 HTTPS 服务，采用 API Key 鉴权，适用于 Agent 场景下的上下文持久化、个性化建模与行为沉淀。
 
 ## 支持的模型/功能
 
-- **模型兼容性**：当前仅支持 `qwen-max`、`qwen-plus` 及 `qwen-turbo` 三类 Qwen 系列模型；其他模型调用 LTM 接口将返回 `400 UnsupportedModel` 错误。  
-- **核心功能模块**：  
-  - 记忆片段（Fragments）：以键值对形式存储短文本、JSON 结构化数据，支持 TTL 和标签过滤；  
-  - 用户画像（Profiles）：维护用户维度的聚合属性（如偏好、身份、历史行为），支持字段级更新与批量同步；  
-  - 全局上下文注入：可在 `chat/completions` 请求中通过 `memory_context` 字段自动注入匹配的记忆内容（详见 [长期记忆 API 参考](../../raw/long-term-memory-new/long-term-memory-api-reference.md)）。  
+- **记忆类型**：支持 `observation`（事实记忆，如用户偏好、日程提醒）、`skill`（技能记忆，如会议纪要整理流程）和 `user_profile`（结构化用户画像）三类记忆节点，类型由 `project_id` 对应的记忆规则或 `profile_schema` 显式指定 [原文标题](../../raw/application-api-reference/long-term-memory-new/long-term-memory-api-reference.md)。
+- **抽取模式**：同步写入（`AddMemory`）支持 `efficient`（低延迟）与 `intelligent`（高精度）两种抽取场景；异步写入（`AddMemoryAsync`）支持多项目并行、技能抽取及画像联合提取 [原文标题](../../raw/application-api-reference/long-term-memory-new/fragments-overview/add-memory.md)。
+- **用户画像**：需先创建画像模板（`CreateProfileSchema`），再在 `AddMemory` 中传入 `profile_schema` 触发抽取；画像提取为异步过程，首次查询可能为空，需按业务逻辑重试 [原文标题](../../raw/application-api-reference/long-term-memory-new/profiles-overview/get-user-profile.md)。
 
 ## 关键参数
 
-| 参数名 | 类型 | 必填 | 说明 |
-|--------|------|------|------|
-| `memory_id` | string | 否 | 记忆唯一标识，未提供时由服务端生成 UUIDv4 |
-| `ttl_seconds` | integer | 否 | 过期时间（秒），默认 `31536000`（1 年），设为 `0` 表示永不过期 |
-| `tags` | string[] | 否 | 标签数组，用于后续按标签检索（最多 10 个，单个 ≤ 64 字符） |
-| `profile_key` | string | 是（仅 Profiles） | 用户唯一标识（如 `user_id` 或 `open_id`），必须符合 `[a-zA-Z0-9_\-]{1,128}` 正则 |
+| 参数 | 说明 | 示例值 |
+|------|------|--------|
+| `user_id` | 必填，子用户 ID，用于跨用户记忆隔离 | `"user_001"` |
+| `project_id` / `project_ids` | 可选，用于二级隔离；`project_ids` 最多 5 个，与 `project_id` 互斥 | `["project_001"]` |
+| `memory_library_id` | 可选，指定记忆库；不传则使用默认库 | `"memory_library_001"` |
+| `profile_schema` | 可选，画像模板 ID；传入后触发画像抽取（需配合 `messages`） | `"50edf54eaa5842e891d959ae115205be"` |
+| `plan_version` | 可选，计费策略：`pro`（支持 Rerank、`min_score` 过滤）或 `lite`（基础检索）；不区分大小写，非法值报错 | `"pro"` |
+| `extract_mode` | 可选，`profile_only` 表示仅抽取画像（此时必须同时传 `profile_schema` 和 `messages`） | `"profile_only"` |
+| `top_k` / `min_score` | `SearchMemory` 专用：`top_k` 默认 10；`min_score` 仅 `plan_version=pro` 时生效，默认 0.3 | `10`, `0.6` |
 
-> **注意**：原始文档 [通用](../../raw/long-term-memory-new/api-overview.md) 中提及 `max_retrieval_count` 默认为 `5`，但实测 v2.3.0+ SDK 已移除此参数，实际返回条数由 `limit` 控制，旧参数已被忽略。
+> **注意**：文档 1 和文档 2 均提及商业化计费时间点，但存在细微差异——文档 1 写为“2026 年 8 月 20 日”，文档 2 写为“2026 年 8 月 20 日 10:00（北京时间）”。以文档 2 的精确时间戳为准。
 
 ## 使用方式
 
-1. **初始化客户端**（Python 示例）：
-   ```python
-   from baiLian import LongTermMemoryClient
-   ltm = LongTermMemoryClient(api_key="sk-xxx", endpoint="https://dashscope.aliyuncs.com/api/v1")
-   ```
+1. **准备凭证**：  
+   - 获取 `DASHSCOPE_API_KEY`（控制台 → API Key 管理）  
+   - 获取 `WorkspaceId`（控制台 → 业务空间管理 → API Host 列）  
+   - 设置环境变量：`export DASHSCOPE_API_KEY="sk-..."` 和 `export MEMORY_SERVICE_ENDPOINT="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory"`  
 
-2. **写入记忆片段**：
-   ```python
-   ltm.upsert_fragment(
-       content={"product_id": "P123", "rating": 4.8},
-       tags=["feedback", "electronics"],
-       ttl_seconds=86400
-   )
-   ```
+2. **写入记忆**：  
+   - 实时性要求高 → 用 `AddMemory`（同步，响应含抽取结果）  
+   - 需多项目/技能/画像联合处理 → 用 `AddMemoryAsync`（异步，返回 `event_id`，再调 `GetEvent` 查询状态）  
 
-3. **检索并注入到对话**：
-   ```python
-   context = ltm.search_fragments(
-       query="用户最近购买的电子产品",
-       tags=["feedback"],
-       limit=3
-   )
-   # 将 context 填入 chat 请求的 memory_context 字段
-   ```
+3. **检索与管理**：  
+   - 按语义搜索 → `SearchMemory`（支持 `memory_types=["observation","skill"]`、`top_k`、`min_score`）  
+   - 查看全部记忆 → `ListMemory`（分页，支持 `user_id` + `project_id` 筛选）  
+   - 查单个节点 → `GetMemoryNode`（通用）或 `GetSkillExport`（专用于 skill 类型，返回 `skill_name/description/tags`）  
 
-完整调用链与错误码定义请参阅 [记忆管理](../../raw/long-term-memory-new/fragments-overview.md)。
+4. **用户画像工作流**：  
+   ```mermaid
+   graph LR
+   A[CreateProfileSchema] --> B[AddMemory with profile_schema]
+   B --> C[GetUserProfile after delay]
+   ```
 
 ## 限制和注意事项
 
-- **配额限制**：免费版账户默认上限为 10,000 条记忆片段 + 1,000 个用户画像；超出后写入失败并返回 `429 TooManyRequests`。  
-- **数据一致性**：写入操作为最终一致（通常 < 500ms），不保证强实时可见；高并发写同一 `profile_key` 时可能触发乐观锁重试（见 [用户画像](../../raw/long-term-memory-new/profiles-overview.md)）。  
-- **敏感信息**：禁止存储明文密码、身份证号、银行卡号等 PII 数据；平台不提供字段级加密，建议前置脱敏。  
-- **调试建议**：首次集成时务必启用 `debug=True` 参数，检查 `x-bailian-ltm-trace-id` 日志追踪记忆路由路径。
+- **限流**：阿里云账号级别总计 ≤ 3000 QPM；其中 `add` 接口 ≤ 120 QPM，`search` 接口 ≤ 300 QPM [原文标题](../../raw/application-api-reference/long-term-memory-new/long-term-memory-api-reference.md)。  
+- **超时与重试**：`AddMemory` 在 `intelligent` 模式下可能超时，建议优先使用 `AddMemoryAsync`；错误码 `429`（限流）需指数退避重试（1s/2s/4s），`5xx` 错误最多重试 3 次 [原文标题](../../raw/application-api-reference/long-term-memory-new/api-overview/errors.md)。  
+- **删除与更新**：`DeleteMemory` 为软删除（`status=delete`），历史仍可查；`UpdateMemory` 仅更新内容与元信息，`skill` 类型需同时传 `skill_name`/`skill_description`/`skill_tags`。  
+- **安全**：API Key 具有账号级权限，严禁硬编码或提交至仓库；建议按应用拆分 Key 并定期轮转 [原文标题](../../raw/application-api-reference/long-term-memory-new/api-overview/authentication.md)。  
+- **多模态**：`messages` 中 `image_url` 仅被支持多模态能力的项目解析，其他项目会忽略图片字段。
 
 ## 来源文档
 
-- [长期记忆](../../raw/application-api-reference/long-term-memory-new.md)
+- [概览](../../raw/application-api-reference/long-term-memory-new/api-overview.md)
+- [长期记忆API 参考](../../raw/application-api-reference/long-term-memory-new/long-term-memory-api-reference.md)
+- [认证](../../raw/application-api-reference/long-term-memory-new/api-overview/authentication.md)
+- [记忆管理](../../raw/application-api-reference/long-term-memory-new/fragments-overview.md)
+- [错误码](../../raw/application-api-reference/long-term-memory-new/api-overview/errors.md)
+- [添加记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/add-memory.md)
+- [异步添加记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/add-memory-async.md)
+- [查询事件](../../raw/application-api-reference/long-term-memory-new/fragments-overview/get-event.md)
+- [列出记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/list-memory.md)
+- [查询记忆节点](../../raw/application-api-reference/long-term-memory-new/fragments-overview/get-memory-node.md)
+- [搜索记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/search-memory.md)
+- [导出技能记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/get-skill-export.md)
+- [删除记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/delete-memory.md)
+- [用户画像](../../raw/application-api-reference/long-term-memory-new/profiles-overview.md)
+- [更新记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/update-memory.md)
+- [创建画像模板](../../raw/application-api-reference/long-term-memory-new/profiles-overview/create-schema.md)
+- [列出画像模板](../../raw/application-api-reference/long-term-memory-new/profiles-overview/list-schemas.md)
+- [获取画像模板](../../raw/application-api-reference/long-term-memory-new/profiles-overview/get-schema.md)
+- [获取用户画像](../../raw/application-api-reference/long-term-memory-new/profiles-overview/get-user-profile.md)
+- [更新画像模板](../../raw/application-api-reference/long-term-memory-new/profiles-overview/update-schema.md)
 
 

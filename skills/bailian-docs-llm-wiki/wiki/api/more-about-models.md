@@ -1,67 +1,77 @@
 # more about models
 
-百炼平台提供多样化的模型调用能力，覆盖标准大模型、多模态、实时音视频、语音处理等场景。本文档面向开发者，系统梳理模型调用的核心机制，包括支持的模型类型与功能边界、关键参数配置、主流使用方式（同步/异步/实时流式），以及必须注意的限制与兼容性事项。所有内容均基于当前平台稳定接口，不包含预发布或实验性功能。
+百炼平台提供多样化的模型调用能力，覆盖同步/异步推理、实时多模态交互、子空间隔离、安全凭证管理及连接优化等核心场景。开发者需根据模型类型（如文本、图像、音视频）、部署环境（服务端/客户端/移动端）和业务需求（低延迟/高并发/长任务）选择适配的调用方式与 SDK。本文档结构化梳理关键能力、参数、使用方法及限制，便于快速集成。
 
 ## 支持的模型/功能
 
-百炼平台模型能力分为三类：**标准模型**（如 `qwen-plus`、`qwen3-vl-plus`）、**多模态生成模型**（文生图、文生视频）和**实时交互模型**（`Qwen-Omni-Realtime`、`Qwen-Audio-Realtime` 等）。标准模型主要通过 HTTP 同步 API 调用；图像/视频生成类模型因耗时较长，强制采用[异步任务管理 API](../../raw/model-api-reference/more-about-models/manage-asynchronous-tasks.md)；实时模型则依赖专用 SDK（如 AOQ SDK）通过 WebSocket 或 WebTransport 进行低延迟双向流式交互。
+百炼支持三类主要模型调用路径：
 
-> **注意**：文档 2 和文档 1 均描述异步任务通知机制，但存在关键差异：文档 2 明确指出“任务完成事件”由事件总线推送，且支持 HTTP 回调和 RocketMQ 两种目标；而文档 1 仅描述轮询查询接口，未提及事件驱动方案。实际开发应以文档 2 的事件总线方案为首选，因其规避了 20 QPS 的轮询限流，符合高并发生产要求。
+- **标准大模型（如 `qwen-plus`）**：通过 RESTful API 或 [OpenAI 兼容接口](../concepts/openai-compatible-api.md)调用，支持文本生成、嵌入、重排等；可部署在默认或[子业务空间](../../raw/model-api-reference/more-about-models/model-calling-in-sub-workspace.md)中实现权限与费用隔离。
+- **异步多模态模型（如文生图、文生视频）**：采用任务制调用，需先创建任务获取 `task_id`，再轮询或通过[事件总线接收回调](../../raw/model-api-reference/more-about-models/async-task-api.md)获取结果；任务状态保留 24 小时。
+- **实时音视频模型（如 `Qwen-Omni-Realtime`, `Qwen-Audio-Realtime`）**：基于 AOQ 协议，通过专用 SDK 实现毫秒级双向流式交互；[Qwen-Audio-Realtime 不支持视频输入或输出](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/realtime-api-aoq-sdk-desc.md)，其他模型需按接入文档确认媒体能力。
 
-实时模型能力高度依赖 AOQ SDK，该 SDK 提供跨平台（Windows/macOS/Android/iOS/Web 等）一致的音视频采集、编码、播放及外部流注入接口。值得注意的是，`Qwen-Audio-Realtime` 模型明确不支持视频输入或输出，此限制在所有 AOQ SDK 平台参考文档（如 [AOQ Client SDK macOS API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-macos-sdk-reference.md)、[AOQ Client SDK Android API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-android-sdk-reference.md)）中均有统一说明。
+> **注意**：文档 30 中提到的移动端语音 SDK（如 `Qwen-Audio-ASR`）与 AOQ SDK 属不同技术栈——前者为传统 NUI SDK，后者为新一代 Realtime API 的 AOQ Client SDK，二者不兼容，选型时需严格区分。
 
 ## 关键参数
 
-模型调用的关键参数依场景而异：
-- **通用认证参数**：`Authorization: Bearer <API Key>` 必须携带，且主账号下不同地域（北京/新加坡/弗吉尼亚/中国香港）的 API Key 不互通。
-- **异步任务标识**：所有异步任务（图像/视频生成）返回唯一 `task_id`，用于后续查询结果，其有效期通常为 24 小时（具体以对应模型文档为准）。
-- **实时模型连接参数**：需通过 `connect` 方法传入由服务端分配的鉴权凭证（`AoqConnectConfig`），而非直接使用 API Key；媒体流发送需显式调用 `enableSendMediaStream(trackType, enable)` 控制，避免模型未就绪即发送数据。
-- **文件上传绑定参数**：调用多模态模型前，上传本地文件获取临时 URL 时，必须指定 `model` 参数（如 `qwen3-vl-plus`），且该模型名须与后续模型调用完全一致，否则调用失败。
+| 参数 | 作用 | 取值范围/说明 | 来源 |
+|------|------|----------------|------|
+| `expire_in_seconds` | 临时 API Key 有效期 | `[1, 1800]` 秒，默认 60 秒 | [生成临时API Key](../../raw/model-api-reference/more-about-models/generate-temporary-api-key.md) |
+| `task_id` | 异步任务唯一标识 | 字符串，由创建任务接口返回 | [异步任务管理 API](../../raw/model-api-reference/more-about-models/manage-asynchronous-tasks.md) |
+| `model_name` | 文件上传绑定模型名 | 必须与后续模型调用一致，如 `qwen3-vl-plus` | [上传本地文件获取临时URL](../../raw/model-api-reference/more-about-models/get-temporary-file-url.md) |
+| `trackType` | AOQ 媒体流控制类型 | `.audio` 或 `.video`，用于 `enableSendMediaStream` | [媒体流发送管理](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/realtime-api-aoq-sdk-function/aoq-media-stream-control.md) |
 
 ## 使用方式
 
-- **标准模型（同步）**：使用 DashScope SDK 或 OpenAI 兼容方式（`base_url` 配置为 `https://dashscope.aliyuncs.com/compatible-mode/v1`）直接发起请求。子业务空间调用需使用该空间专属的 API Key，并确保已授权对应模型权限。
-- **多模态生成（异步）**：分两步操作：1) 调用模型创建任务，获取 `task_id`；2) 通过 `GET /api/v1/tasks/{task_id}` 查询结果。推荐采用[事件总线回调方案](../../raw/model-api-reference/more-about-models/async-task-api.md)替代轮询，以提升实时性并规避限流。
-- **实时交互（流式）**：必须使用 AOQ SDK。典型流程为：创建引擎 → 连接 Relay 服务器 → （可选）禁用媒体流发送 → 收到 `session.updated` 事件后启用音频/视频流 → 开始采集与播放。自定义音频/视频采集需通过 `addAudioExternalStream` 或 `pushExternalVideoCapturedFrame` 等接口实现。
-- **文件输入**：对于需文件输入的模型（如 VL 模型），优先使用阿里云 OSS 等长期存储；若用平台临时存储，需通过 `POST /api/v1/uploads?action=getPolicy&model=<model_name>` 获取上传凭证，所得 URL 有效期仅 48 小时，且严格绑定模型与主账号。
+- **凭证安全**：在浏览器或移动 App 等不可信环境，必须通过后端服务生成[临时 API Key](../../raw/model-api-reference/more-about-models/generate-temporary-api-key.md)，避免永久 Key 泄露；临时 Key 继承源 Key 全部权限。
+- **异步任务**：对耗时任务（>1s），优先采用[HTTP 回调或 RocketMQ 接收事件通知](../../raw/model-api-reference/more-about-models/async-task-api.md)，而非轮询，以规避 20 QPS 限流并提升实时性。
+- **文件上传**：调用多模态模型需传入文件 URL，可使用平台提供的免费临时存储（48 小时有效期），但**仅限开发测试**；生产环境必须使用 OSS 等持久化存储。
+- **AOQ 实时流控**：连接 AI 服务前，应调用 `enableSendMediaStream(.audio, false)` 和 `enableSendMediaStream(.video, false)` 暂停发送，待收到 `session.updated` 事件后再开启，确保模型侧已就绪。
+- **连接复用**：高并发场景下，Java SDK 默认启用连接池，Python SDK 需传入自定义 HTTP 客户端；合理配置 `connectionPoolSize`（默认 32）与 `maximumAsyncRequests` 避免阻塞或资源浪费。
 
 ## 限制和注意事项
 
-- **异步任务限流**：查询任务结果接口限流为 20 QPS（每账号），频繁轮询易触发限流；文件上传凭证接口限流为 100 QPS（按“主账号+模型”维度），且不支持扩容。[上传本地文件获取临时URL](../../raw/model-api-reference/more-about-models/get-temporary-file-url.md) 文档明确警告：“请勿用于生产环境、高并发及压测场景”，生产环境务必使用 OSS。
-- **临时 API Key**：通过 `/api/v1/tokens` 接口生成，有效期 TTL 范围为 [1, 1800] 秒，到期自动失效，无法手动删除。其权限继承自生成它的永久 API Key，需谨慎控制永久 Key 的权限范围。
-- **SDK 连接复用**：高并发场景下，DashScope SDK 支持连接池配置（如 Java SDK 的 `connectionPoolSize`、`readTimeout`）。Python SDK 需传入自定义 HTTP 客户端实现复用，避免连接耗尽。
-- **平台兼容性**：AOQ SDK 各平台能力存在细微差异。例如，Linux C++ SDK 的 `startAudioCapture` 为“空实现”，而 Android/iOS/macOS 均为真实设备操作；Web SDK 依赖 WebTransport（HTTP/3）和 HTTPS 安全上下文，需调用 `isAoqSupported()` 检查浏览器兼容性。
+- **临时资源时效性**：临时 API Key 最长 1800 秒，临时文件 URL 仅 48 小时，均不可续期；过期后请求将失败，需重新生成。
+- **地域隔离**：北京、新加坡、弗吉尼亚、中国香港四地 API Key **完全独立**，Endpoint 和 Key 不可混用；上传文件与模型调用必须使用同一地域的 Key。
+- **文件绑定约束**：上传文件时指定的 `model_name` 必须与后续调用模型完全一致，且文件仅限该主账号下该模型使用，跨模型或跨账号不可共享。
+- **AOQ 平台差异**：
+  - Linux C++ SDK 的 `startAudioCapture`/`startAudioPlayer` 为空实现，需依赖外部流；
+  - Web SDK 依赖 WebTransport（HTTP/3）和 HTTPS，需调用 `isAoqSupported()` 检查浏览器兼容性；
+  - iOS/macOS SDK 需额外集成 Opus 插件才能启用默认音频编解码。
+- **生产环境禁用项**：
+  - 临时文件上传接口限流 100 QPS 且不可扩容，**严禁用于生产、压测或高并发场景**；
+  - 临时 API Key 不可用于长期运行的服务，因其生命周期短且无法主动撤销。
 
 ## 来源文档
 
+- [生成临时API Key](../../raw/model-api-reference/more-about-models/generate-temporary-api-key.md)
 - [异步任务管理 API](../../raw/model-api-reference/more-about-models/manage-asynchronous-tasks.md)
 - [通过HTTP回调URL或MQ接收异步任务完成通知](../../raw/model-api-reference/more-about-models/async-task-api.md)
 - [子业务空间的模型调用](../../raw/model-api-reference/more-about-models/model-calling-in-sub-workspace.md)
-- [上传本地文件获取临时URL](../../raw/model-api-reference/more-about-models/get-temporary-file-url.md)
 - [DashScope SDK连接复用配置](../../raw/model-api-reference/more-about-models/connection-multiplexing-configuration.md)
-- [AOQ SDK](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api.md)
+- [上传本地文件获取临时URL](../../raw/model-api-reference/more-about-models/get-temporary-file-url.md)
 - [AOQ SDK 简介](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/realtime-api-aoq-sdk-desc.md)
+- [AOQ SDK](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api.md)
 - [SDK 下载](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/realtime-sdk-download.md)
-- [生成临时API Key](../../raw/model-api-reference/more-about-models/generate-temporary-api-key.md)
-- [AOQ Client SDK macOS API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-macos-sdk-reference.md)
 - [AOQ Client SDK Windows API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-windows-sdk-reference.md)
-- [AOQ Client SDK Electron API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-electron-sdk-reference.md)
+- [AOQ Client SDK macOS API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-macos-sdk-reference.md)
 - [AOQ Client SDK Linux C++ API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-linux-cpp-sdk-reference.md)
+- [AOQ Client SDK Electron API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-electron-sdk-reference.md)
 - [AOQ Client SDK Linux Python API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-linux-python-sdk-reference.md)
 - [AOQ Client SDK Android API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-android-sdk-reference.md)
-- [AOQ Client SDK iOS API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-ios-sdk-reference.md)
 - [AOQ Client SDK OHOS (HarmonyOS) API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-harmony-sdk-reference.md)
 - [AOQ Web SDK API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-web-sdk-reference.md)
 - [功能参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/realtime-api-aoq-sdk-function.md)
 - [连接状态管理](../../raw/_short/aoq-connection-management-b3a43f4f91587453.md)
 - [媒体流发送管理](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/realtime-api-aoq-sdk-function/aoq-media-stream-control.md)
+- [音频常用功能介绍](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/realtime-api-aoq-sdk-function/aoq-audio-features.md)
 - [自定义音频播放](../../raw/_short/aoq-custom-audio-playback-7832b33ccf014535.md)
 - [自定义音频采集](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/realtime-api-aoq-sdk-function/aoq-custom-audio-capture.md)
-- [音频常用功能介绍](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/realtime-api-aoq-sdk-function/aoq-audio-features.md)
 - [视频常用功能介绍](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/realtime-api-aoq-sdk-function/aoq-video-features.md)
-- [C# 语音 SDK](../../raw/model-api-reference/more-about-models/csharp-speech-sdk.md)
 - [自定义视频输入](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/realtime-api-aoq-sdk-function/aoq-custom-video-input.md)
+- [C# 语音 SDK](../../raw/model-api-reference/more-about-models/csharp-speech-sdk.md)
 - [SDK 简介](../../raw/model-api-reference/more-about-models/csharp-speech-sdk/csharp-sdk.md)
+- [AOQ Client SDK iOS API 参考](../../raw/model-api-reference/more-about-models/realtime-api-aoq-api/aoq-ios-sdk-reference.md)
 - [C# SDK 接口与事件](../../raw/model-api-reference/more-about-models/csharp-speech-sdk/csharp-sdk-methods-and-events.md)
 - [移动端语音 SDK 选型与下载](../../raw/model-api-reference/more-about-models/sdk-selection-and-download.md)
 

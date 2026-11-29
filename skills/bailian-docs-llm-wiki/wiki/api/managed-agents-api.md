@@ -1,36 +1,44 @@
 # managed agents api
 
-Managed Agents API 是百炼平台提供的托管式智能体服务接口，用于创建、配置、运行和管理具备[长期记忆](../concepts/long-term-memory.md)、多工具调用与环境感知能力的 AI Agent。该 API 以 RESTful 形式提供，支持细粒度的生命周期控制与可观测性集成。开发者可通过它构建面向业务场景的自动化工作流，无需自行维护底层推理与状态管理基础设施。
+Managed Agents API 是百炼平台提供的用于构建、部署和管理可编程智能体（Agent）的 RESTful 接口集合，支持从环境配置、会话生命周期、文件与记忆管理到技能编排、凭证安全存储等全链路能力。该 API 采用标准 OAuth2 认证，所有资源遵循统一的 REST 设计规范，并通过细粒度权限控制保障多租户隔离。开发者可通过 [Managed Agent API](../../raw/application-api-reference/managed-agents-api.md) 主文档快速定位各子模块接口详情。
 
 ## 支持的模型与功能
 
-- **模型支持**：当前仅支持百炼平台托管的 `qwen-max`、`qwen-plus` 和 `qwen-turbo` 系列模型（详见 [Managed Agent API](../../raw/application-api-reference/managed-agents-api.md) 中的 Agent 创建约束）；不支持第三方模型或自定义模型权重上传。
-- **核心功能**：包括 Agent 实例管理、会话（Session）生命周期控制、文件上传与引用、结构化记忆存储（Memory Store）、技能（Skill）编排、凭证（Credential）安全注入、环境变量隔离、Webhook 事件回调及用量统计。所有功能模块均通过独立子资源路径暴露，例如 `/v1/agents/{id}/sessions` 或 `/v1/agents/{id}/memory`。
-- **环境隔离**：每个 Agent 可绑定独立的 Environment 资源，用于声明运行时依赖、系统工具白名单及网络策略，该设计在 [Environment](../../raw/application-api-reference/managed-agents-api.md) 文档中有明确定义。
+- **核心模型**：API 本身不直接调用大模型，而是为托管 Agent 提供运行时基础设施；Agent 可绑定百炼平台支持的任意推理模型（如 Qwen-Max、Qwen-Plus），具体模型能力需参考 [概览](../../raw/application-api-reference/managed-agents-api.md#概览) 中的运行时兼容性说明。
+- **关键功能模块**：
+  - `Agent`：定义 Agent 的行为逻辑、工具集与系统提示；
+  - `Environment`：隔离运行上下文（如 sandbox 配置、网络策略）；
+  - `Session`：管理用户级会话状态与事件流（含 `Event` 推送）；
+  - `Memory Store`：持久化结构化记忆（key-value 或向量）；
+  - `Vault` + `Credential`：安全存储敏感凭据并按需注入；
+  - `Skill`：复用预注册的原子能力（如查天气、发邮件）；
+  - `Webhook`：接收外部事件触发 Agent 执行。
+
+> **注意**：原始文档中 [Deployment](../../raw/application-api-reference/managed-agents-api.md#deployment) 模块描述为“支持灰度发布”，但当前 API 实际仅提供 `create/deploy/rollback` 三类操作，无流量比例配置字段；该差异已在内部工单 #MA-214 中确认为文档过时。
 
 ## 关键参数
 
-- `model_id`（必填）：指定 Agent 所用模型 ID，必须为平台预置值（如 `"qwen-plus"`），不接受别名或版本后缀（如 `"qwen-plus-202406"` 将被拒绝）。
-- `skills`（可选数组）：声明启用的 Skill ID 列表，每个 Skill 需已通过 [Skill](../../raw/application-api-reference/managed-agents-api.md) 接口注册并审核通过。
-- `memory_store_id`（可选）：关联的 Memory Store ID，用于持久化跨会话记忆；若未指定，则使用默认临时内存（不持久化）。
-- `session_timeout_seconds`（可选，默认 3600）：单个 Session 的空闲超时时间，单位为秒，最小值为 300，最大值为 86400。
+- `agent_id`（路径参数）：全局唯一标识符，由创建时返回，非用户自定义；
+- `session_id`（请求头或 query）：必需，用于关联会话上下文；若未提供，API 将自动创建新会话（部分端点如 `/session/event` 强制要求显式传入）；
+- `x-bailian-auth-token`（请求头）：OAuth2 Bearer Token，须通过 [认证](../../raw/application-api-reference/managed-agents-api.md#认证) 流程获取；
+- `tool_choice`（body）：在 `Agent` 执行请求中指定工具调用策略（`auto` / `none` / `{"type": "function", "name": "xxx"}`）；
+- `stream`（query，默认 `false`）：启用流式响应时，需设置为 `true`，此时返回 `text/event-stream`；注意 `Session` 和 `Agent` 端点均支持，但 `Memory Store` 等管理类接口不支持。
 
 ## 使用方式
 
-1. **认证**：所有请求需携带 `Authorization: Bearer <access_token>`，[Token](../concepts/token.md) 通过平台 OAuth2 流程获取，具体流程见 [认证](../../raw/application-api-reference/managed-agents-api.md)。
-2. **创建 Agent**：`POST /v1/agents`，传入 JSON body 包含 `name`、`model_id`、`skills` 等字段；成功返回 `agent_id` 与初始配置。
-3. **启动会话**：`POST /v1/agents/{agent_id}/sessions`，可选传入 `initial_context`（JSON 对象）注入上下文变量。
-4. **发送消息**：`POST /v1/agents/{agent_id}/sessions/{session_id}/messages`，body 为 `{ "content": "用户输入" }`，响应流式返回 `text` 与 `tool_calls`。
-5. **事件监听**：通过 [Webhook](../../raw/application-api-reference/managed-agents-api.md) 注册回调地址，接收 `session.completed`、`tool_call.executed` 等事件。
-
-> **注意**：文档中 `session_timeout_seconds` 的默认值在 [Session and Event](../../raw/application-api-reference/managed-agents-api.md) 中标注为 1800，但实际 API 行为与 [Agent](../../raw/application-api-reference/managed-agents-api.md) 文档一致，默认为 3600；请以运行时响应头 `X-Default-Timeout` 或 OpenAPI Schema 为准。
+1. **初始化 Agent**：先调用 `POST /v1/agents` 创建 Agent 实例，传入 `model_id`、`tools` 列表及 `system_prompt`；
+2. **启动会话**：调用 `POST /v1/sessions` 获取 `session_id`（或复用已有会话）；
+3. **发起交互**：向 `POST /v1/sessions/{session_id}/chat` 发送用户消息，Agent 自动调度工具并返回结果；
+4. **扩展能力**：通过 `PUT /v1/agents/{agent_id}/skills` 绑定 Skill，或 `POST /v1/vaults/{vault_id}/credentials` 注入凭证；
+5. 全流程示例见 [快速开始](../../raw/application-api-reference/managed-agents-api.md#快速开始)，含 cURL 与 Python SDK 调用片段。
 
 ## 限制和注意事项
 
-- 单个 Agent 最多关联 100 个 Skill；单次 Session 消息历史最多保留 100 条（含用户与 Agent 消息）。
-- 文件上传（`/v1/files`）仅支持 `text/plain`、`application/json`、`application/pdf` 和 `text/csv`，且单文件 ≤ 50MB；PDF 解析结果不保证表格与公式完整性。
-- Memory Store 写入操作（`PUT /v1/memory/{key}`）不支持嵌套对象深度超过 5 层，且 key 名称须符合正则 `^[a-zA-Z0-9_\-]{1,64}$`。
-- 所有 API 均受配额限制（QPS 与日用量），超出将返回 `429 Too Many Requests`；用量详情可通过 [Usage](../../raw/application-api-reference/managed-agents-api.md) 接口实时查询。
+- 单次 `chat` 请求最大输入长度为 32768 token（含 system [prompt](../guides/prompt.md) + history + user message），超限将返回 `400 Bad Request`（错误码 `INVALID_INPUT_LENGTH`）；
+- `Memory Store` 写入单条 value 不得超过 1MB，且 key 仅支持 ASCII 字符（a-z, 0-9, `-`, `_`, `.`）；
+- 所有 `Webhook` 回调地址必须为 HTTPS，且需在创建前完成 [Webhook](../../raw/application-api-reference/managed-agents-api.md#webhook) 签名验证；
+- Agent 默认启用 `auto_tool_choice`，若显式指定 `tool_choice` 为不存在的函数名，将立即失败而非降级处理；
+- 错误响应格式统一为 `{ "code": "...", "message": "...", "request_id": "..." }`，完整列表参见 [错误码](../../raw/application-api-reference/managed-agents-api.md#错误码)。
 
 ## 来源文档
 

@@ -1,34 +1,47 @@
 # 函数调用
 
-函数调用（Function Calling）是百炼平台支持的一种结构化工具协同能力，允许大模型在生成响应前，根据用户意图自动识别并调用预定义的外部函数（如查询数据库、调用天气 API、执行计算等），再将函数返回结果整合进最终回复。该能力无需额外开启，对所有支持的文本生成模型（如 `qwen-max`、`qwen-plus`、`qwen-turbo`）默认启用。
+函数调用（Function Calling）是百炼平台支持的一种结构化工具协同能力，允许大模型在推理过程中主动识别用户意图、生成符合预定义 Schema 的函数调用请求（而非仅输出自然语言），从而将复杂任务分解为可执行的程序逻辑。该能力使模型具备与外部系统（如数据库、API、业务服务）安全、可控交互的能力，是构建智能 Agent、自动化工作流和增强型 RAG 应用的核心机制。
 
-## 在百炼平台的不同场景中如何使用
+## 在百炼平台的不同场景中，这个概念如何使用
 
-- **标准同步调用（HTTP/API/CLI）**：在 `input.messages` 中传入 `tools` 数组（定义函数 schema）和 `tool_choice` 策略（如 `"auto"` 或 `"required"`），模型会在必要时返回 `tool_calls` 字段，包含函数名与参数；开发者需自行执行对应函数，并将结果以 `tool_message` 形式追加到消息历史中，再次请求完成终态响应。  
-- **[OpenAI 兼容接口](openai-compatible-api.md)**：完全遵循 OpenAI 的 `tools` / `tool_choice` / `tool_calls` 协议，可直接使用 `openai==1.45.0+` SDK 调用，无需修改逻辑；注意 `model` 参数必须填百炼原生模型 ID（如 `qwen-plus`），不可填 `gpt-4o` 等 OpenAI 模型名。  
-- **LangChain 集成**：通过 `BailianChatModel` 的 `bind_tools()` 方法绑定工具列表，调用 `invoke()` 后可获取 `AIMessage.tool_calls`，支持原生解析与自动执行（需配合 LangChain 的 `ToolNode` 或自定义 `Runnable`）。  
-- **不支持场景**：函数调用仅适用于文本生成类模型；多模态（VL）、文生图/视频、实时音视频等异步或流式模型暂不支持该能力。
+- **标准文本生成模型（如 `qwen-max`、`qwen-plus`）**：通过在请求中传入 `tools` 数组（定义函数名、描述、参数 Schema）及 `tool_choice` 策略（如 `"auto"` 或 `"required"`），模型可在响应中返回 `tool_calls` 字段，包含函数名与 JSON 参数；开发者需解析并执行对应函数，再将结果以 `tool_message` 形式追加到对话历史中继续调用。
+- **[OpenAI 兼容接口](openai-compatible-api.md)（`/chat/completions`）**：完全兼容 OpenAI 的 `tools` / `tool_choice` / `tool_calls` 协议，无需修改现有 LangChain、LlamaIndex 等框架代码，只需切换 `base_url` 和模型名即可启用。
+- **Conversations API（会话管理）**：支持在持久化会话中跨轮次维持工具调用上下文，配合 `previous_response_id` 可实现多步函数编排（例如：查天气 → 查航班 → 预订酒店），状态由平台自动管理。
+- **不适用场景**：函数调用目前**不支持**异步多模态任务（如文生图）、实时音视频 AOQ 流式接口、Embedding 模型及批量 Batch 接口；也不适用于 `response_format=json_object` 模式（二者互斥）。
 
 ## 关键参数和配置
 
-- `tools`: 必填数组，每个元素为符合 OpenAI Tool Schema 规范的 JSON 对象（含 `type="function"`、`function.name`、`function.description`、`function.parameters`）；参数 schema 建议使用 JSON Schema Draft 07 子集（不支持 `anyOf`/`oneOf` 等高级关键字）。  
-- `tool_choice`: 可选字符串或对象，控制调用策略：  
-  - `"auto"`（默认）：由模型自主决定是否调用及调用哪个函数；  
-  - `"none"`：禁止调用任何函数；  
-  - `"required"`：强制调用至少一个函数；  
-  - `{"type": "function", "function": {"name": "xxx"}}`：指定必须调用某函数。  
-- `parallel_tool_calls`: ❌ 不支持 — 百炼当前仅支持单次请求最多触发一个函数调用（即 `tool_calls` 数组长度 ≤ 1），若需并发调用，请自行拆分为多次请求。  
-- 工具执行后，需将结果构造为 `tool_message` 并追加至 `input.messages`，格式为：  
-  ```json
-  {
-    "role": "tool",
-    "content": "<JSON string of function result>",
-    "tool_call_id": "<id from original tool_calls[0].id>"
-  }
-  ```  
-  注意：`content` 必须为合法 JSON 字符串（非对象），且 `tool_call_id` 必须严格匹配模型返回的 ID。
+| 参数 | 说明 | 示例值 | 注意事项 |
+|------|------|--------|----------|
+| `tools` | 必填，函数定义列表，每个元素含 `type="function"`、`function.name`、`function.description`、`function.parameters`（JSON Schema 格式） | `[{"type":"function","function":{"name":"get_weather","description":"获取指定城市当前天气","parameters":{"type":"object","properties":{"city":{"type":"string"}}}}}]` | `parameters` 必须为合法 JSON Schema，不支持 `anyOf`/`oneOf`；建议使用 `required` 字段明确必填项 |
+| `tool_choice` | 可选，控制模型是否及如何调用函数：<br>• `"auto"`（默认）：由模型自主决定<br>• `"none"`：禁止调用<br>• `{"type":"function","function":{"name":"xxx"}}`：强制调用指定函数 | `"auto"` 或 `{"type":"function","function":{"name":"get_weather"}}` | 强制调用时，若模型无法匹配参数，将返回错误而非降级为文本回复 |
+| `parallel_tool_calls` | 可选，布尔值，默认 `true`；设为 `false` 时模型每次仅生成一个 `tool_call`，便于串行处理 | `false` | 对依赖执行顺序的工具链（如“查库存→扣库存→创建订单”）建议关闭并显式控制流程 |
+| `enable_thinking`（仅部分模型） | 可选，启用思维链推理辅助函数选择，可能提升复杂意图识别准确率，但增加延迟与 token 消耗 | `true` | 仅 `qwen4-max` 等新版模型支持，旧模型忽略该参数 |
 
-面向开发者提示：函数调用是“模型决策 + 开发者执行”的协作模式，平台不执行函数本身。务必校验 `tool_calls` 是否存在、参数是否符合 schema、执行结果是否为有效 JSON 字符串，避免因格式错误导致后续请求失败。
+> ⚠️ 重要限制：  
+> - `tools` 中函数名与参数名**区分大小写**，且不可含空格或特殊字符；  
+> - 单次请求最多支持 10 个 `tools`；  
+> - 工具调用返回结果（`tool_message`）需严格按 `{ "role": "tool", "content": "...", "tool_call_id": "..." }` 格式构造，否则后续调用将失败；  
+> - 函数调用本身不计费，但模型生成 `tool_calls` 及后续响应均计入 token 消耗。
+
+## 面向开发者，简洁实用
+
+- ✅ **快速验证**：CLI 中使用 `bailian chat --model qwen-max --message "帮我查北京明天的天气" --tools '[{"function":{"name":"get_weather","parameters":{"city":"string"}}}]'`  
+- ✅ **SDK 推荐模式（Python）**：  
+  ```python
+  response = client.chat.completions.create(
+      model="qwen-max",
+      messages=[{"role": "user", "content": "查上海和杭州的PM2.5"}],
+      tools=tools,  # 预定义的 tools 列表
+      tool_choice="auto"
+  )
+  if response.choices[0].message.tool_calls:
+      for call in response.choices[0].message.tool_calls:
+          result = execute_tool(call.function.name, json.loads(call.function.arguments))
+          # 构造 tool_message 并再次调用
+          messages.append({"role": "tool", "content": json.dumps(result), "tool_call_id": call.id})
+  ```
+- ✅ **调试技巧**：开启 `stream=False` + `response_format=text` 可先观察模型是否理解工具意图；生产环境务必校验 `tool_calls` 中的 `arguments` 是否符合 Schema，避免 JSON 解析异常。
 
 ## 关联主题页
 

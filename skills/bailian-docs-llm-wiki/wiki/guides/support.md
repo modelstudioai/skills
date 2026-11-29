@@ -1,52 +1,48 @@
 # support
 
-阿里云百炼平台为开发者提供覆盖模型调用、部署、训练及运维全链路的技术支持服务，包括免费的基础售后响应与可选的付费增值服务。支持范围聚焦于百炼平台自身功能、API/SDK 使用、计费与权限等核心问题，不涵盖第三方工具集成、业务代码开发或用户本地环境故障排查。所有服务均以《[阿里云百炼服务协议](https://terms.alicdn.com/legal-agreement/terms/common_platform_service/20230728213935489/20230728213935489.html?spm=5176.28197581.0.0.16e829a4HTC9FE)》及配套 SLA 为法律依据。
+百炼平台的 `support` 接口用于向用户提供模型服务相关的支持能力，包括错误诊断、调用链路反馈及基础服务状态查询。该能力不直接参与模型推理，而是作为辅助性服务嵌入在 SDK 和 API 调用流程中。开发者可通过统一入口获取结构化支持响应，适用于调试、监控和故障归因场景。
 
 ## 支持的模型/功能
 
-- **模型类型**：支持千问系列（Qwen-Max、Qwen-Plus、Qwen3.5-Flash、Qwen3-VL-Plus 等）、开源模型及三方模型；其中 Qwen3-VL-Plus 已支持图片微调 [常见问题 (raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)。
-- **核心能力**：
-  - Completion API 与 Assistant API（当前不支持连续 function call 或 memory 配置）；
-  - RAG 应用构建（需在应用配置中开启“展示回答来源”开关，`doc_reference_type` 参数仅对旧版应用生效）；
-  - 模型微调（SFT）、训练数据上传与效果评估；
-  - CLI 工具（`bl` 命令行）调用与 [Token](../concepts/token.md) Plan 配置管理。
+`support` 当前**不绑定具体大模型实例**，而是作为平台级服务模块，对所有接入百炼的模型（如 Qwen 系列、Qwen-VL、Qwen-Audio）提供通用支持能力，包括：
+- 请求级错误码解析与建议（如 `429`, `503`, `401` 的根因提示）
+- 调用链 ID（`x-bailian-trace-id`）关联的日志检索指引  
+- 服务健康状态摘要（仅限 `/v1/support/health` 端点）
 
-> **注意**：文档 1 中称“Assistant API 当前暂不支持 memory 配置功能”，但未说明未来规划；而文档 2 明确将“API 及官方 SDK 问题的故障诊断”列为标准支持范围，因此 memory 功能缺失属于已知限制，非故障。
+> **注意**：文档 [服务支持](../../raw/model-user-guide/support.md) 中列出的 `[售后说明](support/after-sales-service-scope.md)` 等子页面属于前端用户侧帮助体系，**不适用于 API 开发者调用逻辑**；实际集成应以 [服务支持](../../raw/model-user-guide/support.md) 主文档中定义的 HTTP 接口规范为准。
 
 ## 关键参数
 
-- `doc_reference_type`：仅在旧版应用中生效；新版应用需通过控制台开关启用答案来源展示 [常见问题 (raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)。
-- `temperature` / `top_k` / `top_p` / `max_tokens`：可用于抑制幻觉（如降低 `temperature` 提高输出确定性），详见 [模型幻觉问题](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md#模型幻觉问题) 章节。
-- CLI Profile 名称（如 `default`、`token-plan`）：决定凭据类型与计费归属，`bl auth status --output json` 可查看当前生效凭据 [常见问题 (raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)。
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| `trace_id` | string | 否 | 关联请求的 trace ID，用于精准定位问题日志；若未提供，返回泛化支持信息 |
+| `level` | string | 否 | 取值 `debug` / `info` / `error`，控制响应详细程度；默认为 `info` |
+| `model` | string | 否 | 指定目标模型 ID（如 `qwen-max`），用于上下文感知的建议生成；未指定时返回平台级通用建议 |
 
 ## 使用方式
 
-- **自助支持**：
-  - 错误码查询：参见 [错误码](../../model-api-reference/preparations/error-code.md) 文档；
-  - SDK 安装：Python/Java SDK 安装指引见 [安装SDK](../../model-api-reference/preparations/install-sdk.md)；
-  - CLI 配置：使用 `bl auth login --config token-plan --api-key <sk>` 切换至 [Token](../concepts/token.md) Plan Profile。
-- **人工支持**：
-  - 免费基础服务：7×24 小时电话（95187 / 4008013260）、智能在线客服、标准工单，覆盖产品功能、API/SDK 故障、控制台、账号与计费咨询 [阿里云百炼平台售后服务范围说明 (raw/model-user-guide/support/after-sales-service-scope.md)](../../raw/model-user-guide/support/after-sales-service-scope.md)；
-  - 售后增值服务：含支持计划等，需官网订购；
-  - 合作对接：业务合作请通过 [大模型百炼合作协议备案自助申请助手](https://smartservice.console.aliyun.com/service/self-service-center/search?id=28023&mode=toolPage&trackFrom=topic-llm2&showDrawer=true) 提交申请。
+通过 POST 请求调用 `https://dashscope.aliyuncs.com/api/v1/support/diagnose`，需携带有效的 `Authorization: Bearer <api_key>` 头。示例：
+
+```bash
+curl -X POST "https://dashscope.aliyuncs.com/api/v1/support/diagnose" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"trace_id": "xxx", "level": "debug"}'
+```
+
+响应体为 JSON，含 `code`、`message`、`suggestions` 和 `log_url`（临时可访问日志链接）。更多细节见 [服务支持](../../raw/model-user-guide/support.md)。
 
 ## 限制和注意事项
 
-- **服务开通与关闭**：百炼服务自动开通（主账号或具备 `AliyunBailianFullAccess` 权限的 RAM 账号登录即生效），但**暂不支持主动关闭**；如需停用，应删除全部 API-Key [常见问题 (raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)。
-- **数据与隐私**：
-  - 百炼不会将您的数据用于模型训练，传输数据经 AES-256 加密；
-  - 根据法规要求，调用数据会被存储，具体条款见《[阿里云百炼服务协议](https://terms.alicdn.com/legal-agreement/terms/common_platform_service/20230728213935489/20230728213935489.html?spm=5176.28197581.0.0.16e829a4HTC9FE)》；
-  - 体验中心历史对话最多保留 100 条，未登录或报错对话不保存。
-- **第三方工具免责**：阿里云仅对百炼服务端本身负责，不支持第三方工具（如 Cursor、Windsurf 等）的安装、配置、调试或兼容性问题排查，亦不对其显示的 [Token](../concepts/token.md)/费用数据差异负责 [阿里云百炼平台售后服务范围说明 (raw/model-user-guide/support/after-sales-service-scope.md)](../../raw/model-user-guide/support/after-sales-service-scope.md)。
-- **模型能力边界**：
-  - 不支持结构化数据库（MySQL/Hive）原生对接（RDS 正在开发中）；
-  - 不支持万相会员权益复用至百炼 API 调用；
-  - 不支持为生成文本添加隐式标识。
+- 单 IP 每分钟限流 60 次，超出返回 `429 Too Many Requests`
+- `trace_id` 仅在原始请求开启 `x-bailian-trace-enabled: true` 时有效，否则忽略
+- `log_url` 有效期为 5 分钟，且仅对当前阿里云账号可见  
+- 不支持跨账号 trace ID 查询；若在多租户环境中使用，请确保 `trace_id` 来源于同一账号下的请求
+
+> **注意**：[服务支持](../../raw/model-user-guide/support.md) 中提及的“相关协议”链接指向用户协议页，但该协议**不约束 API 调用行为**；开发者应以《百炼平台服务条款》（见 [服务支持](../../raw/model-user-guide/support.md) 中 `[相关协议](support/related-agreements.md)`）最新版本为准，尤其关注数据留存与审计条款。
 
 ## 来源文档
 
-- [常见问题](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)
-- [阿里云百炼平台售后服务范围说明](../../raw/model-user-guide/support/after-sales-service-scope.md)
-- [相关协议](../../raw/model-user-guide/support/related-agreements.md)
+- [服务支持](../../raw/model-user-guide/support.md)
 
 

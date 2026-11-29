@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-11-29",
-  "totalFamilies": 127,
-  "totalModels": 342,
+  "updatedAt": "2026-11-30",
+  "totalFamilies": 129,
+  "totalModels": 344,
   "profileCoverage": {
-    "full": 135,
-    "partial": 202,
-    "structured-only": 5,
+    "full": 129,
+    "partial": 204,
+    "structured-only": 11,
     "none": 0
   },
   "capabilityDistribution": {
@@ -13,12 +13,12 @@
     "VG": 17,
     "IG": 17,
     "ASR": 12,
-    "Reasoning": 9,
+    "Reasoning": 10,
     "TTS": 9,
     "Realtime-ASR": 5,
     "VU": 5,
+    "Multimodal-Omni": 5,
     "Realtime-Omni": 4,
-    "Multimodal-Omni": 4,
     "Realtime-Chatting": 3,
     "ME": 2,
     "TR": 2,
@@ -28,8 +28,8 @@
     "3D-generation": 1
   },
   "providerDistribution": {
-    "qwen": 64,
-    "qwen-domain-model": 25,
+    "qwen": 65,
+    "qwen-domain-model": 26,
     "wan": 13,
     "mini-max": 4,
     "pixverse": 4,
@@ -1008,6 +1008,22 @@
       "maxContextWindow": 16384
     },
     {
+      "slug": "qwen-mt-uni",
+      "name": "Qwen-MT-Uni",
+      "primaryCapability": "Multimodal-Omni",
+      "capabilities": [
+        "Multimodal-Omni"
+      ],
+      "providers": [
+        "qwen-domain-model"
+      ],
+      "itemCount": 1,
+      "items": [
+        "qwen-mt-uni"
+      ],
+      "maxContextWindow": 1000000
+    },
+    {
       "slug": "qwen-plus-character",
       "name": "Qwen-Plus-Character",
       "primaryCapability": "TG",
@@ -1416,6 +1432,24 @@
         "qwen3.5-397b-a17b"
       ],
       "maxContextWindow": 262144
+    },
+    {
+      "slug": "qwen3.6-flash",
+      "name": "Qwen3.6-Flash",
+      "primaryCapability": "Reasoning",
+      "capabilities": [
+        "Reasoning",
+        "VU",
+        "TG"
+      ],
+      "providers": [
+        "qwen"
+      ],
+      "itemCount": 1,
+      "items": [
+        "qwen3.6-flash"
+      ],
+      "maxContextWindow": 1000000
     },
     {
       "slug": "qwen3.6-plus",
