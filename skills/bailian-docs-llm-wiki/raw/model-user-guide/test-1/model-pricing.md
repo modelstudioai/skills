@@ -1021,7 +1021,7 @@
 
 | 模型 ID（Model ID） | 模式 | 输入单价（每百万Token） | 输出单价（每百万Token） | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- | --- | --- |
-| [kimi-k3.1-pro](../get-started-with-models/model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md) | 思考与非思考（默认开启思考） | 13元<br><br>缓存命中输入：1.3元 | 68元 | 输入与输出合计100万Token |
+| kimi-k3.1-pro | 思考与非思考（默认开启思考） | 13元<br><br>缓存命中输入：1.3元 | 68元 | 100万Token |
 | kimi-k3.1-pro-prime | 思考与非思考（默认开启思考） | 26元<br><br>缓存命中输入：1.3元 | 136元 | 无 |
 | kimi-k3 | 仅思考模式 | 20元 | 100元 | 无 |
 | kimi-k2.7-code | 仅思考模式 | 6.5元 | 27元 | 100万Token |
@@ -1036,9 +1036,9 @@
 
 | 模型 ID（Model ID） | 服务部署范围 | 模式 | 输入单价（每百万Token） | 输出单价（每百万Token） |
 | --- | --- | --- | --- | --- |
-| [kimi-k3.1-pro](../get-started-with-models/model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md) | 全球 | 思考与非思考（默认开启思考） | 13元<br><br>缓存命中输入：1.3元 | 68元 |
+| kimi-k3.1-pro | 全球 | 思考与非思考（默认开启思考） | 13元<br><br>缓存命中输入：1.3元 | 68元 |
 | kimi-k3 | 全球 | 仅思考模式 | 20元 | 100元 |
-| [kimi-k3.1-pro](../get-started-with-models/model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md) | 美国 | 思考与非思考（默认开启思考） | 14.583元<br><br>缓存命中输入：1.458元 | 72.917元 |
+| kimi-k3.1-pro | 美国 | 思考与非思考（默认开启思考） | 14.583元<br><br>缓存命中输入：1.458元 | 72.917元 |
 | kimi-k3 | 国际 | 仅思考模式 | 21.875元 | 109.376元 |
 | kimi-k2.7-code | 全球 | 仅思考模式 | 6.5元 | 27元 |
 | kimi-k2.5 | 全球 | 非思考和思考模式 | 4元 | 21元 |
@@ -1051,7 +1051,7 @@
 
 | 模型 ID（Model ID） | 服务部署范围 | 模式 | 输入单价（每百万Token） | 输出单价（每百万Token） |
 | --- | --- | --- | --- | --- |
-| [kimi-k3.1-pro](../get-started-with-models/model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md) | 全球 | 思考与非思考（默认开启思考） | 13元<br><br>缓存命中输入：1.3元 | 68元 |
+| kimi-k3.1-pro | 全球 | 思考与非思考（默认开启思考） | 13元<br><br>缓存命中输入：1.3元 | 68元 |
 | kimi-k3 | 全球 | 仅思考模式 | 20元 | 100元 |
 | kimi-k2.7-code | 全球 | 仅思考模式 | 6.5元 | 27元 |
 | kimi-k2.5 | 全球 | 非思考和思考模式 | 4元 | 21元 |
@@ -1062,7 +1062,7 @@
 
 #### 日本（东京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>模式</strong></p></th><th><p><strong>输入单价（每百万Token）</strong></p></th><th><p><strong>输出单价（每百万Token）</strong></p></th></tr></thead><tbody><tr><td><p><a href="../get-started-with-models/model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md">kimi-k3.1-pro</a></p></td><td><p>全球</p></td><td><p>思考与非思考（默认开启思考）</p></td><td><p>13元</p><p>缓存命中输入：1.3元</p></td><td><p>68元</p></td></tr><tr><td><p>kimi-k3</p><blockquote><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</blockquote></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>20元</p></td><td><p>100元</p></td></tr><tr><td><p>kimi-k2.7-code</p><blockquote><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</blockquote></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>6.5元</p></td><td><p>27元</p></td></tr><tr><td><p>kimi-k2.5</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>4元</p></td><td><p>21元</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>模式</strong></p></th><th><p><strong>输入单价（每百万Token）</strong></p></th><th><p><strong>输出单价（每百万Token）</strong></p></th></tr></thead><tbody><tr><td><p>kimi-k3.1-pro</p></td><td><p>全球</p></td><td><p>思考与非思考（默认开启思考）</p></td><td><p>13元</p><p>缓存命中输入：1.3元</p></td><td><p>68元</p></td></tr><tr><td><p>kimi-k3</p><blockquote><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</blockquote></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>20元</p></td><td><p>100元</p></td></tr><tr><td><p>kimi-k2.7-code</p><blockquote><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</blockquote></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>6.5元</p></td><td><p>27元</p></td></tr><tr><td><p>kimi-k2.5</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>4元</p></td><td><p>21元</p></td></tr></tbody></table>
 
 <a id="新加坡-14"></a>
 
@@ -1072,7 +1072,7 @@
 
 | 模型 ID（Model ID） | 服务部署范围 | 模式 | 输入单价（每百万Token） | 输出单价（每百万Token） |
 | --- | --- | --- | --- | --- |
-| [kimi-k3.1-pro](../get-started-with-models/model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md) | 国际 | 思考与非思考（默认开启思考） | 14.583元<br><br>缓存命中输入：1.458元 | 72.917元 |
+| kimi-k3.1-pro | 国际 | 思考与非思考（默认开启思考） | 14.583元<br><br>缓存命中输入：1.458元 | 72.917元 |
 | kimi-k3.1-pro-prime | 国际 | 思考与非思考（默认开启思考） | 29.167元<br><br>缓存命中输入：1.458元 | 145.833元 |
 | kimi-k3 | 国际 | 仅思考模式 | 21.875元 | 109.376元 |
 | kimi-k2.7-code | 国际 | 仅思考模式 | 7.119元 | 29.977元 |
@@ -1085,7 +1085,7 @@
 
 | 模型 ID（Model ID） | 服务部署范围 | 模式 | 输入单价（每百万Token） | 输出单价（每百万Token） |
 | --- | --- | --- | --- | --- |
-| [kimi-k3.1-pro](../get-started-with-models/model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md) | 全球 | 思考与非思考（默认开启思考） | 13元<br><br>缓存命中输入：1.3元 | 68元 |
+| kimi-k3.1-pro | 全球 | 思考与非思考（默认开启思考） | 13元<br><br>缓存命中输入：1.3元 | 68元 |
 | kimi-k3 | 全球 | 仅思考模式 | 20元 | 100元 |
 | kimi-k2.7-code | 全球 | 仅思考模式 | 6.5元 | 27元 |
 

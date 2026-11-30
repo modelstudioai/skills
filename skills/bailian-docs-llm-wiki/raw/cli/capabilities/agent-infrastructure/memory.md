@@ -12,7 +12,7 @@
 
 ## 配置业务空间
 
-Memory 命令通过业务空间专属域名调用记忆库 API，所有命令都必须提供业务空间 ID（Workspace ID），且 API Key 须属于同一业务空间。业务空间 ID 的获取方式见[认证](../../../application-api-reference/long-term-memory-new/api-overview/authentication.md)。
+Memory 命令通过业务空间专属域名调用记忆库 API，所有命令都必须提供业务空间 ID（Workspace ID），且 API Key 须属于同一业务空间。业务空间 ID 的获取方式见[认证](https://help.aliyun.com/zh/model-studio/memory/authentication)。
 
 按以下任一方式提供业务空间 ID，优先级从高到低：
 

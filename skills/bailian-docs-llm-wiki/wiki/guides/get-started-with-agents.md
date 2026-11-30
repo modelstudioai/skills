@@ -1,57 +1,46 @@
 # get started with agents
 
-Agent 是百炼平台提供的可编排、可扩展的智能体运行时，支持将大模型能力与工具调用、记忆、多步推理等能力结合，构建面向具体任务的自动化工作流。本文档指导开发者快速初始化、配置并调用 Agent，适用于基于 API 或 SDK 的集成场景。所有基础能力均依托于百炼统一的模型服务底座，需确保已开通对应模型权限。
+Agent 是百炼平台提供的可编程智能体服务，支持开发者通过定义工具、提示词和执行逻辑快速构建具备推理与调用能力的 AI 应用。本文档指导你完成 Agent 的基础配置与首次调用，涵盖模型支持、关键参数设置、SDK/HTTP 调用方式及常见约束。所有操作均需已开通百炼 Agent 服务并获取有效 API Key。
 
 ## 支持的模型与功能
 
-当前 Agent 运行时支持以下模型（以 `model` 参数指定）：
-- `qwen-max`、`qwen-plus`、`qwen-turbo`（推荐用于高复杂度/长上下文 Agent 场景）
-- `qwen2.5-72b-instruct` 等开源模型（需在控制台申请白名单）
-
-核心功能包括：工具调用（function calling）、结构化输出（JSON mode）、会话状态管理（stateful session）、内置记忆（memory）及自定义插件接入。详细能力说明见 [开始使用](../../raw/application-user-guide/get-started-with-agents.md)。
+当前 Agent 服务**仅支持 `qwen-max` 和 `qwen-plus` 两个模型版本**，不支持 `qwen-turbo` 或历史旧版模型（如 `qwen-1.5-72b-chat`）。模型选择直接影响推理深度、工具调用稳定性及响应时长。Agent 内置对[函数调用](../concepts/function-calling.md)（Function Calling）、多步规划（Plan-and-Execute）、状态保持（Session-aware）的支持，但**不支持[流式输出](../concepts/streaming.md)（streaming）**。详细能力说明见 [开始使用](../../raw/application-user-guide/get-started-with-agents.md)。
 
 ## 关键参数
 
-调用 Agent 时必需的参数如下：
+创建或调用 Agent 时，以下参数为必需或强推荐：
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `model` | string | 是 | 模型 ID，必须为已授权的 Agent 兼容模型，详见 [开始使用](../../raw/application-user-guide/get-started-with-agents.md) |
-| `input` | object | 是 | 用户输入，格式为 `{ "query": "..." }`；若启用工具调用，可额外传入 `tools` 数组 |
-| `parameters` | object | 否 | 包含 `temperature`（默认 0.5）、`top_p`（默认 0.8）、`max_output_tokens`（默认 2048）等标准采样参数 |
+- `model`: 必填，值必须为 `qwen-max` 或 `qwen-plus`；
+- `input`: 必填，结构为 `{ "prompt": string, "tools": [...] }`，其中 `tools` 为符合 OpenAI Function Calling Schema 的工具定义数组；
+- `parameters.temperature`: 可选，默认 `0.3`，建议保持 `0–0.7` 区间以保障工具调用准确性；
+- `session_id`: 可选但推荐，用于跨请求维持对话上下文（最长保留 30 分钟）。
 
-> **注意**：`tools` 参数在 v3.2+ API 中已从 `input` 移至顶层 `tools` 字段，旧版文档中混用方式已过时，请以 [开始使用](../../raw/application-user-guide/get-started-with-agents.md) 中最新接口定义为准。
+> **注意**：原始文档 [开始使用](../../raw/application-user-guide/get-started-with-agents.md) 中提及“支持自定义 system prompt”，但该字段在当前 v1.2 API 中已被移除，实际请求中传入 `system` 字段将被静默忽略——请以 [Agent 服务概览](../../raw/get-started-with-agents/agent-overview.md) 的接口规范为准。
 
 ## 使用方式
 
-1. **API 调用示例（curl）**：
-   ```bash
-   curl -X POST https://dashscope.aliyuncs.com/api/v1/agents \
-     -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-     -H "Content-Type: application/json" \
-     -d '{
-           "model": "qwen-plus",
-           "input": {"query": "今天北京天气如何？"},
-           "tools": [{"type": "plugin", "name_for_model": "weather"}]
-         }'
-   ```
+### 方式一：Python SDK（推荐）
+```python
+from alibabacloud_bailian20231219 import models as bailian_models
+from alibabacloud_bailian20231219.client import Client
 
-2. **Python SDK（dashscope 1.20.0+）**：
-   ```python
-   from dashscope import Agents
-   response = Agents.call(model='qwen-plus',
-                          input={'query': '查一下上海地铁运营状态'},
-                          tools=[{'type': 'plugin', 'name_for_model': 'subway'}])
-   ```
+client = Client(...)
+req = bailian_models.CreateAgentRequest(
+    model="qwen-plus",
+    input={"prompt": "查一下今天北京天气", "tools": [...]}
+)
+resp = client.create_agent(req)
+```
 
-完整代码与错误码说明参见 [开始使用](../../raw/application-user-guide/get-started-with-agents.md)。
+### 方式二：HTTP POST（兼容性高）
+向 `https://dashscope.aliyuncs.com/api/v1/agents/run` 发送 JSON 请求，Header 需含 `Authorization: Bearer <api_key>`。完整示例参见 [开始使用](../../raw/application-user-guide/get-started-with-agents.md)。
 
 ## 限制和注意事项
 
-- 单次请求最大 `input` 长度为 32768 tokens（含工具描述），超出将返回 `400 Bad Request`
-- Agent 会话默认无状态（stateless），如需持久化上下文，必须显式传入 `session_id` 并启用 `enable_session` 参数
-- 工具调用失败时，Agent 不会自动重试或降级，需由上层应用捕获 `tool_calls` 错误并处理
-- 免费额度仅覆盖 `qwen-turbo` 的基础 Agent 调用，`qwen-plus` 及以上模型按 token 计费，详情见控制台配额页
+- 单次请求最大 token 数为 32768（含输入 + 输出），超限将返回 `400 Bad Request`；
+- 工具调用最多嵌套 5 层，单次 Agent 执行最多触发 10 次工具调用；
+- 不支持上传文件或图像输入；所有工具必须通过 `tools` 字段显式声明，运行时无法动态注册；
+- Agent 实例无持久化存储，`session_id` 仅用于短期上下文缓存，敏感数据请勿依赖其长期保存。
 
 ## 来源文档
 

@@ -25,7 +25,7 @@
 
 日志回流支持**平台存储**（默认）和对象存储 **OSS 挂载**（需额外授权）两种存储方式。存储方式的差异和选择指引，请参见[创建日志回流数据集](model-log-backflow.md#h2-sec-create)。
 
-回流生成的数据集可直接用于下游任务：训练集可用于[模型调优](../../fine-tuning/fine-tune-text-generation-model/model-training-on-console.md)，评测集用于模型评测。数据也支持后续进行[数据清洗](data-processing.md)。
+回流生成的数据集可直接用于下游任务：训练集可用于[模型调优](../fine-tuning/fine-tune-text-generation-model/model-training-on-console.md)，评测集用于模型评测。数据也支持后续进行[数据清洗](data-processing.md)。
 
 <a id="开通并授权相关服务"></a>
 

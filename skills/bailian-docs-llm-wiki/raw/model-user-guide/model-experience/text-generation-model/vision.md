@@ -3723,7 +3723,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
     -   其他模型：最少传入 4 张图片，最多 80 张图片
 -   以 Base64 编码传入图像列表时：最多 250 张图片。
     
--   \*\*视频帧像素上限：\*\*Qwen4-Max、Qwen3.8、Qwen3.7、Qwen3.6、Qwen3.5 系列及 Qwen3-VL-Plus 的 `max_pixels` 最大值为 `2048000`，适用于视频文件和图像列表形式的视频。
+-   **视频帧像素上限：**Qwen4-Max、Qwen3.8、Qwen3.7、Qwen3.6、Qwen3.5 系列及 Qwen3-VL-Plus 的 `max_pixels` 最大值为 `2048000`，适用于视频文件和图像列表形式的视频。
     
 -   **以视频文件传入时：**
     -   **视频大小：**

@@ -1,4 +1,4 @@
-# 非实时语音合成Qwen-Audio-TTS Python SDK参考
+# Qwen-Audio-TTS Python SDK
 
 本文介绍非实时语音合成Qwen-Audio-TTS的Python SDK调用方法，支持非流式和流式两种调用模式。
 

@@ -4065,7 +4065,7 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 **原因：** 调用频率（RPS/RPM）触发限流。
 
-**解决方案：** 请参考[限流](rate-limit.md)，控制调用频率。
+**解决方案：** 请参考[限流](rate-limit.md)，控制调用频率。如需提升调用频率上限，请联系商务经理申请。
 
 **说明：** 若单次调用即返回 429，请检查请求头是否设置了 `X-DashScope-Async: enable`。部分模型（如 `qwen-image-3.0-pro`）不支持异步调用，设置该请求头时即使单次请求也会返回 429。请移除 `X-DashScope-Async` 请求头，或将其值设为 `disable`，然后使用同步调用重试。详情请参见本文档中“**403-**AccessDenied/access\_denied”下“**Current user api does not support asynchronous calls.**”条目。
 
@@ -4085,7 +4085,7 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 **原因**：在未达到限流条件时，调用频率骤增，触发系统稳定性保护机制。
 
-**解决方案**：建议优化客户端调用逻辑，采用平滑请求策略（如匀速调度、指数退避或请求队列缓冲），将请求均匀分散在时间窗口内，避免瞬时高峰。
+**解决方案**：建议优化客户端调用逻辑，采用平滑请求策略（如匀速调度、指数退避或请求队列缓冲），将请求均匀分散在时间窗口内，避免瞬时高峰。如需提升调用频率上限，请联系商务经理申请。
 
 <a id="throttling-allocationquota-insufficient-quota"></a>
 
@@ -4153,7 +4153,7 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 **原因：** 当前并发请求数超出平台动态分配的上限。
 
-**解决方案：** 等待片刻后重试即可。平台会根据整体资源负载动态调整并发上限，高峰时段可能触发此限制。
+**解决方案：** 等待片刻后重试即可。平台会根据整体资源负载动态调整并发上限，高峰时段可能触发此限制。如需提升并发请求数上限，请联系商务经理申请。
 
 <a id="throttling-serviceoverloaded"></a>
 
@@ -4726,7 +4726,7 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 **原因：** 系统错误。
 
-**解决方案：** 请稍后重试。若您使用[调用百炼应用](../../application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-llm-application.md)，请参照示例代码或说明文档，查看是否代码编写有误，若依然无法确定问题，加入[Spring AI Alibaba官网](https://java2ai.com/?spm=4347728f.638c0b20.0.0.23f87982NTcSMy)最下方提供的DING群，联系开发人员进行定位。
+**解决方案：** 请稍后重试。若您使用[调用百炼应用](https://help.aliyun.com/zh/model-studio/spring-ai-alibaba-integrate-llm-application)，请参照示例代码或说明文档，查看是否代码编写有误，若依然无法确定问题，加入[Spring AI Alibaba官网](https://java2ai.com/?spm=4347728f.638c0b20.0.0.23f87982NTcSMy)最下方提供的DING群，联系开发人员进行定位。
 
 <a id="modelservicefailed"></a>
 
@@ -5652,8 +5652,8 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 -   **RAG API：** 统一响应包含 `error.code`、`error.message`、`error.param`、`request_id`。每个响应都带 `request_id`，联系支持时附上该 ID。重试按下表执行。
 -   **ParseX API：** 错误响应中的 `request_id`、`code`、`message` 均为 `string`，请求 ID 可用于定位失败请求。
 -   **Security API：** 业务错误返回 `type`、`error.code`、`error.message`、`request_id`，`request_id` 与响应头 `x-request-id` 一致；鉴权与工作空间路由错误由网关返回扁平的 `request_id`、`code`、`message`。使用 `request_id` 定位请求。
--   **Flow Agent API：** 两类接口的错误响应约定和 HTTP 状态说明见 [Flow Agent API 错误码](../../application-api-reference/flow-agent-api/flow-agent-api-errors.md)。
--   **Memory API：** HTTP 状态、错误响应示例及重试策略见 [Memory API 错误码](../../application-api-reference/long-term-memory-new/api-overview/errors.md)。
+-   **Flow Agent API：** 两类接口的错误响应约定和 HTTP 状态说明见 [Flow Agent API 错误码](https://help.aliyun.com/zh/model-studio/flow-agent-api-errors)。
+-   **Memory API：** HTTP 状态、错误响应示例及重试策略见 [Memory API 错误码](https://help.aliyun.com/zh/model-studio/memory/errors)。
 
 **RAG API 重试策略：** HTTP 504 最多重试 2 次，其他 5xx 最多重试 3 次，具体间隔见下表。
 

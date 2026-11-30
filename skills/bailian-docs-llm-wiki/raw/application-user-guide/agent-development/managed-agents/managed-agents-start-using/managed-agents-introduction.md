@@ -102,7 +102,7 @@ Managed Agents 是阿里云百炼的智能体托管运行时，托管会话状�
 
 
 
-](../../../../application-api-reference/managed-agents-api/managed-agents-quickstart.md)[
+](https://help.aliyun.com/zh/model-studio/managed-agents-quickstart)[
 
 **管理会话与事件**
 
@@ -119,7 +119,7 @@ Managed Agents 是阿里云百炼的智能体托管运行时，托管会话状�
 ### 配置与 API 参考
 
 -   [配置智能体](../managed-agents-agent.md)：配置模型、提示词与工具
--   [API 总览与认证](../../../../application-api-reference/managed-agents-api/managed-agents-api-overview.md)：接口总览、认证与可用 API
+-   [API 总览与认证](https://help.aliyun.com/zh/model-studio/managed-agents-api-overview)：接口总览、认证与可用 API
 -   [管理记忆库](../managed-agents-context/managed-agents-memory-store.md)：跨会话保留智能体的工作笔记
 -   [配置定时任务](../managed-agents-session/managed-agents-deployment.md)：定时或手动触发智能体运行
 -   [通过 CLI 管理 Agent 与会话](managed-agents-cli.md)：以基础设施即代码方式在终端管理 Agent 与会话

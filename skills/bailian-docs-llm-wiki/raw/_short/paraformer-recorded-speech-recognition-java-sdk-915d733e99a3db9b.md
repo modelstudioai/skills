@@ -1,4 +1,4 @@
-# Paraformer非实时语音识别Java SDK
+# Paraformer Java SDK
 
 本文介绍Paraformer非实时语音识别Java SDK的参数和接口细节。
 

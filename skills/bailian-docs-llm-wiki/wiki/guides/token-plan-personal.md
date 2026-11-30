@@ -1,47 +1,58 @@
 # token plan personal
 
-Token Plan 个人版是面向独立开发者的按月订阅服务，提供模型调用 Credits 额度、内置工具能力及 Harness 权益（Standard/Pro 套餐专属），所有权益均绑定百炼账号并限定于华北2（北京）地域。其核心设计兼顾成本可控性与开箱即用的 AI 工具链支持，适用于原型验证、轻量级 Agent 开发及个人项目迭代。详细规则请以控制台实时展示为准。
+Token Plan 个人版是面向独立开发者的按月订阅模型服务计划，提供不同档位的 Credits 额度、并发能力及附加权益。其中 Standard 与 Pro 套餐额外包含 Harness 权益，覆盖 AgentStudio 多类工具的免费调用额度与后付费折扣，且与模型 Credits 完全隔离计量。所有权益均通过百炼 API Key（`sk-xxx`）调用 MCP 服务实现，不依赖 Token Plan 专属 API Key（`sk-sp-xxx`）。
 
-## 支持的模型/功能
+## 支持的模型与功能
 
-- **支持模型**：覆盖千问（`qwen4-max`、`qwen3.8-flash` 等）、万相（`wan2.7-image`、`wan3.0-video`）、DeepSeek（`deepseek-v4.1-flash` 等）、智谱 AI（`glm-5.3`）、HappyHorse 及领域模型 `decision-model-preview`（[原文标题](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md)）。  
-- **`auto` 模型**：自动路由至最优底层模型，但不支持 `tool_choice`、`thinking.budget_tokens` 和 `thinking_budget` 参数。  
-- **内置工具**：通过 Responses API 调用模型时可自动触发 `web_search`、`web_search_image`、`image_search`、`web_extractor`、`code_interpreter`，按 Credits 抵扣，无需单独接入（[原文标题](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md)）。  
-- **Harness 权益**（Standard/Pro 套餐专属）：提供联网搜索增强版、垂类搜索、网页解析、图像生成、语音合成、语音识别、代码解释器等工具的每月免费额度及 88 折后付费，**不占用 Credits**，需使用百炼 API Key（`sk-xxx`）调用 MCP 服务（[原文标题](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)）。  
-> **注意**：文档 1 中“决策模型 `decision-model-preview` 限时免费”与文档 2 中“Harness 权益不包含 RAG/Memory/Managed Agent 等工具”存在隐含冲突——前者属模型调用（免 Credits），后者属 Harness 工具（享免费额度或折扣），二者计量体系完全隔离，开发者需严格区分调用方式与凭证类型。
+- **支持的模型**：涵盖千问（`qwen4-max`、`qwen3.8-flash` 等）、万相（`wan2.7-image`、`wan3.0-video`）、DeepSeek（`deepseek-v4.1-flash`）、智谱 AI（`glm-5.3`）、HappyHorse 及领域模型 `decision-model-preview`（限时免费）。详见 [个人版订阅与权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md) 中“支持的模型”章节。
+- **内置工具（模型级）**：`web_search`、`web_search_image`、`image_search`、`web_extractor`、`code_interpreter` 等，通过 Responses API 调用，按 Credits 抵扣，无需单独接入。
+- **Harness 工具（权益级）**：联网搜索增强版、垂类搜索、网页解析、图像生成、语音合成、语音识别、代码解释器等 AgentStudio 工具，享有独立免费额度与 88 折后付费，**不占用 Credits**。具体工具列表与额度见 [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)。
+
+> **注意**：文档 2 中“支持的模型内置工具”表格所列 `web_search` 等为模型原生能力，按 Credits 计费；而文档 1 中的“联网搜索增强版”等 Harness 工具为独立服务，走 Harness 权益计量。二者名称相似但技术路径、计费体系、API Key 类型均不同，不可混用。
 
 ## 关键参数
 
 | 参数 | 说明 | 来源 |
 |------|------|------|
-| `model` | 必填，指定模型 ID（如 `qwen4-max`、`auto`）；`qwen4-max-preview` 已下线，请求自动路由至 `qwen4-max` 并按其计费（[原文标题](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md)） | 模型调用 |
-| `tool_choice` | 仅部分模型支持（`auto` 不支持），用于显式指定工具调用策略 | 模型调用 |
-| `thinking.budget_tokens` / `thinking_budget` | Anthropic/OpenAI 兼容参数，`auto` 模型不支持 | 模型调用 |
-| MCP `Authorization: Bearer YOUR_API_KEY` | Harness 工具调用必需，必须使用百炼 API Key（`sk-xxx`），**不可用 `sk-sp-xxx`**（[原文标题](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)） | Harness 调用 |
+| `API Key` | Harness 工具必须使用百炼 API Key（`sk-xxx`），**不可使用** Token Plan 专属 Key（`sk-sp-xxx`）；后者仅用于模型调用抵扣 Credits | [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md) |
+| `Authorization Header` | `Authorization: Bearer ${DASHSCOPE_API_KEY}`，环境变量需设为 `DASHSCOPE_API_KEY` | [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md) |
+| `MCP URL` | 各 Harness 工具的 MCP 接入地址（如 `https://dashscope.aliyuncs.com/api/v1/mcps/EnhancedSearch/mcp`），在控制台“我的订阅 > Harness 权益”页签获取 | [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md) |
+| `tool_choice` / `thinking_budget` | `auto` 模型不支持 Anthropic 或 OpenAI 兼容的推理控制参数 | [个人版订阅与权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md) |
 
 ## 使用方式
 
-- **模型调用**：使用 Token Plan 专属 API Key（`sk-sp-xxx`），通过 `/v1/chat/completions` 等标准接口发起请求，Credits 自动抵扣。  
-- **Harness 工具调用**：  
-  1. 在控制台 [我的订阅 > Harness 权益](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal) 查看可用工具及 MCP URL；  
-  2. 使用百炼 API Key（`sk-xxx`）配置本地 Agent（如 Qwen Code、Claude Code）的 MCP 客户端；  
-  3. 按工具文档配置请求头（`Authorization: Bearer ${DASHSCOPE_API_KEY}`）和 URL（如 `https://dashscope.aliyuncs.com/api/v1/mcps/EnhancedSearch/mcp`）。  
-- **升级/续费**：支持档位升级（补差价+折算新增 Credits）和周期续费（包月/季/年），但**不重置当期额度**（[原文标题](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md)）。
+1. **前提条件**：
+   - 订阅 Standard 或 Pro 套餐（Lite/ Essential 不含 Harness 权益）；
+   - 获取百炼 API Key（`sk-xxx`），非 `sk-sp-xxx`；
+   - 确保地域为华北2（北京）。
+
+2. **接入流程**：
+   - 登录百炼控制台 → 进入 **我的订阅** → 切换至 **Harness 权益** 页签；
+   - 查看可用工具及对应 MCP URL；
+   - 根据本地 Agent 类型（如 Claude Code、Qwen Code、Codex、OpenCode）配置 MCP 服务，示例见 [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md) 中“手动接入”章节；
+   - 设置环境变量 `DASHSCOPE_API_KEY=your_sk_key`（Linux/macOS）或 `$env:DASHSCOPE_API_KEY="..."`（PowerShell）。
+
+3. **调用验证**：
+   - 在 Agent 内执行 `/mcp` 或 `/mcps` 命令确认服务状态为 `connected`；
+   - 发起请求时，MCP 协议自动匹配账号下已订阅的 Harness 权益并应用额度与折扣。
 
 ## 限制和注意事项
 
-- **地域限制**：仅支持华北2（北京）地域，跨地域调用将失败。  
-- **退订与降配**：个人版**不支持退订与降配**；如需更换低档位，须等待当前订阅到期后重新购买。  
-- **额度规则**：  
-  - 每月 Credits 额度按自然月重置，用尽后可购用量包（100 元/20,000 Credits）补充；  
-  - Harness 免费额度按订阅周期发放，**不结转、不退款**；  
-  - 用量包**仅补充模型 Credits**，不可用于 Harness 服务（[原文标题](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)）。  
-- **API Key 隔离**：`sk-sp-xxx`（模型调用/Credits 抵扣）与 `sk-xxx`（Harness 工具/MCP 调用）**不可混用**，错误使用将导致鉴权失败或计费异常。  
-- **夜间折扣**：`qwen3.8-*`、`deepseek-v4.*` 等模型在 22:00–08:00 享 4–5 折，具体以控制台实时价格为准。
+- **地域限制**：Token Plan 个人版（含 Harness 权益）**仅支持华北2（北京）地域**，跨地域调用将失败。
+- **额度规则**：
+  - 每月免费额度按订阅周期发放，**不结转、不累计**；
+  - 升配时剩余额度按公式折算（见 [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)#额度升配）；
+  - Harness 权益与模型 Credits、用量包三者完全独立，互不抵扣。
+- **退订与生命周期**：
+  - 个人版**不支持自助退订**；订阅到期后 Harness 权益自动终止；
+  - 续费/升配不影响当前周期权益发放节奏，以控制台实时展示为准。
+- **模型变更**：
+  - `qwen4-max-preview` 已下线，请求自动路由至 `qwen4-max`，按后者计费（见 [个人版订阅与权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md)#支持的模型）；
+  - `decision-model-preview` 当前调用免费，但属限时能力，后续可能调整。
 
 ## 来源文档
 
-- [个人版订阅与权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md)
 - [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)
+- [个人版订阅与权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md)
 
 

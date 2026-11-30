@@ -60,9 +60,9 @@
 
 > **说明**
 >
-> 控制台提供记忆库的创建、编辑与归档。记忆文件的写入、版本查询与删除通过 API 完成，详见下文与 [Memory Store API](../../../../application-api-reference/managed-agents-api/memory-store-api.md)。
+> 控制台提供记忆库的创建、编辑与归档。记忆文件的写入、版本查询与删除通过 API 完成，详见下文与 [Memory Store API](https://help.aliyun.com/zh/model-studio/memory-store-api)。
 
-通过 API 创建，返回 `memstore_` 前缀的 ID。完整参数与响应字段详见[创建 Memory Store API](../../../../application-api-reference/managed-agents-api/memory-store-api/memory-store-create.md)。
+通过 API 创建，返回 `memstore_` 前缀的 ID。完整参数与响应字段详见[创建 Memory Store API](https://help.aliyun.com/zh/model-studio/memory-store-create)。
 
 <a id="fig-code-group"></a>
 
@@ -90,7 +90,7 @@ curl -X POST "$AGENTSTUDIO_URL/memory_stores" \
 
 记忆文件通过 API 管理，路径以 `/` 开头，例如 `/notes/project.md`。
 
-写入一条记忆，返回 `mem_` 前缀的 ID。完整参数与响应字段详见[创建 Memory API](../../../../application-api-reference/managed-agents-api/memory-store-api/memory-create.md)。
+写入一条记忆，返回 `mem_` 前缀的 ID。完整参数与响应字段详见[创建 Memory API](https://help.aliyun.com/zh/model-studio/memory-create)。
 
 <a id="fig-code-group-2"></a>
 
@@ -118,7 +118,7 @@ curl -X POST "$AGENTSTUDIO_URL/memory_stores/memstore_xxx/memories" \
 -   **列表**：`GET /memory_stores/{memory_store_id}/memories`，支持 `path_prefix` 前缀过滤、`depth`（0 递归 / 1 当前层）、`view`（basic 不含正文 / full 含正文）。按路径排序，不支持按正文关键词搜索。
 -   **删除**：`DELETE /memory_stores/{memory_store_id}/memories/{memory_id}` 删除当前文件，历史版本保留，可通过版本接口查询。
 
-写入操作要求记忆库未归档。完整参数与响应字段详见 [Memory API](../../../../application-api-reference/managed-agents-api/memory-store-api/memory-create.md)。
+写入操作要求记忆库未归档。完整参数与响应字段详见 [Memory API](https://help.aliyun.com/zh/model-studio/memory-create)。
 
 <a id="挂载到会话"></a>
 
@@ -203,7 +203,7 @@ curl -X POST "$AGENTSTUDIO_URL/sessions" \
 -   **查看版本**：`GET /memory_stores/{memory_store_id}/memory_versions/{memory_version_id}` 返回该版本正文，用于回看旧内容，不回滚当前记忆。
 -   **擦除正文**：`POST /memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact` 将指定版本的正文擦除，不可逆且不影响当前记忆。
 
-完整参数与响应字段详见 [Memory Version API](../../../../application-api-reference/managed-agents-api/memory-store-api/memory-version-list.md)。
+完整参数与响应字段详见 [Memory Version API](https://help.aliyun.com/zh/model-studio/memory-version-list)。
 
 <a id="归档"></a>
 
@@ -230,7 +230,7 @@ curl -X POST "$AGENTSTUDIO_URL/sessions" \
 已开通百炼记忆服务，并创建百炼记忆库。按需配置记忆规则和画像模板。创建会话时需要使用记忆库 ID；记忆规则和画像模板按需传入规则 ID 和画像模板 ID：
 
 -   记忆库与规则：详见[百炼记忆库](../../../agent-context/memory-library-overview/memory-library.md)和[配置记忆规则](../../../agent-context/memory-library-overview/create-memory/configure-rules.md)。
--   画像模板：详见[创建画像模板](../../../../application-api-reference/long-term-memory-new/profiles-overview/create-schema.md)。
+-   画像模板：详见[创建画像模板](https://help.aliyun.com/zh/model-studio/memory/create-schema)。
 
 > **说明**
 >
@@ -342,5 +342,5 @@ curl -X POST "$AGENTSTUDIO_URL/sessions" \
 
 -   [委派任务给 Agent](../managed-agents-session.md)：创建会话时挂载记忆库。
 -   [Agent 上下文管理](../managed-agents-context.md)：了解全部挂载资源类型。
--   [Memory Store API](../../../../application-api-reference/managed-agents-api/memory-store-api.md)：内置记忆库、记忆与版本的完整接口。
+-   [Memory Store API](https://help.aliyun.com/zh/model-studio/memory-store-api)：内置记忆库、记忆与版本的完整接口。
 -   [百炼记忆库](../../../agent-context/memory-library-overview/memory-library.md)：管理百炼记忆库、记忆规则与画像模板。

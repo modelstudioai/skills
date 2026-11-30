@@ -38,7 +38,7 @@ pip install llama-index-indices-managed-dashscope
 -   可以是一个或多个独立的文件。
 -   可以将所有文件放在一个文件夹中。
 
-下面的例子将使用阿里云百炼的[智能化解析和切分文档](../../application-api-reference/frameworks/llamaindex/dashscopeparse.md)作为文档解析器。
+下面的例子将使用阿里云百炼的[智能化解析和切分文档](https://help.aliyun.com/zh/model-studio/dashscopeparse)作为文档解析器。
 
 > DashScopeParse 解析器支持在线解析 .doc、.docx、.pdf 文件，要求单个文件的大小在100M以内， 并且文件页数在1000以内。
 

@@ -117,7 +117,7 @@
 
 千问 Doc：qwen-doc-turbo
 
-Kimi：kimi-k2.6、kimi-k2.5、kimi-k2.7-code
+Kimi：kimi-k3.1-pro、kimi-k2.6、kimi-k2.5、kimi-k2.7-code
 
 GLM：glm-5.1
 
@@ -145,7 +145,7 @@ GLM：glm-5.1
     
     千问 VL：qwen3-vl-plus
     
-    Kimi：kimi-k2.5、kimi-k2.7-code
+    Kimi：kimi-k3.1-pro、kimi-k2.5、kimi-k2.7-code
     
     GLM：glm-5.1
     
@@ -170,6 +170,8 @@ GLM：glm-5.1
 
 千问 VL：qwen3-vl-plus
 
+Kimi：kimi-k3.1-pro
+
 <a id="德国-法兰克福"></a>
 
 <a id="德国-法兰克福-h4"></a>
@@ -190,7 +192,7 @@ GLM：glm-5.1
     
     千问 Coder：qwen3-coder-flash
     
-    Kimi：kimi-k2.5、kimi-k2.7-code
+    Kimi：kimi-k3.1-pro、kimi-k2.5、kimi-k2.7-code
     
     GLM：glm-5.1
     
@@ -223,7 +225,7 @@ GLM：glm-5.1
     
     千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen3.6-flash
     
-    Kimi：kimi-k2.5、kimi-k2.7-code
+    Kimi：kimi-k3.1-pro、kimi-k2.5、kimi-k2.7-code
     
     GLM：glm-5.1
     
@@ -244,7 +246,7 @@ GLM：glm-5.1
     
     千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen3.6-flash
     
-    Kimi：kimi-k2.7-code
+    Kimi：kimi-k3.1-pro、kimi-k2.7-code
     
 -   **中国香港服务部署范围：**
     
@@ -589,6 +591,7 @@ print(f"第二次请求命中缓存 Token：{second_completion.usage.cache_read_
     -   qwen4-max：显式缓存创建和命中价格不适用上述通用比例。 具体价格请参见百炼控制台。
     -   qwen3.8-max、qwen3.8-max-0902、qwen3.8-2.4t-a95b：创建缓存按标准输入单价的 125% 计费，但命中缓存的价格不是标准输入单价的 10%。
     -   qwen3.8-flash：**创建缓存的价格不是标准输入单价的 125%**，命中缓存的价格也不是标准输入单价的 10%，且不同地域的比例不同。
+    -   kimi-k3.1-pro：缓存有效期可选 5min 或 1h。命中缓存按标准输入单价的 10% 计费；创建缓存 5min 按标准输入单价的 100% 计费，1h 按 200% 计费。
 
 <a id="可缓存内容"></a>
 

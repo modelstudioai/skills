@@ -22,7 +22,7 @@
 | 多智能体 | 否 | 是 | 配置 coordinator 编队，编排多个成员智能体。详见 [多智能体协作](managed-agents-multiagent.md) |
 | 元数据 | 否 | 是 | 自定义键值对（对应 API 的 `metadata`），不影响模型行为，可用于标记环境标识、版本号等业务信息 |
 
-通过 API 创建智能体时，需指定名称与模型，可选配系统提示词和工具集。完整参数与响应字段详见[创建 Agent API](../../../../application-api-reference/managed-agents-api/agent-api/agent-create.md)。
+通过 API 创建智能体时，需指定名称与模型，可选配系统提示词和工具集。完整参数与响应字段详见[创建 Agent API](https://help.aliyun.com/zh/model-studio/agent-create)。
 
 > **重要**
 >
@@ -133,7 +133,7 @@ System.out.println(agent.getVersion());  // 1
 | 智谱 AI | glm-5.1 | 推理模型、文本生成 |
 | 月之暗面 | kimi-k3 | 推理模型、视觉理解、文本生成 |
 
-具备视觉理解能力的模型可处理会话中投递的图片与视频，详见[发送 Event](../../../../application-api-reference/managed-agents-api/session-api/event-post.md)。
+具备视觉理解能力的模型可处理会话中投递的图片与视频，详见[发送 Event](https://help.aliyun.com/zh/model-studio/event-post)。
 
 > **说明**
 >
@@ -149,6 +149,7 @@ System.out.println(agent.getVersion());  // 1
 -   [Agent MCP](managed-agents-mcp.md)：通过 MCP 协议接入外部工具服务。
 -   [Agent Skills](managed-agents-skill.md)：挂载预置的工具组合，封装端到端任务流程。
 -   [多智能体协作](managed-agents-multiagent.md)：通过 coordinator 编队编排多个成员智能体。
+-   [动态工作流](managed-agents-dynamic-workflow.md)：用 JavaScript 编排多个 Agent 的执行流程。
 
 <a id="版本"></a>
 
@@ -166,7 +167,7 @@ System.out.println(agent.getVersion());  // 1
 
 智能体只支持归档，不支持删除。在智能体详情页点击**归档**后，智能体默认不再出现在列表中，不可用于新建会话，已有会话不受影响。归档后仍可通过 API 查询（`include_archived=true`）。
 
-通过 API 归档智能体，详见[归档 Agent API](../../../../application-api-reference/managed-agents-api/agent-api/agent-archive.md)。
+通过 API 归档智能体，详见[归档 Agent API](https://help.aliyun.com/zh/model-studio/agent-archive)。
 
 <a id="fig-code-group-2"></a>
 

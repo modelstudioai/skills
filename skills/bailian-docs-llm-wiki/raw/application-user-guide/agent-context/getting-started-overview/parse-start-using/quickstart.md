@@ -82,7 +82,7 @@
 
 等待处理完成，将运行结果与原文和预期对照，检查内容完整性、结构准确度、抽取内容准确性等信息。
 
--   **Parse**：核对解析得到的内容与结构，确认原文信息是否完整，参见[文档解析](../../../../application-api-reference/api-overview/document-parsing.md)。
+-   **Parse**：核对解析得到的内容与结构，确认原文信息是否完整，参见[文档解析](https://help.aliyun.com/zh/model-studio/parse/document-parsing)。
 -   **Extract**：结果区提供“抽取结果 JSON”与“抽取字段详情”两种查看方式，字段详情逐项列出字段值及其来源页码。对照来源页核对抽取内容。
 
 <a id="步骤-3-保存配置-可选"></a>
@@ -105,8 +105,8 @@
 >
 > 生产 Base URL 尚未公开确认。先根据 [REST API 接入](../integration-overview/rest-api.md)准备集成；正式生产入口发布后再发起 REST 调用。
 
--   Parse：[提交解析任务](../../../../application-api-reference/api-overview/document-parsing/parse-submit.md) → [查询解析结果](../../../../application-api-reference/api-overview/document-parsing/parse-result.md)。
--   Extract：[提交抽取任务](../../../../application-api-reference/api-overview/field-extraction/extract-submit.md) → [查询抽取结果](../../../../application-api-reference/api-overview/field-extraction/extract-result.md)。
+-   Parse：[提交解析任务](https://help.aliyun.com/zh/model-studio/parse/parse-submit) → [查询解析结果](https://help.aliyun.com/zh/model-studio/parse/parse-result)。
+-   Extract：[提交抽取任务](https://help.aliyun.com/zh/model-studio/parse/extract-submit) → [查询抽取结果](https://help.aliyun.com/zh/model-studio/parse/extract-result)。
 
 > **重要**
 >
@@ -138,7 +138,7 @@
 
 
 
-](../../../../application-api-reference/api-overview/document-parsing.md)[
+](https://help.aliyun.com/zh/model-studio/parse/document-parsing)[
 
 **接入信息抽取 API**
 
@@ -148,4 +148,4 @@
 
 
 
-](../../../../application-api-reference/api-overview/field-extraction.md)
+](https://help.aliyun.com/zh/model-studio/parse/field-extraction)

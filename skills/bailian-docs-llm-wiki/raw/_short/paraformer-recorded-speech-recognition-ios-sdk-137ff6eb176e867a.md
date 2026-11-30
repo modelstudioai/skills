@@ -1,4 +1,4 @@
-# Paraformer非实时语音识别iOS SDK
+# Paraformer iOS SDK
 
 本文档提供了Paraformer非实时语音识别iOS SDK的详细使用指南，帮助您将语音转换为文本。
 

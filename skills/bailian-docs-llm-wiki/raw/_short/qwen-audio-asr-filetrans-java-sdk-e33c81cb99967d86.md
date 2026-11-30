@@ -1,4 +1,4 @@
-# Qwen-Audio-ASR-Filetrans非实时语音识别Java SDK
+# Qwen-Audio-ASR-Filetrans Java SDK
 
 本文介绍Qwen-Audio-ASR-Filetrans非实时语音识别Java SDK的参数和接口细节。
 

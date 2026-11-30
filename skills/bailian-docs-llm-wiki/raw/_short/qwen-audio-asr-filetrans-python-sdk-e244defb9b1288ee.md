@@ -1,4 +1,4 @@
-# Qwen-Audio-ASR-Filetrans非实时语音识别Python SDK
+# Qwen-Audio-ASR-Filetrans Python SDK
 
 本文介绍Qwen-Audio-ASR-Filetrans非实时语音识别Python SDK的参数和接口细节。
 

@@ -1,68 +1,36 @@
-# toolkits and [frameworks](frameworks.md)
+# toolkits and frameworks
 
-阿里云百炼提供多套 [OpenAI 兼容接口](../concepts/openai-compatible-api.md)工具包与框架，覆盖文本生成、多模态理解、向量化、批量推理、对话管理等核心场景。开发者可复用现有 OpenAI 生态代码（如 SDK、LangChain 集成），仅需调整 `base_url`、`api_key` 和模型名称即可快速迁移。所有接口均支持主流编程语言（Python/Node.js/Java/Go/C#）及 HTTP 直调。
+百炼平台提供多种主流工具包与框架的兼容支持，帮助开发者快速集成大模型能力。当前重点支持 [OpenAI 兼容接口](../concepts/openai-compatibility.md)（覆盖 Chat、Vision、Embedding、Batch、File 等场景）及 LangChain 生态，所有适配均基于标准协议封装，无需修改业务逻辑即可迁移。详细实现细节和行为差异请参考各子文档。
 
 ## 支持的模型/功能
 
-- **文本生成**：`qwen4-max`、`qwen3.8-max`、`qwen3.7-plus` 等全系列 Qwen 文本模型，支持 Chat Completions、Responses（含内置工具）、Conversations（会话管理）三类接口 [OpenAI Chat接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/compatibility-of-openai-with-dashscope.md)。
-- **多模态理解**：`qwen3-vl-plus`、`QVQ`、`Qwen-OCR` 支持图像/视频/文档输入，兼容 OpenAI Vision 协议 [OpenAI Vision接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/qwen-vl-compatible-with-openai.md)。
-- **向量嵌入**：`text-embedding-v4`、`qwen3.7-text-embedding` 等 7 款 Embedding 模型，支持多维度、多语种文本向量化，但**不支持稀疏向量输出**（该参数被忽略）[OpenAI Embedding接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/embedding-interfaces-compatible-with-openai.md)。
-- **文件处理**：`Qwen-Long`、`Qwen-Doc-Turbo` 支持通过 `file_id` 进行长文档问答与结构化提取；`batch` purpose 文件可用于批量推理任务 [OpenAI文件接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/openai-file-interface.md)。
-- **批量推理**：提供两种模式——单请求同步 Batch Chat（`/chat/completions` endpoint）和文件驱动 Batch（JSONL 输入），成本均为实时调用的 50% [OpenAI兼容-Batch Chat](../../raw/model-api-reference/toolkits-and-frameworks/openai-compatible-batch-chat.md)、[OpenAI兼容-Batch（文件输入）](../../raw/model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)。
-- **对话状态管理**：Conversations API 提供跨设备会话持久化能力，配合 Responses API 的 `previous_response_id` 实现无状态上下文注入 [OpenAI Conversations接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/openai-compatible-conversations.md)。
-
-> **注意**：文档 1 中列出的 `Qwen-Audio` 明确声明“不支持 OpenAI 兼容协议”，而文档 6 的适用范围表格中却将 `qwen3.5-omni-plus` 列为支持 Batch 的“全模态”模型。由于 `qwen3.5-omni-plus` 属于 Omni 系列（含音频能力），其实际是否支持 OpenAI 兼容需以控制台开通状态为准，建议优先参考 [OpenAI Vision接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/qwen-vl-compatible-with-openai.md) 中对多模态模型的明确限制。
+- **[OpenAI 兼容接口](../concepts/openai-compatibility.md)**：完整支持 `chat/completions`、`embeddings`、`vision`（Qwen-VL）、`files`、`batches`（含 batch chat 和文件输入模式）、`conversations` 等端点，底层调用百炼托管的 Qwen 系列模型（如 qwen-max、qwen-plus）。  
+- **LangChain 集成**：提供 `BailianChatModel` 和 `BailianEmbeddings` 等原生封装类，可直接作为 LangChain 的 LLM/Embeddings 后端使用，[LangChain](../../raw/toolkits-and-frameworks/use-bailian-in-langchain.md) 文档包含初始化示例与链式调用说明。  
+- 所有 [OpenAI 兼容接口](../concepts/openai-compatibility.md)均默认启用流式响应（`stream=true`），且支持 `response_format`（仅限 JSON Schema）等 OpenAI v1.0+ 特性，具体字段兼容性见 [OpenAI兼容-Chat](../../raw/toolkits-and-frameworks/compatibility-of-openai-with-dashscope.md)。
 
 ## 关键参数
 
-| 参数 | 说明 | 示例值 |
-|------|------|--------|
-| `base_url` | 必填，服务端点地址，**必须匹配 API Key 所在地域** | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` |
-| `model` | 必填，模型名称，需严格匹配支持列表 | `qwen4-max`, `qwen3-vl-plus`, `text-embedding-v4` |
-| `workspace_id` | 必填，业务空间 ID，从控制台获取，用于构造 `base_url` | `ws-abc123xyz` |
-| `purpose`（文件接口） | 必填，指定文件用途：`file-extract`（文档分析）、`batch`（批量任务）、`fine-tune`（调优） | `"file-extract"` |
-| `enable_thinking`（Batch） | 可选，控制思考模式开关（影响 token 计费），须与 `model` 同级传入 | `false` |
-| `dimensions`（Embedding） | 可选，仅 `text-embedding-v3/v4` 支持，指定向量维度 | `1024` |
+- `model`：必须指定，值为百炼平台模型 ID（如 `qwen-max`），不支持 OpenAI 模型名（如 `gpt-4o`）；该限制在 [OpenAI兼容-Chat](../../raw/toolkits-and-frameworks/compatibility-of-openai-with-dashscope.md) 中明确说明。  
+- `api_key`：使用百炼平台生成的 API Key（非 OpenAI Key），需通过请求头 `Authorization: Bearer <your-api-key>` 传递。  
+- `base_url`：应设为 `https://dashscope.aliyuncs.com/compatible-mode/v1`（注意路径末尾 `/v1`），此地址在 [OpenAI兼容-Responses](../../raw/toolkits-and-frameworks/compatibility-with-openai-responses-api.md) 中定义为唯一有效入口。  
+- `temperature`、`top_p` 等采样参数行为与 Qwen 原生 API 一致，但部分参数（如 `frequency_penalty`）暂不生效，详见 [OpenAI兼容-Chat](../../raw/toolkits-and-frameworks/compatibility-of-openai-with-dashscope.md)。
 
 ## 使用方式
 
-1. **配置环境**：安装对应 SDK（如 `pip install -U openai langchain_openai`），并将 `DASHSCOPE_API_KEY` 配置到环境变量；
-2. **初始化客户端**：设置 `base_url` 为对应地域的专属域名（强烈推荐使用 `{WorkspaceId}` 格式新域名，性能与稳定性更优），例如：
-   ```python
-   from openai import OpenAI
-   client = OpenAI(
-       api_key=os.getenv("DASHSCOPE_API_KEY"),
-       base_url="https://ws-xxx.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
-   )
-   ```
-3. **调用接口**：
-   - Chat：`client.chat.completions.create(model=..., messages=...)`
-   - Responses：`client.responses.create(model=..., input=...)`
-   - Embeddings：`client.embeddings.create(model=..., input=...)`
-   - Files：`client.files.create(file=..., purpose="file-extract")`
-   - Batch：`client.batches.create(input_file_id=..., endpoint="/v1/chat/completions", completion_window="24h")`
-   - Conversations：`client.conversations.create(items=[...])`
-4. **LangChain 集成**：推荐使用 `langchain_openai.ChatOpenAI`（兼容部分模型）或 `langchain_community.chat_models.tongyi.ChatTongyi`（支持全部模型）[在LangChain中使用阿里云百炼](../../raw/model-api-reference/toolkits-and-frameworks/use-bailian-in-langchain.md)。
+1. **HTTP 直连**：向 `base_url` 发送标准 OpenAI 格式 POST 请求（如 `curl -X POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions ...`）；  
+2. **SDK 调用**：使用官方 OpenAI Python SDK（≥1.0.0），仅需替换 `base_url` 和 `api_key`，无需修改代码结构；  
+3. **LangChain 集成**：初始化 `BailianChatModel(model='qwen-max', api_key='xxx')` 即可接入 Chain 或 Agent，[LangChain](../../raw/toolkits-and-frameworks/use-bailian-in-langchain.md) 提供完整配置示例；  
+4. **批量处理**：`batches` 接口支持异步提交 `.jsonl` 文件（每行一个 `/chat/completions` 请求），结果通过 `GET /batches/{id}` 获取，[OpenAI兼容-Batch（文件输入）](../../raw/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md) 描述了文件格式与状态轮询逻辑。
 
 ## 限制和注意事项
 
-- **地域绑定**：API Key 与 `base_url` 地域必须严格一致，跨地域调用返回 `invalid_api_key`（HTTP 401），而非权限错误 [OpenAI Chat接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/compatibility-of-openai-with-dashscope.md)。
-- **域名迁移**：旧域名 `dashscope.aliyuncs.com` 已逐步淘汰，新业务**必须使用 `{WorkspaceId}` 格式专属域名**，否则可能遭遇性能下降或未来不可用风险。
-- **文件配额**：文件上传服务总容量上限 100 GB，最多 10,000 个文件，无有效期限制，超限后上传失败 [OpenAI文件接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/openai-file-interface.md)。
-- **Batch 超时**：Batch Chat 单次请求最长等待 3600 秒（1 小时），超时断连；Batch File 任务最长执行窗口为 `completion_window`（最大 24 小时）。
-- **模型能力差异**：非阿里云直供模型（如三方 DeepSeek、Kimi）仅支持基础 Chat Completions，**不支持 Responses 内置工具、Conversations 会话管理等高级功能** [OpenAI Responses接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/compatibility-with-openai-responses-api.md)。
-- **流式响应**：Vision 接口的 `QVQ` 模型**仅支持[流式输出](../concepts/streaming-output.md)**，非流式调用将失败 [OpenAI Vision接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/qwen-vl-compatible-with-openai.md)。
+- **模型映射硬约束**：所有请求必须显式指定 `model` 参数，且仅接受百炼平台已发布的模型 ID；尝试传入 `gpt-4` 等非支持值将返回 400 错误，[OpenAI兼容-Chat](../../raw/toolkits-and-frameworks/compatibility-of-openai-with-dashscope.md) 明确列出可用模型列表。  
+- **Vision 接口特殊要求**：`qwen-vl` 的 OpenAI 兼容接口仅支持 base64 编码图像（不支持 URL），且单次请求最多 1 张图，该限制比原生 Qwen-VL API 更严格，详见 [OpenAI兼容-Vision](../../raw/toolkits-and-frameworks/qwen-vl-compatible-with-openai.md)。  
+- > **注意**：`conversations` 接口（用于多轮会话管理）在 [OpenAI兼容-Conversations](../../raw/toolkits-and-frameworks/openai-compatible-conversations.md) 中声明为“实验性功能”，其会话持久化机制与 `chat/completions` 的 `messages` 数组语义不完全等价，生产环境建议优先使用无状态 `messages` 方式维护上下文。  
+- **Embedding 维度固定**：`text-embedding-ada-002` 兼容接口实际返回 1024 维向量（对应 `qwen-embedding` 模型），而非 OpenAI 的 1536 维，调用方需适配维度检查逻辑，该差异在 [OpenAI兼容-Embedding](../../raw/toolkits-and-frameworks/embedding-interfaces-compatible-with-openai.md) 中注明。
 
 ## 来源文档
 
-- [OpenAI Chat接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/compatibility-of-openai-with-dashscope.md)
-- [OpenAI Responses接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/compatibility-with-openai-responses-api.md)
-- [OpenAI Vision接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/qwen-vl-compatible-with-openai.md)
-- [OpenAI文件接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/openai-file-interface.md)
-- [OpenAI Embedding接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/embedding-interfaces-compatible-with-openai.md)
-- [OpenAI兼容-Batch（文件输入）](../../raw/model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)
-- [OpenAI兼容-Batch Chat](../../raw/model-api-reference/toolkits-and-frameworks/openai-compatible-batch-chat.md)
-- [OpenAI Conversations接口兼容](../../raw/model-api-reference/toolkits-and-frameworks/openai-compatible-conversations.md)
-- [在LangChain中使用阿里云百炼](../../raw/model-api-reference/toolkits-and-frameworks/use-bailian-in-langchain.md)
+- [工具包/框架](../../raw/model-api-reference/toolkits-and-frameworks.md)
 
 

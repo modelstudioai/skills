@@ -1,4 +1,4 @@
-# 非实时语音识别（Fun-ASR-Flash）HarmonyOS SDK
+# Fun-ASR-Flash HarmonyOS SDK
 
 Fun-ASR-Flash非实时语音识别HarmonyOS SDK可将语音转换为文本。
 

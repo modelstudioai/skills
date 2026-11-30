@@ -42,7 +42,7 @@
 
 > **警告**
 >
-> [Batch调用](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)、[模型调优](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)、[模型部署](../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)、自定义模型（调优后模型、已部署模型）、PAI-DSW、OSS 存储及请求费用不支持用免费额度抵扣。
+> [Batch调用](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)、[模型调优](../model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)、[模型部署](../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)、自定义模型（调优后模型、已部署模型）、PAI-DSW、OSS 存储及请求费用不支持用免费额度抵扣。
 
 <a id="注意事项"></a>
 
@@ -436,7 +436,6 @@ ASR 类模型需在百炼控制台业务空间逐一开通权限后方可调用�
 -   qwen-vl-max-2025-04-02
 -   qwen-vl-max-2025-04-08
 -   qwen-vl-max-2025-08-13
--   qwen-vl-max-latest
 -   qwen-vl-ocr-1028
 -   qwen-vl-ocr-2025-04-13
 -   qwen-vl-ocr-2025-08-28
@@ -773,7 +772,7 @@ OAuth 认证提供独立的免费额度（每天 2000 次调用），与百炼�
 
 ### 使用 Token Plan 专属 API Key 调用图像/视频生成模型报 400 错误？
 
-图像/视频生成模型（如 wanx 系列、qwen-vl-max-latest 等多模态生成模型）不支持通过文本生成类 Base URL 直接调用。若使用 Token Plan 团队版专属 API Key 经文本 Base URL（`https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`）直接请求此类模型，将返回 HTTP 400 错误。
+图像/视频生成模型（如 wanx 系列 等多模态生成模型）不支持通过文本生成类 Base URL 直接调用。若使用 Token Plan 团队版专属 API Key 经文本 Base URL（`https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`）直接请求此类模型，将返回 HTTP 400 错误。
 
 解决方法：请通过百炼应用中的 Skill（技能）或扩展机制接入多模态生成模型，而非直接以文本对话方式调用。
 

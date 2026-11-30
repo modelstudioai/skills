@@ -53,7 +53,7 @@ curl -s -X POST "$AGENTSTUDIO_URL/memory_stores" \
   -d '{"name": "project-notes", "description": "Work handoff"}'
 ```
 
-返回 `memstore_` 前缀的记忆库 ID。完整参数见[创建 Memory Store API](../application-api-reference/managed-agents-api/memory-store-api/memory-store-create.md)。
+返回 `memstore_` 前缀的记忆库 ID。完整参数见[创建 Memory Store API](https://help.aliyun.com/zh/model-studio/memory-store-create)。
 
 <a id="2-写入初始笔记"></a>
 

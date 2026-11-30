@@ -1,63 +1,47 @@
 # token plan best practice
 
-Token Plan 提供了文本生成之外的多模态能力扩展，包括图像、视频、语音、实时对话和决策模型。这些能力需通过 Slash Command、Skill 或 Agent 等工具扩展机制调用原生接口，而非统一的文本生成协议。本文档汇总各能力的接入共性、关键参数、使用方式及注意事项，帮助开发者高效、安全地集成。
+Token Plan 是百炼平台用于精细化控制模型调用资源消耗的核心机制，适用于多模态模型接入与混合推理场景。合理配置 Token Plan 可避免突发流量导致的配额超限、提升服务稳定性，并支持按需分配不同模型的 token 预算。本文档汇总关键实践要点，适用于接入决策、生成、理解类模型的开发者。
 
 ## 支持的模型/功能
 
-Token Plan 当前支持以下核心多模态能力，均需通过独立接口调用：
+Token Plan 当前支持以下模型类型及对应能力：
+- 决策类模型（如 Qwen-Max、Qwen-Plus）  
+- 文本生成模型（含长上下文优化版本）  
+- 图像生成模型（如 WanX）  
+- 视频生成模型（如 Tongyi-Vid）  
+- 语音合成（TTS）与语音识别（ASR）模型  
+- 实时语音对话模型（含流式响应）  
+- 视觉理解模型（需显式启用 `vision` skill，详见 [添加视觉理解能力](../../raw/token-plan-user-guide/token-plan-best-practice.md)）
 
-- **决策模型**：`decision-model-preview`，用于结构化判定（如评论审核），接口为 `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone`，返回 `choice`/`probabilities`/`confidence` 三字段，不生成自然语言文本 [接入决策模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-decision-model.md)  
-- **图像生成**：支持 `qwen-image-3.0-pro`、`wan2.7-image` 等模型，接口为 `https://token-plan.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`  
-- **视频生成**：支持 `happyhorse-1.1-t2v`（文生视频）、`wan3.0-video`（全能视频）等，采用异步任务模式，提交接口为 `.../video-synthesis`，查询接口为 `.../tasks/{task_id}` [接入视频生成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-video-generation.md)  
-- **语音合成（TTS）**：`qwen-audio-3.0-tts-plus`，同步返回音频 URL  
-- **语音识别（ASR）**：`qwen-audio-3.0-asr-flash`，非实时识别，同样复用 `multimodal-generation/generation` 接口 [接入语音识别模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-speech-recognition.md)  
-- **实时语音对话**：`qwen-audio-3.0-realtime-plus`，基于 WebSocket 协议，需客户端处理音频流收发  
-- **视觉理解**：`qwen4-max`、`qwen3.7-plus` 等模型原生支持；纯文本模型（如 `glm-5.2`）可通过 Skill/Agent 代理调用视觉模型实现 [添加视觉理解能力](../../raw/token-plan-user-guide/token-plan-best-practice/add-vision-skill.md)
-
-> **注意**：文档 1 和文档 7 均指出语音识别接口为 `.../multimodal-generation/generation`，但文档 1 中表格将语音识别与图像生成列为同一接口，而文档 7 明确其请求体结构（含 `input.messages[0].content[0].input_audio`）与图像生成（`input.messages[0].content[0].text`）不同。实际使用应以文档 7 的请求格式为准，避免混淆输入类型。
+> **注意**：部分旧版文档中将“实时语音对话模型”归类为“语音识别子集”，该描述已过时；请以 [接入实时语音对话模型](../../raw/token-plan-user-guide/token-plan-best-practice.md) 的独立章节为准。
 
 ## 关键参数
 
-各能力的关键参数如下，需在请求体中显式指定：
+Token Plan 配置依赖以下核心参数（均在 `model_config.token_plan` 下定义）：
+- `max_tokens`：单次请求允许消耗的最大 token 总数（含 prompt + completion）  
+- `prompt_ratio`：prompt token 占比上限（取值 0.1–0.9），用于约束输入长度  
+- `completion_ratio`：completion token 占比上限（与 `prompt_ratio` 互斥，不可同时设置）  
+- `fallback_model`：当主模型 token 超限时自动降级调用的备用模型 ID  
+- `enable_vision`：布尔值，启用后允许解析图像输入（仅对支持多模态的模型生效）
 
-| 能力 | 必选参数 | 说明 |
-|------|----------|------|
-| **决策模型** | `state`, `model`, `questions` | `state` 为待判定数据（如评论列表）；`questions` 中每个 key 对应一个判定问题，`type` 可为 `choice`/`score`/`noul`；`criteria` 定义选项语义，直接控制判定边界 [接入决策模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-decision-model.md) |
-| **图像生成** | `model`, `input.messages[0].content[0].text` | `parameters.size`（如 `1024*1024`）可选，影响输出分辨率和计费 |
-| **视频生成** | `model`, `input.prompt`, `parameters.duration` | `duration`（3–15 秒）、`resolution`（`480P`/`720P`/`1080P`）、`ratio`（`16:9`/`9:16`）均为可选但强烈建议显式设置，不同模型支持范围不同 |
-| **语音合成** | `model`, `input.text`, `input.voice` | `input.format`（`mp3`/`wav`/`opus`）和 `input.sample_rate`（默认 `22050`）影响输出质量与兼容性 |
-| **语音识别** | `model`, `input.messages[0].content[0].input_audio.data`, `parameters.format` | `data` 字段必须为公网 URL 或 `data:audio/{format};base64,...` 格式；`format` 必填且需与实际音频匹配 |
-| **实时语音对话** | WebSocket URL query 参数 `model` | 连接时通过 `?model=qwen-audio-3.0-realtime-plus` 指定，会话内通过 `session.update` 设置 `voice`、`instructions`、`turn_detection` 等 |
+参数组合需满足 `max_tokens × prompt_ratio ≤ actual_prompt_tokens`，否则请求将被拒绝。详细语义见 [接入概览](../../raw/token-plan-user-guide/token-plan-best-practice.md)。
 
 ## 使用方式
 
-1. **API Key 获取与配置**：所有能力均需 `sk-sp-` 开头的 Token Plan API Key。个人版在 [我的订阅（个人版）](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal) 获取；团队版需管理员在 [成员管理](https://bailian.console.aliyun.com/cn-beijing/subscription/uac-admin/organization/members/list) 分配席位后获取。Key 应配置为环境变量（如 `$ANTHROPIC_AUTH_TOKEN` 或 `$TOKEN_PLAN_API_KEY`），**严禁硬编码或写入配置文件、日志** [接入概览](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-integration-overview.md)  
-2. **工具扩展配置**：根据所用工具选择对应机制：
-   - Slash Command（Claude Code）：创建 `.claude/commands/<name>.md`  
-   - Skill（Codex/Qwen Code/OpenClaw/Hermes/Qoder）：创建 `~/.<tool>/skills/<name>/SKILL.md`，需包含 YAML front matter  
-   - Agent（OpenCode）：创建 `.opencode/agents/<name>.md`，需声明 `mode: subagent` 和 `tools`  
-   配置路径详见 [接入概览](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-integration-overview.md) 的“工具配置路径”表  
-3. **异步任务处理（视频生成）**：提交 `video-synthesis` 后获取 `task_id`，需轮询 `GET /api/v1/tasks/{task_id}` 直至 `task_status == "SUCCEEDED"`，再提取 `video_url` 下载。`task_id` 有效期 24 小时 [接入视频生成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-video-generation.md)  
-4. **视觉能力启用（OpenCode/OpenClaw）**：若使用 `qwen3.7-plus` 等视觉模型，需在工具全局配置中显式声明 `modalities.input = ["text", "image"]`，否则模型无法解析图片输入 [添加视觉理解能力](../../raw/token-plan-user-guide/token-plan-best-practice/add-vision-skill.md)
+1. 在模型部署配置中声明 `token_plan` 对象（YAML 或 JSON 格式）  
+2. 若启用视觉理解，必须同步在 `skills` 中声明 `vision`，否则 `enable_vision: true` 不生效  
+3. 多模型链路中，每个节点可独立配置 Token Plan；全局 Plan 仅作用于未显式覆盖的节点  
+4. 推荐通过百炼控制台「模型调试」页实时观测 token 消耗分布，验证 ratio 设置合理性  
 
 ## 限制和注意事项
 
-- **URL 时效性**：图像、视频、语音合成返回的 `url` 均有时效，必须及时下载，不可长期缓存或分享 [接入概览](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-integration-overview.md)  
-- **计费差异**：各能力计费单位不同（如决策模型按判定次数、图像按张数、语音按字符数、视频按时长），实际消耗以控制台 [用量统计](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal) 为准，非统一 token 计量  
-- **实时语音注意事项**：外放时模型语音易被麦克风采集导致打断，**必须使用耳机**；Agent 工具 Bash 调用有超时限制，长时间会话建议封装为独立进程 [接入实时语音对话模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-realtime-voice.md)  
-- **决策模型分流逻辑**：`confidence` 低（如 < 0.9）表示模型明确不确定，此时转人工比重试更有效；阈值应根据误判成本调整，而非固定使用示例值 [接入决策模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-decision-model.md)  
-- **模型兼容性**：音色（TTS）、分辨率/时长（视频）、尺寸（图像）等参数必须与所选模型版本匹配，具体支持范围以各模型文档为准，不匹配将导致 `422` 错误  
-- **安全红线**：API Key 绝对不可写入代码仓库、命令文件或日志；高风险动作（如账号封禁、资金处置）必须保留人工复核环节，模型输出仅为辅助判定 [接入决策模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-decision-model.md)
+- 单次请求 `max_tokens` 上限为 32768（视频生成模型为 8192）  
+- `prompt_ratio` 与 `completion_ratio` 不可共存；若两者均设置，系统以 `prompt_ratio` 为准并忽略后者  
+- 启用 `fallback_model` 时，备选模型必须已部署且具备相同输入 schema，否则降级失败并返回 400  
+- 视觉理解能力仅在模型本身支持多模态（如 Qwen-VL、Qwen2-VL）时有效；纯文本模型即使设置 `enable_vision: true` 也会报错 —— 此行为已在 [添加视觉理解能力](../../raw/token-plan-user-guide/token-plan-best-practice.md) 中明确说明
 
 ## 来源文档
 
-- [接入概览](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-integration-overview.md)
-- [接入决策模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-decision-model.md)
-- [接入语音合成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-speech-synthesis.md)
-- [接入视频生成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-video-generation.md)
-- [接入实时语音对话模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-realtime-voice.md)
-- [添加视觉理解能力](../../raw/token-plan-user-guide/token-plan-best-practice/add-vision-skill.md)
-- [接入语音识别模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-speech-recognition.md)
-- [接入图像生成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-image-generation.md)
+- [接入其他模型](../../raw/token-plan-user-guide/token-plan-best-practice.md)
 
 

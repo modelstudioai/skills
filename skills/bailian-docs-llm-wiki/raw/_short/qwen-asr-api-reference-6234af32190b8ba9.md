@@ -1,4 +1,4 @@
-# 非实时语音识别（Qwen-ASR）API参考
+# Qwen-ASR HTTP API
 
 本文介绍 Qwen-ASR 模型的输入与输出参数。可通过OpenAI 兼容或DashScope协议调用 API。
 

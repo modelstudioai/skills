@@ -1,4 +1,4 @@
-# Paraformer 录音文件转写 C# SDK
+# Paraformer C# SDK
 
 通过 C# SDK 调用 Paraformer 转写音频文件并获取识别结果。
 

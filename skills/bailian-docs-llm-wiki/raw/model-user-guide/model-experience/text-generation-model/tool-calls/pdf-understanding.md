@@ -8,7 +8,7 @@ PDF理解功能使模型能够解析PDF文档中的文字与图片，通过 Chat
 
 ## 支持的模型
 
-qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.8-flash、qwen3.8-27b
+qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.8-flash、qwen3.8-27b、kimi-k3.1-pro
 
 qwen3.8-27b 仅支持在北京地域通过 Chat Completions 或 DashScope 调用 PDF 理解。
 

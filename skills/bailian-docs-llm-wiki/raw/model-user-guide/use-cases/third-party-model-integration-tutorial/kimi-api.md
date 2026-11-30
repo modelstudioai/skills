@@ -2536,7 +2536,7 @@ public class Main {
 
 | 模型 | [多轮对话](../../model-experience/text-generation-model/multi-round-conversation.md) | [深度思考](../../model-experience/text-generation-model/deep-thinking.md) | [Function Calling](../../model-experience/text-generation-model/tool-calls/qwen-function-calling.md#dd5a3dca390k9) | [结构化输出](../../model-experience/text-generation-model/qwen-structured-output.md) | [联网搜索](../../model-experience/text-generation-model/tool-calls/web-search.md) | [前缀续写](../../model-experience/text-generation-model/partial-mode.md) | [上下文缓存](../../model-experience/text-generation-model/context-cache.md) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| kimi-k3.1-pro | 支持 | 支持 | 支持 | 支持（JSON Mode） | 支持 | 不支持 | 支持（隐式缓存） |
+| kimi-k3.1-pro | 支持 | 支持 | 支持 | 支持（JSON Mode） | 支持 | 不支持 | 支持（隐式缓存、显式缓存） |
 | kimi-k3 | 支持 | 支持 | 支持 | 支持 | 支持（Responses API） | 支持 | 支持 |
 | kimi-k2.7-code | 支持 | 支持 | 支持 | 不支持 | 不支持 | 不支持 | 支持 |
 | kimi-k2.6 | 支持 | 支持 | 支持 | 不支持 | 不支持 | 不支持 | 支持 |

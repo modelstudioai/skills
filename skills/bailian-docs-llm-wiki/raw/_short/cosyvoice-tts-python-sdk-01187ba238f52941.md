@@ -1,4 +1,4 @@
-# 非实时语音合成CosyVoice Python SDK参考
+# CosyVoice Python SDK
 
 本文介绍非实时语音合成CosyVoice的Python SDK调用方法，支持非流式和流式两种调用模式。
 

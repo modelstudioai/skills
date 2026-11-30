@@ -35,7 +35,7 @@
 | `tool_approval_response` | 回应审批：收到 `tool_approval_request` 后，用 `batch_id` + `call_id` 引用该次调用并给出裁决（`allow` / `deny`）。该类型同时也是服务端下行事件（见上表） |
 | `interrupt` | 中断当前处理；用于结束当前整批待审批调用。在 `requires_action` 下发送纯 `interrupt` 会触发服务端为批次内尚未执行的调用（含已裁决未执行项）补发 `deny`（见 工具审批） |
 
-发送 `message` 事件触发智能体处理。完整参数详见[发送 Event API](../../../../application-api-reference/managed-agents-api/session-api/event-post.md)。
+发送 `message` 事件触发智能体处理。完整参数详见[发送 Event API](https://help.aliyun.com/zh/model-studio/event-post)。
 
 <a id="fig-code-group"></a>
 
@@ -119,7 +119,7 @@ curl "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio/ses
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
-详见 [Event List API](../../../../application-api-reference/managed-agents-api/session-api/event-list.md)。
+详见 [Event List API](https://help.aliyun.com/zh/model-studio/event-list)。
 
 建立事件流：
 
@@ -218,7 +218,7 @@ curl -N --no-buffer --get \
   --data-urlencode 'event_deltas[]=reasoning'
 ```
 
-开启后，被声明类型的事件先下发一帧 `type=event_start`（`event.id` 即最终完整 Message 的 `id`），随后按生成顺序下发若干 `type=event_delta` 增量帧（`message` 的新增片段在 `delta.content`，`reasoning` 的新增思考文本在 `delta.reasoning`），最后下发聚合后的完整 Message（`status: "completed"`）。客户端按 `event_id` + `delta.index` 顺序累加各增量片段，完整 Message 可用于校验。未声明的事件类型仍按单帧完整 Message 下发。完整帧结构与示例流见 [会话事件流（SSE）API](../../../../application-api-reference/managed-agents-api/session-api/event-sse-stream.md)。
+开启后，被声明类型的事件先下发一帧 `type=event_start`（`event.id` 即最终完整 Message 的 `id`），随后按生成顺序下发若干 `type=event_delta` 增量帧（`message` 的新增片段在 `delta.content`，`reasoning` 的新增思考文本在 `delta.reasoning`），最后下发聚合后的完整 Message（`status: "completed"`）。客户端按 `event_id` + `delta.index` 顺序累加各增量片段，完整 Message 可用于校验。未声明的事件类型仍按单帧完整 Message 下发。完整帧结构与示例流见 [会话事件流（SSE）API](https://help.aliyun.com/zh/model-studio/event-sse-stream)。
 
 <a id="工具审批"></a>
 
@@ -418,4 +418,4 @@ data: {"type":"session_status","content":[{"type":"data","data":{"session_status
 ## 下一步
 
 -   [管理会话](managed-agents-session-operations.md)：了解状态机与工具调用流程。
--   [事件流 (SSE) API](../../../../application-api-reference/managed-agents-api/session-api/event-sse-stream.md)：SSE 事件流 API 详细说明。
+-   [事件流 (SSE) API](https://help.aliyun.com/zh/model-studio/event-sse-stream)：SSE 事件流 API 详细说明。

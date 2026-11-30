@@ -251,9 +251,9 @@
     
 -   **退订 Token Plan 团队版**：在[Token Plan 控制台](https://bailian.console.aliyun.com/subscription/token-plan)的**我的订阅**页面按席位退订，未产生用量消耗的席位可退订，退款原路退回支付账户。如不再续费，请关闭自动续费。
     
--   **停止模型部署**：[下线](https://bailian.console.aliyun.com/model/deploy)已部署模型。不同计费方式在账单中对应的商品名称及后续操作如下：
+-   **停止模型部署**：[下线或删除](https://bailian.console.aliyun.com/model/deploy)已部署模型。不同计费方式在账单中对应的商品名称及后续操作如下：
     
-    -   **按 Token 调用计费（后付费）**：账单商品名称为**百炼大模型推理**。下线部署后不再产生该部署的调用费用；也可删除[API Key](https://bailian.console.aliyun.com/model/settings/api-key)防止意外调用。
+    -   **按 Token 调用计费（后付费）**：账单商品名称为**百炼大模型推理**。删除部署后不再产生该部署的调用费用；也可删除[API Key](https://bailian.console.aliyun.com/model/settings/api-key)防止意外调用。
     -   **按算力单元或模型单元计费（后付费）**：账单商品名称为**百炼模型单元（按量付费）**。下线部署后停止按时长计费。
     -   **按预置吞吐单元计费（后付费，按小时）**：账单商品名称为**百炼容量预留（后付费）**。下线部署后停止按小时计费。
     -   **按预置吞吐单元计费（预付费，按天）**：账单商品名称为**百炼容量预留（预付费）**。下线部署后，还需在[退订管理](https://billing-cost.console.aliyun.com/refund/refund)页面退订实例。退订时已使用部分按 1.2 倍系数结算（详见[退订说明](../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)），退回剩余金额。

@@ -1,42 +1,37 @@
 # changelog group
 
-`changelog group` 是百炼 CLI 工具中用于组织和追踪各功能模块版本演进的逻辑分组，聚焦于命令行能力的持续交付与兼容性保障。该分组不对应单一服务，而是通过语义化版本（如 `2.12.1`）聚合 CLI 客户端在精调、部署、语音、视频、AIGC 等垂直领域的增量变更。所有变更均经严格预检与服务端协同校验，确保本地命令行为与后端 API 语义一致。
+`changelog group` 是百炼 CLI 中按功能模块组织的版本变更归类机制，用于结构化呈现各能力域（如模型微调、MCP & Skill、视频生成等）在不同 CLI 版本中的新增、变更与修复。该分组不对应单一命令，而是贯穿所有 `bl <subcommand>` 的演进逻辑，帮助开发者快速定位影响自身集成的关键变更点。变更记录严格区分兼容性（如标注“不兼容变更，需调整现有用法”），并关联到具体能力文档以供深入查阅。
 
 ## 支持的模型/功能
 
-- **精调（Fine-tuning）**：支持文本精调（`bl finetune text`）、决策模型精调（`bl finetune decision`）、强化学习（`bl finetune rl`）和在线蒸馏（`bl finetune opd`）四类训练范式；新增 `bl finetune preset-datasets` 查询预置数据集，[原文标题](../../raw/cli/changelog-group/changelog.md) 中明确其返回字段为 `dataset_code`、`dataset_title`、`dataset_desc`。
-- **语音（Speech）**：覆盖音色管理（`bl speech voice`）、文字转语音（`bl speech synthesize`）、播客生成（`bl speech generate`）及语音识别；默认 TTS 模型已切换为 `qwen-audio-3.1-tts-flash`，[原文标题](../../raw/cli/changelog-group/changelog.md) 指出 CosyVoice 音色需显式指定 `--model cosyvoice-v3-flash`。
-- **视频（Video）**：提供口型驱动（`bl video retalk`）、风格迁移（`bl video style`）及通用编辑（`bl video edit`）能力；`bl video retalk` 仅在北京地域可用，且固定使用 `videoretalk` 模型，[原文标题](../../raw/cli/changelog-group/changelog.md) 明确标注此限制。
-- **其他核心能力**：包括模型路由（`bl deploy router`）、闲时容量（8 小时 PTU）、应用管理（`bl flow-agent`）、文档解析（`bl parsex`）、批量任务（`bl batch`）及知识库初始化（`bl knowledge init`）等。
+- **模型微调**：覆盖 SFT（`bl finetune text create`）、决策模型精调（`bl finetune decision create`）、强化学习（`bl finetune rl run`）和在线蒸馏（`bl finetune opd run`）全链路；支持动态训练选项查询（`bl finetune train-options`）与参数预检（`bl finetune params`）。详见 [模型微调](../../raw/cli/changelog-group/changelog.md)。
+- **MCP & Skill**：提供 MCP 服务生命周期管理（`bl mcp get/list/connect`）与 Skill 全生命周期操作（`bl skill search/list/add/update`），支持云端目录优先、本地注册信息透出及自动开通 MCP 服务（可能产生费用）。详见 [MCP & Skill · bl mcp get](../../raw/cli/changelog-group/changelog.md)。
+- **视频生成与编辑**：包含口型驱动（`bl video retalk`）、风格迁移（`bl video style`）及通用编辑（`bl video edit`）三类能力，当前仅限北京地域。详见 [视频生成与编辑](../../raw/cli/changelog-group/changelog.md)。
+- **语音合成与识别**：新增音色克隆与管理（`bl speech voice`）、播客生成（`bl speech generate`）、多模态翻译（`bl omni translate`）等；默认 TTS 模型已切换为 `qwen-audio-3.1-tts-flash`。详见 [语音合成与识别](../../raw/cli/changelog-group/changelog.md)。
 
 ## 关键参数
 
-- `--augmentation-types` / `--augmentation-ratio`：配对使用，启用数据增强；前者为小写数据集编码列表，后者为对应倍率（0.0–2.0），见 [原文标题](../../raw/cli/changelog-group/changelog.md)。
-- `--modality` / `--reasoning-mode`：适用于支持动态训练选项的模型，影响超参推荐与校验逻辑（如 `bl finetune text create` 和 `bl finetune params`）。
-- `--oss-region`：配合 `oss://<bucket>/<object key>` 类型数据集路径使用，默认 `cn-beijing`，原样下发至服务端。
-- `--biz-from <source>`：全局参数，所有命令均支持，用于声明业务来源以支撑 PV/UV 统计。
-- `--output text|json`：强制输出格式；`--output` 仅接受这两个值，其他取值将在执行前被拒绝（2.10.1 版本修复）。
+- `--dry-run`：广泛用于高风险操作（如 `bl mcp connect`、`bl finetune rl run`、`bl deploy router create`），预览执行效果而不实际提交，避免误操作。
+- `--source oss` / `--all`：用于 `bl skill list` 和 `bl skill update`，显式指定数据源或批量操作范围，解决 2.13.0 版本中默认行为变更带来的兼容性问题。
+- `--and-activate=false` / `--with-mcp false`：在 `bl mcp connect` 和 `bl skill add` 中跳过自动开通 MCP 服务，规避非预期计费。
+- `--modality` / `--reasoning-mode`：仅对配置了动态训练选项的模型生效，用于 `bl finetune text create`，需配合 `bl finetune train-options` 查询合法取值。
+- `--biz-from <source>`：全局参数（2.11.0 起），所有命令均支持，用于声明业务来源，便于后端按来源统计 PV/UV。
 
 ## 使用方式
 
-- 所有命令均以 `bl <subcommand>` 形式调用，例如：
-  ```bash
-  bl finetune text create --base-model qwen3.5 --datasets oss://my-bucket/data.jsonl --oss-region cn-shanghai
-  bl speech voice clone --name my-voice --audio ./ref.wav --target-model qwen-audio-3.1-tts-flash
-  bl deploy router create --name my-router --strategy COST_FIRST --candidates qwen3.5,qwen3.8
-  ```
-- 登录态影响参数预检：控制台登录后，`bl finetune params` 和 `bl finetune text create` 会自动补齐训练选项默认值并拦截非法组合；无登录态时降级为警告并透传服务端。
-- OSS 数据路径（`oss://...`）由服务端直接读取，不上传、不校验本地文件，跳过样本数预检，但需确保 Bucket 地域与 `--oss-region` 一致。
+- 变更按语义分组（如 “MCP & Skill”、“模型微调”），每组内按 `新增` / `变更` / `修复` 分类，条目末尾均附带指向能力文档的锚点链接。
+- 不兼容变更明确标注“（不兼容变更，需调整现有用法）”，例如 `bl mcp list` 在 2.14.0 中改用普通 API Key 并透出本地注册信息，旧脚本需适配认证方式与响应结构。
+- 所有命令变更均需结合对应能力文档验证行为细节，例如 `bl finetune rl run` 的沙箱网络限制与代理变量优先级规则，详见 [模型微调 · bl finetune rl run](../../raw/cli/changelog-group/changelog.md)。
 
 ## 限制和注意事项
 
-> **注意**：`bl app` 命令组（如 `bl app create`）已在 2.10.0 版本废弃，应改用 `bl flow-agent`，[原文标题](../../raw/cli/changelog-group/changelog.md) 明确提示“将在未来版本移除”，避免新项目依赖已弃用接口。
+> **注意**：`bl mcp list` 在 2.14.0 版本中结果包含本地 Agent 注册信息，但该行为依赖 CLI 运行时环境中的本地注册状态，若 Agent 未在当前终端会话中注册，则不会出现在列表中——这与控制台侧的全局 MCP 服务视图存在差异，不可用于一致性校验。
 
-- **地域限制**：`bl video retalk`、`bl video style`、`bl cmodel base-models/import` 等命令仅支持北京地域（`cn-beijing`）；跨地域调用将失败。
-- **模型绑定约束**：自定义音色克隆时指定的 `--target-model` 必须与后续 `bl speech synthesize` 的 `--model` 严格一致；Omni 音色仅支持 `clone`/`list`/`delete`，不支持 `update` 或 `preview`。
-- **闲时容量不可变**：8 小时闲时 PTU 实例创建后不可变配、续订、自动续费、释放或退订，到期自动失效，且仅在 UTC+8 22:00–24:00 售卖。
-- **RL/OPD 沙箱环境**：`bl finetune rl run` 和 `bl finetune opd run` 仅支持 macOS/Linux，依赖托管 Python 运行时；沙箱网络被阻断时会明确提示 `EPERM`/`EACCES` 等错误码，并引导配置代理。
-- **免费额度行为**：`bl usage freetier` 在模型列表未解析完成时，会标明“范围为全部模型且尚未解析”，而非误判为确定集合（2.10.1 修复）。
+> **注意**：`bl finetune train-options` 在 2.13.0 中对未知模型返回退出码 2（用法错误），而 2.11.2 版本描述为返回 `training_options: null`。此为明确的不兼容变更，旧脚本需将 `null` 响应处理逻辑替换为捕获非零退出码并解析 `status` 字段（值为 `unverified` 或 `not_configured`）。
+
+- 闲时容量（`--pricing-cycle Hour --duration 8`）仅在 UTC+8 22:00–24:00 售卖，且不可变配、续订、自动续费、释放或退订，到期自动失效。
+- `bl speech generate` 的参考音频仅支持本地 WAV/MP3/OGG Opus 文件或 `@voice1`…`@voice3` 占位符，不接受系统音色 ID 或已克隆音色 ID；使用默认北京 MaaS 端点时必须显式指定 Workspace ID。
+- `bl deploy router` 创建后立即进入 RUNNING 状态，`bl deploy delete` 允许直接删除 RUNNING 路由，无需先停机——但路由被删除后，所有指向该路由的流量将失败，需确保上游已切换。
 
 ## 来源文档
 

@@ -365,7 +365,7 @@ if __name__ == "__main__":
 
 > **说明**
 >
-> 如果您没有配置API-KEY为环境变量，需将$DASHSCOPE\_API\_KEY更换为您的API-KEY\*。\*
+> 如果您没有配置API-KEY为环境变量，需将$DASHSCOPE\_API\_KEY更换为您的API-KEY_。_
 
 <a id="非流式输出-2"></a>
 

@@ -194,4 +194,4 @@ Skill 管理是否收费？
 
 是否支持将自定义 Skill 共享给其他阿里云账号？
 
-自定义 Skill 仅在当前阿里云账号的当前业务空间内可见，暂不支持公开发布或跨账号共享。如需在其他阿里云账号使用，可通过[下载 Skill 包](../../../application-api-reference/managed-agents-api/skills-api/skill-version-download.md)接口导出 ZIP 文件，由其他阿里云账号上传创建。
+自定义 Skill 仅在当前阿里云账号的当前业务空间内可见，暂不支持公开发布或跨账号共享。如需在其他阿里云账号使用，可通过[下载 Skill 包](https://help.aliyun.com/zh/model-studio/skill-version-download)接口导出 ZIP 文件，由其他阿里云账号上传创建。

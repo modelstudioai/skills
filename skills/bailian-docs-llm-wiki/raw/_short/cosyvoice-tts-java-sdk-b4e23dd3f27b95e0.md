@@ -1,4 +1,4 @@
-# 非实时语音合成CosyVoice Java SDK参考
+# CosyVoice Java SDK
 
 本文介绍非实时语音合成CosyVoice的Java SDK调用方法，支持非流式和流式两种调用模式。
 

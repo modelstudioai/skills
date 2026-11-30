@@ -12,7 +12,7 @@
 
 > **说明**
 >
-> 计费方式在服务创建后无法更改。如需切换，必须下线已经部署的模型后再重新部署。
+> 计费方式在服务创建后无法更改。如需切换，必须先下线或删除已经部署的模型，再重新部署。
 
 <table><thead><tr><th></th><th colspan="2"><p><strong>模型单元</strong></p><p><strong>（自定义性能指标；资源隔离）</strong></p></th><th><p><strong>Token 用量</strong></p><p><strong>（调优后按量计费/效果验证）</strong></p></th></tr></thead><tbody><tr><td><p><strong>定义</strong></p></td><td colspan="2"><p>按使用时长与模型单元数量配置算力，资源独占的模型部署方式。</p></td><td><p>以每次调用产生的输入 Token 与输出 Token 作为用量计量依据的模型部署方式。</p></td></tr><tr><td><p><strong>优势</strong></p></td><td colspan="2"><ol><li><p>延迟/吞吐等<strong>性能指标可自定义</strong>。</p></li><li><p>支持设置自动续费。</p></li><li><p>支持 <a href="model-deployment-modes/dtu-model-deployment.md">PD 分离计算模式</a>。</p></li></ol></td><td><p><strong>不使用不计费</strong>。</p></td></tr><tr><td><p><strong>支持模型</strong></p></td><td colspan="2"><p>部分预置模型与所有调优后模型</p></td><td><p>部分经过 LoRA 调优后的模型</p></td></tr><tr><td><p><strong>使用场景</strong></p></td><td colspan="2"><ol><li><p>电商专属微调大模型（部署私有模型，大促时手动扩容）。</p></li><li><p>医药公司的分子筛选模型（需独占资源跑长时任务）。</p></li><li><p>自动驾驶仿真（需要进行长时间持续计算）。</p></li></ol></td><td><p>调优后模型效果验证</p></td></tr><tr><td><p><strong>计费图示</strong></p></td><td colspan="2"><p><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/6346770771/p1052921.png" alt="image"></p></td><td><p><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/6346770771/p1052922.png" alt="image"></p></td></tr><tr><td><p><strong>计费方式</strong></p></td><td colspan="2"><p>按使用时长和模型单元数量</p><p>随用随付、包月</p></td><td><p>按模型 Token 使用量</p><p>随用随付</p></td></tr><tr><td><p><strong>扩缩容方式</strong></p></td><td colspan="2"><p>自助增减模型单元数量</p></td><td><p>在控制台提交申请，等待人工审核。</p></td></tr><tr><td><p><strong>产品约束</strong></p></td><td colspan="2"><p>预付费购买后，若在首月内提前退订，日单价（≈ 月单价 / 30）将按 <strong>1.2</strong> 倍计费</p></td><td><ol><li><p>只支持部分高效微调（LoRA）后的模型。</p></li><li><p>一个月内不使用将自动释放。</p></li></ol></td></tr></tbody></table>
 
@@ -30,7 +30,7 @@ DTU 是模型单元(MU)的继任方案（计量粒度由单元数改为输入/�
 
 > **说明**
 >
-> 预置吞吐单元（PTU）的创建与管理现已支持在“吞吐预留”页面进行，支持叠加容量包等更完整的容量管理功能。详见[吞吐预留](../tpm-reservation.md)。
+> 预置吞吐单元（PTU）的创建与管理现已支持在“吞吐预留”页面进行，支持叠加容量包等更完整的容量管理功能。详见[吞吐预留](../tpm-reservation-index/tpm-reservation.md)。
 
 -   [独占算力部署](model-deployment-modes/dtu-model-deployment.md)
 -   [Token按量部署](model-deployment-modes/model-deployment-token.md)
@@ -51,7 +51,7 @@ DTU 是模型单元(MU)的继任方案（计量粒度由单元数改为输入/�
     
 3.  填写**服务名称**，完成**选择模型**与**计费方式**，其他配置保持默认，单击**确认**。
     
-    > 需先完成[模型调优](../../fine-tuning/fine-tune-text-generation-model/model-training-on-console.md)，方可部署大部分模型。
+    > 需先完成[模型调优](../../model-training/fine-tuning/fine-tune-text-generation-model/model-training-on-console.md)，方可部署大部分模型。
     
 4.  返回部署列表，部署状态变为**运行中**时，代表该模型已部署成功。
     
@@ -92,10 +92,10 @@ DTU 是模型单元(MU)的继任方案（计量粒度由单元数改为输入/�
 
 ## 部署服务下线
 
-前往[专属部署控制台](https://bailian.console.aliyun.com/cn-beijing/model/deploy)，找到要停止的部署服务，根据计费类型点击对应操作：
+前往[专属部署控制台](https://bailian.console.aliyun.com/cn-beijing/model/deploy)，找到要停止的部署服务，点击操作列的**更多**，根据计费方式选择对应操作：
 
--   模型单元预付费：点击**下线**并确认。
--   后付费：点击**删除**并确认。
+-   模型单元计费：点击**下线**或**删除**并确认。
+-   Token 调用计费（后付费）：点击**删除**并确认。
 
 操作完成后将不再产生计费。
 
@@ -129,4 +129,4 @@ DTU 是模型单元(MU)的继任方案（计量粒度由单元数改为输入/�
 
 1.  使用需要的计费方式部署新的资源。
 2.  切换 API 并测试服务可用性。
-3.  下线释放原有资源。
+3.  下线或删除原有部署，释放原有资源。

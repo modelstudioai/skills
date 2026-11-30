@@ -1,4 +1,4 @@
-# Paraformer非实时语音识别HTTP API
+# Paraformer HTTP API
 
 本文介绍Paraformer非实时语音识别HTTP API的参数和接口细节。
 

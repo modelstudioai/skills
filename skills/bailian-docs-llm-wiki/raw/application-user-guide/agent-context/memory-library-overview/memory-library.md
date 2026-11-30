@@ -91,6 +91,6 @@
 -   [核心概念](overview/concepts.md)
 -   [集成方式概览](integration-overview.md)
 -   [长期记忆 API](long-term-memory-2-0.md)
--   [长期记忆 API 参考](../../../application-api-reference/long-term-memory-new/long-term-memory-api-reference.md)
+-   [长期记忆 API 参考](https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference)
 -   [计费说明](../../agent-billing/billing-f23f20af1adb6c6b.md)
 -   [常见问题](integration-overview/faq.md)

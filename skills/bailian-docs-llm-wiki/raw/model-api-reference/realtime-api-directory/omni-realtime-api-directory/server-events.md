@@ -393,7 +393,7 @@ VAD检测阈值。
 
 `repetition_penalty`float
 
-控制模型生成时，连续序列中的重复度\*。\*
+控制模型生成时，连续序列中的重复度_。_
 
 `presence_penalty`float
 
