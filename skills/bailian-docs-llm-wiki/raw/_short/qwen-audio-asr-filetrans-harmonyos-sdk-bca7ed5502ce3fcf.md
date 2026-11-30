@@ -1,4 +1,4 @@
-# Qwen-Audio-ASR-Filetrans非实时语音识别HarmonyOS SDK
+# Qwen-Audio-ASR-Filetrans HarmonyOS SDK
 
 使用Qwen-Audio-ASR-Filetrans非实时语音识别HarmonyOS SDK将音视频文件转换为文本。
 

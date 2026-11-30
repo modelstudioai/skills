@@ -166,7 +166,7 @@ curl -s -X POST "$AGENTSTUDIO_URL/agents" \
 
 #### 创建会话时通过 `mcp_configs` 传入真实值
 
-在 `POST /sessions` 请求体顶层添加 `mcp_configs`，与 `agent`、`environment_id` 并列（字段定义见[创建 Session API](../application-api-reference/managed-agents-api/session-api/session-create.md)）：
+在 `POST /sessions` 请求体顶层添加 `mcp_configs`，与 `agent`、`environment_id` 并列（字段定义见[创建 Session API](https://help.aliyun.com/zh/model-studio/session-create)）：
 
 <a id="code-block-4"></a>
 

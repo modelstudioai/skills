@@ -129,7 +129,7 @@ OSS 托管方案允许客户把文档的处理结果落到**客户自己名下�
 
 ### 提交&查询解析任务 `/parse/submit` 、`/parse/result`
 
-​调用前请确保已获取 API Key，详见[提交解析任务](../../../../application-api-reference/api-overview/document-parsing/parse-submit.md)、[查询解析任务](../../../../application-api-reference/api-overview/document-parsing/parse-result.md)。
+​调用前请确保已获取 API Key，详见[提交解析任务](https://help.aliyun.com/zh/model-studio/parse/parse-submit)、[查询解析任务](https://help.aliyun.com/zh/model-studio/parse/parse-result)。
 
 字段说明（`output.oss_config`）：
 
@@ -145,7 +145,7 @@ OSS 托管方案允许客户把文档的处理结果落到**客户自己名下�
 
 ### 抽取任务 `/extract/submit` 与 `/extract/result`
 
-​调用前请确保已获取 API Key，详见[提交解析任务](../../../../application-api-reference/api-overview/field-extraction/extract-submit.md)、[查询解析任务](../../../../application-api-reference/api-overview/field-extraction/extract-result.md)。
+​调用前请确保已获取 API Key，详见[提交解析任务](https://help.aliyun.com/zh/model-studio/parse/extract-submit)、[查询解析任务](https://help.aliyun.com/zh/model-studio/parse/extract-result)。
 
 字段说明（`output.oss_config`）：
 

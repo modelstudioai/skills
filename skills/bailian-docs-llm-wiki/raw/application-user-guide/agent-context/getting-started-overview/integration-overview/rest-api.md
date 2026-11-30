@@ -143,6 +143,6 @@ Content-Type: application/json
 
 ## 相关参考
 
--   [API 概览](../../../../application-api-reference/api-overview.md)：查看认证、Base URL 占位约定、公开业务路径和异步调用流程。
--   [错误码](../../../../application-api-reference/api-overview/errors.md)：根据 HTTP 状态和错误码决定处理方式。
+-   [API 概览](https://help.aliyun.com/zh/model-studio/parse/api-overview)：查看认证、Base URL 占位约定、公开业务路径和异步调用流程。
+-   [错误码](https://help.aliyun.com/zh/model-studio/parse/errors)：根据 HTTP 状态和错误码决定处理方式。
 -   [任务与用量](../settings-configurations/usage.md)：了解公开 REST 任务状态，以及控制台“任务记录”和用量界面。

@@ -1,4 +1,4 @@
-# Paraformer非实时语音识别Python SDK
+# Paraformer Python SDK
 
 本文介绍Paraformer非实时语音识别Python SDK的参数和接口细节。
 

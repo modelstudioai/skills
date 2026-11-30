@@ -137,7 +137,7 @@
 
 ### 初始化上下文
 
-先按 [API 快速开始](../../../../application-api-reference/managed-agents-api/managed-agents-quickstart.md#h-qs-prereq) 获取 API Key、工作空间 ID，设置 `DASHSCOPE_API_KEY` 和 `AGENTSTUDIO_URL`。原始 Endpoint 形式为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio`，将 `{workspace_id}` 替换为实际工作空间 ID。curl 需要 `jq`；示例使用 Python SDK 1.27.7 或 Java SDK 2.23.2（`Map.of` 需要 JDK 9+），安装方法见 [API 快速开始](../../../../application-api-reference/managed-agents-api/managed-agents-quickstart.md#h-qs-install)。
+先按 [API 快速开始](https://help.aliyun.com/zh/model-studio/managed-agents-quickstart#h-qs-prereq) 获取 API Key、工作空间 ID，设置 `DASHSCOPE_API_KEY` 和 `AGENTSTUDIO_URL`。原始 Endpoint 形式为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio`，将 `{workspace_id}` 替换为实际工作空间 ID。curl 需要 `jq`；示例使用 Python SDK 1.27.7 或 Java SDK 2.23.2（`Map.of` 需要 JDK 9+），安装方法见 [API 快速开始](https://help.aliyun.com/zh/model-studio/managed-agents-quickstart#h-qs-install)。
 
 按以下阶段组合对应语言的片段，不把第 1–4 节一次性放入同一个程序：
 
@@ -145,7 +145,7 @@
 2.  **创建会话**：重新执行共享导入与客户端初始化，仅运行第 3 节，从环境变量 `AGENT_ID`、`ENV_ID` 绑定已有资源，保存打印的实际 `SESSION_ID`。
 3.  **文件与调用**：先按第 4 节将 `sales.csv` 上传并挂载到这个 `SESSION_ID`；再重新执行共享初始化，仅运行第 4 节的订阅与发送片段，从环境变量读取同一个 `SESSION_ID`。无需重新创建资源。
 
-Python：每阶段仅用对应片段替换下方 `pass`，每行增加四个空格。官方 `Client` 上下文退出时关闭 HTTP 客户端；新进程不会保留前一阶段的 `agent`、`env` 或 `session` 对象。Java：将 [API 示例](../../../../application-api-reference/managed-agents-api/managed-agents-quickstart.md#h-qs-example) 的 `ManagedAgentQuickstart.java` 与下方 `ManagedAgentConsoleQuickstart.java` 放在一起，每阶段仅将对应 Java 片段插入 `main` 的注释位置，只运行控制台扩展类，不运行 API 类的资源创建入口。第 3 阶段复用公共 `runTurn`：响应头确认后发送，接收 SSE、输出文本、判断停止原因并关闭订阅；保留 120000 毫秒的业务事件等待检查，心跳不重置，同时限制 socket 无数据等待。阻塞行读取不保证精确的 120 秒墙钟截止，完整心跳行上的检查会在到期后停止，详见该 API 示例。
+Python：每阶段仅用对应片段替换下方 `pass`，每行增加四个空格。官方 `Client` 上下文退出时关闭 HTTP 客户端；新进程不会保留前一阶段的 `agent`、`env` 或 `session` 对象。Java：将 [API 示例](https://help.aliyun.com/zh/model-studio/managed-agents-quickstart#h-qs-example) 的 `ManagedAgentQuickstart.java` 与下方 `ManagedAgentConsoleQuickstart.java` 放在一起，每阶段仅将对应 Java 片段插入 `main` 的注释位置，只运行控制台扩展类，不运行 API 类的资源创建入口。第 3 阶段复用公共 `runTurn`：响应头确认后发送，接收 SSE、输出文本、判断停止原因并关闭订阅；保留 120000 毫秒的业务事件等待检查，心跳不重置，同时限制 socket 无数据等待。阻塞行读取不保证精确的 120 秒墙钟截止，完整心跳行上的检查会在到期后停止，详见该 API 示例。
 
 <a id="fig-code-group"></a>
 
@@ -222,7 +222,7 @@ public class ManagedAgentConsoleQuickstart {
 
 ### 1\. 通过 API 配置智能体
 
-指定名称、模型和工具（详见[创建 Agent API](../../../../application-api-reference/managed-agents-api/agent-api/agent-create.md)）。此数据分析示例使用 `data-analyst` 和 `qwen3.8-max`，与控制台模板值不同。
+指定名称、模型和工具（详见[创建 Agent API](https://help.aliyun.com/zh/model-studio/agent-create)）。此数据分析示例使用 `data-analyst` 和 `qwen3.8-max`，与控制台模板值不同。
 
 <a id="fig-code-group-2"></a>
 
@@ -306,7 +306,7 @@ System.out.println(agent.getVersion());  // 1
 
 ### 2\. 通过 API 配置运行环境
 
-指定沙箱类型与预装包（详见[创建 Environment API](../../../../application-api-reference/managed-agents-api/environment-api/environment-create.md)）。本例安装 `apt: ffmpeg`、`pip: pandas, numpy, matplotlib`，并设置 `networking.type=unrestricted`。
+指定沙箱类型与预装包（详见[创建 Environment API](https://help.aliyun.com/zh/model-studio/environment-create)）。本例安装 `apt: ffmpeg`、`pip: pandas, numpy, matplotlib`，并设置 `networking.type=unrestricted`。
 
 <a id="fig-code-group-3"></a>
 
@@ -388,7 +388,7 @@ System.out.println(env.getId());
 
 ### 3\. 通过 API 确认会话配置
 
-绑定前两节返回的智能体与环境 ID（详见[创建 Session API](../../../../application-api-reference/managed-agents-api/session-api/session-create.md)）。`agent_xxx`、`env_xxx`、`sesn_xxx` 表示实际返回的 ID，不是可互换的固定值。
+绑定前两节返回的智能体与环境 ID（详见[创建 Session API](https://help.aliyun.com/zh/model-studio/session-create)）。`agent_xxx`、`env_xxx`、`sesn_xxx` 表示实际返回的 ID，不是可互换的固定值。
 
 Python、Java 的第 2 阶段启动前，在启动进程的终端导出保存的 ID，将下方占位值替换为第 1 阶段打印的实际值，并重新执行共享导入与客户端初始化。新终端还需设置相同的 API Key 和 Endpoint。curl 在原终端继续时保留已有 `AGENT_ID`、`ENV_ID`，不要用占位值覆盖它们。
 
@@ -462,7 +462,7 @@ export SESSION_ID="sesn_xxx"
 
 **发送分析任务前**，先上传 `sales.csv`，待审核状态为 `available` 后挂载到此 Session。挂载路径填写 `/sales.csv`，服务端自动加上 `/mnt/session/uploads` 前缀，智能体实际访问 `/mnt/session/uploads/sales.csv`。可使用控制台**上传文件**，或按[文件上传与挂载](../managed-agents-context/managed-agents-file.md)操作。上方创建 Session 的代码不会上传或挂载本地文件，添加文件时保持同一 Session ID。
 
-先订阅 [SSE 事件流](../../../../application-api-reference/managed-agents-api/session-api/event-sse-stream.md)，再[发送 Event](../../../../application-api-reference/managed-agents-api/session-api/event-post.md)。SSE 不回放历史，断线恢复见[客户端流式接收与恢复](../../../../_short/managed-agents-client-streaming-8369920f0c45ea8c.md)。
+先订阅 [SSE 事件流](https://help.aliyun.com/zh/model-studio/event-sse-stream)，再[发送 Event](https://help.aliyun.com/zh/model-studio/event-post)。SSE 不回放历史，断线恢复见[客户端流式接收与恢复](../../../../_short/managed-agents-client-streaming-8369920f0c45ea8c.md)。
 
 curl：在**终端 A** 执行以下订阅。在此新终端中设置相同的 API Key、Endpoint，并复制第 3 节打印的实际 `SESSION_ID`。保持连接运行，确认 2xx 响应与 `Content-Type: text/event-stream` 后，再在**终端 B** 提交任务，不使用固定延时判断连接就绪。
 
@@ -596,4 +596,4 @@ ManagedAgentQuickstart.runTurn(client, System.getenv("SESSION_ID"),
 
 ](../managed-agents-environment/managed-agents-cloud-hosting.md)
 
-业务代码集成见[概览](../../../../application-api-reference/managed-agents-api/managed-agents-api-overview.md)与 [API 快速开始](../../../../application-api-reference/managed-agents-api/managed-agents-quickstart.md)。
+业务代码集成见[概览](https://help.aliyun.com/zh/model-studio/managed-agents-api-overview)与 [API 快速开始](https://help.aliyun.com/zh/model-studio/managed-agents-quickstart)。

@@ -1,4 +1,4 @@
-# Paraformer Ruby SDK（录音文件转写）
+# Paraformer Ruby SDK
 
 使用 Ruby SDK 调用 Paraformer，将可访问的录音文件 URL 提交给异步转写接口。
 

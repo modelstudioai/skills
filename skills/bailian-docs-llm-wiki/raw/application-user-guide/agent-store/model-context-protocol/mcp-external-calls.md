@@ -11,7 +11,7 @@
 
 > **重要**
 >
-> 需要通过 API 管理 MCP 服务时，可使用 [MCP API](../../../application-api-reference/overview-1e06e5e20b81f10d.md) 查询、创建、开通、启停服务和调用工具。
+> 需要通过 API 管理 MCP 服务时，可使用 [MCP API](https://help.aliyun.com/zh/model-studio/mcp-api/overview) 查询、创建、开通、启停服务和调用工具。
 
 <a id="开通-mcp-服务"></a>
 

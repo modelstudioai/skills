@@ -25,7 +25,7 @@ export AGENTSTUDIO_URL="https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/
 export DASHSCOPE_API_KEY="sk-xxxxxxxx"
 ```
 
-鉴权方式与 Base URL 的获取详见 [概览](../application-api-reference/managed-agents-api/managed-agents-api-overview.md)。随着流程推进，还会陆续导出 `AGENT_ID`、`ENV_ID`、`SESSION_ID`、`FILE_ID`。
+鉴权方式与 Base URL 的获取详见 [概览](https://help.aliyun.com/zh/model-studio/managed-agents-api-overview)。随着流程推进，还会陆续导出 `AGENT_ID`、`ENV_ID`、`SESSION_ID`、`FILE_ID`。
 
 <a id="三个资源概念"></a>
 

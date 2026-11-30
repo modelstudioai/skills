@@ -1,6 +1,6 @@
 # 限流
 
-百炼模型限流规则与各模型限流额度。主流生成模型采用动态限流（软限流），TPM 限流值随百炼月消费档位按月调整，实际可用 TPM 不低于限流值；其余模型与地域为静态限流，超出限制时请求被拒绝，通常在一分钟内自动恢复。限流按主账号维度计算，RAM 子账号、业务空间和 API Key 调用量合并。
+百炼模型限流规则与各模型限流额度。主流生成模型采用动态限流（软限流），TPM 限流值随百炼月消费档位按月调整；其余模型与地域为静态限流，超出限制时请求被拒绝，通常在一分钟内自动恢复。限流按主账号维度计算，RAM 子账号、业务空间和 API Key 调用量合并。
 
 <a id="限流规则"></a>
 
@@ -10,7 +10,7 @@
 
 -   **账号级别限流**：限流按主账号维度计算，账号下所有RAM子账号、业务空间和API Key 的调用量合并计算。
 -   **模型独立限流**：不同模型限流额度相互独立，具体参见下方表格。
--   **限流形态**：主流生成模型（如 qwen3.8-max、qwen3.8-flash、deepseek-v4-pro-0813、kimi-k3 等）采用**动态限流**，TPM 限流值随百炼月消费档位按月动态调整，实际可用 TPM 不低于限流值，详见[动态限流](#dynamic-rate-limiting)；其余模型与地域采用**静态限流**，规则详见[静态限流规则](#static-rate-limit-rules)。
+-   **限流形态**：主流生成模型（如 qwen3.8-max、qwen3.8-flash、deepseek-v4-pro-0813、kimi-k3 等）采用**动态限流**，TPM 限流值随百炼月消费档位按月动态调整，详见[动态限流](#dynamic-rate-limiting)；其余模型与地域采用**静态限流**，规则详见[静态限流规则](#static-rate-limit-rules)。
 
 <a id="动态限流"></a>
 
@@ -26,8 +26,8 @@
 
 百炼对部分模型采用动态限流机制，核心要点如下：
 
--   **限流值**：按用户在百炼的月消费额度分档确定，作为吞吐的保证基线，每月调整。
--   **软限流**：当调用量达到限流值时，若平台仍有剩余资源，则不会触发限流，因此**实际可用 TPM** 不低于限流值；调用时观察到的实际限流值可能高于该限流值，属预期行为。
+-   **限流值**：按用户在百炼的月消费额度分档确定，作为常态下可预期的吞吐水平，每月调整。
+-   **软限流**：动态限流为软限流，达到限流值后请求不会立即被拒绝——平台资源充裕时，实际可用 TPM 可超出限流值；调用时观察到的实际限流值可能高于该限流值，属预期行为。
 -   **限流粒度**：按账号 + 模型，主账号下所有 RAM 子账号、业务空间、API Key 的调用量合并计入该账号对该模型的 TPM 配额，共享同一限额。
 -   **业务空间**：可为模型单独设置限流值，未单独设置的业务空间共享账号级配额。
 -   **报错表现**：当平台资源不足时，百炼会保护性地拒绝部分请求并返回 429 错误（报错信息为 Too many requests.）。这类报错表征的是平台侧资源状况，并非用户侧调用量问题；服务本身正常运行，被拒绝的请求未交付、不计费，稍后重试即可。
@@ -656,7 +656,7 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 美国（弗吉尼亚）
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>kimi-k3</p><p><a href="model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md">kimi-k3.1-pro</a></p></td><td><p>全球</p></td><td><p>15,000</p></td><td><p>1,200,000</p></td></tr><tr><td><p><a href="model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md">kimi-k3.1-pro</a></p></td><td><p>美国</p></td><td colspan="2"><p>限流值以所选业务空间的实际配置为准。</p></td></tr><tr><td><p>kimi-k3</p></td><td><p>国际</p></td><td><p>10,000</p></td><td><p>1,200,000</p></td></tr><tr><td><p>kimi-k2.7-code</p></td><td><p>全球</p></td><td><p>500</p></td><td><p>1,000,000</p></td></tr><tr><td><p>kimi-k2.5</p></td><td><p>全球</p></td><td><p>500</p></td><td><p>1,000,000</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>kimi-k3</p><p><a href="model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md">kimi-k3.1-pro</a></p></td><td><p>全球</p></td><td><p>15,000</p></td><td><p>1,200,000</p></td></tr><tr><td><p>kimi-k3</p></td><td><p>国际</p></td><td><p>10,000</p></td><td><p>1,200,000</p></td></tr><tr><td><p>kimi-k2.7-code</p></td><td><p>全球</p></td><td><p>500</p></td><td><p>1,000,000</p></td></tr><tr><td><p>kimi-k2.5</p></td><td><p>全球</p></td><td><p>500</p></td><td><p>1,000,000</p></td></tr></tbody></table>
 
 <a id="德国-法兰克福-9"></a>
 

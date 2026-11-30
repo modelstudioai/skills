@@ -8,7 +8,7 @@
 
 ## 会话（Session）
 
-会话是智能体的一次运行实例，承载多轮消息、工具调用与状态变更。控制台**新建会话**用于调试；生产环境通过 API 创建与驱动，详见 [Session API](../../../../application-api-reference/managed-agents-api/session-api.md)。
+会话是智能体的一次运行实例，承载多轮消息、工具调用与状态变更。控制台**新建会话**用于调试；生产环境通过 API 创建与驱动，详见 [Session API](https://help.aliyun.com/zh/model-studio/session-api)。
 
 <a id="新建会话"></a>
 
@@ -18,7 +18,7 @@
 
 在智能体详情页点击**新建会话**，绑定运行环境（必选）后进入会话页面。创建时服务端快照当时的智能体配置，后续编辑智能体不影响已有会话。
 
-通过 API 创建会话时，需绑定智能体与运行环境，服务端自动快照当前智能体配置。完整参数与响应字段详见[创建 Session API](../../../../application-api-reference/managed-agents-api/session-api/session-create.md)。
+通过 API 创建会话时，需绑定智能体与运行环境，服务端自动快照当前智能体配置。完整参数与响应字段详见[创建 Session API](https://help.aliyun.com/zh/model-studio/session-create)。
 
 绑定的环境配置了预装包时，需等待预热完成，准备中的环境无法创建会话，详见[环境预热](../managed-agents-environment/managed-agents-cloud-hosting.md#h-env-warmup)。
 
@@ -90,7 +90,7 @@ System.out.println(session.getId() + " " + session.getStatus());
 
 创建会话时可开启沙箱持久化，保留沙箱的工作文件和环境修改，默认关闭。适合任务除最终产物外还有较多中间文件的场景。
 
-在控制台**新建会话**页面的**配置**区域，打开**沙箱持久化**并设置**快照保留时长**（默认 3 天，支持 1–30 天）。通过 API 创建会话时，在请求体中传入 `sandbox`：`enable_snapshot` 控制是否开启，`snapshot_persistent_seconds` 指定单份快照的保留时间（单位秒，`172800` 表示 2 天）。完整字段见[创建 Session API](../../../../application-api-reference/managed-agents-api/session-api/session-create.md#h-sc-req)。
+在控制台**新建会话**页面的**配置**区域，打开**沙箱持久化**并设置**快照保留时长**（默认 3 天，支持 1–30 天）。通过 API 创建会话时，在请求体中传入 `sandbox`：`enable_snapshot` 控制是否开启，`snapshot_persistent_seconds` 指定单份快照的保留时间（单位秒，`172800` 表示 2 天）。完整字段见[创建 Session API](https://help.aliyun.com/zh/model-studio/session-create#h-sc-req)。
 
 保留、释放与保存范围见[管理会话](managed-agents-session-operations.md#h-sandbox-persistence)。
 
@@ -106,7 +106,7 @@ System.out.println(session.getId() + " " + session.getStatus());
 >
 > 会话级配置目前仅支持通过 API 设置；控制台创建的会话为只读快照，在会话页面的**智能体**标签页查看。
 
-覆盖语义与完整字段见[创建 Session API](../../../../application-api-reference/managed-agents-api/session-api/session-create.md)；会话创建后可继续修改，见[管理会话](managed-agents-session-operations.md)。
+覆盖语义与完整字段见[创建 Session API](https://help.aliyun.com/zh/model-studio/session-create)；会话创建后可继续修改，见[管理会话](managed-agents-session-operations.md)。
 
 <a id="会话页面布局"></a>
 
@@ -125,7 +125,7 @@ System.out.println(session.getId() + " " + session.getStatus());
 
 ### 挂载资源
 
-在会话页面的**资源**区上传或挂载已有文件，智能体在工具调用中按 `mount_path` 读写。详见[文件上传与挂载](../managed-agents-context/managed-agents-file.md)。运行时也可通过 API 动态挂载、查询与卸载文件资源，详见 [Session API](../../../../application-api-reference/managed-agents-api/session-api.md)。
+在会话页面的**资源**区上传或挂载已有文件，智能体在工具调用中按 `mount_path` 读写。详见[文件上传与挂载](../managed-agents-context/managed-agents-file.md)。运行时也可通过 API 动态挂载、查询与卸载文件资源，详见 [Session API](https://help.aliyun.com/zh/model-studio/session-api)。
 
 记忆库在创建会话时于**资源**区点击 **+** 挂载。可以选择内置记忆或百炼记忆库（需先开通百炼记忆服务），并配置记忆库、实体 ID（百炼记忆）、权限与挂载信息（说明或描述）；创建后不可新增、卸载或修改。具体配置与限制详见[记忆库](../managed-agents-context/managed-agents-memory-store.md)。
 
@@ -150,4 +150,4 @@ System.out.println(session.getId() + " " + session.getStatus());
 
 -   [管理会话](managed-agents-session-operations.md)：了解状态机、工具调用流程与归档删除。
 -   [会话事件流（SSE）](managed-agents-event-stream.md)：了解全部事件类型与 SSE 订阅。
--   [Session API](../../../../application-api-reference/managed-agents-api/session-api.md)：用 API 创建会话、发消息、订阅事件流。
+-   [Session API](https://help.aliyun.com/zh/model-studio/session-api)：用 API 创建会话、发消息、订阅事件流。

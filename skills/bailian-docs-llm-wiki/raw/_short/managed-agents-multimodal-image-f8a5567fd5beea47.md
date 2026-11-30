@@ -128,6 +128,6 @@ curl -s "$AGENTSTUDIO_URL/files/$FILE_ID" \
 
 ## 下一步
 
--   [发送 Event API](../application-api-reference/managed-agents-api/session-api/event-post.md)：多模态内容块的完整字段与响应结构。
+-   [发送 Event API](https://help.aliyun.com/zh/model-studio/event-post)：多模态内容块的完整字段与响应结构。
 -   [入门：搭一个数据分析 Agent](managed-agents-data-analysis-2249e7a887786f0b.md)：文件上传、挂载与工具读取的完整链路。
 -   [Agent 定义](../application-user-guide/agent-development/managed-agents/managed-agents-agent/managed-agents-agent-definition.md)：模型 ID 与 `enable_thinking` 等配置字段。

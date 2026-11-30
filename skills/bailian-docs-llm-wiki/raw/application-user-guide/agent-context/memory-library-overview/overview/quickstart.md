@@ -275,4 +275,4 @@ asyncio.run(search_memory_example())
 
 
 
-](../../../../application-api-reference/long-term-memory-new/fragments-overview/search-memory.md)
+](https://help.aliyun.com/zh/model-studio/memory/search-memory)

@@ -1,4 +1,4 @@
-# 定制热词Python SDK参考
+# 定制热词 Python SDK
 
 通过Python SDK管理定制热词列表，包括client.audio.vocabularies资源的方法说明与示例代码。
 

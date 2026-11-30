@@ -1,61 +1,87 @@
 # model training
 
-模型训练是百炼平台的核心能力之一，涵盖训练数据准备、模型微调、模型导入与管理等完整生命周期。本文档面向开发者，系统梳理当前平台支持的训练模型类型、关键参数配置、控制台操作方式，以及地域、格式、权限等方面的限制与注意事项。
+模型训练是百炼平台的核心能力之一，支持通过监督微调（SFT）、直接偏好优化（DPO）、持续预训练（CPT）、强化学习（RL）及OPD蒸馏等多种方式，对文本生成、多模态（视觉理解/图生图/图生视频）、语音合成等模型进行定制化能力增强。所有训练任务均需在华北2（北京）地域执行，且依赖高质量数据集与明确的训练目标。
 
 ## 支持的模型与功能
 
-百炼平台支持两类模型接入训练流程：  
-- **调优模型**：在平台内完成监督微调（SFT）、直接偏好优化（DPO）或持续预训练（CPT）的模型，支持千问3、千问2.5系列及对应多模态版本（如千问3-VL），详见[我的模型](../../raw/model-user-guide/model-training/my-model-center.md)；  
-- **导入模型**：从OSS导入的LoRA或全参微调模型，仅限华北2（北京）地域，且需满足rank（8/16/32/64）、词汇表一致性、chat_template未修改、视觉模型VIT冻结等硬性约束 [原文标题](../../raw/model-user-guide/model-training/my-model-center.md)。  
+百炼支持多类模型的训练与调优：
+- **文本生成模型**：Qwen3系列（如 `qwen3.8-27b`、`qwen3.6-flash-2026-04-16`）支持SFT全参/高效训练、CPT全参训练；DPO仅限北京地域，且部分新模型暂不支持（如 `qwen3.7-plus-2026-05-26` 仅支持SFT）[原文标题](../../raw/model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)。
+- **多模态模型**：万相（`wan2.7-image-pro`、`wan2.7-i2v`）和千问VL支持SFT-LoRA高效微调，覆盖文生图、图生图、图生视频（首帧/首尾帧）等场景[原文标题](../../raw/model-user-guide/model-training/fine-tuning/wan-image-generation-finetune-guide.md)。
+- **语音合成模型**：`qwen-audio-3.0-tts-flash` 和 `cosyvoice-v3-flash` 支持SFT高效微调，但仅限北京地域，且需商务邀测开通[原文标题](../../raw/model-user-guide/model-training/fine-tuning/fine-tune-speech-synthesis-model/fine-tune-qwen-audio-tts.md)。
+- **决策模型**：`decision-model-preview-2026-09-24` 支持专属业务规则微调，输出分类/评分/是非判断，计费限时优惠。
+- **强化学习（RL）与OPD蒸馏**：需联系商务经理开通，支持自定义Rollout/Reward函数，适用于工具调用、数学推理等复杂策略优化场景。
 
-训练数据来源支持三类：  
-- 手动上传的SFT-文本生成训练集（ChatML格式）；  
-- 通过[日志回流](../../raw/model-user-guide/model-training/model-data-overview/model-log-backflow.md)从SLS推理日志生成的结构化训练集（支持SFT/DPO/CPT）；  
-- 经[数据清洗或增强](../../raw/model-user-guide/model-training/model-data-overview/data-processing.md)处理后的高质量训练集。  
-> **注意**：文档1明确指出数据清洗/增强**暂不支持SFT-图片理解训练集和DPO-文本生成训练集**，但文档3的日志回流功能明确支持DPO训练方式。二者存在覆盖范围矛盾，实际使用中DPO训练集应优先通过日志回流创建，而非数据流处理。
+> **注意**：文档5中表格显示 `qwen3.7-plus-2026-05-26` 不支持CPT，但文档7的流程图及文字描述将CPT列为可选前置步骤，存在逻辑矛盾。实际以模型支持矩阵为准，该模型当前仅支持SFT。
 
 ## 关键参数
 
-| 参数类别 | 参数名 | 说明 | 约束 |
-|----------|--------|------|------|
-| **数据格式** | 训练集格式 | 必须为ChatML格式的JSONL文件，每行一个`{"messages": [...]}`对象 | 不支持其他格式（如纯文本、Alpaca等）；[SFT-ChatML格式示例.jsonl](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241014/utjdbx/SFT-ChatML%E6%A0%BC%E5%BC%8F%E7%A4%BA%E4%BE%8B.jsonl) |
-| **数据规模** | 最小样本量 | 构建有效SFT训练集通常需≥1000条样本 | 样本过少将显著降低微调效果 [原文标题](../../raw/model-user-guide/model-training/model-data-overview/data-processing.md) |
-| **日志回流** | 单次上限 | 每次日志回流任务最多处理10万条日志 | 可多次回流至同一数据集不同版本以突破总量限制 [原文标题](../../raw/model-user-guide/model-training/model-data-overview/model-log-backflow.md) |
-| **LoRA导入** | rank值 | LoRA适配器权重的rank必须为8、16、32或64之一，且所有层保持一致 | rank不合规将导致校验失败（错误码`AvailableModelFileNotFound`） |
+训练任务的关键配置包括：
+- **训练方式**：SFT（指令微调）、DPO（偏好对齐）、CPT（领域知识注入）、RL（奖励驱动）、OPD（教师逐token蒸馏）。推荐递进顺序为 `CPT（可选）→ SFT → DPO（可选）→ RL/OPD（可选）` [原文标题](../../raw/model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-on-console.md)。
+- **数据量要求**：SFT建议上千条样本；DPO建议上百条；CPT需至少5000万Token；RL训练数据无固定下限，但需覆盖足够多样的策略轨迹。
+- **地域与存储限制**：DPO、CPT、OSS导入、云存储挂载、日志回流（除新加坡外）均**仅支持北京地域**；评测集不支持OSS导入；训练集类型创建后不可变更。
+- **超参数差异**：图像/视频模型微调中，万相按`max_steps`控制训练步数，千问按`n_epochs`控制轮数，二者超参含义不同。
 
 ## 使用方式
 
-1. **准备训练数据**：  
-   - 上传原始训练集至[数据管理](https://bailian.console.aliyun.com/cn-beijing/model/data) → **数据集** Tab → **创建数据集**；  
-   - 或通过[日志回流](../../raw/model-user-guide/model-training/model-data-overview/model-log-backflow.md)自动构建（需先开通SLS审计日志与推理日志）；  
-   - 或对已有训练集执行[数据清洗或增强](../../raw/model-user-guide/model-training/model-data-overview/data-processing.md)，需在**数据流** Tab搭建清洗→增强流水线（注意：API暂不可用，仅支持控制台操作）。  
-
-2. **启动模型训练**：  
-   - 进入[模型调优](https://bailian.console.aliyun.com/model/tuning)页面，选择训练集、基础模型、训练方式（SFT/DPO/CPT）及超参后提交任务；  
-   - 训练完成后模型自动进入[我的模型](https://bailian.console.aliyun.com/model/custom)列表，状态为“创建成功”。  
-
-3. **管理已训练模型**：  
-   - 在“我的模型”页面可执行部署、删除操作；  
-   - **增量训练**仅对平台内调优模型开放，OSS导入模型不支持此功能；  
-   - 部署后调用需使用业务空间专属API-KEY，且**仅支持DashScope协议，不支持OpenAI兼容方式** [原文标题](../../raw/model-user-guide/model-training/my-model-center.md)。
+训练任务可通过控制台或API两种方式发起：
+- **控制台**：进入[模型调优](https://bailian.console.aliyun.com/cn-beijing/model/tuning)页面，点击“创建训练任务”，选择训练方式（SFT/DPO/CPT/RL/OPD），配置基础信息（任务名、优先级）、模型、数据集、超参（如学习率、batch size）后提交。
+- **API/命令行**：使用DashScope SDK或HTTP API上传数据文件（单文件≤300MB），再调用`AgenticRL().run()`等方法提交任务。API方式**仅支持按Token计费，不支持训练单元预付费/后付费** [原文标题](../../raw/model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/fine-tuning-api-guide.md)。
+- **数据准备**：训练集需提前在[数据管理](https://bailian.console.aliyun.com/cn-beijing/model/data)中创建并发布，支持本地上传、OSS导入（需Bucket标签`bailian-datahub-access=read`）、日志回流、API上传四种方式；日志回流支持SFT/DPO/CPT，但单次上限10万条，且需先授权SLS服务角色。
 
 ## 限制和注意事项
 
-- **地域限制**：数据清洗/增强、日志回流、模型导入均**仅限华北2（北京）地域**；新加坡仅支持日志回流，不支持模型导入（文档2中新加坡模型列表为空）；  
-- **格式强约束**：所有训练集必须为ChatML格式JSONL；非文本类数据（法律文件、医学记录、方言、用户评论等）**不建议**进行数据清洗/增强 [原文标题](../../raw/model-user-guide/model-training/model-data-overview/data-processing.md)；  
-- **权限与授权**：  
-  - OSS导入需为主账号或具备`ram:CreateServiceLinkedRole`权限的子账号完成服务关联角色授权；  
-  - 日志回流需分别授权`AliyunServiceRoleForSFMAccessSLS`（SLS访问）、`AliyunServiceRoleForAccessCusOss`与`AliyunServiceRoleForSFMDataHubOSSImport`（OSS挂载时）；  
-- **版本与存储**：  
-  - 数据清洗/增强、日志回流均生成**新版本**，不覆盖原数据集；  
-  - OSS挂载的数据集**不支持“新增版本”操作**，追加数据必须通过“导入数据”页完成；  
-- > **注意**：文档1声明“阿里云百炼目前暂未提供可用的API进行数据处理”，而文档3、4均未提及API支持状态。当前所有数据流、日志回流、模型导入操作均**仅限控制台**，无公开API可用。
+- **地域强约束**：绝大多数训练能力（DPO/CPT/OSS导入/日志回流/数据清洗/模型压缩）**仅限华北2（北京）地域**，其他地域控制台不显示对应入口。
+- **数据集不可变性**：数据集类型（训练集/评测集）、场景（文本生成/视觉理解等）创建后不可修改；切换类型会清空已上传文件。
+- **版本与编辑限制**：已发布数据集版本不可编辑；仅历史草稿版本可删除或在线编辑；训练任务提交后不可修改参数。
+- **安全与合规**：SFT是强化模型安全合规能力的有效手段，能将安全对齐目标写入参数，使模型主动拒绝高危请求并提供正面引导，优于纯Prompt工程或后处理过滤[原文标题](../../raw/_short/enhance-the-security-compliance-of-large-models-20037a5f23c7138a.md)。
+- **模型压缩限制**：压缩仅支持百炼平台微调产出的自定义模型，压缩后模型不可继续微调或二次压缩，且仅北京地域可用。
+- **评测集特殊限制**：多模态评测任务（视觉理解/文生图/图生视频）**仅支持人工评估维度**，大模型评估与规则评估暂不开放。
 
 ## 来源文档
 
-- [数据清洗或增强](../../raw/model-user-guide/model-training/model-data-overview/data-processing.md)
-- [我的模型](../../raw/model-user-guide/model-training/my-model-center.md)
-- [日志回流](../../raw/model-user-guide/model-training/model-data-overview/model-log-backflow.md)
+- [训练集与评测集](../../raw/model-user-guide/model-training/model-data-overview/training-set-and-evaluation-set.md)
 - [数据管理](../../raw/model-user-guide/model-training/model-data-overview.md)
+- [模型调优](../../raw/model-user-guide/model-training/fine-tuning.md)
+- [千问模型调优](../../raw/model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model.md)
+- [模型调优简介](../../raw/model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)
+- [调优数据上传规则](../../raw/_short/text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md)
+- [在控制台进行模型调优](../../raw/model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-on-console.md)
+- [使用 API 或命令行进行模型调优](../../raw/model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/fine-tuning-api-guide.md)
+- [0 代码强化大模型安全合规能力](../../raw/_short/enhance-the-security-compliance-of-large-models-20037a5f23c7138a.md)
+- [微调图像生成模型](../../raw/model-user-guide/model-training/fine-tuning/wan-image-generation-finetune-guide.md)
+- [微调视频生成模型](../../raw/model-user-guide/model-training/fine-tuning/wan-video-generation-finetune-guide.md)
+- [语音合成模型调优](../../raw/model-user-guide/model-training/fine-tuning/fine-tune-speech-synthesis-model.md)
+- [Qwen-Audio-TTS模型调优](../../raw/model-user-guide/model-training/fine-tuning/fine-tune-speech-synthesis-model/fine-tune-qwen-audio-tts.md)
+- [日志回流](../../raw/model-user-guide/model-training/model-data-overview/model-log-backflow.md)
+- [强化学习训练概述](../../raw/model-user-guide/model-training/fine-tuning/rl-overview/rl-training-overview.md)
+- [强化学习](../../raw/model-user-guide/model-training/fine-tuning/rl-overview.md)
+- [强化学习提交前自检](../../raw/model-user-guide/model-training/fine-tuning/rl-overview/rl-pre-submission-checklist.md)
+- [强化学习开发指南](../../raw/model-user-guide/model-training/fine-tuning/rl-overview/rl-function-development-guide.md)
+- [强化学习的可观测配置与指标参考](../../raw/model-user-guide/model-training/fine-tuning/rl-overview/observable-configuration-for-reinforcement-learning.md)
+- [强化学习训练配置 — 提交与配置](../../raw/model-user-guide/model-training/fine-tuning/rl-overview/rl-training-config-monitoring.md)
+- [OPD 蒸馏训练](../../raw/model-user-guide/model-training/fine-tuning/opd-overview.md)
+- [OPD 蒸馏训练概述](../../raw/model-user-guide/model-training/fine-tuning/opd-overview/opd-training-overview.md)
+- [Model OPD 开发](../../raw/model-user-guide/model-training/fine-tuning/opd-overview/opd-model-development-guide.md)
+- [Agentic OPD 开发](../../raw/model-user-guide/model-training/fine-tuning/opd-overview/opd-agentic-development-guide.md)
+- [OPD 蒸馏训练配置](../../raw/model-user-guide/model-training/fine-tuning/opd-overview/opd-training-config.md)
+- [OPD 蒸馏训练可观测配置与指标参考](../../raw/model-user-guide/model-training/fine-tuning/opd-overview/opd-observable-config.md)
+- [模型评测](../../raw/model-user-guide/model-training/model-evaluation-introduction.md)
+- [决策模型微调最佳实践](../../raw/model-user-guide/model-training/fine-tuning/decision-model-tuning-guide.md)
+- [模型评测](../../raw/model-user-guide/model-training/model-evaluation-introduction/model-evaluation-overview.md)
+- [评测任务](../../raw/model-user-guide/model-training/model-evaluation-introduction/evaluation-task-introduction.md)
+- [创建自定义评测任务](../../raw/_short/create-custom-evaluation-task-ae5244ae7d5f81fe.md)
+- [创建基线评测任务](../../raw/_short/create-baseline-evaluation-task-644af05297696563.md)
+- [人工标注评测](../../raw/_short/evaluation-manual-annotation-d9499dc8f91f52e8.md)
+- [CosyVoice模型调优](../../raw/_short/fine-tune-speech-synthesis-model-by-api-961a082a0e1a5d8b.md)
+- [排行榜](../../raw/model-user-guide/model-training/model-evaluation-introduction/evaluation-task-introduction/evaluation-leaderboard.md)
+- [评测维度](../../raw/_short/evaluation-metrics-e2db7de73abf0cc7.md)
+- [大模型评估](../../raw/_short/evaluation-dimension-llm-0e79ce833f170957.md)
+- [规则评估](../../raw/_short/evaluation-dimension-rule-d98afe2913f0935b.md)
+- [人工评估](../../raw/_short/evaluation-dimension-manual-f3bd8ee18da624b1.md)
+- [查看评测结果](../../raw/_short/view-evaluation-results-57262b43138e3408.md)
+- [我的模型](../../raw/model-user-guide/model-training/my-model-center.md)
+- [模型压缩](../../raw/model-user-guide/model-training/model-compression-introduction.md)
+- [评测维度](../../raw/model-user-guide/model-training/model-evaluation-introduction/evaluation-dimension-introduction.md)
+- [数据清洗或增强](../../raw/model-user-guide/model-training/model-data-overview/data-processing.md)
 
 

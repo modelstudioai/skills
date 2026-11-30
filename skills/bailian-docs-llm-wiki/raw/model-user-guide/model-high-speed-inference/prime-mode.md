@@ -12,7 +12,6 @@ Prime 模式具备以下关键特性：
 
 -   **高速输出**：TPS 提升至标准 API 的 1.5~2 倍；适用于 AI 编程助手、Agent 多步推理、实时对话等对输出速度敏感的场景。
 -   **按 token 计费**：计费逻辑与标准 API 一致，按输入与输出 token 计费。
--   **特殊限流**：调用量达到限流值时，若平台仍有剩余资源，则不会触发限流，因此**实际可用 TPS** 不低于限流值。
 
 调用时将 model 参数指定为[支持的模型](prime-mode.md#prime-models-h2)的 model ID 即可开启，无需额外参数。接入域名格式为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`，其中 `{workspace_id}`可在[业务空间管理](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)页面切换到对应地域后查看。
 
@@ -51,7 +50,7 @@ curl -X POST https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><p><strong>文本生成模型</strong></p></th><th colspan="3"><p><strong>模型计费（每百万Token）</strong></p></th></tr><tr><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>缓存命中</strong></p></th></tr></thead><tbody><tr><td><p>glm-5.3-prime</p></td><td><p>¥16</p></td><td><p>¥56</p></td><td><p>¥4</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>¥16</p></td><td><p>¥56</p></td><td><p>¥4</p></td></tr><tr><td colspan="4"></td></tr><tr><td rowspan="2"><p><strong>视频生成模型</strong></p></td><td colspan="3"><p><strong>模型计费（元/秒）</strong></p></td></tr><tr><td><p><strong>480P</strong></p></td><td><p><strong>720P</strong></p></td><td><p><strong>1080P</strong></p></td></tr><tr><td><p>wan3.0-video-prime</p></td><td><p>0.45元/秒</p></td><td><p>0.9元/秒</p></td><td><p>1.8元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><p><strong>文本生成模型</strong></p></th><th colspan="3"><p><strong>模型计费（每百万Token）</strong></p></th></tr><tr><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>缓存命中</strong></p></th></tr></thead><tbody><tr><td><p>glm-5.3-prime</p></td><td><p>¥16</p></td><td><p>¥56</p></td><td><p>¥4</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>¥16</p></td><td><p>¥56</p></td><td><p>¥4</p></td></tr><tr><td colspan="4"></td></tr><tr><td><p>kimi-k3.1-pro-prime</p></td><td><p>¥26</p></td><td><p>¥136</p></td><td><p>¥1.3</p></td></tr><tr><td colspan="4"></td></tr><tr><td rowspan="2"><p><strong>视频生成模型</strong></p></td><td colspan="3"><p><strong>模型计费（元/秒）</strong></p></td></tr><tr><td><p><strong>480P</strong></p></td><td><p><strong>720P</strong></p></td><td><p><strong>1080P</strong></p></td></tr><tr><td><p>wan3.0-video-prime</p></td><td><p>0.45元/秒</p></td><td><p>0.9元/秒</p></td><td><p>1.8元/秒</p></td></tr></tbody></table>
 
 <a id="新加坡"></a>
 
@@ -59,7 +58,7 @@ curl -X POST https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode
 
 #### 新加坡
 
-<table><thead><tr><th rowspan="2"><p><strong>文本生成模型</strong></p></th><th colspan="3"><p><strong>模型计费（每百万Token）</strong></p></th></tr><tr><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>缓存命中</strong></p></th></tr></thead><tbody><tr><td><p>glm-5.3-prime</p></td><td><p>¥20.42</p></td><td><p>¥64.17</p></td><td><p>¥4.08</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>¥20.984</p></td><td><p>¥65.948</p></td><td><p>¥4.196</p></td></tr><tr><td colspan="4"></td></tr><tr><td rowspan="2"><p><strong>视频生成模型</strong></p></td><td colspan="3"><p><strong>模型计费（元/秒）</strong></p></td></tr><tr><td><p><strong>480P</strong></p></td><td><p><strong>720P</strong></p></td><td><p><strong>1080P</strong></p></td></tr><tr><td><p>wan3.0-video-prime</p></td><td><p>0.496元/秒</p></td><td><p>1.02元/秒</p></td><td><p>2.04元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><p><strong>文本生成模型</strong></p></th><th colspan="3"><p><strong>模型计费（每百万Token）</strong></p></th></tr><tr><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>缓存命中</strong></p></th></tr></thead><tbody><tr><td><p>glm-5.3-prime</p></td><td><p>¥20.42</p></td><td><p>¥64.17</p></td><td><p>¥4.08</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>¥20.984</p></td><td><p>¥65.948</p></td><td><p>¥4.196</p></td></tr><tr><td colspan="4"></td></tr><tr><td><p>kimi-k3.1-pro-prime</p></td><td><p>¥29.167</p></td><td><p>¥145.833</p></td><td><p>¥1.458</p></td></tr><tr><td colspan="4"></td></tr><tr><td rowspan="2"><p><strong>视频生成模型</strong></p></td><td colspan="3"><p><strong>模型计费（元/秒）</strong></p></td></tr><tr><td><p><strong>480P</strong></p></td><td><p><strong>720P</strong></p></td><td><p><strong>1080P</strong></p></td></tr><tr><td><p>wan3.0-video-prime</p></td><td><p>0.496元/秒</p></td><td><p>1.02元/秒</p></td><td><p>2.04元/秒</p></td></tr></tbody></table>
 
 <a id="使用示例"></a>
 

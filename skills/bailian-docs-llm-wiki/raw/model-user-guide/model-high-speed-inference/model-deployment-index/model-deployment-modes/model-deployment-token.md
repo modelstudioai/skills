@@ -12,7 +12,7 @@
 
 > **说明**
 >
-> 计费方式在服务创建后无法更改。如需切换，必须下线已部署模型后重新部署，详见[模型部署简介](../model-deployment-introduction.md)。
+> 计费方式在服务创建后无法更改。如需切换，必须先下线或删除已部署模型再重新部署，详见[模型部署简介](../model-deployment-introduction.md)。
 
 <a id="计费规则"></a>
 
@@ -82,4 +82,4 @@ Token 按量部署仅支持 LoRA 微调模型，API 创建时 `plan` 取值为 `
 
 如何切换到其他计费方式？
 
-只能下线原有资源，再通过需要的计费方式创建新资源。详见[模型部署简介](../model-deployment-introduction.md)。
+只能下线或删除原有资源，再通过需要的计费方式创建新资源。详见[模型部署简介](../model-deployment-introduction.md)。

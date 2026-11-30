@@ -1,4 +1,4 @@
-# Fun-ASR非实时语音识别iOS SDK
+# Fun-ASR iOS SDK
 
 本文档提供了Fun-ASR非实时语音识别iOS SDK的详细使用指南，帮助您将语音转换为文本。
 

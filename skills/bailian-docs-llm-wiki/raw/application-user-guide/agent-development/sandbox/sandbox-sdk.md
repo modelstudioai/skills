@@ -167,7 +167,7 @@ sbx.kill()
 
 > **说明**
 >
-> 模版管理没有稳定的 SDK 对象方法，需通过 raw HTTP 调用管控面接口，详见 [Sandbox API - 模版管理](../../../application-api-reference/sandbox-api/sandbox-api-overview.md)。实例生命周期与数据面操作使用上述 SDK 方法即可。
+> 模版管理没有稳定的 SDK 对象方法，需通过 raw HTTP 调用管控面接口，详见 [Sandbox API - 模版管理](https://help.aliyun.com/zh/model-studio/sandbox-api-overview)。实例生命周期与数据面操作使用上述 SDK 方法即可。
 
 <a id="下一步"></a>
 
@@ -175,5 +175,5 @@ sbx.kill()
 
 ## 下一步
 
--   [Sandbox API](../../../application-api-reference/sandbox-api/sandbox-api-overview.md)：兼容 E2B 协议的 REST API 与模版管理
+-   [Sandbox API](https://help.aliyun.com/zh/model-studio/sandbox-api-overview)：兼容 E2B 协议的 REST API 与模版管理
 -   [模版管理](sandbox-templates.md)：配置镜像、资源规格与生命周期

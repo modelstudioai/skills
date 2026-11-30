@@ -6,6 +6,26 @@
 
 ## 2026年
 
+<a id="announcement-118907"></a>
+
+<a id="2026-11-28"></a>
+
+### 2026-11-28
+
+产品调整
+
+**[百炼decision-model-preview模型下线通知](https://www.aliyun.com/notice/118907)**
+
+<a id="announcement-118861"></a>
+
+<a id="2026-11-27"></a>
+
+### 2026-11-27
+
+升级
+
+**[2026年12月百炼MCP广场MCP服务升级通知](https://www.aliyun.com/notice/118861)**
+
 <a id="announcement-118887"></a>
 
 <a id="2026-11-25"></a>

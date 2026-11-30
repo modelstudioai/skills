@@ -127,5 +127,5 @@ requests.get("https://api.example.com/v1/data",
 
 ## 下一步
 
--   [发起会话](../../../../application-api-reference/managed-agents-api/session-api/session-create.md)：创建会话时绑定密钥库。
+-   [发起会话](https://help.aliyun.com/zh/model-studio/session-create)：创建会话时绑定密钥库。
 -   [定义 Agent](../managed-agents-agent/managed-agents-agent-definition.md)：在智能体上挂载需要鉴权的 MCP 服务或技能。

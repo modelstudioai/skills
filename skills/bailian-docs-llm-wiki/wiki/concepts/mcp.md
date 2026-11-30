@@ -1,38 +1,50 @@
-# 模型上下文协议
+# 模型上下文协议（MCP）
 
-模型上下文协议（Model Context Protocol，简称 MCP）是百炼平台定义的标准化接口规范，用于声明式描述大模型如何安全、可靠地调用外部工具与服务。它抽象了工具发现、参数校验、执行调用与结果解析的全过程，使模型无需硬编码集成逻辑，即可动态感知并使用注册在 [agent store](../guides/agent-store.md) 中的能力。
+模型上下文协议（Model Context Protocol，简称 MCP）是百炼平台定义的标准化工具接入协议，用于将外部能力（如搜索、地图、数据库、API 服务等）安全、可扩展地注入大模型推理上下文，使模型能在生成过程中动态调用真实世界能力。MCP 不是模型自身能力，而是平台级的**工具通信契约**——它规定了工具如何被发现、声明、调用与响应，确保模型、智能体运行时与外部服务之间语义一致、传输可靠、权限可控。
 
 ## 在百炼平台的不同场景中，这个概念如何使用
 
-- **MCP 服务管理（`/api/v1/mcp/servers`）**：开发者通过该 API 创建、启停、调用自定义或官方 MCP 服务。每个 MCP 实例需指定 `mcp_type`（如 `HTTP`/`SSE`/`OPENAPI`/`STDIO`）和对应 `mcp_config`，平台据此生成符合协议语义的工具调用链路。
-- **Agent 编排与运行时**：在 Agent YAML 配置中，通过 `tools: [{type: "mcp", name: "shell"}]` 声明所需 MCP 工具；运行时平台自动解析工具元信息（如 `inputSchema`）、注入认证凭据，并按协议约定发起调用（如 HTTP POST 或 SSE 流式请求）。
-- **Agent Store 注册中心**：MCP Server 必须提供符合 [MCP v0.3 规范](https://modelcontextprotocol.org) 的 `/.well-known/mcp.json` 描述文件（通过 HTTPS 访问），Store 将自动探测、验证其工具列表与能力契约，完成元数据注册与发现。
-- **工具推荐与智能编排**：当用户输入自然语言指令（如“把当前目录下所有 .log 文件压缩成 zip”），平台基于 MCP 描述中的 `description` 和 `inputSchema`，结合语义匹配算法，从已注册 MCP 工具中推荐最适配的 `tool_name` 并构造参数。
+MCP 是百炼 Agent 能力体系的核心基础设施，其使用严格绑定于具体运行载体，**不可独立调用或直连模型 API**：
+
+- **在智能体（Agent）中**：  
+  - Managed Agent 和 Flow Agent 均支持在配置界面添加 MCP 服务（最多 5 个）；添加后，模型在推理中自动识别任务意图，按需触发对应 MCP 工具，无需修改提示词或编写调用逻辑。  
+  - Sandbox 模式下，开发者可通过 `bailian.tool_call(tool_name, parameters)` 显式发起 MCP 调用，参数自动序列化并路由至已注册的 MCP 服务端点。
+
+- **在工作流（Flow Agent）中**：  
+  - 使用「MCP 节点」作为流程图中的独立执行单元，需手动指定一个已注册的 MCP 工具（如 `amap_weather`），并绑定输入参数（支持 JSON Schema 校验）。该节点不依赖模型决策，适用于确定性工具链编排。
+
+- **在外部客户端集成中**：  
+  - 支持通过官方 MCP SDK（Python/CLI）或兼容 Streamable HTTP/SSE 协议的任意 HTTP 客户端调用，例如集成到 Qoder、Cursor 等 IDE 插件。调用时需配置 `MCP Server URL` 并携带 `Authorization: Bearer ${DASHSCOPE_API_KEY}` 请求头。
+
+> ⚠️ 注意：MCP 服务**不能**在调用千问原生 API（如 `/v1/services/aigc/text-generation`）时直接接入；也**不能**脱离智能体或工作流作为独立 API 被业务系统直调——所有 MCP 调用必须经由百炼 Agent 运行时调度或 MCP SDK 代理。
 
 ## 关键参数和配置
 
-| 参数 | 位置 | 说明 |
-|------|------|------|
-| `mcpCode` | 路径参数（如 `/servers/{mcpCode}`） | MCP 实例唯一编码，由平台生成或用户指定（自定义 MCP），用于资源寻址与调用路由。 |
-| `mcp_type` + `mcp_config` | 请求体（创建/更新时必填） | 协议类型与具体配置的组合：<br>• `HTTP`: `url`, `method`, `headers`（敏感字段需脱敏）<br>• `SSE`: `url`, `headers`, `event_field`（默认 `data`）<br>• `OPENAPI`: `spec_url`（OpenAPI 3.0 JSON/YAML 地址）<br>• `STDIO`: `function_arn`（FC 函数 ARN，需 FC 授权） |
-| `tool_name` | 调用请求体（`/tools/call`） | 必须与 `GET /servers/{mcpCode}/tools` 返回的 `name` 字段**完全一致**，区分大小写，不可缩写或别名。 |
-| `tool_params` | 调用请求体（`/tools/call`） | JSON 对象，字段必须严格匹配该工具 `inputSchema` 定义（含类型、必填性、枚举值等），否则返回 `McpToolParameterInvalid` 错误。 |
-| `mcp_server_url` | Agent Store 注册字段 | MCP Server 的根 URL（HTTPS），用于自动拉取 `/.well-known/mcp.json`；要求启用 CORS，P95 延迟 < 2s。 |
+| 参数 | 类型 | 说明 | 必填性 |
+|------|------|------|--------|
+| `DASHSCOPE_API_KEY` | string | 统一鉴权凭证，用于所有 One Key MCP 及自定义 MCP 的云端调用（含广场服务与自建服务） | 是（所有场景） |
+| `MCP Server URL` | string | MCP 服务端点地址，格式为：<br>• Streamable HTTP：`https://dashscope.aliyuncs.com/api/v1/mcps/{service-name}/mcp`<br>• SSE：`https://dashscope.aliyuncs.com/api/v1/mcps/{service-name}/sse` | 是（SDK/CLI/外部集成必需） |
+| `type`（部署配置） | enum | 协议类型，必须与 URL 路径严格匹配：<br>• `streamableHttp` → `/mcp`<br>• `sse` → `/sse`<br>• `stdio`（仅本地调试） | 是（自定义 MCP 部署时必填） |
+| `install_method` | enum | 自定义 MCP 启动方式：<br>• `npx`（Node.js）、`uvx`（Python）、`http`（远程托管） | 是（自定义 MCP） |
+| `deploy_mode` | enum | 函数计算部署模式：<br>• `basic`（按调用计费，有冷启动）<br>• `ultra`（常驻内存，按部署+调用双重计费） | 否（默认 `basic`） |
 
-> ⚠️ 注意：`mcp_config.headers`、`mcp_config.auth` 等字段可能包含密钥，**禁止在前端、日志或调试输出中直接打印**；所有 MCP 调用均使用 `DASHSCOPE_API_KEY` 鉴权，不透传用户侧 Header（除 `Authorization` 外）。
+> ✅ 提示：One Key MCP（如联网搜索）无需手动配置 URL，平台自动注入；自定义 MCP 必须在 [MCP 管理](https://bailian.console.aliyun.com/?tab=app#/mcp-manage) 页面完成注册、测试与启用后，才可在智能体/工作流中可见并使用。
 
 ## 面向开发者，简洁实用
 
-- ✅ **快速起步**：从一个 `OPENAPI` 类型 MCP 开始——只需提供合规的 OpenAPI 3.0 `spec_url`，平台自动解析端点、参数与响应结构，生成可调用工具。
-- ✅ **调试技巧**：调用失败时，先检查 `GET /servers/{mcpCode}/tools` 返回的工具列表是否包含目标 `tool_name`；再验证 `tool_params` 是否满足 `inputSchema` 的 `required` 和 `type` 约束。
-- ✅ **安全底线**：自定义 MCP 的 `mcp_config` 中若含 Token，请使用百炼密钥管理服务（KMS）加密后存入环境变量，避免硬编码。
-- ❌ **避坑提示**：官方 One Key MCP（如天气、日程）不支持 `ENABLE`/`DISABLE`，仅支持 `ACTIVATE`/`DEACTIVATE`；混用状态操作将返回 `400 Bad Request`。
+- **快速上手**：优先选用 One Key MCP（如 `search_web`），零配置即可在智能体中启用联网搜索，适合验证场景。  
+- **自建服务**：推荐使用 `uvx` 方式部署 Python 工具（基于 `mcp-server` CLI），5 分钟内可完成从本地脚本到云端 MCP 服务的发布。  
+- **调试技巧**：在控制台「MCP 管理」页面点击「测试」，输入 JSON 参数实时查看响应结构与耗时；失败时重点检查 `type` 与 URL 路径是否匹配，避免 `11200058` 或 `11200059` 错误。  
+- **安全红线**：敏感凭据（如第三方 API Key）必须通过 KMS 加密注入环境变量，禁止硬编码或明文写入配置文件。  
+- **性能优化**：高频调用场景务必切换至 `ultra` 部署模式，规避冷启动延迟；同时注意 `tool_whitelist` 配置（见 [agent governance](../guides/agent-governance.md)），缩小治理范围以提升调度效率。  
+- **版本管理**：自定义 MCP 更新后需**手动重新部署**，旧版本不会自动替换——建议在服务名中加入版本号（如 `weather-v2`）便于灰度切换。
 
 ## 关联主题页
 
-- [overview](../api/overview.md)
-- [overview 1e06e5e20b81f10d](../api/overview-1e06e5e20b81f10d.md)
 - [agent store](../guides/agent-store.md)
+- [agent development](../guides/agent-development.md)
+- [agent governance](../guides/agent-governance.md)
 - [application support](../guides/application-support.md)
+- [agent legacy](../guides/agent-legacy.md)
 
 

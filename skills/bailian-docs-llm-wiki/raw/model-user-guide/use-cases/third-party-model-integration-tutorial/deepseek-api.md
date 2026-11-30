@@ -975,7 +975,8 @@ print(response.choices[0].message.content)
 
 -   “-” 表示没有默认值，也不支持设置。
 -   蒸馏版模型不支持设置以上参数值。
--   “共393,216” 表示 deepseek-v4 系列模型的 max\_tokens 与 thinking\_budget 共用同一上限，两者合计最大为 393,216 Token（即模型的最大输出长度）。
+-   “共393,216” 表示标注该值的模型，其 max\_tokens 与 thinking\_budget 共用同一上限，两者合计最大为 393,216 Token（即模型的最大输出长度）。
+-   deepseek-v4.1-flash 会忽略 `thinking_budget` 参数（与 DeepSeek 原厂行为一致），设置后不生效；模型输出（含思维链）的最大 Token 数由 `max_tokens` 或 `max_completion_tokens` 限制。
 -   参数含义请参考[OpenAI兼容-Chat](../../../model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md)。
 
 <a id="模型列表与计费"></a>
@@ -1072,7 +1073,7 @@ deepseek-v4-pro 在编程、数学和通用任务方面表现出色，deepseek-v
 
 1.  在线体验：访问[模型广场](https://bailian.console.aliyun.com/model/market)。
 2.  通过API或客户端（如Chatbox）调用模型：请参考本文内容。
-3.  0代码构建大模型应用：请参考[智能体应用（Agent 1.0）](../../../application-user-guide/llm-application/single-agent-application.md)或[工作流应用](../../../application-user-guide/llm-application/workflow-application.md)。
+3.  0代码构建大模型应用：请参考[智能体应用（Agent 1.0）](../../../application-user-guide/agent-legacy/legacy-flow-agent/single-agent-application.md)或[工作流应用](../../../application-user-guide/agent-development/llm-application/workflow-application.md)。
 
 如需自行部署DeepSeek，请参考[技术解决方案](https://www.aliyun.com/solution/tech-solution/deepseek-r1-for-platforms)。
 

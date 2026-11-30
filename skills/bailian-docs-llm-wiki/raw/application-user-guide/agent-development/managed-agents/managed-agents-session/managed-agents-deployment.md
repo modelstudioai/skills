@@ -43,7 +43,7 @@
 | Cron 表达式 | 标准五位（分 时 日 月 周）；`*` 任意，`*/5` 每 5 个单位，`1-5` 范围 |
 | 时区 | 表达式对应的执行时区，例如 `(GMT+08:00) Asia/Shanghai` |
 
-通过 API 创建，返回 `depl_` 前缀的 ID。`agent.version` 锁定智能体版本，不传则使用最新版本。完整参数与响应字段详见[创建 Deployment API](../../../../application-api-reference/managed-agents-api/deployment-api/deployment-create.md)。
+通过 API 创建，返回 `depl_` 前缀的 ID。`agent.version` 锁定智能体版本，不传则使用最新版本。完整参数与响应字段详见[创建 Deployment API](https://help.aliyun.com/zh/model-studio/deployment-create)。
 
 <a id="fig-code-group"></a>
 
@@ -84,7 +84,7 @@ curl -X POST "$AGENTSTUDIO_URL/deployments" \
   }'
 ```
 
-更新任务时 `schedule` 传 `null` 清除定时触发，改回手动。详见[更新 Deployment API](../../../../application-api-reference/managed-agents-api/deployment-api/deployment-update.md)。
+更新任务时 `schedule` 传 `null` 清除定时触发，改回手动。详见[更新 Deployment API](https://help.aliyun.com/zh/model-studio/deployment-update)。
 
 <a id="运行与运行记录"></a>
 
@@ -92,7 +92,7 @@ curl -X POST "$AGENTSTUDIO_URL/deployments" \
 
 ## 运行与运行记录
 
-手动任务在控制台列表或详情页点击**运行**触发，或调用[触发 Deployment Run API](../../../../application-api-reference/managed-agents-api/deployment-api/deployment-run.md)；定时任务按表达式自动触发。每次触发产生一条运行记录，在任务详情页的**运行历史**查看，字段包含：
+手动任务在控制台列表或详情页点击**运行**触发，或调用[触发 Deployment Run API](https://help.aliyun.com/zh/model-studio/deployment-run)；定时任务按表达式自动触发。每次触发产生一条运行记录，在任务详情页的**运行历史**查看，字段包含：
 
 -   **运行 ID**：单次执行的标识，`drun_` 前缀。
 -   **触发来源**：`manual` 或 `scheduled`。
@@ -100,7 +100,7 @@ curl -X POST "$AGENTSTUDIO_URL/deployments" \
 -   **会话**：本次运行创建的会话 ID，可按会话方式查询事件历史与输出。
 -   **开始 / 结束时间**。
 
-完整字段与分页参数详见[列出 Deployment Runs API](../../../../application-api-reference/managed-agents-api/deployment-api/deployment-list-runs.md)、[获取 Deployment Run API](../../../../application-api-reference/managed-agents-api/deployment-api/deployment-get-run.md)。
+完整字段与分页参数详见[列出 Deployment Runs API](https://help.aliyun.com/zh/model-studio/deployment-list-runs)、[获取 Deployment Run API](https://help.aliyun.com/zh/model-studio/deployment-get-run)。
 
 <a id="暂停与归档"></a>
 
@@ -108,8 +108,8 @@ curl -X POST "$AGENTSTUDIO_URL/deployments" \
 
 ## 暂停与归档
 
--   **暂停**：停止定时触发，保留配置；恢复后继续按原表达式执行。详见[暂停](../../../../application-api-reference/managed-agents-api/deployment-api/deployment-pause.md)、[恢复](../../../../application-api-reference/managed-agents-api/deployment-api/deployment-unpause.md)。
--   **归档**：归档后不可触发，操作幂等。详见[归档 Deployment API](../../../../application-api-reference/managed-agents-api/deployment-api/deployment-archive.md)。
+-   **暂停**：停止定时触发，保留配置；恢复后继续按原表达式执行。详见[暂停](https://help.aliyun.com/zh/model-studio/deployment-pause)、[恢复](https://help.aliyun.com/zh/model-studio/deployment-unpause)。
+-   **归档**：归档后不可触发，操作幂等。详见[归档 Deployment API](https://help.aliyun.com/zh/model-studio/deployment-archive)。
 
 <a id="使用-cli"></a>
 
@@ -134,5 +134,5 @@ curl -X POST "$AGENTSTUDIO_URL/deployments" \
 ## 下一步
 
 -   [委派任务给 Agent](../managed-agents-session.md)：多轮交互的任务改用会话。
--   [Deployment API](../../../../application-api-reference/managed-agents-api/deployment-api.md)：定时任务与运行记录的完整接口。
+-   [Deployment API](https://help.aliyun.com/zh/model-studio/deployment-api)：定时任务与运行记录的完整接口。
 -   [Webhook 通知](managed-agents-webhook.md)：订阅定时任务与运行的状态变更事件。

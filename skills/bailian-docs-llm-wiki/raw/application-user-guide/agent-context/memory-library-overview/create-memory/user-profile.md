@@ -12,7 +12,7 @@
 
 -   已创建记忆库或使用默认记忆库
 -   配置 `DASHSCOPE_API_KEY` 环境变量
--   将下文请求地址中的 `{WorkspaceId}` 替换为真实的[业务空间 ID](../../../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)；使用 Python SDK 时设置 `MEMORY_SERVICE_ENDPOINT`，详见[服务地址](../../../../application-api-reference/long-term-memory-new/api-overview.md)
+-   将下文请求地址中的 `{WorkspaceId}` 替换为真实的[业务空间 ID](../../../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)；使用 Python SDK 时设置 `MEMORY_SERVICE_ENDPOINT`，详见[服务地址](https://help.aliyun.com/zh/model-studio/memory/api-overview)
 
 <a id="完整流程"></a>
 

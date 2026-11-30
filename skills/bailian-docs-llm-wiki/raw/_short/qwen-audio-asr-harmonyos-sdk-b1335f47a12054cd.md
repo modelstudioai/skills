@@ -1,4 +1,4 @@
-# 非实时语音识别（Qwen-Audio-ASR）HarmonyOS SDK
+# Qwen-Audio-ASR HarmonyOS SDK
 
 Qwen-Audio-ASR非实时语音识别HarmonyOS SDK可将语音转换为文本。
 

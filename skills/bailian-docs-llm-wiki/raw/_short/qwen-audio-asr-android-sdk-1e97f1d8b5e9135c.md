@@ -1,4 +1,4 @@
-# 非实时语音识别（Qwen-Audio-ASR）Android SDK
+# Qwen-Audio-ASR Android SDK
 
 Qwen-Audio-ASR非实时语音识别Android SDK可将语音转换为文本。
 

@@ -582,7 +582,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 | [上下文缓存](../../model-experience/text-generation-model/context-cache.md) | 支持 | 支持隐式缓存，自动开启 |
 | [结构化输出](../../model-experience/text-generation-model/qwen-structured-output.md) | 支持 | `response_format` 不支持 json\_schema |
 | [联网搜索](../../model-experience/text-generation-model/tool-calls/web-search.md) | 不支持 | — |
-| [前缀续写](../../model-experience/text-generation-model/partial-mode.md) | 不支持 | — |
+| [前缀续写](../../model-experience/text-generation-model/partial-mode.md) | 支持 | — |
 | 多模态输入 | 支持 | 支持图像（URL/Base64）和视频（URL）输入 |
 
 stepfun/step-3.7-flash 和 stepfun/step-5-preview 不支持以下参数：`tool_choice`、`thinking_budget`、`top_k`、`modalities`、`repetition_penalty`、`vl_high_resolution_images`、`preserve_thinking`、`enable_search`、`search_options`、`seed`、`logprobs`、`top_logprobs`、`n`。

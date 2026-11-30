@@ -155,10 +155,36 @@
       },
       "builtInToolMultiPrices": [
         {
-          "supportedApi": "Anthropic API",
+          "supportedApi": "Responses API",
+          "name": "code_interpreter",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-code-interpreter",
+          "type": "code_interpreter",
+          "prices": [
+            {
+              "priceUnit": "",
+              "price": "0",
+              "currency": "CNY"
+            }
+          ]
+        },
+        {
+          "supportedApi": "Responses API",
+          "name": "web_extractor",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/web-extractor",
+          "type": "web_extractor",
+          "prices": [
+            {
+              "priceUnit": "",
+              "price": "0",
+              "currency": "CNY"
+            }
+          ]
+        },
+        {
+          "supportedApi": "Responses API",
           "name": "web_search",
           "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/web-search",
-          "type": "web_search_anthropic",
+          "type": "web_search",
           "prices": [
             {
               "priceUnit": "千次调用",
@@ -176,6 +202,58 @@
             {
               "priceUnit": "",
               "price": "0",
+              "currency": "CNY"
+            }
+          ]
+        },
+        {
+          "supportedApi": "Anthropic API",
+          "name": "web_search",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/web-search",
+          "type": "web_search_anthropic",
+          "prices": [
+            {
+              "priceUnit": "千次调用",
+              "price": "4",
+              "currency": "CNY"
+            }
+          ]
+        },
+        {
+          "supportedApi": "Completions API",
+          "name": "pdf_parsing",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/pdf-understanding",
+          "type": "pdf_parsing",
+          "prices": [
+            {
+              "priceUnit": "每页",
+              "price": "0.02",
+              "currency": "CNY"
+            }
+          ]
+        },
+        {
+          "supportedApi": "Responses API",
+          "name": "pdf_parsing",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/pdf-understanding",
+          "type": "pdf_parsing_responses",
+          "prices": [
+            {
+              "priceUnit": "每页",
+              "price": "0.02",
+              "currency": "CNY"
+            }
+          ]
+        },
+        {
+          "supportedApi": "Anthropic API",
+          "name": "pdf_parsing",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/pdf-understanding",
+          "type": "pdf_parsing_anthropic",
+          "prices": [
+            {
+              "priceUnit": "每页",
+              "price": "0.02",
               "currency": "CNY"
             }
           ]
@@ -218,6 +296,33 @@
           "ntmAmountType": "input_token_cache",
           "type": "input_token_cache",
           "priceName": "输入（缓存命中）"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "13",
+          "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "input_token_cache_creation_5m",
+          "type": "input_token_cache_creation_5m",
+          "priceName": "5分钟显式缓存创建"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "26",
+          "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "input_token_cache_creation_1h",
+          "type": "input_token_cache_creation_1h",
+          "priceName": "1小时显式缓存创建"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "1.3",
+          "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "input_token_cache_read",
+          "type": "input_token_cache_read",
+          "priceName": "显式缓存命中"
         }
       ],
       "qpmInfo": {

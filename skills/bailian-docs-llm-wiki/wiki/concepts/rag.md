@@ -1,52 +1,48 @@
 # 检索增强生成
 
-检索增强生成（Retrieval-Augmented Generation，RAG）是百炼平台实现大模型能力与私有知识深度融合的核心范式：它通过在大模型推理前动态检索相关知识片段，并将检索结果作为上下文注入提示词，从而显著提升回答的准确性、时效性与事实一致性，同时有效缓解幻觉问题。
+检索增强生成（Retrieval-Augmented Generation，简称 RAG）是一种将大语言模型（LLM）与外部知识源动态结合的技术范式：在生成响应前，系统先从结构化或非结构化知识库中检索相关片段，再将检索结果与用户查询一并输入模型，引导其生成更准确、可溯源、领域适配的回复。
 
 ## 在百炼平台的不同场景中，这个概念如何使用
 
-RAG 在百炼中不是单一功能，而是贯穿知识管理、应用构建与运行时服务的横切能力，具体体现为以下三类典型用法：
+RAG 在百炼平台不是单一功能，而是贯穿多个产品层级的**核心架构模式**，开发者可根据需求选择不同抽象层级的实现方式：
 
-- **知识库问答服务**：最常用场景。用户调用 `/api/v2/apps/knowledge/chat` 接口发起多轮对话时，系统自动执行「查询改写 → 多知识库并行检索（支持文档/结构化数据/图片/音视频）→ 混排重排序 → 注入 top_k 片段至 LLM 提示词」全流程，最终生成带引用标注的流式响应。适用于客服机器人、内部知识助手等生产级应用。
+- **应用层（低代码/无代码）**：在「智能体应用」中启用知识库服务，通过控制台上传 PDF/DOCX/XLSX 等文件，平台自动完成解析、切片、向量化与索引构建；应用运行时，系统自动执行检索 → 重排 → 注入 → 生成全流程，开发者仅需配置 `top_k`（召回数）和 `similarity_threshold`（相似度阈值）等关键参数。
+  
+- **开发层（SDK/API）**：通过 LlamaIndex 托管服务构建自定义 RAG 应用，调用 `qwen3.7-text-embedding` 或 `qwen3-vl-embedding` 生成向量，结合 `qwen3.7-text-rerank` 进行精排，最终将 top-N 片段拼入 `messages` 的 `system` 或 `user` 角色中，交由 `qwen3.7-max` 等文本模型生成。此方式支持多知识库并行检索、自定义切分策略与嵌入模型选型。
 
-- **知识库检索服务**：面向需自主控制生成逻辑的开发者。调用 `/api/v1/indices/knowledge/search` 或底层 `/api/v1/indices/rag/index/retrieve`，仅返回高相关性文本片段（含元数据、相似度分、原文位置），不触发大模型生成。适合构建自定义 Agent 决策链、合规审核前置过滤、或与本地模型集成。
+- **插件与集成层**：在 Agent 应用中，RAG 可作为独立插件能力被调用（如“知识检索服务”），也可与其他插件（如计算器、图片生成）协同编排；所有检索结果均以结构化 JSON 形式注入模型上下文，确保生成过程可审计、可调试。
 
-- **Agent 增强型智能体**：在 Agent 2.0 架构中，RAG 是默认启用的“记忆”模块。通过 `agent_config` 配置知识库路由策略（如按问题类型自动选择产品库/合同库）、防泄漏规则（屏蔽敏感字段）、以及 `turbo`（快速轻量）或 `agentic`（多步推理+重检）模式，使 Agent 具备可解释、可审计、可干预的知识调用能力。
-
-> ✅ 提示：所有 RAG 调用均需绑定已发布的 `agent_id`（非知识库 ID），且该 Agent 必须关联至少一个已发布状态的知识库。
+> ✅ 提示：百炼推荐优先使用托管知识库（云端 RAG），因其已预集成 DashScopeParse 解析引擎与 Qwen 系列向量/排序模型，开箱即用；对数据敏感或需完全可控的场景，可选用本地 RAG 方案，自行管理向量数据库与检索逻辑。
 
 ## 关键参数和配置
 
-以下参数直接影响 RAG 效果，建议根据场景明确设置（多数可在控制台知识库配置页或 `agent_config` 中调整）：
+以下参数直接影响 RAG 效果，需根据知识库质量与业务目标合理设置：
 
-| 参数名 | 说明 | 推荐值 | 生效位置 |
-|---------|------|--------|-----------|
-| `top_k` | 检索后返回给大模型的文本片段数量 | 简单问答：1–3；复杂分析：5–10 | 知识库配置 / `agent_config.retrieval.top_k` |
-| `similarity_threshold` | 过滤低质量片段的余弦相似度阈值 | 严格场景：0.5–0.7；宽松召回：0.1–0.3 | 知识库配置 / `agent_config.retrieval.similarity_threshold` |
-| `rerank_model` | 对初始检索结果进行精排的模型 | 纯文本：`qwen3-rerank`；图文混合：`qwen3-vl-rerank` | 知识检索服务全局配置 / `agent_config.rerank.model` |
-| `max_chunk_length` | 切片最大 token 数（影响上下文完整性） | 默认 600；技术文档可设 1000–2000 | 创建知识库时固定，不可修改 |
-| `query_rewrite_enabled` | 是否启用多轮对话中的 Query 改写 | 强烈建议开启（提升召回率） | 知识库配置页勾选 |
+| 参数 | 作用 | 推荐取值 | 说明 |
+|------|------|----------|------|
+| `top_k` | 检索返回的最相关段落数 | `3–5` | 过多引入噪声，过少信息不足；在 `application-use-cases` 中明确建议该范围 |
+| `similarity_threshold` | 过滤低相关检索结果的最小余弦相似度 | `0.3–0.7` | 知识库质量高时可设更高（如 0.6+），模糊匹配场景可适当降低 |
+| `dimensions` | 向量维度（影响检索精度与性能） | `1024`（默认）、`2048` | 仅部分向量模型（如 `qwen3.7-text-embedding`）支持显式指定 |
+| `instruct` | 排序模型的任务指令（用于 rerank） | `"Retrieve semantically similar text."` | 显式设置可显著提升重排相关性，见 `vector-and-sort` 文档 |
+| `text_type`（异步向量） | 区分底库文档 vs 查询文本的表征优化方向 | `document`（入库）、`query`（检索） | 异步向量模型 `text-embedding-async-v2` 必须正确设置 |
 
-⚠️ 注意：`top_k` 与 `similarity_threshold` 存在协同关系——提高阈值时应适当增大 `top_k`，避免因过度过滤导致无结果；反之，降低阈值时需减小 `top_k`，防止噪声干扰生成。
+⚠️ 注意：  
+- 所有 RAG 调用必须确保 **API Key 与业务空间 ID（WorkspaceId）严格匹配**，否则知识库无法加载；  
+- 云端知识库单文件 ≤100MB 或 1000 页，超限需拆分或申请扩容；  
+- [流式输出](streaming.md)（`stream=True`）下，RAG 检索阶段不流式，仅生成阶段流式；如需端到端流式体验，建议启用 `incremental_output=True` 避免前端重复渲染。
 
 ## 面向开发者，简洁实用
 
-- **快速验证**：直接使用控制台 [Playground](https://bailian.console.aliyun.com/?tab=playground) 选择知识库，切换「知识问答」模式，输入问题实时观察检索片段与生成结果。
-- **API 集成**：  
-  - 检索服务：`POST /api/v1/indices/knowledge/search` + `{"agent_id": "...", "query": "..."}`  
-  - 问答服务：`POST /api/v2/apps/knowledge/chat` + `{"stream": true, "input": {"messages": [...]}}`  
-  - 所有请求必须携带 `Authorization: Bearer <API-Key>` 及正确 `workspace_id` 构造的 Base URL。
-- **调试技巧**：  
-  - 查看响应中的 `retrieved_chunks` 字段，确认检索是否命中预期内容；  
-  - 若结果不准，优先检查知识库文档是否已成功解析（通过 `/api/v1/indices/rag/index/files` 查询状态）；  
-  - 使用 `RequestId` 提交工单时，务必附上完整请求体与响应体（脱敏后），便于定位检索或重排环节问题。
-- **性能提示**：单次问答默认最多召回 10 个片段；若需更高精度，建议优化知识库切片策略（如按语义段落切分而非固定长度），而非盲目增大 `top_k`。
+- **快速验证**：在控制台「应用调试区」直接输入问题，查看检索命中片段与最终回复，确认知识覆盖度与语义对齐效果；  
+- **调试定位**：若结果不准，优先检查 `RequestId` 并提交工单，附上检索关键词、知识库样本及预期答案；不建议依赖前端渲染掩盖语义缺陷；  
+- **性能优化**：高频查询场景下，用 `qwen3.7-text-embedding-flash` 替代标准版向量模型，延迟降低约 40%；混合模态检索优先选用 `qwen3-vl-embedding` + `qwen3-vl-rerank` 组合；  
+- **合规就绪**：RAG 应用上线前须完成[应用合规备案](../../model-user-guide/security-and-compliance/compliance-and-launch-filing-guide-for-ai-apps-powered-by-the-tongyi-model.md)，知识库内容需符合《生成式人工智能服务管理暂行办法》。
 
 ## 关联主题页
 
-- [rag api](../api/rag-api.md)
-- [knowledge base](../guides/knowledge-base.md)
-- [application use cases](../guides/application-use-cases.md)
 - [use cases](../guides/use-cases.md)
+- [application use cases](../guides/application-use-cases.md)
 - [application support](../guides/application-support.md)
+- [vector and sort](../api/vector-and-sort.md)
 
 

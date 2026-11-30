@@ -1,4 +1,4 @@
-# 非实时语音识别（Fun-ASR-Flash）Android SDK
+# Fun-ASR-Flash Android SDK
 
 Fun-ASR-Flash非实时语音识别Android SDK可将语音转换为文本。
 

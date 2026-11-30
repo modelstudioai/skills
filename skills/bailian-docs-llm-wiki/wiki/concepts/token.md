@@ -1,51 +1,37 @@
-# Token 计量与管理
+# Token 计量与计费
 
-Token 计量与管理是百炼平台对 AI 模型调用成本进行精细化核算与控制的核心机制，以 **Token（输入/输出/缓存）为基本计量单位**，结合模型单价、调用场景与凭证类型，实现额度隔离、自动抵扣、实时监控与策略化管控。
+Token 计量与计费是百炼平台对模型调用资源消耗进行统一量化、实时追踪与精准扣费的核心机制，以 **Token（输入/输出 token 数）** 为最小计量单位，贯穿免费额度、按量付费、订阅计划（Token Plan）、吞吐预留及节省计划等全计费场景。
 
 ## 在百炼平台的不同场景中，这个概念如何使用
 
-Token 计量与管理贯穿百炼全栈服务，但具体实现因使用模式而异：
+- **免费额度**：新用户开通后自动获得的初始资源（如 100 万 tokens），仅限华北2（北京）地域的实时推理调用，按实际消耗的 input + output token 累计抵扣，90 天过期清零。  
+- **按量计费（后付费）**：无预存、无合约，调用即计费；Token 消耗实时上报，2–10 分钟内出账，费用从账户余额扣除；支持所有公开模型（含多模态、语音、视频）。  
+- **Token Plan（资源包/订阅版）**：  
+  - *通用 Token Plan*：按预购 token 包额度抵扣，需显式传入 `x-bailian-token-plan-id` 和签名，严格校验模型白名单与地域一致性，**余额不足直接拒绝（402），不降级**。  
+  - *个人版/团队版*：以 Credits 为计量单位（1 Credit = 1 Token），按坐席或套餐档位发放月度额度，内置工具（如 `web_search`）与模型调用共用同一 Credits 池；Harness 工具则独立计量，不占用 Credits。  
+- **吞吐预留（TPM）**：以 kTPM（1,000 Tokens/分钟）为容量单位，按时间周期预付费；实际调用时仍按真实 token 数计量，但受预留带宽约束（超限将限流或排队）。  
+- **节省计划**：承诺月度消费额，换取阶梯折扣（最高 5.3 折），抵扣范围覆盖按量产生的 token 费用，自动优先使用。
 
-- **Token Plan（订阅制）**：以 Credits 为统一计费单位（1 Credit ≈ 1 Token，按模型精度和能力浮动），通过 `sk-sp-` 专属 API Key + Token Plan Base URL 调用模型及内置工具（如 `web_search`、`code_interpreter`），Credits 按公式实时抵扣：  
-  `单次消耗 = 输入 Token × 模型单价 + 缓存 Token × 缓存单价 + 输出 Token × 模型单价`。  
-  多模态能力（图像/视频/语音/决策模型）需调用独立接口，同样计入 Credits，**不可通过标准 `/v1/chat/completions` 接口调用**。
-
-- **Harness 权益（个人版 Standard/Pro 套餐附赠）**：提供 RAG、Memory、Managed Agent 等工具的免费额度或折扣，**完全独立于 Credits 计量体系**，必须使用 `sk-` 百炼通用 API Key + 百炼通用 Base URL（如 `dashscope.aliyuncs.com`）调用 MCP 服务，不消耗任何 Token Plan Credits。
-
-- **免费额度（新人/活动）**：面向华北2（北京）地域指定模型（如 `qwen4-max`）发放，以 **纯 Token 数（如 100 万 Token）为单位**，自动抵扣标准推理 API 调用，不支持 Batch、训练、部署等场景；额度按模型 ID 独立计量，且严格绑定地域。
-
-- **吞吐预留（TPM 预留）**：以 **kTPM（1,000 Tokens/分钟）为单位**，按输入/输出容量分别预留，调用时需显式指定预留 model code，系统按实际吞吐量（非请求 Token 数）结算，适用于高并发、低延迟生产场景。
-
-- **三方直供模型（DeepSeek/Kimi/MiniMax 等）**：在 Token Plan 或通用计费体系下，均按相同 Token 逻辑计量，但部分模型（如 `auto`）不支持 `tool_choice` 等高级参数，且夜间折扣、免费额度等优惠需单独确认是否适用。
-
-> ⚠️ 关键区分：`sk-sp-` Key → Token Plan Credits 计量；`sk-` Key → Harness 免费额度或通用按量计费；二者凭证、Base URL、接口路径、计费单元**完全隔离，混用将导致鉴权失败或计费异常**。
+> ✅ 统一性原则：所有场景均基于同一 tokenizer（百炼标准分词器）对原始请求内容（含 prompt、messages、tools、image base64 等）进行分词，输出 token 同样按模型实际生成内容计算，确保计量一致、可对账。
 
 ## 关键参数和配置
 
-| 参数 | 说明 | 开发者须知 |
-|------|------|------------|
-| **API Key 类型** | `sk-sp-xxx`（Token Plan）、`sk-xxx`（百炼通用/Harness） | 必须严格匹配调用场景，Key 错误将返回 `401 Unauthorized` 或 `403 Forbidden` |
-| **Base URL** | Token Plan：`https://token-plan.cn-beijing.maas.aliyuncs.com/...`；通用：`https://dashscope.aliyuncs.com/api/v1` | URL 与 Key 强绑定，错配将触发 `404 Not Found` 或计费异常 |
-| **`model` 字段** | 必填，指定模型 ID（如 `qwen4-max`、`wan3.0-video`）；`auto` 模型不支持 `tool_choice`/`thinking_budget` | 模型变更（如下线 `qwen4-max-preview`）会自动路由并按目标模型计费，无需改代码，但需关注控制台公告 |
-| **多模态参数** | 图像：`parameters.size`；视频：`parameters.duration`/`resolution`；语音：`input.format`/`sample_rate`；决策模型：`questions`/`criteria` | 显式设置可选参数可优化效果与成本（如小分辨率图像更省 Token），未设则走默认值（可能更高价） |
-| **夜间折扣时段** | 每日 22:00–08:00（UTC+8），仅限指定模型（如 `qwen3.8-flash`、`deepseek-v4-pro-0813`） | 折扣自动生效，无需额外参数，开发者可通过用量分析页验证实际抵扣金额 |
-| **用量监控入口** | 个人版：[用量详情](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal/usage-detail)；团队版：[团队用量分析](https://bailian.console.aliyun.com/cn-beijing/subscription/uac-admin/organization/usage) | 建议每日查看，尤其关注“缓存命中率”与“工具调用占比”，可针对性优化 [prompt](../guides/prompt.md) 或启用缓存策略 |
+| 参数 | 说明 | 使用场景 | 注意事项 |
+|------|------|----------|----------|
+| `x-bailian-used-tokens`（响应头） | 返回本次请求实际消耗的总 token 数（input + output） | 所有 API 调用 | 开发者应记录该值用于本地用量监控与成本分析；Token Plan 用户可用其做余额对账。 |
+| `max_tokens` | 单次请求允许的最大 token 总数（含 prompt + completion） | Token Plan 配置、模型调试、安全限流 | 全局上限为 32768（视频模型为 8192）；超限返回 `400 Bad Request`。 |
+| `prompt_ratio` / `completion_ratio` | 输入/输出 token 占比硬性约束（如 `prompt_ratio: 0.7` 表示 prompt 不得超过总 token 的 70%） | Token Plan Best Practice 配置 | 二者互斥；用于防恶意长 prompt 或失控生成，提升服务稳定性。 |
+| `model`（请求体） | 显式指定模型 ID（如 `qwen4-max`、`wan2.7-image-pro`） | 所有调用 | 模型快照版本（如 `qwen4-max-20241001`）视为独立模型，token 计量、额度、价格均不互通。 |
+| `tool_choice` / `tools` | 声明调用内置工具（如 `code_interpreter`） | 个人版/团队版、Token Plan 支持模型 | 工具执行消耗的 token 计入当前请求总 token，按对应 Credits 抵扣。 |
 
 ## 面向开发者，简洁实用
 
-- ✅ **快速起步**：买套餐 → 控制台复制 `sk-sp-xxx` Key → 替换 SDK 中的 `api_key` 和 `base_url` → 发起 `/v1/chat/completions` 请求 → Credits 自动扣减。
-- ✅ **避坑要点**：
-  - 不要用 `sk-` Key 调 Token Plan 接口，也不要用 `sk-sp-` Key 调 Harness MCP；
-  - 多模态能力（图/音/视/决）必须用独立 URL 和专用参数，勿塞进 `messages`；
-  - `auto` 模型省心但功能受限，需高级控制请明确指定模型 ID；
-  - 所有调用必须在华北2（北京）地域发起，跨地域=无额度+失败。
-- ✅ **成本优化建议**：
-  - 启用缓存（`cache_level=1`）降低重复请求 Token 消耗；
-  - 夜间跑批量任务（如数据处理），享受折扣；
-  - 团队版管理员可为成员设置共享用量包上限，防止单点超支；
-  - 用量接近阈值时，及时购用量包（个人版）或加购坐席/共享包（团队版），**不会自动转按量计费**。
-
-Token 计量不是黑盒——每一次 `input_tokens`、`output_tokens`、`cache_hit_tokens` 都在控制台用量页清晰可见。善用它，才能让每一次 AI 调用都精准、可控、可预期。
+- ✅ **务必校验响应头 `x-bailian-used-tokens`**：这是你本次调用的真实 token 消耗，也是成本核算唯一依据；不要依赖估算或前端统计。  
+- ✅ **Token Plan 用户请严格同步 NTP 时间**：签名有效期仅 5 分钟，时间偏差 > ±300 秒将被拒绝；推荐使用 `ntpd` 或 `chrony`。  
+- ✅ **多模态输入需主动启用能力**：若调用 `qwen3-vl-8b-instruct` 并传入图片，必须在配置中设置 `enable_vision: true` 且 `skills: [vision]`，否则 token 计量失败。  
+- ✅ **免费额度 ≠ 无限调用**：仅覆盖实时推理，Batch、训练、部署、RAG Embedding 等均不享受；额度用尽后默认转为按量计费（除非开启“用完即停”）。  
+- ✅ **跨地域调用必失败**：Token Plan ID、API Key、吞吐预留均绑定地域（如华北2），切勿混用 endpoint（如用北京 Key 调美国 endpoint）。  
+- ✅ **调试建议**：在控制台「模型调试」页发起测试请求，实时查看分项 token 拆解（prompt tokens、completion tokens、tool call tokens），快速定位高消耗环节。
 
 ## 关联主题页
 

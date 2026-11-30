@@ -61,5 +61,5 @@
 
 -   [文件上传与挂载](managed-agents-context/managed-agents-file.md)：上传文件并挂载到会话。
 -   [记忆库](managed-agents-context/managed-agents-memory-store.md)：跨会话保留智能体的工作笔记。
--   [发起会话](../../../application-api-reference/managed-agents-api/session-api/session-create.md)：创建会话时指定挂载资源。
+-   [发起会话](https://help.aliyun.com/zh/model-studio/session-create)：创建会话时指定挂载资源。
 -   [定义 Agent](managed-agents-agent/managed-agents-agent-definition.md)：配置系统提示词和工具。

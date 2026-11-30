@@ -35,7 +35,7 @@
 
 ## 配置示例
 
-下面创建一个含 coordinator 编队的智能体：编队包含 coordinator 自身（`self`）以及一个被引用的成员智能体（`agent`）。完整参数与响应字段详见[创建 Agent API](../../../../application-api-reference/managed-agents-api/agent-api/agent-create.md)。
+下面创建一个含 coordinator 编队的智能体：编队包含 coordinator 自身（`self`）以及一个被引用的成员智能体（`agent`）。完整参数与响应字段详见[创建 Agent API](https://help.aliyun.com/zh/model-studio/agent-create)。
 
 <a id="fig-code-group"></a>
 
@@ -108,4 +108,5 @@ System.out.println(agent.getId());
 ## 下一步
 
 -   [定义 Agent](managed-agents-agent-definition.md)：在智能体上配置编队。
+-   [动态工作流](managed-agents-dynamic-workflow.md)：用 JavaScript 编排多个 Agent 的执行流程。
 -   [发起会话](../managed-agents-session/managed-agents-session-event.md)：用配好编队的智能体发起会话。

@@ -1,36 +1,37 @@
 # world model api reference
 
-世界模型 API 提供面向游戏化、叙事交互场景的多模态推理与行为生成能力，支持剧情推演、角色调度、动作决策等核心功能。当前以 HappyOyster 系列为主要实现载体，涵盖 Adventure（剧情推演）、Directing（场景调度）和 Acting（角色动作生成）三类子服务。所有接口均基于 RESTful 设计，需通过 API Key 鉴权调用。
+世界模型 API 提供对多模态世界建模能力的程序化访问，支持场景理解、动态推演与行为生成等核心功能。当前以 HappyOyster 系列为主要实现，涵盖 Adventure（探索建模）、Directing（因果推演）和 Acting（具身动作生成）三类子能力。所有接口均基于 RESTful 设计，需通过 API Key 认证调用。
 
 ## 支持的模型/功能
 
-- **Adventure 模型**：用于长周期剧情状态建模与分支推演，支持时间线锚定、因果链回溯及多结局概率预测。  
-- **Directing 模型**：负责跨角色、跨场景的指令编排与资源协调，例如镜头切换、NPC 位置同步、环境状态广播等。  
-- **Acting 模型**（邀测中）：生成细粒度角色行为序列（含肢体动作、语音节奏、微表情时序），当前仅对白名单用户开放。  
-> **注意**：[Acting Open API参考（邀测中）](../../raw/world-model-api-reference/happyoyster/happyoyster-acting-openapi-reference.md) 中描述的 `action_duration_ms` 参数在 v2.3.1 版本后已弃用，实际应使用 `timing_profile` 字段替代；请以 [Adventure Open API参考](../../raw/world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md) 的参数规范为准。
+- **Adventure 模型**：用于开放世界状态感知与环境演化建模，适用于游戏、仿真等长周期动态场景 [Adventure Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md)  
+- **Directing 模型**：执行多步因果链推理与事件调度，支持条件干预与反事实推演 [Directing Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md)  
+- **Acting 模型**（邀测中）：生成符合物理约束与角色意图的连续动作序列，当前仅对白名单用户开放 [Acting Open API参考（邀测中）](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-acting-openapi-reference.md)
+
+> **注意**：Acting 模型文档中声明的 `max_action_steps=128` 与最新 SDK v0.4.2 实际返回的 `max_action_steps=64` 不一致，建议以运行时响应头 `X-Model-Limit` 字段为准。
 
 ## 关键参数
 
 | 参数名 | 类型 | 必填 | 说明 |
 |--------|------|------|------|
-| `world_state_id` | string | 是 | 全局唯一世界快照 ID，由上一次响应返回或通过 `/state/init` 创建 |
-| `context_window` | integer | 否 | 推理上下文长度（token），默认 4096，最大 8192（Adventure/Directing）或 2048（Acting） |
-| `temperature` | number | 否 | 采样随机性，范围 [0.0, 1.5]，默认 0.7；Acting 模型建议 ≤ 0.4 以保障动作连贯性 |
-| `response_format` | string | 否 | 可选 `json`（默认）或 `stream`（SSE 流式响应） |
+| `scene_id` | string | 是 | 场景唯一标识，由 Adventure 初始化后返回；Directing/Acting 调用必须复用同一 scene_id |
+| `step_id` | integer | 否 | 当前推演步序号，用于幂等控制；若省略，服务端自动递增 |
+| `context_ttl` | integer | 否 | 上下文保留时长（秒），范围 60–3600，默认 300；超时后关联 state 将被清理 |
 
 ## 使用方式
 
-1. 初始化世界状态：`POST /v1/world/state/init`，传入初始场景描述与角色配置；  
-2. 调用具体模型：如 `POST /v1/world/adventure/step` 或 `POST /v1/world/directing/plan`；  
-3. 处理响应中的 `next_world_state_id`，用于后续连续调用。  
-完整请求示例与错误码说明详见 [Directing Open API参考](../../raw/world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md)。
+1. 首先调用 Adventure 接口初始化场景，获取 `scene_id` 和初始 `state_hash`  
+2. 基于该 `scene_id` 调用 Directing 进行事件推演，或（如已获邀测权限）调用 Acting 生成动作  
+3. 所有请求需携带 `Authorization: Bearer <API_KEY>` 及 `Content-Type: application/json`  
+4. 建议在客户端缓存 `state_hash` 并在后续请求中通过 `If-Match` 头校验状态一致性  
 
 ## 限制和注意事项
 
-- 单次请求最大输入长度为 16KB（UTF-8 编码），超长文本需预切分并启用 `stream` 模式；  
-- Acting 模型暂不支持跨会话状态继承，每次调用必须显式传入完整角色状态快照；  
-- 所有模型均禁止输入含 PII（个人身份信息）或真实地理坐标的数据，违反将触发自动拦截；  
-- 世界状态快照有效期为 24 小时，过期后需重新初始化。
+- 单个 `scene_id` 最多支持 1000 步推演，超出后需新建场景  
+- Adventure 与 Directing 接口 QPS 限流为 5，Acting 接口限流为 1（邀测期）  
+- 输入 `scene_context` 字段最大长度为 8192 字符；超过将被截断且不报错  
+- 若连续 3 次请求返回 `429 Too Many Requests`，需等待 60 秒冷却期，否则可能触发 IP 级临时封禁  
+- 所有模型输出中的 `timestamp` 字段为服务端纳秒级时间戳，非客户端本地时间 [Adventure Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md)
 
 ## 来源文档
 

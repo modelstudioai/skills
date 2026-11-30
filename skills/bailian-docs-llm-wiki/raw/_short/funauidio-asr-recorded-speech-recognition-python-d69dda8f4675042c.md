@@ -1,4 +1,4 @@
-# Fun-ASR非实时语音识别Python SDK
+# Fun-ASR Python SDK
 
 本文介绍Fun-ASR非实时语音识别Python SDK的参数和接口细节。
 

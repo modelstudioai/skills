@@ -1,4 +1,4 @@
-# MiniMax同步语音合成API参考
+# MiniMax HTTP API
 
 <a id="支持的模型"></a>
 

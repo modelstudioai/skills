@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-01",
   "totalFamilies": 129,
   "totalModels": 344,
   "profileCoverage": {
-    "full": 129,
-    "partial": 204,
-    "structured-only": 11,
+    "full": 144,
+    "partial": 192,
+    "structured-only": 8,
     "none": 0
   },
   "capabilityDistribution": {

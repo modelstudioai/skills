@@ -1,4 +1,4 @@
-# Fun-ASR非实时语音识别HarmonyOS SDK
+# Fun-ASR HarmonyOS SDK
 
 使用Fun-ASR非实时语音识别HarmonyOS SDK将音视频文件转换为文本。
 
