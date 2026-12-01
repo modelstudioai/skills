@@ -3360,7 +3360,7 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
     >
     > 其中 `{WorkspaceId}` 为您的业务空间 ID，可在阿里云百炼控制台的**业务空间详情**页面查看。现有域名仍可正常使用。
     
--   **工具适配问题**：第三方工具未正确适配（如[Dify](https://help.aliyun.com/zh/model-studio/dify)最新版本插件不稳定导致报错，可尝试安装旧版本千问插件；旧版本[Cline](../../token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cline.md)调用模型时**API Provider**选择了**Alibaba Qwen**，应选择**OpenAI兼容**）。
+-   **工具适配问题**：第三方工具未正确适配（如 Dify 最新版本插件不稳定导致报错，可尝试安装旧版本千问插件；旧版本[Cline](../../token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cline.md)调用模型时**API Provider**选择了**Alibaba Qwen**，应选择**OpenAI兼容**）。
     
 
 若以上均不符合，可能是 API Key 被删除，请重新获取并发起调用。

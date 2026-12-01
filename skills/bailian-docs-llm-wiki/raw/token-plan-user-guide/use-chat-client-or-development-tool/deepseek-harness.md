@@ -41,7 +41,7 @@
     
     <a id="dsh_config_h"></a>
     
-    在 Web UI 中进入 **设置 → 模型**，点击 **添加模型提供商**，切换到 **自定义模型 API**。DeepSeek Harness 未内置百炼提供商，Provider ID 可自定义（小写），下表以 `bailian-tpp`、`bailian`、`bailian-coding` 为例：
+    在 Web UI 中进入 **设置 → 模型**，点击 **添加模型提供商**。Token Plan 使用内置 provider；按量计费和 Coding Plan 使用自定义模型 API。
     
     <a id="sec-tabs"></a>
     
@@ -55,14 +55,14 @@
     
     <a id="dsh_tp_h"></a>
     
+    在 **第三方模型提供商** 中选择 provider，填入上一步获取的 Token Plan API Key 并保存。模型列表由 DeepSeek Harness 内置目录提供。
+    
     | 配置项 | 值 |
     | --- | --- |
-    | Provider ID | `bailian-tpp` |
-    | 显示名称 | Alibaba Cloud Model Studio |
-    | 基础 URL | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` |
-    | API 协议 | OpenAI Chat Completions |
+    | Provider（个人版） | `qwen-token-plan-individual-cn` |
+    | Provider（团队版） | `qwen-token-plan-cn` |
     | API 密钥 | 上一步获取的 Token Plan API Key |
-    | 模型 | 填写[个人版](../token-plan-personal/token-plan-personal-overview.md#tppo-h-models)或[团队版](../token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)支持的文本生成模型 |
+    | 模型 | 由内置目录提供，可在模型目录中增减；套餐支持范围见[个人版](../token-plan-personal/token-plan-personal-overview.md#tppo-h-models)或[团队版](../token-plan-team-edition/token-plan-team-overview.md#tpto-h-models) |
     
     <a id="按量计费"></a>
     
@@ -72,10 +72,12 @@
     
     <a id="dsh_payg_h"></a>
     
+    按量计费没有内置 provider，切换到 **自定义模型 API**。
+    
     | 配置项 | 值 |
     | --- | --- |
-    | Provider ID | `bailian` |
-    | 显示名称 | Alibaba Cloud Model Studio |
+    | Provider ID | `bailian`（可自定义） |
+    | 显示名称 | Alibaba Cloud Model Studio（可自定义） |
     | 基础 URL | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`，`{WorkspaceId}` 替换为 [Workspace ID](../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain) |
     | API 协议 | OpenAI Chat Completions |
     | API 密钥 | 上一步获取的百炼 API Key |
@@ -89,10 +91,12 @@
     
     <a id="dsh_cp_h"></a>
     
+    Coding Plan 没有内置 provider，切换到 **自定义模型 API**。
+    
     | 配置项 | 值 |
     | --- | --- |
-    | Provider ID | `bailian-coding` |
-    | 显示名称 | Alibaba Cloud Model Studio |
+    | Provider ID | `bailian-coding`（可自定义） |
+    | 显示名称 | Alibaba Cloud Model Studio（可自定义） |
     | 基础 URL | `https://coding.dashscope.aliyuncs.com/v1` |
     | API 协议 | OpenAI Chat Completions |
     | API 密钥 | 上一步获取的 Coding Plan API Key |
@@ -149,10 +153,8 @@
     - id: llm-pi-ai
       config:
         providers:
-          bailian-tpp:
+          qwen-token-plan-individual-cn:
             apiKeyEnv: BAILIAN_API_KEY
-            api: openai-completions
-            baseURL: https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
             models:
               - id: auto
               - id: qwen4-max
@@ -182,10 +184,8 @@
     - id: llm-pi-ai
       config:
         providers:
-          bailian-tpp:
+          qwen-token-plan-cn:
             apiKeyEnv: BAILIAN_API_KEY
-            api: openai-completions
-            baseURL: https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
             models:
               - id: auto
               - id: qwen4-max
@@ -263,6 +263,10 @@
     
     > **说明**
     >
+    > Token Plan 使用内置 provider 时，`models` 可省略，DeepSeek Harness 会使用内置目录中的全部模型；上面的 `models` 列表用于显式限定模型。`auto` 不在内置目录中，需要保留时请显式写入 `models`。
+    
+    > **说明**
+    >
     > 使用 qwen4-max 时，需要显式缓存可添加 `compat.cacheControlFormat: anthropic`；需要更高输出可设置 `maxTokens: 262144`。qwen4-max 的上下文长度为 1M Token；非思考模式最大输出 131,072 Token，思考与最终回答合计最大 262,144 Token；默认 reasoning\_effort=high，thinking\_budget=131072。
     
 
@@ -292,13 +296,23 @@
 
 按量计费接入方式不变，使用百炼通用 API Key 和 Base URL。购买节省计划或资源包后自动生效，调用费用按抵扣顺序自动抵扣。详情参见[节省计划与资源包](../../model-user-guide/test-1/savings-plan-and-resource-package.md#h2-usage)。
 
-<a id="accordion-fetch-available-models-返回-401"></a>
+<a id="accordion-fetch-available-models-返回-401-或模型列表为空"></a>
 
-Fetch available models 返回 401
+Fetch available models 返回 401 或模型列表为空
 
-百炼 OpenAI 兼容端点不提供 `GET /models` 接口，点击 **Fetch available models** 会返回 401 或 404。该按钮可忽略，在模型目录中手动输入模型 ID 即可。
+Token Plan 的内置 provider 直接读取 DeepSeek Harness 内置目录，不请求 `GET /models`。按量计费和 Coding Plan 的自定义 provider 会请求 Base URL 下的 `/models`，接口不支持或密钥无效时可能返回 401/404；此时在模型目录中手动添加模型 ID 即可。
 
 <a id="dsh_faq_fetch_h"></a>
+
+<a id="accordion-token-plan-应该选择哪个-provider"></a>
+
+Token Plan 应该选择哪个 provider
+
+个人版：中国站选择 `qwen-token-plan-individual-cn`，国际站选择 `qwen-token-plan-individual`。团队版：中国站选择 `qwen-token-plan-cn`，国际站选择 `qwen-token-plan`。
+
+Provider 列表由 DeepSeek Harness 安装的 pi-ai 目录提供。旧版本（例如 pi-ai 1.3.0、DSH 0.1）没有个人版 provider；升级 DSH 到包含 pi-ai 1.7.0 及以上的版本后会出现。列表中没有个人版 provider 时，个人版选择团队版 provider，并只保留个人版支持的模型。自定义 Provider ID 必须使用小写。
+
+<a id="dsh_faq_provider_h"></a>
 
 <a id="accordion-报错-missing-credential"></a>
 

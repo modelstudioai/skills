@@ -14,7 +14,7 @@
 
 |  |
 | --- |
-| **快速入口：**[使用指南](../../../model-user-guide/use-cases/legacy-resources/legacy-image-generation/style-repaint.md) ｜ [HTTP调用新手指南](https://help.aliyun.com/zh/model-studio/first-call-to-image-and-video-api) ｜ [新人免费额度](../../../model-user-guide/test-1/new-free-quota.md) ｜ [计费与限流](../../../model-user-guide/use-cases/legacy-resources/legacy-image-generation/style-repaint.md#d34d4c23aew5n) |
+| **快速入口：**[使用指南](../../../model-user-guide/use-cases/legacy-resources/legacy-image-generation/style-repaint.md) ｜ [新人免费额度](../../../model-user-guide/test-1/new-free-quota.md) ｜ [计费与限流](../../../model-user-guide/use-cases/legacy-resources/legacy-image-generation/style-repaint.md#d34d4c23aew5n) |
 
 <a id="模型概览"></a>
 
@@ -47,7 +47,6 @@
 >
 > -   创建任务后，系统将立即返回一个 `task_id`。在步骤2中使用该 `task_id` 查询任务结果，有效期24小时。
 > -   如需集成至现有项目，需自行实现对应语言的 HTTP 调用逻辑。部分示例代码请参见[人像风格重绘](../../../model-user-guide/use-cases/legacy-resources/legacy-image-generation/style-repaint.md)。
-> -   HTTP调用新手指南请参见[Postman](https://help.aliyun.com/zh/model-studio/first-call-to-image-and-video-api)。
 
 <a id="步骤1-创建任务获取任务id"></a>
 

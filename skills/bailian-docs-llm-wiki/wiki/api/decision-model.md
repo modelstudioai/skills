@@ -1,58 +1,46 @@
 # decision model
 
-decision model 是百炼平台提供的专用推理服务，遵循 System One 协议，支持单次前向调用同步返回结构化决策结果（包括分类标签、置信度评分、是非判断及完整概率分布）。该模型适用于风控审核、内容合规判定、策略路由等需明确可解释输出的场景。其设计目标是低延迟、高确定性，不支持流式响应或生成式文本续写。
+百炼决策模型（`decision-model`）是一类专为结构化决策任务设计的推理模型，不生成自由文本，而是对输入 `state` 一次性返回多个预定义问题的判定结果（分类、是非、评分）及其概率分布与置信度。适用于工单分流、内容审核、智能体路由、结果校验等低延迟、高确定性要求的场景。其核心能力基于 [决策模型 API (raw/model-api-reference/decision-model/decision-model-api.md)](../../raw/model-api-reference/decision-model/decision-model-api.md) 定义。
 
-## 支持的模型/功能
+## 支持的模型与功能
 
-- 当前稳定可用的决策模型为 `decision-model-stable`，详见 [decision-model 模型信息](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision/decision-model-stable.md)  
-- 核心能力：同步返回三类结构化输出：  
-  - `label`（字符串分类结果，如 `"ALLOW"` / `"BLOCK"`）  
-  - `score`（浮点数，0–1 区间归一化置信度）  
-  - `binary_decision`（布尔值，`true`/`false` 的是非判断）  
-  - 附带 `probabilities` 字段（各候选 label 的完整概率分布）  
-- 不支持多轮对话、上下文记忆或非结构化文本生成；所有输入视为独立决策样本。
+- **正式版**：`decision-model`，支持文本 + 单图/多图联合输入，上下文上限 268,288 [Token](../concepts/token.md)。
+- **预览版**：`decision-model-preview`，仅支持纯文本输入，上下文上限 65,536 [Token](../concepts/token.md)，适合快速验证逻辑。
+- **问题类型**：
+  - `choice`：多选一（如工单归属团队），返回最可能选项及各选项概率；
+  - `noul`（yes/no/unknown/likely）：是非判断（如“是否需升级”），返回 `P(yes)` 和 `P(no)`；
+  - `score`：有序量表打分（如严重度 1–4 级），返回加权得分索引及各级概率分布。
+- 图像输入仅在 `decision-model` 正式版中可用，且需通过 HTTP 直接调用；[决策模型 API (raw/model-api-reference/decision-model/decision-model-api.md)](../../raw/model-api-reference/decision-model/decision-model-api.md) 明确指出 DashScope Python SDK 2.0.1 的 `client.decision.create` **暂不支持 `images` 参数**。
 
 ## 关键参数
 
-| 参数名 | 类型 | 必填 | 说明 |
-|--------|------|------|------|
-| `input` | string | 是 | 待决策的原始文本，最大长度 8192 tokens（超出将被截断） |
-| `candidate_labels` | array[string] | 否 | 显式指定候选分类集合（如 `["APPROVE", "REJECT", "PENDING"]`），未提供时使用模型内置默认集；**必须与 [decision-model 模型信息](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision/decision-model-stable.md) 中声明的 label space 一致** |
-| `threshold` | number | 否 | 置信度阈值（0.0–1.0），低于此值时 `binary_decision` 强制为 `false`；默认 `0.5` |
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `model` | `String` | 是 | 固定为 `"decision-model"` 或 `"decision-model-preview"` |
+| `state` | `String / Object / Array` | 是 | 待决策的业务状态（工单、对话、JSON 对象等），对象将被序列化后送入模型 |
+| `image` 或 `images` | `Object` / `Array<Object>` | 否（仅 `decision-model`） | 单图或最多 16 张图（每请求），格式为 `url` 或 `data:image/...;base64,...` |
+| `questions` | `Object` | 是 | 键为问题 ID，值为问题对象，含 `type`、`instructions`、`criteria`（结构依类型而异） |
 
-> **注意**：原始文档 [决策模型 API 参考](../../raw/model-api-reference/decision-model/decision-model-api.md) 中曾提及 `enable_explanation: boolean` 参数，但该字段已在 v2.3+ 版本中移除，实际调用将忽略——请以 [decision-model 模型信息](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision/decision-model-stable.md) 的最新参数列表为准。
+> **注意**：`questions` 中每个问题的 `criteria` 字段语义严格依赖 `type` —— `choice` 要求 `Object` 映射，`score` 要求 `Array` 描述等级，`noul` 可选 `{"true": "...", "false": "..."}`。该约束在 [决策模型 API (raw/model-api-reference/decision-model/decision-model-api.md)](../../raw/model-api-reference/decision-model/decision-model-api.md) 的“问题对象属性”小节中有明确定义，不可混用。
 
 ## 使用方式
 
-通过 HTTP POST 调用 `/v1/models/decision-model-stable:predict`（需携带 `Authorization: Bearer <api_key>`）：
-
-```json
-{
-  "input": "用户提交的待审核内容",
-  "candidate_labels": ["SAFE", "RISKY", "ILLEGAL"],
-  "threshold": 0.7
-}
-```
-
-响应示例：
-```json
-{
-  "label": "RISKY",
-  "score": 0.82,
-  "binary_decision": true,
-  "probabilities": {"SAFE": 0.05, "RISKY": 0.82, "ILLEGAL": 0.13}
-}
-```
+- **协议与端点**：统一使用 TypeSafe System One 协议，`POST /compatible-mode/v1/systemone`，Endpoint 需按地域拼接（如华北2：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone`）。
+- **认证**：Header 中传 `Authorization: Bearer $DASHSCOPE_API_KEY`，API Key 需提前配置为环境变量 `DASHSCOPE_API_KEY`（参见 [配置 API Key 到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)）。
+- **SDK 调用**：
+  - Python：`dashscope.Client().decision.create(...)`（注意：图像输入需绕过 SDK，改用 `urllib`/`requests` 手动构造 HTTP 请求）；
+  - Java：`DecisionModel.call(...)`（支持全部参数，含图像）；
+  - TypeSafe：`client.system_one(...)`（需手动指定 `base_url`）。
 
 ## 限制和注意事项
 
-- 输入文本超长时自动截断至 8192 tokens，**不会报错但可能影响决策准确性**；建议预处理控制长度。  
-- `candidate_labels` 若为空或与模型训练 label space 不匹配，将回退至默认集并返回警告头 `X-Warning: fallback_to_default_labels`。  
-- 每个请求仅支持单条 `input`；批量处理需客户端自行并发调用。  
-- 限流策略以 [decision-model 模型信息](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision/decision-model-stable.md) 公布的 QPS 和总调用量为准，超出将返回 `429 Too Many Requests`。
+- **数量限制**：单次请求最多 16 个问题；`choice` 选项 ≤ 255；`score` 等级数 2–255（推荐 3–7 级）；单请求最多 16 张图，每张图最多 4 张（指 `image`/`images` 中单个元素的图数？原文未明确定义，但 [决策模型 API (raw/model-api-reference/decision-model/decision-model-api.md)](../../raw/model-api-reference/decision-model/decision-model-api.md) 明确写“每个问题最多 4 张图”，此处以原文为准）。
+- **上下文长度**：`decision-model` 为 268,288 [Token](../concepts/token.md)，`decision-model-preview` 为 65,536 Token；超长 `state` 将被直接拒绝，**无截断或自动压缩**。
+- **延迟特性**：响应延迟随问题数量近线性增长，与输出长度无关（因无文本生成）。
+- **图像兼容性**：Base64 图片必须带正确 MIME 类型（如 `data:image/png;base64,...`），URL 必须可公开访问；私有 OSS Bucket 需配置跨域或临时签名 URL。
 
 ## 来源文档
 
-- [决策模型](../../raw/model-api-reference/decision-model.md)
+- [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md)
 
 

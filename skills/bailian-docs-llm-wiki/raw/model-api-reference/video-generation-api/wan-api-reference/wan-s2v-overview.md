@@ -59,7 +59,7 @@
 
 > **说明**
 >
-> HTTP 请求分两步：先创建任务，再获取结果。初学者建议使用 [Postman](https://help.aliyun.com/zh/model-studio/first-call-to-image-and-video-api)调用API。
+> HTTP 请求分两步：先创建任务，再获取结果。
 
 <a id="a4ac549258mtq"></a>
 

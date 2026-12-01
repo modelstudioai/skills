@@ -15,7 +15,7 @@
       "description": "Wan2.7-T2V，演绎能力全面升级，文戏情感细腻自然，动作戏激烈拳拳到肉，搭配更富有戏剧性和节奏感的镜头切换，实现更强表演能力。",
       "collectionTag": "wan2.7",
       "features": [
-        "model-experience"
+        "prompt-extend"
       ],
       "provider": "wan",
       "model": "wan2.7-t2v",
@@ -83,9 +83,7 @@
       },
       "description": "万相2.6-文生视频，智能分镜调度支持多镜头叙事，能够生成主体、场景和氛围一致的多镜头叙事视频，最高支持15秒时长，更高品质的声音生成，更好的指令遵循和视觉质量",
       "collectionTag": "wan2.6",
-      "features": [
-        "model-experience"
-      ],
+      "features": [],
       "provider": "wan",
       "model": "wan2.6-t2v",
       "prices": [
@@ -150,9 +148,7 @@
       },
       "description": "万相2.5-文生视频-Preview，全新升级模型架构，支持与画面同步的声音生成，支持10秒长视频生成，更强的指令遵循能力，运动能力、画面质感进一步提升。",
       "collectionTag": "wan2.5",
-      "features": [
-        "model-experience"
-      ],
+      "features": [],
       "provider": "wan",
       "model": "wan2.5-t2v-preview",
       "prices": [

@@ -47,7 +47,7 @@
     -   模型名称，如 qwen-plus、qwen-max、deepseek-v4-pro 等。
         
     
-    我们也提供了一些常用工具的配置方法：[Dify](https://help.aliyun.com/zh/model-studio/dify)、[Chatbox](../../token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/chatbox.md)、[Cline](../../token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cline.md)、[Claude Code](../../token-plan-user-guide/use-chat-client-or-development-tool/claude-code.md)、[Postman](https://help.aliyun.com/zh/model-studio/first-call-to-image-and-video-api)。
+    我们也提供了一些常用工具的配置方法：[Chatbox](../../token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/chatbox.md)、[Cline](../../token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cline.md)、[Claude Code](../../token-plan-user-guide/use-chat-client-or-development-tool/claude-code.md)。
     
 -   **方式二：配置 API Key 到环境变量，后续支持 cURL 和代码调用**
     

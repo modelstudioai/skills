@@ -155,7 +155,7 @@
 
 ### 请求频率
 
-各接口设有请求频率限制（QPS），超出时返回 HTTP `429`。完整限流规则见[限流说明](https://help.aliyun.com/zh/model-studio/rag-api-rate-limits)。
+知识库管理和数据导入接口按 QPS 限流；知识检索与问答服务按实例绑定的知识库最低并发限流。超出时返回 HTTP `429`。完整限流规则见[限流说明](https://help.aliyun.com/zh/model-studio/rag-api-rate-limits)。
 
 | 接口类别 | QPS 上限 |
 | --- | --- |

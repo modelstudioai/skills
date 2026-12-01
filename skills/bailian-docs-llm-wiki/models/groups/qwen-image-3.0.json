@@ -14,7 +14,8 @@
       },
       "description": "指令理解清晰：支持最大 4.5k token 输入，复杂图文指令一次生成到位。 文字渲染稳定：10px 小字、12 国语言、20+ 字体清晰可辨，信息图和界面直接可用。 批量产出趁手：海报、网页、界面等日常任务可批量生成，成本更优，适合持续创作。 Qwen-Image-3.0 Standard 不只在追求生成效果，更在追求日常创作里的顺手与省心——让图像生成成为可持续的内容生产力。",
       "features": [
-        "model-experience"
+        "negative-prompt",
+        "prompt-extend"
       ],
       "provider": "qwen",
       "model": "qwen-image-3.0",
@@ -97,7 +98,8 @@
       },
       "description": "内容丰实：支持最大 4.5k token 输入，支持图中图密集信息排版，让报纸、分镜、菜单、试卷等复杂版面一次生成。\n细节真实：支持 10px 小字精准渲染，微表情、毛孔、发丝等细节生动还原，逼近真实摄影的质感。\n知识厚实：支持 12 国语言、多种字体原生渲染，主流网页、游戏、直播等界面仿真，外部知识全纳入。\nQwen-Image-3.0-Pro 不只是在追求\"好看\"，更在追求“好用”——让图像生成真正成为可落地的生产力工具。",
       "features": [
-        "model-experience"
+        "negative-prompt",
+        "prompt-extend"
       ],
       "provider": "qwen",
       "model": "qwen-image-3.0-pro",

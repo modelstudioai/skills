@@ -15,20 +15,20 @@
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `model` | string | 是 | 模型唯一标识符（如 `qwen-max`, `text-embedding-v3`），必须与 [模型调用](../../raw/model-user-guide/model-experience.md) 中注册的名称完全一致 |
-| `messages` | array | 条件必填 | 文本/全模态请求必需；视觉/语音类模型可能使用 `input` 字段替代（如 `image_url` 或 `audio_url`），详见各子文档 |
-| `stream` | boolean | 否 | 默认 `false`；设为 `true` 时返回 SSE 流式响应；**注意**：部分语音 TTS 模型暂不支持流式，详见 [语音](../../raw/model-experience/speech-and-audio.md) |
-| `response_format` | object | 否 | 控制输出结构（如 `{ "type": "json_object" }`），仅对支持结构化输出的文本模型生效；向量与语音模型忽略该参数 |
+| `messages` | array | 条件必填 | 文本/全模态请求必需；视觉/语音类模型可能使用 `input` 字段替代（如 `image_url` 或 `audio_url`） |
+| `stream` | boolean | 否 | 是否启用流式响应，默认 `false`；流式下需按 SSE 协议解析事件 |
+| `response_format` | object | 否 | 控制输出结构（如 `{ "type": "json_object" }`），仅部分文本模型支持，详见各模型文档 |
 
-> **注意**：`max_tokens` 在文本模型中表示最大生成长度，但在 embedding 模型中被忽略（由输入长度隐式决定）；该行为与早期文档中“全局统一语义”的描述存在偏差，以 [模型调用](../../raw/model-user-guide/model-experience.md) 的最新实现为准。
+> **注意**：`max_tokens` 在 embedding 模型中被忽略，而 `input` 字段在文本模型中将被静默丢弃——该行为与 [模型调用](../../raw/model-user-guide/model-experience.md) 中“统一参数映射”章节描述一致，但与早期 SDK 示例存在不一致，请以当前 API 规范为准。
 
 ## 使用方式
 
 1. **认证**：在请求 Header 中携带 `Authorization: Bearer <api_key>`  
 2. **端点选择**：
-   - 文本/全模态/语音 ASR/TTS：`POST /v1/chat/completions`
-   - Embedding：`POST /v1/embeddings`
-   - Rerank：`POST /v1/rerank`
-3. **请求示例（文本）**：
+   - 文本/全模态/语音识别：`POST /v1/chat/completions`  
+   - Embedding：`POST /v1/embeddings`  
+   - Rerank：`POST /v1/rerank`  
+3. **示例（文本）**：
    ```bash
    curl -X POST https://dashscope.aliyuncs.com/api/v1/chat/completions \
      -H "Authorization: Bearer $API_KEY" \
@@ -39,14 +39,13 @@
            "stream": false
          }'
    ```
-4. **错误处理**：统一返回 `error.code`（如 `InvalidParameter`、`ModelNotSupported`），需结合 [模型调用](../../raw/model-user-guide/model-experience.md) 中的错误码表进行诊断。
 
 ## 限制和注意事项
 
-- 单次请求总 token 数（输入 + 输出）上限因模型而异：文本模型通常为 32k（qwen-max）或 8k（qwen-plus），视觉模型受图像分辨率约束（最大 1568×1568 像素等效），详情见各子文档  
-- 免费额度仅覆盖基础文本模型（qwen-turbo）；调用 qwen-max、embedding-v3 等需消耗配额或计费，计费规则以控制台为准  
-- **注意**：`tools` 参数目前仅对文本模型（qwen-max/qwen-plus）及全模态模型（qwen2-vl）有效；在语音或纯 embedding 请求中传入将导致 `InvalidParameter` 错误，该限制未在 [语音](../../raw/model-experience/speech-and-audio.md) 文档中明确说明，属已知遗漏  
-- 所有模型均不支持跨区域调用（如杭州集群部署的模型不可通过上海 endpoint 访问），须确保 endpoint 与模型部署地域一致
+- 单次请求最大 `messages` 长度受模型 context window 限制（如 qwen-max 为 32768 tokens），超长内容需预截断或分块  
+- 视觉/语音类模型对输入文件大小、格式（如 JPEG/PNG/WAV/MP3）、时长（视频 ≤ 60s）有严格约束，详见 [视觉](../../raw/model-experience/image-and-video-generation.md) 和 [语音](../../raw/model-experience/speech-and-audio.md)  
+- 所有模型默认启用安全过滤（含敏感词拦截、内容审核），不可关闭；如需白名单绕过，须单独申请并配置策略  
+- 私有化部署场景下，部分高级功能（如 tool calling、JSON schema 输出）可能受限于引擎版本，建议核对 [模型调用](../../raw/model-user-guide/model-experience.md) 中的兼容性矩阵
 
 ## 来源文档
 

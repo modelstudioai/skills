@@ -24,7 +24,7 @@ Lite 与 Essential 套餐不包含 Harness 权益；团队版不支持 Harness �
 
 下表为 Standard 与 Pro 套餐各工具的每月免费额度，未列免费额度的工具仅享 88 折后付费。
 
-<table><thead><tr><th><p><strong>分类</strong></p></th><th><p><strong>工具</strong></p></th><th><p><strong>Standard 每月额度</strong></p></th><th><p><strong>Pro 每月额度</strong></p></th></tr></thead><tbody><tr><td rowspan="8"><p>自研工具</p></td><td><p>联网搜索增强版</p></td><td><p>100 次</p></td><td><p>500 次</p></td></tr><tr><td><p>垂类搜索</p></td><td><p>100 次</p></td><td><p>500 次</p></td></tr><tr><td><p>网页解析</p></td><td><p>1,000 次</p></td><td><p>5,000 次</p></td></tr><tr><td><p>图像生成</p></td><td><p>20 张</p></td><td><p>50 张</p></td></tr><tr><td><p>语音合成</p></td><td><p>1 万字符</p></td><td><p>1 万字符</p></td></tr><tr><td><p>语音识别</p></td><td><p>5 小时</p></td><td><p>5 小时</p></td></tr><tr><td><p>视频生成</p></td><td><p>—</p></td><td><p>—</p></td></tr><tr><td><p>代码解释器</p></td><td><p>100 次</p></td><td><p>500 次</p></td></tr><tr><td><p>百炼知识库</p></td><td><p>知识库 RAG</p></td><td><p>—</p></td><td><p>—</p></td></tr><tr><td><p>百炼记忆库</p></td><td><p>记忆库 Memory</p></td><td><p>—</p></td><td><p>—</p></td></tr><tr><td><p>百炼全托管智能体</p></td><td><p>托管智能体 Managed Agent</p></td><td><p>—</p></td><td><p>—</p></td></tr><tr><td><p>百炼沙箱</p></td><td><p>云沙箱 Sandbox</p></td><td><p>—</p></td><td><p>—</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>分类</strong></p></th><th><p><strong>工具</strong></p></th><th><p><strong>Standard 每月额度</strong></p></th><th><p><strong>Pro 每月额度</strong></p></th></tr></thead><tbody><tr><td rowspan="8"><p>自研工具</p></td><td><p>联网搜索增强版</p></td><td><p>100 次</p></td><td><p>500 次</p></td></tr><tr><td><p>垂类搜索</p></td><td><p>100 次</p></td><td><p>500 次</p></td></tr><tr><td><p>网页解析</p></td><td><p>1,000 次</p></td><td><p>5,000 次</p></td></tr><tr><td><p>图像生成</p></td><td><p>20 张</p></td><td><p>50 张</p></td></tr><tr><td><p>语音合成</p></td><td><p>1 万字符</p></td><td><p>1 万字符</p></td></tr><tr><td><p>语音识别</p></td><td><p>5 小时</p></td><td><p>5 小时</p></td></tr><tr><td><p>视频生成</p></td><td><p>—</p></td><td><p>—</p></td></tr><tr><td><p>代码解释器</p></td><td><p>100 次</p></td><td><p>500 次</p></td></tr><tr><td><p>百炼知识库</p></td><td><p>知识库 RAG</p></td><td><p>—</p></td><td><p>—</p></td></tr><tr><td><p>百炼记忆库</p></td><td><p>记忆库 Memory</p></td><td><p>—</p></td><td><p>—</p></td></tr><tr><td><p>百炼全托管智能体</p></td><td><p>托管智能体 Managed Agent</p></td><td><p>—</p></td><td><p>—</p></td></tr><tr><td><p>百炼沙箱</p></td><td><p>云沙箱 Harness Agent</p></td><td><p>—</p></td><td><p>—</p></td></tr></tbody></table>
 
 “—”表示该工具无每月免费额度，仍享 88 折后付费。额度数值与折扣以[控制台](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)订阅页展示为准。
 
@@ -287,7 +287,7 @@ Harness 调用使用哪个 API Key？
 
 <a id="tphb-h-faq-apikey"></a>
 
-Harness 服务（联网搜索、图像生成、代码解释器、RAG、Memory、Managed Agent、Sandbox 等）使用百炼 API Key（以 `sk-` 开头）和百炼标准 Base URL 接入。系统自动识别账号下的 Token Plan 订阅并应用附赠权益，无需切换到 Token Plan 专属凭证。Token Plan 专属 API Key（以 `sk-sp-` 开头）仅用于模型调用抵扣 Credits，不用于 Harness 服务。
+Harness 服务（联网搜索、图像生成、代码解释器、RAG、Memory、Managed Agent、Harness Agent 等）使用百炼 API Key（以 `sk-` 开头）和百炼标准 Base URL 接入。系统自动识别账号下的 Token Plan 订阅并应用附赠权益，无需切换到 Token Plan 专属凭证。Token Plan 专属 API Key（以 `sk-sp-` 开头）仅用于模型调用抵扣 Credits，不用于 Harness 服务。
 
 <a id="accordion-harness-调用会消耗套餐-credits-吗"></a>
 

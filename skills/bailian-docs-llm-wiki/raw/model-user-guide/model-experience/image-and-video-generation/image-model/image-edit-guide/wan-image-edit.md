@@ -1479,7 +1479,6 @@ public class Image2Image {
 >
 > -   异步调用必须设置 Header 参数`X-DashScope-Async` 为`enable`。
 > -   异步任务的 `task_id` 查询有效期为 24 小时，过期后任务状态将变为 `UNKNOWN`。
-> -   新手建议使用 [Postman](https://help.aliyun.com/zh/model-studio/first-call-to-image-and-video-api)调用API。
 
 <a id="8ebfcd81c7uem"></a>
 

@@ -2,5 +2,5 @@
 
 -   [Managed Agent](agent-development/managed-agents.md)
 -   [Flow Agent](agent-development/llm-application.md)
--   [Sandbox](agent-development/sandbox.md)
+-   [Harness Agent](agent-development/sandbox.md)
 -   [应用广场](agent-development/application-gallery.md)

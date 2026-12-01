@@ -263,7 +263,6 @@
       "features": [
         "cache",
         "function-calling",
-        "model-experience",
         "structured-outputs",
         "web-search"
       ],
@@ -420,7 +419,6 @@
       "features": [
         "cache",
         "function-calling",
-        "model-experience",
         "prefix-completion",
         "structured-outputs",
         "web-search"
@@ -519,7 +517,6 @@
       "features": [
         "cache",
         "function-calling",
-        "model-experience",
         "structured-outputs",
         "web-search",
         "prefix-completion"
@@ -642,8 +639,7 @@
       "description": "kimi-k2.6是Kimi最新最智能的模型，具备更强更稳的长程代码编写能力，指令遵循和自我纠错能力显著提升，同时支持文本、图片与视频输入，思考与非思考模式，对话与Agent任务。",
       "features": [
         "cache",
-        "function-calling",
-        "model-experience"
+        "function-calling"
       ],
       "provider": "moonshot-ai",
       "model": "kimi-k2.6",
@@ -759,7 +755,6 @@
       },
       "description": "kimi-k2.5是月之暗面迄今发布最全能的模型，原生多模态架构设计，同时支持视觉与文本输入、思考与非思考模式、对话与Agent任务。",
       "features": [
-        "model-experience",
         "function-calling",
         "cache"
       ],

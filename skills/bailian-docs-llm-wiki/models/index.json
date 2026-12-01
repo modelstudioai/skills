@@ -1,19 +1,19 @@
 {
   "updatedAt": "2026-12-01",
   "totalFamilies": 129,
-  "totalModels": 344,
+  "totalModels": 345,
   "profileCoverage": {
-    "full": 144,
-    "partial": 192,
-    "structured-only": 8,
+    "full": 127,
+    "partial": 208,
+    "structured-only": 10,
     "none": 0
   },
   "capabilityDistribution": {
-    "TG": 33,
+    "TG": 34,
     "VG": 17,
     "IG": 17,
     "ASR": 12,
-    "Reasoning": 10,
+    "Reasoning": 9,
     "TTS": 9,
     "Realtime-ASR": 5,
     "VU": 5,
@@ -748,7 +748,8 @@
       "name": "Qwen-Audio-3.1-TTS",
       "primaryCapability": "TTS",
       "capabilities": [
-        "TTS"
+        "TTS",
+        "Realtime-Text-to-Speech"
       ],
       "providers": [
         "qwen"
@@ -1776,15 +1777,16 @@
       "primaryCapability": "TG",
       "capabilities": [
         "TG",
-        "VU",
-        "Reasoning"
+        "Reasoning",
+        "VU"
       ],
       "providers": [
         "stepfun"
       ],
-      "itemCount": 2,
+      "itemCount": 3,
       "items": [
         "stepfun/step-3.7-flash",
+        "stepfun/step-5",
         "stepfun/step-5-preview"
       ],
       "maxContextWindow": 1048576
@@ -2298,11 +2300,11 @@
     {
       "slug": "zhipu-models-market-place",
       "name": "智谱GLM系列文本模型",
-      "primaryCapability": "Reasoning",
+      "primaryCapability": "TG",
       "capabilities": [
-        "Reasoning",
         "TG",
-        "VU"
+        "VU",
+        "Reasoning"
       ],
       "providers": [
         "zhipu-ai"

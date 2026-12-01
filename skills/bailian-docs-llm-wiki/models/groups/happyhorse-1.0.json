@@ -12,9 +12,7 @@
         ]
       },
       "description": "HappyHorse-1.0-T2V支持文生视频，具备高度还原的动态画面生成能力，能够精准理解文本语义，输出流畅自然、细节丰富的高质量视频。",
-      "features": [
-        "model-experience"
-      ],
+      "features": [],
       "provider": "happyhorse",
       "model": "happyhorse-1.0-t2v",
       "prices": [
@@ -78,9 +76,7 @@
         ]
       },
       "description": "HappyHorse-1.0-I2V支持图生视频，具备高度还原的动态画面生成能力，能够精准理解文本语义，输出流畅自然、细节丰富的高质量视频。",
-      "features": [
-        "model-experience"
-      ],
+      "features": [],
       "provider": "happyhorse",
       "model": "happyhorse-1.0-i2v",
       "prices": [
@@ -145,9 +141,7 @@
         ]
       },
       "description": "HappyHorse-1.0-R2V支持参考生视频，更加稳定的主体与场景参考，支持最多9张图片参考，能够精准保持创作意图，实现更强表现能力。",
-      "features": [
-        "model-experience"
-      ],
+      "features": [],
       "provider": "happyhorse",
       "model": "happyhorse-1.0-r2v",
       "prices": [
@@ -213,9 +207,7 @@
         ]
       },
       "description": "HappyHorse-1.0-Video-Edit支持视频编辑，自然语言指令编辑视频，可参考最多5张图片局部或全局编辑视频元素，能够精准复刻视频动态过程，实现更强表现能力。",
-      "features": [
-        "model-experience"
-      ],
+      "features": [],
       "provider": "happyhorse",
       "model": "happyhorse-1.0-video-edit",
       "prices": [

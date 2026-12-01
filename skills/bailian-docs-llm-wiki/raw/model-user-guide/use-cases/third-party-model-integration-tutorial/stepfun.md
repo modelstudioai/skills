@@ -12,7 +12,7 @@
 
 ## 快速开始
 
-stepfun/step-3.7-flash 和 stepfun/step-5-preview 是阶跃星辰直供的多模态推理模型，**默认开启思考模式且不支持关闭**，无需设置 `enable_thinking` 参数。模型的推理过程通过 `reasoning_content` 字段返回，您可以通过可选的 `reasoning_effort` 参数（可选值：`low`、`medium`、`high`）控制推理深度。运行以下代码快速调用模型（示例使用 stepfun/step-3.7-flash，可替换为 stepfun/step-5-preview）。
+stepfun/step-3.7-flash、stepfun/step-5 和 stepfun/step-5-preview 是阶跃星辰直供的多模态推理模型，**默认开启思考模式且不支持关闭**，无需设置 `enable_thinking` 参数。模型的推理过程通过 `reasoning_content` 字段返回，您可以通过可选的 `reasoning_effort` 参数（可选值：`low`、`medium`、`high`）控制推理深度。运行以下代码快速调用模型（示例使用 stepfun/step-3.7-flash，可替换为 stepfun/step-5 或 stepfun/step-5-preview）。
 
 需要已[获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)并完成[配置API Key到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。如果通过SDK调用，需要[安装SDK](../../../model-api-reference/preparations/install-sdk.md)。
 
@@ -578,14 +578,14 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 | 功能 | 支持情况 | 备注 |
 | --- | --- | --- |
 | [多轮对话](../../model-experience/text-generation-model/multi-round-conversation.md) | 支持 | 需在每轮 assistant 消息中保留 `reasoning_content` 字段，否则会报错 |
-| [Function Calling](../../model-experience/text-generation-model/tool-calls/qwen-function-calling.md#dd5a3dca390k9) | 支持 | 不支持 `tool_choice` 参数 |
+| [Function Calling](../../model-experience/text-generation-model/tool-calls/qwen-function-calling.md#dd5a3dca390k9) | 支持 | 不支持 `tool_choice`、`parallel_tool_calls` 参数，无法关闭并行工具调用 |
 | [上下文缓存](../../model-experience/text-generation-model/context-cache.md) | 支持 | 支持隐式缓存，自动开启 |
 | [结构化输出](../../model-experience/text-generation-model/qwen-structured-output.md) | 支持 | `response_format` 不支持 json\_schema |
 | [联网搜索](../../model-experience/text-generation-model/tool-calls/web-search.md) | 不支持 | — |
-| [前缀续写](../../model-experience/text-generation-model/partial-mode.md) | 支持 | — |
+| [前缀续写](../../model-experience/text-generation-model/partial-mode.md) | 支持 | stepfun/step-3.7-flash 不支持 |
 | 多模态输入 | 支持 | 支持图像（URL/Base64）和视频（URL）输入 |
 
-stepfun/step-3.7-flash 和 stepfun/step-5-preview 不支持以下参数：`tool_choice`、`thinking_budget`、`top_k`、`modalities`、`repetition_penalty`、`vl_high_resolution_images`、`preserve_thinking`、`enable_search`、`search_options`、`seed`、`logprobs`、`top_logprobs`、`n`。
+stepfun/step-3.7-flash、stepfun/step-5 和 stepfun/step-5-preview 不支持以下参数：`tool_choice`、`parallel_tool_calls`、`thinking_budget`、`top_k`、`modalities`、`repetition_penalty`、`vl_high_resolution_images`、`preserve_thinking`、`enable_search`、`search_options`、`seed`、`logprobs`、`top_logprobs`、`n`。
 
 支持的参数中，部分参数取值范围与功能与百炼不一致：
 

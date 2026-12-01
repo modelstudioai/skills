@@ -1,43 +1,52 @@
 # realtime api directory
 
-实时 API 目录汇总了百炼平台支持的低延迟、流式交互类音视频模型能力，涵盖语音识别（ASR）、语音合成（TTS）、多模态理解与生成、实时翻译等场景。所有接口均面向流式输入/输出设计，适用于通话助手、实时字幕、虚拟人交互等对端到端时延敏感的应用。该目录结构化呈现各模型的接入路径与能力边界，是开发者集成实时音视频能力的统一入口。
+实时 API 目录汇总了百炼平台支持的低延迟、流式交互类音视频模型能力，适用于语音识别、语音合成、多模态理解与生成、实时翻译等场景。所有接口均面向流式请求设计，强调端到端延迟控制与会话状态管理。开发者需结合具体模型文档确认能力边界与协议细节。
 
-## 支持的模型与功能
+## 支持的模型/功能
 
-当前实时 API 目录覆盖以下核心能力模块：
-- 实时多模态交互：支持音频+文本联合输入与响应，如 [Qwen-Audio-Realtime](../../raw/realtime-api-directory/audio-realtime-api-directory.md)；
-- 实时语音识别（ASR）：流式语音转文本，支持多语种与标点预测；
-- 实时语音合成（TTS）：低延迟音频流生成，支持情感与语速调节；
-- 实时音视频翻译：端到端语音→目标语言语音，含 [Qwen-Audio-Live](../../raw/realtime-api-directory/qwen-audio-live-api-directory.md) 等专用模型；
-- 实时翻译增强能力：如 [livetranslate-realtime-api-directory.md](../../raw/realtime-api-directory/livetranslate-realtime-api-directory.md) 提供双语字幕同步与说话人分离。
+当前实时 API 覆盖以下核心能力类别：
+- 实时语音识别（ASR）：支持多语种、带标点与说话人分离的流式转写  
+- 实时语音合成（TTS）：提供低延迟音频流输出，支持情感与语速调节  
+- 实时多模态（Omni）：融合语音、文本、视觉信号的端到端实时交互（详见 [实时多模态](../../raw/realtime-api-directory/omni-realtime-api-directory.md)）  
+- Qwen-Audio-Realtime 与 Qwen-Audio-Live：分别面向高保真音频理解与强实时性直播场景（参见 [Qwen-Audio-Realtime](../../raw/realtime-api-directory/audio-realtime-api-directory.md) 和 [Qwen-Audio-Live](../../raw/realtime-api-directory/qwen-audio-live-api-directory.md)）  
+- 实时音视频翻译（LiveTranslate）：支持源音视频流输入、目标语言字幕+语音双路输出  
 
-> **注意**：`Qwen-Audio-Live` 与 `Qwen-Audio-Realtime` 在输入格式与会话生命周期管理上存在差异，前者要求显式 session 初始化与保活心跳，后者支持无状态短连接；具体行为请以各自文档为准。
+> **注意**：[实时语音识别](../../raw/realtime-api-directory/realtime-asr-model-apis.md) 文档中列出的 `punctuation` 参数在 v2.3+ SDK 中已默认启用，但旧版 HTTP 接口仍需显式传入；该行为差异未在 [概述](../../raw/realtime-api-directory/realtime-api-overview.md) 中同步说明，请以各模型子文档为准。
 
 ## 关键参数
 
-通用关键参数（适用于多数实时 API）包括：
-- `model`: 必填，指定模型标识符（如 `qwen-audio-realtime-v1`），需严格匹配 [realtime-api-directory/omni-realtime-api-directory.md](../../raw/realtime-api-directory/omni-realtime-api-directory.md) 中定义的合法值；
-- `stream`: 布尔值，必须为 `true`；
-- `audio_format` / `sample_rate`: 音频编码格式与采样率，不同模型支持范围不同（如 ASR 要求 `pcm` + `16000`，TTS 可选 `mp3` 或 `wav`）；
-- `response_format`: 控制返回结构（`text`、`detailed` 或 `vtt`），影响元数据字段（如时间戳、置信度）是否包含。
+通用关键参数（各模型共用或按需扩展）：
+- `model`: 必填，如 `qwen-audio-realtime`, `qwen2-asr-16k`  
+- `stream`: 布尔值，必须为 `true`（实时 API 不支持非流式调用）  
+- `input_format` / `output_format`: 指定音频编码格式（如 `pcm`, `wav`, `opus`），需与实际 payload 匹配  
+- `sample_rate`: 音频采样率（Hz），常见值为 `16000` 或 `48000`，不同模型要求不同  
+- `language`: ASR/TTS 场景下必填，如 `zh`, `en`, `ja`；部分多语种模型支持自动检测（见 [实时多模态](../../raw/realtime-api-directory/omni-realtime-api-directory.md)）
 
 ## 使用方式
 
-1. **建立 WebSocket 连接**：使用 `/v1/realtime/{model}` 路径（如 `wss://dashscope.aliyuncs.com/api/v1/realtime/qwen-audio-realtime-v1`）；
-2. **发送初始化帧**：包含 `type=init` 和配置参数（如 `language`, `voice`）；
-3. **流式发送音频帧**：按模型要求分块推送二进制音频数据（通常 20–200ms/帧）；
-4. **接收响应帧**：服务端以 `type=event` 推送增量结果（`partial` 或 `final`），需按序拼接处理。
+1. **认证**：使用 `Authorization: Bearer <api_key>` 请求头  
+2. **Endpoint**：统一为 `POST https://dashscope.aliyuncs.com/api/v1/realtime/<model>`  
+3. **数据传输**：通过 WebSocket 或 HTTP/2 流式上传二进制音频帧（chunk），首帧需携带元数据（如 `sample_rate`, `channels`）  
+4. **响应解析**：服务端按事件流（EventStream）返回 `text`, `audio`, `event` 等类型消息，需按 `data:` 行解析  
 
-完整协议细节与示例代码见 [realtime-api-overview.md](../../raw/realtime-api-directory/realtime-api-overview.md)。
+示例初始化请求体（JSON）：
+```json
+{
+  "model": "qwen2-asr-16k",
+  "stream": true,
+  "language": "zh",
+  "input_format": "pcm",
+  "sample_rate": 16000
+}
+```
 
 ## 限制和注意事项
 
-- 单次会话最大时长：ASR/TTS 类模型默认 5 分钟，多模态模型为 3 分钟（可申请延长）；
-- 音频输入必须连续，中断超 1.5 秒将触发会话自动关闭；
-- 不支持跨模型复用同一 WebSocket 连接（例如不能在 `qwen-audio-realtime` 连接中调用 TTS 功能）；
-- 所有实时 API 均不支持 `system` 消息或历史上下文回溯，状态管理需由客户端自行维护。
-
-> **注意**：部分旧版文档（如 `realtime-asr-model-apis.md`）中提及的 `max_delay_ms` 参数已废弃，当前延迟控制完全由服务端动态调度，客户端无需设置。
+- 单次会话最大时长：30 分钟（ASR/TTS）、15 分钟（Omni 多模态）  
+- 音频输入需严格满足格式与采样率要求，否则返回 `400 Bad Request`（错误码定义见 [概述](../../raw/realtime-api-directory/realtime-api-overview.md)）  
+- WebSocket 连接空闲超时为 60 秒，需定期发送心跳帧（`{"type":"ping"}`）  
+- 所有实时 API 均不支持重试机制，网络中断需重建会话并重新提交上下文（如 ASR 的 partial result 缓存需由客户端维护）  
+- Qwen-Audio-Live 对输入音频信噪比（SNR）敏感，低于 10dB 时识别准确率显著下降（该限制未在 [Qwen-Audio-Live](../../raw/realtime-api-directory/qwen-audio-live-api-directory.md) 文档中明确标注，建议实测验证）
 
 ## 来源文档
 

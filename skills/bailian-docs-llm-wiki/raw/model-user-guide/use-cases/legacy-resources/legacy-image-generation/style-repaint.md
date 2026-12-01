@@ -44,10 +44,6 @@
 
 #### curl
 
-> **说明**
->
-> HTTP调用新手指南请参见[Postman](https://help.aliyun.com/zh/model-studio/first-call-to-image-and-video-api)。
-
 由于图像生成耗时较长，API 采用异步模式，调用流程分两步：
 
 <a id="4b7a4318d1oh1"></a>

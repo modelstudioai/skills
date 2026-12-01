@@ -67,6 +67,29 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 详见[Wiki 与本体知识图谱](../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md)和[计费说明](../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md#h-ragwiki-billing)。
 
+<a id="release-2026-11-23"></a>
+
+<a id="2026-11-23"></a>
+
+<a id="h-agent-updates-2026-11-23"></a>
+
+### 2026-11-23
+
+变更新增
+
+<a id="产品升级-sandbox-更名为-harness-agent-新增-harness-模版"></a>
+
+<a id="h-harness-agent-changelog-20261123"></a>
+
+<a id="h-agent-update-2026-11-23-1"></a>
+
+#### 产品升级：Sandbox 更名为 Harness Agent，新增 Harness 模版
+
+-   原 Sandbox 更名为 Harness Agent。原有能力、控制台入口路径、API 与计费方式保持不变。
+-   新增 Harness 模版，支持 DeepSeek Harness、OpenClaw、Codex、Hermes Agent 四种全托管运行时。
+
+详见[Harness Agent 概述](../../application-user-guide/agent-development/sandbox/sandbox-start-using/sandbox-introduction.md)和[模版管理](../../application-user-guide/agent-development/sandbox/sandbox-templates.md)。
+
 <a id="release-2026-11-11"></a>
 
 <a id="2026-11-11"></a>
@@ -116,6 +139,28 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 -   沙箱持久化上线：创建会话时可选择保留沙箱的工作文件和环境修改，保留期内再次运行会话时恢复。默认关闭，快照保留时长默认 3 天，支持 1–30 天。详见[沙箱持久化](../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-session-operations.md#h-sandbox-persistence)。
 -   沙箱持久化按快照存在时长计费，详见[计费说明](../../application-user-guide/agent-billing/managed-agents-billing.md#h-sandbox-persistence-fee)。
 -   创建 Session API 支持 `sandbox`；Get Session 响应增加 `usage.sandbox`。详见[创建 Session](https://help.aliyun.com/zh/model-studio/session-create#h-sc-req)与[获取 Session](https://help.aliyun.com/zh/model-studio/session-get#h-sg-dto)。
+
+<a id="release-2026-10-22"></a>
+
+<a id="2026-10-22"></a>
+
+<a id="h-agent-updates-2026-10-22"></a>
+
+### 2026-10-22
+
+新增
+
+<a id="sandbox-模版支持文件挂载"></a>
+
+<a id="h-sandbox-changelog-20261022"></a>
+
+<a id="h-agent-update-2026-10-22-1"></a>
+
+#### Sandbox：模版支持文件挂载
+
+##### 新功能
+
+-   创建模版时支持上传本地文件并挂载到 `/home/user/workspace/uploads/`，最多 5 个文件。通过 API 创建模版时，`mntConfig.mountPath` 必须以该目录开头。详见[模版管理](../../application-user-guide/agent-development/sandbox/sandbox-templates.md)和[文件上传](https://help.aliyun.com/zh/model-studio/sandbox-api-overview#h-sandbox-api-file-upload)。
 
 <a id="release-2026-10-21"></a>
 

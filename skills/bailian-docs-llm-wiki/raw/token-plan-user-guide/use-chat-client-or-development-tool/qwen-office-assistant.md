@@ -59,7 +59,7 @@
 
 配置过程中遇到报错，参考对应计费方案的常见问题文档：
 
--   Token Plan：[Token Plan 常见问题](../../token-plan-guide/token-plan-faq.md#tpt-h-errors)
+-   Token Plan：[Token Plan 常见问题](../token-plan-guide/token-plan-faq.md#tpt-h-errors)
 
 <a id="常见问题"></a>
 
@@ -89,4 +89,4 @@
 
 <a id="qoa_faq_error_h"></a>
 
-请确认使用的是 Token Plan API Key，而非按量计费的 API Key。不同计费方案的凭证不通用。更多错误信息请参考 [Token Plan 常见问题](../../token-plan-guide/token-plan-faq.md#tpt-h-errors)。
+请确认使用的是 Token Plan API Key，而非按量计费的 API Key。不同计费方案的凭证不通用。更多错误信息请参考 [Token Plan 常见问题](../token-plan-guide/token-plan-faq.md#tpt-h-errors)。

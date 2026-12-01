@@ -16,7 +16,12 @@
       },
       "description": "Wan3.0-Video-Prime 是万相3.0 的高速版视频生成模型，能力对齐 Wan3.0-Video 标准版，支持四模态全能参考，最长可生成30秒视频，带来沉浸式视听体验的同时端到端速度显著提升。",
       "collectionTag": "wan3.0",
-      "features": [],
+      "features": [
+        "first-last-frame2v",
+        "omni-modal-r2v",
+        "prompt-extend",
+        "video-extension"
+      ],
       "provider": "wan",
       "model": "wan3.0-video-prime",
       "prices": [
@@ -99,7 +104,10 @@
       "description": "万相3.0是 all-in-one 视频生成模型，统一支持参考、编辑、复刻、驱动等多种创作功能，四模态全能参考，最长支持30秒视频生成，可解析文件、网页及复杂图片。生产级角色一致性保持，音画真实，带来身临其境的视听冲击力。",
       "collectionTag": "wan3.0",
       "features": [
-        "model-experience"
+        "first-last-frame2v",
+        "omni-modal-r2v",
+        "prompt-extend",
+        "video-extension"
       ],
       "provider": "wan",
       "model": "wan3.0-video",

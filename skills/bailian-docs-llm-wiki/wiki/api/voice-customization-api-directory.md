@@ -1,109 +1,102 @@
 # voice customization api directory
 
-本目录汇总百炼平台支持的音色定制（Voice Customization）相关 API，涵盖音色复刻（Voice Cloning）与音色设计（Voice Design）两大能力。所有接口均基于统一的 `voice-enrollment` 模型调用，通过 `input.action` 区分操作类型，并严格绑定目标语音合成模型（如 `qwen-audio-3.1-tts-plus` 或 `cosyvoice-v3.5-plus`）。开发者需先[获取 API Key](../../raw/model-api-reference/preparations/get-api-key.md)并配置业务空间专属域名，方可调用。
+本目录汇总百炼平台支持的语音定制化能力，包括音色复刻（Voice Cloning）与音色设计（Voice Design）两类核心 API。所有接口均通过统一的 `/api/v1/services/audio/tts/customization` 端点提供，通过 `model="voice-enrollment"` 和 `input.action` 参数区分功能类型。开发者需使用业务空间专属域名（如 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`）并配置对应地域的 API Key。
 
-## 支持的模型与功能
+## 支持的模型/功能
 
-当前支持两类音色定制方式：
+当前支持两大类语音定制能力：
 
-- **音色复刻**：基于参考音频（WAV/MP3 等）提取声学特征，生成高保真复刻音色。支持模型包括：
-  - Qwen-Audio-TTS 系列（`qwen-audio-3.x-tts-plus/flash`）
-  - Qwen-Audio-Realtime 系列（`qwen-audio-3.x-realtime-plus/flash`）
-  - CosyVoice 系列（`cosyvoice-v3/v3.5-plus/flash`）
-  
-  详细支持模型与地域分布见 [音色复刻 (raw/model-api-reference/voice-customization-api-directory/sound-reengraving.md)](../../raw/model-api-reference/voice-customization-api-directory/sound-reengraving.md)。
+- **音色复刻（Voice Cloning）**：基于用户提供的参考音频（WAV/MP3 等）提取并复刻特定人声特征。支持模型包括：
+  - Qwen-Audio-TTS 系列：`qwen-audio-3.0-tts-plus`、`qwen-audio-3.1-tts-flash` 等
+  - Qwen-Audio-Realtime 系列：`qwen-audio-3.0-realtime-plus`、`qwen-audio-3.1-realtime-flash` 等
+  - CosyVoice 系列：`cosyvoice-v3-plus`、`cosyvoice-v3.5-flash` 等  
+  详细支持模型列表及地域限制见 [Qwen-Audio 与 CosyVoice 音色复刻 HTTP API 参考](../../raw/_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md)。
 
-- **音色设计**：通过文本描述（`voice_prompt`）和预览文本（`preview_text`）生成全新音色，无需原始音频。仅支持 `qwen-audio-*` 和 `cosyvoice-*` 的 TTS 模型，不适用于 Realtime 模型。该能力在 [音色设计 API 参考 (raw/model-api-reference/voice-customization-api-directory/voice-design-api-references.md)](../../raw/model-api-reference/voice-customization-api-directory/voice-design-api-references.md) 中完整定义。
+- **音色设计（Voice Design）**：基于文本描述（如“沉稳的中年男性”）生成全新音色，无需参考音频。仅支持 `cosyvoice-v3.5-plus`、`cosyvoice-v3.5-flash` 等 CosyVoice v3.5 系列模型，不支持 Qwen-Audio-TTS/Realtime 模型。该能力在 [音色设计 API 参考](../../raw/model-api-reference/voice-customization-api-directory/voice-design-api-references.md) 中完整定义。
 
-> **注意**：文档 1 中列出的 `Qwen-Omni/Livetranslate` 和 `MiniMax` 链接已失效或迁移；其音色复刻能力**不再由百炼平台原生支持**。当前唯一受支持的复刻路径是 Qwen-Audio/CosyVoice 系列，旧 MiniMax 接口说明已归档至 [Qwen-Audio 与 CosyVoice 音色复刻 HTTP API 参考 (raw/_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md)](../../raw/_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md) 的“旧版 MiniMax 复刻接口说明”小节，仅作兼容性参考。
+> **注意**：文档 1 中列出的 `Qwen-Omni/Livetranslate` 和 `MiniMax` 链接已过时或不属于本 API 目录范畴。`Qwen-Omni/Livetranslate` 为独立实时翻译服务，其音色能力不通过本 `voice-enrollment` 接口管理；`MiniMax` 复刻接口已明确标注为旧版并移至外部文档 [MiniMax HTTP API](https://help.aliyun.com/zh/model-studio/mini-clone-api)，不在本目录支持范围内。
 
 ## 关键参数
 
-所有操作共用以下核心参数（位于 `input` 对象内）：
+所有操作均需在请求体 `input` 对象中指定以下通用参数：
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `action` | string | 是 | 操作类型：`create_voice`、`list_voice`、`query_voice`、`update_voice`、`delete_voice` |
-| `target_model` | string | 创建/更新时必填 | 目标语音合成模型 ID，必须与后续 TTS 调用时一致，否则失败。取值范围见 [HTTP API 参考](../../raw/_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md) |
-| `prefix` | string | 创建时必填 | 音色名称前缀（10 字符内，仅字母数字），生成格式为 `{target_model}-{prefix}-{uuid}`（复刻）或 `{target_model}-vd-{prefix}-{uuid}`（设计） |
+- `action`（必选）：操作类型，取值为 `create_voice`、`list_voice`、`query_voice`、`update_voice` 或 `delete_voice`。
+- `target_model`（创建时必选）：目标语音合成模型 ID，必须与后续 TTS 调用时使用的模型严格一致。
+- `prefix`（创建时必选）：音色名称前缀（仅数字/字母，≤10 字符），生成格式为 `{target_model}-{prefix}-{uuid}`（复刻）或 `{target_model}-vd-{prefix}-{uuid}`（设计）。
 
-**音色复刻特有参数**（`create_voice`/`update_voice`）：
-- `audio`（或兼容的 `url`）：参考音频，支持公网 URL 或 `data:audio/wav;base64,...` 格式。
-- `language_hints`: `["zh"]` 等单元素数组，用于辅助语种识别（详见 [HTTP API 参考](../../raw/_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md)）。
-- `max_prompt_audio_length`: 浮点数（3.0–30.0），控制有效音频时长，默认 10.0。
-- `enable_preprocess`: 布尔值，是否开启降噪/增强，默认 `false`。
-- `enable_volume_normalization`: 字符串 `"true"`/`"false"`，是否音量归一化，默认 `"false"`。
+**音色复刻特有参数**（见 [Qwen-Audio 与 CosyVoice 音色复刻 HTTP API 参考](../../raw/_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md)）：
+- `audio`（创建/更新时必选）：参考音频，支持公网 URL 或 `data:audio/wav;base64,...` Base64 Data URI。
+- `language_hints`（可选）：语种提示数组（长度必须为 1），如 `["zh"]`、`["en"]`，用于提升特征提取准确率。
+- `max_prompt_audio_length`（可选）：参考音频最大有效时长（秒），范围 `[3.0, 30.0]`，默认 `10.0`。
+- `enable_preprocess`（可选）：是否开启降噪/增强等预处理，默认 `false`。
+- `enable_volume_normalization`（可选）：是否开启音量归一化（字符串 `"true"`/`"false"`），默认 `"false"`。
 
-**音色设计特有参数**（`create_voice`）：
-- `voice_prompt`: 描述性文本（≤500 字符），如 `"沉稳的中年男性，音色低沉浑厚"`。
-- `preview_text`: 用于生成预览音频的文本（15–200 字符），需与 `language_hints` 语种一致。
-- `parameters.sample_rate` / `parameters.response_format`: 控制预览音频采样率（16k/24k/48k）与格式（pcm/wav/mp3）。
+**音色设计特有参数**（见 [音色设计 API 参考](../../raw/model-api-reference/voice-customization-api-directory/voice-design-api-references.md)）：
+- `voice_prompt`（必选）：中文或英文的声音描述文本（≤500 字符）。
+- `preview_text`（必选）：用于生成预览音频的文本（15–200 字符，中英文）。
+- `parameters.sample_rate`（可选）：预览音频采样率（16000/24000/48000 Hz），默认 `24000`。
+- `parameters.response_format`（可选）：预览音频格式（`pcm`/`wav`/`mp3`），默认 `wav`。
 
 ## 使用方式
 
-### 1. 接口地址与鉴权
-- **域名**：必须使用业务空间专属域名，格式为 `https://{WorkspaceId}.{region}.maas.aliyuncs.com/api/v1/services/audio/tts/customization`，其中 `{WorkspaceId}` 和 `{region}`（如 `cn-beijing` 或 `ap-southeast-1`）需从控制台获取。
-- **请求头**：
-  - `Authorization: Bearer <your_api_key>`
-  - `Content-Type: application/json`
-- **SDK 初始化**：Python SDK 通过 `workspace` 和 `region` 参数指定；Java SDK 需预先设置 `Constants.baseHttpApiUrl`。两地域名 API Key **不互通**。
+### 1. 基础配置
+- 获取对应地域的 API Key 并设置环境变量 `DASHSCOPE_API_KEY`。
+- 在 SDK 或 HTTP 请求中配置业务空间专属域名（如 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1`），**强烈建议迁移**以获得更优性能和稳定性（[Qwen-Audio 与 CosyVoice 音色复刻 HTTP API 参考](../../raw/_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md) 和 [Qwen-Audio 与 CosyVoice 音色复刻 Python SDK 参考](../../raw/_short/voice-clone-python-sdk-e1dda5eb4e730d8e.md) 均强调此迁移要求）。
 
-### 2. 主要操作示例（HTTP）
-- **创建复刻音色**：
-  ```bash
-  curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/customization \
-    -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-    -H "Content-Type: application/json" \
-    -d '{
-      "model": "voice-enrollment",
-      "input": {
-        "action": "create_voice",
-        "target_model": "cosyvoice-v3.5-plus",
-        "prefix": "myvoice",
-        "audio": "https://example.com/ref.wav",
-        "language_hints": ["zh"]
-      }
-    }'
-  ```
+### 2. API 调用示例（HTTP）
+```bash
+# 创建复刻音色（华北2北京）
+curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/customization \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "model": "voice-enrollment",
+        "input": {
+          "action": "create_voice",
+          "target_model": "cosyvoice-v3.5-plus",
+          "prefix": "myclone",
+          "audio": "https://example.com/ref.wav",
+          "language_hints": ["zh"]
+        }
+      }'
 
-- **创建设计音色**：
-  ```bash
-  curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/customization \
-    -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-    -H "Content-Type: application/json" \
-    -d '{
-      "model": "voice-enrollment",
-      "input": {
-        "action": "create_voice",
-        "target_model": "cosyvoice-v3.5-plus",
-        "prefix": "announcer",
-        "voice_prompt": "专业新闻播音员，语速适中，吐字清晰",
-        "preview_text": "今日新闻头条，人工智能取得重大突破"
-      }
-    }'
-  ```
+# 创建设计音色（华北2北京）
+curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/customization \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "model": "voice-enrollment",
+        "input": {
+          "action": "create_voice",
+          "target_model": "cosyvoice-v3.5-plus",
+          "prefix": "mydesign",
+          "voice_prompt": "温柔知性的年轻女性",
+          "preview_text": "你好，很高兴认识你"
+        },
+        "parameters": {"sample_rate": 24000}
+      }'
+```
 
-- **查询列表/详情/更新/删除**：参见 [Qwen-Audio 与 CosyVoice 音色复刻 HTTP API 参考](../../raw/_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md) 中的对应章节。
-
-### 3. SDK 封装
-- **Python SDK**：使用 `client.audio.voices.create()` 等方法，参数名与 HTTP 一致（如 `target_model`, `prefix`, `url`），`enable_volume_normalization` 需通过 `extra_input` 传入。
-- **Java SDK**：使用 `VoiceEnrollmentService` 类，`createVoice()` 接收 `targetModel`, `prefix`, `url`，扩展参数通过 `VoiceEnrollmentParam.builder().parameter("key", value)` 设置。
+### 3. SDK 快速上手
+- **Python SDK**：使用 `client.audio.voices.create()` 等方法，参数与 HTTP 一致（详见 [Qwen-Audio 与 CosyVoice 音色复刻 Python SDK 参考](../../raw/_short/voice-clone-python-sdk-e1dda5eb4e730d8e.md)）。
+- **Java SDK**：使用 `VoiceEnrollmentService` 类及其 `createVoice()` 等方法，通过 `VoiceEnrollmentParam.builder()` 设置扩展参数（详见 [Qwen-Audio 与 CosyVoice 音色复刻 Java SDK 参考](../../raw/_short/voice-clone-java-sdk-d83b31cde2e2050b.md)）。
 
 ## 限制和注意事项
 
-- **地域隔离**：华北2（北京）与新加坡地域的 Workspace ID 和 API Key **完全独立**，不可混用。
-- **配额与计费**：Qwen-Audio-Realtime 复刻免费，但模型调用按目标模型计费；其他模型复刻与设计均计入配额。具体限额见 [声音复刻用户指南](../../raw/model-user-guide/model-experience/speech-and-audio/speech-synthesis/voice-customization/voice-cloning-user-guide.md)。
-- **音频要求**：复刻音频需为清晰人声（无严重噪音/混响），时长建议 10–30 秒；设计模式无需音频。
-- **状态流转**：新创建音色状态为 `DEPLOYING`，审核通过后变为 `OK`，方可用于合成；`UNDEPLOYED` 表示审核失败。
-- **参数兼容性**：HTTP API 中 `url` 字段已标记为“将逐步废弃”，**强烈建议统一使用 `audio` 字段**。Java SDK 的 `createVoice` 方法签名仍保留 `url`，但 Python SDK 的 `create()` 已明确使用 `url` 参数（实际传输时映射为 `audio`），此差异属 SDK 层封装，不影响服务端逻辑。
+- **地域与密钥隔离**：华北2（北京）与新加坡地域的 Workspace ID 和 API Key **完全独立**，不可混用。调用前务必确认地域配置（所有原始文档均强调此点）。
+- **配额与计费**：Qwen-Audio-Realtime 复刻创建免费，但模型调用按目标模型计费；其他模型创建与调用均计入配额。具体配额与计费规则见用户指南（文档 2 中提及）。
+- **音频要求**：复刻参考音频需清晰、安静、无明显失真。推荐时长 10–30 秒，避免背景音乐/噪音。设计音色无音频输入要求。
+- **状态流转**：复刻音色创建后需审核，状态为 `DEPLOYING`（处理中）→ `OK`（可用）或 `UNDEPLOYED`（失败）。设计音色无审核流程，创建即 `OK`。
+- **参数兼容性**：`url` 参数在复刻 API 中已标记为“将逐步废弃”，请优先使用 `audio` 字段（文档 2 明确说明）。
+- **语言支持差异**：不同模型支持的语言范围不同（如 CosyVoice v3-plus 不支持 `pt`/`th`/`id`/`vi`），务必查阅各模型对应的支持列表（文档 2 和文档 4 均提供完整对照表）。
 
 ## 来源文档
 
 - [音色复刻](../../raw/model-api-reference/voice-customization-api-directory/sound-reengraving.md)
-- [Qwen-Audio/Cosyvoice](../../raw/model-api-reference/voice-customization-api-directory/sound-reengraving/audio-voice-cloning-api-directory.md)
 - [Qwen-Audio 与 CosyVoice 音色复刻 HTTP API 参考](../../raw/_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md)
-- [Qwen-Audio 与 CosyVoice 音色复刻 Python SDK 参考](../../raw/_short/voice-clone-python-sdk-e1dda5eb4e730d8e.md)
 - [Qwen-Audio 与 CosyVoice 音色复刻 Java SDK 参考](../../raw/_short/voice-clone-java-sdk-d83b31cde2e2050b.md)
+- [Qwen-Audio 与 CosyVoice 音色复刻 Python SDK 参考](../../raw/_short/voice-clone-python-sdk-e1dda5eb4e730d8e.md)
 - [音色设计 API 参考](../../raw/model-api-reference/voice-customization-api-directory/voice-design-api-references.md)
+- [Qwen-Audio/Cosyvoice](../../raw/model-api-reference/voice-customization-api-directory/sound-reengraving/audio-voice-cloning-api-directory.md)
 
 

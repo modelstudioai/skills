@@ -33,8 +33,9 @@
       "collectionTag": "qwen3.8",
       "features": [
         "cache",
+        "deep-thinking",
         "function-calling",
-        "prefix-completion",
+        "streaming-output",
         "structured-outputs",
         "web-search"
       ],

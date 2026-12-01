@@ -7,6 +7,7 @@
 ## 选择工具
 
 -   [Qoder](use-chat-client-or-development-tool/qoder-agent.md)
+-   [千问](use-chat-client-or-development-tool/qwen-office-assistant.md)
 -   [Claude Code](use-chat-client-or-development-tool/claude-code.md)
 -   [Codex](use-chat-client-or-development-tool/codex.md)
 -   [Qwen Code](use-chat-client-or-development-tool/qwen-code.md)

@@ -30,7 +30,7 @@
 
 ](../agent-development/llm-application/llm-application-start-using/flow-agent-introduction.md)[
 
-**Sandbox**
+**Harness Agent**
 
 隔离执行代码、浏览器操作与文件处理。
 

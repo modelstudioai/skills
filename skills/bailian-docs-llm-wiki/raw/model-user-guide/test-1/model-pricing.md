@@ -1255,7 +1255,7 @@
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p></th></tr></thead><tbody><tr><td><p>stepfun/step-3.7-flash</p></td><td><p>1.35元</p></td><td><p>8.1元</p></td><td><p>无</p></td></tr><tr><td><p>stepfun/step-5-preview</p></td><td><p>7元</p></td><td><p>20元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p></th></tr></thead><tbody><tr><td><p>stepfun/step-3.7-flash</p></td><td><p>1.35元</p></td><td><p>8.1元</p></td><td><p>无</p></td></tr><tr><td><p>stepfun/step-5</p></td><td><p>7元</p></td><td><p>20元</p></td><td><p>无</p></td></tr><tr><td><p>stepfun/step-5-preview</p></td><td><p>7元</p></td><td><p>20元</p></td><td><p>无</p></td></tr></tbody></table>
 
 <a id="unisound-云知声"></a>
 
