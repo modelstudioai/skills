@@ -7,6 +7,5 @@
 -   [Cline](more-tools-guide/cline.md)
 -   [Kilo CLI](more-tools-guide/kilo-cli.md)
 -   [QwenPaw](more-tools-guide/qwenpaw.md)
--   [千问](more-tools-guide/qwen-office-assistant.md)
 -   [VS Code](more-tools-guide/vscode-tool-guide.md)
 -   [ZCode](more-tools-guide/zcode-tool-guide.md)

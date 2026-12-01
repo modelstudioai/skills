@@ -15,7 +15,10 @@
       },
       "description": "HappyOyster Adventure 是实时交互、可探索互动的开放式世界模型。基于多模态（文本/图像）输入即可生成的世界场景，通过实时交互、位移和镜头控制进行沉浸式无边探索。",
       "collectionTag": "happyoyster-1.0",
-      "features": [],
+      "features": [
+        "derived-world",
+        "real-time-interaction"
+      ],
       "provider": "happyoyster",
       "model": "happyoyster-1.0-adventure",
       "prices": [

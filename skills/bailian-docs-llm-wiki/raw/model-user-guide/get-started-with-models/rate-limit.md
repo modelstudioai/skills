@@ -840,7 +840,7 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>stepfun/step-3.7-flash</p></td><td><p>500</p></td><td><p>20,000,000</p></td></tr><tr><td><p>stepfun/step-5-preview</p></td><td><p>500</p></td><td><p>10,000,000</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>stepfun/step-3.7-flash</p></td><td><p>500</p></td><td><p>20,000,000</p></td></tr><tr><td><p>stepfun/step-5</p></td><td><p>500</p></td><td><p>10,000,000</p></td></tr><tr><td><p>stepfun/step-5-preview</p></td><td><p>500</p></td><td><p>10,000,000</p></td></tr></tbody></table>
 
 <a id="unisound-云知声直供"></a>
 

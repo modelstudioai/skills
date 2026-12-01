@@ -16,6 +16,8 @@
       "description": "Qwen-Audio-3.1-Realtime 是新一代实时全双工语音大模型，进一步增强口语推理、多轮指令遵循、共情表达与角色扮演能力，兼顾智能应答与自然对话节奏。模型优化噪声拒识、多人对话理解与动态语义感知，让开放场景下的打断、等待与接话更自然；支持多语言交流与智能工具调用，可连接知识库及业务系统，将任务执行结果自然融入对话。同时强化安全拒答与边界控制，为智能客服、办公协作、语音陪伴等应用提供更智能、自然、可靠的交互体验",
       "features": [
         "function-calling",
+        "speaker-enhancement",
+        "speech-interruption",
         "web-search"
       ],
       "provider": "qwen",
@@ -106,6 +108,8 @@
       "description": "Qwen-Audio-3.1-Realtime 是新一代实时全双工语音大模型，进一步增强口语推理、多轮指令遵循、共情表达与角色扮演能力，兼顾智能应答与自然对话节奏。模型优化噪声拒识、多人对话理解与动态语义感知，让开放场景下的打断、等待与接话更自然；支持多语言交流与智能工具调用，可连接知识库及业务系统，将任务执行结果自然融入对话。同时强化安全拒答与边界控制，为智能客服、办公协作、语音陪伴等应用提供更智能、自然、可靠的交互体验",
       "features": [
         "function-calling",
+        "speaker-enhancement",
+        "speech-interruption",
         "web-search"
       ],
       "provider": "qwen",

@@ -58,6 +58,7 @@
 -   [xiaomi/mimo-v2.6-pro-ultraspeed](../../../_short/mimo-v2-6-pro-ultraspeed-9c24e7f1d6d136d1.md)
 -   [xiaomi/mimo-v2.5-pro](model-list-text-generation/mimo-v2-5-pro.md)
 -   [stepfun/step-3.7-flash](model-list-text-generation/step-3-7-flash.md)
+-   [stepfun/step-5](model-list-text-generation/step-5.md)
 -   [stepfun/step-5-preview](model-list-text-generation/step-5-preview.md)
 -   [siliconflow/deepseek-r1-0528](../../../_short/deepseek-r1-by-siliconflow-321553883e5dcc77.md)
 -   [vanchin/deepseek-r1](../../../_short/deepseek-r1-by-vanchin-557488ea26a91579.md)

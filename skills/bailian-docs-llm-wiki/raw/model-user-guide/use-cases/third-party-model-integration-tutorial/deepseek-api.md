@@ -1037,14 +1037,6 @@ deepseek-v4-pro 在编程、数学和通用任务方面表现出色，deepseek-v
 
 请参见[Cherry Studio](../../../token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cherry-studio.md)。
 
-<a id="dify"></a>
-
-<a id="dify-h4"></a>
-
-#### Dify
-
-请参见[Dify](https://help.aliyun.com/zh/model-studio/dify)。
-
 <a id="可以上传图片或文档进行提问吗"></a>
 
 <a id="9d90a652dafnp"></a>

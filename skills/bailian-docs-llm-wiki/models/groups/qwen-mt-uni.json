@@ -17,8 +17,7 @@
       },
       "description": "Qwen-MT-Uni 是 Qwen-MT 系列最新一代全模态翻译模型，除了提供文本和图片翻译之外，以文档与音频翻译为核心，覆盖 152 个语种互译：文档侧支持 Txt / Excel / PDF / PPT / Word 等多种格式，音频侧支持离线语音翻译，均可直接输出保留原版式与时间轴的成品文件。模型针对翻译忠实度深度对齐，译文与原文严格对应、不增译漏译；并提供术语定制、版式重构、音频对齐等生产级交付能力，适用于文档出海、跨境电商、语音翻译等多语言场景。",
       "features": [
-        "cache",
-        "model-experience"
+        "cache"
       ],
       "provider": "qwen-domain-model",
       "model": "qwen-mt-uni",

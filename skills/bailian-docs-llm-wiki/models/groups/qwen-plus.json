@@ -14,7 +14,6 @@
       "description": "Qwen3系列Plus模型，实现思考模式和非思考模式的有效融合，可在对话中切换模式。推理能力显著超过QwQ、通用能力显著超过Qwen2.5-Plus，达到同规模业界SOTA水平。",
       "collectionTag": "qwen3",
       "features": [
-        "model-experience",
         "function-calling",
         "structured-outputs",
         "web-search",
@@ -609,7 +608,6 @@
       "description": "千问系列能力均衡的模型，推理效果和速度介于千问-Max和千问-Turbo之间，适合中等复杂任务。本模型是动态更新版本，模型更新不会提前通知。",
       "collectionTag": "qwen3",
       "features": [
-        "model-experience",
         "function-calling",
         "structured-outputs",
         "web-search",

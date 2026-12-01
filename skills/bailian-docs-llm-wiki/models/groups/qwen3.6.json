@@ -110,7 +110,6 @@
       "collectionTag": "qwen3.6",
       "features": [
         "function-calling",
-        "model-experience",
         "prefix-completion",
         "structured-outputs",
         "web-search"
@@ -204,7 +203,6 @@
       "collectionTag": "qwen3.6",
       "features": [
         "function-calling",
-        "model-experience",
         "prefix-completion",
         "structured-outputs",
         "web-search"

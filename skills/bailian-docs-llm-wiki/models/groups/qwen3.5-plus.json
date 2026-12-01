@@ -109,7 +109,6 @@
       "description": "Qwen3.5原生视觉语言系列Plus模型，基于混合架构设计，融合了线性注意力机制与稀疏混合专家模型，实现了更高的推理效率。在多项任务评测中，3.5系列均展现出与当前顶尖前沿模型相媲美的卓越性能，模型效果在纯文本与多模态方面相较3系列均实现飞跃式进步。",
       "collectionTag": "qwen3.5",
       "features": [
-        "model-experience",
         "function-calling",
         "structured-outputs",
         "web-search",

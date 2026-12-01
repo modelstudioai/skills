@@ -1,6 +1,6 @@
 # 百炼模型市场索引
 
-> 自动生成 · 共 129 个模型家族 · 344 个主干模型 · 更新于 2026-12-01
+> 自动生成 · 共 129 个模型家族 · 345 个主干模型 · 更新于 2026-12-01
 
 **机器查询走结构化文件**：
 
@@ -17,7 +17,7 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 `notSuitableFor: []` 表示无已知限制。`profileCompleteness` 为 `structured-only` 时该画像未读过文档，仅机械字段可信。
 硬规格（价格/QPM/contextWindow/openSource）一律看行内顶层字段，不要从 profile 里找。
 
-## 文本生成 `TG` — 33 个家族
+## 文本生成 `TG` — 34 个家族
 
 - [AntDigital](groups/antdigital-models-market-place.json) — 由蚂蚁数科提供的Ling系列模型的API服务
   - 模型：`antdigital/Ling-3.1-flash`
@@ -72,7 +72,7 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [SiliconFlow DeepSeek](groups/siliconflow-models.json) — 由硅基流动提供的DeepSeek系列模型API服务。
   - 模型：`siliconflow/deepseek-r1-0528`, `siliconflow/deepseek-v3-0324`, `siliconflow/deepseek-v3.1-terminus`, `siliconflow/deepseek-v3.2`
 - [StepFun推理模型](groups/stepfun-models-market-place.json) — 由阶跃星辰StepFun提供的Step系列推理模型API服务
-  - 模型：`stepfun/step-3.7-flash`, `stepfun/step-5-preview`
+  - 模型：`stepfun/step-3.7-flash`, `stepfun/step-5`, `stepfun/step-5-preview`
 - [Vanchin DeepSeek](groups/vanchin-models-market-place.json) — 由快手万擎提供的DeepSeek系列模型API服务。
   - 模型：`vanchin/deepseek-r1`, `vanchin/deepseek-v3`, `vanchin/deepseek-v4-pro`, `vanchin/deepseek-v4-pro-0813`, `vanchin/deepseek-v4.1-flash`, `vanchin/deepseek-v4.1-flash-1017`
 - [Xing](groups/xing-models-market-place.json) — 由中国电信天翼AI提供的Xing系列大模型的API服务。
@@ -85,6 +85,8 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
   - 模型：`tongyi-xiaomi-analysis-pro`
 - [意图分类模型](groups/tongyi-intent-detect-v3.json) — 意图识别和槽位填充是对话系统中的基础任务。本模型实现了一个基于 API的意图（intent）和槽位参数（slots）联合预测。在一次模型输出中，同时完成多个指令API的返回和槽位参数的填充。返回的结果…
   - 模型：`tongyi-intent-detect-v3`
+- [智谱GLM系列文本模型](groups/zhipu-models-market-place.json) — 由智谱提供的GLM系列文本模型API服务
+  - 模型：`ZHIPU/GLM-5`, `ZHIPU/GLM-5.1`, `ZHIPU/GLM-5.2`, `ZHIPU/GLM-5.3`, `ZHIPU/GLM-5.3-Flash`, `ZHIPU/GLM-5.3-FlashX`
 
 ## 视频生成 `VG` — 17 个家族
 
@@ -187,7 +189,7 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [语音识别热词](groups/speech-biasing.json) — 热词是指用户可以预先定义的一组特定词汇或短语，这些词汇或短语在识别、翻译过程中会被赋予更高的优先级。针对您的特定业务领域，如果有部分词汇的语音识别、翻译效果不够好，可以将这些关键词或短语添加为热词进行…
   - 模型：`speech-biasing`
 
-## 推理 `Reasoning` — 10 个家族
+## 推理 `Reasoning` — 9 个家族
 
 - [MiniMax](groups/MiniMax-M2.1.json) — MiniMax推出的旗舰级开源大模型，聚焦真实世界复杂任务，包含MiniMax-M2.1、MiniMax-M2.5等开源模型。
   - 模型：`MiniMax-M2.5`
@@ -207,8 +209,6 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
   - 模型：`qwen3.7-max`, `qwen3.7-max-preview`
 - [Qwen3.8-Max](groups/qwen3.8-max.json) — Qwen3.8原生视觉语言系列Max模型，是通义千问迄今能力最强的旗舰模型，拥有2.4万亿参数，采用MoE架构，展现出与当前顶尖前沿模型相媲美的卓越性能，模型效果相较3.7系列显著提升。
   - 模型：`qwen3.8-max`, `qwen3.8-max-0902`
-- [智谱GLM系列文本模型](groups/zhipu-models-market-place.json) — 由智谱提供的GLM系列文本模型API服务
-  - 模型：`ZHIPU/GLM-5`, `ZHIPU/GLM-5.1`, `ZHIPU/GLM-5.2`, `ZHIPU/GLM-5.3`, `ZHIPU/GLM-5.3-Flash`, `ZHIPU/GLM-5.3-FlashX`
 
 ## 语音合成 `TTS` — 9 个家族
 

@@ -1,44 +1,43 @@
 # token plan guide
 
-Token Plan 是百炼平台为开发者提供的按量计费的模型调用资源包方案，适用于需要灵活控制成本、避免预付费或长期合约约束的场景。本文档系统说明 Token Plan 的适用范围、关键配置参数、接入方式及使用约束，帮助开发者快速集成并合规使用。所有功能均需通过百炼 API 或 SDK 调用，不支持控制台直接下发 token。
+[Token](../concepts/token.md) Plan 是百炼平台为开发者提供的按量计费与额度管理机制，用于统一管控模型调用的 token 消耗。它适用于 API 调用、控制台调试及批量任务等场景，支持细粒度配额分配与跨项目用量汇总。所有 token 计算均基于模型实际输入输出长度，遵循标准编码规则（如 tiktoken 的 cl100k_base）。
 
 ## 支持的模型/功能
 
-Token Plan 当前支持以下模型调用：
-- 通义千问系列：`qwen-max`、`qwen-plus`、`qwen-turbo`（含 `qwen-turbo-20240913` 等带时间戳的稳定版本）
-- 其他已接入百炼模型服务的 LLM（不含专属模型、私有化部署模型及非标准推理接口）
+[Token](../concepts/token.md) Plan 当前覆盖百炼全部公开模型（含 Qwen 系列、Qwen2、Qwen2.5、Qwen3 及多模态模型 Qwen-VL），以及以下功能模块：  
+- 同步/异步 API 调用（`/v1/chat/completions`, `/v1/embeddings` 等）  
+- 工作流（Workflow）中各节点的模型执行  
+- 批量推理（Batch Inference）任务  
+- 控制台 Playground 中的调试请求  
 
-> **注意**：`qwen-vl-plus` 和 `qwen-audio` 等多模态模型暂不支持 Token Plan 计费，仅支持后付费模式。该限制在 [用量与额度](../../raw/token-plan-guide/token-plan-usage-quota.md) 中明确说明，但 [Token Plan 概览](../../raw/token-plan-guide/token-plan-overview.md) 未同步更新，以 [用量与额度](../../raw/token-plan-guide/token-plan-usage-quota.md) 为准。
+> **注意**：部分旧版文档（如 [开始使用](../../raw/token-plan-user-guide/token-plan-guide.md)）未明确列出 Qwen3 的支持状态，但根据 [用量与额度](../../raw/token-plan-guide/token-plan-usage-quota.md) 的最新说明，Qwen3 自 2024-09 起已全量纳入 [Token](../concepts/token.md) Plan 计费体系。
 
 ## 关键参数
 
-调用时需在请求头或参数中显式指定以下字段：
+| 参数 | 说明 | 示例值 |
+|------|------|--------|
+| `model` | 必填，指定模型 ID，决定 token 计费单价与上下文窗口 | `"qwen3"` |
+| `input_tokens` | 请求输入 token 数（由平台自动计算并返回在响应头 `X-Bailian-Input-Tokens` 中） | `127` |
+| `output_tokens` | 响应输出 token 数（返回在 `X-Bailian-Output-Tokens` 中） | `42` |
+| `total_tokens` | 输入 + 输出总和，用于配额扣减与账单统计 | `169` |
 
-| 参数名 | 类型 | 必填 | 说明 |
-|--------|------|------|------|
-| `x-bailian-token-plan-id` | string | 是 | Token Plan 账户 ID，可在控制台「费用中心 → Token Plan」获取 |
-| `x-bailian-token-plan-signature` | string | 是 | 使用账户密钥对请求时间戳（毫秒）和 model 字段拼接后 HMAC-SHA256 签名，有效期 5 分钟 |
-| `model` | string | 是 | 必须为 Token Plan 支持的模型名，且与购买时绑定的模型范围一致 |
-
-签名算法细节见 [权限与使用规范](../../raw/token-plan-guide/token-plan-permissions-and-usage.md)。
+所有 token 统计均以模型原生 tokenizer 为准，不接受客户端传入的估算值。详见 [Token Plan 概览](../../raw/token-plan-guide/token-plan-overview.md)。
 
 ## 使用方式
 
-1. 在百炼控制台开通 Token Plan 并完成实名认证；
-2. 创建 Token Plan 实例，选择目标模型范围并充值（支持余额预存）；
-3. 调用 API 时，在 HTTP Header 中添加 `x-bailian-token-plan-id` 和 `x-bailian-token-plan-signature`；
-4. 请求成功后，响应头 `x-bailian-used-tokens` 返回本次消耗 token 数，可用于本地对账。
-
-SDK（Python/Java/Go）已内置 `TokenPlanAuth` 认证器，可自动注入签名，详见 [Token Plan 概览](../../raw/token-plan-guide/token-plan-overview.md)。
+1. **API 调用**：无需额外参数，Token Plan 自动生效；响应头中返回 `X-Bailian-Input-Tokens` 和 `X-Bailian-Output-Tokens`  
+2. **控制台配置**：在「项目设置 → Token Plan」中绑定额度池或启用独立配额  
+3. **工作流节点**：每个 LLM 节点默认继承项目级 Token Plan，也可在节点配置中单独指定额度池 ID  
+4. **用量查询**：调用 `/v1/usage` 接口或查看 [用量与额度](../../raw/token-plan-guide/token-plan-usage-quota.md) 文档中的实时仪表盘说明  
 
 ## 限制和注意事项
 
-- 单次请求最大 token 数不超过 32768（含 input + output），超限将返回 `400 Bad Request`；
-- Token Plan 账户余额不足时，请求将被拒绝（HTTP 402），**不会降级为后付费**；
-- 同一 `x-bailian-token-plan-id` 不支持跨地域调用（如华东1实例不可用于华北2 API Endpoint）；
-- 签名时间戳偏差超过 ±300 秒将被拒绝，建议同步 NTP 时间。
+- 单次请求最大 `total_tokens` 不得超过模型上下文窗口（如 qwen3 为 32768），超限将返回 `400 Bad Request`  
+- 免费额度仅限新注册用户首月使用，且不可跨项目共享；历史用户需通过 [权限与使用规范](../../raw/token-plan-guide/token-plan-permissions-and-usage.md) 申请扩容  
+- Token Plan 不支持按字符或字节计费，所有计量单位均为 tokenizer 输出的整数 token  
+- 异步任务（如 Batch Inference）的 token 在任务完成时一次性扣减，失败任务不扣减  
 
-> **注意**：文档 [Token Plan 常见问题](../../raw/token-plan-guide/token-plan-faq.md) 中关于“余额自动续充”的描述已过时——当前不支持自动续充，需手动充值。请以控制台实际功能为准。
+> **注意**：[开始使用](../../raw/token-plan-user-guide/token-plan-guide.md) 中提及的“额度可手动重置”功能已于 v2.3.0 下线，当前仅支持通过工单申请重置，具体流程见 [权限与使用规范](../../raw/token-plan-guide/token-plan-permissions-and-usage.md)。
 
 ## 来源文档
 

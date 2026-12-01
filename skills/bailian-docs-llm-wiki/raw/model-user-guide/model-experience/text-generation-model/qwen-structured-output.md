@@ -123,7 +123,7 @@
 
 #### Stepfun
 
-仅思考模式：stepfun/step-3.7-flash、stepfun/step-5-preview
+仅思考模式：stepfun/step-3.7-flash、stepfun/step-5、stepfun/step-5-preview
 
 <a id="ling"></a>
 

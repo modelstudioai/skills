@@ -14,9 +14,7 @@
       },
       "description": "万相2.7-图像生成与编辑，支持文生图、文生组图、图生组图、图像编辑、多图参考生成、交互式编辑，在文字渲染、主体一致性、复杂指令遵循上都有更强表现",
       "collectionTag": "wan2.7",
-      "features": [
-        "model-experience"
-      ],
+      "features": [],
       "provider": "wan",
       "model": "wan2.7-image",
       "prices": [
@@ -80,9 +78,7 @@
       },
       "description": "万相2.7-图像生成与编辑旗舰版模型，支持文生图、文生组图、图生组图、图像编辑、多图参考生成、交互式编辑，在文字渲染、主体一致性、复杂指令遵循上都有更强表现。",
       "collectionTag": "wan2.7",
-      "features": [
-        "model-experience"
-      ],
+      "features": [],
       "provider": "wan",
       "model": "wan2.7-image-pro",
       "prices": [
@@ -202,9 +198,7 @@
       },
       "description": "万相2.5-图像编辑-Preview，全新升级模型架构。支持指令控制实现丰富的图像编辑能力，指令遵循能力进一步提升，支持高一致性保持的多图参考生成，文字生成表现优异。",
       "collectionTag": "wan2.5",
-      "features": [
-        "model-experience"
-      ],
+      "features": [],
       "provider": "wan",
       "model": "wan2.5-i2i-preview",
       "prices": [

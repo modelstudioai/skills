@@ -14,7 +14,6 @@
       "description": "基于Qwen3的代码生成模型，继承Qwen3-Coder-Plus的coding agent能力，支持多轮工具交互，重点优化仓库级别理解能力并增加工具调用稳定性。",
       "collectionTag": "qwen3",
       "features": [
-        "model-experience",
         "function-calling",
         "cache"
       ],

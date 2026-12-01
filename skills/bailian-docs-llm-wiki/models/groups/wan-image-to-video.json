@@ -16,8 +16,8 @@
       "description": "万相2.7-图生视频，演绎能力全面升级，文戏情感细腻自然，动作戏激烈拳拳到肉，搭配更富有戏剧性和节奏感的镜头切换，实现更强表演能力。",
       "collectionTag": "wan2.7",
       "features": [
-        "model-experience",
-        "fine-tuning"
+        "first-last-frame2v",
+        "prompt-extend"
       ],
       "provider": "wan",
       "model": "wan2.7-i2v",
@@ -91,9 +91,7 @@
       },
       "description": "万相2.6-图生视频-Flash，生成更快更高性价比。智能分镜调度支持多镜头叙事，多人稳定对话，更自然真实音色，最高支持15秒时长生成",
       "collectionTag": "Wan2.6",
-      "features": [
-        "model-experience"
-      ],
+      "features": [],
       "provider": "wan",
       "model": "wan2.6-i2v-flash",
       "prices": [
@@ -174,9 +172,7 @@
       },
       "description": "万相2.6-图生视频，智能分镜调度支持多镜头叙事，更高品质的声音生成，多人稳定对话，更自然真实音色，最高支持15秒时长生成",
       "collectionTag": "wan2.6",
-      "features": [
-        "model-experience"
-      ],
+      "features": [],
       "provider": "wan",
       "model": "wan2.6-i2v",
       "prices": [
@@ -242,10 +238,7 @@
       },
       "description": "万相2.5-图生视频-Preview，全新升级技术架构，支持与画面同步的声音生成，支持10秒长视频生成，更强的指令遵循能力，运动能力、画面质感进一步提升。",
       "collectionTag": "wan2.5",
-      "features": [
-        "model-experience",
-        "fine-tuning"
-      ],
+      "features": [],
       "provider": "wan",
       "model": "wan2.5-i2v-preview",
       "prices": [

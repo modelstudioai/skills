@@ -84,7 +84,6 @@
         "batch",
         "cache",
         "function-calling",
-        "model-experience",
         "prefix-completion",
         "web-search",
         "structured-outputs"
@@ -285,7 +284,6 @@
       "collectionTag": "qwen3.7",
       "features": [
         "function-calling",
-        "model-experience",
         "prefix-completion",
         "web-search"
       ],

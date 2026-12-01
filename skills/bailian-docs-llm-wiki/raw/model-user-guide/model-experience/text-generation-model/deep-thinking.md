@@ -241,7 +241,7 @@
 
 #### Stepfun
 
-仅思考模式：stepfun/step-3.7-flash、stepfun/step-5-preview
+仅思考模式：stepfun/step-3.7-flash、stepfun/step-5、stepfun/step-5-preview
 
 <a id="ling"></a>
 
@@ -2218,14 +2218,6 @@ Q：如何接入 Chatbox 、 Cherry Studio 、 Cline 或 Dify ？
 #### Cline
 
 请参见[Cline](../../../token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cline.md)。
-
-<a id="dify"></a>
-
-<a id="dify-h4"></a>
-
-#### Dify
-
-请参见[Dify](https://help.aliyun.com/zh/model-studio/dify)。
 
 <a id="accordion-q-可以上传图片或文档进行提问吗"></a>
 

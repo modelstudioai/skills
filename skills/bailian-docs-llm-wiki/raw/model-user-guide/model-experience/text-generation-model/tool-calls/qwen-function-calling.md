@@ -175,6 +175,20 @@ Function Calling 通过应用程序与大模型之间的多步骤交互实现：
 
 > Xing/Xing4.1-Preview 的 `parallel_tool_calls` 默认为 `true`，传入 `false` 不生效，模型仍可能在一轮中返回多个 `tool_calls`，请按实际返回结果处理。
 
+<a id="stepfun"></a>
+
+<a id="stepfun-h4"></a>
+
+#### Stepfun
+
+-   阶跃星辰部署
+    
+    -   stepfun/step-3.7-flash
+    -   stepfun/step-5
+    -   stepfun/step-5-preview
+
+> stepfun/step-3.7-flash、stepfun/step-5、stepfun/step-5-preview 不支持 `tool_choice` 参数，也不支持通过 `parallel_tool_calls` 控制工具调用的并行性：设置为 `false` 不生效，模型仍可能在一轮中返回多个 `tool_calls`，请按实际返回结果处理。
+
 <a id="快速开始"></a>
 
 <a id="dd5a3dca390k9"></a>
@@ -1440,7 +1454,7 @@ const completion_1 = await functionCalling();
 
 #### 并行工具调用
 
-> 本节仅适用于支持 `parallel_tool_calls` 的模型。MiniMax/MiniMax-M3.1-Flash、kimi-k3 不支持通过此参数控制工具调用的并行性：设置为 `false` 也可能在一轮中返回多个 `tool_calls`。调用方需遍历并处理实际返回的全部工具调用。kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed 不支持 `parallel_tool_calls` 参数。
+> 本节仅适用于支持 `parallel_tool_calls` 的模型。MiniMax/MiniMax-M3.1-Flash、kimi-k3、stepfun/step-3.7-flash、stepfun/step-5、stepfun/step-5-preview 不支持通过此参数控制工具调用的并行性：设置为 `false` 也可能在一轮中返回多个 `tool_calls`。调用方需遍历并处理实际返回的全部工具调用。kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed 不支持 `parallel_tool_calls` 参数。
 
 单一城市天气查询只需一次工具调用。若问题需要多次调用工具，如“北京上海的天气如何”或“杭州天气，以及现在几点了”，由于 `parallel_tool_calls` 默认为 `true`，[发起 Function Calling](qwen-function-calling.md#9f478b2e76wrk) 后，模型可在一次返回中包含多个工具调用信息。以提问“北京上海的天气如何”为例，返回对象的`tool_calls`数组中包含了北京和上海的入参信息：
 

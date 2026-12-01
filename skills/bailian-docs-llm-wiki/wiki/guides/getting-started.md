@@ -4,32 +4,30 @@
 
 ## 支持的模型/功能
 
-当前支持调用 Qwen 系列（如 qwen-max、qwen-plus、qwen-turbo）、Yi 系列及部分第三方开源模型（通过 `model` 参数指定）。文本生成、流式响应、[函数调用](../concepts/function-calling.md)（function calling）和多轮对话上下文管理为默认启用功能。图像理解（multimodal）仅限标注为 `vision` 的模型，且输入需符合 [快速开始](getting-started/quickstart.md) 中的 base64 或 URL 格式要求。不支持训练微调或模型导出。
+当前支持调用 Qwen 系列（如 qwen-max、qwen-plus、qwen-turbo）、Yi 系列及部分第三方开源模型（通过 `model` 参数指定）。文本生成、流式响应、[函数调用](../concepts/function-calling.md)（function calling）和多轮对话上下文管理为默认启用功能。图像理解（multimodal）仅限 qwen-vl-plus 等特定模型，详见 [概览](getting-started/overview.md)。> **注意**：文档 1 中未列出具体模型列表，实际可用模型以 [快速开始](getting-started/quickstart.md) 中的 `--model` 示例为准，部分旧版文档提及的 `qwen-14b-chat` 已下线，请勿参考过时示例。
 
 ## 关键参数
 
-- `model`: 必填，模型 ID（如 `qwen-max`），必须与平台当前可用模型列表一致，可查 [概览](getting-started/overview.md)  
-- `input.messages`: 至少包含一条 user 角色消息，系统提示词（system）为可选  
-- `parameters.temperature`: 浮点数，范围 0.0–2.0，默认 1.0；设为 0 可启用确定性输出  
-- `stream`: 布尔值，true 时返回 SSE 流，false 时返回完整 JSON 响应  
-> **注意**：`top_p` 与 `temperature` 不建议同时设为极端值（如 `temperature=0` 且 `top_p=0.1`），可能导致无响应或超时，该行为在 [快速开始](getting-started/quickstart.md) 中未明确警告，但实测已验证。
+- `model`: 必填，字符串，如 `"qwen-max"`；不区分大小写但建议小写  
+- `input`: 必填，结构为 `{ "messages": [...] }`，`messages` 为角色（`user`/`assistant`/`system`）与内容组成的数组  
+- `parameters.temperature`: 可选浮点数（0.0–2.0），默认 0.85；值越低输出越确定  
+- `stream`: 布尔值，设为 `true` 启用 SSE 流式响应，需按 [快速开始](getting-started/quickstart.md) 中的解析逻辑处理 chunk  
+- `tools`: 数组，用于[函数调用](../concepts/function-calling.md)，格式与 OpenAI 兼容，定义方式见 [概览](getting-started/overview.md)
 
 ## 使用方式
 
-推荐通过 CLI 工具快速验证：  
+推荐优先使用 CLI 工具验证流程：  
 ```bash
-bailian chat --model qwen-turbo --message "你好"
+bailian chat --model qwen-turbo --input '{"messages":[{"role":"user","content":"你好"}]}'
 ```  
-或调用 REST API（需携带 `Authorization: Bearer <api_key>`）：  
-`POST https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation`  
-详细请求体结构与示例见 [快速开始](getting-started/quickstart.md)。SDK 调用方式请参考对应语言文档（Python/Java/Go）。
+API 调用需携带 `Authorization: Bearer <api_key>` 头，Endpoint 为 `https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation`。完整请求示例与错误码说明请参阅 [快速开始](getting-started/quickstart.md)。
 
 ## 限制和注意事项
 
-- 单次请求 `input.messages` 总 token 数上限为 32768（含 system prompt）；超出将返回 `400 Bad Request`  
-- 免费试用额度仅限新注册账号，有效期 30 天，过期后需绑定付费方式，详情见 [安装与鉴权](getting-started/installation.md)  
-- 流式响应中 `delta.content` 字段可能为空（尤其在 function calling 场景下），客户端需容错处理  
-- 所有 API 调用受 QPS 与并发数限制，具体阈值以控制台配额页为准，而非 [概览](getting-started/overview.md) 所述“无硬性限制”——该描述已过时。
+- 单次请求 `messages` 总 token 数上限为 32768（qwen-max）或 8192（qwen-turbo），超出将返回 `400 Bad Request`  
+- 流式响应中 `delta.content` 可能为空字符串（尤其在[函数调用](../concepts/function-calling.md)场景），客户端须容错处理  
+- 免费额度仅限新用户首月，配额耗尽后请求将失败，状态码为 `429`；配额详情见 [安装与鉴权](getting-started/installation.md)  
+- 所有请求受地域限制：目前仅华东1（杭州）区域 endpoint 生效，其他 region 返回 `403 Forbidden`
 
 ## 来源文档
 

@@ -83,7 +83,6 @@
       "features": [
         "cache",
         "function-calling",
-        "model-experience",
         "prefix-completion",
         "structured-outputs",
         "web-search"
@@ -308,7 +307,6 @@
       "features": [
         "cache",
         "function-calling",
-        "model-experience",
         "prefix-completion",
         "structured-outputs",
         "web-search"
