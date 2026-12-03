@@ -11,6 +11,8 @@
 
 ## 文本训练
 
+若 `bl finetune params` 报 `No API key found` 或 `InvalidApiKey`，先打开[认证指南](../setup/authentication.md#鉴权失败后继续原任务)，在当前答复交付生产授权选项及目标空间的模型 Key 要求。补好凭证后沿用原模型、训练方式和空间复查。
+
 按[原空间查询命令](confirm.md#确定本次超参)取得 `output.hyper_params[]`。模型支持动态训练选项时，先查 `bl finetune params --help`，用已支持的 `--modality text|vision` 和 `--reasoning-mode instruct|thinking` 查询选定组合。需要在训练中锁定某个选项时，另查 `bl finetune text create --help`，核对创建请求或精确模型的固定设置能否落实该值。无法核实时，交付已查参数并指出待确认的提交字段。[CLI 参数与请求说明](https://help.aliyun.com/zh/model-studio/cli/finetune)
 
 | 需要确定什么 | 怎样决定本次取值 |
