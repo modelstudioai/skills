@@ -24,7 +24,7 @@
 
 ## 分享或发布百炼应用
 
-1.  访问百炼控制台的**[应用管理](https://bailian.console.aliyun.com/flow-agent/app-center)**页面，单击目标智能体应用卡片区域的**发布**。
+1.  访问百炼控制台的**[我的应用](https://bailian.console.aliyun.com/flow-agent/app-center)**页面，单击目标智能体应用卡片区域的**发布**。
 
 **智能体应用（Agent 1.0）**支持以下四种分享或发布方式。
 
@@ -224,7 +224,7 @@
     > -   **避免嵌套调用**：对于 A 调用 B，B 调用 A 的情况，应用会进入重复调用状态，导致功能不可用。
     > -   **避免多级调用**：对于 A 调用 B，B 调用 C 的情况，应用有最长运行时间限制，多级调用容易产生超时错误。
     
-    <table><tbody><tr><td><p>在智能体应用中引用组件</p></td><td><ol><li><p>在阿里云百炼的<a href="https://bailian.console.aliyun.com/flow-agent/app-center">应用管理</a>页面，创建<a href="../../../agent-legacy/legacy-flow-agent/single-agent-application.md">智能体应用（Agent 1.0）</a>时，在<strong>技能</strong>中选择组件。</p><p>仅支持选择已发布的智能体组件。</p><p>单击<strong>智能体</strong>对应的<strong>+</strong>按钮，在弹出的<strong>选择智能体</strong>面板中完成选择。</p></li><li><p>配置完成后，输入组件功能相关的问题测试效果。</p><blockquote><p>如果引用的组件包含需要<strong>业务透传</strong>的参数，您可以在测试时手动填入<strong>入参变量配置</strong>，或者在 API 调用时通过 <code>biz_param</code>参数传入。</p></blockquote></li></ol></td></tr><tr><td><p>在工作流应用中引用组件</p></td><td><ol><li><p><a href="https://bailian.console.aliyun.com/cn-beijing/flow-agent/app-center/workflow?immediatelyCreate=true"><strong>创建工作流</strong></a>。<br>将组件节点拖入画布，选择要使用的组件。</p><p>支持选择已发布的智能体组件或工作流组件。</p></li><li><p>配置完成后，输入组件功能相关的问题测试效果。</p></li></ol></td></tr></tbody></table>
+    <table><tbody><tr><td><p>在智能体应用中引用组件</p></td><td><ol><li><p>在阿里云百炼的<a href="https://bailian.console.aliyun.com/flow-agent/app-center">我的应用</a>页面，创建<a href="../../../agent-legacy/legacy-flow-agent/single-agent-application.md">智能体应用（Agent 1.0）</a>时，在<strong>技能</strong>中选择组件。</p><p>仅支持选择已发布的智能体组件。</p><p>单击<strong>智能体</strong>对应的<strong>+</strong>按钮，在弹出的<strong>选择智能体</strong>面板中完成选择。</p></li><li><p>配置完成后，输入组件功能相关的问题测试效果。</p><blockquote><p>如果引用的组件包含需要<strong>业务透传</strong>的参数，您可以在测试时手动填入<strong>入参变量配置</strong>，或者在 API 调用时通过 <code>biz_param</code>参数传入。</p></blockquote></li></ol></td></tr><tr><td><p>在工作流应用中引用组件</p></td><td><ol><li><p><a href="https://bailian.console.aliyun.com/cn-beijing/flow-agent/app-center/workflow?immediatelyCreate=true"><strong>创建工作流</strong></a>。<br>将组件节点拖入画布，选择要使用的组件。</p><p>支持选择已发布的智能体组件或工作流组件。</p></li><li><p>配置完成后，输入组件功能相关的问题测试效果。</p></li></ol></td></tr></tbody></table>
     
 
 <a id="通过音视频实时互动发布应用"></a>

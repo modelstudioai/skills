@@ -63,6 +63,18 @@ Qwen-Audio 采用事件驱动架构。客户端与服务端通过持久连接同
 
 使用 `qwen-audio-3.1-realtime-plus` 或 `qwen-audio-3.1-realtime-flash` 时，可通过 `session.input_audio_transcription.language` 和 `session.output_audio.language` 分别指定输入音频源语种和输出音频目标语种。两个参数的可选语言代码分别见[客户端事件](../../../../model-api-reference/realtime-api-directory/audio-realtime-api-directory/fun-audiochat-client-events.md#fc65a1b2c3d5f)。其中 `session.output_audio.language` 作用于语音合成（TTS），会尽可能让语音输出使用目标语种，但不保证一定生效，也不会改变模型回复文本的语种。
 
+<a id="qwen-audio-realtime-是否支持印尼语-马来语-英语-中文的俚语"></a>
+
+<a id="faq-slang-languages"></a>
+
+#### Qwen-Audio-Realtime 是否支持印尼语、马来语、英语、中文的俚语？
+
+Qwen-Audio-Realtime 支持印尼语、英语和中文。对于这三种语言的俚语，建议使用 `qwen-audio-3.1-realtime-plus` 模型，并用实际业务中的语音样本验证模型能否准确转写并理解其含义。
+
+马来语目前不在 Qwen-Audio-Realtime 的支持范围内，马来语俚语也不在支持范围内。
+
+官方支持语种列表请参考：[Qwen-Audio-Realtime 用户指南](#fc60h325)
+
 <a id="上下文容量"></a>
 
 <a id="fc60h324"></a>
@@ -1827,6 +1839,22 @@ Qwen-Audio-Realtime 3.0 和 3.1 的 Plus、Flash 型号均支持即时热词，�
 ### RPM 限制什么？是否限制同时保持的连接总数？
 
 RPM 限制每分钟的 WebSocket 建连请求次数。同一连接内的多轮响应不重复计数；重连计为新请求。目前没有单独限制同时保持的连接总数。
+
+<a id="qwen-audio-realtime-中-response-content-part-done-的触发条件是什么"></a>
+
+<a id="faq-audio-content-part-done"></a>
+
+### Qwen-Audio Realtime 中 `response.content_part.done` 的触发条件是什么？
+
+在 Qwen-Audio 3.1 Realtime Flash 和 Plus 中，一段语音回复正常生成时，服务端会分别发送音频结束事件 `response.audio.done` 和字幕结束事件 `response.audio_transcript.done`。同一内容片段的音频和字幕都输出完毕后，才会收到 `response.content_part.done`。
+
+<a id="qwen-audio-realtime-中-content-index-是否同时对应音频和文本字幕"></a>
+
+<a id="faq-audio-content-index"></a>
+
+### Qwen-Audio Realtime 中 `content_index` 是否同时对应音频和文本字幕？
+
+在 Qwen-Audio Realtime 中，同一条消息中同一段语音的音频包（`response.audio.delta`）和字幕包（`response.audio_transcript.delta`）使用相同的 `content_index`。例如，当这段语音对应 `content[0]` 时，两种事件包里的 `content_index` 都是 `0`，字幕不单独占用一个 content 项。因此同一个 `content_index` 可以同时关联音频和文本（字幕）内容。
 
 <a id="api-参考"></a>
 

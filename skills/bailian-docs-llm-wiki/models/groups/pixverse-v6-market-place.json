@@ -19,56 +19,48 @@
         {
           "priceUnit": "每秒",
           "price": "0.27",
-          "discount": 0.5,
           "type": "video_ratio_360p",
           "priceName": "视频生成（360P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.33",
-          "discount": 0.5,
           "type": "video_ratio_540p",
           "priceName": "视频生成（540P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.44",
-          "discount": 0.5,
           "type": "video_ratio_720p",
           "priceName": "视频生成（720P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.83",
-          "discount": 0.5,
           "type": "video_ratio_1080p",
           "priceName": "视频生成（1080P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.18",
-          "discount": 0.5,
           "type": "360P_no_audio",
           "priceName": "视频生成（360P 无声）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.27",
-          "discount": 0.5,
           "type": "540P_no_audio",
           "priceName": "视频生成（540P 无声）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.33",
-          "discount": 0.5,
           "type": "720P_no_audio",
           "priceName": "视频生成（720P 无声）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.65",
-          "discount": 0.5,
           "type": "1080P_no_audio",
           "priceName": "视频生成（1080P 无声）"
         }
@@ -120,56 +112,48 @@
         {
           "priceUnit": "每秒",
           "price": "0.27",
-          "discount": 0.5,
           "type": "video_ratio_360p",
           "priceName": "视频生成（360P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.33",
-          "discount": 0.5,
           "type": "video_ratio_540p",
           "priceName": "视频生成（540P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.44",
-          "discount": 0.5,
           "type": "video_ratio_720p",
           "priceName": "视频生成（720P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.83",
-          "discount": 0.5,
           "type": "video_ratio_1080p",
           "priceName": "视频生成（1080P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.18",
-          "discount": 0.5,
           "type": "360P_no_audio",
           "priceName": "视频生成（360P 无声）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.27",
-          "discount": 0.5,
           "type": "540P_no_audio",
           "priceName": "视频生成（540P 无声）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.33",
-          "discount": 0.5,
           "type": "720P_no_audio",
           "priceName": "视频生成（720P 无声）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.65",
-          "discount": 0.5,
           "type": "1080P_no_audio",
           "priceName": "视频生成（1080P 无声）"
         }

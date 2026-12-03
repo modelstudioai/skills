@@ -112,7 +112,7 @@ result = await client.run(
         "n_rollouts": 8,
         "ppo_mini_batch_size": 8,
         "save_strategy": "steps",
-        # ... 参数含义与取值范围见下方 §训练超参数
+        # ... 参数含义见下方 §训练超参数
     })
 ```
 
@@ -408,7 +408,7 @@ rollout_runtime = FunctionComponentRuntime(
 
 ### 训练超参数
 
-RL 训练超参由服务端超参组统一定义：qwen3.5-9b 对应 qwen-rl-v1（33 项）；35B 系列（qwen3.6-flash-2026-04-16 / qwen3.5-flash-2026-02-23 / qwen3.6-35b-a3b）对应 qwen-rl-m35b-v1（35 项，另含 2 个 9B 没有的 MoE 并行参数）。提交时按所选模型自动匹配超参组，无需指定组名。
+RL 训练超参由服务端超参组统一定义：qwen3.5-9b 对应 qwen-rl-v1（34 项）；35B 系列（qwen3.6-flash-2026-04-16 / qwen3.5-flash-2026-02-23 / qwen3.6-35b-a3b）对应 qwen-rl-m35b-v1（36 项，另含 2 个 9B 没有的 MoE 并行参数）。提交时按所选模型自动匹配超参组，无需指定组名。
 
 提交任务时无需传入全部超参：控制台表单中除 `clip_ratio_low`、`tau_pos`、`tau_neg`、`inference_gpu_memory_utilization` 外均为必填项；API 提交时，未传入的参数由服务端自动补全（`clip_ratio_low`、`tau_pos`、`tau_neg` 三项不在任务详情中回显）。qwen3.5-flash-2026-02-23 例外：该模型须显式传入 `nnodes_rollout`（取值见下方推荐训练配置表）。
 
@@ -422,17 +422,17 @@ RL 训练超参由服务端超参组统一定义：qwen3.5-9b 对应 qwen-rl-v1�
 
 #### 算法与优化
 
-| 参数 | 取值范围或枚举 | 说明 |
-| --- | --- | --- |
-| algorithm | grpo / dapo / gspo / sapo / cispo | RL 训练算法，选型建议见「算法选型」 |
-| use\_kl\_loss | true / false | 是否在损失中加入 KL 正则项，约束策略不偏离参考模型过远 |
-| kl\_loss\_coef | — | KL 损失系数，越大对参考模型的约束越强 |
-| clip\_ratio\_high | — | 重要性采样比上界裁剪幅度，与 clip\_ratio\_low 配合控制策略更新幅度 |
-| clip\_ratio\_low | — | 重要性采样比下界裁剪幅度 |
-| tau\_pos | — | SAPO 门控温度，作用于正优势样本（见 SAPO 专用超参数） |
-| tau\_neg | — | SAPO 门控温度，作用于负优势样本（见 SAPO 专用超参数） |
-| max\_off\_policy\_threshold | — | 样本允许的最大 off-policy 程度（以 rollout 策略与当前策略的版本差度量，超过即丢弃） |
-| max\_off\_policy\_strategy | drop | 超过阈值样本的处理策略，当前仅支持丢弃 |
+| 参数 | 简介 |
+| --- | --- |
+| algorithm | RL 训练算法（grpo / dapo / gspo / sapo / cispo），选型建议见「算法选型」 |
+| use\_kl\_loss | 是否在损失中加入 KL 正则项，约束策略不偏离参考模型过远 |
+| kl\_loss\_coef | KL 损失系数，越大对参考模型的约束越强 |
+| clip\_ratio\_high | 重要性采样比上界裁剪幅度，与 clip\_ratio\_low 配合控制策略更新幅度 |
+| clip\_ratio\_low | 重要性采样比下界裁剪幅度 |
+| tau\_pos | SAPO 门控温度，作用于正优势样本（见 SAPO 专用超参数） |
+| tau\_neg | SAPO 门控温度，作用于负优势样本（见 SAPO 专用超参数） |
+| max\_off\_policy\_threshold | 样本允许的最大 off-policy 程度（以 rollout 策略与当前策略的版本差度量，超过即丢弃） |
+| max\_off\_policy\_strategy | 超过阈值样本的处理策略，当前仅支持丢弃 |
 
 <a id="批次与采样"></a>
 
@@ -440,13 +440,13 @@ RL 训练超参由服务端超参组统一定义：qwen3.5-9b 对应 qwen-rl-v1�
 
 #### 批次与采样
 
-| 参数 | 取值范围或枚举 | 说明 |
-| --- | --- | --- |
-| batch\_size | \[8, 2048\]，步进 8 | 每个训练步采样的 prompt 批大小 |
-| n\_rollouts | \[1, 64\] | 每个 prompt 生成的回复数量，用于组内优势估计 |
-| ppo\_mini\_batch\_size | \[1, 256\] | 策略更新时的 mini-batch 大小（以 prompt 计） |
-| n\_epochs | \[1, 200\]，步进 1 | 训练轮数（数据集遍历次数） |
-| num\_warmup\_batches | \[0, 2147483647\]，步进 1 | 正式训练前的预热批数，0 表示不预热 |
+| 参数 | 简介 |
+| --- | --- |
+| batch\_size | 每个训练步采样的 prompt 批大小 |
+| n\_rollouts | 每个 prompt 生成的回复数量，用于组内优势估计 |
+| ppo\_mini\_batch\_size | 策略更新时的 mini-batch 大小（以 prompt 计） |
+| n\_epochs | 训练轮数（数据集遍历次数） |
+| num\_warmup\_batches | 正式训练前的预热批数，0 表示不预热 |
 
 Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超参内，在 Rollout 函数代码中设置（经 `input.sampling_params` 读取并兜底，透传写法见《强化学习的可观测配置与指标参考》的[trace\_client 采样参数透传](observable-configuration-for-reinforcement-learning.md#8n1cfkkp2rzro)）。
 
@@ -456,11 +456,11 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 
 #### 序列长度
 
-| 参数 | 取值范围或枚举 | 说明 |
-| --- | --- | --- |
-| max\_prompt\_length | \[128, 131072\] | prompt 最大 token 长度 |
-| max\_length | \[128, 131072\] | 单条样本（prompt + 回复）最大总 token 长度，须不小于 max\_prompt\_length |
-| enable\_thinking | true / false | 是否允许模型在回复中输出思考内容；开启后响应显著变长，需同步评估 max\_length |
+| 参数 | 简介 |
+| --- | --- |
+| max\_prompt\_length | prompt 最大 token 长度 |
+| max\_length | 单条样本（prompt + 回复）最大总 token 长度，须不小于 max\_prompt\_length |
+| enable\_thinking | 是否允许模型在回复中输出思考内容；开启后响应显著变长，需同步评估 max\_length |
 
 <a id="学习率与调度"></a>
 
@@ -468,11 +468,11 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 
 #### 学习率与调度
 
-| 参数 | 取值范围或枚举 | 说明 |
-| --- | --- | --- |
-| learning\_rate | — | 学习率 |
-| lr\_scheduler\_type | linear / cosine / inverse\_square\_root / constant | 学习率调度策略 |
-| lr\_warmup\_steps | \[-1, 2147483647\] | 学习率预热步数，-1 表示由训练框架决定 |
+| 参数 | 简介 |
+| --- | --- |
+| learning\_rate | 学习率 |
+| lr\_scheduler\_type | 学习率调度策略（linear / cosine / inverse\_square\_root / constant） |
+| lr\_warmup\_steps | 学习率预热步数，-1 表示由训练框架决定 |
 
 <a id="评估与保存"></a>
 
@@ -480,12 +480,12 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 
 #### 评估与保存
 
-| 参数 | 取值范围或枚举 | 说明 |
-| --- | --- | --- |
-| eval\_steps | \[1, 2147483647\] | 每隔多少训练步执行一次评估 |
-| save\_strategy | steps | checkpoint 保存策略，当前仅支持按步数保存 |
-| save\_steps | \[1, 2147483647\] | 每隔多少训练步保存一次 checkpoint |
-| save\_total\_limit | \[1, 10\]，步进 1 | 最多保留的 checkpoint 数，超出后删除最旧 |
+| 参数 | 简介 |
+| --- | --- |
+| eval\_steps | 每隔多少训练步执行一次评估 |
+| save\_strategy | checkpoint 保存策略，当前仅支持按步数保存 |
+| save\_steps | 每隔多少训练步保存一次 checkpoint |
+| save\_total\_limit | 最多保留的 checkpoint 数，超出后删除最旧 |
 
 <a id="分布式并行与资源"></a>
 
@@ -493,22 +493,24 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 
 #### 分布式并行与资源
 
-| 参数 | 取值范围或枚举 | 说明 |
-| --- | --- | --- |
-| nnodes\_training | 1 / 2 / 4 / 8 | 训练节点数 |
-| n\_gpus\_training | 1 / 2 / 4 / 8 | 每训练节点 GPU 数，训练总卡数 = nnodes\_training × n\_gpus\_training |
-| tensor\_model\_parallel\_size | 1 / 2 / 4 / 8 | 训练张量模型并行度（TP） |
-| pipeline\_model\_parallel\_size | 1 / 2 / 4 / 8 | 训练流水线模型并行度（PP） |
-| sequence\_parallel\_size | 1 / 2 / 4 / 8 | Context Parallel（CP）并行度，沿序列切分、分摊长序列显存 |
-| expert\_model\_parallel\_size | 1 / 2 / 4 / 8 / 16 / 32 / 64 / 128 | MoE 专家模型并行度（EP），须整除模型专家数，仅 35B 系列提供 |
-| nnodes\_rollout | 1 / 2 / 4 / 8 | 推理（rollout）节点数 |
-| n\_gpus\_rollout | 1 / 2 / 4 / 8 | 每推理节点 GPU 数，推理总卡数 = nnodes\_rollout × n\_gpus\_rollout |
-| inference\_tensor\_parallel\_size | 1 / 2 / 4 / 8 | 推理引擎张量并行度 |
-| inference\_expert\_parallel\_size | 1 / 2 / 4 / 8 / 16 | 推理引擎专家并行度，仅 35B 系列提供 |
-| inference\_gpu\_memory\_utilization | \[0, 1\] | 推理引擎 GPU 显存占用比例（KV cache 等），越大吞吐越高但 OOM 风险越大 |
+| 参数 | 简介 |
+| --- | --- |
+| nnodes\_training | 训练节点数（1 / 2 / 4 / 8） |
+| n\_gpus\_training | 每训练节点 GPU 数（1 / 2 / 4 / 8），训练总卡数 = nnodes\_training × n\_gpus\_training |
+| tensor\_model\_parallel\_size | 训练张量模型并行度（TP，1 / 2 / 4 / 8） |
+| pipeline\_model\_parallel\_size | 训练流水线模型并行度（PP，1 / 2 / 4 / 8） |
+| sequence\_parallel\_size | Context Parallel（CP）并行度（1 / 2 / 4 / 8），沿序列切分、分摊长序列显存 |
+| expert\_model\_parallel\_size | MoE 专家模型并行度（EP，1 / 2 / 4 / 8 / 16 / 32 / 64 / 128），须整除模型专家数，仅 35B 系列提供 |
+| nnodes\_rollout | 推理（rollout）节点数（1 / 2 / 4 / 8） |
+| n\_gpus\_rollout | 每推理节点 GPU 数（1 / 2 / 4 / 8），推理总卡数 = nnodes\_rollout × n\_gpus\_rollout |
+| inference\_tensor\_parallel\_size | 推理引擎张量并行度（1 / 2 / 4 / 8） |
+| inference\_expert\_parallel\_size | 推理引擎专家并行度（1 / 2 / 4 / 8 / 16），仅 35B 系列提供 |
+| inference\_gpu\_memory\_utilization | 推理引擎 GPU 显存占用比例（KV cache 等），越大吞吐越高但 OOM 风险越大 |
+| enable\_last\_assistant\_rollback | Agent 框架 rollout 生成时是否启用最后一条 assistant 消息的回滚，true 表示开启；默认开启 |
 
 **参数约束**（提交时服务端会校验以下组合，以实际校验结果为准）：
 
+-   `batch_size` 须在 \[8, 2048\] 内且为 8 的倍数；`ppo_mini_batch_size` 须在 \[1, 256\] 内；`max_length` / `max_prompt_length` 须在 \[128, 131072\] 内
 -   `batch_size = N × ppo_mini_batch_size`（N 为正整数）；`batch_size`、`n_rollouts`、`ppo_mini_batch_size` 之间须满足整除关系，保证 mini-batch 均匀切分到各数据并行 worker
 -   `max_length` ≥ `max_prompt_length`，两者增大都会显著增加显存占用
 -   训练总卡数（`nnodes_training × n_gpus_training`）须能被 TP × PP × CP 整除，商为数据并行度；MoE 模型还须满足 EP 与总卡数的整除关系
@@ -650,10 +652,10 @@ SAPO / CISPO 的裁剪机制（平滑门控 / IS 权重截断）与上表三个�
 
 #### SAPO 专用超参数
 
-| 参数 | 说明 | 取值范围 |
-| --- | --- | --- |
-| tau\_pos | SAPO 门控温度，作用于 advantage > 0 的 token | \> 0 |
-| tau\_neg | SAPO 门控温度，作用于 advantage ≤ 0 的 token | \> 0 |
+| 参数 | 简介 |
+| --- | --- |
+| tau\_pos | SAPO 门控温度，作用于 advantage > 0 的 token |
+| tau\_neg | SAPO 门控温度，作用于 advantage ≤ 0 的 token |
 
 > **警告**
 >
@@ -753,7 +755,7 @@ SAPO / CISPO 的裁剪机制（平滑门控 / IS 权重截断）与上表三个�
 
 ### 高级并行参数与显存估算
 
-各并行参数的取值范围与说明见「分布式并行与资源」分组表；下文 `tensor_mp` / `inference_tp` / `expert_mp` / `CP` 分别为 `tensor_model_parallel_size` / `inference_tensor_parallel_size` / `expert_model_parallel_size` / `sequence_parallel_size`（Context Parallel）的简写。
+各并行参数的说明见「分布式并行与资源」分组表；下文 `tensor_mp` / `inference_tp` / `expert_mp` / `CP` 分别为 `tensor_model_parallel_size` / `inference_tensor_parallel_size` / `expert_model_parallel_size` / `sequence_parallel_size`（Context Parallel）的简写。
 
 **何时需要调整资源配置（5 类触发，OOM 分训练侧 / Rollout 侧）**：
 

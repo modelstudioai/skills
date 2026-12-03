@@ -38,7 +38,7 @@ Claude Code、Codex、OpenCode、Qwen Code 等 Agent 工具原生只处理文本
 
 **接入决策模型**
 
-同步，结构化返回
+使用 decision-model，同步返回结构化结果
 
 
 

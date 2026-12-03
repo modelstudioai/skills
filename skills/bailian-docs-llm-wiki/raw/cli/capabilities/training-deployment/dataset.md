@@ -6,7 +6,7 @@
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl dataset upload --help`。本文命令明细以 bl 2.2.1 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl dataset upload --help`。本文命令明细以 bl 2.2.1 为基准核实；上传与校验的 Schema、容量上限已按 2.15.0 更新。
 
 <a id="命令速查"></a>
 
@@ -23,14 +23,14 @@
 <a id="code-block"></a>
 
 ```bash
-bl dataset upload --file <path> [--purpose <name>] [--schema <chatml|dpo|cpt|tts|image|video>] [--no-validate] [--full-validate]
+bl dataset upload --file <path> [--purpose <name>] [--schema <chatml|dpo|cpt|decision|tts|image|video>] [--no-validate] [--full-validate]
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--file <path>` | string | 是 | 本地数据集文件（.jsonl 或 .zip；SFT/DPO 不超过 200MB，CPT 不超过 300MB，媒体 ZIP 不超过 2GB） |
+| `--file <path>` | string | 是 | 本地数据集文件（.jsonl 或 .zip；文本、CPT、decision、TTS 不超过 300MB，图像、视频 ZIP 不超过 1GB） |
 | `--purpose <name>` | string | 否 | 数据集用途标签（默认："fine-tune"） |
-| `--schema <s>` | string | 否 | 记录 Schema："chatml"（SFT）、"dpo"（chosen/rejected）、"cpt"（原始文本）、"tts"（音频）、"image"（图片生成）或 "video"（视频生成）。默认逐条自动识别。 |
+| `--schema <s>` | string | 否 | 记录 Schema："chatml"（SFT）、"dpo"（chosen/rejected）、"cpt"（原始文本）、"decision"（状态/问题）、"tts"（音频）、"image"（图片生成）或 "video"（视频生成）。默认逐条自动识别。 |
 | `--no-validate` | switch | 否 | 跳过本地 JSONL 预检查（不推荐） |
 | `--full-validate` | switch | 否 | 使用 JSON.parse 检查每一行，而不是抽样检查（速度较慢） |
 
@@ -42,9 +42,9 @@ bl dataset upload --file <path> [--purpose <name>] [--schema <chatml|dpo|cpt|tts
 bl dataset upload --file train.jsonl
 ```
 
--   支持 .jsonl（文本）和 .zip（包含 data.jsonl 清单的音频、图片或视频归档）。可识别六种记录 Schema：chatml = {messages:\[...\]}（SFT）；dpo = {messages:\[...\], chosen, rejected}；cpt = {text:"..."}（持续预训练，原始文本）；tts = {wav\_fn:"train/xxx.wav", text:"..."}（音频微调）；image = {img\_path:"..."}（图片生成）；video = {first\_frame\_path:...}（视频生成）。
--   未指定 --schema 时，包含 wav\_fn 的记录按 TTS 验证，包含 img\_path 的按 image 验证，包含 chosen/rejected 的按 DPO 验证，仅含 text（无 messages）的按 CPT 验证，其他记录按 ChatML 验证。
--   上传上限：SFT/DPO 文本 200MB、CPT 300MB、媒体 ZIP 2GB。上传使用 OpenAI 兼容的 /compatible-mode/v1/files Endpoint，以便保留 purpose 标签；DashScope 原生 /api/v1/files 会丢弃该标签。
+-   支持 .jsonl（文本/决策数据）和 .zip（包含 data.jsonl 清单的音频、图片或视频归档）。可识别七种记录 Schema：chatml = {messages:\[...\]}（SFT）；dpo = {messages:\[...\], chosen, rejected}；cpt = {text:"..."}（持续预训练，原始文本）；decision = {state:{content}, questions:{...}}（决策数据）；tts = {wav\_fn:"train/xxx.wav", text:"..."}（音频微调）；image = {img\_path:"..."}（图片生成）；video = {first\_frame\_path:...}（视频生成）。
+-   未指定 --schema 时，包含 state/questions 的记录按 decision 验证，包含 wav\_fn 的记录按 TTS 验证，包含 img\_path 的按 image 验证，包含 chosen/rejected 的按 DPO 验证，仅含 text（无 messages）的按 CPT 验证，其他记录按 ChatML 验证。
+-   上传上限：文本、CPT、decision、TTS 微调数据集 300MB，图像、视频 ZIP 1GB。未传 --schema 时，从 ZIP 内第一条 data.jsonl 记录识别内容，图像、视频 ZIP 自动采用 1GB；识别失败时请传 --schema image|video。上传使用 OpenAI 兼容的 /compatible-mode/v1/files Endpoint，以便保留 purpose 标签；DashScope 原生 /api/v1/files 会丢弃该标签。
 
 <a id="bl-dataset-validate"></a>
 
@@ -57,14 +57,14 @@ bl dataset upload --file train.jsonl
 <a id="code-block-3"></a>
 
 ```bash
-bl dataset validate --file <path> [--full-validate] [--schema <chatml|dpo|cpt|tts|image|video>]
+bl dataset validate --file <path> [--full-validate] [--schema <chatml|dpo|cpt|decision|tts|image|video>]
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `--file <path>` | string | 是 | 本地数据集文件（.jsonl 或 .zip） |
 | `--full-validate` | switch | 否 | 使用 JSON.parse 检查每一行，而不是抽样检查（速度较慢） |
-| `--schema <s>` | string | 否 | 记录 Schema："chatml"（SFT）、"dpo"（chosen/rejected）、"cpt"（原始文本）、"tts"（音频）、"image"（图片生成）或 "video"（视频生成）。默认逐条自动识别。 |
+| `--schema <s>` | string | 否 | 记录 Schema："chatml"（SFT）、"dpo"（chosen/rejected）、"cpt"（原始文本）、"decision"（状态/问题）、"tts"（音频）、"image"（图片生成）或 "video"（视频生成）。默认逐条自动识别。 |
 
 **示例**：在本地验证数据集文件
 
@@ -75,8 +75,9 @@ bl dataset validate --file train.jsonl
 ```
 
 -   默认扫描：先对每一行进行结构检查，再抽取约 160 行（前 50 行、均匀抽取 100 行、最后 10 行），使用 JSON.parse 按当前 Schema 验证。
--   Schema：chatml = {messages:\[...\]}（SFT）；dpo = {messages:\[...\], chosen, rejected}；cpt = {text:"..."}（持续预训练，原始文本）；tts = {wav\_fn:"train/xxx.wav", text:"..."}（音频微调）；image = {img\_path:"..."}（图片生成）；video = {first\_frame\_path:"...", video\_path:"..."}（视频生成，支持 i2v 首帧或通过 last\_frame\_path 指定 kf2v 首尾帧）。
--   未指定 --schema 时，包含 wav\_fn 的记录按 TTS 验证，包含 img\_path 的按 image 验证，包含 first\_frame\_path/video\_path 的按 video 验证，包含 chosen/rejected 的按 DPO 验证，仅含 text（无 messages）的按 CPT 验证，其他记录按 ChatML 验证。使用 --schema 要求每条记录符合指定结构。
+-   Schema：chatml = {messages:\[...\]}（SFT）；dpo = {messages:\[...\], chosen, rejected}；cpt = {text:"..."}（持续预训练，原始文本）；decision = {state:{content}, questions:{...}}（决策数据）；tts = {wav\_fn:"train/xxx.wav", text:"..."}（音频微调）；image = {img\_path:"..."}（图片生成）；video = {first\_frame\_path:"...", video\_path:"..."}（视频生成，支持 i2v 首帧或通过 last\_frame\_path 指定 kf2v 首尾帧）。
+-   未指定 --schema 时，包含 state/questions 的记录按 decision 验证，包含 wav\_fn 的记录按 TTS 验证，包含 img\_path 的按 image 验证，包含 first\_frame\_path/video\_path 的按 video 验证，包含 chosen/rejected 的按 DPO 验证，仅含 text（无 messages）的按 CPT 验证，其他记录按 ChatML 验证。使用 --schema 要求每条记录符合指定结构。
+-   容量上限与 `bl dataset upload` 一致：文本、CPT、decision、TTS 300MB，图像、视频 ZIP 1GB。
 -   ZIP 归档（.zip）除逐条检查记录内容外，还会执行结构验证（存在 data.jsonl、媒体引用可解析）。使用 --full-validate 对每一行执行 JSON.parse。
 
 <a id="bl-dataset-list"></a>

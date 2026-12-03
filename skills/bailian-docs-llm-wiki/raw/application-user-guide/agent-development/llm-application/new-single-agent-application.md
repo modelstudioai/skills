@@ -22,7 +22,7 @@
 
 ## 快速开始：创建一个基础智能体
 
-1.  访问阿里云百炼控制台[应用管理](https://bailian.console.aliyun.com/flow-agent/app-center)，点击**创建智能体**，默认创建 Agent 2.0 应用。如需创建旧版本（Agent 1.0），点击弹窗底部的**旧版 Agent 创建入口**，页面将跳转至旧版百炼控制台。
+1.  访问阿里云百炼控制台[我的应用](https://bailian.console.aliyun.com/flow-agent/app-center)，点击**创建智能体**，默认创建 Agent 2.0 应用。如需创建旧版本（Agent 1.0），点击弹窗底部的**旧版 Agent 创建入口**，页面将跳转至旧版百炼控制台。
 2.  填写应用名称，点击**立即创建**。创建完毕后自动跳转至应用配置界面。
 3.  在模型选择器的下拉菜单中选择模型，例如 `千问-Plus-Latest`。
 4.  在页面右侧单击**体验**页签，在对话窗口中输入问题：`你是谁？`。
@@ -195,7 +195,39 @@
 >
 > 旧版知识库以 MCP 工具形式接入，在新版百炼页面位于**工具 → MCP 服务**下。如需添加旧版知识库，请前往[旧版百炼页面](https://bailian-legacy.console.aliyun.com/cn-beijing/flow-agent/app-center/?tab=app#/app-center)操作。
 
-新版智能体支持通过标签来限定知识库的查询范围。通过为知识库文件设置标签，并在系统提示词（Prompt）中定义使用规则，可以引导智能体根据用户意图，在更小的、更精准的文件范围内进行检索，从而显著提升回答的准确性和相关性。详情请参见[新版智能体知识库标签过滤](../../agent-context/knowledge-base/best-practices/rag-optimization.md)。
+<a id="在线调用时按知识库标签过滤检索结果"></a>
+
+<a id="h-agent2-kb-filter"></a>
+
+#### 在线调用时按知识库标签过滤检索结果
+
+应用启用知识检索并发布后，可以在调用请求的 `input.biz_params.user_defined_params` 下为知识检索工具 `builtin_tools_search_knowledgebases` 设置 `kb_search_configs`，按知识库过滤本次检索结果。
+
+下面以商品知识库推荐秋冬运动夹克为例。先将环境变量 `APP_ID` 和 `DASHSCOPE_API_KEY` 分别设为已发布应用的 ID 和 API Key，将 `kb_product_001` 替换为知识检索服务已绑定的知识库 ID，并将 `["秋冬", "运动"]` 替换为实际使用的文档标签。这组标签只用于本次对该库的检索。
+
+<a id="code-block"></a>
+
+```bash
+curl --request POST "https://dashscope.aliyuncs.com/api/v1/apps/${APP_ID}/completion" \
+  --header "Authorization: Bearer ${DASHSCOPE_API_KEY}" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "input": {
+      "prompt": "推荐一件适合秋冬的运动夹克",
+      "biz_params": {
+        "user_defined_params": {
+          "builtin_tools_search_knowledgebases": {
+            "kb_search_configs": [
+              {"id": "kb_product_001", "search_filters": [{"tags": ["秋冬", "运动"]}]}
+            ]
+          }
+        }
+      }
+    }
+  }'
+```
+
+`kb_search_configs` 可省略。传入时必须是非空数组，每个知识库 `id` 只能出现一次。`search_filters` 是该库的过滤条件数组，按文档标签过滤时，`tags` 的值也使用数组。未列出的知识库按知识检索服务的配置处理。字段约束和更多过滤示例见[知识检索 API 参考](https://help.aliyun.com/zh/model-studio/knowledgesearch)。
 
 <a id="mcp"></a>
 
@@ -238,7 +270,64 @@
 ### 记忆
 
 -   **短期记忆**：新版智能体支持短期记忆功能，即在多轮会话中为智能体提供上下文信息。可以设置 0 到 30 轮的上下文（0 代表不传递多轮对话记录）；轮数越多，对话相关性越强，但输入长度也会相应增加。
--   **长期记忆**：该功能计划在未来的迭代中支持。
+-   **长期记忆**：新版智能体支持挂载记忆库，让智能体跨会话记住偏好、复用处理经验，也能按模板读取用户画像。每个应用最多挂载 8 个不同的记忆库。首次使用记忆库前，需在百炼控制台开通记忆库服务，详见[记忆库快速开始](../../agent-context/memory-library-overview/overview/quickstart.md)。
+
+<a id="添加记忆库"></a>
+
+<a id="h-agent2-memory-add"></a>
+
+#### 添加记忆库
+
+1.  在应用的**记忆库**区域，点击右上角的 **+**，从当前工作空间选择一个库。点击**管理记忆库**可进入库的管理页。
+2.  挂载后，卡片显示实体 ID、权限和使用说明。点击卡片右侧的铅笔可编辑配置，点击垃圾桶可从应用中移除该库的挂载。
+
+<a id="配置记忆库"></a>
+
+<a id="h-agent2-memory-config"></a>
+
+#### 配置记忆库
+
+| 配置项 | 填写说明 |
+| --- | --- |
+| 权限 | 默认**读写**，智能体可以查询、新增、更新和删除记忆。选择**只读**时仅可查询。 |
+| 实体 ID（必填） | 填写 4～64 个字符，首尾不能有空格，例如 `xiaoming`。同一库内，相同的实体 ID 共享记忆。 |
+| 使用说明 | 写明库的用途，帮助智能体判断何时读写。例如「记录客户已确认的服务偏好，下次咨询时优先查询」。 |
+| 事实记忆和技能记忆 | 事实记忆记录关键事件和信息，技能记忆记录可复用的做法。可分别选择本库的抽取规则，两类合计最多 5 条。未选规则时使用默认规则。 |
+| 用户画像 | 每个库可选 1 个画像模板。选定后，智能体可以读取该库中对应实体的画像。 |
+
+先在控制台开通记忆库服务，再保存并发布应用，后续对话即可使用已发布的记忆配置。记忆库按量计费，详见[记忆库计费说明](../../agent-billing/billing-f23f20af1adb6c6b.md)。
+
+<a id="在线调用时按库传入实体-id"></a>
+
+<a id="h-agent2-memory-entity"></a>
+
+#### 在线调用时按库传入实体 ID
+
+多人使用同一应用时，业务服务可以在每次对话请求中传入当前访问者的 `entity_id`。下面以北京地域为例。先将环境变量 `APP_ID` 和 `DASHSCOPE_API_KEY` 分别设为已发布应用的 ID 和 API Key，再将 `library_customer` 替换为该应用已挂载的记忆库 ID。
+
+<a id="code-block-2"></a>
+
+```bash
+curl --request POST "https://dashscope.aliyuncs.com/api/v1/apps/${APP_ID}/completion" \
+  --header "Authorization: Bearer ${DASHSCOPE_API_KEY}" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "input": {
+      "prompt": "请从客户记忆库查询我偏好的联系方式。",
+      "biz_params": {
+        "user_defined_params": {
+          "builtin_tools_agentstudio_memory": {
+            "memory_stores": [
+              {"memory_store_id": "library_customer", "entity_id": "customer_001"}
+            ]
+          }
+        }
+      }
+    }
+  }'
+```
+
+示例请求查询客户库中属于 `customer_001` 的记忆，其他库沿用应用中保存的实体 ID。要覆盖多个库，在 `memory_stores` 中为每个库各填一项，同一个库只能出现一次。实体 ID 使用 4～64 个字符，长度超出范围会导致记忆读写失败。
 
 <a id="环境"></a>
 
@@ -332,6 +421,9 @@
     
     -   部分官方 MCP 按模型调用计费，如文生图、文生视频、语音合成等 MCP。
     -   部分 MCP 服务涉及第三方 API 调用，使用后可能会产生费用。这部分费用由第三方收取，阿里云百炼不收取费用。
+4.  **记忆库**
+    
+    -   记忆库按量计费，详情请参见[记忆库计费说明](../../agent-billing/billing-f23f20af1adb6c6b.md)。
 
 **智能模式计费明细**
 

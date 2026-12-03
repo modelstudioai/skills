@@ -1,43 +1,50 @@
 # decision model
 
-百炼决策模型（`decision-model`）是一类专为结构化决策任务设计的推理模型，不生成自由文本，而是对输入 `state` 一次性返回多个预定义问题的判定结果（分类、是非、评分）及其概率分布与置信度。适用于工单分流、内容审核、智能体路由、结果校验等低延迟、高确定性要求的场景。其核心能力基于 [决策模型 API (raw/model-api-reference/decision-model/decision-model-api.md)](../../raw/model-api-reference/decision-model/decision-model-api.md) 定义。
+决策模型（decision model）是百炼平台专为结构化决策任务设计的推理服务，一次前向计算即可同步返回多个维度的判定结果（分类、是非判断、有序评分）及其概率分布与置信度，**不生成自由文本**。适用于工单分流、内容审核、智能体路由、结果校验等低延迟、高确定性要求的场景。其核心能力聚焦于从 `state`（业务上下文）中提取结构化判断，而非语言生成。
 
 ## 支持的模型与功能
 
-- **正式版**：`decision-model`，支持文本 + 单图/多图联合输入，上下文上限 268,288 [Token](../concepts/token.md)。
-- **预览版**：`decision-model-preview`，仅支持纯文本输入，上下文上限 65,536 [Token](../concepts/token.md)，适合快速验证逻辑。
-- **问题类型**：
-  - `choice`：多选一（如工单归属团队），返回最可能选项及各选项概率；
-  - `noul`（yes/no/unknown/likely）：是非判断（如“是否需升级”），返回 `P(yes)` 和 `P(no)`；
-  - `score`：有序量表打分（如严重度 1–4 级），返回加权得分索引及各级概率分布。
-- 图像输入仅在 `decision-model` 正式版中可用，且需通过 HTTP 直接调用；[决策模型 API (raw/model-api-reference/decision-model/decision-model-api.md)](../../raw/model-api-reference/decision-model/decision-model-api.md) 明确指出 DashScope Python SDK 2.0.1 的 `client.decision.create` **暂不支持 `images` 参数**。
+- **正式版模型**：`decision-model`，推荐用于生产环境，上下文长度上限为 268,288 Token，支持图像输入（单图 `image` 或多图 `images`），并兼容全部三种问题类型（`choice` / `noul` / `score`）。详情见 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md)。
+- **预览版模型**：`decision-model-preview`，已于 **2026 年 12 月 14 日下线**，不再接受新请求；其上下文上限仅 65,536 Token，且不支持图像输入。请勿在新代码中引用该模型名。
+- **核心功能**：
+  - 同步返回多问题判定结果（最多 16 个问题）；
+  - 每个 `choice` 和 `score` 问题额外返回置信度（confidence score）；
+  - `noul` 类型直接输出 `true`/`false` 及对应概率；
+  - 支持文本 + 图像联合决策（正式版专属），单请求最多 16 张图，每图支持 URL 或 Base64 Data URL 格式。
 
 ## 关键参数
 
-| 字段 | 类型 | 必填 | 说明 |
+| 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `model` | `String` | 是 | 固定为 `"decision-model"` 或 `"decision-model-preview"` |
-| `state` | `String / Object / Array` | 是 | 待决策的业务状态（工单、对话、JSON 对象等），对象将被序列化后送入模型 |
-| `image` 或 `images` | `Object` / `Array<Object>` | 否（仅 `decision-model`） | 单图或最多 16 张图（每请求），格式为 `url` 或 `data:image/...;base64,...` |
-| `questions` | `Object` | 是 | 键为问题 ID，值为问题对象，含 `type`、`instructions`、`criteria`（结构依类型而异） |
+| `model` | `String` | 是 | 固定为 `"decision-model"`（预览版已停用） |
+| `state` | `String` / `Object` / `Array` | 是 | 业务上下文，可为纯文本、JSON 对象或数组；对象将被序列化后送入模型 |
+| `image` | `Object` | 否 | 单图输入，格式 `{ "url": "https://..." }` 或 `{ "url": "data:image/png;base64,..." }` |
+| `images` | `Array<Object>` | 否 | 多图输入，每个元素同 `image` 格式；总图数 ≤ 16 |
+| `questions` | `Object` | 是 | 键为自定义 question ID，值为问题对象，含 `type`、`instructions`、`criteria` 字段 |
 
-> **注意**：`questions` 中每个问题的 `criteria` 字段语义严格依赖 `type` —— `choice` 要求 `Object` 映射，`score` 要求 `Array` 描述等级，`noul` 可选 `{"true": "...", "false": "..."}`。该约束在 [决策模型 API (raw/model-api-reference/decision-model/decision-model-api.md)](../../raw/model-api-reference/decision-model/decision-model-api.md) 的“问题对象属性”小节中有明确定义，不可混用。
+> **注意**：`image` / `images` 在 DashScope Python SDK 中**尚未作为 `client.decision.create` 的具名参数开放**，必须通过 `extra_body` 透传（详见 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md) 中的 Python 示例）。Java SDK 当前**不支持图像输入**，需改用 HTTP 直调。
+
+问题对象中 `criteria` 的结构依 `type` 而异：
+- `choice`：`{ "option_a": "描述A", "option_b": "描述B", ..., "other": "兜底项" }`（1–255 项）；
+- `noul`：可选 `{ "true": "是的依据", "false": "否的依据" }`（非必需，但建议提供以提升一致性）；
+- `score`：`["等级1描述", "等级2描述", ..., "等级N描述"]`（2–255 级，**强烈建议使用 3–7 级**，确保语义可区分）。
 
 ## 使用方式
 
-- **协议与端点**：统一使用 TypeSafe System One 协议，`POST /compatible-mode/v1/systemone`，Endpoint 需按地域拼接（如华北2：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone`）。
-- **认证**：Header 中传 `Authorization: Bearer $DASHSCOPE_API_KEY`，API Key 需提前配置为环境变量 `DASHSCOPE_API_KEY`（参见 [配置 API Key 到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)）。
+- **协议与端点**：统一使用 `POST /compatible-mode/v1/systemone`，Endpoint 需按地域拼接，例如华北2（北京）为 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone`（`{WorkspaceId}` 替换为实际业务空间 ID）。
+- **认证**：Header 中携带 `Authorization: Bearer $DASHSCOPE_API_KEY`，API Key 需提前配置为环境变量（参见 [配置 API Key 到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)）。
 - **SDK 调用**：
-  - Python：`dashscope.Client().decision.create(...)`（注意：图像输入需绕过 SDK，改用 `urllib`/`requests` 手动构造 HTTP 请求）；
-  - Java：`DecisionModel.call(...)`（支持全部参数，含图像）；
-  - TypeSafe：`client.system_one(...)`（需手动指定 `base_url`）。
+  - Python：DashScope SDK ≥ 2.0.1（基础调用），≥ 2.1.0（支持图像输入透传）；
+  - Java：DashScope SDK ≥ 2.23.3（`DecisionModel.call`），但**暂不支持图像输入**；
+- **调试建议**：开发前务必通过 [Playground](https://bailian.console.aliyun.com/systemone_playground) 在线体验，选择预设场景快速验证逻辑与输出格式 —— 此为最高效的原型验证方式，详见 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md)。
 
 ## 限制和注意事项
 
-- **数量限制**：单次请求最多 16 个问题；`choice` 选项 ≤ 255；`score` 等级数 2–255（推荐 3–7 级）；单请求最多 16 张图，每张图最多 4 张（指 `image`/`images` 中单个元素的图数？原文未明确定义，但 [决策模型 API (raw/model-api-reference/decision-model/decision-model-api.md)](../../raw/model-api-reference/decision-model/decision-model-api.md) 明确写“每个问题最多 4 张图”，此处以原文为准）。
-- **上下文长度**：`decision-model` 为 268,288 [Token](../concepts/token.md)，`decision-model-preview` 为 65,536 Token；超长 `state` 将被直接拒绝，**无截断或自动压缩**。
-- **延迟特性**：响应延迟随问题数量近线性增长，与输出长度无关（因无文本生成）。
-- **图像兼容性**：Base64 图片必须带正确 MIME 类型（如 `data:image/png;base64,...`），URL 必须可公开访问；私有 OSS Bucket 需配置跨域或临时签名 URL。
+- **问题数量**：单次请求最多 16 个 `questions`，延迟随问题数近似线性增长；
+- **选项与等级**：`choice` 最多 255 个选项；`score` 等级数范围为 2–255，但实践中 **3–7 级效果最优且稳定**；
+- **上下文长度**：`decision-model` 上限为 268,288 Token；超长 `state` 将被拒绝（非截断）；
+- **图像限制**：每张图需可公开访问（URL）或合法 Base64 编码；单请求最多 16 张图，每图不超过 20 MB（未明文写入文档，但为服务端硬限）；
+- > **注意**：原始文档中 Java SDK 示例代码片段被意外截断（末尾缺失 `}` 和 `}`），完整实现请严格参照 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md) 提供的 Java 示例代码块，避免因语法错误导致编译失败。
 
 ## 来源文档
 

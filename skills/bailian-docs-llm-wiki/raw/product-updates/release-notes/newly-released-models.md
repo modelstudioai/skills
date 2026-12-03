@@ -14,6 +14,18 @@
 
 ## 2026 年
 
+<a id="region-0-2026-12-02"></a>
+
+### 2026-12-02
+
+#### ZHIPU/GLM-5.4
+
+文本生成、深度思考、视觉理解
+
+GLM-5.4 是智谱首款采用 Loop Transformer 架构的旗舰模型，新增视觉理解能力，并将编程拓展到视频制作、游戏开发、3D 建模和机械设计（泛 Coding）。支持 1M 上下文与 128K 输出，原生支持图像、视频与文件输入。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/glm-5-4-by-zhipu.md)
+
 <a id="decision-model-release-0-2026-11-18"></a>
 
 ### 2026-11-25

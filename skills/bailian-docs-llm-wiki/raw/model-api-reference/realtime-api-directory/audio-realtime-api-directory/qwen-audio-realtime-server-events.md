@@ -499,7 +499,7 @@ WebSocket SDK 用法参见 [Android SDK](../../../_short/android-sdk-for-qwen-au
 
 ## conversation.item.input\_audio\_transcription.delta
 
-**说明**：ASR 转写增量结果，在语音识别过程中流式返回。包含情绪和语种检测信息。
+**说明**：ASR 转写增量结果，在语音识别过程中流式返回。该事件不返回情绪（`emotion`）字段。
 
 `event_id`string
 

@@ -65,7 +65,7 @@
 
 为了在后续通过 API 调用大模型应用的能力，需要获取阿里云百炼API Key和应用 ID。
 
-1.  在[应用管理](https://bailian.console.aliyun.com/flow-agent/app-center)页面的应用卡片上查看并复制应用 ID。保存应用 ID 到本地用于后续配置。
+1.  在[我的应用](https://bailian.console.aliyun.com/flow-agent/app-center)页面的应用卡片上查看并复制应用 ID。保存应用 ID 到本地用于后续配置。
     
     ![应用卡片上的应用 ID](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f910f.png)
 2.  前往[API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)页面，单击**创建 API Key**，在弹窗中保持默认配置并单击**确定**。创建成功后立即复制 API Key 并保存到本地，完整密钥仅在创建时显示一次。详细说明请参见[获取与配置 API Key](../../model-api-reference/preparations/get-api-key.md)。
@@ -223,7 +223,7 @@ AppFlow 无需代码即可连接网页与模型服务平台。
 
 1.  **检查 API Key 是否可用**：在 `AppFlow` 控制台 AI 助手详情页，点击已导入模型旁的编辑图标，在**选择连接凭证**步骤中查看 API Key，前往百炼控制台 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key) 页面确认状态。
 2.  **确认智能体与 API Key 在同一业务空间**：在**参数配置**步骤中检查**业务空间标识（`AgentKey`）**。智能体与 API Key 分属不同业务空间会导致鉴权失败。
-3.  **核实应用 Id 是否正确**：在**参数配置**步骤中确认**应用 Id**字段值，前往百炼[应用管理](https://bailian.console.aliyun.com/flow-agent/app-center)页面的应用卡片上对比核实。
+3.  **核实应用 Id 是否正确**：在**参数配置**步骤中确认**应用 Id**字段值，前往百炼[我的应用](https://bailian.console.aliyun.com/flow-agent/app-center)页面的应用卡片上对比核实。
 
 以上三项均正确配置后，AI 助手可正常对话。
 
@@ -255,7 +255,7 @@ AppFlow 无需代码即可连接网页与模型服务平台。
 3.  **创建并发布知识检索服务：**新版智能体应用通过关联**知识检索服务**使用知识库。在左侧导航栏选择**知识服务** > **知识检索**，进入[知识检索](https://bailian.console.aliyun.com/cn-beijing/rag/retrieval/list)页面，单击**创建**，填写**服务名称**后单击**确认**。在配置页面单击**\+ 添加**绑定刚才创建的知识库，然后单击右上角**发布**。发布后该检索服务才可被应用关联。
     
     ![知识检索服务列表与创建入口](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f9102.png)
-4.  **引用知识：**访问[应用管理](https://bailian.console.aliyun.com/flow-agent/app-center)页面，找到之前创建的应用，单击**配置**进入应用配置页面。在**知识库**区域的**检索策略**中单击**立即配置**，在**配置检索服务**面板中选择已发布的检索服务并单击**关联**。在右侧对话框中测试验证符合预期后，单击右上角**发布**并**确认发布**。
+4.  **引用知识：**访问[我的应用](https://bailian.console.aliyun.com/flow-agent/app-center)页面，找到之前创建的应用，单击**配置**进入应用配置页面。在**知识库**区域的**检索策略**中单击**立即配置**，在**配置检索服务**面板中选择已发布的检索服务并单击**关联**。在右侧对话框中测试验证符合预期后，单击右上角**发布**并**确认发布**。
     
     ![应用配置页知识库检索策略区域](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f9101.png) ![配置检索服务面板](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f9100.png)
 

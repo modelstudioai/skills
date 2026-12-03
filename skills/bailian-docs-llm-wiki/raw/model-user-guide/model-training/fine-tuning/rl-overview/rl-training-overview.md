@@ -152,15 +152,15 @@ export LOG_LEVEL="info"
 
 > **说明**
 >
-> **[下载 Demo 包 agentic-rl-example.zip](https://g-adoc.alcasset.com/media/maas_docs/sfm/zh/files/6a4b3c2d1e0f90c0.zip)**——该 Demo 以 qwen3.5-9b 运行需 24 个 IV 型模型训练单元，35B 系列模型需 40 个。
+> **[下载 Demo 包 agentic-rl-example.zip](https://g-adoc.alcasset.com/media/maas_docs/sfm/zh/files/6a4b3c2d1e0f9173.zip)**——该 Demo 以 qwen3.5-9b 运行需 24 个 IV 型模型训练单元，35B 系列模型需 40 个。
 
-**下载完成后需要安装 DashScope SDK**（要求 Python >= 3.10）：请按照 Demo 包中附带的指引安装相关依赖：
+**下载完成后需要安装 DashScope SDK**（要求 Python >= 3.10）：解压并进入 `agentic-rl-example/` 目录后执行以下命令（以本页为准，包内 README 的安装命令为旧版口径）：
 
 <a id="code-block-3"></a>
 
 ```text
-# 本地环境与 FC 容器侧均直接从 PyPI 安装（Demo 依赖 dashscope 2.0.3）：
-pip install dashscope==2.0.3
+# 本地安装（DashScope SDK 已在 PyPI 对外发布，要求 2.1.4 及以上）：
+pip install dashscope==2.1.4
 ```
 
 您将获得以下项目结构：
@@ -174,7 +174,8 @@ agentic-rl-example/
 ├── config.yaml                           ← 可选的 YAML 配置文件
 ├── job.yaml                              ← YAML 提交配置（CLI run / SDK init）
 ├── cli.sh                                ← 本地测试与查询脚本集合
-├── requirements.txt                      ← 依赖清单
+├── README.md / UserGuide.md / UserGuide-chn.md  ← 包内说明文档
+├── requirements.txt                      ← 依赖清单（dashscope==2.1.4）
 ├── data/
 │   ├── calc_train.jsonl                  ← 训练数据（完整版）
 │   ├── calc_train_min.jsonl              ← 训练数据（Demo 默认使用精简版）
@@ -194,6 +195,7 @@ agentic-rl-example/
 │   ├── reward_input.json                ← Reward 测试输入
 │   ├── reward_decorator_input.json      ← 装饰器 Reward 测试输入
 │   └── group_reward_input.json          ← 分组 Reward 测试输入
+├── extra_demos/                          ← 附加示例（code / math / umath，可忽略）
 └── scripts/                             ← 本地启动与查询辅助脚本（build/install/start_local_*/query_local_*/query_online_tuning/convert_parquet_to_jsonl）
 ```
 

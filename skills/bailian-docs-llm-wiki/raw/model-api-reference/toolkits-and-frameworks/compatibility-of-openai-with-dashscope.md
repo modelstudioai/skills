@@ -743,6 +743,63 @@ data: [DONE]
 }
 ```
 
+<a id="在审计日志中关联业务标识"></a>
+
+<a id="h2-custom-data"></a>
+
+## 在审计日志中关联业务标识
+
+调用模型时，可在请求头 `X-DashScope-Custom-Data` 中传入业务标识（如订单关联标识、业务请求 ID 或链路 ID）。该标识会原样写入本次调用的审计日志（`extras.custom_data` 字段），用于将业务请求与模型调用关联起来。将 `{WorkspaceId}` 替换为您的业务空间 ID。
+
+<a id="sec-tabs"></a>
+
+<a id="curl"></a>
+
+<a id="curl-h4"></a>
+
+#### cURL
+
+<a id="code-block-21"></a>
+
+```bash
+curl --request POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions' \
+  --header "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --header 'X-DashScope-Custom-Data: order-20261028-001' \
+  --data '{
+    "model": "qwen-plus",
+    "messages": [{"role": "user", "content": "你好"}]
+  }'
+```
+
+<a id="openai-python-sdk"></a>
+
+<a id="openai-python-sdk-h4"></a>
+
+#### OpenAI Python SDK
+
+通过 `extra_headers` 为本次调用设置自定义请求头，无需修改请求体。
+
+<a id="code-block-22"></a>
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+response = client.chat.completions.create(
+    model="qwen-plus",
+    messages=[{"role": "user", "content": "你好"}],
+    extra_headers={"X-DashScope-Custom-Data": "order-20261028-001"},
+)
+```
+
+该请求头当前仅支持 Chat 接口（含流式调用），OpenAI 兼容 Responses 接口暂不支持。请求头的值最多保留前 512 个字符，建议使用 ASCII 字符，请勿传入 AccessKey、API Key、Token、密码、手机号等敏感信息。在审计日志中核对业务标识的方法与完整使用限制，请参见[自定义业务标识最佳实践](../../model-user-guide/model-monitoring/model-log.md#h2-al-custom-data)。
+
 <a id="第三方客户端配置"></a>
 
 <a id="h2-third-party-client-config"></a>

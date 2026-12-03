@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-01",
-  "totalFamilies": 129,
+  "updatedAt": "2026-12-03",
+  "totalFamilies": 128,
   "totalModels": 345,
   "profileCoverage": {
-    "full": 127,
-    "partial": 208,
-    "structured-only": 10,
+    "full": 124,
+    "partial": 217,
+    "structured-only": 4,
     "none": 0
   },
   "capabilityDistribution": {
@@ -15,9 +15,9 @@
     "ASR": 12,
     "Reasoning": 9,
     "TTS": 9,
-    "Realtime-ASR": 5,
     "VU": 5,
     "Multimodal-Omni": 5,
+    "Realtime-ASR": 4,
     "Realtime-Omni": 4,
     "Realtime-Chatting": 3,
     "ME": 2,
@@ -29,7 +29,7 @@
   },
   "providerDistribution": {
     "qwen": 65,
-    "qwen-domain-model": 26,
+    "qwen-domain-model": 25,
     "wan": 13,
     "mini-max": 4,
     "pixverse": 4,
@@ -1187,22 +1187,6 @@
       "maxContextWindow": 1000000
     },
     {
-      "slug": "qwen3-livetranslate-flash",
-      "name": "Qwen3-LiveTranslate-Flash",
-      "primaryCapability": "Realtime-ASR",
-      "capabilities": [
-        "Realtime-ASR"
-      ],
-      "providers": [
-        "qwen-domain-model"
-      ],
-      "itemCount": 1,
-      "items": [
-        "qwen3-livetranslate-flash"
-      ],
-      "maxContextWindow": 53248
-    },
-    {
       "slug": "qwen3-omni-flash-realtime",
       "name": "Qwen3-Omni-Flash-Realtime",
       "primaryCapability": "Realtime-Omni",
@@ -2309,14 +2293,15 @@
       "providers": [
         "zhipu-ai"
       ],
-      "itemCount": 6,
+      "itemCount": 7,
       "items": [
         "ZHIPU/GLM-5",
         "ZHIPU/GLM-5.1",
         "ZHIPU/GLM-5.2",
         "ZHIPU/GLM-5.3",
         "ZHIPU/GLM-5.3-Flash",
-        "ZHIPU/GLM-5.3-FlashX"
+        "ZHIPU/GLM-5.3-FlashX",
+        "ZHIPU/GLM-5.4"
       ],
       "maxContextWindow": 1048576
     }

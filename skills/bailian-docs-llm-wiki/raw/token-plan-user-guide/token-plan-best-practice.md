@@ -1,5 +1,11 @@
 # 接入其他模型
 
+> **说明**
+>
+> 决策模型已上线。接入方法见
+>
+> [接入决策模型](token-plan-best-practice/token-plan-decision-model.md)。
+
 -   [接入概览](token-plan-best-practice/token-plan-integration-overview.md)
 -   [接入决策模型](token-plan-best-practice/token-plan-decision-model.md)
 -   [接入图像生成模型](token-plan-best-practice/token-plan-image-generation.md)

@@ -434,6 +434,7 @@ except DashScopeError as e:
 
 ## 相关文档
 
+-   SDK 源码与完整接口说明：[DashScope Python SDK GitHub 仓库](https://github.com/dashscope/dashscope-sdk-python)、[官方文档](https://dashscope.github.io/dashscope-sdk-python/zh/)（含 1.x 迁移到 2.0 的[迁移指南](https://dashscope.github.io/dashscope-sdk-python/zh/migration/)）
 -   安装与升级：[安装 SDK](install-sdk.md)
 -   文本生成：[文本生成](../../model-user-guide/model-experience/text-generation-model/text-generation.md)、[流式输出](../../model-user-guide/model-experience/text-generation-model/stream.md)、[多轮对话](../../model-user-guide/model-experience/text-generation-model/multi-round-conversation.md)
 -   图像与视频：[图像生成](../image-generation/wan-image-api-reference/text-to-image-v2-api-reference.md)、[视频生成](../../_short/text-to-video-guide-99fbc872809463c8.md)

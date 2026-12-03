@@ -1,56 +1,53 @@
-# Token
+# Token 计量与计费
 
-Token 是百炼平台对模型输入与输出内容进行标准化计量的基本单位，由模型原生 tokenizer（如 `cl100k_base`）将原始文本、图像描述、音频转录等结构化输入切分为离散语义单元后生成的整数计数。它是平台统一计费、配额控制、资源调度与性能评估的核心度量基准，**不等同于字符、字节或单词**，所有用量统计、额度扣减与账单生成均严格基于 tokenizer 实际输出的 token 数。
+Token 计量与计费是百炼平台对大模型调用行为进行精细化成本核算的核心机制：所有模型推理（含输入与输出）均以 Token 为最小计量单位，按实际消耗的 Token 数量、模型类型、调用方式（实时/Batch/缓存命中）、地域及所选付费方案（免费额度、Token Plan、吞吐预留、节省计划等）综合计费。
 
 ## 在百炼平台的不同场景中，这个概念如何使用
 
-- **API 调用（同步/异步）**：每次 `/v1/chat/completions`、`/v1/embeddings` 等请求的 `input_tokens` 与 `output_tokens` 由服务端自动计算并返回在响应头中（`X-Bailian-Input-Tokens` / `X-Bailian-Output-Tokens`），`total_tokens = input + output` 用于实时扣减 Token Plan 额度。
-- **工作流（Workflow）**：每个 LLM 节点执行时独立统计输入输出 token，按节点配置的额度池或项目默认 Token Plan 扣减；多节点串联时 token 消耗累加。
-- **批量推理（Batch Inference）**：token 在任务完成时一次性汇总扣减；失败任务不产生 token 消耗。
-- **控制台 Playground 调试**：所有交互式请求均纳入 Token Plan 计量，响应头与调试面板实时显示 token 分布。
-- **多模态能力（图像/视频/语音/决策）**：非文本模型同样遵循 token 计量逻辑——例如图像生成中 prompt 文本被 tokenizer 编码为 `input_tokens`，返回的元数据或结构化结果计入 `output_tokens`；语音识别（ASR）将音频转录文本编码计费，TTS 将输入文本编码计费。
-- **Agent 场景（Managed/Flow/Harness）**：模型调用环节（如 LLM 节点、知识库问答、Rerank 排序）的 token 消耗单独计量并计入对应计费项；工具调用（如 `web_search`）若内嵌于模型响应流中，则其输入 prompt 和返回结果均参与 token 计算。
+- **模型推理调用**：每次 `chat/completions` 或 `generation` 请求，系统自动统计 prompt 中所有输入 Token 和模型生成的输出 Token 总数，作为计费基数。例如调用 `qwen-turbo` 输入 320 Token、输出 180 Token，则计费总量为 500 Token（按千 Token 单价折算）。
 
-> ⚠️ 注意：`auto` 模型、`decision-model-preview` 等特殊模型仍以标准 tokenizer 计算 token，不因路由或协议差异改变计量本质。
+- **Agent 工作流（Flow Agent / Managed Agents）**：知识库检索、Rerank 排序、上下文缓存等环节均涉及 Token 计量——知识库路由模型、排序模型、问答模型各自独立计费；Rerank 费用取决于召回切片总数 × 平均切片 Token 数，而非最终返回条数。
+
+- **Batch 批量调用**：启用 `X-Bailian-Batch: true` 头后，Token 单价为实时推理的 50%，但计量逻辑不变（仍为输入 + 输出总 Token），适用于离线批量处理任务。
+
+- **上下文缓存（Context Cache）**：缓存命中时，系统按模型专属折算系数（如 `0.125`）计量实际消耗 Token，显著降低长上下文调用成本；显式缓存 API（`/v1/cache/create`）本身不计费，仅后续命中调用计费。
+
+- **Token Plan（个人版/团队版/通用版）**：Token 消耗直接抵扣订阅额度（Credits 或 Token 数），支持自动回退（`auto` 模式）或严格隔离（`strict` 模式）；不同版本额度不可混用（如 `sk-sp-xxx` 密钥仅抵扣个人版 Credits，`x-dashscope-token-plan-id` 仅绑定通用 Token Plan 包）。
+
+- **免费额度与节省计划**：100 万 Token 免费额度统一覆盖输入/输出，不区分模型或地域（但仅华北2生效）；AI 通用型节省计划在免费额度耗尽后自动生效，按实际出账金额抵扣，无需配置变更。
+
+> ⚠️ 注意：流式响应（`stream=True`）按完整响应总 Token 一次性扣费，不支持分段计量；`auto` 模型路由、工具调用（如 `web_search`）产生的 Token 均计入主请求计量，不额外计费。
 
 ## 关键参数和配置
 
 | 参数 | 说明 | 开发者须知 |
-|------|------|------------|
-| `model` | 必填，指定模型 ID（如 `"qwen3"`、`"qwen-image-3.0-pro"`） | 决定 tokenizer 类型、上下文窗口上限（如 qwen3 为 32768）及 token 单价；不同模型 token 不可跨模型换算。 |
-| `X-Bailian-Input-Tokens`（响应头） | 实际输入 token 数 | 由服务端精确计算，不可客户端传入；可用于调试 prompt 长度优化。 |
-| `X-Bailian-Output-Tokens`（响应头） | 实际输出 token 数 | 包含模型生成的全部内容（含 tool calls、function arguments、JSON 结构符等）；流式响应中为最终累计值。 |
-| `total_tokens`（响应头或用量接口） | `input_tokens + output_tokens` | 是 Token Plan 配额扣减、账单统计与用量查询（`/v1/usage`）的唯一依据。 |
-| 上下文窗口限制 | 模型最大支持 `total_tokens` | 超限直接返回 `400 Bad Request`；需主动截断 prompt 或启用 `truncation_strategy`（部分模型支持）。 |
-
-- **无客户端可配置的 token 相关参数**：平台不接受 `max_tokens` 以外的 token 控制参数（如 `estimated_tokens`、`token_budget`）；所有 token 统计强制以模型原生 tokenizer 输出为准。
-- **地域约束**：所有 token 计量行为仅在 `cn-beijing`（华北2）地域生效；跨地域调用将导致鉴权失败或计量异常。
+|------|------|-----------|
+| `x-dashscope-token-plan-id` | Token Plan 通用版资源包 ID | 必填于请求 Header；同一 ID 不可跨地域复用（如 `cn-shanghai` 购买不可用于 `cn-beijing`） |
+| `x-dashscope-token-plan-mode` | 计费模式：`auto`（默认，余额不足时回退主账户）或 `strict`（超限立即失败） | 生产环境建议设为 `strict` 避免意外扣费 |
+| `X-Bailian-Batch: true` | 启用 Batch 调用半价计费 | 必须在请求 Header 中显式声明，否则按实时推理价格计费 |
+| `X-Bailian-Cache-Hit: true` | 显式声明本次调用命中缓存（需配合缓存 API 使用） | 触发缓存专属折扣单价，需提前创建有效缓存 |
+| `api_key` 格式 | `sk-xxx`（通用密钥）、`sk-sp-xxx`（个人版专属）、`sk-tm-xxx`（团队版坐席密钥） | 密钥类型决定计费归属：混用将导致 401 错误或按公有云目录价计费 |
 
 ## 面向开发者，简洁实用
 
-- ✅ **必做**：  
-  - 使用 `sk-sp-xxx` API Key 调用模型接口（Token Plan 专属密钥），确保 Credits 正确抵扣；  
-  - 解析响应头获取 `X-Bailian-Input-Tokens` / `X-Bailian-Output-Tokens`，用于监控与成本分析；  
-  - 对长 prompt 做预 tokenizer（推荐 `tiktoken.get_encoding("cl100k_base")`）估算长度，避免超限；  
-  - 多模态请求中，将非文本输入（如 base64 图片、音频 URL）的描述性 prompt 文本作为 token 计算主体。
-
-- ❌ **禁止**：  
-  - 传入自定义 token 估算值覆盖服务端计算；  
-  - 混用 `sk-sp-xxx`（模型/Credits）与 `sk-xxx`（Harness 工具）密钥；  
-  - 假设不同模型 token 具有可比性（如 qwen3 的 100 token ≠ glm-5.3 的 100 token，单价与上下文策略不同）。
-
-- 💡 **优化建议**：  
-  - 减少冗余 system message、重复 role 指令、过长 JSON schema 描述；  
-  - 对知识库检索结果做 `TopK` 截断（如设为 `10` 而非 `100`），显著降低 Rerank 模型 token 消耗；  
-  - 异步任务中启用 `stream: false` 可减少网络开销，但不影响 token 总量；  
-  - 查看控制台「用量与额度」仪表盘或调用 `/v1/usage?date_from=...&date_to=...` 获取明细，定位高消耗场景。
+- ✅ **查用量**：控制台 →「费用中心」→「用量明细」，支持按模型、API Key、时间范围筛选；也可调用 `/usage/summary` API 获取程序化数据。
+- ✅ **控成本**：  
+  - 优先用免费额度（开通即得，90 天有效期）；  
+  - 高频调用推荐 Token Plan（按量预购，避免波动）或吞吐预留（稳定流量更省）；  
+  - 批量任务必加 `X-Bailian-Batch: true`；  
+  - 长上下文场景务必启用 Context Cache。
+- ✅ **避坑提示**：  
+  - 流式调用不支持分段扣费 → 需预估最大输出长度；  
+  - `auto` 模型不支持 `tool_choice`/`thinking_budget` 等参数 → 如需高级控制，请指定具体模型 ID；  
+  - 所有 Token 计量精确到个位，但账单展示四舍五入至千 Token；  
+  - 异步任务（生图/生视频）费用延迟结算，充值后可能触发历史任务出账。
 
 ## 关联主题页
 
 - [token plan guide](../guides/token-plan-guide.md)
+- [agent billing](../guides/agent-billing.md)
 - [token plan personal](../guides/token-plan-personal.md)
 - [token plan team edition](../guides/token-plan-team-edition.md)
-- [token plan best practice](../guides/token-plan-best-practice.md)
-- [agent billing](../guides/agent-billing.md)
+- [test 1](../guides/test-1.md)
 
 

@@ -374,6 +374,6 @@ startButton.onclick = () => {
 
 ## 处理任务和结束会话
 
-业务接入见[任务委派与工具](https://help.aliyun.com/zh/model-studio/qwen-audio-live-delegation)。请求和返回字段见[客户端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md)与[服务端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-server-events.md)。
+业务接入见[任务委派与工具](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-delegation)。请求和返回字段见[客户端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md)与[服务端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-server-events.md)。
 
 点击**结束**，示例调用 `closeSession()` 发送 `session.close`。收到 `session.closed` 后停止音频采集并关闭连接。

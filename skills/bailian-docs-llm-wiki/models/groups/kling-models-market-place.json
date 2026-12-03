@@ -32,6 +32,12 @@
         },
         {
           "priceUnit": "每秒",
+          "price": "3.5",
+          "type": "4K_no_reference_video",
+          "priceName": "视频生成（4K 无参考视频）"
+        },
+        {
+          "priceUnit": "每秒",
           "price": "0.6",
           "type": "720P_reference_video",
           "priceName": "视频生成（720P 有参考视频）"
@@ -41,6 +47,12 @@
           "price": "0.9",
           "type": "1080P_reference_video",
           "priceName": "视频生成（1080P 有参考视频）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "2.1",
+          "type": "4K_reference_video",
+          "priceName": "视频生成（4K 有参考视频）"
         }
       ],
       "qpmInfo": {
@@ -99,6 +111,12 @@
           "price": "1.5",
           "type": "video_ratio_1080p",
           "priceName": "视频生成（1080P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "3.5",
+          "type": "video_ratio_4k",
+          "priceName": "视频生成（4K）"
         }
       ],
       "qpmInfo": {

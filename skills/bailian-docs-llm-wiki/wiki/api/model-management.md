@@ -1,42 +1,50 @@
 # model management
 
-模型管理是百炼平台的核心能力之一，提供模型发现、权限控制、限流配置与元信息查询等全生命周期管理接口。开发者可通过统一 API 体系动态获取模型能力、设置调用配额、授权业务空间使用范围，并基于结构化元数据（如上下文长度、模态支持、定价）进行技术选型与资源规划。
+模型管理是百炼平台的核心能力之一，提供对可用模型的发现、权限控制、限流配置与使用监控等全生命周期操作。开发者可通过统一 API 接口查询模型元信息、设置业务空间级配额、授权/取消模型访问权限，并实时获取当前限额状态。所有操作均基于 WorkspaceId 和 API Key 进行身份认证与作用域隔离。
 
-## 支持的模型/功能
+## 支持的模型与功能
 
-百炼平台支持多源模型接入，涵盖阿里巴巴-千问（`qwen`）、智谱AI（`zhipu-ai`）、月之暗面（`moonshot-ai`）、DeepSeek、MiniMax 等主流厂商模型，以及万相（`wan`）、Kling、Vidu、PixVerse 等垂类生成模型。模型能力覆盖文本生成（`TG`）、深度思考（`Reasoning`）、视觉理解（`VU`）、图片/视频生成（`IG`/`VG`）、语音识别（`ASR`）与合成（`TTS`）、3D 生成、实时全模态（`Realtime-Omni`）等。所有模型均通过 [查询模型列表](../../raw/model-api-reference/model-management/list-models.md) 接口统一暴露，支持按 `capabilities`、`features`（如 `function-calling`、`structured-outputs`）、`providers`、`inference_providers` 等多维条件筛选。
+百炼平台支持多厂商、多模态、多能力的模型接入，涵盖文本生成（TG）、深度思考（Reasoning）、视觉理解（VU）、图片/视频生成（IG/VG）、语音识别（ASR）等 17 种能力标签，以及 function calling、结构化输出、web search 等 8 类特性。模型作者包括 `qwen`、`zhipu-ai`、`moonshot-ai`、`deepseek`、`kling` 等 14 家供应商；推理服务由 `aliyun-bailian`、`siliconflow`、`moonshot` 等 11 家服务商提供。模型部署模式支持 `global`、`asia-pacific-china`、`european-union` 等地域策略，详见 [查询模型列表](../../raw/model-api-reference/model-management/list-models.md)。
 
-> **注意**：文档 1 中 `inference_providers` 列表包含 `alibaba-cloud-modelstudio`，但该值在实际返回字段 `inference_provider` 中未见示例；同时 `providers` 与 `inference_providers` 语义边界模糊（前者指模型作者，后者指推理服务方），建议以响应体中 `provider` 和 `inference_provider` 字段的实际取值为准，而非仅依赖参数枚举。
+模型权限维度分为三类：`inference`（调用）、`fine_tune`（微调）、`deploy`（部署），默认仅开放推理权限。可授权模型范围取决于当前业务空间的订阅状态与平台策略，需通过 [查询模型授权](../../raw/model-api-reference/model-management/list-model-permissions.md) 接口确认可操作集合。
+
+> **注意**：文档 4 中 `authorization_scope=AUTHORIZED` 时 `action` 参数仅支持 `INFERENCE`，但文档 5 的请求参数说明中 `models[].finetune` 字段明确存在且可设为 `true`，表明微调权限实际受控于授权接口——该矛盾说明文档 4 的描述已过时，应以文档 5 的字段定义为准。
 
 ## 关键参数
 
-| 参数 | 说明 | 示例值 | 来源 |
-|------|------|--------|------|
-| `model` | 模型唯一 ID，用于所有模型操作（调用、限流、授权） | `"qwen3.8-max"` | [查询模型列表](../../raw/model-api-reference/model-management/list-models.md) |
-| `context_window` | 模型总上下文长度（[Token](../concepts/token.md)），含输入与输出上限 | `1000000` | [查询模型列表](../../raw/model-api-reference/model-management/list-models.md) |
-| `request_limit` / `request_limit_period` | 请求频次限制（QPS/RPM），单位为秒 | `60` / `60` 表示 60 RPM | [更新模型限流](../../raw/model-api-reference/model-management/update-model-rate-limits.md) |
-| `usage_limit` / `usage_limit_period` | [Token](../concepts/token.md) 用量限制（TPM），单位为秒 | `100000` / `60` 表示 100K TPM | [更新模型限流](../../raw/model-api-reference/model-management/update-model-rate-limits.md) |
-| `inference` / `finetune` / `deploy` | 授权开关，控制业务空间对模型的操作权限 | `true`, `false` | [更新模型授权](../../raw/model-api-reference/model-management/update-model-permissions.md) |
+| 参数 | 位置 | 类型 | 说明 |
+|------|------|------|------|
+| `model` / `name` | Query | String | 模型 ID（精确匹配）或名称（模糊搜索），用于筛选目标模型，如 `qwen3.8-max` |
+| `page_no` / `page_size` | Query | Integer | 分页参数，`page_no` 从 1 开始，`page_size` 最大 200（文档 4 明确限定） |
+| `providers` / `capabilities` / `features` | Query | Array[String] | 多值筛选参数，需重复传参（如 `capabilities=TG&capabilities=Reasoning`），见 [查询模型列表](../../raw/model-api-reference/model-management/list-models.md) |
+| `request_limit` / `usage_limit` | Body (POST `/limits`) | Number | QPM（每分钟请求数）与 TPM（每分钟 Token 数）配额值，`operation_type=DELETE` 时必须为空 |
+| `access_all_entities` | Body (POST `/permissions`) | String | 一键授权开关：`OPEN`（全量授权推理模型）、`CLOSE`（清空）、`KEEP`（默认，保持逐模型设置） |
 
 ## 使用方式
 
-### 1. 发现可用模型  
-调用 `GET /api/v1/models` 获取模型列表，支持分页（`page_no`/`page_size`）与多条件过滤。推荐先用 `name=qwen` 或 `providers=["qwen"]` 快速定位，再结合 `capabilities=["Reasoning","VU"]` 精确筛选。Python SDK 示例见 [查询模型列表](../../raw/model-api-reference/model-management/list-models.md)。
+### 查询模型元信息
+使用 `GET /api/v1/models` 获取模型列表，支持按能力、特性、上下文长度（`context_window`）等条件过滤。推荐优先使用 `model` 参数精确查询单个模型，避免分页遍历。Python SDK 调用示例：
+```python
+client.models.get("qwen3.8-max")  # 单模型详情
+client.models.list(page_size=50)   # 分页列表
+```
 
-### 2. 查询与设置限流  
-- **查限额**：`GET /api/v1/models/limits?model=qwen3.8-max` 返回账号级（`model_limit`）与业务空间级（`workspace_limit`）配额。  
-- **设限额**：`POST /api/v1/models/limits` 提交 JSON Body，支持 `OVERLAY`（增量更新）与 `DELETE`（清空限流）两种 `operation_type`。注意：TPM 设置需先存在 QPM 配置，否则报错 `Cannot set TPM without QPM` —— 此约束在 [更新模型限流](../../raw/model-api-reference/model-management/update-model-rate-limits.md) 中明确说明。
+### 管理模型权限
+- 查询已授权模型：`GET /api/v1/models/permissions?authorization_scope=AUTHORIZED`
+- 授权单个模型：`POST /api/v1/models/permissions`，Body 包含 `{"models": [{"model": "qwen-plus", "inference": true}]}`
+- 一键授权全部推理模型：`POST /api/v1/models/permissions`，Body 为 `{"access_all_entities": "OPEN"}`  
+详细字段与行为见 [更新模型授权](../../raw/model-api-reference/model-management/update-model-permissions.md)。
 
-### 3. 管理模型授权  
-- **查授权状态**：`GET /api/v1/models/permissions?authorization_scope=AUTHORIZED` 获取当前已启用推理权限的模型列表。  
-- **授予权限**：`POST /api/v1/models/permissions` 提交 `models` 数组或启用 `access_all_entities=OPEN` 一键授权。授权后模型方可被业务空间调用，否则触发 `Model xxx is not authorized for Inference` 错误。
+### 配置限流配额
+- 查询当前限额：`GET /api/v1/models/limits?model=qwen3.8-max`
+- 更新配额：`POST /api/v1/models/limits`，支持 `OVERLAY`（合并覆盖）与 `DELETE`（删除）两种操作类型。若需“仅限 RPM、不限 TPM”，须先 `DELETE` 再 `OVERLAY` 设置 `request_limit`（见 [更新模型限流](../../raw/model-api-reference/model-management/update-model-rate-limits.md) 中 TPM 豁免说明）。
 
 ## 限制和注意事项
 
-- **地域 Endpoint 差异**：所有模型管理接口均需指定地域 Endpoint（如北京为 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/...`），美国弗吉尼亚地区使用独立域名 `dashscope-us.aliyuncs.com`，且不支持 WorkspaceId 路径变量（见 [查询模型列表](../../raw/model-api-reference/model-management/list-models.md) 和 [查询模型限额](../../raw/model-api-reference/model-management/list-quotas.md)）。
-- **限流继承关系**：业务空间级限流（`workspace_limit`）不能超过账号级限流（`model_limit`），且 `workspace_limit` 为 `null` 表示未单独设置，完全继承账号级配额。
-- **授权与限流解耦**：模型授权（`permissions`）控制“能否调用”，限流（`limits`）控制“调用多少”，二者独立配置。即使模型已授权，若超出限流仍会返回 429 错误。
-- **SDK 兼容性提示**：DashScope Python SDK 2.x 的 `client.models.list()` 方法将响应中的 `total` 映射为 `resp.total_count`，但 `providers` 查询参数仅在客户端过滤当前页结果，`total_count` 值仍为未筛选前总数（见 [查询模型列表](../../raw/model-api-reference/model-management/list-models.md)）。
+- **地域 Endpoint 差异**：美国（弗吉尼亚）地域的模型列表与限额接口 Base URL 为 `https://dashscope-us.aliyuncs.com/api/v1`，其余地域均需拼接 `{WorkspaceId}` 前缀（如 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1`）。文档 1 与文档 2 对此有明确区分，但文档 3 和文档 5 的示例中错误地使用了 `https://dashscope.aliyuncs.com/api/v1`（无地域后缀），该地址**不可用**，属过时示例。
+- **配额继承关系**：业务空间级限流（`workspace_limit`）不能超过账号级上限（`model_limit`），且 `workspace_limit` 为 `null` 表示未单独设置（继承账号级值）。
+- **权限变更生效延迟**：模型授权变更通常在 30 秒内生效，但异步任务队列中的待处理请求仍按旧权限执行。
+- **模型下线通知**：响应中 `inference_offline_info.offline_time` 字段标识预计下线时间，建议定期轮询关键模型状态。
 
 ## 来源文档
 

@@ -18,7 +18,7 @@
 
 ## 平台限流机制
 
-限流按**主账号**维度、**模型**独立计算，触发后通常 1 分钟内恢复。各模型的限流条件和当前用量参见[模型限流条件](../get-started-with-models/rate-limit.md)和[模型用量监控](../model-monitoring/model-telemetry.md)。百炼 API 有以下三种限流规则：
+限流按**主账号**维度、**模型**独立计算，触发后通常 1 分钟内恢复。各模型的限流条件和当前用量参见[模型限流条件](../get-started-with-models/rate-limit.md)和[模型监控](../model-monitoring/model-telemetry.md)。百炼 API 有以下三种限流规则：
 
 -   **分钟级配额限制（RPM / TPM）**：每分钟允许的最大请求数（Requests Per Minute，RPM）和最大 Token 用量（Tokens Per Minute，TPM）。
 -   **瞬时频率限制（RPS / TPS）**：每秒允许的最大请求数（RPS）和最大 Token 用量（TPS）。单秒内请求或 Token 消耗过于密集时触发。

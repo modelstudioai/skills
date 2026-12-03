@@ -52,6 +52,7 @@ Token Plan 团队版的套餐权益、账号权限、坐席管理、升级续费
 
 > **重要**
 >
+> -   **decision-model**：调用消耗 Credits。接入方法参见[接入决策模型](../token-plan-best-practice/token-plan-decision-model.md)。
 > -   **qwen4-max-preview 已下线**：原模型 ID 仍可正常调用，请求自动路由至 qwen4-max，Credits 抵扣和用量统计均按 qwen4-max 计算；预览期的限时折扣不再适用，调用按 qwen4-max 标准价格计费，费用可能高于预览期。建议将配置中的模型 ID 更新为 qwen4-max。详情参见[《模型升级通知》](https://www.aliyun.com/notice/118887)。
 > -   **限时夜间五折**：每晚 22:00 - 次日 08:00 调用 deepseek-v4-pro-0813、deepseek-v4-flash-0731、deepseek-v4.1-flash、deepseek-v4.1-flash-1017，Credits 消耗享 5 折优惠。
 >
@@ -154,6 +155,16 @@ Token Plan 团队版的套餐权益、账号权限、坐席管理、升级续费
 | happyhorse-1.1-i2v | 视频生成 |
 | happyhorse-1.1-t2v | 视频生成 |
 | happyhorse-1.1-r2v | 视频生成 |
+
+<a id="领域模型"></a>
+
+<a id="领域模型-h4"></a>
+
+#### 领域模型
+
+| 模型 ID（Model ID） | 模型能力 |
+| --- | --- |
+| decision-model | 文本生成、视觉理解 |
 
 > `auto` 模型不支持 `tool_choice`、`thinking.budget_tokens`（Anthropic 兼容）和 `thinking_budget`（OpenAI 兼容）参数。
 

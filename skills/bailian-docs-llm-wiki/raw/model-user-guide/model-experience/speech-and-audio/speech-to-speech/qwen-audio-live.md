@@ -885,4 +885,16 @@ python live_client.py client.pcm
 | 前台函数 | 从 `session.event` 读取函数调用。执行后通过 `session.item.create` 按 `call_id` 回传。旧流程用 `response.create` 触发前台继续回复。Live 的 [`response.create`](../../../../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md#live-response-create) 用于显式启动后台任务。 |
 | 耗时业务任务 | 按[任务委派与工具](#live-delegation)选择 Client 或 Responses。用一条需要调用工具的语音请求验证任务结果和语音播报。 |
 
+<a id="常见问题"></a>
+
+<a id="live-faq"></a>
+
+## 常见问题
+
+**Responses 模式下，可以调用哪些后台模型？如何计费？**
+
+可选择支持 Responses API 的文本模型，例如 `qwen4-max` 或 `qwen3.8-flash`。在 [Responses API 的 `model` 参数](../../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md#f8eeeafac1c22)中查看支持的模型。配置前，确认当前业务空间有权调用所选模型，且该模型的调用配额可用。
+
+Qwen-Audio-Live 按会话时长计费。百炼调用后台模型时，按该模型的实际 Token 用量另行计费。详见[计费说明](../../../test-1/model-pricing.md#qwen-audio-live-pricing)。
+
 ![](data:image/png;base64,)

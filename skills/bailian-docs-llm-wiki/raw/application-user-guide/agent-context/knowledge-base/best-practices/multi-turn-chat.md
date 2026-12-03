@@ -54,7 +54,7 @@ Knowledge（原RAG） Agent 是无状态服务，每次请求独立，服务端�
 
 ### 1\. 创建知识库并上传样例文档
 
-1.  进入 [**数据接入 → 知识管理**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)，点击 **创建** 并选择版本
+1.  进入 [**Agent → Knowledge → 知识管理**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)，点击 **创建** 并选择版本
 2.  知识库类型选择**文档搜索**，使用场景选择**基础文档问答**
 3.  上传样例文档，完成切片与向量化，等待文档状态变为**解析完成**
 

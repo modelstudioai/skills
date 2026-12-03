@@ -155,6 +155,8 @@
         providers:
           qwen-token-plan-individual-cn:
             apiKeyEnv: BAILIAN_API_KEY
+            compat:
+              supportsDeveloperRole: false
             models:
               - id: auto
               - id: qwen4-max
@@ -186,6 +188,8 @@
         providers:
           qwen-token-plan-cn:
             apiKeyEnv: BAILIAN_API_KEY
+            compat:
+              supportsDeveloperRole: false
             models:
               - id: auto
               - id: qwen4-max
@@ -228,6 +232,8 @@
             apiKeyEnv: BAILIAN_API_KEY
             api: openai-completions
             baseURL: https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+            compat:
+              supportsDeveloperRole: false
             models:
               - id: qwen3.8-max
               - id: qwen3.7-plus
@@ -252,6 +258,8 @@
             apiKeyEnv: BAILIAN_API_KEY
             api: openai-completions
             baseURL: https://coding.dashscope.aliyuncs.com/v1
+            compat:
+              supportsDeveloperRole: false
             models:
               - id: qwen3.7-plus
               - id: qwen3.6-plus
@@ -321,6 +329,23 @@ Provider 列表由 DeepSeek Harness 安装的 pi-ai 目录提供。旧版本（�
 在 Web UI 的 **设置 → 模型** 中重新输入 API Key 并保存；或确认环境变量 `BAILIAN_API_KEY` 已设置并重启 DeepSeek Harness。
 
 <a id="dsh_faq_missing_cred_h"></a>
+
+<a id="accordion-报错-invalid-parameter-error-developer-is-not-one-of-system-assistant-user-tool-function"></a>
+
+报错 invalid\_parameter\_error: developer is not one of \[system, assistant, user, tool, function\]
+
+推理模型的系统提示词会以 `developer` 角色发送，百炼 OpenAI 兼容接口的 Chat Completions 协议只接受 `system`、`assistant`、`user`、`tool` 和 `function` 角色，因此请求被拒绝。Web UI 的设置表单没有该字段，需要编辑 `~/.dsh/profiles/web/cordis.patch.yml`，在已有的 `llm-pi-ai` 条目下，为对应 provider 添加以下配置（“通过配置文件接入”的示例已包含），保存后重启 DeepSeek Harness：
+
+<a id="code-block-7"></a>
+
+```yaml
+        compat:
+          supportsDeveloperRole: false
+```
+
+使用其他 provider 时替换 Provider ID。设置后系统提示词改用 `system` 角色发送。部分旧版本（例如 DSH 0.1）不支持该开关，请升级到最新版本。
+
+<a id="dsh_faq_dev_role_h"></a>
 
 <a id="accordion-配置后找不到已添加的模型"></a>
 

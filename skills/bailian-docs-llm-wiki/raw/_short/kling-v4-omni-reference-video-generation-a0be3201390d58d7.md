@@ -10,18 +10,6 @@
 
 `kling/kling-v4-omni-reference-video-generation` 模型的推理服务供应商为可灵AI。
 
-<a id="模型能力"></a>
-
-<a id="h-77230e94b5"></a>
-
-## 模型能力
-
-| 输入模态 | 输出模态 | 支持能力 |
-| --- | --- | --- |
-| Image、Text、Video | Video | 文生视频、关键帧生视频、参考生视频、视频编辑 |
-
-模型固定生成有声视频，支持 `std`（720P）和 `pro`（1080P），视频时长为3～30秒，输出格式为 MP4（H.264）。调用方式见[可灵-视频生成 API](../model-api-reference/video-generation-api/kling-api-reference/kling-video-generation-api-reference.md)。
-
 <a id="模型价格"></a>
 
 <a id="h-737956cb9b"></a>

@@ -8,7 +8,8 @@ Qwen-Audio-ASR-Streaming 客户端事件参考，介绍 run-task、finish-task �
 
 1.  发送 [run-task](qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md#run-task)，收到 [task-started](qwen-audio-asr-streaming-server-events-4757090610f208c7.md#task-started) 后开始发送音频。
 2.  持续发送音频，同时接收 [result-generated](qwen-audio-asr-streaming-server-events-4757090610f208c7.md#result-generated)。
-3.  音频发送完毕后发送 [finish-task](qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md#finish-task)，继续接收结果，直到收到 [task-finished](qwen-audio-asr-streaming-server-events-4757090610f208c7.md#task-finished)；任务失败时返回 [task-failed](qwen-audio-asr-streaming-server-events-4757090610f208c7.md#task-failed)。
+3.  使用 qwen-audio-3.1-asr-flash-streaming 时，可在任务运行期间通过 [continue-task](qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md#h-continue-task) 更新对话上下文；音频仍通过音频通道发送。
+4.  音频发送完毕后发送 [finish-task](qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md#finish-task)，继续接收结果，直到收到 [task-finished](qwen-audio-asr-streaming-server-events-4757090610f208c7.md#task-finished)；任务失败时返回 [task-failed](qwen-audio-asr-streaming-server-events-4757090610f208c7.md#task-failed)。
 
 音频数据不通过 `run-task` 发送：WebSocket 使用二进制帧，AOQ 使用 Audio Track。连接、鉴权和音频传输方式请参见 [WebSocket API](qwen-audio-asr-streaming-websocket-api-779f1056a08e5525.md) 或 [AOQ 接入](qwen-audio-asr-streaming-aoq-access-7b2cf295190f6172.md)。
 
@@ -417,6 +418,247 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 }
 ```
 
+<a id="continue-task"></a>
+
+<a id="h-continue-task"></a>
+
+## continue-task
+
+> **说明**
+>
+> 仅适用于 qwen-audio-3.1-asr-flash-streaming。
+
+收到 `task-started` 后，客户端可在任务运行期间发送 `continue-task` 事件，更新对话上下文以辅助后续识别。
+
+`header`object必填
+
+`action`string必填
+
+指令类型，固定为 `continue-task`。
+
+`task_id`string必填
+
+客户端生成的任务 ID（UUID 格式），需与[run-task](qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md#9cae7e7b85ebm)事件中的 `task_id` 保持一致。
+
+`streaming`string必填
+
+固定为 `duplex`。
+
+`payload`object必填
+
+`input`object必填
+
+`context`array\[object\]可选
+
+对话上下文，用于辅助识别、提升专有词汇的识别准确率。使用方法详见[上下文增强](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#ctx_enhance_h2)。
+
+> **说明**
+>
+> -   消息数量：`input_text` 和 `text` 类型的上下文消息各最多 5 条，超出时保留最近的 5 条。
+> -   文本长度：每轮 `user` 和 `assistant` 的 `text` 字段总长度不超过 400 个字符，每个字符计为 1；超出部分从末尾截断。
+> -   消息顺序：按对话轮次排列，每轮中 `user`（`input_text` 类型）必须在对应的 `assistant`（`text` 类型）之前。
+
+`role`string必填
+
+消息角色。取值范围：
+
+-   `user`：前几轮用户语音的识别结果或领域相关的词表。
+-   `assistant`：前几轮大语言模型的回复内容。
+
+`content`array\[object\]必填
+
+消息内容列表。
+
+`type`string必填
+
+内容类型。取值范围：
+
+-   `input_text`：前几轮用户语音的识别结果或领域相关的词表（`role` 为 `user` 时使用），需同时传入 `text` 字段。
+-   `text`：前几轮大语言模型的回复内容（`role` 为 `assistant` 时使用），需同时传入 `text` 字段。
+
+`text`string必填
+
+文本内容。当 `type` 为 `input_text` 时，填入前几轮用户语音的识别结果或领域相关的词表；当 `type` 为 `text` 时，填入前几轮大语言模型的回复内容。
+
+<a id="code-block-8"></a>
+
+```json
+{
+  "header": {
+    "action": "continue-task",
+    "task_id": "d3329aa4-1edf-46f7-8991-7f96b83c94ca",
+    "streaming": "duplex"
+  },
+  "payload": {
+    "input": {
+      "context": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "我在祺元项目工作，负责璇枢系统。我的同事叫洛柯。"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "好的，我们继续讨论祺元项目、璇枢系统和洛柯的工作。"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+```
+
+<a id="code-block-9"></a>
+
+```json
+{
+  "header": {
+    "task_id": "d3329aa4-1edf-46f7-8991-7f96b83c94ca",
+    "event": "result-generated",
+    "attributes": {}
+  },
+  "payload": {
+    "output": {
+      "sentence": {
+        "sentence_id": 1,
+        "begin_time": 160,
+        "end_time": 6390,
+        "text": "请把祺元项目的报告发给洛柯，下周我们要上线璇枢系统。",
+        "sentence_end": true,
+        "words": [
+          {
+            "begin_time": 160,
+            "end_time": 600,
+            "text": "请把",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 600,
+            "end_time": 840,
+            "text": "祺",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 840,
+            "end_time": 1160,
+            "text": "元",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 1160,
+            "end_time": 1680,
+            "text": "项目的",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 1680,
+            "end_time": 2160,
+            "text": "报告",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 2160,
+            "end_time": 2600,
+            "text": "发给",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 2600,
+            "end_time": 2840,
+            "text": "洛",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 2840,
+            "end_time": 3480,
+            "text": "柯",
+            "punctuation": "，",
+            "fixed": false
+          },
+          {
+            "begin_time": 3480,
+            "end_time": 4000,
+            "text": "下周",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 4000,
+            "end_time": 4520,
+            "text": "我们要",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 4520,
+            "end_time": 5160,
+            "text": "上线",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 5160,
+            "end_time": 5400,
+            "text": "璇",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 5400,
+            "end_time": 5680,
+            "text": "枢",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 5680,
+            "end_time": 5900,
+            "text": "系",
+            "punctuation": "",
+            "fixed": false
+          },
+          {
+            "begin_time": 5900,
+            "end_time": 6390,
+            "text": "统",
+            "punctuation": "。",
+            "fixed": false
+          }
+        ],
+        "stash": {
+          "sentence_id": 2,
+          "text": "",
+          "begin_time": 6390,
+          "current_time": 6390,
+          "words": []
+        }
+      }
+    },
+    "usage": {
+      "duration": 6,
+      "input_tokens": 118,
+      "output_tokens": 16,
+      "total_tokens": 134
+    }
+  }
+}
+```
+
 <a id="finish-task"></a>
 
 <a id="85880fa44008n"></a>
@@ -449,7 +691,7 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 
 固定为`{}`。
 
-<a id="code-block-8"></a>
+<a id="code-block-10"></a>
 
 ```json
 {
@@ -464,7 +706,7 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 }
 ```
 
-<a id="code-block-9"></a>
+<a id="code-block-11"></a>
 
 ```json
 {

@@ -1,47 +1,35 @@
 # world model api reference
 
-世界模型 API 提供对多模态世界建模能力的程序化访问，支持场景理解、动态推演与交互式内容生成。当前以 HappyOyster 系列模型为核心，覆盖 Adventure（探索推演）、Directing（叙事编排）两类稳定开放的能力，Acting（角色行为生成）处于邀测阶段。所有接口均通过 RESTful 方式调用，需使用平台颁发的 API Key 进行鉴权。
+世界模型 API 提供对多模态世界模拟能力的程序化访问，支持动态场景生成、角色行为编排与交互式叙事控制。当前以 HappyOyster 系列为主要实现，涵盖 Adventure（探索）、Directing（导演）和 Acting（表演）三类核心能力。所有接口均通过 RESTful 方式调用，需使用平台颁发的 API Key 进行鉴权。
 
-## 支持的模型与功能
+## 支持的模型/功能
 
-- **Adventure 模型**：面向环境感知与因果推演，适用于物理空间建模、事件链预测等任务。详见 [Adventure Open API参考](../../raw/world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md)。
-- **Directing 模型**：面向叙事结构生成与多角色协同调度，支持剧本草稿生成、镜头语言建议、节奏控制等。详见 [Directing Open API参考](../../raw/world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md)。
-- **Acting 模型（邀测中）**：面向单角色细粒度行为建模，当前仅限白名单用户调用。功能细节与接入方式请参阅 [Acting Open API参考（邀测中）](../../raw/world-model-api-reference/happyoyster/happyoyster-acting-openapi-reference.md)。
-
-> **注意**：原始文档中未明确说明 Acting 模型是否支持流式响应，但 [Directing Open API参考](../../raw/world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md) 明确要求 `stream=false`；若在 Acting 接口中尝试启用 `stream=true`，将返回 400 错误——此不一致需以实际接口行为为准。
+- **Adventure 模型**：用于生成开放世界环境、地理拓扑与事件驱动的探索逻辑，适用于游戏引擎集成或沙盒仿真。  
+- **Directing 模型**：提供高层叙事调度能力，如镜头切换、节奏控制、多角色协同指令编排。  
+- **Acting 模型**（邀测中）：支持细粒度角色动作、微表情、语音韵律等实时表演生成，当前仅限白名单用户调用。  
+  > **注意**：[Acting Open API参考（邀测中）](../../raw/model-api-reference/world-model-api-reference.md) 中标注的“预计 Q3 全量开放”已过期，实际开放时间请以 [Adventure Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md) 的最新公告为准。
 
 ## 关键参数
 
 | 参数名 | 类型 | 必填 | 说明 |
 |--------|------|------|------|
-| `model` | string | 是 | 取值为 `happyoyster-adventure`、`happyoyster-directing` 或 `happyoyster-acting`（后者需邀测权限） |
-| `input` | object | 是 | 输入数据结构，格式依模型而异（详见各子文档） |
-| `temperature` | number | 否 | 控制输出随机性，范围 `[0.0, 1.0]`，默认 `0.7`（Adventure/Directing）或 `0.5`（Acting） |
-| `max_tokens` | integer | 否 | 最大输出 token 数，上限为 `2048`（Adventure）、`4096`（Directing）、`1024`（Acting） |
+| `model` | string | 是 | 取值为 `happyoyster/adventure`、`happyoyster/directing` 或 `happyoyster/acting`（后者需权限） |
+| `input` | object | 是 | 场景上下文输入，结构依模型类型而异；详见 [Directing Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md) 的 `input.schema` 定义 |
+| `stream` | boolean | 否 | 是否启用流式响应，默认 `false`；仅 `adventure` 和 `directing` 模型支持 |
 
 ## 使用方式
 
-1. 构造 POST 请求至 `https://dashscope.aliyuncs.com/api/v1/services/aigc/world-model/invoke`  
-2. 在 `Authorization` Header 中传入 `Bearer <YOUR_API_KEY>`  
-3. Body 使用 JSON 格式，包含 `model` 和 `input` 字段（其他参数可选）  
-4. 解析响应体中的 `output` 字段获取结果；错误时检查 `code` 与 `message` 字段  
-
-示例请求（Adventure）：
-```json
-{
-  "model": "happyoyster-adventure",
-  "input": {
-    "scene": "森林边缘，黄昏，有雾，地面潮湿",
-    "goal": "判断是否适合露营"
-  }
-}
-```
+1. 构造 POST 请求至 `https://dashscope.aliyuncs.com/api/v1/services/aigc/world-model`  
+2. 设置请求头：`Authorization: Bearer <YOUR_API_KEY>`，`Content-Type: application/json`  
+3. 在请求体中传入 `model` 和 `input` 字段（示例见 [Adventure Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md) 的 cURL 片段）  
+4. 解析响应中的 `output` 字段，其结构与所选模型强相关，不具跨模型通用性  
 
 ## 限制和注意事项
 
-- 单次请求 `input` 总长度（含文本与结构化字段）不得超过 8192 字符；超出将返回 `400 Bad Request`。
-- 每个 API Key 默认 QPS 限制为 5，QPD 为 1000；如需提升，请提交配额申请。
-- Acting 模型暂不支持图像输入，且 `input` 中 `character_state` 字段为必填项（即使为空对象 `{}`），否则报错；该约束未在 [Adventure Open API参考](../../raw/world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md) 中体现，属 Acting 特有要求。
+- 单次请求 `input` 总长度上限为 8192 tokens（按模型内部 tokenizer 计算）；超长输入将被截断且不报错。  
+- Acting 模型暂不支持 `stream=true`，启用后将返回 400 错误。  
+- 所有模型均不支持跨会话状态保持；若需连续交互，请在 `input` 中显式携带历史摘要。  
+- 当前无全局 rate limit，但单个 `model` 实例有独立 QPS 限制（默认 5 QPS），超出将返回 `429 Too Many Requests`。
 
 ## 来源文档
 

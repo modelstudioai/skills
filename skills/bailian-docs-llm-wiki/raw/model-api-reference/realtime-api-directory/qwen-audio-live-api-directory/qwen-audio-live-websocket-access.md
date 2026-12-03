@@ -44,7 +44,7 @@ URL 中的 `model=qwen-audio-3.1-live` 用于选择 Qwen-Audio-Live 的服务入
 
 前台模型请求调用函数时，应用会收到 `session.event`。执行后发送 `session.item.create` 回传结果。事件格式见 [客户端事件](qwen-audio-live-client-events.md) 和 [服务端事件](qwen-audio-live-server-events.md)。
 
-运行录音示例见[快速开始](../../../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md)。业务接入见[任务委派与工具](https://help.aliyun.com/zh/model-studio/qwen-audio-live-delegation)。使用独立媒体连接收发音频时，见 [WebRTC 接入](../../../_short/qwen-audio-live-webrtc-access-2a873a21a2d29a3b.md)或 [AOQ 接入](../../../_short/qwen-audio-live-aoq-access-7fc752b6a8e53044.md)。
+运行录音示例见[快速开始](../../../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md)。业务接入见[任务委派与工具](../../../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-delegation)。使用独立媒体连接收发音频时，见 [WebRTC 接入](../../../_short/qwen-audio-live-webrtc-access-2a873a21a2d29a3b.md)或 [AOQ 接入](../../../_short/qwen-audio-live-aoq-access-7fc752b6a8e53044.md)。
 
 <a id="处理错误"></a>
 

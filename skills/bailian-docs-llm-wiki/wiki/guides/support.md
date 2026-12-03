@@ -1,62 +1,69 @@
 # support
 
-阿里云百炼平台为开发者提供覆盖模型调用、API/SDK集成、计费与运维全链路的技术支持服务。支持范围以百炼平台自身服务边界为限，不延伸至第三方工具、用户本地环境或业务代码层。所有服务均受[相关协议](../../raw/model-user-guide/support/related-agreements.md)约束。
+阿里云百炼平台的 `support` 模块涵盖服务开通、计费、API/SDK 使用、故障排查、法律协议及售后服务等全链路支持能力。本文档面向开发者，系统梳理核心支持范围、关键约束与实操要点，帮助快速定位问题并获取有效支持。所有信息均基于官方最新文档整理，矛盾处已明确标注。
 
 ## 支持的模型/功能
 
-- **模型支持**：覆盖千问系列（Qwen-Max、Qwen-Plus、Qwen3.5-Flash、Qwen3-VL-Plus 等）、万相等多模态模型；支持文本生成、多模态推理、RAG、Function Calling（单次调用）、模型微调（SFT）及部署。
+- **模型覆盖**：支持千问系列（Qwen-Max、Qwen-Plus、Qwen3.5-Flash、Qwen3-VL-Plus 等）、多模态模型及部分三方模型；Qwen3-VL-Plus 已支持图片训练微调 [常见问题 (raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)。
 - **核心功能支持**：
-  - 模型 API 调用（Completion、Assistant、Realtime 等接口）
-  - DashScope SDK（Python/Java）安装与使用
-  - CLI 工具（`bl`）鉴权、Profile 切换与 [Token](../concepts/token.md) Plan 绑定
-  - 控制台应用配置（如 `doc_reference_type` 开关控制答案来源展示）
-  - 业务空间（Workspace）级数据隔离与 RAM 权限管理（需 `AliyunBailianFullAccess` 策略）
-- > **注意**：文档 3 中提到“Assistant API 当前暂不支持 memory 配置功能”，但未说明是否计划支持；该限制仍有效，开发中功能请以[常见问题](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)最新版为准。
+  - Completion API 与 Assistant API 调用；
+  - RAG（[检索增强生成](../concepts/rag.md)）与插件/MCP 集成；
+  - CLI 工具（`bl` 命令行）的鉴权、模型调用与 Profile 管理；
+  - 控制台体验中心、应用管理、业务空间权限隔离；
+  - Token Plan 订阅资源包使用（需显式切换 Profile）。
+- **不支持的功能**：
+  - Assistant API 不支持连续调用多个本地函数（需拆分为多个 Assistant 实例）；
+  - 当前不支持 memory 配置；
+  - 不支持直接对接 MySQL/Hive 等结构化数据库（RDS 对接开发中）；
+  - 万相会员权益**不适用于百炼 API 调用** [常见问题 (raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)。
+
+> **注意**：文档 1 中第 17 条称 `qwen-plus-latest` 属于 Qwen3 系列，而文档 1 第 6 条对比 `qwen3.5-flash` 与 `qwen-max` 时隐含将 `qwen3.5` 视为独立系列。二者表述存在术语不一致风险——实际应以控制台模型市场或 [模型介绍](https://help.aliyun.com/zh/model-studio/tongyi-qianwen) 页面的官方命名为准，避免依赖版本后缀字面推断继承关系。
 
 ## 关键参数
 
-| 参数 | 说明 | 注意事项 |
-|--------|------|----------|
-| `temperature` / `top_p` / `top_k` | 控制输出随机性与确定性 | 降低可缓解幻觉，但可能削弱创造性；需结合任务人工评估效果 |
-| `max_tokens` | 限制响应最大 token 数 | 过高易引发冗余生成甚至幻觉，建议按实际需求设上限 |
-| `doc_reference_type` | 控制 RAG 场景下答案来源展示方式 | **仅在旧版应用中生效**；新版需在控制台开启「展示回答来源」开关，否则该参数无效（见[常见问题](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)） |
-| `RequestId` | 全局唯一请求标识 | 强烈建议每次调用显式传入，便于故障排查与工单关联 |
+- **必填参数**：`AppId`、`Prompt`（Completion API），`Authorization: Bearer <API-Key>`（全局 Header）；
+- **`doc_reference_type`**：仅在旧版应用中生效；新版需在控制台应用配置中开启「展示回答来源」开关，否则该参数无效；
+- **限流相关**：RPS/RPM 由配额决定，触发限流后等待时间 ≈ `1 / RPM × 60 − 已耗时`（例如 120 RPM 下，0.2 秒内发完 2 次请求，则第 3 次需等待约 0.8 秒）；
+- **降低幻觉参数**：调低 `temperature`、`top_k`、`top_p` 可提升输出稳定性；`max_tokens` 过高可能诱发冗余捏造；
+- **CLI Profile 切换**：`bl config use --name token-plan` 才能启用 Token Plan 扣减，`default` Profile 不生效 [常见问题 (raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)。
 
 ## 使用方式
 
-- **基础支持渠道（7×24）**：
-  - 电话：95187（阿里云统一热线）、4008013260（售前专线）
-  - 在线：阿里云官网[售后服务机器人](https://smartservice.console.aliyun.com/service/robot-chat?spm=a2cwt.28446455.0.0.5bc14e0btuByqM)、智能在线客服
-  - 工单：通过[阿里云工单系统](https://workorder.console.aliyun.com/)提交，需提供 `RequestId`、复现步骤及日志片段
-- **自助资源**：
-  - 错误码查询：参见[错误码文档](../../model-api-reference/preparations/error-code.md)
-  - SDK 安装：参考[安装SDK](../../model-api-reference/preparations/install-sdk.md)（Python/Java）
-  - CLI 鉴权：使用 `bl auth login --config token-plan --api-key <sk-sp-Key>` 绑定 [Token](../concepts/token.md) Plan Profile（见[常见问题](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)）
-- **开通与权限**：
-  - 主账号或具备 `AliyunBailianFullAccess` 权限的 RAM 账号可自动开通服务（无需手动点击），详见[常见问题](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)
+- **服务开通**：无需手动开通，主账号或具备 `AliyunBailianFullAccess` 权限的 RAM 账号登录控制台即自动启用（需完成实名认证）；
+- **API 调用**：
+  - 使用 `curl` 或 SDK 发送 JSON 请求至 `https://bailian.aliyuncs.com/v2/app/completions`；
+  - Python/Java SDK 安装详见 [安装SDK](../../model-api-reference/preparations/install-sdk.md)；
+  - 错误码解析参考 [错误码](../../model-api-reference/preparations/error-code.md)；
+- **CLI 使用**：
+  - 登录 `token-plan` Profile 后方可使用 Token Plan：`bl auth login --config token-plan --api-key <sk-sp-Key>`；
+  - 查看当前凭据：`bl auth status --output json`；
+- **售后接入**：
+  - 技术问题：通过 [官网-售后服务](https://smartservice.console.aliyun.com/service/robot-chat) 提交工单；
+  - 业务合作：拨打 4008013260 或使用 [售前咨询](https://smartservice.console.aliyun.com/service/pre-sales-chat)；
+  - 法律协议查阅：[相关协议](../../raw/model-user-guide/support/related-agreements.md) 提供全部 SLA、服务协议与隐私政策链接。
 
 ## 限制和注意事项
 
-- **不支持范围（明确排除）**：
-  - 第三方工具（如 Cursor、Windsurf、OpenClaw 等）的安装、配置、升级及故障诊断；
-  - 用户本地环境问题（内网、代理、VPN、防火墙、操作系统兼容性）；
-  - 业务代码编写、调试与实现指导；
-  - 非阿里云百炼服务的第三方云产品（AWS/Azure/GCP 等）对接问题；
-  - 第三方工具显示的 [Token](../concepts/token.md) 统计与阿里云计费数据差异解释；
-  - 模型训练数据上传：**仅支持百炼平台内训练流程，不支持上传本地已训练模型**（见[常见问题](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)）。
-- **责任边界**：
-  - 阿里云仅对百炼服务端（API 接口、计量计费、控制台、模型推理服务）负责；
-  - 第三方工具运行维护由其提供方或用户自行承担；阿里云不对其陈述、行为或结果担责（见[售后服务范围说明](../../raw/model-user-guide/support/after-sales-service-scope.md)）。
-- **其他重要限制**：
-  - 百炼服务开通后**不可关闭**，仅可通过删除 API Key 阻断调用；
-  - 万相会员权益**不适用于百炼 API 调用**；
-  - 训练完成的开源模型**暂不支持导出**；
-  - 模型幻觉属大模型固有特性，需通过提示词工程、RAG、参数调优等手段主动缓解（见[常见问题](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)）。
+- **数据与安全**：
+  - 百炼**不会将用户数据用于模型训练**，传输全程 AES-256 加密；
+  - 根据法规要求，调用日志与对话记录会被存储，具体条款见 [《阿里云百炼服务协议》](https://terms.alicdn.com/legal-agreement/terms/common_platform_service/20230728213935489/20230728213935489.html?spm=5176.2020520104.0.0.52a63a98OYNqWq)；
+  - 控制台体验中心最多保留 **100 条历史对话**，未登录或报错对话不保存。
+- **计费与账户**：
+  - 后付费按分钟出账、按月结算；
+  - 账户余额必须 ≥ 0 元才能开通服务；
+  - 万相会员与百炼计费体系完全独立，不可互通。
+- **第三方工具支持边界**（依据 [阿里云百炼平台售后服务范围说明](../../raw/model-user-guide/support/after-sales-service-scope.md)）：
+  - ✅ 支持：API 可达性测试、官方 SDK 示例、调用明细核查；
+  - ❌ 不支持：第三方工具（如 Cursor、Windsurf）的安装/配置/排障、用户本地网络/代理/防火墙问题、业务代码编写、非阿里云侧服务运维。
+- **模型能力限制**：
+  - 不支持添加隐式标识（如水印）；
+  - 不支持导出自定义训练模型；
+  - 不提供官方手机 App，仅 Web 控制台访问。
 
 ## 来源文档
 
+- [常见问题](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)
 - [相关协议](../../raw/model-user-guide/support/related-agreements.md)
 - [阿里云百炼平台售后服务范围说明](../../raw/model-user-guide/support/after-sales-service-scope.md)
-- [常见问题](../../raw/model-user-guide/support/faq-about-alibaba-cloud-model-studio.md)
 
 

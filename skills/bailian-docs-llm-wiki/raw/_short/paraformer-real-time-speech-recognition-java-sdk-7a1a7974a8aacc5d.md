@@ -735,8 +735,9 @@ ResultCallback<RecognitionResult> callback = new ResultCallback<RecognitionResul
 `RecognitionResult`代表一次实时识别的结果。
 
 <table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-17"></a><pre class="language-java"><code>public String getRequestId()
-</code></pre></td><td><p>无</p></td><td><p>requestId</p></td><td><p>获取requestId。</p></td></tr><tr><td><a id="code-block-18"></a><pre class="language-java"><code>public boolean isSentenceEnd()
-</code></pre></td><td><p>无</p></td><td><p>是否是完整句子，即产生断句</p></td><td><p>判断给定句子是否已经结束。</p></td></tr><tr><td><a id="code-block-19"></a><pre class="language-java"><code>public Sentence getSentence()
+</code></pre></td><td><p>无</p></td><td><p>requestId</p></td><td><p>获取requestId。</p></td></tr><tr><td><a id="code-block-18"></a><pre class="language-java"><code>public boolean isSentenceBegin()
+</code></pre></td><td><p>无</p></td><td><p><code>boolean</code></p></td><td><p>判断当前识别结果是否为句首事件。</p></td></tr><tr><td><a id="code-block-19"></a><pre class="language-java"><code>public boolean isSentenceEnd()
+</code></pre></td><td><p>无</p></td><td><p>是否是完整句子，即产生断句</p></td><td><p>判断给定句子是否已经结束。</p></td></tr><tr><td><a id="code-block-20"></a><pre class="language-java"><code>public Sentence getSentence()
 </code></pre></td><td><p>无</p></td><td><p><a href="paraformer-real-time-speech-recognition-java-sdk-7a1a7974a8aacc5d.md#e3e502b072h3a">单句信息（Sentence）</a></p></td><td><p>获取单句信息，包括时间戳和文本信息等。</p></td></tr></tbody></table>
 
 <a id="单句信息-sentence"></a>
@@ -745,12 +746,12 @@ ResultCallback<RecognitionResult> callback = new ResultCallback<RecognitionResul
 
 #### 单句信息（`Sentence`）
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-20"></a><pre class="language-java"><code>public Long getBeginTime()
-</code></pre></td><td><p>无</p></td><td><p>句子开始时间，单位为ms</p></td><td><p>返回句子开始时间。</p></td></tr><tr><td><a id="code-block-21"></a><pre class="language-java"><code>public Long getEndTime()
-</code></pre></td><td><p>无</p></td><td><p>句子结束时间，单位为ms</p></td><td><p>返回句子结束时间。</p></td></tr><tr><td><a id="code-block-22"></a><pre class="language-java"><code>public String getText()
-</code></pre></td><td><p>无</p></td><td><p>识别文本</p></td><td><p>返回识别文本。</p></td></tr><tr><td><a id="code-block-23"></a><pre class="language-java"><code>public List&lt;Word&gt; getWords()
-</code></pre></td><td><p>无</p></td><td><p><a href="paraformer-real-time-speech-recognition-java-sdk-7a1a7974a8aacc5d.md#125fb5faa3y7t">字时间戳信息（Word）</a>的List集合</p></td><td><p>返回字时间戳信息。</p></td></tr><tr><td><a id="code-block-24"></a><pre class="language-java"><code>public String getEmoTag()
-</code></pre></td><td><p>无</p></td><td><p>当前句子的情感</p></td><td><p>返回当前句子的情感：</p><ul><li>positive：正面情感，如开心、满意</li><li>negative：负面情感，如愤怒、沉闷</li><li>neutral：无明显情感</li></ul><p>情感识别遵循如下约束：</p><ul><li>仅限<code>paraformer-realtime-8k-v2</code>模型。</li><li>必须关闭语义断句（可通过<a href="paraformer-real-time-speech-recognition-java-sdk-7a1a7974a8aacc5d.md#d72d661a1brzp">请求参数</a><code>semantic_punctuation_enabled</code>控制）。语义断句默认为关闭状态。</li><li>只有在<a href="paraformer-real-time-speech-recognition-java-sdk-7a1a7974a8aacc5d.md#11a082e1d9ijq">实时识别结果（RecognitionResult）</a>的<code>isSentenceEnd</code>方法返回结果为<code>true</code>时才显示情感识别结果。</li></ul></td></tr><tr><td><a id="code-block-25"></a><pre class="language-java"><code>public Double getEmoConfidence()
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-21"></a><pre class="language-java"><code>public Long getBeginTime()
+</code></pre></td><td><p>无</p></td><td><p>句子开始时间，单位为ms</p></td><td><p>返回句子开始时间。</p></td></tr><tr><td><a id="code-block-22"></a><pre class="language-java"><code>public Long getEndTime()
+</code></pre></td><td><p>无</p></td><td><p>句子结束时间，单位为ms</p></td><td><p>返回句子结束时间。</p></td></tr><tr><td><a id="code-block-23"></a><pre class="language-java"><code>public String getText()
+</code></pre></td><td><p>无</p></td><td><p>识别文本</p></td><td><p>返回识别文本。</p></td></tr><tr><td><a id="code-block-24"></a><pre class="language-java"><code>public List&lt;Word&gt; getWords()
+</code></pre></td><td><p>无</p></td><td><p><a href="paraformer-real-time-speech-recognition-java-sdk-7a1a7974a8aacc5d.md#125fb5faa3y7t">字时间戳信息（Word）</a>的List集合</p></td><td><p>返回字时间戳信息。</p></td></tr><tr><td><a id="code-block-25"></a><pre class="language-java"><code>public String getEmoTag()
+</code></pre></td><td><p>无</p></td><td><p>当前句子的情感</p></td><td><p>返回当前句子的情感：</p><ul><li>positive：正面情感，如开心、满意</li><li>negative：负面情感，如愤怒、沉闷</li><li>neutral：无明显情感</li></ul><p>情感识别遵循如下约束：</p><ul><li>仅限<code>paraformer-realtime-8k-v2</code>模型。</li><li>必须关闭语义断句（可通过<a href="paraformer-real-time-speech-recognition-java-sdk-7a1a7974a8aacc5d.md#d72d661a1brzp">请求参数</a><code>semantic_punctuation_enabled</code>控制）。语义断句默认为关闭状态。</li><li>只有在<a href="paraformer-real-time-speech-recognition-java-sdk-7a1a7974a8aacc5d.md#11a082e1d9ijq">实时识别结果（RecognitionResult）</a>的<code>isSentenceEnd</code>方法返回结果为<code>true</code>时才显示情感识别结果。</li></ul></td></tr><tr><td><a id="code-block-26"></a><pre class="language-java"><code>public Double getEmoConfidence()
 </code></pre></td><td><p>无</p></td><td><p>当前句子识别情感的置信度</p></td><td><p>返回当前句子识别情感的置信度，取值范围：[0.0,1.0]，值越大表示置信度越高。</p><p>情感识别遵循如下约束：</p><ul><li>仅限<code>paraformer-realtime-8k-v2</code>模型。</li><li>必须关闭语义断句（可通过<a href="paraformer-real-time-speech-recognition-java-sdk-7a1a7974a8aacc5d.md#d72d661a1brzp">请求参数</a><code>semantic_punctuation_enabled</code>控制）。语义断句默认为关闭状态。</li><li>只有在<a href="paraformer-real-time-speech-recognition-java-sdk-7a1a7974a8aacc5d.md#11a082e1d9ijq">实时识别结果（RecognitionResult）</a>的<code>isSentenceEnd</code>方法返回结果为<code>true</code>时才显示情感识别结果。</li></ul></td></tr></tbody></table>
 
 <a id="字时间戳信息-word"></a>
@@ -759,10 +760,10 @@ ResultCallback<RecognitionResult> callback = new ResultCallback<RecognitionResul
 
 #### 字时间戳信息（`Word`）
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-26"></a><pre class="language-java"><code>public long getBeginTime()
-</code></pre></td><td><p>无</p></td><td><p>字开始时间，单位为ms</p></td><td><p>返回字开始时间。</p></td></tr><tr><td><a id="code-block-27"></a><pre class="language-java"><code>public long getEndTime()
-</code></pre></td><td><p>无</p></td><td><p>字结束时间，单位为ms</p></td><td><p>返回字结束时间。</p></td></tr><tr><td><a id="code-block-28"></a><pre class="language-java"><code>public String getText()
-</code></pre></td><td><p>无</p></td><td><p>字</p></td><td><p>返回识别的字。</p></td></tr><tr><td><a id="code-block-29"></a><pre class="language-java"><code>public String getPunctuation()
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-27"></a><pre class="language-java"><code>public long getBeginTime()
+</code></pre></td><td><p>无</p></td><td><p>字开始时间，单位为ms</p></td><td><p>返回字开始时间。</p></td></tr><tr><td><a id="code-block-28"></a><pre class="language-java"><code>public long getEndTime()
+</code></pre></td><td><p>无</p></td><td><p>字结束时间，单位为ms</p></td><td><p>返回字结束时间。</p></td></tr><tr><td><a id="code-block-29"></a><pre class="language-java"><code>public String getText()
+</code></pre></td><td><p>无</p></td><td><p>字</p></td><td><p>返回识别的字。</p></td></tr><tr><td><a id="code-block-30"></a><pre class="language-java"><code>public String getPunctuation()
 </code></pre></td><td><p>无</p></td><td><p>标点</p></td><td><p>返回标点。</p></td></tr></tbody></table>
 
 <a id="更多示例"></a>

@@ -32,7 +32,7 @@
 
 ## 训练方式与元素支持矩阵
 
-训练集支持 SFT、DPO、CPT 三种训练方法，各训练方式与元素的支持情况见下文矩阵表。调优推荐顺序为 CPT（可选）→ SFT → DPO（可选），三者递进非互斥。
+训练集支持 SFT、DPO、CPT、RL、OPD 五种训练方法，其中 SFT、DPO、CPT 与评测集的支持情况见下文矩阵表，RL 数据格式见下文专节，OPD 数据格式见[OPD 蒸馏训练](../model-user-guide/model-training/fine-tuning/opd-overview/opd-training-overview.md#opd-data-code)。调优推荐顺序为 CPT（可选）→ SFT → DPO（可选），上述 SFT/DPO/CPT 三者递进非互斥。
 
 地域可用性：
 
@@ -52,7 +52,7 @@
 
 各训练方式新增版本均采用新建模式，需重新导入全部数据。
 
-训练方法 SFT/DPO/CPT 字段定义详见[模型调优简介](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)。
+训练方法 SFT/DPO/CPT 字段定义详见[模型调优简介](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)；RL 数据格式见下文专节，OPD 数据格式见[OPD 蒸馏训练](../model-user-guide/model-training/fine-tuning/opd-overview/opd-training-overview.md#opd-data-code)。
 
 <a id="文本生成-sft-格式"></a>
 
@@ -677,9 +677,9 @@ Trainingdata_vl.zip
 
 ## 文件大小与数量限制
 
-本地上传文件大小与数量上限按训练方式分场景设定，详见下文分场景表。图片准入限制见[视觉理解-SFT 格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#yz71e49hgo000)，评测集格式限制见[评测集格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#sec-eval-set)，日志回流入库限制见[评测集格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#sec-eval-set)。
+本地上传文件大小与数量上限按训练方式分场景设定，详见下文分场景表。图片准入限制见[视觉理解-SFT 格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#yz71e49hgo000)，评测集格式限制见[评测集格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#sec-eval-set)，日志回流入库限制见[日志回流](../model-user-guide/model-training/model-data-overview/model-log-backflow.md)。
 
-max\_length 取值区间 500 至 131072 为训练序列长度配置参数，非上传准入上限。单条训练数据上传准入大小上限以控制台页面展示为准。
+max\_length 取值范围因模型与训练方式而异（如 500~32768、500~65536、500~131072），为训练序列长度配置参数，非上传准入上限。单条训练数据上传准入大小上限以控制台页面展示为准。
 
 本地上传文件大小与数量上限按训练方式分场景设定，推荐数据量为最低建议值：
 

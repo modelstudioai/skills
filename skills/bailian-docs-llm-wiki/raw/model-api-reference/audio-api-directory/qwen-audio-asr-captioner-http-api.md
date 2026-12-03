@@ -50,7 +50,19 @@ POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/as
 
 `channel_id`array\[integer\]可选
 
-要处理的声道编号，从 0 开始。单声道文件可传 `[0]`；处理多声道时传入多个编号。
+要处理的输入声道编号，从 0 开始。多声道录音可传入多个编号。
+
+> **说明**
+>
+> 音轨分离仅支持单声道输入，声道编号为 `0`。
+
+`audio_separation_enabled`boolean可选
+
+是否开启音轨分离。默认为 `false`，仅返回标注。设为 `true` 时，可将说话人或歌唱人声与背景音分离。
+
+`audio_separation_max_spk`integer可选
+
+启用音轨分离时允许的最大说话人数。可按预计说话人数设置或适当调高，例如 `3`。检测到的人数超过此值时，服务跳过分离，仍返回标注结果。
 
 <a id="返回参数"></a>
 
@@ -70,6 +82,16 @@ POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/as
 
 本次请求的 ID，用于排查错误。
 
+<a id="sec-tabs"></a>
+
+<a id="普通打标"></a>
+
+<a id="普通打标-h4"></a>
+
+#### 普通打标
+
+**提交请求**
+
 <a id="code-block"></a>
 
 ```bash
@@ -86,7 +108,51 @@ curl --request POST "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1
   }'
 ```
 
+**提交响应（节选）**
+
 <a id="code-block-2"></a>
+
+```json
+{
+  "output": {
+    "task_id": "12345678-abcd-4abc-8123-123456789abc",
+    "task_status": "PENDING"
+  },
+  "request_id": "01234567-abcd-4abc-8234-123456789abc"
+}
+```
+
+<a id="音轨分离"></a>
+
+<a id="音轨分离-h4"></a>
+
+#### 音轨分离
+
+**提交请求**
+
+<a id="code-block-3"></a>
+
+```bash
+curl --request POST "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription" \
+  --header "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  --header "Content-Type: application/json" \
+  --header "X-DashScope-Async: enable" \
+  --data '{
+    "model": "qwen-audio-3.1-captioner",
+    "input": {
+      "file_url": "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav"
+    },
+    "parameters": {
+      "channel_id": [0],
+      "audio_separation_enabled": true,
+      "audio_separation_max_spk": 3
+    }
+  }'
+```
+
+**提交响应（节选）**
+
+<a id="code-block-4"></a>
 
 ```json
 {
@@ -164,14 +230,18 @@ GET`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
 
 成功后返回的结果文件下载地址，有效期为 24 小时。使用完整 URL 下载，包括查询字符串。
 
-<a id="code-block-3"></a>
+**查询任务状态**
+
+<a id="code-block-5"></a>
 
 ```bash
 curl "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/${TASK_ID}" \
   --header "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
-<a id="code-block-4"></a>
+**任务成功时的响应**
+
+<a id="code-block-6"></a>
 
 ```json
 {
@@ -195,7 +265,13 @@ curl "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/${TASK_I
 
 ## 下载并解析结果
 
-任务成功后，可下载各声道的标注结果文件。文件包含原始音频属性、分段标注和 Token 用量。
+将 `TRANSCRIPTION_URL` 设为任务成功后返回的 `output.transcription_url`。以下命令将标注结果保存为 `annotation.json`，其中包含原始音频属性、各声道的标注及 Token 用量。
+
+<a id="code-block-7"></a>
+
+```bash
+curl --fail "$TRANSCRIPTION_URL" -o annotation.json
+```
 
 <a id="结果文件"></a>
 
@@ -260,6 +336,14 @@ curl "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/${TASK_I
 `speaker_id`integer
 
 说话人编号（如返回）。
+
+`audio_files`array\[string\]
+
+输出音频文件的下载地址列表。
+
+> **说明**
+>
+> 仅在开启音轨分离（`audio_separation_enabled` 为 `true`）时返回。
 
 `usage`object
 
@@ -472,29 +556,51 @@ curl "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/${TASK_I
 
 情绪变化阶段。每项依次包含阶段标题和变化描述。
 
-<a id="code-block-5"></a>
+<a id="音轨分离结果"></a>
 
-```bash
-curl --fail "$TRANSCRIPTION_URL" -o annotation.json
-```
+### 音轨分离结果
 
-<a id="code-block-6"></a>
+开启音轨分离后，解析 `transcripts[0].text` 可读取以下字段。分离成功时，语音、音效和背景声片段中的 `stem` 表示该片段在输出 WAV 文件中的声道编号，从 0 开始。
 
-```python
-import json
+`noise_stem`integer
 
-with open("annotation.json", encoding="utf-8") as f:
-    result = json.load(f)
+背景音轨的声道编号，从 0 开始。
 
-for channel in result["transcripts"]:
-    annotation = json.loads(channel["text"])
-    for segment in annotation["speech_segments"]:
-        print(channel["channel_id"], segment["start"], segment["end"], segment["text"])
-    for segment in annotation["background_segments"]:
-        print(segment["start_time"], segment["end_time"], segment["description"])
-```
+`assignment`object
 
-<a id="code-block-7"></a>
+说话人 ID 与音轨的映射。例如，`assignment.SPK_0.stem` 为 `0` 表示该说话人对应 WAV 的第一个声道。
+
+`separated`boolean
+
+是否已分离音轨。
+
+`stems_wav`string
+
+分离后的多声道 WAV 文件的临时签名 URL。`separated` 为 `true` 时，从此地址下载并转存文件。所有音轨保存在同一个文件中，每个声道对应一条音轨。
+
+`n_stems`integer
+
+WAV 文件中的音轨总数，包含背景音轨。
+
+`n_speakers`integer
+
+检测到的说话人数。
+
+`reason`string
+
+未执行分离的原因，例如检测到的说话人数超过设置的上限。
+
+<a id="sec-tabs-2"></a>
+
+<a id="普通打标-2"></a>
+
+<a id="普通打标-2-h4"></a>
+
+#### 普通打标
+
+**解析后的标注结果（节选）**
+
+<a id="code-block-8"></a>
 
 ```json
 {
@@ -583,5 +689,61 @@ for channel in result["transcripts"]:
       ]
     }
   }
+}
+```
+
+**读取语音和背景声片段**
+
+<a id="code-block-9"></a>
+
+```python
+import json
+
+with open("annotation.json", encoding="utf-8") as f:
+    result = json.load(f)
+
+for channel in result["transcripts"]:
+    annotation = json.loads(channel["text"])
+    for segment in annotation["speech_segments"]:
+        print(channel["channel_id"], segment["start"], segment["end"], segment["text"])
+    for segment in annotation["background_segments"]:
+        print(segment["start_time"], segment["end_time"], segment["description"])
+```
+
+<a id="音轨分离-2"></a>
+
+<a id="音轨分离-2-h4"></a>
+
+#### 音轨分离
+
+以下是同一段双人录音的标注结果节选。
+
+**分离成功**：声道 0 和 1 分别对应两位说话人，声道 2 对应背景音。
+
+<a id="code-block-10"></a>
+
+```json
+{
+  "noise_stem": 2,
+  "assignment": {
+    "SPK_1": {"stem": 1},
+    "SPK_0": {"stem": 0}
+  },
+  "separated": true,
+  "stems_wav": "https://example.com/tracks.wav?signature=...",
+  "n_stems": 3,
+  "n_speakers": 2
+}
+```
+
+**跳过分离**：人数上限设为 1，录音中检测到 2 位说话人。
+
+<a id="code-block-11"></a>
+
+```json
+{
+  "reason": "speaker 数 2 > 1, 默认不分离",
+  "n_speakers": 2,
+  "separated": false
 }
 ```

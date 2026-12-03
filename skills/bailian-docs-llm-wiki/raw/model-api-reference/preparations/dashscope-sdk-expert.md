@@ -211,7 +211,7 @@ SDK Expert：
 
 -   报错附 `request_id` 便于对应服务端日志（`request_id` 在响应体 `response.request_id` 字段或报错对象属性中）
 -   复杂问题先让 SDK Expert "解释这段代码逻辑"（`/skill explain-code`）确认理解一致再修复
--   SDK 本身缺陷或未满足需求时，可到 [GitHub](https://github.com/dashscope/dashscope-sdk-python/issues) 提 Issue 反馈
+-   SDK 本身缺陷或未满足需求时，可到 [GitHub 仓库](https://github.com/dashscope/dashscope-sdk-python) 提 Issue 反馈；完整接口说明参见 [官方文档](https://dashscope.github.io/dashscope-sdk-python/zh/)
 
 <a id="常见疑问"></a>
 

@@ -531,23 +531,19 @@
       "slug": "deepseek-v4.1-flash",
       "display_name": "deepseek-v4.1-flash",
       "description": "DashScope model: deepseek-v4.1-flash",
-      "default_reasoning_level": "medium",
+      "default_reasoning_level": "high",
       "supported_reasoning_levels": [
         {
           "effort": "low",
           "description": "Fast responses with lighter reasoning"
         },
         {
-          "effort": "medium",
-          "description": "Balances speed and reasoning depth"
-        },
-        {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
         },
         {
-          "effort": "xhigh",
-          "description": "Extra high reasoning depth for complex problems"
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
         }
       ],
       "context_window": 1000000,
@@ -575,23 +571,15 @@
       "slug": "deepseek-v4.1-flash-1017",
       "display_name": "deepseek-v4.1-flash-1017",
       "description": "DashScope model: deepseek-v4.1-flash-1017",
-      "default_reasoning_level": "medium",
+      "default_reasoning_level": "high",
       "supported_reasoning_levels": [
-        {
-          "effort": "low",
-          "description": "Fast responses with lighter reasoning"
-        },
-        {
-          "effort": "medium",
-          "description": "Balances speed and reasoning depth"
-        },
         {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
         },
         {
-          "effort": "xhigh",
-          "description": "Extra high reasoning depth for complex problems"
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
         }
       ],
       "context_window": 1000000,
@@ -619,23 +607,15 @@
       "slug": "deepseek-v4-pro",
       "display_name": "deepseek-v4-pro",
       "description": "DashScope model: deepseek-v4-pro",
-      "default_reasoning_level": "medium",
+      "default_reasoning_level": "high",
       "supported_reasoning_levels": [
-        {
-          "effort": "low",
-          "description": "Fast responses with lighter reasoning"
-        },
-        {
-          "effort": "medium",
-          "description": "Balances speed and reasoning depth"
-        },
         {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
         },
         {
-          "effort": "xhigh",
-          "description": "Extra high reasoning depth for complex problems"
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
         }
       ],
       "context_window": 1000000,
@@ -662,23 +642,19 @@
       "slug": "deepseek-v4-pro-0813",
       "display_name": "deepseek-v4-pro-0813",
       "description": "DashScope model: deepseek-v4-pro-0813",
-      "default_reasoning_level": "medium",
+      "default_reasoning_level": "high",
       "supported_reasoning_levels": [
         {
           "effort": "low",
           "description": "Fast responses with lighter reasoning"
         },
         {
-          "effort": "medium",
-          "description": "Balances speed and reasoning depth"
-        },
-        {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
         },
         {
-          "effort": "xhigh",
-          "description": "Extra high reasoning depth for complex problems"
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
         }
       ],
       "context_window": 1000000,
@@ -705,23 +681,19 @@
       "slug": "deepseek-v4-flash-0731",
       "display_name": "deepseek-v4-flash-0731",
       "description": "DashScope model: deepseek-v4-flash-0731",
-      "default_reasoning_level": "medium",
+      "default_reasoning_level": "high",
       "supported_reasoning_levels": [
         {
           "effort": "low",
           "description": "Fast responses with lighter reasoning"
         },
         {
-          "effort": "medium",
-          "description": "Balances speed and reasoning depth"
-        },
-        {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
         },
         {
-          "effort": "xhigh",
-          "description": "Extra high reasoning depth for complex problems"
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
         }
       ],
       "context_window": 1000000,
@@ -1155,23 +1127,19 @@ model_catalog_json = "~/.codex/model-catalog.local.json"
       "slug": "deepseek-v4.1-flash",
       "display_name": "deepseek-v4.1-flash",
       "description": "DashScope model: deepseek-v4.1-flash",
-      "default_reasoning_level": "medium",
+      "default_reasoning_level": "high",
       "supported_reasoning_levels": [
         {
           "effort": "low",
           "description": "Fast responses with lighter reasoning"
         },
         {
-          "effort": "medium",
-          "description": "Balances speed and reasoning depth"
-        },
-        {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
         },
         {
-          "effort": "xhigh",
-          "description": "Extra high reasoning depth for complex problems"
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
         }
       ],
       "context_window": 1000000,
@@ -1199,23 +1167,15 @@ model_catalog_json = "~/.codex/model-catalog.local.json"
       "slug": "deepseek-v4.1-flash-1017",
       "display_name": "deepseek-v4.1-flash-1017",
       "description": "DashScope model: deepseek-v4.1-flash-1017",
-      "default_reasoning_level": "medium",
+      "default_reasoning_level": "high",
       "supported_reasoning_levels": [
-        {
-          "effort": "low",
-          "description": "Fast responses with lighter reasoning"
-        },
-        {
-          "effort": "medium",
-          "description": "Balances speed and reasoning depth"
-        },
         {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
         },
         {
-          "effort": "xhigh",
-          "description": "Extra high reasoning depth for complex problems"
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
         }
       ],
       "context_window": 1000000,
@@ -1243,23 +1203,15 @@ model_catalog_json = "~/.codex/model-catalog.local.json"
       "slug": "deepseek-v4-pro",
       "display_name": "deepseek-v4-pro",
       "description": "DashScope model: deepseek-v4-pro",
-      "default_reasoning_level": "medium",
+      "default_reasoning_level": "high",
       "supported_reasoning_levels": [
-        {
-          "effort": "low",
-          "description": "Fast responses with lighter reasoning"
-        },
-        {
-          "effort": "medium",
-          "description": "Balances speed and reasoning depth"
-        },
         {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
         },
         {
-          "effort": "xhigh",
-          "description": "Extra high reasoning depth for complex problems"
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
         }
       ],
       "context_window": 1000000,
@@ -1286,23 +1238,19 @@ model_catalog_json = "~/.codex/model-catalog.local.json"
       "slug": "deepseek-v4-pro-0813",
       "display_name": "deepseek-v4-pro-0813",
       "description": "DashScope model: deepseek-v4-pro-0813",
-      "default_reasoning_level": "medium",
+      "default_reasoning_level": "high",
       "supported_reasoning_levels": [
         {
           "effort": "low",
           "description": "Fast responses with lighter reasoning"
         },
         {
-          "effort": "medium",
-          "description": "Balances speed and reasoning depth"
-        },
-        {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
         },
         {
-          "effort": "xhigh",
-          "description": "Extra high reasoning depth for complex problems"
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
         }
       ],
       "context_window": 1000000,
@@ -1329,23 +1277,19 @@ model_catalog_json = "~/.codex/model-catalog.local.json"
       "slug": "deepseek-v4-flash-0731",
       "display_name": "deepseek-v4-flash-0731",
       "description": "DashScope model: deepseek-v4-flash-0731",
-      "default_reasoning_level": "medium",
+      "default_reasoning_level": "high",
       "supported_reasoning_levels": [
         {
           "effort": "low",
           "description": "Fast responses with lighter reasoning"
         },
         {
-          "effort": "medium",
-          "description": "Balances speed and reasoning depth"
-        },
-        {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
         },
         {
-          "effort": "xhigh",
-          "description": "Extra high reasoning depth for complex problems"
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
         }
       ],
       "context_window": 1000000,
@@ -1787,23 +1731,15 @@ model_catalog_json = "~/.codex/model-catalog.local.json"
       "slug": "deepseek-v4-pro",
       "display_name": "deepseek-v4-pro",
       "description": "DashScope model: deepseek-v4-pro",
-      "default_reasoning_level": "medium",
+      "default_reasoning_level": "high",
       "supported_reasoning_levels": [
-        {
-          "effort": "low",
-          "description": "Fast responses with lighter reasoning"
-        },
-        {
-          "effort": "medium",
-          "description": "Balances speed and reasoning depth"
-        },
         {
           "effort": "high",
           "description": "Greater reasoning depth for complex problems"
         },
         {
-          "effort": "xhigh",
-          "description": "Extra high reasoning depth for complex problems"
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
         }
       ],
       "context_window": 1000000,

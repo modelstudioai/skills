@@ -12,30 +12,6 @@ V6-r2v-omni是PixVerse在26年8月推出的新模型，是在现有 Video (T2V/I
 
 `pixverse/pixverse-v6-r2v-omni`模型的推理服务供应商为PixVerse。
 
-<a id="模型能力"></a>
-
-<a id="h-1abc8960a9"></a>
-
-<a id="sec-23392456de"></a>
-
-## 模型能力
-
-<a id="sec-tabs"></a>
-
-<a id="华北2-北京"></a>
-
-<a id="华北2-北京-h4"></a>
-
-#### 华北2（北京）
-
-| 能力项 | 支持情况 | 能力项 | 支持情况 |
-| --- | --- | --- | --- |
-| 输入模态 | **Text** **Image** **Video** | 输出模态 | **Video** |
-| 模型体验 | 不支持 | Function Calling | 不支持 |
-| 结构化输出 | 不支持 | 联网搜索 | 不支持 |
-| 前缀续写 | 不支持 | 上下文缓存 | 不支持 |
-| 批量推理 | 不支持 | 模型调优 | 不支持 |
-
 <a id="上下文限制"></a>
 
 <a id="h-91f16287e4"></a>
@@ -59,11 +35,11 @@ V6-r2v-omni是PixVerse在26年8月推出的新模型，是在现有 Video (T2V/I
 
 本文仅展示模型调用原价，不包含限时优惠等活动信息，请前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)查看活动优惠。
 
-<a id="sec-tabs-2"></a>
+<a id="sec-tabs"></a>
 
-<a id="华北2-北京-2"></a>
+<a id="华北2-北京"></a>
 
-<a id="华北2-北京-2-h4"></a>
+<a id="华北2-北京-h4"></a>
 
 #### 华北2（北京）
 
@@ -94,11 +70,11 @@ V6-r2v-omni是PixVerse在26年8月推出的新模型，是在现有 Video (T2V/I
 
 ## 限流
 
-<a id="sec-tabs-3"></a>
+<a id="sec-tabs-2"></a>
 
-<a id="华北2-北京-3"></a>
+<a id="华北2-北京-2"></a>
 
-<a id="华北2-北京-3-h4"></a>
+<a id="华北2-北京-2-h4"></a>
 
 #### 华北2（北京）
 
