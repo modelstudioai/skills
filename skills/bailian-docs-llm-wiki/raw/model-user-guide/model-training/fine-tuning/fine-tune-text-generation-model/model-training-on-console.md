@@ -107,20 +107,20 @@ DPO-有监督-直接偏好优化（_Direct Preference Optimization_）训练数�
 
 > 并不是所有模型都支持所有参数的调节，请以控制台显示为准
 
-参数配置面板中，除批次大小外，还包含以下训练参数及默认值：
+参数配置面板中，除批次大小外，还包含以下训练参数（默认值以控制台显示为准）：
 
--   **learning\_rate**（学习率）：默认值 `3e-4`
+-   **learning\_rate**（学习率）：高效训练默认 `3e-4`，全参训练与 CPT 默认 `1e-5`
 -   **n\_epochs**（循环次数）：默认值 `3`，范围 \[1, 200\]
 -   **eval\_steps**（评估步数）：默认值 `50`
 -   **lora\_alpha**（LoRA 缩放因子）：默认值 `16`
 -   **lora\_dropout**：默认值 `0.1`，范围 \[0, 0.2\]
 -   **lora\_rank**（LoRA 秩值）：默认值 `8`
 -   **lr\_scheduler\_type**（学习率调度器类型）：默认值 `linear`
--   **max\_length**（最大长度）：默认值 `8192`，范围 \[500, 131072\]
+-   **max\_length**（最大长度）：取值范围因模型与训练方式而异（如 \[500, 32768\]、\[500, 65536\]、\[500, 131072\]）
 -   **warmup\_ratio**（预热比例）：默认值 `0.05`，范围 \[0, 1\]
 -   **weight\_decay**（权重衰减）：默认值 `0.01`，范围 \[0, 0.2\]
 
-<table><thead><tr><th><p><strong>参数名称</strong></p></th><th><p><strong>推荐设置</strong></p></th><th><p><strong>超参作用</strong></p></th></tr></thead><tbody><tr><td><p>批次大小 (batch_size)</p></td><td><p>使用默认值</p></td><td><p>批次大小，代表模型训练过程中，模型更新模型参数的数据步长，可理解为模型每看多少数据即更新一次模型参数，一般建议的批次大小为16/32，表示模型每看16或32条数据即更新一次参数。具体取值范围因模型和训练方式不同而异，请以控制台显示为准。</p></td></tr><tr><td><p><strong>学习率 (learning_rate)</strong></p></td><td><p><strong>高效训练：1e-4量级</strong></p><p><strong>全参训练：1e-5量级</strong></p><p><strong>CPT继续预训练：1e-5量级</strong></p></td><td><p>控制模型修正权重的强度。</p><p>如果学习率设置得太高，模型参数会剧烈变化，导致调优后的模型表现不一定更好，甚至变差；</p><p>如果学习率太低，调优后的模型表现不会有太大变化。</p></td></tr><tr><td><p>循环次数 (n_epochs)</p></td><td><p><strong>数据量 &lt; 10,000, 循环 3~5次</strong></p><p><strong>数据量 &gt; 10,000, 循环 1~2次</strong></p><p><strong>具体需要结合实验效果进行判断</strong></p></td><td><p>模型遍历训练的次数，请根据模型调优实际使用经验进行调整。</p><p>模型训练循环次数越多，训练时间越长，训练费用越高。取值范围 [1, 200]。</p></td></tr><tr><td><p>验证步数 (eval_steps)</p></td><td><p>使用默认值</p></td><td><p>训练阶段针对模型的验证间隔步长，用于阶段性评估模型训练准确率、训练损失。</p><p>该参数影响模型调优进行时的 Validation Loss 和 Validation Token Accuracy 的显示频率。</p></td></tr><tr><td><p><strong>学习率调整策略 (lr_scheduler_type)</strong></p></td><td><p><strong>推荐选择“linear”或“Inverse_sqrt”。</strong></p></td><td><p>在模型训练中动态调整学习率的策略。</p><p>各策略详情请参考<a href="model-training-on-console.md#a02ce123d5qc1">学习率调整策略介绍</a>。</p></td></tr><tr><td><p><strong>序列长度 (max_length)</strong></p></td><td><p><strong>设置为模型支持的最大值</strong></p></td><td><p>指的是单条训练数据 token 支持的最大长度。如果单条数据 token 长度超过设定值：</p><p>SFT 会直接丢弃该条数据，不进行训练；</p><p>DPO 则会自动截断超出配置长度的后续 token，截短后的数据仍会被训练。</p><p>字符与 token 之间的关系请参考 <a href="https://help.aliyun.com/zh/model-studio/billing-for-model-studio">Token和字符串之间怎么换算</a>。取值范围 [500, 32768]。</p></td></tr><tr><td><p>学习率预热比例 (warmup_ratio)</p></td><td><p>使用默认值</p></td><td><p>学习率预热占用总的训练过程的比例。学习率预热是指学习率在训练开始后由一个较小值线性递增至学习率设定值。</p><p>该参数主要是限制模型参数在训练初始阶段的变化幅度，从而帮助模型更稳定地进行训练。</p><p>比例过大效果与过低的学习率相同，会导致调优后的模型表现不会有太大变化。</p><p>比例过小效果与过高的学习率相同，可能导致调优后的模型表现不一定更好，甚至变差。取值范围 [0, 1]。</p><p><code>该参数仅对学习率调整策略“Constant”无效。</code></p></td></tr><tr><td><p>权重衰减 (weight_decay)</p></td><td><p>使用默认值</p></td><td><p>L2正则化强度。L2正则化能在一定程度上保持模型的通用能力。数值过大会导致模型调优效果不明显。取值范围 [0, 0.2]。</p></td></tr><tr><td colspan="3"><p><strong>高效训练参数</strong></p></td></tr><tr><td><p>LoRA阿尔法 (lora_alpha)</p></td><td><p>使用默认值</p></td><td><p>用于控制原模型权重与LoRA的低秩修正项之间的结合缩放系数。</p><p>较大的Alpha值会给予LoRA修正项更多权重，使得模型更加依赖于调优任务的特定信息；</p><p>而较小的Alpha值则会让模型更倾向于保留原始预训练模型的知识。</p></td></tr><tr><td><p>LoRA丢弃率 (lora_dropout)</p></td><td><p>使用默认值</p></td><td><p>LoRA训练中的低秩矩阵值的丢弃率。</p><p>使用推荐数值能增强模型通用化能力。</p><p>数值过大会导致模型调优效果不明显。取值范围 [0, 0.2]。</p></td></tr><tr><td><p><strong>LoRA秩值 (lora_rank)</strong></p></td><td><p><strong>设置为模型支持的最大值</strong></p></td><td><p>LoRA训练中的低秩矩阵的秩大小。秩越大调优效果会更好一点，但训练会略慢。</p></td></tr><tr><td><p>是否冻结VIT（freeze_vit）</p></td><td><p>使用默认值</p></td><td><p>用于冻结视觉主干网络的参数，使其在训练过程中不更新权重。仅适用于 千问-VL（视觉理解）模型。</p><div><p>只有 freeze_vit 设置为“true”时，模型才能进行按 <a href="../../../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md">Token 用量</a>计费。</p></div></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>参数名称</strong></p></th><th><p><strong>推荐设置</strong></p></th><th><p><strong>超参作用</strong></p></th></tr></thead><tbody><tr><td><p>批次大小 (batch_size)</p></td><td><p>使用默认值</p></td><td><p>批次大小，代表模型训练过程中，模型更新模型参数的数据步长，可理解为模型每看多少数据即更新一次模型参数，一般建议的批次大小为16/32，表示模型每看16或32条数据即更新一次参数。具体取值范围因模型和训练方式不同而异，请以控制台显示为准。</p></td></tr><tr><td><p><strong>学习率 (learning_rate)</strong></p></td><td><p><strong>高效训练：1e-4量级</strong></p><p><strong>全参训练：1e-5量级</strong></p><p><strong>CPT继续预训练：1e-5量级</strong></p></td><td><p>控制模型修正权重的强度。</p><p>如果学习率设置得太高，模型参数会剧烈变化，导致调优后的模型表现不一定更好，甚至变差；</p><p>如果学习率太低，调优后的模型表现不会有太大变化。</p></td></tr><tr><td><p>循环次数 (n_epochs)</p></td><td><p><strong>数据量 &lt; 10,000, 循环 3~5次</strong></p><p><strong>数据量 &gt; 10,000, 循环 1~2次</strong></p><p><strong>具体需要结合实验效果进行判断</strong></p></td><td><p>模型遍历训练的次数，请根据模型调优实际使用经验进行调整。</p><p>模型训练循环次数越多，训练时间越长，训练费用越高。取值范围 [1, 200]。</p></td></tr><tr><td><p>验证步数 (eval_steps)</p></td><td><p>使用默认值</p></td><td><p>训练阶段针对模型的验证间隔步长，用于阶段性评估模型训练准确率、训练损失。</p><p>该参数影响模型调优进行时的 Validation Loss 和 Validation Token Accuracy 的显示频率。</p></td></tr><tr><td><p><strong>学习率调整策略 (lr_scheduler_type)</strong></p></td><td><p><strong>推荐选择&quot;linear&quot;或&quot;Inverse_sqrt&quot;。</strong></p></td><td><p>在模型训练中动态调整学习率的策略。</p><p>各策略详情请参考<a href="model-training-on-console.md#a02ce123d5qc1">学习率调整策略介绍</a>。</p></td></tr><tr><td><p><strong>序列长度 (max_length)</strong></p></td><td><p><strong>设置为模型支持的最大值</strong></p></td><td><p>指的是单条训练数据 token 支持的最大长度。如果单条数据 token 长度超过设定值：</p><p>SFT 会直接丢弃该条数据，不进行训练；</p><p>DPO 则会自动截断超出配置长度的后续 token，截短后的数据仍会被训练。</p><p>字符与 token 的计费口径请参考 <a href="../../../test-1/model-pricing.md">模型调用计费</a>。取值范围因模型与训练方式而异（如 [500, 32768]、[500, 65536]、[500, 131072]），以控制台显示为准。</p></td></tr><tr><td><p>学习率预热比例 (warmup_ratio)</p></td><td><p>使用默认值</p></td><td><p>学习率预热占用总的训练过程的比例。学习率预热是指学习率在训练开始后由一个较小值线性递增至学习率设定值。</p><p>该参数主要是限制模型参数在训练初始阶段的变化幅度，从而帮助模型更稳定地进行训练。</p><p>比例过大效果与过低的学习率相同，会导致调优后的模型表现不会有太大变化。</p><p>比例过小效果与过高的学习率相同，可能导致调优后的模型表现不一定更好，甚至变差。取值范围 [0, 1]。</p><p><code>该参数仅对学习率调整策略&quot;Constant&quot;无效。</code></p></td></tr><tr><td><p>权重衰减 (weight_decay)</p></td><td><p>使用默认值</p></td><td><p>L2正则化强度。L2正则化能在一定程度上保持模型的通用能力。数值过大会导致模型调优效果不明显。取值范围 [0, 0.2]。</p></td></tr><tr><td><p>是否冻结VIT（freeze_vit）</p></td><td><p>使用默认值</p></td><td><p>用于冻结视觉主干网络的参数，使其在训练过程中不更新权重。</p><div><p>只有 freeze_vit 设置为&quot;true&quot;时，模型才能进行按 <a href="../../../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md">Token 用量</a>计费。</p></div></td></tr><tr><td colspan="3"><p><strong>高效训练参数</strong></p></td></tr><tr><td><p>LoRA阿尔法 (lora_alpha)</p></td><td><p>使用默认值</p></td><td><p>用于控制原模型权重与LoRA的低秩修正项之间的结合缩放系数。</p><p>较大的Alpha值会给予LoRA修正项更多权重，使得模型更加依赖于调优任务的特定信息；</p><p>而较小的Alpha值则会让模型更倾向于保留原始预训练模型的知识。</p></td></tr><tr><td><p>LoRA丢弃率 (lora_dropout)</p></td><td><p>使用默认值</p></td><td><p>LoRA训练中的低秩矩阵值的丢弃率。</p><p>使用推荐数值能增强模型通用化能力。</p><p>数值过大会导致模型调优效果不明显。取值范围 [0, 0.2]。</p></td></tr><tr><td><p><strong>LoRA秩值 (lora_rank)</strong></p></td><td><p><strong>设置为模型支持的最大值</strong></p></td><td><p>LoRA训练中的低秩矩阵的秩大小。秩越大调优效果会更好一点，但训练会略慢。</p></td></tr></tbody></table>
 
 > **说明**
 >
@@ -128,7 +128,7 @@ DPO-有监督-直接偏好优化（_Direct Preference Optimization_）训练数�
 >
 > -   **SFT**（高效训练）：支持以上全部参数。
 > -   **DPO**（高效训练）：支持除"是否冻结VIT"（freeze\_vit）外的全部参数。
-> -   **CPT**（继续预训练）：仅支持批次大小、学习率、循环次数、验证步数、学习率调整策略、序列长度，不支持 LoRA 相关参数、学习率预热比例和权重衰减。
+> -   **CPT**（继续预训练）：不支持 lora\_alpha/lora\_dropout/lora\_rank，其余参数（含 freeze\_vit）均支持。
 
 <a id="学习率调整策略介绍"></a>
 
@@ -146,7 +146,7 @@ DPO-有监督-直接偏好优化（_Direct Preference Optimization_）训练数�
 -   **Cosine**：学习率变化符合余弦函数曲线。适合需要进行精细调整、训练过程较长的任务。
     
     ![plot\_cosine](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/1007176271/p847202.png)
--   **Cosine\_with\_restarts**：学习率按照余弦函数的形状周期性地减少至某个最小值，并在每个周期结束时“重启”成预设值，然后开启下一周期。适用于需要模型从局部最优解中跳出来、尝试寻找更好全局解的情况。**但经过实测，学习率并不会在函数曲线底部“重启”成预设值，不推荐使用。**
+-   **Cosine\_with\_restarts**：学习率按照余弦函数的形状周期性地减少至某个最小值，并在每个周期结束时“重启”成预设值，然后开启下一周期。适用于需要模型从局部最优解中跳出来、尝试寻找更好全局解的情况。**实际运行中学习率并不会在函数曲线底部"重启"成预设值，不推荐使用。**
     
 -   **Constant**：学习率不变，**学习率预热比例**参数无效。适合初步探索模型性能。
     

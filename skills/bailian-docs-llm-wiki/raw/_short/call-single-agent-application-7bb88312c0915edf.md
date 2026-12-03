@@ -12,7 +12,7 @@
 
 1.  **获取凭证**
     -   API Key：前往[密钥管理](https://bailian.console.aliyun.com/?tab=model#/api-key)页面，创建并[获取与配置 API Key](../model-api-reference/preparations/get-api-key.md)。
-    -   阿里云百炼应用ID：前往[应用管理](https://bailian.console.aliyun.com/flow-agent/app-center)页面创建[智能体应用（Agent 1.0）](../application-user-guide/agent-legacy/legacy-flow-agent/single-agent-application.md)，并在应用卡片上复制其APP\_ID。
+    -   阿里云百炼应用ID：前往[我的应用](https://bailian.console.aliyun.com/flow-agent/app-center)页面创建[智能体应用（Agent 1.0）](../application-user-guide/agent-legacy/legacy-flow-agent/single-agent-application.md)，并在应用卡片上复制其APP\_ID。
 2.  **安装DashScope SDK**
     
     > HTTP接口调用跳过此步骤。
@@ -7080,7 +7080,7 @@ data:{"output":{"thoughts":[{"action":"reasoning","thought":"","action_type":"re
 
 **步骤 1: 激活**[长期记忆](https://help.aliyun.com/zh/model-studio/long-term-memory)**功能**
 
-访问**[应用管理](https://bailian.console.aliyun.com/flow-agent/app-center)**页面，找到您的智能体应用，打开**长期记忆**功能开关，并**发布**应用。
+访问**[我的应用](https://bailian.console.aliyun.com/flow-agent/app-center)**页面，找到您的智能体应用，打开**长期记忆**功能开关，并**发布**应用。
 
 **步骤 2: 创建长期记忆体**
 

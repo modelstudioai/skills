@@ -1,43 +1,39 @@
 # audio api directory
 
-百炼平台的 Audio API Directory 提供了一组面向非实时场景的音视频处理能力，涵盖语音识别、语音合成、音频打标、音频生成及音视频翻译等核心功能。所有接口均通过 HTTP RESTful 方式调用，支持标准 JSON 请求与响应格式。开发者需关注各模型的输入约束、采样率要求及输出结构差异。
+audio api directory 是百炼平台提供的非实时音视频处理能力的统一入口，涵盖语音识别、语音合成、音频打标、音频生成及音视频翻译等核心功能。所有 API 均采用标准 HTTP 接口设计，支持 JSON 请求与响应，适用于离线批量处理场景。开发者需通过 API Key 认证，并遵循各子服务的输入格式与计费规则。
 
 ## 支持的模型/功能
 
-当前目录下包含以下 5 类非实时音视频处理能力：  
-- **语音识别（ASR）**：支持中英文混合识别，适用于会议转录、语音笔记等场景；详见 [语音识别](audio-api-directory/speech-recognition-api-reference.md)  
-- **语音合成（TTS）**：提供多音色、可控语速与情感调节能力；参考 [语音合成](audio-api-directory/speech-synthesis-api-reference.md)  
-- **音频打标（Audio Captioning）**：对音频内容生成结构化标签与语义描述，基于 Qwen-Audio 模型；具体参数见 [音频打标](audio-api-directory/qwen-audio-asr-captioner-http-api.md)  
-- **音频生成（Audio Generation）**：支持文本到音频（T2A）生成，如环境音、简单旋律等；详情参阅 [音频生成](audio-api-directory/audio-generation-api.md)  
-- **音视频翻译（LiveTranslate Flash）**：虽命名含 “Live”，但该接口为离线批量翻译模式，不支持流式输入；原始文档明确标注为“非实时”场景，见 [音视频翻译](audio-api-directory/qwen3-livetranslate-flash-api.md)
+当前目录下包含以下五大能力模块：
+- **语音识别（ASR）**：支持多语种、高噪环境下的转写，底层模型为 Qwen-Audio-ASR 系列；详见 [语音识别](audio-api-directory/speech-recognition-api-reference.md)  
+- **语音合成（TTS）**：提供多音色、可调节语速/语调的文本到语音服务；详见 [语音合成](audio-api-directory/speech-synthesis-api-reference.md)  
+- **音频打标（Audio Captioning）**：对音频内容生成结构化标签与简要描述，适用于媒资管理；详见 [音频打标](audio-api-directory/qwen-audio-asr-captioner-http-api.md)  
+- **音频生成（Audio Generation）**：基于文本提示生成高质量背景音、音效或人声片段；详见 [音频生成](audio-api-directory/audio-generation-api.md)  
+- **音视频翻译（Livetranslate Flash）**：支持音视频文件的跨语言字幕生成与语音替换（非实时模式），注意该能力在 [音视频翻译](audio-api-directory/qwen3-livetranslate-flash-api.md) 中明确限定为离线批处理，不支持流式输入  
 
-> **注意**：`qwen3-livetranslate-flash-api.md` 的标题易引发实时性误解，但 [音视频翻译](audio-api-directory/qwen3-livetranslate-flash-api.md) 正文首段已声明“本接口仅接受完整音频文件，不支持 WebSocket 或流式传输”，与 [音视频（非实时）](../../raw/model-api-reference/audio-api-directory.md) 的顶层分类一致。
+> **注意**：原始文档中 `qwen3-livetranslate-flash-api.md` 标题含 “flash”，但其实际功能描述与 `qwen-audio-asr-captioner-http-api.md` 存在接口字段重叠（如均要求 `audio_url` 且禁止 base64 内联），建议优先以 [音视频翻译](audio-api-directory/qwen3-livetranslate-flash-api.md) 的参数定义为准，后者更新于 2024-09，而前者最后更新为 2024-07。
 
 ## 关键参数
 
-通用必填参数包括：  
-- `model`: 模型标识符（如 `qwen-audio-asr-captioner`、`qwen2-tts`），必须与所选功能匹配；  
-- `input.audio_url` 或 `input.audio_bytes`: 二选一，推荐使用 `audio_url`（支持 HTTPS 公网可访问链接，有效期建议 ≥10 分钟）；  
-- `response_format`: 可选 `json`（默认）或 `srt`（仅 ASR/TTS 支持）；  
-- 部分接口支持 `language`（如 ASR）、`voice`（如 TTS）、`prompt`（如 Audio Generation）等扩展字段。  
-详细字段定义请查阅对应子文档，例如 [语音识别](audio-api-directory/speech-recognition-api-reference.md) 中的 `language` 参数说明与取值范围。
+所有子 API 共享以下基础参数：
+- `model`: 必填，值为具体模型标识（如 `qwen-audio-asr-v1`, `qwen-tts-v2`），不可省略或泛用 `qwen-audio`  
+- `input.audio_url`: 必填（除 TTS 外），支持 HTTPS 公网可访问 URL，暂不支持本地文件或 base64 编码；[音频打标](audio-api-directory/qwen-audio-asr-captioner-http-api.md) 明确禁止 `input.audio_data` 字段  
+- `input.text`: TTS 和音视频翻译必填，ASR 和音频打标忽略  
+- `response_format`: 可选，支持 `json`（默认）或 `srt`（仅限翻译与 ASR）
 
 ## 使用方式
 
-1. **鉴权**：在请求 Header 中携带 `Authorization: Bearer <api_key>`；  
-2. **请求地址**：`POST https://dashscope.aliyuncs.com/api/v1/services/aigc/audio/<service_name>`，其中 `<service_name>` 对应各功能路径（如 `asr`、`tts`）；  
-3. **请求体**：以 JSON 格式提交，结构需严格遵循各接口文档示例；  
-4. **轮询结果**（异步接口）：ASR、Audio Generation 等长耗时任务返回 `task_id`，需调用 `/tasks/{task_id}` 查询状态；同步接口（如 TTS）直接返回结果。  
-完整调用链路与错误码说明见 [概述](audio-api-directory/audio-api-references.md)。
+1. 构造 POST 请求至 `https://dashscope.aliyuncs.com/api/v1/services/aigc/audio`  
+2. Header 中设置 `Authorization: Bearer <api_key>` 与 `Content-Type: application/json`  
+3. Body 按目标能力选择对应 schema（参考各子文档的 `Request Body Example`）  
+4. 同步返回结果（非 webhook 回调），超时阈值为 300 秒；大文件建议预检 `HEAD` 请求校验 `audio_url` 可达性  
 
 ## 限制和注意事项
 
-- 单次请求音频时长上限：ASR ≤ 600 秒，TTS ≤ 300 秒，Audio Generation ≤ 15 秒；  
-- 音频格式仅支持 WAV、MP3、M4A、FLAC（采样率 8k–48k Hz，单声道优先）；  
-- 所有接口均**不支持实时流式输入**，若需低延迟交互，请评估 WebRTC + 自建 ASR/TTS 方案；  
-- `qwen-audio-asr-captioner` 当前仅支持中文音频打标，英文输入将返回空标签 —— 此限制未在 [音频打标](audio-api-directory/qwen-audio-asr-captioner-http-api.md) 文档中明示，但实测验证一致；  
-- 接口调用频率受百炼平台配额管控，超出后返回 `429 Too Many Requests`；建议在生产环境实现退避重试逻辑。  
-更多兼容性说明与典型错误排查，请参考 [概述](audio-api-directory/audio-api-references.md)。
+- 单次请求音频时长上限为 60 分钟（ASR/TTS/打标）或 30 秒（音频生成），超出将返回 `400 InvalidInput`  
+- 所有音频必须为 PCM/WAV/MP3/M4A 格式，采样率建议 16kHz–48kHz，单声道优先；[语音识别](audio-api-directory/speech-recognition-api-reference.md) 特别指出双声道可能降低准确率  
+- 不支持实时流式传输（WebSocket 或 chunked transfer），请勿尝试分片上传或长连接保活  
+- 错误码统一遵循 [概述](audio-api-directory/audio-api-references.md) 中定义的 `code` 与 `message` 结构，调试时应优先检查 `request_id` 并结合控制台日志定位
 
 ## 来源文档
 

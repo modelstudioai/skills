@@ -1,45 +1,30 @@
 # get started with models
 
-本文档指导开发者快速接入百炼平台的模型服务，涵盖模型选择、调用方式、关键参数配置及常见约束。所有模型均通过统一 API 接口调用，支持同步推理与流式响应。建议首次使用前通读 [开始使用](../../raw/model-user-guide/get-started-with-models.md) 全文以建立整体认知。
+本文档面向开发者，介绍如何快速接入和调用百炼平台提供的大模型服务。你将了解当前支持的主流模型、关键请求参数、标准调用方式，以及生产环境需关注的限制与注意事项。所有内容均基于最新稳定版 API 和控制台能力。
 
-## 支持的模型与核心功能
+## 支持的模型与功能
 
-- 当前平台提供多类大语言模型（如 `qwen4-max`、`qwen2.5-72b`）、多模态模型及嵌入模型，完整列表见 [模型列表](../../raw/get-started-with-models/model-studio-model-list.md)  
-- 功能覆盖文本生成、[函数调用](../concepts/function-calling.md)（tool calling）、结构化输出（JSON Schema）、多轮对话状态管理、以及图像理解等（详见 [qwen4-max](../../raw/get-started-with-models/qwen4-max.md) 文档）  
-- 所有模型均支持标准 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)（`/v1/chat/completions`），无需适配不同 SDK  
+百炼平台提供多类大语言模型（LLM）、多模态模型及推理优化版本，覆盖文本生成、代码补全、长上下文理解、图像理解等场景。当前主力模型包括 `qwen2.5-7b`、`qwen2.5-72b`、`qwen-vl-plus` 和 `qwen4-max`（详见 [qwen4-max](../../raw/model-user-guide/get-started-with-models/qwen4-max.md)）。完整模型列表可通过控制台或 [模型列表](../../raw/model-user-guide/get-started-with-models/model-studio-model-list.md) 页面实时查看。部分模型支持流式响应、[函数调用](../concepts/function-calling.md)（Function Calling）和自定义 system prompt。
 
-> **注意**：[开始使用](../../raw/model-user-guide/get-started-with-models.md) 中引用的 `get-started-with-models/what-is-model-studio.md` 已迁移至新路径 `model-studio/overview.md`，旧链接将失效，请以控制台实际导航为准。
+> **注意**：[选择模型](../../raw/model-user-guide/get-started-with-models/models.md) 文档中提及的 `qwen1.5-110b-chat` 已于 2024 年 Q3 下线，实际可用模型请以 [模型列表](../../raw/model-user-guide/get-started-with-models/model-studio-model-list.md) 为准。
 
 ## 关键参数
 
-| 参数名 | 类型 | 必填 | 说明 |
-|--------|------|------|------|
-| `model` | string | 是 | 模型 ID，必须与 [模型列表](../../raw/get-started-with-models/model-studio-model-list.md) 中一致（如 `"qwen4-max"`） |
-| `messages` | array | 是 | 对话历史，格式同 OpenAI；系统消息（`role: system`）在部分模型中被忽略 |
-| `temperature` | number | 否 | 默认 `0.8`，取值范围 `[0.0, 2.0]`；设为 `0` 可启用确定性输出（非所有模型支持） |
-| `stream` | boolean | 否 | 设为 `true` 启用流式响应；注意流式下 `usage` 字段仅在末尾 chunk 返回 |
+调用模型 API 时，必需参数包括 `model`（模型 ID，如 `"qwen2.5-7b"`）、`input.messages`（消息数组，至少含一个 user 角色消息）。推荐设置 `parameters.temperature`（默认 0.8）、`parameters.top_p`（默认 0.8）和 `parameters.max_tokens`（默认 2048，最大 32768）。`stream` 参数控制是否启用[流式输出](../concepts/streaming.md)（布尔值）。详细参数说明见 [模型服务概览](../../raw/model-user-guide/get-started-with-models/what-is-model-studio.md)。
 
 ## 使用方式
 
-1. **认证**：使用 `Authorization: Bearer <api_key>` 请求头，API Key 从百炼控制台「API 密钥」页获取  
-2. **请求示例**（cURL）：
-   ```bash
-   curl -X POST "https://dashscope.aliyuncs.com/api/v1/chat/completions" \
-     -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-     -H "Content-Type: application/json" \
-     -d '{
-           "model": "qwen4-max",
-           "messages": [{"role": "user", "content": "你好"}]
-         }'
-   ```
-3. **SDK 调用**：推荐使用官方 Python SDK（`dashscope>=1.20.0`），自动处理重试与流式解析；参考 [开始使用](../../raw/model-user-guide/get-started-with-models.md) 中的代码片段
+1. 在百炼控制台开通模型服务并获取 API Key；
+2. 构造 HTTPS POST 请求至 `https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation`（文本模型）或对应多模态端点；
+3. 设置 `Authorization: Bearer <api_key>` 和 `Content-Type: application/json`；
+4. 发送 JSON payload，示例见 [错误码](../../raw/model-user-guide/get-started-with-models/error-code-start.md) 文档附录中的合法请求体结构。
 
 ## 限制和注意事项
 
-- **限流策略**：按 API Key 维度实施 QPS 与总 [Token](../concepts/token.md) 数双重限制，具体阈值见 [限流](../../raw/get-started-with-models/rate-limit.md)；超限返回 `429 Too Many Requests`  
-- **地域约束**：模型服务仅在杭州、上海、北京、深圳、新加坡等指定地域部署，跨地域调用将失败；详情参阅 [地域和服务部署范围](../../raw/get-started-with-models/regions.md)  
-- **错误处理**：常见错误码（如 `InvalidParameter`、`ModelNotAvailable`）含义及排查方法见 [错误码](../../raw/get-started-with-models/error-code-start.md)  
-- **输入长度**：单次请求 `messages` 总 token 数不得超过模型上下文窗口的 90%（例如 `qwen4-max` 上下文为 32k，则建议 ≤28.8k），否则返回 `400 Bad Request`
+- 单次请求 `input.messages` 中总 token 数不得超过模型 context length（如 `qwen2.5-72b` 为 32768）；
+- 免费试用额度按自然日重置，超出后需绑定付费账号；
+- 地域限制：API 仅在 [地域和服务部署范围](../../raw/model-user-guide/get-started-with-models/regions.md) 所列 Region 可用（如 `cn-beijing`, `ap-southeast-1`），跨 Region 调用将返回 403；
+- 限流策略：默认 10 QPS / Key，可提交工单申请提升，具体规则参见 [限流](../../raw/model-user-guide/get-started-with-models/rate-limit.md)。
 
 ## 来源文档
 

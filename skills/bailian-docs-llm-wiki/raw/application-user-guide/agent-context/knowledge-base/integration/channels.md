@@ -288,7 +288,7 @@ MCP（Model Context Protocol）是一种开放协议，让 AI 编码助手和 Ag
     
 2.  **获取知识库 ID**
     
-    在控制台 [**数据接入 → 知识管理**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list) 页面，点击目标知识库，复制页面上的知识库 ID（如 `r0t4r2c4ig`）。
+    在控制台 [**Agent → Knowledge → 知识管理**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list) 页面，点击目标知识库，复制页面上的知识库 ID（如 `r0t4r2c4ig`）。
     
 3.  **运行第一次检索**
     

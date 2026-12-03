@@ -46,6 +46,11 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2026-10-09T16:00:00.000+00:00",
+      "trainingTypes": {
+        "sft": [
+          "lora"
+        ]
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Qwen-Image-2.1-Pro",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-image-generation-and-editing-api-reference",
@@ -103,6 +108,11 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2026-10-09T12:49:18.000+00:00",
+      "trainingTypes": {
+        "sft": [
+          "lora"
+        ]
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Qwen-Image-2.1-Turbo",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-image-generation-and-editing-api-reference",

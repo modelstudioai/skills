@@ -311,7 +311,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 
 ## 流式工具调用
 
-ZHIPU/GLM-5.3-FlashX、ZHIPU/GLM-5.3-Flash、ZHIPU/GLM-5.3、ZHIPU/GLM-5.2、ZHIPU/GLM-5.1、ZHIPU/GLM-5支持`tool_stream`参数（boolean，默认`false`），仅在`stream`为`true`时生效。开启后，Function Calling 返回的 tool\_call 参数（arguments）会以流式增量方式逐步返回。
+ZHIPU/GLM-5.4、ZHIPU/GLM-5.3-FlashX、ZHIPU/GLM-5.3-Flash、ZHIPU/GLM-5.3、ZHIPU/GLM-5.2、ZHIPU/GLM-5.1、ZHIPU/GLM-5支持`tool_stream`参数（boolean，默认`false`），仅在`stream`为`true`时生效。开启后，Function Calling 返回的 tool\_call 参数（arguments）会以流式增量方式逐步返回。
 
 `stream`与`tool_stream`的组合行为如下：
 
@@ -530,9 +530,9 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 
 ## 思考控制（thinking.type 与 reasoning\_effort）
 
-ZHIPU/GLM-5.3、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 始终以思考模式运行，不支持关闭思考，请保持 `thinking.type` 为 `enabled`（使用 `enable_thinking` 时保持为 `true`），并通过 `reasoning_effort` 控制推理深度。
+ZHIPU/GLM-5.4、ZHIPU/GLM-5.3、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 始终以思考模式运行，不支持关闭思考，请保持 `thinking.type` 为 `enabled`（使用 `enable_thinking` 时保持为 `true`），并通过 `reasoning_effort` 控制推理深度。
 
-<table><thead><tr><th><p><strong>参数</strong></p></th><th><p><strong>说明</strong></p></th><th><p><strong>支持的值</strong></p></th></tr></thead><tbody><tr><td><p><code>thinking.type</code></p></td><td><p>控制是否开启思考，默认为 <code>enabled</code>。ZHIPU/GLM-5.3、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 不再支持 <code>disabled</code>，传入 <code>disabled</code> 会导致 API 请求失败。</p></td><td><p><code>enabled</code></p></td></tr><tr><td><p><code>reasoning_effort</code></p></td><td><p>控制模型的推理深度。未传入时默认为 <code>max</code>，推荐使用 <code>max</code>。</p></td><td><ul><li><p><code>max</code>（默认）：深度推理</p></li><li><p><code>high</code>：增强推理</p></li><li><p><code>low</code>：轻度推理</p></li></ul></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>参数</strong></p></th><th><p><strong>说明</strong></p></th><th><p><strong>支持的值</strong></p></th></tr></thead><tbody><tr><td><p><code>thinking.type</code></p></td><td><p>控制是否开启思考，默认为 <code>enabled</code>。ZHIPU/GLM-5.4、ZHIPU/GLM-5.3、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 不再支持 <code>disabled</code>，传入 <code>disabled</code> 会导致 API 请求失败。</p></td><td><p><code>enabled</code></p></td></tr><tr><td><p><code>reasoning_effort</code></p></td><td><p>控制模型的推理深度。未传入时默认为 <code>max</code>，推荐使用 <code>max</code>。</p></td><td><ul><li><p><code>max</code>（默认）：深度推理</p></li><li><p><code>high</code>：增强推理</p></li><li><p><code>low</code>：轻度推理</p></li></ul></td></tr></tbody></table>
 
 <a id="清除历史思考-clear-thinking"></a>
 
@@ -632,7 +632,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 
 ## 多模态理解
 
-ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 原生支持图像、视频与文件输入，文本参数与 ZHIPU/GLM-5.3 一致。传入图片时，在 `messages[].content` 数组中添加 `type` 为 `image_url` 的内容块，通过 `image_url.url` 传入图片 URL（推荐）或 Base64 Data URL；传入多张图片时添加多个 `image_url` 内容块。
+ZHIPU/GLM-5.4、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 原生支持图像、视频与文件输入，文本参数与 ZHIPU/GLM-5.3 一致。传入图片时，在 `messages[].content` 数组中添加 `type` 为 `image_url` 的内容块，通过 `image_url.url` 传入图片 URL（推荐）或 Base64 Data URL；传入多张图片时添加多个 `image_url` 内容块。
 
 <a id="sec-tabs-7"></a>
 
@@ -714,13 +714,247 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 }'
 ```
 
+<a id="结构化输出"></a>
+
+<a id="glm_so_title"></a>
+
+## 结构化输出
+
+结构化输出（JSON 模式）确保模型返回标准格式的 JSON 字符串，便于程序直接解析，适用于信息抽取、结构化数据生成等场景。
+
+ZHIPU/GLM-5.4、ZHIPU/GLM-5.3、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 支持结构化输出；ZHIPU/GLM-5.2、ZHIPU/GLM-5.1 与 ZHIPU/GLM-5 仅在非思考模式下支持，调用时需设置 `enable_thinking` 为 `false`。
+
+ZHIPU/GLM 系列仅支持 JSON Object 模式：将 `response_format` 设置为 `{"type": "json_object"}` 后，模型保证输出合法 JSON，但不保证严格符合指定结构，不支持 JSON Schema 模式（`json_schema`）。两种模式的差异请参见[结构化输出](../../model-experience/text-generation-model/qwen-structured-output.md)。
+
+以下示例以情感分析为例，在 System Message 中定义期望的 JSON 结构，并通过 `response_format` 开启 JSON 模式。未说明结构时，仅保证输出为合法 JSON。
+
+<a id="sec-tabs-8"></a>
+
+<a id="openai兼容-5"></a>
+
+<a id="openai兼容-5-h4"></a>
+
+#### OpenAI兼容
+
+<a id="fig-code-group-3"></a>
+
+<a id="fig-code-group-3-python-tab"></a>
+
+Python
+
+<a id="code-code-group-3-python"></a>
+
+```python
+from openai import OpenAI
+import os
+import json
+
+client = OpenAI(
+    # 如果没有配置环境变量，请用阿里云百炼API Key替换：api_key="sk-xxx"
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    # 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+completion = client.chat.completions.create(
+    model="ZHIPU/GLM-5.3",
+    messages=[
+        {
+            "role": "system",
+            "content": """你是一个情感分析专家。请按照以下 JSON 格式返回分析结果：
+{
+    "sentiment": "positive/negative/neutral",
+    "confidence": 0.95,
+    "emotions": ["joy", "excitement"],
+    "keywords": ["天气", "心情"],
+    "analysis": "详细分析说明"
+}"""
+        },
+        {
+            "role": "user",
+            "content": "请分析这句话的情感：'今天天气真好，心情很愉快！'"
+        }
+    ],
+    response_format={"type": "json_object"}
+)
+
+result = json.loads(completion.choices[0].message.content)
+print(f"情感: {result['sentiment']}")
+print(f"置信度: {result['confidence']}")
+print(f"情绪: {result['emotions']}")
+```
+
+<a id="fig-code-group-3-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-3-curl"></a>
+
+```bash
+# 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
+curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions \
+-H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+-H "Content-Type: application/json" \
+-d '{
+    "model": "ZHIPU/GLM-5.3",
+    "messages": [
+        {
+            "role": "system",
+            "content": "你是一个情感分析专家。请按照以下 JSON 格式返回分析结果：{\"sentiment\": \"positive/negative/neutral\", \"confidence\": 0.95, \"emotions\": [\"joy\", \"excitement\"], \"keywords\": [\"天气\", \"心情\"], \"analysis\": \"详细分析说明\"}"
+        },
+        {
+            "role": "user",
+            "content": "请分析这句话的情感：'今天天气真好，心情很愉快！'"
+        }
+    ],
+    "response_format": {"type": "json_object"}
+}'
+```
+
+<a id="使用-json-schema-校验"></a>
+
+<a id="glm_so_schema"></a>
+
+### 使用 JSON Schema 校验
+
+JSON Object 模式不保证输出严格符合指定结构。您可以在客户端使用 `jsonschema` 库（`pip install jsonschema`）校验返回结果：将 Schema 写入提示词，调用后校验解析结果。校验失败时抛出异常，可据此重试或降级处理。
+
+<a id="code-block-9"></a>
+
+```python
+from openai import OpenAI
+import os
+import json
+from jsonschema import validate
+
+client = OpenAI(
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    # 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+schema = {
+    "type": "object",
+    "properties": {
+        "sentiment": {"type": "string", "enum": ["positive", "negative", "neutral"]},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "emotions": {"type": "array", "items": {"type": "string"}}
+    },
+    "required": ["sentiment", "confidence"]
+}
+
+completion = client.chat.completions.create(
+    model="ZHIPU/GLM-5.3",
+    messages=[
+        {
+            "role": "system",
+            "content": f"请按照以下 JSON Schema 返回情感分析结果：{json.dumps(schema, ensure_ascii=False)}"
+        },
+        {
+            "role": "user",
+            "content": "请分析这句话的情感：'今天天气真好，心情很愉快！'"
+        }
+    ],
+    response_format={"type": "json_object"}
+)
+
+result = json.loads(completion.choices[0].message.content)
+validate(instance=result, schema=schema)  # 校验失败时抛出 ValidationError
+print(result)
+```
+
+<a id="信息抽取示例"></a>
+
+<a id="glm_so_extract"></a>
+
+### 信息抽取示例
+
+以下示例从文本中抽取联系人信息，演示嵌套数组结构的约定方式。输入文本的质量与格式会影响抽取效果。
+
+<a id="code-block-10"></a>
+
+```python
+from openai import OpenAI
+import os
+import json
+
+client = OpenAI(
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    # 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+schema = {
+    "type": "object",
+    "properties": {
+        "contacts": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string"},
+                    "phone": {"type": "string"},
+                    "email": {"type": "string"},
+                    "company": {"type": "string"},
+                    "position": {"type": "string"}
+                },
+                "required": ["name"]
+            }
+        },
+        "total_count": {"type": "integer"}
+    },
+    "required": ["contacts", "total_count"]
+}
+
+text = """张三，手机：13800138000，邮箱：zhangsan@example.com，在北京科技有限公司担任技术总监。
+李四，电话：010-12345678，工作邮箱：lisi@company.com，是上海创新公司的产品经理。"""
+
+completion = client.chat.completions.create(
+    model="ZHIPU/GLM-5.3",
+    messages=[
+        {
+            "role": "system",
+            "content": f"""你是一个信息提取专家。请从文本中提取所有联系信息，按照以下 JSON 格式返回：
+{json.dumps(schema, ensure_ascii=False)}
+
+注意：
+- 如果某个字段没有信息，不要包含该字段
+- phone 字段应该是标准化的电话号码格式
+- email 字段应该是有效的邮箱地址"""
+        },
+        {
+            "role": "user",
+            "content": f"请从以下文本中提取联系信息：\n\n{text}"
+        }
+    ],
+    response_format={"type": "json_object"}
+)
+
+result = json.loads(completion.choices[0].message.content)
+print(f"提取到 {result['total_count']} 个联系人")
+for contact in result["contacts"]:
+    print(f"姓名: {contact['name']}")
+    if "phone" in contact:
+        print(f"电话: {contact['phone']}")
+```
+
+<a id="实践建议"></a>
+
+<a id="glm_so_tips"></a>
+
+### 实践建议
+
+-   Schema 设计：字段名称和类型清晰明确，包含必要的验证规则，并考虑后续扩展。从简单结构开始逐步增加复杂度，为关键字段提供详细描述和示例。
+-   错误处理：结合 Schema 校验与业务逻辑校验，准备简化的备用 Schema 作为降级方案，并记录详细错误日志。
+-   输出自然性：JSON 模式要求模型严格按格式输出，复杂场景下可能影响回答的自然性，请在功能性与用户体验之间取得平衡。
+
 <a id="其它功能"></a>
 
 <a id="d062ed0e4d5fe"></a>
 
 ## 其它功能
 
-<table><thead><tr><th><strong>模型</strong></th><th><p><a href="../../model-experience/text-generation-model/multi-round-conversation.md">多轮对话</a></p></th><th><p><a href="../../model-experience/text-generation-model/tool-calls/qwen-function-calling.md#dd5a3dca390k9">Function Calling</a></p></th><th><p><a href="../../model-experience/text-generation-model/qwen-structured-output.md">结构化输出</a></p></th><th><p><a href="../../model-experience/text-generation-model/tool-calls/web-search.md">联网搜索</a></p></th><th><p><a href="../../model-experience/text-generation-model/partial-mode.md">前缀续写</a></p></th><th><p><a href="../../model-experience/text-generation-model/context-cache.md">上下文缓存</a></p></th><th><p><a href="https://docs.bigmodel.cn/cn/guide/start/concept-param#reasoning_effort"><strong>思考深度控制</strong></a></p></th></tr></thead><tbody><tr><td><p>ZHIPU/GLM-5.3</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>reasoning_effort</p></blockquote></td></tr><tr><td><p>ZHIPU/GLM-5.3-Flash</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>reasoning_effort</p></blockquote></td></tr><tr><td><p>ZHIPU/GLM-5.3-FlashX</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>reasoning_effort</p></blockquote></td></tr><tr><td><p>ZHIPU/GLM-5.2</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>仅非思考模式</p></blockquote></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>reasoning_effort</p></blockquote></td></tr><tr><td><p>ZHIPU/GLM-5.1</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>仅非思考模式</p></blockquote></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>不支持</p></td></tr><tr><td><p>ZHIPU/GLM-5</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>仅非思考模式</p></blockquote></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>不支持</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型</strong></th><th><p><a href="../../model-experience/text-generation-model/multi-round-conversation.md">多轮对话</a></p></th><th><p><a href="../../model-experience/text-generation-model/tool-calls/qwen-function-calling.md#dd5a3dca390k9">Function Calling</a></p></th><th><p><a href="#glm_so_title">结构化输出</a></p></th><th><p><a href="../../model-experience/text-generation-model/tool-calls/web-search.md">联网搜索</a></p></th><th><p><a href="../../model-experience/text-generation-model/partial-mode.md">前缀续写</a></p></th><th><p><a href="../../model-experience/text-generation-model/context-cache.md">上下文缓存</a></p></th><th><p><a href="https://docs.bigmodel.cn/cn/guide/start/concept-param#reasoning_effort"><strong>思考深度控制</strong></a></p></th></tr></thead><tbody><tr><td><p>ZHIPU/GLM-5.4</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>reasoning_effort</p></blockquote></td></tr><tr><td><p>ZHIPU/GLM-5.3</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>reasoning_effort</p></blockquote></td></tr><tr><td><p>ZHIPU/GLM-5.3-Flash</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>reasoning_effort</p></blockquote></td></tr><tr><td><p>ZHIPU/GLM-5.3-FlashX</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>reasoning_effort</p></blockquote></td></tr><tr><td><p>ZHIPU/GLM-5.2</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>仅非思考模式</p></blockquote></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>reasoning_effort</p></blockquote></td></tr><tr><td><p>ZHIPU/GLM-5.1</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>仅非思考模式</p></blockquote></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>不支持</p></td></tr><tr><td><p>ZHIPU/GLM-5</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>支持</p><blockquote><p>仅非思考模式</p></blockquote></td><td><p>不支持</p></td><td><p>支持</p></td><td><p>支持</p></td><td><p>不支持</p></td></tr></tbody></table>
 
 上下文缓存类型为隐式缓存，自动开启，与阿里云百炼的[隐式缓存](../../model-experience/text-generation-model/context-cache.md)服务有以下不同：
 
@@ -734,6 +968,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 
 | 模型 | enable\_thinking | temperature | top\_p | top\_k | repetition\_penalty |
 | --- | --- | --- | --- | --- | --- |
+| ZHIPU/GLM-5.4 | true（不可关闭） | 1.0 | 0.95 | \- | \- |
 | ZHIPU/GLM-5.3 | true（不可关闭） | 1.0 | 0.95 | \- | \- |
 | ZHIPU/GLM-5.3-Flash | true（不可关闭） | 1.0 | 0.95 | \- | \- |
 | ZHIPU/GLM-5.3-FlashX | true（不可关闭） | 1.0 | 0.95 | \- | \- |
@@ -749,7 +984,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 
 ## 模型列表与计费
 
-GLM 系列模型是智谱AI专为智能体设计的混合推理模型，提供思考与非思考两种模式，其中 ZHIPU/GLM-5.3、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 仅支持思考模式，ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 还原生支持图像、视频与文件输入。
+GLM 系列模型是智谱AI专为智能体设计的混合推理模型，提供思考与非思考两种模式，其中 ZHIPU/GLM-5.4、ZHIPU/GLM-5.3、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 仅支持思考模式，ZHIPU/GLM-5.4、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 还原生支持图像、视频与文件输入。
 
 模型上下文长度与价格信息请参见[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)。
 

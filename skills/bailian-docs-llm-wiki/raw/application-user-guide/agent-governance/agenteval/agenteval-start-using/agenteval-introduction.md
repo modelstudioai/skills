@@ -10,7 +10,15 @@ Evolution，一站式 Agent 全生命周期管理 & 智能分析平台
 
 ## Evolution 能做什么？
 
-覆盖 Agent 全生命周期的关键环节：看清运行链路、量化输出质量、基于调试内容&优质数据优化应用效果。用一套工具支撑高效开发与智能分析运营。
+覆盖 Agent 全生命周期的关键环节：看清运行链路、量化输出质量、基于调用记录、调试结果和评测数据持续优化应用。用一套工具支撑高效开发与智能分析运营。
+
+<a id="自进化"></a>
+
+<a id="h-agenteval-intro-self-evolution"></a>
+
+### 自进化
+
+分析智能体应用的调用记录和业务反馈，定位回答中反复出现的问题，生成并验证 Prompt 或 Skill 的改进方案。可以从预设场景体验，也可以关联百炼智能体应用按周期持续优化。
 
 <a id="观测"></a>
 
@@ -53,6 +61,7 @@ Evolution，一站式 Agent 全生命周期管理 & 智能分析平台
 
 ## 开始使用
 
+-   [自进化](../agenteval-self-evolution.md)：从预设场景开始，体验一次智能体进化。
 -   [应用观测](../agenteval-observability/agenteval-observation.md)：接入链路数据，实时监控并预警关键指标。
 -   [应用评测](../agenteval-evaluation/agenteval-evaluation-task.md)：用评测集与评估器量化 Agent 的真实效果。
 -   [应用优化](../agenteval-optimization.md)：基于调试结果与评测数据持续优化应用。

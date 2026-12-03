@@ -96,6 +96,16 @@
 
 ## 下线模型列表
 
+<a id="2027年3月1日将下线"></a>
+
+<a id="cn2027mar01h"></a>
+
+### 2027年3月1日将下线
+
+详细说明，请参见以下官网公告：
+
+-   [https://www.aliyun.com/notice/118917](https://www.aliyun.com/notice/118917)
+
 <a id="2027年1月19日将下线"></a>
 
 <a id="cn2027jan19h"></a>

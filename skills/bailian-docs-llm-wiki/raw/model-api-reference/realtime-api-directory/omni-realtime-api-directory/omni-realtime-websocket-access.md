@@ -235,6 +235,18 @@ response.output_item.added（mcp_call）
 
 握手失败时，核对域名、地域、业务空间、API Key、模型名称及模型开通状态与权限。连接建立后，根据 `error` 事件定位问题，并参见[错误码](../../preparations/error-code.md)。保留事件 ID 便于排查，不以无响应判定协议不支持。
 
+<a id="常见问题"></a>
+
+## 常见问题
+
+<a id="qwen-omni-realtime-输出语音如何插入精确停顿或静音"></a>
+
+### Qwen-Omni-Realtime 输出语音如何插入精确停顿或静音？
+
+Qwen-Omni-Realtime 通过 WebSocket 返回的 PCM 音频没有逐词时间戳，客户端虽然可以控制停顿时长，但播放一段连续语音时仅凭音频分块无法精确停在指定文字后。若需在固定话术中插入精确静音（如"我是XX公司"与"你好吗"之间插入2秒静音），建议将话术分成两段音频分别生成：先播放第一段，插入指定时长的静音，再播放第二段。
+
+另外，session.update 中的 `silence_duration_ms` 参数（取值 200–6000ms，默认 800ms）控制的是语音结束后触发模型响应前需保持静音的最短时间，用于防止短暂停顿时误触发模型回复，并非用于在模型输出语音中插入精确停顿。
+
 <a id="sdk-与参考"></a>
 
 <a id="websocket-sdk-reference"></a>

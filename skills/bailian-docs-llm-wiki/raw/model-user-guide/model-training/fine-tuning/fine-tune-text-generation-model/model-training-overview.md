@@ -1,6 +1,6 @@
 # 模型调优简介
 
-当您在尝试如 Prompt 工程、插件调用等优化方法后，模型表现仍然不及预期时，请使用阿里云百炼的模型调优。模型调优作为改进模型表现的核心策略，可以很好地提升模型在特定行业/业务的表现，对齐人类偏好，降低输出延迟。模型调优包含模型微调（SFT）、继续预训练（CPT）、模型偏好训练（DPO）和强化学习（RL）四种模型训练方式。
+当您在尝试如 Prompt 工程、插件调用等优化方法后，模型表现仍然不及预期时，请使用阿里云百炼的模型调优。模型调优作为改进模型表现的核心策略，可以很好地提升模型在特定行业/业务的表现，对齐人类偏好，降低输出延迟。模型调优包含模型微调（SFT）、继续预训练（CPT）、模型偏好训练（DPO）、强化学习（RL）和蒸馏训练（OPD）五种模型训练方式。
 
 > **重要**
 >
@@ -78,7 +78,7 @@
 | 学习方式 | 自监督学习（预测下一个词**）** | 监督学习**（**模仿标准答案**）** | 直接偏好学习**（**增大好答案概率，降低坏答案概率**）** |
 | 模型阶段 | 通常在 SFT 之前 | CPT 之后，DPO 之前 | 通常在 SFT 之后，作为对齐的最后一步 |
 
-除上述三种方式外，百炼还支持**RL（强化学习）**训练方式。RL 通过奖励信号持续优化模型行为，适用于需要通过人类反馈或自动评分提升模型表现的场景。控制台训练方法列可选“RL - 全参训练”。RL 训练的完整操作流程和配置说明请参见[强化学习](../rl-overview/rl-training-overview.md)。
+除上述三种方式外，百炼还支持**RL（强化学习）**与**OPD（蒸馏训练）**两种训练方式。RL 通过奖励信号持续优化模型行为，适用于需要通过人类反馈或自动评分提升模型表现的场景；OPD 通过在线策略蒸馏，让学生模型在自身采样轨迹上对齐教师模型，低成本继承强模型能力。控制台训练方法列可选“RL - 全参训练”。RL 训练的完整操作流程和配置说明请参见[强化学习](../rl-overview/rl-training-overview.md)，OPD 请参见[OPD 蒸馏训练](../opd-overview/opd-training-overview.md)。
 
 <a id="06zq59z450v81"></a>
 
@@ -95,7 +95,7 @@
 
 #### 计费说明
 
-<table><tbody><tr><td><strong>计费方式</strong></td><td><p>控制台支持三种计费方式：<strong>按 Token 计费</strong>（按训练实际消耗的 Tokens 数量计费）、<strong>训练单元·预付费</strong>（预先购买训练单元按单元扣减）和<strong>训练单元·后付费</strong>（按实际使用量后付费扣减）。通过 API 创建的训练任务仅支持按 Token 计费。</p></td></tr><tr><td><strong>计费公式</strong></td><td><p>模型训练费用 = （训练数据 Token 总数 + 混合训练数据 Token 总数）× 循环次数 × 训练单价（最小计费单位：1 token）</p><blockquote><p>您可以查看<a href="https://bailian.console.aliyun.com/cn-beijing/model/tuning">模型调优控制台</a>底部的预估训练费用，并单击<strong>计算详情</strong>，查看训练 Token 总数、循环次数和训练单价<strong>。</strong></p></blockquote></td></tr></tbody></table>
+<table><tbody><tr><td><strong>计费方式</strong></td><td><p>控制台支持三种计费方式：<strong>按 Token 计费</strong>（按训练实际消耗的 Tokens 数量计费）、<strong>训练单元·预付费</strong>（预先购买训练单元按单元扣减）和<strong>训练单元·后付费</strong>（按实际使用量后付费扣减）。通过 API 创建的训练任务仅支持按 Token 计费。</p></td></tr><tr><td><strong>计费公式</strong></td><td><p>模型训练费用 = （训练数据 Token 总数 + 混合训练数据 Token 总数）× 循环次数 × 训练单价（最小计费单位：1 token）</p><blockquote><p>您可以查看<a href="https://bailian.console.aliyun.com/model/tuning/create">模型调优控制台</a>底部的预估训练费用，并单击<strong>计费详情</strong>，查看训练 Token 总数、循环次数和训练单价<strong>。</strong></p></blockquote></td></tr></tbody></table>
 
 <a id="accordion-训练单价"></a>
 
@@ -694,7 +694,7 @@ if __name__ == "__main__":
 
 ### 使用控制台进行模型调优
 
-1.  登录[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/tuning)，在左侧导航栏选择**模型训练** > **模型调优**，单击**创建训练任务**。
+1.  登录[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/tuning)，在左侧导航栏选择**模型训练** > **模型调优**，单击**创建训练任务**。各配置项的完整说明请参见[在控制台进行模型调优](model-training-on-console.md)。
     
     ![创建训练任务](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/6609399771/p1075286.png)
 2.  在**训练配置**区域完成以下配置：
@@ -709,7 +709,7 @@ if __name__ == "__main__":
     
 4.  在**数据配置**区域完成以下配置：
     
-    -   **训练集**：选择已上传的调优数据集。数据样例：[SFT-ChatML格式示例.jsonl](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241014/utjdbx/SFT-ChatML%E6%A0%BC%E5%BC%8F%E7%A4%BA%E4%BE%8B.jsonl)。
+    -   **训练集**：选择已上传的调优数据集（数据集创建方式参见[训练集与评测集](../../model-data-overview/training-set-and-evaluation-set.md)）。数据样例：[SFT-ChatML格式示例.jsonl](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241014/utjdbx/SFT-ChatML%E6%A0%BC%E5%BC%8F%E7%A4%BA%E4%BE%8B.jsonl)。
     -   **混合训练**：保持关闭。
     -   **验证集**：选择**自动切分**，从训练集中切分 10% 作为验证集。
     

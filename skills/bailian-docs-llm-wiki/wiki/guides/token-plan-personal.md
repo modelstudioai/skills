@@ -1,48 +1,54 @@
 # token plan personal
 
-[Token](../concepts/token.md) Plan 个人版是面向开发者的一站式模型调用与智能体开发套餐，提供按月订阅的 Credits 额度、模型调用能力及可选的 Harness 权益（Standard/Pro 档位专属）。其核心设计分离了模型调用（通过 `sk-sp-xxx` [Token](../concepts/token.md) Plan 专属 API Key，按 Credits 抵扣）与 AgentStudio 工具调用（通过 `sk-xxx` 百炼通用 API Key，走 Harness 权益独立计量），确保资源边界清晰、计费透明。所有权益均绑定华北2（北京）地域，不支持跨地域使用。
+Token Plan 个人版是面向独立开发者的按月订阅型模型调用服务，提供固定 Credits 额度、内置工具权益及可选 Harness 权益。所有套餐均限定在华北2（北京）地域使用，API 调用需通过 `sk-sp-xxx` 格式的 Token Plan 专属 API Key 进行鉴权。额度按自然月重置，不结转，支持用量包补充和档位升级。
 
 ## 支持的模型与功能
 
-- **模型范围**：覆盖千问（`qwen4-max`, `qwen3.8-flash` 等）、万相（`wan2.7-image`, `wan3.0-video`）、DeepSeek（`deepseek-v4.1-flash`）、智谱 AI（`glm-5.3`）、HappyHorse（`happyhorse-1.1-t2v`）及领域模型（如 `decision-model-preview` 限时免费）。详见 [个人版订阅与权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md) 中“支持的模型”章节。
-- **内置工具（模型侧）**：`web_search`, `web_search_image`, `image_search`, `web_extractor`, `code_interpreter` 等能力内嵌于模型 Responses API 调用中，**按 Credits 抵扣**，无需额外配置，与 Harness 权益无关。
-- **Harness 工具（AgentStudio 侧）**：联网搜索增强版、垂类搜索、网页解析、图像生成、语音合成、语音识别、代码解释器等，仅 Standard/Pro 套餐附赠，**不占用 Credits**，详见 [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)。
+- **支持模型**：覆盖千问（`qwen4-max`、`qwen3.8-flash` 等）、万相（`wan2.7-image-pro`、`wan3.0-video`）、DeepSeek（`deepseek-v4.1-flash-1017`）、智谱 AI（`glm-5.3`）、HappyHorse（`happyhorse-1.1-t2v`）及领域模型（`decision-model`）。`qwen4-max-preview` 已下线，请求自动路由至 `qwen4-max` 并按其计费 [原文标题](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md)。
+- **`auto` 模型限制**：不支持 `tool_choice`、`thinking.budget_tokens`（Anthropic 兼容）和 `thinking_budget`（OpenAI 兼容）参数。
+- **内置工具**：所有支持模型均可直接调用 `web_search`、`web_search_image`、`image_search`、`web_extractor`、`code_interpreter` 等工具，按 Credits 抵扣，无需额外接入 [原文标题](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md)。
+- **Harness 权益**：Standard 与 Pro 套餐附赠独立于 Credits 的 Harness 权益，覆盖联网搜索增强版、图像生成、语音合成、代码解释器等 AgentStudio 工具，支持每月免费额度 + 88 折后付费，**不占用任何 Credits** [原文标题](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)。
 
-> **注意**：文档 2 中“支持的模型内置工具”表格列出的 `web_search` 等工具，属于模型原生能力，调用时消耗 Credits；而文档 1 中“Harness 权益”所列的“联网搜索增强版”“垂类搜索”等是独立服务，调用时消耗 Harness 额度。二者名称相似但归属不同体系、计费路径完全隔离，开发者需严格区分使用场景与凭证类型。
+> **注意**：文档 1 中“决策模型”表格标注 `decision-model-preview` 即将下线，但文档 2 未提及该模型是否纳入 Harness 权益范围；实际调用中 `decision-model-preview` 仍限时免费且不扣 Credits，但其生命周期已明确终止，建议尽快迁移至 `decision-model` 或其他稳定模型。
 
 ## 关键参数
 
-- **API Key 类型**：
-  - 模型调用：必须使用 `sk-sp-xxx` 格式的 [Token](../concepts/token.md) Plan 专属 API Key，否则无法抵扣 Credits；
-  - Harness 工具调用：必须使用 `sk-xxx` 格式的百炼通用 API Key（非 `sk-sp-xxx`），系统据此自动识别并应用 Harness 权益 [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)。
-- **模型参数兼容性**：`auto` 模型不支持 `tool_choice`、`thinking.budget_tokens`（Anthropic 兼容）和 `thinking_budget`（OpenAI 兼容）参数 [个人版订阅与权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md)。
-- **地域约束**：所有调用必须指定 `region: cn-beijing`，其他地域不生效。
+| 参数 | 说明 | 备注 |
+|------|------|------|
+| `model` | 必填，模型 ID（如 `qwen4-max`、`auto`） | `auto` 自动路由，不支持部分高级参数 |
+| `tool_choice` | 指定工具调用策略 | `auto` 模型不支持此参数 |
+| `thinking_budget` / `thinking.budget_tokens` | Anthropic/OpenAI 兼容推理预算控制 | `auto` 模型不支持 |
+| `api_key` | 必须为 `sk-sp-xxx` 格式 Token Plan 专属密钥 | Harness 工具需使用 `sk-xxx` 百炼通用密钥，二者不可混用 |
 
 ## 使用方式
 
-1. **模型调用**：
-   - 使用 `sk-sp-xxx` Key，调用 `/v1/chat/completions` 或 `/v1/models/{model_id}/infer` 等标准模型接口；
-   - 内置工具（如 `web_search`）通过 `tool_choice` 或 `tools` 字段在请求中声明，自动触发并计入 Credits 消耗。
-
-2. **Harness 工具调用**：
-   - 在控制台 [我的订阅 > Harness 权益](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal) 页签确认可用工具及剩余额度；
-   - 获取 `sk-xxx` 百炼 API Key；
-   - 通过 MCP 协议接入（推荐）或直接 HTTP 调用各工具的 MCP Endpoint（如 `https://dashscope.aliyuncs.com/api/v1/mcps/EnhancedSearch/mcp`），并在请求头中携带 `Authorization: Bearer YOUR_API_KEY` [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)；
-   - CLI/SDK 接入示例（如 `opencode mcp add`、`claude mcp add`）见原始文档对应章节。
+- **模型调用**：使用 `sk-sp-xxx` API Key，通过百炼标准 `/v1/chat/completions` 等接口发起请求，Credits 自动抵扣。
+- **Harness 工具调用**：使用 `sk-xxx` 百炼通用 API Key，通过 MCP 协议调用各工具的 HTTP Streamable 服务端点（如 `https://dashscope.aliyuncs.com/api/v1/mcps/EnhancedSearch/mcp`），消耗独立权益额度 [原文标题](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)。
+- **接入流程**：
+  1. 控制台「我的订阅」→「Harness 权益」页签查看可用工具；
+  2. 点击工具卡片获取 MCP URL 和配置说明；
+  3. 按客户端（Qwen Code / Claude Code / Codex / OpenCode）要求注入 MCP 配置及 `DASHSCOPE_API_KEY` 环境变量。
 
 ## 限制和注意事项
 
-- **档位限制**：Harness 权益仅 Standard 与 Pro 套餐包含；Lite 与 Essential 套餐**不提供任何 Harness 免费额度或折扣**，且团队版不支持该权益。
+- **地域限制**：Token Plan 个人版仅支持华北2（北京）地域，跨地域调用将失败。
+- **退订与降配**：个人版不支持退订或降配；如需更换低档位，须等待当前订阅到期后重新购买。
 - **额度规则**：
-  - 每月免费额度按订阅周期发放，**不结转**；
-  - 升配时剩余额度按公式折算（`剩余 = (原总−已用) + (新总−原总)×剩余天数÷30`，向上取整），具体以控制台为准 [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)。
-- **凭证隔离**：`sk-sp-xxx` 与 `sk-xxx` **不可混用**——前者调用模型（Credits），后者调用 Harness 工具（权益/折扣），混用将导致调用失败或计费错误。
-- **地域与退订**：仅支持华北2（北京）；个人版**不支持自助退订或降配**，到期后 API Key 失效，续购后自动恢复。
-- **用量包无效范围**：用量包（100元/20,000 Credits）**仅补充模型 Credits**，对 Harness 服务的超额调用无任何抵扣作用 [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)。
+  - 月度 Credits 额度按自然月重置，未用完不结转；
+  - 用量包（100 元/个/月，含 20,000 Credits）需在有效订阅下购买，最多持有 5 个，有效期 1 个月，过期作废；
+  - Harness 免费额度同样按月发放、不结转，超出后按 88 折后付费。
+- **密钥隔离**：
+  - `sk-sp-xxx`：仅用于模型调用，抵扣 Credits；
+  - `sk-xxx`：仅用于 Harness 工具调用，触发权益额度与折扣；
+  > **注意**：混用密钥将导致调用失败或计费异常——例如用 `sk-sp-xxx` 调 Harness 服务会返回 401，用 `sk-xxx` 调模型接口将无法匹配 Token Plan 订阅，按公有云目录价计费。
+
+- **升级处理**：
+  - 套餐升级不重置周期，补差价并按剩余天数折算新增 Credits；
+  - Harness 权益剩余额度按公式 `（原档位总次数 − 已用次数）+（新档位总次数 − 原档位总次数）× 剩余天数 ÷ 30` 补偿，向上取整。
 
 ## 来源文档
 
-- [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)
 - [个人版订阅与权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md)
+- [Harness 权益](../../raw/token-plan-user-guide/token-plan-personal/token-plan-harness-benefits.md)
 
 

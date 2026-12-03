@@ -2,13 +2,23 @@
 
 快速了解 Evolution 的各种功能
 
-按当前任务选择观测、评测或优化，它们可以独立使用，不要求依次完成三个阶段。
+按当前任务选择自进化、观测、评测或优化，它们可以独立使用，不要求按固定顺序完成。
 
 <a id="选择要体验的能力"></a>
 
 ## 选择要体验的能力
 
 [
+
+**体验智能体自进化**
+
+从预设场景开始，或关联百炼智能体应用，按周期持续优化。
+
+
+
+
+
+](#h-agenteval-qs-self-evolution)[
 
 **观测执行过程**
 
@@ -50,6 +60,20 @@
 2.  使用阿里云账号登录。
 3.  如尚未注册阿里云账号，先注册并完成登录。
 
+<a id="自进化"></a>
+
+<a id="h-agenteval-qs-self-evolution"></a>
+
+## 自进化
+
+Evolution 可以根据智能体应用的调用记录和业务反馈，定位回答中反复出现的问题，生成并验证 Prompt 或 Skill 的改进方案。
+
+1.  从预设场景体验一次智能体进化，或关联自己的百炼智能体应用。
+2.  设置进化目标、优化策略和触发周期。
+3.  查看每轮进化报告，结合验证结果确认是否采纳改动。
+
+更多详细说明，参考[场景体验](../agenteval-self-evolution/agenteval-self-evolution-scenarios.md)与[进化项目](../agenteval-self-evolution/agenteval-self-evolution-projects.md)。
+
 <a id="观测"></a>
 
 <a id="h-agenteval-qs-observation"></a>
@@ -81,7 +105,7 @@ Evolution 为开发者提供全链路执行过程的可视化观测能力，完�
 
 Evolution 为开发者提供系统化的评测能力，能够对应用的输出、Agent 执行轨迹与多模态内容进行评测。可以通过分析实验结果，深入研究异常案例，并进行有针对性的优化。
 
-**最小准备**：准备输入样本与期望结果、对应评测集和评分维度。评测集必须[发布后再使用](../../../../_short/agenteval-evaluation-set-946c810bda606877.md#h-agenteval-set-publish)，草稿不能用于评测。任务中选择评测集的已发布版本与目标应用；为评估器的所有变量配置映射，变量与评测集字段或应用输出的数据类型须一致，详见[评估器映射](../agenteval-evaluation/agenteval-evaluation-task.md#h-agenteval-task-create-grader)。
+**最小准备**：准备输入样本与期望结果、对应评测集和评分维度。评测集必须[发布后再使用](../../../../_short/agenteval-evaluation-set-946c810bda606877.md#h-agenteval-set-publish)，草稿不能用于评测。任务中选择评测集的已发布版本与目标应用；为评估器的全部变量配置映射，变量与评测集字段或应用输出的数据类型须一致，详见[评估器映射](../agenteval-evaluation/agenteval-evaluation-task.md#h-agenteval-task-create-grader)。
 
 1.  创建和管理评测集，整理输入样本与期望结果。
 2.  创建或选择评估器，配置规则或模型评分维度。

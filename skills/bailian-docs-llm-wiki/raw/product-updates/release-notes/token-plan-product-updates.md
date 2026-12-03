@@ -2,6 +2,20 @@
 
 Token Plan 的功能上线、模型支持、工具接入和计费权益调整记录。
 
+<a id="release-2026-12-02"></a>
+
+<a id="2026-12-02"></a>
+
+### 2026-12-02
+
+新增
+
+<a id="decision-model-上线-token-plan"></a>
+
+#### decision-model 上线 Token Plan
+
+decision-model 已上线 Token Plan，个人版和团队版均支持。模型能力为文本生成、视觉理解，调用消耗 Credits。接入方法参见[接入决策模型](../../token-plan-user-guide/token-plan-best-practice/token-plan-decision-model.md)，模型范围见[个人版](../../token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版](../../token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)。
+
 <a id="release-2026-11-25"></a>
 
 <a id="2026-11-25"></a>

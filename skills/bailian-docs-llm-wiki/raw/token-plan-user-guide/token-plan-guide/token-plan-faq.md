@@ -54,7 +54,7 @@ Token Plan 的版本选择、购买订阅、退订退款、使用限制和接入
 
 ### Token Plan 支持哪些模型？
 
-支持千问、万相、DeepSeek、月之暗面、智谱 AI、MiniMax、HappyHorse 等模型，个人版和团队版的模型范围不同。完整列表见[个人版](../token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版](../token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)支持的模型。
+支持千问、万相、DeepSeek、月之暗面、智谱 AI、MiniMax、HappyHorse、决策模型等模型，个人版和团队版的模型范围不同。完整列表见[个人版](../token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版](../token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)支持的模型。
 
 <a id="支持-cursor-claude-code-cline-等第三方工具吗"></a>
 
@@ -63,6 +63,26 @@ Token Plan 的版本选择、购买订阅、退订退款、使用限制和接入
 ### 支持 Cursor、Claude Code、Cline 等第三方工具吗？
 
 支持。Token Plan 兼容 OpenAI 和 Anthropic 协议，任何支持自定义 Base URL 和 API Key 的工具均可接入。配置方法见[快速开始](token-plan-overview.md)。
+
+<a id="token-plan-个人版使用的模型可以设置推理等级或思考等级吗"></a>
+
+<a id="tpf-h-thinking-effort"></a>
+
+### Token Plan 个人版使用的模型可以设置推理等级或思考等级吗
+
+Token Plan 个人版本身不提供统一的"推理等级"开关，是否可设置取决于具体模型和客户端。
+
+**1\. 支持思考模式的模型** qwen4-max、qwen3.8-max、qwen3.8-flash、qwen3.7-max、qwen3.7-plus 等属于混合思考模型，可通过 API 参数控制：
+
+-   `enable_thinking`：开启或关闭思考。
+-   `reasoning_effort`：调整推理力度。以 qwen4-max 为例：`minimal`/`low` 对应 `low`，`medium`/`high` 对应 `high`，`xhigh`/`max` 对应 `xhigh`，`none` 关闭思考。
+-   `thinking_budget`：限制思考长度，范围 1–262144。
+
+注意：qwen4-max 不能同时设置 `reasoning_effort` 和 `thinking_budget`。
+
+**2\. auto 模型** `auto` 不支持 `thinking_budget`（OpenAI 兼容）和 `thinking.budget_tokens`（Anthropic 兼容）；需要固定到具体推理模型后再设置。
+
+**3\. 客户端限制** 在 Token Plan 指定的编程或智能体工具中使用时，工具是否暴露"思考等级/推理等级"设置由工具决定；工具没有该选项时，无法从 Token Plan 侧额外开启或调整。
 
 <a id="模型内置工具是什么"></a>
 

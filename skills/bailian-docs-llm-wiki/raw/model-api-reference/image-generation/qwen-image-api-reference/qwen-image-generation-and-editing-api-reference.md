@@ -880,6 +880,20 @@ public class ImageEditExample {
 }
 </code></pre></section></section></td></tr></tbody></table>
 
+<a id="常见问题"></a>
+
+<a id="faq-image-background"></a>
+
+## 常见问题
+
+<a id="qwen-image-3-0-和-2-1-系列的-openai-兼容接口支持-background-参数吗"></a>
+
+### Qwen-Image 3.0 和 2.1 系列的 OpenAI 兼容接口支持 `background` 参数吗？
+
+不支持。
+
+使用 2.1 Pro 或 2.1 Turbo 编辑图像时，可以在提示词中要求透明背景，模型会据此决定是否输出带透明通道的图像。
+
 <a id="错误码"></a>
 
 <a id="OajFO"></a>

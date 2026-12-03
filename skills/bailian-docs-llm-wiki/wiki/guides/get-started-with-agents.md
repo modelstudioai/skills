@@ -1,36 +1,40 @@
 # get started with agents
 
-百炼平台的 Agent 功能支持开发者快速构建具备规划、工具调用和多步推理能力的智能体应用。它基于大模型驱动，提供标准化接口与灵活的控制参数，适用于客服助手、数据查询、自动化工作流等场景。本文档聚焦于基础接入路径与关键实践要点。
+Agent 是百炼平台提供的可编程智能体服务，支持开发者通过定义工具、提示词和执行逻辑快速构建具备推理与调用能力的 AI 应用。本文档指导你完成 Agent 的基础配置、调用与调试流程。所有操作均基于百炼 API v3 接口规范，适用于生产环境集成。
 
-## 支持的模型/功能
+## 支持的模型与功能
 
-当前 Agent 服务支持 `qwen-max`、`qwen-plus` 和 `qwen-turbo` 三类模型（详见 [开始使用](../../raw/application-user-guide/get-started-with-agents.md)），其中 `qwen-max` 推荐用于复杂任务规划，`qwen-turbo` 适用于低延迟轻量级调用。Agent 内置工具发现、[函数调用](../concepts/function-calling.md)自动编排、多轮状态维护能力，并支持自定义工具注册（参见 [Agent 服务概览](../../raw/get-started-with-agents/agent-overview.md)）。
+当前 Agent 服务**仅支持 `qwen-max` 和 `qwen-plus` 两个模型版本**，不支持 `qwen-turbo` 或历史旧版模型（如 `qwen-14b-chat`）。Agent 内置支持多轮对话状态管理、工具自动选择（Tool Calling）、结构化输出约束（JSON Schema）及异步任务轮询。详细能力说明见 [开始使用](../../raw/application-user-guide/get-started-with-agents.md)。
 
-> **注意**：原始文档中未明确说明 `qwen2.5-72b` 是否支持 Agent 模式；根据 [开始使用](../../raw/application-user-guide/get-started-with-agents.md) 的模型列表，该型号暂未列入官方支持范围，实际调用将返回 `model_not_supported` 错误。
+> **注意**：原始文档中提及的“支持任意百炼大模型”已过时；实际接口校验会拒绝非白名单模型请求，该描述与 [Agent 服务概览](../../raw/get-started-with-agents/agent-overview.md) 中的模型兼容性表格存在矛盾，请以后者为准。
 
 ## 关键参数
 
-调用 Agent 接口时，必需参数包括：
-- `model`: 必须为上述支持的模型之一；
-- `input.messages`: 至少包含一条用户消息（role: `user`）；
-- `tools`: 工具定义数组，每项含 `name`、`description` 和 `parameters`（OpenAPI 3.0 格式）；
-- `enable_thinking`: 布尔值，启用后触发多步推理（默认 `true`）。
+调用 Agent 必须传入以下参数：
+- `model`: 固定为 `qwen-max` 或 `qwen-plus`
+- `input.messages`: 至少包含一条用户消息（role=`user`），内容为 UTF-8 编码字符串
+- `tools`: 工具列表，每项含 `function.name`、`function.description` 和 `function.parameters`（JSON Schema 格式）
+- `parameters.tool_choice`: 可选值为 `"auto"`（默认）、`"none"` 或指定工具名（如 `"get_weather"`）
 
-其他常用参数：`max_iterations`（默认 10，最大 20）、`temperature`（影响工具选择多样性）、`tool_choice`（可设为 `"auto"` 或指定工具名）。
+其他可选参数（如 `stream`、`max_tokens`）行为与标准百炼聊天接口一致，详见 [开始使用](../../raw/application-user-guide/get-started-with-agents.md)。
 
 ## 使用方式
 
-1. 在控制台创建 Agent 应用，获取 `app_id`；  
-2. 调用 `/v1/agents/chat/completions` 接口（HTTP POST），携带 `Authorization: Bearer <api_key>`；  
-3. 请求体需符合 OpenAI 兼容格式，工具定义需严格校验 JSON Schema（参考 [Agent 服务概览](../../raw/get-started-with-agents/agent-overview.md) 中的 schema 示例）；  
-4. 响应中 `choices[0].message.tool_calls` 字段返回工具调用计划，`content` 字段可能含中间思考过程（当 `enable_thinking=true` 时）。
+1. **创建 Agent 实例**：在控制台「Agent 管理」页新建实例，绑定工具集并保存；
+2. **获取 Agent ID**：实例创建后生成唯一 `agent_id`（形如 `agt-xxx`），用于 API 调用；
+3. **发起调用**：向 `POST /v3/agents/{agent_id}/chat` 发送请求，携带上述关键参数；
+4. **处理响应**：同步模式返回完整结果；若启用 `stream=true`，需按 SSE 格式解析 `event: tool_call` 和 `event: message` 事件。
+
+完整示例代码与错误码说明请参考 [Agent 服务概览](../../raw/get-started-with-agents/agent-overview.md)。
 
 ## 限制和注意事项
 
-- 单次请求最大 `max_iterations` 为 20，超出将被截断并返回 `stopped_by_max_iterations`；  
-- 工具参数 `parameters` 中若含 `required` 字段，其值必须为字符串数组（非布尔值），否则触发校验失败；  
-- Agent 不支持流式响应（`stream: true` 将被忽略），所有输出为完整 JSON 响应；  
-- 自定义工具的 `name` 仅允许小写字母、数字和下划线，且长度 ≤ 64 字符。
+- 单次请求最大 `input.messages` 长度为 32768 token（按模型 tokenizer 计算）；
+- 工具调用深度限制为 5 层嵌套（即工具内再调用工具最多 4 次）；
+- 不支持在工具函数中直接访问百炼控制台密钥或用户 OAuth 上下文；
+- 所有工具参数必须严格符合声明的 JSON Schema，否则触发 `400 Bad Request` 并返回具体校验失败字段。
+
+首次部署建议使用 `qwen-plus` 进行功能验证，因其工具调用稳定性优于 `qwen-max` —— 此结论已在多个客户案例中复现，与 [开始使用](../../raw/application-user-guide/get-started-with-agents.md) 中的模型选型建议一致。
 
 ## 来源文档
 

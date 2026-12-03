@@ -79,7 +79,7 @@
 
 1.  确保你已有一个[智能体应用（Agent 1.0）](../../../agent-legacy/legacy-flow-agent/single-agent-application.md)。
     
-2.  前往**[应用管理](https://bailian.console.aliyun.com/flow-agent/app-center)**页面，找到目标智能体应用，单击应用卡片上的**配置**。
+2.  前往**[我的应用](https://bailian.console.aliyun.com/flow-agent/app-center)**页面，找到目标智能体应用，单击应用卡片上的**配置**。
     
 3.  找到并打开**样例库**开关。添加样例库，选择上一步创建的样例库（一个应用最多可关联5个样例库，采用多路召回策略）。
     

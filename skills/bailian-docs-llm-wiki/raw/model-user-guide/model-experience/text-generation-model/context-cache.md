@@ -6,7 +6,7 @@
 
 为满足不同场景的需求，上下文缓存提供两种工作模式，可以根据对便捷性、确定性及成本的需求进行选择：
 
--   [显式缓存](context-cache.md#825f201c5fy6o)：需要**主动开启**的缓存模式。需要主动为指定内容创建缓存，以在有效期（5分钟）内实现确定性命中。除了输入 Token 计费，用于创建缓存的 Token 通常按输入 Token 标准单价的 125% 计费，后续命中通常仅需支付 10% 的费用，具体价格见[如何计费](context-cache.md#904e3da8aatwp)。 `qwen4-max` 的显式缓存用法请参见 [显式缓存（Qwen4）](explicit-cache-qwen4.md)。
+-   [显式缓存](context-cache.md#825f201c5fy6o)：需要**主动开启**的缓存模式。需要主动为指定内容创建缓存，以在有效期（默认 5 分钟）内实现确定性命中。除了输入 Token 计费，用于创建缓存的 Token 通常按输入 Token 标准单价的 125% 计费，后续命中通常仅需支付 10% 的费用，具体价格见[如何计费](context-cache.md#904e3da8aatwp)。 `qwen4-max` 的显式缓存用法请参见 [显式缓存](explicit-cache-qwen4.md)。
 -   [隐式缓存](context-cache.md#2317ea09cfxok)：此为自动模式，无需额外配置，且无法关闭，适合追求便捷的通用场景。系统会**自动识别**请求内容的**公共前缀**并进行缓存，但缓存**命中率不确定**。对命中缓存的部分，通常按输入 Token 标准单价的 20% 计费，具体价格见[如何计费](context-cache.md#7768a4362ailr)。
 
 | 项目 | 显式缓存 | 隐式缓存 |
@@ -15,7 +15,7 @@
 | 用于创建缓存Token计费 | 通常为输入 Token 单价的125% | 输入 Token 单价的100% |
 | 命中缓存的输入 Token 计费 | 通常为输入 Token 单价的10%（[详见计费说明](context-cache.md#904e3da8aatwp)） | 通常为输入 Token 单价的20%（[详见计费说明](context-cache.md#7768a4362ailr)） |
 | 缓存最少 Token 数 | 1024 | 1024 |
-| 缓存有效期 | 5分钟（命中后重置） | 不确定，系统会定期清理长期未使用的缓存数据 |
+| 缓存有效期 | 默认 5 分钟（命中后重置）；kimi-k3.1-pro、kimi-k3 可选 1 小时 | 不确定，系统会定期清理长期未使用的缓存数据 |
 
 两者的最小 Token 数虽然相同，但含义不同：显式缓存由用户主动创建和管理；隐式缓存由系统自动创建和管理，达到 1,024 Token 仅代表具备命中条件，不保证实际命中。
 
@@ -117,7 +117,7 @@
 
 千问 Doc：qwen-doc-turbo
 
-Kimi：kimi-k3.1-pro、kimi-k2.6、kimi-k2.5、kimi-k2.7-code
+Kimi：kimi-k3.1-pro、kimi-k3、kimi-k2.6、kimi-k2.5、kimi-k2.7-code
 
 GLM：glm-5.1
 
@@ -133,6 +133,7 @@ GLM：glm-5.1
     -   千问 Max: qwen4-max、qwen3.8-max、qwen3.7-max
     -   千问 Plus: qwen3.7-plus
     -   千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.6-flash
+    -   Kimi：kimi-k3
 -   **全球服务部署范围：**
     
     千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20、qwen3.7-max-2026-06-08
@@ -145,7 +146,7 @@ GLM：glm-5.1
     
     千问 VL：qwen3-vl-plus
     
-    Kimi：kimi-k3.1-pro、kimi-k2.5、kimi-k2.7-code
+    Kimi：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
     
     GLM：glm-5.1
     
@@ -170,7 +171,7 @@ GLM：glm-5.1
 
 千问 VL：qwen3-vl-plus
 
-Kimi：kimi-k3.1-pro
+Kimi：kimi-k3.1-pro、kimi-k3
 
 <a id="德国-法兰克福"></a>
 
@@ -192,7 +193,7 @@ Kimi：kimi-k3.1-pro
     
     千问 Coder：qwen3-coder-flash
     
-    Kimi：kimi-k3.1-pro、kimi-k2.5、kimi-k2.7-code
+    Kimi：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
     
     GLM：glm-5.1
     
@@ -225,7 +226,7 @@ Kimi：kimi-k3.1-pro
     
     千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen3.6-flash
     
-    Kimi：kimi-k3.1-pro、kimi-k2.5、kimi-k2.7-code
+    Kimi：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
     
     GLM：glm-5.1
     
@@ -566,6 +567,26 @@ print(f"第二次请求命中缓存 Token：{second_completion.usage.cache_read_
 
 在请求中最多可设置四个缓存标记，为提示词的不同部分分别创建缓存块，从而提升命中率并实现精细控制。
 
+<a id="设置缓存有效期-ttl"></a>
+
+<a id="explicit-cache-ttl"></a>
+
+### 设置缓存有效期（TTL）
+
+显式缓存默认有效期为 5 分钟，命中后重置。kimi-k3.1-pro、kimi-k3 支持将有效期设置为 5 分钟（`5m`）或 1 小时（`1h`），默认为 `5m`。在 `cache_control` 标记中添加 `ttl` 字段即可设置：
+
+<a id="code-block-6"></a>
+
+```json
+{
+  "type": "text",
+  "text": "<指定的提示词>",
+  "cache_control": {"type": "ephemeral", "ttl": "1h"}
+}
+```
+
+未设置 `ttl` 时默认为 `5m`。缓存在有效期内被命中时，按本次请求的 TTL 续期。kimi-k3.1-pro、kimi-k3 不同 TTL 的计费比例见[如何计费](context-cache.md#904e3da8aatwp)中的例外说明。
+
 <a id="如何计费"></a>
 
 <a id="904e3da8aatwp"></a>
@@ -591,7 +612,7 @@ print(f"第二次请求命中缓存 Token：{second_completion.usage.cache_read_
     -   qwen4-max：显式缓存创建和命中价格不适用上述通用比例。 具体价格请参见百炼控制台。
     -   qwen3.8-max、qwen3.8-max-0902、qwen3.8-2.4t-a95b：创建缓存按标准输入单价的 125% 计费，但命中缓存的价格不是标准输入单价的 10%。
     -   qwen3.8-flash：**创建缓存的价格不是标准输入单价的 125%**，命中缓存的价格也不是标准输入单价的 10%，且不同地域的比例不同。
-    -   kimi-k3.1-pro：缓存有效期可选 5min 或 1h。命中缓存按标准输入单价的 10% 计费；创建缓存 5min 按标准输入单价的 100% 计费，1h 按 200% 计费。
+    -   kimi-k3.1-pro、kimi-k3：缓存有效期可选 5min 或 1h。命中缓存按标准输入单价的 10% 计费；创建缓存 5min 按标准输入单价的 100% 计费，1h 按 200% 计费。
 
 <a id="可缓存内容"></a>
 
@@ -618,7 +639,7 @@ print(f"第二次请求命中缓存 Token：{second_completion.usage.cache_read_
 
 以系统消息为例，需将 `content` 字段改为数组形式，并添加 `cache_control` 字段：
 
-<a id="code-block-6"></a>
+<a id="code-block-7"></a>
 
 ```json
 {
@@ -647,7 +668,7 @@ print(f"第二次请求命中缓存 Token：{second_completion.usage.cache_read_
     
 -   缓存采用从后向前的前缀匹配策略，系统会自动检查最近的 20 个 content 块。若待匹配内容与带有 `cache_control` 标记的消息之间间隔超过 20 个 content 块，则无法命中缓存。
     
--   仅支持将 `type` 设置为 `ephemeral`，有效期为 5 分钟。
+-   仅支持将 `type` 设置为 `ephemeral`。缓存默认有效期为 5 分钟；kimi-k3.1-pro、kimi-k3 可通过 `ttl` 字段设置为 5 分钟（`5m`）或 1 小时（`1h`），详见[设置缓存有效期（TTL）](context-cache.md#explicit-cache-ttl)。
     
 -   单次请求最多可添加 4 个缓存标记。
     
@@ -680,7 +701,7 @@ print(f"第二次请求命中缓存 Token：{second_completion.usage.cache_read_
 
 每个工具结果单独一条 `tool` 消息，多条消息分别占据独立的 `content` 块位置：
 
-<a id="code-block-7"></a>
+<a id="code-block-8"></a>
 
 ```python
 # 并行工具调用后，逐条回传结果（不推荐）
@@ -708,7 +729,7 @@ messages.extend([
 
 将所有工具结果合并为一条消息 + 多个 `content` 块，并在最后一个 `content` 块添加 `cache_control` 标记：
 
-<a id="code-block-8"></a>
+<a id="code-block-9"></a>
 
 ```python
 # 并行工具调用后，合并回传结果（推荐）
@@ -746,7 +767,7 @@ messages.append({
 
 针对长文本的不同提问
 
-<a id="code-block-9"></a>
+<a id="code-block-10"></a>
 
 ```python
 from openai import OpenAI
@@ -806,7 +827,7 @@ print(f"第二次请求未命中也未创建缓存的 Token：{second_completion
 
 此示例缓存代码仓库内容作为前缀。后续针对该仓库进行不同提问。
 
-<a id="code-block-10"></a>
+<a id="code-block-11"></a>
 
 ```text
 第一次请求创建缓存 Token：1605
@@ -828,7 +849,7 @@ Function Calling 时缓存工具列表
 
 以下为完整流程：第一次请求创建缓存，第二次请求命中缓存。
 
-<a id="code-block-11"></a>
+<a id="code-block-12"></a>
 
 ```python
 from openai import OpenAI
@@ -979,7 +1000,7 @@ print(f"模型选择了工具: {[t.function.name for t in second_completion.choi
 
 运行代码得到类似如下输出：
 
-<a id="code-block-12"></a>
+<a id="code-block-13"></a>
 
 ```text
 === 第一次请求（创建缓存）===
@@ -1001,7 +1022,7 @@ print(f"模型选择了工具: {[t.function.name for t in second_completion.choi
 
 在日常聊天的多轮对话场景，可将每一次请求的 messages 数组中最后一个 content 添加缓存标记。从第二轮对话开始，每次请求都将命中并刷新前一轮对话创建的缓存块，且创建新的缓存块。
 
-<a id="code-block-13"></a>
+<a id="code-block-14"></a>
 
 ```python
 from openai import OpenAI
@@ -1073,7 +1094,7 @@ while True:
     -   Kimi（阿里云百炼部署）：kimi-k3.1-pro、kimi-k3.1-pro-prime、kimi-k3、kimi-k2.7-code、kimi-k2.6、kimi-k2.5
     -   Kimi（月之暗面部署）：kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed、kimi/kimi-k3、kimi/kimi-k2.8-preview、kimi/kimi-k2.7-code-highspeed、kimi/kimi-k2.7-code、kimi/kimi-k2.6
     -   GLM（阿里云百炼部署）：glm-5.3、glm-5.3-prime、glm-5.2、glm-5.2-fast-preview、glm-5.1、glm-5
-    -   GLM（智谱部署）：ZHIPU/GLM-5.3-FlashX、ZHIPU/GLM-5.3-Flash、ZHIPU/GLM-5.3、ZHIPU/GLM-5.2、ZHIPU/GLM-5.1、ZHIPU/GLM-5
+    -   GLM（智谱部署）：ZHIPU/GLM-5.4、ZHIPU/GLM-5.3-FlashX、ZHIPU/GLM-5.3-Flash、ZHIPU/GLM-5.3、ZHIPU/GLM-5.2、ZHIPU/GLM-5.1、ZHIPU/GLM-5
     -   MiniMax（阿里云百炼部署）：MiniMax-M2.5
     -   MiniMax（稀宇科技部署）：MiniMax/MiniMax-M3.1-Flash、MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1
     -   MiMo（小米部署）：xiaomi/mimo-v2.6-pro-ultraspeed、xiaomi/mimo-v2.5-pro
@@ -1228,7 +1249,7 @@ while True:
         
     -   GLM（阿里云百炼部署）：glm-5.3、glm-5.2
         
-    -   KIMI（阿里云百炼部署）：kimi-k3.1-pro、kimi-k3、kimi-k2.7-code
+    -   KIMI（阿里云百炼部署）：kimi-k3.1-pro、kimi-k2.7-code
         
 -   **中国香港服务部署范围：**
     -   文本生成模型
@@ -1297,7 +1318,7 @@ while True:
 -   Kimi（月之暗面部署）：kimi/kimi-k3.1-pro、kimi/kimi-k3 为 **10%**；kimi/kimi-k3.1-pro-highspeed 为 **5%**；kimi/kimi-k2.6 为 **16.9%**；kimi/kimi-k2.8-preview 为 **26.15%**
 -   GLM（阿里云百炼部署）：`cached_token` 单价比例因地域而异，具体价格请参见百炼控制台。glm-5.3、glm-5.3-prime、glm-5.2、glm-5.2-fast-preview 在新加坡以及美国（弗吉尼亚）的美国服务部署范围下为 **20%**，在其他地域为 **25%**；glm-5.1 在新加坡为 **18.57%**，在其他地域为 **20%**；glm-5 为 **20%**
 -   MiniMax（稀宇科技部署）：MiniMax/MiniMax-M3.1-Flash、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1 为 **10%**，MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7 为 **20%**
--   GLM（智谱部署）：ZHIPU/GLM-5.3、ZHIPU/GLM-5.2、ZHIPU/GLM-5.1、ZHIPU/GLM-5 均为 **25%**；ZHIPU/GLM-5.3-Flash 为 **28.75%**；ZHIPU/GLM-5.3-FlashX 为 **28.5%**
+-   GLM（智谱部署）：ZHIPU/GLM-5.4、ZHIPU/GLM-5.3、ZHIPU/GLM-5.2、ZHIPU/GLM-5.1、ZHIPU/GLM-5 均为 **25%**；ZHIPU/GLM-5.3-Flash 为 **28.75%**；ZHIPU/GLM-5.3-FlashX 为 **28.5%**
 -   Stepfun（阶跃星辰部署）：stepfun/step-5 为 **10%**；stepfun/step-5-preview 为 **5%**
 -   Ling（蚂蚁数科部署）：antdigital/Ling-3.1-flash 为 **20%**
 -   Xing（星辰大模型部署）：Xing/Xing4.1-Preview 为 **2%**
@@ -1339,7 +1360,7 @@ while True:
 
 当您使用 OpenAI 兼容的方式调用模型并触发了隐式缓存后，可以得到如下的返回结果，在`usage.prompt_tokens_details['cached_tokens']`可以查看命中缓存的 Token 数（该数值为`usage.prompt_tokens`的一部分）。
 
-<a id="code-block-14"></a>
+<a id="code-block-15"></a>
 
 ```json
 {
@@ -1378,7 +1399,7 @@ while True:
 
 当您通过 HTTP 方式调用模型并触发了隐式缓存后，可以得到如下的返回结果（HTTP 接口返回），在`usage.prompt_tokens_details['cached_tokens']`可以查看命中缓存的 Token 数（该数值是 `usage.input_tokens` 的一部分）。通过 DashScope Python SDK 2.0 调用时，返回的是扁平化后的响应对象，同样在 `response.usage.prompt_tokens_details['cached_tokens']` 查看命中缓存的 Token 数。
 
-<a id="code-block-15"></a>
+<a id="code-block-16"></a>
 
 ```json
 {
@@ -1415,7 +1436,7 @@ while True:
 
 当您使用 Anthropic 兼容的方式调用模型并触发了隐式缓存后，命中缓存的 Token 数通过 `usage.cache_read_input_tokens` 查看（该数值不计入 `usage.input_tokens`，而是单独报告）。
 
-<a id="code-block-16"></a>
+<a id="code-block-17"></a>
 
 ```json
 {
@@ -1455,7 +1476,7 @@ while True:
 
 当您使用 OpenAI 兼容的方式调用模型并触发了隐式缓存后，可以得到如下的返回结果，在`usage.prompt_tokens_details['cached_tokens']`可以查看命中缓存的 Token 数（该 Token 数是`usage.prompt_tokens`的一部分）。
 
-<a id="code-block-17"></a>
+<a id="code-block-18"></a>
 
 ```json
 {
@@ -1509,7 +1530,7 @@ while True:
 
 > 目前使用`usage.cached_tokens`的模型，后续将升级至`usage.prompt_tokens_details['cached_tokens']`。
 
-<a id="code-block-18"></a>
+<a id="code-block-19"></a>
 
 ```json
 {
@@ -1558,7 +1579,7 @@ while True:
 
 当您使用 Anthropic兼容的方式调用视觉理解模型并触发了隐式缓存后，命中缓存的 Token 数会体现在 `usage.cache_read_input_tokens` 字段中（与文本生成模型一致）。
 
-<a id="code-block-19"></a>
+<a id="code-block-20"></a>
 
 ```json
 {
@@ -1596,7 +1617,7 @@ while True:
     
     **第一次请求的消息数组**
 
-<a id="code-block-20"></a>
+<a id="code-block-21"></a>
 
 ```python
 messages = [{"role": "system","content": "你是一个语文老师，你可以帮助学生进行阅读理解。"},
@@ -1605,7 +1626,7 @@ messages = [{"role": "system","content": "你是一个语文老师，你可以�
 
 **之后请求的消息数组**
 
-<a id="code-block-21"></a>
+<a id="code-block-22"></a>
 
 ```python
 messages = [{"role": "system","content": "你是一个语文老师，你可以帮助学生进行阅读理解。"},
@@ -1620,7 +1641,7 @@ messages = [{"role": "system","content": "你是一个语文老师，你可以�
 
 **第一轮对话的消息数组**
 
-<a id="code-block-22"></a>
+<a id="code-block-23"></a>
 
 ```python
 messages=[{"role": "system","content": "You are a helpful assistant."},
@@ -1629,7 +1650,7 @@ messages=[{"role": "system","content": "You are a helpful assistant."},
 
 **第二轮对话的消息数组**
 
-<a id="code-block-23"></a>
+<a id="code-block-24"></a>
 
 ```python
 messages=[{"role": "system","content": "You are a helpful assistant."},
@@ -1644,7 +1665,7 @@ messages=[{"role": "system","content": "You are a helpful assistant."},
 
 以让大模型扮演营销专家为例，System prompt包含有大量文本信息，以下是两次请求的消息示例：
 
-<a id="code-block-24"></a>
+<a id="code-block-25"></a>
 
 ```python
 system_prompt = """你是一位经验丰富的营销专家。请针对不同产品提供详细的营销建议，格式如下：
@@ -1676,7 +1697,7 @@ messages_2=[
 
 在视频理解场景中，如果对同一个视频提问多次，将`video`放在`text`前会提高命中缓存的概率；如果对不同的视频提问相同的问题，则将`text`放在`video`前面，会提高命中缓存的概率。以下是对同一个视频请求两次的消息示例：
 
-<a id="code-block-25"></a>
+<a id="code-block-26"></a>
 
 ````python
 # 第一次请求的user message 提问这段视频的内容
@@ -1716,7 +1737,7 @@ messages2 = [
 
 A：上下文缓存的有效期取决于缓存类型：
 
--   **显式缓存**：有效期为 5 分钟，且每次命中后会重新计时 5 分钟；若超过 5 分钟未被命中，系统将自动清理该缓存块。
+-   **显式缓存**：默认有效期为 5 分钟，且每次命中后会重新计时 5 分钟；若超过 5 分钟未被命中，系统将自动清理该缓存块。kimi-k3.1-pro、kimi-k3 可将有效期设置为 1 小时，详见[设置缓存有效期（TTL）](context-cache.md#explicit-cache-ttl)。
 -   **隐式缓存**：由系统自动管理，无固定有效期，系统会定期清理长期未使用的缓存数据。
 
 > **说明**

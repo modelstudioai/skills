@@ -1,6 +1,6 @@
 # 百炼模型市场索引
 
-> 自动生成 · 共 129 个模型家族 · 345 个主干模型 · 更新于 2026-12-01
+> 自动生成 · 共 128 个模型家族 · 345 个主干模型 · 更新于 2026-12-03
 
 **机器查询走结构化文件**：
 
@@ -86,7 +86,7 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [意图分类模型](groups/tongyi-intent-detect-v3.json) — 意图识别和槽位填充是对话系统中的基础任务。本模型实现了一个基于 API的意图（intent）和槽位参数（slots）联合预测。在一次模型输出中，同时完成多个指令API的返回和槽位参数的填充。返回的结果…
   - 模型：`tongyi-intent-detect-v3`
 - [智谱GLM系列文本模型](groups/zhipu-models-market-place.json) — 由智谱提供的GLM系列文本模型API服务
-  - 模型：`ZHIPU/GLM-5`, `ZHIPU/GLM-5.1`, `ZHIPU/GLM-5.2`, `ZHIPU/GLM-5.3`, `ZHIPU/GLM-5.3-Flash`, `ZHIPU/GLM-5.3-FlashX`
+  - 模型：`ZHIPU/GLM-5`, `ZHIPU/GLM-5.1`, `ZHIPU/GLM-5.2`, `ZHIPU/GLM-5.3`, `ZHIPU/GLM-5.3-Flash`, `ZHIPU/GLM-5.3-FlashX`, `ZHIPU/GLM-5.4`
 
 ## 视频生成 `VG` — 17 个家族
 
@@ -231,19 +231,6 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [大模型声音复刻及声音设计](groups/voice-enrollment.json) — 大模型声音复刻服务依托先进的大模型技术进行特征提取，无需训练过程就可以完成声音的复刻。仅需提供极短的音频，即可迅速生成高度相似且听感自然的定制声音。 大模型声音设计使用FunAudioGen-VD模型…
   - 模型：`voice-enrollment`
 
-## 实时语音识别 `Realtime-ASR` — 5 个家族
-
-- [Fun-ASR实时语音识别](groups/fun-asr-realtime.json) — 通义实验室新一代端到端语音识别大模型的实时版，基于领先的自研语音技术，具备卓越的上下文感知和高精度语音转写能力。基于端到端架构，Fun-ASR 集成了创新的 RAG 技术，支持大规模热词自定义、敏感/…
-  - 模型：`fun-asr-flash-8k-realtime`, `fun-asr-realtime`
-- [Paraformer实时语音识别-8k-v2](groups/paraformer-realtime-8k-v2.json) — 推荐使用 Paraformer最新实时语音识别模型，支持多个语种自由切换的视频直播、会议等实时场景的语音识别。可以通过language_hints参数选择语种获得更准确的识别效果。支持8kHz电话客服…
-  - 模型：`paraformer-realtime-8k-v2`
-- [Paraformer实时语音识别-v2](groups/paraformer-realtime-v2.json) — 推荐使用 Paraformer最新实时语音识别模型，支持多个语种自由切换的视频直播、会议等实时场景的语音识别。可以通过language_hints参数选择语种获得更准确的识别效果。支持任意采样率。 支…
-  - 模型：`paraformer-realtime-v2`
-- [Qwen3-ASR-Flash-Realtime](groups/qwen3-asr-flash-realtime.json) — Qwen3-ASR-Flash的实时版，一款基于大语言模型的高精度、高智能、高鲁棒性的多语种语音识别模型。依托强大的基座模型、海量的文本与多模态数据、千万小时音频数据，Qwen3-ASR-Flash实…
-  - 模型：`qwen3-asr-flash-realtime`
-- [Qwen3-LiveTranslate-Flash](groups/qwen3-livetranslate-flash.json) — Qwen3-LiveTranslate-Flash，一款高精度、高响应、高鲁棒性的多语言实时音视频同传大模型。依托Qwen3-Omni强大的基座能力、海量多模态数据、跨语言跨模态对齐和视觉增强等技术，…
-  - 模型：`qwen3-livetranslate-flash`
-
 ## 视觉理解 `VU` — 5 个家族
 
 - [GUI-Plus](groups/gui-plus.json) — GUI系列图形界面交互基础模型，针对手机端与电脑端图形界面理解与交互任务，性能优于开源版同类GUI模型。全面升级跨平台界面理解与多步任务规划，支持跨应用复杂任务；具备精细化动作执行与多角色多智能体协作…
@@ -269,6 +256,17 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
   - 模型：`qwen3.5-omni-plus`
 - [Qwen3.8-Omni-Flash](groups/qwen3.8-omni-flash.json) — Qwen3.8-Omni-Flash 是面向多模态理解与实时交互的新一代全模态模型，支持文本、图像、音频和视频输入。模型具备百万级上下文窗口，支持深度思考、流式输出及 OpenAI 兼容接口。离线模式…
   - 模型：`qwen3.8-omni-flash`
+
+## 实时语音识别 `Realtime-ASR` — 4 个家族
+
+- [Fun-ASR实时语音识别](groups/fun-asr-realtime.json) — 通义实验室新一代端到端语音识别大模型的实时版，基于领先的自研语音技术，具备卓越的上下文感知和高精度语音转写能力。基于端到端架构，Fun-ASR 集成了创新的 RAG 技术，支持大规模热词自定义、敏感/…
+  - 模型：`fun-asr-flash-8k-realtime`, `fun-asr-realtime`
+- [Paraformer实时语音识别-8k-v2](groups/paraformer-realtime-8k-v2.json) — 推荐使用 Paraformer最新实时语音识别模型，支持多个语种自由切换的视频直播、会议等实时场景的语音识别。可以通过language_hints参数选择语种获得更准确的识别效果。支持8kHz电话客服…
+  - 模型：`paraformer-realtime-8k-v2`
+- [Paraformer实时语音识别-v2](groups/paraformer-realtime-v2.json) — 推荐使用 Paraformer最新实时语音识别模型，支持多个语种自由切换的视频直播、会议等实时场景的语音识别。可以通过language_hints参数选择语种获得更准确的识别效果。支持任意采样率。 支…
+  - 模型：`paraformer-realtime-v2`
+- [Qwen3-ASR-Flash-Realtime](groups/qwen3-asr-flash-realtime.json) — Qwen3-ASR-Flash的实时版，一款基于大语言模型的高精度、高智能、高鲁棒性的多语种语音识别模型。依托强大的基座模型、海量的文本与多模态数据、千万小时音频数据，Qwen3-ASR-Flash实…
+  - 模型：`qwen3-asr-flash-realtime`
 
 ## 实时全模态 `Realtime-Omni` — 4 个家族
 

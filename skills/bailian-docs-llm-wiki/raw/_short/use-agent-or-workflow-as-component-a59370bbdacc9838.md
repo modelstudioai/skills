@@ -26,7 +26,7 @@
 
 #### 智能体应用
 
-1.  **创建应用：**前往[应用管理](https://bailian.console.aliyun.com/flow-agent/app-center)，创建一个新的智能体应用。智能体的配置如下：
+1.  **创建应用：**前往[我的应用](https://bailian.console.aliyun.com/flow-agent/app-center)，创建一个新的智能体应用。智能体的配置如下：
     
     | 配置项 | 配置内容 |
     | --- | --- |
@@ -152,7 +152,7 @@
 
 > 如果接入的组件包含需要**业务透传**的参数，您可以在测试时手动填入**入参变量配置**，或者在 API 调用时通过 `biz_param`参数传入。
 
-1.  **接入组件：**前往[应用管理](https://bailian.console.aliyun.com/flow-agent/app-center)，创建一个新的智能体应用。智能体的配置如下：
+1.  **接入组件：**前往[我的应用](https://bailian.console.aliyun.com/flow-agent/app-center)，创建一个新的智能体应用。智能体的配置如下：
     
     | 配置项 | 配置内容 |
     | --- | --- |

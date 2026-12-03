@@ -97,7 +97,7 @@ API Key 疑似泄漏后的排查路径：定位并处置泄漏 Key 止损，查�
 -   **筛选与搜索**：按时间（最长 30 天）、模型、API Key ID、状态、推理类型筛选，或按 Request ID 搜索。
 -   **用途**：确认泄漏窗口内该 Key 的调用是否来自预期行为，例如大量 4xx/5xx、异常的调用节奏、陌生模型的调用记录。
 
-使用方法参见[日志](../model-monitoring/model-telemetry.md#h2-sec-log)。
+使用方法参见[模型日志](../model-monitoring/model-log.md)。
 
 <a id="推理日志"></a>
 
@@ -105,7 +105,7 @@ API Key 疑似泄漏后的排查路径：定位并处置泄漏 Key 止损，查�
 
 ### 推理日志
 
-推理日志包含完整的 Prompt 与 Response 及中间步骤（长度上限 128K），需要事先在**数据投递**中开启并投递到您自有日志服务（SLS，开启涉及云产品授权与日志服务费用），**只对未来数据生效：开启前的历史调用无法追溯，关闭期间产生的日志不补录**。开启方法与地域支持参见[开启推理日志](../model-monitoring/model-telemetry.md#h3-il-enable)。未开启推理日志时，此前的调用只能通过审计日志的字段级信息排查。
+推理日志包含完整的 Prompt 与 Response 及中间步骤（长度上限 128K），需要事先在**日志投递**中开启并投递到您自有日志服务（SLS，开启涉及云产品授权与日志服务费用），**只对未来数据生效：开启前的历史调用无法追溯，关闭期间产生的日志不补录**。开启方法与地域支持参见[开启推理日志](../model-monitoring/model-log.md#h3-il-enable)。未开启推理日志时，此前的调用只能通过审计日志的[字段级信息](../model-monitoring/model-log.md#h3-al-fields)排查。
 
 <a id="溯源边界"></a>
 
@@ -179,7 +179,7 @@ API Key 的创建、删除等生命周期操作统一归集到阿里云操作审
 
 刚开启推理日志，为什么查不到昨天的输入输出？
 
-推理日志只对未来数据生效，历史数据不可追溯。此前的调用只能通过审计日志的字段级信息排查。
+推理日志只对未来数据生效，历史数据不可追溯。此前的调用只能通过审计日志的[字段级信息](../model-monitoring/model-log.md#h3-al-fields)排查。
 
 <a id="accordion-用量页数据和实际调用对不上"></a>
 
@@ -197,7 +197,7 @@ Token 用量与费用约有 10 分钟延迟；且用量页仅统计按 Token 后
 
 能否把日志批量导出做自己的分析？
 
-自有分析需求请通过日志投递到您自有的 SLS 日志库，在日志库中检索与导出，参见[数据投递](../model-monitoring/model-telemetry.md#h2-sec-delivery)。
+自有分析需求请通过日志投递到您自有的 SLS 日志库，在日志库中检索与导出，参见[日志投递](../model-monitoring/model-log.md#h2-sec-delivery)。
 
 <a id="accordion-怎么确认泄漏的是百炼-api-key-还是阿里云-accesskey"></a>
 

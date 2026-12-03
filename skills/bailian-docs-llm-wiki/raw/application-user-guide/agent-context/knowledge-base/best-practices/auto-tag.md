@@ -84,7 +84,7 @@
 
 ### 1\. 创建知识库并导入文档
 
-进入 [**数据接入 → 知识管理**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)，点击**创建**，选择**旗舰版**（自动打标需调大召回数量，旗舰版配额更高），按三步向导操作：
+进入 [**Agent → Knowledge → 知识管理**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)，点击**创建**，选择**旗舰版**（自动打标需调大召回数量，旗舰版配额更高），按三步向导操作：
 
 1.  **基础信息**：填写知识库名称与描述；知识库类型选择**文档搜索**，使用场景选择**基础文档问答**
 2.  **选择数据**：依次配置，选择数据集（默认文件数据集），数据来源选择**上传文件**，配置类目，在**文件上传**区上传样例文档
@@ -106,7 +106,7 @@
 
 标签过滤是仅召回目标文档的手段，因此需先为待打标文档添加一个唯一标签（如 `auto_tag_temp`）：
 
--   **控制台**：进入 [**数据接入 → 知识管理**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)，对上一步创建的知识库点击**查看详情**进入文档列表，对目标文档点击 **更多 → 标签**，在标签管理弹窗中输入 `auto_tag_temp`，回车后确定
+-   **控制台**：进入 [**Agent → Knowledge → 知识管理**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)，对上一步创建的知识库点击**查看详情**进入文档列表，对目标文档点击 **更多 → 标签**，在标签管理弹窗中输入 `auto_tag_temp`，回车后确定
 -   **API**：调用 [`batchUpdateFileTag`](https://help.aliyun.com/zh/model-studio/rag-api-batch-update-tag)，为该文档的 `tags` 写入 `["auto_tag_temp"]`
 
 <a id="3-配置知识问答服务"></a>

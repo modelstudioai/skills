@@ -50,7 +50,7 @@
 
 ### 处理委派任务和函数调用
 
-`session.delegation.type` 填 `client` 时，应用接收并处理任务。填 `responses` 时，百炼调用配置的后台模型。两种模式的操作步骤见[任务委派与工具](https://help.aliyun.com/zh/model-studio/qwen-audio-live-delegation)。
+`session.delegation.type` 填 `client` 时，应用接收并处理任务。填 `responses` 时，百炼调用配置的后台模型。两种模式的操作步骤见[任务委派与工具](../../../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-delegation)。
 
 | 操作 | 请求或事件 | 关联字段或回执 |
 | --- | --- | --- |

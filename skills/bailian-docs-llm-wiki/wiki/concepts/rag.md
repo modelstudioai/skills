@@ -4,42 +4,42 @@
 
 ## 在百炼平台的不同场景中，这个概念如何使用
 
-在百炼平台，RAG 不是可选插件，而是所有智能问答类应用的**默认增强机制**，深度集成于以下核心场景：
+在百炼平台，RAG 不是独立模块，而是贯穿多个能力层的**核心增强机制**，开发者无需自行搭建向量数据库或实现检索逻辑，只需通过统一配置即可启用：
 
-- **网站嵌入式AI助手、微信公众号客服、企业微信/钉钉机器人**：所有 AppFlow 预置模板均基于统一 RAG 架构构建。开发者只需上传文档（PDF/DOCX/TXT/XLSX 等）、创建并发布知识库，再在应用配置页一键关联，即可启用实时检索增强。
-- **旧版智能体（Agent 1.0）**：RAG 是其三大核心能力之一（另两项为 Prompt 工程与插件调用）。检索结果直接拼接进模型输入上下文，占用 token 预算，因此需关注切片策略与上下文长度限制。
-- **多知识库协同**：支持为单个应用配置多个知识库，系统按权重或策略打分后选取 topN 片段，适用于跨业务线、多产品文档等复杂知识管理场景。
-- **向量与[重排序](rerank.md)协同优化**：RAG 流程天然依赖 `vector and sort` 能力链——先用 `qwen3.7-text-embedding` 等模型生成向量完成语义召回，再用 `qwen3.7-text-rerank` 对召回结果进行精细化重排，显著提升 top-1 相关性。
+- **Agent 1.0（旧版 Flow Agent）**：在智能体应用创建流程中，可直接「绑定知识库」——平台自动完成文档切片、向量化（默认调用 `qwen3.7-text-embedding`）、语义检索与结果注入。检索结果以 `<context>...</context>` 标签形式拼入 Prompt，参与最终生成。适用于华北2（北京）地域的轻量级业务助手（如客服问答、产品咨询）。
 
-> ⚠️ 注意：新版智能体（Agent 2.0）当前不兼容 AppFlow 连接流；若需 RAG 增强，请务必使用[旧版控制台](https://bailian-legacy.console.aliyun.com/cn-beijing/?tab=app#/app-center)创建应用。
+- **应用集成场景（网站/微信/企微/钉钉）**：在 AppFlow 连接流配置百炼应用时，可在应用编辑页「关联知识库」或「添加本地知识库」。平台支持 PDF/DOCX/XLSX/PPTX/图片等多格式解析，并对表格类内容做结构化切分（如按行/按表），确保数值、字段关系不丢失。知识检索与生成由百炼服务端全自动串联，前端无感知。
+
+- **自定义 RAG 应用（高级用法）**：若需完全控制检索链路（例如融合自有向量库、多路召回、自定义重排序），可组合调用百炼的底层能力：
+  - 使用 `/api/v1/services/embeddings/text-embedding/...` 接口生成查询向量；
+  - 调用 `/api/v1/services/rerank/text-rerank/...` 对初检结果进行精排（推荐 `qwen3-rerank`）；
+  - 将重排后的 top-K 片段手动拼入 Prompt，再调用 `/api/v1/services/aigc/text-generation/...` 完成生成。
+
+> ✅ 提示：所有场景下，RAG 检索出的内容均计入模型输入 Token，需关注 `maxInputLength` 限制（如 `qwen-plus` 默认 8192）。建议在知识库配置中启用「智能切片」并设置合理 chunk_size（推荐 256–512 字符），避免单次检索返回过长文本导致上下文溢出。
 
 ## 关键参数和配置
 
-RAG 的效果高度依赖以下可调参数，均在百炼控制台「知识库」或「应用配置」页设置：
+| 参数 | 所属场景 | 说明 | 推荐值/注意事项 |
+|------|----------|------|------------------|
+| `knowledgeBaseId` | Agent 1.0 / 应用集成 | 知识库唯一 ID，在控制台「知识库管理」中获取 | 必填；仅支持已发布状态的知识库 |
+| `retrievalTopK` | Agent 1.0 / 应用集成 | 检索返回的最相关片段数 | 默认 3；建议 ≤5，兼顾效果与 Token 开销 |
+| `chunkSize` / `overlap` | 知识库创建时配置 | 文档切片长度（字符数）与相邻切片重叠量 | `chunkSize=384`, `overlap=64` 平衡细粒度与语义完整性 |
+| `instruct`（Rerank） | 自定义 RAG | 排序任务指令，影响相关性判断逻辑 | 如 `"Given a user question about product specs, rank documents by technical accuracy."` |
+| `top_n`（Rerank） | 自定义 RAG | 重排序后返回的最终结果数 | 通常设为 3–10，供后续生成使用 |
 
-| 参数 | 说明 | 推荐值/约束 |
-|------|------|-------------|
-| **相似度阈值（similarity_threshold）** | 控制检索结果准入门槛，低于该值的片段将被过滤 | 默认 `0.4`，建议 `0.35–0.6` 区间调试；过低引入噪声，过高导致漏检 |
-| **返回片段数（top_k）** | 单次检索最多返回的文档片段数量 | 默认 `3`，最大支持 `10`；增加会提升信息覆盖但挤占上下文空间 |
-| **文本切分策略（chunking strategy）** | 决定知识库文档如何分块（按字符、按句子、按标题层级） | 推荐「按语义段落」或「按标题」；技术文档优先用「按标题」，长文用「滑动窗口+重叠」 |
-| **切片长度（chunk_size）与重叠（overlap）** | 影响检索粒度与上下文连贯性 | 常见组合：`chunk_size=512`, `overlap=64`；Qwen 系列模型上下文宽裕时可设至 `1024` |
-| **Rerank 模型选择** | 启用[重排序](rerank.md)可大幅提升 top-1 准确率 | 生产环境强烈推荐 `qwen3.7-text-rerank`（文本）或 `qwen3-vl-rerank`（图文混合） |
+> ⚠️ 注意：  
+> - RAG 功能**强依赖地域**：知识库创建、检索服务调用、Agent 绑定均需在**同一地域**（当前主要支持华北2（北京））；跨地域调用将失败。  
+> - 向量模型默认使用 `qwen3.7-text-embedding`（高精度长上下文），如需更低延迟，可在知识库高级设置中切换为 `qwen3.7-text-embedding-flash`。  
+> - 若启用「本地知识库」（即上传文件直连 RAG），平台仍调用百炼向量服务完成嵌入，无需用户部署 Embedding 模型。
 
-> ✅ 提示：所有参数均可通过 API 动态覆盖（如调用 `/v1/applications/{app_id}/config` 更新 `retrieval_config`），适合 A/B 测试与灰度发布。
+## 面向开发者：一句话实践建议
 
-## 面向开发者，简洁实用
-
-- **快速启用**：控制台 → 「知识库」→「新建」→ 上传文件 →「发布」→ 返回「应用配置」→「关联知识库」→ 保存并发布应用。全程无需写代码。
-- **调试技巧**：开启「引用溯源」功能（默认开启），用户可见回答中每个引用来源；点击「问题反馈」按钮可提交 `RequestId`，帮助技术支持定位检索失败原因。
-- **[Token](token.md) 成本意识**：检索出的文本计入模型输入 token，产生费用。建议监控 `input_tokens` 指标，避免 `top_k` 过高或 `chunk_size` 过大导致成本激增。
-- **冷启动优化**：新知识库首次检索可能不准，建议上传后执行「全量重建索引」（控制台操作），并用典型 query 测试召回质量。
-- **禁止行为**：不要在 Prompt 中硬编码知识内容（如“根据以下产品参数：…”），应交由 RAG 自动注入；否则既浪费 token，又无法享受动态更新与[重排序](rerank.md)优势。
+**优先使用控制台「知识库 + Agent/应用」一体化配置**；仅当需要多源融合、自定义召回策略或调试检索质量时，才拆解调用 `/embeddings` → `/rerank` → `/text-generation` 三步 API。
 
 ## 关联主题页
 
-- [application use cases](../guides/application-use-cases.md)
-- [application support](../guides/application-support.md)
 - [agent legacy](../guides/agent-legacy.md)
+- [application use cases](../guides/application-use-cases.md)
 - [vector and sort](../api/vector-and-sort.md)
 
 

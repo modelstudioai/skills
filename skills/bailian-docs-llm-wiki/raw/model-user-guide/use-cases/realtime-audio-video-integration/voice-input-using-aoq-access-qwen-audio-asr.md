@@ -8,10 +8,11 @@
 
 语音输入法的典型交互流程为：用户点击语音输入按钮后立即开始说话，识别结果实时回显到输入框。客户端核心实现要点如下：
 
-1.  **点击即采集**：用户点击按钮后立即启动音频采集并**缓存** PCM 数据，同时异步申请连接凭证和建立连接。由于连接建立需要一定时间，而用户在此期间已经开始说话，因此需要先缓存再补发。
-2.  **倍速补发追平**：连接成功并收到模型就绪事件后，将缓存的音频以倍速发送给模型，追平后再切换为实时发送。
-3.  **Data 通道传输音频**：qwen-audio-3.1-asr-flash-streaming 采用 Inference 协议（run-task / finish-task）。当前场景需要先缓存音频再倍速补发，因此通过 `sendDataMsg` 接口以 JSON 消息形式传输音频数据。AOQ 服务端已对 JSON 格式的音频消息做了封装，客户端发送 JSON 后服务端自动解析为二进制数据转发给模型。
-4.  **中间结果与最终结果**：模型持续返回识别结果，中间结果（`sentence_end: false`）实时展示，最终结果（`sentence_end: true`）追加到输入框。
+1.  **提前获取建连凭证（推荐）**：语音输入入口可用时（例如输入框获得焦点），异步向 AppServer 获取并缓存完整的 AOQ 建连凭证。此时不启动录音，也不建连。这样可避免用户点击后才开始等待凭证返回。
+2.  **点击即采集并建连**：用户点击按钮后立即采集并缓存 PCM 数据，同时用仍有足够有效期的预取凭证建连。若没有可用凭证，边采集边向 AppServer 获取新凭证。
+3.  **倍速补发追平**：连接成功并收到模型就绪事件后，将缓存的音频以倍速发送给模型，追平后再切换为实时发送。
+4.  **Data 通道传输音频**：qwen-audio-3.1-asr-flash-streaming 采用 Inference 协议（run-task / finish-task）。当前场景需要先缓存音频再倍速补发，因此通过 `sendDataMsg` 接口以 JSON 消息形式传输音频数据。AOQ 服务端已对 JSON 格式的音频消息做了封装，客户端发送 JSON 后服务端自动解析为二进制数据转发给模型。
+5.  **中间结果与最终结果**：模型持续返回识别结果，中间结果（`sentence_end: false`）实时展示，最终结果（`sentence_end: true`）追加到输入框。
 
 <a id="准备工作"></a>
 
@@ -139,7 +140,9 @@
 
 ## AppServer 获取 Token
 
-AppServer 调用百炼分配接口，将 SDK 建连所需的 Token、SID 和 Relay 接入点等信息返回客户端。
+用户点击语音输入按钮前，客户端异步向 AppServer 请求建连凭证。AppServer 调用百炼分配接口，在请求体中设置 `tokenExpiresInSecs`，并将 SDK 建连所需的完整凭证及有效期返回客户端。完整流程请参见[建连鉴权详解](../../../model-api-reference/realtime-api-directory/realtime-api-overview.md#tkauth-auth-detail-title)。
+
+`tokenExpiresInSecs` 取值为 1 至 1800 的整数，单位为秒。客户端须在有效期内完成建连；未设置时，获取凭证后应立即建连。以下示例用 60 秒，60 不是默认值：
 
 <a id="code-block-6"></a>
 
@@ -149,8 +152,10 @@ curl -X POST \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer ${DASHSCOPE_API_KEY}" \
   -H "x-dashscope-rtc-transport: moq" \
-  -d "{\"clientIp\": \"${CLIENT_REAL_IP}\"}"
+  -d "{\"clientIp\": \"${CLIENT_REAL_IP}\", \"tokenExpiresInSecs\": 60}"
 ```
+
+仅当请求设置 `tokenExpiresInSecs` 时，响应才返回同值的 `sidExpiresInSecs`。该字段表示建连凭证的有效期，不是会话时长。客户端用它管理凭证缓存，无需填入 `AoqConnectConfig`。
 
 | 响应字段 | SDK 字段 |
 | --- | --- |
@@ -164,7 +169,9 @@ curl -X POST \
 
 ## 客户端实现流程
 
-![语音输入法客户端实现时序](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f924e.png)
+客户端在点击前获取并缓存凭证。用户点击后，客户端立即采集并缓存音频，同时用预取凭证建连。连接成功后发送 `run-task`，收到 `task-started` 后才发送缓存中的音频。
+
+![语音输入法客户端实现时序](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f9178.png)
 
 以下以 Android 为例，按实现顺序分步说明。其他平台使用相同的接口设计和事件流程。
 
@@ -273,7 +280,7 @@ engine.startAudioCapture(new AoqClientEngine.AoqAudioCaptureConfig());
 
 ### 3\. 配置连接和传输轨道并建立连接
 
-将 AppServer 返回的凭证填入 `AoqConnectConfig`，发布 Audio + Data 轨道，订阅 Data 轨道。Audio 轨道声明是连接所需的，但媒体上行已关闭，实际音频通过 Data 通道传输。
+将预取的有效凭证填入 `AoqConnectConfig`，发布 Audio + Data 轨道，订阅 Data 轨道。Audio 轨道声明是连接所需的，但媒体上行已关闭，实际音频通过 Data 通道传输。
 
 > **说明**
 >
@@ -282,7 +289,7 @@ engine.startAudioCapture(new AoqClientEngine.AoqAudioCaptureConfig());
 <a id="code-block-9"></a>
 
 ```java
-// 从 AppServer 获取凭证后，构建连接配置
+// 使用预取的有效凭证构建连接配置
 AoqClientEngine.AoqConnectConfig config = new AoqClientEngine.AoqConnectConfig();
 config.token = aoqTokenForClient;
 config.sid = sid;
@@ -383,7 +390,7 @@ engine.sendDataMsg(msg);
 }
 ```
 
-以上为事件关键字段示例，其余响应字段可按业务需要读取，具体事件请参考[服务端事件](../../../_short/qwen-audio-asr-streaming-server-events-4757090610f208c7.md)。此时音频缓存通常已经积累了“凭证申请 + AOQ 建连 + 模型任务启动”期间采集到的音频。对带有 `task_id` 的响应核对当前任务 ID；重复的 `task-started` 不应启动第二个发送循环。
+以上为事件关键字段示例，其余响应字段可按业务需要读取，具体事件请参考[服务端事件](../../../_short/qwen-audio-asr-streaming-server-events-4757090610f208c7.md)。此时音频缓存通常已经积累了“AOQ 建连 + 模型任务启动”期间采集到的音频。对带有 `task_id` 的响应核对当前任务 ID；重复的 `task-started` 不应启动第二个发送循环。
 
 **音频数据封装格式：** qwen-audio-3.1-asr-flash-streaming 的 Inference 协议（[客户端事件](../../../_short/qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md)）只定义了 `run-task`、`finish-task` 两种控制事件，音频数据本身不是通过 JSON 事件发送的。但通过 AOQ Data 通道传输时，音频数据需要以 JSON 消息形式发送。为此，AOQ 在 SDK 层面封装了 `input_audio_buffer.append` 事件，用于承载音频数据：
 

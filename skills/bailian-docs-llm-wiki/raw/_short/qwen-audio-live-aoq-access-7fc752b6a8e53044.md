@@ -41,4 +41,4 @@
 
 通过 AOQ 发送上行语音。若通过 WebSocket 发送 `session.input_audio.append`，服务会返回 `audio_requires_aoq_media`。
 
-`aoq` 对象中的 `ws_audio` 默认为 `false`。设为 `true` 后，服务还会通过 WebSocket 发送一份下行音频。业务接入见[任务委派与工具](https://help.aliyun.com/zh/model-studio/qwen-audio-live-delegation)。会话和任务事件见 [客户端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md) 和 [服务端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-server-events.md)。
+`aoq` 对象中的 `ws_audio` 默认为 `false`。设为 `true` 后，服务还会通过 WebSocket 发送一份下行音频。业务接入见[任务委派与工具](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-delegation)。会话和任务事件见 [客户端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md) 和 [服务端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-server-events.md)。

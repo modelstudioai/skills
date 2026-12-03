@@ -6,6 +6,7 @@
 -   [Memory](agent-infrastructure/memory.md)
 -   [联网搜索](agent-infrastructure/web-search.md)
 -   [MCP & Skill](agent-infrastructure/mcp-skill.md)
+-   [Connector](agent-infrastructure/connector.md)
 -   [Sandbox](agent-infrastructure/sandbox.md)
 -   [Security](agent-infrastructure/security.md)
 -   [ParseX 文档解析](agent-infrastructure/parsex.md)

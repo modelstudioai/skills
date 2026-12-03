@@ -64,6 +64,8 @@ pip install -U "dashscope>=2.0.1"
 > **说明**
 >
 > 本文档中的 Python SDK 示例均基于 DashScope Python SDK 2.0 编写，请确保安装 2.0.1 及以上版本。已使用 1.x 版本的存量项目可以继续运行（1.x 与 2.0 同包并存），迁移到 2.0 的方式请参见各示例代码。
+>
+> SDK 源码参见 [GitHub 仓库](https://github.com/dashscope/dashscope-sdk-python)，完整接口说明参见 [DashScope Python SDK 官方文档](https://dashscope.github.io/dashscope-sdk-python/zh/)。
 
 <a id="java"></a>
 
@@ -79,7 +81,7 @@ pip install -U "dashscope>=2.0.1"
 
 #### DashScope
 
-在项目中添加 [DashScope Java SDK](https://mvnrepository.com/artifact/com.alibaba/dashscope-sdk-java) 依赖，并将 `the-latest-version` 替换为最新的版本号。
+在项目中添加 [DashScope Java SDK](https://mvnrepository.com/artifact/com.alibaba/dashscope-sdk-java) 依赖，并将 `the-latest-version` 替换为最新的版本号。SDK 源码参见 [GitHub 仓库](https://github.com/dashscope/dashscope-sdk-java)，完整接口说明参见 [DashScope Java SDK 官方文档](https://dashscope.github.io/dashscope-sdk-java/zh/)。
 
 <a id="2a4ae7065aqql"></a>
 

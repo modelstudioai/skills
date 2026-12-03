@@ -1,48 +1,57 @@
-# 模型上下文协议
+# 模型上下文协议（MCP）
 
-模型上下文协议（Model Context Protocol，简称 MCP）是百炼平台定义的标准化接口规范，用于在大语言模型推理过程中安全、可控地扩展其能力边界——通过结构化方式将外部工具（如搜索、地图、数据库、图表生成等）动态注入模型上下文，使模型能基于实时数据和确定性操作生成更准确、可执行的响应。
+模型上下文协议（Model Context Protocol，简称 MCP）是百炼平台定义的标准化工具接入协议，用于在智能体（Agent）和工作流（Workflow）中**安全、可扩展、上下文感知地调用外部能力**。它通过统一的 HTTP 接口规范与运行时契约，使大模型能在推理过程中动态发现、选择并执行符合语义意图的工具，而无需硬编码集成。
 
 ## 在百炼平台的不同场景中，这个概念如何使用
 
-MCP 不是独立服务，而是贯穿智能体（Agent）与工作流（Flow）运行时的核心交互机制：
+MCP 不是独立服务，而是贯穿于百炼 Agent 架构中的**能力连接层**，其使用严格限定于以下两类运行时环境：
 
-- **智能体中集成**：在创建或编辑智能体时，可在「工具」区域添加最多 5 个 MCP 服务（如“联网搜索”“高德地图”）。模型在生成过程中若需调用工具，会按 MCP 协议输出标准 `tool_call` 请求；平台自动路由、执行并注入结果回上下文，无需修改模型本身。
+- **智能体（Agent）中**：在 Managed Agent 或 Flow Agent 的「工具配置」区域，可添加最多 5 个已注册的 MCP 服务（如 `web_search`、`maps_weather`）。智能体运行时会基于用户输入与当前上下文，自动匹配并调用对应 MCP 工具；参数由 LLM 输出结构化后，经平台自动映射至 MCP 接口字段。
   
-- **工作流中编排**：在 Flow 编辑器中，MCP 节点作为独立计算单元存在。每个节点绑定一个 MCP 工具，并支持参数映射（例如将上游 LLM 节点输出的 `location` 字段，映射为 MCP 节点的 `address` 输入），实现多步协同与状态传递。
+- **工作流（Workflow）中**：在 Flow 编排画布中，通过「MCP 节点」显式调用指定工具。需手动配置输入参数映射（例如将上游 LLM 节点的 `output.city` 字段绑定为 `maps_weather` 工具的 `city` 参数），支持多工具串联与条件分支。
 
-- **外部系统接入**：开发者可通过 CLI（`bl mcp call --target xxx`）、SDK（如 `streamablehttp_client`）或直接 HTTP 调用已部署的 MCP 服务端点，将其嵌入自有应用或 IDE 插件（如 Qoder/Cursor），复用百炼统一鉴权与治理能力。
+> ⚠️ 重要限制：MCP **不可直接用于调用千问 API（如 `/v1/chat/completions`）**；也不支持在 Harness Agent 的自定义 Python 代码中直接 import 或调用。所有 MCP 调用必须经由百炼 Agent 或 Workflow 引擎统一调度。
 
-- **不支持的场景**：MCP **不可直接注入千问 API（`/v1/services/aigc/text-generation`）调用链**。它仅在智能体或工作流的完整运行时环境中生效，不能作为普通模型请求的插件式中间件使用。
+此外，MCP 服务分为两类：
+- **One Key MCP**：平台预置的开箱即用服务（如联网搜索、天气、图表生成），开通即用，共享主账号 QPS 配额（默认 15 QPS）；
+- **自定义 MCP**：开发者通过函数计算（FC）部署符合 MCP 协议的服务，支持 npx/uvx 快速部署或手动 HTTP 实现，需主动注册到 [agent store](../guides/agent-store.md)。
 
 ## 关键参数和配置
 
-| 参数 | 说明 | 注意事项 |
-|------|------|----------|
-| `type`（服务端声明） | MCP 服务部署类型，决定通信协议与端点路径：<br>• `stdio`：本地进程标准 I/O（调试用）<br>• `sse`：Server-Sent Events，对应 `/sse` 端点<br>• `streamableHttp`：HTTP 流式响应，对应 `/mcp` 端点 | 必须严格匹配端点路径，否则返回错误码 `11200058`；CLI 和平台均据此自动选择客户端协议 |
-| `DASHSCOPE_API_KEY` | 统一认证凭证，用于调用所有百炼托管的 MCP 服务（含 One Key MCP 及云产品导入服务） | 第三方 MCP（如 Firecrawl）需额外提供其自身 API Key，通过 `x-api-key` header 或请求体传入 |
-| `server` / `tool`（调用侧标识） | 服务唯一标识（如 `web-search`）与工具名（如 `search_web`），构成 `--target server.tool` 的 CLI 调用语法 | 在平台内配置时由服务注册自动解析；自定义 MCP 需在 `mcp-tools.json` 中明确定义 |
-| `timeout_ms`（可选） | 单次工具调用超时时间（毫秒），默认 30000（30 秒） | 旧版 Agent 1.0 中硬性限制为 5 秒，新版智能体与工作流支持显式配置 |
+| 参数 | 说明 | 是否必需 | 备注 |
+|------|------|----------|------|
+| `DASHSCOPE_API_KEY` | 统一鉴权凭证，用于所有 One Key MCP 及 SDK 调用 | 是 | 所有请求头需携带 `Authorization: Bearer ${DASHSCOPE_API_KEY}`；无需为单个 MCP 服务单独配置密钥 |
+| `deploymentMode` | 自定义 MCP 的部署模式 | 否（默认 `basic`） | `basic`：按调用时长计费（0.000156 元/秒）；`express`：额外收取部署时长费用（0.000036 元/秒），冷启动更快 |
+| `tool_name` | MCP 工具唯一标识符（格式：`<server>.<tool>`） | 是（调用时） | 如 `onekey.web_search`、`myorg.pdf_analyzer`；在 [agent store](../guides/agent-store.md) 中注册时定义 |
+| `input` | 工具调用参数对象（JSON 格式） | 是（调用时） | 必须严格匹配该工具在 MCP 注册时声明的 JSON Schema；不合法参数将导致 `400 Bad Request` |
 
-> ⚠️ 安全提示：敏感参数（如第三方 API Key、数据库密码）**必须通过 KMS 凭据加密注入**，禁止明文写入配置或环境变量。
+> ✅ 协议要求：所有 MCP 服务必须实现 `POST /mcp` 端点，支持 Streamable HTTP 协议（SSE 已淘汰）；响应需包含 `tool_use_id`、`content` 和状态字段，确保与百炼引擎兼容。
 
 ## 面向开发者，简洁实用
 
-- ✅ **快速上手**：优先使用 One Key MCP（如 `web-search`），开箱即用，无需部署；查看可用服务：`bl mcp list`  
-- ✅ **自定义接入**：推荐 `npx @modelcontextprotocol/server-http` 快速托管开源 MCP 服务；生产环境建议部署至函数计算（FC），自动获得弹性扩缩与可观测性  
-- ✅ **调试技巧**：用 `bl mcp tools --server <code>` 查看工具列表及参数 Schema；用 `bl mcp call --target xxx --input '{"query":"杭州天气"}'` 直接测试端到端连通性  
-- ❌ **避坑指南**：  
-  - 不要尝试在 `qwen-plus` 等纯模型 API 调用中手动拼接 MCP 响应——协议由智能体/工作流运行时自动处理；  
-  - 自定义 MCP 更新后需重新部署（`npx` 方式不会热更新）；  
-  - 访问 VPC 内资源（如 RDS）时，务必为函数计算配置 VPC 打通或 FC 出口 IP 白名单。  
+- **快速验证**：使用 CLI 一键调用  
+  ```bash
+  bl mcp call --target onekey.web_search --input '{"query":"阿里云百炼最新功能"}'
+  ```
 
-MCP 的本质是「让模型像人一样，需要时才查资料、调系统、做计算」——你只需关注工具能力定义与业务逻辑编排，协议层、安全层、可观测层均由百炼平台统一承载。
+- **调试技巧**：  
+  - 查看调用日志 → 进入「Agent 观测」Trace 页面，筛选 `event: tool_call` 类型节点；  
+  - 检查参数映射失败 → 在 Flow Agent 节点配置页点击「测试映射」，传入模拟 LLM 输出 JSON；  
+  - 本地开发自定义 MCP → 使用 `mcp.client.streamable_http` SDK 启动 mock 服务，再在控制台注册测试。
+
+- **避坑指南**：  
+  - ❌ 不要尝试在 `main.py`（Harness Agent）里 `requests.post()` 直接调用 MCP 地址——这绕过百炼调度，无法记录 Trace、不计入配额、且无上下文注入；  
+  - ❌ 不要依赖未审核的第三方 MCP 服务生产上线——服务可能下线或变更接口，务必做降级（如 fallback 到 Skill 或静态提示词）；  
+  - ✅ 生产推荐组合：One Key MCP（稳定高频） + 自定义 Skill（文件处理） + RAG（知识增强），分层解耦，便于治理与替换。
+
+- **升级提醒**：旧版 SSE 协议（`GET /sse`）服务已停用，若发现 MCP 调用失败且返回 `405 Method Not Allowed`，请重新开通服务以强制升级至 Streamable HTTP。
 
 ## 关联主题页
 
 - [agent store](../guides/agent-store.md)
-- [changelog group](../guides/changelog-group.md)
+- [agent development](../guides/agent-development.md)
 - [agent governance](../guides/agent-governance.md)
 - [agent legacy](../guides/agent-legacy.md)
-- [agent development](../guides/agent-development.md)
+- [get started with agents](../guides/get-started-with-agents.md)
 
 

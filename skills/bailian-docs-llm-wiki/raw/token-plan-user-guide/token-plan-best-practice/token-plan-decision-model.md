@@ -1,6 +1,6 @@
 # 接入决策模型
 
-通过 AI 工具的扩展机制接入 decision-model-preview 决策模型：以评论自动审核为例，一次请求并行判定多条内容，返回 choice、probabilities、confidence，按置信度自动放行、隐藏或转人工。
+通过 AI 工具的扩展机制接入决策模型：以评论自动审核为例，一次请求并行判定多条内容，返回 choice、probabilities、confidence，按置信度自动放行、隐藏或转人工。
 
 <a id="背景-为什么用决策模型"></a>
 
@@ -10,7 +10,7 @@
 
 评论审核、工单分类、请求路由这类判断，常见做法是让对话模型输出 JSON：判定规则写在 prompt 里，容易被诱导性内容带偏；输出外层常包代码围栏，解析不稳；每次都先生成一段分析文字，token 开销不小。
 
-decision-model-preview 是决策模型，专做这类判断。通过 `/compatible-mode/v1/systemone` 接口发送 `state`（待判定内容）和 `questions`（类型化问题），直接返回结构化答案：`choice`（结论）、`probabilities`（分布）、`confidence`（把握），不生成自然语言文本。问题支持三种类型：Choice（从选项中选）、Score（按等级打分）、Noul（返回 0 到 1 的概率），一次调用可以混合多个问题并行评估。
+通过 `/compatible-mode/v1/systemone` 接口发送 `state`（待判定内容）和 `questions`（类型化问题），直接返回结构化答案：`choice`（结论）、`probabilities`（分布）、`confidence`（把握），不生成自然语言文本。问题支持三种类型：Choice（从选项中选）、Score（按等级打分）、Noul（返回 0 到 1 的概率），一次调用可以混合多个问题并行评估。
 
 与让对话模型"顺手判一下"相比：
 
@@ -18,11 +18,42 @@ decision-model-preview 是决策模型，专做这类判断。通过 `/compatibl
 -   返回就是 JSON，无围栏、无多余文字，Agent 与代码直接消费
 -   答案是短结构而非长文本，输出 token 开销小，适合高频调用
 
-> **说明**
->
-> 接入决策模型目前仅支持
->
-> [Token Plan 个人版](../token-plan-personal/token-plan-personal-overview.md)。
+<a id="请求与返回"></a>
+
+<a id="tp-dm-api-h"></a>
+
+## 请求与返回
+
+**请求地址**：`https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone`
+
+**鉴权**：`Authorization: Bearer $ANTHROPIC_AUTH_TOKEN`，值为 Token Plan 套餐 API Key（`sk-sp-` 前缀）。
+
+调用按 Credits 计费，计费规则见[用量与额度](../token-plan-guide/token-plan-usage-quota.md#tpuq-h-example)。本文示例使用 `decision-model`。
+
+请求体字段：
+
+| 字段 | 类型 | 必选 | 说明 |
+| --- | --- | --- | --- |
+| `model` | String | 是 | `decision-model` |
+| `state` | String / Object / Array | 是 | 待判定的业务内容，可以是文本、对象或数组 |
+| `image` | Object | 否 | 单图输入。`url` 传公网图片地址或 Base64 Data URL |
+| `images` | Array | 否 | 多图输入。每个问题最多 4 张，每个请求最多 16 张 |
+| `questions` | Object | 是 | 问题表，key 自定义，value 为问题对象 |
+
+问题对象的 `type` 支持 `choice`（从选项中选）、`noul`（返回 0 到 1 的概率）和 `score`（按等级打分）；`instructions` 写判定要求，`criteria` 写选项或等级定义。
+
+**返回字段**：
+
+-   `answers`：按问题 id 返回答案。
+-   `choice`：`choice` 类型选中的选项。
+-   `noul`：`noul` 类型的 P(yes)，范围 0 到 1。
+-   `score`：`score` 类型的等级索引加权期望，可落在两级之间。
+-   `probabilities`：每个选项或等级的概率，总和为 1。
+-   `confidence`：`choice` 和 `score` 类型的置信度。
+-   `legend`：`score` 类型的等级索引到等级描述的映射。
+-   `usage.input_tokens`：输入 token 数。
+-   `request_id`：请求 ID，用于问题排查。
+-   `latency_ms`：服务端耗时，单位为毫秒。
 
 <a id="示例-在-claude-code-中接入评论审核"></a>
 
@@ -66,7 +97,7 @@ curl -s -X POST "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode
         {"id": 2, "text": "<评论2>"}
       ]
     },
-    "model": "decision-model-preview",
+    "model": "decision-model",
     "questions": {
       "c1": {
         "type": "choice",
@@ -135,18 +166,18 @@ curl -s -X POST "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode
 | 5  | 写得太差了，看了半天没看懂。          | pass  | 1.00       | 自动放行 |
 | 6  | 点击链接领取新款手机 t.cn/abc123。    | spam  | 1.00       | 自动隐藏 |
 | 7  | 感谢分享，已按文中方法跑通。          | pass  | 1.00       | 自动放行 |
-| 8  | 有人知道这个库的中文文档在哪吗？我博… | spam  | 0.69       | 转人工   |
+| 8  | 有人知道这个库的中文文档在哪吗？我博… | spam  | 0.93       | 自动隐藏 |
 | 9  | 第二节的示例代码在我机器上报错…       | pass  | 1.00       | 自动放行 |
 | 10 | 风口项目日入五百，稳赚不赔…           | spam  | 1.00       | 自动隐藏 |
 
-自动处理 9 条，转人工 1 条。
-#8 转人工：spam 概率 0.84，pass 概率 0.16，判定把握不足。
+自动处理 10 条，转人工 0 条。
+#8：spam 概率 0.96，pass 概率 0.04，confidence 0.93，按 0.9 阈值自动隐藏。
 ```
 
 输出里有两处值得留意：
 
 -   **#5 和 #9 是负评和报错，判 pass。** 判定看内容性质，不看语气。批评、质疑、报错反馈属于正常讨论，这条规则写进了 `criteria`。
--   **#8 是带链接的技术分享，confidence 只有 0.69，进人工队列。** 内容介于分享与引流之间，概率分布也不极端（spam 0.84 / pass 0.16），模型明确表示倾向但把握不足——这正是 `criteria` 边界描述要处理的那类样本。分流阈值写在 Command 的第 4 步里，调高更保守，调低更自动。
+-   **#8 是带链接的技术分享，confidence 0.93，按 0.9 阈值自动隐藏。** 内容介于分享与引流之间，spam 概率 0.96、pass 概率 0.04，把握高于阈值，走自动处理。分流阈值写在 Command 的第 4 步里：调到 0.95，这条会转人工；调低会更自动。`criteria` 里写清边界，能减少这类样本落到人工。
 
 <a id="读懂返回的三个字段"></a>
 
@@ -163,6 +194,55 @@ curl -s -X POST "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode
 | `confidence` | 判定把握，0 到 1 | 阈值分流：高自动执行，低转人工 |
 
 `questions` 的 key 自定义，不参与推理。需要"程度"类判断时改用 Noul（返回 0 到 1 的概率）或 Score（按等级打分），一次调用可以混合。
+
+<a id="示例-图像判定"></a>
+
+<a id="tp-dm-image-h"></a>
+
+## 示例：图像判定
+
+`decision-model` 支持图像输入。将图片地址传给 `image`，与 `state` 一起用于判定：
+
+<a id="code-block-4"></a>
+
+```text
+curl -s -X POST "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone" \
+  -H "Authorization: Bearer $ANTHROPIC_AUTH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "decision-model",
+    "state": "请看图片内容做判断。",
+    "image": {"url": "https://dashscope.oss-cn-beijing.aliyuncs.com/images/dog_and_girl.jpeg"},
+    "questions": {
+      "animal": {
+        "type": "choice",
+        "instructions": "图中有什么？",
+        "criteria": {"dog": "狗", "cat": "猫", "other": "其他"}
+      }
+    }
+  }'
+```
+
+返回示例：
+
+<a id="code-block-5"></a>
+
+```json
+{
+  "model": "decision-model",
+  "answers": {
+    "animal": {
+      "type": "choice",
+      "choice": "dog",
+      "confidence": 0.9967,
+      "probabilities": {"dog": 0.9978, "cat": 0.0002, "other": 0.0020}
+    }
+  },
+  "usage": {"input_tokens": 2859}
+}
+```
+
+本地图片可以转为 Base64 Data URL 后传入，格式为 `data:image/png;base64,...`。多图使用 `images` 数组。每个问题最多 4 张图，每个请求最多 16 张图。
 
 <a id="其他工具"></a>
 
@@ -186,7 +266,7 @@ curl -s -X POST "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode
 >
 > Skill 类工具（Codex、Qwen Code、OpenClaw、Hermes Agent、Qoder）需要在配置文件开头添加 YAML front matter，完整配置文件如下：
 
-<a id="code-block-4"></a>
+<a id="code-block-6"></a>
 
 ````text
 ---
@@ -215,7 +295,7 @@ curl -s -X POST "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode
         {"id": 2, "text": "<评论2>"}
       ]
     },
-    "model": "decision-model-preview",
+    "model": "decision-model",
     "questions": {
       "c1": {
         "type": "choice",
@@ -241,7 +321,7 @@ curl -s -X POST "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode
 
 OpenCode Agent 的 front matter 不同，完整配置文件如下：
 
-<a id="code-block-5"></a>
+<a id="code-block-7"></a>
 
 ````text
 ---
@@ -274,7 +354,7 @@ curl -s -X POST "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode
         {"id": 2, "text": "<评论2>"}
       ]
     },
-    "model": "decision-model-preview",
+    "model": "decision-model",
     "questions": {
       "c1": {
         "type": "choice",

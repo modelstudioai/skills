@@ -690,7 +690,7 @@ client = AgenticRL()
 )
 ```
 
-等效 CLI（dashscope 2.1.0 及以上版本加 `dashscope1` 前缀使用，参数不变）：
+等效 CLI（dashscope 2.1.0 及以上版本加 `dashscope1` 前缀使用，参数不变；按 Demo 包安装的 2.1.4 即属此列）：
 
 <a id="code-block-9"></a>
 

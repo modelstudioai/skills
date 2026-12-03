@@ -69,6 +69,7 @@
 -   [vanchin/deepseek-v4-pro](../../../_short/deepseek-v4-pro-by-vanchin-77fe0a0f5a075e34.md)
 -   [vanchin/deepseek-v4.1-flash](../../../_short/deepseek-v4-1-flash-by-vanchin-ea1012a466851fc3.md)
 -   [ZHIPU/GLM-5.3-Flash](../../../_short/glm-5-3-flash-by-zhipu-174a4aca4535b164.md)
+-   [ZHIPU/GLM-5.4](model-list-text-generation/glm-5-4-by-zhipu.md)
 -   [ZHIPU/GLM-5.3-FlashX](../../../_short/glm-5-3-flashx-by-zhipu-af3d948393934a3b.md)
 -   [ZHIPU/GLM-5.3](model-list-text-generation/glm-5-3-by-zhipu.md)
 -   [ZHIPU/GLM-5.1](model-list-text-generation/glm-5-1-by-zhipu.md)

@@ -6,6 +6,42 @@
 
 遇到问题或有新想法，欢迎去 [GitHub](https://github.com/modelstudioai/cli/issues) 提交 Issue。阿里云百炼 CLI 的功能更新、优化和问题修复完整记录见 [**CHANGELOG.zh.md**](https://github.com/modelstudioai/cli/blob/main/CHANGELOG.zh.md)。
 
+<a id="release-2-15-0"></a>
+
+<a id="2-15-0"></a>
+
+### 2.15.0
+
+2026-12-01
+
+##### Connector
+
+-   新增 **连接器工具**：`bl connector tools --query` 查找工作空间中的连接器工具和已授权实例；`bl connector schema` 查看所选工具的入参，`bl connector call` 在所选实例上执行工具。 详见[Connector](../capabilities/agent-infrastructure/connector.md)。
+
+<a id="release-2-14-1"></a>
+
+<a id="2-14-1"></a>
+
+### 2.14.1
+
+2026-12-01
+
+##### 模型微调
+
+-   新增 **超参来源**：`bl finetune <modality> create` 输出新增 `parameter_sources`，逐个超参标明取值来源：显式指定、参数配置默认值或推荐值、训练选项默认值、训练 Profile 默认值。 详见[模型微调](../capabilities/training-deployment/finetune.md)。
+-   新增 **估价参数**：`bl finetune price` 新增 `--batch-size` 与 `--max-length`，使估价与计划创建任务参数一致；结果新增估价所用的 `hyper_parameters`。 详见[模型微调](../capabilities/training-deployment/finetune.md)。
+-   变更 **`batch_size` 校验**：参数配置声明为整数输入时，`bl finetune text create` 会拒绝不是正的 2 的幂的 `batch_size`。 详见[模型微调](../capabilities/training-deployment/finetune.md)。
+-   变更 **RL `max_prompt_length`**：`bl finetune rl run` 在合并 YAML 与 `--hp` 后校验 `max_prompt_length >= max_length` 并拒绝；`--dry-run` 同样生效。 详见[模型微调](../capabilities/training-deployment/finetune.md)。
+
+##### 数据集管理
+
+-   变更 **数据集上传上限**：文本、CPT、decision、TTS 微调数据集上限改为 300 MB（原 200 MB）；图像、视频 ZIP 改为 1 GB（原 2 GB）。未传 `--schema` 时，从 ZIP 内第一条 `data.jsonl` 记录识别内容；识别失败时请传 `--schema image|video`。适用于 `bl dataset upload` 与 `bl dataset validate`。 详见[数据集管理](../capabilities/training-deployment/dataset.md)。
+-   修复 **数据集上传报错**：服务端返回 `failed_uploads` 时，`bl dataset upload` 会报出被拒文件、服务端错误码与被拒数量；未返回文件 ID 时列出响应字段结构。超限报错给出精确的文件大小与上限；不支持的格式会带出文件名。 详见[数据集管理](../capabilities/training-deployment/dataset.md)。
+
+##### 配置与工具
+
+-   变更 **工作空间提示**：`--workspace-id` 未匹配到可访问工作空间时，错误提示会列出请求的 ID、命中数量及最多 10 个可访问的工作空间 ID。 详见[配置与工具](../capabilities/platform-management/config.md)。
+
 <a id="release-2-14-0"></a>
 
 <a id="2-14-0"></a>

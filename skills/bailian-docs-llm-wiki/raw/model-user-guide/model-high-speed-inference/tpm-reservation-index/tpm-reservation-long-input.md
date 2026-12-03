@@ -166,7 +166,7 @@ GLM-5.1 输入超 32K 部分乘 1.33、输出乘 1.17、缓存命中乘 0.2，�
 
 ![监控·缓存命中量与缓存命中率（额度内 18.82K / 63.42%）](https://g-adoc.alcasset.com/media/maas_docs/sfm/zh/images/6a4b3c2d1e0f9011.png)
 
-**缓存命中量**与**缓存命中率**曲线用于确认前缀缓存的实际收益。更多监控指标见[监控告警](../../model-monitoring/model-telemetry.md)。
+**缓存命中量**与**缓存命中率**曲线用于确认前缀缓存的实际收益。更多监控指标见[模型监控](../../model-monitoring/model-telemetry.md)。
 
 <a id="api-查看实际消耗"></a>
 

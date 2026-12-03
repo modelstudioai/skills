@@ -117,8 +117,8 @@
           "price": "0.3",
           "ntmItemCode": "sfm_inferenceWan_public_cn",
           "timeBand": "standard",
-          "discount": 0.7,
-          "ntmAmountType": "480P",
+          "docUrl": "",
+          "ntmAmountType": "|480P|832*480|480*832|624*624|",
           "type": "video_ratio_480p",
           "priceName": "视频生成（480P）"
         },
@@ -127,8 +127,8 @@
           "price": "0.6",
           "ntmItemCode": "sfm_inferenceWan_public_cn",
           "timeBand": "standard",
-          "discount": 0.7,
-          "ntmAmountType": "720P",
+          "docUrl": "",
+          "ntmAmountType": "|720P|1088*832|960*960|1280*720|720*1280|832*1088|",
           "type": "video_ratio_720p",
           "priceName": "视频生成（720P）"
         },
@@ -137,8 +137,8 @@
           "price": "1.2",
           "ntmItemCode": "sfm_inferenceWan_public_cn",
           "timeBand": "standard",
-          "discount": 0.7,
-          "ntmAmountType": "1080P",
+          "docUrl": "",
+          "ntmAmountType": "|1080P|1920*1080|1080*1920|1440*1440|1632*1248|1248*1632|",
           "type": "video_ratio_1080p",
           "priceName": "视频生成（1080P）"
         }

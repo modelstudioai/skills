@@ -1759,6 +1759,33 @@ top\_p 采样是指从最高概率（最核心）的 Token 集合中进行采样
 -   [结构化输出](qwen-structured-output.md)：当需要模型按稳定的JSON格式回复，以便于程序调用或数据解析时使用。
 -   [前缀续写](partial-mode.md)：适用于代码补全、长文写作等需要模型接续已有文本的场景。
 
+<a id="在审计日志中关联业务标识"></a>
+
+<a id="h2-custom-data"></a>
+
+## 在审计日志中关联业务标识
+
+通过原生 API 调用模型时，同样可在请求头 `X-DashScope-Custom-Data` 中传入业务标识（如订单关联标识、业务请求 ID 或链路 ID）。该标识会原样写入本次调用的审计日志（`extras.custom_data` 字段），用于将业务请求与模型调用关联起来。将 `{WorkspaceId}` 替换为您的业务空间 ID。
+
+<a id="code-block-48"></a>
+
+```bash
+curl --request POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation' \
+  --header "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --header 'X-DashScope-Custom-Data: order-20261028-001' \
+  --data '{
+    "model": "qwen-plus",
+    "input": {
+      "messages": [
+        {"role": "user", "content": "你好"}
+      ]
+    }
+  }'
+```
+
+该请求头的值最多保留前 512 个字符，建议使用 ASCII 字符，请勿传入 AccessKey、API Key、Token、密码、手机号等敏感信息。在审计日志中核对业务标识的方法与完整使用限制，请参见[自定义业务标识最佳实践](../../model-monitoring/model-log.md#h2-al-custom-data)。
+
 <a id="api-参考"></a>
 
 <a id="8202e9793agxx"></a>
