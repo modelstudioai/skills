@@ -4,7 +4,7 @@
 
 ## 申请与服务状态
 
-首次申请由客户[联系商务经理](../mtu.md#申请与复核)。获批后按本轮方式执行一条只读检查：`bl finetune rl authorize --config "$profile" --workspace-id "$workspace_id" --output json` 或 `bl finetune opd authorize --config "$profile" --workspace-id "$workspace_id" --output json`。遇到 `REQUIRES_USER_ACTION` 交付具体缺少的服务角色；`UNKNOWN` 先核对身份与空间，处理后复查。不要为了检查而加写入选项 `--authorize`。
+首次申请由客户[联系商务经理](../mtu.md#申请与复核)。获批后按本轮方式执行一条只读检查：`bl finetune rl authorize --yes --config "$profile" --workspace-id "$workspace_id" --output json` 或 `bl finetune opd authorize --yes --config "$profile" --workspace-id "$workspace_id" --output json`。遇到 `REQUIRES_USER_ACTION` 交付具体缺少的服务角色；`UNKNOWN` 先核对身份与空间，处理后复查。非交互确认 `--yes` 只允许执行这里的只读探测。新增 `--authorize` 会改变业务开通状态，须另取得授权。
 
 管理面查询先[取得原空间的管理面身份](../../setup/authentication.md#取得原空间的管理面身份)，得到 `console_site`、`console_region`、`switch_agent`。以下 Bash 函数供本页示例共用，第二个参数是 JSON 对象。它检查 CLI 退出状态和业务成功标志，只输出业务数据。网关失败时保留请求 ID。
 
@@ -142,7 +142,7 @@ bl finetune opd run --config "${profile:?}" --workspace-id "${workspace_id:?}" \
 
 读取预演时注意学习率的回显类型。同一个数值 `1e-6` 在 RL 的 `spec.training.hyper_parameters.learning_rate` 为 JSON 数值，在纯模型 OPD 的 `body.hyper_parameters.learning_rate` 为字符串 `"0.000001"`。按本次方式核对数值和字段类型，保留原请求。
 
-复核预算上界和用户对本轮数据、配置、计费及任务数的授权后，在相同命令中将 `--dry-run` 换成 `--yes`，仅提交一次。取得作业 ID 后用原 profile 回读，比较平台返回的模型、计费和实收参数；缺字段标明“未回显”。网络中断或已受理但响应未知，先[对账原提交](../jobs.md#创建请求超时后核对原任务)。
+复核预算上界和用户对本轮数据、配置、计费及任务数的授权后，RL 在相同命令中将 `--dry-run` 换成 `--yes`，仅提交一次；纯模型 OPD 用[七阶段预检和已批准报告](../methods/opd-preflight.md)提交。取得作业 ID 后用原 profile 回读，比较平台返回的模型、计费和实收参数；缺字段标明“未回显”。网络中断或已受理但响应未知，先[对账原提交](../jobs.md#创建请求超时后核对原任务)。
 
 | 状态与意图 | 实际命令或下一步 |
 | --- | --- |

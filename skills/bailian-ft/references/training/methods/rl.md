@@ -8,6 +8,8 @@
 
 在北京控制台，强化学习卡片用于检查开通条件和进入开发说明。要真正提交任务，继续核对下面的 RL 专用入口。已有任务 ID 时可直接查该任务。[控制台训练方式](https://help.aliyun.com/zh/model-studio/model-training-on-console) · [RL 开发说明](https://help.aliyun.com/zh/model-studio/rl-training-overview/)
 
+有现成 `job.yaml`、想用官方最小例或给一个 Reward 的多个指标配权重时，读[从样例或已有 YAML 开始](rl-operations.md#从样例或已有-yaml-开始)。用户要停止付费训练、删除记录或回收本机沙箱时，直接读[按原任务止损和清理](rl-operations.md#按原任务止损和清理)。
+
 ## 把评分、长度和算力对齐
 
 先用[RL 的模型和规格查询](../mtu/commands.md#查两组参数并确定覆盖值)分别核对训练超参和资源约束，再选下列设置。
@@ -41,7 +43,13 @@
 
 若启动脚本引用 `dashscope.finetune.reinforcement.component.server.server`，Python 3.10 下已验证的一种单行框架依赖是 `dashscope[rl]==1.27.5`。函数代码自行导入的其他包仍需逐项列入清单。遇到 `No module named yaml` 时，连同第一条失败的 SDK 导入栈复查整份清单。只添加 PyYAML 后仍可能缺少服务启动所需的 FastAPI 或重试依赖 tenacity。目标 SDK 或启动模块不同，应沿用实际版本的打包结果重测。 [DashScope 1.27.5 发行包](https://pypi.org/project/dashscope/1.27.5/) · [函数开发指南](https://help.aliyun.com/zh/model-studio/rl-function-development-guide)
 
-在原站点用 `bl finetune rl authorize --config "$profile" --workspace-id "$workspace_id" --output json` 只读核对 RL 准入。所需能力应为 `READY`；`UNKNOWN` 时重新核对 Console 身份和目标空间，`REQUIRES_USER_ACTION` 时记录缺失的服务角色，等待原空间处理后复查。运行训练的 API Key 也须对应原空间。
+在原站点只读核对 RL 准入。非交互调用可能因命令级确认门返回退出码 7，连查询也未发出。已授权核对状态时，保持命令中没有 `--authorize`，用下列形式通过 CLI 的确认门：
+
+```bash
+bl finetune rl authorize --config "$profile" --workspace-id "$workspace_id" --yes --output json
+```
+
+核对 `target=rl`、`ok` 和每项 `checks[].required/status`。必需项应为 `READY`；`UNKNOWN` 时重新核对 Console 身份和目标空间，必需项为 `REQUIRES_USER_ACTION` 时交付具体缺失的角色或准入条件，待原空间处理后复查。仅提示的 SLS 项不阻断必需项均已就绪的方案。运行训练的 API Key 也须对应原空间。添加 `--authorize` 会允许开通业务，另需针对开通的明确授权；检查状态时保留上面的只读命令。
 
 **任务限定 API 端点时，先核对托管 Python 的实际请求目标。** 用占位凭证在隔离环境试跑当前 CLI 的 RL 委托入口，核对 SDK 子进程实际选择的地址。目标是默认站点且地址一致时可沿用 CLI。指定了自定义端点却仍解析为默认站点时，在独立进程导入官方 SDK 前将 `DASHSCOPE_HTTP_BASE_URL` 设为获准的 API 根地址（含 `/api/v1`），按同一空间、函数、文件角色、超参值及类型核对实际请求；一笔受理后按返回 ID 回读。验证地址时使用隔离环境与占位凭证，实际环境凭证只交给已经验证的路径。 [强化学习训练](https://help.aliyun.com/zh/model-studio/rl-function-development-guide) · [DashScope Python SDK](https://github.com/dashscope/dashscope-sdk-python)
 
@@ -55,7 +63,7 @@ bl finetune rl run --config "$profile" --model "$base_model" \
   --charge-type mtu_postpaid --mtu-spec "$mtu_spec" --mtu-count "$mtu_count" --dry-run --output json
 ```
 
-预演返回 `action=finetune.rl.run`、`training_type=reinforcement`。逐项核对 `spec.datasets` 中的文件角色、`spec.functions` 中的代码目录和类路径，以及 `spec.training` 下的超参与资源。预演只组装配置。正式运行前用 `bl finetune runtime doctor --output json` 检查沙箱；缺运行时时，在允许安装本地依赖的范围内执行 `bl finetune runtime prepare` 后再检查。必需项未通过时，交付该项及诊断结果。
+预演返回 `action=finetune.rl.run`、`training_type=reinforcement`。逐项核对 `spec.datasets` 中的文件角色、`spec.functions` 中的代码目录和类路径，以及 `spec.training` 下的超参与资源。在这条 Agentic RL 路径中，确认有一项 `type=rollout`，其 `fcmodel.classpath` 与实际通过试跑的 Rollout 一致。只有 Reward 的请求也可能通过预演并取得训练 ID，随后在生成训练脚本时因缺少 Rollout 地址而失败。遇到这种预演，先补齐轨迹生成组件，再核对同一份数据、采样数和奖励类。预演只组装配置。正式运行前用 `bl finetune runtime doctor --output json` 检查沙箱；缺运行时时，在允许安装本地依赖的范围内执行 `bl finetune runtime prepare` 后再检查。必需项未通过时，交付该项及诊断结果。
 
 获准按确认单注册所列组件、使用所列数据和付费开训，且预算覆盖本次费用时，用同一条已核对命令将 `--dry-run` 换为 `--yes` 提交一次。记录返回的任务 ID，在原 profile 用 `bl finetune rl get --config "$profile" --job-id "$job_id" --output json` 核实任务。换到缺少沙箱的终端时，`get` 会报 `RUNTIME_UNAVAILABLE`，可用 `bl finetune rl watch --config "$profile" --job-id "$job_id" --output json` 直接查询一次原任务状态。受理结果不明时先在原空间对账。
 

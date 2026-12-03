@@ -23,7 +23,7 @@
 
 1. 沿用用户已选账号、站点、地域和业务空间，按[认证页](../setup/authentication.md#首次访问与补配)验证本次动作所需的身份。单任务 DashScope 查询用有权访问原空间的百炼 API Key。通过 CLI 查控制台数据时，再核对该空间的管理面身份。
 2. 首次使用 MTU，请客户联系阿里云商务经理申请邀测。可直接转交这段说明：“希望为账号〈账号标识〉、〈站点/地域/业务空间〉开通〈模型和训练方式〉的 MTU，计划〈预付/后付〉、〈规格和数量或目标负载〉、〈期望使用时间〉。请确认可用组合、额度和开通结果。”只补尚缺的选型信息。交接材料不包含 API Key、AK/SK 或登录凭据。[训练单元购买与使用](https://help.aliyun.com/zh/model-studio/model-training-unit)
-3. 收到开通反馈后在**原空间**分别复查训练商品、训练方式权限和可用资源。后付服务可查下文的商品开通状态。RL 或 OPD 用 `bl finetune rl authorize` 或 `bl finetune opd authorize` 加 `--config "$profile" --workspace-id "$workspace_id" --output json` 只读检查方式准入。需要服务角色时向客户列出缺项，由有权用户完成授权后重查。商品已开通、角色就绪、MTU 规格有额度分别记录。
+3. 收到开通反馈后在**原空间**分别复查训练商品、训练方式权限和可用资源。后付服务可查下文的商品开通状态。RL 或 OPD 用 `bl finetune rl authorize --yes` 或 `bl finetune opd authorize --yes` 加 `--config "$profile" --workspace-id "$workspace_id" --output json` 只读检查方式准入。需要服务角色时向客户列出缺项，由有权用户完成授权后重查。商品已开通、角色就绪、MTU 规格有额度分别记录。
 4. 对目标模型和训练方式查询策略及规格。资格仍未生效时，核对身份、地域、方式、计费类型和原申请，带请求 ID 联系原申请渠道。空结果仅说明本次查询未找到匹配项。申请获批后可以继续**只读核对和预演**；购包和提交付费作业分别追溯到用户对该方案的授权。
 
 ## 选资源并预演

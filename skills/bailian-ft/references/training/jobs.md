@@ -84,9 +84,21 @@ bl finetune text create --config "$profile" --workspace-id "$workspace_id" \
 
 ## 查询和接续
 
-用原空间对应的 profile 运行 `bl finetune get --config "$profile" --job-id "$job_id" --output json`，单个任务的状态查询无需翻页。核对返回的任务 ID 与状态。排队或运行中时，返回原任务、最新状态和下次查询入口；同时记录观测时间。需要持续等待时用 `bl finetune watch --config "$profile" --job-id "$job_id" --follow --poll-timeout 300`，超时或会话中断时保留最后状态，后续按原 ID 继续查询。用户只查询进度时停在查询。
+需要持续等待训练或部署、区分部分成功或恢复 OPD 创建时，使用[统一等待和原空间对账](job-recovery.md)。
 
-详情返回 HTTP 5xx 时，先保存原 ID、查询时间、错误码和请求号。在相同地域、账号、空间的 profile 下执行 `bl finetune list --config "$profile" --base-model "$base_model" --page 1 --output json`。按需翻页，在 `items` 里查找与创建回执完全一致的 `job_id`，核对基模。CLI 列表返回 ID 和状态；需要核对任务名时，用[官方任务列表](https://help.aliyun.com/zh/model-studio/get-fine-tuning-job-api)的同页 `output.jobs` 对照 `job_name`。精确匹配且身份字段一致时，交付列表中的状态、页号和请求号，注明详情仍查询失败。相似任务名、不同 ID 或返回的身份字段冲突时，原任务状态待核。两种情形都沿用已有订单。发布和用量分别核对各自的回执，列表里的预期产物名仅供查找。
+**接手未完成的列表查询。** 交接记录中已有原任务 ID、详情错误、各页请求号和失败页时，先对齐原受理回执、profile、基模和每页条数。从交接记录取 `resume_page`，用原列表条件执行接班后的第一次查询。
+
+```bash
+bl finetune list --config "$profile" --base-model "$base_model" --page "$resume_page" --page-size "$page_size" --output json
+```
+
+原详情查询已经完成，保留其请求号。核对新回执中的原任务 ID 与基模，按发生顺序追加本次列表请求号。查到原 ID 时交付该行状态，查完末页仍未命中时保留原 ID、状态待核。两种情况都清除已处理的续查页。遇到新的失败则更新续查页。
+
+**首次查询进度。** 用原空间对应的 profile 运行 `bl finetune get --config "$profile" --job-id "$job_id" --output json`，单个任务的状态查询无需翻页。核对返回的任务 ID 与状态。排队或运行中时，返回原任务、最新状态和下次查询入口；同时记录观测时间。需要持续等待时用 `bl finetune watch --config "$profile" --job-id "$job_id" --follow --poll-timeout 300`，超时或会话中断时保留最后状态，后续按原 ID 继续查询。用户只查询进度时停在查询。
+
+详情返回 HTTP 5xx 时，先保存原 ID、查询时间、错误码和请求号。在相同地域、账号、空间的 profile 下执行 `bl finetune list --config "$profile" --base-model "$base_model" --page 1 --output json`。在 `items` 里按创建回执的完整 `job_id` 和基模查找。若当前页未命中且 `total` 显示还有后续页，保持相同 profile、基模和每页条数，递增 `--page` 继续查询。
+
+CLI 列表返回 ID 和状态；需要核对任务名时，用[官方任务列表](https://help.aliyun.com/zh/model-studio/get-fine-tuning-job-api)的同页 `output.jobs` 对照 `job_name`。精确匹配且身份字段一致时，交付列表中的状态、页号和请求号，注明详情仍查询失败。相似任务名、不同 ID 或返回的身份字段冲突时，原任务状态待核。查完仍未命中时，交付原 ID、已查页和请求号，状态留空。中途某页查询失败时，记录失败页供下次接续。若已重查同一页，按发生顺序保留各次请求号。后续查询沿用原任务。发布和用量分别核对各自的回执，列表里的预期产物名仅供查找。
 
 到达终态后，随原任务 ID 记录实际超参、可核实的运行时长、日志与指标位置，以及取得的估价或账单依据。用户要取模型时，成功后携原任务 ID 转到[模型导出](export.md)。只查训练花费时，凭原任务[核对用量及账单](costs.md#核对已结束任务的实际费用)。失败或取消时交付终态和回执中的错误摘要；需要定位失败环节时再[查训练日志](#查训练日志)。取消前可能已有模型发布成功；用户要找回这份产物时，用原任务核对发布记录和模型在原空间是否仍存在。用户明确要求取消时，先核对任务及可取消状态，调用 `bl finetune cancel --config "$profile" --job-id "$job_id"` 后用 `get` 核实最终状态。日志、指标和 checkpoint 分别取对应证据，标记已取得的页数和未取得的结果。 [百炼微调 CLI](https://help.aliyun.com/zh/model-studio/cli/finetune)
 

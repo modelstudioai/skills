@@ -16,14 +16,12 @@
 
 | 文件及实际用途 | `dataset upload` 本地预检 | `dataset validate` 单独校验 |
 | --- | --- | --- |
-| 文本及视觉理解 SFT（`chatml`，含视觉 ZIP）、DPO（`dpo`）、语音（`tts`），或省略 schema | 200 MiB | 200 MiB |
-| 领域原文（`cpt`） | 显式指定时 300 MiB | 200 MiB |
-| 决策（`decision`） | 显式指定时 300 MiB | 显式指定时 300 MiB |
-| 图像或视频 ZIP（`image`、`video`） | 显式指定时 2 GiB | 200 MiB |
+| 文本及视觉理解 SFT（`chatml`）、DPO（`dpo`）、CPT（`cpt`）、决策（`decision`）、语音（`tts`），或省略 schema | 300 MiB | 300 MiB |
+| 图像或视频生成 ZIP，显式指定 `image` 或 `video` | 1 GiB | 1 GiB |
 
-例如 240 MiB 的 SFT 文件超过本地上限。如果业务允许分片，将完整 JSONL 记录按原有训练或验证用途分到多个文件，保留同组样本的归属和总条数，各片重新校验。不要改标 CPT、改用途或跳过校验来上传。相同大小的真实 CPT 文件则可以显式使用 `--schema cpt` 做[上传预检](#全量校验并上传)。[百炼 CLI 文件上传](https://help.aliyun.com/zh/model-studio/cli/dataset)
+例如 240 MiB 的文本 SFT 或 CPT 文件可以继续做全量格式校验。超过 300 MiB 的文本，若业务允许分片，就按完整 JSONL 记录和来源组划分，保持训练、验证各自的用途并逐片复验。视觉理解 ZIP 使用实际的 ChatML 格式。 [百炼 CLI 文件上传](https://help.aliyun.com/zh/model-studio/cli/dataset)
 
-**服务端还检查用途和存储配额。** CLI 每次用一个 `--file` 向兼容 Files 接口提交一份文件。该接口将 `fine-tune` JSONL 单文件上限列为 **300 MB**。所有未删除文件合计最多 **10,000 个、100 GB**，目前不会自动过期。仅统计当前页或 `fine-tune` 查询结果无法推算全部剩余额度。图像、视频 ZIP 的 2 GiB 是本地预检上限。历史原生上传接口在图像、视频生成微调场景另列 ZIP ≤1 GB；兼容接口的调优章节只明确 JSONL。媒体提交前核对目标模型、训练方式与上传入口对 ZIP 的支持，接收结果以该次上传回执为准。[兼容 Files 接口](https://help.aliyun.com/zh/model-studio/openai-file-interface) · [原生上传接口](https://help.aliyun.com/zh/model-studio/upload-file-api)
+**服务端还检查用途和存储配额。** CLI 每次用一个 `--file` 向兼容 Files 接口提交一份文件。该接口将 `fine-tune` JSONL 单文件上限列为 **300 MB**。所有未删除文件合计最多 **10,000 个、100 GB**，目前不会自动过期。仅统计当前页或 `fine-tune` 查询结果无法推算全部剩余额度。显式图像、视频生成 schema 的本地上限是 1 GiB。历史原生上传接口在图像、视频生成微调场景另列 ZIP ≤1 GB；兼容接口的调优章节只明确 JSONL。媒体提交前核对目标模型、训练方式与上传入口对 ZIP 的支持，接收结果以该次上传回执为准。[兼容 Files 接口](https://help.aliyun.com/zh/model-studio/openai-file-interface) · [原生上传接口](https://help.aliyun.com/zh/model-studio/upload-file-api)
 
 | 看到的现象 | Agent 的处理 |
 | --- | --- |
@@ -48,7 +46,7 @@
 
    需要判定整份 JSONL 时，在本地私有临时目录按**连续物理行**切出诊断副本，覆盖全部原始行。沿用同一 schema 和全量校验命令；哪一片仍达到诊断上限，就继续拆小，最小到一行。按“分片起始行 + 片内行号 − 1”还原原文件行号，分别汇总错误和警告。只要求检查时保留原件；获准修正后重新校验修订的完整文件。上传仍使用已核对的完整文件。临时分片仅用于诊断。
 
-   **超过独立校验上限、仍在上传预检范围内的 CPT、图像和视频文件**，改用以下本地预演。它先检查文件，再返回 `action=dataset.upload`、`validate=true`、`schema` 和 `max_bytes`，到此没有上传，也没有文件 ID。预演只返回计划字段时，如实报告检查方式与警告。不要把 `--dry-run` 加到上一条独立校验命令，那会跳过实际检查。
+   **要在上传前核对文件用途、schema 和实际字节上限**，执行以下本地预演。它先检查文件，再返回 `action=dataset.upload`、`validate=true`、`schema` 和 `max_bytes`，到此没有上传，也没有文件 ID。预演只返回计划字段时，如实报告检查方式与警告。不要把 `--dry-run` 加到上一条独立校验命令，那会跳过实际检查。
 
    ```bash
    bl dataset upload --file "$path" --schema "$schema" --purpose fine-tune --full-validate --dry-run --output json

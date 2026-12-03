@@ -47,7 +47,7 @@
 
 ## 预演与提交纯模型蒸馏
 
-用 `bl finetune opd authorize --config "$profile" --workspace-id "$workspace_id" --output json` 只读核对 OPD 的开通情况。若返回 `UNKNOWN` 或 `REQUIRES_USER_ACTION`，保留具体待核能力，确认身份或处理对应角色后在原空间复查。已选 MTU 规格时，用[OPD 两组参数的完整命令](../mtu/commands.md#查两组参数并确定覆盖值)同时核对训练设置和资源布局。这里的推荐值不能确定所选教师实际采用的默认值，仅将已决定的覆盖项写入请求。
+用 `bl finetune opd authorize --yes --config "$profile" --workspace-id "$workspace_id" --output json` 只读核对 OPD 的开通情况。`--yes` 用于非交互 CLI 确认这次探测，探测命令不带开启业务的 `--authorize`。若返回 `UNKNOWN` 或 `REQUIRES_USER_ACTION`，保留具体待核能力，确认身份或处理对应角色后在原空间复查。已选 MTU 规格时，用[OPD 两组参数的完整命令](../mtu/commands.md#查两组参数并确定覆盖值)同时核对训练设置和资源布局。这里的推荐值不能确定所选教师实际采用的默认值，仅将已决定的覆盖项写入请求。
 
 首次申请 MTU、核对开通结果或按任务查计量时，见[训练单元指南](../mtu.md)。纯蒸馏由宿主机直连训练 API，无须安装 RL 沙箱或注册函数。该入口使用 `mtu_postpaid`。预演前先核对三项会影响开训的条件。
 
@@ -65,7 +65,7 @@ bl finetune opd run --config "$profile" --workspace-id "$workspace_id" \
   --charge-type mtu_postpaid --mtu-spec "$mtu_spec" --mtu-count "$mtu_count" --dry-run --output json
 ```
 
-核对 `action=finetune.opd.run`、`body.training_type=pg_opd`、师生方向、训练和验证引用、显式超参以及 `body.resource_config`。遇到师生配对警告时，回查该地域已开放的组合和该空间的邀测资格；预演成功仍需核实实际可用性。只问方案或预算时交付至此。获准按同一配置与预算付费开训后，从该命令将 `--dry-run` 换为 `--yes` 提交一次；若改用本地文件，先核对上传授权。
+核对 `action=finetune.opd.run`、`body.training_type=pg_opd`、师生方向、训练和验证引用、显式超参以及 `body.resource_config`。遇到师生配对警告时，回查该地域已开放的组合和该空间的邀测资格；预演成功仍需核实实际可用性。只问方案或预算时交付至此。准备付费开训时，先[运行七阶段预检并核对两种教师布局](opd-preflight.md)，携带原批准摘要和授权出处提交一次。本地文件另需核对上传授权。
 
 保存受理回执中的任务 ID，用 `bl finetune opd get --config "$profile" --workspace-id "$workspace_id" --job-id "$job_id" --output json` 回查原模型对、资源和状态；受理结果不明时先对账。运行中先看教师评分的有效 Token 比例 `valid_token_rate`。持续小于 1 时，先核实师生模型和教师打分日志，保留受影响的步数；覆盖不全会影响蒸馏损失的解读。纯蒸馏没有独立 Reward 时，任务奖励指标可以缺席。待教师评分正常，再看蒸馏损失趋势，并用同一业务评测集对照学生训练前的基线。[OPD 指标](https://help.aliyun.com/zh/model-studio/opd-observable-config)
 

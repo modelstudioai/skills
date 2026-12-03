@@ -16,6 +16,8 @@ CPT 用未标注的连续文本学习领域词汇、文风和上下文。例如�
 
 若原任务报验证样本不足，按该模型回执中的验证下限核对留出文件的有效条数。例如要求至少 8 条，留出的手册仅有 4 条有效记录，就还差 4 条。提高训练轮数只会重复训练数据，解决不了验证集缺口。补足独立来源的验证记录后，再查训练与验证各自的计数。
 
+**提交前从预演回执取实际批大小。** 即使省略了 `--batch-size`，CLI 也可能在 `body.hyper_parameters.batch_size` 填入模型推荐值。例如训练 160 条、显式验证 32 条，预演返回 512 时，验证至少缺 480 条有效记录。可以保留原文件，从该组合开放的批大小里选择 8，再预演并逐项核对两个 Files ID、轮数与新的批大小。也可以补足独立验证数据后再提交。预处理还可能过滤记录，验收时要核对实际有效数。若云单已报验证集过小，保留原失败单号和原因，用新单验证修正。 [文本调优创建 API](https://help.aliyun.com/zh/model-studio/create-fine-tuning-job-api)
+
 ## 用领域语料选参并预演
 
 先用原空间和精确基模查询 `bl finetune params --config "$profile" --workspace-id "$workspace_id" --base-model "$base_model" --training-type cpt --param-type hyper --output json`。保留已约定且可表达的设置。首轮没有可复用配方时，以该模型的 CPT 推荐值作候选，区分平台默认与本轮显式覆盖，核查可编辑性及允许取值。[文本选参](../params.md#文本训练)

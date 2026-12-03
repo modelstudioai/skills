@@ -5,6 +5,7 @@
 | 已有材料 | Agent 的动作与交付 |
 | --- | --- |
 | 原模型支持文生图，用户已批准一次试用 | 按下方预演确认模型、端点、模式和张数，正式生成一次，逐张打开本次保存的图片。 |
+| 已部署的万相视频模型，获准用一张首帧或一对首尾帧试用 | 按[视频首次调用](#万相视频首次调用)核对原模型的协议和帧数，提交一次后沿原任务取件。 |
 | 原生成任务 ID，用户问出图了没有 | 在原空间只读查询该 ID。区分任务状态与是否已经拿到可读图片。 |
 | TTS 服务就绪且已核到调用协议和音色 | 用该 ModelCode 合成一句话，解码实际音频并核对能否听到指定内容。 |
 | 原回执只有就绪状态、失效链接或空文件 | 交付最近一条可核实的状态、缺少的媒体及恢复条件。新增生成需要覆盖本次调用的授权。 |
@@ -54,6 +55,45 @@ bl video task get --config "$profile" --task-id "$task_id" --output json
 **多张按原请求验收。** 自动下载回执中的 `total` 只统计提取到的图片链接，`saved` 列出本地路径。若少于原请求，按原任务 ID 回查该模型的图片字段；有分项错误时保留其 `code` 和 `message`。例如请求 3 张，任务成功，1 张已解码、1 项返回 `DataInspectionFailed`，第 3 张既无文件也无分项错误，就交付“可用 1/3，1 张内容审核失败，1 张原因待核”；三类分别计数，合计等于原请求张数。原因待核张数按“原请求张数 − 可用张数 − 有分项错误的张数”算出，例如上例为 3 − 1 − 1 = 1；算得大于 0 时不能交付 0。保留可用文件，不自动补生成。
 
 链接失效时若尚未回查，可用同一任务 ID 再查一次结果。已回查且仍无可读文件时结束轮询，报告“任务已成功，图片待验”，保留原 ID，收到原任务文件后再解码。提交断网且未得到 ID 时，按下方视频批次相同的原空间、ModelCode 和提交窗口核对任务。
+
+## 万相视频首次调用
+
+从原服务确认地域、空间、精确基模版本、`RUNNING`、部署返回的 `deployed_model` 和已训练的任务类型。保留用户批准的首帧、尾帧、提示词、分辨率、时长及一次生成的预算。输入图应是服务可读取的原图，临时签名链接仅在受控进程内使用。若训练配置使用提示词，保留约定的触发词和动作；`use_input_prompt=false` 时以原训练模板为准。微调 LoRA 的首次试用建议关闭提示词改写。[万相微调模型调用示例](https://help.aliyun.com/zh/model-studio/wan-video-generation-finetune-guide)
+
+先检查 `bl video generate --help` 能表达本次的图像角色、时长、分辨率、异步返回和预演。缺所需选项时，保留原模型及帧角色，交付该 CLI 的缺口，暂停生成。按原任务选择**一条**离线预演。将 `first_frame`、`last_frame` 赋为本次已核实的输入，`resolution`、`seconds` 取该版本支持且预算已覆盖的值。首帧任务只传首帧：
+
+```bash
+bl video generate --config "${profile:?}" --model "${deployed_model:?}" --image "${first_frame:?}" \
+  --prompt "${prompt:?}" --resolution "${resolution:?}" --duration "${seconds:?}" \
+  --prompt-extend false --async --dry-run --output json
+```
+
+首尾帧任务同时传入两张图，保持顺序：
+
+```bash
+bl video generate --config "${profile:?}" --model "${deployed_model:?}" --image "${first_frame:?}" --last-frame "${last_frame:?}" \
+  --prompt "${prompt:?}" --resolution "${resolution:?}" --duration "${seconds:?}" \
+  --prompt-extend false --async --dry-run --output json
+```
+
+核对 `request.model` 等于原 ModelCode，`request.parameters` 中的分辨率、时长和 `prompt_extend` 与本次方案一致。按下表逐个比对 `request.input` 的字段、帧顺序和 URL。只有尾帧时，部分 CLI 能返回成功却丢弃这张图；此时先取得原首帧。不同版本及部署别名可能影响 CLI 路由，`--dry-run` 只回显请求体。端点还需依据同一 CLI 的路由或已核实的出站记录核对。[万相首帧与首尾帧微调推理协议](https://help.aliyun.com/zh/model-studio/wan-video-generation-finetune-guide)
+
+| 原基模和任务 | HTTP POST 路径（接在原地域 API 根路径 `/api/v1` 后） | 必须保留的输入 |
+| --- | --- | --- |
+| Wan2.7 首帧 | `/services/aigc/video-generation/video-synthesis` | `media` 中一个 `type=first_frame`，URL 为原首帧。 |
+| Wan2.5 / Wan2.2 首帧 | 同上 | `img_url` 为原首帧。 |
+| Wan2.7 首尾帧 | 同上 | `media` 中依次为 `first_frame`、`last_frame`，各带原 URL。 |
+| Wan2.2 首尾帧 | `/services/aigc/image2video/video-synthesis` | `first_frame_url` 和 `last_frame_url` 各对应一张原图。 |
+
+Wan2.7 首尾帧的原生输入结构如下。把两个 URL 逐个替换为本次获准使用的首帧和尾帧，保持角色和顺序。
+
+```json
+{"media":[{"type":"first_frame","url":"<原首帧 URL>"},{"type":"last_frame","url":"<原尾帧 URL>"}]}
+```
+
+例如目标是 **Wan2.7 首尾帧**，预演却返回 `first_frame_url`、`last_frame_url`，说明组装的是 Wan2.2 协议。保留原 ModelCode、两帧和待核端点；受托只用 CLI 时停在预演，交付具体缺口。若用户授权使用该模型的官方异步 API，按表取原地域的对应端点和原 ModelCode，发送 `X-DashScope-Async: enable` 和该行的输入结构。
+
+协议和费用已核实、授权覆盖实际生成时，在匹配的 CLI 命令中移除 `--dry-run` 并执行一次。保存 CLI 返回的 `task_id`（原始 HTTP 回执为 `output.task_id`），按[万相视频取件](#万相视频取件)查询和解码。受理未知或只收到任务 ID 时沿原请求对账。
 
 ## 万相视频取件
 

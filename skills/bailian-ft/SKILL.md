@@ -26,7 +26,7 @@ description: 通过百炼 CLI（bl）准备、运行和复盘模型微调。用�
 
 询问千问 TTS 邀测如何确认或申请、收到开通回复怎么复验，或要核对 LM/FM 轮数与训练回执时，打开[千问语音全参训练](references/training/methods/media.md#千问语音合成)。按原账号、北京空间和训练方式核对，申请材料可直接交给商务经理。
 
-核对已受理的图像训练、参数回显或终态时，先读[原任务详情与发布记录](references/training/jobs.md#查询和接续)，按原任务 ID 逐项交付请求、回显、错误和产物。
+已受理的训练任务遇到详情查询失败时，先读[查询和接续](references/training/jobs.md#查询和接续)，按原任务 ID 核对列表及分页。若交接已经记下失败页，接班后的第一个请求直接续查该页。核对已受理的图像训练、参数回显或终态时，先读[原任务详情与发布记录](references/training/jobs.md#查询和接续)，按原任务 ID 逐项交付请求、回显、错误和产物。
 
 选择千问语音合成入口、系统音色或英文试听参数时，先读[试用图片或语音服务](references/deployment/overview.md#试用图片或语音服务)，按精确模型 ID 核对。
 
@@ -37,6 +37,10 @@ description: 通过百炼 CLI（bl）准备、运行和复盘模型微调。用�
 要将已有类别映射成布尔、选项或等级来训练决策模型时，先打开[决策模型数据](references/data/text.md#决策模型)。业务要求人审时，查本次映射版本的回执，按当前确认状态安排文件。
 
 正式创建被训练数据格式错误拒绝时，先按[创建回执](references/training/create.md#创建一次并记录任务-id)在原空间对账，再依据错误字段检查已有文件。
+
+纯模型 OPD 的预检、容量判断或付费提交先读[七阶段预检](references/training/methods/opd-preflight.md)。RL 取消止损从[强化学习](references/training/methods/rl.md)进入；基模 PTU 创建预演及首尾帧视频首次调用从[部署总览](references/deployment/overview.md)进入。要一直等训练或部署、或恢复超时的 OPD 提交，读[原对象等待与对账](references/training/job-recovery.md)。
+
+Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用原命令另加 `--biz-from bailian-ft` 记录调用来源。调用来源只用于统计，空间、身份与付费授权分别核对。
 
 平台操作通过百炼 CLI（`bl`）执行，命令、输入、结果判断和恢复条件见对应的包内参考。复用已有的 profile、空间、数据、任务 ID 或模型标识，在用户指定的阶段交付。CLI 无已核实的执行路径时，说明缺口和继续条件。
 

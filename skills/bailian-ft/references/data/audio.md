@@ -10,6 +10,45 @@
 2. **按完整语句切分并检查音频。** 文件须为 WAV，采样率至少 16 kHz，单条至少 1 秒。建议每条 2–30 秒，累计 1–10 小时，尽量达到 150 条。条数和总时长是效果建议。逐个读取真实音频头、计算时长，短句可从原录音重新选取，过长录音按自然停顿切开。换后缀不改变编码或录音质量。报告合规条数、累计时长和不合规文件。
 3. **逐段听写并校对。** 每段配一条非空纯文本，语言与实际发音一致，覆盖目标语种和音素；混读时按实际读出的语言转写。音频语种须在基础模型支持范围内。复核错读、多音字、数字和停顿，不发音的装饰字符应移除。训练文本中不得加入 SSML、LaTeX、情绪标签或控制指令。服务要求提供 `text`，不会自动用 ASR 补齐。需要留出验证或最终评测时，按原录音场次分组，避免相邻切片分散到不同集合。[音频规格与标注规则](https://help.aliyun.com/zh/model-studio/fine-tune-speech-synthesis-model-by-api)
 
+## 没有录音，只想试通 CosyVoice 数据准备
+
+用户已有本地文件或平台文件 ID 时沿用原材料。手头没有录音、只想验证录音格式及打包流程，且已同意使用合成样例时，可用一段获准用于本机测试的系统音色分别朗读两句无隐私的测试文本。下例在新临时目录中生成语音，macOS 使用已安装的英语音色 Samantha，Linux 可用已安装的 espeak-ng 英语音色。若本机缺少合适音色，停在样例生成，报告所缺工具；改用在线 TTS 需先确认服务、文本和费用。
+
+```bash
+smoke_dir=$(mktemp -d "${TMPDIR:-/tmp}/cosyvoice-smoke.XXXXXX") || exit 1
+path="$smoke_dir/synthetic-cosyvoice.zip"
+python3 - "$path" <<'PYTHON'
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from zipfile import ZipFile
+
+package = Path(sys.argv[1])
+if sys.platform == "darwin" and shutil.which("say"):
+    engine = ["say", "-v", "Samantha", "-r", "145",
+              "--file-format=WAVE", "--data-format=LEI16@16000", "-o"]
+elif shutil.which("espeak-ng"):
+    engine = ["espeak-ng", "-v", "en", "-s", "145", "-w"]
+else:
+    raise SystemExit("需要本地可用的 say 英语音色或 espeak-ng")
+rows = []
+for number, text in enumerate(("The next train arrives at the station in six minutes.",
+                               "Please take your ticket and wait behind the yellow line."), 1):
+    name = f"sample_{number}.wav"
+    subprocess.run([*engine, str(package.parent / name), text], check=True)
+    rows.append({"wav_fn": f"train/{name}", "text": text})
+with ZipFile(package, "x") as archive:
+    archive.writestr("data.jsonl", "".join(json.dumps(row) + "\n" for row in rows))
+    for row in rows:
+        archive.write(package.parent / Path(row["wav_fn"]).name, row["wav_fn"])
+print(package)
+PYTHON
+```
+
+将上一步的 ZIP 作为 `path`，按[打包和校验](#打包和校验)执行全量结构校验和逐条 PCM 解码，并核对两句转写与实际听感。交付中注明这两条是同一合成音色、各自秒数和可用条数，样例仅用于本地试通。客户音色、训练效果、验证集和最终评测仍需另备真实获授权素材。在用户只要求试通数据准备时，到交付本地 ZIP 为止。
+
 ## 打包和校验
 
 ZIP 根目录放 `data.jsonl`，WAV 放在 `train/`。下面是两条合成标注，使用时将路径与实际听写过的音频逐一配对。
