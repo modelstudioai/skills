@@ -1,0 +1,31 @@
+{
+  "reqDTO": {
+    "taskName": "example-text-evaluation",
+    "evaluationTaskConfig": {
+      "evalResultType": "ONLINE_INFERENCE",
+      "taskModeConfig": {"mode": "ONLINE"},
+      "taskConcurrency": 1,
+      "graderTaskConfig": {
+        "sampleFormat": "CHATML",
+        "inferenceSampleCount": 1,
+        "evalSetList": [{
+          "source": "user_upload",
+          "fileName": "evaluation.jsonl",
+          "count": 2,
+          "fileConfigMap": {"JSONL": {"bucket": "example-eval-bucket", "fileKey": "example/evaluation.jsonl"}}
+        }],
+        "evalTargetList": [{
+          "type": "model",
+          "config": {"modelConfig": {
+            "modelId": "example-deployed-model",
+            "source": "DASH_SCOPE",
+            "ancestorModelId": "example-base-model",
+            "modelTypeIds": ["TG"],
+            "predictConfig": {"temperature": 0, "maxLength": 1024}
+          }}
+        }],
+        "dimensionList": [{"configSource": "DIMENSION", "dimensionCode": "101"}]
+      }
+    }
+  }
+}
