@@ -12,11 +12,15 @@
 
 ## 选择生产控制台授权方式
 
-| 场景 | 方式 | 续期与限制 |
+`bl` 按接口使用三类凭证。**Console 网关**（包括 Zelda 接口，如工作空间列表）接受 CLI 控制台访问令牌。**阿里云 OpenAPI**（如 `GenerateCLIAccessToken`）用 RAM AK/SK 或临时 STS 签名。**DashScope 模型 API**（如微调超参查询）用目标工作空间的普通百炼 API Key 作为 Bearer 凭证。OAuth 授权服务的 access token 用来换 STS，CLI 再用 STS 换 Console 令牌，两种令牌用途不同。
+
+| 生产授权方式与适用场景 | Console 和阿里云 OpenAPI 如何鉴权、续期 | 登录时如何处理普通模型 API Key |
 | --- | --- | --- |
-| 个人首次授权，之后由同一执行机定时查询或轮询 | [OAuth 委托登录](#oauth-委托登录) · `bl auth login --oauth`。首次由本人授权，适合后续定时运行 | CLI 按需刷新管理面凭证。上传训练文件、查询训练参数、开训或调用模型另需目标空间的普通百炼 API Key。已有可用 Key 会保留。 |
-| 无法安排本人首次授权，或组织要求专用作业身份 | [RAM AK/SK 或 STS](#用-ram-aksk-无人值守访问生产控制台) · `bl auth login --open-api` 打开配置指引 | 使用已获准的机器身份，按需换取控制台令牌；长期 AK 由执行方轮换，临时 STS 由上游续供。 |
-| 用户选用传统浏览器登录，或旧版只支持该入口 | [控制台网页登录](#控制台网页登录) · `bl auth login --console` | 个人浏览器确认，控制台会话按 24 小时使用，到期重新登录。 |
+| [OAuth 委托](#oauth-委托登录) · `bl auth login --oauth`。本人首次授权，之后定时执行 | 授权码换 OAuth access token 和 refresh token，再换临时 STS。STS 用于 OpenAPI 签名，也用于调用 `GenerateCLIAccessToken` 取得 Console 令牌。CLI 在请求需要时续期，委托失效后由本人重新授权。 | 保留已有模型 Key。OAuth 登录不校验或创建模型 Key。训练、上传或推理需要 Key 时，先复用目标空间的有效 Key，缺少时单独配置。 |
+| [RAM 机器身份](#用-ram-aksk-无人值守访问生产控制台) · `bl auth login --open-api` 打开配置指引。适合无人值守作业 | 用已授权 AK/SK 签名调用 OpenAPI，换取并校验 Console 令牌。后续请求可复用令牌，缺失或会话过期时按需再换。长期 AK 由持有方轮换，外部提供的 STS 由上游续供。 | 使用 AK/SK 的 CLI 登录步骤只换控制台令牌，不会签发或轮换模型 Key。已有模型 Key 可继续用，缺少时与 OAuth 一样单独配置。 |
+| [控制台网页登录](#控制台网页登录) · `bl auth login --console`。适合本人临时操作 | 浏览器回传 Console 令牌。单独使用网页登录时，按 24 小时会话使用，到期由本人重新登录。需要直接签名调用 OpenAPI 时另用 RAM 或 OAuth。 | 生产环境下，当前 profile 尚未保存模型 Key 时，CLI 会请求登录页一并提供普通 Key（`needapikey=true`）。页面可按权限引导创建，回调带回 Key 才保存。若只带回令牌，训练仍需补 Key。有已存 Key 时，CLI 不再主动请求创建。 |
+
+只查控制台工作空间，匹配到原 `workspaceId` 即可。既要查空间又要跑训练，使用同一目标空间分别验证 `bl workspace list` 和 `bl finetune params`。前者成功、后者缺 Key 时，保留原登录方式，[补模型 Key 并重试超参查询](#为训练配置模型-api-key)。管理面令牌续期不会轮换普通模型 Key。[OAuth 换取 STS 和 Console 令牌](https://github.com/modelstudioai/cli/blob/457544bf/packages/commands/src/commands/auth/aliyun.ts#L741-L779) · [RAM 换取令牌](https://github.com/modelstudioai/cli/blob/457544bf/packages/commands/src/commands/auth/login.ts#L558-L585) · [网页登录回调](https://github.com/modelstudioai/cli/blob/457544bf/packages/commands/src/commands/auth/login-console.ts#L578-L609)
 
 生产首次从训练进入且尚未选过管理面授权方式时，第一条答复可以这样写。答复中的指南链接要换成本次读到的绝对路径，项目级 Pi 安装也可以用从项目根开始的 `.pi/skills/bailian-ft/references/setup/authentication.md`。命令沿用原 profile、站点和地域。
 
@@ -117,7 +121,7 @@ Agent 沿用用户已选的 profile、地域和工作空间。先[核对配置�
 
 ## 北京预发控制台登录态
 
-在北京预发操作控制台或托管评测时，使用已授权的预发浏览器会话。生产 OAuth 与生产 RAM 的控制台令牌均绑定原环境。仅更换模型 API 的 Base URL 不会切换 Console 网关。此处沿用已在原预发空间核实的浏览器流程。预发训练和推理的 API Key 仍按各自端点核对。
+需要使用 CLI 时，先[核对预发支持的站点和命令](pre-release.md)。在北京预发操作控制台或托管评测时，使用已授权的预发浏览器会话。生产 OAuth 与生产 RAM 的控制台令牌均绑定原环境。仅更换模型 API 的 Base URL 不会切换 Console 网关。此处沿用已在原预发空间核实的浏览器流程。预发训练和推理的 API Key 仍按各自端点核对。
 
 1. 在预发控制台的原账号下列出工作空间，核对目标 `workspaceId` 精确匹配。要续接托管评测，再进入该空间读取评测列表或指定任务详情。两次查询都要检查业务回执。HTTP 200 或 `loginInfo` 成功不足以确认会话有效。
 2. 若出现登录页或业务错误 `BailianGateway.Login.NotLogined`，助手主动刷新原预发控制台页面一次，用浏览器已有的登录态恢复会话。若仍要求登录，打开预发站点提供的登录入口。需要密码、扫码或多因素验证时，由用户在浏览器中本人完成。Cookie 和 Token 始终留在浏览器中。若已登录但空间不可见或操作被拒，核对账号及空间权限。
