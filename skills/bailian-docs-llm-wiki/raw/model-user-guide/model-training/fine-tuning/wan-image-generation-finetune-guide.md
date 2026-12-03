@@ -17,7 +17,7 @@
 -   **支持微调的模型**：
     
     -   万相图像生成（文生图/图生图）：wan2.7-image-pro、wan2.7-image。
-    -   千问图像生成（文生图/图生图）：qwen-image-2.0、qwen-image-2.0-pro。
+    -   千问图像生成（文生图/图生图）：`qwen-image-2.0`、`qwen-image-2.0-pro`、`qwen-image-2.1-turbo`、`qwen-image-2.1-pro`。
 
 > **说明**
 >
@@ -154,14 +154,14 @@ curl --location --request POST 'https://dashscope.aliyuncs.com/api/v1/files' \
 
 #### 千问
 
-qwen-image-2.0、qwen-image-2.0-pro 按**训练轮数**（`n_epochs`）控制训练过程，不支持万相的 `max_steps`、`eval_steps` 和 `max_token_length` 参数。两者的超参数一致，仅推荐学习率不同：qwen-image-2.0 为 `5e-5`，qwen-image-2.0-pro 为 `1e-4`。
+千问图像生成模型按**训练轮数**（`n_epochs`）控制训练过程，不支持万相的 `max_steps`、`eval_steps` 和 `max_token_length` 参数。`qwen-image-2.1-turbo` 沿用 `qwen-image-2.0` 的数据格式、训练参数和默认值，`qwen-image-2.1-pro` 沿用 `qwen-image-2.0-pro` 的对应设置。使用下方请求示例时，将对应示例的 `model` 换成要微调的 2.1 模型 ID 即可。
 
 | 字段 | 类型 | 必选 | 描述 | 推荐值 | 取值范围 |
 | --- | --- | --- | --- | --- | --- |
 | n\_epochs | int | 是 | **训练轮数**。模型在训练集上完整迭代的次数。轮数越多模型拟合越充分，但过多可能导致过拟合，且训练 Token 消耗与费用同比增加。 | 10 | \[1, 10000\] |
 | eval\_epochs | int | 是 | **验证间隔轮数**。训练期间每隔多少轮进行一次验证评估，用于阶段性评估模型训练效果。同时保存当前轮次的模型文件。 | 10 | \[1, 1000\] |
 | batch\_size | int | 否 | **批次大小**。每次参数更新使用的样本数。 | 8 | \[1, 2048\] |
-| learning\_rate | float | 是 | **学习率**。控制模型权重更新的幅度。过高可能导致模型变差，过低则变化不明显。推荐使用默认值。 | qwen-image-2.0：5e-5<br>qwen-image-2.0-pro：1e-4 | — |
+| learning\_rate | float | 是 | **学习率**。控制模型权重更新的幅度。过高可能导致模型变差，过低则变化不明显。推荐使用默认值。 | qwen-image-2.0、qwen-image-2.1-turbo：5e-5<br>qwen-image-2.0-pro、qwen-image-2.1-pro：1e-4 | — |
 | generation\_type | string | 是 | **生成模式**。`"t2i"`：文生图模式；`"i2i"`：图生图模式。决定训练数据格式和推理方式。 | i2i | \["t2i", "i2i"\] |
 | max\_pixels | string | 是 | **训练图片的最大分辨率**。取值为字符串档位："1k" 即 1024×1024，"2k" 即 2048×2048。设置训练集中图片分辨率的像素总数（宽×高）上限，系统仅对超过该值的图片进行缩放处理，未超限的图片保持原样。该参数直接影响训练 Token 消耗与费用，请合理设置。 | 2k | \["1k", "2k"\] |
 | val\_img\_size | string | 是 | **验证图生成分辨率**。训练过程中验证评估时生成图片的目标分辨率。取值同 max\_pixels。 | 2k | \["1k", "2k"\] |
@@ -495,7 +495,7 @@ curl --location 'https://dashscope.aliyuncs.com/api/v1/deployments/<替换为dep
 > **说明**
 >
 > -   **万相**：当前部署后的图像模型仅支持**异步调用**，且返回响应的`message.content`中无`type`字段。以下示例以万相模型演示。
-> -   **千问**：qwen-image-2.0、qwen-image-2.0-pro 微调模型的调用方式与基础模型一致，仅支持**同步接口**：`POST https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`。请求体与响应格式请参见[千问-文生图API参考](../../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-api.md)，仅需将其中的 `model` 替换为部署输出的 `deployed_model` 值。
+> -   **千问**：调用微调模型时，请使用 **DashScope 同步接口**，将 `model` 替换为部署返回的 `deployed_model` 值。2.0 微调模型仅支持同步调用，地址为 `POST https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`，请求体和响应格式参见 [2.0 模型 API 参考](../../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-api.md)。2.1 模型参见 [DashScope 同步调用](../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md#6740266-sync-title)。
 
 <a id="accordion-步骤4-1-创建图像生成任务-并获取task-id"></a>
 
@@ -755,7 +755,7 @@ wan-image-i2i-training-dataset.zip
 
 #### 多图生图
 
-训练集包括**多张参考图像（输入）、训练目标图像（输出）和标注文件（data.jsonl）**。与单图生图不同，多图生图支持同时输入多张参考图像（如人物照片+姿态图），模型基于多张参考图的综合信息生成目标图像。参考图数量上限因模型而异：万相最多支持**9张**，千问（qwen-image-2.0、qwen-image-2.0-pro）最多支持**3张**，与基础模型一致。
+训练集包括**多张参考图像（输入）、训练目标图像（输出）和标注文件（data.jsonl）**。与单图生图不同，多图生图支持同时输入多张参考图像（如人物照片+姿态图），模型基于多张参考图的综合信息生成目标图像。每条训练样本中，万相最多支持 **9 张**参考图，千问最多支持 **3 张**参考图。
 
 > **说明**
 >
@@ -858,7 +858,7 @@ wan-image-i2i-valid-dataset.zip
     
     #### 多图生图
     
-    多图生图验证集使用`input_imgs`（数组）传入多张参考图像路径，数量上限与训练集一致：万相最多**9张**，千问（qwen-image-2.0、qwen-image-2.0-pro）最多**3张**。
+    多图生图验证集使用 `input_imgs`（数组）传入多张参考图像路径，数量上限与训练集一致：万相最多 **9 张**，千问最多 **3 张**。
     
     <a id="code-block-28"></a>
     
@@ -1220,9 +1220,9 @@ curl --location 'https://dashscope.aliyuncs.com/api/v1/fine-tunes/<替换为微�
     
     <table><thead><tr><th><p><strong>generation_type</strong></p></th><th><p><strong>图片分辨率</strong></p></th><th><p><strong>常见Step步数</strong></p></th><th><p><strong>Token消耗预估</strong></p></th><th><p><strong>费用预估（元）</strong></p></th></tr></thead><tbody><tr><td rowspan="6"><p>t2i（文生图）</p></td><td rowspan="3"><p>1K</p></td><td><p>500</p></td><td><p>6,400,000</p></td><td><p>512</p></td></tr><tr><td><p>1000</p></td><td><p>12,800,000</p></td><td><p>1,024</p></td></tr><tr><td><p>2000</p></td><td><p>25,600,000</p></td><td><p>2,048</p></td></tr><tr><td rowspan="3"><p>2K</p></td><td><p>500</p></td><td><p>11,610,000</p></td><td><p>928.8</p></td></tr><tr><td><p>1000</p></td><td><p>23,220,000</p></td><td><p>1,857.6</p></td></tr><tr><td><p>2000</p></td><td><p>46,440,000</p></td><td><p>3,715.2</p></td></tr><tr><td rowspan="6"><p>i2i（图生图）</p></td><td rowspan="3"><p>1K</p></td><td><p>500</p></td><td><p>11,610,000</p></td><td><p>928.8</p></td></tr><tr><td><p>1000</p></td><td><p>23,220,000</p></td><td><p>1,857.6</p></td></tr><tr><td><p>2000</p></td><td><p>46,440,000</p></td><td><p>3,715.2</p></td></tr><tr><td rowspan="3"><p>2K</p></td><td><p>500</p></td><td><p>16,000,000</p></td><td><p>1,280</p></td></tr><tr><td><p>1000</p></td><td><p>32,000,000</p></td><td><p>2,560</p></td></tr><tr><td><p>2000</p></td><td><p>64,000,000</p></td><td><p>5,120</p></td></tr></tbody></table>
     
-    qwen-image-2.0、qwen-image-2.0-pro 的训练 Token 总量按 **n\_epochs × 训练集图片数 × (max\_pixels / 压缩率) × GPU系数** 计算，训练单价为 0.02 元/千 Token。其中压缩率为 VAE 固定压缩比例（1024），GPU系数根据任务调度情况动态调整，`batch_size` 不参与计费、不影响训练 Token 总量。完整公式与计算示例请参见[模型训练计费](../../test-1/model-training-and-deployment-billing.md)。
+    千问图像生成模型的训练 Token 总量按 **n\_epochs × 训练集图片数 × (max\_pixels / 压缩率) × GPU系数** 计算，训练单价为 0.02 元/千 Token。其中压缩率为 VAE 固定压缩比例（1024），GPU系数根据任务调度情况动态调整，`batch_size` 不参与计费、不影响训练 Token 总量。完整公式与计算示例请参见[模型训练计费](../../test-1/model-training-and-deployment-billing.md)。
     
-    下表列出了 qwen-image-2.0、qwen-image-2.0-pro 在 GPU系数按 8 计算时，**每 1 张训练图片**的 Token 消耗与预估费用。训练集包含 N 张图片时，将表中数值乘以 N 即可。该数据仅供参考，费用请以正式账单为准。
+    下表列出了千问图像生成模型在 GPU系数按 8 计算时，**每 1 张训练图片**的 Token 消耗与预估费用。训练集包含 N 张图片时，将表中数值乘以 N 即可。该数据仅供参考，费用请以正式账单为准。
     
     <table><thead><tr><th><p><strong>max_pixels</strong></p></th><th><p><strong>n_epochs</strong></p></th><th><p><strong>Token消耗预估</strong></p></th><th><p><strong>费用预估（元）</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>1k</p></td><td><p>800</p></td><td><p>6,553,600</p></td><td><p>131.07</p></td></tr><tr><td><p>1,000</p></td><td><p>8,192,000</p></td><td><p>163.84</p></td></tr><tr><td><p>2,000</p></td><td><p>16,384,000</p></td><td><p>327.68</p></td></tr><tr><td rowspan="3"><p>2k</p></td><td><p>800</p></td><td><p>26,214,400</p></td><td><p>524.29</p></td></tr><tr><td><p>1,000</p></td><td><p>32,768,000</p></td><td><p>655.36</p></td></tr><tr><td><p>2,000</p></td><td><p>65,536,000</p></td><td><p>1,310.72</p></td></tr></tbody></table>
     
@@ -1234,6 +1234,8 @@ curl --location 'https://dashscope.aliyuncs.com/api/v1/fine-tunes/<替换为微�
     | wan2.7-image | 0.20元/张 |
     | qwen-image-2.0 | 0.20元/张 |
     | qwen-image-2.0-pro | 0.50元/张 |
+    | qwen-image-2.1-turbo | 0.10元/张 |
+    | qwen-image-2.1-pro | 0.25元/张 |
     
 
 <a id="api文档"></a>

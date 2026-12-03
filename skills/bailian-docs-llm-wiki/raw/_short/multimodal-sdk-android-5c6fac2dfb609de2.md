@@ -25,10 +25,7 @@ MultiModalDialog SDK是阿里云千问团队提供的支持音视频端到端多
 -   导入示例代码，按照调用流程接入SDK。
 -   您可以直接运行压缩包中的 APK 测试程序，填入上方三个必要参数，即可进行测试。
 
-|  |  |
-| --- | --- |
-| Package | Version |
-| [bailian-multi-modal-android-sdk-1.0.6.7.zip](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260817/ohqphm/bailian-multi-modal-android-sdk-1.0.6.7.zip) | 1.0.6.7 |
+<table><tbody><tr><td><p>Package</p></td><td><p>Version</p></td></tr><tr><td><p><a href="https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f96a8.zip">bailian-multimodal-android-sdk-1.0.6.9.zip</a></p></td><td><p>1.0.6.9</p></td></tr><tr><td colspan="2"><p>更新时间：2026-12-03</p></td></tr></tbody></table>
 
 <a id="sdk接入"></a>
 
@@ -348,7 +345,6 @@ fun stopSpeech()
      * @param callback: 送帧结果回调
      */
     fun sendVideoFrame(videoFrame: TYVideoFrame,callback: IVideoChatPushFrameCallback)
-
 ```
 
 <a id="c81c93c0e11xc"></a>
@@ -664,11 +660,15 @@ fun stopSpeech()
 
 ##### 全双工交互
 
+全双工交互在播放回复的同时持续收音，用户说话可打断当前播报（onInterruptResult），也可通过 RequestToRespond 主动发起合成请求。
+
 ![image](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/0921377471/p957926.png)
 
 <a id="af5a6cc73bv6i"></a>
 
 ##### 半双工交互
+
+半双工交互中，用户通过唤醒或点击触发 interrupt 打断当前播报，随后进入新一轮识别对话。
 
 ![image](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/0921377471/p957927.png)
 
@@ -777,106 +777,72 @@ public static JSONArray getMockOSSImage() {
 
 ### 通过 WebSocket 链路请求LiveAI
 
-LiveAI （视频通话）是百炼多模交互提供的官方Agent。通过Android 全功能版本SDK， 您也可以在 WebSocket 链路中通过自行录制视频帧的方式来调用视频通话功能。
+LiveAI（视频通话）是百炼多模交互提供的官方Agent。通过Android 全功能版本SDK，您可以在 WebSocket 链路中自行发送图片序列来调用视频通话功能，无需摄像头。
 
-注意：通过 WebSocket 调用 LiveAI发送图片只支持base64编码，每张图片的大小在 180 KB 以下。
+注意：通过 WebSocket 调用 LiveAI 时，图片只支持 base64 编码的 JPEG，每张图片须小于 180 × 1024 字节（180 KB）。
 
--   LiveAI调用时序
+<a id="快速体验"></a>
+
+#### 快速体验
+
+1.  在百炼多模态应用中启用 LiveAI，准备该应用的 API Key、Workspace ID 和 App ID。License 模式还需 AppSecret。
+2.  安装 SDK 压缩包根目录的体验 APK `BailianDemo-v1.0.6.9.apk`，或在 Android Studio 中打开项目并运行 `app`。
+3.  填好配置，点击「LiveAI 图片序列」，授予麦克风权限。页面会显示内置示例图片 `app/src/main/assets/liveai.jpg`；看到「已提交 LiveAI 切换请求」后，稍等片刻再问「画面里有什么？」。
+
+此入口固定使用 WebSocket 全双工。如需替换示例图片，请使用小于 180 × 1024 字节的 JPEG 覆盖 `liveai.jpg`；预览和上传使用同一文件。
+
+<a id="liveai调用时序"></a>
 
 <a id="e0a817e803bvl"></a>
 
-#### ![截屏2025-06-20 11](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/1903140571/p975541.png)
+#### LiveAI调用时序
 
--   关键代码示例
+![截屏2025-06-20 11](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/1903140571/p975541.png)
 
-请注意参照如下的调用流程实现 通过 WebSocket 协议调用 LiveAI。
+请参照如下时序通过 WebSocket 协议调用 LiveAI：
+
+1.  创建对话时，将 UpStream 设置为 `type("AudioAndVideo")`、`mode("duplex")`、`audioFormat("pcm")`，调用 `start` 建联。
+2.  收到 `onStartResult(true)` 和首次 `DIALOG_LISTENING`（Listening）状态后，立即通过 `requestToRespond` 发送一次 `connect` 切换请求；之后重回 Listening 不会重复发送。
+3.  首次 Listening 时开始录音，持续通过 `sendAudioData` 上传实时 PCM 音频（16 kHz、16 位、单声道、小端）。
+4.  首帧图片在提交 `connect` 后约 500 ms 发送，之后每约 500 ms 调用一次 `updateInfo` 更新画面。
+
+<a id="关键代码示例"></a>
+
+#### 关键代码示例
+
+**切换到 LiveAI**：满足上述时序后调用一次。
 
 <a id="code-block-21"></a>
 
 ```java
-//1. 设置交互类型为AudioAndVideo
-MultiModalRequestParam.UpStream.builder().mode("duplex").type("AudioAndVideo").build();
-
-//2. 在建联后发送voicechat_video_channel 请求
-private void startVideoMode() {
-    if (isVideoMode) return;
-
-    try {
-        MultiModalRequestParam updateParams = MultiModalRequestParam.builder().build();
-        JSONObject videoObj = new JSONObject();
-        videoObj.put("action", "connect");
-        videoObj.put("type", "voicechat_video_channel");
-
-        List<JSONObject> videos = new ArrayList<>();
-        videos.add(videoObj);
-
-        updateParams.setBizParams(MultiModalRequestParam.BizParams.builder()
-                .videos(videos).build());
-
-        multiModalDialog.requestToRespond("prompt", "", updateParams.getParametersAsJson());
-        multiModalDialog.setVideoContainer(videoContainer, uiHandler);
-
-        isVideoMode = true;
-        runOnUiThread(() -> videoContainer.setVisibility(View.VISIBLE));
-
-    } catch (JSONException e) {
-        Log.e(TAG, "启动视频模式失败", e);
-    }
-}
-
-//3. 每 500ms 提交一张视频帧照片数据，注意图片尺寸小于 180 KB。
-/**
- * DEMO 流程未调用。演示在 websocket 链路中实现 liveAI
- * 启动视频帧流，每 500ms 发送一次图片帧
- */
-private void startVideoFrameStreaming() {
-    Thread videoStreamingThread = new Thread(() -> {
-        try {
-            while ( !Thread.currentThread().isInterrupted()) {
-                Thread.sleep(500);
-
-                JSONObject extraObject = new JSONObject();
-                extraObject.put("images", getMockOSSImage());
-
-                multiModalDialog.updateInfo(extraObject);
-                }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        } catch (JSONException e) {
-            throw new RuntimeException(e);
-        }
-    });
-
-    videoStreamingThread.setDaemon(true);
-    videoStreamingThread.setName("LiveAI-VideoStreaming");
-    videoStreamingThread.start();
-
-}
-
-/**
- * build images list request
- * */
-private static JSONArray getMockOSSImage() {
-    JSONObject imageObject = new JSONObject();
-    JSONArray images = new JSONArray();
-    try{
-
-        imageObject.put("type", "base64");
-        imageObject.put("value", getLocalImageBase64());
-
-        images.put(imageObject);
-
-    }catch (Exception e){
-        e.printStackTrace();
-    }
-    return images;
-}
-
-//read local image to base64
-private static String getLocalImageBase64(){
-    return "";
-}
+JSONObject command = new JSONObject()
+        .put("action", "connect")
+        .put("type", "voicechat_video_channel");
+JSONObject connectParams = new JSONObject().put("biz_params",
+        new JSONObject().put("videos", new JSONArray().put(command)));
+multiModalDialog.requestToRespond("prompt", "", connectParams);
 ```
+
+**更新画面**：`imageBytes` 是 JPEG 文件的原始字节。对固定图片只需编码、组装一次，定时调用最后一行。
+
+<a id="code-block-22"></a>
+
+```java
+String imageBase64 = Base64.encodeToString(imageBytes, Base64.NO_WRAP);
+JSONObject image = new JSONObject().put("type", "base64").put("value", imageBase64);
+JSONObject imageParams = new JSONObject().put("images", new JSONArray().put(image));
+multiModalDialog.updateInfo(imageParams);
+```
+
+完整可运行示例见 SDK 压缩包中的 `app/src/main/java/com/tongyi/multimodal_dialog/MultimodalConversationActivity.java` 和 `LiveAiImageStream.java`。
+
+<a id="停止与排查"></a>
+
+#### 停止与排查
+
+-   退出、切到后台或会话失败时，停止推图、录音和会话。返回前台后不自动重连，请在配置页重新启动。
+-   如果只想退出视频、保留语音，先停止推图，再在 Listening 状态按同样的控制结构发送 `action: "exit"`。
+-   若能听到语音却无法识别画面，请确认使用了启用 LiveAI 的应用配置，并核对是否已执行 `connect` 和 `updateInfo`。建联成功或通用会话状态 `200` 不代表已切到视频模式。
 
 <a id="文本合成tts"></a>
 
@@ -892,7 +858,7 @@ SDK支持通过文本直接请求服务端合成音频。
 
 若当前状态非Listening，需要先调用`Interrupt` 接口打断当前播报。
 
-<a id="code-block-22"></a>
+<a id="code-block-23"></a>
 
 ```java
 conversation.requestToRespond("transcript","幸福是一种技能，是你摒弃了外在多余欲望后的内心平和。",null);
@@ -916,7 +882,7 @@ conversation.requestToRespond("transcript","幸福是一种技能，是你摒弃
 
 如下示例，设置`"user_name" = "大米"`。
 
-<a id="code-block-23"></a>
+<a id="code-block-24"></a>
 
 ```java
 //在请求参数构建中传入biz_params.user_prompt_params
@@ -929,6 +895,8 @@ userPromptParams.put("user_name", "大米");
 ```
 
 -   请求回复
+
+回复会使用自定义变量的值作为称呼，示例对话如下：
 
 ![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/1903140571/p975544.png)
 
@@ -954,7 +922,7 @@ userPromptParams.put("user_name", "大米");
 |  |  | target | String | 替换目标文本 |
 |  |  | match\_mode | String | 匹配模式，默认为exact：<br><br>**exact**：整句精确匹配，只有文本与source完全相同才匹配成功<br><br>**partial**：部分匹配，文本中部分字符与source相同即匹配成功 |
 
-<a id="code-block-24"></a>
+<a id="code-block-25"></a>
 
 ```java
 //构建AsrPostProcessing对象

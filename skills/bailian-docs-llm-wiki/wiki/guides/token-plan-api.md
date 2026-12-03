@@ -1,83 +1,86 @@
 # token plan api
 
-Token Plan API 是一套面向企业组织的账号、成员、席位与订阅管理接口，用于自动化 Token Plan 团队版的组织治理、成员生命周期管理及资源配额分配。所有接口均基于阿里云 OpenAPI 规范，采用 AccessKey 签名认证（`ACS3-HMAC-SHA256`），不支持 `Bearer` 类型 API Key 认证。核心能力覆盖组织信息维护、成员增删改查、席位批量分配与回收、邀请链接管理、API Key 生命周期控制，以及订阅与用量统计。
+Token Plan API 是一套面向 Token Plan 团队版的管理型 OpenAPI，用于自动化组织治理、成员与席位生命周期、邀请配置、API Key 轮换及订阅用量监控。所有接口均基于阿里云 AccessKey 认证，**不支持 `Authorization: Bearer {API_KEY}` 方式**；接口按功能域划分为 ModelStudio（`2026-02-10` 版本）和 BssOpenApi（`2023-09-30` 版本）两类，服务地址、签名算法与权限模型均不同，需严格区分调用。
 
 ## 支持的模型/功能
 
-Token Plan API 不涉及模型调用，其功能聚焦于**组织级资源治理**，主要包括以下四类能力：
+Token Plan API 不涉及模型推理能力，而是提供完整的团队版 SaaS 运营管理能力，覆盖以下核心功能域：
 
-- **组织与账号管理**：获取当前账号详情、查询/修改组织基本信息（如名称、描述）；详见 [获取账号详情](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-organization/get-token-plan-account-detail.md) 和 [修改组织信息](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-organization/update-organization.md)。
-- **成员全生命周期管理**：支持添加、查询、修改角色、移除成员，并提供成员与席位统计；其中 [添加成员](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-member/add-organization-member.md) 接口支持在创建账号的同时指定席位规格（`standard`/`pro`/`max`）。
-- **席位与订阅管理**：分为两层：
-  - *成员层席位*：通过 `/tokenplan/subscription/seat-assignments` 等接口进行批量分配、回收（见 [批量分配席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat/batch-assign-seats.md)）；
-  - *订购层席位*：通过 BssOpenApi（`business.aliyuncs.com`）调用 `CreateCreditSeat`、`UpgradeCreditSeat` 等接口完成新购、变配、续费等商业操作（见 [席位购买与变配](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase.md)）。
-- **辅助治理能力**：包括邀请链接生成与配置（[创建成员邀请链接](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-invite/create-token-plan-invite-link.md)）、API Key 创建与重置（[创建 API Key](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-key/create-token-plan-key.md)）、以及用量统计（[获取订阅席位与额度统计](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-subscription/get-subscription-stats.md)）。
+- **组织与账号管理**：查询账号详情、获取/更新组织信息（如名称、描述、状态）  
+- **成员管理**：添加、查询、批量修改角色、移除成员，并支持按席位分配状态过滤（见 [获取账号详情](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-organization/get-token-plan-account-detail.md)）  
+- **席位管理**：批量分配/回收席位至成员，分页查询席位明细（含规格、状态、绑定关系、周期额度）  
+- **席位购买与变配**：通过 BssOpenApi 创建新购、新增、升级、退订、续费席位（需先调用 `QueryProductList` 获取商品参数）  
+- **邀请管理**：创建/获取/撤销邀请链接，设置默认角色与席位分配策略（如 `HIGH_TO_LOW`）  
+- **API Key 管理**：创建与轮换团队版 API Key（注意：`PlainApiKey` 仅在创建/重置时返回一次，需安全保存）  
+- **订阅与用量**：获取订阅统计（总席位、已分配数、剩余 Credits）、查询共享包明细  
 
-> **注意**：文档中存在两类不同 Endpoint 和签名体系的接口。`modelstudio.cn-beijing.aliyuncs.com` 下的接口（如成员、席位分配、邀请）统一使用 `ACS3-HMAC-SHA256` 签名；而 `business.aliyuncs.com` 下的订购类接口（如 `CreateCreditSeat`）属于 BssOpenApi，必须使用 `HMAC-SHA1` RPC 签名。开发者需严格区分，混用将导致 `SignatureDoesNotMatch` 错误。
+> **注意**：文档中多次出现 `ORG_OWNER` 角色（如 [获取账号详情](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-organization/get-token-plan-account-detail.md) 返回字段 `RoleCode`），但 [修改成员角色](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-member/update-organization-member.md) 明确限定 `NewRoleCode` 仅支持 `ORG_ADMIN` 或 `ORG_MEMBER`，且错误码 `ORG-1003` 提示“系统预置角色不存在”。这表明 `ORG_OWNER` 为组织创建者专属只读角色，不可通过 API 变更，开发者应避免在角色操作中传入该值。
 
 ## 关键参数
 
-- **认证参数**：所有 `modelstudio` 域名接口必需携带标准阿里云 OpenAPI 公共请求头：`x-acs-action`（接口 Action 名）、`x-acs-version: 2026-02-10`、`x-acs-date`、`x-acs-content-sha256`、`x-acs-signature-nonce` 及 `Authorization`。AccessKey 应通过环境变量 `ALIBABA_CLOUD_ACCESS_KEY_ID`/`ALIBABA_CLOUD_ACCESS_KEY_SECRET` 配置。
-- **席位规格（`SpecType` / `SeatType`）**：在成员管理（如 `AddOrganizationMember`）、席位分配（如 `BatchAssignSeats`）及订阅统计（如 `GetSubscriptionStats`）中广泛使用，取值为 `standard`、`pro` 或 `max`，代表不同等级的 Token 配额与功能权限。
-- **批量操作标识**：数组型参数（如 `AccountIds`、`StatusList`）均采用 Flat 格式（`AccountIds.1=xxx&AccountIds.2=yyy`）或 JSON 字符串 URL 编码（如 `Items=%5B%7B%22AccountId%22%3A%22acc_123%22%7D%5D`），具体格式需参照各接口文档说明。
-- **幂等性令牌（`ClientToken`）**：BssOpenApi 接口（如 `CreateCreditSeat`）强制要求，用于保障重复请求的幂等性，客户端需保证其全局唯一。
+| 参数类别 | 示例/说明 | 来源依据 |
+|---------|-----------|----------|
+| **通用认证头** | `x-acs-action`, `x-acs-version: 2026-02-10`, `x-acs-date`, `Authorization`（ModelStudio）；BssOpenApi 使用 `Action`, `Version=2023-09-30`, `SignatureMethod=HMAC-SHA1` | [认证](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-authentication.md) |
+| **席位规格** | `SpecType` / `SeatType`：`standard`（标准）、`pro`（高级）、`max`（尊享）——贯穿成员添加、席位分配、购买变配等接口 | [添加成员](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-member/add-organization-member.md)、[批量分配席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat/batch-assign-seats.md)、[创建席位（新购）](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase/create-credit-seat.md) |
+| **幂等性令牌** | `ClientToken`（BssOpenApi 接口必填，最大 64 ASCII 字符）——用于防止重复下单（如新增、续费、升级） | [新增席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase/add-credit-seats.md)、[续费席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase/renew-credit-seat.md) |
+| **邀请配置** | `DefaultRoleId`（`ORG_ADMIN`/`ORG_MEMBER`）、`SeatAssignStrategy`（`HIGH_TO_LOW`/`LOW_TO_HIGH`/`NONE`）——控制新成员加入后的默认权限与席位分配逻辑 | [设置邀请配置](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-invite/set-token-plan-org-invite-config.md) |
 
 ## 使用方式
 
-1. **初始化认证**：配置阿里云 AccessKey，并优先使用阿里云 SDK（如 Python 的 `aliyun-python-sdk-core`）发起调用，SDK 可自动处理签名、公共参数和错误重试。
-2. **组织与成员操作**：
-   - 获取组织 ID：调用 `GetTokenPlanAccountDetail` 或 `GetOrganization`；
-   - 添加成员：`POST /tokenplan/organization/member-additions?AccountName=xxx&OrgRoleCode=ORG_MEMBER&SpecType=standard`；
-   - 分配席位：`POST /tokenplan/subscription/seat-assignments?SeatType=pro&AccountIds.1=acc_xxx`。
-3. **订购与变配操作**：
-   - 查询商品：先调用 BssOpenApi 的 `QueryProductList` 获取 `ProductCode`（如 `sfm`）、`ProductType`（如 `sfm_tokenplanteams_dp_cn`）；
-   - 新购席位：`POST https://business.aliyuncs.com/`，Action=`CreateCreditSeat`，传入 `ProductCode`、`Period`、`SubscriptionConfigs.N.Seats` 等。
-4. **查询与统计**：
-   - 成员列表：`GET /tokenplan/organization/members?PageNum=1&PageSize=50`；
-   - 订阅统计：`GET /tokenplan/subscription/stats`；
-   - 席位明细：`GET /tokenplan/subscription/seat-detail?SeatType=pro&QueryAssigned=true`。
+1. **环境准备**：配置 `ALIBABA_CLOUD_ACCESS_KEY_ID` 和 `ALIBABA_CLOUD_ACCESS_KEY_SECRET` 环境变量，避免硬编码  
+2. **权限授予**：为 RAM 用户授予最小必要权限：  
+   - ModelStudio 接口：`tokenplan:Describe*`, `tokenplan:Get*`, `tokenplan:Update*`, `tokenplan:Batch*` 等细粒度 Action  
+   - BssOpenApi 接口：`bssapi:CreateCreditSeat`, `bssapi:AddCreditSeats`, `bssapi:UpgradeCreditSeat` 等（见 [认证](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-authentication.md)）  
+3. **调用流程**：  
+   - **席位类操作**：先调用 `QueryProductList` → 获取 `ProductCode`/`ProductType` → 调用 BssOpenApi 接口（如 `CreateCreditSeat`）→ 用 `GetSubscriptionSeatDetails` 查询实例 ID → 后续变配（如 `UpgradeCreditSeat`）  
+   - **成员/席位分配**：调用 `AddOrganizationMember` 创建成员 → 调用 `BatchAssignSeats` 分配席位（或启用 `SeatAssignStrategy` 自动分配）  
+   - **邀请流程**：调用 `SetTokenPlanOrgInviteConfig` 配置默认策略 → `CreateTokenPlanInviteLink` 生成链接 → 分发给新成员  
+4. **SDK 推荐**：优先使用阿里云官方 SDK（如 Python 的 `alibabacloud_tea_openapi`），自动处理签名、参数编码与重试逻辑，避免手动构造 CanonicalRequest 出错（如 `SignatureDoesNotMatch` 错误）
 
 ## 限制和注意事项
 
-- **认证方式限制**：所有接口**仅支持 AccessKey 签名**，明确不支持 `Authorization: Bearer {API_KEY}` 方式。尝试使用 Token Plan 控制台生成的 API Key 进行认证将失败。
-- **地域与 Endpoint**：当前所有 `modelstudio` 接口仅支持华北2（北京）地域，Endpoint 固定为 `https://modelstudio.cn-beijing.aliyuncs.com`；BssOpenApi 接口使用中国站 `https://business.aliyuncs.com`。
-- **席位回收约束**：`RemoveOrganizationMember` 接口在成员持有席位时会拒绝移除；若需先回收席位，必须调用 `BatchRevokeSeats` 或 `BatchAssignSeats`（传空 `AccountIds`）进行解绑。
-- **邀请链接唯一性**：`CreateTokenPlanInviteLink` 接口遵循“一组织一有效链接”原则，重复调用返回已有链接；如需更新，须先调用 `RevokeTokenPlanInviteLink` 失效旧链接。
-- **参数编码要求**：Query String 中含中文或特殊字符时（如 `AccountName=张三`），必须按 RFC 3986 进行百分号编码，否则签名计算失败（见 [添加成员](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-member/add-organization-member.md) 文档示例说明）。
+- **接口分域隔离**：ModelStudio 接口（`/tokenplan/*`）与 BssOpenApi 接口（`business.aliyuncs.com`）**不可混用认证头或版本号**。例如，在 ModelStudio 请求中误传 `Version=2023-09-30` 将触发 `InvalidAction.NotFound` 错误（见 [错误码](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-error-codes.md)）  
+- **席位退订限制**：`ReduceCreditSeats` 仅支持退订**未使用 Credits 的席位**，且必须提供 `InstanceId`（从 `GetSubscriptionSeatDetails` 获取），不支持按数量批量退订  
+- **API Key 安全**：`PlainApiKey` 仅在 `CreateTokenPlanKey` 和 `RotateTokenPlanKey` 响应中返回一次，后续调用 `ListOrganizationMembers` 仅返回 `MaskedApiKey`（如 `sk-***cdef`）。若丢失明文 Key，必须重置而非查询  
+- **分页参数一致性**：成员列表接口使用 `PageNum`/`PageSize`，而席位明细接口使用 `PageNo`/`PageSize`，二者语义相同但参数名不同，需按具体接口文档使用（见 [查询成员列表](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-member/list-organization-members.md) 与 [查询订阅席位明细](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat/get-subscription-seat-details.md)）  
+- **邀请链接唯一性**：`CreateTokenPlanInviteLink` 接口遵循“用户只允许拥有一个有效链接”原则，重复调用将返回现有链接而非新建；需先调用 `RevokeTokenPlanInviteLink` 失效旧链接再创建新链接
 
 ## 来源文档
 
+- [概览](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-overview.md)
+- [认证](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-authentication.md)
 - [组织与账号](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-organization.md)
 - [获取账号详情](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-organization/get-token-plan-account-detail.md)
+- [获取组织信息](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-organization/get-organization.md)
 - [修改组织信息](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-organization/update-organization.md)
 - [成员管理](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-member.md)
-- [获取组织信息](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-organization/get-organization.md)
 - [添加成员](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-member/add-organization-member.md)
 - [查询成员列表](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-member/list-organization-members.md)
 - [修改成员角色](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-member/update-organization-member.md)
 - [移除成员](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-member/remove-organization-member.md)
-- [批量分配席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat/batch-assign-seats.md)
-- [席位管理](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat.md)
 - [获取成员与席位统计](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-member/get-organization-member-seat-stats.md)
+- [批量分配席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat/batch-assign-seats.md)
+- [批量回收席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat/batch-revoke-seats.md)
+- [查询订阅席位明细](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat/get-subscription-seat-details.md)
 - [席位购买与变配](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase.md)
-- [创建席位（新购）](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase/create-credit-seat.md)
 - [新增席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase/add-credit-seats.md)
+- [创建席位（新购）](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase/create-credit-seat.md)
 - [升级席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase/upgrade-credit-seat.md)
-- [退订席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase/reduce-credit-seats.md)
-- [续费席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase/renew-credit-seat.md)
+- [席位管理](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat.md)
 - [邀请管理](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-invite.md)
 - [创建成员邀请链接](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-invite/create-token-plan-invite-link.md)
 - [获取成员邀请链接](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-invite/get-token-plan-invite-link.md)
 - [撤销成员邀请链接](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-invite/revoke-token-plan-invite-link.md)
+- [续费席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase/renew-credit-seat.md)
+- [退订席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat-purchase/reduce-credit-seats.md)
 - [获取邀请配置](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-invite/get-token-plan-org-invite-config.md)
 - [设置邀请配置](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-invite/set-token-plan-org-invite-config.md)
 - [API Key 管理](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-key.md)
-- [创建 API Key](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-key/create-token-plan-key.md)
-- [重置 API Key](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-key/rotate-token-plan-key.md)
-- [查询订阅席位明细](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat/get-subscription-seat-details.md)
-- [获取订阅席位与额度统计](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-subscription/get-subscription-stats.md)
 - [订阅与用量](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-subscription.md)
-- [批量回收席位](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-seat/batch-revoke-seats.md)
+- [获取订阅席位与额度统计](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-subscription/get-subscription-stats.md)
+- [重置 API Key](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-key/rotate-token-plan-key.md)
+- [创建 API Key](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-key/create-token-plan-key.md)
 - [查询共享包明细](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-subscription/list-subscription-shared-packages.md)
+- [错误码](../../raw/token-plan-user-guide/token-plan-api/token-plan-api-error-codes.md)
 
 

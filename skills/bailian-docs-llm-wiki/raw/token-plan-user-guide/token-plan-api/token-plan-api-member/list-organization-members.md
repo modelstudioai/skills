@@ -10,26 +10,17 @@
 
 已获取阿里云账号或 RAM 用户的 AccessKey，并已为其授予调用本接口所需的 RAM 权限。建议将 AccessKey 配置为环境变量 `ALIBABA_CLOUD_ACCESS_KEY_ID` 和 `ALIBABA_CLOUD_ACCESS_KEY_SECRET`，避免明文写入代码。
 
-<a id="请求说明"></a>
+<a id="接口"></a>
 
 <a id="tp0fb8f9b31d"></a>
 
-## 请求说明
+## 接口
 
--   **HTTP 方法**：GET
-    
--   **请求地址**
-    
-    | 地域 | Endpoint |
-    | --- | --- |
-    | 华北2（北京） | `GET https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/organization/members` |
-    
--   **认证方式**
-    
-    本接口是阿里云 OpenAPI，采用 AccessKey 签名（签名算法 `ACS3-HMAC-SHA256`），不支持 `Authorization: Bearer {API_KEY}` 方式。请求需携带公共请求头 `x-acs-action: ListOrganizationMembers`、`x-acs-version: 2026-02-10`、`x-acs-date`、`x-acs-content-sha256`、`x-acs-signature-nonce` 以及 `Authorization`。
-    
-    推荐使用阿里云 SDK 或 [OpenAPI Explorer](https://api.aliyun.com/api/ModelStudio/2026-02-10/ListOrganizationMembers) 发起调用，可免去自行计算签名。
-    
+GET`/tokenplan/organization/members`
+
+本接口是阿里云 OpenAPI，采用 AccessKey 签名（签名算法 `ACS3-HMAC-SHA256`），不支持 `Authorization: Bearer {API_KEY}` 方式。请求需携带公共请求头 `x-acs-action: ListOrganizationMembers`、`x-acs-version: 2026-02-10`、`x-acs-date`、`x-acs-content-sha256`、`x-acs-signature-nonce` 以及 `Authorization`。
+
+推荐使用阿里云 SDK 或 [OpenAPI Explorer](https://api.aliyun.com/api/ModelStudio/2026-02-10/ListOrganizationMembers) 发起调用，可免去自行计算签名。详细说明见[认证](../token-plan-api-authentication.md)。
 
 <a id="请求参数"></a>
 
@@ -39,13 +30,25 @@
 
 所有参数均通过 Query String 传递。
 
-| 参数 | 类型 | 必选 | 描述 |
-| --- | --- | --- | --- |
-| Name | string | 否 | 成员名称模糊过滤（匹配 accountName 或 email，忽略大小写） |
-| Status | string | 否 | 成员状态过滤（如 ACTIVE、FROZEN），null 表示不过滤 |
-| HasSeat | boolean | 否 | 是否已分配席位过滤： |
-| PageNum | integer | 否 | 页码，从 1 开始，默认 1 |
-| PageSize | integer | 否 | 每页条数，默认 20，最大 100 |
+`Name`string可选
+
+成员名称模糊过滤（匹配 accountName 或 email，忽略大小写）
+
+`Status`string可选
+
+成员状态过滤（如 ACTIVE、FROZEN），null 表示不过滤
+
+`HasSeat`boolean可选
+
+是否已分配席位过滤：
+
+`PageNum`integer可选
+
+页码，从 1 开始，默认 1
+
+`PageSize`integer可选
+
+每页条数，默认 20，最大 100
 
 <a id="返回参数"></a>
 
@@ -53,55 +56,134 @@
 
 ## 返回参数
 
-| 参数 | 类型 | 描述 |
-| --- | --- | --- |
-| PageNo | integer | 当前页码 |
-| PageSize | integer | 每页数量 |
-| Total | integer | 总记录数 |
-| Success | boolean | 是否成功 |
-| Code | string | 响应状态码。 |
-| Message | string | 响应信息。 |
-| Data | Array\[Object\] | 业务数据 |
-|  | Array\[Object\] | 操作结果 |
-| AccountId | string | 成员账号 ID |
-| AccountName | string | 成员账号名称 |
-| AccountBizId | string | 成员业务 ID |
-| Email | string | 成员邮箱 |
-| OrgId | string | 组织 ID |
-| Status | string | 成员状态 |
-| Roles | Array | 成员角色列表 |
-|  | string | 成员角色 |
-| GmtCreate | string | 加入时间 |
-| SeatId | string | 席位资源分配 ID |
-| SpecType | string | 席位规格类型<br>standard - 标准席位<br>pro - 高级席位<br>max - 尊享席位 |
-| ApiKeyId | string | API Key ID |
-| MaskedApiKey | string | 脱敏 API Key |
-| PackLimitInfo | object |  |
-| HasShareLimit | boolean |  |
-| UpperLimit | number |  |
-| UsedCredits | number |  |
-| AvailableLimit | number |  |
-| FrozenCredits | number |  |
-| IsAvailable | boolean |  |
-| CycleStartTime | integer |  |
-| CycleEndTime | integer |  |
-| LastConfirmedTime | integer |  |
-| SubscriptionInfo | object |  |
-| InstanceCode | string |  |
-| ProductCode | string |  |
-| SpecType | string |  |
-| PayMode | string |  |
-| Status | string |  |
-| StartTime | integer |  |
-| EndTime | integer |  |
-| EquityList | Array\[Object\] |  |
-|  | object |  |
-| EquityType | string |  |
-| CycleStartTime | integer |  |
-| CycleEndTime | integer |  |
-| CycleTotalValue | number |  |
-| CycleSurplusValue | number |  |
-| EquityUnit | string |  |
+`PageNo`integer
+
+当前页码
+
+`PageSize`integer
+
+每页数量
+
+`Total`integer
+
+总记录数
+
+`Success`boolean
+
+是否成功
+
+`Code`string
+
+响应状态码。
+
+`Message`string
+
+响应信息。
+
+`Data`Array\[Object\]
+
+业务数据
+
+`AccountId`string
+
+成员账号 ID
+
+`AccountName`string
+
+成员账号名称
+
+`AccountBizId`string
+
+成员业务 ID
+
+`Email`string
+
+成员邮箱
+
+`OrgId`string
+
+组织 ID
+
+`Status`string
+
+成员状态
+
+`Roles`Array
+
+成员角色列表
+
+`GmtCreate`string
+
+加入时间
+
+`SeatId`string
+
+席位资源分配 ID
+
+`SpecType`string
+
+席位规格类型  
+standard - 标准席位  
+pro - 高级席位  
+max - 尊享席位
+
+`ApiKeyId`string
+
+API Key ID
+
+`MaskedApiKey`string
+
+脱敏 API Key
+
+`PackLimitInfo`object
+
+`HasShareLimit`boolean
+
+`UpperLimit`number
+
+`UsedCredits`number
+
+`AvailableLimit`number
+
+`FrozenCredits`number
+
+`IsAvailable`boolean
+
+`CycleStartTime`integer
+
+`CycleEndTime`integer
+
+`LastConfirmedTime`integer
+
+`SubscriptionInfo`object
+
+`InstanceCode`string
+
+`ProductCode`string
+
+`SpecType`string
+
+`PayMode`string
+
+`Status`string
+
+`StartTime`integer
+
+`EndTime`integer
+
+`EquityList`Array\[Object\]
+
+`EquityType`string
+
+`CycleStartTime`integer
+
+`CycleEndTime`integer
+
+`CycleTotalValue`number
+
+`CycleSurplusValue`number
+
+`EquityUnit`string
 
 <a id="请求示例"></a>
 
@@ -194,4 +276,4 @@ curl -X GET "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/organization/
 
 ## 错误码
 
-如果调用失败，会返回错误信息。更多错误码及解决方法，请参见[错误信息](../../../model-api-reference/preparations/error-code.md)。
+如果调用失败，会返回错误信息。更多错误码及解决方法，请参见[Token Plan API 错误码](../token-plan-api-error-codes.md)。

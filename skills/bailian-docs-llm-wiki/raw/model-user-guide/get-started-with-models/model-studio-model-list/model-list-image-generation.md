@@ -43,3 +43,5 @@
 -   [vidu/viduq2-pro\_reference2image](../../../_short/viduq2-pro-reference2image-e1754bee1be8c0c6.md)
 -   [vidu/viduq3-fast\_reference2image](../../../_short/viduq3-fast-reference2image-4c390633bdbaac3f.md)
 -   [vidu/viduq3.1-fast\_reference2image](../../../_short/viduq3-1-fast-reference2image-09b0b9c98dde0e9a.md)
+-   [vidu/vidu-i2.5-fos\_reference2image](../../../_short/vidu-i2-5-fos-reference2image-f1c78315657fe477.md)
+-   [vidu/vidu-i2.5-solis\_reference2image](../../../_short/vidu-i2-5-solis-reference2image-39e09043e76a3b0b.md)

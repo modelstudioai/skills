@@ -2,15 +2,6 @@
 
 为优化资源利用和确保用户使用最新、最优模型，阿里云百炼平台将根据模型迭代升级情况不定期下线历史模型。本文将为您介绍模型下线机制。
 
-<a id="模型类型"></a>
-
-## 模型类型
-
-百炼提供的模型版本分为正式版和预览版两类，建议优先使用正式版模型。
-
--   **正式版模型**：面向生产环境的稳定商用版本。同一模型系列提供三种形态：系列模型名（如 qwen-max、qwen-plus、qwen-turbo）、带“年-月-日”日期后缀的版本名（如 qwen-max-2025-01-25）、-latest 别名（如 qwen-max-latest）。以上形态均属于正式版模型。
--   **预览版模型**：公测模型，模型 ID 中包含 preview、beta、experimental 等标识，或在文档、控制台中明确标注为“预览版”。预览版模型用于新能力验证和体验收集，版本更新较快，后续可能下线。
-
 <a id="下线节点"></a>
 
 ## 下线节点
@@ -33,6 +24,8 @@
 | 启动下线 | 发布下线公告，正式告知客户模型下线计划。自即日起停止新用户接入，并可能逐步下调该模型的默认限流（QPM 和 TPM） | 正式版、预览版一致 |
 | 停止新购（EoM） | End of Marketing，停止该模型的所有新购订单。对于按量付费模型，指停止新客户开通该模型的按量计费服务 | 正式版：启动下线后 30 天；预览版：不涉及 |
 | 停止服务（EoS） | End of Service，停止该模型的所有服务。已创建的模型推理服务无法继续调用，控制台和文档同步下线，相关数据清理并撤销访问权限 | 正式版：启动下线后 3 个月；预览版：启动下线后 14 天 |
+
+2027年1月19日下线的型号于2026年11月18日停止新购；2027年3月1日下线的型号于2026年12月30日停止新购。
 
 <a id="通知机制"></a>
 
@@ -65,6 +58,10 @@
 
 ## 下线影响
 
+模型停止服务后，按量付费的 API 调用将失败。如果下线公告明确涵盖 Coding Plan 或 Token Plan，套餐中支持的对应型号也将在公告指定的地域和时间停止推理服务。公告另有说明时，原模型 ID 的请求可能会转到其他模型，已有应用也可能继续调用。
+
+除另有注明外，模型在所有地域下线。同一型号在同一地域有多份下线公告时，表中列出最新公告的下线日期。
+
 -   **自启动下线之日起**：停止新用户接入，并逐步缩减待下线模型的 QPM（每分钟调用次数）和 TPM（每分钟消耗 Token 数）。对于申请过扩容的模型，会先恢复至[默认限流](../../model-user-guide/get-started-with-models/rate-limit.md)值，再进行缩减。在此过程中，模型 API 接口、控制台上的相关功能均保持正常使用。
     
 -   **自停止新购之日起（仅正式版模型）**：停止该模型的新购订单，按量付费模式下新客户无法开通该模型的计费服务。
@@ -90,107 +87,38 @@
 1.  前往[模型监控](https://bailian.console.aliyun.com/cn-beijing/model/telemetry)页面，检查您的账号是否正在使用待下线的模型。
 2.  如果正在使用，建议您先测试替代模型的业务效果，再切换至替代模型。
 
-<a id="下线模型列表"></a>
+<a id="计划下线模型"></a>
 
 <a id="dc8d2cb1987rx"></a>
 
-## 下线模型列表
+<a id="下线模型列表"></a>
 
-<a id="2027年3月1日将下线"></a>
+## 计划下线模型
 
-<a id="cn2027mar01h"></a>
+| 日期 | 模型 ID | 公告 |
+| --- | --- | --- |
+| <a id="cn2027mar01h"></a><br><br><a id="2027年3月1日将下线-全地域"></a><br><br><a id="2027年3月1日将下线"></a><br><br><a id="2027年3月1日"></a><br><br>2027年3月1日（以实际变更时间为准） | baichuan2-turbo、bailian\_nl2sql、bailian\_plugin、bailian\_plugin\_only\_prod、cosyvoice-v3-plus、deepsearch、deepseek-r1-distill-llama-70b、deepseek-r1-distill-llama-8b、deepseek-r1-distill-qwen-1.5b、edu-ai、facechain-facedetect、fun-music-preview、fun-music-v1、glm-5、happyhorse-1.0-i2v、happyhorse-1.0-r2v、happyhorse-1.0-t2v、happyhorse-1.0-video-edit、image-erase-completion、image-instance-segmentation、kimi-k2.5、llama-4-maverick-17b-128e-instruct、llama-4-scout-17b-16e-instruct、MiniMax-M2.5、multimodal-embedding-one-peace-v1、multimodal-embedding-v1、qwen-14b-diandian、qwen-audio-asr、qwen-audio-turbo、qwen-audio-turbo-latest、qwen-bailian-pure-docbot-v3-pro、qwen-coder-plus-1106、qwen-flash、qwen-flash-2025-07-28、qwen-image-2.0-pro-2026-03-03、qwen-long、qwen-max、qwen-mt-image、qwen-plus、qwen-plus-2025-01-25、qwen-plus-2025-04-28、qwen-plus-2025-07-14、qwen-plus-2025-12-01、qwen-plus-latest、qwen-tts-flash、qwen-tts-vc-realtime-2025-08-20、qwen2.5-vl-embedding、qwen3-asr-flash、qwen3-asr-flash-filetrans、qwen3-asr-flash-realtime、qwen3-coder-flash、qwen3-coder-flash-2025-07-28、qwen3-livetranslate-flash、qwen3-livetranslate-flash-2025-12-01、qwen3-omni-flash、qwen3-omni-flash-realtime-2025-09-15、qwen3-tts-flash、qwen3-tts-flash-realtime、qwen3-vl-plus、qwen3-vl-plus-2025-12-19-us、qwen3-vl-plus-us、qwen3.5-122b-a10b、qwen3.5-27b、qwen3.5-35b-a3b、qwen3.5-flash、qwen3.5-flash-2026-02-23、sambert-beth-v1、sambert-betty-v1、sambert-brian-v1、sambert-cally-v1、sambert-camila-v1、sambert-cindy-v1、sambert-clara-v1、sambert-donna-v1、sambert-eva-v1、sambert-hanna-v1、sambert-indah-v1、sambert-perla-v1、sambert-waan-v1、sambert-zhichu-v1、sambert-zhida-v1、sambert-zhide-v1、sambert-zhifei-v1、sambert-zhigui-v1、sambert-zhihao-v1、sambert-zhijia-v1、sambert-zhijing-v1、sambert-zhilun-v1、sambert-zhimao-v1、sambert-zhimiao-emo-v1、sambert-zhiming-v1、sambert-zhimo-v1、sambert-zhina-v1、sambert-zhinan-v1、sambert-zhiqi-v1、sambert-zhiqian-v1、sambert-zhiru-v1、sambert-zhishu-v1、sambert-zhishuo-v1、sambert-zhistella-v1、sambert-zhiting-v1、sambert-zhiwei-v1、sambert-zhixiang-v1、sambert-zhixiao-v1、sambert-zhiya-v1、sambert-zhiye-v1、sambert-zhiying-v1、sambert-zhiyuan-v1、sambert-zhiyue-v1、shoemodel-v1、stable-diffusion-v1.5、tashan-lite、tashan-turbo、text-embedding-async-v1、text-embedding-async-v2、text-embedding-v1、text-embedding-v2、video-style-transform、videoretalk、virtualmodel-v2、wan2.1-i2v-plus、wan2.1-i2v-turbo、wan2.1-kf2v-plus、wan2.1-t2i-plus、wan2.1-t2i-turbo、wan2.1-t2v-plus、wan2.1-t2v-turbo、wan2.1-vace-plus、wan2.2-animate-mix、wan2.2-animate-move、wan2.2-i2v-flash、wan2.2-i2v-plus、wan2.2-kf2v-flash、wan2.2-s2v、wan2.2-s2v-detect、wan2.2-t2i-plus、wan2.2-t2v-plus、wan2.5-i2i-preview、wan2.5-i2v-preview、wan2.5-t2i-preview、wan2.5-t2v-preview、wan2.6-i2v-flash、wan2.6-image、wan2.6-r2v、wan2.6-r2v-flash、wan2.6-t2i、wan2.6-t2v、wan2.7-image-realtime、wan2.7-r2v、wan2.7-t2v、wan2.7-videoedit、wanx-image-processing、wanx-lite、wanx-poster-generation-v1、wanx-sketch-to-image-lite、wanx-style-repaint-v1、wanx-v1、wanx-video2audio、wanx-virtualmodel、wanx-x-painting、wanx2.0-t2i-turbo、wanx2.1-i2v-plus、wanx2.1-i2v-turbo、wanx2.1-kf2v-plus、wanx2.1-t2i-plus、wanx2.1-t2i-turbo、wanx2.1-t2v-plus、wanx2.1-t2v-turbo、wanx2.1-vace-plus、qwen3.6-flash（仅美东（弗吉尼亚）的美国部署模式）<br><br><a id="2027年3月1日将下线-仅限美东-弗吉尼亚-地域的美国部署模式"></a><br><br>、wan2.6-i2v（仅美东（弗吉尼亚）的美国部署模式） | [部分历史老旧模型下线通知](https://www.aliyun.com/notice/118917) |
+| <a id="cn2027jan19h"></a><br><br><a id="2027年1月19日将下线"></a><br><br><a id="2027年1月19日"></a><br><br>2027年1月19日 10:00（以实际变更时间为准） | qwen3.5-plus、qwen3.5-plus-2026-02-15、qwen3.5-plus-2026-04-20、qwen3.5-397b-a17b | [部分 Qwen3.5 系列旧版本模型下线通知](https://www.aliyun.com/notice/118728) |
+| 2026年12月14日 | decision-model-preview | [decision-model-preview模型下线通知](https://www.aliyun.com/notice/118907) |
 
-### 2027年3月1日将下线
+<a id="已下线模型"></a>
 
-详细说明，请参见以下官网公告：
+<a id="retired-models-list"></a>
 
--   [https://www.aliyun.com/notice/118917](https://www.aliyun.com/notice/118917)
+## 已下线模型
 
-<a id="2027年1月19日将下线"></a>
-
-<a id="cn2027jan19h"></a>
-
-### 2027年1月19日将下线
-
-详细说明，请参见以下官网公告：
-
--   [https://www.aliyun.com/notice/118728](https://www.aliyun.com/notice/118728)
-
-<a id="2026年10月10日已下线"></a>
-
-<a id="cc9001"></a>
-
-### 2026年10月10日已下线
-
-详细说明，请参见以下官网公告：
-
--   [https://www.aliyun.com/notice/118177](https://www.aliyun.com/notice/118177)
--   [https://www.aliyun.com/notice/118434](https://www.aliyun.com/notice/118434)
--   [https://www.aliyun.com/notice/118344](https://www.aliyun.com/notice/118344)
--   [https://www.aliyun.com/notice/118345](https://www.aliyun.com/notice/118345)
--   [https://www.aliyun.com/notice/118331](https://www.aliyun.com/notice/118331)
--   [https://www.aliyun.com/notice/118332](https://www.aliyun.com/notice/118332)
-
-<a id="2026年5月30日已下线"></a>
-
-<a id="f7a3b9c1d2e4g"></a>
-
-### 2026年5月30日已下线
-
-详细说明，请参见官网公告[https://www.aliyun.com/notice/118217](https://www.aliyun.com/notice/118217)。
-
-<a id="2026年5月13日已下线"></a>
-
-<a id="y1a2b3c4d5e6f"></a>
-
-### 2026年5月13日已下线
-
-详细说明，请参见官网公告[https://www.aliyun.com/notice/118178](https://www.aliyun.com/notice/118178)。
-
-<a id="2026年3月30日已下线"></a>
-
-<a id="a1b2c3d4e5f6g"></a>
-
-### 2026年3月30日已下线
-
-该批次未发布专项公告。
-
-<a id="2026年1月30日已下线"></a>
-
-<a id="d5c6305fa522u"></a>
-
-### 2026年1月30日已下线
-
-详细说明，请参见官网公告[https://www.aliyun.com/notice/117814](https://www.aliyun.com/notice/117814)。
-
-<a id="2025年7月30日已下线"></a>
-
-<a id="580c1b77f2483"></a>
-
-### 2025年7月30日已下线
-
-详细说明，请参见官网公告[https://www.aliyun.com/notice/117351](https://www.aliyun.com/notice/117351)。
-
-<a id="2025年7月2日已下线"></a>
-
-<a id="e6818a08dby3i"></a>
-
-### 2025年7月2日已下线
-
-详细说明，请参见官网公告[https://www.aliyun.com/notice/117140](https://www.aliyun.com/notice/117140)。
-
-<a id="2025年5月8日已下线"></a>
-
-<a id="ac208f62578o1"></a>
-
-### 2025年5月8日已下线
-
-详细说明，请参见官网公告[https://www.aliyun.com/notice/117139](https://www.aliyun.com/notice/117139)。
-
-<a id="2024年4月22日已下线"></a>
-
-<a id="8b4418f9ee23u"></a>
-
-### 2024年4月22日已下线
-
-该批次未发布专项公告。
+| 日期 | 模型 ID | 公告 |
+| --- | --- | --- |
+| 2026年11月25日 10:00 (UTC+8)（以实际变更时间为准） | qwen4-max-preview（Token Plan 中使用原模型 ID 的请求自动路由至 qwen4-max） | [模型升级通知](https://www.aliyun.com/notice/118887) |
+| <a id="cc9001"></a><br><br><a id="2026年10月10日已下线"></a><br><br><a id="2026年10月10日"></a><br><br><a id="主线模型"></a><br><br>2026年10月10日 | qwen-turbo、qwen-turbo-realtime、qwen-vl-max、qwen-vl-plus、qwq-plus、qvq-max、qvq-plus、qwen-math-turbo、qwen-coder-turbo、qwen-coder-plus、<br><br><a id="其他老旧模型"></a><br><br>aitryon、aitryon-parsing-v1、aitryon-plus、aitryon-refiner、animate-anyone-detect-gen2、animate-anyone-gen2、animate-anyone-template-gen2、codeqwen1.5-7b-chat、cosyvoice-clone-v1、cosyvoice-v1、cosyvoice-v3、emo-detect-v1、emo-v1、emoji-detect-v1、emoji-v1、facechain-generation、farui-plus、fun-asr-2025-08-25、fun-asr-2025-11-07、fun-asr-mtl、fun-asr-mtl-2025-08-25、fun-asr-mtl-realtime、fun-asr-realtime-2025-09-15、fun-asr-realtime-2025-11-07、glm-4.5、glm-4.5-air、image-out-painting、liveportrait、liveportrait-detect、nlp-rag-rewrite-one、qwen-flash-2025-07-28-us、qwen-flash-us、qwen-image、qwen-image-edit、qwen-image-edit-max、qwen-image-edit-max-2026-01-16、qwen-image-edit-plus、qwen-image-edit-plus-2025-10-30、qwen-image-max、qwen-image-max-2025-12-30、qwen-image-plus-2026-01-09、qwen-long-2025-01-25、qwen-long-latest、qwen-math-plus、qwen-math-plus-0816、qwen-math-plus-0919、qwen-math-plus-latest、qwen-mt-turbo、qwen-omni-turbo、qwen-omni-turbo-2025-01-19、qwen-omni-turbo-2025-03-26、qwen-omni-turbo-latest、qwen-omni-turbo-realtime、qwen-omni-turbo-realtime-2025-05-08、qwen-omni-turbo-realtime-latest、qwen-plus-0112、qwen-plus-1220、qwen-plus-2025-07-28、qwen-plus-2025-09-11、qwen-plus-2025-12-01-us、qwen-plus-us、qwen-vl-ocr-1028、qwen-vl-ocr-2025-04-13、qwen-vl-ocr-2025-08-28、qwen-vl-ocr-latest、qwen2.5-omni-7b、qwen3-asr-flash-2025-09-08、qwen3-asr-flash-2026-02-10、qwen3-asr-flash-filetrans-2025-11-17、qwen3-asr-flash-realtime-2025-10-27、qwen3-asr-flash-realtime-2026-02-10、qwen3-livetranslate-flash-realtime、qwen3-livetranslate-flash-realtime-2025-09-22、qwen3-omni-30b-a3b-captioner、qwen3-omni-flash-2025-09-15、qwen3-omni-flash-2025-12-01、qwen3-omni-flash-realtime、qwen3-omni-flash-realtime-2025-12-01、qwen3-tts-flash-2025-09-18、qwen3-tts-flash-2025-11-27、qwen3-tts-flash-realtime-2025-09-18、qwen3-tts-flash-realtime-2025-11-27、qwen3-tts-instruct-flash、qwen3-tts-instruct-flash-2026-01-26、qwen3-tts-instruct-flash-realtime、qwen3-tts-instruct-flash-realtime-2026-01-22、qwen3-tts-vc-2026-01-22、qwen3-tts-vc-realtime-2025-11-27、qwen3-tts-vc-realtime-2026-01-15、qwen3-tts-vd-2026-01-26、qwen3-tts-vd-realtime-2025-12-16、qwen3-tts-vd-realtime-2026-01-15、qwen3-vl-flash-2025-10-15-us、qwen3-vl-flash-2026-01-22-us、qwen3-vl-flash-us、qwen3-vl-plus-2025-09-23、qwen3-vl-plus-2025-12-19、sensevoice-v1、wordart-semantic、wordart-texture、qwen-image-edit-plus-2025-12-15、qwen-image-plus、qwen-mt-lite-us、wanx-background-generation-v2、deepseek-v4-flash、deepseek-v4-flash-us、<br><br><a id="qwen3-max-视觉和代码主线模型"></a><br><br>qwen3.6-max-preview、qwen3-max-preview、qwen3-max、qwen3-vl-flash、qwen3-coder-plus、<br><br><a id="历史快照模型"></a><br><br>deepseek-r1-distill-qwen-7b、qwen3-vl-8b-instruct、qwen3-8b、qwen3-vl-8b-thinking、qwen3-vl-flash-2026-01-22、qwen3-vl-flash-2025-10-15、qwen3-vl-30b-a3b-instruct、qwen3-30b-a3b-instruct-2507、qwen3-30b-a3b、qwen3-vl-30b-a3b-thinking、qwen3-30b-a3b-thinking-2507、deepseek-r1-distill-qwen-14b、qwen3-next-80b-a3b-instruct、qwen3-coder-next、qwen3-14b、qwen3-next-80b-a3b-thinking、qwen3-coder-30b-a3b-instruct、deepseek-v3.2、deepseek-v3.2-exp、deepseek-r1-distill-qwen-32b、deepseek-v3、qwen3-235b-a22b-instruct-2507、qwen3-32b、qwen3-vl-235b-a22b-instruct、qwen3-vl-32b-instruct、qwen3-235b-a22b、qwen3-vl-32b-thinking、qwen3-vl-235b-a22b-thinking、qwen3-235b-a22b-thinking-2507、MiniMax-M2.1、qwen3-max-2026-01-23、glm-4.7、glm-4.6、deepseek-v3.1、deepseek-r1、deepseek-r1-0528、Moonshot-Kimi-K2-Instruct、kimi-k2-thinking、qwen3-coder-plus-2025-09-23、qwen3-coder-plus-2025-07-22、qwen3-max-2025-09-23、qwen3-coder-480b-a35b-instruct、<br><br><a id="语音主线模型"></a><br><br>qwen-tts、qwen-tts-realtime、qwen-voice-design、gummy-chat-v1、gummy-realtime-v1、paraformer-realtime-v1、paraformer-realtime-8k-v1、paraformer-v1、paraformer-8k-v1、paraformer-mtl-v1、<br><br><a id="语音快照模型"></a><br><br>qwen-tts-latest、qwen-tts-2025-05-22、qwen-tts-2025-04-10、qwen-tts-realtime-latest、qwen-tts-realtime-2025-07-15、qwen-voice-enrollment | [部分历史主线模型下线通知](https://www.aliyun.com/notice/118177)<br>[部分老旧模型下线通知](https://www.aliyun.com/notice/118434)<br>[部分历史主线模型下线通知](https://www.aliyun.com/notice/118344)<br>[部分历史快照模型下线通知](https://www.aliyun.com/notice/118345)<br>[部分语音系列历史主线模型下线通知](https://www.aliyun.com/notice/118331)<br>[部分语音系列历史快照模型下线通知](https://www.aliyun.com/notice/118332)<br>[部分老旧模型延期下线通知](https://www.aliyun.com/notice/118420) |
+| 2026年8月31日 | kimi/kimi-k2.5（三方直供，推理和微调同步下线） | [kimi/kimi-k2.5模型下线通知](https://www.aliyun.com/notice/118574) |
+| 2026年8月5日 | qwen3.8-max-preview（原模型 ID 的请求自动路由至 qwen3.8-max） | [模型升级通知](https://www.aliyun.com/notice/118516) |
+| <a id="f7a3b9c1d2e4g"></a><br><br><a id="2026年5月30日已下线"></a><br><br><a id="2026年5月30日"></a><br><br>2026年5月30日 | gte-rerank | [GTE-RERANK 模型下线通知](https://www.aliyun.com/notice/118217) |
+| <a id="y1a2b3c4d5e6f"></a><br><br><a id="2026年5月13日已下线"></a><br><br><a id="2026年5月13日"></a><br><br>2026年5月13日 | qwen-max-latest、qwen-max-2025-01-25、qwen-max-0919、qwen-max-0428、qwen-turbo-latest、qwen-turbo-2025-07-15、qwen-turbo-2025-04-28、qwen-turbo-2025-02-11、qwen-turbo-2024-11-01、qwen-turbo-1101、qwen-vl-max-latest、qwen-vl-max-2025-08-13、qwen-vl-max-2025-04-08、qwen-vl-max-2025-04-02、qwen-vl-max-2025-01-25、qwen-vl-max-1230、qwen-vl-max-1119、qwen-vl-plus-latest、qwen-vl-plus-2025-08-15、qwen-vl-plus-2025-07-10、qwen-vl-plus-2025-05-07、qwen-vl-plus-2025-01-25、qwen-vl-plus-0102、qwq-plus-latest、qwq-plus-2025-03-05、qvq-max-latest、qvq-max-2025-05-15、qvq-max-2025-03-25、qvq-plus-latest、qvq-plus-2025-05-15、qwen-math-turbo-latest、qwen-math-turbo-0919、qwen-coder-turbo-latest、qwen-coder-turbo-0919、qwen-coder-plus-latest、qwen-coder-plus-2024-11-06、qwq-32b、qwq-32b-preview、qvq-72b-preview、qwen2.5-vl-32b-instruct、qwen2.5-vl-72b-instruct、qwen2.5-vl-7b-instruct、qwen2.5-vl-3b-instruct、qwen2.5-7b-instruct-1m、qwen2.5-14b-instruct-1m、qwen2.5-72b-instruct、qwen2.5-32b-instruct、qwen2.5-14b-instruct、qwen2.5-math-72b-instruct、qwen2.5-math-7b-instruct、qwen2.5-coder-1.5b-instruct、qwen2.5-coder-0.5b-instruct、qwen2.5-coder-14b-instruct、qwen2.5-coder-32b-instruct、qwen2.5-coder-3b-instruct、qwen2.5-coder-7b-instruct、qwen2.5-math-1.5b-instruct、qwen2.5-3b-instruct、qwen2.5-1.5b-instruct、qwen2.5-0.5b-instruct、qwen2.5-7b-instruct、qwen3-0.6b、qwen3-1.7b、qwen3-4b | [部分历史快照模型下线通知](https://www.aliyun.com/notice/118178) |
+| <a id="a1b2c3d4e5f6g"></a><br><br><a id="2026年3月30日已下线"></a><br><br><a id="2026年3月30日"></a><br><br>2026年3月30日 | qwen-audio-chat、qwen-audio-asr-latest、qwen2-audio、qwen2-57b-a14b-instruct、qwen2-72b-instruct、qwen1.5-110b-chat、qwen1.5-72b-chat、qwen1.5-32b-chat、qwen2-7b-instruct、qwen2-1.5b-instruct、qwen2-0.5b-instruct、qwen1.5-14b-chat、qwen1.5-7b-chat、qwen1.5-1.8b-chat、qwen1.5-0.5b-chat、abab6.5g-chat、abab6.5t-chat、abab6.5s-chat、qwen2-vl-72b-instruct、qwen2-vl-7b-instruct、qwen2-vl-2b-instruct、qwen-vl-v1、qwen-vl-chat-v1、opennlu-v1、stable-diffusion-xl、stable-diffusion-3.5-large、stable-diffusion-3.5-large-turbo、flux-dev、flux-merged、flux-schnell | [部分历史主线模型下线通知](https://www.aliyun.com/notice/117824) |
+| <a id="d5c6305fa522u"></a><br><br><a id="2026年1月30日已下线"></a><br><br><a id="2026年1月30日"></a><br><br>2026年1月30日 | qwen-max-2024-04-03、qwen-plus-2024-11-27、qwen-plus-2024-11-25、qwen-plus-2024-09-19、qwen-plus-2024-08-06、qwen-plus-2024-07-23、qwen-turbo-2024-09-19、qwen-turbo-2024-06-24、qwen-vl-max-2024-10-30、qwen-vl-max-2024-08-09、qwen-vl-plus-2024-08-09、qwen-audio-turbo-2024-12-04、qwen-audio-turbo-2024-08-07、qwen-audio-asr-2024-12-04 | [部分历史快照模型下线通知](https://www.aliyun.com/notice/117814) |
+| <a id="580c1b77f2483"></a><br><br><a id="2025年7月30日已下线"></a><br><br><a id="2025年7月30日"></a><br><br>2025年7月30日 | qwen-vl-plus-2023-12-01、yi-large、yi-medium、yi-large-rag、yi-large-turbo、dolly-12b-v2 | [历史模型下线通知](https://www.aliyun.com/notice/117351) |
+| <a id="e6818a08dby3i"></a><br><br><a id="2025年7月2日已下线"></a><br><br><a id="2025年7月2日"></a><br><br>2025年7月2日 | wanx-style-cosplay-v1、wanx-ast、wanx-anytext-v1、wordart-surnames、llama3.3-70b-instruct、llama3.2-3b-instruct、llama3.2-1b-instruct、llama3.2-90b-vision-instruct、llama3.2-11b-vision、llama3.1-405b-instruct、llama3.1-70b-instruct、llama3.1-8b-instruct、llama3-70b-instruct、llama3-8b-instruct、llama2-13b-chat-v2（推理和微调同步下线）、llama2-7b-chat-v2（推理和微调同步下线）、baichuan2-13b-chat-v1、baichuan2-7b-chat-v1、baichuan-7b-v1、chatglm3-6b、chatglm-6b-v2（推理和微调同步下线）、ziya-llama-13b-v1、belle-llama-13b-2m-v1、chatyuan-large-v2、billa-7b-sft-v1 | [部分历史模型下线通知](https://www.aliyun.com/notice/117140) |
+| <a id="ac208f62578o1"></a><br><br><a id="2025年5月8日已下线"></a><br><br><a id="2025年5月8日"></a><br><br>2025年5月8日 | qwen-max-2024-01-07、qwen-plus-2024-06-24、qwen-plus-2024-02-06、qwen-turbo-2024-02-06、qwen-vl-max-2024-02-01（微调不受影响）、qwen-72b-chat（推理和微调同步下线）、qwen-14b-chat（推理和微调同步下线）、qwen-7b-chat（推理和微调同步下线）、qwen-1.8b-chat、qwen-1.8b-longcontext-chat、qwen2-math-72b-instruct、qwen2-math-7b-instruct、qwen2-math-1.5b-instruct、motionshop-video-detect、motionshop-gen3d、motionshop-synthesis | [部分历史快照模型下线通知](https://www.aliyun.com/notice/117139) |
+| 2024年10月16日 23:59 (UTC+8)（以实际变更时间为准） | qwen-max-longcontext（仅停止新调用，已调用该模型的应用和服务不受影响） | [qwen-max 大模型更新通知](https://www.aliyun.com/notice/116800) |
+| <a id="8b4418f9ee23u"></a><br><br><a id="2024年4月22日已下线"></a><br><br><a id="2024年4月22日"></a><br><br>2024年7月22日 | qwen-max-1201 | [通义千问-max-1201模型下线通知](https://www.aliyun.com/notice/115704) |

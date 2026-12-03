@@ -1,8 +1,8 @@
 # 阿里云百炼 CLI
 
-为 AI Agent 打造的命令行工具，一行指令在终端调度阿里云百炼全模态 AI 能力。
+为 AI Agent 打造的命令行工具，在终端调度阿里云百炼全模态 AI 能力，并完成模型、应用、Agent、沙箱等资源管控与运维。
 
-**阿里云百炼 CLI** 是为 AI Agent 打造的命令行工具，把阿里云百炼的全模态能力封装为结构化工具调用。安装并配置后，只需向 Agent 下发一句自然语言需求，即可调度文本对话、图像与视频生成、语音合成识别、知识库检索、长期记忆等 10+ 项原子能力，兼容 Claude Code、Qwen Code、OpenCode、Cursor、Codex 等主流 Agent 框架。
+**阿里云百炼 CLI** 是为 AI Agent 打造的命令行工具。它既把文本对话、图像与视频生成、语音合成识别、知识库检索、长期记忆等全模态 AI 能力封装为结构化工具调用，也提供模型训推、应用编排、Agent、沙箱、Knowledge、Memory、MCP/Skill、账号与用量等全套百炼管控运维能力。安装并配置后，只需向 Agent 下发一句自然语言需求，即可在终端完成对应任务，兼容 Claude Code、Qwen Code、OpenCode、Cursor、Codex 等主流 Agent 框架。
 
 > **重要**
 >

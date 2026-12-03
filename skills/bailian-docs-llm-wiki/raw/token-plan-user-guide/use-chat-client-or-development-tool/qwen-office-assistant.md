@@ -25,7 +25,7 @@
     
     配置模型
     
-    打开千问 APP 或桌面端，进入**工作助理**，点击**添加模型**，粘贴 Token Plan API Key，点击校验保存。然后在模型面板中选择 Token Plan 模型（如 Qwen3.8-Max）。
+    打开千问 APP 或桌面端，进入**千问Go**，点击**添加模型**，粘贴 Token Plan API Key，点击校验保存。然后在模型面板中选择 Token Plan 模型（如 Qwen3.8-Max）。
     
 3.  3
     
@@ -33,7 +33,7 @@
     
     <a id="qoa-verify-h"></a>
     
-    在工作助理中发送一条消息，模型正常返回响应即表示配置成功。
+    在千问Go中发送一条消息，模型正常返回响应即表示配置成功。
     
 
 <a id="可用模型"></a>
@@ -73,7 +73,7 @@
 
 <a id="qoa_faq_plan_h"></a>
 
-千问工作助理仅支持 Token Plan（个人版和团队版），不支持按量计费或 Coding Plan。
+千问Go仅支持 Token Plan（个人版和团队版），不支持按量计费或 Coding Plan。
 
 <a id="accordion-手机-app-找不到-token-plan-模型入口"></a>
 

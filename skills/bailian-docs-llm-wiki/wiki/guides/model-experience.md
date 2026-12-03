@@ -1,50 +1,52 @@
 # model experience
 
-`model experience` 是百炼平台统一的模型调用抽象层，为开发者提供一致的 API 接口与参数语义，屏蔽底层模型类型（文本、视觉、语音等）和部署细节。它支持同步推理、流式响应、批量请求及上下文管理，并通过 `model_id` 路由到具体模型实例。所有能力均基于 [原文标题](../../raw/model-user-guide/model-experience.md) 定义的路由结构实现。
+`model experience` 是百炼平台统一的模型调用抽象层，为开发者提供一致的 API 接口与参数语义，屏蔽底层模型类型（文本、视觉、语音等）和部署形态（SaaS/私有化）的差异。所有模型能力均通过该层接入，支持同步推理、流式响应及批量处理。其设计目标是降低多模态模型集成复杂度，提升跨模型迁移效率。
 
 ## 支持的模型与功能
 
-当前 `model experience` 覆盖以下模态类别，每类对应独立的子文档说明：
-- 文本生成：包括大语言模型（LLM）的 chat/completion 调用，详见 [原文标题](../../raw/model-user-guide/model-experience/text-generation-model.md)  
-- 视觉生成：支持图像/视频生成与理解任务，如 `image-to-image`、`video-generation`，参见 [原文标题](../../raw/model-user-guide/model-experience/image-and-video-generation.md)  
-- 语音与音频：涵盖 TTS、ASR、音色克隆等，定义于 [原文标题](../../raw/model-user-guide/model-experience/speech-and-audio.md)  
-- 向量服务：包括 embedding 生成与重排序（rerank），适用于检索增强场景  
-- 全模态（omni-modal）：实验性支持多模态联合输入（如图文混合 prompt），但生产环境需谨慎评估稳定性  
+当前 `model experience` 覆盖以下五大能力域，各域对应独立子文档说明具体模型列表、输入输出格式及典型用例：
 
-> **注意**：`omni-modal` 模型在部分 SDK 版本中尚未启用 streaming 响应，而 [原文标题](../../raw/model-user-guide/model-experience/omni-modal.md) 中描述的 `stream: true` 行为与 v3.2+ API 网关实际返回不一致，请以 OpenAPI Schema 为准。
+- 文本生成：包括大语言模型（LLM）的对话、补全、指令遵循等任务，详见 [文本](../../raw/model-user-guide/model-experience/text-generation-model.md)  
+- 视觉生成：涵盖图像生成、编辑、视频生成与理解，详见 [视觉](../../raw/model-user-guide/model-experience/image-and-video-generation.md)  
+- 语音处理：支持语音转文本（ASR）、文本转语音（TTS）、语音识别与合成，详见 [语音](../../raw/model-user-guide/model-experience/speech-and-audio.md)  
+- 向量服务：提供嵌入（embedding）与重排序（rerank）模型，适用于检索增强场景，详见 [向量](../../raw/model-user-guide/model-experience/embedding-rerank-model.md)  
+- 全模态：支持图文音视频多模态联合理解与生成，详见 [全模态](../../raw/model-user-guide/model-experience/omni-modal.md)
+
+> **注意**：`omni-modal.md` 中描述的 `input_type: "auto"` 自动模态推断功能，在 v3.2.0+ SDK 中已弃用，实际需显式指定 `input_type`；请以 [全模态](../../raw/model-user-guide/model-experience/omni-modal.md) 的最新版为准。
 
 ## 关键参数
 
-| 参数名 | 类型 | 必填 | 说明 |
-|--------|------|------|------|
-| `model_id` | string | 是 | 模型唯一标识，如 `qwen-max`、`wanx-v1`；必须与所选模态匹配 |
-| `input` | object | 是 | 模态相关输入结构：文本为 `{"messages": [...]}`，图像为 `{"image_url": "..."}`，语音为 `{"audio_url": "..."}` 等 |
-| `parameters` | object | 否 | 模型级超参，如 `temperature`、`top_p`（文本）、`seed`（视觉）、`sample_rate`（语音） |
-| `enable_streaming` | boolean | 否 | 是否启用流式响应；仅对支持流式的模型生效（文本/部分语音模型） |
+所有请求共用以下核心参数（部分参数在特定模型类型中为必填）：
+
+| 参数名 | 类型 | 说明 |
+|--------|------|------|
+| `model` | string | 模型唯一标识符（如 `qwen-max`, `wanx-v1`），必须与所选能力域匹配 |
+| `input` | object | 模型输入数据，结构依能力域而异（如文本为 `{"messages": [...]}`，图像为 `{"image_url": "..."}`） |
+| `parameters` | object | 可选，控制生成行为（如 `temperature`, `top_p`, `max_tokens`）；**不跨模态通用**，需查阅对应子文档 |
+| `stream` | boolean | 是否启用流式响应（仅部分文本/语音模型支持） |
 
 ## 使用方式
 
-1. **HTTP 调用**：向 `POST /v1/models/{model_id}/invoke` 发送 JSON 请求，`Content-Type: application/json`  
-2. **SDK 调用**（Python）：
-   ```python
-   from alibabacloud_bailian20231229 import models as bailian_models
-   client = BailianClient(...)
-   req = bailian_models.InvokeModelRequest(
-       model_id="qwen-max",
-       input={"messages": [{"role": "user", "content": "你好"}]},
-       parameters={"temperature": 0.7}
-   )
-   resp = client.invoke_model(req)
-   ```
-3. **流式处理**：设置 `enable_streaming=True`，响应体为 SSE 格式，每行含一个 `data:` 字段（参考 [原文标题](../../raw/model-user-guide/model-experience/text-generation-model.md) 的 streaming 示例）
+1. **HTTP 调用**：向 `https://dashscope.aliyuncs.com/api/v1/services/aigc/<capability>` 发送 POST 请求（`<capability>` 如 `text-generation`, `image-generation`）  
+2. **SDK 调用**：使用 `dashscope` Python/Java SDK，统一调用 `ModelAPI.call()` 方法，传入 `model` 和 `input` 即可  
+3. **认证**：所有请求需携带 `Authorization: Bearer <api_key>` 头；私有化部署需配置 `base_url`  
+
+示例（文本生成）：
+```python
+from dashscope import ModelAPI
+resp = ModelAPI.call(
+    model='qwen-max',
+    input={'messages': [{'role': 'user', 'content': '你好'}]},
+    parameters={'temperature': 0.8}
+)
+```
 
 ## 限制和注意事项
 
-- 单次请求 `input` 总大小上限为 20 MB（视觉/语音类模型受此约束更严格）  
-- 文本模型最大 `max_tokens` 默认为 8192，超出需显式传入 `parameters.max_tokens`（部分旧版文档未明确该行为）  
-- 向量模型（embedding/rerank）不支持 `streaming`，且 `input` 必须为纯文本数组或单条文本，不接受消息历史结构  
-- 所有模型调用均受项目级 QPS 与并发数配额限制，超出将返回 `429 Too Many Requests`  
-- 模型 ID 区分大小写，且 `model_id` 与模态类型强绑定——例如 `qwen-vl-plus` 仅接受图像+文本输入，传入纯文本 `input` 将返回 `400 InvalidInput`
+- 单次请求最大 `input` 数据大小为 10 MB（视觉/语音类模型受此限制更严格，详见 [视觉](../../raw/model-user-guide/model-experience/image-and-video-generation.md) 和 [语音](../../raw/model-user-guide/model-experience/speech-and-audio.md)）  
+- 流式响应仅支持 `text-generation` 和 `speech-to-text` 模型；其他类型返回完整 JSON 响应  
+- `parameters` 中的 `stop` 字符串在 `rerank` 模型中被忽略，该参数仅对生成类模型生效  
+- 私有化部署环境下，`model` 名称可能与公有云不同（如 `qwen-max-onprem`），须以 [文本](../../raw/model-user-guide/model-experience/text-generation-model.md) 中的私有化模型列表为准
 
 ## 来源文档
 

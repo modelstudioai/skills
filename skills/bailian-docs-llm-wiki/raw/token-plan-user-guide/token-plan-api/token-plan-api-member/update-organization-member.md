@@ -10,26 +10,17 @@
 
 已获取阿里云账号或 RAM 用户的 AccessKey，并已为其授予调用本接口所需的 RAM 权限。建议将 AccessKey 配置为环境变量 `ALIBABA_CLOUD_ACCESS_KEY_ID` 和 `ALIBABA_CLOUD_ACCESS_KEY_SECRET`，避免明文写入代码。
 
-<a id="请求说明"></a>
+<a id="接口"></a>
 
 <a id="tp73907ff68c"></a>
 
-## 请求说明
+## 接口
 
--   **HTTP 方法**：POST
-    
--   **请求地址**
-    
-    | 地域 | Endpoint |
-    | --- | --- |
-    | 华北2（北京） | `POST https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/organization/members/update` |
-    
--   **认证方式**
-    
-    本接口是阿里云 OpenAPI，采用 AccessKey 签名（签名算法 `ACS3-HMAC-SHA256`），不支持 `Authorization: Bearer {API_KEY}` 方式。请求需携带公共请求头 `x-acs-action: UpdateOrganizationMember`、`x-acs-version: 2026-02-10`、`x-acs-date`、`x-acs-content-sha256`、`x-acs-signature-nonce` 以及 `Authorization`。
-    
-    推荐使用阿里云 SDK 或 [OpenAPI Explorer](https://api.aliyun.com/api/ModelStudio/2026-02-10/UpdateOrganizationMember) 发起调用，可免去自行计算签名。
-    
+POST`/tokenplan/organization/members/update`
+
+本接口是阿里云 OpenAPI，采用 AccessKey 签名（签名算法 `ACS3-HMAC-SHA256`），不支持 `Authorization: Bearer {API_KEY}` 方式。请求需携带公共请求头 `x-acs-action: UpdateOrganizationMember`、`x-acs-version: 2026-02-10`、`x-acs-date`、`x-acs-content-sha256`、`x-acs-signature-nonce` 以及 `Authorization`。
+
+推荐使用阿里云 SDK 或 [OpenAPI Explorer](https://api.aliyun.com/api/ModelStudio/2026-02-10/UpdateOrganizationMember) 发起调用，可免去自行计算签名。详细说明见[认证](../token-plan-api-authentication.md)。
 
 <a id="请求参数"></a>
 
@@ -39,10 +30,13 @@
 
 所有参数均通过 Query String 传递。数组类型参数（AccountIds）使用 Flat 格式：以 `参数名.序号` 逐个传递，序号从 1 开始，例如 `AccountIds.1=acc_123456789`、`AccountIds.2=<第二个取值>`。
 
-| 参数 | 类型 | 必选 | 描述 |
-| --- | --- | --- | --- |
-| AccountIds | Array | 否 | 账号 ID 列表（批量操作） |
-| NewRoleCode | string | 是 | 新角色 Code（批量操作时所有账号统一变更为此角色） |
+`AccountIds`Array可选
+
+账号 ID 列表（批量操作）
+
+`NewRoleCode`string必填
+
+新角色 Code（批量操作时所有账号统一变更为此角色）
 
 <a id="返回参数"></a>
 
@@ -50,13 +44,25 @@
 
 ## 返回参数
 
-| 参数 | 类型 | 描述 |
-| --- | --- | --- |
-| Success | boolean | 是否成功 |
-| Code | string | 错误码（成功时为空） |
-| Message | string | 错误信息（成功时为空） |
-| HttpStatusCode | integer | HTTP 状态码 |
-| RequestId | string | 请求唯一标识 |
+`Success`boolean
+
+是否成功
+
+`Code`string
+
+错误码（成功时为空）
+
+`Message`string
+
+错误信息（成功时为空）
+
+`HttpStatusCode`integer
+
+HTTP 状态码
+
+`RequestId`string
+
+请求唯一标识
 
 <a id="请求示例"></a>
 
@@ -98,4 +104,4 @@ curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/organization
 
 ## 错误码
 
-如果调用失败，会返回错误信息。更多错误码及解决方法，请参见[错误信息](../../../model-api-reference/preparations/error-code.md)。
+如果调用失败，会返回错误信息。更多错误码及解决方法，请参见[Token Plan API 错误码](../token-plan-api-error-codes.md)。

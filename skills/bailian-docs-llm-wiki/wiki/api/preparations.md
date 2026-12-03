@@ -1,30 +1,35 @@
 # preparations
 
-`preparations` 是调用百炼平台模型 API 前必需完成的基础配置步骤，涵盖身份认证、环境准备和请求基础设施设置。开发者需依次完成 API Key 获取、SDK 安装与初始化、Base URL 配置等环节，方可发起合法请求。所有操作均需严格遵循 [使用 API (raw/model-api-reference/preparations.md)](../../raw/model-api-reference/preparations.md) 中定义的流程规范。
+`preparations` 是调用百炼平台模型 API 前必需完成的初始化步骤，涵盖身份认证、环境配置与依赖安装。开发者需按顺序完成 API Key 获取、SDK 安装及基础参数设置，方可发起合法请求。所有操作均以安全、可复现和兼容性为前提。
 
 ## 支持的模型/功能
 
-当前 `preparations` 流程适用于全部百炼平台公开模型（如 qwen-max、qwen-plus、qwen-turbo）及配套能力（文本生成、多模态推理、Function Calling 等）。不区分模型类型，统一采用相同的认证与传输层配置机制。SDK 封装已覆盖全部模型的通用请求结构，详见 [SDK Expert (raw/preparations/dashscope-sdk-expert.md)](../../raw/preparations/dashscope-sdk-expert.md)。
+当前 `preparations` 流程适用于全部百炼平台公开模型（如 qwen-max、qwen-plus、qwen-turbo）及配套能力（如异步任务、流式响应、文件上传）。不支持仅限控制台试用的内部灰度模型。具体模型列表请参考 [使用 API](../../raw/model-api-reference/preparations.md) 中的 Base URL 总览部分。
 
 ## 关键参数
 
-- `api_key`：必填，用于服务端鉴权，须通过控制台申请并安全存储  
-- `base_url`：可选，默认为 `https://dashscope.aliyuncs.com/api/v1`；如需私有部署或灰度环境，需显式指定，参考 [Base URL总览 (raw/preparations/base-url.md)](../../raw/preparations/base-url.md)  
-- `timeout`：建议设为 60s 以上，避免因大模型响应延迟导致客户端超时中断  
+- `api_key`：必填，通过 [获取与配置 API Key](../../raw/preparations/get-api-key.md) 获取，建议通过环境变量 `DASHSCOPE_API_KEY` 注入  
+- `base_url`：可选，默认为 `https://dashscope.aliyuncs.com/api/v1`；若使用私有部署或特定区域节点，需显式指定，详见 [Base URL总览](../../raw/preparations/base-url.md)  
+- `timeout`：推荐设为 60 秒以上（尤其对长上下文或大文件请求），避免因网络抖动导致 `RequestTimeout` 错误  
 
-> **注意**：`api_key` 不支持在请求头中以 `Authorization: Bearer <key>` 形式传递（该格式仅适用于部分旧版内部服务），必须使用 `Authorization: Bearer <api_key>` 或 SDK 自动注入方式，否则将返回 `401 Unauthorized` —— 此处与部分过时示例文档存在不一致，请以 [使用 API (raw/model-api-reference/preparations.md)](../../raw/model-api-reference/preparations.md) 的最新要求为准。
+> **注意**：文档 [SDK 1.x 历史用法参考](../../raw/preparations/dashscope-1x-legacy-reference.md) 中的 `dashscope.api_key = "xxx"` 全局赋值方式已废弃，新版 SDK（2.x+）强制要求在 Client 初始化时传入 `api_key`，否则抛出 `AuthenticationError`。
 
 ## 使用方式
 
-1. 访问 [获取与配置 API Key (raw/preparations/get-api-key.md)](../../raw/preparations/get-api-key.md)，在百炼控制台创建并复制有效密钥  
-2. 安装对应语言 SDK（推荐 v2.x）：`pip install dashscope`（Python）、`npm install @alibaba/dashscope`（Node.js）等  
-3. 初始化客户端时传入 `api_key` 和（可选）`base_url`，无需手动拼接请求 URL 或签名  
+1. **获取并配置 API Key**：访问 [获取与配置 API Key](../../raw/preparations/get-api-key.md)，完成实名认证与密钥生成  
+2. **安装 SDK**：执行 `pip install dashscope>=2.0.0`（Python）或对应语言最新稳定版，详见 [安装SDK](../../raw/preparations/install-sdk.md)  
+3. **初始化 Client**：  
+   ```python
+   from dashscope import Generation
+   client = Generation(api_key="YOUR_API_KEY", base_url="https://dashscope.aliyuncs.com/api/v1")
+   ```
 
 ## 限制和注意事项
 
-- 单个 `api_key` 默认限流 5 QPS（按项目维度聚合），超出将返回 `429 Too Many Requests`  
-- `api_key` 严禁硬编码在前端代码或公开仓库中；生产环境应通过服务端代理或密钥管理服务（如 KMS）注入  
-- SDK 1.x 已停止维护，其初始化方式与错误处理逻辑与当前 v2.x 不兼容，历史项目迁移请参考 [SDK 1.x 历史用法参考 (raw/preparations/dashscope-1x-legacy-reference.md)](../../raw/preparations/dashscope-1x-legacy-reference.md) 并尽快升级
+- 单个 API Key 默认 QPS 限制为 5，可通过控制台申请提升；超出将返回 `429 Too Many Requests`（参见 [错误码](../../raw/preparations/error-code.md)）  
+- API Key 不可硬编码于客户端代码或前端项目中，必须服务端托管  
+- SDK Expert 模式（如自动重试、指标上报）需额外启用，详见 [SDK Expert](../../raw/preparations/dashscope-sdk-expert.md)  
+- 中国大陆境外用户需确认网络可达性，部分区域需配置代理或切换 `base_url` 域名
 
 ## 来源文档
 

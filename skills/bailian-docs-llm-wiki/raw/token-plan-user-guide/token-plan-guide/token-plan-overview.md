@@ -105,6 +105,10 @@ bl config agent --agent hermes --region cn-beijing --api-key $TOKEN_PLAN_API_KEY
 
 
 
+
+
+
+
 ](../use-chat-client-or-development-tool/qoder-agent.md)[
 
 ![](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f923d.svg)
@@ -112,6 +116,10 @@ bl config agent --agent hermes --region cn-beijing --api-key $TOKEN_PLAN_API_KEY
 **Claude Code**
 
 AI 终端编码助手，支持自然语言编程
+
+
+
+
 
 
 
@@ -125,6 +133,10 @@ OpenAI 推出的命令行编程工具
 
 
 
+
+
+
+
 ](../use-chat-client-or-development-tool/codex.md)[
 
 ![](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f9231.svg)
@@ -132,6 +144,10 @@ OpenAI 推出的命令行编程工具
 **Qwen Code**
 
 开源命令行 AI 编码工具
+
+
+
+
 
 
 
@@ -145,6 +161,10 @@ OpenAI 推出的命令行编程工具
 
 
 
+
+
+
+
 ](../use-chat-client-or-development-tool/openclaw.md)[
 
 ![](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f923e.svg)
@@ -152,6 +172,10 @@ OpenAI 推出的命令行编程工具
 **Hermes Agent**
 
 开源 AI 代理框架，内置自学习循环
+
+
+
+
 
 
 
@@ -165,6 +189,10 @@ OpenAI 推出的命令行编程工具
 
 
 
+
+
+
+
 ](../use-chat-client-or-development-tool/trae-tool-guide.md)[
 
 ![](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f9249.svg)
@@ -172,6 +200,10 @@ OpenAI 推出的命令行编程工具
 **DeepSeek Harness**
 
 开源插件化 Agent 框架，Web UI 与命令行双模式
+
+
+
+
 
 
 
@@ -185,6 +217,10 @@ OpenAI 推出的命令行编程工具
 
 
 
+
+
+
+
 ](../use-chat-client-or-development-tool/workbuddy.md)[
 
 ![](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f93bb.svg)
@@ -192,6 +228,10 @@ OpenAI 推出的命令行编程工具
 **通用接入指南**
 
 其他编程工具
+
+
+
+
 
 
 
@@ -213,11 +253,19 @@ AI 工具原生只处理文本协议，图像、视频、语音等能力需要�
 
 
 
+
+
+
+
 ](../token-plan-best-practice/token-plan-decision-model.md)[
 
 **接入图像生成模型**
 
 根据文字描述生成图片。
+
+
+
+
 
 
 
@@ -229,11 +277,19 @@ AI 工具原生只处理文本协议，图像、视频、语音等能力需要�
 
 
 
+
+
+
+
 ](../token-plan-best-practice/token-plan-video-generation.md)[
 
 **接入语音合成模型**
 
 将文本转为音频。
+
+
+
+
 
 
 
@@ -245,11 +301,19 @@ AI 工具原生只处理文本协议，图像、视频、语音等能力需要�
 
 
 
+
+
+
+
 ](../token-plan-best-practice/token-plan-speech-recognition.md)[
 
 **接入实时语音对话模型**
 
 创建并运行实时语音客户端。
+
+
+
+
 
 
 
@@ -267,11 +331,19 @@ Credits 怎么计算、额度何时重置、用完了怎么办。
 
 
 
+
+
+
+
 ](token-plan-usage-quota.md)[
 
 **个人版订阅与权益**
 
 升级、续费、退订，以及 Harness 权益。
+
+
+
+
 
 
 
@@ -283,11 +355,19 @@ Credits 怎么计算、额度何时重置、用完了怎么办。
 
 
 
+
+
+
+
 ](../token-plan-team-edition/token-plan-team-overview.md)[
 
 **常见问题**
 
 购买、退订、使用限制和接入报错。
+
+
+
+
 
 
 
@@ -364,7 +444,11 @@ Harness 服务本地配置指南
 
 
 
-](../token-plan-playbooks/token-plan-playbook-coding/token-plan-playbook-ai-coding-feature.md)[
+
+
+
+
+](../../_short/token-plan-playbook-ai-coding-feature-e154a3b75b51dad5.md)[
 
 **自媒体 / 内容创作**
 
@@ -372,7 +456,11 @@ Harness 服务本地配置指南
 
 
 
-](../token-plan-playbooks/token-plan-playbook-content/token-plan-playbook-cinematic-broll.md)[
+
+
+
+
+](../../_short/token-plan-playbook-cinematic-broll-c43be96de389e198.md)[
 
 **资料与数据处理**
 
@@ -380,7 +468,11 @@ Harness 服务本地配置指南
 
 
 
-](../token-plan-playbooks/token-plan-playbook-data/token-plan-playbook-sheet-analysis.md)[
+
+
+
+
+](../../_short/token-plan-playbook-sheet-analysis-469d63b26deef69d.md)[
 
 **生活娱乐**
 
@@ -388,7 +480,11 @@ Harness 服务本地配置指南
 
 
 
-](../token-plan-playbooks/token-plan-playbook-life/token-plan-playbook-brand-spokesperson.md)[
+
+
+
+
+](../../_short/token-plan-playbook-brand-spokesperson-5e3affba92899eba.md)[
 
 **求职职场**
 
@@ -396,4 +492,8 @@ Harness 服务本地配置指南
 
 
 
-](../token-plan-playbooks/token-plan-playbook-career/token-plan-playbook-resume-doctor.md)
+
+
+
+
+](../../_short/token-plan-playbook-resume-doctor-b470a9b687423f13.md)

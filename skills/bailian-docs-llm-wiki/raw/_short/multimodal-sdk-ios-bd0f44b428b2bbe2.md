@@ -28,7 +28,7 @@ MultiModalDialog SDK是阿里云通义团队提供的支持音视频端到端多
 
 ## 交互数据链路说明
 
-SDK支持WebSocket和RTC 两个链路与服务端交互，多模交互支持AudioOnly和AudioAndVideo 两种模式：
+SDK使用WebSocket协议与服务端交互，多模交互支持AudioOnly和AudioAndVideo 两种模式：
 
 -   音频交互：推荐使用WebSocket 连接，连接速度较快，性能要求较低。
     
@@ -59,10 +59,12 @@ SDK支持 **Push2Talk**、 **Tap2Talk**和**Duplex**（全双工）三种交互�
 
 ## 环境和依赖
 
--   导入SDK ([multimodal-dialog-ios-1.0.7.zip](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260618/mhplnu/multimodal-dialog-ios-1.0.7.zip))
+<table><tbody><tr><td><p>Package</p></td><td><p>Version</p></td></tr><tr><td><p><a href="https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f96af.zip">multimodal-dialog-ios-1.0.9.zip</a></p></td><td><p>1.0.9</p></td></tr><tr><td colspan="2"><p>更新时间：2026-12-03</p></td></tr></tbody></table>
+
+-   multimodal\_dialog.framework：百炼多模对话SDK。
     
-    -   multimodal\_dialog.framework 百炼多模对话SDK。
-    -   MultimodalDialogTongyiMetathings.framework License模式使用的SDK
+-   MultimodalDialogTongyiMetathings.framework：License 模式使用的 SDK。
+    
 -   百炼环境接入
     
     -   多模对话服务基于阿里云大模型服务平台百炼，接入鉴权使用百炼[API\_KEY](../model-api-reference/preparations/get-api-key.md)，请您在百炼平台创建API\_KEY，移动端为了安全考虑，您也可以在服务端接入[短时Token](../model-api-reference/more-about-models/generate-temporary-api-key.md)，并下发给客户端使用。
@@ -108,7 +110,7 @@ public init(url: String?, chainMode: ChainMode, workSpaceId: String, appId:Strin
 
 #### 2 start
 
-启动对话服务. 返回on\_started回调。注意on\_started会回调dialog\_id。
+启动对话服务。返回on\_started回调，注意on\_started会回调dialog\_id。completion 返回 native 的真实建联结果：建联失败时回调 false 并携带错误，不再误报成功；对话是否就绪以 onConversationStarted 回调为准。
 
 <a id="code-block-2"></a>
 
@@ -231,15 +233,35 @@ public init(url: String?, chainMode: ChainMode, workSpaceId: String, appId:Strin
     public func stop()
 ```
 
-<a id="10requesttorespond"></a>
+stop() 只断开 WebSocket，不销毁 native 会话；native 会话与其线程组在实例释放后由 SDK 在后台异步回收，stop() 返回不代表线程已回收。短暂停顿后继续对话，复用同一实例再次 start() 即可。
+
+<a id="10-stop-completion"></a>
+
+<a id="b7d2f4a9c1e5k"></a>
+
+#### 10 stop(completion:)
+
+断开并销毁 native 会话、回收会话线程，完成后该实例不可复用。长时间不再对话、或需要控制进程线程数时使用。
+
+<a id="code-block-10"></a>
+
+```swift
+/// 断开并销毁 native 会话
+    /// - Parameter completion: 销毁结果回调，success 为 true 表示会话已销毁、线程已回收
+    public func stop(completion: @escaping (Bool, TYError?) -> Void)
+```
+
+success 为 false 表示本次未销毁完成（例如 native 正忙），可再次调用 stop(completion:) 重试；等到 success 为 true 后再新建实例发起对话。已销毁的实例调用 start() 会立即回调 false 与 VoiceChat.ConversationDestroyed 错误。频繁重建会话的应用请先确认销毁完成再新建实例，避免旧会话线程滞留造成进程线程数持续增长。
+
+<a id="11requesttorespond"></a>
 
 <a id="2c60a50a3amyt"></a>
 
-#### 10requestToRespond
+#### 11requestToRespond
 
 端侧主动通过文本发起tts语音合成，或者向服务端发起图片等其他请求。
 
-<a id="code-block-10"></a>
+<a id="code-block-11"></a>
 
 ```swift
 /// 请求响应
@@ -250,15 +272,15 @@ public init(url: String?, chainMode: ChainMode, workSpaceId: String, appId:Strin
     public func requestToRespond(type:String, text:String, params:[String : Any])
 ```
 
-<a id="11updateinfo"></a>
+<a id="12updateinfo"></a>
 
 <a id="87df938249z2p"></a>
 
-#### 11updateInfo
+#### 12updateInfo
 
 更新参数信息等操作。
 
-<a id="code-block-11"></a>
+<a id="code-block-12"></a>
 
 ```swift
 /// 更新信息
@@ -274,7 +296,7 @@ public init(url: String?, chainMode: ChainMode, workSpaceId: String, appId:Strin
 
 提供给用户层的回调函数。
 
-<a id="code-block-12"></a>
+<a id="code-block-13"></a>
 
 ```swift
     /// 服务端建联成功回调
@@ -367,7 +389,7 @@ public init(url: String?, chainMode: ChainMode, workSpaceId: String, appId:Strin
 
 voicechat服务有LISTENING、THINKING、RESPONDING三个状态，分别代表：
 
-<a id="code-block-13"></a>
+<a id="code-block-14"></a>
 
 ```text
 IDLE("Idle"), 系统尚未建立连接
@@ -418,7 +440,7 @@ RESPONDING("Responding")表示机器人正在生成语音或语音回复中。
 
 调用MultiModalRequestParam类中的各子类的builder方法构建参数。
 
-<a id="code-block-14"></a>
+<a id="code-block-15"></a>
 
 ```swift
 var params = MultiModalRequestParam{ multiBuilder in
@@ -444,7 +466,7 @@ var params = MultiModalRequestParam{ multiBuilder in
 
 ### 创建MultiModalDialog对象
 
-<a id="code-block-15"></a>
+<a id="code-block-16"></a>
 
 ```swift
 self.conversation = MultiModalDialog(url: self.HOST, chainMode: self.chain,  workSpaceId:self.WORKSPACE_ID ,
@@ -457,7 +479,7 @@ appId: self.APP_ID, mode: DialogMode.duplex)
 
 ### 完整调用示例
 
-<a id="code-block-16"></a>
+<a id="code-block-17"></a>
 
 ```swift
 //
@@ -998,7 +1020,7 @@ extension ChatViewController:AudioPlayerDelegate {
 
 请将实时录音获取的音频数据通过如下接口传入SDK。
 
-<a id="code-block-17"></a>
+<a id="code-block-18"></a>
 
 ```swift
 self.conversation?.sendAudioData(data: data, length: length)
@@ -1008,65 +1030,10 @@ self.conversation?.sendAudioData(data: data, length: length)
 
 请将实时播放的音频数据通过如下接口传入SDK。注意传入数据需要保证与当前播放数据一致。
 
-<a id="code-block-18"></a>
-
-```swift
-self.conversation?.sendRefData(data: data, length: length)
-```
-
-<a id="通过-rtc-链路请求liveai"></a>
-
-<a id="d9feead49dywl"></a>
-
-<a id="97a9a1267df0i"></a>
-
-### 通过 RTC 链路请求LiveAI
-
-LiveAI （视频通话）是百炼多模交互提供的官方Agent。通过iOS 全功能版本SDK， 您可以在应用中实现视频通话的功能。 本 SDK 内置了 RTC 协议，实现音视频双工的实时交互。
-
--   LiveAI调用时序
-
-<a id="2f661ea660bti"></a>
-
-#### ![截屏2025-06-20 11](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/1903140571/p975541.png)
-
--   关键代码示例
-
-完整代码请参考 "环境和依赖" 章节下载的 iOS Demo。
-
-选择 RTC 链路启动后，会默认开启 RTC 内部的视频录制， 与服务端建立视频通话。
-
 <a id="code-block-19"></a>
 
 ```swift
-//1. 设置交互类型为AudioAndVideo
-multiBuilder.upStream = MultiModalRequestParam.UpStream(builder: { upstreamBuilder in
-                upstreamBuilder.mode = mode.rawValue
-                upstreamBuilder.type = "AudioAndVideo"
-            })
-//2. 初始化 MultiModalDialog 实例，选择 RTC 链路 chainMode: ChainMode.RTC
-self.conversation = MultiModalDialog(url: self.HOST, chainMode: self.chain,  workSpaceId:self.WORKSPACE_ID ,
-                                             appId: self.APP_ID, mode: mode)
-
-//3. 在建联后发送voicechat_video_channel 请求
-private func createVideoChatParams() -> [String: Any]{
-        var video:[String: Any] = [
-            "action":"connect",
-            "type" : "voicechat_video_channel"
-        ]
-        var videos = [video]
-
-        var updateParam = MultiModalRequestParam{ multiBuilder in
-            multiBuilder.bizParams = MultiModalRequestParam.BizParams(builder: {
-                bizBuilder in
-                bizBuilder.videos = videos
-            })
-        }
-        return updateParam.parameters
-}
-
-//4. 开始音视频交互。处理交互流程。注意 demo 中有关ChainMode.RTC 类型的特殊处理。
-//完整代码请参考示例代码。
+self.conversation?.sendRefData(data: data, length: length)
 ```
 
 <a id="通过-websocket-链路请求liveai"></a>
@@ -1077,82 +1044,83 @@ private func createVideoChatParams() -> [String: Any]{
 
 ### 通过 Websocket 链路请求LiveAI
 
-LiveAI （视频通话）是百炼多模交互提供的官方Agent。通过iOS 全功能版本SDK， 您也可以在Websocket链路中通过自行录制视频帧的方式来调用视频通话功能。
+LiveAI（视频通话）是百炼多模交互提供的官方Agent。通过 iOS SDK，您可以在 WebSocket 链路中自行发送图片序列来调用视频通话功能，无需摄像头或 RTC。
 
-注意：通过 Websocket 调用 LiveAI发送图片只支持base64编码，每张图片的大小在180K以下。
+注意：通过 WebSocket 调用 LiveAI 时，图片只支持 base64 编码的 JPEG，重新编码后的原始 JPEG 须小于 180,000 字节（不是 Base64 字符串长度，也不是 180 × 1024 字节）。
 
--   LiveAI调用时序
+<a id="快速体验"></a>
+
+#### 快速体验
+
+1.  在百炼多模态应用中启用 LiveAI，准备该应用的 API Key、Workspace ID 和 App ID。License 模式还需 App Secret。
+2.  用 Xcode 打开压缩包中的 Demo 工程，选择 `DialogDemo` Scheme 和 iOS 真机，配置自己的签名后运行。
+3.  填好配置，在对话模式中选择第四项「LiveAI」，点击「开始对话」并授予麦克风权限。页面会显示内置栈桥照片、通道状态和已发送帧数；看到「视频通道已连接」后即可问「画面里有什么？」。
+
+此入口固定使用 WebSocket 全双工，默认地址 `wss://dashscope.aliyuncs.com/api-ws/v1/inference`，不使用配置页的图片 URL。如需替换照片，请替换 `bridge` 图片资源中的 JPEG 并保留资源名；预览使用该资源，上传前通过 `jpegData(compressionQuality: 0.7)` 重新编码，压缩质量 0.7 不保证任何图片都小于限制。
+
+<a id="liveai调用时序"></a>
 
 <a id="e0a817e803bvl"></a>
 
-#### ![截屏2025-06-20 11](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/1903140571/p975541.png)
+#### LiveAI调用时序
 
--   关键代码示例
+![截屏2025-06-20 11](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/1903140571/p975541.png)
 
-请注意参照如下的调用流程实现 通过Websocket 协议调用 LiveAI。
+请参照如下时序通过 WebSocket 协议调用 LiveAI：
+
+1.  创建对话时选择 `chainMode: .WebSocket`、`mode: .duplex`，UpStream 设置为 `mode = "duplex"`、`type = "AudioOnly"`，调用 `start` 建联。
+2.  收到首次 `.listening` 状态后，通过 `requestToRespond` 发送一次 `connect` 切换请求，并启动图片定时器和麦克风采集；无需在 `connect` 前先发送图片，重回 Listening 不会重复提交 `connect` 或重启图片定时器。
+3.  麦克风持续通过 `sendAudioData(data:length:)` 上传实时 PCM（16 kHz、16 位、单声道、小端）；合成音频从 `onSynthesizedData` 交给播放器，播放开始和结束分别调用 `sendLocalRespondingStarted()`、`sendLocalRespondingEnded()`，需要回声消除时通过 `sendRefData(data:length:)` 提交参考音频。
+4.  每约 500 ms 调用一次 `updateInfo` 更新画面；收到 `switch_video_call_success` 指令后更新通道状态，该确认不是推图或录音的启动门禁。
+
+<a id="关键代码示例"></a>
+
+#### 关键代码示例
+
+**切换到 LiveAI**：首次 Listening 后调用一次，`exit` 使用同样的参数结构。
 
 <a id="code-block-20"></a>
 
 ```swift
-//1. 设置交互类型为AudioAndVideo
-multiBuilder.upStream = MultiModalRequestParam.UpStream(builder: { upstreamBuilder in
-                upstreamBuilder.mode = mode.rawValue
-                upstreamBuilder.type = "AudioAndVideo"
-            })
-//2. 初始化 MultiModalDialog 实例。选择WebSocket 链路 chainMode: ChainMode.WebSocket
-self.conversation = MultiModalDialog(url: self.HOST, chainMode: self.chain,  workSpaceId:self.WORKSPACE_ID ,
-                                             appId: self.APP_ID, mode: mode)
-
-//3. 在建联后主动发起voicechat_video_channel 请求.
-//或者通过语音指令”打开视频通话“返回的”open_videochat“指令触发createVideoChatParams
-private func createVideoChatParams() -> [String: Any]{
-        var video:[String: Any] = [
-            "action":"connect",
-            "type" : "voicechat_video_channel"
-        ]
-        var videos = [video]
-
-        var updateParam = MultiModalRequestParam{ multiBuilder in
-            multiBuilder.bizParams = MultiModalRequestParam.BizParams(builder: {
-                bizBuilder in
-                bizBuilder.videos = videos
-            })
-        }
-        return updateParam.parameters
-}
-
-//4. 每 500ms 提交一张视频帧照片数据，注意图片尺寸小于 180KB。
-/**
- * DEMO 中通过调用本地图片演示在 websocket 链路中实现 liveAI
- * 您集成在应用中需要自行采集视频或者图片，实现每500ms发送一帧数据。
- */
-//开始后台执行发送图片的操作
-func startPeriodicExecution() {
-    timer = DispatchSource.makeTimerSource(queue: queue)
-    timer?.schedule(deadline: .now(), repeating: .milliseconds(500))
-    timer?.setEventHandler { [weak self] in
-        self?.sendLocalImageBase64()
-    }
-    timer?.resume()
-}
-
-//update image base64
-private func sendLocalImageBase64() {
-    print("send_local_image_base64() called : \(Thread.current)")
-    var imageObjectBase64:[String: Any] = [
-                "type":"base64",
-                "value":getImageAsBase64FromAssets(imageName:"bridge") //请实现图片 base64 编码
-    ]
-    var images = [imageObjectBase64]
-
-    var updateParam = MultiModalRequestParam{ multiBuilder in
-        multiBuilder.images = images
-    }
-
-    self.conversation?.updateInfo(params: updateParam.parameters)
-
+func controlLiveAIChannel(dialog: MultiModalDialog, action: String) {
+    guard action == "connect" || action == "exit" else { return }
+    dialog.requestToRespond(type: "prompt", text: "", params: [
+        "biz_params": ["videos": [[
+            "action": action,
+            "type": "voicechat_video_channel"
+        ]]]
+    ])
 }
 ```
+
+**更新画面**：`jpegData` 是 JPEG 原始字节。固定图片只需编码和组装一次，收到首次 Listening 后启动主线程定时器，每约 500 ms 重复发送同一个参数字典。
+
+<a id="code-block-21"></a>
+
+```swift
+func makeLiveAIImageParameters(jpegData: Data) -> [String: Any]? {
+    guard !jpegData.isEmpty, jpegData.count < 180_000 else { return nil }
+    return [
+        "images": [["type": "base64", "value": jpegData.base64EncodedString()]]
+    ]
+}
+
+func sendLiveAIFrame(dialog: MultiModalDialog, imageParameters: [String: Any]) {
+    dialog.updateInfo(params: imageParameters)
+}
+```
+
+完整可运行示例见 SDK 压缩包中的 `DialogDemo/ChatViewController.swift` 和 `DialogDemo/LiveAIImageSequence.swift`，后者是 Demo 辅助类，不是 SDK 公共 API。
+
+<a id="停止与排查"></a>
+
+#### 停止与排查
+
+-   退出页面或进入后台时，停止图片定时器；已启动的序列提交一次 `exit`，然后停止录音、播放并结束会话。返回前台不自动重连，需要点击「重试」。
+-   会话失败或图片序列启动后进入 `idle` 时，停止推图、录音和播放，清理播放缓存并结束会话；异常情况下不向已断开的通道强行发送 `exit`。每次重试创建新的对话和图片序列，旧会话的 Listening、音频或通道确认不能启动或更新新会话。
+-   只想退出视频、保留语音时，先停止推图，再在有效会话的 Listening 状态提交 `exit`，不要调用 `dialog.stop()`。
+-   若能听到语音却无法识别画面，请确认应用已启用 LiveAI，并核对首次 Listening 后是否提交了图片和 `connect`、是否收到通道确认。建联成功或通用成功状态不代表已进入视频通道。
+-   没有语音输入时，检查麦克风授权，并确认 Listening 后已启动采集且持续调用 `sendAudioData`；此示例不需要摄像头权限。
 
 <a id="vqa交互"></a>
 
@@ -1170,7 +1138,7 @@ VQA 是对话过程中通过发送图片实现图片+语音的多模交互的功
 
 建联后发起拍照请求。
 
-<a id="code-block-21"></a>
+<a id="code-block-22"></a>
 
 ```swift
     //创建图片请求参数
@@ -1203,7 +1171,7 @@ self.conversation?.requestToRespond(type: "prompt", text: "", params: self.creat
 
 ### 文本合成TTS
 
-<a id="code-block-22"></a>
+<a id="code-block-23"></a>
 
 ```swift
 self.conversation?.requestToRespond(type: "prompt", text: "幸福是一种技能，是你摒弃了外在多余欲望后的内心平和。", params:[:])
@@ -1227,7 +1195,7 @@ self.conversation?.requestToRespond(type: "prompt", text: "幸福是一种技能
 
 如下示例，设置`"user_name" = "大米"`。
 
-<a id="code-block-23"></a>
+<a id="code-block-24"></a>
 
 ```swift
 //在请求参数构建中传入biz_params.user_prompt_params

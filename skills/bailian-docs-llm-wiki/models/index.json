@@ -1,23 +1,23 @@
 {
-  "updatedAt": "2026-12-03",
-  "totalFamilies": 128,
-  "totalModels": 345,
+  "updatedAt": "2026-12-04",
+  "totalFamilies": 130,
+  "totalModels": 350,
   "profileCoverage": {
-    "full": 124,
-    "partial": 217,
-    "structured-only": 4,
+    "full": 121,
+    "partial": 222,
+    "structured-only": 7,
     "none": 0
   },
   "capabilityDistribution": {
     "TG": 34,
-    "VG": 17,
+    "VG": 18,
     "IG": 17,
     "ASR": 12,
     "Reasoning": 9,
     "TTS": 9,
+    "Realtime-ASR": 5,
     "VU": 5,
     "Multimodal-Omni": 5,
-    "Realtime-ASR": 4,
     "Realtime-Omni": 4,
     "Realtime-Chatting": 3,
     "ME": 2,
@@ -29,15 +29,15 @@
   },
   "providerDistribution": {
     "qwen": 65,
-    "qwen-domain-model": 25,
+    "qwen-domain-model": 26,
     "wan": 13,
     "mini-max": 4,
     "pixverse": 4,
     "deepseek": 3,
     "zhipu-ai": 3,
+    "vidu": 3,
     "moonshot-ai": 2,
     "happyhorse": 2,
-    "vidu": 2,
     "antdigital": 1,
     "happyoyster": 1,
     "kling": 1,
@@ -1187,6 +1187,22 @@
       "maxContextWindow": 1000000
     },
     {
+      "slug": "qwen3-livetranslate-flash",
+      "name": "Qwen3-LiveTranslate-Flash",
+      "primaryCapability": "Realtime-ASR",
+      "capabilities": [
+        "Realtime-ASR"
+      ],
+      "providers": [
+        "qwen-domain-model"
+      ],
+      "itemCount": 1,
+      "items": [
+        "qwen3-livetranslate-flash"
+      ],
+      "maxContextWindow": 53248
+    },
+    {
       "slug": "qwen3-omni-flash-realtime",
       "name": "Qwen3-Omni-Flash-Realtime",
       "primaryCapability": "Realtime-Omni",
@@ -1929,8 +1945,10 @@
       "providers": [
         "vidu"
       ],
-      "itemCount": 7,
+      "itemCount": 9,
       "items": [
+        "vidu/vidu-i2.5-fos_reference2image",
+        "vidu/vidu-i2.5-solis_reference2image",
         "vidu/vidu-image_reference2image",
         "vidu/vidu-image-lite_reference2image",
         "vidu/vidu-image-pro_reference2image",
@@ -1972,6 +1990,22 @@
         "vidu/viduq3-turbo_reference2video",
         "vidu/viduq3-turbo_start-end2video",
         "vidu/viduq3-turbo_text2video"
+      ]
+    },
+    {
+      "slug": "vidu-video-2.0-models-market-place",
+      "name": "Vidu AI生视频2.0",
+      "primaryCapability": "VG",
+      "capabilities": [
+        "VG"
+      ],
+      "providers": [
+        "vidu"
+      ],
+      "itemCount": 2,
+      "items": [
+        "vidu/viduq4-preview_img2video",
+        "vidu/viduq4-preview_reference2video"
       ]
     },
     {

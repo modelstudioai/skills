@@ -120,6 +120,8 @@
 | --- | --- | --- |
 | 千问-图像生成 | qwen-image-2.0 | 0.02元 |
 | 千问-图像生成 | qwen-image-2.0-pro | 0.02元 |
+| 千问-图像生成 | qwen-image-2.1-turbo | 0.02元 |
+| 千问-图像生成 | qwen-image-2.1-pro | 0.02元 |
 
 <a id="accordion-计费示例-2"></a>
 
@@ -559,6 +561,8 @@
 | --- | --- |
 | qwen-image-2.0 | 0.20元/张 |
 | qwen-image-2.0-pro | 0.50元/张 |
+| qwen-image-2.1-turbo | 0.10元/张 |
+| qwen-image-2.1-pro | 0.25元/张 |
 
 <a id="视频生成模型-万相-2"></a>
 

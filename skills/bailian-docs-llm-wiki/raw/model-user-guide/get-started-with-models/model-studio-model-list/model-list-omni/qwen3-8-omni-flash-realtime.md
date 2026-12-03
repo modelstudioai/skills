@@ -17,12 +17,11 @@
 | 能力项 | 支持情况 | 能力项 | 支持情况 |
 | --- | --- | --- | --- |
 | 输入模态 | 文本、流式音频、视频（连续图像帧） | 输出模态 | 文本、音频 |
-| Function Calling | 支持[自定义工具调用](../../../model-experience/text-generation-model/tool-calls/qwen-function-calling.md) | MCP工具 | 支持远程 MCP 工具，详见[MCP 交互流程](../../../../model-api-reference/realtime-api-directory/omni-realtime-api-directory/omni-realtime-websocket-access.md#qwen38-mcp-flow) |
+| Function Calling | 支持[自定义工具调用](../../../model-experience/text-generation-model/tool-calls/qwen-function-calling.md) | MCP 工具 | 支持远程 MCP 工具，详见[MCP 交互流程](../../../../model-api-reference/realtime-api-directory/omni-realtime-api-directory/omni-realtime-websocket-access.md#qwen38-mcp-flow) |
 | 语音打断 | 支持 | 联网搜索 | 支持 |
 | 多通道音频 | WebSocket 接入支持 1、2、4 声道；多通道使用 16 kHz PCM | 视频聚合 | 通过 `session.video.input.representation_compact` 配置，默认为 `none`，可设为 `normal` |
 | 音色 | 默认 `Tina`，音色参数与试听见[音色列表](../../../model-experience/omni-modal/omni-voice-list.md#qwen38-voices) |  |  |
-
-支持 WebSocket、WebRTC 和 AOQ 接入，调用示例和 SDK 配置见[实时调用指南](../../../model-experience/omni-modal/realtime.md#7e1da95c25ej6)。
+| 支持 WebSocket、WebRTC 和 AOQ 接入，调用示例和 SDK 配置见[实时调用指南](../../../model-experience/omni-modal/realtime.md#7e1da95c25ej6)。 |  |  |  |
 
 通过 WebSocket 接入时，必须使用绑定业务空间的 WebSocket 地址，配置方法见[建立连接](../../../model-experience/omni-modal/realtime.md#bdaa43cdd7hsd)。
 

@@ -1,43 +1,41 @@
 # application [use cases](use-cases.md)
 
-百炼平台支持将大模型能力快速集成到主流企业协作与客户触点渠道中，包括网站、微信公众号、企业微信、钉钉等。所有方案均基于 AppFlow 低代码连接流与百炼大模型应用（Agent）协同实现，无需开发者编写后端逻辑，核心能力由百炼提供推理服务、知识检索（RAG）与应用编排支持。典型场景覆盖 7×24 客服响应、私域知识问答与业务流程自动化。
+百炼平台支持多种企业级 AI 应用场景，核心围绕“大模型能力 + 私有知识增强（RAG）”构建可落地的智能服务。典型用例包括在网站、微信公众号、企业微信、钉钉等主流渠道快速集成 AI 助手，覆盖客户咨询、内部支持、私域运营等高频需求。所有方案均基于统一的百炼应用底座，通过 AppFlow 实现零代码连接与编排。
 
 ## 支持的模型/功能
 
-- **基础模型**：默认推荐 `qwen-plus`（效果、速度、成本均衡），也支持 `qwen-max`（高精度）、`qwen3.5-flash`（低延迟）及 `AUTO` 智能模式（平台自动选型）[在网站上增加一个AI助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-website-in-10-minutes.md)。
-- **RAG 增强**：所有渠道均支持通过百炼知识库（文档搜索型）或本地知识库（见[基于本地知识库构建RAG应用](../../raw/application-user-guide/application-use-cases/build-rag-application-based-on-local-retrieval.md)）注入私有知识，实现精准问答。
-- **多模态与结构化支持**：知识库支持 PDF、DOCX、TXT、XLSX、CSV、PPTX、PNG/JPG 等格式；本地 RAG 应用额外支持结构化数据（如 Excel 表格）与非结构化数据的差异化切分策略。
+- **基础模型层**：支持 `qwen-max`、`qwen-plus`、`qwen3.5-flash` 等通义千问系列商业模型，以及 `AUTO` 智能模式（平台自动选型）。模型选择直接影响响应质量、延迟与成本，推荐新手使用 `qwen-plus` 作为平衡起点 [在网站上增加一个AI助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-website-in-10-minutes.md)。
+- **RAG 增强能力**：所有用例均支持知识库接入，包括文档搜索、结构化数据问答等场景。知识库类型支持标准版（默认）和向量存储可选 ADB-PG，适用于多应用共享向量数据的集中管理需求 [在企业微信中集成一个 AI 助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-work-wechat.md)。
+- **本地 RAG 扩展**：除云端知识库外，还提供本地部署方案，允许用户在自有环境中执行文档切分、嵌入向量化，并调用百炼 API 完成生成，适用于对数据主权或切分策略有强定制需求的场景 [基于本地知识库构建RAG应用](../../raw/application-user-guide/application-use-cases/build-rag-application-based-on-local-retrieval.md)。
 
-> **注意**：文档 1 中提及“新版智能体应用（Agent 2.0）”，而文档 2、3、4 均明确要求使用[**创建旧版智能体**](https://bailian-legacy.console.aliyun.com/...)链接。当前控制台存在新旧版本并存状态，**实际配置时请严格按目标渠道文档指定的入口操作，避免因版本不兼容导致连接流调用失败**。
+> **注意**：文档 1 中提及“默认创建新版智能体应用（Agent 2.0）”，而文档 2、3、4 均明确要求使用[**创建旧版智能体**](https://bailian-legacy.console.aliyun.com/...)链接。该差异表明：网站嵌入场景已全面升级至 Agent 2.0，而微信、企微、钉钉等连接流场景当前仍依赖旧版 Agent 兼容性。开发者应根据目标渠道选择对应控制台入口。
 
 ## 关键参数
 
-| 参数 | 说明 | 来源位置 |
+| 参数 | 说明 | 取值建议 |
 |------|------|----------|
-| `AppId`（应用 ID） | 百炼应用唯一标识，在[我的应用](https://bailian.console.aliyun.com/flow-agent/app-center)页面获取 | 所有渠道文档均需配置 |
-| `API Key` | 用于 AppFlow 调用百炼 API 的认证凭证，在[API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)页面创建 | 所有渠道文档均需配置 |
-| `AgentKey`（业务空间标识） | 百炼业务空间 ID，必须与 API Key 所属空间一致，否则鉴权失败 | 仅[在网站上增加一个AI助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-website-in-10-minutes.md)明确要求填写；微信/企微/钉钉文档未提及，但实测为必填项，否则报 `401 Unauthorized` |
-| `WebhookUrl` | AppFlow 连接流生成的回调地址，用于接收微信/企微/钉钉的用户消息 | 文档 2、3、4 的连接流发布后需复制此 URL 并填入对应平台后台 |
+| `应用ID`（App ID） | 百炼应用唯一标识，在应用配置页或[我的应用](https://bailian.console.aliyun.com/flow-agent/app-center)页面获取 | 必填，需与 API Key 同属一个业务空间 |
+| `API Key` | 用于调用百炼模型 API 的认证凭证，仅创建时显示一次 | 必填，需在 AppFlow 中配置为连接凭证 |
+| `AgentKey`（业务空间标识） | 百炼业务空间 ID，位于[业务空间管理](https://bailian.console.aliyun.com/cn-beijing/settings/workspace) | 仅网站嵌入场景（文档 1）显式要求；微信/企微/钉钉场景未提及，但鉴权失败时需排查此项 |
+| `召回片段数` / `相似度阈值` | RAG 检索阶段关键参数，控制知识检索精度与上下文长度 | 默认值通常可用；高精度问答建议调低相似度阈值（如 0.6~0.8），并减少召回数（如 3~5） |
+| `温度（temperature）` / `最大输出长度` | 生成阶段参数，影响回答多样性与详略程度 | 温度建议 0.1~0.5（客服场景需确定性），最大长度按业务需求设置（如 512~2048） |
 
 ## 使用方式
 
-1. **创建百炼应用**：在百炼控制台创建 Agent 应用，配置模型、Prompt（如 `你叫小助，可以帮助用户解答产品选购、使用等方面的问题。`），并**发布**应用版本；
-2. **创建连接流**：在 AppFlow 控制台选择对应渠道（微信/企微/钉钉/Web）的预置模板，按向导完成：
-   - 授权第三方平台（微信 AppID、企微 CorpID/AgentID/Secret、钉钉 Client ID/Secret）；
-   - 配置百炼凭证（API Key）与应用 ID；
-   - 设置执行动作（调用百炼应用）；
-3. **平台侧配置**：
-   - **网站**：在 HTML 中嵌入 AppFlow 生成的悬浮挂件脚本；
-   - **微信**：在公众号后台开启服务器配置，填写 AppFlow 提供的 Webhook 地址；
-   - **企微/钉钉**：在各自开放平台配置机器人，将 WebhookUrl 设为消息接收地址，并完成可信 IP/域名校验（详见[在企业微信中集成一个 AI 助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-work-wechat.md)）；
-4. **启用知识增强**：在百炼控制台创建知识库 → 发布知识检索服务 → 在应用配置页关联该服务（网站/微信）或直接添加知识库（企微/钉钉）。
+1. **创建百炼应用**：在百炼控制台创建问答类应用，配置模型、提示词（如 `你叫小助，帮助解答产品选购问题`），并发布版本。
+2. **获取凭证**：复制应用 ID 和 API Key（必要时补充 `AgentKey`）。
+3. **配置连接流**：
+   - 网站嵌入：在 AppFlow 创建 **AI助手 → Web页面集成**，粘贴悬浮挂件脚本；
+   - 微信/企微/钉钉：在 AppFlow 使用对应模板（如[企业微信自建应用大模型自动回复](https://appflow.console.aliyun.com/vendor/cn-hangzhou/flow/fastTemplate/tl-qiyeweixinself0813shzoa?from=solution)），完成三方平台授权与百炼凭证绑定；
+   - 本地 RAG：下载 `local_rag.zip`，配置 Python 环境与 API Key，运行 `uvicorn main:app --port 7866` 启动服务。
+4. **接入知识库（可选）**：上传文档至百炼知识库或本地 `File/` 目录，创建知识检索服务或知识库实例，并在应用配置中关联。
 
 ## 限制和注意事项
 
-- **免费额度与计费**：AppFlow 本身不收费，但底层资源（百炼模型调用、知识库实例、函数计算 FC 部署示例站）按各自产品计费；新用户免费额度适用模型以[新用户免费额度](../../model-user-guide/test-1/new-free-quota.md)为准，**不保证覆盖全部渠道的长期运行成本**。
-- **认证依赖**：微信公众号若未完成认证，仅支持被动回复（5 秒超时限制），必须选用对应模板；已认证公众号可启用客服消息接口，无超时限制 [10分钟让微信公众号成为智能客服](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-wechat-in-10-minutes.md)。
-- **安全校验**：企业微信/钉钉要求配置可信 IP 或自有域名代理，否则 API 接收失败；常见错误如“域名主体校验未通过”或“IP 属于第三方服务商”，需按文档指引部署 Nginx 代理或计算巢实例 [在企业微信中集成一个 AI 助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-work-wechat.md)。
-- **本地 RAG 特殊性**：[基于本地知识库构建RAG应用](../../raw/application-user-guide/application-use-cases/build-rag-application-based-on-local-retrieval.md)方案需自行维护 Python 环境（3.9–3.12），Embedding 模型可选云端 API 或本地部署（如 GTE-Chinese-Large），但生成环节仍依赖百炼通义千问 API。
+- **跨平台兼容性**：微信公众号若未完成认证，仅支持被动回复（5秒超时限制），必须选用对应模板；已认证公众号可启用客户消息接口实现异步响应 [10分钟让微信公众号成为智能客服](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-wechat-in-10-minutes.md)。
+- **可信 IP 与域名**：企业微信/钉钉要求配置可信 IP 或备案域名。若使用 AppFlow Webhook，需通过内网代理（ECS/Nginx）或计算巢 Nginx 实例转发请求，并将代理 IP 加入可信列表，否则触发安全拦截。
+- **文件限制**：云端知识库单文档上限 100MB 或 1000 页；本地 RAG 推荐单文件 ≤100MB，避免 Embedding API 限流导致创建失败。
+- **调试与日志**：生产环境上线前，必须进行人工评测（[应用评测](../agent-governance/agenteval/agenteval-start-using/agenteval-introduction.md)），并可通过 AppFlow 添加 SLS 日志节点记录对话流，便于效果分析与归因。
 
 ## 来源文档
 
