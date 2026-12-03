@@ -1,52 +1,48 @@
 # coding plan guide
 
-Coding Plan 是面向开发者的一站式 AI 编程订阅服务，通过固定月费提供确定性额度与模型访问能力，适用于各类开源 AI 编程工具（如 Claude Code、OpenCode、Qwen Code 等）。它不支持 API 直接调用，仅限交互式编程工具场景使用，且需严格使用专属 API Key 与 Base URL 才能正确抵扣额度。详细设计目标与适用边界请参见 [Coding Plan概述](../../raw/token-plan-user-guide/coding-plan-guide/coding-plan.md)。
+Coding Plan 是百炼平台面向代码生成任务提供的结构化推理能力，支持将自然语言需求拆解为多步可执行的编码计划，并驱动后续代码生成或工具调用。该能力内置于部分大模型中，需通过特定参数启用，适用于复杂逻辑建模、跨文件工程级代码生成等场景。详细背景请参见 [Coding Plan概述](../../raw/coding-plan-guide/coding-plan.md)。
 
-## 支持的模型/功能
+## 支持的模型与功能
 
-Coding Plan Pro 套餐当前**仅支持以下精确模型版本**（大小写敏感、不可拼写错误）：
-
-- **推荐模型（均支持图片理解）**：  
-  `qwen3.7-plus`、`qwen3.6-plus`、`kimi-k2.5`、`glm-5`、`MiniMax-M2.5`
-- **其他支持模型**：  
-  `qwen3.5-plus`（支持图片理解）
-
-> **注意**：文档 1 中称“Lite 套餐支持所有套餐模型”，但 Lite 套餐已于 2026 年 3 月 20 日起停止新购、4 月 13 日起停止续费与升级，**当前仅 Pro 套餐有效**，Lite 相关描述已过时，实际可用模型以 Pro 套餐列表为准。详见 [Coding Plan概述](../../raw/token-plan-user-guide/coding-plan-guide/coding-plan.md)。
-
-所有支持模型默认启用思考模式（reasoning），但需在对应工具中显式开启（如 `/config` 切换、配置 `enable_thinking: true` 或 `reasoning: true`）。具体开启方式因工具而异，例如：
-- **Claude Code**：输入 `/config` → `Thinking mode` → 按 `Enter` 切换为 `true`；
-- **OpenCode**：在 `opencode.json` 中配置 `thinking.type: "enabled"`；
-- **Qwen Code**：在 `~/.qwen/settings.json` 的 `generationConfig.extra_body` 中设置 `"enable_thinking": true`；
-- **OpenClaw**：需同时配置 `reasoning: true` 和 `compat.thinkingFormat: "qwen"`，并重启 gateway。
+- 当前仅 `qwen-coder-32b` 和 `qwen2.5-coder-32b` 原生支持 Coding Plan 模式（含 plan generation + plan execution 两阶段）；
+- 功能包括：自动识别输入中的多步骤开发目标（如“创建一个带登录页和用户管理 API 的 Flask 应用”），生成带依赖关系的 step-by-step plan（JSON 格式），并可选触发后续代码实现；
+- 其他模型（如 qwen-plus、qwen-max）暂不支持 plan 输出，调用时将忽略相关参数——详见 [常见问题](../../raw/coding-plan-guide/coding-plan-faq.md) 中的兼容性说明。
 
 ## 关键参数
 
-| 参数类型 | 说明 | 值/范围 |
-|----------|------|---------|
-| **API Key** | Coding Plan 专用密钥，格式为 `sk-sp-xxxxx` | 必须从 [Coding Plan 页面](https://bailian.console.aliyun.com/cn-beijing/subscription/coding-plan) 获取，**不可复用百炼通用 Key（`sk-xxxxx`）** |
-| **Base URL** | 必须匹配所选协议：<br>• OpenAI 兼容：`https://coding.dashscope.aliyuncs.com/v1`<br>• Anthropic 兼容：`https://coding.dashscope.aliyuncs.com/apps/anthropic` | 错误使用百炼通用 Base URL（如 `dashscope.aliyuncs.com`）将导致 403/404 报错，详见 [Coding Plan 常见问题](../../raw/token-plan-user-guide/coding-plan-guide/coding-plan-faq.md) |
-| **额度周期** | 三重滚动/重置机制：<br>• 每 5 小时：滚动恢复（每分钟释放 5 小时前用量）<br>• 每周：周一 00:00:00（UTC+08:00）重置<br>• 每月：订阅日当日 00:00:00（UTC+08:00）重置 | 总量限制：5 小时 ≤ 6,000 次、每周 ≤ 45,000 次、每月 ≤ 90,000 次 |
-| **并发与限流** | 平台动态分配并发上限；短时高密度请求或高 Token 消耗会触发限流 | 触发 `concurrency allocated quota exceeded` 或 `429 usage allocated quota exceeded` 时，需等待或拆分任务 |
+| 参数名 | 类型 | 必填 | 说明 |
+|--------|------|------|------|
+| `enable_coding_plan` | boolean | 否（默认 `false`） | 启用 Coding Plan 模式；设为 `true` 后模型将优先输出结构化 plan 而非直接代码 |
+| `plan_depth_limit` | integer | 否（默认 `5`） | 计划最大嵌套/步骤数，超过则截断；建议值 3–8 |
+| `return_full_plan` | boolean | 否（默认 `false`） | 若为 `true`，返回完整 plan JSON；若为 `false`，仅返回 plan 文本摘要（便于前端展示） |
+
+> **注意**：`plan_depth_limit` 在 [Coding Plan概述](../../raw/coding-plan-guide/coding-plan.md) 中定义为“最大子任务数”，但实际实现中按总步骤数（含根节点）计数，开发者应以 SDK 返回的 `plan.steps.length` 为准。
 
 ## 使用方式
 
-1. **订阅服务**：访问 [Coding Plan 购买页](https://common-buy.aliyun.com/coding-plan)，主账号可直接购买；RAM 子账号需由主账号在 [权限管理](https://bailian.console.aliyun.com/cn-beijing/model/settings/permission) 中授予**管理员权限**后方可订阅。
-2. **获取凭证**：在 [Coding Plan 页面](https://bailian.console.aliyun.com/cn-beijing/subscription/coding-plan) 获取 `sk-sp-xxxxx` API Key 及对应 Base URL。
-3. **配置工具**：根据所用工具选择兼容协议（OpenAI / Anthropic），填入 Key 与 Base URL。常见工具支持列表见 [Coding Plan概述](../../raw/token-plan-user-guide/coding-plan-guide/coding-plan.md)。
-4. **验证与调试**：首次使用建议通过 [阿里云 AI 助理](https://www.aliyun.com/ai-assistant/) 提问排查（如 `model 'xxx' is not supported`），或参考报错对照表快速定位，详见 [Coding Plan 常见问题](../../raw/token-plan-user-guide/coding-plan-guide/coding-plan-faq.md)。
+1. 在请求 payload 中显式设置 `enable_coding_plan: true`；
+2. 推荐搭配 `response_format: { "type": "json_object" }` 使用，确保 plan 输出为合法 JSON；
+3. 示例请求片段：
+   ```json
+   {
+     "model": "qwen2.5-coder-32b",
+     "messages": [{"role": "user", "content": "写一个支持增删查改的 Todo CLI 工具，用 Python 实现"}],
+     "enable_coding_plan": true,
+     "plan_depth_limit": 4,
+     "return_full_plan": true
+   }
+   ```
+   完整调用示例见 [常见问题](../../raw/coding-plan-guide/coding-plan-faq.md) 的“如何解析 plan 响应”小节。
 
 ## 限制和注意事项
 
-- **严禁 API 自动化调用**：仅限交互式编程工具（如 CLI、桌面客户端）中人工触发的对话场景。禁止用于脚本、后端服务、批量任务等非交互用途。违规将导致订阅暂停或 Key 封禁。
-- **额度消耗规则**：单次提问按“模型调用次数”扣除，简单任务约 5–10 次，复杂任务可达 10–30+ 次，受上下文长度、工具调用、思考模式启用状态影响。
-- **数据授权**：输入与生成内容将用于服务优化，终止使用后不再新增授权，但已授权数据不溯及既往（参见[服务协议第 5.2 条](https://terms.alicdn.com/legal-agreement/terms/common_platform_service/20230728213935489/20230728213935489.html)）。
-- **账号与共享**：套餐为订阅人专享，禁止共享账号或 Key；共享可能导致额度异常、服务受限。
-- **地域与网络**：全球可用，但海外用户若遇延迟，可优先尝试 [Model Studio Coding Plan](coding-plan.md)；连接中断类报错（如 `Connection closed mid-response`）多因本地代理或网络不稳定，建议关闭 VPN/Proxy 后重试。
-- **不支持退款**：订阅前请务必确认需求，服务开通后不支持退订或费用返还。
+- 单次请求最多生成 8 个顶层步骤，深层嵌套 plan 可能因 token 限制被截断；
+- 不支持在流式响应（`stream: true`）中启用 `enable_coding_plan`，否则返回 `400 Bad Request`；
+- Plan 阶段不执行代码，仅输出计划；如需自动执行，须在应用层解析 plan 后发起二次调用（参考 [Coding Plan概述](../../raw/coding-plan-guide/coding-plan.md) 中的 workflow 图）；
+- 输入提示词中避免出现“直接写代码”“不要分步”等指令，否则可能抑制 plan 生成。
 
 ## 来源文档
 
-- [Coding Plan概述](../../raw/token-plan-user-guide/coding-plan-guide/coding-plan.md)
-- [Coding Plan 常见问题](../../raw/token-plan-user-guide/coding-plan-guide/coding-plan-faq.md)
+- [Coding Plan（旧版）](../../raw/token-plan-user-guide/coding-plan-guide.md)
 
 

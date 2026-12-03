@@ -897,6 +897,21 @@ qwen3.5-livetranslate-flash-realtime：交互流程
 
 ## 常见问题
 
+<a id="qwen-livetranslate-realtime-是否支持返回时间戳"></a>
+
+<a id="faq-input-speech-timestamps"></a>
+
+### Qwen-LiveTranslate-Realtime 是否支持返回时间戳？
+
+使用服务端自动分段时，Qwen-LiveTranslate-Realtime 会返回每段输入语音的起止时间：
+
+-   `input_audio_buffer.speech_started` 事件中的 `audio_start_ms` 表示该段语音的开始时间；
+-   `input_audio_buffer.speech_stopped` 事件中的 `audio_end_ms` 表示该段语音的结束时间。
+
+单位都是相对于输入音频起点的毫秒数。做翻译字幕时可以用这两个值把整段译文对齐到对应的原声片段。
+
+接口不提供逐词时间戳，也不提供每句译文在译音中的起止时间。
+
 <a id="连接着但不说话-也会计费吗"></a>
 
 <a id="faq-silence-billing"></a>

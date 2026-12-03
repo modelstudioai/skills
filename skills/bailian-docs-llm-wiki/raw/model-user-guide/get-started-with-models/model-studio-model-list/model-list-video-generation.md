@@ -64,6 +64,8 @@
 -   [pixverse/pixverse-c1-kf2v](model-list-video-generation/pixverse-c1-kf2v.md)
 -   [pixverse/pixverse-c1-r2v](model-list-video-generation/pixverse-c1-r2v.md)
 -   [pixverse/pixverse-c1-t2v](model-list-video-generation/pixverse-c1-t2v.md)
+-   [vidu/viduq4-preview\_img2video](../../../_short/viduq4-preview-img2video-cef3bdf394335441.md)
+-   [vidu/viduq4-preview\_reference2video](../../../_short/viduq4-preview-reference2video-62058a19f920bf35.md)
 -   [vidu/viduq3-ad\_reference2video](../../../_short/viduq3-ad-reference2video-98b1eb5d939bf267.md)
 -   [vidu/viduq3-drama\_reference2video](../../../_short/viduq3-drama-reference2video-a27e6c60340f6297.md)
 -   [vidu/viduq3-pro-fast\_img2video](../../../_short/viduq3-pro-fast-img2video-04f4725beaa91843.md)

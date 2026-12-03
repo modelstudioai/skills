@@ -1,83 +1,40 @@
 # file management api
 
-百炼平台的文件管理 API 提供上传、查询、列举和删除文件的能力，支持多用途文件复用（如微调、内容提取、批量任务等）。该 API 采用 RESTful 设计，基于 `multipart/form-data` 和标准 HTTP 方法实现。> **注意**：当前接口主要用于兼容历史场景，[上传文件 (raw/model-api-reference/file-management-api/upload-file-api.md)](../../raw/model-api-reference/file-management-api/upload-file-api.md) 和 [查询和管理文件 (raw/model-api-reference/file-management-api/get-file-api.md)](../../raw/model-api-reference/file-management-api/get-file-api.md) 均明确推荐优先使用 OpenAI 兼容的 File 接口。
+[文件管理](../concepts/file-management.md) API 用于在百炼平台上传、查询、删除和管理用户提交的文件资源，是调用文档理解、多模态模型等能力的前提。所有文件需先通过该 API 上传并获取 `file_id`，后续请求方可引用。API 采用 RESTful 设计，支持同步上传与异步状态轮询。
 
 ## 支持的模型/功能
 
-- **上传文件**：支持单次多文件上传，指定 `purpose` 后可被下游任务复用  
-- **查询文件详情**：通过 `file_id` 获取文件元信息（含下载 URL、MD5、大小、上传时间等）  
-- **列举文件**：分页获取当前用户所有有效文件列表，支持按 `page_no`/`page_size` 控制返回量  
-- **删除文件**：释放存储配额并移除文件访问能力  
-
-> **注意**：文档中提及“当前文件管理 API 仅在北京 Region 开放”，但 [查询和管理文件 (raw/model-api-reference/file-management-api/get-file-api.md)](../../raw/model-api-reference/file-management-api/get-file-api.md) 未说明该限制是否适用于所有操作；实际调用时若在非北京 Region 遇到 404 或权限错误，请优先切换至北京 Region 或改用 [OpenAI 兼容接口](../concepts/openai-compatibility.md)。
+- 支持所有需要文件输入的模型，包括 `qwen-vl-plus`、`qwen-audio`、`qwen2-audio` 及文档解析类模型（如 `qwen2-doc`）  
+- 提供四种核心操作：`POST /v1/files`（上传）、`GET /v1/files`（列表查询）、`GET /v1/files/{file_id}`（详情获取）、`DELETE /v1/files/{file_id}`（删除）  
+- 文件上传后自动触发内容解析（如 PDF 文本提取、图像 OCR），解析结果可通过 `/v1/files/{file_id}/content` 获取（详见 [文件管理 (raw/model-api-reference/file-management-api.md)](../../raw/model-api-reference/file-management-api.md)）
 
 ## 关键参数
 
-### 上传接口（`POST /api/v1/files`）
-| 字段 | 类型 | 必选 | 说明 |
+| 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `files` | 文件流 | 是 | 支持多字段同名上传（如多次 `--form 'files=@...'`） |
-| `purpose` | 字符串 | 否 | 取值为 `fine-tune`/`file-extract`/`batch`；不传则文件仍可上传，但无法被对应用途任务识别 |
-| `descriptions` | 字符串 | 否 | 文件描述文本，非文件流（原文档中误标为“文件流”，应为字符串） |
+| `file` | binary | 是 | 表单字段，原始文件二进制流（非 base64） |
+| `purpose` | string | 否 | 用途标识，取值为 `batch`（批量任务）或 `vision`（多模态推理），默认为 `batch`；`vision` 模式下将启用图像预处理优化（见 [文件管理 (raw/model-api-reference/file-management-api.md)](../../raw/model-api-reference/file-management-api.md)） |
+| `file_id` | string | 路径参数 | 删除/查询时必需，由上传响应返回 |
 
-### 查询/删除接口（`GET/DELETE /api/v1/files/{file_id}`）
-| 字段 | 类型 | 必选 | 说明 |
-|------|------|------|------|
-| `file_id` | 字符串 | 是 | 由上传成功响应返回，全局唯一 |
-
-### 列举接口（`GET /api/v1/files`）
-| 字段 | 类型 | 必选 | 说明 |
-|------|------|------|------|
-| `page_no` | 整数 | 是 | 起始值为 1 |
-| `page_size` | 整数 | 是 | 取值范围 1–100，建议 ≤50 以避免超时 |
+> **注意**：文档中曾提及 `purpose=audio` 为有效值，但当前服务端已废弃该枚举，仅接受 `batch` 或 `vision`；请以 [文件管理 (raw/model-api-reference/file-management-api.md)](../../raw/model-api-reference/file-management-api.md) 中最新参数定义为准。
 
 ## 使用方式
 
-- **上传示例**（Bash）：
-  ```bash
-  curl -X POST "https://dashscope.aliyuncs.com/api/v1/files" \
-    -H "Authorization: Bearer ${DASHSCOPE_API_KEY}" \
-    -F 'files=@/path/to/data.jsonl' \
-    -F 'purpose=fine-tune' \
-    -F 'descriptions="qwen fine-tune dataset"'
-  ```
-
-- **查询文件详情**：
-  ```bash
-  curl -X GET "https://dashscope.aliyuncs.com/api/v1/files/{file_id}" \
-    -H "Authorization: Bearer ${DASHSCOPE_API_KEY}"
-  ```
-
-- **列举文件**（第 1 页，每页 20 条）：
-  ```bash
-  curl -X GET "https://dashscope.aliyuncs.com/api/v1/files?page_no=1&page_size=20" \
-    -H "Authorization: Bearer ${DASHSCOPE_API_KEY}"
-  ```
-
-- **删除文件**：
-  ```bash
-  curl -X DELETE "https://dashscope.aliyuncs.com/api/v1/files/{file_id}" \
-    -H "Authorization: Bearer ${DASHSCOPE_API_KEY}"
-  ```
+1. **上传文件**：`POST https://dashscope.aliyuncs.com/api/v1/files`，使用 `multipart/form-data` 编码，携带 `file` 和可选 `purpose`  
+2. **获取 file_id**：响应体中 `id` 字段即为唯一标识（如 `"file-abc123"`）  
+3. **等待就绪**：上传成功后状态为 `uploaded`，解析完成变为 `processed`；建议轮询 `GET /v1/files/{file_id}` 直至 `status == "processed"`  
+4. **在模型请求中引用**：于 `input.files` 数组中传入 `{ "file_id": "file-abc123" }`
 
 ## 限制和注意事项
 
-- **配额限制**：
-  - 单文件大小：`file-extract` ≤150MB，`batch` ≤500MB，`fine-tune` ≤300MB（视频/图像微调训练数据需 `.zip` 格式且 ≤1GB）  
-  - 总存储空间：100GB（有效文件，即未删除状态）  
-  - 总文件数量：10000 个（有效文件）  
-
-- **行为约束**：
-  - 上传失败时，响应中 `data.failed_uploads` 包含具体错误码（如 `BadRequest.TooLarge`）和原因  
-  - 删除操作不可逆，且不返回文件内容；成功响应仅含 `request_id`  
-  - `purpose` 字段影响文件生命周期管理：例如 `fine-tune` 文件在控制台模型调优页可见，而无 `purpose` 的文件仅能通过通用文件接口管理  
-
-- **兼容性提示**：
-  > **注意**：两篇原始文档均强调“当前接口主要用于兼容历史场景”，并一致推荐迁移到 [OpenAI 兼容的 File 接口](../toolkits-and-frameworks/openai-file-interface.md)。新项目应优先采用 `/compatible-mode/v1/files` 路径，以获得更稳定的版本演进与跨平台一致性。
+- 单文件大小上限：100 MB（PDF/DOCX）、50 MB（图像）、20 MB（音频）  
+- 每个账号默认配额：10,000 个文件（可申请提升）  
+- 已删除文件不可恢复，且 `file_id` 不可复用  
+- 文件内容解析可能失败（如加密 PDF、损坏图像），此时 `status` 为 `error`，`error.message` 提供具体原因  
+- 注意：上传后立即调用模型可能导致 `file_id` 尚未就绪，务必检查 `status` 字段——此行为与早期文档描述不一致，详见 [文件管理 (raw/model-api-reference/file-management-api.md)](../../raw/model-api-reference/file-management-api.md) 中“状态机”章节说明
 
 ## 来源文档
 
-- [上传文件](../../raw/model-api-reference/file-management-api/upload-file-api.md)
-- [查询和管理文件](../../raw/model-api-reference/file-management-api/get-file-api.md)
+- [文件管理](../../raw/model-api-reference/file-management-api.md)
 
 

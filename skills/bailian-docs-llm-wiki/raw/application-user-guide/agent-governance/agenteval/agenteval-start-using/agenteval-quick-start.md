@@ -80,20 +80,21 @@ Evolution 可以根据智能体应用的调用记录和业务反馈，定位回�
 
 ## 观测
 
-Evolution 为开发者提供全链路执行过程的可视化观测能力，完整记录从输入到输出的每个处理环节，同时支持监控统计、限流统计、配置告警规则。
+Evolution 为开发者提供全链路执行过程的可视化观测能力，完整记录从输入到输出的每个处理环节。Flow Agent 页签支持监控统计、限流统计和配置告警规则；Managed Agent 页签展示 Agent 总量、创建会话数、Token 总量、工具调用次数和 RunTime 时长。
 
-**最小准备**：选择当前业务空间内已发布的受支持应用。应用观测支持 Agent 1.0、Agent 2.0 和工作流应用，暂不支持通过 Assistant API 创建的智能体。首次使用先在**应用观测配置**中授权 OpenTelemetry 服务角色、开通服务并初始化 LogStore，详见[观测前提条件](../agenteval-observability/agenteval-observation.md#h-agenteval-obs-prereq)。使用主账号操作；子账号需主账号配置必要权限。
+**最小准备**：准备当前业务空间内的受支持应用或 Agent，Flow Agent 应用需已发布。应用观测支持 Flow Agent 页签中的智能体应用（Agent 1.0、Agent 2.0）和工作流应用，以及 Managed Agent 页签中的 Agent；Flow Agent 页签暂不支持通过 Assistant API 创建的智能体。首次使用先在**应用观测配置**中授权 OpenTelemetry 服务角色、开通服务并初始化 LogStore，详见[观测前提条件](../agenteval-observability/agenteval-observation.md#h-agenteval-obs-prereq)。使用主账号操作；子账号需主账号配置必要权限。
 
-在应用列表中对目标应用点击**开启观测**，输入一条测试问题产生追踪数据，再进入详情页的 **Trace 列表**核对输入、输出与节点。数据同步以该应用已开启观测为前提。
+在 Flow Agent 应用列表中找到目标应用，点击**开启观测**，输入一条测试问题产生追踪数据，再进入详情页的 **Trace 列表**核对输入、输出与节点。Managed Agent 页签中，点击 Agent 的**查看会话**进入会话列表，再点击会话的**查看详情**进入 Trace 列表。数据同步以应用或 Agent 已开启观测为前提。
 
 1.  上报&查看 调用链轨迹与模型/工具事件。
-2.  观察请求数、Tokens、模型、工具调用等监控指标。
-3.  查看应用 QPM、限流次数等限流指标。
-4.  基于告警模板配置告警规则，查看告警历史。
+2.  Flow Agent 页签可观察请求数、Tokens、模型、工具调用等监控指标。
+3.  Flow Agent 页签可查看应用 QPM、限流次数等限流指标。
+4.  通过[告警管理](../agenteval-observability/agenteval-alert-management.md)为 Flow Agent 应用配置告警规则，查看告警历史。
+5.  Managed Agent 页签可查看 Agent 总量、创建会话数、Token 总量、工具调用次数和 RunTime 时长，并进入会话对应的 Trace 列表。
 
 > **说明**
 >
-> 在 Trace 列表中找到本次问题，并查看对应节点、模型或工具事件，即可核对观测数据已上报。监控统计、限流统计与告警历史用于进一步排查运行情况。
+> 在 Trace 列表中找到本次问题，并查看对应节点、模型或工具事件，即可核对观测数据已上报。Flow Agent 页签还可使用监控统计、限流统计与告警历史进一步排查运行情况。
 
 更多详细说明，参考[应用观测](../agenteval-observability/agenteval-observation.md)与[告警管理](../agenteval-observability/agenteval-alert-management.md)。
 

@@ -12,6 +12,116 @@
           "Image"
         ]
       },
+      "description": "输入0-16张参考图片或文本描述，支持参考生图、文生图、图片编辑，对中英文字的精准渲染、UI/图表等设计细节的像素级还原。定位大多数应用场景的预设选择--内容创作、社群素材、产品展示、视觉搜寻、快速原型、大批量素材生成；模型生成耗时较低。",
+      "features": [],
+      "provider": "vidu",
+      "model": "vidu/vidu-i2.5-fos_reference2image",
+      "prices": [
+        {
+          "priceUnit": "每积分",
+          "price": "0.03125",
+          "ntmItemCode": "",
+          "timeBand": "",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/model-pricing#vidu-图像生成",
+          "ntmAmountType": "",
+          "type": "provider_credits",
+          "priceName": "原厂积分单价"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 60,
+          "async_user_queue_limit": 500,
+          "count_limit": 300,
+          "type": "model-default",
+          "async_user_concurrency_limit": 5
+        }
+      },
+      "priceTimeBands": [],
+      "capabilities": [
+        "IG"
+      ],
+      "modelAlias": "",
+      "versionTag": "MAJOR",
+      "latestOnlineAt": "2026-12-03T00:22:41.000+00:00",
+      "inferenceProvider": "vidu",
+      "name": "Vidu-i2.5-fos_reference2image",
+      "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/vidu-image-generation-api-reference",
+      "category": "Third-party",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "curl": "curl --location 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/image-generation/generation' \\\n--header 'X-DashScope-Async: enable' \\\n--header \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n--header 'Content-Type: application/json' \\\n--data '{\n    \"model\": \"vidu/vidu-i2.5-fos_reference2image\",\n    \"input\": {\n        \"messages\": [\n            {\n                \"role\": \"user\",\n                \"content\": [\n                    {\n                        \"text\": \"雨后街角的花店，水彩插画风格\"\n                    }\n                ]\n            }\n        ]\n    },\n    \"parameters\": {\n        \"size\": \"1024*1024\",\n        \"n\": 1,\n        \"quality\": \"Std\",\n        \"output_format\": \"png\"\n    }\n}'\n",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/vidu-image-generation-api-reference"
+          }
+        }
+      }
+    },
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Image"
+        ],
+        "request_modality": [
+          "Text",
+          "Image"
+        ]
+      },
+      "description": "输入0-16张参考图片或文本描述，支持参考生图、文生图、图片编辑，对中英文字的精准渲染、UI/图表等设计细节的像素级还原，适合制作海报、信息图等。定位比较讲究的视觉工作流程，编辑控制更精细，适合营销素材、漫剧资产、产品精修这类对细节要求更高的场景；相对而言生成耗时也会更久。",
+      "features": [],
+      "provider": "vidu",
+      "model": "vidu/vidu-i2.5-solis_reference2image",
+      "prices": [
+        {
+          "priceUnit": "每积分",
+          "price": "0.03125",
+          "ntmItemCode": "",
+          "timeBand": "",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/model-pricing#vidu-图像生成",
+          "ntmAmountType": "",
+          "type": "provider_credits",
+          "priceName": "原厂积分单价"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 60,
+          "async_user_queue_limit": 500,
+          "count_limit": 300,
+          "type": "model-default",
+          "async_user_concurrency_limit": 5
+        }
+      },
+      "priceTimeBands": [],
+      "capabilities": [
+        "IG"
+      ],
+      "modelAlias": "",
+      "versionTag": "MAJOR",
+      "latestOnlineAt": "2026-12-03T00:22:20.000+00:00",
+      "inferenceProvider": "vidu",
+      "name": "Vidu-i2.5-solis_reference2image",
+      "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/vidu-image-generation-api-reference",
+      "category": "Third-party",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "curl": "curl --location 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/image-generation/generation' \\\n--header 'X-DashScope-Async: enable' \\\n--header \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n--header 'Content-Type: application/json' \\\n--data '{\n    \"model\": \"vidu/vidu-i2.5-solis_reference2image\",\n    \"input\": {\n        \"messages\": [\n            {\n                \"role\": \"user\",\n                \"content\": [\n                    {\n                        \"text\": \"雨后街角的花店，水彩插画风格\"\n                    }\n                ]\n            }\n        ]\n    },\n    \"parameters\": {\n        \"size\": \"1024*1024\",\n        \"n\": 1,\n        \"quality\": \"Std\",\n        \"output_format\": \"png\"\n    }\n}'\n",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/vidu-image-generation-api-reference"
+          }
+        }
+      }
+    },
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Image"
+        ],
+        "request_modality": [
+          "Text",
+          "Image"
+        ]
+      },
       "description": "输入0-14张参考图片或文本描述，支持参考生图、文生图、图片编辑，对中英文字的精准渲染、UI/图表等设计细节的像素级还原，适合制作海报、信息图等。",
       "features": [],
       "provider": "vidu",

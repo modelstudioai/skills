@@ -1,47 +1,46 @@
 # agent billing
 
-Agent Billing 涵盖 Flow Agent（智能体/工作流应用）、Harness Agent（沙箱）、Managed Agents、知识库、记忆库、ParseX 解析服务及 Agent 安全高级防护等多个组件的计费逻辑。所有费用均按实际用量精确计量，免费额度仅抵扣其指定计费项，且不跨组件通用；最终费用以控制台账单为准。
+Agent Billing 涵盖智能体（Flow Agent、Managed Agents）、沙箱（Harness Agent）、知识库、记忆库、ParseX 解析服务及安全高级防护等核心组件的计费逻辑。费用按实际资源消耗或调用量精确计量，各组件独立计费、独立抵扣免费额度，不交叉覆盖。所有计费均以控制台台账单为准，开发者需关注各服务的计量维度、单价策略与额度有效期。
 
 ## 支持的模型/功能
 
-- **Flow Agent**：计费来源于模型调用（含输入/输出 Token）、知识库（规格费 + 模型调用费）、MCP（如文生图按模型计费，第三方 API 调用由第三方收费）、上下文缓存（隐式生效，按所选模型规则计费）[计费说明 (raw/application-user-guide/agent-billing/flow-agent-billing.md)](../../raw/application-user-guide/agent-billing/flow-agent-billing.md)。  
-- **Harness Agent**：按沙箱实例计费，分为会话运行费（基础款 0.156 元/小时、进阶款 0.312 元/小时、旗舰款 0.624 元/小时）和数据保留费（0.0021 元/GiB·小时）[计费说明 (raw/application-user-guide/agent-billing/sandbox-billing.md)](../../raw/application-user-guide/agent-billing/sandbox-billing.md)。  
-- **Managed Agents**：四部分独立计费：会话运行时费（0.5 元/小时）、模型调用费（按所调模型标准）、工具/MCP 调用费（如 `web_search` 0.03 元/次）、沙箱持久化费（0.003 元/个/小时）[计费说明 (raw/application-user-guide/agent-billing/managed-agents-billing.md)](../../raw/application-user-guide/agent-billing/managed-agents-billing.md)。  
-- **知识库**：规格费用（标准版 0.03 元/知识库/小时，旗舰版 0.2 元/RCU/小时） + 模型调用费用（向量、排序、路由、问答模型按 Token 计费）[知识库计费说明 (raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)。  
-- **记忆库**：按调用次数计费（写入/检索）与按存储时长计费（0.002 元/万条/小时），分 Pro/Lite 版本（Pro 含 Rerank，Lite 不含）[计费说明 (raw/application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md)](../../raw/application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md)。  
-- **ParseX**：图文按页、音视频按秒计量；支持在线/离线两种单价（离线单价为在线的 50%）[计量与计费 (raw/application-user-guide/agent-billing/pricing.md)](../../raw/application-user-guide/agent-billing/pricing.md)。  
-- **Agent 安全高级防护**：防御席位费（0.42 元/席位·小时） + 超额 Credits（0.0015 元/Credit），默认每日每席位 300 Credits [计费说明 (raw/application-user-guide/agent-billing/billing-a923eaad372554c6.md)](../../raw/application-user-guide/agent-billing/billing-a923eaad372554c6.md)。
-
-> **注意**：文档 3 中 Managed Agents 的“会话运行时费”定义为“按创建并启用（运行中）的会话运行时长计费”，而文档 2 中 Harness Agent 的“会话运行费”明确包含“暂停或保存 Snapshot”期间的计费。二者语义不同：Harness Agent 的“运行”指沙箱进程存在（含暂停状态），Managed Agents 的“运行中”特指 active 状态（空闲不计费）。开发集成时需严格依据各服务状态机定义判断计费边界。
+- **Flow Agent**：支持智能体应用与工作流应用两种形态，费用来源于模型调用（含输入/输出 Token）、知识库、MCP 调用（如文生图、语音合成）及上下文缓存；编排能力本身不单独收费 [计费说明 (raw/application-user-guide/agent-billing/flow-agent-billing.md)](../../raw/application-user-guide/agent-billing/flow-agent-billing.md)。
+- **Managed Agents**：费用由四部分组成：会话运行时费（0.5 元/小时）、模型调用费（按所选模型 Token 标准）、工具/MCP 调用费（如 `web_search` 0.03 元/次）、沙箱持久化费（0.003 元/个/小时）[计费说明 (raw/application-user-guide/agent-billing/managed-agents-billing.md)](../../raw/application-user-guide/agent-billing/managed-agents-billing.md)。
+- **Harness Agent（沙箱）**：按秒计量，分为会话运行费（基础款 0.156 元/小时起）和数据保留费（0.0021 元/GiB·小时），系统盘 15 GiB 不额外计费 [计费说明 (raw/application-user-guide/agent-billing/sandbox-billing.md)](../../raw/application-user-guide/agent-billing/sandbox-billing.md)。
+- **知识库**：规格费用（标准版 0.03 元/库/小时，旗舰版按 RCU 计费） + 模型调用费用（向量、排序、路由、问答模型均按实际 Token 计费），二者完全独立 [知识库计费说明 (raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)。
+- **记忆库**：按调用次数计费（Add/Search）与按存储时长计费（¥0.002/万条/小时），Pro/Lite 版本区分是否启用 Rerank，影响单价与检索质量 [计费说明 (raw/application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md)](../../raw/application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md)。
+- **ParseX**：图文按页、音视频按秒计量；字段抽取分“新文档直接抽取”与“复用解析结果抽取”两类计价，单价已包含对应解析成本 [计量与计费 (raw/application-user-guide/agent-billing/pricing.md)](../../raw/application-user-guide/agent-billing/pricing.md)。
+- **Agent 安全高级防护**：防御席位费（0.42 元/席位·小时） + 超额 Credits（0.0015 元/Credit），每个席位每日默认 300 Credits，过期不结转 [计费说明 (raw/application-user-guide/agent-billing/billing-a923eaad372554c6.md)](../../raw/application-user-guide/agent-billing/billing-a923eaad372554c6.md)。
 
 ## 关键参数
 
-- **Token 相关**：模型调用费用统一按 `(Input Token + Output Token) / 1000 × 单价（元/千 Token）` 计算；知识库检索费用中，Rerank 排序费用取决于**初步召回总切片数 × 平均切片 Token 数**，而非最终返回数量。  
-- **规格类参数**：知识库旗舰版按 RCU（1 RCU ≈ 50 QPS）计费；记忆库检索策略版本（`plan_version=Pro/Lite`）独立控制是否启用 Rerank；ParseX 图文解析按页计量（文本容器按 `/2000` 折算页数）。  
-- **时间类参数**：所有按小时计费项（知识库、Managed Agents 运行时、安全席位）均精确到秒（如 9 分钟 = 0.15 小时）；Credit 额度按自然日重置，不结转。  
-- **额度类参数**：免费额度严格按“先抵扣、后付费”顺序使用（免费额度 > 资源包 > 按量付费）；知识库免费额度仅限标准版，记忆库免费额度按规格类型隔离（如事实记忆 Pro 与画像记忆 Lite 不互通）。
+| 组件 | 关键参数 | 说明 |
+|--------|-----------|------|
+| Flow Agent | `智能模式档位`（AUTO/性能/均衡/经济） | AUTO 按统一刊例价计费，与实际路由模型无关；其他档位按所选档位价格计费 [计费说明 (raw/application-user-guide/agent-billing/flow-agent-billing.md)](../../raw/application-user-guide/agent-billing/flow-agent-billing.md) |
+| 知识库 | `初步向量检索 TopK` / `初步关键词检索 TopK` | 直接影响送入 Rerank 模型的切片总数，是排序费用的核心变量；默认均为 50，可调范围 10–100 |
+| 记忆库 | `plan_version`（Pro/Lite） | 写入时由 memory rule 的 `plan_version` 决定，检索时由请求参数 `plan_version` 独立控制；Lite 版本关闭 Rerank，单价显著降低 |
+| ParseX | `解析类型`（图文/音频/视频）与 `业务类型`（在线/离线） | 单价差异明显（如图文在线 ¥0.02/页 vs 离线 ¥0.01/页），需在调用时明确指定 |
+| Managed Agents | `沙箱持久化开关` | 开启后按快照存在时长计费（0.003 元/个/小时），每次成功生成新快照即释放上一快照 |
+
+> **注意**：文档 3 中 Managed Agents 的“会话运行时费”为 0.5 元/小时，而文档 2 中 Harness Agent 的“会话运行费”基础款为 0.156 元/小时——二者属不同产品线（Managed Agents 是托管式会话服务，Harness Agent 是沙箱执行环境），**不存在矛盾，不可混用价格**。
 
 ## 使用方式
 
-- **查看用量**：  
-  - Flow Agent / 工作流：通过 [账单与成本管理](../../model-user-guide/test-1/bill-query-and-cost-management.md) 查看模型/知识库节点级明细；  
-  - Managed Agents：控制台 [用量](https://bailian.console.aliyun.com/managed-agent/usage) 页面或调用 `POST /usage/summary` API；  
-  - 知识库：知识库卡片右上角“查看账单”；  
-  - ParseX：[任务记录](../agent-context/getting-started-overview/settings-configurations/tasks.md) 和 [用量](../agent-context/getting-started-overview/settings-configurations/usage.md) 页面；  
-  - 安全高级防护：防护总览页查看 Credit 消耗与席位统计。  
-- **配置优化**：  
-  - 关闭知识库 Rerank 可消除排序模型费用（新版智能体在“命中测试”中选择“不使用模型”）；  
-  - 降低知识库“初步向量检索 TopK”和“初步关键词检索 TopK”可减少送入 Rerank 的 Token；  
-  - 记忆库检索调用时显式传入 `plan_version=Lite` 可降本；  
-  - ParseX 复用解析结果抽取比新文档抽取便宜 33%（在线场景 ¥0.04/页 vs ¥0.06/页）。
+- **模型调用**：在智能体/工作流配置中选择模型（如 `qwen-plus`）或启用智能模式；Token 消耗自动计入账单，无需额外配置计费开关。
+- **知识库**：挂载知识库后，其规格费用从创建时刻起按小时累计；模型调用费用在创建、更新、检索、问答各阶段实时产生。
+- **记忆库**：通过 SDK 调用 `add_memory` 或 `search_memory`，传入 `plan_version` 参数控制版本；存储费用按万条/小时自动计算。
+- **ParseX**：调用 `parse` 或 `extract` 接口时，通过 `mode`（`online`/`offline`）和 `input_type` 明确计量类型；新文档抽取自动合并解析费用。
+- **安全高级防护**：在控制台 **Security > 高级防护 > 安全策略** 页面开通并授权角色，开通后席位费与 Credits 消耗自动生效。
+- **查询用量**：统一通过控制台 [用量](https://bailian.console.aliyun.com/managed-agent/usage) 页面查看各组件明细；也可调用 `/usage/summary` 和 `/usage/trend` API 获取结构化数据。
 
 ## 限制和注意事项
 
-- **额度不可跨组件抵扣**：模型新人免费额度仅抵扣模型调用费，不抵扣知识库规格费、记忆库存储费或安全席位费；知识库免费额度不适用于旗舰版；记忆库免费额度按规格类型隔离。  
-- **计费起点明确**：知识库从成功创建起计费；记忆库从首次 `Add` 或 `Search` 调用起计费；ParseX 从首次解析/抽取任务提交起计费；安全高级防护从开通并启用策略后开始计费。  
-- **删除 ≠ 立即停费**：知识库删除后数据永久清除且立即停止计费；但 Managed Agents 的沙箱持久化快照在新快照生成前不会释放旧快照，旧快照保留时长仍计费；Harness Agent 暂停状态的数据保留费持续产生。  
-- **模型费用叠加风险**：知识库被多个应用挂载时，同一 Query 的向量化和 Rerank 费用按知识库数量倍增；智能体应用中知识库召回内容会增加模型输入 Token，导致模型调用费上升。  
-- **过期与失效**：知识库老用户免费额度统一截至 2026 年 2 月 3 日；记忆库免费额度 3 个月内有效；安全高级防护当前限时免费，正式计费前将提前一个月通知。
+- **免费额度不通用**：各组件免费额度仅限抵扣其指定计费项。例如知识库 720 小时额度**仅抵扣标准版规格费用**，不抵扣模型调用费；新人模型免费额度**不抵扣知识库或记忆库费用**。
+- **模型 Token 计费叠加风险**：知识库召回的文本切片会增加大模型输入 Token 数；记忆内容注入 Prompt 同样增加 Token 消耗——这两类费用**独立于组件自身计费项之外**，需在应用设计时预估。
+- **Rerank 费用易被低估**：知识库检索费用中，Rerank 模型费用取决于**初步召回总切片数 × 平均切片 Token 数**，而非最终返回数量；关闭 Rerank 或降低 TopK 可显著降本 [知识库计费说明 (raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)。
+- **时间精度要求高**：Managed Agents 运行时费、沙箱运行费、记忆库存储费、安全 Credits 均按**实际秒级/小时级时长**精确计费，不足 1 小时按比例折算（保留 2 位小数），务必及时终止闲置资源。
+- **资源包与节省计划适用范围有限**：知识库资源包仅抵扣规格费用；AI 通用型节省计划仅覆盖向量/排序模型调用费，**不覆盖知识库规格费、记忆库调用费、沙箱运行费等**。
+- **删除 ≠ 立即停费**：知识库删除后数据永久清除且**立即停止规格费用**；但沙箱暂停后仍产生数据保留费，快照未释放前持续计费。
 
 ## 来源文档
 

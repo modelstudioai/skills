@@ -4,7 +4,7 @@
 
 > **说明**
 >
-> 本文仅展示模型调用**原价**，请前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)查看活动优惠。
+> 本文仅展示模型调用**原价**，请前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)查看活动优惠，实际折扣以账单为准。
 
 > **说明**
 >
@@ -118,7 +118,8 @@
 
 > **说明**
 >
-> 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
+> -   以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
+> -   表中标注的限时折扣仅供参考，实际折扣以账单为准。
 
 <a id="sec-tabs-2"></a>
 
@@ -1285,6 +1286,10 @@
 
 #### 华北2（北京）
 
+> **说明**
+>
+> 表中标注的限时折扣仅供参考，实际折扣以账单为准。
+
 <table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p></th></tr></thead><tbody><tr><td><p>antdigital/Ling-3.1-flash</p></td><td><p>原价2元<strong>（限时2.5折）</strong></p></td><td><p>原价6元<strong>（限时2.5折）</strong></p></td><td><p>无</p></td></tr></tbody></table>
 
 <a id="xing"></a>
@@ -1897,13 +1902,37 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 ### Vidu-图像生成
 
-> 仅输出计费，计费规则请参见[图像生成](model-pricing.md#26310bc5cf4do)。
+计费规则：输入（图像、文本）和输出（图像、文本）均计费，按Token用量换算为积分，计费单位为积分。积分从API接口返回的[`usage.credits_consumed`](../../model-api-reference/image-generation/vidu-image-models/vidu-image-generation-api-reference.md#vidu_resp2_hdr_h4)字段获取。
+
+计费公式：
+
+-   `积分 = （输入图像tokens × 54 + 输入文本tokens × 34 + 输出总tokens × 200） / 31250`，按小数点后两位向上取整。
+-   Token用量全部为0时，分子按625000计，积分 = 625000 / 31250 = 20。
+
+计费示例：积分 =（0 × 54 + 120 × 34 + 180 × 200） / 31250 = 40080 / 31250 = 1.28256，按小数点后两位向上取整得1.29。
 
 <a id="sec-tabs-51"></a>
 
 <a id="华北2-北京-51"></a>
 
 <a id="华北2-北京-51-h4"></a>
+
+#### 华北2（北京）
+
+| 模型 ID（Model ID） | 单价（原厂积分单价） | **免费额度**[（注）](new-free-quota.md#977b13081ab56) |
+| --- | --- | --- |
+| vidu/vidu-i2.5-fos\_reference2image | 0.03125元/积分 | 无 |
+| vidu/vidu-i2.5-solis\_reference2image | 0.03125元/积分 | 无 |
+
+计费规则：输入不计费，仅按成功生成的图像张数计费。请求失败不产生任何费用，也不消耗免费额度。
+
+计费公式：`费用 = 输出图像单价 × 输出的图像张数`。
+
+<a id="sec-tabs-52"></a>
+
+<a id="华北2-北京-52"></a>
+
+<a id="华北2-北京-52-h4"></a>
 
 #### 华北2（北京）
 
@@ -1934,11 +1963,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-52"></a>
+<a id="sec-tabs-53"></a>
 
-<a id="华北2-北京-52"></a>
+<a id="华北2-北京-53"></a>
 
-<a id="华北2-北京-52-h4"></a>
+<a id="华北2-北京-53-h4"></a>
 
 #### 华北2（北京）
 
@@ -1973,11 +2002,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-53"></a>
+<a id="sec-tabs-54"></a>
 
-<a id="华北2-北京-53"></a>
+<a id="华北2-北京-54"></a>
 
-<a id="华北2-北京-53-h4"></a>
+<a id="华北2-北京-54-h4"></a>
 
 #### 华北2（北京）
 
@@ -2012,11 +2041,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-54"></a>
+<a id="sec-tabs-55"></a>
 
-<a id="华北2-北京-54"></a>
+<a id="华北2-北京-55"></a>
 
-<a id="华北2-北京-54-h4"></a>
+<a id="华北2-北京-55-h4"></a>
 
 #### 华北2（北京）
 
@@ -2048,11 +2077,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-55"></a>
+<a id="sec-tabs-56"></a>
 
-<a id="华北2-北京-55"></a>
+<a id="华北2-北京-56"></a>
 
-<a id="华北2-北京-55-h4"></a>
+<a id="华北2-北京-56-h4"></a>
 
 #### 华北2（北京）
 
@@ -2080,11 +2109,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-56"></a>
+<a id="sec-tabs-57"></a>
 
-<a id="华北2-北京-56"></a>
+<a id="华北2-北京-57"></a>
 
-<a id="华北2-北京-56-h4"></a>
+<a id="华北2-北京-57-h4"></a>
 
 #### 华北2（北京）
 
@@ -2130,11 +2159,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-57"></a>
+<a id="sec-tabs-58"></a>
 
-<a id="华北2-北京-57"></a>
+<a id="华北2-北京-58"></a>
 
-<a id="华北2-北京-57-h4"></a>
+<a id="华北2-北京-58-h4"></a>
 
 #### 华北2（北京）
 
@@ -2166,11 +2195,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-58"></a>
+<a id="sec-tabs-59"></a>
 
-<a id="华北2-北京-58"></a>
+<a id="华北2-北京-59"></a>
 
-<a id="华北2-北京-58-h4"></a>
+<a id="华北2-北京-59-h4"></a>
 
 #### 华北2（北京）
 
@@ -2198,11 +2227,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 计费规则：按输入音频的秒数计费，输出不计费。
 
-<a id="sec-tabs-59"></a>
+<a id="sec-tabs-60"></a>
 
-<a id="华北2-北京-59"></a>
+<a id="华北2-北京-60"></a>
 
-<a id="华北2-北京-59-h4"></a>
+<a id="华北2-北京-60-h4"></a>
 
 #### 华北2（北京）
 
@@ -2230,11 +2259,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 计费规则：按输入音频的秒数计费，输出不计费。
 
-<a id="sec-tabs-60"></a>
+<a id="sec-tabs-61"></a>
 
-<a id="华北2-北京-60"></a>
+<a id="华北2-北京-61"></a>
 
-<a id="华北2-北京-60-h4"></a>
+<a id="华北2-北京-61-h4"></a>
 
 #### 华北2（北京）
 
@@ -2251,11 +2280,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 计费规则：按输入音频的秒数计费，输出不计费。
 
-<a id="sec-tabs-61"></a>
+<a id="sec-tabs-62"></a>
 
-<a id="华北2-北京-61"></a>
+<a id="华北2-北京-62"></a>
 
-<a id="华北2-北京-61-h4"></a>
+<a id="华北2-北京-62-h4"></a>
 
 #### 华北2（北京）
 
@@ -2294,11 +2323,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-62"></a>
+<a id="sec-tabs-63"></a>
 
-<a id="华北2-北京-62"></a>
+<a id="华北2-北京-63"></a>
 
-<a id="华北2-北京-62-h4"></a>
+<a id="华北2-北京-63-h4"></a>
 
 #### 华北2（北京）
 
@@ -2338,11 +2367,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-63"></a>
+<a id="sec-tabs-64"></a>
 
-<a id="华北2-北京-63"></a>
+<a id="华北2-北京-64"></a>
 
-<a id="华北2-北京-63-h4"></a>
+<a id="华北2-北京-64-h4"></a>
 
 #### 华北2（北京）
 
@@ -2381,11 +2410,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 复刻音色收取一次性费用，费用在首次使用该音色进行语音合成的时候，与语音合成的费用一同出账。
 
-<a id="sec-tabs-64"></a>
+<a id="sec-tabs-65"></a>
 
-<a id="华北2-北京-64"></a>
+<a id="华北2-北京-65"></a>
 
-<a id="华北2-北京-64-h4"></a>
+<a id="华北2-北京-65-h4"></a>
 
 #### 华北2（北京）
 
@@ -2406,15 +2435,15 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-65"></a>
+<a id="sec-tabs-66"></a>
 
-<a id="华北2-北京-65"></a>
+<a id="华北2-北京-66"></a>
 
-<a id="华北2-北京-65-h4"></a>
+<a id="华北2-北京-66-h4"></a>
 
 #### 华北2（北京）
 
-<a id="sec-tabs-66"></a>
+<a id="sec-tabs-67"></a>
 
 <a id="千问3-tts-flash"></a>
 
@@ -2446,7 +2475,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 新加坡
 
-<a id="sec-tabs-67"></a>
+<a id="sec-tabs-68"></a>
 
 <a id="千问3-tts-flash-2"></a>
 
@@ -2470,15 +2499,15 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-68"></a>
+<a id="sec-tabs-69"></a>
 
-<a id="华北2-北京-66"></a>
+<a id="华北2-北京-67"></a>
 
-<a id="华北2-北京-66-h4"></a>
+<a id="华北2-北京-67-h4"></a>
 
 #### 华北2（北京）
 
-<a id="sec-tabs-69"></a>
+<a id="sec-tabs-70"></a>
 
 <a id="千问3-tts-flash-realtime"></a>
 
@@ -2498,7 +2527,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 新加坡
 
-<a id="sec-tabs-70"></a>
+<a id="sec-tabs-71"></a>
 
 <a id="千问3-tts-flash-realtime-2"></a>
 
@@ -2520,11 +2549,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 计费规则：按输入文本的字符数计费，输出不计费。
 
-<a id="sec-tabs-71"></a>
+<a id="sec-tabs-72"></a>
 
-<a id="华北2-北京-67"></a>
+<a id="华北2-北京-68"></a>
 
-<a id="华北2-北京-67-h4"></a>
+<a id="华北2-北京-68-h4"></a>
 
 #### 华北2（北京）
 
@@ -2544,11 +2573,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 ### Qwen-Audio-Captioner
 
-<a id="sec-tabs-72"></a>
+<a id="sec-tabs-73"></a>
 
-<a id="华北2-北京-68"></a>
+<a id="华北2-北京-69"></a>
 
-<a id="华北2-北京-68-h4"></a>
+<a id="华北2-北京-69-h4"></a>
 
 #### 华北2（北京）
 
@@ -2570,11 +2599,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 按输入和输出 Token 数分别计费。
 
-<a id="sec-tabs-73"></a>
+<a id="sec-tabs-74"></a>
 
-<a id="华北2-北京-69"></a>
+<a id="华北2-北京-70"></a>
 
-<a id="华北2-北京-69-h4"></a>
+<a id="华北2-北京-70-h4"></a>
 
 #### 华北2（北京）
 
@@ -2625,11 +2654,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-74"></a>
+<a id="sec-tabs-75"></a>
 
-<a id="华北2-北京-70"></a>
+<a id="华北2-北京-71"></a>
 
-<a id="华北2-北京-70-h4"></a>
+<a id="华北2-北京-71-h4"></a>
 
 #### 华北2（北京）
 
@@ -2651,11 +2680,11 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话至少按 3 秒计费。超过 3 秒时，按实际会话时长计费。发送文字消息、静音或空闲的时间也计入会话时长。百炼调用后台模型时，按该模型的实际 Token 用量和单价另行计费。
 
-<a id="sec-tabs-75"></a>
+<a id="sec-tabs-76"></a>
 
-<a id="华北2-北京-71"></a>
+<a id="华北2-北京-72"></a>
 
-<a id="华北2-北京-71-h4"></a>
+<a id="华北2-北京-72-h4"></a>
 
 #### 华北2（北京）
 
@@ -2693,11 +2722,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-76"></a>
+<a id="sec-tabs-77"></a>
 
-<a id="华北2-北京-72"></a>
+<a id="华北2-北京-73"></a>
 
-<a id="华北2-北京-72-h4"></a>
+<a id="华北2-北京-73-h4"></a>
 
 #### 华北2（北京）
 
@@ -2723,11 +2752,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-77"></a>
+<a id="sec-tabs-78"></a>
 
-<a id="华北2-北京-73"></a>
+<a id="华北2-北京-74"></a>
 
-<a id="华北2-北京-73-h4"></a>
+<a id="华北2-北京-74-h4"></a>
 
 #### 华北2（北京）
 
@@ -2761,11 +2790,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-78"></a>
+<a id="sec-tabs-79"></a>
 
-<a id="华北2-北京-74"></a>
+<a id="华北2-北京-75"></a>
 
-<a id="华北2-北京-74-h4"></a>
+<a id="华北2-北京-75-h4"></a>
 
 #### 华北2（北京）
 
@@ -2803,11 +2832,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则：按输出音频的秒数计费，输入不计费。
 
-<a id="sec-tabs-79"></a>
+<a id="sec-tabs-80"></a>
 
-<a id="华北2-北京-75"></a>
+<a id="华北2-北京-76"></a>
 
-<a id="华北2-北京-75-h4"></a>
+<a id="华北2-北京-76-h4"></a>
 
 #### 华北2（北京）
 
@@ -2836,11 +2865,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-80"></a>
+<a id="sec-tabs-81"></a>
 
-<a id="华北2-北京-76"></a>
+<a id="华北2-北京-77"></a>
 
-<a id="华北2-北京-76-h4"></a>
+<a id="华北2-北京-77-h4"></a>
 
 #### 华北2（北京）
 
@@ -2892,11 +2921,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-81"></a>
+<a id="sec-tabs-82"></a>
 
-<a id="华北2-北京-77"></a>
+<a id="华北2-北京-78"></a>
 
-<a id="华北2-北京-77-h4"></a>
+<a id="华北2-北京-78-h4"></a>
 
 #### 华北2（北京）
 
@@ -2948,11 +2977,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-82"></a>
+<a id="sec-tabs-83"></a>
 
-<a id="华北2-北京-78"></a>
+<a id="华北2-北京-79"></a>
 
-<a id="华北2-北京-78-h4"></a>
+<a id="华北2-北京-79-h4"></a>
 
 #### 华北2（北京）
 
@@ -3004,11 +3033,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 请求失败不产生费用，也不占用免费额度。
 
-<a id="sec-tabs-83"></a>
+<a id="sec-tabs-84"></a>
 
-<a id="华北2-北京-79"></a>
+<a id="华北2-北京-80"></a>
 
-<a id="华北2-北京-79-h4"></a>
+<a id="华北2-北京-80-h4"></a>
 
 #### 华北2（北京）
 
@@ -3067,11 +3096,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-84"></a>
+<a id="sec-tabs-85"></a>
 
-<a id="华北2-北京-80"></a>
+<a id="华北2-北京-81"></a>
 
-<a id="华北2-北京-80-h4"></a>
+<a id="华北2-北京-81-h4"></a>
 
 #### 华北2（北京）
 
@@ -3131,11 +3160,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-85"></a>
+<a id="sec-tabs-86"></a>
 
-<a id="华北2-北京-81"></a>
+<a id="华北2-北京-82"></a>
 
-<a id="华北2-北京-81-h4"></a>
+<a id="华北2-北京-82-h4"></a>
 
 #### 华北2（北京）
 
@@ -3179,11 +3208,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-86"></a>
+<a id="sec-tabs-87"></a>
 
-<a id="华北2-北京-82"></a>
+<a id="华北2-北京-83"></a>
 
-<a id="华北2-北京-82-h4"></a>
+<a id="华北2-北京-83-h4"></a>
 
 #### 华北2（北京）
 
@@ -3211,11 +3240,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-87"></a>
+<a id="sec-tabs-88"></a>
 
-<a id="华北2-北京-83"></a>
+<a id="华北2-北京-84"></a>
 
-<a id="华北2-北京-83-h4"></a>
+<a id="华北2-北京-84-h4"></a>
 
 #### 华北2（北京）
 
@@ -3259,11 +3288,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-88"></a>
+<a id="sec-tabs-89"></a>
 
-<a id="华北2-北京-84"></a>
+<a id="华北2-北京-85"></a>
 
-<a id="华北2-北京-84-h4"></a>
+<a id="华北2-北京-85-h4"></a>
 
 #### 华北2（北京）
 
@@ -3297,11 +3326,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 -   输入视频的计费时长不超过 **5 秒**，计算规则参见[计费与限流](../../_short/video-to-video-guide-f63917cdae4414ac.md#6f5774ce5fqie)。
 -   输出视频的计费时长为**成功生成的视频秒数**。
 
-<a id="sec-tabs-89"></a>
+<a id="sec-tabs-90"></a>
 
-<a id="华北2-北京-85"></a>
+<a id="华北2-北京-86"></a>
 
-<a id="华北2-北京-85-h4"></a>
+<a id="华北2-北京-86-h4"></a>
 
 #### 华北2（北京）
 
@@ -3345,11 +3374,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 请求失败不产生费用，也不占用免费额度。
 
-<a id="sec-tabs-90"></a>
+<a id="sec-tabs-91"></a>
 
-<a id="华北2-北京-86"></a>
+<a id="华北2-北京-87"></a>
 
-<a id="华北2-北京-86-h4"></a>
+<a id="华北2-北京-87-h4"></a>
 
 #### 华北2（北京）
 
@@ -3380,11 +3409,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 -   wan2.2-s2v-detect：输入计费，输出不计费。输入按检测的图像张数计费，只要请求成功（无论检测结果通过与否），每张输入图像均计费一次。
 -   wan2.2-s2v：输入不计费，输出按成功生成的视频秒数计费。不同输出视频分辨率（480P/720P）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-91"></a>
+<a id="sec-tabs-92"></a>
 
-<a id="华北2-北京-87"></a>
+<a id="华北2-北京-88"></a>
 
-<a id="华北2-北京-87-h4"></a>
+<a id="华北2-北京-88-h4"></a>
 
 #### 华北2（北京）
 
@@ -3404,11 +3433,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-92"></a>
+<a id="sec-tabs-93"></a>
 
-<a id="华北2-北京-88"></a>
+<a id="华北2-北京-89"></a>
 
-<a id="华北2-北京-88-h4"></a>
+<a id="华北2-北京-89-h4"></a>
 
 #### 华北2（北京）
 
@@ -3436,11 +3465,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-93"></a>
+<a id="sec-tabs-94"></a>
 
-<a id="华北2-北京-89"></a>
+<a id="华北2-北京-90"></a>
 
-<a id="华北2-北京-89-h4"></a>
+<a id="华北2-北京-90-h4"></a>
 
 #### 华北2（北京）
 
@@ -3464,11 +3493,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 采用统一定价；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-94"></a>
+<a id="sec-tabs-95"></a>
 
-<a id="华北2-北京-90"></a>
+<a id="华北2-北京-91"></a>
 
-<a id="华北2-北京-90-h4"></a>
+<a id="华北2-北京-91-h4"></a>
 
 #### 华北2（北京）
 
@@ -3486,11 +3515,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率（540P/720P）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-95"></a>
+<a id="sec-tabs-96"></a>
 
-<a id="华北2-北京-91"></a>
+<a id="华北2-北京-92"></a>
 
-<a id="华北2-北京-91-h4"></a>
+<a id="华北2-北京-92-h4"></a>
 
 #### 华北2（北京）
 
@@ -3512,11 +3541,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率和视频类型（有声/无声）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-96"></a>
+<a id="sec-tabs-97"></a>
 
-<a id="华北2-北京-92"></a>
+<a id="华北2-北京-93"></a>
 
-<a id="华北2-北京-92-h4"></a>
+<a id="华北2-北京-93-h4"></a>
 
 #### 华北2（北京）
 
@@ -3532,11 +3561,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率和视频类型（有声/无声）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-97"></a>
+<a id="sec-tabs-98"></a>
 
-<a id="华北2-北京-93"></a>
+<a id="华北2-北京-94"></a>
 
-<a id="华北2-北京-93-h4"></a>
+<a id="华北2-北京-94-h4"></a>
 
 #### 华北2（北京）
 
@@ -3552,11 +3581,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率和视频类型（有声/无声）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-98"></a>
+<a id="sec-tabs-99"></a>
 
-<a id="华北2-北京-94"></a>
+<a id="华北2-北京-95"></a>
 
-<a id="华北2-北京-94-h4"></a>
+<a id="华北2-北京-95-h4"></a>
 
 #### 华北2（北京）
 
@@ -3572,11 +3601,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输入参考类型、输出视频分辨率和视频类型（有声/无声）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-99"></a>
+<a id="sec-tabs-100"></a>
 
-<a id="华北2-北京-95"></a>
+<a id="华北2-北京-96"></a>
 
-<a id="华北2-北京-95-h4"></a>
+<a id="华北2-北京-96-h4"></a>
 
 #### 华北2（北京）
 
@@ -3594,11 +3623,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 采用统一定价；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-100"></a>
+<a id="sec-tabs-101"></a>
 
-<a id="华北2-北京-96"></a>
+<a id="华北2-北京-97"></a>
 
-<a id="华北2-北京-96-h4"></a>
+<a id="华北2-北京-97-h4"></a>
 
 #### 华北2（北京）
 
@@ -3616,11 +3645,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-101"></a>
+<a id="sec-tabs-102"></a>
 
-<a id="华北2-北京-97"></a>
+<a id="华北2-北京-98"></a>
 
-<a id="华北2-北京-97-h4"></a>
+<a id="华北2-北京-98-h4"></a>
 
 #### 华北2（北京）
 
@@ -3636,11 +3665,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 采用统一定价；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-102"></a>
+<a id="sec-tabs-103"></a>
 
-<a id="华北2-北京-98"></a>
+<a id="华北2-北京-99"></a>
 
-<a id="华北2-北京-98-h4"></a>
+<a id="华北2-北京-99-h4"></a>
 
 #### 华北2（北京）
 
@@ -3658,24 +3687,17 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同模型、输出视频分辨率和参考视频使用情况的单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-103"></a>
+<a id="sec-tabs-104"></a>
 
-<a id="华北2-北京-99"></a>
+<a id="华北2-北京-100"></a>
 
-<a id="华北2-北京-99-h4"></a>
+<a id="华北2-北京-100-h4"></a>
 
 #### 华北2（北京）
 
 **4.0 模型**
 
-| 模型 ID | 输出视频类型 | 输出视频分辨率 | 计费单价 | 免费额度 |
-| --- | --- | --- | --- | --- |
-| kling/kling-v4-video-generation | 有声视频 | 720P | 1.0元/秒 | 无 |
-| kling/kling-v4-video-generation | 有声视频 | 1080P | 1.5元/秒 | 无 |
-| kling/kling-v4-omni-reference-video-generation | 有声视频（无参考视频） | 720P | 1.0元/秒 | 无 |
-| kling/kling-v4-omni-reference-video-generation | 有声视频（无参考视频） | 1080P | 1.5元/秒 | 无 |
-| kling/kling-v4-omni-reference-video-generation | 有声视频（有参考视频） | 720P | 0.6元/秒 | 无 |
-| kling/kling-v4-omni-reference-video-generation | 有声视频（有参考视频） | 1080P | 0.9元/秒 | 无 |
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频类型</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56"><strong>（注）</strong></a></p></th></tr></thead><tbody><tr><td rowspan="3"><p>kling/kling-v4-video-generation</p></td><td rowspan="3"><p>有声视频</p></td><td><p>720P</p></td><td><p>1.0元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.5元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.5元/秒</p></td></tr><tr><td rowspan="6"><p>kling/kling-v4-omni-reference-video-generation</p></td><td rowspan="3"><p>有声视频（无参考视频）</p></td><td><p>720P</p></td><td><p>1.0元/秒</p></td><td rowspan="6"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.5元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.5元/秒</p></td></tr><tr><td rowspan="3"><p>有声视频（有参考视频）</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>2.1元/秒</p></td></tr></tbody></table>
 
 **3.0 模型**
 
@@ -3691,11 +3713,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-104"></a>
+<a id="sec-tabs-105"></a>
 
-<a id="华北2-北京-100"></a>
+<a id="华北2-北京-101"></a>
 
-<a id="华北2-北京-100-h4"></a>
+<a id="华北2-北京-101-h4"></a>
 
 #### 华北2（北京）
 
@@ -3711,15 +3733,15 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-105"></a>
+<a id="sec-tabs-106"></a>
 
-<a id="华北2-北京-101"></a>
+<a id="华北2-北京-102"></a>
 
-<a id="华北2-北京-101-h4"></a>
+<a id="华北2-北京-102-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56"><strong>（注）</strong></a></p></th></tr></thead><tbody><tr><td rowspan="2"><p>vidu/viduq3-pro-fast_img2video</p></td><td><p>720P</p></td><td><p>0.375元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.46875元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-pro_img2video</p></td><td><p>540P</p></td><td><p>0.3125元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.9375元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-turbo_img2video</p></td><td><p>540P</p></td><td><p>0.25元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.375元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.4375元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2-pro_img2video</p></td><td><p>540P</p></td><td><p>0.15625元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.34375元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.71875元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2-turbo_img2video</p></td><td><p>540P</p></td><td><p>0.0875元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.25元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.46875元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq2-pro-fast_img2video</p></td><td><p>720P</p></td><td><p>0.1元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.2元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56"><strong>（注）</strong></a></p></th></tr></thead><tbody><tr><td rowspan="5"><p>vidu/viduq4-preview_img2video</p></td><td><p>540P</p></td><td><p>0.28125元/秒</p></td><td rowspan="5"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.59375元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.75元/秒</p></td></tr><tr><td><p>2K</p></td><td><p>1.1875元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>2.4375元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq3-pro-fast_img2video</p></td><td><p>720P</p></td><td><p>0.375元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.46875元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-pro_img2video</p></td><td><p>540P</p></td><td><p>0.3125元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.9375元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-turbo_img2video</p></td><td><p>540P</p></td><td><p>0.25元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.375元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.4375元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2-pro_img2video</p></td><td><p>540P</p></td><td><p>0.15625元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.34375元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.71875元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2-turbo_img2video</p></td><td><p>540P</p></td><td><p>0.0875元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.25元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.46875元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq2-pro-fast_img2video</p></td><td><p>720P</p></td><td><p>0.1元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.2元/秒</p></td></tr></tbody></table>
 
 <a id="vidu-图生视频-基于首尾帧"></a>
 
@@ -3731,11 +3753,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-106"></a>
+<a id="sec-tabs-107"></a>
 
-<a id="华北2-北京-102"></a>
+<a id="华北2-北京-103"></a>
 
-<a id="华北2-北京-102-h4"></a>
+<a id="华北2-北京-103-h4"></a>
 
 #### 华北2（北京）
 
@@ -3751,15 +3773,15 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-107"></a>
+<a id="sec-tabs-108"></a>
 
-<a id="华北2-北京-103"></a>
+<a id="华北2-北京-104"></a>
 
-<a id="华北2-北京-103-h4"></a>
+<a id="华北2-北京-104-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56"><strong>（注）</strong></a></p></th></tr></thead><tbody><tr><td rowspan="2"><p>vidu/viduq3-ad_reference2video</p></td><td><p>720P</p></td><td><p>0.75元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.90625元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq3-drama_reference2video</p></td><td><p>720P</p></td><td><p>0.875元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.875元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-mix_reference2video</p></td><td><p>540P</p></td><td><p>0.46875元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.9375元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3_reference2video</p></td><td><p>540P</p></td><td><p>0.3125元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.625元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-turbo_reference2video</p></td><td><p>540P</p></td><td><p>0.15625元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.3125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.40625元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2-pro_reference2video</p></td><td><p>540P</p></td><td><p>0.25元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.3125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2_reference2video</p></td><td><p>540P</p></td><td><p>0.21875元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.28125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.71875元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56"><strong>（注）</strong></a></p></th></tr></thead><tbody><tr><td rowspan="5"><p>vidu/viduq4-preview_reference2video</p></td><td><p>540P</p></td><td><p>0.28125元/秒</p></td><td rowspan="5"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.59375元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.75元/秒</p></td></tr><tr><td><p>2K</p></td><td><p>1.1875元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>2.4375元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq3-ad_reference2video</p></td><td><p>720P</p></td><td><p>0.75元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.90625元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq3-drama_reference2video</p></td><td><p>720P</p></td><td><p>0.875元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.875元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-mix_reference2video</p></td><td><p>540P</p></td><td><p>0.46875元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.9375元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3_reference2video</p></td><td><p>540P</p></td><td><p>0.3125元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.625元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-turbo_reference2video</p></td><td><p>540P</p></td><td><p>0.15625元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.3125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.40625元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2-pro_reference2video</p></td><td><p>540P</p></td><td><p>0.25元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.3125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2_reference2video</p></td><td><p>540P</p></td><td><p>0.21875元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.28125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.71875元/秒</p></td></tr></tbody></table>
 
 <a id="minimax-视频生成"></a>
 
@@ -3771,11 +3793,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 其中，`计费视频秒数=输入视频秒数+输出视频秒数`，价格由输出视频分辨率决定。
 
-<a id="sec-tabs-108"></a>
+<a id="sec-tabs-109"></a>
 
-<a id="华北2-北京-104"></a>
+<a id="华北2-北京-105"></a>
 
-<a id="华北2-北京-104-h4"></a>
+<a id="华北2-北京-105-h4"></a>
 
 #### 华北2（北京）
 
@@ -3807,11 +3829,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-109"></a>
+<a id="sec-tabs-110"></a>
 
-<a id="华北2-北京-105"></a>
+<a id="华北2-北京-106"></a>
 
-<a id="华北2-北京-105-h4"></a>
+<a id="华北2-北京-106-h4"></a>
 
 #### 华北2（北京）
 
@@ -3850,7 +3872,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-110"></a>
+<a id="sec-tabs-111"></a>
 
 <a id="新加坡-55"></a>
 
@@ -3885,7 +3907,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-111"></a>
+<a id="sec-tabs-112"></a>
 
 <a id="新加坡-56"></a>
 
@@ -3923,11 +3945,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 -   仅基础项：使用Tripo-H3.1文生3D生成白模，费用 = 10 × 0.07元 = 0.7元。
 -   基础项+附加项：使用Tripo-H3.1单图生3D，带高清贴图（4K）和四边面网格，费用 = （20 + 20 + 5）× 0.07元 = 3.15元。
 
-<a id="sec-tabs-112"></a>
+<a id="sec-tabs-113"></a>
 
-<a id="华北2-北京-106"></a>
+<a id="华北2-北京-107"></a>
 
-<a id="华北2-北京-106-h4"></a>
+<a id="华北2-北京-107-h4"></a>
 
 #### 华北2（北京）
 
@@ -3943,11 +3965,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 影响计费的因素：若模型支持[Batch调用](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)，其输入和输出Token单价均按实时推理价格的50%计费。
 
-<a id="sec-tabs-113"></a>
+<a id="sec-tabs-114"></a>
 
-<a id="华北2-北京-107"></a>
+<a id="华北2-北京-108"></a>
 
-<a id="华北2-北京-107-h4"></a>
+<a id="华北2-北京-108-h4"></a>
 
 #### 华北2（北京）
 
@@ -3983,11 +4005,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则：按输入Token计费，输出不计费。
 
-<a id="sec-tabs-114"></a>
+<a id="sec-tabs-115"></a>
 
-<a id="华北2-北京-108"></a>
+<a id="华北2-北京-109"></a>
 
-<a id="华北2-北京-108-h4"></a>
+<a id="华北2-北京-109-h4"></a>
 
 #### 华北2（北京）
 
@@ -4011,11 +4033,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-115"></a>
+<a id="sec-tabs-116"></a>
 
-<a id="华北2-北京-109"></a>
+<a id="华北2-北京-110"></a>
 
-<a id="华北2-北京-109-h4"></a>
+<a id="华北2-北京-110-h4"></a>
 
 #### 华北2（北京）
 
@@ -4050,11 +4072,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则：按输入Token和输出Token计费。
 
-<a id="sec-tabs-116"></a>
+<a id="sec-tabs-117"></a>
 
-<a id="华北2-北京-110"></a>
+<a id="华北2-北京-111"></a>
 
-<a id="华北2-北京-110-h4"></a>
+<a id="华北2-北京-111-h4"></a>
 
 #### 华北2（北京）
 
@@ -4074,11 +4096,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-117"></a>
+<a id="sec-tabs-118"></a>
 
-<a id="华北2-北京-111"></a>
+<a id="华北2-北京-112"></a>
 
-<a id="华北2-北京-111-h4"></a>
+<a id="华北2-北京-112-h4"></a>
 
 #### 华北2（北京）
 
@@ -4141,11 +4163,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则：按输入Token和输出Token计费。
 
-<a id="sec-tabs-118"></a>
+<a id="sec-tabs-119"></a>
 
-<a id="华北2-北京-112"></a>
+<a id="华北2-北京-113"></a>
 
-<a id="华北2-北京-112-h4"></a>
+<a id="华北2-北京-113-h4"></a>
 
 #### 华北2（北京）
 
@@ -4164,11 +4186,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 免费额度有效期：自开通百炼、模型发布或申请通过之日起 90 天内（以较晚者为准）。
 
-<a id="sec-tabs-119"></a>
+<a id="sec-tabs-120"></a>
 
-<a id="华北2-北京-113"></a>
+<a id="华北2-北京-114"></a>
 
-<a id="华北2-北京-113-h4"></a>
+<a id="华北2-北京-114-h4"></a>
 
 #### 华北2（北京）
 

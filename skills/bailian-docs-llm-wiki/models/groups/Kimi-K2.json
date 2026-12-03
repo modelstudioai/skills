@@ -389,10 +389,36 @@
       },
       "builtInToolMultiPrices": [
         {
-          "supportedApi": "Anthropic API",
+          "supportedApi": "Responses API",
+          "name": "code_interpreter",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-code-interpreter",
+          "type": "code_interpreter",
+          "prices": [
+            {
+              "priceUnit": "",
+              "price": "0",
+              "currency": "CNY"
+            }
+          ]
+        },
+        {
+          "supportedApi": "Responses API",
+          "name": "web_extractor",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/web-extractor",
+          "type": "web_extractor",
+          "prices": [
+            {
+              "priceUnit": "",
+              "price": "0",
+              "currency": "CNY"
+            }
+          ]
+        },
+        {
+          "supportedApi": "Responses API",
           "name": "web_search",
           "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/web-search",
-          "type": "web_search_anthropic",
+          "type": "web_search",
           "prices": [
             {
               "priceUnit": "千次调用",
@@ -410,6 +436,19 @@
             {
               "priceUnit": "",
               "price": "0",
+              "currency": "CNY"
+            }
+          ]
+        },
+        {
+          "supportedApi": "Anthropic API",
+          "name": "web_search",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/web-search",
+          "type": "web_search_anthropic",
+          "prices": [
+            {
+              "priceUnit": "千次调用",
+              "price": "4",
               "currency": "CNY"
             }
           ]

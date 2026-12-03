@@ -10,21 +10,27 @@
 
 ## 关键参数
 
-调用模型 API 时，必需参数包括 `model`（模型 ID，如 `"qwen2.5-7b"`）、`input.messages`（消息数组，至少含一个 user 角色消息）。推荐设置 `parameters.temperature`（默认 0.8）、`parameters.top_p`（默认 0.8）和 `parameters.max_tokens`（默认 2048，最大 32768）。`stream` 参数控制是否启用[流式输出](../concepts/streaming.md)（布尔值）。详细参数说明见 [模型服务概览](../../raw/model-user-guide/get-started-with-models/what-is-model-studio.md)。
+调用模型 API 时，必需参数包括 `model`（模型 ID，如 `"qwen2.5-7b"`）、`input.messages`（消息数组，至少含一个 user 角色消息）。推荐设置 `parameters.temperature`（默认 0.8）和 `parameters.max_tokens`（默认 1024，最大 32768）。对于 `qwen4-max` 等高阶模型，需显式指定 `parameters.top_p` 和 `parameters.repetition_penalty` 以保障输出稳定性（参见 [qwen4-max](../../raw/model-user-guide/get-started-with-models/qwen4-max.md)）。
 
 ## 使用方式
 
 1. 在百炼控制台开通模型服务并获取 API Key；
-2. 构造 HTTPS POST 请求至 `https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation`（文本模型）或对应多模态端点；
-3. 设置 `Authorization: Bearer <api_key>` 和 `Content-Type: application/json`；
-4. 发送 JSON payload，示例见 [错误码](../../raw/model-user-guide/get-started-with-models/error-code-start.md) 文档附录中的合法请求体结构。
+2. 构造 HTTPS POST 请求至 `https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation`（通用文本生成）或对应多模态端点；
+3. 设置 Header：`Authorization: Bearer <api_key>`，`Content-Type: application/json`；
+4. 发送 JSON payload，结构参考 [模型服务概览](../../raw/model-user-guide/get-started-with-models/what-is-model-studio.md) 中的示例。
+
+SDK 调用（Python）示例：
+```python
+from dashscope import Generation
+Generation.call(model='qwen2.5-7b', messages=[{'role': 'user', 'content': '你好'}])
+```
 
 ## 限制和注意事项
 
-- 单次请求 `input.messages` 中总 token 数不得超过模型 context length（如 `qwen2.5-72b` 为 32768）；
-- 免费试用额度按自然日重置，超出后需绑定付费账号；
-- 地域限制：API 仅在 [地域和服务部署范围](../../raw/model-user-guide/get-started-with-models/regions.md) 所列 Region 可用（如 `cn-beijing`, `ap-southeast-1`），跨 Region 调用将返回 403；
-- 限流策略：默认 10 QPS / Key，可提交工单申请提升，具体规则参见 [限流](../../raw/model-user-guide/get-started-with-models/rate-limit.md)。
+- 免费调用量按账号每日重置，超出后需绑定付费方式（见 [限流](../../raw/model-user-guide/get-started-with-models/rate-limit.md)）；
+- 单次请求 `input.messages` 总 token 数上限为模型 context length 的 90%（例如 qwen2.5-72b 为 32k tokens，则建议 ≤28.8k）；
+- 错误响应统一遵循标准格式，常见错误码说明见 [错误码](../../raw/model-user-guide/get-started-with-models/error-code-start.md)；
+- 模型服务部署受地域约束，调用前请确认所选 endpoint 与 [地域和服务部署范围](../../raw/model-user-guide/get-started-with-models/regions.md) 一致，跨地域调用可能导致延迟升高或失败。
 
 ## 来源文档
 

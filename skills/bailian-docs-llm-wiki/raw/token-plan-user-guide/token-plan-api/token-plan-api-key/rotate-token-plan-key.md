@@ -10,26 +10,17 @@
 
 已获取阿里云账号或 RAM 用户的 AccessKey，并已为其授予调用本接口所需的 RAM 权限。建议将 AccessKey 配置为环境变量 `ALIBABA_CLOUD_ACCESS_KEY_ID` 和 `ALIBABA_CLOUD_ACCESS_KEY_SECRET`，避免明文写入代码。
 
-<a id="请求说明"></a>
+<a id="接口"></a>
 
 <a id="tp1237b358d4"></a>
 
-## 请求说明
+## 接口
 
--   **HTTP 方法**：POST
-    
--   **请求地址**
-    
-    | 地域 | Endpoint |
-    | --- | --- |
-    | 华北2（北京） | `POST https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/api-key-rotations` |
-    
--   **认证方式**
-    
-    本接口是阿里云 OpenAPI，采用 AccessKey 签名（签名算法 `ACS3-HMAC-SHA256`），不支持 `Authorization: Bearer {API_KEY}` 方式。请求需携带公共请求头 `x-acs-action: RotateTokenPlanKey`、`x-acs-version: 2026-02-10`、`x-acs-date`、`x-acs-content-sha256`、`x-acs-signature-nonce` 以及 `Authorization`。
-    
-    推荐使用阿里云 SDK 或 [OpenAPI Explorer](https://api.aliyun.com/api/ModelStudio/2026-02-10/RotateTokenPlanKey) 发起调用，可免去自行计算签名。
-    
+POST`/tokenplan/api-key-rotations`
+
+本接口是阿里云 OpenAPI，采用 AccessKey 签名（签名算法 `ACS3-HMAC-SHA256`），不支持 `Authorization: Bearer {API_KEY}` 方式。请求需携带公共请求头 `x-acs-action: RotateTokenPlanKey`、`x-acs-version: 2026-02-10`、`x-acs-date`、`x-acs-content-sha256`、`x-acs-signature-nonce` 以及 `Authorization`。
+
+推荐使用阿里云 SDK 或 [OpenAPI Explorer](https://api.aliyun.com/api/ModelStudio/2026-02-10/RotateTokenPlanKey) 发起调用，可免去自行计算签名。详细说明见[认证](../token-plan-api-authentication.md)。
 
 仅 API Key 变化，API Key ID 不变。
 
@@ -41,9 +32,9 @@
 
 所有参数均通过 Query String 传递。
 
-| 参数 | 类型 | 必选 | 描述 |
-| --- | --- | --- | --- |
-| ApiKeyId | string | 是 | API Key ID |
+`ApiKeyId`string必填
+
+API Key ID
 
 <a id="返回参数"></a>
 
@@ -51,17 +42,43 @@
 
 ## 返回参数
 
-| 参数 | 类型 | 描述 |
-| --- | --- | --- |
-| Success | boolean | 调用接口是否成功：<br>true：成功<br>false：失败 |
-| Code | string | 响应状态码。 |
-| Message | string | 响应信息。 |
-| Data | object | 业务数据 |
-| ApiKeyId | string | API Key ID（系统生成） |
-| SourceId | string | BaiLian 返回的 source\_id |
-| PlainApiKey | string | BaiLian 返回的新明文 API Key（只在重置时返回一次） |
-| MaskedApiKey | string | BaiLian 返回的新 masked\_api\_key（如 sk\_\*\*\*cdef） |
-| ResetAt | string | 重置时间 |
+`Success`boolean
+
+调用接口是否成功：  
+true：成功  
+false：失败
+
+`Code`string
+
+响应状态码。
+
+`Message`string
+
+响应信息。
+
+`Data`object
+
+业务数据
+
+`ApiKeyId`string
+
+API Key ID（系统生成）
+
+`SourceId`string
+
+BaiLian 返回的 source\_id
+
+`PlainApiKey`string
+
+BaiLian 返回的新明文 API Key（只在重置时返回一次）
+
+`MaskedApiKey`string
+
+BaiLian 返回的新 masked\_api\_key（如 sk\_\*\*\*cdef）
+
+`ResetAt`string
+
+重置时间
 
 <a id="请求示例"></a>
 
@@ -110,4 +127,4 @@ curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/api-key-rota
 
 ## 错误码
 
-如果调用失败，会返回错误信息。更多错误码及解决方法，请参见[错误信息](../../../model-api-reference/preparations/error-code.md)。
+如果调用失败，会返回错误信息。更多错误码及解决方法，请参见[Token Plan API 错误码](../token-plan-api-error-codes.md)。

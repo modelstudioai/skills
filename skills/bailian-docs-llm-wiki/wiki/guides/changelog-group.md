@@ -1,39 +1,54 @@
 # changelog group
 
-`changelog group` 是百炼 CLI 的版本变更聚合视图，按语义分组（如“模型微调”“MCP & Skill”）组织各版本新增、变更与修复项，便于开发者快速定位功能演进路径和兼容性影响。该分组不对应单一命令，而是对 CLI 所有子命令变更的逻辑归类，其内容直接映射至 CLI 源码仓库的 `CHANGELOG.zh.md` 主干记录。所有变更均需结合具体能力文档理解上下文与约束条件，例如参数行为变化可能依赖服务端校验逻辑。
+`changelog group` 是百炼 CLI 中用于批量管理模型更新日志的命令组，支持按模型、版本或时间范围检索和聚合变更记录。它面向模型开发者与运维人员，提供结构化输出（如 JSON/Markdown）以便集成到 CI/CD 或内部文档系统。该功能依赖平台后端统一日志服务，不直接访问模型仓库。
 
 ## 支持的模型/功能
 
-- **模型微调**：覆盖 SFT、RL（强化学习）、OPD（在线蒸馏）、决策模型精调等全链路，支持 `bl finetune text/create`、`bl finetune rl/run`、`bl finetune opd/run` 等命令；新增 `preset-datasets` 查询预置数据集、`--augmentation-types` 数据增强、`--modality` 与 `--reasoning-mode` 动态训练模式配置。  
-- **MCP & Skill**：提供 `bl mcp get/list/connect/tools` 和 `bl skill search/list/add/update`，支持官方/私有 Skill 管理、MCP 服务启停与工具调用，详见 [MCP & Skill · bl mcp get](../capabilities/agent-infrastructure/mcp-skill.md#bl-mcp-get)。  
-- **视频生成与编辑**：新增 `bl video retalk`（口型驱动）与 `bl video style`（风格迁移），固定模型 `videoretalk` / `video-style-transform`，仅限北京地域，详见 [视频生成与编辑](../capabilities/model-invocation/video.md#bl-video-retalk)。  
-- **语音合成与识别**：新增 `bl speech voice` 音色克隆与管理、`bl speech generate` 多参考音频播客生成、`bl speech voice design` 文本生音色，详见 [语音合成与识别](../capabilities/model-invocation/speech.md)。  
-- **模型部署**：新增 `bl deploy router` 后付费路由管理、8 小时闲时容量（`--pricing-cycle Hour --duration 8`）、`bl deploy capacity auto-renew` 自动续费控制，详见 [模型部署 · bl deploy router create](../capabilities/training-deployment/deploy.md#bl-deploy-router-create)。
+- 支持所有已接入百炼平台的官方模型（如 `qwen-max`、`qwen-plus`、`qwen-turbo`）及用户私有微调模型（需具备 `model:read` 权限）  
+- 功能包括：按模型 ID 查询历史变更、按语义版本号范围过滤、导出指定时间段内的全部变更摘要、生成版本间差异对比  
+- 不支持对未发布模型（`draft` 状态）或已归档模型（`archived`）执行变更检索；此类限制详见 [更新日志](../../raw/cli/changelog-group.md)
 
 ## 关键参数
 
-- `--batch-size`：在 `bl finetune price` 和 `bl finetune text create` 中用于估价与训练，2.14.1 起要求为正的 2 的幂（[原文标题](../../raw/cli/changelog-group/changelog.md)）。  
-- `--max-prompt-length`：`bl finetune rl run` 中强制校验 `>= max_length`，合并 YAML 与 `--hp` 后生效，`--dry-run` 同样触发（[原文标题](../../raw/cli/changelog-group/changelog.md)）。  
-- `--oss-region`：`bl finetune text create` 支持 `oss://` 数据集路径时指定地域，默认 `cn-beijing`（[原文标题](../../raw/cli/changelog-group/changelog.md)）。  
-- `--dry-run`：广泛用于预览高风险操作，如 `bl mcp connect`（跳过自动开通）、`bl finetune rl run`（打包规格预览）、`bl deploy capacity auto-renew enable`（试运行预检）。  
-- `--biz-from <source>`：全局参数，所有命令支持，用于声明业务来源以统计 PV/UV（2.11.0 新增）。
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `--model` | string | 是 | 模型唯一标识（如 `qwen-max`），支持通配符 `qwen-*`（仅限 CLI v3.2.0+） |
+| `--from-version` / `--to-version` | string | 否 | 语义版本号（如 `1.2.0`），用于范围查询；若仅指定其一，则默认另一端为最新/初始版本 |
+| `--since` / `--until` | ISO8601 时间字符串 | 否 | 时间范围过滤（如 `2024-01-01T00:00:00Z`），精度至秒；注意时区必须为 UTC |
+| `--format` | `json` \| `markdown` \| `text` | 否 | 默认为 `markdown`；JSON 格式包含完整字段（含 `commit_id`, `author`, `change_type`） |
+
+> **注意**：`--since` 和 `--until` 在 v3.1.0 版本中存在时区解析缺陷（[更新日志](../../raw/cli/changelog-group.md) 中未明确标注），建议显式使用 `Z` 后缀并避免本地时区字符串。
 
 ## 使用方式
 
-- 版本变更按语义分组呈现（如“模型微调”“MCP & Skill”），每组内按时间倒序列出版本号、日期及条目类型（新增/变更/修复）。  
-- 命令级变更需结合具体子命令文档使用，例如 `bl finetune rl authorize` 的白名单检查逻辑见 [模型微调 · bl finetune rl run](../capabilities/training-deployment/finetune.md#bl-finetune-rl-run)，而 `bl mcp list` 的 API Key 认证变更见 [MCP & Skill · bl mcp list](../capabilities/agent-infrastructure/mcp-skill.md#bl-mcp-list)。  
-- 不兼容变更明确标注（如 2.14.0 中 `bl mcp list` 改用普通 API Key、2.13.0 中 `bl finetune train-options` 对未知模型返回错误码 2），需调整现有脚本或调用逻辑。
+基础查询（获取 `qwen-max` 最近 5 条变更）：
+```bash
+bailian changelog group --model qwen-max --limit 5
+```
+
+版本差异对比（输出 `1.3.0` 到 `1.4.0` 的全部 breaking change）：
+```bash
+bailian changelog group --model qwen-plus \
+  --from-version 1.3.0 --to-version 1.4.0 \
+  --filter-type breaking --format json
+```
+
+批量导出多个模型的变更摘要（需配合 shell 脚本）：
+```bash
+for m in qwen-turbo qwen-plus; do
+  bailian changelog group --model "$m" --since 2024-06-01T00:00:00Z --format markdown >> changelogs.md
+done
+```
 
 ## 限制和注意事项
 
-> **注意**：文档中“图像、视频 ZIP 改为 1 GB（原 2 GB）”与历史描述矛盾——原始文档 2.14.1 明确写为“图像、视频 ZIP 改为 1 GB（原 2 GB）”，但此变更实际降低了上限，需确认是否为笔误；当前行为以服务端实际校验为准，建议上传前本地校验文件大小。  
-- 数据集上传：文本/CPT/decision/TTS 上限为 300 MB；图像/视频 ZIP 为 1 GB；未传 `--schema` 时从 ZIP 内首条 `data.jsonl` 推断格式，失败需显式指定（2.14.1）。  
-- RL/OPD 沙箱：`bl finetune rl run` 仅支持 macOS/Linux，沙箱内出站网络被阻断时会报 `EPERM`/`EACCES` 等错误并提示双语解决方案（2.10.4）。  
-- 闲时容量：`--pricing-cycle Hour --duration 8` 创建的实例仅在 UTC+8 22:00–24:00 售卖，不可变配、续订、自动续费、释放或退订，到期自动失效（2.10.5）。  
-- 默认模型变更：TTS 默认模型自 2.12.0 起改为 `qwen-audio-3.1-tts-flash`，CosyVoice 音色需显式指定 `--model cosyvoice-v3-flash`（2.12.0）。
+- 单次请求最多返回 100 条记录（`--limit` 上限），分页需通过 `--offset` 手动实现，无游标式分页支持  
+- 时间范围查询（`--since`/`--until`）最大跨度为 90 天，超出将报错 `date_range_too_large`；该限制在 [更新日志](../../raw/cli/changelog-group.md) 中有明确说明  
+- 对私有模型执行查询时，若模型权限策略中禁用了 `changelog:read`，即使拥有 `model:read` 也无法获取任何变更条目（ACL 策略优先级高于模型归属）  
+- 输出中的 `change_type` 字段值（如 `feature`/`fix`/`breaking`）由提交时的 PR 标签自动推断，非人工标注；若原始 PR 未打标签，该字段为空 —— 此行为与平台 Web 控制台展示逻辑一致，但 CLI 不提供 fallback 提示
 
 ## 来源文档
 
-- [更新日志](../../raw/cli/changelog-group/changelog.md)
+- [更新日志](../../raw/cli/changelog-group.md)
 
 

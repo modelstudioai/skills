@@ -6,7 +6,7 @@
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl deploy list --help`。本文命令明细以 bl 2.10.5 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl deploy list --help`。本文命令明细以 bl 2.16.0 为基准核实。
 
 <a id="按模态选择命令"></a>
 
@@ -508,6 +508,100 @@ bl deploy models [--page <n>] [--page-size <n>] [--catalog-version <v>] [--sourc
 bl deploy models --source base
 ```
 
+<a id="部署询价"></a>
+
+## 部署询价
+
+预估控制台专属部署的价格。需要 Console 鉴权。
+
+<a id="bl-deploy-price"></a>
+
+### bl deploy price
+
+预估控制台专属部署的价格，覆盖 lora、cu、ptu、ptu-v2、mu 和 tpm-mu 六种计费方案。需要 Console 鉴权。
+
+**语法**
+
+<a id="code-block-25"></a>
+
+```bash
+bl deploy price --model <id> --plan <lora|cu|ptu|ptu-v2|mu|tpm-mu> [--billing <pre|post>] [plan flags]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--model <id>` | string | 是 | 可部署模型 ID，与 `deploy <modality> create --model` 使用同一 ID 空间 |
+| `--plan <lora\|cu\|ptu\|ptu-v2\|mu\|tpm-mu>` | string | 是 | 计费方案，必填，不自动选择：lora、cu、ptu、ptu-v2、mu、tpm-mu。`ptu` 是控制台预留吞吐 v1；`ptu-v2` 是控制台 ptu\_v2，对应 `deploy create --plan ptu` 的链路 |
+| `--billing <pre\|post>` | string | 否 | 计费方式。默认 post（tpm-mu 默认 pre）。lora、cu、ptu（v1）仅支持后付费询价 |
+| `--input-tpm <k>` | number | 否 | 输入吞吐，单位 kTPM（tpm-mu、ptu-v2） |
+| `--output-tpm <k>` | number | 否 | 输出吞吐，单位 kTPM（tpm-mu、ptu-v2） |
+| `--thinking-output-tpm <k>` | number | 否 | 思考模式输出吞吐，单位 kTPM（ptu-v2，可选第三配额） |
+| `--duration-months <n>` | number | 否 | 预付费时长，单位月（tpm-mu、mu，默认 1） |
+| `--service-site <code>` | string | 否 | 服务部署地域代码（tpm-mu）。默认取方案详情的默认服务地域，再按地域映射 |
+| `--video` | switch | 否 | 按并发而非 TPM 询价（tpm-mu 视频模板） |
+| `--concurrency <n>` | number | 否 | 并发配额（tpm-mu --video；ptu-v1 --recommend 用于图像或视频） |
+| `--spec <code>` | string | 否 | 模型单元规格代码（mu）。默认从方案详情或模板角色解析 |
+| `--units <n>` | number | 否 | 模型单元数量（mu） |
+| `--pricing-cycle <day\|hour>` | string | 否 | ptu-v2 预付费周期：day（默认）或 hour，对应控制台固定的 8 小时时段 |
+| `--duration <n>` | number | 否 | ptu-v2 预付费时长：day 周期为天数（1–30）；hour 周期固定为 8 |
+| `--auto-renew` | switch | 否 | 开启自动续费（ptu-v2 预付费，仅 day 周期） |
+| `--auto-renewal-duration <n>` | number | 否 | 自动续费时长（设置 --auto-renew 时必填） |
+| `--service-tier <tier>` | string | 否 | ptu-v2 服务等级（默认 ptu\_fast；必须在方案支持的等级内） |
+| `--capacity <n>` | number | 否 | 后付费询价的实例数量（cu：实例数 × 计费步长；ptu-v1：capacity） |
+| `--recommend` | switch | 否 | 通过 ptu 计算器推荐 ptu-v1 容量（需要 --input-tokens 与 --output-tokens，或 --concurrency） |
+| `--input-tokens <n>` | number | 否 | 已消耗输入 Token 数（ptu-v1 --recommend） |
+| `--output-tokens <n>` | number | 否 | 已消耗输出 Token 数（ptu-v1 --recommend） |
+| `--console-region <region>` | string | 否 | 控制台网关地域，例如 cn-beijing、ap-southeast-1 |
+| `--console-site <site>` | string | 否 | 控制台站点：domestic、international |
+| `--console-switch-agent <uid>` | number | 否 | 代理访问时切换的 Agent UID |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：BAILIAN\_WORKSPACE\_ID） |
+
+**示例**：查询 lora 方案价格
+
+<a id="code-block-26"></a>
+
+```bash
+bl deploy price --model qwen3-14b --plan lora
+```
+
+**示例**：查询 tpm-mu 方案预付费价格
+
+<a id="code-block-27"></a>
+
+```bash
+bl deploy price --model qwen3-14b --plan tpm-mu --input-tpm 5 --output-tpm 2 --billing pre --duration-months 1
+```
+
+**示例**：查询 ptu-v2 方案预付费价格
+
+<a id="code-block-28"></a>
+
+```bash
+bl deploy price --model qwen3-14b --plan ptu-v2 --input-tpm 10 --output-tpm 5 --billing pre --duration 7
+```
+
+**示例**：查询 mu 方案价格
+
+<a id="code-block-29"></a>
+
+```bash
+bl deploy price --model qwen3-14b --plan mu --spec mu.spec --units 2
+```
+
+**示例**：推荐 ptu 容量并询价
+
+<a id="code-block-30"></a>
+
+```bash
+bl deploy price --model qwen3-14b --plan ptu --capacity 3 --recommend --input-tokens 1000000 --output-tokens 300000
+```
+
+-   询价结果与控制台专属部署创建页一致：方案详情、服务地域和配额约束均由控制台校验。`ptu` 是控制台预留吞吐 v1（按容量后付费）；`ptu-v2` 是控制台 ptu\_v2 订单询价，对应 `deploy create --plan ptu`。
+-   tpm-mu 按 kTPM 原值提交；ptu-v2 会换算为 TPM（×1000）。两条链路不可互换。tpm-mu 先执行控制台的部署参数校验：无效组合（10110421）会被拒绝，其他失败仅告警并继续询价。
+-   cu 预付费和 CR\_PAY 不生成订单询价，从已购资源池抵扣；命令会拒绝 cu 预付费询价，仅提示 CR\_PAY 语义。
+-   service\_site 是部署地域维度，不随 --console-site 变化；计费口径按 --console-site 确定。
+-   选择工作空间时，命令会先解析控制台身份再发起业务请求，本次调用覆盖 --console-switch-agent；解析失败会停止查询。`--dry-run` 只预览该步骤。
+
 <a id="模型路由"></a>
 
 ## 模型路由
@@ -522,7 +616,7 @@ bl deploy models --source base
 
 **语法**
 
-<a id="code-block-25"></a>
+<a id="code-block-31"></a>
 
 ```bash
 bl deploy router versions [--page <n>] [--page-size <n>]
@@ -535,7 +629,7 @@ bl deploy router versions [--page <n>] [--page-size <n>]
 
 **示例**：列出可用的路由版本与候选模型
 
-<a id="code-block-26"></a>
+<a id="code-block-32"></a>
 
 ```bash
 bl deploy router versions
@@ -551,7 +645,7 @@ bl deploy router versions
 
 **语法**
 
-<a id="code-block-27"></a>
+<a id="code-block-33"></a>
 
 ```bash
 bl deploy router create --name <name> --route-version <version> --strategy <EFFECT_FIRST|COST_FIRST> --candidates <model-id,...>
@@ -571,7 +665,7 @@ bl deploy router create --name <name> --route-version <version> --strategy <EFFE
 
 **示例**：预览创建模型路由
 
-<a id="code-block-28"></a>
+<a id="code-block-34"></a>
 
 ```bash
 bl deploy router create --name my-router --route-version v1 --strategy EFFECT_FIRST --candidates qwen-plus,qwen-turbo --dry-run
@@ -587,7 +681,7 @@ bl deploy router create --name my-router --route-version v1 --strategy EFFECT_FI
 
 **语法**
 
-<a id="code-block-29"></a>
+<a id="code-block-35"></a>
 
 ```bash
 bl deploy router list [--page <n>] [--page-size <n>]
@@ -600,7 +694,7 @@ bl deploy router list [--page <n>] [--page-size <n>]
 
 **示例**：列出模型路由
 
-<a id="code-block-30"></a>
+<a id="code-block-36"></a>
 
 ```bash
 bl deploy router list
@@ -616,7 +710,7 @@ bl deploy router list
 
 **语法**
 
-<a id="code-block-31"></a>
+<a id="code-block-37"></a>
 
 ```bash
 bl deploy router get --deployed-model <id>
@@ -628,7 +722,7 @@ bl deploy router get --deployed-model <id>
 
 **示例**：获取指定路由的详情
 
-<a id="code-block-32"></a>
+<a id="code-block-38"></a>
 
 ```bash
 bl deploy router get --deployed-model router-example
@@ -644,7 +738,7 @@ bl deploy router get --deployed-model router-example
 
 **语法**
 
-<a id="code-block-33"></a>
+<a id="code-block-39"></a>
 
 ```bash
 bl deploy router update --deployed-model <id> [--route-version <version>] [--strategy <EFFECT_FIRST|COST_FIRST>] [--candidates <model-id,...>]
@@ -659,7 +753,7 @@ bl deploy router update --deployed-model <id> [--route-version <version>] [--str
 
 **示例**：预览将路由策略改为成本优先
 
-<a id="code-block-34"></a>
+<a id="code-block-40"></a>
 
 ```bash
 bl deploy router update --deployed-model router-example --strategy COST_FIRST --dry-run
@@ -676,7 +770,7 @@ bl deploy router update --deployed-model router-example --strategy COST_FIRST --
 
 **语法**
 
-<a id="code-block-35"></a>
+<a id="code-block-41"></a>
 
 ```bash
 bl deploy router delete --deployed-model <id>
@@ -693,7 +787,7 @@ bl deploy router delete --deployed-model <id>
 
 **示例**：预览删除指定路由的操作
 
-<a id="code-block-36"></a>
+<a id="code-block-42"></a>
 
 ```bash
 bl deploy router delete --deployed-model router-example --dry-run
@@ -719,7 +813,7 @@ bl deploy router delete --deployed-model router-example --dry-run
 
 **语法**
 
-<a id="code-block-37"></a>
+<a id="code-block-43"></a>
 
 ```bash
 bl deploy capacity list --deployed-model <code> [--page <n>] [--page-size <n>] [--include-deleted <true|false>] [--statuses <status,...>] [--charge-types <pre_paid,post_paid>]
@@ -736,7 +830,7 @@ bl deploy capacity list --deployed-model <code> [--page <n>] [--page-size <n>] [
 
 **示例**：查询指定模型的容量实例列表
 
-<a id="code-block-38"></a>
+<a id="code-block-44"></a>
 
 ```bash
 bl deploy capacity list --deployed-model example-model-code
@@ -752,7 +846,7 @@ bl deploy capacity list --deployed-model example-model-code
 
 **语法**
 
-<a id="code-block-39"></a>
+<a id="code-block-45"></a>
 
 ```bash
 bl deploy capacity get --deployed-model <code> --instance-id <id>
@@ -765,7 +859,7 @@ bl deploy capacity get --deployed-model <code> --instance-id <id>
 
 **示例**：获取指定容量实例的详细信息
 
-<a id="code-block-40"></a>
+<a id="code-block-46"></a>
 
 ```bash
 bl deploy capacity get --deployed-model example-model-code --instance-id example-capacity-instance
@@ -781,7 +875,7 @@ bl deploy capacity get --deployed-model example-model-code --instance-id example
 
 **语法**
 
-<a id="code-block-41"></a>
+<a id="code-block-47"></a>
 
 ```bash
 bl deploy capacity create --deployed-model <code> --billing-method <PRE_PAY|POST_PAY> --input-tpm <kTPM> --output-tpm <kTPM> [--pricing-cycle <Day|Hour>] [--duration <n>] [--auto-renewal <true|false>] [--wait]
@@ -810,13 +904,13 @@ bl deploy capacity create --deployed-model <code> --billing-method <PRE_PAY|POST
 
 **示例**：预览为模型叠加购买容量实例的配置
 
-<a id="code-block-42"></a>
+<a id="code-block-48"></a>
 
 ```bash
 bl deploy capacity create --deployed-model example-code --billing-method POST_PAY --input-tpm 10000 --output-tpm 1000 --dry-run
 ```
 
-<a id="code-block-43"></a>
+<a id="code-block-49"></a>
 
 ```bash
 bl deploy capacity create --deployed-model example-code --billing-method PRE_PAY --pricing-cycle Hour --duration 8 --auto-renewal false --input-tpm 10000 --output-tpm 1000 --dry-run
@@ -833,7 +927,7 @@ bl deploy capacity create --deployed-model example-code --billing-method PRE_PAY
 
 **语法**
 
-<a id="code-block-44"></a>
+<a id="code-block-50"></a>
 
 ```bash
 bl deploy capacity scale --deployed-model <code> --instance-id <id> --input-tpm <kTPM> --output-tpm <kTPM> [--order-type <UPGRADE|DOWNGRADE>] [--wait]
@@ -863,7 +957,7 @@ bl deploy capacity scale --deployed-model <code> --instance-id <id> --input-tpm 
 
 **示例**：预览调整容量实例的输入输出绝对容量
 
-<a id="code-block-45"></a>
+<a id="code-block-51"></a>
 
 ```bash
 bl deploy capacity scale --deployed-model example-code --instance-id example-instance --input-tpm 20000 --output-tpm 2000 --dry-run
@@ -879,7 +973,7 @@ bl deploy capacity scale --deployed-model example-code --instance-id example-ins
 
 **语法**
 
-<a id="code-block-46"></a>
+<a id="code-block-52"></a>
 
 ```bash
 bl deploy capacity renew --deployed-model <code> --instance-id <id> --duration <n> --auto-renewal <true|false> [--is-change <true|false>] [--input-tpm <kTPM>] [--output-tpm <kTPM>] [--wait]
@@ -909,7 +1003,7 @@ bl deploy capacity renew --deployed-model <code> --instance-id <id> --duration <
 
 **示例**：预览续订容量实例并变更容量的配置
 
-<a id="code-block-47"></a>
+<a id="code-block-53"></a>
 
 ```bash
 bl deploy capacity renew --deployed-model example-code --instance-id example-instance --duration 30 --auto-renewal false --dry-run
@@ -925,7 +1019,7 @@ bl deploy capacity renew --deployed-model example-code --instance-id example-ins
 
 **语法**
 
-<a id="code-block-48"></a>
+<a id="code-block-54"></a>
 
 ```bash
 bl deploy capacity auto-renew enable --deployed-model <code> --instance-id <id> --cycle Day --auto-renewal-duration <days> [--wait]
@@ -949,7 +1043,7 @@ bl deploy capacity auto-renew enable --deployed-model <code> --instance-id <id> 
 
 **示例**：预览开启容量实例自动续费
 
-<a id="code-block-49"></a>
+<a id="code-block-55"></a>
 
 ```bash
 bl deploy capacity auto-renew enable --deployed-model example-code --instance-id example-instance --cycle Day --auto-renewal-duration 30 --dry-run
@@ -966,7 +1060,7 @@ bl deploy capacity auto-renew enable --deployed-model example-code --instance-id
 
 **语法**
 
-<a id="code-block-50"></a>
+<a id="code-block-56"></a>
 
 ```bash
 bl deploy capacity auto-renew disable --deployed-model <code> --instance-id <id> --cycle Day --auto-renewal-duration <days> [--wait]
@@ -990,7 +1084,7 @@ bl deploy capacity auto-renew disable --deployed-model <code> --instance-id <id>
 
 **示例**：预览关闭容量实例自动续费
 
-<a id="code-block-51"></a>
+<a id="code-block-57"></a>
 
 ```bash
 bl deploy capacity auto-renew disable --deployed-model example-code --instance-id example-instance --cycle Day --auto-renewal-duration 30 --dry-run
@@ -1007,7 +1101,7 @@ bl deploy capacity auto-renew disable --deployed-model example-code --instance-i
 
 **语法**
 
-<a id="code-block-52"></a>
+<a id="code-block-58"></a>
 
 ```bash
 bl deploy capacity delete --deployed-model <code> --instance-id <id> [--reason <text>] [--wait]
@@ -1030,7 +1124,7 @@ bl deploy capacity delete --deployed-model <code> --instance-id <id> [--reason <
 
 **示例**：预览释放容量实例的配置
 
-<a id="code-block-53"></a>
+<a id="code-block-59"></a>
 
 ```bash
 bl deploy capacity delete --deployed-model example-code --instance-id example-instance --dry-run
@@ -1046,7 +1140,7 @@ bl deploy capacity delete --deployed-model example-code --instance-id example-in
 
 **语法**
 
-<a id="code-block-54"></a>
+<a id="code-block-60"></a>
 
 ```bash
 bl deploy capacity unsubscribe --instance-id <id>
@@ -1058,7 +1152,7 @@ bl deploy capacity unsubscribe --instance-id <id>
 
 **示例**：生成容量实例的退订链接
 
-<a id="code-block-55"></a>
+<a id="code-block-61"></a>
 
 ```bash
 bl deploy capacity unsubscribe --instance-id example-instance
@@ -1075,7 +1169,7 @@ bl deploy capacity unsubscribe --instance-id example-instance
 
 **语法**
 
-<a id="code-block-56"></a>
+<a id="code-block-62"></a>
 
 ```bash
 bl deploy overflow --deployed-model <code> --strategy <enable|disable>
@@ -1093,7 +1187,7 @@ bl deploy overflow --deployed-model <code> --strategy <enable|disable>
 
 **示例**：预览设置模型溢出策略的配置
 
-<a id="code-block-57"></a>
+<a id="code-block-63"></a>
 
 ```bash
 bl deploy overflow --deployed-model example-code --strategy enable --dry-run
@@ -1109,7 +1203,7 @@ bl deploy overflow --deployed-model example-code --strategy enable --dry-run
 
 **语法**
 
-<a id="code-block-58"></a>
+<a id="code-block-64"></a>
 
 ```bash
 bl deploy operation get --deployed-model <code> --operation-id <id>
@@ -1122,7 +1216,7 @@ bl deploy operation get --deployed-model <code> --operation-id <id>
 
 **示例**：查询指定容量操作的详情
 
-<a id="code-block-59"></a>
+<a id="code-block-65"></a>
 
 ```bash
 bl deploy operation get --deployed-model example-model-code --operation-id 100001
@@ -1138,7 +1232,7 @@ bl deploy operation get --deployed-model example-model-code --operation-id 10000
 
 **语法**
 
-<a id="code-block-60"></a>
+<a id="code-block-66"></a>
 
 ```bash
 bl deploy operation wait --deployed-model <code> --operation-id <id> [--interval <seconds>] [--poll-timeout <seconds>]
@@ -1153,7 +1247,7 @@ bl deploy operation wait --deployed-model <code> --operation-id <id> [--interval
 
 **示例**：等待容量操作完成并刷新确认容量
 
-<a id="code-block-61"></a>
+<a id="code-block-67"></a>
 
 ```bash
 bl deploy operation wait --deployed-model example-model-code --operation-id 100001

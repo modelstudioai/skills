@@ -14,6 +14,28 @@
 
 ## 2026 年
 
+<a id="region-0-2026-12-03-viduq4-preview"></a>
+
+### 2026-12-03
+
+#### vidu/viduq4-preview\_img2video
+
+视频生成
+
+输入图片与文本描述，生成视频。ViduQ4 Preview是Vidu视频生成模型预览版，支持生成3～16秒视频，分辨率最高支持4K。
+
+[模型详情](../../_short/viduq4-preview-img2video-cef3bdf394335441.md)
+
+* * *
+
+#### vidu/viduq4-preview\_reference2video
+
+视频生成
+
+输入1～15张参考图片与文本描述，生成视频。ViduQ4 Preview是Vidu视频生成模型预览版，支持生成3～16秒视频，分辨率最高支持4K。
+
+[模型详情](../../_short/viduq4-preview-reference2video-62058a19f920bf35.md)
+
 <a id="region-0-2026-12-02"></a>
 
 ### 2026-12-02
@@ -25,6 +47,26 @@
 GLM-5.4 是智谱首款采用 Loop Transformer 架构的旗舰模型，新增视觉理解能力，并将编程拓展到视频制作、游戏开发、3D 建模和机械设计（泛 Coding）。支持 1M 上下文与 128K 输出，原生支持图像、视频与文件输入。
 
 [模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/glm-5-4-by-zhipu.md)
+
+* * *
+
+#### vidu/vidu-i2.5-fos\_reference2image
+
+图片生成
+
+Vidu 推出的图像生成模型，支持文生图、参考生图和图片编辑，可自定义输出尺寸，一次生成多张图片，支持多种输出格式与透明背景。按输入和输出Token积分计费。
+
+[vidu/vidu-i2.5-fos\_reference2image](../../_short/vidu-i2-5-fos-reference2image-f1c78315657fe477.md)
+
+* * *
+
+#### vidu/vidu-i2.5-solis\_reference2image
+
+图片生成
+
+Vidu 推出的图像生成模型，支持文生图、参考生图和图片编辑，可自定义输出尺寸，一次生成多张图片，支持多种输出格式与透明背景。按输入和输出Token积分计费。
+
+[vidu/vidu-i2.5-solis\_reference2image](../../_short/vidu-i2-5-solis-reference2image-39e09043e76a3b0b.md)
 
 <a id="decision-model-release-0-2026-11-18"></a>
 

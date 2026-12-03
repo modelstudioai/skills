@@ -23,9 +23,9 @@
 | 默认音色 | `longanqian_v3.1` |
 | 思考模式 | 不支持 `enable_thinking` |
 | 交互模式 | `server_vad`、`smart_turn`、`smart_turn_v2`（推荐）、push-to-talk |
+| 语音打断 | 不支持 |
 | 说话人增强 | 支持（`smart_turn`、`smart_turn_v2` 模式） |
-
-联网搜索通过 `enable_search` 开启，可与 Function Calling 同时启用。
+| 联网搜索通过 `enable_search` 开启，可与 Function Calling 同时启用。 |  |
 
 <a id="上下文限制"></a>
 

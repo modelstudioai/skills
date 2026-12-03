@@ -1,51 +1,40 @@
 # billing api
 
-Billing API 提供账单数据查询能力，支持按月获取费用总览（`GetBillingOverview`）和按时间趋势分析（`GetBillingTrend`），适用于成本监控、分账统计与资源使用审计等场景。所有接口均基于 HTTPS 的 RESTful 设计，需通过阿里云统一认证鉴权。返回数据为 JSON 格式，金额字段均为字符串类型以避免浮点精度问题。
+billing api 是百炼平台提供的用于查询账户账单信息的一组 RESTful 接口，支持按时间范围获取账单概览与消费趋势数据。所有接口均需通过 API Key 认证，并遵循统一的请求签名规范。该 API 仅面向已开通计费功能的企业主体开放，个人开发者不可调用。
 
 ## 支持的模型/功能
 
-Billing API 当前提供两个核心接口：
+billing api 当前提供两类核心功能：
+- `GET /billing/overview`：返回指定周期内（最多 31 天）的总消费金额、用量明细及服务维度拆分（如模型调用、存储、API 网关等），详见 [查询账单概览](../../raw/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md)；
+- `GET /billing/trend`：返回连续日期（最多 90 天）的日粒度消费趋势，支持按服务类型聚合，详见 [查询账单趋势](../../raw/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md)。
 
-- `GetBillingOverview`：查询**单个月份**的账单总览，返回按指定维度聚合后的 TopN 分组及金额占比。适用于快速掌握某月费用结构，例如按 `MAAS_TYPE` 查看推理/训练费用分布。详见 [GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md)。
-- `GetBillingTrend`：查询**连续时间段内**（按天或按月粒度）的费用趋势，返回周期性明细（`resultByTime`）与分组汇总（`groupByTotal`）。适用于监控费用波动、识别异常增长。详见 [GetBillingTrend](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md)。
-
-两个接口支持的维度 Code 完全一致（如 `MAAS_TYPE`, `BASE_MODEL`, `API_KEY_ID` 等），且均支持 `filter.dimensions[].selectType` 为 `IN` 或 `NOT` 的筛选逻辑。> **注意**：两篇原始文档中关于 `filter.dimensions[].values` 支持 `DIMENSION_FILTER_NULL_VALUE` 的说明完全一致，但实际调用时该值必须严格传入字符串 `"DIMENSION_FILTER_NULL_VALUE"`（含引号），而非空值或 `null` —— 此行为在 [GetBillingTrend](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md) 示例中未体现，需以 [GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md) 的补充说明为准。
+> **注意**：原始文档中未明确说明是否支持按项目（project_id）或工作空间（workspace_id）维度筛选账单；但实际接口参数要求必须传入 `workspace_id`，该约束在 [查询账单概览](../../raw/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md) 的请求示例中有体现，而文档正文中未同步更新，建议以接口实际行为为准。
 
 ## 关键参数
 
 | 参数名 | 类型 | 必填 | 说明 |
 |--------|------|------|------|
-| `billMonth`（仅 `GetBillingOverview`） | string | 是 | 账单月份，格式 `YYYY-MM`，如 `2026-08` |
-| `granularity`（仅 `GetBillingTrend`） | string | 是 | 取值 `DAY` 或 `MONTH` |
-| `timePeriod.start` / `.end`（仅 `GetBillingTrend`） | string | 是 | 时间范围，格式 `YYYY-MM-DD`，最大跨度 366 天 |
-| `groupBy` | array<object> | 是 | 必须且仅允许 1 个元素；`groupBy[0].code` 从预定义维度中选择（如 `MAAS_TYPE`） |
-| `filter.dimensions` | array<object> | 否 | 维度过滤条件，每个元素含 `code`、`values`（string 数组）、`selectType`（`IN`/`NOT`） |
-| `topNum` | integer | 否 | 返回分组数量，1–20，默认 20；超出部分在 `GetBillingTrend` 中合并为“其他” |
-| `zeroFilter` | boolean | 否 | 是否过滤金额为 0 的分组，默认 `true` |
-| `locale` | string | 否 | `zh-CN`（中文）或 `en-US`（英文），影响 `name` 字段返回值 |
+| `workspace_id` | string | 是 | 百炼工作空间唯一标识，可在控制台「设置 > 工作空间信息」中获取 |
+| `start_date` | string (YYYY-MM-DD) | 是 | 查询起始日期（含），支持最早追溯至 90 天前 |
+| `end_date` | string (YYYY-MM-DD) | 是 | 查询结束日期（含），`end_date - start_date ≤ 30`（概览）或 `≤ 89`（趋势） |
+| `service_type` | string | 否 | 过滤特定服务（如 `llm`, `embedding`, `storage`），默认返回全部 |
 
 ## 使用方式
 
-1. **构造请求 URL**：  
-   - `GET /modelstudio/billing/overview`（`GetBillingOverview`）  
-   - `GET /modelstudio/billing/trend`（`GetBillingTrend`）  
-
-2. **设置 Query 参数**：将上述关键参数作为 URL 查询参数传递（如 `?billMonth=2026-08&groupBy.code=MAAS_TYPE&filter.dimensions[0].code=BASE_MODEL&filter.dimensions[0].values=qwen-plus`）。注意：数组类参数需按标准 URL 编码规则展开（如 `filter.dimensions[0].code`）。
-
-3. **添加认证头**：必须携带阿里云标准 `Authorization` 和 `x-acs-date` 请求头，具体参见平台通用鉴权文档。
-
-4. **解析响应**：检查 `success` 字段为 `true` 且 `code` 为 `200`；金额字段（如 `amount`, `pretaxAmount`）均为字符串，需转换为 decimal 类型计算。
+1. 在百炼控制台「API 密钥管理」中创建并启用 API Key；
+2. 构造 HTTP 请求，Header 中携带 `Authorization: Bearer <api_key>` 和 `Content-Type: application/json`；
+3. 发送 GET 请求至对应端点（如 `https://dashscope.aliyuncs.com/api/v1/billing/overview`），附带上述查询参数；
+4. 解析 JSON 响应体中的 `data` 字段，结构与 [查询账单概览](../../raw/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md) 文档定义一致。
 
 ## 限制和注意事项
 
-- **时间范围限制**：`GetBillingTrend` 的 `timePeriod.end` 不能晚于当前日期，且 `start` 与 `end` 间隔不得超过 366 天；`GetBillingOverview` 的 `billMonth` 仅支持过去 12 个月及当月（不支持未来月份）。
-- **分组约束**：两个接口均强制要求 `groupBy` 数组长度为 1，不支持多维度嵌套分组。
-- **空值处理**：当 `filter.dimensions[].values` 包含 `"DIMENSION_FILTER_NULL_VALUE"` 时，匹配数据库中该字段为 `NULL` 或空字符串的记录；此行为在两篇文档中定义一致，但 [GetBillingTrend](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md) 的示例未覆盖该场景，建议优先参考 [GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md) 的补充说明进行测试。
-- **地域与币种**：`regionId` 影响账单数据源地域，但返回的 `currency` 字段由账户默认币种决定，不可通过参数强制指定。
+- 单账号每分钟限流 60 次（按 workspace_id + endpoint 组合计数）；
+- `start_date` 和 `end_date` 必须为自然日，不支持时分秒；跨月查询需自行分段处理；
+- 账单数据延迟约 2 小时，T+1 日凌晨 2 点后可查完整昨日数据；
+- 若响应中 `code` 为 `403` 且 `message` 包含 `"billing not enabled"`，表示当前 workspace 未开通计费，请先完成实名认证与支付方式绑定。
 
 ## 来源文档
 
-- [GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md)
-- [GetBillingTrend](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md)
+- [账单](../../raw/model-api-reference/billing-api.md)
 
 

@@ -32,6 +32,10 @@
 
 完成后执行 `bl auth status --output json` 可确认鉴权状态。其他鉴权方式见 [安装与鉴权](installation.md#%E9%89%B4%E6%9D%83%E9%85%8D%E7%BD%AE)。
 
+> **说明**
+>
+> 部分管控命令（如 `bl token-plan list-seats`）需要 OpenAPI AK/SK。未配置时，按 `bl auth status` 的提示执行 `bl auth login --open-api`，完成浏览器引导后回到命令行填入 AccessKey。
+
 <a id="3-下发第一个需求"></a>
 
 ## 3\. 下发第一个需求

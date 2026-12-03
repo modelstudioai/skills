@@ -1,46 +1,48 @@
 # agent context
 
-`agent context` 是百炼平台中用于增强 Agent 推理能力的核心上下文机制，通过动态注入外部知识、历史记忆与系统连接器配置，使 Agent 能在运行时感知环境并做出更准确决策。它并非静态提示词的一部分，而是由平台在调用前自动组装、结构化注入的运行时上下文。该机制深度集成于百炼 Agent 框架，对模型输入格式有明确约束。
+`agent context` 是百炼平台中用于定义 Agent 行为边界与知识来源的核心机制，它决定了 Agent 在执行任务时可访问的外部信息、历史记忆及数据连接能力。通过组合 Knowledge、Memory 和 Connector 等模块，开发者可灵活构建具备上下文感知能力的智能体。该机制不依赖模型自身参数调整，而是通过运行时注入结构化上下文实现行为定制。
 
-## 支持的模型与功能
+## 支持的模型/功能
 
-当前仅支持 `qwen-max`、`qwen-plus` 和 `qwen-turbo` 三款 Qwen 系列大模型（v202408 及以上版本），其他模型（如 `qwen-1.5-7b-chat`）暂不支持 `agent context` 的自动解析与上下文拼接逻辑。所有支持模型均默认启用 Knowledge、Memory 和 Connector 三大子模块，具体能力详见 [Agent 上下文](../../raw/application-user-guide/agent-context.md)。ParseX 作为可选扩展组件，需显式启用后才参与上下文构建，其结构化提取结果将注入 `parsex` 字段 —— 此行为在 [ParseX 入门概览](../../raw/agent-context/getting-started-overview.md) 中有详细说明。
+`agent context` 本身是平台层能力，**不绑定特定大模型**，所有支持 `agent_mode: true` 的百炼托管模型（如 Qwen-Max、Qwen-Plus、Qwen-Turbo）均可启用。其功能由三类上下文组件构成：
+- **Knowledge（原RAG）**：支持向量检索增强，可接入知识库 [Knowledge（原RAG）](../../raw/application-user-guide/agent-context.md)；
+- **Memory**：提供短期对话记忆与长期记忆库管理，详见 [Memory](../../raw/application-user-guide/agent-context.md)；
+- **Connector**：用于对接外部系统（如数据库、API、飞书、钉钉），具体能力见 [Connector](../../raw/application-user-guide/agent-context.md)。
+
+> **注意**：部分旧版文档将 ParseX 列为独立上下文类型，但根据最新架构设计，ParseX 已整合为 Connector 的子能力（用于非结构化文档解析），不应再作为并列上下文项使用；请以 [ParseX](../../raw/application-user-guide/agent-context.md) 的当前说明为准。
 
 ## 关键参数
 
-`agent context` 通过以下参数控制行为（均位于 `agent_config` 对象内）：
+在调用 `/v1/chat/completions` 创建 Agent 会话时，需在 `extra_parameters` 中声明上下文配置：
 
-- `knowledge.enabled`: 布尔值，默认 `true`；设为 `false` 时跳过知识库检索注入  
-- `memory.enabled`: 布尔值，默认 `true`；禁用后不加载对话历史摘要与长期记忆  
-- `connector.enabled`: 布尔值，默认 `true`；影响是否注入已配置的第三方服务元信息（如飞书群 ID、数据库连接名）  
-- `parsex.enabled`: 布尔值，默认 `false`；启用后触发 ParseX 预处理，结果以 JSON 形式注入 `context.parsex`  
+```json
+{
+  "extra_parameters": {
+    "agent_context": {
+      "knowledge": { "kb_id": "kb-xxx" },
+      "memory": { "session_id": "sess-123", "type": "short_term" },
+      "connector": { "connector_id": "conn-yyy", "params": { "table": "orders" } }
+    }
+  }
+}
+```
 
-> **注意**：原始文档 [Agent 上下文](../../raw/application-user-guide/agent-context.md) 中提及 `connector` 参数路径为 `connector.config`，但实际 API 接受的是 `connector.enabled`；后者为当前生效字段，前者已废弃，请以 SDK v3.2+ 文档为准。
+- `knowledge.kb_id`：必填，知识库唯一标识（需已发布）；
+- `memory.session_id`：必填（若启用 memory），用于关联记忆生命周期；
+- `connector.connector_id`：选填，仅当需调用外部系统时指定。
 
 ## 使用方式
 
-开发者无需手动拼接上下文字符串。只需在创建 Agent 实例时传入完整 `agent_config`，平台将在每次 `run()` 调用前自动构造 `context` 对象并注入模型输入的 `system` 或 `user` 消息中（取决于模型协议）。例如：
-
-```python
-agent = Agent(
-    model="qwen-plus",
-    agent_config={
-        "knowledge": {"enabled": True, "top_k": 3},
-        "memory": {"enabled": True, "max_turns": 5},
-        "connector": {"enabled": False},
-        "parsex": {"enabled": True}
-    }
-)
-```
-
-上下文最终以标准 JSON Schema 格式注入，结构定义见 [Knowledge（原RAG）](../../raw/agent-context/knowledge-base.md) 所述的 `context` 字段规范。
+1. 在控制台创建并发布 Knowledge 库 / Memory 配置 / Connector 实例；
+2. 调用 API 时，在 `extra_parameters.agent_context` 中按需组合各组件对象；
+3. 同一请求中可同时启用 knowledge + memory，或 knowledge + connector，但 memory 与 connector **不可共存于单次调用**（因二者均涉及状态维护，平台暂不支持混合状态上下文）。
 
 ## 限制和注意事项
 
-- 单次请求总上下文长度（含原始 prompt + 自动生成的 context）不得超过模型最大上下文窗口的 90%，超出部分将被静默截断  
-- Memory 模块仅支持百炼内置记忆库，不兼容自建 Redis 或向量库直连；若需定制，须通过 [Memory 概览](../../raw/agent-context/memory-library-overview.md) 提供的 `custom_memory_adapter` 扩展点实现  
-- 启用 `parsex.enabled` 会增加约 300–800ms 预处理延迟，且仅对 `text/plain` 和 `application/pdf` 类型输入生效，其他 MIME 类型将忽略该模块  
-- 所有上下文字段均为只读，Agent 运行时无法修改 `context` 内容；如需动态更新知识或记忆，必须通过 SDK 的 `update_knowledge()` 或 `append_memory()` 方法显式调用
+- 单次请求中 `agent_context` 总大小（含所有嵌套 JSON）不得超过 2MB；
+- Knowledge 检索结果默认截断为 top-3 片段，不可配置；
+- Memory 的 `short_term` 类型仅保留最近 10 轮对话，`long_term` 需显式开启持久化开关；
+- Connector 调用受配额与超时限制（默认 8s），超时后返回空响应而非错误，需在业务侧做降级处理。
 
 ## 来源文档
 

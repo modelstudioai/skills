@@ -6,6 +6,43 @@
 
 遇到问题或有新想法，欢迎去 [GitHub](https://github.com/modelstudioai/cli/issues) 提交 Issue。阿里云百炼 CLI 的功能更新、优化和问题修复完整记录见 [**CHANGELOG.zh.md**](https://github.com/modelstudioai/cli/blob/main/CHANGELOG.zh.md)。
 
+<a id="release-2-16-0"></a>
+
+<a id="2-16-0"></a>
+
+### 2.16.0
+
+2026-12-01
+
+##### 配置与工具
+
+-   新增 **阿里云 OAuth 登录**：`bl auth login --oauth` 使用阿里云账号登录（默认中国站；国际站使用 `--console-site international`），控制台会话与 OpenAPI 凭证自动续期。OAuth 凭证与 API Key、控制台、AK/SK 凭证可共存。`--no-browser` 打印授权地址，在其他设备授权后粘贴完整回调 URL 即可完成登录，不监听本地端口。 详见[配置与工具 · 鉴权管理](../capabilities/platform-management/config.md#%E9%89%B4%E6%9D%83%E7%AE%A1%E7%90%86)。
+-   变更 **`bl auth generate-access-token`**：AK/SK 参数改为可选，命令复用已保存的 OpenAPI 凭证（含 OAuth 托管会话）；仅在未保存凭证时才需要 `--access-key-id` / `--access-key-secret`。 详见[配置与工具 · bl auth generate-access-token](../capabilities/platform-management/config.md#bl-auth-generate-access-token)。
+-   变更 **`bl auth status`**：展示阿里云 OAuth 会话与 OAuth 托管的控制台/OpenAPI 凭证。 详见[配置与工具 · bl auth status](../capabilities/platform-management/config.md#bl-auth-status)。
+
+##### 用量与配额
+
+-   修复 **Token Plan 国际站路由**：`bl token-plan` 命令识别国际站 Model Studio Endpoint（`modelstudio.ap-southeast-1.aliyuncs.com`），正确路由到国际站 OpenAPI 主机，不再因地域预设误判。 详见[用量与配额](../capabilities/platform-management/usage-quota.md)。
+
+<a id="release-2-15-1"></a>
+
+<a id="2-15-1"></a>
+
+### 2.15.1
+
+2026-12-02
+
+##### 模型部署
+
+-   新增 **`bl deploy price`**：新增控制台专属部署询价命令，覆盖六种计费方案——`lora` / `cu` / `ptu` 按目录单价、`tpm-mu` / `mu` 按预付费或后付费订单询价、`ptu-v2` 按控制台预置吞吐订单询价（kTPM ×1000，含预付费按天与 8 小时时段）。参数与控制台创建页表单对齐，出价、配额约束与错误门控均与控制台一致。 详见[模型部署 · bl deploy price](../capabilities/training-deployment/deploy.md#bl-deploy-price)。
+
+##### 模型微调
+
+-   新增 **训练单元（MTU）计费**：`bl finetune price --mtu-spec-code` 改为按训练单元后付费询价（`--unit-count`、`--duration-hours`，单价为每单元每小时）；此模式下不再需要 `--datasets`。 详见[模型微调 · bl finetune price](../capabilities/training-deployment/finetune.md#bl-finetune-price)。
+-   新增 **视觉与混训估价参数**：`bl finetune price` 新增 `--max-pixels`、`--max-steps`、`--max-token-length` 与 `--mixed-strategy code:ratio,...`，使估价与计划创建任务参数一致。图片模型（wan2.7-image\*）与训练轮数无关；服务端无法预估某配置时，费用字段省略，以实际账单为准。 详见[模型微调 · bl finetune price](../capabilities/training-deployment/finetune.md#bl-finetune-price)。
+-   变更 **精调费用兜底价**：模型目录缺少 ft 价格时（如 CosyVoice），`bl finetune fee` / `get` / `watch` 回退到控制台单价计算，不再直接省略费用。 详见[模型微调 · bl finetune get](../capabilities/training-deployment/finetune.md#bl-finetune-get)。
+-   变更 **MTU 计费任务**：`bl finetune watch` / `get` 对 MTU 计费任务不再按 Token 估算费用（其费用按训练单元计）。 详见[模型微调 · bl finetune watch](../capabilities/training-deployment/finetune.md#bl-finetune-watch)。
+
 <a id="release-2-15-0"></a>
 
 <a id="2-15-0"></a>
