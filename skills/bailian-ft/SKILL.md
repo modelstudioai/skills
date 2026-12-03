@@ -1,11 +1,11 @@
 ---
 name: bailian-ft
-description: 百炼模型微调业务工作流。用户说“帮我完成全链路的数据集上传、训练、部署、评测”，或委托 Agent 从数据到模型交付时，整项任务只选 bailian-ft。也适用于判断数据能否开训、按预算选参、处理失败回执、续训和选择部署形态。流程内的 CLI 环境检查、鉴权、命令参数及执行确认由本 Skill 的指南和本机 bl 帮助覆盖。单独询问一条已确定命令的写法、字段或错误码，属于 CLI 命令查询。支持千问、万相和 CosyVoice 的文本、图像、视频和语音任务，包括 OSS 数据、推理日志回流及 DTU／MU／共享 LoRA。
+description: 办理百炼训练、部署、数据集、评测、蒸馏（OPD）和费用评估时，单步或全链路都首选 bailian-ft。若用户只问命令怎么写、某参数怎么传、哪种 ID 或返回字段可用，直接选 bailian-finetune 查命令参考。用户要求实际办理、判断或报价，即使点名 bl 命令，也由 bailian-ft 负责。适用于数据上传与排错、选模型与超参、提交与续训、选部署形态、比较评测结果和估算费用，覆盖千问、万相及 CosyVoice。
 ---
 
 # 百炼模型微调
 
-**接手全链路任务后，后续步骤继续使用本 Skill。** 当用户把数据集上传、训练、部署和评测一起交给你时，只加载 `bailian-ft`。先读[环境准备](references/setup/overview.md)和[数据准备](references/data/overview.md)，已有数据或任务就从相应步骤接续。需要命令细节时，读当前阶段的包内指南，再用本机 `bl <子命令> --help` 核实。环境检查、鉴权和操作确认也使用本包指南，无需加载或读取同机的 `bailian-protocol`、`bailian-finetune`。只有用户单独委托查询某条既定命令时，才按 CLI 命令查询处理。
+**按用户要的结果选入口。** “帮我估算 OPD 蒸馏要花多少钱”由 `bailian-ft` 承接，即使用户点名用 `bl finetune price`。只有“这条命令怎么写、该传哪个参数、返回哪个字段”这样的命令用法查询，才使用 `bailian-finetune`。办理业务时先读当前阶段的指南，用本机 `bl <子命令> --help` 核实。仍有具体用法不明时，按需查阅 `bailian-finetune` 的对应条目，随后由 `bailian-ft` 继续原步骤。全链路从[环境准备](references/setup/overview.md)和[数据准备](references/data/overview.md)进入，已有数据或任务就从相应阶段接续。日常预检、鉴权和执行确认使用本包指南，无需另行加载共享协议。
 
 **任何 `bl` 命令遇到鉴权失败，都先进入[鉴权失败后继续原任务](references/setup/authentication.md#鉴权失败后继续原任务)。** 这条规则覆盖直接执行的命令、配方或脚本调用的子命令，以及用户贴来的错误回执。发现缺少凭证、令牌过期、`401 InvalidApiKey` 或工作空间拒绝访问时，先用本地读取工具打开该指南。回复使用 [打开百炼认证指南](references/setup/authentication.md) 这样的 Markdown 链接，目标换成刚读到的本地文件路径，并说明哪一步需要授权。中国站或国际站生产首次遇到缺凭证、`No API key found` 或 `InvalidApiKey`，且用户尚未选择授权方式时，**在这次答复中列全三项并请用户选择**：OAuth 委托（`bl auth login --oauth`）、RAM AK/SK 无人值守（`--open-api`）、控制台网页登录（`--console`）。按本机帮助标明可用性。即使 `bl workspace list` 已成功，也说明可沿用该身份，训练查询要另核目标空间的模型 API Key。用户已选方式时沿用；已登录但缺业务权限时直接处理原空间授权。鉴权阻塞时只问当前的选择，付费确认留到鉴权恢复后。恢复后接回原操作。
 
