@@ -1,6 +1,6 @@
 ---
 name: bailian-ft
-description: 百炼数据集、训练与续训（含 RL）、蒸馏（OPD）、部署、评测和费用评估的首选 Skill，覆盖千问、万相和 CosyVoice。用于办理业务、解释费用、衔接文件或任务 ID，以及查询 bl console call 的业务 API、请求体和返回字段。只查独立的 bl 原生子命令语法时，可直接用本机 --help 或参考 bailian-finetune 的对应条目。
+description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费用核算的首选 Skill。涵盖跨阶段命令与返回字段，例如从 bl dataset upload 回执取训练文件 ID（file_id）交给开训命令，以及用 bl console call 查业务 API 和请求体。可从任一阶段进入。准备 bl 和鉴权、核对预发或生产空间，清洗上传数据、管理版本、回流推理日志。选基模与超参，按模型核对 CPT、SFT、DPO、RL、OPD 和 LoRA 能力，估价开训、查状态与日志、按 checkpoint 导出或续训。覆盖千问文本与视觉理解、万相图像与视频生成、CosyVoice 语音合成等定制场景。核对外部模型导入与微调模型量化条件，部署、试调和释放服务，在本地或平台评测中对比效果，复核报告与账单。单独查 bl 原生子命令语法可直接用本机 --help 或参考 bailian-finetune。
 ---
 
 # 百炼模型微调
