@@ -222,6 +222,12 @@
     -   仅思考模式：MiniMax-M2.5
 -   稀宇科技部署
     
+    -   仅思考模式：MiniMax/MiniMax-M4
+        
+        > **说明**
+        >
+        > MiniMax/MiniMax-M4 始终开启思考，不支持关闭。可通过 `reasoning_effort` 参数设置 `low`、`medium`、`high`、`xhigh` 或 `max`，默认值为 `max`。
+        
     -   仅思考模式：MiniMax/MiniMax-M3.1-Flash
         
         > **说明**

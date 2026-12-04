@@ -2,6 +2,8 @@
 
 Token Plan 个人版的套餐权益、账号权限、升级续费、退订和使用规则。
 
+Grok Build 原名为 Cursor，Grok Build 与 Cursor 指同一个工具。
+
 > **说明**
 >
 > Token Plan 个人版目前仅支持**华北2（北京）**地域。

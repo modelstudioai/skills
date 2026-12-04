@@ -1,146 +1,81 @@
 # 异步任务调用模式
 
-异步任务调用模式是百炼平台针对耗时较长的生成类模型（如视频生成、3D 建模、图像生成等）提供的标准调用机制。开发者通过"创建任务 → 获取 task_id → 轮询或接收通知获取结果"的两步流程完成调用，避免长时间阻塞 HTTP 连接。
-
----
+异步任务调用模式是百炼平台针对耗时型生成任务（视频、3D、部分图像与音频处理）采用的统一调用范式：客户端先提交请求创建任务并立即获得 `task_id`，随后通过查询接口轮询或接收回调获取最终结果。该模式将"请求提交"与"结果获取"解耦，避免长连接超时，适用于单次执行耗时数十秒到数分钟的场景。
 
 ## 核心流程
 
-```
-┌──────────────┐       ┌──────────────┐       ┌──────────────────────┐
-│  POST 创建任务 │──────▶│ 返回 task_id  │──────▶│ GET 轮询 / 事件通知回调 │
-└──────────────┘       └──────────────┘       └──────────────────────┘
-                                                       │
-                                              ┌────────▼────────┐
-                                              │ SUCCEEDED/FAILED │
-                                              └─────────────────┘
-```
+所有采用该模式的 API 遵循相同的两步式协议：
 
-1. **提交任务**：向对应模型的 API 端点发送 POST 请求，请求头必须包含 `X-DashScope-Async: enable`。服务端立即返回 `task_id`，不等待生成完成。
-2. **获取结果**：通过通用任务查询接口 `GET /api/v1/tasks/{task_id}` 轮询状态，或配置事件通知被动接收完成消息。
+1. **创建任务**：向模型对应的 endpoint 发送 POST 请求，响应中返回 `task_id`（不返回生成结果）。
+2. **获取结果**：使用 `task_id` 发送 GET 请求查询任务状态，直到状态变为终态后读取输出（如视频 URL、3D 模型文件等）。
 
----
+任务状态机为：`PENDING → RUNNING → SUCCEEDED / FAILED / UNKNOWN`。
 
-## 适用场景
+关键约束：
 
-| 场景 | 典型模型 | 说明 |
-|------|----------|------|
-| **视频生成** | 万相 3.0/2.7、可灵 v3/v4、HappyHorse、PixVerse、Vidu、MiniMax | 所有视频生成接口**仅支持异步**，缺少异步头会报错 |
-| **3D 生成** | Tripo-H3.1、Tripo-P1.0、ImageToSplat 及后处理链路 | 统一异步端点，通过 `model` 字段区分能力 |
-| **图像生成** | 万相文生图 V2、可灵长图、部分千问模型 | 同时支持同步与异步；长图生成（2~5 分钟）推荐异步 |
-| **音频处理** | 语音识别（离线）、音视频翻译、音频生成 | 非实时目录下的接口适用于异步批处理 |
-| **模型生产** | 微调训练、模型导入、模型压缩 | 训练/导入/压缩任务均为异步，通过 job_id 轮询状态 |
+- `task_id` 及任务结果通常保留 **24 小时**，过期后无法查询，请及时下载产物。
+- 任务查询接口限流 **20 QPS**（账号维度），高频轮询会触发限流。
+- 请勿对同一输入重复创建任务；拿到 `task_id` 后应复用查询而非重新提交。
 
-> **判断依据**：若模型推理耗时超过数秒（通常视频 > 30s、3D > 60s、长图 > 2min），应使用异步模式。文本生成等低延迟模型通常使用同步或流式调用。
+## 在各场景中的使用
 
----
+### 视频生成
+
+所有视频生成 API（万相、HappyHorse、爱诗、可灵、Vidu、MiniMax、VideoRetalk 等）**只支持异步调用**，单次任务通常耗时 1–5 分钟。不同模型系列共用两步流程，但 endpoint 路径有差异：多数任务走 `video-generation/video-synthesis`，万相早期首尾帧生视频、图生动作、数字人等走 `image2video/video-synthesis`。部分能力有并发限制（如 VideoRetalk 同时仅允许 1 个任务运行）。详见 [video generation api](../api/video-generation-api.md)。
+
+### 3D 生成（Tripo）
+
+Tripo 全系列（建模、贴图、分割、重拓扑、格式转换、绑骨、动画重定向）共用同一个异步端点，通过 `model` 字段区分能力。**HTTP 调用必须携带请求头 `X-DashScope-Async: enable`**，缺失会报错 `current user api does not support synchronous calls`。后处理任务可直接引用上游任务的 `task_id` 作为输入，形成"生成 → 检查 → 绑骨 → 动画"的链式流水线。仅限华北2（北京）地域。详见 [3d generation](../api/3d-generation.md)。
+
+### 图像生成
+
+图像生成 API 分为同步与异步两类，需按模型选择：轻量快速模型（如 Z-Image、部分文生图 turbo 版）可同步返回；耗时较长的任务（如可灵长图生成，约 2–5 分钟）采用异步模式。调用前请确认目标模型的调用方式，不要假设同系列模型行为一致。详见 [image generation](../api/image-generation.md)。
+
+### 非实时音视频
+
+语音识别（离线转写）、音频打标、音频生成、音视频翻译等非实时接口普遍采用异步模式：提交任务后凭 `task_id` 轮询结果。需要低延迟的实时流式场景应改用实时音视频 API，不适用本模式。详见 [audio api directory](../api/audio-api-directory.md)。
+
+### Batch 与调优等长任务
+
+文件管理 API 上传的训练/批处理文件（`purpose` 为 `fine-tune` / `batch`）用于发起模型调优和 Batch 任务，这类长任务同样基于任务 ID 跟踪进度。详见 [file management api](../api/file-management-api.md)。
 
 ## 关键参数与配置
 
-### 必需请求头
+| 项目 | 说明 |
+|---|---|
+| `X-DashScope-Async: enable` | 请求头，声明异步调用；Tripo 等仅支持异步的接口必填 |
+| `task_id` | 创建任务返回的唯一标识，用于查询、取消及作为下游任务输入；有效期 24 小时 |
+| `Authorization: Bearer $DASHSCOPE_API_KEY` | 鉴权头，需与目标地域匹配（如 Tripo 仅限北京地域 Key） |
+| `model` | 指定具体模型/能力，同一端点下区分任务类型 |
+| 查询限流 | 20 QPS（账号维度），建议轮询间隔 ≥ 数秒并做退避 |
 
-| Header | 值 | 说明 |
-|--------|-----|------|
-| `Content-Type` | `application/json` | 必选 |
-| `Authorization` | `Bearer <API_KEY>` | 百炼 API Key，需匹配目标地域 |
-| `X-DashScope-Async` | `enable` | **强制要求**。缺失将返回错误：`current user api does not support synchronous calls` |
+## 结果通知：替代轮询
 
-### 任务状态流转
+为避免频繁轮询触发限流，平台支持通过 **HTTP 回调 URL** 或 **RocketMQ**（基于事件总线 EventBridge）接收任务完成通知。收到通知后仅需一次查询即可获取结果，适合高并发或批量任务场景。
 
-```
-PENDING → RUNNING → SUCCEEDED
-                  → FAILED
-                  → UNKNOWN
-```
+平台还提供统一的异步任务管理接口，支持：
 
-| 状态 | 含义 |
-|------|------|
-| `PENDING` | 排队中，尚未开始执行 |
-| `RUNNING` | 正在生成 |
-| `SUCCEEDED` | 生成完成，结果可读取 |
-| `FAILED` | 生成失败，查看错误信息 |
-| `UNKNOWN` | 状态未知（极少出现） |
+- 单任务状态查询
+- 批量状态查询
+- 取消排队中（PENDING）的任务
 
-### 任务查询接口
+详见 [more about models](../api/more-about-models.md) 中的异步任务管理与任务完成通知章节。
 
-```
-GET https://dashscope.aliyuncs.com/api/v1/tasks/{task_id}
-Authorization: Bearer <API_KEY>
-```
+## 开发者实践建议
 
-- **限流**：20 QPS（按主账号维度）
-- **数据保留**：任务完成后结果通常保留 **24 小时**，超时自动清理
-- **取消任务**：仅 `PENDING` 状态的任务可取消
-
-### 创建任务的通用请求体
-
-```json
-{
-  "model": "wan3.0-t2v",
-  "input": {
-    "prompt": "一只猫在草地上奔跑"
-  },
-  "parameters": {
-    "duration": 5,
-    "resolution": "1080p"
-  }
-}
-```
-
-不同模型的 `input` 和 `parameters` 结构各异，但外层 `model` + `input` + `parameters` 的三段式结构保持一致。
-
----
-
-## 结果获取策略
-
-### 方式一：主动轮询
-
-适合低并发、小规模场景。建议轮询间隔 3~10 秒，避免触发 20 QPS 限流。
-
-```python
-import time, requests
-
-task_id = create_task(...)  # 提交任务获得 task_id
-
-while True:
-    resp = requests.get(
-        f"https://dashscope.aliyuncs.com/api/v1/tasks/{task_id}",
-        headers={"Authorization": f"Bearer {api_key}"}
-    )
-    status = resp.json()["output"]["task_status"]
-    if status in ("SUCCEEDED", "FAILED"):
-        break
-    time.sleep(5)
-```
-
-### 方式二：事件通知（推荐高并发场景）
-
-通过 EventBridge 配置 HTTP 回调 URL 或 RocketMQ 接收任务完成推送，无需轮询。
-
-| 对比维度 | 主动轮询 | 事件通知 |
-|----------|----------|----------|
-| 限流风险 | 20 QPS 上限 | 无轮询限流 |
-| 实时性 | 取决于轮询频率 | 任务完成后立即推送 |
-| 实现复杂度 | 低 | 需配置 EventBridge |
-| 适用规模 | 少量任务 | 大批量并发任务 |
-
----
-
-## 开发注意事项
-
-1. **地域匹配**：视频生成、3D 生成等接口多数仅限华北2（北京）地域，务必使用该地域签发的 API Key。
-2. **结果时效**：生成的视频/图片 URL 和任务结果仅保留 24 小时，需在有效期内下载或转存至 OSS。
-3. **并发控制**：部分模型有同时处理任务数限制（如 VideoRetalk 限制为 1），超出会排队或拒绝。
-4. **SDK 封装**：DashScope Python/Java SDK 已内置异步任务的提交与轮询逻辑，可直接使用高层方法而无需手动管理 task_id。
-5. **连接复用**：高并发轮询场景下，配置 SDK 连接池（Java `connectionPoolSize` 默认 32）或使用自定义 HTTP 客户端（Python）减少连接开销。
+- **轮询策略**：采用递增间隔（如 5s → 10s → 30s），设置总超时上限；优先使用回调/MQ 通知。
+- **及时持久化产物**：结果 URL 与 `task_id` 仅保留 24 小时，任务成功后立即下载或转存至自有存储（如阿里云 OSS）。
+- **幂等与去重**：记录已提交的 `task_id`，失败重试前先查询原任务状态，避免重复计费。
+- **错误处理**：区分 `FAILED`（业务失败，检查错误信息）与 `UNKNOWN`（状态未知，可重试查询），并对限流响应做退避重试。
+- **地域校验**：调用前确认模型的地域限制与 API Key 归属，跨地域调用会直接失败。
 
 ## 关联主题页
 
 - [video generation api](../api/video-generation-api.md)
-- [3d generation](../api/3d-generation.md)
 - [image generation](../api/image-generation.md)
+- [3d generation](../api/3d-generation.md)
 - [more about models](../api/more-about-models.md)
+- [file management api](../api/file-management-api.md)
 - [audio api directory](../api/audio-api-directory.md)
-- [model production](../api/model-production.md)
 
 

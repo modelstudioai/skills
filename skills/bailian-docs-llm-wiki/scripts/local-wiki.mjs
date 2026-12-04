@@ -3,76 +3,47 @@
  * local-wiki.mjs —— 百炼 Wiki 本地自愈缓存（内容环）脚本
  *
  * 设计依据：docs/design/wiki-local-skill.md。
- * 定位：随消费级 skill 包分发；只做确定性工作，不调 LLM（合成由宿主 agent 传入）；
- *       自包含（仅 node: 内置模块）；每次调用读最新磁盘。
- *
- * 子命令：init / lint / lookup / verdict / compile / record / share / index
- * 纯函数（无 I/O，可测）：slugify / quoteContains / valueMatches / parsePointer /
- *   computeLintState / gapVerdict / compileVerify / matchPages / renderIndex / evictLRU
+ * 定位：随消费级 skill 包分发；只做确定性工作，不调 LLM；自包含（仅 node: 内置）；每次调用读最新磁盘。
+ * 子命令：init / lint / lookup / verdict / compile / record / index（share 上传通道未实现，仅预览）。
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, appendFileSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { homedir } from "node:os";
 import { createHash } from "node:crypto";
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 
 // =========================================================================
-// 命名常量（消除 magic string；取值即对外契约，勿随意改）
+// 命名常量
 // =========================================================================
 
 export const CACHE_VERSION = 1;
 export const DEFAULT_PAGE_CAP = 50;
 
-/** 缓存根目录下的文件/目录名（布局见 cachePaths JSDoc） */
 export const FILES = {
-  manifest: "manifest.json",   // 缓存级元信息
-  index: "index.md",           // 可再生索引视图
-  journal: "journal.jsonl",    // 持久日志 = 发件箱
-  pagesDir: "pages",           // 补页正文目录
-  entriesDir: "entries",       // 补页元数据目录
+  manifest: "manifest.json",
+  index: "index.md",
+  journal: "journal.jsonl",
+  pagesDir: "pages",
+  entriesDir: "entries",
 };
 
-/** skill 包内被本脚本读取的权威源文件（相对 packageRoot） */
 export const PACKAGE_FILES = {
-  modelsJsonl: join("models", "models.jsonl"),  // 模型结构化数据（字段级权威源）
-  versionJson: join("wiki", "version.json"),    // 包版本号（lint 门控依据）
+  modelsJsonl: join("models", "models.jsonl"),
+  versionJson: join("wiki", "version.json"),
 };
 
-/** 缓存页 lint 状态（派生量，定义见 computeLintState） */
 export const LINT_STATE = {
-  valid: "valid",                 // 已验真 + 源未变 + 引文可定位
-  needsReview: "needs-review",    // 源已变 / 引文在当前源中找不到
-  orphan: "orphan",               // 源文件已删
-  unverified: "unverified",       // 编译校验未过
-  external: "external",           // 外部证据页（豁免包内验真）
-  evicted: "evicted",             // 正文已 LRU 淘汰（元数据仍在）
+  valid: "valid", needsReview: "needs-review", orphan: "orphan",
+  unverified: "unverified", external: "external", evicted: "evicted",
 };
-
-/** 页来源 */
 export const PROVENANCE = { package: "package", external: "external" };
-
-/** 源指针类型 */
 export const SOURCE_TYPE = { models: "models", modelsFile: "models-file", raw: "raw" };
-
-/** verdict 三态 */
 export const VERDICT_STATE = { satisfied: "SATISFIED", directAnswerable: "DIRECT-ANSWERABLE", gap: "GAP" };
-
-/** 账本事实来源 tag */
 export const FACT_SOURCE = { skill: "skill", external: "external", parametric: "parametric", none: "none" };
-
-/** 引用所属层（用于区分 SATISFIED vs DIRECT-ANSWERABLE） */
 export const CITED_LAYER = { wiki: "wiki", models: "models", raw: "raw" };
-
-/** journal 记录动作 */
 export const JOURNAL_ACTION = { compile: "compile", gap: "gap" };
-
-/** 缓存命中后的动作 */
 export const CACHE_ACTION = { recompile: "recompile" };
-
-/** 需重编译的 lintState 集合 */
 export const RECOMPILE_STATES = [LINT_STATE.needsReview, LINT_STATE.unverified, LINT_STATE.evicted];
-
-/** gap 失败类型枚举（无自由文本） */
 export const FAILURE_TYPES = [
   "missing-entity", "missing-attribute", "needs-synthesis",
   "stale-contradiction", "ambiguous", "needs-external", "ungrounded",
@@ -82,17 +53,11 @@ export const FAILURE_TYPES = [
 // 纯函数（无 I/O）
 // =========================================================================
 
-/** pageKey → 文件名安全 slug（保留 unicode 字母数字，分隔符归一为 -） */
 export function slugify(pageKey) {
-  return String(pageKey)
-    .trim()
-    .replace(/[\\/:*?"<>|\s]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .toLowerCase();
+  return String(pageKey).trim()
+    .replace(/[\\/:*?"<>|\s]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").toLowerCase();
 }
 
-/** 引文是否被源文本包含（归一空白后逐字匹配，容忍 markdown 重排） */
 export function quoteContains(sourceText, quote) {
   const normalize = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
   const needle = normalize(quote);
@@ -100,30 +65,26 @@ export function quoteContains(sourceText, quote) {
   return normalize(sourceText).includes(needle);
 }
 
-/** 结构化值是否匹配（字符串归一 + 数值等价） */
 export function valueMatches(claimValue, currentValue) {
   const left = String(claimValue ?? "").trim();
   const right = String(currentValue ?? "").trim();
   if (left === right) return true;
   const leftNum = Number(left);
   const rightNum = Number(right);
-  if (left !== "" && right !== "" && !Number.isNaN(leftNum) && !Number.isNaN(rightNum)) {
-    return leftNum === rightNum;
-  }
+  if (left !== "" && right !== "" && !Number.isNaN(leftNum) && !Number.isNaN(rightNum)) return leftNum === rightNum;
   return false;
 }
 
-/** 解析源指针：models.jsonl#<model>.<field>（字段级）或 raw/x.md（文件级） */
+/**
+ * 解析源指针。models 返回 {type, locator}（model/field 拆分交给 resolveModelField，
+ * 因为模型名可能含点，如 kimi-k2.5，须按真实模型名最长匹配，不能简单 lastIndexOf(".")）。
+ * raw/models-file 返回 {type, path}。
+ */
 export function parsePointer(ref) {
   const text = String(ref ?? "");
   const hashIndex = text.indexOf("#");
   if (text.startsWith("models.jsonl#") && hashIndex > 0) {
-    const locator = text.slice(hashIndex + 1);
-    const dotIndex = locator.lastIndexOf(".");
-    if (dotIndex > 0) {
-      return { type: SOURCE_TYPE.models, model: locator.slice(0, dotIndex), field: locator.slice(dotIndex + 1) };
-    }
-    return { type: SOURCE_TYPE.models, model: locator, field: null };
+    return { type: SOURCE_TYPE.models, locator: text.slice(hashIndex + 1) };
   }
   const path = hashIndex > 0 ? text.slice(0, hashIndex) : text;
   if (path.startsWith("models/")) return { type: SOURCE_TYPE.modelsFile, path };
@@ -131,11 +92,53 @@ export function parsePointer(ref) {
 }
 
 /**
- * 计算 lintState（派生量）。优先级：external > evicted > unverified > orphan > needs-review > valid。
- * @param {object} entry 缓存条目（provenance/verified/bodyEvicted/claims）
- * @param {object} sourceStates 每指针 ref → {exists, containsQuote, valueMatch}
- * @returns {string} LINT_STATE 之一
+ * 按真实模型名最长前缀匹配拆分 locator → {model, field}。
+ * 例：locator="kimi-k2.5.contextWindow"，modelNames 含 "kimi-k2.5" → model="kimi-k2.5", field="contextWindow"。
+ * locator="kimi-k2.5"（整行）→ field=null。无匹配 → model=locator, field=null, matched=false。
  */
+export function resolveModelField(locator, modelNames) {
+  const candidates = [...modelNames]
+    .filter((name) => locator === name || locator.startsWith(name + "."))
+    .sort((left, right) => right.length - left.length);
+  const model = candidates[0];
+  if (!model) return { model: locator, field: null, matched: false };
+  const field = locator === model ? null : locator.slice(model.length + 1);
+  return { model, field, matched: true };
+}
+
+/**
+ * 取字段值，支持数组过滤路径 prices[type=input_token].price 与点路径 a.b。
+ * @returns {{found:boolean, value:*}}
+ */
+export function resolveField(row, field) {
+  if (!field) return { found: true, value: row };
+  const arrayMatch = field.match(/^(\w+)\[(\w+)=([^\]]+)\]\.(\w+)$/);
+  if (arrayMatch) {
+    const [, arrName, key, val, sub] = arrayMatch;
+    const arr = row?.[arrName];
+    if (!Array.isArray(arr)) return { found: false, value: undefined };
+    const item = arr.find((element) => String(element?.[key]) === val);
+    if (!item || !(sub in item)) return { found: false, value: undefined };
+    return { found: true, value: item[sub] };
+  }
+  let cursor = row;
+  for (const part of field.split(".")) {
+    if (cursor == null || typeof cursor !== "object" || !(part in cursor)) return { found: false, value: undefined };
+    cursor = cursor[part];
+  }
+  return { found: true, value: cursor };
+}
+
+/** 从引用前缀推断所属层（不依赖 agent 填 citedLayer） */
+export function inferCitedLayer(citation, explicit) {
+  if (explicit && CITED_LAYER[explicit]) return explicit;
+  const text = String(citation ?? "");
+  if (text.startsWith("models.jsonl#") || text.startsWith("models/")) return CITED_LAYER.models;
+  if (text.startsWith("raw/")) return CITED_LAYER.raw;
+  if (text.startsWith("wiki/")) return CITED_LAYER.wiki;
+  return CITED_LAYER.wiki;
+}
+
 export function computeLintState(entry, sourceStates = {}) {
   if (entry.provenance === PROVENANCE.external) return LINT_STATE.external;
   if (entry.bodyEvicted) return LINT_STATE.evicted;
@@ -154,33 +157,32 @@ export function computeLintState(entry, sourceStates = {}) {
 }
 
 /**
- * compile 验真（按源类型）：models 需引文包含+值匹配；raw/wiki 仅引文包含。
- * @param {Array} claims [{id, assertion, evidenceQuote, sourcePointer, valueAtCompile}]
- * @param {object} sources 每指针 ref → {exists, text, value}
- * @returns {{verified:boolean, perClaim:Array}}
+ * compile 验真：源支持 + 正文绑定。
+ * - models：字段值匹配 + 引文包含（对字段值文本）；raw/wiki：引文包含。
+ * - 正文绑定：每条 claim 的引文/值必须出现在正文里，否则写错的页不能拿 verified。
+ * @param {Array} claims @param {object} sources 每 ref → {exists, fieldExists, text, value} @param {string} content 正文
  */
-export function compileVerify(claims, sources = {}) {
+export function compileVerify(claims, sources = {}, content = "") {
   const perClaim = (claims || []).map((claim) => {
     const pointer = claim.sourcePointer || {};
-    const source = sources[pointer.ref] || { exists: false, text: "", value: undefined };
+    const source = sources[pointer.ref] || { exists: false, fieldExists: false, text: "", value: undefined };
     const id = claim.id ?? claim.assertion;
-    if (!source.exists) return { id, verified: false, reason: "source-missing" };
+    if (!source.exists || source.fieldExists === false) return { id, verified: false, reason: "source-missing" };
     const contained = quoteContains(source.text, claim.evidenceQuote);
-    if (pointer.type === SOURCE_TYPE.models) {
-      const matched = valueMatches(claim.valueAtCompile, source.value);
-      return { id, verified: contained && matched, reason: contained ? (matched ? "ok" : "value-mismatch") : "quote-missing" };
-    }
-    return { id, verified: contained, reason: contained ? "ok" : "quote-missing" };
+    const sourceOk = pointer.type === SOURCE_TYPE.models
+      ? contained && valueMatches(claim.valueAtCompile, source.value)
+      : contained;
+    const bound = pointer.type === SOURCE_TYPE.models
+      ? (quoteContains(content, claim.evidenceQuote) || quoteContains(content, String(claim.valueAtCompile ?? "")))
+      : quoteContains(content, claim.evidenceQuote);
+    const verified = sourceOk && bound;
+    const reason = !sourceOk ? (contained ? "value-mismatch" : "quote-missing") : (!bound ? "body-not-bound" : "ok");
+    return { id, verified, reason };
   });
   const verified = perClaim.length > 0 && perClaim.every((result) => result.verified);
   return { verified, perClaim };
 }
 
-/**
- * gap 判定（确定性，只看账本；脚本判不了"包内有源但 agent 没找到"）。
- * @param {object} ledger {question, failureType, pageKey, requiredFacts:[{id,source,citation,citedLayer,cachePageKey}]}
- * @param {object} ctx {citationStatus:{citation:{locatable}}, cacheStates:{pageKey:lintState}}
- */
 export function gapVerdict(ledger, ctx = {}) {
   const facts = ledger.requiredFacts || [];
   const citationStatus = ctx.citationStatus || {};
@@ -188,8 +190,7 @@ export function gapVerdict(ledger, ctx = {}) {
   const failureType = FAILURE_TYPES.includes(ledger.failureType) ? ledger.failureType : null;
 
   const citationChecks = facts.map((fact) => ({
-    id: fact.id,
-    citation: fact.citation,
+    id: fact.id, citation: fact.citation,
     locatable: fact.source === FACT_SOURCE.skill ? Boolean(citationStatus[fact.citation]?.locatable) : null,
   }));
 
@@ -199,52 +200,44 @@ export function gapVerdict(ledger, ctx = {}) {
     && facts.every((fact) => fact.source === FACT_SOURCE.skill);
 
   let state;
-  if (facts.length === 0) {
-    state = VERDICT_STATE.gap;
-  } else if (allSkillLocatable) {
-    const allWiki = skillFacts.every((fact) => (fact.citedLayer || CITED_LAYER.wiki) === CITED_LAYER.wiki);
+  if (facts.length === 0) state = VERDICT_STATE.gap;
+  else if (allSkillLocatable) {
+    const allWiki = skillFacts.every((fact) => inferCitedLayer(fact.citation, fact.citedLayer) === CITED_LAYER.wiki);
     state = allWiki ? VERDICT_STATE.satisfied : VERDICT_STATE.directAnswerable;
-  } else {
-    state = VERDICT_STATE.gap;
-  }
+  } else state = VERDICT_STATE.gap;
 
   const distinctSources = new Set(facts.map((fact) => fact.citation).filter(Boolean));
   const shouldCompile = facts.length >= 2 || distinctSources.size >= 2;
-
   const compileSources = [...new Set(
-    facts.filter((fact) => fact.source === FACT_SOURCE.skill && citationStatus[fact.citation]?.locatable)
-      .map((fact) => fact.citation),
+    facts.filter((fact) => fact.source === FACT_SOURCE.skill && citationStatus[fact.citation]?.locatable).map((fact) => fact.citation),
   )];
-
   const cacheActions = [];
   for (const fact of facts) {
     if (!fact.cachePageKey) continue;
     const lintState = cacheStates[fact.cachePageKey];
-    if (RECOMPILE_STATES.includes(lintState)) {
-      cacheActions.push({ pageKey: fact.cachePageKey, lintState, action: CACHE_ACTION.recompile });
-    }
+    if (RECOMPILE_STATES.includes(lintState)) cacheActions.push({ pageKey: fact.cachePageKey, lintState, action: CACHE_ACTION.recompile });
   }
-
   return { state, failureType, shouldCompile, compileSources, pageKey: ledger.pageKey ?? null, cacheActions, citationChecks };
 }
 
-/** lookup 匹配：精确名（pageKey/slug/title）+ 关键词（topics 交集），不做语义检索 */
+/** lookup 匹配：精确名 + 关键词（含中文问句反向包含，如"kimi的价格"命中主题"价格"） */
 export function matchPages(entries, query) {
   const needle = String(query ?? "").trim().toLowerCase();
   if (!needle) return [];
-  const terms = needle.split(/\s+/).filter(Boolean);
+  const terms = needle.split(/[\s,，、]+/).filter(Boolean);
   const scored = [];
   for (const entry of entries) {
     const names = [entry.pageKey, entry.slug, entry.title].map((name) => String(name ?? "").toLowerCase());
     const exact = names.some((name) => name === needle || name.includes(needle));
-    const topics = (entry.topics || []).map((topic) => String(topic).toLowerCase());
+    const topics = (entry.topics || []).map((topic) => String(topic).toLowerCase()).filter(Boolean);
     const keywordHits = terms.filter((term) => topics.some((topic) => topic.includes(term)) || names.some((name) => name.includes(term)));
-    if (exact || keywordHits.length > 0) scored.push({ entry, score: (exact ? 100 : 0) + keywordHits.length });
+    const reverseHits = topics.filter((topic) => needle.includes(topic));
+    const score = (exact ? 100 : 0) + keywordHits.length + reverseHits.length;
+    if (exact || keywordHits.length > 0 || reverseHits.length > 0) scored.push({ entry, score });
   }
   return scored.sort((left, right) => right.score - left.score).map((item) => item.entry);
 }
 
-/** 渲染本地索引（可再生视图，非权威发现路径） */
 export function renderIndex(entries) {
   const lines = ["# 本地自愈缓存索引", "", "> 可再生视图；权威发现路径是 lookup 脚本。", ""];
   for (const entry of [...entries].sort((left, right) => String(left.pageKey).localeCompare(String(right.pageKey)))) {
@@ -254,7 +247,6 @@ export function renderIndex(entries) {
   return lines.join("\n") + "\n";
 }
 
-/** LRU 淘汰：按 lastAccessAt 升序，超 cap 的标 bodyEvicted（保留元数据，删正文） */
 export function evictLRU(entries, cap = DEFAULT_PAGE_CAP) {
   const active = entries.filter((entry) => !entry.bodyEvicted);
   if (active.length <= cap) return { entries, evicted: [] };
@@ -275,25 +267,6 @@ const writeJson = (path, data) => { mkdirSync(dirname(path), { recursive: true }
 const readText = (path) => existsSync(path) ? readFileSync(path, "utf-8") : null;
 const nowIso = () => new Date().toISOString();
 
-/**
- * 缓存目录布局（持久，扁平，无版本键、无 spool）。每个文件的作用：
- *
- * - manifest.json   缓存级元信息 {cacheVersion, baseVersionLastSeen, createdAt}。
- *                   init 读写；baseVersionLastSeen 与包内 version.json 比对决定是否需要全量 lint。
- * - index.md        全部缓存页的可再生索引视图（标题→pages/<slug>.md + lintState）。
- *                   compile/lint/init/index 重生成；**仅供人读，权威发现路径是 lookup**。
- * - pages/<slug>.md 补页正文（markdown，frontmatter + 来源文档）。compile 写；LRU 淘汰时删（元数据保留）。
- * - entries/<slug>.json 补页元数据（永久）：{pageKey, slug, title, topics, provenance, claims[],
- *                   sourceHashes, lintState, verified, bodyEvicted, createdAt/lastValidatedAt/lastAccessAt}。
- *                   compile 写、lint/init 更新 lintState、lookup/verdict 读。claims 内每条含
- *                   {id, assertion, evidenceQuote, sourcePointer{type,ref}, valueAtCompile}。
- * - journal.jsonl   append-only 持久日志 = 发件箱。两类记录：
- *                   compile {action:"compile", pageKey, lintState, verified, snapshot(页全文), uploaded}；
- *                   gap {action:"gap", failureType, pageKey, questionHash, uploaded}。
- *                   share 读它预览/上传/标 uploaded；保留规则：未上传留全文快照、已上传可压缩。
- *
- * @param {string} root 缓存根（默认 ~/.bailian/wiki-local）
- */
 export function cachePaths(root) {
   return {
     root,
@@ -305,7 +278,7 @@ export function cachePaths(root) {
   };
 }
 
-/** 构造源解析 reader（注入式，便于测试）。models 按 `model` 字段定位取字段值；raw 读文件文本。 */
+/** 源解析 reader。models 按真实模型名最长匹配 + 字段路径取值（含 prices 数组）；引文对字段值文本匹配。 */
 export function makeReader(packageRoot) {
   const modelsPath = join(packageRoot, PACKAGE_FILES.modelsJsonl);
   let modelsCache = null;
@@ -313,26 +286,26 @@ export function makeReader(packageRoot) {
     if (modelsCache) return modelsCache;
     const text = readText(modelsPath);
     modelsCache = new Map();
-    if (text) {
-      for (const line of text.split("\n")) {
-        if (!line.trim()) continue;
-        try { const row = JSON.parse(line); if (row.model) modelsCache.set(row.model, row); } catch { /* 跳过坏行 */ }
-      }
+    if (text) for (const line of text.split("\n")) {
+      if (!line.trim()) continue;
+      try { const row = JSON.parse(line); if (row.model) modelsCache.set(row.model, row); } catch { /* 跳过坏行 */ }
     }
     return modelsCache;
   };
   return function resolveSource(ref, evidenceQuote) {
     const pointer = parsePointer(ref);
     if (pointer.type === SOURCE_TYPE.models) {
-      const row = loadModels().get(pointer.model);
-      if (!row) return { exists: false, text: "", value: undefined, containsQuote: false, valueMatch: false };
-      const value = pointer.field ? row[pointer.field] : undefined;
-      const text = JSON.stringify(row);
-      return { exists: true, text, value, containsQuote: quoteContains(text, evidenceQuote), valueMatch: valueMatches(evidenceQuote, value) };
+      const models = loadModels();
+      const { model, field, matched } = resolveModelField(pointer.locator, [...models.keys()]);
+      const row = models.get(model);
+      if (!matched || !row) return { exists: false, fieldExists: false, text: "", value: undefined, containsQuote: false };
+      const { found, value } = resolveField(row, field);
+      const valueText = value == null ? "" : (typeof value === "object" ? JSON.stringify(value) : String(value));
+      return { exists: true, fieldExists: found, text: valueText, value, containsQuote: quoteContains(valueText, evidenceQuote) };
     }
     const text = readText(join(packageRoot, pointer.path));
-    if (text == null) return { exists: false, text: "", value: undefined, containsQuote: false, valueMatch: false };
-    return { exists: true, text, value: undefined, containsQuote: quoteContains(text, evidenceQuote), valueMatch: true };
+    if (text == null) return { exists: false, fieldExists: false, text: "", value: undefined, containsQuote: false };
+    return { exists: true, fieldExists: true, text, value: undefined, containsQuote: quoteContains(text, evidenceQuote) };
   };
 }
 
@@ -349,7 +322,7 @@ function sourceStatesFor(entry, resolve) {
     if (!ref) continue;
     const resolved = resolve(ref, claim.evidenceQuote);
     states[ref] = {
-      exists: resolved.exists,
+      exists: resolved.exists && resolved.fieldExists !== false,
       containsQuote: resolved.containsQuote,
       valueMatch: claim.sourcePointer?.type === SOURCE_TYPE.models ? valueMatches(claim.valueAtCompile, resolved.value) : true,
     };
@@ -404,7 +377,13 @@ function cmdLint(paths, packageRoot, pageKey) {
 }
 
 function cmdLookup(paths, query) {
-  const matches = matchPages(loadEntries(paths), query);
+  const entries = loadEntries(paths);
+  const matches = matchPages(entries, query);
+  // 命中即更新 lastAccessAt（真 LRU，而非最早编译先淘汰）
+  for (const entry of matches) {
+    if (entry.bodyEvicted) continue;
+    writeJson(entryPath(paths, entry.pageKey), { ...entry, lastAccessAt: nowIso() });
+  }
   return {
     query,
     matches: matches.map((entry) => ({
@@ -420,7 +399,8 @@ function cmdVerdict(paths, packageRoot, ledger) {
   const citationStatus = {};
   for (const fact of ledger.requiredFacts || []) {
     if (fact.source === FACT_SOURCE.skill && fact.citation) {
-      citationStatus[fact.citation] = { locatable: resolve(fact.citation, fact.assertion).exists };
+      const resolved = resolve(fact.citation, fact.assertion);
+      citationStatus[fact.citation] = { locatable: resolved.exists && resolved.fieldExists !== false };
     }
   }
   const cacheStates = Object.fromEntries(loadEntries(paths).map((entry) => [entry.pageKey, entry.lintState]));
@@ -428,17 +408,18 @@ function cmdVerdict(paths, packageRoot, ledger) {
 }
 
 function cmdCompile(paths, packageRoot, { pageKey, content, claims, title, topics, provenance }) {
+  if (!pageKey) return { error: "missing-pageKey" };
   const resolve = makeReader(packageRoot);
   const sourceTexts = {};
   for (const claim of claims || []) {
     const ref = claim.sourcePointer?.ref;
     if (ref && !sourceTexts[ref]) {
       const resolved = resolve(ref, claim.evidenceQuote);
-      sourceTexts[ref] = { exists: resolved.exists, text: resolved.text, value: resolved.value };
+      sourceTexts[ref] = { exists: resolved.exists, fieldExists: resolved.fieldExists, text: resolved.text, value: resolved.value };
     }
   }
   const isExternal = provenance === PROVENANCE.external;
-  const { verified, perClaim } = isExternal ? { verified: false, perClaim: [] } : compileVerify(claims, sourceTexts);
+  const { verified, perClaim } = isExternal ? { verified: false, perClaim: [] } : compileVerify(claims, sourceTexts, content);
   const slug = slugify(pageKey);
   const lintState = isExternal ? LINT_STATE.external : (verified ? LINT_STATE.valid : LINT_STATE.unverified);
   const sourceHashes = {};
@@ -448,11 +429,13 @@ function cmdCompile(paths, packageRoot, { pageKey, content, claims, title, topic
       sourceHashes[pointer.ref] = md5Hex(String(sourceTexts[pointer.ref].value ?? ""));
     }
   }
+  const existing = readJson(entryPath(paths, pageKey), null);
   const entry = {
-    pageKey, slug, title: title || pageKey, topics: topics || [],
+    pageKey, slug, title: title || existing?.title || pageKey, topics: topics?.length ? topics : (existing?.topics || []),
     provenance: isExternal ? PROVENANCE.external : PROVENANCE.package,
     claims: claims || [], sourceHashes, lintState, verified, bodyEvicted: false,
-    createdAt: nowIso(), lastValidatedAt: nowIso(), lastAccessAt: nowIso(),
+    createdAt: existing?.createdAt || nowIso(),   // 重编译保留 createdAt
+    lastValidatedAt: nowIso(), lastAccessAt: nowIso(),
   };
   mkdirSync(paths.pages, { recursive: true });
   writeFileSync(join(paths.pages, `${slug}.md`), content);
@@ -472,14 +455,12 @@ function cmdRecord(paths, { failureType, pageKey, question }) {
   return record;
 }
 
-function cmdShare(paths, caseId, confirm) {
+/** share：上传通道未实现，仅精确预览；不回退别记录、不假标 uploaded。 */
+function cmdShare(paths, caseId) {
   const records = (readText(paths.journal)?.split("\n").filter(Boolean) || []).map((line) => JSON.parse(line));
-  const target = records.find((record) => (record.pageKey || record.ts) === caseId) || records.find((record) => !record.uploaded);
-  if (!target) return { error: "no-shareable-case" };
-  if (!confirm) return { preview: target, note: "加 --confirm 才标记上传（实际上传走 bl 私有 intake）" };
-  target.uploaded = true;
-  writeFileSync(paths.journal, records.map((record) => JSON.stringify(record)).join("\n") + "\n");
-  return { uploaded: true, caseId: target.pageKey || target.ts };
+  const target = records.find((record) => (record.pageKey || record.ts) === caseId);
+  if (!target) return { error: "case-not-found", caseId };
+  return { preview: target, note: "上传通道未实现，仅预览；不会标记 uploaded" };
 }
 
 function cmdIndex(paths) {
@@ -506,14 +487,9 @@ function parseArgs(argv) {
   return args;
 }
 
-/**
- * 命令分发（可测入口）：纯返回结果对象，不做 stdout。CLI 与集成测试共用。
- * @param {string} command init|lint|lookup|verdict|compile|record|share|index
- * @param {object} opts {root, packageRoot, pageKey, topic, ledger, content, claims, title, topics, provenance, failureType, question, caseId, confirm}
- */
 export function run(command, opts = {}) {
   const root = opts.root || process.env.BAILIAN_WIKI_LOCAL || join(homedir(), ".bailian", "wiki-local");
-  const packageRoot = opts.packageRoot || process.env.BAILIAN_WIKI_PACKAGE || join(dirname(new URL(import.meta.url).pathname), "..");
+  const packageRoot = opts.packageRoot || process.env.BAILIAN_WIKI_PACKAGE || join(dirname(fileURLToPath(import.meta.url)), "..");
   const paths = cachePaths(root);
   switch (command) {
     case "init": return cmdInit(paths, packageRoot);
@@ -525,31 +501,53 @@ export function run(command, opts = {}) {
       title: opts.title, topics: opts.topics || [], provenance: opts.provenance,
     });
     case "record": return cmdRecord(paths, { failureType: opts.failureType, pageKey: opts.pageKey, question: opts.question });
-    case "share": return cmdShare(paths, opts.caseId, Boolean(opts.confirm));
+    case "share": return cmdShare(paths, opts.caseId);
     case "index": return cmdIndex(paths);
     default: return { error: "unknown-command", command };
   }
 }
 
+/** 文件参数读取：缺失/读失败明确报错，不静默兜底 */
+function readRequiredJson(path, label) {
+  if (!existsSync(path)) return { error: `${label}-file-not-found`, path };
+  try { return { value: JSON.parse(readFileSync(path, "utf-8")) }; }
+  catch (err) { return { error: `${label}-file-invalid`, path, message: err.message }; }
+}
+
 export function main(argv = process.argv.slice(2)) {
   const args = parseArgs(argv);
   const command = args._[0];
-  const result = run(command, {
+  const opts = {
     root: args.root, packageRoot: args.package,
     pageKey: args.pageKey, topic: args.topic, query: args.query,
-    ledger: args.ledger ? readJson(args.ledger, { requiredFacts: [] }) : undefined,
-    content: args.contentFile ? readText(args.contentFile) : args.content,
-    claims: args.claims ? readJson(args.claims, []) : undefined,
     title: args.title, topics: args.topics ? String(args.topics).split(",") : undefined,
-    provenance: args.provenance, failureType: args.failureType, question: args.question,
-    caseId: args.caseId, confirm: Boolean(args.confirm),
-  });
-  if (result?.error === "unknown-command") {
-    process.stderr.write("用法: local-wiki.mjs <init|lint|lookup|verdict|compile|record|share|index> [--root --package ...]\n");
+    provenance: args.provenance, failureType: args.failureType, question: args.question, caseId: args.caseId,
+  };
+  if (args.ledger) {
+    const result = readRequiredJson(args.ledger, "ledger");
+    if (result.error) return finish(result);
+    opts.ledger = result.value;
+  }
+  if (args.claims) {
+    const result = readRequiredJson(args.claims, "claims");
+    if (result.error) return finish(result);
+    opts.claims = result.value;
+  }
+  if (args.contentFile) {
+    if (!existsSync(args.contentFile)) return finish({ error: "content-file-not-found", path: args.contentFile });
+    opts.content = readFileSync(args.contentFile, "utf-8");
+  } else opts.content = args.content;
+  return finish(run(command, opts));
+}
+
+function finish(result) {
+  if (result?.error) {
+    process.stderr.write(JSON.stringify(result) + "\n");
     process.exitCode = 1;
-    return;
+    return result;
   }
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+  return result;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) main();

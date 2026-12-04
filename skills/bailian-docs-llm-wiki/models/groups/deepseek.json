@@ -956,6 +956,7 @@
         ]
       },
       "description": "DeepSeek-R1-Distill-Qwen-1.5B是一个基于Qwen2.5-Math-1.5B的蒸馏大型语言模型，使用了 DeepSeek R1 的输出。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "deepseek",
       "model": "deepseek-r1-distill-qwen-1.5b",
@@ -977,6 +978,12 @@
       "latestOnlineAt": "2025-02-05T11:57:01.000+00:00",
       "contextWindow": 32768,
       "maxInputTokens": 32768,
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "DeepSeek-R1-Distill-Qwen-1.5B",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/deepseek-api",

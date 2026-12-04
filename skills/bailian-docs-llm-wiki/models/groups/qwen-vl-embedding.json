@@ -75,6 +75,7 @@
         ]
       },
       "description": "基于Qwen2.5-VL底座训练的统一多模态向量模型，支持文本、图片、视频单模态/混合模态输入，输出统一表征向量，适用于跨模态检索、图搜、视频检索、图像聚类、复杂多模态信息检索、打标等场景",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "qwen2.5-vl-embedding",
@@ -114,6 +115,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-10-21T08:21:32.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Qwen2.5-VL-Embedding",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/embedding",

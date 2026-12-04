@@ -1,113 +1,50 @@
 # decision model
 
-决策模型（decision-model）是百炼平台提供的结构化决策专用模型，通过一次前向推理返回分类、评分、是非判断及其概率分布与置信度，**不生成文本**。适用于工单分流、内容审核、智能体路由与结果校验等高频低延迟场景。详细接口规范参见 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md)。
+决策模型是阿里云百炼提供的一类专用模型，通过 System One 协议在单次前向推理中同时返回分类、评分与是非判断结果。与传统生成式大模型不同，决策模型面向结构化判定场景，输出包含概率分布与置信度信息，适用于需要快速、确定性决策的业务流程。
 
-## 支持的模型
+## 支持的模型与功能
 
-| 模型名 | 说明 | 上下文上限 |
-|--------|------|-----------|
-| `decision-model` | 正式版，支持图像输入 | 268,288 Token |
-| `decision-model-preview` | 预览版（将于 2026-12-14 下线） | 65,536 Token |
+根据 [决策模型](../../raw/model-api-reference/decision-model.md) 文档，百炼平台当前提供的决策模型资源包括：
 
-> **注意**：`decision-model-preview` 已公告下线日期，建议新项目直接使用 `decision-model`。
+- **决策模型 API**：基于 System One 协议调用，一次前向即可返回以下三类结果：
+  - **分类**（classification）：将输入归入预定义类别
+  - **评分**（scoring）：对输入进行数值评分
+  - **是非判断**（yes/no judgment）：对命题给出布尔判定
+- 每类结果均附带**概率分布**与**置信度**，便于下游系统做阈值过滤或多级决策。
 
-## 核心功能与问题类型
-
-单次请求携带业务 `state` 和若干 typed 问题，模型对每个问题独立返回判定结果：
-
-| 类型 | 用途 | criteria 格式 | 返回内容 |
-|------|------|--------------|----------|
-| `choice` | 多选一分类 | `{选项名: 描述}` 映射，1–255 项 | 选中项 + 概率分布 + 置信度 |
-| `noul` | 是否判断 | 可选 `{"true":…, "false":…}` | true/false + 概率分布 |
-| `score` | 有序量表评分 | 从低到高的等级描述数组，2–255 级 | 等级 + 概率分布 + 置信度 |
-
-由于不生成文本，延迟与成本与输出长度无关，仅随问题数近线性增长。
+具体的模型版本、上下文长度限制、定价及限流策略，参见 [decision-model 模型信息](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision/decision-model-stable.md)。
 
 ## 关键参数
 
-### 请求结构
+决策模型通过 System One 协议交互，核心关注点包括：
 
-```json
-{
-  "model": "decision-model",
-  "state": "待决策的业务状态（String/Object/Array）",
-  "image": {"url": "..."},       // 可选，与 images/assets 互斥
-  "questions": {
-    "<question_id>": {
-      "type": "choice | noul | score",
-      "instructions": "问题描述或评判标准",
-      "criteria": ...
-    }
-  }
-}
-```
+| 参数维度 | 说明 |
+|---------|------|
+| 协议 | System One（非标准 Chat Completion 协议） |
+| 输出结构 | 分类标签 + 评分值 + 是非判断，各附概率分布与置信度 |
+| 上下文限制 | 因模型版本而异，详见模型列表页 |
+| 限流 | 按模型粒度配置，具体 QPS/TPM 见模型信息文档 |
 
-### 图像输入（仅正式版）
-
-三种互斥方式，最多出现一个：
-
-- **`image`**：单图对象，图片对全部问题可见。
-- **`images`**：多图数组，所有图片对所有问题可见。
-- **`assets`**：asset ID → 图片对象映射，按引用位置决定作用域——写在 `state` 中共享给全部题目，写在某题的 `instructions`/`criteria` 中则只属于该题。适合「多张图 + 每道题各看一张」的场景。
-
-图片来源二选一：`url`（HTTP/HTTPS URL 或 Base64 Data URL）或 `data_base64`（纯 Base64，不带前缀）。关于 assets 的作用域机制和完整字段说明，参见 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md) 中的请求参数部分。
+> **注意**：System One 协议与百炼平台其他模型使用的 [OpenAI 兼容接口](../concepts/openai-compatible-api.md)不同，接入时请确认使用正确的 endpoint 和请求格式，避免混用导致调用失败。
 
 ## 使用方式
 
-### 接口地址
+1. **查阅模型列表**：在 [决策模型](../../raw/model-api-reference/decision-model.md) 总览页确认可用的模型 ID 及其能力范围。
+2. **构造请求**：按照 System One 协议规范组装输入，指定所需的决策类型（分类 / 评分 / 是非判断）。
+3. **解析响应**：从返回结果中提取对应字段，结合置信度做业务侧阈值判断。
+4. **集成上线**：根据限流配额做好并发控制与降级策略。
 
-```
-POST https://{WorkspaceId}.<region>.maas.aliyuncs.com/compatible-mode/v1/systemone
-```
+详细请求/响应 schema 请参考决策模型 API 参考文档。
 
-支持地域：华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）、中国香港。其中后四个地域仅支持 `decision-model` 正式版。
+## 限制和注意事项
 
-### SDK 调用
-
-- **Python**：DashScope SDK ≥ 2.0.1，调用 `client.decision.create()`；图像输入需 ≥ 2.1.0，通过 `extra_body` 透传。
-- **Java**：DashScope SDK ≥ 2.23.3，调用 `DecisionModel.call()`；暂不支持图像输入，需使用 HTTP 调用。
-
-### 快速示例（curl）
-
-```bash
-curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "model": "decision-model",
-    "state": "用户反馈订单迟迟未发货，语气激动。",
-    "questions": {
-      "category": {
-        "type": "choice",
-        "instructions": "工单属于哪个类别？",
-        "criteria": {"logistics": "物流问题", "refund": "退款", "other": "其他"}
-      },
-      "urgent": {"type": "noul", "instructions": "是否需要加急处理？"}
-    }
-  }'
-```
-
-更多请求示例（含图像输入、assets 多图分题引用）参见 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md)。
-
-## 限制与注意事项
-
-| 约束项 | 限制值 |
-|--------|--------|
-| 单次请求问题数上限 | 16 |
-| choice 选项数上限 | 255 |
-| score 等级数范围 | 2–255（建议 3–7 级） |
-| 超长 state | 超出上下文上限会被拒绝 |
-
-**开发建议：**
-
-- `choice` 类型建议提供全量选项并补 `other` 兜底，避免模型被迫在无匹配项中选择。
-- `score` 等级建议 3–7 级且每级可清晰区分，过多等级会降低区分度。
-- 图像 `data_base64` 字段不要带 `data:image/...;base64,` 前缀，否则返回 `IMAGE_BASE64_INVALID`；需要 Data URL 格式请改用 `url` 字段。
-- `assets` 中图片对象的 `type` 字段必填（固定 `"image"`），缺失返回 `IMAGE_TYPE_INVALID`。
-- 调用失败时 Python SDK 抛出 `DashScopeError`，Java SDK 抛出 `ApiException`。
+- **协议差异**：决策模型使用 System One 协议，不能直接套用 Chat Completion SDK 的默认调用方式。
+- **单次前向**：所有决策结果在一次推理中返回，不支持[流式输出](../concepts/streaming-output.md)。
+- **模型版本管理**：stable 版本与非 stable 版本的能力和限制可能不同，生产环境建议锁定 stable 版本。
+- **置信度解读**：概率分布反映模型内部确信程度，不等同于业务准确率，上线前应结合标注数据做校准评估。
 
 ## 来源文档
 
-- [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md)
+- [决策模型](../../raw/model-api-reference/decision-model.md)
 
 

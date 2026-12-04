@@ -36,7 +36,7 @@ RAM 子账号使用 Token Plan 前，需由主账号完成以下授权：
 
 ## 套餐使用范围
 
-Token Plan **仅限在编程工具和智能体工具**（如 Claude Code、Cursor、Qwen Code、Qoder、OpenClaw 等）中**交互式使用**，**不可用于自动化脚本、自定义应用程序后端或任何非交互式批量调用场景**。
+Token Plan **仅限在编程工具和智能体工具**（如 Claude Code、Grok Build、Qwen Code、Qoder、OpenClaw 等）中**交互式使用**，**不可用于自动化脚本、自定义应用程序后端或任何非交互式批量调用场景**。
 
 模型通过工具的扩展机制（Skill、Slash Command 或 Agent）接入，工具内交互式发起的调用属于正常使用。**将 Token Plan 套餐 API Key 用于允许范围之外的调用可能被视为违规或滥用，可能会导致订阅被暂停或 API Key 被封禁。**
 

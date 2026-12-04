@@ -12,6 +12,7 @@
         ]
       },
       "description": "万相-涂鸦作画通过手绘任意内容加文字描述，即可生成精美的涂鸦绘画作品，作品中的内容在参考手绘线条的同时，兼顾创意性和趣味性。涂鸦作画支持扁平插画、油画、二次元、3D卡通和水彩5种风格，可用于创意娱乐、辅助设计、儿童教学等场景。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "wan",
       "model": "wanx-sketch-to-image-lite",
@@ -33,6 +34,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2024-06-11T11:21:09.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "万相-涂鸦作画",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wanx-sketch-to-image-api-reference",

@@ -1,116 +1,66 @@
-# MCP 协议（模型上下文协议）
+# MCP 模型上下文协议
 
-MCP（Model Context Protocol）是 Anthropic 提出的开源标准协议，用于在大模型与外部工具之间建立标准化的信息传递通道。在百炼平台中，MCP 是 Agent Store 的核心能力类型之一：开发者无需为每个工具单独编写接口，即可让智能体、工作流和外部客户端接入官方预置或自定义的工具服务。
+MCP（Model Context Protocol，模型上下文协议）是百炼平台用于标准化 Agent 与外部工具、数据源交互方式的协议规范。通过 MCP，开发者可以为 Agent 以统一接口接入搜索、文生图、语音合成等外部能力，而无需为每个工具单独编写适配逻辑。
 
-## 概念定位
+## 在百炼平台中的使用场景
 
-- **粒度**：MCP 面向单个工具服务的标准接入；Skill 是面向特定任务的能力组合包（可含多个工具与预设逻辑）。单工具调用选 MCP，复合能力选 Skill。
-- **角色**：MCP Server 提供工具清单与执行入口，大模型根据用户输入自动判断是否调用、调用哪个工具。
-- **传输协议**：百炼 MCP 服务已从旧版 SSE 升级为 **Streamable HTTP**，手动配置客户端时类型需选 Streamable HTTP。
+### Agent Store：发现与集成 MCP 资源
 
-## 服务分类与鉴权
+Agent Store 将 MCP 作为独立资源分类进行管理。开发者可在应用管理界面的 **Store → MCP** 分类下浏览可用的 MCP 服务，选择目标组件后直接集成到对应的 Agent 应用中。MCP 与 Skill 并列为 Store 当前支持的两大资源类别。
 
-| 类别 | 说明 | 鉴权方式 |
-| --- | --- | --- |
-| One Key MCP | 广场中标识为 One Key，无需手动开通，首次调用自动生效 | 百炼 API Key（`DASHSCOPE_API_KEY`），按量后付费 |
-| 需开通的广场 MCP | 需在 MCP 广场点击「立即开通」，部分服务需填写第三方 API Key | 视服务而定 |
-| 自定义 MCP | 部署自有代码或从开源社区接入，仅当前账号可见 | 自行配置 |
+### Agent 开发：为各类 Agent 接入工具能力
 
-### 自定义 MCP 的三种部署途径
+Managed Agent、Flow Agent、Harness Agent 三种开发模式均可使用 MCP 扩展工具调用能力。典型场景包括：
 
-1. **脚本部署**：将遵循 MCP 协议的代码包托管到函数计算 FC，安装方式支持 `npx`（Node.js）、`uvx`（Python）、`http`（连接远程服务）。
-2. **从 AI 网关导入**：把已有 RESTful API 通过 AI 网关封装为 MCP 服务后导入百炼。
-3. **从阿里云 OpenAPI 导入**：将 OSS、ECS 等产品的官方 OpenAPI 发布为 MCP 服务后导入，需配置 RAM 角色与权限策略。
+- **Managed Agent**：在托管式智能体中挂载 MCP 工具，运行时由平台调度调用。
+- **Flow Agent（智能体应用）**：在智能体应用中配置 MCP，部分官方 MCP（如文生图、文生视频、语音合成）按底层模型调用计费；涉及第三方 API 的 MCP 由第三方收费。
+- **工作流应用**：MCP 可作为工作流节点参与编排，费用计入执行路径上的计费节点总和。
 
-## 在百炼各场景中的使用
+### CLI 管理：命令行操作 MCP 服务
 
-### 智能体应用（Managed Agent）
+百炼 CLI（`bl`）提供一组 MCP 子命令，支持在终端完成服务查询与连接：
 
-在应用配置中添加 MCP 服务，**最多同时添加 5 个**。建议在提示词中明确工具名称与能力描述以提高调用准确率；若调用效果不佳，可更换更强的推理模型（如千问 3 系列）。
+| 命令 | 用途 |
+|------|------|
+| `bl mcp list` | 列出可用的 MCP 服务 |
+| `bl mcp get` | 查看指定 MCP 服务的详细信息 |
+| `bl mcp tools` | 查看 MCP 服务暴露的工具列表及入参 |
+| `bl mcp connect` | 连接到目标 MCP 服务 |
 
-### 工作流（Flow Agent）
+这些命令自 CLI 2.14.0 版本起可用，建议保持 CLI 更新至最新版本以获得完整功能支持。
 
-每个 MCP 节点只能绑定**一个工具**，且需手动指定输入参数。典型编排：
+## 计费要点
 
-```
-开始节点 → 大模型节点（提取参数）→ MCP 节点（执行工具）→ 大模型节点（整理结果）→ 输出节点
-```
+MCP 调用费用在不同 Agent 类型中独立计算，需注意以下口径差异：
 
-### 知识库接入
+| Agent 类型 | MCP 计费方式 |
+|---|---|
+| Managed Agent | 按工具/MCP 标准独立计费（如内置 `web_search` 0.03 元/次），不含在会话运行时费中 |
+| Flow Agent（智能体应用） | 官方 MCP 按底层模型调用计费；第三方 API 类 MCP 由第三方收费 |
+| Flow Agent（工作流应用） | MCP 节点费用计入该次执行路径的计费节点总和 |
 
-Knowledge（原 RAG）除 REST API 外，也提供 MCP 渠道，可将知识检索/问答能力作为工具挂载到自有 Agent 框架中。
+> **注意**：Managed Agent 赠送的 10 小时免费运行时额度**仅抵扣运行时费**，不抵扣 MCP 调用费用。估算成本时需将 MCP 调用量单独核算。
 
-### AIGC 模型自动路由
+## 关键参数与配置
 
-CLI 的 image / video / speech 命令支持 `--model auto`，由百炼自研 MCP 自动路由模型。**注意**：该模式只接受 MCP 工具支持的参数，传入 `--seed`、`--watermark`、`--async`、`--format` 等不兼容参数会直接返回用法错误，不会回退到 REST 调用。
+MCP 的具体接入参数（服务端点、鉴权方式、工具入参 schema 等）因服务而异，需查阅各 MCP 服务的详情文档。通用获取路径：
 
-### 外部客户端与 SDK
-
-- **一键安装**：控制台支持 Qoder、Codex、Claude Code、Grok Build 快捷安装。
-- **手动配置**（Cherry Studio、Cline 等）：填入 MCP 服务地址，类型选 Streamable HTTP，请求头添加 `Authorization: Bearer ${DASHSCOPE_API_KEY}`。
-- **SDK 编程集成**：MCP SDK + OpenAI SDK 实现多轮工具调用。Endpoint 格式：
-
-```
-https://dashscope.aliyuncs.com/api/v1/mcps/{ServerCode}/mcp
-```
-
-```python
-from mcp.client.streamable_http import streamablehttp_client
-from mcp import ClientSession
-
-async with streamablehttp_client(
-    mcp_url, headers={"Authorization": f"Bearer {api_key}"}
-) as (read, write, _):
-    async with ClientSession(read, write) as session:
-        await session.initialize()
-        tools = await session.list_tools()
-        result = await session.call_tool(tool_name, arguments)
-```
-
-### CLI（`bl mcp`）
-
-```bash
-bl mcp list                                  # 查看已激活服务
-bl mcp tools --server <ServerCode>           # 列出某服务的工具
-bl mcp call --target <ServerCode>.<工具>      # 直接调用工具
-```
-
-CLI 2.14.0 起支持 MCP/Skill 云端目录管理（含不兼容变更），升级前请核对更新日志。
-
-## 关键参数与计费
-
-**自定义部署（npx / uvx）**
-
-| 模式 | 部署费 | 调用费 | 适用场景 |
-| --- | --- | --- | --- |
-| 基础模式 | 无 | 0.000156 元/秒 | 偶尔调用，可接受冷启动延迟 |
-| 极速模式 | 0.000036 元/秒 | 0.000156 元/秒 | 高频调用，需持续在线 |
-
-**联网搜索 MCP**：免费额度 2000 次，超出后 29 元/千次；限流 15 QPS（主账号与 RAM 子账号共享）。
-
-**其他约束速查**
-
-| 项 | 取值 |
-| --- | --- |
-| 智能体可挂载 MCP 服务数 | ≤ 5 |
-| 工作流单 MCP 节点工具数 | 1 |
-| 传输类型 | Streamable HTTP |
-| 鉴权头 | `Authorization: Bearer ${DASHSCOPE_API_KEY}` |
-| Endpoint | `https://dashscope.aliyuncs.com/api/v1/mcps/{ServerCode}/mcp` |
+1. **控制台**：进入 Agent Store → MCP 分类，点击目标服务查看配置说明。
+2. **CLI**：执行 `bl mcp get <service-id>` 获取服务详情，`bl mcp tools <service-id>` 查看工具定义与参数 schema。
+3. **Connector 联动**：CLI 2.15.0 起新增 `bl connector tools/schema/call` 命令，可查找已授权的连接器实例并执行工具调用，与 MCP 配合使用。
 
 ## 注意事项
 
-- **额度耗尽行为存在文档冲突**：MCP 常见问题描述联网搜索"每月额度限制，额度用尽后自动停止"，而 MCP 介绍页描述为"额度用尽后按 29 元/千次计费"。请以 MCP 广场服务详情页的最新说明为准。
-- 自定义 MCP 仅当前账号可见，跨账号复用需重新部署或改用广场服务。
-- 从阿里云 OpenAPI 导入时，RAM 权限策略决定工具可操作的资源范围，建议按最小权限原则配置。
+- MCP 服务的可用列表、版本兼容性及调用配额以 Agent Store 子页面和 CLI 输出的最新信息为准。
+- 不同 MCP 服务的地域可用性可能存在差异，集成前请确认目标服务在所需 Region 的支持情况。
+- 生产环境部署时，建议对第三方 MCP 的调用延迟、错误率和费用进行监控，避免费用超预期。
 
 ## 关联主题页
 
 - [agent store](../guides/agent-store.md)
+- [agent development](../guides/agent-development.md)
+- [agent billing](../guides/agent-billing.md)
 - [changelog group](../guides/changelog-group.md)
 - [capabilities](../guides/capabilities.md)
-- [get started with agents](../guides/get-started-with-agents.md)
-- [knowledge base](../guides/knowledge-base.md)
-- [agent context](../guides/agent-context.md)
 
 

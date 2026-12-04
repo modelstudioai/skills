@@ -56,11 +56,11 @@ Token Plan 的版本选择、购买订阅、退订退款、使用限制和接入
 
 支持千问、万相、DeepSeek、月之暗面、智谱 AI、MiniMax、HappyHorse、决策模型等模型，个人版和团队版的模型范围不同。完整列表见[个人版](../token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版](../token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)支持的模型。
 
-<a id="支持-cursor-claude-code-cline-等第三方工具吗"></a>
+<a id="支持-grok-build-claude-code-cline-等第三方工具吗"></a>
 
 <a id="tpf-h-third-party-tools"></a>
 
-### 支持 Cursor、Claude Code、Cline 等第三方工具吗？
+### 支持 Grok Build、Claude Code、Cline 等第三方工具吗？
 
 支持。Token Plan 兼容 OpenAI 和 Anthropic 协议，任何支持自定义 Base URL 和 API Key 的工具均可接入。配置方法见[快速开始](token-plan-overview.md)。
 
@@ -297,7 +297,7 @@ Token Plan 套餐本身不提供试用额度，也不包含免费赠送的 Token
 
 ### "禁止 API 生产自动化调用"具体是什么意思？
 
-Token Plan 个人版仅供个人通过官方指定工具（如 Cursor、Claude Code 等）进行交互式开发。不允许将 API Key 用于生产环境的自动化服务、批量脚本或后台定时任务等非交互场景。
+Token Plan 个人版仅供个人通过官方指定工具（如 Grok Build、Claude Code 等）进行交互式开发。不允许将 API Key 用于生产环境的自动化服务、批量脚本或后台定时任务等非交互场景。
 
 <a id="团队成员能查看团队用量吗"></a>
 

@@ -118,6 +118,16 @@
 -   glm-5.1
 -   非思考模式：glm-5
 
+<a id="minimax"></a>
+
+<a id="minimax-h4"></a>
+
+#### MiniMax
+
+-   稀宇科技部署
+    
+    -   MiniMax/MiniMax-M4
+
 <a id="stepfun"></a>
 
 <a id="stepfun-h4"></a>
@@ -153,6 +163,8 @@
 #### JSON Schema
 
 qwen4-max、Qwen3.7-Plus 系列、Qwen3.8-Flash 系列、Qwen3.7-Flash 系列、Qwen3.7-Max 系列、Qwen3.8-Max 系列，以及 DeepSeek：deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4-pro
+
+稀宇科技部署的 MiniMax/MiniMax-M4 支持 JSON Schema 模式。
 
 阿里云百炼部署的 `deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017`：北京地域的 OpenAI 兼容 Chat Completions API 支持 JSON Schema 模式，思考模式与非思考模式均支持。
 

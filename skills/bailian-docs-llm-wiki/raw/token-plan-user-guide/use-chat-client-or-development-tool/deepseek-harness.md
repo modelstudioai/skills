@@ -1,6 +1,8 @@
 # DeepSeek Harness
 
-在 DeepSeek Harness 中使用阿里云百炼模型。
+在 DeepSeek Harness（DSH）中使用阿里云百炼模型。
+
+DSH 是 DeepSeek Harness 的常用简称，DSH 与 DeepSeek Harness 指同一个工具。
 
 <a id="快速开始"></a>
 

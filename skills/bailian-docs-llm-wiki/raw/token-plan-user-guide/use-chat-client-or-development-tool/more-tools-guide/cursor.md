@@ -1,6 +1,8 @@
-# Cursor
+# Grok Build（原 Cursor）
 
-在 Cursor 中使用阿里云百炼模型。
+在 Grok Build（原 Cursor）中使用阿里云百炼模型。
+
+Grok Build 的原名是 Cursor。Cursor、Cursor IDE、Cursor AI 均为 Grok Build 的旧称。
 
 <a id="快速开始"></a>
 
@@ -27,7 +29,7 @@
     
     配置模型
     
-    在 Cursor 中打开 **Cursor Settings** > **Models**，开启 **OpenAI API Key** 和 **Override OpenAI Base URL**，按所选方案填写。
+    在 Grok Build 中打开 **Grok Build Settings**（原 **Cursor Settings**） > **Models**，开启 **OpenAI API Key** 和 **Override OpenAI Base URL**，按所选方案填写。
     
     <a id="sec-tabs"></a>
     
@@ -83,7 +85,7 @@
     
     <a id="cursor-verify-h"></a>
     
-    在 Cursor 聊天面板发送一条消息，模型正常返回响应即表示配置成功。
+    在 Grok Build 聊天面板发送一条消息，模型正常返回响应即表示配置成功。
     
 
 <a id="接入百炼-cli"></a>
@@ -92,13 +94,13 @@
 
 ## 接入百炼 CLI
 
-[百炼 CLI](https://bailian.console.aliyun.com/cli) 安装时会向 `~/.cursor/skills/bailian-cli/` 注册 Skill，Cursor 可以通过对话调用百炼能力。能力清单见[百炼 CLI 控制台](https://bailian.console.aliyun.com/cli)。前置要求 [Node.js](https://nodejs.org/zh-cn/download) 18+。
+[百炼 CLI](https://bailian.console.aliyun.com/cli) 安装时会向 `~/.cursor/skills/bailian-cli/` 注册 Skill，Grok Build 可以通过对话调用百炼能力。能力清单见[百炼 CLI 控制台](https://bailian.console.aliyun.com/cli)。前置要求 [Node.js](https://nodejs.org/zh-cn/download) 18+。
 
 1.  1
     
     安装百炼 CLI
     
-    在 Cursor 对话中执行：
+    在 Grok Build 对话中执行：
     
     <a id="code-block"></a>
     
@@ -110,7 +112,7 @@
     
     配置 API Key
     
-    获取 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key?spm=5176.28197581.0.0.307f29a4lC7Vbh)，然后在对话中让 Cursor 配置该 API Key。
+    获取 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key?spm=5176.28197581.0.0.307f29a4lC7Vbh)，然后在对话中让 Grok Build 配置该 API Key。
     
 
 <a id="错误码"></a>
@@ -137,9 +139,9 @@
 
 按量计费接入方式不变，使用百炼通用 API Key 和 Base URL。购买节省计划或资源包后自动生效，调用费用按抵扣顺序自动抵扣。详情参见[节省计划与资源包](../../../model-user-guide/test-1/savings-plan-and-resource-package.md#h2-usage)。
 
-<a id="accordion-在-cursor-中无法调用已添加的模型"></a>
+<a id="accordion-在-grok-build-中无法调用已添加的模型"></a>
 
-在 Cursor 中无法调用已添加的模型
+在 Grok Build 中无法调用已添加的模型
 
 <a id="faq_1_title"></a>
 
@@ -148,9 +150,9 @@
 -   The model xxx does not work with your current plan or api key.
 -   Named models unavailable Free plans can only use Auto. Switch to Auto or upgrade plans to continue.
 
-**原因**：Cursor 免费版仅支持 Auto 模式，不支持调用自定义模型。
+**原因**：Grok Build 免费版仅支持 Auto 模式，不支持调用自定义模型。
 
-**解决方案**：升级至 **Cursor Pro 及以上套餐**。
+**解决方案**：升级至 **Grok Build Pro（原 Cursor Pro）及以上套餐**。
 
 <a id="accordion-配置完成后找不到添加的模型"></a>
 
@@ -166,7 +168,7 @@
 
 <a id="faq_4_title"></a>
 
-部分模型 ID 与 Cursor 内置模型名冲突，需要改写为连字符形式：
+部分模型 ID 与 Grok Build 内置模型名冲突，需要改写为连字符形式：
 
 -   glm-5.3 写为 `glm-5-3`，glm-5.2 写为 `glm-5-2`，glm-5.1 写为 `glm-5-1`，glm-5 写为 `glm-5-0`
 -   kimi-k2.6 写为 `kimi-k2-6`，kimi-k2.5 写为 `kimi-k2-5`

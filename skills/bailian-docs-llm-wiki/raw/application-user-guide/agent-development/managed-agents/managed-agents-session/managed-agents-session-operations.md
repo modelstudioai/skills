@@ -33,7 +33,7 @@
 >
 > 按状态驱动界面时，请以 `stop_reason` 而非仅 `idle` 判断可交互性：只有 `requires_action` 禁用普通消息、启用审批/中断；其余可交互 `idle`（`null` / `end_turn` / `retries_exhausted`）均放行新一轮消息。切勿把 `retries_exhausted` 当作永久禁聊。
 
-会话运行期间可通过 API 动态挂载、查询与卸载文件资源，详见[运行时挂载资源 API](https://help.aliyun.com/zh/model-studio/session-resource-create)。
+会话运行期间可通过 API 动态挂载、查询与卸载文件资源，详见[运行时挂载文件 API](https://help.aliyun.com/zh/model-studio/session-resource-create)。Git 仓库和记忆库只能在创建会话时绑定，不能运行时追加或单独卸载。
 
 <a id="会话级配置"></a>
 

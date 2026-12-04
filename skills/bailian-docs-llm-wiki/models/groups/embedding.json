@@ -138,6 +138,7 @@
         ]
       },
       "description": "通义实验室基于预训练多模态大模型构建的多模态向量模型。该模型根据用户的输入生成高维连续向量，这些输入可以是文本、图片或视频。多模态向量在可应用于图片搜索、文搜图、视频搜索、图片分类和视频内容审核等下游任务中。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen-domain-model",
       "model": "multimodal-embedding-v1",
@@ -180,6 +181,12 @@
       "latestOnlineAt": "2024-12-23T11:55:31.000+00:00",
       "contextWindow": 0,
       "maxInputTokens": 512,
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "通用多模态向量",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/multimodal-embedding-api-reference",

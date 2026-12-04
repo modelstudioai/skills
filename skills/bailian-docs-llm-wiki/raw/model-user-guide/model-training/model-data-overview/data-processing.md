@@ -16,7 +16,7 @@
 
 ## 为什么做数据处理
 
-在[模型调优](../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)过程中，[高质量的训练集](../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#aebd25a7f1g2v)将显著提升大模型的训练效果和预测能力。不过，目前绝大多数训练集的数据质量较低且数据量不足。因此，有必要先借助阿里云百炼的**[数据处理](https://bailian.console.aliyun.com/cn-beijing/model/data?tab=data_flow)**功能，对您的训练集进行**数据清洗**和**数据增强**。待获得足够的高质量训练数据后，再进行模型调优。
+在[模型调优](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)过程中，[高质量的训练集](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#aebd25a7f1g2v)将显著提升大模型的训练效果和预测能力。不过，目前绝大多数训练集的数据质量较低且数据量不足。因此，有必要先借助阿里云百炼的**[数据处理](https://bailian.console.aliyun.com/cn-beijing/model/data?tab=data_flow)**功能，对您的训练集进行**数据清洗**和**数据增强**。待获得足够的高质量训练数据后，再进行模型调优。
 
 > 构建一个有效的SFT训练集通常需要1000+样本。
 
@@ -37,7 +37,7 @@
 
 ## 支持的训练集
 
-数据处理支持[SFT-文本生成训练集](../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)，暂不支持[SFT-图片理解训练集](../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)和[DPO-文本生成训练集](../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)。
+数据处理支持[SFT-文本生成训练集](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)，暂不支持[SFT-图片理解训练集](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)和[DPO-文本生成训练集](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)。
 
 > SFT-文本生成训练集包含一轮或多轮对话数据，采用ChatML格式。[SFT-ChatML格式示例.jsonl](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241014/utjdbx/SFT-ChatML%E6%A0%BC%E5%BC%8F%E7%A4%BA%E4%BE%8B.jsonl)
 
@@ -54,7 +54,7 @@
 1.  [创建数据流](data-processing.md#f6bb8391a29xu)：通过空白数据流画布搭建一个自定义数据流。
 2.  [创建数据流任务](data-processing.md#3e45fe743cyvv)：基于已搭建的数据流，启动一个数据流任务，处理您的训练集。
 
-> 此处先清洗数据再进行增强的原因是：可以确保增强操作是在一个干净、高质量的数据集上进行的，从而保证[模型调优](../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)的数据源是准确的。
+> 此处先清洗数据再进行增强的原因是：可以确保增强操作是在一个干净、高质量的数据集上进行的，从而保证[模型调优](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)的数据源是准确的。
 
 > 如果您仅需对训练数据进行清洗或增强，可以直接使用阿里云百炼预置的**数据流模板**：访问**[数据管理](https://bailian.console.aliyun.com/cn-beijing/model/data?tab=data_flow)**页面，在**数据流**页签下单击**数据流模板**，基于此模板创建数据流。
 
@@ -118,11 +118,11 @@
         
 2.  输入**任务名称**，在**数据来源**的级联选择器中依次选择要处理的训练集及其版本。
     
-    > 若无可用训练集，请单击**去管理**前往**[数据管理](https://bailian.console.aliyun.com/cn-beijing/model/data)**上传一个训练集。具体操作，请参见[训练集与评测集](../../model-evaluation-introduction/training-set-and-evaluation-set.md)。
+    > 若无可用训练集，请单击**去管理**前往**[数据管理](https://bailian.console.aliyun.com/cn-beijing/model/data)**上传一个训练集。具体操作，请参见[训练集与评测集](training-set-and-evaluation-set.md)。
     
     > **[数据管理](https://bailian.console.aliyun.com/cn-beijing/model/data)**提供了训练集的版本管理能力，您的训练集将在清洗或增强后自动生成一个新版本。新版本独立保存，不会覆盖原训练集。
     
-    > **数据处理**目前仅支持处理[SFT-文本生成训练集](../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)，不支持ChatML以外格式。[SFT-ChatML格式示例.jsonl](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241014/utjdbx/SFT-ChatML%E6%A0%BC%E5%BC%8F%E7%A4%BA%E4%BE%8B.jsonl)
+    > **数据处理**目前仅支持处理[SFT-文本生成训练集](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)，不支持ChatML以外格式。[SFT-ChatML格式示例.jsonl](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241014/utjdbx/SFT-ChatML%E6%A0%BC%E5%BC%8F%E7%A4%BA%E4%BE%8B.jsonl)
     
 3.  单击**创建完成**，数据流任务将自动开始执行。
     
@@ -285,7 +285,7 @@
       ],
       &quot;foreignKey&quot;: &quot;8ba0304e2452476d89ed6a60c4xxxxxx&quot;
     }
-    </code></pre><blockquote><p>输出数据中<code>foreignKey</code>为系统后添加，用于标识文本信息。增强后的训练集可直接用于<a href="../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr><tr><td><strong>指令生成依赖样本数</strong></td><td><p>系统从增强前训练集中选出的种子数量。种子将被拼接到Prompt中（见下方<strong>Prompt配置</strong>），提供给大模型进行增强。</p><blockquote><p>如果种子加上Prompt的总长度超过千问-Max最大输入Token数，系统将自动调整<strong>指令生成依赖样本数</strong>以符合限制。</p></blockquote></td></tr><tr><td><strong>Prompt配置</strong></td><td><p>您可以在这里定义对本次数据增强任务的输入和输出的具体要求，系统也提供默认模板供您参考和使用。</p><a id="code-block-4"></a><pre class="language-text"><code>System Prompt:
+    </code></pre><blockquote><p>输出数据中<code>foreignKey</code>为系统后添加，用于标识文本信息。增强后的训练集可直接用于<a href="../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr><tr><td><strong>指令生成依赖样本数</strong></td><td><p>系统从增强前训练集中选出的种子数量。种子将被拼接到Prompt中（见下方<strong>Prompt配置</strong>），提供给大模型进行增强。</p><blockquote><p>如果种子加上Prompt的总长度超过千问-Max最大输入Token数，系统将自动调整<strong>指令生成依赖样本数</strong>以符合限制。</p></blockquote></td></tr><tr><td><strong>Prompt配置</strong></td><td><p>您可以在这里定义对本次数据增强任务的输入和输出的具体要求，系统也提供默认模板供您参考和使用。</p><a id="code-block-4"></a><pre class="language-text"><code>System Prompt:
     请你仔细观察多个示例数据的输入和输出，按照你的理解，总结出相应规律，然后写出一个新的【问题】和【回答】。注意，新生成的【问题】和【回答】需要满足如下要求：
     1. 生成的【问题】和【回答】不能与输入的【问题】和【回答】一致，但是需要保持格式相同。
     2. 生成的【问题】不一定要局限于输入【问题】的话题或领域，生成的【回答】需要正确回答生成的【问题】。
@@ -306,7 +306,7 @@
       ],
       &quot;foreignKey&quot;: &quot;8ba0304e2452476d89ed6a60c4xxxxxx&quot;
     }
-    </code></pre><blockquote><p>输出数据中<code>foreignKey</code>为系统后添加，用于标识文本信息。增强后的训练集可直接用于<a href="../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr></tbody></table>
+    </code></pre><blockquote><p>输出数据中<code>foreignKey</code>为系统后添加，用于标识文本信息。增强后的训练集可直接用于<a href="../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr></tbody></table>
     
     <a id="数据增强-文本分类"></a>
     
@@ -351,7 +351,7 @@
       ],
       &quot;foreignKey&quot;: &quot;file-86970235b7ac4af8a0faf0338c5b1df0_2_e260ae4c8fec4732b40221a9a1xxxxxx&quot;
     }
-    </code></pre><blockquote><p>输出数据中<code>##</code>和<code>foreignKey</code>为系统后添加，用于标识文本和层级结构信息。增强后的训练集可直接用于<a href="../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>##</code>和<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr><tr><td><strong>任务描述增强占比</strong></td><td><p>以下通过一个种子的ChatML示例来说明该参数的作用：</p><a id="code-block-8"></a><pre class="language-json"><code>{
+    </code></pre><blockquote><p>输出数据中<code>##</code>和<code>foreignKey</code>为系统后添加，用于标识文本和层级结构信息。增强后的训练集可直接用于<a href="../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>##</code>和<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr><tr><td><strong>任务描述增强占比</strong></td><td><p>以下通过一个种子的ChatML示例来说明该参数的作用：</p><a id="code-block-8"></a><pre class="language-json"><code>{
       &quot;messages&quot;: [
         {
           &quot;role&quot;: &quot;system&quot;,
@@ -444,7 +444,7 @@
       ],
       &quot;foreignKey&quot;: &quot;file-86970235b7ac4af8a0faf0338c5b1df0_2_e260ae4c8fec4732b40221a9a1xxxxxx&quot;
     }
-    </code></pre><blockquote><p>输出数据中<code>##</code>和<code>foreignKey</code>为系统后添加，用于标识文本和层级结构信息。增强后的训练集可直接用于<a href="../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>##</code>和<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr></tbody></table>
+    </code></pre><blockquote><p>输出数据中<code>##</code>和<code>foreignKey</code>为系统后添加，用于标识文本和层级结构信息。增强后的训练集可直接用于<a href="../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>##</code>和<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr></tbody></table>
     
     <a id="数据增强-文本抽取"></a>
     
@@ -489,7 +489,7 @@
       ],
       &quot;foreignKey&quot;: &quot;file-168ee54fa66a47e2970ed76352d90941_2_91c81c0efcaf437284ec5d1c65xxxxxx&quot;
     }
-    </code></pre><blockquote><p>输出数据中<code>##</code>和<code>foreignKey</code>为系统后添加，用于标识文本和层级结构信息。增强后的训练集可直接用于<a href="../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>##</code>和<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr><tr><td><strong>Prompt配置</strong></td><td><p>您可以在这里定义对本次数据增强任务的输入和输出的具体要求，系统也提供默认模板供您参考和使用。</p><a id="code-block-16"></a><pre class="language-text"><code>一个完整的大语言模型的训练示例可以定义为以下的结构：
+    </code></pre><blockquote><p>输出数据中<code>##</code>和<code>foreignKey</code>为系统后添加，用于标识文本和层级结构信息。增强后的训练集可直接用于<a href="../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>##</code>和<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr><tr><td><strong>Prompt配置</strong></td><td><p>您可以在这里定义对本次数据增强任务的输入和输出的具体要求，系统也提供默认模板供您参考和使用。</p><a id="code-block-16"></a><pre class="language-text"><code>一个完整的大语言模型的训练示例可以定义为以下的结构：
     Question: 描述期待大语言模型要做的任务。
     Context: 描述期待大语言模型要分析的内容。
     Answer: 期待大语言模型输出的正确结果。
@@ -532,7 +532,7 @@
       ],
       &quot;foreignKey&quot;: &quot;file-168ee54fa66a47e2970ed76352d90941_2_91c81c0efcaf437284ec5d1c65xxxxxx&quot;
     }
-    </code></pre><blockquote><p>输出数据中<code>##</code>和<code>foreignKey</code>为系统后添加，用于标识文本和层级结构信息。增强后的训练集可直接用于<a href="../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>##</code>和<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr></tbody></table>
+    </code></pre><blockquote><p>输出数据中<code>##</code>和<code>foreignKey</code>为系统后添加，用于标识文本和层级结构信息。增强后的训练集可直接用于<a href="../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>##</code>和<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr></tbody></table>
     
     <a id="数据增强-文本创作"></a>
     
@@ -577,7 +577,7 @@
       ],
       &quot;foreignKey&quot;: &quot;file-fe9bbd31fc6c4e659a53787331254617_3_d3d92a4208cb4376994feef8a3xxxxxx&quot;
     }
-    </code></pre><blockquote><p>输出数据中<code>##</code>和<code>foreignKey</code>为系统后添加，用于标识文本和层级结构信息。增强后的训练集可直接用于<a href="../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>##</code>和<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr><tr><td><strong>任务描述增强占比</strong></td><td><p>以下通过一个种子的ChatML示例来说明该参数的作用：</p><a id="code-block-20"></a><pre class="language-json"><code>{
+    </code></pre><blockquote><p>输出数据中<code>##</code>和<code>foreignKey</code>为系统后添加，用于标识文本和层级结构信息。增强后的训练集可直接用于<a href="../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>##</code>和<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr><tr><td><strong>任务描述增强占比</strong></td><td><p>以下通过一个种子的ChatML示例来说明该参数的作用：</p><a id="code-block-20"></a><pre class="language-json"><code>{
       &quot;messages&quot;: [
         {
           &quot;role&quot;: &quot;system&quot;,
@@ -614,7 +614,7 @@
       ],
       &quot;foreignKey&quot;: &quot;file-fe9bbd31fc6c4e659a53787331254617_3_d3d92a4208cb4376994feef8a3xxxxxx&quot;
     }
-    </code></pre><blockquote><p>输出数据中<code>##</code>和<code>foreignKey</code>为系统后添加，用于标识文本和层级结构信息。增强后的训练集可直接用于<a href="../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>##</code>和<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr></tbody></table>
+    </code></pre><blockquote><p>输出数据中<code>##</code>和<code>foreignKey</code>为系统后添加，用于标识文本和层级结构信息。增强后的训练集可直接用于<a href="../fine-tuning/fine-tune-text-generation-model/model-training-overview.md">模型调优</a>，您无需删除<code>##</code>和<code>foreignKey</code>，不会影响模型调优效果。</p></blockquote></td></tr></tbody></table>
     
 -   **节点示例：**
     
@@ -636,4 +636,4 @@
 
 ## 下一步
 
-如果您对处理后的训练集感到满意，即可开始[模型调优](../../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)。
+如果您对处理后的训练集感到满意，即可开始[模型调优](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)。

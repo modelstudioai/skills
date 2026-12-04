@@ -1,126 +1,75 @@
 # 流式输出
 
-流式输出（Streaming）是指模型在生成过程中逐步返回结果，而非等待全部生成完毕后一次性响应。百炼平台在文本对话、实时音视频、应用调用等场景中均支持流式输出，开发者可通过 SSE（Server-Sent Events）或 WebSocket 协议接收增量数据，显著降低首字延迟，提升交互体验。
+流式输出（Streaming）是指模型在生成过程中逐步返回结果，而非等待全部生成完毕后一次性响应。百炼平台通过 SSE（Server-Sent Events）和 WebSocket 两种协议支持流式输出，适用于需要低延迟、实时交互的场景。
 
-## 各场景中的使用方式
+## 在不同场景中的使用方式
 
-### 1. 文本对话 API（HTTP SSE）
+### 文本生成（Chat Completions / DashScope）
 
-通过 OpenAI 兼容 Chat Completions、Responses、Anthropic Messages 及 DashScope 原生接口调用千问系列模型时，均可启用流式输出。服务端以 SSE 格式逐块推送生成内容，客户端逐条解析 `data:` 事件即可实现打字机效果。
+在 [OpenAI 兼容接口](openai-compatible-api.md)和 DashScope 原生接口中，设置 `stream=True` 即可启用流式输出。服务端以 SSE 格式逐块推送生成内容，客户端迭代读取每个 chunk 并拼接或即时展示。
 
 ```python
 from openai import OpenAI
+import os
 
 client = OpenAI(
-    api_key="your-api-key",
-    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1"
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
 )
-
 stream = client.chat.completions.create(
-    model="qwen4-max",
+    model="qwen-plus",
     messages=[{"role": "user", "content": "你好"}],
-    stream=True
+    stream=True,
 )
-
 for chunk in stream:
-    delta = chunk.choices[0].delta.content
-    if delta:
-        print(delta, end="", flush=True)
+    if chunk.choices[0].delta.content:
+        print(chunk.choices[0].delta.content, end="")
 ```
 
-**适用协议与端点：**
+**思考模式下的流式输出**：启用 `enable_thinking` 后，流式响应中会包含两个字段——`reasoning_content`（思考过程）和 `content`（最终回复），开发者可分别处理或选择性展示。
 
-| 协议 | 端点路径 | 流式参数 |
+### 实时音视频（WebSocket）
+
+实时类 API（Omni Realtime、Realtime ASR、Realtime TTS、Qwen-Audio-Realtime 等）基于 WebSocket 长连接，输入和输出均为流式。客户端持续发送音频/视频数据帧，同时监听服务端推送的识别结果或合成音频片段。这类场景天然为流式设计，无需额外开关参数。
+
+### 非实时音视频（异步任务）
+
+非实时音视频接口（离线语音识别、音频打标等）采用异步提交 + 轮询模式，**不支持流式输出**。如需低延迟流式处理，应选用对应的实时 API。
+
+### 特定模型的强制流式
+
+部分模型仅支持流式输出，例如 **QVQ** 模型。调用此类模型时必须设置 `stream=True`，否则请求将失败。
+
+## 关键参数与配置
+
+| 参数 | 说明 | 适用接口 |
+|------|------|----------|
+| `stream` | 布尔值，设为 `true` 启用 SSE 流式输出 | Chat Completions、Responses、DashScope |
+| `stream_options` | 控制流式响应的附加行为（如是否返回 usage 统计） | [OpenAI 兼容接口](openai-compatible-api.md) |
+| `incremental_output` | DashScope 原生接口的增量输出控制，决定每次推送是全量还是增量 | DashScope |
+
+### 协议差异速查
+
+| 协议 | 传输方式 | 启用方式 |
 |------|----------|----------|
-| OpenAI 兼容 Chat | `/compatible-mode/v1/chat/completions` | `stream: true` |
-| OpenAI 兼容 Responses | `/compatible-mode/v1/responses` | `stream: true` |
-| Anthropic 兼容 Messages | `/apps/anthropic/v1/messages` | `stream: true` |
-| DashScope 原生 | `/api/v1/services/aigc/text-generation/generation` | 请求头 `X-DashScope-SSE: enable` 或 SDK 参数 |
-
-> **注意**：Batch Chat（同步批量请求）强制非流式，不支持 `stream` 参数。
-
-### 2. 实时音视频 API（WebSocket）
-
-实时多模态对话（Omni）、语音识别（ASR）、语音合成（TTS）、实时翻译（LiveTranslate）等场景基于 WebSocket 长连接实现双向流式交互。与 HTTP SSE 的单向推送不同，WebSocket 允许客户端持续推送音频/视频帧，服务端实时返回处理结果。
-
-核心流程：
-
-1. **建立连接** — 通过 `wss://dashscope.aliyuncs.com/api-ws/v1/inference` 发起握手，携带 API Key 鉴权。
-2. **发送配置帧** — 指定模型名称、音频格式（采样率、编码）、输出模式等。
-3. **流式交互** — 客户端持续推送数据帧，服务端实时返回识别文本、合成音频或模型响应。
-4. **关闭会话** — 发送结束信号或断开连接。
-
-```python
-import websocket, json
-
-ws = websocket.create_connection(
-    "wss://dashscope.aliyuncs.com/api-ws/v1/inference",
-    header={"Authorization": "Bearer <YOUR_API_KEY>"}
-)
-
-ws.send(json.dumps({
-    "header": {"action": "run-task", "task_id": "<uuid>"},
-    "payload": {
-        "model": "<model-name>",
-        "input": {},
-        "parameters": {"format": "pcm", "sample_rate": 16000}
-    }
-}))
-
-# 持续发送音频帧，接收流式响应 ...
-```
-
-> **注意**：实时 API 不支持普通 HTTP REST 调用；长时间无数据推送的连接可能被服务端主动断开，建议实现心跳保活。
-
-### 3. 应用调用（智能体 / 工作流）
-
-调用已发布的智能体应用或工作流应用时，支持同步和流式（SSE）两种响应模式。流式模式下，应用内部模型的生成结果会逐步推送到客户端，适用于需要即时反馈的对话场景。工作流应用因涉及多节点执行，流式输出可让用户更早看到中间结果。
-
-### 4. CLI 工具
-
-百炼 CLI（`bl`）的文本对话命令默认在终端（TTY）环境下开启流式输出：
-
-```bash
-bl text chat --message "你好" --stream
-```
-
-语音合成同样支持流式：
-
-```bash
-bl speech synthesize --text "你好世界" --stream
-```
-
-非 TTY 环境（如管道、脚本）下需显式传入 `--stream` 才会启用。
-
-### 5. LangChain 等框架集成
-
-通过 [OpenAI 兼容接口](openai-compatible-api.md)接入 LangChain 时，在 Chain 或 Agent 中设置 `streaming=True` 即可利用流式输出，配合回调处理器实现逐 token 展示。
-
-## 关键参数速查
-
-| 参数 / 配置 | 说明 | 适用场景 |
-|-------------|------|----------|
-| `stream: true` | 启用 SSE 流式响应 | Chat / Responses / Anthropic API |
-| `X-DashScope-SSE: enable` | DashScope HTTP 流式请求头 | DashScope 原生 API |
-| `--stream` | CLI 流式开关（TTY 下默认开启） | `bl text chat` / `bl speech synthesize` |
-| WebSocket 连接 | 双向流式，无需额外 stream 参数 | 实时 ASR / TTS / Omni / LiveTranslate |
-| `audio_format` / `sample_rate` | 音频流格式配置 | 实时音视频 WebSocket 首帧 |
+| OpenAI 兼容 | HTTP SSE | `stream=True` |
+| Anthropic 兼容 | HTTP SSE | `stream=True` |
+| DashScope 原生 | HTTP SSE | 请求头或参数指定流式 |
+| 实时音视频 | WebSocket | 默认流式，无需额外参数 |
 
 ## 开发注意事项
 
-- **错误处理**：流式传输过程中仍可能返回错误事件（如限流、内容安全拦截），客户端需解析每个 chunk 的状态，不能仅依赖 HTTP 状态码。
-- **超时与重试**：流式连接耗时较长，客户端应设置合理的读超时；断连后建议实现退避重试，但需注意幂等性。
-- **并发配额**：实时 WebSocket 会话占用长连接资源，受账号级并发上限约束；HTTP SSE 请求计入 QPM/TPM 限流。
-- **兼容性差异**：[OpenAI 兼容接口](openai-compatible-api.md)的流式行为并非完全等价于 OpenAI 原生 API，部分高级参数（如 `stream_options`）的支持情况请以各协议子文档为准。
-- **模型限制**：Qwen-Audio 仅支持 DashScope 协议，不支持 [OpenAI 兼容接口](openai-compatible-api.md)的流式调用；需使用 Qwen-Audio-Realtime 或 Qwen-Audio-Live 的 WebSocket 接口实现实时流式交互。
+1. **错误处理**：流式连接中途可能因超时或限流断开，客户端需实现重试逻辑；WebSocket 场景还需心跳保活与自动重连。
+2. **Token 计量**：流式输出的计费与非流式一致，按实际生成的总 token 数计算，不会因分块推送而额外收费。
+3. **并发限制**：流式连接占用时间更长，高并发场景下更容易触及 RPM/TPM 配额上限，建议提前申请配额提升。
+4. **框架集成**：LangChain 等框架通常提供 `streaming=True` 参数或 `.stream()` 方法，底层仍映射到上述 `stream` 参数。
 
 ## 关联主题页
 
 - [qwen api reference](../api/qwen-api-reference.md)
 - [realtime api directory](../api/realtime-api-directory.md)
-- [capabilities](../guides/capabilities.md)
-- [get started with models](../guides/get-started-with-models.md)
-- [bailian application calling](../guides/bailian-application-calling.md)
 - [toolkits and frameworks](../api/toolkits-and-frameworks.md)
+- [audio api directory](../api/audio-api-directory.md)
+- [use cases](../guides/use-cases.md)
 
 
