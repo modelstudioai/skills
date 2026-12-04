@@ -15,6 +15,7 @@
         ]
       },
       "description": "Wan2.7-R2V，更加稳定的角色、道具与场景参考，支持最大5个图/视频混合参考，支持音频音色参考，搭配基础能力升级实现更强表演能力。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.7",
       "features": [
         "prompt-extend"
@@ -59,6 +60,12 @@
       "modelAlias": "",
       "versionTag": "MAJOR",
       "latestOnlineAt": "2026-04-03T03:21:08.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.7-R2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan-video-to-video-api-reference",
@@ -85,6 +92,7 @@
         ]
       },
       "description": "万相2.6-参考生视频-Flash，生成更快性价比更高。支持指定人物或任意物品进行参考，精准保持形象和声音的一致性，支持多角色参考合拍",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "wan",
       "model": "wan2.6-r2v-flash",
@@ -139,6 +147,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2026-01-29T10:15:01.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.6-R2V-Flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan-video-to-video-api-reference",
@@ -164,6 +178,7 @@
         ]
       },
       "description": "万相2.6-参考生视频，支持指定人物或任意物品进行参考，精准保持形象和声音的一致性，支持多角色参考合拍。提醒：当使用视频进行参考时，输入视频也会计入费用，详见模型计费文档。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.6",
       "features": [],
       "provider": "wan",
@@ -203,6 +218,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-12-15T16:08:49.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.6-R2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan-video-to-video-api-reference",

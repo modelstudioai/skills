@@ -8,7 +8,7 @@
 
 ## 使用方式
 
-网页抓取功能支持四种调用方式，启用参数有所不同：
+网页抓取功能支持通过 Responses API 或 Anthropic 兼容 Messages API 调用，两种方式的工具名称和启用参数有所不同：
 
 <a id="sec-tabs"></a>
 
@@ -60,8 +60,6 @@ print(response.output_text)
 
 > 只添加网页抓取工具而未添加联网搜索工具时，请求返回 `InvalidParameter` 错误：`The web_extractor tool must be executed with web_search tool.`
 
-> 支持以下模型：Qwen4-Max 系列；qwen4-35b-a3b；Qwen3.8 Max、Flash 与开源系列（不含 Omni）；Qwen3.7 Max、Plus、Flash 系列；Qwen3.6-Plus、Qwen3.6-Flash 系列；Qwen3.5-Plus、Qwen3.5-Flash 系列；deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731、`deepseek-v4.1-flash-1017`；glm-5.2；kimi-k3；kimi-k3.1-pro。
-
 <a id="code-block-2"></a>
 
 ```python
@@ -87,47 +85,21 @@ message = client.messages.create(
 
 <a id="01888c8579ow7"></a>
 
-## 支持的模型
-
-`deepseek-v4.1-flash-1017` 支持 Responses API 内置 `web_extractor` 和 Anthropic 兼容 API 内置 `web_fetch`，适用于[模型页面](../../../get-started-with-models/model-studio-model-list/model-list-text-generation/deepseek-v4-1-flash.md)所列的全部六个地域及对应部署范围。
-
-`kimi-k3.1-pro`（阿里云百炼部署）支持 Responses API 内置 `web_extractor` 和 Anthropic 兼容 API 内置 `web_fetch`，适用于北京、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港。
-
-qwen4-35b-a3b 支持 Responses API 内置 `web_extractor` 和 Anthropic 兼容 Messages API 内置 `web_fetch`，适用于[模型详情页](../../../get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)所列的地域及对应部署范围。
-
-<a id="推荐模型"></a>
-
 <a id="we_rec_title"></a>
-
-### 推荐模型
-
-<a id="sec-tabs-2"></a>
-
-<a id="responses-api"></a>
-
-<a id="responses-api-h4"></a>
-
-#### Responses API
-
-千问Max：qwen4-max、Qwen3.8-Max系列、Qwen3.7-Max系列
-
-千问Plus：Qwen3.7-Plus系列、Qwen3.6-Plus系列、Qwen3.5-Plus系列
-
-DeepSeek：deepseek-v4-flash-0731
-
-Qwen3.8开源系列
-
-<a id="其他模型"></a>
 
 <a id="we_other_title"></a>
 
-### 其他模型
+## 支持的模型
 
-以下模型也支持此工具调用，但效果不如推荐模型。仅支持通过Responses API调用。
+-   **千问 Max**：Qwen4-Max 系列、Qwen3.8-Max 系列、Qwen3.7-Max 系列。
+-   **千问 Plus**：Qwen3.7-Plus 系列、Qwen3.6-Plus 系列、Qwen3.5-Plus 系列。
+-   **千问 Flash**：Qwen3.8-Flash 系列、Qwen3.7-Flash 系列、Qwen3.6-Flash 系列、Qwen3.5-Flash 系列。
+-   **千问开源模型**：Qwen4 开源系列、Qwen3.8 开源系列、Qwen3.6 开源系列（不含 `qwen3.6-27b`）、Qwen3.5 开源系列。
+-   **DeepSeek**：`deepseek-v4-pro`、`deepseek-v4-pro-0813`、`deepseek-v4-flash-0731`、`deepseek-v4.1-flash-1017`。
+-   **Kimi**：`kimi-k3`、`kimi-k3.1-pro`（阿里云百炼部署）。
+-   **GLM**：`glm-5.2`。
 
--   千问Flash：Qwen3.8-Flash系列、Qwen3.7-Flash系列、Qwen3.6-Flash系列、Qwen3.5-Flash系列
--   Qwen3.6开源系列（qwen3.6-27b除外）
--   Qwen3.5开源系列
+地域与部署范围请参见 [Qwen4-35B-A3B](../../../get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)、[DeepSeek-V4.1-Flash](../../../get-started-with-models/model-studio-model-list/model-list-text-generation/deepseek-v4-1-flash.md) 等模型详情页。`kimi-k3.1-pro` 支持北京、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港。
 
 <a id="快速开始"></a>
 
@@ -283,7 +255,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 
 > 建议优先使用Responses API，以获取工具的中间执行状态。
 
-<a id="sec-tabs-3"></a>
+<a id="sec-tabs-2"></a>
 
 <a id="openai-兼容-responses-api-2"></a>
 

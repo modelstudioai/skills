@@ -52,6 +52,7 @@
 -   [glm-5.2](model-list-text-generation/glm-5-2.md)
 -   [glm-5.1](model-list-text-generation/glm-5-1.md)
 -   [glm-5](model-list-text-generation/glm-9.md)
+-   [MiniMax/MiniMax-M4](model-list-text-generation/minimax-m4.md)
 -   [MiniMax/MiniMax-M3.1-Flash](model-list-text-generation/minimax-m3-1-flash.md)
 -   [MiniMax/MiniMax-M3](model-list-text-generation/minimax-m3.md)
 -   [MiniMax/MiniMax-M2.7](model-list-text-generation/minimax-m2-7.md)

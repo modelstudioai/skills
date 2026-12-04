@@ -404,15 +404,27 @@ API Key 的创建需使用[超级管理员](../../model-user-guide/security-and-
 
 API Key 的调用权限完全由其**归属业务空间**决定。**同一空间内的 API Key 权限相同**，无需为不同模型（如文生文、文生图、语音合成）创建不同的 API Key。
 
--   **默认业务空间下的 API Key：**可调用所有[标准模型](../../model-user-guide/get-started-with-models/models.md)，以及默认业务空间内的[应用](../../application-user-guide/llm-application/llm-application-start-using/flow-agent-introduction.md)。
+-   **默认业务空间下的 API Key：**可调用所有[标准模型](../../model-user-guide/get-started-with-models/models.md)，以及默认业务空间内的[应用](../../application-user-guide/agent-development/llm-application/llm-application-start-using/flow-agent-introduction.md)。
 -   **子业务空间下的 API Key：**可调用该子业务空间已获得[模型调用授权](../../model-user-guide/security-and-compliance/permission-management-overview.md)的标准模型，以及该业务空间内的应用。
 
-**调用在阿里云百炼**[**调优后的模型**](../../model-user-guide/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)**：**此类模型部署成功后，仅能用其所在业务空间的API Key调用。
+**调用在阿里云百炼**[**调优后的模型**](../../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)**：**此类模型部署成功后，仅能用其所在业务空间的API Key调用。
 
 如需在业务空间之外做更细粒度的控制，可在创建或编辑 API Key 时将**权限**切换为**自定义**，配置：
 
 -   **IP 白名单规则**：默认放通全部 IPv4，完整规则参见[时效性与限制](#apikey-limits)。
 -   **访问模型范围**：开关开启后，该 API Key 仅能调用已勾选的模型（限于该业务空间已授权的模型，数量限制参见[时效性与限制](#apikey-limits)）。
+
+<a id="为什么-api-key-列表中的所归属业务空间列仅显示图标"></a>
+
+<a id="faq-legacy-apikey-workspace"></a>
+
+### 为什么 API Key 列表中的所归属业务空间列仅显示图标？
+
+在[管理 > API Key 页面](https://bailian.console.aliyun.com/cn-beijing/settings/api-key)的列表中，**所归属业务空间**列会显示每个 API Key 归属的业务空间名称。归属默认业务空间的 API Key，该列显示**默认业务空间**。请从顶部导航的**管理**菜单进入该页面；从顶部导航 API Key 入口打开的页面不显示业务空间信息。
+
+若该列仅显示图标、无业务空间名称，则该 API Key 为历史遗留 Key：其归属的业务空间信息缺失，该业务空间已无法在控制台查询，并非归属默认业务空间。
+
+此类 API Key 不一定能正常使用，建议您重新创建 API Key，将代码、工具或环境变量中使用的历史遗留 Key 替换为新 Key，替换完成后可在列表操作列将其删除。创建方法参见[获取 API Key](#c38fb45bc6sje)。
 
 <a id="环境变量已设置-为何代码仍提示找不到-api-key"></a>
 

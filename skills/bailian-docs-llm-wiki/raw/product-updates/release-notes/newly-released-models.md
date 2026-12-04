@@ -36,6 +36,18 @@
 
 [调用文档](../../model-api-reference/image-generation/kling-image-api-reference/kling-long-image-generation-api-reference.md)
 
+<a id="region-0-2026-12-04-minimax-m4"></a>
+
+### 2026-12-04
+
+#### MiniMax/MiniMax-M4
+
+文本生成、视觉理解、深度思考
+
+MiniMax M4 是 MiniMax 的原生多模态旗舰模型，总参数 2.74 万亿、单 Token 激活 660 亿，支持 100 万 Token 上下文与文本、图片、视频输入。思考始终开启，支持五档思考深度，并支持结构化输出。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/minimax-m4.md)
+
 <a id="region-0-2026-12-04-qwen4-35b-a3b"></a>
 
 ### 2026-12-04

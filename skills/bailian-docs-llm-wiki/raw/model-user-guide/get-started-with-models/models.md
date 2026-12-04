@@ -126,6 +126,18 @@
 
 ![](https://img.alicdn.com/imgextra/i1/O1CN01EFGi131NqT95FPDqc_!!6000000001621-2-tps-56-56.png)
 
+**MiniMax/MiniMax-M4**
+
+文本生成
+
+
+
+
+
+](model-studio-model-list/model-list-text-generation/minimax-m4.md)[
+
+![](https://img.alicdn.com/imgextra/i1/O1CN01EFGi131NqT95FPDqc_!!6000000001621-2-tps-56-56.png)
+
 **MiniMax-M3.1-Flash**
 
 文本生成

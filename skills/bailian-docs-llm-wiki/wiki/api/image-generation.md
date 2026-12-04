@@ -1,214 +1,115 @@
 # image generation
 
-百炼平台的图像生成能力涵盖文生图（T2I）、图生图/图像编辑（I2I）、图像翻译、长图生成及多种创意工具，提供千问（Qwen-Image）、万相（Wan）、Z-Image、可灵（Kling）、Vidu 等多个模型系列。开发者可通过 OpenAI 兼容协议、DashScope HTTP API 或 DashScope SDK（Python/Java）接入，支持同步与异步两种调用模式。
-
----
+百炼平台的图像生成能力涵盖文生图（T2I）、图生图/图像编辑（I2I）、多图融合、组图生成及垂直创意工具，由千问（Qwen-Image）、万相（Wan/WanX）、Z-Image 三个自研系列与可灵、Vidu 两个第三方系列提供。各模型通过 DashScope HTTP API 或 SDK 调用，部分新模型同时支持 OpenAI Images 兼容协议；调用方式分为同步与异步两类，需按模型选择。
 
 ## 支持的模型与功能
 
-### 千问（Qwen-Image）系列
+### 千问 Qwen-Image
 
-千问系列同时支持文生图和图像编辑，擅长复杂文本渲染与图文混合布局。详见 [千问-图像生成与编辑 API参考](../../raw/model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md)。
+新一代统一模型将文生图与图像编辑合并到同一模型 ID，详见 [千问-图像生成与编辑 API参考](../../raw/model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md)：
 
-| 模型名称 | 定位 | 关键能力 |
-|---|---|---|
-| `qwen-image-3.0-pro` | 旗舰版 | T2I + I2I，最高质量 |
-| `qwen-image-3.0` | 标准版 | T2I + I2I，兼顾质量与速度 |
-| `qwen-image-2.1-pro` | Pro 版 | I2I 支持最多 10 张参考图，自动判断是否输出透明通道 |
-| `qwen-image-2.1-turbo` | 性价比最优 | 同上，综合表现与成本最优 |
+| 模型 | 说明 |
+| --- | --- |
+| `qwen-image-3.0-pro` / `qwen-image-3.0` | T2I + I2I，Pro 质量优先，标准版兼顾速度 |
+| `qwen-image-2.1-pro` / `qwen-image-2.1-turbo` | I2I 最多传入 10 张参考图；可根据提示词自动输出带透明通道的图像 |
 
-早期版本（`qwen-image-2.0-pro`、`qwen-image-2.0` 等）仍可用，文生图与图像编辑分别对应独立 API，参见 [千问-文生图API参考](../../raw/model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-api.md) 和 [千问-图像编辑API参考](../../raw/model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)。
+早期版本仍可用，但生成与编辑分属不同文档：[千问-文生图API参考](../../raw/model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-api.md)（`qwen-image-2.0-pro`、`qwen-image-2.0` 及日期快照）与 [千问-图像编辑API参考](../../raw/model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)。该系列擅长复杂文本渲染、多行段落级图文混排。
 
-**图像翻译**：`qwen-mt-image-2.0` 支持 55 种语言互译并保留原始排版；`qwen-mt-image` 仅支持中/英与其他语种之间的翻译。详见 [千问-图像翻译API参考](../../raw/model-api-reference/image-generation/qwen-image-api-reference/qwen-mt-image-api.md)。
+> **注意**：`qwen-image-2.0-pro` 在文生图文档中默认分辨率为 2048\*2048，而在图像编辑文档中默认总像素接近 1024\*1024 且宽高比跟随输入图（多图时取最后一张）。同名模型的默认行为随任务类型不同，不要假设一致。另外 `qwen-image-2.0-pro` 当前指向 `2026-04-22` 快照，而推荐列表同时标注了 `2026-06-22`，生产环境建议锁定具体日期版本。
 
-### 万相（Wan）系列
+### 万相 Wan / WanX
 
-万相系列覆盖文生图、图像编辑、涂鸦作画、局部重绘等场景。
+- **通用生成与编辑**：`wan2.7-image-pro` / `wan2.7-image` 支持文生图、文生组图、图生组图、图像编辑、多图参考生成，Pro 版文生图支持 4K；`wan2.6-image` 侧重图像编辑与图文混排输出。参见 [万相-图像生成与编辑2.7 API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/wan-image-generation-and-editing-api-reference.md)。
+- **纯文生图**：`wan2.6-t2i`、`wan2.5-t2i-preview`、`wan2.2-t2i-flash/plus`、`wanx2.1-t2i-turbo/plus`、`wanx2.0-t2i-turbo`，参见 [万相-文生图V2版API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/text-to-image-v2-api-reference.md)。V1 版 `wanx-v1` 已不推荐，仅限北京地域。
+- **图像编辑**：`wan2.5-i2i-preview` 支持单图编辑与多图融合（[万相-通用图像编辑2.5](../../raw/model-api-reference/image-generation/wan-image-api-reference/wan2-5-image-edit-api-reference.md)）；`wanx-image-edit` 系列以 function 区分风格化、指令编辑、局部重绘、去水印、扩图、超分、上色、线稿生图等（[万相-通用图像编辑API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/wanx-image-edit-api-reference.md)）。
+- **专用能力**：涂鸦作画 `wanx-sketch-to-image-lite`、局部重绘 `wanx-x-painting`。
 
-| 模型名称 | 功能 | 说明 |
-|---|---|---|
-| `wan2.7-image-pro` / `wan2.7-image` | 文生图、组图、图像编辑、多图参考 | Pro 版文生图支持 4K；编辑/组图最高 2K |
-| `wan2.6-image` | 图像编辑、图文混排 | 纯文生图建议用 `wan2.6-t2i` |
-| `wan2.6-t2i` / `wan2.5-t2i-preview` | 文生图 V2 | 自由尺寸，总像素 1280×1280 ~ 1440×1440 |
-| `wan2.2-t2i-flash` / `wan2.2-t2i-plus` | 文生图 V2 | 宽高均在 512~1440 px |
-| `wan2.5-i2i-preview` | 单图编辑、多图融合 | 默认总像素 1280×1280 |
-| `wanx-v1` | 文生图 V1（旧版） | 推荐迁移至 V2 |
-| `wanx-sketch-to-image-lite` | 涂鸦作画 | 手绘 + 文字描述生成图像 |
-| `wanx-x-painting` | 局部重绘 | 仅免费体验，额度用完不可付费 |
-
-详见 [万相-文生图V2版API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/text-to-image-v2-api-reference.md) 和 [万相-图像生成与编辑2.7 API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/wan-image-generation-and-editing-api-reference.md)。
+> **注意**：`wan2.6-image` 文档明确建议纯文生图场景改用 `wan2.6-t2i`，两者虽同属 2.6 但定位不同。分辨率约束也随版本变化：wan2.5/2.6 按总像素面积 + 宽高比 \[1:4, 4:1] 约束（可出现 768\*2700 这类尺寸），wan2.2 及以下则是宽高各自限制在 \[512, 1440]。
 
 ### Z-Image
 
-轻量级文生图模型，快速生图，支持中英文字渲染。
+`z-image-turbo` 为轻量文生图模型，出图快、支持中英文字渲染，总像素范围 \[512\*512, 2048\*2048]，固定输出 1 张 PNG。参见 [Z-Image API参考](../../raw/model-api-reference/image-generation/z-image-generation-api-reference/z-image-api-reference.md)。
 
-| 模型名称 | 输出规格 |
-|---|---|
-| `z-image-turbo` | 总像素 512×512 ~ 2048×2048，PNG，固定 1 张 |
+### 可灵 Kling（第三方）
 
-详见 [Z-Image API参考](../../raw/model-api-reference/image-generation/z-image-generation-api-reference/z-image-api-reference.md)。
+需在控制台模型市场单独开通并授权，仅北京地域。
 
-### 可灵（Kling）
+- `kling/kling-v4-image-generation`：2k/4k/8k，9 种宽高比含 `auto`，单图 `n`=1~9，组图 `series_amount`=2~10 或 `auto`。
+- `kling/kling-v3-omni-image-generation`：1k/2k/4k，支持多图输入与分镜组图。
+- `kling/kling-v3-image-generation`：1k/2k，仅单图参考。
+- `kling/kling-v4-long-image-generation`：电商详情页/网页设计长图，每次返回一张完整长图，耗时约 2~5 分钟。参见 [可灵-长图生成 API 参考](../../raw/model-api-reference/image-generation/kling-image-api-reference/kling-long-image-generation-api-reference.md)。
 
-| 模型名称 | 能力 | 分辨率 |
-|---|---|---|
-| `kling/kling-v4-image-generation` | 文生图、多图参考、关联组图 | 2K / 4K / 8K |
-| `kling/kling-v3-omni-image-generation` | 文生图、多图参考、分镜组图 | 1K / 2K / 4K |
-| `kling/kling-v3-image-generation` | 文生图、单图参考 | 1K / 2K |
-| `kling/kling-v4-long-image-generation` | 电商详情页 / 网页设计长图 | 异步，耗时 2~5 分钟 |
+### Vidu（第三方）
 
-详见 [可灵-图像生成API参考](../../raw/model-api-reference/image-generation/kling-image-api-reference/kling-image-generation-api-reference.md)。
-
-### Vidu
-
-支持文生图、参考生图、图片编辑，部分模型支持透明背景和多格式输出（PNG/JPEG/WebP）。
-
-| 模型名称 | 特点 |
-|---|---|
-| `vidu/vidu-i2.5-fos_reference2image` | 自定义尺寸（最长边 ≤3840px），1~10 张，多格式 |
-| `vidu/vidu-image-pro_reference2image` | 精准文字渲染，适合海报/信息图，1K/2K/4K |
-| `vidu/viduq3-fast_reference2image` | 高速低成本，比 Pro 降低约 50% |
-| `vidu/viduq2-pro_reference2image` | 复杂逻辑处理，工业级稳定性 |
-
-详见 [Vidu-图像生成API参考](../../raw/model-api-reference/image-generation/vidu-image-models/vidu-image-generation-api-reference.md)。
+`vidu/vidu-i2.5-fos_reference2image`、`vidu/vidu-image*_reference2image`、`vidu/viduq3-fast_reference2image`、`vidu/viduq2-pro_reference2image` 等，统一支持文生图、参考生图与图片编辑。i2.5 系列可自定义尺寸（最长边 ≤3840）、一次出 1~10 张、支持 PNG/JPEG/WebP 与透明背景；其余多为固定 1 张 PNG。参见 [Vidu-图像生成API参考](../../raw/model-api-reference/image-generation/vidu-image-models/vidu-image-generation-api-reference.md)。
 
 ### 创意工具
 
-面向特定场景的专用模型，多数仅适用于华北2（北京）地域：
+人像风格重绘（`wanx-style-repaint-v1`）、虚拟模特（`wanx-virtualmodel`、`virtualmodel-v2`）、鞋靴模特（`shoemodel-v1`）、创意海报（`wanx-poster-generation-v1`）、人物实例分割、图像擦除补全，以及基于 LoRA 训练的人物写真 FaceChain。入口见 [创意工具](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference.md)。
 
-- **人像风格重绘**（`wanx-style-repaint-v1`）：将人物照片转换为预设艺术风格
-- **虚拟模特**（`wanx-virtualmodel` / `virtualmodel-v2`）：替换商品展示图中的模特和背景
-- **鞋靴模特**（`shoemodel-v1`）：AI 试穿与模特鞋靴布局重绘
-- **创意海报生成**（`wanx-poster-generation-v1`）：自动生成海报背景与文字排版
-- **人物实例分割**（`image-instance-segmentation`）：像素级人物边界掩码
-- **图像擦除补全**（`image-erase-completion`）：移除指定区域元素并补全背景
-- **FaceChain 人物写真**：上传 2+ 张照片训练专属形象，批量生成多风格写真
-
-> **注意**：虚拟模特、鞋靴模特、创意海报、人物实例分割、图像擦除补全、局部重绘等模型当前仅提供免费体验（通常 500 张），额度用完后不可调用且不支持付费。建议使用千问图像编辑或万相 2.5/2.7 作为替代方案。
-
----
+> **注意**：`wanx-x-painting`、`wanx-virtualmodel`、`virtualmodel-v2`、`shoemodel-v1`、`wanx-poster-generation-v1`、`image-instance-segmentation`、`image-erase-completion` 目前**仅供免费体验**（多数为 500 张额度），额度耗尽后不可调用且不支持付费。官方建议迁移到千问图像编辑或万相 2.1 图像编辑。新项目不要依赖这些模型。
 
 ## 关键参数
 
-### 通用请求参数
-
 | 参数 | 说明 |
-|---|---|
-| `model` | 模型名称（必选） |
-| `input.prompt` / `input.messages` | 文本提示词，描述生成内容 |
-| `input.image` / `input.images` | 参考图 URL 或 Base64（I2I 场景） |
-| `parameters.size` | 输出分辨率，格式 `宽*高`（如 `1024*1024`） |
-| `parameters.n` | 生成图像张数（部分模型支持 1~6 或 1~9） |
-| `parameters.style` | 图像风格（部分模型支持） |
-| `parameters.seed` | 随机种子，用于结果复现 |
+| --- | --- |
+| `model` | 模型 ID，第三方模型带前缀（如 `kling/`、`vidu/`） |
+| `input.messages` / `input.prompt` | 新协议用 messages（content 数组混合 text 与 image），旧协议用 prompt + ref_img |
+| `parameters.size` | 输出尺寸，格式 `宽*高`；不传时各模型默认策略不同 |
+| `parameters.n` | 出图张数，千问 2.0 系列 1~6，可灵 1~9，Z-Image 固定 1 |
+| `parameters.series_amount` | 可灵组图张数 |
+| `parameters.watermark` | 是否添加水印（部分模型支持） |
+| `X-DashScope-Async: enable` | 异步调用必需的请求头，缺失会报 `current user api does not support synchronous calls` |
 
-### 分辨率约束速查
-
-| 模型系列 | 总像素范围 | 默认行为 |
-|---|---|---|
-| Qwen-Image 3.0 / 2.1 | 512×512 ~ 2048×2048 | 不指定时模型自动推荐 |
-| Qwen-Image 2.0（文生图） | 512×512 ~ 2048×2048 | 默认 2048×2048 |
-| Qwen-Image 2.0（编辑） | 512×512 ~ 2048×2048 | 默认接近 1024×1024，宽高比跟随输入图 |
-| Wan 2.6/2.5 t2i | 1280×1280 ~ 1440×1440 | 自由尺寸，宽高比 1:4 ~ 4:1 |
-| Wan 2.2 及以下 t2i | 单边 512 ~ 1440 px | — |
-| Wan 2.7 image-pro | 文生图最高 4K，编辑/组图最高 2K | — |
-| Z-Image | 512×512 ~ 2048×2048 | — |
-| Kling v4 | 2K / 4K / 8K | — |
-| Vidu i2.5 | 最长边 ≤ 3840 px | 自定义 |
-
-> **注意**：Qwen-Image 2.0 文生图默认分辨率为 2048×2048，而 3.0 系列不指定 size 时由模型自动推荐，两者行为不同。迁移时请注意显式设置 `size` 参数以获得一致输出。
-
----
+图像输入普遍支持 HTTP/HTTPS URL 或 Base64。可灵长图对参考图有硬性规格：JPG/JPEG/PNG、≤30 MB、宽高均 ≥300 px、宽高比 2:5~5:2；电商场景必须传 1~3 张商品图，网页场景可选且需用 `image_type` 区分 `style` / `subject`。
 
 ## 使用方式
 
-### 前提条件
-
-1. 获取对应地域的 API Key 并配置到环境变量
-2. 确保模型、Endpoint URL、API Key 属于**同一地域**（跨地域调用会失败）
-3. 第三方模型（可灵、Vidu）需先在控制台开通服务
-
 ### 接入协议
 
-| 协议 | 适用模型 | 说明 |
-|---|---|---|
-| OpenAI 兼容 | Qwen-Image 3.0/2.1 | 已基于 OpenAI SDK 的项目可无缝迁移 |
-| DashScope HTTP | 所有模型 | 同步或异步，视模型而定 |
-| DashScope SDK | 大部分模型 | Python / Java |
+1. **OpenAI 兼容**：已有 OpenAI Images SDK 的应用只需切换 `base_url` 与 `model`，千问图像生成与编辑支持此方式（仅同步）。
+2. **DashScope HTTP**：通用性最好，全部模型支持。
+3. **DashScope SDK**：Python / Java，部分创意工具（如人像风格重绘）**仅提供 HTTP，无 SDK**。
 
-### 同步 vs 异步调用
+### 同步 vs 异步
 
-**同步调用**：一次请求直接返回结果，流程简单。支持模型包括：
-- Qwen-Image 3.0 / 2.1 系列
-- Wan 2.7、Wan 2.6
-- Z-Image
-- `qwen-mt-image-2.0`（图像翻译）
+- **同步**：一次请求返回结果。适用于 `wan2.7-image*`、`wan2.6-image`、`wan2.6-t2i`、`z-image-turbo`、千问图像生成与编辑、FaceChain 人脸检测。端点通常为 `/api/v1/services/aigc/multimodal-generation/generation`。
+- **异步**：`创建任务 → 拿 task_id → 轮询查询`。适用于 wan2.5 及以下文生图、全部 V1/创意工具、可灵、Vidu。端点按能力区分，如 `text2image/image-synthesis`、`image2image/image-synthesis`、`image-generation/generation`、`virtualmodel/generation`。
 
-**异步调用**：提交任务获取 `task_id`，再轮询查询结果。适用于：
-- Wan 2.5 及以下文生图模型
-- 所有创意工具模型
-- 可灵、Vidu
-- FaceChain 训练
-
-异步调用需设置请求头 `X-DashScope-Async: enable`。生成的图像 URL 有效期通常为 **24 小时**。
-
-### Endpoint URL
-
-推荐使用业务空间专属域名（性能更优）：
-
-```
-# 华北2（北京）
-https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/...
-
-# 新加坡
-https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/...
-
-# 美国（弗吉尼亚）— 部分模型支持
-https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v1/services/aigc/...
+```bash
+curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "X-DashScope-Async: enable" \
+  -d '{"model":"wan2.2-t2i-plus","input":{"prompt":"..."},"parameters":{"size":"1024*1024","n":1}}'
 ```
 
-旧域名 `https://dashscope.aliyuncs.com` 仍可使用，但建议迁移。
+> **注意**：`wan2.6-t2i` 支持 HTTP 同步调用，而 wan2.5 及以下版本**不支持同步**，只能异步。升级模型时若沿用异步代码可正常工作，反之则需改造。
 
-### 典型 API 路径
+### 前置准备
 
-| 场景 | 路径 |
-|---|---|
-| 文生图（V1/V2 旧版） | `/api/v1/services/aigc/text2image/image-synthesis` |
-| 图像编辑 / 图生图 | `/api/v1/services/aigc/image2image/image-synthesis` |
-| 多模态生成（新版） | `/api/v1/services/aigc/multimodal-generation/generation` |
-| 图像生成（可灵/Vidu） | `/api/v1/services/aigc/image-generation/generation` |
-
----
+1. 获取对应地域的 API Key 并配置到环境变量 `DASHSCOPE_API_KEY`。
+2. 使用 SDK 时安装 DashScope SDK。
+3. 第三方模型（可灵、Vidu）需先在控制台模型市场开通服务。
+4. 获取业务空间 ID，替换请求 URL 中的 `{WorkspaceId}`。
 
 ## 限制和注意事项
 
-### 地域限制
+**地域隔离**：模型、Endpoint URL、API Key 必须属于同一地域，跨地域调用直接失败。华北2（北京）、新加坡、美国（弗吉尼亚）各有独立 Key 与地址。多数早期模型与全部创意工具**仅限北京地域**。
 
-- 大部分模型支持华北2（北京）和新加坡
-- 万相 2.6 额外支持美国（弗吉尼亚）
-- 创意工具、FaceChain、可灵、Vidu 等**仅支持华北2（北京）**
-- 万相 V1、涂鸦作画、局部重绘等旧模型仅限北京地域
+**域名迁移**：建议从 `https://dashscope.aliyuncs.com` 迁移至业务空间专属域名 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com`（新加坡为 `.ap-southeast-1.maas.aliyuncs.com`），性能与稳定性更好，旧域名仍可用。
 
-### 限流
+> **注意**：[图像擦除补全API参考](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference/image-erase-completion-api-reference.md) 的示例仍使用旧域名 `dashscope.aliyuncs.com`，与其他文档不一致，实际接入时请统一使用新域名。
 
-各模型独立限流，以账号（含 RAM 子账号）为单位。典型限制：
-- 任务下发 QPS：2~5
-- 同时处理中任务数：1~2（旧模型）；新模型并发更高，具体见各模型文档
+**结果时效**：异步任务返回的图像 URL 有效期 **24 小时**，需及时下载转存，不可作为长期资源链接。
 
-### 输出格式
+**限流**：以主账号 + RAM 子账号合并计算，模型间独立。创意工具类普遍为下发接口 QPS 2、同时处理中任务数 1；FaceChain 人脸检测 QPS 5（同步无并发限制），形象训练 QPS 2、并发 1。高并发场景需自行做队列与重试。
 
-- 千问、万相、Z-Image、可灵：PNG
-- 图像翻译（qwen-mt-image）：JPG
-- Vidu i2.5 系列：PNG / JPEG / WebP，支持透明背景
+**耗时预期**：图像编辑通常 1~2 分钟，可灵长图 2~5 分钟，异步任务提交后进入排队队列，轮询间隔不宜过密。
 
-### 其他注意事项
+**计费差异**：付费模型按张计费（如涂鸦作画 0.06 元/张、人像风格重绘 0.12 元/张、FaceChain 训练 2.5 元/次）；免费体验模型额度用尽即停用。上线前务必确认目标模型是否支持付费，详见 [FaceChain人物写真生成模型计量计费](../../raw/_short/facechain-billing-eb89b38a921f33a8.md)。
 
-- 异步任务返回的图像 URL 有效期 24 小时，需及时下载保存
-- 万相官网功能与 API 能力可能存在差异，以 API 文档为准
-- FaceChain 人物写真需先完成形象训练（异步，约数分钟），获得 resource 后才能生成写真；训练费用 2.5 元/次
-- 可灵长图生成每次返回一张完整长图，不会拆分为多张模块图
-
-> **注意**：万相文生图 V1（`wanx-v1`）为旧版模型，官方推荐使用 V2 版（`wan2.6-t2i` 等）。V1 仅支持异步调用且仅限北京地域，新项目应直接使用 V2。
+**官网与 API 能力不对齐**：万相官网的功能与 API 支持范围可能存在差异，集成时以 API 文档为准。
 
 ## 来源文档
 
@@ -216,35 +117,34 @@ https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v1/services/aigc/...
 - [千问-图像生成与编辑 API参考](../../raw/model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md)
 - [千问-早期图像模型](../../raw/model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models.md)
 - [千问-文生图API参考](../../raw/model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-api.md)
-- [千问-图像翻译API参考](../../raw/model-api-reference/image-generation/qwen-image-api-reference/qwen-mt-image-api.md)
 - [千问-图像编辑API参考](../../raw/model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)
+- [万相-文生图V2版API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/text-to-image-v2-api-reference.md)
 - [万相](../../raw/model-api-reference/image-generation/wan-image-api-reference.md)
 - [万相-文生图V1版API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/text-to-image-api-reference.md)
-- [万相-文生图V2版API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/text-to-image-v2-api-reference.md)
-- [万相-图像生成与编辑2.7 API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/wan-image-generation-and-editing-api-reference.md)
 - [万相-通用图像编辑2.5](../../raw/model-api-reference/image-generation/wan-image-api-reference/wan2-5-image-edit-api-reference.md)
+- [万相-图像生成与编辑2.7 API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/wan-image-generation-and-editing-api-reference.md)
 - [万相-图像生成与编辑2.6 API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/wan-image-generation-api-reference.md)
 - [万相-涂鸦作画API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/wanx-sketch-to-image-api-reference.md)
 - [万相-通用图像编辑API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/wanx-image-edit-api-reference.md)
+- [万相-图像局部重绘API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/vary-region-api-reference.md)
 - [Z-Image](../../raw/model-api-reference/image-generation/z-image-generation-api-reference.md)
 - [Z-Image API参考](../../raw/model-api-reference/image-generation/z-image-generation-api-reference/z-image-api-reference.md)
-- [万相-图像局部重绘API参考](../../raw/model-api-reference/image-generation/wan-image-api-reference/vary-region-api-reference.md)
+- [可灵-图像生成API参考](../../raw/model-api-reference/image-generation/kling-image-api-reference/kling-image-generation-api-reference.md)
 - [可灵](../../raw/model-api-reference/image-generation/kling-image-api-reference.md)
 - [可灵-长图生成 API 参考](../../raw/model-api-reference/image-generation/kling-image-api-reference/kling-long-image-generation-api-reference.md)
-- [创意工具](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference.md)
-- [创意海报生成API参考](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference/creative-poster-generation-api.md)
-- [人物实例分割API参考](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference/image-instance-segmentation-api-reference.md)
-- [虚拟模特API参考](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference/virtual-model-api-details.md)
-- [鞋靴模特API参考](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference/shoe-model-api.md)
+- [Vidu-图像生成API参考](../../raw/model-api-reference/image-generation/vidu-image-models/vidu-image-generation-api-reference.md)
+- [Vidu](../../raw/model-api-reference/image-generation/vidu-image-models.md)
 - [人像风格重绘API参考](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference/portrait-style-redraw-api-reference.md)
+- [创意工具](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference.md)
+- [虚拟模特API参考](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference/virtual-model-api-details.md)
+- [创意海报生成API参考](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference/creative-poster-generation-api.md)
+- [鞋靴模特API参考](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference/shoe-model-api.md)
+- [人物实例分割API参考](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference/image-instance-segmentation-api-reference.md)
 - [图像擦除补全API参考](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference/image-erase-completion-api-reference.md)
 - [FaceChain人物形象训练快速开始](../../raw/_short/facechain-quick-start-20c922b5dddad051.md)
 - [人物写真生成FaceChain](../../raw/model-api-reference/image-generation/image-creative-tools-api-reference/facechain-portrait-generation.md)
 - [人物图像检测API详情](../../raw/_short/facechain-face-detection-api-3fa0c8f9a08beb3a.md)
-- [人物形象训练API详情](../../raw/_short/facechain-finetune-api-98000a80fe5f2fef.md)
 - [FaceChain人物写真生成模型计量计费](../../raw/_short/facechain-billing-eb89b38a921f33a8.md)
-- [Vidu](../../raw/model-api-reference/image-generation/vidu-image-models.md)
-- [Vidu-图像生成API参考](../../raw/model-api-reference/image-generation/vidu-image-models/vidu-image-generation-api-reference.md)
-- [可灵-图像生成API参考](../../raw/model-api-reference/image-generation/kling-image-api-reference/kling-image-generation-api-reference.md)
+- [人物形象训练API详情](../../raw/_short/facechain-finetune-api-98000a80fe5f2fef.md)
 
 

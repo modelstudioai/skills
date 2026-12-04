@@ -319,16 +319,77 @@ print(response.choices[0].message.content)
 -   为输出预留足够长度。思考内容计入 `max_tokens` 或 `max_completion_tokens`，上限过小可能导致 `finish_reason` 为 `length` 且回答为空。
 -   多轮 Function Calling 时，将包含 `reasoning_content` 和 `tool_calls` 的完整 assistant 消息加入对话历史，以保持思考过程连续。
 
+<a id="minimax-m4-与-minimax-m3-1-flash-的差异"></a>
+
+<a id="minimax-m4-differences"></a>
+
+## MiniMax-M4 与 MiniMax-M3.1-Flash 的差异
+
+| 能力 | MiniMax/MiniMax-M4 | MiniMax/MiniMax-M3.1-Flash |
+| --- | --- | --- |
+| 思考模式 | 始终开启，不可关闭 | 始终开启，不可关闭 |
+| 思考深度 | 支持 `low`、`medium`、`high`、`xhigh`、`max`，默认 `max` | 支持 `low`、`medium`、`high`、`xhigh`、`max`，默认 `max` |
+| 思考内容 | 始终通过 `reasoning_content` 字段单独返回，不支持将 `reasoning_split` 设为 `false` | 始终通过 `reasoning_content` 字段单独返回，不支持将 `reasoning_split` 设为 `false` |
+| 上下文窗口 | 1M Token | 1M Token |
+| 最大输出长度 | 262144（256K）Token | 524288（512K）Token |
+| 结构化输出 | 支持 | 不支持 |
+| 图片和视频输入 | 支持 | 支持 |
+| Prompt 缓存 | 支持，命中缓存的输入 Token 折扣为 6% | 支持，命中缓存的输入 Token 折扣为 10% |
+| 模型价格（每百万 Token） | 输入 5 元；输出 20 元；缓存读取 0.3 元 | 输入 1 元；输出 4 元；缓存读取 0.1 元 |
+| 默认限流 | 500 RPM、20,000,000 TPM | 200 RPM、10,000,000 TPM |
+
+实际服务可能同时按 RPS（RPM/60）与 TPS（TPM/60）执行每秒限流，具体规则请参见[限流](../../get-started-with-models/rate-limit.md)。
+
+使用以下示例调用 MiniMax/MiniMax-M4，通过 `reasoning_effort` 设置思考深度，并通过 `max_completion_tokens` 指定生成内容长度上限：
+
+<a id="code-block-8"></a>
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    # 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+response = client.chat.completions.create(
+    model="MiniMax/MiniMax-M4",
+    messages=[{"role": "user", "content": "分析采用微服务架构的主要权衡。"}],
+    max_completion_tokens=131072,  # <-- 生成内容长度上限，推荐 131072（128K），最大 262144（256K）
+    reasoning_effort="max",  # <-- 思考深度，默认 max
+)
+
+print(response.choices[0].message.reasoning_content)
+print(response.choices[0].message.content)
+```
+
+<a id="从-minimax-m3-1-flash-迁移"></a>
+
+<a id="migrate-from-minimax-m31-flash"></a>
+
+### 从 MiniMax-M3.1-Flash 迁移
+
+仅将模型 ID 更换为 `MiniMax/MiniMax-M4` 时，请同步检查以下差异：
+
+-   输出长度上限由 524288（512K）Token 调整为 262144（256K）Token。`max_completion_tokens` 推荐值为 131072（128K），传入超过 262144 的值会返回 400 错误。`max_tokens` 即将废弃，且同样受该上限限制。
+-   思考模式与思考深度的用法不变：仍不可关闭思考，`reasoning_effort` 的可选值与默认值保持一致。
+-   新增结构化输出支持，可通过 `response_format` 使用 JSON Object 与 JSON Schema 模式，详见[结构化输出](../../model-experience/text-generation-model/qwen-structured-output.md)。
+-   `stop`、`parallel_tool_calls`、`tool_choice` 的限制与 MiniMax-M3.1-Flash 一致，`n` 仍仅支持 `1`。
+-   多轮 Function Calling 时，仍将包含 `reasoning_content` 和 `tool_calls` 的完整 assistant 消息加入对话历史。模型按需思考，简单的工具调用可能不返回 `reasoning_content`，读取前先判断该字段是否存在。
+
 <a id="多模态调用示例"></a>
 
 <a id="mm3m_multi_h2"></a>
 
 ## 多模态调用示例
 
-MiniMax/MiniMax-M3.1-Flash 和 MiniMax/MiniMax-M3 均支持文本、图片和视频输入，并输出文本。
+MiniMax/MiniMax-M4、MiniMax/MiniMax-M3.1-Flash 和 MiniMax/MiniMax-M3 均支持文本、图片和视频输入，并输出文本。
 
 > **重要**
 >
+> -   MiniMax/MiniMax-M4 始终开启思考，可通过 `reasoning_effort` 调整思考深度。
 > -   MiniMax/MiniMax-M3.1-Flash 始终开启思考，可通过 `reasoning_effort` 调整思考深度。
 > -   MiniMax/MiniMax-M3 通过 `thinking` 参数控制思考模式，默认值为 `adaptive`；设置为 `disabled` 可关闭思考。
 
@@ -338,7 +399,7 @@ MiniMax/MiniMax-M3.1-Flash 和 MiniMax/MiniMax-M3 均支持文本、图片和视
 
 ### 图像理解
 
-图像理解功能让 MiniMax/MiniMax-M3.1-Flash 和 MiniMax/MiniMax-M3 能够识别和分析单张或多张图像。以下示例使用 MiniMax/MiniMax-M3；如需使用 MiniMax/MiniMax-M3.1-Flash，请更换模型 ID，并可通过 `reasoning_effort` 调整思考深度。
+图像理解功能让 MiniMax/MiniMax-M4、MiniMax/MiniMax-M3.1-Flash 和 MiniMax/MiniMax-M3 能够识别和分析单张或多张图像。以下示例使用 MiniMax/MiniMax-M3；如需使用 MiniMax/MiniMax-M4 或 MiniMax/MiniMax-M3.1-Flash，请更换模型 ID，并可通过 `reasoning_effort` 调整思考深度。
 
 <a id="sec-tabs-4"></a>
 
@@ -360,7 +421,7 @@ MiniMax/MiniMax-M3.1-Flash 和 MiniMax/MiniMax-M3 均支持文本、图片和视
 
 #### Python
 
-<a id="code-block-8"></a>
+<a id="code-block-9"></a>
 
 ```python
 import os
@@ -435,7 +496,7 @@ print(completion.choices[0].message.content)
 
 #### Node.js
 
-<a id="code-block-9"></a>
+<a id="code-block-10"></a>
 
 ```javascript
 import OpenAI from "openai";
@@ -520,7 +581,7 @@ console.log(completion.choices[0].message.content);
 
 #### curl
 
-<a id="code-block-10"></a>
+<a id="code-block-11"></a>
 
 ```bash
 # 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
@@ -605,7 +666,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 
 #### Python
 
-<a id="code-block-11"></a>
+<a id="code-block-12"></a>
 
 ```python
 import os
@@ -648,7 +709,7 @@ print(completion.choices[0].message.content)
 
 #### Node.js
 
-<a id="code-block-12"></a>
+<a id="code-block-13"></a>
 
 ```javascript
 import OpenAI from "openai";
@@ -702,7 +763,7 @@ main();
 
 #### curl
 
-<a id="code-block-13"></a>
+<a id="code-block-14"></a>
 
 ```bash
 # 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
@@ -766,10 +827,11 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 
 ## 其它功能
 
-MiniMax/MiniMax-M3.1-Flash 支持多轮对话、深度思考、Function Calling 和上下文缓存。
+MiniMax/MiniMax-M4 支持多轮对话、深度思考、Function Calling、结构化输出和上下文缓存；MiniMax/MiniMax-M3.1-Flash 支持多轮对话、深度思考、Function Calling 和上下文缓存。
 
 | 模型 | [多轮对话](../../model-experience/text-generation-model/multi-round-conversation.md) | [深度思考](../../model-experience/text-generation-model/deep-thinking.md) | [Function Calling](../../model-experience/text-generation-model/tool-calls/qwen-function-calling.md) | [结构化输出](../../model-experience/text-generation-model/qwen-structured-output.md) | [联网搜索](../../model-experience/text-generation-model/tool-calls/web-search.md) | [前缀续写](../../model-experience/text-generation-model/partial-mode.md) | [上下文缓存](../../model-experience/text-generation-model/context-cache.md) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| MiniMax/MiniMax-M4 | 支持 | 支持 | 支持 | 支持 | 不支持 | 不支持 | 支持 |
 | MiniMax/MiniMax-M3.1-Flash | 支持 | 支持 | 支持 | 不支持 | 不支持 | 不支持 | 支持 |
 | MiniMax/MiniMax-M3 | 支持 | 支持 | 支持 | 不支持 | 不支持 | 不支持 | 支持 |
 | MiniMax/MiniMax-M2.7 | 支持 | 支持 | 支持 | 不支持 | 不支持 | 不支持 | 支持 |
@@ -777,11 +839,11 @@ MiniMax/MiniMax-M3.1-Flash 支持多轮对话、深度思考、Function Calling 
 
 上下文缓存类型为隐式缓存，自动开启，与阿里云百炼的[隐式缓存](../../model-experience/text-generation-model/context-cache.md)服务有以下不同：
 
--   MiniMax/MiniMax-M3.1-Flash、MiniMax/MiniMax-M2.5 命中缓存的输入 Token 折扣为 10%，MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7 折扣为 20%。MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7 和 MiniMax/MiniMax-M2.5 的缓存最少 Token 数为 512（百炼为 1024）。
--   MiniMax/MiniMax-M3.1-Flash 和 MiniMax/MiniMax-M3 的 `n` 参数仅支持 `1`，即每次请求只能生成一条回复。
--   MiniMax/MiniMax-M3.1-Flash 不支持 `stop`。传入后不会按指定停止词截断输出；请求可能仍成功且返回 `finish_reason: "stop"`，但这不表示指定停止词已生效。
--   MiniMax/MiniMax-M3.1-Flash 不支持通过 `parallel_tool_calls` 控制工具调用的并行性。设置为 `false` 也不能保证串行调用，模型仍可能在一轮中返回多个 `tool_calls`。
--   MiniMax/MiniMax-M3.1-Flash 的 `tool_choice` 仅支持 `auto`。其他取值可能报错或不生效，例如指定函数名称不能保证模型调用该函数。MiniMax/MiniMax-M3 的 `tool_choice` 仅支持 `none` 和 `auto`。
+-   MiniMax/MiniMax-M4 命中缓存的输入 Token 折扣为 6%，MiniMax/MiniMax-M3.1-Flash、MiniMax/MiniMax-M2.5 折扣为 10%，MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7 折扣为 20%。MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7 和 MiniMax/MiniMax-M2.5 的缓存最少 Token 数为 512（百炼为 1024）。
+-   MiniMax/MiniMax-M4、MiniMax/MiniMax-M3.1-Flash 和 MiniMax/MiniMax-M3 的 `n` 参数仅支持 `1`，即每次请求只能生成一条回复。
+-   MiniMax/MiniMax-M4 和 MiniMax/MiniMax-M3.1-Flash 不支持 `stop`。传入后不会按指定停止词截断输出；请求可能仍成功且返回 `finish_reason: "stop"`，但这不表示指定停止词已生效。
+-   MiniMax/MiniMax-M4 和 MiniMax/MiniMax-M3.1-Flash 不支持通过 `parallel_tool_calls` 控制工具调用的并行性。设置为 `false` 也不能保证串行调用，模型仍可能在一轮中返回多个 `tool_calls`。
+-   MiniMax/MiniMax-M4 的 `tool_choice` 不生效，`none`、`required` 或指定函数名称均不能保证模型按指定方式调用工具。MiniMax/MiniMax-M3.1-Flash 的 `tool_choice` 仅支持 `auto`，其他取值可能报错或不生效，例如指定函数名称不能保证模型调用该函数。MiniMax/MiniMax-M3 的 `tool_choice` 仅支持 `none` 和 `auto`。
 
 <a id="参数默认值"></a>
 
@@ -793,6 +855,7 @@ MiniMax/MiniMax-M3.1-Flash 支持多轮对话、深度思考、Function Calling 
 
 | 模型 | `temperature` | `top_p` |
 | --- | --- | --- |
+| MiniMax/MiniMax-M4 | 1.0 | 0.95 |
 | MiniMax/MiniMax-M3.1-Flash | 1.0 | 0.95 |
 | MiniMax/MiniMax-M3 | 1.0 | 0.95 |
 | MiniMax/MiniMax-M2.7 | 1.0 | 0.9 |
@@ -804,7 +867,7 @@ MiniMax/MiniMax-M3.1-Flash 支持多轮对话、深度思考、Function Calling 
 
 ## 模型列表与计费
 
-MiniMax-M3.1-Flash 是最新多模态推理模型，支持 100 万 Token 上下文、图像和视频理解以及五档思考深度，推荐用于复杂 Agentic 任务、软件开发和网络安全等场景。MiniMax-M3 支持关闭思考模式，适用于需要在思考和非思考模式间切换的场景；MiniMax-M2.7 擅长编程、文本摘要等任务。
+MiniMax-M4 是最新旗舰多模态推理模型，支持 100 万 Token 上下文、图像和视频理解、五档思考深度与结构化输出，推荐用于编程、专业知识、芯片设计、金融商业、3D 建模与游戏视频设计、Computer Use 等复杂任务。MiniMax-M3.1-Flash 兼顾效果、推理速度与使用成本，适用于复杂 Agentic 任务、软件开发和网络安全等场景；MiniMax-M3 支持关闭思考模式，适用于需要在思考和非思考模式间切换的场景；MiniMax-M2.7 擅长编程、文本摘要等任务。
 
 模型上下文长度与价格信息请参见[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)。
 

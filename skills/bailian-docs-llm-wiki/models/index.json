@@ -1,17 +1,17 @@
 {
   "updatedAt": "2026-12-04",
   "totalFamilies": 131,
-  "totalModels": 352,
+  "totalModels": 354,
   "profileCoverage": {
-    "full": 344,
-    "partial": 5,
-    "structured-only": 3,
+    "full": 329,
+    "partial": 14,
+    "structured-only": 11,
     "none": 0
   },
   "capabilityDistribution": {
     "TG": 35,
-    "VG": 18,
-    "IG": 17,
+    "IG": 18,
+    "VG": 17,
     "ASR": 12,
     "Reasoning": 9,
     "TTS": 9,
@@ -422,21 +422,23 @@
     {
       "slug": "kling-models-market-place",
       "name": "可灵AI",
-      "primaryCapability": "VG",
+      "primaryCapability": "IG",
       "capabilities": [
-        "VG",
-        "IG"
+        "IG",
+        "VG"
       ],
       "providers": [
         "kling"
       ],
-      "itemCount": 7,
+      "itemCount": 9,
       "items": [
         "kling/kling-v3-image-generation",
         "kling/kling-v3-omni-image-generation",
         "kling/kling-v3-omni-video-generation",
         "kling/kling-v3-turbo-video-generation",
         "kling/kling-v3-video-generation",
+        "kling/kling-v4-image-generation",
+        "kling/kling-v4-long-image-generation",
         "kling/kling-v4-omni-reference-video-generation",
         "kling/kling-v4-video-generation"
       ]

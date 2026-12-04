@@ -112,7 +112,7 @@
 视频开头展示了一位年轻女性在海滩上的场景。她的头发湿漉漉的，呈现出深棕色，卷曲且略显凌乱。她的脸上带着灿烂的笑容。背景是波涛汹涌的海浪和远处的山脉。然后开始展示s86b5p金钱雨特效，无数巨大尺寸的美元钞票（米黄底/深绿图案）如暴雨般倾泻而下，密集地砸向并环绕她。钞票持续落下，同时镜头缓缓拉进，她双臂舒展上扬，脖颈微仰，表情惊喜，完全沉浸在这场狂野的金钱雨中。
 ```
 
-> 关于"输出模板"描述，请参见[视频标注：为视频编写Prompt](../model-user-guide/fine-tuning/wan-video-generation-finetune-guide.md#102ebee9f3dtq)。
+> 关于"输出模板"描述，请参见[视频标注：为视频编写Prompt](../model-user-guide/model-training/fine-tuning/wan-video-generation-finetune-guide.md#102ebee9f3dtq)。
 
 <a id="下一步"></a>
 

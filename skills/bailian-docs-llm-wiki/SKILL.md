@@ -102,8 +102,6 @@ description: >-
     例如 `samples.openai.completionsAPI.python` 直接是代码字符串）、
     `predictConfig`（**模型调用入参定义**，含 `system`/`temperature`/`top_p`/`enable_search`/`enable_thinking` 等参数的
     `name`/`key`/`default`/`tip`/`range`，与百炼 Playground 对齐）
-- `models/meta.json` — 增量爬取的指纹缓存，**不要给用户引用**
-
 #### 能力代码（capability）映射
 
 `index.md` 的章节标题与 `items[].capabilities[]` 用的是英文短代码，
@@ -139,15 +137,17 @@ description: >-
 - `raw/model-user-guide/` — 模型使用指南
 - `raw/application-user-guide/` — 应用使用指南
 - `raw/model-api-reference/` — 模型 API 参考
-- `raw/application-api-reference/` — 应用 API 参考
+- `raw/token-plan-user-guide/` — Token Plan（套餐 / 计费 / 用量）
+- `raw/cli/` — 百炼 CLI
+- `raw/product-updates/` — 产品动态
 
 当 wiki / models 层信息不足时，从 raw 层获取完整原文。
 
 ## 强约束
 
-- **回答必须基于 `wiki/` 或 `raw/` 下的实际文件内容**，不得凭印象编造 API、参数名、错误码或定价数字。
+- **回答必须基于 `models/`、`wiki/` 或 `raw/` 下的实际文件内容**，不得凭印象编造 API、参数名、错误码或定价数字。
 - **引用时附带相对路径**（如 `wiki/api/qwen-api.md`），方便用户验证。
-- 如果在 `wiki-metadata.json` 中查到某页面 `qualityScore <= 2`，直接绕过 wiki 该页，回退到 `raw/` 原文回答。
+- wiki 为 LLM 合成，可能滞后或出错：与 `models/`/`raw/` 冲突时以后者为准，必要时回退 `raw/` 原文。
 
 ## 查阅流程
 
@@ -156,11 +156,15 @@ description: >-
    - **跨家族筛选模型**（如「上下文 ≥ 1M 的模型」「支持 function-calling 的推理模型」）→ grep `models.jsonl`
    - **按家族维度筛选**（如「有哪些纯推理家族」「moonshot 旗下都有哪些家族」）→ grep `families.jsonl`
    - 命中后按 `detailPath` 打开对应 `groups/<slug>.json` 取 `samples` / `predictConfig` 等完整字段
-2. **概念/使用方式查 wiki 索引**：读取 `wiki/index.md` 找到对应的主题页、概念页或对比页
-3. **概念/对比优先**：跨领域问题或方案选型问题，优先看 `wiki/concepts/*` 与 `wiki/comparisons/*`
+2. **概念/使用方式查合成层索引**：读取 `wiki/index.md` 找主题/概念/对比页；并用本地补充缓存 `lookup` 查是否有相关补充页（与 wiki **同级合成**，见「本地补充缓存」）
+3. **概念/对比优先**：跨领域问题或方案选型问题，优先看 `wiki/concepts/*` 与 `wiki/comparisons/*`（含本地补充页）
 4. **回溯 raw 原文**：从主题页末尾的 `## 来源文档` 列表点进 `raw/.../*.md` 看完整细节
 5. **全文索引**：`llms.txt` 含完整目录树，可快速定位
 6. **特定参数/错误码**：直接在 `raw/` 下用 grep
+
+**贯穿规则**：
+- 合成层（`wiki/` + 本地补充页）是 LLM 合成，**价格/窗口/QPM/参数等硬事实与 `models/`/`raw/` 冲突时一律以 `models/`/`raw/` 为准**；
+- 包内仍答不全 → 走「本地补充缓存」编译补充页（纯本机），**不编造**。
 
 ## 快速定位映射
 
@@ -179,64 +183,64 @@ description: >-
 
 - 文档持续更新，如遇矛盾以 `models/` > `raw/` > `wiki/` 的顺序为准
   （`models/` 直接拉自 console 网关，最新；`raw/` 是源站爬取；`wiki/` 是 LLM 合成可能滞后）
+- **本地补充页与 `wiki/` 同级**（均为合成层），可信度低于 `models/`/`raw/`；硬事实永远以 `models/` 为准。
 
-## 本地自愈缓存（内容环）
+## 本地补充缓存
 
-本 skill 支持**本地自愈缓存**：包内 wiki 没答上时，agent 用包内权威源（`models/`/`raw/`）本地编译补页，即时生效。
-这是双环里的**内容环**（只改知识产物、不改生成机制；机制进化在中心外环）。产物是**持久缓存**，
-**不修改包内 base wiki**。完整设计见 `docs/design/wiki-local-skill.md`。
+当包内 `wiki/`/`models/`/`raw/` 无法完整回答用户问题时，agent 可用随包脚本从包内权威源**本地编译一张补充页**，即时生效。
+补充页仅存本机 `~/.bailian/wiki-local/`，**不修改包内内容**，回答时标注"本地合成"并附包内来源路径。
+补充页属 **wiki 级合成产物**，可信度低于 `models/`/`raw/`，硬事实以 `models/` 为准（见「注意事项」）。
 
-**三时刻正确性**：编译时脚本验真授予 verified → 会话首次 init 增量 lint 定 lintState → 读取时一次哈希比对兜会话中途更新、按 lintState 分流。
-缓存**不按版本作废**（键=源内容哈希）；skill 更新只换包，过期页被命中时由 agent 重读证据纠正。
+**脚本与路径**：脚本随包发布于本 skill 根的 `scripts/local-wiki.mjs`。执行须用 **skill 安装目录绝对路径**（记为 `$SKILL_DIR`，即本 SKILL.md 所在目录），不要相对用户 cwd（否则解析不到）。脚本默认以 `$SKILL_DIR` 为权威包根。
 
-### 隐私边界（默认不采集用户 query）
+**触发判据**：用户所需事实能否全部在包内溯源——
+- 能 → 直接答（附引用）；
+- 不能、但包内有源可综合 → 编译补充页后再答；
+- 包内无源 → 如实告知未覆盖，**不编造**。
 
-- **默认零外发**：缓存与 journal 只存 `~/.bailian/wiki-local/`，**不上传**。
-- **不主动采集 query**：不上传用户问题原文 / 会话片段。本地缓存保存的证据引文来自包内公开源（非用户内容），默认不上传。
-- **可选无内容元数据**（opt-out，可关）：仅 `failureType + pageKey + contractVersion + 假名计数`，无自由文本字段。
-  **pageKey 只允许包内 wiki slug 派生**（公共词表，不编码用户主题）；新主题 key 与 missing-entity 实体名**只进 Tier2**。
-- **可选逐案明示分享**（opt-in）：用户主动命令 + **预览完整 payload + 确认**才上传单条；不确认永留本地。
-- **企业可全关**：管理员可禁一切出站。反馈走私有鉴权端点，**绝不走公开仓库**。
-
-### 何时判定没答上、触发本地编译
-
-检索后（`models/` → `wiki/index.md` → 本地 `lookup` → `raw/`）自检：
-
-1. **拆需求**：所需事实 = 实体 × 属性 × 关系。
-2. **来源归因**：每条事实标 `skill`/`external`/`parametric`/`none` + 引用。
-3. **三态**：SATISFIED（全 skill grounding + **引用可定位**）直接答；DIRECT-ANSWERABLE（models/raw 已含）直接答、达判据则并编译回填；GAP 分类触发。
-   verdict 必查引用存在性，定位不到不能判 SATISFIED。
-4. **确定性编译判据**：所需事实 ≥2 条或跨 ≥2 源 → 编译；单字段直取 → 不编译。
-5. **gap 触发**：
-   | failureType | 包内有源？ | 动作 |
-   | --- | --- | --- |
-   | missing-attribute / needs-synthesis / stale-contradiction / ambiguous | 是 | 本地编译（补页/纠正页 + journal + index） |
-   | missing-entity | 否 | 不编译、禁编造；记无内容元数据；告知未覆盖 |
-   | needs-external（有证据） | — | 归档仅本机页，标 external，默认不分享 |
-   | needs-external（无证据）/ ungrounded | — | 只记 gap 信号 |
-6. **不触发**：超百炼范围；单字段已能直取；纯选型用 `profile`；同一 gap 本会话已编译。
-
-> 准则：所需事实能否全部溯源到包内权威源——能则直接答；不能且达编译判据则本地编译；不能且无源则记无内容信号并如实告知。
-
-### 缓存生命周期与命令序列
-
-- 本地页**只增不改 base**；base 有错**记 errata，不生成覆盖页**。
-- **持久缓存**（`~/.bailian/wiki-local/`，无版本键、无 spool）：页正文可 LRU 淘汰，元数据 + journal 永久；journal 带页快照 + `uploaded` 标记即发件箱。
-- 本地缓存发现走 `lookup`（脚本读最新磁盘），不读 index 快照；index.md 只是可再生视图。
-- **脚本位置与路径**：确定性脚本随包发布于本 skill 根的 `scripts/local-wiki.mjs`。执行时**必须用 skill 安装目录的绝对路径**（记为 `$SKILL_DIR`，即本 SKILL.md 所在目录），**不要相对用户 cwd**（否则解析不到）。脚本默认把 `$SKILL_DIR` 当作权威包根、缓存写到 `~/.bailian/wiki-local/`。
+**命令序列**（ledger/claims/正文用临时文件，如 `/tmp/wiki-*.json`，勿写进用户 cwd）：
 
 ```
-会话首次：node "$SKILL_DIR/scripts/local-wiki.mjs" init   # 版本变才全量 lint
+会话首次：node "$SKILL_DIR/scripts/local-wiki.mjs" init
 每次查询：
-  1. 检索包内 models/index.md → wiki/index.md
-  2. node "$SKILL_DIR/scripts/local-wiki.mjs" lookup --topic "<主题>"   # 输出含 lintState；不足再 raw grep
-  3. 填 ledger.json（事实 source tag + citation）
-  4. node "$SKILL_DIR/scripts/local-wiki.mjs" verdict --ledger ledger.json
-  5. 分流：SATISFIED/单字段→直接答；DIRECT-ANSWERABLE 达判据→直接答+compile 回填；
-     needs-review/unverified→重读证据重编译；evicted→按元数据按需重编译；
-     GAP 达判据→合成补页→ node "$SKILL_DIR/scripts/local-wiki.mjs" compile --pageKey --content --claims（验真授予）→用补页答；
-     GAP 无源→ node "$SKILL_DIR/scripts/local-wiki.mjs" record --failureType missing-entity →告知未覆盖
-  6. 可选 opt-in：node "$SKILL_DIR/scripts/local-wiki.mjs" share --caseId（预览→确认→上传）
+  1. 检索包内 models/index.md → wiki/index.md → raw
+  2. node "$SKILL_DIR/scripts/local-wiki.mjs" lookup --topic "<主题>"
+  3. 草拟答案，写 ledger 文件（格式见下）
+  4. node "$SKILL_DIR/scripts/local-wiki.mjs" verdict --ledger /tmp/wiki-ledger.json
+  5. 按 verdict 分流：
+     - state=SATISFIED / 单字段直取 → 直接答
+     - state=DIRECT-ANSWERABLE 且 shouldCompile → 直接答 + compile 回填
+     - state=GAP 且 compileSources 非空 → 合成补充页 → compile → 用补充页答
+     - state=GAP 且无源 → record --failureType missing-entity → 告知未覆盖
+     - cacheActions 含 needs-review/unverified/evicted → 重读证据后重新 compile 纠正
 ```
 
-**已知边界**：引文存在但不支持论断（散文综合）脚本查不出，靠 agent 纠正时重读证据或分享交中心 judge。
+**compile 命令**（必填 `--title`/`--topics`，正文用 `--contentFile`）：
+
+```
+node "$SKILL_DIR/scripts/local-wiki.mjs" compile \
+  --pageKey <category/slug> --title "<标题>" --topics "<词1,词2>" \
+  --contentFile /tmp/wiki-page.md --claims /tmp/wiki-claims.json
+```
+
+**ledger 格式**（verdict 输入）：
+
+```json
+{ "question": "...", "requiredFacts": [
+  { "id": "f1", "source": "skill", "citation": "models.jsonl#kimi-k2.5.contextWindow", "cachePageKey": "可选，命中缓存页时填" } ] }
+```
+
+`source` ∈ skill/external/parametric/none；`citation` 为包内源指针；`citedLayer` 可省略（脚本按 citation 前缀自动推断）。
+
+**claims 格式**（compile 输入，每条须被正文反映）：
+
+```json
+[ { "id": "c1", "assertion": "上下文 262144", "evidenceQuote": "262144",
+    "sourcePointer": { "type": "models", "ref": "models.jsonl#kimi-k2.5.contextWindow" }, "valueAtCompile": "262144" } ]
+```
+
+**指针写法**：
+- models 字段：`models.jsonl#<model>.<field>`（`<model>` 用 models.jsonl 的 `model` 值，含点如 `kimi-k2.5` 直接写）；
+- models 数组项：`models.jsonl#<model>.prices[type=input_token].price`；
+- raw 文件：`raw/<分类>/<文件>.md`（文件级，引文须在该文件中）。
+- **正文必须包含每条 claim 的引文/值**，否则验真不通过（body-not-bound）。

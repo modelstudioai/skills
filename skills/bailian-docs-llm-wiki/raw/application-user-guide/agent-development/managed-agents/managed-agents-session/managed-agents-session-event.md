@@ -129,6 +129,8 @@ System.out.println(session.getId() + " " + session.getStatus());
 
 记忆库在创建会话时于**资源**区点击 **+** 挂载。可以选择内置记忆或百炼记忆库（需先开通百炼记忆服务），并配置记忆库、实体 ID（百炼记忆）、权限与挂载信息（说明或描述）；创建后不可新增、卸载或修改。具体配置与限制详见[记忆库](../managed-agents-context/managed-agents-memory-store.md)。
 
+Git 仓库在创建会话时于**资源**区点击 **+** → **Git 仓库**挂载，填写仓库地址、密码或访问令牌，并选择检出模式（分支或提交）；使用密码或访问令牌时，仓库地址需要包含用户名。添加后沙箱持久化自动开启并锁定。Git 仓库只能在创建时绑定，创建后不能改绑或单独卸载。详见[挂载 Git 仓库](../managed-agents-context/managed-agents-git-repository.md)。
+
 <a id="归档与删除"></a>
 
 <a id="a1b854f16dtaq"></a>

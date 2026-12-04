@@ -5,6 +5,116 @@
     {
       "inferenceMetadata": {
         "response_modality": [
+          "Image"
+        ],
+        "request_modality": [
+          "Text",
+          "Image"
+        ]
+      },
+      "description": "兼具原生相机真实感与多样化视觉创作能力，支持原生8K、丰富的文字表现与复杂排版，让摄影、海报和品牌视觉更具质感。支持多图素材融合与连贯组图创作，保持角色、商品及视觉风格一致，适用于角色设定、故事分镜和成套营销素材制作。",
+      "features": [],
+      "provider": "kling",
+      "model": "kling/kling-v4-image-generation",
+      "prices": [
+        {
+          "priceUnit": "每积分",
+          "price": "0.025",
+          "ntmItemCode": "",
+          "timeBand": "",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/model-pricing#可灵-图像生成",
+          "ntmAmountType": "",
+          "type": "provider_credits",
+          "priceName": "原厂积分单价"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 60,
+          "async_user_queue_limit": 500,
+          "count_limit": 300,
+          "type": "model-default",
+          "async_user_concurrency_limit": 10
+        }
+      },
+      "priceTimeBands": [],
+      "capabilities": [
+        "IG"
+      ],
+      "modelAlias": "",
+      "versionTag": "MAJOR",
+      "latestOnlineAt": "2026-12-04T08:08:14.000+00:00",
+      "inferenceProvider": "kling",
+      "name": "Kling Image 4.0",
+      "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kling-image-generation-api-reference",
+      "category": "Third-party",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "curl": "curl --location 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/image-generation/generation' \\\n--header 'X-DashScope-Async: enable' \\\n--header \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n--header 'Content-Type: application/json' \\\n--data '{\n    \"model\": \"kling/kling-v4-image-generation\",\n    \"input\": {\n        \"messages\": [\n            {\n                \"role\": \"user\",\n                \"content\": [\n                    {\n                        \"text\": \"一间有着精致窗户的花店，漂亮的木质门，摆放着花朵\"\n                    }\n                ]\n            }\n        ]\n    },\n    \"parameters\": {\n        \"result_type\": \"single\",\n        \"n\": 1,\n        \"aspect_ratio\": \"1:1\",\n        \"resolution\": \"2k\"\n    }\n}'",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kling-image-generation-api-reference"
+          }
+        }
+      }
+    },
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Image"
+        ],
+        "request_modality": [
+          "Text",
+          "Image"
+        ]
+      },
+      "description": "Kling Image 4.0 面向电商详情页与网页视觉设计，将文字需求和参考素材转化为完整的页面级长图，融合商品展示、卖点表达、场景配图与图文排版。支持商品外观保持、风格与主体参考，让页面内容与视觉设计协调统一，适用于电商商品详情、品牌展示及网页视觉方案创作。",
+      "features": [],
+      "provider": "kling",
+      "model": "kling/kling-v4-long-image-generation",
+      "prices": [
+        {
+          "priceUnit": "每积分",
+          "price": "0.025",
+          "ntmItemCode": "",
+          "timeBand": "",
+          "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/model-pricing#可灵-图像生成",
+          "ntmAmountType": "",
+          "type": "provider_credits",
+          "priceName": "原厂积分单价"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 60,
+          "async_user_queue_limit": 500,
+          "count_limit": 300,
+          "type": "model-default",
+          "async_user_concurrency_limit": 10
+        }
+      },
+      "priceTimeBands": [],
+      "capabilities": [
+        "IG"
+      ],
+      "modelAlias": "",
+      "versionTag": "MAJOR",
+      "latestOnlineAt": "2026-12-04T08:08:01.000+00:00",
+      "inferenceProvider": "kling",
+      "name": "Kling Image 4.0",
+      "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kling-long-image-generation-api-reference",
+      "category": "Third-party",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "curl": "curl --location 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/image-generation/generation' \\\n  --header 'X-DashScope-Async: enable' \\\n  --header \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n  --header 'Content-Type: application/json' \\\n  --data '{\n    \"model\": \"kling/kling-v4-long-image-generation\",\n    \"input\": {\n      \"messages\": [\n        {\n          \"role\": \"user\",\n          \"content\": [\n            {\"text\": \"为<<<image_1>>>中的商品制作电商详情页，展示商品外观、功能细节和使用场景\"},\n            {\"image\": \"https://wanx.alicdn.com/material/20250318/description_edit_with_mask_3.jpeg\"}\n          ]\n        }\n      ]\n    },\n    \"parameters\": {\n      \"skill\": \"ecommerce\",\n      \"length\": \"long\",\n      \"resolution\": \"1k\",\n      \"watermark\": false\n    }\n  }'",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kling-long-image-generation-api-reference"
+          }
+        }
+      }
+    },
+    {
+      "inferenceMetadata": {
+        "response_modality": [
           "Video"
         ],
         "request_modality": [

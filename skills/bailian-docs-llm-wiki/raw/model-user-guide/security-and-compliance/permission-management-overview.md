@@ -423,3 +423,13 @@ RAM 权限（如 AliyunBailianFullAccess）与百炼平台内部的业务空间�
 ```
 
 创建策略后，将其附加到 RAM 子用户，即可授予知识库和记忆库的**最小 CRUD 权限**。完整 Action 列表请参考“授权信息”。
+
+<a id="7-为什么-api-key-列表中的所归属业务空间列仅显示图标"></a>
+
+<a id="faq-legacy-apikey-ws"></a>
+
+### 7\. 为什么 API Key 列表中的所归属业务空间列仅显示图标？
+
+若[管理 > API Key 页面](https://bailian.console.aliyun.com/cn-beijing/settings/api-key)列表中某 API Key 的**所归属业务空间**列仅显示图标、无业务空间名称，则该 API Key 为历史遗留 Key，其归属的业务空间信息缺失，并非归属默认业务空间。
+
+此类 API Key 不一定能正常使用，建议您重新创建 API Key，并替换代码、工具或环境变量中使用的历史遗留 Key，具体说明请参考[获取与配置 API Key](../../model-api-reference/preparations/get-api-key.md#faq-legacy-apikey-workspace)。

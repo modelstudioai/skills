@@ -90,6 +90,7 @@
         ]
       },
       "description": "万相2.6-图生视频-Flash，生成更快更高性价比。智能分镜调度支持多镜头叙事，多人稳定对话，更自然真实音色，最高支持15秒时长生成",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "Wan2.6",
       "features": [],
       "provider": "wan",
@@ -145,6 +146,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2026-01-15T07:18:54.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "wan2.6-I2V-flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
@@ -237,6 +244,7 @@
         ]
       },
       "description": "万相2.5-图生视频-Preview，全新升级技术架构，支持与画面同步的声音生成，支持10秒长视频生成，更强的指令遵循能力，运动能力、画面质感进一步提升。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.5",
       "features": [],
       "provider": "wan",
@@ -290,6 +298,12 @@
           "lora"
         ]
       },
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.5-I2V-Preview",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
@@ -311,6 +325,7 @@
         ]
       },
       "description": "全新升级的万相2.2图生视频，视频品质更高。优化视频生成稳定性与成功率，更强大的指令遵循能力，稳定保持图片文字、人像和商品一致性，精准运镜控制。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.2",
       "features": [],
       "provider": "wan",
@@ -350,6 +365,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-07-27T16:00:00.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-I2V-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
@@ -372,6 +393,7 @@
         ]
       },
       "description": "全新升级的万相2.2-首尾帧生视频，生成速度更快。优化视频动态稳定性与成功率，更强大的指令遵循能力，两张图片生成丝滑过度视频。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.2",
       "features": [],
       "provider": "wan",
@@ -424,6 +446,12 @@
         "sft": [
           "lora"
         ]
+      },
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
       },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-KF2V-Flash",
@@ -571,6 +599,7 @@
         ]
       },
       "description": "wan2.2-s2v-detect 是 wan2.2-s2v 的辅助模型，用于确认输入的人物肖像图片是否符合 wan2.2-s2v 模型所需的人物肖像图片规范。wan2.2-s2v 模型基于 wan2.2-s2v-detect 检测通过的图片和人声音频文件进行视频生成。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.2",
       "features": [],
       "provider": "wan",
@@ -593,6 +622,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-08-25T11:54:09.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-S2V-Detect",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan-s2v-detect-api",
@@ -614,6 +649,7 @@
         ]
       },
       "description": "wan2.2-s2v 是一款视频生成模型，可基于人物图片和人声音频文件，生成高质量的人物说话/唱歌/表演动态视频。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.2",
       "features": [],
       "provider": "wan",
@@ -644,6 +680,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-08-25T11:54:37.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "通义万相2.2-数字人-S2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan-s2v-api",
@@ -666,6 +708,7 @@
         ]
       },
       "description": "全新升级的万相2.2图生视频，生成速度更快。优化视频生成稳定性与成功率，更强大的指令遵循能力，稳定保持图片文字、人像和商品一致性，精准运镜控制。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.2",
       "features": [],
       "provider": "wan",
@@ -719,6 +762,12 @@
           "lora"
         ]
       },
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-I2V-Flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
@@ -740,6 +789,7 @@
         ]
       },
       "description": "万相2.1-首尾帧-Plus，两张图片生成丝滑过度视频。支持大幅度复杂运动、物理规律遵循、丰富艺术风格和影视级画面质感，指令遵循能力进一步提升，生成画面细节更丰富。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "wan",
       "model": "wanx2.1-kf2v-plus",
@@ -770,6 +820,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-04-20T16:00:00.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.1-KF2V-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-by-first-and-last-frame-api-reference",
@@ -791,6 +847,7 @@
         ]
       },
       "description": "万相2.1-图生视频-Plus，让图片变为动态视频。支持大幅度复杂运动、物理规律遵循、丰富艺术风格和影视级画面质感，指令遵循能力进一步提升，视频质量更高。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "wan",
       "model": "wanx2.1-i2v-plus",
@@ -821,6 +878,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-01-20T03:30:02.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.1-I2V-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
@@ -842,6 +905,7 @@
         ]
       },
       "description": "万相2.1-图生视频-Turbo，让图片变为动态视频。支持大幅度复杂运动、物理规律遵循、丰富艺术风格和影视级画面质感，指令遵循能力进一步提升，生成速度更快。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "wan",
       "model": "wanx2.1-i2v-turbo",
@@ -863,6 +927,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-02-27T02:24:00.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.1-I2V-Turbo",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",

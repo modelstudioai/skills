@@ -1104,7 +1104,7 @@ while True:
     -   GLM（阿里云百炼部署）：glm-5.3、glm-5.3-prime、glm-5.2、glm-5.2-fast-preview、glm-5.1、glm-5
     -   GLM（智谱部署）：ZHIPU/GLM-5.4、ZHIPU/GLM-5.3-FlashX、ZHIPU/GLM-5.3-Flash、ZHIPU/GLM-5.3、ZHIPU/GLM-5.2、ZHIPU/GLM-5.1、ZHIPU/GLM-5
     -   MiniMax（阿里云百炼部署）：MiniMax-M2.5
-    -   MiniMax（稀宇科技部署）：MiniMax/MiniMax-M3.1-Flash、MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1
+    -   MiniMax（稀宇科技部署）：MiniMax/MiniMax-M4、MiniMax/MiniMax-M3.1-Flash、MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1
     -   MiMo（小米部署）：xiaomi/mimo-v2.6-pro-ultraspeed、xiaomi/mimo-v2.5-pro
     -   Stepfun（阶跃星辰部署）：stepfun/step-3.7-flash、stepfun/step-5、stepfun/step-5-preview
     -   Unisound（云知声部署）：unisound/unisound-u2
@@ -1292,7 +1292,7 @@ while True:
 
 > **说明**
 >
-> 对于阿里云百炼部署的支持隐式缓存的模型，当请求之间存在不少于 1024 Token 的相同前缀时，该公共前缀具备隐式缓存写入和命中的技术条件。智谱部署的GLM、稀宇科技部署的 MiniMax 模型为 512。
+> 对于阿里云百炼部署的支持隐式缓存的模型，当请求之间存在不少于 1024 Token 的相同前缀时，该公共前缀具备隐式缓存写入和命中的技术条件。智谱部署的GLM、稀宇科技部署的 MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5 为 512。
 
 达到最小 Token 数不代表请求必然命中缓存。实际是否命中还会受到缓存生成状态、缓存有效期及系统调度等因素影响，请以 API 响应中的缓存命中 Token 数为准。
 
@@ -1330,7 +1330,7 @@ while True:
 -   Kimi（阿里云百炼部署）：kimi-k3 为 **10%**
 -   Kimi（月之暗面部署）：kimi/kimi-k3.1-pro、kimi/kimi-k3 为 **10%**；kimi/kimi-k3.1-pro-highspeed 为 **5%**；kimi/kimi-k2.6 为 **16.9%**；kimi/kimi-k2.8-preview 为 **26.15%**
 -   GLM（阿里云百炼部署）：`cached_token` 单价比例因地域而异，具体价格请参见百炼控制台。glm-5.3、glm-5.3-prime、glm-5.2、glm-5.2-fast-preview 在新加坡以及美国（弗吉尼亚）的美国服务部署范围下为 **20%**，在其他地域为 **25%**；glm-5.1 在新加坡为 **18.57%**，在其他地域为 **20%**；glm-5 为 **20%**
--   MiniMax（稀宇科技部署）：MiniMax/MiniMax-M3.1-Flash、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1 为 **10%**，MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7 为 **20%**
+-   MiniMax（稀宇科技部署）：MiniMax/MiniMax-M4 为 **6%**，MiniMax/MiniMax-M3.1-Flash、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1 为 **10%**，MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7 为 **20%**
 -   GLM（智谱部署）：ZHIPU/GLM-5.4、ZHIPU/GLM-5.3、ZHIPU/GLM-5.2、ZHIPU/GLM-5.1、ZHIPU/GLM-5 均为 **25%**；ZHIPU/GLM-5.3-Flash 为 **28.75%**；ZHIPU/GLM-5.3-FlashX 为 **28.5%**
 -   Stepfun（阶跃星辰部署）：stepfun/step-5 为 **10%**；stepfun/step-5-preview 为 **5%**
 -   Ling（蚂蚁数科部署）：antdigital/Ling-3.1-flash 为 **20%**

@@ -1,7 +1,7 @@
 # 更多工具
 
 -   [通用接入指南](more-tools-guide/more-tools.md)
--   [Cursor](more-tools-guide/cursor.md)
+-   [Grok Build](more-tools-guide/cursor.md)
 -   [Cherry Studio](more-tools-guide/cherry-studio.md)
 -   [Chatbox](more-tools-guide/chatbox.md)
 -   [Cline](more-tools-guide/cline.md)

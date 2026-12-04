@@ -123,6 +123,10 @@ requests.get("https://api.example.com/v1/data",
 
 在创建会话时，**密钥库**字段选择已创建的密钥库。会话运行期间，MCP 服务和技能可通过变量名引用密钥值。
 
+> **说明**
+>
+> Git 仓库的访问令牌随 Git 资源提交，不使用密钥库。轮换令牌使用[更新 Git 仓库凭据](https://help.aliyun.com/zh/model-studio/session-resource-update)。
+
 <a id="下一步"></a>
 
 ## 下一步

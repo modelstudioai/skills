@@ -1,6 +1,6 @@
 # 百炼模型市场索引
 
-> 自动生成 · 共 131 个模型家族 · 352 个主干模型 · 更新于 2026-12-04
+> 自动生成 · 共 131 个模型家族 · 354 个主干模型 · 更新于 2026-12-04
 
 **机器查询走结构化文件**：
 
@@ -90,7 +90,46 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [智谱GLM系列文本模型](groups/zhipu-models-market-place.json) — 由智谱提供的GLM系列文本模型API服务
   - 模型：`ZHIPU/GLM-5`, `ZHIPU/GLM-5.1`, `ZHIPU/GLM-5.2`, `ZHIPU/GLM-5.3`, `ZHIPU/GLM-5.3-Flash`, `ZHIPU/GLM-5.3-FlashX`, `ZHIPU/GLM-5.4`
 
-## 视频生成 `VG` — 18 个家族
+## 图像生成 `IG` — 18 个家族
+
+- [Qwen-Image-2.0](groups/qwen-image-2.0.json) — Qwen-Image-2.0系列加速版模型，实现了图片生成和图片编辑的融合；具备更专业的文字渲染1k token指令支持能力、更细腻的真实质感，细腻刻画写实场景、更强的语义遵循能力。加速版有效实现了模…
+  - 模型：`qwen-image-2.0`, `qwen-image-2.0-pro`
+- [Qwen-Image-2.1](groups/qwen-image-2.1.json) — Qwen-Image-2.1系列标准版模型支持以下能力：透明背景图像生成与编辑：支持 Alpha 通道，可直接生成透明背景图像，无需先生成 RGB 再进行背景去除。多参考图编辑：支持多张参考图像输入，…
+  - 模型：`qwen-image-2.1-pro`, `qwen-image-2.1-turbo`
+- [Qwen-Image-3.0](groups/qwen-image-3.0.json) — Qwen-Image-3.0 系列支持最长 4.5K tokens 的复杂图文提示词，可一次生成包含图中图、密集信息排版和清晰文字的复杂画面，支持文生图、图生图及图像编辑。Standard 版兼顾生成…
+  - 模型：`qwen-image-3.0`, `qwen-image-3.0-pro`
+- [Qwen-MT-Image](groups/qwen-mt-image.json) — 专注做图片翻译的模型服务，能将中、英、日等11个语言的图片翻译到指定的语言，精准还原图片排版和内容信息，支持术语定义、敏感词过滤、商品主体检测等自定义功能，提供灵活、准确、高效的图像本地化服务。
+  - 模型：`qwen-mt-image`, `qwen-mt-image-2.0`
+- [Vidu AI生图](groups/vidu-image-models-market-place.json) — 由生数科技提供Vidu系列图片生成API服务，多图参考，精准还原，高速高质。
+  - 模型：`vidu/vidu-i2.5-fos_reference2image`, `vidu/vidu-i2.5-solis_reference2image`, `vidu/vidu-image_reference2image`, `vidu/vidu-image-lite_reference2image`, `vidu/vidu-image-pro_reference2image`, `vidu/viduq2-fast_reference2image`, `vidu/viduq2-pro_reference2image`, `vidu/viduq3-fast_reference2image`, `vidu/viduq3.1-fast_reference2image`
+- [Wan-Image](groups/wan-image-edit.json) — 指令编辑图片内容，轻松实现局部修改、风格变化、一致性保持等
+  - 模型：`wan2.5-i2i-preview`, `wan2.6-image`, `wan2.7-image`, `wan2.7-image-pro`, `wanx2.1-imageedit`
+- [Wan-T2I](groups/wan-text-to-image.json) — 文字生成图片，写实质感细腻画面，文字内容生成，艺术风格表现
+  - 模型：`wan2.2-t2i-flash`, `wan2.2-t2i-plus`, `wan2.5-t2i-preview`, `wan2.6-t2i`, `wanx-v1`, `wanx-v1-0521`, `wanx2.0-t2i-turbo`, `wanx2.1-t2i-plus`, `wanx2.1-t2i-turbo`
+- [Z-Image-Turbo](groups/z-image-turbo.json) — Z-Image-Turbo是在Artificial Analysis评测中荣登文生图开源模型世界第一的高效图像生成模型,仅用60亿参数和8步推理就能生成媲美大规模商业模型的照片级真实感图像,并在中英双…
+  - 模型：`z-image-turbo`
+- [万相-图像局部重绘](groups/wanx-x-painting.json) — 万相-图像局部重绘是基于自研的Composer组合生成框架的AI绘画创作大模型后置处理链路，能够根据用户输入的原始图片和意涂抹图中局部区域和prompt提示词文字内容，生成符合语义描述的多样化风格的局…
+  - 模型：`wanx-x-painting`
+- [万相-涂鸦作画](groups/wanx-sketch-to-image-lite.json) — 万相-涂鸦作画通过手绘任意内容加文字描述，即可生成精美的涂鸦绘画作品，作品中的内容在参考手绘线条的同时，兼顾创意性和趣味性。涂鸦作画支持扁平插画、油画、二次元、3D卡通和水彩5种风格，可用于创意娱乐、…
+  - 模型：`wanx-sketch-to-image-lite`
+- [人像风格重绘](groups/wanx-style-repaint-v1.json) — 人像风格重绘可以将输入的人物图像进行多种风格化的重绘生成，使新生成的图像在兼顾原始人物相貌的同时，带来不同风格的绘画效果。
+  - 模型：`wanx-style-repaint-v1`
+- [人物实例分割](groups/image-instance-segmentation.json) — 人物实例分割运用了检测和分割技术，不仅能够在图像中识别出不同的对象，而且还能准确地画出每一个对象边界的像素级掩码（mask）。
+  - 模型：`image-instance-segmentation`
+- [创意海报生成](groups/wanx-poster-generation-v1.json) — 创意海报生成，您的创意海报魔法工厂！它能够根据你的要求自动生成海报的背景和文字排版，支持多种海报风格，从宣传到祝福，让每一张海报都成为你的个性宣言。无需设计基础，轻松制作出彩作品，让创意触手可及。
+  - 模型：`wanx-poster-generation-v1`
+- [可灵AI](groups/kling-models-market-place.json) — 由可灵AI提供的高质量视频与图像生成及编辑模型。
+  - 模型：`kling/kling-v3-image-generation`, `kling/kling-v3-omni-image-generation`, `kling/kling-v3-omni-video-generation`, `kling/kling-v3-turbo-video-generation`, `kling/kling-v3-video-generation`, `kling/kling-v4-image-generation`, `kling/kling-v4-long-image-generation`, `kling/kling-v4-omni-reference-video-generation`, `kling/kling-v4-video-generation`
+- [图像擦除补全](groups/image-erase-completion.json) — 图像擦除补全通过指定图像mask中要删除的人体、宠物、物品、文字、水印等图像区域，在保留背景的同时移除图像中的一个或多个人物、物体、文字等元素，此功能不支持输入prompt的消除。擦除补全技术结合了计…
+  - 模型：`image-erase-completion`
+- [虚拟模特](groups/wanx-virtualmodel.json) — 虚拟模特可以对上传的真人或者人台实拍商品展示图进行智能生成，将其中的模特和背景替换为心仪的内容，在保持人物姿态不变的情况下，使用虚拟模特对商品进行更加精美、多样的展示。支持各种与模特产生互动的商品，如…
+  - 模型：`wanx-virtualmodel`
+- [虚拟模特V2](groups/virtualmodel-v2.json) — 虚拟模特可以对上传的真人或者人台实拍商品展示图进行智能生成，将其中的模特和背景替换为心仪的内容，在保持人物姿态不变的情况下，使用虚拟模特对商品进行更加精美、多样的展示。支持各种与模特产生互动的商品，如…
+  - 模型：`virtualmodel-v2`
+- [鞋靴模特](groups/shoemodel-v1.json) — 鞋靴模特支持输入多视角鞋靴系列图片，同时对输入模特模板图的鞋子区域进行鞋靴AI试穿，实现模特鞋靴布局重绘生成，最终生成图片的效果, 布局自然、细节丰富、画面细腻、试穿结果逼真。可用于模特商品图设计、新…
+  - 模型：`shoemodel-v1`
+
+## 视频生成 `VG` — 17 个家族
 
 - [HappyHorse-1.0](groups/happyhorse-1.0.json) — 视频生成与编辑系列，支持文生、图生、参考生及自然语言视频编辑，适合常规创作和局部调整。
   - 模型：`happyhorse-1.0-i2v`, `happyhorse-1.0-r2v`, `happyhorse-1.0-t2v`, `happyhorse-1.0-video-edit`
@@ -122,49 +161,10 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
   - 模型：`wanx2.1-vace-plus`
 - [Wan3.0-Video](groups/wan-video.json) — 多模态全能参考，灵活可控生成视频内容，轻松实现故事创作、创意表达、营销物料制作等
   - 模型：`wan3.0-video`, `wan3.0-video-prime`
-- [可灵AI](groups/kling-models-market-place.json) — 由可灵AI提供的高质量视频与图像生成及编辑模型。
-  - 模型：`kling/kling-v3-image-generation`, `kling/kling-v3-omni-image-generation`, `kling/kling-v3-omni-video-generation`, `kling/kling-v3-turbo-video-generation`, `kling/kling-v3-video-generation`, `kling/kling-v4-omni-reference-video-generation`, `kling/kling-v4-video-generation`
 - [声动人像VideoRetalk](groups/videoretalk.json) — VideoRetalk是一个人物视频生成模型，可基于人物视频和人声音频，生成人物讲话口型与输入音频相匹配的新视频。
   - 模型：`videoretalk`
 - [视频风格重绘](groups/video-style-transform.json) — 视频风格重绘可以将输入的视频帧序列进行多种风格化的重绘/生成，使新视频画面在兼顾原始人物和物体相貌的同时，带来不同风格的绘画效果。当前支持预置重绘风格包括日式漫画、美式漫画、清新漫画、3D卡通、国风卡…
   - 模型：`video-style-transform`
-
-## 图像生成 `IG` — 17 个家族
-
-- [Qwen-Image-2.0](groups/qwen-image-2.0.json) — Qwen-Image-2.0系列加速版模型，实现了图片生成和图片编辑的融合；具备更专业的文字渲染1k token指令支持能力、更细腻的真实质感，细腻刻画写实场景、更强的语义遵循能力。加速版有效实现了模…
-  - 模型：`qwen-image-2.0`, `qwen-image-2.0-pro`
-- [Qwen-Image-2.1](groups/qwen-image-2.1.json) — Qwen-Image-2.1系列标准版模型支持以下能力：透明背景图像生成与编辑：支持 Alpha 通道，可直接生成透明背景图像，无需先生成 RGB 再进行背景去除。多参考图编辑：支持多张参考图像输入，…
-  - 模型：`qwen-image-2.1-pro`, `qwen-image-2.1-turbo`
-- [Qwen-Image-3.0](groups/qwen-image-3.0.json) — Qwen-Image-3.0 系列支持最长 4.5K tokens 的复杂图文提示词，可一次生成包含图中图、密集信息排版和清晰文字的复杂画面，支持文生图、图生图及图像编辑。Standard 版兼顾生成…
-  - 模型：`qwen-image-3.0`, `qwen-image-3.0-pro`
-- [Qwen-MT-Image](groups/qwen-mt-image.json) — 专注做图片翻译的模型服务，能将中、英、日等11个语言的图片翻译到指定的语言，精准还原图片排版和内容信息，支持术语定义、敏感词过滤、商品主体检测等自定义功能，提供灵活、准确、高效的图像本地化服务。
-  - 模型：`qwen-mt-image`, `qwen-mt-image-2.0`
-- [Vidu AI生图](groups/vidu-image-models-market-place.json) — 由生数科技提供Vidu系列图片生成API服务，多图参考，精准还原，高速高质。
-  - 模型：`vidu/vidu-i2.5-fos_reference2image`, `vidu/vidu-i2.5-solis_reference2image`, `vidu/vidu-image_reference2image`, `vidu/vidu-image-lite_reference2image`, `vidu/vidu-image-pro_reference2image`, `vidu/viduq2-fast_reference2image`, `vidu/viduq2-pro_reference2image`, `vidu/viduq3-fast_reference2image`, `vidu/viduq3.1-fast_reference2image`
-- [Wan-Image](groups/wan-image-edit.json) — 指令编辑图片内容，轻松实现局部修改、风格变化、一致性保持等
-  - 模型：`wan2.5-i2i-preview`, `wan2.6-image`, `wan2.7-image`, `wan2.7-image-pro`, `wanx2.1-imageedit`
-- [Wan-T2I](groups/wan-text-to-image.json) — 文字生成图片，写实质感细腻画面，文字内容生成，艺术风格表现
-  - 模型：`wan2.2-t2i-flash`, `wan2.2-t2i-plus`, `wan2.5-t2i-preview`, `wan2.6-t2i`, `wanx-v1`, `wanx-v1-0521`, `wanx2.0-t2i-turbo`, `wanx2.1-t2i-plus`, `wanx2.1-t2i-turbo`
-- [Z-Image-Turbo](groups/z-image-turbo.json) — Z-Image-Turbo是在Artificial Analysis评测中荣登文生图开源模型世界第一的高效图像生成模型,仅用60亿参数和8步推理就能生成媲美大规模商业模型的照片级真实感图像,并在中英双…
-  - 模型：`z-image-turbo`
-- [万相-图像局部重绘](groups/wanx-x-painting.json) — 万相-图像局部重绘是基于自研的Composer组合生成框架的AI绘画创作大模型后置处理链路，能够根据用户输入的原始图片和意涂抹图中局部区域和prompt提示词文字内容，生成符合语义描述的多样化风格的局…
-  - 模型：`wanx-x-painting`
-- [万相-涂鸦作画](groups/wanx-sketch-to-image-lite.json) — 万相-涂鸦作画通过手绘任意内容加文字描述，即可生成精美的涂鸦绘画作品，作品中的内容在参考手绘线条的同时，兼顾创意性和趣味性。涂鸦作画支持扁平插画、油画、二次元、3D卡通和水彩5种风格，可用于创意娱乐、…
-  - 模型：`wanx-sketch-to-image-lite`
-- [人像风格重绘](groups/wanx-style-repaint-v1.json) — 人像风格重绘可以将输入的人物图像进行多种风格化的重绘生成，使新生成的图像在兼顾原始人物相貌的同时，带来不同风格的绘画效果。
-  - 模型：`wanx-style-repaint-v1`
-- [人物实例分割](groups/image-instance-segmentation.json) — 人物实例分割运用了检测和分割技术，不仅能够在图像中识别出不同的对象，而且还能准确地画出每一个对象边界的像素级掩码（mask）。
-  - 模型：`image-instance-segmentation`
-- [创意海报生成](groups/wanx-poster-generation-v1.json) — 创意海报生成，您的创意海报魔法工厂！它能够根据你的要求自动生成海报的背景和文字排版，支持多种海报风格，从宣传到祝福，让每一张海报都成为你的个性宣言。无需设计基础，轻松制作出彩作品，让创意触手可及。
-  - 模型：`wanx-poster-generation-v1`
-- [图像擦除补全](groups/image-erase-completion.json) — 图像擦除补全通过指定图像mask中要删除的人体、宠物、物品、文字、水印等图像区域，在保留背景的同时移除图像中的一个或多个人物、物体、文字等元素，此功能不支持输入prompt的消除。擦除补全技术结合了计…
-  - 模型：`image-erase-completion`
-- [虚拟模特](groups/wanx-virtualmodel.json) — 虚拟模特可以对上传的真人或者人台实拍商品展示图进行智能生成，将其中的模特和背景替换为心仪的内容，在保持人物姿态不变的情况下，使用虚拟模特对商品进行更加精美、多样的展示。支持各种与模特产生互动的商品，如…
-  - 模型：`wanx-virtualmodel`
-- [虚拟模特V2](groups/virtualmodel-v2.json) — 虚拟模特可以对上传的真人或者人台实拍商品展示图进行智能生成，将其中的模特和背景替换为心仪的内容，在保持人物姿态不变的情况下，使用虚拟模特对商品进行更加精美、多样的展示。支持各种与模特产生互动的商品，如…
-  - 模型：`virtualmodel-v2`
-- [鞋靴模特](groups/shoemodel-v1.json) — 鞋靴模特支持输入多视角鞋靴系列图片，同时对输入模特模板图的鞋子区域进行鞋靴AI试穿，实现模特鞋靴布局重绘生成，最终生成图片的效果, 布局自然、细节丰富、画面细腻、试穿结果逼真。可用于模特商品图设计、新…
-  - 模型：`shoemodel-v1`
 
 ## 语音识别 `ASR` — 12 个家族
 

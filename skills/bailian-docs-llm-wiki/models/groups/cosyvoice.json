@@ -169,6 +169,7 @@
         ]
       },
       "description": "克隆能力：CosyVoice-v3-plus是通义实验室CosyVoice系列最新版的语音克隆大模型，具有更好的音质和复刻相似度，适用于更专业的场景。仅需提供5-20s的参考音频，即可迅速生成高度相似且听感自然的定制声音。合成能力：CosyVoice-v3-plus是通义实验室CosyVoice系列最新版的语音合成大模型，具有更好的音质和表现力，适用于更专业的场景。该模型支持文本至语音的实时流式合成。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen-domain-model",
       "model": "cosyvoice-v3-plus",
@@ -197,6 +198,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-09-03T01:45:34.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "语音生成CosyVoice-v3-plus大模型",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/cosyvoice-large-model-for-speech-synthesis",

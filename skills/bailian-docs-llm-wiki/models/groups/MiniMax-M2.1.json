@@ -12,6 +12,7 @@
         ]
       },
       "description": "MiniMax-M2.5是MiniMax推出的旗舰级开源大模型，经过数十万个真实复杂环境中的大规模强化学习训练，M2.5 在编程、工具调用和搜索、办公等生产力场景都达到或者刷新了行业的 SOTA。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [
         "function-calling",
         "cache"
@@ -70,6 +71,12 @@
       "latestOnlineAt": "2026-02-24T15:07:02.000+00:00",
       "contextWindow": 204800,
       "maxInputTokens": 196608,
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "MiniMax-M2.5",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/minimax-api",

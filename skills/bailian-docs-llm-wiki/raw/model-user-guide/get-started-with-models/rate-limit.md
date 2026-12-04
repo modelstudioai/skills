@@ -808,7 +808,7 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>MiniMax/MiniMax-M3.1-Flash</p></td><td><p>200</p></td><td><p>10,000,000</p></td></tr><tr><td><p>MiniMax/MiniMax-M3</p></td><td><p>500</p></td><td><p>20,000,000</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.7</p></td><td><p>500</p></td><td><p>20,000,000</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.5</p></td><td><p>500</p></td><td><p>20,000,000</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.1</p></td><td><p>500</p></td><td><p>20,000,000</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>MiniMax/MiniMax-M4</p></td><td><p>500</p></td><td><p>20,000,000</p></td></tr><tr><td><p>MiniMax/MiniMax-M3.1-Flash</p></td><td><p>200</p></td><td><p>10,000,000</p></td></tr><tr><td><p>MiniMax/MiniMax-M3</p></td><td><p>500</p></td><td><p>20,000,000</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.7</p></td><td><p>500</p></td><td><p>20,000,000</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.5</p></td><td><p>500</p></td><td><p>20,000,000</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.1</p></td><td><p>500</p></td><td><p>20,000,000</p></td></tr></tbody></table>
 
 <a id="mimo-小米直供"></a>
 
@@ -1781,7 +1781,7 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 > **说明**
 >
-> Fun-Music 目前处于定向邀测阶段。如需申请使用，请联系商务经理，或[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
+> 该模型即将下线，详情请参见[下线公告](https://www.aliyun.com/notice/118917)。
 
 <a id="sec-tabs-64"></a>
 

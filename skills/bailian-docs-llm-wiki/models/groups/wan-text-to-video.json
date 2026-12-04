@@ -13,6 +13,7 @@
         ]
       },
       "description": "Wan2.7-T2V，演绎能力全面升级，文戏情感细腻自然，动作戏激烈拳拳到肉，搭配更富有戏剧性和节奏感的镜头切换，实现更强表演能力。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.7",
       "features": [
         "prompt-extend"
@@ -57,6 +58,12 @@
       "modelAlias": "",
       "versionTag": "MAJOR",
       "latestOnlineAt": "2026-04-03T03:21:57.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.7-T2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-video-api-reference",
@@ -82,6 +89,7 @@
         ]
       },
       "description": "万相2.6-文生视频，智能分镜调度支持多镜头叙事，能够生成主体、场景和氛围一致的多镜头叙事视频，最高支持15秒时长，更高品质的声音生成，更好的指令遵循和视觉质量",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.6",
       "features": [],
       "provider": "wan",
@@ -123,6 +131,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-12-03T13:03:19.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.6-T2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-video-api-reference",
@@ -147,6 +161,7 @@
         ]
       },
       "description": "万相2.5-文生视频-Preview，全新升级模型架构，支持与画面同步的声音生成，支持10秒长视频生成，更强的指令遵循能力，运动能力、画面质感进一步提升。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.5",
       "features": [],
       "provider": "wan",
@@ -195,6 +210,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-09-19T06:10:15.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.5-T2V-Preview",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-video-api-reference",
@@ -216,6 +237,7 @@
         ]
       },
       "description": "全新升级的万相2.2文生视频，视频品质更高。可稳定生成大幅度复杂运动，支持影视级画面表现与控制，更强大的指令遵循能力，实现物理世界还原。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.2",
       "features": [],
       "provider": "wan",
@@ -255,6 +277,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-07-27T16:00:00.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-T2V-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-wan-text-to-video-api-reference",
@@ -277,6 +305,7 @@
         ]
       },
       "description": "万相2.1-文生视频-Plus，一句话生成视频。视频品质更高，支持大幅度复杂运动、现实物理规律还原、丰富艺术风格和影视级画面质感，指令遵循能力进一步提升。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "wan",
       "model": "wanx2.1-t2v-plus",
@@ -307,6 +336,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-01-08T16:13:12.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.1-T2V-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-video-api-reference",
@@ -328,6 +363,7 @@
         ]
       },
       "description": "万相2.1-文生视频-Turbo，一句话生成视频。生成速度更快，支持大幅度复杂运动、现实物理规律还原、丰富的艺术风格和影视级画面质感，指令遵循能力进一步提升。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "wan",
       "model": "wanx2.1-t2v-turbo",
@@ -366,6 +402,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-01-08T16:12:34.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.1-T2V-Turbo",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-video-api-reference",

@@ -1,36 +1,36 @@
 # world model api reference
 
-世界模型（World Model）API 提供基于 HappyOyster 系列模型的交互式世界生成与操控能力。开发者可通过 Adventure、Directing 和 Acting 三组 Open API，分别实现探索式交互、指令式导演控制和角色行为驱动等不同模式的世界模拟。
+世界模型（World Model）API 提供基于 HappyOyster 系列模型的交互式世界生成与操控能力。开发者可通过 Adventure、Directing、Acting 三组 Open API 实现不同模式的世界模拟交互，适用于游戏场景生成、虚拟环境构建等应用。当前 Acting API 处于邀测阶段，需申请开通后方可使用。
 
 ## 支持的模型与功能
 
-当前世界模型 API 围绕 **HappyOyster** 模型家族展开，提供以下三组接口：
+HappyOyster 是当前百炼平台提供的世界模型系列，包含以下三组 API：
 
-| API 分组 | 说明 | 状态 |
-|---|---|---|
-| **Adventure Open API** | 探索式世界交互，适用于开放场景的自由探索与生成 | 可用 |
-| **Directing Open API** | 导演式控制，通过指令引导世界演化方向与事件编排 | 可用 |
-| **Acting Open API** | 角色行为驱动，以角色动作为核心触发世界响应 | 邀测中 |
+| API | 说明 | 状态 |
+|-----|------|------|
+| **Adventure Open API** | 探索模式，支持在生成的世界中进行自由探索与交互 | 已开放 |
+| **Directing Open API** | 导演模式，支持对世界场景进行编排与控制 | 已开放 |
+| **Acting Open API** | 表演模式，支持角色在世界中的行为驱动 | 邀测中 |
 
-各 API 的详细参数定义、请求/响应格式及调用示例，请参阅对应的子文档：
+各 API 的详细接口定义与参数说明参见 [世界模型](../../raw/model-api-reference/world-model-api-reference.md) 下的子文档。
 
-- [世界模型](../../raw/model-api-reference/world-model-api-reference.md) 为总入口索引页
-- Adventure 接口详情见 [世界模型](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md)
-- Directing 接口详情见 [世界模型](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md)
-- Acting 接口详情见 [世界模型](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-acting-openapi-reference.md)
+## 关键参数与使用方式
 
-## 使用方式
+每组 API 的具体请求参数、响应结构及调用流程各不相同，开发者应根据业务场景选择对应模式：
 
-1. **选择交互模式**：根据业务场景选择 Adventure（自由探索）、Directing（指令编排）或 Acting（角色驱动）接口。
-2. **查阅对应 API 参考**：每组 API 有独立的参数说明和调用规范，进入上述子文档获取完整的请求结构、鉴权方式和返回字段定义。
-3. **集成调用**：按照百炼平台统一的 API 鉴权机制完成认证后，向对应端点发送请求。
+- **Adventure**：适用于需要用户自主探索的场景，参考 [Adventure Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md)。
+- **Directing**：适用于需要程序化控制场景演变的场景，参考 [Directing Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md)。
+- **Acting**：适用于角色行为驱动的交互场景，参考 [Acting Open API参考（邀测中）](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-acting-openapi-reference.md)。
+
+调用前需完成百炼平台的 API Key 申请与鉴权配置，具体接入方式遵循平台统一的 OpenAPI 规范。
 
 ## 限制与注意事项
 
-> **注意**：Acting Open API 目前处于**邀测阶段**，尚未对所有用户开放。如需使用，请联系平台申请邀测资格。在正式开放前，该接口的参数和行为可能发生变更，请勿在生产环境中依赖。
+> **注意**：Acting Open API 当前处于邀测阶段，未获得邀测资格的账号无法调用该接口。如需使用，请联系百炼平台申请开通。
 
-- 三组 API 面向不同的交互范式，不可混用参数；请严格按照各自参考文档中的字段定义构造请求。
-- 世界模型属于计算密集型任务，调用时需关注超时设置与并发配额限制，具体数值以各子文档说明为准。
+- 三组 API 面向不同的交互范式，不可混用参数或端点。
+- 世界模型的推理计算量较大，建议关注各接口的超时设置与并发限制（详见各子文档）。
+- 模型能力与接口规格可能随版本迭代更新，请以 [世界模型](../../raw/model-api-reference/world-model-api-reference.md) 页面及各子文档的最新内容为准。
 
 ## 来源文档
 

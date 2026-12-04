@@ -111,6 +111,7 @@ Plus、Max、Flash 均可接收文本、图像和视频，并以文本回答。�
 | `glm-5.3` | 1M | 支持 | 支持 | 不支持 | 支持 |
 | `kimi-k3.1-pro` | 1M | 支持 | 支持 | 支持（Responses） | 支持（JSON Mode） |
 | `kimi-k3` | 1M | 支持 | 支持 | 不支持 | 支持 |
+| `MiniMax/MiniMax-M4` | 1M | 支持 | 支持 | 不支持 | 支持 |
 | `MiniMax-M3.1-Flash` | 1M | 支持 | 支持 | 不支持 | 不支持 |
 | `mimo-v2.6-pro-ultraspeed` | 1M | 支持 | 支持 | 不支持 | 支持 |
 | `step-5-preview` | 1M | 支持 | 支持 | 不支持 | 支持 |

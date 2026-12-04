@@ -786,7 +786,7 @@
 
 #### 新加坡
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen4-35b-a3b</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.438元</p></td><td><p>2.625元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen4-35b-a3b</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.438元</p></td><td><p>2.625元</p></td></tr></tbody></table>
 
 <a id="德国-法兰克福-9"></a>
 
@@ -1284,7 +1284,7 @@
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p></th></tr></thead><tbody><tr><td><p>MiniMax/MiniMax-M3.1-Flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>1元</p></td><td><p>4元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M3</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>输入不超过 512k Token：2.1元</p><p>输入超过 512k Token：4.2元</p></td><td><p>输入不超过 512k Token：8.4元</p><p>输入超过 512k Token：16.8元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.7</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.5</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.1</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p></th></tr></thead><tbody><tr><td><p>MiniMax/MiniMax-M4</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>5元</p></td><td><p>20元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M3.1-Flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>1元</p></td><td><p>4元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M3</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>输入不超过 512k Token：2.1元</p><p>输入超过 512k Token：4.2元</p></td><td><p>输入不超过 512k Token：8.4元</p><p>输入超过 512k Token：16.8元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.7</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.5</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.1</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td><p>无</p></td></tr></tbody></table>
 
 <a id="mimo-小米"></a>
 
@@ -2911,7 +2911,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 > **说明**
 >
-> Fun-Music 目前处于定向邀测阶段。如需申请使用，请联系商务经理，或[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
+> 该模型即将下线，详情请参见[下线公告](https://www.aliyun.com/notice/118917)。
 
 计费规则：按输出音频的秒数计费，输入不计费。
 

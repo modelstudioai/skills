@@ -107,6 +107,7 @@
         }
       ],
       "description": "Qwen3.5原生视觉语言系列Flash模型，基于混合架构设计，融合了线性注意力机制与稀疏混合专家模型，实现了更高的推理效率。模型效果在纯文本与多模态方面相较3系列均实现飞跃式进步；响应速度快，兼具推理速度和性能。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "qwen3.5",
       "features": [
         "function-calling",
@@ -388,6 +389,12 @@
       "latestOnlineAt": "2026-02-23T03:28:01.000+00:00",
       "contextWindow": 1000000,
       "maxInputTokens": 991808,
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Qwen3.5-Flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-api-reference",

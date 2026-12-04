@@ -829,6 +829,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-zhimiao-emo-v1",
@@ -850,6 +851,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:18:38.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-知妙（多情感）",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -872,6 +879,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-zhimao-v1",
@@ -893,6 +901,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:18:34.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-知猫",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -915,6 +929,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-zhilun-v1",
@@ -936,6 +951,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:20:12.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-知伦",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -958,6 +979,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-zhijing-v1",
@@ -979,6 +1001,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:18:41.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-知婧",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1001,6 +1029,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-zhijia-v1",
@@ -1022,6 +1051,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:20:14.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-知佳",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1044,6 +1079,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-zhihao-v1",
@@ -1065,6 +1101,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:18:45.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-知浩",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1087,6 +1129,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-zhigui-v1",
@@ -1108,6 +1151,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:21:15.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-知柜",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1130,6 +1179,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-zhifei-v1",
@@ -1151,6 +1201,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:18:49.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-知飞",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1173,6 +1229,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-zhide-v1",
@@ -1194,6 +1251,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:20:17.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-知德",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1216,6 +1279,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-zhida-v1",
@@ -1237,6 +1301,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:18:52.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-知达",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1259,6 +1329,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-zhichu-v1",
@@ -1280,6 +1351,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:21:12.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-知厨",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1302,6 +1379,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-waan-v1",
@@ -1323,6 +1401,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:18:56.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Waan",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1345,6 +1429,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-perla-v1",
@@ -1366,6 +1451,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:20:20.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Perla",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1388,6 +1479,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-indah-v1",
@@ -1409,6 +1501,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:18:59.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Indah",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1431,6 +1529,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-hanna-v1",
@@ -1452,6 +1551,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:21:09.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Hanna",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1474,6 +1579,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-eva-v1",
@@ -1495,6 +1601,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:21:02.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Eva",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1517,6 +1629,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-donna-v1",
@@ -1538,6 +1651,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:20:23.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Donna",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1560,6 +1679,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-clara-v1",
@@ -1581,6 +1701,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:21:06.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Clara",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1603,6 +1729,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-cindy-v1",
@@ -1624,6 +1751,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:20:26.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Cindy",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1646,6 +1779,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-camila-v1",
@@ -1667,6 +1801,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:20:27.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Camila",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1689,6 +1829,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-cally-v1",
@@ -1710,6 +1851,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:20:58.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Cally",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1732,6 +1879,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-brian-v1",
@@ -1753,6 +1901,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:20:54.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Brian",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1775,6 +1929,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-betty-v1",
@@ -1796,6 +1951,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:16:48.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Betty",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",
@@ -1818,6 +1979,7 @@
         ]
       },
       "description": "提供SAMBERT+NSFGAN深度神经网络算法与传统领域知识深度结合的文字转语音服务，兼具读音准确，韵律自然，声音还原度高，表现力强的特点。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "sambert-beth-v1",
@@ -1839,6 +2001,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-03-18T02:20:30.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Sambert语音合成-Beth",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/sambert-speech-synthesis",

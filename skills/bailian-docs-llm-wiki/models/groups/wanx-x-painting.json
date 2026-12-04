@@ -12,6 +12,7 @@
         ]
       },
       "description": "万相-图像局部重绘是基于自研的Composer组合生成框架的AI绘画创作大模型后置处理链路，能够根据用户输入的原始图片和意涂抹图中局部区域和prompt提示词文字内容，生成符合语义描述的多样化风格的局部重绘图像。通过知识重组与可变维度扩散模型，加速收敛并提升最终生成图片的效果, 布局自然、细节丰富、画面细腻、结果逼真。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "wan",
       "model": "wanx-x-painting",
@@ -20,6 +21,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2024-05-28T10:45:39.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "万相-图像局部重绘",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/vary-region-api-reference",
