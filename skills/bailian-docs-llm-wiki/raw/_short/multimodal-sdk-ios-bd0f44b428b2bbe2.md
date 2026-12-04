@@ -59,7 +59,7 @@ SDK支持 **Push2Talk**、 **Tap2Talk**和**Duplex**（全双工）三种交互�
 
 ## 环境和依赖
 
-<table><tbody><tr><td><p>Package</p></td><td><p>Version</p></td></tr><tr><td><p><a href="https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f96af.zip">multimodal-dialog-ios-1.0.9.zip</a></p></td><td><p>1.0.9</p></td></tr><tr><td colspan="2"><p>更新时间：2026-12-03</p></td></tr></tbody></table>
+<table><tbody><tr><td><p>Package</p></td><td><p>Version</p></td></tr><tr><td><p><a href="https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f96c9.zip">multimodal-dialog-ios-1.0.9.1.zip</a></p></td><td><p>1.0.9.1</p></td></tr><tr><td colspan="2"><p>更新时间：2026-12-04</p></td></tr></tbody></table>
 
 -   multimodal\_dialog.framework：百炼多模对话SDK。
     
@@ -1056,8 +1056,6 @@ LiveAI（视频通话）是百炼多模交互提供的官方Agent。通过 iOS S
 2.  用 Xcode 打开压缩包中的 Demo 工程，选择 `DialogDemo` Scheme 和 iOS 真机，配置自己的签名后运行。
 3.  填好配置，在对话模式中选择第四项「LiveAI」，点击「开始对话」并授予麦克风权限。页面会显示内置栈桥照片、通道状态和已发送帧数；看到「视频通道已连接」后即可问「画面里有什么？」。
 
-此入口固定使用 WebSocket 全双工，默认地址 `wss://dashscope.aliyuncs.com/api-ws/v1/inference`，不使用配置页的图片 URL。如需替换照片，请替换 `bridge` 图片资源中的 JPEG 并保留资源名；预览使用该资源，上传前通过 `jpegData(compressionQuality: 0.7)` 重新编码，压缩质量 0.7 不保证任何图片都小于限制。
-
 <a id="liveai调用时序"></a>
 
 <a id="e0a817e803bvl"></a>
@@ -1068,7 +1066,7 @@ LiveAI（视频通话）是百炼多模交互提供的官方Agent。通过 iOS S
 
 请参照如下时序通过 WebSocket 协议调用 LiveAI：
 
-1.  创建对话时选择 `chainMode: .WebSocket`、`mode: .duplex`，UpStream 设置为 `mode = "duplex"`、`type = "AudioOnly"`，调用 `start` 建联。
+1.  创建对话时选择 `chainMode: .WebSocket`、`mode: .duplex`，UpStream 设置为 `mode = "duplex"`、`type = "AudioAndVideo"`，调用 `start` 建联。
 2.  收到首次 `.listening` 状态后，通过 `requestToRespond` 发送一次 `connect` 切换请求，并启动图片定时器和麦克风采集；无需在 `connect` 前先发送图片，重回 Listening 不会重复提交 `connect` 或重启图片定时器。
 3.  麦克风持续通过 `sendAudioData(data:length:)` 上传实时 PCM（16 kHz、16 位、单声道、小端）；合成音频从 `onSynthesizedData` 交给播放器，播放开始和结束分别调用 `sendLocalRespondingStarted()`、`sendLocalRespondingEnded()`，需要回声消除时通过 `sendRefData(data:length:)` 提交参考音频。
 4.  每约 500 ms 调用一次 `updateInfo` 更新画面；收到 `switch_video_call_success` 指令后更新通道状态，该确认不是推图或录音的启动门禁。
@@ -1110,7 +1108,7 @@ func sendLiveAIFrame(dialog: MultiModalDialog, imageParameters: [String: Any]) {
 }
 ```
 
-完整可运行示例见 SDK 压缩包中的 `DialogDemo/ChatViewController.swift` 和 `DialogDemo/LiveAIImageSequence.swift`，后者是 Demo 辅助类，不是 SDK 公共 API。
+完整可运行示例见 SDK 压缩包中的 `DialogDemo/ChatViewController.swift` 和 `DialogDemo/LiveAIImageSequence.swift`。
 
 <a id="停止与排查"></a>
 

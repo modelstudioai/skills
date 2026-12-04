@@ -121,21 +121,15 @@ response = client.multimodal.chat.create(
 -   Responses API：思考内容通过 output 中 type="reasoning" 的对象返回，代码执行通过 type="code\_interpreter\_call" 返回，回复通过 type="message" 返回。
 -   Chat Completions API / DashScope：思考内容通过 reasoning\_content 字段返回，回复通过 content 字段返回。DashScope 额外支持 tool\_info 字段返回代码内容。
 
-<a id="适用范围"></a>
+<a id="支持的模型"></a>
 
 <a id="980e4e9787miv"></a>
 
-## 适用范围
-
-`deepseek-v4.1-flash-1017` 支持 Responses API 内置 `code_interpreter`，适用于[模型页面](../../../get-started-with-models/model-studio-model-list/model-list-text-generation/deepseek-v4-1-flash.md)所列的全部六个地域及对应部署范围。
-
-`kimi-k3.1-pro`（阿里云百炼部署）支持 Responses API 内置 `code_interpreter`，适用于北京、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港。
-
-<a id="推荐模型"></a>
-
 <a id="ci_rec_title"></a>
 
-### 推荐模型
+<a id="ci_other_title"></a>
+
+## 支持的模型
 
 <a id="sec-tabs-2"></a>
 
@@ -145,13 +139,15 @@ response = client.multimodal.chat.create(
 
 #### Responses API
 
-千问Max：qwen4-max、Qwen3.8-Max系列、Qwen3.7-Max系列
-
-千问Plus：Qwen3.7-Plus系列、Qwen3.6-Plus系列、Qwen3.5-Plus系列
-
-DeepSeek：deepseek-v4-flash-0731
-
-Qwen3.8开源系列
+-   Qwen4：qwen4-max、qwen4-35b-a3b
+-   千问Max：Qwen3.8-Max系列、Qwen3.7-Max系列
+-   千问Plus：Qwen3.7-Plus系列、Qwen3.6-Plus系列、Qwen3.5-Plus系列
+-   千问Flash：Qwen3.8-Flash系列、Qwen3.7-Flash系列、Qwen3.6-Flash系列、Qwen3.5-Flash系列
+-   Qwen3.8开源系列
+-   Qwen3.6开源系列（qwen3.6-27b除外）
+-   Qwen3.5开源系列
+-   DeepSeek：deepseek-v4.1-flash-1017、deepseek-v4-flash-0731
+-   Kimi：kimi-k3.1-pro
 
 <a id="chat-completions-api-dashscope"></a>
 
@@ -161,18 +157,6 @@ Qwen3.8开源系列
 
 -   千问Max（思考模式）：Qwen3-Max系列
 -   千问Plus：Qwen3.5-Plus系列
-
-<a id="其他模型"></a>
-
-<a id="ci_other_title"></a>
-
-### 其他模型
-
-以下模型也支持此工具调用，但效果不如推荐模型。仅支持通过Responses API调用。
-
--   千问Flash：Qwen3.8-Flash系列、Qwen3.7-Flash系列、Qwen3.6-Flash系列、Qwen3.5-Flash系列
--   Qwen3.6开源系列（qwen3.6-27b除外）
--   Qwen3.5开源系列
 
 <a id="快速开始"></a>
 

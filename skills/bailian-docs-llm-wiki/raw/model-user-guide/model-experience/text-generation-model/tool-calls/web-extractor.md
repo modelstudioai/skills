@@ -60,7 +60,7 @@ print(response.output_text)
 
 > 只添加网页抓取工具而未添加联网搜索工具时，请求返回 `InvalidParameter` 错误：`The web_extractor tool must be executed with web_search tool.`
 
-> 支持以下模型：Qwen4-Max 系列；Qwen3.8 Max、Flash 与开源系列（不含 Omni）；Qwen3.7 Max、Plus、Flash 系列；Qwen3.6-Plus、Qwen3.6-Flash 系列；Qwen3.5-Plus、Qwen3.5-Flash 系列；deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731、`deepseek-v4.1-flash-1017`；glm-5.2；kimi-k3；kimi-k3.1-pro。
+> 支持以下模型：Qwen4-Max 系列；qwen4-35b-a3b；Qwen3.8 Max、Flash 与开源系列（不含 Omni）；Qwen3.7 Max、Plus、Flash 系列；Qwen3.6-Plus、Qwen3.6-Flash 系列；Qwen3.5-Plus、Qwen3.5-Flash 系列；deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731、`deepseek-v4.1-flash-1017`；glm-5.2；kimi-k3；kimi-k3.1-pro。
 
 <a id="code-block-2"></a>
 
@@ -92,6 +92,8 @@ message = client.messages.create(
 `deepseek-v4.1-flash-1017` 支持 Responses API 内置 `web_extractor` 和 Anthropic 兼容 API 内置 `web_fetch`，适用于[模型页面](../../../get-started-with-models/model-studio-model-list/model-list-text-generation/deepseek-v4-1-flash.md)所列的全部六个地域及对应部署范围。
 
 `kimi-k3.1-pro`（阿里云百炼部署）支持 Responses API 内置 `web_extractor` 和 Anthropic 兼容 API 内置 `web_fetch`，适用于北京、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港。
+
+qwen4-35b-a3b 支持 Responses API 内置 `web_extractor` 和 Anthropic 兼容 Messages API 内置 `web_fetch`，适用于[模型详情页](../../../get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)所列的地域及对应部署范围。
 
 <a id="推荐模型"></a>
 

@@ -1,36 +1,141 @@
 # vector and sort
 
-百炼平台的 `vector and sort` 功能涵盖文本/多模态向量化（embedding）与检索后重排序（rerank）两大核心能力，用于构建语义搜索、RAG、跨模态检索等AI应用。向量模型将原始内容映射到统一语义空间，排序模型则对召回结果进行精细化相关性打分与重排，二者常组合使用以提升端到端检索质量。
+百炼平台的向量（Embedding）与排序（Rerank）模型用于构建语义检索链路：向量模型把文本、图片、视频映射到统一语义空间用于召回，排序模型对召回结果做二次精排以提升 Top-N 准确率。本文汇总通用文本向量（同步/批处理）、多模态向量和文本/多模态排序三类 API 的模型规格、关键参数、调用方式与限制。
 
-## 支持的模型/功能
+## 1. 能力与文档入口
 
-- **文本向量模型**：支持同步（`qwen3.7-text-embedding`, `text-embedding-v4` 等）与异步批处理（`text-embedding-async-v2`）两类接口，覆盖从实时低延迟到海量离线处理的全场景需求。详情见 [同步接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-synchronous-api.md)。
-- **多模态向量模型**：支持文本、图像、视频的独立向量与融合向量生成，所有模态共享同一语义空间，可直接计算跨模态相似度。典型模型包括 `qwen3-vl-embedding`（支持融合）、`tongyi-embedding-vision-plus-2026-03-06`（支持多图+融合）等。详见 [Multimodal-Embedding API详情](../../raw/model-api-reference/vector-and-sort/multimodal-vector/multimodal-embedding-api-reference.md)。
-- **排序（Rerank）模型**：提供纯文本（`qwen3.7-text-rerank`, `qwen3-rerank`）与多模态（`qwen3-vl-rerank`）两类排序能力，支持 query-document 语义匹配、问答意图识别、语义相似度等任务指令。[文本排序](../../raw/model-api-reference/vector-and-sort/rerank-model/text-rerank-api.md) 文档明确指出 `gte-rerank` 模型将于 2026 年 5 月 30 日下线，应迁移至 `qwen3-rerank`。
+| 能力 | 说明 | 参考文档 |
+| --- | --- | --- |
+| 通用文本向量（同步） | 单次请求即时返回向量，适合在线检索 | [同步接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-synchronous-api.md) |
+| 通用文本向量（批处理） | 提交文件 URL 异步批量向量化 | [批处理接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-batch-api.md) |
+| 多模态向量 | 文本/图片/视频统一语义空间，支持独立与融合向量 | [Multimodal-Embedding API详情](../../raw/model-api-reference/vector-and-sort/multimodal-vector/multimodal-embedding-api-reference.md) |
+| 排序模型 | 对候选文档按与 Query 的相关性精排 | [文本排序](../../raw/model-api-reference/vector-and-sort/rerank-model/text-rerank-api.md) |
 
-> **注意**：文档 2 中 `text-embedding-v3` 在“北京”地域表格中标注支持 201 种语种，而文档 5 中同名模型在多模态上下文里未提及其语种能力；经查证，`text-embedding-v3` 为纯文本模型，其语种支持应以 [同步接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-synchronous-api.md) 为准，多模态文档中未提及属信息遗漏，非矛盾。
+目录页参见 [通用文本向量](../../raw/model-api-reference/vector-and-sort/general-text-vector.md)、[多模态向量](../../raw/model-api-reference/vector-and-sort/multimodal-vector.md)、[排序模型（Rerank）](../../raw/model-api-reference/vector-and-sort/rerank-model.md)。
 
-## 关键参数
+## 2. 支持的模型
 
-- **`dimensions`**：指定输出向量维度（如 `1024`, `2048`），仅 `qwen3.7-text-embedding`、`text-embedding-v3`、`text-embedding-v4` 及多模态模型（如 `qwen3-vl-embedding`）支持；`multimodal-embedding-v1` 等旧模型固定为 1024 维。
-- **`encoding_format`**：控制返回格式（`float` 或 `base64`），但受网关限制：老网关强制返回 `float`；新网关对短请求生效，长请求仍回落至 `float`。
-- **`enable_fusion`**：多模态模型专用参数，设为 `true` 时将 `contents` 中所有输入融合为单个向量（仅 `qwen3-vl-embedding` 支持）。
-- **`instruct`**：排序模型关键参数，通过自然语言指令引导排序策略（如 `"Given a web search query, retrieve relevant passages that answer the query."`），显著影响结果质量，推荐显式设置。
-- **`text_type`**：批处理接口中可选参数，区分 `document`（底库文本）与 `query`（查询文本），对非对称检索任务效果更优。
+### 2.1 通用文本向量（同步，华北2·北京）
 
-## 使用方式
+| 模型 | 可选维度（默认） | 最大行数 | 单行最大 Token | 单价/千输入 Token |
+| --- | --- | --- | --- | --- |
+| qwen3.7-text-embedding | 2560、2048、1536、**1024**、768、512、256 | 20 | 128,000 | 0.0005 元（Batch 0.00025 元） |
+| qwen3.7-text-embedding-flash | **1024**、768、512、256 | 20 | 128,000 | 0.000125 元（Batch 0.000063 元） |
+| text-embedding-v4 | 2048、1536、**1024**、768、512、256、128、64 | 10 | 8,192 | 0.0005 元 |
+| text-embedding-v3 | **1024**、768、512、256、128、64 | 10 | 8,192 | 0.0005 元 |
+| text-embedding-v2 / v1 | 1536（固定） | 25 | 2,048 | 0.0007 元 |
 
-- **同步向量调用**：适用于实时性要求高的场景（如在线搜索）。使用 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)或 DashScope 原生 SDK，通过 `POST /embeddings` 提交文本，支持字符串、字符串列表或文件 URL 输入。示例见 [同步接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-synchronous-api.md)。
-- **异步批处理**：适用于百万级文本离线向量化。需两步：1) 调用 `/services/embeddings/text-embedding/text-embedding` 创建任务（传入含文本行的文件 URL）；2) 用返回的 `task_id` 轮询 `/api/v1/tasks/{task_id}` 获取结果 URL。详见 [批处理接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-batch-api.md)。
-- **多模态向量调用**：统一使用 `POST /services/embeddings/multimodal-embedding/multimodal-embedding`，`input.contents` 数组中按对象形式声明 `text`、`image`、`video` 或 `multi_images` 字段。
-- **排序调用**：统一使用 `POST /services/rerank/text-rerank/text-rerank`，`input.query` 与 `input.documents` 必填；多模态排序时 `query` 和 `documents` 元素可为字符串或 `{type: value}` 对象。
+- 新加坡地域仅提供 qwen3.7-text-embedding、text-embedding-v4、text-embedding-v3，单价略高且无免费额度。
+- 免费额度：qwen3.7 系列与 v4 各 100 万 Token（开通后 90 天内）；v3/v2/v1 无免费额度。
 
-## 限制和注意事项
+> **注意**：text-embedding-v3 的可选维度存在地域差异——北京支持 1024/768/512/256/128/64，新加坡仅支持 1024/768/512。跨地域迁移时需校验 `dimensions` 取值。
 
-- **Token 与条数限制**：不同模型差异显著。例如 `qwen3.7-text-embedding` 单行支持 128,000 Token，而 `text-embedding-v4` 仅支持 8,192；批处理 `text-embedding-async-v2` 单次最多 100,000 行；`qwen3-vl-rerank` 对图片/视频数量有严格上限（图片≤40，视频≤4）。务必按 [同步接口API详情](../../raw/model-api-reference/vector-and-sort/general-text-vector/text-embedding-synchronous-api.md) 和 [文本排序](../../raw/model-api-reference/vector-and-sort/rerank-model/text-rerank-api.md) 中的表格核对。
-- **地域与计费差异**：北京与新加坡地域的模型列表、单价、免费额度均不同（如 `qwen3.7-text-embedding` 在北京有免费额度，在新加坡无），调用前需确认业务空间所在地域及对应文档。
-- **融合 vs 独立向量**：`qwen2.5-vl-embedding` 仅支持融合向量；`tongyi-embedding-vision-plus` 系列旧版仅支持独立向量；新版本（如 `-2026-03-06` 后缀）同时支持。选择模型前请确认业务是否需要融合能力。
-- **限流策略**：同步接口受 RPS 与并发连接数限制；异步批处理有任务队列深度（≤50）与并发运行数（≤3）双重约束；排序模型 `qwen3-vl-rerank` 的请求总 Token 计算公式为 `Query Tokens × Document 数量 + Document Tokens 总和`，超 `120,000` 将报错。
+### 2.2 通用文本向量（批处理）
+
+| 模型 | 维度 | 单次最大行数 | 单行最大 Token | 单价/千输入 Token |
+| --- | --- | --- | --- | --- |
+| text-embedding-async-v2 | 1536（float32） | 100,000 | 2,048 | 0.0007 元 |
+| text-embedding-async-v1 | 1536（float32） | 100,000 | 2,048 | 0.0007 元 |
+
+- 输入文件不超过 200 MB，一行一条文本。
+- 限流：任务下发接口 1 RPS；排队+运行中作业不超过 50 个，实际并发运行不超过 3 个。
+- async-v2 有 2000 万 Token 免费额度（90 天内），async-v1 无。
+
+### 2.3 多模态向量
+
+| 模型 | 默认维度 | 向量类型 | 文本上限 | 图片/视频限制（北京） |
+| --- | --- | --- | --- | --- |
+| qwen3-vl-embedding | 2560 | 独立 / 融合（`enable_fusion`） | 32,000 Token | 单图 ≤10 MB，视频 ≤50 MB |
+| qwen2.5-vl-embedding | 1024 | 仅融合 | 32,000 Token | 单图 ≤5 MB，视频 ≤50 MB |
+| tongyi-embedding-vision-plus-2026-03-06 | 1152 | 独立 / 融合 | 1,024 Token | 单图 ≤10 MB（建议 ≤5 MB），最多 64 张；视频 ≤50 MB，H.264/H.265 |
+| tongyi-embedding-vision-flash-2026-03-06 | 768 | 独立 / 融合 | 1,024 Token | 同上 |
+| tongyi-embedding-vision-plus | 1152 | 仅独立 | 1,024 Token | 单图 ≤3 MB，最多 8 张；视频 ≤10 MB |
+| tongyi-embedding-vision-flash | 768 | 仅独立 | 1,024 Token | 同上 |
+| multimodal-embedding-v1 | 1024（固定） | 仅独立 | 512 Token | 单图 ≤3 MB；视频 ≤10 MB |
+
+- **独立向量**：`contents` 中每个输入各生成 1 个向量，适合以文搜图、以图搜图。
+- **融合向量**：所有输入融合为 1 个向量。qwen3-vl-embedding 用 `enable_fusion=true`；`*-2026-03-06` 版本把 text/image/video 放进同一个 content 对象；qwen2.5-vl-embedding 始终返回融合向量。
+- `multi_images` 多图序列仅 tongyi-embedding-vision 系列支持。
+- 请求条数：qwen3-vl-embedding 元素总数 ≤20（图片 ≤10、视频 ≤1）；`*-2026-03-06` 元素 ≤20、图片总数 ≤64、视频 ≤8；multimodal-embedding-v1 元素 ≤20（图片/视频各 ≤1）。
+
+> **注意**：文档中"所有模型均支持 text、image、video 三种输入类型及其组合"是笼统表述，实际能力以"模型能力对照"表为准：qwen2.5-vl-embedding 不支持独立向量与多图输入，tongyi-embedding-vision-plus/flash（非 2026-03-06 版本）不支持融合向量。
+
+### 2.4 排序模型
+
+| 模型 | 最大文档数 | 单条最大 Token | 请求最大 Token | 备注 |
+| --- | --- | --- | --- | --- |
+| qwen3.7-text-rerank | 500 | 30,000 | 120,000（建议） | 201 种语种，支持 [OpenAI 兼容接口](../concepts/openai-compatible-api.md) |
+| qwen3-rerank | 500 | 4,000 | 120,000 | 100+ 语种，支持 [OpenAI 兼容接口](../concepts/openai-compatible-api.md) |
+| gte-rerank-v2 | 500 | 30,000 | 120,000 | 50+ 语种 |
+| qwen3-vl-rerank | 文本 100 / 图片 40 / 视频 4 | 8,000 | 120,000 | 跨模态精排，支持 `fps` |
+
+请求 Token 计算公式：`Query Tokens × Document 数量 + Document Tokens 总和`。单条超限直接返回 HTTP 400，**不会自动截断**。
+
+> **注意**：gte-rerank 将于 2026 年 05 月 30 日下线，官方推荐迁移到 qwen3-rerank；gte-rerank-v2 仍在支持列表中，二者不要混淆。
+
+## 3. 关键参数
+
+### 3.1 文本向量（OpenAI 兼容 / DashScope）
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `model` | string（必选） | 模型名称 |
+| `input` | string / array\<string\> / file（必选） | 待向量化文本，长度与批量上限随模型不同 |
+| `dimensions` | integer（可选） | 输出维度，默认 1024；仅 qwen3.7 系列、v3、v4 支持 |
+| `encoding_format` | string（可选） | `float` 或 `base64` |
+| `text_type` | string（可选，DashScope/批处理） | `document`（默认）/ `query`；非对称检索建议区分，聚类分类用默认值 |
+
+> **注意**：`encoding_format=base64` 不保证生效。老网关一律返回 float；新网关仅短请求按设置返回，长请求内部路由到老网关仍返回 float。客户端需兼容两种返回格式。
+
+> **注意**：同步接口文档中 `dimensions` 的说明写为"2048、1536 仅适用于 text-embedding-v4"，但模型概览表中 qwen3.7-text-embedding 同样支持 2560/2048/1536，且 v3 支持 128/64。以模型概览表为准。
+
+### 3.2 多模态向量
+
+- `input.contents`：数组，元素形如 `{"text": "..."}`、`{"image": "URL 或 Base64"}`、`{"video": "URL"}`、`{"multi_images": [...]}`。
+- `enable_fusion`：仅 qwen3-vl-embedding，开启后返回 1 个融合向量。
+- `dimension`：multimodal-embedding-v1 不支持，固定 1024 维。
+- 图片支持 URL 或 Base64；视频**仅支持 URL**。
+
+### 3.3 排序模型
+
+| 参数 | 位置 | 说明 |
+| --- | --- | --- |
+| `model` | 顶层 | 模型名称 |
+| `query` | `input` | string；qwen3-vl-rerank 支持 `{"text": ...}` / `{"image": ...}` |
+| `documents` | `input` | 数组；qwen3-vl-rerank 元素可为 `{"text"/"image"/"video": ...}` |
+| `top_n` | `parameters` | 返回前 N 条，默认全部；大于总数时返回全部 |
+| `return_documents` | `parameters` | 是否回传原文，默认 `false`；支持 gte-rerank-v2、qwen3-rerank、qwen3-vl-rerank |
+| `instruct` | `parameters` | 自定义排序任务指令，仅 qwen3.7-text-rerank、qwen3-rerank、qwen3-vl-rerank 生效，建议英文 |
+| `fps` | `parameters` | 仅 qwen3-vl-rerank，视频抽帧率，(0, 5]，默认 1.0 |
+
+`instruct` 常用取值：
+- 问答检索（默认）：`Given a web search query, retrieve relevant passages that answer the query.`
+- 语义相似度：`Retrieve semantically similar text.`（适合 FAQ 匹配）
+
+> **注意**：请求体说明中"`query` 最大长度不能超过 4,000 个 Token"是通用描述，与模型概览中 qwen3.7-text-rerank / gte-rerank-v2 单条 30,000 Token 的规格不一致，实际以所选模型的单条上限为准。
+
+## 4. 使用方式
+
+前置条件：获取 API Key 并配置到环境变量 `DASHSCOPE_API_KEY`；使用 SDK 时安装对应 SDK（DashScope SDK 支持 Python/Java，OpenAI 兼容可用官方 OpenAI SDK）。
+
+### 4.1 文本向量 · OpenAI 兼容
+
+```
+POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings
+```
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+resp = client.embeddings.create(
+    model="qwen3.7-text-embedding",
+    input=["风急天高猿啸哀", "渚清沙白鸟飞回"],
+    dimensions=1024
 
 ## 来源文档
 

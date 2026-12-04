@@ -30,7 +30,7 @@ Token Plan 团队版的套餐权益、账号权限、坐席管理、升级续费
 | 高级坐席 | **¥550/坐席/月** | 100,000 Credits/坐席/月 | 日常高频使用 AI 编程或办公的团队成员 |
 | 尊享坐席 | **¥1,298/坐席/月** | 250,000 Credits/坐席/月 | 重度依赖 AI 的核心开发者或高强度使用者 |
 
-每个坐席的月度 Credits 独立计量，不跨坐席共享；跨坐席的弹性额度通过共享用量包补充。团队管理员可在[**团队用量分析**](https://bailian.console.aliyun.com/cn-beijing/subscription/uac-admin/organization/usage)中查看各坐席的总额度、剩余额度和成员消耗明细。
+每个坐席的月度 Credits 独立计量，不跨坐席共享；跨坐席的弹性额度通过共享用量包补充。团队管理员可在[**团队用量分析**](https://bailian.console.aliyun.com/cn-beijing/subscription/uac-admin/organization/usage)中查看各坐席的总额度、已用 Credits 及百分比，以及成员消耗明细。
 
 <a id="token-plan-团队版-共享用量包"></a>
 
@@ -204,7 +204,7 @@ Token Plan 团队版的套餐权益、账号权限、坐席管理、升级续费
 
 ### 升级坐席
 
-在**订阅明细**中找到目标坐席，点击**升级**，选择更高档位后提交订单。需要批量操作时，勾选多个坐席后点击**批量升级**。升级按剩余时长补缴差价，升级新增的 Credits 额度同步按剩余时长折算后发放。补差金额和新增额度的折算见[用量与额度·升级额度计算](../token-plan-guide/token-plan-usage-quota.md#tpuq-h-upgrade)，实际可用额度以控制台展示为准。
+在**订阅明细**中找到目标坐席，点击**升级**，选择更高档位后提交订单。需要批量操作时，勾选多个坐席后点击**批量升级**。升级按剩余时长补缴差价，升级新增的 Credits 额度同步按剩余时长折算后发放，已用 Credits 不清零。补差金额和新增额度的折算见[用量与额度·升级额度计算](../token-plan-guide/token-plan-usage-quota.md#tpuq-h-upgrade)，实际可用额度以控制台展示为准。
 
 <a id="续费"></a>
 

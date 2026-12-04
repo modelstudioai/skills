@@ -1,44 +1,58 @@
 # token plan team edition
 
-Token Plan Team Edition 是面向企业团队的 AI 资源订阅服务，通过席位（seat）制管理成员访问权限与用量配额，支持 SSO/钉钉统一身份接入、细粒度用量控制及跨坐席弹性共享用量包。所有 API 调用均按 Credits 计费，额度按月重置，适用于需集中管控、审计和成本分摊的开发团队。核心能力覆盖成员生命周期管理、模型调用、用量分析与订阅运维。
+团队版是百炼 Token 套餐（Token Plan）中面向多人协作场景的订阅形态。当前原始文档 [团队版](../../raw/token-plan-user-guide/token-plan-team-edition.md) 是一个目录页，将团队版能力划分为「订阅与权益」和「团队管理」两条主线：前者定义套餐订阅后可获得的 Token 权益，后者定义团队成员与额度的组织方式。本页汇总其文档结构与开发者接入时需要确认的关键点。
+
+## 文档结构与能力范围
+
+| 模块 | 覆盖内容 | 原始文档 |
+| --- | --- | --- |
+| 订阅与权益 | 团队版的订阅方式与订阅后获得的权益 | [订阅与权益](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md) |
+| 团队管理 | 团队的组织、成员与额度相关管理操作 | [团队管理](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-management.md) |
+
+> **注意**：[团队版](../../raw/token-plan-user-guide/token-plan-team-edition.md) 本身仅包含上述两个子页链接，不含正文说明。下文中的"关键参数""使用方式"为接入前需要核对的清单，而非该文档已给出的结论；具体取值请以子页与控制台实际展示为准。
 
 ## 支持的模型与功能
 
-- **支持的模型**：涵盖千问（`qwen4-max`、`qwen3.8-flash`、`qwen-image-3.0-pro`、`qwen-audio-3.0-realtime-plus` 等）、万相（`wan2.7-image-pro`、`wan3.0-video`）、DeepSeek（`deepseek-v4.1-flash`、`deepseek-v4-pro-0813`）、月之暗面（`kimi-k2.7-code`）、智谱 AI（`glm-5.3`）、MiniMax（`MiniMax-M2.5`）、HappyHorse（`happyhorse-1.1-t2v`）及领域模型 `decision-model`。  
-- **内置工具**：`web_search`、`web_search_image`、`image_search`、`web_extractor`、`code_interpreter` 等工具能力随模型响应自动触发，按 Credits 抵扣，无需单独接入。  
-- **特殊规则**：`auto` 模型不支持 `tool_choice`、`thinking.budget_tokens` 和 `thinking_budget` 参数；`qwen4-max-preview` 已下线，请求自动路由至 `qwen4-max` 并按其标准计费 —— 详见 [团队版订阅与权益](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md)。
+目录页未列出团队版可用的模型清单或功能开关。开发者在选型前需要在 [订阅与权益](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md) 中确认：
 
-## 关键参数
+- 套餐额度可覆盖的模型范围（是否区分文本 / 多模态 / 推理模型）。
+- 额度是否按模型分别计量，或存在折算系数。
+- 团队版是否包含个人版之外的附加能力（如成员共享额度、统一账单）。
 
-| 参数 | 说明 | 来源 |
-|------|------|------|
-| `Base URL` | 成员调用模型时必需的 endpoint，格式为 `https://dashscope.aliyuncs.com/api/v1/` 或百炼专属地址，由管理员在分配席位后提供 | [团队管理](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-management.md) |
-| `API Key` | 每个席位独立生成，绑定成员身份，用于鉴权；可随时重置，原 Key 立即失效 | [团队管理](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-management.md) |
-| `Credits` | 计费与用量计量单位，不同模型/操作消耗不同；标准坐席含 25,000 Credits/月，高级/尊享坐席分别为 100,000 / 250,000 Credits/月 | [团队版订阅与权益](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md) |
-| `共享用量包额度` | 管理员可为单个成员设置上限（单位：Credits），启用后实际可用额度 = min(设置上限, 组织共享用量包余量)；每 24 小时仅可设置一次 | [团队管理](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-management.md) |
+> **注意**：不要在代码中硬编码"团队版支持全部模型"这类假设。模型可用性通常随套餐档位与平台上线节奏变化，应通过控制台或模型列表接口在运行时校验。
 
-> **注意**：文档 2 中明确“每个坐席的月度 Credits 独立计量，不跨坐席共享”，但文档 1 的“设置共享用量包额度”说明中称“实际可用额度取设置上限与组织可用共享用量包余量的较小值”。二者逻辑一致，但文档 1 未强调“坐席额度优先于共享包抵扣”，易引发误解。完整抵扣顺序请参考 [用量与额度·抵扣顺序](../token-plan-guide/token-plan-usage-quota.md#tpuq-h-order)（该链接原文存在，但不在本次提供的原始文档中）。
+## 关键参数（需核对项）
+
+| 参数类别 | 需确认的内容 |
+| --- | --- |
+| 套餐档位 | 可选档位、各档位 Token 总量、订阅周期 |
+| 额度口径 | Token 统计是否含输入 + 输出、缓存命中与失败请求是否计费 |
+| 有效期 | 额度生效时间、到期是否清零或结转 |
+| 团队维度 | 团队人数上限、成员角色种类、额度是否可按成员/工作空间分配 |
+| 超额行为 | 额度耗尽后是拒绝请求、降级还是转按量计费 |
+
+以上口径直接决定用量统计与成本估算逻辑，建议在 [订阅与权益](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md) 与 [团队管理](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-management.md) 中逐项核对后再落地。
 
 ## 使用方式
 
-1. **开通与配置**：主账号或 RAM 子账号登录 Token Plan 控制台 → 进入**我的订阅** → 订购团队版 → 在**团队版卡片**点击**设置**完成组织基本信息、SSO 或钉钉接入配置（[团队管理](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-management.md)）。
-2. **添加成员与分配席位**：
-   - 手动添加：填写用户名（英文字母/数字/下划线），选择角色，勾选“同时分配席位” → 系统自动生成 API Key 与 Base URL；
-   - SSO/钉钉加入：成员通过管理平台地址（见设置页“基本信息”）登录即自动入组。
-3. **调用模型**：成员使用分配的 API Key 和 Base URL，按标准 OpenAI/Anthropic 兼容接口发起请求（如 `/v1/chat/completions`），模型 ID 直接传入 `model` 字段（如 `"model": "qwen4-max"`）。
-4. **用量监控**：所有者/管理员访问 [团队用量分析](https://bailian.console.aliyun.com/cn-beijing/subscription/uac-admin/organization/usage) 查看坐席额度、消耗趋势及成员明细。
+团队版的典型接入顺序如下（各步骤的具体操作入口见对应子页）：
 
-## 限制和注意事项
+1. **订阅套餐**：由团队负责人完成团队版订阅，确认档位与生效时间。
+2. **组建团队**：邀请成员、设置角色，明确谁可以查看用量与调整配置，参见 [团队管理](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-management.md)。
+3. **分配额度**：按成员或业务线划分额度，避免单个应用耗尽共享池。
+4. **应用调用**：在业务侧使用团队内成员各自的 API Key 发起调用，由套餐额度统一抵扣。
+5. **用量监控**：定期核对剩余额度与消耗曲线，设置内部告警阈值，避免到期或超额导致线上请求失败。
 
-- **地域限制**：团队版目前仅支持 **华北2（北京）** 地域；海外调用需自行确保合规性 —— 见 [团队版订阅与权益](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md)。
-- **席位回收规则**：移出成员时，若其**尚未使用 Credits**，席位立即回归资源池；若**已使用 Credits**，席位不可回收再分配 —— 此规则直接影响资源复用效率，需提前规划。
-- **API Key 生命周期**：退订坐席后 Key 不可用；续费成功后原 Key 自动恢复有效；如需更换，必须主动执行[重置 API Key](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-management.md#tpt03-h-reset-key)。
-- **升级与退订**：团队版**不支持降配**（如从尊享降为标准），仅能到期后重新订阅；已有用量的坐席不可退订。
-- **SAML 配置约束**：组织内存在成员时**无法编辑 SSO 配置**，须先清空成员 —— 此限制在 [团队管理](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-management.md) 中明确标注，生产环境变更前务必评估影响。
+## 限制与注意事项
+
+- **文档完整性**：本页依据的唯一原始文档为目录页，缺少参数表与操作步骤正文；实现前必须阅读两个子页，不要以本页的核对清单替代实际规格。
+- **权限边界**：团队场景下订阅、成员管理、额度分配可能分属不同角色，自动化脚本使用的账号需具备相应权限，否则会返回权限类错误。
+- **额度共享风险**：若团队额度为共享池，应为压测、批处理等非线上任务设置独立限额或独立 Key，防止影响生产流量。
+- **到期与超额处理**：客户端需对额度不足 / 套餐过期类错误做显式分支处理（重试无意义），并保留降级到按量付费或其他账号的开关。
+- **信息时效**：套餐档位、模型范围与计费口径属于易变内容，若子页与控制台不一致，以控制台为准并反馈文档更新。
 
 ## 来源文档
 
-- [团队管理](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-management.md)
-- [团队版订阅与权益](../../raw/token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md)
+- [团队版](../../raw/token-plan-user-guide/token-plan-team-edition.md)
 
 

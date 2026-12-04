@@ -29,7 +29,7 @@ Token Plan 个人版的套餐权益、账号权限、升级续费、退订和使
 -   **用量包**：定价 100 元/个/月，每个用量包含 20,000 Credits。需先订阅有效套餐后购买，最多同时持有 5 个；不占用、不计入套餐月额度，有效期为 1 个月，到期后未使用的额度自动作废，不支持退款。抵扣顺序见[用量与额度·抵扣顺序](../token-plan-guide/token-plan-usage-quota.md#tpuq-h-order)。
 -   **额度调整**：2026 年 11 月 9 日 20:00:00（UTC+8）起，Token Plan 个人版四档套餐额度上调，Pro 套餐目录价及官网折扣价下调。存量订阅在当前订阅周期内按新额度补齐，已使用额度不变；Pro 套餐当前订阅周期价格不变，新价格于下一订阅周期生效。详情参见[《Token Plan 个人版套餐降价通知》](https://www.aliyun.com/notice/118815)。
 
-月额度用满后可购买用量包补充额度。查看剩余额度、重置时间和消耗明细，见[控制台我的订阅](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan)。
+月额度用满后可购买用量包补充额度。查看总额度、已用 Credits 及百分比、重置时间和消耗明细，见[控制台我的订阅](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan)。
 
 <a id="支持的模型"></a>
 
@@ -158,7 +158,7 @@ Token Plan 个人版的套餐权益、账号权限、升级续费、退订和使
 
 ### 升级
 
-支持从低档位升级到更高档位。套餐升级不重置当前订阅周期：按当前订阅周期剩余天数补缴差价，当前周期仅按额度差折算发放新增 Credits，自下一个订阅月起按新档位月额度计量。
+支持从低档位升级到更高档位。套餐升级不重置当前订阅周期，已用 Credits 不清零：按当前订阅周期剩余时间补缴差价，当前周期按额度差折算发放新增 Credits，自下一个订阅月起按新档位月额度计量。
 
 补差金额、新增额度的折算公式和示例见[用量与额度·升级额度计算](../token-plan-guide/token-plan-usage-quota.md#tpuq-h-upgrade)。
 

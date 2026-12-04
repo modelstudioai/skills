@@ -34,6 +34,8 @@
 -   [facechain-facedetect](model-list-image-generation/facechain-facedetect.md)
 -   [image-erase-completion](../../../_short/image-erase-completion-a4406c94956ddf76.md)
 -   [image-instance-segmentation](../../../_short/model-image-instance-segmentation-5f046ae59c681103.md)
+-   [kling/kling-v4-image-generation](../../../_short/kling-v4-image-generation-bb497c802abba4de.md)
+-   [kling/kling-v4-long-image-generation](../../../_short/kling-v4-long-image-generation-7fafc13d4241e14f.md)
 -   [kling/kling-v3-image-generation](../../../_short/kling-v3-image-generation-bb95fc4435bd7d49.md)
 -   [kling/kling-v3-omni-image-generation](../../../_short/kling-v3-omni-image-generation-00a050d6e1dca59f.md)
 -   [vidu/vidu-image\_reference2image](../../../_short/vidu-image-reference2image-7e821c1528310c26.md)

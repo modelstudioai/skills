@@ -14,6 +14,40 @@
 
 ## 2026 年
 
+<a id="region-0-2026-12-05-kling-image-4"></a>
+
+### 2026-12-05
+
+#### kling/kling-v4-image-generation
+
+图片生成
+
+支持文生图和参考图生图，可生成单图或组图，支持 2K、4K 和 8K 分辨率。
+
+[调用文档](../../model-api-reference/image-generation/kling-image-api-reference/kling-image-generation-api-reference.md)
+
+* * *
+
+#### kling/kling-v4-long-image-generation
+
+图片生成
+
+支持生成电商详情页和网页设计长图，支持 1K 和 2K 分辨率。
+
+[调用文档](../../model-api-reference/image-generation/kling-image-api-reference/kling-long-image-generation-api-reference.md)
+
+<a id="region-0-2026-12-04-qwen4-35b-a3b"></a>
+
+### 2026-12-04
+
+#### qwen4-35b-a3b
+
+服务部署范围：中国内地文本生成、视觉理解、深度思考
+
+Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)
+
 <a id="region-0-2026-12-03-viduq4-preview"></a>
 
 ### 2026-12-03
@@ -4378,6 +4412,18 @@ Paraformer语音识别提供的文件转写API，能够对常见的音频或音�
 
 ## 2026 年
 
+<a id="region-1-2026-12-04-qwen4-35b-a3b"></a>
+
+### 2026-12-04
+
+#### qwen4-35b-a3b
+
+服务部署范围：国际文本生成、视觉理解、深度思考
+
+Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)
+
 <a id="decision-model-release-3-2026-11-18"></a>
 
 ### 2026-11-25
@@ -6602,6 +6648,18 @@ Qwen3系列Turbo模型，实现思考模式和非思考模式的有效融合，�
 
 ## 2026 年
 
+<a id="region-2-2026-12-04-qwen4-35b-a3b"></a>
+
+### 2026-12-04
+
+#### qwen4-35b-a3b
+
+服务部署范围：全球文本生成、视觉理解、深度思考
+
+Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)
+
 <a id="decision-model-release-6-2026-11-18"></a>
 
 ### 2026-11-26
@@ -7786,6 +7844,18 @@ Qwen3系列Plus模型，实现思考模式和非思考模式的有效融合，�
 
 ## 2026 年
 
+<a id="region-3-2026-12-04-qwen4-35b-a3b"></a>
+
+### 2026-12-04
+
+#### qwen4-35b-a3b
+
+服务部署范围：全球文本生成、视觉理解、深度思考
+
+Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)
+
 <a id="decision-model-release-8-2026-11-18"></a>
 
 ### 2026-11-26
@@ -8712,6 +8782,18 @@ Qwen3系列Plus模型，实现思考模式和非思考模式的有效融合，�
 
 ## 2026 年
 
+<a id="region-4-2026-12-04-qwen4-35b-a3b"></a>
+
+### 2026-12-04
+
+#### qwen4-35b-a3b
+
+服务部署范围：全球文本生成、视觉理解、深度思考
+
+Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)
+
 <a id="decision-model-release-10-2026-11-18"></a>
 
 ### 2026-11-26
@@ -9165,6 +9247,18 @@ Qwen3.6原生视觉语言系列Plus模型，展现出与当前顶尖前沿模型
 <a id="region-5-2026"></a>
 
 ## 2026 年
+
+<a id="region-5-2026-12-04-qwen4-35b-a3b"></a>
+
+### 2026-12-04
+
+#### qwen4-35b-a3b
+
+服务部署范围：全球文本生成、视觉理解、深度思考
+
+Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)
 
 <a id="decision-model-release-11-2026-11-18"></a>
 

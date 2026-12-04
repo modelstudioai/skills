@@ -1,70 +1,68 @@
 # security and compliance
 
-阿里云百炼平台提供覆盖模型调用、数据传输、存储、内容安全及合规备案的全链路安全与合规能力，满足企业级数据保护、权限隔离、审计溯源与监管要求。所有功能均基于阿里云统一安全基座构建，并通过 SOC 2 等国际权威认证。
+百炼平台的安全合规能力覆盖账号与权限、网络传输、内容安全以及监管备案四个层面，由一组独立的配置项与说明文档组成。开发者在接入模型服务前，应先确认权限边界与网络链路，再根据业务场景决定是否启用内容护栏和备案流程。本页汇总 [安全合规](../../raw/model-user-guide/security-and-compliance.md) 目录下的能力清单与使用顺序，具体配置项以各子文档为准。
 
-## 支持的模型/功能
+## 能力清单
 
-- **AI 安全护栏**：支持对输入（Prompt）与输出（Response）进行实时内容检测，识别涉黄、涉政、广告等高风险内容，**仅华北2（北京）地域可用**，其他地域暂不支持 [输入输出AI安全护栏](../../raw/model-user-guide/security-and-compliance/content-security.md)。
-- **加密传输**：支持对 `input` 字段启用 AES-256 对称加密，密钥通过平台托管的 RSA 公钥加密传输，SDK 提供开箱即用的自动加解密能力（Java/Python），HTTP 调用需手动管理密钥 [以加密的方式接入模型推理功能](../../raw/model-user-guide/security-and-compliance/transmission-security/encrypted-access-to-model-inference.md)。
-- **私网访问**：支持两种私网方案：
-  - **PrivateLink 终端节点**：适用于标准业务空间，通过 VPC 内网直连百炼 API，流量全程不经过公网 [通过终端节点私网访问阿里云百炼模型或应用 API](../../raw/model-user-guide/security-and-compliance/transmission-security/access-model-studio-through-privatelink.md)；
-  - **安全存储业务空间**：专为高敏感场景设计，需配置反向终端节点、MSE 网关、OSS/ADB/ES 等专属后端资源，实现网络与数据存储双隔离 [配置终端节点并发起连接](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-an-endpoint-and-initiate-a-connection.md)。
-- **模型备案信息**：提供所接入大模型（如千问、万相、DeepSeek 等）的算法备案号与大模型备案号，支持开发者用于应用上架合规申报 [模型备案信息公示](../../raw/model-user-guide/security-and-compliance/model-filing-information-publicity.md)。
+[安全合规](../../raw/model-user-guide/security-and-compliance.md) 目录当前包含以下 7 个条目：
 
-> **注意**：文档 13 与文档 15 均指出 AI 安全护栏“仅北京地域可用”，但文档 13 的说明位于“配置 AI 安全护栏服务”章节，而文档 15 在“背景及法规依据”中未限定地域；实际功能部署严格遵循文档 13 的地域约束，其他地域控制台无该开关入口。
+| 能力 | 所属层面 | 子文档路径（相对 `security-and-compliance/`） |
+| --- | --- | --- |
+| 权限管理 | 身份与访问控制 | `permission-management-overview.md` |
+| 传输安全 | 网络与链路 | `transmission-security.md` |
+| 私网访问配置 | 网络与链路 | `secure-storage.md` |
+| 输入输出 AI 安全护栏 | 内容安全 | `content-security.md` |
+| 模型备案信息公示 | 监管合规 | `model-filing-information-publicity.md` |
+| 应用合规备案 | 监管合规 | `compliance-and-launch-filing-guide-for-ai-apps-powered-by-the-tongyi-model.md` |
+| 合规资质与隐私说明 | 监管合规 | `privacy-notice.md` |
 
-## 关键参数
+> **注意**：目录中「私网访问配置」指向的文件名为 `secure-storage.md`，标题语义与文件名不一致。按链接目标定位文档，不要按文件名推断内容。
 
-| 参数 | 位置 | 说明 | 示例值 |
-|------|------|------|--------|
-| `X-DashScope-DataInspection` | 请求 Header | 启用 AI 安全护栏，JSON 字符串格式，指定 input/output 检测策略 | `{"input":"cip","output":"cip"}` |
-| `X-DashScope-EncryptionKey` | 请求 Header | 加密请求体时，封装 AES 密钥的 Base64 编码值（由 SDK 自动注入） | `eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...` |
-| `enable_encryption=True` | DashScope SDK 参数 | Python/Java SDK 中启用端到端加密的布尔开关 | `True` |
-| `expire_in_seconds` | 临时 API Key 创建接口参数 | 控制临时 Key 有效期（1–1800 秒），默认 60 秒 | `300` |
-| IP 白名单 | API Key 权限配置页 | 最多配置 50 个 IPv4 地址或 CIDR 网段，限制调用来源 | `203.208.60.0/24`, `192.168.1.100` |
+## 按层面组织
 
-## 使用方式
+### 1. 身份与访问控制
 
-### 1. 权限与凭证管理
-- 使用**超级管理员**（主账号或拥有 `AliyunBailianFullAccess` 策略的 RAM 用户）在全局管理菜单中创建业务空间、分配模型调用/训练/部署权限，并设置跨空间限流 [权限管理](../../raw/model-user-guide/security-and-compliance/permission-management-overview.md)。
-- 为不同环境（生产/测试/调试）创建独立 API Key，归属非默认业务空间以实现权限与成本隔离；生产环境 Key 必须配置 IP 白名单与模型范围限制。
-- 客户端场景（如 Web/Mobile）禁止嵌入长期 Key，应由可信后端调用 OpenAPI 签发 `st-` 开头的临时 Key，有效期按需设为最短必要时长。
+- **权限管理**：定义主账号、子账号（RAM）及工作空间维度的资源可见性与操作权限，是调用 API、管理模型与应用的前置条件。
+- 建议在接入前先完成权限规划：区分「调用方」（只需推理权限）与「管理方」（模型部署、应用发布、密钥管理），避免用主账号 AccessKey 直接对接生产服务。
 
-### 2. 加密与私网接入
-- **SDK 方式（推荐）**：安装 `dashscope>=2.0.1`，调用时设置 `enable_encryption=True`，SDK 自动获取 RSA 公钥、生成 AES 密钥并完成加解密。
-- **HTTP 方式**：先调用 `/api/v1/public-keys/latest` 接口获取最新公钥，再用其加密 AES 密钥，将加密后的 `input` 和密钥放入 Header。
-- **PrivateLink**：在百炼控制台「网络配置」开通私网连接 → 关联目标业务空间 → 替换 API 请求中的 `base_url` 为生成的私网域名（格式：`{WorkspaceId}-{VpcId}.{RegionId}.maas.aliyuncs.com`）。
+### 2. 网络与传输
 
-### 3. 安全护栏启用
-- 在北京地域业务空间中，于「安全管理」页面完成 AI 安全护栏服务开通与授权。
-- 调用时在 Header 中添加 `X-DashScope-DataInspection`，或在业务空间维度统一开启开关（控制台路径：业务空间 > 高级配置 > AI 安全护栏）。
+- **传输安全**：说明客户端到服务端链路的加密要求，涉及协议与证书层面的约束。
+- **私网访问配置**：用于将调用链路收敛到私网，避免经由公网出口，适用于对数据出域有要求的场景。
+- 二者是互补关系：传输安全解决「链路是否加密」，私网访问解决「链路走哪条网络」。对合规要求较高的业务通常需要同时配置。
+
+### 3. 内容安全
+
+- **输入输出 AI 安全护栏**：对模型的输入（prompt）与输出（completion）做安全检测与拦截，属于可选的旁路能力。
+- 集成时需要关注两类影响：一是护栏命中后的返回形态（拦截/替换/告警），业务侧要有兜底文案；二是护栏会引入额外处理耗时，流式输出的首包延迟需重新评估。
+
+### 4. 监管合规
+
+- **模型备案信息公示**：查询平台侧已备案模型的信息，用于向监管方或客户举证所用模型的备案状态。
+- **应用合规备案**：面向基于通义模型构建的对外应用，说明上线前的备案与发布流程。
+- **合规资质与隐私说明**：平台资质、数据处理与隐私政策说明，通常用于对接方的安全评审材料。
+
+## 使用方式（推荐顺序）
+
+1. **权限**：按最小权限原则创建子账号/角色，确认工作空间与 API-Key 的归属。
+2. **网络**：确认调用协议满足传输安全要求；有数据出域限制时配置私网访问。
+3. **内容**：按业务风险等级决定是否开启输入输出护栏，并在客户端处理拦截结果。
+4. **备案**：对外提供服务前，核对模型备案信息并完成应用合规备案。
+5. **评审**：向安全/法务团队提供合规资质与隐私说明作为评审输入。
+
+上述各步骤的入口、开关和字段定义分散在 [安全合规](../../raw/model-user-guide/security-and-compliance.md) 的各子文档中，本页不重复列举。
 
 ## 限制和注意事项
 
-- **地域限制**：AI 安全护栏、部分私网连接支持地域（如 PrivateLink 新加坡仅支持新加坡/弗吉尼亚）、模型备案信息查询均受地域约束，跨地域资源不可互通。
-- **API Key 生命周期**：2026 年 3 月 25 日起创建的 Key **不会因归属 RAM 用户被删除而级联失效**，必须显式重置或删除 Key 本身 [API Key 防泄漏最佳实践](../../raw/model-user-guide/security-and-compliance/api-key-leak-prevention.md)。
-- **推理日志不可追溯**：推理日志（含完整 Prompt/Response）需**提前开启并投递至 SLS**，开启前的历史调用无法补录，审计日志仅含元数据（无内容） [API Key 泄漏排查](../../raw/model-user-guide/security-and-compliance/api-key-leak-investigation.md)。
-- **临时 Key 权限继承**：临时 Key 继承签发它的长期 Key 的全部权限，若需更小权限，必须先收窄长期 Key 的模型/IP 范围，再签发。
-- **安全存储空间依赖强耦合**：OSS Bucket 若被释放，将导致安全存储业务空间**永久不可用且无法恢复**，必须重建 [配置私有网络中的资源](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-resources-in-private-network.md)。
-- **数据主权承诺**：百炼**绝不会将您的输入数据用于模型训练**，所有传输数据默认使用 AES-256 加密，符合 SOC 2 保密性要求 [合规资质与隐私说明](../../raw/model-user-guide/security-and-compliance/privacy-notice.md)。
+- **本页为索引层**：原始文档是目录页，未给出具体参数名、默认值、配额或 API 字段。任何参数级实现细节都必须回到对应子文档确认，不要基于本页推断。
+- **能力粒度不同**：权限管理与私网访问属于账号/网络级配置，影响该账号下的全部调用；内容护栏通常可按业务或应用维度开关。变更前需确认生效范围。
+- **备案信息与模型版本绑定**：模型备案状态可能随模型版本更新而变化，对外举证前应重新核对公示信息，不要缓存旧结论。
+- **合规责任划分**：平台提供模型侧备案与资质说明，应用侧的备案与内容责任由接入方承担，不能以「使用了已备案模型」替代应用备案。
+
+> **注意**：安全合规相关配置项与监管要求更新频率较高，若子文档与本页描述不一致，以子文档及控制台实际界面为准。
 
 ## 来源文档
 
-- [权限管理](../../raw/model-user-guide/security-and-compliance/permission-management-overview.md)
-- [API Key 防泄漏最佳实践](../../raw/model-user-guide/security-and-compliance/api-key-leak-prevention.md)
-- [API Key 泄漏排查](../../raw/model-user-guide/security-and-compliance/api-key-leak-investigation.md)
-- [传输安全](../../raw/model-user-guide/security-and-compliance/transmission-security.md)
-- [以加密的方式接入模型推理功能](../../raw/model-user-guide/security-and-compliance/transmission-security/encrypted-access-to-model-inference.md)
-- [获取RSA的公钥](../../raw/model-user-guide/security-and-compliance/transmission-security/model-interface-aes-encryption.md)
-- [通过终端节点私网访问阿里云百炼模型或应用 API](../../raw/model-user-guide/security-and-compliance/transmission-security/access-model-studio-through-privatelink.md)
-- [配置终端节点并发起连接](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-an-endpoint-and-initiate-a-connection.md)
-- [私网访问配置](../../raw/model-user-guide/security-and-compliance/secure-storage.md)
-- [配置私有网络中的资源](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-resources-in-private-network.md)
-- [配置可用区IP](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-zone-ip.md)
-- [配置MSE云原生网关](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-mse.md)
-- [输入输出AI安全护栏](../../raw/model-user-guide/security-and-compliance/content-security.md)
-- [模型备案信息公示](../../raw/model-user-guide/security-and-compliance/model-filing-information-publicity.md)
-- [千问大模型应用上架及合规备案](../../raw/_short/compliance-and-launch-filing-guide-for-ai-apps-p-d8d98ba3cff2bf6f.md)
-- [合规资质与隐私说明](../../raw/model-user-guide/security-and-compliance/privacy-notice.md)
+- [安全合规](../../raw/model-user-guide/security-and-compliance.md)
 
 

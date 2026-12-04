@@ -1,45 +1,56 @@
 # get started with agents
 
-百炼平台的 Agent 服务提供端到端的智能体开发与运行能力，支持从快速体验、API 集成到生产级治理的全生命周期管理。开发者可按需组合模型、上下文、工具与安全能力，构建具备知识检索、记忆、多步推理和外部系统交互能力的 Agent 应用。所有核心能力均通过统一 API 接口或控制台交互暴露，无需自行维护底层执行环境。
+本页整理百炼平台应用用户指南中 Agent 服务的入门内容。根据 [开始使用](../../raw/application-user-guide/get-started-with-agents.md)，该章节是 Agent 相关文档的入口，正文以导航形式指向下级文档《Agent 服务概览》（`get-started-with-agents/agent-overview.md`）。开发者应从该入口进入，再按概览 → 配置 → 调用的顺序阅读后续文档。
+
+> **注意**：当前收录的 [开始使用](../../raw/application-user-guide/get-started-with-agents.md) 仅包含一条目录链接，未提供模型清单、参数定义、代码示例或配额说明。下文中标注为"待确认"的内容不得作为实现依据，需以下级文档和控制台实际界面为准。
+
+## 文档入口与结构
+
+| 层级 | 文档 | 路径 | 作用 |
+| --- | --- | --- | --- |
+| 入口 | 开始使用 | `application-user-guide/get-started-with-agents.md` | Agent 服务文档导航 |
+| 下级 | Agent 服务概览 | `get-started-with-agents/agent-overview.md` | 服务能力与概念说明（未收录） |
+
+原始入口见 [开始使用](../../raw/application-user-guide/get-started-with-agents.md)。该文档本身不含操作步骤，属于章节索引页。
 
 ## 支持的模型与功能
 
-Agent 服务本身不绑定特定大模型，而是通过 `model_id` 参数动态指定后端 LLM（如 `qwen-max`、`qwen-plus` 等），并自动适配其推理协议。功能模块按职责解耦为五大类，全部在 [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 中定义：  
-- **开发与运行**：含 Managed Agent（托管会话与工具执行）、Flow Agent（工作流编排）和 Harness Agent（沙箱隔离执行）；  
-- **上下文**：含 RAG（知识库检索）、Memory（长期记忆）、Connector（企业系统对接）和 ParseX（文档结构化解析）；  
-- **工具与能力包**：支持 MCP（Model Context Protocol）标准工具接入，以及 Skill 能力包复用；  
-- **治理与进化**：含 Evolution（评测与迭代优化）和 Security（内容/运行时/供应链安全策略配置）；  
-- **开始构建**：提供控制台 Playground 快速体验入口与 API 接入指引。  
+待确认。入口文档未列出可用模型、Agent 类型（如单 Agent / 多 Agent 编排）或内置工具能力。建议在《Agent 服务概览》中核对以下信息后再做技术选型：
 
-> **注意**：[Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 中列出的 Harness Agent 沙箱能力当前仅支持 Python 3.11 运行时，不兼容 NumPy 1.26+ 或 PyTorch 2.3+ 的二进制 ABI —— 该限制未在对应沙箱 Quick Start 文档中明确说明，以本页为准。
+- 可选基础模型及其版本、上下文长度；
+- 是否支持工具调用（Function Calling）、知识库检索、插件；
+- 是否支持流式输出与多轮会话状态托管。
 
 ## 关键参数
 
-调用 Agent API 时，必需参数包括：  
-- `agent_id`：Agent 实例唯一标识（由控制台创建或 API 创建返回）；  
-- `model_id`：指定底层 LLM（必须为平台已开通的模型 ID，如 `qwen-max`）；  
-- `input`：用户输入消息（字符串或结构化 message 数组）；  
-- `parameters`：可选运行时参数，如 `max_iterations`（默认 10）、`enable_memory`（布尔值，默认 false）、`tool_choice`（`auto` / `required` / 工具名列表）。  
+待确认。入口文档未给出任何请求参数或配置字段。集成前至少需要明确：
 
-部分上下文能力需额外传参：启用 RAG 需 `knowledge_base_ids: ["kb-xxx"]`；启用 Memory 需 `memory_id: "mem-xxx"`。完整参数定义见 [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 的 API 接入章节。
+- Agent / 应用标识（如 `app_id` 或 `agent_id`）的获取方式；
+- 鉴权方式（API Key 的创建与传递位置）；
+- 会话标识（如 `session_id`）与历史消息的管理责任方（平台侧或调用方）；
+- 输入输出结构体与流式事件格式。
 
 ## 使用方式
 
-1. **快速体验**：访问控制台 Playground（[体验 Agent](https://bailian.console.aliyun.com/cn-beijing/playground?agent=template_01M4QREF0RGXZVYRF49DQMSBJ8)），选择模板 Agent 直接对话；  
-2. **API 集成**：使用 `POST /api/v1/agents/{agent_id}/chat` 接口，携带认证 Header（`Authorization: Bearer <token>`）及上述关键参数；SDK 示例见 [通过 API 接入](https://help.aliyun.com/zh/model-studio/managed-agents-api-overview)；  
-3. **低代码编排**：在 Flow Agent 编辑器中拖拽节点连接 LLM、RAG、Connector 等组件，导出为可部署的 YAML 配置；  
-4. **沙箱执行**：Harness Agent 自动启用隔离环境，上传代码文件后通过 `code_interpreter` 工具调用，无需手动配置容器。
+在缺少具体接口定义的情况下，建议按以下顺序推进：
 
-## 限制和注意事项
+1. 阅读 [开始使用](../../raw/application-user-guide/get-started-with-agents.md) 指向的《Agent 服务概览》，确认服务边界与适用场景。
+2. 在百炼控制台完成 Agent 创建与基础配置，记录应用标识。
+3. 创建并保存 API Key，通过环境变量注入，避免硬编码。
+4. 先用控制台调试面板验证提示词与工具链路，再接入 SDK / HTTP 接口。
+5. 补充超时、重试与错误码处理，并对流式响应做断连兜底。
 
-- 单次请求最大 `input` 长度为 32768 tokens（含系统提示与历史消息），超限将返回 `400 Bad Request`；  
-- Managed Agent 默认不持久化会话历史，如需跨请求记忆，必须显式传入 `memory_id` 并确保该 Memory 已启用写权限；  
-- RAG 检索结果默认最多返回 5 个 chunk，不可通过 API 参数调整，需在知识库配置中预设 `top_k`；  
-- 所有 Agent 类型均不支持流式响应（`stream: true`），响应为完整 JSON 对象；  
-- 当前不支持跨地域调用 Agent API（例如华东1创建的 Agent 无法通过华北2 Endpoint 访问），该约束在 [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 中未明确强调，但实测验证成立。
+## 限制与注意事项
+
+- **文档完整性**：本页依据的原始文档为导航页，信息密度低；不要把本页的推断项当作平台承诺。
+- **版本漂移**：Agent 相关能力迭代较快，模型列表与参数以控制台与最新 API 文档为准。
+- **凭据安全**：API Key 不应出现在前端代码或客户端包体中，应由服务端代理调用。
+- **可观测性**：建议在调用侧记录请求 ID，便于对照平台日志排查工具调用失败与超时问题。
+
+> **注意**：若后续补充的《Agent 服务概览》与本页描述不一致，应以概览文档为准，并同步更新本页的"待确认"条目。
 
 ## 来源文档
 
-- [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md)
+- [开始使用](../../raw/application-user-guide/get-started-with-agents.md)
 
 

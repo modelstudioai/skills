@@ -53,7 +53,7 @@ POST /gbi/list/column HTTP/1.1
 
 ## 请求参数
 
-<table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>描述</th><th>示例值</th></tr></thead><tbody><tr><td>workspaceId</td><td>string</td><td>是</td><td><div><p>当前请求所使用的阿里云百炼业务空间 id</p></div></td><td>llm-2v3934xtp49esw64</td></tr><tr><td>body</td><td>object</td><td>否</td><td><div><p>请求体参数</p></div></td><td></td></tr><tr><td>tableIdKey</td><td>string</td><td>是</td><td><div><p>数据表的唯一标识符 id</p></div></td><td>table-AAAAAAAAFQBwSLJkUj4CYg</td></tr><tr><td>nextToken</td><td>integer</td><td>否</td><td><div><p>分页游标。</p><ul><li><p>如果是首次调用，该参数不传。</p></li><li><p>如果是非首次调用，该参数传上传调用时返回的 nextToken。</p></li></ul></div></td><td>e8Z0nRyY51ZQmYljqGNK</td></tr><tr><td>maxResults</td><td>integer</td><td>否</td><td><div><p>每页最大条目数</p></div></td><td>10</td></tr></tbody></table>
+<table><thead><tr><th>名称</th><th>类型</th><th>必填</th><th>描述</th><th>示例值</th></tr></thead><tbody><tr><td>workspaceId</td><td>string</td><td>是</td><td><div><p>当前请求所使用的阿里云百炼业务空间 id</p></div></td><td>llm-2v3934xtp49esw64</td></tr><tr><td>body</td><td>object</td><td>否</td><td><div><p>请求体参数</p></div></td><td></td></tr><tr><td>tableIdKey</td><td>string</td><td>是</td><td><div><p>数据表的唯一标识符 id</p></div></td><td>table-AAAAAAAAFQBwSLJkUj4CYg</td></tr><tr><td>nextToken</td><td>integer</td><td>否</td><td><div><p>分页游标。</p><ul><li><p>如果是首次调用，该参数不传。</p></li><li><p>如果是非首次调用，该参数传上次调用时返回的 nextToken。</p></li></ul></div></td><td>1</td></tr><tr><td>maxResults</td><td>integer</td><td>否</td><td><div><p>每页最大条目数</p></div></td><td>10</td></tr></tbody></table>
 
 <a id="返回参数"></a>
 

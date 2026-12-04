@@ -1,52 +1,46 @@
 # model experience
 
-`model experience` 是百炼平台统一的模型调用抽象层，为开发者提供一致的 API 接口与参数语义，屏蔽底层模型类型（文本、视觉、语音等）和部署形态（SaaS/私有化）的差异。所有模型能力均通过该层接入，支持同步推理、流式响应及批量处理。其设计目标是降低多模态模型集成复杂度，提升跨模型迁移效率。
+百炼平台的模型调用（model experience）按模态划分为文本、视觉、语音、向量、全模态五类，每类对应独立的模型清单与调用文档。本页作为调用入口的导航与速查，帮助开发者快速定位所需模态的模型与接口；具体模型名称、参数取值与示例代码以各模态子文档为准。目录结构见 [模型调用](../../raw/model-user-guide/model-experience.md)。
 
-## 支持的模型与功能
+## 支持的模型与功能分类
 
-当前 `model experience` 覆盖以下五大能力域，各域对应独立子文档说明具体模型列表、输入输出格式及典型用例：
+| 类别 | 覆盖能力 | 子文档 |
+| --- | --- | --- |
+| 文本 | 文本生成类模型（对话、续写、推理等） | `model-experience/text-generation-model.md` |
+| 视觉 | 图像与视频生成类模型 | `model-experience/image-and-video-generation.md` |
+| 语音 | 语音与音频相关模型（合成、识别等） | `model-experience/speech-and-audio.md` |
+| 向量 | Embedding 与 Rerank 模型 | `model-experience/embedding-rerank-model.md` |
+| 全模态 | 跨文本/图像/音频等多模态输入输出模型 | `model-experience/omni-modal.md` |
 
-- 文本生成：包括大语言模型（LLM）的对话、补全、指令遵循等任务，详见 [文本](../../raw/model-user-guide/model-experience/text-generation-model.md)  
-- 视觉生成：涵盖图像生成、编辑、视频生成与理解，详见 [视觉](../../raw/model-user-guide/model-experience/image-and-video-generation.md)  
-- 语音处理：支持语音转文本（ASR）、文本转语音（TTS）、语音识别与合成，详见 [语音](../../raw/model-user-guide/model-experience/speech-and-audio.md)  
-- 向量服务：提供嵌入（embedding）与重排序（rerank）模型，适用于检索增强场景，详见 [向量](../../raw/model-user-guide/model-experience/embedding-rerank-model.md)  
-- 全模态：支持图文音视频多模态联合理解与生成，详见 [全模态](../../raw/model-user-guide/model-experience/omni-modal.md)
-
-> **注意**：`omni-modal.md` 中描述的 `input_type: "auto"` 自动模态推断功能，在 v3.2.0+ SDK 中已弃用，实际需显式指定 `input_type`；请以 [全模态](../../raw/model-user-guide/model-experience/omni-modal.md) 的最新版为准。
-
-## 关键参数
-
-所有请求共用以下核心参数（部分参数在特定模型类型中为必填）：
-
-| 参数名 | 类型 | 说明 |
-|--------|------|------|
-| `model` | string | 模型唯一标识符（如 `qwen-max`, `wanx-v1`），必须与所选能力域匹配 |
-| `input` | object | 模型输入数据，结构依能力域而异（如文本为 `{"messages": [...]}`，图像为 `{"image_url": "..."}`） |
-| `parameters` | object | 可选，控制生成行为（如 `temperature`, `top_p`, `max_tokens`）；**不跨模态通用**，需查阅对应子文档 |
-| `stream` | boolean | 是否启用流式响应（仅部分文本/语音模型支持） |
+上述五个分支即 [模型调用](../../raw/model-user-guide/model-experience.md) 中列出的全部入口，选型时先确定输入输出模态，再进入对应子文档挑选具体模型。
 
 ## 使用方式
 
-1. **HTTP 调用**：向 `https://dashscope.aliyuncs.com/api/v1/services/aigc/<capability>` 发送 POST 请求（`<capability>` 如 `text-generation`, `image-generation`）  
-2. **SDK 调用**：使用 `dashscope` Python/Java SDK，统一调用 `ModelAPI.call()` 方法，传入 `model` 和 `input` 即可  
-3. **认证**：所有请求需携带 `Authorization: Bearer <api_key>` 头；私有化部署需配置 `base_url`  
+1. **确定模态**：根据任务的输入/输出类型，从分类表中选择分支（例如检索场景走向量，图文问答走视觉或全模态）。
+2. **查阅子文档**：在对应模态文档中确认模型 ID、上下文/尺寸限制、计费与是否支持流式。
+3. **发起调用**：按该模态文档给出的 SDK 或 HTTP 接口示例构造请求，填入 API Key 与模型 ID。
+4. **处理响应**：文本/全模态通常支持流式增量输出；视觉类多为异步任务，需轮询任务状态获取结果 URL。
 
-示例（文本生成）：
-```python
-from dashscope import ModelAPI
-resp = ModelAPI.call(
-    model='qwen-max',
-    input={'messages': [{'role': 'user', 'content': '你好'}]},
-    parameters={'temperature': 0.8}
-)
-```
+> **注意**：原始文档 [模型调用](../../raw/model-user-guide/model-experience.md) 为目录页，仅给出五个模态分支的链接，未包含接口地址、鉴权方式与代码示例。上述调用流程为通用组织方式，实际实现细节请以各模态子文档为准。
+
+## 关键参数
+
+调用参数按模态差异较大，需分别查阅子文档。常见的参数维度如下（仅作检索线索，非取值规范）：
+
+- **公共项**：`model`（模型 ID）、鉴权 API Key、输入内容（`input` / `messages`）、是否流式输出。
+- **文本 / 全模态**：采样与长度控制类参数（如温度、top-p、最大输出长度）、系统提示、工具调用与多轮上下文。
+- **视觉**：提示词、分辨率/尺寸、生成数量、随机种子、异步任务参数。
+- **语音**：音色、音频格式与采样率、语速等合成/识别选项。
+- **向量**：输入文本或文本列表、向量维度、批量大小；Rerank 需传入 query 与候选文档列表及返回条数。
+
+> **注意**：以上参数名称与适用范围未在本篇原始文档中列出，可能随模型版本变化。请以对应模态子文档中的参数表为唯一依据，避免直接照搬本页的示意性描述。
 
 ## 限制和注意事项
 
-- 单次请求最大 `input` 数据大小为 10 MB（视觉/语音类模型受此限制更严格，详见 [视觉](../../raw/model-user-guide/model-experience/image-and-video-generation.md) 和 [语音](../../raw/model-user-guide/model-experience/speech-and-audio.md)）  
-- 流式响应仅支持 `text-generation` 和 `speech-to-text` 模型；其他类型返回完整 JSON 响应  
-- `parameters` 中的 `stop` 字符串在 `rerank` 模型中被忽略，该参数仅对生成类模型生效  
-- 私有化部署环境下，`model` 名称可能与公有云不同（如 `qwen-max-onprem`），须以 [文本](../../raw/model-user-guide/model-experience/text-generation-model.md) 中的私有化模型列表为准
+- **模态不可混用**：不同分支的接口协议与请求体结构不同，不能将文本模型的参数直接套用到视觉或语音模型。
+- **能力边界**：全模态模型虽支持多种输入，但具体支持的模态组合、单次输入大小与并发限制需在其子文档中确认。
+- **异步与配额**：图像/视频生成等任务型接口通常存在排队与结果有效期；向量类接口一般有批量条数上限。
+- **文档时效性**：本页内容基于目录型原文整理，模型清单更新频繁，集成前建议重新核对 [模型调用](../../raw/model-user-guide/model-experience.md) 及其子文档的最新版本。
 
 ## 来源文档
 

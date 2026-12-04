@@ -1,51 +1,38 @@
 # changelog group
 
-`changelog group` 是百炼 CLI 中用于批量管理模型更新日志的命令组，支持按模型、版本或时间范围检索和聚合变更记录。它面向模型开发者与运维人员，提供结构化输出（如 JSON/Markdown）以便集成到 CI/CD 或内部文档系统。该功能依赖平台后端统一日志服务，不直接访问模型仓库。
+`changelog group` 是百炼 CLI 文档体系中「更新日志」的分组节点（文档组），用于归集与版本变更相关的子页面。该节点本身不承载具体变更内容，仅作为目录入口指向下级的更新日志正文，参见 [更新日志](../../raw/cli/changelog-group.md)。对开发者而言，它是追踪 CLI 版本迭代、行为变更与兼容性影响的检索起点。
 
-## 支持的模型/功能
+## 功能定位
 
-- 支持所有已接入百炼平台的官方模型（如 `qwen-max`、`qwen-plus`、`qwen-turbo`）及用户私有微调模型（需具备 `model:read` 权限）  
-- 功能包括：按模型 ID 查询历史变更、按语义版本号范围过滤、导出指定时间段内的全部变更摘要、生成版本间差异对比  
-- 不支持对未发布模型（`draft` 状态）或已归档模型（`archived`）执行变更检索；此类限制详见 [更新日志](../../raw/cli/changelog-group.md)
+- **文档分组，而非功能模块**：`changelog-group` 属于文档组织结构中的一层，作用是聚合更新日志类内容，不对应可调用的 API、命令或模型能力。
+- **单一入口**：当前分组下仅暴露一个子条目 `changelog-group/changelog.md`，即实际的更新日志页面。原始文档的完整正文只有这一条链接项，见 [更新日志](../../raw/cli/changelog-group.md)。
+- **无独立参数**：分组节点不涉及请求参数、模型标识或配置项；所有与版本相关的具体信息应在子页面中查阅。
 
-## 关键参数
+## 文档结构与路径
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `--model` | string | 是 | 模型唯一标识（如 `qwen-max`），支持通配符 `qwen-*`（仅限 CLI v3.2.0+） |
-| `--from-version` / `--to-version` | string | 否 | 语义版本号（如 `1.2.0`），用于范围查询；若仅指定其一，则默认另一端为最新/初始版本 |
-| `--since` / `--until` | ISO8601 时间字符串 | 否 | 时间范围过滤（如 `2024-01-01T00:00:00Z`），精度至秒；注意时区必须为 UTC |
-| `--format` | `json` \| `markdown` \| `text` | 否 | 默认为 `markdown`；JSON 格式包含完整字段（含 `commit_id`, `author`, `change_type`） |
+| 层级 | 路径 | 说明 |
+| --- | --- | --- |
+| 分组节点 | `raw/cli/changelog-group.md` | 「更新日志」目录页，仅含子页面链接 |
+| 子页面 | `changelog-group/changelog.md` | 更新日志正文（版本号、变更条目等） |
 
-> **注意**：`--since` 和 `--until` 在 v3.1.0 版本中存在时区解析缺陷（[更新日志](../../raw/cli/changelog-group.md) 中未明确标注），建议显式使用 `Z` 后缀并避免本地时区字符串。
+分组节点位于 `cli` 目录下，说明其服务对象是百炼命令行工具的版本变更记录，而非平台侧模型或服务的发布说明。原始结构可对照 [更新日志](../../raw/cli/changelog-group.md) 核对。
 
 ## 使用方式
 
-基础查询（获取 `qwen-max` 最近 5 条变更）：
-```bash
-bailian changelog group --model qwen-max --limit 5
-```
-
-版本差异对比（输出 `1.3.0` 到 `1.4.0` 的全部 breaking change）：
-```bash
-bailian changelog group --model qwen-plus \
-  --from-version 1.3.0 --to-version 1.4.0 \
-  --filter-type breaking --format json
-```
-
-批量导出多个模型的变更摘要（需配合 shell 脚本）：
-```bash
-for m in qwen-turbo qwen-plus; do
-  bailian changelog group --model "$m" --since 2024-06-01T00:00:00Z --format markdown >> changelogs.md
-done
-```
+1. **从分组入口进入**：先定位 `cli/changelog-group.md`，再跳转到 `changelog-group/changelog.md` 获取具体变更条目。
+2. **升级前比对**：在升级 CLI 版本或调整 CI 脚本前，查阅子页面中对应版本区间的变更，确认命令、参数默认值或输出格式是否发生破坏性变更。
+3. **问题排查**：当同一命令在不同环境表现不一致时，以更新日志为线索核对两侧 CLI 版本差异。
+4. **引用规范**：在 Wiki 或工单中引用该分组时，指向具体子页面而非分组节点，避免链接落到无正文的目录页。
 
 ## 限制和注意事项
 
-- 单次请求最多返回 100 条记录（`--limit` 上限），分页需通过 `--offset` 手动实现，无游标式分页支持  
-- 时间范围查询（`--since`/`--until`）最大跨度为 90 天，超出将报错 `date_range_too_large`；该限制在 [更新日志](../../raw/cli/changelog-group.md) 中有明确说明  
-- 对私有模型执行查询时，若模型权限策略中禁用了 `changelog:read`，即使拥有 `model:read` 也无法获取任何变更条目（ACL 策略优先级高于模型归属）  
-- 输出中的 `change_type` 字段值（如 `feature`/`fix`/`breaking`）由提交时的 PR 标签自动推断，非人工标注；若原始 PR 未打标签，该字段为空 —— 此行为与平台 Web 控制台展示逻辑一致，但 CLI 不提供 fallback 提示
+> **注意**：本分组节点的原始文档仅包含一条指向 `changelog-group/changelog.md` 的链接，未提供任何版本号、发布日期、变更明细或兼容性说明。本页不对其内容做推测，具体变更信息必须以子页面为准。
+
+> **注意**：分组节点为目录页，内容可能长期不变，而其子页面会随版本发布持续更新。若发现分组页与子页面的条目数量或命名不一致，应以子页面（实际更新日志）为最新来源。
+
+- 不要将 `changelog group` 理解为可配置的命令分组或参数集合；它没有运行时语义。
+- 该分组不覆盖模型能力、计费或服务端 API 的变更，这类内容需查阅对应产品线的发布说明。
+- 由于原始文档信息量极小，若需要「支持的模型 / 关键参数」等细节，请转向 CLI 的命令参考文档，而非本分组，来源见 [更新日志](../../raw/cli/changelog-group.md)。
 
 ## 来源文档
 

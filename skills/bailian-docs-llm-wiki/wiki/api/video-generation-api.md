@@ -1,122 +1,82 @@
 # video generation api
 
-百炼平台的 Video Generation API 提供多种视频生成与编辑能力，支持文生视频、图生视频（首帧/首尾帧）、参考生视频、视频编辑、口型驱动、风格重绘等核心场景。所有模型均采用统一异步调用范式（创建任务 → 轮询获取），适用于生产环境集成。当前主流模型包括 HappyHorse、万相（WanX）、爱诗（PixVerse）、可灵（Kling）、Vidu 和 MiniMax 等。
+百炼平台的视频生成能力由多个模型系列组成，统一通过异步任务方式调用：提交生成任务获得 `task_id`，再轮询查询任务状态与结果视频地址。本页汇总视频生成 API 的模型入口、通用调用模式与注意事项，具体参数与计费口径以各模型系列的子文档为准。模型清单见 [视频生成](../../raw/model-api-reference/video-generation-api.md)。
 
-## 支持的模型/功能
+## 支持的模型系列
 
-API 支持以下主流视频生成模型及其能力：
+[视频生成](../../raw/model-api-reference/video-generation-api.md) 索引页当前收录以下 7 个系列，每个系列有独立的 API 参考文档：
 
-- **HappyHorse**：提供文生视频、图生视频（基于首帧）、参考生视频、视频编辑四类能力，强调物理真实性和运动流畅性 [HappyHorse](../../raw/model-api-reference/video-generation-api/happyhorse-api-reference.md)。
-- **万相（WanX）**：覆盖全栈能力，包括万相3.0（All-in-One，统一支持文/图/参考生视频）、万相2.7（新版协议，支持多模态输入与首尾帧续写）、以及早期版本（2.1–2.6）的专项能力（如图生动作、视频换人、数字人 s2v）。注意：万相2.7 已取代旧版，[万相2.7-图生视频API参考](../../raw/model-api-reference/video-generation-api/wan-api-reference/image-to-video-general-api-reference.md) 明确推荐优先选用。
-- **爱诗（PixVerse）**：支持文生视频、首帧/首尾帧生视频、参考生视频、视频对口型、动作模仿、视频超清六类能力，全部限定于华北2（北京）地域。
-- **可灵（Kling）**：提供 v3 与 v4 两代模型，v4 支持关键帧任意组合（首/中/尾帧）、官方主体库调用及有声视频生成，仅限华北2（北京）地域 [可灵-视频生成API文档](../../raw/model-api-reference/video-generation-api/kling-api-reference/kling-video-generation-api-reference.md)。
-- **Vidu**：支持文生视频、首帧/首尾帧生视频、参考生视频三类能力，模型名需显式指定（如 `vidu/viduq3-pro_text2video`）。
-- **MiniMax**：支持文生视频、首帧/尾帧/首尾帧生视频及多模态参考生视频，仅限华北2（北京）地域。
-- **人像驱动类**：包括 VideoRetalk（口型替换）、视频风格重绘、数字人 wan2.2-s2v（需先调用 `face-detect` 检测）等垂直能力。
+| 模型系列 | 参考文档路径（相对 `raw/model-api-reference/`） |
+| --- | --- |
+| HappyHorse | `video-generation-api/happyhorse-api-reference.md` |
+| 万相（Wan） | `video-generation-api/wan-api-reference.md` |
+| 人像驱动 | `video-generation-api/portrait-animation-api-reference.md` |
+| 爱诗（PixVerse） | `video-generation-api/pixverse-api-reference.md` |
+| 可灵（Kling） | `video-generation-api/kling-api-reference.md` |
+| Vidu | `video-generation-api/vidu-api-reference.md` |
+| MiniMax | `video-generation-api/minimax-video-api-reference.md` |
 
-> **注意**：万相2.7系列（如 [万相2.7-文生视频API参考](../../raw/model-api-reference/video-generation-api/wan-api-reference/text-to-video-api-reference.md)）与万相早期模型（2.1–2.6）使用相同 endpoint，但协议不兼容；文档明确指出“旧版协议”仅支持 wan2.6 及更早模型，而新版协议仅支持 wan2.7，开发者需严格按模型版本选择对应参数和流程。
+按输入形态选择系列：
 
-## 关键参数
+- **文生视频 / 图生视频**：万相、爱诗、可灵、Vidu、MiniMax、HappyHorse 等通用视频生成系列。
+- **人像驱动（图片 + 音频/动作驱动）**：使用人像驱动系列，输入约束与通用视频生成不同。
 
-所有视频生成 API 均需以下通用参数：
+> **注意**：索引文档 [视频生成](../../raw/model-api-reference/video-generation-api.md) 只给出系列入口，未列出各系列的具体模型名（`model` 取值）、版本与支持的能力矩阵。集成前必须打开对应子文档确认，不要凭系列名推断模型 ID。
 
-- **`model`（必选，string）**：模型标识符，格式因厂商而异：
-  - HappyHorse：`happyhorse-v1`
-  - 万相3.0：`wanx-v3-video-generation`
-  - 万相2.7：`wanx-v2.7-text-to-video`
-  - 可灵 v4：`kling/kling-v4-video-generation`
-  - Vidu：`vidu/viduq3-pro_text2video`
-  - PixVerse：`pixverse-v1-text-to-video`
-- **`input`（必选，object）**：根据任务类型结构化输入：
-  - 文生视频：`{"prompt": "描述文本"}`
-  - 图生视频（首帧）：`{"image_url": "https://...", "prompt": "描述文本"}`
-  - 首尾帧：`{"first_frame_url": "...", "last_frame_url": "...", "prompt": "..."}`  
-  - 参考生视频：`{"reference_urls": ["..."], "prompt": "..."}`（支持多图/多视频）
-- **`parameters`（可选，object）**：控制生成效果：
-  - `size`：宽高比（如 `"16:9"`、`"9:16"`、`"1:1"`）
-  - `duration`：视频时长（秒），范围依模型而定（如 Kling v4 为 3–30s，万相3.0 最长 30s）
-  - `quality` / `resolution`：分辨率模式（`std`/`pro`/`4k`）
-  - `style`：数字人场景（`"speech"`/`"singing"`/`"performance"`）
-- **HTTP Headers（必选）**：
-  - `Content-Type: application/json`
-  - `Authorization: Bearer <API_KEY>`
-  - `X-DashScope-Async: enable`（**必须**，缺失将报错 `current user api does not support synchronous calls`）
+## 关键参数（通用约定）
+
+各系列的字段命名不完全一致，但通常包含以下几类，实际取值范围以子文档为准：
+
+- `model`：模型标识，决定能力、时长与分辨率上限。
+- `input.prompt`：文本描述；图生视频类还需 `input.img_url`（首帧图，部分模型支持尾帧）。
+- `input` 中的素材字段：人像驱动类需要人像图与音频/驱动素材 URL。
+- `parameters`：分辨率或 `size`/`resolution`、时长 `duration`、`seed`、提示词智能改写开关、水印开关等。
+- 异步相关：请求头 `X-DashScope-Async: enable`，响应中的 `output.task_id`、`output.task_status`。
+
+> **注意**：第三方系列（爱诗、可灵、Vidu、MiniMax）的参数名与枚举值往往沿用各自厂商定义，不能把万相的参数结构直接套用到其他系列；同一能力（如时长、分辨率）在不同系列中的字段名和可选值可能不同。
 
 ## 使用方式
 
-API 采用标准异步模式，分两步完成：
+标准异步两步流程：
 
-### 步骤1：创建任务获取 `task_id`
-向对应地域 endpoint 发起 `POST` 请求：
-```bash
-POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis
+1. **创建任务**：`POST` 到对应模型的视频生成接口，携带 `Authorization: Bearer $DASHSCOPE_API_KEY`、`Content-Type: application/json` 与异步请求头，返回 `task_id`。
+2. **查询结果**：`GET /api/v1/tasks/{task_id}`，直到 `task_status` 变为 `SUCCEEDED`（取结果视频 URL）或 `FAILED`/`UNKNOWN`（取错误码与错误信息）。
+
+请求体骨架（字段需按所选系列子文档替换）：
+
+```json
+{
+  "model": "<见对应系列子文档>",
+  "input": {
+    "prompt": "<视频内容描述>",
+    "img_url": "<图生视频时提供>"
+  },
+  "parameters": {
+    "resolution": "<见子文档>",
+    "duration": "<见子文档>"
+  }
+}
 ```
-- `{WorkspaceId}` 为业务空间 ID，需从控制台获取；
-- 所有主流模型（HappyHorse、万相、爱诗、可灵、Vidu、MiniMax）均复用同一 endpoint 路径 `/api/v1/services/aigc/video-generation/video-synthesis`；
-- **例外**：万相数字人 `wan2.2-s2v`、VideoRetalk、图生动作（`animate-move`）、视频换人（`animate-mix`）等使用 `/api/v1/services/aigc/image2video/video-synthesis`（见 [万相-数字人](../../raw/model-api-reference/video-generation-api/wan-api-reference/wan-s2v-overview.md)）。
 
-### 步骤2：轮询获取结果
-使用返回的 `task_id` 向 `GET /api/v1/tasks/{task_id}` 查询状态，直至 `status == "SUCCESS"`，响应体中 `output.video_url` 即为生成视频直链。
+工程建议：
 
-> **注意**：`task_id` 有效期为 24 小时，且**禁止重复创建相同任务**，应通过轮询而非重试获取结果。
+- 轮询采用退避策略（如初始 3–5s，逐步放大间隔），并设置总超时；视频生成耗时通常在分钟级。
+- 素材使用公网可访问的 URL，避免内网地址或需要登录鉴权的链接。
+- 任务成功后立即下载或转存视频，不要长期依赖返回的临时地址。
+- 以 `task_id` 作为业务侧幂等键，避免重试造成重复计费。
 
 ## 限制和注意事项
 
-- **地域强一致性**：模型、Endpoint URL 与 API Key **必须属于同一地域**（如华北2（北京）），跨地域调用必然失败。各文档均反复强调此约束。
-- **域名迁移建议**：华北2（北京）与新加坡地域已启用业务空间专属域名（如 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com`），性能与稳定性优于旧域名 `dashscope.aliyuncs.com`，强烈建议迁移。
-- **输入文件要求**：
-  - 图片/视频/音频须为公网可访问的 HTTP/HTTPS URL；
-  - 本地文件需先调用临时存储接口获取 URL，且若使用 `oss://` 链接，请求头必须添加 `X-DashScope-OssResourceResolve: enable`（见 [VideoRetalk 视频生成 API参考](../../raw/model-api-reference/video-generation-api/portrait-animation-api-reference/videoretalk/videoretalk-api.md)）；
-  - 视频时长通常限制在 2–120 秒，分辨率边长 640–2048 像素。
-- **计费与限流**：部分模型（如 VideoRetalk）有明确 RPS 与并发任务数限制（如 RPS=1，同时处理中任务数=1），详见各模型资费文档。
-- **模型弃用提示**：万相2.1–2.6 系列已被万相2.7 取代，文档明确标注“推荐优先选用”新版；旧版仅用于兼容场景。
+- **必须异步调用**：视频生成不提供同步返回结果的调用方式，缺少异步请求头会直接报错。
+- **配额与并发**：各系列的限流（QPS、同时处理任务数）、免费额度与计费单位（按秒/按次/按分辨率）不同，需查子文档与控制台。
+- **输入校验**：图片/音频的格式、分辨率、宽高比、文件大小与时长均有约束，超限会在任务创建或执行阶段失败。
+- **结果时效**：任务记录与生成视频的下载链接均有有效期，过期后需重新生成。
+- **内容安全**：prompt 与输入素材会经过安全审核，命中策略时任务失败并返回相应错误码。
+
+> **注意**：本页的参数字段、轮询与时效说明属于视频生成 API 的通用模式，来源于对 [视频生成](../../raw/model-api-reference/video-generation-api.md) 所列各系列文档结构的归纳；索引文档本身未给出具体数值（如时长上限、链接有效期、限流阈值）。任何硬性数值请以对应系列子文档的最新版本为准。
 
 ## 来源文档
 
-- [HappyHorse](../../raw/model-api-reference/video-generation-api/happyhorse-api-reference.md)
-- [HappyHorse-文生视频API参考](../../raw/model-api-reference/video-generation-api/happyhorse-api-reference/happyhorse-text-to-video-api-reference.md)
-- [HappyHorse-图生视频-基于首帧API参考](../../raw/model-api-reference/video-generation-api/happyhorse-api-reference/happyhorse-image-to-video-api-reference.md)
-- [HappyHorse-参考生视频API参考](../../raw/model-api-reference/video-generation-api/happyhorse-api-reference/happyhorse-reference-to-video-api-reference.md)
-- [HappyHorse-视频编辑API参考](../../raw/model-api-reference/video-generation-api/happyhorse-api-reference/happyhorse-video-edit-api-reference.md)
-- [万相](../../raw/model-api-reference/video-generation-api/wan-api-reference.md)
-- [万相3.0-视频生成API参考](../../raw/model-api-reference/video-generation-api/wan-api-reference/wan3-video-generation-api-reference.md)
-- [万相2.7-图生视频API参考](../../raw/model-api-reference/video-generation-api/wan-api-reference/image-to-video-general-api-reference.md)
-- [万相2.7-文生视频API参考](../../raw/model-api-reference/video-generation-api/wan-api-reference/text-to-video-api-reference.md)
-- [万相2.7-参考生视频API参考](../../raw/model-api-reference/video-generation-api/wan-api-reference/wan-video-to-video-api-reference.md)
-- [万相2.7-视频编辑API参考](../../raw/model-api-reference/video-generation-api/wan-api-reference/wan-video-editing-api-reference.md)
-- [万相-早期视频模型（2.1-2.6）](../../raw/model-api-reference/video-generation-api/wan-api-reference/legacy-video-models.md)
-- [万相-图生视频-基于首帧API参考（2.1-2.6）](../../raw/_short/legacy-image-to-video-api-reference-8b02dd673da405f1.md)
-- [万相-文生视频API参考（2.1-2.6）](../../raw/_short/legacy-wan-text-to-video-api-reference-9b1be2a560b41925.md)
-- [万相-参考生视频API参考（2.6）](../../raw/_short/legacy-wan-reference-to-video-api-reference-e16a85c0479460c3.md)
-- [万相-图生视频-视频特效列表](../../raw/_short/wanx-video-effects-5b23bdd72b8e7944.md)
-- [万相-视频编辑API参考（2.1）](../../raw/model-api-reference/video-generation-api/wan-api-reference/legacy-video-models/legacy-wanx-vace-api-reference.md)
-- [万相-图生动作API参考](../../raw/model-api-reference/video-generation-api/wan-api-reference/wan-animate-move-api.md)
-- [万相-视频换人API参考](../../raw/model-api-reference/video-generation-api/wan-api-reference/wan-animate-mix-api.md)
-- [万相-首尾帧生视频API参考（2.2）](../../raw/_short/legacy-image-to-video-by-first-and-last-frame-ap-524bb66cfed1f5de.md)
-- [万相-数字人](../../raw/model-api-reference/video-generation-api/wan-api-reference/wan-s2v-overview.md)
-- [数字人wan2.2-s2v图像检测API参考](../../raw/model-api-reference/video-generation-api/wan-api-reference/wan-s2v-overview/wan-s2v-detect-api.md)
-- [数字人wan2.2-s2v视频生成API参考](../../raw/model-api-reference/video-generation-api/wan-api-reference/wan-s2v-overview/wan-s2v-api.md)
-- [视频口型替换-声动人像VideoRetalk](../../raw/model-api-reference/video-generation-api/portrait-animation-api-reference/videoretalk.md)
-- [VideoRetalk 视频生成 API参考](../../raw/model-api-reference/video-generation-api/portrait-animation-api-reference/videoretalk/videoretalk-api.md)
-- [视频风格重绘API参考](../../raw/model-api-reference/video-generation-api/portrait-animation-api-reference/video-style-transform-api-reference.md)
-- [爱诗](../../raw/model-api-reference/video-generation-api/pixverse-api-reference.md)
-- [爱诗-文生视频API参考](../../raw/model-api-reference/video-generation-api/pixverse-api-reference/pixverse-text-to-video-api-reference.md)
-- [爱诗-图生视频-基于首帧API参考](../../raw/model-api-reference/video-generation-api/pixverse-api-reference/pixverse-image-to-video-api-reference.md)
-- [爱诗-图生视频-基于首尾帧API参考](../../raw/model-api-reference/video-generation-api/pixverse-api-reference/pixverse-keyframe-to-video-api-reference.md)
-- [爱诗-参考生视频API参考](../../raw/model-api-reference/video-generation-api/pixverse-api-reference/pixverse-reference-to-video-api-reference.md)
-- [爱诗-视频对口型API参考](../../raw/model-api-reference/video-generation-api/pixverse-api-reference/pixverse-lipsync-api-reference.md)
-- [爱诗-视频动作模仿API参考](../../raw/model-api-reference/video-generation-api/pixverse-api-reference/pixverse-motioncontrol-api-reference.md)
-- [爱诗-视频超清API参考](../../raw/model-api-reference/video-generation-api/pixverse-api-reference/pixverse-upscale-api-reference.md)
-- [可灵](../../raw/model-api-reference/video-generation-api/kling-api-reference.md)
-- [可灵-视频生成API文档](../../raw/model-api-reference/video-generation-api/kling-api-reference/kling-video-generation-api-reference.md)
-- [可灵-官方主体与音色库](../../raw/model-api-reference/video-generation-api/kling-api-reference/kling-object-ids.md)
-- [Vidu](../../raw/model-api-reference/video-generation-api/vidu-api-reference.md)
-- [Vidu-文生视频API参考](../../raw/model-api-reference/video-generation-api/vidu-api-reference/vidu-text-to-video-api-reference.md)
-- [Vidu-图生视频-基于首帧API参考](../../raw/model-api-reference/video-generation-api/vidu-api-reference/vidu-image-to-video-api-reference.md)
-- [Vidu-参考生视频 API 参考](../../raw/model-api-reference/video-generation-api/vidu-api-reference/vidu-reference-to-video-api-reference.md)
-- [MiniMax](../../raw/model-api-reference/video-generation-api/minimax-video-api-reference.md)
-- [MiniMax-视频生成API文档](../../raw/model-api-reference/video-generation-api/minimax-video-api-reference/minimax-video-generation-api-reference.md)
-- [人像驱动](../../raw/model-api-reference/video-generation-api/portrait-animation-api-reference.md)
-- [Vidu-图生视频-基于首尾帧API参考](../../raw/model-api-reference/video-generation-api/vidu-api-reference/vidu-keyframe-to-video-api-reference.md)
+- [视频生成](../../raw/model-api-reference/video-generation-api.md)
 
 

@@ -1,36 +1,59 @@
 # get started with models
 
-本文档面向开发者，介绍如何快速接入和调用百炼平台提供的大模型服务。你将了解当前支持的主流模型、关键请求参数、标准调用方式，以及生产环境需关注的限制与注意事项。所有内容均基于最新稳定版 API 和控制台能力。
+本页是百炼平台「开始使用」文档集的入口索引，面向首次接入模型服务的开发者。原始文档本身是一份目录，汇总了模型服务概览、模型选择、错误码、限流、地域范围等子文档的入口，具体的接口参数与模型规格需进入对应子文档查阅。建议按「了解服务 → 选择模型 → 确认地域与限流 → 调用与排错」的顺序阅读 [开始使用](../../raw/model-user-guide/get-started-with-models.md)。
+
+## 文档集覆盖范围
+
+[开始使用](../../raw/model-user-guide/get-started-with-models.md) 中列出的子文档及其用途如下：
+
+| 子文档 | 用途 | 何时阅读 |
+| --- | --- | --- |
+| 模型服务概览（`what-is-model-studio.md`） | 了解百炼模型服务的定位与整体能力 | 接入前 |
+| 选择模型（`models.md`） | 按任务类型、能力、成本筛选模型 | 选型阶段 |
+| 模型列表（`model-studio-model-list.md`） | 查询可用模型名称、版本与规格 | 确定 `model` 取值时 |
+| qwen4-max（`qwen4-max.md`） | 单个旗舰模型的专项说明 | 使用 qwen4-max 时 |
+| 限流（`rate-limit.md`） | 了解调用频次与配额约束 | 容量规划、压测前 |
+| 地域和服务部署范围（`regions.md`） | 确认模型在哪些地域可用 | 选择 endpoint 时 |
+| 错误码（`error-code-start.md`） | 定位调用失败原因 | 联调与线上排错 |
 
 ## 支持的模型与功能
 
-百炼平台提供多类大语言模型（LLM）、多模态模型及推理优化版本，覆盖文本生成、代码补全、长上下文理解、图像理解等场景。当前主力模型包括 `qwen2.5-7b`、`qwen2.5-72b`、`qwen-vl-plus` 和 `qwen4-max`（详见 [qwen4-max](../../raw/model-user-guide/get-started-with-models/qwen4-max.md)）。完整模型列表可通过控制台或 [模型列表](../../raw/model-user-guide/get-started-with-models/model-studio-model-list.md) 页面实时查看。部分模型支持流式响应、[函数调用](../concepts/function-calling.md)（Function Calling）和自定义 system prompt。
+- 模型清单以「模型列表」子文档为准，其中包含各模型的名称、版本与能力说明；选型建议参见「选择模型」。
+- 目录中单独列出了 `qwen4-max` 条目，说明该模型有独立的能力与参数说明页，使用前应同时阅读该页与模型列表。
+- 模型可用性受地域约束，同一模型不一定在所有地域提供服务，需结合「地域和服务部署范围」确认。
 
-> **注意**：[选择模型](../../raw/model-user-guide/get-started-with-models/models.md) 文档中提及的 `qwen1.5-110b-chat` 已于 2024 年 Q3 下线，实际可用模型请以 [模型列表](../../raw/model-user-guide/get-started-with-models/model-studio-model-list.md) 为准。
+> **注意**：`qwen4-max` 被单列在目录中，与「模型列表」存在信息重叠。若两处描述的版本、上下文长度或计费口径不一致，应以模型列表和模型专项页的最新内容为准，目录页 [开始使用](../../raw/model-user-guide/get-started-with-models.md) 本身不承载规格数据。
 
-## 关键参数
+## 关键参数与前置准备
 
-调用模型 API 时，必需参数包括 `model`（模型 ID，如 `"qwen2.5-7b"`）、`input.messages`（消息数组，至少含一个 user 角色消息）。推荐设置 `parameters.temperature`（默认 0.8）和 `parameters.max_tokens`（默认 1024，最大 32768）。对于 `qwen4-max` 等高阶模型，需显式指定 `parameters.top_p` 和 `parameters.repetition_penalty` 以保障输出稳定性（参见 [qwen4-max](../../raw/model-user-guide/get-started-with-models/qwen4-max.md)）。
+入口文档不包含具体参数定义，以下为接入前需要确认的信息项及其来源：
 
-## 使用方式
+| 信息项 | 说明 | 查阅位置 |
+| --- | --- | --- |
+| `model` | 目标模型的准确名称/版本标识 | 模型列表、qwen4-max |
+| API Key | 调用凭证，需先在控制台创建 | 模型服务概览 |
+| 服务地址（endpoint / base_url） | 与所选地域绑定，跨地域不可混用 | 地域和服务部署范围 |
+| 调用配额 | QPS / Token 等维度的限流阈值 | 限流 |
+| 模型专属参数 | 上下文长度、思考模式、多模态输入等能力开关 | 对应模型专项页 |
 
-1. 在百炼控制台开通模型服务并获取 API Key；
-2. 构造 HTTPS POST 请求至 `https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation`（通用文本生成）或对应多模态端点；
-3. 设置 Header：`Authorization: Bearer <api_key>`，`Content-Type: application/json`；
-4. 发送 JSON payload，结构参考 [模型服务概览](../../raw/model-user-guide/get-started-with-models/what-is-model-studio.md) 中的示例。
+## 使用方式（推荐接入路径）
 
-SDK 调用（Python）示例：
-```python
-from dashscope import Generation
-Generation.call(model='qwen2.5-7b', messages=[{'role': 'user', 'content': '你好'}])
-```
+1. 阅读「模型服务概览」，确认服务形态与开通方式，创建 API Key。
+2. 通过「选择模型」按任务类型缩小范围，再到「模型列表」确定精确的 `model` 取值。
+3. 在「地域和服务部署范围」中确认该模型可用的地域，据此配置 endpoint。
+4. 在「限流」中核对配额，评估并发与重试策略，避免上线后触发限流。
+5. 发起首次调用；若返回异常，对照「错误码」定位是鉴权、参数、配额还是服务端问题。
+
+上述路径中的各节点均可从 [开始使用](../../raw/model-user-guide/get-started-with-models.md) 的目录跳转。
 
 ## 限制和注意事项
 
-- 免费调用量按账号每日重置，超出后需绑定付费方式（见 [限流](../../raw/model-user-guide/get-started-with-models/rate-limit.md)）；
-- 单次请求 `input.messages` 总 token 数上限为模型 context length 的 90%（例如 qwen2.5-72b 为 32k tokens，则建议 ≤28.8k）；
-- 错误响应统一遵循标准格式，常见错误码说明见 [错误码](../../raw/model-user-guide/get-started-with-models/error-code-start.md)；
-- 模型服务部署受地域约束，调用前请确认所选 endpoint 与 [地域和服务部署范围](../../raw/model-user-guide/get-started-with-models/regions.md) 一致，跨地域调用可能导致延迟升高或失败。
+- **地域限制**：模型部署范围与地域强相关，切换地域时需同步更换 endpoint 与凭证配置。
+- **限流约束**：调用受频次与配额限制，批量任务应实现退避重试；具体阈值以「限流」子文档为准。
+- **模型版本漂移**：模型名称可能指向快照版或最新版，生产环境建议锁定明确版本，避免行为随更新变化。
+- **文档时效性**：入口页仅维护目录结构，不保证子文档内容同步更新。
+
+> **注意**：本页内容基于目录型文档整理，未包含任何具体的参数默认值、价格或配额数字。所有数值型约束请回到 [开始使用](../../raw/model-user-guide/get-started-with-models.md) 所指向的子文档中核实，勿以本 Wiki 页作为实现依据。
 
 ## 来源文档
 

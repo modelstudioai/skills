@@ -179,3 +179,63 @@ description: >-
 
 - 文档持续更新，如遇矛盾以 `models/` > `raw/` > `wiki/` 的顺序为准
   （`models/` 直接拉自 console 网关，最新；`raw/` 是源站爬取；`wiki/` 是 LLM 合成可能滞后）
+
+## 本地自愈缓存（内容环）
+
+本 skill 支持**本地自愈缓存**：包内 wiki 没答上时，agent 用包内权威源（`models/`/`raw/`）本地编译补页，即时生效。
+这是双环里的**内容环**（只改知识产物、不改生成机制；机制进化在中心外环）。产物是**持久缓存**，
+**不修改包内 base wiki**。完整设计见 `docs/design/wiki-local-skill.md`。
+
+**三时刻正确性**：编译时脚本验真授予 verified → 会话首次 init 增量 lint 定 lintState → 读取时一次哈希比对兜会话中途更新、按 lintState 分流。
+缓存**不按版本作废**（键=源内容哈希）；skill 更新只换包，过期页被命中时由 agent 重读证据纠正。
+
+### 隐私边界（默认不采集用户 query）
+
+- **默认零外发**：缓存与 journal 只存 `~/.bailian/wiki-local/`，**不上传**。
+- **不主动采集 query**：不上传用户问题原文 / 会话片段。本地缓存保存的证据引文来自包内公开源（非用户内容），默认不上传。
+- **可选无内容元数据**（opt-out，可关）：仅 `failureType + pageKey + contractVersion + 假名计数`，无自由文本字段。
+  **pageKey 只允许包内 wiki slug 派生**（公共词表，不编码用户主题）；新主题 key 与 missing-entity 实体名**只进 Tier2**。
+- **可选逐案明示分享**（opt-in）：用户主动命令 + **预览完整 payload + 确认**才上传单条；不确认永留本地。
+- **企业可全关**：管理员可禁一切出站。反馈走私有鉴权端点，**绝不走公开仓库**。
+
+### 何时判定没答上、触发本地编译
+
+检索后（`models/` → `wiki/index.md` → 本地 `lookup` → `raw/`）自检：
+
+1. **拆需求**：所需事实 = 实体 × 属性 × 关系。
+2. **来源归因**：每条事实标 `skill`/`external`/`parametric`/`none` + 引用。
+3. **三态**：SATISFIED（全 skill grounding + **引用可定位**）直接答；DIRECT-ANSWERABLE（models/raw 已含）直接答、达判据则并编译回填；GAP 分类触发。
+   verdict 必查引用存在性，定位不到不能判 SATISFIED。
+4. **确定性编译判据**：所需事实 ≥2 条或跨 ≥2 源 → 编译；单字段直取 → 不编译。
+5. **gap 触发**：
+   | failureType | 包内有源？ | 动作 |
+   | --- | --- | --- |
+   | missing-attribute / needs-synthesis / stale-contradiction / ambiguous | 是 | 本地编译（补页/纠正页 + journal + index） |
+   | missing-entity | 否 | 不编译、禁编造；记无内容元数据；告知未覆盖 |
+   | needs-external（有证据） | — | 归档仅本机页，标 external，默认不分享 |
+   | needs-external（无证据）/ ungrounded | — | 只记 gap 信号 |
+6. **不触发**：超百炼范围；单字段已能直取；纯选型用 `profile`；同一 gap 本会话已编译。
+
+> 准则：所需事实能否全部溯源到包内权威源——能则直接答；不能且达编译判据则本地编译；不能且无源则记无内容信号并如实告知。
+
+### 缓存生命周期与命令序列
+
+- 本地页**只增不改 base**；base 有错**记 errata，不生成覆盖页**。
+- **持久缓存**（`~/.bailian/wiki-local/`，无版本键、无 spool）：页正文可 LRU 淘汰，元数据 + journal 永久；journal 带页快照 + `uploaded` 标记即发件箱。
+- 本地缓存发现走 `lookup`（脚本读最新磁盘），不读 index 快照；index.md 只是可再生视图。
+
+```
+会话首次：node scripts/local-wiki.mjs init   # 版本变才全量 lint
+每次查询：
+  1. 检索包内 models/index.md → wiki/index.md
+  2. node scripts/local-wiki.mjs lookup --topic "<主题>"   # 输出含 lintState；不足再 raw grep
+  3. 填 ledger.json（事实 source tag + citation）
+  4. node scripts/local-wiki.mjs verdict --ledger ledger.json
+  5. 分流：SATISFIED/单字段→直接答；DIRECT-ANSWERABLE 达判据→直接答+compile 回填；
+     needs-review/unverified→重读证据重编译；evicted→按元数据按需重编译；
+     GAP 达判据→合成补页→ node ... compile --pageKey --content --claims --sources（验真授予）→用补页答；
+     GAP 无源→ node ... record --failureType missing-entity →告知未覆盖
+  6. 可选 opt-in：node ... share --caseId（预览→确认→上传）
+```
+
+**已知边界**：引文存在但不支持论断（散文综合）脚本查不出，靠 agent 纠正时重读证据或分享交中心 judge。
