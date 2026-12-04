@@ -25,6 +25,19 @@ BAILIAN_PRE=1 BAILIAN_PRE_CONSOLE_GATEWAY=https://pre-bailian-cs.console.aliyun.
 
 控制面配置路径只能确认 CLI 选中了哪个环境。模型 API 继续从普通模型配置或环境变量解析 API Key，实际请求地址还取决于 CLI 构建、命令和域名。提交前按下节核对。[CLI 环境选择源码](https://github.com/modelstudioai/cli/blob/457544bf/packages/core/src/config/control-plane.ts#L96-L115)
 
+## 在预发使用 OAuth
+
+CLI 支持中国站北京和国际站新加坡的预发 OAuth。已有同站点、同地域的预发会话时，可先列出工作空间。首次登录先预演，确认本机 CLI 识别目标环境和网关。以北京为例，`pre-cn` 是本例使用的 profile 名。
+
+```bash
+BAILIAN_PRE=1 BAILIAN_PRE_CONSOLE_GATEWAY=https://pre-bailian-cs.console.aliyun.com \
+  bl auth login --oauth --config pre-cn --console-site domestic --console-region cn-beijing --dry-run --output json
+```
+
+查看 `environment` 是否为 `pre`、`plan.console_region` 和 `plan.console_gateway` 是否匹配目标，以及 `missing` 是否为空。缺网关时补同站点的 `BAILIAN_PRE_CONSOLE_GATEWAY`。若预演未返回预发环境或端点与目标不符，先核对当前 CLI 的版本与预发支持，再发起登录。新加坡将 profile、站点、地域、网关分别换为 `pre-sg`、`international`、`ap-southeast-1` 和 `https://pre-bailian-singapore-cs.alibabacloud.com`。浏览器打开该站点的常规阿里云登录域名是预期行为，换票和管理面请求走预发端点。[CLI 预发 OAuth 端点选择](https://github.com/modelstudioai/cli/blob/ae2c61fe/packages/commands/src/commands/auth/aliyun.ts#L146-L222)
+
+用户选择 OAuth 且预演符合预期后，沿用同一条命令，移去 `--dry-run --output json`，由本人在浏览器授权。再用相同的环境变量、profile、站点和地域运行上方的 `bl workspace list`，核对目标 `workspaceId`。预演验证路由，实际空间查询验证访问权限。OAuth 管理 Console 和 OpenAPI 身份；查训练参数等模型 API 时，另行核对[目标空间的模型 API Key](authentication.md#为训练配置模型-api-key)。
+
 ## 先确认本机的路由行为
 
 在同一个终端查看 `bl --version`，再用本次学生模型预演只读参数查询。下例的 `profile` 是本次配置名，`base_model` 是目标学生模型。
