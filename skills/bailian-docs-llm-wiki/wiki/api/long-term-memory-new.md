@@ -1,162 +1,252 @@
 # long term memory new
 
-长期记忆（记忆库）API 提供对话记忆的写入、检索、管理与用户画像抽取能力，帮助应用在多轮会话中持久化用户事实与技能信息。全部接口通过业务空间专属域名以 HTTPS + JSON 方式调用，支持同步/异步写入、语义检索及画像模板管理。本文汇总接入方式、核心接口参数与使用限制，完整接口目录见 [长期记忆API 参考](../../raw/application-api-reference/long-term-memory-new/long-term-memory-api-reference.md)。
+长期记忆（记忆库）是百炼平台提供的记忆存储与检索服务，通过 API 将对话或自定义内容抽取为结构化记忆节点，并支持基于语义的相似度检索和用户画像提取。本文档汇总了新版长期记忆 API 的核心接口、关键参数、使用方式及限制，供开发者快速集成参考。
+
+---
 
 ## 功能概览
 
-记忆节点分为两类：
+长期记忆 API 分为两大模块：
 
-- **事实记忆（observation）**：从对话中抽取的用户事实，如日程、偏好。
-- **技能记忆（skill）**：从工具调用消息中抽取的执行流程，含名称、描述、标签。
+- **记忆管理**：写入、检索、更新、删除记忆节点，支持事实记忆（`observation`）和技能记忆（`skill`）两种类型。
+- **用户画像**：定义画像模板（Schema），从对话中异步提取用户属性（如年龄、职业、偏好）。
 
-写入时抽取哪一类由 `project_id` 对应的记忆规则决定；传入 `profile_schema` 时额外抽取**用户画像**，画像通过独立接口读取。
+完整接口目录见 [长期记忆API 参考](../../raw/application-api-reference/long-term-memory-new/long-term-memory-api-reference.md)。
 
-| 分类 | 接口 | 方法与路径 |
-| --- | --- | --- |
-| 记忆管理 | AddMemory | POST `/add` |
-| | AddMemoryAsync | POST `/add-async` |
-| | GetEvent | GET `/events/{event_id}` |
-| | ListMemory | GET `/memory_nodes` |
-| | SearchMemory | POST `/memory_nodes/search` |
-| | GetMemoryNode | GET `/memory_nodes/{memory_node_id}` |
-| | GetSkillExport | GET `/skill/export/{memory_node_id}` |
-| | UpdateMemory | PATCH `/memory_nodes/{memory_node_id}` |
-| | DeleteMemory | DELETE `/memory_nodes/{memory_node_id}` |
-| 用户画像 | CreateProfileSchema | POST `/profile_schemas` |
-| | ListProfileSchemas | GET `/profile_schemas` |
-| | GetProfileSchema | GET `/profile_schemas/{profile_schema_id}` |
-| | UpdateProfileSchema | PATCH `/profile_schemas/{profile_schema_id}` |
-| | GetUserProfile | GET `/profile_schemas/{profile_schema_id}/user_profile` |
+### 记忆类型
 
-## 接入与鉴权
+| 类型 | `memory_type` 值 | 说明 |
+|------|------------------|------|
+| 事实记忆 | `observation` | 从对话中提取的用户事实信息 |
+| 技能记忆 | `skill` | 从工具调用消息中提取的可复用执行流程 |
 
-服务地址（详见 [概览](../../raw/application-api-reference/long-term-memory-new/api-overview.md)）：
+写入时抽取哪一类由 `project_id` 对应的记忆规则决定；传入 `profile_schema` 时额外触发用户画像抽取。
 
-```text
+---
+
+## 接入准备
+
+### 服务地址与认证
+
+所有接口使用业务空间专属域名：
+
+```
 https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/
 ```
 
-- `{WorkspaceId}` 为业务空间 ID（形如 `llm-xxxxxxxxxxxx`），在控制台「业务空间管理」页复制 API Host 获取。域名仅接受该业务空间所属的 API Key。
-- 请求头携带 `Authorization: Bearer $DASHSCOPE_API_KEY`；含请求体的接口需设置 `Content-Type: application/json`。
-- 仅支持 HTTPS；RAM 子账号需授权后调用。API Key 建议存环境变量、按应用拆分并定期轮转，参见 [认证](../../raw/application-api-reference/long-term-memory-new/api-overview/authentication.md)。
+- `{WorkspaceId}` 格式为 `llm-xxxxxxxxxxxx`，在控制台「业务空间管理」页面的 **API Host** 列获取。
+- 认证方式：请求 Header 添加 `Authorization: Bearer $DASHSCOPE_API_KEY`。
+- API Key 须属于同一业务空间，以 `sk-` 开头。
 
-Python SDK 使用 `agentscope-runtime` 包，通过环境变量指定服务地址（末尾不带 `/`）：
+详细鉴权流程见 [认证](../../raw/application-api-reference/long-term-memory-new/api-overview/authentication.md)。
+
+### Python SDK
+
+使用 `agentscope-runtime` 包，设置环境变量即可：
 
 ```bash
-export MEMORY_SERVICE_ENDPOINT="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory"
 export DASHSCOPE_API_KEY="sk-xxxxxxxxxxxxxxxx"
+export MEMORY_SERVICE_ENDPOINT="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory"
 ```
 
-## 写入记忆
+---
 
-### 同步 vs 异步
+## 核心接口
 
-- **AddMemory（`/add`）**：同步返回抽取结果（`memory_nodes`，含 `event`：ADD/UPDATE/DELETE）。适合 `efficient` 模式下实时性要求高的场景。
-- **AddMemoryAsync（`/add-async`）**：立即返回 `event_id`，通过 GetEvent 轮询状态（`PENDING`/`RUNNING`/`SUCCEEDED`/`FAILED`/`UNRECORDED`）。支持多项目并行抽取（`project_ids` 最多 5 个）、技能与画像抽取。**当前主推异步接口**。
+### 写入记忆
 
-> **注意**：[添加记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/add-memory.md) 明确指出同步接口在 `intelligent` 模式下可能超时，对实时性无强需求时应优先使用 [异步添加记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/add-memory-async.md)。
+| 接口 | 方法 | 路径 | 适用场景 |
+|------|------|------|----------|
+| AddMemory | POST | `/add` | 同步写入，响应直接返回抽取结果 |
+| AddMemoryAsync | POST | `/add-async` | 异步写入，返回 `event_id`，通过 GetEvent 轮询结果 |
 
-### 关键参数
+> **注意**：当前主推异步接口。同步接口在 `intelligent` 模式下可能超时，仅建议在 `efficient` 模式且对实时性要求高时使用。详见 [添加记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/add-memory.md) 和 [异步添加记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/add-memory-async.md)。
 
-| 参数 | 说明 |
-| --- | --- |
-| `messages` / `custom_content` | 二选一，至少传一个。`custom_content` 直接保存原文，不再抽取 |
-| `messages[].role` | `user` / `assistant` / `tool`；工具消息仅用于 skill 抽取，其他类型会过滤 |
-| `messages[].content` | 文本字符串或多模态数组（`text` / `image_url`），仅多模态项目解析图片 |
-| `messages[].tool_calls` | OpenAI 格式；`function.arguments` 必须是 JSON 字符串而非对象 |
-| `user_id` | 必填，记忆隔离维度 |
-| `memory_library_id` | 可选，不传使用默认记忆库 |
-| `project_id` / `project_ids` | 二级隔离；两者互斥，`project_ids` 不能与 `custom_content` 同传（仅异步接口支持 `project_ids`） |
-| `profile_schema` | 画像模板 ID，传入才触发画像抽取 |
-| `extract_mode` | `profile_only` 表示仅抽画像，须同时传 `profile_schema` 和 `messages` |
-| `skill_name` / `skill_description` / `skill_tags` | skill 项目 + `custom_content` 时三者必须同时传入（异步接口） |
-| `meta_data` | 自定义元信息 |
+#### 关键请求参数
 
-示例（cURL）：
+| 参数 | 必填 | 说明 |
+|------|------|------|
+| `user_id` | 是 | 子用户 ID，用于记忆隔离 |
+| `messages` | 二选一 | 对话消息列表，支持 `user`/`assistant`/`tool` 角色 |
+| `custom_content` | 二选一 | 自定义文本，传入后直接保存不再抽取 |
+| `memory_library_id` | 否 | 记忆库 ID，不传使用默认库 |
+| `project_id` | 否 | 项目 ID，二级隔离 |
+| `project_ids` | 否 | 多项目并行抽取（仅异步），最多 5 个，与 `project_id` 互斥 |
+| `profile_schema` | 否 | 画像模板 ID，传入后触发画像抽取 |
+| `extract_mode` | 否 | `profile_only` 表示仅抽取画像 |
+| `meta_data` | 否 | 自定义元信息（object） |
 
-```bash
-curl 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/add' \
-  --header "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "user_id": "user_001",
-    "messages": [
-      {"role": "user", "content": "每天上午11点提醒我点外卖。"},
-      {"role": "assistant", "content": "没问题。"}
-    ]
-  }'
+`messages` 支持多模态内容数组（`text` + `image_url`），但仅支持多模态能力的项目会解析图片。工具消息（`role: tool`）仅用于 skill 抽取。
+
+#### 异步任务状态
+
+通过 `GET /events/{event_id}` 查询，状态流转：
+
+```
+PENDING → RUNNING → SUCCEEDED / FAILED
 ```
 
-## 检索与管理
+`UNRECORDED` 表示未记录。任务成功后 `result` 数组包含抽取的记忆节点变更（ADD/UPDATE/DELETE）。
 
-**SearchMemory（`/memory_nodes/search`）** 基于对话消息做语义相似度检索，参数详见 [搜索记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/search-memory.md)：
+### 检索记忆
+
+**POST** `/memory_nodes/search`
+
+基于语义相似度检索，返回与查询最相关的记忆节点。
 
 | 参数 | 默认值 | 说明 |
-| --- | --- | --- |
-| `messages`、`user_id` | — | 必填 |
+|------|--------|------|
+| `messages` | — | 必填，查询对话 |
+| `user_id` | — | 必填 |
 | `top_k` | 10 | 最大召回数量 |
-| `min_score` | 0.3 | 分数阈值，**仅 `plan_version=pro` 时生效** |
-| `memory_types` | `["observation"]` | 可选 `observation`、`skill`；默认不检索技能记忆 |
-| `plan_version` | `pro` | `pro` / `lite`，不区分大小写，其他值报错 |
-| `project_id` / `project_ids` | — | 互斥 |
+| `min_score` | 0.3 | 最小分数阈值，仅 `pro` 计划生效 |
+| `memory_types` | `["observation"]` | 可选 `observation`、`skill` |
+| `plan_version` | `pro` | `pro` 开启 Rerank；`lite` 不开启 |
+| `project_id` / `project_ids` | — | 项目级过滤，二者互斥 |
 
-其余管理接口：
+响应中每个节点附带 `score` 字段表示相关性分数。
 
-- **ListMemory**：按 `user_id`（必填）分页列出节点，可按 `memory_library_id`、`project_id` 筛选；`page_num` 从 1 起，`page_size` 默认 10。
-- **GetMemoryNode**：查询单节点详情。`status` 为 `valid` 或 `delete`（软删除标记，历史仍可查询）。
-- **GetSkillExport**：导出 skill 节点，额外返回 `skill_name`、`skill_description`、`skill_tags`。
-- **UpdateMemory**：PATCH 更新 `custom_content`；`meta_data` 增量更新；skill 节点须同时传三个 skill 字段。
-- **DeleteMemory**：删除节点，操作不可逆。
+### 管理记忆
 
-> **注意**：[删除记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/delete-memory.md) 声明"删除后不可恢复"，而 [查询记忆节点](../../raw/application-api-reference/long-term-memory-new/fragments-overview/get-memory-node.md) 中 `status=delete` 被描述为"软删除标记，历史仍可查询"。两处表述存在差异，建议按不可恢复处理，删除前谨慎确认。
+| 操作 | 方法 | 路径 |
+|------|------|------|
+| 列出记忆 | GET | `/memory_nodes?user_id=...&page_num=1&page_size=10` |
+| 查询节点 | GET | `/memory_nodes/{memory_node_id}` |
+| 更新节点 | PATCH | `/memory_nodes/{memory_node_id}` |
+| 删除节点 | DELETE | `/memory_nodes/{memory_node_id}` |
+| 导出技能 | GET | `/skill/export/{memory_node_id}` |
 
-## 用户画像
+- 更新时 `meta_data` 为增量合并，未指定的键保持不变。
+- 删除操作不可逆（软删除标记 `status: delete`，历史仍可查询）。
+- skill 类型节点更新时必须同时传入 `skill_name`、`skill_description`、`skill_tags`。
 
-典型流程：CreateProfileSchema 定义字段 → AddMemory/AddMemoryAsync 传入 `profile_schema` 触发抽取 → GetUserProfile 读取属性值。
+### 用户画像
 
-- **创建模板**：`name`（≤32 字符）与 `attributes`（非空数组，每项含 `name`、可选 `description`）必填；`extract_scene` 可选 `efficient`（默认）/ `intelligent`；`plan_version` 可选 `pro` / `lite`。
-- **更新模板**：请求体至少含 `name`、`description`、`plan_version`、`extract_scene`、`attributes_operations` 之一。属性操作 `op` 支持 `add`（须传 `name`）、`update` / `delete`（须传 `attribute_id`）。修改 `plan_version` 只影响新写入的记忆。
-- **获取画像**：`user_id` 必填。画像提取是异步过程，首次查询可能为空，需按重试策略再次查询；若始终为空，确认写入时传入了相同的 `profile_schema`。
+完整流程：创建模板 → 写入对话时传入 `profile_schema` → 查询画像。
+
+| 接口 | 方法 | 路径 |
+|------|------|------|
+| CreateProfileSchema | POST | `/profile_schemas` |
+| ListProfileSchemas | GET | `/profile_schemas` |
+| GetProfileSchema | GET | `/profile_schemas/{id}` |
+| UpdateProfileSchema | PATCH | `/profile_schemas/{id}` |
+| GetUserProfile | GET | `/profile_schemas/{id}/user_profile?user_id=...` |
+
+创建模板时定义 `attributes` 数组（name + description），支持 `extract_scene` 选择 `efficient`（默认）或 `intelligent`。
+
+> **注意**：画像提取为异步过程，首次调用 GetUserProfile 可能返回空值，需按重试策略再次查询。若始终为空，请确认 AddMemory 时已传入相同的 `profile_schema`。
+
+---
 
 ## 计费版本（Pro / Lite）
 
-记忆库将于 **2026 年 8 月 20 日 10:00（北京时间）** 正式商业化计费。Add 与 Search 均区分版本：
+> **注意**：记忆库将于 **2026 年 8 月 20 日 10:00**（北京时间）正式商业化计费。
 
-- **Add**：版本对应不同质量的记忆抽取模型。
-- **Search**：`pro` 开启 Rerank 并支持 `min_score` 过滤；`lite` 不使用 `min_score`。
+| 维度 | Pro | Lite |
+|------|-----|------|
+| Add 抽取模型 | 高质量模型 | 轻量模型 |
+| Search Rerank | 开启 | 不开启 |
+| `min_score` 过滤 | 生效 | 不生效 |
 
-> **注意**：AddMemory / AddMemoryAsync 的请求参数表中未列出 `plan_version` 字段，写入侧的版本控制方式请以计费说明与控制台配置为准；Search 与画像模板接口则显式支持该参数。
+`plan_version` 不区分大小写，传入非法值会报错。画像模板也支持独立设置 `plan_version`，修改后仅影响新写入的记忆。
 
-## 错误处理与限流
+---
 
-失败响应包含 `code`、`message`、`request_id`，排障时请提供 `request_id`。重试策略（详见 [错误码](../../raw/application-api-reference/long-term-memory-new/api-overview/errors.md)）：
+## 使用限制
 
-| 状态码 | 含义 | 处理 |
-| --- | --- | --- |
-| 400 / 401 / 403 / 404 | 参数 / 鉴权 / 权限 / 资源错误 | 不重试，校对请求 |
-| 429 | 限流 | 1s/2s/4s 指数退避重试 |
-| 5xx | 服务内部错误 | 指数退避，最多 3 次 |
+| 维度 | 限制 |
+|------|------|
+| 全部接口总限流 | 3000 QPM（阿里云账号级） |
+| Add 接口 | 120 QPM |
+| Search 接口 | 300 QPM |
+| 异步 `project_ids` | 最多 5 个 |
+| 画像模板名称 | 最多 32 字符 |
+| 记忆失效 | 暂无自动过期机制 |
 
-限流为阿里云账号级别：
+如需扩容限流额度，请提交工单申请。
 
-| 范围 | 限额 |
-| --- | --- |
-| 全部接口合计 | 3000 QPM |
-| add 接口 | 120 QPM |
-| search 接口 | 300 QPM |
+---
 
-如需扩容，提交工单申请。
+## 错误处理
 
-## 限制与注意事项
+| HTTP 状态码 | 含义 | 建议 |
+|-------------|------|------|
+| 400 | 参数错误 | 校对请求体 |
+| 401 | 鉴权失败 | 检查 API Key |
+| 403 | 无权限/未开通 | 确认业务空间已开通记忆服务 |
+| 429 | 限流 | 指数退避重试（1s/2s/4s） |
+| 5xx | 服务错误 | 最多重试 3 次 |
 
-- 生成的记忆片段与用户画像**暂无失效日期**，需自行管理生命周期。
-- 多模态图片仅在支持多模态能力的项目中被解析，其他项目忽略图片内容。
-- 工具消息（`role=tool` 及 `tool_calls`）仅参与 skill 抽取。
-- `custom_content` 与 `messages` 抽取互斥：传入 `custom_content` 后不再基于对话抽取。
-- 业务空间专属域名与 API Key 必须属于同一业务空间，否则返回 403。
+每个响应均携带 `request_id`，排障时提供给技术支持可快速定位。详见 [错误码](../../raw/application-api-reference/long-term-memory-new/api-overview/errors.md)。
+
+---
+
+## 快速示例
+
+### 同步写入 + 检索（cURL）
+
+```bash
+# 写入
+curl -X POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/add' \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "user_id": "user_001",
+    "messages": [
+      {"role": "user", "content": "我每天早上9点需要喝水提醒"},
+      {"role": "assistant", "content": "好的，已记录"}
+    ]
+  }'
+
+# 检索
+curl -X POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/memory_nodes/search' \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "user_id": "user_001",
+    "messages": [{"role": "user", "content": "我有什么日常提醒？"}],
+    "top_k": 5,
+    "plan_version": "pro"
+  }'
+```
+
+### Python SDK 异步写入
+
+```python
+from agentscope_runtime.tools.modelstudio_memory import (
+    AddMemory, AddMemoryInput, Message,
+)
+import asyncio
+
+async def main():
+    add = AddMemory()
+    try:
+        await add.arun(AddMemoryInput(
+            user_id="user_001",
+            messages=[
+                Message(role="user", content="我喜欢简洁的技术文档"),
+                Message(role="assistant", content="收到"),
+            ]
+        ))
+    finally:
+        await add.close()
+
+asyncio.run(main())
+```
+
+---
+
+## 注意事项
+
+1. **协议**：仅支持 HTTPS，不支持 HTTP。
+2. **互斥参数**：`custom_content` 不能与 `project_ids` 同时传入；`project_id` 与 `project_ids` 互斥。
+3. **多模态**：图片解析仅在支持多模态能力的项目中生效，其他项目会忽略图片内容。
+4. **API Key 安全**：不要提交到代码仓库，建议按应用拆分并定期轮转。
+5. **分页**：列表接口 `page_num` 从 1 开始，默认 `page_size` 为 10。
 
 ## 来源文档
 
+- [长期记忆](../../raw/application-api-reference/long-term-memory-new.md) · [官网](https://help.aliyun.com/zh/model-studio/long-term-memory-new)
 - [长期记忆API 参考](../../raw/application-api-reference/long-term-memory-new/long-term-memory-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference)
 - [概览](../../raw/application-api-reference/long-term-memory-new/api-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/api-overview)
 - [认证](../../raw/application-api-reference/long-term-memory-new/api-overview/authentication.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/authentication)
@@ -164,11 +254,10 @@ curl 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/add'
 - [记忆管理](../../raw/application-api-reference/long-term-memory-new/fragments-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/fragments-overview)
 - [添加记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/add-memory.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/add-memory)
 - [异步添加记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/add-memory-async.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/add-memory-async)
-- [查询事件](../../raw/application-api-reference/long-term-memory-new/fragments-overview/get-event.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/get-event)
 - [列出记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/list-memory.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/list-memory)
-- [搜索记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/search-memory.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/search-memory)
 - [查询记忆节点](../../raw/application-api-reference/long-term-memory-new/fragments-overview/get-memory-node.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/get-memory-node)
-- [导出技能记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/get-skill-export.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/get-skill-export)
+- [查询事件](../../raw/application-api-reference/long-term-memory-new/fragments-overview/get-event.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/get-event)
+- [搜索记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/search-memory.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/search-memory)
 - [更新记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/update-memory.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/update-memory)
 - [删除记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/delete-memory.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/delete-memory)
 - [用户画像](../../raw/application-api-reference/long-term-memory-new/profiles-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/profiles-overview)
@@ -177,5 +266,7 @@ curl 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/add'
 - [获取画像模板](../../raw/application-api-reference/long-term-memory-new/profiles-overview/get-schema.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/get-schema)
 - [更新画像模板](../../raw/application-api-reference/long-term-memory-new/profiles-overview/update-schema.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/update-schema)
 - [获取用户画像](../../raw/application-api-reference/long-term-memory-new/profiles-overview/get-user-profile.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/get-user-profile)
+- [导出技能记忆](../../raw/application-api-reference/long-term-memory-new/fragments-overview/get-skill-export.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/get-skill-export)
+
 
 

@@ -1,143 +1,140 @@
-# RAG 检索增强生成
+# RAG 与知识检索增强
 
-RAG（Retrieval-Augmented Generation，检索增强生成）是一种将外部知识检索与大模型生成相结合的技术范式：先从知识库中召回与用户问题相关的文档片段，再将其作为上下文注入大模型，使回答基于私域事实而非仅依赖模型参数记忆。在百炼平台中，RAG 是构建知识问答、智能客服和领域 Agent 的核心能力，覆盖从文档导入、向量化、检索到生成的完整链路。
+RAG（Retrieval-Augmented Generation，检索增强生成）是百炼平台为模型推理补充私域知识的核心能力：先将文档解析、切分并向量化存入知识库，在用户提问时语义召回相关切片并注入上下文，由大模型基于召回内容生成回答。在百炼的 Agent 服务分层中，它属于「上下文」层的 Knowledge 模块（文档中已标注为「原 RAG」），与 Memory、Connector、ParseX 并列，按需挂载、独立计费。
 
-> **命名说明**：百炼平台已将 RAG 相关模块统一更名为 **Knowledge**。API 层面原 "RAG API" 现称 "Knowledge API"（部分路径仍保留 `rag-api`），Agent 上下文中原 "RAG" 模块现称 "Knowledge（原 RAG）"。开发时以最新文档为准。
-
----
-
-## 核心流程
+## 核心链路
 
 ```
-文档上传 → 解析 & 切片 → 向量化（Embedding）→ 存入知识库
-                                                    ↓
-用户 Query → 向量检索 → Rerank 精排 → Top-K 片段 → LLM 生成回答
+文档上传 → ParseX/内置解析 → 文本切分 → Embedding 向量化 → 向量存储
+                                                              ↓
+用户 query → 多知识库并行检索 → Rerank 精排 → topN 切片 → 注入 Prompt → LLM 生成
 ```
 
-1. **离线索引阶段**：将文档解析为结构化切片（Chunk），通过 Embedding 模型转为向量并写入知识库。
-2. **在线检索阶段**：用户发起查询后，系统将 query 向量化，在知识库中做语义检索，可选经 Rerank 模型二次精排，取 Top-K 结果拼入 Prompt 交由 LLM 生成最终回答。
+- **多知识库并行检索**：按各知识库的用户配置独立检索，再根据得分统一选取 topN 结果。
+- **适用场景**：问答系统、对话系统、文本摘要、知识图谱构建与推理、客户服务、智能搜索与推荐。
 
----
+## 在百炼平台的使用场景
 
-## 在百炼平台中的使用场景
+### 1. Agent 应用挂载知识库（零代码）
 
-### 1. 云端知识库 + 智能体应用（零代码 / 低代码）
+在控制台创建智能体应用后挂载知识库，平台在推理时自动注入召回内容。**新旧版路径不同，不要混用**：
 
-通过百炼控制台创建知识库并关联智能体，适用于网站 AI 助手、企业微信 / 钉钉 / 微信公众号客服等渠道集成。
+| 应用版本 | 挂载路径 |
+|---|---|
+| 新版智能体（Agent 2.0） | 创建知识库 → 创建并发布**知识检索服务** → 应用内关联检索服务 |
+| 旧版智能体 | 数据连接上传文件 → 创建标准版知识库 → 应用内直接添加知识库并设为「必定调用」 |
 
-- **新版智能体（Agent 2.0）**：需先创建并发布「知识检索服务」，再在应用中关联该服务。
-- **旧版智能体**：直接在应用配置中添加知识库，设置调用方式为「必定调用」。
-- 支持格式：pdf、docx、txt、md、pptx、xlsx 等，单文档最大 100 MB / 1000 页。
-- 解析耗时通常 1~6 分钟，完成后即可检索。
+Managed Agent / Flow Agent 均可挂载；工作流应用中「知识库」节点按实际执行路径计费。
 
-### 2. Knowledge API（编程式全流程管理）
+### 2. Knowledge API（原 RAG API）编程接入
 
-通过 Knowledge API（原 RAG API）以代码方式完成知识库全生命周期管理：
+通过 DashScope 网关的 HTTP REST 接口管理全生命周期，Base URL 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`，鉴权用 `Authorization: Bearer <API-Key>`。
 
-| 步骤 | 接口模块 | 说明 |
-|------|----------|------|
-| 创建知识库 | 知识库管理 | 初始化知识库实例 |
-| 导入数据 | 数据导入 / 文档管理 | 异步过程，需轮询同步任务状态 |
-| 管理切片 | 切片管理 | 可选，精细控制检索粒度 |
-| 检索与问答 | 知识检索与问答 | 传入 query，获取基于知识库的回答 |
-| Agent 绑定 | Agent 管理 | 将知识库挂载到 Agent 实现对话编排 |
+| 接口组 | 路径前缀 | 用途 |
+|---|---|---|
+| 知识库管理 | `/api/v1/indices/` | 建库、文档/切片 CRUD、检索 |
+| 数据导入 | `/api/v1/connector/dash/` | 类目、上传租约、文件注册 |
+| 知识问答 | `/api/v2/apps/knowledge/` | SSE 流式问答 |
+| Agent 管理 | `/api/v1/indices/rag/app/` | 检索/问答服务实例的创建与发布 |
 
-认证方式：所有请求携带 API Key 或 Access Token。注意知识库 → 文档 → 切片存在层级依赖，删除上层资源会级联影响下层数据。
+关键接口：
 
-### 3. 应用组件 OpenAPI（Retrieve 接口）
+- `POST /api/v1/indices/rag/index/create_v2`：一步建库 + 导入，返回 `pipelineId`（知识库 ID）与 `ingestionId`（任务 ID）。
+- `POST /api/v1/indices/knowledge/search`：跨库联合语义检索，需传 `agent_id` + `query`/`images`。
+- `POST /api/v2/apps/knowledge/chat`：知识问答，依次返回规划、工具调用、生成三阶段。
 
-产品代码 `bailian/2023-12-29` 提供的 Retrieve API 用于程序化检索知识库，采用阿里云 AccessKey ROA 签名认证，推荐通过官方 SDK 调用。
+> **注意**：`search` 与 `chat` 都要求先在控制台（或 Agent 管理 API）创建并发布服务拿到 `agent_id`。Agent 生命周期为 `create`(draft/beta) → `update` → `deploy` → `delete`；`agent_config` 只能改 beta 草稿，已发布版本需重新 update + deploy。场景分 `chat` 与 `search`，配置字段不同。
 
-- 接入点：`bailian.cn-beijing.aliyuncs.com`（华北2）/ `bailian.ap-southeast-1.aliyuncs.com`（新加坡）。
-- RAM 授权：需授予 `AliyunBailianDataFullAccess` 或 `AliyunBailianDataReadOnlyAccess`，并将 RAM 用户加入目标业务空间。
-- **注意**：此接口与 Spring AI Alibaba 框架使用的 DashScope Pipeline Retrieve 路径不同，请求语法不可混用。
+> **注意**：Knowledge API 与阿里云 OpenAPI（`bailian/2023-12-29`）是两套独立体系，凭证与签名方式不同。后者采用 ROA 签名，提供 `AddCategory`、`ApplyFileUploadLease`、`AddFile`、`DeleteIndexDocument` 等接口，推荐用官方 SDK。
 
-### 4. 框架集成（LlamaIndex / Spring AI Alibaba）
+### 3. 框架集成
 
-**LlamaIndex（Python）** 提供完整的 RAG 组件链：
+| 框架 | 组件 | 作用 |
+|---|---|---|
+| LlamaIndex (Python 3.9–3.12) | `DashScopeParse` | 云端文档智能解析 |
+| | `DashScopeJsonNodeParser` | 解析结果切分 |
+| | `DashScopeEmbedding` | 文本向量化 |
+| | `DashScopeCloudIndex` / `DashScopeCloudRetriever` | 云端知识库构建与检索 |
+| | `DashScopeRerank` | 召回结果重排 |
+| Spring AI Alibaba (JDK 17+) | 知识库检索组件 | Java 侧接入百炼知识库 |
 
-| 组件 | pip 包 | 职责 |
-|------|--------|------|
-| DashScopeParse | `llama-index-readers-dashscope` | 文档解析 |
-| DashScope JsonNodeParser | `llama-index-node-parser-dashscope` | 文档切分 |
-| DashScopeEmbedding | `llama-index-embeddings-dashscope` | 文本向量化 |
-| DashScopeRerank | `llama-index-postprocessor-dashscope-rerank` | 检索结果重排序 |
-| DashScopeCloudIndex | `llama-index-indices-managed-dashscope` | 云端知识库管理与检索 |
-| DashScope LLM | `llama-index-llms-dashscope` | 生成回答 |
+使用云端知识库组件需额外配置 `DASHSCOPE_WORKSPACE_ID`。
 
-环境要求：Python 3.9~3.12，配置 `DASHSCOPE_API_KEY`；使用云端知识库还需 `DASHSCOPE_WORKSPACE_ID`。
+### 4. 本地自建 RAG
 
-**Spring AI Alibaba（Java）** 同样支持调用百炼 Embedding、Rerank 和云端知识库检索能力，适合 Java 技术栈团队。
+Python + Gradio + 通义千问 API 的轻量方案：生成模型可选 `qwen-max` / `qwen-plus` / `qwen3.5-flash`；Embedding 可调百炼 API，也可换本地 ModelScope 模型（如 `iic/nlp_gte_sentence-embedding_chinese-large`）；非结构化数据默认使用 LlamaIndex 切分策略，可自定义 `prompt_template`。
 
-### 5. 本地 RAG 应用（数据不出域）
+### 5. 渠道落地
 
-基于 Python + Gradio + 通义千问 API 构建本地知识库，文档存储和检索均在本地完成，仅 LLM 推理调用云端。支持临时文件和持久化知识库两种模式，可选模型包括 qwen-max、qwen-plus、qwen3.5-flash。
-
-### 6. Agent 上下文中的 Knowledge 模块
-
-在 Agent 服务架构中，RAG / Knowledge 作为上下文四模块之一（Knowledge、Memory、Connector、ParseX），为 Agent 提供静态知识检索能力。各模块独立计费和管理，按需开通。Knowledge 侧重文档级事实检索，Memory 侧重跨会话动态状态留存，二者不可互相替代。
-
----
+网站悬浮助手、微信公众号、企业微信、钉钉机器人均遵循「创建并发布应用 → AppFlow 连接流接入渠道 → 挂载知识库补齐私域知识」的模式。钉钉场景可导入 AI 卡片模板展示引用文档来源。
 
 ## 关键参数与配置
 
-### Embedding 模型选型
+### 建库参数（`create_v2`）
 
-| 模型 | 默认维度 | 最大 Token | 特点 |
-|------|----------|-----------|------|
-| text-embedding-v3 | 1024 | 8,192 | CMTEB Retrieval 73.23，推荐首选 |
-| text-embedding-v4 | 1024 | 8,192 | Qwen3 系列，100+ 语种含编程语言 |
-| qwen3.7-text-embedding | 1024 | 128,000 | 长文档场景，201 种语言 |
-| text-embedding-v2 | 1536（固定） | 2,048 | 兼容旧项目 |
+| 参数 | 说明 |
+|---|---|
+| `name` | 知识库名称 |
+| `structureType` | `unstructured` / `structured` |
+| `sinkType` | 向量存储类型（如 ADB-PG，便于多应用集中管理向量数据） |
+| `sourceType` | 导入模式 |
+| `embeddingModelName` | 嵌入模型 |
+| `docIds` | 待导入文件 ID 列表 |
 
-- `dimensions` 参数可缩减输出维度（v3/v4/qwen3.7 支持），降低存储成本但可能损失精度。
-- Batch 异步接口价格为同步的 50%，适合大规模离线索引。
+更新接口可修改名称、描述、**重排序阈值**及 Wiki 配置。
 
-### Rerank 模型选型
+### 检索与生成参数
 
-| 模型 | 最大文档数 | 单条最大 Token | 说明 |
-|------|-----------|---------------|------|
-| qwen3-rerank | 500 | 4,000 | 推荐，100+ 语种 |
-| qwen3.7-text-rerank | 500 | 30,000 | 长文档精排，201 种语言 |
-| gte-rerank-v2 | 500 | 4,000 | 将于 2026-05-30 下线，建议迁移至 qwen3-rerank |
+| 参数 | 说明 |
+|---|---|
+| 召回片段数（topN） | 多库检索后按得分截取的数量 |
+| 相似度阈值 | 设为 `0` 时不做剔除 |
+| 重排序阈值 | 知识库级配置，控制 Rerank 后的过滤强度 |
+| 温度 / 最大回复长度 | 生成侧参数 |
+| 携带上下文轮数 | 设为 `1` 表示不参考历史对话 |
+| `stream` / `incremental_output` | 流式与增量输出；知识问答接口 `stream` 必须为 `true` |
 
-Rerank 对初次召回结果做二次精排，显著提升 Top-K 准确率，建议在 RAG 管线中默认启用。
+### 向量与排序模型选型
 
-### RAG 调优参数（本地应用 / 控制台可配）
+| 类别 | 代表模型 | 要点 |
+|---|---|---|
+| 文本向量（同步） | `qwen3.7-text-embedding`、`text-embedding-v4/v3` | 支持自定义 `dimensions`（默认 1024）；v2/v1 固定 1536 维 |
+| 文本向量（批处理） | `text-embedding-async-v2/v1` | 固定 1536 维；需 `X-DashScope-Async: enable`；结果仅保留 24 小时 |
+| 多模态向量 | `qwen3-vl-embedding`、`multimodal-embedding-v1` | 图文视频统一语义空间 |
+| Rerank | `qwen3-rerank`、`gte-rerank-v2`、`qwen3-vl-rerank` | 对召回候选二次精排 |
 
-| 参数 | 作用 | 调优方向 |
-|------|------|----------|
-| Temperature | 控制生成随机性 | 知识问答场景建议偏低（如 0.1~0.3），减少幻觉 |
-| Top-K | 检索返回片段数 | 增大可提升召回率，但会增加 Token 消耗和噪声 |
-| Chunk Size | 切片粒度 | 较小切片提升精确匹配，较大切片保留上下文完整性 |
-| Rerank 开关 | 是否启用精排 | 建议开启，尤其知识库规模较大时效果明显 |
+非对称检索任务建议区分 `parameters.text_type` 的 `query` 与 `document`；聚类等对称任务用默认值。
 
-### 凭证与环境变量
+> **注意**：同一 Embedding 模型在不同地域规格不一致（如 text-embedding-v3 北京支持 64~1024 维，新加坡仅 1024/768/512），跨地域迁移前核对目标地域模型表。
 
-| 变量 | 用途 |
-|------|------|
-| `DASHSCOPE_API_KEY` | 模型调用与 Knowledge API 认证 |
-| `DASHSCOPE_WORKSPACE_ID` | 云端知识库所属业务空间（形如 `llm-xxxxxxxx`） |
-| 阿里云 AccessKey | 应用组件 OpenAPI（Retrieve 等）签名认证 |
+## 数据导入流程
 
----
+三步上传：
 
-## 注意事项
+1. `applyFileUploadLease` → 获取 OSS 预签名 URL 和 `leaseId`
+2. `PUT` 文件二进制到该 URL
+3. `addFile` → 用 `leaseId` 注册到数据中心
 
-- **异步导入**：数据导入为异步过程，务必通过同步任务接口轮询状态，不要假设导入即时完成。
-- **限流**：Knowledge API 和应用组件 API 均设有请求频率限制，建议客户端实现重试与降级逻辑。
-- **命名迁移**：遇到 RAG / Knowledge 命名不一致时，以最新子文档为准，避免使用已废弃端点。
-- **模型下线**：gte-rerank 将于 2026-05
+也支持从已授权 OSS Bucket 批量导入（`addFilesFromAuthorizedOss`），需预先创建 `AliyunServiceRoleForBailian` 服务关联角色，Bucket 须同主账号、非归档存储类型。
+
+## 限制与常见坑
+
+- **切片长度** 10–6000 字符；新增切片要求目标文档状态为 `FINISH`；批量删除切片单次最多 10 个。
+- **文档配额**：单业务空间上限 10 万文档，超出需提工单扩容。
+- **文件格式**：pdf / doc / docx；PDF 后缀必须小写，否则报错 `140010`；上传接口 `MD5` 为必填。
+- **
 
 ## 关联主题页
 
 - [rag api](../api/rag-api.md)
-- [vector and sort](../api/vector-and-sort.md)
-- [frameworks](../api/frameworks.md)
 - [agent context](../guides/agent-context.md)
-- [application use cases](../guides/application-use-cases.md)
 - [application component api reference](../api/application-component-api-reference.md)
+- [frameworks](../api/frameworks.md)
+- [vector and sort](../api/vector-and-sort.md)
+- [application use cases](../guides/application-use-cases.md)
 - [use cases](../guides/use-cases.md)
 - [get started with agents](../guides/get-started-with-agents.md)
+- [agent billing](../guides/agent-billing.md)
+- [application support](../guides/application-support.md)
 
 
