@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/security/policy
+---
+
 # 安全策略
 
 安全策略面向有更高安全防护要求的客户，提供 7 项可按需启用的高级防护策略。本页统一展示各策略的启用状态与防护能力，并支持前往安全配置进行调整。

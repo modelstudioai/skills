@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-directing-query-travel-list-api-reference
+---
+
 # HappyOyster-Directing-查询Travel列表 API参考
 
 分页查询当前主账号名下的 Directing Travel，可按状态或关联 World 筛选。

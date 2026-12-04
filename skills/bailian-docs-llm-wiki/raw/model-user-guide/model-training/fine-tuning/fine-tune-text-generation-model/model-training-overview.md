@@ -1,10 +1,14 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-training-overview
+---
+
 # 模型调优简介
 
 当您在尝试如 Prompt 工程、插件调用等优化方法后，模型表现仍然不及预期时，请使用阿里云百炼的模型调优。模型调优作为改进模型表现的核心策略，可以很好地提升模型在特定行业/业务的表现，对齐人类偏好，降低输出延迟。模型调优包含模型微调（SFT）、继续预训练（CPT）、模型偏好训练（DPO）、强化学习（RL）和蒸馏训练（OPD）五种模型训练方式。
 
 > **重要**
 >
-> 本文档仅适用于华北2（北京）地域。
+> 本文档以华北2（北京）地域为准。新加坡地域目前支持 SFT 微调（高效训练与全参训练）；DPO、CPT、RL、OPD 训练方式、数据集挂载与模型压缩仅华北2（北京）地域可用。两地域支持的模型范围不同，详见[支持的模型](#adf01c4f4dqxd)。
 
 <a id="模型调优介绍"></a>
 
@@ -42,6 +46,14 @@
 
 <a id="sec-tabs"></a>
 
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
+
+<a id="sec-tabs-2"></a>
+
 <a id="文本生成"></a>
 
 <a id="文本生成-h4"></a>
@@ -65,6 +77,50 @@
 #### 视觉理解（千问VL）
 
 <table><thead><tr><th><p><strong>模型服务</strong></p></th><th><p><strong>模型代码</strong></p></th><th><p><strong>CPT全参训练</strong></p></th><th><p><strong>SFT全参训练</strong></p></th><th><p><strong>SFT高效训练</strong></p></th><th><p><strong>DPO全参训练</strong></p></th><th><p><strong>DPO高效训练</strong></p></th></tr></thead><tbody><tr><td><p>Qwen3-VL-8B-Instruct</p></td><td><p>qwen3-vl-8b-instruct</p></td><td><p>×</p></td><td><p>✓</p></td><td><p>✓</p></td><td><p>×</p></td><td><p>×</p></td></tr><tr><td><p>Qwen3-VL-8B-Thinking</p></td><td><p>qwen3-vl-8b-thinking</p></td><td><p>×</p></td><td><p>✓</p></td><td><p>✓</p></td><td><p>×</p></td><td><p>×</p></td></tr><tr><td><p>Qwen3-VL-4B-Instruct</p></td><td><p>qwen3-vl-4b-instruct</p></td><td><p>×</p></td><td><p>✓</p></td><td><p>✓</p></td><td><p>×</p></td><td><p>×</p></td></tr><tr><td colspan="7"></td></tr><tr><td><p>Qwen2.5-VL-72B-Instruct</p></td><td><p>qwen2.5-vl-72b-instruct</p></td><td><p>×</p></td><td><p>✓</p></td><td><p>✓</p></td><td><p>×</p></td><td><p>×</p></td></tr><tr><td><p>Qwen2.5-VL-32B-Instruct</p></td><td><p>qwen2.5-vl-32b-instruct</p></td><td><p>×</p></td><td><p>✓</p></td><td><p>✓</p></td><td><p>×</p></td><td><p>×</p></td></tr><tr><td><p>Qwen2.5-VL-7B-Instruct</p></td><td><p>qwen2.5-vl-7b-instruct</p></td><td><p>×</p></td><td><p>✓</p></td><td><p>✓</p></td><td><p>×</p></td><td><p>×</p></td></tr></tbody></table>
+
+<a id="新加坡"></a>
+
+<a id="新加坡-h4"></a>
+
+#### 新加坡
+
+新加坡地域当前支持 SFT 训练，覆盖文本生成、图像生成与视频生成模型；暂不支持 CPT 与 DPO 全参训练（Qwen3-14B 支持 DPO 高效训练）。
+
+<a id="sec-tabs-3"></a>
+
+<a id="文本生成-2"></a>
+
+<a id="文本生成-2-h4"></a>
+
+#### 文本生成
+
+| 模型名称 | 模型代码 | SFT全参训练 | SFT高效训练 |
+| --- | --- | --- | --- |
+| Qwen3.8-27B | qwen3.8-27b | ✓ | ✓ |
+| Qwen3.6-27B | qwen3.6-27b | ✓ | ✓ |
+| Qwen3.5-27B | qwen3.5-27b | ✓ | ✓ |
+| Qwen3-14B | qwen3-14b | × | ✓ |
+
+<a id="图像生成-千问"></a>
+
+<a id="图像生成-千问-h4"></a>
+
+#### 图像生成（千问）
+
+| 模型名称 | 模型代码 | SFT全参训练 | SFT高效训练 |
+| --- | --- | --- | --- |
+| Qwen-Image-2.0-Pro | qwen-image-2.0-pro | × | ✓ |
+| Qwen-Image-2.0 | qwen-image-2.0 | × | ✓ |
+
+<a id="视频生成-万相"></a>
+
+<a id="视频生成-万相-h4"></a>
+
+#### 视频生成（万相）
+
+| 模型名称 | 模型代码 | SFT全参训练 | SFT高效训练 |
+| --- | --- | --- | --- |
+| Wan2.7-I2V | wan2.7-i2v | × | ✓ |
 
 <a id="e2jzlvgnio120"></a>
 
@@ -103,7 +159,15 @@
 
 以下为预置模型的训练单价，自定义模型的训练单价与对应的预置模型单价相同。
 
-<a id="sec-tabs-2"></a>
+<a id="sec-tabs-4"></a>
+
+<a id="华北2-北京-2"></a>
+
+<a id="华北2-北京-2-h4"></a>
+
+#### 华北2（北京）
+
+<a id="sec-tabs-5"></a>
 
 <a id="千问vl"></a>
 
@@ -121,6 +185,48 @@
 
 <table><thead><tr><th><p><strong>模型服务</strong></p></th><th><p><strong>模型代码</strong></p></th><th><p><strong>价格</strong></p></th></tr></thead><tbody><tr><td><p>Qwen3.8-27B</p></td><td><p>qwen3.8-27b</p></td><td><p>¥0.05/千Token</p></td></tr><tr><td colspan="3"></td></tr><tr><td><p>Qwen3.7-Plus-2026-05-26</p></td><td><p>qwen3.7-plus-2026-05-26</p></td><td><p>¥0.35/千Token</p></td></tr><tr><td colspan="3"></td></tr><tr><td><p>Qwen3.6-27B</p></td><td><p>qwen3.6-27b</p></td><td><p>¥0.05/千Token</p></td></tr><tr><td><p>Qwen3.6-Flash-2026-04-16</p></td><td><p>qwen3.6-flash-2026-04-16</p></td><td><p>¥0.05/千Token</p></td></tr><tr><td><p>Qwen3.6-Plus-2026-04-02</p></td><td><p>qwen3.6-plus-2026-04-02</p></td><td><p>¥0.3/千Token</p></td></tr><tr><td colspan="3"></td></tr><tr><td><p>Qwen3.5-27B</p></td><td><p>qwen3.5-27b</p></td><td><p>¥0.05/千Token</p></td></tr><tr><td><p>Qwen3.5-9B</p></td><td><p>qwen3.5-9b</p></td><td><p>¥0.02/千Token</p></td></tr><tr><td><p>Qwen3.5-4B</p></td><td><p>qwen3.5-4b</p></td><td><p>¥0.015/千Token</p></td></tr><tr><td><p>Qwen3.5-Flash-2026-02-23</p></td><td><p>qwen3.5-flash-2026-02-23</p></td><td><p>¥0.05/千Token</p></td></tr><tr><td><p>Qwen3.5-Plus-2026-02-15</p></td><td><p>qwen3.5-plus-2026-02-15</p></td><td><p>¥0.3/千Token</p></td></tr><tr><td colspan="3"></td></tr><tr><td><p>Qwen3-32B</p></td><td><p>qwen3-32b</p></td><td><p>¥0.04/千Token</p></td></tr><tr><td><p>Qwen3-30B-A3B-Instruct-2507</p></td><td><p>qwen3-30b-a3b-instruct-2507</p></td><td><p>¥0.03/千Token</p></td></tr><tr><td><p>Qwen3-14B</p></td><td><p>qwen3-14b</p></td><td><p>¥0.03/千Token</p></td></tr><tr><td><p>Qwen3-8B</p></td><td><p>qwen3-8b</p></td><td><p>¥0.006/千Token</p></td></tr><tr><td><p>Qwen3-4B-Instruct-2507</p></td><td><p>qwen3-4b-instruct-2507</p></td><td><p>¥0.006/千Token</p></td></tr><tr><td><p>Qwen3-1.7B</p></td><td><p>qwen3-1.7b</p></td><td><p>¥0.0045/千Token</p></td></tr><tr><td><p>Qwen3-0.6B</p></td><td><p>qwen3-0.6b</p></td><td><p>¥0.003/千Token</p></td></tr><tr><td colspan="3"></td></tr><tr><td><p>Qwen2.5-72B-Instruct</p></td><td><p>qwen2.5-72b-instruct</p></td><td><p>¥0.15/千Token</p></td></tr><tr><td><p>Qwen2.5-32B-Instruct</p></td><td><p>qwen2.5-32b-instruct</p></td><td><p>¥0.03/千Token</p></td></tr><tr><td><p>Qwen2.5-14B-Instruct</p></td><td><p>qwen2.5-14b-instruct</p></td><td><p>¥0.03/千Token</p></td></tr><tr><td><p>Qwen2.5-7B-Instruct</p></td><td><p>qwen2.5-7b-instruct</p></td><td><p>¥0.006/千Token</p></td></tr><tr><td colspan="3"></td></tr><tr><td><p>千问-Plus-Character-2025-11-06</p></td><td><p>qwen-plus-character-2025-11-06</p></td><td><p>¥0.15/千Token</p></td></tr></tbody></table>
 
+<a id="新加坡-2"></a>
+
+<a id="新加坡-2-h4"></a>
+
+#### 新加坡
+
+<a id="sec-tabs-6"></a>
+
+<a id="千问-2"></a>
+
+<a id="千问-2-h4"></a>
+
+#### 千问
+
+| 模型服务 | 模型代码 | 价格 |
+| --- | --- | --- |
+| Qwen3.8-27B | qwen3.8-27b | ¥0.05/千Token |
+| Qwen3.6-27B | qwen3.6-27b | ¥0.05/千Token |
+| Qwen3.5-27B | qwen3.5-27b | ¥0.05/千Token |
+| Qwen3-14B | qwen3-14b | ¥0.03/千Token |
+
+<a id="图像生成-千问-2"></a>
+
+<a id="图像生成-千问-2-h4"></a>
+
+#### 图像生成（千问）
+
+| 模型服务 | 模型代码 | 价格 |
+| --- | --- | --- |
+| Qwen-Image-2.0-Pro | qwen-image-2.0-pro | ¥0.02/千Token |
+| Qwen-Image-2.0 | qwen-image-2.0 | ¥0.02/千Token |
+
+<a id="视频生成-万相-2"></a>
+
+<a id="视频生成-万相-2-h4"></a>
+
+#### 视频生成（万相）
+
+| 模型服务 | 模型代码 | 价格 |
+| --- | --- | --- |
+| Wan2.7-I2V | wan2.7-i2v | ¥2/千Token |
+
 <a id="accordion-点击此处查看更多千问-vl-模型使用限制"></a>
 
 点击此处查看更多千问 VL 模型使用限制
@@ -133,7 +239,7 @@
 
 ###### 输入文件限制
 
-<a id="sec-tabs-3"></a>
+<a id="sec-tabs-7"></a>
 
 <a id="图像限制"></a>
 
@@ -253,7 +359,7 @@
 
 计算图像与视频的Token
 
-<a id="sec-tabs-4"></a>
+<a id="sec-tabs-8"></a>
 
 <a id="图像"></a>
 

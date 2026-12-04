@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/sambert-ruby-sdk
+---
+
 # Sambert Ruby SDK
 
 使用 Ruby SDK 调用 Sambert，将文本合成为语音并保存为 MP3 文件。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-directing-resume-travel-api-reference
+---
+
 # HappyOyster-Directing-恢复Travel API参考
 
 恢复已暂停的 Directing Travel，使其重新进入运行状态。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-websocket-sdk-csharp
+---
+
 # Qwen-Audio-ASR-Streaming C# SDK
 
 其他模型 — [Qwen-Audio-ASR-Message C# SDK](qwen-asr-message-websocket-sdk-csharp-7aa85c2b1a5a929c.md)

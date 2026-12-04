@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan2-2-animate-move
+---
+
 # wan2.2-animate-move
 
 wan2.2-animate-move图生动作是一款角色动画生成模型，用户只需上传一张角色照片和一段参考表演视频，即可将视频中的表情和动作迁移到图片角色上，生成高保真的动画视频。

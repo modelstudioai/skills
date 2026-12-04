@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-pricing
+---
+
 # 模型调用价格
 
 模型调用默认 按量计费 ，涵盖各类模型的计费规则与价格。

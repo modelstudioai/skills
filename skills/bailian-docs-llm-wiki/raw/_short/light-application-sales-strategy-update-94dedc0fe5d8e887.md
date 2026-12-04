@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/light-application-sales-strategy-update
+---
+
 # 售卖策略更新
 
 -   [2025年3月11日更新-视频理解宣传视频新增公告](march-11-2025-update-video-analysis-understandin-9058712ca9ba991f.md)

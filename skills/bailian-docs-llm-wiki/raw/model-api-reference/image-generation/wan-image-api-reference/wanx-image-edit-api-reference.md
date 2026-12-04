@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wanx-image-edit-api-reference
+---
+
 # 万相-通用图像编辑API参考
 
 本文介绍万相-通用图像编辑模型的输入输出参数。

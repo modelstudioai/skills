@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-realtime-ruby-sdk
+---
+
 # Fun-ASR-Realtime Ruby SDK
 
 使用 Ruby SDK 调用 Fun-ASR-Realtime，识别 16 kHz、16 位、单声道裸 PCM 音频。

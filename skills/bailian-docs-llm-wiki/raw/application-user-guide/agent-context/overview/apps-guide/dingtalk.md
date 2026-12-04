@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/dingtalk
+---
+
 # 钉钉系列
 
 在钉钉 AI 应用服务市场获取 MCP 接入地址，连接钉钉文档、表格、AI 表格、待办、日历与机器人消息。

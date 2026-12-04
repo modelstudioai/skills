@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen3-8-livetranslate-flash-realtime
+---
+
 # qwen3.8-livetranslate-flash-realtime
 
 Qwen3.8-LiveTranslate-Flash-Realtime 是多语言实时音视频同传模型，支持音频和图像输入、文本和音频输出，可识别 60 种源语言，并支持 29 种语言的语音输出。

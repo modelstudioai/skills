@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/application-publishing-and-sharing
+---
+
 # 应用发布与分享
 
 -   [应用分享](application-publishing-and-sharing/share-an-application.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-acting-query-travel-status-api-reference
+---
+
 # HappyOyster-Acting-查询Travel状态 API参考
 
 查询 Acting Travel 生命周期、服务端推流状态、已发送文本指令和章节信息，也可同时上报客户端拉流或播放心跳。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/aoq-audio-features
+---
+
 # 音频常用功能介绍
 
 AOQ Client SDK 提供了完整的音频能力，覆盖音频采集、播放、编解码配置、扬声器管理、文件混音、外部音频流注入、音频帧数据回调等核心场景。本文档基于 Android（Java）、iOS（Objective-C）、Ohos（ArkTS）三个平台的公开 API，对音频常用功能进行统一介绍。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-getdatachannelcredential
+---
+
 # GetDataChannelCredential
 
 获取数据通道凭证。

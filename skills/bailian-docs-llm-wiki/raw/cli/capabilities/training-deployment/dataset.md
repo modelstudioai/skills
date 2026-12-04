@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/dataset
+---
+
 # 数据集管理
 
 阿里云百炼 CLI 数据集上传、校验与管理的命令速查。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-log
+---
+
 # 模型日志
 
 百炼平台默认记录审计日志，可开启推理日志记录完整 Prompt/Response，并支持将日志投递至日志服务（SLS）日志库；调用时可通过自定义请求头在审计日志中关联业务标识。

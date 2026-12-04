@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-queryasynctask
+---
+
 # QueryAsyncTask - 查询异步任务明细
 
 查询已提交异步任务执行明细。

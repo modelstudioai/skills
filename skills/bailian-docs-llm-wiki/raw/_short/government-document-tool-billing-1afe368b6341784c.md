@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/government-document-tool-billing
+---
+
 # 计费说明（政务公文配套工具）
 
 本文档是关于全妙-政务公文配套工具的计费文档，政务公文配套工具包含【智能审校】、【套红】、【政务公文库】。

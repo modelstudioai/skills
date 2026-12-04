@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/improve-asr-accuracy
+---
+
 # 提升识别准确率
 
 通过热词（即时热词、预编译热词）和上下文增强，改善人名、产品名、行业术语等词汇的语音识别效果。

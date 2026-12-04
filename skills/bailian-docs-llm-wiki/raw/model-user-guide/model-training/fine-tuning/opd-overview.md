@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/opd-overview
+---
+
 # OPD 蒸馏训练
 
 -   [OPD 蒸馏训练](opd-overview/opd-training-overview.md)

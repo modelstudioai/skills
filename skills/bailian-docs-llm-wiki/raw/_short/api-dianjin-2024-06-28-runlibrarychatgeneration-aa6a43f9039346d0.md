@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-runlibrarychatgeneration
+---
+
 # RunLibraryChatGeneration - 文档库会话生成
 
 文档库会话生成，用自然语言提问，检索文档库相关信息，总结回答。

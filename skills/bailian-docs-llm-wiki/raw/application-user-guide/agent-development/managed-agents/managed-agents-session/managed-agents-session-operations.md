@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-session-operations
+---
+
 # 管理会话
 
 会话创建后，可通过状态机、工具调用审批和中断机制控制执行流程，并在任务完成后归档或删除。
@@ -33,7 +37,7 @@
 >
 > 按状态驱动界面时，请以 `stop_reason` 而非仅 `idle` 判断可交互性：只有 `requires_action` 禁用普通消息、启用审批/中断；其余可交互 `idle`（`null` / `end_turn` / `retries_exhausted`）均放行新一轮消息。切勿把 `retries_exhausted` 当作永久禁聊。
 
-会话运行期间可通过 API 动态挂载、查询与卸载文件资源，详见[运行时挂载文件 API](https://help.aliyun.com/zh/model-studio/session-resource-create)。Git 仓库和记忆库只能在创建会话时绑定，不能运行时追加或单独卸载。
+会话运行期间可通过 API 动态挂载、查询与卸载文件资源，详见[运行时挂载文件 API](../../../../application-api-reference/managed-agents-api/session-api/session-resource-create.md)。Git 仓库和记忆库只能在创建会话时绑定，不能运行时追加或单独卸载。
 
 <a id="会话级配置"></a>
 
@@ -41,7 +45,7 @@
 
 ## 会话级配置
 
-会话运行期间可通过[更新 Session API](https://help.aliyun.com/zh/model-studio/session-update) 修改会话级智能体配置（`agent` patch：系统提示词、工具、MCP Server、技能）与会话级 MCP 请求头（`mcp_configs`）。修改只作用于本会话快照，不生成智能体新版本。
+会话运行期间可通过[更新 Session API](../../../../application-api-reference/managed-agents-api/session-api/session-update.md) 修改会话级智能体配置（`agent` patch：系统提示词、工具、MCP Server、技能）与会话级 MCP 请求头（`mcp_configs`）。修改只作用于本会话快照，不生成智能体新版本。
 
 `agent` patch 的子字段语义：省略保留已有覆盖；`null` 删除该字段覆盖并重新继承智能体源配置；空数组明确覆盖为空；空字符串（仅 `system`）明确使用空提示词。
 
@@ -78,7 +82,7 @@
 }
 ```
 
-`enable_snapshot` 控制是否开启；`snapshot_persistent_seconds` 为单份快照的保留时间，单位秒，`172800` 表示 2 天。完整字段见[创建 Session API](https://help.aliyun.com/zh/model-studio/session-create#h-sc-req)。
+`enable_snapshot` 控制是否开启；`snapshot_persistent_seconds` 为单份快照的保留时间，单位秒，`172800` 表示 2 天。完整字段见[创建 Session API](../../../../application-api-reference/managed-agents-api/session-api/session-create.md#h-sc-req)。
 
 <a id="快照生命周期与保留期刷新"></a>
 
@@ -149,7 +153,7 @@
 >
 > 归档或删除会话时，系统会触发该会话快照资源的释放。快照清理失败不会阻塞会话的归档或删除，资源实际释放可能存在短暂延迟。
 
-通过 API 归档会话，详见[归档 Session API](https://help.aliyun.com/zh/model-studio/session-archive)。
+通过 API 归档会话，详见[归档 Session API](../../../../application-api-reference/managed-agents-api/session-api/session-archive.md)。
 
 <a id="fig-code-group"></a>
 

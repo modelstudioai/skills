@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/official-application-lingque-ccai-voice-dialogue-robot
+---
+
 # 官方应用-伶鹊CCAI-语音对话机器人
 
 -   [产品概述](product-0verview-904083736bb27a58.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/omni-realtime-aoq-access
+---
+
 # Qwen-Omni-Realtime AOQ 接入
 
 Qwen-Omni-Realtime AOQ 接入

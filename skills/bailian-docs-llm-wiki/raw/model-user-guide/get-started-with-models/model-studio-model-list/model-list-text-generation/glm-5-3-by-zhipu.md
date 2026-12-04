@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/glm-5-3-by-zhipu
+---
+
 # ZHIPU/GLM-5.3
 
 智谱原厂直供的开源模型 GLM-5.3，支持 1M 上下文，适用于长程任务。

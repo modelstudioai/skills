@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/web-page-translation-jssdk
+---
+
 # 网页翻译JSSDK
 
 <a id="功能描述"></a>

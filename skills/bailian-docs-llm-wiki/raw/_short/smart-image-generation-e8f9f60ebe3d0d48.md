@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/smart-image-generation
+---
+
 # 智能配图
 
 <a id="功能概述"></a>

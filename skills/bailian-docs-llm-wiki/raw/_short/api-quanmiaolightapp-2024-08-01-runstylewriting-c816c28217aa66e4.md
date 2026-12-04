@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-runstylewriting
+---
+
 # RunStyleWriting
 
 传媒/零售文章风格与格式学习。
@@ -55,7 +59,7 @@ POST /{workspaceId}/quanmiao/lightapp/runStyleWriting HTTP/1.1
 
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
-| workspaceId | string | 是 | [业务空间 ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id) | llm-2setzb9xb8mx |
+| workspaceId | string | 是 | [业务空间 ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md) | llm-2setzb9xb8mx |
 
 <a id="请求参数"></a>
 

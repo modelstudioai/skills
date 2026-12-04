@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope
+---
+
 # OpenAI Chat接口兼容
 
 阿里云百炼的千问模型支持 OpenAI 兼容接口，您只需调整 API Key、BASE\_URL 和模型名称，即可将原有 OpenAI 代码迁移至阿里云百炼服务使用。

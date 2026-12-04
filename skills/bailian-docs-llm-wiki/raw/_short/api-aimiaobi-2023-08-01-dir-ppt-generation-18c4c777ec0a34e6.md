@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-ppt-generation
+---
+
 # PPT生成
 
 -   [ListEnterprisePptTemplates](api-aimiaobi-2023-08-01-listenterpriseppttemplat-0f6af38d590d2725.md)

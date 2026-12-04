@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kilo-cli
+---
+
 # Kilo CLI
 
 在 Kilo CLI 中使用阿里云百炼模型。
@@ -260,6 +264,18 @@
                 ]
               }
             },
+            "glm-5.4": {
+              "name": "GLM-5.4",
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              }
+            },
             "glm-5.3": {
               "name": "GLM-5.3",
               "modalities": {
@@ -487,6 +503,18 @@
             },
             "kimi-k2.5": {
               "name": "Kimi K2.5",
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              }
+            },
+            "glm-5.4": {
+              "name": "GLM-5.4",
               "modalities": {
                 "input": [
                   "text",

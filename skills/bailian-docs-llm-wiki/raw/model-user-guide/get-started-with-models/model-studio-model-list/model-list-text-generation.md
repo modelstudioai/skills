@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-list-text-generation
+---
+
 # 文本生成
 
 -   [qwen3.8-max](model-list-text-generation/qwen3-8-max.md)
@@ -47,6 +51,7 @@
 -   [kimi/kimi-k2.7-code-highspeed](../../../_short/kimi-k2-7-code-highspeed-119bd51d49404a34.md)
 -   [kimi-k2.6](model-list-text-generation/kimi-k2-6.md)
 -   [kimi-k2.5](model-list-text-generation/kimi-k2-5.md)
+-   [glm-5.4](model-list-text-generation/glm-5-4.md)
 -   [glm-5.3](model-list-text-generation/glm-5-3.md)
 -   [glm-5.2-fast-preview](model-list-text-generation/glm-5-2-fast.md)
 -   [glm-5.2](model-list-text-generation/glm-5-2.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/build-rag-application-based-on-local-retrieval
+---
+
 # 基于本地知识库构建RAG应用
 
 本文介绍如何基于本地知识库和云端大模型构建RAG（检索增强生成）应用，用于私域知识问答、客户支持等场景。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/miaosou-introduce-data-source-through-api
+---
+
 # 妙搜数据集管理通过API引入数据源
 
 本文档主要介绍妙搜数据集管理中通过API引入数据源。

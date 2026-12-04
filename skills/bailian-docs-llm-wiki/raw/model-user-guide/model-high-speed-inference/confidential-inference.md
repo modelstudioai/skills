@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/confidential-inference
+---
+
 # 机密推理
 
 百炼机密推理服务基于硬件机密计算技术，面向高安全等级场景，数据在传输、计算和存储过程中均处于加密状态，保障用户提示词在云端推理过程中的隐私与安全。

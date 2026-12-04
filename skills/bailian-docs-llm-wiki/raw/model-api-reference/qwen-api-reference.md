@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-api-reference
+---
+
 # 文本生成模型API参考
 
 百炼提供多种接口用于调用文本生成模型：

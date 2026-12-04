@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-automotive-service-insights-api-get-task
+---
+
 # GetTask - 查询汽车销售服务洞察任务状态和结果
 
 查询汽车销售服务洞察任务的状态和结果。

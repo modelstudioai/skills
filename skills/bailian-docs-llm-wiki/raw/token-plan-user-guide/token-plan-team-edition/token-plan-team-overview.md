@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-team-overview
+---
+
 # 团队版订阅与权益
 
 Token Plan 团队版的套餐权益、账号权限、坐席管理、升级续费和退订规则。
@@ -129,6 +133,7 @@ Token Plan 团队版的套餐权益、账号权限、坐席管理、升级续费
 
 | 模型 ID（Model ID） | 模型能力 |
 | --- | --- |
+| glm-5.4 | 推理模型、视觉理解、文本生成 |
 | glm-5.3 | 推理模型、文本生成 |
 | glm-5.2 | 推理模型、文本生成 |
 | glm-5.1 | 推理模型、文本生成 |

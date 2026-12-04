@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deepseek-ocr
+---
+
 # vanchin/deepseek-ocr
 
 DeepSeek-OCR以 “探索视觉 - 文本压缩边界” 为核心目标，从大语言模型（LLM）视角重新定义视觉编码器的功能定位，为文档识别、图像转文本等高频场景提供了兼顾精度与效率的全新解决方案。

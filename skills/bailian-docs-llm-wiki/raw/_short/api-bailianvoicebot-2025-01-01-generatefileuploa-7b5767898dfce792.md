@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-generatefileuploadparams
+---
+
 # GenerateFileUploadParams
 
 获取文件上传信息

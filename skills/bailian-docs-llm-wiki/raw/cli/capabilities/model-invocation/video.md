@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/video
+---
+
 # 视频生成与编辑
 
 阿里云百炼 CLI 视频生成、参考生视频与视频编辑的命令速查。

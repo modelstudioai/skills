@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/application-gallery
+---
+
 # 应用广场
 
 -   [官方应用-通义拍照解题辅导](application-gallery/edu-tutor.md)

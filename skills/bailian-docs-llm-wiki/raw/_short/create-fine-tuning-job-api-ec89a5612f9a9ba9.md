@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/create-fine-tuning-job-api
+---
+
 # 文本生成-创建调优任务
 
 创建一个文本生成的模型微调训练任务。数据集支持通过API上传数据集或OSS挂载。
@@ -8,7 +12,7 @@
 
 ## 适用范围
 
--   **适用地域**：本文描述的功能**仅在华北2（北京）地域**可用，且必须使用该地域的[API Key](https://bailian.console.aliyun.com/model/settings/api-key)。
+-   **适用地域**：本文描述的功能支持**华北2（北京）与新加坡地域**，且必须使用对应地域的[API Key](https://bailian.console.aliyun.com/model/settings/api-key)。新加坡地域支持的微调模型范围请参见[模型调优简介](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)。
 -   **开通账号权限**：若使用[阿里云子账号](../model-user-guide/security-and-compliance/permission-management-overview.md)（[RAM用户](https://help.aliyun.com/zh/ram/user-guide/overview-of-ram-users)），需要为子账号授予模型调用、训练和部署[权限](https://help.aliyun.com/zh/model-studio/use-workspace)。
 -   **配置环境变量**：已成功[获取 API Key](../model-api-reference/preparations/get-api-key.md)，并[配置到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。
 -   **准备工作**：已阅读[千问模型调优](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model.md)，了解支持微调的模型、微调步骤、数据格式以及计费说明。
@@ -29,6 +33,14 @@
 #### 华北2（北京）
 
 `POST https://dashscope.aliyuncs.com/api/v1/fine-tunes`
+
+<a id="新加坡"></a>
+
+<a id="新加坡-h4"></a>
+
+#### 新加坡
+
+`POST https://dashscope-intl.aliyuncs.com/api/v1/fine-tunes`
 
 > Windows CMD 请将`$DASHSCOPE_API_KEY`替换为`%DASHSCOPE_API_KEY%`，PowerShell请替换为 `$env:DASHSCOPE_API_KEY`
 

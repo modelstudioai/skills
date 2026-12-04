@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-large-model-for-speech-synthesis
+---
+
 # CosyVoice
 
 -   [客户端事件](../../../_short/cosyvoice-client-events-480a8821d2d60e18.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/voice-conversation-api-references
+---
+
 # Qwen-Audio-Realtime
 
 Qwen-Audio-Realtime 用于实时语音对话。模型支持文本和流式音频输入，可返回文本和音频。

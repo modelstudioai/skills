@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/use-llm-to-convert-document-to-video
+---
+
 # 借助大模型将文档转换为视频
 
 利用传统手段将文档内容转换为视频，比如根据文档内容录制一个视频，不仅需要投入大量的时间和精力，而且往往需要具备专业的视频编辑技能。使用大模型技术可以更加有效且智能化地解决上述问题。本实践方案旨在依托大语言模型（Large Language Models, LLMs）和多模态应用技术，向您展示如何将文档自动转换为视频，并提供配套的完整代码包，帮助您快速入门上手本实践教程。

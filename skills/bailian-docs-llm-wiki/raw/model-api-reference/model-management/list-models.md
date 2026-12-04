@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/list-models
+---
+
 # 查询模型列表
 
 查询百炼平台上可用的模型列表，支持按模型作者、模态类型、模型能力、部署模式等条件筛选，并获取模型的定价和上下文长度等信息。

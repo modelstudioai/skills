@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deepseek-v3-1-terminus-by-vanchin
+---
+
 # vanchin/deepseek-v3.1-terminus
 
 DeepSeek-V3.1-Terminus 是 DeepSeek-V3.1 的更新版本，旨在保持模型原有核心能力的同时，针对用户反馈的问题进行了修复和优化。该版本的模型结构与 DeepSeek-V3 保持一致，并在特定领域进行了显著增强。

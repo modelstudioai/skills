@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listcustomviewpoints
+---
+
 # ListCustomViewPoints - 获取自定义视角列表
 
 自定义视角列表。

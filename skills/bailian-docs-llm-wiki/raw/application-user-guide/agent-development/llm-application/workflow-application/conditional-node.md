@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/conditional-node
+---
+
 # 条件判断节点
 
 条件判断节点用于设置条件分支，当变量满足条件后，流程将选择相应的后续链路执行。

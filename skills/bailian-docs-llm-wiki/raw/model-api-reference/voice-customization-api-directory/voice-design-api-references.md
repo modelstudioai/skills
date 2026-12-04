@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/voice-design-api-references
+---
+
 # 音色设计 API 参考
 
 本文介绍声音设计的HTTP API接口详情，包括创建音色、查询音色列表、查询音色详情和删除音色四个操作。

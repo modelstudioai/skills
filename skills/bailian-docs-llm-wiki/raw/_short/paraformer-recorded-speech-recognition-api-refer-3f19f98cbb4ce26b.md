@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-api-reference
+---
+
 # Paraformer
 
 -   [HTTP API](paraformer-recorded-speech-recognition-restful-a-8b487acdee52d08d.md)

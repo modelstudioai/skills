@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/official-application-tongyi-translate
+---
+
 # 官方应用-通义多模态翻译
 
 -   [产品简介](../../../_short/official-application-tongyi-translate-overview-e3e195d3e7ef9e82.md)

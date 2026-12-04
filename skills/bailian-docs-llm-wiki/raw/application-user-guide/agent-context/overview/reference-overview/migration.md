@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/migration
+---
+
 # 数据连接迁移
 
 把阿里云百炼控制台中已有的旧版数据连接迁移到新版 Connector。

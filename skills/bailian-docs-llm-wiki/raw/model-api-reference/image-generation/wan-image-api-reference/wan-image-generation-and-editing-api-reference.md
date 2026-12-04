@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-image-generation-and-editing-api-reference
+---
+
 # 万相-图像生成与编辑2.7 API参考
 
 万相2.7图像生成与编辑模型支持文生图、文生组图、图生组图、图像编辑和多图参考生成。

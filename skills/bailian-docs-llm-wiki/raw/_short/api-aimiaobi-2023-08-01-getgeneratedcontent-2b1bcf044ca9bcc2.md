@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getgeneratedcontent
+---
+
 # GetGeneratedContent - 获取文档
 
 获取文档：用来查询妙笔中创作的文章历史。

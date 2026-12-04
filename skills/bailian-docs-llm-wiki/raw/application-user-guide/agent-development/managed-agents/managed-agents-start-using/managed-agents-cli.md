@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-cli
+---
+
 # 使用 CLI
 
 在终端用阿里云百炼 CLI 以基础设施即代码方式管理 Agent 与会话。

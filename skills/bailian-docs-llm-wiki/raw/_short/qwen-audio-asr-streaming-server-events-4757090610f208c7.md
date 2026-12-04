@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-server-events
+---
+
 # Qwen-Audio-ASR-Streaming服务端事件
 
 Qwen-Audio-ASR-Streaming 服务端事件参考，介绍任务启动、识别结果、任务完成和任务失败的字段及对应请求。

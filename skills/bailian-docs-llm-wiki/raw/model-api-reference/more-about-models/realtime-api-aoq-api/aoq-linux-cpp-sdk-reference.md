@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/aoq-linux-cpp-sdk-reference
+---
+
 # AOQ Client SDK Linux C++ API 参考
 
 本文介绍 AOQ Client SDK Linux 版的 C++ 接口、回调和数据类型。

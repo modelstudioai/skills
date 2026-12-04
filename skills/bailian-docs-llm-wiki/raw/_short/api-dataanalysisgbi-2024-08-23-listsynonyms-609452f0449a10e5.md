@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-listsynonyms
+---
+
 # ListSynonyms - 同义词列表
 
 获取当前指定业务空间下的同义词列表。

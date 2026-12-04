@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/data-connection
+---
+
 # 数据集
 
 数据集（原数据连接）是阿里云百炼 RAG 管理外部数据源的统一入口。通过创建数据集，应用可以安全地访问企业数据库、文档系统和对象存储中的数据，在对话中实时查询和引用这些数据。
@@ -1274,7 +1278,7 @@ enforce_gtid_consistency=ON
 
 1.  在导入数据页面，点击**前往授权**。
     
-2.  在弹出的对话框中，点击**确认授权**，系统将自动创建[OSS服务关联角色](https://help.aliyun.com/zh/model-studio/bailian-service-linked-role#2b75fc8a97g4c)，允许阿里云百炼访问OSS资源。
+2.  在弹出的对话框中，点击**确认授权**，系统将自动创建[OSS服务关联角色](../../../../application-api-reference/more/bailian-service-linked-role.md#2b75fc8a97g4c)，允许阿里云百炼访问OSS资源。
     
     > 通常秒级生效（高峰期可能延迟）。
     
@@ -1331,7 +1335,7 @@ enforce_gtid_consistency=ON
     
     1.  返回**导入数据**页面，点击**前往授权**。
         
-    2.  在弹出的对话框中，点击**确认授权**，系统将自动创建[OSS服务关联角色](https://help.aliyun.com/zh/model-studio/bailian-service-linked-role#2b75fc8a97g4c)（必要条件）。
+    2.  在弹出的对话框中，点击**确认授权**，系统将自动创建[OSS服务关联角色](../../../../application-api-reference/more/bailian-service-linked-role.md#2b75fc8a97g4c)（必要条件）。
         
         > 通常秒级生效（高峰期可能延迟）。
         

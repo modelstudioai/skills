@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/tencent-docs
+---
+
 # 腾讯文档
 
 通过腾讯文档的授权窗口连接腾讯文档，让智能体读取、创建和编辑你的在线文档。

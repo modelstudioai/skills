@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/minimax-m2-5
+---
+
 # MiniMax-M2.5
 
 MiniMax-M2.5是MiniMax推出的旗舰级开源大模型，经过数十万个真实复杂环境中的大规模强化学习训练，M2.5 在编程、工具调用和搜索、办公等生产力场景都达到或者刷新了行业的 SOTA。

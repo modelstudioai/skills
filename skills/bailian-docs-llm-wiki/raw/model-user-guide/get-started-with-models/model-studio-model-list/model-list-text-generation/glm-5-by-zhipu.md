@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/glm-5-by-zhipu
+---
+
 # ZHIPU/GLM-5
 
 智谱新一代旗舰基座,面向AgenticEngineering,实现从代码到工程的范式跃迁,擅长复杂系统工程与长程Agent任务。

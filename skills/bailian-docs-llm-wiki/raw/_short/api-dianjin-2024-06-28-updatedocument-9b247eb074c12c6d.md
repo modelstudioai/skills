@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-updatedocument
+---
+
 # UpdateDocument - 更新文档
 
 更新文档，用于更新文档的标题、元数据等信息。

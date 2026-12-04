@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kimi-k3-1-pro
+---
+
 # kimi-k3.1-pro
 
 Kimi-K3.1-Pro 是月之暗面（Moonshot AI）K3.1 系列的首款模型，也是迄今能力最强的 3T 级开放权重模型，为 Kimi K3 的大规模后训练版本，后训练算力大幅增加。支持 100 万 token 上下文窗口，原生具备视觉理解能力（文本、图片输入，文本输出），并通过跨数百个领域的大规模联合强化学习，在代码、3D 创作、金融研究与长程 Agent 任务上显著提升：Terminal-Bench 4.0 得分 65.7%；金融文档分析 OfficeQA Pro v2 取得 64.4 的当前最佳成绩；声明级幻觉率较 K3 从 23.4% 降至 8.3%，综合智能水平已接近全球领先的闭源模型。

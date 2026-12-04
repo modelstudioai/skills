@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/overview
+---
+
 # 记忆库概览
 
 阿里云百炼记忆库 — 为大模型提供跨会话长期记忆的 API 服务
@@ -17,4 +21,4 @@
 -   [记忆审计](observability/audit.md)：筛选变更事件并比较前后快照
 -   [集成方式](integration-overview.md)：Agent Harness 与插件两种集成路径
 -   [计费说明](../../agent-billing/billing-f23f20af1adb6c6b.md)：Pro/Lite 策略版本定价、免费额度与计费示例
--   [API 参考](https://help.aliyun.com/zh/model-studio/memory/api-overview)：全部接口的参数说明
+-   [API 参考](../../../application-api-reference/long-term-memory-new/api-overview.md)：全部接口的参数说明

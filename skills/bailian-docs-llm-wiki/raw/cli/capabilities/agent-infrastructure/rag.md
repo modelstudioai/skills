@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/rag
+---
+
 # Knowledge（原RAG）
 
 阿里云百炼 CLI 管理知识库、文档、分片与检索/问答服务的命令速查。

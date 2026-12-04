@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-websocket-sdk-android
+---
+
 # Qwen-Audio-ASR-Streaming Android SDK
 
 其他模型 — [Qwen-Audio-ASR-Message Android SDK](qwen-asr-message-websocket-sdk-android-b9e8e19722b5d570.md) · [Fun-ASR-Realtime Android SDK](fun-asr-realtime-websocket-sdk-android-263995507ca5b758.md)

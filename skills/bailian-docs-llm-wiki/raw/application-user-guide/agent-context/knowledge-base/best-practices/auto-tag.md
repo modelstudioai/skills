@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/auto-tag
+---
+
 # 文件自动打标：用大模型生成文档标签
 
 用知识问答服务基于文档全部切片自动抽取标签并写回，实现从导入到按标签检索的端到端自动打标
@@ -107,7 +111,7 @@
 标签过滤是仅召回目标文档的手段，因此需先为待打标文档添加一个唯一标签（如 `auto_tag_temp`）：
 
 -   **控制台**：进入 [**Agent → Knowledge → 知识管理**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)，对上一步创建的知识库点击**查看详情**进入文档列表，对目标文档点击 **更多 → 标签**，在标签管理弹窗中输入 `auto_tag_temp`，回车后确定
--   **API**：调用 [`batchUpdateFileTag`](https://help.aliyun.com/zh/model-studio/rag-api-batch-update-tag)，为该文档的 `tags` 写入 `["auto_tag_temp"]`
+-   **API**：调用 [`batchUpdateFileTag`](../../../../application-api-reference/rag-api/rag-api-data-import/rag-api-batch-update-tag.md)，为该文档的 `tags` 写入 `["auto_tag_temp"]`
 
 <a id="3-配置知识问答服务"></a>
 
@@ -172,7 +176,7 @@
 
 在配置页右侧**调试**面板输入打标指令（例如 `请为这篇文档抽取标签`），发送后确认模型输出的标签数组是否符合预期。
 
-批量打标多篇文档时，确认效果后点击**发布**获取服务 ID（`agent_id`），通过[知识问答 API](https://help.aliyun.com/zh/model-studio/knowledgechat) 发起打标请求（响应为 SSE 流式输出，解析方式见接口文档），再按下一步写回标签。批量场景下每篇文档的打标顺序见[注意事项](#h-autotag-notes)。
+批量打标多篇文档时，确认效果后点击**发布**获取服务 ID（`agent_id`），通过[知识问答 API](../../../../application-api-reference/rag-api/knowledge/knowledgechat.md) 发起打标请求（响应为 SSE 流式输出，解析方式见接口文档），再按下一步写回标签。批量场景下每篇文档的打标顺序见[注意事项](#h-autotag-notes)。
 
 <a id="6-标签写入及检索"></a>
 
@@ -180,7 +184,7 @@
 
 ### 6\. 标签写入及检索
 
-获得模型输出的标签数组后，调用 [`batchUpdateFileTag`](https://help.aliyun.com/zh/model-studio/rag-api-batch-update-tag) 写回文档（`OVERWRITE` 会覆盖第 2 步的临时唯一标签）：
+获得模型输出的标签数组后，调用 [`batchUpdateFileTag`](../../../../application-api-reference/rag-api/rag-api-data-import/rag-api-batch-update-tag.md) 写回文档（`OVERWRITE` 会覆盖第 2 步的临时唯一标签）：
 
 <a id="code-block-2"></a>
 
@@ -199,7 +203,7 @@ curl -X POST 'https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/connect
   }'
 ```
 
-`fileId` 通过 [`listFile`](https://help.aliyun.com/zh/model-studio/rag-api-list-file) 获取，也可在控制台文档列表中通过 **更多 → 标签** 手工写回。写回后，在知识检索或问答服务的**知识库配置 → 标签过滤**中选择对应标签，即可按标签精准召回。
+`fileId` 通过 [`listFile`](../../../../application-api-reference/rag-api/rag-api-data-import/rag-api-list-file.md) 获取，也可在控制台文档列表中通过 **更多 → 标签** 手工写回。写回后，在知识检索或问答服务的**知识库配置 → 标签过滤**中选择对应标签，即可按标签精准召回。
 
 <a id="音视频文件打标"></a>
 
@@ -288,7 +292,7 @@ curl -X POST 'https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/connect
 ["主题_阿里云AI十大技术进展", "类型_宣传片", "语言_中文", "关键词_阿里云", "关键词_大模型", "关键词_多模态", "关键词_智能体"]
 ```
 
-标签的写回与按标签检索与[标签写入及检索](#h-autotag-writeback)相同：[`batchUpdateFileTag`](https://help.aliyun.com/zh/model-studio/rag-api-batch-update-tag) 按 `fileId` 操作，不区分文件类型；标签过滤在文档搜索与音视频搜索类知识库上均可用。
+标签的写回与按标签检索与[标签写入及检索](#h-autotag-writeback)相同：[`batchUpdateFileTag`](../../../../application-api-reference/rag-api/rag-api-data-import/rag-api-batch-update-tag.md) 按 `fileId` 操作，不区分文件类型；标签过滤在文档搜索与音视频搜索类知识库上均可用。
 
 <a id="时长决定能否一次覆盖"></a>
 

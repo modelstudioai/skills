@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/hermes-agent
+---
+
 # Hermes Agent
 
 在 Hermes Agent 中使用阿里云百炼模型。

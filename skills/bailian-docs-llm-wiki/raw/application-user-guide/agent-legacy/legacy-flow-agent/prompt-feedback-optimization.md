@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/prompt-feedback-optimization
+---
+
 # 基于大模型输入输出样例的Prompt自动优化
 
 根据您提供的输入输出样例，Prompt反馈优化能够学习样例内的有效信息，自动生成符合您期望的Prompt。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-api-reference
+---
+
 # Fun-ASR
 
 -   [HTTP API](fun-asr-recorded-speech-recognition-http-api-0e04e08da4894bf2.md)

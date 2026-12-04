@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/opd-agentic-development-guide
+---
+
 # Agentic OPD 开发
 
 Agentic OPD 必须自定义 Rollout（自行控制生成过程，如多轮交互、传入 tools 参数产生结构化 tool\_call），Reward 可选。本文介绍不启用 Reward 与启用 Reward 两种模式的函数开发。

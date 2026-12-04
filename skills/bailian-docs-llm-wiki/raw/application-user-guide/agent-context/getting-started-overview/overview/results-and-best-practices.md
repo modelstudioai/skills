@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/results-and-best-practices
+---
+
 # 获取文档解析结果
 
 获取 Parse 的解析过程和结果。

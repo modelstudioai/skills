@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-production-line-qc
+---
+
 # 产线质检 · 视频看一遍逐件判定
 
 每个零件一张合格参照图加一段白话标准，qwen4-max 看视频逐件比对，输出固定格式质检判定。

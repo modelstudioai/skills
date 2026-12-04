@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/sandbox-best-practice-code-interpreter
+---
+
 # 使用 Code Interpreter Sandbox
 
 面向数据分析类 Agent 的最佳实践：把模型生成的分析逻辑放进隔离沙箱执行，固定脚本入口、结构化输出、依赖固化到模版，返回可解释、可下载、可审计的结果。

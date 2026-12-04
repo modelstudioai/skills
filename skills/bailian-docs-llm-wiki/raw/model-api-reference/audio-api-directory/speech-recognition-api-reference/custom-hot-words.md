@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/custom-hot-words
+---
+
 # 定制热词
 
 -   [HTTP API](custom-hot-words/vocabulary-http-api.md)

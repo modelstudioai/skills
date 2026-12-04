@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-directing-openapi-reference
+---
+
 # HappyOyster Directing Open API参考
 
 -   [创建World](../../../_short/happyoyster-directing-create-world-api-reference-6f3bdbbb6537960b.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/realtime-websocket-python-sdk-qwen-asr-realtime
+---
+
 # Qwen-ASR-Realtime Python SDK
 
 通过 WebSocket 使用 DashScope Python SDK 调用 Qwen-ASR-Realtime。

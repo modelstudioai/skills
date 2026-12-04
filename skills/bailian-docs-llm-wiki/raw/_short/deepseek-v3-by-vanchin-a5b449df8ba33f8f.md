@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deepseek-v3-by-vanchin
+---
+
 # vanchin/deepseek-v3
 
 DeepSeek-V3 由深度求索（DeepSeek）于 2024 年 12 月发布，是目前开源社区领先的混合专家（MoE）语言模型：总参数 671B，每个 token 仅激活 37B 参数。模型在 14.8 万亿高质量 tokens 上完成预训练，原生支持 128k 上下文。通过创新的无辅助损失负载均衡策略、多头潜在注意力（MLA）架构和 FP8 混合精度训练。

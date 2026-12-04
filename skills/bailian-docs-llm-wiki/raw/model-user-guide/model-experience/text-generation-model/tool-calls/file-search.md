@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/file-search
+---
+
 # 知识检索
 
 大模型无法回答私有领域问题。知识检索工具可从知识库中检索内容并提供给大模型，使其生成更准确、专业的回答。
@@ -16,7 +20,7 @@
         
     -   **API 创建**：通过阿里云百炼 SDK 调用 API 创建知识库。详细步骤请参考[知识库API指南](../../../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md)。
         
-        > 通过 API 创建知识库前，需先获取业务空间 ID（workspace\_id），获取方法请参考[获取APP ID和Workspace ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id#732535cfc959h)。仅支持两类知识库：文档搜索和数据查询；适用于基础文档问答，不支持图文并茂回复。
+        > 通过 API 创建知识库前，需先获取业务空间 ID（workspace\_id），获取方法请参考[获取APP ID和Workspace ID](../../../../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。仅支持两类知识库：文档搜索和数据查询；适用于基础文档问答，不支持图文并茂回复。
         
     
     知识库 ID 可在[百炼控制台](https://bailian.console.aliyun.com/rag/knowledge)的知识库详情页中查看。

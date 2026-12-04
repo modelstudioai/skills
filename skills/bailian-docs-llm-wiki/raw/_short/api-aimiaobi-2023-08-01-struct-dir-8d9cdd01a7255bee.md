@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-struct-dir
+---
+
 # 数据结构
 
 -   [GenerateTraceability](api-aimiaobi-2023-08-01-struct-generatetraceabil-619a2841f2a0d3b2.md)

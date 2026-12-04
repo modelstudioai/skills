@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-model-activation-usage-and-refund
+---
+
 # 万相系列模型开通与退订说明
 
 万相系列视频与图像生成模型需要单独开通。本文说明受影响模型、开通与退订的方法、调用时的余额要求，以及开通期间的余额预留与提现限制。

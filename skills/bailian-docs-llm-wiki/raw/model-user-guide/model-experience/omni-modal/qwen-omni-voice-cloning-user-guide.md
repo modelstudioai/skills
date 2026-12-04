@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-omni-voice-cloning-user-guide
+---
+
 # Omni 声音复刻用户指南
 
 使用参考音频创建 Omni 复刻音色，并在实时或非实时全模态调用中使用；包含完整示例、音频要求、配额和计费。

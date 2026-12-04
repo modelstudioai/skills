@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/text-to-image
+---
+
 # 文本生成图像
 
 通过文生图API，您可以基于文本描述创造出全新的图像。阿里云百炼提供万相（Wan）、千问（Qwen-Image）和z-image系列模型。

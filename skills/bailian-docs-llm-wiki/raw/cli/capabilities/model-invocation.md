@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/model-invocation
+---
+
 # 模型调用
 
 -   [文本对话与全模态](model-invocation/text-chat.md)

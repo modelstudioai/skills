@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deep-thinking
+---
+
 # 深度思考
 
 深度思考模型在生成回复前先进行推理，从而在逻辑推理、数学计算等复杂任务中提升准确性。本文介绍如何通过API调用 Qwen、DeepSeek 等深度思考模型。

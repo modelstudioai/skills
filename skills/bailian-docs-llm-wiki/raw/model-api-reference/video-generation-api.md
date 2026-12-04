@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/video-generation-api
+---
+
 # 视频生成
 
 -   [HappyHorse](video-generation-api/happyhorse-api-reference.md)

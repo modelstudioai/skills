@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/yunxiao
+---
+
 # 云效
 
 通过云效的授权确认窗口连接云效，让智能体读取 Codeup 代码库、分支、提交与合并请求。

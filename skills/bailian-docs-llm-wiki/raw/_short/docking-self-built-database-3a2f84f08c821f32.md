@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/docking-self-built-database
+---
+
 # 对接自建库
 
 通义深度搜索应用支持百炼知识库和用户自有知识库接入，本文档主要用于自有知识库接入规范的约束，用户可以参考如下接口规范进行知识库对接。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen3-8-omni-flash
+---
+
 # qwen3.8-omni-flash
 
 面向音视频理解和内容分析，支持文本、图片、音频、视频输入及文本输出。

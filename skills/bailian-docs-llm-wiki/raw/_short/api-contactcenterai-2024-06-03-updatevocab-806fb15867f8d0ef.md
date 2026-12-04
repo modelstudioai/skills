@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-contactcenterai-2024-06-03-updatevocab
+---
+
 # UpdateVocab - 修改热词
 
 根据词表的ID可以更新对应的词表信息，包括词表名称、词表描述信息、词表的词和权重。

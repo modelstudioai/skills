@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/process-output-node
+---
+
 # 流程输出节点
 
 流程输出节点用于在工作流执行过程中的任意位置输出指定的内容，非工作流执行完毕后的最终输出结果。

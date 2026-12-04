@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/ai-quan-miao-development-document
+---
+
 # 开发文档
 
 -   [API参考](amb-api-reference-d72979fde6306ecc.md)

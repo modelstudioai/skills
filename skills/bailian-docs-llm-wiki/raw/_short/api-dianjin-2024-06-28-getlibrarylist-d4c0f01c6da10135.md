@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getlibrarylist
+---
+
 # GetLibraryList - 获取文档库列表
 
 获取文档库列表，包含文档名称、描述、唯一标识等信息。

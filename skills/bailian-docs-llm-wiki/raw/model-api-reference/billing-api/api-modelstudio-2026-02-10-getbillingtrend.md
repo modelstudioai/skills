@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-modelstudio-2026-02-10-getbillingtrend
+---
+
 # GetBillingTrend
 
 查询指定时间范围内的账单趋势信息，支持按天或按月聚合，并按维度分组和筛选。

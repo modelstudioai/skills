@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/cli
+---
+
 # 使用 CLI
 
 在终端用阿里云百炼 CLI 直接检索与问答知识库。

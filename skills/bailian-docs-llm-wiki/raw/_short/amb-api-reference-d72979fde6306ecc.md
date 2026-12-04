@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/amb-api-reference
+---
+
 # API参考
 
 -   [API概览](api-aimiaobi-2023-08-01-overview-500da1a15e86ab2e.md)

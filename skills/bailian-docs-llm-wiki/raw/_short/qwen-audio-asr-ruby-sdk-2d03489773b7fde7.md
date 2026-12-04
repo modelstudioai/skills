@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-ruby-sdk
+---
+
 # Qwen-Audio-ASR Ruby SDK
 
 使用 Ruby SDK 调用 Qwen-Audio-ASR，转写本地录音并获取识别文本。

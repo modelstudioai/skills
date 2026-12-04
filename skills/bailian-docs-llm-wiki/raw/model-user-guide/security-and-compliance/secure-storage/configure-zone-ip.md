@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/configure-zone-ip
+---
+
 # 配置可用区IP
 
 本文档以公共云为例介绍如何配置可用区IP。

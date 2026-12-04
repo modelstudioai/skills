@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/limits
+---
+
 # 限流说明
 
 记忆库 API 的请求频率限制

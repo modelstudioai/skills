@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-anytrans-2025-07-07-getlongtexttranslatetask
+---
+
 # GetLongTextTranslateTask - 获取长文本翻译任务结果
 
 通义多模态翻译获取长文翻译结果

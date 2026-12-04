@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-list-speech-synthesis-other-models
+---
+
 # 其他模型
 
 -   [MiniMax/speech-2.8-hd](speech-2-8-hd-53f31ae07031b109.md)

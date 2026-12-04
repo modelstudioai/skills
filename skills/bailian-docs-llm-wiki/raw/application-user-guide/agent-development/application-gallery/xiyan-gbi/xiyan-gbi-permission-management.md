@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/xiyan-gbi-permission-management
+---
+
 # 析言权限管理
 
 本文档介绍了如何在析言GBI中进行权限管理，以控制用户对数据表、列与值的查询权限。

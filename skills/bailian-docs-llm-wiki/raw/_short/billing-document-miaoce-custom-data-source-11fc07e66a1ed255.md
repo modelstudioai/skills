@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/billing-document-miaoce-custom-data-source
+---
+
 # 计费说明（妙策-自定义数据源）
 
 本文档主要介绍妙策-自定义数据源接口的计费方式。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/best-practices-for-miaoce-api
+---
+
 # 妙策API最佳实践
 
 本文提供妙策链路 API的最佳示例，帮助您快速入门并开发您自己的业务应用。
@@ -10,7 +14,7 @@
 
 -   阿里云账号已开通产品；
 -   获得AgentKey、AccessKeyId、AcccessKeySecret：[获取 AccessKey 与 AgentKey](https://help.aliyun.com/zh/model-studio/get-accesskey-appid-and-agentkey)；
--   获取WorkSpaceId [获取Workspace ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id#732535cfc959h)；
+-   获取WorkSpaceId [获取Workspace ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)；
 -   引入妙笔SDK [注意获取最新SDK版本](https://api.aliyun.com/api-tools/sdk/AiMiaoBi?version=2023-08-01&language=java-async-tea&tab=primer-doc)；
 
 <a id="code-block"></a>

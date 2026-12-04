@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-best-practices
+---
+
 # 最佳实践
 
 -   [接入多模态备忘录Agent](../../../../_short/multimodal-memo-agent-243b387c1001b198.md)

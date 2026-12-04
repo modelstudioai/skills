@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getdialoglog
+---
+
 # GetDialogLog - 获取对话日志
 
 用于获取实时对话的记录及意图分析结果。

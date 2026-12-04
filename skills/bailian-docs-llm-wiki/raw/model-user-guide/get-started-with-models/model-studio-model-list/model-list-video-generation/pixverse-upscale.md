@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-upscale
+---
+
 # pixverse/pixverse-upscale
 
 Upscale 支持将不同分辨率的视频超分至 4K，提升画面清晰度与细节表现，适合高质量展示与二次分发。

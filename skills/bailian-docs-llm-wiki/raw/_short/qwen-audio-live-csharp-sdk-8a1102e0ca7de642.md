@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-csharp-sdk
+---
+
 # Qwen-Audio-Live C# SDK
 
 通过 WebSocket 建立全双工语音会话，接收回复字幕和音频。

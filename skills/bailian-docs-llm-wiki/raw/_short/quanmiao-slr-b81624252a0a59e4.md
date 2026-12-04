@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/quanmiao-slr
+---
+
 # 全妙服务关联角色
 
 本文介绍与全妙有关的服务关联角色有哪些以及如何删除这些角色。

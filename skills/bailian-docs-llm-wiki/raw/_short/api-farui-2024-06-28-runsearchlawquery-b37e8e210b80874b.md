@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-farui-2024-06-28-runsearchlawquery
+---
+
 # RunSearchLawQuery - 法规检索
 
 该接口用于检索用户描述的问题对应的相关法规。用户输入问题后，会调用大模型分析并检索对应的法规法条。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/aoq-linux-python-sdk-reference
+---
+
 # AOQ Client SDK Linux Python API 参考
 
 本文介绍 AOQ Client SDK Linux 版的 Python 接口、回调和数据类型。

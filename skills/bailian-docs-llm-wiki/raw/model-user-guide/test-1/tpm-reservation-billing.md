@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
+---
+
 # 吞吐预留计费
 
 本文介绍阿里云百炼平台吞吐预留的计费规则、价格、退费与容量换算规则。

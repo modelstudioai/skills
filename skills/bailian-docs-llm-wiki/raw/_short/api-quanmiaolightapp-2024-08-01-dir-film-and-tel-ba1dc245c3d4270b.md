@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-dir-film-and-television-media-intelligent-strip
+---
+
 # 影视传媒智能拆条
 
 -   [SubmitVideoDetectShotTask - 智能拆条-提交异步任务](api-quanmiaolightapp-2024-08-01-submitvideodetec-f3c972892b17d8bd.md)

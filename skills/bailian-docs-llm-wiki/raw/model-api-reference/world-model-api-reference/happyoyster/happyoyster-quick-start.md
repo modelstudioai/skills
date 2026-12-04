@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-quick-start
+---
+
 # 快速开始
 
 完成 HappyOyster 端到端接入：鉴权、服务端 Open API、客户端 SDK、Demo。

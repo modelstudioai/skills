@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-openapi-reference
+---
+
 # HappyOyster Adventure Open API参考
 
 -   [创建World](../../../_short/happyoyster-adventure-create-world-api-reference-b764ec539142394b.md)

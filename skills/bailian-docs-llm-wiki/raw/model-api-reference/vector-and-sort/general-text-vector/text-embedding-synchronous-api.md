@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-api
+---
+
 # 同步接口API详情
 
 通用文本向量模型可将文本数据转换为数值向量，用于语义搜索、推荐、聚类、分类等下游任务。

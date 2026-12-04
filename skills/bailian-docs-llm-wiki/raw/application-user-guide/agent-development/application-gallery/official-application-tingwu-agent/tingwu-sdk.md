@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-sdk
+---
+
 # SDK安装
 
 -   [服务端Java SDK](../../../../_short/tingwu-sdk-java-c4f0279b3fc2de4f.md)

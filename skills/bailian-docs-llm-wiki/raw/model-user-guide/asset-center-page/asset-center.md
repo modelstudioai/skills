@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/asset-center
+---
+
 # 资产中心
 
 资产中心是阿里云百炼为您提供的生成资产管理入口，开通后可统一管理模型生成的图片和视频，并提供筛选、收藏、删除、OSS 转存等功能。

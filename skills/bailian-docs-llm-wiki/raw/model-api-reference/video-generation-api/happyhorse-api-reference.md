@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyhorse-api-reference
+---
+
 # HappyHorse
 
 -   [HappyHorse-文生视频](happyhorse-api-reference/happyhorse-text-to-video-api-reference.md)

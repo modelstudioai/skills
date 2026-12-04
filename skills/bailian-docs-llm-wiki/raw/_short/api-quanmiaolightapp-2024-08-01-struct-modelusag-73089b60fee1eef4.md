@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-struct-modelusage
+---
+
 # ModelUsage
 
 | 名称 | 类型 | 描述 | 示例值 |

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-reading-basic-operation-class
+---
+
 # 妙读-基础操作类
 
 -   [GetDocInfo](api-aimiaobi-2023-08-01-getdocinfo-e63b147cceaff4cb.md)

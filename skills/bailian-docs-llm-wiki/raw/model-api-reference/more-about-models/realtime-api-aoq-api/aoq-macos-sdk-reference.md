@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/aoq-macos-sdk-reference
+---
+
 # AOQ Client SDK macOS API 参考
 
 本文介绍 AOQ Client SDK macOS 版的 Objective-C 接口、回调和数据类型，帮助您在 macOS 应用中接入实时音视频和数据消息能力。

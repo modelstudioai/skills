@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyhorse-video-edit-api-reference
+---
+
 # HappyHorse-视频编辑API参考
 
 HappyHorse 视频编辑模型支持输入视频与参考图，结合文本指令完成风格变换、局部替换等编辑任务。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/application-support
+---
+
 # 服务支持
 
 -   [常见问题](application-support/application-faq.md)

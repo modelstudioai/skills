@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/july-4-2024-official-application-of-lingque-ccai-dialogue-analysis-aio-online-announcement
+---
+
 # 2024年7月4日官方应用伶鹊CCAI-对话分析AIO上线通告
 
 本文档介绍伶鹊CCAI-对话分析AIO上线功能。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/realtime-api-overview
+---
+
 # Realtime API 概述
 
 了解 Realtime API 支持的模型、接入方式、鉴权流程及现有教程和 Demo。

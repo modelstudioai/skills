@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-harness-benefits
+---
+
 # Harness 权益
 
 Token Plan 个人版 Standard 与 Pro 套餐附赠 Harness 权益，覆盖 AgentStudio 工具的每月免费额度与后付费折扣，使用百炼 API Key 调用，不占用套餐 Credits。

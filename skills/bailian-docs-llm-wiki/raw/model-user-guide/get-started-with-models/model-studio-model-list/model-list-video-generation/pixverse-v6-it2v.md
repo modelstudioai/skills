@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-v6-it2v
+---
+
 # pixverse/pixverse-v6-it2v
 
 V6是PixVerse在26年3月底推出的新模型，it2v（图片生成视频）模型全球排名第二，it2v除了拥有t2v（文字生成视频）的提示词控制能力外，还能高度还原参考图片的色彩、饱和度、场景和人物特征，拥有更强的人物情绪、高速运动表现力。支持15秒长视频、音乐和视频直出、支持多种语言文字。在电商产品特写、广告宣传片、模拟c4d建模展示产品结构等场景下可一键直出。

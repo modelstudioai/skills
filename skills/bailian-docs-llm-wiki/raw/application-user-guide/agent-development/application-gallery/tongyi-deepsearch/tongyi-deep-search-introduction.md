@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tongyi-deep-search-introduction
+---
+
 # 通义深度搜索
 
 <a id="产品概述"></a>

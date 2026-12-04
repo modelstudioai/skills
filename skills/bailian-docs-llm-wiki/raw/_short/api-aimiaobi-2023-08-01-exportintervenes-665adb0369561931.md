@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-exportintervenes
+---
+
 # ExportIntervenes - 导出干预项内容
 
 导出所有干预内容。

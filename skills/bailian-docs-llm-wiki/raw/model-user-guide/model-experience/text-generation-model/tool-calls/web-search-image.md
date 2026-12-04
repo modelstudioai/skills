@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/web-search-image
+---
+
 # 文搜图
 
 文搜图工具使模型能够根据文本描述从互联网搜索相关图片，并基于图片内容进行描述和推理，适用于可视化问答、配图推荐等场景。

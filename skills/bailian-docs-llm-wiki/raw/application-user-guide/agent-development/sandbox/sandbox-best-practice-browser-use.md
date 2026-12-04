@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/sandbox-best-practice-browser-use
+---
+
 # 使用 Browser Use Sandbox
 
 面向网页自动化类 Agent 的最佳实践：基于浏览器镜像创建模版，通过 CDP 连接 Puppeteer、Playwright 或 BrowserUse，完成网页访问、交互、截图与结果归档。

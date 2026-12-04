@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kling-v3-video-generation
+---
+
 # kling/kling-v3-video-generation
 
 智能分镜可读懂剧本场景流转，自动调度机位和景别。原生多模态框架支持音画一致性。打破时长限制，多镜头故事创作更自由。

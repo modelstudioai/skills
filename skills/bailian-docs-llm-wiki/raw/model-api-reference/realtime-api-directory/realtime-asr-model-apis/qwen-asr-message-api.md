@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-message-api
+---
+
 # Qwen-Audio-ASR-Message
 
 -   [客户端事件](../../../_short/qwen-asr-message-client-events-1721a061cc8750e6.md)

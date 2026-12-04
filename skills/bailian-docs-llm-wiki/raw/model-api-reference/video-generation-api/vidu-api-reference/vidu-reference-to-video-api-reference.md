@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vidu-reference-to-video-api-reference
+---
+
 # Vidu-参考生视频 API 参考
 
 Vidu-参考生视频模型支持传入 参考图片 和 文本提示词 ，将图片中的主体角色融合到提示词描述的场景中，生成流畅的视频内容。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/agent-infrastructure
+---
+
 # Agent 基础设施
 
 -   [Managed Agent](agent-infrastructure/managed-agent.md)

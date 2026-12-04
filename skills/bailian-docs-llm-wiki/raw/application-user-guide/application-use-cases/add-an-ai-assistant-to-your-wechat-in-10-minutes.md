@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/add-an-ai-assistant-to-your-wechat-in-10-minutes
+---
+
 # 10分钟让微信公众号成为智能客服
 
 在阿里云上只需 10 分钟即可将您的微信公众号（订阅号）变成 AI 智能客服，以便全天候（7x24）回应客户咨询，提升用户体验、增强业务竞争力。

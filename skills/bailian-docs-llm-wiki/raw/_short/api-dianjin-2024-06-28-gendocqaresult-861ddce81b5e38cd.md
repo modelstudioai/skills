@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-gendocqaresult
+---
+
 # GenDocQaResult - 根据文档解析问答QA
 
 根据文档解析问答QA，可在API UpdateQaLibrary进行QA对的更新。

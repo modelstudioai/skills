@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-best-practice
+---
+
 # 接入其他模型
 
 > **说明**

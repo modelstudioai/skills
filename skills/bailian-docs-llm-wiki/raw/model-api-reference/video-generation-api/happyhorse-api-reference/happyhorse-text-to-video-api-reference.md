@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyhorse-text-to-video-api-reference
+---
+
 # HappyHorse-文生视频API参考
 
 HappyHorse文生视频模型，输入文本提示词生成物理真实、运动流畅的视频内容。

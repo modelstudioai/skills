@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/speech-02-hd
+---
+
 # MiniMax/speech-02-hd
 
 MiniMax 语音大模型能够根据上下文，智能预测文本的情绪、语调等信息，并生成超自然、高保真、个性化的语音。在社交、播客、有声书、新闻资讯、教育、数字人等多种场景中展现出强大的实力。

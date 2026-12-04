@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/reference-overview
+---
+
 # 参考
 
 迁移指引、配额限制与常见问题的入口。

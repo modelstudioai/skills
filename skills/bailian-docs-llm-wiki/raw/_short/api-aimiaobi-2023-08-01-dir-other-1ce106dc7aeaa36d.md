@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-other
+---
+
 # 其他
 
 -   [RunVideoScriptGenerate - AI生成视频剪辑脚本](api-aimiaobi-2023-08-01-runvideoscriptgenerate-3bc899c41f140c1f.md)

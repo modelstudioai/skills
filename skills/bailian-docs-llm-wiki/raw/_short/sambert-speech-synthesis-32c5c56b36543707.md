@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/sambert-speech-synthesis
+---
+
 # Sambert
 
 -   [客户端事件](sambert-client-events-5cb2642604d71e01.md)

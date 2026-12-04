@@ -1,15 +1,15 @@
 {
   "updatedAt": "2026-12-04",
-  "totalFamilies": 131,
-  "totalModels": 354,
+  "totalFamilies": 132,
+  "totalModels": 355,
   "profileCoverage": {
-    "full": 329,
-    "partial": 14,
-    "structured-only": 11,
+    "full": 342,
+    "partial": 6,
+    "structured-only": 7,
     "none": 0
   },
   "capabilityDistribution": {
-    "TG": 35,
+    "TG": 36,
     "IG": 18,
     "VG": 17,
     "ASR": 12,
@@ -32,9 +32,9 @@
     "qwen-domain-model": 26,
     "wan": 13,
     "mini-max": 4,
+    "zhipu-ai": 4,
     "pixverse": 4,
     "deepseek": 3,
-    "zhipu-ai": 3,
     "vidu": 3,
     "moonshot-ai": 2,
     "happyhorse": 2,
@@ -282,6 +282,24 @@
         "glm-5.3-prime"
       ],
       "maxContextWindow": 1000000
+    },
+    {
+      "slug": "glm-5.4",
+      "name": "GLM-5.4",
+      "primaryCapability": "TG",
+      "capabilities": [
+        "TG",
+        "Reasoning",
+        "VU"
+      ],
+      "providers": [
+        "zhipu-ai"
+      ],
+      "itemCount": 1,
+      "items": [
+        "glm-5.4"
+      ],
+      "maxContextWindow": 1048576
     },
     {
       "slug": "glm-fast",

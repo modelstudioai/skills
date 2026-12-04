@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/xiyan-update-announcement
+---
+
 # 析言GBI更新公告
 
 本文介绍了析言GBI的产品功能及其相应的文档变更记录。

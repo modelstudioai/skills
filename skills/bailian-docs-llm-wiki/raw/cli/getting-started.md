@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/getting-started
+---
+
 # 开始使用
 
 -   [概览](getting-started/overview.md)

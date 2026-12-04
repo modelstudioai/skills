@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-reference-3
+---
+
 # API参考
 
 -   [API概览](../../../../_short/api-dianjin-2024-06-28-overview-f10a51c692c81d9e.md)

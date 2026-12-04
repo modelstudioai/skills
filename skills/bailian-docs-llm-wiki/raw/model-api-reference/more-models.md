@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/more-models
+---
+
 # 更多模型
 
 -   [意图理解](more-models/intent-detect-capability.md)

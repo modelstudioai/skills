@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-brand-spokesperson
+---
+
 # 品牌虚拟代言人 · 一张形象图出 15 秒口播成片
 
 把品牌形象图交给 wan3.0-video，一次生成带原生人声、口型同步的 15 秒口播成片。

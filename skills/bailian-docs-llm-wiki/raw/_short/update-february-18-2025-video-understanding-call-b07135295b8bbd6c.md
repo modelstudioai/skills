@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/update-february-18-2025-video-understanding-call-price-reduction-announcement
+---
+
 # 2025年2月18日更新-视频理解调用降价公告
 
 <a id="生效时间"></a>

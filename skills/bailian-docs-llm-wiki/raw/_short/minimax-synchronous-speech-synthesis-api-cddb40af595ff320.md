@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/minimax-synchronous-speech-synthesis-api
+---
+
 # MiniMax HTTP API
 
 <a id="支持的模型"></a>

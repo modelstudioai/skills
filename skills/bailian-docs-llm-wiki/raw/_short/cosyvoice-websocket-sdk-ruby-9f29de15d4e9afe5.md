@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ruby
+---
+
 # CosyVoice Ruby SDK
 
 使用 Ruby SDK 调用 CosyVoice，将文本合成为语音并保存为 WAV 文件。

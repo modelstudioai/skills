@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag-optimization
+---
+
 # Knowledge（原RAG）效果优化
 
 如果您在使用阿里云百炼应用的 RAG 功能时遇到知识召回不完整或内容不准确的问题，可以参考本文的建议和示例以提升 RAG 效果。
@@ -39,7 +43,7 @@ RAG（Retrieval Augmented Generation）的效果由三个阶段决定：
 
 ### 运行基线测试
 
-使用问答服务的调试窗口或 [chat API](https://help.aliyun.com/zh/model-studio/knowledgechat) 完整运行一次评测集，记录每条用例的召回内容和回答结果。这份报告是后续所有优化的对照基准。
+使用问答服务的调试窗口或 [chat API](../../../../application-api-reference/rag-api/knowledge/knowledgechat.md) 完整运行一次评测集，记录每条用例的召回内容和回答结果。这份报告是后续所有优化的对照基准。
 
 <a id="第二步-诊断与改进"></a>
 
@@ -137,8 +141,8 @@ RAG（Retrieval Augmented Generation）的效果由三个阶段决定：
 **配置与使用**：
 
 1.  在[创建知识库](../data-connection-overview/rag-knowledge-base.md)的“索引设置”中开启 **Metadata 抽取**，单击 **设置** 配置 Meta 信息模板。最多可添加 5 个字段，取值方法包括常量、变量、大模型、正则和关键词搜索。知识库创建后无法再补配 Metadata 抽取，需要新建知识库并重新导入文档。
-2.  索引构建完成后，在文档列表中单击对应文档的 **Meta信息** 查看抽取结果。该入口仅用于查看，不能手工编辑元数据；也可以通过[查询文件详情](https://help.aliyun.com/zh/model-studio/rag-api-list-file-details) API 检查 `meta_extract_info`。
-3.  通过 API 调用应用时，在 `rag_options` 中同时指定 `pipeline_ids` 和 `metadata_filter`，例如 `metadata_filter: {"document_source": "meta_test"}`。不同字段之间为 AND 逻辑，同一字段的数组值之间为 OR 逻辑，详见[应用调用参数](https://help.aliyun.com/zh/model-studio/agent-and-workflow-application-api-reference)。
+2.  索引构建完成后，在文档列表中单击对应文档的 **Meta信息** 查看抽取结果。该入口仅用于查看，不能手工编辑元数据；也可以通过[查询文件详情](../../../../application-api-reference/rag-api/rag-api-documents/rag-api-list-file-details.md) API 检查 `meta_extract_info`。
+3.  通过 API 调用应用时，在 `rag_options` 中同时指定 `pipeline_ids` 和 `metadata_filter`，例如 `metadata_filter: {"document_source": "meta_test"}`。不同字段之间为 AND 逻辑，同一字段的数组值之间为 OR 逻辑，详见[应用调用参数](../../../../_short/agent-and-workflow-application-api-reference-ab48d043a951dcb2.md)。
 
 Metadata 抽取与 Metadata 过滤是两个步骤。仅生成 Meta 信息不代表查询时会自动应用过滤条件；“参与检索”和“参与模型回复”则分别控制字段和值是否随切片参与知识库检索、作为大模型回答的输入。
 

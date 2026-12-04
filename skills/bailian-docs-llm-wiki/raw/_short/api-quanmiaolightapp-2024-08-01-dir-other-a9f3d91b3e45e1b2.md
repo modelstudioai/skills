@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-dir-other
+---
+
 # 其他
 
 -   [GenerateBroadcastNews - 播报单（热榜）热点推荐](api-quanmiaolightapp-2024-08-01-generatebroadcas-c520c4e967994d1b.md)

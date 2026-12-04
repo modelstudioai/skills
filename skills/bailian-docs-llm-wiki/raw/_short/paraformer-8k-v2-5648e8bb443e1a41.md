@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-8k-v2
+---
+
 # paraformer-8k-v2
 
 Paraformer中文语音识别模型，模型结构升级，具有更好的识别效果,支持8kHz电话语音识别，仅支持中文热词。

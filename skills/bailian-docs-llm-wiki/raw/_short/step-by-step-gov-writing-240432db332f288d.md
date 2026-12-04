@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/step-by-step-gov-writing
+---
+
 # 分步式撰写政务稿（精准控制章节内容）
 
 |  |  |

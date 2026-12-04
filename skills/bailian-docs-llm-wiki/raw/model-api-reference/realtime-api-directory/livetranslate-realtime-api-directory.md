@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/livetranslate-realtime-api-directory
+---
+
 # 实时音视频翻译
 
 -   [概述](livetranslate-realtime-api-directory/live-translator-api.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-sheet-analysis
+---
+
 # 表格分析 · 脏数据出结论
 
 不把整表塞给模型，只发表头与样本让它写清洗分析脚本，数据留在本地跑。

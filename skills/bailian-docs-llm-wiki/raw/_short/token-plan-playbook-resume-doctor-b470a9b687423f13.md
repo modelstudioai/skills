@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-resume-doctor
+---
+
 # 简历诊断 · 按 JD 改写
 
 对着 JD 先诊断简历差距，再用 STAR 法则重写经历。

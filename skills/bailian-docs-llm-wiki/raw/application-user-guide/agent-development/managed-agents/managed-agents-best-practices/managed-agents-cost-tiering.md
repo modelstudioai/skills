@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-cost-tiering
+---
+
 # 进阶：联网研究与模型成本分层
 
 让旗舰模型只做规划与综合、廉价模型用内置联网工具承担 token 密集的阅读执行，并度量这一拆分的实际收益：事件流归集、对照实验设计与不适用场景。

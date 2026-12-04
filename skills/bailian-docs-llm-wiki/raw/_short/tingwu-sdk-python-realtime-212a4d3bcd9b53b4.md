@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-sdk-python-realtime
+---
+
 # tingwu-sdk-python-realtime
 
 本文介绍通义听悟 Python SDK的实时接口，帮助开发者快速调用通义听悟的实时服务。

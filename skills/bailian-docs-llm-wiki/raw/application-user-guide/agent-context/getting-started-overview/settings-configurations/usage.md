@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/usage
+---
+
 # 用量
 
 查看 ParseX 异步任务的公开状态，以及控制台中的任务记录与用量信息。

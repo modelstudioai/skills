@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/batch-node
+---
+
 # 批处理节点
 
 批处理节点用于遍历数组中的每个元素并行执行处理逻辑。它将数组元素按指定的并行数量分批处理，每个元素并行执行批处理流程，最终将所有元素的处理结果汇总为数组输出。

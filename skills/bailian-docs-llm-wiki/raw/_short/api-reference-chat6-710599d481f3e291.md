@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-reference-chat6
+---
+
 # API参考
 
 -   [API概览](api-bailianvoicebot-2025-01-01-overview-77158f70e4ded133.md)

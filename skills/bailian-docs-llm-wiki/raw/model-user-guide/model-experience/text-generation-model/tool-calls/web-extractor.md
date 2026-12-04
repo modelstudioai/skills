@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/web-extractor
+---
+
 # 网页抓取
 
 大模型无法直接获取网页数据。网页抓取工具可以访问指定 URL 并提取内容，为大模型提供所需信息。

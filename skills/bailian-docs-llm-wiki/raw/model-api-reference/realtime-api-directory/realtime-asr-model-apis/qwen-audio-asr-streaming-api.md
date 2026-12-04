@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-api
+---
+
 # Qwen-Audio-ASR-Streaming
 
 -   [客户端事件](../../../_short/qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/evaluation-dimension-rule
+---
+
 # 规则评估
 
 规则评估维度使用算法直接计算评分，无需裁判模型，支持字符串匹配与文本相似度两种方式，是成本最低的评测方式。

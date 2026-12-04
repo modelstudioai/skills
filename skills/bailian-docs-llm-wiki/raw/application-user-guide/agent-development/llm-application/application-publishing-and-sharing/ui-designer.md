@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/ui-designer
+---
+
 # UI设计器
 
 阿里云百炼UI设计器提供可视化的应用开发环境，支持通过拖放组件构建应用界面，并发布为网页UI应用。

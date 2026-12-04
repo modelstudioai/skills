@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster
+---
+
 # HappyOyster
 
 -   [HappyOyster概述](happyoyster/happyoyster-overview.md)

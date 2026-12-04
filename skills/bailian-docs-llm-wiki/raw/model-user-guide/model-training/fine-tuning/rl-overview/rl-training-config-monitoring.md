@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rl-training-config-monitoring
+---
+
 # 强化学习训练配置 — 提交与配置
 
 本篇是 RL 训练**提交方式与参数配置**的覆盖，覆盖三种提交方式（run / YAML / submit\_job）、Runtime 资源配置、训练超参全量分组表、任务管理（SDK / CLI）以及配置类常见问题。

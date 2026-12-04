@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/docmining-api-reference
+---
+
 # API参考
 
 -   [API概览](../../../../_short/docmining-api-overview-8c05a1768c37d1d9.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-api-references
+---
+
 # API参考
 
 使用 WebSocket 或 AOQ 与应用进行实时音视频交互。通过 HTTP 提交文本或图片时，应用以 SSE 返回结果。浏览器实时通话示例见[WebRTC 接入教程](../../../../model-user-guide/use-cases/realtime-audio-video-integration/best-practice-webrtc-multimodal-dialog.md)。

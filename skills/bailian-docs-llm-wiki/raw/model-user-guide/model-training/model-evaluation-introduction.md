@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-evaluation-introduction
+---
+
 # 模型评测
 
 -   [模型评测](model-evaluation-introduction/model-evaluation-overview.md)

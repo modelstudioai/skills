@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/audio-realtime-api-directory
+---
+
 # Qwen-Audio-Realtime
 
 -   [概述](audio-realtime-api-directory/voice-conversation-api-references.md)

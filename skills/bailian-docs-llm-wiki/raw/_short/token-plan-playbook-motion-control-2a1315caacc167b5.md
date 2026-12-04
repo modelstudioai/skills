@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-motion-control
+---
+
 # 让人物动起来 · 图生视频精准控运动
 
 把运动写成可测量的数字，让图生视频真正走位而不原地踏步。

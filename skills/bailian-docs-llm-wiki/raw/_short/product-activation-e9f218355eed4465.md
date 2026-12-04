@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/product-activation
+---
+
 # 如何开通伶鹊CCAI-对话分析AIO
 
 本文档介绍了如何开通通义晓蜜CCAI-对话分析AIO产品的步骤

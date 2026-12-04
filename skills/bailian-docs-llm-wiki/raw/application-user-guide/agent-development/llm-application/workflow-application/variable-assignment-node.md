@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/variable-assignment-node
+---
+
 # 变量赋值节点
 
 变量赋值节点解决的核心问题是：让工作流具备“写回”能力——将某个节点的处理结果写入一个持久化的变量中，包括会话变量和内置变量。在循环体内使用时，还可以更新循环节点的中间变量，实现跨轮次的数据传递。

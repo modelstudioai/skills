@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/document-writing-best-practices
+---
+
 # 文本写作指导
 
 -   [传媒类文体写作指导](media-style-writing-best-practices-7e112ab63944ccdb.md)

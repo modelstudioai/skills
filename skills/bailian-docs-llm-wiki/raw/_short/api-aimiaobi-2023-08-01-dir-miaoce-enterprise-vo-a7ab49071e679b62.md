@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-miaoce-enterprise-voc-mining
+---
+
 # 妙策-企业VOC挖掘
 
 -   [ExportAnalysisTagDetailByTaskId - 导出标签挖掘结果](api-aimiaobi-2023-08-01-exportanalysistagdetailb-b8456d8de7d22dff.md)

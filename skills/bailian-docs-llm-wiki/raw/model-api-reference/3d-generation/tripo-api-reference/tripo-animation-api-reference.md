@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tripo-animation-api-reference
+---
+
 # 动画
 
 -   [Tripo-可绑骨检查](tripo-animation-api-reference/tripo-rig-check-api-reference.md)

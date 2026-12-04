@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/api-node
+---
+
 # API节点
 
 API节点用于在工作流中通过 POST 或 GET 方式调用自定义 API 服务，输出 API 调用结果。

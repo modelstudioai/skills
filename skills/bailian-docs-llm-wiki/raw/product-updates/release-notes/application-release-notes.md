@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/application-release-notes
+---
+
 # Agent 平台功能更新
 
 Agent 各模块的功能更新、优化、问题修复与计费变更，按日期倒序排列。
@@ -61,7 +65,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 -   创建会话时支持挂载 Git 仓库，智能体可在沙箱中读取指定分支或提交的代码。支持同时挂载多个仓库，挂载 Git 仓库的会话需开启沙箱持久化。
 -   新增更新 Git 仓库凭据接口，支持轮换访问令牌。
 
-详见[挂载 Git 仓库](../../application-user-guide/agent-development/managed-agents/managed-agents-context/managed-agents-git-repository.md)和[更新 Git 仓库凭据](https://help.aliyun.com/zh/model-studio/session-resource-update)。
+详见[挂载 Git 仓库](../../application-user-guide/agent-development/managed-agents/managed-agents-context/managed-agents-git-repository.md)和[更新 Git 仓库凭据](../../application-api-reference/managed-agents-api/session-api/session-resource-update.md)。
 
 <a id="release-2026-11-24"></a>
 
@@ -161,7 +165,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 -   沙箱持久化上线：创建会话时可选择保留沙箱的工作文件和环境修改，保留期内再次运行会话时恢复。默认关闭，快照保留时长默认 3 天，支持 1–30 天。详见[沙箱持久化](../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-session-operations.md#h-sandbox-persistence)。
 -   沙箱持久化按快照存在时长计费，详见[计费说明](../../application-user-guide/agent-billing/managed-agents-billing.md#h-sandbox-persistence-fee)。
--   创建 Session API 支持 `sandbox`；Get Session 响应增加 `usage.sandbox`。详见[创建 Session](https://help.aliyun.com/zh/model-studio/session-create#h-sc-req)与[获取 Session](https://help.aliyun.com/zh/model-studio/session-get#h-sg-dto)。
+-   创建 Session API 支持 `sandbox`；Get Session 响应增加 `usage.sandbox`。详见[创建 Session](../../application-api-reference/managed-agents-api/session-api/session-create.md#h-sc-req)与[获取 Session](../../application-api-reference/managed-agents-api/session-api/session-get.md#h-sg-dto)。
 
 <a id="release-2026-10-22"></a>
 
@@ -183,7 +187,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 ##### 新功能
 
--   创建模版时支持上传本地文件并挂载到 `/home/user/workspace/uploads/`，最多 5 个文件。通过 API 创建模版时，`mntConfig.mountPath` 必须以该目录开头。详见[模版管理](../../application-user-guide/agent-development/sandbox/sandbox-templates.md)和[文件上传](https://help.aliyun.com/zh/model-studio/sandbox-api-overview#h-sandbox-api-file-upload)。
+-   创建模版时支持上传本地文件并挂载到 `/home/user/workspace/uploads/`，最多 5 个文件。通过 API 创建模版时，`mntConfig.mountPath` 必须以该目录开头。详见[模版管理](../../application-user-guide/agent-development/sandbox/sandbox-templates.md)和[文件上传](../../application-api-reference/sandbox-api/sandbox-api-overview.md#h-sandbox-api-file-upload)。
 
 <a id="release-2026-10-21"></a>
 
@@ -382,7 +386,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 ##### 新功能
 
--   记忆库（Memory Store）上线：跨会话持久化的挂载资源，记忆库—记忆—版本三层模型，创建会话时挂载（只读/读写），智能体通过文件工具读写，历史版本自动记录并支持查询与擦除。控制台**记忆库**页面与 Memory Store API 同步开放。详见[记忆库](../../application-user-guide/agent-development/managed-agents/managed-agents-context/managed-agents-memory-store.md)与 [Memory Store API](https://help.aliyun.com/zh/model-studio/memory-store-api)。
+-   记忆库（Memory Store）上线：跨会话持久化的挂载资源，记忆库—记忆—版本三层模型，创建会话时挂载（只读/读写），智能体通过文件工具读写，历史版本自动记录并支持查询与擦除。控制台**记忆库**页面与 Memory Store API 同步开放。详见[记忆库](../../application-user-guide/agent-development/managed-agents/managed-agents-context/managed-agents-memory-store.md)与 [Memory Store API](../../application-api-reference/managed-agents-api/memory-store-api.md)。
 
 <a id="evolution-告警管理上线"></a>
 
@@ -440,7 +444,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 ##### 新功能
 
--   发送 Event 接口（`POST /sessions/{session_id}/events`）的用户消息 `content` 新增多模态内容块：`image`（`image_url` / `file_id`）、`video`（`video_url` / `file_id`）、`file`（`file_id` + `filename`）。图片与视频进入模型多模态视觉通道；文件由平台物化到会话沙箱文件系统，模型通过工具按需读取。详见[发送 Event](https://help.aliyun.com/zh/model-studio/event-post)。
+-   发送 Event 接口（`POST /sessions/{session_id}/events`）的用户消息 `content` 新增多模态内容块：`image`（`image_url` / `file_id`）、`video`（`video_url` / `file_id`）、`file`（`file_id` + `filename`）。图片与视频进入模型多模态视觉通道；文件由平台物化到会话沙箱文件系统，模型通过工具按需读取。详见[发送 Event](../../application-api-reference/managed-agents-api/session-api/event-post.md)。
 
 <a id="managed-agent-功能更新-7"></a>
 
@@ -450,7 +454,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 ##### 新功能
 
--   会话支持环境变量：创建或更新会话时可传入 `environment_variables`，运行时按名读取。详见[发起会话](https://help.aliyun.com/zh/model-studio/session-create)。
+-   会话支持环境变量：创建或更新会话时可传入 `environment_variables`，运行时按名读取。详见[发起会话](../../application-api-reference/managed-agents-api/session-api/session-create.md)。
 
 <a id="release-2026-09-04"></a>
 
@@ -490,7 +494,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 ##### 新功能
 
--   Webhook 通知上线，支持将会话、智能体、定时任务等资源的状态变更事件推送到指定回调地址。接入方式见 [Webhook 通知](../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-webhook.md)，接口契约见 [Webhook API](https://help.aliyun.com/zh/model-studio/webhook-api)。
+-   Webhook 通知上线，支持将会话、智能体、定时任务等资源的状态变更事件推送到指定回调地址。接入方式见 [Webhook 通知](../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-webhook.md)，接口契约见 [Webhook API](../../application-api-reference/managed-agents-api/webhook-api.md)。
 
 <a id="sandbox-云端隔离沙箱上线"></a>
 
@@ -670,7 +674,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 #### 智能体托管：智能体托管运行时上线
 
-新增智能体托管运行时 API，平台托管会话与工具执行，[了解详情](https://help.aliyun.com/zh/model-studio/managed-agents-api-overview)
+新增智能体托管运行时 API，平台托管会话与工具执行，[了解详情](../../application-api-reference/managed-agents-api/managed-agents-api-overview.md)
 
 <a id="release-2026-06-23"></a>
 
@@ -748,7 +752,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 #### Spring AI Alibaba：Spring AI Alibaba 调用百炼应用文档上线
 
-新增使用 Spring AI Alibaba 框架调用百炼智能体、工作流应用文档，[了解详情](https://help.aliyun.com/zh/model-studio/spring-ai-alibaba-integrate-llm-application#26239bc5e4is9)
+新增使用 Spring AI Alibaba 框架调用百炼智能体、工作流应用文档，[了解详情](../../application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-llm-application.md#26239bc5e4is9)
 
 <a id="release-2026-05-21"></a>
 
@@ -766,7 +770,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 #### 应用组件 - 数据连接：数据连接新增 ListCategory 接口
 
-数据连接新增 ListCategory 接口, 查询原应用数据类目列表，[了解详情](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listcategory)
+数据连接新增 ListCategory 接口, 查询原应用数据类目列表，[了解详情](../../_short/api-bailian-2023-12-29-listcategory-2521532ef3e828b3.md)
 
 <a id="通义听悟-agent-通义听悟-agent-工业生产指令转写-websocket-协议上线"></a>
 
@@ -792,7 +796,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 #### 应用 - 数据连接（原应用数据）：数据连接新增 ChangeParseSetting 接口
 
-数据连接新增 ChangeParseSetting 接口, 支持按文件类型配置解析方式，[了解详情](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-changeparsesetting)
+数据连接新增 ChangeParseSetting 接口, 支持按文件类型配置解析方式，[了解详情](../../_short/api-bailian-2023-12-29-changeparsesetting-59a7c69675f499ad.md)
 
 <a id="release-2026-05-11"></a>
 
@@ -810,7 +814,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 #### 应用调用 API：新版智能体应用 DashScope API 首发
 
-发布新版智能体应用 DashScope API 参考，支持单轮/多轮、流式、文件问答、视觉理解，[了解详情](https://help.aliyun.com/zh/model-studio/new-agent-application-api-reference)
+发布新版智能体应用 DashScope API 参考，支持单轮/多轮、流式、文件问答、视觉理解，[了解详情](../../_short/new-agent-application-api-reference-be3bf785ec80b8bd.md)
 
 <a id="release-2026-04-28"></a>
 
@@ -900,7 +904,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 #### 应用组件-Prompt 工程：应用组件 Prompt 工程 API 上线
 
-应用组件新增 Prompt 工程模块及其 API，提供 Prompt 模板管理能力，[了解详情](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-dir-prompt-engineering)
+应用组件新增 Prompt 工程模块及其 API，提供 Prompt 模板管理能力，[了解详情](../../application-api-reference/flow-agent-api/api-bailian-2023-12-29-dir-prompt-engineering.md)
 
 <a id="release-2026-04-01"></a>
 
@@ -1066,7 +1070,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 #### 应用 - 知识库：知识库检索新增排序模型与指令干预模式
 
-Retrieve 接口新增排序模型选项与指令干预模式，平台检索能力扩展，[了解详情](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-retrieve#api-detail-51)
+Retrieve 接口新增排序模型选项与指令干预模式，平台检索能力扩展，[了解详情](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md#api-detail-51)
 
 <a id="release-2026-01-31"></a>
 
@@ -1084,7 +1088,7 @@ Retrieve 接口新增排序模型选项与指令干预模式，平台检索能�
 
 #### 长期记忆：上线新版 长期记忆&用户画像管理 API
 
-[长期记忆 API](../../application-user-guide/agent-context/memory-library-overview/long-term-memory-2-0.md)相比[长期记忆（旧）](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-dir-long-term-memory)的改进：
+[长期记忆 API](../../application-user-guide/agent-context/memory-library-overview/long-term-memory-2-0.md)相比[长期记忆（旧）](../../application-api-reference/flow-agent-api/api-bailian-2023-12-29-dir-long-term-memory.md)的改进：
 
 -   通过开放的 API 接口，可接入任意应用，也支持多应用共享同一记忆库。
     
@@ -1113,7 +1117,7 @@ Retrieve 接口新增排序模型选项与指令干预模式，平台检索能�
 
 #### 知识库：支持通过API创建音视频知识库
 
-使用此API可创建两类知识库：基于文档或音视频的非结构化知识库，以及用于数据查询或图片问答的结构化知识库。详情请参见[创建知识库](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-createindex)。
+使用此API可创建两类知识库：基于文档或音视频的非结构化知识库，以及用于数据查询或图片问答的结构化知识库。详情请参见[创建知识库](../../_short/api-bailian-2023-12-29-createindex-8bc613c75f8af371.md)。
 
 <a id="release-2026-01-23"></a>
 
@@ -1167,7 +1171,7 @@ Retrieve 接口新增排序模型选项与指令干预模式，平台检索能�
 
 #### 知识库：增加知识库监控API
 
-查询指定知识库在特定时间范围内的监控数据。详情请参见[获取知识库监控数据](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getindexmonitor)。
+查询指定知识库在特定时间范围内的监控数据。详情请参见[获取知识库监控数据](../../_short/api-bailian-2023-12-29-getindexmonitor-3a609181d5c9c034.md)。
 
 <a id="知识库-增加更新知识库api"></a>
 
@@ -1175,7 +1179,7 @@ Retrieve 接口新增排序模型选项与指令干预模式，平台检索能�
 
 #### 知识库：增加更新知识库API
 
-更新指定知识库的部分配置。详情请参见[更新知识库](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-updateindex)。
+更新指定知识库的部分配置。详情请参见[更新知识库](../../_short/api-bailian-2023-12-29-updateindex-551997e1d335e340.md)。
 
 <a id="release-2026-01-15"></a>
 
@@ -1353,9 +1357,9 @@ Retrieve 接口新增排序模型选项与指令干预模式，平台检索能�
 
 #### 应用调用：支持通过Responses API 调用阿里云百炼应用
 
--   同步调用 API：适用于需要即时获取结果的实时交互场景，可轻松复用现有的 OpenAI 代码库，或快速集成来自 OpenAI 生态的各类工具。详情请参见[同步调用 API 参考](https://help.aliyun.com/zh/model-studio/synchronous-call-api-reference)。
+-   同步调用 API：适用于需要即时获取结果的实时交互场景，可轻松复用现有的 OpenAI 代码库，或快速集成来自 OpenAI 生态的各类工具。详情请参见[同步调用 API 参考](../../application-api-reference/flow-agent-api/application-call/openai-responses-api/synchronous-call-api-reference.md)。
     
--   异步调用 API：对于耗时较长的任务，只需在请求中设置 background 为 true，API 便会立即返回一个任务 ID，用于后续的查询与管理。详情请参见[异步调用 API 参考](https://help.aliyun.com/zh/model-studio/asynchronous-call-api-reference)。
+-   异步调用 API：对于耗时较长的任务，只需在请求中设置 background 为 true，API 便会立即返回一个任务 ID，用于后续的查询与管理。详情请参见[异步调用 API 参考](../../application-api-reference/flow-agent-api/application-call/openai-responses-api/asynchronous-call-api-reference.md)。
     
 
 <a id="release-2025-09-24"></a>
@@ -1536,7 +1540,7 @@ Retrieve 接口新增排序模型选项与指令干预模式，平台检索能�
 
 #### 知识检索问答：知识检索与问答 API 上线
 
-新增知识检索与问答 API，SSE 流式返回三阶段，[了解详情](https://help.aliyun.com/zh/model-studio/knowledge)
+新增知识检索与问答 API，SSE 流式返回三阶段，[了解详情](../../application-api-reference/rag-api/knowledge.md)
 
 <a id="release-2025-05-22"></a>
 
@@ -1925,7 +1929,7 @@ Retrieve 接口新增排序模型选项与指令干预模式，平台检索能�
 
 #### SFM服务关联角色：新增AliyunServiceRoleForSFMTelemetry角色
 
--   用于阿里云百炼应用观测的服务关联角色，应用观测使用此角色来访问OpenTelemetry实例。点击[SFM服务关联角色](https://help.aliyun.com/zh/model-studio/bailian-service-linked-role#31e88eb412d6c)查看。
+-   用于阿里云百炼应用观测的服务关联角色，应用观测使用此角色来访问OpenTelemetry实例。点击[SFM服务关联角色](../../application-api-reference/more/bailian-service-linked-role.md#31e88eb412d6c)查看。
     
 
 <a id="release-2024-09-29"></a>
@@ -1944,7 +1948,7 @@ Retrieve 接口新增排序模型选项与指令干预模式，平台检索能�
 
 #### SFM服务关联角色：新增AliyunServiceRoleForSFMAccessingMNS角色
 
--   用于OSS变更自动同步的服务关联角色，阿里云百炼数据中心使用此角色来访问MNS队列中的OSS变更消息。点击[服务关联角色](https://help.aliyun.com/zh/model-studio/bailian-service-linked-role)查看。
+-   用于OSS变更自动同步的服务关联角色，阿里云百炼数据中心使用此角色来访问MNS队列中的OSS变更消息。点击[服务关联角色](../../application-api-reference/more/bailian-service-linked-role.md)查看。
     
 
 <a id="release-2024-09-25"></a>

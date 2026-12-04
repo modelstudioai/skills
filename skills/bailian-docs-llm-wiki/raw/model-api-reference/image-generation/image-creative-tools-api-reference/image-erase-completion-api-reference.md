@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/image-erase-completion-api-reference
+---
+
 # 图像擦除补全API参考
 
 本文介绍图像擦除补全模型的输入输出参数。图像擦除补全通过指定图像mask中要删除的人体、宠物、物品、文字、水印等图像区域，在保留背景的同时移除图像中的一个或多个人物、物体、文字等元素。

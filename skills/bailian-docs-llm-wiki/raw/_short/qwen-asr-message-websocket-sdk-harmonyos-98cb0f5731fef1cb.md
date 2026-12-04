@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-message-websocket-sdk-harmonyos
+---
+
 # Qwen-Audio-ASR-Message HarmonyOS SDK
 
 <a id="前提条件"></a>

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vscode-tool-guide
+---
+
 # VS Code
 
 在 VS Code 中使用阿里云百炼模型。

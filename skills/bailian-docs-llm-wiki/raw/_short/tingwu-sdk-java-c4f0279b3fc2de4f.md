@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-sdk-java
+---
+
 # 服务端Java SDK
 
 本文介绍通义听悟 Java SDK，帮助开发者快速调用服务。

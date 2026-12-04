@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-message-client-events
+---
+
 # Qwen-Audio-ASR-Message客户端事件
 
 Qwen-Audio-ASR-Message 客户端事件参考，介绍 run-task、continue-task、finish-task 的字段、发送顺序及对应服务端事件。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-industrial-instruction-overview
+---
+
 # 产品概述
 
 通义听悟工业生产指令转写 Agent 运用人工智能技术，对工业生产场景中产品质检或设备语音输入进行指令修正，面向专业词汇使用全链路大模型提升准确率，释放工人双手、提高生产效率。支持电话、手机、智能工牌及车载设备等录音输入，通过多语言识别与分析，助力企业提升生产效率和操作精准度。

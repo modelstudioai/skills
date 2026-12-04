@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-contactcenterai-2024-06-03-getvocab
+---
+
 # GetVocab - 获取热词
 
 根据词表的ID获取对应的词表信息。

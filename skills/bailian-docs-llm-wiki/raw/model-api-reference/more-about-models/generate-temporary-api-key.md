@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/generate-temporary-api-key
+---
+
 # 生成临时API Key
 
 在浏览器、移动 App 等不可信环境中调用模型服务时，通过安全的后端服务生成临时API Key，避免永久API Key 泄露。
@@ -24,7 +28,7 @@
 
 > 各地域的API Key 不同。
 
-> 以下示例使用北京地域的 Endpoint，调用时请将 `WorkspaceId` 替换为真实的[业务空间 ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id#732535cfc959h)。
+> 以下示例使用北京地域的 Endpoint，调用时请将 `WorkspaceId` 替换为真实的[业务空间 ID](../../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。
 
 <a id="code-block"></a>
 

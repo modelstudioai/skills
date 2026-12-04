@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/flow-agent-rate-limiting
+---
+
 # 应用限流
 
 阿里云百炼对应用调用按应用与账号两个维度设置限流。超出阈值的请求会被拒绝并返回 HTTP 429，错误码为 Throttling.RateQuota，通常在一分钟内自动恢复。

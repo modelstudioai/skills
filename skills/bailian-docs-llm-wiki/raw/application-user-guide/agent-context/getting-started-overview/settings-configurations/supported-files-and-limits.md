@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/supported-files-and-limits
+---
+
 # 支持的文件与限制
 
 查看 Parse 和 Extract 支持的输入类型、体验页上传限制及可复用结果边界。

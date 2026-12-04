@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deepsearch-error-code
+---
+
 # 错误码-通义深度搜索
 
 深度搜索应用调用过程中的错误码和错误信息可参考本文说明

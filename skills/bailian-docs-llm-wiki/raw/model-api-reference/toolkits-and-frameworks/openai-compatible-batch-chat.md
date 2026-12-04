@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/openai-compatible-batch-chat
+---
+
 # OpenAI兼容-Batch Chat
 
 对于数据标注、内容生成等无需实时响应的场景，实时推理API存在成本高、并发受限的问题。阿里云百炼的批量对话（Batch Chat）API ，保持了与实时API一致的同步调用方式，您只需发起请求等待最终结果返回。目前该功能享有 官网限时 5 折优惠 ，能将您的推理成本直接降低 50%。

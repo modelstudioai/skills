@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/reduce-credit-seats
+---
+
 # 退订席位
 
 退订单个未使用的席位。
@@ -112,7 +116,13 @@ RAM 权限被拒绝时的详细错误信息。
 
 本接口使用 BssOpenApi 的 RPC 签名。下例中 `${SIGNATURE}` 需按签名算法计算，`SignatureNonce` 和 `Timestamp` 需替换为实际值。使用阿里云 SDK 时会自动处理公共参数和签名。
 
-<a id="code-block"></a>
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
 
 ```bash
 curl -X POST "https://business.aliyuncs.com/" \
@@ -132,13 +142,85 @@ curl -X POST "https://business.aliyuncs.com/" \
     --data-urlencode "InstanceId=subs-example0000000004"
 ```
 
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
+
+```python
+import os
+
+from alibabacloud_bssopenapi20230930.client import Client
+from alibabacloud_bssopenapi20230930 import models
+from alibabacloud_tea_openapi import models as open_api_models
+
+config = open_api_models.Config(
+    access_key_id=os.environ["ALIBABA_CLOUD_ACCESS_KEY_ID"],
+    access_key_secret=os.environ["ALIBABA_CLOUD_ACCESS_KEY_SECRET"],
+    endpoint="business.aliyuncs.com",
+)
+client = Client(config)
+
+request = models.ReduceCreditSeatsRequest(
+    product_code="sfm",
+    product_type="sfm_tokenplanteams_dp_cn",
+    subscription_type="Subscription",
+    client_token="example-client-token-001",
+    instance_id="subs-example0000000004",
+)
+response = client.reduce_credit_seats(request)
+print(response.body)
+```
+
+<a id="fig-code-group-java-tab"></a>
+
+Java
+
+<a id="code-code-group-java"></a>
+
+```java
+import com.aliyuncs.CommonRequest;
+import com.aliyuncs.CommonResponse;
+import com.aliyuncs.DefaultAcsClient;
+import com.aliyuncs.IAcsClient;
+import com.aliyuncs.http.MethodType;
+import com.aliyuncs.http.ProtocolType;
+import com.aliyuncs.profile.DefaultProfile;
+
+public class ReduceCreditSeats {
+    public static void main(String[] args) throws Exception {
+        DefaultProfile profile = DefaultProfile.getProfile(
+            "cn-hangzhou",
+            System.getenv("ALIBABA_CLOUD_ACCESS_KEY_ID"),
+            System.getenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET"));
+        IAcsClient client = new DefaultAcsClient(profile);
+
+        CommonRequest request = new CommonRequest();
+        request.setSysMethod(MethodType.POST);
+        request.setSysProtocol(ProtocolType.HTTPS);
+        request.setSysDomain("business.aliyuncs.com");
+        request.setSysVersion("2023-09-30");
+        request.setSysAction("ReduceCreditSeats");
+        request.putQueryParameter("ProductCode", "sfm");
+        request.putQueryParameter("ProductType", "sfm_tokenplanteams_dp_cn");
+        request.putQueryParameter("SubscriptionType", "Subscription");
+        request.putQueryParameter("ClientToken", "example-client-token-001");
+        request.putQueryParameter("InstanceId", "subs-example0000000004");
+
+        CommonResponse response = client.getCommonResponse(request);
+        System.out.println(response.getData());
+    }
+}
+```
+
 <a id="返回示例"></a>
 
 <a id="tpad1408c46a"></a>
 
 ## 返回示例
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {

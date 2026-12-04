@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/legacy-video-generation
+---
+
 # 视频生成
 
 -   [视频编辑2.1](legacy-video-generation/wan-vace-guide.md)

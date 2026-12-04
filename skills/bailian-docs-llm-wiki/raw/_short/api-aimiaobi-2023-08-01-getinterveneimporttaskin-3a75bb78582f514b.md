@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getinterveneimporttaskinfo
+---
+
 # GetInterveneImportTaskInfo - 获得干预项目导入任务信息
 
 获得导入任务信息。

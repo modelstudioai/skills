@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/official-application-lingque-ccai-dialogue-analysis-aio
+---
+
 # 官方应用-伶鹊CCAI-对话分析AIO
 
 -   [更新公告](tongyi-xiaomi-ccai-update-announcement-23f5ca768ec8555b.md)

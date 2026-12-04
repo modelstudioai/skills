@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-importvocabulary
+---
+
 # ImportVocabulary
 
 导入热词

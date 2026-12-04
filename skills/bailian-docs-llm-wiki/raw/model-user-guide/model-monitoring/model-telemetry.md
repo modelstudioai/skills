@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-telemetry
+---
+
 # 模型监控
 
 百炼平台提供模型监控功能，用于实时监控模型调用状况、掌握调用规模与健康度，并支持将监控数据投递至云监控 Prometheus 实例。

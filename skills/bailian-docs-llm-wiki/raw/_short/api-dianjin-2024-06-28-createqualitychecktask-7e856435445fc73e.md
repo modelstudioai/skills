@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-createqualitychecktask
+---
+
 # CreateQualityCheckTask - 创建质检任务
 
 创建质检任务。

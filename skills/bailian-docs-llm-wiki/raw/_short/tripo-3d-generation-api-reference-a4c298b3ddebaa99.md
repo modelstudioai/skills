@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tripo-3d-generation-api-reference
+---
+
 # Tripo-文生/图生3D模型
 
 Tripo 3D模型生成支持文生3D模型、单图生3D模型和多图生3D模型。

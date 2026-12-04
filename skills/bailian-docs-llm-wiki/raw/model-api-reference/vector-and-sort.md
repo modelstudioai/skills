@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vector-and-sort
+---
+
 # 向量与排序
 
 -   [通用文本向量](vector-and-sort/general-text-vector.md)

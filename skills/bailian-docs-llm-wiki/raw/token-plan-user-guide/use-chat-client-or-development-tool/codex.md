@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/codex
+---
+
 # Codex
 
 在 Codex 中使用阿里云百炼模型。
@@ -707,6 +711,46 @@
       "visibility": "list",
       "supported_in_api": true,
       "priority": 14,
+      "base_instructions": "",
+      "support_verbosity": false,
+      "supports_reasoning_summaries": false,
+      "experimental_supported_tools": [],
+      "truncation_policy": {
+        "mode": "bytes",
+        "limit": 10000
+      }
+    },
+    {
+      "slug": "glm-5.4",
+      "display_name": "glm-5.4",
+      "description": "DashScope model: glm-5.4",
+      "default_reasoning_level": "max",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses with lighter reasoning"
+        },
+        {
+          "effort": "high",
+          "description": "Greater reasoning depth for complex problems"
+        },
+        {
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
+        }
+      ],
+      "context_window": 1048576,
+      "effective_context_window_percent": 95,
+      "supports_parallel_tool_calls": false,
+      "supports_image_detail_original": true,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "shell_type": "default",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 15,
       "base_instructions": "",
       "support_verbosity": false,
       "supports_reasoning_summaries": false,
@@ -1608,6 +1652,46 @@ model_catalog_json = "~/.codex/model-catalog.local.json"
       "visibility": "list",
       "supported_in_api": true,
       "priority": 21,
+      "base_instructions": "",
+      "support_verbosity": false,
+      "supports_reasoning_summaries": false,
+      "experimental_supported_tools": [],
+      "truncation_policy": {
+        "mode": "bytes",
+        "limit": 10000
+      }
+    },
+    {
+      "slug": "glm-5.4",
+      "display_name": "glm-5.4",
+      "description": "DashScope model: glm-5.4",
+      "default_reasoning_level": "max",
+      "supported_reasoning_levels": [
+        {
+          "effort": "low",
+          "description": "Fast responses with lighter reasoning"
+        },
+        {
+          "effort": "high",
+          "description": "Greater reasoning depth for complex problems"
+        },
+        {
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
+        }
+      ],
+      "context_window": 1048576,
+      "effective_context_window_percent": 95,
+      "supports_parallel_tool_calls": false,
+      "supports_image_detail_original": true,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "shell_type": "default",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 22,
       "base_instructions": "",
       "support_verbosity": false,
       "supports_reasoning_summaries": false,

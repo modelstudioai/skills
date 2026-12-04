@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/quanmiao-product-migration
+---
+
 # 全妙商品迁移方案建议
 
 按全妙商品类型选择替代产品和模型，规划搜索、视频理解、写作、新闻聚合、PPT 生成与智能审校的迁移方案。

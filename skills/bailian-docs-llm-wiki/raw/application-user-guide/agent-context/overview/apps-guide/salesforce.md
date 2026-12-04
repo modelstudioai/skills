@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/salesforce
+---
+
 # Salesforce on Alibaba Cloud
 
 通过阿里云百炼 Connector 连接 Salesforce on Alibaba Cloud MCP 服务，将 MCP 工具接入千问办公、Qoder 等 Agent 客户端。

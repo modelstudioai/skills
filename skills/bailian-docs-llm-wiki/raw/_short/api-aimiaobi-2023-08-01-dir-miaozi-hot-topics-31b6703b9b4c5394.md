@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-miaozi-hot-topics
+---
+
 # 妙策-选题热点
 
 -   [RunTopicSelectionMerge](api-aimiaobi-2023-08-01-runtopicselectionmerge-3593266936554a26.md)

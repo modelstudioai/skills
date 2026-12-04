@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-retrieval
+---
+
 # 知识检索
 
 知识检索服务支持单知识库或多知识库联合检索，帮助您从企业私有知识库中精确搜索相关内容。您可以通过控制台创建和配置检索服务，也可以通过 API 集成到自有应用中。
@@ -73,7 +77,7 @@
 
 ## API 调用
 
-通过 [知识检索接口](https://help.aliyun.com/zh/model-studio/knowledgesearch) 调用：
+通过 [知识检索接口](../../../../application-api-reference/rag-api/knowledge/knowledgesearch.md) 调用：
 
 <a id="code-block"></a>
 

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/quanmiao-paas-agentkey-get-guide
+---
+
 # 全妙PaaS AgentKey 获取指南
 
 本文主要介绍调用全妙接口中AgentKey如何获取。

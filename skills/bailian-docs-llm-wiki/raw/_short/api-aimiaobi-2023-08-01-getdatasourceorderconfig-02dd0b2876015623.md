@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getdatasourceorderconfig
+---
+
 # GetDataSourceOrderConfig - 获取信源配置权重数据
 
 获取写作信源，通用搜索信源的配置信息。

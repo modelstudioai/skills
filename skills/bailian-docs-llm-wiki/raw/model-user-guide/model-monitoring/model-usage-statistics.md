@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-usage-statistics
+---
+
 # 模型用量
 
 介绍如何查看阿里云百炼各模型的用量。

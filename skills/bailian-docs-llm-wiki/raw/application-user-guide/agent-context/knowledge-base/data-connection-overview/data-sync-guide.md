@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/data-sync-guide
+---
+
 # 知识库定时数据同步指南
 
 数据同步规则最佳实践，帮助您理解不同数据来源的同步机制、选择合适的同步周期，并解答常见问题。

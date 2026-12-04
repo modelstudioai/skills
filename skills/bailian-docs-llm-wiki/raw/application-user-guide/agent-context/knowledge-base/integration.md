@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/integration
+---
+
 # 应用集成
 
 -   [快速配置到 Agent](integration/agent-cli.md)

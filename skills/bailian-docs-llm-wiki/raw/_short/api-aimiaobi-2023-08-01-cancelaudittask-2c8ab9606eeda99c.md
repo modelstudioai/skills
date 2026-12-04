@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-cancelaudittask
+---
+
 # CancelAuditTask - 取消审核任务
 
 取消审核任务
@@ -45,7 +49,7 @@
 | --- | --- | --- | --- | --- |
 | ContentAuditTaskId | string | 否 | 审核任务 ID（任务 ID 与文章 ID 二选一） | xxx |
 | ArticleId | string | 否 | 文章 ID（任务 ID 与文章 ID 二选一） | xxxx |
-| WorkspaceId | string | 否 | [业务空间 ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id) | llm-xxx |
+| WorkspaceId | string | 否 | [业务空间 ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md) | llm-xxx |
 
 <a id="返回参数"></a>
 

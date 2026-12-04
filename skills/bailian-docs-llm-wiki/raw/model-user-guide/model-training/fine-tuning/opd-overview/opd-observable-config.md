@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/opd-observable-config
+---
+
 # OPD 蒸馏训练可观测配置与指标参考
 
 OPD 蒸馏训练的可观测手册：Tracing 接入、自定义指标上报、控制台页签、指标字典、训练效果判断与常见问题排查

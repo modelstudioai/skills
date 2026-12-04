@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/claude-code
+---
+
 # Claude Code
 
 在 Claude Code 中使用阿里云百炼模型。

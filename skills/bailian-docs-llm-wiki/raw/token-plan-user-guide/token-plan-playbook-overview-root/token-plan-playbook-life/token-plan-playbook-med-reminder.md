@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-med-reminder
+---
+
 # 父母用药管家 · 服药 / 开药双提醒
 
 把真实困境连同界面要求一起写进提示词，模型产出一个能长期用的用药管家网页。

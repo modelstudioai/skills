@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/portrait-style-redraw-api-reference
+---
+
 # 人像风格重绘API参考
 
 人像风格重绘模型支持将人物照片，转换为多种预设或自定义的艺术风格。

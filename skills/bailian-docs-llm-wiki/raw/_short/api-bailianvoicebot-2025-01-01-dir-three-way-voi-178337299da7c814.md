@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-dir-three-way-voice-configuration
+---
+
 # 三方语音配置
 
 -   [ListVoiceEngines - 获取三方语音引擎列表](api-bailianvoicebot-2025-01-01-listvoiceengines-98d143cebd47d7e8.md)

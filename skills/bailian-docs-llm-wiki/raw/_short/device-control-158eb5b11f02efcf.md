@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/device-control
+---
+
 # 实现硬件设备控制能力
 
 本文档用于指导开发者如何加载并使用多模态交互套件中的 技能-指令 模块，用以控制设备。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/gte-rerank-v2
+---
+
 # gte-rerank-v2
 
 gte-rerank-v2是通义实验室研发的多语言文本统一排序模型，面向全球多个主流语种，提供高水平的文本排序服务。通常用于语义检索、RAG等场景，可以简单、有效地提升文本检索的效果。给定查询 (Query) 和一系列候选文本 (documents)，模型会根据与查询的语义相关性从高到低对候选文本进行排序。

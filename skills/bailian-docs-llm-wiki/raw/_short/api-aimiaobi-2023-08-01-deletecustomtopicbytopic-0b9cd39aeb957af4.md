@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletecustomtopicbytopic
+---
+
 # DeleteCustomTopicByTopic - 删除自定义热点事件
 
 根据热点名称删除自定义热点事件。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/fc-node
+---
+
 # 函数计算节点
 
 函数计算节点用于在工作流中调用阿里云函数计算（FC）服务，执行自定义业务逻辑。适用于需要调用云函数处理数据、对接外部系统、或执行工作流内置节点无法完成的自定义计算等场景。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-ruby-sdk
+---
+
 # Qwen-Audio-ASR-Filetrans Ruby SDK
 
 使用 Ruby SDK 调用 Qwen-Audio-ASR-Filetrans，将可访问的录音文件 URL 提交给异步转写接口。

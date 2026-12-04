@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kimi-k2-5
+---
+
 # kimi-k2.5
 
 kimi-k2.5是月之暗面模型，原生多模态架构设计，同时支持视觉与文本输入、思考与非思考模式、对话与Agent任务。

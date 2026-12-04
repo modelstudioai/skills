@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/knowledge-base
+---
+
 # Knowledge 简介（原RAG 简介）
 
 阿里云百炼 RAG 是企业级知识库与检索服务：上传文档后，平台自动完成解析、切片、向量化与索引，并通过 API 提供知识检索与流式问答，连接你的私有知识与前沿大模型。
@@ -18,4 +22,4 @@
 -   [知识检索](knowledge-base/service/rag-knowledge-retrieval.md)：多路召回与 Agentic 多轮检索。
 -   [知识问答](knowledge-base/service/rag-knowledge-qa.md)：基于大模型的流式 RAG 问答。
 -   [应用集成](knowledge-base/integration/channels.md)：API、MCP、CLI 与 Skill 多种集成方式。
--   [Knowledge API（原RAG API） 参考](https://help.aliyun.com/zh/model-studio/rag-api-overview)：知识库、文档、切片、检索与问答等接口。
+-   [Knowledge API（原RAG API） 参考](../../application-api-reference/rag-api/rag-api-overview.md)：知识库、文档、切片、检索与问答等接口。

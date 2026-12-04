@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/list-input-items
+---
+
 # 获取输入项列表
 
 获取生成指定 Response 时所使用的输入项列表。在多轮对话（使用 previous\_response\_id 串联）中，会一并返回历史轮次的用户输入和模型回复。仅当原创建请求中 store=true 时，返回的 Response ID 才支持查询。

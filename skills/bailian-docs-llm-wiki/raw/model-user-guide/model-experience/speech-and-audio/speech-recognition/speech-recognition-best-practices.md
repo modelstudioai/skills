@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/speech-recognition-best-practices
+---
+
 # 语音识别最佳实践
 
 介绍语音识别应用中的音频准备、连接复用、Java 并发处理、异步作业管理和异常处理方法。

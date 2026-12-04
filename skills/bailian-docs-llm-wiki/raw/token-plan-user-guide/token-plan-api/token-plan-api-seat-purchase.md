@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-api-seat-purchase
+---
+
 # 席位购买与变配
 
 Token Plan 团队版席位的购买与变配接口。

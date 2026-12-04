@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/multi-turn-chat
+---
+
 # 多轮对话：正确传递工具调用历史
 
 从创建知识库到 API 多轮调用，端到端实践传递工具调用历史避免重复检索

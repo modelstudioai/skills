@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/omni-realtime-api-directory
+---
+
 # 实时多模态
 
 -   [概述](omni-realtime-api-directory/omni-realtime-api.md)

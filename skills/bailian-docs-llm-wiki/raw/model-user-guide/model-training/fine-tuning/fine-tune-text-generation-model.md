@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fine-tune-text-generation-model
+---
+
 # 千问模型调优
 
 -   [模型调优简介](fine-tune-text-generation-model/model-training-overview.md)

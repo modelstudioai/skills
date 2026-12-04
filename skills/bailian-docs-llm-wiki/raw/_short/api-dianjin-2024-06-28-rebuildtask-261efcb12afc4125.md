@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-rebuildtask
+---
+
 # RebuildTask - 重建任务
 
 对已有任务进行重建，但在队列中或执行中的任务不可重建。

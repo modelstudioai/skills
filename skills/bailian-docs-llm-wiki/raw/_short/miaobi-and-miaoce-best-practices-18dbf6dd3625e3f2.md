@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/miaobi-and-miaoce-best-practices
+---
+
 # 最佳实践
 
 -   [妙笔最佳实践](best-practices-for-miaobi-api-c21821e26400df38.md)

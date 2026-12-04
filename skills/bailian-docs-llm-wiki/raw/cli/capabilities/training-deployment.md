@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/training-deployment
+---
+
 # 模型训练与部署
 
 -   [数据集管理](training-deployment/dataset.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-deletedocument
+---
+
 # DeleteDocument - 删除文档
 
 删除文档，删除后将无法查看原始文档，无法召回该文档。

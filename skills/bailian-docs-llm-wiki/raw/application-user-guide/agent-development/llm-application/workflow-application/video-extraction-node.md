@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/video-extraction-node
+---
+
 # 视频解析节点
 
 视频解析节点用于多模态时序分析，能同步完成语音转录与关键帧提取，并对帧画面进行内容描述，最终将所有声画信息按时间线进行结构化对齐。

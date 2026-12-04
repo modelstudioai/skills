@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/prompt-engineering-guide
+---
+
 # 文生文Prompt指南
 
 提示（Prompt）是您输入给大模型（LLM）的文本信息，用于明确地告诉模型您想要解决的问题或完成的任务，也是大语言模型理解用户需求并生成相关、准确回答或内容的基础。 为了帮助您更高效地使用 LLM ，本教程为您提供一系列实用的技巧，帮助您设计和优化 Prompt。

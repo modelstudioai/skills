@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-contactcenterai-2024-06-03-analyzeaudiosync
+---
+
 # AnalyzeAudioSync - 语音文件实时分析
 
 对进行语音文件进行实时对话分析。应用调用支持 HTTPS 调用来完成客户的响应。

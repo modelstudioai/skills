@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-meeting-summary-guidelines
+---
+
 # 使用指南
 
 本文介绍如何配置并使用通义听悟-智能纪要Agent。

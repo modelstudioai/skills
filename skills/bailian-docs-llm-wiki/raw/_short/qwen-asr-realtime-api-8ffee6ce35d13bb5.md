@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-api
+---
+
 # Qwen-ASR-Realtime
 
 -   [客户端事件](qwen-asr-realtime-client-events-1496b1c0718012d4.md)

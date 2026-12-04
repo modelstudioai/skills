@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-realtime-flash
+---
+
 # qwen-audio-3.1-realtime-flash
 
 实时双工语音对话模型，支持文本和音频输入输出、工具调用、联网搜索及声音复刻。

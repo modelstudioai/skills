@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/add-vision-skill
+---
+
 # 添加视觉理解能力
 
 Token Plan 支持的部分模型（qwen4-max、qwen3.7-plus 等）原生支持视觉理解，可直接处理图片输入。对于 glm-5.2、deepseek-v4-pro 等纯文本模型，可通过添加本地 Skill 使其获得视觉能力。

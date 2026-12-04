@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/extract-schema
+---
+
 # Schema规则参考
 
 说明文档抽取服务的 \`extract\_schema\`（抽取 schema）参数规则、限制与使用方法

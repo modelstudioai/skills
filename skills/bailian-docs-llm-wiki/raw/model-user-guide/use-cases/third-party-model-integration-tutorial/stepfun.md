@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/stepfun
+---
+
 # Stepfun-阶跃星辰
 
 本文档介绍如何在阿里云百炼平台调用阶跃星辰（Stepfun）直供的 Step 系列模型推理服务。

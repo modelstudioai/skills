@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/february-26-2025-update-miaobi
+---
+
 # 2025年2月26日更新-妙笔
 
 <a id="迭代说明"></a>

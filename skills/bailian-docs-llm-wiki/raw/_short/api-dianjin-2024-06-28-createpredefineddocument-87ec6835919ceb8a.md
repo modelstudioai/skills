@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-createpredefineddocument
+---
+
 # CreatePredefinedDocument - 创建预定义文档
 
 根据业务场景灵活构建文档块。

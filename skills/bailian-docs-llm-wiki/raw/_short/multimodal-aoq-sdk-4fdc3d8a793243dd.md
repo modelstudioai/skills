@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-aoq-sdk
+---
+
 # AOQ SDK
 
 通过 AOQ SDK 接入多模态交互开发套件（multimodal-dialog），SDK 下载和接口参考见 Realtime API。

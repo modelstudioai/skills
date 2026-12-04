@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kling-image-generation-api-reference
+---
+
 # 可灵-图像生成API参考
 
 可灵-图像生成模型支持 文生图 、 参考图生图 两种任务。

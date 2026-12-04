@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/docmining-product-introduction
+---
+
 # 通义数据挖掘产品介绍
 
 <a id="产品概述"></a>

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/audio-generation
+---
+
 # 音频生成
 
 通过文本描述和参考音频，一次生成语音、音效与环境音，构建多人对话、播客等完整声音场景。本文介绍效果示例及提示词写法。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-recognizeintention
+---
+
 # RecognizeIntention - 意图识别
 
 意图识别，支持意图识别（全局+分层）、态度识别、企业识别。

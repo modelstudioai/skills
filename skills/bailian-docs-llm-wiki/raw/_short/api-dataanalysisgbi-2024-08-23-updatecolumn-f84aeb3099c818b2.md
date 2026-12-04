@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-updatecolumn
+---
+
 # UpdateColumn - 修改数据列信息
 
 修改当前指定业务空间中，指定列的信息。

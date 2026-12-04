@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/add-an-ai-assistant-to-your-dingtalk
+---
+
 # 在钉钉上增加一个AI机器人
 
 在阿里云上，您无需任何编码，即可为您的组织在钉钉平台上创建一个有大模型能力加成的 AI 机器人。这个机器人可以全天候（7x24）响应用户咨询，还能解答私域问题，成为您业务的专属机器人，提升用户体验，增强业务竞争力。

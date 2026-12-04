@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/product-announcements
+---
+
 # 产品公告
 
 汇总阿里云百炼在阿里云官网发布的产品公告，按发布日期倒序排列。

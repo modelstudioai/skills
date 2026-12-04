@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/coding-plan
+---
+
 # Coding Plan概述
 
 Coding Plan 整合了千问、GLM、Kimi、MiniMax 等模型，并兼容主流 AI 编程工具。通过固定月费模式订阅，成本可控，可有效防范欠费风险。

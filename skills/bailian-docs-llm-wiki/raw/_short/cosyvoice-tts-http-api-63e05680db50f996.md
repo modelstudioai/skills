@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-tts-http-api
+---
+
 # CosyVoice HTTP API
 
 将文本合成为音频，获取完整音频文件链接或通过 SSE 接收音频块。

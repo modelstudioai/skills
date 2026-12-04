@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/start-end-node
+---
+
 # 开始和结束节点
 
 开始节点用于定义工作流的输入参数（系统预置变量与自定义变量），结束节点用于定义工作流的输出内容。

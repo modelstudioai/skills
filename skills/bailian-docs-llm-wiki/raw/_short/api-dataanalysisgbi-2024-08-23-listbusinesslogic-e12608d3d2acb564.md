@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-listbusinesslogic
+---
+
 # ListBusinessLogic - 业务逻辑解释列表
 
 获取当前指定业务空间下的企业知识名词解释列表。

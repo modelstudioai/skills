@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-cmd-guard
+---
+
 # 命令预检 · 执行前先过一道风险检查
 
 输入待执行的命令清单，Qwen3.8-flash 逐条判风险等级、给放行或拦截建议与更安全的替代写法，输出固定 5 字段 JSON。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/call-plugins
+---
+
 # 调用插件
 
 本文介绍如何在多模态交互中接入插件并在客户端调用。

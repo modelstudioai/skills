@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/shoes-and-boots-model
+---
+
 # 鞋靴模特
 
 鞋靴模特生成对输入模特模板图的鞋子区域进行鞋靴AI试穿，实现模特鞋靴布局重绘生成，可用于模特商品图设计、新鞋AI试穿、模特穿戴布局重绘等场景。

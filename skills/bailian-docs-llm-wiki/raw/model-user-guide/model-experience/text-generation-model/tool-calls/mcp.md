@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/mcp
+---
+
 # MCP
 
 模型上下文协议（Model Context Protocol, MCP）可帮助大模型使用外部工具与数据。本文介绍通过 Responses API接入 MCP 的方法。

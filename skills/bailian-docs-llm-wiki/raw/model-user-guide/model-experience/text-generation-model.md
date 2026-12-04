@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/text-generation-model
+---
+
 # 文本生成与视觉理解
 
 千问 Plus、Max、Flash 支持文本、图像和视频输入，并以文本回答。你可以用同一个模型生成内容、理解图片或分析视频，无需仅因输入包含图片或视频就改选 VL 模型。

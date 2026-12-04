@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/server-events
+---
+
 # Qwen-Omni-Realtime 服务端事件
 
 本文介绍 Qwen-Omni-Realtime API 的服务端事件，包括工具调用（Function Calling）相关事件。

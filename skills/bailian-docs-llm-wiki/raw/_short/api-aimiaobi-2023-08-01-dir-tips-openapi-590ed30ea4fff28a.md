@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-tips-openapi
+---
+
 # 妙策-openapi
 
 -   [SubmitDocClusterTask - 提交内容聚合任务](api-aimiaobi-2023-08-01-submitdocclustertask-54ca4a8668e488bc.md)

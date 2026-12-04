@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-meeting-api-get-task
+---
+
 # GetTask - 查询实时会议纪要生成任务状态和结果
 
 查询实时会议纪要生成任务状态和结果。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-training-best-practices
+---
+
 # 自定义模型调优、部署与评测
 
 为了让大语言模型的AI能力更贴近业务需求，本文详细介绍了在阿里云百炼创建自定义模型的最佳实践。即便不清楚大模型的技术细节，您也能按照本篇的操作指引创建一个有效的自定义模型，从而轻松地为业务场景添加大模型服务能力。

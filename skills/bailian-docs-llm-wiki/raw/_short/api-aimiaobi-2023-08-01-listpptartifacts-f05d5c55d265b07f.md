@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listpptartifacts
+---
+
 # ListPptArtifacts
 
 查询PPT作品列表

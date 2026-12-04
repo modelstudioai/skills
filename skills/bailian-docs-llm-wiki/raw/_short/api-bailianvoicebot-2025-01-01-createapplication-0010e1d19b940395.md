@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-createapplicationversion
+---
+
 # CreateApplicationVersion
 
 创建语音机器人应用版本。

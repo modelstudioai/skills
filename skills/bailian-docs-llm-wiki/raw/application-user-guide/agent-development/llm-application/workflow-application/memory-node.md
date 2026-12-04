@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/memory-node
+---
+
 # 记忆库节点
 
 在工作流中对记忆库执行记忆的增加和检索，支持从对话中提取记忆或直接写入。
@@ -13,4 +17,4 @@
 ## 相关文档
 
 -   [记忆库概览](../../../agent-context/memory-library-overview/overview.md)：记忆库与记忆规则的创建管理。
--   [长期记忆 API 概览](https://help.aliyun.com/zh/model-studio/memory/api-overview)：记忆写入与检索的 API 说明。
+-   [长期记忆 API 概览](../../../../application-api-reference/long-term-memory-new/api-overview.md)：记忆写入与检索的 API 说明。

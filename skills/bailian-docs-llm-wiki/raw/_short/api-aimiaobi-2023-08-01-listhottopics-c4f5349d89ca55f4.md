@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listhottopics
+---
+
 # ListHotTopics
 
 获取热点话题列表。

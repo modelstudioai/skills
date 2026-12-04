@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/sdk-selection-and-download
+---
+
 # 移动端语音 SDK 选型与下载
 
 下载用于百炼语音服务的 NUI 移动端 SDK，按平台和版本应用号选择整合包，并查看兼容要求与更新说明。

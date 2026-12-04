@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-listcolumn
+---
+
 # ListColumn - 数据表下的数据列集合
 
 获取当前指定业务空间，指定表下面的列信息。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-csharp-sdk
+---
+
 # Paraformer C# SDK
 
 通过 C# SDK 调用 Paraformer 转写音频文件并获取识别结果。

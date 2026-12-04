@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-animate-move-api
+---
+
 # 万相-图生动作API参考
 
 基于人物图片和参考视频，生成人物动作视频。

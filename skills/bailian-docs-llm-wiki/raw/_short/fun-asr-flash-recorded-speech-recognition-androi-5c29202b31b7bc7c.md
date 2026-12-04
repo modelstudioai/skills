@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-flash-recorded-speech-recognition-android-sdk
+---
+
 # Fun-ASR-Flash Android SDK
 
 Fun-ASR-Flash非实时语音识别Android SDK可将语音转换为文本。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/create-memory
+---
+
 # 创建与删除记忆库
 
 创建自定义记忆库并管理记忆库生命周期

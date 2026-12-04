@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-createfinreportsummarytask
+---
+
 # CreateFinReportSummaryTask - 创建财报总结任务
 
 创建财报总结接口。

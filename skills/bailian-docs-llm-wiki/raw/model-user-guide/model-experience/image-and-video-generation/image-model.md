@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/image-model
+---
+
 # 图片生成与编辑
 
 选择适合文生图、图片编辑等场景的模型。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation
+---
+
 # 吞吐预留概述
 
 吞吐预留为指定模型锁定专属推理容量，确保业务高峰期不受公共限流影响。本文介绍产品概念、推理模式、付费周期与价格、支持的模型、方案选型与生命周期。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-studio-model-list
+---
+
 # 模型列表
 
 -   [文本生成](model-studio-model-list/model-list-text-generation.md)

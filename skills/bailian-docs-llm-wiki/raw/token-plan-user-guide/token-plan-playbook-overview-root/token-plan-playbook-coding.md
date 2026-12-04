@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-coding
+---
+
 # AI Coding / 开发
 
 -   [合规闸门 · 改前改后各截一张图](../../_short/token-plan-playbook-compliance-gate-8536197a9114aeab.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-directing-pause-travel-api-reference
+---
+
 # HappyOyster-Directing-暂停Travel API参考
 
 请求暂停正在运行的 Directing Travel。暂停完成后可调用恢复或回溯。

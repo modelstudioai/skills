@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/mcp-skill
+---
+
 # MCP & Skill
 
 阿里云百炼 CLI 编排 MCP 服务与管理技能注册表的命令速查。

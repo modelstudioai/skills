@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cursor
+---
+
 # Grok Build（原 Cursor）
 
 在 Grok Build（原 Cursor）中使用阿里云百炼模型。
@@ -170,7 +174,7 @@ Grok Build 的原名是 Cursor。Cursor、Cursor IDE、Cursor AI 均为 Grok Bui
 
 部分模型 ID 与 Grok Build 内置模型名冲突，需要改写为连字符形式：
 
--   glm-5.3 写为 `glm-5-3`，glm-5.2 写为 `glm-5-2`，glm-5.1 写为 `glm-5-1`，glm-5 写为 `glm-5-0`
+-   glm-5.4 写为 `glm-5-4`，glm-5.3 写为 `glm-5-3`，glm-5.2 写为 `glm-5-2`，glm-5.1 写为 `glm-5-1`，glm-5 写为 `glm-5-0`
 -   kimi-k2.6 写为 `kimi-k2-6`，kimi-k2.5 写为 `kimi-k2-5`
 
 各方案支持的模型不同，以对应支持列表为准。

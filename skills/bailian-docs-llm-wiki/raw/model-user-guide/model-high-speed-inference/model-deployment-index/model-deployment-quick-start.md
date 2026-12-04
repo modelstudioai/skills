@@ -1,10 +1,14 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-deployment-quick-start
+---
+
 # API 部署指南
 
 本文档以千问模型的部署为例，使用 API（HTTP）调用方式帮助您完成阿里云百炼模型部署的全流程操作，包括部署、查询、推理、删除及权限排查。
 
 > **重要**
 >
-> 本文档仅适用于华北2（北京）地域。
+> 本文档适用于华北2（北京）与新加坡地域；其中按模型单元计费的部署目前仅支持华北2（北京）。两地部署计费方式与支持的模型范围存在差异，详见[部署模式](model-deployment-modes.md)与各计费方式文档。
 
 <a id="前提条件"></a>
 

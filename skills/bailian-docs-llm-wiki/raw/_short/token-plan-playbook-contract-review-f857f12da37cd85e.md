@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-contract-review
+---
+
 # 合同体检 · 挑出对我不利的条款
 
 让模型把关联条款串起来看，挑出对己方不利的组合型风险。

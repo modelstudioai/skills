@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/plugin-node
+---
+
 # 插件节点
 
 在工作流中接入插件工具，通过配置插件参数调用外部服务能力，支持配置官方和自定义插件。

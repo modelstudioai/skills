@@ -1,59 +1,41 @@
 # agent context
 
-Agent 上下文是百炼平台为智能体应用提供的外部知识与状态管理能力集合，用于在模型推理时补充私有知识、历史记忆和外部数据。它由 Knowledge（原 RAG）、Memory、Connector、ParseX 四个模块组成，各模块可独立配置并按需组合使用。本文基于 [Agent 上下文](../../raw/application-user-guide/agent-context.md) 的目录结构整理，帮助开发者快速定位所需模块。
+Agent 上下文（Agent Context）是百炼平台为智能体应用提供的上下文能力集合，用于在推理过程中为 Agent 补充外部知识与状态信息。它由 Knowledge、Memory、Connector、ParseX 四个模块组成，分别覆盖知识检索、记忆存储、外部连接与文档解析场景。各模块的详细说明见 [Agent 上下文](../../raw/application-user-guide/agent-context.md)。
 
-## 模块概览
+## 模块组成
 
-| 模块 | 定位 | 典型用途 |
+根据 [Agent 上下文](../../raw/application-user-guide/agent-context.md) 的目录结构，Agent 上下文包含以下四个子模块：
+
+| 模块 | 说明 | 原文入口 |
 | --- | --- | --- |
-| Knowledge（原 RAG） | 知识库检索增强 | 将私有文档切片、向量化后召回，作为回答依据 |
-| Memory | 记忆库 | 跨会话保存用户偏好、事实与长期状态 |
-| Connector | 外部连接 | 对接外部系统/服务，扩展 Agent 可调用的数据来源 |
-| ParseX | 文档解析 | 将非结构化文件解析为可供知识库或模型消费的结构化内容 |
+| Knowledge（原 RAG） | 知识库能力，原名 RAG | `agent-context/knowledge-base.md` |
+| Memory | 记忆库能力 | `agent-context/memory-library-overview.md` |
+| Connector | 连接器能力 | `agent-context/overview.md` |
+| ParseX | 解析能力 | `agent-context/getting-started-overview.md` |
 
-四个模块的入口与说明见 [Agent 上下文](../../raw/application-user-guide/agent-context.md)。
-
-> **注意**：Knowledge 模块在旧版文档中称为 "RAG"，当前已更名为 "Knowledge"。检索旧资料或调用相关接口时，需注意名称与路径可能不一致。
-
-## 支持的模型 / 功能
-
-原始文档仅提供了模块索引，未列出各模块支持的模型清单与具体功能矩阵。开发时应以对应子文档为准：
-
-- 知识库构建与召回策略：参见 Knowledge（原 RAG）章节
-- 记忆的写入、读取与生命周期管理：参见 Memory 章节
-- 外部连接的接入方式与鉴权：参见 Connector 章节
-- 文档解析的支持格式与输出结构：参见 ParseX 章节
-
-上述章节均挂载在 [Agent 上下文](../../raw/application-user-guide/agent-context.md) 之下。
-
-## 关键参数
-
-本页不列举具体参数名与默认值，避免与子文档产生偏差。实际配置时请关注以下几类参数（以各模块子文档的定义为准）：
-
-- **Knowledge**：切片粒度、Embedding 模型、召回条数（top-k）、相似度阈值、重排开关
-- **Memory**：记忆作用域（用户级 / 会话级）、写入触发条件、过期与淘汰策略
-- **Connector**：连接类型、鉴权凭据、超时与重试配置
-- **ParseX**：输入文件格式、解析模式、输出结构约定
+> **注意**：Knowledge 模块在文档中标注为「原 RAG」。如果你在旧版文档、SDK 或控制台截图中看到 RAG 相关命名，应理解为同一能力的历史名称，以 Knowledge 为准。
 
 ## 使用方式
 
-1. 在应用中确定需要引入的上下文类型：静态知识用 Knowledge，跨轮次状态用 Memory，实时外部数据用 Connector。
-2. 若知识来源为原始文件（PDF、扫描件、复杂排版文档等），先经 ParseX 解析，再导入 Knowledge。
-3. 在 Agent 编排中启用对应上下文模块，并确认调用顺序：解析 → 入库 → 召回 → 注入提示词。
-4. 通过实际问答验证召回内容与记忆命中情况，再调整参数。
+原始文档 [Agent 上下文](../../raw/application-user-guide/agent-context.md) 本身是一个索引页，仅列出四个子模块的入口链接，未包含调用示例或配置步骤。实际接入时请按需要的能力进入对应子文档：
 
-模块间的依赖关系与入口链接可在 [Agent 上下文](../../raw/application-user-guide/agent-context.md) 中查阅。
+- 需要为 Agent 挂载检索型知识 → 从 Knowledge（原 RAG）入手。
+- 需要跨轮次/跨会话保留状态 → 从 Memory 入手。
+- 需要对接外部系统或数据源 → 从 Connector 入手。
+- 需要对输入文档做结构化解析 → 从 ParseX 入手。
+
+## 关键参数
+
+当前索引文档未提供任何参数定义、字段说明或取值范围。支持的模型列表、鉴权方式、配额与计费口径同样未在该页给出，需查阅各子模块文档确认，不要基于本页推断接口契约。
 
 ## 限制和注意事项
 
-- **文档完整性**：当前原始文档为目录页，不包含参数细节、配额限制与计费说明。上线前务必核对各子模块文档中的限制条款。
-- **命名变更**：RAG → Knowledge 的更名可能导致旧示例代码、旧控制台截图与实际界面不符。
-- **上下文成本**：Knowledge 召回内容与 Memory 记录都会占用模型上下文窗口，需控制注入长度，避免挤占用户输入与推理空间。
-- **数据时效**：Connector 获取的是实时数据，Knowledge 中的内容是入库时的快照；两者混用时需明确以哪一方为准。
-- **权限与隔离**：Memory 与 Connector 涉及用户数据和外部凭据，应按用户/租户维度做好隔离，避免跨会话泄露。
+- **信息完整性**：本页内容来源于目录级文档，不能作为 API 参考使用；涉及参数、返回结构和错误码时，务必回到子模块原文核对。
+- **命名迁移**：RAG → Knowledge 的更名可能尚未在所有周边材料中同步，遇到不一致时以最新子文档为准。
+- **模块边界**：四个模块职责不同，Knowledge 侧重静态知识检索，Memory 侧重动态状态留存，二者不可互相替代；具体差异需在各自文档中确认。
 
 ## 来源文档
 
-- [Agent 上下文](../../raw/application-user-guide/agent-context.md)
+- [Agent 上下文](../../raw/application-user-guide/agent-context.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-context)
 
 

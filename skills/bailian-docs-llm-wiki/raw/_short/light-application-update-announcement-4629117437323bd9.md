@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/light-application-update-announcement
+---
+
 # 全妙轻应用更新公告
 
 本文介绍了全妙轻应用的产品动态。全妙轻应用系列包含了若干个AI Agent（场景化能力）。

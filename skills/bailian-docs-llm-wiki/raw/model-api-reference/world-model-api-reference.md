@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/world-model-api-reference
+---
+
 # 世界模型
 
 -   HappyOyster

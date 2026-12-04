@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/speech-recognition-api-reference
+---
+
 # 语音识别
 
 -   [Qwen-Audio-ASR](speech-recognition-api-reference/qwen-audio-asr-api.md)

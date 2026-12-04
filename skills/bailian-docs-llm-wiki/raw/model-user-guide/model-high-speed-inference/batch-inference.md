@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/batch-inference
+---
+
 # 批量推理
 
 对于无需实时响应的推理场景，批量推理能异步处理大批量的数据请求，成本仅为实时推理的 50% ，且接口兼容 OpenAI，适合执行模型评测、数据标注等批量作业。

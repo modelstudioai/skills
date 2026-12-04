@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/explicit-cache-qwen4
+---
+
 # 显式缓存
 
 适用于 Qwen4 系列与 kimi-k3.1-pro、kimi-k3 模型的显式缓存。通过自动缓存或缓存断点指定需要复用的输入前缀，并按 5 分钟或 1 小时设置缓存有效期，减少重复计算，降低延迟和输入成本。

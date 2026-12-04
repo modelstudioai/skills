@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-gettopicbyid
+---
+
 # GetTopicById - 获取热点对象
 
 根据ID获取热点事件信息。

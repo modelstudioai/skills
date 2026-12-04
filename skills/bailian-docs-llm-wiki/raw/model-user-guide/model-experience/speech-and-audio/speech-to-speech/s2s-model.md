@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/s2s-model
+---
+
 # 语音转语音概述
 
 为“语音输入 → 语音输出”场景（语音对话、语音翻译、同声传译等）选择模型。

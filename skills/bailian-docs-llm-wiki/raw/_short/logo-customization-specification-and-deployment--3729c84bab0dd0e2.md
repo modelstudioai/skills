@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/logo-customization-specification-and-deployment-method
+---
+
 # 全妙Logo定制规范及部署方式
 
 本文档是关于全妙SaaS产品Logo定制规范和部署方式的介绍。

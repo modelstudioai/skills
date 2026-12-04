@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/view-evaluation-results
+---
+
 # 查看评测结果
 
 介绍如何查看评测任务状态与结果详情：任务总览、Case 分析（逐次采样/按题聚合 Pass@K、多模态输入输出展示）、结果分桶与导出回流，以及基线评测报告的解读。

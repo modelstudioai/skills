@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-dir-virtual-data-source
+---
+
 # 虚拟数据源
 
 -   [CreateVirtualDatasourceInstance - 创建虚拟数据源实例](api-dataanalysisgbi-2024-08-23-createvirtualdata-adc28316f8d3d0bc.md)

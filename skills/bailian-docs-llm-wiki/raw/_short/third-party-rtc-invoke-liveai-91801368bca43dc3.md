@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/third-party-rtc-invoke-liveai
+---
+
 # 三方RTC接入视频通话
 
 本文主要介绍如何通过调用三方RTC 链路，与百炼多模态交互开发套件集成，实现视频通话的流程。

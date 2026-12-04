@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/newly-released-models
+---
+
 # 模型上架与更新
 
 按地域和服务部署范围查看模型上架与更新记录；模型下线规则及清单请参考模型下线机制说明。

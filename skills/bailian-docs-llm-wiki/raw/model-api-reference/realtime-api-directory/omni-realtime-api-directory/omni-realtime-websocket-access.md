@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/omni-realtime-websocket-access
+---
+
 # Qwen-Omni-Realtime WebSocket 接入
 
 Qwen-Omni-Realtime WebSocket 接入

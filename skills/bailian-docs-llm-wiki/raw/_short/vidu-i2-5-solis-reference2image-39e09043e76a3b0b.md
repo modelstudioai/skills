@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vidu-i2-5-solis-reference2image
+---
+
 # vidu/vidu-i2.5-solis_reference2image
 
 Vidu 推出的图像生成模型，支持文生图、参考生图和图片编辑，可自定义输出尺寸，一次生成多张图片，支持多种输出格式与透明背景。

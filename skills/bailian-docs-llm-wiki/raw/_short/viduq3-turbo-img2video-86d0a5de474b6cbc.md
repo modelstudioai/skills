@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/viduq3-turbo-img2video
+---
+
 # vidu/viduq3-turbo_img2video
 
 输入图片与文本描述，生成视频。ViduQ3-Turbo图生视频是高性能加速版模型。生成效率极高，兼具优质画质与动态表现，尤其在打斗场面、情绪渲染及语义理解上表现出色。性价比突出，适合图片社交、AI陪伴及特效素材等泛娱乐场景。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-submitchatquestion
+---
+
 # SubmitChatQuestion - 提交问题列表
 
 提交问题列表，通过API GetChatQuestionResp获取结果。

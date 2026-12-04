@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-reindex
+---
+
 # ReIndex - 重建索引
 
 重建索引，会对指定文档重新进行文档解析、分块、构建索引等流程。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tripo-texture-api-reference
+---
+
 # Tripo-贴图
 
 Tripo贴图可为已有3D模型生成贴图，支持PBR材质和最高8K贴图质量。

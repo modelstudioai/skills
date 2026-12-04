@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/csharp-sdk
+---
+
 # SDK 简介
 
 安装并配置百炼 C# SDK，按模型系列选择客户端，了解任务收尾、超时和错误处理。

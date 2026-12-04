@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/playground
+---
+
 # Playground
 
 多知识库聚合问答体验入口

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/create-an-application-based-on-a-custom-method
+---
+
 # 如何基于自定义方式创建应用
 
 本文档介绍了如何通过自定义方式创建应用

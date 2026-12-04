@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/audio-realtime-aoq-access
+---
+
 # Qwen-Audio-Realtime AOQ 接入
 
 Qwen-Audio-Realtime AOQ 接入

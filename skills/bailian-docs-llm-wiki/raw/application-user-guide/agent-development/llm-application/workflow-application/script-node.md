@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/script-node
+---
+
 # 脚本节点
 
 脚本节点用于在工作流中执行自定义代码逻辑，通过编写 JavaScript 或 Python 代码处理输入数据并返回结果。适用于数据转换、格式处理、复杂计算、业务逻辑处理等场景。

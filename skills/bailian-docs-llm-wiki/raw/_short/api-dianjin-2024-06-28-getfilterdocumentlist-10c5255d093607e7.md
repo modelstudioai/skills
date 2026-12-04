@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getfilterdocumentlist
+---
+
 # GetFilterDocumentList - 按元信息过滤查询文档列表
 
 获取文档列表（可按元信息过滤查询，也支持分页查询）。

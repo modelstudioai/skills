@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-gettaskstatus
+---
+
 # GetTaskStatus - 获取任务状态
 
 获取任务状态。

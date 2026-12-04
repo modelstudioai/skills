@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/delete-a-response
+---
+
 # 删除响应
 
 根据 Response ID 删除一个已存储的模型响应。

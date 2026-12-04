@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/configure-mse
+---
+
 # 配置MSE云原生网关
 
 MSE（Microservices Engine）云原生网关使各服务能够互相通信。配置MSE后，可以通过MSE访问部署在私有云VPC中的资源。

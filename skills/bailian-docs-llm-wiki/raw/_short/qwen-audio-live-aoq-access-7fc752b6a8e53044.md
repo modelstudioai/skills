@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-aoq-access
+---
+
 # Qwen-Audio-Live AOQ 接入
 
 使用控制 WebSocket 获取临时凭证并建立 AOQ 媒体连接。

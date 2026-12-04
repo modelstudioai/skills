@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/livetranslate-realtime-websocket-access
+---
+
 # Qwen-LiveTranslate-Realtime WebSocket 接入
 
 Qwen-LiveTranslate-Realtime WebSocket 接入

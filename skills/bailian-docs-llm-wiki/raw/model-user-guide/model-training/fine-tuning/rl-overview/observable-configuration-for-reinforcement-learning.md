@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/observable-configuration-for-reinforcement-learning
+---
+
 # 强化学习的可观测配置与指标参考
 
 本文以 agentic-rl-example 项目为例，介绍如何为强化学习训练配置可观测能力：添加 OpenTelemetry 依赖、接入 Tracing、在控制台查看轨迹与指标。

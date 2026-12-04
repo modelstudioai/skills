@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/miaobi-billing
+---
+
 # 计费说明（妙笔）
 
 本文档主要是关于妙笔（含妙策）、深度写作、标书生成及增购项的计费说明。

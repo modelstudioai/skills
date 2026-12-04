@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk-csharp
+---
+
 # Qwen-Audio-TTS C# SDK
 
 使用 CosyVoice 时，请参见 [CosyVoice C# SDK](cosyvoice-websocket-sdk-csharp-c2c2b009e6d5a87f.md)。

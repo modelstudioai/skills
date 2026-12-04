@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-query-travel-artifacts-api-reference
+---
+
 # HappyOyster-Adventure-查询Travel产物 API参考
 
 查询已完成 Adventure Travel 的录制原片和三个合成变体。对外交付推荐使用 withInstructionAndWatermark。

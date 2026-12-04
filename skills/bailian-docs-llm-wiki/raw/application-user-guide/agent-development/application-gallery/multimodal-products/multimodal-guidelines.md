@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-guidelines
+---
+
 # 使用指南
 
 -   [应用创建](../../../../_short/multimodal-app-creation-ef194a004f7549d5.md)

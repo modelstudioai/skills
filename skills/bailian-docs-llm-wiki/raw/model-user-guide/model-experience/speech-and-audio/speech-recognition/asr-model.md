@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/asr-model
+---
+
 # 语音识别概述
 
 百炼语音识别支持实时音频和录音文件转写，提供多语言与方言、热词与上下文、文本润色、说话人分离等能力。

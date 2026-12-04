@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/image-to-video-general-api-reference
+---
+
 # 万相2.7-图生视频API参考
 
 万相2.7-图生视频模型全新升级，支持 多模态输入 （文本/图像/音频/视频），可完成 首帧生视频、首尾帧生视频、视频续写 三大任务。

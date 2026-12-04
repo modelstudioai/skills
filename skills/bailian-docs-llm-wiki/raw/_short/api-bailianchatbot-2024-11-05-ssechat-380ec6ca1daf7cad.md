@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianchatbot-2024-11-05-ssechat
+---
+
 # SseChat - 问答接口
 
 SSE问答接口。

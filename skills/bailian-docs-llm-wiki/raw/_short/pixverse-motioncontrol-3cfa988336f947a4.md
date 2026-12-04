@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-motioncontrol
+---
+
 # pixverse/pixverse-motioncontrol
 
 Motion Control 支持从参考视频中提取动作，并迁移到目标人物图片上，生成角色复现相同动作的新视频。

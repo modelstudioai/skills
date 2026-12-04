@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cot-summary
+---
+
 # 思维链摘要与加密
 
 Qwen4-Max 返回可展示的思维链摘要和完整思维链的密文，用于多轮对话中恢复历史思考。

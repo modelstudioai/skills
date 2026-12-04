@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vary-region-api-reference
+---
+
 # 万相-图像局部重绘API参考
 
 本文介绍万相-图像局部重绘模型的输入输出参数。

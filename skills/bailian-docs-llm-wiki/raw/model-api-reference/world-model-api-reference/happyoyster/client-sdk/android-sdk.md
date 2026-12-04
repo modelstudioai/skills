@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/android-sdk
+---
+
 # Android SDK
 
 -   [Android SDK 接入指南](../../../../_short/happyoyster-android-sdk-integration-guide-0ec60cb58a01b74a.md)

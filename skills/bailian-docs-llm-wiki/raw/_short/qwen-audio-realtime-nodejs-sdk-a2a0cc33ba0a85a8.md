@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-nodejs-sdk
+---
+
 # Qwen-Audio-Realtime Node.js SDK
 
 通过语音 Node.js SDK 调用 Qwen-Audio-Realtime，配置会话、收发音频、处理转写和工具调用。

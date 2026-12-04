@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyhorse-reference-to-video-api-reference
+---
+
 # HappyHorse-参考生视频API参考
 
 HappyHorse-参考生视频模型支持传入 多张参考图像 ，通过 文本提示词 描述场景，将图像中的主体角色融合生成一段流畅的视频。

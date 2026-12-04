@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk-harmonyos
+---
+
 # Qwen-Audio-TTS HarmonyOS SDK
 
 使用 CosyVoice 时，请参见 [CosyVoice HarmonyOS SDK](cosyvoice-websocket-sdk-harmonyos-340ad797fa66e3f1.md)。

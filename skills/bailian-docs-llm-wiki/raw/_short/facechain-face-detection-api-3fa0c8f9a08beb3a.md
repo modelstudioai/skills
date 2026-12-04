@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/facechain-face-detection-api
+---
+
 # 人物图像检测API详情
 
 > **重要**

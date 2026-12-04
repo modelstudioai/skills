@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/custom-mcp
+---
+
 # 自定义 MCP 服务
 
 除官方 MCP 服务外，阿里云百炼还支持以下三种自定义 MCP 服务部署方式：

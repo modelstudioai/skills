@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/realtime-api-aoq-sdk-function
+---
+
 # 功能参考
 
 -   [连接状态管理](../../../_short/aoq-connection-management-b3a43f4f91587453.md)

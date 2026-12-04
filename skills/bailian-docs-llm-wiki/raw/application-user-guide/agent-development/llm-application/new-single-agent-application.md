@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/new-single-agent-application
+---
+
 # 新版智能体应用（Agent 2.0）
 
 新版智能体应用 （Agent 2.0） 将知识库、MCP 等多种能力统一为工具，并通过自主思考和规划来调用，以解决复杂任务。
@@ -227,7 +231,7 @@ curl --request POST "https://dashscope.aliyuncs.com/api/v1/apps/${APP_ID}/comple
   }'
 ```
 
-`kb_search_configs` 可省略。传入时必须是非空数组，每个知识库 `id` 只能出现一次。`search_filters` 是该库的过滤条件数组，按文档标签过滤时，`tags` 的值也使用数组。未列出的知识库按知识检索服务的配置处理。字段约束和更多过滤示例见[知识检索 API 参考](https://help.aliyun.com/zh/model-studio/knowledgesearch)。
+`kb_search_configs` 可省略。传入时必须是非空数组，每个知识库 `id` 只能出现一次。`search_filters` 是该库的过滤条件数组，按文档标签过滤时，`tags` 的值也使用数组。未列出的知识库按知识检索服务的配置处理。字段约束和更多过滤示例见[知识检索 API 参考](../../../application-api-reference/rag-api/knowledge/knowledgesearch.md)。
 
 <a id="mcp"></a>
 
@@ -382,7 +386,7 @@ curl --request POST "https://dashscope.aliyuncs.com/api/v1/apps/${APP_ID}/comple
 
 ### 通过 API 调用
 
-在应用页面顶部单击**渠道**页签，单击 **API 调用**右侧的**查看 API**，查看通过 API 调用新版智能体应用的方法。详情请参见[新版智能体应用 API](https://help.aliyun.com/zh/model-studio/new-agent-application-api-reference)。
+在应用页面顶部单击**渠道**页签，单击 **API 调用**右侧的**查看 API**，查看通过 API 调用新版智能体应用的方法。详情请参见[新版智能体应用 API](../../../_short/new-agent-application-api-reference-be3bf785ec80b8bd.md)。
 
 <a id="应用管理"></a>
 

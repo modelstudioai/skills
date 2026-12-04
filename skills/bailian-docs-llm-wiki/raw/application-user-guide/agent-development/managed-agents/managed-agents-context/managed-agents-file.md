@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-file
+---
+
 # 文件上传与挂载
 
 文件是独立管理的资源，可被多个会话挂载，生命周期与会话解耦。在控制台文件菜单上传与管理。
@@ -20,7 +24,7 @@
 
 在**文件**页面点击**上传文件**，从本地选择文件后上传。上传后文件进入安全审核（`checking`），审核通过变为 `available` 后才可挂载到会话。审核未通过则标记为 `rejected` 或 `type_rejected`。
 
-通过 API 上传文件，以 multipart/form-data 方式提交。完整参数与响应字段详见 [File API](https://help.aliyun.com/zh/model-studio/file-upload)。
+通过 API 上传文件，以 multipart/form-data 方式提交。完整参数与响应字段详见 [File API](../../../../application-api-reference/managed-agents-api/files-api/file-upload.md)。
 
 <a id="fig-code-group"></a>
 
@@ -238,5 +242,5 @@ client.files().delete("file_xxx");
 
 ## 下一步
 
--   [发起会话](https://help.aliyun.com/zh/model-studio/session-create)：在会话中观察工具如何使用挂载的文件。
+-   [发起会话](../../../../application-api-reference/managed-agents-api/session-api/session-create.md)：在会话中观察工具如何使用挂载的文件。
 -   [运行环境](../managed-agents-environment.md)：配置工具调用的执行沙箱。

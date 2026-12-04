@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/lingque-ccai-aio-user-guide
+---
+
 # 使用指南
 
 -   [产品开通](product-activation-e9f218355eed4465.md)

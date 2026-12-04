@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-recovercolumn
+---
+
 # RecoverColumn - 还原数据列信息
 
 将指定数据表的数据列恢复到初始化关联时的状态。

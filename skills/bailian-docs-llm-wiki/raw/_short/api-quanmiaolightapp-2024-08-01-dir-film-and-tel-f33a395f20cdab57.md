@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-dir-film-and-television-media-video-understanding
+---
+
 # 影视传媒视频理解
 
 -   [SubmitVideoAnalysisTask](api-quanmiaolightapp-2024-08-01-submitvideoanaly-ef57ea0fcf15f145.md)

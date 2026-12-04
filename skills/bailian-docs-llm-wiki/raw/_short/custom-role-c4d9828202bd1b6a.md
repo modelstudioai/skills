@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/custom-role
+---
+
 # 自定义对话角色实践
 
 本文档系统阐述多模态自定义对话角色配置标准及多角色切换流程，核心内容包括：自定义变量、编写角色 prompt、选配音色、维护用户与角色的映射关系。

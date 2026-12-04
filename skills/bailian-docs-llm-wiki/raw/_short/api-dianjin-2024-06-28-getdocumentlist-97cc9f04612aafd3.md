@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getdocumentlist
+---
+
 # GetDocumentList - 获取文档列表
 
 获取文档库内文档列表，可分页查询，也根据文档状态进行过滤查询。

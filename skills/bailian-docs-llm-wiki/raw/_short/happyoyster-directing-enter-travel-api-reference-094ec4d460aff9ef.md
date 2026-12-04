@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-directing-enter-travel-api-reference
+---
+
 # HappyOyster-Directing-客户端进入房间 API参考
 
 客户端使用 ticket 创建实际 Travel，并获取 RTC 入会配置和 Directing 能力版本。creationModel 决定 Travel 可调用的控制接口。

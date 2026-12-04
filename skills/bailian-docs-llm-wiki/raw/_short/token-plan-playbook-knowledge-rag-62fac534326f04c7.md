@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-knowledge-rag
+---
+
 # 个人知识库问答 · RAG 三段式
 
 把公司制度、个人笔记做成能问的知识库，用大白话就能问出正确那一条。

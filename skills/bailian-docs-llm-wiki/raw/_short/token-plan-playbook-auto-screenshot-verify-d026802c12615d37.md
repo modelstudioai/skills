@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-auto-screenshot-verify
+---
+
 # 截图查证 · 看图联网下结论一次跑完
 
 一个 model=auto 请求自动完成图片观察、联网查证与综合结论，夸大说法当场被揪出。

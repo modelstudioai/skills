@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tripo-auto-rig-api-reference
+---
+
 # Tripo-自动绑骨
 
 Tripo自动绑骨可自动为3D模型添加骨骼绑定，支持多种骨骼类型。建议先进行可绑骨检查，验证模型兼容性。

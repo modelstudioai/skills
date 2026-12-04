@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag-wiki
+---
+
 # Wiki 与本体知识图谱
 
 在旗舰版文档知识库中开启 Wiki，将文档整理为可阅读、可检索的主题知识页面（Wiki Page），并通过本体知识图谱浏览页面关联。
@@ -354,11 +358,11 @@ Wiki 的开启、配置与检索通过既有 Knowledge API 接口完成（不新
 
 | 操作 | 接口文档 |
 | --- | --- |
-| 创建知识库并开启 Wiki | [创建知识库并导入 · Wiki 配置参数](https://help.aliyun.com/zh/model-studio/rag-api-create-index#h-ragapi-create-index-wiki) |
-| 开启/关闭 Wiki、修改配置 | [更新知识库 · Wiki 配置参数](https://help.aliyun.com/zh/model-studio/rag-api-update-index#h-ragapi-update-index-wiki) |
-| 查询 Wiki 检索服务 | [查询 Agent 列表](https://help.aliyun.com/zh/model-studio/rag-api-agent-list)（`search_type=wiki`） |
-| Wiki 检索 | [知识检索 · Wiki 检索](https://help.aliyun.com/zh/model-studio/knowledgesearch#section-wiki-retrieval) |
-| Wiki 错误码 | [Knowledge API 错误码 · Wiki 相关](https://help.aliyun.com/zh/model-studio/rag-api-errors#h-ragapi-errors-wiki) |
+| 创建知识库并开启 Wiki | [创建知识库并导入 · Wiki 配置参数](../../../../application-api-reference/rag-api/rag-api-knowledge-base/rag-api-create-index.md#h-ragapi-create-index-wiki) |
+| 开启/关闭 Wiki、修改配置 | [更新知识库 · Wiki 配置参数](../../../../application-api-reference/rag-api/rag-api-knowledge-base/rag-api-update-index.md#h-ragapi-update-index-wiki) |
+| 查询 Wiki 检索服务 | [查询 Agent 列表](../../../../application-api-reference/rag-api/rag-api-agents/rag-api-agent-list.md)（`search_type=wiki`） |
+| Wiki 检索 | [知识检索 · Wiki 检索](../../../../application-api-reference/rag-api/knowledge/knowledgesearch.md#section-wiki-retrieval) |
+| Wiki 错误码 | [Knowledge API 错误码 · Wiki 相关](../../../../application-api-reference/rag-api/rag-api-errors.md#h-ragapi-errors-wiki) |
 
 <a id="api-接入注意事项"></a>
 

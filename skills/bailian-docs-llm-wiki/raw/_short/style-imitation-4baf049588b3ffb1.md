@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/style-imitation
+---
+
 # 文章风格和格式学习
 
 <a id="功能概述"></a>

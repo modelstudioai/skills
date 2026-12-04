@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/realtime-websocket-python-sdk-qwen-tts-realtime
+---
+
 # Qwen-TTS-Realtime Python SDK
 
 通过 WebSocket 使用 DashScope Python SDK 调用 Qwen-TTS-Realtime。

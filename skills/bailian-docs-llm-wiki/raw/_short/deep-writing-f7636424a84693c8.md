@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deep-writing
+---
+
 # 深度写作
 
 本文档是关于全妙深度写作的操作指导。

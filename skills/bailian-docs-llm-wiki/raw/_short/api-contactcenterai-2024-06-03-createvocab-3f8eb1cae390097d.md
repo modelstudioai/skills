@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-contactcenterai-2024-06-03-createvocab
+---
+
 # CreateVocab - 创建热词
 
 将一组语音热词上传到服务端，并获取返回热词ID。

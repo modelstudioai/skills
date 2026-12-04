@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-nodejs-sdk
+---
+
 # Qwen-Audio-ASR-Filetrans Node.js SDK
 
 通过语音 Node.js SDK 调用 Qwen-Audio-ASR-Filetrans，提交录音文件 URL、查询异步任务并下载转写结果。

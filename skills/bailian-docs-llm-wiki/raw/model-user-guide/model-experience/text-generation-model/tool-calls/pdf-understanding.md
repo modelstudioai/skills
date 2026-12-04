@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pdf-understanding
+---
+
 # PDF理解
 
 PDF理解功能使模型能够解析PDF文档中的文字与图片，通过 Chat Completions、Responses API、DashScope 或 Anthropic 兼容接口进行分析。

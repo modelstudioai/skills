@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/billing
+---
+
 # 计费说明
 
 记忆库商业化定价、免费额度与计费示例

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-realtime-csharp-sdk
+---
+
 # Fun-ASR-Realtime C# SDK 接入
 
 通过 C# SDK 向 Fun-ASR-Realtime 流式发送音频并接收识别结果。

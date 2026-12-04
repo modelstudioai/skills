@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/data-connector-node
+---
+
 # 数据连接器节点
 
 数据连接器节点通过已创建的连接器调用其自动生成的工具，从外部数据源检索或获取数据，并将结果作为变量供后续节点使用。

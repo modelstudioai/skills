@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/image-to-video-first-and-last-frames-guide
+---
+
 # 图生视频-基于首尾帧
 
 万相图生视频模型支持基于首帧图像、尾帧图像与文本提示词，生成平滑过渡的视频。

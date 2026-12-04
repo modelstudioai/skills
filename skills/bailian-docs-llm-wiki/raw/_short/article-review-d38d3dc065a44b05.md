@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/article-review
+---
+
 # 智能审校
 
 本文档主要介绍全妙-智能审校的功能。

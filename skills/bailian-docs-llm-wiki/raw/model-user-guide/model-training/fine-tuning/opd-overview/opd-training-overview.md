@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/opd-training-overview
+---
+
 # OPD 蒸馏训练概述
 
 百炼 OPD 蒸馏训练概述——基本概念、训练方式选型、端到端流程、环境准备与任务提交

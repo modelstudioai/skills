@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/retrieve-a-response
+---
+
 # 获取响应
 
 根据响应 ID 查询已存储的响应，包括后台任务的状态和结果。

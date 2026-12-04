@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/hot-phrase-management
+---
+
 # 热词组配置管理与使用
 
 为提升语音转译的准确性，您可以在语音质检分析场景中使用热词组。本文档将介绍其配置与使用方法。

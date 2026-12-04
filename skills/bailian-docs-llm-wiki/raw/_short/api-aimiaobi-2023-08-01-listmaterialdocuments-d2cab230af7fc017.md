@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listmaterialdocuments
+---
+
 # ListMaterialDocuments - 获取素材列表
 
 获取素材列表：获取素材库中素材列表。

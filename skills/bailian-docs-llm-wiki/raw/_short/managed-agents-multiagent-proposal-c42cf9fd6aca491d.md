@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-multiagent-proposal
+---
+
 # 进阶：多智能体定制复杂提案
 
 用 multiagent 协调者模式组织专家子 Agent 团队协作产出销售提案，用 Session Threads API 与线程级事件流精确观察每个子 Agent 的运行。

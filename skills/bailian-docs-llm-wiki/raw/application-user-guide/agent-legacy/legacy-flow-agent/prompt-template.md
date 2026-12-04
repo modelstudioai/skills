@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/prompt-template
+---
+
 # Prompt模板概述
 
 在构建大语言模型应用时，为不同业务场景反复构建和调整结构相似的 Prompt 耗时且难以维护。通过使用 Prompt 模板，可将 Prompt 的固定结构与动态变量分离，创建可复用的模板，以实现Prompt的统一管理和优化，高效生成Prompt。
@@ -39,7 +43,7 @@ Prompt 模板分为预置 Prompt 模板和自定义 Prompt 模板，均在[提�
 
 #### 1\. 查看
 
-预置Prompt模板主要通过 API 查看：调用 [ListPromptTemplates - 获取Prompt模板列表](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listprompttemplates)接口（`type=System`），可获取当前业务空间可用的全部预置模板及其变量列表。
+预置Prompt模板主要通过 API 查看：调用 [ListPromptTemplates - 获取Prompt模板列表](../../../_short/api-bailian-2023-12-29-listprompttemplates-16aa76e6889fef61.md)接口（`type=System`），可获取当前业务空间可用的全部预置模板及其变量列表。
 
 [提示词管理](https://bailian.console.aliyun.com/flow-agent/prompt-manage)页面主要展示自定义模板，预置模板的卡片视图可能因控制台版本而异。以卡片形式展示时，包含模板内容摘要和模板 ID，卡片底部提供 **查看详情**、**复制** 和更多操作（**···**）按钮。
 
@@ -103,8 +107,8 @@ Prompt 模板分为预置 Prompt 模板和自定义 Prompt 模板，均在[提�
 
 #### API
 
-1.  **获取业务空间ID：**[获取APP ID 和 Workspace ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id)。
-2.  **创建自定义Prompt模板：**使用[CreatePromptTemplate - 创建Prompt模板](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-createprompttemplate)接口。
+1.  **获取业务空间ID：**[获取APP ID 和 Workspace ID](../../../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md)。
+2.  **创建自定义Prompt模板：**使用[CreatePromptTemplate - 创建Prompt模板](../../../_short/api-bailian-2023-12-29-createprompttemplate-5d322a6c80396e15.md)接口。
 
 <a id="2-查看与管理-2"></a>
 
@@ -152,11 +156,11 @@ Prompt 模板分为预置 Prompt 模板和自定义 Prompt 模板，均在[提�
 
 #### API
 
-1.  打开[获取Prompt模板](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getprompttemplate)接口调用文档，单击**调试**。
+1.  打开[获取Prompt模板](../../../_short/api-bailian-2023-12-29-getprompttemplate-33268b72d11a1cac.md)接口调用文档，单击**调试**。
     
 2.  在**参数配置**界面分别输入 workspaceId 和 promptTemplateId。
     
-    -   **workspaceId**：即业务空间ID。获取方法参见[获取APP ID 和 Workspace ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id)。
+    -   **workspaceId**：即业务空间ID。获取方法参见[获取APP ID 和 Workspace ID](../../../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md)。
     -   **promptTemplateId**：即预置Prompt模板或自定义模板ID。在模板卡片上获取模板Id即可。
 3.  单击**发起调用**即可在线调试接口。
     
@@ -186,11 +190,11 @@ Prompt 模板分为预置 Prompt 模板和自定义 Prompt 模板，均在[提�
 
 #### SDK
 
-1.  打开[获取Prompt模板](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getprompttemplate)接口调用文档，单击**调试**。
+1.  打开[获取Prompt模板](../../../_short/api-bailian-2023-12-29-getprompttemplate-33268b72d11a1cac.md)接口调用文档，单击**调试**。
     
 2.  在**参数配置**界面分别输入workspaceId和promptTemplateId。配置完成后，workspaceId和promptTemplateId将自动填充至SDK示例中。
     
-    -   **workspaceId**：即业务空间ID。获取方法参见[获取APP ID 和 Workspace ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id)。
+    -   **workspaceId**：即业务空间ID。获取方法参见[获取APP ID 和 Workspace ID](../../../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md)。
     -   **promptTemplateId**：即预置Prompt模板或自定义Prompt模板ID。在模板卡片上获取模板 Id 即可。
 3.  在调试界面中单击**SDK示例。**
     

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/explicit-cache-guide
+---
+
 # 显式缓存最佳实践
 
 本文介绍显式缓存的使用方法和最佳实践。显式缓存通过在请求中添加缓存标记，确保相同输入内容确定性命中缓存，从而显著降低成本和延迟。

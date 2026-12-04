@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getsummarytaskresult
+---
+
 # GetSummaryTaskResult - 获取财报总结任务结果
 
 获取财报总结任务结果。

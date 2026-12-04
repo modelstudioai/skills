@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pan-enterprise-voc-mining
+---
+
 # 泛企业VOC挖掘
 
 泛企业VOC挖掘工具通过大模型对评论、论坛、客服聊天及通话等非结构化VOC数据实现智能标签化处理，支持标签选择或自定义，相比人工或规则打标，具备更高的准确率及响应速度，可快速适配业务标签的动态变化需求。

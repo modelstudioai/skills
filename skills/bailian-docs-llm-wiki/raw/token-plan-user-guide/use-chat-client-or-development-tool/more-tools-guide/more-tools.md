@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/more-tools
+---
+
 # 通用接入指南
 
 在兼容 OpenAI 或 Anthropic API 的第三方工具中接入阿里云百炼。

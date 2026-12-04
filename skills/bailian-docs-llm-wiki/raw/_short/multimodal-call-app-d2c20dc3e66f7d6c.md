@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-call-app
+---
+
 # 接入百炼智能体应用
 
 本文介绍如何在多模态交互应用中接入百炼智能体应用，以及在客户端调用。

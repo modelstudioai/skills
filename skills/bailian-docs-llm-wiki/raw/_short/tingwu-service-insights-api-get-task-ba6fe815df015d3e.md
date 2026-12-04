@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-service-insights-api-get-task
+---
+
 # GetTask - 查询通用服务洞察任务状态和结果
 
 查询通用服务洞察任务的状态和结果。

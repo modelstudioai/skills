@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-python-sdk
+---
+
 # Paraformer Python SDK
 
 本文介绍Paraformer非实时语音识别Python SDK的参数和接口细节。

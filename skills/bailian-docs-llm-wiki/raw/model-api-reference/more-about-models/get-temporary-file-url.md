@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/get-temporary-file-url
+---
+
 # 上传本地文件获取临时URL
 
 在调用多模态、图像、视频或音频模型时，通常需要传入文件的 URL。为此，阿里云百炼提供了 免费 临时存储空间，您可将本地文件上传至该空间并获得 URL（ 有效期为 48 小时 ）。

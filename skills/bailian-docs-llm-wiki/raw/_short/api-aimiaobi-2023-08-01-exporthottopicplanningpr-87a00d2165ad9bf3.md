@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-exporthottopicplanningproposals
+---
+
 # ExportHotTopicPlanningProposals - 导出选题策划文档
 
 导出选题策划文档，响应为一个可公开访问的URL。一小时后失效。

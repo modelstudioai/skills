@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/light-application-billing-document
+---
+
 # 计费说明（全妙轻应用）
 
 -   [电商零售推广文案写作计费](e-commerce-retail-promotion-copywriting-billing-8ff9aa55a11f6e76.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-message-websocket-sdk-android
+---
+
 # Qwen-Audio-ASR-Message Android SDK
 
 <a id="前提条件"></a>

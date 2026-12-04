@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/best-practices
+---
+
 # 最佳实践
 
 -   [客服服务质检最佳实践](customer-service-quality-inspection-best-practic-5832e83bc023737d.md)

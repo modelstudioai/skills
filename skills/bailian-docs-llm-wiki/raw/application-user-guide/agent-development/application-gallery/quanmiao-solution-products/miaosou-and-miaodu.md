@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/miaosou-and-miaodu
+---
+
 # 妙搜和妙读
 
 -   [计费说明（妙搜和妙读）](../../../../_short/miaosou-miaodu-api-billing-a0753f588ea7ef13.md)

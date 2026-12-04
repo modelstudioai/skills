@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-csharp
+---
+
 # CosyVoice C# SDK
 
 <a id="快速开始"></a>

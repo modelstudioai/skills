@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/technical-solutions
+---
+
 # 技术解决方案
 
 -   [高效搭建 AI 智能体与工作流应用](https://www.aliyun.com/solution/tech-solution/build-ai-applications-based-on-alibaba-cloud-model-studio)

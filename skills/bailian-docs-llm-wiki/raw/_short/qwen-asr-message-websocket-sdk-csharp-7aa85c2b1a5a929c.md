@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-message-websocket-sdk-csharp
+---
+
 # Qwen-Audio-ASR-Message C# SDK
 
 <a id="快速开始"></a>

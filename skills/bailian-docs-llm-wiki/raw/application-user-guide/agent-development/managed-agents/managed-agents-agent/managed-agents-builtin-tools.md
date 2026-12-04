@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-builtin-tools
+---
+
 # Agent 工具配置
 
 Managed Agents 提供内置工具，覆盖任务规划、命令执行、文件操作、网络访问、知识检索与产出物标记。除知识检索调用平台服务外，其余工具在会话绑定的运行环境中执行。
@@ -141,7 +145,7 @@ Managed Agents 提供内置工具，覆盖任务规划、命令执行、文件�
 -   MCP 工具的审批策略配置在 `tools[]` 中 `type` 为 `mcp_toolkit` 的项的 `default_config` / `configs` 字段，**不在** `mcp_servers[]` 中设置。
 -   全部省略时，默认策略为 `always_allow`。
 
-字段完整定义详见 [Agent API](https://help.aliyun.com/zh/model-studio/agent-api)。
+字段完整定义详见 [Agent API](../../../../application-api-reference/managed-agents-api/agent-api.md)。
 
 <a id="下一步"></a>
 

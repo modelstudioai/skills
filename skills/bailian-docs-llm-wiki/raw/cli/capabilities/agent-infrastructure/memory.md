@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/memory
+---
+
 # Memory
 
 使用阿里云百炼 CLI 写入和检索长期记忆、管理记忆节点与画像模板、读取用户画像，并导出技能记忆。
@@ -12,7 +16,7 @@
 
 ## 配置业务空间
 
-Memory 命令通过业务空间专属域名调用记忆库 API，所有命令都必须提供业务空间 ID（Workspace ID），且 API Key 须属于同一业务空间。业务空间 ID 的获取方式见[认证](https://help.aliyun.com/zh/model-studio/memory/authentication)。
+Memory 命令通过业务空间专属域名调用记忆库 API，所有命令都必须提供业务空间 ID（Workspace ID），且 API Key 须属于同一业务空间。业务空间 ID 的获取方式见[认证](../../../application-api-reference/long-term-memory-new/api-overview/authentication.md)。
 
 按以下任一方式提供业务空间 ID，优先级从高到低：
 

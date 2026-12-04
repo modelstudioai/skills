@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/speech-synthesis-using-aoq-access-qwen-audio-3-0-tts-flash
+---
+
 # 使用 AOQ 接入 qwen-audio-3.1-tts-flash 实现语音合成
 
 通过 AOQ 接入 qwen-audio-3.1-tts-flash，分段发送文本，在 Android 应用中缓存并播放合成的 PCM 音频。

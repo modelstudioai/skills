@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/netease-mail
+---
+
 # 网易邮箱
 
 用邮箱地址和授权码连接网易 163 邮箱，让智能体通过 IMAP/SMTP 协议访问邮件。

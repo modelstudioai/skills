@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/chai-dialogue-analysis-aio-model-calls-price-reduction-notification
+---
+
 # CCAI降价通知
 
 尊敬的阿里云用户：

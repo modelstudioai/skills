@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/real-time-speech-recognition-user-guide
+---
+
 # 实时语音识别
 
 了解实时语音识别的模型特性、音频流调用方式和识别效果优化方法。

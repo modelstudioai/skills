@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-dynamic-workflow
+---
+
 # 动态工作流
 
 在 Managed Agents 中创建、运行和复用动态工作流，支持在会话中生成或手动编写 JavaScript。
@@ -336,7 +340,7 @@ Agent 的 `multiagent` 中还有一组内联脚本配置：
 | 关闭 | 开启 | 允许调用已绑定的工作流固定发布版本。 |
 | 开启 | 开启 | 同时支持内联脚本与固定版本复用。 |
 
-仅开启复用不要求配置 `predefined_agents` 或启用 `inline_agents`。关闭开关可以保留已有绑定。修改 Agent 后，新 Session 使用新的 Agent 版本，已有 Session 不自动切换配置。Agent 配置的完整字段见 [创建 Agent](https://help.aliyun.com/zh/model-studio/agent-create)。
+仅开启复用不要求配置 `predefined_agents` 或启用 `inline_agents`。关闭开关可以保留已有绑定。修改 Agent 后，新 Session 使用新的 Agent 版本，已有 Session 不自动切换配置。Agent 配置的完整字段见 [创建 Agent](../../../../application-api-reference/managed-agents-api/agent-api/agent-create.md)。
 
 <a id="input-schema-的作用"></a>
 
@@ -399,6 +403,6 @@ Agent 的 `multiagent` 中还有一组内联脚本配置：
 
 ## 相关文档
 
--   [Dynamic Workflow API](https://help.aliyun.com/zh/model-studio/dynamic-workflow-api)：创建、更新、归档和版本查询。
--   [创建 Agent](https://help.aliyun.com/zh/model-studio/agent-create)：配置 `multiagent.workflows` 与 `multiagent.reuse_workflows`。
+-   [Dynamic Workflow API](../../../../application-api-reference/managed-agents-api/dynamic-workflow-api.md)：创建、更新、归档和版本查询。
+-   [创建 Agent](../../../../application-api-reference/managed-agents-api/agent-api/agent-create.md)：配置 `multiagent.workflows` 与 `multiagent.reuse_workflows`。
 -   [多智能体协作](managed-agents-multiagent.md)：配置 coordinator 编队。

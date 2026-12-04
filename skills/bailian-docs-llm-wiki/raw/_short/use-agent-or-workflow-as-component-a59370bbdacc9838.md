@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/use-agent-or-workflow-as-component
+---
+
 # 使用智能体或工作流作为组件
 
 智能体或工作流应用可发布为模块化的组件，供其他智能体或工作流应用接入使用，实现功能复用，加速复杂 AI 应用开发。

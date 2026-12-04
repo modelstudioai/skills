@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-industrial-instruction-guidelines
+---
+
 # 使用指南
 
 本文介绍如何配置并使用通义听悟-工业生产指令转写Agent。

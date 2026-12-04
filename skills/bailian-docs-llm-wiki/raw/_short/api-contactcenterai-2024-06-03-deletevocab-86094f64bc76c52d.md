@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-contactcenterai-2024-06-03-deletevocab
+---
+
 # DeleteVocab - 删除热词
 
 根据词表的ID删除对应的词表。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listtopicviewpointrecommendeventlist
+---
+
 # ListTopicViewPointRecommendEventList - 获取热点事件推荐观点列表
 
 获取热点事件推荐观点列表。

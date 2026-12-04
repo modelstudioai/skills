@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kimi-k3-1-pro-highspeed-by-moonshot
+---
+
 # kimi/kimi-k3.1-pro-highspeed
 
 kimi/kimi-k3.1-pro-highspeed 是由月之暗面提供推理服务的 Kimi 高速版模型，支持文本和图像输入，上下文长度为 1048576 Token。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-product-video
+---
+
 # 商品图变展示视频 · 静图秒变主图短视频
 
 一张商品图，让产品不动、只有光影流转，生成主图展示短视频。

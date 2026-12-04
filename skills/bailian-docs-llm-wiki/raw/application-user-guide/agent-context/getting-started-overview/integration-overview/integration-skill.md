@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/integration-skill
+---
+
 # Skill 接入要求
 
 了解 ParseX Skill 正式发布后的选择方法、不可变配置绑定与接入验收要求。

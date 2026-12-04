@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/get-started-with-models
+---
+
 # 开始使用
 
 -   [模型服务概览](get-started-with-models/what-is-model-studio.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-dir-composition-correction
+---
+
 # 作文批改
 
 -   [RunEssayCorrection](api-quanmiaolightapp-2024-08-01-runessaycorrecti-d201fc8a34dcfe56.md)

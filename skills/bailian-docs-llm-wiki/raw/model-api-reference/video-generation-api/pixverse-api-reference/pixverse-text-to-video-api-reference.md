@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-text-to-video-api-reference
+---
+
 # 爱诗-文生视频API参考
 
 爱诗-文生视频模型基于 文本提示词 ，生成一段流畅的视频。

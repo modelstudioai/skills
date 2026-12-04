@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-live
+---
+
 # qwen-audio-3.1-live
 
 Qwen-Audio-3.1-Live 支持实时双工语音对话。应用或后台模型处理任务时，语音模型仍可与用户交谈，并播报任务进度和结果。Client 模式由应用处理任务，Responses 模式由百炼调用指定的后台模型。两种模式都可通过函数调用接入业务工具。

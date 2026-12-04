@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-client-events
+---
+
 # Qwen-Audio-Live 客户端事件
 
 配置会话、发送音频并回传任务结果。

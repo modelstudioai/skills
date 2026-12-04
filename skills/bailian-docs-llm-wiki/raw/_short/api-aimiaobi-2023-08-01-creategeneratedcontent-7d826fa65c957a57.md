@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-creategeneratedcontent
+---
+
 # CreateGeneratedContent - 保存文档
 
 保存文档：用来保存妙笔中创作的文章，支持富文本。

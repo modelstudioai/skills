@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-livetranslate-csharp-sdk
+---
+
 # Qwen-LiveTranslate-Realtime C# SDK
 
 使用 C# SDK 通过 WebSocket 调用 Qwen-LiveTranslate-Realtime，将输入语音实时翻译为目标语言的文本和音频。

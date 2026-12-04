@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-savedatasourceorderconfig
+---
+
 # SaveDataSourceOrderConfig - 保存信源权重配置
 
 保存用户写作信源配置，通用搜索信源配置的配置信息。

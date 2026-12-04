@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/siliconflow-deepseek-api
+---
+
 # DeepSeek-硅基流动
 
 本文档介绍硅基流动 DeepSeek 模型的服务开通、接入地址、调用参数、响应字段、功能支持与计费信息。

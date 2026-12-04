@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-products-faq
+---
+
 # 多模态交互开发套件常见问题
 
 <a id="功能介绍"></a>

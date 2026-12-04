@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/compliance-and-launch-filing-guide-for-ai-apps-powered-by-the-tongyi-model
+---
+
 # 千问大模型应用上架及合规备案
 
 各位开发者开发的应用/小程序中通过阿里云百炼大模型服务平台接入了千问、万相等系列大模型，想要将接入大模型的应用/小程序上架到应用市场/小程序平台中，上架平台需要开发者提供各种资料，本篇将引导各位开发者如何获取对应资料。

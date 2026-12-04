@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/llm-node
+---
+
 # 大模型节点
 
 大模型节点用于在工作流中调用大型语言模型，通过配置提示词和模型参数，根据输入生成文本回复。

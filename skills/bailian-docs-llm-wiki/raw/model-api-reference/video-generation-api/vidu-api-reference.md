@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vidu-api-reference
+---
+
 # Vidu
 
 -   [Vidu-文生视频](vidu-api-reference/vidu-text-to-video-api-reference.md)

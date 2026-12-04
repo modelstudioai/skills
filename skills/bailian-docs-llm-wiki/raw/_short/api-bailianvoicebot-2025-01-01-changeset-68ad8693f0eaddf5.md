@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-changeset
+---
+
 # 版本说明
 
 <a id="变更时间-2026-05-21"></a>

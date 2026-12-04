@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-image-generation
+---
+
 # 接入图像生成模型
 
 在 Agent 工具中调用 Token Plan 图像生成模型，根据文字描述生成图片并下载到本地。

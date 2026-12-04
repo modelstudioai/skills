@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-realtime-websocket-sdk-harmonyos
+---
+
 # Fun-ASR-Realtime HarmonyOS SDK
 
 <a id="前提条件"></a>

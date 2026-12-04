@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/connector
+---
+
 # Connector
 
 使用阿里云百炼 CLI 发现连接器工具、查看入参并在已授权连接器实例上执行工具。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-csharp-sdk
+---
+
 # Fun-ASR C# SDK
 
 通过 C# SDK 调用 Fun-ASR 转写音频文件并获取识别结果。

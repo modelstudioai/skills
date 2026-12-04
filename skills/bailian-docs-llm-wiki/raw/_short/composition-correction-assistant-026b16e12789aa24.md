@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/composition-correction-assistant
+---
+
 # 作文批改助手
 
 作文批改助手帮助教师高效批改作文。它自动分析学生作文，检查语法和拼写错误，识别诗词典故。快速生成结构化评分评语和修改建议，减少手动批改时间，提升批改效率和反馈质量。

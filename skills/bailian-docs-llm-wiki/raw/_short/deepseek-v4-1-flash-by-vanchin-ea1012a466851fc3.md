@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-1-flash-by-vanchin
+---
+
 # vanchin/deepseek-v4.1-flash
 
 DeepSeek-V4.1-Flash 是 DeepSeek 全新模型结构系列中尺寸最小的模型，具备原生多模态视觉理解能力。全新模型结构的设计初衷是：能力上限更高、推理速度更快、吞吐更大，并可扩展到更大参数模型。

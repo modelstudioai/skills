@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/finetune-deploy
+---
+
 # 模型微调与部署
 
 阿里云百炼 CLI 模型微调与部署文档入口。

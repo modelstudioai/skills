@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/transmission-security
+---
+
 # 传输安全
 
 -   [以加密的方式接入模型推理功能](transmission-security/encrypted-access-to-model-inference.md)

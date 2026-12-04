@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-list-visual-understanding
+---
+
 # 视觉理解
 
 -   [qwen3-vl-plus](model-list-visual-understanding/qwen3-vl-plus.md)

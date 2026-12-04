@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listcustomtext
+---
+
 # ListCustomText - 获取自定义文本列表
 
 获取自定义文本列表。

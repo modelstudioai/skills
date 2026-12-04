@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-pen-creative-articles
+---
+
 # 妙笔-创作文章
 
 -   [RunAiHelperWriting](api-aimiaobi-2023-08-01-runaihelperwriting-9e965c7e9fdbd13a.md)

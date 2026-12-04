@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/viduq4-preview-img2video
+---
+
 # vidu/viduq4-preview_img2video
 
 输入图片与文本描述，生成视频。ViduQ4 Preview是Vidu视频生成模型预览版，支持生成3～16秒视频，分辨率最高支持4K。

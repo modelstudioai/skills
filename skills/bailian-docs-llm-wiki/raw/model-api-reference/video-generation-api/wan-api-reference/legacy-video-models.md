@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/legacy-video-models
+---
+
 # 万相-早期视频模型（2.1-2.6）
 
 -   [万相-图生视频-基于首帧（2.1-2.6）](../../../_short/legacy-image-to-video-api-reference-8b02dd673da405f1.md)

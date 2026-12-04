@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/image-instance-segmentation
+---
+
 # 人物实例分割
 
 人物实例分割可以识别出图像中的不同人物对象，并画出每个对象边界的像素级掩码。

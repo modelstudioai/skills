@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/introduction-to-skill
+---
+
 # Skill
 
 Skill 是可添加到智能体应用的能力包，用于让智能体在对话中自动处理特定类型的任务。通过 Skill，智能体无需额外编码即可获得文件处理、数据分析等专业能力。
@@ -194,4 +198,4 @@ Skill 管理是否收费？
 
 是否支持将自定义 Skill 共享给其他阿里云账号？
 
-自定义 Skill 仅在当前阿里云账号的当前业务空间内可见，暂不支持公开发布或跨账号共享。如需在其他阿里云账号使用，可通过[下载 Skill 包](https://help.aliyun.com/zh/model-studio/skill-version-download)接口导出 ZIP 文件，由其他阿里云账号上传创建。
+自定义 Skill 仅在当前阿里云账号的当前业务空间内可见，暂不支持公开发布或跨账号共享。如需在其他阿里云账号使用，可通过[下载 Skill 包](../../../application-api-reference/managed-agents-api/skills-api/skill-version-download.md)接口导出 ZIP 文件，由其他阿里云账号上传创建。

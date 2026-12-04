@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listvoiceaccessprofile
+---
+
 # ListVoiceAccessProfile
 
 获取三方语音配置列表

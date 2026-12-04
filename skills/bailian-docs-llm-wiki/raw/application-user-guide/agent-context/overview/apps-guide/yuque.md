@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/yuque
+---
+
 # 语雀
 
 通过 API Key 身份验证配置连接语雀，让智能体访问语雀文档与知识库。

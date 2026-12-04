@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-image-api-reference
+---
+
 # 万相
 
 -   [万相-文生图V2](wan-image-api-reference/text-to-image-v2-api-reference.md)

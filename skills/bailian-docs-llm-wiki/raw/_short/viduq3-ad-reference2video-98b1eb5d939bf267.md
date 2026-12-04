@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/viduq3-ad-reference2video
+---
+
 # vidu/viduq3-ad_reference2video
 
 ViduQ3-Ad是面向广告行业的专用模型，主打"营销级切镜+智能运镜+直出音效"三大能力，上传商品图即可生成16秒广告视频，降低广告视频的创作门槛与制作成本。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianchatbot-2024-11-05-overview
+---
+
 # API概览
 
 <a id="api标准及多语言预置sdk"></a>

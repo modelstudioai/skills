@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/official-application-tongyi-translate-overview
+---
+
 # 通义多模态翻译
 
 提供基于通义翻译大模型的编排和调试，在支持文本、图片、网页等内容多语言翻译的基础上，提供术语自适应干预、敏感词定义、译文格式转换等定制能力，让译文更符合不同业务场景的具体需求。

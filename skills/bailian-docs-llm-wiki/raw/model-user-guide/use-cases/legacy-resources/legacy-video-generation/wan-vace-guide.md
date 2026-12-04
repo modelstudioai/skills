@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-vace-guide
+---
+
 # 视频编辑2.1
 
 万相视频编辑统一模型支持 多模态输入 （文本/图像/视频），可实现 多图参考、视频重绘、局部编辑、视频延展、画面扩展 五大核心能力。

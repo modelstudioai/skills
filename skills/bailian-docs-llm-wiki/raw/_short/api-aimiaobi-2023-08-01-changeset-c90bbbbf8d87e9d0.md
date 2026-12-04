@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-changeset
+---
+
 # 版本说明
 
 <a id="变更时间-2025-12-29"></a>

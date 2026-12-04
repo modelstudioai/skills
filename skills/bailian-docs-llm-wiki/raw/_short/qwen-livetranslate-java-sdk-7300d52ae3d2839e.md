@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-livetranslate-java-sdk
+---
+
 # Qwen-LiveTranslate-Realtime Java SDK
 
 本文档介绍如何使用 DashScope Java SDK 调用实时音视频翻译（Qwen-LiveTranslate-Realtime）模型。

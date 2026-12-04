@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-base-specifications
+---
+
 # 容量与限制
 
 阿里云百炼知识库在业务空间、文件上传、切片、知识检索与问答服务、数据集及 API 调用等环节的容量上限与使用限制。
@@ -146,8 +150,8 @@
 
 | 接口 | 单次上限 | 文档 |
 | --- | --- | --- |
-| 批量删除切片 | 10 个 | [删除切片](https://help.aliyun.com/zh/model-studio/rag-api-delete-chunk) |
-| 批量查询文件 | 20 个 ID | [查询文件详情](https://help.aliyun.com/zh/model-studio/rag-api-list-file) |
+| 批量删除切片 | 10 个 | [删除切片](../../../../application-api-reference/rag-api/rag-api-chunks/rag-api-delete-chunk.md) |
+| 批量查询文件 | 20 个 ID | [查询文件详情](../../../../application-api-reference/rag-api/rag-api-data-import/rag-api-list-file.md) |
 
 <a id="请求频率"></a>
 
@@ -155,7 +159,7 @@
 
 ### 请求频率
 
-知识库管理和数据导入接口按 QPS 限流；知识检索与问答服务按实例绑定的知识库最低并发限流。超出时返回 HTTP `429`。完整限流规则见[限流说明](https://help.aliyun.com/zh/model-studio/rag-api-rate-limits)。
+知识库管理和数据导入接口按 QPS 限流；知识检索与问答服务按实例绑定的知识库最低并发限流。超出时返回 HTTP `429`。完整限流规则见[限流说明](../../../../application-api-reference/rag-api/rag-api-rate-limits.md)。
 
 | 接口类别 | QPS 上限 |
 | --- | --- |

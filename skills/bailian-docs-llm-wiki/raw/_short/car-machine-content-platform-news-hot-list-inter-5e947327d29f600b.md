@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/car-machine-content-platform-news-hot-list-interaction
+---
+
 # 车机网络热点信息互动问答
 
 针对汽车用户在驾驶过程中的收听新闻的需求，通过大模型实现新闻内容的自动加工、分类聚合，富媒体呈现、交互式播报、个性化呈现，打造智能座舱新闻聚合播报产品。该产品可用于对内容平台的海量内容进行聚类加工，提炼出核心话题及聚合摘要，成为读者对内容平台进行速览、导读的指导。

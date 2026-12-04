@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-context-protocol
+---
+
 # MCP
 
 -   [MCP 简介](model-context-protocol/mcp-introduction.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/brief-introduction-of-edu-tutor
+---
+
 # 通义拍照解题辅导产品介绍
 
 <a id="产品概述"></a>

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-list-video-generation
+---
+
 # 视频生成
 
 -   [happyhorse-1.1-t2v](model-list-video-generation/happyhorse-1-1-t2v.md)

@@ -6,11 +6,11 @@
  * 定位：随消费级 skill 包分发；只做确定性工作，不调 LLM；自包含（仅 node: 内置）；每次调用读最新磁盘。
  * 子命令：init / lint / lookup / verdict / compile / record / index（share 上传通道未实现，仅预览）。
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, appendFileSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, appendFileSync, rmSync, realpathSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { homedir } from "node:os";
 import { createHash } from "node:crypto";
-import { pathToFileURL, fileURLToPath } from "node:url";
+import { fileURLToPath } from "node:url";
 
 // =========================================================================
 // 命名常量
@@ -550,4 +550,19 @@ function finish(result) {
   return result;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] || "").href) main();
+/**
+ * 判断是否被直接执行（而非被 import）。
+ * skill 常经软链接安装（如 ~/.agents/skills/<name> → ~/.bailian/skills/<name>）：
+ * Node 把 import.meta.url 解析为真实路径，argv[1] 却保留软链接路径，直接比较 URL 会不相等，
+ * 导致 main() 不执行、静默 exit 0。两侧都取 realpath 再比较。
+ */
+export function isDirectRun(argvPath = process.argv[1], moduleUrl = import.meta.url) {
+  if (!argvPath) return false;
+  try {
+    return realpathSync(argvPath) === realpathSync(fileURLToPath(moduleUrl));
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectRun()) main();

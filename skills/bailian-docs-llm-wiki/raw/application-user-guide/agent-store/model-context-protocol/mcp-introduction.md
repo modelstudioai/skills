@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/mcp-introduction
+---
+
 # 模型上下文协议（MCP）
 
 模型上下文协议（Model Context Protocol, MCP）旨在搭建大模型和外部工具之间的信息传递通道。通过 MCP 协议，开发者不用为每个外部工具编写复杂的接口，阿里云百炼应用也能够接入海量第三方工具。

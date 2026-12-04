@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen3-8-omni-flash-realtime
+---
+
 # qwen3.8-omni-flash-realtime
 
 面向实时音视频交互，支持文本与音频输出、多通道音频和工具调用。

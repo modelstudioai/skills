@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-interview-coach
+---
+
 # AI 面试教练 · 出题追问打分
 
 模型扮演面试官出题、追问、打分，帮你逐轮复盘提分。

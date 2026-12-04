@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rundocsmartcard
+---
+
 # RunDocSmartCard - 文档智能卡片
 
 针对划选的文字或指定chat，自动打标并生成一个卡片笔记。
@@ -55,7 +59,7 @@ POST /miaodu/stream/runDocSmartCard HTTP/1.1
 
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
-| WorkspaceId | string | 是 | 阿里云百炼业务空间唯一标识：获取[业务空间 ID（Workspace ID）](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id) | llm-2setzb9x4ewsd |
+| WorkspaceId | string | 是 | 阿里云百炼业务空间唯一标识：获取[业务空间 ID（Workspace ID）](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md) | llm-2setzb9x4ewsd |
 | DocId | string | 是 | 文档 ID | 84ufBYEeLMZOjRFo84HJ7ySL3Efr55 |
 | SessionId | string | 是 | 对话 ID | 3f7045e099474ba28ceca1b4eb6d6e21 |
 | Prompt | string | 否 | 提示词 | 自定义提示词 |

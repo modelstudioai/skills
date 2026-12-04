@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan3-video-generation-guide
+---
+
 # 万相3.0-视频生成
 
 wan3.0系列是All-in-One视频生成模型，在有声视频生成、多模态参考和视频编辑能力上全面升级。单次生成时长最长30秒、输出帧率30fps，并原生输出台词、BGM和音效，单次支持最多20个多模态素材参考（图片、视频、音频、文档、网页），支持首帧/首尾帧控制和视频编辑与延长。

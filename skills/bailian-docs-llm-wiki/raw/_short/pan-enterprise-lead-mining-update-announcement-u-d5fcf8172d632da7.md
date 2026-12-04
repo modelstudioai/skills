@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pan-enterprise-lead-mining-update-announcement-updated-january-24-2025
+---
+
 # 2025年1月24日更新
 
 2025年1月24日泛企业线索挖掘功能更新公告。

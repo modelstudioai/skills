@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-high-speed-inference
+---
+
 # 模型推理
 
 -   [Prime 模式](model-high-speed-inference/prime-mode.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/livetranslate-realtime-voice-cloning-api
+---
+
 # Qwen-LiveTranslate-Realtime 音色配置
 
 配置实时提取输入音色或使用预建音色，并查阅预建音色 API。

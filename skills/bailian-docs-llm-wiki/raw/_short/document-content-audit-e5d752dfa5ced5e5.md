@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/document-content-audit
+---
+
 # 文档内容审核
 
 本文为您介绍通义数据挖掘文档内容审核API的语法及示例。

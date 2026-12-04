@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-contactcenterai-2024-06-03-dir-hot-word-management
+---
+
 # 热词管理
 
 -   [CreateVocab - 创建热词](api-contactcenterai-2024-06-03-createvocab-3f8eb1cae390097d.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-farui-2024-06-28-dir
+---
+
 # API目录
 
 -   [法律咨询](../../../../../_short/api-farui-2024-06-28-dir-legal-advice-4037ae689d6c4518.md)

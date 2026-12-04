@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-app-experience-and-publishing
+---
+
 # 应用体验与发布
 
 完成应用配置后，您可以在页面实时体验和调试效果。确认运行效果后，发布应用，即可在线上服务中成功调用。

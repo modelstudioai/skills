@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/use-bailian-in-langchain
+---
+
 # 在LangChain中使用阿里云百炼
 
 本文主要介绍如何将阿里云百炼提供的模型集成到大模型应用开发框架LangChain中。

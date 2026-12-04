@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/viduq2-pro-reference2image
+---
+
 # vidu/viduq2-pro_reference2image
 
 输入0-14张参考图片或文本描述，支持参考生图、文生图、图片编辑，擅长处理复杂逻辑，具备超强上下文一致性和工业级稳定性。适合专业设计、漫剧制作等。

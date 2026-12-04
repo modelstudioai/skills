@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/what-is-model-studio
+---
+
 # 模型服务概览
 
 提供文本、视觉、语音、全模态及向量模型 API，支持在线调用、推理调度与模型训练。

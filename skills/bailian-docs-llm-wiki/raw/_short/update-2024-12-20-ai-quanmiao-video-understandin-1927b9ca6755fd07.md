@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/update-2024-12-20-ai-quanmiao-video-understanding
+---
+
 # 2024年12月20日更新-视频理解商业化预告
 
 尊敬的阿里云用户， 全妙 AI Agent 视频理解应用 将于 2025年1月中旬 正式开启商业化。

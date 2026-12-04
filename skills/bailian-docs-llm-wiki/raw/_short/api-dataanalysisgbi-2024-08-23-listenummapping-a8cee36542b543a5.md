@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-listenummapping
+---
+
 # ListEnumMapping - 枚举值映射列表
 
 获取当前业务空间，指定表、列下的枚举值。

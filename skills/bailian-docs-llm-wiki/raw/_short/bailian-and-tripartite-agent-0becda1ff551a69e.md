@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/bailian-and-tripartite-agent
+---
+
 # 接入百炼及三方Agent
 
 -   [百炼及三方Agent直连调用](agent-direct-call-a883fe19e8f8ef22.md)

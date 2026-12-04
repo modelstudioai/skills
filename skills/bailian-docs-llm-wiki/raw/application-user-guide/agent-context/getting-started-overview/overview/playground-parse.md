@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/playground-parse
+---
+
 # 使用文档解析控制台
 
 在 ParseX 控制台中配置文档输入、解析选项。

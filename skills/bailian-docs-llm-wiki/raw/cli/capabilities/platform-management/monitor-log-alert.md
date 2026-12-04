@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/monitor-log-alert
+---
+
 # 监控、日志与告警
 
 阿里云百炼 CLI 查询模型调用监控、调用日志并管理告警规则的命令速查。

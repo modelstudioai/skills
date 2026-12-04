@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-listselectedtables
+---
+
 # ListSelectedTables - 选择的数据表集合
 
 获取当前业务空间处于以关联状态的数据表。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multi-language-dialogue
+---
+
 # 多语言对话
 
 提供欧美、亚洲热门国家的单一语言对话能力，语种、功能持续扩展中。

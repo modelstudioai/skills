@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/step-by-step-generation
+---
+
 # 妙笔-分布生成创作文章
 
 关于妙笔分布创作文章的相关产品功能说明。

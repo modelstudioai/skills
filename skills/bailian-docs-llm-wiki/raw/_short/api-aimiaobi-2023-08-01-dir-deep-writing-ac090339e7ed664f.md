@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-deep-writing
+---
+
 # 深度写作
 
 -   [SubmitDeepWriteTask - 提交深度写作任务](api-aimiaobi-2023-08-01-submitdeepwritetask-eef9df189279c77b.md)

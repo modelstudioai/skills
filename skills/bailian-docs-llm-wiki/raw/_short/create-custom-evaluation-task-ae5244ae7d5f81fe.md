@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/create-custom-evaluation-task
+---
+
 # 创建自定义评测任务
 
 介绍如何创建自定义评测任务：选择评测模型与任务类型（文本生成、视觉理解、文生图、图生图、图生视频（首帧/首尾帧））、配置数据来源、关联评测维度，并设置并发数与单样本推理次数。多模态任务暂仅支持人工评估维度。

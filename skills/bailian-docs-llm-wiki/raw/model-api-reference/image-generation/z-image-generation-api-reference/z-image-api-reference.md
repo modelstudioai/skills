@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/z-image-api-reference
+---
+
 # Z-Image API参考
 
 Z-Image 是一款轻量级文生图模型，可快速生成图像，支持中英文字渲染，并灵活适配多种分辨率与宽高比例。

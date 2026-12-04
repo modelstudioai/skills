@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-service-insights-api-create-task
+---
+
 # CreateTask - 创建通用服务洞察任务
 
 创建通用服务洞察任务，包括创建离线转写任务和服务质检任务。

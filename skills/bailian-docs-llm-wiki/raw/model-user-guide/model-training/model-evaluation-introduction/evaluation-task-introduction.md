@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/evaluation-task-introduction
+---
+
 # 评测任务
 
 模型评测任务的创建、结果查看与人工标注：支持自定义评测与基线评测两种方式，查看结果支持 Pass@K 聚合、分桶与导出回流。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-java-sdk
+---
+
 # Qwen-Audio-ASR-Filetrans Java SDK
 
 本文介绍Qwen-Audio-ASR-Filetrans非实时语音识别Java SDK的参数和接口细节。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/realtime-audio-video-integration
+---
+
 # 实时音视频接入
 
 -   [通过WebRTC使用多模态交互套件实现实时通话](realtime-audio-video-integration/best-practice-webrtc-multimodal-dialog.md)

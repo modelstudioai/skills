@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/gui-automation
+---
+
 # 界面交互专用模型：GUI Plus
 
 GUI-Plus 可基于屏幕截图和自然语言指令来解析用户意图，并转换为标准化的图像用户界面（GUI）操作（如点击、输入、滚动等），供外部系统决策或执行。相较于千问VL系列模型，提升了GUI操作的准确性。

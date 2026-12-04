@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-guide
+---
+
 # HappyOyster使用指南
 
 HappyOyster 世界模型使用指南：Adventure、Directing、Acting 三大模式的能力说明、效果展示与提示词编写方法。

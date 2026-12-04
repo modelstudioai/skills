@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/recording-summary-agent-tutorial
+---
+
 # 录音纪要Agent使用教程
 
 <a id="功能入口"></a>

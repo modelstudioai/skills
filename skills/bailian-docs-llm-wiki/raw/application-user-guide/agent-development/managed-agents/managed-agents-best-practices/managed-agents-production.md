@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-production
+---
+
 # 进阶：生产化定时晨报机器人
 
 把 Managed Agents 接入生产：MCP 工具集接入、配置注入（会话环境变量与 Vault 密钥库）、Deployment 定时触发、人工审核（HITL）与资源生命周期管理，示例统一用 curl。

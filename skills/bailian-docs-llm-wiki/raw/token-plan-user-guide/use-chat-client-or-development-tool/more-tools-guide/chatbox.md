@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/chatbox
+---
+
 # Chatbox
 
 在 Chatbox 中使用阿里云百炼模型。

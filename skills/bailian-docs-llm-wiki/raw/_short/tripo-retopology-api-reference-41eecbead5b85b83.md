@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tripo-retopology-api-reference
+---
+
 # Tripo-重拓扑
 
 Tripo重拓扑可减少3D模型的面数，支持v2.0智能低模重拓扑（默认，保留干净的拓扑结构）和v1.0基础减面，可输出三角面或四边面网格。

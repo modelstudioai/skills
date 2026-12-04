@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-calling-in-sub-workspace
+---
+
 # 子业务空间的模型调用
 
 本文以千问-Plus为例，引导您通过API调用子业务空间（即非默认业务空间）中的模型。

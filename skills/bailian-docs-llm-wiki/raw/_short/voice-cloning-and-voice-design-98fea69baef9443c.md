@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/voice-cloning-and-voice-design
+---
+
 # 声音复刻及声音设计实践
 
 多模态交互开发套件支持声音复刻及声音设计能力。本文档旨在通过操作指南，帮助开发者或用户快速上手并高效完成此类功能的实践。

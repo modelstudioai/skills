@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-career
+---
+
 # 求职职场
 
 -   [简历诊断 · 按 JD 改写](../../_short/token-plan-playbook-resume-doctor-b470a9b687423f13.md)

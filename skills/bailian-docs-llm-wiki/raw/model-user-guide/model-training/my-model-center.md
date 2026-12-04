@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/my-model-center
+---
+
 # 我的模型
 
 在我的模型中，可以统一管理您在阿里云百炼调优后的模型以及从 OSS 导入的模型（限 LoRA 微调和全参微调），涵盖首次 OSS 授权、模型文件准备与校验、导入表单填写、模型状态管理与常见问题排查，支持云端部署，提供高并发、低延迟的推理服务。
@@ -270,7 +274,7 @@ if __name__ == "__main__":
     
     在 **导入方式** 中选择 **从OSS导入** 后，页面会显示"您还未授权OSS"的提示信息，在提示栏右侧找到 **前往授权** 链接。
     
-2.  在弹出的对话框中，单击**确认授权**，系统将为您自动开通[OSS服务关联角色](https://help.aliyun.com/zh/model-studio/bailian-service-linked-role)（必要条件）。
+2.  在弹出的对话框中，单击**确认授权**，系统将为您自动开通[OSS服务关联角色](../../application-api-reference/more/bailian-service-linked-role.md)（必要条件）。
     
     > 通常秒级生效，服务高峰期可能会稍有延迟。
     
@@ -337,7 +341,7 @@ if __name__ == "__main__":
         
         **导入方式**选择**OSS**后，界面提示**您还未授权OSS**。
         
-    2.  在弹出的对话框中，单击**确认授权**，系统将为您自动开通[OSS服务关联角色](https://help.aliyun.com/zh/model-studio/bailian-service-linked-role)（必要条件）。
+    2.  在弹出的对话框中，单击**确认授权**，系统将为您自动开通[OSS服务关联角色](../../application-api-reference/more/bailian-service-linked-role.md)（必要条件）。
         
         > 通常秒级生效，服务高峰期可能会稍有延迟。
         

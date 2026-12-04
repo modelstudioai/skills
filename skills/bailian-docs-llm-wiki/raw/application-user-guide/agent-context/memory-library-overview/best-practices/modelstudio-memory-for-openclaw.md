@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/modelstudio-memory-for-openclaw
+---
+
 # 为 OpenClaw 配置长期记忆插件
 
 OpenClaw Agent 默认无法跨会话记忆用户偏好。阿里云百炼提供的记忆插件通过长期记忆 API 实现跨会话上下文感知：对话结束后自动提取关键信息并存储，下次对话前自动召回相关记忆。

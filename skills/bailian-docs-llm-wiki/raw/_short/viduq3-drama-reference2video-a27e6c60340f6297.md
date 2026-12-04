@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/viduq3-drama-reference2video
+---
+
 # vidu/viduq3-drama_reference2video
 
 ViduQ3-Drama 是面向精品剧/AI漫剧生产的专用模型，主打"一致性+动效+细节美学+性价比"四大维度的全面升级，效果更稳、情绪更真、动态更强。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-dir-platform-capabilities-application
+---
+
 # 平台能力-应用
 
 -   [EndToEndRealTimeDialog - 语音实时对话](api-dianjin-2024-06-28-endtoendrealtimedialog-789616a9d974ef61.md)

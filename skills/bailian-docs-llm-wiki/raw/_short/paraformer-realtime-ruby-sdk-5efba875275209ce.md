@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-realtime-ruby-sdk
+---
+
 # Paraformer Ruby SDK
 
 使用 Ruby SDK 调用 Paraformer，识别 16 kHz、16 位、单声道裸 PCM 音频。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-compression-introduction
+---
+
 # 模型压缩
 
 模型压缩通过量化技术将全精度微调模型转为低精度版本，降低部署所需的 MU 规格和成本。本文介绍如何在控制台创建和管理模型压缩任务。

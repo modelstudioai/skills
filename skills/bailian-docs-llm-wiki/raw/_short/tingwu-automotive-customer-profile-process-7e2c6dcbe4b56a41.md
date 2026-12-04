@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-automotive-customer-profile-process
+---
+
 # 业务流程
 
 本文为您介绍通义听悟-购车客户画像 Agent 的业务流程案例。

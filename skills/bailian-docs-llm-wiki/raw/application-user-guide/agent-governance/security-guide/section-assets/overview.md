@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/security/overview
+---
+
 # 防护总览
 
 防护总览展示百炼提供的原生安全防护，帮助了解当前业务空间下 Agent 被防护的模块、防护项与拦截情况。

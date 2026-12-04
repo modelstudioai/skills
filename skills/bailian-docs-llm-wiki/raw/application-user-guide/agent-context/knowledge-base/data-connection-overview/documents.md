@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/documents
+---
+
 # 文档管理与解析
 
 上传文档、查看解析结果、管理切片。
@@ -147,9 +151,9 @@
 
 文档管理相关 API：
 
--   [查询文档列表](https://help.aliyun.com/zh/model-studio/rag-api-list-documents)
--   [查询文件详情](https://help.aliyun.com/zh/model-studio/rag-api-list-file-details)
--   [删除文档](https://help.aliyun.com/zh/model-studio/rag-api-delete-document)
+-   [查询文档列表](../../../../application-api-reference/rag-api/rag-api-documents/rag-api-list-documents.md)
+-   [查询文件详情](../../../../application-api-reference/rag-api/rag-api-documents/rag-api-list-file-details.md)
+-   [删除文档](../../../../application-api-reference/rag-api/rag-api-documents/rag-api-delete-document.md)
 
 > **重要**
 >

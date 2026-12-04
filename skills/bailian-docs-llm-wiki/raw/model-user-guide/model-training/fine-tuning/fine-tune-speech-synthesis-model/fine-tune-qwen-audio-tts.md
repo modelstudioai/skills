@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fine-tune-qwen-audio-tts
+---
+
 # Qwen-Audio-TTS模型调优
 
 使用同一说话人的录音和对应的转写文本，通过阿里云百炼 API 对 Qwen-Audio-3.0-TTS-Flash 进行监督微调（SFT），生成定制音色的语音合成模型。

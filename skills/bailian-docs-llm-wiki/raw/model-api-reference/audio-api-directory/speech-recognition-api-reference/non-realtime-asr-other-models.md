@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/non-realtime-asr-other-models
+---
+
 # 其他模型
 
 -   [Fun-ASR](../../../_short/fun-asr-recorded-speech-recognition-api-referenc-b0273c90bb44d4cc.md)

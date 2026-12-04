@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/auth-overview
+---
+
 # 身份验证概览
 
 理解身份验证配置的作用，判断你要连的 App 是否需要先建一个。

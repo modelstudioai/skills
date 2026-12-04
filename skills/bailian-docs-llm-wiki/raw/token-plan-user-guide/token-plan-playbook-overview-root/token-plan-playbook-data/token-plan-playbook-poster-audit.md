@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-poster-audit
+---
+
 # 长图变数据 · 促销图抽字段 + 文案风险初筛
 
 上传促销长图，Qwen3.8-flash 视觉理解抽出商品、价格、券与规则字段，输出固定字段 JSON，并对图上文案做一遍投放前的风险初筛。

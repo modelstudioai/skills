@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/harmonyos-sdk-for-qwen-audio-realtime-service
+---
+
 # Qwen-Audio-Realtime HarmonyOS SDK
 
 使用 Qwen-Audio-Realtime 实时语音对话 HarmonyOS SDK，实现实时音频输入以及语音或文本输出。

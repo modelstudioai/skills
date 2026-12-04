@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-previewdocument
+---
+
 # PreviewDocument - 预览文档
 
 预览文档，可获取文档的下载链接，文档类型、标题等信息，可用于文档预览。

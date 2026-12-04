@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-group-daily-report
+---
+
 # 教育社群故事化群日报
 
 文本模型把群聊素材转成 story.json，本地离线渲染成 HTML 与 PNG 长图。

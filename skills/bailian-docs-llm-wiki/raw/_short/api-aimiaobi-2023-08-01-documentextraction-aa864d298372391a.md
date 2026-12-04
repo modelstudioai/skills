@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-documentextraction
+---
+
 # DocumentExtraction - 文档提取
 
 从链接中提取文档内容。

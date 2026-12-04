@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/quanmiao-more
+---
+
 # 更多
 
 -   [服务关联角色](quanmiao-slr-b81624252a0a59e4.md)

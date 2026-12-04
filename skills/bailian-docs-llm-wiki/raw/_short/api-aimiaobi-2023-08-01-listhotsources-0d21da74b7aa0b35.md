@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listhotsources
+---
+
 # ListHotSources - 获取三方热榜源列表
 
 获取所有平台热榜源列表。

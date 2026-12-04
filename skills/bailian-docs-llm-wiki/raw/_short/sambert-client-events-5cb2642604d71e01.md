@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/sambert-client-events
+---
+
 # Sambert客户端事件
 
 **用户指南：**关于模型介绍和选型建议请参见[语音合成](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-model.md)。

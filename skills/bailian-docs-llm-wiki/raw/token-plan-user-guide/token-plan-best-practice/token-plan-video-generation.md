@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-video-generation
+---
+
 # 接入视频生成模型
 
 在 Agent 工具中调用 Token Plan 视频生成模型，提交异步任务并在生成完成后下载视频。

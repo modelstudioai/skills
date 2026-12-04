@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/facechain-quick-start
+---
+
 # FaceChain人物形象训练快速开始
 
 调用FaceChain人物图像检测和人物形象训练API，完成训练图片校验、文件上传及人物形象模型训练。

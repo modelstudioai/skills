@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/ai-miaosou
+---
+
 # 妙搜
 
 AI妙搜是一款基于multi-agent架构的多模态搜索产品，能够提供多元、高效、丰富且可干预的搜索体验。

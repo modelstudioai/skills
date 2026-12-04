@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow-application
+---
+
 # 工作流应用
 
 -   [概述](workflow-application/introduction.md)

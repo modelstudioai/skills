@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/reverse-network-access-to-vpc
+---
+
 # 析言GBI反向网络访问VPC打通
 
 <a id="简介"></a>

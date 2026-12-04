@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-hotnewsrecommend
+---
+
 # HotNewsRecommend - 新闻热点推荐
 
 热点新闻推荐
@@ -68,7 +72,7 @@ POST /{workspaceId}/quanmiao/lightapp/hotNewsRecommend HTTP/1.1
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
 | prompt | string | 否 | 推荐新闻的提示词 | 今天的财经新闻 |
-| workspaceId | string | 是 | [业务空间 ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id) | llm-xxx |
+| workspaceId | string | 是 | [业务空间 ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md) | llm-xxx |
 
 <a id="返回参数"></a>
 

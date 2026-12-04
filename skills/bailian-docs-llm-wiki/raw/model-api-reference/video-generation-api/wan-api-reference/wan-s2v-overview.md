@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-s2v-overview
+---
+
 # 万相-数字人
 
 数字人wan2.2-s2v模型支持基于 单张图片和音频 ，生成动作自然的说话、唱歌或表演视频，不限制形象画幅，支持 肖像、全身或半身 的人物图像。

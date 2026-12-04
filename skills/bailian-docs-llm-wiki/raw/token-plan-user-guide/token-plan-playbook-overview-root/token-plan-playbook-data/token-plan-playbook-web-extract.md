@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-web-extract
+---
+
 # 网页提数 · 指定字段抓成表
 
 网页抓取工具拿正文全文，按指定字段对齐成表，比联网搜索更老实。

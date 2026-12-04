@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/document-upload
+---
+
 # 文档上传
 
 本文为您介绍通义数据挖掘文档上传API的语法及示例。

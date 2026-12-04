@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/media-retail-article-style-and-format-learning-update-announcement
+---
+
 # 传媒/零售文章风格与格式学习更新公告
 
 传媒/零售文章风格与格式学习更新公告。

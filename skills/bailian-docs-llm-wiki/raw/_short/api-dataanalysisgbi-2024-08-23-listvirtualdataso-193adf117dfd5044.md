@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-listvirtualdatasourceinstance
+---
+
 # ListVirtualDatasourceInstance - 虚拟数据源实例列表
 
 获取当前业务空间下的数据源实例列表。

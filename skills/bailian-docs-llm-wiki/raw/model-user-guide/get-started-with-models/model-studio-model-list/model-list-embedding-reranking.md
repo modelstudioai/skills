@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-list-embedding-reranking
+---
+
 # 向量与重排序
 
 -   [qwen3.7-text-embedding](../../../_short/qwen3-7-text-embedding-478295fca1ec4866.md)

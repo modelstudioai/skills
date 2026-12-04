@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-generateviewpoint
+---
+
 # GenerateViewPoint
 
 生成选题视角。

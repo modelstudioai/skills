@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/file
+---
+
 # 文件连接器
 
 托管 PDF、Word、Markdown 等非结构化文档，用类目组织并导入，供智能体检索和引用。

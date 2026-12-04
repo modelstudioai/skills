@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kling-object-ids
+---
+
 # 可灵-官方主体与音色库
 
 可灵官方主体库与音色库清单，含主体 ID、参考类型、官方参考图预览链接与音色试听。

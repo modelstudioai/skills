@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/android-error-code-and-error-handling
+---
+
 # Android错误码说明和错误处理
 
 在Android SDK接入上，分为端侧错误和服务端错误两类，返回的错误类型需要分别处理。所有错误都通过onErrorReceived 接口回调。

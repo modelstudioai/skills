@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/usage-guide
+---
+
 # 使用指南
 
 -   [AI妙笔](amb-9237b6b96c78a546.md)

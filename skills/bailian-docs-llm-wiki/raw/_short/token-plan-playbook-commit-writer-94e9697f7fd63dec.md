@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-commit-writer
+---
+
 # 提交信息 · 一上午的改动自动拆 commit
 
 输入未提交的 git diff，Qwen3.8-flash 自动拆成多条 commit，写出符合 Conventional Commits 的标题正文并标注破坏性改动。

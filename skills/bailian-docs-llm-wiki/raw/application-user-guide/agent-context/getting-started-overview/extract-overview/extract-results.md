@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/extract-results
+---
+
 # 获取字段抽取结果
 
 理解 Extract 的结构化数据、字段明细、四种字段状态、Citation。

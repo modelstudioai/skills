@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk
+---
+
 # SDK 参考
 
 -   [Python](cosyvoice-websocket-sdk-python-47e109e34183e539.md)

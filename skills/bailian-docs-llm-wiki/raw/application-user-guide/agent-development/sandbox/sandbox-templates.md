@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/sandbox-templates
+---
+
 # 模版管理
 
 模版定义沙箱的基础镜像、Harness 类型、资源规格、文件挂载、网络策略、环境变量与生命周期。基于模版可创建多个隔离实例。
@@ -116,7 +120,7 @@ Harness 模版预置以下能力：
 
 > **说明**
 >
-> 通过 API 创建模版时，`mntConfig.mountPath` 必须以 `/home/user/workspace/uploads/` 开头。路径不在该目录下时，接口接受配置，但实例中不会出现文件。详见[文件上传](https://help.aliyun.com/zh/model-studio/sandbox-api-overview#h-sandbox-api-file-upload)。
+> 通过 API 创建模版时，`mntConfig.mountPath` 必须以 `/home/user/workspace/uploads/` 开头。路径不在该目录下时，接口接受配置，但实例中不会出现文件。详见[文件上传](../../../application-api-reference/sandbox-api/sandbox-api-overview.md#h-sandbox-api-file-upload)。
 
 填写完成后点击**创建**。创建成功后模版出现在列表中。
 
@@ -146,4 +150,4 @@ Harness 模版预置以下能力：
 
 ## 通过 API 管理模版
 
-除控制台外，还可通过 API 管理基础模版。Harness 模版暂不支持通过 API 创建。详见 [Sandbox API - 模版管理](https://help.aliyun.com/zh/model-studio/sandbox-api-overview)。
+除控制台外，还可通过 API 管理基础模版。Harness 模版暂不支持通过 API 创建。详见 [Sandbox API - 模版管理](../../../application-api-reference/sandbox-api/sandbox-api-overview.md)。

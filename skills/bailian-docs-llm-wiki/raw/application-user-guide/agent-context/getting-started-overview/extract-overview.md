@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/extract-overview
+---
+
 # 字段抽取概览
 
 使用 ParseX Extract 从图文文档中抽取符合字段结构的业务数据，并复用已有解析结果。

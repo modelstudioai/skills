@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-data-overview
+---
+
 # 数据管理
 
 数据管理是百炼平台对训练集和评测集的统一管理功能，支持数据集的创建、导入、版本管理、发布与删除，以及通过数据流进行数据清洗和增强。

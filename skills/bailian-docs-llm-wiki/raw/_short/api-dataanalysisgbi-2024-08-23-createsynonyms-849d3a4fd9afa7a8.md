@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-createsynonyms
+---
+
 # CreateSynonyms - 创建同义词
 
 在当前指定的业务空间下面，新建同义词。

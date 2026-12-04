@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-flash-ruby-sdk
+---
+
 # Fun-ASR-Flash Ruby SDK
 
 使用 Ruby SDK 调用 Fun-ASR-Flash，转写本地录音并获取识别文本。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/image
+---
+
 # 图像生成与编辑
 
 阿里云百炼 CLI 图像生成与编辑的命令速查。

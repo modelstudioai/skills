@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/quick-gov-writing-prompt
+---
+
 # 快速写一篇政务稿（prompt一步式撰写）
 
 |  |  |

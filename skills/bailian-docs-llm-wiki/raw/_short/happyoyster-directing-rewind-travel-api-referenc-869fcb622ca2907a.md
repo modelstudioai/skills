@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-directing-rewind-travel-api-reference
+---
+
 # HappyOyster-Directing-回溯Travel API参考
 
 将 Travel 回溯到指定视频时间点，并从实际落点恢复运行。Travel 必须先进入 paused 状态。

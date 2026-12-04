@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-long-input
+---
+
 # 长输入与前缀缓存
 
 本文介绍吞吐预留的长输入阶梯系数与前缀缓存折算规则、TPM 容量计算器、容量消耗与缓存命中字段及常见问题。吞吐预留（标准模式与高速模式）均适用。

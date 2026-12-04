@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/database
+---
+
 # 数据库
 
 连接 MySQL、PostgreSQL、PolarDB-X 2.0，让智能体实时查询业务数据。

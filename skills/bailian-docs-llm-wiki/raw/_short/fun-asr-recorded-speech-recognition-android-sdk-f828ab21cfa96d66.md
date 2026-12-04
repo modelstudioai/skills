@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-android-sdk
+---
+
 # Fun-ASR Android SDK
 
 本文档提供了Fun-ASR非实时语音识别Android SDK的详细使用指南，帮助您将语音转换为文本。

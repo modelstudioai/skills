@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-data-analysis
+---
+
 # 入门：搭一个数据分析 Agent
 
 用 curl 走通 Managed Agents REST API 全链路：创建 Agent 与 Environment、上传并挂载数据集、驱动 Session 完成数据体检、清洗与出结论，取回产物并归档资源。
@@ -25,7 +29,7 @@ export AGENTSTUDIO_URL="https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/
 export DASHSCOPE_API_KEY="sk-xxxxxxxx"
 ```
 
-鉴权方式与 Base URL 的获取详见 [概览](https://help.aliyun.com/zh/model-studio/managed-agents-api-overview)。随着流程推进，还会陆续导出 `AGENT_ID`、`ENV_ID`、`SESSION_ID`、`FILE_ID`。
+鉴权方式与 Base URL 的获取详见 [概览](../application-api-reference/managed-agents-api/managed-agents-api-overview.md)。随着流程推进，还会陆续导出 `AGENT_ID`、`ENV_ID`、`SESSION_ID`、`FILE_ID`。
 
 <a id="三个资源概念"></a>
 

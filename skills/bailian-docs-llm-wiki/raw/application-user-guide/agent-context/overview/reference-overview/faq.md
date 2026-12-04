@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/faq
+---
+
 # 常见问题
 
 Connector 使用过程中的常见问题与处理方式。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-flutter
+---
+
 # CosyVoice Flutter SDK
 
 Qwen-Audio-TTS 和 CosyVoice 共用双向流式接口。Flutter 应用可以分次发送文本，并在合成期间接收音频。

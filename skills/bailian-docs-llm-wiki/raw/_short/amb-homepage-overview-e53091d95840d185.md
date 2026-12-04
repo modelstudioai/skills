@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/amb-homepage-overview
+---
+
 # 妙笔首页概览
 
 AI妙笔首页的相关说明。

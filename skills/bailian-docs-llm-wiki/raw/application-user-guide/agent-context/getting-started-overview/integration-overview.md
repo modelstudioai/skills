@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/integration-overview
+---
+
 # 服务渠道
 
 了解 REST API、Agent Skill 与 CLI 三种接入方式，以及 Skill 的产品规划状态。
@@ -41,7 +45,7 @@ API Key 在[**控制台 API Key 页**](../../../model-api-reference/preparations
 | 抽取任务提交 | `POST` | `/api/v2/apps/parse-x/extract/submit` | 提交 Extract 任务 |
 | 抽取任务查询 | `POST` | `/api/v2/apps/parse-x/extract/result` | 查询 Extract 状态与结果 |
 
-完整接口列表见 [**API 参考**](https://help.aliyun.com/zh/model-studio/parse/api-overview)。
+完整接口列表见 [**API 参考**](../../../application-api-reference/api-overview.md)。
 
 <a id="cli"></a>
 

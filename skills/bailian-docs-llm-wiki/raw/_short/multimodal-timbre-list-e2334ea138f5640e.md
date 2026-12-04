@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-timbre-list
+---
+
 # 音色列表
 
 语音合成支持使用的阿里云百炼平台模型：CosyVoice-v3-Flash、CosyVoice-v3-plus、CosyVoice-v2、Qwen-Audio-3.0-TTS-Plus、Qwen-Audio-3.0-TTS-Flash、千问3-TTS-Flash-Realtime、Sambert语音合成模型、多模态交互轻量版语音合成、千问-TTS。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listwebreviewpoints
+---
+
 # ListWebReviewPoints - 获取网友视角列表
 
 网友视角列表。

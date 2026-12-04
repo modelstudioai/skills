@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/ling-3-1-flash-by-antdigital
+---
+
 # antdigital/Ling-3.1-flash
 
 antdigital/Ling-3.1-flash 是由蚂蚁数科提供推理服务的 Ling 模型，总参数约 560B，每个 Token 激活约 25B 参数，上下文窗口上限为 1M，适用于通用智能体、搜索、日常办公和软件研发等任务。仅支持文本输入。

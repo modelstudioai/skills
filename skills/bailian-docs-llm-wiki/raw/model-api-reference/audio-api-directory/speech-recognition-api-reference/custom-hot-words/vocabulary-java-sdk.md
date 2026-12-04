@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vocabulary-java-sdk
+---
+
 # 定制热词 Java SDK
 
 通过Java SDK管理定制热词列表，包括VocabularyService类的方法说明与示例代码。

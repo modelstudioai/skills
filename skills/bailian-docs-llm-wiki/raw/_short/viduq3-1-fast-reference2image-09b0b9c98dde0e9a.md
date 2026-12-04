@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/viduq3-1-fast-reference2image
+---
+
 # vidu/viduq3.1-fast_reference2image
 
 Vidu 推出的图像生成模型，支持文生图、参考生图和图片编辑，可通过分辨率与画幅比例指定输出尺寸。

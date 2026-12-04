@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-deep-research-api
+---
+
 # Qwen-Deep-Research API 参考
 
 本文介绍通过 DashScope API 调用 Qwen-Deep-Research 模型的输入与输出参数。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/minimax-api
+---
+
 # MiniMax
 
 本文档介绍如何调用阿里云百炼部署的 MiniMax 模型推理服务。

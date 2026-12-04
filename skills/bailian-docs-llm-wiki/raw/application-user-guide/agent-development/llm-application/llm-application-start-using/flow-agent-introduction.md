@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/flow-agent-introduction
+---
+
 # 概述
 
 了解 Flow Agent 的应用类型、扩展能力和使用方法。
@@ -101,7 +105,7 @@ Flow Agent 是阿里云百炼提供的可视化应用开发平台，支持构建
 
 ### API 接入
 
--   **新版智能体应用（Agent 2.0，推荐）**：[新版智能体应用 API](https://help.aliyun.com/zh/model-studio/new-agent-application-api-reference)。
+-   **新版智能体应用（Agent 2.0，推荐）**：[新版智能体应用 API](../../../../_short/new-agent-application-api-reference-be3bf785ec80b8bd.md)。
 -   **工作流应用**：[调用工作流应用](../bailian-application-calling/invoke-workflow-application.md)。
 
 <a id="旧版兼容"></a>

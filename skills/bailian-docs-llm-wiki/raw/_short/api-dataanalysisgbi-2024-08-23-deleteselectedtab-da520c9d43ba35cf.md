@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-deleteselectedtable
+---
+
 # DeleteSelectedTable - 删除所选择的数据表
 
 将当前指定数据表从指定业务空间管控中删除。

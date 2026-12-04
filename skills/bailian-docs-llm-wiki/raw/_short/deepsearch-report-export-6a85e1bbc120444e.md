@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deepsearch-report-export
+---
+
 # 生成报告导出
 
 深度搜索应用生成结果报告文件 (md、html、pdf) 的获取。

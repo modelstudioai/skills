@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/live-translator-client-events
+---
+
 # Qwen-LiveTranslate-Realtime 客户端事件
 
 本文介绍千问实时语音/音视频翻译 API 的客户端事件，包括事件类型、参数和示例。

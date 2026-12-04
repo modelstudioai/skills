@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/best-practice-webrtc-omni-realtime
+---
+
 # 通过WebRTC使用qwen3.8-omni-flash-realtime实现实时通话
 
 本文档说明如何在浏览器端通过 WebRTC + JavaScript 接入百炼 Realtime API，实现与 qwen3.8-omni-flash-realtime 模型的实时音视频通话。

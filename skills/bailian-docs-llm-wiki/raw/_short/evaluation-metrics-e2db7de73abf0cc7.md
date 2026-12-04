@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/evaluation-metrics
+---
+
 # 评测维度
 
 评测维度用于定义模型评测任务中的评分规则，支持大模型评估、规则评估和人工评估三大类共五种评分器类型，创建为模板后可被多个评测任务复用。

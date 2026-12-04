@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-generateoutputformat
+---
+
 # GenerateOutputFormat - 获取输出格式示例
 
 轻应用-标签挖掘-获取示例输出格式。

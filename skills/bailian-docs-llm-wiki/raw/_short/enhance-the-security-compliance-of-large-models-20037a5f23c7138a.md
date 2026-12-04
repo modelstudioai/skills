@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/enhance-the-security-compliance-of-large-models
+---
+
 # 0 代码强化大模型安全合规能力
 
 本文介绍如何通过阿里云百炼平台的零代码 SFT 微调能力，强化大模型的安全合规表现。

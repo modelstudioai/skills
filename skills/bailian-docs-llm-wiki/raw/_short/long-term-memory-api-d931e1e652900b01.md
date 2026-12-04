@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/long-term-memory-api
+---
+
 # 长期记忆开放接口
 
 本文档介绍长期记忆的开放接口，用户可以通过接口干预记忆挖掘策略，管理记忆结果。

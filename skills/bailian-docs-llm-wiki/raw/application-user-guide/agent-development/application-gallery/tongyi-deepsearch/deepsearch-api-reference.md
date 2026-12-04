@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deepsearch-api-reference
+---
+
 # API参考
 
 -   [API概览](../../../../_short/deepsearch-api-overview-50cb82acfb22bff2.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listintervenerules
+---
+
 # ListInterveneRules - 列出干预规则
 
 获得干预规则列表。

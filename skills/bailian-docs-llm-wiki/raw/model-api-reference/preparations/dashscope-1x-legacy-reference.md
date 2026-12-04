@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/dashscope-1x-legacy-reference
+---
+
 # DashScope Python SDK 1.x 历史用法参考
 
 DashScope Python SDK 1.x 接口的历史用法速查与 1.x 到 2.0 的迁移对照，供存量项目参考。

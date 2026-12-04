@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/quanmiao-light-application-series
+---
+
 # 官方应用-全妙轻应用系列
 
 -   [更新公告](../../../_short/light-application-update-announcement-4629117437323bd9.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/ssml-latex-user-guide
+---
+
 # SSML 与 LaTeX
 
 使用 SSML 控制语速、音高、音量等声音特征，使用 LaTeX 朗读中文数学公式。本文介绍支持范围、调用示例及标签与符号参考。

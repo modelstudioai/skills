@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cherry-studio
+---
+
 # Cherry Studio
 
 在 Cherry Studio 中使用阿里云百炼模型。

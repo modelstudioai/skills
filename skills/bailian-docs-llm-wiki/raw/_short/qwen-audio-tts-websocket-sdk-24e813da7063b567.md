@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
+---
+
 # SDK 参考
 
 -   [Python](qwen-audio-tts-websocket-sdk-python-74a72caa32997dec.md)

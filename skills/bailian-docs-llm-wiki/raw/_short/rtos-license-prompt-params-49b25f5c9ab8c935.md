@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rtos-license-prompt-params
+---
+
 # 设备端C SDK提示词变量设置
 
 本文介绍如何基于设备端C SDK实现自定义提示词变量设置。

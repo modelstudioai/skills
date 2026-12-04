@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-ios-sdk
+---
+
 # Qwen-Audio-ASR-Filetrans iOS SDK
 
 本文档提供了Qwen-Audio-ASR-Filetrans非实时语音识别iOS SDK的详细使用指南，帮助您将语音转换为文本。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/search-materials
+---
+
 # 搜索素材
 
 <a id="功能概述"></a>

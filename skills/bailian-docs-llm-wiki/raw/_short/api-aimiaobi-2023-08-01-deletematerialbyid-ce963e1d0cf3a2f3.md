@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletematerialbyid
+---
+
 # DeleteMaterialById - 删除素材
 
 删除素材：删除素材库中素材。

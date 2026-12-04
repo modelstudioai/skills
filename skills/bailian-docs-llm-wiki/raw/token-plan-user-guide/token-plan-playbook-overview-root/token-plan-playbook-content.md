@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-content
+---
+
 # 自媒体 / 内容创作
 
 -   [电影级空镜短片 · 一条提示词出 30 秒 1080P 素材](../../_short/token-plan-playbook-cinematic-broll-c43be96de389e198.md)

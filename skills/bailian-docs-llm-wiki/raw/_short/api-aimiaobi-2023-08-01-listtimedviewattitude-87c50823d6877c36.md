@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listtimedviewattitude
+---
+
 # ListTimedViewAttitude - 获取时效性视角列表
 
 时效性视角列表。

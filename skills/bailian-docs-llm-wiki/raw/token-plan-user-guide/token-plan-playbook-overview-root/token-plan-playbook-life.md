@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-life
+---
+
 # 生活娱乐
 
 -   [截图查证 · 看图联网下结论一次跑完](../../_short/token-plan-playbook-auto-screenshot-verify-d026802c12615d37.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-directing-query-travel-artifacts-api-reference
+---
+
 # HappyOyster-Directing-查询Travel产物 API参考
 
 查询已完成 Directing Travel 的录制原片和三个合成变体。原片可用是返回产物响应的前提；对外交付推荐使用 withInstructionAndWatermark。

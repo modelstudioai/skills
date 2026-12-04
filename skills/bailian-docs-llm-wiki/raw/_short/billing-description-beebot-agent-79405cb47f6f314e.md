@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/billing-description-beebot-agent
+---
+
 # 计费说明（客服对话Agent）
 
 下面文档是关于客服对话Agent的计费规则和内容。

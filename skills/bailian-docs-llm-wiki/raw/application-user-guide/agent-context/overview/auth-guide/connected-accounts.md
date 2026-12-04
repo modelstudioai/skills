@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/connected-accounts
+---
+
 # 连接的账户
 
 在一个 App 下管理多个连接：新增、改名、查看详情、删除。

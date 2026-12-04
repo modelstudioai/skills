@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/facechain-finetune-api
+---
+
 # 人物形象训练API详情
 
 > **重要**

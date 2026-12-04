@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-qa
+---
+
 # 知识问答
 
 知识问答服务基于大模型结合知识检索能力，支持绑定多个知识库，自动检索相关内容并生成自然语言回答。您可以通过控制台配置模型、检索参数和生成策略，也可以通过 API 集成到自有应用中。
@@ -90,7 +94,7 @@
 
 ## API 调用
 
-知识问答通过 [chat 接口](https://help.aliyun.com/zh/model-studio/knowledgechat) 调用，返回 SSE 流式响应：
+知识问答通过 [chat 接口](../../../../application-api-reference/rag-api/knowledge/knowledgechat.md) 调用，返回 SSE 流式响应：
 
 <a id="code-block"></a>
 
@@ -134,7 +138,7 @@ curl -X POST https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v2/apps/kno
 
 > **说明**
 >
-> 多轮智能检索模式下，`plan → tool_calling → tool_return` 整段可重复多次。事件完整说明见 [chat 接口](https://help.aliyun.com/zh/model-studio/knowledgechat)。
+> 多轮智能检索模式下，`plan → tool_calling → tool_return` 整段可重复多次。事件完整说明见 [chat 接口](../../../../application-api-reference/rag-api/knowledge/knowledgechat.md)。
 
 <a id="多轮对话"></a>
 

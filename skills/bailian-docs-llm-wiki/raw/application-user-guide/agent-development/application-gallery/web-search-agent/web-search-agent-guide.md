@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/web-search-agent-guide
+---
+
 # 千问联网检索Agent产品简介
 
 千问联网检索Agent，可实时检索全网多维多源信息，自动筛选权威来源并提炼要点，支持追溯引用与多轮追问，快速生成可靠答案，提升决策与效率。

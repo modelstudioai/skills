@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-deployment-introduction
+---
+
 # 专属部署概述
 
 通过部署获得独立的、资源专享的推理服务，以满足高并发、低延迟等性能需求；本文介绍各计费方式选型、部署方法与通用运维。

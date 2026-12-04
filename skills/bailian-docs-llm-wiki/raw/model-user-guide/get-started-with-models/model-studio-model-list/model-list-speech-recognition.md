@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-list-speech-recognition
+---
+
 # 语音识别
 
 -   [qwen-audio-3.1-asr-flash](../../../_short/qwen-audio-3-1-asr-flash-cde487cebab33b94.md)

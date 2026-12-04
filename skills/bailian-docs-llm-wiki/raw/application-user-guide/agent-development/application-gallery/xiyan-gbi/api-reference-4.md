@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-reference-4
+---
+
 # API参考
 
 -   [API概览](../../../../_short/api-dataanalysisgbi-2024-08-23-overview-0c5b5327439953e0.md)

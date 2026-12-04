@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-dir-variable-management
+---
+
 # 变量管理
 
 -   [DeleteVariable](api-bailianvoicebot-2025-01-01-deletevariable-7c5271aa15639a44.md)

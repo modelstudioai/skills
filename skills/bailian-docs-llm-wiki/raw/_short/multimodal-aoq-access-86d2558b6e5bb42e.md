@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-aoq-access
+---
+
 # AOQ 协议
 
 在应用服务端获取连接凭证，通过 AOQ SDK 建立连接、配置媒体轨并收发会话事件。

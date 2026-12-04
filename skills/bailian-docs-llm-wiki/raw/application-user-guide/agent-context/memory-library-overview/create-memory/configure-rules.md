@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/configure-rules
+---
+
 # 配置记忆规则
 
 定义事实记忆和用户画像的提取规则

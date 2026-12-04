@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/aoq-connection-management
+---
+
 # 连接状态管理
 
 本章节介绍 AOQ Client SDK 的连接状态机及其对应的 API 调用。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/realtime-api-aoq-api
+---
+
 # AOQ SDK
 
 -   [SDK 简介](realtime-api-aoq-api/realtime-api-aoq-sdk-desc.md)

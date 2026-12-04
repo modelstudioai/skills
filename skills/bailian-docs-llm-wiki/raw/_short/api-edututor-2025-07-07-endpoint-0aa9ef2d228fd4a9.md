@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-edututor-2025-07-07-endpoint
+---
+
 # 服务接入点
 
 <a id="亚太"></a>

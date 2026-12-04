@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/configure-resources-in-private-network
+---
+
 # 配置私有网络中的资源
 
 配置私有网络资源的核心目的在于为云组件（例如ElasticSearch、AnalyticDB（ADB）和OSS Bucket）创建专属的隔离环境。这样设计的目的是确保阿里云百炼平台的服务应用程序能够在安全的网络环境中顺畅地进行数据读写操作，同时避免了与平台上的其他云组件发生不必要的数据交互或资源共享，从而增强了数据的安全性和服务的稳定性。

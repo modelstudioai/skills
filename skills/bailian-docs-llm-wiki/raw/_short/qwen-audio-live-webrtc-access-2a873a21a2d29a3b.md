@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-webrtc-access
+---
+
 # Qwen-Audio-Live WebRTC 接入
 
 通过控制 WebSocket 交换 SDP，使用 WebRTC 收发 Qwen-Audio-Live 的实时音频。

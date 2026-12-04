@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-dir-platform-capabilities-document-library
+---
+
 # 平台能力-文档库
 
 -   [UpdateDocumentChunk - 更新文档块内容](api-dianjin-2024-06-28-updatedocumentchunk-95f1a29a25b7c6b4.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/function-interface
+---
+
 # 功能界面
 
 -   [分步写作](step-by-step-generation-42b9bf50c39e61a8.md)

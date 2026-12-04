@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/video-style-transform-api-reference
+---
+
 # 视频风格重绘API参考
 
 视频风格重绘 API 可将输入视频转换为多种预设艺术风格，并保证画面动态流畅、内容连贯。支持8种预设风格：日式漫画、美式漫画、清新漫画、3D卡通、国风卡通、纸艺风格、简易插画、国风水墨。

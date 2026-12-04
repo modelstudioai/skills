@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-dir-film-and-television-mutual-entertainment-script-creation
+---
+
 # 影视互娱剧本创作
 
 -   [RunScriptRefine - 影视互娱剧本创作-剧本整理](api-quanmiaolightapp-2024-08-01-runscriptrefine-2bcaf5edb82fc2e5.md)

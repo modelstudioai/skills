@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tongyi-xiaomi-ccai-dialogue-analysis-by-uploading-offline-task-data
+---
+
 # 通过上传离线任务数据进行伶鹊CCAI-对话分析
 
 本文向您介绍一个通过上传离线任务数据进行伶鹊CCAI-对话分析的最佳实践。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-evicttask
+---
+
 # EvictTask - 取消任务
 
 中断任务。

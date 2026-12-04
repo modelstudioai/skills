@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-server-events
+---
+
 # Qwen-Audio-Realtime 服务端事件
 
 Qwen-Audio-Realtime API 的服务端事件参考。所有服务端事件均包含 event\_id （服务端自动生成）和 type （事件类型）公共字段。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-start-using
+---
+
 # 开始使用
 
 -   [概述](managed-agents-start-using/managed-agents-introduction.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-key-leak-investigation
+---
+
 # API Key 泄漏排查
 
 API Key 疑似泄漏后的排查路径：定位并处置泄漏 Key 止损，查用量与费用锁定异常时段，查审计日志与推理日志确认调用行为，通过操作审计核对管理操作，完成定损取证与轮换恢复。

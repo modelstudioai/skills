@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-batchdeletesynonyms
+---
+
 # BatchDeleteSynonyms - 批量删除同义词
 
 批量删除当前指定业务空间下的同义词。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-video-digest
+---
+
 # 视频摘要 · 按时间线拆片段
 
 上传视频，Qwen3.8-flash 视觉理解按时间线拆成片段并逐段摘要，附时间戳、总体摘要与片段数量统计。

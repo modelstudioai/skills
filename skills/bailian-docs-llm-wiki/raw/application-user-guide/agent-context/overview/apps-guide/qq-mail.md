@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/qq-mail
+---
+
 # QQ邮箱
 
 用邮箱地址和授权码连接 QQ 邮箱，让智能体通过 IMAP/SMTP 协议访问邮件。

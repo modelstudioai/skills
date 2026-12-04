@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pan-enterprise-voc-mining-billing
+---
+
 # 泛企业VOC挖掘计费
 
 全妙产品矩阵包含4个SaaS产品妙笔/妙策/妙搜/妙读和若干个AI Agent（场景化能力），本文档主要介绍AI Agent中泛企业VOC挖掘应用的计费。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-structured-output
+---
+
 # 结构化输出
 
 执行信息抽取或结构化数据生成任务时，大模型可能返回多余文本（如 \`\`\`json ）导致下游解析失败。开启结构化输出可确保大模型输出标准格式的 JSON 字符串，使用 JSON Schema 模式还能精确控制输出结构和类型，无需额外验证或重试。

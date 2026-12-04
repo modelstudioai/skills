@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-bedtime-story-tts
+---
+
 # 睡前故事配音
 
 语音合成模型把童话文本念成温柔人声，输出睡前故事音频。

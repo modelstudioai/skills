@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-livetranslate-realtime-websocket-sdk
+---
+
 # WebSocket SDK
 
 -   [Python](realtime-websocket-python-sdk-qwen-livetranslate-8af00207378f749b.md)

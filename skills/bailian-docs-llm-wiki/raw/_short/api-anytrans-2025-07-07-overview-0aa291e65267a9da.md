@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-anytrans-2025-07-07-overview
+---
+
 # API概览
 
 <a id="api标准及多语言预置sdk"></a>

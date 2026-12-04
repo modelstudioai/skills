@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-v6-r2v-omni
+---
+
 # pixverse/pixverse-v6-r2v-omni
 
 V6-r2v-omni是PixVerse在26年8月推出的新模型，是在现有 Video (T2V/I2V)、Transition (首尾帧)、Extend 基础上新增的能力，支持视频与图片混合输入生成视频。

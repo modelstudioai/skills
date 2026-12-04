@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/ppt-generation-billing
+---
+
 # 计费说明（PPT生成）
 
 本文档是关于全妙-PPT生成的计费文档。

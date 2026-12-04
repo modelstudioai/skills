@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/realtime-api-aoq-sdk-desc
+---
+
 # AOQ SDK 简介
 
 AOQ SDK 面向实时多模态场景，帮助开发者基于阿里云 Realtime API 快速搭建实时交互应用。

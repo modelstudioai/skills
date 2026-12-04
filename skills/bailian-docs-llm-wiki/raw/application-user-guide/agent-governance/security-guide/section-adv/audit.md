@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/security/audit
+---
+
 # 风险与审计
 
 风险与审计页面展示账号下全部 Agent 的风险事件和审计记录，支持筛选、搜索、详情与 Trace 查看，帮助定位风险来源并追溯影响范围。

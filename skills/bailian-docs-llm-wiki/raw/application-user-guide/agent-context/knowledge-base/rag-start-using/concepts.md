@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/concepts
+---
+
 # 核心概念
 
 理解 RAG、切片、嵌入、索引、检索与 Wiki 知识组织的工作原理

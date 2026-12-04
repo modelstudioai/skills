@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tripo-post-processing-api-reference
+---
+
 # 模型后处理
 
 -   [Tripo-贴图](../../../_short/tripo-texture-api-reference-4bba6c052f4d945b.md)

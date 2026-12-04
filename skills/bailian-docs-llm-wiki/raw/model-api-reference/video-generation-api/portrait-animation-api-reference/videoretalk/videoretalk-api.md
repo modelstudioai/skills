@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/videoretalk-api
+---
+
 # VideoRetalk 视频生成 API参考
 
 声动人像VideoRetalk是一个人物视频生成模型，可基于人物视频和人声音频，生成人物讲话口型与输入音频相匹配的新视频。本文档介绍了该模型提供的视频生成能力的API调用方法。

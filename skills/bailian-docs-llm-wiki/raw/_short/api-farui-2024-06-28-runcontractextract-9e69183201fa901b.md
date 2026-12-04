@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-farui-2024-06-28-runcontractextract
+---
+
 # RunContractExtract
 
 该接口用于根据合同内容抽取相应的字段。用户输入合同链接和抽取字段信息后会进行对应字段抽取

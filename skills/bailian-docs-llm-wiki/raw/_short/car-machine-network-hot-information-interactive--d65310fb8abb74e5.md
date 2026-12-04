@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/car-machine-network-hot-information-interactive-question-and-answer-billing
+---
+
 # 车机网络热点信息互动问答计费文档
 
 本文档主要介绍全妙产品矩阵里的AI Agent -- 车机网络热点互动问答 的计费方案。

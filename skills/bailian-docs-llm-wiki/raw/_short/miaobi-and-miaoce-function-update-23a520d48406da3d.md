@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/miaobi-and-miaoce-function-update
+---
+
 # 功能更新
 
 -   [2025年2月26日更新-妙笔](february-26-2025-update-miaobi-94c6559214db2e22.md)

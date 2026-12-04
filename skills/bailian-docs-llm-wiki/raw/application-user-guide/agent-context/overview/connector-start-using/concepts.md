@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/concepts
+---
+
 # 核心概念
 
 理解 App、身份验证配置、连接器、工具与 MCP 之间的关系。

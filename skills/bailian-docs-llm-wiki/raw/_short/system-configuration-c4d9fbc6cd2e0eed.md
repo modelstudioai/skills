@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/system-configuration
+---
+
 # 系统配置
 
 <a id="功能概述"></a>

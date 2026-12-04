@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-create
+---
+
 # 创建、接入与管理
 
 本文按使用顺序介绍控制台创建吞吐预留（表单参数与费用确认）、API 接入调用、查看监控与日常管理（扩缩容、续订、退订、叠加容量包、溢出策略修改）。

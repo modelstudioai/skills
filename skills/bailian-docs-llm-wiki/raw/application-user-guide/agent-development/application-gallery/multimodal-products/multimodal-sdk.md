@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-sdk
+---
+
 # SDK集成
 
 -   [服务端 SDK](../../../../_short/multimodal-server-sdk-e89dd94d11580bc8.md)

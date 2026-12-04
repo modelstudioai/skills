@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/third-party
+---
+
 # 第三方平台接入
 
 将 RAG 知识库接入 Dify、Coze、n8n、LangChain 等平台
@@ -107,4 +111,4 @@ class DashScopeRetriever:
 
 > **重要**
 >
-> 所有第三方接入的基础都是 DashScope API，完整接口文档见 [API 参考](https://help.aliyun.com/zh/model-studio/rag-api-overview)。
+> 所有第三方接入的基础都是 DashScope API，完整接口文档见 [API 参考](../../../../application-api-reference/rag-api/rag-api-overview.md)。

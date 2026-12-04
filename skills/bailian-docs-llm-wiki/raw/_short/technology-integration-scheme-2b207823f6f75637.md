@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/technology-integration-scheme
+---
+
 # CCAI如何进行集成；查看技术集成方案
 
 <a id="技术集成方案"></a>

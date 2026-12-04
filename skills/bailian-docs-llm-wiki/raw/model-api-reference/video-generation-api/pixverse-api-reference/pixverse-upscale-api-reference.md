@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-upscale-api-reference
+---
+
 # 爱诗-视频超清API参考
 
 爱诗-视频超清模型支持将输入视频进行超分辨率处理，固定输出4K（3840×2160）分辨率视频。

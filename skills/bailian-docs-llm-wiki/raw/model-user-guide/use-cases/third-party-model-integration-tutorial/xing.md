@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/xing
+---
+
 # Xing-星辰大模型
 
 本文档介绍如何在阿里云百炼平台调用星辰大模型直供的 Xing 系列模型推理服务。

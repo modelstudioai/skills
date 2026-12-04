@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listautoclipstask
+---
+
 # ListAutoClipsTask
 
 列出智能混剪任务列表

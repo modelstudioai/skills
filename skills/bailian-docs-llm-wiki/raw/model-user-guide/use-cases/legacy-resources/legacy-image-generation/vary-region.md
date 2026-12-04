@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vary-region
+---
+
 # 图像局部重绘
 
 **文档简介**

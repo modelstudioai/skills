@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-dir
+---
+
 # API目录
 
 -   [MQ消息订阅配置](api-bailianvoicebot-2025-01-01-dir-mq-message-su-7a9c10d5b3f73d74.md)

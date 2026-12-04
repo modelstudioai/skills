@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-ruby-sdk
+---
+
 # Qwen-Audio-Realtime Ruby SDK
 
 使用 Ruby SDK 调用 Qwen-Audio-Realtime，发送一段录音并保存语音回复。

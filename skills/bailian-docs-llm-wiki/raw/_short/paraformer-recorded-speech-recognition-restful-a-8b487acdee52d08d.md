@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-restful-api
+---
+
 # Paraformer HTTP API
 
 本文介绍Paraformer非实时语音识别HTTP API的参数和接口细节。

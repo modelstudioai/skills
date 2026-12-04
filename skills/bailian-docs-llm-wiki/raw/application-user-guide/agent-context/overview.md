@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/overview
+---
+
 # Connector
 
 阿里云百炼 Connector 是把企业系统与数据接入智能体的统一连接层，在控制台完成一次授权后，即可将外部系统的能力封装为 MCP 工具供智能体调用。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/bailian-application-calling
+---
+
 # 应用调用
 
 -   [调用智能体应用](../../../_short/call-single-agent-application-7bb88312c0915edf.md)

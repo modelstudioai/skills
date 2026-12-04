@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-canceldatasourceauthorization
+---
+
 # CancelDatasourceAuthorization - 取消数据源关联关系授权
 
 取消关联的数据源授权。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-list-3d-generation
+---
+
 # 3D模型生成
 
 -   [Tripo/Tripo-H3.1](model-list-3d-generation/tripo-h3-1.md)

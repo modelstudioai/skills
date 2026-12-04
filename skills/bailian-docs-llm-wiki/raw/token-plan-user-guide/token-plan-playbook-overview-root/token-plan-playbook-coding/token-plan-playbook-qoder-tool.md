@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-qoder-tool
+---
+
 # Qoder 搭个人小工具
 
 在 Qoder 里对话式搭记账、单词卡等个人小应用，零基础也能上手。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/document-summary-generation
+---
+
 # 摘要生成
 
 本文为您介绍通义数据挖掘摘要生成API的语法及示例。

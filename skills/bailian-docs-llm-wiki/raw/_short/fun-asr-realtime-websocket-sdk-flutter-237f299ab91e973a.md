@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-realtime-websocket-sdk-flutter
+---
+
 # Fun-ASR-Realtime Flutter SDK
 
 实时识别输出转写文字。Qwen-Audio-ASR-Message、Qwen-Audio-ASR-Streaming 和 Fun-ASR 共用会话和收音接口，模型通过 `nls_config.model` 切换。

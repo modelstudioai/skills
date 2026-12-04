@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/update-2024-02-28-ai-quanmiao-v2
+---
+
 # 2024年2月28更新-AI全妙系列 V2.2
 
 <a id="新增功能如下"></a>

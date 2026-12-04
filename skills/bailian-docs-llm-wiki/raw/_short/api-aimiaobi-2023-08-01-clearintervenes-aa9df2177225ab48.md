@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-clearintervenes
+---
+
 # ClearIntervenes - 清除所有干预项
 
 清除所有干预内容。

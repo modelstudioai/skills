@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/update-organization
+---
+
 # 修改组织信息
 
 修改指定组织的名称等基本信息。
@@ -116,7 +120,13 @@ HTTP 状态码
 
 本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。示例 URL 中的中文取值为便于阅读未做编码；实际计算签名时，规范化请求（CanonicalRequest）的 Query String 需按 RFC 3986 对键和取值做百分号编码，否则会返回 `SignatureDoesNotMatch`。使用阿里云 SDK 时会自动处理。
 
-<a id="code-block"></a>
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
 
 ```bash
 curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/organization?Name=新的组织名称&Description=新的组织描述" \
@@ -128,13 +138,77 @@ curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/organization
     --header "Authorization: ACS3-HMAC-SHA256 Credential=${ALIBABA_CLOUD_ACCESS_KEY_ID},SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=${SIGNATURE}"
 ```
 
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
+
+```python
+import os
+
+from alibabacloud_modelstudio20260210.client import Client
+from alibabacloud_modelstudio20260210 import models
+from alibabacloud_tea_openapi import models as open_api_models
+
+config = open_api_models.Config(
+    access_key_id=os.environ["ALIBABA_CLOUD_ACCESS_KEY_ID"],
+    access_key_secret=os.environ["ALIBABA_CLOUD_ACCESS_KEY_SECRET"],
+    endpoint="modelstudio.cn-beijing.aliyuncs.com",
+)
+client = Client(config)
+
+request = models.UpdateOrganizationRequest(
+    name="新的组织名称",
+    description="新的组织描述",
+)
+response = client.update_organization(request)
+print(response.body)
+```
+
+<a id="fig-code-group-java-tab"></a>
+
+Java
+
+<a id="code-code-group-java"></a>
+
+```java
+import com.aliyun.auth.credentials.Credential;
+import com.aliyun.auth.credentials.provider.StaticCredentialProvider;
+import com.aliyun.sdk.service.modelstudio20260210.AsyncClient;
+import com.aliyun.sdk.service.modelstudio20260210.DefaultAsyncClientBuilder;
+import com.aliyun.sdk.service.modelstudio20260210.models.UpdateOrganizationRequest;
+import com.aliyun.sdk.service.modelstudio20260210.models.UpdateOrganizationResponse;
+
+public class UpdateOrganization {
+    public static void main(String[] args) throws Exception {
+        StaticCredentialProvider provider = StaticCredentialProvider.create(Credential.builder()
+            .accessKeyId(System.getenv("ALIBABA_CLOUD_ACCESS_KEY_ID"))
+            .accessKeySecret(System.getenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET"))
+            .build());
+        AsyncClient client = new DefaultAsyncClientBuilder()
+            .credentialsProvider(provider)
+            .region("cn-beijing")
+            .build();
+
+        UpdateOrganizationRequest request = UpdateOrganizationRequest.builder()
+            .name("新的组织名称")
+            .description("新的组织描述")
+            .build();
+        UpdateOrganizationResponse response = client.updateOrganization(request).get();
+        System.out.println(response.getBody());
+        client.close();
+    }
+}
+```
+
 <a id="返回示例"></a>
 
 <a id="tpbcafb0a48a"></a>
 
 ## 返回示例
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {

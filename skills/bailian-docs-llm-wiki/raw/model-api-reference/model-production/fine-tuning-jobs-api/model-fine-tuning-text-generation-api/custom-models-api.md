@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/custom-models-api
+---
+
 # 模型导入
 
 百炼模型导入 API 提供创建、查询、列举、删除导入任务的完整接口，支持将 OSS 中的调优模型文件导入百炼平台。

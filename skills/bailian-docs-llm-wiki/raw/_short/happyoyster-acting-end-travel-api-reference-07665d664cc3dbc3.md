@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-acting-end-travel-api-reference
+---
+
 # HappyOyster-Acting-结束Travel API参考
 
 主动结束 Acting Travel。正常结束后进入 completed 并开始处理产物；无推流超时结束时进入 failed，且不生成回放产物。

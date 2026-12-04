@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/sambert-android-sdk
+---
+
 # Sambert Android SDK
 
 使用 Sambert Android SDK 合成语音，了解初始化参数、合成方法及回调事件。

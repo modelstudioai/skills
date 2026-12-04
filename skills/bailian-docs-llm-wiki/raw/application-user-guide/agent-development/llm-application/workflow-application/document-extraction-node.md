@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/document-extraction-node
+---
+
 # 文档解析节点
 
 文档解析节点用于提取输入文档的结构化参数。配置文件类型和解析器后，根据文档内容生成结构化的输出变量，适用于文档内容提取、表格数据解析、文档信息统计等场景。该节点暂不计费。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/oauth
+---
+
 # OAuth 2.0 配置
 
 Salesforce 与 MaxCompute 的 OAuth 2.0 凭证字段与获取路径。

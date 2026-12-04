@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/overview
+---
+
 # 阿里云百炼 CLI
 
 为 AI Agent 打造的命令行工具，在终端调度阿里云百炼全模态 AI 能力，并完成模型、应用、Agent、沙箱等资源管控与运维。

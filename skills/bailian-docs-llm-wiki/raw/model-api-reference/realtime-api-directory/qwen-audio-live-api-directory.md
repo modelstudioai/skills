@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-api-directory
+---
+
 # Qwen-Audio-Live
 
 -   [概述](qwen-audio-live-api-directory/qwen-audio-live-api-reference.md)

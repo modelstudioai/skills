@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/sandbox-start-using
+---
+
 # 开始使用
 
 -   [概述](sandbox-start-using/sandbox-introduction.md)

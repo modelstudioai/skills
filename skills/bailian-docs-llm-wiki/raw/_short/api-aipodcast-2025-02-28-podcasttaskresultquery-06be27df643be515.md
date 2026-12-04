@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aipodcast-2025-02-28-podcasttaskresultquery
+---
+
 # PodcastTaskResultQuery - 播客任务结果查询
 
 ai播客生成任务结果查询。

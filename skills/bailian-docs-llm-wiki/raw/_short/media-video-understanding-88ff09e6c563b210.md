@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/media-video-understanding
+---
+
 # 影视传媒视频理解
 
 影视传媒视频理解轻应用支持借助视频处理、视频理解、大语言模型的串联能力，实现对视频里指定要点的理解和提取，并按要求生成指定类型的文案、提取标签、洞察分析等。

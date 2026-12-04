@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/evaluation-dimension-llm
+---
+
 # 大模型评估
 
 大模型评估维度由裁判模型按评分器 Prompt 对被评测模型的输出评分，支持数值型与分类型两种方式，提供 19 个预置模版、AI 优化与试运行能力。

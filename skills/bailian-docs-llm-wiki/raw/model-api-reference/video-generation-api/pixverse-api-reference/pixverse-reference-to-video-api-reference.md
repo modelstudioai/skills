@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-reference-to-video-api-reference
+---
+
 # 爱诗-参考生视频API参考
 
 爱诗-参考生视频模型支持传入多张参考图片或视频，通过 文本提示词 描述场景，将素材中的主体角色融合生成一段流畅的视频。

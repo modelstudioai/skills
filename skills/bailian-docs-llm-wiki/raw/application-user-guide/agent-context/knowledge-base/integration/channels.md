@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/channels
+---
+
 # 服务渠道
 
 API / MCP / CLI / Skill 等多种接入方式
@@ -79,7 +83,7 @@ curl -X POST https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/r
 >
 > 单知识库底层检索接口直接返回向量 + 关键词召回结果，不在此层做重排。如需 Rerank 精排，在创建检索服务时配置混排模型，通过知识搜索接口（`agent_id`）调用。
 
-完整接口列表见 [API 参考](https://help.aliyun.com/zh/model-studio/rag-api-overview)。
+完整接口列表见 [API 参考](../../../../application-api-reference/rag-api/rag-api-overview.md)。
 
 <a id="mcp-server"></a>
 
@@ -96,7 +100,7 @@ MCP（Model Context Protocol）是一种开放协议，让 AI 编码助手和 Ag
 ### 前置条件
 
 -   已创建至少一个知识库，且包含已解析完成的文档
--   已获取 [API Key](https://help.aliyun.com/zh/model-studio/rag-api-authentication)
+-   已获取 [API Key](../../../../application-api-reference/rag-api/rag-api-authentication.md)
 -   已安装支持 MCP 协议的客户端（Qoder、Claude Code、Codex 等）
 
 <a id="接入步骤"></a>
@@ -268,7 +272,7 @@ MCP（Model Context Protocol）是一种开放协议，让 AI 编码助手和 Ag
 
 -   已安装 [Node.js](https://nodejs.org/)（14 及以上版本）
 -   已创建至少一个知识库，且包含已解析完成的文档
--   已获取 [API Key](https://help.aliyun.com/zh/model-studio/rag-api-authentication)
+-   已获取 [API Key](../../../../application-api-reference/rag-api/rag-api-authentication.md)
 
 <a id="上手步骤"></a>
 

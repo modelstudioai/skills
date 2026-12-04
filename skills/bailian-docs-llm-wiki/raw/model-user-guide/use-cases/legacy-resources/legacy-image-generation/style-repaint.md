@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/style-repaint
+---
+
 # 人像风格重绘
 
 人像风格重绘模型可以将您提供的人物照片，转换为多种预设或自定义的艺术风格。

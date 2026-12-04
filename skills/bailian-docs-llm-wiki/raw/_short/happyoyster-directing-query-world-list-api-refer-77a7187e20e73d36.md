@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-directing-query-world-list-api-reference
+---
+
 # HappyOyster-Directing-查询World列表 API参考
 
 分页查询当前主账号名下的 Directing World。接口自动按模型隔离，不会返回 Acting 或 Adventure World。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-anytrans-2025-07-07-changeset
+---
+
 # 版本说明
 
 <a id="变更时间-2026-05-19"></a>

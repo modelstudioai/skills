@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/document-tagging
+---
+
 # 打标分类
 
 本文为您介绍通义数据挖掘打标分类API的语法及示例。

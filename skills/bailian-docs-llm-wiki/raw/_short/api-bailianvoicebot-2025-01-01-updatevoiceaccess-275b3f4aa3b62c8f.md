@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updatevoiceaccessprofile
+---
+
 # UpdateVoiceAccessProfile
 
 更新三方语音配置

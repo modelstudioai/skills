@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/batch
+---
+
 # 批量推理
 
 阿里云百炼 CLI 创建、跟踪和下载异步批量推理任务的命令速查。

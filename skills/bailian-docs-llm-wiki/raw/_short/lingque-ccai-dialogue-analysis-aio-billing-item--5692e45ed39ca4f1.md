@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/lingque-ccai-dialogue-analysis-aio-billing-item-change-notice
+---
+
 # 伶鹊CCAI-对话分析AIO计费项变更通知
 
 为持续优化您的产品体验，伶鹊CCAI-对话分析AIO将于`2025年08月14日`正式上线图片识别能力，支持图片文本识别、总结、推理。同时离线语音识别将从免费邀测阶段转为商业化收费运营，可通过调试窗口进行免费测试。调整过程不会影响的正常使用。

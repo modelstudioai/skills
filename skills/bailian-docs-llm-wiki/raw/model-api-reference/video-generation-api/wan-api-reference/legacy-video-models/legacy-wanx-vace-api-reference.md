@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/legacy-wanx-vace-api-reference
+---
+
 # 万相-视频编辑API参考（2.1）
 
 万相2.1-视频编辑统一模型支持文本、图像、视频等多种模态输入，可执行多种视频生成与编辑任务。

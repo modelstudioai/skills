@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-s2v-api
+---
+
 # 数字人wan2.2-s2v视频生成API参考
 
 数字人wan2.2-s2v模型能基于 单张图片和音频 ，生成动作自然的说话、唱歌或表演视频。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/security
+---
+
 # Security
 
 阿里云百炼 CLI 查询安全防护统计、资产分布与风险告警的命令速查。

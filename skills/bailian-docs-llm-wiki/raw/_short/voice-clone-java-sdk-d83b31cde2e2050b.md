@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/voice-clone-java-sdk
+---
+
 # Qwen-Audio 与 CosyVoice 音色复刻 Java SDK 参考
 
 使用 DashScope Java SDK 创建和管理 Qwen-Audio 与 CosyVoice 复刻音色。

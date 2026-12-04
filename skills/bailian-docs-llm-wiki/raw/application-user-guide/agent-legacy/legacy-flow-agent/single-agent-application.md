@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/single-agent-application
+---
+
 # 智能体应用（Agent 1.0）
 
 大语言模型（LLM）无法直接访问私有知识库或获取实时信息。阿里云百炼智能体（Agent）应用支持以零代码方式将大模型与外部工具和知识库连接，突破模型内置能力的边界。
@@ -150,7 +154,7 @@
 >
 > -   版本 ID 从 V1.0 开始递增，每个应用最多保存 10 个版本，超出后新版本将自动覆盖最早的版本。
 > -   首次发布时，发布窗口以变更对比的形式展示完整的待发布配置；非首次发布时，仅展示自上次发布以来的变更详情。
-> -   如果应用由 RAM 账号创建，发布前请确认已拥有服务关联角色权限 `ram:CreateServiceLinkedRole`，详情参见[服务关联角色](https://help.aliyun.com/zh/model-studio/bailian-service-linked-role)。
+> -   如果应用由 RAM 账号创建，发布前请确认已拥有服务关联角色权限 `ram:CreateServiceLinkedRole`，详情参见[服务关联角色](../../../application-api-reference/more/bailian-service-linked-role.md)。
 
 <a id="api-调用"></a>
 

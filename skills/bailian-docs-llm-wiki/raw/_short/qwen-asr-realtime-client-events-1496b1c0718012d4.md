@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-client-events
+---
+
 # 实时语音识别（Qwen-ASR-Realtime）客户端事件
 
 本文档介绍在与 Qwen-ASR Realtime API 的 WebSocket 会话中，客户端向服务端发送的事件。

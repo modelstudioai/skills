@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/list-quotas
+---
+
 # 查询模型限额
 
 查询模型的账号级和业务空间级限流配额，包括请求频率、用量及异步任务排队和并发限制，支持按模型名称或模型 ID 筛选及分页查询。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/audio-realtime-websocket-access
+---
+
 # Qwen-Audio-Realtime WebSocket 接入
 
 Qwen-Audio-Realtime WebSocket 接入

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/opd-training-config
+---
+
 # OPD 蒸馏训练配置
 
 百炼 OPD 蒸馏训练配置：提交方式、教师模型配置、超参数、调参避坑、任务管理与常见问题

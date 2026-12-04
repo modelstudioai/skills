@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/pricing
+---
+
 # 计量与计费
 
 了解 ParseX 的分项计量维度、控制台用量查看入口和正式价格信息边界。

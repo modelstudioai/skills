@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/media-retail-article-style-and-format-learning
+---
+
 # 传媒/零售文章风格与格式学习
 
 百炼轻应用传媒/零售文章风格与格式学习为您提供零代码训练新文本的能力，即其可以帮助您分析文章的文风得到对应的文体大模型，方便您后续创作自定义文体的文章。

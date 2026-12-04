@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletedatapermissions
+---
+
 # DeleteDataPermissions
 
 权限-批量删除： - 数据集权限

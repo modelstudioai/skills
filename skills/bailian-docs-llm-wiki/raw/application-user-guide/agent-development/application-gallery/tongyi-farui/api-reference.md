@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-reference
+---
+
 # API参考
 
 -   [API概览](../../../../_short/api-farui-2024-06-28-overview-d39a6123d7feb702.md)

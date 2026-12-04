@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/opd-model-development-guide
+---
+
 # Model OPD 开发
 
 Model OPD 开发：纯蒸馏无需编写函数组件，叠加 Reward（进阶用法）评分函数开发，含数据格式与常见问题

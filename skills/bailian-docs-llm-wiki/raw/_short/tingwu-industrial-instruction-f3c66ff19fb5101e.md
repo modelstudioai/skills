@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-industrial-instruction
+---
+
 # 工业生产指令转写
 
 -   [产品概述](tingwu-industrial-instruction-overview-f4ef00a8cc160d7a.md)

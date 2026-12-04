@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/cli
+---
+
 # 使用 CLI
 
 在终端用阿里云百炼 CLI 提交 ParseX 文档解析与字段抽取任务。

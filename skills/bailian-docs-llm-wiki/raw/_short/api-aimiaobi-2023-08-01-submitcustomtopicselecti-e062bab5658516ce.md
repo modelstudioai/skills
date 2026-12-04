@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitcustomtopicselectionperspectiveanalysistask
+---
+
 # SubmitCustomTopicSelectionPerspectiveAnalysisTask - 提交自定义热点选题视角分析任务
 
 提交自定义热点选题视角分析任务。

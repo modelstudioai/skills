@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/third-party-voice-integration
+---
+
 # 调用三方语音模型
 
 本文主要介绍如何调用三方语音模型实现语音识别和语音合成，并通过文本调用多模态交互开发套件的交互能力实现完整交互链路。

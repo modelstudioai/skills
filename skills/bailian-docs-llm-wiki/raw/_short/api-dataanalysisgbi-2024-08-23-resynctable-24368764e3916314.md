@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-resynctable
+---
+
 # ResyncTable - 刷新当前所关联的数
 
 从远程数据库刷新当前所关联的数据表信息。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listversions
+---
+
 # ListVersions - 获取版本信息
 
 获取用户购买的版本信息。

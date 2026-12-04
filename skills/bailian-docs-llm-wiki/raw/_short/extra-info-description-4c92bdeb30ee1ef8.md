@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/extra-info-description
+---
+
 # 多模态对话结果 extra_info 说明
 
 <a id="通过-sdk-或者-api-获取llm-的结果"></a>

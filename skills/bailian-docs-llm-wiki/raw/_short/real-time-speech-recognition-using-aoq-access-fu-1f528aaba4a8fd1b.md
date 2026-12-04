@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/real-time-speech-recognition-using-aoq-access-fun-asr-realtime
+---
+
 # 使用 AOQ 接入 fun-asr-realtime 实现实时语音识别
 
 通过 AOQ 接入 fun-asr-realtime，发送麦克风音频并实时接收语音识别结果。客户端代码以 Android Java 为例，AOQ 支持的其他平台使用相同的接口。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/summary-best-practices
+---
+
 # 摘要生成（含摘要/标题/关键词）最佳实践
 
 本文向您介绍一个通过伶鹊CCAI-AIO对话分析进行摘要总结的最佳实践。
@@ -62,7 +66,7 @@
 
 ## 获取Workspace ID和App ID
 
-获取Workspace ID和App ID，请参考[获取APP ID 和 Workspace ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id)。
+获取Workspace ID和App ID，请参考[获取APP ID 和 Workspace ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md)。
 
 <a id="安装sdk"></a>
 

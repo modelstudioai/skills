@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/deploy
+---
+
 # 模型部署
 
 阿里云百炼 CLI 创建和管理文本、音频、图像模型部署、吞吐预留容量及模型路由的命令速查。

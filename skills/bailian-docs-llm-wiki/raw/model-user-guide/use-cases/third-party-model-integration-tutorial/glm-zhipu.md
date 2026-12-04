@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/glm-zhipu
+---
+
 # GLM-智谱
 
 本文档介绍如何在阿里云百炼平台调用 智谱 直供的模型推理服务。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-reference-edututor
+---
+
 # API参考
 
 -   [API概览](../../../../_short/api-edututor-2025-07-07-overview-1dd858f538505e0d.md)

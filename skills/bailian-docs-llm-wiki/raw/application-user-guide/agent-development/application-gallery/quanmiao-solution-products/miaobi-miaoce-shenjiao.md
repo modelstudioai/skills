@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/miaobi-miaoce-shenjiao
+---
+
 # 妙笔、妙策和审校
 
 -   [更新公告](../../../../_short/update-announcement-8f2c2e996e8ff147.md)

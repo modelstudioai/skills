@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/light-application-best-practices
+---
+
 # 最佳实践
 
 -   [应用视频理解和一键成片的最佳实践](best-practices-for-applying-video-understanding--bb9cc3a7e4d46e3e.md)

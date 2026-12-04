@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-common-interface-asynchronous-task-management
+---
+
 # 通用接口-异步任务管理
 
 -   [SubmitAsyncTask - 提交异步任务](api-aimiaobi-2023-08-01-submitasynctask-07564d84da416279.md)
