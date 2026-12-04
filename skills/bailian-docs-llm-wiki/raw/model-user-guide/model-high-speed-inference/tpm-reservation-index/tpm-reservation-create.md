@@ -270,7 +270,7 @@ curl -X POST https://dashscope.aliyuncs.com/compatible-mode/v1/responses \
 
 ### 容量实例列表
 
-![容量实例列表：容量实例 ID、输入/输出 TPM、状态、付费周期、生效/到期时间、自动续费与操作列](https://g-adoc.alcasset.com/media/maas_docs/sfm/zh/images/6a4b3c2d1e0f90f5.png)
+![容量实例列表：容量实例 ID、输入/输出 TPM、状态、付费方式与到期时间](https://g-adoc.alcasset.com/media/maas_docs/sfm/zh/images/6a4b3c2d1e0f90f5.png)
 
 容量实例列表位于概览页签底部，标题为「该模型下的容量实例列表」。每个容量实例对应一次容量购买，逐行管理：
 
@@ -279,9 +279,7 @@ curl -X POST https://dashscope.aliyuncs.com/compatible-mode/v1/responses \
 | 容量实例 ID | 实例唯一标识，调用管理 OpenAPI 时用于指定实例。 |
 | 输入/输出 TPM | 实例的输入/输出容量。 |
 | 状态 | 含义见[实例状态](#tpm-status-h2)。 |
-| 付费周期 | 预付费/按天、预付费/按 8 小时时段、后付费/按小时。 |
-| 生效/到期时间 | 生效与到期时点，到期前显示剩余天数。 |
-| 自动续费 | 开/关，切换即生效（仅预付费/按天）。 |
+| 付费方式/到期时间 | 付费方式（预付费/按天、预付费/按 8 小时时段、后付费/按小时）、生效与到期时点；到期前显示剩余天数。 |
 
 操作列提供扩缩容、续订、退订入口（按实例状态显示）；**叠加容量包**按钮位于列表标题旁，与卡片上的入口等价。
 
@@ -305,7 +303,7 @@ curl -X POST https://dashscope.aliyuncs.com/compatible-mode/v1/responses \
 | --- | --- | --- | --- | --- |
 | 叠加容量包 | 追加一个新容量实例 | 卡片**叠加容量包**/**购买容量**，或容量实例列表标题旁 | 按天、按小时后付费实例 | [叠加容量包计费](../../test-1/tpm-reservation-billing.md#tpm-billing-addon-h2) |
 | 扩缩容 | 在原实例上调大/调小容量（含归零） | 容量实例列表操作列 | 按天、按小时后付费实例 | [扩容](../../test-1/tpm-reservation-billing.md#tpm-billing-scaleup-h3)、[缩容](../../test-1/tpm-reservation-billing.md#tpm-billing-scaledown-h3) |
-| 续订 / 自动续费 | 延长有效期、避免到期中断 | 容量实例列表操作列 / 自动续费列开关 | 按天实例 | [计费规则](../../test-1/tpm-reservation-billing.md#tpm-billing-rules-h2) |
+| 续订 / 自动续费 | 延长有效期、避免到期中断 | 容量实例列表操作列（自动续费在续订弹窗内设置） | 按天实例 | [计费规则](../../test-1/tpm-reservation-billing.md#tpm-billing-rules-h2) |
 | 退订 | 彻底停止并释放实例 | 容量实例列表操作列（跳转费用中心办理） | 按天实例 | [退订](../../test-1/tpm-reservation-billing.md#tpm-billing-unsubscribe-h3) |
 | 修改溢出策略 | 决定超出部分转按量还是返回 429 | **概览**页签溢出策略旁**修改** | 全部实例 | [溢出策略与计费](../../test-1/tpm-reservation-billing.md#tpm-billing-overflow-h2) |
 
@@ -369,7 +367,7 @@ curl -X POST https://dashscope.aliyuncs.com/compatible-mode/v1/responses \
 
 > **说明**
 >
-> 输入与输出 TPM 均可调整为 **0**（归零）：归零后停止产生容量费用，专属模型 code 保留，可通过扩容恢复调用。缩容与归零按减配结算退费，惩罚系数为已使用 ≤30 天 **1.2**、>30 天 **1.0**，详见[缩容](../../test-1/tpm-reservation-billing.md#tpm-billing-scaledown-h3)。惩罚系数仅预付费实例适用；后付费实例删除即停止计费，不产生退款。
+> 输入与输出 TPM 均可调整为 **0**（归零）：归零后停止产生容量费用，专属模型 code 保留，可通过扩容恢复调用。缩容与归零按减配结算退费，惩罚系数为已使用不超过 30 天 **1.2**、超过 30 天 **1.0**，详见[缩容](../../test-1/tpm-reservation-billing.md#tpm-billing-scaledown-h3)。惩罚系数仅预付费实例适用；后付费实例删除即停止计费，不产生退款。
 
 <a id="续订"></a>
 
@@ -383,12 +381,12 @@ curl -X POST https://dashscope.aliyuncs.com/compatible-mode/v1/responses \
 
 | 参数 | 说明 |
 | --- | --- |
-| 购买时长 | 输入续费天数，与购买时长一致（1~30、60、90、120、365 天）；弹窗实时显示续费后的到期时间。 |
-| 自动续费 | 开关；开启后续费到期前自动扣款。 |
+| **购买时长** | 输入续费天数，与购买时长一致（1~30、60、90、120、365 天）；弹窗实时显示续费后的到期时间。 |
+| **自动续费** | 开关；开启后，实例到期前自动扣款续费。 |
 
 费用明细按输入/输出预留分别列示（如 200 输入 kTPM ¥202、20 输出 kTPM ¥40.4）。
 
-到期自动续费的规则：开启后系统在到期前 1 天的 **8:20–20:00 间自动扣款，最多尝试 4 次**，执行规则见[计费规则](../../test-1/tpm-reservation-billing.md#tpm-billing-rules-h2)。自动续费开关也可在容量实例列表的自动续费列直接切换。
+到期自动续费的规则：开启后系统在到期前 1 天的 **8:20–20:00 间自动扣款，最多尝试 4 次**，执行规则见[计费规则](../../test-1/tpm-reservation-billing.md#tpm-billing-rules-h2)。
 
 <a id="退订"></a>
 
@@ -400,7 +398,7 @@ curl -X POST https://dashscope.aliyuncs.com/compatible-mode/v1/responses \
 
 > **警告**
 >
-> **退订不可恢复**：退订后专属模型 code 失效，已有请求回退至公共资源。退费按惩罚系数结算（已使用 ≤30 天 **1.2**、>30 天 **1.0**），详见[退订](../../test-1/tpm-reservation-billing.md#tpm-billing-unsubscribe-h3)。
+> **退订不可恢复**：退订后专属模型 code 失效，已有请求回退至公共资源。退费按惩罚系数结算（已使用不超过 30 天 **1.2**、超过 30 天 **1.0**），详见[退订](../../test-1/tpm-reservation-billing.md#tpm-billing-unsubscribe-h3)。
 
 <a id="修改溢出策略"></a>
 
@@ -416,15 +414,19 @@ curl -X POST https://dashscope.aliyuncs.com/compatible-mode/v1/responses \
 
 ## 实例状态
 
-实例的五种状态及含义：
+实例的状态及含义：
 
 | 状态 | 含义与去向 |
 | --- | --- |
+| **创建中** | 实例正在创建。 |
+| **创建失败** | 实例创建失败。 |
 | **运行中** | 正常服务，专属模型 code 可调用。 |
+| **运行中（变配中）** | 实例正常服务，正在执行扩缩容。 |
 | **待生效** | 已创建，等待生效。 |
-| **变配中** | 正在执行扩缩容。 |
 | **已停止** | 三种成因：到期、欠费、容量归零。到期与欠费停止的实例续费后恢复；归零的实例在**扩缩容**弹窗重新扩容后即恢复。 |
 | **已释放** | 资源已回收，**不可恢复**。 |
+
+容量实例列表的状态筛选器支持创建中、运行中、已停止、创建失败、运行中（变配中）的筛选；待生效与已释放状态不提供筛选。API status 枚举与展示建议见[吞吐预留 API 参考](../../../model-api-reference/model-production/throughput-reservation-api.md#instance-fields)。
 
 预付费实例到期的处理节奏：到期后**立即停机**（不可调用，仍可续费），停机 **2 小时后释放**。
 

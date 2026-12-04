@@ -105,6 +105,10 @@ npx skills@1.5.18 add modelstudioai/cli --skill '*' -g
 
 只安装某个 Skill 时，把 `--skill '*'` 换成具体名称；`--list` 可查看仓库内的全部 Skill。
 
+> **警告**
+>
+> `bl skill remove --name all` 会移除本地已安装的 CLI Skills，相关 Agent 将无法继续使用；通过 `npx skills` 安装的 Skill 需用该工具移除。
+
 <a id="鉴权配置"></a>
 
 ## 鉴权配置
@@ -407,6 +411,51 @@ bl auth status --output json
 
 ```bash
 bl auth logout
+```
+
+<a id="卸载-cli"></a>
+
+## 卸载 CLI
+
+> **警告**
+>
+> 以下操作只影响本地环境，不会删除控制台 API Key 或订阅。如需保留配置和凭据，卸载前先备份 `~/.bailian`（Windows 为 `%USERPROFILE%\.bailian`），恢复时放回原路径；备份包含凭据，请妥善保管。删除该目录会一并清理本地配置和凭据。
+
+<a id="sec-tabs-5"></a>
+
+<a id="npm"></a>
+
+<a id="npm-h4"></a>
+
+#### npm
+
+<a id="code-block-21"></a>
+
+```bash
+npm uninstall -g bailian-cli
+```
+
+<a id="二进制脚本"></a>
+
+<a id="二进制脚本-h4"></a>
+
+#### 二进制脚本
+
+macOS / Linux：
+
+<a id="code-block-22"></a>
+
+```bash
+rm -f "$HOME/.local/bin/bl" "$HOME/.local/bin/bailian"
+rm -r "$HOME/.local/share/bailian-cli"
+```
+
+Windows（PowerShell）：
+
+<a id="code-block-23"></a>
+
+```powershell
+Remove-Item -Recurse "$env:LOCALAPPDATA\bailian-cli"
 ```
 
 <a id="常见问题"></a>

@@ -1,54 +1,144 @@
 # agent billing
 
-Agent Billing 涵盖智能体（Flow Agent、Managed Agents）、沙箱（Harness Agent）、知识库、记忆库、ParseX 解析服务及安全高级防护等核心组件的计费逻辑。费用按实际资源消耗或调用量精确计量，各组件独立计费、独立抵扣免费额度，不交叉覆盖。所有计费均以控制台台账单为准，开发者需关注各服务的计量维度、单价策略与额度有效期。
+百炼 Agent 相关能力采用「编排免费、组件按量」的计费模型：Flow Agent 的编排本身不收费，实际费用来自应用调用的模型、知识库、MCP、解析、记忆、沙箱等组件，各组件按自身公开标准独立出账。本文汇总 Flow Agent、Managed Agents、Harness Agent（Sandbox）、记忆库、知识库、ParseX 与 Agent 安全高级防护的计费项、单价、免费额度与成本影响因素，便于开发者估算与核对费用。所有金额均为目录价，实际应付以控制台账单及优惠折扣为准。
 
-## 支持的模型/功能
+## 计费总览
 
-- **Flow Agent**：支持智能体应用与工作流应用两种形态，费用来源于模型调用（含输入/输出 Token）、知识库、MCP 调用（如文生图、语音合成）及上下文缓存；编排能力本身不单独收费 [计费说明 (raw/application-user-guide/agent-billing/flow-agent-billing.md)](../../raw/application-user-guide/agent-billing/flow-agent-billing.md)。
-- **Managed Agents**：费用由四部分组成：会话运行时费（0.5 元/小时）、模型调用费（按所选模型 Token 标准）、工具/MCP 调用费（如 `web_search` 0.03 元/次）、沙箱持久化费（0.003 元/个/小时）[计费说明 (raw/application-user-guide/agent-billing/managed-agents-billing.md)](../../raw/application-user-guide/agent-billing/managed-agents-billing.md)。
-- **Harness Agent（沙箱）**：按秒计量，分为会话运行费（基础款 0.156 元/小时起）和数据保留费（0.0021 元/GiB·小时），系统盘 15 GiB 不额外计费 [计费说明 (raw/application-user-guide/agent-billing/sandbox-billing.md)](../../raw/application-user-guide/agent-billing/sandbox-billing.md)。
-- **知识库**：规格费用（标准版 0.03 元/库/小时，旗舰版按 RCU 计费） + 模型调用费用（向量、排序、路由、问答模型均按实际 Token 计费），二者完全独立 [知识库计费说明 (raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)。
-- **记忆库**：按调用次数计费（Add/Search）与按存储时长计费（¥0.002/万条/小时），Pro/Lite 版本区分是否启用 Rerank，影响单价与检索质量 [计费说明 (raw/application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md)](../../raw/application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md)。
-- **ParseX**：图文按页、音视频按秒计量；字段抽取分“新文档直接抽取”与“复用解析结果抽取”两类计价，单价已包含对应解析成本 [计量与计费 (raw/application-user-guide/agent-billing/pricing.md)](../../raw/application-user-guide/agent-billing/pricing.md)。
-- **Agent 安全高级防护**：防御席位费（0.42 元/席位·小时） + 超额 Credits（0.0015 元/Credit），每个席位每日默认 300 Credits，过期不结转 [计费说明 (raw/application-user-guide/agent-billing/billing-a923eaad372554c6.md)](../../raw/application-user-guide/agent-billing/billing-a923eaad372554c6.md)。
+| 组件 | 主要计费项 | 计量方式 | 参考文档 |
+| --- | --- | --- | --- |
+| Flow Agent（智能体 / 工作流） | 模型调用、知识库、MCP | Token / 节点调用量 | [计费说明](../../raw/application-user-guide/agent-billing/flow-agent-billing.md) |
+| Managed Agents | 会话运行时、模型、工具/MCP、沙箱持久化 | 小时 + Token + 次 | [计费说明](../../raw/application-user-guide/agent-billing/managed-agents-billing.md) |
+| Harness Agent（Sandbox） | 会话运行费、数据保留费 | 按秒计量，小时单价 | [计费说明](../../raw/application-user-guide/agent-billing/sandbox-billing.md) |
+| 记忆库 | 记忆写入、检索、存储 | 次 / 万条·小时 | [计费说明](../../raw/application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md) |
+| 知识库 | 规格费用 + 模型调用费用 | 知识库·小时 / RCU·小时 + Token | [知识库计费说明](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md) |
+| ParseX | 解析、字段抽取 | 页 / 秒 | [计量与计费](../../raw/application-user-guide/agent-billing/pricing.md) |
+| Agent 安全高级防护 | 防御席位费 + 超额 Credits | 席位·小时 / Credit | [计费说明](../../raw/application-user-guide/agent-billing/billing-a923eaad372554c6.md) |
 
-## 关键参数
+## 各组件计费明细
 
-| 组件 | 关键参数 | 说明 |
-|--------|-----------|------|
-| Flow Agent | `智能模式档位`（AUTO/性能/均衡/经济） | AUTO 按统一刊例价计费，与实际路由模型无关；其他档位按所选档位价格计费 [计费说明 (raw/application-user-guide/agent-billing/flow-agent-billing.md)](../../raw/application-user-guide/agent-billing/flow-agent-billing.md) |
-| 知识库 | `初步向量检索 TopK` / `初步关键词检索 TopK` | 直接影响送入 Rerank 模型的切片总数，是排序费用的核心变量；默认均为 50，可调范围 10–100 |
-| 记忆库 | `plan_version`（Pro/Lite） | 写入时由 memory rule 的 `plan_version` 决定，检索时由请求参数 `plan_version` 独立控制；Lite 版本关闭 Rerank，单价显著降低 |
-| ParseX | `解析类型`（图文/音频/视频）与 `业务类型`（在线/离线） | 单价差异明显（如图文在线 ¥0.02/页 vs 离线 ¥0.01/页），需在调用时明确指定 |
-| Managed Agents | `沙箱持久化开关` | 开启后按快照存在时长计费（0.003 元/个/小时），每次成功生成新快照即释放上一快照 |
+### Flow Agent：智能体应用与工作流应用
 
-> **注意**：文档 3 中 Managed Agents 的“会话运行时费”为 0.5 元/小时，而文档 2 中 Harness Agent 的“会话运行费”基础款为 0.156 元/小时——二者属不同产品线（Managed Agents 是托管式会话服务，Harness Agent 是沙箱执行环境），**不存在矛盾，不可混用价格**。
+- **智能体应用**：费用来自模型调用、知识库、MCP。模型按输入/输出 Token 计费；选用智能模式时，AUTO 按统一刊例价计费（与实际路由到的模型无关），直接选择性能/均衡/经济档时按所选档位计费。
+- **MCP**：部分官方 MCP（文生图、文生视频、语音合成等）按模型调用计费；涉及第三方 API 的部分由第三方收取，百炼不收费。
+- **上下文缓存**：调用支持隐式缓存的模型时自动生效，无需配置且无法关闭；智能体应用暂不支持显式缓存。
+- **工作流应用**：按执行路径上实际命中的**计费节点**调用量求和，未进入执行路径的节点不产生费用。图片解析节点选择 Qwen VL 解析会产生 Qwen-VL 调用费用；模型内置联网搜索同时产生模型调用费与搜索策略费。
+- **不计费项**：文件上传操作、Prompt 自动优化、UI 设计器功能本身（AI 对话仍产生模型费用，存储/数据库超配额后按量计费，发布生产需团队版及以上套餐）。
+- 高代码应用不属于 Flow Agent 形态，按 Sandbox / 高代码应用自身规则计费。
 
-## 使用方式
+### Managed Agents
 
-- **模型调用**：在智能体/工作流配置中选择模型（如 `qwen-plus`）或启用智能模式；Token 消耗自动计入账单，无需额外配置计费开关。
-- **知识库**：挂载知识库后，其规格费用从创建时刻起按小时累计；模型调用费用在创建、更新、检索、问答各阶段实时产生。
-- **记忆库**：通过 SDK 调用 `add_memory` 或 `search_memory`，传入 `plan_version` 参数控制版本；存储费用按万条/小时自动计算。
-- **ParseX**：调用 `parse` 或 `extract` 接口时，通过 `mode`（`online`/`offline`）和 `input_type` 明确计量类型；新文档抽取自动合并解析费用。
-- **安全高级防护**：在控制台 **Security > 高级防护 > 安全策略** 页面开通并授权角色，开通后席位费与 Credits 消耗自动生效。
-- **查询用量**：统一通过控制台 [用量](https://bailian.console.aliyun.com/managed-agent/usage) 页面查看各组件明细；也可调用 `/usage/summary` 和 `/usage/trend` API 获取结构化数据。
+自 2026-08-17 09:00（UTC+8）起商业化，四项独立计费：
 
-## 限制和注意事项
+| 计费项 | 单价 | 规则 |
+| --- | --- | --- |
+| 会话运行时费 | 0.5 元/小时 | 仅「运行中」状态计费，空闲不收；不足 1 小时按实际时长精确计算 |
+| 模型调用费 | 按模型公开标准 | 不含在运行时费中 |
+| 工具 / MCP 调用费 | 按工具标准 | 如 `web_search` 0.03 元/次，`web_fetch` 限时免费 |
+| 沙箱持久化 | 0.003 元/个/小时 | 按快照实际存在时长计费，未开启不收费 |
 
-- **免费额度不通用**：各组件免费额度仅限抵扣其指定计费项。例如知识库 720 小时额度**仅抵扣标准版规格费用**，不抵扣模型调用费；新人模型免费额度**不抵扣知识库或记忆库费用**。
-- **模型 Token 计费叠加风险**：知识库召回的文本切片会增加大模型输入 Token 数；记忆内容注入 Prompt 同样增加 Token 消耗——这两类费用**独立于组件自身计费项之外**，需在应用设计时预估。
-- **Rerank 费用易被低估**：知识库检索费用中，Rerank 模型费用取决于**初步召回总切片数 × 平均切片 Token 数**，而非最终返回数量；关闭 Rerank 或降低 TopK 可显著降本 [知识库计费说明 (raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)。
-- **时间精度要求高**：Managed Agents 运行时费、沙箱运行费、记忆库存储费、安全 Credits 均按**实际秒级/小时级时长**精确计费，不足 1 小时按比例折算（保留 2 位小数），务必及时终止闲置资源。
-- **资源包与节省计划适用范围有限**：知识库资源包仅抵扣规格费用；AI 通用型节省计划仅覆盖向量/排序模型调用费，**不覆盖知识库规格费、记忆库调用费、沙箱运行费等**。
-- **删除 ≠ 立即停费**：知识库删除后数据永久清除且**立即停止规格费用**；但沙箱暂停后仍产生数据保留费，快照未释放前持续计费。
+快照回收规则：再次运行会话时从上一快照恢复，旧快照不会立即释放，本次运行成功生成新快照后才释放旧快照，因此会出现新旧快照同时计费的时段。
+
+示例：2 个会话各运行 5 小时 + qwen-plus 100 万 Input（0.004 元/千 Token）/ 20 万 Output（0.012 元/千 Token）= 5.0 + 6.4 = **11.4 元**（未开启持久化）。
+
+### Harness Agent（Sandbox）
+
+按秒计量，费用分运行与保留两部分：
+
+| 计费项 | 规格 | 单价 |
+| --- | --- | --- |
+| 会话运行费 | 基础款 / 进阶款 / 旗舰款 | 0.156 / 0.312 / 0.624 元/小时 |
+| 数据保留费 | 沙箱暂停、Snapshot | 0.0021 元/GiB·小时 |
+
+每个运行中的沙箱默认含 15 GiB 系统盘，不另行收费；暂停保存的内存与磁盘数据、独立创建的 Snapshot 按平台统计的实际占用量计费。
+
+> **注意**：Sandbox 的数据保留费按 **GiB·小时**（0.0021）计量，而 Managed Agents 的沙箱持久化按 **快照个数·小时**（0.003）计量，二者是不同产品的不同口径，不可互相套用估算。
+
+### 记忆库
+
+自 2026-08-20 10:00（北京时间）起商业化，按调用次数与存储时长计费，写入单价已含推理与向量化，检索单价已含向量化（Pro 含 Rerank）。
+
+| 计费项 | Pro | Lite |
+| --- | --- | --- |
+| 事实记忆写入 | ¥0.03/次 | ¥0.018/次 |
+| 事实记忆多模态写入 | ¥0.1/次 | 仅 Pro |
+| 画像记忆写入 | ¥0.03/次 | ¥0.025/次 |
+| 技能记忆写入 | ¥0.3/次 | 仅 Pro |
+| 记忆检索 | ¥0.001/次 | ¥0.00002/次 |
+| 记忆存储 | ¥0.002/万条/小时（约 ¥1.44/万条/月） | — |
+
+Pro 与 Lite 的核心差异是检索是否开启 Rerank：Pro 二次精排、准确性更高；Lite 跳过重排，适合高频、成本敏感场景。
+
+### 知识库
+
+自 2026-01-04 起计费，总费用 = **规格费用 + 模型调用费用**，支持后付费与预付费资源包，扣费顺序为 **免费额度 > 资源包 > 按量付费**，按小时出账。
+
+| 规格 | 最高检索并发 | 存储 | 单价 |
+| --- | --- | --- | --- |
+| 标准版 | 1 QPS（固定） | 平台存储 ≤ 100 GB | 0.03 元/知识库/小时 |
+| 旗舰版 | 50–10,000 QPS（1–200 RCU） | 平台存储 ≤ 9,999 GB | 0.2 元/RCU/小时 |
+
+- **RCU 估算**：所需 RCU = 向上取整（峰值 QPS ÷ 50）。变配按发生时间分段计费，变配本身不收费，同一知识库每自然日最多变配 1 次。
+- **模型调用费用**独立于规格费用：向量模型（`text-embedding-v4`、`qwen3-vl-embedding`）、排序模型（`qwen3-rerank`、`qwen3-vl-rerank`）、路由模型（`qwen-plus`）、问答生成模型。
+- 使用自购 ADB-PG 作为向量存储时，其费用另计。
+- 资源包购买后一年内有效，过期作废；节省计划（AI 通用型 / 向量及排序模型）**仅抵扣模型调用费**，不抵扣规格费用。
+
+### ParseX
+
+Parse 与 Extract 分项计量：图文按页（超长图片会切割），文本容器按文本量 ÷ 2000 折算页数，音视频按秒。离线业务通过 `batch_job_url` 提交，每个子任务独立计费，单价约为在线的一半。
+
+| 能力 | 在线单价 | 离线单价 |
+| --- | --- | --- |
+| 图文解析 | ¥0.02/页 | ¥0.01/页 |
+| 视频解析 | ¥0.002/秒 | ¥0.001/秒 |
+| 音频解析 | ¥0.00035/秒 | ¥0.000175/秒 |
+| 新图文文档抽取（含解析） | ¥0.06/页 | ¥0.03/页 |
+| 复用解析结果抽取 | ¥0.04/页 | ¥0.02/页 |
+
+新文档直接抽取的单价已包含解析，不再叠加一次解析费用；「已解析」仅指复用 ParseX 自身的解析结果，在其他工具中处理过不适用该价格。
+
+### Agent 安全高级防护
+
+默认防护（身份签发、内容安全、供应链静态扫描、凭证隔离、Session 生命周期治理）随 Agent 自动生效且免费。高级防护需完成服务授权后开通，正式计费后采用后付费：
+
+| 计费项 | 单价 |
+| --- | --- |
+| Agent 防御席位费 | 0.42 元/席位·小时（仅运行中且使用高级防护时计费） |
+| 超额 Credits | 0.0015 元/Credit |
+
+每席位每日默认 300 Credits，按自然日 24 小时有效、不结转、Agent 之间不共享；Credit 消耗与被检测内容的 Token 量正相关。
+
+> **注意**：截至 2026 年 9 月高级防护仍处于**限时免费**阶段，上表为正式收费后的规则，平台会提前至少一个月通知；不要按该价格预估当前账单。
+
+## 关键参数与成本影响因素
+
+| 参数 / 开关 | 影响 |
+| --- | --- |
+| 智能模式 AUTO vs 档位选择 | AUTO 按统一刊例价，与实际路由模型无关；档位选择按所选档位价目与缓存价计费 |
+| 初步向量检索 TopK / 初步关键词检索 TopK（默认 50，范围 10–100） | 决定送入 Rerank 的切片总量，是检索费用主因 |
+| 重排策略 / 「不使用模型」 | 关闭后消除排序模型费用，但相关性排序下降 |
+| 最终召回数量 | 只影响返回结果与下游 Prompt Token，不影响 Rerank 费用 |
+| 挂载知识库数量 N | Query 向量化与 Rerank 的 Token 消耗按 N 倍增加，且每个知识库默认各检索一次，无法更改 |
+| 记忆库 `plan_version` | Add 由 project 规则决定，Search 由请求参数独立控制，均默认 Pro；更新规则只影响新写入记忆 |
+| 知识库规格 / RCU | 决定运行时长单价；标准版 1 QPS 固定，不适合生产高并发 |
+| Managed Agents 会话状态 | 运行中才计运行时费，及时终止闲置会话可显著降本 |
+| 沙箱持久化 / Snapshot 保留 | 未开启不收费；保留越久、占用越大费用越高 |
+| ParseX `batch_job_url` | 走离线批量单价，约为在线一半 |
+| 知识库召回文本 | 召回切片会进入模型输入，额外抬高模型调用费用 |
+
+## 使用方式：用量查询与账单核对
+
+- **Managed Agents**：控制台「用量」页查看运行时长、交互轮数、Token、模型与工具明细；也可调用 Usage API，`POST /usage/summary` 获取工作空间/Agent/Session 汇总，`POST /usage/trend` 按小时、UTC+8 自然日或自然月查看趋势。
+- **ParseX**：单次任务的能力与处理量看「任务记录」，区间处理量看「用量」。
+- **知识库**：知识库页右上角「查看账单」查看剩余免费时长与有效期；资源包余量在费用中心「资源包」页查看，建议设置预算预警。
+- **Flow Agent**：通过「账单与成本管理」查询；工作流可按执行路径逐个核对
 
 ## 来源文档
 
 - [计费说明](../../raw/application-user-guide/agent-billing/flow-agent-billing.md)
-- [计费说明](../../raw/application-user-guide/agent-billing/sandbox-billing.md)
 - [计费说明](../../raw/application-user-guide/agent-billing/managed-agents-billing.md)
-- [知识库计费说明](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)
+- [计费说明](../../raw/application-user-guide/agent-billing/sandbox-billing.md)
 - [计费说明](../../raw/application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md)
+- [知识库计费说明](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)
 - [计量与计费](../../raw/application-user-guide/agent-billing/pricing.md)
 - [计费说明](../../raw/application-user-guide/agent-billing/billing-a923eaad372554c6.md)
 

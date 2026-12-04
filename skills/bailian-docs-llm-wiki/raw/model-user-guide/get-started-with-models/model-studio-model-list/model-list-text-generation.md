@@ -26,6 +26,7 @@
 -   [tongyi-intent-detect-v3](../../../_short/tongyi-intent-detect-v3-2bb0a96cab4736cb.md)
 -   [tongyi-xiaomi-analysis-flash](../../../_short/tongyi-xiaomi-analysis-flash-a50fffb6b81874a4.md)
 -   [tongyi-xiaomi-analysis-pro](../../../_short/tongyi-xiaomi-analysis-pro-972391ee7b0391a7.md)
+-   [qwen4-35b-a3b](model-list-text-generation/qwen4-35b-a3b.md)
 -   [qwen3.8-2.4t-a95b](model-list-text-generation/qwen3-8-2-4t-a95b.md)
 -   [qwen3.8-27b](model-list-text-generation/qwen3-8-27b.md)
 -   [qwen3.6-27b](model-list-text-generation/qwen3-6-27b.md)

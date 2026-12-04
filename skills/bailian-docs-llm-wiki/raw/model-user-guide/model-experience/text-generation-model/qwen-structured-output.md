@@ -68,6 +68,7 @@
     -   千问Turbo（非思考模式）：Qwen-Turbo系列
     -   千问Coder：Qwen3-Coder系列
     -   千问Long：Qwen-Long系列
+    -   千问4 开源版：qwen4-35b-a3b
     -   Qwen3.8开源系列
     -   Qwen3.6开源系列（非思考模式）
     -   Qwen3.5开源系列（非思考模式）

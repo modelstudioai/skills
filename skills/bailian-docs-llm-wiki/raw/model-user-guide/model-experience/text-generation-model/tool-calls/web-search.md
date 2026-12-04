@@ -42,7 +42,7 @@
 | 模型 | turbo / max | agent / agent\_max | web\_search（Responses） | web\_search（Anthropic） |
 | --- | --- | --- | --- | --- |
 | DeepSeek V4 / V4.1 系列 | 支持 | 支持 | 支持 | 支持 |
-| GLM 系列 | 不支持 | 不支持 | 仅 glm-5.2 支持 | 仅 glm-5.2 支持 |
+| GLM 系列 | 不支持 | 不支持 | glm-5.2、glm-5.3 支持 | glm-5.2、glm-5.3 支持 |
 | Kimi 系列 | 不支持 | 不支持 | kimi-k3、kimi-k3.1-pro 支持 | kimi-k3、kimi-k3.1-pro 支持 |
 
 <a id="accordion-qwen3-6-及更早版本"></a>

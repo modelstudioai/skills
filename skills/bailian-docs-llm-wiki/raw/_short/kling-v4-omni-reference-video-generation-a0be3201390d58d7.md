@@ -56,4 +56,4 @@
 | 每秒钟调用次数（RPS） | 5 |
 | 同时处理中任务数量（并发数） | 10（共享） |
 
-同一阿里云百炼 API Key 下，可灵系列的 7 个图像及视频模型共享 10 个并发数，详见[模型限流](../model-user-guide/get-started-with-models/rate-limit.md#kling-third-party-title)。
+同一阿里云百炼 API Key 下，可灵系列的 9 个图像及视频模型共享 10 个并发数，详见[模型限流](../model-user-guide/get-started-with-models/rate-limit.md#kling-third-party-title)。

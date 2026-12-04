@@ -1,30 +1,59 @@
 # release notes
 
-百炼平台的 release notes 汇总了模型上架、功能迭代、API 变更及平台策略调整等关键更新，帮助开发者及时掌握能力演进与兼容性影响。所有变更均按发布周期归档，建议在升级 SDK、切换模型或重构 Agent 流程前查阅对应条目。核心变更来源包括模型平台、Agent 平台及 API 层的独立发布记录。
+百炼平台的产品动态（Release Notes）以 [产品动态](../../raw/product-updates/release-notes.md) 作为总入口，按主题拆分为六个独立的更新日志文档，分别覆盖 Token Plan、模型上架与下线、模型平台与 Agent 平台功能、以及 API 兼容性变更。该入口页本身只包含导航链接，具体变更条目、生效日期和影响范围需进入对应子文档查看。本页面向开发者，说明各板块的职责划分、查阅路径与上线前后的核对方式。
 
-## 支持的模型/功能
+## 内容结构：六个更新板块
 
-- 新增支持 Qwen3、Qwen2.5-VL、Qwen2-Audio 等多模态与语音模型，详见 [模型上架与更新](../../raw/product-updates/release-notes/newly-released-models.md)  
-- Agent 平台新增「状态持久化」和「跨会话上下文继承」能力，需配合 v2.3+ SDK 使用；具体接口定义见 [Agent 平台功能更新](../../raw/product-updates/release-notes/application-release-notes.md)  
-- Token Plan 功能已全面启用配额动态分配与用量实时回填，但仅对新创建的 Token Plan 生效；旧计划需迁移，详情参见 [Token Plan 功能更新](../../raw/product-updates/release-notes/token-plan-product-updates.md)
+[产品动态](../../raw/product-updates/release-notes.md) 中列出的板块及其定位如下（覆盖范围依据文档标题归纳）：
 
-## 关键参数
+| 板块 | 子文档文件名 | 关注对象 |
+| --- | --- | --- |
+| Token Plan 功能更新 | `token-plan-product-updates.md` | Token 套餐、额度与计量相关能力变更 |
+| 模型上架与更新 | `newly-released-models.md` | 新增模型、模型版本迭代 |
+| 模型下线机制说明 | `model-depreciation.md` | 模型废弃/下线策略与时间安排 |
+| 模型平台功能更新 | `model-release-notes.md` | 模型服务侧平台能力（推理、调优、部署等） |
+| Agent 平台功能更新 | `application-release-notes.md` | 应用/Agent 编排侧平台能力 |
+| API 兼容性升级 | `api-compatibility-upgrade-notice.md` | 接口不兼容变更与升级公告 |
 
-- `model` 字段必须为平台当前在线模型 ID（如 `qwen3`），不可使用已下线模型别名（如 `qwen-max-2024`）；模型生命周期状态请以 [模型下线机制说明](../../raw/product-updates/release-notes/model-depreciation.md) 为准  
-- `stream` 参数在 v1.2+ API 中默认为 `false`，若启用流式响应，需显式传入 `true` 且 `response_format` 不得为 `json_object`  
-- Agent 调用中 `session_id` 若为空字符串或 `null`，将触发新会话创建（非复用），该行为自 [模型平台功能更新](../../raw/product-updates/release-notes/model-release-notes.md) v2.1 起生效
+按变更性质可分为三类，便于确定订阅优先级：
+
+- **资源与计费类**：Token Plan 功能更新。
+- **模型生命周期类**：模型上架与更新、模型下线机制说明。
+- **平台与接口类**：模型平台功能更新、Agent 平台功能更新、API 兼容性升级。
+
+## 关键信息项
+
+原始入口页未给出字段定义，以下是查阅各子文档时建议逐条提取的信息，用于评估对现有集成的影响：
+
+- **生效时间**：公告日期与实际生效日期（灰度/全量可能不同）。
+- **模型标识**：模型 ID、版本或快照名（如带日期后缀的稳定版），以及是否为默认调用的别名。
+- **能力边界**：上下文长度、最大输出、是否支持流式/工具调用/多模态等。
+- **配额与计费**：Token 计量口径、限流（QPS/TPM）、套餐抵扣规则。
+- **兼容性**：请求/响应字段增删、默认值变化、SDK 最低版本要求。
+- **下线信息**：停止服务日期、推荐替代模型、迁移窗口。
+
+> **注意**：上述字段为通用核对清单，并非 [产品动态](../../raw/product-updates/release-notes.md) 中已声明的结构；实际公告是否包含这些项，需以各子文档正文为准。
 
 ## 使用方式
 
-- 所有模型调用统一通过 `/v1/chat/completions` 接口，无需额外鉴权路由；SDK 用户应升级至 `@alibaba/bailian-sdk@^2.4.0` 以兼容最新参数校验逻辑  
-- Agent 能力需在控制台启用「Agent 模式」开关，并在请求头携带 `X-Bailian-Agent-Mode: enabled`  
-- Token Plan 绑定模型时，须通过 `POST /v1/token-plans/{plan_id}/bind-models` 显式授权，不支持自动继承；该限制在 [Token Plan 功能更新](../../raw/product-updates/release-notes/token-plan-product-updates.md) 中明确说明
+1. **确定板块**：先在入口页按变更类型定位到对应子文档，避免在无关日志中检索。
+2. **拼接路径**：入口页中的链接为相对路径，实际文件位于入口页同级的 `release-notes/` 目录下，即 `raw/product-updates/release-notes/<文件名>`。例如 API 兼容性公告为 `raw/product-updates/release-notes/api-compatibility-upgrade-notice.md`。
+3. **按场景核对**：
+   - 接入新模型前：查「模型上架与更新」，确认模型 ID、能力与限流。
+   - 升级 SDK / 修改调用代码前：查「API 兼容性升级」，确认是否存在不兼容变更。
+   - 长期运行的生产任务：定期查「模型下线机制说明」，为在用模型安排迁移。
+   - 成本核算异常时：查「Token Plan 功能更新」，确认计量或抵扣规则是否调整。
+4. **在文档中引用**：使用两级回溯路径指向原始文档，例如 `[产品动态](../../raw/product-updates/release-notes.md)`。
 
 ## 限制和注意事项
 
-- 已下线模型（如 `qwen-vl-plus`）仍可在历史 API 请求中解析，但返回 `410 Gone`；务必依据 [模型下线机制说明](../../raw/product-updates/release-notes/model-depreciation.md) 提前完成迁移  
-- `max_tokens` 在多模态模型中实际受限于图像 token 占比，Qwen2.5-VL 的图像 token 计算方式与文本不同，详见 [模型上架与更新](../../raw/product-updates/release-notes/newly-released-models.md) 附录  
-> **注意**：[API 兼容性升级](../../raw/product-updates/release-notes/api-compatibility-upgrade-notice.md) 中声明 v1 接口将于 2024-Q4 废止，但 [模型平台功能更新](../../raw/product-updates/release-notes/model-release-notes.md) v2.2 文档仍包含 v1 示例代码，开发者应以 `api-compatibility-upgrade-notice.md` 的弃用时间表为准
+- 入口页为纯索引，**不含版本号、发布日期和变更明细**，不能直接作为变更依据引用；结论应回溯到具体子文档。
+- 本次输入仅包含入口页，六个子文档正文未提供，因此本页不列举任何具体模型名称、参数值或时间点。
+- 模型上线与下线属于两条独立链路：「模型上架与更新」中出现的新版本，不代表旧版本立即废弃；废弃安排以「模型下线机制说明」为准。
+
+> **注意**：入口页中「模型下线机制说明」的文件名为 `model-depreciation.md`（depreciation，贬值），语义上应为 deprecation（废弃）。按现有路径引用即可，不要自行改写为 `model-deprecation.md`，否则链接失效。
+
+> **注意**：本页标题为 `release notes`，原始文档标题为「产品动态」，两者指向同一入口内容；检索时两种名称都可能出现，勿视为两份不同文档。
 
 ## 来源文档
 

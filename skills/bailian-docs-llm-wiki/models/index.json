@@ -1,15 +1,15 @@
 {
   "updatedAt": "2026-12-04",
-  "totalFamilies": 130,
-  "totalModels": 350,
+  "totalFamilies": 131,
+  "totalModels": 351,
   "profileCoverage": {
-    "full": 121,
-    "partial": 222,
-    "structured-only": 7,
+    "full": 123,
+    "partial": 13,
+    "structured-only": 215,
     "none": 0
   },
   "capabilityDistribution": {
-    "TG": 34,
+    "TG": 35,
     "VG": 18,
     "IG": 17,
     "ASR": 12,
@@ -28,7 +28,7 @@
     "3D-generation": 1
   },
   "providerDistribution": {
-    "qwen": 65,
+    "qwen": 66,
     "qwen-domain-model": 26,
     "wan": 13,
     "mini-max": 4,
@@ -1661,6 +1661,24 @@
       "itemCount": 1,
       "items": [
         "qwen4-max"
+      ],
+      "maxContextWindow": 1000000
+    },
+    {
+      "slug": "qwen4-opensource",
+      "name": "Qwen4开源模型系列",
+      "primaryCapability": "TG",
+      "capabilities": [
+        "TG",
+        "Reasoning",
+        "VU"
+      ],
+      "providers": [
+        "qwen"
+      ],
+      "itemCount": 1,
+      "items": [
+        "qwen4-35b-a3b"
       ],
       "maxContextWindow": 1000000
     },

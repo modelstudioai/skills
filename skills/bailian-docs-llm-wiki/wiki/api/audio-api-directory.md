@@ -1,40 +1,49 @@
 # audio api directory
 
-audio api directory 是百炼平台提供的非实时音视频处理能力集合，涵盖语音识别、语音合成、音频打标、音频生成及音视频翻译等核心功能。所有接口均通过 HTTP RESTful 方式调用，适用于离线批量处理或低延迟要求不严格的场景。详细技术细节请参考 [音视频（非实时）](../../raw/model-api-reference/audio-api-directory.md)。
+本页整理百炼平台「音视频（非实时）」类 API 的目录结构与使用入口，覆盖语音识别、语音合成、音频打标、音频生成与音视频翻译五大能力。原始目录见 [音视频（非实时）](../../raw/model-api-reference/audio-api-directory.md)，其中每个条目对应一份独立的接口参考文档。本页用于快速定位能力与文档，具体请求参数、响应结构以各子文档为准。
 
-## 支持的模型与功能
+## 能力与文档索引
 
-当前目录下支持以下功能模块（均基于 `qwen-audio` 系列及 `qwen3-livetranslate-flash` 模型）：
-- **语音识别（ASR）**：支持多语种、带标点和说话人分离的转写；  
-- **语音合成（TTS）**：提供多种音色与语速控制；  
-- **音频打标（Audio Captioning）**：对无文本音频生成结构化描述标签；  
-- **音频生成（Audio Generation）**：根据文本提示生成高质量音频片段；  
-- **音视频翻译（LiveTranslate Flash）**：支持源语种到目标语种的端到端音视频字幕/语音翻译。  
-各功能的具体能力边界与模型版本详见 [音视频（非实时）](../../raw/model-api-reference/audio-api-directory.md)。
+| 能力 | 说明 | 参考文档 |
+| --- | --- | --- |
+| 概述 | 音视频非实时接口的整体说明与公共约定 | [概述](../../raw/model-api-reference/audio-api-directory/audio-api-references.md) |
+| 语音识别 | 将音频/视频中的语音转为文本（ASR） | [语音识别](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference.md) |
+| 语音合成 | 将文本转为语音音频（TTS） | [语音合成](../../raw/model-api-reference/audio-api-directory/speech-synthesis-api-reference.md) |
+| 音频打标 | 对音频内容做理解与描述/标注（Qwen-Audio ASR-Captioner，HTTP 接口） | [音频打标](../../raw/model-api-reference/audio-api-directory/qwen-audio-asr-captioner-http-api.md) |
+| 音频生成 | 生成音频内容 | [音频生成](../../raw/model-api-reference/audio-api-directory/audio-generation-api.md) |
+| 音视频翻译 | 音视频内容的跨语言翻译（Qwen3-LiveTranslate-Flash） | [音视频翻译](../../raw/model-api-reference/audio-api-directory/qwen3-livetranslate-flash-api.md) |
 
-## 关键参数
+上述条目与 [音视频（非实时）](../../raw/model-api-reference/audio-api-directory.md) 中的目录顺序一致，未在该目录中列出的音频能力（如实时流式接口）不属于本页范围。
 
-通用请求头需包含 `Authorization: Bearer <api_key>`；所有接口均要求 `Content-Type: application/json`。关键参数包括：
-- `model`: 必填，如 `"qwen-audio-asr"`、`"qwen-audio-tts"`、`"qwen3-livetranslate-flash"`；  
-- `input`: 音频数据以 Base64 编码字符串或 OSS URL 形式传入（部分接口支持二者之一，具体见 [音视频（非实时）](../../raw/model-api-reference/audio-api-directory.md)）；  
-- `parameters`: 可选对象，用于控制输出格式（如 `output_format="srt"`）、语言（`source_lang="zh"` / `target_lang="en"`）、采样率等。
+## 关键参数：查阅指引
 
-> **注意**：`qwen-audio-asr-captioner-http-api.md` 中声明支持 `wav` 和 `mp3` 格式，但 `audio-generation-api.md` 明确限定仅接受 `wav` 作为输入格式——实际调用前请以最新 [音视频（非实时）](../../raw/model-api-reference/audio-api-directory.md) 中的“兼容格式”表格为准。
+目录页本身不定义参数，各能力的参数集合差异较大。接入前建议在对应子文档中确认以下几类信息：
+
+- **模型标识**：`model` 取值及其版本后缀（如 `qwen-audio-asr-captioner`、`qwen3-livetranslate-flash` 等具体可用版本）。
+- **输入形式**：音频/视频以公网 URL、OSS 路径还是 Base64 传入；是否支持多文件批量。
+- **音频约束**：支持的容器与编码格式、采样率、声道数、单文件大小与时长上限。
+- **输出控制**：语音合成的音色、语速、音量、输出音频格式；识别/翻译的目标语言、时间戳与分句选项。
+- **调用模式**：同步返回还是「提交任务 + 轮询/回调获取结果」的异步模式。
+- **配额与计费**：QPS/并发限制、计费单位（音频时长或 token）。
+
+> **注意**：不要跨能力复用参数名。语音识别、语音合成、音频打标分属不同模型系列，请求体结构（`input` / `parameters` 的字段命名与嵌套层级）并不通用，需以各自子文档为准。
 
 ## 使用方式
 
-1. 上传音频至百炼支持的存储（如 OSS），获取可公开访问的 URL；或直接 Base64 编码音频二进制数据（≤25 MB）；  
-2. 构造 POST 请求至对应功能 endpoint（例如 ASR 接口为 `/v1/audio/transcriptions`）；  
-3. 解析 JSON 响应，检查 `status_code` 与 `error` 字段判断执行结果。  
-完整示例与 SDK 调用方式参见各子模块文档，如 [语音识别](../../raw/audio-api-directory/speech-recognition-api-reference.md)。
+1. 在百炼控制台开通对应模型服务并获取 API Key，通过环境变量注入，避免硬编码。
+2. 按能力选择接入方式：目录中的音频打标明确为 HTTP API；其余能力是否同时提供 DashScope SDK 封装，请在子文档中确认。
+3. 非实时场景的典型流程：准备可访问的音视频文件 → 调用接口（或提交任务）→ 获取文本/音频结果 → 落库或后处理。
+4. 长音频建议先做切分与格式归一化，再结合异步任务接口处理，降低单次请求超时风险。
+5. 生产环境需实现重试与退避、任务状态持久化，以及对失败原因（文件不可访问、格式不支持、超长）的分类处理。
 
-## 限制和注意事项
+## 限制与注意事项
 
-- 单次请求音频时长上限为 600 秒（10 分钟），超长音频需分段处理；  
-- 免费试用额度按调用次数与音频时长双重计费，超出后触发配额限制（HTTP 429）；  
-- `qwen3-livetranslate-flash` 当前**不支持实时流式输入**，仅接受完整音视频文件，此限制与文档标题“音视频（非实时）”一致；  
-- 所有音频输入必须为单声道（mono），立体声（stereo）将被静音左/右通道之一，建议预处理转换。  
-如遇模型返回异常或字段缺失，请优先核对原始文档中各接口的 `response schema` 定义，例如 [音频打标](../../raw/audio-api-directory/qwen-audio-asr-captioner-http-api.md) 的输出结构。
+- **非实时定位**：本目录下的接口面向文件级/离线处理，不适用于要求首包延迟的实时对话或直播字幕场景。
+- **文件可达性**：以 URL 方式传入时，需保证服务端可下载，注意鉴权链接的有效期。
+- **能力边界**：音频打标偏重内容理解与描述，不等同于逐字转写；需要精确文本时使用语音识别接口。
+- **文档时效**：模型版本与限流数值变动较快，目录页仅反映能力划分。
+
+> **注意**：[音视频（非实时）](../../raw/model-api-reference/audio-api-directory.md) 是纯索引页，不含参数、限流与计费细节；若子文档与本概述描述不一致，一律以子文档的最新内容为准。
 
 ## 来源文档
 
