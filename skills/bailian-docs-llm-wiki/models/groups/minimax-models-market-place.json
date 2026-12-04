@@ -13,6 +13,81 @@
           "Video"
         ]
       },
+      "description": "MiniMax M4，拥有 2.74 万亿参数、单 Token 激活 660 亿参数、支持百万 Token 上下文的原生多模态模型，也是我们迄今训练过的最智能的模型。在大部分我们能观测的任务上，包括编程、专业知识、RSI、芯片设计、金融和商业、设计（3D 建模、游戏、视频制作）以及 Computer Use 上，M4都站在了国内模型和开源模型的智能前沿。",
+      "features": [
+        "function-calling",
+        "structured-outputs",
+        "cache"
+      ],
+      "provider": "mini-max",
+      "model": "MiniMax/MiniMax-M4",
+      "prices": [
+        {
+          "priceUnit": "每百万tokens",
+          "price": "5",
+          "type": "input_token",
+          "priceName": "输入"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "20",
+          "type": "output_token",
+          "priceName": "输出"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "0.3",
+          "type": "input_token_cache",
+          "priceName": "输入（缓存命中）"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 60,
+          "usage_limit": 20000000,
+          "usage_limit_field": "total_tokens",
+          "count_limit": 500,
+          "usage_limit_period": 60,
+          "type": "model-default"
+        }
+      },
+      "priceTimeBands": [],
+      "capabilities": [
+        "TG",
+        "VU",
+        "Reasoning"
+      ],
+      "modelAlias": "",
+      "versionTag": "MAJOR",
+      "maxOutputTokens": 524288,
+      "latestOnlineAt": "2026-12-04T02:18:46.000+00:00",
+      "contextWindow": 1048576,
+      "maxInputTokens": 1048576,
+      "inferenceProvider": "mini-max",
+      "name": "MiniMax/MiniMax-M4",
+      "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/minimax-api-by-minimax",
+      "samples": {
+        "openai": {
+          "completionsAPI": {
+            "python": "from openai import OpenAI\nimport os\n\nclient = OpenAI(\n    api_key=\"sk-xxx\",  # 替换为你的百炼API Key\n    base_url=\"https://[workspace-id].cn-beijing.maas.aliyuncs.com/compatible-mode/v1\",\n)\n\ncompletion = client.chat.completions.create(\n    model=\"MiniMax/MiniMax-M4\",\n    messages=[{\"role\": \"user\", \"content\": \"你是谁\"}],\n    extra_body={\"enable_thinking\": True},\n    stream=True,\n)\n\nfor chunk in completion:\n    if not chunk.choices:\n        continue\n    delta = chunk.choices[0].delta\n    if hasattr(delta, \"reasoning_content\") and delta.reasoning_content:\n        print(delta.reasoning_content, end=\"\", flush=True)\n    if hasattr(delta, \"content\") and delta.content:\n        print(delta.content, end=\"\", flush=True)",
+            "curl": "curl -X POST https://[workspace-id].cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions \\\n-H \"Authorization: Bearer sk-xxx\" \\\n-H \"Content-Type: application/json\" \\\n-d '{\n    \"model\": \"MiniMax/MiniMax-M4\",\n    \"messages\": [\n        {\n            \"role\": \"user\",\n            \"content\": \"你是谁\"\n        }\n    ],\n    \"stream\": true,\n    \"enable_thinking\": true\n}'",
+            "nodejs": "import OpenAI from \"openai\";\nimport process from 'process';\n\nconst openai = new OpenAI({\n    apiKey: \"sk-xxx\",  // 替换为你的百炼API Key\n    baseURL: 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/compatible-mode/v1'\n});\n\nasync function main() {\n    try {\n        const stream = await openai.chat.completions.create({\n            model: 'MiniMax/MiniMax-M4',\n            messages: [{ role: 'user', content: '你是谁' }],\n            stream: true,\n            enable_thinking: true\n        });\n\n        for await (const chunk of stream) {\n            if (!chunk.choices || chunk.choices.length === 0) {\n                continue;\n            }\n            const delta = chunk.choices[0].delta;\n            if (delta.reasoning_content !== undefined && delta.reasoning_content) {\n                process.stdout.write(delta.reasoning_content);\n            }\n            if (delta.content !== undefined && delta.content) {\n                process.stdout.write(delta.content);\n            }\n        }\n    } catch (error) {\n        console.error('Error:', error);\n    }\n}\nmain();",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/minimax-api-by-minimax"
+          }
+        }
+      }
+    },
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Text"
+        ],
+        "request_modality": [
+          "Text",
+          "Image",
+          "Video"
+        ]
+      },
       "description": "作为新⼀代flash模型，M3.1 Flash 在 Agentic 任务、编程及⽹络安全能⼒等⽅⾯实现了全⾯提升，同时保持了极具竞争⼒的使⽤成本，在性能与效率两⽅⾯同时取得了巨⼤的提升。相⽐上⼀代 M3，M3.1 Flash 在多项基准测试中取得了显著进步，尤其在复杂 agent 任务（cowork）、软件开发（coding）及⽹络安全⽅⾯，达到了全球领先模型⽔平。",
       "features": [
         "function-calling",

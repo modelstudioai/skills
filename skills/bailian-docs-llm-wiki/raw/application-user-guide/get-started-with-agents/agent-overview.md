@@ -28,7 +28,7 @@
 
 
 
-](../agent-development/llm-application/llm-application-start-using/flow-agent-introduction.md)[
+](../llm-application/llm-application-start-using/flow-agent-introduction.md)[
 
 **Harness Agent**
 
@@ -56,7 +56,7 @@
 
 
 
-](../agent-context/knowledge-base/rag-start-using/quickstart.md)[
+](../knowledge-base/rag-start-using/quickstart.md)[
 
 **Memory**
 

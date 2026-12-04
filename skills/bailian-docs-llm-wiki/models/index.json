@@ -1,11 +1,11 @@
 {
   "updatedAt": "2026-12-04",
   "totalFamilies": 131,
-  "totalModels": 351,
+  "totalModels": 352,
   "profileCoverage": {
-    "full": 123,
-    "partial": 13,
-    "structured-only": 215,
+    "full": 344,
+    "partial": 5,
+    "structured-only": 3,
     "none": 0
   },
   "capabilityDistribution": {
@@ -453,13 +453,14 @@
       "providers": [
         "mini-max"
       ],
-      "itemCount": 5,
+      "itemCount": 6,
       "items": [
         "MiniMax/MiniMax-M2.1",
         "MiniMax/MiniMax-M2.5",
         "MiniMax/MiniMax-M2.7",
         "MiniMax/MiniMax-M3",
-        "MiniMax/MiniMax-M3.1-Flash"
+        "MiniMax/MiniMax-M3.1-Flash",
+        "MiniMax/MiniMax-M4"
       ],
       "maxContextWindow": 1048576
     },

@@ -13,7 +13,7 @@
 -   **适用地域**：本文描述的功能**仅在华北2（北京）地域**可用，且必须使用该地域的[API Key](https://bailian.console.aliyun.com/model/settings/api-key)。
 -   **开通账号权限**：若使用[阿里云子账号](../model-user-guide/security-and-compliance/permission-management-overview.md)（[RAM用户](https://help.aliyun.com/zh/ram/user-guide/overview-of-ram-users)），需要为子账号授予模型调用、训练和部署[权限](../model-user-guide/security-and-compliance/permission-management-overview.md)。
 -   **配置环境变量**：已成功[获取 API Key](../model-api-reference/preparations/get-api-key.md)，并[配置到环境变量](../model-api-reference/preparations/get-api-key.md)。
--   **准备工作**：已阅读[CosyVoice模型调优](fine-tune-speech-synthesis-model-by-api-961a082a0e1a5d8b.md)，了解支持调优的模型、调优步骤、数据格式以及计费说明。
+-   **准备工作**：已阅读[CosyVoice模型调优](../model-user-guide/fine-tuning/fine-tune-speech-synthesis-model/fine-tune-speech-synthesis-model-by-api.md)，了解支持调优的模型、调优步骤、数据格式以及计费说明。
 
 <a id="创建调优任务"></a>
 

@@ -1,56 +1,66 @@
 # get started with agents
 
-本页整理百炼平台应用用户指南中 Agent 服务的入门内容。根据 [开始使用](../../raw/application-user-guide/get-started-with-agents.md)，该章节是 Agent 相关文档的入口，正文以导航形式指向下级文档《Agent 服务概览》（`get-started-with-agents/agent-overview.md`）。开发者应从该入口进入，再按概览 → 配置 → 调用的顺序阅读后续文档。
+百炼平台的 Agent 服务提供从构建、运行到治理的完整能力栈，涵盖托管执行、工作流编排、知识接入、工具集成和安全防护等模块。开发者可根据业务场景选择合适的 Agent 类型，按需组合上下文与工具能力，快速将智能体接入生产系统。本文基于 [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 梳理核心架构与入门路径。
 
-> **注意**：当前收录的 [开始使用](../../raw/application-user-guide/get-started-with-agents.md) 仅包含一条目录链接，未提供模型清单、参数定义、代码示例或配额说明。下文中标注为"待确认"的内容不得作为实现依据，需以下级文档和控制台实际界面为准。
+## Agent 类型与开发模式
 
-## 文档入口与结构
+平台提供三种 Agent 运行模式，适用于不同复杂度的任务场景：
 
-| 层级 | 文档 | 路径 | 作用 |
-| --- | --- | --- | --- |
-| 入口 | 开始使用 | `application-user-guide/get-started-with-agents.md` | Agent 服务文档导航 |
-| 下级 | Agent 服务概览 | `get-started-with-agents/agent-overview.md` | 服务能力与概念说明（未收录） |
+| 类型 | 定位 | 适用场景 |
+|------|------|----------|
+| **Managed Agent** | 托管会话、环境与工具执行 | 标准对话式智能体，需要平台管理生命周期和工具调用 |
+| **Flow Agent** | 编排智能体与工作流应用 | 多步骤流程编排、条件分支、多 Agent 协作 |
+| **Harness Agent** | 隔离执行代码、浏览器操作与文件处理 | 需要沙箱环境的代码执行、网页交互、文件操作类任务 |
 
-原始入口见 [开始使用](../../raw/application-user-guide/get-started-with-agents.md)。该文档本身不含操作步骤，属于章节索引页。
+- **Managed Agent** 适合大多数常规场景，平台负责会话管理和工具调度，开发者聚焦于 [prompt](prompt.md) 和工具配置。
+- **Flow Agent** 面向需要可视化编排的复杂工作流，支持节点间的数据流转与逻辑控制。
+- **Harness Agent** 提供安全隔离的执行环境，适合不可信代码运行或需要浏览器自动化的场景。
 
-## 支持的模型与功能
+详细接入方式参见 [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 中各模块的快速开始链接。
 
-待确认。入口文档未列出可用模型、Agent 类型（如单 Agent / 多 Agent 编排）或内置工具能力。建议在《Agent 服务概览》中核对以下信息后再做技术选型：
+## 上下文能力
 
-- 可选基础模型及其版本、上下文长度；
-- 是否支持工具调用（Function Calling）、知识库检索、插件；
-- 是否支持流式输出与多轮会话状态托管。
+为 Agent 提供任务所需的知识和数据，包含四个子模块：
 
-## 关键参数
+### RAG（知识库检索）
+将文档导入知识库，Agent 运行时自动检索相关片段作为上下文，实现基于私有知识的问答。
 
-待确认。入口文档未给出任何请求参数或配置字段。集成前至少需要明确：
+### Memory（长期记忆）
+跨会话保存和检索用户偏好、历史交互等信息，使 Agent 具备持续学习能力。
 
-- Agent / 应用标识（如 `app_id` 或 `agent_id`）的获取方式；
-- 鉴权方式（API Key 的创建与传递位置）；
-- 会话标识（如 `session_id`）与历史消息的管理责任方（平台侧或调用方）；
-- 输入输出结构体与流式事件格式。
+### Connector（外部连接）
+连接企业系统（如数据库、CRM、ERP）与外部工具，让 Agent 能读写业务数据。
 
-## 使用方式
+### ParseX（文档解析）
+对上传文档进行结构化解析与字段抽取，适用于合同审查、表单处理等场景。
 
-在缺少具体接口定义的情况下，建议按以下顺序推进：
+## 工具与能力包
 
-1. 阅读 [开始使用](../../raw/application-user-guide/get-started-with-agents.md) 指向的《Agent 服务概览》，确认服务边界与适用场景。
-2. 在百炼控制台完成 Agent 创建与基础配置，记录应用标识。
-3. 创建并保存 API Key，通过环境变量注入，避免硬编码。
-4. 先用控制台调试面板验证提示词与工具链路，再接入 SDK / HTTP 接口。
-5. 补充超时、重试与错误码处理，并对流式响应做断连兜底。
+通过标准化接口为 Agent 扩展能力：
 
-## 限制与注意事项
+- **MCP（Model Context Protocol）**：接入官方预置或自定义的工具服务，遵循统一协议规范，支持第三方 MCP Server 集成。
+- **Skill（能力包）**：以打包形式为智能体添加复合能力，可包含多个工具和预设逻辑。
 
-- **文档完整性**：本页依据的原始文档为导航页，信息密度低；不要把本页的推断项当作平台承诺。
-- **版本漂移**：Agent 相关能力迭代较快，模型列表与参数以控制台与最新 API 文档为准。
-- **凭据安全**：API Key 不应出现在前端代码或客户端包体中，应由服务端代理调用。
-- **可观测性**：建议在调用侧记录请求 ID，便于对照平台日志排查工具调用失败与超时问题。
+> **注意**：MCP 与 Skill 的区别在于粒度——MCP 是单个工具服务的标准接入协议，Skill 是面向特定任务的能力组合包。选择时根据需求复杂度决定：单工具调用用 MCP，复合能力用 Skill。
 
-> **注意**：若后续补充的《Agent 服务概览》与本页描述不一致，应以概览文档为准，并同步更新本页的"待确认"条目。
+## 治理与进化
+
+生产环境中需要对 Agent 进行持续观测和安全管控：
+
+- **Evolution**：提供运行观测、效果评测与优化建议，帮助开发者迭代提升 Agent 表现。
+- **Security**：覆盖内容安全、运行时安全与供应链安全，支持资产查询、防护策略配置和风险告警。
+
+## 快速开始
+
+有两条入门路径：
+
+1. **控制台体验**：通过百炼控制台的 Playground，以对话方式创建和调试 Agent，无需编写代码即可验证效果。
+2. **API 接入**：通过 Managed Agents API 将 Agent 集成到业务系统，适合需要程序化调用的生产场景。API 文档入口见 [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 中的"通过 API 接入"部分。
+
+建议先在 Playground 中完成原型验证，确认 Agent 行为符合预期后再通过 API 接入线上系统。
 
 ## 来源文档
 
-- [开始使用](../../raw/application-user-guide/get-started-with-agents.md)
+- [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md)
 
 

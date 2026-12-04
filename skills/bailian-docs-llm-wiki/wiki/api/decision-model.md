@@ -1,119 +1,110 @@
 # decision model
 
-决策模型（decision-model）是百炼提供的结构化判定模型，通过 `POST /compatible-mode/v1/systemone` 接口一次前向即返回分类、是非判断、量表评分及其概率分布与置信度，**不生成文本**。由于延迟与成本与输出长度无关，它适合工单分流、内容审核、智能体路由与结果校验等高频、低延迟的决策场景。完整接口定义见 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md)。
+决策模型（decision-model）是百炼平台提供的结构化决策专用模型，通过一次前向推理返回分类、评分、是非判断及其概率分布与置信度，**不生成文本**。适用于工单分流、内容审核、智能体路由与结果校验等高频低延迟场景。详细接口规范参见 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md)。
 
-## 支持的模型与能力
+## 支持的模型
 
 | 模型名 | 说明 | 上下文上限 |
-| --- | --- | --- |
-| `decision-model` | 正式版，支持图像输入（`image` / `images` / `assets`） | 268,288 Token |
-| `decision-model-preview` | 预览版，计划 2026 年 12 月 14 日下线 | 65,536 Token |
+|--------|------|-----------|
+| `decision-model` | 正式版，支持图像输入 | 268,288 Token |
+| `decision-model-preview` | 预览版（将于 2026-12-14 下线） | 65,536 Token |
 
-> **注意**：`decision-model-preview` 已公告下线（2026-12-14），新接入请直接使用 `decision-model`；两者上下文上限差异较大，迁移时需重新评估 `state` 长度。
+> **注意**：`decision-model-preview` 已公告下线日期，建议新项目直接使用 `decision-model`。
 
-支持三类 typed 问题（同一次请求可混合提交）：
+## 核心功能与问题类型
 
-- `choice`：多选一分类，返回选中项、概率分布与置信度。
-- `noul`：是否判断（true / false），返回概率分布。
-- `score`：有序量表评分，返回等级、概率分布与置信度。
+单次请求携带业务 `state` 和若干 typed 问题，模型对每个问题独立返回判定结果：
 
-正式版支持图像输入，三种互斥形态：
+| 类型 | 用途 | criteria 格式 | 返回内容 |
+|------|------|--------------|----------|
+| `choice` | 多选一分类 | `{选项名: 描述}` 映射，1–255 项 | 选中项 + 概率分布 + 置信度 |
+| `noul` | 是否判断 | 可选 `{"true":…, "false":…}` | true/false + 概率分布 |
+| `score` | 有序量表评分 | 从低到高的等级描述数组，2–255 级 | 等级 + 概率分布 + 置信度 |
 
-- `image`：单图，对全部问题可见。
-- `images`：多图数组，全部图片对全部问题可见，无法按题分配。
-- `assets`：`asset_id → 图片对象` 映射，按引用位置决定作用域——写在 `state` 中共享给所有问题，写在某题的 `instructions` / `criteria` 中则仅对该题可见，适合「多图 + 每题各看一张」的场景。
+由于不生成文本，延迟与成本与输出长度无关，仅随问题数近线性增长。
 
 ## 关键参数
 
-请求头：`Content-Type: application/json`、`Authorization: Bearer $DASHSCOPE_API_KEY`。
+### 请求结构
 
-请求体主要字段（详见 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md)）：
+```json
+{
+  "model": "decision-model",
+  "state": "待决策的业务状态（String/Object/Array）",
+  "image": {"url": "..."},       // 可选，与 images/assets 互斥
+  "questions": {
+    "<question_id>": {
+      "type": "choice | noul | score",
+      "instructions": "问题描述或评判标准",
+      "criteria": ...
+    }
+  }
+}
+```
 
-| 参数 | 类型 | 必选 | 说明 |
-| --- | --- | --- | --- |
-| `model` | String | 是 | `decision-model` 或 `decision-model-preview` |
-| `state` | String / Object / Array | 是 | 待决策的业务状态（工单文本、对话或结构化对象，对象会被序列化） |
-| `questions` | Object | 是 | 问题表，key 为自定义问题 id，value 为问题对象 |
-| `image` / `images` / `assets` | Object / Array / Object | 否 | 图像输入，三者最多出现一个（显式 `null` 也算出现） |
+### 图像输入（仅正式版）
 
-问题对象字段：
+三种互斥方式，最多出现一个：
 
-- `type`（必选）：`choice` / `noul` / `score`。
-- `instructions`（可选）：问题描述或评判标准，可为字符串、对象或数组；使用 `assets` 时可在字符串中引用 asset ID 绑定图片。
-- `criteria`（视类型）：
-  - `choice`：选项名 → 选项描述映射，1–255 项，建议给出全量选项并补 `other` 兜底。
-  - `noul`：可选 `{"true": …, "false": …}` 描述。
-  - `score`：从低到高的等级描述数组，2–255 级，建议 3–7 级且每级语义可清晰区分。
+- **`image`**：单图对象，图片对全部问题可见。
+- **`images`**：多图数组，所有图片对所有问题可见。
+- **`assets`**：asset ID → 图片对象映射，按引用位置决定作用域——写在 `state` 中共享给全部题目，写在某题的 `instructions`/`criteria` 中则只属于该题。适合「多张图 + 每道题各看一张」的场景。
 
-图像对象字段：
-
-- `url`：可公开访问的 HTTP/HTTPS URL，或 `data:image/png;base64,...` 形式的 Data URL（MIME 需与文件一致）。
-- `data_base64`：**纯 Base64**，不带 Data URL 前缀。
-- `type`：固定 `image`；在 `image` / `images` 中可省略，在 `assets` 中必填。
-- `url` 与 `data_base64` 必须恰好一个非空；不接受未定义字段（历史字段 `format` 可携带但被忽略，实际格式按字节判定）。
+图片来源二选一：`url`（HTTP/HTTPS URL 或 Base64 Data URL）或 `data_base64`（纯 Base64，不带前缀）。关于 assets 的作用域机制和完整字段说明，参见 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md) 中的请求参数部分。
 
 ## 使用方式
 
-### 前提条件
-
-创建 API Key 并配置到环境变量 `DASHSCOPE_API_KEY`。编码前可先在 Playground 选择预设场景（客服对话判断、Agent 完成度核验、工单分流、内容审核、Agent 任务路由、医疗导诊辅助）试跑，观察判定结果、概率分布与 Token 用量。
-
-### 请求地址
-
-将 `{WorkspaceId}` 替换为业务空间 ID：
+### 接口地址
 
 ```
-https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone
+POST https://{WorkspaceId}.<region>.maas.aliyuncs.com/compatible-mode/v1/systemone
 ```
 
-其他地域将域名段替换为 `ap-southeast-1`（新加坡）、`us-east-1`、`eu-central-1`、`ap-northeast-1`、`cn-hongkong`。
+支持地域：华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）、中国香港。其中后四个地域仅支持 `decision-model` 正式版。
 
-> **注意**：美国（弗吉尼亚）、德国（法兰克福）、日本（东京）、中国香港地域仅支持正式版 `decision-model`。
+### SDK 调用
 
-### HTTP 调用
+- **Python**：DashScope SDK ≥ 2.0.1，调用 `client.decision.create()`；图像输入需 ≥ 2.1.0，通过 `extra_body` 透传。
+- **Java**：DashScope SDK ≥ 2.23.3，调用 `DecisionModel.call()`；暂不支持图像输入，需使用 HTTP 调用。
+
+### 快速示例（curl）
 
 ```bash
-curl -sS -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone \
+curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
   -H 'Content-Type: application/json' \
   -d '{
     "model": "decision-model",
-    "state": "请看图片内容做判断。",
-    "image": {"url": "https://dashscope.oss-cn-beijing.aliyuncs.com/images/dog_and_girl.jpeg"},
+    "state": "用户反馈订单迟迟未发货，语气激动。",
     "questions": {
-      "animal": {
+      "category": {
         "type": "choice",
-        "instructions": "图中有什么？",
-        "criteria": {"dog": "狗", "cat": "猫", "other": "其他"}
-      }
+        "instructions": "工单属于哪个类别？",
+        "criteria": {"logistics": "物流问题", "refund": "退款", "other": "其他"}
+      },
+      "urgent": {"type": "noul", "instructions": "是否需要加急处理？"}
     }
   }'
 ```
 
-本地图片可读取字节后转 Base64，以 `{"url": "data:image/png;base64,<...>"}` 传入；多图改用 `images: [{"url": ...}, ...]`。混合问题示例：同一请求中用 `choice` 识别错误码、`noul` 判断是否需要升级、`score` 评估严重程度。
-
-### SDK 调用
-
-- **Python**：DashScope SDK ≥ 2.0.1，使用 `client.decision.create(model=..., state=..., questions=...)`，SDK 按业务空间与地域自动拼接端点；失败抛出 `DashScopeError`。安装：`pip install -U "dashscope>=2.0.1"`。
-- **Python 图像输入**：需 SDK ≥ 2.1.0，`image` / `images` / `assets` 尚未成为具名参数，通过 `extra_body={"image": {...}}` 透传。
-- **Java**：DashScope SDK ≥ 2.23.3（`com.alibaba:dashscope-sdk-java`），使用 `DecisionModel.call`，失败抛出 `ApiException`。
-
-> **注意**：Java SDK 暂不支持图像输入，需要图像能力时请使用 HTTP 调用；Python 侧文本调用的最低版本（2.0.1）与图像调用（2.1.0）不同，升级时勿混淆。
-
-响应中可读取 `answers.<question_id>.choice` 等判定结果，以及 `usage.input_tokens`、`latency_ms` 等用量与耗时信息。
+更多请求示例（含图像输入、assets 多图分题引用）参见 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md)。
 
 ## 限制与注意事项
 
-- **问题数上限 16**，延迟随问题数近线性增长；高频链路建议按业务拆分请求或精简问题。
-- `choice` 选项 ≤ 255；`score` 等级 2–255（推荐 3–7 级）。
-- `state` 超过模型上下文上限会被直接拒绝（正式版 268,288 Token，预览版 65,536 Token）。
-- `image` / `images` / `assets` 互斥，三者最多出现一个，显式传 `null` 也视为「出现」。
-- `image` / `images` 中的图片对全部问题可见，无法限定某题只看某图；需要按题隔离图片时必须使用 `assets`。
-- 图像 URL 由服务端实际下载，重定向逐跳重新校验协议，禁止跳转到 FTP 等非 HTTP(S) 协议。
-- 常见图像相关错误码：`IMAGE_BASE64_INVALID`（`data_base64` 带了 Data URL 前缀）、`IMAGE_TYPE_INVALID`（`assets` 中缺少 `type`）、`IMAGE_SOURCE_INVALID`（`url` 与 `data_base64` 非恰好一个非空）、`INVALID_FIELD`（图片对象含未定义字段）。
-- 模型不生成文本，不要期望解释性输出；需要理由时应在 `instructions` / `criteria` 中把判定标准写清楚，或另行调用文本模型。
+| 约束项 | 限制值 |
+|--------|--------|
+| 单次请求问题数上限 | 16 |
+| choice 选项数上限 | 255 |
+| score 等级数范围 | 2–255（建议 3–7 级） |
+| 超长 state | 超出上下文上限会被拒绝 |
 
-更多参数细节、错误码与完整示例参见 [决策模型 API](../../raw/model-api-reference/decision-model/decision-model-api.md)。
+**开发建议：**
+
+- `choice` 类型建议提供全量选项并补 `other` 兜底，避免模型被迫在无匹配项中选择。
+- `score` 等级建议 3–7 级且每级可清晰区分，过多等级会降低区分度。
+- 图像 `data_base64` 字段不要带 `data:image/...;base64,` 前缀，否则返回 `IMAGE_BASE64_INVALID`；需要 Data URL 格式请改用 `url` 字段。
+- `assets` 中图片对象的 `type` 字段必填（固定 `"image"`），缺失返回 `IMAGE_TYPE_INVALID`。
+- 调用失败时 Python SDK 抛出 `DashScopeError`，Java SDK 抛出 `ApiException`。
 
 ## 来源文档
 

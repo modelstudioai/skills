@@ -43,7 +43,7 @@
 
 **（2）我们提供建议的范围不包括：**
 
-（i）第三方工具（如Cursor、Windsurf、Cline、OpenClaw等）的安装、部署、配置、升级及日常使用指导；
+（i）第三方工具（如Grok Build、Windsurf、Cline、OpenClaw等）的安装、部署、配置、升级及日常使用指导；
 
 （ii）第三方工具的产品功能、交互逻辑及内部实现问题的排查；
 

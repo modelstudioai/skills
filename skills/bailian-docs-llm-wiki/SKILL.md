@@ -223,19 +223,20 @@ description: >-
 - 本地页**只增不改 base**；base 有错**记 errata，不生成覆盖页**。
 - **持久缓存**（`~/.bailian/wiki-local/`，无版本键、无 spool）：页正文可 LRU 淘汰，元数据 + journal 永久；journal 带页快照 + `uploaded` 标记即发件箱。
 - 本地缓存发现走 `lookup`（脚本读最新磁盘），不读 index 快照；index.md 只是可再生视图。
+- **脚本位置与路径**：确定性脚本随包发布于本 skill 根的 `scripts/local-wiki.mjs`。执行时**必须用 skill 安装目录的绝对路径**（记为 `$SKILL_DIR`，即本 SKILL.md 所在目录），**不要相对用户 cwd**（否则解析不到）。脚本默认把 `$SKILL_DIR` 当作权威包根、缓存写到 `~/.bailian/wiki-local/`。
 
 ```
-会话首次：node scripts/local-wiki.mjs init   # 版本变才全量 lint
+会话首次：node "$SKILL_DIR/scripts/local-wiki.mjs" init   # 版本变才全量 lint
 每次查询：
   1. 检索包内 models/index.md → wiki/index.md
-  2. node scripts/local-wiki.mjs lookup --topic "<主题>"   # 输出含 lintState；不足再 raw grep
+  2. node "$SKILL_DIR/scripts/local-wiki.mjs" lookup --topic "<主题>"   # 输出含 lintState；不足再 raw grep
   3. 填 ledger.json（事实 source tag + citation）
-  4. node scripts/local-wiki.mjs verdict --ledger ledger.json
+  4. node "$SKILL_DIR/scripts/local-wiki.mjs" verdict --ledger ledger.json
   5. 分流：SATISFIED/单字段→直接答；DIRECT-ANSWERABLE 达判据→直接答+compile 回填；
      needs-review/unverified→重读证据重编译；evicted→按元数据按需重编译；
-     GAP 达判据→合成补页→ node ... compile --pageKey --content --claims --sources（验真授予）→用补页答；
-     GAP 无源→ node ... record --failureType missing-entity →告知未覆盖
-  6. 可选 opt-in：node ... share --caseId（预览→确认→上传）
+     GAP 达判据→合成补页→ node "$SKILL_DIR/scripts/local-wiki.mjs" compile --pageKey --content --claims（验真授予）→用补页答；
+     GAP 无源→ node "$SKILL_DIR/scripts/local-wiki.mjs" record --failureType missing-entity →告知未覆盖
+  6. 可选 opt-in：node "$SKILL_DIR/scripts/local-wiki.mjs" share --caseId（预览→确认→上传）
 ```
 
 **已知边界**：引文存在但不支持论断（散文综合）脚本查不出，靠 agent 纠正时重读证据或分享交中心 judge。
