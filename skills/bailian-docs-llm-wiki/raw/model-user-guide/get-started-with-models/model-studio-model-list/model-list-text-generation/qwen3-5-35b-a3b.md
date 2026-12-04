@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen3-5-35b-a3b
+---
+
 # qwen3.5-35b-a3b
 
 Qwen3.5系列35B-A3B原生视觉语言模型，基于混合架构设计，融合了线性注意力机制与稀疏混合专家模型，实现了更高的推理效率。该模型的综合表现接近于Qwen3.5-27B。

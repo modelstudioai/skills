@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan2-2-i2v-plus
+---
+
 # wan2.2-i2v-plus
 
 全新升级的万相2.2图生视频，视频品质更高。优化视频生成稳定性与成功率，更强大的指令遵循能力，稳定保持图片文字、人像和商品一致性，精准运镜控制。

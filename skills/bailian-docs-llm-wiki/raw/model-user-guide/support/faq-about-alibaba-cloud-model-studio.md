@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/faq-about-alibaba-cloud-model-studio
+---
+
 # 常见问题
 
 本文档汇总了在使用阿里云百炼大模型服务平台时遇到的常见问题及其解答。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-ip-avatar-sticker
+---
+
 # 个人 IP 头像 / 表情包
 
 一句话描述形象，文生图出头像，再用参考图编辑出角色一致的表情包。

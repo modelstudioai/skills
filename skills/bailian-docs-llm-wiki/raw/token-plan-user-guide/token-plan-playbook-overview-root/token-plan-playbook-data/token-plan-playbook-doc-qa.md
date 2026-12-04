@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-doc-qa
+---
+
 # 长文 / 论文 / 合同秒读问答
 
 长上下文吃下整篇文档，先出中文速读再逐条追问回原文。

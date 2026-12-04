@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyhorse-1-0-i2v
+---
+
 # happyhorse-1.0-i2v
 
 HappyHorse-1.0-I2V支持图生视频，具备高度还原的动态画面生成能力，能够精准理解文本语义，输出流畅自然、细节丰富的高质量视频。

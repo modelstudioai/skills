@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/list-checkpoints-api
+---
+
 # Checkpoint 管理
 
 管理调优任务产出的 Checkpoint：列举、导出、查询验证结果，及 Checkpoint 对象说明。

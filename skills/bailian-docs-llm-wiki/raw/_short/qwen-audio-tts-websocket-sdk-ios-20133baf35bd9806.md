@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk-ios
+---
+
 # Qwen-Audio-TTS iOS SDK
 
 使用 CosyVoice 时，请参见 [CosyVoice iOS SDK](cosyvoice-websocket-sdk-ios-906cc4f70118010a.md)。

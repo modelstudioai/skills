@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/omni
+---
+
 # 全模态概述
 
 选择适合多模态理解、音视频分析、语音对话、内容审核、语音翻译等全模态场景的模型。

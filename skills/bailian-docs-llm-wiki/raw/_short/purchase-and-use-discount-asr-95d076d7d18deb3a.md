@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/purchase-and-use-discount-asr
+---
+
 # 特惠语音转写资源包购买及使用方法
 
 本文 介绍如何购买特惠ASR资源包，以及配置生效的方法。

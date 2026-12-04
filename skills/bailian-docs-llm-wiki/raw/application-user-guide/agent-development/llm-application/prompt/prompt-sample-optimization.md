@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/prompt-sample-optimization
+---
+
 # 使用Prompt样例库优化模型输出
 
 当通用大语言模型在处理特定领域的专业任务时，可能难以生成精准或符合预设格式的回答。采用少样本学习（Few-shot learning）的思路，从预定义的高质量问答对中检索相关样例作为模型参考，引导其生成更准确、风格更一致的回复。该功能尤其适用于需要严格遵循既有知识或固定风格的场景，例如智能客服、特定领域知识问答以及格式化内容生成。

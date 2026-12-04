@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-automotive-service-insights
+---
+
 # 汽车销售服务洞察
 
 -   [产品概述](tingwu-automotive-service-insights-overview-9dd67399a4a32ba1.md)

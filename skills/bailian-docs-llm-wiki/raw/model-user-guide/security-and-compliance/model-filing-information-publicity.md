@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-filing-information-publicity
+---
+
 # 模型备案信息公示
 
 阿里云百炼接入大模型的算法备案号与大模型备案号公示。

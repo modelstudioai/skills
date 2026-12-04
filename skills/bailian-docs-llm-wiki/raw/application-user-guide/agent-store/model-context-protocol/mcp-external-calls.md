@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/mcp-external-calls
+---
+
 # 外部调用
 
 阿里云百炼提供了全周期 MCP 服务，既支持在平台内部（如智能体、工作流）进行配置，也支持通过外部调用集成至第三方应用或个人项目。针对外部调用场景，可以选择以下两种方式：
@@ -11,7 +15,7 @@
 
 > **重要**
 >
-> 需要通过 API 管理 MCP 服务时，可使用 [MCP API](https://help.aliyun.com/zh/model-studio/mcp-api/overview) 查询、创建、开通、启停服务和调用工具。
+> 需要通过 API 管理 MCP 服务时，可使用 [MCP API](../../../application-api-reference/overview-1e06e5e20b81f10d.md) 查询、创建、开通、启停服务和调用工具。
 
 <a id="开通-mcp-服务"></a>
 

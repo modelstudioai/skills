@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-anytrans-2025-07-07-gethtmltranslatetask
+---
+
 # GetHtmlTranslateTask - 获取html翻译任务结果
 
 通义多模态翻译获取html翻译结果

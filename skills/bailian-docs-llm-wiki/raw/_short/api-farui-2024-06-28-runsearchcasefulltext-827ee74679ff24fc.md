@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-farui-2024-06-28-runsearchcasefulltext
+---
+
 # RunSearchCaseFullText - 案例检索
 
 该接口用于检索用户描述的问题对应的相关案例。用户输入问题后，会调用大模型解析用户问题生成对应的检索条件，并根据检索条件检索对应的案例。

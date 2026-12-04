@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/apps-guide
+---
+
 # 连接 Apps
 
 -   [Apps 目录](apps-guide/apps-overview.md)

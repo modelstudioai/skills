@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-acting-query-travel-list-api-reference
+---
+
 # HappyOyster-Acting-查询Travel列表 API参考
 
 分页查询当前主账号名下的 Acting Travel，可按状态或关联 World 筛选。

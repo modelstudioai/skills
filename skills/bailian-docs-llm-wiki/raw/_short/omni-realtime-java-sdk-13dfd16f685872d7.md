@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/omni-realtime-java-sdk
+---
+
 # Qwen-Omni-Realtime Java SDK
 
 本文介绍 DashScope Java SDK 调用 Qwen-Omni 实时模型 时的关键接口与请求参数。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/viduq2-pro-fast-img2video
+---
+
 # vidu/viduq2-pro-fast_img2video
 
 输入图片与文本描述，生成视频。ViduQ2-Pro-fast价格触底、效果稳定，生成速度较turbo提高2-3倍。ViduQ2图生视频是全球首创“万物可参考”视频模型。支持特效、表情、纹理、动作、人物、场景等六大维度参考，实现编辑全面进化。通过可控式增、删、改，达成精细化视频编辑，专为漫剧、短剧、影视制作打造的生产级创作引擎。

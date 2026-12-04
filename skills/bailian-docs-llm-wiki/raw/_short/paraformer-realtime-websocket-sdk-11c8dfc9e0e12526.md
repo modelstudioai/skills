@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-realtime-websocket-sdk
+---
+
 # SDK 参考
 
 -   [Python](realtime-websocket-python-sdk-paraformer-48f2eb5035b28f23.md)

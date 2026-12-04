@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/error-code-start
+---
+
 # 错误码
 
 本文介绍使用阿里云百炼服务可能出现的错误信息及解决方案。
@@ -617,7 +621,7 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 **解决方案：** 请检查请求参数，确保所有必需参数都已提供且格式正确。
 
-当报错信息中参数名称为`data_sources`时，通常是因为调用 CreateIndex 接口时未指定必传参数`SourceType`导致后续 SubmitIndexJob 接口报错。基于给定文档创建知识库时，此参数需传入`DATA_CENTER_FILE`；基于给定类目创建知识库时，此参数需传入`DATA_CENTER_CATEGORY`。详见[CreateIndex](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-createindex)文档。
+当报错信息中参数名称为`data_sources`时，通常是因为调用 CreateIndex 接口时未指定必传参数`SourceType`导致后续 SubmitIndexJob 接口报错。基于给定文档创建知识库时，此参数需传入`DATA_CENTER_FILE`；基于给定类目创建知识库时，此参数需传入`DATA_CENTER_CATEGORY`。详见[CreateIndex](../../_short/api-bailian-2023-12-29-createindex-8bc613c75f8af371.md)文档。
 
 <a id="input-must-contain-file-urls"></a>
 
@@ -4726,7 +4730,7 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 **原因：** 系统错误。
 
-**解决方案：** 请稍后重试。若您使用[调用百炼应用](https://help.aliyun.com/zh/model-studio/spring-ai-alibaba-integrate-llm-application)，请参照示例代码或说明文档，查看是否代码编写有误，若依然无法确定问题，加入[Spring AI Alibaba官网](https://java2ai.com/?spm=4347728f.638c0b20.0.0.23f87982NTcSMy)最下方提供的DING群，联系开发人员进行定位。
+**解决方案：** 请稍后重试。若您使用[调用百炼应用](../../application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-llm-application.md)，请参照示例代码或说明文档，查看是否代码编写有误，若依然无法确定问题，加入[Spring AI Alibaba官网](https://java2ai.com/?spm=4347728f.638c0b20.0.0.23f87982NTcSMy)最下方提供的DING群，联系开发人员进行定位。
 
 <a id="modelservicefailed"></a>
 
@@ -5652,8 +5656,8 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 -   **RAG API：** 统一响应包含 `error.code`、`error.message`、`error.param`、`request_id`。每个响应都带 `request_id`，联系支持时附上该 ID。重试按下表执行。
 -   **ParseX API：** 错误响应中的 `request_id`、`code`、`message` 均为 `string`，请求 ID 可用于定位失败请求。
 -   **Security API：** 业务错误返回 `type`、`error.code`、`error.message`、`request_id`，`request_id` 与响应头 `x-request-id` 一致；鉴权与工作空间路由错误由网关返回扁平的 `request_id`、`code`、`message`。使用 `request_id` 定位请求。
--   **Flow Agent API：** 两类接口的错误响应约定和 HTTP 状态说明见 [Flow Agent API 错误码](https://help.aliyun.com/zh/model-studio/flow-agent-api-errors)。
--   **Memory API：** HTTP 状态、错误响应示例及重试策略见 [Memory API 错误码](https://help.aliyun.com/zh/model-studio/memory/errors)。
+-   **Flow Agent API：** 两类接口的错误响应约定和 HTTP 状态说明见 [Flow Agent API 错误码](../../application-api-reference/flow-agent-api/flow-agent-api-errors.md)。
+-   **Memory API：** HTTP 状态、错误响应示例及重试策略见 [Memory API 错误码](../../application-api-reference/long-term-memory-new/api-overview/errors.md)。
 
 **RAG API 重试策略：** HTTP 504 最多重试 2 次，其他 5xx 最多重试 3 次，具体间隔见下表。
 

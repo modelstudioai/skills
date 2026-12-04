@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-harmonyos-sdk
+---
+
 # Fun-ASR HarmonyOS SDK
 
 使用Fun-ASR非实时语音识别HarmonyOS SDK将音视频文件转换为文本。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan2-1-i2v-plus
+---
+
 # wan2.1-i2v-plus
 
 Wan2.1 image to video Plus version, make the static image generated video. Support for large and complex movements, adherence to physical laws, artistic styles, and visual quality of movies. The ability to follow instructions is further improved, and better video quality.

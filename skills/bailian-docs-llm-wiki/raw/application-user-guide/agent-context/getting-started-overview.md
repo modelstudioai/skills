@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/getting-started-overview
+---
+
 # 产品概览
 
 了解 ParseX 平台包含的功能，包含Parse、Extract、配置等相关能力。

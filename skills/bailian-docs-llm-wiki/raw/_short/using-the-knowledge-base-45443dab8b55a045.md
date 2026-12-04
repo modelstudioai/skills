@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/using-the-knowledge-base
+---
+
 # 知识库的使用
 
 采用检索增强生成（RAG）技术，根据用户上传的外部信息源检索相关信息，然后将检索到的内容整合到用户输入中，从而帮助大模型生成更准确的回答。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-client-streaming
+---
+
 # 进阶：构建对话客户端
 
 把 Managed Agents 接入网页或移动端产品：SSE 增量拼接、思考与回合状态处理、断线恢复不重复提交，以及会话内动态挂载与撤下附件。

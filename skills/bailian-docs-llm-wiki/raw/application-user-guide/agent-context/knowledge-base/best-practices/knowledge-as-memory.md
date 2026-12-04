@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/knowledge-as-memory
+---
+
 # 接入 AgentScope
 
 在 AgentScope 框架中通过自定义中间件把阿里云百炼 Knowledge Studio 作为智能体的知识记忆体，实现 static 静态注入与 agentic 自主检索两种模式
@@ -16,7 +20,7 @@
 
 AgentScope 内置了 `RAGMiddleware`，它接收一组 `KnowledgeBase` 对象（封装了本地嵌入模型和向量库），在推理前注入检索结果。但阿里云百炼 Knowledge Studio 是**托管服务**，嵌入、向量存储、检索全部在服务端完成，不需要本地向量库。
 
-本实践的做法是：编写一个自定义中间件 `KnowledgeStudioRAGMiddleware`，直接调用 Knowledge Studio 的[知识检索 API](https://help.aliyun.com/zh/model-studio/knowledgesearch)，通过两种模式把检索结果接入 AgentScope Agent：
+本实践的做法是：编写一个自定义中间件 `KnowledgeStudioRAGMiddleware`，直接调用 Knowledge Studio 的[知识检索 API](../../../../application-api-reference/rag-api/knowledge/knowledgesearch.md)，通过两种模式把检索结果接入 AgentScope Agent：
 
 <a id="code-block"></a>
 
@@ -79,7 +83,7 @@ uv pip install "agentscope[full]" aiohttp
 
 ## 第一步：通过 API 搭建知识库
 
-知识库的搭建（文件上传 → 创建索引 → 导入）全部通过 API 完成。以下封装为可复用函数，完整 API 细节见 [创建知识库并导入](https://help.aliyun.com/zh/model-studio/rag-api-create-index) 和 [文件注册](https://help.aliyun.com/zh/model-studio/rag-api-add-file)。
+知识库的搭建（文件上传 → 创建索引 → 导入）全部通过 API 完成。以下封装为可复用函数，完整 API 细节见 [创建知识库并导入](../../../../application-api-reference/rag-api/rag-api-knowledge-base/rag-api-create-index.md) 和 [文件注册](../../../../application-api-reference/rag-api/rag-api-data-import/rag-api-add-file.md)。
 
 <a id="code-block-3"></a>
 
@@ -166,7 +170,7 @@ print(f"知识库就绪: {kb_id}")
 
 ## 第二步：封装检索客户端
 
-把 Knowledge Studio 的[知识检索 API](https://help.aliyun.com/zh/model-studio/knowledgesearch) 封装成轻量类，供中间件调用。知识检索 API 基于已发布的检索服务（agent），检索策略（rerank、top\_k 等）在控制台配置，调用时只需传入 `agent_id` 和查询意图。
+把 Knowledge Studio 的[知识检索 API](../../../../application-api-reference/rag-api/knowledge/knowledgesearch.md) 封装成轻量类，供中间件调用。知识检索 API 基于已发布的检索服务（agent），检索策略（rerank、top\_k 等）在控制台配置，调用时只需传入 `agent_id` 和查询意图。
 
 <a id="code-block-4"></a>
 
@@ -640,4 +644,4 @@ Knowledge Studio 知识检索 API 的典型延迟在 200-500ms。如果对延迟
 
 ### 能不能同时用 Knowledge Studio 的 knowledge/chat API 和 AgentScope？
 
-可以，但两者是替代关系，不能叠加使用。Knowledge Studio [knowledge/chat](https://help.aliyun.com/zh/model-studio/knowledgechat) 是内置 Agent 的托管问答服务，AgentScope 是自建 Agent 的框架。knowledge/chat 适合不想自建 Agent 的场景，AgentScope 适合需要自定义工具链、中间件、人机交互的场景。
+可以，但两者是替代关系，不能叠加使用。Knowledge Studio [knowledge/chat](../../../../application-api-reference/rag-api/knowledge/knowledgechat.md) 是内置 Agent 的托管问答服务，AgentScope 是自建 Agent 的框架。knowledge/chat 适合不想自建 Agent 的场景，AgentScope 适合需要自定义工具链、中间件、人机交互的场景。

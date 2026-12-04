@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen4-35b-a3b
+---
+
 # qwen4-35b-a3b
 
 Qwen4-35B-A3B 是通义千问旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。

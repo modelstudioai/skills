@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/gui-plus-interface-interaction-model
+---
+
 # GUI-Plus API参考
 
 本文介绍通过 OpenAI 兼容接口 或 DashScope API 调用GUI-Plus模型的输入与输出参数。

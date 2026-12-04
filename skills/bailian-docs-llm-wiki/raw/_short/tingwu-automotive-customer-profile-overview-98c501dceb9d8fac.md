@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-automotive-customer-profile-overview
+---
+
 # 产品概述
 
 本文介绍通义听悟-购车客户画像 Agent 的核心功能、产品优势、应用场景及计费规则。

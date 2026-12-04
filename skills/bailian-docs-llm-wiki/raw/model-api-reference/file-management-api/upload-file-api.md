@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/upload-file-api
+---
+
 # 上传文件
 
 上传文件到百炼平台，支持多文件上传，上传后可在多个任务中复用。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rtos-sdk-license-mode-vision-module
+---
+
 # 设备端C SDK视觉模块接入
 
 本文介绍如何基于设备端C SDK实现视觉相关能力，如视频对话、拍照问答。

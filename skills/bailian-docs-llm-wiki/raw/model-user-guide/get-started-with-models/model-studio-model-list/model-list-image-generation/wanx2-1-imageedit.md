@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wanx2-1-imageedit
+---
+
 # wanx2.1-imageedit
 
 万相-通义图像编辑，支持预设编辑任务与指令式编辑，包含多种局部/全图编辑能力，如图像风格化、线稿生图、局部重绘、参考图生成、图像外扩、图像超分等。

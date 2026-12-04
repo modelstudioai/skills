@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/livetranslate-realtime-webrtc-access
+---
+
 # Qwen-LiveTranslate-Realtime WebRTC 接入
 
 Qwen-LiveTranslate-Realtime WebRTC 接入

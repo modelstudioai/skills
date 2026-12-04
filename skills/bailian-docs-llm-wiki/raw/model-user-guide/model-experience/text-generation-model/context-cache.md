@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/context-cache
+---
+
 # 上下文缓存（Context Cache）
 
 调用大模型时，不同推理请求可能出现输入内容的重叠（例如多轮对话或对同一本书的多次提问）。上下文缓存（Context Cache）技术可以缓存这些请求的公共前缀，减少推理时的重复计算。这能提升响应速度，并在不影响回复效果的前提下降低您的使用成本。

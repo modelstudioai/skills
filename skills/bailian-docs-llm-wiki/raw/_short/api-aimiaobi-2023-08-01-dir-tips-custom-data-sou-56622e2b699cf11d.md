@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-tips-custom-data-source
+---
+
 # 妙策-自定义数据源
 
 -   [SubmitCustomSourceTopicAnalysis](api-aimiaobi-2023-08-01-submitcustomsourcetopica-205245308ab89fe9.md)

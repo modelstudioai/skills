@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/aoq-media-stream-control
+---
+
 # 媒体流发送管理
 
 enableSendMediaStream 用于控制客户端是否向 AI 服务发送音频/视频媒体流，在 AOQ 协议接入场景中精确控制发送时机。

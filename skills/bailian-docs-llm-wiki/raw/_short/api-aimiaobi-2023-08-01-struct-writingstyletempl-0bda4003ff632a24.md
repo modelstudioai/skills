@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-struct-writingstyletemplatefield
+---
+
 # WritingStyleTemplateField
 
 | 名称 | 类型 | 描述 | 示例值 |

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-server-events
+---
+
 # Qwen-Audio-Live 服务端事件
 
 读取会话状态、语音回复和任务执行结果。

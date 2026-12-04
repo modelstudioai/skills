@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-createdialog
+---
+
 # CreateDialog - 创建外呼会话
 
 创建外呼会话。

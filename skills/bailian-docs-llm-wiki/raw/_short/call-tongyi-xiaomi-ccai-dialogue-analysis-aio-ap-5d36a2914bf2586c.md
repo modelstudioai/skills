@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/call-tongyi-xiaomi-ccai-dialogue-analysis-aio-application-through-task-type
+---
+
 # 通过任务类型调用伶鹊CCAI-对话分析AIO应用
 
 本文向您介绍伶鹊CCAI-对话分析AIO应用Java SDK的安装、使用及注意事项。

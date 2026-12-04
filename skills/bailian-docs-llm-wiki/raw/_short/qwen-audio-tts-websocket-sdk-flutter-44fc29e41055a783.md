@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk-flutter
+---
+
 # Qwen-Audio-TTS Flutter SDK
 
 使用 CosyVoice 时，请参见 [CosyVoice Flutter SDK](cosyvoice-websocket-sdk-flutter-14e4f441e1c1f2d6.md)。

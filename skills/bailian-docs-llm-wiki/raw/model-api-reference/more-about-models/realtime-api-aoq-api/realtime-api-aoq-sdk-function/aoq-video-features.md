@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/aoq-video-features
+---
+
 # 视频常用功能介绍
 
 AOQ Client SDK 提供了完整的视频能力，覆盖视频采集、渲染显示、编码配置、帧数据回调、外部视频输入等核心场景。本文档基于 Android（Java）、iOS（Objective-C）、Ohos（ArkTS）三个平台的公开 API，对视频常用功能进行统一介绍。

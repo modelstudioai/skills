@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-exportgeneratedcontent
+---
+
 # ExportGeneratedContent - 导出文档
 
 导出文档：用来导出妙笔中创作的文章历史。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/new-free-quota
+---
+
 # 新人免费额度
 
 当您首次开通阿里云百炼时，平台会自动为您发放各模型的新人专属免费额度。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-pen-document-management
+---
+
 # 妙笔-文档管理
 
 -   [GenerateExportWordTask](api-aimiaobi-2023-08-01-generateexportwordtask-4ded5df79af1a93e.md)

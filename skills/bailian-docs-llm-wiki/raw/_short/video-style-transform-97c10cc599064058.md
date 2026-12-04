@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/video-style-transform
+---
+
 # video-style-transform
 
 视频风格重绘可以将输入的视频帧序列进行多种风格化的重绘/生成，使新视频画面在兼顾原始人物和物体相貌的同时，带来不同风格的绘画效果。当前支持预置重绘风格包括日式漫画、美式漫画、清新漫画、3D卡通、国风卡通。

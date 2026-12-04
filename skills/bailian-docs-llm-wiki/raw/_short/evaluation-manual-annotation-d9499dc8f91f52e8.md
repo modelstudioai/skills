@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/evaluation-manual-annotation
+---
+
 # 人工标注评测
 
 介绍使用人工评估维度的评测任务的人工标注流程：Case 分析页配置人工维度、快速标注模式、评测详情抽屉内对比参考答案与模型输出并打标签。

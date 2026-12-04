@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/throughput-reservation-api
+---
+
 # 吞吐预留 API 参考
 
 吞吐预留 API 用于创建、查询和管理吞吐预留容量。每个吞吐预留通过专属模型 code 标识，可包含多个容量实例；每个实例对应一次容量购买，可分别扩缩容、续订或释放。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-anytrans-2025-07-07-submithtmltranslatetask
+---
+
 # SubmitHtmlTranslateTask - 提交html翻译任务
 
 通义多模态翻译提交html翻译任务

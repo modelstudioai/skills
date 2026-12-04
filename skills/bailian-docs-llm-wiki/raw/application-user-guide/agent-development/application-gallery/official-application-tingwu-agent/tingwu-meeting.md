@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-meeting
+---
+
 # 智能纪要
 
 -   [产品概述](../../../../_short/tingwu-meeting-summary-overview-f27cc187f1fd3d8c.md)

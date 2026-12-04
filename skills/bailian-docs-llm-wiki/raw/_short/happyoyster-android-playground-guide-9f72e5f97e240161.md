@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-android-playground-guide
+---
+
 # Happy Oyster Android Playground 体验指南
 
 本文帮助国内合作方快速了解 Happy Oyster Android Playground：如何安装、登录，并走完一次完整的产品体验。

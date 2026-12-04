@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-dir-application-management
+---
+
 # 应用管理
 
 -   [DeleteApplication](api-bailianvoicebot-2025-01-01-deleteapplication-9b84e9b87fd151d3.md)

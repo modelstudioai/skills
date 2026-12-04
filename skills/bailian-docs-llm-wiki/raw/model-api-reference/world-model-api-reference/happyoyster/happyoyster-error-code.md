@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-error-code
+---
+
 # HappyOyster 错误码
 
 HappyOyster Open API 响应结构与错误码说明，包括业务码、典型场景与处理建议。

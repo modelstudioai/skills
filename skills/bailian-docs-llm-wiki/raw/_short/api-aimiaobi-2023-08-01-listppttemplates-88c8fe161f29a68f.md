@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listppttemplates
+---
+
 # ListPptTemplates
 
 查询PPT模板列表

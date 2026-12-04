@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/iframe-embedding-scheme
+---
+
 # 全妙iframe嵌入方案
 
 本文档是关于全妙SaaS产品以iframe形式嵌入第三方系统的技术对接方案。

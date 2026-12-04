@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/text-to-video-guide
+---
+
 # 万相2.7-文生视频
 
 万相-文生视频模型支持文本、图像、音频多模态输入生成视频。wan3.0-video支持最长30秒、自适应宽高比、智能时长、480P/720P/1080P分辨率、音频开关、参考音频，以及传入参考文件和网页链接。

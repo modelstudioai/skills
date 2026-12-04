@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-cloud-hosting
+---
+
 # 云端托管环境
 
 运行环境定义工具调用的执行沙箱。在控制台环境页面创建和管理，可被多个会话复用。
@@ -34,7 +38,7 @@
 | 作用域 | 否 | 是 | `organization`（默认），工作空间成员均可使用（仅 API 设置，控制台不显示） |
 | 元数据 | 否 | 是 | 自定义键值对（对应 API 的 `metadata`），不影响运行行为 |
 
-通过 API 创建环境时，指定沙箱类型与预装包。完整参数与响应字段详见[创建 Environment API](https://help.aliyun.com/zh/model-studio/environment-create)。
+通过 API 创建环境时，指定沙箱类型与预装包。完整参数与响应字段详见[创建 Environment API](../../../../application-api-reference/managed-agents-api/environment-api/environment-create.md)。
 
 <a id="fig-code-group"></a>
 
@@ -123,7 +127,7 @@ Environment env = client.environments().create(EnvironmentCreateParam.builder()
 -   **归档**：环境保留但默认不出现在列表中，已绑定的会话继续可用。
 -   **删除**：硬删除，环境配置一并清除，不可恢复。如需保留配置请改用归档。
 
-通过 API 归档环境，详见[归档 Environment API](https://help.aliyun.com/zh/model-studio/environment-archive)。
+通过 API 归档环境，详见[归档 Environment API](../../../../application-api-reference/managed-agents-api/environment-api/environment-archive.md)。
 
 <a id="fig-code-group-2"></a>
 
@@ -158,7 +162,7 @@ java
 client.environments().archive("env_xxx");
 ```
 
-通过 API 删除环境，详见[删除 Environment API](https://help.aliyun.com/zh/model-studio/environment-delete)：
+通过 API 删除环境，详见[删除 Environment API](../../../../application-api-reference/managed-agents-api/environment-api/environment-delete.md)：
 
 <a id="fig-code-group-3"></a>
 

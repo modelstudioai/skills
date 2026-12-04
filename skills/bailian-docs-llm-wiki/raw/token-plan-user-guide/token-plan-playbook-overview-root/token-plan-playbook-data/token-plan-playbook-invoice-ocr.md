@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-invoice-ocr
+---
+
 # 票据 / 文档识别归档
 
 视觉理解读图，OCR 提取字段成 JSON 并给出归档文件名。

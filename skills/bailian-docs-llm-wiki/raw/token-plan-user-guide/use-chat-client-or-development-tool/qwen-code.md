@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-code
+---
+
 # Qwen Code
 
 在 Qwen Code 中使用阿里云百炼模型。
@@ -295,6 +299,12 @@
             "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
           },
           {
+            "id": "glm-5.4",
+            "name": "GLM-5.4",
+            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
+          },
+          {
             "id": "glm-5.3",
             "name": "GLM-5.3",
             "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
@@ -510,6 +520,12 @@
           {
             "id": "kimi-k2.5",
             "name": "Kimi K2.5",
+            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
+          },
+          {
+            "id": "glm-5.4",
+            "name": "GLM-5.4",
             "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
             "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
           },

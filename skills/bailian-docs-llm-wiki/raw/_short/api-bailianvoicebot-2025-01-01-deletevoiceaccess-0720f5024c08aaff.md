@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-deletevoiceaccessprofile
+---
+
 # DeleteVoiceAccessProfile
 
 删除三方语音配置

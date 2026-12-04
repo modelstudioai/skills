@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rtos-c-sdk-best-practices
+---
+
 # 设备端C SDK最佳实践
 
 -   [基于设备端C SDK实现聊天能力](chat-capability-based-on-rtos-sdk-019f5c7ac38b3d0b.md)

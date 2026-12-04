@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-dir-synonym-explanation
+---
+
 # 同义词解释
 
 -   [CreateSynonyms - 创建同义词](api-dataanalysisgbi-2024-08-23-createsynonyms-849d3a4fd9afa7a8.md)

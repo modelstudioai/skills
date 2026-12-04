@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-createbusinesslogic
+---
+
 # CreateBusinessLogic - 创建业务逻辑解释
 
 在指定的业务空间下创建新的业务逻辑解释。

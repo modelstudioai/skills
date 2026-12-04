@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan3-video-generation-prompt-guide
+---
+
 # 万相3.0视频生成Prompt指南
 
 万相3.0 视频生成提示词编写实践，涵盖公式、写作技巧与调优示例。

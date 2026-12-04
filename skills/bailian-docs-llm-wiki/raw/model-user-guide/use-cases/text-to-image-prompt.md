@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/text-to-image-prompt
+---
+
 # 文生图Prompt指南
 
 本文介绍文生图的提示词使用技巧，包含提示词公式、提示词词典，以帮助您快速上手图像创作，将创意转化为图像。

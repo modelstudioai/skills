@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/audio-capture-and-playback-instructions
+---
+
 # 音频采集和播放说明
 
 本文主要介绍多模交互开发套件中的输入输出语音格式，以及格式不符合要求时的常见问题及解决方法。

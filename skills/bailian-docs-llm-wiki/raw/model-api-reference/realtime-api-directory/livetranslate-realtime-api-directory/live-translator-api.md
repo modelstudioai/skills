@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/live-translator-api
+---
+
 # 实时音视频翻译
 
 Qwen-LiveTranslate-Realtime 可实时翻译语音，并结合画面辅助理解。模型输出目标语种的译文，部分目标语种还支持译音。

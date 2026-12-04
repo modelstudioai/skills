@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/non-real-time-speech-recognition-for-fun-asr-flash
+---
+
 # Fun-ASR-Flash
 
 -   [HTTP API](fun-asr-flash-recorded-speech-recognition-http-a-7716e5d27dfd9a7b.md)

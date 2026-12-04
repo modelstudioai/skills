@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-generateimagetask
+---
+
 # GenerateImageTask - 生成智能配图任务
 
 根据文字异步生成图片。

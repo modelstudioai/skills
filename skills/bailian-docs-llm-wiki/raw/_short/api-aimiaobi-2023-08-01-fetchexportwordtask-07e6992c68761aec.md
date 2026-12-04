@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-fetchexportwordtask
+---
+
 # FetchExportWordTask - 获取导出文档任务结果
 
 获取异步导出文档任务结果

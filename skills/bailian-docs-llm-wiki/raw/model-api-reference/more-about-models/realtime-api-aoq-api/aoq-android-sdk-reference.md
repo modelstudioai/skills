@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/aoq-android-sdk-reference
+---
+
 # AOQ Client SDK Android API 参考
 
 AOQ Client SDK Android 版提供完整的实时音视频通信能力，包括引擎生命周期管理、音频/视频采集与播放、编解码配置、外部音频流注入、音频文件混音、实时消息收发、音视频帧数据回调等功能。本文档为 Android 平台 Java API 的完整参考。

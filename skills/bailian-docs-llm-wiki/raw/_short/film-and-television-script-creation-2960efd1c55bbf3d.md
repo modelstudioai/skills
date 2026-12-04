@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/film-and-television-script-creation
+---
+
 # 影视互娱剧本创作
 
 影视互娱剧本创作应用支持创作长篇幅的剧本，内置开放式指令并提供交互式写作体验，通过这些指令，用户可以逐步构建剧本的各个部分，从人物设定、场面设计、剧本主题到剧本构建和创作等，为用户创作剧本提供灵感。

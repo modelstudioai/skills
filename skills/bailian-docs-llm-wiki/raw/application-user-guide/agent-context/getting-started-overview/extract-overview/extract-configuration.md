@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/extract-configuration
+---
+
 # 配置字段抽取
 
 使用受约束的 JSON Schema 定义 Extract 字段，以及进行抽取设置

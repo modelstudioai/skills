@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-mini-game
+---
+
 # 一句话生成可玩小游戏
 
 一句话描述玩法，模型直接生成可运行的单文件小游戏，打开即玩。

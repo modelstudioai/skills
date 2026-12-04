@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-v2
+---
+
 # cosyvoice-v2
 
 cosyvoice-V2是通义实验室依托大规模预训练语言模型，在深度融合文本理解和语音生成的新一代生成式语音合成大模型，支持文本至语音的实时流式合成。

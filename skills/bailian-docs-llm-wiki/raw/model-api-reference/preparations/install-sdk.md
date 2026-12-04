@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/install-sdk
+---
+
 # 安装SDK
 
 您可以使用阿里云百炼官方的 DashScope SDK（支持 Python 和 Java），也可以通过 OpenAI 官方提供的多语言 SDK（如 Python、Node.js、Java、Go）来调用阿里云百炼的 OpenAI 兼容接口。

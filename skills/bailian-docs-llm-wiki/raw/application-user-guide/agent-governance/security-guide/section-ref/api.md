@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/security/api
+---
+
 # API 参考
 
 Security 模块的接口概览，覆盖防护总览、Agent 资产、安全策略与风险告警。
@@ -40,4 +44,4 @@ Security 模块提供 7 个接口，用于查询防护总览与 Agent 资产、�
 
 单项数据不可用时，接口不报错：对应字段返回 `null`，部分场景返回该项的 `available: false`，不影响整体响应。
 
-各接口的请求参数、响应参数与错误码见 [Security API 总览与认证](https://help.aliyun.com/zh/model-studio/security-api-overview)。
+各接口的请求参数、响应参数与错误码见 [Security API 总览与认证](../../../../application-api-reference/security-api-guide/security-api-overview.md)。

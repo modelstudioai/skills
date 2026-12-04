@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/client-sdk
+---
+
 # 客户端SDK
 
 -   [Android SDK](client-sdk/android-sdk.md)

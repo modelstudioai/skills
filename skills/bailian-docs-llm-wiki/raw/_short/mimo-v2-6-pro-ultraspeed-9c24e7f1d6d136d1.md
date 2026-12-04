@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/mimo-v2-6-pro-ultraspeed
+---
+
 # xiaomi/mimo-v2.6-pro-ultraspeed
 
 MiMo-V2.6-Pro-UltraSpeed 是小米旗舰模型 MiMo-V2.6-Pro 的高速版本。该模型基于同一 1 万亿参数 MiMo-V2.6-Pro 检查点构建，在保持与原模型同等质量的前提下，输出速度提升约 10 倍。模型支持 100 万 token 上下文窗口，具备原生多模态能力。针对智能体工作流做了专项优化，在代码、视觉、通用问答与科研场景下均拥有顶尖性能，擅长处理复杂、长周期任务，可在各类智能体测试框架中展现出色的泛化能力。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/share-an-application
+---
+
 # 分享智能体应用
 
 阿里云百炼支持将已创建的智能体应用（Agent 1.0）以多种方式分享或发布至不同平台，便于将 AI 能力集成到具体业务中。 本文介绍如何通过魔笔分享渠道、钉钉、微信等方式分享应用 ，以及将应用发布为可复用组件或通过音视频实时互动 。

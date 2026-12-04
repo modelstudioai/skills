@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-routing-api-reference
+---
+
 # 智能路由 API 参考
 
 本文介绍智能路由服务的 OpenAPI，包括查询路由模型版本、创建、列举、查询详情、编辑路由配置与删除智能路由服务。

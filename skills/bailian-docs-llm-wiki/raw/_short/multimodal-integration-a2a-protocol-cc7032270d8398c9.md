@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-integration-a2a-protocol
+---
+
 # Protocol扩展
 
 已完成自研Agent与多模态交互开发套件的基础集成后，如果想进一步获取端侧的用户信息、设备信息、位置信息、自定义传参信息，或向端侧下发端指令信息等，可以参考此文档来完成协议扩展。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/changelog
+---
+
 # 更新日志
 
 阿里云百炼 CLI 的版本更新记录

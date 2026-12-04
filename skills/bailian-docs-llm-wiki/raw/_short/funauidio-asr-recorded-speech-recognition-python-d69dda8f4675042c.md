@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/funauidio-asr-recorded-speech-recognition-python-sdk
+---
+
 # Fun-ASR Python SDK
 
 本文介绍Fun-ASR非实时语音识别Python SDK的参数和接口细节。

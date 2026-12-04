@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tripo-rig-check
+---
+
 # Tripo/Tripo-RigCheck
 
 Tripo可绑骨检查可智能检测模型是否满足自动绑骨要求，并根据模型的形体结构与特征，自动判断适用的骨骼类型，为后续骨骼绑定与动画制作提供准确的前置判断。

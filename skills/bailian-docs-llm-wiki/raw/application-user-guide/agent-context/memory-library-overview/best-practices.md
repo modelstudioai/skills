@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/best-practices
+---
+
 # 最佳实践
 
 记忆库在真实产品场景中的落地实践

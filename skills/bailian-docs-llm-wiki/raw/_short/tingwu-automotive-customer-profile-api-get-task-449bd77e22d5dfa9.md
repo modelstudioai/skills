@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-automotive-customer-profile-api-get-task
+---
+
 # GetTask - 查询购车客户画像任务状态和结果
 
 查询购车客户画像任务状态和结果的API参考。

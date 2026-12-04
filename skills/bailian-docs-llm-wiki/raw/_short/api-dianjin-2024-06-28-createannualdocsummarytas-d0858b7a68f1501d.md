@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-createannualdocsummarytask
+---
+
 # CreateAnnualDocSummaryTask - 创建按年份总结文档任务
 
 创建按年份总结文档任务。

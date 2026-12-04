@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/apps-overview
+---
+
 # Apps 目录
 
 Connector 支持的全部 App、各自的接入方式与准备条件。

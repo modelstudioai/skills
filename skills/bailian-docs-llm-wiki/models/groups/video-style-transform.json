@@ -12,6 +12,7 @@
         ]
       },
       "description": "视频风格重绘可以将输入的视频帧序列进行多种风格化的重绘/生成，使新视频画面在兼顾原始人物和物体相貌的同时，带来不同风格的绘画效果。当前支持预置重绘风格包括日式漫画、美式漫画、清新漫画、3D卡通、国风卡通。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "video-style-transform",
@@ -41,6 +42,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2024-09-12T16:00:06.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "视频风格重绘",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/video-style-transform-api-reference",

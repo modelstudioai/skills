@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kling-v4-long-image-generation
+---
+
 # kling/kling-v4-long-image-generation
 
 支持生成电商详情页和网页设计长图。

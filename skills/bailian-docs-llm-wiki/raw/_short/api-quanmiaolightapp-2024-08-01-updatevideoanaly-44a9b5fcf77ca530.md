@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-updatevideoanalysisconfig
+---
+
 # UpdateVideoAnalysisConfig - 视频理解-更新配置
 
 视频理解-更新配置。
@@ -63,7 +67,7 @@ PUT /{workspaceId}/quanmiao/lightapp/videoAnalysis/updateVideoAnalysisConfig HTT
 
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
-| workspaceId | string | 是 | 阿里云百炼业务空间唯一标识：[获取 workspaceId](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id) | llm-xxx |
+| workspaceId | string | 是 | 阿里云百炼业务空间唯一标识：[获取 workspaceId](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md) | llm-xxx |
 | asyncConcurrency | integer | 是 | 视频理解-离线任务并发数，取值范围\[2, 30\] | 2 |
 
 <a id="返回参数"></a>

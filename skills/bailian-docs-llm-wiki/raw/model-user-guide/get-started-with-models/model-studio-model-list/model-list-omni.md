@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-list-omni
+---
+
 # 全模态
 
 -   [qwen3.8-omni-flash](model-list-omni/qwen3-8-omni-flash.md)

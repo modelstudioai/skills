@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/agent-cli
+---
+
 # 快速配置到 Agent
 
 面向 AI agent。读完本文即可自主完成 Knowledge Studio Skill 的安装、凭证配置与可用性验证，装完重启即可在对话中检索与问答知识库。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/sandbox-best-practice-aio
+---
+
 # 使用 AIO Sandbox
 
 面向“浏览器自动化 + 代码执行 + 文件处理”连续任务的最佳实践：基于全能型镜像创建模版，在同一沙箱中完成网页访问、截图、下载、数据清洗与结果导出。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-acting-openapi-reference
+---
+
 # HappyOyster Acting Open API参考
 
 -   [创建World](../../../_short/happyoyster-acting-create-world-api-reference-47f1f4ec26522c7d.md)

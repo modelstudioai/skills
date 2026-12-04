@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/image-erasure-and-completion
+---
+
 # 图像擦除补全
 
 输入原图、待擦除区域掩码图像以及保留区域掩码图像，可以在保留原图背景的同时擦除指定图像区域。

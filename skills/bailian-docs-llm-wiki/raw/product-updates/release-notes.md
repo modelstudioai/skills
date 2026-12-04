@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/release-notes
+---
+
 # 产品动态
 
 -   [Token Plan 功能更新](release-notes/token-plan-product-updates.md)

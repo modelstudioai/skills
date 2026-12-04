@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-auto-mixed-tasks
+---
+
 # 异构任务台账 · 一个入口全收
 
 翻译、验算、转 JSON、看图、查网页，20 个小任务全程只用一个 model=auto 入口，不换模型不配参数。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/security-and-compliance
+---
+
 # 安全合规
 
 -   [权限管理](security-and-compliance/permission-management-overview.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitasynctask
+---
+
 # SubmitAsyncTask - 提交异步任务
 
 执行系统预定义的异步任务。

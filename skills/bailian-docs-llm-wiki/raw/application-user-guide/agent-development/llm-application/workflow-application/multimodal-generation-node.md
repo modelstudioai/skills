@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/multimodal-generation-node
+---
+
 # 多模态生成节点
 
 多模态生成节点用于调用阿里云多模态模型，根据配置的提示词和参数生成图像、视频或音频内容，适用于内容创作、营销素材制作、短视频生成、配音合成等场景。

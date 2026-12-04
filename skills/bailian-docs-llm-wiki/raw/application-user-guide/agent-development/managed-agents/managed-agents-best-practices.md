@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-best-practices
+---
+
 # 最佳实践
 
 以实战任务串联 Managed Agents 各项能力的教程合集：API 全链路入门、生产化、版本管理、多智能体、联网研究与成本分层、通知与安全、记忆交接、多模态与客户端集成。

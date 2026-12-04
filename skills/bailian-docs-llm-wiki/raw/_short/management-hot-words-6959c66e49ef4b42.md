@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/management-hot-words
+---
+
 # 管理热词
 
 本文介绍如何使用热词OpenAPI程序化管理热词。

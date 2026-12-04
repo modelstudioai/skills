@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-reading-question-and-answer-class
+---
+
 # 妙读-问答类
 
 -   [RunGenerateQuestions - 猜你想问](api-aimiaobi-2023-08-01-rungeneratequestions-7cf400348adb2544.md)

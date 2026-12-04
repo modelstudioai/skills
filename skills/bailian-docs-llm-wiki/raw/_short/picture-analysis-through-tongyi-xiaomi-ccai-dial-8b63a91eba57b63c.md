@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/picture-analysis-through-tongyi-xiaomi-ccai-dialogue-analysis-aio-application
+---
+
 # 通过伶鹊CCAI-对话分析AIO应用进行图片分析
 
 本文向您介绍一个通过伶鹊CCAI-对话分析AIO应用进行图片分析的最佳实践。

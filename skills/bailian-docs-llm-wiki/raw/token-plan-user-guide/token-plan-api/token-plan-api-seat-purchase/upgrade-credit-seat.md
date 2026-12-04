@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/upgrade-credit-seat
+---
+
 # 升级席位
 
 升级单个席位。
@@ -158,7 +162,6 @@ import os
 from alibabacloud_bssopenapi20230930.client import Client
 from alibabacloud_bssopenapi20230930 import models
 from alibabacloud_tea_openapi import models as open_api_models
-from alibabacloud_tea_util import models as util_models
 
 config = open_api_models.Config(
     access_key_id=os.environ["ALIBABA_CLOUD_ACCESS_KEY_ID"],
@@ -175,7 +178,7 @@ request = models.UpgradeCreditSeatRequest(
     instance_id="subs-example0000000003",
     configs=[models.UpgradeCreditSeatRequestConfigs(code="plan_type", value="pro")],
 )
-response = client.upgrade_credit_seat_with_options(request, util_models.RuntimeOptions())
+response = client.upgrade_credit_seat(request)
 print(response.body)
 ```
 

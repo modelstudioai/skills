@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getdocumentchunklist
+---
+
 # GetDocumentChunkList - 获取文档块列表
 
 获取文档块列表，可根据查询条件过滤。

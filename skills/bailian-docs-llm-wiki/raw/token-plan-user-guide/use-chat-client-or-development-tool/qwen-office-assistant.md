@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-office-assistant
+---
+
 # 千问
 
 在 千问 中使用阿里云百炼模型。

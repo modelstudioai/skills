@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/ma-async-node
+---
+
 # MA 异步任务节点
 
 通过提交任务与查询任务的方式处理托管智能体（Managed Agent）的长时间任务，提交后不阻塞当前工作流执行。

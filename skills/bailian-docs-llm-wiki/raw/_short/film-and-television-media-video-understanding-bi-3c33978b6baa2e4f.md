@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/film-and-television-media-video-understanding-billing
+---
+
 # 影视传媒视频理解计费
 
 全妙产品矩阵包含4个SaaS产品妙笔/妙策/妙搜/妙读和若干个AI Agent（场景化能力），本文档主要介绍AI Agent中影视传媒视频理解应用的计费。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/image-and-video-generation
+---
+
 # 视觉
 
 -   [图像](image-and-video-generation/image-model.md)

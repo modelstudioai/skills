@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/real-time-translation-using-aoq-access-qwen-livetranslate
+---
+
 # 使用 AOQ 接入 qwen3.8-livetranslate-flash-realtime 实现实时语音翻译
 
 本文以 Android 平台为例，介绍如何接入 AOQ Client SDK，使用 qwen3.8-livetranslate-flash-realtime 实现语音的实时翻译。其他平台的接入流程和模型事件处理方式类似，使用对应平台的 SDK 接口即可；下文客户端代码统一使用 Java。

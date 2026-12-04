@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-key-leak-prevention
+---
+
 # API Key 防泄漏最佳实践
 
 从缩短凭证暴露时间、收窄权限范围、配置预警与止损三个层面预防 API Key 泄漏，涵盖临时 API Key、定期轮换、IP 白名单、私网连接、预算告警与模型监控告警。

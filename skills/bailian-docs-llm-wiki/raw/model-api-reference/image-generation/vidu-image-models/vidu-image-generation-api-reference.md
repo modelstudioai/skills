@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vidu-image-generation-api-reference
+---
+
 # Vidu-图像生成API参考
 
 Vidu-参考生图模型支持 文生图 、 图片编辑、参考图生图等 任务。

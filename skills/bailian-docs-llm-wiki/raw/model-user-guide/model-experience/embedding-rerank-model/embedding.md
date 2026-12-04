@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/embedding
+---
+
 # 向量化（Embedding）
 
 向量化模型可将文本、图像、视频等数据转换为数值向量，用于语义搜索、推荐、聚类、分类、异常检测等下游任务。

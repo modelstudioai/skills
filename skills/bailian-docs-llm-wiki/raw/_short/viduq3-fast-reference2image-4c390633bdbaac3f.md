@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/viduq3-fast-reference2image
+---
+
 # vidu/viduq3-fast_reference2image
 
 输入0-14张参考图片或文本描述，支持参考生图、文生图、图片编辑，主打高速高质与低成本，成本比Pro降低约50%。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/limits
+---
+
 # 配额与限制
 
 平台托管存储的额度与约束，以及连接器的通用限制和可能产生的费用。

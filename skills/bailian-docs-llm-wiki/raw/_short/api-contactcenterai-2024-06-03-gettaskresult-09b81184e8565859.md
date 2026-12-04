@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-contactcenterai-2024-06-03-gettaskresult
+---
+
 # GetTaskResult
 
 通过任务ID获取离线任务对话分析结果。应用调用支持 HTTPS调用来完成客户的响应。

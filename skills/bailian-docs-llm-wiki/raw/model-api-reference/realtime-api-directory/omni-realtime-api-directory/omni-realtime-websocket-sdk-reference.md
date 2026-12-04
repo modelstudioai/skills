@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/omni-realtime-websocket-sdk-reference
+---
+
 # WebSocket SDK
 
 -   [Python](../../../_short/realtime-websocket-python-sdk-qwen-omni-realtime-e50924065f85dda8.md)

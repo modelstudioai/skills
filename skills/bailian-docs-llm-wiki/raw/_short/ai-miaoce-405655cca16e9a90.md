@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/ai-miaoce
+---
+
 # AI妙策
 
 <a id="功能概述"></a>

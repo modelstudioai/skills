@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-web-sdk-api-reference
+---
+
 # HappyOyster Web SDK API参考
 
 HappyOysterEngine 负责配置 Open Platform host 与模型、更新百炼临时 API Key token，并创建 Travel 会话。 Travel 是 createTravel() 返回的会话对象，调用 travel.start() 后才会进入并启动会话。

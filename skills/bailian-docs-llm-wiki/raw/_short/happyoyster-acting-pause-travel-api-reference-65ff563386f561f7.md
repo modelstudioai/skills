@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-acting-pause-travel-api-reference
+---
+
 # HappyOyster-Acting-暂停Travel API参考
 
 请求暂停正在运行的 Acting Travel。暂停后视频生成停止，可通过恢复Travel接口继续。

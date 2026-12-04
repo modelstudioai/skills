@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/document-delete
+---
+
 # 文档删除
 
 本文为您介绍通义数据挖掘文档删除API的语法及示例。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/installation
+---
+
 # 安装与鉴权
 
 安装阿里云百炼 CLI 与 Skills，完成鉴权配置并校验。

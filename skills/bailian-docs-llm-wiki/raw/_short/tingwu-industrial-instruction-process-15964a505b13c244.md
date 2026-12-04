@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-industrial-instruction-process
+---
+
 # 业务流程
 
 本文为您介绍通义听悟-工业生产指令转写 Agent 的业务流程案例。

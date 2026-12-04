@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-tts-realtime-api-reference
+---
+
 # Qwen-TTS-Realtime
 
 -   [客户端事件](qwen-tts-realtime-client-events-3c4f9162971ee712.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/create-baseline-evaluation-task
+---
+
 # 创建基线评测任务
 
 基线评测内置覆盖通用知识、数学、代码、上下文推理、领域专项 5 大类共 13 个文本基线，以及视觉理解模态的 4 个多模态基线，无需自行准备数据集或配置评测维度，快速获得模型基础能力的基准分数。

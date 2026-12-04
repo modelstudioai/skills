@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/table
+---
+
 # 表格连接器
 
 托管 XLSX、XLS 等结构化表格数据，供智能体查询表结构与内容。

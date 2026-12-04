@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-image-generation-finetune-guide
+---
+
 # 微调图像生成模型
 
 当使用万相进行 图像生成 时，若通过 Prompt 优化 仍无法满足对 特定风格、IP形象或画面效果 的定制需求，请使用 模型微调 。

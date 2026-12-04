@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runhotword
+---
+
 # RunHotword - 抽取关键词
 
 基于指定文章抽取关键词。关键词主要是指在特定领域或行业中具有代表性和识别度的专业术语或概念，它们能够精准地描述和概括某一行业内的核心内容、重要人物、关键事件或技术名词。
@@ -55,7 +59,7 @@ POST /miaodu/stream/runHotword HTTP/1.1
 
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
-| WorkspaceId | string | 是 | 阿里云百炼业务空间唯一标识：获取[业务空间 ID（Workspace ID）](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id) | llm-baw8as25ll3wnzjr |
+| WorkspaceId | string | 是 | 阿里云百炼业务空间唯一标识：获取[业务空间 ID（Workspace ID）](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md) | llm-baw8as25ll3wnzjr |
 | SessionId | string | 否 | 会话 ID。 | e32a1a3f-1f7e-41dd-b888-ef1d91b96d1e |
 | DocId | string | 否 | 文档 ID | 84ufBYEeLMZOjRFo84HJ7ySL3Efr55 |
 | Prompt | string | 否 | 提示词 | 提示词 |

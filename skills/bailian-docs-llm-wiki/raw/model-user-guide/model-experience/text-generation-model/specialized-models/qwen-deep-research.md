@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-deep-research
+---
+
 # 深入研究（Qwen-Deep-Research）
 
 自动完成复杂研究课题——规划研究步骤、执行多轮联网搜索与信息整合，最终生成结构化研究报告，无需手动搜索。

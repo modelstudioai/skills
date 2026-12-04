@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/xiyan-gbi-user-guide
+---
+
 # 析言GBI使用指南
 
 析言GBI提供丰富的版本规格选项，您可按需选择。针对产品使用中的常见问题，本文档提供了问题解答及操作指导，您可根据所选版本进行问题自查及效果优化。

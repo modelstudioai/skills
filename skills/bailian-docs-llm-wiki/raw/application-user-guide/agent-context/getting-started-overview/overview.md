@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/overview
+---
+
 # 文档解析概览
 
 了解如何使用 Parse 将复杂文档转换为便于检索、展示和后续处理的结构化结果。

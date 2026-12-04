@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tts-high-concurrency-best-practices
+---
+
 # 语音合成最佳实践
 
 介绍语音合成的文本提交、音频处理、连接与并发资源管理，以及性能评估和问题诊断的最佳实践。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rl-function-development-guide
+---
+
 # 强化学习开发指南
 
 本文介绍如何开发、测试 RL 训练所需的三种函数组件：Rollout（轨迹生成）、Reward（评分）和 Group Reward（批量评分）。

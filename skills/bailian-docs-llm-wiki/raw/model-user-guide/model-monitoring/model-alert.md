@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-alert
+---
+
 # 模型告警
 
 百炼平台提供告警规则、告警模板与告警历史功能，支持基于监控指标配置告警并通知到联系人或联系人组，帮助及时发现调用异常。

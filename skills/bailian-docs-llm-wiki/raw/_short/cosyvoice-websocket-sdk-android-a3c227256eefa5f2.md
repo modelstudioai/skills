@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-android
+---
+
 # CosyVoice Android SDK
 
 <a id="前提条件"></a>

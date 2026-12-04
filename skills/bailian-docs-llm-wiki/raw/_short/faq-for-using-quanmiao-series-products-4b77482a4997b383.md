@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/faq-for-using-quanmiao-series-products
+---
+
 # 常见FAQ
 
 <a id="如何写一个好的prompt"></a>

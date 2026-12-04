@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-contactcenterai-2024-06-03-listvocab
+---
+
 # ListVocab - 获取热词列表
 
 列举指定业务空间下的热词列表信息。

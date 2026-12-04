@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/quickstart
+---
+
 # 快速开始
 
 3 步体验记忆的写入、查看和检索
@@ -275,4 +279,4 @@ asyncio.run(search_memory_example())
 
 
 
-](https://help.aliyun.com/zh/model-studio/memory/search-memory)
+](../../../../application-api-reference/long-term-memory-new/fragments-overview/search-memory.md)

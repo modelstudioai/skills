@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-s2v-detect-api
+---
+
 # 数字人wan2.2-s2v图像检测API参考
 
 数字人wan2.2-s2v-detect 模型，用于检测输入图片是否符合 wan2.2-s2v 模型的输入规范。

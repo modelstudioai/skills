@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-message-websocket-sdk
+---
+
 # SDK 参考
 
 -   [Python](qwen-asr-message-websocket-sdk-python-06f03701cdddda13.md)

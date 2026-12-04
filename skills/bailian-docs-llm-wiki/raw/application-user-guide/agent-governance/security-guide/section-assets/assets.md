@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/security/assets
+---
+
 # Agent 资产
 
 盘点当前业务空间内由百炼纳管的 Agent 及其关联资源，帮助识别安全防护对象，了解 Agent 的潜在攻击面与风险影响范围。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-updatematerialdocument
+---
+
 # UpdateMaterialDocument - 更新素材
 
 更新素材：更新素材库中素材。

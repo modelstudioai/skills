@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-tts-voice-list
+---
+
 # Qwen-TTS音色列表
 
 Qwen-TTS 实时与非实时语音合成的音色列表与试听。

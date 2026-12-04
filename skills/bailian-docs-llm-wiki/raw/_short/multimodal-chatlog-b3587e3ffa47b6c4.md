@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-chatlog
+---
+
 # 对话日志接入
 
 如果您需要保存全量对话日志，需要使用阿里云事件总线能力，操作步骤请查看本文档。

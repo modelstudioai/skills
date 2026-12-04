@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/best-practices-for-applying-video-understanding-and-one-click-film
+---
+
 # 应用视频理解和一键成片的最佳实践
 
 本文介绍如何应用全妙的视频理解和一键成片能力，以实现长视频剪短视频和视频模仿。
@@ -73,7 +77,7 @@
 pip install alibabacloud-tea-openapi-sse==1.0.2 -t .
 ```
 
-1.  代码示例参考如下，需要将[AK、SK](https://help.aliyun.com/zh/model-studio/get-accesskey-appid-and-agentkey)、[workspaceId](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id)替换为实际值，以确保代码正常运行并返回正确的结果。
+1.  代码示例参考如下，需要将[AK、SK](https://help.aliyun.com/zh/model-studio/get-accesskey-appid-and-agentkey)、[workspaceId](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md)替换为实际值，以确保代码正常运行并返回正确的结果。
 
 <a id="code-block-2"></a>
 
@@ -209,7 +213,7 @@ def handler(event, context):
 pip install alibabacloud-tea-openapi -t .
 ```
 
-1.  代码示例参考如下，需要将[AK、SK](https://help.aliyun.com/zh/model-studio/get-accesskey-appid-and-agentkey)、[workspaceId](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id)替换为实际值，以确保代码正常运行并返回正确的结果。
+1.  代码示例参考如下，需要将[AK、SK](https://help.aliyun.com/zh/model-studio/get-accesskey-appid-and-agentkey)、[workspaceId](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md)替换为实际值，以确保代码正常运行并返回正确的结果。
 
 <a id="code-block-4"></a>
 

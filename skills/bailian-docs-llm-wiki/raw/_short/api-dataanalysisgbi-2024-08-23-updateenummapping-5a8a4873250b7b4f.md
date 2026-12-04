@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-updateenummapping
+---
+
 # UpdateEnumMapping - 修改枚举值映射关系
 
 修改当前指定业务空间指定列下的枚举值信息。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/long-context-qwen-long
+---
+
 # 长上下文（Qwen-Long）
 
 处理超长文本文档时，标准大型语言模型会因上下文窗口限制而失败。Qwen-Long 模型提供 1000 万 Token 的上下文长度，通过文件上传和引用机制处理大规模数据。

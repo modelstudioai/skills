@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/docmining-api-overview
+---
+
 # API概览
 
 本产品( 通义数据挖掘 )使用DashScope HTTP接口对外提供服务。调用接口需要先申请API KEY。

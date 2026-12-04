@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/harmonyos-sdk-for-paraformer-real-time-service
+---
+
 # Paraformer HarmonyOS SDK
 
 使用Paraformer实时语音识别HarmonyOS SDK将语音转换为文本。

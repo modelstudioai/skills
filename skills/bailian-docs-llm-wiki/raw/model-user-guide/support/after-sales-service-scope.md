@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/after-sales-service-scope
+---
+
 # 阿里云百炼平台售后服务范围说明
 
 <a id="阿里云百炼平台售后服务范围说明"></a>

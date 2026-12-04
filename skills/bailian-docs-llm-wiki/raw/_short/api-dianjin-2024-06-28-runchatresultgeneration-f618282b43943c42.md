@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-runchatresultgeneration
+---
+
 # RunChatResultGeneration - 对话结果生成
 
 对话结果生成，可选择模型进行对话，支持流式和非流式。

@@ -1,8 +1,12 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/invoke-workflow-application
+---
+
 # 调用工作流应用
 
 本文档主要介绍如何通过 DashScope SDK 或 HTTP API，快速、高效地将阿里云百炼 工作流应用 集成到业务系统中。
 
-> 如需使用 Responses API 调用，请参阅 [Responses API](https://help.aliyun.com/zh/model-studio/openai-responses-api)。
+> 如需使用 Responses API 调用，请参阅 [Responses API](../../../../application-api-reference/flow-agent-api/application-call/openai-responses-api.md)。
 
 > **重要**
 >
@@ -5938,7 +5942,7 @@ func main() {
 
 ## API 参考
 
-应用调用的完整参数列表，请参考[工作流与旧版智能体应用 API应用 DashScope API 参考](https://help.aliyun.com/zh/model-studio/agent-and-workflow-application-api-reference) 。
+应用调用的完整参数列表，请参考[工作流与旧版智能体应用 API应用 DashScope API 参考](../../../../_short/agent-and-workflow-application-api-reference-ab48d043a951dcb2.md) 。
 
 <a id="错误码"></a>
 
@@ -5970,7 +5974,7 @@ func main() {
 | **了解应用构建和使用** | 如果你想了解工作流应用的更多配置信息，如节点说明、工作流的导入导出等，请参见[工作流应用](../workflow-application.md)。 |
 | **了解Prompt 辅助工具** | 关于应用内 Prompt 辅助工具的使用请参阅[Prompt工程](https://help.aliyun.com/zh/model-studio/use-prompt-engineering-to-communicate-with-large-models)。 |
 | **了解文本转语音的方法** | 如需将模型回复的文本信息转成语音，请参见[实时语音合成-CosyVoice /Sambert](https://help.aliyun.com/zh/model-studio/text-to-speech)。 |
-| **了解进阶用法** | 如果您想使用 Responses API 调用应用，请参见[Responses API](https://help.aliyun.com/zh/model-studio/openai-responses-api)。 |
+| **了解进阶用法** | 如果您想使用 Responses API 调用应用，请参见[Responses API](../../../../application-api-reference/flow-agent-api/application-call/openai-responses-api.md)。 |
 
 <a id="常见问题"></a>
 

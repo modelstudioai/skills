@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getappconfig
+---
+
 # GetAppConfig - 获取配置信息
 
 获取app配置。

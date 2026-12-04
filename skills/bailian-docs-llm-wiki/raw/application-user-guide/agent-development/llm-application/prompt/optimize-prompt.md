@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/optimize-prompt
+---
+
 # Prompt自动优化
 
 当手动编写高质量的 Prompt 耗时且需要大量专业知识时，可使用阿里云百炼的 Prompt 自动优化功能。该功能通过大模型对输入的原始 Prompt 进行分析和重写，旨在生成结构更优、指令更清晰、效果更稳定的新版本，从而提升大模型应用的性能和可靠性。

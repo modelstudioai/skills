@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/product-overview-for-amb
+---
+
 # AI妙笔产品概述
 
 <a id="产品介绍"></a>

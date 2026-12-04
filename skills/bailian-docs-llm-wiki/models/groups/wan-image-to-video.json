@@ -475,6 +475,7 @@
         ]
       },
       "description": "wan2.2-animate-move图生动作是一款角色动画生成模型，用户只需上传一张角色照片和一段参考表演视频，即可将视频中的表情和动作迁移到图片角色上，生成高保真的动画视频。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.2",
       "features": [],
       "provider": "wan",
@@ -516,6 +517,12 @@
       "modelAlias": "Wan2.2-Animate-Move",
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-09-19T04:02:30.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-Animate-Move",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan-animate-move-api",
@@ -539,6 +546,7 @@
         ]
       },
       "description": "wan2.2-animate-mix视频换人是一款角色替换的模型产品，上传一张角色照片与一段表演视频，即可将原视频中的角色精准替换为照片中的角色，完整保留原始视频的场景、光照和色调等环境细节。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "collectionTag": "wan2.2",
       "features": [],
       "provider": "wan",
@@ -579,6 +587,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2025-09-19T04:02:28.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-Animate-Mix",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan-animate-mix-api",

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/get-subscription-stats
+---
+
 # 获取订阅席位与额度统计
 
 查询订阅席位与额度统计，包含订阅周期、各类型席位数量、已分配席位数与剩余 Credits。
@@ -101,7 +105,13 @@ max - 尊享席位
 
 本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。
 
-<a id="code-block"></a>
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
 
 ```bash
 curl -X GET "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/subscription/stats" \
@@ -113,13 +123,71 @@ curl -X GET "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/subscription/
     --header "Authorization: ACS3-HMAC-SHA256 Credential=${ALIBABA_CLOUD_ACCESS_KEY_ID},SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=${SIGNATURE}"
 ```
 
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
+
+```python
+import os
+
+from alibabacloud_modelstudio20260210.client import Client
+from alibabacloud_modelstudio20260210 import models
+from alibabacloud_tea_openapi import models as open_api_models
+
+config = open_api_models.Config(
+    access_key_id=os.environ["ALIBABA_CLOUD_ACCESS_KEY_ID"],
+    access_key_secret=os.environ["ALIBABA_CLOUD_ACCESS_KEY_SECRET"],
+    endpoint="modelstudio.cn-beijing.aliyuncs.com",
+)
+client = Client(config)
+
+request = models.GetSubscriptionStatsRequest()
+response = client.get_subscription_stats(request)
+print(response.body)
+```
+
+<a id="fig-code-group-java-tab"></a>
+
+Java
+
+<a id="code-code-group-java"></a>
+
+```java
+import com.aliyun.auth.credentials.Credential;
+import com.aliyun.auth.credentials.provider.StaticCredentialProvider;
+import com.aliyun.sdk.service.modelstudio20260210.AsyncClient;
+import com.aliyun.sdk.service.modelstudio20260210.DefaultAsyncClientBuilder;
+import com.aliyun.sdk.service.modelstudio20260210.models.GetSubscriptionStatsRequest;
+import com.aliyun.sdk.service.modelstudio20260210.models.GetSubscriptionStatsResponse;
+
+public class GetSubscriptionStats {
+    public static void main(String[] args) throws Exception {
+        StaticCredentialProvider provider = StaticCredentialProvider.create(Credential.builder()
+            .accessKeyId(System.getenv("ALIBABA_CLOUD_ACCESS_KEY_ID"))
+            .accessKeySecret(System.getenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET"))
+            .build());
+        AsyncClient client = new DefaultAsyncClientBuilder()
+            .credentialsProvider(provider)
+            .region("cn-beijing")
+            .build();
+
+        GetSubscriptionStatsRequest request = GetSubscriptionStatsRequest.builder().build();
+        GetSubscriptionStatsResponse response = client.getSubscriptionStats(request).get();
+        System.out.println(response.getBody());
+        client.close();
+    }
+}
+```
+
 <a id="返回示例"></a>
 
 <a id="tp1813294040"></a>
 
 ## 返回示例
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {

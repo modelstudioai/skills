@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/mimo
+---
+
 # MiMo-小米
 
 本文档介绍如何在阿里云百炼平台调用小米直供的 MiMo 系列模型推理服务。

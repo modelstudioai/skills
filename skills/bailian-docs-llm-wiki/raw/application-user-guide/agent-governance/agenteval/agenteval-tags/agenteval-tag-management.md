@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/agenteval-tag-management
+---
+
 # 标签管理
 
 存储和管理所有标签数据，支持对观测、评测数据进行标注

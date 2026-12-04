@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/video-to-video-guide
+---
+
 # 万相2.7-参考生视频
 
 万相-参考生视频模型支持 多模态输入 （文本/图像/视频/音频），可将人物或物体作为主角，根据提示词生成自然生动的表演视频。

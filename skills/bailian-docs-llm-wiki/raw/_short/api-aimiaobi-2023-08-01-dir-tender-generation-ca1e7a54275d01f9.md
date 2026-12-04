@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-tender-generation
+---
+
 # 标书生成
 
 -   [AsyncUploadTenderDoc - 招标文档解析](api-aimiaobi-2023-08-01-asyncuploadtenderdoc-c44972bda9d77b18.md)

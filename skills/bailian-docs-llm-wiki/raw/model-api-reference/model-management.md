@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-management
+---
+
 # 模型管理
 
 -   [查询模型列表](model-management/list-models.md)

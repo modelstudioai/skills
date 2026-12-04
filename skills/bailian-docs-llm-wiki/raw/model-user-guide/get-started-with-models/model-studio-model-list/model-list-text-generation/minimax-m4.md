@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/minimax-m4
+---
+
 # MiniMax/MiniMax-M4
 
 MiniMax M4 是 MiniMax 的原生多模态旗舰模型，总参数 2.74 万亿、单 Token 激活 660 亿，支持 100 万 Token 上下文，面向编程、专业知识、芯片设计、金融商业、3D 建模与游戏视频设计、Computer Use 等复杂任务。
@@ -41,9 +45,6 @@ MiniMax M4 是 MiniMax 的原生多模态旗舰模型，总参数 2.74 万亿、
 | --- | --- |
 | 上下文长度 | 1048576 |
 | 最大输入长度 | 1048576 |
-| 最大输出长度 | 262144 |
-
-生成内容长度（含思维链）通过 `max_completion_tokens` 指定，推荐值为 131072（128K），上限为 262144（256K）。传入超过上限的值会返回 400 错误。
 
 <a id="模型价格"></a>
 

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/privacy-notice
+---
+
 # 合规资质与隐私说明
 
 <a id="合规资质"></a>

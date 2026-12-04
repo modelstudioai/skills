@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kling-v3-turbo-video-generation
+---
+
 # kling/kling-v3-turbo-video-generation
 
 极速视频生成，固定音画同出，支持文生视频、图生视频（首帧）及多镜头生成。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/intent-detect-capability
+---
+
 # 意图理解能力
 
 千问的意图理解模型能够在百毫秒级时间内快速、准确地解析用户意图，并选择合适的工具来解决用户的问题。

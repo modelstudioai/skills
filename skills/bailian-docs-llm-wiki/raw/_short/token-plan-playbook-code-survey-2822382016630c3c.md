@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-code-survey
+---
+
 # 代码调研 · 摸清陌生项目架构
 
 两轮法读懂大型仓库：先喂骨架出架构地图，再按点名文件补全文出调用链。

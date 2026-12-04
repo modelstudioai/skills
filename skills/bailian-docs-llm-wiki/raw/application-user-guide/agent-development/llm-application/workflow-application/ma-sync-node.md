@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/ma-sync-node
+---
+
 # MA 同步执行节点
 
 向托管智能体（Managed Agent）提交任务，并同步等待最终执行结果，适用于需要在当前流程内拿到执行结果再继续的场景。
@@ -28,4 +32,4 @@
 ## 相关文档
 
 -   [Managed Agent 概述](../../managed-agents/managed-agents-start-using/managed-agents-introduction.md)：Managed Agent 的创建与管理。
--   [创建 Session](https://help.aliyun.com/zh/model-studio/session-create)：Managed Agent 执行的底层会话机制。
+-   [创建 Session](../../../../application-api-reference/managed-agents-api/session-api/session-create.md)：Managed Agent 执行的底层会话机制。

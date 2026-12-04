@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-pen-article-reviser
+---
+
 # 妙笔-文章审校
 
 -   [SubmitSmartAudit](api-aimiaobi-2023-08-01-submitsmartaudit-1b12b5a3618bb1cf.md)

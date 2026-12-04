@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-cross-border
+---
+
 # 跨境选品 · 识图定价
 
 识图认商品，再算利润、做合规质检，识图与推理串成一条链。

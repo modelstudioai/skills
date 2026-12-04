@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/batch-revoke-seats
+---
+
 # 批量回收席位
 
 批量回收成员层席位
@@ -68,7 +72,13 @@ POST`/tokenplan/subscription/seat-revocations`
 
 本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。
 
-<a id="code-block"></a>
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
 
 ```bash
 curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/subscription/seat-revocations?Items=%5B%7B%22AccountId%22%3A%22acc_123456789%22%7D%5D&Locale=zh-CN" \
@@ -80,13 +90,80 @@ curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/subscription
     --header "Authorization: ACS3-HMAC-SHA256 Credential=${ALIBABA_CLOUD_ACCESS_KEY_ID},SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=${SIGNATURE}"
 ```
 
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
+
+```python
+import os
+
+from alibabacloud_modelstudio20260210.client import Client
+from alibabacloud_modelstudio20260210 import models
+from alibabacloud_tea_openapi import models as open_api_models
+
+config = open_api_models.Config(
+    access_key_id=os.environ["ALIBABA_CLOUD_ACCESS_KEY_ID"],
+    access_key_secret=os.environ["ALIBABA_CLOUD_ACCESS_KEY_SECRET"],
+    endpoint="modelstudio.cn-beijing.aliyuncs.com",
+)
+client = Client(config)
+
+request = models.BatchRevokeSeatsRequest(
+    items=[models.BatchRevokeSeatsRequestItems(account_id="acc_123456789")],
+    locale="zh-CN",
+)
+response = client.batch_revoke_seats(request)
+print(response.body)
+```
+
+<a id="fig-code-group-java-tab"></a>
+
+Java
+
+<a id="code-code-group-java"></a>
+
+```java
+import java.util.Arrays;
+
+import com.aliyun.auth.credentials.Credential;
+import com.aliyun.auth.credentials.provider.StaticCredentialProvider;
+import com.aliyun.sdk.service.modelstudio20260210.AsyncClient;
+import com.aliyun.sdk.service.modelstudio20260210.DefaultAsyncClientBuilder;
+import com.aliyun.sdk.service.modelstudio20260210.models.BatchRevokeSeatsRequest;
+import com.aliyun.sdk.service.modelstudio20260210.models.BatchRevokeSeatsResponse;
+import com.aliyun.sdk.service.modelstudio20260210.models.BatchRevokeSeatsRequest.Items;
+
+public class BatchRevokeSeats {
+    public static void main(String[] args) throws Exception {
+        StaticCredentialProvider provider = StaticCredentialProvider.create(Credential.builder()
+            .accessKeyId(System.getenv("ALIBABA_CLOUD_ACCESS_KEY_ID"))
+            .accessKeySecret(System.getenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET"))
+            .build());
+        AsyncClient client = new DefaultAsyncClientBuilder()
+            .credentialsProvider(provider)
+            .region("cn-beijing")
+            .build();
+
+        BatchRevokeSeatsRequest request = BatchRevokeSeatsRequest.builder()
+            .items(Arrays.asList(BatchRevokeSeatsRequest.Items.builder().accountId("acc_123456789").build()))
+            .locale("zh-CN")
+            .build();
+        BatchRevokeSeatsResponse response = client.batchRevokeSeats(request).get();
+        System.out.println(response.getBody());
+        client.close();
+    }
+}
+```
+
 <a id="返回示例"></a>
 
 <a id="tp9e18149c2a"></a>
 
 ## 返回示例
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {

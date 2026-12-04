@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-api-authentication
+---
+
 # 认证
 
 Token Plan API 的 AccessKey 认证、签名方式和 RAM 权限。

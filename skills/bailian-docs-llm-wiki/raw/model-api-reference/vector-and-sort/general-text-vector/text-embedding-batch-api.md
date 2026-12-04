@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/text-embedding-batch-api
+---
+
 # 批处理接口API详情
 
 <a id="模型概览"></a>

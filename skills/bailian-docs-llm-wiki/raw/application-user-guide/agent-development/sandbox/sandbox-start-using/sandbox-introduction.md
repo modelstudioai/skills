@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/sandbox-introduction
+---
+
 # 概述
 
 Harness Agent 是阿里云百炼提供的云端安全沙箱，为 AI 智能体提供隔离的代码执行、浏览器操作与文件处理环境，兼容 E2B SDK/API 协议接入。
@@ -54,7 +58,7 @@ Harness Agent 为 AI 智能体提供云端隔离运行环境。每个实例拥�
 
 -   **控制台**：在[快速开始](sandbox-quick-start.md)页创建模版并生成 API Key，几分钟内完成从创建到调用。
 -   **E2B SDK**：使用 E2B 官方 SDK，配合阿里云百炼沙箱接入地址与 API Key 调用，详见 [实例管理与使用](../sandbox-sdk.md)。
--   **API**：通过兼容 E2B 协议的 REST API 管理实例与基础模版，详见 [Sandbox API](https://help.aliyun.com/zh/model-studio/sandbox-api-overview)。
+-   **API**：通过兼容 E2B 协议的 REST API 管理实例与基础模版，详见 [Sandbox API](../../../../application-api-reference/sandbox-api/sandbox-api-overview.md)。
 
 <a id="相关产品-高代码应用"></a>
 

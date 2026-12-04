@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/decision-model-tuning-guide
+---
+
 # 决策模型微调最佳实践
 
 百炼决策模型微调最佳实践——微调、部署与部署后调用全流程

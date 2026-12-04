@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-anytrans-2025-07-07-termquery
+---
+
 # TermQuery - 术语库查询
 
 通义多模态翻译术语库查询

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/base-url
+---
+
 # Base URL总览
 
 Base URL 是模型 API 的调用地址。Base URL必须与同一计费方案的 API Key 配套使用，否则会报错 401。各地域的 API Key 相互独立、不能跨地域使用。

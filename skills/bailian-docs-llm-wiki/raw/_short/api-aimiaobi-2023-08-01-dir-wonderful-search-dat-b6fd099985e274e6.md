@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-search-data-source
+---
+
 # 妙搜-数据源
 
 -   [CreateDataset](api-aimiaobi-2023-08-01-createdataset-1f6c6af171e2174b.md)

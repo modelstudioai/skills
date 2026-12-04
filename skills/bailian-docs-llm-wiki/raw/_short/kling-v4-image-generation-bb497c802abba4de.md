@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kling-v4-image-generation
+---
+
 # kling/kling-v4-image-generation
 
 支持文本生成图像、参考图生成图像、组图生成和官方多图主体参考。

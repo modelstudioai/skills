@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/web-search-agent-api-overview
+---
+
 # API概览
 
 千问联网检索 Agent对外服务接口目录。所有接口使用 DashScope HTTP 协议对外提供服务。

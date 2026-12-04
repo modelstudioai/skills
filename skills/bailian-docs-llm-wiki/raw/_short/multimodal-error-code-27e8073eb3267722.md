@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-error-code
+---
+
 # 多模态交互套件-错误码
 
 本文介绍使用阿里云百炼多模态交互套件可能出现的错误信息及解决方案。

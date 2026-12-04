@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/glm-5-4-by-zhipu
+---
+
 # ZHIPU/GLM-5.4
 
 智谱原厂直供，最新旗舰模型。GLM-5.4 是智谱首款采用 Loop Transformer 架构的旗舰模型，新增视觉理解能力，并将编程拓展到视频制作、游戏开发、3D 建模和机械设计（泛 Coding），支持 1M 上下文与 128K 输出。

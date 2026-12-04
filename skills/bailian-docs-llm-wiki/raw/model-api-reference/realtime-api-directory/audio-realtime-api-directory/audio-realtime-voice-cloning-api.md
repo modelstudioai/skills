@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/audio-realtime-voice-cloning-api
+---
+
 # Qwen-Audio-Realtime 音色配置
 
 创建复刻音色后，在 Qwen-Audio-Realtime 会话中使用音色，并查阅对应 HTTP API。

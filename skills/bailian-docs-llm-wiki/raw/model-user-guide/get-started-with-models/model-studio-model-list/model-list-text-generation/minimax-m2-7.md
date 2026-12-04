@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/minimax-m2-7
+---
+
 # MiniMax/MiniMax-M2.7
 
 M2.7 能够自行构建复杂 Agent Harness，并基于 Agent Teams、复杂 Skills、Tool Search tool 等能力，完成高度复杂的生产力任务。

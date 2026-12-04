@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-system-configuration-intervention-configuration
+---
+
 # 系统配置-干预配置
 
 -   [ListInterveneCnt - 获得所有干预项的数量](api-aimiaobi-2023-08-01-listintervenecnt-2d93b76026d1ed5f.md)

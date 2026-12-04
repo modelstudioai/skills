@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listintervenecnt
+---
+
 # ListInterveneCnt - 获得所有干预项的数量
 
 获得干预项目数量列表。

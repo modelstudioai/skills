@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/non-realtime-speech-recognition-user-guide
+---
+
 # 非实时语音识别
 
 了解非实时语音识别的模型特性、音频文件调用方式和识别效果优化方法。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-compression-api
+---
+
 # 模型压缩
 
 通过量化等方式压缩模型，降低推理成本。

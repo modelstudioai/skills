@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-edu-solver
+---
+
 # 交互式教育解题 · 一题变讲解网页
 
 一道题变成分步讲解 + 可拖动验证的单文件交互网页。

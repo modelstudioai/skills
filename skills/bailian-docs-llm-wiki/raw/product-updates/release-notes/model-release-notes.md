@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-release-notes
+---
+
 # 模型平台功能更新
 
 > 关于 Agent 的功能动态，请参见[Agent 平台功能更新](application-release-notes.md)。
@@ -298,7 +302,7 @@ API 参考新增模型导入目录, 涵盖导入任务与自定义模型对象�
 
 #### 新增生成临时 API Key 文档
 
-新增生成临时 API Key 文档，在不可信环境下避免永久 API Key 泄露， [了解详情](https://help.aliyun.com/zh/model-studio/application-obtain-temporary-authentication-token)
+新增生成临时 API Key 文档，在不可信环境下避免永久 API Key 泄露， [了解详情](../../application-api-reference/more/application-obtain-temporary-authentication-token.md)
 
 <a id="release-2026-06-01"></a>
 
@@ -312,7 +316,7 @@ Responses API
 
 #### Responses API 新增异步调用
 
-Responses API 新增异步调用模式，通过 background=true 提交长耗时任务并轮询结果， [了解详情](https://help.aliyun.com/zh/model-studio/asynchronous-call-api-reference#7226dca8fe4ld)
+Responses API 新增异步调用模式，通过 background=true 提交长耗时任务并轮询结果， [了解详情](../../application-api-reference/flow-agent-api/application-call/openai-responses-api/asynchronous-call-api-reference.md#7226dca8fe4ld)
 
 <a id="release-2026-05-31"></a>
 

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/web-search-agent-api
+---
+
 # API参考
 
 -   [API概览](../../../../_short/web-search-agent-api-overview-4402c32ee9e36409.md)

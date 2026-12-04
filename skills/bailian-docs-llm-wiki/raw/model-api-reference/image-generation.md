@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/image-generation
+---
+
 # 图像生成
 
 -   [千问](image-generation/qwen-image-api-reference.md)

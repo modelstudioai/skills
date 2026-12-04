@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/prompt-custom-template
+---
+
 # 自定义Prompt模板
 
 从零开始构建高质量的Prompt不仅耗时，且难以保证输出效果的一致性。阿里云百炼的自定义Prompt模板功能，通过创建结构化、可复用的模板，高效地设计、管理和优化提示词，并确保模型输出的稳定性和高质量。

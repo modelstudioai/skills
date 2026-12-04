@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/add-an-ai-assistant-to-your-work-wechat
+---
+
 # 在企业微信中集成一个 AI 助手
 
 在阿里云上，您无需任何编码，即可为您的组织在企业微信上集成一个有大模型能力加成的 AI 助手。这个助手可以全天候（7x24）响应用户咨询，还能解答私域问题，成为您企业的专属助手，提升用户体验，增强业务竞争力。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/loop-node
+---
+
 # 循环节点
 
 循环节点用于重复执行一系列任务，通过循环体子画布编排循环逻辑，支持数组循环和指定次数循环两种模式。

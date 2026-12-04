@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tripo-image-to-splat-api-reference
+---
+
 # Tripo-图片生成Gaussian Splat
 
 根据单张图片生成3D Gaussian Splat文件（.splat格式）。Gaussian Splatting是一种新型3D表示方式，适用于高质量实时渲染与真实感场景重建，生成的.splat文件可使用主流Gaussian Splat查看器和渲染器加载。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-ai-coding-feature
+---
+
 # AI Coding · 给现有系统加功能
 
 一句话描述需求，AI 读入现有代码增量加功能不动老逻辑。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/omni-modal
+---
+
 # 全模态
 
 -   [全模态概述](omni-modal/omni.md)

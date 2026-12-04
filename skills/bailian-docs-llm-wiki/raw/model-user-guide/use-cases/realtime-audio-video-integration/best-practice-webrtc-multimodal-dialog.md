@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/best-practice-webrtc-multimodal-dialog
+---
+
 # 通过WebRTC使用多模态交互套件实现实时通话
 
 本文档说明如何在浏览器端通过 WebRTC + JavaScript 接入通义多模态交互套件（multimodal-dialog），实现与多模态 AI 应用的实时音视频交互。

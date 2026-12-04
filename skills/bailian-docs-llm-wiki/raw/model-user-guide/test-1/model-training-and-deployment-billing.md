@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-training-and-deployment-billing
+---
+
 # 模型训练与部署计费
 
 本文介绍阿里云百炼平台的模型训练、模型部署的计费规则及价格。
@@ -22,6 +26,14 @@
 
 <a id="sec-tabs"></a>
 
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
+
+<a id="sec-tabs-2"></a>
+
 <a id="千问vl"></a>
 
 <a id="千问vl-h4"></a>
@@ -37,6 +49,27 @@
 #### 千问
 
 <table><thead><tr><th><p><strong>模型服务</strong></p></th><th><p><strong>模型代码</strong></p></th><th><p><strong>价格</strong></p></th></tr></thead><tbody><tr><td><p>Qwen3.8-27B</p></td><td><p>qwen3.8-27b</p></td><td><p>¥0.05/千Token</p></td></tr><tr><td colspan="3"></td></tr><tr><td><p>Qwen3.7-Plus-2026-05-26</p></td><td><p>qwen3.7-plus-2026-05-26</p></td><td><p>¥0.35/千Token</p></td></tr><tr><td colspan="3"></td></tr><tr><td><p>Qwen3.6-27B</p></td><td><p>qwen3.6-27b</p></td><td><p>¥0.05/千Token</p></td></tr><tr><td><p>Qwen3.6-Flash-2026-04-16</p></td><td><p>qwen3.6-flash-2026-04-16</p></td><td><p>¥0.05/千Token</p></td></tr><tr><td><p>Qwen3.6-Plus-2026-04-02</p></td><td><p>qwen3.6-plus-2026-04-02</p></td><td><p>¥0.3/千Token</p></td></tr><tr><td colspan="3"></td></tr><tr><td><p>Qwen3.5-27B</p></td><td><p>qwen3.5-27b</p></td><td><p>¥0.05/千Token</p></td></tr><tr><td><p>Qwen3.5-9B</p></td><td><p>qwen3.5-9b</p></td><td><p>¥0.02/千Token</p></td></tr><tr><td><p>Qwen3.5-4B</p></td><td><p>qwen3.5-4b</p></td><td><p>¥0.015/千Token</p></td></tr><tr><td><p>Qwen3.5-Flash-2026-02-23</p></td><td><p>qwen3.5-flash-2026-02-23</p></td><td><p>¥0.05/千Token</p></td></tr><tr><td><p>Qwen3.5-Plus-2026-02-15</p></td><td><p>qwen3.5-plus-2026-02-15</p></td><td><p>¥0.3/千Token</p></td></tr><tr><td colspan="3"></td></tr><tr><td><p>Qwen3-32B</p></td><td><p>qwen3-32b</p></td><td><p>¥0.04/千Token</p></td></tr><tr><td><p>Qwen3-30B-A3B-Instruct-2507</p></td><td><p>qwen3-30b-a3b-instruct-2507</p></td><td><p>¥0.03/千Token</p></td></tr><tr><td><p>Qwen3-14B</p></td><td><p>qwen3-14b</p></td><td><p>¥0.03/千Token</p></td></tr><tr><td><p>Qwen3-8B</p></td><td><p>qwen3-8b</p></td><td><p>¥0.006/千Token</p></td></tr><tr><td><p>Qwen3-4B-Instruct-2507</p></td><td><p>qwen3-4b-instruct-2507</p></td><td><p>¥0.006/千Token</p></td></tr><tr><td><p>Qwen3-1.7B</p></td><td><p>qwen3-1.7b</p></td><td><p>¥0.0045/千Token</p></td></tr><tr><td><p>Qwen3-0.6B</p></td><td><p>qwen3-0.6b</p></td><td><p>¥0.003/千Token</p></td></tr><tr><td colspan="3"></td></tr><tr><td><p>Qwen2.5-72B-Instruct</p></td><td><p>qwen2.5-72b-instruct</p></td><td><p>¥0.15/千Token</p></td></tr><tr><td><p>Qwen2.5-32B-Instruct</p></td><td><p>qwen2.5-32b-instruct</p></td><td><p>¥0.03/千Token</p></td></tr><tr><td><p>Qwen2.5-14B-Instruct</p></td><td><p>qwen2.5-14b-instruct</p></td><td><p>¥0.03/千Token</p></td></tr><tr><td><p>Qwen2.5-7B-Instruct</p></td><td><p>qwen2.5-7b-instruct</p></td><td><p>¥0.006/千Token</p></td></tr><tr><td colspan="3"></td></tr><tr><td><p>千问-Plus-Character-2025-11-06</p></td><td><p>qwen-plus-character-2025-11-06</p></td><td><p>¥0.15/千Token</p></td></tr></tbody></table>
+
+<a id="新加坡"></a>
+
+<a id="新加坡-h4"></a>
+
+#### 新加坡
+
+<a id="sec-tabs-3"></a>
+
+<a id="千问-2"></a>
+
+<a id="千问-2-h4"></a>
+
+#### 千问
+
+| 模型服务 | 模型代码 | 价格 |
+| --- | --- | --- |
+| Qwen3.8-27B | qwen3.8-27b | ¥0.05/千Token |
+| Qwen3.6-27B | qwen3.6-27b | ¥0.05/千Token |
+| Qwen3.5-27B | qwen3.5-27b | ¥0.05/千Token |
+| Qwen3-14B | qwen3-14b | ¥0.03/千Token |
 
 <a id="图像生成模型-万相"></a>
 
@@ -76,6 +109,10 @@
 | --- | --- | --- |
 | 万相-图像生成 | wan2.7-image-pro | 0.08元 |
 | 万相-图像生成 | wan2.7-image | 0.08元 |
+
+> **说明**
+>
+> 万相图像生成模型的调优目前仅支持华北2（北京）地域。
 
 <a id="accordion-计费示例"></a>
 
@@ -122,6 +159,10 @@
 | 千问-图像生成 | qwen-image-2.0-pro | 0.02元 |
 | 千问-图像生成 | qwen-image-2.1-turbo | 0.02元 |
 | 千问-图像生成 | qwen-image-2.1-pro | 0.02元 |
+
+> **说明**
+>
+> 上表价格同样适用于新加坡地域；新加坡地域目前支持 Qwen-Image-2.0 与 Qwen-Image-2.0-Pro 的微调。
 
 <a id="accordion-计费示例-2"></a>
 
@@ -187,6 +228,10 @@
     -   wan2.2模型：`计费时长=min(5, 四舍五入后的时长)`，即单条视频最多按 5 秒计算。
 
 <table><thead><tr><th><p><strong>模型服务</strong></p></th><th><p><strong>模型名称</strong></p></th><th><p><strong>训练价格（每千Token）</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>万相-图生视频-基于首帧</p></td><td><p>wan2.7-i2v</p></td><td><p>2元</p></td></tr><tr><td><p>wan2.2-i2v-flash</p></td><td><p>0.06元</p></td></tr><tr><td><p>wan2.5-i2v-preview</p></td><td><p>0.32元</p></td></tr><tr><td rowspan="2"><p>图生视频-基于首尾帧</p></td><td><p>wan2.7-i2v</p></td><td><p>2元</p></td></tr><tr><td><p>wan2.2-kf2v-flash</p></td><td><p>0.06元</p></td></tr></tbody></table>
+
+> **说明**
+>
+> 新加坡地域目前仅支持 wan2.7-i2v 的视频生成模型微调，训练单价与上表一致。
 
 <a id="accordion-计费示例-3"></a>
 
@@ -255,7 +300,7 @@
 
 ### 文本生成模型-千问
 
-<a id="sec-tabs-2"></a>
+<a id="sec-tabs-4"></a>
 
 <a id="按使用时长计费-吞吐预留-高速模式"></a>
 
@@ -283,15 +328,15 @@
 >
 > 吞吐预留支持长输入阶梯容量系数和缓存折扣，详见[吞吐预留计费](tpm-reservation-billing.md#tpm-billing-conversion-h2)。
 
-<a id="sec-tabs-3"></a>
+<a id="sec-tabs-5"></a>
 
-<a id="华北2-北京"></a>
+<a id="华北2-北京-2"></a>
 
-<a id="华北2-北京-h4"></a>
+<a id="华北2-北京-2-h4"></a>
 
 #### 华北2（北京）
 
-<a id="sec-tabs-4"></a>
+<a id="sec-tabs-6"></a>
 
 <a id="sec-tab-千问"></a>
 
@@ -334,13 +379,13 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | GLM-5.2 | glm-5.2 | 1M | ¥28.8 | ¥10.08 | ¥345.6 | ¥120.96 |
 
-<a id="新加坡"></a>
+<a id="新加坡-2"></a>
 
-<a id="新加坡-h4"></a>
+<a id="新加坡-2-h4"></a>
 
 #### 新加坡
 
-<a id="sec-tabs-5"></a>
+<a id="sec-tabs-7"></a>
 
 <a id="sec-tab-千问-2"></a>
 
@@ -380,7 +425,7 @@
 
 -   预付费订单支持提前退订，已使用部分按 1.2 倍系数结算退费。详见[降配退款规则说明](https://help.aliyun.com/zh/user-center/description-of-downgrade-refund-rules)。
 
-<a id="sec-tabs-6"></a>
+<a id="sec-tabs-8"></a>
 
 <a id="华北-北京2"></a>
 
@@ -402,7 +447,7 @@
 
 -   仅当对下列基础模型完成 SFT 高效训练（即 LoRA 高效微调，API 部署时 plan 取值为 lora）并得到自定义模型后，才支持按模型 Token 使用量计费。
 
-<a id="sec-tabs-7"></a>
+<a id="sec-tabs-9"></a>
 
 <a id="北京"></a>
 
@@ -412,9 +457,9 @@
 
 <table><thead><tr><th><p><strong>基础模型</strong></p></th><th><p><strong>模型代码</strong></p></th><th><p><strong>输入</strong></p><p><strong>元/百万Token</strong></p></th><th><p><strong>输出</strong></p><p><strong>元/百万Token</strong></p></th></tr></thead><tbody><tr><td><p>Qwen3.5-27B</p></td><td><p>qwen3.5-27b</p></td><td><p>&lt;128K ¥0.6</p><p>128K-256K ¥1.8</p></td><td><p>&lt;128K ¥4.8</p><p>128K-256K ¥14.4</p></td></tr><tr><td colspan="4"></td></tr><tr><td><p>Qwen3-32B</p></td><td><p>qwen3-32b</p></td><td><p>非思考模式：¥2</p><p>思考模式：¥2</p></td><td><p>非思考模式：¥8</p><p>思考模式：¥20</p></td></tr><tr><td><p>Qwen3-14B</p></td><td><p>qwen3-14b</p></td><td><p>非思考模式：¥1</p><p>思考模式：¥1</p></td><td><p>非思考模式：¥4</p><p>思考模式：¥10</p></td></tr><tr><td><p>Qwen3-8B</p></td><td><p>qwen3-8b</p></td><td><p>非思考模式：¥0.5</p><p>思考模式：¥0.5</p></td><td><p>非思考模式：¥2</p><p>思考模式：¥5</p></td></tr><tr><td colspan="4"></td></tr><tr><td><p>Qwen3-VL-8B-Instruct</p></td><td><p>qwen3-vl-8b-instruct</p></td><td><p>¥0.5</p></td><td><p>¥2</p></td></tr><tr><td colspan="4"></td></tr><tr><td><p>Qwen3-4B-Instruct-2507</p></td><td><p>qwen3-4b-instruct-2507</p></td><td><p>非思考模式：¥0.3</p><p>思考模式：¥0.3</p></td><td><p>非思考模式：¥1.2</p><p>思考模式：¥3</p></td></tr><tr><td colspan="4"></td></tr><tr><td><p>Qwen2.5-开源版-72B</p></td><td><p>qwen2.5-72b-instruct</p></td><td><p>¥4</p></td><td><p>¥12</p></td></tr><tr><td colspan="4"></td></tr><tr><td><p>Qwen2.5-VL-72B</p></td><td><p>qwen2.5-vl-72b-instruct</p></td><td><p>¥16</p></td><td><p>¥48</p></td></tr><tr><td colspan="4"></td></tr><tr><td><p>Qwen2.5-开源版-32B</p></td><td><p>qwen2.5-32b-instruct</p></td><td><p>¥2</p></td><td><p>¥6</p></td></tr><tr><td><p>Qwen2.5-开源版-14B</p></td><td><p>qwen2.5-14b-instruct</p></td><td><p>¥1</p></td><td><p>¥3</p></td></tr><tr><td><p>Qwen2.5-开源版-7B</p></td><td><p>qwen2.5-7b-instruct</p></td><td><p>¥0.5</p></td><td><p>¥1</p></td></tr><tr><td colspan="4"></td></tr><tr><td><p>Qwen2.5-VL-7B</p></td><td><p>qwen2.5-vl-7b-instruct</p></td><td><p>¥2</p></td><td><p>¥5</p></td></tr></tbody></table>
 
-<a id="新加坡-2"></a>
+<a id="新加坡-3"></a>
 
-<a id="新加坡-2-h4"></a>
+<a id="新加坡-3-h4"></a>
 
 #### 新加坡
 
@@ -436,7 +481,7 @@
 >
 > 模型单元-后付费方式的算力资源先买到先得。如购买不成功会全额退款。
 
-<a id="sec-tabs-8"></a>
+<a id="sec-tabs-10"></a>
 
 <a id="文本生成"></a>
 
@@ -444,11 +489,11 @@
 
 #### 文本生成
 
-<a id="sec-tabs-9"></a>
+<a id="sec-tabs-11"></a>
 
-<a id="千问-2"></a>
+<a id="千问-3"></a>
 
-<a id="千问-2-h4"></a>
+<a id="千问-3-h4"></a>
 
 #### 千问
 
@@ -498,7 +543,7 @@
 
 #### 多模态
 
-<a id="sec-tabs-10"></a>
+<a id="sec-tabs-12"></a>
 
 <a id="千问vl-2"></a>
 
@@ -557,12 +602,7 @@
 
 经过SFT-LoRA高效微调的千问图像生成模型，部署免费，调用按微调的基础模型的标准调用价格计费。模型训练和部署流程请参见[图像生成模型调优](../model-training/fine-tuning/wan-image-generation-finetune-guide.md)。
 
-| 模型名称 | Lora部署调用价格 |
-| --- | --- |
-| qwen-image-2.0 | 0.20元/张 |
-| qwen-image-2.0-pro | 0.50元/张 |
-| qwen-image-2.1-turbo | 0.10元/张 |
-| qwen-image-2.1-pro | 0.25元/张 |
+千问图像生成模型的调用按所在地域的基础模型标准调用价格计费，具体价格请参见[模型价格](model-pricing.md)。
 
 <a id="视频生成模型-万相-2"></a>
 

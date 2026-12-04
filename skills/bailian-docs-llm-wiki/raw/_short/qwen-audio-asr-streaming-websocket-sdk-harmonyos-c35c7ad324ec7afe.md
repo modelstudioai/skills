@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-websocket-sdk-harmonyos
+---
+
 # Qwen-Audio-ASR-Streaming HarmonyOS SDK
 
 其他模型 — [Qwen-Audio-ASR-Message HarmonyOS SDK](qwen-asr-message-websocket-sdk-harmonyos-98cb0f5731fef1cb.md) · [Fun-ASR-Realtime HarmonyOS SDK](fun-asr-realtime-websocket-sdk-harmonyos-4bd03211debbdd3f.md)

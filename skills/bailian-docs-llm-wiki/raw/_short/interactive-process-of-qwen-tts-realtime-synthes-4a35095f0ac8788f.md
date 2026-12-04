@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/interactive-process-of-qwen-tts-realtime-synthesis
+---
+
 # WebSocket 接入指南
 
 本文介绍通过 WebSocket 连接访问 Qwen-TTS-Realtime 实时语音合成服务的接口地址、请求头和交互流程。

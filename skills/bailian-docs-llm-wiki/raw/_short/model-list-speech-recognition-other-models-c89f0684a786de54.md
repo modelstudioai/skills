@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-list-speech-recognition-other-models
+---
+
 # 其他模型
 
 -   [qwen3-asr-flash](qwen3-asr-flash-cfc07bdba152ea29.md)

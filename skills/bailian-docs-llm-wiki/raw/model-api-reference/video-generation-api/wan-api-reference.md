@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-api-reference
+---
+
 # 万相
 
 -   [万相3.0-视频生成](wan-api-reference/wan3-video-generation-api-reference.md)

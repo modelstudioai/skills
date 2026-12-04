@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vocabulary-http-api
+---
+
 # 定制热词 HTTP API
 
 通过HTTP API管理定制热词列表，包括创建、查询、更新和删除热词列表。

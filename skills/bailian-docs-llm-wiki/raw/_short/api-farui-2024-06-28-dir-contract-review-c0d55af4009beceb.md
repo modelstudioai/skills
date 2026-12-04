@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-farui-2024-06-28-dir-contract-review
+---
+
 # 合同审查
 
 -   [CreateTextFile - 上传合同审查文件](api-farui-2024-06-28-createtextfile-a9c9a2221dac788c.md)

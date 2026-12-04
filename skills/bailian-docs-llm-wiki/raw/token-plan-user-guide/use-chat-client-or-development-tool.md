@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/use-chat-client-or-development-tool
+---
+
 # 接入AI工具
 
 把 Token Plan 接入主流 AI 编程和智能体工具，包括通用 Base URL 和 API Key 配置。

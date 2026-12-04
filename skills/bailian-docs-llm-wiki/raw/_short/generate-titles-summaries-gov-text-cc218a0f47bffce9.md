@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/generate-titles-summaries-gov-text
+---
+
 # 用已有文章，生成标题摘要等
 
 |  |  |

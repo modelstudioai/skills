@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/platform-management
+---
+
 # 平台管理与工具
 
 -   [用量与配额](platform-management/usage-quota.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-home-hazard
+---
+
 # 居家安全 · 拍张照排查隐患
 
 给家里拍张照交给视觉理解模型，连空间关系一起看，三段式排查隐患。

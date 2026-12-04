@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-image-generation-api-reference
+---
+
 # 万相-图像生成与编辑2.6 API参考
 
 万相图像生成模型支持 图像编辑 、 图文混排输出 ，满足多样化生成与集成需求。

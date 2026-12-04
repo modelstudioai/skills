@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-createdialoganalysistask
+---
+
 # CreateDialogAnalysisTask - 创建会话分析任务
 
 创建会话分析任务，创建成功后可根据会话ID使用GetDialogAnalysisResult查询结果

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/appflow-node
+---
+
 # AppFlow节点
 
 AppFlow 节点用于在工作流中调用阿里云 AppFlow 服务，通过配置连接流，将外部系统的操作能力集成到工作流中。适用于需要实现跨系统数据流转、触发外部业务操作等场景。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-message-websocket-sdk-java
+---
+
 # Qwen-Audio-ASR-Message Java SDK
 
 使用 DashScope Java SDK 识别本地音频文件或麦克风输入。本文覆盖 Qwen-Audio-ASR-Streaming、Qwen-Audio-ASR-Message 和 Fun-ASR-Realtime。

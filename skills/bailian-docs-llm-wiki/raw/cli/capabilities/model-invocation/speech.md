@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/speech
+---
+
 # 语音合成与识别
 
 阿里云百炼 CLI 语音合成（TTS）、语音识别（ASR）与热词词汇表管理的命令速查。

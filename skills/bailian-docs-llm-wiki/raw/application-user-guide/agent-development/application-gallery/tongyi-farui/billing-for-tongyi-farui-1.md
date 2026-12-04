@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/billing-for-tongyi-farui-1
+---
+
 # 通义法睿计费说明
 
 <a id="通义法睿预付费"></a>

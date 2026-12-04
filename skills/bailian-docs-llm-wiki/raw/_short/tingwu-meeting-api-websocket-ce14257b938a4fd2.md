@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-meeting-api-websocket
+---
+
 # 会议纪要实时音频转写交互协议（WebSocket）
 
 本文介绍通过WebSocket进行会议纪要实时转写的方法。

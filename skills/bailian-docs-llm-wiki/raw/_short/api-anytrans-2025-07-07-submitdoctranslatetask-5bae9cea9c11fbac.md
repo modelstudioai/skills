@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-anytrans-2025-07-07-submitdoctranslatetask
+---
+
 # SubmitDocTranslateTask - 文档翻译任务提交
 
 通义多模态翻译提交文档翻译任务。

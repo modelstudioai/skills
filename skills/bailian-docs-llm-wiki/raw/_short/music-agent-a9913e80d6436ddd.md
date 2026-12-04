@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/music-agent
+---
+
 # 接入音乐电台Agent
 
 本文档介绍了音乐电台Agent的功能说明以及通过SDK接入的方法。

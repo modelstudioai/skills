@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-doc-turbo
+---
+
 # qwen-doc-turbo
 
 快速对文档进行精准信息抽取，打标分类，内容审核及摘要总结。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/web-search
+---
+
 # 联网搜索
 
 阿里云百炼 CLI 联网搜索命令速查。

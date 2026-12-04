@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/openclaw
+---
+
 # OpenClaw
 
 在 OpenClaw 中使用阿里云百炼模型。
@@ -365,6 +369,23 @@
                 }
               },
               {
+                "id": "glm-5.4",
+                "name": "glm-5.4",
+                "reasoning": true,
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "contextWindow": 1048576,
+                "maxTokens": 131072,
+                "cost": {
+                  "input": 0,
+                  "output": 0,
+                  "cacheRead": 0,
+                  "cacheWrite": 0
+                }
+              },
+              {
                 "id": "glm-5.3",
                 "name": "glm-5.3",
                 "reasoning": true,
@@ -696,6 +717,23 @@
                 ],
                 "contextWindow": 262144,
                 "maxTokens": 98304,
+                "cost": {
+                  "input": 0,
+                  "output": 0,
+                  "cacheRead": 0,
+                  "cacheWrite": 0
+                }
+              },
+              {
+                "id": "glm-5.4",
+                "name": "glm-5.4",
+                "reasoning": true,
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "contextWindow": 1048576,
+                "maxTokens": 131072,
                 "cost": {
                   "input": 0,
                   "output": 0,

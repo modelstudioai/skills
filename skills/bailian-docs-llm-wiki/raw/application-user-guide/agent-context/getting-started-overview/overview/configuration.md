@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/configuration
+---
+
 # 配置文档解析
 
 为 Parse 任务配置解析范围和输出形式。

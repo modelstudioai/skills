@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/realtime-sdk-download
+---
+
 # SDK 下载
 
 本文介绍如何集成各平台的 AOQ SDK 和 AOQ Web SDK，并提供下载链接和版本更新说明。

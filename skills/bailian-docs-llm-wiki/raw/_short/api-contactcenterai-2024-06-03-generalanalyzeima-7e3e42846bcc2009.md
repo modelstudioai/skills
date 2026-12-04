@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-contactcenterai-2024-06-03-generalanalyzeimage
+---
+
 # GeneralAnalyzeImage - 通用图片分析
 
 通用图片分析。

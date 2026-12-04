@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/voice-cloning-user-guide
+---
+
 # 音色复刻
 
 根据音频样本创建自定义音色，用于语音合成或实时语音对话。

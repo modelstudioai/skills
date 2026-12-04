@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/zcode-tool-guide
+---
+
 # ZCode
 
 在 ZCode 中使用阿里云百炼模型。

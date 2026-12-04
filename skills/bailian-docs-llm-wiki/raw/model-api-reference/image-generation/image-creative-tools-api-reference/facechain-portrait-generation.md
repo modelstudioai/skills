@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/facechain-portrait-generation
+---
+
 # 人物写真生成FaceChain
 
 人物写真FaceChain，仅需要某个人物的2张照片，即可训练得到该人物的专属形象，并批量生成各种风格的写真照片。FaceChain基于扩散模型的图像生成能力，结合LoRA训练实现人像和风格融合，并叠加一系列后处理能力，实现兼具相似度、真实感、美观度的写真生成。

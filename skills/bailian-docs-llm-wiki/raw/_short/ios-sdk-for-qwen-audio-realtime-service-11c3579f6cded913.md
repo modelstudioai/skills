@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/ios-sdk-for-qwen-audio-realtime-service
+---
+
 # Qwen-Audio-Realtime iOS SDK
 
 使用 Qwen-Audio-Realtime 实时语音对话 iOS SDK，实现实时音频输入以及语音或文本输出。

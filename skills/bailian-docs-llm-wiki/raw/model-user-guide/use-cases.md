@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/use-cases
+---
+
 # 实践教程
 
 -   [Hermes Agent，打造自进化智能体](https://www.aliyun.com/solution/tech-solution/hermes-agent)

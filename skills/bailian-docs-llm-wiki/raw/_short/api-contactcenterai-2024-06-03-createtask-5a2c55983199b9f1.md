@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-contactcenterai-2024-06-03-createtask
+---
+
 # CreateTask - 通过上传离线任务数据进行通义晓蜜CCAI-对话分析
 
 通过创建离线异步任务，进行对话分析。应用调用支持 HTTP 调用来完成客户的响应。

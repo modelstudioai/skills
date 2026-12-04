@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/decision-model-api
+---
+
 # 决策模型 API
 
 调用 POST /compatible-mode/v1/systemone 接口使用百炼决策模型（decision-model / decision-model-preview），一次前向返回分类、评分、是非判断及其概率分布与置信度，不生成文本。适用于工单分流、内容审核、智能体路由与结果校验等高频结构化决策场景。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-compatibility-upgrade-notice
+---
+
 # API 兼容性升级
 
 阿里云百炼 API 兼容性升级记录，持续更新请求参数、响应结构及接口行为调整。

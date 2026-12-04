@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getparseresult
+---
+
 # GetParseResult - 获取文档解析结果
 
 获取文档解析结果。可查询文档的解析状态以及获取文档的解析结果。

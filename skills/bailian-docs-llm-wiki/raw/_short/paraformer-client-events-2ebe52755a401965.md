@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-client-events
+---
+
 # 实时语音识别（Paraformer）客户端事件
 
 本文介绍 Paraformer 实时语音识别服务中客户端通过 WebSocket 发送给服务端的客户端事件，包括 run-task（启动任务）和 finish-task（结束任务）两类指令的数据结构与字段含义。

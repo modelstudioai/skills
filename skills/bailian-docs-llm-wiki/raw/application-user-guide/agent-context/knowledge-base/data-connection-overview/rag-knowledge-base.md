@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-base
+---
+
 # 创建知识库
 
 选择知识库类型与使用场景，配置解析与切片策略。
@@ -35,7 +39,7 @@
 
 > **说明**
 >
-> 其他知识库类型（数据查询、图片问答、音视频搜索）没有使用场景选项。控制台已不再提供“图文并茂回复”场景入口；通过 [API 创建知识库](https://help.aliyun.com/zh/model-studio/rag-api-create-index) 时 `knowledgeScene` 仍接受对应取值 `visual_document_qa`，但不建议在新建知识库时使用。
+> 其他知识库类型（数据查询、图片问答、音视频搜索）没有使用场景选项。控制台已不再提供“图文并茂回复”场景入口；通过 [API 创建知识库](../../../../application-api-reference/rag-api/rag-api-knowledge-base/rag-api-create-index.md) 时 `knowledgeScene` 仍接受对应取值 `visual_document_qa`，但不建议在新建知识库时使用。
 
 <a id="控制台创建"></a>
 
@@ -92,7 +96,7 @@
     -   **参与检索**控制元数据字段和值是否随切片参与知识库检索，**参与模型回复**控制其是否作为大模型回答的输入。
     -   知识库创建后无法再补配 Metadata 抽取。如需使用，请新建知识库并重新导入文档。
     
-    索引构建完成后，在文档列表中单击对应文档的 **Meta信息** 可查看实际抽取结果，该入口不支持手工编辑。通过 API 调用应用时，可在 `rag_options` 中通过 `metadata_filter` 指定过滤条件，并同时传入 `pipeline_ids`。API 配置详见[创建知识库并导入](https://help.aliyun.com/zh/model-studio/rag-api-create-index#h-ragapi-create-index-metadata)。
+    索引构建完成后，在文档列表中单击对应文档的 **Meta信息** 可查看实际抽取结果，该入口不支持手工编辑。通过 API 调用应用时，可在 `rag_options` 中通过 `metadata_filter` 指定过滤条件，并同时传入 `pipeline_ids`。API 配置详见[创建知识库并导入](../../../../application-api-reference/rag-api/rag-api-knowledge-base/rag-api-create-index.md#h-ragapi-create-index-metadata)。
     
     详见[切片与向量化](chunking.md)。
     
@@ -109,7 +113,7 @@
 
 ## API 创建
 
-通过[创建知识库并导入](https://help.aliyun.com/zh/model-studio/rag-api-create-index)接口，可以一步完成创建知识库和提交数据导入任务：
+通过[创建知识库并导入](../../../../application-api-reference/rag-api/rag-api-knowledge-base/rag-api-create-index.md)接口，可以一步完成创建知识库和提交数据导入任务：
 
 <a id="code-block"></a>
 

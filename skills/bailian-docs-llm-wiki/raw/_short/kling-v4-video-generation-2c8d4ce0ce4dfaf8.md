@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kling-v4-video-generation
+---
+
 # kling/kling-v4-video-generation
 
 支持文生视频和首帧、中间帧、尾帧任意组合的关键帧生视频，固定生成有声视频。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/use-amb-to-help-writing
+---
+
 # 没有思路，要谋篇布局
 
 当你在撰写文章的过程中没有思路的时候，AI妙笔主要有三种方式为你提供思路。

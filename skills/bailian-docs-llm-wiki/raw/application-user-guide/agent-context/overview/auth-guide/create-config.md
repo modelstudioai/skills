@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/create-config
+---
+
 # 创建身份验证配置
 
 两步向导：选择 App，填写凭证。含各字段的填写说明。

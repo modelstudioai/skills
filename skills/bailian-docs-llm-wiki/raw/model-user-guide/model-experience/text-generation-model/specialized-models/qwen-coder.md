@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-coder
+---
+
 # 代码能力（Qwen-Coder）
 
 Qwen-Coder 是专用于代码任务的语言模型。通过 API，您可以调用模型执行代码生成、代码补全，并通过工具调用与外部系统交互。

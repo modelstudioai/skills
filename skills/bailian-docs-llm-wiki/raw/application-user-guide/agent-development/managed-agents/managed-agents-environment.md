@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-environment
+---
+
 # 配置 Agent 环境
 
 运行环境定义工具调用的执行沙箱，独立于智能体管理，可被多个会话复用。

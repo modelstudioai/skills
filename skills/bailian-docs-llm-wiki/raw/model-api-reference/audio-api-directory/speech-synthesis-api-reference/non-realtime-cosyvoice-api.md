@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/non-realtime-cosyvoice-api
+---
+
 # CosyVoice
 
 -   [HTTP API](../../../_short/cosyvoice-tts-http-api-63e05680db50f996.md)

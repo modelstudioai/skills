@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/evaluation-leaderboard
+---
+
 # 排行榜
 
 排行榜用于在相同评测维度下对比多个模型的评测表现，基于关联评测维度的综合评分计算 0-100 得分并排名。

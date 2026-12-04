@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/flow-agent-cli
+---
+
 # 使用 CLI
 
 在终端用阿里云百炼 CLI 列出并调用已发布的智能体与工作流应用。

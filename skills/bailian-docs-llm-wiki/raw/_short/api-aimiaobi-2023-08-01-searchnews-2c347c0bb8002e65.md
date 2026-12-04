@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-searchnews
+---
+
 # SearchNews
 
 根据输入检索新闻，目前仅支持互联网搜索。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-reference-5
+---
+
 # API参考
 
 -   [API概览](api-bailianchatbot-2024-11-05-overview-25e6e249fcb598a6.md)

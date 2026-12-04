@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/miaodu-best-practices
+---
+
 # 妙读最佳实践
 
 本文提供妙读写作链路 API的几个最佳实践，帮助您快速入门并开发您自己的业务应用。

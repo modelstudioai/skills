@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/billing-description-video-mixing
+---
+
 # 计费说明（视频混剪）
 
 本文档主要介绍全妙-视频混剪的计费方式。

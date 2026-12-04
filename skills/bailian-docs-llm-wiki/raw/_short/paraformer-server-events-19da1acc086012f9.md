@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-server-events
+---
+
 # 实时语音识别（Paraformer）服务端事件
 
 本文介绍 Paraformer 实时语音识别服务通过 WebSocket 推送给客户端的服务端事件，包括 task-started、result-generated、task-finished、task-failed 四类事件的数据结构与字段含义。

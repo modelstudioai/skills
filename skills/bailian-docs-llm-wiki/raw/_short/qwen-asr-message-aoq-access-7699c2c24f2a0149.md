@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-message-aoq-access
+---
+
 # Qwen-Audio-ASR-Message AOQ 接入
 
 介绍通过 AOQ 接入 Qwen-Audio-ASR-Message 的鉴权、媒体配置、建连和任务事件处理流程。

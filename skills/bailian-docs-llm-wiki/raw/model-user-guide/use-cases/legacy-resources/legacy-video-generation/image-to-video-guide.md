@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/image-to-video-guide
+---
+
 # 万相-图生视频-基于首帧
 
 万相-图生视频模型支持 多模态输入 （文本/图像/音频），可生成最长15秒、分辨率为1080P的视频。

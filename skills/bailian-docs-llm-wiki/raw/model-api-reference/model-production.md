@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-production
+---
+
 # 模型生产
 
 -   [吞吐预留 API参考](model-production/throughput-reservation-api.md)

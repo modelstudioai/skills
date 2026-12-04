@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-deletevirtualdatasourceinstance
+---
+
 # DeleteVirtualDatasourceInstance - 删除虚拟数据源实例
 
 删除指定业务空间下面的虚拟数据源实例。

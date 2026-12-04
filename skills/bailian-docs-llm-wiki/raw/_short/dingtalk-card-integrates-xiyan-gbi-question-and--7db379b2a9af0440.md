@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/dingtalk-card-integrates-xiyan-gbi-question-and-answer-function
+---
+
 # 钉钉客户端（卡片）中集成析言GBI问答功能
 
 本文基于析言GBI的API实现了在钉钉客户端的智能数据问答功能。旨在帮助您熟悉析言GBI的API的使用，以便在实际项目中将析言GBI的API灵活运用到一些常见的终端上。
@@ -9,7 +13,7 @@
 ## 前提条件
 
 -   已开通阿里云百炼服务。
--   已[获取Workspace ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id#732535cfc959h)。
+-   已[获取Workspace ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。
 -   已[获取AccessKey ID和AccessKey Secret](https://help.aliyun.com/zh/model-studio/get-accesskey-appid-and-agentkey)。
 -   已在析言GBI的**[数据表管理](https://bailian.console.aliyun.com/xiyan#/dataManagement/dataSourceM)**中授权连接了数据库。具体操作，请参见[数据库连接](../application-user-guide/agent-development/application-gallery/xiyan-gbi/xiyan-gbi-user-guide.md#8e5d17697392b)。
 -   已注册钉钉企业。

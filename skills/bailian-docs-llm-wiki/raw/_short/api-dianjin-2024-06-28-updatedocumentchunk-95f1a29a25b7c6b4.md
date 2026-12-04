@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-updatedocumentchunk
+---
+
 # UpdateDocumentChunk - 更新文档块内容
 
 更新文档中的文档块文本内容。

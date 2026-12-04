@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/ai-toolbox
+---
+
 # AI工具箱
 
 <a id="ai工具箱概念"></a>

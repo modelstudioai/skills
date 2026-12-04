@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/minimax-h3
+---
+
 # MiniMax/MiniMax-H3
 
 MiniMax-H3 支持文生视频、图生视频（首帧/尾帧/首尾帧）和多模态参考生视频，支持 768P 和 2K 分辨率输出。

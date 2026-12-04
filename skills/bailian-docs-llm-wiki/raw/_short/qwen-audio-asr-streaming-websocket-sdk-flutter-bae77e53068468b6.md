@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-websocket-sdk-flutter
+---
+
 # Qwen-Audio-ASR-Streaming Flutter SDK
 
 其他模型 — [Qwen-Audio-ASR-Message Flutter SDK](qwen-asr-message-websocket-sdk-flutter-1042f8131f3deccc.md) · [Fun-ASR-Realtime Flutter SDK](fun-asr-realtime-websocket-sdk-flutter-237f299ab91e973a.md)

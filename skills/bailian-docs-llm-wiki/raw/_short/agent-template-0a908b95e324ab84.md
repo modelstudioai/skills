@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/agent-template
+---
+
 # 百炼应用推荐模板
 
 多模态交互开发套件支持接入百炼应用（Agent、工作流），百炼应用广场提供了丰富的应用模板，旨在帮助开发者通过预设模板快速构建符合业务需求的新应用。

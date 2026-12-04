@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-2-7-video-generation
+---
+
 # 万相2.7-视频生成
 
 -   [万相2.7-文生视频](../../../../_short/text-to-video-guide-99fbc872809463c8.md)

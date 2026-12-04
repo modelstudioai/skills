@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deepsearch-api-list
+---
+
 # API目录
 
 -   [生成对话](deepsearch-chat-generate-3775a86df9d9adf9.md)

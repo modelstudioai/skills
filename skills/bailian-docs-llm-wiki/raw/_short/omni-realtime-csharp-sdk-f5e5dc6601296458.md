@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/omni-realtime-csharp-sdk
+---
+
 # Qwen-Omni-Realtime C# SDK
 
 使用 C# SDK 通过 WebSocket 调用 Qwen-Omni-Realtime。本页示例以音频为输入，返回文本和音频。

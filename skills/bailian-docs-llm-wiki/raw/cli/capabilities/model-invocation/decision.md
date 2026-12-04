@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/decision
+---
+
 # 决策模型
 
 阿里云百炼 CLI 调用决策模型，进行类型化判定并获取概率结果的命令速查。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-meeting-offline-api-get-task
+---
+
 # GetTask - 获取离线会议纪要任务结果
 
 获取离线会议纪要任务结果的API参考。

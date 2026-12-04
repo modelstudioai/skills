@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-csharp-sdk
+---
+
 # Qwen-Audio-Realtime C# SDK
 
 使用 C# SDK 通过 WebSocket 向 Qwen-Audio-Realtime 实时发送音频，接收文本和音频应答。

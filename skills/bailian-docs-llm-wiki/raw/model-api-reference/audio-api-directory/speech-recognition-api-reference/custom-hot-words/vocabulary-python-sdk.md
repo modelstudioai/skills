@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vocabulary-python-sdk
+---
+
 # 定制热词 Python SDK
 
 通过Python SDK管理定制热词列表，包括client.audio.vocabularies资源的方法说明与示例代码。

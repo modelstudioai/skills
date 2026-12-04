@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-best-practices
+---
+
 # 最佳实践
 
 <a id="预处理视频文件以提高文件转写效率-针对录音文件识别场景"></a>

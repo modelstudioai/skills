@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-reference-aipodcast
+---
+
 # API参考
 
 -   [API概览](api-aipodcast-2025-02-28-overview-ffc9a319f87196d1.md)

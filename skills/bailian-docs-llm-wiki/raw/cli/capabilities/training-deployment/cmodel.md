@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/cmodel
+---
+
 # 模型导入
 
 阿里云百炼 CLI 从 OSS 导入自定义模型、跟踪导入任务并管理导入模型的命令速查。

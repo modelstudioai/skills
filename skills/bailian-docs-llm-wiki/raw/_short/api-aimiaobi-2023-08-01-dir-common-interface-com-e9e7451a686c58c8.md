@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-common-interface-common-configuration
+---
+
 # 通用接口-通用配置
 
 -   [CreateGeneralConfig - 通用配置-创建](api-aimiaobi-2023-08-01-creategeneralconfig-86f4dc453b9743a3.md)

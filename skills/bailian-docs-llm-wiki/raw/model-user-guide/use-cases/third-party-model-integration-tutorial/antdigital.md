@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/antdigital
+---
+
 # Ling-蚂蚁数科
 
 本文档介绍如何在阿里云百炼平台调用蚂蚁数科直供的 Ling 系列模型推理服务。

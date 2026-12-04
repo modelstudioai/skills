@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getproperties
+---
+
 # GetProperties - 获取配置信息
 
 获取配置信息。包括不限于智能配置的风格，推理相关元数据配置等。

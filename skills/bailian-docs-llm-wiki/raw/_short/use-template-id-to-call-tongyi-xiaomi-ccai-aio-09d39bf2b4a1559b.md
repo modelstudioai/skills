@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/use-template-id-to-call-tongyi-xiaomi-ccai-aio
+---
+
 # 通过模板ID调用伶鹊CCAI-对话分析AIO应用
 
 <a id="前提条件"></a>

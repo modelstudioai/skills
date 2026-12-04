@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listdialogues
+---
+
 # ListDialogues - 生成历史列表
 
 在线推理场景的历史记录。

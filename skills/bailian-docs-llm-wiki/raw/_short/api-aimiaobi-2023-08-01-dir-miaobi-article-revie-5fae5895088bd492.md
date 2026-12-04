@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-miaobi-article-review-thesaurus-management
+---
+
 # 妙笔-文章审校-词库管理
 
 -   [ListAuditTerms - 获取自定义词库记录](api-aimiaobi-2023-08-01-listauditterms-1cf5da35bc82f01e.md)

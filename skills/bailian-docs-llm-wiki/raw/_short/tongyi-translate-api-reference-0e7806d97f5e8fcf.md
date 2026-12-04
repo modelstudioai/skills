@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tongyi-translate-api-reference
+---
+
 # API参考
 
 -   [API概览](api-anytrans-2025-07-07-overview-0aa291e65267a9da.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-video-editing-api-reference
+---
+
 # 万相2.7-视频编辑API参考
 
 万相2.7-视频编辑模型，支持输入多模态（文本/图像/视频），可完成 指令编辑和视频迁移 任务。

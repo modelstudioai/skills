@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-exportcustomsourceanalysistask
+---
+
 # ExportCustomSourceAnalysisTask
 
 导出-自定义数据源-选题视角分析任务结果

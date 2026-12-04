@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-service-insights
+---
+
 # 通用服务洞察
 
 -   [产品概述](tingwu-service-insights-overview-db656f938cf969dc.md)

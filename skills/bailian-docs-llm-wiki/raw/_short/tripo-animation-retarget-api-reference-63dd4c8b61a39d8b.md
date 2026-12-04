@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tripo-animation-retarget-api-reference
+---
+
 # Tripo-动画重定向
 
 Tripo动画重定向可将预设动画应用到已绑骨的3D模型上，单次最多5个动画。

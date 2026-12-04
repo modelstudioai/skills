@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-miaobi-article-proofreading-rule-library-management
+---
+
 # 妙笔-文章审校-规则库管理
 
 -   [SubmitAuditNote](api-aimiaobi-2023-08-01-submitauditnote-4dd821cdf8013394.md)

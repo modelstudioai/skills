@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/savings-plan-and-resource-package
+---
+
 # 节省计划与资源包
 
 为有效管理和优化在阿里云百炼平台上使用大模型的成本，阿里云百炼提供了节省计划、资源包等多种计费优惠方案。

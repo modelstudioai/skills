@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/prime-mode
+---
+
 # Prime 模式
 
 Prime 模式为对输出速度敏感的场景提供更高的 TPS。

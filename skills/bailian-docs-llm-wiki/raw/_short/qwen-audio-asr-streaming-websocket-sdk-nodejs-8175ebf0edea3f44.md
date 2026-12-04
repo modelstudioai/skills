@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-websocket-sdk-nodejs
+---
+
 # Qwen-Audio-ASR-Streaming Node.js SDK
 
 其他模型 — [Qwen-Audio-ASR-Message Node.js SDK](qwen-asr-message-websocket-sdk-nodejs-627576e97b262b0a.md)

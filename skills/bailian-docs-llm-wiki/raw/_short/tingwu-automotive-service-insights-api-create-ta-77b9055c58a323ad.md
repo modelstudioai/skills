@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-automotive-service-insights-api-create-task
+---
+
 # CreateTask - 创建汽车销售服务洞察任务
 
 创建汽车销售洞察服务任务，包括创建离线转写任务和服务质检任务。

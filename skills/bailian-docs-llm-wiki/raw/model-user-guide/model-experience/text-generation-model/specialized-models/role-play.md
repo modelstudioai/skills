@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/role-play
+---
+
 # 角色扮演（Qwen-Character）
 
 千问的角色扮演模型，适合拟人化的对话场景（如虚拟社交、游戏NPC、IP复刻、硬件/玩具/车机等）。相比于其它千问模型，提升了人设还原、话题推进、倾听共情等能力。

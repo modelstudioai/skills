@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/usage-quota
+---
+
 # 用量与配额
 
 阿里云百炼 CLI 用量统计、限流管理、模型权限与 Token Plan 的命令速查。

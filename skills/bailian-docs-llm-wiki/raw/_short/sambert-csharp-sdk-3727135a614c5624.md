@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/sambert-csharp-sdk
+---
+
 # Sambert C# SDK 接入
 
 通过 C# SDK 调用 Sambert 合成语音并接收音频分片。

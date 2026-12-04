@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-voice-list
+---
+
 # CosyVoice音色列表
 
 CosyVoice 系统音色列表与试听。

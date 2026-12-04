@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-real-time-speech-recognition-api-reference
+---
+
 # Paraformer
 
 -   [客户端事件](paraformer-client-events-2ebe52755a401965.md)

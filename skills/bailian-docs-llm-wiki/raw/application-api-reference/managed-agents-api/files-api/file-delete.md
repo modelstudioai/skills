@@ -1,0 +1,103 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/file-delete
+---
+
+# 删除 File
+
+硬删除文件元数据与原始内容，不可恢复。已挂载到会话沙箱的内部拷贝不受影响；新会话无法再挂载该 file\_id。
+
+<a id="前提"></a>
+
+<a id="h-fd-prereq"></a>
+
+## 前提
+
+已完成 Endpoint 与鉴权配置，详见[API 总览与认证](../managed-agents-api-overview.md)。
+
+<a id="接口"></a>
+
+<a id="h-fd-endpoint"></a>
+
+## 接口
+
+DELETE`/files/{file_id}`
+
+<a id="路径参数"></a>
+
+<a id="h-fd-path"></a>
+
+## 路径参数
+
+`file_id`string必填
+
+文件 ID，格式 `file_<24位字母数字>`
+
+<a id="响应字段"></a>
+
+<a id="h-fd-dto"></a>
+
+## 响应字段
+
+`request_id`string
+
+本次请求的唯一标识
+
+<a id="请求示例"></a>
+
+<a id="h-fd-eg"></a>
+
+## 请求示例
+
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
+
+```bash
+curl -X DELETE "$AGENTSTUDIO_URL/files/file_xxx" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
+```
+
+<a id="fig-code-group-python-sdk-tab"></a>
+
+Python SDK
+
+<a id="code-code-group-python-sdk"></a>
+
+```python
+import os
+import dashscope
+
+client = dashscope.Client(api_key=os.getenv('DASHSCOPE_API_KEY'))
+
+# 删除文件
+result = client.files.delete('file-xxx')
+print(result.deleted)
+```
+
+<a id="fig-code-group-java-tab"></a>
+
+Java
+
+<a id="code-code-group-java"></a>
+
+```java
+client.files().delete("file_xxx");
+```
+
+<a id="响应示例"></a>
+
+<a id="h-fd-resp"></a>
+
+## 响应示例
+
+<a id="code-block"></a>
+
+```json
+{
+  "request_id": "xxx"
+}
+```

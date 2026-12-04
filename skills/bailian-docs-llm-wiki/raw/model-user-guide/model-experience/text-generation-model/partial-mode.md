@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/partial-mode
+---
+
 # 指定前缀续写（Partial Mode）
 
 在代码补全、文本续写等场景中，需要模型从已有的文本片段（前缀）开始继续生成。Partial Mode 可提供精确控制能力，确保模型输出的内容紧密衔接提供的前缀，提升生成结果的准确性与可控性。

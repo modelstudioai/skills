@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-products-overview
+---
+
 # 产品概述
 
 通义多模态交互开发套件能为AI/AR眼镜、学习机、智能机器人等设备注入“听懂、看懂、会思考”的能力。通过自然对话、多模态感知与实时交互，它让设备实现文物讲解、作业辅导、花艺推荐、健康管理等场景的智能化，让万物成为用户的感知延伸与生活助手。

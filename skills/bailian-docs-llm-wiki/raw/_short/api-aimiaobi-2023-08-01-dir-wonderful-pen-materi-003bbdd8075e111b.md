@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-pen-material-library
+---
+
 # 妙笔-素材库
 
 -   [SaveMaterialDocument - 保存素材](api-aimiaobi-2023-08-01-savematerialdocument-c9fe1c0e21a3e01f.md)

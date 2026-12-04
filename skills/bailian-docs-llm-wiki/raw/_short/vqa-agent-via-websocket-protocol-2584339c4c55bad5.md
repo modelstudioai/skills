@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vqa-agent-via-websocket-protocol
+---
+
 # 通过WebSocket协议接入拍照问答Agent和语音合成
 
 本文介绍基于WebSocket协议实现将请求直通拍照问答Agent，并将结果进行TTS语音合成返回。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-acting-instruct-travel-api-reference
+---
+
 # HappyOyster-Acting-发送文本过程指令 API参考
 
 向 Acting Travel 发送一条文本指令，驱动后续角色表演和画面生成。Travel 为 running 或 paused 时可调用。

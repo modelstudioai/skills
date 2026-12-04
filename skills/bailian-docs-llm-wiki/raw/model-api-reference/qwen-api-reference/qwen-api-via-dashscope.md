@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-api-via-dashscope
+---
+
 # DashScope API 参考
 
 通过 DashScope API 调用千问模型，查看输入输出参数说明及调用示例。

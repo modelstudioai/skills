@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-updatetableinfo
+---
+
 # UpdateTableInfo - 修改数据表信息
 
 修改当前所指定的数据表的信息。

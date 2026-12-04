@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-app-creation
+---
+
 # 应用创建
 
 您可以在控制台创建多个应用，每个应用内自由组合模型和功能，以满足不同场景的开发需求。

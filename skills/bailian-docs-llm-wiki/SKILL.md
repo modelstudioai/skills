@@ -46,7 +46,7 @@ description: >-
 
 **优先查阅 `wiki/index.md`，它是全部 wiki 页面的索引入口。**
 
-每篇主题页末尾都有 `## 来源文档` 段落，列出对应的 raw 原文路径，可用于追溯和深度阅读。
+每篇主题页末尾都有 `## 来源文档` 段落，列出对应的 raw 原文路径与官网链接，可用于追溯和深度阅读。
 
 ### 2. Models 层（模型市场结构化数据） — `models/`
 
@@ -137,16 +137,19 @@ description: >-
 - `raw/model-user-guide/` — 模型使用指南
 - `raw/application-user-guide/` — 应用使用指南
 - `raw/model-api-reference/` — 模型 API 参考
+- `raw/application-api-reference/` — 智能体 / 应用 API 参考（应用调用 DashScope API、Managed Agent、Flow Agent、Knowledge(RAG)、Sandbox、长期记忆、MCP/Skill API 等）
 - `raw/token-plan-user-guide/` — Token Plan（套餐 / 计费 / 用量）
 - `raw/cli/` — 百炼 CLI
 - `raw/product-updates/` — 产品动态
 
 当 wiki / models 层信息不足时，从 raw 层获取完整原文。
+每篇 raw 文档开头的 frontmatter 带 `source_url`（help.aliyun.com 官网原文链接），引用时使用它。
 
 ## 强约束
 
 - **回答必须基于 `models/`、`wiki/` 或 `raw/` 下的实际文件内容**，不得凭印象编造 API、参数名、错误码或定价数字。
-- **引用时附带相对路径**（如 `wiki/api/qwen-api.md`），方便用户验证。
+- **引用给官网链接**：结论对应的 raw 文档取其 frontmatter 的 `source_url`；wiki 页取末尾 `## 来源文档` 中的官网链接；模型规格取 `models/` 的 `docUrl`。`raw/...md`、`wiki/...md` 等本地路径用户无法打开，只用于内部追溯，不要作为对用户的唯一依据。
+- **对用户的回答只写结论与依据**，不要出现本 skill 的内部流程用语（如 verdict、ledger、验真、溯源、补充页、本地合成、包内、skill 包、脚本输出等）。
 - wiki 为 LLM 合成，可能滞后或出错：与 `models/`/`raw/` 冲突时以后者为准，必要时回退 `raw/` 原文。
 
 ## 查阅流程
@@ -156,15 +159,15 @@ description: >-
    - **跨家族筛选模型**（如「上下文 ≥ 1M 的模型」「支持 function-calling 的推理模型」）→ grep `models.jsonl`
    - **按家族维度筛选**（如「有哪些纯推理家族」「moonshot 旗下都有哪些家族」）→ grep `families.jsonl`
    - 命中后按 `detailPath` 打开对应 `groups/<slug>.json` 取 `samples` / `predictConfig` 等完整字段
-2. **概念/使用方式查合成层索引**：读取 `wiki/index.md` 找主题/概念/对比页；并用本地补充缓存 `lookup` 查是否有相关补充页（与 wiki **同级合成**，见「本地补充缓存」）
-3. **概念/对比优先**：跨领域问题或方案选型问题，优先看 `wiki/concepts/*` 与 `wiki/comparisons/*`（含本地补充页）
+2. **概念/使用方式查合成层索引**：读取 `wiki/index.md` 找主题/概念/对比页
+3. **概念/对比优先**：跨领域问题或方案选型问题，优先看 `wiki/concepts/*` 与 `wiki/comparisons/*`
 4. **回溯 raw 原文**：从主题页末尾的 `## 来源文档` 列表点进 `raw/.../*.md` 看完整细节
 5. **全文索引**：`llms.txt` 含完整目录树，可快速定位
 6. **特定参数/错误码**：直接在 `raw/` 下用 grep
 
 **贯穿规则**：
 - 合成层（`wiki/` + 本地补充页）是 LLM 合成，**价格/窗口/QPM/参数等硬事实与 `models/`/`raw/` 冲突时一律以 `models/`/`raw/` 为准**；
-- 包内仍答不全 → 走「本地补充缓存」编译补充页（纯本机），**不编造**。
+- 包内无源的事实如实告知未覆盖，**不编造**。
 
 ## 快速定位映射
 
@@ -185,34 +188,32 @@ description: >-
   （`models/` 直接拉自 console 网关，最新；`raw/` 是源站爬取；`wiki/` 是 LLM 合成可能滞后）
 - **本地补充页与 `wiki/` 同级**（均为合成层），可信度低于 `models/`/`raw/`；硬事实永远以 `models/` 为准。
 
-## 本地补充缓存
+## 本地补充缓存（可选，不在回答关键路径上）
 
-当包内 `wiki/`/`models/`/`raw/` 无法完整回答用户问题时，agent 可用随包脚本从包内权威源**本地编译一张补充页**，即时生效。
-补充页仅存本机 `~/.bailian/wiki-local/`，**不修改包内内容**，回答时标注"本地合成"并附包内来源路径。
-补充页属 **wiki 级合成产物**，可信度低于 `models/`/`raw/`，硬事实以 `models/` 为准（见「注意事项」）。
+**默认不需要使用。** 先按「查阅流程」检索并直接回答用户；只有在以下情况才考虑使用：
+- 同一主题需要综合多篇 raw/models 事实、且预计会被反复问到 → **答完后**编译一张补充页供下次复用；
+- 想复用之前编译过的补充页 → 回答前可执行一次 `lookup`，`matches` 为空就继续正常检索，不要反复重试。
 
-**脚本与路径**：脚本随包发布于本 skill 根的 `scripts/local-wiki.mjs`。执行须用 **skill 安装目录绝对路径**（记为 `$SKILL_DIR`，即本 SKILL.md 所在目录），不要相对用户 cwd（否则解析不到）。脚本默认以 `$SKILL_DIR` 为权威包根。
+规则：
+- 脚本任何一步报错、无输出或结果看不懂，**直接放弃缓存流程、照常回答**，不要排查脚本、不要读脚本源码。
+- 补充页仅存本机 `~/.bailian/wiki-local/`（可用环境变量 `BAILIAN_WIKI_LOCAL` 改到可写目录），**不修改包内内容**。
+- 补充页属 **wiki 级合成产物**，可信度低于 `models/`/`raw/`，硬事实以 `models/` 为准；对用户引用时仍给原始文档的官网链接，不要提补充页或缓存本身。
 
-**触发判据**：用户所需事实能否全部在包内溯源——
-- 能 → 直接答（附引用）；
-- 不能、但包内有源可综合 → 编译补充页后再答；
-- 包内无源 → 如实告知未覆盖，**不编造**。
+**脚本与路径**：脚本随包发布于本 skill 根的 `scripts/local-wiki.mjs`。执行须用 **skill 安装目录绝对路径**（记为 `$SKILL_DIR`，即本 SKILL.md 所在目录），不要相对用户 cwd。脚本默认以 `$SKILL_DIR` 为权威包根。
 
-**命令序列**（ledger/claims/正文用临时文件，如 `/tmp/wiki-*.json`，勿写进用户 cwd）：
+**命令序列**（ledger/claims/正文写到 `mktemp -d` 建的独立临时目录，避免多会话并行互相覆盖，也不要写进用户 cwd）：
 
 ```
-会话首次：node "$SKILL_DIR/scripts/local-wiki.mjs" init
-每次查询：
-  1. 检索包内 models/index.md → wiki/index.md → raw
-  2. node "$SKILL_DIR/scripts/local-wiki.mjs" lookup --topic "<主题>"
-  3. 草拟答案，写 ledger 文件（格式见下）
-  4. node "$SKILL_DIR/scripts/local-wiki.mjs" verdict --ledger /tmp/wiki-ledger.json
-  5. 按 verdict 分流：
-     - state=SATISFIED / 单字段直取 → 直接答
-     - state=DIRECT-ANSWERABLE 且 shouldCompile → 直接答 + compile 回填
-     - state=GAP 且 compileSources 非空 → 合成补充页 → compile → 用补充页答
-     - state=GAP 且无源 → record --failureType missing-entity → 告知未覆盖
-     - cacheActions 含 needs-review/unverified/evicted → 重读证据后重新 compile 纠正
+WORK=$(mktemp -d)
+node "$SKILL_DIR/scripts/local-wiki.mjs" init                       # 会话首次
+node "$SKILL_DIR/scripts/local-wiki.mjs" lookup --topic "<主题>"     # 可选：查已有补充页
+# —— 以下在已经回答用户之后执行 ——
+# 写 "$WORK/ledger.json"（格式见下）
+node "$SKILL_DIR/scripts/local-wiki.mjs" verdict --ledger "$WORK/ledger.json"
+#   - state=DIRECT-ANSWERABLE 且 shouldCompile，或 state=GAP 且 compileSources 非空 → 写正文与 claims 后 compile
+#   - state=GAP 且无源 → record --failureType missing-entity
+#   - cacheActions 含 needs-review/unverified/evicted → 重读证据后重新 compile 纠正
+#   - 其他情况 → 结束
 ```
 
 **compile 命令**（必填 `--title`/`--topics`，正文用 `--contentFile`）：
@@ -220,7 +221,7 @@ description: >-
 ```
 node "$SKILL_DIR/scripts/local-wiki.mjs" compile \
   --pageKey <category/slug> --title "<标题>" --topics "<词1,词2>" \
-  --contentFile /tmp/wiki-page.md --claims /tmp/wiki-claims.json
+  --contentFile "$WORK/page.md" --claims "$WORK/claims.json"
 ```
 
 **ledger 格式**（verdict 输入）：

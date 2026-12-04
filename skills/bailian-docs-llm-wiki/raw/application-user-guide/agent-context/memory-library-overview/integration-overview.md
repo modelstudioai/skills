@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/integration-overview
+---
+
 # 集成方式概览
 
 Agent Harness 与插件两种集成路径

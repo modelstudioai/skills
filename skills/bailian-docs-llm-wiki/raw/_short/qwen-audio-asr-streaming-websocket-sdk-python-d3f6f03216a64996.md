@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-websocket-sdk-python
+---
+
 # Qwen-Audio-ASR-Streaming Python SDK
 
 其他模型 — [Qwen-Audio-ASR-Message Python SDK](qwen-asr-message-websocket-sdk-python-06f03701cdddda13.md) · [Fun-ASR-Realtime Python SDK](fun-asr-realtime-websocket-sdk-python-56ba4399a24fcf69.md)

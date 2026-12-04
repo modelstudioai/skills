@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listasynctasks
+---
+
 # ListAsyncTasks - 获取异步任务列表
 
 获取异步任务列表。

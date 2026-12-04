@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-updatevirtualdatasourceinstance
+---
+
 # UpdateVirtualDatasourceInstance - 修改虚拟数据源实例信息
 
 修改指定业务空间下所指定的虚拟数据源的信息。

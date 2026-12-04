@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/glm-9
+---
+
 # glm-5
 
 GLM-5是面向Coding与Agent场景的新一代大模型，在复杂系统工程与长程任务中达到开源 SOTA，真实编程体验逼近 Claude Opus 级别；基于 744B 新基座、异步强化学习与稀疏注意力，实现从“写代码”到“写工程”的全面升级。

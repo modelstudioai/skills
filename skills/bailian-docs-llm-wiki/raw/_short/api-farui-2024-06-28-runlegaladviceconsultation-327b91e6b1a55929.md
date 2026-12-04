@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-farui-2024-06-28-runlegaladviceconsultation
+---
+
 # RunLegalAdviceConsultation - 法律咨询
 
 法律咨询。

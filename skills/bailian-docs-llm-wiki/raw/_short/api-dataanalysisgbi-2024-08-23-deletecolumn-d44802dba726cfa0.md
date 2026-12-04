@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-deletecolumn
+---
+
 # DeleteColumn - 删除数据表中的列
 
 从当前所指定的业务空间中，删除所指定的列。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/playground-extract
+---
+
 # 使用字段抽取控制台
 
 在 ParseX 控制台中准备文档、定义字段、运行抽取、核验结果并保存配置。

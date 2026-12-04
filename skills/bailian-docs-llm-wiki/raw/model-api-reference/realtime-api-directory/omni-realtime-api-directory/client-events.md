@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/client-events
+---
+
 # Qwen-Omni-Realtime 客户端事件
 
 Qwen-Omni-Realtime API的客户端事件参考。

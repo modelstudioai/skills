@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-importintervenefile
+---
+
 # ImportInterveneFile - 同步导入干预项文件
 
 导入干预文件。

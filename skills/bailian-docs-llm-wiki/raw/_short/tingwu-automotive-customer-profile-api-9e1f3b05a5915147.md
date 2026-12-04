@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-automotive-customer-profile-api
+---
+
 # API参考
 
 -   [CreateTask - 创建购车客户画像任务](tingwu-automotive-customer-profile-api-create-ta-2b88e2e8329e21d4.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/voice-clone-design-http-api
+---
+
 # Qwen-Audio 与 CosyVoice 音色复刻 HTTP API 参考
 
 创建、查询、更新和删除 Qwen-Audio 与 CosyVoice 复刻音色。

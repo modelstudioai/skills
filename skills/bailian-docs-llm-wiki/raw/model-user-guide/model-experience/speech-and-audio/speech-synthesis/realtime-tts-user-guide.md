@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/realtime-tts-user-guide
+---
+
 # 实时语音合成
 
 了解实时语音合成的模型特性、流式调用方法和合成效果优化方式。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-cad-3d
+---
+
 # 三维 CAD 建模 · 出 STEP/STL 文件
 
 一句话描述零件，模型生成建模脚本，本地 CAD 内核执行后产出 STEP/STL 文件。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-list-speech-synthesis
+---
+
 # 语音合成
 
 -   [qwen-audio-3.1-tts-plus](../../../_short/qwen-audio-3-1-tts-plus-897ef4dc179edd29.md)

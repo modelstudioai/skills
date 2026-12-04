@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getcustomsourcetopicanalysistask
+---
+
 # GetCustomSourceTopicAnalysisTask - 获取自定义源话题分析任务结果
 
 获取自定义数据源-选题视角分析任务结果

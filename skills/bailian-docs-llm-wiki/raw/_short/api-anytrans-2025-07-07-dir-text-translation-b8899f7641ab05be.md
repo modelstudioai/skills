@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-anytrans-2025-07-07-dir-text-translation
+---
+
 # 文本翻译
 
 -   [TextTranslate](api-anytrans-2025-07-07-texttranslate-fa6808fa890d9f74.md)

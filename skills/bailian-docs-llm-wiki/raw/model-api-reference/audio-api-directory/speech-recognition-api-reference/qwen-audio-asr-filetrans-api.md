@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-api
+---
+
 # Qwen-Audio-ASR-Filetrans
 
 -   [HTTP API](../../../_short/qwen-audio-asr-filetrans-http-api-e0184f38f9d98459.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listgeneratedcontents
+---
+
 # ListGeneratedContents - 获取文档列表
 
 获取文档列表：用来查询妙笔中创作的文章历史列表。

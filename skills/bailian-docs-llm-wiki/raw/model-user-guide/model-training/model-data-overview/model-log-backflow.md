@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-log-backflow
+---
+
 # 日志回流
 
 日志回流将 SLS（日志服务）推理日志转化为可用于模型微调或评测的结构化数据集。

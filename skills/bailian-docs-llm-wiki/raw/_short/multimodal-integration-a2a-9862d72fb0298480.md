@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-integration-a2a
+---
+
 # 三方Agent接入
 
 如果多模态交互开发套件里内置的技能或Agent不满足需求，可以参考本文调用三方Agent的能力。

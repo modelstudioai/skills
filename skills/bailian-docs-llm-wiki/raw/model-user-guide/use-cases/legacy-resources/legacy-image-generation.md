@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/legacy-image-generation
+---
+
 # 图像生成
 
 -   [图像编辑-万相2.1](legacy-image-generation/wanx-image-edit.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/media-style-writing-best-practices
+---
+
 # 传媒类文体写作指导
 
 -   [快速写一篇传媒稿（prompt一步式撰写）](quick-media-writing-prompt-a98bf7879e720748.md)

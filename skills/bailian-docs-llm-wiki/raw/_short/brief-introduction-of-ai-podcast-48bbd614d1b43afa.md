@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/brief-introduction-of-ai-podcast
+---
+
 # 通义音频播客生成产品介绍
 
 <a id="产品概述"></a>

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kimi-api-by-moonshot-ai
+---
+
 # Kimi-月之暗面
 
 本文档介绍如何在阿里云百炼平台调用月之暗面（Moonshot AI）直供的模型推理服务。

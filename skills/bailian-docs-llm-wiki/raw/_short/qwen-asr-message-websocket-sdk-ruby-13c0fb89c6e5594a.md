@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-message-websocket-sdk-ruby
+---
+
 # Qwen-Audio-ASR-Message Ruby SDK
 
 使用 Ruby SDK 调用 Qwen-Audio-ASR-Message，识别 16 kHz、16 位、单声道裸 PCM 音频。

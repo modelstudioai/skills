@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletestylelearningresult
+---
+
 # DeleteStyleLearningResult - 删除自定义文体
 
 删除指定自定义文体。

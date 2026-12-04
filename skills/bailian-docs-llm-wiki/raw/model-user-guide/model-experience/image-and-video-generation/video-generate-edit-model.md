@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/video-generate-edit-model
+---
+
 # 视频生成与编辑
 
 选择适合文生视频、图生视频、视频编辑等场景的模型。

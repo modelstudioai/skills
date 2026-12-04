@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listtopicrecommendeventlist
+---
+
 # ListTopicRecommendEventList - 获取热点推荐事件列表
 
 获取热点推荐事件。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/docmining-api-directory
+---
+
 # API目录
 
 -   [文档上传](document-upload-f328e09efbe5de62.md)

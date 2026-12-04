@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/auth-guide
+---
+
 # 身份验证配置
 
 -   [概览](auth-guide/auth-overview.md)

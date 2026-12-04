@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/manage-memory
+---
+
 # 管理记忆
 
 查看、检索调试、更新和删除记忆
@@ -10,7 +14,7 @@
 
 在[记忆库](https://bailian.console.aliyun.com/cn-beijing/?tab=app#/memory/list)卡片上点击**查看详情**，进入**记忆详情**标签页。顶部展示事实记忆数、用户画像数、技能记忆数和记忆实体数；下方为实体列表，支持通过实体 ID（`user_id`）模糊搜索。点击操作列的**查看**，按记忆规则查看该实体的事实记忆、用户画像和技能记忆。
 
-通过 API 列出记忆（调用时请将 `{WorkspaceId}` 替换为真实的[业务空间 ID](../../../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)，Python SDK 的服务地址配置见[概览](https://help.aliyun.com/zh/model-studio/memory/api-overview)）：
+通过 API 列出记忆（调用时请将 `{WorkspaceId}` 替换为真实的[业务空间 ID](../../../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)，Python SDK 的服务地址配置见[概览](../../../../application-api-reference/long-term-memory-new/api-overview.md)）：
 
 <a id="fig-code-group"></a>
 
@@ -219,4 +223,4 @@ asyncio.run(manage_memory_example())
 
 > **重要**
 >
-> 接口参数详情参见 [API 参考](https://help.aliyun.com/zh/model-studio/memory/api-overview)，计费和限流参见[计费与限流](../../../agent-billing/billing-f23f20af1adb6c6b.md)。
+> 接口参数详情参见 [API 参考](../../../../application-api-reference/long-term-memory-new/api-overview.md)，计费和限流参见[计费与限流](../../../agent-billing/billing-f23f20af1adb6c6b.md)。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-deployment-index
+---
+
 # 模型部署
 
 阿里云百炼模型部署方式总览，包括专属部署、独占算力部署、Token 按量部署、模型路由等，帮助您选择合适的部署方案。

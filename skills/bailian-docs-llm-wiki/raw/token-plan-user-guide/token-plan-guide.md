@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-guide
+---
+
 # 开始使用
 
 -   [Token Plan 概览](token-plan-guide/token-plan-overview.md)

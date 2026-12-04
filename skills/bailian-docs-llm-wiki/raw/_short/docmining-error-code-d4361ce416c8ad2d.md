@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/docmining-error-code
+---
+
 # 错误码
 
 | HTTP请求码 | 错误码code | 错误信息message | 说明 |

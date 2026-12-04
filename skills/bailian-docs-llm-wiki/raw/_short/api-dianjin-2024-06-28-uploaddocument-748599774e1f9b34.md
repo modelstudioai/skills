@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-uploaddocument
+---
+
 # UploadDocument - 上传文档
 
 上传文档至文档库，会对文档进行解析、分块、构建索引等一系列操作。

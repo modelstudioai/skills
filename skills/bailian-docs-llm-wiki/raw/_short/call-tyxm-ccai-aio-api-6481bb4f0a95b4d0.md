@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/call-tyxm-ccai-aio-api
+---
+
 # 接口调用示例
 
 -   [通过模板ID调用伶鹊CCAI-对话分析AIO应用](use-template-id-to-call-tongyi-xiaomi-ccai-aio-09d39bf2b4a1559b.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk-android
+---
+
 # Qwen-Audio-TTS Android SDK
 
 使用 CosyVoice 时，请参见 [CosyVoice Android SDK](cosyvoice-websocket-sdk-android-a3c227256eefa5f2.md)。

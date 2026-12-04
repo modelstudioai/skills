@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-realtimedialog
+---
+
 # RealTimeDialog
 
 实时会话，通过API CreateDialog创建会话后，可使用该API进行实时会话。

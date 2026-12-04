@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-code-security
+---
+
 # AI 代码安全审计 · 定位到修复
 
 把代码交给模型做安全审计，逐条给出漏洞、风险等级与可替换的修复代码。

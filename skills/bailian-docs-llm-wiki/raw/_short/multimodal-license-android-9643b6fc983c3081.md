@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-license-android
+---
+
 # 使用 License 模式接入Android SDK
 
 本文档指导开发者通过License模式集成Android SDK，实现设备管控和鉴权。License计费模式接入需参考该文档集成，支持半托管和全托管两种接入模式。

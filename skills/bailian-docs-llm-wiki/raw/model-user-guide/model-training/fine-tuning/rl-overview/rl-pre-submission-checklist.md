@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rl-pre-submission-checklist
+---
+
 # 强化学习提交前自检
 
 使用 test\_functions 测试体系完成 RL 训练提交前自检：从 Demo 包自带测试工具到自定义函数测试，再到提交前冒烟验证。

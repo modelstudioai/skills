@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-multiagent
+---
+
 # 多智能体协作
 
 通过 coordinator 编队，让一个协调者智能体编排多个成员智能体协同完成任务。
@@ -35,7 +39,7 @@
 
 ## 配置示例
 
-下面创建一个含 coordinator 编队的智能体：编队包含 coordinator 自身（`self`）以及一个被引用的成员智能体（`agent`）。完整参数与响应字段详见[创建 Agent API](https://help.aliyun.com/zh/model-studio/agent-create)。
+下面创建一个含 coordinator 编队的智能体：编队包含 coordinator 自身（`self`）以及一个被引用的成员智能体（`agent`）。完整参数与响应字段详见[创建 Agent API](../../../../application-api-reference/managed-agents-api/agent-api/agent-create.md)。
 
 <a id="fig-code-group"></a>
 

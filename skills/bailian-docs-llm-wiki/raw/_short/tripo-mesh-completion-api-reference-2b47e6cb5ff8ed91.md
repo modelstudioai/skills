@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tripo-mesh-completion-api-reference
+---
+
 # Tripo-网格补全
 
 Tripo网格补全可补全网格分割后的部件并修复缺失区域，支持AI补全和快速封口两种方式。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/official-application-voicepica-ccai-beebot-agent
+---
+
 # 官方应用-伶鹊CCAI-客服对话Agent
 
 -   [产品概述](../../../_short/product-overview-voicepica-beebot-agent-1c16370cdb3e121d.md)

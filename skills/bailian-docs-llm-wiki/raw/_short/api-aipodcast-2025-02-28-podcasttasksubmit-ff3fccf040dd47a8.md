@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aipodcast-2025-02-28-podcasttasksubmit
+---
+
 # PodcastTaskSubmit - 播客任务提交
 
 ai播客生成任务提交。

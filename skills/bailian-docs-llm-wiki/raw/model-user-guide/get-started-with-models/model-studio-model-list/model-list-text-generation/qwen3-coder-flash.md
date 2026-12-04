@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen3-coder-flash
+---
+
 # qwen3-coder-flash
 
 基于Qwen3的代码生成模型，继承Qwen3-Coder-Plus的coding agent能力，支持多轮工具交互，重点优化仓库级别理解能力并增加工具调用稳定性。该模型版本功能等同于快照模型 qwen3-coder-flash-2025-07-28。

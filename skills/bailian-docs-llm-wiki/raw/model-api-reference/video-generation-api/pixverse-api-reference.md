@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-api-reference
+---
+
 # 爱诗
 
 -   [爱诗-文生视频](pixverse-api-reference/pixverse-text-to-video-api-reference.md)

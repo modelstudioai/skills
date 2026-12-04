@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/omni-realtime-webrtc-access
+---
+
 # Qwen-Omni-Realtime WebRTC 接入
 
 Qwen-Omni-Realtime WebRTC 接入

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/application-faq
+---
+
 # Agent 应用与知识库常见问题
 
 可查阅有关阿里云百炼应用和知识库的常见问题。

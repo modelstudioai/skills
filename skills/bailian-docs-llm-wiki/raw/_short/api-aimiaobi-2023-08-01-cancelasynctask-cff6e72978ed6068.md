@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-cancelasynctask
+---
+
 # CancelAsyncTask - 取消异步任务
 
 取消已提交，尚未执行完成的异步任务。

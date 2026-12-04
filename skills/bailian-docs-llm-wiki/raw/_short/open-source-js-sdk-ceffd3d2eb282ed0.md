@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/open-source-js-sdk
+---
+
 # 智能纪要前端应用示例
 
 本文介绍如何通过开源的JS SDK，快速搭建智能纪要前端应用示例（Demo）。

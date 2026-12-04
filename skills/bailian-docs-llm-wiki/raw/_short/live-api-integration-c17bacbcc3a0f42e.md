@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/live-api-integration
+---
+
 # 接入视频通话Agent
 
 视频通话能力可以赋予AI感知周围环境、用户行为和状态的视觉理解能力，打造更丰富生动的实时多模态互动体验，例如：文物讲解、景点导览、烹饪指导、模拟面试等。本文介绍如何通过多模交互套件接入视频通话能力。

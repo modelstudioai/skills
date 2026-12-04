@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/image-extraction-node
+---
+
 # 图片解析节点
 
 图片解析节点用于提取输入图片的结构化参数。配置解析器后，根据图片内容生成结构化的输出变量，适用于图片内容提取、图片信息统计、图片文本识别等场景。

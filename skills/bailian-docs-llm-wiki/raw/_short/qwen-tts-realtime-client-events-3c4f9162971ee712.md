@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-tts-realtime-client-events
+---
+
 # 客户端事件
 
 本文介绍 Qwen-TTS Realtime API 的客户端事件。

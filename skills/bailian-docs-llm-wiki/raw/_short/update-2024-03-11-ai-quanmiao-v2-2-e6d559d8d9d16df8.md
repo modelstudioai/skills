@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/update-2024-03-11-ai-quanmiao-v2-2
+---
+
 # 2024年3月11更新-AI全妙系列 V2.2.2
 
 <a id="主要迭代能力如下"></a>

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-tts-realtime-java-sdk
+---
+
 # Qwen-TTS-Realtime Java SDK
 
 本文介绍 DashScope Java SDK 调用 Qwen-TTS-Realtime 系列模型时的关键接口与请求参数。

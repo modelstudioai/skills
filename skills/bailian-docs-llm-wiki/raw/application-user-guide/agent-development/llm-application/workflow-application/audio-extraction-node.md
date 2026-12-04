@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/audio-extraction-node
+---
+
 # 音频解析节点
 
 音频解析节点用于将音频文件解析为结构化文本，输出语音识别（ASR）文本及其对应的时间坐标信息。解析结果可供大模型节点等下游节点进一步处理和分析。该功能暂不计费。

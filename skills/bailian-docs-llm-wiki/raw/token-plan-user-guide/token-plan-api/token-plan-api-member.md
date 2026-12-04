@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-api-member
+---
+
 # 成员管理
 
 -   [添加成员](token-plan-api-member/add-organization-member.md)

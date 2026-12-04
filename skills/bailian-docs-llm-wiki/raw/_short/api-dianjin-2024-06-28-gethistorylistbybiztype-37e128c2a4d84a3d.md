@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-gethistorylistbybiztype
+---
+
 # GetHistoryListByBizType - 根据业务类型获取对话历史记录
 
 根据业务类型获取对话历史记录。

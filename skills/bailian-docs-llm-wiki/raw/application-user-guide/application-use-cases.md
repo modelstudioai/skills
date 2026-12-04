@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/application-use-cases
+---
+
 # 实践教程
 
 -   [在网站上增加一个AI助手](application-use-cases/add-an-ai-assistant-to-your-website-in-10-minutes.md)

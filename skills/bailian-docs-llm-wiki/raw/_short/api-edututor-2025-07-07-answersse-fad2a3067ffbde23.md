@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-edututor-2025-07-07-answersse
+---
+
 # AnswerSSE - 解题辅导
 
 流式答题解析接口，客户输入需要解答题题目文本或图片，算法会返回题目详细的解答内容。

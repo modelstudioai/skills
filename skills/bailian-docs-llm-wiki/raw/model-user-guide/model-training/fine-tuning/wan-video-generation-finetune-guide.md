@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-video-generation-finetune-guide
+---
+
 # 微调视频生成模型
 
 当使用万相进行 图生视频 时，若通过 Prompt 优化 或调用 官方视频特效 仍无法满足对 特定动作、特效或风格 的定制需求，请使用 模型微调 。

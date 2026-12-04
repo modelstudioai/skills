@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/glm-5-2-by-zhipu
+---
+
 # ZHIPU/GLM-5.2
 
 智谱原厂直供。GLM-5.2 支持真正可用的 1M 上下文，并在长程任务中继续保持领先。

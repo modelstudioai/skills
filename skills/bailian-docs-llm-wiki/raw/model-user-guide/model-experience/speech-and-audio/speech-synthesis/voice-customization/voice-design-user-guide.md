@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/voice-design-user-guide
+---
+
 # 音色设计
 
 通过自然语言描述创建自定义音色，试听预览后用于语音合成。

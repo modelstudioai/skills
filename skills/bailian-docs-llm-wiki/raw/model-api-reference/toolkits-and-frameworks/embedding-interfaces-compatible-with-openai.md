@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/embedding-interfaces-compatible-with-openai
+---
+
 # OpenAI Embedding接口兼容
 
 阿里云百炼的Embedding模型兼容OpenAI接口规范。将原有 OpenAI 应用迁移至阿里云百炼只需调整三个参数：

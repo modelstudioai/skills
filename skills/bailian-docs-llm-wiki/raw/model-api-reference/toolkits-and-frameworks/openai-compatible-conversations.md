@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/openai-compatible-conversations
+---
+
 # OpenAI Conversations接口兼容
 
 在跨设备或长时间中断的对话中，手动维护消息列表容易丢失上下文。阿里云百炼提供兼容 OpenAI 的 Conversations API。配合 Responses API，可自动注入历史上下文，无需手动同步消息，实现跨场景、跨设备的对话延续。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-compliance-gate
+---
+
 # 合规闸门 · 改前改后各截一张图
 
 像素比对找出变化区域，qwen4-max 对照合规清单逐区判断并定级，汇总为一份放行判定。

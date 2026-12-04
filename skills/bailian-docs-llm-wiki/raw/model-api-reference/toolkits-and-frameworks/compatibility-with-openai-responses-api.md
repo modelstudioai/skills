@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/compatibility-with-openai-responses-api
+---
+
 # OpenAI Responses接口兼容
 
 阿里云百炼的通义千问模型支持 OpenAI 兼容 Responses 接口。作为Chat Completions API的演进版本，Responses API能够以更简洁的方式提供智能体原生功能。

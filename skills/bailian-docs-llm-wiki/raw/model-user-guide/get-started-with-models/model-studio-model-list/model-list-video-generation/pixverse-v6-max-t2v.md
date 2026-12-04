@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-v6-max-t2v
+---
+
 # pixverse/pixverse-v6-max-t2v
 
 V6-max是PixVerse推出的视频生成模型，t2v（文字生成视频）模型可通过提示词生成视频，支持15秒长视频、有声视频以及360P～1080P多种分辨率。

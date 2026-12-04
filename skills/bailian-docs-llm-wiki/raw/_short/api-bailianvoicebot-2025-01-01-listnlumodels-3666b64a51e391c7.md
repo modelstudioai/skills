@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listnlumodels
+---
+
 # ListNluModels
 
 获取对话模型列表

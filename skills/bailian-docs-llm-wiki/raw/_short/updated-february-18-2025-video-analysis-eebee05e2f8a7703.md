@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/updated-february-18-2025-video-analysis
+---
+
 # 2025年2月18日更新
 
 2025年2月18日视频理解功能更新公告。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/text-generation-tuning-data-upload-rules
+---
+
 # 调优数据上传规则
 
 介绍文本生成模型调优数据的格式规格、打包要求、大小与数量限制及 API 上传配额，帮助用户按训练方式构造并上传合规的 SFT/DPO/CPT 训练数据。
@@ -37,7 +41,7 @@
 地域可用性：
 
 -   SFT、本地上传、日志回流、API 上传、多模态数据格式全地域支持。
--   DPO、CPT、OSS 导入、云存储挂载仅支持北京地域。
+-   DPO、CPT、RL、OPD、OSS 导入、云存储挂载仅支持北京地域。
 
 训练方式与元素的支持矩阵如下：
 

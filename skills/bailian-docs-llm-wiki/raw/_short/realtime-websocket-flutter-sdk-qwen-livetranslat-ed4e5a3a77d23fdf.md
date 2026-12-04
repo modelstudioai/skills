@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/realtime-websocket-flutter-sdk-qwen-livetranslate-realtime
+---
+
 # Qwen-Livetranslate-Realtime Flutter SDK
 
 Qwen-Livetranslate-Realtime 的 Flutter SDK 接入指南，包含 Dart 调用流程、请求参数和事件。

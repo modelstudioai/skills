@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workbuddy
+---
+
 # 接入 WorkBuddy
 
 在 WorkBuddy 中使用阿里云百炼模型。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-universal-interface
+---
+
 # 通用接口
 
 -   [CreateToken - 获取授权token](api-aimiaobi-2023-08-01-createtoken-981cf209302c80d5.md)

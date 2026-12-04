@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/action-emotion-control-practice
+---
+
 # 动作情绪控制实践
 
 通过提示词控制大模型在回复时输出动作表情与情绪语音，适用于智能机器狗、AI眼镜等多模态交互场景。

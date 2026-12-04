@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-pen-style-imitation-writing
+---
+
 # 妙笔-文体仿写
 
 -   [ListStyleLearningResult](api-aimiaobi-2023-08-01-liststylelearningresult-6c5e1f83a5872222.md)

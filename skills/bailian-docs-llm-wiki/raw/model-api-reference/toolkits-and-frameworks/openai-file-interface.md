@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/openai-file-interface
+---
+
 # OpenAI文件接口兼容
 
 文件上传接口用于上传文件，以便在 Qwen-Long 和 Qwen-Doc-Turbo 模型中进行文档问答与数据提取，或将其用作批量推理任务的输入文件。

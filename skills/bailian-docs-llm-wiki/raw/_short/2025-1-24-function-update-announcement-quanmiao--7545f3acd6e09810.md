@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/2025-1-24-function-update-announcement-quanmiao-saas
+---
+
 # 2025年1月24日更新-全妙解决方案类产品
 
 2025年1月24日全妙解决方案类产品功能更新公告。

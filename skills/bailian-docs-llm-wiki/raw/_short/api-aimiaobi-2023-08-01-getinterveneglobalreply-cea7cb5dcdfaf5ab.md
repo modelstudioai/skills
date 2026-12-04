@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getinterveneglobalreply
+---
+
 # GetInterveneGlobalReply - 获得干预全局回复内容
 
 获得干预全局回复。

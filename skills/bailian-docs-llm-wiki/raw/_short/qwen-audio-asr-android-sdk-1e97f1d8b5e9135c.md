@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-android-sdk
+---
+
 # Qwen-Audio-ASR Android SDK
 
 Qwen-Audio-ASR非实时语音识别Android SDK可将语音转换为文本。

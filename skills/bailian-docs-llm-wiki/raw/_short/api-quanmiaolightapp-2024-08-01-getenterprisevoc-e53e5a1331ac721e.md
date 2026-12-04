@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-getenterprisevocanalysistask
+---
+
 # GetEnterpriseVocAnalysisTask - 获取企业VOC分析任务结果
 
 获取企业VOC分析任务结果
@@ -55,7 +59,7 @@ GET /{workspaceId}/quanmiao/lightapp/getEnterpriseVocAnalysisTask HTTP/1.1
 
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
-| workspaceId | string | 否 | 百炼业务空间唯一标识：[获取 workspaceId](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id) | llm-xxx |
+| workspaceId | string | 否 | 百炼业务空间唯一标识：[获取 workspaceId](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md) | llm-xxx |
 | taskId | string | 否 | 任务 ID | a3d1c2ac-f086-4a21-9069-f5631542f5a2 |
 
 <a id="返回参数"></a>

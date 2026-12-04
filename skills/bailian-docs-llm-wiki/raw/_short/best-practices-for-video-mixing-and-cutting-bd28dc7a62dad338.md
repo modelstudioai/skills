@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/best-practices-for-video-mixing-and-cutting
+---
+
 # 视频混剪最佳实践
 
 本文档是关于全妙视频混剪API调用的操作介绍文档,该功能同时提供SaaS使用界面，可以前往全妙-妙笔-视频混剪入口，进行能力试用。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/build-knowledge-base-qa-assistant-without-coding
+---
+
 # 0代码构建私有知识问答应用
 
 大语言模型无法直接回答私有知识领域的问题。借助阿里云百炼的智能体应用构建能力和私有知识文档，可以零代码构建一个能回答私有领域问题的大模型问答应用。

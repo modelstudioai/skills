@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-products
+---
+
 # 官方应用-多模态交互开发套件
 
 -   [产品概述](multimodal-products/multimodal-products-overview.md)

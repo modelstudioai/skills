@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-credential-security
+---
+
 # 进阶：密钥库安全注入与出网网关
 
 Vault 密钥库的占位符注入模型、allowed\_hosts 出口白名单、出网网关的请求头替换行为，以及会话环境变量与密钥库的选型分层。
@@ -376,4 +380,4 @@ curl -X POST "$AGENTSTUDIO_URL/sessions" \
 
 -   [密钥库](../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-credential.md)：Vault 与凭证的控制台操作。
 -   [进阶：生产化定时晨报机器人](../application-user-guide/agent-development/managed-agents/managed-agents-best-practices/managed-agents-production.md)：`vault_ids` 在 Deployment 中的配置。
--   [Credential API](https://help.aliyun.com/zh/model-studio/credential-create)：凭证接口的完整参数。
+-   [Credential API](../application-api-reference/managed-agents-api/credential-api/credential-create.md)：凭证接口的完整参数。

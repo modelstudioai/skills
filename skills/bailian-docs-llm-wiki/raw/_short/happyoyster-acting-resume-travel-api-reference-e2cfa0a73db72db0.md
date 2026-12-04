@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-acting-resume-travel-api-reference
+---
+
 # HappyOyster-Acting-恢复Travel API参考
 
 恢复已暂停的 Acting Travel，使其重新进入运行状态。

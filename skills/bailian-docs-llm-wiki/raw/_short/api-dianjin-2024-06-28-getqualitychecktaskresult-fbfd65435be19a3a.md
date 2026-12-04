@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getqualitychecktaskresult
+---
+
 # GetQualityCheckTaskResult - 获取质检结果
 
 获取质检结果。

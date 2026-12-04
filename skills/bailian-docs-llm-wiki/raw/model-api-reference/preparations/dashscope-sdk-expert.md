@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/dashscope-sdk-expert
+---
+
 # DashScope SDK Expert
 
 DashScope Python SDK 内置的 SDK 智能助手——只描述需求即可拿到校验过版本的可运行代码，贴报错或给文件路径即可自动诊断、修复并验证。

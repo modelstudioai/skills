@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/best-practice-aoq-omni-realtime
+---
+
 # 通过AOQ使用qwen3.8-omni-flash-realtime实现实时通话
 
 本文档说明如何在 Android、iOS、HarmonyOS 平台接入 AOQ Client SDK，实现 AOQ+qwen3.8-omni-flash-realtime 音视频通话功能。

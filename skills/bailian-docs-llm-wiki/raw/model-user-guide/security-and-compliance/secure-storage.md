@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/secure-storage
+---
+
 # 私网访问配置
 
 -   [配置终端节点并发起连接](secure-storage/configure-an-endpoint-and-initiate-a-connection.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-gettagmininganalysistask
+---
+
 # GetTagMiningAnalysisTask - 获取标签挖掘分析任务结果
 
 获取挖掘分析任务结果。
@@ -56,7 +60,7 @@ GET /{workspaceId}/quanmiao/lightapp/getTagMiningAnalysisTask HTTP/1.1
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
 | taskId | string | 否 | 任务 ID | a3d1c2ac-f086-4a21-9069-f5631542f5a2 |
-| workspaceId | string | 否 | [workspaceId](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id) | llm-xx |
+| workspaceId | string | 否 | [workspaceId](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md) | llm-xx |
 
 <a id="返回参数"></a>
 

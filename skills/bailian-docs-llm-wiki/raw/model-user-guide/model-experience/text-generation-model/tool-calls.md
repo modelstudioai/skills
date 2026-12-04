@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tool-calls
+---
+
 # 工具调用
 
 -   [Function Calling](tool-calls/qwen-function-calling.md)

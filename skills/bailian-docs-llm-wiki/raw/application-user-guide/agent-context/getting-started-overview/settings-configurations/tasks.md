@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/tasks
+---
+
 # 任务记录
 
 通过任务记录查找某次解析或抽取处理、确认任务状态、核对当时使用的设置，并重新打开结果。

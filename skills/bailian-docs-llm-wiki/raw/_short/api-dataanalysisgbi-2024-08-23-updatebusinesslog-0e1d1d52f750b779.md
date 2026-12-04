@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-updatebusinesslogic
+---
+
 # UpdateBusinessLogic - 修改业务逻辑解释
 
 修改当前指定业务空间下所指定的业务逻辑解释。

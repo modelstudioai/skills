@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-image-to-video-api-reference
+---
+
 # 爱诗-图生视频-基于首帧API参考
 
 爱诗-图生视频模型根据 输入图像 和 文本提示词 ，生成一段流畅的视频。

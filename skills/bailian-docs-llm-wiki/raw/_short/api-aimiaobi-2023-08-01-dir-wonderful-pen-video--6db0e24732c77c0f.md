@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-pen-video-mixed-cut
+---
+
 # 妙笔-视频混剪
 
 -   [GetClipsBuildInResource](api-aimiaobi-2023-08-01-getclipsbuildinresource-d1ab0d82b9ba11de.md)

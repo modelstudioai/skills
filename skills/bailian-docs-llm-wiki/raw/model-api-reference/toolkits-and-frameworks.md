@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/toolkits-and-frameworks
+---
+
 # 工具包/框架
 
 -   [OpenAI兼容-Chat](toolkits-and-frameworks/compatibility-of-openai-with-dashscope.md)

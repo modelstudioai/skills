@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/plug-in
+---
+
 # 插件
 
 -   [插件概述](plug-in/plug-in-overview.md)

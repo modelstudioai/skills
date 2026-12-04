@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getdocumenturl
+---
+
 # GetDocumentUrl - 获取文档的下载链接
 
 获取文档的下载链接，链接过期时间为1小时。

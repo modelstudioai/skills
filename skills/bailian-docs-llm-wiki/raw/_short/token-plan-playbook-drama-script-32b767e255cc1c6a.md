@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-drama-script
+---
+
 # 短剧脚本 · 把干货稿改成能拍的分镜
 
 深度思考模型把干货稿改成 60 秒口播脚本，按 JSON 逐镜输出。

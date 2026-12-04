@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-motioncontrol-api-reference
+---
+
 # 爱诗-视频动作模仿API参考
 
 爱诗-视频动作模仿模型支持输入 人物图片 和 动作参考视频 ，将视频中的动作迁移到目标角色上，生成角色复现相同动作的新视频。适用于动作模仿、编舞复刻、角色动画生成等场景。

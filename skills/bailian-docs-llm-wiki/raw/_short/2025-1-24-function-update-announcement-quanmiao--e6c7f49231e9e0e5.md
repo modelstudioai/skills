@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/2025-1-24-function-update-announcement-quanmiao-light-application
+---
+
 # 2025年1月24日更新
 
 2025年1月24日全妙轻应用（网络内容安全审核）新增文章校对场景示例和批处理接口。

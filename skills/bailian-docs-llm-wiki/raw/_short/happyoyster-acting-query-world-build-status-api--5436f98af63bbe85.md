@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-acting-query-world-build-status-api-reference
+---
+
 # HappyOyster-Acting-查询World构建状态 API参考
 
 查询 Acting World 的构建进度。接口返回加密 World ID、构建状态和首帧 URL，客户端轮询直至 World 进入 ready。

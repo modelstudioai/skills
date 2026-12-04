@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-pen-material-library-custom-text
+---
+
 # 妙笔-素材库-自定义文本
 
 -   [GetCustomText - 获取自定义文本](api-aimiaobi-2023-08-01-getcustomtext-8157bfb9335a59f8.md)

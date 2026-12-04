@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tripo-api-reference
+---
+
 # Tripo
 
 -   [3D模型生成](tripo-api-reference/tripo-generation-api-reference.md)

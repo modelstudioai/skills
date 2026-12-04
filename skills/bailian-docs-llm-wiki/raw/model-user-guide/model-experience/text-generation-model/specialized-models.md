@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/specialized-models
+---
+
 # 专项模型
 
 -   [长上下文（Qwen-Long）](specialized-models/long-context-qwen-long.md)

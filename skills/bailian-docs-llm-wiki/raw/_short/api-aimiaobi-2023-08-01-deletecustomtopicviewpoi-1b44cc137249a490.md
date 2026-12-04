@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletecustomtopicviewpointbyid
+---
+
 # DeleteCustomTopicViewPointById - 删除自定义选题视角
 
 根据自定义选题视角ID删除自定义选题视角。

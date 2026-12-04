@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/image-creative-tools-api-reference
+---
+
 # 创意工具
 
 -   [人像风格重绘](image-creative-tools-api-reference/portrait-style-redraw-api-reference.md)

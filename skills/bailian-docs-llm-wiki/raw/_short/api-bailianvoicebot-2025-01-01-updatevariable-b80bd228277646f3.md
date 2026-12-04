@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updatevariable
+---
+
 # UpdateVariable - 更新变量
 
 <a id="调试"></a>

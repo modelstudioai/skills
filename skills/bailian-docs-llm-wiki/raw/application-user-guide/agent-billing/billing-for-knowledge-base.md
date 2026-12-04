@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
+---
+
 # 知识库计费说明
 
 阿里云百炼知识库服务自 2026 年 1 月 4 日起正式开始计费。本文介绍知识库的计费方式、费用构成、计费示例与账单管理。

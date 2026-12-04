@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-permissions-and-usage
+---
+
 # 权限与使用规范
 
 Token Plan 的购买与订阅权限、RAM 子账号授权、使用范围、API Key 规范和数据使用政策。

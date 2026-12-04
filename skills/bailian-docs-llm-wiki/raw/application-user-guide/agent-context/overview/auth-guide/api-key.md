@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/api-key
+---
+
 # API Key 配置
 
 用 API Key 完成身份验证，以语雀为例说明字段与密钥保管。

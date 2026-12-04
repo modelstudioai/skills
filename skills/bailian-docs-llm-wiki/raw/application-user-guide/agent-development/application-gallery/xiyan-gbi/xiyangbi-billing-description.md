@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/xiyangbi-billing-description
+---
+
 # 析言GBI计费说明
 
 在使用析言GBI进行数据查询、数据分析以及专属模型定制等操作时，将会产生相关费用。本文为您介绍了析言GBI的计费规则。

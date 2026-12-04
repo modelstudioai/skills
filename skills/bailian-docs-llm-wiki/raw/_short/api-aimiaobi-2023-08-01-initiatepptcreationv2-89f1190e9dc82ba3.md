@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-initiatepptcreationv2
+---
+
 # InitiatePptCreationV2
 
 初始化PPT创建操作V2

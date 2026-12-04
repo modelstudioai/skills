@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/budget-management
+---
+
 # 预算管理
 
 为账号、业务空间或 API Key 设置模型推理的月度预算与预警，支持达预算后自动停止按量调用。

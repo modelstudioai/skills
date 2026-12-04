@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/more-tools-guide
+---
+
 # 更多工具
 
 -   [通用接入指南](more-tools-guide/more-tools.md)

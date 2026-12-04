@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-query-travel-status-api-reference
+---
+
 # HappyOyster-Adventure-查询Travel状态 API参考
 
 查询 Adventure Travel 生命周期、服务端推流状态和当前世界的动作池，也可同时上报客户端拉流或播放心跳。

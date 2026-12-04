@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-personal-overview
+---
+
 # 个人版订阅与权益
 
 Token Plan 个人版的套餐权益、账号权限、升级续费、退订和使用规则。
@@ -104,6 +108,7 @@ Grok Build 原名为 Cursor，Grok Build 与 Cursor 指同一个工具。
 
 | 模型 ID（Model ID） | 模型能力 |
 | --- | --- |
+| glm-5.4 | 推理模型、视觉理解、文本生成 |
 | glm-5.3 | 推理模型、文本生成 |
 | glm-5.2 | 推理模型、文本生成 |
 

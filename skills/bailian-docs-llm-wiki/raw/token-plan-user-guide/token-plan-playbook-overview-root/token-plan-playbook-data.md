@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-data
+---
+
 # 资料与数据处理
 
 -   [产线质检 · 视频看一遍逐件判定](../../_short/token-plan-playbook-production-line-qc-a20f438fb3424ba4.md)

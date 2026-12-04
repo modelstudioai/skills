@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/list-model-permissions
+---
+
 # 查询模型授权
 
 调用 GET /api/v1/models/permissions 接口查询当前业务空间下可授权或已授权的模型列表及其权限明细。

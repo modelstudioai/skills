@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/direct-generation
+---
+
 # 直接生成
 
 <a id="功能概述"></a>

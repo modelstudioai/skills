@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getlibrary
+---
+
 # GetLibrary - 获取文档库详情
 
 查看文档库的详细配置，包括文档库名称、描述以及索引等详细配置信息。

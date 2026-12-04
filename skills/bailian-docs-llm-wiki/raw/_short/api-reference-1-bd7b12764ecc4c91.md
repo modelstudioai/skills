@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-reference-1
+---
+
 # API参考
 
 -   [API概览](api-quanmiaolightapp-2024-08-01-overview-0bb70ed3772b8ff1.md)

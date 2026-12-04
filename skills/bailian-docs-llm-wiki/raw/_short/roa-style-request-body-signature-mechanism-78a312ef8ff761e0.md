@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/roa-style-request-body-signature-mechanism
+---
+
 # ROA风格请求体&签名机制
 
 通过公共请求头设置接口必要的参数信息，在签名机制的实现上屏蔽了接口风格的差异，更标准、更简单。本文提供了详细的指南，用于帮助您了解和实施阿里云SDK V3版的请求结构和签名过程。您会了解如何构造标准的HTTP请求，以及如何使用正确的签名算法来验证请求的身份，确保传输的数据的完整性和安全性。如果您想自研阿里云OpenAPI的请求签名，您可以参考本文。

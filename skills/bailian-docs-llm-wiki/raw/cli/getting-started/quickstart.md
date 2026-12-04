@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/quickstart
+---
+
 # 快速开始
 
 3 步接入阿里云百炼 CLI，向 Agent 下发第一个需求。

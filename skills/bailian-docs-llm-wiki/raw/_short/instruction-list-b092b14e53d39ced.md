@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/instruction-list
+---
+
 # 指令列表
 
 <a id="指令简介"></a>

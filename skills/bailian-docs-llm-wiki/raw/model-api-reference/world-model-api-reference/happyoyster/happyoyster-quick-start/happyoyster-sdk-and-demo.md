@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-sdk-and-demo
+---
+
 # 下载 SDK 与 Demo
 
 下载 HappyOyster 各端客户端 SDK 与服务端 Demo 参考实现。

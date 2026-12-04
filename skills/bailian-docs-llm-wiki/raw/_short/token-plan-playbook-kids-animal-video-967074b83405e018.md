@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-kids-animal-video
+---
+
 # 儿童趣味动物视频生成
 
 一个动物词生成儿童童话与三拍脚本，再文生视频出 5 秒动画。

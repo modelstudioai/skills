@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-directing-delete-world-api-reference
+---
+
 # HappyOyster-Directing-删除World API参考
 
 删除当前主账号名下的 Directing World。同账号下 World 已不存在时幂等返回 deleted=false。

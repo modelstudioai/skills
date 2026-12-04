@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/quickstart
+---
+
 # 快速开始
 
 3 步创建知识库，完成一次检索与问答
@@ -88,7 +92,7 @@
 
 ### 3\. 通过 API 接入应用
 
-先按 [API 服务地址](https://help.aliyun.com/zh/model-studio/rag-api-overview#h-ragapi-overview-endpoint) 在控制台**业务空间管理**中获取实际 `workspace_id`，替换下方地址中的 `{workspace_id}`。API Key 和知识库应属于这个业务空间，知识库状态应为**已就绪**。
+先按 [API 服务地址](../../../../application-api-reference/rag-api/rag-api-overview.md#h-ragapi-overview-endpoint) 在控制台**业务空间管理**中获取实际 `workspace_id`，替换下方地址中的 `{workspace_id}`。API Key 和知识库应属于这个业务空间，知识库状态应为**已就绪**。
 
 将 API Key 配置到环境变量，替换占位值后执行：
 
@@ -157,6 +161,6 @@ curl -X POST https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/indices/
 
 
 
-](https://help.aliyun.com/zh/model-studio/rag-api-overview)
+](../../../../application-api-reference/rag-api/rag-api-overview.md)
 
 创建问答服务获得流式回答：[知识问答](../service/rag-knowledge-qa.md)。了解 RAG 工作原理：[核心概念](concepts.md)。

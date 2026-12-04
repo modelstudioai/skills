@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory-library
+---
+
 # 记忆库
 
 大模型受上下文窗口限制，跨会话无法保留记忆，导致每次对话都从零开始。记忆库通过自动提取对话中的关键信息并持久化存储，使智能体能够跨会话持续引用用户偏好和历史信息，提供个性化、连贯的对话体验。
@@ -91,6 +95,6 @@
 -   [核心概念](overview/concepts.md)
 -   [集成方式概览](integration-overview.md)
 -   [长期记忆 API](long-term-memory-2-0.md)
--   [长期记忆 API 参考](https://help.aliyun.com/zh/model-studio/long-term-memory-api-reference)
+-   [长期记忆 API 参考](../../../application-api-reference/long-term-memory-new/long-term-memory-api-reference.md)
 -   [计费说明](../../agent-billing/billing-f23f20af1adb6c6b.md)
 -   [常见问题](integration-overview/faq.md)

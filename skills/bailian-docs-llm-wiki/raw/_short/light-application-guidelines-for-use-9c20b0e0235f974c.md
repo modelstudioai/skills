@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/light-application-guidelines-for-use
+---
+
 # 使用指南
 
 -   [电商文案智能可控生成](intelligent-and-controllable-generation-of-e-com-2b318e596c72856a.md)

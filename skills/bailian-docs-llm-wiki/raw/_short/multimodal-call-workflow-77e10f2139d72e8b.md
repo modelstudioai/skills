@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-call-workflow
+---
+
 # 接入百炼工作流应用
 
 本文主要介绍如何在多模态交互应用中接入百炼工作流和调用方式。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/agent-create-node
+---
+
 # 智能体创建节点
 
 当工作流中需要一个具备对话能力、能调用知识库或插件的智能体来处理任务时，智能体创建节点通过配置模型、Prompt、知识库和插件，在工作流内动态创建一个智能体来处理输入并返回结果。该智能体仅在工作流运行期间存在，不会创建为独立的智能体应用。

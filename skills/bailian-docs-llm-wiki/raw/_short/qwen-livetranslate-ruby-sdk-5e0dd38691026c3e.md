@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-livetranslate-ruby-sdk
+---
+
 # Qwen-LiveTranslate-Realtime Ruby SDK
 
 使用 Ruby SDK 调用 Qwen-LiveTranslate-Realtime，将中文录音实时翻译成英文并打印译文。

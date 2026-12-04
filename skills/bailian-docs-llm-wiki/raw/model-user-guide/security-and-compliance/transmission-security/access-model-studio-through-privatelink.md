@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/access-model-studio-through-privatelink
+---
+
 # 通过终端节点私网访问阿里云百炼模型或应用 API
 
 为了在 VPC 内直接调用阿里云百炼的模型或应用 API，且确保流量不经过公网，可以在百炼控制台添加私网连接，将通信完全限制在阿里云内网。

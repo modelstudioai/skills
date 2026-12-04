@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/create-token-plan-invite-link
+---
+
 # 创建成员邀请链接
 
 创建TokenPlan成员邀请链接
@@ -86,7 +90,13 @@ false：失败
 
 本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。
 
-<a id="code-block"></a>
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
 
 ```bash
 curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/invite/link/create?ExpireType=DAYS_7&SsoSource=SAML" \
@@ -98,13 +108,77 @@ curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/invite/link/
     --header "Authorization: ACS3-HMAC-SHA256 Credential=${ALIBABA_CLOUD_ACCESS_KEY_ID},SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=${SIGNATURE}"
 ```
 
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
+
+```python
+import os
+
+from alibabacloud_modelstudio20260210.client import Client
+from alibabacloud_modelstudio20260210 import models
+from alibabacloud_tea_openapi import models as open_api_models
+
+config = open_api_models.Config(
+    access_key_id=os.environ["ALIBABA_CLOUD_ACCESS_KEY_ID"],
+    access_key_secret=os.environ["ALIBABA_CLOUD_ACCESS_KEY_SECRET"],
+    endpoint="modelstudio.cn-beijing.aliyuncs.com",
+)
+client = Client(config)
+
+request = models.CreateTokenPlanInviteLinkRequest(
+    expire_type="DAYS_7",
+    sso_source="SAML",
+)
+response = client.create_token_plan_invite_link(request)
+print(response.body)
+```
+
+<a id="fig-code-group-java-tab"></a>
+
+Java
+
+<a id="code-code-group-java"></a>
+
+```java
+import com.aliyun.auth.credentials.Credential;
+import com.aliyun.auth.credentials.provider.StaticCredentialProvider;
+import com.aliyun.sdk.service.modelstudio20260210.AsyncClient;
+import com.aliyun.sdk.service.modelstudio20260210.DefaultAsyncClientBuilder;
+import com.aliyun.sdk.service.modelstudio20260210.models.CreateTokenPlanInviteLinkRequest;
+import com.aliyun.sdk.service.modelstudio20260210.models.CreateTokenPlanInviteLinkResponse;
+
+public class CreateTokenPlanInviteLink {
+    public static void main(String[] args) throws Exception {
+        StaticCredentialProvider provider = StaticCredentialProvider.create(Credential.builder()
+            .accessKeyId(System.getenv("ALIBABA_CLOUD_ACCESS_KEY_ID"))
+            .accessKeySecret(System.getenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET"))
+            .build());
+        AsyncClient client = new DefaultAsyncClientBuilder()
+            .credentialsProvider(provider)
+            .region("cn-beijing")
+            .build();
+
+        CreateTokenPlanInviteLinkRequest request = CreateTokenPlanInviteLinkRequest.builder()
+            .expireType("DAYS_7")
+            .ssoSource("SAML")
+            .build();
+        CreateTokenPlanInviteLinkResponse response = client.createTokenPlanInviteLink(request).get();
+        System.out.println(response.getBody());
+        client.close();
+    }
+}
+```
+
 <a id="返回示例"></a>
 
 <a id="tpa837cbf059"></a>
 
 ## 返回示例
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {

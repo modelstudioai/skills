@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/e-commerce-copy-intelligent-controllable-generation-billing
+---
+
 # 电商文案智能可控生成计费
 
 全妙产品矩阵包含4个SaaS产品妙笔/妙策/妙搜/妙读和若干个AI Agent（场景化能力），本文档主要介绍AI Agent中电商文案智能可控生成应用的计费。

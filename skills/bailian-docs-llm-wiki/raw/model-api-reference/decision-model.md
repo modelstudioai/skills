@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/decision-model
+---
+
 # 决策模型
 
 阿里云百炼决策模型总览，通过 System One 协议一次前向返回分类、评分与是非判断。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-1-0-acting
+---
+
 # happyoyster-1.0-acting
 
 HappyOyster Acting 是实时交互的角色演绎模型。基于多模态（文本/图像）输入生成指定人设风格的角色和场景，在任意时刻通过文本驱动角色实时演绎互动。

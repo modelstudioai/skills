@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/third-party-search-api-template
+---
+
 # 三方搜索API模板
 
 本文档提供了妙搜在接入三方企业搜索服务时所遵循的API规范。

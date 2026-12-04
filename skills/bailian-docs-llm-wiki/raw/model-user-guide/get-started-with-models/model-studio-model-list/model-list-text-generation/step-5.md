@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/step-5
+---
+
 # stepfun/step-5
 
 Step 5 是 StepFun 面向真实任务的新一代旗舰基模，重点覆盖编程与专业知识工作。模型原生支持文本、图片和视频输入，提供 1M tokens 上下文窗口，适合需要处理大量信息、调用工具，并持续推进到交付结果的任务。

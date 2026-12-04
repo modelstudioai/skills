@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/e-commerce-retail-promotion-copywriting-billing
+---
+
 # 电商零售推广文案写作计费
 
 全妙产品矩阵包含4个SaaS产品妙笔/妙策/妙搜/妙读和若干个AI Agent（场景化能力），本文档主要介绍AI Agent中电商零售推广文案写作应用的计费。

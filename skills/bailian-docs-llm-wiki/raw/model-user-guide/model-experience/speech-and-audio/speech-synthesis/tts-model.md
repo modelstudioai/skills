@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tts-model
+---
+
 # 语音合成概述
 
 百炼语音合成可将文本转换为语音，支持系统音色，也可通过音色复刻、音色设计创建自定义音色，并可控制语速、情感、发音等合成效果。

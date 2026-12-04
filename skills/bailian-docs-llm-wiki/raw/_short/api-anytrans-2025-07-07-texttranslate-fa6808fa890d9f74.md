@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-anytrans-2025-07-07-texttranslate
+---
+
 # TextTranslate
 
 通义多模态翻译文本翻译

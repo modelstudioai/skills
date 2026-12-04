@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/viduq3-pro-fast-img2video
+---
+
 # vidu/viduq3-pro-fast_img2video
 
 输入图片与文本描述，生成视频。ViduQ3-Pro-fast生成速度更快，性价比更高；较 ViduQ2-Pro-fast 生成时长 10 秒扩展至 16 秒 ，可实现更复杂的镜头切换与叙事逻辑。

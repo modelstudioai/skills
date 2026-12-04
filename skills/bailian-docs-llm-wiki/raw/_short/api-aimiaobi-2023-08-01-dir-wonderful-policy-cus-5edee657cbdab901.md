@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-policy-custom-topic
+---
+
 # 妙策-自定义话题
 
 -   [DeleteCustomTopicByTopic - 删除自定义热点事件](api-aimiaobi-2023-08-01-deletecustomtopicbytopic-0b9cd39aeb957af4.md)

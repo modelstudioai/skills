@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deepsearch-guide
+---
+
 # 操作指南
 
 <a id="应用开通"></a>

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getdocclustertask
+---
+
 # GetDocClusterTask - 获取内容聚合任务结果
 
 获取内容聚合任务结果。

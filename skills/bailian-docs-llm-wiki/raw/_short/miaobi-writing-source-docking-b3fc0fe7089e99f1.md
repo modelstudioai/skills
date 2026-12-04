@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/miaobi-writing-source-docking
+---
+
 # 妙笔写作信源对接
 
 本文档主要介绍妙笔对接写作信源的操作步骤，有两种写作信源的对接方式，分别是API对接和本地上传，它们均可以作为写作信源提供相应素材能力。

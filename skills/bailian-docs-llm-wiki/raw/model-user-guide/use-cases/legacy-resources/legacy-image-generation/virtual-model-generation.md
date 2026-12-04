@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/virtual-model-generation
+---
+
 # 虚拟模特生成
 
 万相-虚拟模特模型支持在保持真人实拍模特站姿不变的前提下，对拍摄背景图、模特进行替换，快速生成更多模特拍摄图。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk-ruby
+---
+
 # Qwen-Audio-TTS Ruby SDK
 
 使用 Ruby SDK 调用 Qwen-Audio-TTS，将文本合成为语音并保存为 WAV 文件。

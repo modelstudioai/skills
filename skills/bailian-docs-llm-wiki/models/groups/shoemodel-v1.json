@@ -12,6 +12,7 @@
         ]
       },
       "description": "鞋靴模特支持输入多视角鞋靴系列图片，同时对输入模特模板图的鞋子区域进行鞋靴AI试穿，实现模特鞋靴布局重绘生成，最终生成图片的效果, 布局自然、细节丰富、画面细腻、试穿结果逼真。可用于模特商品图设计、新鞋AI试穿、模特穿戴布局重绘等场景。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen",
       "model": "shoemodel-v1",
@@ -20,6 +21,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2024-06-21T02:47:24.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "鞋靴模特",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/shoe-model-api",

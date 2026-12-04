@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-mt-uni-api
+---
+
 # Qwen-MT-Uni API参考
 
 <a id="模型概览"></a>

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/viduq2-fast-reference2image
+---
+
 # vidu/viduq2-fast_reference2image
 
 输入0-14张参考图片或文本描述，支持参考生图、文生图、图片编辑，语义理解能力大幅提升，支持更多风格。

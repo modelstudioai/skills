@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/add-an-ai-assistant-to-your-website-in-10-minutes
+---
+
 # 在网站上增加一个AI助手
 
 在阿里云上您可快速为您的网站添加一个可高度自定义的AI 助手，以便全天候（7x24小时）回应客户咨询，提升用户体验、增强业务竞争力。

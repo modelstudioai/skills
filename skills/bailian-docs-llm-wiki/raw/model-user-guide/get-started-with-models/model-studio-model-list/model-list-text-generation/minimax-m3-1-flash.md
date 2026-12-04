@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/minimax-m3-1-flash
+---
+
 # MiniMax/MiniMax-M3.1-Flash
 
 MiniMax M3.1 Flash 是面向 Agentic 任务的高性能多模态模型，支持 100 万 Token 上下文窗口，在复杂任务、软件开发和网络安全等场景中兼顾效果、推理速度与使用成本。

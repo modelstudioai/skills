@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-agent-async-get-task-result
+---
+
 # 通过回调获取异步任务结果
 
 本文介绍如何以异步回调获取听悟Agent任务结果。

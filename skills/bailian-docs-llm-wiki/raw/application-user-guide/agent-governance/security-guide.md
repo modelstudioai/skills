@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/security-guide
+---
+
 # Security
 
 Security 安全防护导航

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/custom-alarm-clock
+---
+
 # 通过自定义指令实现闹钟
 
 闹钟、日程、备忘能力，优先使用系统预置的多模态备忘录 Agent。如需自定义闹钟，可使用自定义指令功能实现，本文介绍自定义指令中“创建闹钟”的最佳实践。

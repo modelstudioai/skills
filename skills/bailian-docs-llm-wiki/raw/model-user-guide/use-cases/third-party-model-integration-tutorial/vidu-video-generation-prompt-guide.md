@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vidu-video-generation-prompt-guide
+---
+
 # Vidu视频生成Prompt指南
 
 本文涵盖从提示词公式、关键词词典到进阶案例的完整实践方法。

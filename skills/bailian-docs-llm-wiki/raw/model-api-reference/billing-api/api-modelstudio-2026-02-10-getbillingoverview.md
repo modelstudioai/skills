@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-modelstudio-2026-02-10-getbillingoverview
+---
+
 # GetBillingOverview
 
 查询指定月份的账单总览信息，支持按维度分组聚合和筛选。

@@ -1,76 +1,77 @@
 # use chat client or development tool
 
-本页汇总在第三方聊天客户端与 AI 编程工具中接入阿里云百炼模型的方式。所有工具均通过 OpenAI 兼容或 Anthropic 兼容协议调用百炼，核心差异在于计费方案对应的 API Key、Base URL 和可用模型列表。未单独收录的工具可按 [通用接入指南](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/more-tools.md) 自行配置。
+阿里云百炼支持在多种聊天客户端和 AI 编程工具中使用其模型，涵盖 Token Plan（个人版/团队版）、按量计费和 Coding Plan 三种计费方案。不同工具支持的协议（OpenAI 兼容 / Anthropic 兼容）和配置方式各异，但核心流程一致：获取对应方案的 API Key → 填写 Base URL 和模型 ID → 验证连通性。本文汇总各工具的接入要点、关键参数和使用限制。
 
-## 计费方案与凭证
+## 支持的计费方案与 Base URL
 
-三种计费方案的 API Key **互不通用**，必须与 Base URL、模型 ID 属于同一方案，否则返回 401 或"模型不存在"。
+所有工具共享以下三套接入地址，详见[通用接入指南](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/more-tools.md)：
 
-| 方案 | API Key 获取入口 |
-| --- | --- |
-| Token Plan 个人版 | 控制台 → 订阅 → Token Plan 个人版 |
-| Token Plan 团队版 | 控制台 → 组织成员管理，先分配坐席再获取 Key |
-| 按量计费 | 控制台 → API Key（需与 Base URL 同地域） |
-| Coding Plan | 控制台 → 订阅 → Coding Plan |
+| 计费方案 | OpenAI 兼容 Base URL | Anthropic 兼容 Base URL |
+|---|---|---|
+| **Token Plan** | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` | `https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic` |
+| **按量计费** | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic` |
+| **Coding Plan** | `https://coding.dashscope.aliyuncs.com/v1` | `https://coding.dashscope.aliyuncs.com/apps/anthropic` |
 
-## Base URL 对照表
+> **注意**：三种方案的 API Key **互不通用**。Token Plan API Key 不能用于按量计费或 Coding Plan 的 Base URL，反之亦然。按量计费还需将 `{WorkspaceId}` 替换为实际的 Workspace ID，且 API Key 必须与 Base URL 同地域（华北2 北京）。
 
-以华北2（北京）为例。`{WorkspaceId}` 需替换为真实 Workspace ID。
+## 可用模型概览
 
-| 方案 | OpenAI 兼容 | Anthropic 兼容 |
-| --- | --- | --- |
-| Token Plan | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` | `https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic` |
-| 按量计费 | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic` |
-| Coding Plan | `https://coding.dashscope.aliyuncs.com/v1` | `https://coding.dashscope.aliyuncs.com/apps/anthropic` |
+以 [千问](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/qwen-office-assistant.md) 文档中列出的 Token Plan 模型为例：
 
-填写规则：多数工具只填 Base URL，**不要追加 `/chat/completions`**；VS Code 的 Custom Endpoint 例外，`models[].url` 需要完整路径（见 [VS Code](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/vscode-tool-guide.md)）。OpenCode / Kilo CLI 使用 `@ai-sdk/anthropic` 时 baseURL 结尾为 `/apps/anthropic/v1`。
+| 模型 | 定位 |
+|---|---|
+| Qwen4-Max | 旗舰模型，复杂推理与编程 |
+| Qwen3.8-Max | 复杂推理与编程 |
+| Qwen3.8-Flash | 快速、低成本 |
+| Qwen3.7-Max | 复杂推理 |
+| Qwen3.7-Plus | 性能与成本均衡 |
+| Qwen3.6-Flash | 快速、低成本 |
 
-## 支持的模型
+Token Plan 支持 `auto` 模型标识，由平台自动路由到合适的模型。按量计费常用 `qwen3.8-max`、`qwen3.8-flash`；Coding Plan 常用 `qwen3.7-plus`。完整模型列表请参考各方案的官方文档。
 
-- **Token Plan**：`auto`（自动路由）、`qwen4-max`、`qwen3.8-max`、`qwen3.8-flash`、`qwen3.7-max`、`qwen3.7-plus`、`qwen3.6-flash`。实际范围以个人版/团队版套餐支持列表为准。
-- **按量计费**：如 `qwen3.8-max`、`qwen3.8-flash`，以 [OpenAI 兼容接口](../concepts/openai-compatible-api.md)支持列表为准。
-- **Coding Plan**：如 `qwen3.7-plus`。
+## 工具分类与接入方式
 
-模型 ID 区分大小写，不带额外前后缀。部分工具内置的 provider 模型目录可能多于套餐实际支持范围，以套餐列表为准。
+### GUI 聊天客户端
 
-### 关键参数
+这类工具通过图形界面添加自定义模型供应商，填写 Base URL、API Key 和模型 ID 即可。
 
-| 参数 | 说明 |
-| --- | --- |
-| `contextWindow` / `maxInputTokens` | qwen4-max 上下文 1M Token；输入与输出 Token 之和不得超过上下文长度 |
-| `maxTokens` / `maxOutputTokens` | qwen4-max 非思考模式最大输出 131,072；思考 + 最终回答合计最大 262,144 |
-| `reasoning_effort` / Thinking Effort | qwen4-max 默认 `high`，`thinking_budget=131072`；Codex 元数据支持 low/medium/high/xhigh |
-| `enable_thinking` | 仅支持思考模式的模型必须开启，否则报 `The value of the enable_thinking parameter is restricted to True` |
-| `wire_api`（Codex） | Token Plan / 按量计费用 `responses`；Coding Plan 用 `chat` |
+| 工具 | 协议 | 配置入口 | 参考文档 |
+|---|---|---|---|
+| **Cherry Studio** | OpenAI 兼容 | 设置 → 模型 → 添加，提供商类型选 OpenAI | [Cherry Studio](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cherry-studio.md) |
+| **Chatbox** | OpenAI 兼容 | 设置 → 模型提供方 → 添加，API 模式选 OpenAI API 兼容 | [Chatbox](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/chatbox.md) |
+| **千问（千问Go）** | 内置集成 | 千问Go → 添加模型，粘贴 Token Plan API Key | [千问](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/qwen-office-assistant.md) |
+| **WorkBuddy** | OpenAI 兼容 | 模型选择器 → 配置自定义模型，供应商选自定义 | [接入 WorkBuddy](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/workbuddy.md) |
 
-> **注意**：不同文档给出的 `auto` 输出上限不一致——[OpenClaw](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/openclaw.md) 与 OpenCode 配置示例写 `393216`，而 Claude Code 文档中 qwen4-max 的思考+回答合计上限为 `262144`。建议按具体模型规格填写，不要直接沿用 `auto` 的示例值。
+> **注意**：千问Go **仅支持 Token Plan**（个人版和团队版），不支持按量计费或 Coding Plan。手机 APP 需升级到 7.1.2 及以上版本。WorkBuddy 的自定义模型仅支持 OpenAI Chat Completions 协议，不支持 Responses API 与 Anthropic 协议。
 
-## 使用方式
+### IDE 与编辑器插件
 
-### 内置 provider（推荐）
+| 工具 | 协议 | 配置方式 | 参考文档 |
+|---|---|---|---|
+| **Grok Build（原 Cursor）** | OpenAI 兼容 | Settings → Models，开启 OpenAI API Key 和 Override Base URL | [Grok Build](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cursor.md) |
+| **Cline** | OpenAI 兼容 | Bring my own API key → OpenAI Compatible | [Cline](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cline.md) |
+| **Trae** | OpenAI 兼容 | 设置 → 模型 → 添加模型 → 自定义模型 | [Trae](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/trae-tool-guide.md) |
+| **VS Code** | OpenAI Chat Completions | `Chat: Manage Language Models` → Custom Endpoint | [VS Code](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/vscode-tool-guide.md) |
+| **ZCode** | OpenAI / Anthropic | 模型设置 → 添加供应商，支持双协议 | [ZCode](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/zcode-tool-guide.md) |
+| **Qoder** | 内置集成 | 桌面端/IDE：设置 → 模型 → 添加，选阿里云百炼 - 中国 | [Qoder](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/qoder-agent.md) |
 
-以下工具已内置百炼供应商，只需选择方案并粘贴 API Key：
+Grok Build 和 Cline 还支持通过安装百炼 CLI（`npm install -g bailian-cli`）注册 Skill，在对话中直接调用百炼能力。
 
-| 工具 | 入口 |
-| --- | --- |
-| Qwen Code | `qwen` → Alibaba ModelStudio → China (Beijing)；桌面版/IDE 插件同理 |
-| Qoder | 设置 → 模型 → 添加模型 → 阿里云百炼 - 中国；CLI 用 `/model` → Custom |
-| OpenCode / Kilo CLI | `/connect` → Alibaba Token Plan / Alibaba / Alibaba Coding Plan (China)，再 `/models` |
-| Hermes Agent | `hermes model` → Qwen → 对应 provider（v2026.8.31 起内置） |
-| QwenPaw | `qwenpaw models config`，或 Console `http://127.0.0.1:8088/` |
-| DeepSeek Harness | `dsh web` → 设置 → 模型；Token Plan 用内置 provider，其余用自定义模型 API |
-| OpenClaw | `openclaw plugins install @openclaw/qwen-provider`，再 `openclaw onboard --auth-choice ...` |
-| Trae | 设置 → 模型 → 添加模型；按量计费/Coding Plan 选"阿里云"，Token Plan 选"自定义模型" |
+### CLI 编程工具
 
-### 手动填写自定义模型
+| 工具 | 协议 | 快速配置命令 | 配置文件路径 |
+|---|---|---|---|
+| **Claude Code** | Anthropic | 设置环境变量 `ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_BASE_URL` 等 | 环境变量或配置文件 |
+| **Codex** | OpenAI Responses / Chat | 编辑 `config.toml` | `~/.codex/config.toml` |
+| **Qwen Code** | OpenAI 兼容 | `qwen` → 选 Alibaba ModelStudio | `~/.qwen/settings.json` |
+| **OpenCode** | Anthropic | `/connect` → 选服务商 | `~/.config/opencode/opencode.json` |
+| **Kilo CLI** | Anthropic | `/connect` → 选服务商 | `~/.config/kilo/config.json` |
+| **Hermes Agent** | OpenAI / Anthropic | `hermes model` → 选 provider | `~/.hermes/config.yaml` |
+| **QwenPaw** | OpenAI 兼容 | `qwenpaw models config` | `~/.qwenpaw.secret/providers/custom/<id>.json` |
 
-Grok Build（原 Cursor）、Cline、Cherry Studio、Chatbox、WorkBuddy、ZCode、VS Code 等需在设置中选择 OpenAI Compatible / Anthropic 协议，手动填写 Base URL、API Key、Model ID。详见 [更多工具](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide.md) 下的各工具页面。
+#### Claude Code 关键环境变量
 
-### 环境变量与配置文件
-
-适合 CI、无 GUI 环境或需要持久化配置的场景。
-
-**Claude Code**（环境变量，仅当前终端生效）：
+以 Token Plan 为例（参见 [Claude Code](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/claude-code.md)）：
 
 ```bash
 export ANTHROPIC_AUTH_TOKEN="YOUR_API_KEY"
@@ -83,9 +84,11 @@ export CLAUDE_CODE_SUBAGENT_MODEL="auto"
 export CLAUDE_CODE_MAX_CONTEXT_TOKENS="983616"
 ```
 
-长输出被截断时追加 `CLAUDE_CODE_MAX_OUTPUT_TOKENS=131072`。完整说明见 [Claude Code](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/claude-code.md)。
+长输出被截断时可设置 `CLAUDE_CODE_MAX_OUTPUT_TOKENS=131072`。环境变量仅对当前终端生效，持久化需写入配置文件。也可使用 CC Switch 图形化管理多供应商切换。
 
-**Codex**（`~/.codex/config.toml`）：
+#### Codex 配置示例
+
+Token Plan 使用 Responses API（参见 [Codex](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/codex.md)）：
 
 ```toml
 model_provider = "Token_Plan"
@@ -98,96 +101,79 @@ env_key = "OPENAI_API_KEY"
 wire_api = "responses"
 ```
 
-需要在模型间切换时，另建 `~/.codex/model-catalog.local.json` 配置模型元数据，否则启动会提示 `Model metadata ... not found`（不影响调用）。参见 [Codex](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/codex.md)。
+> **注意**：Coding Plan 使用 Chat Completions API（`wire_api = "chat"`），需安装 Codex **0.93.0 或更早版本**（`npm install -g @openai/codex@0.93.0`）。新版 Codex 默认使用 Responses API，与 Coding Plan 不兼容。
 
-**其他配置文件路径**：
+### Agent 类工具
 
-| 工具 | 路径 |
-| --- | --- |
-| Qwen Code | `~/.qwen/settings.json` |
-| OpenCode | `~/.config/opencode/opencode.json` |
-| Kilo CLI | `~/.config/kilo/config.json` |
-| Hermes Agent | `~/.hermes/config.yaml`（Windows：`%LOCALAPPDATA%\hermes\config.yaml`） |
-| OpenClaw | `~/.openclaw/openclaw.json` |
-| DeepSeek Harness | `~/.dsh/profiles/web/cordis.patch.yml` |
-| QwenPaw | `~/.qwenpaw.secret/providers/custom/<provider-id>.json` |
-| VS Code | `chatLanguageModels.json` |
+| 工具 | 协议 | 配置方式 |
+|---|---|---|
+| **OpenClaw** | Anthropic | `openclaw plugins install @openclaw/qwen-provider` → `openclaw onboard --auth-choice qwen-token-plan-cn` |
+| **DeepSeek Harness (DSH)** | OpenAI Chat Completions | `dsh web` → Web UI 设置 → 模型 → 添加模型提供商 |
 
-修改已有配置文件时只增量更新 `models` / `providers` / `agents` 等对应字段，不要全量覆盖。
+OpenClaw 的配置文件位于 `~/.openclaw/openclaw.json`，DSH 的配置文件位于 `~/.dsh/profiles/web/cordis.patch.yml`。两者均支持通过配置文件手动接入。
 
-### 验证
+## 关键参数说明
 
-```bash
-claude -p "你好"          # Claude Code
-qwen -p "你好"            # Qwen Code
-codex exec "你好"         # Codex
-opencode run "你好"       # OpenCode
-kilo run "你好"           # Kilo CLI
-hermes chat -q "你好"     # Hermes Agent
-qwenpaw task -i "你好"    # QwenPaw，返回 status: success
-```
+| 参数 | 说明 |
+|---|---|
+| `model` / 模型 ID | 必须与百炼模型名完全一致（区分大小写），如 `qwen3.8-max`。Token Plan 支持 `auto` 自动路由 |
+| `base_url` | 填写 Base URL 即可，**不要**追加 `/chat/completions`（VS Code 的 `url` 字段除外，需填完整路径） |
+| `api_key` | 按计费方案获取专属 Key，不可混用 |
+| `wire_api` | Codex 专用：Token Plan / 按量计费用 `responses`，Coding Plan 用 `chat` |
+| `context_window` | 模型上下文长度，如 qwen4-max 为 1M Token |
+| `max_output_tokens` | 最大输出 Token 数，因模型和模式而异 |
+| `reasoning_effort` / `thinking_budget` | 思考模式相关参数，部分模型仅支持思考模式运行 |
 
-GUI 工具在模型选择器中选中新增模型后发送一条消息即可。
+## 使用限制与注意事项
 
-## 限制和注意事项
+### 工具类型限制
 
-### 使用范围限制
+根据[通用接入指南](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/more-tools.md)，Token Plan 和 Coding Plan **仅限在 AI 编程工具和 OpenClaw 类型 Agent 中使用**。以下类型**不支持**接入：
 
-Token Plan 个人版、团队版和 Coding Plan **仅限在 AI 编程工具和 OpenClaw 类型 Agent 中使用**。以下场景不支持：
+- **工作流/自动化平台**：Dify、n8n、Coze 等
+- **API 测试工具**：Postman、Insomnia 等
+- **自定义应用程序**：直接在脚本或后端代码中调用 API
 
-- 工作流/自动化平台：Dify、n8n、Coze 等
-- API 测试工具：Postman、Insomnia 等
-- 自定义应用程序：自动化脚本、应用后端直接调用 API
-
-超出允许范围的调用可能被视为违规滥用，导致订阅暂停或 API Key 封禁。
-
-> **注意**：[千问](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/qwen-office-assistant.md)（千问Go）仅支持 Token Plan 个人版/团队版，不支持按量计费与 Coding Plan；且手机 APP 需升级到 7.1.2 及以上版本才有模型入口。这与通用接入指南中"任意兼容工具均可接入"的表述存在差异，接入前请先确认目标工具的计费方案支持情况。
-
-### 协议与版本约束
-
-- **WorkBuddy** 自定义模型仅支持 OpenAI 兼容 Chat Completions，不支持 Responses API 与 Anthropic 协议。
-- **Coding Plan + Codex** 使用 Chat Completions API，需安装 Codex 0.93.0 或更早版本：`npm install -g @openai/codex@0.93.0`。
-- **VS Code** Custom Endpoint 协议选择 Chat Completions；`apiKey` 应使用向导生成的安全输入引用，不要写入明文。保存后需重启 VS Code 才能在模型选择器中看到模型。
-- **ZCode** 同时支持 Anthropic 与 OpenAI 协议，Base URL 不追加 `/chat/completions`，误加会返回 404。
+违规使用可能导致订阅暂停或 API Key 被封禁。按量计费无此限制。
 
 ### 常见错误排查
 
-| 现象 | 排查方向 |
-| --- | --- |
-| 401 / Incorrect API key provided | API Key 与方案不匹配；Key 复制不完整或含空格；订阅过期 |
-| 401（按量计费） | API Key 与 Base URL 地域不一致；`{WorkspaceId}` 未替换或地域错误 |
-| 模型不存在 | 模型 ID 与方案不匹配，或大小写/前后缀有误 |
-| 404 / 端点不存在 | Base URL 误加 `/chat/completions` |
-| RAM 子账号无权限 | 需授予模型调用权限，参见业务空间管理 |
-| 模型未出现在选择器 | 确认已保存并启用；VS Code 需重启 |
-| VS Code 无法使用 BYOK | 联系 Copilot Business/Enterprise 管理员确认 BYOK 策略 |
+| 错误 | 可能原因 |
+|---|---|
+| **401 Unauthorized** | API Key 与计费方案不匹配；Key 复制不完整；按量计费 Key 与 Base URL 不同地域；订阅已过期 |
+| **模型不存在** | 模型 ID 拼写错误或不属于当前方案支持范围 |
+| **404 / 端点不存在** | Base URL 误加了 `/chat/completions` 后缀 |
+| **enable_thinking restricted to True** | 该模型仅支持思考模式，需在客户端开启 thinking |
+| **RAM 子账号无权限** | 需在业务空间中授予模型调用权限 |
 
-### 成本相关
+### 其他注意事项
 
-按量计费接入方式不变，购买节省计划或资源包后自动生效，按抵扣顺序自动抵扣，无需修改 Base URL 或 API Key。
+- VS Code 配置 `chatLanguageModels.json` 后需**重启编辑器**才能在模型选择器中看到新模型。组织策略可能限制 BYOK（Bring Your Own Key），需联系管理员确认。
+- Hermes Agent 的 provider 列表从 **v2026.8.31** 起包含阿里云百炼，旧版本需通过配置文件手动接入。
+- 更多工具（如 Kilo CLI、QwenPaw 等）的详细配置见[更多工具](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide.md)索引页。
 
 ## 来源文档
 
-- [Claude Code](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/claude-code.md)
-- [Qoder](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/qoder-agent.md)
-- [千问](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/qwen-office-assistant.md)
-- [Codex](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/codex.md)
-- [OpenClaw](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/openclaw.md)
-- [Qwen Code](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/qwen-code.md)
-- [Hermes Agent](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/hermes-agent.md)
-- [OpenCode](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/opencode.md)
-- [Trae](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/trae-tool-guide.md)
-- [DeepSeek Harness](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/deepseek-harness.md)
-- [接入 WorkBuddy](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/workbuddy.md)
-- [更多工具](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide.md)
-- [Grok Build（原 Cursor）](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cursor.md)
-- [通用接入指南](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/more-tools.md)
-- [Cline](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cline.md)
-- [Chatbox](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/chatbox.md)
-- [Cherry Studio](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cherry-studio.md)
-- [Kilo CLI](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/kilo-cli.md)
-- [QwenPaw](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/qwenpaw.md)
-- [VS Code](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/vscode-tool-guide.md)
-- [ZCode](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/zcode-tool-guide.md)
+- [Qoder](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/qoder-agent.md) · [官网](https://help.aliyun.com/zh/model-studio/qoder-agent)
+- [千问](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/qwen-office-assistant.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-office-assistant)
+- [Claude Code](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/claude-code.md) · [官网](https://help.aliyun.com/zh/model-studio/claude-code)
+- [Codex](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/codex.md) · [官网](https://help.aliyun.com/zh/model-studio/codex)
+- [Qwen Code](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/qwen-code.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-code)
+- [OpenClaw](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/openclaw.md) · [官网](https://help.aliyun.com/zh/model-studio/openclaw)
+- [Hermes Agent](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/hermes-agent.md) · [官网](https://help.aliyun.com/zh/model-studio/hermes-agent)
+- [OpenCode](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/opencode.md) · [官网](https://help.aliyun.com/zh/model-studio/opencode)
+- [Trae](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/trae-tool-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/trae-tool-guide)
+- [DeepSeek Harness](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/deepseek-harness.md) · [官网](https://help.aliyun.com/zh/model-studio/deepseek-harness)
+- [更多工具](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/more-tools-guide)
+- [接入 WorkBuddy](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/workbuddy.md) · [官网](https://help.aliyun.com/zh/model-studio/workbuddy)
+- [Cherry Studio](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cherry-studio.md) · [官网](https://help.aliyun.com/zh/model-studio/cherry-studio)
+- [Grok Build（原 Cursor）](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cursor.md) · [官网](https://help.aliyun.com/zh/model-studio/cursor)
+- [Chatbox](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/chatbox.md) · [官网](https://help.aliyun.com/zh/model-studio/chatbox)
+- [Cline](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cline.md) · [官网](https://help.aliyun.com/zh/model-studio/cline)
+- [Kilo CLI](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/kilo-cli.md) · [官网](https://help.aliyun.com/zh/model-studio/kilo-cli)
+- [QwenPaw](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/qwenpaw.md) · [官网](https://help.aliyun.com/zh/model-studio/qwenpaw)
+- [VS Code](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/vscode-tool-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/vscode-tool-guide)
+- [通用接入指南](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/more-tools.md) · [官网](https://help.aliyun.com/zh/model-studio/more-tools)
+- [ZCode](../../raw/token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/zcode-tool-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/zcode-tool-guide)
 
 

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/evaluation-dimension-manual
+---
+
 # 人工评估
 
 人工评估维度由评测人员手动按标签对模型输出分类，适合需要主观判断的场景，如创意性写作、专业领域判断。

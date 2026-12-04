@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwenpaw
+---
+
 # QwenPaw
 
 在 QwenPaw 中使用阿里云百炼模型。
@@ -252,6 +256,14 @@
           "generate_kwargs": {}
         },
         {
+          "id": "glm-5.4",
+          "name": "GLM-5.4",
+          "supports_image": true,
+          "max_tokens": 131072,
+          "max_input_length": 1048576,
+          "generate_kwargs": {}
+        },
+        {
           "id": "glm-5.3",
           "name": "GLM-5.3",
           "supports_image": false,
@@ -414,6 +426,14 @@
           "supports_image": true,
           "max_tokens": 98304,
           "max_input_length": 262144,
+          "generate_kwargs": {}
+        },
+        {
+          "id": "glm-5.4",
+          "name": "GLM-5.4",
+          "supports_image": true,
+          "max_tokens": 131072,
+          "max_input_length": 1048576,
           "generate_kwargs": {}
         },
         {

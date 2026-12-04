@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updateapplication
+---
+
 # UpdateApplication - 修改语音机器人应用
 
 修改语音机器人应用。

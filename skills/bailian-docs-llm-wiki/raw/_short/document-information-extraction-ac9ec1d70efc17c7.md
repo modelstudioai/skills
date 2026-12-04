@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/document-information-extraction
+---
+
 # 信息抽取
 
 本文为您介绍通义数据挖掘信息抽取API的语法及示例。

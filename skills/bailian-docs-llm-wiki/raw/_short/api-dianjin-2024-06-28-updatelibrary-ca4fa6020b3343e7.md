@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-updatelibrary
+---
+
 # UpdateLibrary - 更新文档库
 
 更新文档库，可用于更新文档库的名称、描述、索引配置等信息。

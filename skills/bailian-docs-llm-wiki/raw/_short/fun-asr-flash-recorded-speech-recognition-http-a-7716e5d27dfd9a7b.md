@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-flash-recorded-speech-recognition-http-api
+---
+
 # Fun-ASR-Flash HTTP API
 
 本文介绍Fun-ASR-Flash非实时语音识别HTTP API的参数和接口细节。

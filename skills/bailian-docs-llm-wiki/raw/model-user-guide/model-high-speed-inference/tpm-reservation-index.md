@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-index
+---
+
 # 吞吐预留
 
 阿里云百炼吞吐预留文档目录，包括吞吐预留概述、创建、接入与管理、长输入与前缀缓存、8 小时时段与叠加容量包，以及计费与 API 参考。

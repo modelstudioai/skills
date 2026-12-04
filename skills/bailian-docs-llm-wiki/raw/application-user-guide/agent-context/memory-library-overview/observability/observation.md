@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/observation
+---
+
 # 记忆观测
 
 在控制台查看会话内容及关联的记忆变更，追溯事实记忆、用户画像和技能记忆的抽取与更新。

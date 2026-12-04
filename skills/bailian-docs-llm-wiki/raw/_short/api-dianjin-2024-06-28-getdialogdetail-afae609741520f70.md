@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getdialogdetail
+---
+
 # GetDialogDetail
 
 获取会话详情信息。

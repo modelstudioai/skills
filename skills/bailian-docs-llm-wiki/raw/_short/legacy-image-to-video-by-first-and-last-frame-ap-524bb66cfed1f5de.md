@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/legacy-image-to-video-by-first-and-last-frame-api-reference
+---
+
 # 万相-首尾帧生视频API参考（2.2）
 
 万相2.2-首尾帧生视频模型基于 首帧图像 、 尾帧图像和文本提示词 ，生成一段平滑过渡的视频。

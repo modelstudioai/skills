@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fast-integrate-offline-tingwu-meeting-agent
+---
+
 # 快速集成智能纪要Agent
 
 在多模应用中快速集成离线智能纪要Agent。

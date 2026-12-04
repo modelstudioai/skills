@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/encrypted-access-to-model-inference
+---
+
 # 以加密的方式接入模型推理功能
 
 当请求内容涉及敏感信息或通过公网传输时，您可以对请求体中的input字段值加密，防止数据在传输过程中被窃听或篡改。

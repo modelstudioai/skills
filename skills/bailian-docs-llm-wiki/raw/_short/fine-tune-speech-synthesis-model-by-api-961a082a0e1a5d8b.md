@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fine-tune-speech-synthesis-model-by-api
+---
+
 # CosyVoice模型调优
 
 本文档介绍如何对阿里云百炼提供的 CosyVoice 语音合成模型进行 SFT（ efficient\_sft ）调优。 当前调优任务仅支持通过 API（HTTP）方式发起，控制台暂不支持。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-csharp-sdk
+---
+
 # Qwen-Audio-ASR-Filetrans C# SDK
 
 通过 C# SDK 调用 Qwen-Audio-ASR-Filetrans 转写音频文件并获取识别结果。

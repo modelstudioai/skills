@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/maxcompute
+---
+
 # MaxCompute
 
 连接 MaxCompute，让智能体访问项目中的数据。无需填写凭证。

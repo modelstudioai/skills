@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-deployment-modes
+---
+
 # 部署模式
 
 百炼模型部署模式总览：独占算力、Token 按量，帮助选择合适的部署模式。

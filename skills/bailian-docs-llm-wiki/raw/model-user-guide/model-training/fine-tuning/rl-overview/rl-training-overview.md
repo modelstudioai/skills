@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rl-training-overview
+---
+
 # 强化学习训练概述
 
 -   [RL 功能开发指南](rl-function-development-guide.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-mcp
+---
+
 # Agent MCP
 
 MCP（Model Context Protocol）是大模型与外部工具之间的标准协议。在控制台 MCP 管理页面按服务卡片浏览与管理。
@@ -25,7 +29,7 @@ MCP（Model Context Protocol）是大模型与外部工具之间的标准协议�
 
 ## 挂载到智能体
 
-在智能体编辑页的**MCP 服务器**区点击**添加 MCP 服务**，从下拉选择已开通的服务。挂载后该服务下的全部工具默认启用，可在工具列表中按需关闭单个工具。通过 API 创建或更新智能体时，在 `mcp_servers` 字段中指定服务名称与类型，详见[创建 Agent API](https://help.aliyun.com/zh/model-studio/agent-create)。
+在智能体编辑页的**MCP 服务器**区点击**添加 MCP 服务**，从下拉选择已开通的服务。挂载后该服务下的全部工具默认启用，可在工具列表中按需关闭单个工具。通过 API 创建或更新智能体时，在 `mcp_servers` 字段中指定服务名称与类型，详见[创建 Agent API](../../../../application-api-reference/managed-agents-api/agent-api/agent-create.md)。
 
 <a id="fig-code-group"></a>
 

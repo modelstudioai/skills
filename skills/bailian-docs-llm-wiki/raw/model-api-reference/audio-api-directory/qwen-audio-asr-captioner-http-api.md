@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-captioner-http-api
+---
+
 # 音频打标 HTTP API
 
 提交录音文件，异步获取按时间标注的语音、音效和背景声，以及整段录音的场景描述。

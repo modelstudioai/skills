@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/mmi-rtos-sdk
+---
+
 # C SDK
 
 本文介绍如何使用阿里云百炼大模型服务提供的嵌入式C SDK进行实时多模态交互，涵盖设备管理、SDK下载和安装、全托管和半托管方式，以及云端和设备端关键接口及代码示例。
@@ -10,7 +14,7 @@
 
 > **重要**
 >
-> 1.  开通阿里云百炼实时多模交互应用，获取[Workspace ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id#732535cfc959h)、[APP ID](https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id#2612f896detsz)和[API Key](../model-api-reference/preparations/get-api-key.md)
+> 1.  开通阿里云百炼实时多模交互应用，获取[Workspace ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)、[APP ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#2612f896detsz)和[API Key](../model-api-reference/preparations/get-api-key.md)
 > 2.  根据[应用创建](multimodal-app-creation-ef194a004f7549d5.md)的文档完成应用创建。
 > 3.  根据[应用配置](multimodal-app-configuration-8919f99b339e17da.md)的文档完成应用的配置。
 > 4.  License模式[产品计费](../application-user-guide/agent-development/application-gallery/multimodal-products/product-billing.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-usage-quota
+---
+
 # 用量与额度
 
 Token Plan 的 Credits 计费规则、抵扣顺序、重置规则、额度用尽和用量异常排查。

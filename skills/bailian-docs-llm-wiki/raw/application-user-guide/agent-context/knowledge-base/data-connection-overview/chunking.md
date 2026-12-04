@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/chunking
+---
+
 # 切片与向量化
 
 了解切片策略与嵌入模型如何影响检索质量。
@@ -62,9 +66,9 @@
 
 切片相关 API：
 
--   [查询切片列表](https://help.aliyun.com/zh/model-studio/rag-api-list-chunks)
--   [更新切片](https://help.aliyun.com/zh/model-studio/rag-api-update-chunk)
--   [删除切片](https://help.aliyun.com/zh/model-studio/rag-api-delete-chunk)
+-   [查询切片列表](../../../../application-api-reference/rag-api/rag-api-chunks/rag-api-list-chunks.md)
+-   [更新切片](../../../../application-api-reference/rag-api/rag-api-chunks/rag-api-update-chunk.md)
+-   [删除切片](../../../../application-api-reference/rag-api/rag-api-chunks/rag-api-delete-chunk.md)
 
 > **重要**
 >

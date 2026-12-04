@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-experience
+---
+
 # 模型调用
 
 -   [文本](model-experience/text-generation-model.md)

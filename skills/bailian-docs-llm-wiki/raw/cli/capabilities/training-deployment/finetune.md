@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/finetune
+---
+
 # 模型微调
 
 阿里云百炼 CLI 按文本、音频、图像、视频模态创建和管理模型微调任务的命令速查。

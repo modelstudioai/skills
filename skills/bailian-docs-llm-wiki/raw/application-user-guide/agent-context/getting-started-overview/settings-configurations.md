@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/parse/settings-configurations
+---
+
 # 配置
 
 使用真实样本验证 Parse 或 Extract 设置，将其保存为可复用的配置。

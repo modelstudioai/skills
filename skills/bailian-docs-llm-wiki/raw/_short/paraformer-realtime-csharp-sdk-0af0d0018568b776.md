@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-realtime-csharp-sdk
+---
+
 # Paraformer 实时语音识别 C# SDK 接入
 
 通过 C# SDK 向 Paraformer 流式发送音频并接收识别结果。

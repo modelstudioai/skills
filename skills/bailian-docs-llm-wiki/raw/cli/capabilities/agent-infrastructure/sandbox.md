@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/sandbox
+---
+
 # Sandbox
 
 阿里云百炼 CLI 管理沙箱实例与模版生命周期的命令速查。
@@ -554,5 +558,5 @@ bl sandbox file upload --path ./config.json --output json
 -   上传响应返回后立即输出，--quiet 仅输出 id。不会等待安全审核：status=checking 不代表已可挂载。在同一工作空间的 template create/update --body 中，将可用文件的 id 填入 mntConfig\[\].originFileId，同时传入 mountPath 和可选的 originFileName。此命令不向运行中的实例传文件。
 -   文件最大 50 MB。类型按扩展名校验：`.csv`、`.yml`、`.sh`、`.whl`、`.tar.gz` 不支持；`.yaml` 可以。完整范围以接口返回为准。
 -   模版挂载时，`mntConfig[].mountPath` 必须以 `/home/user/workspace/uploads/` 开头，推荐写完整文件路径。路径不在该目录下时，接口接受配置，但实例中不会出现文件。
--   上传参数、文件类型与完整示例详见[文件上传](https://help.aliyun.com/zh/model-studio/sandbox-api-overview#h-sandbox-api-file-upload)。
+-   上传参数、文件类型与完整示例详见[文件上传](../../../application-api-reference/sandbox-api/sandbox-api-overview.md#h-sandbox-api-file-upload)。
 -   \--dry-run 仅预览 Endpoint、source 和本地路径，不读取或上传文件。MIME 类型检测和上传限制由服务端执行。

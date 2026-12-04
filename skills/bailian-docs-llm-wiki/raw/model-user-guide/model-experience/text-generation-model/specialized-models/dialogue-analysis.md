@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/dialogue-analysis
+---
+
 # 通义晓蜜对话分析（Tongyi-Xiaomi-Analysis）
 
 通义晓蜜对话分析专注于对话信息抽取、场景分类、满意度判定等分析需求，擅长处理复杂业务逻辑的质检规则，支持自定义分析标准，具备强大的多轮对话理解和语义推理能力。

@@ -1,10 +1,14 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-deployment-api-reference
+---
+
 # 模型部署 API 参考
 
 本文档以千问模型的部署为例进行说明，使用 API（HTTP）调用方式帮助您使用阿里云百炼提供的模型部署功能。
 
 > **重要**
 >
-> 模型部署 API 的开放地域因部署方式而异——模型单元（MU）与 独占吞吐（DTU）支持华北2（北京）。
+> 模型部署 API 的开放地域因部署方式而异——模型单元（MU）与 独占吞吐（DTU）支持华北2（北京）；吞吐预留与按 Token 用量部署支持华北2（北京）与新加坡地域。
 
 <a id="前提条件"></a>
 

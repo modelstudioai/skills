@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rich-code-application-mcp
+---
+
 # 工具接入
 
 高代码应用通过 MCP（Model Context Protocol） 协议接入各类工具，为 AI Agent 扩展知识检索、外部服务调用、应用编排和数据访问能力。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletegeneratedcontent
+---
+
 # DeleteGeneratedContent - 删除文档
 
 删除文档：用来删除妙笔中创作的文章。

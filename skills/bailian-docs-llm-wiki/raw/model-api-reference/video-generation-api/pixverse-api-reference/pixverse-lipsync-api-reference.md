@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-lipsync-api-reference
+---
+
 # 爱诗-视频对口型API参考
 
 爱诗-视频对口型模型支持输入 视频 和 音频 （或 TTS 文本），生成与音频同步的对口型视频。

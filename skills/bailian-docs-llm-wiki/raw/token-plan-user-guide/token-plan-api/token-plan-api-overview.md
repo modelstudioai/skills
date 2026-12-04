@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-api-overview
+---
+
 # 概览
 
 Token Plan API 的接口范围、服务地址、响应格式和调用入口。
@@ -20,6 +24,52 @@ Token Plan API 用于管理 Token Plan 团队版的组织、成员、席位、�
 | 其他 Token Plan 接口 | `https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/*` |
 
 下单前可通过 `QueryProductList` 获取商品参数，通过 `DescribePricingModule` 和 `GetSubscriptionPrice`（版本 `2017-12-14`）查询定价。如果 `QueryProductList` 未返回席位商品，可使用 Token Plan 团队版控制台或订单中显示的商品参数。调用成功后生成订单，可通过 `GetOrders` 查询订单状态。
+
+<a id="安装-sdk"></a>
+
+## 安装 SDK
+
+Token Plan API 的两类接口使用不同的 SDK，安装命令如下：
+
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
+
+```bash
+# ModelStudio
+pip install -U alibabacloud_modelstudio20260210
+
+# BssOpenApi
+pip install -U alibabacloud_bssopenapi20230930
+```
+
+<a id="fig-code-group-java-maven-tab"></a>
+
+Java (Maven)
+
+<a id="code-code-group-java-maven"></a>
+
+```xml
+<!-- ModelStudio -->
+<dependency>
+    <groupId>com.aliyun</groupId>
+    <artifactId>alibabacloud-modelstudio20260210</artifactId>
+    <version>the-latest-version</version>
+</dependency>
+
+<!-- BssOpenApi -->
+<dependency>
+    <groupId>com.aliyun</groupId>
+    <artifactId>aliyun-java-sdk-core</artifactId>
+    <version>the-latest-version</version>
+</dependency>
+```
+
+将 `the-latest-version` 替换为最新版本号，版本号见 [Maven Central](https://central.sonatype.com/namespace/com.aliyun)。BssOpenApi 的 Java 示例使用 `aliyun-java-sdk-core` 的 `CommonRequest`。其他语言和详细安装步骤见[阿里云 SDK 开发参考](https://help.aliyun.com/zh/sdk/developer-reference/)。
 
 <a id="响应格式"></a>
 

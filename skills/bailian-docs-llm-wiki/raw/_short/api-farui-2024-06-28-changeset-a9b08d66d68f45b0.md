@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-farui-2024-06-28-changeset
+---
+
 # 版本说明
 
 <a id="变更时间-2025-12-13"></a>

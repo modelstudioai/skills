@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wanx-video-effects
+---
+
 # 万相-图生视频-视频特效列表
 
 万相提供视频特效功能， 无需输入提示词，只需指定特效模板 ，即可轻松生成预设的动态效果。

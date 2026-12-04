@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/third-party-model-integration-tutorial
+---
+
 # 三方模型调用教程
 
 -   [DeepSeek-阿里云](third-party-model-integration-tutorial/deepseek-api.md)

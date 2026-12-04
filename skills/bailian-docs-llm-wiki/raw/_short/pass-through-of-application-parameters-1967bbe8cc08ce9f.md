@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pass-through-of-application-parameters
+---
+
 # 应用的自定义参数传递
 
 本文介绍如何在阿里云百炼的 智能体应用 和 工作流应用 （智能体编排应用已被工作流应用替代）调用中使用自定义参数传递功能，主要适用于自定义插件与自定义节点的参数传递。
@@ -1765,4 +1769,4 @@ func main() {
 
 [调用智能体应用](call-single-agent-application-7bb88312c0915edf.md)、[调用工作流应用](../application-user-guide/agent-development/llm-application/bailian-application-calling/invoke-workflow-application.md)：应用的调用方式及更多用法。
 
-[应用调用API](https://help.aliyun.com/zh/model-studio/agent-and-workflow-application-api-reference)：完整的参数列表和调用示例。
+[应用调用API](agent-and-workflow-application-api-reference-ab48d043a951dcb2.md)：完整的参数列表和调用示例。

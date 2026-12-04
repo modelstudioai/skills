@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-mt-translation-models
+---
+
 # 翻译模型
 
 阿里云百炼翻译模型总览，涵盖文本翻译、图片翻译与全模态翻译。

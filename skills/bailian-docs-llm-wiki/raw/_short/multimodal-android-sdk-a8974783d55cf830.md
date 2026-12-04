@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/multimodal-android-sdk
+---
+
 # Android SDK
 
 -   [集成指南](multimodal-sdk-android-5c6fac2dfb609de2.md)

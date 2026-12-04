@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-websocket-access
+---
+
 # Qwen-Audio-Live WebSocket 接入
 
 使用 WebSocket 建立会话、传输音频并处理任务事件。

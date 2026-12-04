@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-speech-recognition
+---
+
 # 接入语音识别模型
 
 让 Agent 工具把本地音频或音频 URL 提交给 Token Plan 语音识别模型，返回转写文本。

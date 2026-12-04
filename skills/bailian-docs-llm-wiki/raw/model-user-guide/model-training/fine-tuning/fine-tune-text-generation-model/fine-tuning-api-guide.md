@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fine-tuning-api-guide
+---
+
 # 使用 API 或命令行进行模型调优
 
 本文档以千问模型的调优操作为例进行说明，通过 API （HTTP）和 命令行（Shell）两种方式，使用阿里云百炼提供的模型调优功能。本页覆盖模型微调（SFT）、继续预训练（CPT）、模型偏好训练（DPO）三种训练方式的 API 调优操作。

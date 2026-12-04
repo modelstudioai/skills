@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-redbook-cover
+---
+
 # 小红书封面图 / 文案一次出
 
 文本模型写标题正文与标签，文生图出竖版封面并把标题渲染进画面。

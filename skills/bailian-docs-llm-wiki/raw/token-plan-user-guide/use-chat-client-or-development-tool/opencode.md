@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/opencode
+---
+
 # OpenCode
 
 在 OpenCode 中使用阿里云百炼模型。
@@ -294,6 +298,22 @@
               "limit": {
                 "context": 1000000,
                 "output": 65536
+              }
+            },
+            "glm-5.4": {
+              "name": "GLM-5.4",
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "limit": {
+                "context": 1048576,
+                "output": 131072
               }
             },
             "glm-5.3": {
@@ -603,6 +623,22 @@
               "limit": {
                 "context": 262144,
                 "output": 98304
+              }
+            },
+            "glm-5.4": {
+              "name": "GLM-5.4",
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "limit": {
+                "context": 1048576,
+                "output": 131072
               }
             },
             "glm-5.3": {

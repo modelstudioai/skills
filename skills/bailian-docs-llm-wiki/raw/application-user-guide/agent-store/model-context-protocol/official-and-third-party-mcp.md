@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/official-and-third-party-mcp
+---
+
 # 官方 MCP 服务
 
 阿里云百炼的官方 MCP 服务开通后即可使用。阿里云百炼官方 MCP 服务既支持在平台内部（如智能体、工作流）直接集成，也支持通过外部调用集成至第三方应用或项目中。

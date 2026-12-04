@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pixverse-lipsync
+---
+
 # pixverse/pixverse-lipsync
 
 对口型能力可将视频中人物的嘴部动作与输入音频或 TTS 精准同步，让角色说话更自然，提升视频表现力与叙事感染力。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/quick-media-writing-prompt
+---
+
 # 快速写一篇传媒稿（prompt一步式撰写）
 
 |  |  |

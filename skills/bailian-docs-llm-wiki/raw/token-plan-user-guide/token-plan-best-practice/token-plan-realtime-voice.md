@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-realtime-voice
+---
+
 # 接入实时语音对话模型
 
 让 Agent 工具自动创建并运行语音客户端，接入 Token Plan 的实时语音对话模型。

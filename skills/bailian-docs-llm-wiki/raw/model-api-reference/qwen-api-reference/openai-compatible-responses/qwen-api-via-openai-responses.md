@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-responses
+---
+
 # 创建响应
 
 通过兼容 OpenAI 格式的 Responses API 调用千问模型，查看输入输出参数说明及调用示例。

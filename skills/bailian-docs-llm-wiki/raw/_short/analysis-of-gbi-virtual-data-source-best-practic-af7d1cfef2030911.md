@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/analysis-of-gbi-virtual-data-source-best-practices
+---
+
 # 析言GBI虚拟数据源最佳实践
 
 部分客户基于数据安全性考虑，不允许云服务访问其数据库。因此，析言GBI提出了虚拟数据源形式的无数据库托管连接方案，该方案能够在将数据库执行的操作保留在本地的同时，使客户享受到云端生成SQL的能力。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/audio-to-generateimgagent
+---
+
 # 语音请求直通图像生成Agent(websocket)
 
 本文介绍基于WebSocket协议实现将语音请求直通图像生成Agent，实现文生图功能。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/intelligent-and-controllable-generation-of-e-commerce-copywriting
+---
+
 # 电商文案智能可控生成
 
 如果您需要撰写营销文案，通过使用阿里云百炼轻应用电商文案智能可控生成。基于全妙可控式生成大模型，深度融合用户输入与内置多元营销场景模板，智能输出商品标题、摘要及高转化营销文案。支持精准字数控制，确保内容精炼、卖点突出、风格统一，高效赋能营销内容创作，助力转化率全面提升。

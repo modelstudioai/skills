@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/time-sensitive-memories
+---
+
 # 处理时效性记忆
 
 长期记忆中的临时状态会随时间失效。利用每条记忆自带的时间戳，让模型在回答时感知记忆的记录时间，避免把过期信息当作当前事实。
@@ -12,7 +16,7 @@
 
 ## 记忆的时间戳
 
-每条记忆节点都带有 `timestamp` 字段（Unix 秒级时间戳），在[检索记忆](https://help.aliyun.com/zh/model-studio/memory/search-memory)、[列出记忆](https://help.aliyun.com/zh/model-studio/memory/list-memory)、[获取记忆节点](https://help.aliyun.com/zh/model-studio/memory/get-memory-node)的响应中均返回：
+每条记忆节点都带有 `timestamp` 字段（Unix 秒级时间戳），在[检索记忆](../../../../application-api-reference/long-term-memory-new/fragments-overview/search-memory.md)、[列出记忆](../../../../application-api-reference/long-term-memory-new/fragments-overview/list-memory.md)、[获取记忆节点](../../../../application-api-reference/long-term-memory-new/fragments-overview/get-memory-node.md)的响应中均返回：
 
 <a id="code-block"></a>
 
@@ -44,7 +48,7 @@
 
 > **说明**
 >
-> 检索默认 `min_score=0.3`（pro 计划），可能过滤掉语义相关但分数不高的记忆。召回结果为空时，先调低 `min_score` 排查，详见[检索记忆](https://help.aliyun.com/zh/model-studio/memory/search-memory)。
+> 检索默认 `min_score=0.3`（pro 计划），可能过滤掉语义相关但分数不高的记忆。召回结果为空时，先调低 `min_score` 排查，详见[检索记忆](../../../../application-api-reference/long-term-memory-new/fragments-overview/search-memory.md)。
 
 <a id="code-block-2"></a>
 

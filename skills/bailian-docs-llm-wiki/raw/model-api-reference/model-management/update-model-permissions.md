@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/update-model-permissions
+---
+
 # 更新模型授权
 
 调用 POST /api/v1/models/permissions 接口更新指定业务空间下模型的授权（推理 / 微调 / 部署），支持逐模型授权与"一键授权"两种模式。

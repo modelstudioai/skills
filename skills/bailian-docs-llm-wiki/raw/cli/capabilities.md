@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/capabilities
+---
+
 # 能力参考
 
 -   [模型调用](capabilities/model-invocation.md)

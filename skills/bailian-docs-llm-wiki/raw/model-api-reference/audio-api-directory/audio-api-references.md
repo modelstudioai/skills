@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/audio-api-references
+---
+
 # 音频（非实时）
 
 非实时语音识别、语音合成、音频打标、音频生成和音视频翻译的 API 参考。

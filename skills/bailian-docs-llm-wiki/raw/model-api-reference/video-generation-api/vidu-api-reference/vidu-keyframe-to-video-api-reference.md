@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/vidu-keyframe-to-video-api-reference
+---
+
 # Vidu-图生视频-基于首尾帧API参考
 
 Vidu-首尾帧生视频模型基于 首帧图像 、 尾帧图像和文本提示词 ，生成一段平滑过渡的视频。

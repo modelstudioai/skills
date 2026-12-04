@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/xiyan-gbi-configuration-and-testing-recommendations
+---
+
 # 析言GBI配置和测试建议
 
 本文将介绍如何配置和测试析言，帮助模型来理解业务，提高生成SQL的准确率。

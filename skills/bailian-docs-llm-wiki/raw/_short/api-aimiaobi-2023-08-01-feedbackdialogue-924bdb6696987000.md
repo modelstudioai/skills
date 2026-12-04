@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-feedbackdialogue
+---
+
 # FeedbackDialogue - 反馈对话
 
 反馈模型生成的内容质量。

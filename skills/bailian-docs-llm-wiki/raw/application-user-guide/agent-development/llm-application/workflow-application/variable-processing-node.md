@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/variable-processing-node
+---
+
 # 变量处理节点
 
 变量处理节点通过格式化、组合和聚合功能处理变量，使数据按期望形式流转到下游节点。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/get-file-api
+---
+
 # 查询和管理文件
 
 查询、列举和删除文件，并了解文件对象的属性信息。

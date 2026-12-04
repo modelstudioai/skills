@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/government-document-writing-best-practices
+---
+
 # 政务公文写作指导
 
 -   [快速写一篇政务稿（prompt一步式撰写）](quick-gov-writing-prompt-81f85817a5d40aa6.md)

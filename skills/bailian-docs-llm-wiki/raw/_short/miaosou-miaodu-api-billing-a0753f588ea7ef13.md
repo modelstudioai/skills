@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/miaosou-miaodu-api-billing
+---
+
 # 计费说明（妙搜和妙读）
 
 本文档介绍全妙-妙搜和妙读的计费说明。

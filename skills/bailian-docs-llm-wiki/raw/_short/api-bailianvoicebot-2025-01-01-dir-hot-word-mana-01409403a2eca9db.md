@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-dir-hot-word-management
+---
+
 # 热词管理
 
 -   [UpdateVocabulary - 更新热词](api-bailianvoicebot-2025-01-01-updatevocabulary-87dfb4e4e91641d5.md)

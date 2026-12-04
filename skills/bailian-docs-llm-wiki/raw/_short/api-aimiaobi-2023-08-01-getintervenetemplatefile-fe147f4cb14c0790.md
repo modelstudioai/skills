@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getintervenetemplatefileurl
+---
+
 # GetInterveneTemplateFileUrl - 获得干预导入模版文件地址
 
 获得干预导入模版文件下载地址。

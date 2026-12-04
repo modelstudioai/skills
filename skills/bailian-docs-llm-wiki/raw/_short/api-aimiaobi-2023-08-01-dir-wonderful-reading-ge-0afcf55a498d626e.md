@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-reading-generate-class
+---
+
 # 妙读-生成类
 
 -   [RunMultiDocIntroduction - 多文档聚合摘要](api-aimiaobi-2023-08-01-runmultidocintroduction-1aa5a5e92698ff45.md)

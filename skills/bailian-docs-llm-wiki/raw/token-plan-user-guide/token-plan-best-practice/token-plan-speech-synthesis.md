@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-speech-synthesis
+---
+
 # 接入语音合成模型
 
 在 Agent 工具中调用 Token Plan 语音合成模型，将文本转为音频并下载到本地。

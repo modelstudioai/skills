@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-runvideodetectshot
+---
+
 # RunVideoDetectShot - 智能拆条-在线任务
 
 轻应用-视频拆条 使用视频拆条需先开通影视传媒视频理解（免费开通）https://bailian.console.aliyun.com/?tab=app#/app/app-market/quanmiao/video-comprehend 目前拆条提供三种场景视频的处理： 1、节目场景 2、新闻场景 3、其他场景 详细使用建议及参考prompt请查看下方补充说明。

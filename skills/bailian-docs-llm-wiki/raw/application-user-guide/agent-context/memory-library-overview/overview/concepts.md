@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/concepts
+---
+
 # 核心概念
 
 理解记忆库的工作原理、记忆类型与关键术语

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-createtoken
+---
+
 # CreateToken - 获取授权token
 
 创建在线推理API的临时Token。

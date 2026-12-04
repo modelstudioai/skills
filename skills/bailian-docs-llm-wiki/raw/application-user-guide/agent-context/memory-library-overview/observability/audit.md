@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/memory/audit
+---
+
 # 记忆审计
 
 按记忆库、实体、时间和记忆 ID 查询变更记录，对照快照追溯记忆的新增、更新、软删除、恢复和删除。

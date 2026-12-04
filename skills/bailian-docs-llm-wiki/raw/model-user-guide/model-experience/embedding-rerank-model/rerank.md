@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rerank
+---
+
 # 重排序
 
 检索系统优先保证速度，因此结果的精确度可能不够理想。重排序模型对检索到的文档重新打分，将最相关的结果排在前面，显著提升搜索精度。

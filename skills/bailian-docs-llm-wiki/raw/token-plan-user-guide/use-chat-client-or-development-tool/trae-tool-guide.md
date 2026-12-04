@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/trae-tool-guide
+---
+
 # Trae
 
 在 Trae 中使用阿里云百炼模型。

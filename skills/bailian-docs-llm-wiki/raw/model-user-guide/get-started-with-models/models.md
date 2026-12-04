@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/models
+---
+
 # 选择模型
 
 阿里云百炼提供千问及第三方模型服务，覆盖文本、图像、音频、视频等多种模态。

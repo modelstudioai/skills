@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-getdialoganalysisresult
+---
+
 # GetDialogAnalysisResult - 获取会话分析结果
 
 获取会话分析结果。可批量获取，根据会话ID列表或时间范围。

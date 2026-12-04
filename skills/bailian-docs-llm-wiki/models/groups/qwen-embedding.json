@@ -280,6 +280,7 @@
         ]
       },
       "description": "通用文本向量，是通义实验室基于LLM底座的多语言文本统一向量模型，面向全球多个主流语种，提供高水准的向量服务，帮助开发者将文本数据快速转换为高质量的向量数据。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen-domain-model",
       "model": "text-embedding-v2",
@@ -320,6 +321,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2024-04-09T09:03:19.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "通用文本向量-v2",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-embedding-synchronous-api",
@@ -342,6 +349,7 @@
         ]
       },
       "description": "通用文本向量，是通义实验室基于LLM底座的多语言文本统一向量模型，面向全球多个主流语种，提供高水准的向量服务，帮助开发者将文本数据快速转换为高质量的向量数据。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen-domain-model",
       "model": "text-embedding-v1",
@@ -382,6 +390,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2024-04-09T09:02:12.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "通用文本向量-v1",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-embedding-synchronous-api",
@@ -404,6 +418,7 @@
         ]
       },
       "description": "通用文本向量的批处理接口，通过这个接口客户可以以文本方式一次性的提交大批量的向量计算请求，在系统完成所有的计算之后，大模型服务平台会将结果信息存储在结果文件中供客户下载解析。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen-domain-model",
       "model": "text-embedding-async-v2",
@@ -425,6 +440,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2024-04-09T09:05:28.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "通用文本向量-async-v2",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-embedding-batch-api",
@@ -447,6 +468,7 @@
         ]
       },
       "description": "通用文本向量的批处理接口，通过这个接口客户可以以文本方式一次性的提交大批量的向量计算请求，在系统完成所有的计算之后，大模型服务平台会将结果信息存储在结果文件中供客户下载解析。",
+      "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen-domain-model",
       "model": "text-embedding-async-v1",
@@ -468,6 +490,12 @@
       ],
       "versionTag": "MAJOR",
       "latestOnlineAt": "2024-04-09T09:04:41.000+00:00",
+      "offlineInfo": {
+        "inference": {
+          "announceUrl": "https://www.aliyun.com/notice/118917",
+          "offlineTime": "2027-03-01 10:00:00"
+        }
+      },
       "inferenceProvider": "aliyun-bailian",
       "name": "通用文本向量-async-v1",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-embedding-batch-api",

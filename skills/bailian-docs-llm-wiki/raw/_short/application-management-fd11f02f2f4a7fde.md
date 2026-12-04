@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/application-management
+---
+
 # 如何对应用进行编辑、删除等管理,如何进行API调用、如何查看调用量
 
 本文档介绍如何对应用进行编辑、删除等管理，如何进行API调用、如何查看调用量。

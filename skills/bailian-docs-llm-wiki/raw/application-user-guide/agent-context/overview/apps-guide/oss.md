@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connector/oss
+---
+
 # OSS
 
 通过服务关联角色连接对象存储 OSS，让智能体访问 Bucket 中的文件。

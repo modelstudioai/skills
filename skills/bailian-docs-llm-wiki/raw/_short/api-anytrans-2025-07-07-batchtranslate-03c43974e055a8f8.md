@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-anytrans-2025-07-07-batchtranslate
+---
+
 # BatchTranslate - 批量文本翻译
 
 通义多模态翻译批量翻译

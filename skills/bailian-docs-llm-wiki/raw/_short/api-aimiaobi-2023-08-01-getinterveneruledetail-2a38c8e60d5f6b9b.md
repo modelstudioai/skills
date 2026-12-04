@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getinterveneruledetail
+---
+
 # GetInterveneRuleDetail - 获得干预规则的详情
 
 获得干预项规则详情。

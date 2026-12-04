@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/anthropic-api-messages
+---
+
 # Anthropic兼容-Messages
 
 通过兼容 Anthropic 格式的 Messages API 调用模型，查看输入输出参数说明及调用示例。

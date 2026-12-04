@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/text-to-video-prompt
+---
+
 # 视频生成Prompt指南
 
 在使用万相进行AI视频内容创作时，可运用 结构化提示词公式 ，提升生成视频的质量与艺术表现力。

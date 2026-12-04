@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-plus-character-ja
+---
+
 # qwen-plus-character-ja
 
 千问系列角色扮演模型，适合日文场景下的拟人化的角色扮演。具备人设指令遵循、话题推进、倾听共情等能力，支持个性化角色的深度还原。该版本在日语本地化知识理解与表达、角色拟人化能力、剧情演进能力、聪明度等方面都有显著优化。

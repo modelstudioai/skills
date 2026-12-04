@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/configure-an-endpoint-and-initiate-a-connection
+---
+
 # 配置终端节点并发起连接
 
 在私有网络环境中配置终端节点，并将其与终端节点服务（特指阿里云百炼平台的安全存储业务空间）关联，以构建通过私网访问外部服务所需的网络连接，避免通过公网访问服务带来的潜在安全风险。这样一来，部署在安全存储业务空间内的应用程序就能顺利访问位于与终端节点相同的私有网络下的云产品组件，例如 ElasticSearch、AnalyticDB（ADB）和OSS Bucket。

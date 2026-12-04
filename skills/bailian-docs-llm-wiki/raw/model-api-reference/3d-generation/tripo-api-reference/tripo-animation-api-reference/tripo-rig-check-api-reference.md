@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tripo-rig-check-api-reference
+---
+
 # Tripo-可绑骨检查
 
 Tripo可绑骨检查可判断3D模型是否可以绑骨，并返回推荐的骨骼类型。

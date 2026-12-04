@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rl-overview
+---
+
 # 强化学习
 
 -   [强化学习](rl-overview/rl-training-overview.md)

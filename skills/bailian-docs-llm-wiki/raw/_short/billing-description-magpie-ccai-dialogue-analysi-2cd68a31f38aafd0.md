@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/billing-description-magpie-ccai-dialogue-analysis-aio
+---
+
 # 伶鹊CCAI-对话分析AIO产品计费
 
 本文档介绍阿里云百炼大模型服务平台官方应用伶鹊CCAI-对话分析AIO产品计费模式及报价。

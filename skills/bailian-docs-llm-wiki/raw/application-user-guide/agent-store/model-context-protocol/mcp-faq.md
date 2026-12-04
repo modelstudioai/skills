@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/mcp-faq
+---
+
 # MCP 常见问题
 
 可查阅有关 MCP 协议和 MCP 服务的常见问题。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-gettaskresult
+---
+
 # GetTaskResult - 获取结果
 
 获取异步任务结果。

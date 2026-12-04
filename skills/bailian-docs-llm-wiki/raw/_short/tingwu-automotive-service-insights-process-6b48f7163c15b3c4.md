@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-automotive-service-insights-process
+---
+
 # 业务流程
 
 本文为您介绍通义听悟-汽车销售服务洞察 Agent 的业务流程案例。

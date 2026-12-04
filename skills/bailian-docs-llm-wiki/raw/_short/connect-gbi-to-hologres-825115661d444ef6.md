@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/connect-gbi-to-hologres
+---
+
 # 通过析言GBI连接实时数仓Hologres
 
 当析言GBI连接实时数仓Hologres后，Hologres实时查询并输出数据至析言GBI进行数据分析。本文为您介绍如何通过析言GBI连接实时数仓Hologres，并利用自然语言完成数据分析。

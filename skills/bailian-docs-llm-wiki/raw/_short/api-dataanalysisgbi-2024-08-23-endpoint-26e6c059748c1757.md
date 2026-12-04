@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/user-guide/api-dataanalysisgbi-2024-08-23-endpoint
+---
+
 # 服务接入点
 
 <a id="亚太"></a>

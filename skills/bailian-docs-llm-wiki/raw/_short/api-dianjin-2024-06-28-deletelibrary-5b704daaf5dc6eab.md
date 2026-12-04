@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-deletelibrary
+---
+
 # DeleteLibrary - 删除文档库
 
 删除文档库，注意⚠️，此接口将会删除文档库及其关联的所有文档。

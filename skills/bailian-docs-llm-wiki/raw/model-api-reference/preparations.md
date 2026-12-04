@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/preparations
+---
+
 # 使用 API
 
 -   [获取与配置 API Key](preparations/get-api-key.md)

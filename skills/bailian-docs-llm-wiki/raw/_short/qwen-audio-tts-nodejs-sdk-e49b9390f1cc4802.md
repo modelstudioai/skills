@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-nodejs-sdk
+---
+
 # Qwen-Audio-TTS Node.js SDK
 
 通过语音 Node.js SDK 调用 Qwen-Audio-TTS，使用一次性或流式文本输入生成音频，并处理字级时间戳和用量事件。

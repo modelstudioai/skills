@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-anytrans-2025-07-07-getimagetranslatetask
+---
+
 # GetImageTranslateTask - 获取图片翻译任务结果
 
 通义多模态翻译获取图片翻译结果

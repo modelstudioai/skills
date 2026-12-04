@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/migrate-sample-library-prompt-to-rag-table-library
+---
+
 # Prompt 样例库迁移到 Knowledge（原RAG） 表格库
 
 为了提供更强大、更灵活的知识增强能力，Prompt 样例库将由功能更全面的RAG 表格库取代。本文档将指导您完成从 Prompt 样例库到 RAG 表格库的整个迁移过程。

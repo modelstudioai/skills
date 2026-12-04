@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/realtime-tingwu-meeting-agent-integration
+---
+
 # 实时转写能力集成
 
 本文介绍如何快速集成听悟智能纪要的实时转写能力。

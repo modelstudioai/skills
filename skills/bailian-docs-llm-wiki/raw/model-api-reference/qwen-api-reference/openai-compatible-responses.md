@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/openai-compatible-responses
+---
+
 # OpenAI兼容-Responses
 
 -   [创建响应](openai-compatible-responses/qwen-api-via-openai-responses.md)

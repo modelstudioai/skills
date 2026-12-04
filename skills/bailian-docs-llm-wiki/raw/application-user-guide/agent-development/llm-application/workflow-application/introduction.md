@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/introduction
+---
+
 # 概述
 
 工作流应用将复杂的任务拆分成一系列有序执行的步骤，以降低系统复杂度。在阿里云百炼，通过工作流组合使用大模型、API和函数计算等节点，可有效降低编码成本。本文介绍如何创建工作流。
@@ -222,7 +226,7 @@
 关于 API 调用的相关问题总结：
 
 -   关于调用方式（HTTP/SDK），请参见[调用工作流应用](../bailian-application-calling/invoke-workflow-application.md)。
--   关于调用接口的详细参数信息，请参见[应用调用参数信息](https://help.aliyun.com/zh/model-studio/agent-and-workflow-application-api-reference)。
+-   关于调用接口的详细参数信息，请参见[应用调用参数信息](../../../../_short/agent-and-workflow-application-api-reference-ab48d043a951dcb2.md)。
 -   关于调用参数传递问题，请参见[应用的参数传递](../../../../_short/pass-through-of-application-parameters-1967bbe8cc08ce9f.md)。
 -   关于调用报错信息，请参见[错误码](../../../../model-api-reference/preparations/error-code.md)进行解决。
 -   关于调用并发数限制问题，应用本身不限流，主要与内部调用的模型有关，有关模型内容请参见[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/?tab=model#/model-market/all)。

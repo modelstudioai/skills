@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-updatesynonyms
+---
+
 # UpdateSynonyms - 修改同义词
 
 修改当前业务空间指定的同义词信息。

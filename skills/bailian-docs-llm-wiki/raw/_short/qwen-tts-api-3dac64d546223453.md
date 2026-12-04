@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-tts-api
+---
+
 # Qwen-TTS HTTP API
 
 非实时语音合成（Qwen-TTS）API 的请求参数与返回字段说明。

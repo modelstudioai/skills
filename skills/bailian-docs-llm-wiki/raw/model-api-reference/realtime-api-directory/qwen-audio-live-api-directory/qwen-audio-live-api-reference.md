@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-api-reference
+---
+
 # Qwen-Audio-Live
 
 选择 Qwen-Audio-Live 传输方式，按操作查找客户端和服务端事件。

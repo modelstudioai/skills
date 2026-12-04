@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tongyi-farui
+---
+
 # 通义法睿
 
 <a id="通义法睿产品介绍"></a>

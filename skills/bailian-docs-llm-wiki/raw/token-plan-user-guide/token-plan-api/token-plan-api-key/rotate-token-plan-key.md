@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rotate-token-plan-key
+---
+
 # 重置 API Key
 
 重置 UAC API Key
@@ -88,7 +92,13 @@ BaiLian 返回的新 masked\_api\_key（如 sk\_\*\*\*cdef）
 
 本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。
 
-<a id="code-block"></a>
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
 
 ```bash
 curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/api-key-rotations?ApiKeyId=ak_123456" \
@@ -100,13 +110,75 @@ curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/api-key-rota
     --header "Authorization: ACS3-HMAC-SHA256 Credential=${ALIBABA_CLOUD_ACCESS_KEY_ID},SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=${SIGNATURE}"
 ```
 
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
+
+```python
+import os
+
+from alibabacloud_modelstudio20260210.client import Client
+from alibabacloud_modelstudio20260210 import models
+from alibabacloud_tea_openapi import models as open_api_models
+
+config = open_api_models.Config(
+    access_key_id=os.environ["ALIBABA_CLOUD_ACCESS_KEY_ID"],
+    access_key_secret=os.environ["ALIBABA_CLOUD_ACCESS_KEY_SECRET"],
+    endpoint="modelstudio.cn-beijing.aliyuncs.com",
+)
+client = Client(config)
+
+request = models.RotateTokenPlanKeyRequest(
+    api_key_id="ak_123456",
+)
+response = client.rotate_token_plan_key(request)
+print(response.body)
+```
+
+<a id="fig-code-group-java-tab"></a>
+
+Java
+
+<a id="code-code-group-java"></a>
+
+```java
+import com.aliyun.auth.credentials.Credential;
+import com.aliyun.auth.credentials.provider.StaticCredentialProvider;
+import com.aliyun.sdk.service.modelstudio20260210.AsyncClient;
+import com.aliyun.sdk.service.modelstudio20260210.DefaultAsyncClientBuilder;
+import com.aliyun.sdk.service.modelstudio20260210.models.RotateTokenPlanKeyRequest;
+import com.aliyun.sdk.service.modelstudio20260210.models.RotateTokenPlanKeyResponse;
+
+public class RotateTokenPlanKey {
+    public static void main(String[] args) throws Exception {
+        StaticCredentialProvider provider = StaticCredentialProvider.create(Credential.builder()
+            .accessKeyId(System.getenv("ALIBABA_CLOUD_ACCESS_KEY_ID"))
+            .accessKeySecret(System.getenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET"))
+            .build());
+        AsyncClient client = new DefaultAsyncClientBuilder()
+            .credentialsProvider(provider)
+            .region("cn-beijing")
+            .build();
+
+        RotateTokenPlanKeyRequest request = RotateTokenPlanKeyRequest.builder()
+            .apiKeyId("ak_123456")
+            .build();
+        RotateTokenPlanKeyResponse response = client.rotateTokenPlanKey(request).get();
+        System.out.println(response.getBody());
+        client.close();
+    }
+}
+```
+
 <a id="返回示例"></a>
 
 <a id="tp9bcb1636ef"></a>
 
 ## 返回示例
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {

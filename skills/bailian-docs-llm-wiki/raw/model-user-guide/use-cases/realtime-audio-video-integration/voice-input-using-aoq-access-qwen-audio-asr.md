@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/voice-input-using-aoq-access-qwen-audio-asr
+---
+
 # 使用 AOQ 接入 qwen-audio-3.1-asr-flash-streaming 实现语音输入法
 
 本文介绍如何使用 AOQ SDK 接入 qwen-audio-3.1-asr-flash-streaming 实时语音识别模型，实现语音输入法功能。

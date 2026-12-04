@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-photo-letter
+---
+
 # 时光影像信 · 把想说的话做成会动、能听的一封信
 
 把零散心里话润色成信、念成语音、配上会动的分镜，合成一支短片。

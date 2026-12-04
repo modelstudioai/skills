@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-search-smart-search
+---
+
 # 妙搜-智能搜索
 
 -   [RunSearchGeneration](api-aimiaobi-2023-08-01-runsearchgeneration-9f952fe3b300d756.md)

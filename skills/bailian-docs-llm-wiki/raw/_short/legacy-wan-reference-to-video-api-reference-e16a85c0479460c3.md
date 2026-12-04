@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/legacy-wan-reference-to-video-api-reference
+---
+
 # 万相-参考生视频API参考（2.6）
 
 万相2.6-参考生视频模型支持 多模态输入 ，可将人或物体作为主角，生成单角色表演或多角色互动视频。

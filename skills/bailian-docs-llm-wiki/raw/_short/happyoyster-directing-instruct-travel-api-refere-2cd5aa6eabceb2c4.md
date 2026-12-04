@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/happyoyster-directing-instruct-travel-api-reference
+---
+
 # HappyOyster-Directing-发送过程指令 API参考
 
 向普通模式 Travel 发送一条文本指令，驱动后续画面生成。仅 creationModel=simple 支持；scriptlist Travel 应使用剧本全量更新。

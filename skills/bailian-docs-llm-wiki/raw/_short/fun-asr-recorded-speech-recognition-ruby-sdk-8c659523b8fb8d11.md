@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-ruby-sdk
+---
+
 # Fun-ASR Ruby SDK
 
 使用 Ruby SDK 调用 Fun-ASR，将可访问的录音文件 URL 提交给异步转写接口。

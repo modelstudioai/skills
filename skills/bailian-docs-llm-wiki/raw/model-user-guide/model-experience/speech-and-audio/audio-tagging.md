@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/audio-tagging
+---
+
 # 音频打标
 
 对录制好的音频或视频文件进行异步打标，获取带时间信息的语音、音效、背景声及整段录音的场景描述。

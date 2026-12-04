@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deepsearch-service-access-point
+---
+
 # 服务接入节点
 
 <a id="亚太"></a>

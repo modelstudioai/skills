@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/embedding-rerank-model
+---
+
 # 向量与重排序
 
 选择适合语义搜索、RAG（Retrieval-Augmented Generation）检索、跨模态匹配和重排序场景的模型。

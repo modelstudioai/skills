@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/pan-enterprise-clue-mining
+---
+
 # 泛企业线索挖掘
 
 泛企业线索挖掘应用支持从社交媒体数据、通话记录等渠道挖掘用户画像及二次销售机会，同时收集竞品和行业趋势相关线索。

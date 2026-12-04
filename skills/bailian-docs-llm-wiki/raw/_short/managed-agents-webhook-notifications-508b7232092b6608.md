@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-webhook-notifications
+---
+
 # 进阶：Webhook 事件通知
 
 把“事件发生”（会话跑完、部署执行结束、资源变更）变成一次主动的 HTTP 推送：接收端工程、验签、投递语义与重试禁用规则的完整实践。
@@ -431,5 +435,5 @@ Webhook 是各资源状态变更的统一出口：session、agent、deployment�
 ## 下一步
 
 -   [Webhook 事件订阅](../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-webhook.md)：控制台创建与订阅的基础用法。
--   [Webhook API](https://help.aliyun.com/zh/model-studio/webhook-create)：端点管理接口的完整参数。
+-   [Webhook API](../application-api-reference/managed-agents-api/webhook-api/webhook-create.md)：端点管理接口的完整参数。
 -   [进阶：生产化定时晨报机器人](../application-user-guide/agent-development/managed-agents/managed-agents-best-practices/managed-agents-production.md)：与 Deployment 组合成完整的无人值守闭环。

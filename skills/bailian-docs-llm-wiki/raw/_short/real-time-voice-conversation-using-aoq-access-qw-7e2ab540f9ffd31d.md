@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/real-time-voice-conversation-using-aoq-access-qwen-audio-3-0-realtime-plus
+---
+
 # 使用 AOQ 接入 qwen-audio-3.1-realtime-plus 实现实时语音对话
 
 通过 AOQ 接入 qwen-audio-3.1-realtime-plus，使用服务端 VAD 自动划分轮次，实现低延迟的实时语音对话。客户端代码以 Android Java 为例。

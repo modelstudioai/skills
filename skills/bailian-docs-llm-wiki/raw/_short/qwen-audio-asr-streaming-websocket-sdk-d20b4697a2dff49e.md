@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-websocket-sdk
+---
+
 # SDK 参考
 
 -   [Python](qwen-audio-asr-streaming-websocket-sdk-python-d3f6f03216a64996.md)

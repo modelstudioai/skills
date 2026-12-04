@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-rundialoganalysis
+---
+
 # RunDialogAnalysis - 会话分析结果生成
 
 流式接口，获取会话分析结果。

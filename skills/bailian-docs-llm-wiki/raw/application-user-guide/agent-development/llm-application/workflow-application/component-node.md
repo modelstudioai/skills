@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/component-node
+---
+
 # 应用组件节点
 
 应用组件节点用于在工作流中引用已发布为组件的智能体或工作流应用，实现功能复用。

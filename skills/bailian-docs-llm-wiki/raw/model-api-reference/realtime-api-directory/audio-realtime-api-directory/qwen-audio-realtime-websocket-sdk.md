@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-websocket-sdk
+---
+
 # WebSocket SDK
 
 -   [Node.js](../../../_short/qwen-audio-realtime-nodejs-sdk-a2a0cc33ba0a85a8.md)

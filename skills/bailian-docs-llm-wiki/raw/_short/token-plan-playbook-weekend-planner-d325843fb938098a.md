@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-weekend-planner
+---
+
 # 一句话规划周末出游 · 多步 Agent
 
 一句话交办，模型一次调用里自主编排联网、算账、排程，跑完多步出游规划。

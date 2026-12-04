@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/get-api-key
+---
+
 # 获取与配置 API Key
 
 在控制台获取或创建 API Key 后，您将使用它来安全地调用百炼的模型服务。

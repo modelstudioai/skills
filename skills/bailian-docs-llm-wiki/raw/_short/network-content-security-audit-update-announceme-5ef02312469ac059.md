@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/network-content-security-audit-update-announcement
+---
+
 # 网络内容安全审核更新公告
 
 网络内容安全审核更新公告。

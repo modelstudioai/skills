@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updatesubscription
+---
+
 # UpdateSubscription - 更新订阅信息
 
 <a id="调试"></a>

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/legacy-wan-text-to-video-api-reference
+---
+
 # 万相-文生视频API参考（2.1-2.6）
 
 万相-文生视频模型基于 文本提示词 ，生成一段流畅的视频。

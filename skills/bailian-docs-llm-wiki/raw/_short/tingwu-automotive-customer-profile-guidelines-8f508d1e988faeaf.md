@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-automotive-customer-profile-guidelines
+---
+
 # 使用指南
 
 本文介绍如何配置并使用通义听悟-购车客户画像 Agent。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-base-log-monitoring
+---
+
 # 知识库日志与监控
 
 知识库的所有检索调用都会以日志形式投递到日志服务（SLS），您可以基于这些日志做调用审计、问题排查、用量统计与告警监控。本文介绍开通方式、日志字段含义、常见使用场景。

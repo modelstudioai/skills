@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/omni-realtime-api
+---
+
 # 实时多模态
 
 Qwen-Omni-Realtime 可结合语音和画面进行实时对话。模型接收文本、流式音频和视觉输入，可返回文本和音频。

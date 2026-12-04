@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/creative-poster-generation-api
+---
+
 # 创意海报生成API参考
 
 本文介绍创意海报生成模型的输入输出参数。根据要求自动生成海报的背景和文字排版，支持多种海报风格。无需设计基础，轻松制作出彩作品，让创意触手可及。

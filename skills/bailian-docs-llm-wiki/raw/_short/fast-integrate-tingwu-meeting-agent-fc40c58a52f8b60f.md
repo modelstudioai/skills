@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fast-integrate-tingwu-meeting-agent
+---
+
 # 接入听悟智能纪要Agent
 
 -   [录音纪要Agent使用教程](recording-summary-agent-tutorial-8033b70ab47a9a8f.md)

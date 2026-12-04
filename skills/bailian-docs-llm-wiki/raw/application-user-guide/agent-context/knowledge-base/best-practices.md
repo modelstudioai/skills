@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rag/best-practices
+---
+
 # 最佳实践
 
 -   [知识库效果优化](best-practices/rag-optimization.md)

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-omni
+---
+
 # Qwen-Omni
 
 通过 HTTP API 使用 Qwen-Omni 理解文本、图片、音频和视频，适合音视频分析、内容打标、会议纪要等场景。“非实时”指 HTTP 请求式调用，并非延后处理。

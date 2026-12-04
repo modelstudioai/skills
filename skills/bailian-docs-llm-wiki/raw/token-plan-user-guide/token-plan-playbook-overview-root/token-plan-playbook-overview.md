@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-overview
+---
+
 # 玩法概览
 
 Token Plan 订阅入口与五大玩法分类。

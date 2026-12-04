@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/agent-direct-call
+---
+
 # 百炼及三方Agent直连调用
 
 本文档介绍将用户的请求直接透传给您在百炼平台自己创建的应用（包括Agent、工作流、智能体编排）以及三方Agent（通过A2A协议对接）的方法。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/non-realtime-tts-user-guide
+---
+
 # 非实时语音合成
 
 通过 HTTP 将完整文本转换为语音，了解模型特性、快速调用方法和合成效果优化方式。

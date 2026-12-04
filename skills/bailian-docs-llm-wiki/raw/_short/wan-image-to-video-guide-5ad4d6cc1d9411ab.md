@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/wan-image-to-video-guide
+---
+
 # 万相2.7-图生视频
 
 万相2.7-图生视频模型接受 多模态输入 （文本/图像/音频/视频），支持 首帧生视频、首尾帧生视频、视频续写（首视频片段续写/首视频片段+尾帧续写） 三大任务。

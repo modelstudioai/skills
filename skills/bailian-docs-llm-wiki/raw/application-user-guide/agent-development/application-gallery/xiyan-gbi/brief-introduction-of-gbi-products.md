@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/brief-introduction-of-gbi-products
+---
+
 # 析言GBI产品简介
 
 析言GBI是基于阿里云千问大语言模型的数据分析助理，通过将自然语言转化为准确SQL，实现数据查询、分析与报告生成。

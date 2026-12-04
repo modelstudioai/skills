@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-contactcenterai-2024-06-03-endpoint
+---
+
 # 服务接入点
 
 <a id="亚太"></a>

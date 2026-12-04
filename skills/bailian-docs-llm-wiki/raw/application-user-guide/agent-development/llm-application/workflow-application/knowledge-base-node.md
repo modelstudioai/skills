@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/workflow/knowledge-base-node
+---
+
 # 知识库节点
 
 知识库节点用于实现检索增强生成（RAG），从指定的知识库中检索与输入相关的信息片段，并将检索结果作为上下文传递给下游大模型节点。

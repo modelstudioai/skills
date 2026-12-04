@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/managed-agents-skill
+---
+
 # Agent Skills
 
 技能是打包后的能力集合，封装常见任务的端到端流程。在控制台 Skill 管理页面管理，可被多个智能体复用。
@@ -52,7 +56,7 @@ description 的质量决定了智能体调用技能的准确性，建议包含�
 1.  点击**自定义 Skill**。
 2.  选择本地 zip 包（不超过 10 MB），提交后系统自动审查内容，进入 `checking` 状态。审查通过变为 `active`，可挂载到智能体；审查未通过变为 `rejected`，不能挂载。
 
-通过 API 上传时，需先调用文件上传接口获得 `file_id`，再传入创建接口。完整参数与响应字段详见[创建 Skill API](https://help.aliyun.com/zh/model-studio/skill-create)。
+通过 API 上传时，需先调用文件上传接口获得 `file_id`，再传入创建接口。完整参数与响应字段详见[创建 Skill API](../../../../application-api-reference/managed-agents-api/skills-api/skill-create.md)。
 
 <a id="fig-code-group"></a>
 
@@ -100,7 +104,7 @@ System.out.println(skill.getId());
 
 在技能详情页可上传新版本。挂载到智能体时必须指定具体版本号，后续上传新版本不影响已挂载的智能体。
 
-通过 API 上传新版本时，同样需要先获得 `file_id`。版本号由服务端自动生成。完整参数与响应字段详见[上传 Skill 新版本](https://help.aliyun.com/zh/model-studio/skill-version-create)。
+通过 API 上传新版本时，同样需要先获得 `file_id`。版本号由服务端自动生成。完整参数与响应字段详见[上传 Skill 新版本](../../../../application-api-reference/managed-agents-api/skills-api/skill-version-create.md)。
 
 <a id="fig-code-group-2"></a>
 
@@ -146,7 +150,7 @@ System.out.println(sv.getVersion());
 
 ## 挂载到智能体
 
-在智能体编辑页的**技能**区点击**添加技能**，从下拉选择技能并指定版本。通过 API 创建或更新智能体时，在 `skills` 字段中指定技能 ID 与版本，详见[创建 Agent API](https://help.aliyun.com/zh/model-studio/agent-create)。
+在智能体编辑页的**技能**区点击**添加技能**，从下拉选择技能并指定版本。通过 API 创建或更新智能体时，在 `skills` 字段中指定技能 ID 与版本，详见[创建 Agent API](../../../../application-api-reference/managed-agents-api/agent-api/agent-create.md)。
 
 <a id="fig-code-group-3"></a>
 
@@ -213,7 +217,7 @@ System.out.println(agent.getId());
 
 技能只支持删除，不支持归档。在技能详情页点击**删除**，技能将被硬删除，不可恢复。已挂载到智能体的技能引用将失效。
 
-通过 API 删除技能，不可恢复。完整参数与响应字段详见[删除 Skill](https://help.aliyun.com/zh/model-studio/skill-delete)。
+通过 API 删除技能，不可恢复。完整参数与响应字段详见[删除 Skill](../../../../application-api-reference/managed-agents-api/skills-api/skill-delete.md)。
 
 <a id="fig-code-group-4"></a>
 

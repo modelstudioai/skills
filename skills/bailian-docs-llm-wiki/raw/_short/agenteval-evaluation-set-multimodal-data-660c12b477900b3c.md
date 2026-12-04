@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/agenteval-evaluation-set-multimodal-data
+---
+
 # 添加多模态评测数据
 
 多模态数据结构说明与多模态评测集数据添加方式

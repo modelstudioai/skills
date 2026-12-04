@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/machine-translation
+---
+
 # 翻译能力（Qwen-MT）
 
 Qwen-MT模型是基于Qwen3模型优化的机器翻译大语言模型，支持92个语种（包括中、英、日、韩、法、西、德、泰、印尼、越、阿等）互译，且提供了术语干预、领域提示、记忆库等能力，提升模型在复杂应用场景下的翻译效果。

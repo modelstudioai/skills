@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/march-11-2025-update-video-analysis-understanding-new-announcement
+---
+
 # 2025年3月11日更新-视频理解宣传视频新增公告
 
 <a id="视频理解产品介绍"></a>

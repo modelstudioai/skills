@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deepsearch-file-upload
+---
+
 # 上传文件
 
 可基于如下动态文件操作接口能力获取处理好的文件信息，支持智能体应用的 API 调用通过 parameters.agent\_options.session\_files 参数完成“动态文档解析”工具的文件数据注入。

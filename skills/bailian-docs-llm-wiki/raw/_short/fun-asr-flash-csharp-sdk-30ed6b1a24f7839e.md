@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-asr-flash-csharp-sdk
+---
+
 # Fun-ASR-Flash C# SDK
 
 通过 C# SDK 调用 Fun-ASR-Flash 转写音频文件并获取识别结果。

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/update-model-rate-limits
+---
+
 # 更新模型限流
 
 调用 POST /api/v1/models/limits 接口更新指定业务空间下模型的限流配额（QPM / TPM），支持"合并覆盖"与"删除限流"两种操作。

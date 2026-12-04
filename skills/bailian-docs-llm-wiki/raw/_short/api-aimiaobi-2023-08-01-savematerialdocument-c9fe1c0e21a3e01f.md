@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-savematerialdocument
+---
+
 # SaveMaterialDocument - 保存素材
 
 保存素材：保存素材库中素材。

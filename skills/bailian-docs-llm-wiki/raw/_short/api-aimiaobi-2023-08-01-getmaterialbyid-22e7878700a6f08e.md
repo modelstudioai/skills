@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getmaterialbyid
+---
+
 # GetMaterialById - 获取素材
 
 获取素材：获取素材库中素材详细信息。

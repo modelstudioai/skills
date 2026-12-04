@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-api
+---
+
 # Qwen-Audio-ASR
 
 -   [HTTP API](../../../_short/qwen-audio-asr-http-api-90b9d62787e911f4.md)

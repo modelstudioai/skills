@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/model-deployment-token
+---
+
 # Token 按量部署
 
 按模型 Token 使用量计费的部署方式，仅支持 LoRA 微调模型，不使用不计费，适用于调优后模型效果验证及对并发和延迟要求不高的低成本场景。

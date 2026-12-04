@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/deepseek-harness
+---
+
 # DeepSeek Harness
 
 在 DeepSeek Harness（DSH）中使用阿里云百炼模型。
@@ -172,6 +176,7 @@ DSH 是 DeepSeek Harness 的常用简称，DSH 与 DeepSeek Harness 指同一个
               - id: deepseek-v4-pro
               - id: deepseek-v4-pro-0813
               - id: deepseek-v4-flash-0731
+              - id: glm-5.4
               - id: glm-5.3
               - id: glm-5.2
     ```
@@ -209,6 +214,7 @@ DSH 是 DeepSeek Harness 的常用简称，DSH 与 DeepSeek Harness 指同一个
               - id: kimi-k2.7-code
               - id: kimi-k2.6
               - id: kimi-k2.5
+              - id: glm-5.4
               - id: glm-5.3
               - id: glm-5.2
               - id: glm-5.1

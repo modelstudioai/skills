@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live
+---
+
 # Qwen-Audio-Live
 
 为语音助手和客服应用接入实时语音对话与工具调用。

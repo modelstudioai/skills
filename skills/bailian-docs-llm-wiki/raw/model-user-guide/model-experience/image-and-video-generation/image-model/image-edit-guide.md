@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/image-edit-guide
+---
+
 # 图像编辑
 
 -   [图像编辑-千问](image-edit-guide/qwen-image-edit-guide.md)

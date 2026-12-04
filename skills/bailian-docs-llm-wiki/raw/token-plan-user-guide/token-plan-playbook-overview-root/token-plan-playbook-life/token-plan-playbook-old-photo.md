@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-old-photo
+---
+
 # 老照片修复上色 / 证件照换装
 
 用参考图编辑去划痕、上色、换装，人物长相保持不变。

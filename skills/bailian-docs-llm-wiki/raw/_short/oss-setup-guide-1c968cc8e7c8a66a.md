@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/oss-setup-guide
+---
+
 # 全妙云存储（OSS）设置指南
 
 <a id="名词定义"></a>

@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-createdocssummarytask
+---
+
 # CreateDocsSummaryTask - 创建多文档总结任务
 
 创建多文档总结任务。

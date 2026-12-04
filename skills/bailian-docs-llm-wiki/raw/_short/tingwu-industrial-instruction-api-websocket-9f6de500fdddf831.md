@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/tingwu-industrial-instruction-api-websocket
+---
+
 # 工业生产指令转写交互协议（WebSocket）
 
 本文介绍通过WebSocket进行工业生产指令转写的方法。

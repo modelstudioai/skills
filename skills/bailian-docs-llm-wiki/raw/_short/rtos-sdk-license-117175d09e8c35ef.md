@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/rtos-sdk-license
+---
+
 # 设备端C SDK实现音量控制
 
 本文介绍如何基于设备端C SDK实现音量控制能力。

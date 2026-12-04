@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference
+---
+
 # 万相-图生视频-基于首帧API参考（2.1-2.6）
 
 万相-图生视频模型根据 首帧图像 和 文本提示词 ，生成一段流畅的视频。

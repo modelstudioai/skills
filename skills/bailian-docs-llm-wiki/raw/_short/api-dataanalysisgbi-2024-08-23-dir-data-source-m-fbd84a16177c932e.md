@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-dir-data-source-management
+---
+
 # 数据源管理
 
 -   [CreateDatasourceAuthorization - 数据源关联关系授权](api-dataanalysisgbi-2024-08-23-createdatasourcea-7a39abae1dbd0d09.md)

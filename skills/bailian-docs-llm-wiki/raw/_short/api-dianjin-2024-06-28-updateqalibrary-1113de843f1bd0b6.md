@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-updateqalibrary
+---
+
 # UpdateQaLibrary - 更新QA问答库
 
 更新QA问答库。更新后，可通过API GenDocQaResult来解析QA。

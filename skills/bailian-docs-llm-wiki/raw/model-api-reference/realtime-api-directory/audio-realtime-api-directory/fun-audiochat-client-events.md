@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/fun-audiochat-client-events
+---
+
 # Qwen-Audio-Realtime 客户端事件
 
 Qwen-Audio-Realtime API 的客户端事件参考。

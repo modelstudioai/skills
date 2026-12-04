@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/text-chat
+---
+
 # 文本对话与全模态
 
 阿里云百炼 CLI 文本对话与 Omni 全模态交互的命令速查。

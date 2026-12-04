@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/minimax-api-by-minimax
+---
+
 # MiniMax
 
 本文档介绍如何在阿里云百炼平台调用稀宇科技（简称MiniMax）直供的模型推理服务。
@@ -331,7 +335,6 @@ print(response.choices[0].message.content)
 | 思考深度 | 支持 `low`、`medium`、`high`、`xhigh`、`max`，默认 `max` | 支持 `low`、`medium`、`high`、`xhigh`、`max`，默认 `max` |
 | 思考内容 | 始终通过 `reasoning_content` 字段单独返回，不支持将 `reasoning_split` 设为 `false` | 始终通过 `reasoning_content` 字段单独返回，不支持将 `reasoning_split` 设为 `false` |
 | 上下文窗口 | 1M Token | 1M Token |
-| 最大输出长度 | 262144（256K）Token | 524288（512K）Token |
 | 结构化输出 | 支持 | 不支持 |
 | 图片和视频输入 | 支持 | 支持 |
 | Prompt 缓存 | 支持，命中缓存的输入 Token 折扣为 6% | 支持，命中缓存的输入 Token 折扣为 10% |
@@ -357,7 +360,7 @@ client = OpenAI(
 response = client.chat.completions.create(
     model="MiniMax/MiniMax-M4",
     messages=[{"role": "user", "content": "分析采用微服务架构的主要权衡。"}],
-    max_completion_tokens=131072,  # <-- 生成内容长度上限，推荐 131072（128K），最大 262144（256K）
+    max_completion_tokens=131072,  # <-- 生成内容长度上限，推荐 131072（128K）
     reasoning_effort="max",  # <-- 思考深度，默认 max
 )
 
@@ -373,7 +376,7 @@ print(response.choices[0].message.content)
 
 仅将模型 ID 更换为 `MiniMax/MiniMax-M4` 时，请同步检查以下差异：
 
--   输出长度上限由 524288（512K）Token 调整为 262144（256K）Token。`max_completion_tokens` 推荐值为 131072（128K），传入超过 262144 的值会返回 400 错误。`max_tokens` 即将废弃，且同样受该上限限制。
+-   为输出预留足够长度。思考内容计入 `max_completion_tokens`，推荐值为 131072（128K）；上限过小可能导致 `finish_reason` 为 `length` 且回答为空。`max_tokens` 即将废弃，建议使用 `max_completion_tokens`。
 -   思考模式与思考深度的用法不变：仍不可关闭思考，`reasoning_effort` 的可选值与默认值保持一致。
 -   新增结构化输出支持，可通过 `response_format` 使用 JSON Object 与 JSON Schema 模式，详见[结构化输出](../../model-experience/text-generation-model/qwen-structured-output.md)。
 -   `stop`、`parallel_tool_calls`、`tool_choice` 的限制与 MiniMax-M3.1-Flash 一致，`n` 仍仅支持 `1`。

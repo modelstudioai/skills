@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dataanalysisgbi-2024-08-23-rundataresultanalysis
+---
+
 # RunDataResultAnalysis - 执行结果分析
 
 对结构化数据类型的执行结果进行分析、可视化信息生成。

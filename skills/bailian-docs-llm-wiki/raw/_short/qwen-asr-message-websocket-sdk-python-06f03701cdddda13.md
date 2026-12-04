@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-message-websocket-sdk-python
+---
+
 # Qwen-Audio-ASR-Message Python SDK
 
 <a id="asr-sdk"></a>

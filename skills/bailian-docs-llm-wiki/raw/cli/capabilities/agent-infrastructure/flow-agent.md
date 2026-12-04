@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/cli/flow-agent
+---
+
 # Flow Agent
 
 阿里云百炼 CLI 管理智能体应用与工作流的命令速查。

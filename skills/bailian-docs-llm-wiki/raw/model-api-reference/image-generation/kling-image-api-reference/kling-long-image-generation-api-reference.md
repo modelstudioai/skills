@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kling-long-image-generation-api-reference
+---
+
 # 可灵-长图生成 API 参考
 
 可灵长图生成模型可生成电商详情页或网页设计长图。本文介绍异步创建任务、请求参数及查询生成结果的方法。

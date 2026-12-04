@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-websocket-sdk-ios
+---
+
 # Qwen-Audio-ASR-Streaming iOS SDK
 
 其他模型 — [Qwen-Audio-ASR-Message iOS SDK](qwen-asr-message-websocket-sdk-ios-fb447b88c464d9d4.md) · [Fun-ASR-Realtime iOS SDK](fun-asr-realtime-websocket-sdk-ios-1698818bdb0dee85.md)

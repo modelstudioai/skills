@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/kling-v4-omni-reference-video-generation
+---
+
 # kling/kling-v4-omni-reference-video-generation
 
 支持文生视频、关键帧生视频、参考生视频和视频编辑，固定生成有声视频。

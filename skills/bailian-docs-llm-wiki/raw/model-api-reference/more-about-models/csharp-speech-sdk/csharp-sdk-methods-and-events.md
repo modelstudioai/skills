@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/csharp-sdk-methods-and-events
+---
+
 # C# SDK 接口与事件
 
 Bailian.DashScope SDK 客户端类参考，涵盖语音识别、语音合成、实时语音对话与实时翻译的方法、事件、属性及结果对象。

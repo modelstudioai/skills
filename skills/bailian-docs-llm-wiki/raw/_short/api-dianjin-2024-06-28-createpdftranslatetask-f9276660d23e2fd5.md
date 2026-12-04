@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/api-dianjin-2024-06-28-createpdftranslatetask
+---
+
 # CreatePdfTranslateTask - 创建pdf文档翻译任务
 
 创建pdf文档翻译任务。提交翻译任务，异步执行翻译过程。

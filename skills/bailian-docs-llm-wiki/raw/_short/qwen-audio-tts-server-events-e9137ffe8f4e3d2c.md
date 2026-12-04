@@ -1,3 +1,7 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-server-events
+---
+
 # Qwen-Audio-TTS服务端事件
 
 Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任务完成和任务失败的字段及对应请求。
