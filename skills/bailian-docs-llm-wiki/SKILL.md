@@ -1,9 +1,11 @@
 ---
 name: bailian-docs-llm-wiki
 description: >-
-  阿里云百炼平台技术文档知识库（LLM Wiki）。当用户查询百炼模型列表、API 参数、错误码、
+  阿里云百炼（Model Studio / DashScope / 灵积）平台技术文档知识库（LLM Wiki）。当用户查询百炼或 DashScope 的
+  模型列表、API 参数、错误码（如 429、Throttling）、限流与配额（RPM/TPM/QPS、TPM 不够用、限流提额）、
   应用开发（智能体/RAG/知识库/记忆/插件）、模型对比与定价、SDK/OpenAI 兼容接口、
-  多模态能力（语音/图片/视频）、Token 计费等百炼相关问题时激活。
+  多模态能力（语音/图片/视频）、Token 计费等问题时激活；调用 dashscope.aliyuncs.com 或通义千问 qwen 系列模型
+  遇到 429、限流、TPM/RPM 超限等报错时，即使没有提到"百炼"也应激活。
   包含 models 结构化模型市场数据（含 contextWindow/QPM/价格/sample code）、
   wiki 合成层（主题页/概念页/对比页）和 raw 原始文档层；
   模型规格类问题先查 models/index.md，文档类问题先查 wiki/index.md。
@@ -24,6 +26,7 @@ description: >-
 - 使用百炼 SDK / OpenAI 兼容接口
 - 语音识别、语音合成、图片生成、视频生成等多模态能力
 - Token Plan、计费、免费额度等商务问题
+- 429 / Throttling 报错、RPM/TPM/QPS 限流与提额（含调用 DashScope 接口但未提"百炼"的情况）
 
 ## 何时**不要**使用
 
@@ -179,6 +182,20 @@ description: >-
 | **按家族筛选**：按 primaryCapability / providers / itemCount / maxContextWindow 找家族 | `models/families.jsonl`（一行一家族，含 items[] 摘要） |
 | 模型家族总览 / 按能力分桶浏览         | `models/index.md`                                        |
 | 主题页 / API 文档（按功能领域查找）    | `wiki/index.md`（完整索引入口）                          |
+| OpenAI 兼容接口 | `wiki/concepts/openai-compatible-interface.md` |
+| API Key 与鉴权机制 | `wiki/concepts/api-key-authentication.md` |
+| 异步任务模式（提交-轮询） | `wiki/concepts/async-task-pattern.md` |
+| RAG 与知识检索增强 | `wiki/concepts/rag-knowledge-retrieval.md` |
+| 流式输出与实时交互 | `wiki/concepts/streaming-output.md` |
+| 函数调用与工具编排 | `wiki/concepts/function-calling-and-tools.md` |
+| 业务空间与多租户隔离 | `wiki/concepts/workspace-isolation.md` |
+| Token 计量与计费体系 | `wiki/concepts/token-metering-and-billing.md` |
+| 地域与接入地址选择 | `wiki/concepts/region-and-endpoint.md` |
+| Token Plan 个人版与团队版对比 | `wiki/comparisons/token-plan-personal-vs-team.md` |
+| 图像、视频与3D生成能力对比 | `wiki/comparisons/image-vs-video-vs-3d-generation.md` |
+| 三种 Agent API 方案对比 | `wiki/comparisons/managed-agents-vs-flow-agent-vs-openai-compatible.md` |
+| RAG 检索增强与长期记忆对比 | `wiki/comparisons/rag-vs-long-term-memory.md` |
+| 模型训练与高速推理对比 | `wiki/comparisons/model-training-vs-high-speed-inference.md` |
 
 > 实际文件名以 `wiki/index.md` 为准；上表若有出入应回到索引页查找。
 

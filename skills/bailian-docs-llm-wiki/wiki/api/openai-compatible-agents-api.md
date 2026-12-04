@@ -1,55 +1,54 @@
 # openai compatible agents api
 
-百炼平台提供兼容 OpenAI 风格的 Agents API，用于以编程方式创建和管理智能体（Agent）、会话（Session）、运行环境（Environment）及密钥库（Vault）等资源。该接口体系遵循 OpenAI 兼容规范，开发者可使用熟悉的请求格式与百炼平台的 Agent 能力进行交互。完整的接口索引参见 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md)。
+百炼平台提供兼容 OpenAI 风格的 Agents API，用于以编程方式管理智能体（Agent）及其运行所需的会话、环境和凭据资源。该接口族按资源划分为多个独立端点，覆盖从认证、快速接入到具体资源操作的完整流程。本文汇总其接口索引与使用要点，便于开发者快速定位所需文档。
 
-## 接口资源概览
+## 接口组成
 
-Agents API 按资源类型划分为以下模块：
+根据 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md) 的接口索引，整套 API 由以下部分组成：
 
-| 资源 | 说明 |
-|------|------|
-| **Agents** | 智能体的创建、查询、更新与删除 |
-| **Sessions** | 会话管理，维护多轮对话上下文 |
-| **Environments** | 运行环境配置与管理 |
-| **Vaults** | 密钥/凭据的安全存储与访问 |
+| 模块 | 说明 |
+| --- | --- |
+| 概览 | 介绍 Agents API 的整体设计与适用范围 |
+| 认证 | 说明调用接口所需的鉴权方式 |
+| 快速开始 | 提供最小可用的接入示例 |
+| Agents | 智能体资源的创建与管理 |
+| Sessions | 会话资源，承载智能体的多轮交互上下文 |
+| Environments | 运行环境资源，定义智能体的执行环境 |
+| Vaults | 凭据保管库，用于安全存储敏感信息 |
+| 错误码 | 统一的错误返回定义与排查参考 |
 
-各资源的详细接口定义可在 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md) 的子页面中查阅。
+各资源接口相互独立又彼此关联：Agent 是核心实体，Session 维护交互状态，Environment 提供运行时配置，Vault 负责凭据托管。
 
-## 认证
+## 关键概念
 
-调用 Agents API 前需完成身份认证。认证方式与百炼平台其他 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)一致，使用 API Key 进行鉴权。具体认证流程请参考原始文档中的「认证」章节。
+- **Agents**：智能体本体，是调用的主要对象。
+- **Sessions**：会话，用于在多轮对话中保持上下文连续性。
+- **Environments**：环境，描述智能体运行所依赖的配置与上下文。
+- **Vaults**：凭据库，集中管理密钥等敏感数据，避免在请求中明文传递。
 
-## 快速开始
+> **注意**：原始索引文档仅列出各子接口的入口链接，未包含具体的请求参数、字段定义和取值范围。开发时请以对应子文档（如 Agents、Sessions 等）中的实际参数说明为准，不要依据本汇总页推断字段细节。
 
-1. **获取 API Key**：在百炼控制台创建并获取 API Key。
-2. **设置 Base URL**：将请求地址指向百炼平台的 OpenAI 兼容端点。
-3. **发起请求**：按照 OpenAI SDK 或 HTTP 请求格式调用对应的 Agents / Sessions 等资源接口。
+## 使用方式
 
-详细的端到端示例见 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md) 中的「快速开始」部分。
+推荐的接入顺序如下：
 
-## 关键参数
+1. **阅读概览与认证**：先通过 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md) 中的「概览」了解整体模型，再按「认证」章节完成鉴权配置。
+2. **跑通快速开始**：参照「快速开始」示例发起第一次调用，验证鉴权与网络连通性。
+3. **按需操作资源**：根据业务需要调用 Agents、Sessions、Environments、Vaults 对应的资源接口。
+4. **处理异常**：调用失败时对照「错误码」章节定位问题。
 
-由于原始文档为索引页，各资源接口的具体请求参数、响应结构需参阅对应子文档：
+由于该 API 兼容 OpenAI 风格，已熟悉 OpenAI SDK 的开发者可较低成本迁移；但具体的 base URL、鉴权头和资源路径需以百炼文档为准。
 
-- **Agents 接口**：涉及 agent 名称、模型选择、工具配置等参数。
-- **Sessions 接口**：涉及 session ID、消息列表、上下文窗口等参数。
-- **Environments 接口**：涉及运行时环境变量、依赖配置等参数。
-- **Vaults 接口**：涉及密钥名称、加密存储策略等参数。
+## 限制与注意事项
 
-> **注意**：原始文档为接口索引页，未包含各资源的具体参数定义和请求示例。开发时请务必进入对应子页面获取完整的参数说明与约束条件。
-
-## 错误处理
-
-Agents API 定义了统一的错误码体系，调用失败时会返回结构化的错误响应。错误码列表及含义详见原始文档中的「错误码」章节。建议在集成时实现完善的错误重试与日志记录逻辑。
-
-## 限制和注意事项
-
-- 该 API 为 **OpenAI 兼容**接口，并非 OpenAI 官方 API；部分高级特性或参数可能存在差异，请以百炼文档为准。
-- 使用前需确保已开通百炼平台相关服务并完成实名认证。
-- 各资源的速率限制、配额及计费规则请参照平台最新公告。
+- 本页为接口索引汇总，**不包含**完整的参数表、响应结构和速率限制等信息，这些内容分散在各子接口文档中。
+- 涉及敏感凭据时，应优先使用 Vaults 管理，而非在代码或请求体中硬编码。
+- 各资源之间存在依赖关系（如 Session 通常依附于某个 Agent），调用前请确认相关资源已正确创建。
+- 若不同子文档对同一字段的描述存在出入，应以最新的资源接口文档为准，并结合 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md) 索引核对版本。
 
 ## 来源文档
 
 - [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api)
+
 
 

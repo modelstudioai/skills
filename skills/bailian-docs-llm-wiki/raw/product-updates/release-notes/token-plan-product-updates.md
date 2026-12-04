@@ -6,11 +6,11 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-product-updates
 
 Token Plan 的功能上线、模型支持、工具接入和计费权益调整记录。
 
-<a id="release-2026-12-02"></a>
+<a id="release-2026-12-04"></a>
 
-<a id="2026-12-02"></a>
+<a id="2026-12-04"></a>
 
-### 2026-12-02
+### 2026-12-04
 
 新增
 
@@ -19,6 +19,14 @@ Token Plan 的功能上线、模型支持、工具接入和计费权益调整记
 #### GLM-5.4 上线
 
 GLM-5.4 正式上线，个人版和团队版均支持该模型。模型能力为推理、视觉理解、文本生成。详见[个人版支持的模型](../../token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版支持的模型](../../token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)。
+
+<a id="release-2026-12-02"></a>
+
+<a id="2026-12-02"></a>
+
+### 2026-12-02
+
+新增
 
 <a id="decision-model-上线-token-plan"></a>
 
