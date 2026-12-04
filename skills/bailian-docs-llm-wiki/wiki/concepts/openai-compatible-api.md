@@ -1,111 +1,129 @@
 # OpenAI 兼容接口
 
-OpenAI 兼容接口是百炼平台提供的一层协议适配层：它按 OpenAI 的请求/响应规范暴露百炼模型，使开发者可以直接使用 OpenAI SDK、HTTP 客户端和生态工具调用百炼，通常只需替换 `api_key`、`base_url`、`model` 三个参数。它与 Anthropic 兼容接口、DashScope 原生接口并列，面向同一批模型资源，差异在于协议形态、内置工具能力与参数覆盖范围。
+OpenAI 兼容接口是百炼平台提供的一组与 OpenAI API 协议对齐的调用入口，开发者只需修改 `base_url`、`api_key` 和 `model` 三项配置，即可用现有 OpenAI SDK 或任何支持自定义 OpenAI 端点的客户端调用百炼模型。它覆盖 Chat Completions、Responses、Vision、File、Batch、Embedding、Conversations 等场景，与 Anthropic 兼容 Messages、原生 DashScope API 共享同一套模型与 API Key 体系。
 
-## 协议定位
+## 在百炼平台中的使用场景
 
-| 维度 | OpenAI 兼容 | DashScope 原生 |
-| --- | --- | --- |
-| 路径前缀 | `/compatible-mode/v1`（Coding Plan 为 `/v1`） | `/api/v1` |
-| 客户端 | OpenAI SDK / 任意 OpenAI 生态工具 | DashScope SDK / 原生 HTTP |
-| 参数覆盖 | 常用参数，部分原生参数不暴露或被忽略 | 最完整 |
-| 适用 | 存量 OpenAI 应用迁移、第三方框架接入 | 需要百炼独有能力或全量参数控制 |
+### 1. 通用文本与多模态对话（Chat Completions）
 
-**兼容 ≠ 等价**：兼容层只保证协议层可用。需要 Qwen-Audio、多模态向量、稀疏向量等 DashScope 独有能力时，必须走原生协议。
+最常用的入口，端点为 `/compatible-mode/v1/chat/completions`。适合已有 OpenAI SDK 代码的项目直接迁移，支持 Qwen 商业版/开源版、Qwen-VL、Qwen-Coder、Qwen-Omni、Qwen-Math，以及 DeepSeek、Kimi、GLM、MiniMax 等第三方模型。
 
-## 接口清单
+多模态输入通过 `messages[].content` 数组的 `type` 区分：`text`、`image_url`、`input_audio`、`video`（图片列表）、`video_url`（视频文件）。
 
-以下路径均相对 `base_url`：
+### 2. Agent 与服务端上下文管理（Responses）
 
-| 能力 | 路径 | 说明 |
-| --- | --- | --- |
-| Chat Completions | `/chat/completions` | 文本生成主力接口，标准 function call 回路 |
-| Responses | `/responses` | 服务端内置联网搜索、代码解释器、网页内容提取；自动管理对话历史 |
-| Conversations | `/conversations` | 会话持久化 |
-| Vision | `/chat/completions` | 图像理解，复用 Chat 路径 |
-| Embeddings | `/embeddings` | 文本向量 |
-| Files | `/files` | 文件上传与管理，新项目推荐替代原生 `/api/v1/files` |
-| Batch（文件输入） | `/batches` | 异步批量任务 |
-| Batch Chat | `batch.dashscope.aliyuncs.com` 下的 `/chat/completions` | 单请求同步批量 |
+端点 `/compatible-mode/v1/responses`，用于需要内置工具（联网搜索、代码解释器等）和服务端会话状态的场景。共四个接口：创建响应、获取响应、删除响应、获取输入项列表。
 
-此外，部分专用能力也挂在兼容前缀下但并非 OpenAI 标准协议，例如决策模型的 `/compatible-mode/v1/systemone`（返回结构化判定，不生成文本）。
+输入字段为 `input`（可直接传字符串或消息数组），元素类型为 `input_text` / `input_image` / `input_file` / `input_audio` / `input_video`，角色支持 `user`、`assistant`、`system`、`developer`。
 
-## 关键配置
+> **注意**：Responses 有明确的模型清单（`qwen4-max`、`qwen4-35b-a3b`、`qwen3.8-*`、`qwen3.7-*`、`qwen3.6-*`、`qwen3.5-*` 及部分 `deepseek-v4*`、`glm-5.x`、`kimi-k3*`）。清单外的直供文本模型仅有基础兼容能力，Agent 内置工具能力受限。旧路径 `/api/v2/apps/protocols/compatible-mode/v1/responses` 已停止维护，必须改用新路径。
 
-### 三要素
+### 3. 周边能力接口
 
-- **`api_key`**：百炼 API Key，建议置于环境变量 `DASHSCOPE_API_KEY`，避免硬编码。
-- **`base_url`**：必须与 Key 的**地域**和**计费方案**匹配。
-- **`model`**：模型 ID，需在该地域、该计费方案的支持列表内。
-
-### Base URL 形态（以北京为例）
-
-| 计费方案 | Base URL |
+| 接口 | 用途 |
 | --- | --- |
-| 按量付费 · 业务空间专属域名（推荐） | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` |
-| 按量付费 · 共享域名（旧） | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
-| 按量付费 · 试用域名 | `https://trial.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` |
-| Token Plan | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` |
-| Coding Plan | `https://coding.dashscope.aliyuncs.com/v1` |
+| Vision | 视觉理解，适用于 Qwen-VL 等多模态模型 |
+| File | 文件上传与管理 |
+| Batch（文件输入） | 基于文件的批量推理任务 |
+| Batch Chat | 批量对话请求 |
+| Embedding | 文本向量化，仅适用于向量化模型 |
+| Conversations | 会话管理 |
 
-`{WorkspaceId}` 在控制台「业务空间详情」查看。region 片段可替换为 `ap-southeast-1`、`us-east-1`、`ap-northeast-1`、`eu-central-1`、`cn-hongkong`；各地域接口覆盖不完全一致，以控制台模型市场为准。旧共享域名仍可用，官方建议迁移到专属域名。
+两种 Batch 模式适用场景不同，需按业务选择；各接口支持的模型列表也不一致。
 
-### 常用请求参数
+### 4. 专用模型的复用入口
 
-- `messages`：多轮上下文，由调用方自行拼接（Responses 可托管历史）。
-- `stream`：流式输出，逐段消费增量内容。
-- `tools` / function call：模型返回调用意图 → 客户端执行 → 回传结果；Responses 的内置工具由服务端执行。
-- `extra_body`（Python）或请求体顶层（Node.js / HTTP）：承载百炼扩展参数，如 Qwen-MT 的 `translation_options`（`source_lang`、`target_lang`、`terms`、`tm_list`、`domains`）。
-- 思考类参数：`enable_thinking`、`reasoning_effort`、`thinking_budget`。是否生效取决于模型与接口，例如 `auto` 模型在 OpenAI 兼容下不支持 `thinking_budget`，需先固定到具体模型；部分模型不允许同时设置 `reasoning_effort` 与 `thinking_budget`。
+意图理解（`tongyi-intent-detect-v3`）、机器翻译（`qwen-mt-plus`）、文字提取（`qwen3.5-ocr`、`qwen-vl-ocr` 系列）、GUI 界面交互（`gui-plus`）均复用 `chat/completions` 形态，通过专属参数扩展能力：
 
-## 典型使用场景
+- **意图理解**：靠 System Message 切换模式，无需额外字段。输出为带 `<tags>` / `<tool_call>` / `<content>` 标签的**纯文本**，不是标准 `tool_calls` 字段，需自行正则解析。
+- **机器翻译**：核心参数 `translation_options`，待译文本放在最后一条 User Message。
+- **OCR**：`min_pixels` / `max_pixels`、`output_format` 等。
 
-- **文本生成（Qwen 系列）**：Chat Completions 用于常规对话与工具调用；需要联网搜索、代码执行、网页提取且不想手动维护上下文时选 Responses。
-- **图像理解与图像生成**：Vision 走 `/chat/completions`；Qwen-Image 3.0 / 2.1 等新模型同时提供 OpenAI 兼容通道（仅同步），能力与 DashScope 一致。
-- **机器翻译**：Qwen-MT 文本模型走兼容 `/chat/completions`，待译文本放在最后一条 `user` 消息，不支持多轮语义；图像翻译与 Qwen-MT-Uni 只能走 DashScope。
-- **向量与文件**：Embeddings、Files、Batch 均有兼容接口，可与 OpenAI 生态的数据处理流水线直接对接。
-- **框架接入**：LangChain / LangChain4j 等可复用 OpenAI 兼容通道。
-- **第三方客户端与编程工具**：Chatbox、Cline、Cursor、Codex、Qwen Code、OpenClaw 等填入「API Key + Base URL + 模型 ID」即可。Codex 通过 `wire_api` 选择协议：Token Plan / 按量计费用 `responses`，Coding Plan 用 `chat`。Anthropic 协议工具（如 Claude Code）应改用 `/apps/anthropic`，不要填兼容路径。
+深度研究（`qwen-deep-research`）**不支持** OpenAI 兼容协议，仅能走 DashScope。
 
-## 最小示例
+### 5. AI 编程工具与智能体接入
+
+Qoder、Codex、Qwen Code、OpenCode、Trae 等大多数工具走 OpenAI 兼容地址；Claude Code 等基于 Anthropic 协议的工具需改用 Anthropic 兼容地址。只要工具支持自定义 OpenAI 兼容端点，即使不在官方列表中通常也能接入。
+
+图像生成、视频生成、语音合成/识别、实时语音等能力**不在** OpenAI 兼容协议覆盖范围内，需通过 Slash Command / Skill / Agent 调用各自的原生接口。
+
+### 6. 框架集成
+
+LangChain 可通过配置百炼的兼容端点，在 Chain / Agent 工作流中直接调用平台模型。
+
+## 关键参数与配置
+
+### Base URL
+
+推荐使用业务空间专属域名，`{WorkspaceId}` 在控制台「业务空间详情」页查看：
+
+```text
+https://{WorkspaceId}.<region>.maas.aliyuncs.com/compatible-mode/v1
+```
+
+已支持地域：`cn-beijing`（华北2·北京）、`ap-southeast-1`（新加坡）、`us-east-1`（美国·弗吉尼亚）、`eu-central-1`（德国·法兰克福）、`ap-northeast-1`（日本·东京）、`cn-hongkong`（中国香港）。
+
+旧域名 `https://dashscope.aliyuncs.com`（北京）、`https://dashscope-intl.aliyuncs.com`（新加坡）仍可用，但建议迁移至专属域名。**各地域 API Key 不通用。**
+
+### 计费模式对应的端点（不可混搭）
+
+| 计费模式 | API Key | Base URL |
+| --- | --- | --- |
+| 按量付费 | `sk-` 开头 | `https://dashscope.aliyuncs.com/compatible-mode/v1` |
+| Token Plan | `sk-sp-` 开头 | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` |
+| Coding Plan | Coding Plan Key | `https://coding.dashscope.aliyuncs.com/v1` |
+
+Key 与 Base URL 必须配套：只改其一会导致 `401` / `403` 鉴权失败，或在已购套餐的情况下意外走按量计费通道扣费。排查时优先核对 Key 前缀与域名是否属于同一计费模式。
+
+### 鉴权
+
+```http
+Authorization: Bearer <API Key>
+```
+
+建议将 Key 注入环境变量（如 `DASHSCOPE_API_KEY`、Token Plan 场景下的 `TOKEN_PLAN_API_KEY`），不要硬编码进源码、命令文件或日志。Token Plan 的 Key 仅在生成时完整显示一次。
+
+### 请求参数
+
+- `model`（必选）：填百炼平台的模型名（如 `qwen-plus`、`qwen-vl-max`），而非 OpenAI 原始模型名。
+- `messages`：Chat 场景的消息数组，角色 `system` / `user` / `assistant`。
+- `input`：Responses 场景的输入字段。
+- 多模态相关：
+  - `detail`：图片精度，自 Qwen4 起 Max/Plus/Flash 支持。`high` 上限 16777216 像素，`low`/`auto` 上限 2621440 像素；显式传 `max_pixels` 时以其为准。
+  - `fps`：抽帧频率，范围 [0.1, 10]，默认 2.0，同时用于告知模型帧间时间间隔；MiniMax-M3 系列范围 [0.2, 5]，默认 1。
+
+### 最小接入示例
 
 ```python
-import os
 from openai import OpenAI
+import os
 
 client = OpenAI(
     api_key=os.getenv("DASHSCOPE_API_KEY"),
     base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
 )
-
 resp = client.chat.completions.create(
-    model="qwen3.8-flash",
+    model="qwen-plus",
     messages=[{"role": "user", "content": "你好"}],
 )
-print(resp.choices[0].message.content)
 ```
 
-## 限制与排查
+## 限制与注意事项
 
-- **401 `invalid_api_key`**：多为地域或计费方案不匹配（如北京 Key 调弗吉尼亚 endpoint、Token Plan Key 配按量域名），并非 Key 失效。套餐 Key 与按量 Key 混用还可能产生无法用 Credits 抵扣的按量费用。
-- **404 / `model_not_found`**：核对模型是否在该地域上线、是否在当前套餐支持列表内；工具预置的模型列表可能大于实际可用范围。
-- **Base URL 结尾**：一般只填到 `/compatible-mode/v1` 或 `/v1`，不要追加 `/chat/completions`（VS Code 的 `models[].url` 等少数配置例外，需完整路径）。
-- **参数不可跨接口套用**：兼容接口之间、兼容与原生之间的字段名与默认值不统一，须以对应子文档为准。
-- **上下文管理差异**：Chat Completions 需自行回传历史，Responses 自动托管，切换时注意避免重复或丢失。
-- **使用方式约束**：Coding Plan 仅限交互式编程工具，禁止 API 脚本调用；Token Plan 面向工具交互式使用，后端服务应使用按量付费。
-- **模型覆盖**：并非所有模型都在兼容接口上可用，上线前以目标模型在目标接口下的实际调用结果验证。
+- **兼容性边界**：并非完全等价于 OpenAI 原生 API。部分高级参数（如 `logprobs`、`tools` 的具体行为）可能不支持或行为不同，需逐一确认对应子文档。
+- **模型覆盖差异**：Qwen-Audio 不支持 OpenAI 兼容协议，只能走 DashScope；三方直供模型（硅基流动、月之暗面、快手万擎、稀宇科技等）仅在华北2（北京）可用，且需先在控制台开通服务。
+- **地域限制**：Qwen-MT、OCR 系列限于北京、新加坡、弗吉尼亚；深度研究仅限北京且仅 DashScope。
+- **遗留接口**：`opennlu-v1` 属遗留 NLU 接口，新项目统一使用 `tongyi-intent-detect-v3` + `chat.completions`。
+- **版本演进**：接口能力与支持范围随平台更新变化，模型可用性以控制台模型市场和最新文档为准。
 
 ## 关联主题页
 
 - [qwen api reference](../api/qwen-api-reference.md)
 - [toolkits and frameworks](../api/toolkits-and-frameworks.md)
-- [preparations](../api/preparations.md)
-- [use chat client or development tool](../guides/use-chat-client-or-development-tool.md)
-- [token plan guide](../guides/token-plan-guide.md)
-- [coding plan guide](../guides/coding-plan-guide.md)
-- [file management api](../api/file-management-api.md)
-- [decision model](../api/decision-model.md)
-- [qwen mt translation models](../api/qwen-mt-translation-models.md)
 - [image generation](../api/image-generation.md)
+- [use chat client or development tool](../guides/use-chat-client-or-development-tool.md)
+- [token plan best practice](../guides/token-plan-best-practice.md)
+- [preparations](../api/preparations.md)
+- [more models](../api/more-models.md)
 
 

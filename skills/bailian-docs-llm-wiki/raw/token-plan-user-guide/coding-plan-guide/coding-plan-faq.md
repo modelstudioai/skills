@@ -600,7 +600,7 @@ OpenClaw 启动时出现以下报错信息：
     | OpenClaw | OpenAI 兼容 | [https://coding.dashscope.aliyuncs.com/v1](https://coding.dashscope.aliyuncs.com/v1) |
     | OpenCode | Anthropic 兼容 | [https://coding.dashscope.aliyuncs.com/apps/anthropic](https://coding.dashscope.aliyuncs.com/apps/anthropic) |
     | Claude Code | Anthropic 兼容 | [https://coding.dashscope.aliyuncs.com/apps/anthropic](https://coding.dashscope.aliyuncs.com/apps/anthropic) |
-    | Cursor | OpenAI 兼容 | [https://coding.dashscope.aliyuncs.com/v1](https://coding.dashscope.aliyuncs.com/v1) |
+    | Grok Build | OpenAI 兼容 | [https://coding.dashscope.aliyuncs.com/v1](https://coding.dashscope.aliyuncs.com/v1) |
     | VSCode Cline | OpenAI 兼容 | [https://coding.dashscope.aliyuncs.com/v1](https://coding.dashscope.aliyuncs.com/v1) |
     | Qwen Code | OpenAI 兼容 | [https://coding.dashscope.aliyuncs.com/v1](https://coding.dashscope.aliyuncs.com/v1) |
     

@@ -1,143 +1,172 @@
 # model production
 
-模型生产（model production）覆盖百炼平台上从「定制模型」到「上线服务」的完整 OpenAPI：模型调优（SFT/CPT/DPO/LoRA）、Checkpoint 管理、模型导入、模型压缩，以及模型部署、吞吐预留与智能路由。所有能力均以 HTTP REST 接口暴露，统一使用 `Authorization: Bearer <API-Key>` 鉴权，训练类接口位于 `/api/v1/fine-tunes`，部署类接口位于 `/api/v1/deployments`。本页汇总各模块的支持范围、关键参数与调用约束，便于开发者集成。
+百炼平台的模型生产（Model Production）能力覆盖从微调训练、模型导入、模型压缩到在线部署的完整链路，支持文本生成、图像生成、视频生成和语音合成四类模型。开发者可通过 REST API 完成调优任务创建、Checkpoint 管理、模型量化压缩、专属部署及吞吐预留等操作，实现定制模型的端到端生产与上线。
 
-## 能力总览
+---
 
-| 模块 | 接口前缀 | 参考文档 |
-| --- | --- | --- |
-| 模型调优（文本/图像/视频/语音） | `POST /api/v1/fine-tunes` | [文本生成-创建调优任务](../../raw/_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md) |
-| 调优任务管理 | `GET/DELETE /api/v1/fine-tunes/{job_id}` | [调优任务管理](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/get-fine-tuning-job-api.md) |
-| Checkpoint 管理 | `/api/v1/fine-tunes/{job_id}/checkpoints` | [Checkpoint 管理](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/list-checkpoints-api.md) |
-| 模型导入 | `/api/v1/custom-models/import` | [模型导入](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/model-fine-tuning-text-generation-api/custom-models-api.md) |
-| 模型压缩（量化） | `/api/v1/fine-tunes/compress/*` | [模型压缩](../../raw/model-api-reference/model-production/model-compression-api.md) |
-| 模型部署 | `/api/v1/deployments` | [模型部署 API 参考](../../raw/model-api-reference/model-production/deployments-api/model-deployment-api-reference.md) |
-| 吞吐预留 | `/api/v1/deployments` + `capacity-instances` | [吞吐预留 API 参考](../../raw/model-api-reference/model-production/throughput-reservation-api.md) |
-| 智能路由 | `/api/v1/deployments`（`plan=mr`） | [智能路由 API 参考](../../raw/model-api-reference/model-production/model-routing-api-reference.md) |
+## 支持的模型与功能概览
 
-## 通用调用约定
+| 功能模块 | 支持模型类型 | API 基础路径 |
+|---------|------------|-------------|
+| 微调训练 | 文本生成、图像生成、视频生成、语音合成 | `/api/v1/fine-tunes` |
+| 模型导入 | 全参调优 / LoRA 调优模型（OSS） | `/api/v1/custom-models/import` |
+| 模型压缩 | 自定义全参调优模型（量化） | `/api/v1/fine-tunes/compress` |
+| 模型部署 | 文本、图像、视频、语音 | `/api/v1/deployments` |
+| 吞吐预留 | 按 TPM 购买独占容量 | `/api/v1/deployments`（含 capacity-instances） |
+| 智能路由 | 多模型路由策略 | `/api/v1/deployments`（`plan=mr`） |
 
-- **鉴权**：`Authorization: Bearer sk-xxxx`；JSON 请求体需带 `Content-Type: application/json`。API Key 与地域绑定，不可跨地域使用。
-- **域名**：北京 `dashscope.aliyuncs.com`，新加坡 `dashscope-intl.aliyuncs.com`；业务空间专属域名 `https://{WorkspaceId}.{region}.maas.aliyuncs.com` 各地域可用。DTU 部署**必须**使用业务空间域名及该空间的 API Key。
-- **子业务空间**：请求头 `X-DashScope-WorkSpace: <workspace-id>`。
-- **响应包装**：成功为 `{"request_id": ..., "output": {...}}`；失败为 `{"request_id": ..., "code": ..., "message": ...}`。
-- **权限**：RAM 子账号需授予模型调用、训练、部署权限。
+详细接口说明参见 [模型调优](../../raw/model-api-reference/model-production/fine-tuning-jobs-api.md)、[模型部署](../../raw/model-api-reference/model-production/deployments-api.md) 和 [模型压缩](../../raw/model-api-reference/model-production/model-compression-api.md)。
 
-## 模型调优
+---
 
-### 支持的模型与训练方式
+## 微调训练
 
-统一入口 `POST https://dashscope.aliyuncs.com/api/v1/fine-tunes`，仅华北2（北京）可用。
+### 各模态支持的基准模型与训练方式
 
-| 模态 | 基准模型（示例） | `training_type` | 文档 |
-| --- | --- | --- | --- |
-| 文本生成 | 千问系列基础模型，或已调优产出的模型 ID（支持二次调优） | `cpt` / `sft` / `efficient_sft` / `dpo_full` / `dpo_lora` | [文本生成-创建调优任务](../../raw/_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md) |
-| 图像生成 | `wan2.7-image-pro`、`wan2.7-image`、`qwen-image-2.0/2.0-pro/2.1-turbo/2.1-pro` | 仅 `efficient_sft`（LoRA） | [图像生成-创建调优任务](../../raw/_short/image-generation-create-fine-tuning-job-api-ae5bdcbb493e7a3e.md) |
-| 视频生成 | `wan2.7-i2v`（首帧/首尾帧）、`wan2.5-i2v-preview`、`wan2.2-i2v-flash`、`wan2.2-kf2v-flash` | 仅 `efficient_sft` | [视频生成-创建调优任务](../../raw/_short/video-generation-create-fine-tuning-job-api-2357b2afaa3e843c.md) |
-| 语音合成 | `cosyvoice-v3-flash` | 仅 `efficient_sft` | [语音合成（CosyVoice）-创建调优任务](../../raw/_short/voice-synthesis-create-fine-tuning-job-api-0ff3893c65aef5a2.md) |
+**文本生成**：支持 `cpt`、`sft`、`efficient_sft`、`dpo_full`、`dpo_lora` 五种训练方式。关键超参数包括 `n_epochs`、`batch_size`、`max_length`（三者影响计费，必须填写）。强化学习（RL）与 OPD 蒸馏训练需通过 DashScope SDK/CLI 提交，不走 REST API。详见 [文本生成-创建调优任务](../../raw/_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md)。
 
-数据集二选一：`training_file_ids` / `validation_file_ids`（上传文件 API 获取的 file ID），或 `training_datasets` / `validation_datasets`（OSS 挂载）。未提供验证集时系统自动从训练集划分。
+**图像生成**：基准模型包括 `wan2.7-image-pro`、`wan2.7-image`、`qwen-image-2.0` 系列等，仅支持 `efficient_sft`（LoRA）。万相系列使用 `max_steps` 控制训练量，千问系列使用 `n_epochs`。
 
-> **注意**：强化学习（RL）与 OPD 蒸馏训练**不走** REST `/fine-tunes` 接口，需通过 DashScope SDK/CLI 提交（`dashscope rl run` 或 `AgenticRL().run()`）。
+**视频生成**：基准模型包括 `wan2.7-i2v`（首帧/首尾帧）、`wan2.5-i2v-preview`、`wan2.2-i2v-flash` 等，仅支持 `efficient_sft`。通过超参数 `task_type` 切换首帧（`i2v`）与首尾帧（`kf2v`）模式。
 
-### 关键超参数
+**语音合成（CosyVoice）**：当前仅支持 `cosyvoice-v3-flash`，训练方式为 `efficient_sft`。超参数分为 LM（语言模型，`lm_*` 前缀）和 FM（流匹配模型，`fm_*` 前缀）两组，可独立调整。推荐值：`lm_max_epoch=60`、`fm_max_epoch=100`。
 
-`hyper_parameters` 的可用集合与默认值随模型和训练方式变化，以控制台同模型同方式显示的默认值为准。
+### 数据集传入方式
 
-- **文本生成**：`n_epochs`、`batch_size`、`max_length` 影响计费且**必填**；另有 `learning_rate`、`lr_scheduler_type`、`split` 等。数据量 < 10,000 推荐 `n_epochs` 3~5，> 10,000 推荐 1~2。
-- **图像生成**：万相用 `max_steps` 控制训练量，千问图像用 `n_epochs`；效果不佳时优先调训练量或 `learning_rate`。
-- **视频生成**：`batch_size` 必填；`wan2.7-i2v` 通过 `task_type` 切换首帧（`i2v`，默认）与首尾帧（`kf2v`）。
-- **语音合成（CosyVoice）**：`hyper_parameters` 必填，LM 与 FM 两个子网络解耦，分别以 `lm_*` / `fm_*` 前缀配置：`lm_max_epoch`（推荐 60）、`lm_step`（5）、`lm_num`（3）、`lm_batch_size`（1000）、`fm_max_epoch`（100）、`fm_step` 等，取值范围均为 [1, 2147483647]。
+所有模态均支持两种方式（二选一）：
+- **API 上传**：通过文件管理 API 获取 `file_id`，传入 `training_file_ids` / `validation_file_ids`
+- **OSS 挂载**：传入 `training_datasets` / `validation_datasets`
 
-> **注意**：视频生成文档在超参数说明中提及调整 `n_epochs`，但必填项列出的是 `batch_size`；实际字段以对应基准模型的超参数表为准，不要跨模态套用。
+若未提供验证集，系统自动从训练集中划分。
 
-### 任务与 Checkpoint 管理
+### 任务管理与 Checkpoint
 
-- 查询任务：`GET /api/v1/fine-tunes/{job_id}`，关注 `output.status`（`SUCCEEDED` 表示完成）、`output.finetuned_output`（产出模型 ID，用于部署）、`output.usage`（消耗 Token 数）。另支持取消、删除任务与查询日志。
-- 列举 Checkpoint：`GET /api/v1/fine-tunes/{job_id}/checkpoints`，返回按 `step` 降序排列；`checkpoint_id` 格式为 `{job_id}:checkpoint-{step}`。
-- 导出 Checkpoint 支持文本/图像/视频/语音；**查询验证列表与验证结果仅支持图像、视频生成**。
-- CosyVoice 的 step 由 LM epoch 与 FM epoch 组合（如 `checkpoint-00040004` 表示 LM 第 4 轮 + FM 第 4 轮），排序按两者乘积降序。
+通过 [调优任务管理](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/get-fine-tuning-job-api.md) 接口可查询任务状态（`GET /api/v1/fine-tunes/{job_id}`）、取消和删除任务、获取训练日志。任务成功后，`output.finetuned_output` 即为产出模型 ID，可用于后续部署。
+
+[Checkpoint 管理](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/list-checkpoints-api.md) 支持列举、导出 Checkpoint 及查询验证结果。语音合成模型的 Checkpoint step 编号由 LM epoch × FM epoch 组合而成，排序按乘积从大到小。
+
+---
 
 ## 模型导入
 
-将 OSS 中的调优模型文件导入平台，随后可创建部署。仅北京 Region 开放，其他地域请用控制台。
+将 OSS 中存储的调优模型文件导入百炼平台，支持 `full`（全参）和 `lora` 两种权重类型。流程为：创建导入任务 → 轮询状态至 `SUCCESSED` → 创建部署。
 
-- 入口：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/custom-models/import`
-- 支持权重类型：`full`（全参）、`lora`。
-- 前提：已创建 OSS Bucket 并完成百炼 OSS 授权，模型文件已上传且符合规范。
-- 流程：创建导入任务 → 轮询任务详情 → 成功后创建部署 → 不需要的任务可列举后删除。
-- 关键返回：`output.job_id`、`output.model_name`（基础模型名 + 时间戳后缀）、`output.weight_type`、`output.storage_info`（`bucket_name`/`object_key`）、`output.status`。
+```
+POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/custom-models/import
+```
 
-> **注意**：导入任务的成功状态拼写为 `SUCCESSED`（见 [模型导入](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/model-fine-tuning-text-generation-api/custom-models-api.md)），而调优/压缩任务为 `SUCCEEDED`。轮询代码需按接口分别判断，不要复用同一常量。
+前提条件：已创建 OSS Bucket 并完成百炼平台的 OSS 授权，模型文件符合平台规范。详见 [模型导入](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/model-fine-tuning-text-generation-api/custom-models-api.md)。
+
+---
 
 ## 模型压缩
 
-通过量化压缩**自定义全参调优模型**，降低显存占用、提升吞吐。仅北京 Region 开放，当前限时免费。
+通过量化技术压缩自定义全参调优模型，降低推理显存占用。当前仅支持量化，且基础模型须为 `qwen3.5-flash-2026-02-23` 或 `qwen3.6-plus-2026-04-02`。**LoRA 模型和已量化模型不支持压缩**。
 
-- 前提：基础模型须为 `qwen3.5-flash-2026-02-23` 或 `qwen3.6-plus-2026-04-02`；**LoRA 模型与已量化模型不支持**。
-- 流程：`GET /compress/templates` 取 `template_id` 与可量化 `model` → `POST /compress/jobs` → 轮询 `GET /compress/jobs/{job_id}`（可查 `/logs`）→ `SUCCEEDED` 后用 `quantized_output` 创建部署。
-- 创建参数：`model`（自定义调优模型 ID）、`template_id`（如 `quant-flash-nvfp4-mlp-nomtp`）、`output_model_suffix`（≤8 字符，仅小写字母和数字）。
-- 终态：`SUCCEEDED` / `FAILED` / `CANCELED`；支持取消与删除任务。
-- 产出模型可用的部署单元规格由量化模板决定，部署数量在控制台专属部署中配置。
+典型流程：
+1. `GET /api/v1/fine-tunes/compress/templates` — 获取可量化模型与模板
+2. `POST /api/v1/fine-tunes/compress/jobs` — 创建压缩任务（传入 `model`、`template_id`、`output_model_suffix`）
+3. 轮询任务状态至 `SUCCEEDED`
+4. 使用 `quantized_output` 创建部署
 
-详见 [模型压缩](../../raw/model-api-reference/model-production/model-compression-api.md)。
+> **注意**：压缩产出的模型支持的部署规格由所选量化模板决定。当前压缩功能限时免费。
+
+---
 
 ## 模型部署
 
 ### 部署方式（plan）
 
-创建入口 `POST /api/v1/deployments`，请求体随 `plan` 变化：
-
-| plan | 说明 | 计费 |
-| --- | --- | --- |
-| `dtu` | 独占吞吐，按输入/输出 TPM 购买容量，独占 GPU；MU 的继任方案，新购独占部署优先选择 | 预付费（按月），`charge_type="pre_paid"` |
-| `mu` | 模型单元部署 | 按规格 |
-| `cu` | 算力单元 | — |
+| plan 值 | 说明 | 计费方式 |
+|---------|------|---------|
+| `dtu` | 独占吞吐，按输入/输出 TPM 购买容量，独占 GPU | 预付费（按月） |
+| `mu` | 模型单元 | 后付费 |
+| `cu` | 算力单元 | 后付费 |
 | `lora` | LoRA 共享部署 | 按 Token 用量 |
-| `mr` | 智能路由服务 | 仅后付费 |
+| `mr` | 智能路由 | 后付费 |
 
-### 关键参数
+DTU 是 MU 的继任方案，新购独占部署优先选择 DTU。使用前需在控制台开通并申请资源额度。
 
-- 通用：`model_name`（微调产出的 `output.finetuned_output`、导入/导出模型的 `model_name`，**不是基础模型名**）、`plan`、`capacity`。
-- DTU：`display_name`（≤50 字符，其他方式用 `name`）、`suffix`（≤24 字符，完整部署标识 ≤100 字符）、`sku_code`、`template_code`；容量范围通过 `GET /api/v1/deployments/models?plan=dtu` 查询。
-- 图像/视频（LoRA）：`capacity` 推荐 1，`plan=lora`；视频额外必填 `aigc_config`：`use_input_prompt=false`（默认）时忽略调用侧 prompt，强制使用 `aigc_config.prompt` 与 `lora_prompt_default` 模板自动生成；`true` 时直接使用传入 prompt，模板参数失效。
-- 语音合成：`plan` 仅支持 `mu`；`deploy_spec` 取 `MU5`（`capacity` 为 1 的整数倍）或 `MU2`（`capacity` 为 8 的整数倍）；`billing_method=POST_PAY`。参见 [语音合成-部署模型](../../raw/model-api-reference/model-production/deployments-api/model-deployment-speech-synthesis-api/tts-deploy-model-api.md)。
+### 各模态部署要点
 
-### 查询可部署模型与管理
+- **文本生成**：通过 `model_name` 指定微调产出模型 ID，`plan` 选择部署方式。DTU 部署需使用业务空间专属域名。详见 [文本生成-部署模型](../../raw/model-api-reference/model-production/deployments-api/model-deployment-text-generation-api/create-deployment-api.md)。
+- **图像/视频生成**：推荐 `plan=lora`，`capacity` 设为 1。视频生成额外需要 `aigc_config` 配置提示词模板。
+- **语音合成**：CosyVoice 仅支持 `plan=mu`，需指定 `deploy_spec`（`MU5` 或 `MU2`），`capacity` 须为对应 base_capacity 的整数倍。
 
-- `GET /api/v1/deployments/models?version=v1.0&model_source=base|custom`：`version=v1.0` 返回完整部署方案与模板信息；`plan=dtu` 时仅返回 DTU 预付费模板（无需 `version`，须用业务空间域名）。分页 `page_size` 默认 50、最大 100。
-- `GET /api/v1/deployments/{deployed_model}`：轮询至 `status=RUNNING` 表示部署成功，通常需 **5~10 分钟**；返回 `base_capacity`、`capacity`、`ready_capacity`、`charge_type` 等。
-- 同一组接口支持列举部署、修改限流、扩缩容、更新模型与删除部署，适用于文本/图像/视频/语音全部模态，详见 [部署模型管理](../../raw/model-api-reference/model-production/deployments-api/get-deployment-api.md)。
+### 部署状态与管理
 
-> **注意**：地域说明在各文档间不一致——[文本生成-部署模型](../../raw/model-api-reference/model-production/deployments-api/model-deployment-text-generation-api/create-deployment-api.md) 同时给出北京与新加坡 Endpoint，但适用范围与 [部署模型管理](../../raw/model-api-reference/model-production/deployments-api/get-deployment-api.md) 声明 MU/DTU 仅华北2（北京）开放，图像/视频/语音部署文档也标注仅北京。集成时以「北京可用」为基线，其他地域先通过控制台确认。
+部署过程约需 **5～10 分钟**。通过 `GET /api/v1/deployments/{deployed_model}` 轮询，`status` 变为 `RUNNING` 即表示部署成功。[部署模型管理](../../raw/model-api-reference/model-production/deployments-api/get-deployment-api.md) 接口适用于所有模型类型，支持查询状态、修改限流、扩缩容及删除部署。
 
-> **注意**：DTU 被描述为 MU 的继任方案，但语音合成（CosyVoice）调优模型目前仍仅支持 `plan=mu`，不能直接迁移到 DTU。
+查询可部署模型列表：`GET /api/v1/deployments/models?version=v1.0&model_source=base|custom`，推荐使用 `version=v1.0` 获取完整部署方案信息。详见 [模型部署 API 参考](../../raw/model-api-reference/model-production/deployments-api/model-deployment-api-reference.md)。
+
+---
 
 ## 吞吐预留
 
-吞吐预留用于购买并管理预留吞吐容量：一个预留由专属模型 code（`deployed_model`，实例响应中为 `model_service_id`）标识，可包含多个**容量实例**，每个实例对应一次购买，可独立扩缩容、续订、释放。
+吞吐预留通过专属模型 code 标识，每个预留可包含多个容量实例，各实例可独立扩缩容、续订或释放。核心接口包括创建预留、叠加购买容量实例、扩缩容、续订、设置自动续费、修改溢出策略等。
 
-| 操作 | 接口 |
-| --- | --- |
-| 创建预留 | `POST /api/v1/deployments` |
-| 查询详情 / 列表 | `GET /api/v1/deployments
+> **注意**：HTTP 请求成功（200）不等于容量操作成功。实例写接口返回的 `output.operation_status` 可能为 `FAILED`，必须通过查询容量操作状态接口确认成功后再使用更新的容量。
+
+详见 [吞吐预留 API 参考](../../raw/model-api-reference/model-production/throughput-reservation-api.md)。
+
+---
+
+## 智能路由
+
+智能路由复用部署接口，以 `plan=mr` 区分。支持 `EFFECT_FIRST`（效果优先）和 `COST_FIRST`（成本优先）两种路由策略，可配置备选模型。创建前需通过 `GET /api/v1/deployments/model-routing/versions` 查询可用路由版本及其支持的策略与候选模型。
+
+> **注意**：智能路由仅支持华北2（北京）与新加坡地域，且仅支持后付费（`charge_type="post_paid"`）。
+
+详见 [智能路由 API 参考](../../raw/model-api-reference/model-production/model-routing-api-reference.md)。
+
+---
+
+## 认证与域名
+
+所有接口统一使用 `Authorization: Bearer <api-key>` 鉴权，API Key 与地域绑定，不可跨地域使用。
+
+| 场景 | 域名 |
+|------|------|
+| 北京地域通用 | `dashscope.aliyuncs.com` |
+| 新加坡地域通用 | `dashscope-intl.aliyuncs.com` |
+| 业务空间专属（各地域） | `{WorkspaceId}.{region}.maas.aliyuncs.com` |
+| DTU 部署（必须） | 业务空间专属域名 |
+| 弗吉尼亚地域 | `{WorkspaceId}.us-east-1.maas.aliyuncs.com` |
+
+如需指定子业务空间，请求头携带 `X-DashScope-WorkSpace: <workspace-id>`。
+
+---
+
+## 限制与注意事项
+
+1. **地域限制**：微调训练、模型导入、模型压缩、图像/视频/语音部署 API 当前仅在**华北2（北京）**开放。其他地域请通过控制台操作。文本生成部署的 MU/DTU 方式同样限北京，但新加坡地域有独立的部署入口。
+
+2. **DTU 特殊约束**：DTU 仅支持预付费创建，不支持后付费；续费与自动续费变更目前仅支持控制台操作；不支持 `AssumedRoleUser` 角色身份；请求必须使用业务空间专属域名和对应 API Key。
+
+3. **异步操作确认**：吞吐预留的容量操作为异步执行，HTTP 200 不代表操作成功，必须轮询操作状态确认。
+
+4. **模型压缩范围**：仅支持特定基础模型的全参调优产出，LoRA 模型不可压缩。
+
+5. **权限要求**：RAM 子账号需授予模型调用、训练和部署权限后方可使用相关 API。
+
+> **注意**：不同文档中对部署地域的描述存在差异——文本生成部署文档提及新加坡地域入口（`dashscope-intl.aliyuncs.com`），而图像/视频/语音部署文档明确标注"仅北京"。实际使用时请以目标地域的控制台和可部署模型列表接口返回结果为准。
 
 ## 来源文档
 
 - [吞吐预留 API 参考](../../raw/model-api-reference/model-production/throughput-reservation-api.md)
-- [模型调优](../../raw/model-api-reference/model-production/fine-tuning-jobs-api.md)
 - [智能路由 API 参考](../../raw/model-api-reference/model-production/model-routing-api-reference.md)
+- [模型调优](../../raw/model-api-reference/model-production/fine-tuning-jobs-api.md)
 - [文本生成](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/model-fine-tuning-text-generation-api.md)
 - [文本生成-创建调优任务](../../raw/_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md)
-- [图像生成](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/model-fine-tuning-image-generation-api.md)
 - [模型导入](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/model-fine-tuning-text-generation-api/custom-models-api.md)
-- [视频生成](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/model-fine-tuning-video-generation-api.md)
+- [图像生成](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/model-fine-tuning-image-generation-api.md)
 - [图像生成-创建调优任务](../../raw/_short/image-generation-create-fine-tuning-job-api-ae5bdcbb493e7a3e.md)
+- [视频生成](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/model-fine-tuning-video-generation-api.md)
 - [视频生成-创建调优任务](../../raw/_short/video-generation-create-fine-tuning-job-api-2357b2afaa3e843c.md)
 - [语音合成](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/model-fine-tuning-speech-synthesis-api.md)
 - [语音合成（CosyVoice）-创建调优任务](../../raw/_short/voice-synthesis-create-fine-tuning-job-api-0ff3893c65aef5a2.md)
-- [Checkpoint 管理](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/list-checkpoints-api.md)
 - [调优任务管理](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/get-fine-tuning-job-api.md)
+- [Checkpoint 管理](../../raw/model-api-reference/model-production/fine-tuning-jobs-api/list-checkpoints-api.md)
 - [模型部署](../../raw/model-api-reference/model-production/deployments-api.md)
 - [文本生成](../../raw/model-api-reference/model-production/deployments-api/model-deployment-text-generation-api.md)
 - [文本生成-部署模型](../../raw/model-api-reference/model-production/deployments-api/model-deployment-text-generation-api/create-deployment-api.md)
@@ -147,8 +176,8 @@
 - [视频生成-部署模型](../../raw/_short/video-generation-deploy-model-api-83485cc2bfb54b4c.md)
 - [语音合成](../../raw/model-api-reference/model-production/deployments-api/model-deployment-speech-synthesis-api.md)
 - [语音合成-部署模型](../../raw/model-api-reference/model-production/deployments-api/model-deployment-speech-synthesis-api/tts-deploy-model-api.md)
-- [部署模型管理](../../raw/model-api-reference/model-production/deployments-api/get-deployment-api.md)
 - [模型部署 API 参考](../../raw/model-api-reference/model-production/deployments-api/model-deployment-api-reference.md)
+- [部署模型管理](../../raw/model-api-reference/model-production/deployments-api/get-deployment-api.md)
 - [模型压缩](../../raw/model-api-reference/model-production/model-compression-api.md)
 
 

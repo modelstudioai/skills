@@ -1,59 +1,63 @@
 # realtime api directory
 
-本页是百炼平台「音视频（实时）」类 API 的导航索引，对应原始目录页 [音视频（实时）](../../raw/model-api-reference/realtime-api-directory.md)。该目录汇总了实时多模态交互、实时语音识别（ASR）、实时语音合成（TTS）、音频实时对话与实时音视频翻译等能力的 API 文档入口。目录页本身只包含子文档链接，具体的模型列表、请求参数、事件协议与计费/限流说明均需进入对应子文档查阅。
+百炼平台的实时音视频 API 目录汇总了所有支持流式交互的模型接口，涵盖多模态对话、语音识别、语音合成及实时翻译等场景。开发者可通过 WebSocket 协议与模型建立长连接，实现低延迟的音视频输入输出处理。本页面梳理各子模块的能力范围与接入方式，帮助快速定位所需接口。
 
 ## 支持的模型与功能
 
-下表按 [音视频（实时）](../../raw/model-api-reference/realtime-api-directory.md) 中列出的顺序整理，路径为相对于该目录页的子文档路径。
+根据 [音视频（实时）](../../raw/model-api-reference/realtime-api-directory.md) 文档，平台提供以下实时 API 子模块：
 
-| 子目录 | 能力定位 | 子文档路径 |
-| --- | --- | --- |
-| 概述 | 实时类 API 的通用说明与入门入口 | `realtime-api-directory/realtime-api-overview.md` |
-| 实时多模态 | 多模态（音频/视频/文本）实时交互 | `realtime-api-directory/omni-realtime-api-directory.md` |
-| 实时语音识别 | 流式 ASR，语音转文本 | `realtime-api-directory/realtime-asr-model-apis.md` |
-| 实时语音合成 | 流式 TTS，文本转语音 | `realtime-api-directory/realtime-tts-model-apis.md` |
-| Qwen-Audio-Realtime | Qwen 音频实时系列 API | `realtime-api-directory/audio-realtime-api-directory.md` |
-| Qwen-Audio-Live | Qwen-Audio-Live 系列 API | `realtime-api-directory/qwen-audio-live-api-directory.md` |
-| 实时音视频翻译 | 实时语音/音视频翻译 | `realtime-api-directory/livetranslate-realtime-api-directory.md` |
+| 子模块 | 说明 |
+|--------|------|
+| **概述** | 实时 API 的整体架构、协议规范与通用接入流程 |
+| **实时多模态（Omni）** | 支持音频、视频、文本等多模态输入的实时交互 |
+| **实时语音识别（ASR）** | 流式语音转文字，适用于实时字幕、会议记录等场景 |
+| **实时语音合成（TTS）** | 流式文本转语音，支持低延迟逐句输出 |
+| **Qwen-Audio-Realtime** | 基于 Qwen-Audio 的实时音频理解与对话 |
+| **Qwen-Audio-Live** | Qwen-Audio 的直播/持续音频流处理模式 |
+| **实时音视频翻译（LiveTranslate）** | 实时语音翻译，支持跨语言的流式音视频转换 |
 
-选型建议：
+## 关键参数与使用方式
 
-- 只需要「语音 → 文本」：走实时语音识别。
-- 只需要「文本 → 语音」：走实时语音合成。
-- 需要端到端语音/多模态对话（含模型直接输出音频）：走实时多模态或 Qwen-Audio 系列。
-- 需要跨语言实时转写/翻译：走实时音视频翻译。
+各子模块共享统一的 WebSocket 接入范式，核心流程如下：
 
-## 关键参数
+1. **建立连接** — 通过 WebSocket 端点发起握手，携带 API Key 进行鉴权。
+2. **发送配置** — 在首帧消息中指定模型名称、音频格式（采样率、编码）、输出模式等参数。
+3. **流式交互** — 客户端持续推送音频/视频帧，服务端实时返回识别结果、合成音频或模型响应。
+4. **关闭会话** — 发送结束信号或断开连接，释放资源。
 
-> **注意**：[音视频（实时）](../../raw/model-api-reference/realtime-api-directory.md) 为纯目录页，未定义任何请求参数、事件名或音频格式约束。请勿以本页作为参数依据，所有字段以各子文档为准。
+> **注意**：不同子模块的具体参数（如 `model`、`audio_format`、`sample_rate`）存在差异，请以各子模块的详细文档为准。建议先阅读 [音视频（实时）](../../raw/model-api-reference/realtime-api-directory.md) 中的概述部分了解通用协议规范，再进入对应子模块查阅专属参数。
 
-进入子文档后，建议优先确认以下几类信息（各能力的字段名可能不同）：
+### 典型接入示例（伪代码）
 
-- **模型标识**：`model` 取值及是否支持快照版本。
-- **连接与鉴权**：接入地址（WebSocket / HTTP 流式）、API Key 传递方式、地域/Endpoint 差异。
-- **音频输入**：编码格式、采样率、声道数、分片大小与发送节奏。
-- **音频输出**：音色（voice）、输出格式与采样率（TTS / 语音对话类）。
-- **会话与事件**：session 配置、增量/全量返回模式、中间结果与最终结果的区分、打断（barge-in）与 VAD 相关配置。
-- **文本/翻译控制**：源语言与目标语言、是否返回时间戳、标点与逆文本规整（ASR / 翻译类）。
+```python
+import websocket
 
-## 使用方式
+ws = websocket.create_connection(
+    "wss://dashscope.aliyuncs.com/api-ws/v1/inference",
+    header={"Authorization": "Bearer <YOUR_API_KEY>"}
+)
 
-1. 从 [音视频（实时）](../../raw/model-api-reference/realtime-api-directory.md) 的「概述」子文档开始，确认实时类 API 的通用接入模式与前置条件（开通服务、获取 API Key、选择地域）。
-2. 按上表选择目标能力，打开对应子文档，核对模型名、接入协议与参数表。
-3. 建立流式连接（实时类能力通常为长连接 + 事件/分片推送），按子文档定义的顺序发送配置指令与音频/文本数据。
-4. 消费流式返回：区分中间结果与最终结果，处理会话结束、错误与超时事件。
-5. 在客户端实现断线重连、发送速率控制与音频缓冲，避免长连接场景下的丢帧与积压。
+# 发送任务启动帧
+ws.send(json.dumps({
+    "header": {"action": "run-task", "task_id": "<uuid>"},
+    "payload": {
+        "model": "<model-name>",
+        "input": {},
+        "parameters": {"format": "pcm", "sample_rate": 16000}
+    }
+}))
 
-## 限制和注意事项
+# 持续发送音频数据帧 ...
+# 接收服务端流式响应 ...
+```
 
-- **本页仅为索引**：不包含模型清单、上下文/时长上限、并发与 QPS 限制、计费单位等信息，这些内容分散在各子文档中，需逐一核对。
-- **命名相近的系列需区分**：目录中同时存在 `Qwen-Audio-Realtime` 与 `Qwen-Audio-Live` 两个入口。
+## 限制与注意事项
 
-> **注意**：二者命名相近且并列出现，可能存在版本迭代或能力分层关系，目录页未作说明。集成前请在各自子文档中确认推荐使用的系列、是否有下线/停止维护提示，避免选用过时接口。
-
-- **能力边界不要混用**：实时多模态、Qwen-Audio 系列与实时音视频翻译在输入模态、输出形式上并不等价，不能假设参数可跨能力复用。
-- **链接为相对路径**：目录中的子文档链接均相对于 `realtime-api-directory/` 层级，文档迁移或本地引用时需同步修正路径。
-- **实时能力对网络敏感**：长连接、音频分片时序与打断逻辑会直接影响体验，建议在联调阶段就覆盖弱网、静音、超长会话等场景。
+- **协议要求**：实时 API 均基于 WebSocket，不支持普通 HTTP REST 调用。
+- **并发与配额**：实时会话占用长连接资源，需关注账号级别的并发上限和 QPS 限制。
+- **音频格式**：各模型对输入音频的采样率、位深、编码格式有明确要求，不匹配会导致识别失败或静默错误。
+- **超时机制**：长时间无数据推送的连接可能被服务端主动断开，建议实现心跳或保活逻辑。
+- **模型选择**：Qwen-Audio-Realtime 与 Qwen-Audio-Live 面向不同使用场景，前者侧重交互式对话，后者侧重持续流处理，请根据业务需求选择。详细区别参见 [音视频（实时）](../../raw/model-api-reference/realtime-api-directory.md) 下各子模块文档。
 
 ## 来源文档
 

@@ -2,7 +2,7 @@
 
 阿里云百炼提供了全周期 MCP 服务，既支持在平台内部（如智能体、工作流）进行配置，也支持通过外部调用集成至第三方应用或个人项目。针对外部调用场景，可以选择以下两种方式：
 
--   集成至第三方应用：支持将 MCP 服务安装到 Qoder、Codex、Claude Code 和 Cursor，也可手动添加到其他 MCP 客户端。
+-   集成至第三方应用：支持将 MCP 服务安装到 Qoder、Codex、Claude Code 和 Grok Build，也可手动添加到其他 MCP 客户端。
 -   集成至个人项目：通过 MCP SDK 调用，实现灵活编码和深度定制。
 
 > **重要**
@@ -63,7 +63,7 @@
 
 ### 集成至第三方应用
 
-阿里云百炼支持将 MCP 服务安装到 Qoder、Codex、Claude Code 和 Cursor。以 Amap Maps 服务为例。
+阿里云百炼支持将 MCP 服务安装到 Qoder、Codex、Claude Code 和 Grok Build。以 Amap Maps 服务为例。
 
 <a id="sec-tabs-2"></a>
 
@@ -100,15 +100,15 @@
 3.  将命令中的 `${DASHSCOPE_API_KEY}` 替换为实际 API Key，或先设置同名环境变量，再执行命令。
 4.  在 Claude Code 中确认 MCP 服务已添加并启用。
 
-<a id="cursor"></a>
+<a id="grok-build"></a>
 
-<a id="cursor-h4"></a>
+<a id="grok-build-h4"></a>
 
-#### Cursor
+#### Grok Build
 
-1.  安装 [Cursor](https://cursor.com/)。
+1.  安装 [Grok Build](https://cursor.com/)。
 2.  前往 [Amap Maps MCP](https://bailian.console.aliyun.com/cn-beijing/store/mcp/detail/amap-maps) 服务详情页，在**安装**区域选择**客户端**。
-3.  点击 **Cursor** 图标，在打开的 Cursor 界面中确认 MCP Server 配置，按提示完成安装。
+3.  点击 **Grok Build** 图标，在打开的 Grok Build 界面中确认 MCP Server 配置，按提示完成安装。
 4.  若配置中的 API Key 为 `${DASHSCOPE_API_KEY}` 占位符，替换为实际 API Key。
 
 > **说明**
@@ -231,7 +231,7 @@ pip install openai mcp
 阿里云百炼 MCP（Model Context Protocol）是一项新推出的服务，允许开发者在百炼平台上统一接入和管理 MCP 服务。最新进展包括：
 1. 支持通过 MCP 广场一键开通多种 MCP 服务（如 Amap Maps、联网搜索等）。
 2. 提供 Streamable HTTP 协议，支持外部应用通过标准 HTTP 调用。
-3. 已与 Qoder、Cursor 等主流工具集成，支持快捷安装。
+3. 已与 Qoder、Grok Build 等主流工具集成，支持快捷安装。
 4. 开发者可通过 MCP SDK 灵活编码集成至自有项目。
 ```
 

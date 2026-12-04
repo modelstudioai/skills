@@ -718,7 +718,7 @@
 
 在控制台核对费用与用量：
 
--   **控制台费用明细**：创建吞吐预留页面右侧的费用明细实时展示预估费用与计费说明，详见[创建吞吐预留](../model-high-speed-inference/tpm-reservation-index/tpm-reservation-create.md#tpm-create-h2)。
+-   **控制台费用明细**：创建吞吐预留页面右侧的费用明细实时展示预估费用与计费说明，详见[创建吞吐预留](../model-high-speed-inference/tpm-reservation-create.md#tpm-create-h2)。
 -   **用量监控**：在[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/tpm-reservation)详情页**概览**页签查看用量趋势、利用率、超额降级统计；**监控**页签查看额度内/额度外调用次数与缓存命中量，详见[模型监控](../model-monitoring/model-telemetry.md)。
 -   **利用率说明**：`利用率 = 折算后消耗 ÷ 购买额度`。长输入阶梯系数已计入折算后消耗。
 
@@ -770,6 +770,6 @@ Q: 归零后专属模型 code 还能用吗？
 
 ## 相关文档
 
--   [吞吐预留](../model-high-speed-inference/tpm-reservation-index/tpm-reservation.md)
+-   [吞吐预留](../model-high-speed-inference/tpm-reservation.md)
 -   [吞吐预留 DashScope OpenAPI 接口文档](../../model-api-reference/model-production/throughput-reservation-api.md)
 -   [模型训练与部署计费](model-training-and-deployment-billing.md)

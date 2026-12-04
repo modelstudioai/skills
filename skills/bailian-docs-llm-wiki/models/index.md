@@ -1,6 +1,6 @@
 # 百炼模型市场索引
 
-> 自动生成 · 共 131 个模型家族 · 351 个主干模型 · 更新于 2026-12-04
+> 自动生成 · 共 131 个模型家族 · 352 个主干模型 · 更新于 2026-12-04
 
 **机器查询走结构化文件**：
 
@@ -36,7 +36,7 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [MiMo文本模型](groups/xiaomi-models-market-place.json) — 由小米MiMo提供的MiMo文本模型API服务
   - 模型：`xiaomi/mimo-v2.6-pro-ultraspeed`
 - [MiniMax文本模型](groups/minimax-models-market-place.json) — 由MiniMax提供的MiniMax-M系列文本模型API服务。
-  - 模型：`MiniMax/MiniMax-M2.1`, `MiniMax/MiniMax-M2.5`, `MiniMax/MiniMax-M2.7`, `MiniMax/MiniMax-M3`, `MiniMax/MiniMax-M3.1-Flash`
+  - 模型：`MiniMax/MiniMax-M2.1`, `MiniMax/MiniMax-M2.5`, `MiniMax/MiniMax-M2.7`, `MiniMax/MiniMax-M3`, `MiniMax/MiniMax-M3.1-Flash`, `MiniMax/MiniMax-M4`
 - [qwen-deep-research](groups/qwen-deep-research.json) — 千问深入研究是一款面向复杂研究任务的高级智能体系统，具备多轮推理与全局规划能力，能够运用互联网搜索等多种工具，对任务进行精细化拆解，开展推理与分析，最终为用户生成可溯源、逻辑严谨的研究型报告。
   - 模型：`qwen-deep-research`
 - [Qwen-Doc-Turbo](groups/qwen-doc-turbo.json) — 快速对文档进行精准信息抽取，打标分类，内容审核及摘要总结。
