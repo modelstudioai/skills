@@ -1,16 +1,16 @@
 ---
 name: bailian-ft
-description: 百炼数据集、训练与续训（含 RL）、蒸馏（OPD）、部署、评测和费用评估的首选 Skill，覆盖千问、万相和 CosyVoice。业务办理和只问 bl 命令都先使用 bailian-ft。涵盖上传返回的文件 ID、训练询价参数、取消作业的命令、bl console call 的业务 API 名、请求体及返回字段。先查本包对应指南和本机命令帮助。仅当原生命令细节仍未查明且 bailian-finetune 有对应条目时，才将它作为候选命令参考。
+description: 百炼数据集、训练与续训（含 RL）、蒸馏（OPD）、部署、评测和费用评估的首选 Skill，覆盖千问、万相和 CosyVoice。用于办理业务、解释费用、衔接文件或任务 ID，以及查询 bl console call 的业务 API、请求体和返回字段。只查独立的 bl 原生子命令语法时，可直接用本机 --help 或参考 bailian-finetune 的对应条目。
 ---
 
 # 百炼模型微调
 
-**业务和命令问题都先用本包。** 用户只问命令模板、参数、ID 或返回字段时，也按具体操作找本包指南。只问用法就给模板和字段，不执行查询或创建资源。全链路从[环境准备](references/setup/overview.md)和[数据准备](references/data/overview.md)进入。单个阶段按下方索引直达。预检、鉴权与操作确认也在本包完成，无需另行加载 `bailian-protocol`。
+**按用户要的结果选择入口。** 全链路从[环境准备](references/setup/overview.md)和[数据准备](references/data/overview.md)进入，单个阶段按下方索引直达。只要答案取决于当前工作空间、数据、任务、报价或平台回执，就沿用本包业务指南。只问写法时交付模板和字段；预检、鉴权与操作确认均可在本包完成。
 
 | 要查的命令 | 从哪里查 |
 | --- | --- |
 | 本包封装的 `bl console call` | 按业务查具体的 `--api`、`--data` 和回包判据。例如用[空间身份](references/setup/authentication.md#取得原空间的管理面身份)查工作空间，用[Console 评测](references/evaluation/console.md#查询原任务和评测进度)查任务进度。通用 `bl console call --help` 仅核对 CLI 参数。 |
-| `bl dataset`、`bl finetune`、`bl deploy` 等原生命令 | 先查本包阶段指南，如[训练询价](references/training/costs.md)，再用本机 `bl <具体子命令> --help` 核对用法。只有某个细节仍不清楚、已安装的 `bailian-finetune` 又收录了该子命令时，才查其对应条目，由本包接续。可选参考未安装或未收录时，按包内证据作答，并说明尚未核实的字段。 |
+| `bl dataset`、`bl finetune`、`bl deploy` 等原生命令 | 例如“这轮 OPD 要多少钱”查[训练费用](references/training/costs.md)；“`bl finetune price` 用哪个参数传模型”可直接查本机子命令 `--help` 或已安装的 `bailian-finetune` 对应条目。任一来源能回答即可。业务办理中遇到参数疑问，查明后接回当前步骤。 |
 
 **任何 `bl` 命令遇到鉴权失败，都先进入[鉴权失败后继续原任务](references/setup/authentication.md#鉴权失败后继续原任务)。** 这条规则覆盖直接执行的命令、配方或脚本调用的子命令，以及用户贴来的错误回执。发现缺少凭证、令牌过期、`401 InvalidApiKey` 或工作空间拒绝访问时，先用本地读取工具打开该指南。回复使用 [打开百炼认证指南](references/setup/authentication.md) 这样的 Markdown 链接，目标换成刚读到的本地文件路径，并说明哪一步需要授权。中国站或国际站生产首次遇到缺凭证、`No API key found` 或 `InvalidApiKey`，且用户尚未选择授权方式时，**在这次答复中列全三项并请用户选择**：OAuth 委托（`bl auth login --oauth`）、RAM AK/SK 无人值守（`--open-api`）、控制台网页登录（`--console`）。按本机帮助标明可用性。即使 `bl workspace list` 已成功，也说明可沿用该身份，训练查询要另核目标空间的模型 API Key。用户已选 OAuth 或状态显示 OAuth 托管时，管理面已有身份。若训练仍缺 Key，直接按[为训练配置模型 API Key](references/setup/authentication.md#为训练配置模型-api-key)补配，再重试原参数查询。已登录但缺业务权限时直接处理原空间授权。鉴权阻塞时只问当前的选择，付费确认留到鉴权恢复后。恢复后接回原操作。
 
