@@ -1,5 +1,7 @@
 # OPD：用教师模型指导学生自己的生成过程
 
+预发任务先核对[当前构建的 OPD 路由](../../setup/pre-release.md)。纯模型 OPD 训练 API 和准入检查分别使用模型端点与 Console 网关。
+
 在线策略蒸馏（OPD）让学生自己采样，由可用的教师模型逐 Token 提供指导。用户指定 OPD、手上只有教师事先生成的答案时，先核对同一方案能否使用在线教师。若用户未指定方式，或已同意改用 SFT，可以将这些答案审核为 [SFT 示范](sft.md)。[OPD 蒸馏训练概述](https://help.aliyun.com/zh/model-studio/opd-training-overview)
 
 1. **核对师生组合。** 记录原空间、地域以及教师和学生两个精确的百炼模型 ID。在官方师生组合表与目标空间中核对开通状态、词表对齐和资源要求，确认教师对目标任务更强。用户只给了模型大小时，先交付候选组合和还缺的模型或权限依据。[师生约束与超参数](https://help.aliyun.com/zh/model-studio/opd-training-config)
