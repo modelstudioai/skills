@@ -1,173 +1,163 @@
 # world model api reference happyoyster directing openapi reference
 
-HappyOyster Directing 是百炼平台上的实时导演型 World Model，通过 OpenAPI 完成「创建 World → 换取体验凭证 → 客户端进房生成 Travel → 过程控制 → 结束并取回放产物」的完整链路。本文汇总该模型全部 16 个接口的调用地址、鉴权要求、关键参数与状态约束，便于开发者快速对接。接口清单见 [HappyOyster Directing Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md)。
+HappyOyster Directing 是百炼平台世界模型（World Model）中的实时导演模式，通过 OpenAPI 创建可交互的实时视频 World，并在体验会话（Travel）中用文本指令或结构化剧本驱动画面生成。本文汇总 Directing OpenAPI 的接口清单、鉴权分层、生命周期状态机与关键参数约束，便于开发者快速完成服务端与客户端的对接。完整接口目录见 [HappyOyster Directing Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md)。
 
 ## 核心概念
 
 | 概念 | 说明 |
 | --- | --- |
-| World | 可复用的世界定义（画面风格、角色、剧本）。异步构建，状态为 `generating` / `ready` / `failed`。ID 形如 `enc_xxx` |
-| Travel | 一次实际体验会话，进房成功时创建。ID 形如 `trvl_xxx` |
-| ticket | 服务端换取的一次性进房凭证，前缀 `tk_`，有效期 1800 秒 |
-| mode | Directing 恒为 `2`，无需传入；传非 `2` 返回 `400000` |
-| creationModel | `simple`（普通模式，自然语言 prompt）或 `scriptlist`（剧本模式，结构化 acts） |
-| version | 进房能力版本，Directing 固定 `storyV2` |
+| World | 可复用的场景资源，异步构建，`mode` 恒为 `2`（Directing），进房版本固定 `storyV2` |
+| Travel | 一次实际体验会话，由客户端凭 `ticket` 进房时创建，承载推流、指令与产物 |
+| creationModel | 创建子模式：`simple`（自然语言 Prompt）/ `scriptlist`（结构化剧本），决定 Travel 可用的控制接口 |
+| encryptedWorldId / encryptedTravelId | 加密资源 ID（`enc_` / `trvl_` 前缀），后续所有接口的定位标识 |
 
-`creationModel` 决定 Travel 可用的控制接口：`simple` 用发送过程指令，`scriptlist` 用剧本全量更新，二者不可混用。
+## 接入地址与鉴权
 
-## 调用地址与鉴权
-
-所有接口共用同一 Base Path，仅区域域名不同（`{WorkspaceId}` 替换为真实 Workspace ID）：
+### Endpoint
 
 ```
-新加坡：      https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-directing/openapi/v1
-美国（弗吉尼亚）：https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-directing/openapi/v1
+https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-directing/openapi/v1/...   # 新加坡
+https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-directing/openapi/v1/...        # 美国（弗吉尼亚）
 ```
 
-请求头统一为 `Authorization: Bearer $DASHSCOPE_API_KEY`，POST 接口需 `Content-Type: application/json`。
+`{WorkspaceId}` 需替换为真实 Workspace ID。请求头统一使用 `Authorization: Bearer $DASHSCOPE_API_KEY`；POST 接口需带 `Content-Type: application/json`。
 
-鉴权分两类，务必区分：
+### 鉴权分层（重要）
 
-- **仅主 API Key（`sk-` 开头）**：创建 World、获取体验凭证、查询 World 详情/列表、删除 World、查询 Travel 列表、查询 Travel 产物。使用临时 Key（`st-` 开头）返回 `403003`。这些接口应由**您的服务端**调用。
-- **主 Key 或临时 Key 均可**：查询 World 构建状态、进入房间、查询 Travel 状态、暂停/恢复/回溯/结束、发送过程指令、剧本全量更新。可由客户端直接调用。
+Directing 接口按调用方分为两类权限，混用会直接返回 `403003`：
 
-> **注意**：不要把主 API Key 下发到客户端。正确做法是服务端用主 Key 换 ticket，客户端凭 ticket 进房，后续控制类接口使用临时 Key。
+| 权限 | 接口 | 典型调用方 |
+| --- | --- | --- |
+| **仅主 API Key**（`sk-`） | 创建 World、获取体验凭证、查询 World 详情/列表、删除 World、查询 Travel 列表、查询 Travel 产物 | 三方服务端 |
+| **主 Key 或临时 Key**（`sk-` / `st-`） | 查询 World 构建状态、进入房间、查询 Travel 状态、暂停/恢复/回溯/结束 Travel、发送过程指令、剧本全量更新 | 服务端或客户端 |
 
-## 接口一览
+> **注意**：不要把「查询 World 构建状态」和「查询 World 详情」当作等价接口。前者不强制主 Key、可由客户端轮询；后者仅主 Key、面向服务端读取创建参数与 ScriptList。详见 [HappyOyster-Directing-查询World构建状态 API参考](../../raw/_short/happyoyster-directing-query-world-build-status-a-48bf75e27c43945d.md) 与 [HappyOyster-Directing-查询World详情 API参考](../../raw/_short/happyoyster-directing-query-world-detail-api-ref-43291135e5d5652f.md)。
 
-| 功能 | 方法 | 路径（相对 Base Path） | 鉴权 |
-| --- | --- | --- | --- |
-| 创建 World | POST | `/worlds` | 主 Key |
-| 查询 World 构建状态 | GET | `/worlds/build-status` | 主/临时 |
-| 查询 World 详情 | GET | `/worlds/detail` | 主 Key |
-| 查询 World 列表 | GET | `/worlds` | 主 Key |
-| 删除 World | POST | `/worlds/delete` | 主 Key |
-| 获取体验凭证 | POST | `/worlds/get-travel-credential` | 主 Key |
-| 客户端进入房间 | POST | `/travels/enter-travel` | 主/临时 + ticket |
-| 查询 Travel 状态 | GET | `/travels/status` | 主/临时 |
-| 查询 Travel 列表 | GET | `/travels` | 主 Key |
-| 暂停 Travel | POST | `/travels/pause` | 主/临时 |
-| 恢复 Travel | POST | `/travels/resume` | 主/临时 |
-| 回溯 Travel | POST | `/travels/rewind` | 主/临时 |
-| 发送过程指令 | POST | `/travels/instruct` | 主/临时 |
-| 剧本全量更新 | POST | `/travels/update-script` | 主/临时 |
-| 结束 Travel | POST | `/travels/end` | 主/临时 |
-| 查询 Travel 产物 | GET | `/travels/artifacts` | 主 Key |
+## 标准调用流程
 
-响应统一结构：`code`（`0` 成功）、`message`（成功为 `null`）、`data`（失败为 `null`）。
-
-## 典型调用流程
+```
+[服务端] POST /worlds                      → encryptedWorldId（异步构建）
+[任意端] GET  /worlds/build-status         → 轮询至 status=ready
+[服务端] POST /worlds/get-travel-credential → ticket（30 分钟、一次性）
+[客户端] POST /travels/enter-travel        → encryptedTravelId + rtcConfig
+[任意端] GET  /travels/status              → 每 2–5 秒轮询 + 上报拉流心跳
+         ├─ simple     : POST /travels/instruct
+         └─ scriptlist : POST /travels/update-script
+         └─ 播放控制    : pause → resume / rewind
+[任意端] POST /travels/end                 → completed（进入产物处理）
+[服务端] GET  /travels/artifacts           → 原片 + 三路合成视频
+```
 
 ### 1. 创建 World
 
-参见 [HappyOyster-Directing-创建World API参考](../../raw/_short/happyoyster-directing-create-world-api-reference-6f3bdbbb6537960b.md)。
+`POST /worlds`，推荐异步模式。关键参数：
 
-关键参数：
+- `async`（默认 `true`）：立即返回 `encryptedWorldId`；`false` 时服务端每 3 秒内部轮询、最长等待 120 秒，超时降级为异步，客户端继续自行轮询。
+- `creationModel`：`simple`（默认）或 `scriptlist`。
+- `prompt`：普通模式的自然语言描述；`inputImages[]`（`url` + `referenceType`）可选传参考图。
+- `resolution`：如 `720p`；`eventStyle`、`layout`（如 `Stable`）、`narrative`（如 `Calm`）用于风格控制。
+- `mode` 无需传入，服务端按 `2` 写入；`aspectRatio`、`maxExperienceTimeSec` 固定为 `null`。
 
-| 参数 | 类型 | 说明 |
-| --- | --- | --- |
-| `async` | boolean | 默认 `true`，立即返回 `encryptedWorldId`；`false` 时服务端每 3s 轮询、最长等待 120s，超时降级为异步 |
-| `creationModel` | string | `simple`（默认）或 `scriptlist` |
-| `prompt` | string | 普通模式的自然语言描述 |
-| `inputImages` | array | 参考图，元素含 `url`、`referenceType` |
-| `resolution` | string | 如 `720p` |
-| `eventStyle` | string | 如 `normal` |
-| `layout` / `narrative` | string | 普通模式可选，如 `Stable` / `Calm` |
-
-```bash
-curl -X POST 'https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-directing/openapi/v1/worlds' \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{"async": true, "creationModel": "simple", "eventStyle": "normal",
-       "prompt": "第一视角互动视频，柔和居家厨房背景……", "resolution": "720p"}'
-```
-
-Directing 下 `aspectRatio` 与 `maxExperienceTimeSec` 固定为 `null`，不要传入。
+参数与示例见 [HappyOyster-Directing-创建World API参考](../../raw/_short/happyoyster-directing-create-world-api-reference-6f3bdbbb6537960b.md)。
 
 ### 2. 轮询构建状态
 
-`GET /worlds/build-status?encryptedWorldId=...`，建议每 3–5 秒轮询至 `ready` 或 `failed`。`ready` 时额外返回 `name`、`mode` 和首帧 `firstFrame`。只有 `ready` 的 World 才能换取凭证。详见 [HappyOyster-Directing-查询World构建状态 API参考](../../raw/_short/happyoyster-directing-query-world-build-status-a-48bf75e27c43945d.md)。
+`GET /worlds/build-status?encryptedWorldId=...`，建议每 3–5 秒轮询。`status` 取值 `generating` / `ready` / `failed`；`firstFrame` 在就绪后返回首帧 URL，`name` 与 `mode` 仅在 `ready` 时返回。只有 `ready` 的 World 才能换取凭证并进房。
 
-> **注意**：构建进度轮询请用 `build-status`，不要用 `/worlds/detail`——后者面向服务端返回创建参数与 ScriptList，且强制主 Key。
+### 3. 换取体验凭证
 
-### 3. 换取 ticket 并进房
+`POST /worlds/get-travel-credential`，请求体仅需 `encryptedWorldId`。响应 `ticket`（`tk_` 前缀）、`expiresIn` 固定 `1800` 秒。该接口只校验归属、状态与规格，**不创建 Travel**。未购买对应规格返回 `403007`，容量配置不可用返回 `403008`。约束见 [HappyOyster-Directing-获取体验凭证 API参考](../../raw/_short/happyoyster-directing-get-travel-credential-api--3e983dc0416050b9.md)。
 
-服务端 `POST /worlds/get-travel-credential`，body 仅 `encryptedWorldId`，返回 `ticket` 与 `expiresIn=1800`。该接口只校验归属、状态与规格，**不创建 Travel**。
+### 4. 客户端进入房间
 
-客户端 `POST /travels/enter-travel`，body 仅 `ticket`，成功后才真正创建 Travel，返回：
+`POST /travels/enter-travel`，请求体 `ticket`。成功后创建 Travel 并返回：
 
-- `encryptedTravelId`：后续所有 Travel 操作的入参
+- `encryptedTravelId`、`encryptedWorldId`、`mode=2`、`creationModel`、`version=storyV2`
 - `rtcConfig`：`channelId` / `appId` / `token` / `userId`，用于 RTC 入会拉流
-- `creationModel`、`version=storyV2`、`firstFrame`
-- `noStreamAutoEndTimeoutSec`：示例值 `30`，超时未收到推流应按失败结束
+- `firstFrame`、`noStreamAutoEndTimeoutSec`（示例值 `30`）
 - `playUrl`、`aspectRatio`、`maxExperienceTimeSec` 均为 `null`
 
-细节见 [HappyOyster-Directing-获取体验凭证 API参考](../../raw/_short/happyoyster-directing-get-travel-credential-api--3e983dc0416050b9.md) 与 [HappyOyster-Directing-客户端进入房间 API参考](../../raw/_short/happyoyster-directing-enter-travel-api-reference-094ec4d460aff9ef.md)。
+同一 `ticket` 重复使用返回 `401011`。字段语义见 [HappyOyster-Directing-客户端进入房间 API参考](../../raw/_short/happyoyster-directing-enter-travel-api-reference-094ec4d460aff9ef.md)。
 
-### 4. 运行期控制
+### 5. 运行期控制
 
-`GET /travels/status?encryptedTravelId=...` 建议每 2–5 秒轮询，返回 `status`、`rtcStatus`（如 `PUSHING`）、`userInstructions`（含 `relativeStartTimeMs` / `status=executed`）、`chapters` 等。可顺带上报客户端心跳：`clientStreamStatus`（`DISCONNECTED` / `CONNECTING` / `CONNECTED` / `PLAYING` / `BUFFERING` / `PAUSED` / `RECONNECTING`，大小写不敏感，无法识别的值被忽略）与配套的 `clientStreamStatusTimeMs`。
+| 操作 | 方法与路径 | 前置状态 | 关键参数 |
+| --- | --- | --- | --- |
+| 查询状态 | `GET /travels/status` | 已进房 | `encryptedTravelId`；可选 `clientStreamStatus` + `clientStreamStatusTimeMs` |
+| 发送指令 | `POST /travels/instruct` | `creationModel=simple` | `content`（≤2000 字）、`clientRequestId` |
+| 剧本更新 | `POST /travels/update-script` | `creationModel=scriptlist`，`running`/`pending` | `scriptList.acts`（恰好 45 条） |
+| 暂停 | `POST /travels/pause` | `running` | `encryptedTravelId` |
+| 恢复 | `POST /travels/resume` | 已确认 `paused` | `encryptedTravelId` |
+| 回溯 | `POST /travels/rewind` | 已确认 `paused` | `rewindToSec` ≥ 0 |
+| 结束 | `POST /travels/end` | 未进入终态 | 可选 `failCode` |
 
-控制接口的前置状态：
+上述控制类接口均支持可选 `userAgent`（非空字符串，优先于 HTTP `User-Agent`）。
 
-| 操作 | 前置状态 | 结果状态 |
-| --- | --- | --- |
-| pause | `running` | `paused`（异步确认） |
-| resume | 已确认 `paused` | `running` |
-| rewind | 已确认 `paused` | `running` |
-| instruct | `creationModel=simple`，状态可接收指令 | 不变，返回 `accepted` |
-| update-script | `creationModel=scriptlist`，`running` 或 `pending` | 全量替换 acts |
-| end | 未进入终态 | `completed` 或 `failed` |
+**查询 Travel 状态**返回生命周期 `status`、服务端推流 `rtcStatus`（如 `PUSHING`）、`userInstructions[]`（含 `relativeStartTimeMs` / `relativeEndTimeMs` / `status=executed`）与 `chapters[]`（`chapterId`、`title`、`actRange`、`chapterImage`）。`clientStreamStatus` 大小写不敏感，可取 `DISCONNECTED`、`CONNECTING`、`CONNECTED`、`PLAYING`、`BUFFERING`、`PAUSED`、`RECONNECTING`，无法识别的值被忽略。
 
-> **注意**：pause 的服务端状态确认是异步的。紧接着要 resume 或 rewind 时，必须先轮询 status 直到确认为 `paused`，不能在 `running` 时直接回溯。客户端播放器的 `PAUSED` 不等同于服务端 `paused`。
+**发送过程指令**：`content` 为空或超 2000 字返回 `400000`；`clientRequestId` 推荐 `[A-Za-z0-9_-]{1,32}`，缺省或格式非法时服务端回退网关 `request_id`，仍不可用则用随机幂等键。响应 `accepted=true` 表示已进入处理流程。详见 [HappyOyster-Directing-发送过程指令 API参考](../../raw/_short/happyoyster-directing-instruct-travel-api-refere-2cd5aa6eabceb2c4.md)。
 
-回溯的时间对齐规则见 [HappyOyster-Directing-回溯Travel API参考](../../raw/_short/happyoyster-directing-rewind-travel-api-referenc-869fcb622ca2907a.md)：`rewindToSec >= 0`，服务端按 `Math.round(rewindToSec / 4) × 4` 对齐到 4 秒边界，实际落点以响应的 `resumedAtSec` / `actualRewindToSec` 为准，建议直接传 4 的倍数。
+**剧本全量更新**：`scriptList` 中仅 `acts` 生效，`subjects`、`synopsis`、`scene`、`style`、`speed`、`language`、`setting`、`soundtrack`、`prologue`、`videoTags` 会被忽略，沿用创建 World 时的值。`acts` 必须恰好 45 条，`turn` 覆盖 1–45 且连续不重复；单条 `content` ≤2000 字，合计 ≤100000 字；`cameraType` 默认 `Static`、`shotSize` 默认 `Medium`（可选 `Wide`/`Medium`/`Close-up`）、`cut` 默认 `long-take`。本接口为全量替换，不支持增量提交，参见 [HappyOyster-Directing-剧本全量更新 API参考](../../raw/_short/happyoyster-directing-update-script-api-referenc-559783f11176cb54.md)。
 
-### 5. 两种内容驱动方式
-
-**普通模式 — 发送过程指令**（[原文](../../raw/_short/happyoyster-directing-instruct-travel-api-refere-2cd5aa6eabceb2c4.md)）
-
-- `content`：必选，非空且最长 2000 字，超限返回 `400000`
-- `clientRequestId`：可选幂等键，推荐 `[A-Za-z0-9_-]{1,32}`；缺省或格式非法不报错，服务端回退网关 `request_id` 或随机键
-
-> **注意**：`clientRequestId` 只用于**计费去重**，不保证指令本身只执行一次。重试逻辑仍需业务侧自行控制。
-
-**剧本模式 — 剧本全量更新**（[原文](../../raw/_short/happyoyster-directing-update-script-api-referenc-559783f11176cb54.md)）
-
-`scriptList.acts` 必须恰好 45 条，`turn` 覆盖 1–45 且连续不重复；单条 `content` 非空、最长 2000 字，全部合计最长 100000 字。可选字段 `cameraType`（默认 `Static`）、`shotSize`（`Wide` / `Medium` / `Close-up`，默认 `Medium`）、`cut`（默认 `long-take`）。
-
-> **注意**：这是**全量替换**，不支持增量提交变化的 turn。`scriptList` 中除 `acts` 外的 `subjects`、`synopsis`、`scene`、`style`、`speed`、`language`、`setting`、`soundtrack`、`prologue`、`videoTags` 一律被忽略，仍沿用创建 World 时的值。文档示例只展示 2 条 act，不可直接提交。
+**回溯落点对齐**：服务端按 `Math.round(rewindToSec / 4) × 4` 对齐到 4 秒边界，实际落点以响应 `resumedAtSec` / `actualRewindToSec` 为准，回溯成功后状态回到 `running`。规则见 [HappyOyster-Directing-回溯Travel API参考](../../raw/_short/happyoyster-directing-rewind-travel-api-referenc-869fcb622ca2907a.md)。
 
 ### 6. 结束与产物
 
-`POST /travels/end`：省略 `failCode` 为正常结束，返回 `status=completed`、`endedAt`、`durationSec`，随后进入产物处理。传 `failCode=TRAVEL_NO_STREAM_AUTO_END` 表示无推流超时结束，状态变为 `failed` 且**不生成回放产物**；其他值返回 `400000`。
+`POST /travels/end` 省略 `failCode` 时按正常结束处理，状态变为 `completed` 并返回 `endedAt`、`durationSec`，随后进入产物处理。当前 `failCode` 仅支持 `TRAVEL_NO_STREAM_AUTO_END`（进房后超过 `noStreamAutoEndTimeoutSec` 仍无推流），此路径状态为 `failed` 且**不生成回放产物**；传入其他值返回 `400000`。
 
-`GET /travels/artifacts?encryptedTravelId=...`（[原文](../../raw/_short/happyoyster-directing-query-travel-artifacts-api-2da27b6ffc227186.md)）要求 Travel 为 `completed`，且原片可用是返回产物的前提。返回 `composeStatus` 与四路视频：
+`GET /travels/artifacts?encryptedTravelId=...` 要求 Travel 为 `completed` 且原片可用。返回 `composeStatus` 与四路视频：
 
 | 字段 | 含义 |
 | --- | --- |
-| `original` | 录制原片，含 `resolution` |
-| `withWatermark` | 加水印 |
-| `withInstruction` | 叠加指令字幕 |
+| `original` | 录制原片，返回产物响应的前提 |
+| `withWatermark` | 加水印版本 |
+| `withInstruction` | 叠加指令字幕版本 |
 | `withInstructionAndWatermark` | 水印 + 指令，**对外交付推荐** |
 
-合成版本可能仍在处理中（各自 `status` 独立），需按需继续轮询。
+每路含 `url`、`status`、`resolution`、`durationSec`；合成版本可能仍在处理中（此时 `resolution` 为 `null`）。详见 [HappyOyster-Directing-查询Travel产物 API参考](../../raw/_short/happyoyster-directing-query-travel-artifacts-api-2da27b6ffc227186.md)。
 
-## 管理与查询接口
+## 资源管理接口
 
-- **World 列表** `GET /worlds`：`page` 默认 1（≤0 按 1），`pageSize` 默认 20（≤0 按 20，>100 按 100），可按 `status` 筛选，未知值不筛选。自动按 Directing 隔离，不返回 Acting / Adventure 数据。
-- **Travel 列表** `GET /travels`：分页规则同上，可按 `status`（`init` / `pending` / `running` / `failed` / `completed`）和 `encryptedWorldId` 筛选，不支持 `mode` 参数。
-- **World 详情** `GET /worlds/detail`：返回创建参数与剧本模式的 `scriptList`（`synopsis`、`subjects`、`acts` 等）。
-- **删除 World** `POST /worlds/delete`：body 仅 `encryptedWorldId`，**不接受 `userAgent`**。同账号下资源已不存在时幂等返回 `code=0, deleted=false`；跨账号、workspace 不匹配或非 Directing World 返回 `403001`。
+- `GET /worlds`：分页查询 World，`page` 默认 1、`pageSize` 默认 20（上限 100），可按 `status` 筛选；结果自动限定 Directing，`items[].mode` 恒为 `2`。
+- `GET /worlds/detail`：读取单个 World 的创建参数与 `scriptList`（含 `subjects`、`acts` 等）。
+- `POST /worlds/delete`：幂等删除。同账号下资源已不存在时返回 `code=0` 且 `deleted=false`；跨账号、workspace 不匹配或非 Directing 资源返回 `403001`。该接口**不接受** `userAgent` 字段。
+- `GET /travels`：分页查询 Travel，可按 `status`（`init`/`pending`/`running`/`failed`/`completed`）与 `encryptedWorldId` 筛选，不支持 `mode` 参数。
+
+以上四个接口均仅支持主 API Key、由服务端调用，参见 [HappyOyster-Directing-查询World列表 API参考](../../raw/_short/happyoyster-directing-query-world-list-api-refer-77a7187e20e73d36.md)、[HappyOyster-Directing-删除World API参考](../../raw/_short/happyoyster-directing-delete-world-api-reference-3e47ecd2da7486dd.md) 与 [HappyOyster-Directing-查询Travel列表 API参考](../../raw/_short/happyoyster-directing-query-travel-list-api-refe-d243ea07e641f43d.md)。
 
 ## 限制与注意事项
 
-- **通用可选字段** `userAgent`：多数 Travel 控制接口支持，非空字符串，优先级高于 HTTP `User-Agent`；删除 World 接口不支持。
-- **ticket 一次性**：有效期 30 分钟且只能成功使用一次，重复使用返回 `401011`；过期或已用需重新换取。不应持久化为长期凭证，只下发给准备立即进房的客户端。
-- **规格与容量**：未购买对应规格返回 `403007`，容量配置暂不可用返回 `403008`。
-- **常见错误码**：`400000` 参数非法、`403001` 资源不可访问、`403003` 临时 Key 调用了主 Key 专属接口、`401011` ticket 复用。完整列表参见 HappyOyster 错误码文档。
-- **终态不可逆**：已结束或失败的 Travel 不能恢复；`failed`（无推流超时）不产出回放。
-- **字段留空约定**：Directing 下 `aspectRatio`、`maxExperienceTimeSec`、`playUrl`、`perspective`、`uploadMode` 等在响应中为 `null`，属预期行为，勿据此判断异常。
+**状态机约束**
+
+- 暂停、恢复、回溯均为异步确认过程。`pause` 返回 `paused` 后若要紧接 `rewind` / `resume`，应先轮询 `/travels/status` 确认状态确已落到 `paused`，不能在 `running` 时直接回溯。
+- 已结束（`completed`）或失败（`failed`）的 Travel 不能恢复。
+- 控制类接口要求进房响应 `version=storyV2`（Directing 固定返回该值）。
+
+**参数陷阱**
+
+> **注意**：`maxExperienceTimeSec` 仅 Adventure 模式生效，Directing 创建与进房均固定为 `null`。进房时若仍传入非法档位，会在模型分流前返回 `400000`，请勿传入。同理，创建 World 与查询 World 列表时传入非 `2` 的 `mode` 也会返回 `400000`。
+
+> **注意**：`clientRequestId` 只用于**计费去重**，不保证指令处理本身只执行一次；重试复用同值可避免重复计费，但业务侧仍需自行处理可能的重复执行。
+
+> **注意**：`clientStreamStatus=PAUSED` 表示客户端本地暂停播放，与服务端 `pause` 接口造成的 `paused` 状态不是同一语义，不要据此判断能否回溯。
+
+**凭证与安全**
+
+- `ticket` 有效期 30 分钟且只能成功使用一次，过期或已用需重新换取；应只下发给准备立即进房的客户端，不要持久化为长期访问凭证。
+- 主 API Key 不应下发到客户端；客户端场景使用临时 API Key 或 `ticket`。
+
+**常见错误码**
+
+| 错误码 | 触发场景 |
+| --- | --- |
+| `400000` | 参数非法：`mode` 非 2、`content` 空或超长、`failCode` 不支持、进房传非法 `maxExperienceTimeSec` |
+| `401011` | `ticket` 已使用 |
+| `403001` | 资源跨账号 / workspace 不匹配 / 非 Directing 资源 |
+| `403003` | 使用临时 API Key 调用仅限主 Key 的接口 |
+| `403007` | 未购买该 World 对应规格 |
+| `403008` | 容量配置暂不可用 |
+
+响应统一结构为 `code`（`0` 成功）、`message`（成功时 `null`）、`data`（失败时 `null`）。完整错误码请查阅 HappyOyster 错误码文档。
 
 ## 来源文档
 

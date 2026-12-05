@@ -1,133 +1,117 @@
 # get started with models model list 3d generation
 
-百炼平台提供由 Tripo 驱动的 3D 模型生成与后处理能力，涵盖从文本/图片生成 3D 资产、贴图生成、网格分割与补全、重拓扑、格式转换到自动绑骨与动画重定向的完整工作流。所有模型均部署于华北2（北京）区域，以积分计费（1 积分 = 0.07 元），统一限流 RPM 为 300。本文汇总各模型的功能定位、价格与并发限制，帮助开发者快速选型与集成。
+百炼平台的 3D 模型生成能力由 Tripo 提供推理服务，覆盖从文本/图片生成 3D 资产、贴图与网格后处理，到自动绑骨与动画重定向的完整链路。所有模型部署在华北2（北京）地域，按积分计费（1 积分 = 0.07 元），统一 RPM 上限为 300，但不同模型的并发配额存在差异且部分共享。完整的模型清单见 [3D模型生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation.md)。
 
----
+## 支持的模型
 
-## 支持的模型一览
+### 核心生成模型
 
-根据 [3D模型生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation.md) 目录，当前共提供 12 个模型，按功能可分为三大类：
+| 模型 | 定位 | 输入方式 |
+| --- | --- | --- |
+| `Tripo/Tripo-H3.1` | 高精度生成，200 亿参数，十亿体素级分辨率，最高 200 万面多边形；适合高质量视觉制作与 3D 打印 | 文生 3D、单图生 3D、多图生 3D |
+| `Tripo/Tripo-P1.0` | 面向实时应用，约 2 秒生成专业级拓扑网格；适合游戏、Web3D、UGC 场景 | 文生 3D、单图生 3D、多图生 3D |
+| `Tripo/Tripo-ImageToSplat` | 单图生成 3D Gaussian Splat（`.splat` 格式），用于实时渲染与真实感场景重建 | 单张图片 |
 
-### 3D 资产生成
+选型建议：追求几何细节与参考图还原度选 H3.1（详见 [Tripo/Tripo-H3.1](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-h3-1.md)）；需要干净拓扑、快速接入引擎选 P1.0（详见 [Tripo/Tripo-P1.0](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-p1-0.md)）。
 
-| 模型 | 功能 | 适用场景 |
-|------|------|----------|
-| **Tripo-H3.1** | 高精度 3D 生成，200 亿参数，支持十亿体素级分辨率、最高 200 万面 | 高质量视觉制作、3D 打印 |
-| **Tripo-P1.0** | 快速 3D 生成，约 2 秒出结果，专业级拓扑 | 游戏、Web3D、实时交互、UGC |
-| **Tripo-ImageToSplat** | 单图生成 3D Gaussian Splat（.splat 格式） | 实时渲染、真实感场景重建 |
-
-### 后处理
+### 后处理模型
 
 | 模型 | 功能 |
-|------|------|
-| **Tripo-Texture** | AI 贴图生成，支持 PBR/8K 材质 |
-| **Tripo-Segmentation** | 自动网格分割，三档精度 |
-| **Tripo-SmartSegmentation** | 语义控制智能分割，支持图片/模型输入 |
-| **Tripo-MeshCompletion** | 拆分部件 AI 补齐 / 快速封口 |
-| **Tripo-Retopology** | 高模减面重拓扑，支持四边面，v1.0（基础）/ v2.0（智能） |
-| **Tripo-ConvertFormat** | 多格式互转，保留结构与材质信息 |
+| --- | --- |
+| `Tripo/Tripo-Texture` | 为白模生成材质贴图，支持文字或图片输入，PBR / 最高 8K |
+| `Tripo/Tripo-Segmentation` | AI 自动部件分割，三档精度可选 |
+| `Tripo/Tripo-SmartSegmentation` | 语义可控的智能分割，支持图片或模型输入，可指定拆分部件与范围 |
+| `Tripo/Tripo-MeshCompletion` | 对拆分后的部件做 AI 补齐或快速封口 |
+| `Tripo/Tripo-Retopology` | 高模减面，保持几何结构，支持四边面输出，适配 LOD 制作 |
+| `Tripo/Tripo-ConvertFormat` | 主流 3D 格式互转，保留结构与材质信息 |
 
-### 骨骼与动画
+### 动画模型
 
 | 模型 | 功能 |
-|------|------|
-| **Tripo-RigCheck** | 可绑骨检查（免费），判断模型是否满足绑骨条件 |
-| **Tripo-AutoRig** | 基于 UniRig 算法自动绑骨与蒙皮 |
-| **Tripo-AnimationRetarget** | 100 套预制动画重定向至已绑骨模型 |
+| --- | --- |
+| `Tripo/Tripo-RigCheck` | 检测模型是否满足自动绑骨条件并判断适用骨骼类型（免费） |
+| `Tripo/Tripo-AutoRig` | 基于 UniRig 算法自动生成骨骼、定位与蒙皮绑定 |
+| `Tripo/Tripo-AnimationRetarget` | 100 套预制动画重定向至已绑骨模型，自动适配体型差异 |
 
----
+典型动画工作流：`RigCheck` → `AutoRig` → `AnimationRetarget`。建议先调用免费的可绑骨检查再执行绑骨，避免无效计费，参见 [Tripo/Tripo-RigCheck](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-rig-check.md)。
 
-## 关键参数与价格
+## 关键参数与计费
 
-### 生成模型对比
+价格以积分计，**1 积分折合 0.07 元**。以下均为原价，活动优惠请以百炼控制台为准。
 
-详细参数见 [Tripo/Tripo-H3.1](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-h3-1.md) 和 [Tripo/Tripo-P1.0](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-p1-0.md)。
+### 核心生成模型（基础项 + 附加项累加计费）
 
-| 计费项 | H3.1（积分） | P1.0（积分） |
-|--------|-------------|-------------|
+每次调用只计一项基础项，附加项按需开启并在基础项上累加。
+
+| 计费项 | H3.1（积分/次） | P1.0（积分/次） |
+| --- | --- | --- |
 | 文生 3D（不含贴图） | 10 | 30 |
 | 单图生 3D（不含贴图） | 20 | 40 |
 | 多图生 3D（不含贴图） | 20 | 40 |
-| 标准贴图（2K）附加 | +10 | +10 |
-| 高清贴图（4K）附加 | +20 | +20 |
-| 超清贴图（8K）附加 | +30 | +30 |
-| 高精度几何（Ultra）附加 | +20 | — |
-| 四边面网格附加 | +5 | — |
-| 智能低模附加 | +10 | — |
-| 分部件生成附加 | +20 | — |
+| 标准贴图（2K） | 10 | 10 |
+| 高清贴图（4K） | 20 | 20 |
+| 超清贴图（8K） | 30 | 30 |
+| 高精度几何（Ultra） | 20 | — |
+| 四边面网格 | 5 | — |
+| 智能低模 | 10 | — |
+| 分部件生成 | 20 | — |
 
-> **注意**：H3.1 的基础生成价格低于 P1.0，但 H3.1 侧重精度与细节，P1.0 侧重速度与引擎可用拓扑。两者定位不同，不应仅按价格选型。H3.1 默认并发数为 10，P1.0 为 5。
+> **注意**：H3.1 的基础项单价低于 P1.0，但两者定位不同——H3.1 侧重精度、P1.0 侧重速度与拓扑质量，不能仅按价格选型。另外「四边面网格」「智能低模」等能力在 H3.1 中作为附加项内置，也可通过独立的 Retopology 模型实现，两条路径的计费口径不同，请按实际调用接口确认。
 
-### 后处理与动画价格速查
+### 其他模型
 
-| 模型 | 计费项 | 积分/次 |
-|------|--------|---------|
-| ImageToSplat | 图片生成 Gaussian Splat | 30 |
-| Texture | 2K / 4K / 8K 贴图 | 10 / 20 / 30 |
-| Segmentation | 网格分割 | 40 |
-| SmartSegmentation | 图片输入 / 模型输入 | 85 / 55 |
-| MeshCompletion | AI 补全 / 快速封口 | 50 / 30 |
-| Retopology | v1.0 基础 / v2.0 智能 | 10 / 30 |
-| ConvertFormat | 基础转换 / 高级转换 | 5 / 10 |
-| RigCheck | 可绑骨检查 | **0（免费）** |
-| AutoRig | 绑骨 | 25 |
-| AnimationRetarget | 动画重定向 | 10/每个动画 |
+| 模型 | 计费项 | 积分 | 单位 |
+| --- | --- | --- | --- |
+| ImageToSplat | 图片生成 Gaussian Splat | 30 | 每次 |
+| Texture | 标准 2K / 高清 4K / 超清 8K | 10 / 20 / 30 | 每次 |
+| Segmentation | 网格分割 | 40 | 每次 |
+| SmartSegmentation | 图片输入 / 模型输入 | 85 / 55 | 每次 |
+| MeshCompletion | AI 补全 / 快速封口 | 50 / 30 | 每次 |
+| Retopology | v1.0 基础 / v2.0 智能 | 10 / 30 | 每次 |
+| ConvertFormat | 基础转换 / 高级转换 | 5 / 10 | 每次 |
+| RigCheck | 可绑骨检查 | 0 | 每次 |
+| AutoRig | 绑骨 | 25 | 每次 |
+| AnimationRetarget | 动画重定向 | 10 | **每个动画** |
 
----
-
-## 并发与限流
-
-所有模型 RPM 均为 **300**。默认并发数按共享组划分：
-
-| 共享组 | 包含模型 | 默认并发数 |
-|--------|----------|-----------|
-| 独立 | Tripo-H3.1 | 10 |
-| 独立 | Tripo-P1.0 | 5 |
-| 独立 | Tripo-ImageToSplat | 5 |
-| 贴图 + 格式转换 | Texture, ConvertFormat | 5（共享） |
-| 网格处理 | Segmentation, SmartSegmentation, MeshCompletion, Retopology | 10（共享） |
-| 骨骼动画 | RigCheck, AutoRig, AnimationRetarget | 10（共享） |
-
-> **注意**：同一共享组内的模型共用并发额度。例如同时调用 Segmentation 和 Retopology 时，总并发不能超过 10。设计批量管线时需注意调度。
-
----
+> **注意**：AnimationRetarget 的计费单位是「每个动画」而非「每次请求」。一次请求批量重定向多个动画时，费用按动画数量线性累加，批量调用前需评估成本。
 
 ## 使用方式
 
-各模型通过百炼 API 异步调用，典型流程：
+各模型均通过百炼 API 异步调用，具体请求参数与返回结构参见对应的 API 参考文档：
 
-1. **提交任务** — 调用对应模型的创建接口，传入文本 prompt 或图片 URL / 模型文件
-2. **轮询状态** — 查询任务 ID 获取进度
-3. **获取结果** — 任务完成后下载生成的 3D 文件
+- 生成类：[Tripo-图片生成Gaussian Splat](../../raw/_short/tripo-image-to-splat-api-reference-6c649387c51a1d90.md)
+- 后处理类：贴图、网格分割、智能分割、网格补全、重拓扑、格式转换，位于 `tripo-post-processing-api-reference` 目录下
+- 动画类：可绑骨检查、自动绑骨、动画重定向，位于 `tripo-animation-api-reference` 目录下
 
-具体 API 参考：
+> **注意**：原始文档中 H3.1 与 P1.0 页面未列出「调用方式」章节，其余 10 个模型均有明确 API 链接。这两个核心生成模型的接口定义需查阅 `tripo-generation-api-reference` 目录下的对应文档确认。
 
-- 生成类：参见 [Tripo/Tripo-ImageToSplat](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-image-to-splat.md) 中的调用方式链接
-- 后处理类：Texture / Segmentation / SmartSegmentation / MeshCompletion / Retopology / ConvertFormat 各有独立 API Reference
-- 动画类：RigCheck → AutoRig → AnimationRetarget 构成标准绑骨动画管线
+所有模型的上下文限制字段（最大输入长度、最大输出长度、上下文长度）在原文中均为空值，说明这类模型不适用文本 token 计量方式，输入约束以各自 API 文档中的图片尺寸、模型面数等参数为准。
 
-### 推荐工作流示例
+## 限流与并发
 
-```
-文本/图片 → H3.1 或 P1.0 生成基础网格
-         → Texture 生成贴图
-         → Segmentation 分割部件
-         → MeshCompletion 补齐部件
-         → Retopology 减面优化
-         → ConvertFormat 导出目标格式
-         → RigCheck 检查 → AutoRig 绑骨 → AnimationRetarget 添加动画
-```
+全部模型 RPM 统一为 **300**，默认并发数分为三组，**同组内共享配额**：
 
----
+| 并发组 | 默认并发数 | 包含模型 |
+| --- | --- | --- |
+| 独立 | 10 | H3.1 |
+| 独立 | 5 | P1.0、ImageToSplat |
+| 贴图组 | 5 | Texture、ConvertFormat |
+| 网格组 | 10 | Segmentation、SmartSegmentation、MeshCompletion、Retopology |
+| 动画组 | 10 | RigCheck、AutoRig、AnimationRetarget |
 
-## 限制与注意事项
+工程实践要点：
 
-- **区域限制**：当前所有 3D 生成模型仅部署于华北2（北京）。
-- **上下文长度**：所有模型的上下文限制字段均为"—"，表示不适用传统 token 限制，输入约束以各 API 文档为准。
-- **计费规则**：生成模型（H3.1 / P1.0）基础项每次只计一项，附加项按需累加；后处理模型按单次调用独立计费。
-- **Gaussian Splat 输出**：ImageToSplat 输出 `.splat` 格式，需使用支持 Gaussian Splatting 的查看器/渲染器加载，与传统 mesh 格式不兼容。
-- **绑骨前置检查**：建议在调用 AutoRig 前先调用免费的 RigCheck，确认模型满足绑骨条件，避免无效计费。
-- **活动优惠**：文档所列价格为原价，实际可能存在限时优惠，以百炼控制台为准。
+1. **共享并发是瓶颈**。网格组四个模型共用 10 个并发槽位，若流水线中同时跑分割 + 补全 + 重拓扑，实际吞吐远低于「4 × 10」的直觉预期。建议在客户端按组做统一的信号量控制，而不是按模型分别限流。
+2. **RPM 与并发是两个维度**。RPM 300 表示每分钟可提交 300 次请求，但 3D 生成耗时长，实际吞吐通常先受并发数限制。提交速率应按「并发数 ÷ 平均任务耗时」估算。
+3. **失败重试要计入配额**。重试请求同样占用 RPM 与并发，指数退避策略需考虑组内其他任务的挤占。
+
+## 限制和注意事项
+
+- **地域限制**：当前仅在华北2（北京）提供服务，跨地域调用需考虑网络延迟，尤其是上传大尺寸参考图或模型文件时。
+- **供应商依赖**：全部 12 个模型的推理服务供应商均为 Tripo，属于第三方模型服务，SLA 与可用性以平台公告为准。
+- **价格时效性**：文档列出的是原价，不含限时优惠。生产环境成本核算前应查询[百炼控制台模型市场](https://bailian.console.aliyun.com/cn-beijing/model/market)的实际价格。
+- **附加项累加**：H3.1 与 P1.0 的贴图、高精度几何等为附加项，容易低估单次调用成本。例如 H3.1 单图生 3D + 8K 贴图 + Ultra 几何 + 分部件 = 20 + 30 + 20 + 20 = 90 积分（6.3 元），是基础价的 4.5 倍。
+- **输出格式**：ImageToSplat 输出 `.splat` 文件，需使用支持 Gaussian Splatting 的查看器/渲染器加载，与传统 mesh 管线不通用；如需常规网格格式，应走 H3.1/P1.0 + ConvertFormat 路径。
 
 ## 来源文档
 

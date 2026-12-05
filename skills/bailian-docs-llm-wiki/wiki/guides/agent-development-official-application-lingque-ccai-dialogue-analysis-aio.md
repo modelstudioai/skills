@@ -1,94 +1,89 @@
 # agent development official application lingque ccai dialogue analysis aio
 
-伶鹊CCAI-对话分析AIO（All-in-One API）是阿里云百炼平台提供的官方应用，基于深度调优的对话大模型，为营销服务场景提供生成式摘要、质检、信息抽取、标签分类等能力。开发者通过标准API一次调用即可完成多维度对话分析，获取结构化JSON结果，免去自行SFT和Prompt工程的成本。
+伶鹊CCAI-对话分析AIO（All-in-One API）是阿里云百炼平台的官方应用，基于深度调优的对话大模型，为客服、营销等场景提供生成式摘要、信息抽取、服务质检、标签分类等一站式对话分析能力。开发者通过标准API即可集成，无需自行进行模型微调或Prompt探索，支持文本、语音、图片三种分析对象类型。
 
 ## 支持的模型与功能
 
 ### 模型规格
 
-| 模型 | 用途 | ModelCode |
-|------|------|-----------|
-| 伶鹊-Turbo | 文本/语音对话分析（轻量快速） | `tyxmTurbo` |
-| 伶鹊-Plus | 文本/语音对话分析（效果更优） | `tyxmPlus` |
-| 伶鹊-VLMax | 图片文字识别、内容总结与语义推理 | — |
+| 模型 | 用途 | 说明 |
+|------|------|------|
+| 伶鹊-Turbo | 文本/语音对话分析 | 轻量快速，适合高并发场景 |
+| 伶鹊-Plus | 文本/语音对话分析 | 效果更优，适合复杂分析任务 |
+| 伶鹊-VLMax | 图片识别与分析 | 多模态模型，分析对象为图片时自动启用，不可手动选择 |
 
-> **注意**：[产品概述](../../raw/_short/product-overview-1-6a11a1004586a778.md)中仅列出 Turbo 和 Plus 两种模型；VLMax 多模态能力于 2025年8月14日上线，详见[计费项变更通知](../../raw/_short/lingque-ccai-dialogue-analysis-aio-billing-item--5692e45ed39ca4f1.md)。当分析对象为图片时系统自动使用 VLMax，不可手动选择。
+详见[产品概述](../../raw/_short/product-overview-1-6a11a1004586a778.md)。
 
 ### 核心能力
 
 - **总结摘要**：对话摘要、标题生成、关键词提取
-- **信息抽取**：按字段定义抽取关键信息（地区、日期、办理事项等）
-- **服务质检**：情绪检测、敏感词、过度承诺等多维度检测，返回 `is_match` + `remarks`
-- **标签分类**：支持级联分类
-- **QA抽取 / 问题解决方案 / 用户画像 / 满意度 / 代办事项**
-- **图片分析**：水印检测（AnalyzeImage）、通用图片理解（GeneralAnalyzeImage）
-- **语音识别**：实时语音识别、离线语音转译后接大模型分析
+- **信息抽取**：按指令抽取工单字段（地区、日期、办理事项等）
+- **服务质检**：情绪检测、敏感词检出、自定义质检规则
+- **标签分类**：支持级联分类的通话工单分类
+- **多指令任务**：一次调用完成多种分析动作，返回结构化JSON结果
+- **图片分析**：水印检测、图片文字识别与内容推理（2025年8月上线）
+- **语音识别**：实时语音识别与离线语音转译，转译后自动调用大模型分析
 
-## API 体系
+### 辅助增强
 
-产品 OpenAPI 标识为 `ContactCenterAI/2024-06-03`，采用 ROA 签名风格。
+- **知识库（RAG）**：支持文档、表格、图片类知识源，仅对纯文本和语音分析的自定义专业模式生效。可配置相似度阈值（0.01~1，默认0.2）和权重（0.5~2，默认1）。详见[知识库的使用](../../raw/_short/using-the-knowledge-base-45443dab8b55a045.md)。
+- **热词组**：提升语音转译准确性，每个应用绑定一个热词组。控制台限制每组最多128个热词，仅支持纯汉字；API侧（CreateVocab）每组最多500个词，权重范围[-6, 5]。
 
-### 服务接入点
+> **注意**：控制台热词组管理限制每组128个热词且仅支持纯汉字，而API接口 CreateVocab 允许每组500个词、权重范围[-6, 5]且支持非汉字字符（需UTF-8编码、不含标点特殊字符）。两侧限制不一致，以实际调用方式为准。
 
-| 地域 | 公网地址 | VPC地址 |
-|------|----------|---------|
-| 华东2（上海） | `contactcenterai.cn-shanghai.aliyuncs.com` | `contactcenterai-vpc.cn-shanghai.aliyuncs.com` |
+## API参考
+
+### 接入信息
+
+- **OpenAPI版本**：`ContactCenterAI/2024-06-03`，ROA签名风格
+- **服务接入点**：华东2（上海）`cn-shanghai`
+  - 公网：`contactcenterai.cn-shanghai.aliyuncs.com`
+  - VPC：`contactcenterai-vpc.cn-shanghai.aliyuncs.com`
 
 ### 主要接口
 
-| 接口 | 路径 | 说明 |
+| 接口 | 路径 | 用途 |
 |------|------|------|
-| [RunCompletion](../../raw/_short/api-contactcenterai-2024-06-03-runcompletion-7dcc174ef04963f7.md) | `POST /{workspaceId}/ccai/app/{appId}/completion` | 通过模板ID调用，支持HTTP/SSE |
-| RunCompletionMessage | `POST /{workspaceId}/ccai/app/{appId}/completion_message` | 原生Prompt（Message协议），支持HTTP/SSE |
+| RunCompletion | `POST /{workspaceId}/ccai/app/{appId}/completion` | 通过模板ID调用，支持HTTP/SSE |
+| RunCompletionMessage | `POST /{workspaceId}/ccai/app/{appId}/completion_message` | 原生Prompt（Message协议）调用 |
 | AnalyzeConversation | `POST /{workspaceId}/ccai/app/{appId}/analyze_conversation` | 通过任务类型（resultTypes）调用 |
-| CreateTask | `POST /{workspaceId}/ccai/app/{appId}/createTask` | 离线异步任务（含语音转译） |
-| GetTaskResult | `GET /ccai/app/getTaskResult?taskId=xxx` | 查询离线任务结果 |
-| AnalyzeImage | `POST /{workspaceId}/ccai/app/{appId}/analyzeImage` | 图片水印检测 |
-| GeneralAnalyzeImage | `POST /{workspaceId}/ccai/app/{appId}/generalanalyzeImage` | 通用图片分析 |
-| AnalyzeAudioSync | `POST /{workspaceId}/ccai/app/{appId}/analyzeAudioSync` | 语音实时分析（白名单开放） |
+| CreateTask | `POST /{workspaceId}/ccai/app/{appId}/createTask` | 创建离线异步任务（含语音转译） |
+| GetTaskResult | `GET /ccai/app/getTaskResult` | 查询离线任务结果 |
+| AnalyzeImage | `POST /{workspaceId}/ccai/app/{appId}/analyzeImage` | 图片内容分析（如水印检测） |
+| GeneralAnalyzeImage | `POST /{workspaceId}/ccai/app/{appId}/generalanalyzeImage` | 通用图片分析（自定义Prompt） |
 
-热词管理接口：CreateVocab / UpdateVocab / ListVocab / DeleteVocab / GetVocab，路径统一为 `/vocab/{action}`。
+详细参数见[API概览](../../raw/_short/api-contactcenterai-2024-06-03-overview-69d7c8ed37b7963e.md)。
 
-### 关键参数
+### 关键参数说明
 
-**公共路径参数**：
-- `workspaceId`：业务空间ID，从百炼控制台「业务空间管理」获取
-- `appId`：应用ID，从「我的应用」卡片获取
+**RunCompletionMessage 请求体：**
 
-**RunCompletionMessage 请求体**：
 ```json
 {
   "Messages": [
     {"Role": "system", "Content": "You are a helpful assistant."},
-    {"Role": "user", "Content": "请阅读以下对话..."}
+    {"Role": "user", "Content": "请阅读以下对话内容，按照要求执行指令任务。"}
   ],
   "ModelCode": "tyxmTurbo",
   "Stream": false
 }
 ```
-- `Role` 枚举：`user`（客户）、`assistant`（客服）、`system`、`function`
 
-**AnalyzeConversation 的 resultTypes**：
-`summary` / `title` / `keywords` / `fields` / `service_inspection` / `question_solution` / `questions_and_answer` / `custom_prompt` 等。
+- `Role` 枚举：`user`（客户）、`assistant`（客服）、`system`（系统消息）、`function`（函数）
+- `ModelCode`：`tyxmTurbo` 或对应Plus模型编码
+- `Stream`：设为 `true` 开启SSE流式响应
 
-**CreateTask 注意事项**：
-- 对话内容上限 **2万字**，超出自动截断
-- 音频建议 **8kHz** 采样率
-- 任务数据服务端保留 **90天**
-- 任务状态：`QUEUE` → `FINISH` / `ERROR`
+**AnalyzeConversation 的 resultTypes 可选值：**
+`summary`、`title`、`fields`、`keywords`、`service_inspection`、`question_solution`、`questions_and_answer`、`custom_prompt` 等。
 
-## 使用方式
+**CreateTask 注意事项：**
+- 对话内容字数限制2万字，超出自动截断
+- 音频建议8k采样率
+- 任务数据服务端保存90天
 
-### 开通与创建应用
+### SDK安装
 
-1. 进入百炼「应用广场」→ 找到「伶鹊CCAI-对话分析AIO」→ 免费开通
-2. 创建应用时选择两种方式之一：
-   - **基于对话分析Agent创建**：预置最佳实践，选择标准指令（标题/摘要/关键词/QA/问题解决方案）和高级指令（服务质检/关键信息/标签分类），适合快速体验
-   - **自定义创建**：编写Prompt，支持变量引用（输入 `/` 触发补全），可选官方预置模板或自定义模板
-
-### SDK 集成
-
-Java 同步SDK：
+**Java（同步）：**
 ```xml
 <dependency>
   <groupId>com.aliyun</groupId>
@@ -97,41 +92,64 @@ Java 同步SDK：
 </dependency>
 ```
 
-Python：
+**Python：**
 ```bash
 pip install alibabacloud_contactcenterai20240603
 ```
 
-认证使用 AccessKey（建议使用RAM子账号），需同时完成RAM控制台授权（`AliyunSFMFullAccess`）和百炼控制台权限配置。详见[RAM子账号授权操作](../../raw/_short/use-and-authorize-ram-users-for-ccai-dialogue-an-e83b0ec9dc63d2ff.md)。
-
-### 知识库与热词
-
-- **知识库**（RAG）：仅对自定义指令专业模式或自定义创建的纯文本/语音场景生效。支持文档、表格、图片类知识，可配置相似度阈值（0.01~1，默认0.2）和权重（0.5~2，默认1）。图片分析场景不支持知识库。
-- **热词组**：仅对语音场景生效，提升转译准确性。每个应用绑定一个热词组。
-
-> **注意**：控制台热词限制为每组≤128个、仅支持纯汉字、权重1~5；而API（CreateVocab）允许每词表≤500个词、权重范围[-6, 5]且支持负权重抑制识别。两者限制不一致，以实际调用渠道为准。参见[热词组配置管理](../../raw/_short/hot-phrase-management-a3c4fddc233da120.md)与[CreateVocab API](../../raw/_short/api-contactcenterai-2024-06-03-createvocab-3f8eb1cae390097d.md)。
+认证使用AccessKey（建议使用RAM子账号），需获取 `workspaceId` 和 `appId`。详见[通过模板ID调用伶鹊CCAI-对话分析AIO应用](../../raw/_short/use-template-id-to-call-tongyi-xiaomi-ccai-aio-09d39bf2b4a1559b.md)和[伶鹊CCAI-对话分析RAM子账号使用方式和授权操作](../../raw/_short/use-and-authorize-ram-users-for-ccai-dialogue-an-e83b0ec9dc63d2ff.md)。
 
 ## 计费规则
 
-| 功能 | 模型 | 单价 |
-|------|------|------|
+产品免费开通，按使用后付费。每个新UID账号赠送1000次大模型调用免费额度。
+
+| 功能 | 模型/类型 | 单价 |
+|------|-----------|------|
 | 大模型分析 | 伶鹊-Turbo | 0.001元/次 |
 | 大模型分析 | 伶鹊-Plus | 0.01元/次 |
 | 图片识别 | 伶鹊-VLMax | 0.01元/次 |
 | 离线语音识别 | — | 0.33元/小时 |
 | 实时语音识别 | — | 1.0元/小时（限时免费体验中） |
 
-**计量规则**：1次调用 = 2000 tokens（输入+输出合计），向上取整。例如总消耗3500 tokens计为2次调用。新开通账号赠送1000次免费体验。
+**调用次数计量规则**：输入+输出token总数以2000 tokens为一个计量单位，向上取整。≤2000 tokens计1次，2001~4000计2次，以此类推。
 
-图像token换算：512×512像素 ≈ 334 tokens，最小单位28×28像素 = 1 token，单张图最少4 tokens。
+**图像token换算**：512×512像素≈334 tokens，最小单位28×28像素=1 token，单张图最少4 tokens。
+
+> **注意**：早期文档中伶鹊-Turbo定价为0.01元/次、Plus为0.033元/次，已经过降价调整。当前有效价格以[伶鹊CCAI-对话分析AIO产品计费](../../raw/_short/billing-description-magpie-ccai-dialogue-analysi-2cd68a31f38aafd0.md)为准。
+
+## 使用方式
+
+### 开通与创建应用
+
+1. 进入百炼控制台 → 应用广场 → 全部应用 → 找到"伶鹊CCAI-对话分析AIO" → 免费开通
+2. 进入"我的应用" → 创建应用，选择创建方式：
+   - **基于对话分析Agent创建**：使用预置最佳实践，选择标准指令（标题/摘要/关键词/Q&A/问题解决方案）和高级指令（服务质检/关键信息/标签分类）
+   - **自定义创建**：编写自定义Prompt，支持变量引用（输入 `/` 触发补全），可选官方预置模板或自定义模板
+
+### 指令模板
+
+平台预置五类模板：总结摘要、信息抽取、服务质检、标签分类、多指令任务。支持在预置基础上修改并保存为自定义模板（名称≤20字符）。模板ID可用于API调用时的 `templateIds` 参数。
+
+### 典型集成流程
+
+参考[客服服务质检最佳实践](../../raw/_short/customer-service-quality-inspection-best-practic-5832e83bc023737d.md)：
+
+1. 开通百炼服务 + 开通CCAI-AIO
+2. 创建应用，获取 workspaceId、appId
+3. 创建RAM子账号并授权（AliyunSFMFullAccess + 百炼控制台权限）
+4. 安装SDK，构造请求（填入对话内容、质检维度/字段描述）
+5. 调用API获取结构化JSON结果
 
 ## 限制与注意事项
 
-- Agent方式创建应用时，文本输入上限 **15000字**；CreateTask离线上限 **20000字**
-- AnalyzeAudioSync 仅支持 ≤3分钟音频，超过请用离线任务；需双轨录音并指定声轨角色
-- 指令模板名称不超过20字符
-- 调试窗口测试也计入调用量（图片识别统一计费，离线语音调试窗口免费）
-- 自签名对接复杂度高（约5个工作日），建议优先使用官方SDK或联系钉钉群（147535001692）获取指导
+- **文本长度**：Agent方式上传文本≤15000字；CreateTask离线任务≤20000字（超出截断）
+- **音频格式**：建议8k采样率双轨录音；AnalyzeAudioSync限3分钟内音频，超长请用离线任务
+- **图片分析**：不支持同时使用知识库
+- **热词组**：每应用仅绑定1个；控制台仅支持纯汉字热词
+- **离线任务数据保留**：90天
+- **地域**：当前仅支持华东2（上海）
+- **子账号授权**：需同时在RAM控制台授予 AliyunSFMFullAccess 策略，并在百炼控制台添加用户授权
+- **AnalyzeAudioSync**：属于白名单开放接口，不推荐常规使用
 
 ## 来源文档
 

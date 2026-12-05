@@ -1,107 +1,105 @@
 # realtime api directory realtime tts model apis
 
-百炼实时语音合成（Realtime TTS）提供基于 WebSocket 和 AOQ 协议的流式文本转语音能力，支持 Qwen-Audio-TTS、CosyVoice、Qwen-TTS-Realtime 和 Sambert 四大模型系列。开发者可通过双向流式会话实现"边发文本、边收音频"的低延迟合成，适用于实时对话、语音播报等场景。各模型在协议事件、音色体系和接入方式上存在差异，本文汇总核心接口规范与使用要点。
-
----
+百炼平台的实时语音合成（Realtime TTS）API 目录涵盖 Qwen-Audio-TTS、CosyVoice、Qwen-TTS-Realtime 和 Sambert 四大模型系列，均通过 WebSocket 或 AOQ 协议提供流式文本到语音的转换能力。各模型在交互协议、音色体系、音频格式和 SDK 覆盖范围上存在差异，开发者应根据业务场景（如低延迟对话、长文本播报、多语种合成等）选择合适的模型与接入方式。
 
 ## 支持的模型与功能概览
 
-| 模型系列 | 代表型号 | 协议 | 流式输入 | 地域 |
-|---------|---------|------|---------|------|
-| **Qwen-Audio-TTS** | `qwen-audio-3.1-tts-flash`、`qwen-audio-3.1-tts-plus`、`qwen-audio-3.0-tts-flash`、`qwen-audio-3.0-tts-plus` | WebSocket / AOQ | ✅ 双向流式 | 北京、新加坡 |
-| **CosyVoice** | `cosyvoice-v3-flash`、`cosyvoice-v3-plus` | WebSocket / AOQ | ✅ 双向流式 | 北京、新加坡 |
-| **Qwen-TTS-Realtime** | `qwen3-tts-flash-realtime` | WebSocket（Realtime API） | ✅ ServerCommit / Commit 模式 | 北京、新加坡 |
-| **Sambert** | `sambert-zhichu-v1`、`sambert-zhijia-v1` 等 | WebSocket | ❌ 仅一次性输入 | 仅北京 |
+| 模型系列 | 代表型号 | 交互模式 | 流式输入 | AOQ 支持 | 地域 |
+|---|---|---|---|---|---|
+| **Qwen-Audio-TTS** | `qwen-audio-3.1-tts-flash`、`qwen-audio-3.1-tts-plus`、`qwen-audio-3.0-tts-flash`、`qwen-audio-3.0-tts-plus` | duplex（双向流式） | ✅ | ✅ | 北京、新加坡 |
+| **CosyVoice** | `cosyvoice-v3-flash`、`cosyvoice-v3-plus` | duplex（双向流式） | ✅ | ✅ | 北京、新加坡 |
+| **Qwen-TTS-Realtime** | `qwen3-tts-flash-realtime` | server_commit / commit | ✅ | ❌ | 北京、新加坡 |
+| **Sambert** | `sambert-zhichu-v1`、`sambert-zhinan-v1` 等数十种发音人 | out（单向输出） | ❌ | ❌ | 仅北京 |
 
-详细模型目录见 [实时语音合成](../../raw/model-api-reference/realtime-api-directory/realtime-tts-model-apis.md)。
+详细模型列表与子文档入口见 [实时语音合成](../../raw/model-api-reference/realtime-api-directory/realtime-tts-model-apis.md)。
 
-> **注意**：Sambert 不支持流式输入（无 `continue-task` / `finish-task`），待合成文本必须在 `run-task` 的 `input.text` 中一次性发送；且仅限华北2（北京）地域。
+### Qwen-Audio-TTS 与 CosyVoice
 
----
+这两个系列共享相同的 duplex 事件协议（`run-task` → `task-started` → `continue-task` / `result-generated` → `finish-task` → `task-finished`），且共用移动端 SDK 的双向流式接口。主要区别在于音色体系和模型能力：
+
+- **Qwen-Audio-TTS** 使用 `_v3.1` 后缀音色（如 `longanhuan_v3.1`、`longanfengyue_v3.1`），支持系统音色、复刻音色和音色设计音色。
+- **CosyVoice** 使用无版本后缀或 `_v3` 后缀音色（如 `longanyang`、`longanhuan_v3`），同样支持系统音色、复刻音色和音色设计音色。
+
+两者的客户端事件字段定义一致，详见 [Qwen-Audio-TTS客户端事件](../../raw/_short/qwen-audio-tts-client-events-26c1ffacfaed1e62.md) 和 [CosyVoice客户端事件](../../raw/_short/cosyvoice-client-events-480a8821d2d60e18.md)。
+
+### Qwen-TTS-Realtime
+
+采用独立的 Realtime API 协议（基于 `session.update` / `input_text_buffer.append` / `response.audio.delta` 等事件），与上述 duplex 协议不兼容。支持两种交互模式：
+
+- **server_commit**（默认）：服务端自动判断合成时机，平衡延迟与质量。
+- **commit**：客户端手动触发合成，延迟最低但需自行管理句子完整性。
+
+支持 10 种语言指定（Chinese、English、Japanese、Korean 等），默认 `Auto` 自动检测。详见 [WebSocket 接入指南](../../raw/_short/interactive-process-of-qwen-tts-realtime-synthes-4a35095f0ac8788f.md)。
+
+### Sambert
+
+传统拼接式语音合成，**不支持流式输入**，需在 `run-task` 中一次性提交全部文本。每个 model ID 对应一个固定发音人（如 `sambert-zhichu-v1` = 知厨），无需单独设置 voice 参数。支持字级和音素级时间戳。**仅限北京地域**。
+
+> **注意**：Sambert 的 `streaming` 字段固定为 `out`，而 Qwen-Audio-TTS / CosyVoice 固定为 `duplex`。Sambert 不支持 `continue-task` 和 `finish-task` 指令，混用会导致错误。
 
 ## 关键参数
 
-### Qwen-Audio-TTS / CosyVoice 共用参数（WebSocket 事件协议）
-
-通过 `run-task` 事件的 `payload.parameters` 设置：
+### 通用合成参数（Qwen-Audio-TTS / CosyVoice）
 
 | 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
+|---|---|---|---|
 | `model` | string | 是 | 模型名称 |
 | `voice` | string | 是 | 音色 ID，须与模型匹配 |
 | `text_type` | string | 是 | 固定 `PlainText` |
 | `format` | string | 否 | 音频格式：`pcm`、`wav`、`mp3`（默认）、`opus` |
-| `sample_rate` | integer | 否 | 采样率（Hz）：8000 / 16000 / 22050（默认）/ 24000 / 44100 / 48000 |
-| `volume` | integer | 否 | 音量 0–100，默认 50（CosyVoice 文档明确列出） |
+| `sample_rate` | integer | 否 | 采样率（Hz）：8000、16000、22050（默认）、24000、44100、48000 |
+| `volume` | integer | 否 | 音量，0–100，默认 50 |
 | `rate` | float | 否 | 语速倍率 |
 
-完整字段定义参见 [Qwen-Audio-TTS客户端事件](../../raw/_short/qwen-audio-tts-client-events-26c1ffacfaed1e62.md) 和 [CosyVoice客户端事件](../../raw/_short/cosyvoice-client-events-480a8821d2d60e18.md)。
-
-### Qwen-TTS-Realtime 参数（Realtime API 协议）
-
-通过 `session.update` 事件设置：
+### Qwen-TTS-Realtime 会话参数
 
 | 参数 | 说明 |
-|------|------|
+|---|---|
 | `voice` | 系统音色（必填） |
-| `mode` | `server_commit`（默认，服务端自动分段）或 `commit`（客户端手动触发） |
-| `language_type` | `Auto`（默认）或指定语种（Chinese / English / Japanese 等 10 种） |
-| `response_format` | `pcm`（默认）、`wav`、`mp3` |
+| `mode` | `server_commit`（默认）或 `commit` |
+| `language_type` | `Auto`（默认）或指定语种 |
+| `response_format` | `pcm`（默认）、`wav` 等 |
 
-详见 [客户端事件](../../raw/_short/qwen-tts-realtime-client-events-3c4f9162971ee712.md)。
+### Sambert 特有参数
 
-### Sambert 参数
+| 参数 | 说明 |
+|---|---|
+| `model` | 同时决定发音人，如 `sambert-zhichu-v1` |
+| `word_timestamp_enabled` | 启用字级时间戳 |
+| `phoneme_timestamp_enabled` | 启用音素级时间戳（需同时开启字级） |
 
-通过 `run-task` 的 `payload.parameters` 设置，`model` 同时决定发音人（无独立 `voice` 参数）。支持 `volume`、`rate`、`pitch`、字级/音素级时间戳开关。
+## 接入方式
 
----
+### WebSocket 接入
 
-## 使用方式
+所有模型均支持 WebSocket。接口地址因模型系列而异：
 
-### 1. WebSocket 接入（Qwen-Audio-TTS / CosyVoice / Sambert）
-
-**接口地址**（业务空间专属域名）：
-
+**Qwen-Audio-TTS / CosyVoice / Sambert：**
 ```
 wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference   # 北京
 wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inference  # 新加坡
 ```
 
-**请求头**：`Authorization: Bearer <API_KEY>`（必填），可选 `X-DashScope-WorkSpace`。
-
-**交互流程**（Qwen-Audio-TTS / CosyVoice）：
-
-1. 建连后发送 `run-task` → 等待 `task-started`
-2. 收到 `task-started` 后，通过 `continue-task` 分段发送文本
-3. 同时接收 `result-generated`（句子元信息）+ 二进制音频帧
-4. 文本发完后发送 `finish-task` → 等待 `task-finished`
-
-> **注意**：必须收到 `task-started` 后才能发送 `continue-task`，否则行为未定义。
-
-接入细节见 [WebSocket 接入指南](../../raw/_short/qwen-audio-tts-websocket-api-6f9e2d20cf04ea96.md)。
-
-### 2. WebSocket 接入（Qwen-TTS-Realtime）
-
-接口路径不同，使用 `/api-ws/v1/realtime?model=<model_name>`：
-
+**Qwen-TTS-Realtime：**
 ```
-wss://dashscope.aliyuncs.com/api-ws/v1/realtime?model=qwen3-tts-flash-realtime
+wss://dashscope.aliyuncs.com/api-ws/v1/realtime?model=qwen3-tts-flash-realtime       # 北京
+wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime?model=qwen3-tts-flash-realtime  # 新加坡
 ```
 
-交互基于 `session.update` → `input_text_buffer.append` → `response.audio.delta` 等 Realtime API 事件，与上述 task 协议不兼容。
+> **注意**：Qwen-TTS-Realtime 仍使用旧域名 `dashscope.aliyuncs.com`，尚未迁移至业务空间专属域名；而 Qwen-Audio-TTS、CosyVoice 和 Sambert 已推荐使用 `{WorkspaceId}` 专属域名。开发时请注意区分。
 
-### 3. AOQ 接入
+请求头统一要求 `Authorization: Bearer <api_key>`，可选 `X-DashScope-WorkSpace` 和 `X-DashScope-DataInspection`。鉴权在握手阶段验证，失败返回 HTTP 401/403。
 
-Qwen-Audio-TTS 和 CosyVoice 支持通过 AOQ（Audio over QUIC）协议接入，适合移动端低延迟场景。流程：AppServer 获取连接凭证 → 客户端初始化 AOQ SDK 建连 → Data 轨发送任务事件 → Audio 轨接收合成音频。
+### AOQ 接入
 
-详见 [Qwen-Audio-TTS AOQ 接入](../../raw/model-api-reference/realtime-api-directory/realtime-tts-model-apis/qwen-audio-tts-api/qwen-audio-tts-aoq-access.md)。
+仅 Qwen-Audio-TTS 和 CosyVoice 支持 AOQ（Audio over QUIC）。流程为：AppServer 获取连接凭证 → 客户端初始化 AOQ SDK 建连 → 通过 Data 轨发送任务事件和文本 → 通过 Audio 轨接收合成音频。API Key 仅保存在 AppServer，不下发客户端。详见 [Qwen-Audio-TTS AOQ 接入](../../raw/model-api-reference/realtime-api-directory/realtime-tts-model-apis/qwen-audio-tts-api/qwen-audio-tts-aoq-access.md)。
 
-### 4. SDK 覆盖
+### SDK 覆盖
 
-| 语言/平台 | Qwen-Audio-TTS | CosyVoice | Qwen-TTS-Realtime | Sambert |
-|-----------|:-:|:-:|:-:|:-:|
-| Python | ✅ | ✅ | ✅ | ✅ |
-| Java | ✅ | ✅ | ✅ | ✅ |
+| SDK | Qwen-Audio-TTS | CosyVoice | Qwen-TTS-Realtime | Sambert |
+|---|---|---|---|---|
+| Python | ✅ | ✅ | ✅ (≥2.0.1) | ✅ |
+| Java | ✅ | ✅ | ✅ (≥2.22.7) | ✅ |
 | Node.js | ✅ | — | — | — |
 | C# | ✅ | ✅ | — | ✅ |
 | Ruby | ✅ | ✅ | — | ✅ |
@@ -110,23 +108,17 @@ Qwen-Audio-TTS 和 CosyVoice 支持通过 AOQ（Audio over QUIC）协议接入�
 | HarmonyOS | ✅ | ✅ | — | ✅ |
 | Flutter | ✅ | ✅ | — | ✅ |
 
-Python / Java SDK 中 Qwen-Audio-TTS 与 CosyVoice 共用 `client.audio.tts` 接口，切换模型即可；C# / Ruby 中共用 `CosyVoiceSpeechSynthesizer` 类名。
+Python SDK 中 Qwen-Audio-TTS 和 CosyVoice 共用 `client.audio.tts` 入口；C# / Ruby 中共用 `CosyVoiceSpeechSynthesizer` 类名（即使调用 Qwen-Audio-TTS 也使用该类）。移动端 SDK 通过统一的 NativeNui 接口调用，切换模型只需修改 model 和 voice 参数。
 
----
+## 限制与注意事项
 
-## 限制和注意事项
-
-1. **域名迁移**：旧域名 `dashscope.aliyuncs.com` / `dashscope-intl.aliyuncs.com` 仍可用，但建议迁移至 `{WorkspaceId}.<region>.maas.aliyuncs.com` 以获得更好性能和稳定性。
-
-2. **音色匹配**：`voice` 必须与所选 `model` 兼容。Qwen-Audio-TTS 使用 `_v3.1` / `_v3` 后缀音色，CosyVoice 使用 `longanyang`、`longanhuan_v3` 等音色，不可混用。
-
-3. **移动端安全**：Android / iOS / HarmonyOS / Flutter 应用禁止硬编码长期 API Key，应由服务端生成临时 API Key 下发。
-
-4. **Sambert 地域限制**：仅支持华北2（北京），不支持新加坡。
-
-5. **Qwen-TTS-Realtime 协议差异**：该模型使用独立的 Realtime API 事件体系（`session.*` / `response.*`），与 Qwen-Audio-TTS / CosyVoice 的 `run-task` / `continue-task` 协议完全不同，SDK 入口也不同（`client.audio.realtime.connect`）。
-
-> **注意**：Node.js SDK 示例中 `baseUrl` 默认值为 `dashscope.aliyuncs.com`（旧域名），与其他 SDK 文档推荐的业务空间专属域名不一致。实际使用时建议显式设置为新域名格式。
+1. **地域限制**：Sambert 仅限北京地域；其余三个系列支持北京和新加坡，但 API Key 按地域隔离，不可跨域使用。
+2. **音色匹配**：voice 必须与所选模型匹配。Qwen-Audio-TTS 使用 `_v3.1` 系列音色，CosyVoice 使用 `_v3` 或无后缀音色，混用会报错。
+3. **流式输入约束**：必须先收到 `task-started` 后才能发送 `continue-task`；Sambert 完全不支持流式输入。
+4. **SSML 支持**：Qwen-Audio-TTS / CosyVoice 的一次性输入模式支持 SSML，流式输入模式不支持。
+5. **移动端安全**：禁止在客户端硬编码长期 API Key，应通过服务端生成临时 API Key 下发。
+6. **域名迁移**：建议将 `dashscope.aliyuncs.com` 迁移至 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`，以获得更好的性能和稳定性。旧域名仍可正常使用。
+7. **SDK 版本要求**：Qwen-TTS-Realtime Python SDK ≥ 2.0.1，Java SDK ≥ 2.22.7；Node.js SDK 需 v0.1.0+ 且 Node.js ≥ 18。
 
 ## 来源文档
 

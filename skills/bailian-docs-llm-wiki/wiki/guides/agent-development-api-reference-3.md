@@ -1,183 +1,209 @@
 # agent development api reference 3
 
-本文档汇总通义点金（DianJin）`2024-06-28` 版本 OpenAPI 的接入方式、核心接口与关键参数，覆盖文档库管理、智能体运行、实时会话及异步任务四大能力模块。所有接口采用 ROA 签名风格，以 `workspaceId` 作为路径前缀进行业务空间隔离。开发者可通过官方多语言 SDK 快速集成，也可在 OpenAPI Explorer 中在线调试并自动生成代码示例。
+本页面汇总通义点金（DianJin）`2024-06-28` 版本 OpenAPI 的接入方式、接口分组与关键参数，覆盖文档库管理、文档召回与会话生成、智能体运行、实时语音/外呼会话及异步任务管理等能力。所有接口采用 ROA 签名风格，路径中统一携带业务空间标识 `workspaceId`，适用于在百炼平台上构建金融场景 Agent 应用的开发者。
 
 ## 接入准备
 
-### 服务接入点
-
-当前仅支持华北2（北京）地域，详见[服务接入点](../../raw/_short/api-dianjin-2024-06-28-endpoint-bdaa6c8d899dc0c1.md)：
-
-| 地域 | 公网地址 | VPC 地址 |
-|------|---------|----------|
-| cn-beijing | `dianjin.cn-beijing.aliyuncs.com` | `dianjin-vpc.cn-beijing.aliyuncs.com` |
-
-### 认证与授权
-
-- **AccessKey**：调用前需准备阿里云 AccessKey。建议使用 RAM 用户并按最小权限原则配置策略，避免主账号 AK 泄露风险。
-- **RAM 代码**：`dianjin`，授权粒度为操作级。每个 API 对应一个 Action（如 `dianjin:CreateLibrary`），资源类型均为"全部资源"。完整授权信息参见[授权信息](../../raw/_short/api-dianjin-2024-06-28-ram-302673c899672f09.md)。
-- **SDK**：官方提供 Java、Python、Go 等多语言 SDK，可从 [API 概览](../../raw/_short/api-dianjin-2024-06-28-overview-f10a51c692c81d9e.md) 页面下载。自签名对接复杂度较高（约 5 个工作日），建议优先使用 SDK。
-
 ### 前提条件
 
-所有接口均要求：
-1. 已开通阿里云百炼服务和通义点金服务。
-2. 已获取 `workspaceId`（业务空间标识，格式如 `llm-xxxxx`）。
+调用任何接口前需满足：
 
-## 核心接口一览
+- 已开通阿里云百炼服务和通义点金服务；
+- 已获取 `workspaceId`（业务空间 ID，形如 `llm-xxxxx`），作为几乎所有接口的路径参数；
+- 已准备 AccessKey。建议使用仅具备 API 访问权限的 RAM 用户，并按最小权限原则配置策略，避免直接使用主账号 AK。
 
-### 一、文档库管理
+详见 [API概览](../../raw/_short/api-dianjin-2024-06-28-overview-f10a51c692c81d9e.md)。
 
-文档库用于隔离文档和索引信息，建议按业务类别创建多个文档库。
+### 签名与 SDK
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| CreateLibrary | POST | `/{workspaceId}/api/library/create` | 创建文档库，支持自定义向量索引和文本索引 |
-| GetLibraryList | GET | `/{workspaceId}/api/library/list` | 分页获取文档库列表，支持关键词搜索 |
-| GetLibrary | GET | `/{workspaceId}/api/library/get` | 获取文档库详情（名称、描述、索引配置） |
-| UpdateLibrary | PUT | `/{workspaceId}/api/library/update` | 更新文档库名称、描述、索引配置 |
-| DeleteLibrary | DELETE | `/{workspaceId}/api/library/delete` | ⚠️ 删除文档库及其关联的所有文档 |
-| UploadDocument | POST | `/{workspaceId}/api/library/document/upload` | 上传文档，自动解析、分块、构建索引 |
-| GetDocumentList | GET | `/{workspaceId}/api/library/listDocument` | 分页获取文档列表，支持按状态过滤 |
-| GetFilterDocumentList | POST | `/{workspaceId}/api/library/filterDocument` | 按元信息条件过滤查询文档 |
-| UpdateDocument | POST | `/{workspaceId}/api/library/document/updateDocument` | 更新文档标题、元数据 |
-| DeleteDocument | POST | `/{workspaceId}/api/library/document/delete` | 删除文档（不可恢复，无法再召回） |
-| CreatePredefinedDocument | POST | `/{workspaceId}/api/library/document/createPredefinedDocument` | 手动构建文档块（预定义文档） |
-| GetDocumentChunkList | POST | `/{workspaceId}/api/library/getDocumentChunk` | 获取文档块列表 |
-| UpdateDocumentChunk | PUT | `/{workspaceId}/api/library/updateDocumentChunk` | 更新文档块文本内容 |
-| RecallDocument | POST | `/{workspaceId}/api/library/recallDocument` | 文档召回（语义检索 + 元信息过滤） |
-| RunLibraryChatGeneration | POST | `/{workspaceId}/api/run/library/chat/generation` | 基于文档库的 RAG 问答生成 |
-| GetParseResult | POST | `/{workspaceId}/api/library/document/getParseResult` | 查询文档解析状态与结果 |
-| ReIndex | PUT | `/{workspaceId}/api/library/document/reIndex` | 重建索引（重新解析、分块、建索引） |
-| GetDocumentUrl | GET | `/{workspaceId}/api/library/document/url` | 获取文档下载链接（有效期 1 小时） |
-| PreviewDocument | GET | `/{workspaceId}/api/library/document/preview` | 预览文档（返回下载链接、类型、标题） |
+产品标识为 `DianJin/2024-06-28`，OpenAPI 采用 **ROA** 签名风格。官方提供多语言预置 SDK，推荐直接下载 SDK 调用；自签名对接复杂度高（约需 5 个工作日），如有特殊需求建议先通过服务钉钉群（147535001692）获取指导。
 
-### 二、智能体与应用
+每个接口均可在 OpenAPI Explorer 中在线调试并自动生成 SDK 示例代码，地址格式为：
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| RunAgent | POST | `/{workspaceId}/api/bot/thread/run` | 运行智能体，支持流式/非流式 |
-| InvokePlugin | POST | `/{workspaceId}/api/plugin/invoke` | 调用插件并获取返回结果 |
-| GetAppConfig | GET | `/{workspaceId}/api/app/config` | 获取应用配置（embedding 类型等） |
-| GetHistoryListByBizType | GET | `/{workspaceId}/api/history/list` | 按业务类型获取对话历史 |
+```text
+https://api.aliyun.com/api/DianJin/2024-06-28/{ApiName}
+```
 
-### 三、实时会话
+### 服务接入点
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| CreateDialog | POST | `/{workspaceId}/api/virtualHuman/dialog/create` | 创建外呼会话 |
-| RealTimeDialog | POST | `/{workspaceId}/api/realtime/dialog/chat` | 实时会话（流式） |
-| RealtimeDialogAssist | POST | `/{workspaceId}/api/realtime/dialog/assist` | 实时会话辅助（非流式，返回意图/标签/SOP） |
-| EndToEndRealTimeDialog | WebSocket | `/{workspaceId}/ws/realtime/dialog` | 端到端语音实时对话（ASR + 意图识别 + TTS） |
-| GetDialogDetail | GET | `/{workspaceId}/api/virtualHuman/dialog/detail` | 获取会话详情 |
-| GetDialogLog | POST | `/{workspaceId}/api/dialog/log` | 获取对话日志及意图分析 |
-| RunDialogAnalysis | POST | `/{workspaceId}/api/virtualHuman/dialog/stream/analysis` | 流式获取会话分析结果 |
-| CreateDialogAnalysisTask | POST | `/{workspaceId}/api/virtualHuman/dialog/analysis/submit` | 创建会话分析任务 |
-| GetDialogAnalysisResult | POST | `/{workspaceId}/api/virtualHuman/dialog/analysis` | 批量获取会话分析结果 |
+目前仅提供华北2（北京）地域，参见 [服务接入点](../../raw/_short/api-dianjin-2024-06-28-endpoint-bdaa6c8d899dc0c1.md)：
 
-### 四、异步任务管理
+| 地域 | 地域 ID | 公网接入地址 | VPC 接入地址 |
+| --- | --- | --- | --- |
+| 华北2（北京） | cn-beijing | dianjin.cn-beijing.aliyuncs.com | dianjin-vpc.cn-beijing.aliyuncs.com |
 
-| 接口 | 方法 | 路径 | 说明 |
-|------|------|------|------|
-| CreateDocsSummaryTask | POST | `/{workspaceId}/api/task/summary/docs` | 创建多文档总结任务 |
-| GetTaskStatus | GET | `/{workspaceId}/api/task/status` | 查询任务状态 |
-| RebuildTask | POST | `/{workspaceId}/api/task/rebuild` | 重建已完成/失败的任务 |
-| EvictTask | POST | `/{workspaceId}/api/task/evict` | 取消正在排队或执行中的任务 |
+### RAM 授权
 
-## 关键参数说明
-
-### RunAgent 核心参数
+RAM 代码（RamCode）为 `dianjin`，授权粒度为**操作级**。所有已收录接口的资源类型均为「全部资源」（`*`），即暂不支持资源级授权，也不支持产品自定义条件关键字。策略示例：
 
 ```json
 {
-  "botId": "d6zxykawk9",       // 必填，智能体 ID
-  "userContent": "你是谁",      // 必填，用户输入
-  "modelId": "qwen-plus",      // 可选，为空时从智能体配置读取
-  "threadId": "4vlag5ken3",    // 可选，为空时新建会话
-  "stream": true               // 是否流式返回
+  "Version": "1",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["dianjin:RecallDocument", "dianjin:GetLibraryList"],
+      "Resource": "*"
+    }
+  ]
 }
 ```
 
-### UploadDocument 文件限制
+完整 Action 列表见 [授权信息](../../raw/_short/api-dianjin-2024-06-28-ram-302673c899672f09.md)。
 
-- 支持格式：`pdf`、`doc`、`docx`、`markdown`、`ppt`、`pptx`
-- 文件大小上限：**100 MB**
-- `data` 字段可传入 JSON 格式的元数据，用于召回时的筛选条件
+> **注意**：[授权信息](../../raw/_short/api-dianjin-2024-06-28-ram-302673c899672f09.md) 中说明访问级别取值为写入（Write）、读取（Read）、列出（List），但各接口详情页实际标注的是 `get` / `create` / `update` / `delete` / `none`。其中大量写操作（如 `UploadDocument`、`DeleteDocument`、`RunAgent`）被标为 `none`，编写策略时请以 Action 名称为准，不要依赖访问级别做批量筛选。
 
-### RecallDocument 召回参数
+## 接口分组总览
 
-- `filters`：元信息过滤条件
-- 可设置召回文档块数量（topK）
-- 支持文档块补全选项
+按 [API目录](../../raw/_short/api-dianjin-2024-06-28-dir-a0f55549fe1a0d87.md) 划分为三类：平台能力-文档库、平台能力-应用、其他。
 
-### RunLibraryChatGeneration 增强选项
+### 平台能力-文档库
+
+| API | 方法与路径 | 用途 |
+| --- | --- | --- |
+| CreateLibrary | `POST /{workspaceId}/api/library/create` | 创建文档库，隔离文档与索引 |
+| GetLibrary | `GET /{workspaceId}/api/library/get` | 查看文档库配置详情 |
+| GetLibraryList | `GET /{workspaceId}/api/library/list` | 分页/关键词查询文档库 |
+| UpdateLibrary | `PUT /{workspaceId}/api/library/update` | 更新名称、描述、索引配置 |
+| DeleteLibrary | `DELETE /{workspaceId}/api/library/delete` | 删除文档库及其全部文档 |
+| UploadDocument | `POST /{workspaceId}/api/library/document/upload` | 上传文档并解析、分块、建索引 |
+| CreatePredefinedDocument | `POST /{workspaceId}/api/library/document/createPredefinedDocument` | 自定义构建文档块 |
+| UpdateDocument | `POST /{workspaceId}/api/library/document/updateDocument` | 更新标题、元数据 |
+| DeleteDocument | `POST /{workspaceId}/api/library/document/delete` | 批量删除文档 |
+| GetDocumentList | `GET /{workspaceId}/api/library/listDocument` | 分页/按状态查询文档 |
+| GetFilterDocumentList | `POST /{workspaceId}/api/library/filterDocument` | 按元信息条件过滤文档 |
+| GetDocumentUrl | `GET /{workspaceId}/api/library/document/url` | 获取下载链接（有效期 1 小时） |
+| PreviewDocument | `GET /{workspaceId}/api/library/document/preview` | 预览文档（含链接、类型、标题） |
+| GetParseResult | `POST /{workspaceId}/api/library/document/getParseResult` | 查询解析状态与解析结果 |
+| ReIndex | `PUT /{workspaceId}/api/library/document/reIndex` | 重新解析、分块、建索引 |
+| GetDocumentChunkList | `POST /{workspaceId}/api/library/getDocumentChunk` | 获取文档块列表 |
+| UpdateDocumentChunk | `PUT /{workspaceId}/api/library/updateDocumentChunk` | 更新文档块文本 |
+| RecallDocument | `POST /{workspaceId}/api/library/recallDocument` | 文本召回文档块 |
+| RunLibraryChatGeneration | `POST /{workspaceId}/api/run/library/chat/generation` | 文档库 RAG 问答生成 |
+| GetHistoryListByBizType | `GET /{workspaceId}/api/history/list` | 按业务类型查对话历史 |
+| InvokePlugin | `POST /{workspaceId}/api/plugin/invoke` | 调用插件 |
+| GetAppConfig | `GET /{workspaceId}/api/app/config` | 获取 app 配置（含 embedding 类型列表） |
+
+### 平台能力-应用
+
+| API | 方法与路径 | 用途 |
+| --- | --- | --- |
+| RunAgent | `POST /{workspaceId}/api/bot/thread/run` | 运行智能体，支持流式/非流式 |
+| CreateDialog | `POST /{workspaceId}/api/virtualHuman/dialog/create` | 创建外呼会话 |
+| RealTimeDialog | `POST /{workspaceId}/api/realtime/dialog/chat` | 实时会话 |
+| RealtimeDialogAssist | `POST /{workspaceId}/api/realtime/dialog/assist` | 实时会话辅助（多意图/标签/SOP） |
+| EndToEndRealTimeDialog | `GET /{workspaceId}/ws/realtime/dialog` | WebSocket 端到端语音对话 |
+| GetDialogDetail | `GET /{workspaceId}/api/virtualHuman/dialog/detail` | 会话详情 |
+| GetDialogLog | `POST /{workspaceId}/api/dialog/log` | 对话记录与意图分析 |
+| RunDialogAnalysis | `POST /{workspaceId}/api/virtualHuman/dialog/stream/analysis` | 流式获取会话分析结果 |
+| CreateDialogAnalysisTask | `POST /{workspaceId}/api/virtualHuman/dialog/analysis/submit` | 提交离线会话分析任务 |
+| GetDialogAnalysisResult | `POST /{workspaceId}/api/virtualHuman/dialog/analysis` | 批量获取会话分析结果 |
+| CreateDocsSummaryTask | `POST /{workspaceId}/api/task/summary/docs` | 多文档总结任务 |
+| GetTaskStatus | `GET /{workspaceId}/api/task/status` | 查询任务状态 |
+| RebuildTask | `POST /{workspaceId}/api/task/rebuild` | 重建任务 |
+| EvictTask | `POST /{workspaceId}/api/task/evict` | 取消任务 |
+
+## 关键参数说明
+
+### 文档库与索引
+
+[CreateLibrary - 创建文档库](../../raw/_short/api-dianjin-2024-06-28-createlibrary-fe96c03f278c21a9.md) 用于隔离文档信息与索引信息，支持自定义向量索引和文本索引格式。若业务需要按类别做自然语言检索，建议创建多个文档库分别承载不同类型数据，而不是把所有文档塞进同一个库。可先调用 `GetAppConfig` 获取可用的 `embeddingTypeList` 再决定索引配置。
+
+### 文档上传
+
+[UploadDocument - 上传文档](../../raw/_short/api-dianjin-2024-06-28-uploaddocument-748599774e1f9b34.md) 会触发解析、分块、构建索引的完整流程，属于计费操作。
+
+- `fileName`（必填）：完整文件名含后缀，支持 `pdf`、`doc`、`docx`、`markdown`、`ppt`、`pptx`；
+- 文件大小限制 **100 MB**；
+- `data`：文件元数据（JSON 字符串），可在召回时作为筛选条件，例如 `{"category": "报告"}`。
+
+上传后可用 `GetParseResult` 轮询解析状态；该接口的 `useUrlResult=true` 时解析结果放在 `resultUrl` 中、`result` 为空，适合大文档场景。
+
+### 召回与 RAG 问答
+
+[RecallDocument - 文档召回](../../raw/_short/api-dianjin-2024-06-28-recalldocument-fad6fb7e42441a58.md) 根据文本从文档库召回文档块，可设置召回数量（topK）、按元信息 `filters` 过滤，并选择是否对文档块做上下文补全。
+
+若需要「检索 + 总结」一体化输出，使用 `RunLibraryChatGeneration`，主要开关：
 
 | 参数 | 类型 | 说明 |
-|------|------|------|
-| `enableFollowUp` | boolean | 开启多轮增强 |
-| `enableMultiQuery` | boolean | 开启 query 拆分 |
-| `docIdList` | array | 限定召回的文档范围 |
+| --- | --- | --- |
+| docIdList | array\<string\> | 限定参与问答的文档范围 |
+| enableFollowUp | boolean | 多轮增强，默认 false |
+| enableMultiQuery | boolean | query 拆分，默认 false |
 
-### EndToEndRealTimeDialog 语音模型
+对话历史通过 `GetHistoryListByBizType` 查询，`bizType` 目前支持 `LlmChat`（模型问答）与 `LibraryChat`（文档库问答）；当 `bizType=LibraryChat` 时，`bizId` 传文档库 ID。
 
-| 参数 | 默认值 | 可选值 |
-|------|--------|--------|
-| `asrModelId` | nls-base | paraformer-realtime-v2、paraformer-realtime-8k-v2 |
-| `ttsModelId` | nls-base | cosyvoice-v2 |
+### 智能体运行
 
-### GetTaskStatus 返回值枚举
+[RunAgent - 运行智能体](../../raw/_short/api-dianjin-2024-06-28-runagent-291ba01f8150decb.md) 是构建 Agent 应用的核心入口：
 
-| 状态值 | 含义 |
-|--------|------|
-| `pending` | 排队中 |
-| `running` | 运行中 |
-| `success` | 成功 |
-| `error` | 失败 |
-| `evict` | 被取消 |
-| `invalid` | 参数/依赖资源不可用 |
+| 参数 | 必填 | 说明 |
+| --- | --- | --- |
+| botId | 是 | 智能体 ID |
+| userContent | 是 | 用户输入 |
+| threadId | 否 | 会话 ID，为空时新建会话 |
+| modelId | 否 | 模型 ID（如 `qwen-plus`），为空时读取智能体配置中的模型 |
+| stream | 否 | 是否流式返回 |
 
-### GetDialogAnalysisResult 批量限制
+典型用法：首轮不传 `threadId`，从响应中取出会话 ID，后续轮次带上同一 `threadId` 维持上下文。
 
-- `useUrl=true`（默认）：返回 OSS 链接（有效期 1 小时），最多支持 **1000** 个会话
-- `useUrl=false`：直接返回分析结果，最多支持 **10** 个会话
+### 实时语音与外呼会话
 
-## 使用方式
+- [EndToEndRealTimeDialog - 语音实时对话](../../raw/_short/api-dianjin-2024-06-28-endtoendrealtimedialog-789616a9d974ef61.md) 走 **WebSocket** 协议（`GET /{workspaceId}/ws/realtime/dialog`），一次连接完成语音转写、意图识别、话术语音合成。`asrModelId` 默认 `nls-base`，可选 `paraformer-realtime-v2`、`paraformer-realtime-8k-v2`；`ttsModelId` 默认 `nls-base`，支持 `cosyvoice-v2`。
+- 文本侧外呼链路为：`CreateDialog`（传 `playCode` 剧本编码、`channel` 渠道、`requestId`，可选 `qaLibraryList`、`enableLibrary`、`selfDirected`）→ `RealTimeDialog` 或 `RealtimeDialogAssist`。
+- `RealTimeDialog` 的 `bizType` 默认 `mixIntentChat`，可通过 `analysis`、`recommend` 控制分析与意图推荐，`metaData` 用于封装提示词变量。
+- `RealtimeDialogAssist` 可返回多个意图、标签和 SOP 流程，但**不支持流式返回**，与 `RealTimeDialog` 定位不同，坐席辅助类场景应选前者。
 
-### SDK 调用（推荐）
+### 异步任务
 
-1. 下载对应语言的 [DianJin SDK](https://api.aliyun.com/api-tools/sdk/DianJin?version=2024-06-28)。
-2. 配置 AccessKey 和 Endpoint（`dianjin.cn-beijing.aliyuncs.com`）。
-3. 构造请求对象，设置 `workspaceId` 和业务参数，调用对应方法。
+`CreateDialogAnalysisTask`、`CreateDocsSummaryTask` 等提交后返回 `taskId`，随后用 `GetTaskStatus` 轮询。状态枚举：
 
-### OpenAPI Explorer 调试
+| 状态 | 含义 |
+| --- | --- |
+| pending | 排队中 |
+| running | 运行中 |
+| success | 成功 |
+| error | 失败 |
+| evict | 被取消 |
+| invalid | 参数或依赖资源状态不可用 |
 
-每个接口均可在 OpenAPI Explorer 中直接运行，免去签名计算。例如：
-- [RunAgent 调试](https://api.aliyun.com/api/DianJin/2024-06-28/RunAgent)
-- [CreateLibrary 调试](https://api.aliyun.com/api/DianJin/2024-06-28/CreateLibrary)
+`RebuildTask` 支持批量传 `taskIds`，但**队列中或执行中的任务不可重建**，需先等待终态或调用 `EvictTask` 取消。
 
-运行成功后可自动生成 SDK 代码示例。
+`GetDialogAnalysisResult` 的容量随 `useUrl` 变化：
 
-### 典型工作流
+- `useUrl=true`（默认）：返回 OSS 链接，有效期 1 小时，最多 1000 个会话，超出只返回前 1000 个；
+- `useUrl=false`：直接返回分析结果，最多 10 个会话，超出只返回前 10 个。
 
+`sessionIds` 与 `startTime`/`endTime` 二者不可同时为空；`sessionIds` 非空时按 ID 查询，时间范围被忽略。
+
+## 通用返回结构
+
+多数接口返回统一包装体：
+
+```json
+{
+  "success": true,
+  "errCode": "0",
+  "message": "ok",
+  "requestId": "44BD277A-87F9-5310-8D63-3E6645F1DA85",
+  "time": "2024-04-24 11:54:34",
+  "cost": 0,
+  "dataType": null,
+  "data": {}
+}
 ```
-1. CreateLibrary → 创建文档库
-2. UploadDocument → 上传文档（自动解析建索引）
-3. GetParseResult → 轮询解析状态
-4. RecallDocument / RunLibraryChatGeneration → 检索或问答
-5. RunAgent → 运行智能体进行多轮对话
-```
+
+`data` 为业务数据，列表类接口在 `data` 中包含 `currentPage`、`pageSize`、`records` 等分页字段。建议以 `success` 与 `errCode` 判定结果，出错时保留 `requestId` 便于排查。
+
+> **注意**：`errCode` 在参数表中声明为 `string`（示例 `"0"`），但部分接口（如 EvictTask）的返回示例里写作数字 `0`；`data` 也存在声明 `string` 而示例为数字的情况。反序列化时请做宽松处理，不要强绑定类型。
 
 ## 限制与注意事项
 
-> **注意**：`DeleteLibrary` 会级联删除文档库内所有文档及索引，操作不可逆。生产环境务必做好确认逻辑。
-
-> **注意**：`RebuildTask` 仅对已完成或已失败的任务生效，队列中（pending）或执行中（running）的任务不可重建，需先调用 `EvictTask` 取消。
-
-- **计费提醒**：`UploadDocument`、`CreatePredefinedDocument`、`ReIndex`、`RunAgent`、`RunDialogAnalysis`、`CreateDialogAnalysisTask`、`CreateDocsSummaryTask` 等接口涉及计费，调用前请确认已了解通义点金的收费方式。
-- **下载链接时效**：`GetDocumentUrl` 和 `GetDialogAnalysisResult`（useUrl=true）返回的链接有效期均为 **1 小时**，过期需重新获取。
-- **地域限制**：当前仅支持 `cn-beijing`，无其他地域接入点。
-- **RealtimeDialogAssist 与 RealTimeDialog 的区别**：前者返回多个意图、标签和 SOP 流程但**不支持流式**；后者支持流式返回。两者均需先通过 `CreateDialog` 创建会话。
-- **自签名对接**：ROA 签名机制较复杂，官方建议通过钉钉群（147535001692）获取专家指导，预计耗时约 5 个工作日。
+1. **地域限制**：当前仅有 cn-beijing 接入点，跨地域部署需评估公网/VPC 网络延迟。
+2. **计费接口**：`UploadDocument`、`UpdateDocumentChunk`、`CreatePredefinedDocument`、`ReIndex`、`RunAgent`、`RunDialogAnalysis`、`RealTimeDialog`、`RealtimeDialogAssist`、`CreateDialogAnalysisTask`、`RebuildTask`、`CreateDocsSummaryTask` 等在文档中明确提示需先了解通义点金的收费方式与价格，批量调用前务必确认配额与成本。
+3. **破坏性操作**：`DeleteLibrary` 会连带删除库内所有文档；`DeleteDocument` 删除后原始文档不可查看、也无法再被召回。生产环境建议加二次确认与软删除层。
+4. **链接时效**：`GetDocumentUrl`、`PreviewDocument` 返回的下载链接以及 `GetDialogAnalysisResult`（`useUrl=true`）的 OSS 链接均为 **1 小时**有效，不要持久化缓存。
+5. **分页与截断**：列表接口普遍使用 `page` / `pageSize`；`GetDialogAnalysisResult` 存在静默截断（1000 / 10 条上限），大批量分析需自行
 
 ## 来源文档
 

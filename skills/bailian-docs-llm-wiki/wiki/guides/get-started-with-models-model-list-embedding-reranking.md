@@ -1,85 +1,125 @@
 # get started with models model list embedding reranking
 
-百炼平台提供文本向量（Embedding）、多模态向量和重排序（Rerank）三类模型，用于语义检索、RAG、聚类、分类和跨模态搜索等场景。所有模型的推理服务均由阿里云百炼提供，按输入 token 计费。完整模型清单见 [向量与重排序](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-embedding-reranking.md)。
+百炼平台提供文本向量（Embedding）、多模态向量和重排序（Rerank）三类模型，覆盖语义检索、RAG、跨模态搜索等场景。本页汇总各模型的上下文限制、价格、限流及关键差异，帮助开发者快速选型和接入。
 
-## 支持的模型
+## 模型总览
 
-### 文本向量模型
+根据 [向量与重排序](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-embedding-reranking.md) 目录，当前可用模型分为以下几类：
 
-| 模型 | 底座 | 最大输入长度 | 自定义维度 | 特点 |
-| --- | --- | --- | --- | --- |
-| qwen3.7-text-embedding | Qwen3.7 | 131072 | 256~2560 | 最新旗舰版，MTEB 多语言/中英/Code 检索较 v4 提升约 20% |
-| qwen3.7-text-embedding-flash | Qwen3.7 | 131072 | 256/512/768/1024（默认 1024） | 轻量版，覆盖 201 种语言，支持 Sparse Embedding，成本敏感场景首选 |
-| text-embedding-v4 | Qwen3 | — | 64~2048 | 较 v3 在 MTEB 评测提升 15%~40% |
-| text-embedding-v3 / v2 / v1 | LLM 底座 | — | — | 早期版本，多语言通用向量 |
-| text-embedding-async-v2 / v1 | — | — | — | 异步批处理接口，提交大批量请求后从结果文件下载 |
+### 文本 Embedding 模型
 
-选型建议：新项目优先使用 [qwen3.7-text-embedding](../../raw/_short/qwen3-7-text-embedding-478295fca1ec4866.md)；对吞吐和成本敏感、且效果要求接近 v4 的场景使用 [qwen3.7-text-embedding-flash](../../raw/_short/qwen3-7-text-embedding-flash-b9536e88f34b801c.md)（价格仅为旗舰版的 1/4）。
+| 模型 | 底座 | 最大输入长度 | 自定义维度 | 文本价格（元/百万tokens） | Batch File 价格 |
+|------|------|-------------|-----------|--------------------------|----------------|
+| qwen3.7-text-embedding | Qwen3.7 | 131,072 | 256~2560 | 0.5 | 0.25 |
+| qwen3.7-text-embedding-flash | Qwen3.7 | 131,072 | 256/512/768/1024（默认1024） | 0.125 | — |
+| text-embedding-v4 | Qwen3 | 未公开 | 64~2048 | 0.5 | 0.25 |
+| text-embedding-v3 | LLM | 未公开 | — | 0.5 | 0.25 |
+| text-embedding-v2 | LLM | 未公开 | — | 0.7 | 0.35 |
+| text-embedding-v1 | LLM | 未公开 | — | 0.7 | 0.35 |
 
-### 多模态向量模型
+> **注意**：text-embedding-v1/v2/v3/v4 的原始文档中"最大输入长度"字段均标注为"—"（未公开），而 qwen3.7 系列明确标注为 131,072 tokens。实际使用时请以 API 返回或控制台说明为准。
 
-均支持文本、图片、视频的单模态或混合模态输入，输出统一表征向量，适用于以图搜图、文搜图、视频检索、图像聚类和打标。
+### 异步批处理 Embedding 模型
 
-| 模型 | 底座 | 最大输入长度 | 说明 |
-| --- | --- | --- | --- |
-| qwen3-vl-embedding | Qwen3-VL | 32000 | 最新多模态向量模型 |
-| qwen2.5-vl-embedding | Qwen2.5-VL | — | 上一代 VL 底座版本 |
-| tongyi-embedding-vision-plus | LLM 底座 | — | 视觉为中心，电商/安防/图库/自驾等领域优化 |
-| tongyi-embedding-vision-flash | LLM 底座 | — | plus 的轻量化版本，视觉向量化性价比最高 |
-| multimodal-embedding-v1 | 预训练多模态大模型 | 512 | 早期版本，输入长度受限 |
+| 模型 | 文本价格（元/百万tokens） | RPM |
+|------|--------------------------|-----|
+| text-embedding-async-v2 | 0.7 | 60 |
+| text-embedding-async-v1 | 0.7 | 60 |
 
-`tongyi-embedding-vision-plus` 和 `tongyi-embedding-vision-flash` 均提供 `2026-03-06` 快照版本，基于 Qwen3 底座升级，新增多分辨率模式、多向量维度、多语言和融合向量能力，且限流额度显著高于主版本（RPM 1200 vs 600，TPM 9,600,000 vs 200,000），详见 [tongyi-embedding-vision-plus](../../raw/_short/tongyi-embedding-vision-plus-77cd06813a410ad9.md)。
+这两个模型通过文件提交大批量请求，计算完成后下载结果文件，适合离线大规模向量化任务。详见 [text-embedding-async-v2](../../raw/_short/text-embedding-async-v2-e7d4a811ef90be52.md)。
 
-### 重排序模型
+### 多模态 Embedding 模型
 
-对 Query 与候选文档做相关性二次排序，通常接在向量召回之后提升检索精度。
+| 模型 | 支持模态 | 最大输入长度 | 图片价格 | 文本价格 |
+|------|---------|-------------|---------|---------|
+| qwen3-vl-embedding | 文本/图片/视频 | 32,000 | 1.8 | 0.7 |
+| qwen2.5-vl-embedding | 文本/图片/视频 | 未公开 | 1.8 | 0.7 |
+| tongyi-embedding-vision-plus | 文本/图片/视频 | 未公开 | 0.5 | 0.5 |
+| tongyi-embedding-vision-flash | 文本/图片/视频 | 未公开 | 0.15 | 0.15 |
+| multimodal-embedding-v1 | 文本/图片/视频 | 512 | 0.9 | 0.7 |
 
-| 模型 | 模态 | 最大输入长度 | 说明 |
-| --- | --- | --- | --- |
-| qwen3.7-text-rerank | 文本 | 32768 | 最新版，websearch 评测较 qwen3-rerank 相对提升约 35%，强化代码检索、指令遵循、Agentic/Memory 检索 |
-| qwen3-rerank | 文本 | 30000 | 支持 100+ 语种，效果对齐开源 Qwen3-Rerank 系列 |
-| gte-rerank-v2 | 文本 | 30000 | 通义实验室多语言排序模型 |
-| qwen3-vl-rerank | 文本/图片/视频 | 120000 | 跨模态重排，配合多模态向量模型使用 |
+> **注意**：multimodal-embedding-v1 的最大输入长度仅 512 tokens，远低于其他多模态模型，属于早期版本。新项目建议优先使用 qwen3-vl-embedding 或 tongyi-embedding-vision 系列。
 
-## 关键参数与价格
+tongyi-embedding-vision-plus 和 flash 均有 `2026-03-06` 快照版本，基于 Qwen3 底座升级，新增多分辨率模式、多向量维度、融合向量等能力，且快照版本的限流更高（RPM 1200，TPM 9,600,000）。
 
-以下均为华北2（北京）地域原价，单位：元/百万 tokens。活动优惠请查看百炼控制台。
+### Rerank 模型
 
-| 模型 | 文本输入 | 图片输入 | Batch File | RPM | TPM |
-| --- | --- | --- | --- | --- | --- |
-| qwen3.7-text-embedding | 0.5 | — | 0.25 | 24000 | 1,000,000 |
-| qwen3.7-text-embedding-flash | 0.125 | — | — | 24000 | 1,000,000 |
-| text-embedding-v4 / v3 | 0.5 | — | 0.25 | 1800 | 1,200,000 |
-| text-embedding-v2 / v1 | 0.7 | — | 0.35 | 1800 | 1,200,000 |
-| text-embedding-async-v2 / v1 | 0.7 | — | — | 60 | — |
-| qwen3-vl-embedding | 0.7 | 1.8 | — | 2400 | 1,200,000 |
-| qwen2.5-vl-embedding | 0.7 | 1.8 | — | 1200 | 600,000 |
-| tongyi-embedding-vision-plus | 0.5 | 0.5 | — | 600 | 200,000 |
-| tongyi-embedding-vision-flash | 0.15 | 0.15 | — | 600 | 200,000 |
-| multimodal-embedding-v1 | 0.7 | 0.9 | — | 120 | 1,000,000 |
-| qwen3.7-text-rerank | 0.5 | — | — | 3000 | 9,000,000 |
-| qwen3-rerank | 0.5 | — | — | 5400 | 5,000,000,000 |
-| gte-rerank-v2 | 0.8 | — | — | 5040 | 4,980,000,000 |
-| qwen3-vl-rerank | 0.5 | 0.5 | — | 600 | 9,000,000 |
+| 模型 | 类型 | 最大输入长度 | 文本价格 | 图片价格 |
+|------|------|-------------|---------|---------|
+| qwen3.7-text-rerank | 纯文本 | 32,768 | 0.5 | — |
+| qwen3-rerank | 纯文本 | 30,000 | 0.5 | — |
+| gte-rerank-v2 | 纯文本 | 30,000 | 0.8 | — |
+| qwen3-vl-rerank | 多模态 | 120,000 | 0.5 | 0.5 |
 
-> **注意**：qwen3-rerank 与 gte-rerank-v2 文档中标注的 TPM（约 50 亿/分钟）与其他 rerank 模型（百万级）相差三个数量级，疑似原始文档数据异常，实际配额请以控制台为准。
+## 关键参数与选型建议
+
+### 向量维度
+
+- **qwen3.7-text-embedding**：支持 256~2560 维连续自定义，灵活度最高。据 [qwen3.7-text-embedding](../../raw/_short/qwen3-7-text-embedding-478295fca1ec4866.md) 描述，相较 v4 在 MTEB 多语言、中英、Code 检索评测上效果提升约 20%。
+- **qwen3.7-text-embedding-flash**：仅支持 256/512/768/1024 四档，默认 1024 维。价格仅为标准版的 1/4（0.125 vs 0.5），适合成本敏感场景。
+- **text-embedding-v4**：支持 64~2048 维自定义。
+
+### 多语言能力
+
+- qwen3.7-text-embedding-flash 覆盖 201 种语言（v4 为 100 种）。
+- qwen3-rerank 支持 100+ 语种。
+- qwen3.7-text-rerank 在 websearch 评测上相对 qwen3-rerank 提升约 35%，详见 [qwen3.7-text-rerank](../../raw/_short/qwen3-7-text-rerank-932a730d5c14c17d.md)。
+
+### Sparse Embedding
+
+qwen3.7-text-embedding-flash 明确支持 Sparse Embedding 输出，适合混合检索（稠密+稀疏）场景。其他模型文档中未提及此能力。
+
+## 限流对比（华北2-北京）
+
+| 模型 | RPM | TPM |
+|------|-----|-----|
+| qwen3.7-text-embedding | 24,000 | 1,000,000 |
+| qwen3.7-text-embedding-flash | 24,000 | 1,000,000 |
+| text-embedding-v4 / v3 | 1,800 | 1,200,000 |
+| text-embedding-v2 / v1 | 1,800 | 1,200,000 |
+| qwen3-vl-embedding | 2,400 | 1,200,000 |
+| qwen2.5-vl-embedding | 1,200 | 600,000 |
+| tongyi-embedding-vision-plus/flash | 600 | 200,000 |
+| multimodal-embedding-v1 | 120 | 1,000,000 |
+| qwen3.7-text-rerank | 3,000 | 9,000,000 |
+| qwen3-rerank | 5,400 | 5,000,000,000 |
+| gte-rerank-v2 | 5,040 | 4,980,000,000 |
+| qwen3-vl-rerank | 600 | 9,000,000 |
+| text-embedding-async-v1/v2 | 60 | — |
+
+> **注意**：qwen3-rerank 和 gte-rerank-v2 的 TPM 值高达数十亿级别，与其他模型差异极大，可能反映了不同的计量口径或共享配额池策略，接入前建议在控制台确认实际可用额度。
+
+## 地域部署与价格差异
+
+部分模型在新加坡（国际）区域有独立部署，价格略高于北京：
+
+| 模型 | 北京文本价格 | 新加坡文本价格 |
+|------|------------|--------------|
+| qwen3.7-text-embedding | 0.5 | 0.525 |
+| text-embedding-v4 / v3 | 0.5 | 0.514 |
+| qwen3-rerank | 0.5 | 0.749 |
+| tongyi-embedding-vision-plus | 0.5 | 0.6 |
+| tongyi-embedding-vision-flash | 0.15 | 文本 0.6 / 图片 0.2 |
+
+> **注意**：tongyi-embedding-vision-flash 新加坡区域的文本价格（0.6）远高于北京（0.15），且与图片价格（0.2）不一致，这与北京区域文本/图片同价的模式不同，使用时需留意计费差异。
+
+新加坡区域的限流也普遍低于北京，例如 qwen3.7-text-embedding 新加坡 RPM 仅 2,000（北京 24,000）。text-embedding-v4 还在中国香港区域有部署。
 
 ## 使用方式
 
-- **同步调用**：文本和多模态向量模型、rerank 模型均通过百炼 API 同步调用，输入文本/图片/视频，返回向量或相关性排序结果。
-- **批量推理（Batch File）**：qwen3.7-text-embedding、text-embedding-v4/v3/v2/v1 支持批量推理，价格为实时调用的 50%（如 v4 为 0.25 元/百万 tokens），适合离线大规模向量化。
-- **异步批处理接口**：[text-embedding-async-v2](../../raw/_short/text-embedding-async-v2-e7d4a811ef90be52.md) 和 async-v1 一次性提交大批量文本，计算完成后从结果文件下载解析，RPM 仅 60，注意提交频率。
-- **典型 RAG 流水线**：向量模型召回 → rerank 模型精排。文本场景推荐 qwen3.7-text-embedding + [qwen3.7-text-rerank](../../raw/_short/qwen3-7-text-rerank-932a730d5c14c17d.md)；跨模态场景推荐 qwen3-vl-embedding + qwen3-vl-rerank。
+所有模型的推理服务供应商均为阿里云百炼，通过百炼 API 统一调用：
+
+1. **同步调用**：适用于实时检索场景，直接发送文本/图片获取向量或排序分数。
+2. **Batch File 批量推理**：qwen3.7-text-embedding、text-embedding-v3/v4 等支持批量文件输入，价格为同步调用的 50%。qwen3.7-text-embedding 在北京区域支持批量推理，新加坡不支持。
+3. **异步批处理**：text-embedding-async-v1/v2 通过提交文件 → 等待计算 → 下载结果的流程处理大规模数据，RPM 限制为 60。
 
 ## 限制和注意事项
 
-- **地域差异**：多数模型仅部署在华北2（北京）。qwen3.7-text-embedding、text-embedding-v4/v3、qwen3-rerank、tongyi-embedding-vision 系列另在新加坡（国际）可用，价格略高（如 qwen3.7-text-embedding 新加坡 0.525 元/百万 tokens）；text-embedding-v4 还支持中国香港地域。
-- **批量推理地域限制**：qwen3.7-text-embedding 的批量推理仅北京支持，新加坡不支持，且新加坡 RPM 降至 2000。
-- **上下文长度**：部分模型（text-embedding-v1~v4、qwen2.5-vl-embedding、tongyi-embedding-vision 系列等）文档未标注最大输入长度，长文本场景建议选用明确支持 128K 的 qwen3.7 系列。multimodal-embedding-v1 最大输入仅 512，不适合长文本。
-- **自定义维度**：仅 qwen3.7-text-embedding（256~2560）、qwen3.7-text-embedding-flash（256/512/768/1024）、text-embedding-v4（64~2048）支持自定义向量维度，其余模型维度固定。
-- **快照版本**：需要功能确定性时可锁定 `tongyi-embedding-vision-*-2026-03-06` 快照版本，其能力和限流与主版本不同。
-
-> **注意**：tongyi-embedding-vision-flash 新加坡地域的图片输入（0.2）与文本输入（0.6）价格不一致，而北京地域两者均为 0.15，接入国际站时请按模态分别核算成本。
+- **上下文截断**：超出最大输入长度的文本会被截断，请确保分块策略与模型限制匹配。qwen3.7 系列支持 128K 长文本，multimodal-embedding-v1 仅支持 512 tokens。
+- **Rerank 无文本输出**：所有 Rerank 模型的"最大输出长度"为 0，它们只返回相关性分数，不生成文本。
+- **版本迭代**：text-embedding-v1/v2 为早期版本，价格和性能均不如 v3/v4 及 qwen3.7 系列，新项目不建议使用。
+- **快照版本锁定**：tongyi-embedding-vision 系列的 `2026-03-06` 快照版本可用于锁定模型行为，避免主线版本更新带来的效果波动。
+- **价格以控制台为准**：以上价格均为原价，实际可能存在限时优惠，请前往百炼控制台确认。
 
 ## 来源文档
 

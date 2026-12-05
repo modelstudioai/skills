@@ -1,148 +1,179 @@
 # agent development web search agent
 
-千问联网检索 Agent 是百炼应用广场提供的官方应用，可实时检索全网信息、筛选权威来源并提炼要点，支持引用追溯、多轮追问与多模态图像理解问答。开发者在控制台完成应用配置与发布后，通过 DashScope HTTP 接口以 `agent_id` + `agent_version` 调用，适用于需要时效性信息的问答场景。
+千问联网检索 Agent 是百炼平台提供的官方应用，可实时检索全网信息并自动生成带引用来源的回答。它支持文本问答、图文并茂输出、多模态图片理解、本地生活 POI 检索等能力，通过 DashScope HTTP API 以流式方式对外提供服务。开发者可在控制台完成应用配置后，通过 API 集成到自己的业务系统中。
 
-## 能力概览
+## 核心能力与功能
 
-根据 [千问联网检索Agent产品简介](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent/web-search-agent-guide.md)，核心能力包括：
+根据 [千问联网检索Agent产品简介](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent/web-search-agent-guide.md)，该 Agent 提供以下主要能力：
 
-- **联网检索**：智能改写 query、垂域工具自动锁定检索源、时间区间定向检索、指定网站范围（最多 100 个域名，优先命中后回落全域）
-- **多模态输出**：图文并茂（正文穿插图片）、相关视频、百度百科词条下划线
-- **本地生活**：基于位置信息的周边 POI 检索（酒店、餐饮、公共设施），可叠加图文并茂展示带图卡片
-- **图片理解输入**：单次最多上传 10 张图片，单张 ≤ 4MB，支持 JPG/JPEG、PNG、WebP、BMP、JPE
-- **交互增强**：引用角标（样式可配）、1–3 个推荐追问、网页深度阅读
+- **联网检索**：实时搜索全网多维多源信息，自动筛选权威来源并提炼要点
+- **引用追溯**：在生成内容中自动添加数字角标，标注信息来源
+- **图文并茂**：在回答中穿插上下文关联图片
+- **百科词条**：自动解析语义结构并优选百度百科代表性词条
+- **相关视频**：附加与上下文相关的视频素材
+- **追问推荐**：生成 1-3 个相关问题提示，支持多轮对话
+- **本地生活**：基于位置的周边酒店、餐饮及公共设施精准检索（POI 卡片）
+- **多模态图片理解**：支持输入图片进行理解及检索（图搜图、文搜图）
 
-内置工具及对应的 step 标识（详见 [生成对话](../../raw/_short/web-search-agent-api-chat-adceeb947019e2c4.md)）：
+### 内置工具列表
 
-| step 消息 | 工具 |
-| --- | --- |
-| `tool_calling_search` | 联网搜索 |
-| `tool_calling_visit` | 网页阅读 |
-| `tool_calling_video_search` | 视频搜索 |
-| `tool_calling_lemma_search` | 百度词条 |
-| `tool_calling_query_suggesting` | 追问 |
-| `tool_calling_image_search` / `tool_calling_image_to_image_search` | 文搜图 / 图搜图（多模态） |
-| `tool_calling_poi_search` / `tool_calling_around_search` | 关键字搜索 / 周边搜索（本地生活） |
-
-## 使用方式
-
-### 1. 开通与发布
-
-1. 在百炼控制台「应用广场」进入千问联网检索 Agent 详情页，点击**前往开通**。
-2. 在「我的应用」新增应用，完成基础信息、检索配置、策略配置、生成配置。
-3. 页面测试通过后点击**发布**，获取 `agent_id` 与 `agent_version` 用于 API 调用。
-
-### 2. 服务接入点与鉴权
-
-按 [服务接入点](../../raw/_short/service-access-point-d0d1e9dc9580f93c.md)，当前仅支持华北2（北京）：
-
-```
-https://dashscope.aliyuncs.com/api/v2/apps/web-search-agent
-```
-
-请求头使用 `Authorization: Bearer <DASHSCOPE_API_KEY>`。
-
-> **注意**：[API概览](../../raw/_short/web-search-agent-api-overview-4402c32ee9e36409.md) 中提到"邀测期间，仅百炼**默认业务空间**所属的 API Key 有调用权限"，而产品简介已给出正式计费时间（2026 年 7 月 3 日起收费）。两处描述可能对应不同阶段，若使用非默认业务空间的 API Key 报权限错误，请先切换到默认业务空间的 Key 验证。
-
-### 3. 生成对话
-
-```http
-POST /web-search-agent/chat/completions HTTP/1.1
-```
-
-关键约束：**`stream` 必须为 `true`**，当前版本仅支持流式响应，传 `false` 或不传会直接失败。请求中提供的动态参数会**覆盖**控制台应用配置中的对应值。
-
-最小请求结构：
-
-```json
-{
-  "stream": true,
-  "input": {
-    "messages": [
-      {"role": "user", "content": "今天杭州天气如何"}
-    ]
-  },
-  "parameters": {
-    "agent_options": {
-      "agent_id": "aid-xxx",
-      "agent_version": "xxx"
-    }
-  }
-}
-```
-
-### 4. 多模态文件操作
-
-图片建议提前上传至 OSS 以获得更流畅的问答体验。按 [多模态文件操作](../../raw/_short/web-search-agent-api-chat-multimodal-file-2e8dc72577de1b26.md)，流程为四步：
-
-1. `POST /file/upload/apply` — 传入 `session_id` 和文件列表（`file_name`、`file_size`、`content_type`），获取预签名 `upload_url`（默认 1 小时过期）和 `file_id`
-2. `PUT ${upload_url}` — 直接上传本地文件，需带正确的 `Content-Type`
-3. `POST /file/upload/callback` — 确认上传结果（成功返回 `SUCCESS`）
-4. `POST /file/info/get` — 获取 `preview_url`，在对话中引用该图片 URL
-
-另有 `POST /file/delete` 用于清理已上传文件。所有文件接口均需携带 `parameters.agent_options.agent_id`。
+| 工具 step 标识 | 工具名称 | 类别 |
+|---|---|---|
+| `tool_calling_search` | 联网搜索 | 文本问答 |
+| `tool_calling_visit` | 网页阅读 | 文本问答 |
+| `tool_calling_video_search` | 视频搜索 | 文本问答 |
+| `tool_calling_lemma_search` | 百度词条 | 文本问答 |
+| `tool_calling_query_suggesting` | 追问 | 文本问答 |
+| `tool_calling_image_search` | 文搜图 | 多模态 |
+| `tool_calling_image_to_image_search` | 图搜图 | 多模态 |
+| `tool_calling_poi_search` | 关键字搜索 | 本地生活 |
+| `tool_calling_around_search` | 周边搜索 | 本地生活 |
 
 ## 关键参数
 
-均位于 `parameters.agent_options` 下：
+### 请求参数（生成对话接口）
 
-| 参数 | 类型 | 说明 |
-| --- | --- | --- |
-| `agent_id` / `agent_version` | string | 必填，应用 ID 与版本 |
-| `system_prompt` | string | 系统提示词，控制台限制 1 万字符 |
-| `session_knowledge` | string | session 会话级别知识 |
-| `agent_policy` | string | `standard`（默认，推荐）/ `agentic`（强制边想边搜）/ `turbo`（极速模式） |
-| `forced_search` | bool | 强制每次查询联网检索；开启时 `agent_policy` 默认为 `standard` |
-| `enable_citation` | bool | 输出引用角标 |
-| `enable_text_image_mixed` | bool | 图文并茂生成 |
-| `enable_lemma` | bool | 输出百科词条 |
-| `related_video` | bool | 输出相关视频 |
-| `enable_rec_question` | bool | 输出推荐追问 |
-| `show_step_info` | bool | 展示工具调用状态信息，默认 `false` |
-| `location` | object | 位置信息：`address`、`province`、`city`、`district`、`longitude`、`latitude`（经纬度小数点后 6 位） |
+根据 [生成对话](../../raw/_short/web-search-agent-api-chat-adceeb947019e2c4.md) 文档，核心请求参数如下：
 
-**策略选择建议**：`turbo` 以最小化响应时间为目标，仅适合高并发、低延迟且对召回精度容忍度较高的场景；需要复杂多轮检索时用 `agentic`；一般场景用 `standard`。
+| 参数 | 类型 | 必须 | 说明 |
+|---|---|---|---|
+| `stream` | bool | 是 | **必须为 true**，当前仅支持流式响应 |
+| `input.messages` | array | 是 | 对话消息，role 枚举：`user`、`assistant` |
+| `parameters.agent_options.agent_id` | string | 是 | 应用 ID |
+| `parameters.agent_options.agent_version` | string | 是 | 应用版本 |
+| `parameters.agent_options.agent_policy` | string | 否 | 执行策略：`standard`（默认）、`agentic`（边想边搜）、`turbo`（极速模式） |
+| `parameters.agent_options.forced_search` | bool | 否 | 强制搜索，开启时 policy 默认为 standard |
+| `parameters.agent_options.system_prompt` | string | 否 | 系统提示词（限 1 万字符） |
+| `parameters.agent_options.enable_citation` | bool | 否 | 是否透出引用信息 |
+| `parameters.agent_options.enable_text_image_mixed` | bool | 否 | 是否图文并茂 |
+| `parameters.agent_options.enable_lemma` | bool | 否 | 是否透出百科词条 |
+| `parameters.agent_options.related_video` | bool | 否 | 是否透出相关视频 |
+| `parameters.agent_options.enable_rec_question` | bool | 否 | 是否透出追问 |
+| `parameters.agent_options.show_step_info` | bool | 否 | 是否展示工具调用状态，默认 false |
+| `parameters.agent_options.location` | object | 否 | 位置信息（含 address/province/city/district/longitude/latitude） |
 
-### 流式响应解析
+> **注意**：请求中提供的动态参数会直接覆盖控制台应用配置中的对应值。
 
-响应通过 `output.choices[].message.extra` 透出执行状态：
+### 执行策略说明
 
-- `group`：执行阶段，`planning`（规划）/ `generating`（生成）
-- `step`：持久化步骤标识，如 `planning`、`generating`、`tool_calling_{工具名}`
-- `step_change`：事件，`plan_start/plan_end`、`generation_start/generation_end`、`tool_call_start/tool_calling/tool_return`
+| 策略 | 适用场景 |
+|---|---|
+| `standard` | 默认推荐，由模型自行判断是否需要联网 |
+| `agentic` | 边想边搜，模型根据 query 难度自动决策检索范围及轮次 |
+| `turbo` | 极速模式，最小化响应时间，适合高并发低延迟场景，召回精度有所牺牲 |
 
-> **注意**：由于模型原因，`step_change` 可能缺失，空包时 `step`、`step_change`、`group` 均可能不存在。解析时应以持久化的 `step` 字段为准，不要依赖 `step_change` 做状态机判断。
+### 返回结构要点
 
-图文并茂消息中，图片以 HTML `<img>` 标签内嵌正文（含 `src`、`data-url` 来源网址、`data-title`、宽高等属性）；`additional_kwargs.data_json` 包含该处全部相关图片集合（正文只展示一张），每项含 `idx`、`url`、`title`、`published`、`image_info` 等字段。工具返回的结构化信息在 `additional_kwargs.extra_json` 中。
+- `output.choices[].message.content`：生成内容（str 或 array）
+- `output.choices[].message.reasoning_content`：思考内容
+- `output.choices[].message.tool_calls`：工具调用信息
+- `output.choices[].message.extra`：步骤状态（group / step / step_change）
+- `output.usage`：token 用量统计（input_tokens / output_tokens / total_tokens）
+- `finish_reason`：仅尾包输出 `stop`
 
-用量统计见 `output.usage`（`input_tokens` / `output_tokens` / `total_tokens`）。
+## 使用方式
 
-## 计费
+### 服务接入点
 
-按量后付费，**控制台测试和 API 调用均计次**。每次调用的最终费用按实际使用的服务叠加：
+根据 [服务接入点](../../raw/_short/service-access-point-d0d1e9dc9580f93c.md)：
 
-| 服务 | 千次调用价格 |
-| --- | --- |
-| 联网检索 Agent 调用（基础，纯文本） | 22 元 |
-| 检索词条（增值服务） | 16 元 |
-| 检索图片或视频（增值服务） | 20 元 |
-| 检索本地生活卡片（增值服务） | 10 元 |
-| 图片理解（增值服务） | 4 元 |
+| 地域 | 公网接入地址 |
+|---|---|
+| 华北2（北京）cn-beijing | `https://dashscope.aliyuncs.com/api/v2/apps/` |
 
-开启图文并茂、词条、视频、本地生活等增值功能会产生额外费用，按需开启。
+完整请求路径示例：
+```
+POST https://dashscope.aliyuncs.com/api/v2/apps/web-search-agent/chat/completions
+```
 
-## 限制与注意事项
+### 鉴权
 
-- **仅支持流式**：`stream=false` 请求直接失败。
-- **仅北京地域**：无 VPC 接入地址，只能走公网。
-- **动态参数覆盖配置**：API 传参会覆盖控制台配置，多处调用同一应用时注意参数一致性。
-- **性能权衡**：单轮检索条数越多、开启网页深度阅读，效果越好但耗时越长。
-- **指定检索范围是软约束**：目标网站无匹配信息时会回落到其他网站，并非严格白名单。
-- **常见错误码**（完整列表见 [错误码-千问联网检索Agent](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent/web-search-agent-error-code.md)）：
-  - `LoadConfig.Error`（400）：检查应用是否已发布、`agent_id` / `agent_version` 是否正确
-  - `InvalidParameter` / `ParamValue.Error`（400）：检查参数字段与类型
-  - `ProcessTimeout.Error`（400）：深度检索内部超时，建议重试
-  - `NotFound`（404）：资源不存在或无权限，检查请求地址与文件参数
+使用百炼平台 API Key，通过 HTTP Header `Authorization: Bearer <API_KEY>` 传递。邀测期间仅**默认业务空间**所属的 API Key 有调用权限。
+
+### 开通与发布流程
+
+1. 在百炼控制台应用广场找到「千问联网检索 Agent」，点击前往开通
+2. 进入「我的应用」新增应用，获取 `agent_id`
+3. 配置检索策略、生成选项等参数
+4. 测试通过后点击发布，获取 `agent_version`
+5. 通过 API 正式调用
+
+### 多模态文件上传流程
+
+使用图片理解能力时，需先通过文件接口上传图片到 OSS，再在对话中引用。根据 [多模态文件操作](../../raw/_short/web-search-agent-api-chat-multimodal-file-2e8dc72577de1b26.md)，流程如下：
+
+1. **申请上传地址**：`POST /web-search-agent/file/upload/apply` → 获取预签名 URL（有效期 1 小时）
+2. **执行上传**：`PUT` 文件到预签名 URL
+3. **回调确认**：`POST /web-search-agent/file/upload/callback` → 确认上传成功
+4. **查询文件信息**：`POST /web-search-agent/file/info/get` → 获取 preview_url
+5. **删除文件**（可选）：`POST /web-search-agent/file/delete`
+
+Python 示例（文件上传）：
+
+```python
+import os, requests
+
+BASE_URL = "https://dashscope.aliyuncs.com/api/v2/apps/web-search-agent"
+headers = {
+    'Authorization': f'Bearer {os.getenv("DASHSCOPE_API_KEY")}',
+    'Content-Type': 'application/json'
+}
+
+# 1. 获取上传 URL
+resp = requests.post(f"{BASE_URL}/file/upload/apply", json={
+    "input": {"session_id": "my-session", "files": [
+        {"file_name": "photo.jpg", "file_size": 1024000, "content_type": "image/jpeg"}
+    ]},
+    "parameters": {"agent_options": {"agent_id": "aid-xxx"}}
+}, headers=headers)
+task = resp.json()["output"]["result"]["upload_tasks"][0]
+
+# 2. PUT 上传
+requests.put(task["upload_url"], data=open("photo.jpg", "rb"),
+             headers={"Content-Type": "image/jpeg"})
+
+# 3. 回调确认
+requests.post(f"{BASE_URL}/file/upload/callback", json={
+    "input": {"session_id": "my-session", "file_id": task["file_id"]},
+    "parameters": {"agent_options": {"agent_id": "aid-xxx"}}
+}, headers=headers)
+```
+
+## 计费规则
+
+按量后付费，配置页面测试和 API 调用均计次。每次调用的最终费用根据实际使用的服务分别计费：
+
+| 服务类型 | 服务名 | 千次调用价格 |
+|---|---|---|
+| 基础服务 | 联网检索 Agent 调用（纯文本） | 22 元 |
+| 增值服务 | 检索词条（百度百科） | 16 元 |
+| 增值服务 | 检索图片或视频 | 20 元 |
+| 增值服务 | 检索本地生活卡片 | 10 元 |
+| 增值服务 | 图片理解 | 4 元 |
+
+> **注意**：产品简介中标注正式收费时间为 2026 年 7 月 3 日，在此之前可能处于免费邀测阶段，具体以控制台实际状态为准。
+
+## 限制和注意事项
+
+- **仅支持流式响应**：`stream` 必须设为 `true`，否则请求失败
+- **图片上传限制**：单次最多 10 张，单张上限 4MB，支持 JPG/JPEG、PNG、WebP、BMP、JPE
+- **指定检索范围**：最多配置 100 个网站域名
+- **system_prompt**：限制 1 万字符
+- **应用简介**：限制 200 字符；开场白限制 500 字符
+- **预签名 URL 有效期**：默认 1 小时，过期需重新申请
+- **邀测期间权限**：仅默认业务空间的 API Key 可调用
+- **无 VPC 接入**：当前仅提供公网接入地址
+
+### 常见错误码
+
+| HTTP 码 | 错误码 | 排查建议 |
+|---|---|---|
+| 400 | `InvalidParameter` | 检查请求参数字段和类型 |
+| 400 | `LoadConfig.Error` | 检查应用发布状态、agent_id、agent_version |
+| 400 | `ProcessTimeout.Error` | 内部执行超时，建议重试 |
+| 404 | `NotFound` | 检查请求地址和配置参数 |
+| 404 | `RequestPath.NotFound` | 检查接口路径是否正确 |
+| 500 | `InternalError` | 提供 request_id 联系技术支持 |
 
 ## 来源文档
 

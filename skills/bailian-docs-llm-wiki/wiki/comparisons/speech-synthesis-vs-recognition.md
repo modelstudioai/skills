@@ -2,7 +2,9 @@
 
 ## 背景与目的
 
-百炼平台提供两大类语音能力：**语音合成（TTS）** 将文本转换为自然语音，**语音识别（ASR）** 将音频转写为文字。两者在数据流方向、模型体系、接口协议和计费逻辑上存在显著差异，但在实际业务中往往协同使用（如智能客服的"听→理解→说"闭环）。本文从开发者视角对两类 API 进行系统对比，帮助团队在技术选型阶段快速定位所需能力、理解接入差异，并做出合理的架构决策。
+百炼平台同时提供**语音合成（TTS, Text-to-Speech）**和**语音识别（ASR, Automatic Speech Recognition）**两大音频能力。两者在技术方向上互为逆过程——前者将文本转换为音频，后者将音频转换为文本——但在 API 设计、模型体系、调用模式和参数结构上存在显著差异。
+
+本文从开发者视角出发，系统对比两类服务的关键维度，帮助团队在构建语音交互、内容生产、数据分析等场景时快速完成技术选型。
 
 ---
 
@@ -10,46 +12,44 @@
 
 | 对比维度 | 语音合成（TTS） | 语音识别（ASR） |
 |---|---|---|
-| **数据流方向** | 文本 → 音频 | 音频 → 文本 |
-| **输入格式** | 纯文本 / SSML / LaTeX；通过 `input.text` 传入 | 公网音频 URL 或 Base64 Data URI；通过 `input_audio.data` 或 `input.file_urls` 传入 |
-| **输出格式** | 音频文件（mp3 / pcm / wav / opus），一次性返回链接或 SSE 流式音频块 | JSON 结构化文本（含时间戳、分句等），同步直接返回或异步下载结果文件 |
-| **支持模型系列** | Qwen-Audio-TTS、CosyVoice、Qwen-TTS、MiniMax | Qwen-Audio-ASR、Fun-ASR、Paraformer、Qwen-ASR |
-| **典型模型 ID** | `qwen-audio-3.1-tts-flash`、`cosyvoice-v3.5-plus`、`qwen3-tts-flash`、`speech-2.8-hd` | `qwen-audio-3.1-asr-flash`、`fun-asr`、`paraformer-v2`、`qwen-audio-3.1-asr-flash-filetrans` |
-| **调用模式** | 同步（一次返回完整音频）/ SSE 流式（逐块推送音频） | 同步 / SSE 流式（短音频）；异步提交 + 轮询（长音频 Filetrans） |
-| **主要 API 端点** | TTS 专用：`/api/v1/services/audio/tts/SpeechSynthesizer`；多模态生成：`/api/v1/services/aigc/multimodal-generation/generation` | 多模态生成：`/api/v1/services/aigc/multimodal-generation/generation`；异步转写：`/api/v1/services/audio/asr/transcription` |
-| **域名与地域** | Qwen-Audio-TTS / CosyVoice 限华北2（北京），推荐 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`；Qwen-TTS / MiniMax 仍用 `dashscope.aliyuncs.com` | 统一使用 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`（移动端 SDK 走 WebSocket） |
-| **SDK 覆盖** | HTTP API（全系列）、Java SDK、Python SDK（Qwen-Audio-TTS / CosyVoice） | HTTP API（全系列）、Python / Java / C# / Ruby / Node.js SDK；Android / iOS / HarmonyOS 移动端 SDK |
-| **流式控制头** | `X-DashScope-SSE: enable` | 同步：`X-DashScope-SSE: enable`；异步：`X-DashScope-Async: enable` |
-| **音色 / 热词定制** | 系统音色、声音复刻、声音设计三类；`voice` 须与 `model` 匹配 | 定制热词（`speech-biasing` CRUD）；对话上下文 `input.context` 提升专有词汇准确率 |
-| **关键可调参数** | `format`、`sample_rate`、`volume`、`rate`（语速）、`pitch`（音调）、`seed`（可复现）、`instruction`（情感/方言控制） | `input_audio.data`（音频源）、`input.context`（上下文）、`file_urls`（批量文件）、任务状态轮询 |
-| **结果有效期** | 音频链接即时可用（具体时效视存储策略） | 异步转写结果 `transcription_url` 有效期 **24 小时** |
-| **计费方式** | 按合成字符数计费（不同模型单价不同） | 按音频时长计费（同步/异步模型单价可能不同） |
-| **典型延迟特征** | Flash 系列低延迟，适合实时交互；HD 系列音质优先 | Flash 系列低延迟；Filetrans / Paraformer 适合离线批处理，延迟取决于音频长度 |
+| **数据流向** | 文本 → 音频 | 音频 → 文本 |
+| **输入格式** | 纯文本 / SSML / LaTeX（`input.text`） | 音频 URL 或 Base64 Data URI（`input_audio.data` / `file_urls`） |
+| **输出格式** | mp3 / pcm / wav / opus 音频文件或流式音频块 | JSON 结构化文本（含时间戳、说话人标签等） |
+| **支持模型系列** | Qwen-Audio-TTS、CosyVoice、Qwen-TTS、MiniMax（共 4 类） | Qwen-Audio-ASR、Qwen-Audio-ASR-Filetrans、Fun-ASR、Fun-ASR-Flash、Qwen-ASR、Paraformer（共 6 类） |
+| **API 端点** | 专属 TTS 端点 `/audio/tts/SpeechSynthesizer`；部分模型走 `/aigc/multimodal-generation/generation` | 同步模型走 `/aigc/multimodal-generation/generation`；异步模型走 `/audio/asr/transcription` |
+| **调用模式** | 同步返回完整音频 / SSE 流式逐块返回 | 同步返回 / SSE 流式中间结果 / 异步提交+轮询+下载 |
+| **SDK 支持** | Java ≥2.19.0 / Python ≥2.0.1（因模型而异） | DashScope SDK + [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)（部分模型） |
+| **地域可用性** | Qwen-Audio-TTS / CosyVoice 仅华北2（北京）；Qwen-TTS / MiniMax 使用通用域名 | 华北2（北京）、新加坡；美国地域不支持 OpenAI 兼容模式 |
+| **计费方式** | 按合成字符数计费（具体费率因模型而异） | 按音频时长计费（具体费率因模型而异） |
+| **定制能力** | 声音复刻 / 声音设计创建自定义音色；热词纠音（hot_fix）；SSML 精细控制 | 定制热词列表提升专有词汇识别率；上下文增强（context）；说话人分离 |
+| **典型延迟特征** | Flash 模型首包延迟低，适合实时播报；Plus 模型音质更高但延迟稍大 | Flash 模型同步秒级返回；Filetrans 异步模型适合分钟级以上长音频 |
 
 ---
 
-## 接口协议差异详解
+## 请求结构差异详解
 
-### 请求结构对比
-
-**语音合成**的请求体以文本为核心：
+### 语音合成请求体示例
 
 ```json
 {
   "model": "cosyvoice-v3.5-plus",
   "input": {
-    "text": "欢迎使用百炼平台",
+    "text": "欢迎使用百炼平台语音合成服务。",
     "voice": "longxiaochun"
   },
   "parameters": {
     "format": "mp3",
-    "sample_rate": 24000,
-    "rate": 1.0
+    "sample_rate": 22050,
+    "volume": 50,
+    "rate": 1.0,
+    "pitch": 1.0
   }
 }
 ```
 
-**语音识别（同步）**的请求体以音频为核心，采用 messages 结构：
+核心关注点：`input.text`（待合成文本）+ `input.voice`（音色选择）+ `parameters`（音频输出规格）。
+
+### 语音识别请求体示例（同步）
 
 ```json
 {
@@ -59,8 +59,12 @@
       {
         "role": "user",
         "content": [
-          {"input_audio": {"data": "https://example.com/audio.wav"}},
-          {"input_text": "这是一段关于云计算的技术讨论"}
+          {
+            "type": "input_audio",
+            "input_audio": {
+              "data": "https://example.com/audio.wav"
+            }
+          }
         ]
       }
     ]
@@ -68,24 +72,39 @@
 }
 ```
 
-**语音识别（异步）**则提交文件 URL 列表：
+核心关注点：`input.messages`（多模态消息结构）+ `input_audio.data`（音频来源）。
+
+### 语音识别请求体示例（异步）
 
 ```json
 {
   "model": "qwen-audio-3.1-asr-flash-filetrans",
   "input": {
-    "file_urls": ["https://example.com/long-recording.wav"]
+    "file_urls": ["https://example.com/recording.mp3"]
+  },
+  "parameters": {
+    "diarization_enabled": true,
+    "speaker_count": 2
   }
 }
 ```
 
-### 响应模式对比
+核心关注点：`file_urls`（音频文件地址）+ `parameters`（说话人分离等后处理选项）。需设置请求头 `X-DashScope-Async: enable`。
 
-| 模式 | TTS 行为 | ASR 行为 |
+---
+
+## 高级功能对比
+
+| 功能类别 | 语音合成（TTS） | 语音识别（ASR） |
 |---|---|---|
-| 同步 | 返回完整音频文件 URL 或 Base64 | 直接返回识别文本 JSON |
-| SSE 流式 | 逐块推送音频二进制数据，可边收边播 | 逐步返回中间识别结果，适合实时字幕 |
-| 异步 | 不适用 | 返回 `task_id`，需轮询 `/api/v1/tasks/{task_id}` 获取状态，完成后下载结果 |
+| **流式能力** | SSE 逐块推送音频数据，支持边合成边播放 | SSE 推送中间识别文本，支持实时字幕展示 |
+| **时间戳** | 字级时间戳（`word_timestamp_enabled`），用于口型同步、字幕对齐 | 句级/词级时间戳，用于音视频定位、会议纪要 |
+| **情感/风格控制** | `instruction` 自然语言指令控制方言、情感、角色；MiniMax `emotion` 参数 | 不适用（识别侧无情感生成需求） |
+| **多语种支持** | `language_hints` 指定目标语言；多语种/方言音色 | 自动语种检测或多语种混合识别 |
+| **AIGC 标识** | `enable_aigc_tag` 嵌入隐性水印，满足合规要求 | 不适用 |
+| **可复现性** | `seed` 参数固定随机种子，相同输入产出一致音频 | 不适用（识别结果具有确定性） |
+| **批量处理** | 单次请求对应单段文本 | 异步 Filetrans 支持长音频批量转写 |
+| **说话人分离** | 不适用 | `diarization_enabled` + `speaker_count` 区分多人对话 |
 
 ---
 
@@ -93,75 +112,111 @@
 
 ### 语音合成（TTS）典型场景
 
-| 场景 | 推荐模型 | 理由 |
+| 场景 | 推荐模型 | 关键理由 |
 |---|---|---|
-| 智能客服 / 语音助手实时应答 | Qwen-Audio-TTS Flash / CosyVoice Flash | 低延迟，SSE 流式可边合成边播放 |
-| 有声读物 / 播客批量生产 | CosyVoice Plus / MiniMax HD | 高音质，支持丰富音色和情感控制 |
-| 品牌专属声音 | CosyVoice（声音复刻） | 支持自定义音色克隆，保持品牌一致性 |
-| 多语言 / 方言内容 | Qwen-Audio-TTS（`instruction` + `language_hints`） | 指令控制方言与情感，灵活度高 |
-| 数学公式 / 技术文档朗读 | Qwen-Audio-TTS / CosyVoice（LaTeX + SSML） | 原生支持 LaTeX 和 SSML 标记 |
+| **智能客服 / IVR 播报** | Qwen-Audio-TTS Flash / CosyVoice Flash | 首包延迟低，SSE 流式播放体验好 |
+| **有声读物 / 播客生产** | CosyVoice Plus / Qwen-Audio-TTS Plus | 高音质、SSML 精细控制停顿与重音 |
+| **品牌定制音色** | CosyVoice（声音复刻） | 支持自定义音色克隆，保持品牌一致性 |
+| **多语种内容本地化** | Qwen-Audio-TTS（language_hints） | 覆盖多语种及方言，一次集成多语言输出 |
+| **数学/科学教育朗读** | Qwen-Audio-TTS / CosyVoice（LaTeX 支持） | 原生支持公式朗读，无需预处理 |
+| **情感丰富的虚拟角色** | MiniMax speech-2.8-hd | emotion 参数 + 混合音色，表现力强 |
+| **轻量快速集成** | Qwen-TTS（qwen3-tts-flash） | multimodal-generation 通用端点，参数简洁 |
 
 ### 语音识别（ASR）典型场景
 
-| 场景 | 推荐模型 | 理由 |
+| 场景 | 推荐模型 | 关键理由 |
 |---|---|---|
-| 实时语音转文字 / 直播字幕 | Qwen-Audio-ASR Flash / Fun-ASR-Flash | 同步 + SSE 流式，低延迟返回中间结果 |
-| 会议录音 / 长音频离线转写 | Qwen-Audio-ASR-Filetrans / Paraformer | 异步模式，支持长文件，无需保持连接 |
-| 移动端语音输入 | Qwen-Audio-ASR（Android/iOS/HarmonyOS SDK） | 原生移动端 SDK，WebSocket 连接 |
-| 专业领域（医疗/法律/金融） | Qwen-Audio-ASR + 定制热词 / 上下文 | `speech-biasing` 热词表和 `input.context` 显著提升专业术语准确率 |
-| 多语言混合识别 | Qwen-ASR（[OpenAI 兼容接口](../concepts/openai-compatible-interface.md)） | 兼容生态，便于已有 OpenAI 集成迁移 |
-
-### TTS + ASR 联合场景
-
-| 场景 | 架构建议 |
-|---|---|
-| 智能外呼 / IVR | ASR Flash（听）→ LLM（理解）→ TTS Flash（说），全链路流式以降低端到端延迟 |
-| 语音翻译 | ASR（源语言识别）→ 翻译模型 → TTS（目标语言合成） |
-| 无障碍阅读辅助 | TTS 将网页/文档转为语音；ASR 将用户语音指令转为操作命令 |
-| 语音质检 | ASR Filetrans 批量转写客服录音 → NLP 分析 → TTS 生成质检报告语音摘要 |
+| **实时字幕 / 直播转写** | Qwen-Audio-ASR Flash / Fun-ASR-Flash | 同步+SSE 流式，秒级返回中间结果 |
+| **会议录音转写** | Qwen-Audio-ASR-Filetrans / Paraformer | 异步长音频处理 + 说话人分离 |
+| **客服质检 / 通话分析** | Fun-ASR / Paraformer | 异步批量处理，支持说话人分离和热词定制 |
+| **专业领域听写（医疗/法律）** | Qwen-Audio-ASR + 定制热词 | 热词列表显著提升专有名词准确率 |
+| **短视频内容提取** | Qwen-Audio-ASR Flash | 短音频同步识别，延迟低、集成简单 |
+| **跨平台兼容集成** | Qwen-ASR（千问3-ASR-Flash） | 支持 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)，迁移成本低 |
+| **海外业务部署** | Fun-ASR / Paraformer（新加坡地域） | 新加坡节点可用，注意 parameters 必填 |
 
 ---
 
 ## 技术选型决策参考
 
-### 第一步：确定数据流方向
+### 第一步：明确数据流向
 
 ```
-需要"文字变声音"？ → 语音合成（TTS）
-需要"声音变文字"？ → 语音识别（ASR）
-两者都需要？       → 分别选型，关注端到端延迟
+用户输入文本，需要生成音频？ → 语音合成（TTS）
+用户输入音频，需要提取文字？ → 语音识别（ASR）
+双向语音交互（如语音助手）？ → TTS + ASR 组合使用
 ```
 
-### 第二步：确定实时性要求
+### 第二步：确定延迟与音频时长要求
 
-| 实时性需求 | TTS 选择 | ASR 选择 |
+| 需求特征 | TTS 选型方向 | ASR 选型方向 |
 |---|---|---|
-| 实时交互（< 500ms 首包） | Flash 系列 + SSE 流式 | Flash 系列 + SSE 流式 |
-| 准实时（秒级） | Plus / HD 系列同步调用 | 同步调用 |
-| 离线批处理 | 同步调用，批量提交 | Filetrans / Paraformer 异步模式 |
+| 实时交互（< 1s 首包） | Flash 系列 + SSE 流式 | Flash 同步模型 + SSE |
+| 离线批处理（分钟级音频） | Plus 系列（音质优先） | Filetrans 异步模型 |
+| 超长音频（小时级） | 分段合成后拼接 | Filetrans / Paraformer 异步 |
 
-### 第三步：确定集成方式
+### 第三步：评估定制需求
 
-| 集成环境 | TTS 可用方案 | ASR 可用方案 |
-|---|---|---|
-| 后端服务（Python/Java） | HTTP API / Python SDK / Java SDK | HTTP API / Python SDK / Java SDK |
-| 前端 / Node.js | HTTP API | HTTP API / Node.js SDK |
-| 移动端（Android/iOS） | HTTP API（无原生 SDK） | 原生移动端 SDK（WebSocket） |
-| 已有 OpenAI 生态 | 不直接兼容 | Qwen-ASR 提供 OpenAI 兼容端点 |
+- **需要独特音色？** → TTS 侧选择支持声音复刻的 CosyVoice / Qwen-Audio-TTS
+- **需要识别专业术语？** → ASR 侧配置定制热词列表（`speech-biasing`）
+- **需要区分多个说话人？** → ASR 侧启用 `diarization_enabled`
+- **需要合规水印？** → TTS 侧启用 `enable_aigc_tag`
 
-### 第四步：关注限制与注意事项
+### 第四步：确认地域与接入约束
 
-- **TTS 音色绑定**：`voice` 必须与 `model` 匹配；CosyVoice v3.5 系列不支持系统音色，v2 不支持声音设计。切换模型时需重新创建或选择音色。
-- **ASR 结果时效**：异步转写结果下载链接仅 24 小时有效，务必及时持久化。
-- **地域约束**：Qwen-Audio-TTS 和 CosyVoice 仅限华北2（北京）地域；ASR 移动端 SDK 同样指向北京域名。跨地域部署需考虑网络延迟。
-- **采样率一致性**：TTS 输出的 `sample_rate` 应与下游播放器或 ASR 输入要求对齐，避免重采样开销。HTTP API 支持 12000 Hz 但部分 SDK 文档未列出，集成时以实际测试为准。
-- **AIGC 标识**：TTS 支持 `enable_aigc_tag` 在音频中嵌入隐性标识，合规场景建议开启。
+| 约束条件 | 影响范围 |
+|---|---|
+| 仅华北2（北京）可用 | Qwen-Audio-TTS、CosyVoice 的 HTTP API 和 SDK |
+| 新加坡地域 `parameters` 必填 | Fun-ASR 异步任务（即使为空对象 `{}`） |
+| 美国地域无 OpenAI 兼容 | Qwen-ASR 系列需使用 DashScope 原生接口 |
+| 新加坡子业务空间无热词 | 定制热词功能暂不可用 |
+| 自定义音色绑定模型 | TTS 复刻音色的目标模型必须与请求 `model` 一致 |
+
+### 第五步：统一鉴权与域名规范
+
+两类服务均推荐使用业务空间专属域名：
+
+```
+https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/...
+```
+
+请求头统一使用 `Authorization: Bearer <API_KEY>`，确保 API Key 与部署地域匹配。旧域名 `dashscope.aliyuncs.com` 仍可用但建议尽快迁移。
+
+---
+
+## 组合使用模式
+
+在实际产品中，TTS 与 ASR 常以管线形式协同工作：
+
+```
+┌──────────┐    音频     ┌──────────┐    文本     ┌──────────┐
+│  用户麦克风 │ ────────→ │  ASR 识别  │ ────────→ │  LLM 推理  │
+└──────────┘           └──────────┘           └──────────┘
+                                                    │ 文本
+                                                    ▼
+┌──────────┐    音频     ┌──────────┐
+│  扬声器播放 │ ←──────── │  TTS 合成  │
+└──────────┘           └──────────┘
+```
+
+**集成建议：**
+
+1. ASR 和 TTS 均选用 Flash 系列以降低端到端延迟
+2. 两端均开启 SSE 流式，实现"边识别边思考边合成"的流水线效果
+3. 利用 ASR 的字级时间戳判断用户说完（VAD 端点检测），再触发 LLM + TTS 链路
+4. TTS 侧的 `word_timestamp_enabled` 可驱动前端口型动画或逐字高亮
 
 ---
 
 ## 总结
 
-语音合成与语音识别是百炼语音能力的两翼，前者解决"让机器开口说话"，后者解决"让机器听懂人话"。两者共享统一的鉴权体系和部分端点路径，但在请求结构、响应模式、SDK 覆盖和计费维度上各有特点。开发者应根据业务的数据流方向、实时性要求和集成环境，分别选择最合适的模型系列与调用模式，并在联合使用时重点关注端到端延迟和音频格式的一致性。
+| 维度 | 语音合成（TTS） | 语音识别（ASR） |
+|---|---|---|
+| 核心价值 | 让机器"开口说话" | 让机器"听懂人话" |
+| 模型数量 | 4 个系列，侧重音色与表现力 | 6 个系列，侧重准确率与处理规模 |
+| 复杂度重心 | 音色选择、韵律控制、音频格式 | 音频来源管理、异步流程、后处理 |
+| 选型关键词 | 音质 vs 延迟、音色定制、情感表达 | 短音频 vs 长音频、热词定制、说话人分离 |
+
+开发者应根据业务的数据流向、延迟容忍度、定制需求和部署地域，分别在 TTS 和 ASR 模型矩阵中选择最合适的方案。对于双向语音交互场景，建议优先采用 Flash 系列 + SSE 流式的组合，以获得最佳实时体验。
 
 ## 被对比主题页
 

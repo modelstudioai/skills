@@ -1,136 +1,178 @@
 # realtime api directory realtime asr other models
 
-本页汇总百炼实时语音识别（Realtime ASR）中「其他模型」目录下的三个模型系列：Fun-ASR-Realtime、Qwen-ASR-Realtime 和 Paraformer。三者均通过 WebSocket 提供双向流式识别，但事件协议、接入路径和 SDK 覆盖范围不同：Fun-ASR-Realtime 与 Paraformer 使用 `run-task`/`result-generated` 任务式协议，Qwen-ASR-Realtime 使用 `session.update` 会话式协议。选型时请先确认目标地域、采样率和音频格式约束，再选择对应协议与 SDK。
+本页汇总百炼平台实时语音识别（Realtime ASR）中除 Qwen-Audio-ASR 系列之外的三类模型：Fun-ASR-Realtime、Qwen-ASR-Realtime 和 Paraformer。三者均通过 WebSocket 提供流式音频转写能力，但在协议风格、支持地域、采样率约束和 SDK 覆盖范围上存在差异，开发者需根据场景选择合适的模型与接入方式。
 
-## 支持的模型与功能
+## 支持的模型与功能概览
 
-| 模型系列 | 代表模型 ID | 协议风格 | 支持地域 | 特色能力 |
-| --- | --- | --- | --- | --- |
-| Fun-ASR-Realtime | `fun-asr-realtime`、`fun-asr-flash-8k-realtime` | 任务式（run-task / finish-task） | 华北2（北京）、新加坡 | 上下文增强（仅 `fun-asr-realtime`）、任意采样率（8k 型号除外）、AOQ 接入 |
-| Qwen-ASR-Realtime | `qwen3-asr-flash-realtime` | 会话式（session.update） | 华北2（北京）、新加坡 | VAD / Manual 两种交互模式、多语种（zh/yue/en/ja/de/ko/ru/fr 等）、pcm/opus |
-| Paraformer | `paraformer-realtime-v2`、`paraformer-realtime-8k-v2` | 任务式（run-task / finish-task） | 仅华北2（北京） | 中文方言、标点预测与 ITN 默认开启、定制热词、语义断句 |
+| 模型系列 | 代表模型 ID | 协议风格 | 支持地域 | 接入方式 |
+|---|---|---|---|---|
+| Fun-ASR-Realtime | `fun-asr-realtime`、`fun-asr-flash-8k-realtime` | DashScope duplex（run-task / finish-task） | 华北2（北京）、新加坡 | WebSocket、AOQ |
+| Qwen-ASR-Realtime | `qwen3-asr-flash-realtime` | OpenAI Realtime 风格（session.update 等） | 华北2（北京）、新加坡 | WebSocket |
+| Paraformer | `paraformer-realtime-v2`、`paraformer-realtime-8k-v2` | DashScope duplex（run-task / finish-task） | 仅华北2（北京） | WebSocket |
 
-各系列的文档入口分别为 [Fun-ASR-Realtime](../../raw/_short/fun-asr-real-time-speech-recognition-api-referen-c1b5c2ef9baf2fd3.md)、[Qwen-ASR-Realtime](../../raw/_short/qwen-asr-realtime-api-8ffee6ce35d13bb5.md) 和 [Paraformer](../../raw/_short/paraformer-real-time-speech-recognition-api-refe-fcf57d84158b854c.md)，每个入口下均包含客户端事件、服务端事件、WebSocket 接入和 SDK 参考四类子文档。
+各模型的详细 API 入口见 [其他模型](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis/realtime-asr-other-models.md)。
 
-> **注意**：Paraformer 的 [WebSocket 接入指南](../../raw/_short/websocket-for-paraformer-real-time-service-71905b8ff2bb55c1.md) 明确写明「Paraformer 仅支持在华北2（北京）地域使用」，且其 SDK 文档只给出北京域名迁移提示；而 Fun-ASR-Realtime 与 Qwen-ASR-Realtime 同时提供新加坡端点。跨地域部署时不要假设三者可用区域一致。
+### Fun-ASR-Realtime
 
-### 采样率与音频格式
+- `fun-asr-realtime`：支持任意采样率，支持上下文增强（context），可提升专有词汇识别准确率。
+- `fun-asr-flash-8k-realtime`：仅支持 8000 Hz 采样率，适用于电话客服等场景。
+- 额外支持 AOQ（基于 WebRTC/MoQ）接入，适合移动端低延迟场景。
 
-- **Fun-ASR-Realtime**：`fun-asr-realtime` 支持任意采样率；`fun-asr-flash-8k-realtime` 仅支持 8000 Hz。音频须为单声道。
-- **Qwen-ASR-Realtime**：`session.sample_rate` 取 `16000`（默认）或 `8000`；设为 8000 时服务端先升采样到 16 kHz 再识别，会引入微小延迟，建议仅在源音频本身为 8 kHz（如电话线路）时使用。`session.input_audio_format` 支持 `pcm`（默认）和 `opus`。
-- **Paraformer**：`paraformer-realtime-v2` 支持任意采样率，`paraformer-realtime-8k-v2` 仅支持 8 kHz。`format` 取值范围为 `pcm`、`wav`、`mp3`、`opus`、`speex`、`aac`、`amr`，其中 opus/speex 必须 Ogg 封装、wav 必须 PCM 编码、amr 仅支持 AMR-NB。
+### Qwen-ASR-Realtime
+
+- 采用类 OpenAI Realtime API 的事件协议（`session.update`、`input_audio_buffer.append` 等）。
+- 支持 VAD 模式和 Manual 模式两种交互流程。
+- 支持 20+ 语种，包括中文（含方言）、粤语、英语、日语、韩语等。
+- 音频格式支持 `pcm` 和 `opus`，采样率支持 16000 Hz 和 8000 Hz。
+
+### Paraformer
+
+- `paraformer-realtime-v2`（推荐）：支持任意采样率，覆盖中文（含 18 种方言）、英文、日语、韩语、德语、法语、俄语。
+- `paraformer-realtime-8k-v2`（推荐）：仅支持 8 kHz，面向电话客服场景，仅支持中文。
+- 默认支持标点符号预测和逆文本正则化（ITN），无需额外配置。
+- 支持定制热词。
 
 ## 关键参数
 
-### 任务式协议（Fun-ASR-Realtime / Paraformer）
+### WebSocket 接口地址
 
-客户端在建连后立即发送 `run-task`，收到 `task-started` 后才可上行音频。`run-task` 的固定字段见 [实时语音识别（Fun-ASR-Realtime）客户端事件](../../raw/_short/fun-asr-client-events-a037d05e99747fff.md)：
+**Fun-ASR-Realtime 和 Paraformer** 使用相同的 URL 路径：
 
-- `header.action = run-task`、`header.task_id`（客户端生成的 UUID）、`header.streaming = duplex`
-- `payload.task_group = audio`、`payload.task = asr`、`payload.function = recognition`、`payload.model = <模型 ID>`
-- `payload.input`：Paraformer 固定为 `{}`；Fun-ASR-Realtime 不携带上下文时也传 `{}`
-- `payload.parameters`：`format`、`sample_rate` 等识别参数
+```
+wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference
+wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inference  # 仅 Fun-ASR
+```
 
-服务端事件共四类：`task-started`、`result-generated`、`task-finished`、`task-failed`。`result-generated` 中 `payload.output.sentence` 含 `begin_time`/`end_time`（ms）、`text`、`sentence_begin`、`sentence_end`、`heartbeat`。中间结果 `sentence_end=false`，最终结果 `sentence_end=true`；`heartbeat=true` 的结果为心跳包，可直接跳过。Paraformer 的 `usage.duration` 仅在 `sentence_end=true` 时有值，中间结果时为 `null`。
+**Qwen-ASR-Realtime** 使用不同路径，且模型通过查询参数指定：
 
-**上下文增强（仅 `fun-asr-realtime`）**：通过 `payload.input.context` 传入对话历史提升专有词汇准确率。限制为：`input_text` 与 `text` 类型消息各最多 5 条（超出保留最近 5 条）；每轮 `user` + `assistant` 文本总长不超过 400 字符（超出从末尾截断）；消息必须按对话轮次排列，每轮 `user`（`input_text`）在对应 `assistant` 之前。
+```
+wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=<model_name>
+wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/realtime?model=<model_name>
+```
 
-### 会话式协议（Qwen-ASR-Realtime）
+详见 [WebSocket 接入指南（Fun-ASR）](../../raw/_short/fun-asr-realtime-websocket-api-ba4d50025cae8d1c.md) 和 [WebSocket 接入指南（Qwen-ASR）](../../raw/_short/qwen-asr-realtime-interaction-process-31afcd7f0ef186a0.md)。
 
-建连后服务端首先推送 `session.created`（含默认配置）。客户端应随后立即发送 `session.update` 作为交互第一步，否则沿用默认配置。主要字段（详见 [实时语音识别（Qwen-ASR-Realtime）客户端事件](../../raw/_short/qwen-asr-realtime-client-events-1496b1c0718012d4.md)）：
+> **注意**：旧域名 `dashscope.aliyuncs.com` / `dashscope-intl.aliyuncs.com` 仍可使用，但官方建议迁移至业务空间专属域名 `{WorkspaceId}.<region>.maas.aliyuncs.com`，以获得更好的性能和稳定性。
 
-| 字段 | 说明 |
-| --- | --- |
-| `type` / `event_id` | 固定 `session.update` / 客户端事件 ID |
-| `session.input_audio_format` | `pcm`（默认）或 `opus` |
-| `session.sample_rate` | `16000`（默认）或 `8000` |
-| `session.input_audio_transcription.language` | 源语言代码，如 `zh`、`yue`、`en`、`ja`、`ko` 等 |
-| `session.input_audio_transcription.model` | 转写模型名 |
+### 请求头（通用）
 
-错误通过 `error` 事件返回，包含 `error.type`、`error.code`、`error.message`、`error.param`、`error.event_id`，按平台错误码文档处理。
+| 参数 | 必选 | 说明 |
+|---|---|---|
+| `Authorization` | 是 | `Bearer <your_api_key>` |
+| `X-DashScope-WorkSpace` | 否 | 业务空间 ID |
+| `X-DashScope-DataInspection` | 否 | 数据合规检测，默认不启用 |
 
-### 常用识别效果参数（SDK 侧）
+鉴权在 WebSocket 握手阶段完成，API Key 无效时返回 HTTP 401/403。
 
-C# / Ruby / 移动端 SDK 暴露的常见可选项：`MaxSentenceSilence`（VAD 断句静音阈值，ms）、`MultiThresholdModeEnabled`（多阈值模式）、`SemanticPunctuationEnabled`（语义断句，Paraformer）。可选字段为 `null` 时不下发给服务端。
+### Fun-ASR-Realtime / Paraformer 核心事件参数
+
+**客户端事件**（参见 [Fun-ASR 客户端事件](../../raw/_short/fun-asr-client-events-a037d05e99747fff.md)）：
+
+- `run-task`：启动任务，设置 `model`、`format`、`sample_rate` 等。`header.streaming` 固定为 `duplex`。
+- `finish-task`：通知服务端音频发送完毕。
+- 二进制帧：单声道音频数据，须在收到 `task-started` 后发送。
+
+**服务端事件**：
+
+- `task-started`：任务就绪，可开始送音频。
+- `result-generated`：识别结果。`sentence_end=false` 为中间结果，`sentence_end=true` 为最终结果。`heartbeat=true` 时为心跳包，可跳过。
+- `task-finished`：任务正常结束。
+- `task-failed`：任务异常。
+
+### Qwen-ASR-Realtime 核心事件参数
+
+**客户端事件**（参见 [Qwen-ASR 客户端事件](../../raw/_short/qwen-asr-realtime-client-events-1496b1c0718012d4.md)）：
+
+- `session.update`：连接建立后首先发送，配置 `input_audio_format`（pcm/opus）、`sample_rate`（16000/8000）、`language` 等。
+- `input_audio_buffer.append`：发送 Base64 编码的音频数据。
+- `input_audio_buffer.commit`：Manual 模式下手动提交音频缓冲区。
+
+**服务端事件**：
+
+- `session.created`：连接成功后的首个事件，包含默认配置。
+- `error`：错误事件，包含 `error.code`、`error.message` 等字段。
+
+### 音频格式约束
+
+| 模型 | 支持格式 | 采样率 |
+|---|---|---|
+| `fun-asr-realtime` | pcm、wav、mp3、opus 等 | 任意 |
+| `fun-asr-flash-8k-realtime` | 同上 | 仅 8000 Hz |
+| `qwen3-asr-flash-realtime` | pcm、opus | 16000 / 8000 Hz |
+| `paraformer-realtime-v2` | pcm、wav、mp3、opus、speex、aac、amr | 任意 |
+| `paraformer-realtime-8k-v2` | 同上 | 仅 8000 Hz |
+
+Paraformer 的 opus/speex 必须使用 Ogg 封装，wav 必须为 PCM 编码，amr 仅支持 AMR-NB。
 
 ## 使用方式
-
-### 接口地址与鉴权
-
-所有模型统一使用 `wss://`，Authorization 在握手阶段校验，API Key 无效或缺失时握手失败并返回 HTTP 401/403。
-
-| 模型系列 | 路径 | 模型指定方式 |
-| --- | --- | --- |
-| Fun-ASR-Realtime | `wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference`（新加坡：`{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com`） | `run-task` 的 `payload.model` |
-| Paraformer | `wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference` | `run-task` 的 `payload.model` |
-| Qwen-ASR-Realtime | `wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=<model_name>` | URL 查询参数 `model` |
-
-请求头：`Authorization: Bearer <api_key>`（必选）；`user-agent`、`X-DashScope-WorkSpace`、`X-DashScope-DataInspection`（可选，非必要勿启用合规检测）。
-
-> **注意**：Qwen-ASR-Realtime 走 `/api-ws/v1/realtime` 且模型由 URL 查询参数指定，与 Fun-ASR-Realtime、Paraformer 的 `/api-ws/v1/inference` + `payload.model` 不同。复用连接代码时必须同时改路径和模型传递位置，否则会鉴权通过但任务启动失败。
-
-> **注意**：多篇文档仍保留旧域名 `dashscope.aliyuncs.com` / `dashscope-intl.aliyuncs.com` 的示例。官方已建议迁移至业务空间专属域名 `{WorkspaceId}.<region>.maas.aliyuncs.com`，旧域名目前仍可用但不再推荐；新代码请直接使用新域名并填入真实 Workspace ID。
-
-### 交互流程（任务式）
-
-1. 建立 WebSocket 连接。
-2. 发送 `run-task`，等待 `task-started`。
-3. 持续上行二进制音频（单声道），按播放节奏分块发送。
-4. 在 `result-generated` 中读取中间/最终结果。
-5. 音频送完后发送 `finish-task`，等待 `task-finished`；异常时收到 `task-failed`。
-
-### AOQ 接入（Fun-ASR-Realtime）
-
-除 WebSocket 外，Fun-ASR-Realtime 还支持 AOQ：Audio 轨上传音频，Data 轨收发任务事件。流程见 [Fun-ASR-Realtime AOQ 接入](../../raw/_short/fun-asr-realtime-aoq-access-18b59bd85ad6d915.md)：
-
-1. AppServer 用 `DASHSCOPE_API_KEY` 调用 `POST https://{endpoint}/api/v1/webrtc/inference?model=fun-asr-realtime`，带 `x-dashscope-rtc-transport: moq` 头获取连接凭证。
-2. 将响应中的 `aoqTokenForClient`、`sid`、`clientRelayCertFingerprint`、`clientRelayEndpoints`、`extraInfo.workspaceIdHash` 映射为 `AoqConnectConfig` 的 `token`、`sid`、`certFingerprint`、`relayEndpoints`、`workspaceIdHash` 下发客户端。
-3. 客户端 `AoqClientEngine.createEngine` 创建引擎，注册 `onConnectionStatusChange` / `onDataMsg` / `onError`，发布 Audio 与 Data 轨并订阅 Data 轨。
-
-要点：API Key 只保存在 AppServer；`sidExpiresInSecs` 仅在请求指定 `tokenExpiresInSecs` 时返回，表示建连 Token 有效期而非会话时长；使用 Token Plan 时域名中的 `WorkspaceId` 固定为 `token-plan`；SDK 编码配置（如 16 kHz 单声道 Opus）用于媒体轨传输，模型实际输入格式仍由任务事件指定。
 
 ### SDK 覆盖
 
 | 语言/平台 | Fun-ASR-Realtime | Qwen-ASR-Realtime | Paraformer |
-| --- | --- | --- | --- |
-| Python | ✅ | ✅（DashScope ≥ 2.0.1） | ✅ |
-| Java | ✅ | ✅（DashScope ≥ 2.22.5） | ✅ |
-| C# | ✅ | — | ✅ |
-| Ruby | ✅ | — | ✅ |
-| Android / iOS / HarmonyOS / Flutter | ✅ | — | ✅ |
+|---|---|---|---|
+| Python | ✅ | ✅ | ✅ |
+| Java | ✅ | ✅ | ✅ |
+| C# | ✅ | ❌ | ✅ |
+| Ruby | ✅ | ❌ | ✅ |
+| Android | ✅ | ❌ | ✅ |
+| iOS | ✅ | ❌ | ✅ |
+| HarmonyOS | ✅ | ❌ | ✅ |
+| Flutter | ✅ | ❌ | ✅ |
 
-Python 侧 Fun-ASR-Realtime 与 Streaming、Message 共用 `client.audio.asr`，`recognize_file` 识别本地文件、`recognize` 创建双向流式会话，端点由 `Client` 的 `workspace` 与 `region` 自动决定。Java 侧需在初始化前设置 `Constants.baseWebsocketApiUrl`。
+完整 SDK 列表见 [Fun-ASR SDK 参考](../../raw/_short/fun-asr-realtime-websocket-sdk-5f401991e6aeddf0.md)、[Qwen-ASR SDK 参考](../../raw/_short/qwen-asr-realtime-websocket-sdk-218b06af3da6fd20.md) 和 [Paraformer SDK 参考](../../raw/_short/paraformer-realtime-websocket-sdk-11c8dfc9e0e12526.md)。
 
-C# 最小示例（Fun-ASR-Realtime，Paraformer 只需替换 `Model`）：
+### Python 快速示例（Fun-ASR-Realtime）
+
+```python
+import os
+import dashscope
+
+client = dashscope.Client(
+    api_key=os.environ.get('DASHSCOPE_API_KEY'),
+    workspace="{WorkspaceId}",
+    region="cn-beijing",
+)
+# 使用 client.audio.asr.recognize_file 识别本地文件
+# 或 client.audio.asr.recognize 创建双向流式会话
+```
+
+SDK 版本要求：DashScope Python SDK ≥ 2.0.1；Qwen-ASR-Realtime Java SDK ≥ 2.22.5。
+
+### C# 快速示例（Fun-ASR / Paraformer 共用接口）
 
 ```csharp
 await using var client = new FunAsrSpeechTranscriber(new FunAsrTranscriberOptions
 {
-    Model = "fun-asr-realtime",
+    Model = "fun-asr-realtime",  // 或 "paraformer-realtime-v2"
     Url = "wss://WorkspaceId.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference",
     Format = "wav",
     SampleRate = 16000,
 });
 client.SentenceEnd += (_, e) => Console.WriteLine(e.Sentence.Text);
-await client.StartAsync();          // 发送 run-task，等待 task-started
-// 循环 SendAudioAsync 上行音频帧
-await client.StopAsync();           // 等待 task-finished
+await client.StartAsync();
+// 循环 SendAudioAsync ...
+await client.StopAsync();
 ```
 
-移动端（Android/iOS/HarmonyOS/Flutter）统一遵循：初始化 → 设置连接参数与识别参数 → `startDialog` → 在音频状态回调中开启录音 → 持续提供/推送音频 → 在事件回调中取结果 → `stopDialog` 并等待 `EVENT_TRANSCRIBER_COMPLETE` → `release`。Flutter 通过 `nls_config.model` 切换模型，Qwen-Audio-ASR-Message/Streaming 与 Fun-ASR 共用会话与收音接口。
+### AOQ 接入（仅 Fun-ASR-Realtime）
 
-> **注意**：C# SDK 文档中 `FunAsrTranscriberOptions.Model` 的默认值标注为 `qwen-audio-3.1-asr-flash-streaming`，而非 Fun-ASR 或 Paraformer 系列模型。调用本目录下的模型时必须显式设置 `Model`，不要依赖默认值。
+AOQ 基于 WebRTC/MoQ 协议，客户端通过 Audio 轨上传音频、Data 轨收发事件。流程：AppServer 获取连接凭证 → 客户端初始化 AOQ SDK → 建连并发布/订阅媒体轨 → 通过 Data 轨发送 run-task 等事件。详见 [Fun-ASR-Realtime AOQ 接入](../../raw/_short/fun-asr-realtime-aoq-access-18b59bd85ad6d915.md)。
 
 ## 限制和注意事项
 
-- **鉴权安全**：API Key 应配置到环境变量，禁止硬编码。移动端一律由应用服务端生成临时 API Key（有效期 60 秒）下发，不要在客户端保存长期 Key。
-- **地域与 Key 匹配**：北京与新加坡的 API Key 不通用；使用业务空间专属域名时，API Key、Workspace ID 与服务地址必须同地域。
-- **音频一致性**：`format` 与 `sample_rate` 必须与实际输入严格一致。非 PCM 源可用 ffmpeg 转换：`ffmpeg -i in.mp3 -ar 16000 -ac 1 -f s16le out.pcm`。
-- **8 kHz 专用模型**：`fun-asr-flash-8k-realtime`、`paraformer-realtime-8k-v2` 仅接受 8000 Hz。Flutter/移动端示例默认采集 16 kHz，切换到 8k 模型时需同时修改录音采样率与 `nls_config.sample_rate`。
-- **结果取舍**：中间结果（`sentence_end=false` / `PartialResult`）文本可能变化，落库或下游处理请以最终结果（`sentence_end=true` / `SentenceEnd`）为准；`heartbeat=true` 的心跳结果直接忽略。
-- **上下文限制**：仅 `fun-asr-realtime` 支持 `input.context`，且受 5 条/400 字符/轮次顺序约束，超限会被截断或丢弃。
-- **资源释放**：任务结束后务必调用 `StopAsync`/`stop`/`stopDialog` 等待完成事件，并在不再使用时 `DisposeAsync`/`release` 释放连接与 SDK 资源。
-- **协议不可混用**：任务式与会话式的事件名、字段结构完全不同，切换模型系列时需同步更换事件处理逻辑，不能仅替换模型 ID。
+1. **地域限制**：Paraformer 仅支持华北2（北京）地域，不可在新加坡使用。Fun-ASR-Realtime 和 Qwen-ASR-Realtime 同时支持北京和新加坡。
+
+2. **上下文增强**：仅 `fun-asr-realtime` 模型支持 `input.context` 字段。上下文消息（`input_text` 和 `text` 类型）各最多 5 条，每轮文本总长度不超过 400 字符。
+
+3. **采样率匹配**：`sample_rate` 参数必须与实际输入音频一致。8k 专用模型（`fun-asr-flash-8k-realtime`、`paraformer-realtime-8k-v2`）不接受非 8000 Hz 输入。Qwen-ASR-Realtime 设置 8000 Hz 时服务端会升采样到 16000 Hz，可能引入微小延迟。
+
+4. **移动端安全**：Android / iOS / HarmonyOS / Flutter 应用禁止硬编码长期 API Key，应由服务端生成临时 API Key（有效期 60 秒）下发给客户端。
+
+5. **协议差异**：Fun-ASR-Realtime 和 Paraformer 使用 DashScope duplex 协议（`run-task` → 二进制音频 → `finish-task`），而 Qwen-ASR-Realtime 使用类 OpenAI Realtime 协议（`session.update` → `input_audio_buffer.append`）。两者事件结构不兼容，切换模型时需同步修改客户端逻辑。
+
+> **注意**：C# SDK 中 `FunAsrTranscriberOptions.Model` 的默认值为 `qwen-audio-3.1-asr-flash-streaming`（属于 Qwen-Audio-ASR 系列而非本目录模型），使用 Fun-ASR 或 Paraformer 时必须显式指定正确的模型 ID。
+
+6. **音频发送节奏**：客户端应按音频实际播放速率发送数据（如每 100ms 发送 3200 字节 @16kHz/16bit），避免一次性灌入大量数据导致服务端缓冲溢出或识别质量下降。
 
 ## 来源文档
 

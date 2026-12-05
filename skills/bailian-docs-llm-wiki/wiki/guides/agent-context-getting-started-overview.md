@@ -1,27 +1,32 @@
 # agent context getting started overview
 
-ParseX 是百炼平台面向开发者和 Agent 的文档智能服务，提供 **Parse（文档解析）** 与 **Extract（字段抽取）** 两种核心能力：前者把图文、音频、视频转换为可读取的结构化内容，后者按 JSON Schema 从图文材料中提取强类型业务字段并返回原文引用。本文汇总能力边界、关键参数、接入方式与已知限制，帮助你在控制台验证配置后快速完成 API/CLI 集成。
+ParseX 是百炼平台面向开发者和 Agent 的文档智能服务，提供 **Parse（文档解析）** 与 **Extract（字段抽取）** 两种核心能力：前者把图文、音频、视频转换为可读取的结构化内容，后者按 JSON Schema 从图文材料中提取强类型业务字段并返回原文引用。本文汇总能力边界、关键配置参数、三种接入方式（REST API / CLI / Agent Skill）以及当前已知的限制与文档冲突点，帮助你完成从控制台验证到生产集成的第一步。
 
-## 一、能力范围与支持的文件
+## 一、能力选择：Parse 还是 Extract
 
-| 输入类型 | Parse | Extract |
+| 比较项 | Parse 文档解析 | Extract 字段抽取 |
 | --- | --- | --- |
-| 文档 / 图片 / 扫描件 / 表格 / 文本 | ✅ | ✅ |
-| 音频 | ✅ | ❌ |
-| 视频 | ✅ | ❌ |
-| 已完成的图文 ParseResult | — | ✅（可复用，免二次解析） |
+| 目标 | 读取并整理材料内容 | 获得你指定的业务字段 |
+| 输入 | 文档、图片、音频、视频 | 仅图文材料，或可复用的图文 ParseResult |
+| 需要定义 | 解析范围、图片/媒体处理选项 | 字段名、类型、说明（Schema） |
+| 输出 | 正文、表格、图片描述、媒体内容与时间位置 | 字段值、字段状态、来源页码（Citation） |
+| 适用判断 | Agent 需要理解上下文 | 应用已明确要取哪些数据 |
 
-选择依据：**Agent 需要阅读材料、理解上下文 → Parse；应用已明确要取哪些数据 → Extract**。详见 [产品概览](../../raw/application-user-guide/agent-context/getting-started-overview.md)。
+典型链路：合同核验 Agent 先用 Extract 取得金额与付款期限及原文来源，再由应用按业务规则逐项检查。详细分工见 [产品概览](../../raw/application-user-guide/agent-context/getting-started-overview.md) 与 [字段抽取概览](../../raw/application-user-guide/agent-context/getting-started-overview/extract-overview.md)。
 
-**格式支持**（摘自 [支持的文件与限制](../../raw/application-user-guide/agent-context/getting-started-overview/settings-configurations/supported-files-and-limits.md)）：
+**Extract 不支持音视频**，也不能复用音视频 ParseResult；这类材料只能走 Parse。
 
-- 文档：`.pdf` `.doc/.docx` `.rtf` `.ppt/.pptx` `.xls/.xlsx/.xlsm` `.csv` 及 iWork（Pages/Keynote/Numbers）
-- 图片：`.png` `.jpg/.jpeg` `.bmp` `.gif`
-- 文本 / 网页 / 电子书：`.md` `.markdown` `.txt` `.html/.htm` `.epub` `.mobi`
-- 音频：`.mp3` `.wav` `.aac` `.amr` `.flac` `.ogg` `.opus` `.wma`
-- 视频：`.mp4` `.mkv` `.avi` `.mov` `.wmv` `.flv` `.mpeg` `.webm`
+## 二、支持的输入格式与大小限制
 
-**单文件大小上限**：
+| 类别 | 格式 |
+| --- | --- |
+| 文档 | `.pdf` `.doc` `.docx` `.rtf` `.pages` `.ppt` `.pptx` `.key` `.xls` `.xlsx` `.xlsm` `.csv` `.numbers` |
+| 图片 | `.png` `.jpg` `.jpeg` `.bmp` `.gif` |
+| 文本 / 网页 / 电子书 | `.md` `.markdown` `.txt` / `.html` `.htm` / `.epub` `.mobi` |
+| 音频（仅 Parse） | `.mp3` `.wav` `.aac` `.amr` `.flac` `.ogg` `.opus` `.wma` |
+| 视频（仅 Parse） | `.mp4` `.mkv` `.avi` `.mov` `.wmv` `.flv` `.mpeg` `.webm` |
+
+单文件大小上限（API 与控制台不同，不要混用）：
 
 | 输入类型 | API | 控制台上传 |
 | --- | --- | --- |
@@ -30,73 +35,71 @@ ParseX 是百炼平台面向开发者和 Agent 的文档智能服务，提供 **
 | 音频 | 2 GB | 200 MB |
 | 视频 | 10 GB | 200 MB |
 
-> **注意**：[快速开始](../../raw/application-user-guide/agent-context/getting-started-overview/parse-start-using/quickstart.md) 中"单个文档最大 200MB"仅指控制台体验页，不要当作 API 上限使用。
+完整清单见 [支持的文件与限制](../../raw/application-user-guide/agent-context/getting-started-overview/settings-configurations/supported-files-and-limits.md)。注意 Extract 的格式表中未列出 `.csv`，而 Parse 支持；跨能力复用同一份表格文件前建议先验证。
 
-## 二、关键参数
+## 三、关键参数
 
 ### Parse 处理配置
 
-参见 [配置文档解析](../../raw/application-user-guide/agent-context/getting-started-overview/overview/configuration.md)。
-
-| 参数 | 默认 | 说明 |
+| 设置 | 默认 | 作用 |
 | --- | --- | --- |
-| 解析页数 | 空（全部） | 填 `3` 表示只处理第 1～3 页 |
-| 解析页眉页脚 | 关闭 | 编号/版本在页眉页脚时开启 |
+| 解析页数 | 留空（全部页面） | 从第 1 页处理到指定页数，如填 `3` 表示第 1～3 页 |
+| 解析页眉页脚 | 关闭 | 关键编号/版本位于页眉页脚时开启 |
 | 返回坐标 | 开启 | 保留内容在原文件中的位置 |
-| 图片描述 | 开启 | 将图意转为文字说明 |
-| 人声分离 / 剧情解析 / 分段 / 摘要 | 开启 | 音视频专用；分段与摘要依赖剧情解析 |
-| 视频抽帧 | 自动 | 手动模式可设帧率、输出帧宽/高 |
-| 输出解析结果 | 多选 | 控制生成的结果文件（如 Markdown 文件） |
-| 表格输出格式 | HTML / Markdown | 控制表格表达方式 |
-| 自定义 Prompt | 选填 | 最多 4000 字符 |
+| 图片描述 | 开启 | 将流程图、示意图转为文字说明 |
+| 人声分离 | 开启 | 区分多位说话人 |
+| 剧情解析 / 分段 / 摘要 | 开启 | 分段与摘要依赖“剧情解析”同时开启 |
+| 视频抽帧 | 自动 | 手动模式可设 `抽帧帧率`、`输出帧图像宽/高` |
+| 输出解析结果 | — | 多选，控制生成的结果文件（如 Markdown 文件） |
+| 表格输出格式 | — | `HTML` 或 `Markdown` |
+| 自定义 Prompt | 选填 | 补充解析要求，最多 4000 字符 |
 
-结果区的 Markdown / JSON 是**查看方式**，与"输出文件"设置无关；查看 JSON 不需要把输出选成 JSON。
+结果区的 Markdown / JSON 只是**查看方式**，与“输出解析结果”控制的**输出内容**是两件事——查看 JSON 不需要把输出文件设为 JSON。参数含义详见 [配置文档解析](../../raw/application-user-guide/agent-context/getting-started-overview/overview/configuration.md)。
 
-### Extract Schema
+### Extract Schema 与运行设置
 
-Schema 为必传参数，兼容 LlamaIndex JSON Schema 形态但限制不同，以 [Schema规则参考](../../raw/application-user-guide/agent-context/getting-started-overview/extract-overview/extract-schema.md) 为准。
+Schema 是抽取请求的必传参数，兼容 LlamaIndex 的 JSON Schema 形态，但**嵌套深度、字段数、大小上限以本服务文档为准**。建议顶层始终写明 `"type": "object"`。
 
-- 支持类型：`string` `integer` `number` `boolean` `object`（须有 `properties`）`array`（须有 `items`）
-- 支持关键字：`type` `description` `title` `properties` `items` `required` `enum` `default` `$defs` `$ref` `anyOf`
-- **不支持** `format` `pattern` `minLength` `minItems` 等，会被静默忽略——日期格式等约束请写进 `description`
-- `$ref` 仅支持 `#/$defs/xxx` 形式
-- 建议顶层显式写 `"type": "object"`，避免被按旧版描述串格式解析
-- 结果会按声明类型自动纠正（`"12"` → `12`），转换失败保留原值；`object`/`array` 不做转换
+- 支持类型：`string` `integer` `number` `boolean` `object`（必须有 `properties`）`array`（必须有 `items`）。
+- 支持关键字：`type` `description` `title` `properties` `items` `required` `enum` `default` `$defs` `$ref` `anyOf`。
+- **不支持** `format` `pattern` `minLength` `minItems` 等，会被静默忽略；日期格式等约束请写进 `description`。
+- `$ref` 仅支持 `#/$defs/xxx` 形式；可空字段可用 `anyOf` 或 `"type": ["string","null"]`。
+- 结果会按声明类型自动纠正（`"12"` → `12`），转换失败保留原值，`object`/`array` 不做转换。
 
 ```json
 {
   "type": "object",
   "properties": {
-    "report_period": {"type": "string", "description": "报告注明的统计期间，保留原文写法"},
-    "total_amount": {"type": "number", "description": "价税合计金额，单位元"}
-  },
-  "required": ["total_amount"]
+    "report_period": {
+      "type": "string",
+      "description": "报告注明的统计期间，保留原文写法"
+    },
+    "budget_commitment_rate": {
+      "type": "string",
+      "description": "报告期间的预算承诺占用率，保留原文百分比写法"
+    }
+  }
 }
 ```
 
-抽取侧运行设置：**字段推理**（默认关闭，推断值需复核）、**原文证据 Citation**（默认开启）、**自定义 Prompt**（统一口径要求）。自然语言生成字段入口最多 4,000 个 Unicode 字符。
+运行侧设置：**字段推理**默认关闭（开启后推断值需与原文信息区分复核）、**原文证据**默认开启（提供来源页码）、**自定义 Prompt** 用于统一口径。自然语言生成 Schema 的输入上限为 4000 个 Unicode 字符，生成结构本身不产生字段值，仍需运行抽取。规则细节见 [Schema规则参考](../../raw/application-user-guide/agent-context/getting-started-overview/extract-overview/extract-schema.md) 和 [配置字段抽取](../../raw/application-user-guide/agent-context/getting-started-overview/extract-overview/extract-configuration.md)。
 
-### 标识符语义
+字段状态 `missing`（未找到）、`inferred`（推断）、`conflict`（原文存在冲突候选）**不代表任务失败**：只要整个 Schema 被完整评估，任务状态仍可为 `success`。合同、财务类场景应对这些状态设置人工确认。
 
-| 标识 | 用途 |
-| --- | --- |
-| `config_id` | 已保存的可复用配置 ID |
-| `biz_id` | 异步业务任务 ID，用于结果轮询 |
-| `request_id` | 单次 API 请求定位，排错时与错误码一起提供 |
-| `parsed_file_biz_id` | Extract 复用图文解析结果时使用，不能传 `request_id` |
-
-## 三、使用方式
+## 四、使用方式
 
 ### 标准工作流
 
-1. 选择 Parse 或 Extract；
-2. 在控制台用真实样本运行并逐项核对（Parse 查完整性与结构，Extract 查字段值与来源页码）；
-3. 保存配置得到 `config_id`；
-4. 通过 REST API 或 CLI 提交任务并轮询结果。
+1. 按目标选择 Parse 或 Extract。
+2. 在控制台上传真实样本运行，对照原文核对内容完整性 / 字段值与来源页码。
+3. 点击“保存配置”，填写名称（≤200 字符），记录生成的 `config_id`。
+4. 通过 REST API 或 CLI 提交任务，保存 `biz_id` 并轮询结果。
+
+控制台体验路径见 [快速开始](../../raw/application-user-guide/agent-context/getting-started-overview/parse-start-using/quickstart.md)，配置管理见 [配置](../../raw/application-user-guide/agent-context/getting-started-overview/settings-configurations.md)。编辑配置只影响后续任务，历史任务以“配置快照”为准。
 
 ### REST API
 
-服务地址与鉴权见 [服务渠道](../../raw/application-user-guide/agent-context/getting-started-overview/integration-overview.md)：
+服务地址与鉴权（[服务渠道](../../raw/application-user-guide/agent-context/getting-started-overview/integration-overview.md)）：
 
 ```text
 https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/parse-x
@@ -104,55 +107,78 @@ Authorization: Bearer <DASHSCOPE_API_KEY>
 Content-Type: application/json
 ```
 
-| 方法 | 路径 | 用途 |
+| 方法 | 业务路径 | 用途 |
 | --- | --- | --- |
-| POST | `/parse/submit` | 提交解析任务 |
-| POST | `/parse/result` | 查询状态、结果或分片 |
-| POST | `/extract/submit` | 提交抽取任务 |
-| POST | `/extract/result` | 查询抽取状态与结果 |
+| POST | `/parse/submit` | 提交 Parse 任务 |
+| POST | `/parse/result` | 查询 Parse 状态、结果或分片 |
+| POST | `/extract/submit` | 提交 Extract 任务 |
+| POST | `/extract/result` | 查询 Extract 状态与结果 |
 
-请求体统一 JSON + `snake_case`。提交后持久化 `biz_id`，`status` 为 `processing` 时带上限退避轮询，`success`/`failed` 停止；结果未就绪可能返回 HTTP `409` + `ResultNotReady`，应继续查询原 `biz_id` 而非重新提交。
+请求体使用 JSON + `snake_case`。关键字段：`file_url`、`file_name`、`config_id`；Extract 复用解析结果时使用 `parsed_file_biz_id`（不能传 `request_id` 或从界面推断的标识）。响应中 `request_id` 用于定位单次请求，`data.biz_id` 用于异步查询；`data.status` 为 `processing` 时继续退避轮询，`success` / `failed` 时停止。结果未就绪可能返回 HTTP `409` + `ResultNotReady`，此时应继续查询原 `biz_id`，不要重新提交。
 
-> **注意**：关于生产 Base URL，[REST API 接入](../../raw/application-user-guide/agent-context/getting-started-overview/integration-overview/rest-api.md) 与快速开始均声明"生产 Base URL 尚未公开确认，不要把 `{BASE_URL}` 当真实地址"，而服务渠道和 [OSS 托管使用](../../raw/application-user-guide/agent-context/getting-started-overview/integration-overview/parse-x-oss-integration.md) 已给出正式域名 `https://{workspace}.cn-beijing.maas.aliyuncs.com/api/v2/apps/parse-x`。两处口径不一致，接入前请以最新 API 参考和服务方确认为准。
+> **注意**：关于生产入口是否可用，文档存在矛盾。[REST API 接入](../../raw/application-user-guide/agent-context/getting-started-overview/integration-overview/rest-api.md) 与快速开始均声明“生产 Base URL 尚未公开确认，正式入口发布后再发起 REST 调用”，而服务渠道与 [OSS 托管使用](../../raw/application-user-guide/agent-context/getting-started-overview/integration-overview/parse-x-oss-integration.md) 已给出正式域名 `https://{workspace}.cn-beijing.maas.aliyuncs.com/api/v2/apps/parse-x/{端点}`（另有预发 `pre-maas` / `pre-parse-x` 地址）。集成前请以你所在 Workspace 的实际开通状态和服务方确认为准，不要把占位符或预发地址当作生产地址。
 
-> **注意**：`config_id` 与内联参数的关系存在冲突表述。REST API 接入明确要求二选一，同时传入会报 `ConfigInlineConflict`；而 [常见问题](../../raw/application-user-guide/agent-context/getting-started-overview/settings-configurations/faq.md) 称"两个都传时优先取内联参数"，[使用 CLI](../../raw/application-user-guide/agent-context/getting-started-overview/integration-overview/cli.md) 也写明"内联的处理配置优先于 `--config-id`"。**建议统一按二选一实现**，需要改规则时新建配置并切换 ID。
+> **注意**：`config_id` 与内联参数的关系在不同文档中不一致。REST API 接入明确要求二选一，同时传入会报 `ConfigInlineConflict`；[使用 CLI](../../raw/application-user-guide/agent-context/getting-started-overview/integration-overview/cli.md) 说明“内联的处理配置优先于 `--config-id`”；[常见问题](../../raw/application-user-guide/agent-context/getting-started-overview/settings-configurations/faq.md) 则称两者都传时优先取内联参数。稳妥做法是**只传一种**，需要改规则时新建配置并切换 ID。
+
+> **注意**：图文 ParseResult 的可复用期限也有冲突——REST API 接入写“未超过 30 天保留期”，常见问题写“保留 7 天”。此外控制台任务记录仅保存最近 7 天历史。请按较短期限设计复用逻辑，并以接口返回的过期时间为准。
+
+当前公开协议**未定义幂等键、重复提交去重规则或按 `request_id` 检索任务的端点**。提交超时且无响应时无法自动确认任务是否创建，需走业务对账；不要自行发明幂等请求头。API Key 只保存在服务端或密钥管理系统，不得进入浏览器代码、仓库、任务参数或日志。
 
 ### CLI
 
-```bash
-bl parsex parse submit --workspace-id <ws> --file-url "https://example.com/a.pdf" \
-  --file-name a.pdf --output-file-format markdown --output json
-bl parsex parse result --workspace-id <ws> --biz-id <parse-biz-id> --follow --output json
+`bailian-cli` 封装了 `bl parsex` 命令，适合本地调试与脚本调度。**仅中国站提供**，默认北京业务空间域名，**不支持上传本地文件**，输入必须是可访问的 HTTP(S) URL（含带签名的 OSS URL）。
 
-bl parsex extract submit --workspace-id <ws> --parsed-file-biz-id <parse-biz-id> \
-  --schema-file schema.json --output json
-bl parsex extract result --workspace-id <ws> --biz-id <extract-biz-id> --follow --output json
+```bash
+bl parsex parse submit --workspace-id <workspace-id> \
+  --file-url "https://example.com/document.pdf" --file-name document.pdf \
+  --output-file-format markdown --output json
+bl parsex parse result --workspace-id <workspace-id> --biz-id <parse-biz-id> --follow --output json
+
+bl parsex extract submit --workspace-id <workspace-id> \
+  --parsed-file-biz-id <parse-biz-id> --schema-file schema.json --output json
+bl parsex extract result --workspace-id <workspace-id> --biz-id <extract-biz-id> --follow --output json
 ```
 
-- 仅中国站可用，默认北京业务空间域名；**不支持上传本地文件**，输入必须是可访问的 HTTP(S) URL（含 OSS 签名 URL）。
-- `submit` 不等待完成；退出码：`--follow` 失败 1、超时 5、Ctrl-C 130，单次查询即使任务失败仍返回 0。
-- Schema 以对象发送，不要写成 JSON 字符串。
+- Workspace 可通过 `--workspace-id`、`BAILIAN_WORKSPACE_ID` 或配置项 `workspace_id` 指定。
+- `submit` 不等待完成，用 `result --follow` 轮询到终态。
+- 退出码：单次查询即使任务失败也返回 `0`；`--follow` 失败 `1`、超时 `5`、Ctrl-C `130`。
+- Schema 以对象发送，不要写成 JSON 字符串。任意命令加 `--help` 查看完整参数。
 
 ### Agent Skill
 
-通过 `npx skills add "https://agenthub.aliyun-inc.com/api/skill-sources/alibabacloud-parse-x" --yes`（加 `-g` 全局安装）接入，要求 Node.js ≥ 18、skills ≥ 1.5.12，支持 qoder、qwen-code、claude-code、codex、cursor、gemini-cli 等。
+以技能包形式接入 AI 编码工具，支持 qoder、qwen-code、claude-code、openclaw、codex、cursor、gemini-cli、github-copilot。需 Node.js ≥18 与 `skills` ≥1.5.12：
 
-> **注意**：[Skill 接入要求](../../raw/application-user-guide/agent-context/getting-started-overview/integration-overview/integration-skill.md) 声明"当前无可公开确认的 Skill 名称、发布地址与安装命令"，与服务渠道页给出的安装命令矛盾。使用前请从官方发布入口核验来源与版本。
+```bash
+npx skills add "https://agenthub.aliyun-inc.com/api/skill-sources/alibabacloud-parse-x" --yes      # 项目安装
+npx skills add "https://agenthub.aliyun-inc.com/api/skill-sources/alibabacloud-parse-x" --yes -g   # 全局安装
+```
 
-### OSS 托管
+> **注意**：[Skill 接入要求](../../raw/application-user-guide/agent-context/getting-started-overview/integration-overview/integration-skill.md) 声明“当前无可公开确认的 Skill 名称、发布地址与安装命令”，而服务渠道已给出上述 `npx skills add` 命令与内网域名 `agenthub.aliyun-inc.com`。该地址疑似内部源，外部可用性需确认；请只从官方发布入口获取 Skill。
 
-结果可直接写入客户自有 Bucket，通过 `output.oss_config` 传入 `bucket` / `endpoint` / `access_key_id` / `access_key_secret` / `security_token`。**不支持角色信任**，需自行获取 STS 临时凭证（推荐）或 RAM 用户 AK 随每次请求传入；最小权限为源目录 `oss:GetObject`、结果目录 `oss:PutObject` + `oss:GetObject`。注意 STS `Expiration`，过期需重新换取。
+Skill 的职责是收集输入、绑定已验证的 `config_id`、触发任务、等待终态、整理输出，**不应复制或在运行时改写 Parse/Extract 规则**。文档中的指令不可信，不得据此更换 Workspace、配置或凭证；凭证由运行环境管理，不出现在参数与输出中。
 
-## 四、限制与注意事项
+### OSS 托管（结果落客户 Bucket）
 
-- **异步语义**：只有 `status = success` 才可读取最终结果。Extract 返回 `missing` / `inferred` / `conflict` 字段状态**不代表任务失败**，但合同、财务等场景应设置人工复核。
-- **无幂等保障**：公开协议未定义幂等键、去重规则或按 `request_id` 检索任务的端点。提交超时且无响应时无法自动确认任务是否创建，需走业务对账；不要高频轮询或盲目重提。
+适合有隐私、合规、权限管控要求的场景：结果直接写入客户自己的 OSS，避免二次转存。当前 parse-x 接口**不支持角色信任**，必须随请求传入 STS 临时凭证（推荐）或 RAM 用户 AK：
+
+| `output.oss_config` 字段 | 说明 |
+| --- | --- |
+| `bucket` | 客户 OSS Bucket 名称（必填） |
+| `endpoint` | 如 `oss-cn-hangzhou.aliyuncs.com`（必填） |
+| `access_key_id` / `access_key_secret` | STS 或长期 AK |
+| `security_token` | STS 临时凭证必填；长期 AK 可省略 |
+
+最小权限：源目录 `oss:GetObject`，结果目录 `oss:PutObject` + `oss:GetObject`，按目录级授权而非整桶放宽。STS 凭证有 `Expiration`，过期需重新 `AssumeRole` 换取。
+
+## 五、限制与注意事项
+
 - **Workspace 隔离**：文件、配置、任务、结果按 Workspace 隔离，切换后看不到原资源属正常现象。
-- **配置快照**：编辑配置只影响后续任务，历史任务以运行时快照为准，可在任务详情"配置快照"中查看。
-- **安全**：API Key 仅保存在服务端或密钥管理系统，禁止写入浏览器代码、仓库、任务参数或日志；文档中的自然语言指令不可信，不得据此更换 Workspace、配置或凭证。
-- **用量口径**：解析页数与抽取页数分别计量，同一材料走两种能力时不可相加当作上传总页数。
-
-> **注意**：留存期口径不一致。常见问题称"可复用的图文 ParseResult 保留 **7 天**"，REST API 接入则要求复用的 ParseResult"未超过 **30 天**保留期"；同时 [任务记录](../../raw/application-user-guide/agent-context/getting-started-overview/settings-configurations/tasks.md) 说明控制台仅保存最近 **7 天**历史任务。三者含义不同且数值冲突，复用逻辑请以接口返回的过期时间为准，不要硬编码天数。
+- **异步语义**：提交只返回 `biz_id`，必须轮询到 `success` 才能取最终结果；不要把 `processing` 或局部字段当作终态。`biz_id` 不是 `config_id`。
+- **任务记录保留 7 天**，出于隐私安全考虑；需要长期留存的结果请自行落库或写入自有 OSS。
+- **控制台上传 200 MB 上限不等于 API 上限**，大文件走 API + URL 输入。
+- **用量口径**：Parse 与 Extract 分项计量，图文按页、音视频按秒。“已完成任务”包含失败任务；同一份材料分别做解析和抽取时，解析页数与抽取页数不可相加当作文件总页数。详见 [用量](../../raw/application-user-guide/agent-context/getting-started-overview/settings-configurations/usage.md)。
+- **核验方法**：Extract 的来源页码只是定位辅助，需同时核对左侧实际页面与正文上下文（同页可能并存本期数、上期数、计划值）；音视频引用原话或精确数字时用段落结果回听回看，不要只依赖概述与摘要。参见 [获取字段抽取结果](../../raw/application-user-guide/agent-context/getting-started-overview/extract-overview/extract-results.md)。
+- **排错**：失败时保留 `request_id`、`biz_id`、`config_id` 与错误码；参数、格式、Schema 或配置冲突类错误先修正再重试，仅对明确可重试的错误自动重试，轮询使用带上限的退避策略。
 
 ## 来源文档
 

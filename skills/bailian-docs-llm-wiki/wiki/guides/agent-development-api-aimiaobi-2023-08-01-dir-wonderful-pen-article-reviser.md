@@ -1,114 +1,115 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful pen article reviser
 
-妙笔文章审校（AiMiaoBi 2023-08-01）提供一组异步 API，用于对文本和图片进行多维度智能审核，覆盖内容准确性、政治合规、安全审查、英文审校等场景。开发者通过提交审核任务、轮询结果、导出报告三步完成集成，支持自定义词库和规则库扩展。
+妙笔文章审校（AiMiaoBi `2023-08-01`）提供文本与图片的智能审核能力，覆盖内容准确性、政治性风险、安全合规、法律引用、英文审校等 12 个审校大类。接口采用「提交任务 → 轮询结果 → 导出报告」的异步模式，共 4 个 API：`SubmitSmartAudit`、`GetSmartAuditResult`、`ListAuditContentErrorTypes`、`ExportAuditContentResult`。本页汇总各接口的参数、审校编码取值与调用注意事项，便于快速集成。
 
-## API 总览
+## 接口总览
 
-本模块包含四个接口，详见 [妙笔-文章审校](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-articl-00686ce96867099f.md)：
+| API | 作用 | RAM Action / 访问级别 |
+| --- | --- | --- |
+| SubmitSmartAudit | 提交智能审核任务，返回 `TaskId` | `aimiaobi:SubmitSmartAudit` / create |
+| GetSmartAuditResult | 按 `TaskId` 查询任务状态与错误明细 | `aimiaobi:GetSmartAuditResult` / get |
+| ListAuditContentErrorTypes | 获取主/子审校维度列表（分页） | `aimiaobi:ListAuditContentErrorTypes` / list |
+| ExportAuditContentResult | 导出 `.docx` 审校报告下载链接 | `aimiaobi:ExportAuditContentResult` / create |
 
-| 接口 | 用途 | RAM Action |
-|------|------|------------|
-| `SubmitSmartAudit` | 提交审核任务，返回 TaskId | `aimiaobi:SubmitSmartAudit` |
-| `GetSmartAuditResult` | 根据 TaskId 查询审核结果 | `aimiaobi:GetSmartAuditResult` |
-| `ListAuditContentErrorTypes` | 获取可用的审校维度及子编码列表 | `aimiaobi:ListAuditContentErrorTypes` |
-| `ExportAuditContentResult` | 导出 Word 格式审校报告 | `aimiaobi:ExportAuditContentResult` |
-
-所有接口的资源类型均为"全部资源"，无条件关键字和关联操作依赖。
+四个接口均不支持资源级授权（资源类型为「全部资源 `*`」），无条件关键字与关联操作。接口清单见 [妙笔-文章审校](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-articl-00686ce96867099f.md)。
 
 ## 支持的审校维度
 
-共 12 个大类，每个大类下有若干子编码（SubCode），完整列表可通过 `ListAuditContentErrorTypes` 动态获取：
+审校分为「主维度（MajorClassCode）」与「子维度（ClassCode / SubCodes）」两层。提交任务时通过 `SubCodes` 指定需要执行的子维度；不传则按平台默认策略执行。完整取值以 [SubmitSmartAudit](../../raw/_short/api-aimiaobi-2023-08-01-submitsmartaudit-1b12b5a3618bb1cf.md) 中的编码表为准，也可运行时调用 `ListAuditContentErrorTypes` 动态获取。
 
-| 大类 | 典型子编码示例 |
-|------|---------------|
-| 内容准确性 | `PhoneticSimilarError`, `PunctuationError`, `ParticleUsageError`, `WordError`, `PersonNameError`, `LocationError`, `ReferenceError`, `NounItemError` |
-| 格式规范问题 | `CapitalizationError`, `NumberError`, `UnitError`, `TraditionalChineseError` |
-| 内容结构问题 | `WordRedundancy`, `DuplicateError`, `LogicContradiction`, `PlaceholderNotFilled` |
-| 政治性问题 | `SensitiveContentRisk`, `NameOrderError`, `FallenOfficialError`, `TitleError` 等 |
-| 安全合规问题 | `ViolenceTerrorismError`, `PornographyError`, `ProhibitedContentError`, `PersonalPrivacyError` 等 |
-| 法律错误 | `LegalReferenceError`, `LegalProvisionsError` |
-| 其他专业知识错误 | `AdvertisingProhibitedWordsError`, `FinancialInformationError`, `TechnicalTermError` |
-| 事实性检查 | `CorrectFact`, `WrongFactError` |
+| 审校大类 | 子维度 code |
+| --- | --- |
+| 内容准确性 | `PhoneticSimilarError`（音/形相似）、`PunctuationError`（标点）、`ParticleUsageError`（的地得）、`WordError`（用词/语法）、`PersonNameError`、`LocationError`、`ReferenceError`、`NounItemError` |
+| 格式规范问题 | `CapitalizationError`、`NumberError`、`UnitError`、`TraditionalChineseError` |
+| 内容结构问题 | `WordRedundancy`、`DuplicateError`、`LogicContradiction`、`PlaceholderNotFilled` |
+| 政治性问题 | `SensitiveContentRisk`、`NameOrderError`、`ConventionalExpressionError`、`DepartmentNameError`、`ImportantSpeechError`、`FallenOfficialError`、`LeaderTitleMatchError`、`TitleError` |
+| 安全合规问题 | `ViolenceTerrorismError`、`PornographyError`、`ProhibitedContentError`、`InsultError`、`DisgracedArtistError`、`PersonalPrivacyError`、`ReportingStandardError` |
+| 法律错误 | `LegalReferenceError`、`LegalProvisionsError` |
+| 其他专业知识错误 | `AdvertisingProhibitedWordsError`、`FinancialInformationError`、`TechnicalTermError` |
+| 事实性检查 | `CorrectFact`（正确项）、`WrongFactError`（错误项） |
 | 图片审核 | `ImageAudit` |
 | 自定义词库 | `WordLibrary` |
 | 规则库审核 | `WrongQuestionBook` |
-| 英文审校 | `TerminologyNormalisation`, `VerbTenseAccuracy`, `SpellingAndLanguageVariety` 等 |
+| 英文审校 | `TerminologyNormalisation`、`VerbTenseAccuracy`、`PunctuationAndQuotationMarks`、`SpellingAndLanguageVariety`、`SentenceStructureAndClarity`、`NumericAndPercentageStyle`、`Others` |
 
-详细编码定义参见 [SubmitSmartAudit](../../raw/_short/api-aimiaobi-2023-08-01-submitsmartaudit-1b12b5a3618bb1cf.md)。
+> **注意**：`ListAuditContentErrorTypes` 返回示例中主维度 code 为 `ContentAccuracy`，而 `SubmitSmartAudit` 文档只给出子维度编码表，未列出主维度 code 映射。若需按大类批量开启，建议先调用 `ListAuditContentErrorTypes` 拉取实际 `MajorClassCode` 与 `SubClasses`，不要硬编码。
 
-## 关键参数说明
+## 关键参数
 
-### SubmitSmartAudit 请求参数
+### SubmitSmartAudit（提交）
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `WorkspaceId` | string | 否 | 业务空间 ID |
-| `Text` | string | 否 | 待审核的文本内容 |
-| `SubCodes` | array\<string\> | 否 | 指定启用的子审核编码列表，不传则使用默认维度 |
-| `ImageUrlList` | array\<object\> | 否 | 图片审核参数，每项含 `Url`（链接或 base64）和 `Id`（唯一标识） |
-| `NoteId` | string | 否 | 规则库 ID，默认 `Default` |
-| `TermsName` | string | 否 | 词库名称，默认 `Default` |
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `WorkspaceId` | string | 业务空间 ID |
+| `Text` | string | 待审核文本内容 |
+| `SubCodes` | array\<string\> | 子审核编码列表，如 `["PunctuationError"]` |
+| `ImageUrlList` | array\<object\> | 图片审核参数，元素含 `Url`（链接或 base64）、`Id`（图片唯一标识） |
+| `imageUrls` | array\<object\> | 旧版图片参数（`url` / `id`），**已弃用** |
+| `NoteId` | string | 规则库审校的规则库 ID，默认 `Default` |
+| `TermsName` | string | 词库审校的词库名称，默认 `Default` |
 
-> **注意**：旧参数 `imageUrls`（小写开头）已弃用，请改用 `ImageUrlList`（大写开头）。两者字段名大小写不同（`url`/`id` vs `Url`/`Id`），迁移时需注意。
+返回 `Data.TaskId`，用于后续查询与导出。
 
-返回值中核心字段为 `Data.TaskId`，后续查询和导出均依赖此 ID。
+> **注意**：`imageUrls`（小写字段 `url`/`id`）已标记弃用，新接入请统一使用 `ImageUrlList`（大写字段 `Url`/`Id`）。两者字段大小写不同，混用会导致图片未被审核。
 
-### GetSmartAuditResult 返回结构
+### GetSmartAuditResult（查询）
 
-调用后通过 `Data.Status` 判断任务状态：
+请求参数：`WorkspaceId`、`TaskId`。返回 `Data.Status` 与 `Data.ErrorItemDetails`。
 
-| Status 值 | 含义 |
-|-----------|------|
-| `PENDING` | 待执行 |
-| `RUNNING` | 执行中 |
-| `SUCCESSED` | 成功 |
-| `SUSPENDED` | 暂停 |
-| `FAILED` | 失败 |
-| `CANCELLED` | 取消 |
+任务状态枚举：`PENDING`（待执行）、`RUNNING`（执行中）、`SUCCESSED`（成功）、`SUSPENDED`（暂停）、`FAILED`（失败）、`CANCELLED`（取消）。
 
-任务成功后，`Data.ErrorItemDetails` 数组包含每条审核错误的明细：
+错误明细字段：
 
-- `Context` — 原文片段
-- `ErrorWord` / `RightWord` — 错误词与推荐修改词
-- `Offset` / `ContextOffset` — 全文偏移与上下文内偏移
-- `MajorCode` / `SubClassCode` — 主错误码与子错误码
-- `ErrorLevel` — 错误等级（1=严重, 2=警告, 3=提示, 4=建议）
-- `Reason` — 错误原因说明
-- `Url` — 图片审核场景下命中图片的公网地址
-- `CheckId` — 审核项唯一标识
+| 字段 | 说明 |
+| --- | --- |
+| `Context` / `ContextOffset` | 原文片段及错误词在片段内的偏移 |
+| `Offset` | 错误词在全文中的偏移索引 |
+| `ErrorWord` / `RightWord` | 错误词与推荐修改词 |
+| `MajorCode` / `MajorCodeDesc` | 主错误码与描述 |
+| `SubClassCode` / `SubClassDesc` | 子错误码与描述 |
+| `Reason` | 错误原因说明 |
+| `ErrorLevel` | 1-严重、2-警告、3-提示、4-建议 |
+| `CheckId` | 审核项唯一标识 |
+| `Url` | 图片审核场景下命中项的公网图片地址 |
+| `ErrorMessage` | 终态非 `SUCCESSED` 时的失败原因 |
 
-非 `SUCCESSED` 状态时需读取 `Data.ErrorMessage` 获取失败原因。详见 [GetSmartAuditResult - 查询智能审校结果](../../raw/_short/api-aimiaobi-2023-08-01-getsmartauditresult-d5d51df64c9a539b.md)。
+字段定义详见 [GetSmartAuditResult - 查询智能审校结果](../../raw/_short/api-aimiaobi-2023-08-01-getsmartauditresult-d5d51df64c9a539b.md)。
 
-### ExportAuditContentResult
+### ListAuditContentErrorTypes（维度列表）
 
-传入 `TaskId`，返回 `Data` 字段为 `.docx` 格式报告的公网下载 URL。
+请求：`WorkspaceId`、`MaxResults`（最大记录数）、`NextToken`（翻页 Token）。
+返回：`Data[]`（`MajorClassCode`、`MajorClassName`、`SubClasses[].ClassCode/ClassName`）以及 `NextToken`、`TotalCount`、`MaxResults`。`NextToken` 非空时继续翻页。
 
-> **注意**：导出链接有效期仅 **1 小时**，需在有效期内完成下载或转存。
+### ExportAuditContentResult（导出）
 
-### ListAuditContentErrorTypes
+请求：`WorkspaceId`、`TaskId`。返回 `Data` 为 `.docx` 报告的公网可访问 URL，**有效期 1 小时**。参见 [ExportAuditContentResult - 导出智能审校报告](../../raw/_short/api-aimiaobi-2023-08-01-exportauditcontentresult-12ec62cdb9103ee9.md)。
 
-支持分页查询（`MaxResults` + `NextToken`），返回主维度 `MajorClassCode` / `MajorClassName` 及其下属子维度 `ClassCode` / `ClassName` 列表。建议在初始化时调用一次缓存结果，避免硬编码子编码。
+## 使用方式
 
-## 典型调用流程
+典型调用链：
 
+1. （可选）调用 `ListAuditContentErrorTypes` 获取可用审校维度，确定 `SubCodes`。
+2. 调用 `SubmitSmartAudit` 传入 `Text`（或 `ImageUrlList`）与 `SubCodes`，拿到 `TaskId`。
+3. 轮询 `GetSmartAuditResult`，直到 `Status` 进入终态（`SUCCESSED` / `FAILED` / `CANCELLED`）。
+4. `SUCCESSED` 后读取 `ErrorItemDetails` 渲染批注；如需离线报告，调用 `ExportAuditContentResult` 并在 1 小时内下载。
+
+```text
+SubmitSmartAudit(Text, SubCodes) -> TaskId
+loop: GetSmartAuditResult(TaskId) -> Status in {SUCCESSED, FAILED, CANCELLED}
+ExportAuditContentResult(TaskId) -> docx URL (TTL 1h)
 ```
-1. （可选）ListAuditContentErrorTypes → 获取可用 SubCodes
-2. SubmitSmartAudit(Text, SubCodes, ...) → 拿到 TaskId
-3. 轮询 GetSmartAuditResult(TaskId) → 等待 Status == "SUCCESSED"
-4. 读取 ErrorItemDetails 展示/处理审核结果
-5. （可选）ExportAuditContentResult(TaskId) → 下载 .docx 报告
-```
 
-轮询间隔建议 2-5 秒，具体取决于文本长度和图片数量。
+调试可直接使用 OpenAPI Explorer（免签名并自动生成 SDK 示例），例如 `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/GetSmartAuditResult`。全妙产品同时支持 iframe 嵌入方式对接前端审校界面，适合不想自建结果展示层的场景。
 
 ## 限制与注意事项
 
-- **异步模型**：提交与结果查询分离，不要在 `SubmitSmartAudit` 返回后立即期望拿到审核结果。
-- **图片参数迁移**：`imageUrls` 已标记弃用，新接入务必使用 `ImageUrlList`。
-- **报告时效**：导出的 Word 报告 URL 1 小时后失效，需及时下载。
-- **iframe 嵌入**：全妙产品支持 iframe 方式嵌入前端页面，适合需要可视化审校界面的场景，具体方案参考产品文档中的 iframe 定制方案。
-- **权限配置**：四个接口的 RAM Action 相互独立，按需授权即可；若只读结果不需要 Submit 权限。
-- **错误处理**：所有接口统一返回 `Success`、`Code`、`Message`、`HttpStatusCode`，业务错误码详见[错误中心](https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode)。
+- **异步语义**：`SubmitSmartAudit` 只返回 `TaskId`，不含审核结论；必须轮询查询接口。建议设置退避轮询与超时上限，并对 `SUSPENDED` 状态做单独处理（非终态，但不会自行推进到成功）。
+- **成功判定**：外层 `Success`/`HttpStatusCode` 表示 HTTP 调用是否成功，业务结果需再看 `Data.Status`。文档示例中出现 `Success: true` 同时 `Code: DataNotExists`、`HttpStatusCode: 400` 的组合，属示例占位值，不要据此实现判断逻辑。
+- **报告链接时效**：导出 URL 1 小时后失效，需及时转存；过期后重新调用导出接口。
+- **偏移量使用**：`Offset` 基于提交的原始 `Text` 计算，若在提交前对文本做过裁剪或规范化，回写批注位置会错位。
+- **图片入参**：`Url` 可为链接或 base64；base64 体积较大时注意请求体上限与超时配置。
+- **权限**：四个 Action 均为全部资源级授权，无法按业务空间做资源级隔离，需在应用层自行校验 `WorkspaceId` 归属。
+- **错误码**：统一查阅错误中心 `https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode`；`SubmitSmartAudit` 的参数与编码可能随版本调整，集成前对照其变更历史确认。
 
 ## 来源文档
 

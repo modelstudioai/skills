@@ -85,7 +85,7 @@ DashScope SDK 支持 **Java** 和 **Python**。多模态交互模型另有 Realt
 
 1. 选择更高级别模型（Max > Plus > Turbo）
 2. 提示词工程：限定回答范围、要求引用来源
-3. RAG 检索增强生成
+3. [RAG 检索增强生成](../concepts/rag-retrieval-augmented-generation.md)
 4. 插件/MCP 处理结构化计算
 5. 降低 `temperature`、`top_k`、`top_p` 等随机性参数
 6. 后处理验证（增加成本和延迟）

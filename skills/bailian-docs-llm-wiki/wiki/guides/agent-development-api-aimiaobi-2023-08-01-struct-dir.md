@@ -1,135 +1,108 @@
 # agent development api aimiaobi 2023 08 01 struct dir
 
-本页汇总 AiMiaoBi（AI 全妙）API `aimiaobi-2023-08-01` 版本下的公共数据结构定义，涵盖选题、大纲检索、写作素材、溯源及文体模板等核心对象。这些结构在多个 API 接口的请求和响应中被复用，开发者可据此理解字段含义与嵌套关系。完整目录见 [数据结构](../../raw/_short/api-aimiaobi-2023-08-01-struct-dir-8d9cdd01a7255bee.md)。
-
----
+本页汇总 AiMiaoBi（AI 全妙）API `2023-08-01` 版本中定义的公共数据结构，涵盖选题、大纲检索与写作、新闻素材、生成溯源以及写作文体模板等场景。这些结构作为各 API 接口的请求/响应嵌套对象被复用，开发者在对接智能写作类接口时应先熟悉其字段含义与层级关系。完整索引见 [数据结构](../../raw/_short/api-aimiaobi-2023-08-01-struct-dir-8d9cdd01a7255bee.md)。
 
 ## 数据结构总览
 
-| 结构名称 | 用途 |
-|---|---|
-| **TopicSelection** | 选题对象，包含视角、摘要及大纲列表 |
-| **WritingOutline** | 写作大纲，支持递归子大纲、检索关键词和字数要求 |
-| **OutlineSearchResult** | 大纲检索结果，关联 query、大纲标识及素材列表 |
-| **OutlineWritingArticle** | 新闻/素材对象，携带来源、发布时间及所属大纲信息 |
-| **HottopicNews** | 热点新闻对象，含标题、内容、URL 及评论列表 |
-| **GenerateTraceability** | 生成内容溯源对象，记录引用新闻及文中索引位置 |
-| **WritingStyleTemplateDefine** | 写作文体模板定义，包含表单字段列表和示例 |
-| **WritingStyleTemplateField** | 文体模板的单个表单字段定义，支持多种前端组件类型 |
+| 结构名 | 用途 |
+| --- | --- |
+| TopicSelection | 选题对象：视角、摘要及选题大纲列表 |
+| OutlineSearchResult | 大纲检索结果：query、大纲及其关联素材 |
+| WritingOutline | 写作大纲：支持递归子大纲、检索关键词、字数要求 |
+| OutlineWritingArticle | 新闻/素材对象：URL、内容、检索源、所属大纲 |
+| HottopicNews | 热点新闻对象：标题、内容、URL、评论列表 |
+| GenerateTraceability | 生成内容溯源：引用新闻列表及正文角标索引 |
+| WritingStyleTemplateDefine | 写作文体模板定义：表单字段 + 示例值 |
+| WritingStyleTemplateField | 文体模板单个表单字段的完整定义（含级联） |
 
----
+按业务链路可分为三组：**选题与大纲**（TopicSelection → WritingOutline / OutlineSearchResult）、**素材与溯源**（HottopicNews、OutlineWritingArticle、GenerateTraceability）、**文体模板**（WritingStyleTemplateDefine / WritingStyleTemplateField）。
 
-## 核心结构详解
+## 选题与大纲结构
 
-### TopicSelection — 选题
+### TopicSelection
 
-用于描述一个选题方案，包含选题视角（`Point`）、摘要（`Summary`）以及大纲列表（`Outlines`）。每个大纲项包含 `Outline`（大纲文本）和 `Summary`（大纲摘要）。详见 [TopicSelection](../../raw/_short/api-aimiaobi-2023-08-01-struct-topicselection-ca6fa6605ea7a8a7.md)。
+选题对象包含 `Point`（选题视角）、`Summary`（选题摘要）和 `Outlines`（选题大纲数组，每项含 `Outline` 大纲文本与 `Summary` 大纲摘要）。详见 [TopicSelection](../../raw/_short/api-aimiaobi-2023-08-01-struct-topicselection-ca6fa6605ea7a8a7.md)。
 
-### WritingOutline — 写作大纲
+### WritingOutline
 
-树形递归结构，关键字段：
+写作大纲是树形结构，关键字段：
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| `OutlineId` | string | 大纲唯一标识 |
-| `Outline` | string | 大纲名称 |
-| `WritingTips` | string | 写作要求/提示 |
-| `WordCount` | string | 字数要求描述（如"1K 字""不低于 500 字"） |
-| `SearchKeyWordList` | array\<string\> | 检索关键词列表 |
-| `Articles` | array\<OutlineWritingArticle\> | 引用的素材文章 |
-| `Children` | array\<WritingOutline\> | 子大纲（递归） |
+- `OutlineId` / `Outline`：大纲唯一标识与名称
+- `WritingTips`：该节点的写作要求或提示
+- `SearchKeyWordList`：`array<string>`，用于素材检索的关键词
+- `WordCount`：字数要求的自然语言描述（如 "1K 字"、"不低于 500 字"），类型为 **string** 而非数值
+- `Articles`：`array<OutlineWritingArticle>`，该大纲引用的素材
+- `Children`：`array<WritingOutline>`，子大纲，**自引用递归**，解析时需按树遍历
 
-### OutlineSearchResult — 大纲检索结果
+### OutlineSearchResult
 
-将检索 query 与匹配的大纲及素材关联起来：
+大纲检索结果，字段包括 `Query`（检索词）、`Outline` / `OutlineId`（命中的叶子大纲）、`PrimaryOutline`（所属一级大纲）、`Articles`（`array<OutlineWritingArticle>` 素材列表）。
 
-- `Query`：检索语句
-- `Outline` / `OutlineId`：匹配的大纲及其 ID
-- `PrimaryOutline`：所属一级大纲
-- `Articles`：类型为 `OutlineWritingArticle` 的素材数组
+> **注意**：`WritingOutline.WordCount` 是字符串描述而非整数，不要直接当数值参与计算；如需精确字数控制，应在业务侧自行解析约定格式。
 
-### OutlineWritingArticle — 素材/新闻对象
+## 素材与溯源结构
 
-在 `WritingOutline.Articles` 和 `OutlineSearchResult.Articles` 中复用，字段包括 `Url`、`Title`、`Content`、`PubTime`、`SearchSource`（检索源编码）、`SearchSourceName`（检索源名称）、`PrimaryOutline`（一级大纲归属）、`Outline`（叶子大纲归属）。详见 [OutlineWritingArticle](../../raw/_short/api-aimiaobi-2023-08-01-struct-outlinewritingart-7df9620fedc7db99.md)。
+### OutlineWritingArticle
 
-### HottopicNews — 热点新闻
+新闻或素材对象，是大纲检索与写作引用的基本单元：`Url`、`Title`、`Content`、`PubTime`（发布时间，格式如 `2023-04-11 06:14:07`）、`SearchSource`（检索源编码）、`SearchSourceName`（检索源名称）、`PrimaryOutline` / `Outline`（素材归属的一级大纲与叶子大纲）。
 
-包含 `Title`、`Content`、`Url` 及 `Comments`（评论数组，每项含 `Text` 字段）。用于热点话题相关接口返回。
+### HottopicNews
 
-### GenerateTraceability — 溯源
+热点新闻对象：`Title`、`Content`、`Url`，以及 `Comments` 评论数组（每项仅含 `Text` 评论内容）。与 OutlineWritingArticle 相比不含检索源与大纲归属字段，适用于热点话题输入场景。
 
-用于标注生成内容的引用来源，核心字段：
+### GenerateTraceability
+
+生成内容的溯源对象，核心是 `News` 数组，每项包含：
 
 | 字段 | 类型 | 说明 |
-|---|---|---|
-| `News` | array\<object\> | 溯源新闻列表 |
-| `News[].Url` | string | 来源 URL |
-| `News[].Title` | string | 来源标题 |
-| `News[].PubTime` | string | 发布时间 |
-| `News[].SearchSource` | string | 检索源唯一标识 |
-| `News[].SearchSourceName` | string | 检索源名称 |
-| `News[].Index` | integer | 文中引用索引，从 1 开始，对应 `n` 标记 |
+| --- | --- | --- |
+| Url / Title | string | 引用新闻链接与标题 |
+| PubTime | string | 发布时间 |
+| SearchSource / SearchSourceName | string | 检索源唯一标识 / 名称 |
+| Index | integer | 对应生成正文中的角标 `n`，**从 1 开始** |
 
-### WritingStyleTemplateDefine & WritingStyleTemplateField — 文体模板
+渲染溯源时，将正文中的 `n` 标记与 `Index == n` 的新闻条目关联即可。字段详情见 [GenerateTraceability](../../raw/_short/api-aimiaobi-2023-08-01-struct-generatetraceabil-619a2841f2a0d3b2.md)。
 
-`WritingStyleTemplateDefine` 定义一套文体模板，包含：
-- `Fields`：`WritingStyleTemplateField` 数组，描述表单字段
-- `Example`：示例键值对数组（`Key` + `Value`）
+> **注意**：`SearchSource` 在不同文档中描述不一致——[OutlineWritingArticle](../../raw/_short/api-aimiaobi-2023-08-01-struct-outlinewritingart-7df9620fedc7db99.md) 中为"检索源编码"，而 GenerateTraceability 中为"检索源唯一标识"（其 `SearchSourceName` 示例值反而写作"检索源编码"）。建议以实际接口返回为准，统一按检索源唯一标识处理。
 
-`WritingStyleTemplateField` 是表单字段的完整定义，支持丰富的约束和 UI 配置：
+## 写作文体模板结构
 
-| 字段 | 说明 |
-|---|---|
-| `Key` / `Name` | 字段标识与显示名 |
-| `Required` / `BuildIn` | 是否必填 / 是否内置 |
-| `Type` | 前端组件类型，可选值：`input`、`textArea`、`inputNumber`、`datePicker`、`segmented`、`select`、`inputWord`、`inputTree` |
-| `Min` / `Max` | 数值范围约束 |
-| `MinLength` / `MaxLength` | 字符长度约束 |
-| `MaxItem` / `MinItemLength` / `MaxItemLength` | 数组元素个数及元素长度约束 |
-| `Enums` | 枚举选项列表，每项含 `Key`、`Name`、`CascadingFields` |
-| `CascadingFields` | 级联字段定义（递归引用自身） |
-| `InitialValue` | 初始值 |
-| `Style` | 前端样式对象，含 `Placeholder`、`Suffix`、`Description`、`Format`、`ShowTime` |
+### WritingStyleTemplateDefine
 
-详见 [WritingStyleTemplateField](../../raw/_short/api-aimiaobi-2023-08-01-struct-writingstyletempl-0bda4003ff632a24.md)。
+文体模板定义由两部分组成：
 
----
+- `Fields`：`array<WritingStyleTemplateField>`，模板的表单字段定义
+- `Example`：示例表单值数组，每项为 `{ Key, Value }` 键值对（如 `Key: "topic"`）
 
-## 结构间引用关系
+### WritingStyleTemplateField
 
-```
-TopicSelection
-  └─ Outlines[] (内联 object)
+单个表单字段的定义，字段较多，按用途分组：
 
-WritingOutline
-  ├─ Articles[] → OutlineWritingArticle
-  └─ Children[] → WritingOutline (递归)
+**基础属性**：`Key`（字段唯一 KEY）、`Name`（显示名称）、`Required`（是否必填）、`BuildIn`（是否内置字段）、`InitialValue`（初始值）、`Description`（提示文案）。
 
-OutlineSearchResult
-  └─ Articles[] → OutlineWritingArticle
+**取值约束**：
+- 字符类：`MinLength` / `MaxLength`
+- 数值类：`Min` / `Max`（number 类型）
+- 数组类：`MaxItem`（元素个数上限）、`MinItemLength` / `MaxItemLength`（单元素长度范围）
 
-GenerateTraceability
-  └─ News[] (内联 object，字段与 OutlineWritingArticle 部分重叠)
+**枚举与级联**：`Enums` 为枚举列表，每项含 `Key`、`Name` 及 `CascadingFields`（`array<string>`，选中该枚举后联动展示的字段 KEY）；字段级 `CascadingFields` 则为 `array<WritingStyleTemplateField>`，即**级联子字段的完整定义，结构自引用**。具体用法官方指向"通知文体的定义"。
 
-WritingStyleTemplateDefine
-  ├─ Fields[] → WritingStyleTemplateField
-  └─ Example[] (内联 Key/Value)
+**前端样式（Style 对象）**：
+- `Type`：组件类型，可选 `input`、`textArea`、`inputNumber`、`datePicker`、`segmented`、`select`、`inputWord`、`inputTree`
+- `Placeholder`、`Suffix`（单位后缀）
+- 日期选择器专用：`ShowTime`（是否含时间）、`Format`（如 `yyyy-mm-dd`）
 
-WritingStyleTemplateField
-  └─ CascadingFields[] → WritingStyleTemplateField (递归)
-```
+完整字段表见 [WritingStyleTemplateField](../../raw/_short/api-aimiaobi-2023-08-01-struct-writingstyletempl-0bda4003ff632a24.md)。
 
----
+> **注意**：原文档中 `Style.Type` 的示例值为 `media`，不在其声明的可选值集合内，疑为文档笔误；实现时应以枚举列表为准。另外 `Format` 示例 `yyyy-mm-dd` 中的 `mm` 通常表示分钟，日期格式化时请确认服务端实际语义（月份一般为 `MM`）。
 
-## 注意事项
+## 使用方式与注意事项
 
-> **注意**：`GenerateTraceability.News` 中的 `SearchSource` 描述为"检索源唯一标识"，而 `OutlineWritingArticle.SearchSource` 描述为"检索源编码"。两者语义相近但措辞不同，实际使用时应以接口返回值为准，确认是否为同一编码体系。
-
-> **注意**：`WritingStyleTemplateField.Type` 的文档示例值为 `media`，但该值不在列出的可选值集合（`input`、`textArea`、`inputNumber` 等）中。开发时请以可选值列表为准，`media` 可能为旧版或特殊扩展类型。
-
-- `WritingOutline.WordCount` 类型为 **string** 而非 integer，其值为自然语言描述（如"1K 字""不低于 500 字"），解析时需做文本处理。
-- `GenerateTraceability.Index` 从 **1** 开始计数，对应正文中的 `1`、`2` 等引用标记。
-- `WritingOutline.Children` 和 `WritingStyleTemplateField.CascadingFields` 均为递归结构，遍历时注意设置深度上限以防无限循环。
+1. **复用而非独立调用**：以上均为嵌套数据结构，不单独提供接口，需结合具体 API（选题、大纲检索、写作、溯源等）的请求/响应使用。
+2. **递归结构解析**：`WritingOutline.Children` 与 `WritingStyleTemplateField.CascadingFields` 均为自引用类型，反序列化模型需支持递归，遍历渲染时注意深度控制。
+3. **两种级联表达**：枚举内的 `CascadingFields` 是字段 KEY 字符串列表（触发条件），字段级的 `CascadingFields` 是子字段定义（联动内容），二者配合使用，不要混淆。
+4. **时间字段均为 string**：`PubTime` 等时间字段无时区信息，格式为 `yyyy-MM-dd HH:mm:ss`，跨时区场景需自行约定。
+5. **溯源角标从 1 起**：`GenerateTraceability.Index` 与正文 `n` 一一对应，做数组映射时注意偏移。
 
 ## 来源文档
 

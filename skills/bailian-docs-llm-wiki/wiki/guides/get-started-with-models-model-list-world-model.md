@@ -1,88 +1,92 @@
 # get started with models model list world model
 
-百炼平台的世界模型（World Model）系列基于多模态输入（文本/图像）生成可实时交互的虚拟世界场景，输出为视频流。当前提供三个模型变体，分别面向开放探索、导演式演绎和角色互动三种使用场景。本文汇总各模型的能力差异、部署区域、计费方式和关键限制，帮助开发者快速选型。
+百炼平台的世界模型（World Model）系列基于多模态输入（文本/图像）生成可实时交互的虚拟世界场景，输出为视频流。当前提供三个模型变体：Adventure（开放探索）、Directing（导演式演绎）和 Acting（角色互动），分别面向不同的交互范式。所有模型的推理服务均由阿里云百炼提供。
 
-## 支持的模型
+## 支持的模型与核心能力
 
-根据[世界模型](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-world-model.md)目录，当前共有三个模型：
+根据 [世界模型](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-world-model.md) 列表页，当前包含以下三个模型：
 
-| 模型 ID | 定位 | 核心差异 |
-|---|---|---|
-| `happyoyster-1.0-adventure` | 开放式世界探索 | 通过位移和镜头控制进行沉浸式无边探索；不支持时间线控制 |
-| `happyoyster-1.0-directing` | 导演式世界演绎 | 支持时间线控制，可在任意时刻通过文本驱动世界实时演绎 |
-| `happyoyster-1.0-acting` | 角色演绎互动 | 生成指定人设风格的角色，通过文本驱动角色实时互动 |
+| 模型 | 定位 | 输入模态 | 输出模态 | 实时交互 | 时间线控制 | 衍生世界创建 |
+|------|------|----------|----------|----------|------------|--------------|
+| `happyoyster-1.0-adventure` | 开放式世界探索，支持位移和镜头控制 | Text / Image | Video | ✅ | ❌ | ✅ |
+| `happyoyster-1.0-directing` | 文本驱动世界实时演绎生成 | Text / Image | Video | ✅ | ✅ | ✅ |
+| `happyoyster-1.0-acting` | 指定人设风格的角色实时演绎互动 | Text / Image | Video | ✅ | — | — |
+
+**关键区别：**
+- **Adventure** 侧重空间探索（位移 + 镜头），不支持时间线控制。
+- **Directing** 侧重叙事演绎，支持时间线控制和指令注入，可在任意时刻通过文本改变世界走向。
+- **Acting** 侧重角色交互，通过文本驱动特定人设角色的实时表演。
 
 > **注意**：`happyoyster-1.0-acting` 目前处于**邀测阶段**，需申请开通后方可使用。详见 [happyoyster-1.0-acting](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-world-model/happyoyster-1-0-acting.md)。
 
-## 模型能力对比
-
-所有模型的输入模态均为 **Text + Image**，输出模态均为 **Video**。推理服务供应商统一为阿里云百炼。
-
-| 能力项 | adventure | directing | acting |
-|---|---|---|---|
-| 实时交互 | ✅ | ✅ | ✅ |
-| 衍生世界创建 | ✅ | ✅ | — (文档未列出) |
-| 时间线控制 | ❌ | ✅ | — (文档未列出) |
-
-> **注意**：[happyoyster-1.0-acting](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-world-model/happyoyster-1-0-acting.md) 的原始文档中未提供"模型能力"表格，上表中 acting 列的部分能力状态无法确认，请以控制台实际表现或联系技术支持为准。
-
 ## 部署区域
 
+各模型的可用地域不同：
+
 | 模型 | 华北2（北京） | 新加坡（国际） | 美国·弗吉尼亚（全球） |
-|---|---|---|---|
+|------|:---:|:---:|:---:|
 | adventure | ✅ | ✅ | ✅ |
 | directing | ❌ | ✅ | ✅ |
 | acting | ❌ | ✅ | ✅ |
 
-> **注意**：仅 `adventure` 在华北2（北京）区域可用。`directing` 和 `acting` 的原始文档中均未列出北京区域的部署信息。如需国内低延迟访问，当前只能选择 adventure。
+> **注意**：仅 Adventure 模型在华北2（北京）地域可用；Directing 和 Acting 当前仅部署在海外节点。国内开发者如需使用后两者，需注意网络延迟和合规要求。
 
 ## 计费说明
 
-所有价格均为调用原价（单位：人民币元），不含限时优惠。活动价格请前往[百炼控制台模型广场](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/all)查看。
+所有模型按**世界创建次数**和**体验时长（秒）**计费，部分模型额外收取**指令注入**费用。以下为原价（不含活动优惠），实际价格请前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/all)确认。
 
-### adventure（以华北2/美国区为例）
+### happyoyster-1.0-adventure
 
-| 计费项 | 价格 | 单位 |
-|---|---|---|
-| 世界创建 | 0.05 | 每次 |
-| 世界体验（480P） | 0.2 | 每秒 |
+参考 [happyoyster-1.0-adventure](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-world-model/happyoyster-1-0-adventure.md)：
 
-详细区域定价见 [happyoyster-1.0-adventure](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-world-model/happyoyster-1-0-adventure.md)。
+| 计费项 | 北京（元） | 弗吉尼亚（元） | 新加坡（元） | 单位 |
+|--------|-----------|---------------|-------------|------|
+| 世界创建 | 0.05 | 0.05 | 0.056146398 | 每次 |
+| 世界体验（480P） | 0.2 | 0.2 | 0.224586 | 每秒 |
 
-### directing（以美国区为例）
+### happyoyster-1.0-directing
 
-| 计费项 | 价格 | 单位 |
-|---|---|---|
-| 世界创建（无参考图） | 2.0 | 每次 |
-| 世界创建（有参考图） | 0.05 | 每次 |
-| 指令注入 | 0.1 | 每次 |
-| 世界体验（480P） | 0.35 | 每秒 |
-| 世界体验（720P） | 0.55 | 每秒 |
+参考 [happyoyster-1.0-directing](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-world-model/happyoyster-1-0-directing.md)：
 
-> **注意**：directing 模型在**无参考图**时世界创建费用显著高于有参考图（约 40 倍）。建议尽量提供参考图以降低成本。详见 [happyoyster-1.0-directing](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-world-model/happyoyster-1-0-directing.md)。
+| 计费项 | 弗吉尼亚（元） | 新加坡（元） | 单位 |
+|--------|---------------|-------------|------|
+| 世界创建（无参考图） | 2 | 2.269918662 | 每次 |
+| 世界创建（有参考图） | 0.05 | 0.056146398 | 每次 |
+| 指令注入 | 0.1 | 0.112292796 | 每次 |
+| 世界体验（480P） | 0.35 | 0.393025 | 每秒 |
+| 世界体验（720P） | 0.55 | 0.625631 | 每秒 |
 
-### acting（以美国区为例）
+### happyoyster-1.0-acting
 
-| 计费项 | 价格 | 单位 |
-|---|---|---|
-| 世界创建 | 0.05 | 每次 |
-| 指令注入 | 0.05 | 每次 |
-| 世界体验（480P） | 0.2 | 每秒 |
-| 世界体验（720P） | 0.3 | 每秒 |
+| 计费项 | 弗吉尼亚（元） | 新加坡（元） | 单位 |
+|--------|---------------|-------------|------|
+| 世界创建 | 0.05 | 0.056146398 | 每次 |
+| 指令注入 | 0.05 | 0.056146398 | 每次 |
+| 世界体验（480P） | 0.2 | 0.224586 | 每秒 |
+| 世界体验（720P） | 0.3 | 0.336878 | 每秒 |
 
-### 区域价格差异
+**成本提示：** Directing 模型在无参考图模式下创建世界的费用显著高于其他模型（约 40 倍），建议尽量提供参考图以降低成本。
 
-新加坡区域的价格普遍高于美国（弗吉尼亚）和华北2（北京），例如 adventure 的世界体验（480P）在新加坡为 0.2246 元/秒，而北京和美国均为 0.2 元/秒。选型时需综合考虑延迟与成本。
+## 关键参数与限制
 
-## 上下文限制与限流
+- **上下文长度**：三个模型的最大输入长度、最大输出长度和上下文长度均未公开具体数值（文档标注为 "—"）。
+- **RPM 限流**：所有模型在所有地域的每分钟请求数限制均未公开具体数值。
+- **输出分辨率**：Adventure 仅支持 480P；Directing 和 Acting 支持 480P 和 720P。
 
-三个模型的上下文限制（最大输入长度、最大输出长度、上下文长度）以及 RPM（每分钟请求数）在原始文档中均标注为 **—**（未公开具体数值）。开发者在实际接入时应关注接口返回的限流错误码，必要时联系百炼技术支持获取配额详情。
+## 使用方式
 
-## 选型建议
+1. 在百炼控制台开通对应模型的访问权限（Acting 需额外申请邀测资格）。
+2. 通过 API 调用，传入文本描述或参考图像创建世界。
+3. 建立实时连接后，通过位移/镜头控制（Adventure）或文本指令注入（Directing / Acting）进行交互。
+4. 接收实时视频流输出。
 
-- **需要自由探索大场景** → `adventure`：支持位移和镜头控制，适合游戏化、漫游类应用。
-- **需要按剧本/时间线推进叙事** → `directing`：支持时间线控制和文本指令注入，适合影视预览、交互式叙事。
-- **需要与特定角色对话互动** → `acting`：聚焦角色人设演绎，适合虚拟角色陪伴、NPC 交互（需申请邀测资格）。
+具体 API 接口规范请参考百炼平台的 API 文档。
+
+## 注意事项
+
+- 新加坡节点的价格以人民币标注但数值略高于北京/弗吉尼亚，可能涉及汇率换算，结算时请以控制台实际账单为准。
+- 世界体验按时长计费，长时间保持连接会持续产生费用，建议在不需要时及时关闭会话。
+- 各模型的 RPM 限制未公开，高并发场景下建议提前联系平台确认配额。
 
 ## 来源文档
 

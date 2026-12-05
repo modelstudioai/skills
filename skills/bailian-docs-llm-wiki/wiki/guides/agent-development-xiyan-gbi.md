@@ -1,86 +1,113 @@
 # agent development xiyan gbi
 
-析言GBI是百炼平台应用广场中基于通义千问大模型的数据分析助理，通过多智能体协同将自然语言转换为SQL并执行查询、生成可视化图表和分析报告。开发者可通过控制台交互或OpenAPI（`DataAnalysisGBI/2024-08-23`）集成NL2SQL能力，支持云端执行和本地执行两种模式。
+析言GBI是百炼平台应用广场中基于通义千问大模型的数据分析助理，通过多智能体协同将自然语言转换为SQL并执行，支持数据问答、多步分析和报告生成。开发者可通过控制台交互使用，也可通过 `DataAnalysisGBI/2024-08-23` 版本的 OpenAPI（ROA 签名风格）集成到自己的应用中，支持云端执行SQL和本地执行SQL两种模式。
 
-## 产品版本与计费
+## 产品版本与能力
 
-| 版本 | 月费 | 默认并发 | 超额调用单价 | 特点 |
-|------|------|----------|-------------|------|
-| 标准版 Turbo | 299元/月 | 5 RPM | 0.5元/次 | 响应快，支持规则干预输出 |
-| 标准版 Mix | 499元/月 | 5 RPM | 0.8元/次 | 精度更高，支持案例学习 |
-| 定制版 Turbo | 项目制报价 | — | — | 支持微调，可混合部署 |
+根据[析言GBI产品简介](../../raw/application-user-guide/agent-development/application-gallery/xiyan-gbi/brief-introduction-of-gbi-products.md)，析言GBI提供三个版本：
 
-每月赠送500次免费调用额度。增购RPM以5个为一组，1000元/5RPM/月。超出RPM限制的请求会被拒绝。详见[析言GBI计费说明](../../raw/application-user-guide/agent-development/application-gallery/xiyan-gbi/xiyangbi-billing-description.md)。
+| 版本 | 部署方式 | 特点 | 计费 |
+| --- | --- | --- | --- |
+| 标准版 Turbo | 公共云，不支持微调 | 响应快，开箱即用，支持规则干预输出（模型输出干预） | 299元/月，含5 RPM |
+| 标准版 Mix | 公共云，不支持微调 | 精度更高，支持业务定制和案例学习（优化案例管理） | 499元/月，含5 RPM |
+| 定制版 Turbo | 公共云或混合部署（服务在云、数据在地），支持微调 | 深度定制业务逻辑，仅用于定制化项目交付 | 需联系商务 |
 
-> **注意**：一次自然语言提问即消耗一次调用，即使中断请求也会计费。
+核心能力包括：
+
+- **数据问答**：意图理解 → 问题转译 → SQL生成与校验，返回精确数据结果。
+- **数据分析**：任务拆解 → 多步查询 → 可视化图表与分析报告。
+- **企业知识配置**：知识名词解释、同义词解释、业务逻辑解释（全局/系统智能判断两种生效方式）。
+- **SQL智能校验**：自动检查并修复生成的SQL语法错误，最多重试3次（次数越多响应越慢）。
+- **数据权限管理**：可精确控制用户可查询的表、列及值范围。
+
+> **注意**：[析言GBI更新公告](../../raw/application-user-guide/agent-development/application-gallery/xiyan-gbi/xiyan-update-announcement.md)记录了2024年10月的价格调整（Turbo原价15000元/月/RPM降至299元/月，Mix原价37500元/月/RPM降至499元/月）。若参考更早的资料，请以最新计费说明为准。
 
 ## 支持的数据库
 
-- **公网连接**：MySQL、PostgreSQL协议数据库（需白名单放行 `39.107.142.91`）
-- **VPC内网连接**：AnalyticDB PostgreSQL、Hologres、PolarDB（通过PrivateLink打通，析言VPC位于cn-beijing）
-- **虚拟数据源**：仅通过API上传DDL定义表结构，适用于数据库不可被析言直接访问的场景
+根据[析言GBI使用指南](../../raw/application-user-guide/agent-development/application-gallery/xiyan-gbi/xiyan-gbi-user-guide.md)，支持以下连接方式：
 
-每个业务空间仅能关联一种类型的数据库。VPC打通流程参见[析言GBI反向网络访问VPC打通](../../raw/_short/reverse-network-access-to-vpc-3a09976b57d808c7.md)。
+- **公网数据库**：MySQL、PostgreSQL协议数据库（含阿里云云上地址或本地机房地址）。若有IP白名单限制，需添加析言GBI出口IP：`39.107.142.91`。
+- **VPC内网数据库**：AnalyticDB PostgreSQL（ADB-PG）、Hologres、PolarDB。ADB-PG需先完成实例授权（自动创建服务关联角色）。
+- **虚拟数据源**：数据库不能被析言访问时，通过API上传DDL构建虚拟库表结构，配合本地执行SQL方式使用。
 
-## API接入方式
+关键约束：
 
-### 服务接入点
+- 每个业务空间下**仅能关联一种类型**的数据库，更换需取消授权后重连。
+- VPC打通采用 PrivateLink 方案，析言VPC位于 `cn-beijing`；跨地域需先在 cn-beijing 建VPC并通过CEN或对等连接打通，详见[析言GBI反向网络访问VPC打通](../../raw/_short/reverse-network-access-to-vpc-3a09976b57d808c7.md)。需提交工单提供主账号ID、可用区、数据库内网地址等信息申请白名单。
+- Hologres接入示例可参考[通过析言GBI连接实时数仓Hologres](../../raw/_short/connect-gbi-to-hologres-825115661d444ef6.md)。
 
-| 地域 | 公网地址 | VPC地址 |
-|------|---------|---------|
-| cn-beijing | `dataanalysisgbi.cn-beijing.aliyuncs.com` | `dataanalysisgbi-vpc.cn-beijing.aliyuncs.com` |
+## API 使用方式
 
-API采用ROA签名风格，提供多语言SDK。RAM代码为 `dataanalysisgbi`，授权粒度为操作级。建议使用RAM子账号AccessKey，遵循最小权限原则。
+### 接入准备
 
-### 核心问答接口
+根据[API概览](../../raw/_short/api-dataanalysisgbi-2024-08-23-overview-0c5b5327439953e0.md)：
 
-**云端执行SQL模式** — 析言直接访问数据库并执行SQL：
+- 产品代码：`DataAnalysisGBI/2024-08-23`，ROA签名风格，官方提供多语言SDK，可在OpenAPI Explorer中调试并自动生成代码示例。
+- 建议使用RAM用户的AccessKey并按最小权限原则配置策略，RAM代码为 `dataanalysisgbi`，授权粒度为操作级（所有API资源类型均为 `*` 全部资源）。
+- 自签名对接复杂（约5个工作日），建议优先使用SDK或咨询技术支持钉钉群（147535001692）。
 
-```
-POST /{workspaceId}/gbi/runDataAnalysis
-```
+服务接入点（仅华北2北京）：
 
-参数：`workspaceId`（必填）、`query`（自然语言问题）、`specificationType`（可选，枚举值：`STANDARD_TURBO` / `STANDARD_MIX` / `CUSTOMIZATION`）。
+| 接入方式 | 地址 |
+| --- | --- |
+| 公网 | `dataanalysisgbi.cn-beijing.aliyuncs.com` |
+| VPC | `dataanalysisgbi-vpc.cn-beijing.aliyuncs.com` |
 
-**本地执行SQL模式** — 分两步调用：
+### 智能问数接口
 
-1. `POST /gbi/runSqlGeneration` — 生成SQL（不执行），适用于数据库在本地不可被析言访问的场景
-2. `POST /gbi/runDataResultAnalysis` — 传入SQL执行结果的结构化数据，获取分析和可视化
+分为两种模式：
 
-详细参数见[RunDataAnalysis - Chat对话接口](../../raw/_short/api-dataanalysisgbi-2024-08-23-rundataanalysis-97f97004241a36ec.md)和[RunSqlGeneration - 运行sql生成](../../raw/_short/api-dataanalysisgbi-2024-08-23-runsqlgeneration-433e34601f24f3f9.md)。
+**云端执行SQL**（析言可访问你的数据库）：
 
-### 数据源管理API
+- [RunDataAnalysis - Chat对话接口](../../raw/_short/api-dataanalysisgbi-2024-08-23-rundataanalysis-97f97004241a36ec.md)：`POST /{workspaceId}/gbi/runDataAnalysis`，传入 `workspaceId` 和 `query`，效果与控制台页面一致，由析言执行SQL并返回结果。
 
-| 接口 | 路径 | 用途 |
-|------|------|------|
-| CreateDatasourceAuthorization | `/gbi/create/datasource` | 关联数据源（type: 1=MySQL, 2=PG, 10=Hologres, 11/12=VPC, 51/52=虚拟） |
-| SyncRemoteTables | `/gbi/update/datasource/tables` | 同步数据表到业务空间 |
-| UpdateTableInfo | `/gbi/update/table` | 修改表描述、主键、外键 |
-| UpdateColumn | `/gbi/update/column` | 修改列中文名、描述、枚举映射 |
+**本地执行SQL**（数据库在本地，析言不可访问）：
 
-### 企业知识配置API
+- [RunSqlGeneration - 运行sql生成](../../raw/_short/api-dataanalysisgbi-2024-08-23-runsqlgeneration-433e34601f24f3f9.md)：`POST /gbi/runSqlGeneration`，基于虚拟数据源生成SQL，由开发者自行执行。可通过 `specificationType` 指定版本：`STANDARD_TURBO` / `STANDARD_MIX` / `CUSTOMIZATION`，不填时使用业务空间默认版本。
+- [RunDataResultAnalysis - 执行结果分析](../../raw/_short/api-dataanalysisgbi-2024-08-23-rundataresultanal-85170f7a9048b689.md)：`POST /gbi/runDataResultAnalysis`，传入 `sqlData`（含 `column` 和 `data` 的结构化查询结果），生成分析与可视化信息。
 
-- **业务逻辑解释**：`CreateBusinessLogic` / `UpdateBusinessLogic` / `ListBusinessLogic` / `DeleteBusinessLogic`，type=0为全局生效，type=1为系统智能判断是否生效
-- **同义词**：`CreateSynonyms` / `UpdateSynonyms` / `ListSynonyms` / `BatchDeleteSynonyms`，支持关联到具体 `表名.列名`
+> **注意**：RunDataResultAnalysis 文档中 `sqlData` 参数标注为"否"（非必填），但描述明确说明"当前情况下此参数必传"，实际调用时请务必传入。
 
-### 虚拟数据源API
+### 关键参数说明
 
-通过 `CreateVirtualDatasourceInstance` 创建实例后，使用 `SaveVirtualDatasourceDdl` 上传CREATE TABLE语句（多条用`\n`分隔），析言解析DDL维护表结构信息。配合 `RunSqlGeneration` 实现本地数据库的NL2SQL。
+- `workspaceId`（string，必填）：百炼业务空间ID，如 `llm-2v3934xtp49esw64`，几乎所有接口都需要。
+- 分页参数：列表类接口（ListBusinessLogic、ListSynonyms、ListSelectedTables等）使用 `nextToken` + `maxResults` 游标分页，首次调用不传 `nextToken`。
+- 业务逻辑解释的 `type`：`0` 表示全局生效，`1` 表示系统智能判断（根据问题内容选择性生效）。
+- 同义词的 `columns`：可选，格式为 `表名.列名`，将同义词绑定到具体列。
+- 数据源授权的 `type` 枚举：`1`=MySQL、`2`=PostgreSQL、`10`=Hologres、`11`/`12`=MySQL/PostgreSQL走VPC、`51`/`52`=MySQL/PostgreSQL虚拟数据源。
 
-## 关键功能特性
+### 管理类接口一览
 
-- **SQL智能校验**：自动检查生成SQL的语法正确性并尝试修复，最多重试3次（会增加响应时长）
-- **数据权限控制**：可精确控制用户可查询的表、列及值范围
-- **模型输出干预**（Turbo）：设置特定问法与SQL对，直接干预输出
-- **优化案例管理**（Mix）：添加问答案例供模型自主学习，泛化性更强
+| 分类 | 主要接口 |
+| --- | --- |
+| 数据源管理 | CreateDatasourceAuthorization、CancelDatasourceAuthorization、SyncRemoteTables、ListSelectedTables、UpdateTableInfo、DeleteSelectedTable、ResyncTable |
+| 列管理 | ListColumn、UpdateColumn、RecoverColumn、DeleteColumn、ListEnumMapping、UpdateEnumMapping |
+| 业务逻辑解释 | CreateBusinessLogic、UpdateBusinessLogic、ListBusinessLogic、DeleteBusinessLogic |
+| 同义词解释 | CreateSynonyms、UpdateSynonyms、ListSynonyms、BatchDeleteSynonyms |
+| 虚拟数据源 | CreateVirtualDatasourceInstance、ListVirtualDatasourceInstance、UpdateVirtualDatasourceInstance、DeleteVirtualDatasourceInstance、SaveVirtualDatasourceDdl |
 
-## 限制与注意事项
+虚拟数据源典型流程：创建实例 → 通过 [SaveVirtualDatasourceDdl](../../raw/_short/api-dataanalysisgbi-2024-08-23-savevirtualdataso-79fde6c73808a4fc.md) 上传 CREATE TABLE 语句（多条用 `\n` 分隔，建议带 comment 描述字段含义）→ 调用 RunSqlGeneration 生成SQL。
 
-- 当前仅支持cn-beijing地域部署，跨地域VPC需先通过CEN或对等连接打通至北京
-- 标准版不支持模型微调；定制版需联系商务
-- 每个业务空间只能关联一种数据库类型，切换需取消授权重连
-- 分页接口使用 `nextToken` 游标机制，首次调用不传该参数
-- 自签名对接复杂度高（约5个工作日），建议优先使用官方SDK或联系钉钉群（147535001692）获取指导
+数据表同步（SyncRemoteTables）支持三种策略：普通关联、`keepTableNames`（保留已关联列信息并补充新列）、`noModifiedTableNames`（完全保留现状不补充）。
+
+## 计费与并发限制
+
+根据[析言GBI计费说明](../../raw/application-user-guide/agent-development/application-gallery/xiyan-gbi/xiyangbi-billing-description.md)：
+
+- **订阅费（预付费）**：Turbo 299元/月、Mix 499元/月，各含5 RPM，每月赠送500次免费调用。
+- **增购RPM（预付费）**：1000元/5RPM/月，起售单位5个一组。
+- **超额调用（后付费）**：Turbo 0.5元/次、Mix 0.8元/次，不再收取Tokens费用。
+- 一次自然语言提问即消耗一次调用，**结果返回前中断请求仍会计费**。
+- 超出RPM上限的请求会被直接拒绝，需等待并发释放后重新提问，客户端应实现重试/排队逻辑。
+
+## 注意事项汇总
+
+1. 使用前必须先购买产品规格并完成初始化：关联数据库 → 配置表schema → 配置业务知识。
+2. 每个业务空间只能关联一种数据库类型；切换数据库会丢失原有关联配置。
+3. 建议使用只读数据库账号进行授权，配合数据权限管理控制可查询范围。
+4. API仅在 cn-beijing 提供服务接入点；VPC内数据库需按PrivateLink流程提前打通网络。
+5. 所有接口的通用返回结构包含 `success`、`code`、`errorMsg`、`requestId`，排查问题时请保留 `requestId`。
+6. SQL智能校验会增加响应时长（最多3次重试），对时延敏感的场景需权衡配置。
 
 ## 来源文档
 

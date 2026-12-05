@@ -1,131 +1,149 @@
 # audio api directory speech synthesis api reference
 
-百炼平台非实时语音合成 API 将文本转换为音频，支持一次性返回完整音频文件链接或通过 SSE 流式接收音频块。当前提供 Qwen-Audio-TTS、CosyVoice、Qwen-TTS 和 MiniMax 四类模型系列，均支持 HTTP API 调用，其中 Qwen-Audio-TTS 与 CosyVoice 另提供 Java / Python SDK。本文汇总各模型的接入方式、通用参数与差异点，便于开发者快速选型和集成。
+百炼平台的非实时语音合成 API 将文本转换为音频，支持一次性返回完整音频文件链接或通过 SSE 逐块接收音频数据。当前提供 Qwen-Audio-TTS、CosyVoice、Qwen-TTS 和 MiniMax 四类模型系列，均通过 HTTP API 或 DashScope SDK（Java / Python）调用。本文汇总各模型的接入方式、关键参数与使用限制，便于开发者快速选型和集成。
 
-## 支持的模型与接口
+## 支持的模型与功能概览
 
-| 模型系列 | 模型 ID（示例） | 可用接口 |
-| --- | --- | --- |
-| Qwen-Audio-TTS | qwen-audio-3.1-tts-flash 等 | HTTP API、Java SDK、Python SDK |
-| CosyVoice | cosyvoice-v3.5-plus、cosyvoice-v3.5-flash、cosyvoice-v3-plus、cosyvoice-v3-flash、cosyvoice-v2 | HTTP API、Java SDK、Python SDK |
-| Qwen-TTS | qwen3-tts-flash | HTTP API（含 SDK 示例） |
-| MiniMax | MiniMax/speech-2.8-hd、speech-02-hd、speech-2.8-turbo、speech-02-turbo | HTTP API |
+| 模型系列 | 代表模型 ID | 调用接口 | SDK 支持 | 特色能力 |
+|---|---|---|---|---|
+| **Qwen-Audio-TTS** | qwen-audio-3.1-tts-flash 等 | 专属 TTS HTTP 端点 | Java ≥2.22.15 / Python ≥2.0.1 | SSML、LaTeX、热词纠音（hot_fix）、Markdown 过滤、多语种/方言 language_hints、AIGC 隐性标识 |
+| **CosyVoice** | cosyvoice-v3.5-plus / v3.5-flash / v3-plus / v3-flash / v2 | 专属 TTS HTTP 端点 | Java ≥2.22.15 / Python ≥2.0.1 | SSML、LaTeX、指令控制（instruction）、字级时间戳、AIGC 隐性标识（部分模型） |
+| **Qwen-TTS** | qwen3-tts-flash | multimodal-generation 端点 | Java ≥2.19.0 / Python ≥2.0.1 | 轻量调用，支持流式与非流式 |
+| **MiniMax** | MiniMax/speech-2.8-hd / speech-02-hd / speech-2.8-turbo / speech-02-turbo | multimodal-generation 端点 | HTTP API | 情感控制（emotion）、混合音色（timbre_weights）、LaTeX 朗读、文本规范化 |
 
-完整的目录结构见 [语音合成](../../raw/model-api-reference/audio-api-directory/speech-synthesis-api-reference.md)，各系列的子页面分别为 [Qwen-Audio-TTS](../../raw/model-api-reference/audio-api-directory/speech-synthesis-api-reference/non-realtime-qwen-audio-tts-api.md)、[CosyVoice](../../raw/model-api-reference/audio-api-directory/speech-synthesis-api-reference/non-realtime-cosyvoice-api.md) 和 [其他模型](../../raw/model-api-reference/audio-api-directory/speech-synthesis-api-reference/non-realtime-tts-other-models.md)。
+详细模型目录见 [语音合成](../../raw/model-api-reference/audio-api-directory/speech-synthesis-api-reference.md)。
 
-### 音色来源
+## 接入端点与地域
 
-所有模型均支持三类音色：
+### Qwen-Audio-TTS / CosyVoice
 
-- **系统音色**：从对应模型的音色列表中选择，`voice` 必须与 `model` 匹配。
-- **声音复刻音色**：通过声音复刻 API 创建后填入返回的音色 ID。
-- **声音设计音色**：通过声音设计 API 创建。
-
-> **注意**：CosyVoice 系列存在限制——cosyvoice-v3.5-plus 和 cosyvoice-v3.5-flash 不支持系统音色；cosyvoice-v2 不支持音色设计，只能使用音色复刻创建自定义音色。使用自定义音色时，`model` 必须与创建音色时指定的目标模型一致。
-
-## 接入端点与鉴权
-
-Qwen-Audio-TTS 与 CosyVoice 使用统一的 TTS 端点：
+这两类模型共用相同的 HTTP 端点路径：
 
 ```
 POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer
 ```
 
-Qwen-TTS 与 MiniMax 使用多模态生成端点：
+> **注意**：Qwen-Audio-TTS 和 CosyVoice 的 HTTP API 及 SDK 文档均标注**仅在华北2（北京）地域可用**。建议从旧域名 `dashscope.aliyuncs.com` 迁移至业务空间专属域名 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`，以获得更好的性能和稳定性。
+
+### Qwen-TTS / MiniMax
+
+这两类模型使用 multimodal-generation 通用端点：
 
 ```
 POST https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation
 ```
 
-请求头统一为：
+> **注意**：Qwen-TTS 的 curl 示例仍使用 `dashscope.aliyuncs.com`，而 Qwen-Audio-TTS / CosyVoice 已迁移至业务空间专属域名。两类模型的端点路径不同（`audio/tts/SpeechSynthesizer` vs `aigc/multimodal-generation/generation`），请勿混用。
 
-| Header | 说明 |
-| --- | --- |
-| `Authorization` | `Bearer <API Key>`，必填 |
-| `Content-Type` | `application/json`，必填 |
-| `X-DashScope-SSE` | 设为 `enable` 时启用 SSE 流式输出；省略则合成结束后一次返回 JSON |
+### 请求头
 
-> **注意**：Qwen-Audio-TTS 和 CosyVoice 的功能仅在华北2（北京）地域可用，官方建议从 `dashscope.aliyuncs.com` 迁移至业务空间专属域名 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com` 以获得更好的性能与稳定性。而 [Qwen-TTS HTTP API](../../raw/_short/qwen-tts-api-3dac64d546223453.md) 与 [MiniMax HTTP API](../../raw/_short/minimax-synchronous-speech-synthesis-api-cddb40af595ff320.md) 的示例仍使用旧域名 `dashscope.aliyuncs.com`，且提及新加坡地域的 API Key 配置，接入时请以对应文档为准。
+所有模型均需设置以下请求头：
+
+| Header | 值 | 说明 |
+|---|---|---|
+| `Authorization` | `Bearer <API Key>` | 必填，使用对应地域的 API Key |
+| `Content-Type` | `application/json` | 必填 |
+| `X-DashScope-SSE` | `enable`（可选） | 设置后启用 SSE 流式输出；省略则同步返回完整结果 |
 
 ## 关键参数
 
-### Qwen-Audio-TTS / CosyVoice 通用参数
+### 通用必填参数
 
-两者的请求体结构一致（`model` + `input.text` + `input.voice` + 可选参数），详见 [Qwen-Audio-TTS HTTP API](../../raw/_short/qwen-audio-tts-http-api-ee05f9b13900b687.md) 与 [CosyVoice HTTP API](../../raw/_short/cosyvoice-tts-http-api-63e05680db50f996.md)。
+| 参数 | 类型 | 说明 |
+|---|---|---|
+| `model` | string | 模型 ID，如 `cosyvoice-v3.5-plus`、`qwen-audio-3.1-tts-flash` |
+| `input.text` | string | 待合成文本。支持纯文本、SSML（需开启 `enable_ssml`）和 LaTeX（用 `$...$` 包裹公式） |
+| `input.voice` | string | 音色 ID。可使用系统音色或通过声音复刻/声音设计创建的自定义音色。**自定义音色的目标模型必须与 `model` 一致** |
 
-| 参数 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `model` | string | — | 必填，模型 ID |
-| `text` | string | — | 必填，待合成文本，支持纯文本、SSML、LaTeX |
-| `voice` | string | — | 必填，音色 ID |
-| `format` | string | mp3 | mp3 / pcm / wav / opus |
-| `sample_rate` | int | 22050 | 8000 / 12000 / 16000 / 22050 / 24000 / 44100 / 48000 Hz |
-| `bit_rate` | int | 32 | 仅 opus 生效，范围 [6, 510] kbps |
-| `volume` | int | 50 | [0, 100] |
-| `rate` | float | 1.0 | 语速，[0.5, 2.0] |
-| `pitch` | float | 1.0 | 音调，[0.5, 2.0] |
-| `enable_ssml` | bool | false | text 为 SSML 格式时须设为 true |
-| `word_timestamp_enabled` | bool | false | 字级时间戳，仅流式输出可用 |
-| `seed` | int | 0 | [0, 65535]，相同参数下可复现合成结果 |
-| `language_hints` | array[string] | — | 指定目标语言，仅第一个元素生效 |
-| `instruction` | string | — | 控制方言、情感、角色的指令 |
-| `enable_aigc_tag` | bool | false | 在 WAV/MP3/Opus 中嵌入 AIGC 隐性标识 |
-| `enable_markdown_filter` | bool | false | 合成前将 Markdown 转为适合朗读的文本 |
+### 音频输出参数（Qwen-Audio-TTS / CosyVoice）
 
-> **注意**：HTTP API 文档中 `sample_rate` 支持 12000 Hz，但 Java SDK 与 Python SDK 文档列出的取值范围不含 12000（仅 8000/16000/22050/24000/44100/48000）。此外 opus 格式的采样率仅支持 8000、12000、16000、24000、48000 Hz。SDK 文档可能滞后于 HTTP API，以实际接口行为为准。
+| 参数 | 默认值 | 取值范围 | 备注 |
+|---|---|---|---|
+| `format` | mp3 | mp3 / pcm / wav / opus | — |
+| `sample_rate` | 22050 | 8000, 12000, 16000, 22050, 24000, 44100, 48000 | opus 格式仅支持 8000/12000/16000/24000/48000 |
+| `bit_rate` | 32 | [6, 510] kbps | 仅 opus 格式生效 |
+| `volume` | 50 | [0, 100] | — |
+| `rate` | 1.0 | [0.5, 2.0] | 语速 |
+| `pitch` | 1.0 | [0.5, 2.0] | 音调 |
 
-模型间的功能差异：
+> **注意**：Java SDK 文档中 `sampleRate` 的取值列表未包含 12000 Hz，但 HTTP API 文档明确列出该值。以 [Qwen-Audio-TTS HTTP API](../../raw/_short/qwen-audio-tts-http-api-ee05f9b13900b687.md) 和 [CosyVoice HTTP API](../../raw/_short/cosyvoice-tts-http-api-63e05680db50f996.md) 中的完整列表为准。
 
-- `enable_aigc_tag` 及配套的 `aigc_propagator`、`aigc_propagate_id`：CosyVoice 侧仅 cosyvoice-v3-flash、cosyvoice-v3-plus、cosyvoice-v2 支持。
-- `enable_markdown_filter`：cosyvoice-v2 不支持。
-- `hot_fix`（拼音纠音 / 文本替换）：仅 Qwen-Audio-TTS 文档中列出。
-- `language_hints`：Qwen-Audio-TTS 额外支持 `other` 代码（覆盖 50+ 小语种，适用于 qwen-audio-3.1-tts-flash）；CosyVoice 支持 zh/en/ja/ko 等 16 种语言代码。
+### 高级功能参数
 
-### MiniMax 参数差异
+| 参数 | 适用模型 | 说明 |
+|---|---|---|
+| `enable_ssml` | Qwen-Audio-TTS / CosyVoice | 设为 `true` 时 text 需传入 SSML 格式 |
+| `word_timestamp_enabled` | Qwen-Audio-TTS / CosyVoice | 仅流式输出可用，返回字级起止时间戳 |
+| `seed` | Qwen-Audio-TTS / CosyVoice | [0, 65535]，相同参数+seed 可复现结果 |
+| `language_hints` | Qwen-Audio-TTS / CosyVoice | 指定目标语言代码（数组，仅首元素生效） |
+| `instruction` | Qwen-Audio-TTS / CosyVoice | 控制方言、情感、角色的自然语言指令 |
+| `hot_fix` | Qwen-Audio-TTS | 热词纠音：`pronunciation`（拼音）和 `replace`（文本替换） |
+| `enable_markdown_filter` | Qwen-Audio-TTS / CosyVoice（v2 除外） | 合成前将 Markdown 转为适合朗读的文本 |
+| `enable_aigc_tag` | Qwen-Audio-TTS / CosyVoice（v3-flash/v3-plus/v2） | 在音频中嵌入 AIGC 隐性标识 |
 
-MiniMax 的请求体结构与上述模型不同，音色和音频配置分别放在 `voice_setting` 与 `audio_setting` 对象中：
+### MiniMax 特有参数
 
-- `voice_setting.voice_id`：必填；混合音色时置空并设置 `timbre_weights`。
-- `voice_setting.speed`：[0.5, 2.0]，默认 1.0；`vol`：(0.0, 10.0]，默认 1.0；`pitch`：整数 [-12, 12]，默认 0。
-- `voice_setting.emotion`：happy / sad / angry / fearful / disgusted / surprised / calm / whisper（speech-2.8 系列不支持 whisper）。
-- `voice_setting.latex_read`：开启 LaTeX 朗读，公式需用 `$$` 包裹，仅支持中文。
-- `audio_setting.sample_rate`：默认 32000 Hz；`bitrate` 默认 128000，仅 mp3 生效。
-- `stream_options.exclude_aggregated_audio`：流式结束帧是否省略完整拼接音频，设为 true 可减小尾包体积。
-- 文本长度须小于 10000 字符，超过 3000 字符推荐流式输出。
+MiniMax 的请求体结构与上述模型不同，核心参数嵌套在 `voice_setting` 和 `audio_setting` 中：
 
-计费方面，hd 系列 3.5 元/万字符，turbo 系列 2 元/万字符，无免费额度；复刻音色 9.9 元（首次使用复刻音色合成时收取）。
+- **`voice_setting.voice_id`**（必填）：音色 ID
+- **`voice_setting.speed`**：语速 [0.5, 2.0]，默认 1.0
+- **`voice_setting.vol`**：音量 (0.0, 10.0]，默认 1.0
+- **`voice_setting.pitch`**：音高 [-12, 12]，默认 0
+- **`voice_setting.emotion`**：情感标签（happy / sad / angry / fearful / disgusted / surprised / calm / whisper）。speech-2.8 系列不支持 whisper
+- **`audio_setting.sample_rate`**：默认 32000 Hz
+- **`audio_setting.format`**：默认 mp3
+- **文本长度限制**：< 10000 字符；超过 3000 字符建议使用流式输出
+
+详见 [MiniMax HTTP API](../../raw/_short/minimax-synchronous-speech-synthesis-api-cddb40af595ff320.md)。
 
 ## 使用方式
 
-### HTTP 调用
+### HTTP API 调用
 
-非流式：省略 `X-DashScope-SSE` 头，响应中通过 `output.audio.url` 下载完整音频（URL 有效期 24 小时，`expires_at` 为过期时间戳）。
+非流式调用省略 `X-DashScope-SSE` 头，响应中通过 `output.audio.url` 获取完整音频下载链接（有效期 24 小时）。流式调用设置 `X-DashScope-SSE: enable`，通过 SSE 事件逐块接收 Base64 编码的音频数据（`output.audio.data`），解码后按顺序拼接即可得到完整音频。
 
-流式：设置 `X-DashScope-SSE: enable`，逐个解析 SSE 事件的 `data:` JSON：
+流式响应中的句子事件类型：
+- `sentence-begin`：句子开始，携带 `original_text`
+- `sentence-synthesis`：返回音频块
+- `sentence-end`：句子结束，携带累计用量
 
-- `type=sentence-begin`：句子开始，读取 `output.original_text`。
-- `type=sentence-synthesis`：音频块位于 `output.audio.data`（Base64），解码后按序追加到同一文件。
-- `type=sentence-end`：句子结束，继续接收直到 `output.finish_reason` 为 `"stop"`。
-- `usage.characters` 为累计计费字符数，以最后一个事件为准，**不要**将各事件用量相加。
+当 `output.finish_reason` 为 `"stop"` 时表示合成完成。**用量以最后一个事件为准，不要累加各事件的 usage。**
 
 ### Java SDK
 
-Qwen-Audio-TTS 与 CosyVoice 共用 `com.alibaba.dashscope.audio.http_tts.HttpSpeechSynthesizer` 类（SDK ≥ 2.22.15），通过 `HttpSpeechSynthesisParam` Builder 构建参数：
+Qwen-Audio-TTS 和 CosyVoice 共用 `HttpSpeechSynthesizer` 类（包路径 `com.alibaba.dashscope.audio.http_tts`），SDK 版本需 ≥2.22.15：
 
-- `callAndReturnAudio(param)`：非流式，返回 `ByteBuffer` 音频数据。
-- `call(param)`：非流式，返回结果对象，经 `getAudioInfo().getUrl()` 获取下载链接。
-- `streamCall(param, callback)`：流式异步，实现 `ResultCallback` 的 `onEvent` / `onComplete` / `onError`。
+```java
+HttpSpeechSynthesizer synthesizer = new HttpSpeechSynthesizer();
+HttpSpeechSynthesisParam param = HttpSpeechSynthesisParam.builder()
+    .model("cosyvoice-v3.5-plus")
+    .text("你好，世界")
+    .voice("your-voice-id")
+    .build();
 
-无专用 Builder 方法的参数（如 `enable_ssml`）通过 `parameter(String key, Object value)` 设置。详见 [Qwen-Audio-TTS Java SDK](../../raw/_short/qwen-audio-tts-http-java-sdk-e802adc41b79b00c.md) 与 [CosyVoice Java SDK](../../raw/_short/cosyvoice-tts-java-sdk-b4e23dd3f27b95e0.md)。
+// 非流式 - 返回音频字节
+ByteBuffer audio = synthesizer.callAndReturnAudio(param);
 
-> **注意**：Qwen-TTS 的 Java 示例使用的是 `MultiModalConversation` 类而非 `HttpSpeechSynthesizer`，且流式调用要求 SDK ≥ 2.19.0，与 Qwen-Audio-TTS/CosyVoice 的 ≥ 2.22.15 要求不同，请勿混用调用路径。
+// 非流式 - 返回音频 URL
+HttpSpeechSynthesisResult result = synthesizer.call(param);
+String url = result.getAudioInfo().getUrl();
+
+// 流式 - 回调接收音频分片
+synthesizer.streamCall(param, new ResultCallback<HttpSpeechSynthesisResult>() {
+    public void onEvent(HttpSpeechSynthesisResult r) { /* 处理音频分片 */ }
+    public void onComplete() { /* 合成完成 */ }
+    public void onError(Exception e) { /* 错误处理 */ }
+});
+```
+
+Qwen-TTS 的 Java SDK 使用 `MultiModalConversation` 类，接口不同，详见 [Qwen-TTS HTTP API](../../raw/_short/qwen-tts-api-3dac64d546223453.md)。
 
 ### Python SDK
 
-DashScope Python SDK ≥ 2.0.1，通过 `client.audio.tts.http` 资源调用：
+Qwen-Audio-TTS 和 CosyVoice 通过 `client.audio.tts.http` 资源调用，SDK 版本需 ≥2.0.1：
 
 ```python
-import os, dashscope
+import dashscope
 
 client = dashscope.Client(
     api_key=os.getenv("DASHSCOPE_API_KEY"),
@@ -133,26 +151,44 @@ client = dashscope.Client(
     region="cn-beijing",
 )
 
-# 非流式：返回音频 URL
-result = client.audio.tts.http.synthesize(text, model="qwen3-tts-flash", voice="Cherry")
-print(result.audio_url, result.expires_at)
+# 非流式
+result = client.audio.tts.http.synthesize(
+    "你好，世界", model="cosyvoice-v3.5-plus", voice="your-voice-id"
+)
+print(result.audio_url)
 
-# 流式：chunk.audio 为已解码的音频字节
-for chunk in client.audio.tts.http.stream(text, model="qwen3-tts-flash", voice="Cherry"):
-    ...  # chunk.is_final 为 True 时携带整段音频 URL
+# 流式
+for chunk in client.audio.tts.http.stream(
+    "你好，世界", model="cosyvoice-v3.5-plus", voice="your-voice-id"
+):
+    # chunk.audio 为已解码的音频字节
+    pass
 ```
-
-`synthesize()` 为非流式（URL 返回），`stream()` 为流式（SSE 逐片返回）。`model`、`text`、`voice`、`format`、`sample_rate` 为具名参数，其余参数通过 `extra_input` 字典传入。详见 [Qwen-Audio-TTS Python SDK](../../raw/_short/qwen-audio-tts-http-python-sdk-5de04c79426618ab.md) 与 [CosyVoice Python SDK](../../raw/_short/cosyvoice-tts-python-sdk-01187ba238f52941.md)。
 
 ## 限制与注意事项
 
-1. **地域限制**：Qwen-Audio-TTS 与 CosyVoice 仅华北2（北京）可用；API Key 按地域区分，北京与新加坡的 Key 不通用。
-2. **SSML**：需显式设置 `enable_ssml=true`，且受模型、音色和接口范围限制，使用前查阅 SSML 使用限制文档。
-3. **LaTeX**：Qwen-Audio-TTS / CosyVoice 用单 `$` 包裹公式即可自动朗读，无需额外参数；JSON 中反斜杠需转义为 `\\`。MiniMax 则需开启 `latex_read` 并用 `$$` 包裹。
-4. **字级时间戳**：仅流式输出可用；复刻音色普遍支持，系统音色需查音色列表确认。
-5. **`language_hints` 语义**：指定的是本次合成的目标语言，与复刻样本音频的语种无关；数组仅第一个元素生效，建议只传一个值。
-6. **音频 URL 时效**：非流式返回的 URL 有效期 24 小时，需及时下载或转存。
-7. **结果复现**：固定 `seed` 且模型版本、文本、音色及其他参数完全一致时才能复现相同合成结果。
+### 模型与音色约束
+
+- **cosyvoice-v3.5-plus / v3.5-flash** 不支持系统音色，必须使用自定义音色（复刻或设计）。
+- **cosyvoice-v2** 不支持音色设计，创建自定义音色时请使用音色复刻。
+- **cosyvoice-v2** 不支持 Markdown 过滤（`enable_markdown_filter`）。
+- 自定义音色的目标模型必须与请求中的 `model` 一致，否则合成会失败。
+
+### 地域与域名
+
+> **注意**：Qwen-Audio-TTS 和 CosyVoice 的所有 SDK 文档均声明功能仅在华北2（北京）地域可用，且推荐使用业务空间专属域名。而 Qwen-TTS 和 MiniMax 的示例仍使用 `dashscope.aliyuncs.com`。开发者应根据所选模型确认正确的端点地址。
+
+### 采样率差异
+
+> **注意**：HTTP API 文档列出的采样率包含 12000 Hz，但 Java SDK 和 Python SDK 的参数表中均未列出该值。如需使用 12000 Hz（例如 opus 格式），建议直接通过 HTTP API 调用或确认 SDK 版本是否已支持。
+
+### 其他要点
+
+- `language_hints` 虽为数组类型，但当前仅处理第一个元素，建议只传入一个语言代码。
+- `word_timestamp_enabled` 仅在流式输出模式下生效；系统音色是否支持需查阅对应音色列表。
+- MiniMax 文本长度上限为 10000 字符，超过 3000 字符推荐流式输出以降低延迟。
+- MiniMax 的 `latex_read` 功能仅支持中文，开启后会自动将 `language_boost` 设为 Chinese。
+- 非流式返回的音频 URL 有效期为 24 小时，请及时下载。
 
 ## 来源文档
 
