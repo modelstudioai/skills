@@ -2093,6 +2093,12 @@ data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"","role
 
 ## 常见问题
 
+<a id="accordion-q-chat-completions-同时传入-reasoning-effort-none-和-enable-thinking-false-会怎样"></a>
+
+Q：Chat Completions 同时传入 reasoning\_effort="none" 和 enable\_thinking=False 会怎样？
+
+如果模型支持通过 `reasoning_effort="none"` 关闭思考，同时传入 `extra_body={"chat_template_kwargs": {"enable_thinking": False}}` 时，请求正常返回 HTTP 200，响应只有最终答案，没有思考内容。
+
 <a id="accordion-q-怎么关闭思考模式"></a>
 
 Q：怎么关闭思考模式？

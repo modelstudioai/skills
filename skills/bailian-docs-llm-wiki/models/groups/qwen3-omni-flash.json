@@ -156,6 +156,41 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Qwen3-Omni-Flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-omni",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "音色选择",
+          "key": "voice"
+        },
+        {
+          "name": "内容输出",
+          "key": "modalities",
+          "default": [
+            "text"
+          ],
+          "tip": "设置模型返回的模态"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 1,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "enable_thinking",
+          "key": "enable_thinking",
+          "default": false,
+          "tip": "开启深度思考，开启后将不支持音频输出"
+        }
+      ],
       "samples": {
         "openai": {
           "default": {

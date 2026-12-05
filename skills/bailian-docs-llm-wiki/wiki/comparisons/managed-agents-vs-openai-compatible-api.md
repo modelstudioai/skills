@@ -1,123 +1,130 @@
-# 托管 Agent API 与 OpenAI 兼容 Agent API 对比
+# Managed Agents API 与 OpenAI 兼容 API 对比
 
-百炼平台同时提供两套智能体（Agent）编程接口：**Managed Agent API**（托管式智能体服务）和 **OpenAI Compatible Agents API**（OpenAI 风格兼容接口）。两者均可通过 API 创建和管理 Agent，但在功能覆盖范围、接口设计风格和生态兼容性上存在显著差异。本文从开发者技术选型的角度，对两套 API 进行结构化对比，帮助团队根据业务需求选择最合适的接入方案。
+## 背景与目的
 
----
-
-## 核心维度对比
-
-| 对比维度 | Managed Agent API | OpenAI Compatible Agents API |
-|---|---|---|
-| **接口风格** | 百炼原生 RESTful 风格，按功能模块划分端点 | 兼容 OpenAI SDK 风格，资源路径与请求结构对齐 OpenAI 规范 |
-| **功能模块数量** | 11 个模块（Agent、Dynamic Workflow、Session and Event、Environment、File、Memory Store、Skill、Vault/Credential、Deployment、Webhook、Usage） | 4 个核心资源模块（Agents、Sessions、Environments、Vaults）+ 概览/认证/错误码 |
-| **动态工作流** | ✅ 支持 Dynamic Workflow，可编排多步骤异步任务 | ❌ 未提供独立的工作流编排模块 |
-| **持久化记忆** | ✅ Memory Store 模块，支持跨会话知识存取与检索 | ❌ 未提供独立的记忆存储模块 |
-| **技能扩展** | ✅ Skill 模块，支持技能定义、注册与复用 | ❌ 未提供独立的技能管理模块 |
-| **文件处理** | ✅ File 模块，支持文件上传与处理 | ❌ 未提供独立的文件处理模块 |
-| **部署发布** | ✅ Deployment 模块，将 Agent 发布为可调用的服务端点 | ❌ 未提供独立的部署管理模块 |
-| **事件回调** | ✅ Webhook 模块，支持事件通知推送 | ❌ 未提供独立的 Webhook 模块 |
-| **用量统计** | ✅ Usage 模块，内置用量查询能力 | ❌ 未提供独立的用量统计模块 |
-| **会话管理** | Session and Event 模型，事件粒度更细（用户消息、Agent 回复、工具调用等均为独立 Event） | Sessions 资源模型，维护多轮交互上下文 |
-| **凭证管理** | Vault / Credential 双层管理 | Vaults 凭据保管库 |
-| **运行环境** | Environment 模块 | Environments 资源 |
-| **认证方式** | 百炼平台 API Key 签名 | 兼容 OpenAI 鉴权头格式，base URL 指向百炼 |
-| **SDK 迁移成本** | 需使用百炼原生 SDK 或直接 HTTP 调用 | 已有 OpenAI SDK 的项目可低成本迁移，修改 base URL 和鉴权配置即可 |
-| **典型适用场景** | 复杂智能体应用：需要工作流编排、长期记忆、技能市场、文件处理、生产部署的完整生命周期管理 | 轻量级智能体接入：快速原型验证、已有 OpenAI 生态项目的平滑迁移、基础多轮对话场景 |
+阿里云百炼平台同时提供两套智能体托管运行时接口：**Managed Agents API**（DashScope 原生协议）和 **OpenAI 兼容 Agents API**（兼容 OpenAI Agents SDK 协议）。两者底层共享同一套 Agent、Session、Environment 等核心资源模型，但在接入方式、SDK 生态、端点路径和部分功能覆盖上存在差异。本文从开发者技术选型角度，对两套 API 进行多维度对比，帮助团队根据现有技术栈和业务需求快速做出决策。
 
 ---
 
-## 功能覆盖深度分析
+## 关键维度对比
 
-### Managed Agent API：全生命周期托管
+| 维度 | Managed Agents API | OpenAI 兼容 Agents API |
+|------|-------------------|----------------------|
+| **API 基地址** | `https://{workspace_id}.{region}.maas.aliyuncs.com/api/v1/agentstudio` | `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` |
+| **支持地域** | 当前仅 `cn-beijing` | 当前仅 `cn-beijing` |
+| **认证方式** | `Authorization: Bearer <api-key>`（百炼 API Key） | 同左，额外可选 `OpenAI-Beta: agents=v1` Header |
+| **官方 SDK** | DashScope Python SDK（≥v1.26.2）、Java SDK（≥v2.22.24） | OpenAI Python SDK（标准 `openai` 包），Python ≥3.9 |
+| **REST 直调** | ✅ 支持，无 SDK 版本限制 | ✅ 支持，标准 HTTP + SSE |
+| **Agent 创建 — 系统提示词字段** | REST: `system`；Python SDK: `system_prompt`；Java SDK: `systemPrompt` | 统一为 `instructions` |
+| **Agent 创建 — 模型字段** | REST: `{"id": "qwen-plus"}`；Python SDK: 字符串 `"qwen-plus"` | 字符串，如 `"qwen3.8-max"` |
+| **Session 创建端点** | `POST /sessions` | `POST /agents/sessions` |
+| **SSE 事件流端点** | `GET /sessions/{id}/events/stream` | `GET /agents/sessions/{id}/events`；或创建时 `stream=true` 直接返回首轮流 |
+| **SSE 事件命名风格** | 通过 `session_status` + `stop_reason` 组合判断状态 | 语义化事件类型：`agent.session.created`、`agent.session.turn.output_text.delta`、`agent.session.idle` |
+| **执行完成判断** | `session_status=idle` + `stop_reason=end_turn` | 收到 `agent.session.idle` 事件 |
+| **工具审批等待** | `stop_reason=requires_action`，需显式处理 | 文档未单独列出等价状态，需参考完整事件清单 |
+| **Dynamic Workflow** | ✅ 支持（`POST /dynamic_workflows`，含版本管理） | ❌ 未在核心资源中列出 |
+| **Memory Store** | ✅ 支持（持久化记忆、版本历史、正文擦除） | ❌ 未在核心资源中列出 |
+| **Skill（技能包）** | ✅ 支持（`POST /skills`，含版本发布） | ❌ 未在核心资源中列出 |
+| **Webhook 回调** | ✅ 支持（注册、启禁用、签名密钥重置） | ❌ 未在核心资源中列出 |
+| **Usage 用量查询** | ✅ 支持（`POST /usage/summary`、`POST /usage/trend`） | ❌ 未在核心资源中列出 |
+| **Artifact（产物下载）** | 未在核心资源中单独列出 | ✅ 支持（`GET .../artifacts/{id}/content`） |
+| **History 查询** | 通过 Session Events 获取 | ✅ 独立端点：Turns、Items、SubAgents 分层查询 |
+| **Vault & Credential** | ✅ 支持 | ✅ 支持 |
+| **Environment（沙箱）** | ✅ `config.type=cloud` | ✅ 托管环境 + `{"type": "none"}` 无沙箱模式 |
+| **File 上传** | `POST /files`（multipart） | `POST /agents/file` + 写入环境端点 |
+| **分页机制** | `limit`（默认 20，最大 100）+ `page`（游标式 `next_page`） | 遵循 OpenAI 分页惯例（具体参数以接口文档为准） |
+| **计费方式** | 按模型 Token 用量 + 沙箱执行时长计费（通过 Usage API 可查） | 同一计费体系，Token + 沙箱时长 |
+| **多语言 SDK 覆盖** | Python + Java | Python（借助 OpenAI 生态可扩展至 Node.js 等社区 SDK） |
 
-Managed Agent API 的设计目标是覆盖智能体从定义到上线运营的完整链路。其 11 个功能模块形成了闭环：
+---
 
-- **构建阶段**：通过 Agent 定义模型与配置 → Skill 注册外部能力 → Dynamic Workflow 编排执行逻辑
-- **运行阶段**：Session and Event 管理交互状态 → Memory Store 提供长期记忆 → File 处理多模态输入
-- **运维阶段**：Deployment 管理服务发布 → Webhook 接收异步事件 → Usage 监控资源消耗
-- **安全层**：Vault / Credential 统一管理第三方凭证，避免明文暴露
+## 核心差异解读
 
-这种设计适合需要在百炼平台上构建**完整产品级智能体应用**的团队。
+### 1. 协议与生态归属
 
-### OpenAI Compatible Agents API：精简资源模型
+- **Managed Agents API** 是百炼平台的原生协议，字段命名、资源路径和事件模型均为平台自定义设计。适合已深度使用 DashScope SDK 的团队，尤其是 Java 后端服务。
+- **OpenAI 兼容 API** 遵循 OpenAI Agents SDK 的协议规范，开发者可直接复用 `openai` Python 包及其周边工具链（如 tracing、evals 框架）。对于已有 OpenAI 接入经验或需要多云切换的团队，迁移成本最低。
 
-OpenAI Compatible Agents API 聚焦于四个核心资源的操作，接口设计遵循 OpenAI 社区已广泛认知的范式：
+### 2. 功能完备度
 
-- **Agents**：智能体的 CRUD
-- **Sessions**：会话上下文管理
-- **Environments**：运行时配置
-- **Vaults**：敏感信息托管
+Managed Agents API 在资源覆盖上更为全面，独有 Dynamic Workflow、Memory Store、Skill、Webhook、Usage 五大模块，适合构建复杂的多步骤编排、长期记忆和外部系统集成场景。
 
-该接口族不包含工作流、记忆、技能等高级模块，但胜在**接口简洁、学习曲线低**，且与 OpenAI 生态工具链天然兼容。
+OpenAI 兼容 API 则在 History 分层查询（Turn → Item → SubAgent）和 Artifact 产物管理上提供了更细粒度的接口，适合需要审计追溯和文件产物交付的场景。
+
+### 3. 事件流与状态机
+
+两套 API 均采用 SSE 推送执行结果，但状态表达方式不同：
+
+```text
+# Managed Agents API — 组合判断
+session_status = "idle", stop_reason = "end_turn"  → 本轮完成
+
+# OpenAI 兼容 API — 语义事件
+event.type = "agent.session.idle"                  → 本轮完成
+```
+
+OpenAI 兼容 API 的事件类型更具自描述性，客户端只需按 `event.type` 分发即可；Managed Agents API 则需要同时检查两个字段，逻辑稍复杂但能表达更多中间状态（如 `requires_action`、`retries_exhausted`）。
+
+### 4. SDK 与语言支持
+
+| 场景 | 推荐方案 |
+|------|---------|
+| Java 后端微服务 | Managed Agents API（官方 Java SDK） |
+| Python 快速原型 / Notebook | 两者均可；OpenAI 兼容 API 上手更快 |
+| 已有 OpenAI SDK 代码迁移 | OpenAI 兼容 API（改 `base_url` 即可） |
+| Node.js / Go 等非官方 SDK 语言 | OpenAI 兼容 API（社区 SDK 丰富）或两者 REST 直调 |
 
 ---
 
 ## 适用场景建议
 
-### 选择 Managed Agent API 的场景
+### 选择 Managed Agents API 的场景
 
-| 场景 | 原因 |
-|---|---|
-| 需要多步骤任务编排（如审批流、数据处理管线） | Dynamic Workflow 提供原生支持，无需自行实现状态机 |
-| Agent 需要跨会话记住用户偏好或历史知识 | Memory Store 提供持久化存储与检索能力 |
-| 需要对接多个外部工具/API 并统一管理调用凭证 | Skill + Vault/Credential 组合提供标准化的能力扩展与安全管控 |
-| 需要将 Agent 作为独立服务部署并对外提供 | Deployment 模块管理发布流程，Webhook 支持异步事件驱动 |
-| 需要精细化的用量监控与成本核算 | Usage 模块内置统计查询 |
-| 涉及文件上传、解析等多模态交互 | File 模块提供原生文件处理能力 |
+1. **复杂工作流编排**：需要 Dynamic Workflow 实现多 Agent 协作、条件分支和版本管理。
+2. **长期记忆与知识积累**：利用 Memory Store 为 Agent 提供跨会话持久化记忆。
+3. **技能复用与发布**：通过 Skill 模块将通用能力封装为可版本化的技能包。
+4. **外部系统联动**：通过 Webhook 将 Agent 执行事件推送到下游业务系统。
+5. **精细化用量监控**：通过 Usage API 实现部门级成本分摊和趋势分析。
+6. **Java 技术栈**：团队以 Java 为主，需要官方 SDK 的类型安全和长期维护保障。
 
-### 选择 OpenAI Compatible Agents API 的场景
+### 选择 OpenAI 兼容 API 的场景
 
-| 场景 | 原因 |
-|---|---|
-| 团队已有基于 OpenAI SDK 的代码资产，希望迁移至百炼 | 接口风格兼容，改动量最小（主要修改 base URL 和 API Key） |
-| 快速搭建 MVP 或 PoC 验证智能体可行性 | 四个核心资源即可跑通基本流程，无需理解复杂模块 |
-| 业务逻辑较简单，仅需基础多轮对话 + 工具调用 | 不需要工作流、记忆等重型模块，精简接口降低维护负担 |
-| 希望保持与开源社区 Agent 框架的互操作性 | OpenAI 风格接口被 LangChain、LlamaIndex 等主流框架广泛支持 |
-| 多平台部署策略，需要在 OpenAI 与百炼之间灵活切换 | 兼容接口降低供应商锁定风险 |
+1. **快速迁移**：已有基于 OpenAI Agents SDK 的应用，希望最小改动切换到百炼平台。
+2. **多供应商策略**：需要在 OpenAI 与百炼之间灵活切换，保持代码一致性。
+3. **轻量对话 Agent**：不需要工作流、记忆等高级功能，仅需 Agent + Session + 沙箱的基础能力。
+4. **产物交付型应用**：Agent 生成文件/代码等产物，需要通过 Artifact API 提供下载。
+5. **审计与回溯**：需要 Turn / Item / SubAgent 分层历史查询，满足合规审计要求。
+6. **社区生态集成**：依赖 OpenAI 生态中的 tracing、evaluation、guardrails 等第三方工具。
 
 ---
 
-## 技术选型决策参考
+## 技术选型决策流程
 
+```text
+开始
+ │
+ ├─ 团队主力语言是 Java？ ──→ Managed Agents API
+ │
+ ├─ 已有 OpenAI SDK 代码需要迁移？ ──→ OpenAI 兼容 API
+ │
+ ├─ 需要 Dynamic Workflow / Memory / Skill / Webhook？ ──→ Managed Agents API
+ │
+ ├─ 需要 Artifact 下载 / 分层 History？ ──→ OpenAI 兼容 API
+ │
+ ├─ 需要多供应商无缝切换？ ──→ OpenAI 兼容 API
+ │
+ └─ 以上均不强烈 ──→ 任选其一，优先团队熟悉的 SDK 生态
 ```
-你的项目是否需要以下任一能力？
-├── 动态工作流编排
-├── 跨会话持久记忆
-├── 技能注册与复用
-├── 文件上传处理
-├── 独立部署发布
-├── Webhook 事件回调
-└── 内置用量统计
-    │
-    ├── 是 → Managed Agent API
-    │
-    └── 否 → 你的团队是否已有 OpenAI SDK 代码？
-              │
-              ├── 是 → OpenAI Compatible Agents API（迁移成本最低）
-              │
-              └── 否 → 两者均可，按团队偏好选择
-                        • 偏好功能完备 → Managed Agent API
-                        • 偏好接口简洁 → OpenAI Compatible Agents API
-```
-
-### 混合使用策略
-
-两套 API 并非互斥。在实际项目中，可以考虑：
-
-- **开发阶段**用 OpenAI Compatible Agents API 快速验证 Agent 逻辑
-- **生产阶段**切换到 Managed Agent API 获取工作流、记忆、部署等企业级能力
-- 对于同一 Agent 的不同调用方，可按需提供不同风格的接口封装
-
-> **注意**：两套 API 的资源模型存在差异（如 Managed 的 Session and Event vs. Compatible 的 Sessions），混合使用时需注意数据模型的映射关系，具体字段定义以各子模块文档为准。
 
 ---
 
 ## 注意事项
 
-1. **参数细节以子文档为准**：两套 API 的索引页均不包含完整的请求参数表和响应结构，开发时务必查阅对应子模块的具体文档。
-2. **认证配置不可省略**：无论选择哪套 API，均需先在百炼控制台完成 API Key 创建与鉴权配置。
-3. **凭证安全**：涉及第三方服务密钥时，优先使用 Vault 机制托管，避免在代码或请求体中硬编码。
-4. **速率限制与配额**：具体的调用频率限制和资源配额信息分散在各子模块文档中，上线前需确认业务量级是否在限额范围内。
+1. **两套 API 不可混用端点**：虽然底层资源共享，但请求路径和字段命名不同，请勿将 Managed Agents 的请求体发送到 compatible-mode 端点，反之亦然。
+2. **地域限制**：当前两套 API 均仅部署在 `cn-beijing`，海外访问需考虑网络延迟。
+3. **API Key 通用**：同一个百炼 API Key 可同时调用两套 API，无需分别申请。
+4. **功能演进**：两套 API 的功能边界可能随版本迭代趋同，建议关注平台更新日志获取最新支持情况。
+5. **计费一致**：无论选择哪套 API，底层模型推理和沙箱执行的计费规则相同，不会因协议选择产生额外费用。
 
 ## 被对比主题页
 

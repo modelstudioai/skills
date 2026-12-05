@@ -406,7 +406,7 @@ API Key 的创建需使用[超级管理员](../../model-user-guide/security-and-
 
 ### 如何管理 API Key 的权限？
 
-API Key 的调用权限完全由其**归属业务空间**决定。**同一空间内的 API Key 权限相同**，无需为不同模型（如文生文、文生图、语音合成）创建不同的 API Key。
+API Key 默认可调用其归属业务空间已授权的模型。使用默认权限时，无需为文生文、文生图、语音合成等不同模型分别创建 API Key。若某个 Key 无法调用目标模型，请先检查业务空间的模型授权，再检查该 Key 的自定义访问模型范围和 IP 白名单。
 
 -   **默认业务空间下的 API Key：**可调用所有[标准模型](../../model-user-guide/get-started-with-models/models.md)，以及默认业务空间内的[应用](../../application-user-guide/agent-development/llm-application/llm-application-start-using/flow-agent-introduction.md)。
 -   **子业务空间下的 API Key：**可调用该子业务空间已获得[模型调用授权](../../model-user-guide/security-and-compliance/permission-management-overview.md)的标准模型，以及该业务空间内的应用。

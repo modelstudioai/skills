@@ -49,6 +49,7 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Qwen-Voice-Enrollment",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/voice-cloning-user-guide",
+      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {

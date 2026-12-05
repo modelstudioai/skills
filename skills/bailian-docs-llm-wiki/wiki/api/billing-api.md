@@ -1,19 +1,19 @@
 # billing api
 
-百炼平台提供账单查询 API，支持按月查看费用概览和按天/月查看费用趋势。开发者可通过这两个接口实现费用监控、成本分析和自动化报表等场景。API 版本为 `2026-02-10`，均使用 HTTP GET 方法调用。
+百炼平台提供账单查询 API，支持按月查看费用概览和按天/月查看费用趋势。开发者可通过维度分组与筛选，获取模型调用、训练、容量预留等业务类型的费用明细，用于成本分析和用量监控。当前 API 版本为 `2026-02-10`，包含 [GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md) 和 [GetBillingTrend](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md) 两个接口。
 
 ## 接口列表
 
 | 接口 | 路径 | 用途 |
 |------|------|------|
-| [GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md) | `GET /modelstudio/billing/overview` | 查询指定月份的账单总览，按维度分组聚合 |
-| [GetBillingTrend](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md) | `GET /modelstudio/billing/trend` | 查询指定时间范围内的账单趋势，支持按天或按月聚合 |
+| GetBillingOverview | `GET /modelstudio/billing/overview` | 查询指定月份的账单总览，按维度聚合 TopN 分组 |
+| GetBillingTrend | `GET /modelstudio/billing/trend` | 查询时间范围内的费用趋势，支持按天或按月粒度 |
 
 完整接口目录见 [账单](../../raw/model-api-reference/billing-api.md)。
 
 ## 支持的分组与筛选维度
 
-两个接口共享相同的维度体系，用于 `groupBy[].code` 和 `filter.dimensions[].code`：
+两个接口共享相同的维度体系，`groupBy[].code` 和 `filter.dimensions[].code` 均支持以下值（建议统一大写）：
 
 | 维度 Code | 含义 | 可传值示例 |
 |-----------|------|-----------|
@@ -29,68 +29,74 @@
 
 所有维度的 `filter.dimensions[].values` 均可传 `DIMENSION_FILTER_NULL_VALUE`，匹配字段为 NULL 或空字符串的数据。
 
-## 关键参数说明
-
-### GetBillingOverview 专有参数
-
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `billMonth` | string | 是 | 账单月份，格式 `YYYY-MM` |
-
-### GetBillingTrend 专有参数
-
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `granularity` | string | 是 | 查询粒度：`DAY` 或 `MONTH` |
-| `timePeriod.start` | string | 是 | 开始日期，格式 `YYYY-MM-DD` |
-| `timePeriod.end` | string | 是 | 结束日期，格式 `YYYY-MM-DD` |
+## 关键参数
 
 ### 公共参数
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `groupBy` | array\<object\> | 是 | 分组条件，**必须且只能包含一个元素** |
-| `filter` | object | 否 | 过滤条件，含 `dimensions` 数组 |
-| `filter.dimensions[].selectType` | string | 否 | 筛选类型：`IN`（包含）或 `NOT`（排除） |
+| `groupBy` | array\<object\> | 是 | 分组条件，**必须且只能传入一个维度** |
+| `filter` | object | 否 | 过滤条件，`selectType` 取值 `IN` 或 `NOT` |
 | `topNum` | integer | 否 | 返回分组数量，范围 1～20，默认 20 |
 | `zeroFilter` | boolean | 否 | 是否过滤金额为 0 的分组，默认 `true` |
-| `regionId` | string | 否 | 地域 ID |
+| `regionId` | string | 否 | 地域 ID，如 `cn-beijing` |
 | `locale` | string | 否 | 返回语言，默认 `en-US`，可选 `zh-CN` |
 
-## 返回结构差异
+### GetBillingOverview 特有参数
 
-**GetBillingOverview** 返回单月汇总数据：
-- `data.totalAmount` / `pretaxAmount` / `taxAmount`：总金额、不含税金额、税费
-- `data.groups[]`：按金额降序排列的 TopN 分组，每组含 `key`、`name`、`amount`、`percentage`、`articleCodes`
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `billMonth` | string | 是 | 账单月份，格式 `YYYY-MM` |
 
-**GetBillingTrend** 返回时间序列数据：
-- `data.costTotals`：整个时间范围的费用合计
-- `data.groupByTotal[]`：周期内各分组的费用合计
-- `data.resultByTime[]`：按时间升序的趋势列表，每个周期含 `period`（DAY 返回 `yyyyMMdd`，MONTH 返回 `yyyyMM`）、`total` 和 `periodDetails[]`
+### GetBillingTrend 特有参数
 
-> **注意**：GetBillingTrend 中超出 TopN 的分组合并为"其他"，其 key 值为 `DIMENSION_GROUP_OTHERS_VALUE`；而 GetBillingOverview 文档未明确说明超出 TopN 的处理方式，使用时需注意两者行为可能不同。
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `granularity` | string | 是 | 查询粒度：`DAY`（按天）或 `MONTH`（按月） |
+| `timePeriod.start` | string | 是 | 开始日期，格式 `YYYY-MM-DD` |
+| `timePeriod.end` | string | 是 | 结束日期，格式 `YYYY-MM-DD` |
 
-## 使用示例
+## 使用方式
 
-### 查询某月按业务类型的费用概览
+### 查询月度账单概览
 
 ```http
 GET /modelstudio/billing/overview?billMonth=2026-08&groupBy[0].code=MAAS_TYPE&locale=zh-CN
 ```
 
-### 查询某月按天的模型维度费用趋势
+返回结构核心字段：
+
+- `data.totalAmount` — 金额合计
+- `data.pretaxAmount` — 不含税金额
+- `data.taxAmount` — 税费
+- `data.currency` — 币种
+- `data.groups[]` — 按金额降序的 TopN 分组，每项含 `key`、`name`、`amount`、`percentage`、`articleCodes`
+
+详细返回参数参见 [GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md)。
+
+### 查询费用趋势
 
 ```http
-GET /modelstudio/billing/trend?granularity=DAY&timePeriod.start=2026-08-01&timePeriod.end=2026-08-31&groupBy[0].code=BASE_MODEL&filter.dimensions[0].code=MAAS_TYPE&filter.dimensions[0].values[0]=inference&filter.dimensions[0].selectType=IN&topNum=5&locale=zh-CN
+GET /modelstudio/billing/trend?granularity=DAY&timePeriod.start=2026-08-01&timePeriod.end=2026-08-31&groupBy[0].code=BASE_MODEL&topNum=5
 ```
+
+返回结构核心字段：
+
+- `data.costTotals` — 整个时间范围的费用合计（含 TopN 和"其他"）
+- `data.groupByTotal[]` — 各分组的周期总金额
+- `data.resultByTime[]` — 按时间升序的趋势列表，每项含 `period`（DAY 返回 `yyyyMMdd`，MONTH 返回 `yyyyMM`）、`total`、`periodDetails[]`
+
+TopN 以外的数据在 `periodDetails` 中使用 `DIMENSION_GROUP_OTHERS_VALUE` 作为 key。详细返回参数参见 [GetBillingTrend](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md)。
 
 ## 限制和注意事项
 
-1. **分组数量限制**：`groupBy` 数组必须且只能传入一个维度，不支持多维度交叉分组。
-2. **TopN 上限**：`topNum` 最大值为 20，无法一次获取全部分组明细。如需完整数据，需结合 `filter` 分批查询。
-3. **零值过滤**：`zeroFilter` 默认为 `true`，金额为 0 的分组不会返回。如需查看零消费记录，需显式设为 `false`。
-4. **币种差异**：返回的 `currency` 字段取决于账户实际结算币种（如 USD、CNY），不要硬编码币种假设。
-5. **维度值大小写**：维度 Code 建议统一使用大写（如 `MAAS_TYPE`），但维度 values 需使用账单数据中的原始值（如 `qwen-plus`）。
+- **分组维度限制**：`groupBy` 数组必须且只能包含一个元素，不支持多维度交叉分组。
+- **TopN 上限**：`topNum` 最大值为 20；GetBillingTrend 中超出 TopN 的分组合并为"其他"。
+- **零值过滤**：`zeroFilter` 默认为 `true`，如需查看零费用分组需显式设为 `false`。
+- **金额类型**：所有金额字段均为 `string` 类型，使用时需注意精度处理。
+- **币种差异**：GetBillingOverview 示例返回 `USD`，GetBillingTrend 示例返回 `CNY`，实际币种取决于账户和地域配置。
+
+> **注意**：两个接口的示例中币种不一致（Overview 为 USD，Trend 为 CNY），这并非接口行为差异，而是示例数据不同。实际返回币种由账户结算设置决定，开发时应以 `currency` 字段为准。
 
 ## 来源文档
 

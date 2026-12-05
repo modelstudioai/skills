@@ -85,6 +85,13 @@
       "name": "Qwen3.8-Livetranslate-Flash-Realtime",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen3-5-livetranslate-flash-realtime",
       "category": "Audio",
+      "predictConfig": [
+        {
+          "name": "识别发言人",
+          "key": "turndetection",
+          "default": true
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {

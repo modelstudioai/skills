@@ -1,157 +1,146 @@
 # agent governance
 
-Agent 治理与进化是百炼平台面向 Agent 全生命周期的治理能力集合，由 **Evolution**（观测、评测、优化、自进化）和 **Security**（资产盘点、风险防护、审计留痕）两大模块组成。前者解决"看清链路、量化质量、持续改进"的问题，后者以"量 → 挡 → 记"闭环覆盖提示词、内容、工具调用、知识与记忆等关键环节。两者均以控制台为主要入口，Security 额外提供 CLI 与 API。
+Agent 治理是百炼平台为 Agent 全生命周期提供的治理体系，包含 **Evolution**（观测、评测、优化、自进化）和 **Security**（资产盘点、安全防护、风险审计）两大模块。前者帮助开发者量化并持续提升 Agent 输出质量，后者提供内生安全防护与合规留痕能力。两者均可在百炼控制台直接使用，Security 另提供 CLI 与 API 查询入口。
 
-## 模块总览与支持范围
+## 模块结构
 
-| 模块 | 核心能力 | 支持对象 |
+| 模块 | 子能力 | 定位 |
 | --- | --- | --- |
-| Evolution · 应用观测 | Trace 链路、监控统计、限流统计、告警 | Flow Agent 页签：智能体应用（Agent 1.0 / Agent 2.0）、工作流应用；Managed Agent 页签：Agent |
-| Evolution · 应用评测 | 评测集 + 评估器 + 评测任务，自动评分与人工标注 | 智能体应用、工作流应用；文本、轨迹、多模态数据 |
-| Evolution · 应用优化 | 多版本 Prompt 对比、基于调试/反馈/评测数据的 Prompt 优化 | 已发布的百炼应用 |
-| Evolution · 自进化 | 分析调用记录与业务反馈，生成并验证 Prompt / Skill 改进方案 | 已发布的百炼智能体应用 |
-| Security · 默认防护 | 随模块使用自动生效，无需开通 | Flow Agent（输入输出内容安全）、Managed Agent（沙箱隔离、工具调用拦截、凭证隔离）、RAG、Memory、Store |
-| Security · 高级防护 | 7 项按需启用的策略 + 风险与审计 | 账号下全部 Agent（全局生效） |
+| Evolution | 自进化、应用观测、应用评测、应用优化、标签管理 | Agent 全生命周期管理与智能分析 |
+| Security | 防护总览、Agent 资产、安全策略、风险与审计 | "量 → 挡 → 记" 安全闭环 |
 
-> **注意**：[应用观测](../../raw/application-user-guide/agent-governance/agenteval/agenteval-observability/agenteval-observation.md) 明确说明 Flow Agent 页签**暂不支持通过 Assistant API 创建的智能体应用**，且应用观测目前**暂无 API**；而 Security 模块提供完整 API。两个模块的编程接入能力不对等，做自动化集成时需区分。
+详见 [Agent 治理与进化](../../raw/application-user-guide/agent-governance.md) 的导航结构。Evolution 基于 OpenTelemetry GenAI 开放标准，框架中立；四项核心能力可独立使用，不要求按固定顺序完成（见 [概览](../../raw/application-user-guide/agent-governance/agenteval/agenteval-start-using/agenteval-introduction.md)）。
 
-Evolution 基于 OpenTelemetry GenAI 开放标准设计，框架中立；观测数据同时可沉淀为评测集与回归用例，形成"观测 → 评测 → 优化 → 自进化"的数据回路。详见 [概览](../../raw/application-user-guide/agent-governance/agenteval/agenteval-start-using/agenteval-introduction.md)。
+## Evolution：支持的对象与功能
 
-## 关键参数与配额
+### 应用观测
 
-### 评测相关
+分为两个页签，观测对象和指标口径不同：
 
-| 项目 | 限制 |
+- **Flow Agent**：智能体应用（Agent 1.0 / Agent 2.0）和工作流应用，需已发布且属于当前业务空间。提供 Trace 列表、监控统计（请求数、Tokens、模型/工具调用）、限流统计（QPM、限流次数），数据同步为分钟级。
+- **Managed Agent**：观测对象是 Agent 本身，展示 Agent 总量、创建会话数、Token 总量、工具调用次数、RunTime 时长；通过"查看会话 → 查看详情"进入 Trace 列表，不提供监控统计和限流统计。开启观测后仅统计新创建的会话。
+
+首次使用需在"应用观测配置"中完成三步：授权 OpenTelemetry 服务角色 → 开通服务 → 初始化 LogStore。须使用主账号操作（子账号需主账号预先配权），开通通常分钟级生效。Trace 支持按 Request ID / Trace ID / Span ID 搜索，最长可查 30 天，并可回流为评测集数据。详见 [应用观测](../../raw/application-user-guide/agent-governance/agenteval/agenteval-observability/agenteval-observation.md)。
+
+> **注意**：Flow Agent 页签暂不支持通过 Assistant API 创建的智能体应用；应用观测目前暂无 API。
+
+### 告警管理
+
+面向 Flow Agent 应用，含告警规则、告警模板、告警历史三个页签。关键参数（见 [告警管理](../../raw/application-user-guide/agent-governance/agenteval/agenteval-observability/agenteval-alert-management.md)）：
+
+| 参数 | 约束 |
 | --- | --- |
-| 评测集名称 / 描述 | 50 字符 / 200 字符 |
-| 本地上传文件 | .xls / .xlsx / .csv，单文件 ≤ 20 MB |
-| 评测集版本 | 最多保留 10 个版本，超出自动覆盖；草稿态不可用于评测 |
-| 列数据类型 | String、Number、Boolean、Object、Array、轨迹、多模态 |
-| 列名规则 | 仅字母、数字、下划线，须以字母或下划线开头 |
-| 单个评测任务评估器数 | 最多 10 个（建议 3–5 个，多维度组合） |
-| 轨迹 / 文本字段 | input、reference_output 各 ≤ 10000 字符 |
-| 多模态文件 | 图片 JPG/JPEG/PNG ≤ 20 MB；音频 MP3 ≤ 100 MB；视频 MP4/MOV ≤ 100 MB |
+| 告警名称 | ≤ 50 字符 |
+| 应用选择 | 每条规则最多 50 个应用 |
+| 告警检查周期 | 默认 60 秒，非负整数 |
+| 告警内容 | ≤ 200 字符，支持变量占位符 |
+| 模板参数 | 最多 10 个，条件组合支持 AND / OR |
+| 统计周期 | 1~10080 分钟 |
+| 通知时段 | 24 小时内任意区间，可跨天 |
 
-评估器分 LLM 与 Code 两类，按评估对象分为文本、Agent、轨迹、多模态。**评估器变量与映射字段的数据类型必须一致**——轨迹变量只能映射轨迹列，多模态变量只能映射多模态列，否则无法保存配置。构建评测集前应先确认目标评估器的必选参数（如"问答相关性"需要 `query` 与 `response`），参见 [评估器](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-grader.md)。
+预置模板覆盖 QPM 限流、应用/MCP/知识库检索/记忆查询的错误次数与错误率等指标；预置模板不可编辑删除，仅可复制。联系人来源于云监控联系人/联系人组。
 
-轨迹数据为 JSON，遵循 `ATIF-v1.8` schema，核心字段包括 `schema_version`、`session_id`、`trajectory_id`、`agent`、`steps`、`extra`、`final_metrics`。预置轨迹评估器覆盖动作循环检测、执行成功性与错误定位、工具调用成功率、检索有效性、回答忠实度等维度。
+### 应用评测
 
-### 观测与告警
+由评测集、评估器、评测任务三部分组成：
 
-- 数据同步频率：分钟级；Trace 列表最长可查询 30 天。
-- 支持按 Request ID / Trace ID / Span ID 搜索。
-- 告警规则：名称 ≤ 50 字符，最多关联 50 个应用，检查周期默认 60 秒，告警内容 ≤ 200 字符（支持变量占位符）。
-- 告警模板：名称 ≤ 20 字符，最多 10 个参数，支持 AND / OR 组合；统计周期 1–10080 分钟。
-- 预置模板覆盖 QPM 限流、应用调用错误次数/错误率、MCP 调用错误、知识库检索错误、记忆查询错误等指标。
+- **评测集**：空评测集或本地上传（.xls/.xlsx/.csv，单文件 ≤ 20 MB）创建。场景分智能体、工作流、轨迹、自定义；列数据类型含 String、Number、Boolean、Object、Array、轨迹、多模态。**草稿状态不能用于评测，必须发布**；版本从 V1 递增，最多保留 10 个版本，超出自动覆盖。已有数据后列类型与必填设置不可修改。详见 [创建与管理](../../raw/_short/agenteval-evaluation-set-946c810bda606877.md)。
+- **评估器**：分 LLM 与 Code 两类，评估对象覆盖文本、Agent、轨迹、多模态。支持基于预置模板创建或完全自定义。构建评测集前应先确认目标评估器的必选参数（如"问答相关性"需要 `query` 和 `response` 字段），提前规划表结构。
+- **评测任务**：选择不关联应用（纯人工标注）、工作流或智能体；每个任务最多 10 个评估器，建议 3-5 个多维度组合。评估器变量必须全部完成映射且数据类型一致（轨迹变量映射轨迹列、多模态变量映射多模态列）。**任务发起后无法修改配置**。调用大模型的 Token 费用正常计费。详见 [评测任务](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-evaluation-task.md)。
 
-### 自进化
+**轨迹数据**：JSON 格式（schema_version 如 `ATIF-v1.8`），核心字段包括 `session_id`、`trajectory_id`、`agent`、`steps`、`extra`、`final_metrics`。预置轨迹评估器含动作循环检测、回答忠实度、执行成功性与错误定位、工具调用成功率等（见 [添加轨迹评测数据](../../raw/_short/agenteval-evaluation-set-trajectory-data-7bbfb9904b121823.md) 与 [评估器](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-grader.md)）。
 
-- 项目名称 ≤ 50 字符；**一个智能体只能关联一个进化项目**。
-- 优化策略：提示词优化、Skill 优化，至少开启一项，可同时开启。
-- 生效方式：每项策略独立选择「自动生效」或「人工确认」。
-- 触发周期：每天或每周定时；案例上限控制单次分析量（如填 200 则随机抽取最多 200 条）。
+**多模态数据**：服务端统一存储为 `Array<Object>`，元素通过 `type` 声明（`text` / `image_url` / `audio_url` / `video_url`），媒体载荷为 URL，支持混排。校验限制：文本 ≤ 10000 字符；图片 JPG/JPEG/PNG ≤ 20 MB；音频 MP3 ≤ 100 MB；视频 MP4/MOV ≤ 100 MB。当前单条新增仅支持上传本地文件。
 
-> **注意**：[进化项目](../../raw/application-user-guide/agent-governance/agenteval/agenteval-self-evolution/agenteval-self-evolution-projects.md) 指出限时免费期间**每个客户每日可分析的进化案例数有上限，全部项目和业务空间共享额度**，达到上限后新的进化分析将受限。这与自进化"按周期持续优化"的宣传预期存在落差，规划定时任务频率时需考虑额度约束，具体数值以控制台显示为准。
+### 应用优化与自进化
 
-### Security 策略
+- **应用优化**：多版本 Prompt 对比（1 组基准 + 最多 2 组对照）、基于调试结果与人工反馈生成优化 Prompt、基于优质评测数据优化。**采纳仅更新编辑区 Prompt，不会自动发布应用**。
+- **自进化**：分析调用记录与业务反馈，自动生成并验证 Prompt / Skill 改进方案。可从预设场景（通用 AI 助手、智能客服、风控审核、内容创造、BI 分析、路由决策）体验，或自定义创建进化项目。关键约束（见 [进化项目](../../raw/application-user-guide/agent-governance/agenteval/agenteval-self-evolution/agenteval-self-evolution-projects.md)）：
+  - 一个智能体只能关联一个进化项目，且须为已发布的百炼智能体。
+  - 至少开启提示词优化或 Skill 优化之一；每项策略可选"自动生效"或"人工确认"。
+  - 定时进化按天/周触发，可设案例上限控制单次分析量。
+  - 验证与回归测试会按需创建数据集、评估器和评测任务，调用 Agent API 产生额外模型费用。
+  - 限时免费期间每客户每日进化案例分析数有上限，全部项目和业务空间共享额度。
 
-高级防护共 7 项：提示词攻击、敏感数据外泄、工具调用安全、RAG 数据投毒、知识库与记忆窃取、身份与安全凭证、内容安全。完成服务授权开通时**默认开通前 6 项，内容安全需手动开启**。
+### 标签管理
 
-## 使用方式
+支持分类（≤ 20 个选项，多选）、布尔值、数字（Double）、文本四种标签类型，用于评测数据与观测数据的人工标注。评测任务详情提供普通模式与快速标注两种标注方式。
 
-### 控制台入口
+## Security：防护能力与使用方式
 
-| 功能 | 路径 |
+### 默认防护与高级防护
+
+默认防护为百炼原生能力，使用 Agent Studio 即自动获得，随 Agent 使用对应模块自动生效（如接入 RAG 后知识库内容安全自动启用），无需额外开通。防护范围（见 [防护总览](../../raw/application-user-guide/agent-governance/security-guide/section-assets/overview.md)）：
+
+| 对象 | 防护内容 |
 | --- | --- |
-| Evolution 快速开始 | `bailian.console.aliyun.com/loop/quick-start` |
-| 应用观测 | `/loop/app-observe` |
-| 告警管理 | `/loop/alert-manage` |
-| 评测集 / 评估器 / 评测任务 | `/loop/app-evaluate/...` |
-| 场景体验 / 进化项目 | `/loop/scenario-experience`、`/loop/evolution-project` |
-| Security | 控制台导航栏 **Security**，分「默认防护」与「高级防护」两组菜单 |
+| Flow Agent | 输入输出内容安全检测 |
+| Managed Agent | 沙箱隔离、工具调用拦截、凭证隔离 |
+| RAG | 上传文件预扫描、知识库内容检测 |
+| Memory | 记忆读写内容安全检测 |
+| Store | MCP/Skill 供应链静态扫描 |
 
-### 观测首次开通
+高级防护需完成服务授权后开通，当前**限时免费**，提供 7 项策略：提示词攻击、敏感数据外泄、工具调用安全、RAG 数据投毒、知识库与记忆窃取、身份与安全凭证、内容安全。开通时默认启用前 6 项，内容安全需手动开启。详见 [安全策略](../../raw/application-user-guide/agent-governance/security-guide/section-adv/policy.md)。
 
-首次使用应用观测需在页面右上角**应用观测配置**中依次完成：
+> **注意**：高级防护当前主要支持策略配置与风险监测，**暂不支持自动阻断或拦截风险**；风险与审计页面同样暂不支持自动处置，仅提供查看、分析与证据导出。实时拦截由默认防护承担。
 
-1. 授权可观测链路 OpenTelemetry 服务角色权限；
-2. 开通可观测链路 OpenTelemetry 服务；
-3. 初始化 LogStore。
+> **注意**：安全策略配置对账号下**全部 Agent 全局生效，不区分业务空间**；而防护总览、Agent 资产的统计以业务空间为口径，风险与审计则展示账号级数据。修改策略前请评估影响范围。
 
-须使用主账号操作，子账号需主账号预先配置权限。开通后通常分钟级生效。随后在应用列表点击**开启观测**，发起一次测试请求即可在 Trace 列表核对数据。Flow Agent 应用需**已发布**且属于当前业务空间，否则不会出现在列表中。
+### 资产盘点与风险审计
 
-### 评测流程
+- **Agent 资产**：统计 Agent 数、身份数及关联的模型/工具/技能/知识库/记忆/渠道数量。Flow Agent 统计草稿态+发布态（同时存在时仅计发布态），Managed Agent 统计发布态+归档态。未纳管的外部 Agent 不会被识别；当前版本暂不支持点击下钻查看详情。
+- **风险与审计**：风险累计数追溯一年，等级分高/中/低（按置信度和危害程度联合研判）。支持按等级和节点类型筛选，可对风险项处理或忽略；审计日志记录输入、输出、工具调用及参数结果。**只有开通了安全策略防护，此模块才有数据**。
 
-创建评测集（空集或本地上传）→ 配置表结构 → 添加数据 → **发布** → 创建评测任务并选择评测集版本 → 配置评估器参数映射 → 完成创建 → 查看数据明细与指标统计。
+### CLI 与 API
 
-线上 Trace 可批量回流到评测集：在 Trace 列表选择记录，配置输入输出字段与评测集列的映射关系后导入，多模态图片内容同样支持回流。
-
-### 自进化两种起点
-
-- **场景体验**：从通用 AI 助手、智能客服、风控审核、内容创造助手、BI 分析、路由决策等预设场景创建项目，系统按模板新建百炼智能体。场景模板指定的应用与优化策略**不支持替换**。
-- **自定义创建**：关联当前业务空间中已发布的智能体，填写进化目标与自定义约束，选择策略、生效方式与触发周期。关联即授权进化引擎分析该应用调用数据，并默认开启该应用的观测。
-
-### Security CLI 与 API
-
-CLI 需先完成安装与 API Key 鉴权，并通过 `BAILIAN_WORKSPACE_ID` 指定业务空间：
+CLI（需先安装并配置 API Key 与 `BAILIAN_WORKSPACE_ID`）：
 
 ```bash
 bl agents security overview              # 最近 24 小时防护统计与资产分布
 bl agents security alerts --risk-level high   # 高风险告警
 ```
 
-API 路径前缀 `/api/v1/agentstudio/security`，共 7 个接口：
+查询命令不会开通或配置防护；结果为空不代表资产已通过安全认证。
 
-| 接口 | 路径 | 方法 | 分页 |
-| --- | --- | --- | --- |
-| 防护总览 | `/overview` | GET | 否 |
-| Agent 资产 | `/asset_summary` | GET | 否 |
-| 安全策略 | `/policies` | GET | 否 |
-| 告警列表 | `/agent_logs` | GET | 游标 |
-| 告警详情 | `/agent_logs/{alert_id}` | GET | 否 |
-| 导出告警 | `/export_agent_logs` | POST | 否 |
-| 导出状态 | `/export_status` | GET | 否 |
+API 共 7 个接口，路径前缀 `/api/v1/agentstudio/security`（见 [API 参考](../../raw/application-user-guide/agent-governance/security-guide/section-ref/api.md)）：
 
-统一响应结构为 `{"success": true, "data": {...}}`；失败返回 `errorCode` 与 `errorMsg`。单项数据不可用时不报错，对应字段返回 `null` 或 `available: false`。详见 [API 参考](../../raw/application-user-guide/agent-governance/security-guide/section-ref/api.md)。
+| 接口 | 路径 | 方法 |
+| --- | --- | --- |
+| 防护总览 | /overview | GET |
+| Agent 资产 | /asset_summary | GET |
+| 安全策略 | /policies | GET |
+| 告警列表（游标分页） | /agent_logs | GET |
+| 告警详情 | /agent_logs/{alert_id} | GET |
+| 导出告警 | /export_agent_logs | POST |
+| 导出状态 | /export_status | GET |
 
-## 限制与注意事项
+响应统一为 `{"success": true, "data": {...}}`；单项数据不可用时对应字段返回 `null` 或 `available: false`，不影响整体响应。
 
-**作用域差异**是最容易踩坑的一点：
+## 限制与注意事项汇总
 
-> **注意**：Evolution 的观测、评测集、标签等资源按**业务空间**隔离；而 Security 的安全策略配置对账号下**全部 Agent 全局生效，不区分业务空间**，[风险与审计](../../raw/application-user-guide/agent-governance/security-guide/section-adv/audit.md) 页面同样展示账号下全部 Agent 的数据。修改安全策略前必须评估跨业务空间的影响范围。
-
-其他要点：
-
-- **高级防护不阻断**：当前高级防护主要提供策略配置与风险监测，**暂不支持自动阻断或拦截风险**；风险与审计页面也仅支持查看、分析与证据导出，不支持自动处置。实时拦截能力来自默认防护（内容安全 I/O 拦截、Skill 静态扫描、上传文件预扫描）。
-- **资产纳管边界**：未接入百炼纳管的外部 Agent 不会被识别为资产。Flow Agent 统计草稿态 + 发布态（同时存在时只算发布态），Managed Agent 统计发布态 + 归档态。当前版本不支持点击下钻查看 Agent 列表与节点详情。
-- **Managed Agent 观测口径不同**：其 Trace 列表仅展示调用链路，**不提供监控统计和限流统计**；开启观测后仅统计新创建的会话，关闭后历史数据保留。
-- **评测任务不可改**：任务发起后无法修改配置，需在创建前确认评测集版本、评估器与映射关系。
-- **优化采纳不等于发布**：应用优化中「采纳当前组的配置项」仅更新编辑区 Prompt，不会自动发布应用；自进化快速体验中的采纳仅更新体验版本，正式定时任务结果需在「进化记录」查看。
-- **计费**：评测任务调用大模型产生的 Token 正常计费；自进化在验证问题案例和执行回归测试时会按需创建数据集、评估器和评测任务，调用 Agent API 产生额外模型费用。Security 高级防护处于限时免费阶段。
-- **CLI 查询语义**：`security overview` 固定查询最近 24 小时数据，查询命令不会开通或配置防护，也不发起代码扫描。**结果为空不代表资产已通过安全认证**。
-- **风险数据前提**：只有开通了安全策略防护，风险与审计模块才会有数据；风险累计数统计范围为当前日期往前追溯一年。
-- **内容安全审批影响**：若已发起并完成自建内容安全审批，防护总览中的内容安全项将显示为「关闭」。
-
-更多模块导航见 [Agent 治理与进化](../../raw/application-user-guide/agent-governance.md) 与 [Security](../../raw/application-user-guide/agent-governance/security-guide.md)。
+- 观测：无 API；Assistant API 创建的智能体不支持；Flow Agent 应用需已发布；数据同步分钟级。
+- 评测：评测集须发布后使用；评测任务创建后配置不可修改；评估器变量类型必须与映射列一致；LLM 评估与自进化验证均产生模型 Token 费用。
+- 自进化：一个智能体仅能关联一个进化项目；场景体验的应用与策略由模板指定，不可替换；每日案例分析额度受限（限时免费期）。
+- 安全：高级防护与风险审计不自动处置风险；策略全局生效需谨慎；外部 Agent 不在纳管范围内；防护总览页面约每 2 分钟刷新，拦截次数为累计值。
 
 ## 来源文档
 
-- [Evolution](../../raw/application-user-guide/agent-governance/agenteval.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval)
 - [Agent 治理与进化](../../raw/application-user-guide/agent-governance.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-governance)
 - [开始使用](../../raw/application-user-guide/agent-governance/agenteval/agenteval-start-using.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-start-using)
+- [Evolution](../../raw/application-user-guide/agent-governance/agenteval.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval)
 - [概览](../../raw/application-user-guide/agent-governance/agenteval/agenteval-start-using/agenteval-introduction.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-introduction)
 - [快速开始](../../raw/application-user-guide/agent-governance/agenteval/agenteval-start-using/agenteval-quick-start.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-quick-start)
 - [自进化](../../raw/application-user-guide/agent-governance/agenteval/agenteval-self-evolution.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-self-evolution)
 - [场景体验](../../raw/application-user-guide/agent-governance/agenteval/agenteval-self-evolution/agenteval-self-evolution-scenarios.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-self-evolution-scenarios)
-- [进化项目](../../raw/application-user-guide/agent-governance/agenteval/agenteval-self-evolution/agenteval-self-evolution-projects.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-self-evolution-projects)
 - [应用观测](../../raw/application-user-guide/agent-governance/agenteval/agenteval-observability.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-observability)
+- [进化项目](../../raw/application-user-guide/agent-governance/agenteval/agenteval-self-evolution/agenteval-self-evolution-projects.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-self-evolution-projects)
 - [应用观测](../../raw/application-user-guide/agent-governance/agenteval/agenteval-observability/agenteval-observation.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-observation)
 - [告警管理](../../raw/application-user-guide/agent-governance/agenteval/agenteval-observability/agenteval-alert-management.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-alert-management)
+- [评测集](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-evaluation-set-index.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-evaluation-set-index)
 - [应用评测](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-evaluation)
 - [创建与管理](../../raw/_short/agenteval-evaluation-set-946c810bda606877.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-evaluation-set)
-- [评测集](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-evaluation-set-index.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-evaluation-set-index)
-- [添加轨迹评测数据](../../raw/_short/agenteval-evaluation-set-trajectory-data-7bbfb9904b121823.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-evaluation-set-trajectory-data)
 - [添加多模态评测数据](../../raw/_short/agenteval-evaluation-set-multimodal-data-660c12b477900b3c.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-evaluation-set-multimodal-data)
+- [添加轨迹评测数据](../../raw/_short/agenteval-evaluation-set-trajectory-data-7bbfb9904b121823.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-evaluation-set-trajectory-data)
 - [评测任务](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-evaluation-task.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-evaluation-task)
 - [评估器](../../raw/application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-grader.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-grader)
 - [应用优化](../../raw/application-user-guide/agent-governance/agenteval/agenteval-optimization.md) · [官网](https://help.aliyun.com/zh/model-studio/agenteval-optimization)
@@ -161,12 +150,12 @@ API 路径前缀 `/api/v1/agentstudio/security`，共 7 个接口：
 - [概述](../../raw/application-user-guide/agent-governance/security-guide/section-gs/introduction.md) · [官网](https://help.aliyun.com/zh/model-studio/security/introduction)
 - [开始使用](../../raw/application-user-guide/agent-governance/security-guide/section-gs.md) · [官网](https://help.aliyun.com/zh/model-studio/security/section-gs)
 - [使用 CLI](../../raw/application-user-guide/agent-governance/security-guide/section-gs/cli.md) · [官网](https://help.aliyun.com/zh/model-studio/security/cli)
-- [资产盘点](../../raw/application-user-guide/agent-governance/security-guide/section-assets.md) · [官网](https://help.aliyun.com/zh/model-studio/security/section-assets)
 - [防护总览](../../raw/application-user-guide/agent-governance/security-guide/section-assets/overview.md) · [官网](https://help.aliyun.com/zh/model-studio/security/overview)
-- [Agent 资产](../../raw/application-user-guide/agent-governance/security-guide/section-assets/assets.md) · [官网](https://help.aliyun.com/zh/model-studio/security/assets)
+- [资产盘点](../../raw/application-user-guide/agent-governance/security-guide/section-assets.md) · [官网](https://help.aliyun.com/zh/model-studio/security/section-assets)
 - [高级防护](../../raw/application-user-guide/agent-governance/security-guide/section-adv.md) · [官网](https://help.aliyun.com/zh/model-studio/security/section-adv)
-- [风险与审计](../../raw/application-user-guide/agent-governance/security-guide/section-adv/audit.md) · [官网](https://help.aliyun.com/zh/model-studio/security/audit)
+- [Agent 资产](../../raw/application-user-guide/agent-governance/security-guide/section-assets/assets.md) · [官网](https://help.aliyun.com/zh/model-studio/security/assets)
 - [安全策略](../../raw/application-user-guide/agent-governance/security-guide/section-adv/policy.md) · [官网](https://help.aliyun.com/zh/model-studio/security/policy)
+- [风险与审计](../../raw/application-user-guide/agent-governance/security-guide/section-adv/audit.md) · [官网](https://help.aliyun.com/zh/model-studio/security/audit)
 - [参考](../../raw/application-user-guide/agent-governance/security-guide/section-ref.md) · [官网](https://help.aliyun.com/zh/model-studio/security/section-ref)
 - [API 参考](../../raw/application-user-guide/agent-governance/security-guide/section-ref/api.md) · [官网](https://help.aliyun.com/zh/model-studio/security/api)
 

@@ -56,6 +56,7 @@
       "maxInputTokens": 10000,
       "inferenceProvider": "mini-max",
       "name": "speech-2.8-turbo",
+      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {
@@ -119,6 +120,7 @@
       "maxInputTokens": 10000,
       "inferenceProvider": "mini-max",
       "name": "speech-2.8-hd",
+      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {
@@ -182,6 +184,7 @@
       "maxInputTokens": 10000,
       "inferenceProvider": "mini-max",
       "name": "speech-02-turbo",
+      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {
@@ -245,6 +248,7 @@
       "maxInputTokens": 10000,
       "inferenceProvider": "mini-max",
       "name": "speech-02-hd",
+      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {

@@ -46,6 +46,28 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "语音生成CosyVoice-v3.5-flash大模型",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/realtime-tts-user-guide",
+      "predictConfig": [
+        {
+          "name": "音量",
+          "key": "volume",
+          "default": 50,
+          "tip": "数值越大，合成音频声音越大",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "语速",
+          "key": "speechRate",
+          "default": 1,
+          "tip": "数值越大，合成音频语速越快",
+          "range": [
+            0.5,
+            2
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -99,6 +121,34 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "语音生成CosyVoice-v3.5-plus大模型",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/realtime-tts-user-guide",
+      "predictConfig": [
+        {
+          "name": "情感",
+          "key": "emotion",
+          "default": "neutral",
+          "tip": "合成音频说话的情感"
+        },
+        {
+          "name": "音量",
+          "key": "volume",
+          "default": 50,
+          "tip": "数值越大，合成音频声音越大",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "语速",
+          "key": "speechRate",
+          "default": 1,
+          "tip": "数值越大，合成音频语速越快",
+          "range": [
+            0.5,
+            2
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -149,6 +199,28 @@
       "latestOnlineAt": "2025-11-17T06:35:36.000+00:00",
       "inferenceProvider": "aliyun-bailian",
       "name": "语音生成CosyVoice-v3-flash大模型",
+      "predictConfig": [
+        {
+          "name": "音量",
+          "key": "volume",
+          "default": 50,
+          "tip": "数值越大，合成音频声音越大",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "语速",
+          "key": "speechRate",
+          "default": 1,
+          "tip": "数值越大，合成音频语速越快",
+          "range": [
+            0.5,
+            2
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -207,6 +279,34 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "语音生成CosyVoice-v3-plus大模型",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/cosyvoice-large-model-for-speech-synthesis",
+      "predictConfig": [
+        {
+          "name": "情感",
+          "key": "emotion",
+          "default": "neutral",
+          "tip": "合成音频说话的情感"
+        },
+        {
+          "name": "音量",
+          "key": "volume",
+          "default": 50,
+          "tip": "数值越大，合成音频声音越大",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "语速",
+          "key": "speechRate",
+          "default": 1,
+          "tip": "数值越大，合成音频语速越快",
+          "range": [
+            0.5,
+            2
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -251,6 +351,33 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "语音生成cosyvoice-v2大模型",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/cosyvoice-large-model-for-speech-synthesis",
+      "predictConfig": [
+        {
+          "name": "音量",
+          "key": "volume",
+          "default": 50,
+          "tip": "数值越大，合成音频声音越大",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "语速",
+          "key": "speechRate",
+          "default": 1,
+          "tip": "数值越大，合成音频语速越快",
+          "range": [
+            0.5,
+            2
+          ]
+        },
+        {
+          "name": "字级别时间戳",
+          "key": "enableWordTimestamp",
+          "default": false
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {

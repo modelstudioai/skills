@@ -1873,4 +1873,17 @@ RPM 限制每分钟的 WebSocket 建连请求次数。同一连接内的多轮�
 -   [服务端事件](../../../../model-api-reference/realtime-api-directory/audio-realtime-api-directory/qwen-audio-realtime-server-events.md)
 -   [WebRTC 接入](../../../../model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-webrtc-access.md)
 
+<a id="百炼-realtime-api-websocket-连接报-1007-model-not-found-如何排查"></a>
+
+<a id="realtime-websocket-1007-model-not-found"></a>
+
+## 百炼 Realtime API WebSocket 连接报 1007 Model not found 如何排查？
+
+通过 WebSocket 接入百炼 Realtime API 时，如果连接 URL 中出现两处 `?model=`（例如 `base_url` 已包含 `?model=`，而示例代码又自动追加 `?model={model}`），会导致模型名拼接无效，服务端返回 `1007 Model not found`。
+
+**解决方法**
+
+1.  在调用 `websockets.connect(url, ...)` 前打印实际使用的连接 URL，检查是否存在重复的 `?model=`。
+2.  如果 URL 中有两处 `?model=`，请将 `base_url` 只填写到 `/api-ws/v1/realtime` 为止（不带查询参数），并在 `model` 参数中单独指定模型名称（如 `qwen-audio-3.1-realtime-flash`）。最终连接 URL 应以 `/api-ws/v1/realtime?model=qwen-audio-3.1-realtime-flash` 结尾，确保只有一个 `?model=` 且模型名正确。
+
 ![](data:image/png;base64,)

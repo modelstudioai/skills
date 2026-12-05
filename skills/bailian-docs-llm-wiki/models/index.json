@@ -3,9 +3,9 @@
   "totalFamilies": 132,
   "totalModels": 355,
   "profileCoverage": {
-    "full": 331,
-    "partial": 17,
-    "structured-only": 7,
+    "full": 184,
+    "partial": 3,
+    "structured-only": 168,
     "none": 0
   },
   "capabilityDistribution": {

@@ -55,6 +55,10 @@ source_url: https://help.aliyun.com/zh/model-studio/application-faq
      
      不支持自定义header， 仅支持authorization。
      
+11.  **不支持 Chat Completions API 的模型能否接入基于该接口的 Agent 工具？**
+     
+     不能直接接入。工具通过 Chat Completions API 调用模型时，模型必须支持该接口。
+     
 
 <a id="数据管理"></a>
 

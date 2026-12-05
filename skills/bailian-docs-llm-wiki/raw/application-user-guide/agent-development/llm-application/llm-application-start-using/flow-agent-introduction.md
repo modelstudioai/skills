@@ -62,7 +62,7 @@ Flow Agent 是阿里云百炼提供的可视化应用开发平台，支持构建
 
 
 
-](build-knowledge-base-qa-assistant-without-coding.md)[
+](../../../../_short/build-knowledge-base-qa-assistant-without-coding-117468a8b3869dc4.md)[
 
 **创建智能体应用**
 

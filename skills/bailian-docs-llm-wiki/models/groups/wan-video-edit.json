@@ -69,6 +69,41 @@
       "name": "Wan2.7-VideoEdit",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan-video-editing-api-reference",
       "category": "Wan",
+      "predictConfig": [
+        {
+          "name": "清晰度",
+          "key": "resolution",
+          "default": "1080P"
+        },
+        {
+          "name": "宽高比",
+          "key": "ratio",
+          "default": "16:9"
+        },
+        {
+          "name": "视频时长",
+          "key": "duration",
+          "tip": "可以选择与输入视频时长相同，或者指定不大于输入视频的时长"
+        },
+        {
+          "name": "声音设置",
+          "key": "audio_setting",
+          "tip": [
+            "auto （默认）：模型根据 prompt 内容智能判断。若提示词涉及声音描述，可能重新生成音频；否则可能保留输入素材的原声。",
+            "origin：强制保留输入视频的原声，不重新生成。"
+          ]
+        },
+        {
+          "name": "随机种子",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {

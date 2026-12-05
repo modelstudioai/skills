@@ -183,19 +183,20 @@ description: >-
 | 模型家族总览 / 按能力分桶浏览         | `models/index.md`                                        |
 | 主题页 / API 文档（按功能领域查找）    | `wiki/index.md`（完整索引入口）                          |
 | OpenAI 兼容接口 | `wiki/concepts/openai-compatible-interface.md` |
-| API Key 与鉴权机制 | `wiki/concepts/api-key-authentication.md` |
-| 异步任务模式（提交-轮询） | `wiki/concepts/async-task-pattern.md` |
-| RAG 与知识检索增强 | `wiki/concepts/rag-knowledge-retrieval.md` |
+| API Key 鉴权与凭证管理 | `wiki/concepts/api-key-authentication.md` |
+| 异步任务与轮询模式 | `wiki/concepts/async-task-polling.md` |
 | 流式输出与实时交互 | `wiki/concepts/streaming-output.md` |
-| 函数调用与工具编排 | `wiki/concepts/function-calling-and-tools.md` |
-| 业务空间与多租户隔离 | `wiki/concepts/workspace-isolation.md` |
+| RAG 知识检索增强 | `wiki/concepts/rag-knowledge-retrieval.md` |
+| 函数调用与工具接入 | `wiki/concepts/function-calling-and-tools.md` |
 | Token 计量与计费体系 | `wiki/concepts/token-metering-and-billing.md` |
-| 地域与接入地址选择 | `wiki/concepts/region-and-endpoint.md` |
-| Token Plan 个人版与团队版对比 | `wiki/comparisons/token-plan-personal-vs-team.md` |
+| 业务空间与多租户隔离 | `wiki/concepts/workspace-isolation.md` |
+| 多模态输入与输出 | `wiki/concepts/multimodal-input-output.md` |
+| 限流与配额管理 | `wiki/concepts/rate-limiting-and-quota.md` |
+| Token 计划个人版与团队版对比 | `wiki/comparisons/token-plan-personal-vs-team.md` |
 | 图像、视频与3D生成能力对比 | `wiki/comparisons/image-vs-video-vs-3d-generation.md` |
-| 三种 Agent API 方案对比 | `wiki/comparisons/managed-agents-vs-flow-agent-vs-openai-compatible.md` |
-| RAG 检索增强与长期记忆对比 | `wiki/comparisons/rag-vs-long-term-memory.md` |
-| 模型训练与高速推理对比 | `wiki/comparisons/model-training-vs-high-speed-inference.md` |
+| 托管Agent、流程Agent与OpenAI兼容Agent API对比 | `wiki/comparisons/managed-agents-vs-flow-agent-vs-openai-compatible.md` |
+| 模型训练、生产部署与高速推理方案对比 | `wiki/comparisons/model-training-vs-production-vs-high-speed-inference.md` |
+| RAG检索增强与长期记忆方案对比 | `wiki/comparisons/rag-vs-long-term-memory.md` |
 
 > 实际文件名以 `wiki/index.md` 为准；上表若有出入应回到索引页查找。
 
@@ -205,11 +206,12 @@ description: >-
   （`models/` 直接拉自 console 网关，最新；`raw/` 是源站爬取；`wiki/` 是 LLM 合成可能滞后）
 - **本地补充页与 `wiki/` 同级**（均为合成层），可信度低于 `models/`/`raw/`；硬事实永远以 `models/` 为准。
 
-## 本地补充缓存（可选，不在回答关键路径上）
+## 本地补充缓存（答后收尾，不在回答关键路径上）
 
-**默认不需要使用。** 先按「查阅流程」检索并直接回答用户；只有在以下情况才考虑使用：
-- 同一主题需要综合多篇 raw/models 事实、且预计会被反复问到 → **答完后**编译一张补充页供下次复用；
-- 想复用之前编译过的补充页 → 回答前可执行一次 `lookup`，`matches` 为空就继续正常检索，不要反复重试。
+**回答路径保持纯净**：先按「查阅流程」检索并直接回答用户，回答过程中不跑脚本、不提缓存。答完之后再按下面规则收尾：
+
+- **回填（达判据必做）**：回答完成后，清点本次引用的事实——**≥2 条事实，或跨 ≥2 个源，且 verdict 非 SATISFIED**（即包内没有等价页覆盖）→ 必须执行 verdict→compile，把这次综合沉淀成补充页。单事实直取、或包内已有等价页（SATISFIED）→ 不编译。判据数的是「刚才用了几条事实」，不是预测「会不会被再问」；一次性问题由 LRU 自动淘汰，无需事前判断重复。
+- **复用（可选）**：想复用之前编译过的补充页 → 回答前可执行一次 `lookup`，`matches` 为空就继续正常检索，不要反复重试。
 
 规则：
 - 脚本任何一步报错、无输出或结果看不懂，**直接放弃缓存流程、照常回答**，不要排查脚本、不要读脚本源码。
@@ -224,13 +226,13 @@ description: >-
 WORK=$(mktemp -d)
 node "$SKILL_DIR/scripts/local-wiki.mjs" init                       # 会话首次
 node "$SKILL_DIR/scripts/local-wiki.mjs" lookup --topic "<主题>"     # 可选：查已有补充页
-# —— 以下在已经回答用户之后执行 ——
-# 写 "$WORK/ledger.json"（格式见下）
+# —— 以下在已经回答用户之后执行；达判据（≥2 事实或跨 ≥2 源、非 SATISFIED）必做 ——
+# 写 "$WORK/ledger.json"（格式见下，逐条列出本次引用的事实）
 node "$SKILL_DIR/scripts/local-wiki.mjs" verdict --ledger "$WORK/ledger.json"
-#   - state=DIRECT-ANSWERABLE 且 shouldCompile，或 state=GAP 且 compileSources 非空 → 写正文与 claims 后 compile
+#   - state=DIRECT-ANSWERABLE 且 shouldCompile，或 state=GAP 且 compileSources 非空 → 写正文与 claims 后 compile（必做）
 #   - state=GAP 且无源 → record --failureType missing-entity
 #   - cacheActions 含 needs-review/unverified/evicted → 重读证据后重新 compile 纠正
-#   - 其他情况 → 结束
+#   - state=SATISFIED 或单事实直取（shouldCompile=false）→ 结束，不编译
 ```
 
 **compile 命令**（必填 `--title`/`--topics`，正文用 `--contentFile`）：

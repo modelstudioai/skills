@@ -1,106 +1,112 @@
-# 异步任务与轮询
+# 异步任务与轮询模式
 
-异步任务与轮询是百炼平台处理耗时推理请求的标准调用模式：客户端先提交任务获取唯一标识（`task_id` 或 `biz_id`），随后周期性查询该标识对应的状态，直到任务完成并取回结果。图像生成、视频生成、3D 生成、文档解析以及大部分非实时音视频处理均只支持这一模式，不提供同步返回。
+异步任务与轮询模式是百炼平台处理耗时生成类请求的标准调用范式：客户端先提交任务并立即获得一个任务标识（`task_id` 或 `biz_id`），随后周期性地查询该标识对应的状态，直到任务完成再读取结果。它把"发起计算"与"获取产物"解耦，避免长连接在数分钟级推理过程中被网关超时中断。
 
 ## 为什么需要异步
 
-这类任务的典型耗时从数秒到数分钟不等（视频生成通常 1–5 分钟，可灵长图生成约 2–5 分钟），远超 HTTP 连接的合理等待窗口。平台将"提交"与"取结果"拆成两个独立请求，避免长连接超时，同时让客户端可以并发提交多个任务后统一收敛结果。
+视频生成通常需要 1–5 分钟（视频编辑约 5–10 分钟），3D 建模、长音频转写、批量文档解析同样属于分钟级任务。这类接口无法在一次 HTTP 请求内返回结果，因此平台统一采用两步式调用：
 
-部分接口对此有强约束：Tripo 3D 生成若缺失 `X-DashScope-Async: enable` 请求头，会直接报错 `current user api does not support synchronous calls`；万相旧版专用模型（`wanx-v1`、涂鸦作画、局部重绘）也仅支持异步调用。
-
-## 通用调用流程
-
-```
-1. POST 提交任务  →  返回 task_id / biz_id + 初始状态
-2. GET/POST 查询  →  状态为进行中则继续等待，退避重试
-3. 状态终态       →  SUCCEEDED 读取输出 URL；FAILED 按 code/message 处理
+```text
+① 创建任务  POST /.../xxx-synthesis   → 返回 task_id，status = PENDING
+② 轮询结果  GET  /api/v1/tasks/{id}   → PENDING / RUNNING → SUCCEEDED / FAILED
 ```
 
-关键原则：**拿到 ID 后只轮询，不要重复创建任务**。重复提交会重复计费并占用并发配额。
+关键约束：**创建成功后不要重复提交**。同一 `task_id` 可反复查询，重复创建会产生额外计费与排队占用。
 
-### 各场景的端点与标识
+## 各场景中的使用方式
 
-| 场景 | 提交入口 | 标识字段 | 查询方式 |
-|------|---------|---------|---------|
-| 视频生成 | `/api/v1/services/aigc/video-generation/video-synthesis` | `output.task_id` | `GET /api/v1/tasks/{task_id}` |
-| 3D 生成（Tripo） | `/api/v1/services/aigc/video-generation/3d-generation` | `output.task_id` | `GET /api/v1/tasks/{task_id}` |
-| 图像生成 | 各模型对应路径 | `output.task_id` | `GET /api/v1/tasks/{task_id}` |
-| 文档解析（ParseX） | `/api/v2/apps/parse-x/parse/submit` | `biz_id` / `biz_id_list` | `POST .../parse/result` |
-| 字段抽取（ParseX） | `/api/v2/apps/parse-x/extract/submit` | `biz_id` | `POST .../extract/result` |
-| 非实时音视频 | 各子模块路径 | Task ID | 对应查询接口 |
+### 视频生成
 
-模型类任务共用统一的异步任务管理端点：
+所有视频模型家族（万相、HappyHorse、爱诗 PixVerse、可灵 Kling、Vidu、MiniMax、声动人像 VideoRetalk 等）共享同一套异步流程，仅 endpoint 路径与 `model` 取值不同。创建请求必须携带 `X-DashScope-Async: enable`，返回的 `task_id` 有效期 24 小时。部分专项模型（图生动作、视频换人、数字人、VideoRetalk）有独立的并发限制，例如 VideoRetalk 同时处理中任务数为 1。
 
-```http
-GET https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}
-Authorization: Bearer $DASHSCOPE_API_KEY
-```
+### 3D 生成（Tripo）
 
-ParseX 走独立的 v2 应用网关，全部使用 POST，且仅支持 HTTPS。
+全部 Tripo 能力共用一个异步端点 `/api/v1/services/aigc/video-generation/3d-generation`，通过 `model` 字段区分建模、贴图、分割、补全、重拓扑、格式转换、绑骨动画等能力。此接口**只支持异步**，缺少 `X-DashScope-Async` 头会直接报错 `current user api does not support synchronous calls`。
 
-## 状态机
+3D 场景的一个特色是**任务链**：后处理接口可用 `original_model_task_id` 引用前序任务的输出模型，无需自行下载再上传。注意格式转换、网格补全、动画重定向只接受 `original_model_task_id`，且对前序任务类型有约束（补全需网格分割任务，重定向需自动绑骨任务）。
 
-两套体系的状态枚举不同，注意区分大小写：
+### 图像生成
 
-**模型类任务（DashScope）**
+图像生成是同步与异步并存的场景，需按模型版本选择：
 
-`PENDING` → `RUNNING` → `SUCCEEDED` / `FAILED`
+| 模型 | 调用模式 |
+|---|---|
+| `wan2.6-t2i`、`z-image-turbo` | 支持 HTTP 同步 |
+| `wan2.5` 及更早文生图模型 | **仅支持异步** |
+| 可灵（Kling）、Vidu 系列 | 异步，通常 1–5 分钟 |
 
-Tripo 额外定义了 `CANCELED` 和 `UNKNOWN`。失败时响应携带 `code` 与 `message`。
+迁移旧代码时尤其要确认这一点——把仅支持异步的模型当同步调用会直接失败。
 
-**ParseX 任务**
+### 文档解析与字段抽取（ParseX）
 
-`data.status` 为 `init` / `processing` 时继续轮询，`success` 时读取结果，`failed` 时按错误码处理。
+ParseX 使用 `biz_id` 而非 `task_id`，状态命名也不同：`init` / `processing` / `success` / `failed`。两个易踩的坑：
 
-文档解析还有一层分片拉取：任务成功后需通过 `step_start` / `step_size` 分批取完 `layouts`（文档）或 `segments`（音视频），全部分片取完后响应才返回 `output_format_result`（含 Markdown 下载 URL）。只看 `status=success` 就认为拿全了结果，是常见误用。
+- **离线批量任务**返回 `data.biz_id_list`，需对每个子任务的 `biz_id` 独立轮询；子任务的提交状态 `success` / `fail` 仅表示提交是否成功，与处理状态 `failed` 含义不同。
+- **分片拉取**：`data.successful_parsing_num` 在处理中只反映进度，不能当作总数。必须等 `status = success` 后再读取该值作为分片总条数，然后用 `step_start` / `step_size` 分批取完，全部分片取完后响应才会返回 `output_format_result`。
 
-## 关键参数与限制
+抽取任务可通过 `parsed_file_biz_id` 复用已有解析结果，跳过重复解析。
 
-| 项目 | 值 | 说明 |
-|------|-----|------|
-| `X-DashScope-Async` | `enable` | 模型类异步调用必需请求头 |
-| `task_id` 有效期 | 24 小时 | 超时数据自动清理，需及时下载产物 |
-| 查询接口限流 | 20 QPS | 账号维度，所有 API Key 共享 |
-| ParseX 解析结果保留期 | 7 天 | 期内可通过 `parsed_file_biz_id` 复用给抽取接口 |
-| 离线批量子任务上限 | 200 条 | 每个 `biz_id` 需独立轮询 |
-| 上传文件临时 URL | 48 小时 | 与指定模型绑定，不可跨模型共享 |
+### 非实时音视频
 
-任务查询可覆盖同一主账号下所有 API Key 提交的任务，但地域隔离依然生效——北京地域的 Key 无法查询其他地域的任务。
+语音识别、音频打标、音频生成、音视频翻译等离线接口中，长音频处理走异步模式，通过任务 ID 轮询。这类接口对网络抖动敏感，务必实现重试与超时兜底，避免任务状态丢失。注意与实时音视频 API（流式 ASR、实时 TTS、AOQ SDK）区分，后者不使用轮询模式。
+
+### 世界模型（HappyOyster）
+
+Adventure、Directing、Acting 三套接口的任务提交与结果查询字段**各自独立**，不共享参数命名或调用流程。集成前须以各子文档为准，不要跨接口复用请求体。
+
+## 关键参数与配置
+
+### 请求头
+
+| Header | 值 | 说明 |
+|---|---|---|
+| `Authorization` | `Bearer $DASHSCOPE_API_KEY` | 必填 |
+| `Content-Type` | `application/json` | 必填 |
+| `X-DashScope-Async` | `enable` | 异步开关，多数生成接口必填 |
+
+### 任务状态枚举
+
+DashScope 标准任务：`PENDING`（排队）→ `RUNNING`（处理中）→ `SUCCEEDED` / `FAILED`，另有 `CANCELED`、`UNKNOWN`（任务不存在或未知）。失败时返回 `code` 与 `message`，`request_id` 可用于问题溯源。
+
+### 任务管理接口
+
+| 操作 | 接口 | 限流 |
+|---|---|---|
+| 查询单个任务 | `GET /api/v1/tasks/{task_id}` | 20 QPS（账号级） |
+| 批量查询 | 对应批量接口 | 同上 |
+| 取消排队任务 | 对应取消接口 | — |
+
+任务完成后数据通常保留 **24 小时**，超期需重新提交。请及时把产物 URL 转存到自有存储。
+
+### Endpoint
+
+推荐使用业务空间专属域名 `https://{WorkspaceId}.{region}.maas.aliyuncs.com`，性能与稳定性优于旧域名 `dashscope.aliyuncs.com`。Tripo、可灵、Vidu、MiniMax、PixVerse 等第三方模型目前仅支持华北2（北京），必须使用该地域的 API Key 与 WorkspaceId。
 
 ## 轮询策略建议
 
-- **带退避上限的间隔轮询**。视频、3D 这类分钟级任务，起始间隔可设 3–5 秒，逐步拉长到 10–15 秒，并设置总超时兜底。
-- **控制并发查询总量**。20 QPS 是账号级共享额度，大批量任务同时轮询很容易触顶。建议在客户端做统一的查询调度器，而非每个任务起一个独立轮询循环。
-- **优先使用 SDK**。DashScope SDK 封装了重试、签名与状态查询逻辑，比手写轮询更稳妥。高并发场景下配合连接复用配置（Java SDK `connectionPoolSize` 默认 32，`maximumAsyncRequests` 需 ≤ 该值）。
+1. **带上限的退避**：初始间隔 2–5 秒，逐步拉长至 10–30 秒，设置总超时上限（视频类建议 ≥ 15 分钟）。固定高频轮询容易撞上 20 QPS 的账号级限流。
+2. **合并查询**：多任务并行时用批量查询接口，而非为每个 `task_id` 起独立轮询循环。
+3. **终态判定**：只对 `SUCCEEDED` / `FAILED` / `CANCELED` / `UNKNOWN` 停止轮询，`PENDING` 与 `RUNNING` 继续等待。
+4. **失败重试**：区分"任务失败"（按 `code` 处理业务错误）与"查询失败"（网络抖动，重试查询即可，不要重建任务）。
 
-## 回调通知：替代轮询的方案
+## 高并发场景：用回调替代轮询
 
-大规模或对实时性敏感的场景，可通过事件总线 EventBridge 配置 HTTP 回调 URL 或 RocketMQ 接收完成通知，收到后只需一次查询即可取回结果。
+当并发任务量大、轮询逼近限流阈值时，改用事件总线 EventBridge 接收完成通知：
 
-两种方案的取舍：
+- **HTTP 回调 URL**：配置公网或 VPC 可达的 POST 接口。
+- **RocketMQ**：适用于消息可靠性要求高的场景。
 
-| 维度 | 轮询 | 回调 |
-|------|------|------|
-| 限流 | 受 20 QPS 约束 | 不限流 |
-| 接入成本 | 无需额外配置 | 需配置事件总线 |
-| 费用 | 无额外费用 | 产生事件总线费用 |
-| 适用规模 | 中小批量 | 高并发、大规模 |
+回调通知不限流，任务完成后立即推送，收到通知后只需一次查询即可取回结果，能显著降低查询 QPS 与端到端延迟。
 
-## 任务链式依赖
+## 常见错误速查
 
-3D 生成的后处理与动画接口支持用前序任务的 `task_id` 作为输入（`original_model_task_id`），系统自动取其输出模型。此时有两个硬性前提：**前序任务必须已成功**，且**账号必须一致**，否则返回 400。
-
-典型链路：生成 → （可选）分割 → 补全/重拓扑 → 格式转换；动画链路：RigCheck → AutoRig → AnimationRetarget。链式调用意味着每一环都要等到上一环终态成功才能提交，整体耗时是各环节之和，编排时需预留足够的时间预算，并注意 24 小时的 `task_id` 有效期。
-
-ParseX 也有类似的复用机制：音视频先经文档解析，再通过 `parsed_file_biz_id` 传给字段抽取接口（抽取本身不支持音视频输入），需在 7 天保留期内完成。
-
-## 常见陷阱
-
-- 拿到 `task_id` 后因超时或异常重新提交任务，导致重复计费。正确做法是持久化 `task_id` 后继续查询。
-- 任务成功但未及时下载产物，24 小时后 URL 失效。生成结果应转存到自有存储（如阿里云 OSS）。
-- 混淆两套状态枚举，用 `SUCCEEDED` 去判断 ParseX 的 `success`。
-- 跨地域调用：模型、Endpoint URL 与 API Key 必须属于同一地域，Tripo、PixVerse、Vidu、MiniMax 等仅限北京地域。
-- 忽略并发配额：不同模型的 QPS 与并发任务数独立计算，个别能力限制极严（如 VideoRetalk 同时处理任务数为 1），需在控制台确认账号额度。
+| 现象 | 原因 |
+|---|---|
+| `current user api does not support synchronous calls` | 缺少 `X-DashScope-Async: enable` |
+| 查询返回 `UNKNOWN` | `task_id` 错误、跨地域查询，或已超过 24 小时保留期 |
+| 跨地域调用失败 | 第三方模型仅限华北2（北京），Key 与 WorkspaceId 需匹配 |
+| 解析结果缺 Markdown 文件 | 分片未取完，`output_format_result` 尚未返回 |
+| 轮询被限流 | 超过 20 QPS，改用退避 + 批量查询或回调 |
 
 ## 关联主题页
 
@@ -110,5 +116,7 @@ ParseX 也有类似的复用机制：音视频先经文档解析，再通过 `pa
 - [audio api directory](../api/audio-api-directory.md)
 - [more about models](../api/more-about-models.md)
 - [image generation](../api/image-generation.md)
+- [world model api reference](../api/world-model-api-reference.md)
+
 
 

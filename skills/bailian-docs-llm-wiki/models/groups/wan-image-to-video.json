@@ -68,6 +68,38 @@
       "name": "Wan2.7-I2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/image-to-video-general-api-reference",
       "category": "Wan",
+      "predictConfig": [
+        {
+          "name": "清晰度",
+          "key": "resolution",
+          "default": "1080P"
+        },
+        {
+          "name": "视频时长(秒)",
+          "key": "duration",
+          "default": 5,
+          "range": [
+            2,
+            15
+          ]
+        },
+        {
+          "name": "随机种子",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": true,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -156,6 +188,45 @@
       "name": "wan2.6-I2V-flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
       "category": "Wan",
+      "predictConfig": [
+        {
+          "name": "清晰度",
+          "key": "resolution",
+          "default": "1080P"
+        },
+        {
+          "name": "视频时长",
+          "key": "duration",
+          "default": 5
+        },
+        {
+          "name": "随机种子",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": true,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        },
+        {
+          "name": "智能多镜",
+          "key": "shot_type",
+          "default": "single",
+          "tip": "开启后输出视频采用多分镜形式呈现"
+        },
+        {
+          "name": "生成音频",
+          "key": "audio",
+          "default": true
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -222,6 +293,45 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.6-I2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
+      "predictConfig": [
+        {
+          "name": "清晰度",
+          "key": "resolution",
+          "default": "1080P"
+        },
+        {
+          "name": "视频时长",
+          "key": "duration",
+          "default": 5
+        },
+        {
+          "name": "随机种子",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": true,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        },
+        {
+          "name": "智能多镜",
+          "key": "shot_type",
+          "default": "single",
+          "tip": "开启后输出视频采用多分镜形式呈现"
+        },
+        {
+          "name": "生成音频",
+          "key": "audio",
+          "default": true
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -307,6 +417,39 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.5-I2V-Preview",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
+      "predictConfig": [
+        {
+          "name": "清晰度",
+          "key": "resolution",
+          "default": "1080P"
+        },
+        {
+          "name": "视频时长",
+          "key": "duration",
+          "default": 5
+        },
+        {
+          "name": "随机种子",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": true,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        },
+        {
+          "name": "生成音频",
+          "key": "audio",
+          "default": true
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -374,6 +517,34 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-I2V-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
+      "predictConfig": [
+        {
+          "name": "清晰度",
+          "key": "resolution",
+          "default": "1080P"
+        },
+        {
+          "name": "视频时长",
+          "key": "duration",
+          "default": 5
+        },
+        {
+          "name": "随机种子",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": true,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -456,6 +627,38 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-KF2V-Flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-by-first-and-last-frame-api-reference",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 0.8,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "temperature",
+          "key": "temperature",
+          "default": 0.7,
+          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
+          "range": [
+            0,
+            1.9999
+          ]
+        },
+        {
+          "name": "stop",
+          "key": "stop",
+          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -526,6 +729,38 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-Animate-Move",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan-animate-move-api",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 0.8,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "temperature",
+          "key": "temperature",
+          "default": 0.7,
+          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
+          "range": [
+            0,
+            1.9999
+          ]
+        },
+        {
+          "name": "stop",
+          "key": "stop",
+          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -596,6 +831,38 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-Animate-Mix",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan-animate-mix-api",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 0.8,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "temperature",
+          "key": "temperature",
+          "default": 0.7,
+          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
+          "range": [
+            0,
+            1.9999
+          ]
+        },
+        {
+          "name": "stop",
+          "key": "stop",
+          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -645,6 +912,38 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-S2V-Detect",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan-s2v-detect-api",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 0.8,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "temperature",
+          "key": "temperature",
+          "default": 0.7,
+          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
+          "range": [
+            0,
+            1.9999
+          ]
+        },
+        {
+          "name": "stop",
+          "key": "stop",
+          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -703,6 +1002,38 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "通义万相2.2-数字人-S2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan-s2v-api",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 0.8,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "temperature",
+          "key": "temperature",
+          "default": 0.7,
+          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
+          "range": [
+            0,
+            1.9999
+          ]
+        },
+        {
+          "name": "stop",
+          "key": "stop",
+          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -785,6 +1116,34 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-I2V-Flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
+      "predictConfig": [
+        {
+          "name": "清晰度",
+          "key": "resolution",
+          "default": "720P"
+        },
+        {
+          "name": "视频时长",
+          "key": "duration",
+          "default": 5
+        },
+        {
+          "name": "随机种子",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": true,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -843,6 +1202,38 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.1-KF2V-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-by-first-and-last-frame-api-reference",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 0.8,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "temperature",
+          "key": "temperature",
+          "default": 0.7,
+          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
+          "range": [
+            0,
+            1.9999
+          ]
+        },
+        {
+          "name": "stop",
+          "key": "stop",
+          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -901,6 +1292,34 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.1-I2V-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
+      "predictConfig": [
+        {
+          "name": "清晰度",
+          "key": "resolution",
+          "default": "720P"
+        },
+        {
+          "name": "视频时长",
+          "key": "duration",
+          "default": 5
+        },
+        {
+          "name": "随机种子",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": true,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -950,6 +1369,34 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.1-I2V-Turbo",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
+      "predictConfig": [
+        {
+          "name": "清晰度",
+          "key": "resolution",
+          "default": "720P"
+        },
+        {
+          "name": "视频时长",
+          "key": "duration",
+          "default": 5
+        },
+        {
+          "name": "随机种子",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": true,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {

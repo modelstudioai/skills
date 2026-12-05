@@ -55,6 +55,54 @@
       "name": "Qwen-Audio-3.1-TTS-Next",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/audio-generation",
       "category": "Audio",
+      "predictConfig": [
+        {
+          "name": "输出格式",
+          "key": "format",
+          "default": "wav"
+        },
+        {
+          "name": "采样率",
+          "key": "sample_rate",
+          "default": 48000
+        },
+        {
+          "name": "声道",
+          "key": "channels",
+          "default": 2
+        },
+        {
+          "name": "音量",
+          "key": "volume",
+          "default": 50,
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "语速",
+          "key": "rate",
+          "default": 1,
+          "range": [
+            0.5,
+            2
+          ]
+        },
+        {
+          "name": "音高",
+          "key": "pitch",
+          "default": 1,
+          "range": [
+            0.5,
+            2
+          ]
+        },
+        {
+          "name": "角色",
+          "key": "role_tag"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {

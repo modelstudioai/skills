@@ -54,6 +54,13 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Qwen3-TTS-Flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/non-realtime-tts-user-guide",
+      "predictConfig": [
+        {
+          "name": "语言",
+          "key": "languageType",
+          "default": "Chinese"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {

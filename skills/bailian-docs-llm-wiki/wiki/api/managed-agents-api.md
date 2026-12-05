@@ -1,59 +1,177 @@
 # managed agents api
 
-Managed Agent API 是百炼平台提供的托管式智能体服务接口，允许开发者通过 API 创建、管理和运行具备工具调用、动态工作流、记忆存储等能力的 Agent。该 API 覆盖了从 Agent 定义到部署运行的完整生命周期，支持会话管理、文件处理、技能编排和凭证管理等核心功能。
+Managed Agents API 是阿里云百炼提供的智能体托管运行时，由平台负责会话管理、沙箱执行、工具调用与事件流推送。开发者通过 REST 接口或 DashScope SDK（Python / Java）创建 Agent、绑定运行环境、开启 Session 并以 SSE 流式接收执行结果。本文汇总认证方式、Endpoint 规则、核心资源清单、关键参数与常见限制，便于快速接入。
 
-## 核心功能模块
+## 前提条件与认证
 
-根据 [Managed Agent API](../../raw/application-api-reference/managed-agents-api.md) 的文档结构，该服务包含以下主要模块：
+调用前需完成以下准备：
 
-| 模块 | 说明 |
-|------|------|
-| **Agent** | 智能体的创建、配置与管理 |
-| **Dynamic Workflow** | 动态工作流编排，支持多步骤任务执行 |
-| **Session and Event** | 会话与事件管理，维护对话上下文 |
-| **Environment** | 运行环境配置 |
-| **File** | 文件上传与处理 |
-| **Memory Store** | 持久化记忆存储，支持跨会话知识保留 |
-| **Skill** | 技能定义与注册，扩展 Agent 能力 |
-| **Vault / Credential** | 密钥与凭证的安全管理 |
-| **Deployment** | Agent 部署与发布 |
-| **Webhook** | 事件回调通知 |
-| **Usage** | 用量统计与查询 |
+1. 开通阿里云百炼，在控制台创建 API Key（形如 `sk-xxx`）。
+2. 获取工作空间 ID（形如 `ws_xxxxxxxxxxxx`），可在控制台右上角下拉菜单查看。
 
-## 认证方式
+API 采用 **API Key** 鉴权，所有请求通过 HTTP Header 携带：
 
-调用 Managed Agent API 前需完成身份认证。具体的认证机制和密钥获取方式参见 [Managed Agent API](../../raw/application-api-reference/managed-agents-api.md) 中的认证（Authentication）章节。通常使用百炼平台的 API Key 进行请求签名。
+```text
+Authorization: Bearer <your-api-key>
+```
 
-## 快速开始
+一个 Key 可访问其归属工作空间下的全部资源。建议将 Key 配置为环境变量 `DASHSCOPE_API_KEY`，避免硬编码。权限方面，阿里云主账号可直接调用所有接口，RAM 子账号需获得相应授权。详见 [认证](../../raw/application-api-reference/managed-agents-api/managed-agents-api-authentication.md)。
 
-1. **获取 API Key**：在百炼控制台创建并获取访问凭证。
-2. **创建 Agent**：通过 Agent API 定义智能体的模型、技能和工具配置。
-3. **发起会话**：通过 Session API 创建会话并发送用户消息。
-4. **处理响应**：接收 Agent 的回复及事件流，处理工具调用结果。
+> **注意**：API Key 具有账号级权限，请勿在公开渠道分享或提交到代码仓库。
 
-详细的接入流程和代码示例可参考 [Managed Agent API](../../raw/application-api-reference/managed-agents-api.md) 中的快速开始（Quickstart）部分。
+## Endpoint 与地域
 
-## 关键参数与概念
+API 基地址按工作空间与地域拼装：
 
-- **Agent**：核心实体，绑定模型、技能和工作流配置。
-- **Session**：一次交互会话，包含多轮 Event（用户消息、Agent 回复、工具调用等）。
-- **Skill**：可复用的能力单元，Agent 通过技能调用外部工具或服务。
-- **Memory Store**：为 Agent 提供长期记忆能力，支持知识的存取与检索。
-- **Credential / Vault**：安全管理第三方服务的访问凭证，避免明文暴露。
-- **Deployment**：将配置好的 Agent 发布为可调用的服务端点。
+```text
+https://{workspace_id}.{region}.maas.aliyuncs.com/api/v1/agentstudio
+```
 
-## 限制和注意事项
+- `workspace_id`：工作空间 ID
+- `region`：地域 ID，**当前仅支持 `cn-beijing`**
 
-> **注意**：原始文档为目录索引页，各模块的详细参数限制、速率限制和配额信息需查阅对应子页面。开发时请以各子模块文档中的具体约束为准。
+请求体为 JSON（`Content-Type: application/json`），文件上传使用 `multipart/form-data`。每次响应携带 `x-request-id` 头，可用于问题定位。完整说明见 [概览](../../raw/application-api-reference/managed-agents-api/managed-agents-api-overview.md)。
 
-- 使用前务必完成认证配置，未认证请求将返回错误码，具体错误码列表见错误码（Errors）章节。
-- Webhook 回调需确保接收端点的可用性和安全性。
-- Memory Store 和 File 模块涉及数据存储，注意数据生命周期和清理策略。
-- Dynamic Workflow 的执行可能涉及多步异步操作，建议结合 Session Event 机制跟踪执行状态。
+## SDK 版本要求
+
+| 能力 | Python SDK 最低版本 | Java SDK 最低版本 |
+| --- | --- | --- |
+| Managed Agents 基础模块 | v1.26.2 | v2.22.24 |
+| 会话级智能体配置覆盖（`agent` 对象与 patch）、会话级 MCP 请求头（`mcp_configs`） | v1.27.7 | v2.23.2 |
+
+直接调用 REST 接口不受上述 SDK 版本限制。安装命令：
+
+```bash
+pip install dashscope==1.27.7
+```
+
+```xml
+<dependency>
+    <groupId>com.alibaba</groupId>
+    <artifactId>dashscope-sdk-java</artifactId>
+    <version>2.23.2</version>
+</dependency>
+```
+
+## 核心资源与可用 API
+
+平台围绕以下资源组织接口，各资源的 CRUD 及扩展操作均挂载在 `/api/v1/agentstudio` 下：
+
+| 资源 | 典型端点 | 用途 |
+| --- | --- | --- |
+| **Agent** | `POST /agents`、`GET /agents/{id}`、`POST /agents/{id}/archive` | 创建、查询、更新（自动生成新版本号）、归档智能体 |
+| **Environment** | `POST /environments`、`DELETE /environments/{id}` | 管理运行沙箱环境（`config.type=cloud`） |
+| **Session & Event** | `POST /sessions`、`POST /sessions/{id}/events`、`GET /sessions/{id}/events/stream` | 创建会话、投递用户消息/工具回执、SSE 流式订阅 |
+| **Dynamic Workflow** | `POST /dynamic_workflows`、`GET /dynamic_workflows/{id}/versions` | 创建并发布动态工作流，支持版本管理 |
+| **File** | `POST /files`（multipart）、`GET /files/{id}` | 上传与管理文件 |
+| **Memory Store** | `POST /memory_stores`、`POST /memory_stores/{id}/memories` | 持久化记忆存储，支持版本历史与正文擦除 |
+| **Skill** | `POST /skills`、`POST /skills/{id}/versions` | 技能包管理与版本发布 |
+| **Vault & Credential** | `POST /vaults`、`POST /vaults/{id}/credentials` | 密钥保险箱与凭据管理 |
+| **Webhook** | `POST /webhook_endpoints`、`POST /webhook_endpoints/{id}/test` | 事件回调注册、启禁用、签名密钥重置 |
+| **Usage** | `POST /usage/summary`、`POST /usage/trend` | 用量汇总与趋势查询 |
+
+完整端点清单参见 [概览](../../raw/application-api-reference/managed-agents-api/managed-agents-api-overview.md) 和 [Managed Agent API](../../raw/application-api-reference/managed-agents-api.md) 目录页。
+
+## 关键参数
+
+### 分页
+
+列表端点统一支持分页：
+
+- `limit`：每页条数，默认 20，最大 100。
+- `page`：首次不传，后续传上一次响应的 `next_page`；响应不含 `next_page` 表示末页。
+
+> **注意**：会话资源列表（`GET /sessions/{id}/resources`）的分页规则例外——`limit` 取值 1～1000，默认 100，与通用列表端点不同。
+
+### Agent 创建参数
+
+- `name`：智能体名称
+- `model`：模型标识，REST 格式为 `{"id": "qwen-plus"}`，Python SDK 可直接传字符串 `"qwen-plus"`
+- 系统提示词字段名因接入方式而异：REST 为 `system`，Python SDK 为 `system_prompt`，Java SDK 为 `systemPrompt`
+
+### Session 状态判断
+
+通过 SSE 事件中的 `session_status` 和 `stop_reason` 判断执行结果：
+
+| session_status | stop_reason | 含义 |
+| --- | --- | --- |
+| `running` | `null` | 执行中，继续接收事件 |
+| `idle` | `end_turn` | 本轮正常完成，可发起下一轮 |
+| `idle` | `requires_action` | 等待工具审批，需处理审批或中断 |
+| `idle` | `retries_exhausted` | 重试耗尽，本轮失败 |
+| `idle` | `null` | 新建会话可能处于空闲，不能据此认定任务已完成 |
+| `terminated` | — | 会话已终止，不可继续 |
+
+> **注意**：Message 顶层的 `status=completed` 表示消息完整性，**不是** Session 状态，不要混淆。
+
+## 使用方式：端到端流程
+
+典型的调用链路分五步，详见 [快速开始](../../raw/application-api-reference/managed-agents-api/managed-agents-quickstart.md)：
+
+1. **创建 Agent** — `POST /agents`，指定模型与系统提示词，获得 `agent_xxx`。通常只创建一次并长期复用。
+2. **创建 Environment** — `POST /environments`，`config.type=cloud`，获得 `env_xxx`。同样长期复用。
+3. **创建 Session** — `POST /sessions`，绑定 Agent 与 Environment，获得 `sesn_xxx`。同一 Session 支持多轮交互并保留上下文。
+4. **建立 SSE 连接** — `GET /sessions/{id}/events/stream`，设置 `Accept: text/event-stream`。**必须确认 HTTP 连接就绪后再提交任务**。SSE 推送实时事件，不回放历史。
+5. **发送 Event** — `POST /sessions/{id}/events`，提交包含用户消息的 `input`。HTTP 200 仅表示输入已入队，执行结果通过 SSE 异步返回。
+
+curl 最小示例（步骤 5）：
+
+```bash
+curl -fsS -X POST "$AGENTSTUDIO_URL/sessions/$SESSION_ID/events" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input": [
+      {"role": "user", "type": "message",
+       "content": [{"type": "text", "text": "你的任务描述"}]}
+    ]
+  }'
+```
+
+## 错误处理
+
+错误响应结构如下，`request_id` 与响应头 `x-request-id` 一致：
+
+```json
+{
+  "type": "error",
+  "error": {
+    "code": "AGENT_001",
+    "message": "智能体不存在"
+  },
+  "request_id": "35feaacc-..."
+}
+```
+
+常见错误码：
+
+| code | HTTP 状态码 | 说明 |
+| --- | --- | --- |
+| `AGENT_001` | 404 | 智能体不存在 |
+| `400` | 400 | 参数校验失败，`message` 给出具体原因 |
+| `InvalidApiKey` | 401 | API Key 无效或未携带 |
+| `Endpoint.AccessDenied` | 403 | 工作空间不存在或无权限 |
+| `BadRequest.IllegalEndpoint` | 400 | 工作空间路由无效 |
+
+> **注意**：鉴权与工作空间路由类错误由网关直接返回，响应结构为扁平的 `{"request_id", "code", "message"}`，与业务错误的嵌套 `error` 结构不同，解析时需区分。
+
+完整错误码与 HTTP 状态码说明见 [Managed Agent API 错误码](../../raw/application-api-reference/managed-agents-api/managed-agents-api-errors.md)。
+
+## 限制与注意事项
+
+- **地域限制**：当前仅支持 `cn-beijing`，其他地域不可用。
+- **环境预热**：若 Environment 配置了预装包（`apt`/`pip`/`npm`），安装可能需要数分钟。预热完成前创建 Session 会被拒绝，返回 `invalid_parameter`。
+- **SSE 不回放历史**：断线后重连只能收到新事件，历史补齐需调用 `GET /sessions/{id}/events` 列表接口。
+- **Java SDK 异步连接**：Java SDK 的 `AgentStudioEventStream` 异步建立连接，没有公开的连接就绪等待接口。快速开始示例中使用标准 `HttpURLConnection` 先检查响应头再发送任务，以规避时序问题。
+- **Ctrl+C 不终止 Session**：关闭 SSE 订阅只是断开当前连接，Session 本身仍然存活，可重新订阅。
+- **更新即新版本**：`POST /agents/{id}` 更新 Agent 会自动生成新版本号，注意版本管理。
 
 ## 来源文档
 
+- [认证](../../raw/application-api-reference/managed-agents-api/managed-agents-api-authentication.md) · [官网](https://help.aliyun.com/zh/model-studio/managed-agents-api-authentication)
+- [概览](../../raw/application-api-reference/managed-agents-api/managed-agents-api-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/managed-agents-api-overview)
 - [Managed Agent API](../../raw/application-api-reference/managed-agents-api.md) · [官网](https://help.aliyun.com/zh/model-studio/managed-agents-api)
-
+- [Managed Agent API 错误码](../../raw/application-api-reference/managed-agents-api/managed-agents-api-errors.md) · [官网](https://help.aliyun.com/zh/model-studio/managed-agents-api-errors)
+- [快速开始](../../raw/application-api-reference/managed-agents-api/managed-agents-quickstart.md) · [官网](https://help.aliyun.com/zh/model-studio/managed-agents-quickstart)
 
 
