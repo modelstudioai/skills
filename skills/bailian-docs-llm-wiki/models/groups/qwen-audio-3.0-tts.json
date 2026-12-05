@@ -50,6 +50,53 @@
       "name": "Qwen-Audio-3.0-TTS-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/realtime-tts-user-guide",
       "category": "Audio",
+      "predictConfig": [
+        {
+          "name": "背景设定",
+          "key": "instruction",
+          "tip": "自然语言描述说话场景、角色或风格"
+        },
+        {
+          "name": "情绪语气",
+          "key": "emotion_tag",
+          "tip": "选择后插入文本中控制情感风格，作用于标签后的所有文本"
+        },
+        {
+          "name": "声音动作",
+          "key": "sound_action_tag",
+          "tip": "选择后在文本当前位置插入拟声效果，不影响前后文本情感"
+        },
+        {
+          "name": "语种",
+          "key": "language",
+          "tip": "合成音频的语种（声音复刻音色支持全部语种，系统音色因音色而异）"
+        },
+        {
+          "name": "方言",
+          "key": "dialect",
+          "tip": "方言优先级高于语种（声音复刻音色通过指令控制支持）"
+        },
+        {
+          "name": "音量",
+          "key": "volume",
+          "default": 50,
+          "tip": "数值越大，合成音频声音越大",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "语速",
+          "key": "speechRate",
+          "default": 1,
+          "tip": "数值越大，合成音频语速越快",
+          "range": [
+            0.5,
+            2
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -107,6 +154,53 @@
       "name": "Qwen-Audio-3.0-TTS-Flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/realtime-tts-user-guide",
       "category": "Audio",
+      "predictConfig": [
+        {
+          "name": "背景设定",
+          "key": "instruction",
+          "tip": "自然语言描述说话场景、角色或风格"
+        },
+        {
+          "name": "情绪语气",
+          "key": "emotion_tag",
+          "tip": "选择后插入文本中控制情感风格，作用于标签后的所有文本"
+        },
+        {
+          "name": "声音动作",
+          "key": "sound_action_tag",
+          "tip": "选择后在文本当前位置插入拟声效果，不影响前后文本情感"
+        },
+        {
+          "name": "语种",
+          "key": "language",
+          "tip": "合成音频的语种（声音复刻音色支持全部语种，系统音色因音色而异）"
+        },
+        {
+          "name": "方言",
+          "key": "dialect",
+          "tip": "方言优先级高于语种（声音复刻音色通过指令控制支持）"
+        },
+        {
+          "name": "音量",
+          "key": "volume",
+          "default": 50,
+          "tip": "数值越大，合成音频声音越大",
+          "range": [
+            0,
+            100
+          ]
+        },
+        {
+          "name": "语速",
+          "key": "speechRate",
+          "default": 1,
+          "tip": "数值越大，合成音频语速越快",
+          "range": [
+            0.5,
+            2
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {

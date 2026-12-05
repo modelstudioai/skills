@@ -267,6 +267,17 @@ const writeJson = (path, data) => { mkdirSync(dirname(path), { recursive: true }
 const readText = (path) => existsSync(path) ? readFileSync(path, "utf-8") : null;
 const nowIso = () => new Date().toISOString();
 
+/** 复用观测：neverHit=编译后从未被 lookup 命中的活跃页；供 init/lint 输出，数据驱动后续调参。 */
+export function reuseStats(entries) {
+  const active = entries.filter((entry) => !entry.bodyEvicted);
+  let neverHit = 0;
+  for (const entry of active) {
+    if ((entry.hitCount ?? 0) === 0) neverHit += 1;
+  }
+  const reused = active.length - neverHit;
+  return { activePages: active.length, neverHit, reused, reuseRate: active.length ? reused / active.length : 0 };
+}
+
 export function cachePaths(root) {
   return {
     root,
@@ -360,7 +371,7 @@ function cmdInit(paths, packageRoot) {
   }
   writeJson(paths.manifest, manifest);
   writeFileSync(paths.index, renderIndex(afterEvict));
-  return { cacheRoot: paths.root, baseVersion: version.version, pageCount: afterEvict.length, versionChanged, linted, evicted: evicted.length };
+  return { cacheRoot: paths.root, baseVersion: version.version, pageCount: afterEvict.length, versionChanged, linted, evicted: evicted.length, reuse: reuseStats(afterEvict) };
 }
 
 function cmdLint(paths, packageRoot, pageKey) {
@@ -373,7 +384,7 @@ function cmdLint(paths, packageRoot, pageKey) {
     return { pageKey: entry.pageKey, lintState };
   });
   writeFileSync(paths.index, renderIndex(loadEntries(paths)));
-  return { linted: report.length, report };
+  return { linted: report.length, report, reuse: reuseStats(loadEntries(paths)) };
 }
 
 function cmdLookup(paths, query) {
@@ -382,7 +393,7 @@ function cmdLookup(paths, query) {
   // 命中即更新 lastAccessAt（真 LRU，而非最早编译先淘汰）
   for (const entry of matches) {
     if (entry.bodyEvicted) continue;
-    writeJson(entryPath(paths, entry.pageKey), { ...entry, lastAccessAt: nowIso() });
+    writeJson(entryPath(paths, entry.pageKey), { ...entry, lastAccessAt: nowIso(), hitCount: (entry.hitCount || 0) + 1 });
   }
   return {
     query,
@@ -435,6 +446,7 @@ function cmdCompile(paths, packageRoot, { pageKey, content, claims, title, topic
     provenance: isExternal ? PROVENANCE.external : PROVENANCE.package,
     claims: claims || [], sourceHashes, lintState, verified, bodyEvicted: false,
     createdAt: existing?.createdAt || nowIso(),   // 重编译保留 createdAt
+    hitCount: existing?.hitCount ?? 0,            // 复用计数：重编译保留，lookup 命中递增
     lastValidatedAt: nowIso(), lastAccessAt: nowIso(),
   };
   mkdirSync(paths.pages, { recursive: true });

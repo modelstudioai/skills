@@ -61,6 +61,37 @@
       "name": "HappyHorse-1.1-T2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/happyhorse-text-to-video-api-reference",
       "category": "Visual",
+      "predictConfig": [
+        {
+          "name": "清晰度",
+          "key": "resolution",
+          "default": "1080P"
+        },
+        {
+          "name": "宽高比",
+          "key": "ratio",
+          "default": "16:9"
+        },
+        {
+          "name": "视频时长(秒)",
+          "key": "duration",
+          "default": 5,
+          "range": [
+            3,
+            15
+          ]
+        },
+        {
+          "name": "随机种子",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -130,6 +161,32 @@
       "name": "HappyHorse-1.1-I2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/happyhorse-image-to-video-api-reference",
       "category": "Visual",
+      "predictConfig": [
+        {
+          "name": "清晰度",
+          "key": "resolution",
+          "default": "1080P"
+        },
+        {
+          "name": "视频时长(秒)",
+          "key": "duration",
+          "default": 5,
+          "range": [
+            3,
+            15
+          ]
+        },
+        {
+          "name": "随机种子",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -199,6 +256,37 @@
       "name": "HappyHorse-1.1-R2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/happyhorse-reference-to-video-api-reference",
       "category": "Visual",
+      "predictConfig": [
+        {
+          "name": "清晰度",
+          "key": "resolution",
+          "default": "1080P"
+        },
+        {
+          "name": "宽高比",
+          "key": "ratio",
+          "default": "16:9"
+        },
+        {
+          "name": "视频时长(秒)",
+          "key": "duration",
+          "default": 5,
+          "range": [
+            3,
+            15
+          ]
+        },
+        {
+          "name": "随机种子",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {

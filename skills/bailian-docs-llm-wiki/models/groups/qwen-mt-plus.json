@@ -59,6 +59,20 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Qwen-MT-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/machine-translation",
+      "predictConfig": [
+        {
+          "name": "source_lang",
+          "key": "source_lang",
+          "default": "Chinese",
+          "tip": "源语种"
+        },
+        {
+          "name": "target_lang",
+          "key": "target_lang",
+          "default": "English",
+          "tip": "目标语种"
+        }
+      ],
       "samples": {
         "openai": {
           "default": {

@@ -47,6 +47,7 @@
       "name": "qwen-audio-3.0-asr-flash-filetrans",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/non-realtime-speech-recognition-user-guide",
       "category": "Audio",
+      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {

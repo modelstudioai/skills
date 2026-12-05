@@ -48,6 +48,38 @@
       "name": "Kling Image 4.0",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kling-image-generation-api-reference",
       "category": "Third-party",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 0.8,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "temperature",
+          "key": "temperature",
+          "default": 0.7,
+          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
+          "range": [
+            0,
+            1.9999
+          ]
+        },
+        {
+          "name": "stop",
+          "key": "stop",
+          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -103,6 +135,38 @@
       "name": "Kling Image 4.0",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kling-long-image-generation-api-reference",
       "category": "Third-party",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 0.8,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "temperature",
+          "key": "temperature",
+          "default": 0.7,
+          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
+          "range": [
+            0,
+            1.9999
+          ]
+        },
+        {
+          "name": "stop",
+          "key": "stop",
+          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -184,6 +248,38 @@
       "inferenceProvider": "kling",
       "name": "Kling Video 4.0",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kling-video-generation-api-reference",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 0.8,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "temperature",
+          "key": "temperature",
+          "default": 0.7,
+          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
+          "range": [
+            0,
+            1.9999
+          ]
+        },
+        {
+          "name": "stop",
+          "key": "stop",
+          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -248,6 +344,38 @@
       "inferenceProvider": "kling",
       "name": "Kling Video 4.0",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kling-video-generation-api-reference",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 0.8,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "temperature",
+          "key": "temperature",
+          "default": 0.7,
+          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
+          "range": [
+            0,
+            1.9999
+          ]
+        },
+        {
+          "name": "stop",
+          "key": "stop",
+          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -335,6 +463,27 @@
       "latestOnlineAt": "2026-03-26T13:45:28.000+00:00",
       "inferenceProvider": "kling",
       "name": "Kling Video 3.0",
+      "predictConfig": [
+        {
+          "name": "mode",
+          "key": "mode",
+          "default": "pro"
+        },
+        {
+          "name": "audio",
+          "key": "audio",
+          "default": false
+        },
+        {
+          "name": "duration",
+          "key": "duration",
+          "default": 5,
+          "range": [
+            3,
+            15
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -435,6 +584,27 @@
       "latestOnlineAt": "2026-03-26T13:45:46.000+00:00",
       "inferenceProvider": "kling",
       "name": "Kling Video 3.0 Omni",
+      "predictConfig": [
+        {
+          "name": "mode",
+          "key": "mode",
+          "default": "pro"
+        },
+        {
+          "name": "audio",
+          "key": "audio",
+          "default": false
+        },
+        {
+          "name": "duration",
+          "key": "duration",
+          "default": 5,
+          "range": [
+            3,
+            15
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -496,6 +666,24 @@
       "latestOnlineAt": "2026-03-26T13:45:34.000+00:00",
       "inferenceProvider": "kling",
       "name": "Kling Image 3.0",
+      "predictConfig": [
+        {
+          "name": "aspect_ratio",
+          "key": "aspect_ratio",
+          "default": "16:9"
+        },
+        {
+          "name": "resolution",
+          "key": "resolution",
+          "default": "1k"
+        },
+        {
+          "name": "n",
+          "key": "n",
+          "default": 1,
+          "tip": "本次请求生成的图片数量"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -564,6 +752,24 @@
       "latestOnlineAt": "2026-03-26T13:45:39.000+00:00",
       "inferenceProvider": "kling",
       "name": "Kling Image 3.0 Omni",
+      "predictConfig": [
+        {
+          "name": "aspect_ratio",
+          "key": "aspect_ratio",
+          "default": "16:9"
+        },
+        {
+          "name": "resolution",
+          "key": "resolution",
+          "default": "1k"
+        },
+        {
+          "name": "n",
+          "key": "n",
+          "default": 1,
+          "tip": "本次请求生成的图片数量"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -620,6 +826,38 @@
       "inferenceProvider": "kling",
       "name": "Kling Video 3.0 Turbo",
       "category": "Third-party",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 0.8,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "temperature",
+          "key": "temperature",
+          "default": 0.7,
+          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
+          "range": [
+            0,
+            1.9999
+          ]
+        },
+        {
+          "name": "stop",
+          "key": "stop",
+          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {

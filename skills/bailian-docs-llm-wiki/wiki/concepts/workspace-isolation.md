@@ -1,114 +1,61 @@
-# 业务空间隔离
+# 业务空间与多租户隔离
 
-业务空间（Workspace）是百炼平台进行权限管理、资源隔离和账单分账的最小单元。每个业务空间绑定单一地域，拥有独立的模型授权、限流配额、API Key 和用户权限体系，不同空间之间的资源和配置互不影响。
+业务空间（Workspace）是百炼平台进行资源管理、权限控制和费用分账的最小逻辑单元。它通过专属域名和 API Key 绑定实现流量与数据的严格隔离，确保不同业务线或租户在模型调用、知识库存储及监控审计上的独立性。
 
-## 核心特性
+## 核心机制与使用场景
 
-- **地域绑定**：业务空间不能跨地域存在。北京、新加坡、弗吉尼亚等地域各自拥有独立的默认业务空间。
-- **默认空间 vs 自定义空间**：每个地域自动创建一个默认业务空间，默认空间内所有模型均可调用且无法设置限流或模型白名单。需要精细化控制时，必须创建自定义业务空间。
-- **三层隔离机制**：RAM 用户 → 业务空间 → API Key，实现环境隔离、模型调用限流和成本分账。
+### 1. 身份与权限边界
+*   **角色体系**：超级管理员跨空间管理；业务空间管理员仅管控本空间内的用户、页面可见性及 API Key；普通用户仅能访问被授权的空间资源。
+*   **API Key 归属**：Key 的权限完全由所属业务空间决定。同一空间内所有 Key 共享该空间的模型授权列表与限流配额。**调优后的模型仅限所在空间的 Key 调用**。
+*   **RAM 子账号集成**：子账号需加入目标业务空间并获授 `AliyunBailianDataFullAccess` 等策略后，方可操作该空间下的 RAG、MCP 等资源。
 
-## 在不同场景中的作用
+### 2. 网络与流量隔离
+*   **专属 Endpoint**：生产环境推荐使用 `{WorkspaceId}.{region}.maas.aliyuncs.com` 格式域名。相比共享域名，专属域名提供更高的吞吐上限、更低的时延及独立的空间级流量隔离。
+*   **PrivateLink 私网连接**：支持将 VPC 与特定业务空间建立单向私网通道。配置后获取私网域名 `{WorkspaceId}-{VpcId}.{RegionId}.maas.aliyuncs.com`，流量全程走阿里云内网，不经过公网。
+*   **地域约束**：业务空间不能跨地域存在。北京、新加坡等地域拥有独立的接入域名、模型列表和 API Key 体系，不可混用。
 
-### 权限与角色管理
+### 3. 数据与资源隔离
+*   **RAG 知识库**：Knowledge API 的所有接口均基于 Workspace ID 路由，知识库、文档、切片及 Agent 数据严格按空间物理隔离。
+*   **长期记忆**：记忆库服务地址包含 `{WorkspaceId}`，且写入时必须指定 `user_id` 实现空间内的二级用户隔离。API Key 必须属于同一业务空间才能读写记忆节点。
+*   **MCP 与 Skill**：自定义 MCP 服务和 Skill 包均挂载于工作空间下，查询与管理接口强制校验 Workspace ID，防止跨租户资源泄露。
+*   **文件上传**：临时文件存储虽按主账号隔离，但生成的 `oss://` URL 与指定模型绑定，且仅在创建它的业务空间上下文中有效。
 
-业务空间是权限分配的核心边界。平台定义三种角色：
-
-| 角色 | 作用范围 |
-|------|----------|
-| 超级管理员（主账号或 `AliyunBailianFullAccess`） | 跨空间全局管理用户、模型授权、限流和 API Key |
-| 业务空间管理员 | 管理本空间内的用户权限、页面可见性和 API Key |
-| 普通用户 | 使用被授权的资源和页面 |
-
-超级管理员可在自定义空间中按模型粒度设置调用授权与限流（请求数/Token，时间窗口 1s~60s）、训练授权和部署授权。用户的控制台页面权限与其 API Key 的调用权限是独立维度——页面权限不能限制 API 调用行为。
-
-### API 调用的 Endpoint 路由
-
-百炼的应用类 API（Knowledge API、MCP API、Skill API、Security API、模型管理 API）均以业务空间 ID 作为 Endpoint 的一部分：
-
-```text
-https://{workspace_id}.{region}.maas.aliyuncs.com/api/v1/...
-```
-
-这意味着每次 API 调用天然限定在一个业务空间内，返回的数据（知识库列表、MCP 服务、Skill、安全告警等）也仅属于该空间。API Key 归属一个地域内的一个业务空间和一个用户，其可调用模型和限流跟随归属空间的配置。
-
-### 模型监控与用量统计
-
-模型用量数据按业务空间统计，支持按空间维度分组筛选。监控指标（调用次数、失败率、延时等）、告警规则和日志均在「运维管理」下按空间隔离展示。不支持账号维度的用量汇总，需导出账单合并。
-
-### 安全合规
-
-API Key 防泄漏的最佳实践建议"一业务一 Key"——不同应用和环境分配独立 Key，结合业务空间隔离收窄影响面。预算告警可按账号、业务空间或单个 Key 三个层级设置。PrivateLink 私网连接进一步保障即使 Key 泄漏，外部也无法通过公网调用。
+### 4. 运维与成本分账
+*   **监控告警**：用量统计、实时监控指标、告警规则及日志投递均以业务空间为维度聚合。支持按空间分组查看 Token 消耗与费用。
+*   **预算控制**：可为高风险 API Key 设置独立月度预算，触发阈值后立即返回 429 停止计费，止损范围精确到单个 Key 而非整个账号。
+*   **审计追踪**：审计日志默认开启并按空间隔离存储（保留 30 天）；推理日志投递至 SLS 时也携带空间标识，便于合规审查。
 
 ## 关键参数与配置
 
-### 获取业务空间 ID
+| 参数/配置项 | 说明 | 限制/备注 |
+| :--- | :--- | :--- |
+| `WorkspaceId` | 业务空间唯一标识，格式如 `llm-xxxxxxxxxxxx` | 控制台右上角复制；嵌入 Base URL 路径中 |
+| 空间数量上限 | 单主账号可创建的业务空间总数 | 最多 20 个（含默认空间） |
+| API Key 权限范围 | 创建 Key 时选择“自定义”可收窄权限 | IP 白名单 ≤50 条；可选模型 ≤30 个 |
+| 模型级限流 | 超级管理员可在空间内逐模型设置 QPM/TPM | 时间单位 1s～60s；默认空间不支持此配置 |
+| PrivateLink 关联 | 在空间高级配置中绑定私网连接 | 建议选 2 个可用区交换机以实现高可用 |
+| 临时 Key 有效期 | 客户端场景使用的短期凭证 (`st-` 前缀) | 1～1800 秒，继承父 Key 的空间权限 |
+| RAM 用户移出影响 | 子账号被移出空间后的 Key 状态 | Key 立即失效；重新加入空间即恢复 |
 
-登录百炼控制台，在右上角工作空间下拉菜单中复制当前空间 ID。该 ID 用于拼装 API Endpoint。
+## 开发者注意事项
 
-### 限流配额分配
-
-自定义空间支持按模型设置 RPM（每分钟请求数）和 TPM（每分钟 Token 数）。未设限流时共享账号级总配额。推荐按比例分配并预留缓冲：
-
-```
-账号总配额 1000 QPM 示例：
-  生产空间  600 (60%)
-  测试空间  200 (20%)
-  开发空间  100 (10%)
-  缓冲预留  100 (10%)
-```
-
-通过模型管理 API 可编程查询和更新限流：
-
-```bash
-# 查询当前空间的模型限额
-curl "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/models/limits" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
-
-# 更新指定模型的限流
-curl -X POST "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/models/limits" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"model": "qwen-plus", "rpm": 600, "tpm": 100000}'
-```
-
-### 模型授权控制
-
-在自定义空间中，超级管理员可逐模型开关推理、微调和部署权限，也可一键授权全部推理模型：
-
-```bash
-# 查询已授权模型
-curl "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/models/permissions" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
-```
-
-### API Key 与空间的绑定规则
-
-- 单个 API Key 只归属一个地域内的一个业务空间，不可转移。
-- 将 RAM 用户移出空间后其 API Key 失效，重新加入后恢复。
-- 2026 年 3 月 25 日起，北京地域新建 API Key 归属主账号，删除 RAM 用户不再级联删除 Key。此前创建的 Key 仍与 RAM 用户绑定，删除用户会同步删除 Key 且不可恢复。
-
-## 生产环境实践建议
-
-**按环境划分空间**是最常见的隔离模式：
-
-```
-project-dev-workspace   → 开发环境，宽松限流，全模型可用
-project-test-workspace  → 测试环境，中等限流
-project-prod-workspace  → 生产环境，严格限流 + 模型白名单
-```
-
-也可按业务线划分，便于独立核算成本和权限管控。无论哪种方式，生产环境务必使用自定义空间而非默认空间，以获得限流和模型白名单能力。
+1.  **Base URL 匹配原则**：API Key、Endpoint 域名、计费方案三者必须同属一个地域和业务空间，否则返回 401。OpenAI 兼容模式在北京地域可使用不含 WorkspaceId 的共享域名，但其他地域及 DashScope 原生协议必须使用专属域名。
+2.  **Key 生命周期变更**：2026年3月25日后创建的 API Key，删除归属 RAM 用户**不会**级联删除 Key。清理账号前务必单独清点回收，避免残留凭证产生意外费用。
+3.  **异步任务解耦**：主动删除 API Key 后，已提交的异步任务仍会继续执行并计费。需在任务管理接口手动取消，或通过 EventBridge 回调确认完成后再销毁凭证。
+4.  **SDK 环境变量规范**：推荐将 Key 注入 `DASHSCOPE_API_KEY` 环境变量。Python SDK 初始化 Client 时显式传入带 WorkspaceId 的 base_url，避免依赖全局默认配置导致跨空间误调。
+5.  **默认空间特殊性**：默认业务空间无法设置模型级限流与授权黑名单，所有模型均可调用。生产环境强烈建议创建独立子空间进行精细化管控。
 
 ## 关联主题页
 
-- [application permission management](../guides/application-permission-management.md)
 - [security and compliance](../guides/security-and-compliance.md)
-- [model monitoring](../guides/model-monitoring.md)
 - [rag api](../api/rag-api.md)
 - [mcp api overview](../api/mcp-api-overview.md)
 - [skill api overview](../api/skill-api-overview.md)
-- [security api guide](../api/security-api-guide.md)
+- [long term memory new](../api/long-term-memory-new.md)
 - [model management](../api/model-management.md)
+- [model monitoring](../guides/model-monitoring.md)
+- [more about models](../api/more-about-models.md)
+- [preparations](../api/preparations.md)
+
 
 

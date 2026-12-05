@@ -93,6 +93,38 @@
       "name": "Qwen3.8-Omni-Flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-omni",
       "category": "Multimodal",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage"
+        },
+        {
+          "name": "音色选择",
+          "key": "voice"
+        },
+        {
+          "name": "内容输出",
+          "key": "modalities",
+          "default": [
+            "text"
+          ]
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 1,
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "enable_thinking",
+          "key": "enable_thinking",
+          "default": true,
+          "tip": "推理模式"
+        }
+      ],
       "samples": {
         "openai": {
           "default": {

@@ -54,6 +54,36 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.6-T2I",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-image-v2-api-reference",
+      "predictConfig": [
+        {
+          "name": "size",
+          "key": "size",
+          "default": "1280*1280",
+          "tip": "输出分辨率"
+        },
+        {
+          "name": "n",
+          "key": "n",
+          "default": 1,
+          "tip": "本次请求生成的图片数量"
+        },
+        {
+          "name": "seed",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": false,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -115,6 +145,36 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.5-T2I-Preview",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-image-v2-api-reference",
+      "predictConfig": [
+        {
+          "name": "size",
+          "key": "size",
+          "default": "1280*1280",
+          "tip": "输出分辨率"
+        },
+        {
+          "name": "n",
+          "key": "n",
+          "default": 1,
+          "tip": "本次请求生成的图片数量"
+        },
+        {
+          "name": "seed",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": false,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -174,6 +234,36 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-T2I-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-image-v2-api-reference",
+      "predictConfig": [
+        {
+          "name": "size",
+          "key": "size",
+          "default": "1280*720",
+          "tip": "输出分辨率"
+        },
+        {
+          "name": "n",
+          "key": "n",
+          "default": 1,
+          "tip": "本次请求生成的图片数量"
+        },
+        {
+          "name": "seed",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": false,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -226,6 +316,36 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-T2I-Flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-image-v2-api-reference",
+      "predictConfig": [
+        {
+          "name": "size",
+          "key": "size",
+          "default": "1280*720",
+          "tip": "输出分辨率"
+        },
+        {
+          "name": "n",
+          "key": "n",
+          "default": 1,
+          "tip": "本次请求生成的图片数量"
+        },
+        {
+          "name": "seed",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": false,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -284,6 +404,36 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.1-T2I-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-image-v2-api-reference",
+      "predictConfig": [
+        {
+          "name": "size",
+          "key": "size",
+          "default": "1280*720",
+          "tip": "输出分辨率"
+        },
+        {
+          "name": "n",
+          "key": "n",
+          "default": 1,
+          "tip": "本次请求生成的图片数量"
+        },
+        {
+          "name": "seed",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": false,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -342,6 +492,36 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.1-T2I-Turbo",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-image-v2-api-reference",
+      "predictConfig": [
+        {
+          "name": "size",
+          "key": "size",
+          "default": "1280*720",
+          "tip": "输出分辨率"
+        },
+        {
+          "name": "n",
+          "key": "n",
+          "default": 1,
+          "tip": "本次请求生成的图片数量"
+        },
+        {
+          "name": "seed",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": false,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -391,6 +571,41 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "wanx-t2i",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-image-api-reference",
+      "predictConfig": [
+        {
+          "name": "negative_prompt",
+          "key": "negativePrompt",
+          "tip": "通过指定用户不想看到的内容来优化模型输出，使模型产生更有针对性和理想的结果。"
+        },
+        {
+          "name": "style",
+          "key": "style",
+          "default": "<auto>",
+          "tip": "输出风格"
+        },
+        {
+          "name": "size",
+          "key": "size",
+          "default": "1024*1024",
+          "tip": "输出分辨率"
+        },
+        {
+          "name": "n",
+          "key": "n",
+          "default": 1,
+          "tip": "本次请求生成的图片数量"
+        },
+        {
+          "name": "seed",
+          "key": "seed",
+          "default": 1234,
+          "tip": "种子值",
+          "range": [
+            1,
+            4294967289
+          ]
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -450,6 +665,36 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.0-T2I-Turbo",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-image-v2-api-reference",
+      "predictConfig": [
+        {
+          "name": "size",
+          "key": "size",
+          "default": "1024*1024",
+          "tip": "输出分辨率"
+        },
+        {
+          "name": "n",
+          "key": "n",
+          "default": 1,
+          "tip": "本次请求生成的图片数量"
+        },
+        {
+          "name": "seed",
+          "key": "seed",
+          "default": 1234,
+          "tip": "随机数种子，用于控制模型生成内容的随机性",
+          "range": [
+            1,
+            2147483647
+          ]
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": false,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -480,6 +725,38 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "万相-文本生成图像-2024-05-21",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-image-api-reference",
+      "predictConfig": [
+        {
+          "name": "system",
+          "key": "systemMessage",
+          "tip": "系统人设，例如“你是一个AI助手”。"
+        },
+        {
+          "name": "top_p",
+          "key": "top_p",
+          "default": 0.8,
+          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
+          "range": [
+            0.0001,
+            1
+          ]
+        },
+        {
+          "name": "temperature",
+          "key": "temperature",
+          "default": 0.7,
+          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
+          "range": [
+            0,
+            1.9999
+          ]
+        },
+        {
+          "name": "stop",
+          "key": "stop",
+          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {

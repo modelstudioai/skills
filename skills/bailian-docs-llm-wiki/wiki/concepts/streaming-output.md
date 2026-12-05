@@ -1,66 +1,134 @@
-# 流式输出
+# 流式输出与实时交互
 
-流式输出指服务端在模型生成过程中持续向客户端推送增量结果，而非等待全部生成完毕后一次性返回。百炼平台的文本生成、应用调用、知识库问答和实时音视频接口均支持流式输出，用于降低首字延迟、实现打字机效果与实时交互。
+流式输出指模型在生成过程中逐块返回结果，客户端无需等待完整响应即可开始渲染；实时交互则进一步要求双向、低延迟的持续数据交换。百炼平台通过 HTTP SSE（Server-Sent Events）和 WebSocket/WebTransport 两类协议分别支撑这两种模式，覆盖文本对话、语音识别/合成、多模态音视频等场景。
 
-## 各场景中的使用方式
+---
 
-### 文本生成 API（Qwen 及第三方模型）
+## 两种流式机制的区别
 
-四套接口均可开启流式：
+| 维度 | HTTP 流式输出（SSE） | 实时交互（WebSocket / WebTransport） |
+|------|---------------------|--------------------------------------|
+| 协议 | HTTPS + `text/event-stream` | WebSocket 长连接；Web SDK 使用 WebTransport (HTTP/3) |
+| 方向 | 单向：请求发出后服务端持续推送 | 双向：客户端可随时发送音频/视频帧，服务端同步返回结果 |
+| 典型延迟 | 首 token 数百毫秒，后续逐 token 到达 | 端到端毫秒级，适合对话打断、实时字幕 |
+| 适用场景 | 文本聊天、Function Calling、思考链展示 | 语音对话、实时 ASR/TTS、多模态直播、实时翻译 |
 
-| 接口 | 开启方式 |
-| --- | --- |
-| OpenAI 兼容 Chat Completions | `stream=true`，响应为 SSE 格式的 chunk 序列 |
-| OpenAI 兼容 Responses | `stream=true`，以事件流形式返回增量内容 |
-| Anthropic 兼容 Messages | `stream=true`，按 Anthropic 协议返回事件流 |
-| DashScope 原生 | `incremental_output=true`（配合 SDK 的 stream 调用或 HTTP SSE），每次仅返回新增内容 |
+---
 
-使用 OpenAI SDK 时直接迭代返回的 stream 对象即可；DashScope SDK 通过流式调用方法获取逐段响应。注意 Qwen-Audio 不支持 OpenAI 兼容协议，只能走 DashScope 接口。
+## 场景一：文本生成的流式输出
 
-### 智能体与工作流应用调用
+### Chat Completions / Responses API
 
-通过 `/api/v1/apps/{APP_ID}/completion`（DashScope）或应用版 Responses API 调用时：
+在 OpenAI 兼容协议的请求体中设置 `stream: true`，服务端以 SSE 格式逐块返回 `delta`。Chat Completions 和 Responses 均支持此参数。
 
-- `stream=true` 开启流式输出，官方推荐设为 `true`；
-- `incremental_output=true` 开启增量模式（默认 `false`，即每帧返回累计全文），推荐设为 `true` 以减少传输量；
-- 工作流应用另有 `flow_stream_mode` 控制节点级推送粒度：
-  - `message_format_plus`：全节点推送（推荐）；
-  - `message_format`：仅指定节点输出；
-  - `full_thoughts`：默认值，不推荐新业务使用。
-- 新版智能体开启 `enable_thinking` 后，可配合 `has_thoughts=true` 在流中获取 `thoughts` 思考过程字段。
+```python
+from openai import OpenAI
 
-### 知识库问答服务
+client = OpenAI(
+    api_key="your-api-key",
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+)
 
-Knowledge（原 RAG）的问答服务在检索片段之上叠加大模型生成，支持基于大模型的流式问答，返回带引用的增量回答。适合前端边生成边渲染的文档问答场景。
+stream = client.chat.completions.create(
+    model="qwen-plus",
+    messages=[{"role": "user", "content": "解释量子计算"}],
+    stream=True
+)
+for chunk in stream:
+    print(chunk.choices[0].delta.content or "", end="", flush=True)
+```
 
-### 实时音视频 API
+**关键参数：**
 
-实时多模态、ASR、TTS、音视频翻译等接口天然基于流式交互，但协议不同：依赖 **WebSocket 长连接**而非 HTTP SSE。流程为握手鉴权 → 持续发送流式数据 → 持续监听并处理增量响应。需确保网络环境支持持久连接，并按各子文档确认音频采样率、编码格式与并发配额。
+- `stream`（bool）：开启流式输出。默认 `false`。
+- `stream_options.include_usage`（bool）：流式结束时在最后一个 chunk 中附带 token 用量统计。
+- `enable_thinking` + `thinking_budget`：开启思考模式时，思考过程同样以流式 delta 返回，客户端可据此分区渲染"思考"与"回答"。
 
-## 关键参数速查
+### DashScope 原生协议
 
-| 参数 | 适用接口 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `stream` | OpenAI 兼容 / Anthropic 兼容 / 应用调用 | `false` | 是否流式返回 |
-| `incremental_output` | DashScope（模型与应用） | `false` | 增量输出，推荐 `true` |
-| `flow_stream_mode` | 工作流应用 | `full_thoughts` | 节点推送模式，推荐 `message_format_plus` |
-| `has_thoughts` | 新版智能体应用 | — | 流中输出思考过程 |
+DashScope 通过请求头 `X-DashScope-SSE: enable` 或参数 `incremental_output: true` 启用增量流式输出。每次回调仅包含新增内容，而非累积全文。
 
-## 开发者注意事项
+### CLI
 
-- **增量 vs 全量**：DashScope 默认非增量（每帧含累计文本），前端若直接追加渲染会出现重复内容，务必显式设置 `incremental_output=true`。
-- **结束标志**：以响应中的 `finish_reason`（如 `stop`）判断生成结束；OpenAI 兼容协议以流的终止标记为准。
-- **用量统计**：Token 用量通常在流的最后一帧返回，计费与非流式一致。
-- **协议区分**：HTTP SSE（文本/应用）与 WebSocket（实时音视频）不可混用，选型时先确认目标接口的协议要求。
-- **排障**：保留 `request_id` 便于定位问题；流式连接中断时优先核对 endpoint 地域与 API Key 所属地域是否匹配。
+`bl text chat` 在终端（TTY）环境下默认开启流式输出（`--stream`）。管道或脚本中需显式传入 `--stream` 才会启用。注意 `--batch` 模式强制非流式，二者互斥。
+
+---
+
+## 场景二：实时语音识别（Realtime ASR）
+
+通过 WebSocket 建立长连接，客户端持续推送音频帧，服务端返回中间识别结果和最终结果。适用于实时字幕、语音指令、会议转写等场景。
+
+**通用接入要点：**
+
+- 协议：WebSocket，握手时通过 Header 或 URL 参数传递 `api-key`。
+- 音频格式：采样率、编码格式、声道数因模型而异，需按子模块文档配置。
+- 中间结果：服务端在语句未完成时即返回 partial transcript，客户端可实时展示。
+
+---
+
+## 场景三：实时语音合成（Realtime TTS）
+
+与非实时 TTS（提交全文、等待完整音频）不同，Realtime TTS 支持逐句或逐段输入文本，服务端流式返回音频片段。适用于对话系统的语音回复、流式播报等需要"边生成边播放"的场景。
+
+---
+
+## 场景四：实时多模态对话（Omni Realtime）
+
+Qwen-Omni-Realtime 支持音频 + 视频的端到端实时交互。客户端通过长连接同时发送音频流和视频帧，模型实时理解并生成语音/文本回复。
+
+**AOQ SDK 核心流程：**
+
+```
+createEngine → connect → enableSendMediaStream → 音视频操作 → disconnect → destroy
+```
+
+- **声明式状态管理**：设置目标状态后 SDK 自动完成切换，通过回调通知进度。
+- **媒体流控制**：部分模型要求收到 `session.updated` 事件后才能开始接收媒体数据，需通过 `enableSendMediaStream` 精确控制发送时机。
+- **自定义采集/播放**：支持外部 PCM 音频注入和原始/编码视频帧推送（两种模式不可混用）。
+
+**平台覆盖：** Windows (C++)、macOS (ObjC)、Electron (TS)、Linux (C++/Python)、Android (Java)、iOS (ObjC)、HarmonyOS (ArkTS)、Web (JS)。
+
+**Web 端特殊要求：**
+- 依赖 WebTransport（HTTP/3 / QUIC），必须在 HTTPS 安全上下文中运行。
+- 调用 `AoqClientEngine.isAoqSupported()` 检查浏览器兼容性。
+- npm 包名：`aoq-web-sdk`。
+
+---
+
+## 场景五：实时翻译（LiveTranslate）
+
+Qwen-LiveTranslate-Realtime 面向跨语言的流式音视频内容转换，支持持续音频输入的实时翻译输出。与 Qwen-Audio-Realtime（侧重交互式音频推理）和 Qwen-Audio-Live（侧重持续流处理）定位不同，选型时需区分。
+
+---
+
+## 关键配置与注意事项
+
+### 连接管理
+
+| 关注点 | 建议 |
+|--------|------|
+| 网络稳定性 | 实时 API 依赖长连接，务必实现超时检测与自动重连 |
+| 并发限制 | 不同模型对并发连接数、单次会话时长有独立限制，查阅对应子模块文档 |
+| SDK 连接池 | Java SDK 默认 `connectionPoolSize=32`、`readTimeout=300s`；高并发场景按需调大，`maximumAsyncRequests` 须 ≤ 连接池大小 |
+| 临时鉴权 | 浏览器/移动端应通过后端生成临时 API Key（有效期 1–1800 秒），避免永久 Key 泄露 |
+
+### 非实时 vs 实时的选型边界
+
+非实时音视频 API（audio-api-directory）采用 HTTP RESTful 接口，面向文件级离线处理，**不适用于实时对话、直播字幕等毫秒级响应场景**。如果业务需要流式 ASR 或流式 TTS，必须使用 realtime-api-directory 下的对应模块，而非简单地在非实时接口上开启 streaming 参数。
+
+### Batch 模式与流式互斥
+
+CLI 的 `--batch` 参数触发单次同步批量推理，强制关闭流式输出（超时 60–3600 秒）。异步文件批量推理（`bl batch create`）同样不支持流式。需要流式输出时不要使用任何 batch 模式。
 
 ## 关联主题页
 
 - [qwen api reference](../api/qwen-api-reference.md)
-- [application call](../api/application-call.md)
 - [realtime api directory](../api/realtime-api-directory.md)
-- [knowledge base](../guides/knowledge-base.md)
+- [audio api directory](../api/audio-api-directory.md)
 - [toolkits and frameworks](../api/toolkits-and-frameworks.md)
-- [bailian application calling](../guides/bailian-application-calling.md)
+- [cli capabilities](../guides/cli-capabilities.md)
+- [use cases](../guides/use-cases.md)
+- [more about models](../api/more-about-models.md)
+
 
 

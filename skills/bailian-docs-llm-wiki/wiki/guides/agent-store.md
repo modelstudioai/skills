@@ -1,131 +1,126 @@
 # agent store
 
-Agent Store 是阿里云百炼平台的能力市场，为智能体和工作流应用提供可复用的扩展能力。当前包含两类资源：**MCP**（模型上下文协议服务，用于接入外部工具）和 **Skill**（能力包，用于让智能体自动处理文件、数据等特定任务）。两者均可在控制台添加到应用中，也支持通过 CLI、SDK 或 API 在平台外调用。
+Agent Store 是阿里云百炼平台的能力市场，包含 **MCP**（模型上下文协议服务）和 **Skill**（智能体技能包）两大模块。开发者可通过 Agent Store 为智能体和工作流应用快速接入外部工具与专业能力，无需逐一编写接口代码。
 
-## 组成与适用范围
+---
 
-| 类别 | 定位 | 可见范围 |
-| --- | --- | --- |
-| 广场 MCP | MCP 广场上架的服务，含 One Key MCP 与需手动开通的 MCP | 全部账号 |
-| 自定义 MCP | 脚本部署、AI 网关导入、阿里云 OpenAPI 导入 | 仅当前账号及授权 RAM 用户 |
-| 官方 Skill | 平台预置的通用能力包（如 xlsx），无需配置 | 全部账号 |
-| 自定义 Skill | 上传 ZIP 技能包创建 | 仅当前账号的当前业务空间 |
+## 核心模块
 
-整体入口见 [Store](../../raw/application-user-guide/agent-store.md)，MCP 子目录见 [MCP](../../raw/application-user-guide/agent-store/model-context-protocol.md)。
+### MCP（Model Context Protocol）
 
-## MCP 服务
+[MCP](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-introduction.md) 旨在搭建大模型与外部工具之间的标准化信息传递通道。百炼支持两类 MCP 服务：
 
-### One Key Service
+| 类型 | 说明 |
+|------|------|
+| **广场 MCP** | MCP 广场上架的服务，对全部账号可见。分为 One Key MCP（API Key 直接调用）和需手动开通的 MCP |
+| **自定义 MCP** | 部署自有或开源社区的 MCP 服务，仅当前账号可见 |
 
-One Key MCP 的核心特性（详见 [模型上下文协议（MCP）](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-introduction.md)）：
+#### One Key Service
 
-- **无需二次开通**：首次调用自动生效。
-- **统一鉴权**：使用 `DASHSCOPE_API_KEY` 即可访问全部 One Key MCP 服务。
-- **按量后付费**：部分服务提供免费额度，首次调用自动激活，用尽后转按量计费。
+[官方 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/official-and-third-party-mcp.md) 中的 One Key MCP 具备以下特性：
 
-未标识 One Key 的广场 MCP 需在广场手动开通，部分服务需填写第三方服务商 API Key（如 Firecrawl、Notion、GitHub）。敏感信息通过 KMS 凭据加密管理。开通与集成步骤见 [官方 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/official-and-third-party-mcp.md)。
+- **无需二次开通**：首次调用自动生效
+- **统一鉴权**：使用 `DASHSCOPE_API_KEY` 即可访问全部 One Key MCP 服务
+- **按量后付费**：部分服务提供免费额度，用完后转为按量计费
 
-### 关键参数与限制
+#### 自定义 MCP 部署方式
 
-| 项 | 值 |
-| --- | --- |
-| 鉴权头 | `Authorization: Bearer ${DASHSCOPE_API_KEY}` |
-| 传输协议 | Streamable HTTP（端点 `/mcp`，POST）；旧版 SSE（端点 `/sse`，GET） |
-| 智能体可添加 MCP 数 | 最多 5 个 |
-| 工作流 MCP 节点 | 每个节点只能绑定 1 个工具，需手动指定输入参数 |
-| 联网搜索（WebSearch） | 免费额度 2000 次，超出 29 元/千次；限流 15 QPS，主账号与 RAM 子账号共享 |
-| WebSearch Endpoint | `https://dashscope.aliyuncs.com/api/v1/mcps/WebSearch/mcp` |
+[自定义 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/custom-mcp.md) 支持三种部署途径：
 
-> **注意**：[模型上下文协议（MCP）](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-introduction.md) 将联网搜索免费额度描述为一次性 2000 次，而 [外部调用](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-external-calls.md) 的常见问题称"存在每月额度限制，额度用尽后自动停止"。两处口径不一致，实际额度周期请以 MCP 广场服务卡片为准。
+1. **使用脚本部署**：通过函数计算 FC 托管 npx（Node.js）/ uvx（Python）/ http（远程 SSE）方式的 MCP 服务
+2. **从 AI 网关导入**：将已有的 RESTful API 封装为 MCP 服务
+3. **从阿里云 OpenAPI 导入**：让大模型操作 OSS、ECS 等阿里云产品
 
-> **注意**：MCP 服务已从旧版 SSE 升级为 Streamable HTTP。已开通的旧服务需在广场先"取消开通"再"立即开通"才能完成协议升级，否则外部调用可能连接失败。客户端手动配置时，地址以 `/sse` 结尾选 SSE，否则选 Streamable HTTP。
+自定义部署提供两种计费模式：
 
-### 计费模式
+| 模式 | 部署费用 | 调用费率 | 适用场景 |
+|------|----------|----------|----------|
+| 基础模式 | 无 | 0.000156 元/秒 | 偶尔调用，可接受冷启动延迟 |
+| 极速模式 | 0.000036 元/秒 | 0.000156 元/秒 | 频繁调用，需要低延迟 |
 
-- **广场 MCP**：因服务而异，以广场服务卡片为准；部分由第三方经云市场提供并计量。
-- **自定义部署（npx/uvx）**：
-  - 基础模式：无部署费，调用 0.000156 元/秒，无调用不计费，首次调用有冷启动延迟。
-  - 极速模式：部署 0.000036 元/秒（持续计费）+ 调用 0.000156 元/秒，适合高频、低延迟场景。
+### Skill（技能包）
 
-### 自定义 MCP 的三种方式
+[Skill](../../raw/application-user-guide/agent-store/skill/introduction-to-skill.md) 是可添加到智能体的能力包，智能体在对话中自动识别匹配任务并调用对应 Skill 处理。
 
-详见 [自定义 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/custom-mcp.md)：
+- **官方 Skill**：平台预置，覆盖文件处理等通用场景，添加即用
+- **自定义 Skill**：上传 ZIP 技能包创建，ZIP 包根目录须包含 `SKILL.md`（YAML frontmatter 定义 name 和 description），整包不超过 10 MB
 
-1. **使用脚本部署**：面向代码包，由函数计算 FC 托管。安装方式支持 `npx`（Node.js）、`uvx`（Python）、`http`（连接远程服务）。配置示例：
+---
+
+## 关键参数与配置
+
+### MCP 服务配置模板
 
 ```json
 {
   "mcpServers": {
-    "memory": {
+    "本地服务": {
+      "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-memory"]
+      "args": ["-y", "@your_acc_name/your_pkg_name"],
+      "env": { "YOUR_ENV_KEY": "YOUR_ENV_VALUE" }
+    },
+    "远程服务": {
+      "type": "sse/streamableHttp",
+      "url": "https://your-mcp-server/sse"
     }
   }
 }
 ```
 
-2. **从 AI 网关导入**：把已有 RESTful API 在 AI 网关封装为 MCP 后导入，需指定网关地域、实例、服务与接入点。
-3. **从阿里云 OpenAPI 导入**：在 OpenAPI 开发者门户发布 MCP 服务后导入，需配置访问角色（如 `BailianMcpRoleFoross`）与 RAM 权限策略。
-
-部署后仅可编辑**服务名称**和**描述**；修改部署方式、地域、安装方式或服务配置必须先停止部署再重新部署。
-
-### 使用方式
-
-**平台内**：智能体应用中由大模型自行判断是否调用 MCP；工作流中通常需前置一个大模型节点，把自然语言解析为 MCP 工具的入参（在 System Prompt 中描述工具的名称、输入输出），再用后置节点总结结果。
-
-**平台外**（详见 [外部调用](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-external-calls.md)）：
-
-- 一键安装到 Qoder、Codex、Claude Code、Grok Build：在服务详情页**安装 → 客户端**复制命令，替换 `${DASHSCOPE_API_KEY}` 后执行。
-- Cherry Studio、Cline 等需手动添加服务地址与 Authorization 请求头。
-- SDK 集成：`pip install openai mcp`，用 `streamablehttp_client` 连接 MCP Server，`session.list_tools()` 转换为 OpenAI function calling 格式，再循环 `session.call_tool()` 完成多轮工具调用。
-- CLI：`bl mcp list`、`bl mcp tools --server <Server Code>`、`bl mcp call --target <Server Code>.<工具>`。
-- API：通过 MCP API 查询、创建、开通、启停服务和调用工具。
-
-## Skill
-
-Skill 是添加到智能体的能力包，智能体依据 `description` 自动匹配并调用，无需额外编码。完整说明见 [Skill](../../raw/application-user-guide/agent-store/skill/introduction-to-skill.md)。
-
-### 自定义 Skill 包要求
-
-| 要求 | 说明 |
-| --- | --- |
-| 必须包含 `SKILL.md` | 位于 ZIP 根目录，定义元信息 |
-| 大小限制 | ZIP 包 ≤ 10 MB |
-| 名称唯一 | `name` 不可与当前账号下已有 Skill 重名 |
-
-`SKILL.md` 使用 YAML frontmatter，必填字段为 `name`（建议小写英文加连字符）和 `description`：
+### SKILL.md 规范
 
 ```yaml
 ---
-name: data-cleaner
-description: "描述触发条件、支持的输入类型与操作、触发关键词，以及不适用场景。"
+name: my-custom-skill
+description: "功能描述，包含触发条件、适用场景和不适用场景。"
 ---
 ```
 
-`description` 直接决定调用准确率，应明确：适用输入类型、支持的操作、触发关键词、**不适用场景**（避免误调用）。
+`description` 的质量直接影响智能体调用准确率，建议明确输入类型、支持操作、触发关键词及不适用场景。
 
-### 生命周期
+---
 
-- 上传后系统自动审查，约 2 分钟；未通过需按提示修改后重传。
-- 重新上传同名 ZIP 会创建新版本，审查通过后已引用该 Skill 的智能体自动使用最新版本。
-- 官方 Skill 由平台维护并自动更新；详情页可查看版本号与更新记录。
-- 添加方式：Skill 详情页"添加到智能体"，或在应用配置的**技能**区域添加。
+## 使用方式
 
-### 计费与共享
+### 在智能体中使用
 
-上传、存储、管理 Skill 不单独计费；调用时按会话运行时费、模型调用费、工具及 MCP 调用费结算。自定义 Skill 不支持跨账号共享，可通过 Skill 版本下载接口导出 ZIP 后由其他账号上传。
+- **MCP**：在智能体配置中添加 MCP 服务（最多 5 个），大模型根据对话自动判断是否调用
+- **Skill**：在应用配置的「技能」区域添加，智能体自动匹配任务并执行
+
+### 在工作流中使用
+
+每个 MCP 节点只能绑定一个工具，需手动指定输入参数。通常需要前置一个大模型节点将自然语言解析为工具所需的结构化参数。
+
+### 外部调用
+
+支持将 MCP 服务集成至第三方客户端或自有项目：
+
+- **一键安装**：控制台支持快捷安装到 Qoder、Codex、Claude Code、Grok Build
+- **手动添加**：复制 MCP 服务地址，配置请求头 `Authorization: Bearer ${DASHSCOPE_API_KEY}`
+- **SDK 集成**：通过 MCP SDK + OpenAI SDK 编码调用，示例端点格式为 `https://dashscope.aliyuncs.com/api/v1/mcps/{ServerCode}/mcp`
+- **CLI 管理**：`bl mcp list` 查看服务、`bl mcp call --target <名称>.<工具>` 直接调用
+
+> **注意**：百炼 MCP 服务已从旧版 SSE 协议升级为 Streamable HTTP 协议。已开通的旧服务需在 MCP 广场取消开通后重新开通以完成升级。外部客户端连接时，`streamableHttp` 类型对应 POST `/mcp` 路径，`sse` 类型对应 GET `/sse` 路径，混用会导致 405/404 错误。
+
+---
 
 ## 限制与注意事项
 
-- **本地资源不可达**：云端 MCP 无法访问用户本地文件、硬件或本地数据库；此类服务应在本地部署。
-- **无固定出口 IP**：自定义 MCP 托管于函数计算 FC，访问云数据库等远程资源需配置 IP 白名单或打通 VPC。
-- **仓库限制**：私有 npm 仓库暂不支持，需发布到公共 npm/PyPI，或改用远程连接方式。Java 服务需自行部署到 FC 后以 http 接入。
-- **版本不自动跟随**：npx/uvx 部署的上游服务更新后，需手动重新部署。
-- **可用性不保证**：第三方 MCP 服务商可能修改或下线服务，平台仅提供获取渠道。
-- **安全**：务必核实自定义 MCP 的来源与源代码，防范钓鱼攻击。
-- **调用不触发**：若模型正常对话但未调用 MCP/Skill，请在提示词中明确工具名称与能力，或完善 Skill 的 `description`。
+| 约束项 | 说明 |
+|--------|------|
+| 智能体 MCP 数量上限 | 单个智能体最多添加 5 个 MCP 服务 |
+| 联网搜索限流 | 15 QPS，主账号与 RAM 子账号共享 |
+| 联网搜索免费额度 | 2000 次，超出后 29 元/千次 |
+| 自定义 Skill 包大小 | ≤ 10 MB |
+| 自定义 MCP 可见性 | 仅限当前阿里云主账号及授权 RAM 用户 |
+| 自定义 Skill 可见性 | 仅当前账号当前业务空间内可见，不支持跨账号共享 |
+| 本地资源访问 | 云部署 MCP 无法访问用户本地文件/硬件/数据库 |
+| 私有 npm 仓库 | 不支持，需发布到公共 npm 或改用 SSE 连接 |
+| 版本更新 | npx/uvx 部署的 MCP 服务不会自动更新，需手动重新部署 |
+| Skill 管理计费 | 上传/存储不收费，调用时按会话运行时费 + 模型调用费 + 工具调用费计费 |
 
-常见错误码（`11200044`~`11200060`）覆盖连接拒绝、超时、鉴权失败、限流、协议不匹配等场景，排查方案见 [MCP 常见问题](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-faq.md)。其中 `MCP_PROTOCOL_ERROR`、`MCP_SERVER_HTTP_METHOD_NOT_ALLOWED`、`MCP_SERVER_HTTP_NOT_FOUND` 多由 `type` 与端点路径不匹配引起，需确认 `sse → GET /sse`、`streamableHttp → POST /mcp`。
+> **注意**：自定义 MCP 服务部署后，仅支持修改服务名称和描述。如需变更部署方式、地域、安装方式或配置代码，必须先停止当前部署再重新部署。
 
 ## 来源文档
 
@@ -134,8 +129,8 @@ description: "描述触发条件、支持的输入类型与操作、触发关键
 - [模型上下文协议（MCP）](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-introduction.md) · [官网](https://help.aliyun.com/zh/model-studio/mcp-introduction)
 - [官方 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/official-and-third-party-mcp.md) · [官网](https://help.aliyun.com/zh/model-studio/official-and-third-party-mcp)
 - [自定义 MCP 服务](../../raw/application-user-guide/agent-store/model-context-protocol/custom-mcp.md) · [官网](https://help.aliyun.com/zh/model-studio/custom-mcp)
-- [外部调用](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-external-calls.md) · [官网](https://help.aliyun.com/zh/model-studio/mcp-external-calls)
 - [MCP 常见问题](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-faq.md) · [官网](https://help.aliyun.com/zh/model-studio/mcp-faq)
+- [外部调用](../../raw/application-user-guide/agent-store/model-context-protocol/mcp-external-calls.md) · [官网](https://help.aliyun.com/zh/model-studio/mcp-external-calls)
 - [Skill](../../raw/application-user-guide/agent-store/skill.md) · [官网](https://help.aliyun.com/zh/model-studio/skill)
 - [Skill](../../raw/application-user-guide/agent-store/skill/introduction-to-skill.md) · [官网](https://help.aliyun.com/zh/model-studio/introduction-to-skill)
 

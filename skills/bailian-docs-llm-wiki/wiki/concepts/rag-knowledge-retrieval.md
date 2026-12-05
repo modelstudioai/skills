@@ -1,140 +1,124 @@
-# RAG 与知识检索增强
+# RAG 知识检索增强
 
-RAG（Retrieval-Augmented Generation，检索增强生成）是百炼平台为模型推理补充私域知识的核心能力：先将文档解析、切分并向量化存入知识库，在用户提问时语义召回相关切片并注入上下文，由大模型基于召回内容生成回答。在百炼的 Agent 服务分层中，它属于「上下文」层的 Knowledge 模块（文档中已标注为「原 RAG」），与 Memory、Connector、ParseX 并列，按需挂载、独立计费。
+RAG（Retrieval-Augmented Generation，检索增强生成）是百炼平台将私有文档转化为可检索知识库、并在模型推理时按语义召回相关片段注入上下文的能力，用于让大模型基于企业自有资料作答而非仅依赖参数化知识。在百炼中该能力现称 **Knowledge（原 RAG）**，是 Agent 上下文四大模块之一，旧代码与旧文档中的 "RAG" 命名仍在使用。
 
-## 核心链路
+## 能力定位
 
-```
-文档上传 → ParseX/内置解析 → 文本切分 → Embedding 向量化 → 向量存储
-                                                              ↓
-用户 query → 多知识库并行检索 → Rerank 精排 → topN 切片 → 注入 Prompt → LLM 生成
-```
+RAG 解决的是"查什么"的问题，与其他上下文模块职责互补：
 
-- **多知识库并行检索**：按各知识库的用户配置独立检索，再根据得分统一选取 topN 结果。
-- **适用场景**：问答系统、对话系统、文本摘要、知识图谱构建与推理、客户服务、智能搜索与推荐。
+| 模块 | 职责 | 数据特性 |
+|------|------|----------|
+| Knowledge（原 RAG） | 静态知识语义召回 | 快照式，源文件更新需重新入库 |
+| Memory | 跨会话用户偏好与长期记忆 | 动态累积 |
+| Connector | 运行时对接外部 API / 数据源 | 实时 |
+| ParseX | 非结构化文件解析与字段抽取 | 入库前置环节 |
 
-## 在百炼平台的使用场景
+典型链路为：**ParseX 解析 → 切片 → Embedding 向量化 → 向量库存储 → 检索召回 → Rerank 精排 → 注入 prompt → 模型生成**。实时性要求高的场景应改用 Connector，不要指望知识库自动同步源文件。
 
-### 1. Agent 应用挂载知识库（零代码）
+需要注意作用层级：上下文能力作用于**智能体应用（Agent）**层。直接调用裸模型 API 时，平台不会自动注入检索结果，需自行完成召回并拼装 prompt。
 
-在控制台创建智能体应用后挂载知识库，平台在推理时自动注入召回内容。**新旧版路径不同，不要混用**：
+## 平台内的使用场景
 
-| 应用版本 | 挂载路径 |
-|---|---|
-| 新版智能体（Agent 2.0） | 创建知识库 → 创建并发布**知识检索服务** → 应用内关联检索服务 |
-| 旧版智能体 | 数据连接上传文件 → 创建标准版知识库 → 应用内直接添加知识库并设为「必定调用」 |
+### 1. 控制台配置（零代码）
 
-Managed Agent / Flow Agent 均可挂载；工作流应用中「知识库」节点按实际执行路径计费。
+在智能体应用中挂载知识库即可生效。新版智能体（Agent 2.0）需先创建**知识检索服务**并发布，再在应用的「知识库 → 检索策略」中关联；旧版入口（`bailian-legacy.console.aliyun.com`）则直接在应用中打开知识库开关添加知识库。两套路径不可混用。
 
-### 2. Knowledge API（原 RAG API）编程接入
+可配置项包括文件处理方式（全文引用 / 切片检索 / 自定义处理）、知识调用方式（如「必定调用」）、单文档相似度阈值与权重。网站助手、企业微信、微信公众号、钉钉机器人等渠道方案均复用这一结构：百炼应用挂载知识库 + AppFlow 连接流 + 渠道侧配置。
 
-通过 DashScope 网关的 HTTP REST 接口管理全生命周期，Base URL 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`，鉴权用 `Authorization: Bearer <API-Key>`。
+### 2. Knowledge API（原 RAG API）
+
+通过 DashScope 网关的 HTTP REST 接口编程管理，Base URL 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`，鉴权用 `Authorization: Bearer <API-Key>`。
 
 | 接口组 | 路径前缀 | 用途 |
-|---|---|---|
-| 知识库管理 | `/api/v1/indices/` | 建库、文档/切片 CRUD、检索 |
-| 数据导入 | `/api/v1/connector/dash/` | 类目、上传租约、文件注册 |
-| 知识问答 | `/api/v2/apps/knowledge/` | SSE 流式问答 |
-| Agent 管理 | `/api/v1/indices/rag/app/` | 检索/问答服务实例的创建与发布 |
+|--------|----------|------|
+| 知识库管理 | `/api/v1/indices/` | 知识库 CRUD、文档/切片管理、检索 |
+| 数据导入 | `/api/v1/connector/dash/` | 类目、文件上传、数据集 |
+| 知识问答 | `/api/v2/apps/knowledge/` | 知识问答（SSE 流式） |
+| Agent 管理 | `/api/v1/indices/rag/app/` | Agent 生命周期 |
 
-关键接口：
+创建并导入一步完成：`POST /rag/index/create_v2`，返回 `data.pipelineId`（知识库 ID）与 `data.ingestionId`（任务 ID）。支持非结构化（document / image / multimedia）与结构化（table）类型。
 
-- `POST /api/v1/indices/rag/index/create_v2`：一步建库 + 导入，返回 `pipelineId`（知识库 ID）与 `ingestionId`（任务 ID）。
-- `POST /api/v1/indices/knowledge/search`：跨库联合语义检索，需传 `agent_id` + `query`/`images`。
-- `POST /api/v2/apps/knowledge/chat`：知识问答，依次返回规划、工具调用、生成三阶段。
+文件上传为三步流程：`applyFileUploadLease` 申请租约 → PUT 上传到 OSS 预签名 URL → `addFile` 注册到数据中心。
 
-> **注意**：`search` 与 `chat` 都要求先在控制台（或 Agent 管理 API）创建并发布服务拿到 `agent_id`。Agent 生命周期为 `create`(draft/beta) → `update` → `deploy` → `delete`；`agent_config` 只能改 beta 草稿，已发布版本需重新 update + deploy。场景分 `chat` 与 `search`，配置字段不同。
+### 3. 阿里云 OpenAPI（bailian 2023-12-29）
 
-> **注意**：Knowledge API 与阿里云 OpenAPI（`bailian/2023-12-29`）是两套独立体系，凭证与签名方式不同。后者采用 ROA 签名，提供 `AddCategory`、`ApplyFileUploadLease`、`AddFile`、`DeleteIndexDocument` 等接口，推荐用官方 SDK。
+与 Knowledge API 是**两套独立体系**，鉴权与协议不同：使用 AccessKey + ROA 签名，接入点为 `bailian.cn-beijing.aliyuncs.com`（北京）或 `bailian.ap-southeast-1.aliyuncs.com`（新加坡），推荐用官方 SDK 而非自行实现签名。RAM 用户需授予 `AliyunBailianDataFullAccess`（只读接口可用 `AliyunBailianDataReadOnlyAccess`）并加入目标业务空间。所有路径含 `WorkspaceId`，当前无枚举业务空间的 API，需在控制台获取。
 
-### 3. 框架集成
+### 4. 框架集成
 
-| 框架 | 组件 | 作用 |
-|---|---|---|
-| LlamaIndex (Python 3.9–3.12) | `DashScopeParse` | 云端文档智能解析 |
-| | `DashScopeJsonNodeParser` | 解析结果切分 |
-| | `DashScopeEmbedding` | 文本向量化 |
-| | `DashScopeCloudIndex` / `DashScopeCloudRetriever` | 云端知识库构建与检索 |
-| | `DashScopeRerank` | 召回结果重排 |
-| Spring AI Alibaba (JDK 17+) | 知识库检索组件 | Java 侧接入百炼知识库 |
+**LlamaIndex（Python ≥3.9, ≤3.12）**——托管知识库路线：
 
-使用云端知识库组件需额外配置 `DASHSCOPE_WORKSPACE_ID`。
+```bash
+pip install llama-index-core llama-index-llms-dashscope llama-index-indices-managed-dashscope
+```
 
-### 4. 本地自建 RAG
+配合 `DashScopeParse` 在线解析、`DashScopeCloudIndex` / `DashScopeCloudRetriever` 完成云端建库与检索重排；通过 `DASHSCOPE_WORKSPACE_ID` 指定业务空间（默认空间留空），使用前需在控制台开通知识库服务。
 
-Python + Gradio + 通义千问 API 的轻量方案：生成模型可选 `qwen-max` / `qwen-plus` / `qwen3.5-flash`；Embedding 可调百炼 API，也可换本地 ModelScope 模型（如 `iic/nlp_gte_sentence-embedding_chinese-large`）；非结构化数据默认使用 LlamaIndex 切分策略，可自定义 `prompt_template`。
+本地路线则用 `DashScopeEmbedding` + `VectorStoreIndex.from_documents()` 自建索引，检索在本地、生成调用千问 API，常配 Gradio 做界面。
 
-### 5. 渠道落地
+**Spring AI Alibaba（JDK ≥17）**——Java 侧提供百炼应用调用、知识库检索与 RAG 问答封装。
 
-网站悬浮助手、微信公众号、企业微信、钉钉机器人均遵循「创建并发布应用 → AppFlow 连接流接入渠道 → 挂载知识库补齐私域知识」的模式。钉钉场景可导入 AI 卡片模板展示引用文档来源。
+### 5. 向量与排序模型
 
-## 关键参数与配置
+RAG 链路的召回质量取决于 Embedding 与 Rerank 选型：
 
-### 建库参数（`create_v2`）
+- **文本向量**：qwen3.7-text-embedding（可选 2560/2048/1536/**1024**/768/512/256 维，单行 128K token）、text-embedding-v4/v3（最高 1024 起，v4 支持 2048）、v1/v2（固定 1536）。大批量离线向量化用 `text-embedding-async-v2`（单次 10 万行）。
+- **多模态向量**：文本/图片/视频映射到同一语义空间，支撑跨模态检索。
+- **Rerank**：对召回候选按 query 相关性二次精排，是提升准确率的关键环节。
 
-| 参数 | 说明 |
-|---|---|
-| `name` | 知识库名称 |
-| `structureType` | `unstructured` / `structured` |
-| `sinkType` | 向量存储类型（如 ADB-PG，便于多应用集中管理向量数据） |
-| `sourceType` | 导入模式 |
-| `embeddingModelName` | 嵌入模型 |
-| `docIds` | 待导入文件 ID 列表 |
+## 关键参数
 
-更新接口可修改名称、描述、**重排序阈值**及 Wiki 配置。
-
-### 检索与生成参数
+### 检索侧
 
 | 参数 | 说明 |
-|---|---|
-| 召回片段数（topN） | 多库检索后按得分截取的数量 |
-| 相似度阈值 | 设为 `0` 时不做剔除 |
-| 重排序阈值 | 知识库级配置，控制 Rerank 后的过滤强度 |
-| 温度 / 最大回复长度 | 生成侧参数 |
-| 携带上下文轮数 | 设为 `1` 表示不参考历史对话 |
-| `stream` / `incremental_output` | 流式与增量输出；知识问答接口 `stream` 必须为 `true` |
+|------|------|
+| 知识库 ID | 绑定目标知识库（API 中为 `pipelineId`） |
+| 召回条数 top-k | 越大参考信息越多，噪声与 token 成本同步上升 |
+| 相似度阈值 | 剔除低于阈值的片段，`0` 表示不剔除 |
+| 是否开启重排 | 启用 Rerank 及重排序阈值 |
+| 知识调用方式 | 如「必定调用」，控制是否强制走检索 |
 
-### 向量与排序模型选型
+建议在应用配置中**显式固定 top-k 与阈值**，避免默认值变更导致召回结果漂移；上线前用固定问题集回归召回质量并记录参数版本。
 
-| 类别 | 代表模型 | 要点 |
-|---|---|---|
-| 文本向量（同步） | `qwen3.7-text-embedding`、`text-embedding-v4/v3` | 支持自定义 `dimensions`（默认 1024）；v2/v1 固定 1536 维 |
-| 文本向量（批处理） | `text-embedding-async-v2/v1` | 固定 1536 维；需 `X-DashScope-Async: enable`；结果仅保留 24 小时 |
-| 多模态向量 | `qwen3-vl-embedding`、`multimodal-embedding-v1` | 图文视频统一语义空间 |
-| Rerank | `qwen3-rerank`、`gte-rerank-v2`、`qwen3-vl-rerank` | 对召回候选二次精排 |
+### 建库侧
 
-非对称检索任务建议区分 `parameters.text_type` 的 `query` 与 `document`；聚类等对称任务用默认值。
+`structureType`（结构化类型）、`sinkType`（向量存储）、`sourceType`（导入模式）、`embeddingModelName`（嵌入模型）。切片内容长度限制 10–6000 字符，删除切片单次最多 10 个；新增切片支持 document/table/image，不支持 multimedia。
 
-> **注意**：同一 Embedding 模型在不同地域规格不一致（如 text-embedding-v3 北京支持 64~1024 维，新加坡仅 1024/768/512），跨地域迁移前核对目标地域模型表。
+### 解析侧
 
-## 数据导入流程
+`DashScopeParse` 智能解析仅覆盖 `.doc/.docx/.pdf`，其余格式原样上传不解析；单文件 ≤100 MB 且 ≤1000 页，一次最多 200 个文件。关键参数 `result_type`（默认 `ResultType.DASHSCOPE_DOCMIND`）、`num_workers`（默认 4）。
 
-三步上传：
+### 生成侧
 
-1. `applyFileUploadLease` → 获取 OSS 预签名 URL 和 `leaseId`
-2. `PUT` 文件二进制到该 URL
-3. `addFile` → 用 `leaseId` 注册到数据中心
+模型选择（qwen-max 效果优先 / qwen-plus 均衡 / flash 系列速度成本优先）、温度、最大回复长度、携带上下文轮数（设为 1 即不参考历史）。
 
-也支持从已授权 OSS Bucket 批量导入（`addFilesFromAuthorizedOss`），需预先创建 `AliyunServiceRoleForBailian` 服务关联角色，Bucket 须同主账号、非归档存储类型。
+## 计费要点
 
-## 限制与常见坑
+知识库自 **2026-01-04** 起正式计费，总费用 = **规格费用 + 模型调用费用**：
 
-- **切片长度** 10–6000 字符；新增切片要求目标文档状态为 `FINISH`；批量删除切片单次最多 10 个。
-- **文档配额**：单业务空间上限 10 万文档，超出需提工单扩容。
-- **文件格式**：pdf / doc / docx；PDF 后缀必须小写，否则报错 `140010`；上传接口 `MD5` 为必填。
-- **
+| 规格 | 最高并发 | 存储上限 | 单价 |
+|------|----------|----------|------|
+| 标准版 | 1 QPS（固定） | ≤100 GB | 0.03 元/知识库/小时 |
+| 旗舰版 | 50–10,000 QPS（1–200 RCU） | ≤9,999 GB | 0.2 元/RCU/小时 |
+
+1 RCU ≈ 50 QPS。规格费按运行时长小时出账，与实际调用量无关——闲置知识库同样产生费用。此外，召回片段占用输入 token，top-k 越大模型调用成本越高，需在效果与开销间权衡。
+
+## 常见坑
+
+- **参数命名不一致**：Knowledge API 中查询文件详情用 camelCase（`indexId`、`pageNumber`），删除文档用 snake_case（`index_id`、`doc_ids`）；创建接口传 `docIds` 但报错信息显示 `file_ids`；更新知识库用 `id`、删除用 `index_id`；上传相关接口类目参数为 `category`，而 `listFile` / `addFilesFromAuthorizedOss` 用 `categoryId`。混用会直接校验失败，务必逐接口对照文档。
+- **向量维度跨地域差异**：`dimensions` 取值随模型和地域变化（256
 
 ## 关联主题页
 
 - [rag api](../api/rag-api.md)
 - [agent context](../guides/agent-context.md)
-- [application component api reference](../api/application-component-api-reference.md)
-- [frameworks](../api/frameworks.md)
 - [vector and sort](../api/vector-and-sort.md)
+- [frameworks](../api/frameworks.md)
 - [application use cases](../guides/application-use-cases.md)
 - [use cases](../guides/use-cases.md)
+- [application component api reference](../api/application-component-api-reference.md)
 - [get started with agents](../guides/get-started-with-agents.md)
 - [agent billing](../guides/agent-billing.md)
-- [application support](../guides/application-support.md)
+
 
 

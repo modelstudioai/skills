@@ -52,6 +52,7 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Qwen3-ASR-Flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/non-realtime-speech-recognition-user-guide",
+      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {

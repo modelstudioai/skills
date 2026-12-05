@@ -1771,6 +1771,10 @@ A：{"info":{"name":"王五","age":"40岁","email":"wangwu@example.com"}}"""))).
 >
 > 多模态输入（图像、视频、音频等）不支持 `json_schema`，会自动降级为 `json_object`，schema 约束不生效。
 
+**不支持 JSON Schema 的模型会自动回退为 `json_object` 吗？**
+
+对不支持 JSON Schema 的纯文本模型设置 `response_format.type=json_schema` 和 `json_schema.strict=true` 时，即使接口返回 HTTP 200 和合法 JSON，输出也不受指定 Schema 约束，表现与 `json_object` 一致。
+
 <a id="fig-code-group"></a>
 
 <a id="fig-code-group-格式-tab"></a>

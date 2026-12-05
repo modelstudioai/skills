@@ -77,6 +77,31 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Qwen-Image-3.0",
       "category": "Visual",
+      "predictConfig": [
+        {
+          "name": "negative_prompt",
+          "key": "negativePrompt",
+          "tip": "通过指定用户不想看到的内容来优化模型输出，使模型产生更有针对性和理想的结果。"
+        },
+        {
+          "name": "size",
+          "key": "size",
+          "default": "auto",
+          "tip": "输出分辨率"
+        },
+        {
+          "name": "n",
+          "key": "n",
+          "default": 1,
+          "tip": "本次请求生成的图片数量"
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": true,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -163,6 +188,31 @@
       "name": "Qwen-Image-3.0-Pro",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-image-generation-and-editing-api-reference",
       "category": "Visual",
+      "predictConfig": [
+        {
+          "name": "negative_prompt",
+          "key": "negativePrompt",
+          "tip": "通过指定用户不想看到的内容来优化模型输出，使模型产生更有针对性和理想的结果。"
+        },
+        {
+          "name": "size",
+          "key": "size",
+          "default": "auto",
+          "tip": "输出分辨率"
+        },
+        {
+          "name": "n",
+          "key": "n",
+          "default": 1,
+          "tip": "本次请求生成的图片数量"
+        },
+        {
+          "name": "智能改写",
+          "key": "prompt_extend",
+          "default": true,
+          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
+        }
+      ],
       "samples": {
         "dashscope": {
           "default": {
