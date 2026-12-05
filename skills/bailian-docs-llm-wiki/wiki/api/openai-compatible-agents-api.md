@@ -1,84 +1,79 @@
 # openai compatible agents api
 
-百炼平台的 OpenAI 兼容 Agents API 提供了一套与 OpenAI Agents SDK 协议兼容的接口，支持创建可复用的 Agent、管理多轮会话（Session）、托管执行环境以及密钥保险库（Vault）等资源。开发者可以直接使用 OpenAI Python SDK 或标准 HTTP 请求接入，通过 SSE 流式接收 Agent 执行结果。当前服务部署在 `cn-beijing` 地域，通过工作空间专属域名访问。
+百炼平台提供的 OpenAI 兼容 Agents API，允许开发者使用标准 OpenAI SDK 创建和管理 Agent、Session，并通过 SSE 流式接收执行结果。该 API 通过工作空间专属域名访问，支持 Agent 生命周期管理、多轮会话、托管环境、文件操作和密钥保险库等能力。当前服务地域为 `cn-beijing`。
 
-## 支持的资源与功能
+## 支持的资源与接口
 
-根据 [概览](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-overview.md)，Agents API 覆盖以下核心资源：
+根据 [概览](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-overview.md)，API 覆盖以下核心资源：
 
 | 资源 | 主要端点 | 用途 |
 |------|---------|------|
-| **Agent** | `POST /agents`、`GET /agents/{agent_id}` | 创建和管理可复用 Agent，指定模型、指令和工具 |
-| **Session** | `POST /agents/sessions`、`GET /agents/sessions/{session_id}` | 创建会话并提交输入，支持多轮对话 |
-| **Event** | `POST /agents/sessions/{session_id}/events`、`GET .../events` | 提交消息/工具结果，订阅实时 SSE 事件流 |
+| **Agent** | `POST /agents`、`GET /agents/{agent_id}`、`DELETE /agents/{agent_id}` | 创建、查询、更新、删除可复用 Agent |
+| **Session** | `POST /agents/sessions`、`GET /agents/sessions/{session_id}` | 创建会话并提交输入，管理会话生命周期 |
+| **Event** | `POST /agents/sessions/{session_id}/events`、`GET .../events`（SSE） | 提交消息/工具结果，订阅实时事件流 |
 | **History** | `GET .../turns`、`GET .../items`、`GET .../subagents` | 查询 Turn、Item 和子 Agent 历史 |
-| **Environment** | `POST /agents/environments`、模板 CRUD | 创建托管沙箱环境，提供 Shell、文件读写等内置工具 |
+| **Environment** | `POST /agents/environments`、模板 CRUD | 创建托管沙箱环境及环境模板 |
 | **File** | `POST /agents/file`、`POST .../environments/{id}/files` | 上传源文件并写入环境 |
-| **Artifact** | `GET .../artifacts`、`GET .../artifacts/{id}/content` | 查询和下载 Agent 产物 |
-| **Vault** | `POST /vaults`、`POST /vaults/{vault_id}/credentials` | 管理密钥和凭据 |
+| **Artifact** | `GET .../artifacts`、`GET .../artifacts/{id}/content` | 查询和下载会话产物 |
+| **Vault** | `POST /vaults`、`POST /vaults/{id}/credentials` | 创建密钥保险库和凭据 |
 
-> **注意**：上表为常用接口示例，完整接口清单请参考 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md) 索引页及左侧导航。
+完整接口清单见 [Agents API](../../raw/application-api-reference/openai-compatible-agents-api.md) 索引页。
 
-## 关键参数
+## 认证与 Endpoint
 
-### Endpoint 与认证
+### Endpoint 格式
 
-所有请求的 Base URL 格式为：
-
-```
+```text
 https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
 ```
 
-将 `{workspace_id}` 替换为实际工作空间 ID（形如 `ws_xxxxxxxxxxxx`）。每个请求必须携带以下 Header：
+将 `{workspace_id}` 替换为实际工作空间 ID（形如 `ws_xxxxxxxxxxxx`）。API Key 必须属于目标工作空间。
 
-```
+### 认证方式
+
+每个请求通过 HTTP Header 携带 API Key：
+
+```bash
 Authorization: Bearer $DASHSCOPE_API_KEY
 ```
 
-可选发送 `OpenAI-Beta: agents=v1` 以兼容 OpenAI Agents 客户端，但服务端不依赖该 Header 选择默认行为。详细鉴权与权限配置见 [认证](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-authentication.md)。
+可选发送 `OpenAI-Beta: agents=v1` 以兼容 OpenAI Agents 客户端，但服务端不依赖该 Header 选择默认行为。详细鉴权流程见 [认证](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-authentication.md)。
 
-### Agent 创建参数
+### 权限说明
 
-| 参数 | 说明 |
-|------|------|
-| `model` | **必填**。当前工作空间可用的模型标识，例如 `qwen3.8-max` |
-| `name` | Agent 名称 |
-| `instructions` | 系统指令，控制 Agent 行为 |
+- **主账号**：可直接调用全部接口。
+- **RAM 子账号**：需获得相应权限授权。
+- API Key 只能访问其归属工作空间下的资源。
 
-### Session 创建参数
+## 关键参数
 
-| 参数 | 说明 |
-|------|------|
-| `agent_id` | **必填**。关联的 Agent ID |
-| `environment` | 执行环境配置。`{"type": "none"}` 表示无沙箱；需要文件/命令能力时创建托管环境 |
-| `input` | 首轮用户输入 |
-| `stream` | 设为 `true` 时在创建响应中直接返回首轮 SSE 流 |
+### 创建 Agent
 
-### SSE 事件类型
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `model` | string | 是 | 模型标识，如 `qwen3.8-max` |
+| `name` | string | 否 | Agent 名称 |
+| `instructions` | string | 否 | 系统指令 |
 
-流式响应中的关键事件：
+### 创建 Session
 
-- `agent.session.created` — Session 已创建，包含 `session.id`
-- `agent.session.turn.output_text.delta` — 增量文本输出，通过 `event.delta` 获取
-- `agent.session.idle` — 本轮执行结束，Session 回到空闲状态
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `agent_id` | string | 是 | 已创建的 Agent ID |
+| `environment` | object | 是 | 环境配置，`{"type": "none"}` 表示无沙箱 |
+| `input` | string | 是 | 首轮用户输入 |
+| `stream` | boolean | 否 | 设为 `true` 时响应直接返回 SSE 流 |
 
-HTTP 201 仅表示 Session 和首轮输入已受理，**不代表执行完成**。应以 `agent.session.idle` 或 Turn 终态判断本轮结束。
+> **注意**：`environment.type=none` 不提供 Shell、文件读写等内置工具。需要这些能力时，须先通过 Environment API 创建托管环境。
 
 ## 使用方式
 
-### 环境准备
+### SDK 安装与初始化
 
 ```bash
 pip install openai requests
 export DASHSCOPE_API_KEY="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-export BASE_URL="https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
 ```
-
-要求 Python 3.9 及以上版本。
-
-### OpenAI SDK 调用流程
-
-完整的调用流程包括创建 Agent → 创建 Session 并流式接收 → 查询历史 → 继续会话 → 清理资源，详见 [快速开始](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-quickstart.md)。核心代码示例：
 
 ```python
 import os
@@ -86,21 +81,31 @@ from openai import OpenAI
 
 client = OpenAI(
     api_key=os.environ["DASHSCOPE_API_KEY"],
-    base_url=os.environ["BASE_URL"],
+    base_url="https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
 )
+```
 
-# 1. 创建 Agent
+### 典型调用流程
+
+参考 [快速开始](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-quickstart.md)：
+
+**1. 创建 Agent**
+
+```python
 agent = client.beta.agents.create(
     model="qwen3.8-max",
     name="my-agent",
     instructions="回答简洁，只输出必要信息。",
 )
+```
 
-# 2. 创建 Session 并流式接收
+**2. 创建 Session 并流式接收结果**
+
+```python
 stream = client.beta.agents.sessions.create(
     agent_id=agent.id,
     environment={"type": "none"},
-    input="你好",
+    input="用一句话介绍你自己。",
     stream=True,
 )
 for event in stream:
@@ -108,21 +113,33 @@ for event in stream:
         print(event.delta, end="", flush=True)
     elif event.type == "agent.session.idle":
         break
+```
 
-# 3. 继续会话（需确认 Session 已回到 idle）
-with client.beta.agents.sessions.stream(session_id, input="继续") as stream:
+HTTP 201 仅表示 Session 和首轮输入已受理，**不代表执行完成**。以 `agent.session.idle` 事件或 Turn 终态判断本轮结束。
+
+**3. 继续会话**
+
+```python
+with client.beta.agents.sessions.stream(session_id, input="再补充一句。") as stream:
     for event in stream:
         if event.type == "agent.session.turn.output_text.delta":
             print(event.delta, end="", flush=True)
         elif event.type == "agent.session.idle":
             break
+```
 
-# 4. 清理
+继续会话前须确认 Session 已回到 `idle` 状态。
+
+**4. 清理资源**
+
+```python
 client.beta.agents.sessions.delete(session_id)
 client.beta.agents.delete(agent.id)
 ```
 
-### curl 调用
+删除 Session 会停止执行并清理历史；删除 Agent 只影响后续新建 Session，不影响已有 Session 快照。
+
+### curl 示例
 
 ```bash
 curl -N -sS -X POST "$BASE_URL/agents/sessions" \
@@ -140,30 +157,40 @@ curl -N -sS -X POST "$BASE_URL/agents/sessions" \
 
 ## 错误处理
 
-业务错误返回统一的 JSON 结构，包含 `error.type`、`error.code`、`error.message` 和 `error.param` 四个字段。常见状态码及处理方式：
+根据 [错误码](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-errors.md)，业务错误统一返回以下结构：
 
-| HTTP 状态码 | 含义 | 处理方式 |
-|------------|------|---------|
-| `400` | 请求参数错误 | 按 `error.param` 修正参数 |
+```json
+{
+  "error": {
+    "type": "invalid_request_error",
+    "code": "invalid_request_error",
+    "message": "...",
+    "param": "model"
+  }
+}
+```
+
+常见状态码与处理方式：
+
+| HTTP 状态码 | 含义 | 建议 |
+|------------|------|------|
+| `400` | 参数错误 | 按 `param` 字段修正请求 |
 | `401` | API Key 无效 | 检查 Authorization Header |
 | `403` | 权限不足 | 确认工作空间和账号权限 |
 | `404` | 资源不存在 | 确认资源 ID 和工作空间 |
-| `409` | 冲突 | 确认资源状态，幂等重试 |
+| `409` | 冲突 | 重新获取资源状态后决定重试 |
 | `429` | 限流 | 指数退避重试 |
-| `500/502/503` | 服务端错误 | 指数退避重试，持续失败提交工单 |
+| `500/502/503` | 服务端错误 | 指数退避重试，持续失败提交工单附 `x-request-id` |
 
-响应头中的 `x-request-id` 用于问题排查，务必保留。网关层错误（鉴权、路由、限流）的响应结构可能与业务错误不同，排查时需同时检查 HTTP 状态码、响应头和响应正文。
+## 限制与注意事项
 
-## 限制和注意事项
-
-- **地域限制**：当前仅支持 `cn-beijing` 地域，通过工作空间专属域名访问。
-- **API Key 作用域**：API Key 只能访问其归属工作空间下的资源，具有账号级权限，切勿公开分享或提交到代码仓库。
-- **RAM 子账号**：需获得相应权限授权后才能调用，主账号可直接调用全部接口。
-- **环境类型**：`environment.type=none` 不提供沙箱、Shell 和文件读写能力；需要这些能力时必须创建托管环境。
-- **会话并发**：继续会话前必须确认 Session 已回到 `idle` 状态。运行中发送的消息通常引导当前 Turn，但如果 Turn 在消费输入前结束，消息可能转入新 Turn，客户端应以实际事件和 Turn ID 跟踪归属。
-- **SSE 断线**：SSE 中断后应重新获取 Session、Turns 和 Items 状态，不依赖断线重放机制。
-- **资源删除**：删除 Session 会停止执行并清理公开历史；删除 Agent 只影响后续新建 Session，不影响已有 Session 的快照。
-- **错误字段顺序**：error 对象的 JSON 字段顺序不固定，读取时按字段名取值，不要依赖顺序。
+1. **地域限制**：当前仅支持 `cn-beijing`，Endpoint 中的地域不可替换。
+2. **工作空间隔离**：API Key 只能访问归属工作空间的资源，跨空间调用会返回 403/404。
+3. **SSE 断线不重放**：SSE 中断后需重新查询 Session、Turns 和 Items 获取状态，不能依赖断线重放。
+4. **网关错误格式差异**：鉴权、路由、限流等错误可能由网关直接返回，结构与业务错误不同，排查时需同时检查 HTTP 状态码、`x-request-id` 和响应正文。
+5. **幂等性**：写请求重试前先确认幂等键或资源状态，避免重复创建。
+6. **Python 版本**：SDK 要求 Python 3.9 及以上。
+7. **API Key 安全**：API Key 具有账号级权限，不要提交到代码仓库或公开渠道。
 
 ## 来源文档
 

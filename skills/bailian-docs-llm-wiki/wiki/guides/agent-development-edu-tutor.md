@@ -1,93 +1,39 @@
 # agent development edu tutor
 
-通义拍照解题辅导（EduTutor）是百炼平台提供的官方教育类应用，基于通义大模型的多模态识别与推理能力，对用户上传的试卷或题目图片进行切题识别和结构化解析，并输出考点分析、解题思路和详细解答过程。该应用当前处于公测阶段，提供免费 API 调用，适用于学生自学、家长辅导等教育场景的集成开发。
+通义拍照解题辅导（EduTutor）是百炼应用实践中的官方应用，基于通义大模型的多模态识别与推理能力，对上传的试卷/题目图片进行切题结构化识别，并输出考点分析、方法思路与分步解析。开发者可通过百炼控制台体验页面调试，或直接调用 `EduTutor/2025-07-07` 版本的 OpenAPI 集成到自有业务中。当前处于公测阶段，接口免费但有配额限制。
 
-## 核心功能
+## 功能概览
 
-### 试卷切题（CutQuestions）
+| 能力 | 对应 API | 说明 |
+| --- | --- | --- |
+| 试卷切题 | `CutQuestions` | 输入整页试卷/练习册图片，按题目维度自动切分，返回坐标框与结构化信息（题型、题干、选项、插图、答案、子题） |
+| 解题辅导 | `AnswerSSE` | 输入单题文本或图片，流式返回考点分析、方法点拨、详细解析与最终答案，支持多轮对话 |
 
-将练习册、试卷或教辅的整页图片按题目维度自动切分，返回每道题的坐标位置及结构化信息（题干、选项、插图、答案、子题等）。支持扫描版和实拍场景，兼容 jpg/png/bmp/heic 等图片格式。详见 [CutQuestions - 试卷切题](../../raw/_short/api-edututor-2025-07-07-cutquestions-d43f2005056ec8d2.md)。
+- **图片格式**：支持扫描版与实拍场景，涵盖 jpg/png/bmp/heic 等格式（详见 [通义拍照解题辅导产品介绍](../../raw/application-user-guide/agent-development/application-gallery/edu-tutor/brief-introduction-of-edu-tutor.md)）。
+- **题型覆盖**：K12 各学科、大学教育、成人考试等；结构化题型枚举为选择题/填空题/判断题/问答题/作文题/其他。
+- **典型链路**：先调 `CutQuestions` 拿到子题临时图片链接（`sub_images` / `merged_image`），再把链接作为 `image` 内容传给 `AnswerSSE` 逐题解答。
 
-### 解题辅导（AnswerSSE）
+> **注意**：产品介绍页写作 "jgp"，应为 jpg 的笔误；以实际支持的常见图片格式为准。
 
-针对单个题目（图片或文本），以流式方式输出详细解析，包括考点分析、方法点拨、分步解题过程和最终答案。覆盖 K12 各学科、大学教育及成人考试题型，支持多轮对话交互。详见 [AnswerSSE - 解题辅导](../../raw/_short/api-edututor-2025-07-07-answersse-fad2a3067ffbde23.md)。
-
-## API 接入
-
-### 服务信息
-
-| 项目 | 值 |
-|---|---|
-| 产品标识 | `EduTutor/2025-07-07` |
-| 签名风格 | ROA |
-| RAM Code | `edututor` |
-| 授权粒度 | 操作级 |
+## 接入准备
 
 ### 服务接入点
 
-| 地域 | 地域 ID | 公网地址 | VPC 地址 |
-|---|---|---|---|
-| 华东1（杭州） | cn-hangzhou | edututor.cn-hangzhou.aliyuncs.com | edututor-vpc.cn-hangzhou.aliyuncs.com |
+目前仅提供华东1（杭州）地域，参见 [服务接入点](../../raw/_short/api-edututor-2025-07-07-endpoint-0aa9ef2d228fd4a9.md)：
 
-目前仅支持杭州地域，详见 [服务接入点](../../raw/_short/api-edututor-2025-07-07-endpoint-0aa9ef2d228fd4a9.md)。
+| 地域 ID | 公网 Endpoint | VPC Endpoint |
+| --- | --- | --- |
+| cn-hangzhou | `edututor.cn-hangzhou.aliyuncs.com` | `edututor-vpc.cn-hangzhou.aliyuncs.com` |
 
-### SDK 与调试
+### 签名与 SDK
 
-推荐使用阿里云预置 SDK 调用，可在 [OpenAPI Explorer](https://api.aliyun.com/api-tools/sdk/EduTutor?version=2025-07-07) 下载对应语言 SDK 并在线调试接口。如需自签名对接，建议通过钉钉群（147535001692）联系技术支持获取指导。
+- OpenAPI 采用 **ROA 签名风格**，产品标识 `EduTutor/2025-07-07`。
+- 推荐使用官方多语言 SDK（可在阿里云 OpenAPI 门户下载），或在 OpenAPI Explorer 中在线调试并自动生成示例代码。
+- 自签名对接复杂度高（官方估计约 5 个工作日），建议通过服务钉钉群 **147535001692** 获取指导。详见 [API概览](../../raw/_short/api-edututor-2025-07-07-overview-1dd858f538505e0d.md)。
 
-## 关键参数
+### RAM 授权
 
-### CutQuestions 请求参数
-
-```
-POST /service/cutApi HTTP/1.1
-```
-
-| 参数 | 类型 | 必填 | 说明 |
-|---|---|---|---|
-| workspaceId | string | 是 | 百炼业务空间 ID |
-| body.image | string | 是 | 试卷/题目图片 URL |
-| body.parameters.struct | boolean | 是 | 是否返回结构化信息 |
-| body.parameters.extract_images | boolean | 是 | 是否返回子题临时 OSS 链接（7 天有效），便于后续直接传入 AnswerSSE |
-
-**返回结构要点：** `data` 字段为 JSON 字符串，需反序列化。核心结构为 `questions` 数组，每个元素包含：
-- `pos_list`：题目坐标框
-- `sub_images` / `merged_image`：子图及合并图的临时链接（7 天有效）
-- `info.type`：题目类型（选择题/填空题/判断题/问答题/作文题/其他）
-- `info.stem`：题干文本及坐标
-- `info.option`：选项信息
-- `info.answer`：答案信息
-- `info.subquestion`：子题（结构与 info 一致，递归嵌套）
-
-### AnswerSSE 请求参数
-
-```
-POST /service/answerSSE HTTP/1.1
-```
-
-| 参数 | 类型 | 必填 | 说明 |
-|---|---|---|---|
-| workspaceId | string | 是 | 百炼业务空间 ID |
-| body.messages | array\<object\> | 否 | 多轮对话内容，每条含 `role` 和 `content` |
-| body.messages[].role | string | 是 | 角色，如 `user` |
-| body.messages[].content | array\<object\> | 否 | 内容项，支持 `{"text": "..."}` 或 `{"image": "url"}` |
-| body.parameters.grade | integer | 否 | 年级编码：0=学前, 1-6=小学, 7-9=初中, 10-12=高中, 14-17=大学, 99=其他 |
-| body.parameters.stage | string | 否 | 学段 |
-| body.parameters.subject | string | 否 | 学科名称 |
-
-**返回结构要点：** 流式输出，`data` 字段需反序列化，核心为 `message.content[0].text`（Markdown 格式的解题内容）。通过 `finish_reason` 判断流式结束（值为 `stop`）。
-
-## 典型调用流程
-
-1. **开通服务**：登录百炼控制台 → 应用 → 应用实践 → 通义拍照解题辅导，开通服务。
-2. **准备凭证**：创建 RAM 用户并配置 AccessKey，授予 `edututor:CutQuestions` 和 `edututor:AnswerSSE` 权限（Resource 设为 `*`）。
-3. **切题**：调用 CutQuestions，传入整页试卷图片 URL，设置 `struct=true` 和 `extract_images=true`，获取各题目的结构化信息和子图链接。
-4. **解题**：将切题返回的 `merged_image` 链接作为 image 内容传入 AnswerSSE 的 messages，可指定 grade/subject 以获得更精准的解析。
-5. **多轮追问**：在 messages 中追加历史对话，继续调用 AnswerSSE 进行知识互动。
-
-## RAM 授权配置
-
-EduTutor 不支持资源级授权，策略中 Resource 必须设为 `"*"`。最小权限策略示例：
+RamCode 为 `edututor`，授权粒度为**操作级**，不支持资源级 ARN，`Resource` 必须写 `"*"`。可用 Action：
 
 ```json
 {
@@ -95,27 +41,87 @@ EduTutor 不支持资源级授权，策略中 Resource 必须设为 `"*"`。最�
   "Statement": [
     {
       "Effect": "Allow",
-      "Action": [
-        "edututor:CutQuestions",
-        "edututor:AnswerSSE"
-      ],
+      "Action": ["edututor:CutQuestions", "edututor:AnswerSSE"],
       "Resource": "*"
     }
   ]
 }
 ```
 
-详见 [授权信息](../../raw/_short/api-edututor-2025-07-07-ram-63cb19e612aed97b.md)。
+建议使用仅具备 API 访问权限的 RAM 用户 AccessKey，遵循最小权限原则，避免使用主账号 AK。完整策略结构见 [授权信息](../../raw/_short/api-edututor-2025-07-07-ram-63cb19e612aed97b.md)。
+
+## CutQuestions：试卷切题
+
+```http
+POST /service/cutApi HTTP/1.1
+```
+
+### 请求参数
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `workspaceId` | string | 是 | 百炼业务空间 ID，如 `llm-1ijrzuv3v0ivvls7` |
+| `body.image` | string | 是 | 试卷/题目图片 URL |
+| `body.parameters.struct` | boolean | 是 | 是否返回结构化信息 |
+| `body.parameters.extract_images` | boolean | 是 | 是否返回子题临时 OSS 链接（供后续答题直接使用） |
+
+### 返回结构要点
+
+外层为通用响应（`requestId`、`success`、`code`、`httpStatusCode`、`message`、`input_tokens`、`output_tokens`），算法结果在 `data` 字段中，**为 JSON 字符串，需二次反序列化**：
+
+- `questions[i].pos_list`：题目坐标框数组，每框 8 个数值（四点 x/y）。
+- `questions[i].sub_images` / `merged_image`：子图与合并整题图片链接，**有效期 7 天**。
+- `questions[i].info`：结构化信息，含 `type`、`stem`（对象，含 `text` 与 `pos_list`）、`option[]`、`figure[]`、`answer[]`、`subquestion[]`（结构与 `info` 递归一致）。
+
+字段定义与完整示例见 [CutQuestions - 试卷切题](../../raw/_short/api-edututor-2025-07-07-cutquestions-d43f2005056ec8d2.md)。
+
+> **注意**：原文档字段表中 `info.stem` 标注为 array，但示例 JSON 中实际为 object；`answer[m].pos_list` 的示例值误填为 `"-17"`（应在 `text` 字段）。集成时请以示例 JSON 的实际结构为准，并做好兼容处理。
+
+## AnswerSSE：解题辅导
+
+```http
+POST /service/answerSSE HTTP/1.1
+```
+
+流式（SSE）输出接口，适合边生成边渲染的交互场景。
+
+### 请求参数
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `workspaceId` | string | 是 | 百炼业务空间 ID |
+| `body.messages` | array\<object\> | 否 | 多轮对话内容 |
+| `messages[].role` | string | 是 | 角色，如 `user` / `assistant` |
+| `messages[].content` | array\<object\> | 否 | 内容项，文本 `{"text": "..."}` 或图片 `{"image": "image-url"}` |
+| `body.parameters.grade` | integer | 否 | 年级编码：0 学前，1–12 对应小学一年级至高三，14–17 对应大一至大四，99 其他 |
+| `body.parameters.stage` | string | 否 | 学段，如 `other` |
+| `body.parameters.subject` | string | 否 | 学科名称，如 `other` |
+
+> **注意**：`grade` 枚举中缺少 13，大学阶段从 14 起算，传参时不要按连续整数推断。另外文档将 `messages`、`parameters` 标为非必填，但不传任何题目内容将无法获得有效解析，实际调用应至少提供一条含题目的 user 消息。
+
+### 返回结构要点
+
+- `data`：JSON 字符串，需反序列化，结构为 `message.content[0].text`（Markdown 格式的解题文本，含【考点分析】【方法点拨】【详细解析】【最终答案】小节，数学公式使用 LaTeX 定界符）与 `message.role`（`assistant`）。
+- `finish_reason`：流式结束标志，结束时为 `stop`，客户端据此判断输出完成。
+- `input_tokens` / `output_tokens`：本次调用 token 消耗统计。
+
+完整参数与响应示例见 [AnswerSSE - 解题辅导](../../raw/_short/api-edututor-2025-07-07-answersse-fad2a3067ffbde23.md)。错误码可在阿里云错误中心（EduTutor/2025-07-07）查询。
+
+## 使用方式
+
+1. **控制台体验**：登录阿里云百炼 → 顶部导航「应用」→「应用实践」→ 找到「通义拍照解题辅导」，开通服务后进入调试页面上传图片体验。
+2. **OpenAPI Explorer 调试**：免签名在线运行 `CutQuestions` / `AnswerSSE`，成功后自动生成 SDK 代码示例。
+3. **SDK / API 集成**：准备 RAM 用户 AccessKey 并授予 `edututor:*` 相关 Action，配置杭州地域 Endpoint，携带 `workspaceId` 发起调用。推荐组合流程：`CutQuestions(struct=true, extract_images=true)` → 取 `merged_image` → `AnswerSSE` 多轮追问。
 
 ## 限制与注意事项
 
-- **免费额度**：公测阶段每个账号每个接口每天 1000 次免费调用，超出后无法继续调用。
-- **QPS 限制**：每个账号限流 5 QPS（每秒不超过 5 次请求）。
-- **图片链接有效期**：CutQuestions 返回的 `sub_images` 和 `merged_image` 临时 OSS 链接有效期为 7 天，需在有效期内使用或自行持久化存储。
-- **地域限制**：当前仅支持华东1（杭州）地域接入。
-- **data 字段序列化**：两个接口的 `data` 返回均为 JSON 字符串而非对象，调用方需额外做一次 JSON 反序列化。
-
-> **注意**：产品介绍文档中提到支持 "jgp" 格式，疑为 "jpg" 的笔误，实际使用时请以 jpg/jpeg 为准。参见 [通义拍照解题辅导产品介绍](../../raw/application-user-guide/agent-development/application-gallery/edu-tutor/brief-introduction-of-edu-tutor.md)。
+- **计费**：公测阶段免费，仅开通服务不产生费用。
+- **配额**：每个账号每个接口每天 **1000 次**免费调用（`CutQuestions` 与 `AnswerSSE` 分别计数）。
+- **限流**：每个开通账号 **5 QPS**，需在客户端做限速与重试退避。
+- **地域**：仅 `cn-hangzhou` 提供接入点，VPC 内调用请使用 vpc 域名。
+- **临时链接时效**：切题返回的子图/合并图 OSS 链接 7 天有效，且带签名参数，请勿长期存储依赖，必要时转存自有 OSS。
+- **响应解析**：两个接口的 `data` 均为序列化后的 JSON 字符串，需二次解析；解题文本为 Markdown + LaTeX，前端渲染需配套支持。
+- **安全**：勿在客户端硬编码主账号 AK；按最小权限原则为 RAM 用户配置仅含所需 Action 的策略。
 
 ## 来源文档
 

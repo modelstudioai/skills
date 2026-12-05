@@ -1,154 +1,153 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful search smart search
 
-妙搜（AI MiaoSou）智能搜索是百炼平台 AiMiaoBi（API 版本 `2023-08-01`）下的搜索生成能力，对应妙搜首页的搜索入口，支持通用语义检索与媒资全文检索，并可在召回结果上做多 Agent 后处理（总结、摘编、时间线、聚类、新闻要素抽取）。本文汇总该目录下的 5 个接口：搜索生成、文搜文，以及任务/对话/素材三层历史查询接口，说明关键参数、调用方式与权限限制。完整接口清单见 [妙搜-智能搜索](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-search-sma-1ada26f6eb7124e9.md)。
+妙搜-智能搜索是 AiMiaoBi（API 版本 `2023-08-01`）下的搜索生成能力集合，对应百炼控制台妙搜首页的搜索入口。它把「检索」与「多 Agent 后处理」串成一条链路：先按数据源召回素材，再做总结生成、摘编、时间线、聚类或新闻要素抽取。本目录共 5 个接口，分为两类——SSE 流式的执行类接口（`RunSearchGeneration`、`RunSearchSimilarArticles`）和普通 HTTP 的历史查询类接口（三个 `List*`）。
 
 ## 接口总览
 
-| 接口 | 作用 | RAM Action / 访问级别 |
+| 接口 | 用途 | 协议 / RAM Action |
 | --- | --- | --- |
-| RunSearchGeneration | 智能搜索生成（SSE 流式） | `aimiaobi:RunSearchGeneration` / create |
-| RunSearchSimilarArticles | 文搜文，按文章 URL 找相似文章（SSE 流式） | `aimiaobi:RunSearchSimilarArticles` / none |
-| ListSearchTasks | 分页查询历史任务列表 | `aimiaobi:ListSearchTasks` / list |
-| ListSearchTaskDialogues | 查询某任务下的对话轮次详情 | `aimiaobi:ListSearchTaskDialogues` / list |
-| ListSearchTaskDialogueDatas | 查询某轮对话引用的素材数据（文章/图片/视频/语音） | `aimiaobi:ListSearchTaskDialogueDatas` / list |
+| RunSearchGeneration | 通用搜索 + 媒资搜索，支持问题澄清、多模态检索、多 Agent 生成 | HTTP-SSE，`aimiaobi:RunSearchGeneration`（create） |
+| RunSearchSimilarArticles | 文搜文，按一篇文章找相似文章 | SSE，`aimiaobi:RunSearchSimilarArticles` |
+| ListSearchTasks | 分页查询历史任务列表 | `aimiaobi:ListSearchTasks`（list） |
+| ListSearchTaskDialogues | 查询某任务下的对话轮次详情 | `aimiaobi:ListSearchTaskDialogues`（list） |
+| ListSearchTaskDialogueDatas | 查询某轮对话引用的素材数据 | `aimiaobi:ListSearchTaskDialogueDatas`（list） |
 
-所有接口的资源类型均为「全部资源」，不支持资源级授权，无条件关键字与关联操作。
+完整清单见 [妙搜-智能搜索](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-search-sma-1ada26f6eb7124e9.md)。所有接口的资源类型均为「全部资源」，不支持资源级授权。
 
-请求语法（两个生成类接口）：
+## 搜索数据来源
 
-```text
-POST /quanmiao/aimiaosou/runSearchGeneration      HTTP/1.1
-POST /quanmiao/aimiaosou/runSearchSimilarArticles HTTP/1.1
-```
-
-## 支持的数据源与生成能力
-
-### 搜索数据来源（SearchSources）
-
-每个搜索源由 `Code` + `DatasetName` 唯一确定，二者需同时传入：
+三类数据集通过 `ChatConfig.SearchParam.SearchSources[]` 指定，`Code` + `DatasetName` 两个字段共同唯一标识一个搜索源：
 
 | Code | 含义 | DatasetName |
 | --- | --- | --- |
-| `SystemSearch` | 内置互联网检索数据集 | 内置互联网搜索固定为 `QuarkCommonNews` |
-| `CustomSemanticSearch` | 自建语义（RAG）索引，企业私域知识库 | 控制台数据集名称，如 `4cb0eda3fad841758262dbe8d61191` |
-| `ThirdSearch` | 三方 API 数据集，直接集成企业自有搜索 API | 对应数据集标识 |
+| `SystemSearch` | 内置互联网检索 | 固定为 `QuarkCommonNews` |
+| `CustomSemanticSearch` | 自建语义（RAG）数据集，企业私域知识库 | 页面数据集名称，如 `4cb0eda3fad841758262dbe8d61191` |
+| `ThirdSearch` | 三方 API 数据集，集成企业自有搜索服务 | 自定义 |
 
-多模态范围由 `MultimodalSearchTypes` 控制：`text`（文档）、`image`（图片）、`video`（视频）、`audio`（音频）。
+多模态范围由 `MultimodalSearchTypes` 控制，取值 `text` / `image` / `audio` / `video`。
 
-> **注意**：[RunSearchGeneration](../../raw/_short/api-aimiaobi-2023-08-01-runsearchgeneration-9f952fe3b300d756.md) 中说明互联网数据集的视频、语义数据集的语音「暂未开放」，但参数描述与枚举值中仍出现 `video`/`audio`（枚举列表本身只列了 image/text/video）。以实际可用性为准，接入前建议先小流量验证。
+> **注意**：[RunSearchGeneration](../../raw/_short/api-aimiaobi-2023-08-01-runsearchgeneration-9f952fe3b300d756.md) 中，正文说明「互联网视频暂未开放」「语义数据集语音暂未开放」，但参数枚举里只列了 `image/text/video`（无 `audio`），同时又提供了 `SearchAudioMinScore` 阈值字段。以实际接口返回为准，不要依赖 audio/video 在所有数据源上可用。
 
-### 生成技术（GenerateTechnology）
+## RunSearchGeneration 关键参数
 
-- `copilotReference`：问答式搜索（检索 + 生成答案）
-- `copilotPrecise`：纯搜索（只召回，不生成）
+请求语法：`POST /quanmiao/aimiaosou/runSearchGeneration`
 
-### 搜索/生成 Agent（SearchModels，可多选）
+### 会话与输入
 
-| 取值 | 说明 |
-| --- | --- |
-| `TextGenerate` | 总结生成答案（默认） |
-| `ExcerptGenerate` | 用原文语句回答（摘编） |
-| `TimelineGenerate` | 按时间线总结 |
-| `PreciseSearch` | 纯搜索（追问） |
-| `ClusterGenerate` | 聚类 |
-| `ExtractNewsElementGenerate` | 抽取新闻要素 |
+| 参数 | 必填 | 说明 |
+| --- | --- | --- |
+| `WorkspaceId` | 是 | 百炼业务空间 ID，形如 `llm-xxx` |
+| `Prompt` | 否 | 搜索词 |
+| `TaskId` | 否 | 不填则系统自动生成；后续请求复用同一 `TaskId` 表示同一组对话 |
+| `OriginalSessionId` | 否 | 非空时基于该轮对话重新生成，会加载原始参数与搜索结果并替换生成结果。适用于重新生成、换数据源、追加 Agent |
 
-> **注意**：`SearchModels` 的文字描述包含 `PreciseSearch`，但同页「枚举值」列表未列出该项；`GenerateLevel` 同样存在描述含 `free`/`deepResearch`、枚举仅 `concise`/`enhance` 的不一致。文档可能滞后于服务端实现，传参前请以最新 OpenAPI 元数据或实测结果确认。
+### 生成策略
 
-## 关键参数
+- `GenerateTechnology`：`copilotReference`（问答式搜索）/ `copilotPrecise`（纯搜索）。
+- `SearchModels[]`：后处理 Agent 列表。
+  - `TextGenerate` 总结生成答案（默认）
+  - `ExcerptGenerate` 用原文语句回答
+  - `TimelineGenerate` 按时间线总结
+  - `PreciseSearch` 纯搜索（追问）
+  - `ClusterGenerate` 聚类
+  - `ExtractNewsElementGenerate` 抽取新闻要素
+- `GenerateLevel`：回答详细程度，`concise`（默认）/ `enhance` / `free` / `deepResearch`。
+- `EnableThinking`：是否开启思考。
+- `ExcludeGenerateOptions[]`：跳过中间步骤，可选 `think`（query 改写）、`multimodalSearchThink`（多模态搜索思考）、`queryRecommend`（query 推荐）。对延迟敏感的场景可用来裁剪链路。
 
-### RunSearchGeneration
+> **注意**：`GenerateLevel` 的描述列出 4 个取值，但同文档的「枚举值」只声明了 `concise` 和 `enhance`；`SearchModels` 描述含 `PreciseSearch`，枚举值中同样缺失。SDK 若按枚举做强校验可能拒绝这些值，建议直接传字符串并以服务端行为为准。
 
-顶层参数：
+### 检索过滤
 
-| 参数 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `WorkspaceId` | string | 是 | 百炼业务空间 ID，如 `llm-xxx` |
-| `Prompt` | string | 否 | 搜索词 |
-| `TaskId` | string | 否 | 会话任务标识；不填由系统生成，后续请求复用同一 `TaskId` 即归入同一组对话 |
-| `OriginalSessionId` | string | 否 | 原会话标识。非空时加载该轮的参数与搜索结果并**替换**其生成结果，用于重新生成、换数据源、追加 Agent |
-| `ChatConfig` | object | 否 | 会话配置，见下 |
-| `AgentContext.BizContext.MultimodalMediaSelection` | object | 否 | 用户输入/选中的多模态参照数据；`SelectionType=all` 取历史会话全量数据（仅聚类场景），`selected` 取 `textSearchResult` 中选中数据 |
+- 时间：`StartTime` / `EndTime`（内容时间）、`CreateTimeStart` / `CreateTimeEnd`（入库时间），均为毫秒时间戳。
+- 相似度阈值：`SearchTextMinScore`、`SearchImageMinScore`、`SearchVideoMinScore`、`SearchAudioMinScore`，取值区间 (0, 1)，**仅对自建数据源生效**。
+- 精确定位：`CategoryUuids[]`、`Tags[]`、`DocIds[]`、`DocUuids[]`、`Extend1~3`。
 
-`ChatConfig` 常用字段：
+### 自定义 Prompt
 
-- `GenerateTechnology`、`SearchModels`、`GenerateLevel`（`concise` 简洁默认 / `enhance` 增强 / `free` 自由 / `deepResearch` 研究）
-- `EnableThinking`（boolean）：是否开启思考
-- `ExcludeGenerateOptions`：跳过的环节，可选 `think`（query 改写）、`multimodalSearchThink`（多模态搜索思考）、`queryRecommend`（query 推荐）
-- `ModelCustomPromptTemplate` / `ModelCustomVlPromptTemplate`：自定义总结生成 prompt（纯文本 / 图文），**必须包含 `{query}` 与 `{content}` 两个变量**
+`ModelCustomPromptTemplate`（纯文本）与 `ModelCustomVlPromptTemplate`（图文）用于覆盖「问答式搜索-总结生成答案」环节的模板，**必须包含 `{query}` 和 `{content}` 两个变量**。建议在模板中显式写明拒识文案，避免模型在检索结果不足时编造内容。
 
-`ChatConfig.SearchParam` 过滤与阈值：
+### 上下文引用
 
-- 时间：`StartTime` / `EndTime`（内容时间）、`CreateTimeStart` / `CreateTimeEnd`（入库时间），均为毫秒时间戳
-- 归属过滤：`CategoryUuids`、`Tags`、`DocIds`、`DocUuids`、`Extend1~3`
-- 相似度阈值：`SearchTextMinScore`、`SearchImageMinScore`、`SearchVideoMinScore`、`SearchAudioMinScore`，取值区间 (0, 1)，**仅对自建数据源生效**
+`AgentContext.BizContext.MultimodalMediaSelection` 用于把上一轮的素材带入本轮生成：
 
-最小可用请求示意：
+- `SelectionType=all`：取历史会话全量数据，**仅支持聚类场景**。
+- `SelectionType=selected`：取 `textSearchResult` 中被选中的数据。
+- `SessionId`：参照会话的唯一标识。
+
+## RunSearchSimilarArticles（文搜文）
+
+请求语法：`POST /quanmiao/aimiaosou/runSearchSimilarArticles`
+
+必填参数只有两个：`WorkspaceId` 和 `Url`（待检索的文章地址）。可选传 `Title`、`DocType`（如 `html`）辅助理解，以及 `ChatConfig.SearchParam` 下与 `RunSearchGeneration` 同构的过滤字段（`SearchSources`、`CategoryUuids`、`Tags`、`DocIds`、`DocUuids`、`DocTypes`、时间区间、`Extend1~3`）。
+
+响应为 SSE 结构，分 `Header` 与 `Payload`：
 
 ```json
 {
-  "WorkspaceId": "llm-xxx",
-  "Prompt": "杭州亚运会吉祥物是什么",
-  "ChatConfig": {
-    "GenerateTechnology": "copilotReference",
-    "GenerateLevel": "concise",
-    "SearchModels": ["TextGenerate"],
-    "SearchParam": {
-      "SearchSources": [
-        { "Code": "SystemSearch", "DatasetName": "QuarkCommonNews" }
-      ],
-      "MultimodalSearchTypes": ["text"]
-    }
-  }
+  "Header": {
+    "Event": "task-started",
+    "SessionId": "3f7045e099474ba28ceca1b4eb6d6e21",
+    "TaskId": "3f7045e099474ba28ceca1b4eb6d6e21"
+  },
+  "Payload": {
+    "Output": {
+      "Text": "文本生成结果",
+      "Articles": [{ "DocUuid": "a26c2c1", "Title": "标题", "Url": "https://xxx", "PubTime": "2025-01-16 18:07:22" }]
+    },
+    "Usage": { "InputTokens": 81, "OutputTokens": 9, "TotalTokens": 50 }
+  },
+  "RequestId": "3f7045e099474ba28ceca1b4eb6d6e21"
 }
 ```
 
-### RunSearchSimilarArticles（文搜文）
+`Header.Event` 三态：`task-started` / `task-finished` / `task-failed`，失败时读 `ErrorCode`、`ErrorMessage`。已知错误：HTTP 403 `NoPermission`，通常是 `WorkspaceId` 赋值有误或未授权。
 
-详见 [RunSearchSimilarArticles](../../raw/_short/api-aimiaobi-2023-08-01-runsearchsimilararticles-0ba6542b93a5e56d.md)。
+> **注意**：[RunSearchSimilarArticles](../../raw/_short/api-aimiaobi-2023-08-01-runsearchsimilararticles-0ba6542b93a5e56d.md) 中 `Usage` 字段的描述文字误写为 ECS 镜像状态说明，属文档复制残留；实际含义就是 Token 用量统计。另外该示例中 `InputTokens=81`、`OutputTokens=9` 而 `TotalTokens=50`，数值不自洽，仅为占位示例，不要据此推算计费。
 
-- 必填：`WorkspaceId`、`Url`（待检索的文章地址）
-- 可选：`Title`、`DocType`（如 `html`）、`ChatConfig.SearchParam`（`SearchSources`、类目/标签/时间/文档 ID 等过滤项，与 RunSearchGeneration 基本一致，另支持 `DocTypes`）
-- 返回为 SSE 结构：`Header.Event` 取值 `task-started` / `task-finished` / `task-failed`，`Header.SessionId`、`Header.TaskId` 用于后续历史查询；`Payload.Output.Articles` 为相似文章列表（含 `DocUuid`、`Title`、`Url`、`Summary`、`PubTime`、`SearchSourceName` 等），`Payload.Usage` 给出 Token 用量
-- 错误码：HTTP 403 `NoPermission` —— 优先检查 `WorkspaceId` 是否正确、子账号是否已授权
+## 历史查询接口
 
-> **注意**：该接口返回参数表中 `Usage` 的描述文字为「镜像是否已经运行在 ECS 实例中……」，属文档串行错误，实际含义为 Token 用量统计（`InputTokens` / `OutputTokens` / `TotalTokens`）。示例中 81 + 9 ≠ 50 也仅为占位示例，不代表真实计算关系。
+三个 List 接口构成「任务 → 对话轮次 → 素材」的下钻路径，均以 `WorkspaceId` 为必填，统一分页参数 `PageNumber`（默认 1）、`PageSize`（默认 10），返回体带 `TotalCount`、`RequestId`、`Success`、`Code`、`Message`、`HttpStatusCode`。
 
-### 历史查询三件套
+**1. ListSearchTasks** — 可按 `DialogueTypes[]`（任务类型，示例值 `24`）过滤，返回 `TaskId`、`TaskName`、`CreateTime`、`UpdateTime`、`DialogueType`、`Username`。详见 [ListSearchTasks - 查询妙搜搜索生成历史任务列表](../../raw/_short/api-aimiaobi-2023-08-01-listsearchtasks-3ff96b450681db57.md)。
 
-调用链：`ListSearchTasks` → 取 `TaskId` → `ListSearchTaskDialogues` → 取 `SessionId` → `ListSearchTaskDialogueDatas`。
+**2. ListSearchTaskDialogues** — 传 `TaskId` 拉取该任务下的所有轮次。每轮返回 `SessionId`、`OriginSessionId`、`Prompt`、`ResponseBodyStr`、`CreateTime`，以及完整的 `ChatConfig`（可用于复现或改写上一轮参数）。还包含反馈字段：`Rating`（如 `thumbsUp`）、`Tags[]`、`Text`（客户反馈意见）、`GoodText`（客户认可的生成内容）。
 
-- [ListSearchTasks - 查询妙搜搜索生成历史任务列表](../../raw/_short/api-aimiaobi-2023-08-01-listsearchtasks-3ff96b450681db57.md)：必填 `WorkspaceId`；可选 `DialogueTypes`（任务类型数组，示例 `24`）、`PageNumber`、`PageSize`（默认 10）。返回 `TaskId`、`TaskName`、`CreateTime`、`UpdateTime`、`DialogueType`、`Username`。
-- [ListSearchTaskDialogues - 查询妙搜搜索生成任务详情列表](../../raw/_short/api-aimiaobi-2023-08-01-listsearchtaskdialogues-f99b815c8643ed2b.md)：必填 `WorkspaceId`，按 `TaskId` 过滤。返回每轮的 `SessionId`、`OriginSessionId`、`Prompt`、`ResponseBodyStr`、`CreateTime`、完整 `ChatConfig`，以及反馈信息 `Rating`（如 `thumbsUp`）、`Tags`、`Text`、`GoodText`。回放/续写对话时，从这里取 `SessionId` 作为 `OriginalSessionId` 或素材查询入参。
-- [ListSearchTaskDialogueDatas - 查询搜索生成任务对话详情中数据列表](../../raw/_short/api-aimiaobi-2023-08-01-listsearchtaskdialogueda-b9ade5026d8c596c.md)：必填 `WorkspaceId` + `SessionId`（参考素材来源）；`OriginalSessionId` 指定全量原始素材来源；可用 `MultimodalSearchType`（`text` 等）、`SearchModel`（如 `ClusterGenerate`）、`SearchModelDataValue`（聚类分组下的数据）、`Query`、`IncludeContent`（是否返回正文）细分。返回 `Articles`（含 `Content`、`Summary`、`DocUuid`、`DocId`、`MultimodalMedias`）、`Images`、`Videos`、`Audios`，以及 `RealtimeSearch` / `SearchType`。
+**3. ListSearchTaskDialogueDatas** — 取某轮对话引用的原始素材，`SessionId` **必填**。常用组合：
 
-三个查询接口统一返回 `PageNumber`、`PageSize`、`TotalCount`、`RequestId`、`Success`、`Code`、`Message`、`HttpStatusCode`。
+| 参数 | 作用 |
+| --- | --- |
+| `SessionId` | 参考素材来源（必填） |
+| `OriginalSessionId` | 全量原始素材来源 |
+| `MultimodalSearchType` | 数据类型，如 `text` |
+| `SearchModel` | Agent 类型，如 `ClusterGenerate` |
+| `SearchModelDataValue` | 该 Agent 分类下的具体数据（如某个聚类簇） |
+| `IncludeContent` | 是否返回正文，默认建议按需开启以控制响应体积 |
+| `Query` | 查询条件 |
 
-> **注意**：查询类接口成功示例中 `Code` 为 `NoData` 而 `Message` 为 `success`、`Success=true`，判断成败请以 `Success` / `HttpStatusCode` 为准，不要依赖 `Code` 字面值。另外 `ListSearchTaskDialogues` 的 `TaskId` 沿用了生成接口「不填自动生成」的说明文案，在查询场景下应理解为不传即不按任务过滤。
+返回 `RealtimeSearch`、`SearchType`（如 `realtime`），以及 `Articles[]`（含 `Title`、`Content`、`Summary`、`Source`、`Author`、`PubTime`、`Url`、`DocId`、`DocUuid`、`DocType`、`CategoryUuid`、`Extend1~3`、`MultimodalMedias[]`）和独立的 `Images[]`、`Videos[]`、`Audios[]` 列表。字段定义见 [ListSearchTaskDialogueDatas - 查询搜索生成任务对话详情中数据列表](../../raw/_short/api-aimiaobi-2023-08-01-listsearchtaskdialogueda-b9ade5026d8c596c.md)。
 
-## 使用方式
+> **注意**：`ListSearchTaskDialogues` 的参数表把 `TaskId` 标为非必填，且沿用了执行类接口的「系统自动生成」说明——这对查询接口不适用。实际使用中应显式传入从 `ListSearchTasks` 获得的 `TaskId`，否则无法定位目标任务。
 
-1. **协议**：`RunSearchGeneration` 与 `RunSearchSimilarArticles` 均为 **HTTP-SSE** 流式协议，需按事件流消费；查询类接口为普通同步请求。
-2. **调试限制**：OpenAPI 门户当前不兼容 SSE 推理协议，生成类接口无法在 OpenAPI Explorer 中直接调试；查询类接口可在 Explorer 中运行并自动生成 SDK 示例。
-3. **SDK**：生成类接口提供 Java、Python SDK 调用示例，参见官方「妙搜最佳实践」文档；Java 建议使用 **异步 SDK（java-async-tea）** 的最新版本。
-4. **典型流程**：发起 `RunSearchGeneration` → 从流中拿到 `TaskId` / `SessionId` → 需要素材明细时调 `ListSearchTaskDialogueDatas` → 需要重生成或追加 Agent 时带 `OriginalSessionId` 再次调用生成接口（保持同一 `TaskId` 以维持多轮上下文）。
+## 调用方式
 
-## 权限与前置条件
+1. **执行类接口走 SSE**，OpenAPI Explorer 门户不兼容 SSE 推理协议，无法在线调试。请使用 SDK，官方提供 Java、Python 版本示例，参见妙搜最佳实践文档；Java 异步 SDK 需取最新版本。
+2. **查询类接口**可直接在 OpenAPI Explorer 调试并生成 SDK 代码。
+3. 典型编排：`RunSearchGeneration` 拿到 `TaskId` / `SessionId` → `ListSearchTaskDialogueDatas` 取素材明细 → 用户选中若干素材后，带 `OriginalSessionId` 或 `MultimodalMediaSelection` 再次调用 `RunSearchGeneration` 做二次生成。
 
-- 已在阿里云百炼控制台开通服务并处于可用状态。
+## 权限与限制
+
+- 前置条件：阿里云百炼已开通且处于可用状态。
 - 主账号默认拥有全部 API 权限。
-- 子账号默认无权限（`AccessForbid`），需**同时**完成两处授权：
-  1. RAM 控制台授予内置策略 `AliyunAiMiaoBiFullAccess`（或按 Action 自定义策略，如 `aimiaobi:RunSearchGeneration`、`aimiaobi:ListSearchTasks`）；
-  2. 百炼控制台「权限管理」页面由主账号/管理员**添加用户**，加入目标子账号。
-- `WorkspaceId` 必填且需与授权的业务空间一致，否则会返回 403 `NoPermission`。
-
-## 其他限制与注意事项
-
-- 相似度阈值参数只对自建语义数据源生效，对内置互联网搜索和三方 API 数据源无效。
-- 自定义 prompt 模板缺少 `{query}` 或 `{content}` 变量会导致模板不可用；图文场景请使用 `ModelCustomVlPromptTemplate`。
-- `SelectionType=all`（取历史会话全量素材）仅支持聚类场景，其他 Agent 请使用 `selected`。
-- 分页默认 `PageSize=10`，历史素材量大时需自行翻页；`IncludeContent=false` 可减少响应体积。
-- 更多错误码统一查阅 AiMiaoBi 2023-08-01 的错误中心。
+- **子账号默认无权限（AccessForbid）**，必须同时完成两处授权：
+  1. RAM 控制台授予 `AliyunAiMiaoBiFullAccess`（或自定义策略中声明对应 `aimiaobi:*` Action）；
+  2. 百炼控制台「权限管理」页面添加该子账号为用户。
+  
+  只做其中一处仍会调用失败。
+- 所有接口不支持资源级授权，RAM 策略中资源需写 `*`。
+- 相似度阈值参数只对自建语义数据集生效，对内置互联网搜索无效。
+- `SelectionType=all` 仅在聚类场景下可用。
+- 错误码统一查阅 AiMiaoBi 2023-08-01 错误中心。
 
 ## 来源文档
 

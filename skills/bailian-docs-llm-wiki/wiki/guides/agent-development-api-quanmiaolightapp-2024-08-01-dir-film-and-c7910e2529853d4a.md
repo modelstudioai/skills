@@ -1,111 +1,140 @@
 # agent development api quanmiaolightapp 2024 08 01 dir film and c7910e2529853d4a
 
-影视传媒智能拆条是百炼平台 QuanMiaoLightApp（2024-08-01 版本）提供的视频理解能力，通过 ASR、OCR、VL 等多模态识别与大语言模型结合，将长视频自动按内容主题拆分为独立片段。该功能支持节目、新闻和其他三种场景，提供在线同步和异步任务两种调用模式，并允许开发者自定义 prompt 模板以适配不同业务需求。使用前需在百炼控制台免费开通"影视传媒视频理解"服务。
+影视传媒智能拆条是百炼平台 QuanMiaoLightApp（2024-08-01 版本）提供的视频理解能力，通过 ASR、OCR、VL 等多模态识别与大语言模型结合，自动将长视频按内容主题拆分为独立片段。该 API 组支持节目、新闻及其他场景的视频处理，提供在线同步和异步两种调用模式，并允许开发者自定义 prompt 模板以适配不同业务需求。
+
+## 前置条件
+
+使用智能拆条 API 前，需在百炼控制台免费开通「影视传媒视频理解」服务：`https://bailian.console.aliyun.com/?tab=app#/app/app-market/quanmiao/video-comprehend`。所有接口均需传入 `workspaceId`（百炼业务空间唯一标识）。
 
 ## API 总览
 
-智能拆条共包含 6 个接口，完整列表见 [影视传媒智能拆条](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-film-and-tel-ba1dc245c3d4270b.md)：
+根据 [影视传媒智能拆条](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-film-and-tel-ba1dc245c3d4270b.md) 目录，共包含 6 个接口：
 
 | 接口 | 方法 | 路径 | 用途 |
 |------|------|------|------|
 | RunVideoDetectShot | POST | `/{workspaceId}/quanmiao/lightapp/runVideoDetectShot` | 在线同步拆条 |
-| SubmitVideoDetectShotTask | POST | `/{workspaceId}/quanmiao/lightapp/submitVideoDetectShotTask` | 提交异步拆条任务 |
+| SubmitVideoDetectShotTask | POST | `/{workspaceId}/quanmiao/lightapp/submitVideoDetectShotTask` | 提交异步任务 |
 | GetVideoDetectShotTask | GET | `/{workspaceId}/quanmiao/lightapp/getVideoDetectShotTask` | 查询异步任务状态与结果 |
 | UpdateVideoDetectShotTask | PUT | `/{workspaceId}/quanmiao/lightapp/updateVideoDetectShotTask` | 修改任务状态（仅支持取消） |
 | GetVideoDetectShotConfig | GET | `/{workspaceId}/quanmiao/lightapp/videoAnalysis/getVideoDetectShotConfig` | 获取并发配置 |
 | UpdateVideoDetectShotConfig | PUT | `/{workspaceId}/quanmiao/lightapp/videoAnalysis/updateVideoDetectShotConfig` | 更新并发配置 |
 
-所有接口的 RAM 授权 Action 前缀为 `quanmiaolightapp:`，资源类型均为全部资源（`*`），不支持资源级授权。
-
 ## 支持的模型
 
-拆条流程涉及两个 LLM 调用环节，均可从以下模型中选择：
+LLM 模型（`modelId` / `preModelId`）可选值：
 
-- **quanmiao-llm-max** — 推荐用于前置简化（`preModelId`）及主拆条生成
-- **quanmiao-llm-max-thinking** — 带深度思考能力，返回结果中包含 `reasonText`
-- **quanmiao-llm-plus**
-- **quanmiao-llm-turbo**
-
-此外，VL（视觉语言）模型用于画面内容识别，通过 `recognitionOptions` 中的 `VL` 选项启用。
+- `quanmiao-llm-max` — 推荐用于前置简化步骤
+- `quanmiao-llm-max-thinking` — 支持深度思考（返回 `reasonText`）
+- `quanmiao-llm-plus`
+- `quanmiao-llm-turbo`
 
 ## 关键参数说明
 
-### 核心请求参数
+### 分镜与识别方式
 
-详细参数定义见 [SubmitVideoDetectShotTask - 智能拆条-提交异步任务](../../raw/_short/api-quanmiaolightapp-2024-08-01-submitvideodetec-f3c972892b17d8bd.md)。
+| 参数 | 说明 |
+|------|------|
+| `options` | 分镜方式，当前仅支持 `["ASR"]` |
+| `recognitionOptions` | 内容识别方式，可多选：`ASR`（语音转文字）、`OCR`（画面文字）、`VL`（视觉理解） |
+| `language` | 语音识别语言，默认 `chinese`，支持 english、japanese、korean、french 等 13 种语言及 `chineseEnglishFreely`（中英自由说） |
 
-| 参数 | 类型 | 说明 |
-|------|------|------|
-| `workspaceId` | string | 百炼业务空间 ID，必填 |
-| `videoUrl` | string | 视频地址（如 `https://xxx.mp4`），必填 |
-| `modelId` | string | 主拆条 LLM 模型 |
-| `options` | array\<string\> | 分镜方式，当前仅支持 `ASR` |
-| `recognitionOptions` | array\<string\> | 内容识别方式，可选 `ASR`、`OCR`、`VL`，支持多选 |
-| `language` | string | 语音识别语言，默认 `chinese`，支持英、日、韩、法、阿拉伯等 13 种语言 |
-| `prompt` | string | 自定义主拆条 prompt |
-| `vlPrompt` | string | 自定义 VL 识别 prompt |
-| `modelCustomPromptTemplateId` | string | 内置拆条 prompt 模板 ID |
-| `modelVlCustomPromptTemplateId` | string | 内置 VL prompt 模板 ID |
-| `intelliSimpPromptTemplateId` | string | 前置简化 prompt 模板 ID |
-| `intelliSimpPrompt` | string | 自定义前置简化 prompt |
-| `preModelId` | string | 执行前置简化的模型，推荐 `quanmiao-llm-max` |
-| `deduplicationId` | string | 排重标识，相同值 72 小时内不允许重复提交（仅异步接口） |
-| `originalSessionId` | string | 历史任务会话 ID，用于跳过前置步骤加速重跑（数据超过 7 天可能失效） |
+> **注意**：在线接口 [RunVideoDetectShot](../../raw/_short/api-quanmiaolightapp-2024-08-01-runvideodetectsh-e22229c3cc33bea4.md) 中 `options` 和 `recognitionOptions` 为**必填**，而异步接口 [SubmitVideoDetectShotTask](../../raw/_short/api-quanmiaolightapp-2024-08-01-submitvideodetec-f3c972892b17d8bd.md) 中这两个字段为**选填**。调用时请注意区分。
 
-> **注意**：在线接口 [RunVideoDetectShot](../../raw/_short/api-quanmiaolightapp-2024-08-01-runvideodetectsh-e22229c3cc33bea4.md) 中 `options` 和 `recognitionOptions` 为**必填**，而异步接口 SubmitVideoDetectShotTask 中这两个字段为**选填**。开发时请注意区分。
+### Prompt 模板体系
 
-### 内置 Prompt 模板配对关系
+系统内置多套 prompt 模板，通过 ID 引用或自定义覆盖：
 
-| 场景 | modelCustomPromptTemplateId | modelVlCustomPromptTemplateId | intelliSimpPromptTemplateId |
-|------|---------------------------|------------------------------|----------------------------|
-| 节目 | `videoDetectShotShowPrompt` | `videoDetectShotVlShowPrompt` | `intelliSimpShowPrompt` |
-| 节目（二次拆分） | `videoDetectShotSecondShowPrompt` | — | `intelliSimpSecondShowPrompt` |
-| 新闻 | `videoDetectShotNewsPrompt` | `videoDetectShotVlNewsPrompt` | — |
+| 参数 | 作用 | 内置模板示例 |
+|------|------|-------------|
+| `modelCustomPromptTemplateId` | LLM 生成拆条结果的 prompt | `videoDetectShotShowPrompt`（节目）、`videoDetectShotNewsPrompt`（新闻）、`videoDetectShotSecondShowPrompt`（节目二次拆分） |
+| `modelVlCustomPromptTemplateId` | VL 视觉识别 prompt | `videoDetectShotVlShowPrompt`（节目）、`videoDetectShotVlNewsPrompt`（新闻） |
+| `intelliSimpPromptTemplateId` | 前置简化输入的 prompt | `intelliSimpShowPrompt`、`intelliSimpSecondShowPrompt` |
+| `prompt` | 自定义 LLM prompt（覆盖模板） | — |
+| `vlPrompt` | 自定义 VL prompt（覆盖模板） | — |
+| `intelliSimpPrompt` | 自定义简化 prompt（覆盖模板） | — |
 
-使用 `intelliSimpShowPrompt` 时应搭配 `videoDetectShotShowPrompt`；使用 `intelliSimpSecondShowPrompt` 时应搭配 `videoDetectShotSecondShowPrompt`。
+模板搭配建议：
+- `intelliSimpShowPrompt` → 配合 `videoDetectShotShowPrompt`
+- `intelliSimpSecondShowPrompt` → 配合 `videoDetectShotSecondShowPrompt`
 
-## 使用方式
+### 异步任务专属参数
 
-### 在线同步调用
+| 参数 | 说明 |
+|------|------|
+| `deduplicationId` | 排重标识，相同值 72 小时内不允许重复提交 |
+| `originalSessionId` | 基于历史任务重跑子任务时传入，可跳过前置步骤；历史数据超过 7 天可能失效，届时自动重跑全部步骤 |
 
-调用 `RunVideoDetectShot`，以流式方式返回拆条结果。适用于短视频或需要即时响应的场景。返回结构包含 `header`（事件信息）和 `payload`（拆条结果 + token 用量）。
+## 场景化使用建议
 
-### 异步任务调用
+### 节目场景
 
-1. **提交任务**：调用 `SubmitVideoDetectShotTask`，获得 `taskId`
-2. **轮询结果**：调用 `GetVideoDetectShotTask`，传入 `taskId`，检查 `taskStatus` 字段（成功值为 `SUCCESSED`）
-3. **取消任务**（可选）：调用 `UpdateVideoDetectShotTask`，将 `taskStatus` 设为 `CANCELED`
+- 分镜：ASR
+- 识别：ASR + VL
+- 开启前置简化（`intelliSimpPromptTemplateId`），`preModelId` 推荐 `quanmiao-llm-max`
+- 模板：`videoDetectShotShowPrompt` + `videoDetectShotVlShowPrompt`
 
-异步任务的并发数可通过 [GetVideoDetectShotConfig](../../raw/_short/api-quanmiaolightapp-2024-08-01-getvideodetectsh-9cd22ac53507d103.md) 查询，通过 UpdateVideoDetectShotConfig 修改，取值范围为 **[2, 10]**。
+### 新闻场景
 
-### 返回结果结构
+- 分镜：ASR
+- 识别：仅 ASR（新闻音频通常清晰标准，不推荐启用 VL）
+- 模板：`videoDetectShotNewsPrompt`
+- `preModelId` 推荐 `quanmiao-llm-max`
+
+### 其他场景
+
+- 音频清晰时优先 ASR 分镜 + ASR 识别
+- 视频信息量较小时，建议**不使用**前置简化功能
+
+## 返回结果结构
 
 拆条结果位于 `payload.output.videoSplitResult`：
 
-- **`text`**：拆条结果的文本形式（始终存在）
-- **`reasonText`**：深度思考过程（使用 thinking 模型时返回）
-- **`videoParts`**：结构化拆条数组，每项包含 `startTime`、`endTime`、`title`、`summary`。**如果结构化解析失败，该字段不存在**，需自行解析 `text`
-- **`videoRecognitionResult`**：各分镜的识别结果列表，包含 `startTime`、`endTime`、`asr`、`ocr`、`vl` 字段（按 `recognitionOptions` 选项填充）
+```json
+{
+  "text": "LLM 原始输出文本",
+  "reasonText": "深度思考过程（thinking 模型）",
+  "videoParts": [
+    {
+      "startTime": "HH:mm:ss",
+      "endTime": "HH:mm:ss",
+      "title": "片段标题",
+      "summary": "片段简介"
+    }
+  ],
+  "videoRecognitionResult": [
+    {
+      "startTime": 1758108425000,
+      "endTime": 1758108500000,
+      "asr": "语音转文字内容",
+      "ocr": "画面文字",
+      "vl": "视觉描述"
+    }
+  ]
+}
+```
 
-Token 用量在 `payload.usage` 中返回（`inputTokens`、`outputTokens`、`totalTokens`）。
+> **注意**：`videoParts` 为结构化解析结果，若解析失败则该字段不存在，需自行从 `text` 字段解析 JSON。`videoRecognitionResult` 中的时间戳为毫秒级 long 类型，而 `videoParts` 中的时间为 `HH:mm:ss` 字符串格式，两者格式不同。
 
-## 场景最佳实践
+Token 消耗通过 `usage` 对象返回（`inputTokens`、`outputTokens`、`totalTokens`）。
 
-| 场景 | 分镜方式 | 识别方式 | 是否启用前置简化 | 备注 |
-|------|---------|---------|----------------|------|
-| 节目 | ASR | ASR + VL | 推荐开启 | VL 用于捕捉画面信息辅助判断转场 |
-| 新闻 | ASR | 仅 ASR | 视情况 | 新闻音频通常清晰，不推荐启用 VL |
-| 其他 | ASR | ASR | 信息量少时不建议开启 | 优先尝试纯 ASR，效果不足再加 VL |
+## 异步任务管理
+
+典型流程：
+
+1. 调用 `SubmitVideoDetectShotTask` 提交任务，获取 `taskId`
+2. 轮询 `GetVideoDetectShotTask` 查询状态，`taskStatus` 为 `SUCCESSED` 时读取结果
+3. 如需取消，调用 `UpdateVideoDetectShotTask`，传入 `taskStatus: "CANCELED"`
+
+并发配置通过 [GetVideoDetectShotConfig](../../raw/_short/api-quanmiaolightapp-2024-08-01-getvideodetectsh-9cd22ac53507d103.md) 查询、[UpdateVideoDetectShotConfig](../../raw/_short/api-quanmiaolightapp-2024-08-01-updatevideodetec-4e8f4cc6d43a8ca0.md) 修改，`asyncConcurrency` 取值范围为 **[2, 10]**。
 
 ## 限制与注意事项
 
-- **前置条件**：必须先在百炼控制台开通"影视传媒视频理解"服务（免费）
-- **排重机制**：异步接口的 `deduplicationId` 相同时，72 小时内拒绝重复提交
-- **历史数据有效期**：`originalSessionId` 引用的历史任务数据超过约 7 天后可能失效，系统会自动重跑前置步骤
-- **并发限制**：异步任务并发数范围 [2, 10]，超出范围的设置无效
-- **任务取消**：UpdateVideoDetectShotTask 当前仅支持 `CANCELED` 状态，不支持暂停或恢复
-- **权限错误**：HTTP 403 / `NoPermission` 通常由 `workspaceId` 赋值错误或 RAM 权限不足导致
-- **结构化降级**：`videoParts` 字段可能因 LLM 输出格式异常而缺失，业务侧应做好 fallback 到 `text` 字段的解析逻辑
+- 所有接口的 RAM 授权 Action 前缀为 `quanmiaolightapp:`，资源类型为全部资源（不支持资源级授权）
+- 常见错误码 `403 NoPermission`：检查 `workspaceId` 是否正确赋值
+- 异步任务排重窗口为 72 小时；历史任务数据保留约 7 天
+- 在线接口为流式返回（header 中含 `event` 字段如 `task-finished`），异步接口为标准 JSON 响应
+- 自定义 prompt 中需保留 `{query}` 占位符，系统会将识别结果注入该位置
+- 所有接口于 2025-10-20 新增上线
 
 ## 来源文档
 

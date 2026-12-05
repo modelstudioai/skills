@@ -1,53 +1,52 @@
 # agent development quanmiao light application series
 
-全妙轻应用系列是百炼平台提供的官方预置应用，开发者可通过 API 接口直接调用，无需自行构建 Agent 流程。该系列涵盖多种轻量级应用场景，支持通过 RAM 权限体系进行访问控制，并基于业务空间（Workspace）进行资源隔离与管理。本文汇总了全妙轻应用的接入方式、权限配置及常见问题排查要点。
+全妙轻应用系列是百炼平台提供的官方预置应用，开发者可通过 API 接口直接调用，无需自行构建 Agent。该系列提供独立的计费体系和使用指南，适用于快速集成特定场景的 AI 能力。本文汇总其核心使用方式、权限配置及常见问题排查方法。
 
-## 文档结构与入口
+## 文档体系与功能概览
 
-根据 [官方应用-全妙轻应用系列](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-light-application-series.md)，该系列的完整文档体系包括：
+根据 [官方应用-全妙轻应用系列](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-light-application-series.md)，该系列包含以下子模块：
 
-| 文档 | 说明 |
+| 模块 | 说明 |
 |------|------|
-| 更新公告 | 功能迭代与版本变更记录 |
-| 计费说明 | 调用计费规则与额度说明 |
-| 使用指南 | 控制台操作与应用配置流程 |
-| 开发文档 | API 接口定义、参数说明与调用示例 |
-| 常见问题 | 典型报错与排查方案 |
+| 更新公告 | 版本迭代与功能变更记录 |
+| 计费说明 | 全妙轻应用独立计费规则 |
+| 使用指南 | 控制台操作与基本使用流程 |
+| 开发文档 | API 接入与参数详情 |
+| 常见问题 | 典型错误排查 |
 
-开发者应优先阅读**开发文档**获取接口规范，再结合**使用指南**完成应用配置。
+> **注意**：当前可获取的原始文档为目录索引页和 FAQ 页，具体支持的模型列表、API 参数定义等详细信息需参阅其子文档（开发文档、使用指南）。本页面仅基于已有内容整理。
 
-## 权限与接入配置
+## 关键参数
 
-调用全妙轻应用 API 前，需完成以下权限配置：
+调用全妙轻应用 API 时，需要关注以下核心参数：
 
-### 1. RAM 策略授权
+- **`workspaceId`**：业务空间 ID，格式如 `ws_cpgCvmBeG...`。必须填写当前 RAM 用户或 RAM 角色所属的业务空间 ID，可在百炼控制台的「业务空间详情」对话框中获取。
+- **`agentKey`**：应用标识，同样从业务空间详情中获取。
+- **`contents`**：对话内容数组，历史对话场景下需确保上下文数据完整且未过期。
 
-为 RAM 用户或 RAM 角色附加系统策略 `AliyunQuanMiaoLightAppFullAccess`。可通过 [RAM 控制台](https://ram.console.aliyun.com/) 操作，也可调用 `AttachPolicyToUser` 接口实现程序化授权。
+## 权限配置
 
-### 2. 业务空间权限
+调用 API 前需完成两层授权，详见 [全妙轻应用常见问题](../../raw/_short/quanmiao-lightapp-faq-8f9a9b1494eea761.md)：
 
-在百炼控制台中，为目标 RAM 用户/角色授予对应业务空间的访问权限。未授权业务空间将导致 403 错误。
+1. **RAM 策略授权**：主账号在 RAM 控制台为子账号/角色附加系统策略 `AliyunQuanMiaoLightAppFullAccess`。也可通过 `AttachPolicyToUser` API 实现。
+2. **业务空间授权**：为 RAM 用户或 RAM 角色授予百炼业务空间访问权限。
 
-### 3. workspaceId 参数
-
-API 调用时必须正确填写 `workspaceId`，值为当前账号所属业务空间 ID（格式如 `ws_cpgCvmBeG...`）。获取路径：百炼控制台 → **业务空间详情** → **业务空间 id**。
-
-> **注意**：`workspaceId` 必须与当前 RAM 用户/角色实际归属的业务空间一致，跨空间填写会导致鉴权失败。详见 [全妙轻应用常见问题](../../raw/_short/quanmiao-lightapp-faq-8f9a9b1494eea761.md) 中的说明。
+缺少任一层授权均会返回 HTTP 403 错误。
 
 ## 常见错误与排查
 
 ### 403 权限不足
 
-**错误信息**：`"You are not authorized to do this operation"` 或 `"You are not authorized to perform this action"`
+错误信息：`"You are not authorized to do this operation"` 或 `"You are not authorized to perform this action"`
 
-**排查清单**：
-- ✅ RAM 用户已附加 `AliyunQuanMiaoLightAppFullAccess` 策略
-- ✅ RAM 用户已被授予目标业务空间权限
-- ✅ `workspaceId` 填写正确且属于当前账号的业务空间
+排查步骤：
+1. 确认已附加 `AliyunQuanMiaoLightAppFullAccess` 策略。
+2. 确认已授予对应业务空间权限。
+3. 检查代码中 `.workspaceId()` 的值是否与当前账号所属业务空间一致。
 
-### 历史对话调用返回 "No content found"
+### 400 Invalidcontents（历史对话场景）
 
-**现象**：HTTP 状态码 200，外层 `code` 为 `successful`，但 `data.status` 为 `FAILED`，`data.errorMessage` 为 `No content found`。
+表现为 HTTP 状态码 200、外层 `code: "successful"`，但 `data.status` 为 `FAILED`，`errorMessage` 为 `No content found`。
 
 ```json
 {
@@ -62,19 +61,18 @@ API 调用时必须正确填写 `workspaceId`，值为当前账号所属业务�
 }
 ```
 
-**排查方向**：
-1. 检查请求中 `contents` 字段是否为空或格式异常
-2. 确认历史对话上下文数据完整且未过期
-3. 若仍无法解决，提交工单并附上响应中的 `requestId`
+排查方向：
+- `contents` 字段是否为空或格式不正确。
+- 历史对话上下文是否完整、是否已过期。
+- 若仍无法解决，提交工单并附上响应中的 `requestId`。
 
-> **注意**：该场景下 HTTP 层返回成功但业务层失败，开发者不应仅依据 `httpStatusCode` 或外层 `success` 判断调用结果，必须检查 `data.status` 字段。更多细节参见 [全妙轻应用常见问题](../../raw/_short/quanmiao-lightapp-faq-8f9a9b1494eea761.md)。
+> **注意**：该错误的外层状态码为 200 且 `success: true`，开发者不能仅依赖 HTTP 状态码判断请求是否成功，必须检查 `data.status` 字段。
 
-## 开发建议
+## 限制与注意事项
 
-- **响应解析**：始终校验 `data.status` 而非仅依赖 HTTP 状态码，避免静默失败。
-- **权限最小化**：生产环境建议按需授权，避免直接使用主账号 AK 调用。
-- **参数获取**：`workspaceId` 和 `agentKey` 均从百炼控制台业务空间详情页获取，参考 [官方应用-全妙轻应用系列](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-light-application-series.md) 中链接的开发文档获取完整参数列表。
-- **错误追踪**：所有 API 响应均包含 `requestId`，排障时务必保留该字段用于工单提交。
+- 全妙轻应用采用独立计费，不等同于通用模型调用计费，接入前务必阅读 [官方应用-全妙轻应用系列](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-light-application-series.md) 中链接的计费说明文档。
+- API 响应存在"外层成功、内层失败"的情况，业务逻辑需解析 `data.status` 做二次判断。
+- `workspaceId` 填错不会报参数格式错误，而是返回 403 权限错误，容易误导排查方向。
 
 ## 来源文档
 

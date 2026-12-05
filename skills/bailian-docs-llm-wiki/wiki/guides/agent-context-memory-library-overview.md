@@ -1,124 +1,144 @@
 # agent context memory library overview
 
-记忆库（Memory Library）是阿里云百炼为大模型提供跨会话长期记忆的 API 服务。它自动从对话中提取关键信息并持久化存储，在后续会话中基于语义检索相关记忆并注入上下文，解决大模型受上下文窗口限制、跨会话无法保留信息的问题。本页汇总记忆类型、核心参数、API 使用方式与限制，供开发者快速接入参考。
+记忆库（Memory）是百炼平台为大模型提供跨会话长期记忆的 API 服务：自动从对话中提取关键信息并持久化，在后续会话中按语义检索相关记忆并注入上下文。它支持事实记忆、用户画像和技能记忆三种内容类型，可通过 REST API、Python SDK、Agent Harness 或工作流插件接入，多个应用可共享同一记忆库。本页汇总核心概念、接口与参数、接入方式及限制，便于开发者快速定位所需文档。
 
-## 核心概念与记忆类型
-
-记忆库以**记忆实体**（通常为 `user_id`）为隔离维度，不同用户的记忆互不干扰；一个记忆库可被多个应用共享。支持三种记忆内容：
+## 记忆类型与策略版本
 
 | 类型 | 说明 | 适用场景 |
 | --- | --- | --- |
-| **事实记忆** | 从对话中自动提取的关键事件和信息片段 | 动态事件信息 |
-| **用户画像** | 基于自定义模板提取的结构化属性（年龄、职业、爱好等） | 固定用户属性 |
-| **技能记忆** | 从可复用轨迹中归纳的任务方法，含名称、描述和内容 | 相似任务复用 |
+| 事实记忆 | 从对话自动提取的关键事件与信息片段 | 动态事件信息 |
+| 用户画像 | 基于自定义模板提取的结构化属性（年龄、职业、爱好等） | 固定用户属性 |
+| 技能记忆 | 从可复用轨迹归纳的任务方法（名称、描述、内容） | 相似任务复用 |
 
-> **注意**：[核心概念](../../raw/application-user-guide/agent-context/memory-library-overview/overview/concepts.md) 仅介绍事实记忆和用户画像两种类型，而 [记忆库](../../raw/application-user-guide/agent-context/memory-library-overview/memory-library.md) 及观测/审计文档已包含技能记忆。以较新的三类划分为准。
+> **注意**：[核心概念](../../raw/application-user-guide/agent-context/memory-library-overview/overview/concepts.md) 只描述了事实记忆与用户画像两种类型，而 [记忆库](../../raw/application-user-guide/agent-context/memory-library-overview/memory-library.md) 已新增「技能记忆」及 `GetSkillExport` 导出接口。以功能页为准，概念页尚未同步更新。
 
-### Pro 与 Lite 策略版本
+Add / Search 调用区分 **Pro** 与 **Lite** 两个策略版本，差别在于检索是否开启 Rerank（当前仅支持 `gte-rerank-v2`）：
 
-Add 和 Search 调用区分两个策略版本，核心区别是检索时是否开启 Rerank（重排序，目前仅支持 `gte-rerank-v2` 模型）：
+- Add 的版本由事实记忆规则的 `plan_version` 决定，创建规则时选择；
+- Search 的版本由请求参数 `plan_version` 独立控制，不传默认 Pro；
+- 规则创建后可在控制台或通过 API 修改 `plan_version`，仅影响新写入的记忆。
 
-- **Pro**：开启 Rerank，检索质量更高，适合对准确性要求高的场景。
-- **Lite**：关闭 Rerank，成本更低，适合高频调用、成本敏感的场景。
-- Add 调用的版本由记忆规则的 `plan_version` 决定；Search 调用的版本由请求参数 `plan_version` 独立控制，不传默认 Pro。规则创建后可修改策略版本，新写入的记忆遵循新版本，已有记忆不受影响。
+价格参考 [配置记忆规则](../../raw/application-user-guide/agent-context/memory-library-overview/create-memory/configure-rules.md)：事实记忆 Pro ¥0.03/次、Lite ¥0.018/次；用户画像 Pro ¥0.03/次、Lite ¥0.025/次。
+
+> **注意**：[常见问题](../../raw/application-user-guide/agent-context/memory-library-overview/integration-overview/faq.md) 称「生成的事实记忆与用户画像暂无失效日期」，但默认记忆库预置的「默认项目」规则有效期为 180 天，且规则可配置 7/30/180 天或永不过期。实际过期行为取决于规则配置，不要依赖「永久保存」的假设。
 
 ## 关键参数
 
-### 记忆规则配置
+**记忆规则（控制台配置）**
 
-每个记忆库最多可配置 **50 条事实记忆规则**和 **50 条用户画像规则**。事实记忆规则的主要参数：
+| 参数 | 取值 |
+| --- | --- |
+| 规则指令 | 默认规则指令（推荐）或自定义 |
+| 自动更新 | 默认开启，模型自动更新已有记忆 |
+| 记忆过期时间 | 7 天 / 30 天 / 180 天 / 永不过期 |
+| 记忆抽取策略版本 | Pro / Lite，默认 Pro |
+| 规则数量上限 | 每记忆库最多 50 条事实记忆规则 + 50 条用户画像规则 |
+
+**检索参数（SearchMemory）**
 
 | 参数 | 说明 |
 | --- | --- |
-| 规则指令 | 定义抽取策略，可选默认或自定义 |
-| 自动更新 | 模型自动更新记忆内容，默认开启 |
-| 记忆过期时间 | 7 天 / 30 天 / 180 天 / 永不过期 |
-| 记忆抽取策略版本 | Pro 或 Lite，不传默认 Pro |
+| `user_id` | 记忆实体 ID，记忆隔离维度 |
+| `messages` | 用于语义检索的对话记录 |
+| `top_k` | 最大召回数量，1~100 |
+| `min_score` | 相似度阈值 0.0~1.0，Pro 版本生效，默认 0.3；调优建议 0.5~0.7 |
+| `plan_version` | `pro` / `lite`，不传默认 Pro |
 
-用户画像规则需逐个定义字段的名称、描述、初始值和策略版本。详见[配置记忆规则](../../raw/application-user-guide/agent-context/memory-library-overview/create-memory/configure-rules.md)。
+控制台检索调试还提供「意图判别召回」（判断本轮是否需要召回）、「改写」（优化口语化查询）、「排序」（Rerank）三个开关。阈值过高会漏召，过低引入噪声；召回为空时先调低 `min_score` 排查。
 
-### 检索参数（SearchMemory）
+**其他常用字段**
 
-| 参数 | 说明 | 建议值 |
-| --- | --- | --- |
-| `user_id` | 记忆实体 ID | — |
-| `messages` | 用于检索的对话记录 | — |
-| `top_k` | 最大召回数量（1~100） | 按需设置 |
-| `min_score` | 相似度阈值（0.0~1.0），仅 Pro 版本生效，默认 0.3 | 0.5~0.7 |
-| `plan_version` | 策略版本，不传默认 Pro | — |
-
-控制台调试还支持**意图判别召回**（判断是否需要召回）、**改写**（优化口语化查询）和**排序**开关。阈值过高可能漏召，过低会引入噪声；召回为空时可先调低 `min_score` 排查。
-
-> **注意**：OpenClaw 插件配置中的 `minScore` 取值范围为 **0–100**（默认 0），与 API 的 `min_score`（0.0~1.0）量纲不同，接入时勿混用。
+- `profile_schema`：AddMemory 传入画像模板 ID 才会提取画像，否则只写事实记忆；
+- `meta_data`：建议用于记忆分类，便于精确检索；
+- `timestamp` / `created_at`：分别为消息发生时间与记忆写入时间（Unix 秒），由服务端记录，调用方不可指定。
 
 ## 使用方式
 
 ### 前提条件
 
-1. 在百炼控制台记忆库页面开通服务。
-2. 获取 `DASHSCOPE_API_KEY` 和业务空间 ID（`WorkspaceId`），API Key 须属于同一业务空间。
-3. Python SDK：`pip install agentscope-runtime`，并设置 `MEMORY_SERVICE_ENDPOINT="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory"`。
+1. 在百炼控制台记忆库页面点击**立即开通**；
+2. 获取 `DASHSCOPE_API_KEY` 与业务空间 ID，API Key 须属于同一业务空间；
+3. 服务地址：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/`。
 
-> **注意**：`agentscope-runtime` 依赖 `mcp.server.fastmcp`，该模块在 mcp 2.x 中已移除。若环境中 mcp 为 2.x，需执行 `pip install agentscope-runtime "mcp<2"`，否则 import 报错。
+Python SDK 安装 `pip install agentscope-runtime`，并显式设置 `MEMORY_SERVICE_ENDPOINT`（未设置时 SDK 不会自动选择业务空间地址）。
 
-### API 概览
+> **注意**：`agentscope-runtime` 依赖 `mcp.server.fastmcp`，该模块在 mcp 2.x 中已移除。若环境为 mcp 2.x，需 `pip install agentscope-runtime "mcp<2"`，否则 import 报 `No module named 'mcp.server.fastmcp'`。详见 [快速开始](../../raw/application-user-guide/agent-context/memory-library-overview/overview/quickstart.md)。
 
-服务地址：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/`，Bearer Token 鉴权。主要接口：
+### 接口一览
 
-| 接口 | 方法 | 路径 | 说明 |
-| --- | --- | --- | --- |
-| AddMemory | POST | `/add` | 写入对话，自动提取记忆 |
-| AddMemoryAsync | POST | `/add-async` | 异步提交抽取任务 |
-| GetEvent | GET | `/events/{event_id}` | 查询异步任务详情 |
-| ListMemory | GET | `/memory_nodes` | 分页列出记忆 |
-| SearchMemory | POST | `/memory_nodes/search` | 语义检索，默认仅检索事实记忆 |
-| GetMemoryNode | GET | `/memory_nodes/{id}` | 获取单条记忆 |
-| UpdateMemory | PATCH | `/memory_nodes/{id}` | 更新记忆内容 |
-| DeleteMemory | DELETE | `/memory_nodes/{id}` | 删除记忆 |
-| CreateProfileSchema | POST | `/profile_schemas` | 创建画像模板 |
-| GetUserProfile | GET | `/profile_schemas/{id}/user_profile` | 获取用户画像 |
+服务地址与鉴权说明见 [长期记忆 API](../../raw/application-user-guide/agent-context/memory-library-overview/long-term-memory-2-0.md)。
 
-完整接口列表见[长期记忆 API](../../raw/application-user-guide/agent-context/memory-library-overview/long-term-memory-2-0.md)。
+| 接口 | 方法 | 路径 |
+| --- | --- | --- |
+| AddMemory | POST | `/add` |
+| AddMemoryAsync | POST | `/add-async` |
+| GetEvent | GET | `/events/{event_id}` |
+| ListMemory | GET | `/memory_nodes` |
+| SearchMemory | POST | `/memory_nodes/search` |
+| GetMemoryNode | GET | `/memory_nodes/{memory_node_id}` |
+| GetSkillExport | GET | `/skill/export/{memory_node_id}` |
+| UpdateMemory | PATCH | `/memory_nodes/{memory_node_id}` |
+| DeleteMemory | DELETE | `/memory_nodes/{memory_node_id}` |
+| CreateProfileSchema / List / Get / Update | POST / GET / GET / PATCH | `/profile_schemas[/{id}]` |
+| GetUserProfile | GET | `/profile_schemas/{id}/user_profile` |
 
-最小写入示例：
+SearchMemory 默认仅检索事实记忆。
+
+### 最小示例
 
 ```bash
+# 写入
 curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/add \
-  --header "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  --header "Content-Type: application/json" \
-  --data '{
-    "messages": [
-      {"role": "user", "content": "每天上午9点提醒我喝水"},
-      {"role": "assistant", "content": "好的，已记录"}
-    ],
-    "user_id": "user_001"
-  }'
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" -H "Content-Type: application/json" \
+  -d '{"user_id":"user_001","messages":[{"role":"user","content":"每天上午9点提醒我喝水"}]}'
+
+# 检索
+curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/memory_nodes/search \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" -H "Content-Type: application/json" \
+  -d '{"user_id":"user_001","messages":[{"role":"user","content":"我需要做什么？"}],"top_k":10,"min_score":0.3,"plan_version":"pro"}'
 ```
 
-### 用户画像流程
-
-创建画像模板（CreateProfileSchema）→ 调用 AddMemory 时传入 `profile_schema`（模板 ID）→ GetUserProfile 获取结构化属性。**不传 `profile_schema` 不会提取画像**；画像提取为异步过程，首次查询可能未返回属性值，需按重试策略再次查询。
+画像流程为：CreateProfileSchema → AddMemory（传 `profile_schema`）→ GetUserProfile。抽取为异步过程，首次查询可能返回空值，需按业务重试策略再查（示例中等待约 3 秒）。
 
 ### 集成路径
 
-- **Agent Harness**：在百炼智能体控制台直接配置记忆库，无需写代码。
-- **工作流插件**：为百炼工作流应用添加记忆读写能力。
-- **第三方插件**：如 OpenClaw 记忆插件，通过 `before_agent_start` / `agent_end` 钩子实现自动召回（autoRecall）与自动捕获（autoCapture），配置项含 `apiKey`、`userId`（必填）及 `topK`、`memoryLibraryId`、`projectId` 等可选项。注意插件为统一配置，所有 Agent 共享同一记忆，暂不支持按 Agent 独立配置。
+- **Agent Harness**：在百炼智能体中直接配置记忆库，无需写代码；
+- **工作流插件**：为工作流应用赋予自动读写记忆能力；
+- **自建链路**：直接调用 REST API / SDK，自行编排记忆注入；
+- **OpenClaw 插件**：`openclaw plugins install @modelstudio/modelstudio-memory-for-openclaw`，通过 `before_agent_start` / `agent_end` 钩子实现 autoRecall / autoCapture。必填 `apiKey`、`userId`，可选 `topK`（默认 5）、`minScore`、`profileSchema`、`memoryLibraryId`、`projectId`。
 
-### 观测与审计
+> **注意**：OpenClaw 插件的 `minScore` 取值范围为 **0–100**（默认 0），与 API 侧 `min_score` 的 **0.0~1.0** 量纲不同，迁移配置时勿直接照搬数值。另外该插件为统一配置，所有 Agent 共享同一记忆，暂不支持按 Agent 独立配置。
 
-- **记忆观测**：对照会话消息与关联的记忆变更，检查抽取结果。
-- **记忆审计**：按记忆库、实体、时间和记忆 ID 筛选变更记录（新增/更新/软删除/恢复/删除），查看前后快照，区分自动抽取与手动操作。
+## 观测与审计
 
-## 限制和注意事项
+- **记忆观测**：将原始会话消息与关联的记忆变更并列展示，用于核对某段对话抽取/更新了哪些记忆；
+- **记忆审计**：按记忆库、实体、时间范围（最近 7/30/90 天）和记忆 ID 筛选变更记录，查看变更前后快照，并通过「触发原因」区分自动抽取与手动操作。
 
-- **限流**（阿里云账号级别）：全部接口总计 ≤ 3000 QPM；add 接口 120 QPM；search 接口 300 QPM。超限返回 HTTP 429，建议退避重试；扩容需提交工单。
-- **默认记忆库**：每账号自带一个，不可删除但可编辑；预置一条"默认项目"事实记忆规则，默认有效期 180 天。
-- **删除不可恢复**：删除记忆库或记忆后内容无法恢复。仅需暂时停用记忆时，使用启用开关（软删除），可随时恢复。
-- **时效性记忆**：每条记忆带有服务端记录的 `timestamp`（Unix 秒级，调用方不能指定）。临时状态类记忆建议将时间戳格式化为 `[记录于 YYYY-MM-DD]` 前缀，并在系统提示词中同时给出当前日期和时效性判断指令——只加时间戳不加指令时多数模型会忽略日期。硬失效可配合记忆过期时间使用。此方式仅适用于自行编排注入链路的 API 应用。
-- **计费**：记忆库将于 **2026 年 8 月 20 日 10:00**（北京时间）开始商业化计费。Add/Search 免费额度自商业化生效日起 3 个月内有效；10,000 条免费存储长期有效。
+事件语义：新增、更新、**软删除**（关闭启用开关，可恢复）、**恢复**、**删除**（不可恢复）。观测中的历史内容与当前记忆状态可能不一致，当前内容以记忆详情为准。
 
-> **注意**：[常见问题](../../raw/application-user-guide/agent-context/memory-library-overview/integration-overview/faq.md) 称"事实记忆与用户画像暂无失效日期"，但记忆规则支持配置过期时间（7/30/180 天），且默认规则预置 180 天有效期。实际行为以规则配置为准，接入时请显式确认过期策略。
+## 限制与注意事项
+
+**限流**（阿里云账号级别，见 [限流说明](../../raw/application-user-guide/agent-context/memory-library-overview/integration-overview/limits.md)）
+
+| 范围 | 限流 |
+| --- | --- |
+| 全部接口合计 | 3000 QPM |
+| add | 120 QPM |
+| search | 300 QPM |
+
+超限返回 HTTP `429`，建议退避重试；扩容需提交工单。
+
+**其他约束**
+
+- 每个账号自带一个默认记忆库，不可删除，可编辑名称/描述与规则；删除自定义记忆库将清除全部内容且不可恢复。
+- 记忆按 `user_id` 隔离；跨业务场景可拆分多个记忆库。
+- 记忆抽取异步执行，对话结束后需等待抽取完成再查看观测/详情。
+- 时效性记忆处理：将 `timestamp` 格式化为 `[记录于 YYYY-MM-DD]` 前缀，并在系统提示词中同时给出当前日期与时效判断指令——只加时间戳不加指令，多数模型仍会把过期状态当作当前事实。硬失效则依靠规则的记忆过期时间。该做法仅适用于自行编排注入链路的应用，Agent Harness / 工作流插件由平台完成注入。
+- 回填历史对话时无法指定 `timestamp`，可将原始日期写入记忆正文作为替代。
+
+**计费**
+
+记忆库将于 **2026 年 8 月 20 日 10:00**（北京时间）开始商业化计费。Add / Search 免费额度自商业化生效日起 3 个月内有效，逾期作废；10,000 条免费存储长期有效。Playground 体验同样消耗额度或产生按量费用。
 
 ## 来源文档
 

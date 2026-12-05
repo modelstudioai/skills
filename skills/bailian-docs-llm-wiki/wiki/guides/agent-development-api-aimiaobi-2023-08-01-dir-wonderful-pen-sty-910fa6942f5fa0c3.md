@@ -1,93 +1,115 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful pen sty 910fa6942f5fa0c3
 
-妙笔（AiMiaoBi）文体仿写 API 目录提供了一组用于文体特征分析、自定义文体管理和写作文体查询的接口，属于百炼平台全妙解决方案产品的一部分。开发者可通过这些接口实现"学习样本文本风格 → 保存自定义文体 → 在写作中复用"的完整流程。所有接口均基于 AiMiaoBi 2023-08-01 版本，支持通过 OpenAPI Explorer 在线调试和自动生成 SDK 代码。
+本页面汇总百炼平台 AiMiaoBi（妙笔）`2023-08-01` 版本中「文体仿写」目录下的全部 API，覆盖文体特征分析、自定义文体的保存/查询/删除，以及系统预置写作文体列表的获取。典型使用链路为：先用 `RunStyleFeatureAnalysis` 对样本文本做风格分析（SSE 流式返回），再通过 `SaveStyleLearningResult` 将分析结果固化为可复用的自定义文体，后续用 List/Get/Delete 系列接口管理这些文体。完整接口清单见 [妙笔-文体仿写](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-style--2643c6b1d17d4109.md)。
 
 ## 接口总览
 
-本目录包含以下 6 个接口，覆盖文体仿写的核心生命周期：
+| 接口 | 用途 | RAM Action / 访问级别 | 业务空间参数 |
+| --- | --- | --- | --- |
+| RunStyleFeatureAnalysis | 内容特点（文体特征）分析，流式输出 | `aimiaobi:RunStyleFeatureAnalysis` / get | `WorkspaceId`（必填） |
+| SaveStyleLearningResult | 保存自定义文体 | `aimiaobi:SaveStyleLearningResult` / create | `AgentKey`（非必填） |
+| GetStyleLearningResult | 获取单条文体学习分析结果详情 | `aimiaobi:GetStyleLearningResult` / get | `AgentKey`（必填） |
+| ListStyleLearningResult | 分页获取文体学习分析结果列表 | `aimiaobi:ListStyleLearningResult` / list | `AgentKey`（必填） |
+| DeleteStyleLearningResult | 删除指定自定义文体 | `aimiaobi:DeleteStyleLearningResult` / delete | `AgentKey`（必填） |
+| ListWritingStyles | 按场景获取写作文体列表（含模板定义） | `aimiaobi:ListWritingStyles` / list | `WorkspaceId`（必填） |
 
-| 接口 | 功能 | RAM Action | 访问级别 |
-|------|------|------------|----------|
-| [RunStyleFeatureAnalysis](../../raw/_short/api-aimiaobi-2023-08-01-runstylefeatureanalysis-9944b2eede7623b9.md) | 对输入文本进行文体特征分析（流式输出） | `aimiaobi:RunStyleFeatureAnalysis` | get |
-| [SaveStyleLearningResult](../../raw/_short/api-aimiaobi-2023-08-01-savestylelearningresult-da5242a6d765f766.md) | 保存文体学习分析结果为自定义文体 | `aimiaobi:SaveStyleLearningResult` | create |
-| [GetStyleLearningResult](../../raw/_short/api-aimiaobi-2023-08-01-getstylelearningresult-5360d3dde2c4474f.md) | 获取单条文体学习分析结果详情 | `aimiaobi:GetStyleLearningResult` | get |
-| [ListStyleLearningResult](../../raw/_short/api-aimiaobi-2023-08-01-liststylelearningresult-6c5e1f83a5872222.md) | 分页获取文体学习分析结果列表 | `aimiaobi:ListStyleLearningResult` | list |
-| [DeleteStyleLearningResult](../../raw/_short/api-aimiaobi-2023-08-01-deletestylelearningresul-6b84f0160aafcb9d.md) | 删除指定自定义文体 | `aimiaobi:DeleteStyleLearningResult` | delete |
-| [ListWritingStyles](../../raw/_short/api-aimiaobi-2023-08-01-listwritingstyles-00ef4732c20d15a3.md) | 按场景获取系统预置写作文体列表 | `aimiaobi:ListWritingStyles` | list |
+所有接口的资源类型均为「全部资源」（`*`），不支持资源级授权，无条件关键字与关联操作。
 
-## 典型使用流程
+> **注意**：同一目录下存在两套业务空间标识——分析与文体列表类接口使用 `WorkspaceId`（形如 `llm-xxxxx`），文体学习结果 CRUD 类接口使用 `AgentKey`（形如 `xxxxx_p_efm`）。两者不可互换，接入时需分别获取。另外 `SaveStyleLearningResult` 文档把 `AgentKey` 标为非必填，但其错误码表提示 `NoPermission → 请检查 workspaceId 的赋值`，实际调用建议始终传入业务空间标识。
 
-```
-1. RunStyleFeatureAnalysis  ──→  输入样本文本，获得文体特征分析（SSE 流式）
-         │
-         ▼
-2. SaveStyleLearningResult  ──→  将分析结果保存为自定义文体（可修订后保存）
-         │
-         ▼
-3. ListStyleLearningResult / GetStyleLearningResult  ──→  查询已保存的文体
-         │
-         ▼
-4. 在写作接口中引用自定义文体 StyleKey 进行仿写
-         │
-         ▼
-5. DeleteStyleLearningResult  ──→  不再需要时删除自定义文体
+## 核心接口说明
+
+### 1. RunStyleFeatureAnalysis：文体特征分析
+
+请求语法（唯一在文档中显式给出 HTTP 路径的接口）：
+
+```text
+POST /quanmiao/aimiaobi/runStyleFeatureAnalysis HTTP/1.1
 ```
 
-`ListWritingStyles` 独立于上述流程，用于查询系统内置文体（如营销、公文、传媒等场景）。
+请求参数：
 
-## 关键参数说明
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| WorkspaceId | string | 是 | 百炼业务空间 ID，如 `llm-2setzb9x4ewsd` |
+| Contents | array\<string\> | 否 | 自定义样本文本集合，用于提取写作风格 |
+| MaterialIds | array\<integer\> | 否 | 素材库 ID 集合，从已上传素材中提取风格 |
 
-### 业务空间标识
+返回为 SSE 风格的流式结构，详见 [RunStyleFeatureAnalysis](../../raw/_short/api-aimiaobi-2023-08-01-runstylefeatureanalysis-9944b2eede7623b9.md)：
 
-> **注意**：不同接口使用了不同的业务空间标识参数名。`RunStyleFeatureAnalysis` 和 `ListWritingStyles` 使用 **WorkspaceId**（如 `llm-2setzb9x4ewsd`），而 `ListStyleLearningResult`、`GetStyleLearningResult`、`DeleteStyleLearningResult`、`SaveStyleLearningResult` 使用 **AgentKey**（如 `xxxxx_p_efm`）。两者均为必填（SaveStyleLearningResult 中 AgentKey 标记为非必填，但实际调用时建议传入）。请根据具体接口文档确认所需参数。
+- `End`：布尔值，`true` 表示本次输出结束，可作为消费循环的终止条件。
+- `Header`：`Event`（如 `result-generated`）、`EventInfo`、`SessionId`、`TaskId`、`TraceId`，异常时携带 `ErrorCode` / `ErrorMessage`。
+- `Payload.Output.Text`：增量输出文本。
+- `Payload.Usage`：`InputTokens` / `OutputTokens` / `TotalTokens`，用于计费与用量统计。
 
-### RunStyleFeatureAnalysis 请求参数
+其中 `Header.TaskId` 是后续保存文体的关键关联字段。
 
-- **WorkspaceId**（string，必填）：百炼业务空间 ID
-- **Contents**（array\<string\>，选填）：自定义样本文本集合，直接传入待分析的文本内容
-- **MaterialIds**（array\<integer\>，选填）：素材库 ID 集合，引用已上传到素材库的文档
+### 2. SaveStyleLearningResult：保存自定义文体
 
-请求方式为 `POST /quanmiao/aimiaobi/runStyleFeatureAnalysis`，返回为 SSE 流式结构，包含 `Header`（事件元信息、TaskId、SessionId）和 `Payload`（Output.Text + Usage token 统计）。通过 `End=true` 判断输出完成。
+请求参数（均为可选，但业务上需成组提供）：
 
-### SaveStyleLearningResult 请求参数
+| 名称 | 类型 | 说明 |
+| --- | --- | --- |
+| AgentKey | string | 业务空间唯一标识 |
+| TaskId | string | 必须与 SSE 接口返回的 `TaskId` 保持一致 |
+| StyleName | string | 保存后的文体名称，如「学习报告」 |
+| AigcResult | string | 模型生成的风格分析内容 |
+| RewriteResult | string | 用户人工修订后的内容 |
+| CustomTextIdList | array\<long\> | 自定义文本素材 ID 集合 |
+| MaterialIdList | array\<long\> | 素材库 ID 集合 |
 
-- **TaskId**（string）：与 RunStyleFeatureAnalysis 返回的 TaskId 保持一致
-- **AigcResult**（string）：AIGC 生成的分析内容
-- **RewriteResult**（string）：用户修订后的内容（可选，用于人工校正）
-- **StyleName**（string）：保存后的文体名称
-- **CustomTextIdList** / **MaterialIdList**（array\<long\>）：关联的素材引用
+返回 `PlainResult`：`Data`（boolean，是否保存成功）、`Code`、`Message`、`HttpStatusCode`、`Success`、`RequestId`。字段细节见 [SaveStyleLearningResult - 保存文体学习分析结果](../../raw/_short/api-aimiaobi-2023-08-01-savestylelearningresult-da5242a6d765f766.md)。
 
-### ListWritingStyles 请求参数
+实践要点：`AigcResult` 直接落库会保留模型原始输出；若前端允许用户编辑风格描述，应把编辑后的文本写入 `RewriteResult`，二者可同时保存以便回溯。
 
-- **WorkspaceId**（string，必填）
-- **Scene**（string，必填）：写作场景枚举值
-  - `market` — 营销写作
-  - `government` — 法定公文
-  - `custom` — 自定义写作
-  - `media` — 传媒类
-  - `office` — 事务公文
-- **MaxResults** / **NextToken**：游标分页参数
+### 3. 查询与删除
 
-返回的每个文体对象包含 `StyleKey`（唯一标识）、`StyleName`、`DistributeWriting`（是否支持分步骤写作）、`TemplateDefine`（模板字段定义，含级联字段、枚举、校验规则等）。
+- **ListStyleLearningResult**：入参 `AgentKey`（必填）、`Current`（页码）、`Size`（每页条数，默认 10）。返回分页结构 `Current` / `Size` / `Total` 与 `Data` 数组，数组元素包含 `Id`、`StyleName`、`TaskId`、`AigcResult`、`RewriteResult`。适合做「我的文体」列表页。
+- **GetStyleLearningResult**：入参 `AgentKey` + `Id`（文体学习 ID，long）。返回除列表字段外，还包含 `MaterialIdList`、`CustomTextIdList`、`ContentList`（自定义文本实体：`Title`/`Content`/创建修改信息）与 `MaterialInfoList`（素材详情：`DocType` 支持 pdf/word/url/image、`TextContent`、`HtmlContent`、`PublicUrl`、`ThumbnailInBase64`、`ShareAttr` 等）。参见 [GetStyleLearningResult - 获取文体学习分析结果](../../raw/_short/api-aimiaobi-2023-08-01-getstylelearningresult-5360d3dde2c4474f.md)。
+- **DeleteStyleLearningResult**：入参 `AgentKey` + `Id`，返回 `Data: true` 表示删除成功。删除为不可逆操作，建议先用 Get 校验归属再删。
 
-### 分页模式差异
+> **注意**：`GetStyleLearningResult` 返回参数表中 `StyleName` 的描述与示例值被误写为「用户修订后内容」，与 `ListStyleLearningResult` 中的「文体风格名称」不一致。以 List 接口语义为准，`StyleName` 即文体名称。
 
-- `ListStyleLearningResult`：传统页码分页（`Current` + `Size`，默认每页 10 条）
-- `ListWritingStyles`：游标分页（`MaxResults` + `NextToken`）
+### 4. ListWritingStyles：预置写作文体与模板
 
-## 权限与鉴权
+入参：
 
-所有接口的资源类型均为"全部资源"（`*`），不支持资源级授权。需在 RAM 策略中授予对应的 `aimiaobi:<ActionName>` 权限。无额外条件关键字或关联操作要求。
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| WorkspaceId | string | 是 | 业务空间 ID |
+| Scene | string | 是 | 场景枚举：`market` 营销写作、`government` 法定公文、`custom` 自定义写作、`media` 传媒类、`office` 事务公文 |
+| MaxResults | integer | 否 | 单页最大返回数，示例 100 |
+| NextToken | string | 否 | 翻页 Token |
 
-常见错误码：HTTP 403 `NoPermission` — 通常由 WorkspaceId 赋值错误或 RAM 权限不足导致。
+返回 `TotalCount` / `MaxResults` / `NextToken` 与 `Data` 文体数组，每个文体包含 `StyleKey`（唯一标识，写作调用时使用）、`StyleName`、`StyleDescription`、`StyleImage`、`Emoji`、`DistributeWriting`（是否支持分步骤写作），以及 `TemplateDefine` 与 `DistributeStepTemplateDefine` 两套模板定义。
 
-## 限制和注意事项
+`TemplateDefine.Fields` 是前端动态渲染表单的依据，常用字段：`Key`、`Name`、`Required`、`BuildIn`、`InitialValue`、`MinLength`/`MaxLength`、`MinItemLength`/`MaxItemLength`、`Min`/`Max`/`MaxItem`、`Enums`（含 `Key`/`Name`/`CascadingFields`）、`CascadingFields`（级联子字段，可嵌套）、`Style`（`Type`、`Placeholder`、`Description`、`Suffix`、`ShowTime`、`Format`）。`Example` 提供 `Key`→`Value` 的示例填充。完整结构见 [ListWritingStyles - 获取写作文体列表](../../raw/_short/api-aimiaobi-2023-08-01-listwritingstyles-00ef4732c20d15a3.md)。
 
-1. **流式接口**：`RunStyleFeatureAnalysis` 采用 SSE 流式返回，客户端需支持流式读取；其他接口为标准 JSON 响应。
-2. **iframe 嵌入**：全妙产品支持 iframe 嵌入方式集成，具体方案参见客户对接文档。
-3. **素材类型**：`GetStyleLearningResult` 返回的素材详情中，`DocType` 支持 pdf、word、url、image 四种类型；图片类型的 `TextContent` 为空，缩略图通过 `ThumbnailInBase64` 字段返回。
-4. **共享属性**：素材的 `ShareAttr` 按位存储——第 1 位表示业务空间内共享，第 2 位表示租户内共享，第 3 位表示系统范围共享。
-5. **调试工具**：所有接口均可在 [OpenAPI Explorer](https://api.aliyun.com/api/AiMiaoBi/2023-08-01/) 中直接调试，免去手动签名计算。
+> **注意**：分页协议在本目录内不统一——`ListStyleLearningResult` 用 `Current`/`Size`/`Total` 页码分页，`ListWritingStyles` 用 `MaxResults`/`NextToken` 游标分页，封装 SDK 时不要复用同一分页器。此外 `ListWritingStyles` 的 `Success` 在参数表中标为 string，而 JSON 示例中为 boolean `true`，解析时应做兼容处理。
+
+## 典型调用流程
+
+1. 准备样本：上传素材得到 `MaterialIds`，或直接准备 `Contents` 文本数组。
+2. 调用 `RunStyleFeatureAnalysis`（传 `WorkspaceId`），按 SSE 逐帧读取 `Payload.Output.Text`，直到 `End = true`，记录 `Header.TaskId` 与累计文本。
+3. 可选：让用户在前端修订风格描述。
+4. 调用 `SaveStyleLearningResult`，传入相同的 `TaskId`、`StyleName`、`AigcResult`、`RewriteResult` 及素材 ID 集合，落库为自定义文体。
+5. 通过 `ListStyleLearningResult` 展示、`GetStyleLearningResult` 查看详情、`DeleteStyleLearningResult` 清理。
+6. 需要平台预置文体时，调用 `ListWritingStyles` 按 `Scene` 拉取 `StyleKey` 与模板定义。
+
+## 使用方式与鉴权
+
+- 所有接口属于云产品 OpenAPI（产品代号 `AiMiaoBi`，版本 `2023-08-01`），可在 OpenAPI Explorer 中直接调试并自动生成多语言 SDK 示例，免去手工签名。
+- 通过 RAM 用户/角色调用时，需在权限策略 `Action` 中授予对应的 `aimiaobi:*` 权限点（见上文总览表）；资源范围只能写 `*`。
+- 全妙产品支持 iframe 嵌入集成，前端一体化接入可参考「客户对接_全妙公有云 iframe 定制方案」。
+
+## 限制与注意事项
+
+- **业务空间必填性差异**：`RunStyleFeatureAnalysis`、`ListWritingStyles` 强制 `WorkspaceId`；CRUD 类接口使用 `AgentKey`。缺失或错配会返回 HTTP 403 `NoPermission`（`You are not authorized to perform this action.`），排查方向为业务空间标识赋值。
+- **TaskId 一致性**：保存文体时 `TaskId` 必须来自同一次分析任务的 SSE 返回，否则无法正确关联分析上下文。
+- **素材类型**：`MaterialInfoList.DocType` 仅支持 pdf、word、url、image；图片类型的 `TextContent` 为空，风格分析请优先提供可解析文本。
+- **共享属性**：`ShareAttr` 按位存储（第 1 位业务空间内共享、第 2 位租户内共享、第 3 位系统范围共享），跨空间复用文体前需确认该值。
+- **URL 时效**：`Url` 为内部长期存储地址（到期删除），`PublicUrl` 为临时对外地址，`ExternalUrl` 仅作来源记录，不要将 `PublicUrl` 持久化到业务库。
+- **错误码**：各接口除文档列出的 403 外，其余错误码统一查阅 AiMiaoBi `2023-08-01` 错误中心；接口字段可能随版本变更，上线前请核对变更历史。
 
 ## 来源文档
 

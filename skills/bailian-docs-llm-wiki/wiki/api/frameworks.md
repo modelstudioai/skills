@@ -1,6 +1,6 @@
 # frameworks
 
-百炼平台提供与主流 AI 开发框架的集成能力，目前支持 **LlamaIndex**（Python）和 **Spring AI Alibaba**（Java）两大框架。开发者可以通过这些框架调用百炼的大模型服务、构建云端知识库、实现 RAG 检索增强生成等能力，无需从零对接底层 API。本文汇总各框架的核心组件、关键参数和使用方式。
+百炼平台提供与主流 AI 开发框架的集成能力，目前支持 **LlamaIndex**（Python）和 **Spring AI Alibaba**（Java）两大框架。开发者可以通过这些框架调用百炼的大模型服务、构建云端知识库、实现 [RAG 检索增强生成](../concepts/rag-retrieval-augmented-generation.md)等能力，无需从零对接底层 API。本文汇总各框架的核心组件、关键参数和使用方式。
 
 ---
 

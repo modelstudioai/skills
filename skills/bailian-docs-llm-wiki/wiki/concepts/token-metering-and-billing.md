@@ -110,4 +110,3 @@ GET /modelstudio/billing/trend?granularity=DAY&timePeriod.start=2026-08-01&timeP
 - [coding plan guide](../guides/coding-plan-guide.md)
 
 
-

@@ -1,134 +1,80 @@
-# 流式输出与实时交互
+# 流式输出（SSE）
 
-流式输出指模型在生成过程中逐块返回结果，客户端无需等待完整响应即可开始渲染；实时交互则进一步要求双向、低延迟的持续数据交换。百炼平台通过 HTTP SSE（Server-Sent Events）和 WebSocket/WebTransport 两类协议分别支撑这两种模式，覆盖文本对话、语音识别/合成、多模态音视频等场景。
+流式输出是百炼平台通过 Server-Sent Events（SSE）协议向客户端逐块推送模型生成结果的传输方式，响应 `Content-Type` 为 `text/event-stream`。相比等待完整结果一次性返回，SSE 让开发者可以在首个 token 生成后立即开始渲染或处理，显著降低用户感知延迟。
 
----
+## 各场景中的使用方式
 
-## 两种流式机制的区别
+### Managed Agents API
 
-| 维度 | HTTP 流式输出（SSE） | 实时交互（WebSocket / WebTransport） |
-|------|---------------------|--------------------------------------|
-| 协议 | HTTPS + `text/event-stream` | WebSocket 长连接；Web SDK 使用 WebTransport (HTTP/3) |
-| 方向 | 单向：请求发出后服务端持续推送 | 双向：客户端可随时发送音频/视频帧，服务端同步返回结果 |
-| 典型延迟 | 首 token 数百毫秒，后续逐 token 到达 | 端到端毫秒级，适合对话打断、实时字幕 |
-| 适用场景 | 文本聊天、Function Calling、思考链展示 | 语音对话、实时 ASR/TTS、多模态直播、实时翻译 |
-
----
-
-## 场景一：文本生成的流式输出
-
-### Chat Completions / Responses API
-
-在 OpenAI 兼容协议的请求体中设置 `stream: true`，服务端以 SSE 格式逐块返回 `delta`。Chat Completions 和 Responses 均支持此参数。
-
-```python
-from openai import OpenAI
-
-client = OpenAI(
-    api_key="your-api-key",
-    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
-)
-
-stream = client.chat.completions.create(
-    model="qwen-plus",
-    messages=[{"role": "user", "content": "解释量子计算"}],
-    stream=True
-)
-for chunk in stream:
-    print(chunk.choices[0].delta.content or "", end="", flush=True)
-```
-
-**关键参数：**
-
-- `stream`（bool）：开启流式输出。默认 `false`。
-- `stream_options.include_usage`（bool）：流式结束时在最后一个 chunk 中附带 token 用量统计。
-- `enable_thinking` + `thinking_budget`：开启思考模式时，思考过程同样以流式 delta 返回，客户端可据此分区渲染"思考"与"回答"。
-
-### DashScope 原生协议
-
-DashScope 通过请求头 `X-DashScope-SSE: enable` 或参数 `incremental_output: true` 启用增量流式输出。每次回调仅包含新增内容，而非累积全文。
-
-### CLI
-
-`bl text chat` 在终端（TTY）环境下默认开启流式输出（`--stream`）。管道或脚本中需显式传入 `--stream` 才会启用。注意 `--batch` 模式强制非流式，二者互斥。
-
----
-
-## 场景二：实时语音识别（Realtime ASR）
-
-通过 WebSocket 建立长连接，客户端持续推送音频帧，服务端返回中间识别结果和最终结果。适用于实时字幕、语音指令、会议转写等场景。
-
-**通用接入要点：**
-
-- 协议：WebSocket，握手时通过 Header 或 URL 参数传递 `api-key`。
-- 音频格式：采样率、编码格式、声道数因模型而异，需按子模块文档配置。
-- 中间结果：服务端在语句未完成时即返回 partial transcript，客户端可实时展示。
-
----
-
-## 场景三：实时语音合成（Realtime TTS）
-
-与非实时 TTS（提交全文、等待完整音频）不同，Realtime TTS 支持逐句或逐段输入文本，服务端流式返回音频片段。适用于对话系统的语音回复、流式播报等需要"边生成边播放"的场景。
-
----
-
-## 场景四：实时多模态对话（Omni Realtime）
-
-Qwen-Omni-Realtime 支持音频 + 视频的端到端实时交互。客户端通过长连接同时发送音频流和视频帧，模型实时理解并生成语音/文本回复。
-
-**AOQ SDK 核心流程：**
+Session 创建后，客户端通过专用 SSE 端点订阅事件流：
 
 ```
-createEngine → connect → enableSendMediaStream → 音视频操作 → disconnect → destroy
+GET /sessions/{session_id}/events/stream
 ```
 
-- **声明式状态管理**：设置目标状态后 SDK 自动完成切换，通过回调通知进度。
-- **媒体流控制**：部分模型要求收到 `session.updated` 事件后才能开始接收媒体数据，需通过 `enableSendMediaStream` 精确控制发送时机。
-- **自定义采集/播放**：支持外部 PCM 音频注入和原始/编码视频帧推送（两种模式不可混用）。
+平台推送的事件类型包括助手输出、工具调用请求和会话状态变更（`session_status`）。当会话从 `running` 回到 `idle` 时，SSE 携带 `stop_reason`（`end_turn` / `requires_action` / `retries_exhausted`），客户端据此决定下一步操作——继续对话、回填工具结果或处理失败。
 
-**平台覆盖：** Windows (C++)、macOS (ObjC)、Electron (TS)、Linux (C++/Python)、Android (Java)、iOS (ObjC)、HarmonyOS (ArkTS)、Web (JS)。
+### OpenAI 兼容 Agents API
 
-**Web 端特殊要求：**
-- 依赖 WebTransport（HTTP/3 / QUIC），必须在 HTTPS 安全上下文中运行。
-- 调用 `AoqClientEngine.isAoqSupported()` 检查浏览器兼容性。
-- npm 包名：`aoq-web-sdk`。
+创建 Session 时设置 `stream=true`，接口返回 `201 text/event-stream`。注意 **`201` 仅表示受理**，不代表 Turn 已执行完成；需持续消费事件流直到收到终态事件。后续轮次通过 POST Event 提交输入后，同样以 SSE 接收实时输出。
 
----
+### Flow Agent API（DashScope / Responses）
 
-## 场景五：实时翻译（LiveTranslate）
+- **DashScope API**：请求体中设置 `"stream": true`，响应以 SSE 逐块返回。适用于新版智能体应用（Agent 2.0）、旧版智能体应用和工作流应用。
+- **Responses API（OpenAI 兼容模式）**：同步调用支持流式；**异步调用（`background=True`）不支持流式输出**，只能通过轮询获取最终结果。
 
-Qwen-LiveTranslate-Realtime 面向跨语言的流式音视频内容转换，支持持续音频输入的实时翻译输出。与 Qwen-Audio-Realtime（侧重交互式音频推理）和 Qwen-Audio-Live（侧重持续流处理）定位不同，选型时需区分。
+### 千问联网检索 Agent
 
----
+`stream` 参数**必须为 `true`**，当前仅支持流式响应。SSE 事件中除生成文本外，还包含工具调用状态（`extra` 中的 `group` / `step` / `step_change`）、引用来源、追问推荐等结构化信息。尾包通过 `finish_reason: "stop"` 标识结束。
 
-## 关键配置与注意事项
+### 通义法睿
 
-### 连接管理
+法律咨询（`RunLegalAdviceConsultation`）、合同审查规则生成与结果生成、法规检索等接口均以 SSE 返回。开启 `deepThink` 后，返回结构从 `ResponseMarkdown` 切换为 `contents` 数组，按 `contentType` 区分深度思考内容与最终回答。
 
-| 关注点 | 建议 |
-|--------|------|
-| 网络稳定性 | 实时 API 依赖长连接，务必实现超时检测与自动重连 |
-| 并发限制 | 不同模型对并发连接数、单次会话时长有独立限制，查阅对应子模块文档 |
-| SDK 连接池 | Java SDK 默认 `connectionPoolSize=32`、`readTimeout=300s`；高并发场景按需调大，`maximumAsyncRequests` 须 ≤ 连接池大小 |
-| 临时鉴权 | 浏览器/移动端应通过后端生成临时 API Key（有效期 1–1800 秒），避免永久 Key 泄露 |
+### 妙笔（创作文章）与妙读（生成类）
 
-### 非实时 vs 实时的选型边界
+所有生成类接口（写作、润色、续写、摘要、导读、脑图等）统一采用 SSE 流式响应。妙读 `/miaodu/stream/*` 路径下的接口响应为三段结构（`RequestId` + `Header` + `Body`），`Header.Event` 标识事件类型，`Header.ErrorCode` 为 `success` 时表示正常。
 
-非实时音视频 API（audio-api-directory）采用 HTTP RESTful 接口，面向文件级离线处理，**不适用于实时对话、直播字幕等毫秒级响应场景**。如果业务需要流式 ASR 或流式 TTS，必须使用 realtime-api-directory 下的对应模块，而非简单地在非实时接口上开启 streaming 参数。
+### 语音合成（TTS）
 
-### Batch 模式与流式互斥
+Qwen-Audio-TTS 和 CosyVoice 通过请求头 `X-DashScope-SSE: enable` 开启流式，音频数据逐块推送，客户端可边接收边播放。省略该 Header 则同步返回完整音频文件链接。
 
-CLI 的 `--batch` 参数触发单次同步批量推理，强制关闭流式输出（超时 60–3600 秒）。异步文件批量推理（`bl batch create`）同样不支持流式。需要流式输出时不要使用任何 batch 模式。
+### 客服对话 Agent（伶鹊 CCAI）
+
+问答接口 `POST /sse/bailian/chat` 固定以 SSE 流式返回，无同步模式可选。
+
+## 关键参数与配置速查
+
+| 场景 | 启用方式 | 备注 |
+|------|----------|------|
+| Managed Agents | `GET .../events/stream` | 独立端点，长连接 |
+| OpenAI 兼容 Agents | 请求体 `stream=true` | 创建 Session 时指定 |
+| DashScope 应用调用 | 请求体 `stream=true` | — |
+| Responses API 同步 | SDK `stream=True` | 异步模式不可用 |
+| 联网检索 Agent | `stream=true`（必填） | 仅支持流式 |
+| 通义法睿 | `stream=true` | 部分接口固定 SSE |
+| 妙笔 / 妙读 | 接口默认 SSE | 无需额外参数 |
+| TTS（Qwen-Audio / CosyVoice） | Header `X-DashScope-SSE: enable` | 不设置则同步返回 |
+| 客服对话 Agent | 接口默认 SSE | 仅支持流式 |
+
+## 客户端实现要点
+
+1. **解析协议**：SSE 每条消息以 `data:` 开头、双换行分隔。使用语言内置的 SSE 客户端或 DashScope SDK 的流式迭代器，避免手动拼接 JSON 片段。
+2. **判断结束**：不同接口的终止信号不同——有的用 `finish_reason: "stop"`，有的用 `Header.Event` 终态值，有的用 `stop_reason`。务必按具体接口文档处理，不要假设统一的 `[DONE]` 标记。
+3. **错误与重连**：SSE 连接中断后，Managed Agents 可通过 GET Events 列表补回缺失事件；其他接口通常需要重新发起请求。建议在客户端实现指数退避重试。
+4. **超时设置**：流式连接可能持续数十秒甚至数分钟（如深度思考、多轮工具调用），HTTP 客户端的读超时应设为 120s 以上，避免因空闲间隔误断。
 
 ## 关联主题页
 
-- [qwen api reference](../api/qwen-api-reference.md)
-- [realtime api directory](../api/realtime-api-directory.md)
-- [audio api directory](../api/audio-api-directory.md)
-- [toolkits and frameworks](../api/toolkits-and-frameworks.md)
-- [cli capabilities](../guides/cli-capabilities.md)
-- [use cases](../guides/use-cases.md)
-- [more about models](../api/more-about-models.md)
-
+- [managed agents api](../api/managed-agents-api.md)
+- [managed agents api session api](../api/managed-agents-api-session-api.md)
+- [openai compatible agents api openai compatible agents api session](../api/openai-compatible-agents-api-openai-compatible-agents-api-session.md)
+- [flow agent api](../api/flow-agent-api.md)
+- [agent development tongyi farui](../guides/agent-development-tongyi-farui.md)
+- [agent development web search agent](../guides/agent-development-web-search-agent.md)
+- [agent development api aimiaobi 2023 08 01 dir wonderful pen creative articles](../guides/agent-development-api-aimiaobi-2023-08-01-dir-wonderful-pen-creative-articles.md)
+- [agent development api aimiaobi 2023 08 01 dir wonderful reading generate class](../guides/agent-development-api-aimiaobi-2023-08-01-dir-wonderful-reading-generate-class.md)
+- [audio api directory speech synthesis api reference](../api/audio-api-directory-speech-synthesis-api-reference.md)
+- [agent development official application voicepica ccai beebot agent](../guides/agent-development-official-application-voicepica-ccai-beebot-agent.md)
 
 

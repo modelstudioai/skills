@@ -1,8 +1,10 @@
 # audio api directory speech recognition api reference
 
-百炼平台语音识别 API 提供多种非实时（录音文件）转写模型，覆盖 Qwen-Audio-ASR、Fun-ASR、Paraformer 等系列，支持 HTTP API 及 Python、Java、C#、Ruby、Node.js、Android、iOS、HarmonyOS 等多语言 SDK。本文汇总各模型的接入方式、关键参数和使用限制，帮助开发者快速选型和集成。
+百炼平台语音识别 API 提供多种非实时（录音文件）转写模型，覆盖从短音频同步识别到长音频异步批量转写的场景。本文汇总各模型的接口地址、核心参数、SDK 接入方式及使用限制，帮助开发者快速选型和集成。
 
-## 支持的模型与功能
+## 支持的模型与调用模式
+
+平台当前提供以下语音识别模型系列，按调用模式可分为两类：
 
 | 模型系列 | 典型模型 ID | 调用模式 | 接口路径 |
 |---|---|---|---|
@@ -10,170 +12,163 @@
 | **Qwen-Audio-ASR-Filetrans** | `qwen-audio-3.1-asr-flash-filetrans` | 异步提交 + 轮询 | `/api/v1/services/audio/asr/transcription` |
 | **Fun-ASR** | `fun-asr` | 异步提交 + 轮询 | `/api/v1/services/audio/asr/transcription` |
 | **Fun-ASR-Flash** | `fun-asr-flash-2026-06-15` | 同步 / SSE 流式 | `/api/v1/services/aigc/multimodal-generation/generation` |
-| **Qwen-ASR** | 千问3-ASR-Flash / Filetrans | OpenAI 兼容或 DashScope | `/compatible-mode/v1/chat/completions` 或 DashScope 路径 |
+| **Qwen-ASR** | 千问3-ASR-Flash / Filetrans | OpenAI 兼容或 DashScope | 视子模型而定 |
 | **Paraformer** | `paraformer-v2` | 异步提交 + 轮询 | `/api/v1/services/audio/asr/transcription` |
-| **定制热词** | `speech-biasing` | CRUD 管理 | `/api/v1/services/audio/asr/customization` |
 
-详细目录见 [语音识别](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference.md) 和 [其他模型](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/non-realtime-asr-other-models.md)。
+详细目录结构见 [语音识别](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference.md)。
 
-### 同步 vs 异步选择
+### 同步 vs 异步的选择
 
-- **同步/流式模型**（Qwen-Audio-ASR、Fun-ASR-Flash）：一次请求直接返回结果，适合短音频或需要中间结果的场景。通过 `X-DashScope-SSE: enable` 开启流式返回。
-- **异步模型**（Filetrans、Fun-ASR、Paraformer）：提交任务获取 `task_id`，轮询查询状态直到完成，适合长音频。任务完成后下载 JSON 结果文件。
+- **同步/流式模型**（Qwen-Audio-ASR、Fun-ASR-Flash）：适合较短音频，一次请求即返回结果；开启 SSE 后可获取中间识别结果。
+- **异步模型**（Filetrans、Fun-ASR、Paraformer）：适合长音频或批量处理，采用"提交任务 → 轮询状态 → 下载结果"的三步流程，避免长连接超时。
+
+> **注意**：Qwen-ASR 系列中，千问3-ASR-Flash-Filetrans 仅支持 DashScope 异步调用，而千问3-ASR-Flash 同时支持 OpenAI 兼容和 DashScope 同步两种方式。美国地域不支持 OpenAI 兼容模式。详见 [Qwen-ASR HTTP API](../../raw/_short/qwen-asr-api-reference-6234af32190b8ba9.md)。
+
+## 接口地址与鉴权
+
+所有接口均使用业务空间专属域名，格式为：
+
+```
+https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/...   # 华北2（北京）
+https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/... # 新加坡
+```
+
+将 `{WorkspaceId}` 替换为控制台中的业务空间 ID，并使用**同地域**的 API Key。
+
+请求头统一要求：
+
+| Header | 值 | 说明 |
+|---|---|---|
+| `Authorization` | `Bearer <API_KEY>` | 必填 |
+| `Content-Type` | `application/json` | 必填 |
+| `X-DashScope-SSE` | `enable` / `disable` | 同步模型可选，控制流式返回 |
+| `X-DashScope-Async` | `enable` | 异步模型提交任务时必填 |
+
+> **注意**：旧域名 `dashscope.aliyuncs.com` 和 `dashscope-intl.aliyuncs.com` 仍可使用，但官方建议迁移至业务空间专属域名以获得更好的性能和稳定性。移动端 SDK（Android/iOS/HarmonyOS）部分文档示例仍使用旧域名的 WebSocket 地址（`wss://dashscope.aliyuncs.com/...`），实际开发时应优先使用新域名。
 
 ## 关键参数
 
-### 通用请求头
+### 同步模型（Qwen-Audio-ASR / Fun-ASR-Flash）
 
-| 参数 | 说明 |
-|---|---|
-| `Authorization` | `Bearer <API Key>`，必填 |
-| `Content-Type` | `application/json`，必填 |
-| `X-DashScope-SSE` | 同步模型可选，`enable` 开启流式返回 |
-| `X-DashScope-Async` | 异步模型提交时必填，固定为 `enable` |
-
-### 同步模型核心参数（以 Qwen-Audio-ASR 为例）
-
-参见 [Qwen-Audio-ASR HTTP API](../../raw/_short/qwen-audio-asr-http-api-90b9d62787e911f4.md)：
-
-- **`model`**：模型名称，如 `qwen-audio-3.1-asr-flash`
-- **`input.messages`**：消息列表，包含 `input_audio`（音频数据）和可选的 `input_text`（上下文）
-- **`input_audio.data`**：支持公网 URL 或 Base64 Data URI（如 `data:audio/wav;base64,...`）
-- 可在音频前添加对话上下文以提升专有词汇识别率
-
-### 异步模型核心参数（以 Filetrans 为例）
-
-参见 [Qwen-Audio-ASR-Filetrans HTTP API](../../raw/_short/qwen-audio-asr-filetrans-http-api-e0184f38f9d98459.md)：
-
-- **`model`**：如 `qwen-audio-3.1-asr-flash-filetrans`
-- **`input.file_urls`**：音视频文件 URL 列表，每次提交一个 HTTP(S) URL
-- **`input.context`**：可选对话上下文，提高专有词汇准确率
-- 任务状态：`PENDING` → `RUNNING` → `SUCCEEDED` / `FAILED`
-- 结果通过 `transcription_url` 下载，有效期 **24 小时**
-
-### 移动端 SDK 连接参数
-
-Android / iOS / HarmonyOS SDK 通过 JSON 字符串配置初始化参数：
+核心请求体结构如下（以 [Qwen-Audio-ASR HTTP API](../../raw/_short/qwen-audio-asr-http-api-90b9d62787e911f4.md) 为例）：
 
 ```json
 {
-    "url": "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
-    "apikey": "<your_api_key>",
-    "device_id": "my_device_id",
-    "service_mode": "1"
+  "model": "qwen-audio-3.1-asr-flash",
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_audio",
+            "input_audio": {
+              "data": "https://example.com/audio.wav"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }
 ```
 
-- `service_mode` 固定为 `"1"`（非实时语音识别）
-- 异步模型额外支持 `async_request` 参数控制同步/异步模式
+- **`input_audio.data`**：支持公网 URL 或 Base64 Data URI（如 `data:audio/wav;base64,...`）。
+- **上下文增强**：可在音频消息前添加 `input_text` 类型的 user 消息或 assistant 消息，提高专有词汇识别率。
+- **SSE 流式**：设置 `X-DashScope-SSE: enable` 后，`qwen-audio-3.0-asr-flash` 仅在音频时长 ≥ 1 分钟时才分多次返回中间结果。
 
-## 使用方式
+### 异步模型（Filetrans / Fun-ASR / Paraformer）
 
-### HTTP API 调用示例（异步 Filetrans）
+核心请求体结构（以 [Qwen-Audio-ASR-Filetrans HTTP API](../../raw/_short/qwen-audio-asr-filetrans-http-api-e0184f38f9d98459.md) 为例）：
 
-```bash
-# 1. 提交任务
-curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -H "X-DashScope-Async: enable" \
-  -d '{"model":"qwen-audio-3.1-asr-flash-filetrans","input":{"file_urls":["https://example.com/audio.wav"]}}'
-
-# 2. 查询任务（用返回的 task_id）
-curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
+```json
+{
+  "model": "qwen-audio-3.1-asr-flash-filetrans",
+  "input": {
+    "file_urls": ["https://example.com/recording.mp3"]
+  },
+  "parameters": {}
+}
 ```
 
-### Python SDK（DashScope 2.0）
+- **`file_urls`**：每次提交一个 HTTP/HTTPS URL。生产环境建议使用阿里云 OSS 等稳定存储。
+- **`parameters`**：可配置说话人分离（`diarization_enabled`）、说话人数（`speaker_count`）等，具体取决于模型支持情况。
+- **`context`**：可选对话上下文，用于提升专有词汇准确率。
 
-```python
-import dashscope, os
-
-client = dashscope.Client(
-    api_key=os.environ["DASHSCOPE_API_KEY"],
-    workspace="{WorkspaceId}",
-    region="cn-beijing",
-)
-job = client.audio.asr.jobs.create(
-    model="qwen-audio-3.1-asr-flash-filetrans",
-    file_urls=["https://example.com/audio.wav"],
-)
-job = client.audio.asr.jobs.wait(job=job)
-# job.results 中 transcription_url 为结果下载地址
-```
-
-详见 [Qwen-Audio-ASR-Filetrans Python SDK](../../raw/_short/qwen-audio-asr-filetrans-python-sdk-e244defb9b1288ee.md)。
-
-### C# SDK（同步 Flash 模型）
-
-```csharp
-using DashScope.Transcription;
-
-using var client = new FunAsrFlashFileTranscriber(new FlashFileTranscriberOptions {
-    Url = "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
-});
-var request = new FlashTranscriptionRequest {
-    Model = "qwen-audio-3.1-asr-flash",
-    Audio = "https://example.com/audio.wav",
-    Format = "wav",
-};
-var result = await client.TranscribeAsync(request);
-Console.WriteLine(result.Text);
-```
-
-如需流式接收，改用 `TranscribeStreamingAsync`。详见 [Qwen-Audio-ASR C# SDK](../../raw/_short/qwen-audio-asr-csharp-sdk-cb2dcbddee822ab1.md)。
-
-### Node.js SDK（异步 Filetrans）
-
-需 Node.js 18+，安装 SDK 后：
-
-```javascript
-import { TranscriptionClient } from 'dashscope-sdk-nodejs/asr'
-
-const client = new TranscriptionClient({
-  apiKey: process.env.DASHSCOPE_API_KEY,
-  workspaceId: process.env.DASHSCOPE_WORKSPACE_ID,
-  model: 'qwen-audio-3.1-asr-flash-filetrans',
-})
-const job = await client.transcribe('https://example.com/audio.mp3')
-```
-
-默认轮询间隔 3 秒，超时 10 分钟。详见 [Qwen-Audio-ASR-Filetrans Node.js SDK](../../raw/_short/qwen-audio-asr-filetrans-nodejs-sdk-6457111def74455c.md)。
+> **注意**：使用新加坡地域新版域名提交 Fun-ASR 任务时，请求体中**必须包含 `parameters` 对象**，即使为空 `{}`，否则任务可提交但识别会失败。
 
 ### 定制热词
 
-通过 [定制热词 HTTP API](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-http-api.md) 管理热词列表（创建/查询/更新/删除），模型固定为 `speech-biasing`。Python SDK 使用 `client.audio.vocabularies` 资源，Java SDK 使用 `VocabularyService` 类。
+通过独立的热词管理接口（`/api/v1/services/audio/asr/customization`）创建、查询、更新和删除热词列表，模型固定为 `speech-biasing`。热词列表在识别请求中通过参数引用，可显著提升特定领域词汇的识别率。详见 [定制热词 HTTP API](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-http-api.md)。
 
-## 地域与域名
+> **注意**：新加坡地域的子业务空间暂不支持热词功能。
 
-推荐使用业务空间专属域名：
+## SDK 接入方式
 
-| 地域 | 域名格式 |
-|---|---|
-| 华北2（北京） | `{WorkspaceId}.cn-beijing.maas.aliyuncs.com` |
-| 新加坡 | `{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com` |
+各模型提供的 SDK 覆盖范围如下：
 
-旧域名 `dashscope.aliyuncs.com` / `dashscope-intl.aliyuncs.com` 仍可使用，但建议迁移。不同地域的 API Key 不互通。
+| SDK | Qwen-Audio-ASR | Filetrans | Fun-ASR | Fun-ASR-Flash | Paraformer |
+|---|:---:|:---:|:---:|:---:|:---:|
+| HTTP API | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Python | — | ✅ | ✅ | — | ✅ |
+| Java | — | ✅ | ✅ | — | ✅ |
+| Node.js | — | ✅ | — | — | — |
+| C# | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ruby | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Android | ✅ | ✅ | ✅ | ✅ | ✅ |
+| iOS | ✅ | ✅ | ✅ | ✅ | ✅ |
+| HarmonyOS | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-> **注意**：部分移动端 SDK 文档中仍使用旧域名 `wss://dashscope.aliyuncs.com/...` 作为默认示例地址，而 HarmonyOS SDK 已统一使用新域名格式。开发时请根据实际地域替换为对应的业务空间专属域名。
+### 服务端 SDK 典型用法
 
-## 限制和注意事项
+**Python（异步模型）**：通过 `client.audio.asr.jobs.create` 提交任务，`jobs.wait` 阻塞等待完成，从 `job.results` 获取 `transcription_url` 下载结果。
 
-1. **SSE 流式返回条件**：`qwen-audio-3.0-asr-flash` 和 Fun-ASR-Flash 仅在音频时长 ≥ 1 分钟时才分多次返回中间结果；短音频即使开启 SSE 也仅返回最终结果。
+**Java（异步模型）**：使用 `Transcription` 类的 `asyncCall` 提交、`wait` 等待，返回 `TranscriptionResult`。
 
-2. **异步任务结果有效期**：任务完成后，识别结果和下载 URL 有效期为 **24 小时**，过期后无法查询或下载。
+**C#（同步模型）**：创建 `FunAsrFlashFileTranscriber`，调用 `TranscribeAsync` 获取完整文本；如需流式结果改用 `TranscribeStreamingAsync`。
 
-3. **文件输入要求**：异步模型每次仅支持提交一个 HTTP(S) URL；生产环境建议使用阿里云 OSS 等稳定存储。临时 `oss://` URL 有效期 48 小时，上传凭证限流 100 QPS。
+**Ruby（同步模型）**：`FlashFileTranscriber#transcribe` 返回最终文本；`transcribe_streaming` 可逐步读取中间结果。
 
-4. **新加坡地域限制**：子业务空间暂不支持热词功能；美国地域不支持 OpenAI 兼容模式。
+**Node.js（Filetrans）**：`TranscriptionClient#transcribe` 一步完成提交、轮询和结果下载，默认轮询间隔 3 秒、超时 10 分钟。
 
-5. **新版域名必须传 parameters**：使用新加坡新版域名提交 Fun-ASR 异步任务时，请求体必须包含 `parameters` 对象（即使为空 `{}`），否则识别将失败。
+### 移动端 SDK 调用流程
 
-> **注意**：Fun-ASR C# SDK 和 Paraformer C# SDK 的 `Model` 属性默认值均为 `qwen-audio-3.1-asr-flash-filetrans`，而非各自系列的模型 ID。调用时必须显式指定正确的模型（如 `fun-asr` 或 `paraformer-v2`），否则将调用错误的模型。
+Android / iOS / HarmonyOS SDK 遵循统一模式：
 
-6. **API Key 安全**：建议配置到环境变量，不要硬编码。移动端场景推荐使用有效期 60 秒的临时 API Key。
+1. 初始化 SDK，传入 JSON 配置（`url`、`apikey`、`service_mode: "1"`）
+2. 调用 `startFileTranscriber`（Android/HarmonyOS）或 `nui_file_trans_start`（iOS）
+3. 在 `onFileTransEventCallback` 回调中监听 `EVENT_FILE_TRANS_RESULT` 获取结果
+4. 异步模型额外支持 `queryFileTranscriber` / `nui_file_trans_query` 主动查询进度
+5. 调用 `release` / `nui_release` 释放资源
 
-7. **独享部署异步限制**：调用独享部署时若返回 `current user api does not support asynchronous calls`，需将 `X-DashScope-Async` 设为 `disable` 改用同步请求。
+## 限制与注意事项
+
+### 音频输入规格
+
+各模型对音频格式、文件大小和时长有具体限制，请查阅对应模型的音频规格文档。通用要点：
+
+- 同步模型支持公网 URL 和 Base64 Data URI 两种输入方式；Base64 编码会增大约 33% 的数据体积。
+- 异步模型仅接受服务端可访问的 HTTP/HTTPS URL。
+- 裸 PCM 输入需显式指定 `sample_rate`。
+
+### 异步任务生命周期
+
+- 任务提交后进入 `PENDING` 排队状态，排队时间取决于队列长度和文件时长，通常数分钟内开始处理。
+- 任务状态流转：`PENDING` → `RUNNING` → `SUCCEEDED` / `FAILED`。
+- **识别结果和下载 URL 有效期为 24 小时**，超时后无法查询或下载，请及时持久化结果。
+
+### 临时 URL 上传
+
+Filetrans HTTP API 支持通过文件上传接口生成临时 `oss://` URL（需设置 `X-DashScope-OssResourceResolve: enable`），但此方式**不推荐用于生产环境**：临时 URL 有效期 48 小时，上传凭证接口限流 100 QPS 且不支持扩容。
+
+### 独享部署兼容
+
+调用独享部署的 Filetrans 接口时，若返回 `current user api does not support asynchronous calls`，需将 `X-DashScope-Async` 设为 `disable`，改用同步请求。
+
+### 安全建议
+
+- API Key 应配置到环境变量，避免硬编码在代码中。
+- 移动端和临时调用场景建议使用时效性短（60 秒）的临时 API Key / Token，降低泄露风险。
 
 ## 来源文档
 

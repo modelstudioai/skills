@@ -1,130 +1,135 @@
 # agent development official application lingque ccai voice dialogue robot
 
-伶鹊 CCAI-语音对话机器人（文档中亦称"通义晓蜜 CCAI-语音对话机器人"）是百炼应用广场提供的官方应用，通过 Prompt 构建模式快速搭建具备大模型对话、语音播报（TTS）、语音转写（ASR）能力的实时语音交互机器人。开发者可在控制台完成配置与拨打测试，也可通过 `BailianVoiceBot/2025-01-01` OpenAPI 管理应用、变量、热词、克隆音及三方语音引擎，并借助 MQ 订阅接收通话事件。本文汇总其支持能力、关键参数、接入方式与限制。
+伶鹊CCAI-语音对话机器人（通义晓蜜CCAI）是百炼平台提供的官方应用，支持通过 Prompt 构建模式快速搭建具备大模型对话、语音播报和语音转写能力的实时语音交互机器人。开发者可通过控制台可视化配置或 OpenAPI（`BailianVoiceBot/2025-01-01`）进行应用管理、音色克隆、热词管理及三方语音引擎集成，按实际通话时长计费（0.1元/分钟）。
 
-## 产品能力与支持的模型
+## 支持的模型与核心功能
 
-### 对话模型（NLU）
+### 对话模型
 
-Prompt 构建模式下可选的对话模型为 **通义千问-Plus、通义千问-Max、通义千问-Turbo**（见 [语音对话机器人操作指南](../../raw/_short/operation-guide-341a932f019348c8.md)）。程序化获取可用模型列表使用 `ListNluModels`，返回结构为 `{Id, Name}`，例如 `qwen-plus` / 通义千问-Plus。应用的 NLU 引擎标识为 `PROMPTS`。
+根据[语音对话机器人操作指南](../../raw/_short/operation-guide-341a932f019348c8.md)，当前支持以下 NLU 模型：
 
-> **注意**：[语音对话机器人产品概述](../../raw/_short/product-0verview-904083736bb27a58.md) 仅笼统描述"支持多种模型选择"，未列出具体型号；实际可选范围以操作指南和 `ListNluModels` 接口返回为准。
+| 模型 ID | 名称 |
+|---------|------|
+| `qwen-plus` | 通义千问-Plus |
+| `qwen-max` | 通义千问-Max |
+| `qwen-turbo` | 通义千问-Turbo |
 
-### 语音引擎与音色
+可通过 [ListNluModels](../../raw/_short/api-bailianvoicebot-2025-01-01-listnlumodels-3666b64a51e391c7.md) API 获取最新可用模型列表。
 
-| 维度 | 取值 | 说明 |
-| --- | --- | --- |
-| TTS 引擎 `NlsEngine` | `BAILIAN`、`VOLC`（豆包）、`IFLYTEK`（科大讯飞） | 见 `ListVoices` 枚举 |
-| ASR 引擎 `NlsEngine` | `ALIYUN` 等 | 见 `CreateApplicationVersion` 的 `TranscriberConfig` |
-| 调用方式 `NlsAccessType` | `MANAGED`（平台托管）、`PROVIDED`（自带三方凭证） | 三方凭证通过 VoiceAccessProfile 管理 |
-| 内置音色示例 | 龙小夏 V2（温柔女声）、龙小夏、Cherry | `ListVoices` 分页查询，`PageSize` 固定 1000 |
-| 克隆音模型 | `CosyVoice`（口音还原相似度高、韵律流畅）、`QwenVc` | `ListCloneVoiceModels` / `CreateCloneVoice` |
+### TTS 语音引擎
 
-其他辅助能力：
+支持三种引擎接入方式：
 
-- **背景音**：`ListBackgroundMusics` 返回预置背景音（如"办公氛围"）。
-- **热词**：提升 ASR 对专业术语的识别率，词表格式为 `{"词语":"权重"}`，如 `{"苹果":"2","香蕉":"3"}`。
-- **TTS 试听**：`PreviewVoice` 可在不发起通话的情况下合成试听音频。
+| 引擎标识 | 说明 | 调用方式 |
+|----------|------|----------|
+| `BAILIAN` | 百炼内置引擎 | MANAGED / PROVIDED |
+| `VOLC` | 豆包（火山引擎） | PROVIDED |
+| `IFLYTEK` | 科大讯飞 | PROVIDED |
+
+### 音色克隆模型
+
+通过 [CreateCloneVoice](../../raw/_short/api-bailianvoicebot-2025-01-01-createclonevoice-7b39a48a8f79b3b1.md) API 创建自定义音色，支持模型：
+
+- **CosyVoice** — 口音还原相似度高、韵律流畅
+- **QwenVc** — 通义语音克隆
+
+### 其他能力
+
+- **热词管理**：提升 ASR 对专业术语的识别率，支持 CRUD 及批量导入导出
+- **变量管理**：在 Prompt 中通过 `${xxx}` 插入动态变量
+- **MQ 消息订阅**：支持 RocketMQ 4/5，可订阅接通、通话结束、录音就绪、话单生成、标签生成等事件
+- **背景音**：提供预置背景音（如"办公氛围"），通过 ListBackgroundMusics 获取
+- **指令控制**：支持 `#[HangUp]` 挂机指令
 
 ## 关键参数
 
-### 语音与对话配置
+### 语音配置参数
 
-| 参数 | 取值范围 | 说明 |
-| --- | --- | --- |
-| 音量 `Volume` | 0～100 | 值越大越响亮，默认示例 50 |
-| 语速 `SpeechRate` | -500～500 | 值越大语速越快 |
-| 音调 `PitchRate` | -500～500 | 值越大音调越高昂 |
-| 静默超时 | 1～60 秒 | 用户超过该时长未回复时播报静默话术 |
-| 并发 `Concurrency` | integer | 应用级并发设置，通过 `UpdateApplication` 修改 |
+| 参数 | 范围 | 说明 |
+|------|------|------|
+| Volume（音量） | 0 ~ 100 | 值越大声音越响亮 |
+| SpeechRate（语速） | -500 ~ 500 | 值越大语速越快 |
+| PitchRate（音调） | -500 ~ 500 | 值越大音调越高昂 |
+| 静默超时 | 1 ~ 60 秒 | 用户无回复超过该时长后播报静默话术 |
 
-### 指令与变量
+### 三方语音引擎凭证
 
-- **指令模板**：官方预置通用场景、服务满意度调研、家电上门安装预约、游戏福利推送介绍四种模板，支持完全自定义。
-- **变量占位符**：在指令中以 `${xxx}` 形式插入，运行时传入实际值；变量本身通过 CreateVariable / ListVariable / UpdateVariable / DeleteVariable 管理（含 `Name`、`DisplayName`、`Description`）。
-- **特殊指令**：话术中支持 `#[...]` 形式的控制指令，当前仅支持挂机指令 `#[HangUp]`，需引导模型在回复中原样输出。
-
-### 三方语音凭证（VoiceAccessProfile）
-
-按引擎填写不同字段（见 [CreateVoiceAccessProfile](../../raw/_short/api-bailianvoicebot-2025-01-01-createvoiceaccess-15fc791559669311.md)）：
+根据 [UpdateVoiceAccessProfile](../../raw/_short/api-bailianvoicebot-2025-01-01-updatevoiceaccess-275b3f4aa3b62c8f.md)：
 
 | 引擎 | 必填字段 |
-| --- | --- |
-| 豆包（VOLC） | `AppKey`、`AccessKey` |
-| 科大讯飞（IFLYTEK） | `AppId`、`ApiKey`、`ApiSecret` |
-| 百炼（BAILIAN） | `ApiKey` |
+|------|----------|
+| 豆包 (VOLC) | AppKey, AccessKey |
+| 科大讯飞 (IFLYTEK) | AppId, ApiKey, ApiSecret |
+| 百炼 (BAILIAN) | ApiKey |
 
-`AsrAppKey`、`TtsApiKey` 字段当前标注"暂无使用"，请勿依赖。
-
-## 使用方式
-
-### 控制台流程
-
-1. **开通**：应用广场 → 全部应用 → 通义晓蜜 CCAI-语音对话机器人 → 立即开通。
-2. **创建应用**：我的应用 → 创建应用，填写名称与描述后进入调试窗口。
-3. **配置**：选择模型、编写/选择指令模板、配置变量、音色与音量语速音调、静默超时。
-4. **测试**：点击"拨打"按钮发起软电话测试。
-5. **发布**：点击"发布"，提示"发布成功"即生效。
-6. **观测**：我的应用中查看调用量报表——当天按小时曲线、日期区间按天曲线，含总 Token / 输入 Token / 输出 Token 三条线。
-
-### OpenAPI 接入
-
-产品代码 `BailianVoiceBot`，版本 `2025-01-01`，RPC 签名风格，请求方式为 POST。建议直接使用[多语言预置 SDK](https://api.aliyun.com/api-tools/sdk/BailianVoiceBot?version=2025-01-01)，或在 OpenAPI Explorer 中在线调试并生成示例代码；自签名对接复杂度高（官方估计约 5 个工作日），建议先联系技术支持（钉钉群 147535001692）。详见 [API概览](../../raw/_short/api-bailianvoicebot-2025-01-01-overview-77158f70e4ded133.md)。
-
-API 按功能分组（完整清单见 [API目录](../../raw/_short/api-bailianvoicebot-2025-01-01-dir-a3e0aaebf3254205.md)）：
-
-| 分组 | 主要接口 |
-| --- | --- |
-| 通话与数据通道 | `BridgeWebCall`（软电话测试通话）、`GetDataChannelCredential`、`GenerateFileUploadParams`（文件上传参数，用于克隆音音频、热词压缩包） |
-| 应用管理 | `CreateApplication` / `GetApplication` / `ListApplications` / `UpdateApplication` / `DeleteApplication`；版本流：`CreateApplicationVersion` → `UpdateApplicationVersion` → `PublishApplicationVersion` |
-| 资源查询 | `ListNluModels`、`ListVoices`、`ListBackgroundMusics`、`PreviewVoice` |
-| 变量管理 | `CreateVariable` / `ListVariable` / `UpdateVariable` / `DeleteVariable` |
-| 热词管理 | `CreateVocabulary` / `GetVocabulary` / `ListVocabulary` / `UpdateVocabulary` / `DeleteVocabulary` / `ImportVocabulary` / `ExportVocabulary` |
-| 克隆音管理 | `CreateCloneVoice`（上传 wav + 指定 Model）/ `ListCloneVoice`（可按 `Draft`/`Published` 状态过滤）/ `UpdateCloneVoice` / `DeleteCloneVoice` / `ListCloneVoiceModels` |
-| 三方语音配置 | `ListVoiceEngines` / `CreateVoiceAccessProfile` / `ListVoiceAccessProfile` / `UpdateVoiceAccessProfile` / `DeleteVoiceAccessProfile` |
-| MQ 消息订阅 | `UpdateSubscription` / `GetSubscription` / `DisableSubscription` |
-
-绝大多数接口以 `BusinessUnitId`（百炼业务空间 ID，形如 `llm-xxxxxxxx`）作为租户隔离参数；分页接口统一使用 `PageNumber` / `PageSize`。
-
-### MQ 事件订阅
-
-通过 `UpdateSubscription` 将通话事件推送到自有 RocketMQ（支持 `ROCKET_MQ_4` / `ROCKET_MQ_5`），可订阅事件：
+### MQ 订阅事件类型
 
 | 事件 | 含义 |
-| --- | --- |
-| `Established` | 接通 |
+|------|------|
+| `Established` | 通话接通 |
 | `Released` | 通话结束 |
 | `RecordingReady` | 录音就绪 |
 | `CdrReady` | 话单生成 |
 | `LabelReady` | 标签生成 |
 
-RocketMQ 4 需提供 `Endpoint`、`Topic`、`ProducerId`；RocketMQ 5 额外需要 `UserName`、`Password`、`MqInstanceId`。参数细节见 [UpdateSubscription - 更新订阅信息](../../raw/_short/api-bailianvoicebot-2025-01-01-updatesubscriptio-60509edb5ab772d9.md)。
+## 使用方式
 
-### RAM 授权
+### 控制台操作
 
-RamCode 为 `bailianvoicebot`，授权粒度为**操作级**，所有 Action 的资源类型均为"全部资源"（`*`），不支持资源级授权。Action 命名规则为 `bailianvoicebot:<API名>`，例如 `bailianvoicebot:BridgeWebCall`、`bailianvoicebot:CreateApplication`。生产环境应使用仅授予所需 Action 的 RAM 用户 AccessKey，遵循最小权限原则，避免使用主账号密钥。
+1. 进入 **应用广场 → 全部应用 → 通义晓蜜CCAI-语音对话机器人 → 立即开通**
+2. 点击 **我的应用 → 创建应用**，填写名称和描述
+3. 配置机器人：选择模型、编写/选择指令模板、设置语音参数
+4. 点击"拨打"按钮进行测试
+5. 测试通过后点击"发布"
 
-## 计费
+> **注意**：控制台测试时不支持变量传入，需通过 API 调用时传参。
 
-依据 [伶鹊CCAI-语音对话机器人产品计费说明](../../raw/_short/billing-information-lingque-ccai-voice-dialogue--3055defccb38d6ed.md)：
+### API 接入
 
-- 免费开通，仅开通不使用不产生费用；
-- **按实际通话时长按量付费：0.1 元/分钟**；
-- 账单明细前往阿里云"费用与成本"控制台查询。
+产品代码为 `BailianVoiceBot`，API 版本 `2025-01-01`，采用 RPC 签名风格。详见 [API概览](../../raw/_short/api-bailianvoicebot-2025-01-01-overview-77158f70e4ded133.md)。
 
-## 限制与注意事项
+**核心 API 分组：**
 
-- **控制台测试不支持变量传入**：`${xxx}` 变量只能在 API 调用链路中注入，控制台拨打测试无法验证变量替换效果。
-- **`ListVoices` 的 `PageSize` 固定为 1000**，不可修改。
-- **特殊指令目前仅有 `#[HangUp]`**，其他控制指令暂未开放。
-- **克隆音需先上传音频文件**：通过 `GenerateFileUploadParams` 获取上传信息，再以 `FileKey`（如 `voice_clone/xxx.wav`）调用 `CreateCloneVoice`；热词批量导入同理（zip 包）。
-- **部分接口文档存在模板残留**：如 `CreateVocabulary`、`CreateVoiceAccessProfile` 标题写作"创建实例"，`DeleteVocabulary`、`DeleteCloneVoice` 写作"删除场景"，`ListVocabulary`、`GetVocabulary`、`ListCloneVoice` 写作"获取实例详情"，实际语义以接口名和参数为准。
+| 分组 | 主要接口 |
+|------|----------|
+| 应用管理 | CreateApplication, UpdateApplication, GetApplication, ListApplications, DeleteApplication |
+| 版本管理 | CreateApplicationVersion, UpdateApplicationVersion, PublishApplicationVersion |
+| 通话测试 | BridgeWebCall（软电话测试）, GetDataChannelCredential |
+| 变量管理 | CreateVariable, UpdateVariable, ListVariable, DeleteVariable |
+| 热词管理 | CreateVocabulary, UpdateVocabulary, ImportVocabulary, ExportVocabulary |
+| 克隆音管理 | CreateCloneVoice, UpdateCloneVoice, ListCloneVoice, DeleteCloneVoice |
+| 三方语音配置 | CreateVoiceAccessProfile, UpdateVoiceAccessProfile, ListVoiceEngines |
+| MQ 订阅 | UpdateSubscription, GetSubscription, DisableSubscription |
+| 辅助 | PreviewVoice（TTS试听）, ListVoices, ListBackgroundMusics, GenerateFileUploadParams |
 
-> **注意**：多个接口的"正常返回示例"中 `Message` 字段为 `Instance llm-xxx does not exist.` 之类的错误文案，这是文档示例数据问题，并非成功响应的真实内容；判断成功请以 `Code == "OK"` 且 `HttpStatusCode == 200` 为准。
+**典型工作流（API）：**
 
-> **注意**：同一批文档中 `BusinessUnitId` 等参数的"必填"标记不一致——例如 `UpdateVariable`、`UpdateVocabulary`、`DeleteApplication` 标为必填，而 `CreateVariable`、`DeleteVariable`、`CreateVocabulary` 等标为可选。从接口语义看该参数用于定位业务空间，建议**始终显式传入**，不要依赖"可选"标记。
+```
+CreateApplication → CreateApplicationVersion（配置Prompt/ASR/TTS）
+→ PublishApplicationVersion → BridgeWebCall（测试）
+→ UpdateSubscription（配置事件回调）
+```
 
-> **注意**：产品名称在不同文档中混用"伶鹊 CCAI"与"通义晓蜜 CCAI"（入口页与计费用前者，概述与控制台路径用后者），指向同一产品；检索控制台入口时请以"通义晓蜜CCAI-语音对话机器人"为准。
+所有接口的 RAM Action 前缀为 `bailianvoicebot:`，授权粒度为操作级，资源类型为全部资源（`*`）。建议使用 RAM 子账号并遵循最小权限原则。
+
+## 计费说明
+
+根据[伶鹊CCAI-语音对话机器人产品计费说明](../../raw/_short/billing-information-lingque-ccai-voice-dialogue--3055defccb38d6ed.md)：
+
+- 免费开通，不使用不产生费用
+- **按实际通话时长计费：0.1 元/分钟**
+- 账单详情前往阿里云费用与成本中心查询
+
+## 限制和注意事项
+
+> **注意**：产品概述文档中使用"通义晓蜜CCAI"名称，而计费文档和操作指南标题使用"伶鹊CCAI"，两者指同一产品，属于品牌名称迭代，功能无差异。
+
+- 当前仅支持 **Prompt 构建模式**，不支持可视化流程编排
+- 预置指令模板共 4 种：通用场景、服务满意度调研、家电上门安装预约、游戏福利推送介绍
+- 控制台调试不支持变量注入，生产环境需通过 API 传入变量值
+- ListVoices 接口的 PageSize 固定为 1000，不可修改
+- 自签名对接复杂度高（约 5 个工作日），建议优先使用官方 SDK 或联系技术支持（钉钉群：147535001692）
+- 克隆音状态分为 `Draft` 和 `Published`，需发布后方可在应用中使用
 
 ## 来源文档
 

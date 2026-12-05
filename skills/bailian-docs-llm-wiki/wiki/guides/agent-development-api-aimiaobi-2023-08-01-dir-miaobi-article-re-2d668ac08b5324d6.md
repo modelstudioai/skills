@@ -1,48 +1,53 @@
 # agent development api aimiaobi 2023 08 01 dir miaobi article re 2d668ac08b5324d6
 
-妙笔（AiMiaoBi）文章审校模块提供了事实性审核能力，支持通过联网搜索判断文章内容的事实正误。开发者可通过 API 自定义配置审核信息的来源 URL，将检索范围限定在指定站点内，从而提升审核结果的可控性和可信度。本文档汇总了事实性审核信源 URL 管理的三个核心接口：提交、查询和删除。
+本页面汇总百炼平台妙笔（AiMiaoBi）API `2023-08-01` 版本中「文章审校 - 事实性审核」目录下的信源 URL 管理接口。这组接口用于自定义事实性审核的联网检索来源：默认从全网检索，配置信源 URL 后则仅从指定 URL 列表中获取审核依据。共包含提交、查询、删除三个接口，详见 [妙笔-文章审校-事实性审核](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaobi-article-revie-98f73446d0d8df02.md)。
 
 ## 功能概述
 
-事实性审核的核心机制是联网搜索并比对事实。默认情况下，系统从全网检索信息；当用户通过 API 配置了信源 URL 后，审核信息来源将**仅限于已配置的 URL 列表**。完整的接口目录见 [妙笔-文章审校-事实性审核](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaobi-article-revie-98f73446d0d8df02.md)。
+事实性审核在联网搜索并判断正误的基础上，支持用户自定义搜索来源 URL。核心行为规则：
 
-该模块包含以下三个 API：
+- **未配置任何 URL**：审核信息默认从全网检索。
+- **已配置 URL**：审核信息**只**从配置的 URL 列表中获取，不再全网检索。
+- 每位用户最多可配置 **10 条**信源 URL。
 
-| 接口 | 用途 | RAM Action |
-|------|------|------------|
-| `SubmitFactAuditUrl` | 新增信源 URL | `aimiaobi:SubmitFactAuditUrl` |
-| `GetFactAuditUrl` | 查询当前生效的信源 URL 列表 | `aimiaobi:GetFactAuditUrl` |
-| `DeleteFactAuditUrl` | 删除指定信源 URL | `aimiaobi:DeleteFactAuditUrl` |
+## 接口列表
 
-所有接口的资源类型均为"全部资源"，不支持资源级授权。
+| 接口 | 作用 | RAM Action |
+| --- | --- | --- |
+| SubmitFactAuditUrl | 新增一条信源 URL | `aimiaobi:SubmitFactAuditUrl` |
+| GetFactAuditUrl | 查询当前生效的信源 URL 列表 | `aimiaobi:GetFactAuditUrl` |
+| DeleteFactAuditUrl | 删除指定的信源 URL | `aimiaobi:DeleteFactAuditUrl` |
+
+三个接口均不支持资源级授权（资源类型为全部资源 `*`），无条件关键字和关联操作。
+
+> **注意**：[GetFactAuditUrl - 获取事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-getfactauditurl-99a00a3a6ceaa9b7.md) 原文中该接口的访问级别标注为 `delete`，与其只读查询语义不符，疑为文档笔误；配置 RAM 策略时请以 Action 名称为准。
 
 ## 关键参数
 
-### 公共请求参数
+### 请求参数
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `WorkspaceId` | string | 是 | 百炼业务空间唯一标识，格式如 `llm-xx` |
+所有接口均需传入 `WorkspaceId`（string，必填），即阿里云百炼业务空间唯一标识（如 `llm-xx`）。
 
-### SubmitFactAuditUrl 专有参数
+| 接口 | 额外参数 | 说明 |
+| --- | --- | --- |
+| SubmitFactAuditUrl | `Url`（string，必填） | 要新增的信源 URL，如 `https://aliyun.com` |
+| GetFactAuditUrl | 无 | — |
+| DeleteFactAuditUrl | `Url`（string，必填） | 要删除的 URL，**必须与 GetFactAuditUrl 返回结果完全一致**才能删除成功 |
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `Url` | string | 是 | 要添加的审核信源 URL，例如 `https://aliyun.com` |
+### 返回参数
 
-详细参数定义参见 [SubmitFactAuditUrl - 提交事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-submitfactauditurl-7ea215332c708901.md)。
+三个接口共享统一的响应结构：
 
-### DeleteFactAuditUrl 专有参数
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| RequestId | string | 请求 ID |
+| Success | boolean | 请求是否成功 |
+| Code | string | 状态码 |
+| Message | string | 错误说明 |
+| HttpStatusCode | integer | HTTP 状态码 |
+| Data | string / array | Submit/Delete 返回成功提示字符串（如 `SUCCESSED`）；Get 返回 URL 字符串数组 |
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `Url` | string | 是 | 要删除的信源 URL，**必须与 `GetFactAuditUrl` 返回的值完全一致** |
-
-详细参数定义参见 [DeleteFactAuditUrl - 删除事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-deletefactauditurl-b6796061bd36bd1d.md)。
-
-### 公共返回结构
-
-所有接口共享以下返回字段：
+GetFactAuditUrl 正常返回示例：
 
 ```json
 {
@@ -51,39 +56,31 @@
   "Code": "DataNotExists",
   "Message": "success",
   "HttpStatusCode": 200,
-  "Data": "SUCCESSED"
+  "Data": ["aliyun.com"]
 }
 ```
 
-其中 `GetFactAuditUrl` 的 `Data` 字段为字符串数组（URL 列表），其余两个接口的 `Data` 为操作成功提示字符串。
-
 ## 使用方式
 
-### 典型工作流
+典型工作流：
 
-1. **添加信源**：调用 `SubmitFactAuditUrl`，传入 `WorkspaceId` 和目标 `Url`。
-2. **查看当前信源**：调用 `GetFactAuditUrl`，获取当前生效的 URL 列表。若列表为空，则审核使用全网检索。
-3. **移除信源**：先通过 `GetFactAuditUrl` 获取准确的 URL 值，再将其作为 `DeleteFactAuditUrl` 的入参进行删除。
+1. 调用 [SubmitFactAuditUrl - 提交事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-submitfactauditurl-7ea215332c708901.md) 添加信源 URL（不超过 10 条）。
+2. 调用 GetFactAuditUrl 确认当前生效的 URL 列表。
+3. 需要移除某条信源时，先通过 GetFactAuditUrl 取得准确的 URL 值，再原样填入 [DeleteFactAuditUrl - 删除事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-deletefactauditurl-b6796061bd36bd1d.md) 的 `Url` 入参执行删除。
 
-### 调试入口
+调试建议：三个接口均可在 OpenAPI Explorer 中直接运行（免去手动计算签名），并可自动生成 SDK 代码示例：
 
-三个接口均可在 OpenAPI Explorer 中直接调试，无需手动计算签名：
-
-- [SubmitFactAuditUrl 调试](https://api.aliyun.com/api/AiMiaoBi/2023-08-01/SubmitFactAuditUrl)
-- [GetFactAuditUrl 调试](https://api.aliyun.com/api/AiMiaoBi/2023-08-01/GetFactAuditUrl)
-- [DeleteFactAuditUrl 调试](https://api.aliyun.com/api/AiMiaoBi/2023-08-01/DeleteFactAuditUrl)
-
-运行成功后可自动生成 SDK 代码示例。
+- `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/SubmitFactAuditUrl`
+- `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/GetFactAuditUrl`
+- `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/DeleteFactAuditUrl`
 
 ## 限制和注意事项
 
-- **信源数量上限**：每位用户最多配置 **10 条**信源 URL。
-- **全网 vs 定向检索**：未配置任何 URL 时默认全网检索；一旦添加了 URL，审核将仅从已配置的 URL 中获取信息。如需恢复全网检索，需删除所有已配置的 URL。
-- **删除时 URL 必须精确匹配**：`DeleteFactAuditUrl` 的 `Url` 参数必须与 `GetFactAuditUrl` 返回值完全一致，否则无法删除。建议始终先查询再删除。
-
-> **注意**：原始文档中 `GetFactAuditUrl` 的 RAM 访问级别标注为 `delete`，这与其"读取"语义不符，疑为文档错误。实际权限配置请以 RAM 控制台或最新官方文档为准。详见 [GetFactAuditUrl - 获取事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-getfactauditurl-99a00a3a6ceaa9b7.md) 中的授权信息表。
-
-- **错误码**：各接口共享同一错误码体系，完整列表参见[错误中心](https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode)。
+- **数量上限**：每用户最多 10 条信源 URL，超出前请先删除不需要的条目。
+- **检索范围切换是隐式的**：只要列表中存在任意 URL，审核就只从这些 URL 取信息；如需恢复全网检索，需删除全部已配置 URL。
+- **删除时的 URL 匹配**：DeleteFactAuditUrl 要求入参与 GetFactAuditUrl 出参严格一致。注意 Submit 示例入参为 `https://aliyun.com`，而 Get 示例出参为 `aliyun.com`（不含协议头），实际删除时应以 Get 返回值为准，不要直接复用提交时的原始字符串。
+- **权限**：调用前需在 RAM 策略中授予对应的 `aimiaobi:*FactAuditUrl` Action。
+- **错误处理**：以 `Success` / `HttpStatusCode` 判断结果，更多错误码见 AiMiaoBi 2023-08-01 错误中心（`https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode`）。
 
 ## 来源文档
 
