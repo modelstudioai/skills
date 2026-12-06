@@ -68,7 +68,7 @@ Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用
 
 | 用户目标 | 按需阅读 |
 | --- | --- |
-| 首次使用、缺少 bl 或只检查本机运行条件 | [首跑](references/setup/overview.md)。给用户可复制的安装提示词时，在正文原样写出 https://bailian.aliyun.com/cli/install.md 。 |
+| 首次使用、缺少 bl 或只检查本机运行条件 | [首跑](references/setup/overview.md) |
 | 检查身份、工作空间或处理鉴权阻塞 | [认证](references/setup/authentication.md) |
 | 想查当前是预发还是生产、切换环境，或在预发训练、部署、查 RL/OPD 任务 | 先[识别控制面并给每条命令指定环境](references/setup/pre-release.md)，再核对该命令的实际网关。 |
 | 比较 OAuth、控制台网页和 RAM 登录，想知道哪种能续期、是否还要模型 Key，或选择无人值守方式 | [按接口核对三种授权的凭证来源、续期和模型 Key](references/setup/authentication.md#选择生产控制台授权方式)。OAuth 和 RAM 都能为 OpenAPI 签名并取得 Console 令牌，训练另验目标空间的模型 Key。 |

@@ -10,12 +10,6 @@
 
 ## 安装 Skill 时准备 CLI
 
-向用户提供可复制的安装提示词时，保留官方说明的完整 URL：
-
-```text
-请按照 https://bailian.aliyun.com/cli/install.md 检查并安装百炼 CLI，再为当前编程助手安装或启用官方 bailian-ft Skill。完成后告诉我 bl --version 的实际结果，并确认当前助手能读取这个 Skill。
-```
-
 在宿主实际执行任务的终端完成准备。macOS/Linux 将 `skill_dir` 设为已注册的 `bailian-ft` 目录并运行[包内脚本](../../scripts/ensure_bl.sh)。
 
 ```bash
