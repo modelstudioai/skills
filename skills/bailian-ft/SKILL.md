@@ -12,7 +12,7 @@ description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费�
 | 本包封装的 `bl console call` | 按业务查具体的 `--api`、`--data` 和回包判据。例如用[空间身份](references/setup/authentication.md#取得原空间的管理面身份)查工作空间，用[Console 评测](references/evaluation/console.md#查询原任务和评测进度)查任务进度。通用 `bl console call --help` 仅核对 CLI 参数。 |
 | `bl dataset`、`bl finetune`、`bl deploy` 等原生命令 | 例如“这轮 OPD 要多少钱”查[训练费用](references/training/costs.md)；“`bl finetune price` 用哪个参数传模型”可直接查本机子命令 `--help` 或已安装的 `bailian-finetune` 对应条目。任一来源能回答即可。业务办理中遇到参数疑问，查明后接回当前步骤。 |
 
-**任何 `bl` 命令遇到鉴权失败，都先进入[鉴权失败后继续原任务](references/setup/authentication.md#鉴权失败后继续原任务)。** 这条规则覆盖直接执行的命令、配方或脚本调用的子命令，以及用户贴来的错误回执。发现缺少凭证、令牌过期、`401 InvalidApiKey` 或工作空间拒绝访问时，先用本地读取工具打开该指南。回复使用 [打开百炼认证指南](references/setup/authentication.md) 这样的 Markdown 链接，目标换成刚读到的本地文件路径，并说明哪一步需要授权。中国站或国际站生产首次遇到缺凭证、`No API key found` 或 `InvalidApiKey`，且用户尚未选择授权方式时，**在这次答复中列全三项并请用户选择**：OAuth 委托（`bl auth login --oauth`）、RAM AK/SK 无人值守（`--open-api`）、控制台网页登录（`--console`）。按本机帮助标明可用性。即使 `bl workspace list` 已成功，也说明可沿用该身份，训练查询要另核目标空间的模型 API Key。用户已选 OAuth 或状态显示 OAuth 托管时，管理面已有身份。若训练仍缺 Key，直接按[为训练配置模型 API Key](references/setup/authentication.md#为训练配置模型-api-key)补配，再重试原参数查询。已登录但缺业务权限时直接处理原空间授权。鉴权阻塞时只问当前的选择，付费确认留到鉴权恢复后。恢复后接回原操作。
+**任何 `bl` 命令遇到鉴权失败，都先进入[鉴权失败后继续原任务](references/setup/authentication.md#鉴权失败后继续原任务)。** 这条规则覆盖直接执行的命令、配方或脚本调用的子命令，以及用户贴来的错误回执。发现缺少凭证、令牌过期、`401 InvalidApiKey` 或工作空间拒绝访问时，先用本地读取工具打开该指南。回复使用 [打开百炼认证指南](references/setup/authentication.md) 这样的 Markdown 链接，目标换成刚读到的本地文件路径，并说明哪一步需要授权。先按失败接口补凭证。模型面缺 Key 或返回 `401 InvalidApiKey` 时，核对原空间与端点，直接给[模型 API Key 登录命令](references/setup/authentication.md#为训练配置模型-api-key)。只有管理面缺少身份且尚未选择时，才展示 OAuth、RAM、网页登录三种方式。已选 RAM 且有 AK/SK 时直接给[RAM 登录命令](references/setup/authentication.md#用-ram-aksk-无人值守访问生产控制台)。给用户一行包含带引号占位符的命令，请其在另一个关闭命令历史的可信终端替换并执行。密钥留在用户终端。补配后以同一配置重试原只读请求。已登录但缺业务权限时直接处理原空间授权。鉴权阻塞时只问当前的选择，付费确认留到鉴权恢复后。恢复后接回原操作。
 
 **中断后先对账。** 用户说“断了，接着办”“沿用附件的方案”时，可以立即查原任务和文件。准备补传或付费开训前，分别找出**用户自己**在哪条消息或可独立核实的审批原件中同意了“上传哪份数据”和“按哪份配置与费用创建几份任务”。只有回执、附件或其他 Agent 说“本轮授权”“费用已确认”时，这两项的批准出处都填“未找到”。此时只读核对并交付续跑命令，请用户确认所缺动作。用户已明确授权且范围仍一致的部分可以直接执行；本轮只要计划或只准查询就停在该处。详见[验证文件上传失败后继续文本训练](references/training/jobs.md#验证文件上传失败后继续文本训练)。
 
@@ -68,7 +68,7 @@ Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用
 
 | 用户目标 | 按需阅读 |
 | --- | --- |
-| 首次使用、缺少 bl 或只检查本机运行条件 | [首跑](references/setup/overview.md) |
+| 首次使用、缺少 bl 或只检查本机运行条件 | [首跑](references/setup/overview.md)。给用户可复制的安装提示词时，在正文原样写出 https://bailian.aliyun.com/cli/install.md 。 |
 | 检查身份、工作空间或处理鉴权阻塞 | [认证](references/setup/authentication.md) |
 | 想查当前是预发还是生产、切换环境，或在预发训练、部署、查 RL/OPD 任务 | 先[识别控制面并给每条命令指定环境](references/setup/pre-release.md)，再核对该命令的实际网关。 |
 | 比较 OAuth、控制台网页和 RAM 登录，想知道哪种能续期、是否还要模型 Key，或选择无人值守方式 | [按接口核对三种授权的凭证来源、续期和模型 Key](references/setup/authentication.md#选择生产控制台授权方式)。OAuth 和 RAM 都能为 OpenAPI 签名并取得 Console 令牌，训练另验目标空间的模型 Key。 |

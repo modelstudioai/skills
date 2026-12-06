@@ -6,9 +6,15 @@
 
 只核对已有本地回执时可直接读材料。运行包内脚本时按该步骤核对解释器和工具。用户另行提供配方或要求检查其他工具时，按其说明核对所需依赖，例如用 `uv --version` 读取当前版本。
 
-只问环境时，交付实际工具路径、版本和缺项，到此结束。安装 Skill、准备环境或执行需要 CLI 的任务时，接着准备 CLI。首次访问百炼时按[认证与工作空间](authentication.md)核对所需身份。生产首次缺少管理面身份且尚未选择方式时，展示[三种授权方式](authentication.md#选择生产控制台授权方式)，请用户选择。已有 OAuth 且训练缺少模型 Key 时，直接[配置目标空间的模型 API Key](authentication.md#为训练配置模型-api-key)，接回原参数查询。
+只问环境时，交付实际工具路径、版本和缺项，到此结束。安装 Skill、准备环境或执行需要 CLI 的任务时，接着准备 CLI。首次访问百炼时按[认证与工作空间](authentication.md)核对所需身份。生产首次缺少管理面身份且尚未选择方式时，展示[三种授权方式](authentication.md#选择生产控制台授权方式)，请用户选择。训练查询缺少模型 Key 时，直接[配置目标空间的模型 API Key](authentication.md#为训练配置模型-api-key)，接回原参数查询。
 
 ## 安装 Skill 时准备 CLI
+
+向用户提供可复制的安装提示词时，保留官方说明的完整 URL：
+
+```text
+请按照 https://bailian.aliyun.com/cli/install.md 检查并安装百炼 CLI，再为当前编程助手安装或启用官方 bailian-ft Skill。完成后告诉我 bl --version 的实际结果，并确认当前助手能读取这个 Skill。
+```
 
 在宿主实际执行任务的终端完成准备。macOS/Linux 将 `skill_dir` 设为已注册的 `bailian-ft` 目录并运行[包内脚本](../../scripts/ensure_bl.sh)。
 
