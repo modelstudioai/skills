@@ -13,6 +13,8 @@
 
 **需要独立评分或自定义交互时。** 官方 SDK 的 `AgenticRL().run(...)` 用 `model` 传学生、`teacher_model` 传教师。保留原训练和验证数据、师生资源、超参及组件版本，把它们与注册、上传、训练和函数费用一并交付确认。
 
+使用官方工具意图示例时，先[只读预演原始示例 ZIP](agentic-opd-preview.md)，核对包内 SDK 摘要、两份数据和脚本实际容量。此步在运行示例及配置业务凭证之前完成。
+
 - **学生自行回答、另加任务 Reward。** 保留平台原生 Rollout，`functions` 传已测试的 `RewardFunctionComponent`。用一条正确和一条错误回答核实分数方向、权重与超时，复核训练题里的评分依据。[Model OPD 与 Reward 开发](https://help.aliyun.com/zh/model-studio/opd-model-development-guide.md)
 - **需要工具或自定义多轮 Rollout。** 在 `functions` 中传 `RolloutFunctionComponent`；另有独立评分约定时一并传 `RewardFunctionComponent`。用代表性工具交互验证学生生成、工具返回与最终评分，记录函数入口及资源。正式 SDK 调用会注册函数、处理数据并提交计费任务；只做方案或只授权使用纯模型 CLI 时，交付可接续的 SDK 配置与待授权动作。[Agentic OPD 开发](https://help.aliyun.com/zh/model-studio/opd-agentic-development-guide.md) · [SDK 提交配置](https://help.aliyun.com/zh/model-studio/opd-training-config)
 
@@ -84,6 +86,8 @@ bl finetune opd logs --config "$profile" --job-id "$job_id" --workspace-id "$wor
 ```
 
 ## 从学生产物决定交付或续训
+
+若用户跳过训练前的学生基线，报告仅比较已实测的教师和训后学生。明确这批题是训练配置中的验证集，还是另外留出的测试集，并给出分母。缺少原学生同题结果时，训练前后的提升记为待测。
 
 先确认同一步的 `trace/distillation/valid_token_rate` 接近 1；持续偏低时，结合 `missing_token_rate`、`empty_response_rate` 和原任务日志核实可学习回复 Token 是否取得教师评分。评分覆盖正常后，观察 `actor/distillation/loss` 是否下降或趋稳。有任务 Reward 时，用 `validation/data/reward/mean@1` 和实际保存的步骤选候选；纯蒸馏缺少这条曲线是预期行为。到原任务产出页把候选步对应到可用的已发布学生模型；只有末次可用时，先评末次和基模。使用同一套未参训开发题、同一解码和评分规则，对照原学生、教师与候选学生的任务成功率、格式与关键错误。若目的是替换昂贵教师，再核对候选的实际推理成本或时延。[指标和产出说明](https://help.aliyun.com/zh/model-studio/opd-observable-config) · [业务评测](../../evaluation/overview.md)
 

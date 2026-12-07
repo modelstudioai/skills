@@ -2,7 +2,7 @@
 
 ## 检查本机运行条件
 
-要操作百炼或检查工具版本时，在实际执行任务的终端运行 `command -v bl` 和 `bl --version`。按本次任务用子命令的 `--help` 核对所需入口和参数，例如托管评测用 `bl console call --help`。找不到 `bl` 时，检查已知安装目录是否只是缺少 PATH；已有可执行文件就按绝对路径验证。确实缺失时，按下文准备。 [百炼 CLI 安装说明](https://help.aliyun.com/zh/model-studio/cli/installation)
+要操作百炼或检查工具版本时，在实际执行任务的终端运行 `command -v bl` 和 `bl --version`。按本次任务用子命令的 `--help` 核对所需入口和参数，例如托管评测可从 `bl --introspect` 确认当前版本是否列出 `eval target get`、`eval task create` 或 `eval task get`，再查所用命令的帮助。需要原始业务回执时核对 `bl console call --help`。找不到 `bl` 时，检查已知安装目录是否只是缺少 PATH；已有可执行文件就按绝对路径验证。确实缺失时，按下文准备。 [百炼 CLI 安装说明](https://help.aliyun.com/zh/model-studio/cli/installation)
 
 只核对已有本地回执时可直接读材料。运行包内脚本时按该步骤核对解释器和工具。用户另行提供配方或要求检查其他工具时，按其说明核对所需依赖，例如用 `uv --version` 读取当前版本。
 

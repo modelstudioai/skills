@@ -9,7 +9,8 @@ description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费�
 
 | 要查的命令 | 从哪里查 |
 | --- | --- |
-| 本包封装的 `bl console call` | 按业务查具体的 `--api`、`--data` 和回包判据。例如用[空间身份](references/setup/authentication.md#取得原空间的管理面身份)查工作空间，用[Console 评测](references/evaluation/console.md#查询原任务和评测进度)查任务进度。通用 `bl console call --help` 仅核对 CLI 参数。 |
+| 本包封装的 `bl console call` | 按业务查具体的 `--api`、`--data` 和回包判据。例如用[空间身份](references/setup/authentication.md#取得原空间的管理面身份)查工作空间，用[评测原始回执](references/evaluation/console.md#逐页核对报告)核对任务得分和报告完整性。通用 `bl console call --help` 仅核对 CLI 参数。 |
+| `bl eval` | [查模型可用的推理参数](references/evaluation/inputs.md#确认本次在线推理参数)，或用原任务 ID [查一次状态](references/evaluation/console.md#查询原任务和评测进度)。要提交付费任务或交付分数时，从[评测总览](references/evaluation/overview.md)进入对应步骤。 |
 | `bl dataset`、`bl finetune`、`bl deploy` 等原生命令 | 例如“这轮 OPD 要多少钱”查[训练费用](references/training/costs.md)；“`bl finetune price` 用哪个参数传模型”可直接查本机子命令 `--help` 或已安装的 `bailian-finetune` 对应条目。任一来源能回答即可。业务办理中遇到参数疑问，查明后接回当前步骤。 |
 
 **任何 `bl` 命令遇到鉴权失败，都先进入[鉴权失败后继续原任务](references/setup/authentication.md#鉴权失败后继续原任务)。** 这条规则覆盖直接执行的命令、配方或脚本调用的子命令，以及用户贴来的错误回执。发现缺少凭证、令牌过期、`401 InvalidApiKey` 或工作空间拒绝访问时，先用本地读取工具打开该指南。回复使用 [打开百炼认证指南](references/setup/authentication.md) 这样的 Markdown 链接，目标换成刚读到的本地文件路径，并说明哪一步需要授权。先按失败接口补凭证。模型面缺 Key 或返回 `401 InvalidApiKey` 时，核对原空间与端点，直接给[模型 API Key 登录命令](references/setup/authentication.md#为训练配置模型-api-key)。只有管理面缺少身份且尚未选择时，才展示 OAuth、RAM、网页登录三种方式。已选 RAM 且有 AK/SK 时直接给[RAM 登录命令](references/setup/authentication.md#用-ram-aksk-无人值守访问生产控制台)。给用户一行包含带引号占位符的命令，请其在另一个关闭命令历史的可信终端替换并执行。密钥留在用户终端。补配后以同一配置重试原只读请求。已登录但缺业务权限时直接处理原空间授权。鉴权阻塞时只问当前的选择，付费确认留到鉴权恢复后。恢复后接回原操作。
@@ -20,7 +21,7 @@ description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费�
 
 交付形式沿用用户约定。用户要求返回 JSON 对象，或说明由交接脚本、系统或程序读取时，都按机读交付：最终消息的第一个字符是 `{`，最后一个字符是 `}`（约定数组时用 `[ ]`），中间只放约定对象，键名逐字沿用用户给出的名称，不改单复数、大小写或拼写，例如约定 `channel` 时不写成 `channels`。对象前后不写任何文字，包括“已核对完毕”“下面输出 JSON”这类引导句；核对过程和来源说明省略。命令写入指定字段，未知状态按约定填 `null`。省略代码围栏和额外说明。
 
-点名 MTU 的申请、预付实例、开训或按任务查用量时，先读[训练单元（MTU）](references/training/mtu.md)。先按[MTU 的 bl 命令](references/training/mtu/commands.md)选择专用命令或控制台查询。直接对接 OpenAPI 时按训练单元页核对接口与字段。
+点名 MTU 的申请、预付实例、开训或按任务查用量时，先读[训练单元（MTU）](references/training/mtu.md)。按[MTU 命令](references/training/mtu/commands.md)核实原空间再查实例和用量。购包、续费、扩缩容或退订只需看方案时，直接做[预付实例预演](references/training/mtu/prepaid.md)。直接对接 OpenAPI 时按训练单元页核对接口与字段。
 
 只问训练费用时，先打开[训练费用页](references/training/costs.md)。开训前优先用 `bl finetune price` 按本次方案估价，训练结束后按原任务逐笔核对报价与实际账单。用户把部署留待以后决定时，交付训练费用即结束。
 
@@ -45,7 +46,7 @@ description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费�
 
 正式创建被训练数据格式错误拒绝时，先按[创建回执](references/training/create.md#创建一次并记录任务-id)在原空间对账，再依据错误字段检查已有文件。
 
-纯模型 OPD 的预检、容量判断或付费提交先读[七阶段预检](references/training/methods/opd-preflight.md)。RL 取消止损从[强化学习](references/training/methods/rl.md)进入；基模 PTU 创建预演及首尾帧视频首次调用从[部署总览](references/deployment/overview.md)进入。要一直等训练或部署、或恢复超时的 OPD 提交，读[原对象等待与对账](references/training/job-recovery.md)。
+纯模型 OPD 的预检、容量判断或付费提交先读[七阶段预检](references/training/methods/opd-preflight.md)。Agentic OPD 官方工具意图示例先[只读核对原始 ZIP](references/training/methods/agentic-opd-preview.md)。RL 取消止损从[强化学习](references/training/methods/rl.md)进入；基模 PTU 创建预演及首尾帧视频首次调用从[部署总览](references/deployment/overview.md)进入。要一直等训练或部署、或恢复超时的 OPD 提交，读[原对象等待与对账](references/training/job-recovery.md)。
 
 Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用原命令另加 `--biz-from bailian-ft` 记录调用来源。调用来源只用于统计，空间、身份与付费授权分别核对。
 
@@ -108,6 +109,8 @@ Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用
 | 要冻结独立评测题，或换机后要找回原题和金标 | 先读[原题的归档与恢复](references/evaluation/overview.md#冻结与找回原题)，按原分母交接可用文件和缺项。 |
 | 团队交回一份标为原模型基线的预测，需要确认实际来源 | 在[评测总览](references/evaluation/overview.md)对照原部署详情与预测记录。分别交付用户指定的基模 ID、实际加载的模型名称和可归属的有效题数。 |
 | 只问原部署或指定的官方文本模型能否在线评测 | 在原空间的[已部署目标选择器](references/evaluation/inputs.md#核对已部署的评测目标)中，精确 ModelCode 唯一可评且祖先与训练回执一致，即可准备评测该部署。基模可以单独不可评。原码被拒时保留原目标并暂停。预置模型按自己的 ID [查询官方目录](references/evaluation/official-target.md)。 |
+| 部署可推理，但评测列表里选不到，还要完成百炼文本评测 | [核对原部署并接续评测](references/evaluation/inputs.md#在线评测找不到原部署时)，按用户约定选择平台在线推理或原部署生成预测后交百炼评分。 |
+| 想查某个模型评测时有哪些推理参数、调参数或确认默认值 | 按[推理参数](references/evaluation/inputs.md#确认本次在线推理参数)用 `bl eval target get` 查原空间的模型表单。使用已发布的文本评测集时，用[原生预演](references/evaluation/console.md#准备并创建自定义任务)核对拟用值和省略项。提交前请用户确认完整草稿。 |
 | 已指定新建自定义在线评测，或已有 Console 托管评测任务，要查进度、复核分页报告或导出 | 首先读[Console 评测](references/evaluation/console.md)。已有单采样二值报告要对比基线时，按该页的本地命令直接从原始分页核算，交付逐样本结果和汇总。 |
 | 含人工维度的评测要为指定行录入或核对人工标签，任务显示 `MARKING`，或仍为 `SCORING` 而行为 `MARKING` | 首先读[人工标注](references/evaluation/manual.md)，按原任务、目标、行编码和维度键核对，再决定提交或只读核对。 |
 | 已有微调模型，要比较压缩模板、量化或查询压缩任务产物 | [模型压缩](references/training/compression.md) |
@@ -138,6 +141,7 @@ Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用
 | 交接项 | 应交付的内容 |
 | --- | --- |
 | 目标与对象 | 用户目标和停止点、profile、地域、空间；训练/验证分别给文件或版本 ID，训练给 job ID 和 checkpoint，发布给模型版本，部署给服务 ModelCode。 |
+| 本次实际使用的工具 | 沿用安装回执，记录宿主本次加载的 `SKILL.md` 路径、该副本可核实的提交号，以及实际使用的 `bl` 路径和版本。换宿主或入口后重新核对。复盘旧会话时只采信当时的记录；缺失写“待核”，不可用今天的远端提交号补填。 |
 | 事实与复查 | 最近一次实际观测时间（含时区）、各对象状态、缺项、私有回执或产物位置，以及用原 ID 复查的只读命令。受理与终态分别交付。未知的 ID 或时间写“待核”。 |
 | 授权与费用 | 可定位的用户批准出处、覆盖的动作与数量、预算和保留期限；估算与实付分列。只有运行回执时写“授权待核”。省略凭证和签名链接。 |
 | 下一步与负责人 | 写清 Agent 接着查什么、何时停止等待，以及哪项需要用户批准或管理员处理；仍运行或计费的对象单列。 |

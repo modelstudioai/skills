@@ -51,6 +51,14 @@ bl deploy pause --config "$profile" --console-site "$console_site" --console-reg
 
 预演只回显动作与 ID。实际执行前须已查明身份、服务、状态、付费类型和授权；移除 `--dry-run` 会发起暂停。CLI 的内部列表预检可能找不到行仍继续提交，因此预检不能代替上述匹配。查到 `STOPPED` 时记为停用完成。恢复时在同一管理身份下用 `bl deploy resume` 的相同目标参数先预演，授权覆盖新增运行成本后才执行；原 ModelCode 回到 `RUNNING`、所需容量就绪后才可试用。若用户明确要永久删除，另核对是否关联有效预付实例、删除条件及删除授权。常规 `bl deploy delete` 会先读详情；DTU 在本版默认预检不能安全识别，已识别的 MU、CU、LoRA 只允许 `STOPPED` 或 `FAILED`。[部署 CLI](https://help.aliyun.com/zh/model-studio/cli/deploy) · [停止计费](https://help.aliyun.com/zh/model-studio/bill-query-and-cost-management) · [DTU 续费与退订](https://help.aliyun.com/zh/model-studio/dtu-model-deployment)
 
+**永久释放本次后付 MU。** 仅授权暂停时到 `STOPPED` 即结束。已获准永久释放时，对照创建回执核实原 ModelCode、后付方案和预付实例关联。`STOPPING` 期间只查原服务；确认 `STOPPED` 且无预付实例关联后，保留 CLI 默认预检，提交一次删除。
+
+```bash
+bl deploy delete --config "$profile" --deployed-model "$model_code" --yes --output json
+```
+
+收到 `DELETING` 或提交结果不明时，用 `bl deploy get --config "$profile" --deployed-model "$model_code" --output json` 回查。原空间同一服务返回 `404 NotFound` 才记为已释放。实扣金额需取得相应账期的账单，账单缺失时交付停止与释放回执，金额标为待核。[查询账单](https://help.aliyun.com/zh/model-studio/bill-query-and-cost-management)
+
 **释放本次创建的共享 LoRA 服务。** 用户已授权永久释放时，先确认评测结果已保存，用原空间 `bl deploy get` 核对 ModelCode、源模型、`plan=lora`、`charge_type=post_paid` 与创建回执。只需避免闲置费用时，停止调用即可。
 
 若服务仍为 `RUNNING`，先看默认删除命令是否已发出请求。只有明确在本地预检被拦截时，才沿用这次释放授权继续。北京后付共享服务实测可在上述条件满足后用 `bl deploy delete --deployed-model "$model_code" --skip-precheck --yes --output json` 提交一次，由服务端校验。公开 API 参考列出的状态条件更窄，其他环境以实际响应判定。记录删除请求 ID；收到 `DELETING` 后继续查询同一 ModelCode，收到 `404 NotFound` 才记录已释放。响应不明先查询原服务，拒绝则保存平台错误与当前状态。该操作只移除推理服务，训练产物另有生命周期。[部署管理 API](https://help.aliyun.com/zh/model-studio/get-deployment-api) · [部署 API 状态说明](https://help.aliyun.com/zh/model-studio/model-deployment-api-reference)

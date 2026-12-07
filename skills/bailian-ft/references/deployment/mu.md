@@ -16,6 +16,8 @@
 2. 合并部署的总容量等于每实例单位数乘实例数。例如一实例要 4 个单位，申请一个实例应传 `4`。官方创建接口推荐用 `template_id` 指定模板。运行本机 `bl deploy text create --help` 核对模板参数，再用 `--dry-run` 检查请求体。若 `--deploy-spec` 写入 `deploy_spec`，按下述目录值填写。在精确产物的后付模板中，取该模板的 `deploy_spec`，缺省时取 `template_id`。用 `model_unit_spec` 查单价和额度。例如后付模板 ID 为 `dps-example`、计费规格为 MU5 时，命令传 `--deploy-spec dps-example`，按 MU5 估价。目录缺少两个模板标识时，保留容量和原始回执，等待核实。需要分别设定 Prefill、Decode 容量的模板或预付费 MU 时，当前创建参数无法表达，交付缺项。[平台创建字段](https://help.aliyun.com/zh/model-studio/create-deployment-api)
 3. 将已知的规格和容量显式带入同一次预演，核对请求体的模型、展示名、方案、规格、总容量及 `billing_method=POST_PAY`，再按[MU 费率和保留窗口](costs.md#mu-按规格和运行时间估价)给出预计金额。 保存本次命令独立的标准输出和标准错误，从完整标准输出 JSON 读取 `body`。截取最后一行可能只得到右花括号；需要再核对时读取已保存的预演。
 
+`bl deploy text create` 通过原 profile 的模型端点和空间 Key 定位目标。`--workspace-id`、`--console-site` 和 `--console-region` 属于此处询价使用的管理面参数，创建命令只传它自身帮助列出的参数。
+
 ```bash
 bl deploy text create --config "$profile" --model-name "$model_name" \
   --display-name "$display_name" --plan mu --deploy-spec "$deploy_spec" \

@@ -89,6 +89,23 @@ Content-Type: application/json
 
 只需预演时交付路径和请求体。获准实调后，使用该空间的原生端点及 Bearer 鉴权发送一题。若当前 `bl text chat` 发往 `/compatible-mode/v1/chat/completions`，它的预演可用于检查 CLI 参数，实际试用走上表对应的原生接口。[CLI 文本对话](https://help.aliyun.com/zh/model-studio/cli/text-chat)
 
+**首题和批量预测共用同一推理入口。** 使用 `bl` 时显式指定已核实的 profile。另写 HTTP 或 SDK 脚本时，由宿主在启动子进程时提供原业务空间的 `DASHSCOPE_API_KEY`，以及按[所选 profile、站点与地域核对](../setup/authentication.md)的 HTTPS 推理源站 `DASHSCOPE_BASE_URL`（仅协议和域名）。缺任一项即停止发题。脚本不得读取 CLI 配置文件取 Key、回退到默认账号或写死国内域名。日志和逐题回执只保留业务结果及请求号，排除鉴权头。
+
+有 `curl` 时可按下面的方式发送已授权的一题。`native_path` 取自上表，`request_file` 只含该题已确认的 JSON 请求体。鉴权头通过标准输入交给 `curl`。
+
+```bash
+(
+  set +x
+  : "${DASHSCOPE_API_KEY:?请由宿主注入原空间的模型 Key}"
+  : "${DASHSCOPE_BASE_URL:?请提供原空间已核对的推理源站}"
+  : "${native_path:?请指定基模的原生请求路径}" "${request_file:?请指定首题 JSON 文件}"
+  printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+    curl --disable --proto '=https' --silent --show-error --fail-with-body --max-time 90 --header @- \
+      --header 'Content-Type: application/json' --data-binary "@$request_file" \
+      --write-out '%{stderr}HTTP %{http_code}\n' "${DASHSCOPE_BASE_URL%/}${native_path}"
+)
+```
+
 记录 HTTP 状态、`request_id`、原始回答及可见用量。遇到 `InvalidParameter: url error`，核对基模、路径和消息结构后用同一题复验。若正确路径返回 `BalanceError` 且错误详情为 `There are no suitable services in forward clusters`，保留 ModelCode、请求号、时间及原错误，查原服务状态并交平台核实转发集群。服务尚未给出回答时保留实际请求数和待评题数。
 
 **先确认首题属于选定的候选。** 用部署详情的源 `model_name` 对照已发布 checkpoint 的精确模型 ID，用登记基模对照源训练任务的基模。调用与响应可能使用部署 ModelCode，这是服务别名。若回执明确报告了另一基模或另一源快照，保留冻结基模、实际登记或返回的模型名、源快照、ModelCode、请求号和原回答，先在原空间核查身份。这条回答计入已收响应，候选有效题数仍为零。等身份核实后再做配对评分。源快照、登记基模与服务身份一致且首题有效时，复用这条回答，接着跑剩余留出题。 [我的模型](https://help.aliyun.com/zh/model-studio/my-model-center)
