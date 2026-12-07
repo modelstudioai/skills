@@ -91,6 +91,14 @@ def gateway_ok(layer):
                 isinstance(msg, str) and msg.startswith("SUCCESS::") for msg in ret)))
 
 
+def business_ok(layer):
+    if not isinstance(layer, dict) or layer.get("success") is not True:
+        return False
+    code = layer.get("code")
+    return (not isinstance(code, bool) and code in (None, "", 0, "0", 200, "200", "SUCCESS")
+            and layer.get("codeEnum") in (None, "", "SUCCESS"))
+
+
 def request_policy(options):
     predictions = options.format == "predictions"
     api = PREDICTIONS_POLICY_API if predictions else POLICY_API
@@ -110,7 +118,7 @@ def request_policy(options):
         if not all(gateway_ok(layer) for layer in (envelope, gateway, version, business)):
             raise ValueError
         policy = business["data"]
-        if business["success"] is not True or not isinstance(policy, dict):
+        if not business_ok(business) or not isinstance(policy, dict):
             raise ValueError
         if predictions:
             # The public Excel widget uses importdir when available, otherwise

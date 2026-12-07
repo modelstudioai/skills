@@ -3,13 +3,14 @@
 | 用户要解决什么 | Agent 的下一步 | 交付点 |
 | --- | --- | --- |
 | 第一次用 MTU、模型或规格不可见 | [申请与复核](#申请与复核)，沿用已知账号、地域、空间和训练方式 | 待申请项，或原空间可用的组合 |
+| 准备购买、续费、扩缩容或退订预付实例 | [预演预付实例操作](mtu/prepaid.md)，核对规格或原实例、周期和目标容量 | 交付本地预演，订单数为 0 |
 | 已有资源包，想知道能否开训 | [核对实例](#选资源并预演)，查原订单、有效期、可用容量，再做 RL 预演 | 可用实例和预演，或具体阻断字段 |
 | 询价、估时或选预后付 | [估算本轮费用与时间](#估算本轮费用与时间)，核对规格、数量、使用周期和单价单位 | 新购金额或后付区间，以及估算依据 |
 | 已有任务 ID，问“跑了多久、花了多少” | [直接查原任务用量](#直接查原任务用量)，要核金额时再[匹配账单](#按账单实例核费) | 已计量秒数、MTU·小时、结算状态及有凭据的金额 |
 
 ## 选择接口
 
-**通过 Skill 办理时从 [MTU 的 bl 命令](mtu/commands.md)进入。** 优先用专用命令，注意后付询价通过 Console 身份办理。没有专用命令的查询，使用原空间已获授权的 `bl console call`。用户明确要使用直接 OpenAPI 或已有该接口回执时，再按本页相应区段核对字段。401/403 先回原空间核身份和权限；提交受理不明先按原任务或订单对账。
+**通过 Skill 办理时从 [MTU 的 bl 命令](mtu/commands.md)进入。** 优先用专用命令，注意后付询价通过 Console 身份办理。2.18.2 的实例详情和用量明细须先核实当前模型 Key 的原空间，再逐项核对返回记录。旧版或缺少归属证据时，沿用原空间已获授权的 `bl console call`。指定模型和计费方式的库存、按模型分页列实例、RL 资源参数、单任务最终计量也沿用 Console。用户明确要使用直接 OpenAPI 或已有该接口回执时，再按本页相应区段核对字段。401/403 先回原空间核身份和权限；提交受理不明先按原任务或订单对账。
 
 | 要做什么 | 从哪里继续 |
 | --- | --- |
@@ -18,6 +19,20 @@
 | 确定 RL 或纯模型 OPD 的训练超参和资源布局 | [按原模型和规格各查 hyper、resource](mtu/commands.md#查两组参数并确定覆盖值) |
 | 生成完整草稿、开训、查日志、取产物 | [预演、提交与回读](mtu/commands.md#预演提交与回读) |
 | 查已用时长、估算本轮费用、核账单 | [用 bl 核对原任务和账单实例](mtu/commands.md#核对计量和账单)。已有独立费用权限再[核现金实付](#按账单实例核费)。 |
+
+## 浏览账号资源和汇总用量
+
+用户只问当前账号库存、实例概览或汇总用量时，在已选站点和地域运行对应的一行。先用 `bl finetune mtu --help` 核对本机入口。指定工作空间、训练任务或账单实例时，按[原空间详情与明细](mtu/commands.md)核验归属。
+
+- 规格库存和当前预付实例分别用前两条。要判断某模型能否开训，还需核对该模型、计费类型和规格的匹配结果。
+- 某规格的累计时长用第三条，GPU 小时与作业数汇总用第四条。交付时注明查询范围和单位；结算状态和现金实付分别查原任务计量和账单。
+
+```bash
+bl finetune mtu specs --config "$profile" --output json
+bl finetune mtu instances list --scope current --config "$profile" --output json
+bl finetune mtu usage total --spec-code "$mtu_spec" --config "$profile" --output json
+bl finetune mtu usage summary --config "$profile" --output json
+```
 
 ## 申请与复核
 
@@ -38,7 +53,7 @@
 
 **查询超参和资源参数。** 按[训练方式的两个查询](mtu/commands.md#查两组参数并确定覆盖值)执行。直接 OpenAPI 为 `GET /fine-tunes-params`，query 传精确 `input_model`、服务端方式 `training_type`、所选 `mtu_spec_code`，分别传 `param_type=hyper` 和 `param_type=resource`，结果均从 `output.hyper_params` 读取。普通文本 `bl finetune params` 仅接受它列出的文本方式。RL 使用原空间的管理面参数查询，纯模型 OPD 使用 `bl finetune opd params`。[官方 CLI 参数说明](https://help.aliyun.com/zh/model-studio/cli/finetune)
 
-**预付 RL。** 持续使用可按月购包。先核原订单，确需新购时向用户提供同地域规格、数量、月数和报价，获得购买授权后由用户在模型调优页的“资源池管理（预付费）→ 购买训练单元”核实规格、份数、月数与订单总额，完成支付并保留订单。在开放读取的空间可以查到本人实例；扩缩、续费或退订由商务经理核对原订单办理。有效期内同规格重复购买受限；找不到实例 ID 时，带原订单联系商务经理。有效期应覆盖预计训练时长，多个并发任务合计占用须在已购容量内；本轮容量还要满足规格步长。列表中显示的总容量不能代替实例详情的实时余量。[预付资源购买和使用](https://help.aliyun.com/zh/model-studio/model-training-unit)
+**预付 RL。** 先在原空间核实已有实例。需要新购、调整容量、续费或退订时，按[预付实例预演](mtu/prepaid.md)生成计划；报价另查本站商品、计费周期和币种。用户仅要求预演时，交付计划即结束。有效期内同规格重复购买受限；找不到实例 ID 时，带原订单联系商务经理。有效期应覆盖预计训练时长，多个并发任务合计占用须在已购容量内；本轮容量还要满足规格步长。列表中显示的总容量不能代替实例详情的实时余量。[预付资源购买和使用](https://help.aliyun.com/zh/model-studio/model-training-unit)
 
 **后付 RL 和纯模型 OPD。** 无需预购实例。按[RL](methods/rl.md)核对训练与 rollout 的卡数之和，按[纯模型 OPD](methods/opd.md)核对师生组合及其布局。纯模型 OPD 的 CLI 入口接受后付费；用户指定预付时保留该约束。普通文本 SFT、DPO、CPT 创建命令没有 MTU 资源参数，即使能查出规格，也要核实该方式是否有可表达原配置的提交入口。
 
@@ -48,7 +63,7 @@
 
 ## 估算本轮费用与时间
 
-后付训练费按“每 MTU·小时单价 × MTU 数量 × 预计计费小时”估算。时长优先用同模型、布局、数据长度与采样设置的历史计量，说明本轮步数与采样量的差异。缺少参照时保留预计时长和总价待核，只报已知单价。预付新购按月单价、数量、月数算订单金额；复用足额有效实例时，本轮新增购买额为零，原订单费用单列。[训练单元计费](https://help.aliyun.com/zh/model-studio/model-training-unit-billing)
+后付训练费按“每 MTU·小时单价 × MTU 数量 × 预计计费小时”估算。时长优先用同模型、布局、数据长度与采样设置的历史计量，说明本轮步数与采样量的差异。缺少参照时保留预计时长和总价待核，只报已知单价。预付新购按本站商品报价中的单元数、计费周期和周期数核算订单金额；复用足额有效实例时，本轮新增购买额为零，原订单费用单列。[训练单元计费](https://help.aliyun.com/zh/model-studio/model-training-unit-billing)
 
 后付 MTU 优先按[原生询价命令](mtu/commands.md#查规格预付实例和报价)取得同站点规格、每单元小时单价及总额。预付订单、旧版 CLI 或需复核报价币种时，再取同站点的商业报价。用户已有费用 OpenAPI 环境时，先通过 `QueryPriceEntityList` 取本站商品计价因子，再用 `QuerySkuPriceList` 查匹配 SKU 的目录价。下单报价按 `DescribePricingModule` 实际提供的模块请求后付 `GetPayAsYouGoPrice` 或预付 `GetSubscriptionPrice`。缺少适用模块时使用已授权的商业 Zelda 报价。按接口文档填写对应的商品、模块、价格类型和区域。[费用接口目录](https://help.aliyun.com/zh/cli/bssopenapi-cli-reference) · [SKU 参数](https://help.aliyun.com/zh/user-center/developer-reference/api-bssopenapi-2017-12-14-queryskupricelist) · [后付询价参数](https://help.aliyun.com/zh/user-center/developer-reference/api-bssopenapi-2017-12-14-getpayasyougoprice) · [预付询价参数](https://help.aliyun.com/zh/user-center/developer-reference/api-bssopenapi-2017-12-14-getsubscriptionprice)
 

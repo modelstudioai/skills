@@ -21,11 +21,20 @@
             "source": "DASH_SCOPE",
             "ancestorModelId": "example-base-model",
             "modelTypeIds": ["TG"],
-            "predictConfig": {"temperature": 0, "maxLength": 1024}
+            "parameters": {"temperature": 0},
+            "predictConfig": {"modelParam": "{\"temperature\":0}"}
           }}
         }],
         "dimensionList": [{"configSource": "DIMENSION", "dimensionCode": "101"}]
       }
-    }
+    },
+    "modelConfigList": [{
+      "modelId": "example-deployed-model",
+      "source": "DASH_SCOPE",
+      "ancestorModelId": "example-base-model",
+      "modelTypeIds": ["TG"],
+      "parameters": {"temperature": 0},
+      "predictConfig": {"modelParam": "{\"temperature\":0}"}
+    }]
   }
 }
