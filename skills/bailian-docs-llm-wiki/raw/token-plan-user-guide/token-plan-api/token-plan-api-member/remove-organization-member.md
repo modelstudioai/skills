@@ -42,6 +42,10 @@ POST`/tokenplan/organization/member-removals`
 
 多语言信息 zh-CN/en-US
 
+> **说明**
+>
+> 成员持有席位时会被拒绝移除，需先回收席位。不存在的 `AccountIds` 返回 `Success=true`。
+
 <a id="返回参数"></a>
 
 <a id="tp7f3a2ed92d"></a>
@@ -65,8 +69,6 @@ POST`/tokenplan/organization/member-removals`
 <a id="tpd3d82a576a"></a>
 
 ## 请求示例
-
-本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。
 
 <a id="fig-code-group"></a>
 

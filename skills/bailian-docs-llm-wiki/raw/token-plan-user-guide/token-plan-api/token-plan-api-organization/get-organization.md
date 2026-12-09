@@ -26,7 +26,7 @@ GET`/tokenplan/organization`
 
 推荐使用阿里云 SDK 或 [OpenAPI Explorer](https://api.aliyun.com/api/ModelStudio/2026-02-10/GetOrganization) 发起调用，可免去自行计算签名。详细说明见[认证](../token-plan-api-authentication.md)。
 
-通过 OrgId，获取指定组织的信息
+根据调用者身份获取当前组织信息。
 
 <a id="请求参数"></a>
 
@@ -109,8 +109,6 @@ HTTP 状态码
 <a id="tp4e614553dc"></a>
 
 ## 请求示例
-
-本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。
 
 <a id="fig-code-group"></a>
 
@@ -207,8 +205,8 @@ public class GetOrganization {
     "Status": "ACTIVE",
     "OwnerId": "acc_123456789",
     "OwnerBizAccountId": "1543686331379464",
-    "GmtCreate": "2025-11-20T02:26:35Z",
-    "GmtModified": "2025-11-13T02:11:56Z"
+    "GmtCreate": "Sun May 10 05:01:49 CST 2026",
+    "GmtModified": "Fri Nov 20 11:40:36 CST 2026"
   }
 }
 ```

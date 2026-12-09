@@ -44,6 +44,58 @@ export const CITED_LAYER = { wiki: "wiki", models: "models", raw: "raw" };
 export const JOURNAL_ACTION = { compile: "compile", gap: "gap" };
 export const CACHE_ACTION = { recompile: "recompile" };
 export const RECOMPILE_STATES = [LINT_STATE.needsReview, LINT_STATE.unverified, LINT_STATE.evicted];
+
+// =========================================================================
+// 反馈信号上传常量（wiki-query-feedback-loop.md）
+// =========================================================================
+
+export const SIGNAL_TYPES = ["demand", "gap", "errata", "replay-probe"];
+export const CONSENT_DECISIONS = ["allow-once", "allow-session", "allow-always", "deny"];
+export const CONSENT_SCOPES = SIGNAL_TYPES;
+export const MATURITY_BASIS = { reuse: "reuse", recurrence: "recurrence", verifiedErrata: "verified-errata", blindspotOnce: "blindspot-once" };
+// 成熟阈值（可调，走机制面 MR）
+export const MATURITY = { REUSE_MIN: 1, RECURRENCE_MIN: 2, RECURRENCE_WINDOW_DAYS: 30, DENY_COOLDOWN_DAYS: 30, ASK_PER_SESSION_MAX: 1 };
+// 公共词表（客户端自判 Tier1/Tier2，服务端复推导）
+export const PUBLIC_VOCAB = new Set([
+  "qwen","qwen-max","qwen-plus","qwen-turbo","deepseek","llama","mistral","yi","baichuan","chatglm","gemma","phi",
+  "context","context-length","context-window","max-tokens","price","pricing","cost",
+  "rpm","tpm","qps","rate-limit","function-calling","tool-use","streaming","stream",
+  "vision","multimodal","image","video","audio","embedding","fine-tuning","deployment","endpoint",
+  "api-key","api","sdk","region","availability","latency","throughput",
+  "json-mode","temperature","top-p","stop","seed","rag","knowledge-base","agent","plugin","workflow",
+]);
+export const QUESTION_WORDS = new Set(["什么","哪个","哪些","怎么","如何","为什么","多少","是否","有没有","what","which","how","why"]);
+export const INTENT_TYPES = ["attribute-lookup","comparison","how-to","pricing","troubleshooting","model-selection","concept-explanation","other"];
+
+/** 隐私分级：检查 payload 是否含非公共词表内容 */
+function checkPrivacyTier(type, payload) {
+  if (["errata","replay-probe"].includes(type)) return "tier2";
+  if (type === "demand" && Array.isArray(payload?.slots)) {
+    for (const s of payload.slots) {
+      if (s.entity && !PUBLIC_VOCAB.has(String(s.entity).toLowerCase())) return "tier2";
+      if (s.attribute && !PUBLIC_VOCAB.has(String(s.attribute).toLowerCase())) return "tier2";
+    }
+    return "tier1";
+  }
+  if (type === "gap" && Array.isArray(payload?.missingSlots)) {
+    for (const s of payload.missingSlots) {
+      if (s.entity && !PUBLIC_VOCAB.has(String(s.entity).toLowerCase())) return "tier2";
+      if (s.attribute && !PUBLIC_VOCAB.has(String(s.attribute).toLowerCase())) return "tier2";
+    }
+    return "tier1";
+  }
+  return "tier2";
+}
+
+/** 反向可重标识检查：问句含数字串/UUID/长专名 → 不安全 */
+function checkReidentifiability(question) {
+  if (/\d{4,}/.test(question)) return { safe: false, reason: "contains 4+ digit sequence" };
+  if (/[0-9a-f]{8}-[0-9a-f]{4}-/.test(question)) return { safe: false, reason: "contains UUID pattern" };
+  const tokens = question.split(/\s+/);
+  for (const t of tokens) { if (t.length > 20 && /[A-Z]/.test(t)) return { safe: false, reason: "contains long proper noun" }; }
+  return { safe: true };
+}
+
 export const FAILURE_TYPES = [
   "missing-entity", "missing-attribute", "needs-synthesis",
   "stale-contradiction", "ambiguous", "needs-external", "ungrounded",
@@ -263,6 +315,69 @@ export function evictLRU(entries, cap = DEFAULT_PAGE_CAP) {
 
 const md5Hex = (text) => createHash("md5").update(text).digest("hex");
 const readJson = (path, fallback) => existsSync(path) ? JSON.parse(readFileSync(path, "utf-8")) : fallback;
+
+/** 读取 consent 状态 */
+function loadConsent(paths) {
+  const manifest = readJson(paths.manifest, {});
+  return manifest.consent || {};
+}
+
+/** 写入 consent 状态 */
+function saveConsent(paths, consent) {
+  const manifest = readJson(paths.manifest, {});
+  manifest.consent = consent;
+  writeJson(paths.manifest, manifest);
+}
+
+/** 获取 installId */
+function getInstallId(paths) {
+  const manifest = readJson(paths.manifest, {});
+  return manifest.installId || null;
+}
+
+/** 获取 baseVersion */
+function getBaseVersion(paths) {
+  const manifest = readJson(paths.manifest, {});
+  return manifest.baseVersionLastSeen || "unknown";
+}
+
+/** 检查某信号类是否可被询问（未超频 + 未在冷却期） */
+function canAskForType(paths, signalType) {
+  const consent = loadConsent(paths);
+  const typeConsent = consent[signalType];
+  // 已授权 always → 无需再问
+  if (typeConsent?.decision === "allow-always") return false;
+  // deny 冷却期内
+  if (typeConsent?.decision === "deny" && typeConsent.deniedAt) {
+    const cooldown = MATURITY.DENY_COOLDOWN_DAYS * 86400000;
+    if (Date.now() - new Date(typeConsent.deniedAt).getTime() < cooldown) return false;
+  }
+  // 本次会话询问次数
+  const sessionAskCount = consent._sessionAskCount || 0;
+  if (sessionAskCount >= MATURITY.ASK_PER_SESSION_MAX) return false;
+  return true;
+}
+
+/** 计算成熟度：复用命中次数 + 跨日复发 */
+function checkMaturity(paths, signalType, signature) {
+  const records = (readText(paths.journal)?.split("\n").filter(Boolean) || []).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  // 复用计数：同 pageKey 的 compile action
+  const reuseCount = records.filter((r) => r.action === "compile" && r.pageKey && r.verified).length;
+  // 跨日复发：同签名在不同日期的出现次数
+  const signatureDays = new Set();
+  for (const r of records) {
+    if (r.signature === signature && r.ts) {
+      signatureDays.add(r.ts.slice(0, 10)); // YYYY-MM-DD
+    }
+  }
+  const recurrenceCount = signatureDays.size;
+  return {
+    reuseCount,
+    recurrenceCount,
+    mature: reuseCount >= MATURITY.REUSE_MIN || recurrenceCount >= MATURITY.RECURRENCE_MIN,
+  };
+}
+
 const writeJson = (path, data) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify(data, null, 2) + "\n"); };
 const readText = (path) => existsSync(path) ? readFileSync(path, "utf-8") : null;
 const nowIso = () => new Date().toISOString();
@@ -350,6 +465,7 @@ function cmdInit(paths, packageRoot) {
   mkdirSync(paths.entries, { recursive: true });
   const version = readJson(join(packageRoot, PACKAGE_FILES.versionJson), { version: "unknown" });
   const manifest = readJson(paths.manifest, { cacheVersion: CACHE_VERSION, createdAt: nowIso() });
+  if (!manifest.installId) manifest.installId = crypto.randomUUID();
   const versionChanged = manifest.baseVersionLastSeen !== version.version;
   manifest.baseVersionLastSeen = version.version;
   let entries = loadEntries(paths);
@@ -467,12 +583,183 @@ function cmdRecord(paths, { failureType, pageKey, question }) {
   return record;
 }
 
-/** share：上传通道未实现，仅精确预览；不回退别记录、不假标 uploaded。 */
-function cmdShare(paths, caseId) {
-  const records = (readText(paths.journal)?.split("\n").filter(Boolean) || []).map((line) => JSON.parse(line));
-  const target = records.find((record) => (record.pageKey || record.ts) === caseId);
+/**
+ * share：上传反馈信号到 FC HTTP 端点。
+ * 需设置环境变量 FEEDBACK_INTAKE_URL 或 BAILIAN_FEEDBACK_URL。
+ * 409（幂等重复）视为成功。
+ */
+function cmdShare(paths, caseIdOrPayload) {
+  const intakeUrl = process.env.FEEDBACK_INTAKE_URL || process.env.BAILIAN_FEEDBACK_URL;
+  if (!intakeUrl) return { error: "no-intake-url", note: "请设置环境变量 FEEDBACK_INTAKE_URL" };
+
+  let signal;
+  if (typeof caseIdOrPayload === "object" && caseIdOrPayload?.v === 1) {
+    signal = caseIdOrPayload;
+  } else {
+    // 从 journal 查找
+    const records = (readText(paths.journal)?.split("\n").filter(Boolean) || []).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+    const target = records.find((r) => (r.pageKey || r.ts) === caseIdOrPayload);
+    if (!target || !target._signal) return { error: "no-signal-found", caseId: caseIdOrPayload, note: "请先运行 signal 命令生成信号" };
+    signal = target._signal;
+  }
+
+  // 同步 HTTP POST（脚本无 async，用 child_process 调 curl）
+  try {
+    const { execSync } = require("node:child_process");
+    const body = JSON.stringify(signal);
+    const result = execSync(
+      `curl -s -w "\n%{http_code}" -X POST "${intakeUrl}" -H "Content-Type: application/json" -d '${body.replace(/'/g, "'\''")}'`,
+      { encoding: "utf-8", timeout: 15000, maxBuffer: 1024 * 1024 }
+    ).trim();
+    const lines = result.split("\n");
+    const httpCode = lines[lines.length - 1];
+    const respBody = lines.slice(0, -1).join("\n");
+
+    // 标记 journal 为已上传
+    if (httpCode === "200" || httpCode === "201" || httpCode === "409") {
+      if (typeof caseIdOrPayload === "string") {
+        const records = readText(paths.journal)?.split("\n").filter(Boolean) || [];
+        const updated = records.map((line) => {
+          const rec = JSON.parse(line);
+          if ((rec.pageKey || rec.ts) === caseIdOrPayload) rec.uploaded = true;
+          return JSON.stringify(rec);
+        });
+        writeFileSync(paths.journal, updated.join("\n") + "\n");
+      }
+      return { uploaded: true, httpCode, response: respBody ? JSON.parse(respBody) : null };
+    }
+    return { uploaded: false, httpCode, error: respBody };
+  } catch (err) {
+    return { uploaded: false, error: err.message };
+  }
+}
+
+
+/**
+ * signal：从 journal 条目生成结构化反馈信号。
+ * 输入 journal 条目标识（pageKey 或 ts），输出信号 envelope。
+ * 信号写入 journal 条目的 _signal 字段供 share 读取。
+ */
+function cmdSignal(paths, { caseId, signalType, question, intentType, pageKey, expectedAnchors }) {
+  if (!caseId) return { error: "missing-caseId" };
+  const records = (readText(paths.journal)?.split("\n").filter(Boolean) || []).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  const target = records.find((r) => (r.pageKey || r.ts) === caseId);
   if (!target) return { error: "case-not-found", caseId };
-  return { preview: target, note: "上传通道未实现，仅预览；不会标记 uploaded" };
+
+  const installId = getInstallId(paths);
+  const baseVersion = getBaseVersion(paths);
+  if (!installId) return { error: "no-installId", note: "请先运行 init" };
+
+  const stype = signalType || (target.action === "gap" ? "gap" : "demand");
+  if (!SIGNAL_TYPES.includes(stype)) return { error: "invalid-signal-type", signalType: stype, valid: SIGNAL_TYPES };
+
+  // 构建 payload
+  let payload = {};
+  if (stype === "demand") {
+    payload = {
+      intentType: intentType || "other",
+      slots: [{ entity: pageKey || target.pageKey || "unknown", entityKind: "concept", attribute: "" }],
+      occurrences: target.hitCount || 1,
+    };
+  } else if (stype === "gap") {
+    payload = {
+      failureType: target.failureType || "missing-entity",
+      pageKey: target.pageKey || pageKey || "",
+      missingSlots: [{ entity: pageKey || target.pageKey || "unknown", attribute: "" }],
+    };
+  } else if (stype === "errata") {
+    payload = {
+      pageKey: target.pageKey || pageKey || "",
+      claim: target.claim || "",
+      evidencePointer: { type: "models", ref: target.evidenceRef || "" },
+      valueAtCompile: target.valueAtCompile || "",
+      currentValue: target.currentValue || "",
+    };
+  } else if (stype === "replay-probe") {
+    if (!question) return { error: "replay-probe requires --question" };
+    const safety = checkReidentifiability(question);
+    if (!safety.safe) return { error: "reidentifiability-check-failed", reason: safety.reason };
+    payload = {
+      questionNormalized: question,
+      intentType: intentType || "attribute-lookup",
+      expectedAnswerShape: "prose",
+      expectedAnchors: expectedAnchors || [],
+    };
+  }
+
+  // 隐私分级
+  const privacyTier = checkPrivacyTier(stype, payload);
+
+  // 成熟度
+  const signature = md5Hex(JSON.stringify(payload));
+  const maturity = checkMaturity(paths, stype, signature);
+
+  // 检查是否需要 consent（Tier2 且未授权）
+  const needsConsent = privacyTier === "tier2" && !canAskForType(paths, stype);
+
+  // 构建信号 envelope
+  const signal = {
+    v: 1,
+    type: stype,
+    installId,
+    baseVersion,
+    ts: nowIso(),
+    payload,
+    _meta: { privacyTier, maturity, needsConsent, signature },
+  };
+
+  // 写回 journal
+  const updated = records.map((r) => {
+    if ((r.pageKey || r.ts) === caseId) { r._signal = signal; r.signature = signature; }
+    return JSON.stringify(r);
+  });
+  writeFileSync(paths.journal, updated.join("\n") + "\n");
+
+  return { signal, _meta: signal._meta };
+}
+
+/**
+ * consent：管理信号类同意状态。
+ *   consent set --scope demand --decision allow-always
+ *   consent check --scope demand
+ *   consent list
+ */
+function cmdConsent(paths, { action: consentAction, scope, decision }) {
+  const consent = loadConsent(paths);
+
+  if (consentAction === "set") {
+    if (!scope || !decision) return { error: "consent set requires --scope and --decision" };
+    if (!CONSENT_SCOPES.includes(scope)) return { error: "invalid-scope", scope, valid: CONSENT_SCOPES };
+    if (!CONSENT_DECISIONS.includes(decision)) return { error: "invalid-decision", decision, valid: CONSENT_DECISIONS };
+    consent[scope] = {
+      decision,
+      version: "1.0",
+      grantedAt: nowIso(),
+      ...(decision === "deny" ? { deniedAt: nowIso() } : {}),
+    };
+    // 重置会话计数
+    consent._sessionAskCount = 0;
+    saveConsent(paths, consent);
+    return { consented: true, scope, decision };
+  }
+
+  if (consentAction === "check") {
+    if (!scope) return { error: "consent check requires --scope" };
+    const typeConsent = consent[scope];
+    const canAsk = canAskForType(paths, scope);
+    return { scope, consented: typeConsent?.decision || "none", canAsk };
+  }
+
+  if (consentAction === "list") {
+    const result = {};
+    for (const s of CONSENT_SCOPES) {
+      result[s] = consent[s]?.decision || "none";
+    }
+    result._sessionAskCount = consent._sessionAskCount || 0;
+    return result;
+  }
+
+  return { error: "unknown-consent-action", action: consentAction, valid: ["set", "check", "list"] };
 }
 
 function cmdIndex(paths) {
@@ -514,6 +801,8 @@ export function run(command, opts = {}) {
     });
     case "record": return cmdRecord(paths, { failureType: opts.failureType, pageKey: opts.pageKey, question: opts.question });
     case "share": return cmdShare(paths, opts.caseId);
+    case "signal": return cmdSignal(paths, { caseId: opts.caseId, signalType: opts.type, question: opts.question, intentType: opts.intentType, pageKey: opts.pageKey, expectedAnchors: opts.anchors });
+    case "consent": return cmdConsent(paths, { action: opts.consentAction, scope: opts.scope, decision: opts.decision });
     case "index": return cmdIndex(paths);
     default: return { error: "unknown-command", command };
   }
@@ -545,6 +834,14 @@ export function main(argv = process.argv.slice(2)) {
     if (result.error) return finish(result);
     opts.claims = result.value;
   }
+  if (args.anchors) opts.anchors = String(args.anchors).split(",");
+  if (args.type) opts.type = args.type;
+  if (args.scope) opts.scope = args.scope;
+  if (args.decision) opts.decision = args.decision;
+  if (args.intentType) opts.intentType = args.intentType;
+  if (args.consentAction) opts.consentAction = args.consentAction;
+  if (!opts.consentAction && args._.length > 1 && command === "consent") opts.consentAction = args._[1];
+
   if (args.contentFile) {
     if (!existsSync(args.contentFile)) return finish({ error: "content-file-not-found", path: args.contentFile });
     opts.content = readFileSync(args.contentFile, "utf-8");

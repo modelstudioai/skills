@@ -93,11 +93,11 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/app/get" \
         "agent_config": {
           "agent_policy": "agentic",
           "agent_model": "qwen3.7-plus",
-          "enable_session_file": "false",
-          "enable_refusal": "true",
-          "enable_anti_leak": "false",
-          "enable_rich_text": "false",
-          "enable_citation": "true",
+          "enable_session_file": false,
+          "enable_refusal": true,
+          "enable_anti_leak": false,
+          "enable_rich_text": false,
+          "enable_citation": true,
           "temperature": 0.5,
           "kb_search_configs": [
             {

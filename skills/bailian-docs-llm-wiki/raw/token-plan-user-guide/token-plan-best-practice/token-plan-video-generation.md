@@ -18,6 +18,7 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-video-generation
 | `happyhorse-1.1-i2v` | 首帧图片、文本 | 图生视频 |
 | `happyhorse-1.1-r2v` | 参考图片、文本 | 参考生视频 |
 | `wan3.0-video` | 文本、图片或参考素材 | 全能视频生成 |
+| `happywan` | 文本、图片、视频、音频 | 全能参考视频生成 |
 
 更多模型以 [个人版](../token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版](../token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)支持的模型 为准。
 
@@ -135,6 +136,8 @@ while True:
 
 ## 请求参数
 
+不同模型的输入和参数不同。以下为 HappyHorse 文生视频的主要参数。
+
 | 参数 | 必选 | 说明 |
 | --- | --- | --- |
 | `model` | 是 | 视频生成模型 ID。 |
@@ -144,6 +147,55 @@ while True:
 | `parameters.duration` | 否 | 时长，取值范围 3 到 15 秒，默认 5 秒。 |
 
 更多参数见 [HappyHorse 文生视频 API](../../model-api-reference/video-generation-api/happyhorse-api-reference/happyhorse-text-to-video-api-reference.md)。
+
+<a id="happywan-参数"></a>
+
+<a id="tp-video-happywan-params"></a>
+
+### HappyWan 参数
+
+`happywan` 支持文生视频、图生视频、参考生视频、视频编辑和视频延长。通过 `input.media` 传入媒体素材，并通过 `parameters.reference_task_type` 指定任务类型。
+
+| 参数 | 必选 | 说明 |
+| --- | --- | --- |
+| `model` | 是 | `happywan`。 |
+| `input.prompt` | 否 | 视频描述，与 `input.media` 至少传一个。最多 25000 个字符。 |
+| `input.media` | 否 | 媒体素材数组，与 `input.prompt` 至少传一个。每个元素包含 `type` 和 `url`。`type` 支持 `first_frame`、`last_frame`、`reference_image`、`reference_video`、`reference_audio`。 |
+| `parameters.reference_task_type` | 否 | 任务类型：`auto`（默认，由模型根据素材自动判定；文生视频和图生视频必须为 `auto`）、`reference`（参考生视频）、`edit`（视频编辑）、`extend`（视频延长）。 |
+| `parameters.resolution` | 否 | 分辨率档位：`480P`、`720P`、`1080P`，默认 `1080P`。 |
+| `parameters.ratio` | 否 | 宽高比：`adaptive`（默认）、`21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`。视频编辑和视频延长任务必须为 `adaptive`。 |
+| `parameters.duration` | 否 | 时长，单位为秒。默认 `-1`（智能时长），取值为 `-1` 或 2 到 45 的整数。视频编辑任务必须为 `-1`；视频延长任务可指定 2 到 45 的整数。 |
+| `parameters.audio` | 否 | 是否输出音频，默认 `true`。 |
+
+`first_frame`/`last_frame` 与 `reference_image`/`reference_video`/`reference_audio` 不能在同一请求中混用。
+
+参考生视频时，最多传入 50 张参考图片、10 段参考视频和 10 段参考音频；参考视频和参考音频的总时长均不超过 45 秒。在 `prompt` 中用“图1”“视频1”“音频1”指代素材。
+
+请求体示例：
+
+<a id="code-block-2"></a>
+
+```json
+{
+  "model": "happywan",
+  "input": {
+    "prompt": "清晨太阳刚刚升起，南瓜地里一颗挂着露珠的小南瓜缓缓裂开，从裂缝中透出金光",
+    "media": [
+      {
+        "type": "first_frame",
+        "url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260414/welyei/wan2.7-i2v-first-frame.webp"
+      }
+    ]
+  },
+  "parameters": {
+    "reference_task_type": "auto",
+    "resolution": "720P",
+    "ratio": "adaptive",
+    "duration": 5,
+    "audio": true
+  }
+}
+```
 
 <a id="返回结果"></a>
 
@@ -163,7 +215,7 @@ while True:
 ## 限制
 
 -   视频生成是异步任务，提交后需要轮询结果。`task_id` 有效期为 24 小时。
--   不同模型支持的输入类型、分辨率、时长和宽高比不同，以对应模型文档为准。
+-   不同模型支持的输入类型、分辨率、时长和宽高比不同，以本文请求参数或对应模型文档为准。
 -   视频生成消耗高于图像和语音合成，具体以控制台[用量统计](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)为准。
 
 <a id="其他工具"></a>

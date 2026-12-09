@@ -144,8 +144,9 @@ Session 事件
 | 事件 | 含义 |
 | --- | --- |
 | `agent.session.environment.ready` / `failed` | 环境状态变化，`environment` 为安全状态摘要 |
+| `agent.session.environment.reset` | 托管沙箱已被替换，payload 包含稳定的 `environment_id` 和递增的 `reset_count`；旧沙箱中的文件改动和进程不会保留 |
 
-事件携带 `environment` 安全状态摘要。
+事件携带 `environment` 安全状态摘要；reset 事件包含 `environment_id` 和 `reset_count`。
 
 <a id="accordion-turn-事件"></a>
 
@@ -159,7 +160,19 @@ Turn 事件
 | `agent.session.turn.failed` | Turn 失败 |
 | `agent.session.turn.cancelled` | Turn 已取消 |
 
-事件携带 `turn` 完整公开对象；`turn.created` 中 `turn.status` 可为 `queued`，持久 Turn 从 `in_progress` 开始；`turn.completed` 可能包含 `usage`。
+事件携带 `turn` 完整公开对象；`turn.created` 中 `turn.status` 可为 `queued`，queued 为持久状态，可通过 Turns 列表和详情读取，开始执行后变为 `in_progress`；`turn.completed` 可能包含 `usage`。
+
+<a id="accordion-subagent-事件"></a>
+
+Subagent 事件
+
+| 事件 | 含义 |
+| --- | --- |
+| `agent.session.subagent.created` | 子 Agent 创建 |
+| `agent.session.subagent.active` | 子 Agent 恢复为活动状态 |
+| `agent.session.subagent.closed` | 子 Agent 关闭 |
+
+事件携带 `subagent` 公开对象。子 Agent 关闭后可恢复同一子 Agent；恢复完成后发送 `agent.session.subagent.active`。
 
 <a id="accordion-item-事件"></a>
 

@@ -34,11 +34,7 @@ GET`/agents/environments/templates`
 
 上一页的 `last_id`；不包含游标项
 
-`before`string可选
-
-上一页的 `first_id`，用于反向翻页，不能与 `after` 同时使用
-
-同时传 `after` 和 `before` 返回 `400`。游标无效或模板不存在时返回 `404`。
+游标无效或模板不存在时返回 `404`。
 
 <a id="请求示例"></a>
 
@@ -141,7 +137,7 @@ for template in page.data:
 
 | HTTP 状态码 | 错误类型 / 错误码 | 解决方案 |
 | --- | --- | --- |
-| `400` | `invalid_request_error` / `invalid_request_error` | 按查询参数说明修正 `limit`、`order`、`after`、`before` |
+| `400` | `invalid_request_error` / `invalid_request_error` | 按查询参数说明修正 `limit`、`order`、`after` |
 | `401` | `authentication_error` / `invalid_api_key` | 在请求头携带有效的 `Authorization: Bearer $DASHSCOPE_API_KEY` |
 | `404` | `not_found_error` / `not_found_error` | 使用当前集合中有效的游标 |
 | `500` | `server_error` / `server_error` | 稍后重试；持续失败时提交工单并提供 `x-request-id` |

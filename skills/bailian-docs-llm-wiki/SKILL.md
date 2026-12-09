@@ -183,20 +183,19 @@ description: >-
 | 模型家族总览 / 按能力分桶浏览         | `models/index.md`                                        |
 | 主题页 / API 文档（按功能领域查找）    | `wiki/index.md`（完整索引入口）                          |
 | OpenAI 兼容接口 | `wiki/concepts/openai-compatible-interface.md` |
-| API Key 鉴权与凭证管理 | `wiki/concepts/api-key-authentication.md` |
-| 异步任务与轮询模式 | `wiki/concepts/async-task-polling.md` |
+| API Key 与鉴权机制 | `wiki/concepts/api-key-authentication.md` |
+| 异步任务模式（提交-轮询） | `wiki/concepts/async-task-pattern.md` |
+| RAG 与知识检索增强 | `wiki/concepts/rag-knowledge-retrieval.md` |
 | 流式输出与实时交互 | `wiki/concepts/streaming-output.md` |
-| RAG 知识检索增强 | `wiki/concepts/rag-knowledge-retrieval.md` |
-| 函数调用与工具接入 | `wiki/concepts/function-calling-and-tools.md` |
-| Token 计量与计费体系 | `wiki/concepts/token-metering-and-billing.md` |
+| 函数调用与工具编排 | `wiki/concepts/function-calling-and-tools.md` |
 | 业务空间与多租户隔离 | `wiki/concepts/workspace-isolation.md` |
-| 多模态输入与输出 | `wiki/concepts/multimodal-input-output.md` |
-| 限流与配额管理 | `wiki/concepts/rate-limiting-and-quota.md` |
-| Token 计划个人版与团队版对比 | `wiki/comparisons/token-plan-personal-vs-team.md` |
+| Token 计量与计费体系 | `wiki/concepts/token-metering-and-billing.md` |
+| 地域与接入地址选择 | `wiki/concepts/region-and-endpoint.md` |
+| Token Plan 个人版与团队版对比 | `wiki/comparisons/token-plan-personal-vs-team.md` |
 | 图像、视频与3D生成能力对比 | `wiki/comparisons/image-vs-video-vs-3d-generation.md` |
-| 托管Agent、流程Agent与OpenAI兼容Agent API对比 | `wiki/comparisons/managed-agents-vs-flow-agent-vs-openai-compatible.md` |
-| 模型训练、生产部署与高速推理方案对比 | `wiki/comparisons/model-training-vs-production-vs-high-speed-inference.md` |
-| RAG检索增强与长期记忆方案对比 | `wiki/comparisons/rag-vs-long-term-memory.md` |
+| 三种 Agent API 方案对比 | `wiki/comparisons/managed-agents-vs-flow-agent-vs-openai-compatible.md` |
+| RAG 检索增强与长期记忆对比 | `wiki/comparisons/rag-vs-long-term-memory.md` |
+| 模型训练与高速推理对比 | `wiki/comparisons/model-training-vs-high-speed-inference.md` |
 
 > 实际文件名以 `wiki/index.md` 为准；上表若有出入应回到索引页查找。
 
@@ -264,3 +263,78 @@ node "$SKILL_DIR/scripts/local-wiki.mjs" compile \
 - models 数组项：`models.jsonl#<model>.prices[type=input_token].price`；
 - raw 文件：`raw/<分类>/<文件>.md`（文件级，引文须在该文件中）。
 - **正文必须包含每条 claim 的引文/值**，否则验真不通过（body-not-bound）。
+
+## 反馈上传（答后收尾，opt-in，不在回答关键路径上）
+
+> 设计依据：`docs/design/wiki-query-feedback-loop.md`。隐私原则：**raw query 永不出本机**，上传的是编译/verdict/lint 产生的结构化 IR（无自由文本）。信号先去 journal 成熟、再经 askUser 同意后才上传。
+
+### 流程概述
+
+```
+答完用户 → verdict/compile/record 产 journal 条目
+         → signal 生成结构化信号（_meta.needsConsent 判断是否需要问用户）
+         → 成熟后 askUser 征求同意
+         → share 上传到 FC
+```
+
+### 信号类型与触发条件
+
+| 信号类型 | 触发场景 | 何时调 `signal` |
+|---------|---------|----------------|
+| `demand` | verdict state=DIRECT-ANSWERABLE 且 shouldCompile → compile 后 | compile 完成后立即调 |
+| `gap` | verdict state=GAP 且无源 → record 后 | record 完成后立即调 |
+| `errata` | lint 发现 needs-review/unverified（源已变，声明失效） | lint 发现后 agent 确认事实确实过期 |
+| `replay-probe` | 回答成功、信息完整、预期未来会被再问 | agent 将原始 query 改写为自包含标准问句后调 |
+
+### consent 管理
+
+信号生成后 `_meta.needsConsent` 会指示是否需要征求用户同意：
+
+- **Tier1**（全公共词表，无内容）→ 不需要 consent，直接可上传
+- **Tier2**（含 unknown/证据/问句）→ 需 consent
+
+consent 生命周期：
+```
+none → 成熟后 askUser → allow-once（仅此条）/ allow-session（本次会话同类） / allow-always（永久该类型） / deny（冷却30天）
+```
+
+**askUser 规则**：
+1. 在答后收尾、不在回答关键路径上询问
+2. 预览即所传（把 signal JSON 展示给用户）
+3. 每会话至多问 1 次、被 deny 后 30 天内不重复问同类
+
+### 命令序列
+
+```bash
+# 1. 生成信号（从 journal 条目）
+node "$SKILL_DIR/scripts/local-wiki.mjs" signal \
+  --caseId "<pageKey或ts>" --type demand|gap|errata|replay-probe \
+  [--question "<改写后的标准问句>"] [--intentType "<意图类型>"] \
+  [--anchors "anchor1,anchor2"]
+
+# 2. 查看 consent 状态
+node "$SKILL_DIR/scripts/local-wiki.mjs" consent list
+node "$SKILL_DIR/scripts/local-wiki.mjs" consent check --scope demand
+
+# 3. 用户同意后记录 consent
+node "$SKILL_DIR/scripts/local-wiki.mjs" consent set \
+  --scope demand --decision allow-always|allow-once|allow-session|deny
+
+# 4. 上传（需环境变量 FEEDBACK_INTAKE_URL）
+node "$SKILL_DIR/scripts/local-wiki.mjs" share --caseId "<pageKey或ts>"
+```
+
+### replay-probe 改写安全（硬约束）
+
+唯一含问句文本的信号类型，必须遵守：
+1. 问句只用包内词表（models 实体/属性/slug/概念）+ 通用疑问词
+2. 原始 query 的专名/数字/日期/路径剔除或泛化
+3. 脚本 `checkReidentifiability()` 自动检查数字串/UUID/长专名，命中则拒入 signal
+4. raw query 永不出本机
+
+### 环境变量
+
+| 变量 | 说明 |
+|------|------|
+| `FEEDBACK_INTAKE_URL` | FC HTTP 触发器地址，share 上传目标 |
+| `BAILIAN_WIKI_FEEDBACK` | 设为 `off` 全关反馈上传 |

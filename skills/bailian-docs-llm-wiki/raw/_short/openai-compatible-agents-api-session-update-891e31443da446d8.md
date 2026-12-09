@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api
 
 ## 接口
 
-成功返回 `200` 和更新后的完整 Session。更新只支持 `metadata`、`agent.model` 和 `agent.reasoning.effort`。
+成功返回 `200` 和更新后的完整 Session。更新只支持 `metadata`、`prompt_cache_options`、`agent.model` 和 `agent.reasoning.effort`。
 
 更新只影响后续 Turn，不改变正在执行的 Turn，也不回写已保存的 Agent。并发更新冲突时返回 `409 conflict_error`，重新读取后重试。
 
@@ -38,6 +38,14 @@ Session ID，格式 `sesn_<ULID>`
 
 元数据，整体替换，缺失保持原值，`null` 或 `{}` 清空。最多 16 项，key 非空且不超过 64 字符，value 为字符串且不超过 512 字符
 
+`prompt_cache_options`object / null可选
+
+提示词缓存配置。缺失保持原值；`null` 清除配置；`{}` 按 `5m` 处理。只支持 `ttl`，传入其他字段返回 `400 unknown_parameter`。需要在消息内容块中设置 `prompt_cache_breakpoint` 配合使用，详见[显式缓存（Qwen4）](../model-user-guide/model-experience/text-generation-model/explicit-cache-qwen4.md)。
+
+`ttl`string可选
+
+缓存时长，`5m` 或 `1h`，缺失为 `5m`；其他值返回 `400 invalid_value`
+
 `agent`object可选
 
 会话级设置，缺失保持原值，`null` 拒绝，`{}` 合法但不修改设置。未知字段拒绝
@@ -54,7 +62,7 @@ Session ID，格式 `sesn_<ULID>`
 
 推理强度，`none`、`minimal`、`low`、`medium`、`high`、`xhigh`、`max`、`ultra`；`null` 重置为模型默认值
 
-`metadata` 和 `agent` 至少出现一个。空请求体、JSON `null` 或整个请求体为 `{}` 时返回 `400`。
+`metadata`、`prompt_cache_options` 和 `agent` 至少出现一个。`spend_control` 当前不支持配置，传入返回 `400`（`unknown_parameter`）。空请求体、JSON `null` 或整个请求体为 `{}` 时返回 `400`。
 
 `agent: {}` 本身合法，但不会修改任何设置。更新先校验设置，再读取和合并资源；非法设置与资源不存在同时发生时，可能先返回 `400`。
 
@@ -115,6 +123,14 @@ print(session.status)
 `id`string
 
 Session ID，继续对话时复用
+
+`prompt_cache_options`object
+
+提示词缓存配置；未设置时省略
+
+`ttl`string
+
+缓存时长，`5m` 或 `1h`
 
 `object`string
 
@@ -292,18 +308,6 @@ Token 用量。
 
 总 Token 数
 
-`spend_control`object
-
-费用控制，仅历史记录带值时返回；创建和更新接口不接受写入。
-
-`limit`integer
-
-额度上限，单位为美分
-
-`consumed`integer / null
-
-已消耗额度，单位为美分
-
 <a id="响应示例"></a>
 
 <a id="h-oa-session-update-resp"></a>
@@ -354,7 +358,7 @@ Token 用量。
 
 | HTTP 状态码 | 错误类型 / 错误码 | 解决方案 |
 | --- | --- | --- |
-| `400` | `invalid_request_error` / `invalid_request_error` | 至少传入 `metadata` 或 `agent` 之一，并发送合法 JSON 对象 |
+| `400` | `invalid_request_error` / `invalid_request_error` | 至少传入 `metadata`、`prompt_cache_options` 或 `agent` 之一，并发送合法 JSON 对象 |
 | `400` | `invalid_request_error` / `unknown_parameter`、`invalid_type`、`invalid_value` | 删除未知字段，按字段说明修正类型和枚举值 |
 | `400` | `invalid_request_error` / `object_above_max_properties`、`empty_property_name`、`property_name_above_max_length`、`string_above_max_length` | 按字段说明缩短 `metadata` 或字符串字段 |
 | `401` | `authentication_error` / `invalid_api_key` | 在请求头携带有效的 `Authorization: Bearer $DASHSCOPE_API_KEY` |

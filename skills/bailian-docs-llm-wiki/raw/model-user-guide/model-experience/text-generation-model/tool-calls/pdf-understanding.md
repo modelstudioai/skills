@@ -14,8 +14,6 @@ PDF理解功能使模型能够解析PDF文档中的文字与图片，通过 Chat
 
 qwen4-max、qwen4-35b-a3b、qwen3.8-max、qwen3.8-max-0902、qwen3.8-flash、qwen3.8-27b、kimi-k3.1-pro
 
-qwen4-35b-a3b 支持通过 Chat Completions、Responses API 和 Anthropic 兼容 Messages API 进行 PDF 理解。
-
 qwen3.8-27b 仅支持在北京地域通过 Chat Completions 或 DashScope 调用 PDF 理解。
 
 <a id="快速开始"></a>
@@ -647,7 +645,9 @@ EOF
 计费涉及以下方面：
 
 -   **模型调用费用**：PDF文件解析出的文字与图片会计入模型的输入Token，按照模型的标准输入价格计费。
--   **文档解析费用**：按PDF文档解析的页数计费，各地域单价不同：华北2（北京）0.02元/页，新加坡0.024元/页。全球部署模式：0.02 元/页。
+-   **文档解析费用**：按 PDF 文档解析的页数计费：
+    -   华北2（北京）及全球模式：新加坡、美国（弗吉尼亚）、中国香港、日本（东京）、德国（法兰克福）；0.02 元/页。
+    -   国际模式：新加坡；0.024 元/页。
 
 各模型的输入输出单价请参见[模型调用计费](../../../test-1/model-pricing.md)。
 

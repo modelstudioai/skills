@@ -69,7 +69,7 @@ source_url: https://help.aliyun.com/zh/model-studio/best-practices-for-smart-aud
 | 环境变量名称 | 描述 |
 | ALIBABA\_CLOUD\_ACCESS\_KEY\_ID | [阿里云AccessKey，用于标识用户身份。](https://help.aliyun.com/zh/model-studio/get-accesskey-appid-and-agentkey) |
 | ALIBABA\_CLOUD\_ACCESS\_KEY\_SECRET | [阿里云AccessKey Secret](https://help.aliyun.com/zh/model-studio/get-accesskey-appid-and-agentkey) |
-| WORKSPACE\_ID | [获取百炼业务空间ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h) |
+| WORKSPACE\_ID | [获取百炼业务空间ID](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h) |
 | ENDPOINT | 智能审校服务入口地址。固定为：<br><br>aimiaobi.cn-beijing.aliyuncs.com |
 
 <a id="复制工具类到工程中"></a>
@@ -665,7 +665,7 @@ public class ImageAuditExample {
     private static final String ALIBABA_CLOUD_ACCESS_KEY_SECRET = System.getenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET");
     /**
      * 业务空间唯一标识
-     * 获取业务空间，参考文档：<a href="https://help.aliyun.com/zh/model-studio/use-workspace">使用工作空间</a>
+     * 获取业务空间，参考文档：<a href="https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id#732535cfc959h">使用工作空间</a>
      */
     private static final String WORKSPACE_ID = System.getenv("WORKSPACE_ID");
     private static final String ENDPOINT = System.getenv().getOrDefault("ENDPOINT", "aimiaobi.cn-beijing.aliyuncs.com");
@@ -827,7 +827,7 @@ public class FactAuditExample {
     private static final String ALIBABA_CLOUD_ACCESS_KEY_SECRET = System.getenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET");
     /**
      * 业务空间唯一标识
-     * 获取业务空间，参考文档：<a href="https://help.aliyun.com/zh/model-studio/use-workspace">使用工作空间</a>
+     * 获取业务空间，参考文档：<a href="https://help.aliyun.com/zh/model-studio/obtain-the-app-id-and-workspace-id#732535cfc959h">使用工作空间</a>
      */
     private static final String WORKSPACE_ID = System.getenv("WORKSPACE_ID");
     private static final String ENDPOINT = System.getenv().getOrDefault("ENDPOINT", "aimiaobi.cn-beijing.aliyuncs.com");

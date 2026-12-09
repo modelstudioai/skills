@@ -161,6 +161,16 @@ Token Plan 团队版的套餐权益、账号权限、坐席管理、升级续费
 | happyhorse-1.1-t2v | 视频生成 |
 | happyhorse-1.1-r2v | 视频生成 |
 
+<a id="happywan"></a>
+
+<a id="happywan-h4"></a>
+
+#### HappyWan
+
+| 模型 ID（Model ID） | 模型能力 |
+| --- | --- |
+| happywan | 视频生成 |
+
 <a id="领域模型"></a>
 
 <a id="领域模型-h4"></a>

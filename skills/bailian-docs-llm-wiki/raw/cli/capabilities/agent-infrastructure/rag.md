@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/rag
 >
 > 任意命令追加 `--help` 可查看完整参数说明，例如 `bl knowledge search --help`。删除类高危操作未显式追加 `--yes` 时会阻断执行（退出码 7）；如需预览，改用 `--dry-run`。除下文注明的 2.5.0 迁移变更外，本文命令明细以 bl 2.8.0 为基准核实。
 
-在各功能页也可查看对应用法，见 [Knowledge（原RAG） 知识库](../../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)。
+在各功能页也可查看对应用法，见 [Knowledge（原RAG） 知识库](../../../application-user-guide/knowledge-base/rag-knowledge-base.md)。
 
 <a id="检索与问答"></a>
 
@@ -1363,3 +1363,99 @@ bl knowledge service delete --agent-id aid-xxx --workspace-id ws-xxx
 -   删除无法撤销；该 agent\_id 将不能再用于 search 和 chat 调用。
 -   该操作具有幂等性——重复删除已删除的服务不会失败。
 -   需要 Workspace 中的知识库删除权限。
+
+<a id="向量与重排序"></a>
+
+## 向量与重排序
+
+`embedding create` 和 `rerank` 用于在本地或脚本中直接生成向量和执行重排序，不依赖知识库服务。
+
+<a id="bl-embedding-create"></a>
+
+### bl embedding create
+
+创建文本或多模态向量。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-77"></a>
+
+```bash
+bl embedding create (--text <text> | --image <url-or-path> | --video <url>)... [flags]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--text <text>` | array | 否 | 待向量化的文本（可重复；顺序按 --text 出现顺序保留） |
+| `--image <url-or-path>` | array | 否 | 图片 URL 或本地路径（可重复；大文件建议使用公开 HTTP(S) URL 或 Data URI） |
+| `--video <url>` | array | 否 | 仅支持公开 HTTP(S) 视频 URL（可重复；不支持本地视频路径） |
+| `--model <model>` | string | 否 | 向量模型（默认：纯文本用 text-embedding-v4；含媒体时用 qwen3-vl-embedding） |
+| `--dimensions <n>` | number | 否 | 向量维度（取决于模型） |
+| `--fuse <bool>` | boolean | 否 | 为 qwen3-vl-embedding 启用融合（映射到 parameters.enable\_fusion）；始终融合的模型会忽略此选项；其他模型拒绝该选项 |
+| `--out <path>` | string | 否 | 将完整服务端响应 JSON 保存到文件。文本/JSON stdout 随后只打印摘要；写入失败时会将同样的完整响应 JSON 打印到 stdout |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：生成文本向量并预览请求
+
+<a id="code-block-78"></a>
+
+```bash
+bl embedding create --text "城市夜景" --text "繁忙街道" --dimensions 1024 --dry-run --output json
+```
+
+**示例**：生成多模态融合向量并保存结果
+
+<a id="code-block-79"></a>
+
+```bash
+bl embedding create --text "城市夜景" --image ./city.png --model qwen3-vl-embedding --fuse true --out vectors.json
+```
+
+-   内容顺序固定为 text → image → video，跨 flag 保持该顺序（同一 flag 内按出现顺序保留）。多个输入不代表融合——使用 qwen3-vl-embedding 时需显式传入 --fuse。文本向量在本版本使用 OpenAI 兼容 API（不支持 text\_type / instruct / sparse）。带日期的 tongyi-\*-2026-03-06 快照在此处仍为独立模式。默认多模态模型 qwen3-vl-embedding 仅限北京地域；国际站 Endpoint 请使用 --model tongyi-embedding-vision-plus。默认文本 stdout 仅打印摘要（model/count/dimensions）；完整向量需使用 --output json 或 --out。使用 --out 后，文本/JSON stdout 在写入成功后只保留摘要；写入失败时会回退打印同样的完整响应 JSON。--dry-run 永远不会写入 --out。不支持本地视频；大图片建议使用公开 HTTP(S) URL。按调用计费；该命令不会自动批处理。知识库索引/检索请使用 knowledge 命令，而非 embedding create。
+
+<a id="bl-rerank"></a>
+
+### bl rerank
+
+对候选文档进行文本或多模态重排序。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-80"></a>
+
+```bash
+bl rerank (--query <text> | --query-image <url-or-path>) (--document <text>... | --documents-file <path>) [flags]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--query <text>` | string | 否 | 查询文本（与 --query-image 互斥） |
+| `--query-image <url-or-path>` | string | 否 | 查询图片 URL 或本地路径（仅 qwen3-vl-rerank；与 --query 互斥） |
+| `--document <text>` | array | 否 | 候选文档文本（可重复；与 --documents-file 互斥） |
+| `--documents-file <path>` | string | 否 | 包含候选文档的 JSON 文件 |
+| `--model <model>` | string | 否 | 重排序模型（默认：qwen3-rerank；另支持 gte-rerank-v2、qwen3.7-text-rerank、qwen3-vl-rerank） |
+| `--top-n <n>` | number | 否 | 返回前 N 条结果（正整数；允许大于候选数量） |
+| `--instruct <text>` | string | 否 | 重排序指令（qwen3 / qwen3.7 / qwen3-vl；gte-rerank-v2 拒绝该选项） |
+| `--return-documents <bool>` | boolean | 否 | 要求服务端返回文档内容（false 会被保留；qwen3.7 的支持情况以服务端为准） |
+| `--fps <n>` | number | 否 | 仅 qwen3-vl-rerank 的视频帧采样率，取值 (0, 5\] 帧/秒 |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：对候选文档做文本重排序
+
+<a id="code-block-81"></a>
+
+```bash
+bl rerank --query "城市夜景" --document "白天的田野" --document "霓虹街道与夜空" --top-n 1 --return-documents true --dry-run --output json
+```
+
+**示例**：从文件读取候选文档做多模态重排序
+
+<a id="code-block-82"></a>
+
+```bash
+bl rerank --model qwen3-vl-rerank --query "城市夜景" --documents-file candidates.json --output json
+```
+
+-   relevance\_score 仅在同一请求内可比；CLI 不会跨批次重新排序或合并分数。文本模式下，当服务端未返回文档内容时，CLI 会从本地输入预览文档。--documents-file 中的路径相对于该文件所在目录解析；--query-image 使用进程当前工作目录。若当前 Endpoint 不提供 qwen3-vl-rerank，文本重排序可回退到 qwen3-rerank。不支持本地视频。按调用计费（最多 500 个候选）。知识库检索/服务端混合排序请使用 knowledge 命令，而非 rerank。

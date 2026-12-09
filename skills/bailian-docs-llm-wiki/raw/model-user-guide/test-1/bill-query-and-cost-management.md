@@ -368,7 +368,7 @@ source_url: https://help.aliyun.com/zh/model-studio/bill-query-and-cost-manageme
         
         | 后付费商品名称 | 模型示例（仅供参考，不穷举） |
         | --- | --- |
-        | 百炼大模型Happy系列 | happyhorse-1.0-i2v、happyhorse-1.0-t2v、happyhorse-1.0-video-edit、happyhorse-1.0-r2v、happyhorse-1.1-t2v、happyhorse-1.1-i2v、happyhorse-1.1-r2v |
+        | 百炼大模型Happy系列 | happyhorse-1.0-i2v、happyhorse-1.0-t2v、happyhorse-1.0-video-edit、happyhorse-1.0-r2v、happyhorse-1.1-t2v、happyhorse-1.1-i2v、happyhorse-1.1-r2v、happywan、happywan-prime |
         | 百炼大模型-万相模型 | wan2.7-image、wan2.7-image-pro、wan2.7-t2v、wan2.7-i2v、wan2.7-r2v、wan2.7-videoedit、wan3.0-video、wan3.0-video-prime、wan2.7-t2v-2026-04-25、wan2.7-i2v-2026-04-25、wan2.7-t2v-2026-06-12、wan2.7-r2v-2026-06-12 |
         | 阿里云百炼大模型-向量排序模型 | qwen3.7-text-embedding、qwen3.7-text-embedding-flash、qwen3.7-text-rerank、qwen3-vl-embedding、qwen3-vl-rerank、tongyi-embedding-vision-flash-2026-03-06、tongyi-embedding-vision-plus-2026-03-06 |
         | 百炼大模型-垂类模型 | qwen-mt-image-2.0、qwen-flash-character、farui-flash、qwen-mt-uni、qwen3.8-livetranslate-flash-realtime、tongyi-xiaomi-analysis-pro、tongyi-xiaomi-analysis-flash、qwen-flash-character-2026-02-26、qwen3.5-livetranslate-flash-realtime-2026-05-19、qwen3.5-ocr |

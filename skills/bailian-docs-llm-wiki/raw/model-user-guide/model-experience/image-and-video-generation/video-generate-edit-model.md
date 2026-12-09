@@ -16,8 +16,8 @@ source_url: https://help.aliyun.com/zh/model-studio/video-generate-edit-model
 
 | 模型能力 | 闭源模型代表 | 百炼推荐 |
 | --- | --- | --- |
-| 文生视频（t2v）、图生视频（i2v） | Sora 2、Veo 3.1、Kling 3.0 | `happyhorse-1.1-t2v`、`happyhorse-1.1-i2v`、`wan3.0-video`、`wan3.0-video-prime` |
-| 参考生视频（r2v） | Seedance 2.0、Runway Gen-4 | `happyhorse-1.1-r2v`、`wan3.0-video`、`wan3.0-video-prime` |
+| 文生视频（t2v）、图生视频（i2v） | Sora 2、Veo 3.1、Kling 3.0 | `happywan`、`happyhorse-1.1-t2v`、`happyhorse-1.1-i2v`、`wan3.0-video`、`wan3.0-video-prime` |
+| 参考生视频（r2v） | Seedance 2.0、Runway Gen-4 | `happywan`、`happyhorse-1.1-r2v`、`wan3.0-video`、`wan3.0-video-prime` |
 
 <a id="文生视频"></a>
 
@@ -25,7 +25,7 @@ source_url: https://help.aliyun.com/zh/model-studio/video-generate-edit-model
 
 ## 文生视频
 
-通过文本提示词生成有声视频，推荐使用`happyhorse-1.1-t2v`。支持1080P分辨率，单片段最长15秒。
+通过文本提示词生成有声视频，推荐使用`happyhorse-1.1-t2v`。支持1080P分辨率，单片段最长15秒。HappyWan系列推荐使用`happywan`，支持480P、720P、1080P分辨率，最长可生成45秒视频；`happywan-prime`任务完成速度更快，能力与标准版对齐。
 
 Wan系列推荐使用`wan3.0-video`，支持更长视频（最长30秒）、自适应长宽比、智能时长、声音开关、参考音频等能力。支持480P/720P/1080P分辨率。`wan3.0-video-prime`支持相同的视频生成能力。资源紧张时，个别任务可能以标准速率完成推理；系统将自动识别此类任务，并按标准速率的模型计费。
 
@@ -35,7 +35,7 @@ Wan系列推荐使用`wan3.0-video`，支持更长视频（最长30秒）、自�
 
 ## 图生视频
 
-将静态图片转化为动态视频。首帧生视频推荐使用`happyhorse-1.1-i2v`，Wan系列推荐使用`wan3.0-video`或`wan3.0-video-prime`，支持首帧和首尾帧生视频。
+将静态图片转化为动态视频。首帧生视频推荐使用`happyhorse-1.1-i2v`，Wan系列推荐使用`wan3.0-video`或`wan3.0-video-prime`，支持首帧和首尾帧生视频。HappyWan系列推荐使用`happywan`或`happywan-prime`。
 
 <a id="首帧生视频"></a>
 
@@ -59,7 +59,7 @@ Wan系列推荐使用`wan3.0-video`，支持更长视频（最长30秒）、自�
 
 ## 参考生视频
 
-基于参考图片在不同场景中保持角色一致性，推荐使用`happyhorse-1.1-r2v`。Wan系列推荐使用`wan3.0-video`或`wan3.0-video-prime`，支持多参考图片、视频、音频的全能参考能力，还支持传入文件（docx、ppt、pdf等）和网页链接作为参考。
+基于参考图片在不同场景中保持角色一致性，推荐使用`happyhorse-1.1-r2v`。Wan系列推荐使用`wan3.0-video`或`wan3.0-video-prime`，支持多参考图片、视频、音频的全能参考能力，还支持传入文件（docx、ppt、pdf等）和网页链接作为参考。HappyWan系列推荐使用`happywan`或`happywan-prime`，支持基于图片、视频、音频等多模态参考生成视频。
 
 <a id="视频编辑"></a>
 
@@ -67,7 +67,7 @@ Wan系列推荐使用`wan3.0-video`，支持更长视频（最长30秒）、自�
 
 ## 视频编辑
 
-通过文本指令对已有视频进行风格转换、元素替换等编辑操作，推荐使用`happyhorse-1.0-video-edit`。如果需要进行特效复刻、运镜复刻，推荐使用`wan2.7-videoedit`。
+通过文本指令对已有视频进行风格转换、元素替换等编辑操作，推荐使用`happyhorse-1.0-video-edit`。如果需要进行特效复刻、运镜复刻，推荐使用`wan2.7-videoedit`。HappyWan系列推荐使用`happywan`，支持视频编辑与视频延长。
 
 <a id="角色动画"></a>
 
@@ -99,6 +99,8 @@ Wan系列推荐使用`wan3.0-video`，支持更长视频（最长30秒）、自�
 
 | 模型ID | 适用场景 | 最大分辨率 | 最大时长 |
 | --- | --- | --- | --- |
+| `happywan` | 文生视频、首帧/首尾帧生视频、参考生视频、视频编辑、视频延长 | 480P, 720P, 1080P | 最长45秒 |
+| `happywan-prime` | 文生视频、首帧/首尾帧生视频、参考生视频、视频编辑、视频延长 | 480P, 720P, 1080P | 最长45秒 |
 | `wan3.0-video` | 文生视频、首帧/首尾帧生视频、全能参考生视频 | 480P, 720P, 1080P | 2-30秒 |
 | `wan3.0-video-prime` | 文生视频、首帧/首尾帧生视频、全能参考生视频 | 480P, 720P, 1080P | 2-30秒 |
 | `happyhorse-1.1-t2v` | 文生视频 | 480P, 720P, 1080P | 3-15秒 |
@@ -114,6 +116,29 @@ Wan系列推荐使用`wan3.0-video`，支持更长视频（最长30秒）、自�
 <a id="v1a2b3c4d5e95"></a>
 
 ## 所有模型
+
+<a id="happywan"></a>
+
+<a id="hw_all_h3"></a>
+
+### HappyWan
+
+| 模型ID | 类型 | 特性 | 输出规格 |
+| --- | --- | --- | --- |
+| `happywan` | 全能参考（All-in-One） | 文生视频、首帧/尾帧/首尾帧、参考生视频、视频编辑、视频延长 | 480P, 720P, 1080P。最长45秒 |
+| `happywan-prime` | 全能参考（All-in-One）优速版 | 文生视频、首帧/尾帧/首尾帧、参考生视频、视频编辑、视频延长 | 480P, 720P, 1080P。最长45秒 |
+
+<a id="sec-tabs"></a>
+
+<a id="美国-弗吉尼亚"></a>
+
+<a id="美国-弗吉尼亚-h4"></a>
+
+#### 美国（弗吉尼亚）
+
+| 模型 ID | 服务部署范围 | 类型 | 特性 | 输出规格 |
+| --- | --- | --- | --- | --- |
+| happywan-prime-us | 美国 | 全能参考（All-in-One）优速版 | 文生视频、首帧/尾帧/首尾帧、参考生视频、视频编辑、视频延长 | 480P, 720P, 1080P。最长45秒 |
 
 <a id="happyhorse-1-1"></a>
 

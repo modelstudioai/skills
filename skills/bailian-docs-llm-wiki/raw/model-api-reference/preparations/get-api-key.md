@@ -408,10 +408,10 @@ API Key 的创建需使用[超级管理员](../../model-user-guide/security-and-
 
 API Key 默认可调用其归属业务空间已授权的模型。使用默认权限时，无需为文生文、文生图、语音合成等不同模型分别创建 API Key。若某个 Key 无法调用目标模型，请先检查业务空间的模型授权，再检查该 Key 的自定义访问模型范围和 IP 白名单。
 
--   **默认业务空间下的 API Key：**可调用所有[标准模型](../../model-user-guide/get-started-with-models/models.md)，以及默认业务空间内的[应用](../../application-user-guide/agent-development/llm-application/llm-application-start-using/flow-agent-introduction.md)。
+-   **默认业务空间下的 API Key：**可调用该空间部署范围内的所有[标准模型](../../model-user-guide/get-started-with-models/models.md)，以及默认业务空间内的[应用](../../application-user-guide/llm-application/llm-application-start-using/flow-agent-introduction.md)。
 -   **子业务空间下的 API Key：**可调用该子业务空间已获得[模型调用授权](../../model-user-guide/security-and-compliance/permission-management-overview.md)的标准模型，以及该业务空间内的应用。
 
-**调用在阿里云百炼**[**调优后的模型**](../../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)**：**此类模型部署成功后，仅能用其所在业务空间的API Key调用。
+**调用在阿里云百炼**[**调优后的模型**](../../model-user-guide/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)**：**此类模型部署成功后，仅能用其所在业务空间的API Key调用。
 
 如需在业务空间之外做更细粒度的控制，可在创建或编辑 API Key 时将**权限**切换为**自定义**，配置：
 

@@ -32,7 +32,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-vl-compatible-with-open
 
 ## 支持的模型
 
-支持的模型：Qwen-VL、QVQ、Qwen-OCR
+支持的模型：Qwen-VL、Qwen-OCR
 
 > 各地域支持的模型有所差异，详情请参见[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)。
 
@@ -49,8 +49,6 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-vl-compatible-with-open
 ### 调用示例
 
 本章节提供Python（OpenAI SDK与LangChain\_OpenAI SDK）和cURL（HTTP接口）的流式调用示例，更多编程语言或输入方式示例请参考：[视觉理解请求示例](../../model-user-guide/model-experience/text-generation-model/vision.md)。
-
-> QVQ模型仅支持流式输出，具体使用方法请参见[开启/关闭思考模式](../../model-user-guide/model-experience/text-generation-model/vision.md#bc67a9a2bd2of)。
 
 <a id="sec-tabs"></a>
 
@@ -257,8 +255,6 @@ if __name__ == "__main__":
 <a id="8ad6310d901xm"></a>
 
 #### 流式输出
-
-> 以下示例不适用QVQ模型，QVQ调用方法请参见[开启/关闭思考模式](../../model-user-guide/model-experience/text-generation-model/vision.md#bc67a9a2bd2of)。
 
 <a id="code-block-6"></a>
 

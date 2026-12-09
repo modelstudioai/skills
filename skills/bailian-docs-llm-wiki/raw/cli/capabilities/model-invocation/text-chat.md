@@ -43,6 +43,7 @@ bl text chat --message <text> [flags]
 | `--enable-search <true\|false>` | boolean | 否 | 启用模型内置联网搜索（仅 Chat Completions API；qwen3.8-max 默认开启） |
 | `--stream` | switch | 否 | 流式输出响应 Token（TTY 中默认开启） |
 | `--tool <json-or-path>` | array | 否 | JSON 格式的工具定义或文件路径（可重复） |
+| `--builtin-tool <web_search\|web_extractor\|code_interpreter\|web_search_image\|image_search>` | array | 否 | 启用 Responses 内置工具（可重复）。Responses 返回 tools\[\].type；Chat 仅映射 web\_search/code\_interpreter |
 | `--enable-thinking [true\|false]` | boolean | 否 | 设置思考/推理模式；裸 flag 表示 true（模型支持由服务端定义） |
 | `--thinking-budget <n>` | number | 否 | 思考过程最大 Token 数（默认：4096） |
 | `--batch` | switch | 否 | 发送单次同步 Batch Chat 请求（非流式） |
@@ -71,6 +72,7 @@ bl text chat --batch --model qwen-plus --message "你好" --timeout 3600
 -   Prime 模式必须显式指定模型，且当前仅支持 Chat Completions API。
 -   Prime Endpoint：已配置的 --base-url、DASHSCOPE\_BASE\_URL 或 Profile base\_url 优先；否则按 --workspace-id、BAILIAN\_WORKSPACE\_ID、配置项 workspace\_id 解析工作空间。
 -   `--enable-search` 映射为 Chat Completions 的 `enable_search` 参数，需要模型支持内置联网搜索；白名单模型（qwen3.8-max）默认开启，可传 `--enable-search false` 显式关闭；Responses API 请改用 `--tool '{"type":"web_search"}'`。
+-   `--builtin-tool` 启用 Responses 工具（web\_search、web\_extractor、code\_interpreter、web\_search\_image、image\_search）。Chat 仅映射 web\_search→enable\_search 和 code\_interpreter→enable\_code\_interpreter（强制流式；与 --no-stream 冲突）。--builtin-tool web\_extractor 会自动追加 web\_search；通过 --tool 路径不会自动追加伴随工具——裸 --tool {"type":"web\_extractor"} 需要显式提供 web\_search（或使用 --builtin-tool web\_extractor）。Responses code\_interpreter 不要求流式。省略 --enable-thinking 时，Responses web\_extractor/code\_interpreter 和 Chat code\_interpreter 默认 enable\_thinking=true（会计费推理 Token）；在 API 允许的情况下可传 --enable-thinking false 关闭。image\_search 需要 --image（或 messages-file input\_image）且必须使用 --api responses。工具调用详情仅在非流式 --output json 中返回（流式 JSON 只返回 { content }）：在 TTY 中使用 --no-stream --output json 获取 image\_search\_call 等结构化结果。web\_search\_image / image\_search 可能较慢——适当调大 --timeout；仅在需要渐进文本而非完整工具载荷时使用流式。图片最短边必须 >10px（服务端强制校验）。Token Plan 连接不会对这些工具做额外验证。
 
 <a id="bl-omni"></a>
 

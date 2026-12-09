@@ -1,167 +1,239 @@
 # world model api reference happyoyster adventure openapi reference
 
-HappyOyster Adventure 是百炼 World Model 系列中面向"世界探索"场景的模型（`mode=1`），通过自然语言 Prompt + 首帧图创建可实时操控的 World，客户端经 RTC 拉流体验并生成录制产物。本文汇总 [HappyOyster Adventure Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md) 下全部 11 个接口的调用方式、关键参数与状态机约束，供服务端与客户端开发者集成时查阅。
+HappyOyster Adventure 是百炼平台 World Model 系列中的世界探索模型，通过自然语言 Prompt 和首帧图片创建可交互的 3D 世界（World），用户以第一人称或第三人称视角进入世界进行实时探索体验（Travel）。本文档汇总了 Adventure Open API 的全部接口，涵盖 World 生命周期管理、Travel 会话控制和产物查询，供开发者快速集成。
 
-## 接口总览与鉴权要求
+---
 
-所有接口共用同一 Base URL 前缀：
+## 支持的模型与功能概览
+
+Adventure 模型的固定参数如下：
+
+| 参数 | 固定值 | 说明 |
+|------|--------|------|
+| `mode` | `1` | Adventure 专属标识 |
+| `creationModel` | `simple` | 仅支持 simple 子模式 |
+| `uploadMode` | `first_frame` | 仅支持首帧图上传 |
+| `version` | `wanderV2` | 进房版本，SDK sendCommand 须按此版本发送控制数据 |
+
+完整接口列表参见 [HappyOyster Adventure Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md)，共包含 11 个接口，分为三大类：
+
+- **World 管理**：创建 World、查询构建状态、查询详情、查询列表、删除 World
+- **Travel 会话**：获取体验凭证、客户端进入房间、查询 Travel 状态、结束 Travel、查询 Travel 列表
+- **产物查询**：查询 Travel 产物（录制视频及合成变体）
+
+---
+
+## API 端点与区域
+
+所有接口的基础路径格式为：
 
 ```
-https://{WorkspaceId}.{region}.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1
+https://{WorkspaceId}.{region}.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/...
 ```
 
-支持地域：`cn-beijing`（华北2·北京）、`ap-southeast-1`（新加坡）、`us-east-1`（美国·弗吉尼亚）。`{WorkspaceId}` 需替换为真实 Workspace ID。
+支持三个区域：
 
-| 接口 | 方法 | 路径 | 鉴权 | 典型调用方 |
-| --- | --- | --- | --- | --- |
-| 创建 World | POST | `/worlds` | 仅主 Key | 服务端 |
-| 查询 World 构建状态 | GET | `/worlds/build-status` | 主/临时 Key | 服务端或客户端 |
-| 获取体验凭证 | POST | `/worlds/get-travel-credential` | 仅主 Key | 服务端 |
-| 客户端进入房间 | POST | `/travels/enter-travel` | 主/临时 Key + ticket | 客户端 |
-| 查询 Travel 状态 | GET | `/travels/status` | 主/临时 Key | 服务端或客户端 |
-| 结束 Travel | POST | `/travels/end` | 主/临时 Key | 服务端或客户端 |
-| 查询 World 详情 | GET | `/worlds/detail` | 仅主 Key | 服务端 |
-| 查询 World 列表 | GET | `/worlds` | 仅主 Key | 服务端 |
-| 删除 World | POST | `/worlds/delete` | 仅主 Key | 服务端 |
-| 查询 Travel 列表 | GET | `/travels` | 仅主 Key | 服务端 |
-| 查询 Travel 产物 | GET | `/travels/artifacts` | 仅主 Key | 服务端 |
+| 区域 | region 值 |
+|------|-----------|
+| 华北2（北京） | `cn-beijing` |
+| 新加坡 | `ap-southeast-1` |
+| 美国（弗吉尼亚） | `us-east-1` |
 
-鉴权统一使用 `Authorization: Bearer $DASHSCOPE_API_KEY`。主 API Key 以 `sk-` 开头，临时 API Key 以 `st-` 开头；在"仅主 Key"接口上使用临时 Key 返回 `403003`。POST 请求必须带 `Content-Type: application/json`。
+调用时将 `{WorkspaceId}` 替换为真实的 Workspace ID。
 
-> **注意**：不要把"管理类接口仅主 Key"的规则套用到全部接口。[HappyOyster-Adventure-查询World构建状态 API参考](../../raw/_short/happyoyster-adventure-query-world-build-status-a-4830e59b84023226.md) 明确说明构建状态、Travel 状态、进房、结束四类运行时接口不强制主 Key，可由客户端直接调用；而创建、换凭证、详情、列表、删除、产物查询必须留在服务端。
+---
 
-## 核心概念与固定值
+## 鉴权要求
 
-Adventure 入口按模型隔离，多个字段为常量，传入其它值会报 `400000`：
+不同接口对 API Key 类型的要求不同，这是集成时最容易出错的地方：
 
-- `mode` = `1`（无需传，服务端写入）
-- `creationModel` = `simple`
-- `uploadMode` = `first_frame`
-- 进房 `version` = `wanderV2`（须按此版本通过 SDK `sendCommand` 发送控制数据）
-- `aspectRatio`、`playUrl`、`previewUrl`、`resolution`、`layout`、`narrative`、`scriptList`、`eventStyle` 在 Adventure 中恒为 `null` 或不适用
+| 接口 | 主 API Key (`sk-`) | 临时 API Key (`st-`) |
+|------|:---:|:---:|
+| 创建 World | ✅ 必须 | ❌ 返回 `403003` |
+| 查询 World 构建状态 | ✅ | ✅ |
+| 获取体验凭证 | ✅ 必须 | ❌ 返回 `403003` |
+| 客户端进入房间 | ✅ | ✅（使用 ticket 校验） |
+| 查询 Travel 状态 | ✅ | ✅ |
+| 结束 Travel | ✅ | ✅ |
+| 查询 World 详情 | ✅ 必须 | ❌ 返回 `403003` |
+| 查询 World 列表 | ✅ 必须 | ❌ 返回 `403003` |
+| 删除 World | ✅ 必须 | ❌ 返回 `403003` |
+| 查询 Travel 列表 | ✅ 必须 | ❌ 返回 `403003` |
+| 查询 Travel 产物 | ✅ 必须 | ❌ 返回 `403003` |
 
-两个核心资源 ID 均为服务端加密串，无需自行解密：`encryptedWorldId`（前缀示例 `enc_`）与 `encryptedTravelId`（前缀示例 `trvl_`）。
+> **注意**：创建 World 和获取体验凭证等写入/敏感操作仅限主 API Key；而查询构建状态、进入房间、查询 Travel 状态和结束 Travel 允许临时 API Key 调用，适合下发给客户端使用。详见 [HappyOyster-Adventure-创建World API参考](../../raw/_short/happyoyster-adventure-create-world-api-reference-b764ec539142394b.md) 和 [HappyOyster-Adventure-获取体验凭证 API参考](../../raw/_short/happyoyster-adventure-get-travel-credential-api--d269f4908c7288f2.md)。
 
-## 标准调用流程
+---
+
+## 核心流程与关键参数
 
 ### 1. 创建 World
 
-参见 [HappyOyster-Adventure-创建World API参考](../../raw/_short/happyoyster-adventure-create-world-api-reference-b764ec539142394b.md)。必填参数：
+**接口**：`POST .../worlds`
 
-| 参数 | 类型 | 说明 |
-| --- | --- | --- |
-| `perspective` | string | `first_person` / `third_person`，缺失返回 `400000` |
-| `prompt` | string | 世界主题描述，中英文均可，非空且 ≤ 2000 字符 |
-| `firstFrameImage` | object | `url` 与 `base64` 二选一且互斥 |
-| `async` | boolean | 默认 `true` |
-| `refWorldId` | string | 可选，基于同主账号下已有 Adventure World 衍生创建 |
+通过 Prompt + 首帧图异步创建世界。关键请求参数：
 
-首帧图约束：JPG / JPEG / PNG / WebP，单张严格小于 6 MB，必须横屏且宽/高在 1.5–2.0 之间（画面比例跟随该图）。内容安全或版权/IP 校验不通过分别返回 `403004` / `403005`。
+| 参数 | 类型 | 必选 | 说明 |
+|------|------|:---:|------|
+| `async` | boolean | 否 | 默认 `true`。`false` 时服务端内部轮询最长 120s，超时降级为异步 |
+| `perspective` | string | **是** | `first_person` 或 `third_person` |
+| `prompt` | string | **是** | 世界主题描述，中英文均可，最长 2000 字符 |
+| `firstFrameImage` | object | **是** | 含 `url` 或 `base64`（二选一互斥） |
+| `refWorldId` | string | 否 | 基于已有 Adventure World 衍生创建 |
 
-```bash
-curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/worlds' \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "async": true,
-    "perspective": "third_person",
-    "prompt": "第三人称跟拍：骑手驾驶雪地摩托驶向雪山……",
-    "firstFrameImage": { "url": "https://example.com/first-frame.png" }
-  }'
-```
+**首帧图约束**：
+- 格式：JPG / JPEG / PNG / WebP
+- 大小：严格小于 6 MB
+- 宽高比：横屏，宽/高 = 1.5–2.0
+- 内容安全校验不通过返回 `403004` / `403005`
 
-同步模式（`async=false`）由服务端每 3 秒内部轮询、最长等待 120 秒；超时后仍返回 `generating`，客户端需转为自行轮询，不会报错。
-
-> **注意**：`url` 与 `base64` 的校验时机不同。base64 在创建入口同步校验格式、大小与宽高比；URL 图片在异步转存后才校验，因此异步请求可能先返回 `generating`，随后 World 因图片不合规进入 `failed`。使用 URL 时必须轮询到终态才能判定创建成功。
+响应立即返回 `encryptedWorldId`，World 在后台异步构建。
 
 ### 2. 轮询构建状态
 
-`GET /worlds/build-status?encryptedWorldId={id}`，建议每 3–5 秒一次，直到 `status` 为 `ready` 或 `failed`。响应含 `encryptedWorldId`、`status`、`firstFrame`；`name` 与 `mode` 仅在 `ready` 时返回。该接口不返回 `aspectRatio` 及创建元数据，需要 `perspective`、`uploadMode`、`prompt` 等请改调 `/worlds/detail`。
+**接口**：`GET .../worlds/build-status?encryptedWorldId={id}`
 
-### 3. 换取体验凭证
+建议每 3–5 秒轮询。状态流转：`generating` → `ready` 或 `failed`。
 
-服务端调用 `POST /worlds/get-travel-credential`，请求体仅需 `encryptedWorldId`，返回：
+只有 `ready` 状态的 World 才能换取体验凭证并进房。URL 图片在异步转存后校验失败时，World 可能从 `generating` 直接进入 `failed`。
 
-```json
-{ "code": 0, "data": { "ticket": "tk_a1b2****", "expiresIn": 1800, "encryptedWorldId": "enc_a1b2****" } }
-```
+> **注意**：本接口不返回 `aspectRatio`、`perspective` 等创建元数据。需要完整配置信息时，应调用 [HappyOyster-Adventure-查询World详情 API参考](../../raw/_short/happyoyster-adventure-query-world-detail-api-ref-f8cbdb13a8e701d5.md)。
 
-`ticket` 有效期固定 1800 秒（30 分钟）且只能成功使用一次，过期或已用需重新换取。详见 [HappyOyster-Adventure-获取体验凭证 API参考](../../raw/_short/happyoyster-adventure-get-travel-credential-api--d269f4908c7288f2.md)。本接口只校验归属、状态与规格，**不创建 Travel**；未购买对应规格返回 `403007`，容量配置暂不可用返回 `403008`。
+### 3. 获取体验凭证
 
-### 4. 客户端进房
+**接口**：`POST .../worlds/get-travel-credential`
 
-`POST /travels/enter-travel`，请求体 `ticket`（必填）+ `maxExperienceTimeSec`（可选）。后者必须是 JSON 整数，仅接受 `60`（默认）/ `90` / `120`，字符串 `"60"` 或其它数值返回 `400000`。同一 ticket 二次使用返回 `401011`。
+服务端使用主 API Key 换取一次性 `ticket`（前缀 `tk_`），有效期 **1800 秒（30 分钟）**，只能成功使用一次。
 
-成功响应关键字段（见 [HappyOyster-Adventure-客户端进入房间 API参考](../../raw/_short/happyoyster-adventure-enter-travel-api-reference-3eb107188008bbaf.md)）：
+- 本接口**不创建 Travel**，仅校验 World 归属、状态与规格
+- `ticket` 应只下发给准备立即进房的客户端，不应持久化
+- 未购买对应规格返回 `403007`；容量不可用返回 `403008`
 
-- `encryptedTravelId`：后续状态查询、结束、产物查询的唯一凭据
-- `rtcConfig`：`channelId` / `appId` / `token` / `userId`（固定 `user_1`）；无可用推流频道时为 `null`，此时客户端不得开始播放
-- `firstFrame`：World 首帧 URL，播放器画幅跟随首帧图而非 `aspectRatio`
-- `noStreamAutoEndTimeoutSec`：默认 30 秒，超时未推流须主动结束
-- `version`：`wanderV2`
+### 4. 客户端进入房间
 
-### 5. 运行期状态与心跳
+**接口**：`POST .../travels/enter-travel`
 
-`GET /travels/status?encryptedTravelId={id}`，建议每 2–5 秒轮询，可同时上报客户端拉流状态：`clientStreamStatus`（`DISCONNECTED` / `CONNECTING` / `CONNECTED` / `PLAYING` / `BUFFERING` / `PAUSED` / `RECONNECTING`，大小写不敏感，无法识别的值被忽略）与配套的 `clientStreamStatusTimeMs`（毫秒时间戳）。
+客户端使用 `ticket` 创建实际 Travel 并获取 RTC 入会配置。关键参数：
 
-Travel 生命周期：`init` → `pending` → `running` → `completed` / `failed`。响应中的 `rtcStatus` 是**服务端推流状态**，与客户端上报的 `clientStreamStatus` 不是同一含义。`running` 时可用的动作池由 `characterActions`（如 `dash`、`jump`、`crouch`、`attack`）和 `environmentActions`（如 `ride_motorcycle`、`enter_exit_car`）给出。
+| 参数 | 类型 | 必选 | 说明 |
+|------|------|:---:|------|
+| `ticket` | string | **是** | 未过期且未使用的一次性凭证 |
+| `maxExperienceTimeSec` | integer | 否 | 最大体验时长，默认 `60`，可选 `60` / `90` / `120`（必须为 JSON 整数，不接受字符串） |
 
-> **注意**：Adventure 没有 `paused` 状态，也不支持 HTTP `instruct`；`userInstructions` 通常为 `null` 或 `[]`，探索动作不会回显到该字段。请勿围绕"暂停/恢复"或文本指令设计状态机，实时操控一律走 SDK `sendCommand`（`wanderV2`）。客户端上报 `PAUSED` 仅表示本地暂停播放。
+响应包含：
+- `encryptedTravelId`：后续所有 Travel 操作的标识
+- `rtcConfig`：RTC 入会配置（`channelId`、`appId`、`token`、`userId`）
+- `noStreamAutoEndTimeoutSec`：无推流自动结束超时，默认 30 秒
+- `version`：固定 `wanderV2`
+
+> **注意**：`rtcConfig` 为 `null` 时表示没有可用推流频道，客户端不能据此开始播放。`aspectRatio` 在 Adventure 中固定为 `null`，播放器画幅跟随首帧图比例。同一 `ticket` 再次使用返回 `401011`。
+
+### 5. 查询 Travel 状态
+
+**接口**：`GET .../travels/status?encryptedTravelId={id}`
+
+建议每 2–5 秒轮询。可同时上报客户端拉流状态（`clientStreamStatus` + `clientStreamStatusTimeMs`）。
+
+Travel 生命周期状态：`init` → `pending` → `running` → `completed` / `failed`
+
+响应还包含当前世界的动作池：
+- `characterActions`：角色动作（如 `dash`、`jump`、`crouch`、`attack`）
+- `environmentActions`：环境动作（如 `ride_motorcycle`、`enter_exit_car`）
+
+> **注意**：Adventure 不支持 `paused` 状态，不要围绕暂停/恢复构建状态机。`userInstructions` 字段通常为 `null` 或 `[]`，Adventure 不支持 HTTP `instruct`，请忽略该字段。
 
 ### 6. 结束 Travel
 
-`POST /travels/end`，请求体 `encryptedTravelId`（必填）、`failCode`（可选）、`userAgent`（可选，优先于 HTTP `User-Agent`）。
+**接口**：`POST .../travels/end`
 
-- 省略 `failCode`：正常结束，`status=completed`，返回 `endedAt` 与 `durationSec`
-- `failCode=TRAVEL_NO_STREAM_AUTO_END`：进房后超过 `noStreamAutoEndTimeoutSec` 仍无推流时使用，`status=failed`，**不生成回放产物**，`durationSec` 为 `null`
-- 传入其它 `failCode` 值返回 `400000`
+| 参数 | 类型 | 必选 | 说明 |
+|------|------|:---:|------|
+| `encryptedTravelId` | string | **是** | 要结束的 Travel ID |
+| `failCode` | string | 否 | 省略按正常结束；仅支持 `TRAVEL_NO_STREAM_AUTO_END` |
+| `userAgent` | string | 否 | SDK/客户端版本标识 |
 
-达到 `maxExperienceTimeSec` 时服务端也会自动结束，客户端无需重复调用。参见 [HappyOyster-Adventure-结束Travel API参考](../../raw/_short/happyoyster-adventure-end-travel-api-reference-f46d5ab187c27653.md)。
+- 正常结束 → `status=completed`，生成回放产物
+- 无推流超时结束（传 `failCode=TRAVEL_NO_STREAM_AUTO_END`）→ `status=failed`，**不生成回放产物**
+- 达到 `maxExperienceTimeSec` 时服务端也会自动结束
 
-### 7. 查询产物
+### 7. 查询 Travel 产物
 
-`GET /travels/artifacts?encryptedTravelId={id}`，前置条件是 Travel 为 `completed` 且原片 URL 可用。返回 `composeStatus`（`processing` / `ready`）与四路视频：
+**接口**：`GET .../travels/artifacts?encryptedTravelId={id}`
 
-| 变体 | 含义 |
-| --- | --- |
-| `original` | 录制原片，含 `resolution`（如 `720p`） |
-| `withWatermark` | 加水印版 |
-| `withInstruction` | Adventure 中为**探索交互贴图版** |
-| `withInstructionAndWatermark` | 贴图 + 水印，推荐对外交付 |
+前置条件：Travel 状态为 `completed`。返回四路视频产物：
 
-每路含 `url`、`status`、`resolution`、`durationSec`；合成未完成时 `url` 为 `null`、`status=processing`，需继续轮询。
+| 产物 | 说明 |
+|------|------|
+| `original` | 录制原片 |
+| `withWatermark` | 带水印版 |
+| `withInstruction` | 探索交互贴图版（**不是**文本指令字幕版） |
+| `withInstructionAndWatermark` | 交互贴图 + 水印版（**推荐对外交付使用**） |
 
-> **注意**：`withInstruction` 的字面含义容易误解。在 Adventure 中它表示探索交互贴图，而非文本指令字幕版（后者属于其它模型的语义），集成时不要按"字幕"逻辑处理。详见 [HappyOyster-Adventure-查询Travel产物 API参考](../../raw/_short/happyoyster-adventure-query-travel-artifacts-api-ae37da872a0bc999.md)。
+每路产物有独立的 `status`（`ready` / `processing`），合成未完成时 `composeStatus=processing`，需轮询等待。
 
-## 管理与查询接口
+---
 
-- **World 列表** `GET /worlds`：`page`（默认 1，≤0 按 1）、`pageSize`（默认 20，≤0 按 20，>100 按 100）、`status`（`generating` / `ready` / `failed`，未知值不筛选）。列表项为轻量快照，不含图片、Prompt、`refWorldId`。翻页应读取响应中的 `pagination.pageSize` 与 `hasMore`，不要假设请求值原样生效。
-- **World 详情** `GET /worlds/detail`：返回完整创建元数据（`prompt`、`perspective`、`firstFrameImage.url`、`refWorldId`、`createdAt` / `updatedAt` 等）。构建进度轮询请用 build-status，不要用本接口。
-- **删除 World** `POST /worlds/delete`：幂等语义——同账号下 World 已不存在时返回 `code=0` 且 `deleted=false`，而非 `403001`；跨账号、workspace 不匹配或非 Adventure 资源才返回 `403001`。本接口不接受请求体字段 `userAgent`。删除后再查详情/构建状态/换凭证均按资源不存在处理。
-- **Travel 列表** `GET /travels`：分页参数同 World 列表，可按 `status`（`init` / `pending` / `running` / `failed` / `completed`）与 `encryptedWorldId` 筛选。仅 `status=failed` 的条目携带 `errorCode` 与 `errorMessage`。本接口不支持 `mode` Query 参数。
+## World 管理接口
 
-## 常见错误码速查
+### 查询 World 列表
 
-| 错误码 | 触发场景 |
-| --- | --- |
-| `400000` | 必填缺失、`prompt` 空白或超 2000 字符、非法 `mode` / `maxExperienceTimeSec` 档位、不支持的 `failCode` |
-| `401011` | ticket 已使用 |
-| `403001` | 跨主账号、workspace 不匹配或资源不属于 Adventure |
-| `403003` | 在仅主 Key 接口上使用临时 API Key |
-| `403004` / `403005` | 首帧图内容安全 / 版权 IP 校验失败 |
-| `403007` / `403008` | 未购买对应规格 / 容量配置暂不可用 |
-| `TRAVEL_SESSION_INIT_FAILED` | Travel 初始化失败（如推理资源分配失败），出现在 `errorCode` 字段 |
-| `TRAVEL_NO_STREAM_AUTO_END` | 无推流超时结束，无回放产物 |
+**接口**：`GET .../worlds?page=1&pageSize=20&status=ready`
 
-业务响应统一为 `{ code, message, data }`：`code=0` 表示成功，`message` 为 `null`；失败时 `data` 为 `null`。注意区分 HTTP 层错误码（如 `403003`）与 Travel 级 `errorCode`（字符串枚举）。
+分页查询当前主账号下的 Adventure World。`pageSize` 上限 100，超过按 100 处理。列表项为轻量快照，不含 Prompt、图片等完整创建参数。
 
-## 集成注意事项
+### 查询 World 详情
 
-1. **凭证分层**：主 API Key 只留在服务端；下发给客户端的应是短时效一次性 `ticket`，不要持久化为长期访问凭证，也不要将主 Key 打包进客户端。
-2. **状态前置**：只有 `ready` 的 World 能换凭证并进房；只有未进入终态的 Travel 能被结束；只有 `completed` 的 Travel 能查产物。
-3. **轮询节奏**：World 构建 3–5 秒，Travel 状态 2–5 秒；产物合成需独立轮询 `composeStatus`。
-4. **画幅来源**：Adventure 的 `aspectRatio` 恒为 `null`，播放器比例跟随首帧图（宽/高 1.5–2.0）。
-5. **失败兜底**：进房后在 `noStreamAutoEndTimeoutSec` 内未进入推流态，应主动调用结束接口并带 `failCode=TRAVEL_NO_STREAM_AUTO_END`，避免资源悬挂。
+**接口**：`GET .../worlds/detail?encryptedWorldId={id}`
+
+返回完整元数据，包括 `prompt`、`perspective`、`firstFrameImage`、`refWorldId` 等。Adventure 中 `eventStyle`、`resolution`、`aspectRatio`、`layout`、`narrative`、`scriptList` 等字段固定为 `null`。
+
+### 删除 World
+
+**接口**：`POST .../worlds/delete`
+
+幂等操作：同账号下 World 已不存在时返回 `code=0, deleted=false`。跨账号或资源类型不匹配返回 `403001`。删除后继续调用详情、构建状态或换凭证会按资源不存在处理。
+
+### 查询 Travel 列表
+
+**接口**：`GET .../travels?page=1&pageSize=20&status=completed&encryptedWorldId={id}`
+
+可按 `status` 和 `encryptedWorldId` 筛选。`status=failed` 的条目额外携带 `errorCode` 和 `errorMessage`。
+
+---
+
+## 典型集成流程
+
+```
+服务端                          客户端
+  │                               │
+  ├─ POST /worlds (创建World) ──→ 返回 encryptedWorldId
+  │                               │
+  ├─ GET /worlds/build-status ──→ 轮询至 ready
+  │                               │
+  ├─ POST /worlds/get-travel-credential ──→ 获取 ticket
+  │                               │
+  ├──── 下发 ticket ────────────→ │
+  │                               ├─ POST /travels/enter-travel (进房)
+  │                               ├─ 获取 rtcConfig，加入 RTC 频道
+  │                               ├─ GET /travels/status (轮询 + 心跳)
+  │                               ├─ SDK sendCommand 实时操控
+  │                               ├─ POST /travels/end (结束)
+  │                               │
+  ├─ GET /travels/artifacts ────→ 获取回放视频
+```
+
+---
+
+## 限制与注意事项
+
+1. **首帧图必须横屏**：宽高比 1.5–2.0，竖屏或正方形图片会被拒绝。
+2. **体验时长仅三档**：`maxExperienceTimeSec` 只接受 `60`、`90`、`120`，传入其他值（包括字符串 `"60"`）返回 `400000`。
+3. **ticket 一次性**：30 分钟有效期，成功使用后失效，过期或已使用须重新换取。
+4. **无推流超时**：进房后 `noStreamAutoEndTimeoutSec`（默认 30s）内未收到推流，应主动调用结束接口并传 `failCode=TRAVEL_NO_STREAM_AUTO_END`，此场景不生成产物。
+5. **不支持暂停**：Adventure 没有 `paused` 状态，不要实现暂停/恢复逻辑。
+6. **产物合成异步**：Travel 结束后产物可能仍在合成中（`composeStatus=processing`），需轮询直到各路 `status=ready`。
+7. **分页参数容错**：`page ≤ 0` 按 1 处理，`pageSize > 100` 按 100 处理，翻页应使用响应中的 `pagination` 而非假设请求值原样采用。
+8. **错误码统一参考**：所有接口的错误码详见 HappyOyster 错误码文档。
 
 ## 来源文档
 
@@ -173,9 +245,9 @@ Travel 生命周期：`init` → `pending` → `running` → `completed` / `fail
 - [HappyOyster-Adventure-查询Travel状态 API参考](../../raw/_short/happyoyster-adventure-query-travel-status-api-re-c8c769da81dc5895.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-adventure-query-travel-status-api-reference)
 - [HappyOyster-Adventure-结束Travel API参考](../../raw/_short/happyoyster-adventure-end-travel-api-reference-f46d5ab187c27653.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-adventure-end-travel-api-reference)
 - [HappyOyster-Adventure-查询World列表 API参考](../../raw/_short/happyoyster-adventure-query-world-list-api-refer-67fcfc6f24ad12e2.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-adventure-query-world-list-api-reference)
-- [HappyOyster-Adventure-查询World详情 API参考](../../raw/_short/happyoyster-adventure-query-world-detail-api-ref-f8cbdb13a8e701d5.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-adventure-query-world-detail-api-reference)
 - [HappyOyster-Adventure-删除World API参考](../../raw/_short/happyoyster-adventure-delete-world-api-reference-55040f62da8f233e.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-adventure-delete-world-api-reference)
 - [HappyOyster-Adventure-查询Travel列表 API参考](../../raw/_short/happyoyster-adventure-query-travel-list-api-refe-5cc62593b2e05dc6.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-adventure-query-travel-list-api-reference)
 - [HappyOyster-Adventure-查询Travel产物 API参考](../../raw/_short/happyoyster-adventure-query-travel-artifacts-api-ae37da872a0bc999.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-adventure-query-travel-artifacts-api-reference)
+- [HappyOyster-Adventure-查询World详情 API参考](../../raw/_short/happyoyster-adventure-query-world-detail-api-ref-f8cbdb13a8e701d5.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-adventure-query-world-detail-api-reference)
 
 

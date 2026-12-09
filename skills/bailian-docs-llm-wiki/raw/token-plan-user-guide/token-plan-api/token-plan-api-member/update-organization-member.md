@@ -40,7 +40,11 @@ POST`/tokenplan/organization/members/update`
 
 `NewRoleCode`string必填
 
-新角色 Code（批量操作时所有账号统一变更为此角色）
+新角色 Code。取值：ORG\_ADMIN、ORG\_MEMBER。批量操作时，所有账号统一变更为该角色。
+
+> **说明**
+>
+> 示例中的 `AccountIds` 为占位值，请替换为实际成员 ID。不存在的 ID 不会报错，接口返回 `Success=true`。
 
 <a id="返回参数"></a>
 
@@ -73,8 +77,6 @@ HTTP 状态码
 <a id="tp82618fddff"></a>
 
 ## 请求示例
-
-本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。
 
 <a id="fig-code-group"></a>
 

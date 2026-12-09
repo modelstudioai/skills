@@ -62,7 +62,7 @@ source_url: https://help.aliyun.com/zh/model-studio/regions
 | 中国香港 | `cn-hongkong` | `{WorkspaceId}.cn-hongkong.maas.aliyuncs.com` | `cn-hongkong.dashscope.aliyuncs.com` | `trial.cn-hongkong.maas.aliyuncs.com` | [API Key](https://bailian.console.aliyun.com/cn-hongkong/model/settings/api-key) | [可用模型](https://bailian.console.aliyun.com/cn-hongkong/model/market) |
 | 美国（弗吉尼亚） | `us-east-1` | `{WorkspaceId}.us-east-1.maas.aliyuncs.com` | `dashscope-us.aliyuncs.com` | 暂不支持 | [API Key](https://bailian.console.aliyun.com/us-east-1/model/settings/api-key) | [可用模型](https://bailian.console.aliyun.com/us-east-1/model/market) |
 
--   **德国（法兰克福）、日本（东京）、中国香港、美国（弗吉尼亚）**地域通过**业务空间（Workspace）**区分服务部署范围，开始调用前需前往业务空间管理页面创建业务空间并选择服务部署范围：[德国（法兰克福）](https://bailian.console.aliyun.com/eu-central-1/settings/workspace)（全球/欧盟）、[日本（东京）](https://bailian.console.aliyun.com/ap-northeast-1/settings/workspace)（全球/日本）、[中国香港](https://bailian.console.aliyun.com/cn-hongkong/settings/workspace)（全球/中国香港）、[美国（弗吉尼亚）](https://bailian.console.aliyun.com/us-east-1/settings/workspace)（全球/美国）。
+-   **新加坡、德国（法兰克福）、日本（东京）、中国香港、美国（弗吉尼亚）**地域通过**业务空间（Workspace）**区分服务部署范围，开始调用前需前往业务空间管理页面创建业务空间并选择服务部署范围：[新加坡](https://bailian.console.aliyun.com/ap-southeast-1/settings/workspace)（国际/全球）、[德国（法兰克福）](https://bailian.console.aliyun.com/eu-central-1/settings/workspace)（全球/欧盟）、[日本（东京）](https://bailian.console.aliyun.com/ap-northeast-1/settings/workspace)（全球/日本）、[中国香港](https://bailian.console.aliyun.com/cn-hongkong/settings/workspace)（全球/中国香港）、[美国（弗吉尼亚）](https://bailian.console.aliyun.com/us-east-1/settings/workspace)（全球/美国）。
 
 > **说明**
 >
@@ -104,6 +104,10 @@ source_url: https://help.aliyun.com/zh/model-studio/regions
 | 权限管理 | 支持 | 支持 | 支持 | 支持 | 支持 | 支持 |
 | 模型调优 | 支持 | 支持 | 不支持 | 不支持 | 不支持 | 不支持 |
 | 应用开发 | 支持 | 不支持 | 不支持 | 不支持 | 不支持 | 不支持 |
+
+> **说明**
+>
+> 新加坡全球部署模式不支持批量推理、传输安全和模型调优。
 
 模型调优在新加坡地域目前仅支持 SFT 微调（高效训练与全参训练）；DPO、CPT、RL、OPD 训练方式、数据集挂载与模型压缩仅华北2（北京）地域可用。
 

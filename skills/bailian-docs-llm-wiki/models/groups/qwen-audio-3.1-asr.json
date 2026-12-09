@@ -58,7 +58,6 @@
       "name": "Qwen-Audio-3.1-ASR-Flash",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/non-realtime-speech-recognition-user-guide",
       "category": "Audio",
-      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {
@@ -123,7 +122,6 @@
       "name": "Qwen-Audio-3.1-ASR-Flash-Streaming",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/real-time-speech-recognition-user-guide",
       "category": "Audio",
-      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {
@@ -189,7 +187,6 @@
       "name": "Qwen-Audio-3.1-ASR-Flash-Filetrans",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/non-realtime-speech-recognition-user-guide",
       "category": "Audio",
-      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {

@@ -10,6 +10,82 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/changelog
 
 遇到问题或有新想法，欢迎去 [GitHub](https://github.com/modelstudioai/cli/issues) 提交 Issue。阿里云百炼 CLI 的功能更新、优化和问题修复完整记录见 [**CHANGELOG.zh.md**](https://github.com/modelstudioai/cli/blob/main/CHANGELOG.zh.md)。
 
+<a id="release-2-20-0"></a>
+
+<a id="2-20-0"></a>
+
+### 2.20.0
+
+2026-12-08
+
+##### Managed Agent
+
+-   新增 **`bl managed-agent usage`**：使用 `bl managed-agent usage summary` 查询工作空间、Agent 或会话的用量汇总，使用 `bl managed-agent usage trend` 查询工作空间或 Agent 的用量趋势。文本输出使用表格，JSON 输出包含完整结果。 详见[Managed Agent · bl managed-agent usage summary](../capabilities/agent-infrastructure/managed-agent.md#bl-managed-agent-usage-summary)。
+-   新增 **`bl managed-agent agent create --knowledge-application-id`**：绑定已发布的知识检索服务，也可以在 `agents.yaml` 中通过 `agents.<key>.knowledge_application_id` 配置。 详见[Managed Agent · bl managed-agent agent create](../capabilities/agent-infrastructure/managed-agent.md#bl-managed-agent-agent-create)。
+-   新增 **Session 资源挂载**：使用 `bl managed-agent session create` 或 `bl managed-agent session run` 的 `--resource` 挂载百炼记忆库，也可以在 `agents.yaml` 中配置 Agent 的默认资源。 详见[Managed Agent · bl managed-agent session create](../capabilities/agent-infrastructure/managed-agent.md#bl-managed-agent-session-create)。
+
+<a id="release-2-19-0"></a>
+
+<a id="2-19-0"></a>
+
+### 2.19.0
+
+2026-12-07
+
+##### 配置与工具
+
+-   变更 **AEM 命令埋点**：将通过 Console 或 OAuth 验证的主账号 ID 写入 `uid`，用于跨设备统计账号 UV。原安装 UUID 改为写入 `device_id`。
+
+<a id="release-2-18-2"></a>
+
+<a id="2-18-2"></a>
+
+### 2.18.2
+
+2026-12-04
+
+-   新增 **`bl finetune mtu`**：端到端管理预付费模型训练单元（MTU）。`bl finetune mtu specs` 查询可购规格的容量、库存、支持模型与适配情况；`bl finetune mtu instances list` / `get` 查看持有实例与消耗，`bl finetune mtu usage records` / `total` / `summary` 按规格或实例汇报用量。`bl finetune mtu instances purchase` / `scale` / `renew` / `unsubscribe` 会产生真实计费订单——每个命令先输出计划并要求 `--yes` 确认（`--dry-run` 可只预览不下单）；`purchase --follow` 会轮询订单直至生效。详见[模型微调 · bl finetune mtu](../capabilities/training-deployment/finetune.md#bl-finetune-mtu)。
+
+<a id="release-2-18-1"></a>
+
+<a id="2-18-1"></a>
+
+### 2.18.1
+
+2026-12-04
+
+-   修复 **`bl usage freetier --all`**：启用自动停止且未指定 `--model` 时，仅针对有有效免费额度的模型，批量操作不再因无免费额度模型提前中断。
+-   修复 **ParseX 帮助**：说明中不再提及预发业务空间域名，与公开 API 面一致。
+
+<a id="release-2-18-0"></a>
+
+<a id="2-18-0"></a>
+
+### 2.18.0
+
+2026-12-03
+
+-   新增 **`bl embedding create`**：创建文本或多模态向量（`--text` / `--image` / `--video`）。纯文本默认 `text-embedding-v4`，含媒体时默认 `qwen3-vl-embedding`；多模态融合用 `--fuse`，完整向量用 `--out` / `--output json`。
+-   新增 **`bl rerank`**：对候选文档做文本或多模态重排序（默认 `qwen3-rerank`；另支持 `gte-rerank-v2`、`qwen3.7-text-rerank`、`qwen3-vl-rerank`）。文档可通过可重复的 `--document` 或 `--documents-file` 传入。
+-   新增 **`bl text chat` 内置工具**：`--builtin-tool` 启用 Responses 工具（`web_search`、`web_extractor`、`code_interpreter`、`web_search_image`、`image_search`）；Chat 侧映射 `web_search` 与 `code_interpreter`。Responses 专用 `--image` 会把 `input_image` 挂到最后一条用户消息。
+-   新增 **`bl vision describe` OCR 任务**：`--ocr-task` 切换到 DashScope 原生 OCR 接口，支持内置任务（`advanced_recognition`、`key_information_extraction`、`table_parsing`、`document_parsing`、`formula_recognition`、`text_recognition`、`multi_lan`）。OCR 默认模型为 `qwen-vl-ocr`；不带 `--ocr-task` 的普通描述行为不变。
+-   变更 **鉴权推荐**：欢迎横幅、恢复提示、配置 UI 与文档优先推荐 `bl auth login --oauth`。缺少模型 API Key 时仍引导 `--api-key` / `DASHSCOPE_API_KEY`（OAuth 不会发放推理密钥）；控制台浏览器登录保留为兼容备选。
+-   变更 **`BAILIAN_PRE` 预发路由**：设置 `BAILIAN_PRE=1` 时，CLI 将已知的 DashScope、batch DashScope 与工作空间 MaaS 主机改写为预发对应域名，入口不再拦截命令；预发后端未就绪时按普通请求错误暴露。例外：`finetune rl` / `opd` 在 `BAILIAN_PRE` 下仍走沙箱 SDK 自带的线上管理面网关。
+
+<a id="release-2-17-0"></a>
+
+<a id="2-17-0"></a>
+
+### 2.17.0
+
+2026-12-03
+
+-   新增 **模型评测**：新增 `bl eval` 命令，覆盖评测对象、基线、评测维度、任务、基线任务、报告、用例、标注、分桶和排行榜。
+-   新增 **评测数据集**：新增按 schema 的本地校验，以及 `bl dataset create` / `bl dataset publish` 生命周期命令；扩展数据集组筛选和版本状态轮询，支持完整评测工作流。
+-   修复 **评测任务安全**：校验合并后的配置与基线选择，按场景应用默认并发，并跨全部分页查找评测对象。
+-   修复 **异步操作**：在途请求现在受超时与中断控制；失败或过期任务不再误报成功。
+-   修复 **评测数据集处理**：修复空行附近的采样校验，检查未采样记录的媒体引用，按目录匹配媒体路径，并避免同步将大型上传文件读入内存。
+
 <a id="release-2-16-0"></a>
 
 <a id="2-16-0"></a>

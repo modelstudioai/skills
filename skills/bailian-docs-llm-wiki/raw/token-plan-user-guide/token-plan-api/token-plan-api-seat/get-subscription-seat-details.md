@@ -57,6 +57,10 @@ standard - 标准席位
 pro - 高级席位  
 max - 尊享席位
 
+`InstanceCode`string可选
+
+席位实例 ID。可从返回的 `InstanceCode` 字段获取。
+
 `QueryAssigned`boolean可选
 
 席位分配状态筛选项。true=已分配，false=未分配，null=全部
@@ -189,8 +193,6 @@ REFUNDED —— 已退款
 <a id="tp47f3bd9e68"></a>
 
 ## 请求示例
-
-本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。
 
 <a id="fig-code-group"></a>
 

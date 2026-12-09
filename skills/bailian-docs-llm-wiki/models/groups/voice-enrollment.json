@@ -39,7 +39,6 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "大模型声音复刻及声音设计",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/voice-cloning-user-guide",
-      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {

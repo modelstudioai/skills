@@ -105,7 +105,7 @@ Agent 对象类型，固定为 `agent`
 
 `summary`string / null
 
-推理摘要：`concise`、`detailed`、`auto`
+推理摘要：`concise`、`detailed`、`auto` 或 `null`；`null` 关闭摘要
 
 `text`object / null
 
@@ -117,7 +117,7 @@ Agent 对象类型，固定为 `agent`
 
 `type`string / null
 
-输出格式类型，固定为 `text`
+输出格式类型：`text` 或 `json_schema`；`json_schema` 时包含 `schema`
 
 `verbosity`string / null
 

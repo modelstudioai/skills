@@ -864,3 +864,21 @@ bl update --to 0.1.14
 -   升级失败或无法获取最新版本时返回非零退出码，便于脚本和 Agent 检测失败。
 
 运行 `bl --help` 可查看全部命令分组。
+
+<a id="bailian-pre"></a>
+
+### BAILIAN\_PRE
+
+设置环境变量 `BAILIAN_PRE=1` 可将 CLI 路由到预发环境。CLI 会自动将已知的 DashScope、batch DashScope 和工作空间 MaaS 主机改写为对应的预发域名，入口不再拦截命令；如果预发后端未就绪，会按普通请求错误暴露。
+
+-   中国站与国际站均支持该变量，但预发域名不同。
+-   例外：`finetune rl` 和 `opd` 在 `BAILIAN_PRE` 下仍使用沙箱 SDK 自带的线上管理面网关。
+-   该变量仅影响网络路由，不会修改鉴权凭证或配置项。
+
+**示例**：在预发环境中执行文本对话
+
+<a id="code-block-60"></a>
+
+```bash
+BAILIAN_PRE=1 bl text chat --message "测试预发环境"
+```

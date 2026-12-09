@@ -96,7 +96,7 @@ source_url: https://help.aliyun.com/zh/model-studio/permission-management-overvi
 
 -   **限制模型调用**：管理某个模型可否在该业务空间**调用**（控制台& API）并设置该模型的**请求数限流**和 **Token限流**。
     
-    > 默认业务空间无法设置此限制，所有模型均可调用，且无法限流。
+    > 默认业务空间无法设置此限制，该空间部署范围内的所有模型均可调用，且无法限流。
     
     在**模型列表**中，通过**模型调用**列的开关控制模型授权状态，并在**当前空间限流**列分别设置请求数限流值与Token限流值及对应的时间单位（支持 1 秒、2 秒、3 秒、5 秒、10 秒、30 秒、60 秒）。未设置限流时，该空间将共享账号级别的总限流配额。
     
@@ -328,7 +328,7 @@ RAM 用户默认无权查看阿里云账单和购买阿里云预付费产品，�
 
 ### 1\. 如何获取业务空间 ID 呢？
 
-请参考应用开发的[获取Workspace ID](../../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。
+请参考应用开发的[获取Workspace ID](../../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。
 
 <a id="2-如何使用子业务空间调用模型"></a>
 
@@ -344,7 +344,7 @@ RAM 用户默认无权查看阿里云账单和购买阿里云预付费产品，�
 
 ### 3\. 如何使用特定业务空间的应用？
 
-使用 API 管理、调用特定业务空间的应用需要同时设置 [APP ID 和 Workspace ID](../../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md)。
+使用 API 管理、调用特定业务空间的应用需要同时设置 [APP ID 和 Workspace ID](../../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md)。
 
 <a id="4-已配置-aliyunbailianfullaccess-但仍无法管理业务空间怎么办"></a>
 

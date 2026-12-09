@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/managed-agent
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl managed-agent apply --help`。本文命令明细以 bl 2.5.1 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl managed-agent apply --help`。本文命令明细中，原有命令以 bl 2.5.1 为基准核实；用量查询、知识检索服务绑定和记忆库挂载按 bl 2.20.0 补充。
 
 在各功能页也可查看对应用法，见 [Managed Agent 快速开始](../../../application-user-guide/agent-development/managed-agents/managed-agents-start-using/managed-agents-quick-start.md)。
 
@@ -313,6 +313,107 @@ bl managed-agent state rm --address <provider.type.name> [--file <path>]
 bl managed-agent state rm --address bailian.agent.assistant --yes
 ```
 
+<a id="用量"></a>
+
+## 用量
+
+<a id="bl-managed-agent-usage-summary"></a>
+
+### bl managed-agent usage summary
+
+查询工作空间、Agent 或会话的用量汇总，以及模型和工具维度的明细。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-19"></a>
+
+```bash
+bl managed-agent usage summary --dimension <workspace|agent|session> [--workspace-id <id>] [--agent-id <id>] [--agent-version <version>] [--start-time <timestamp>] [--end-time <timestamp>] [--granularity <hour|day|month>] [--session-id <id>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--dimension <workspace\|agent\|session>` | string | 是 | 用量查询维度 |
+| `--workspace-id <id>` | string | 否 | 业务空间 ID；使用 AgentStudio 域名时可省略 |
+| `--agent-id <id>` | string | 否 | Agent 维度对应的远端 Agent ID |
+| `--agent-version <version>` | string | 否 | 精确的 Agent 版本；省略时合并全部版本 |
+| `--start-time <timestamp>` | string | 否 | 时间范围起点，RFC 3339 秒级时间戳并带时区 |
+| `--end-time <timestamp>` | string | 否 | 时间范围终点，RFC 3339 秒级时间戳并带时区 |
+| `--granularity <hour\|day\|month>` | string | 否 | 时间桶粒度；省略时自动选择 |
+| `--session-id <id>` | string | 否 | Session 维度对应的远端 Session ID |
+
+**示例**：查询工作空间用量汇总
+
+<a id="code-block-20"></a>
+
+```bash
+bl managed-agent usage summary --dimension workspace --start-time 2026-11-02T10:15:30+08:00 --end-time 2026-11-02T14:00:01+08:00
+```
+
+**示例**：按小时查询 Agent 用量汇总
+
+<a id="code-block-21"></a>
+
+```bash
+bl managed-agent usage summary --dimension agent --agent-id agent_example --agent-version 1 --start-time 2026-11-02T10:15:30+08:00 --end-time 2026-11-02T14:00:01+08:00 --granularity hour
+```
+
+**示例**：查询会话用量并以 JSON 输出
+
+<a id="code-block-22"></a>
+
+```bash
+bl managed-agent usage summary --workspace-id ws-example --dimension session --session-id sesn_example --output json
+```
+
+-   工作空间与 Agent 查询需要时间范围；Session 查询覆盖会话生命周期。
+-   可通过 `--workspace-id`、`BAILIAN_WORKSPACE_ID` 或 `workspace_id` 指定业务空间。默认 AgentStudio Endpoint 位于北京；配置的 AgentStudio 工作空间域名需要与所选业务空间 ID 匹配。
+
+<a id="bl-managed-agent-usage-trend"></a>
+
+### bl managed-agent usage trend
+
+按时间桶分页查询工作空间或 Agent 的用量趋势。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-23"></a>
+
+```bash
+bl managed-agent usage trend --dimension <workspace|agent> --start-time <timestamp> --end-time <timestamp> [--workspace-id <id>] [--agent-id <id>] [--agent-version <version>] [--granularity <hour|day|month>] [--page-size <n>] [--page-token <cursor>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--dimension <workspace\|agent>` | string | 是 | 用量查询维度 |
+| `--workspace-id <id>` | string | 否 | 业务空间 ID；使用 AgentStudio 域名时可省略 |
+| `--agent-id <id>` | string | 否 | Agent 维度对应的远端 Agent ID |
+| `--agent-version <version>` | string | 否 | 精确的 Agent 版本；省略时合并全部版本 |
+| `--start-time <timestamp>` | string | 否 | 时间范围起点，RFC 3339 秒级时间戳并带时区 |
+| `--end-time <timestamp>` | string | 否 | 时间范围终点，RFC 3339 秒级时间戳并带时区 |
+| `--granularity <hour\|day\|month>` | string | 否 | 时间桶粒度；省略时自动选择 |
+| `--page-size <n>` | number | 否 | 每页时间桶数量（1–100，默认 100） |
+| `--page-token <cursor>` | string | 否 | 上一次响应返回的精确 next\_page\_token |
+
+**示例**：按小时查询工作空间用量趋势并以 JSON 输出
+
+<a id="code-block-24"></a>
+
+```bash
+bl managed-agent usage trend --dimension workspace --start-time 2026-11-02T10:15:30+08:00 --end-time 2026-11-02T14:00:01+08:00 --granularity hour --page-size 1 --output json
+```
+
+**示例**：使用分页 Cursor 继续查询 Agent 用量趋势
+
+<a id="code-block-25"></a>
+
+```bash
+bl managed-agent usage trend --dimension agent --agent-id agent_example --start-time 2026-11-02T10:15:30+08:00 --end-time 2026-11-02T14:00:01+08:00 --page-size 1 --page-token <cursor>
+```
+
+-   可通过 `--workspace-id`、`BAILIAN_WORKSPACE_ID` 或 `workspace_id` 指定业务空间。默认 AgentStudio Endpoint 位于北京；配置的 AgentStudio 工作空间域名需要与所选业务空间 ID 匹配。
+-   继续查询时，把上一次响应的 next\_page\_token 传给 `--page-token`，并保持原有查询条件和分页大小。
+
 <a id="会话预览"></a>
 
 ## 会话预览
@@ -325,7 +426,7 @@ bl managed-agent state rm --address bailian.agent.assistant --yes
 
 **语法**
 
-<a id="code-block-19"></a>
+<a id="code-block-26"></a>
 
 ```bash
 bl managed-agent playground [--file <path>] [--agent <id>] [--port <n>] [--no-open]
@@ -340,7 +441,7 @@ bl managed-agent playground [--file <path>] [--agent <id>] [--port <n>] [--no-op
 
 **示例**：为指定 Agent 启动会话预览
 
-<a id="code-block-20"></a>
+<a id="code-block-27"></a>
 
 ```bash
 bl managed-agent playground --agent assistant
@@ -360,7 +461,7 @@ bl managed-agent playground --agent assistant
 
 **语法**
 
-<a id="code-block-21"></a>
+<a id="code-block-28"></a>
 
 ```bash
 bl managed-agent project init [--project <directory>]
@@ -372,7 +473,7 @@ bl managed-agent project init [--project <directory>]
 
 **示例**：初始化目录式 Agent 项目结构
 
-<a id="code-block-22"></a>
+<a id="code-block-29"></a>
 
 ```bash
 bl managed-agent project init --project ./my-agent
@@ -393,7 +494,7 @@ bl managed-agent project init --project ./my-agent
 
 **语法**
 
-<a id="code-block-23"></a>
+<a id="code-block-30"></a>
 
 ```bash
 bl managed-agent project validate [--project <directory>]
@@ -405,7 +506,7 @@ bl managed-agent project validate [--project <directory>]
 
 **示例**：校验目录式 Agent 项目的配置
 
-<a id="code-block-24"></a>
+<a id="code-block-31"></a>
 
 ```bash
 bl managed-agent project validate --project ./my-agent
@@ -423,7 +524,7 @@ bl managed-agent project validate --project ./my-agent
 
 **语法**
 
-<a id="code-block-25"></a>
+<a id="code-block-32"></a>
 
 ```bash
 bl managed-agent project build [--project <directory>]
@@ -435,7 +536,7 @@ bl managed-agent project build [--project <directory>]
 
 **示例**：预览项目构建过程
 
-<a id="code-block-26"></a>
+<a id="code-block-33"></a>
 
 ```bash
 bl managed-agent project build --dry-run
@@ -455,7 +556,7 @@ bl managed-agent project build --dry-run
 
 **语法**
 
-<a id="code-block-27"></a>
+<a id="code-block-34"></a>
 
 ```bash
 bl managed-agent project publish [--project <directory>] [--no-refresh] [--concurrency <n>]
@@ -474,7 +575,7 @@ bl managed-agent project publish [--project <directory>] [--no-refresh] [--concu
 
 **示例**：确认执行项目发布
 
-<a id="code-block-28"></a>
+<a id="code-block-35"></a>
 
 ```bash
 bl managed-agent project publish --yes
@@ -492,7 +593,7 @@ bl managed-agent project publish --yes
 
 **语法**
 
-<a id="code-block-29"></a>
+<a id="code-block-36"></a>
 
 ```bash
 bl managed-agent project workbench [--project <directory>] [--port <n>] [--no-open]
@@ -506,7 +607,7 @@ bl managed-agent project workbench [--project <directory>] [--port <n>] [--no-op
 
 **示例**：启动项目工作台并禁用自动打开
 
-<a id="code-block-30"></a>
+<a id="code-block-37"></a>
 
 ```bash
 bl managed-agent project workbench --project ./my-agent --no-open
@@ -524,7 +625,7 @@ bl managed-agent project workbench --project ./my-agent --no-open
 
 **语法**
 
-<a id="code-block-31"></a>
+<a id="code-block-38"></a>
 
 ```bash
 bl managed-agent project version list [--project <directory>] [--limit <n>] [--cursor <cursor>]
@@ -538,7 +639,7 @@ bl managed-agent project version list [--project <directory>] [--limit <n>] [--c
 
 **示例**：列出最近 20 个版本并输出 JSON
 
-<a id="code-block-32"></a>
+<a id="code-block-39"></a>
 
 ```bash
 bl managed-agent project version list --limit 20 --output json
@@ -552,7 +653,7 @@ bl managed-agent project version list --limit 20 --output json
 
 **语法**
 
-<a id="code-block-33"></a>
+<a id="code-block-40"></a>
 
 ```bash
 bl managed-agent project version enable [--project <directory>]
@@ -564,7 +665,7 @@ bl managed-agent project version enable [--project <directory>]
 
 **示例**：启用指定项目的版本管理
 
-<a id="code-block-34"></a>
+<a id="code-block-41"></a>
 
 ```bash
 bl managed-agent project version enable --project ./my-agent
@@ -578,7 +679,7 @@ bl managed-agent project version enable --project ./my-agent
 
 **语法**
 
-<a id="code-block-35"></a>
+<a id="code-block-42"></a>
 
 ```bash
 bl managed-agent project version disable [--project <directory>]
@@ -590,7 +691,7 @@ bl managed-agent project version disable [--project <directory>]
 
 **示例**：关闭指定项目的版本管理
 
-<a id="code-block-36"></a>
+<a id="code-block-43"></a>
 
 ```bash
 bl managed-agent project version disable --project ./my-agent
@@ -604,7 +705,7 @@ bl managed-agent project version disable --project ./my-agent
 
 **语法**
 
-<a id="code-block-37"></a>
+<a id="code-block-44"></a>
 
 ```bash
 bl managed-agent project version status [--project <directory>]
@@ -616,7 +717,7 @@ bl managed-agent project version status [--project <directory>]
 
 **示例**：查询项目版本状态并输出 JSON
 
-<a id="code-block-38"></a>
+<a id="code-block-45"></a>
 
 ```bash
 bl managed-agent project version status --project ./my-agent --output json
@@ -630,7 +731,7 @@ bl managed-agent project version status --project ./my-agent --output json
 
 **语法**
 
-<a id="code-block-39"></a>
+<a id="code-block-46"></a>
 
 ```bash
 bl managed-agent project version preview --version-id <full-version> [--project <directory>]
@@ -643,7 +744,7 @@ bl managed-agent project version preview --version-id <full-version> [--project 
 
 **示例**：预览指定完整版本的历史内容
 
-<a id="code-block-40"></a>
+<a id="code-block-47"></a>
 
 ```bash
 bl managed-agent project version preview --version-id <full-version>
@@ -657,7 +758,7 @@ bl managed-agent project version preview --version-id <full-version>
 
 **语法**
 
-<a id="code-block-41"></a>
+<a id="code-block-48"></a>
 
 ```bash
 bl managed-agent project version restore --version-id <full-version> [--project <directory>]
@@ -675,7 +776,7 @@ bl managed-agent project version restore --version-id <full-version> [--project 
 
 **示例**：恢复指定完整版本到工作目录
 
-<a id="code-block-42"></a>
+<a id="code-block-49"></a>
 
 ```bash
 bl managed-agent project version restore --version-id <full-version>
@@ -693,10 +794,10 @@ bl managed-agent project version restore --version-id <full-version>
 
 **语法**
 
-<a id="code-block-43"></a>
+<a id="code-block-50"></a>
 
 ```bash
-bl managed-agent agent create --name <name> --model <model> --instructions <text|path> [--description <text>] [--skill <id>...] [--type custom|official] [--skill-dir <path>...] [--tool <name>...] [--environment <yaml-key>] [--vault <yaml-key>] [--mcp <server-code>...] [--file <path>] [--yes]
+bl managed-agent agent create --name <name> --model <model> --instructions <text|path> [--description <text>] [--skill <id>...] [--type custom|official] [--skill-dir <path>...] [--tool <name>...] [--knowledge-application-id <id>] [--environment <yaml-key>] [--vault <yaml-key>] [--mcp <server-code>...] [--file <path>] [--yes]
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -709,6 +810,7 @@ bl managed-agent agent create --name <name> --model <model> --instructions <text
 | `--skill-dir <path>` | array | 否 | 通过同一次定向创建声明、上传并绑定的本地 Skill 目录或 ZIP（可重复） |
 | `--type <custom\|official>` | string | 否 | 应用于所有 --skill 的类型（默认：custom） |
 | `--tool <name>` | array | 否 | 内置工具名称（可重复） |
+| `--knowledge-application-id <id>` | string | 否 | 要绑定到该 Agent 的已发布知识检索服务 ID |
 | `--environment <yaml-key>` | string | 否 | agents.yaml 中已有的 Environment key，作为 Session 和 Deployment 的默认环境 |
 | `--vault <yaml-key>` | string | 否 | agents.yaml 中已有的 Vault key，作为 Session 和 Deployment 的默认 Vault |
 | `--mcp <server-code>` | array | 否 | MCP 市场服务 Code，启用其全部工具（可重复） |
@@ -717,10 +819,18 @@ bl managed-agent agent create --name <name> --model <model> --instructions <text
 
 **示例**：创建名为 assistant 的托管 Agent 并配置模型和指令
 
-<a id="code-block-44"></a>
+<a id="code-block-51"></a>
 
 ```bash
 bl managed-agent agent create --name assistant --model qwen3.8-max --instructions "You are helpful."
+```
+
+**示例**：绑定知识检索服务并预览创建计划
+
+<a id="code-block-52"></a>
+
+```bash
+bl managed-agent agent create --name support --model qwen3.8-max --instructions ./prompts/support.md --knowledge-application-id aid-example --dry-run
 ```
 
 -   不带 --yes 时预览自动生成的 YAML key 和定向计划；--dry-run 完全离线。无关资源不会刷新或检测 Drift。
@@ -728,6 +838,7 @@ bl managed-agent agent create --name assistant --model qwen3.8-max --instruction
 -   \--skill-dir 接收本地 Skill 目录或 ZIP，将其写为顶层 custom Skill 声明，并把生成的 YAML key 写入 Agent 的 skills 列表；Skill 与 Agent 按依赖顺序一并创建。--type 只作用于 --skill ID。
 -   \--environment 和 --vault 把已有 YAML key 写入 Agent 声明，作为 Session 和 Deployment 的默认运行时绑定；这两个参数不会发送到 Agent API。引用的 Environment 和 Vault 需要已创建。
 -   \--mcp 接收 MCP 市场服务 Code（可通过 `bl mcp list` 查看），并启用该服务的全部工具。需要单独调整工具时，编辑 YAML 中的 `tools.mcp`，再执行完整的 apply。
+-   \--knowledge-application-id 把服务 ID 写入 `agents.<key>.knowledge_application_id`。解绑时删除该字段，并删除 `tools.builtin` 和 `tools.permissions` 中显式的 `search_knowledgebases` 条目，再执行 apply。
 
 <a id="bl-managed-agent-agent-list"></a>
 
@@ -737,7 +848,7 @@ bl managed-agent agent create --name assistant --model qwen3.8-max --instruction
 
 **语法**
 
-<a id="code-block-45"></a>
+<a id="code-block-53"></a>
 
 ```bash
 bl managed-agent agent list [--limit <n>] [--page <cursor>] [--all] [--include-archived] [--file <path>]
@@ -753,7 +864,7 @@ bl managed-agent agent list [--limit <n>] [--page <cursor>] [--all] [--include-a
 
 **示例**：列出最多 50 个托管 Agent
 
-<a id="code-block-46"></a>
+<a id="code-block-54"></a>
 
 ```bash
 bl managed-agent agent list --limit 50
@@ -767,7 +878,7 @@ bl managed-agent agent list --limit 50
 
 **语法**
 
-<a id="code-block-47"></a>
+<a id="code-block-55"></a>
 
 ```bash
 bl managed-agent agent get --agent-id <id> [--agent-version <n>] [--file <path>]
@@ -781,7 +892,7 @@ bl managed-agent agent get --agent-id <id> [--agent-version <n>] [--file <path>]
 
 **示例**：获取指定 Agent 的详细信息
 
-<a id="code-block-48"></a>
+<a id="code-block-56"></a>
 
 ```bash
 bl managed-agent agent get --agent-id agent_abc
@@ -795,7 +906,7 @@ bl managed-agent agent get --agent-id agent_abc
 
 **语法**
 
-<a id="code-block-49"></a>
+<a id="code-block-57"></a>
 
 ```bash
 bl managed-agent agent search --query <text> [--limit <n>] [--page-limit <n>] [--include-archived]
@@ -811,7 +922,7 @@ bl managed-agent agent search --query <text> [--limit <n>] [--page-limit <n>] [-
 
 **示例**：预览匹配查询条件的托管 Agent
 
-<a id="code-block-50"></a>
+<a id="code-block-58"></a>
 
 ```bash
 bl managed-agent agent search --query assistant
@@ -825,7 +936,7 @@ bl managed-agent agent search --query assistant
 
 **语法**
 
-<a id="code-block-51"></a>
+<a id="code-block-59"></a>
 
 ```bash
 bl managed-agent agent versions --agent-id <id> [--limit <n>] [--page <cursor>] [--all]
@@ -841,7 +952,7 @@ bl managed-agent agent versions --agent-id <id> [--limit <n>] [--page <cursor>] 
 
 **示例**：预览指定 Agent 的版本列表
 
-<a id="code-block-52"></a>
+<a id="code-block-60"></a>
 
 ```bash
 bl managed-agent agent versions --agent-id agent_abc
@@ -859,7 +970,7 @@ bl managed-agent agent versions --agent-id agent_abc
 
 **语法**
 
-<a id="code-block-53"></a>
+<a id="code-block-61"></a>
 
 ```bash
 bl managed-agent environment list [--limit <n>] [--page <cursor>] [--all] [--include-archived]
@@ -875,7 +986,7 @@ bl managed-agent environment list [--limit <n>] [--page <cursor>] [--all] [--inc
 
 **示例**：预览全部托管 Agent 环境的 JSON 输出
 
-<a id="code-block-54"></a>
+<a id="code-block-62"></a>
 
 ```bash
 bl managed-agent environment list --all --output json
@@ -889,7 +1000,7 @@ bl managed-agent environment list --all --output json
 
 **语法**
 
-<a id="code-block-55"></a>
+<a id="code-block-63"></a>
 
 ```bash
 bl managed-agent environment get --environment-id <id>
@@ -902,7 +1013,7 @@ bl managed-agent environment get --environment-id <id>
 
 **示例**：预览指定环境的详情信息
 
-<a id="code-block-56"></a>
+<a id="code-block-64"></a>
 
 ```bash
 bl managed-agent environment get --environment-id env_abc
@@ -916,7 +1027,7 @@ bl managed-agent environment get --environment-id env_abc
 
 **语法**
 
-<a id="code-block-57"></a>
+<a id="code-block-65"></a>
 
 ```bash
 bl managed-agent environment search --query <text> [--limit <n>] [--page-limit <n>] [--include-archived]
@@ -932,7 +1043,7 @@ bl managed-agent environment search --query <text> [--limit <n>] [--page-limit <
 
 **示例**：预览匹配查询条件的托管 Agent 环境
 
-<a id="code-block-58"></a>
+<a id="code-block-66"></a>
 
 ```bash
 bl managed-agent environment search --query sandbox
@@ -946,7 +1057,7 @@ bl managed-agent environment search --query sandbox
 
 **语法**
 
-<a id="code-block-59"></a>
+<a id="code-block-67"></a>
 
 ```bash
 bl managed-agent environment create --name <name> [--description <text>] [--metadata <key=value>...] [--apt <package>...] [--pip <package>...] [--npm <package>...] [--cargo <package>...] [--gem <package>...] [--go <package>...] [--file <path>] [--yes]
@@ -968,7 +1079,7 @@ bl managed-agent environment create --name <name> [--description <text>] [--meta
 
 **示例**：确认执行创建名为 Development 的环境
 
-<a id="code-block-60"></a>
+<a id="code-block-68"></a>
 
 ```bash
 bl managed-agent environment create --name Development
@@ -988,7 +1099,7 @@ bl managed-agent environment create --name Development
 
 **语法**
 
-<a id="code-block-61"></a>
+<a id="code-block-69"></a>
 
 ```bash
 bl managed-agent skill list [--source custom|official|all] [--limit <n>] [--page <cursor>] [--all]
@@ -1004,7 +1115,7 @@ bl managed-agent skill list [--source custom|official|all] [--limit <n>] [--page
 
 **示例**：预览官方来源的托管 Agent Skill 列表
 
-<a id="code-block-62"></a>
+<a id="code-block-70"></a>
 
 ```bash
 bl managed-agent skill list --source official
@@ -1020,7 +1131,7 @@ bl managed-agent skill list --source official
 
 **语法**
 
-<a id="code-block-63"></a>
+<a id="code-block-71"></a>
 
 ```bash
 bl managed-agent skill get --skill-id <id>
@@ -1033,7 +1144,7 @@ bl managed-agent skill get --skill-id <id>
 
 **示例**：预览指定 Skill 的详情信息
 
-<a id="code-block-64"></a>
+<a id="code-block-72"></a>
 
 ```bash
 bl managed-agent skill get --skill-id skill_abc
@@ -1047,7 +1158,7 @@ bl managed-agent skill get --skill-id skill_abc
 
 **语法**
 
-<a id="code-block-65"></a>
+<a id="code-block-73"></a>
 
 ```bash
 bl managed-agent skill search --query <text> [--source custom|official|all] [--limit <n>] [--page-limit <n>]
@@ -1063,7 +1174,7 @@ bl managed-agent skill search --query <text> [--source custom|official|all] [--l
 
 **示例**：预览匹配查询条件的官方 Skill
 
-<a id="code-block-66"></a>
+<a id="code-block-74"></a>
 
 ```bash
 bl managed-agent skill search --query browser --source official
@@ -1077,7 +1188,7 @@ bl managed-agent skill search --query browser --source official
 
 **语法**
 
-<a id="code-block-67"></a>
+<a id="code-block-75"></a>
 
 ```bash
 bl managed-agent skill create --source <directory|zip|SKILL.md> [--file <path>] [--yes]
@@ -1091,7 +1202,7 @@ bl managed-agent skill create --source <directory|zip|SKILL.md> [--file <path>] 
 
 **示例**：确认执行从本地路径创建自定义 Skill
 
-<a id="code-block-68"></a>
+<a id="code-block-76"></a>
 
 ```bash
 bl managed-agent skill create --source ./skills/code-review
@@ -1107,7 +1218,7 @@ bl managed-agent skill create --source ./skills/code-review
 
 **语法**
 
-<a id="code-block-69"></a>
+<a id="code-block-77"></a>
 
 ```bash
 bl managed-agent skill versions --skill-id <id> [--limit <n>] [--page <cursor>] [--all]
@@ -1123,7 +1234,7 @@ bl managed-agent skill versions --skill-id <id> [--limit <n>] [--page <cursor>] 
 
 **示例**：预览指定 Skill 的版本列表
 
-<a id="code-block-70"></a>
+<a id="code-block-78"></a>
 
 ```bash
 bl managed-agent skill versions --skill-id skill_abc
@@ -1137,7 +1248,7 @@ bl managed-agent skill versions --skill-id skill_abc
 
 **语法**
 
-<a id="code-block-71"></a>
+<a id="code-block-79"></a>
 
 ```bash
 bl managed-agent skill download --skill-id <id> --skill-version <version> --output-file <path> [--force]
@@ -1153,7 +1264,7 @@ bl managed-agent skill download --skill-id <id> --skill-version <version> --outp
 
 **示例**：确认执行下载指定版本的 Skill 至本地文件
 
-<a id="code-block-72"></a>
+<a id="code-block-80"></a>
 
 ```bash
 bl managed-agent skill download --skill-id skill_abc --skill-version 3 --output-file ./skill.zip
@@ -1171,7 +1282,7 @@ bl managed-agent skill download --skill-id skill_abc --skill-version 3 --output-
 
 **语法**
 
-<a id="code-block-73"></a>
+<a id="code-block-81"></a>
 
 ```bash
 bl managed-agent vault list [--limit <n>] [--page <cursor>] [--all] [--include-archived]
@@ -1187,7 +1298,7 @@ bl managed-agent vault list [--limit <n>] [--page <cursor>] [--all] [--include-a
 
 **示例**：预览全部托管 Agent Vault 列表
 
-<a id="code-block-74"></a>
+<a id="code-block-82"></a>
 
 ```bash
 bl managed-agent vault list --all --output json
@@ -1201,7 +1312,7 @@ bl managed-agent vault list --all --output json
 
 **语法**
 
-<a id="code-block-75"></a>
+<a id="code-block-83"></a>
 
 ```bash
 bl managed-agent vault get --vault-id <id>
@@ -1214,7 +1325,7 @@ bl managed-agent vault get --vault-id <id>
 
 **示例**：获取指定 Vault 详情
 
-<a id="code-block-76"></a>
+<a id="code-block-84"></a>
 
 ```bash
 bl managed-agent vault get --vault-id vault_abc
@@ -1228,7 +1339,7 @@ bl managed-agent vault get --vault-id vault_abc
 
 **语法**
 
-<a id="code-block-77"></a>
+<a id="code-block-85"></a>
 
 ```bash
 bl managed-agent vault search --query <text> [--limit <n>] [--page-limit <n>] [--include-archived]
@@ -1244,7 +1355,7 @@ bl managed-agent vault search --query <text> [--limit <n>] [--page-limit <n>] [-
 
 **示例**：搜索包含 github 的 Vault
 
-<a id="code-block-78"></a>
+<a id="code-block-86"></a>
 
 ```bash
 bl managed-agent vault search --query github
@@ -1258,7 +1369,7 @@ bl managed-agent vault search --query github
 
 **语法**
 
-<a id="code-block-79"></a>
+<a id="code-block-87"></a>
 
 ```bash
 bl managed-agent vault create --name <name> [--metadata <key=value>...] [--file <path>] [--yes]
@@ -1273,7 +1384,7 @@ bl managed-agent vault create --name <name> [--metadata <key=value>...] [--file 
 
 **示例**：创建名为 Production 的 Vault
 
-<a id="code-block-80"></a>
+<a id="code-block-88"></a>
 
 ```bash
 bl managed-agent vault create --name Production
@@ -1289,7 +1400,7 @@ bl managed-agent vault create --name Production
 
 **语法**
 
-<a id="code-block-81"></a>
+<a id="code-block-89"></a>
 
 ```bash
 bl managed-agent vault credential create --vault <yaml-key> --name <name> --secret-name <name> --secret-env <env-name> [--metadata <key=value>...] [--file <path>] [--yes]
@@ -1307,7 +1418,7 @@ bl managed-agent vault credential create --vault <yaml-key> --name <name> --secr
 
 **示例**：在 production Vault 中创建 API 密钥凭证
 
-<a id="code-block-82"></a>
+<a id="code-block-90"></a>
 
 ```bash
 bl managed-agent vault credential create --vault production --name api-token --secret-name API_TOKEN --secret-env PROD_API_TOKEN
@@ -1330,7 +1441,7 @@ Memory Store 的生命周期由 agents.yaml 和 State 管理；记忆正文通�
 
 **语法**
 
-<a id="code-block-83"></a>
+<a id="code-block-91"></a>
 
 ```bash
 bl managed-agent memory-store create --name <name> [--description <text>] [--metadata <key=value>...] [--entry <json|@path>...] [--file <path>] [--yes]
@@ -1347,7 +1458,7 @@ bl managed-agent memory-store create --name <name> [--description <text>] [--met
 
 **示例**：创建包含初始记忆条目的 Memory Store
 
-<a id="code-block-84"></a>
+<a id="code-block-92"></a>
 
 ```bash
 bl managed-agent memory-store create --name Notes --entry '{"key":"notes.md","content":"Initial notes"}' --dry-run
@@ -1364,7 +1475,7 @@ bl managed-agent memory-store create --name Notes --entry '{"key":"notes.md","co
 
 **语法**
 
-<a id="code-block-85"></a>
+<a id="code-block-93"></a>
 
 ```bash
 bl managed-agent memory-store list [--workspace-id <id>] [--limit <n>] [--page <cursor>] [--include-archived]
@@ -1379,7 +1490,7 @@ bl managed-agent memory-store list [--workspace-id <id>] [--limit <n>] [--page <
 
 **示例**：列出当前工作空间的全部 Memory Store
 
-<a id="code-block-86"></a>
+<a id="code-block-94"></a>
 
 ```bash
 bl managed-agent memory-store list --workspace-id ws-example --output json
@@ -1396,7 +1507,7 @@ bl managed-agent memory-store list --workspace-id ws-example --output json
 
 **语法**
 
-<a id="code-block-87"></a>
+<a id="code-block-95"></a>
 
 ```bash
 bl managed-agent memory-store get --store-id <id> [--workspace-id <id>]
@@ -1409,7 +1520,7 @@ bl managed-agent memory-store get --store-id <id> [--workspace-id <id>]
 
 **示例**：获取指定 Memory Store 详情
 
-<a id="code-block-88"></a>
+<a id="code-block-96"></a>
 
 ```bash
 bl managed-agent memory-store get --workspace-id ws-example --store-id memstore_example
@@ -1423,7 +1534,7 @@ bl managed-agent memory-store get --workspace-id ws-example --store-id memstore_
 
 **语法**
 
-<a id="code-block-89"></a>
+<a id="code-block-97"></a>
 
 ```bash
 bl managed-agent memory-store memories create --store-id <id> --path <path> (--content <text> | --content-file <path>)
@@ -1444,7 +1555,7 @@ bl managed-agent memory-store memories create --store-id <id> --path <path> (--c
 
 **示例**：从本地文件创建记忆内容
 
-<a id="code-block-90"></a>
+<a id="code-block-98"></a>
 
 ```bash
 bl managed-agent memory-store memories create --store-id memstore_example --path notes.md --content-file ./notes.md --dry-run
@@ -1458,7 +1569,7 @@ bl managed-agent memory-store memories create --store-id memstore_example --path
 
 **语法**
 
-<a id="code-block-91"></a>
+<a id="code-block-99"></a>
 
 ```bash
 bl managed-agent memory-store memories list --store-id <id> [--page <cursor>] [--limit <n>] [--path-prefix <prefix>] [--depth <n>] [--view <basic|full>]
@@ -1476,7 +1587,7 @@ bl managed-agent memory-store memories list --store-id <id> [--page <cursor>] [-
 
 **示例**：以完整视图列出指定前缀下的记忆
 
-<a id="code-block-92"></a>
+<a id="code-block-100"></a>
 
 ```bash
 bl managed-agent memory-store memories list --store-id memstore_example --path-prefix /notes/ --view full
@@ -1490,7 +1601,7 @@ bl managed-agent memory-store memories list --store-id memstore_example --path-p
 
 **语法**
 
-<a id="code-block-93"></a>
+<a id="code-block-101"></a>
 
 ```bash
 bl managed-agent memory-store memories get --store-id <id> --memory-id <id>
@@ -1504,7 +1615,7 @@ bl managed-agent memory-store memories get --store-id <id> --memory-id <id>
 
 **示例**：获取指定记忆文件
 
-<a id="code-block-94"></a>
+<a id="code-block-102"></a>
 
 ```bash
 bl managed-agent memory-store memories get --store-id memstore_example --memory-id mem_example
@@ -1518,7 +1629,7 @@ bl managed-agent memory-store memories get --store-id memstore_example --memory-
 
 **语法**
 
-<a id="code-block-95"></a>
+<a id="code-block-103"></a>
 
 ```bash
 bl managed-agent memory-store memories update --store-id <id> --memory-id <id> (--content <text> | --content-file <path>) [--expected-content-sha256 <sha256>]
@@ -1540,7 +1651,7 @@ bl managed-agent memory-store memories update --store-id <id> --memory-id <id> (
 
 **示例**：使用 SHA-256 校验更新记忆内容
 
-<a id="code-block-96"></a>
+<a id="code-block-104"></a>
 
 ```bash
 bl managed-agent memory-store memories update --store-id memstore_example --memory-id mem_example --content-file ./notes.md --expected-content-sha256 <sha256> --dry-run
@@ -1554,7 +1665,7 @@ bl managed-agent memory-store memories update --store-id memstore_example --memo
 
 **语法**
 
-<a id="code-block-97"></a>
+<a id="code-block-105"></a>
 
 ```bash
 bl managed-agent memory-store memories delete --store-id <id> --memory-id <id>
@@ -1573,7 +1684,7 @@ bl managed-agent memory-store memories delete --store-id <id> --memory-id <id>
 
 **示例**：预览删除指定记忆文件
 
-<a id="code-block-98"></a>
+<a id="code-block-106"></a>
 
 ```bash
 bl managed-agent memory-store memories delete --store-id memstore_example --memory-id mem_example --dry-run
@@ -1587,7 +1698,7 @@ bl managed-agent memory-store memories delete --store-id memstore_example --memo
 
 **语法**
 
-<a id="code-block-99"></a>
+<a id="code-block-107"></a>
 
 ```bash
 bl managed-agent memory-store versions list --store-id <id> [--memory-id <id>] [--operation <created|modified|deleted>] [--created-at-gte <timestamp>] [--created-at-lte <timestamp>] [--page <cursor>] [--limit <n>] [--view <basic|full>]
@@ -1607,7 +1718,7 @@ bl managed-agent memory-store versions list --store-id <id> [--memory-id <id>] [
 
 **示例**：列出最近修改的版本
 
-<a id="code-block-100"></a>
+<a id="code-block-108"></a>
 
 ```bash
 bl managed-agent memory-store versions list --store-id memstore_example --operation modified --view full
@@ -1621,7 +1732,7 @@ bl managed-agent memory-store versions list --store-id memstore_example --operat
 
 **语法**
 
-<a id="code-block-101"></a>
+<a id="code-block-109"></a>
 
 ```bash
 bl managed-agent memory-store versions get --store-id <id> --version-id <id>
@@ -1635,7 +1746,7 @@ bl managed-agent memory-store versions get --store-id <id> --version-id <id>
 
 **示例**：获取指定记忆版本
 
-<a id="code-block-102"></a>
+<a id="code-block-110"></a>
 
 ```bash
 bl managed-agent memory-store versions get --store-id memstore_example --version-id memver_example
@@ -1649,7 +1760,7 @@ bl managed-agent memory-store versions get --store-id memstore_example --version
 
 **语法**
 
-<a id="code-block-103"></a>
+<a id="code-block-111"></a>
 
 ```bash
 bl managed-agent memory-store versions redact --store-id <id> --version-id <id>
@@ -1668,7 +1779,7 @@ bl managed-agent memory-store versions redact --store-id <id> --version-id <id>
 
 **示例**：预览涂改指定记忆版本
 
-<a id="code-block-104"></a>
+<a id="code-block-112"></a>
 
 ```bash
 bl managed-agent memory-store versions redact --store-id memstore_example --version-id memver_example --dry-run
@@ -1686,7 +1797,7 @@ bl managed-agent memory-store versions redact --store-id memstore_example --vers
 
 **语法**
 
-<a id="code-block-105"></a>
+<a id="code-block-113"></a>
 
 ```bash
 bl managed-agent deployment list [--agent-id <id>] [--status active|paused] [--limit <n>] [--page <cursor>] [--all]
@@ -1706,7 +1817,7 @@ bl managed-agent deployment list [--agent-id <id>] [--status active|paused] [--l
 
 **示例**：预览全部活跃 Deployment 列表并输出 JSON
 
-<a id="code-block-106"></a>
+<a id="code-block-114"></a>
 
 ```bash
 bl managed-agent deployment list --status active --all --output json
@@ -1720,7 +1831,7 @@ bl managed-agent deployment list --status active --all --output json
 
 **语法**
 
-<a id="code-block-107"></a>
+<a id="code-block-115"></a>
 
 ```bash
 bl managed-agent deployment get --deployment-id <id>
@@ -1733,7 +1844,7 @@ bl managed-agent deployment get --deployment-id <id>
 
 **示例**：获取指定 Deployment 详情
 
-<a id="code-block-108"></a>
+<a id="code-block-116"></a>
 
 ```bash
 bl managed-agent deployment get --deployment-id dep_abc
@@ -1747,7 +1858,7 @@ bl managed-agent deployment get --deployment-id dep_abc
 
 **语法**
 
-<a id="code-block-109"></a>
+<a id="code-block-117"></a>
 
 ```bash
 bl managed-agent deployment search --query <text> [--limit <n>] [--page <cursor>] [--all]
@@ -1768,7 +1879,7 @@ bl managed-agent deployment search --query <text> [--limit <n>] [--page <cursor>
 
 **示例**：搜索包含 report 的 Deployment
 
-<a id="code-block-110"></a>
+<a id="code-block-118"></a>
 
 ```bash
 bl managed-agent deployment search --query report
@@ -1784,7 +1895,7 @@ bl managed-agent deployment search --query report
 
 **语法**
 
-<a id="code-block-111"></a>
+<a id="code-block-119"></a>
 
 ```bash
 bl managed-agent deployment create --name <name> --agent <yaml-key> (--message <text>... | --event <json|@path>...) [--agent-version <number>] [--environment <yaml-key>] [--environment_variables <KEY=VALUE>...] [--vault <yaml-key>...] [--resource <json|@path>...] [--schedule <cron> --timezone <timezone>] [--description <text>] [--metadata <key=value>...] [--file <path>] [--yes]
@@ -1810,7 +1921,7 @@ bl managed-agent deployment create --name <name> --agent <yaml-key> (--message <
 
 **示例**：创建名为 Daily 的 Deployment 并指定 Agent 和消息
 
-<a id="code-block-112"></a>
+<a id="code-block-120"></a>
 
 ```bash
 bl managed-agent deployment create --name Daily --agent assistant --message "生成报告"
@@ -1828,7 +1939,7 @@ bl managed-agent deployment create --name Daily --agent assistant --message "生
 
 **语法**
 
-<a id="code-block-113"></a>
+<a id="code-block-121"></a>
 
 ```bash
 bl managed-agent deployment run (--deployment <name> | --deployment-id <id>)
@@ -1847,7 +1958,7 @@ bl managed-agent deployment run (--deployment <name> | --deployment-id <id>)
 
 **示例**：预览运行 daily-report Deployment
 
-<a id="code-block-114"></a>
+<a id="code-block-122"></a>
 
 ```bash
 bl managed-agent deployment run --deployment daily-report --dry-run
@@ -1861,7 +1972,7 @@ bl managed-agent deployment run --deployment daily-report --dry-run
 
 **语法**
 
-<a id="code-block-115"></a>
+<a id="code-block-123"></a>
 
 ```bash
 bl managed-agent deployment pause (--deployment <name> | --deployment-id <id>)
@@ -1880,7 +1991,7 @@ bl managed-agent deployment pause (--deployment <name> | --deployment-id <id>)
 
 **示例**：预览暂停 daily-report Deployment
 
-<a id="code-block-116"></a>
+<a id="code-block-124"></a>
 
 ```bash
 bl managed-agent deployment pause --deployment daily-report --dry-run
@@ -1894,7 +2005,7 @@ bl managed-agent deployment pause --deployment daily-report --dry-run
 
 **语法**
 
-<a id="code-block-117"></a>
+<a id="code-block-125"></a>
 
 ```bash
 bl managed-agent deployment unpause (--deployment <name> | --deployment-id <id>)
@@ -1913,7 +2024,7 @@ bl managed-agent deployment unpause (--deployment <name> | --deployment-id <id>)
 
 **示例**：预览恢复 daily-report Deployment
 
-<a id="code-block-118"></a>
+<a id="code-block-126"></a>
 
 ```bash
 bl managed-agent deployment unpause --deployment daily-report --dry-run
@@ -1927,7 +2038,7 @@ bl managed-agent deployment unpause --deployment daily-report --dry-run
 
 **语法**
 
-<a id="code-block-119"></a>
+<a id="code-block-127"></a>
 
 ```bash
 bl managed-agent deployment runs list --deployment-id <id> [--limit <n>] [--page <cursor>] [--all]
@@ -1943,7 +2054,7 @@ bl managed-agent deployment runs list --deployment-id <id> [--limit <n>] [--page
 
 **示例**：列出指定 Deployment ID 的运行记录
 
-<a id="code-block-120"></a>
+<a id="code-block-128"></a>
 
 ```bash
 bl managed-agent deployment runs list --deployment-id dep_abc
@@ -1957,7 +2068,7 @@ bl managed-agent deployment runs list --deployment-id dep_abc
 
 **语法**
 
-<a id="code-block-121"></a>
+<a id="code-block-129"></a>
 
 ```bash
 bl managed-agent deployment runs get --run-id <id>
@@ -1970,7 +2081,7 @@ bl managed-agent deployment runs get --run-id <id>
 
 **示例**：获取指定 Run ID 的详细信息
 
-<a id="code-block-122"></a>
+<a id="code-block-130"></a>
 
 ```bash
 bl managed-agent deployment runs get --run-id run_abc
@@ -1988,7 +2099,7 @@ bl managed-agent deployment runs get --run-id run_abc
 
 **语法**
 
-<a id="code-block-123"></a>
+<a id="code-block-131"></a>
 
 ```bash
 bl managed-agent session create [--agent <name>] [--environment <name>] [--title <title>] [--environment_variables <KEY=VALUE>...] [--memory-stores <names>] [--resource <json|@path>...] [--file <path>]
@@ -2000,20 +2111,21 @@ bl managed-agent session create [--agent <name>] [--environment <name>] [--title
 | `--agent <name>` | string | 否 | Agent 名称（仅配置一个 Agent 时自动识别） |
 | `--environment <name>` | string | 否 | 覆盖 Agent 声明的环境 |
 | `--vault <name>` | string | 否 | 覆盖 Agent 声明的 Vault |
-| `--memory-stores <names>` | string | 否 | 覆盖 Agent 的 Memory Store（以逗号分隔） |
+| `--memory-stores <names>` | string | 否 | 以内置 Memory Store 的 YAML key（逗号分隔）覆盖记忆绑定 |
 | `--environment_variables <KEY=VALUE>` | array | 否 | 运行时环境变量（可重复；同名变量以最后一条为准） |
-| `--resource <json\|@path>` | array | 否 | Session 资源 JSON（可重复）；`memory_store` 类型使用 YAML key 以及 `access`、`instructions` |
+| `--resource <json\|@path>` | array | 否 | Session 资源 JSON（可重复）；`memory_store` 类型使用 YAML key 以及 `access`、`instructions`，`memory_library` 类型使用记忆库 ID 和实体 ID |
 | `--title <title>` | string | 否 | Session 标题 |
 
 **示例**：创建指定 Agent 的新会话
 
-<a id="code-block-124"></a>
+<a id="code-block-132"></a>
 
 ```bash
 bl managed-agent session create --agent assistant
 ```
 
 -   `--resource` 可为 Session 挂载 Memory Store。例如 `--resource '{"type":"memory_store","memory_store":"notes","access":"read_only"}'`。
+-   `--resource` 也可挂载百炼记忆库。例如 `--resource '{"type":"memory_library","memory_store_id":"library_example","entity_id":"customer_001"}'`。
 
 <a id="bl-managed-agent-session-run"></a>
 
@@ -2023,7 +2135,7 @@ bl managed-agent session create --agent assistant
 
 **语法**
 
-<a id="code-block-125"></a>
+<a id="code-block-133"></a>
 
 ```bash
 bl managed-agent session run --prompt <text> [--agent <name>] [--no-stream] [--environment_variables <KEY=VALUE>...] [--memory-stores <names>] [--resource <json|@path>...] [--file <path>]
@@ -2036,18 +2148,26 @@ bl managed-agent session run --prompt <text> [--agent <name>] [--no-stream] [--e
 | `--agent <name>` | string | 否 | Agent 名称（仅配置一个 Agent 时自动识别） |
 | `--environment <name>` | string | 否 | 覆盖 Agent 声明的环境 |
 | `--vault <name>` | string | 否 | 覆盖 Agent 声明的 Vault |
-| `--memory-stores <names>` | string | 否 | 覆盖 Agent 的 Memory Store（以逗号分隔） |
+| `--memory-stores <names>` | string | 否 | 以内置 Memory Store 的 YAML key（逗号分隔）覆盖记忆绑定 |
 | `--environment_variables <KEY=VALUE>` | array | 否 | 运行时环境变量（可重复；同名变量以最后一条为准） |
-| `--resource <json\|@path>` | array | 否 | Session 资源 JSON（可重复）；`memory_store` 类型使用 YAML key 以及 `access`、`instructions` |
+| `--resource <json\|@path>` | array | 否 | Session 资源 JSON（可重复）；`memory_store` 类型使用 YAML key 以及 `access`、`instructions`，`memory_library` 类型使用记忆库 ID 和实体 ID |
 | `--title <title>` | string | 否 | Session 标题 |
 | `--no-stream` | switch | 否 | 使用轮询代替 SSE 流式传输 |
 
 **示例**：创建会话并发送提示词流式输出响应
 
-<a id="code-block-126"></a>
+<a id="code-block-134"></a>
 
 ```bash
 bl managed-agent session run --prompt "你好"
+```
+
+**示例**：挂载百炼记忆库后发送提示词
+
+<a id="code-block-135"></a>
+
+```bash
+bl managed-agent session run --agent assistant --resource @memory-library.json --prompt "回忆我的偏好"
 ```
 
 -   \--output json 输出一个 Envelope：`{ session_id, provider, agent, events }`。读取 session\_id 后可串联调用 `session send/get/events/delete`。
@@ -2060,7 +2180,7 @@ bl managed-agent session run --prompt "你好"
 
 **语法**
 
-<a id="code-block-127"></a>
+<a id="code-block-136"></a>
 
 ```bash
 bl managed-agent session send --session-id <id> --message <text> [--no-stream] [--file <path>]
@@ -2075,7 +2195,7 @@ bl managed-agent session send --session-id <id> --message <text> [--no-stream] [
 
 **示例**：向指定会话发送消息并流式输出响应
 
-<a id="code-block-128"></a>
+<a id="code-block-137"></a>
 
 ```bash
 bl managed-agent session send --session-id sess_abc123 --message "继续"
@@ -2089,7 +2209,7 @@ bl managed-agent session send --session-id sess_abc123 --message "继续"
 
 **语法**
 
-<a id="code-block-129"></a>
+<a id="code-block-138"></a>
 
 ```bash
 bl managed-agent session list [--agent <name>] [--statuses <statuses>] [--limit <n>] [--page <cursor>] [--all]
@@ -2108,7 +2228,7 @@ bl managed-agent session list [--agent <name>] [--statuses <statuses>] [--limit 
 
 **示例**：列出指定 Agent 名称的会话
 
-<a id="code-block-130"></a>
+<a id="code-block-139"></a>
 
 ```bash
 bl managed-agent session list --agent assistant
@@ -2122,7 +2242,7 @@ bl managed-agent session list --agent assistant
 
 **语法**
 
-<a id="code-block-131"></a>
+<a id="code-block-140"></a>
 
 ```bash
 bl managed-agent session get --session-id <id> [--file <path>]
@@ -2135,7 +2255,7 @@ bl managed-agent session get --session-id <id> [--file <path>]
 
 **示例**：获取指定 Session ID 的详情
 
-<a id="code-block-132"></a>
+<a id="code-block-141"></a>
 
 ```bash
 bl managed-agent session get --session-id sess_abc123
@@ -2149,7 +2269,7 @@ bl managed-agent session get --session-id sess_abc123
 
 **语法**
 
-<a id="code-block-133"></a>
+<a id="code-block-142"></a>
 
 ```bash
 bl managed-agent session search --query <text> [--agent <name>] [--statuses <statuses>] [--limit <n>] [--page-limit <n>]
@@ -2168,7 +2288,7 @@ bl managed-agent session search --query <text> [--agent <name>] [--statuses <sta
 
 **示例**：搜索包含指定关键词的会话
 
-<a id="code-block-134"></a>
+<a id="code-block-143"></a>
 
 ```bash
 bl managed-agent session search --query debug
@@ -2182,7 +2302,7 @@ bl managed-agent session search --query debug
 
 **语法**
 
-<a id="code-block-135"></a>
+<a id="code-block-144"></a>
 
 ```bash
 bl managed-agent session update --session-id <id> [--title <title>] [--metadata <json|@path>]
@@ -2197,7 +2317,7 @@ bl managed-agent session update --session-id <id> [--title <title>] [--metadata 
 
 **示例**：更新指定 Session 的标题
 
-<a id="code-block-136"></a>
+<a id="code-block-145"></a>
 
 ```bash
 bl managed-agent session update --session-id sess_abc --title 'investigation'
@@ -2211,7 +2331,7 @@ bl managed-agent session update --session-id sess_abc --title 'investigation'
 
 **语法**
 
-<a id="code-block-137"></a>
+<a id="code-block-146"></a>
 
 ```bash
 bl managed-agent session archive --session-id <id>
@@ -2229,7 +2349,7 @@ bl managed-agent session archive --session-id <id>
 
 **示例**：预览归档指定 Session
 
-<a id="code-block-138"></a>
+<a id="code-block-147"></a>
 
 ```bash
 bl managed-agent session archive --session-id sess_abc --dry-run
@@ -2243,7 +2363,7 @@ bl managed-agent session archive --session-id sess_abc --dry-run
 
 **语法**
 
-<a id="code-block-139"></a>
+<a id="code-block-148"></a>
 
 ```bash
 bl managed-agent session delete --session-id <id> [--file <path>]
@@ -2261,7 +2381,7 @@ bl managed-agent session delete --session-id <id> [--file <path>]
 
 **示例**：确认执行删除指定 Session
 
-<a id="code-block-140"></a>
+<a id="code-block-149"></a>
 
 ```bash
 bl managed-agent session delete --session-id sess_abc123 --yes
@@ -2275,7 +2395,7 @@ bl managed-agent session delete --session-id sess_abc123 --yes
 
 **语法**
 
-<a id="code-block-141"></a>
+<a id="code-block-150"></a>
 
 ```bash
 bl managed-agent session event list --session-id <id> [--types <types>] [--order asc|desc] [--limit <n>] [--page <cursor>] [--all]
@@ -2295,7 +2415,7 @@ bl managed-agent session event list --session-id <id> [--types <types>] [--order
 
 **示例**：列出指定 Session 的事件
 
-<a id="code-block-142"></a>
+<a id="code-block-151"></a>
 
 ```bash
 bl managed-agent session event list --session-id sess_abc
@@ -2311,7 +2431,7 @@ bl managed-agent session event list --session-id sess_abc
 
 **语法**
 
-<a id="code-block-143"></a>
+<a id="code-block-152"></a>
 
 ```bash
 bl managed-agent session event send --session-id <id> --event <json|@path>
@@ -2325,7 +2445,7 @@ bl managed-agent session event send --session-id <id> --event <json|@path>
 
 **示例**：向会话发送原始事件
 
-<a id="code-block-144"></a>
+<a id="code-block-153"></a>
 
 ```bash
 bl managed-agent session event send --session-id sess_abc --event '{"type":"message","role":"user","content":[{"type":"text","text":"hello"}]}'
@@ -2339,7 +2459,7 @@ bl managed-agent session event send --session-id sess_abc --event '{"type":"mess
 
 **语法**
 
-<a id="code-block-145"></a>
+<a id="code-block-154"></a>
 
 ```bash
 bl managed-agent session event stream --session-id <id> [--after-id <event-id>]
@@ -2353,7 +2473,7 @@ bl managed-agent session event stream --session-id <id> [--after-id <event-id>]
 
 **示例**：流式读取会话事件
 
-<a id="code-block-146"></a>
+<a id="code-block-155"></a>
 
 ```bash
 bl managed-agent session event stream --session-id sess_abc
@@ -2369,7 +2489,7 @@ bl managed-agent session event stream --session-id sess_abc
 
 **语法**
 
-<a id="code-block-147"></a>
+<a id="code-block-156"></a>
 
 ```bash
 bl managed-agent session debug --session-id <id>
@@ -2382,7 +2502,7 @@ bl managed-agent session debug --session-id <id>
 
 **示例**：聚合会话诊断信息
 
-<a id="code-block-148"></a>
+<a id="code-block-157"></a>
 
 ```bash
 bl managed-agent session debug --session-id sess_abc
@@ -2396,7 +2516,7 @@ bl managed-agent session debug --session-id sess_abc
 
 **语法**
 
-<a id="code-block-149"></a>
+<a id="code-block-158"></a>
 
 ```bash
 bl managed-agent session export --session-id <id> --output-file <path> [--force]
@@ -2411,7 +2531,7 @@ bl managed-agent session export --session-id <id> --output-file <path> [--force]
 
 **示例**：导出会话诊断信息为 ZIP
 
-<a id="code-block-150"></a>
+<a id="code-block-159"></a>
 
 ```bash
 bl managed-agent session export --session-id sess_abc --output-file ./session-debug.zip
@@ -2431,7 +2551,7 @@ bl managed-agent session export --session-id sess_abc --output-file ./session-de
 
 **语法**
 
-<a id="code-block-151"></a>
+<a id="code-block-160"></a>
 
 ```bash
 bl managed-agent file list [--scope-id <id>] [--limit <n>] [--page <cursor>] [--all]
@@ -2447,7 +2567,7 @@ bl managed-agent file list [--scope-id <id>] [--limit <n>] [--page <cursor>] [--
 
 **示例**：列出托管文件并输出 JSON
 
-<a id="code-block-152"></a>
+<a id="code-block-161"></a>
 
 ```bash
 bl managed-agent file list --scope-id sess_abc --all --output json
@@ -2461,7 +2581,7 @@ bl managed-agent file list --scope-id sess_abc --all --output json
 
 **语法**
 
-<a id="code-block-153"></a>
+<a id="code-block-162"></a>
 
 ```bash
 bl managed-agent file get --file-id <id>
@@ -2474,7 +2594,7 @@ bl managed-agent file get --file-id <id>
 
 **示例**：获取文件元数据
 
-<a id="code-block-154"></a>
+<a id="code-block-163"></a>
 
 ```bash
 bl managed-agent file get --file-id file_abc
@@ -2488,7 +2608,7 @@ bl managed-agent file get --file-id file_abc
 
 **语法**
 
-<a id="code-block-155"></a>
+<a id="code-block-164"></a>
 
 ```bash
 bl managed-agent file search --query <text> [--scope-id <id>] [--limit <n>] [--page-limit <n>]
@@ -2504,7 +2624,7 @@ bl managed-agent file search --query <text> [--scope-id <id>] [--limit <n>] [--p
 
 **示例**：搜索托管文件
 
-<a id="code-block-156"></a>
+<a id="code-block-165"></a>
 
 ```bash
 bl managed-agent file search --query report
@@ -2518,7 +2638,7 @@ bl managed-agent file search --query report
 
 **语法**
 
-<a id="code-block-157"></a>
+<a id="code-block-166"></a>
 
 ```bash
 bl managed-agent file upload --path <path> [--filename <name>] [--mime-type <type>]
@@ -2533,7 +2653,7 @@ bl managed-agent file upload --path <path> [--filename <name>] [--mime-type <typ
 
 **示例**：上传文件
 
-<a id="code-block-158"></a>
+<a id="code-block-167"></a>
 
 ```bash
 bl managed-agent file upload --path ./report.pdf
@@ -2547,7 +2667,7 @@ bl managed-agent file upload --path ./report.pdf
 
 **语法**
 
-<a id="code-block-159"></a>
+<a id="code-block-168"></a>
 
 ```bash
 bl managed-agent file download --file-id <id> --output-file <path> [--force]
@@ -2562,7 +2682,7 @@ bl managed-agent file download --file-id <id> --output-file <path> [--force]
 
 **示例**：下载文件内容
 
-<a id="code-block-160"></a>
+<a id="code-block-169"></a>
 
 ```bash
 bl managed-agent file download --file-id file_abc --output-file ./artifact.pdf
@@ -2576,7 +2696,7 @@ bl managed-agent file download --file-id file_abc --output-file ./artifact.pdf
 
 **语法**
 
-<a id="code-block-161"></a>
+<a id="code-block-170"></a>
 
 ```bash
 bl managed-agent file delete --file-id <id>
@@ -2594,7 +2714,7 @@ bl managed-agent file delete --file-id <id>
 
 **示例**：预览删除文件
 
-<a id="code-block-162"></a>
+<a id="code-block-171"></a>
 
 ```bash
 bl managed-agent file delete --file-id file_abc --dry-run
@@ -2614,7 +2734,7 @@ Webhook 是工作空间级资源，不写入 agents.yaml 或 State。创建、�
 
 **语法**
 
-<a id="code-block-163"></a>
+<a id="code-block-172"></a>
 
 ```bash
 bl managed-agent webhook create --url <url> --event <type> [--event <type>] [--description <text>] [--workspace-id <id>]
@@ -2634,7 +2754,7 @@ bl managed-agent webhook create --url <url> --event <type> [--event <type>] [--d
 
 **示例**：创建订阅指定事件的 Webhook
 
-<a id="code-block-164"></a>
+<a id="code-block-173"></a>
 
 ```bash
 bl managed-agent webhook create --workspace-id ws-example --url https://example.com/webhooks --event session.updated --dry-run
@@ -2648,7 +2768,7 @@ bl managed-agent webhook create --workspace-id ws-example --url https://example.
 
 **语法**
 
-<a id="code-block-165"></a>
+<a id="code-block-174"></a>
 
 ```bash
 bl managed-agent webhook list [--workspace-id <id>]
@@ -2660,7 +2780,7 @@ bl managed-agent webhook list [--workspace-id <id>]
 
 **示例**：以 JSON 输出全部 Webhook
 
-<a id="code-block-166"></a>
+<a id="code-block-175"></a>
 
 ```bash
 bl managed-agent webhook list --workspace-id ws-example --output json
@@ -2676,7 +2796,7 @@ bl managed-agent webhook list --workspace-id ws-example --output json
 
 **语法**
 
-<a id="code-block-167"></a>
+<a id="code-block-176"></a>
 
 ```bash
 bl managed-agent webhook get --webhook-id <wep_id> [--workspace-id <id>]
@@ -2689,7 +2809,7 @@ bl managed-agent webhook get --webhook-id <wep_id> [--workspace-id <id>]
 
 **示例**：获取指定 Webhook 详情
 
-<a id="code-block-168"></a>
+<a id="code-block-177"></a>
 
 ```bash
 bl managed-agent webhook get --workspace-id ws-example --webhook-id wep_example
@@ -2703,7 +2823,7 @@ bl managed-agent webhook get --workspace-id ws-example --webhook-id wep_example
 
 **语法**
 
-<a id="code-block-169"></a>
+<a id="code-block-178"></a>
 
 ```bash
 bl managed-agent webhook update --webhook-id <wep_id> [--url <url>] [--event <type>] [--description <text>] [--workspace-id <id>]
@@ -2724,7 +2844,7 @@ bl managed-agent webhook update --webhook-id <wep_id> [--url <url>] [--event <ty
 
 **示例**：清空 Webhook 描述
 
-<a id="code-block-170"></a>
+<a id="code-block-179"></a>
 
 ```bash
 bl managed-agent webhook update --workspace-id ws-example --webhook-id wep_example --description "" --dry-run
@@ -2740,7 +2860,7 @@ bl managed-agent webhook update --workspace-id ws-example --webhook-id wep_examp
 
 **语法**
 
-<a id="code-block-171"></a>
+<a id="code-block-180"></a>
 
 ```bash
 bl managed-agent webhook delete --webhook-id <wep_id> [--workspace-id <id>]
@@ -2758,7 +2878,7 @@ bl managed-agent webhook delete --webhook-id <wep_id> [--workspace-id <id>]
 
 **示例**：预览删除指定 Webhook
 
-<a id="code-block-172"></a>
+<a id="code-block-181"></a>
 
 ```bash
 bl managed-agent webhook delete --workspace-id ws-example --webhook-id wep_example --dry-run
@@ -2772,7 +2892,7 @@ bl managed-agent webhook delete --workspace-id ws-example --webhook-id wep_examp
 
 **语法**
 
-<a id="code-block-173"></a>
+<a id="code-block-182"></a>
 
 ```bash
 bl managed-agent webhook enable --webhook-id <wep_id> [--workspace-id <id>]
@@ -2790,7 +2910,7 @@ bl managed-agent webhook enable --webhook-id <wep_id> [--workspace-id <id>]
 
 **示例**：启用指定 Webhook
 
-<a id="code-block-174"></a>
+<a id="code-block-183"></a>
 
 ```bash
 bl managed-agent webhook enable --workspace-id ws-example --webhook-id wep_example --dry-run
@@ -2804,7 +2924,7 @@ bl managed-agent webhook enable --workspace-id ws-example --webhook-id wep_examp
 
 **语法**
 
-<a id="code-block-175"></a>
+<a id="code-block-184"></a>
 
 ```bash
 bl managed-agent webhook disable --webhook-id <wep_id> [--workspace-id <id>]
@@ -2822,7 +2942,7 @@ bl managed-agent webhook disable --webhook-id <wep_id> [--workspace-id <id>]
 
 **示例**：停用指定 Webhook
 
-<a id="code-block-176"></a>
+<a id="code-block-185"></a>
 
 ```bash
 bl managed-agent webhook disable --workspace-id ws-example --webhook-id wep_example --dry-run
@@ -2836,7 +2956,7 @@ bl managed-agent webhook disable --workspace-id ws-example --webhook-id wep_exam
 
 **语法**
 
-<a id="code-block-177"></a>
+<a id="code-block-186"></a>
 
 ```bash
 bl managed-agent webhook test --webhook-id <wep_id> [--workspace-id <id>]
@@ -2854,7 +2974,7 @@ bl managed-agent webhook test --webhook-id <wep_id> [--workspace-id <id>]
 
 **示例**：向指定 Webhook 发送测试事件
 
-<a id="code-block-178"></a>
+<a id="code-block-187"></a>
 
 ```bash
 bl managed-agent webhook test --workspace-id ws-example --webhook-id wep_example --dry-run
@@ -2870,7 +2990,7 @@ bl managed-agent webhook test --workspace-id ws-example --webhook-id wep_example
 
 **语法**
 
-<a id="code-block-179"></a>
+<a id="code-block-188"></a>
 
 ```bash
 bl managed-agent webhook reset-secret --webhook-id <wep_id> [--workspace-id <id>]
@@ -2888,7 +3008,7 @@ bl managed-agent webhook reset-secret --webhook-id <wep_id> [--workspace-id <id>
 
 **示例**：重置指定 Webhook 的签名密钥
 
-<a id="code-block-180"></a>
+<a id="code-block-189"></a>
 
 ```bash
 bl managed-agent webhook reset-secret --workspace-id ws-example --webhook-id wep_example --dry-run
@@ -2902,7 +3022,7 @@ bl managed-agent webhook reset-secret --workspace-id ws-example --webhook-id wep
 
 **语法**
 
-<a id="code-block-181"></a>
+<a id="code-block-190"></a>
 
 ```bash
 bl managed-agent webhook events --webhook-id <wep_id> [--limit <count>] [--page <cursor>] [--workspace-id <id>]
@@ -2917,7 +3037,7 @@ bl managed-agent webhook events --webhook-id <wep_id> [--limit <count>] [--page 
 
 **示例**：以 JSON 输出最近 20 条投递事件
 
-<a id="code-block-182"></a>
+<a id="code-block-191"></a>
 
 ```bash
 bl managed-agent webhook events --workspace-id ws-example --webhook-id wep_example --limit 20 --output json

@@ -34,7 +34,7 @@ source_url: https://help.aliyun.com/zh/model-studio/throughput-reservation-api
 
 DashScope API 域名为 `https://dashscope.aliyuncs.com`。弗吉尼亚地域使用 `https://{workspaceId}.us-east-1.maas.aliyuncs.com`。
 
-控制台入口参见[吞吐预留](../../model-user-guide/model-high-speed-inference/tpm-reservation-index/tpm-reservation.md)，部署概念参见[模型部署](../../model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)，通用部署 API 参见[使用 API 进行模型部署](../../model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-quick-start.md)。
+控制台入口参见[吞吐预留](../../model-user-guide/model-high-speed-inference/tpm-reservation.md)，部署概念参见[模型部署](../../model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)，通用部署 API 参见[使用 API 进行模型部署](../../model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-quick-start.md)。
 
 <a id="通用规则"></a>
 
@@ -874,7 +874,7 @@ curl -X PUT "https://dashscope.aliyuncs.com/api/v1/deployments/{deployed_model}/
 
 > **警告**
 >
-> 开启溢出策略后，超出容量的流量按量计费，会产生额外费用。关闭后，超出容量的请求会被限流。溢出计费规则详见[吞吐预留计费](../../model-user-guide/test-1/tpm-reservation-billing.md#tpm-billing-overflow-h2)；更多说明参见[长输入与前缀缓存](../../model-user-guide/model-high-speed-inference/tpm-reservation-index/tpm-reservation-long-input.md)。
+> 开启溢出策略后，超出容量的流量按量计费，会产生额外费用。关闭后，超出容量的请求会被限流。溢出计费规则详见[吞吐预留计费](../../model-user-guide/test-1/tpm-reservation-billing.md#tpm-billing-overflow-h2)；更多说明参见[长输入与前缀缓存](../../model-user-guide/model-high-speed-inference/tpm-reservation-long-input.md)。
 
 以下两个接口为历史接口，保留兼容。
 

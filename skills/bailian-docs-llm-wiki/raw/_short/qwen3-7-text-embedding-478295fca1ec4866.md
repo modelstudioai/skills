@@ -39,7 +39,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen3-7-text-embedding
 
 #### 新加坡
 
-部署范围：国际
+部署范围：国际 / 全球
 
 | 能力项 | 支持情况 | 能力项 | 支持情况 |
 | --- | --- | --- | --- |
@@ -84,11 +84,19 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen3-7-text-embedding
 
 #### 新加坡
 
-部署范围：国际
+部署范围：国际 / 全球
+
+**国际部署范围**
 
 | 计费项 | 价格（元） | 单位 |
 | --- | --- | --- |
 | 文本输入 | 0.525 | 每百万tokens |
+
+**全球部署范围**
+
+| 计费项 | 价格（元） | 单位 |
+| --- | --- | --- |
+| 文本输入 | 0.5 | 每百万tokens |
 
 <a id="限流"></a>
 
@@ -115,7 +123,16 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen3-7-text-embedding
 
 #### 新加坡
 
-部署范围：国际
+部署范围：国际 / 全球
+
+**国际部署范围**
+
+| 参数 | 值 |
+| --- | --- |
+| RPM（每分钟请求数） | 2000 |
+| TPM（每分钟tokens） | 1,000,000 |
+
+**全球部署范围**
 
 | 参数 | 值 |
 | --- | --- |

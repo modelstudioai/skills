@@ -1,97 +1,114 @@
 # application use cases
 
-百炼应用实践教程覆盖将大模型问答能力接入常见业务渠道的典型场景：网站悬浮助手、企业微信自建应用、微信公众号客服、钉钉群机器人，以及基于本地知识库的 RAG 应用。这些方案的共同结构是「百炼智能体应用（可选挂载知识库）+ AppFlow 连接流 / 本地服务 + 渠道侧配置」，多数渠道集成无需编写代码。本页汇总各场景的通用步骤、关键参数与已知限制，便于开发者选型和排错。
+百炼应用实践教程覆盖将大模型问答能力集成到网站、企业微信、微信公众号、钉钉等渠道的典型场景，以及基于本地知识库构建 RAG 应用的方案。核心模式是：创建百炼智能体应用 → 通过 AppFlow 连接流或前端脚本对接目标渠道 → 关联知识库实现私域问答。本文汇总各场景的关键配置、参数与限制，供开发者快速选型和落地。
 
-## 支持的场景与实现方式
+## 支持的场景与集成方式
 
-| 场景 | 集成方式 | 是否需要编码 | 参考文档 |
-| --- | --- | --- | --- |
-| 网站 AI 助手 | AppFlow「AI 助手」→ Web 页面集成 → 悬浮挂件脚本 | 仅需粘贴几行 HTML | [在网站上增加一个AI助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-website-in-10-minutes.md) |
-| 企业微信自建应用 | AppFlow 预置模板「企业微信自建应用大模型自动回复」+ API 接收消息 | 否 | [在企业微信中集成一个 AI 助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-work-wechat.md) |
-| 微信公众号（订阅号） | AppFlow 模板，按是否完成微信认证分为两套流程 | 否 | [10分钟让微信公众号成为智能客服](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-wechat-in-10-minutes.md) |
-| 钉钉机器人 | AppFlow 模板 + 钉钉应用机器人（HTTP 模式） | 否 | [在钉钉上增加一个AI机器人](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-dingtalk.md) |
-| 本地知识库 RAG | Python + LlamaIndex/LangChain + Gradio，检索在本地、生成调用千问 API | 是 | [基于本地知识库构建RAG应用](../../raw/application-user-guide/application-use-cases/build-rag-application-based-on-local-retrieval.md) |
+| 场景 | 集成方式 | 是否需要编码 | 详细教程 |
+|---|---|---|---|
+| 网站 AI 助手 | AppFlow AI 助手 + Web 悬浮挂件脚本 | 仅需在 HTML 中插入几行脚本 | [在网站上增加一个AI助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-website-in-10-minutes.md) |
+| 企业微信 AI 助手 | AppFlow 连接流（企业微信自建应用模板）+ API 接收消息 | 无需编码 | [在企业微信中集成一个 AI 助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-work-wechat.md) |
+| 微信公众号智能客服 | AppFlow 连接流（区分已认证/未认证公众号两套模板） | 无需编码 | [10分钟让微信公众号成为智能客服](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-wechat-in-10-minutes.md) |
+| 钉钉 AI 机器人 | AppFlow 连接流 + 钉钉机器人 HTTP 回调 | 无需编码 | [在钉钉上增加一个AI机器人](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-dingtalk.md) |
+| 本地知识库 RAG 应用 | Python + LlamaIndex/Gradio，检索在本地、生成调用千问 API | 需要 Python 环境 | [基于本地知识库构建RAG应用](../../raw/application-user-guide/application-use-cases/build-rag-application-based-on-local-retrieval.md) |
 
-完整清单见 [实践教程](../../raw/application-user-guide/application-use-cases.md)。
+完整教程列表见[实践教程](../../raw/application-user-guide/application-use-cases.md)。
 
-## 通用前置步骤
+## 通用流程与关键凭证
 
-所有渠道类方案的前两步一致：
+所有渠道集成方案共享同一套前置步骤：
 
-1. **创建并发布百炼应用**：填写应用名称，选择模型（默认智能模式 `AUTO`，或指定 `千问-Plus` 等），可在提示词中设定角色，例如：
+1. **创建百炼智能体应用**：设置应用名称、选择模型、编写角色 Prompt（如"你叫小助，可以帮助用户解答产品选购、使用等方面的问题"），测试后**发布**。
+2. **获取凭证**：
+   - **应用 ID**：在"我的应用"页面应用卡片上复制。
+   - **API Key**：在 API Key 页面创建，完整密钥仅在创建时显示一次，需立即保存。
+3. **创建 AppFlow 连接流/AI 助手**：填入 API Key 建立连接凭证，在执行动作中填入应用 ID，发布后获取 WebhookUrl（网站场景为悬浮挂件部署脚本）。
+4. **配置目标渠道回调**并测试。
+5. **关联知识库**实现私域问答（RAG）。
 
-   ```text
-   你叫小助，可以帮助用户解答产品选购、使用等方面的问题。
-   ```
+各渠道额外需要的凭证：
 
-   在右侧对话框验证效果后单击**发布**。未发布的应用无法通过 API 调用。
+| 渠道 | 额外凭证/配置 |
+|---|---|
+| 网站 | 业务空间标识（AgentKey），须与智能体、API Key 同属一个业务空间 |
+| 企业微信 | 企业 ID、应用 AgentId、Secret；AppFlow 生成的 Token、EncodingAESKey、IP 白名单 |
+| 微信公众号 | 公众号 AppID，扫码授权须使用**主管理员账号** |
+| 钉钉 | Client ID、Client Secret；需开通 `Card.Streaming.Write` 和 `Card.Instance.Write` 权限 |
 
-2. **获取凭证**：在「我的应用」卡片复制**应用 ID**；在 API Key 页面创建并保存 **API Key**（完整密钥仅在创建时显示一次）。AppFlow 侧还需填写**业务空间标识（AgentKey）**，即百炼业务空间 ID。
+## 模型选择与关键参数
 
-> **注意**：各教程使用的应用版本不一致。[在网站上增加一个AI助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-website-in-10-minutes.md) 已迁移到新版智能体（Agent 2.0），知识库需先创建**知识检索服务**并发布，再在应用的「知识库 → 检索策略」中关联；而企业微信、微信公众号、钉钉三篇仍指向**旧版智能体创建入口**（`bailian-legacy.console.aliyun.com`），直接在应用中打开知识库开关并添加知识库。按新版控制台操作时不要照搬旧版截图路径。
+### 模型选择
 
-## 关键参数
+- **新版智能体（Agent 2.0）**：默认**智能模式（`AUTO`）**，由平台自动平衡成本与效果；也可指定具体模型（如千问-Plus）。
+- **旧版智能体教程**：统一推荐**千问-Plus**（效果、速度、成本均衡）。
+- **本地 RAG 应用**：可选 qwen-max（性能优先）、qwen-plus（均衡）、qwen3.5-flash（速度与价格优先）。
 
-### 渠道侧凭证
+> **注意**：各教程创建入口不一致——网站教程默认创建新版智能体（Agent 2.0），而企业微信、微信公众号、钉钉教程仍指向"创建旧版智能体"入口。新旧版本的知识库关联方式不同（见下文），实施时请以所用控制台版本的实际界面为准。
 
-| 渠道 | 必填参数 | 获取位置 |
-| --- | --- | --- |
-| 网站 | 悬浮挂件部署脚本（匿名登录方式） | AppFlow AI 助手 → Web 页面集成 → 登录配置 |
-| 企业微信 | 企业 ID、应用 AgentId、Secret；回填 Token、EncodingAESKey、WebhookUrl、IP 白名单 | 企业微信管理后台 + AppFlow 凭证/连接流 |
-| 微信公众号 | AppID（扫码授权，须用主管理员账号）、百炼 API Key、应用 ID | 公众号后台「设置与开发 → 开发接口管理」 |
-| 钉钉 | Client ID、Client Secret、WebhookUrl、卡片模板类型 | 钉钉开放平台「凭证与基础信息」 |
+### 可调参数（以本地 RAG 应用为例）
 
-### 模型与 RAG 参数（本地 RAG 示例可调）
-
-- **模型选择**：qwen-max（效果优先）、qwen-plus（均衡）、flash 系列（速度与成本优先）。
-- **温度**：控制生成随机性。
-- **最大回复长度**：限制输出 token 数。
+**模型参数**：
+- **温度**：控制生成随机性，越高越随机。
+- **最大回复长度**：控制生成的最大 token 数。
 - **携带上下文轮数**：设为 1 表示不参考历史对话。
-- **召回片段数**：越大参考信息越多，噪声也越多。
-- **相似度阈值**：剔除低于阈值的召回片段，0 表示不剔除。
 
-云端应用侧对应可配置项包括文件处理方式（全文引用 / 切片检索 / 自定义处理）、知识调用方式（如「必定调用」）、单文档相似度阈值与权重。
+**RAG 参数**：
+- **召回片段数**：越大参考信息越多，但噪声也可能增加。
+- **相似度阈值**：剔除低于阈值的召回片段；设为 0 表示不剔除。
 
-> **注意**：本地 RAG 文档中的模型名写作 `qwen3.5-flash`，与百炼在售模型命名不一致，实际取值请以控制台模型列表为准。
+其他优化手段：定制文档切分策略（非结构化数据默认使用 LlamaIndex 切分）、更换嵌入模型（默认百炼 embedding API，可切换本地 GTE 模型）、修改 `chat.py` 中的 `prompt_template`。
 
-## 使用方式要点
+## 知识库配置（RAG）
 
-- **网站**：可用官方 `index.html` 模板本地预览，或用函数计算 FC 一键部署带临时域名的示例站点；把悬浮挂件脚本粘贴到 HTML 注释指定位置即可，脚本支持图标拖拽开关。
-- **企业微信**：AppFlow 生成的 WebhookUrl 填入「设置 API 接收」的 URL，Token/EncodingAESKey 一并回填，并把 AppFlow 给出的 IP 加入「企业可信 IP」。
-- **微信公众号**：已认证号走客服消息接口；未认证号只能用被动回复，响应必须在 **5 秒**内返回，因此两套 AppFlow 模板不可混用。
-- **钉钉**：需开通 `Card.Streaming.Write` 与 `Card.Instance.Write` 权限；机器人**消息接收模式必须选 HTTP**，Stream 模式无法返回消息；应用需创建版本并发布后其他成员才可见。进阶用法包括接入 SLS 记录对话日志、导入 AI 卡片模板展示引用文档来源、在卡片中渲染 DeepSeek 思考过程（`{{Node2.reasoning}}` / `{{Node2.text}}`）。
-- **本地 RAG**：Python 3.9–3.12，`pip install -r requirements.txt` 后 `uvicorn main:app --port 7866`；支持临时文件上传（刷新即失效）与持久化知识库两种方式，同时存在时优先使用临时文件；可通过 Gradio 自动生成的 API 文档集成到业务系统。
+**新版智能体（Agent 2.0）路径**：
+1. 知识管理 → 创建知识库（类型选**文档搜索**，场景选**基础文档问答**），上传文件，等待解析（约 1~6 分钟）。
+2. 知识服务 → 知识检索 → 创建检索服务，绑定知识库并**发布**。
+3. 应用配置页 → 知识库 → 检索策略 → 关联已发布的检索服务，测试后重新发布应用。
 
-## 限制与注意事项
+**旧版智能体路径**：数据连接上传文件 → 创建标准版知识库 → 应用配置中打开知识库开关、添加知识库，调用方式选**必定调用**，可配置相似度阈值与权重，测试后发布。
 
-- **计费**：AppFlow 的 AI 助手功能本身不收费，但模型调用、知识库实例运行、函数计算部署均按各自产品规则计费。
+> **注意**：关于费用，网站教程明确指出 AppFlow AI 助手功能本身免费，但模型调用、知识库实例运行、函数计算 FC 部署均可能产生费用，新用户免费额度不能覆盖全部资源；而企业微信/钉钉/公众号教程声称"新用户免费额度可以完全覆盖本教程所需资源消耗"甚至"整个过程仅需 0 元"。后者表述较早，可能未计入知识库实例等收费项，实际费用请以各云产品计费规则为准。
 
-  > **注意**：企业微信、微信公众号、钉钉三篇仍写有「新用户免费额度可完全覆盖本教程消耗」「整个过程仅需 0 元」，而网站教程已明确修正为「不能据此认定全部资源免费」。评估成本时以后者及实际计费规则为准。
+## 各渠道的限制与注意事项
 
-- **知识库文件限制**：云端支持 pdf/doc/docx/txt/md/ppt/pptx/图片/xls/xlsx 等，单文档 ≤100 MB 或 1000 页，单图片 ≤20 MB，单次最多 200 个文件；解析通常耗时 1–6 分钟。本地 RAG 非结构化数据仅支持 pdf、docx，结构化数据支持 xlsx、csv，受 Embedding API 限流影响不建议传入超过 100 MB 的文件。
-- **企业微信域名主体校验**：若提示「域名主体校验未通过」，需使用与企业备案主体一致的自有域名——已在阿里云备案的可添加二级域名并 CNAME 到 AppFlow 记录值；否则通过计算巢 Nginx 代理或自有 Nginx/ECS 转发，并同步更新可信 IP。
-- **可信 IP 冲突**：同一 IP 被多个企业微信企业使用会被判定为第三方服务商，导致通讯录/身份校验接口不可用，需用独占 ECS 或托管实例转发。
-- **公众号自定义菜单**：开启服务器配置后原有自定义菜单会失效；未认证号无法二者兼得，已认证号需通过 `menu/create` 接口重建菜单。
+### 网站
+- 出现 `request error`：依次检查 API Key 状态、智能体与 API Key 是否同一业务空间（AgentKey）、应用 ID 是否正确。
+- 出现 `Failed to stream content`：通常是前端请求地址未替换为实际后端地址，或悬浮挂件脚本非来自自己的 Web 集成页面。用浏览器 F12 检查网络请求排查。
 
-## 常见故障排查
+### 企业微信
+- **域名主体校验**：API 接收消息的 URL 域名备案主体须与企业主体相同或关联。可通过 AppFlow 域名管理绑定已备案二级域名（CNAME 解析），或使用计算巢/自有 Nginx 代理转发。
+- **可信 IP**：一个 IP 只能用于一个企业，否则被判定为第三方服务商导致接口不可用；需通过 ECS 或托管实例做请求转发。
 
-| 现象 | 排查方向 |
-| --- | --- |
-| 网站对话 `request error` | API Key 是否有效；智能体与 API Key 是否在同一业务空间（AgentKey）；应用 ID 是否正确 |
-| `Failed to stream content` | 前端请求地址仍是示例默认值（如 `/chat`）；挂件脚本是否来自自己的 Web 集成页面；用 F12 查看实际请求 |
-| 公众号无回复 | 查看 AppFlow 运行日志详情；应用 ID 含空格或填错；认证状态与所选模板不匹配；凭证配置错误。注意「运行一次」不含输入内容，报错属正常 |
-| 钉钉无回复 | 消息接收模式误选 Stream；卡片权限未开通；应用版本未发布 |
+### 微信公众号
+- **未认证订阅号**只能用被动回复，响应时限 **5 秒**，超时无法回复；已认证公众号可用客服消息接口，无此限制。两类公众号对应不同的 AppFlow 模板，选错会导致无回复。
+- 开启服务器配置后自定义菜单会失效；已认证账号可通过 `menu/create` 接口重建菜单。
+- 无回复时查看 AppFlow 运行日志，常见原因：应用 ID 配置错误（含前后空格）、认证状态与模板不匹配、凭证错误。
 
-上线前建议组织业务人员参与人工评测，效果不达预期时依次尝试优化提示词、补充私有知识、调整文档切分策略与嵌入模型。
+### 钉钉
+- 创建应用需要组织的**开发者权限**。
+- 机器人消息接收模式必须选 **HTTP 模式**，AppFlow 不支持 Stream 模式。
+- 供组织内他人使用需发布应用版本并设置可见范围。
+- 进阶：可在 AppFlow 中添加 SLS 日志节点记录对话日志；通过 AI 卡片模板展示引用文档来源或 DeepSeek 深度思考过程。
+
+### 本地 RAG 应用
+- Python 版本要求 **3.9 ~ 3.12**；启动命令 `uvicorn main:app --port 7866`。
+- 临时文件支持 pdf/docx/txt/xlsx/csv，页面刷新后丢失；长期知识库的非结构化数据仅支持 pdf/docx，结构化数据支持 xlsx/csv。同时传入时优先参考临时文件。
+- 受 embedding API 限流影响，不建议传入超过 **100 MB** 的文件。
+- Windows 报 `DLL load failed while importing _cext` 时执行 `pip install msvc-runtime`。
+- 可通过 Gradio 自动生成的 API 文档以 API 方式集成到业务系统。
+
+## 上线前建议
+
+- 组织业务人员参与人工评测，确认回答效果符合预期后再上线。
+- 效果不佳时的改进方向：优化提示词、补充私有知识、调整文档切分策略、更换嵌入模型或调整召回参数。
 
 ## 来源文档
 
 - [在网站上增加一个AI助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-website-in-10-minutes.md) · [官网](https://help.aliyun.com/zh/model-studio/add-an-ai-assistant-to-your-website-in-10-minutes)
-- [实践教程](../../raw/application-user-guide/application-use-cases.md) · [官网](https://help.aliyun.com/zh/model-studio/application-use-cases)
 - [在企业微信中集成一个 AI 助手](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-work-wechat.md) · [官网](https://help.aliyun.com/zh/model-studio/add-an-ai-assistant-to-your-work-wechat)
+- [实践教程](../../raw/application-user-guide/application-use-cases.md) · [官网](https://help.aliyun.com/zh/model-studio/application-use-cases)
 - [10分钟让微信公众号成为智能客服](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-wechat-in-10-minutes.md) · [官网](https://help.aliyun.com/zh/model-studio/add-an-ai-assistant-to-your-wechat-in-10-minutes)
 - [在钉钉上增加一个AI机器人](../../raw/application-user-guide/application-use-cases/add-an-ai-assistant-to-your-dingtalk.md) · [官网](https://help.aliyun.com/zh/model-studio/add-an-ai-assistant-to-your-dingtalk)
 - [基于本地知识库构建RAG应用](../../raw/application-user-guide/application-use-cases/build-rag-application-based-on-local-retrieval.md) · [官网](https://help.aliyun.com/zh/model-studio/build-rag-application-based-on-local-retrieval)
-
 
 

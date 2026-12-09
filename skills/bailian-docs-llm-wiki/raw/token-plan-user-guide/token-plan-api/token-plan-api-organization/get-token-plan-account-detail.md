@@ -138,8 +138,6 @@ HTTP 状态码。
 
 ## 请求示例
 
-本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。
-
 <a id="fig-code-group"></a>
 
 <a id="fig-code-group-curl-tab"></a>
@@ -230,7 +228,7 @@ public class GetTokenPlanAccountDetail {
   "Data": {
     "AccountId": "acc_123456789",
     "AccountType": "ALIYUN",
-    "IsDeleted": true,
+    "IsDeleted": false,
     "Name": "test_name",
     "AliyunUid": "1122334455",
     "Email": "test@email.com",
@@ -238,9 +236,9 @@ public class GetTokenPlanAccountDetail {
     "OrgMemberships": [
       {
         "OrgId": "org_123456789",
-        "MemberStatus": "ENABLE",
+        "MemberStatus": "ACTIVE",
         "RoleId": "SYSTEM_ROLE_ORG_OWNER",
-        "RoleCode": "ORG_MEMBER",
+        "RoleCode": "ORG_OWNER",
         "Workspaces": [
           {
             "WorkspaceId": "ws_123456789",

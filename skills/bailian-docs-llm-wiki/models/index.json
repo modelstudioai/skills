@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-06",
-  "totalFamilies": 132,
-  "totalModels": 355,
+  "updatedAt": "2026-12-09",
+  "totalFamilies": 133,
+  "totalModels": 350,
   "profileCoverage": {
-    "full": 190,
-    "partial": 3,
-    "structured-only": 162,
+    "full": 136,
+    "partial": 0,
+    "structured-only": 214,
     "none": 0
   },
   "capabilityDistribution": {
     "TG": 36,
+    "VG": 18,
     "IG": 18,
-    "VG": 17,
     "ASR": 12,
     "Reasoning": 9,
     "TTS": 9,
@@ -21,15 +21,16 @@
     "Realtime-Omni": 4,
     "Realtime-Chatting": 3,
     "ME": 2,
-    "TR": 2,
     "Realtime-Audio-Translate": 2,
     "World-Model": 1,
     "Realtime-Text-to-Speech": 1,
+    "AU": 1,
+    "TR": 1,
     "3D-generation": 1
   },
   "providerDistribution": {
-    "qwen": 66,
-    "qwen-domain-model": 26,
+    "qwen": 67,
+    "qwen-domain-model": 25,
     "wan": 13,
     "mini-max": 4,
     "zhipu-ai": 4,
@@ -40,6 +41,7 @@
     "happyhorse": 2,
     "antdigital": 1,
     "happyoyster": 1,
+    "happywan": 1,
     "kling": 1,
     "stepfun": 1,
     "tripo": 1,
@@ -381,6 +383,22 @@
       "itemCount": 1,
       "items": [
         "happyoyster-1.0-adventure"
+      ]
+    },
+    {
+      "slug": "happywan",
+      "name": "HappyWan",
+      "primaryCapability": "VG",
+      "capabilities": [
+        "VG"
+      ],
+      "providers": [
+        "happywan"
+      ],
+      "itemCount": 2,
+      "items": [
+        "happywan",
+        "happywan-prime"
       ]
     },
     {
@@ -782,6 +800,22 @@
       ]
     },
     {
+      "slug": "qwen-audio-3.1-understanding",
+      "name": "Qwen-Audio-3.1-Understanding",
+      "primaryCapability": "AU",
+      "capabilities": [
+        "AU"
+      ],
+      "providers": [
+        "qwen"
+      ],
+      "itemCount": 1,
+      "items": [
+        "qwen-audio-3.1-understanding"
+      ],
+      "maxContextWindow": 64000
+    },
+    {
       "slug": "qwen-audio-asr-flash-filetrans",
       "name": "Qwen-Audio-ASR-Flash-Filetrans",
       "primaryCapability": "ASR",
@@ -827,29 +861,6 @@
         "qwen-doc-turbo"
       ],
       "maxContextWindow": 262144
-    },
-    {
-      "slug": "qwen-embedding",
-      "name": "Qwen-Embedding",
-      "primaryCapability": "TR",
-      "capabilities": [
-        "TR"
-      ],
-      "providers": [
-        "qwen-domain-model"
-      ],
-      "itemCount": 8,
-      "items": [
-        "qwen3.7-text-embedding",
-        "qwen3.7-text-embedding-flash",
-        "text-embedding-async-v1",
-        "text-embedding-async-v2",
-        "text-embedding-v1",
-        "text-embedding-v2",
-        "text-embedding-v3",
-        "text-embedding-v4"
-      ],
-      "maxContextWindow": 131072
     },
     {
       "slug": "qwen-flash-character",

@@ -70,7 +70,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
 
-**deepseek-v4.1-flash**
+**deepseek-v4.1-flash-1017**
 
 文本生成
 
@@ -78,11 +78,11 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/deepseek-v4.1-flash)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/deepseek-v4.1-flash-1017)[
 
 ![](https://img.alicdn.com/imgextra/i4/O1CN01KzHLBW1LISVEUaotl_!!6000000001276-2-tps-56-56.png)
 
-**kimi/kimi-k3**
+**kimi/kimi-k3.1-pro**
 
 文本生成
 
@@ -90,11 +90,11 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/kimi%2Fkimi-k3)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/kimi%2Fkimi-k3.1-pro)[
 
 ![](https://img.alicdn.com/imgextra/i4/O1CN01KzHLBW1LISVEUaotl_!!6000000001276-2-tps-56-56.png)
 
-**kimi-k3**
+**kimi-k3.1-pro**
 
 文本生成
 
@@ -102,11 +102,11 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/kimi-k3)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/kimi-k3.1-pro)[
 
 ![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
 
-**glm-5.3**
+**glm-5.4**
 
 文本生成
 
@@ -114,11 +114,11 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/glm-5.3)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/glm-5.4)[
 
 ![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
 
-**ZHIPU/GLM-5.3**
+**ZHIPU/GLM-5.4**
 
 文本生成
 
@@ -126,7 +126,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/ZHIPU%2FGLM-5.3)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/ZHIPU%2FGLM-5.4)[
 
 ![](https://img.alicdn.com/imgextra/i1/O1CN01EFGi131NqT95FPDqc_!!6000000001621-2-tps-56-56.png)
 
@@ -162,7 +162,43 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/xiaomi%2Fmimo-v2.6-pro-ultraspeed)
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/xiaomi%2Fmimo-v2.6-pro-ultraspeed)[
+
+![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
+
+**stepfun/step-5**
+
+文本生成
+
+
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/stepfun%2Fstep-5)[
+
+![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
+
+**antdigital/Ling-3.1-flash**
+
+文本生成
+
+
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/antdigital%2FLing-3.1-flash)[
+
+![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
+
+**Xing/Xing4.1-Preview**
+
+文本生成
+
+
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/Xing%2FXing4.1-Preview)
 
 [查看更多](../model-experience/text-generation-model.md)
 
@@ -214,7 +250,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ![](https://img.alicdn.com/imgextra/i4/O1CN01KzHLBW1LISVEUaotl_!!6000000001276-2-tps-56-56.png)
 
-**kimi/kimi-k3**
+**kimi/kimi-k3.1-pro**
 
 视觉理解
 
@@ -222,7 +258,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/kimi%2Fkimi-k3)
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/kimi%2Fkimi-k3.1-pro)
 
 [查看更多](../model-experience/text-generation-model.md)
 
@@ -290,21 +326,9 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/wan2.7-image-pro)[
 
-![](https://img.alicdn.com/imgextra/i1/O1CN01K9R3vH1WLAdM94elo_!!6000000002771-2-tps-84-84.png)
+![](https://img.alicdn.com/imgextra/i4/O1CN01y6Kujw1GMVzU0af90_!!6000000000608-55-tps-40-40.svg)
 
-**happyhorse-1.1-t2v**
-
-视频生成
-
-
-
-
-
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happyhorse-1.1-t2v)[
-
-![](https://img.alicdn.com/imgextra/i1/O1CN01K9R3vH1WLAdM94elo_!!6000000002771-2-tps-84-84.png)
-
-**happyhorse-1.1-i2v**
+**happywan**
 
 视频生成
 
@@ -312,35 +336,11 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happyhorse-1.1-i2v)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happywan)[
 
-![](https://img.alicdn.com/imgextra/i1/O1CN01K9R3vH1WLAdM94elo_!!6000000002771-2-tps-84-84.png)
+![](https://img.alicdn.com/imgextra/i4/O1CN01y6Kujw1GMVzU0af90_!!6000000000608-55-tps-40-40.svg)
 
-**happyhorse-1.1-r2v**
-
-视频生成
-
-
-
-
-
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happyhorse-1.1-r2v)[
-
-![](https://img.alicdn.com/imgextra/i1/O1CN01K9R3vH1WLAdM94elo_!!6000000002771-2-tps-84-84.png)
-
-**happyhorse-1.0-video-edit**
-
-视频编辑
-
-
-
-
-
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happyhorse-1.0-video-edit)[
-
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
-
-**wan3.0-video**
+**happywan-prime**
 
 视频生成
 
@@ -348,7 +348,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/wan3.0-video)
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happywan-prime)
 
 [查看更多](../model-experience/image-and-video-generation/image-model.md)
 
@@ -533,6 +533,30 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-tts-flash)
 
 [查看更多](../model-experience/speech-and-audio/speech-synthesis/tts-model.md)
+
+<a id="音频理解"></a>
+
+<a id="audio-understanding-h3"></a>
+
+### 音频理解
+
+通过提示词分析语音、环境声和音乐内容。
+
+[
+
+![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+
+**qwen-audio-3.1-understanding**
+
+音频转写、描述与问答
+
+
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-understanding?serviceSite=asia-pacific-china)
+
+[查看更多](../model-experience/speech-and-audio/audio-understanding.md)
 
 <a id="音频打标"></a>
 

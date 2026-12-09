@@ -4,6 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/video-generation-api
 
 # 视频生成
 
+-   [HappyWan](video-generation-api/happywan-api-reference.md)
 -   [HappyHorse](video-generation-api/happyhorse-api-reference.md)
 -   [万相](video-generation-api/wan-api-reference.md)
 -   [人像驱动](video-generation-api/portrait-animation-api-reference.md)

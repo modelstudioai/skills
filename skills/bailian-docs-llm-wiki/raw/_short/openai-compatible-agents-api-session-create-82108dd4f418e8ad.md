@@ -56,7 +56,7 @@ reasoning
 
 `summary`string / null可选
 
-推理摘要类型，`auto`、`concise`、`detailed`、`none`；未指定时返回 `auto`。字符串 `none` 与 JSON `null` 不同
+推理摘要类型，`auto`、`concise`、`detailed` 或 `null`；`null` 关闭摘要。旧值 `"none"` 仍可传入，按 `null` 存储；未指定时返回 `null`，不回填 `auto`
 
 <a id="accordion-text"></a>
 
@@ -64,7 +64,7 @@ text
 
 `format`object / null可选
 
-文本格式配置，只接受 `type: text`，未知字段拒绝，缺失或 `null` 为 `{"type":"text"}`
+文本格式配置，`type` 为 `text` 或 `json_schema`；`json_schema` 时需提供 `schema`（JSON Schema 对象），最终输出遵循该 schema，工具调用不受影响。缺失或 `null` 为 `{"type":"text"}`
 
 `verbosity`string / null可选
 
@@ -162,6 +162,14 @@ web\_search
 
 工具类型，固定为 `web_search`
 
+<a id="accordion-automations"></a>
+
+automations
+
+`type`string必填
+
+工具类型，固定为 `automations`
+
 `multi_agent`object / null可选
 
 多 Agent 配置，缺失或 `null` 为禁用；对象存在时 `enabled` 可省略，默认 `false`，显式 `null` 拒绝
@@ -209,6 +217,14 @@ web\_search
 `vault_ids`array<string> / null可选
 
 挂载的 Vault，最多 10 个，缺失或 `null` 为 `[]`
+
+`prompt_cache_options`object / null可选
+
+提示词缓存配置。缺失或 `null` 表示不设置；`{}` 按 `5m` 处理。只支持 `ttl`，传入其他字段返回 `400 unknown_parameter`。需要在消息内容块中设置 `prompt_cache_breakpoint` 配合使用，详见[显式缓存（Qwen4）](../model-user-guide/model-experience/text-generation-model/explicit-cache-qwen4.md)。
+
+`ttl`string可选
+
+缓存时长，`5m` 或 `1h`，缺失为 `5m`；其他值返回 `400 invalid_value`
 
 <a id="请求示例"></a>
 
@@ -295,7 +311,7 @@ print(session.id, session.status)
 
 `input` 为数组时，每项是一条 user 消息。`message` 和 `content` 的未知字段会被拒绝。
 
-未知顶层字段会被拒绝。请求体上限 16 MiB；删除 `instructions` 后的 `agent` + `metadata` + `environment` 紧凑 JSON 上限 1,310,720 字节。
+未知顶层字段会被拒绝。`spend_control` 当前不支持配置，传入返回 `400`（`unknown_parameter`）。请求体上限 16 MiB；删除 `instructions` 后的 `agent` + `metadata` + `environment` 紧凑 JSON 上限 1,310,720 字节。
 
 <a id="响应字段"></a>
 
@@ -308,6 +324,14 @@ print(session.id, session.status)
 `id`string
 
 Session ID，继续对话时复用
+
+`prompt_cache_options`object
+
+提示词缓存配置；未设置时省略
+
+`ttl`string
+
+缓存时长，`5m` 或 `1h`
 
 `object`string
 
@@ -484,18 +508,6 @@ Token 用量。
 `total_tokens`integer
 
 总 Token 数
-
-`spend_control`object
-
-费用控制，仅历史记录带值时返回；创建和更新接口不接受写入。
-
-`limit`integer
-
-额度上限，单位为美分
-
-`consumed`integer / null
-
-已消耗额度，单位为美分
 
 <a id="响应示例"></a>
 

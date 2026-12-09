@@ -18,6 +18,40 @@ source_url: https://help.aliyun.com/zh/model-studio/newly-released-models
 
 ## 2026 年
 
+<a id="understanding-cn-beijing-2026-12-08"></a>
+
+### 2026-12-08
+
+#### qwen-audio-3.1-understanding
+
+音频理解
+
+Qwen-Audio-3.1-Understanding 是集语音识别、分角色转写和通用音频理解于一体的音频语言模型，支持多人录音的分角色转写，以及语音、环境声和音乐的内容理解。
+
+[模型详情](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-understanding?serviceSite=asia-pacific-china)
+
+<a id="region-0-2026-12-07-happywan"></a>
+
+### 2026-12-07
+
+#### happywan
+
+视频生成
+
+HappyWan 一体化参考生视频模型标准版，支持文生视频、图生视频（首帧、尾帧、首尾帧）、参考生视频与视频延长，输出分辨率 480P、720P、1080P，最长可生成 45 秒视频。
+
+[调用文档](../../model-api-reference/video-generation-api/happywan-api-reference/happywan-video-generation-api-reference.md)
+
+* * *
+
+#### happywan-prime
+
+视频生成
+
+happywan-prime 是 happywan 的优速版，任务完成速度更快，能力与标准版对齐。
+
+[调用文档](../../model-api-reference/video-generation-api/happywan-api-reference/happywan-video-generation-api-reference.md)
+
 <a id="region-0-2026-12-05-kling-image-4"></a>
 
 ### 2026-12-05
@@ -63,6 +97,18 @@ MiniMax M4 是 MiniMax 的原生多模态旗舰模型，总参数 2.74 万亿、
 Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。
 
 [模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)
+
+<a id="region-0-2026-12-04-glm-5-4"></a>
+
+### 2026-12-04
+
+#### glm-5.4
+
+文本生成、深度思考、视觉理解
+
+GLM-5.4 是智谱新一代旗舰大语言模型，首次采用 Loop Transformer 循环计算架构，以约 750B 参数实现 2–3T 级智能水平。主线补齐视觉理解，支持文本、图像输入，文本输出，开启“泛 Coding”时代，编程能力延伸至视频制作、游戏开发与 3D 建模等场景。支持 1M 上下文与 128K 输出，胜任长程复杂任务。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/glm-5-4.md)
 
 <a id="region-0-2026-12-03-viduq4-preview"></a>
 
@@ -117,6 +163,18 @@ Vidu 推出的图像生成模型，支持文生图、参考生图和图片编辑
 Vidu 推出的图像生成模型，支持文生图、参考生图和图片编辑，可自定义输出尺寸，一次生成多张图片，支持多种输出格式与透明背景。按输入和输出Token积分计费。
 
 [vidu/vidu-i2.5-solis\_reference2image](../../_short/vidu-i2-5-solis-reference2image-39e09043e76a3b0b.md)
+
+<a id="region-0-2026-12-01-step-5"></a>
+
+### 2026-12-01
+
+#### stepfun/step-5
+
+文本生成、深度思考、视觉理解
+
+Step 5 是 StepFun 面向真实任务的新一代旗舰基模，重点覆盖编程与专业知识工作。模型原生支持文本、图片和视频输入，提供 1M tokens 上下文窗口，适合需要处理大量信息、调用工具，并持续推进到交付结果的任务。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/step-5.md)
 
 <a id="decision-model-release-0-2026-11-18"></a>
 
@@ -220,9 +278,9 @@ Qwen4-Max-Preview 是通义千问新一代旗舰多模态模型，融合文本�
 
 该模型已于 2026 年 11 月 25 日下线，原模型 ID 的请求自动路由至 [Qwen4-Max](../../model-user-guide/get-started-with-models/qwen4-max.md)，按 qwen4-max 标准价格计费，预览期的限时折扣不再适用。
 
-<a id="region-0-2026-11-05"></a>
+<a id="region-0-2026-11-04"></a>
 
-### 2026-11-05
+### 2026-11-04
 
 #### kimi-k3.1-pro
 
@@ -4428,6 +4486,156 @@ Paraformer语音识别提供的文件转写API，能够对常见的音频或音�
 
 ## 2026 年
 
+<a id="understanding-ap-southeast-1-2026-12-08"></a>
+
+### 2026-12-08
+
+#### qwen-audio-3.1-understanding
+
+音频理解
+
+Qwen-Audio-3.1-Understanding 是集语音识别、分角色转写和通用音频理解于一体的音频语言模型，支持多人录音的分角色转写，以及语音、环境声和音乐的内容理解。
+
+[模型详情](https://bailian.console.aliyun.com/ap-southeast-1/model/market/detail/qwen-audio-3.1-understanding?serviceSite=international)
+
+<a id="region-1-2026-12-08-sg-global"></a>
+
+### 2026-12-08
+
+#### deepseek-v4-pro-0813
+
+服务部署范围：全球文本生成、深度思考
+
+MoE 大模型，总参1.6T、激活 49B，原生支持百万级超长上下文。依托海量高质量训练数据，具备顶尖数学逻辑、复杂推理、专业代码与长文本深度解析能力，适配高阶科研、复杂办公、深度智能代理等高难度场景。
+
+[deepseek-v4-pro-0813](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/deepseek-v4-pro.md)
+
+* * *
+
+#### kimi-k3.1-pro
+
+服务部署范围：全球深度思考、视觉理解、文本生成
+
+Kimi-K3.1-Pro 是月之暗面 K3.1 系列的 3T 级开放权重模型，为 Kimi K3 的大规模后训练版本。支持 100 万 Token 上下文窗口，支持文本和图片输入、文本输出，原生具备视觉理解能力。在代码、3D 创作、金融研究和长程智能体任务上进行了优化：Terminal-Bench 4.0 得分为 65.7%，OfficeQA Pro v2 得分为 64.4%，声明级幻觉率较 K3 从 23.4% 降至 8.3%。
+
+[kimi-k3.1-pro](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md)
+
+* * *
+
+#### qwen3.7-text-embedding
+
+服务部署范围：全球文本向量
+
+是通义实验室基于Qwen3.7训练的多语言文本统一向量模型，相较text-embedding-v4版本在文本检索、聚类、分类性能大幅提升；在MTEB多语言、中英、Code检索等评测任务上效果提升20%；支持256~2560维用户自定义向量维度。
+
+[qwen3.7-text-embedding](../../_short/qwen3-7-text-embedding-478295fca1ec4866.md)
+
+<a id="region-1-2026-12-08-qwen-global"></a>
+
+### 2026-12-08
+
+#### qwen3.7-plus
+
+服务部署范围：全球文本生成、深度思考、视觉理解
+
+Qwen3.7系列中高性价比Plus模型，在强大文本能力的基础上全面升级了视觉-语言能力，同时保持了在编码、工具使用和生产力工作流方面的完整智能体能力。其核心特色为多模态交互混合智能体能力，能够感知真实世界场景、读取屏幕并操作 GUI、基于视觉参考生成代码、端到端导航移动应用。
+
+[qwen3.7-plus](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen3-7-plus.md)
+
+* * *
+
+#### qwen3.8-flash
+
+服务部署范围：全球文本生成、深度思考、视觉理解
+
+Qwen3.8-Flash 是通义千问多模态大模型，兼具强大的理解与生成能力和出色的响应速度。模型原生支持百万级上下文窗口，能够一次性处理超长文档、代码仓库和复杂对话。
+
+[qwen3.8-flash](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen3-8-flash.md)
+
+* * *
+
+#### qwen-image-3.0-pro
+
+服务部署范围：全球图片生成
+
+内容丰实：支持最大 4.5k token 输入，支持图中图密集信息排版，让报纸、分镜、菜单、试卷等复杂版面一次生成。细节真实：支持 10px 小字精准渲染，微表情、毛孔、发丝等细节生动还原，逼近真实摄影的质感。
+
+[qwen-image-3.0-pro](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-3-0-pro.md)
+
+<a id="region-1-2026-12-07-happywan"></a>
+
+### 2026-12-07
+
+#### happywan
+
+服务部署范围：国际视频生成
+
+HappyWan 一体化参考生视频模型标准版，支持文生视频、图生视频（首帧、尾帧、首尾帧）、参考生视频与视频延长，输出分辨率 480P、720P、1080P，最长可生成 45 秒视频。
+
+[调用文档](../../model-api-reference/video-generation-api/happywan-api-reference/happywan-video-generation-api-reference.md)
+
+* * *
+
+#### happywan-prime
+
+服务部署范围：国际视频生成
+
+happywan-prime 是 happywan 的优速版，任务完成速度更快，能力与标准版对齐。
+
+[调用文档](../../model-api-reference/video-generation-api/happywan-api-reference/happywan-video-generation-api-reference.md)
+
+<a id="region-1-2026-12-07-omni-flash"></a>
+
+### 2026-12-07
+
+#### qwen3.8-omni-flash
+
+服务部署范围：全球全模态
+
+Qwen3.8-Omni-Flash 支持文本、图片、音频和视频输入及文本输出，支持思考与非思考模式、Function Calling、联网搜索和上下文缓存，适用于音视频理解、多模态分析和智能体应用。
+
+[qwen3.8-omni-flash](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-omni/qwen3-8-omni-flash.md)
+
+* * *
+
+#### qwen4-max
+
+服务部署范围：全球
+
+Qwen4-Max 是通义千问新一代旗舰多模态模型，采用混合专家（MoE）架构，融合文本生成、图片与视频理解及深度思考能力，适用于编程开发、办公、前端设计与复杂智能体任务。模型支持联网搜索、工具调用和结构化输出，兼容 OpenAI 与 Anthropic API，帮助开发者构建具备多模态理解与任务执行能力的智能应用。
+
+[qwen4-max](../../model-user-guide/get-started-with-models/qwen4-max.md)
+
+* * *
+
+#### qwen-image-3.0
+
+服务部署范围：全球图片生成
+
+指令理解清晰：支持最大 4.5k token 输入，复杂图文指令一次生成到位。文字渲染稳定：10px 小字、12 国语言、多种字体原生渲染，信息图和界面直接可用。
+
+[qwen-image-3.0](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-3-0.md)
+
+* * *
+
+#### wan3.0-video-prime
+
+服务部署范围：全球视频生成
+
+Wan3.0-Video-Prime 在新加坡地域新增全球部署模式，能力与国际部署范围一致：能力对齐 Wan3.0-Video，支持四模态全能参考，最长可生成 30 秒视频。
+
+[wan3.0-video-prime](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-video-generation/wan3-0-video-prime.md)
+
+* * *
+
+#### wan3.0-video
+
+服务部署范围：全球视频生成
+
+Wan3.0-Video 在新加坡地域新增全球部署模式，能力与国际部署范围一致：支持文本、图像、视频、音频等多模态输入，统一实现文生视频、图生视频（首帧/首尾帧）和参考生视频等能力，支持 480P、720P 和 1080P 分辨率输出，最长可生成 30 秒视频。
+
+[wan3.0-video](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-video-generation/wan3-0-video.md)
+
 <a id="region-1-2026-12-04-qwen4-35b-a3b"></a>
 
 ### 2026-12-04
@@ -4439,6 +4647,18 @@ Paraformer语音识别提供的文件转写API，能够对常见的音频或音�
 Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。
 
 [模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)
+
+<a id="region-1-2026-12-04-glm-5-4"></a>
+
+### 2026-12-04
+
+#### glm-5.4
+
+服务部署范围：国际文本生成、深度思考、视觉理解
+
+GLM-5.4 是智谱新一代旗舰大语言模型，首次采用 Loop Transformer 循环计算架构，以约 750B 参数实现 2–3T 级智能水平。主线补齐视觉理解，支持文本、图像输入，文本输出，开启“泛 Coding”时代，编程能力延伸至视频制作、游戏开发与 3D 建模等场景。支持 1M 上下文与 128K 输出，胜任长程复杂任务。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/glm-5-4.md)
 
 <a id="decision-model-release-3-2026-11-18"></a>
 
@@ -4484,9 +4704,9 @@ Qwen4-Max 是通义千问新一代旗舰多模态模型，融合文本生成、�
 
 [Qwen4-Max](../../model-user-guide/get-started-with-models/qwen4-max.md)
 
-<a id="region-1-2026-11-05"></a>
+<a id="region-1-2026-11-04"></a>
 
-### 2026-11-05
+### 2026-11-04
 
 #### kimi-k3.1-pro
 
@@ -6664,6 +6884,40 @@ Qwen3系列Turbo模型，实现思考模式和非思考模式的有效融合，�
 
 ## 2026 年
 
+<a id="region-2-2026-12-08-happywan-prime-us"></a>
+
+### 2026-12-08
+
+#### happywan-prime-us
+
+服务部署范围：美国视频生成
+
+新增 happywan-prime-us，服务部署范围为美国。输入与输出价格对齐新加坡地域的 happywan-prime。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-video-generation/happywan-prime-us.md)
+
+<a id="region-2-2026-12-07-happywan"></a>
+
+### 2026-12-07
+
+#### happywan
+
+服务部署范围：全球视频生成
+
+HappyWan 一体化参考生视频模型标准版，支持文生视频、图生视频（首帧、尾帧、首尾帧）、参考生视频与视频延长，输出分辨率 480P、720P、1080P，最长可生成 45 秒视频。
+
+[调用文档](../../model-api-reference/video-generation-api/happywan-api-reference/happywan-video-generation-api-reference.md)
+
+* * *
+
+#### happywan-prime
+
+服务部署范围：全球视频生成
+
+happywan-prime 是 happywan 的优速版，任务完成速度更快，能力与标准版对齐。
+
+[调用文档](../../model-api-reference/video-generation-api/happywan-api-reference/happywan-video-generation-api-reference.md)
+
 <a id="region-2-2026-12-04-qwen4-35b-a3b"></a>
 
 ### 2026-12-04
@@ -6675,6 +6929,18 @@ Qwen3系列Turbo模型，实现思考模式和非思考模式的有效融合，�
 Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。
 
 [模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)
+
+<a id="region-2-2026-12-04-glm-5-4"></a>
+
+### 2026-12-04
+
+#### glm-5.4
+
+服务部署范围：全球文本生成、深度思考、视觉理解
+
+GLM-5.4 是智谱新一代旗舰大语言模型，首次采用 Loop Transformer 循环计算架构，以约 750B 参数实现 2–3T 级智能水平。主线补齐视觉理解，支持文本、图像输入，文本输出，开启“泛 Coding”时代，编程能力延伸至视频制作、游戏开发与 3D 建模等场景。支持 1M 上下文与 128K 输出，胜任长程复杂任务。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/glm-5-4.md)
 
 <a id="decision-model-release-6-2026-11-18"></a>
 
@@ -6710,9 +6976,9 @@ Qwen4-Max 是通义千问新一代旗舰多模态模型，融合文本生成、�
 
 [Qwen4-Max](../../model-user-guide/get-started-with-models/qwen4-max.md)
 
-<a id="region-2-2026-11-05"></a>
+<a id="region-2-2026-11-04"></a>
 
-### 2026-11-05
+### 2026-11-04
 
 #### kimi-k3.1-pro
 
@@ -7860,6 +8126,28 @@ Qwen3系列Plus模型，实现思考模式和非思考模式的有效融合，�
 
 ## 2026 年
 
+<a id="region-3-2026-12-07-happywan"></a>
+
+### 2026-12-07
+
+#### happywan
+
+服务部署范围：全球视频生成
+
+HappyWan 一体化参考生视频模型标准版，支持文生视频、图生视频（首帧、尾帧、首尾帧）、参考生视频与视频延长，输出分辨率 480P、720P、1080P，最长可生成 45 秒视频。
+
+[调用文档](../../model-api-reference/video-generation-api/happywan-api-reference/happywan-video-generation-api-reference.md)
+
+* * *
+
+#### happywan-prime
+
+服务部署范围：全球视频生成
+
+happywan-prime 是 happywan 的优速版，任务完成速度更快，能力与标准版对齐。
+
+[调用文档](../../model-api-reference/video-generation-api/happywan-api-reference/happywan-video-generation-api-reference.md)
+
 <a id="region-3-2026-12-04-qwen4-35b-a3b"></a>
 
 ### 2026-12-04
@@ -7871,6 +8159,18 @@ Qwen3系列Plus模型，实现思考模式和非思考模式的有效融合，�
 Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。
 
 [模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)
+
+<a id="region-3-2026-12-04-glm-5-4"></a>
+
+### 2026-12-04
+
+#### glm-5.4
+
+服务部署范围：全球文本生成、深度思考、视觉理解
+
+GLM-5.4 是智谱新一代旗舰大语言模型，首次采用 Loop Transformer 循环计算架构，以约 750B 参数实现 2–3T 级智能水平。主线补齐视觉理解，支持文本、图像输入，文本输出，开启“泛 Coding”时代，编程能力延伸至视频制作、游戏开发与 3D 建模等场景。支持 1M 上下文与 128K 输出，胜任长程复杂任务。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/glm-5-4.md)
 
 <a id="decision-model-release-8-2026-11-18"></a>
 
@@ -7893,6 +8193,16 @@ Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月
 Qwen4-Max 是通义千问新一代旗舰多模态模型，融合文本生成、图片与视频理解及深度思考能力，适用于编程开发、办公、前端设计与复杂智能体任务。模型支持联网搜索、工具调用和结构化输出，兼容 OpenAI 与 Anthropic API，帮助开发者构建具备多模态理解与任务执行能力的智能应用
 
 [Qwen4-Max](../../model-user-guide/get-started-with-models/qwen4-max.md)
+
+<a id="region-3-2026-11-04"></a>
+
+### 2026-11-04
+
+#### kimi-k3.1-pro
+
+服务部署范围：全球深度思考、视觉理解、文本生成
+
+Kimi-K3.1-Pro 是月之暗面 K3.1 系列的 3T 级开放权重模型，为 Kimi K3 的大规模后训练版本。支持 100 万 Token 上下文窗口，支持文本和图片输入、文本输出，原生具备视觉理解能力。在代码、3D 创作、金融研究和长程智能体任务上进行了优化：Terminal-Bench 4.0 得分为 65.7%，OfficeQA Pro v2 得分为 64.4%，声明级幻觉率较 K3 从 23.4% 降至 8.3%。
 
 <a id="region-3-2026-10-27"></a>
 
@@ -8798,6 +9108,28 @@ Qwen3系列Plus模型，实现思考模式和非思考模式的有效融合，�
 
 ## 2026 年
 
+<a id="region-4-2026-12-07-happywan"></a>
+
+### 2026-12-07
+
+#### happywan
+
+服务部署范围：全球视频生成
+
+HappyWan 一体化参考生视频模型标准版，支持文生视频、图生视频（首帧、尾帧、首尾帧）、参考生视频与视频延长，输出分辨率 480P、720P、1080P，最长可生成 45 秒视频。
+
+[调用文档](../../model-api-reference/video-generation-api/happywan-api-reference/happywan-video-generation-api-reference.md)
+
+* * *
+
+#### happywan-prime
+
+服务部署范围：全球视频生成
+
+happywan-prime 是 happywan 的优速版，任务完成速度更快，能力与标准版对齐。
+
+[调用文档](../../model-api-reference/video-generation-api/happywan-api-reference/happywan-video-generation-api-reference.md)
+
 <a id="region-4-2026-12-04-qwen4-35b-a3b"></a>
 
 ### 2026-12-04
@@ -8809,6 +9141,18 @@ Qwen3系列Plus模型，实现思考模式和非思考模式的有效融合，�
 Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。
 
 [模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)
+
+<a id="region-4-2026-12-04-glm-5-4"></a>
+
+### 2026-12-04
+
+#### glm-5.4
+
+服务部署范围：全球文本生成、深度思考、视觉理解
+
+GLM-5.4 是智谱新一代旗舰大语言模型，首次采用 Loop Transformer 循环计算架构，以约 750B 参数实现 2–3T 级智能水平。主线补齐视觉理解，支持文本、图像输入，文本输出，开启“泛 Coding”时代，编程能力延伸至视频制作、游戏开发与 3D 建模等场景。支持 1M 上下文与 128K 输出，胜任长程复杂任务。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/glm-5-4.md)
 
 <a id="decision-model-release-10-2026-11-18"></a>
 
@@ -8832,9 +9176,9 @@ Qwen4-Max 是通义千问新一代旗舰多模态模型，融合文本生成、�
 
 [Qwen4-Max](../../model-user-guide/get-started-with-models/qwen4-max.md)
 
-<a id="region-4-2026-11-05"></a>
+<a id="region-4-2026-11-04"></a>
 
-### 2026-11-05
+### 2026-11-04
 
 #### kimi-k3.1-pro
 
@@ -9264,6 +9608,28 @@ Qwen3.6原生视觉语言系列Plus模型，展现出与当前顶尖前沿模型
 
 ## 2026 年
 
+<a id="region-5-2026-12-07-happywan"></a>
+
+### 2026-12-07
+
+#### happywan
+
+服务部署范围：全球视频生成
+
+HappyWan 一体化参考生视频模型标准版，支持文生视频、图生视频（首帧、尾帧、首尾帧）、参考生视频与视频延长，输出分辨率 480P、720P、1080P，最长可生成 45 秒视频。
+
+[调用文档](../../model-api-reference/video-generation-api/happywan-api-reference/happywan-video-generation-api-reference.md)
+
+* * *
+
+#### happywan-prime
+
+服务部署范围：全球视频生成
+
+happywan-prime 是 happywan 的优速版，任务完成速度更快，能力与标准版对齐。
+
+[调用文档](../../model-api-reference/video-generation-api/happywan-api-reference/happywan-video-generation-api-reference.md)
+
 <a id="region-5-2026-12-04-qwen4-35b-a3b"></a>
 
 ### 2026-12-04
@@ -9275,6 +9641,18 @@ Qwen3.6原生视觉语言系列Plus模型，展现出与当前顶尖前沿模型
 Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月发布。采用稀疏 MoE 架构，总参数 350 亿，每步激活约 30 亿，支持 100 万 Token 上下文。
 
 [模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen4-35b-a3b.md)
+
+<a id="region-5-2026-12-04-glm-5-4"></a>
+
+### 2026-12-04
+
+#### glm-5.4
+
+服务部署范围：全球文本生成、深度思考、视觉理解
+
+GLM-5.4 是智谱新一代旗舰大语言模型，首次采用 Loop Transformer 循环计算架构，以约 750B 参数实现 2–3T 级智能水平。主线补齐视觉理解，支持文本、图像输入，文本输出，开启“泛 Coding”时代，编程能力延伸至视频制作、游戏开发与 3D 建模等场景。支持 1M 上下文与 128K 输出，胜任长程复杂任务。
+
+[模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/glm-5-4.md)
 
 <a id="decision-model-release-11-2026-11-18"></a>
 
@@ -9297,6 +9675,16 @@ Qwen4-35B-A3B 是通义千问最新旗舰系列的开源版本，2026 年 12 月
 Qwen4-Max 是通义千问新一代旗舰多模态模型，融合文本生成、图片与视频理解及深度思考能力，适用于编程开发、办公、前端设计与复杂智能体任务。模型支持联网搜索、工具调用和结构化输出，兼容 OpenAI 与 Anthropic API，帮助开发者构建具备多模态理解与任务执行能力的智能应用
 
 [Qwen4-Max](../../model-user-guide/get-started-with-models/qwen4-max.md)
+
+<a id="region-5-2026-11-04"></a>
+
+### 2026-11-04
+
+#### kimi-k3.1-pro
+
+服务部署范围：全球深度思考、视觉理解、文本生成
+
+Kimi-K3.1-Pro 是月之暗面 K3.1 系列的 3T 级开放权重模型，为 Kimi K3 的大规模后训练版本。支持 100 万 Token 上下文窗口，支持文本和图片输入、文本输出，原生具备视觉理解能力。在代码、3D 创作、金融研究和长程智能体任务上进行了优化：Terminal-Bench 4.0 得分为 65.7%，OfficeQA Pro v2 得分为 64.4%，声明级幻觉率较 K3 从 23.4% 降至 8.3%。
 
 <a id="region-5-2026-10-27"></a>
 

@@ -38,6 +38,10 @@ GET`/agents/sessions`
 
 Agent ID 过滤条件，按已保存或内联 Agent ID 过滤，显式空值非法，重复传入返回 `400`
 
+`metadata[key]`string可选
+
+按 Session 的 metadata 键值筛选，格式为 `metadata[key]=value`。key 为 1..64 字符，value 最多 512 字符；最多 16 个键，多个键按 AND 组合。同一 key 重复传入、直接传入 `metadata` 或无键名返回 `400`
+
 翻页时首次不传 `after`，后续传上一页的 `last_id`。列表按 `(created_at, 资源 ID)` 排序。`before` 等其他未知 Query 参数会被忽略，反向翻页请使用 `order` 和 `after`。
 
 列表可能有短暂延迟，可能暂时看不到刚创建的 Session；需要确认最新状态时使用[获取 Session](openai-compatible-agents-api-session-get-87a5c7829bfca12d.md)。列表不提供全局快照或立即可见性保证。
@@ -113,6 +117,14 @@ for session in page.data:
 `id`string
 
 Session ID，继续对话时复用
+
+`prompt_cache_options`object
+
+提示词缓存配置；未设置时省略
+
+`ttl`string
+
+缓存时长，`5m` 或 `1h`
 
 `object`string
 
@@ -289,18 +301,6 @@ Token 用量。
 `total_tokens`integer
 
 总 Token 数
-
-`spend_control`object
-
-费用控制，仅历史记录带值时返回；创建和更新接口不接受写入。
-
-`limit`integer
-
-额度上限，单位为美分
-
-`consumed`integer / null
-
-已消耗额度，单位为美分
 
 字段不齐时为 `null`。
 

@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/credential-delete
 
 # 删除 Credential
 
-永久删除指定 Credential，删除后不可恢复。
+逻辑删除指定 Credential，删除后不可恢复。
 
 <a id="前提"></a>
 
@@ -34,7 +34,7 @@ Vault ID，格式 vlt\_xxx
 
 `credential_id`string必填
 
-Credential ID，格式 cred\_xxx
+Credential ID，格式 vcrd\_xxx
 
 <a id="请求示例"></a>
 
@@ -51,7 +51,7 @@ curl
 <a id="code-code-group-curl"></a>
 
 ```bash
-curl -X DELETE "$AGENTSTUDIO_URL/vaults/vlt_xxx/credentials/cred_xxx" \
+curl -X DELETE "$AGENTSTUDIO_URL/vaults/vlt_xxx/credentials/vcrd_xxx" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
@@ -67,9 +67,9 @@ curl -X DELETE "$AGENTSTUDIO_URL/vaults/vlt_xxx/credentials/cred_xxx" \
 
 `type`string
 
-固定为 credential\_deleted
+固定为 vault\_credential\_deleted
 
-`request_id`string
+`request_id`string | null
 
 请求唯一标识
 
@@ -83,8 +83,8 @@ curl -X DELETE "$AGENTSTUDIO_URL/vaults/vlt_xxx/credentials/cred_xxx" \
 
 ```json
 {
-  "id": "cred_xxx",
-  "type": "credential_deleted",
+  "id": "vcrd_xxx",
+  "type": "vault_credential_deleted",
   "request_id": "req_xxx"
 }
 ```

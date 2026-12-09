@@ -43,7 +43,6 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Fun-ASR语音识别",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/non-realtime-speech-recognition-user-guide",
-      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {

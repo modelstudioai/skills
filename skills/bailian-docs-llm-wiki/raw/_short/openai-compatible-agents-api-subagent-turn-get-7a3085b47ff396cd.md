@@ -158,7 +158,7 @@ Token 用量。
 
 总 Token 数
 
-`waiting` 不是成功终态。`completed`、`failed`、`cancelled` 才是终态。SSE 的 `turn.created` 事件中可能出现 `queued`，持久 Turn 从 `in_progress` 开始。
+`waiting` 不是成功终态。`completed`、`failed`、`cancelled` 才是终态。Turn 的 `status` 包含 `queued`、`in_progress`、`completed`、`failed`、`cancelled`；新建 Turn 在开始执行前为 `queued`，可通过 Turns 列表、Turn 详情和 SSE 读取。
 
 <a id="响应示例"></a>
 

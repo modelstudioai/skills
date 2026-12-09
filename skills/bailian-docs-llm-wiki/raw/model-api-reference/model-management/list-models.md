@@ -130,6 +130,7 @@ GET`https://dashscope-us.aliyuncs.com/api/v1/models`
 -   `vidu`：Vidu
 -   `tripo`：Tripo
 -   `xiaomi`：小米MiMo
+-   `happywan`：阿里巴巴-HappyWan
 
 `inference_providers`Array\[String\]可选
 

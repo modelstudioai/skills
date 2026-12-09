@@ -82,23 +82,23 @@ POST`https://business.aliyuncs.com/`
 
 业务数据。
 
-`Data.InstanceId`string
+`InstanceId`string
 
 实例 ID。
 
-`Data.Success`boolean
+`Success`boolean
 
 退款是否成功。
 
-`Data.ErrorInfo`string
+`ErrorInfo`string
 
 失败时的错误信息。
 
-`Data.ErrorCode`string
+`ErrorCode`string
 
 失败时的错误码。
 
-`Data.HostId`string
+`HostId`string
 
 站点标识。中国站返回 `cn`；部分响应可能不返回该字段。
 
@@ -114,7 +114,7 @@ RAM 权限被拒绝时的详细错误信息。
 
 ## 请求示例
 
-本接口使用 BssOpenApi 的 RPC 签名。下例中 `${SIGNATURE}` 需按签名算法计算，`SignatureNonce` 和 `Timestamp` 需替换为实际值。使用阿里云 SDK 时会自动处理公共参数和签名。
+示例中的 `InstanceId` 为占位值，运行前替换为实际席位实例 ID。
 
 <a id="fig-code-group"></a>
 

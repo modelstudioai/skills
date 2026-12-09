@@ -1,102 +1,140 @@
 # agent development quanmiao solution products
 
-全妙解决方案类产品是百炼平台官方应用库中的一组预置 Agent 能力，涵盖搜索/RAG、视频理解、公文写作、新闻聚合、文本生成（妙笔）、PPT 生成和智能审校等场景。随着平台模型能力升级，部分全妙 API 已提供基于通义千问系列模型的替代迁移方案，开发者可根据业务需求选择直接使用官方应用或自建链路。
+全妙解决方案类产品是百炼平台官方应用库中的一组预置 AI 能力，涵盖搜索/RAG、视频理解、公文写作、新闻聚合、文本生成（妙笔）、PPT 自动生成和智能审校等场景。本文档汇总各产品的推荐替代模型、迁移路径与关键限制，帮助开发者在百炼生态内完成能力对接或自建方案选型。
 
-## 产品矩阵概览
+---
 
-根据 [官方应用-全妙解决方案类产品](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products.md)，全妙解决方案包含以下子产品：
+## 产品总览与文档索引
 
-| 产品 | API 标识 | 核心能力 |
-|------|----------|----------|
-| 妙搜 / 妙读 | `miaosou_postpaid` | 搜索、RAG、多模态检索 |
-| 视频理解 | `video_postpaid` | 视频分析与理解 |
-| 公文助手 | `documenttools_postpaid` | 公文写作辅助 |
-| 新闻聚合 | `newshotlist_postpaid` | 热点聚合与播报单生成 |
-| 妙笔 | `miaobi` | 通用文本生成与创意写作 |
-| AIPPT | `pptgeneration_mixpaid` | AI 自动生成 PPT |
-| 智能审校 | — | 文稿内容审查校对 |
+根据 [官方应用-全妙解决方案类产品](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products.md)，该类目下包含以下子文档：
 
-此外还有妙策等产品，详见 [妙笔、妙策和审校](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/miaobi-miaoce-shenjiao.md) 及 [妙搜和妙读](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/miaosou-and-miaodu.md)。
+| 子文档 | 覆盖范围 |
+|--------|----------|
+| 全妙商品迁移方案建议 | 7 类产品的替代模型与迁移路径 |
+| 妙笔、妙策和审校 | 文本生成与内容审核详细用法 |
+| 妙搜和妙读 | 搜索 RAG 与文档阅读详细用法 |
+| 开发文档 | API 接入与调用规范 |
 
-## 推荐替代模型与组件
+---
 
-根据 [全妙商品迁移方案建议](../../raw/_short/quanmiao-product-migration-b93a6d8c28ff0d54.md)，各场景推荐的模型选型如下：
+## 支持的模型与功能映射
 
-### 搜索 / RAG 场景
+以下信息整理自 [全妙商品迁移方案建议](../../raw/_short/quanmiao-product-migration-b93a6d8c28ff0d54.md)。
+
+### 1. 搜索 / RAG / 多模态（原 `miaosou_postpaid`）
 
 | 组件 | 推荐模型/产品 | 关键参数 |
-|------|--------------|----------|
+|------|---------------|----------|
 | 文档解析 | 阿里云文档智能（DocMind） | PDF/图片/表格 → Markdown/结构化数据 |
-| 文本向量 | `text-embedding-v4` | 512 维，8K Token |
-| 多模态向量 | `qwen3-vl-embedding` / `tongyi-embedding-vision-plus` | 图文混合检索 |
-| 重排序 | `qwen3-rerank` / `gte-rerank-v2` | Top-N 精排 |
-| 生成模型 | `qwen3.7-plus` / `qwen3.6-plus` | 1M 上下文，Function Call，JSON 输出 |
-| 知识库托管 | 百炼知识库（RAG Knowledge Base） | — |
+| 文本向量 | text-embedding-v4 | 512 维，8K Token |
+| 图文向量 | qwen3-vl-embedding / tongyi-embedding-vision-plus | 跨模态检索 |
+| 重排序 | qwen3-rerank / gte-rerank-v2 | Top-N 精排 |
+| 生成 | qwen3.7-plus / qwen3.6-plus | 1M 上下文，Function Call，JSON Mode |
+| 托管 | 百炼知识库（RAG Knowledge Base） | — |
 
-### 视频理解场景
+### 2. 视频理解（原 `video_postpaid`）
 
 | 场景 | 推荐模型 | 限制 |
 |------|----------|------|
-| 通用视频理解 | `qwen3.7-plus` | 单视频最长 2 小时 / 2GB，1M 上下文 |
-| 成本敏感型 | `qwen3.6-flash` | 同上，效果略降 |
-| 视频+音频同时理解 | `qwen3.5-omni-plus` / `qwen3.5-omni-flash` | 最长 1 小时视频 |
-| 长视频检索/问答 | 百炼知识库（音视频搜索） | ASR + 帧提取 + 向量化检索 |
+| 通用视频理解 | qwen3.7-plus | 单视频 ≤ 2h / 2GB，1M 上下文 |
+| 成本敏感 | qwen3.6-flash | 同上，效果略降 |
+| 视频+音频 | qwen3.5-omni-plus / flash | ≤ 1h 视频，**必须 `stream=True`** |
+| 长视频库检索 | 百炼知识库（音视频搜索） | ASR + 帧提取 + 向量化 |
 
-### 文本生成 / 写作场景
+### 3. 公文助手（原 `documenttools_postpaid`）
 
-- **高质量**：`qwen3.7-plus` / `qwen3.7-max`，适合长文、创意、复杂推理
-- **高并发/成本优化**：`qwen3.6-plus` / `qwen3.6-flash`
+直接调用 qwen3.7-plus / qwen3.6-plus，通过系统 Prompt 锁定公文格式、风格与术语。
 
-### PPT 生成场景
+### 4. 新闻聚合（原 `newshotlist_postpaid`）
 
-- 大纲生成：`qwen3.6-plus` / `qwen3.7-plus`
-- 配图生成：`wan2.7-image-pro`（通义万相）
-- 渲染：`pptxgenjs`（前端）/ `python-pptx`（后端）
+使用 qwen3.7-plus / qwen3.6-plus 的**联网搜索内置工具**抓取热点并做摘要聚合；也可自建爬虫 + OpenSearch/ES 索引 + 大模型摘要链路。
 
-### 智能审校场景
+### 5. 妙笔（原 `miaobi`）
 
-- 文本纠错/合规：`qwen3.7-plus` + Prompt 工程 + JSON Mode
-- 安全合规审核：阿里云内容安全（Green）
-- 文档/图片输入：DocMind + `qwen3.5-omni-plus`
+| 定位 | 推荐模型 |
+|------|----------|
+| 最强通用生成 | qwen3.7-plus / qwen3.7-max |
+| 高并发/成本优化 | qwen3.6-plus / qwen3.6-flash |
+
+### 6. AIPPT（原 `pptgeneration_mixpaid`）
+
+- **大纲生成**：qwen3.6-plus / qwen3.7-plus
+- **配图生成**：wan2.7-image-pro（通义万相）
+- **渲染输出**：pptxgenjs（前端）/ python-pptx（后端）
+
+### 7. 智能审校
+
+| 层级 | 方案 |
+|------|------|
+| 语义级纠错/合规 | qwen3.7-plus + Prompt + JSON Mode（返回错误位置、原文、建议修改） |
+| 安全合规硬拦截 | 阿里云内容安全（Green） |
+| 文档/图片输入 | DocMind 解析 + qwen3.5-omni-plus 视觉审核 |
+
+---
 
 ## 使用方式
 
-### 直接调用模型（OpenAI 兼容接口）
+### 短视频/单视频分析
 
-短视频分析、公文写作、新闻聚合等场景可直接通过 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)调用通义千问模型，传入对应 Prompt 即可。示例流程：
+```python
+# OpenAI 兼容接口示例
+from openai import OpenAI
 
-1. 构造系统 Prompt 锁定输出格式（如公文风格、审校维度）
-2. 启用 JSON Mode 获取结构化输出
-3. 对于视频场景，传入视频 URL 作为多模态输入
+client = OpenAI(base_url="https://dashscope.aliyuncs.com/compatible-mode/v1", api_key="YOUR_KEY")
+resp = client.chat.completions.create(
+    model="qwen3.7-plus",
+    messages=[{
+        "role": "user",
+        "content": [
+            {"type": "video_url", "video_url": {"url": "https://..."}},
+            {"type": "text", "text": "请总结视频内容并输出 JSON"}
+        ]
+    }],
+    response_format={"type": "json_object"}
+)
+```
 
-### 长视频库检索链路
+### 长视频库检索
 
-1. 将视频上传至 OSS
-2. 在百炼知识库创建"音视频搜索"类型知识库
-3. 配置 ASR 转写与向量模型
-4. 通过 `Retrieve` API 做片段召回
-5. 用 `qwen3.7-plus` 生成最终答案
+1. 视频上传至 OSS
+2. 百炼控制台创建「音视频搜索」类型知识库
+3. 配置 ASR 转写 + 向量模型
+4. 调用 `Retrieve` API 召回片段 → qwen3.7-plus 生成答案
 
-### 自建 RAG 链路
+### RAG 自建链路
 
-可配合阿里云 OpenSearch 检索增强版或 Elasticsearch 托管集群，搭配 `text-embedding-v4` + `qwen3-rerank` + 生成模型构建完整检索增强链路。
+DocMind 解析 → text-embedding-v4 向量化 → 百炼知识库托管 → qwen3-rerank 精排 → qwen3.7-plus 生成
+
+---
 
 ## 限制与注意事项
 
-> **注意**：Qwen-Omni 系列（`qwen3.5-omni-plus` / `qwen3.5-omni-flash`）要求必须设置 `stream=True`，不支持非流式调用。
+> **注意**：Qwen-Omni 系列（qwen3.5-omni-plus / flash）**强制要求 `stream=True`**，非流式调用会报错。视频时长上限为 1 小时，低于 qwen3.7-plus 的 2 小时上限，选型时需区分。
 
-- **视频时长差异**：`qwen3.7-plus` / `qwen3.6-flash` 支持最长 2 小时视频，而 Omni 系列仅支持 1 小时，选型时需注意。
-- **计费**：视频中视觉信息与音频信息分开计费，长视频调用前需评估成本。
-- **输出格式复刻**：若原全妙接口封装了固定输出格式（标签、摘要、时间戳等），迁移后需通过 Prompt + JSON Mode 自行定义输出 Schema。
-- **安全合规**：智能审校场景中，涉政/暴恐/色情等硬合规审核建议串联阿里云内容安全服务，不要仅依赖大模型判断。
+- 视频的视觉信息与音频信息**分开计费**，长视频调用前务必评估成本。
+- 原全妙接口若封装了固定输出 Schema（标签、摘要、时间戳等），迁移后需通过 Prompt + JSON Mode 复刻。
+- 智能审校的政敏/合规场景建议将大模型审校与阿里云内容安全（Green）串联，不要仅依赖单一模型判断。
 
-## 开发文档入口
+> **注意**：[官方应用-全妙解决方案类产品](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products.md) 中列出的「妙搜和妙读」「妙笔、妙策和审校」子文档可能包含更细粒度的 API 参数与计费说明，迁移前应对照查阅，避免仅依据迁移建议中的概要信息做最终决策。
 
-完整的 API 接入与开发指南参见 [开发文档](../../raw/_short/ai-quan-miao-development-document-47071b171a91b488.md)。
+---
+
+## 其他可选方案速查
+
+| 场景 | 同生态替代 | 开源/第三方 |
+|------|-----------|-------------|
+| 搜索 RAG | OpenSearch 检索增强版 / ES 托管 | 自建向量库 + Qwen |
+| 视频理解 | 阿里云视觉智能开放平台 | — |
+| 公文/写作 | WPS AI、钉钉 AI 助理、通义效率 | — |
+| 新闻聚合 | OpenSearch + 爬虫 | FreshRSS + Scrapy + 大模型 |
+| PPT | 通义效率 PPT、WPS AI PPT | pptxgenjs / python-pptx |
+| 审校 | 阿里云内容安全 | pycorrector / ERNIE-CSC / MacBERT-CSC |
+
+更多迁移细节与完整模型对照表参见 [全妙商品迁移方案建议](../../raw/_short/quanmiao-product-migration-b93a6d8c28ff0d54.md)。
 
 ## 来源文档
 
-- [官方应用-全妙解决方案类产品](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products.md) · [官网](https://help.aliyun.com/zh/model-studio/quanmiao-solution-products)
 - [全妙商品迁移方案建议](../../raw/_short/quanmiao-product-migration-b93a6d8c28ff0d54.md) · [官网](https://help.aliyun.com/zh/model-studio/quanmiao-product-migration)
+- [官方应用-全妙解决方案类产品](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products.md) · [官网](https://help.aliyun.com/zh/model-studio/quanmiao-solution-products)
 
 

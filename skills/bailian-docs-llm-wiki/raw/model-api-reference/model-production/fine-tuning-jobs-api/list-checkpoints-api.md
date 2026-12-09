@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/list-checkpoints-api
 
 -   **适用地域**：本文描述的功能仅在华北2（北京）地域可用，且必须使用该地域的[API Key](https://bailian.console.aliyun.com/model/settings/api-key)。
     
--   **开通账号权限**：若使用[阿里云子账号](../../../model-user-guide/security-and-compliance/permission-management-overview.md)（[RAM用户](https://help.aliyun.com/zh/ram/user-guide/overview-of-ram-users)），需要为子账号授予模型调用、训练和部署[权限](https://help.aliyun.com/zh/model-studio/use-workspace)。
+-   **开通账号权限**：若使用[阿里云子账号](../../../model-user-guide/security-and-compliance/permission-management-overview.md)（[RAM用户](https://help.aliyun.com/zh/ram/user-guide/overview-of-ram-users)），需要为子账号授予模型调用、训练和部署[权限](../../../model-user-guide/security-and-compliance/permission-management-overview.md#3572aec7e24te)。
     
 -   **配置环境变量**：已成功[获取 API Key](../../preparations/get-api-key.md)，并[配置到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。
     

@@ -26,6 +26,10 @@ POST`/tokenplan/organization/member-additions`
 
 推荐使用阿里云 SDK 或 [OpenAPI Explorer](https://api.aliyun.com/api/ModelStudio/2026-02-10/AddOrganizationMember) 发起调用，可免去自行计算签名。详细说明见[认证](../token-plan-api-authentication.md)。
 
+> **说明**
+>
+> 本接口会创建账号并直接添加成员。`AccountName` 是成员显示名称，同名不会复用已有成员，会新增成员记录。
+
 <a id="请求参数"></a>
 
 <a id="tp63fef110fd"></a>
@@ -36,11 +40,11 @@ POST`/tokenplan/organization/member-additions`
 
 `AccountName`string必填
 
-显示名称，若非空则同步更新账号的 name 字段
+成员显示名称。调用会创建账号并添加成员；同名不会去重。
 
 `OrgRoleCode`string必填
 
-组织角色编码，只允许 ORG\_ADMIN 或 ORG\_MEMBER，默认 ORG\_MEMBER
+组织角色编码。取值：ORG\_ADMIN、ORG\_MEMBER。
 
 `SpecType`string可选
 
@@ -92,8 +96,6 @@ HTTP 状态码
 <a id="tp372f4f2d13"></a>
 
 ## 请求示例
-
-本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。示例 URL 中的中文取值为便于阅读未做编码；实际计算签名时，规范化请求（CanonicalRequest）的 Query String 需按 RFC 3986 对键和取值做百分号编码，否则会返回 `SignatureDoesNotMatch`。使用阿里云 SDK 时会自动处理。
 
 <a id="fig-code-group"></a>
 

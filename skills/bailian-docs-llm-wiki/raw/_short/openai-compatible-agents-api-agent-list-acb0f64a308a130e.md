@@ -34,11 +34,7 @@ GET`/agents`
 
 上一页的 `last_id`；不包含游标项
 
-`before`string可选
-
-上一页的 `first_id`，用于反向翻页，不能与 `after` 同时使用；游标必须是当前工作空间中有效的 Agent
-
-同时传 `after` 和 `before` 返回 `400`。翻页时首次不传 `after`，后续传上一页的 `last_id`；反向翻页使用 `first_id` 作为 `before`。`has_more` 表示当前扫描方向还有结果。列表按 Agent ID 字典序排序，不保证按 `created_at` 稳定排序，也不提供并发写入下的快照隔离。
+翻页时首次不传 `after`，后续传上一页的 `last_id`。`has_more` 表示是否还有下一页。列表按 Agent ID 字典序排序，不保证按 `created_at` 稳定排序，也不提供并发写入下的快照隔离。
 
 <a id="请求示例"></a>
 
@@ -142,7 +138,7 @@ Agent 对象类型，固定为 `agent`
 
 `summary`string / null
 
-推理摘要：`concise`、`detailed`、`auto`
+推理摘要：`concise`、`detailed`、`auto` 或 `null`；`null` 关闭摘要
 
 `text`object / null
 
@@ -154,7 +150,7 @@ Agent 对象类型，固定为 `agent`
 
 `type`string / null
 
-输出格式类型，固定为 `text`
+输出格式类型：`text` 或 `json_schema`；`json_schema` 时包含 `schema`
 
 `verbosity`string / null
 

@@ -36,7 +36,7 @@ POST`/tokenplan/api-keys`
 
 `AccountId`string必填
 
-账号 ID
+当前工作空间内的账号 ID。
 
 `Description`string可选
 
@@ -93,8 +93,6 @@ Key 创建时间
 <a id="tpf4db855648"></a>
 
 ## 请求示例
-
-本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。示例 URL 中的中文取值为便于阅读未做编码；实际计算签名时，规范化请求（CanonicalRequest）的 Query String 需按 RFC 3986 对键和取值做百分号编码，否则会返回 `SignatureDoesNotMatch`。使用阿里云 SDK 时会自动处理。
 
 <a id="fig-code-group"></a>
 

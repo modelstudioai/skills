@@ -69,11 +69,13 @@ POST`/agents`
 工具包列表，按类型分组。每项含以下字段：
 
 -   `type`：`builtin_toolkit` / `mcp_toolkit`
--   `default_config`：含 `enabled` 与 `permission_policy`
+-   `default_config`：该工具包下全部内置工具的默认开关与审批策略。`enabled: true` 时，未在 `configs` 中单独配置的内置工具默认启用；`false` 时，仅启用 `configs` 中显式设为 `enabled: true` 的工具
 -   `configs`：逐工具配置，覆盖 `default_config`；单个工具配置支持 `params` 传工具专属参数
 -   `mcp_server_name`：MCP 类还需提供
 
 `builtin_toolkit` 至多一项，`mcp_toolkit` 可多项
+
+内置工具包括 `bash`、`write`、`read`、`edit`、`glob`、`grep`、`web_search`、`web_fetch`、`todo_write`、`mark_artifacts`；`search_knowledgebases` 需在 `configs[].params.knowledge_application_id` 单独配置。
 
 `type`string
 
@@ -81,7 +83,7 @@ POST`/agents`
 
 `default_config`object
 
-默认工具配置，包含 `enabled` 与 `permission_policy`
+该工具包下全部内置工具的默认配置，包含 `enabled` 与 `permission_policy`；`configs` 按工具覆盖
 
 `configs`array<object>
 
@@ -185,7 +187,7 @@ curl -X POST "$AGENTSTUDIO_URL/agents" \
     "tools": [
       {
         "type": "builtin_toolkit",
-        "default_config": {"enabled": true, "permission_policy": {"type": "always_allow"}},
+        "default_config": {"enabled": false, "permission_policy": {"type": "always_allow"}},
         "configs": [
           {"name": "bash", "enabled": true, "permission_policy": {"type": "always_ask"}},
           {"name": "read", "enabled": true},
@@ -222,7 +224,7 @@ agent = client.agents.create(
     system_prompt="你是数据分析专家，使用 pandas 处理 CSV 文件。",
     tools=[
         {"type": "builtin_toolkit",
-         "default_config": {"enabled": True},
+         "default_config": {"enabled": False},
          "configs": [
              {"name": "bash", "enabled": True},
              {"name": "read", "enabled": True},
@@ -316,7 +318,7 @@ System.out.println(agent.getVersion());  // 1
 
 -   `search_knowledgebases` 未配置时不启用检索。
 -   模型按需调用，并结合多轮对话生成检索问题。
--   使用前需先创建知识检索服务，详见[知识检索](../../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-retrieval.md)。
+-   使用前需先创建知识检索服务，详见[知识检索](../../../application-user-guide/knowledge-base/rag-knowledge-retrieval.md)。
 -   更新已有智能体时，保留其他仍在使用的工具配置。使用方式详见 [Agent 工具配置](../../../application-user-guide/agent-development/managed-agents/managed-agents-agent/managed-agents-builtin-tools.md#h-bt-knowledge)。
 
 <a id="响应字段"></a>
@@ -383,7 +385,7 @@ System.out.println(agent.getVersion());  // 1
 
 `default_config`object
 
-默认工具配置，包含 `enabled` 与 `permission_policy`
+该工具包下全部内置工具的默认配置，包含 `enabled` 与 `permission_policy`；`configs` 按工具覆盖
 
 `configs`array<object>
 

@@ -34,7 +34,7 @@ POST`/tokenplan/subscription/seat-revocations`
 
 所有参数均通过 Query String 传递。数组类型参数 Items 的取值是一个 JSON 字符串，例如 `Items=[{"AccountId": "acc_123456789"}]`，实际发起请求时需对该取值做 URL 编码。
 
-`Items`Array\[Object\]可选
+`Items`Array\[Object\]必填
 
 回收项列表，不可为空
 
@@ -69,8 +69,6 @@ POST`/tokenplan/subscription/seat-revocations`
 <a id="tpf399c50eb7"></a>
 
 ## 请求示例
-
-本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。
 
 <a id="fig-code-group"></a>
 
