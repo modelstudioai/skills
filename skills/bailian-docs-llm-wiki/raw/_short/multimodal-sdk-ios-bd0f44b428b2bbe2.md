@@ -26,6 +26,10 @@ MultiModalDialog SDK是阿里云通义团队提供的支持音视频端到端多
 
 开通阿里云百炼实时多模交互应用，获取[Workspace ID](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)、[APP ID](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#2612f896detsz)和[API Key](../model-api-reference/preparations/get-api-key.md)。
 
+> **警告**
+>
+> 移动端集成请勿在客户端代码中硬编码或存储永久 API Key。建议将永久 API Key 保存在应用服务端，由服务端[生成临时 API Key](../model-api-reference/more-about-models/generate-temporary-api-key.md)并下发给客户端，降低密钥泄漏风险。
+
 <a id="交互数据链路说明"></a>
 
 <a id="b08c549c42kfr"></a>
@@ -63,7 +67,7 @@ SDK支持 **Push2Talk**、 **Tap2Talk**和**Duplex**（全双工）三种交互�
 
 ## 环境和依赖
 
-<table><tbody><tr><td><p>Package</p></td><td><p>Version</p></td></tr><tr><td><p><a href="https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f96c9.zip">multimodal-dialog-ios-1.0.9.1.zip</a></p></td><td><p>1.0.9.1</p></td></tr><tr><td colspan="2"><p>更新时间：2026-12-04</p></td></tr></tbody></table>
+<table><tbody><tr><td><p>Package</p></td><td><p>Version</p></td></tr><tr><td><p><a href="https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/files/6a4b3c2d1e0f97d7.zip">multimodal-dialog-ios-1.0.10.zip</a></p></td><td><p>1.0.10</p></td></tr><tr><td colspan="2"><p>更新时间：2026-12-09</p></td></tr></tbody></table>
 
 -   multimodal\_dialog.framework：百炼多模对话SDK。
     
@@ -71,7 +75,7 @@ SDK支持 **Push2Talk**、 **Tap2Talk**和**Duplex**（全双工）三种交互�
     
 -   百炼环境接入
     
-    -   多模对话服务基于阿里云大模型服务平台百炼，接入鉴权使用百炼[API\_KEY](../model-api-reference/preparations/get-api-key.md)，请您在百炼平台创建API\_KEY，移动端为了安全考虑，您也可以在服务端接入[短时Token](../model-api-reference/more-about-models/generate-temporary-api-key.md)，并下发给客户端使用。
+    -   多模对话服务基于阿里云大模型服务平台百炼，接入鉴权使用百炼[API\_KEY](../model-api-reference/preparations/get-api-key.md)，请您在百炼平台创建API\_KEY，移动端为了安全考虑，您也可以在服务端生成[临时 API Key](../model-api-reference/more-about-models/generate-temporary-api-key.md)，并下发给客户端使用。
 
 <a id="接口说明"></a>
 

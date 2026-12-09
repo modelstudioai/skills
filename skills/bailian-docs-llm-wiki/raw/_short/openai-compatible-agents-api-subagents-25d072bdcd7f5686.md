@@ -12,5 +12,3 @@ source_url: https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api
 -   [列出 Subagent 的 Turn](openai-compatible-agents-api-subagent-turn-list-23004aa98744fbe7.md)
 -   [获取 Subagent 的 Turn](openai-compatible-agents-api-subagent-turn-get-7a3085b47ff396cd.md)
 -   [列出 Subagent Turn 的 Item](openai-compatible-agents-api-subagent-turn-item--1fb58c8f3e4f3173.md)
-
-子 Agent 由模型协作产生，没有独立创建接口；`root` 不是可查询的子 Agent。

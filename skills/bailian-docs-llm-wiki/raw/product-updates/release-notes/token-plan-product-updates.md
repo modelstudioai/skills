@@ -6,9 +6,23 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-product-updates
 
 Token Plan 的功能上线、模型支持、工具接入和计费权益调整记录。
 
-<a id="release-2026-12-08"></a>
+<a id="release-2026-12-08-kimi-k3-1-pro"></a>
 
 <a id="2026-12-08"></a>
+
+### 2026-12-08
+
+新增
+
+<a id="kimi-k3-1-pro-上线-token-plan-团队版"></a>
+
+#### Kimi K3.1 Pro 上线 Token Plan 团队版
+
+Kimi K3.1 Pro 已上线 Token Plan 团队版，模型能力为推理、视觉理解、文本生成。详见[团队版支持的模型](../../token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)。
+
+<a id="release-2026-12-08"></a>
+
+<a id="2026-12-08-2"></a>
 
 ### 2026-12-08
 

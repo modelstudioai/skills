@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/usage-trend
 
 ## 前提
 
-已完成工作空间和 API Key 配置，接入方式见 [API 总览与认证](../managed-agents-api-overview.md)。时间格式、粒度选择和区间对齐规则见 [Usage](../usage-api.md#h-usage-time)。
+已完成工作空间和 API Key 配置，接入方式见 [API 总览与认证](../managed-agents-api-overview.md)。时间格式、粒度选择和区间对齐规则见 [Usage](usage-api-overview.md#h-usage-time)。
 
 <a id="接口"></a>
 
@@ -139,7 +139,7 @@ curl -X POST "$AGENTSTUDIO_URL/usage/trend" \
 
 `data.points[].usage`object
 
-当前时间段的用量，包含 `total`、`models`、`tools`，结构见 [用量对象](../usage-api.md#h-usage-object)
+当前时间段的用量，包含 `total`、`models`、`tools`，结构见 [用量对象](usage-api-overview.md#h-usage-object)
 
 `data.has_more`boolean
 
@@ -263,4 +263,4 @@ curl -X POST "$AGENTSTUDIO_URL/usage/trend" \
 -   首次查询没有记录时，返回 `points=[]`、`has_more=false`、`next_page_token=null`，仍保留实际 `query_range` 和 `granularity`。
 -   分页期间统计数据可能继续更新，游标不锁定数据快照。续页从上一页最后一个时间段之后开始；后补到已翻过时间段的数据不会在后续页重复返回。需要刷新时从第一页重查，结果仍可能短暂命中缓存。
 
-错误码见 [Usage](../usage-api.md#h-usage-error-codes)。
+错误码见 [Usage](usage-api-overview.md#h-usage-error-codes)。

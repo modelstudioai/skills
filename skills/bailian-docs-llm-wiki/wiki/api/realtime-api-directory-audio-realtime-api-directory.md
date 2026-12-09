@@ -1,41 +1,38 @@
 # realtime api directory audio realtime api directory
 
-Qwen-Audio-Realtime 是百炼平台的实时语音对话 API，支持流式音频输入并同时返回文本与音频输出。本页汇总该 API 的模型列表、接入协议（WebSocket / WebRTC / AOQ）、会话参数、事件模型、音色配置以及各平台 SDK 入口，供开发者快速定位所需文档。完整目录结构见 [Qwen-Audio-Realtime](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory.md)。
+Qwen-Audio-Realtime 是百炼平台的实时语音对话 API，支持文本和流式音频输入，返回文本与音频。当前提供 `qwen-audio-3.1-realtime-plus`、`qwen-audio-3.1-realtime-flash`、`qwen-audio-3.0-realtime-plus`、`qwen-audio-3.0-realtime-flash` 四个模型，均支持 WebSocket、WebRTC 和 AOQ（AI over QUIC）三种接入协议。本页汇总模型能力、关键参数、接入方式与限制，便于开发者快速选型和集成。
 
 ## 支持的模型与功能
 
-当前支持四个模型，均支持 WebSocket、WebRTC 和 AOQ 三种接入方式（详见 [Qwen-Audio-Realtime 概述](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/voice-conversation-api-references.md)）：
-
 | 模型 | 说明 |
 | --- | --- |
-| `qwen-audio-3.1-realtime-plus` | 3.1 系列，默认音色 `longanqian_v3.1`，支持多语种转写/合成、语速调节等扩展参数 |
-| `qwen-audio-3.1-realtime-flash` | 3.1 系列轻量版 |
-| `qwen-audio-3.0-realtime-plus` | 3.0 系列，默认音色 `longanqian` |
-| `qwen-audio-3.0-realtime-flash` | 3.0 系列轻量版 |
+| `qwen-audio-3.1-realtime-plus` / `flash` | 3.1 系列，默认音色 `longanqian_v3.1`，支持多语种转写/合成语言指定、`output_audio` 配置 |
+| `qwen-audio-3.0-realtime-plus` / `flash` | 3.0 系列，默认音色 `longanqian`，系统音色范围较小 |
 
-核心能力：
+核心功能：
 
-- **双向流式语音对话**：文本 + 流式音频输入，文本 + 音频输出（可配置仅输出文本）。
-- **轮次检测**：服务端 VAD、智能语义轮次（smart_turn / smart_turn_v2）、push-to-talk 手动模式。
-- **用户打断**：模型播报期间检测到用户说话时自动取消当前响应。
-- **Function Calling**：通过 `tools` 定义工具函数，模型自主决定调用。
+- **实时语音对话**：流式 ASR 转写 + 模型推理 + 流式 TTS 输出，支持用户打断。
+- **轮次检测**：`server_vad`（服务端 VAD）、`smart_turn` / `smart_turn_v2`（语义轮次，推荐 v2）、push-to-talk（手动提交）。
+- **Function Calling**：通过 `tools` 定义工具，模型自主决定调用；客户端执行后回写结果并触发下一轮推理。
 - **联网搜索**：`enable_search` 开启后模型可自主判断是否搜索，可与 Function Calling 同时使用。
-- **即时热词**：提升 ASR 对特定词汇的识别率。
-- **声音复刻音色**：将复刻 API 返回的 `voice_id` 用于会话。
+- **声音复刻**：通过音色复刻 API 创建自定义音色，在会话中使用。
+- **即时热词**：提升特定词汇的 ASR 识别准确率。
+
+详见 [Qwen-Audio-Realtime](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/voice-conversation-api-references.md) 概述页。
 
 ## 接入协议选型
 
 | 协议 | 传输方式 | 适用场景 |
 | --- | --- | --- |
-| WebSocket | 事件收发音频和文本 | 通用接入，浏览器原生支持；有官方多语言 SDK |
-| WebRTC | 媒体轨道传音频，DataChannel 传事件/文本 | Web 端低延迟音频；无专用 SDK，用浏览器原生 API |
-| AOQ（AI over QUIC） | Client SDK 传音频，独立 Data 轨传事件 | 移动端/桌面端弱网优化；SDK 覆盖 Android、iOS、HarmonyOS、Windows、macOS、Electron、Linux |
+| WebSocket | 事件收发音频和文本 | 浏览器原生支持；服务端集成；有各语言 SDK |
+| WebRTC | 音频轨道传媒体，DataChannel 传事件 | Web 端低延迟音频；百炼不提供专用 WebRTC SDK |
+| AOQ | Client SDK 传音频，独立 Data 轨传事件 | 移动端/桌面端（Android、iOS、HarmonyOS、Windows、macOS、Electron、Linux） |
 
-三种协议的事件定义均以 WebSocket 为基础，AOQ/WebRTC 只是把事件放到各自的数据通道传输。
+三种协议均可用于 Token Plan。事件定义以 WebSocket 为基础，AOQ/WebRTC 通过各自数据通道收发相同的模型事件。
 
 ### WebSocket 接入
 
-接口地址（必须使用 `wss://`，模型通过查询参数 `model` 指定）：
+接口地址（必须使用 `wss://`）：
 
 ```
 wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=<model_name>
@@ -44,121 +41,106 @@ wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/realtime?model=<m
 
 请求头：
 
-- `Authorization: Bearer <API_KEY>`（必选，握手阶段验证，失败返回 HTTP 401/403）
+- `Authorization: Bearer <your_api_key>`（必选，握手阶段验证，失败返回 HTTP 401/403）
 - `X-DashScope-WorkSpace`（可选，业务空间 ID）
 - `user-agent`（可选）
 
-详细流程见 [Qwen-Audio-Realtime WebSocket 接入](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-websocket-access.md)。
-
-> **注意**：官方建议从旧域名 `dashscope.aliyuncs.com` / `dashscope-intl.aliyuncs.com` 迁移至上述业务空间专属域名（旧域名仍可用）。但部分 SDK 文档（Node.js、C#、Android/iOS/HarmonyOS 示例）的默认地址仍是 `dashscope.aliyuncs.com`，实际开发时请以专属域名为准并显式配置 URL。
+典型交互流程（server_vad 模式）：连接建立 → `session.created` → 发送 `session.update` → `session.updated` → 持续 `input_audio_buffer.append` → 服务端检测语音起止 → 自动流式返回文本/音频增量 → `response.done`。完整时序见 [Qwen-Audio-Realtime WebSocket 接入](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-websocket-access.md)。
 
 ### WebRTC 接入
 
-由业务 AppServer 转发 SDP 完成鉴权（长期 API Key 不进入前端）：
+由业务 AppServer 转发 SDP 交换完成鉴权：
 
 ```
 POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/webrtc/realtime?model=<model_name>
 Content-Type: application/sdp
 Authorization: Bearer <API_KEY>
-请求体：Offer SDP；成功响应正文为 Answer SDP
+请求体: Offer SDP；响应体: Answer SDP
 ```
 
-连接建立不代表模型初始化完成：需发送 `session.update` 并收到 `session.updated` 后再挂载上行音频轨道。完整浏览器示例见 [Qwen-Audio-Realtime WebRTC 接入](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-webrtc-access.md)。
+注意：连接成功仅表示传输通道建立，需发送 `session.update` 并收到 `session.updated` 后再挂载上行媒体轨道。浏览器端需处理麦克风权限和自动播放限制。
 
 ### AOQ 接入
 
-AppServer 请求同一 `/api/v1/webrtc/realtime` 端点，但使用 `Content-Type: application/json` 并添加请求头 `x-dashscope-rtc-transport: moq`。响应包含 `sid`、`aoqTokenForClient`、`clientRelayEndpoints`、`clientRelayCertFingerprint` 等字段，传给 Client SDK 建连。可选传 `clientIp` 以获得最佳 Relay 接入点。使用 Token Plan 时域名中的 `WorkspaceId` 固定为 `token-plan`。详见 [Qwen-Audio-Realtime AOQ 接入](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-aoq-access.md)。
+AppServer 请求建连凭证（请求头加 `x-dashscope-rtc-transport: moq`），响应包含 `sid`、`aoqTokenForClient`、`clientRelayEndpoints`、`clientRelayCertFingerprint`，传给 Client SDK 建连。可选传 `clientIp` 以获得最佳 Relay 接入点。详见 [Qwen-Audio-Realtime AOQ 接入](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-aoq-access.md)。
 
-## 关键会话参数（session.update）
+## 关键参数（session.update）
 
-连接建立后通过 `session.update` 事件配置会话，仅传需要变更的字段。主要参数（完整定义见 [Qwen-Audio-Realtime 客户端事件](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/fun-audiochat-client-events.md)）：
+通过 `session.update` 事件配置会话，仅传需要变更的字段。完整字段见 [Qwen-Audio-Realtime 客户端事件](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/fun-audiochat-client-events.md)。
 
 | 参数 | 说明 |
 | --- | --- |
-| `modalities` | `["text"]` 或 `["audio","text"]`（默认） |
-| `voice` | TTS 音色，**仅首次 `session.update` 可设置**，后续传入被忽略 |
-| `instructions` | 系统指令，设定角色/风格，对整个会话生效 |
-| `turn_detection` | 轮次检测配置，仅在 IDLE 状态（首次发音频前）可修改 |
+| `modalities` | `["text"]` 仅文本；`["audio","text"]`（默认）文本+音频 |
+| `voice` | 音色名称或复刻 `voice_id`。**仅首次 session.update 可设置**，后续传入被忽略 |
+| `turn_detection` | `server_vad` / `smart_turn` / `smart_turn_v2`（推荐）对象；`null` 为 push-to-talk。**仅在 IDLE 状态（首次发送音频前）可修改** |
+| `instructions` | 系统指令，设定角色、风格，对整个会话生效 |
 | `input_audio_format` | 仅支持 `pcm`（16kHz 16bit 单声道），IDLE 状态可改 |
 | `output_audio_format` | 仅支持 `pcm`（24kHz 16bit 单声道） |
 | `speech_rate` | 语速 `[0.5, 2.0]`，默认 `1.0` |
 | `enable_speech_emotion` | 情绪增强，默认 `true` |
 | `max_history_turns` | 历史 QA 轮数 1–50，默认 20 |
+| `input_audio_transcription.language` | 源语种（zh/en/ja/ko 等 14 种），仅 3.1 系列 |
+| `input_audio_transcription.corpus.vocabulary` | 即时热词，权重 1–5；权重 50 为超级热词（最多 50 个）；每次最多 2000 词，新词表整体覆盖旧词表，传 `{}` 清空 |
+| `output_audio.language` | TTS 目标语种（仅 3.1 系列），不保证生效，也不改变回复文本语种；文本语种需通过 `instructions` 指定 |
 | `enable_search` / `search_options` | 联网搜索开关及来源返回配置 |
-| `tools` | Function Calling 工具定义（`type: "function"` + name/description/parameters） |
-| `input_audio_transcription.language` | 输入语种（zh/en/ja/ko 等 14 种），仅 3.1 系列 |
-| `input_audio_transcription.corpus.vocabulary` | 即时热词，权重 1–5；权重 50 为超级热词（最多 50 个）；单次最多 2000 词，新词表整体覆盖旧词表 |
-| `output_audio.language` | 输出 TTS 目标语种（仅 3.1 系列），不改变回复文本语种，文本语种需用 `instructions` 指定 |
+| `tools` | Function Calling 工具定义（`type: function` + name/description/parameters） |
 
-### 交互模式
+服务端事件（`session.created`、`input_audio_buffer.speech_started/stopped`、`response.audio.delta`、`response.done`、`error` 等）见 [Qwen-Audio-Realtime 服务端事件](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/qwen-audio-realtime-server-events.md)。`smart_turn` 模式下无效轮次通过 `speech_stopped` 的 `reason: turn_invalid` 标识，无语义声音经 `conversation.item.ambient_audio_transcription.delta` 透传。
 
-| 模式 | `turn_detection` 值 | 说明 |
-| --- | --- | --- |
-| server_vad | `{ "type": "server_vad" }` | 服务端 VAD 检测语音起止，自动触发推理 |
-| 智能语义轮次 | `{ "type": "smart_turn_v2" }`（推荐）或 `smart_turn` | 声学 + 语义融合判断轮次，过滤"嗯""啊"等无语义声音；v2 增强多人场景上下文理解，减少误打断 |
-| push-to-talk | `null` | 客户端手动 `commit` 音频并 `response.create` 触发推理 |
+## SDK 支持
 
-## 典型交互流程（server_vad 模式）
+WebSocket SDK 覆盖以下平台/语言：
 
-1. 建立连接 → 服务端返回 `session.created`
-2. 发送 `session.update` → 返回 `session.updated`
-3. 持续发送 `input_audio_buffer.append` 追加音频
-4. 检测到语音开始 → `input_audio_buffer.speech_started`，同时流式返回 ASR 增量 `conversation.item.input_audio_transcription.delta`
-5. 检测到语音结束 → `speech_stopped`、`committed`、`conversation.item.created`
-6. 自动推理，流式返回 `response.audio_transcript.delta` / `response.audio.delta`，最终 `response.done`
+- **服务端**：Node.js（≥18，`RealtimeClient`）、C#（示例需 .NET 10）、Ruby
+- **移动端**：Android（AAR）、iOS（xcframework）、HarmonyOS（HAR）、Flutter（Dart ≥3.4，本地包依赖）
 
-打断时服务端返回状态为 `cancelled` 的 `response.done`。smart_turn 模式下无效轮通过 `speech_stopped` 的 `reason: "turn_invalid"` 标识，不触发推理；环境音通过 `conversation.item.ambient_audio_transcription.delta` 透传。
+移动端 SDK 通用流程：`initialize`（连接 JSON）→ `setParams`（会话 JSON）→ `startDialog` → 回调中采集/推送 PCM → 接收音频与事件 → `stopDialog` → `release`。注意 URL 中的 `model` 与 `nls_config.model` 必须一致；Flutter SDK 中 `modalities`、`turn_detection` 需以 JSON 字符串形式传入。
 
-错误处理：`error` 事件中 `invalid_request_error`（客户端错误）不中断连接，`server_error` 会终止连接。完整事件列表见 [Qwen-Audio-Realtime 服务端事件](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/qwen-audio-realtime-server-events.md)。
+Node.js 快速示例（push-to-talk 模式）：
 
-> **注意**：服务端事件文档中 `session.updated` 的 JSON 示例出现了内部模型名 `pre-fun-realtime-audiochat-beta-3`，与正式模型列表不一致，疑为过时示例，实际请以 `qwen-audio-3.x-realtime-*` 系列模型 ID 为准。
+```javascript
+const client = new RealtimeClient({
+  apiKey: process.env.DASHSCOPE_API_KEY,
+  model: 'qwen-audio-3.1-realtime-plus',
+  voice: 'longanqian_v3.1',
+  turnDetection: null,
+})
+client.once('sessionUpdated', () => { /* appendAudio → commit → createResponse */ })
+await client.connect()
+```
 
-## 音色配置
+## 音色配置与声音复刻
 
-- **系统音色**：3.1 系列默认 `longanqian_v3.1`，可用 3.1 TTS Plus/Flash 全部音色；3.0 系列可选 `longanqian`、`longanlingxin`、`longanlingxi`、`longanxiaoxin`、`longanlufeng`。
-- **复刻音色**：通过声音复刻 API 创建（`target_model` 必须与对话使用的模型一致），状态为 `OK` 后在首次 `session.update` 中将 `voice` 设为返回的 `voice_id`。创建音色免费，使用时按目标模型计费。
+- 3.1 系列默认 `longanqian_v3.1`，可用 3.1 TTS Plus/Flash 全部音色；3.0 系列可选 `longanqian`、`longanlingxin`、`longanlingxi`、`longanxiaoxin`、`longanlufeng`。
+- 复刻音色：创建时 `target_model` 必须与对话使用的模型一致，音色状态为 `OK` 后可用；在首次 `session.update` 中将 `voice` 设为 `voice_id`。
+- 创建音色免费，使用复刻音色对话按目标模型计费。详见 [Qwen-Audio-Realtime 音色配置](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-voice-cloning-api.md)。
 
-详见 [Qwen-Audio-Realtime 音色配置](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-voice-cloning-api.md)。
+## 限制和注意事项
 
-## SDK 一览
+1. **API Key 安全**：长期 API Key 只能保存在服务端，不得放入浏览器或移动端代码；客户端应使用服务端下发的临时 API Key。
+2. **域名迁移**：建议从 `dashscope.aliyuncs.com` / `dashscope-intl.aliyuncs.com` 迁移至业务空间专属域名 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`（北京）或 `{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com`（新加坡）。旧域名仍可用。使用 Token Plan 时 AOQ 接入域名中的 `WorkspaceId` 固定为 `token-plan`。
+3. **音频格式固定**：输入 16kHz/16bit/单声道 PCM，输出 24kHz/16bit/单声道 PCM，不支持其他格式。
+4. **参数修改时机**：`voice` 仅首次 `session.update` 生效；`turn_detection` 和 `input_audio_format` 仅在 IDLE 状态可改。
+5. **错误处理**：`invalid_request_error` 不中断连接；`server_error` 会终止连接。同一时间只能有一个 response 在进行中。
+6. **地域一致性**：API Key、Workspace ID 与服务域名须属于同一地域。
 
-WebSocket SDK 覆盖以下平台（入口见 [WebSocket SDK](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/qwen-audio-realtime-websocket-sdk.md)）：
+> **注意**：部分 SDK 文档（如 Node.js、C#、Android/iOS/HarmonyOS 示例）仍以旧域名 `dashscope.aliyuncs.com` 作为默认地址，而 WebSocket 接入文档已推荐使用业务空间专属域名。两者均可用，但新接入建议直接采用专属域名以获得更好的性能和稳定性。
 
-| 平台 | 要点 |
-| --- | --- |
-| Node.js | Node 18+，`RealtimeClient` 类，事件回调风格（`audio`、`inputTranscript`、`responseDone` 等），支持 `submitFunctionCallOutput` |
-| C# | .NET，`QwenRealtimeConversation`，随包 CLI 示例需 .NET 10 SDK |
-| Ruby | `DashScope::Qwen::Conversation`，`pump` 驱动事件循环 |
-| Android | AAR 集成，NUI 回调风格（`onNuiNeedAudioData` 供音频、`onNuiAssistEventCallback` 收音频），支持端侧 AEC/VAD |
-| iOS | `nuisdk.xcframework`（Embed & Sign），流程与 Android 对应 |
-| HarmonyOS | HAR 集成，DevEco Studio 工程，流程与 Android 对应 |
-| Flutter | 本地依赖 `aliyun_neonui`，Dart 3.4+，`eventStream` / `ttsAudioStream` 订阅事件与音频 |
-
-移动端 SDK（Android/iOS/HarmonyOS/Flutter）共用一套 JSON 参数结构：连接参数含 `url`、`apikey`、`device_id`、`service_mode: "1"`；任务参数在 `nls_config` 中配置 `model`、`voice`、`turn_detection` 等。注意 URL 查询参数中的 `model` 与 `nls_config.model` 必须一致；Flutter SDK 中 `modalities` 和 `turn_detection` 需以 JSON 字符串形式传入。
-
-## 限制与注意事项
-
-- **音频格式固定**：输入 16kHz/16bit/单声道 PCM，输出 24kHz/16bit/单声道 PCM，不支持其他格式。
-- **不可中途修改的参数**：`voice` 仅首次 `session.update` 生效；`turn_detection` 和 `input_audio_format` 仅在首次发送音频前（IDLE 状态）可改。
-- **API Key 安全**：长期 API Key 只保存在服务端；浏览器/移动端应使用服务端下发的临时 API Key。
-- **地域匹配**：API Key、Workspace ID 与服务域名必须同地域（北京 / 新加坡）。
-- **WebRTC 浏览器限制**：采集音频需 HTTPS 安全上下文和麦克风权限；播放需处理自动播放限制；SDP 交换接口须与页面同源。
-- **模型差异**：`input_audio_transcription.language`、`output_audio.language` 仅 3.1 系列支持；热词四个模型均支持。
-- **Token Plan**：三种协议均可用于 Token Plan，可用模型和地域以 Token Plan 文档为准。
+> **注意**：服务端事件文档中 `session.updated` 的示例出现了内部模型名 `pre-fun-realtime-audiochat-beta-3`，该名称不在公开模型列表中，实际调用请使用 `qwen-audio-3.x-realtime-plus/flash` 系列模型 ID。
 
 ## 来源文档
 
-- [Qwen-Audio-Realtime](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory.md) · [官网](https://help.aliyun.com/zh/model-studio/audio-realtime-api-directory)
-- [Qwen-Audio-Realtime WebSocket 接入](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-websocket-access.md) · [官网](https://help.aliyun.com/zh/model-studio/audio-realtime-websocket-access)
 - [Qwen-Audio-Realtime](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/voice-conversation-api-references.md) · [官网](https://help.aliyun.com/zh/model-studio/voice-conversation-api-references)
-- [Qwen-Audio-Realtime WebRTC 接入](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-webrtc-access.md) · [官网](https://help.aliyun.com/zh/model-studio/audio-realtime-webrtc-access)
-- [Qwen-Audio-Realtime 客户端事件](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/fun-audiochat-client-events.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-audiochat-client-events)
+- [Qwen-Audio-Realtime WebSocket 接入](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-websocket-access.md) · [官网](https://help.aliyun.com/zh/model-studio/audio-realtime-websocket-access)
+- [Qwen-Audio-Realtime](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory.md) · [官网](https://help.aliyun.com/zh/model-studio/audio-realtime-api-directory)
 - [Qwen-Audio-Realtime AOQ 接入](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-aoq-access.md) · [官网](https://help.aliyun.com/zh/model-studio/audio-realtime-aoq-access)
-- [Qwen-Audio-Realtime 服务端事件](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/qwen-audio-realtime-server-events.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-server-events)
+- [Qwen-Audio-Realtime 客户端事件](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/fun-audiochat-client-events.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-audiochat-client-events)
+- [Qwen-Audio-Realtime WebRTC 接入](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-webrtc-access.md) · [官网](https://help.aliyun.com/zh/model-studio/audio-realtime-webrtc-access)
 - [Qwen-Audio-Realtime 音色配置](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-voice-cloning-api.md) · [官网](https://help.aliyun.com/zh/model-studio/audio-realtime-voice-cloning-api)
+- [Qwen-Audio-Realtime 服务端事件](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/qwen-audio-realtime-server-events.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-server-events)
+- [WebSocket SDK](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/qwen-audio-realtime-websocket-sdk.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-websocket-sdk)
 - [Qwen-Audio-Realtime Node.js SDK](../../raw/_short/qwen-audio-realtime-nodejs-sdk-a2a0cc33ba0a85a8.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-nodejs-sdk)
 - [Qwen-Audio-Realtime C# SDK](../../raw/_short/qwen-audio-realtime-csharp-sdk-7c78b8d6a3bc97a4.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-csharp-sdk)
-- [WebSocket SDK](../../raw/model-api-reference/realtime-api-directory/audio-realtime-api-directory/qwen-audio-realtime-websocket-sdk.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-websocket-sdk)
 - [Qwen-Audio-Realtime Ruby SDK](../../raw/_short/qwen-audio-realtime-ruby-sdk-484c4d8df39d901f.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-realtime-ruby-sdk)
 - [Qwen-Audio-Realtime Android SDK](../../raw/_short/android-sdk-for-qwen-audio-realtime-service-fbe978d80b5ee150.md) · [官网](https://help.aliyun.com/zh/model-studio/android-sdk-for-qwen-audio-realtime-service)
 - [Qwen-Audio-Realtime iOS SDK](../../raw/_short/ios-sdk-for-qwen-audio-realtime-service-11c3579f6cded913.md) · [官网](https://help.aliyun.com/zh/model-studio/ios-sdk-for-qwen-audio-realtime-service)

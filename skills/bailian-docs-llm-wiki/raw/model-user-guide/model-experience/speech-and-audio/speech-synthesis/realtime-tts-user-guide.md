@@ -537,6 +537,16 @@ with client.audio.tts.connect(
 -   **CosyVoice**：cosyvoice-v3-plus、cosyvoice-v3-flash
 -   **Qwen3-TTS**：qwen3-tts-flash-realtime
 
+<a id="德国-法兰克福"></a>
+
+<a id="德国-法兰克福-h4"></a>
+
+#### 德国（法兰克福）
+
+部署范围：欧盟
+
+-   **Qwen-Audio-TTS**：qwen-audio-3.1-tts-flash
+
 <a id="bac280ddf5a1u"></a>
 
 系统音色与试听分别参见 [Qwen-Audio-TTS](tts-voice-list/qwen-audio-tts-voice-list.md)、[CosyVoice](tts-voice-list/cosyvoice-voice-list.md)、[Qwen3-TTS](tts-voice-list/qwen-tts-voice-list.md#0ad0bfdd635ar) 和 [Sambert](../../../../_short/sambert-java-sdk-79ed7a3fed2f3f90.md#57d33631f7doi) 音色列表。使用复刻或设计音色时，合成模型须与创建音色时指定的目标模型一致。

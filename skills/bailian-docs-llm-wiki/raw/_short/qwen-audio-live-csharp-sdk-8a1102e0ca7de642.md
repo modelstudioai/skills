@@ -42,7 +42,7 @@ await using var live = new QwenLiveConversation(new QwenLiveConversationOptions
     Model = "qwen-audio-3.1-live",
     FrontModel = "qwen-audio-4.0-realtime-preview",
     TurnDetectionMode = QwenLiveTurnMode.Duplex,
-    Voice = "yunshu",
+    Voice = "zhixia",
     Delegation = QwenLiveDelegationMode.Client
 });
 live.AssistantTextDelta += (_, e) => Console.Write(e.Text);
@@ -87,7 +87,7 @@ Console.WriteLine($"\nSession duration: {live.Usage?.Seconds} s");
 | `Model` | 连接使用的模型 ID，填 `qwen-audio-3.1-live`。 |
 | `FrontModel` | 直接与用户对话的模型。示例使用 `qwen-audio-4.0-realtime-preview`。 |
 | `TurnDetectionMode` | 示例使用 `duplex`，让模型在回复时继续接收用户语音。 |
-| `Voice` | 选择前台模型支持的音色。示例使用 `yunshu`。 |
+| `Voice` | 选择前台模型支持的音色。示例使用 `zhixia`。 |
 | `Delegation` | 示例使用 Client 模式。若选 Responses 模式，需要配置后台模型。 |
 
 更多会话配置见 [Qwen-Audio-Live API 参考](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-api-reference.md)。

@@ -1,139 +1,194 @@
 # agent development quanmiao more
 
-全妙（QuanMiao）是阿里云百炼平台提供的 AI 应用解决方案套件，包含妙笔（写作）、妙搜（搜索）、妙策等产品。本文汇总全妙开发中的辅助配置能力，涵盖数据源对接、云存储设置、iframe 嵌入、Logo 定制及 AgentKey 获取等关键操作指南，帮助开发者快速完成系统集成与定制化部署。
+本页汇总全妙（QuanMiao）解决方案在百炼应用广场中的扩展配置能力，涵盖服务关联角色、数据源对接、iframe 嵌入、Logo 定制、OSS 存储及 AgentKey 获取等开发者常用操作。这些功能为全妙 SaaS/PaaS 产品的集成与定制化部署提供支撑，适用于需要将全妙能力嵌入企业内部系统或对接自有数据源的场景。
 
-## 功能概览
+---
 
-全妙"更多"模块提供以下开发与运维支撑能力：
+## 功能总览
+
+全妙"更多"模块包含以下子功能，详见 [更多](../../raw/_short/quanmiao-more-8286ed9ff8cd8a78.md)：
 
 | 功能 | 说明 |
 |------|------|
-| 服务关联角色（SLR） | 管理全妙访问 OSS、IMS 等云服务的 RAM 角色权限 |
-| 妙笔写作信源对接 | 通过 API 或文件上传为妙笔引入写作素材数据源 |
-| 妙搜 API 数据源引入 | 将第三方搜索 API 集成为妙搜的数据源 |
-| iframe 嵌入方案 | 将全妙 SaaS 产品嵌入企业内部系统（OA/CRM/门户） |
-| Logo 定制 | 自定义登录页和菜单栏 Logo，保持企业视觉统一 |
-| 云存储（OSS）设置 | 将全妙文件存储指向客户自有 OSS Bucket |
-| PaaS AgentKey 获取 | 获取调用全妙接口所需的业务空间标识 |
+| 服务关联角色（SLR） | 管理全妙访问 OSS、IMS 等云服务的 RAM 角色 |
+| 妙笔写作信源对接 | 通过 API 或本地上传方式为妙笔提供写作素材 |
+| 妙搜 API 数据源引入 | 将第三方搜索 API 集成为妙搜数据源 |
+| iframe 嵌入方案 | 将全妙 SaaS 页面嵌入企业 OA/CRM/门户等内部系统 |
+| Logo 定制 | 登录页和菜单栏的企业 Logo 替换 |
+| OSS 云存储设置 | 将文件存储指向客户自有 OSS Bucket |
+| AgentKey 获取 | 获取调用全妙 PaaS 接口所需的业务空间标识 |
 
-详细目录参见 [更多](../../raw/_short/quanmiao-more-8286ed9ff8cd8a78.md)。
+---
+
+## 服务关联角色（SLR）
+
+全妙通过阿里云服务关联角色获取对其他云服务的访问权限。当前涉及两个 SLR，详见 [全妙服务关联角色](../../raw/_short/quanmiao-slr-b81624252a0a59e4.md)：
+
+| 角色名 | 用途 | 删除影响 |
+|--------|------|----------|
+| `AliyunServiceRoleForAIMiaoBiAccessingOss` | 访问 OSS 中的素材库文件 | 无法新增和访问已存储到 OSS 的素材 |
+| `AliyunServiceRoleForAiMiaoBiAccessingIMS` | 访问 IMS 的多模态索引数据 | 无法新增和访问数据集下的多模态索引 |
+
+**关键权限范围：**
+- OSS 角色仅对 `*/aimiaobi/*` 路径有读写权限（最小权限原则）。
+- IMS 角色拥有搜索库创建/查询/删除、媒体索引管理等权限。
+
+**RAM 子账号无法自动创建 SLR 时**，需为主账号添加 `ram:CreateServiceLinkedRole` 权限策略，并指定 `ram:ServiceName` 条件为 `oss-access-aimiaobi.sfm.aliyuncs.com`。
+
+---
 
 ## 数据源对接
 
-### 妙搜：通过 API 引入数据源
+### 妙笔写作信源
 
-当客户已有搜索引擎或 RAG 链路时，可通过 JSON 格式的 API 定义将第三方搜索接口集成为妙搜数据源，结合大模型能力实现智能搜索生成。
+支持两种对接方式，详见 [妙笔写作信源对接](../../raw/_short/miaobi-writing-source-docking-b3fc0fe7089e99f1.md)：
 
-**请求配置（searchSourceRequestConfig）关键参数：**
+1. **API 对接**：客户已有搜索引擎或 RAG 链路，通过创建数据源（`datasetType: "ThirdSearch"`）+ 修改数据源配置完成接入。
+2. **本地上传**：客户仅有原始数据，需开通妙搜服务，上传文件后由妙搜构建向量索引。
+
+### 妙搜 API 数据源配置
+
+通过 JSON 格式定义第三方搜索 API 的请求和响应映射，详见 [妙搜数据集管理通过API引入数据源](../../raw/_short/miaosou-introduce-data-source-through-api-a3669730fc28838e.md)。
+
+#### 请求配置（searchSourceRequestConfig）
 
 | 参数 | 说明 |
 |------|------|
-| `url` | 第三方 API 地址，需公网可访问 |
+| `url` | 第三方 API 地址，**必须公网可访问** |
 | `method` | 支持 `GET` / `POST` |
 | `connectTimeout` / `socketTimeout` | 超时时间（毫秒），建议 ≤ 6000 |
-| `headers` | HTTP 请求头，支持自定义鉴权字段 |
-| `params` | 请求参数列表，支持内置变量：`${query}`、`${current}`、`${size}`、`${includeContent}`、`${startTime}`、`${endTime}` |
-| `pathParamsEnable` | 默认 `false`；为 `true` 时参数通过 URL path 传递 |
-| `body` | POST 请求体，支持 `${变量名}` 引用 params 中定义的变量 |
+| `headers` | 支持自定义 Header（含鉴权信息） |
+| `params` | 请求参数，支持内置变量：`${query}`、`${current}`、`${size}`、`${includeContent}`、`${startTime}`、`${endTime}` |
+| `body` | POST 请求体，支持 `${变量名}` 插值 |
+| `pathParamsEnable` | `true` 时参数拼入 URL path，默认 `false`（JSON body） |
 
-**响应解析配置（searchSourceResponseConfig）：**
+**参数类型（valueType）**：`string`（默认）、`number`、`boolean`、`time`。时间格式支持 `yyyy-MM-dd`、`yyyy-MM-dd HH:mm:ss`、`longTime`、`longTimeMillis`。
 
-通过 `jqNodes` 将第三方响应映射为标准格式，标准字段包括 `total`、`data`（含 `title`、`url`、`content`、`summary`、`score`、`docUuid`、`pubTime`、`source`、`tag`）。解析支持三级嵌套，节点类型有 `string`、`number`、`list`、`object`。
+#### 响应解析配置（searchSourceResponseConfig）
 
-完整配置样例与参数说明参见 [妙搜数据集管理通过API引入数据源](../../raw/_short/miaosou-introduce-data-source-through-api-a3669730fc28838e.md)。
+通过 `jqNodes` 将第三方响应映射为标准格式，支持三级嵌套：
 
-### 妙笔：写作信源对接
+```json
+{
+  "total": 100,
+  "data": [{
+    "url": "...", "summary": "...", "score": 1,
+    "docUuid": "...", "pubTime": "...", "source": "...",
+    "tag": "...", "title": "...", "content": "..."
+  }]
+}
+```
 
-妙笔支持两种信源接入方式：
+每个 jqNode 包含 `path`（JSON 路径）、`type`（string/number/list/object）、`key`（映射字段名）、`jqNodes`（子节点）。
 
-1. **API 对接**：适用于已有搜索引擎/RAG 链路的场景。操作步骤：
-   - 调用 `createDataset` 接口创建数据源（`datasetType: "ThirdSearch"`）
-   - 调用 `updateDataset` 接口配置 `searchSourceConfigs`（结构与妙搜 API 数据源一致）
-
-2. **文件上传**：适用于仅有原始数据的场景，需开通妙搜服务以构建向量索引。
-
-> **注意**：API 对接的请求/响应配置结构与妙搜完全相同，具体参数含义复用妙搜文档定义。
-
-详见 [妙笔写作信源对接](../../raw/_short/miaobi-writing-source-docking-b3fc0fe7089e99f1.md)。
-
-## 云存储（OSS）设置
-
-全妙默认使用自有存储，启用客户 OSS 为可选增强能力，适用于安全合规、资源可控、成本优化等场景。
-
-### 配置流程
-
-1. **准备 OSS 资源**：
-   - 开通 OSS 服务，创建或复用 Bucket（推荐地域 `cn-beijing`）
-   - 在 Bucket 内创建 `/aimiaobi` 根目录（**必须**，全妙仅拥有该前缀下的读写权限）
-   - 配置 CORS：Origin 设为 `https://aimiaobi.console.aliyun.com`，Methods 全选，Headers 设为 `*`
-
-2. **控制台授权与绑定**：
-   - 进入妙搜控制台 → 配置 → 云存储设置
-   - 点击"授权"完成 RAM 角色绑定
-   - 填写 Endpoint 和 Bucket 名称并保存，系统自动验证连通性
-
-### 关键限制
-
-- 新增文件直传 OSS `/aimiaobi/` 下，全妙仅存元数据
-- 删除操作强一致性同步删除 OSS 文件，**不可逆**
-- 全妙无法访问 `/aimiaobi/` 以外的路径（最小权限设计）
-- 存在有效订单时**禁止自行删除 RAM 角色**，需联系产研支持处理
-
-详见 [全妙云存储（OSS）设置指南](../../raw/_short/oss-setup-guide-1c968cc8e7c8a66a.md)。
+---
 
 ## iframe 嵌入方案
 
-将全妙 SaaS 产品以 iframe 形式嵌入企业内部系统的核心步骤：
+将全妙 SaaS 嵌入企业内部系统的完整流程，详见 [全妙iframe嵌入方案](../../raw/_short/iframe-embedding-scheme-6f73b86f9f7bdf41.md)：
 
-1. **创建 RAM 子账号**：申请 AK/SK，授予 `AliyunSTSAssumeRoleAccess` + `AliyunAiMiaoBiFullAccess` 权限
-2. **创建 RAM 角色**：赋予相同权限策略
-3. **百炼控制台确认角色**：权限管理 → 添加用户 → 类型选"RAM 角色"
-4. **服务端生成免登地址**：
-   - 调用 `AssumeRole` 获取临时凭证（通过 `RoleSessionName` 区分用户实现数据隔离）
-   - 调用 `GetSigninToken`（**必须传入 `TicketType=mini`**）
+### 接入步骤
+
+1. **创建 RAM 子账号**：主账号创建子账号并获取 AK/SK，仅需一个子账号。
+2. **子账号授权**：添加 `AliyunSTSAssumeRoleAccess` + `AliyunAiMiaoBiFullAccess`。
+3. **创建 RAM 角色**：主账号创建角色并赋予相同权限，仅需一个角色。
+4. **百炼控制台确认**：在权限管理中添加该 RAM 角色。
+5. **生成免登地址**：
+   - 调用 `AssumeRole` 获取临时凭证，通过 `RoleSessionName` 区分用户（数据隔离）。
+   - 调用 `GetSigninToken` 生成 SigninToken。**必须传入 `TicketType=mini`**。
    - 拼接免登 URL：`https://signin.aliyun.com/federation?Action=Login&LoginUrl=XXX&Destination=XXX&SigninToken=XXX`
-5. **前端嵌入**：iframe src 指向服务端中转链接
+6. **嵌入 iframe**：在企业页面中嵌入服务端中转链接。
 
-> **注意**：Destination 参数中需将域名 `aimiaobi.console.aliyun.com` 替换为 `aimiaobi4service.console.aliyun.com`。
+> **注意**：Destination 参数中的域名必须将 `aimiaobi.console.aliyun.com` 替换为 `aimiaobi4service.console.aliyun.com`，否则嵌入将无法正常工作。
 
-## Logo 定制规范
+### 免登 URL 参数
+
+| 参数 | 说明 |
+|------|------|
+| `Action` | 固定值 `Login` |
+| `LoginUrl` | 登录失效时的重定向地址（需 URLEncode） |
+| `Destination` | 登录成功后跳转的全妙目标地址（需 URLEncode） |
+| `SigninToken` | 通过 GetSigninToken 获取的临时令牌 |
+
+---
+
+## Logo 定制
+
+支持在登录页和菜单栏替换企业 Logo，详见 [全妙Logo定制规范及部署方式](../../raw/_short/logo-customization-specification-and-deployment--3729c84bab0dd0e2.md)。
+
+### 尺寸规范
 
 | 位置 | 容器尺寸 | 备注 |
 |------|----------|------|
 | 菜单栏（无产品切换） | 190 × 32 px | — |
-| 菜单栏（有产品切换） | 140 × 32 px | 多产品对接时出现切换按钮 |
+| 菜单栏（有产品切换） | 140 × 32 px | 对接妙笔/妙搜/妙策多产品时 |
 | 标签页 favicon | 32 × 32 px | 仅私有化部署支持 |
 
-设计要求：背景透明、图文一体、水平左对齐垂直居中、2 倍图最优。部署通过 iframe 嵌入方案的定制配置页面完成。
+**设计要求**：背景透明、图文一体、水平左对齐垂直居中、高度铺满容器，推荐 2 倍图。
+
+**部署方式**：通过 iframe 嵌入方案完成 Logo 定制部署，系统生成专属公有云 iframe 访问链接。
+
+---
+
+## OSS 云存储设置
+
+将全妙文件存储指向客户自有 OSS Bucket，详见 [全妙云存储（OSS）设置指南](../../raw/_short/oss-setup-guide-1c968cc8e7c8a66a.md)。
+
+### 配置流程
+
+1. **准备 OSS 资源**：
+   - 开通 OSS 服务，创建 Bucket（推荐 `cn-beijing`）。
+   - **必须**手动创建 `/aimiaobi` 根目录。
+   - **必须**配置 CORS：Origin 设为 `https://aimiaobi.console.aliyun.com`，Methods 全选，Headers 设为 `*`。
+
+2. **妙搜控制台授权与绑定**：
+   - 点击"授权"完成 RAM 角色绑定。
+   - 填写 Endpoint 和 Bucket 名称并保存，系统自动验证连通性。
+
+### 关键行为
+
+| 行为 | 说明 |
+|------|------|
+| 文件上传 | 直传 OSS `/aimiaobi/` 下，全妙仅存元数据 |
+| 文件删除 | 强一致性同步删除 OSS 文件，**不可逆** |
+| 目录隔离 | 仅能访问 `/aimiaobi/` 及其子路径 |
+
+> **注意**：存在有效订单时，**禁止自行删除** `AliyunServiceRoleForAIMiaoBiAccessingOss` 角色，需联系全妙产研支持（钉钉群号 166725003249）处理，否则会影响历史数据访问。
+
+---
 
 ## AgentKey 获取
 
-AgentKey 是全妙历史接口中标识业务空间的关键字段。获取方式：
+AgentKey 是全妙历史接口中标识业务空间的关键字段，用于精准访问百炼应用广场中"全妙"应用对应空间的资源。详见 [全妙PaaS AgentKey 获取指南](../../raw/_short/quanmiao-paas-agentkey-get-guide-69257d542bb38f0f.md)。
 
-1. 开通所需全妙产品
-2. 进入对应 SaaS 控制台页面
-3. 鼠标悬浮至右上角账号头像即可获取
+**获取步骤**：
+1. 开通所需全妙产品。
+2. 进入对应 SaaS 页面：
+   - 妙笔/妙策：`https://aimiaobi.console.aliyun.com/?product_code=g_broadscope_media&from=bailian#/audit`
+   - 妙搜：`https://aimiaobi.console.aliyun.com/?product_code=g_broadscope_search#/search_copilot_reference`
+3. 鼠标悬浮至右上角账号头像，即可看到 AgentKey。
 
-## 服务关联角色
+---
 
-全妙依赖两个 SLR 访问外部云服务：
+## 限制与注意事项
 
-| 角色 | 用途 | 删除影响 |
-|------|------|----------|
-| `AliyunServiceRoleForAIMiaoBiAccessingOss` | 访问客户 OSS 中 `/aimiaobi/*` 路径的文件 | 无法新增和访问素材库等 OSS 存储数据 |
-| `AliyunServiceRoleForAiMiaoBiAccessingIMS` | 访问 IMS 智能媒体服务（多模态索引） | 无法新增和访问数据集多模态索引数据 |
-
-RAM 子账号若无法自动创建 SLR，需主账号为其添加 `ram:CreateServiceLinkedRole` 权限并指定对应 ServiceName 条件。
+- **API 数据源 URL 必须公网可达**，内网地址无法使用。
+- **超时建议 ≤ 6000ms**（connectTimeout 和 socketTimeout），过长会影响用户体验。
+- **OSS 的 `/aimiaobi` 目录必须预先创建**，否则授权验证将失败。
+- **CORS 未配置会导致控制台预览/上传失败**，这是最常见的配置遗漏。
+- **iframe 嵌入的 GetSigninToken 必须传 `TicketType=mini`**，否则免登流程异常。
+- **妙搜默认使用自有存储**，OSS 为可选增强能力，启用后才切换到客户 Bucket。
+- **删除 SLR 角色前务必评估影响**，尤其是存在有效订单时须走产研流程。
 
 ## 来源文档
 
 - [更多](../../raw/_short/quanmiao-more-8286ed9ff8cd8a78.md) · [官网](https://help.aliyun.com/zh/model-studio/quanmiao-more)
-- [妙搜数据集管理通过API引入数据源](../../raw/_short/miaosou-introduce-data-source-through-api-a3669730fc28838e.md) · [官网](https://help.aliyun.com/zh/model-studio/miaosou-introduce-data-source-through-api)
 - [全妙服务关联角色](../../raw/_short/quanmiao-slr-b81624252a0a59e4.md) · [官网](https://help.aliyun.com/zh/model-studio/quanmiao-slr)
 - [妙笔写作信源对接](../../raw/_short/miaobi-writing-source-docking-b3fc0fe7089e99f1.md) · [官网](https://help.aliyun.com/zh/model-studio/miaobi-writing-source-docking)
-- [全妙云存储（OSS）设置指南](../../raw/_short/oss-setup-guide-1c968cc8e7c8a66a.md) · [官网](https://help.aliyun.com/zh/model-studio/oss-setup-guide)
-- [全妙iframe嵌入方案](../../raw/_short/iframe-embedding-scheme-6f73b86f9f7bdf41.md) · [官网](https://help.aliyun.com/zh/model-studio/iframe-embedding-scheme)
+- [妙搜数据集管理通过API引入数据源](../../raw/_short/miaosou-introduce-data-source-through-api-a3669730fc28838e.md) · [官网](https://help.aliyun.com/zh/model-studio/miaosou-introduce-data-source-through-api)
 - [全妙Logo定制规范及部署方式](../../raw/_short/logo-customization-specification-and-deployment--3729c84bab0dd0e2.md) · [官网](https://help.aliyun.com/zh/model-studio/logo-customization-specification-and-deployment-method)
+- [全妙iframe嵌入方案](../../raw/_short/iframe-embedding-scheme-6f73b86f9f7bdf41.md) · [官网](https://help.aliyun.com/zh/model-studio/iframe-embedding-scheme)
 - [全妙PaaS AgentKey 获取指南](../../raw/_short/quanmiao-paas-agentkey-get-guide-69257d542bb38f0f.md) · [官网](https://help.aliyun.com/zh/model-studio/quanmiao-paas-agentkey-get-guide)
+- [全妙云存储（OSS）设置指南](../../raw/_short/oss-setup-guide-1c968cc8e7c8a66a.md) · [官网](https://help.aliyun.com/zh/model-studio/oss-setup-guide)
 
 

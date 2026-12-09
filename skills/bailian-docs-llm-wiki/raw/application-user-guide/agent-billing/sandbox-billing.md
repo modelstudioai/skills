@@ -4,9 +4,9 @@ source_url: https://help.aliyun.com/zh/model-studio/sandbox-billing
 
 # 计费说明
 
-Harness Agent 计费项、计费规则与计费示例。
+Harness Sandbox 计费项、计费规则与计费示例。
 
-Harness Agent 按实际使用量计费，按秒计量。费用分为两部分：
+Harness Sandbox 按实际使用量计费，按秒计量。费用分为两部分：
 
 -   **会话运行费**：沙箱执行任务产生的费用。
 -   **数据保留费**：沙箱暂停或保存 Snapshot 时产生的费用。

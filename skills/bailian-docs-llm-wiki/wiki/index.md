@@ -87,7 +87,7 @@
 - [agent development quanmiao light application series](guides/agent-development-quanmiao-light-application-series.md) — 2 篇源文档
 - [agent development quanmiao more](guides/agent-development-quanmiao-more.md) — 8 篇源文档
 - [agent development quanmiao solution products](guides/agent-development-quanmiao-solution-products.md) — 2 篇源文档
-- [agent development sandbox](guides/agent-development-sandbox.md) — 12 篇源文档
+- [agent development sandbox](guides/agent-development-sandbox.md) — 16 篇源文档
 - [agent development tongyi deepsearch](guides/agent-development-tongyi-deepsearch.md) — 13 篇源文档
 - [agent development tongyi dianjin](guides/agent-development-tongyi-dianjin.md) — 2 篇源文档
 - [agent development tongyi docmining](guides/agent-development-tongyi-docmining.md) — 13 篇源文档
@@ -178,7 +178,7 @@
 - [managed agents api memory store api](api/managed-agents-api-memory-store-api.md) — 14 篇源文档
 - [managed agents api session api](api/managed-agents-api-session-api.md) — 15 篇源文档
 - [managed agents api skills api](api/managed-agents-api-skills-api.md) — 9 篇源文档
-- [managed agents api usage api](api/managed-agents-api-usage-api.md) — 3 篇源文档
+- [managed agents api usage api](api/managed-agents-api-usage-api.md) — 4 篇源文档
 - [managed agents api vault api](api/managed-agents-api-vault-api.md) — 7 篇源文档
 - [managed agents api webhook api](api/managed-agents-api-webhook-api.md) — 12 篇源文档
 - [mcp api overview](api/mcp-api-overview.md) — 18 篇源文档
@@ -189,7 +189,7 @@
 - [more models](api/more-models.md) — 6 篇源文档
 - [openai compatible agents api](api/openai-compatible-agents-api.md) — 5 篇源文档
 - [openai compatible agents api openai compatible agents api agent](api/openai-compatible-agents-api-openai-compatible-agents-api-agent.md) — 6 篇源文档
-- [openai compatible agents api openai compatible agents api automation](api/openai-compatible-agents-api-openai-compatible-agents-api-automation.md) — 12 篇源文档
+- [openai compatible agents api openai compatible agents api automation](api/openai-compatible-agents-api-openai-compatible-agents-api-automation.md) — 13 篇源文档
 - [openai compatible agents api openai compatible agents api environment](api/openai-compatible-agents-api-openai-compatible-agents-api-environment.md) — 17 篇源文档
 - [openai compatible agents api openai compatible agents api session](api/openai-compatible-agents-api-openai-compatible-agents-api-session.md) — 27 篇源文档
 - [openai compatible agents api openai compatible agents api vault](api/openai-compatible-agents-api-openai-compatible-agents-api-vault.md) — 14 篇源文档
@@ -217,7 +217,7 @@
 - [realtime api directory realtime asr model apis](api/realtime-api-directory-realtime-asr-model-apis.md) — 1 篇源文档
 - [realtime api directory realtime asr other models](api/realtime-api-directory-realtime-asr-other-models.md) — 35 篇源文档
 - [realtime api directory realtime tts model apis](api/realtime-api-directory-realtime-tts-model-apis.md) — 51 篇源文档
-- [sandbox api](api/sandbox-api.md) — 19 篇源文档
+- [sandbox api](api/sandbox-api.md) — 46 篇源文档
 - [security api guide](api/security-api-guide.md) — 11 篇源文档
 - [skill api overview](api/skill-api-overview.md) — 13 篇源文档
 - [toolkits and frameworks](api/toolkits-and-frameworks.md) — 10 篇源文档
@@ -234,22 +234,23 @@
 
 ## 横切概念
 
-- [API Key 鉴权与接入配置](concepts/api-key-authentication.md) — 关联 10 个主题
-- [OpenAI 兼容接口](concepts/openai-compatible-api.md) — 关联 9 个主题
-- [RAG 检索增强生成](concepts/rag-retrieval.md) — 关联 10 个主题
-- [Token 计量与计费](concepts/token-billing.md) — 关联 10 个主题
-- [WebSocket 实时通信协议](concepts/websocket-realtime-protocol.md) — 关联 9 个主题
-- [业务空间与多租户隔离](concepts/workspace-isolation.md) — 关联 10 个主题
-- [函数调用与工具使用](concepts/function-calling.md) — 关联 9 个主题
-- [异步任务模式（提交与轮询）](concepts/async-task-pattern.md) — 关联 9 个主题
-- [流式输出（SSE）](concepts/streaming-output.md) — 关联 9 个主题
+- [API Key 鉴权与接入配置](concepts/api-key-authentication.md) — 关联 9 个主题
+- [MCP（模型上下文协议）](concepts/mcp-protocol.md) — 关联 7 个主题
+- [OpenAI 兼容接口](concepts/openai-compatible-interface.md) — 关联 9 个主题
+- [Token 计量与计费](concepts/token-and-billing.md) — 关联 10 个主题
+- [函数调用（Function Calling）](concepts/function-calling.md) — 关联 8 个主题
+- [异步任务模式（提交-轮询）](concepts/async-task-pattern.md) — 关联 8 个主题
+- [检索增强生成（RAG）](concepts/rag.md) — 关联 9 个主题
+- [沙箱执行环境](concepts/sandbox-execution.md) — 关联 7 个主题
+- [流式输出（SSE / Streaming）](concepts/streaming-output.md) — 关联 9 个主题
+- [长期记忆（Memory）](concepts/long-term-memory.md) — 关联 7 个主题
 
 ## 对比分析
 
-- [RAG 知识库与智能体记忆库对比](comparisons/rag-knowledge-base-vs-agent-memory.md) — 对比 2 个主题
-- [个人版与企业版 Token 计划对比](comparisons/token-plan-personal-vs-team.md) — 对比 2 个主题
+- [Managed Agents API 与 OpenAI 兼容 Agents API 对比](comparisons/managed-agents-vs-openai-compatible-agents.md) — 对比 2 个主题
+- [Token 计划个人版与团队版对比](comparisons/token-plan-personal-vs-team.md) — 对比 2 个主题
 - [图像生成与视频生成对比](comparisons/image-vs-video-generation.md) — 对比 2 个主题
-- [托管智能体 API 与 OpenAI 兼容智能体 API 对比](comparisons/managed-agents-vs-openai-compatible-agents.md) — 对比 2 个主题
-- [视觉理解与音频理解模型对比](comparisons/visual-vs-audio-understanding.md) — 对比 2 个主题
+- [实时语音识别与实时语音合成对比](comparisons/realtime-asr-vs-tts.md) — 对比 2 个主题
+- [模型微调、训练与评估对比](comparisons/fine-tuning-vs-training-vs-evaluation.md) — 对比 3 个主题
 - [语音合成与语音识别对比](comparisons/speech-synthesis-vs-recognition.md) — 对比 2 个主题
 

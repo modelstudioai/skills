@@ -1,216 +1,202 @@
 # agent development multimodal api references
 
-百炼多模态交互开发套件提供 WebSocket、AOQ 和 HTTP 三种接入协议，支持实时语音对话、视频通话、图片理解等多模态交互能力。开发者可通过 API 调用官方 Agent、集成三方语音模型、管理热词与长期记忆，构建面向终端设备的智能交互应用。本文汇总各协议的核心参数、使用方式及注意事项，供快速查阅。
+百炼多模态交互开发套件提供 WebSocket、AOQ 和 HTTP-SSE 三种接入协议，用于构建实时音视频对话应用。本页汇总各协议的适用场景、核心参数、官方 Agent 与插件的调用方式，以及热词、长期记忆等配套 OpenAPI，便于开发者快速定位所需接口。完整接口清单见 [API参考](../../raw/application-user-guide/agent-development/application-gallery/multimodal-products/multimodal-api-references.md)。
 
----
+## 协议选型
 
-## 接入协议概览
+| 协议 | 传输内容 | 典型场景 |
+| --- | --- | --- |
+| WebSocket | 音频二进制流 + JSON 指令/事件 | 首选方案，延迟低、资源占用少，支持全双工语音对话 |
+| AOQ | 媒体轨（音/视频）+ Data 轨（指令/事件） | 需要摄像头视频轨、移动端 SDK 集成 |
+| HTTP-SSE | 纯文本或图片，SSE 返回结果 | 无音频链路的文本问答、图片理解 |
 
-| 协议 | 适用场景 | 服务地址 |
-|------|---------|---------|
-| **WebSocket** | 实时音视频交互（首选） | `wss://dashscope.aliyuncs.com/api-ws/v1/inference` |
-| **AOQ** | 基于 WebRTC/MoQ 的实时音视频交互 | 通过 AppServer 获取连接凭证后由 SDK 建连 |
-| **HTTP (SSE)** | 纯文本或图片问答 | `https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation` |
+### WebSocket
 
-详细协议说明参见 [API参考](../../raw/application-user-guide/agent-development/application-gallery/multimodal-products/multimodal-api-references.md)。
+服务地址 `wss://dashscope.aliyuncs.com/api-ws/v1/inference`，握手时在 HTTP Header 中携带 `Authorization: Bearer your_api_key`。详细消息定义见 [WebSocket 协议](../../raw/_short/multimodal-interaction-protocol-23b12b66c717437f.md)。
 
-> **注意**：HTTP 协议不支持纯视觉应用，也不支持视频通话、极速视频/语音通话、语音翻译、新闻电台、儿童故事、录音纪要、主动导览、主动陪伴等 Agent。需要这些功能时必须使用 WebSocket 或 AOQ 协议。
+关键时序约束：收到 `Started` 仅表示会话创建成功，**必须等到 `DialogStateChanged` 且 `state` 为 `Listening` 后才能发送音频**。
 
----
+上行音频要求 16bit、单声道、有符号、little-endian PCM；可编码为 Opus 并将上传格式设为 `raw-opus` 以节省带宽。上传节奏按 `upstream.mode` 区分：
 
-## 鉴权与安全
+- `tap2talk` / `duplex`：持续上传，服务端做 VAD。建议每 100ms 一包，字节数 = `采样率 × 位深/8 × 间隔ms/1000`（16kHz/16bit/100ms → 3200 字节）。
+- `push2talk`：由 `SendSpeech` / `StopSpeech` 界定识别区间，发出 `SendSpeech` 后须立即上传音频。
 
-所有协议统一使用 API Key 进行鉴权：
+下行音频前发 `RespondingStarted`，结束发 `RespondingEnded`；客户端播放完毕后需上报 `LocalRespondingEnded`。
 
-```text
-"Authorization": "Bearer your_api_key"
+嵌入式设备注意 TLS 配置：TLS 1.2 及以上、开启 SNI、配置 GlobalSign Root CA - R46 证书。
+
+### AOQ
+
+先由业务 AppServer 换取临时连接凭证，API Key 不下发到客户端：
+
+```bash
+curl -X POST \
+  "https://{endpoint}/api/v1/webrtc/inference?model=multimodal-dialog" \
+  -H "Authorization: Bearer ${DASHSCOPE_API_KEY}" \
+  -H "Content-Type: application/json" \
+  -H "x-dashscope-rtc-transport: moq" \
+  -d '{}'
 ```
 
-- WebSocket：在 HTTP Upgrade 握手请求的 Header 中携带。
-- HTTP：在请求 Header 中携带，同时需设置 `X-DashScope-SSE: enable`。
-- AOQ：API Key 仅保存在业务 AppServer，由 AppServer 请求临时凭证后下发给客户端。
+响应字段映射到 `AoqConnectConfig`：`aoqTokenForClient→token`、`sid→sid`、`clientRelayCertFingerprint→certFingerprint`、`clientRelayEndpoints→relayEndpoints`、`extraInfo.workspaceIdHash→workspaceIdHash`。建连后通过 Data 轨发送 Start/Stop 指令，复用 WebSocket 的 Input/Output Message 协议。流程见 [AOQ 协议](../../raw/_short/multimodal-aoq-access-86d2558b6e5bb42e.md)。
 
-**安全建议**：将 API Key 配置到环境变量，禁止硬编码。客户端场景应从服务端获取临时鉴权 Token 再下发，避免 Key 泄露。
+> **注意**：仅当请求显式指定 `tokenExpiresInSecs` 时，响应才返回 `sidExpiresInSecs`，它表示**建连 Token 有效期**，不是会话时长，不要用它做会话超时控制。
 
----
+### HTTP-SSE
 
-## 支持的语音模型
+服务地址 `https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`，请求头必须包含 `X-DashScope-SSE: enable` 和 `Authorization: Bearer your_api_key`。
 
-### 语音识别（ASR）
-
-Paraformer、FunASR、Qwen-Audio-3.0-ASR-Flash-Streaming、千问3-ASR-Flash-Realtime、AppSpecificASR-Realtime（轻量版）。
-
-### 语音合成（TTS）
-
-CosyVoice-v2 / v3-Flash / v3-Plus / v3.5-Flash / v3.5-Plus、Qwen-Audio-3.0-TTS-Plus / Flash、千问3-TTS-Flash-Realtime / Instruct-Flash-Realtime、千问3-声音设计 / 声音复刻、Sambert、AppSpecificTTS（轻量版）。
-
-完整模型列表及音色信息参见 [WebSocket 协议](../../raw/_short/multimodal-interaction-protocol-23b12b66c717437f.md) 中的语音交互章节。
-
----
-
-## WebSocket 关键流程与参数
-
-### 调用时序
-
-1. 建立 WebSocket 连接并发送 **Start** 指令。
-2. 收到 `Started` 事件后，**必须等待** `DialogStateChanged` 且 `state` 为 `Listening`，才能开始上传音频。
-3. 交互过程中通过 Input Message（指令）控制流程，通过 Output Message（事件）接收结果。
-4. 结束时发送 **Stop** 指令，收到 `Stopped` 后断开连接。
-
-### 音频上传要求
-
-- 格式：16bit、单声道、有符号、little-endian PCM；可选 Opus 编码（设置 `upstream.mode` 为 `raw-opus`）。
-- 上传节奏：建议每 100ms 上传一次。以 16kHz/16bit 为例，每次 3200 字节。
-- `tap2talk` / `duplex` 模式：持续上传，服务端自动 VAD。
-- `push2talk` 模式：通过 `SendSpeech` / `StopSpeech` 控制起止。
-
-### 文本消息结构
+请求体固定 `model` 为 `multimodal-dialog`，`input.directive` 为 `Request`：
 
 ```json
 {
-  "header": {
-    "task_id": "uuid-string",
-    "action": "run-task",
-    "streaming": "duplex"
+  "model": "multimodal-dialog",
+  "input": {
+    "directive": "Request",
+    "app_id": "****************",
+    "text": "你好，北京今天的天气怎么样？"
   },
-  "payload": { ... }
+  "parameters": {
+    "client_info": { "user_id": "bi**********07" },
+    "images": [{ "type": "base64", "value": "base64String" }]
+  }
 }
 ```
 
-`task_id` 为本次连接唯一标识（建议 36 位 UUID），贯穿整个会话生命周期。
+主要参数：
 
----
+| 参数 | 必选 | 说明 |
+| --- | --- | --- |
+| `input.app_id` | 是 | 控制台"我的应用"中的应用 ID |
+| `input.dialog_id` | 否 | 不填为新对话；续聊时回传服务端下发的值（36 字符） |
+| `input.text` | 是 | 待处理文本；部分 Agent 允许空串，改由 `images`/`biz_params` 驱动 |
+| `parameters.client_info.user_id` | 是 | 终端用户 ID，最长 36 字符 |
+| `parameters.history` | 否 | 自定义问答历史，会覆盖服务端维护的历史并影响后续所有轮次；`role` 仅支持 `user`/`assistant`，不支持 `system` |
+| `parameters.images` | 否 | `type` 取 `base64` 或 `url`，仅多模态应用支持 |
+| `parameters.biz_params` | 否 | `user_defined_params`（透传给 Agent/插件）、`user_prompt_params`、`user_query_params` |
 
-## HTTP 协议关键参数
+完整字段表见 [HTTP 协议](../../raw/_short/multimodal-http-protocol-858f15c248c0bdb9.md)。
 
-请求体核心字段：
+> **注意**：HTTP 协议不支持纯视觉应用，也不支持视频通话、极速视频/语音通话、语音翻译、新闻电台、儿童故事、录音纪要、主动导览、主动陪伴等 Agent。这些能力只能走 WebSocket 或 AOQ。
 
-| 参数 | 说明 |
-|------|------|
-| `model` | 固定 `"multimodal-dialog"` |
-| `input.directive` | 固定 `"Request"` |
-| `input.app_id` | 应用 ID |
-| `input.dialog_id` | 对话 ID（不填则新建对话） |
-| `input.text` | 输入文本 |
-| `parameters.client_info.user_id` | 终端用户 ID（必填，≤36字符） |
-| `parameters.images[]` | 图片数据，支持 `base64` / `url` 两种 type |
-| `parameters.biz_params` | 透传给 Agent/插件的业务参数 |
+## 支持的语音模型
 
-响应通过 SSE 流式返回 `RespondingContent` 事件，包含 `text`（展示文本）、`spoken`（合成语音文本）、`finished`（是否结束）等字段。
+语音识别（ASR）：Paraformer 实时识别、FunASR 实时识别、Qwen-Audio-3.0-ASR-Flash-Streaming、qwen3-asr-flash-realtime、AppSpecificASR-Realtime（轻量版）。
 
-详细参数说明参见 [HTTP 协议](../../raw/_short/multimodal-http-protocol-858f15c248c0bdb9.md)。
+语音合成（TTS）：cosyvoice-v2、cosyvoice-v3-flash / v3-plus / v3.5-flash / v3.5-plus、qwen-audio-3.0-tts-plus / flash、qwen3-tts、qwen3-tts-instruct、qwen3-tts-vd（声音设计）、qwen3-tts-vc（声音复刻）、sambert、AppSpecificTTS（轻量版）。
 
----
+音色取值在控制台选定模型后于体验区查看；sambert 音色需去掉列表中的 `sambert-` 前缀和 `-v1` 后缀。使用复刻音色前须确认其状态为 `OK`。
 
-## AOQ 协议接入要点
+若内置语种或音色不满足需求，可用三方 ASR/TTS 替换：把三方识别文本以 `requestToRespond("prompt", text, params)` 送入对话链路，并将输出设为纯文本模式再交给三方 TTS。推荐两端都用流式以降低端到端延迟，详见 [调用三方语音模型](../../raw/_short/third-party-voice-integration-8ea83955d322380a.md)。发起 `requestToRespond` 前客户端须处于 `Listening`，否则先调 `Interrupt` 打断播报。
 
-1. **获取凭证**：AppServer 向 `https://{endpoint}/api/v1/webrtc/inference?model=multimodal-dialog` 发起 POST 请求，Header 中携带 `x-dashscope-rtc-transport: moq`。
-2. **建连**：客户端使用返回的 `token`、`sid`、`relayEndpoints` 等参数初始化 AOQ SDK，配置 Audio/Video/Data 轨道。
-3. **交互**：音视频走媒体轨，会话指令和事件走 Data 轨，消息格式与 WebSocket 协议一致。
-4. **结束**：发送 Stop 指令 → 收到 Stopped → 停止采集播放 → 断开连接。
+## 官方 Agent 与插件
 
-详见 [AOQ 协议](../../raw/_short/multimodal-aoq-access-86d2558b6e5bb42e.md)。
+Agent 参数统一放在 `biz_params.user_defined_params.<agent_code>` 下，服务端意图指令通过 `RespondingContent.output.extra_info.commands` 下发（JSON 字符串，需二次解析）。各 Agent 的入参、触发语与指令名见 [调用官方Agent](../../raw/_short/official-agent-297b22931e69e622.md)。
 
----
+几个高频约束：
 
-## 官方 Agent 调用
+- **语音翻译**：仅 `duplex` 模式，全程持续上传音频；`modelName` 目前只支持 `gummy`，`translationLanguages` 虽是列表但只接受一个目标语种。中/英译文用指定音色播报，日/韩用系统默认音色。
+- **视频通话**：进入后每 500ms 通过 `UpdateInfo` 上传一张截图，建议 720p/480p JPEG、≤180KB，每条指令只能带一张图，base64 裸数据不加前缀。
+- **极速视频通话**：基于千问-Omni，仅多模态应用的 `duplex` 模式，响应更快但只支持闲聊，不支持任何指令与插件。
+- **拍照问答**：收到 `visual_qa` 指令后，等状态回到 `Listening` 再以 `RequestToRespond` 上传图片。
 
-套件内置多种场景 Agent，通过 `biz_params.user_defined_params` 传参激活：
-
-| Agent | 关键参数 | 限制 |
-|-------|---------|------|
-| 新闻电台 | `news_radio.podcast_channel`（technology/entertainment/social） | 仅多模态应用 |
-| 语音翻译 | `voice_translate.sourceLanguage` / `translationLanguages` | 仅 duplex 模式，需持续上传音频 |
-| 拍照问答 | 服务端下发 `visual_qa` 指令后客户端上传图片 | 仅多模态应用 |
-| 视频通话 | `videos[].action`（connect/exit），每 500ms 上传一帧截图（≤180KB） | 仅多模态应用 |
-| 极速视频通话 | 基于千问-Omni，更快但不支持指令和插件 | 仅 duplex 模式 |
-
-Agent 指令通过 `extra_info.commands` 下发（JSON 字符串，需二次解析），执行结果通过 `command_results` 回传。详见 [调用官方Agent](../../raw/_short/official-agent-297b22931e69e622.md) 和 [多模态对话结果 extra_info 说明](../../raw/_short/extra-info-description-4c92bdeb30ee1ef8.md)。
-
----
-
-## 插件与三方语音集成
-
-### 插件调用
-
-通过 `biz_params.user_defined_params.{plugin_code}` 传入插件参数：
+插件分三类：推荐插件（天气、万年历、股价、油价、金价、银价、汇率、新闻资讯、路线规划、本地生活等，默认启用且 SDK 已集成，无需自行调用）、插件广场插件、自定义插件。后两者通过 `biz_params.user_defined_params.${your_plugin_code}` 传参：
 
 ```json
 {
   "biz_params": {
     "user_defined_params": {
-      "your_plugin_code": { "article_index": 2 }
+      "${your_plugin_code}": { "article_index": 2 }
     }
   }
 }
 ```
 
-推荐插件（天气、万年历、股价等）默认启用无需额外调用；自定义插件需完成创建+发布后绑定。
+自定义插件必须完成【创建插件】和【创建工具】两步并发布，否则在多模态控制台无法选中。参见 [调用插件](../../raw/_short/call-plugins-14618bf7fd2d95ca.md)。
 
-### 三方语音模型
+## 结果解析与端侧回调
 
-可替换套件内置 ASR/TTS：
-- **三方 ASR → 套件对话**：在 Listening 状态下调用 `requestToRespond("prompt", text, params)`。
-- **套件文本 → 三方 TTS**：设置输出为纯文本模式，流式转发给三方合成服务以降低延迟。
+`RespondingContent` 事件承载 LLM、Agent、插件的输出，关键字段：`dialog_id`、`round_id`、`llm_request_id`、`text`（对外文本，流式全量）、`spoken`（合成语音所用文本，流式全量）、`finished`、`extra_info`。
 
----
+`extra_info` 三个子结构：
 
-## 热词管理
+- `commands`：多模态应用下发的端侧指令，含 `name`、`params[]`、`command_request_id`、`intent_infos[]`。
+- `agent_info`：`device.device_id`、`round`（进入 Agent 后的轮次）、`intent_infos[]`（`domain` 即 Agent ID）。
+- `tool_calls`：插件与语音应用技能调用结果，`type` 固定 `FUNCTION`，含 `function.name` 与 `arguments`。
 
-通过 OpenAPI（Endpoint: `multimodaldialog.cn-beijing.aliyuncs.com`）程序化管理热词表，支持 CRUD 操作。在 Start 指令中通过 `parameters.upstream.vocabulary_id` 指定热词 ID，会覆盖管控台配置。
+技能回复方式在控制台配置为"根据执行情况回复"或"自动回复"。选择前者时下发结果带 `command_request_id`，端侧执行完须回传：
 
-RAM 账号需授予 `AliyunMultimodalDialogFullAccess` 权限。
+```json
+[
+  {
+    "command_request_id": "xxxx",
+    "invoke_result": {
+      "content": { "type": "text", "text": "成功打开" },
+      "structuredContent": { "success": true }
+    }
+  }
+]
+```
 
----
+字段细节见 [多模态对话结果 extra_info 说明](../../raw/_short/extra-info-description-4c92bdeb30ee1ef8.md)。
 
-## 长期记忆接口
+## 配套 OpenAPI
 
-Endpoint: `sfmmultimodalapp.cn-beijing.aliyuncs.com`，Region: `cn-beijing`。
+### 热词管理
 
-- 开启后默认按 `user_id` 维度存储用户画像（个人信息、兴趣爱好、行为偏好）。
-- 支持自定义 Profile Schema（CreateProfile / UpdateProfile / DeleteProfile / QueryProfile）及用户画像数据查询。
-- RAM 账号需授予 `AliyunSFMMultiModalAppFullAccess` 权限，且拥有对应工作空间访问权限。
+Endpoint `multimodaldialog.cn-beijing.aliyuncs.com`，API 版本 `2025-09-03`，使用 AccessKey 鉴权，RAM 用户需授予 `AliyunMultimodalDialogFullAccess`，且与创建应用的账号同属一个阿里云主账号。
 
----
+支持 `createVocabulary` / `deleteVocabulary` / `updateVocabulary` / `queryVocabulary`，热词条目形如 `{"text": "张三", "lang": "zh", "type": "contact_name"}`。创建返回 `vocabularyId`，在 Start 指令的 `parameters.upstream.vocabulary_id` 中引用即可生效——**该参数会覆盖管控台的热词配置**。详见 [管理热词](../../raw/_short/management-hot-words-6959c66e49ef4b42.md)。
 
-## 常见错误码速查
+### 长期记忆
 
-| 错误码 | 含义 | 解决方案 |
-|--------|------|---------|
-| `AccessDenied.Unpurchased` | 未开通百炼服务 | 前往模型广场开通 |
-| `Model.AccessDenied` | 非默认业务空间 | 使用默认业务空间的 API Key |
-| `ResponseTimeout` | 超过 1 分钟无交互 | 定期发送 HeartBeat 心跳 |
-| `421-InvalidParameter` | 参数取值错误（如 type 不是 transcript/[prompt](prompt.md)） | 修正参数 |
-| `424-AudioFormatError` | 音频格式不合规 | 检查 PCM 编码参数 |
-| `444-ClientAudioTimeout` | 长时间未收到客户端音频 | 按模式要求持续上传 |
-| `449-TooManyInterrupt` | 短时间过多打断请求 | 排查调用逻辑 |
+Endpoint `sfmmultimodalapp.cn-beijing.aliyuncs.com`，Region `cn-beijing`，SDK 为 `sfmmultimodalapp20250909`（Java）/ `alibabacloud-sfmmultimodalapp20250909`（Python），示例版本 1.1.2。RAM 账号需具备多模态交互开发套件管理权限，且在百炼拥有对应工作空间权限。
 
-完整错误码列表参见 [多模态交互套件-错误码](../../raw/_short/multimodal-error-code-27e8073eb3267722.md)。
+使用前先在应用配置中开启长期记忆开关。默认启用通用记忆策略（个人信息、兴趣爱好、近期行为），按 userId 维度存储并自动召回。自定义接口即时生效并覆盖默认策略：
 
----
+- 画像 schema：`CreateProfile` / `UpdateProfile` / `DeleteProfile` / `QueryProfile`
+- 画像数据：`QueryUserProfile`、`QueryMemoryConfig` 等
 
-## 限制与注意事项
+公共入参为 `workspaceId`、`appId`、`userDefinedId`（用户级配置时必填）。属性 `name` 应语义唯一，避免同时定义"姓名/名称/名字"这类近义项，否则影响抽取效果；`immutable=true` 时 `defaultValue` 必填。更新操作用 `attributesOperations[].op`（`add`/`update`/`delete`），`update`/`delete` 必须带 `attributeId`。接口清单见 [长期记忆开放接口](../../raw/_short/long-term-memory-api-d931e1e652900b01.md)。
 
-> **注意**：多模态交互目前仅支持从**默认业务空间**调用（WebSocket/HTTP），使用非默认空间的 API Key 会返回 `Model.AccessDenied`。AOQ 协议通过工作空间级 endpoint 接入，不受此限制。
+> **注意**：长期记忆文档中 RAM 策略名写作 `AliyunSFMMultiModalAppFullAcces`（疑似缺尾字母），且 Python 安装命令指向内网源 `yum.tbsite.net`，公网环境不可用。实际授权请以 RAM 控制台中的策略名为准，安装请改用公共 PyPI 源。
 
-- WebSocket 连接空闲超过 1 分钟会被网关断开，需发送心跳保活。
-- 使用复刻音色前须确认状态为 "OK"。
-- TLS 要求 ≥ 1.2，需开启 SNI 并配置 GlobalSign Root CA - R46 证书（RTOS/旧版 Linux 场景）。
-- `RequestToRespond` 的 `type` 仅支持 `transcript`（直接转语音）和 `prompt`（送大模型回答），其他值会导致连接断开。
-- 视频通话截图建议 720p/480p JPEG，单张 ≤ 180KB，每条指令仅传一张。
+## 限制与常见错误
+
+鉴权与安全：API Key 一律配置到环境变量，禁止硬编码；客户端场景应由服务端签发临时 Token 下发，不要在端上保存 API Key。
+
+> **注意**：[多模态交互套件-错误码](../../raw/_short/multimodal-error-code-27e8073eb3267722.md) 中 `Model.AccessDenied` 明确"目前多模态交互只支持从默认业务空间调用"，而 AOQ 接入文档要求按应用所在业务空间的接入域名请求凭证。两处口径不一致，跨业务空间调用前建议先用默认业务空间 API Key 验证连通性。
+
+高频错误码速查：
+
+| 错误码 | 位置 | 原因与处理 |
+| --- | --- | --- |
+| `AccessDenied.Unpurchased` | header | 未开通百炼服务，前往模型广场开通 |
+| `Model.AccessDenied` | header | 使用了非默认业务空间的 API Key |
+| `ResponseTimeout` | header | 超过 1 分钟无交互被网关断开，定期发送 `HeartBeat` |
+| `421 InvalidParameter` | header | 参数取值错误，连接断开。`RequestToRespond.type` 只能是 `transcript`（直接转语音）或 `prompt`（送大模型） |
+| `422 DirectiveNotSupported` | header | 指令名不在支持列表内 |
+| `432 AppConfigError` | header | 应用配置获取失败，按 `status_message` 修正 |
+| `433 BillingAuthError` | header | 账号未开通多模态交互服务 |
+| `444 ClientAudioTimeout` | header | 长时间收不到上行音频，按 mode 检查上传逻辑 |
+| `449 TooManyInterrupt` | header | 短时间内过多 `RequestToRespond`/`RequestToSpeak`，通常是调用逻辑 bug |
+| `424 AudioFormatError` | header | 音频格式不合规，ASR 无法解码 |
+| `425 NoInputAudioError` | payload | 无有效音频输入，**连接不断开**，补发正确音频即可 |
+
+区分要点：`error_code` 在 `header` 中的错误会断开连接，需重新建连；出现在 `payload` 中的错误（如 425）不影响连接，可在当前会话内恢复。
 
 ## 来源文档
 
-- [WebSocket 协议](../../raw/_short/multimodal-interaction-protocol-23b12b66c717437f.md) · [官网](https://help.aliyun.com/zh/model-studio/multimodal-interaction-protocol)
 - [API参考](../../raw/application-user-guide/agent-development/application-gallery/multimodal-products/multimodal-api-references.md) · [官网](https://help.aliyun.com/zh/model-studio/multimodal-api-references)
-- [HTTP 协议](../../raw/_short/multimodal-http-protocol-858f15c248c0bdb9.md) · [官网](https://help.aliyun.com/zh/model-studio/multimodal-http-protocol)
+- [WebSocket 协议](../../raw/_short/multimodal-interaction-protocol-23b12b66c717437f.md) · [官网](https://help.aliyun.com/zh/model-studio/multimodal-interaction-protocol)
 - [AOQ 协议](../../raw/_short/multimodal-aoq-access-86d2558b6e5bb42e.md) · [官网](https://help.aliyun.com/zh/model-studio/multimodal-aoq-access)
-- [调用三方语音模型](../../raw/_short/third-party-voice-integration-8ea83955d322380a.md) · [官网](https://help.aliyun.com/zh/model-studio/third-party-voice-integration)
+- [HTTP 协议](../../raw/_short/multimodal-http-protocol-858f15c248c0bdb9.md) · [官网](https://help.aliyun.com/zh/model-studio/multimodal-http-protocol)
 - [调用官方Agent](../../raw/_short/official-agent-297b22931e69e622.md) · [官网](https://help.aliyun.com/zh/model-studio/official-agent)
-- [管理热词](../../raw/_short/management-hot-words-6959c66e49ef4b42.md) · [官网](https://help.aliyun.com/zh/model-studio/management-hot-words)
-- [多模态对话结果 extra_info 说明](../../raw/_short/extra-info-description-4c92bdeb30ee1ef8.md) · [官网](https://help.aliyun.com/zh/model-studio/extra-info-description)
-- [多模态交互套件-错误码](../../raw/_short/multimodal-error-code-27e8073eb3267722.md) · [官网](https://help.aliyun.com/zh/model-studio/multimodal-error-code)
-- [长期记忆开放接口](../../raw/_short/long-term-memory-api-d931e1e652900b01.md) · [官网](https://help.aliyun.com/zh/model-studio/long-term-memory-api)
+- [调用三方语音模型](../../raw/_short/third-party-voice-integration-8ea83955d322380a.md) · [官网](https://help.aliyun.com/zh/model-studio/third-party-voice-integration)
 - [调用插件](../../raw/_short/call-plugins-14618bf7fd2d95ca.md) · [官网](https://help.aliyun.com/zh/model-studio/call-plugins)
+- [多模态对话结果 extra_info 说明](../../raw/_short/extra-info-description-4c92bdeb30ee1ef8.md) · [官网](https://help.aliyun.com/zh/model-studio/extra-info-description)
+- [管理热词](../../raw/_short/management-hot-words-6959c66e49ef4b42.md) · [官网](https://help.aliyun.com/zh/model-studio/management-hot-words)
+- [长期记忆开放接口](../../raw/_short/long-term-memory-api-d931e1e652900b01.md) · [官网](https://help.aliyun.com/zh/model-studio/long-term-memory-api)
+- [多模态交互套件-错误码](../../raw/_short/multimodal-error-code-27e8073eb3267722.md) · [官网](https://help.aliyun.com/zh/model-studio/multimodal-error-code)
 
 

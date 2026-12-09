@@ -799,7 +799,7 @@ Lite 套餐和Pro 套餐**均**支持套餐内全部模型（含千问、GLM、K
 
 ### Coding Plan 支持的模型列表会更新吗？
 
-Coding Plan 支持的模型会不定期更新，当前支持的模型以[Coding Plan概述](coding-plan.md)页面展示为准，敬请关注。
+当前支持的模型以[Coding Plan概述](coding-plan.md)页面展示为准，敬请关注。
 
 <a id="每个百炼账号支持同时开通几个-coding-plan"></a>
 

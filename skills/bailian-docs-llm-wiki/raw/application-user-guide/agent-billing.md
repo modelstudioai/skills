@@ -14,7 +14,7 @@ Agent 的费用取决于实际使用的运行时、模型和组件。模型调�
 | --- | --- | --- |
 | Managed Agents | 会话运行时、模型调用、工具及 MCP 调用 | [Managed Agents](agent-billing/managed-agents-billing.md) |
 | Flow Agent | 模型调用费用；所调用的知识库及工具按对应服务另计 | [Flow Agent](agent-billing/flow-agent-billing.md) |
-| Harness Agent | 会话运行时及数据保留 | [Harness Agent](agent-billing/sandbox-billing.md) |
+| Harness Sandbox | 会话运行时及数据保留 | [Harness Sandbox](agent-billing/sandbox-billing.md) |
 | RAG | 知识库规格与模型调用 | [RAG](agent-billing/billing-for-knowledge-base.md) |
 | Memory | 按记忆策略版本及计费项计量 | [Memory](agent-billing/billing-f23f20af1adb6c6b.md) |
 | ParseX | 解析与抽取分项；图文按页、音视频按秒 | [ParseX](agent-billing/pricing.md) |

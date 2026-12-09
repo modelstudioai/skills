@@ -42,7 +42,7 @@ curl -sS -X POST "$BASE_URL/agents/automations/auto_xxx/pause" \
 
 ## 响应字段
 
-返回完整 Automation 对象，`status` 为 `paused`。字段说明见 [Automations](../application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-automation.md#h-oa-automation-object)。
+返回完整 Automation 对象，`status` 为 `paused`。字段说明见 [Automations](openai-compatible-agents-api-automation-overview-3690a0b95ccb23c1.md#h-oa-automation-object)。
 
 `id`string
 

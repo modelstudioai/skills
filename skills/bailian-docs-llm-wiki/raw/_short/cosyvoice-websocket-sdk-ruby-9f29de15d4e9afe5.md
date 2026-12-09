@@ -16,7 +16,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ruby
 
 ## 快速开始
 
-将示例保存为 `example.rb`，运行 `ruby example.rb`。
+将示例保存为 `example.rb`，运行 `bundle exec ruby example.rb`。
 
 <a id="code-block"></a>
 

@@ -169,8 +169,8 @@ source_url: https://help.aliyun.com/zh/model-studio/qwenvl-ocr
 
 | 参数 | 值 |
 | --- | --- |
-| RPM（每分钟请求数） | 600 |
-| TPM（每分钟tokens） | 6,000,000 |
+| RPM（每分钟请求数） | 60,000 |
+| TPM（每分钟tokens） | 30,000,000 |
 
 <a id="新加坡-3"></a>
 
@@ -182,7 +182,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwenvl-ocr
 
 | 参数 | 值 |
 | --- | --- |
-| RPM（每分钟请求数） | 6000 |
+| RPM（每分钟请求数） | 60,000 |
 | TPM（每分钟tokens） | 30,000,000 |
 
 <a id="德国-法兰克福-3"></a>
@@ -399,7 +399,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwenvl-ocr
 
 | 参数 | 值 |
 | --- | --- |
-| RPM（每分钟请求数） | 6000 |
+| RPM（每分钟请求数） | 60,000 |
 | TPM（每分钟tokens） | 30,000,000 |
 
 <a id="德国-法兰克福-6"></a>

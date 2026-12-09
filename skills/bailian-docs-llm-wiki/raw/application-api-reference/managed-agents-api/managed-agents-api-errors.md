@@ -57,4 +57,4 @@ Managed Agents API 的错误响应结构与处理建议。
 
 > **重要**
 >
-> 排查问题时，可使用 `request_id` 定位具体请求；继续调用请对照[概览](managed-agents-api-overview.md)的接口清单。
+> 排查问题时，可使用 `request_id` 定位具体请求；继续调用请参考[概览](managed-agents-api-overview.md)中的 Endpoint 与请求约定。

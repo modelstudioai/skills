@@ -60,11 +60,41 @@ POST`/sandboxes`
 
 `lifecycle`object可选
 
-生命周期配置。子字段 `on_timeout`（string，到期行为，`pause` 表示到期暂停；也可传对象形式携带 `action`）、`auto_resume`（boolean，暂停后连接是否自动恢复）
+生命周期配置。
+
+`lifecycle.on_timeout`string可选
+
+到期行为，`pause` 表示到期暂停；也可传对象形式携带 `action`
+
+`lifecycle.auto_resume`boolean可选
+
+暂停后连接是否自动恢复
 
 `network`object可选
 
-实例级网络配置。子字段 `allowOut`（array<string>，出口白名单）、`denyOut`（array<string>，出口黑名单）、`maskRequestHost`（string，可选的请求 Host 覆盖）、`rules`（object，扩展网络规则）。兼容 `allow_public_traffic`、`allow_out`、`deny_out`、`mask_request_host`
+实例级网络配置。
+
+`network.allowPublicTraffic`boolean可选
+
+是否允许公网流量
+
+`network.allowOut`array<string>可选
+
+出口白名单
+
+`network.denyOut`array<string>可选
+
+出口黑名单
+
+`network.maskRequestHost`string可选
+
+可选的请求 Host 覆盖
+
+`network.rules`object可选
+
+扩展网络规则
+
+同时兼容 E2B 的 snake\_case 写法：`allow_public_traffic`、`allow_out`、`deny_out`、`mask_request_host`；建议使用上面的主字段，不要同时传两套冲突值
 
 <a id="响应字段"></a>
 
@@ -122,7 +152,13 @@ envd 访问地址
 
 ## 请求示例
 
-<a id="code-block"></a>
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
 
 ```bash
 curl -X POST "$BASE_URL/sandboxes" \
@@ -139,6 +175,34 @@ curl -X POST "$BASE_URL/sandboxes" \
   }'
 ```
 
+<a id="fig-code-group-java-tab"></a>
+
+Java
+
+<a id="code-code-group-java"></a>
+
+```java
+SandboxHandle sandbox = client.sandboxes().create(
+        SandboxCreateRequest.builder()
+                .templateId("your-template-id")
+                .timeout(Duration.ofMinutes(15))
+                .build());
+```
+
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
+
+```python
+sandbox = client.sandboxes.create(
+    SandboxCreateRequest(templateID="your-template-id", timeout=900)
+)
+```
+
+客户端初始化见[SDK](../../../application-user-guide/agent-development/sandbox/sandbox-start-using/sandbox-dashscope-sdk.md)。
+
 其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio/sandbox`，`BAILIAN_API_KEY` 为阿里云百炼 API Key。
 
 <a id="响应示例"></a>
@@ -149,7 +213,7 @@ curl -X POST "$BASE_URL/sandboxes" \
 
 创建成功返回 201。
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {

@@ -8,7 +8,7 @@ source_url: https://help.aliyun.com/zh/model-studio/sandbox-best-practice-aio
 
 AIO Sandbox 面向“浏览器自动化 + 代码执行 + 文件处理”连续发生的 Agent 任务。推荐基于全能型镜像（`all-in-one`）创建模版：3000 端口提供 browser 服务，5000 端口提供 Code Interpreter/envd 服务。Agent 可以在同一个隔离环境中完成网页访问、截图、下载、数据清洗、代码计算和结果导出。
 
-如果任务只需要访问网页、点击按钮、截图或下载文件，优先使用 [Browser Use Sandbox](sandbox-best-practice-browser-use.md)；只有浏览器产物需要立即交给 Python/Node.js 继续处理时，才选择 AIO Sandbox。
+如果任务只需要访问网页、点击按钮、截图或下载文件，优先使用 [Browser Use Sandbox](../../../../_short/sandbox-best-practice-browser-use-d8eb15165c532e03.md)；只有浏览器产物需要立即交给 Python/Node.js 继续处理时，才选择 AIO Sandbox。
 
 > **警告**
 >
@@ -33,7 +33,7 @@ AIO Sandbox 面向“浏览器自动化 + 代码执行 + 文件处理”连续�
 
 ## 推荐流程
 
-1.  基于全能型镜像（`all-in-one`）创建模版并获取 `templateCode`，详见[模版管理](sandbox-templates.md)。
+1.  基于全能型镜像（`all-in-one`）创建模版并获取 `templateCode`，详见[模版管理](../sandbox-how-to/sandbox-templates.md)。
 2.  使用模版创建沙箱，并设置足够的超时时间。浏览器冷启动、页面加载和代码执行会共同消耗时间。
 3.  通过 `sandbox.getHost(3000)` 获取 browser 服务公网 host。
 4.  轮询 `/health`，确认 browser 服务已经就绪。
@@ -224,6 +224,6 @@ print(json.dumps(summary, ensure_ascii=False))
 
 ## 下一步
 
--   [使用 Browser Use Sandbox](sandbox-best-practice-browser-use.md)：纯网页自动化类任务的最佳实践
--   [模版管理](sandbox-templates.md)：基于全能型镜像创建模版
--   [实例管理与使用](sandbox-sdk.md)：实例生命周期与数据面操作
+-   [使用 Browser Use Sandbox](../../../../_short/sandbox-best-practice-browser-use-d8eb15165c532e03.md)：纯网页自动化类任务的最佳实践
+-   [模版管理](../sandbox-how-to/sandbox-templates.md)：基于全能型镜像创建模版
+-   [实例管理与使用](../sandbox-how-to/sandbox-instance-management.md)：实例生命周期与数据面操作

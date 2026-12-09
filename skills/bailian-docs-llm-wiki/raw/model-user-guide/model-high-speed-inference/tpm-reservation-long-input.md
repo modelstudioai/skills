@@ -41,6 +41,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-long-input
 | 模型 | 最长输入 Token | 缓存折算系数 | 长输入阶梯系数 |
 | --- | --- | --- | --- |
 | qwen4-max | 1M | 0.05 | 无阶梯（1.0） |
+| qwen3.8-flash | 1M | 0.125 | 无阶梯（1.0） |
 | qwen3.8-max | 1M | 0.125 | 无阶梯（1.0） |
 | qwen3.7-flash-2026-07-15 | 1M | 0.2 | 输入输出相同<br>(0,32K\] 1x<br>(32K,256K\] 3x<br>(256,1m\] 6x |
 | qwen3.7-max-2026-05-20 | 256K | 0.1 | 无阶梯（1.0） |
@@ -55,7 +56,6 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-long-input
 | deepseek-v4-pro | 256K | 0.08 | 无阶梯（1.0） |
 | deepseek-v4-pro-0813 | 1M | 0.1 | 无阶梯（1.0） |
 | kimi-k2.6 | 256K | 0.2 | 无阶梯（1.0） |
-| qwen3.8-flash | 1M | 0.125 | 无阶梯（1.0） |
 | glm-5.1 | 200K | 0.2 | (0,32K\] 输入 1x / 输出 1x<br>(32K,200K\] 输入 1.33x / 输出 1.17x |
 
 三个典型模型看系数如何落到具体数字（均为单次请求的容量消耗，单位 kTPM）：

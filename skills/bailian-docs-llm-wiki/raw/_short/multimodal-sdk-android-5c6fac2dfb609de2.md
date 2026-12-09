@@ -29,7 +29,11 @@ MultiModalDialog SDK是阿里云千问团队提供的支持音视频端到端多
 -   导入示例代码，按照调用流程接入SDK。
 -   您可以直接运行压缩包中的 APK 测试程序，填入上方三个必要参数，即可进行测试。
 
-<table><tbody><tr><td><p>Package</p></td><td><p>Version</p></td></tr><tr><td><p><a href="https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f96a8.zip">bailian-multimodal-android-sdk-1.0.6.9.zip</a></p></td><td><p>1.0.6.9</p></td></tr><tr><td colspan="2"><p>更新时间：2026-12-03</p></td></tr></tbody></table>
+> **警告**
+>
+> 移动端集成请勿在客户端代码中硬编码或存储永久 API Key。建议将永久 API Key 保存在应用服务端，由服务端[生成临时 API Key](../model-api-reference/more-about-models/generate-temporary-api-key.md)并下发给客户端，降低密钥泄漏风险。
+
+<table><tbody><tr><td><p>Package</p></td><td><p>Version</p></td></tr><tr><td><p><a href="https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/files/6a4b3c2d1e0f97d6.zip">bailian-multimodal-android-sdk-1.0.6.10.zip</a></p></td><td><p>1.0.6.10</p></td></tr><tr><td colspan="2"><p>更新时间：2026-12-09</p></td></tr></tbody></table>
 
 <a id="sdk接入"></a>
 
@@ -106,7 +110,7 @@ implementation libs.core.ktx
 | --- | --- | --- | --- |
 | 参数名称 | 是否必须 | 值 | 说明 |
 | url | 是 | String | 请求的服务端地址。<br><br>WebSocket 链路地址：wss://dashscope.aliyuncs.com/api-ws/v1/inference |
-| api\_key | 是 | String | 百炼服务接入[API Key](../model-api-reference/preparations/get-api-key.md)。请您在百炼平台创建API\_KEY，移动端为了安全考虑，您也可以在服务端接入[短时Token](../model-api-reference/more-about-models/generate-temporary-api-key.md)，并下发给客户端使用。 |
+| api\_key | 是 | String | 百炼服务接入[API Key](../model-api-reference/preparations/get-api-key.md)。请您在百炼平台创建API\_KEY，移动端为了安全考虑，您也可以在服务端生成[临时 API Key](../model-api-reference/more-about-models/generate-temporary-api-key.md)，并下发给客户端使用。 |
 | workspace\_id | 是 | String | 百炼管控台，业务空间 ID。 |
 | app\_id | 是 | String | 您在管控台创建的应用 ID。 |
 | chain\_mode | 是 | String | WebSocket。 |
@@ -790,7 +794,7 @@ LiveAI（视频通话）是百炼多模交互提供的官方Agent。通过Androi
 #### 快速体验
 
 1.  在百炼多模态应用中启用 LiveAI，准备该应用的 API Key、Workspace ID 和 App ID。License 模式还需 AppSecret。
-2.  安装 SDK 压缩包根目录的体验 APK `BailianDemo-v1.0.6.9.apk`，或在 Android Studio 中打开项目并运行 `app`。
+2.  安装 SDK 压缩包根目录的体验 APK `BailianDemo-v1.0.6.10.apk`，或在 Android Studio 中打开项目并运行 `app`。
 3.  填好配置，点击「LiveAI 图片序列」，授予麦克风权限。页面会显示内置示例图片 `app/src/main/assets/liveai.jpg`；看到「已提交 LiveAI 切换请求」后，稍等片刻再问「画面里有什么？」。
 
 此入口固定使用 WebSocket 全双工。如需替换示例图片，请使用小于 180 × 1024 字节的 JPEG 覆盖 `liveai.jpg`；预览和上传使用同一文件。

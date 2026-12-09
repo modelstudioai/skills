@@ -1,35 +1,137 @@
 # rag api rag api wiki generation
 
-Wiki 生成相关 API 用于管理知识库的 Wiki 自动生成流程，包括查询生成进度、取消生成、浏览目录结构、查看链接图谱和统计信息。所有接口均为 POST 方法，需先完成 Endpoint 与鉴权配置，并通过创建或更新知识库开启 Wiki 功能。本文汇总各接口的核心参数、调用方式与注意事项，帮助开发者快速集成。
+Wiki 生成 API 用于管理知识库的 Wiki 自动生成流程，包括进度查询、取消生成、目录浏览、链接图谱查询、总览获取和统计信息查询。所有接口均为 POST 方法，需先完成 Endpoint 与鉴权配置，且大部分接口要求知识库已开启 Wiki 功能。本文汇总各接口的核心参数、调用方式与注意事项，帮助开发者快速集成 Wiki 管理能力。
+
+---
 
 ## 接口总览
 
+Wiki 生成模块提供以下六个接口，详见 [Wiki 生成与总览](../../raw/application-api-reference/rag-api/rag-api-wiki-generation.md)：
+
 | 接口 | 路径 | 用途 |
 |------|------|------|
-| [查询生成进度](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-progress.md) | `/api/v1/indices/wiki/progress` | 按文档级状态统计知识库内文档数量 |
-| [取消生成](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-cancel.md) | `/api/v1/indices/wiki/cancel` | 中断当前正在进行的 Wiki 生成 |
-| [查询目录列表](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-list-folders.md) | `/api/v1/indices/wiki/folders/list` | 逐层查询 Wiki 目录结构 |
-| [查询链接图谱](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-graph.md) | `/api/v1/indices/wiki/graph` | 查询页面间链接关系与图谱规模 |
-| [查询 Wiki 总览](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-index.md) | `/api/v1/indices/wiki/index` | 获取 Wiki 简介与按类型分组的目录条目 |
-| [查询统计信息](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-stats.md) | `/api/v1/indices/wiki/stats` | 查询页面数、类型分布、链接数与孤立页数 |
+| 查询生成进度 | `/api/v1/indices/wiki/progress` | 按文档级状态统计知识库内文档数量 |
+| 取消生成 | `/api/v1/indices/wiki/cancel` | 中断当前正在进行的 Wiki 生成 |
+| 查询目录列表 | `/api/v1/indices/wiki/folders/list` | 逐层查询 Wiki 目录结构 |
+| 查询链接图谱 | `/api/v1/indices/wiki/graph` | 查询页面间链接关系与图谱规模 |
+| 查询 Wiki 总览 | `/api/v1/indices/wiki/index` | 获取 Wiki 简介与按类型分组的目录条目 |
+| 查询统计信息 | `/api/v1/indices/wiki/stats` | 查询页面数、类型分布、链接数与孤立页数 |
+
+---
 
 ## 前提条件
 
-- **Endpoint**：`https://{workspace_id}.cn-beijing.maas.aliyuncs.com`（`workspace_id` 为业务空间 ID）
+- **Endpoint**：`https://{workspace_id}.cn-beijing.maas.aliyuncs.com`（`{workspace_id}` 为业务空间 ID）
 - **鉴权**：请求头 `Authorization: Bearer $BAILIAN_API_KEY`
-- **Wiki 开启**：除「查询生成进度」外，其余接口均要求知识库已开启 Wiki。开启方式为创建知识库时设置或通过更新知识库接口启用。
+- **Wiki 开启**：除"查询生成进度"外，其余接口均要求知识库已开启 Wiki。开启方式为创建知识库时设置，或通过更新知识库接口开启。
 
-> **注意**：[查询生成进度](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-progress.md) 不要求知识库已开启 Wiki——未开启时所有文档落在 `none` 档；而目录列表、总览、统计、图谱、取消等接口在未开启时会返回 `Index.WikiNotEnabled` 错误。
+> **注意**：[查询生成进度](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-progress.md) 不要求知识库已开启 Wiki——未开启时所有文档落在 `none` 档；而 [取消生成](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-cancel.md)、目录列表、链接图谱、总览、统计等接口在未开启 Wiki 时会返回 `Index.WikiNotEnabled` 错误。
 
-## 关键参数说明
+---
 
-### 公共参数
+## 公共请求参数
 
-所有接口均需传入 `index_id`（string），即创建知识库返回的 `data.pipelineId`。
+所有接口的请求体中均包含：
 
-### 页面类型枚举
+| 字段 | 必填 | 类型 | 说明 |
+|------|------|------|------|
+| `index_id` | 是 | string | 知识库 ID，即创建知识库并导入返回的 `data.pipelineId` |
 
-多个接口支持 `page_types` 过滤，取值如下：
+---
+
+## 各接口关键参数与行为
+
+### 1. 查询生成进度
+
+**POST** `/api/v1/indices/wiki/progress`
+
+仅需 `index_id`，返回六档文档计数：
+
+| 状态 | 含义 |
+|------|------|
+| `none` | 无需 Wiki 处理（未开启 Wiki 时全部文档在此档） |
+| `pending` | 待提交（新导入或取消后的文档） |
+| `processing` | 生成中 |
+| `cancelling` | 取消中（异步过渡态） |
+| `ready` | 生成成功 |
+| `failed` | 生成失败（不会自动重试，需手动重新提交） |
+
+六个字段恒有值，无对应文档时为 `0`，只统计导入完成的文档。
+
+### 2. 取消生成
+
+**POST** `/api/v1/indices/wiki/cancel`
+
+仅需 `index_id`。关键行为：
+
+- 返回 `data.accepted: true` 仅代表**已受理**，撤销是异步过程
+- 已生成成功的页面原样保留，不改变 Wiki 开启状态
+- 重复调用幂等，不会重复撤销同一篇文档
+- 取消尚未结束时，提交 Wiki 生成的接口会返回 `Index.WikiCancelInProgress`
+
+用"查询生成进度"观察文档最终落回 `pending`、`ready` 或 `failed`。
+
+### 3. 查询目录列表
+
+**POST** `/api/v1/indices/wiki/folders/list`
+
+| 字段 | 必填 | 类型 | 说明 |
+|------|------|------|------|
+| `parent_id` | 否 | string | 上级目录 ID，不传或空串表示根目录 |
+| `page_types` | 否 | array\<string\> | 按页面类型过滤并统计 `page_count`，可选值：`SUMMARY`、`ENTITY`、`CONCEPT`、`INDEX` |
+
+返回每个子目录的 `folder_id`、`name`、`path`、`depth`、`page_count`、`has_children`。将 `folder_id` 作为下次请求的 `parent_id` 即可逐层展开。拿到目录后可配合"查询 Wiki 页面列表"接口读取具体页面。
+
+### 4. 查询链接图谱
+
+**POST** `/api/v1/indices/wiki/graph`
+
+详见 [查询链接图谱](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-graph.md)。
+
+| 字段 | 必填 | 类型 | 说明 |
+|------|------|------|------|
+| `mode` | 否 | string | `OVERVIEW`（全库概览）或 `CENTERED`（以指定页面为中心） |
+| `center_slug` | 条件必填 | string | `CENTERED` 模式必填，页面路径标识，最长 255 字节 |
+| `depth` | 否 | integer | 扩展层数，仅 `CENTERED` 生效，默认 `1`，范围 1–3 |
+| `page_types` | 否 | array\<string\> | 节点类型过滤 |
+| `limit` | 否 | integer | 节点数上限，默认 `500`，范围 1–2000 |
+
+返回 `nodes`（含 `slug`、`title`、`page_type`、`link_count`）、`edges`（`source` → `target`）和 `meta`（`total`、`returned`、`truncated`）。
+
+> **注意**：`meta.total` 是知识库中符合筛选条件的页面总数，**不是**本次子图的节点数。当 `truncated` 为 `true` 时，需调大 `limit` 或改用 `CENTERED` 模式缩小范围以获取完整子图。
+
+### 5. 查询 Wiki 总览
+
+**POST** `/api/v1/indices/wiki/index`
+
+| 字段 | 必填 | 类型 | 说明 |
+|------|------|------|------|
+| `page_types` | 否 | array\<string\> | 要返回的分组类型，默认返回 `SUMMARY`、`ENTITY`、`CONCEPT` 三类 |
+| `limit` | 否 | integer | 每个分组最多返回条数，默认 `50`，最大 200 |
+| `cursor` | 否 | string | 分页游标，首屏不传，翻页时传回目标分组的 `next_cursor` |
+
+返回 `intro`（简介文本）、`version`（总览页版本号）和 `groups`（按类型分组，每组含 `total`、`items`、`next_cursor`）。各分组独立分页，`next_cursor` 为空串表示该分组已无更多数据。
+
+### 6. 查询统计信息
+
+**POST** `/api/v1/indices/wiki/stats`
+
+仅需 `index_id`，返回：
+
+| 字段 | 说明 |
+|------|------|
+| `total_pages` | 页面总数 |
+| `pages_by_type` | 各类型页面数（`SUMMARY`/`ENTITY`/`CONCEPT`/`INDEX`） |
+| `total_links` | 链接总数（各页面链出数之和） |
+| `orphan_count` | 孤立页数量（无任何页面链入，不含 `INDEX` 类型） |
+
+尚未生成页面时所有值为 `0`，`pages_by_type` 为空对象。
+
+---
+
+## 页面类型枚举
+
+所有涉及 `page_types` 的接口共用以下四种类型：
 
 | 值 | 含义 |
 |----|------|
@@ -38,66 +140,58 @@ Wiki 生成相关 API 用于管理知识库的 Wiki 自动生成流程，包括�
 | `CONCEPT` | 概念页 |
 | `INDEX` | 总览页 |
 
-不传或传空数组表示全部类型，重复取值自动去重。
+---
 
-### 查询生成进度 — 响应状态档位
+## 公共响应结构
 
-`data` 中六个字段恒有值（无对应文档时为 0）：
+所有接口成功时返回 HTTP 200，响应体结构一致：
 
-| 字段 | 含义 |
-|------|------|
-| `none` | 无需 Wiki 处理（未开启 Wiki 时全部落此档） |
-| `pending` | 待提交（新导入或被撤销的文档） |
-| `processing` | 生成中 |
-| `cancelling` | 取消中（异步过渡态） |
-| `ready` | 生成成功 |
-| `failed` | 生成失败（不会自动重试，需手动重新提交） |
+```json
+{
+  "request_id": "...",
+  "status_code": 200,
+  "code": "Success",
+  "message": "success",
+  "status": "SUCCESS",
+  "success": true,
+  "data": { ... }
+}
+```
 
-### 查询链接图谱 — 模式与分页
+- **判定调用结果以 `success` 字段为准**，`status_code` 是业务状态码，不代表 HTTP 状态码。
+- 排查问题时请提供 `request_id`。
 
-| 参数 | 说明 |
-|------|------|
-| `mode` | `OVERVIEW`（全库概览，默认）或 `CENTERED`（以指定页面为中心） |
-| `center_slug` | CENTERED 模式必填，最长 255 字节 |
-| `depth` | 扩展层数，仅 CENTERED 生效，范围 1–3，默认 1 |
-| `limit` | 节点数上限，范围 1–2000，默认 500 |
+---
 
-当节点数达到 `limit` 时 `meta.truncated` 为 `true`，需调大 limit 或改用 CENTERED 模式。
+## 通用错误码
 
-### 查询 Wiki 总览 — 分组分页
+| HTTP 状态码 | 错误码 | 说明 |
+|-------------|--------|------|
+| 400 | `Index.InvalidParameter` | 参数缺失、非法或越界 |
+| 400 | `Index.IndexNotExist` | 知识库不存在或不在当前业务空间 |
+| 400 | `Index.IndexFrozen` | 知识库已冻结或正在解冻 |
+| 400 | `Index.WikiNotEnabled` | 知识库未开启 Wiki |
+| 400 | `Index.WikiPreconditionNotMet` | 知识库刚创建尚未就绪（仅取消接口） |
+| 400 | `Index.WikiFolderNotFound` | 指定目录不存在（仅目录列表接口） |
+| 400 | `Index.WikiPageNotFound` | 指定页面不存在（仅图谱接口） |
+| 400 | `Index.WikiResourceNotFound` | Wiki 内容不存在 |
 
-- `limit`：每个分组最多返回条数，默认 50，最大 200
-- `cursor`：分页游标，各分组独立维护 `next_cursor`，为空串表示无更多数据
-- 不传 `page_types` 时默认返回 SUMMARY、ENTITY、CONCEPT 三类分组（不含 INDEX）
+通用鉴权与服务开通错误码见 Knowledge API 错误码文档。
 
-### 查询目录列表 — 逐层展开
-
-- `parent_id`：不传或空串查根目录；将返回的 `folder_id` 作为下次请求的 `parent_id` 即可逐层展开
-- 返回的 `has_children` 标识是否还有下级目录，`page_count` 包含该目录及全部下级目录的页面总数
+---
 
 ## 使用示例
 
-### 查询生成进度
+以查询生成进度为例：
 
 ```bash
-curl -X POST "$BASE_URL/api/v1/indices/wiki/progress" \
+curl -X POST "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/indices/wiki/progress" \
   -H "Authorization: Bearer $BAILIAN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"index_id": "x7k2m9q4zt"}'
 ```
 
-### 取消生成
-
-```bash
-curl -X POST "$BASE_URL/api/v1/indices/wiki/cancel" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"index_id": "x7k2m9q4zt"}'
-```
-
-返回 `data.accepted: true` 仅代表受理，撤销为异步过程。用查询生成进度接口观察最终状态。
-
-### 以页面为中心查询图谱
+以 CENTERED 模式查询链接图谱：
 
 ```bash
 curl -X POST "$BASE_URL/api/v1/indices/wiki/graph" \
@@ -112,28 +206,25 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/graph" \
   }'
 ```
 
+---
+
 ## 限制与注意事项
 
-1. **取消是异步的**：[取消生成](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-cancel.md) 返回成功仅表示受理。取消期间文档处于 `cancelling` 状态，此时调用提交 Wiki 生成接口会返回 `Index.WikiCancelInProgress`。重复调用取消不会重复撤销同一篇文档。
-
-2. **失败文档不自动重试**：`failed` 状态的文档不会被再次自动生成，需通过提交接口手动重新提交。
-
-3. **图谱截断**：[查询链接图谱](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-graph.md) 默认最多返回 500 个节点。`meta.truncated` 为 `true` 时应调大 `limit`（最大 2000）或使用 CENTERED 模式缩小范围。图谱只返回两端都在 nodes 中的连边。
-
-4. **孤立页统计**：统计接口中的 `orphan_count` 不含 INDEX 类型页面，仅统计没有任何页面链入的非总览页。
-
-5. **通用错误码**：所有接口共享 `Index.InvalidParameter`（参数非法）和 `Index.IndexNotExist`（知识库不存在）。已开启 Wiki 的接口还可能返回 `Index.IndexFrozen`（知识库冻结）和 `Index.WikiNotEnabled`（未开启 Wiki）。完整错误码参见 Knowledge API 错误码文档。
-
-6. **响应判定**：以 `success` 字段为准判断调用结果，`status_code` 为业务状态码而非 HTTP 状态码。排查问题时提供 `request_id`。
+1. **失败文档不自动重试**：`failed` 状态的文档需手动通过提交接口重新触发生成。
+2. **取消是异步操作**：调用取消接口后需轮询进度接口确认最终状态，取消期间不可提交新的生成任务。
+3. **图谱截断**：默认 `limit=500`，大型知识库可能触发截断，注意检查 `meta.truncated`。
+4. **总览分页独立**：各 `page_type` 分组各自维护游标，翻页时需传回对应分组的 `next_cursor`。
+5. **孤立页不含总览页**：统计接口中 `orphan_count` 排除了 `INDEX` 类型页面。
+6. **目录列表的 `page_count` 含下级**：返回的页面数是该目录及其全部下级目录中符合筛选条件的页面总数，而非仅当前目录。
 
 ## 来源文档
 
 - [Wiki 生成与总览](../../raw/application-api-reference/rag-api/rag-api-wiki-generation.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-wiki-generation)
 - [查询生成进度](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-progress.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-wiki-progress)
+- [取消生成](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-cancel.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-wiki-cancel)
 - [查询目录列表](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-list-folders.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-wiki-list-folders)
+- [查询链接图谱](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-graph.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-wiki-graph)
 - [查询 Wiki 总览](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-index.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-wiki-index)
 - [查询统计信息](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-stats.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-wiki-stats)
-- [取消生成](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-cancel.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-wiki-cancel)
-- [查询链接图谱](../../raw/application-api-reference/rag-api/rag-api-wiki-generation/rag-api-wiki-graph.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-wiki-graph)
 
 

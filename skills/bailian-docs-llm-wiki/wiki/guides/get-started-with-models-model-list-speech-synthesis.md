@@ -1,151 +1,145 @@
 # get started with models model list speech synthesis
 
-百炼平台提供多种语音合成（TTS）模型，涵盖 Qwen-Audio-TTS、CosyVoice、MiniMax Speech 及传统 Sambert 等系列，支持从低延迟实时交互到高品质内容创作的全场景需求。开发者可通过 WebSocket 流式接入或非实时 HTTP API 调用这些模型，将文本转换为自然流畅的语音输出。本文汇总各模型的定位、能力差异、计费方式与调用限制，帮助快速选型。
+百炼平台的语音合成（TTS）模型分为 Qwen-Audio-TTS、CosyVoice、声音复刻/设计服务，以及第三方与传统模型四大类，输入模态均为 Text、输出为 Audio。各系列均提供 Plus（侧重音质与表现力）和 Flash（侧重低延迟实时交互）两档，按合成字符数计费，并支持流式与非流式两种调用路径。本页汇总可用模型、价格、限流与接入方式，便于选型和集成。
 
-## 模型总览
+## 支持的模型
 
-根据 [语音合成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-synthesis.md) 模型列表，当前可用的语音合成模型分为以下几类：
+完整清单见 [语音合成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-synthesis.md) 与 [其他模型](../../raw/_short/model-list-speech-synthesis-other-models-04c4a185ed0b3048.md)。
 
-### Qwen-Audio-TTS 系列（推荐）
+### Qwen-Audio-TTS 系列（阿里云百炼）
 
-最新一代语音合成大模型，支持 free-style 指令遵循和细粒度标签控制（情绪、语气、角色、语速、音量），对含噪声/混响参考音频具有更强鲁棒性。
+| 模型 | 定位 | 语气标签 / 背景设定 | 可用地域 |
+| --- | --- | --- | --- |
+| `qwen-audio-3.1-tts-plus` | 精品音色、有声内容、影视配音 | 支持 / 支持 | 北京、新加坡 |
+| `qwen-audio-3.1-tts-flash` | 语音助手、实时对话、智能客服 | 支持 / 支持 | 北京、新加坡、法兰克福（欧盟） |
+| `qwen-audio-3.0-tts-plus` | 高音质专业场景，更多小语种与中文方言 | 支持 / 支持 | 北京、新加坡 |
+| `qwen-audio-3.0-tts-flash` | 低延迟交互，方言发音增强 | 支持 / 支持 | 北京、新加坡 |
 
-| 模型 | 定位 | 适用场景 |
-|------|------|----------|
-| `qwen-audio-3.1-tts-plus` | 精品音质，高分辨率 | 有声书、影视配音、品牌声音设计 |
-| `qwen-audio-3.1-tts-flash` | 低延迟实时合成 | 语音助手、实时对话、智能客服 |
-| `qwen-audio-3.0-tts-plus` | 高质量生成（上一代） | 内容创作、专业语音服务 |
-| `qwen-audio-3.0-tts-flash` | 实时交互（上一代） | 低延迟交互场景 |
+共同能力：free-style 指令遵循 + 细粒度标签控制（情绪、语气、角色、语速、音量、合成风格）；声音复刻场景对含噪声、混响的参考音频鲁棒性更强。详见 [qwen-audio-3.1-tts-plus](../../raw/_short/qwen-audio-3-1-tts-plus-897ef4dc179edd29.md)。
 
-所有 Qwen-Audio-TTS 模型均支持**语气标签**和**背景设定**能力，输入模态为 Text，输出模态为 Audio。详见 [qwen-audio-3.1-tts-plus](../../raw/_short/qwen-audio-3-1-tts-plus-897ef4dc179edd29.md) 和 [qwen-audio-3.1-tts-flash](../../raw/_short/qwen-audio-3-1-tts-flash-e5865533dd0cb436.md)。
+### CosyVoice 系列（通义实验室 / 阿里云百炼）
 
-### CosyVoice 系列
+| 模型 | 关键特性 | 多语种 |
+| --- | --- | --- |
+| `cosyvoice-v3.5-plus` | 超高表现力，声音克隆 + 声音设计升级，首包延迟大幅降低 | 中、英、德、法、俄、日、韩、葡、泰、印尼、越南 |
+| `cosyvoice-v3.5-flash` | 同上能力的高性能版本，实时合成 | 同上 |
+| `cosyvoice-v3-plus` | 高音质、高复刻相似度，5–20s 参考音频即可克隆 | — |
+| `cosyvoice-v3-flash` | 自然度/韵律/情感提升，克隆新增德、西、法、意、俄 | 德、西、法、意、俄等 |
+| `cosyvoice-v2` | 上一代生成式 TTS，支持实时流式合成 | — |
 
-通义实验室出品，主打声音克隆与多语种合成，仅需 5–20 秒参考音频即可复刻高相似度声音。
+v3.5 系列支持 free-style 指令控制，说话人相似度高。参考 [cosyvoice-v3.5-plus](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-synthesis/cosyvoice-v3-5-plus.md)、[cosyvoice-v3-flash](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-synthesis/cosyvoice-v3-flash.md)。
 
-| 模型 | 特点 | 多语种支持 |
-|------|------|-----------|
-| `cosyvoice-v3.5-plus` | 超高表现力，free-style 指令控制 | 中、英、德、法、俄、日、韩、葡、泰、印尼、越南 |
-| `cosyvoice-v3.5-flash` | 高性能，低首包延迟 | 同上 |
-| `cosyvoice-v3-plus` | 高音质克隆 + 合成 | — |
-| `cosyvoice-v3-flash` | 高性能克隆 + 合成 | 增加德、西、法、意、俄小语种 |
-| `cosyvoice-v2` | 上一代生成式合成 | — |
+### 声音复刻与声音设计
 
-详见 [cosyvoice-v3.5-plus](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-synthesis/cosyvoice-v3-5-plus.md)。
+| 模型 | 说明 | 计费 | RPM |
+| --- | --- | --- | --- |
+| `qwen-voice-enrollment` | ≥5s 音频复刻，配合 `qwen3-tts-vc-realtime` 输出 10 个语种 | 0.01 元/次 | 180 |
+| `voice-enrollment` | 免训练特征提取复刻；声音设计基于 FunAudioGen-VD，用文本 Prompt 描述音色/语气/语速/情绪 | 暂无公开定价 | 600 |
 
-### 声音复刻服务
+两者的 API 入口不同：`qwen-voice-enrollment` 走千问音色复刻 HTTP API，`voice-enrollment` 走通用音色复刻/设计 HTTP API，不可混用。
 
-| 模型 | 说明 |
-|------|------|
-| `voice-enrollment` | 基于 FunAudioGen-VD，支持音频复刻和文本 Prompt 声音设计 |
-| `qwen-voice-enrollment` | 千问系列声音复刻，5 秒以上音频即可复刻，配合 qwen3-tts-vc-realtime 使用，支持 10 个语种输出 |
+### 第三方与传统模型
 
-### 其他模型
+| 模型 | 供应商 | 最大输入 | 备注 |
+| --- | --- | --- | --- |
+| `MiniMax/speech-2.8-hd`、`MiniMax/speech-02-hd` | MiniMax | 10000 | HD 音质档 |
+| `MiniMax/speech-2.8-turbo`、`MiniMax/speech-02-turbo` | MiniMax | 10000 | Turbo 低延迟档 |
+| `qwen3-tts-flash` | 阿里云百炼 | — | 离线合成，17 种拟人音色 |
+| `qwen3-tts-flash-realtime` | 阿里云百炼 | — | 实时合成，17 种拟人音色，同一音色多语言输出 |
+| `sambert-*-v1` | 阿里云百炼 | — | SAMBERT+NSFGAN，40+ 预置音色（如 `sambert-zhimiao-emo-v1` 多情感） |
 
-根据 [其他模型](../../raw/_short/model-list-speech-synthesis-other-models-04c4a185ed0b3048.md) 列表，还包括：
+MiniMax 模型能根据上下文预测情绪与语调，适用于播客、有声书、数字人等场景，参见 [MiniMax/speech-2.8-hd](../../raw/_short/speech-2-8-hd-53f31ae07031b109.md)。Sambert 音色 ID 列表见 [Sambert语音合成](../../raw/_short/sambert-2b5b127e643ef6a2.md)。
 
-- **MiniMax Speech 系列**：`speech-2.8-hd`、`speech-2.8-turbo`、`speech-02-hd`、`speech-02-turbo`，由 MiniMax 提供推理服务，可根据上下文智能预测情绪语调。
-- **qwen3-tts-flash / qwen3-tts-flash-realtime**：17 种拟人音色，支持多语言方言，自适应语气调节。
-- **Sambert 语音合成**：传统 SAMBERT+NSFGAN 方案，40+ 预置音色，RPM 上限高达 1200。
+## 关键参数与价格
 
-## 计费对比
+以下为华北2（北京）原价，单位「元/万字符」，不含限时优惠；活动价请在百炼控制台模型广场查看。
 
-> **注意**：Qwen-Audio-3.1 系列采用 **Token 计费**（输入/输出分别计价），而其余模型均采用**字符计费**。两种计费口径不同，不可直接按单价比较成本。
+| 模型 | 北京 | 新加坡（国际） | RPM |
+| --- | --- | --- | --- |
+| qwen-audio-3.1-tts-plus | 1.4 | 2.19 | 180 |
+| qwen-audio-3.0-tts-plus | 1.4 | 1.49884 | 180 |
+| qwen-audio-3.0-tts-flash | 1 | 1.12413 | 180 |
+| cosyvoice-v3.5-plus | 1.5 | 未列出 | 180 |
+| cosyvoice-v3.5-flash | 0.8 | 未列出 | 180 |
+| cosyvoice-v3-plus | 2 | 1.9082 | 180 |
+| cosyvoice-v3-flash | 1 | 0.9541 | 180 |
+| cosyvoice-v2 | 2 | 未列出 | 180 |
+| qwen3-tts-flash | 0.8 | 0.733924 | 180 |
+| qwen3-tts-flash-realtime | 1 | 0.954101 | 180 |
+| MiniMax speech-*-hd | 3.5（+ 复刻 9.9 元/次） | 未列出 | 20（TPM 20,000） |
+| MiniMax speech-*-turbo | 2（+ 复刻 9.9 元/次） | 未列出 | 20（TPM 20,000） |
+| sambert-*-v1 | 1 | 未列出 | 1200 |
 
-以下为华北2（北京）区域原价：
+要点：
 
-| 模型 | 计费方式 | 价格 |
-|------|----------|------|
-| `qwen-audio-3.1-tts-plus` | Token | 输入 1.5 元/百万 Token，输出 12 元/百万 Token |
-| `qwen-audio-3.1-tts-flash` | Token | 输入 1.5 元/百万 Token，输出 12 元/百万 Token |
-| `qwen-audio-3.0-tts-plus` | 字符 | 1.4 元/万字符 |
-| `qwen-audio-3.0-tts-flash` | 字符 | 1.0 元/万字符 |
-| `cosyvoice-v3.5-plus` | 字符 | 1.5 元/万字符 |
-| `cosyvoice-v3.5-flash` | 字符 | 0.8 元/万字符 |
-| `cosyvoice-v3-plus` | 字符 | 2.0 元/万字符 |
-| `cosyvoice-v3-flash` | 字符 | 1.0 元/万字符 |
-| `cosyvoice-v2` | 字符 | 2.0 元/万字符 |
-| `qwen3-tts-flash` | 字符 | 0.8 元/万字符 |
-| `qwen3-tts-flash-realtime` | 字符 | 1.0 元/万字符 |
-| MiniMax `speech-*-hd` | 字符 | 3.5 元/万字符 + 复刻 9.9 元/次 |
-| MiniMax `speech-*-turbo` | 字符 | 2.0 元/万字符 + 复刻 9.9 元/次 |
-| Sambert | 字符 | 1.0 元/万字符 |
-| `qwen-voice-enrollment` | 按次 | 0.01 元/次 |
+- **限流维度**：百炼自研模型仅约束 RPM；MiniMax 同时约束 RPM 与 TPM（20,000 tokens/分钟），长文本批量合成需自行做节流与切分。
+- **上下文限制**：除 MiniMax 明确最大输入 10000 外，其余模型的输入/输出长度在原文中均未给出具体值，长文本建议分段提交并以实际接口报错为准。
+- **地域差异**：新加坡与北京价格不一致，且部分模型仅在单一地域提供；跨境部署前先确认目标地域是否上架。
 
-新加坡区域价格略有上浮，具体以控制台为准。
+> **注意**：`qwen-audio-3.1-tts-flash` 的文档未内联价格与限流表，而是指向「模型调用计费」和「限流」汇总页；其部署地域多出德国（法兰克福，欧盟范围）。不要按 3.0-flash 的 1 元/万字符推算 3.1-flash 成本。
 
-## 调用方式
+> **注意**：`qwen-audio-3.1-tts-plus` 新加坡价格为 2.19 元/万字符，明显高于同档 `qwen-audio-3.0-tts-plus` 的 1.49884，两者并非同一价格体系，跨版本迁移时需重新核算。
 
-各系列模型的接入协议有所不同：
+> **注意**：`voice-enrollment` 标注「暂无公开定价信息」，而 `qwen-voice-enrollment` 为 0.01 元/次。二者是不同服务，不能互相套用价格；`voice-enrollment` 的实际计费请向控制台或商务确认。
 
-**Qwen-Audio-TTS 系列**（3.0 / 3.1）：
-- WebSocket 流式接入（实时场景）
-- AOQ 接入
-- 非实时 HTTP API
-- 客户端事件协议
+## 使用方式
 
-**CosyVoice 系列**（v2 / v3 / v3.5）：
-- WebSocket 流式接入
-- AOQ 接入
-- 非实时 HTTP API（v3 及以上）
-- 客户端事件协议
+### 接入协议
 
-**qwen3-tts-flash-realtime**：
-- WebSocket 接入
-- 客户端事件 API
+| 模型族 | 实时（流式） | 非实时 |
+| --- | --- | --- |
+| Qwen-Audio-TTS（3.0 / 3.1） | 客户端事件、WebSocket、AOQ | 非实时 HTTP API（Qwen-Audio-TTS 专用） |
+| CosyVoice v3 / v3.5 | 客户端事件、WebSocket、AOQ | 非实时 HTTP API（CosyVoice 专用） |
+| cosyvoice-v2 | 客户端事件、WebSocket、AOQ | 原文未列出 HTTP 入口 |
+| qwen3-tts-flash-realtime | 客户端事件、WebSocket | — |
+| Sambert | 客户端事件、WebSocket | — |
+| voice-enrollment / qwen-voice-enrollment | — | 各自的音色复刻 HTTP API |
 
-**Sambert**：
-- WebSocket 接入
-- 客户端事件 API
+选型建议：
 
-**声音复刻**（voice-enrollment / qwen-voice-enrollment）：
-- HTTP API（音色注册后供 TTS 模型使用）
+1. **实时对话/语音助手** → Flash 档（`qwen-audio-3.1-tts-flash`、`cosyvoice-v3.5-flash`、`qwen3-tts-flash-realtime`），走 WebSocket 或 AOQ，关注首包延迟。
+2. **有声书/配音/品牌音色** → Plus 档（`qwen-audio-3.1-tts-plus`、`cosyvoice-v3.5-plus`），可用非实时 HTTP 批量生成。
+3. **定制音色** → 先调用 enrollment 类接口注册音色，再用对应合成模型引用该音色；CosyVoice v3/v3.5 与 Qwen-Audio-TTS 均支持复刻链路，但注册接口不通用。
+4. **固定播报、成本敏感** → `sambert-*-v1`（1 元/万字符，RPM 1200）或 `qwen3-tts-flash`（0.8 元/万字符）。
 
-## 限流与部署区域
+### 表达力控制
 
-| 模型类别 | RPM | TPM | 可用区域 |
-|----------|-----|-----|----------|
-| Qwen-Audio-TTS 全系列 | 180 | — | 华北2（北京）、新加坡 |
-| CosyVoice v3.5 系列 | 180 | — | 仅华北2（北京） |
-| CosyVoice v3 系列 | 180 | — | 华北2（北京）、新加坡 |
-| cosyvoice-v2 | 180 | — | 仅华北2（北京） |
-| qwen3-tts-flash / realtime | 180 | — | 华北2（北京）、新加坡 |
-| voice-enrollment | 600 | — | 华北2（北京）、新加坡 |
-| qwen-voice-enrollment | 180 | — | 华北2（北京）、新加坡 |
-| MiniMax Speech 系列 | 20 | 20,000 | 仅华北2（北京） |
-| Sambert | 1200 | — | 仅华北2（北京） |
+Qwen-Audio-TTS 与 CosyVoice v3.5 支持两类控制手段：
 
-> **注意**：CosyVoice v3.5 系列目前仅在华北2（北京）区域部署，不支持新加坡区域。如需国际部署，请选择 CosyVoice v3 或 Qwen-Audio-TTS 系列。
+- **free-style 指令**：用自然语言描述期望的情绪、角色、语速、音量与风格。
+- **细粒度标签**：语气标签 + 背景设定（Qwen-Audio-TTS 在北京、新加坡、法兰克福均标注支持）。
 
-## 关键限制与注意事项
+具体标签语法与音色 ID 需查阅各模型对应的「音色列表」与 API 参考页，不同版本的音色集合不互通（例如 3.1-plus 与 3.0-plus 指向不同的音色列表锚点）。
 
-1. **上下文长度**：大部分模型未公开最大输入/输出长度限制。MiniMax 系列明确标注最大输入长度为 10,000 字符。
-2. **Plus vs Flash 选型**：Plus 版本侧重音质与表现力，适合离线内容生产；Flash 版本优化首包延迟，适合实时交互。两者功能一致，差异在质量-速度权衡。
-3. **声音复刻前置步骤**：使用 CosyVoice 或 Qwen-Audio-TTS 的克隆能力前，需先通过 `voice-enrollment` 或 `qwen-voice-enrollment` 注册音色，获取音色 ID 后在合成请求中引用。
-4. **MiniMax 限流较低**：RPM 仅 20 且受 TPM 20,000 约束，高并发场景建议优先选用阿里云百炼自有模型。
-5. **版本迭代**：3.1 系列相比 3.0 在噪声鲁棒性和音质上有进一步提升；CosyVoice v3.5 相比 v3 在多语种覆盖和首包延迟上有显著改进。新项目建议直接使用最新版本。
+## 限制和注意事项
+
+- **音色与版本绑定**：升级模型版本时须同步更换音色 ID，旧音色不保证在新版本可用。
+- **克隆参考音频**：CosyVoice v3 系列要求 5–20s；`qwen-voice-enrollment` 要求 ≥5s。过短音频会影响相似度。
+- **RPM 不等于并发**：流式 WebSocket 长连接场景下，请求数统计口径与短 HTTP 请求不同，压测时以实际限流响应为准。
+- **第三方模型 SLA**：MiniMax 系列推理服务由 MiniMax 提供，故障排查与配额调整路径与百炼自研模型不同。
+- **文档完整性**：多数模型的「上下文限制」为空值（—），`cosyvoice-v3.5-*`、`cosyvoice-v2`、MiniMax、Sambert 未列出新加坡地域信息，不代表一定不支持，需在控制台确认。
 
 ## 来源文档
 
 - [语音合成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-synthesis.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-speech-synthesis)
-- [qwen-audio-3.1-tts-flash](../../raw/_short/qwen-audio-3-1-tts-flash-e5865533dd0cb436.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-tts-flash)
+- [qwen-audio-3.1-tts-plus](../../raw/_short/qwen-audio-3-1-tts-plus-897ef4dc179edd29.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-tts-plus)
 - [qwen-audio-3.0-tts-plus](../../raw/_short/qwen-audio-3-0-tts-plus-ce1da4289a9ab28a.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-tts-plus)
-- [qwen-audio-3.0-tts-flash](../../raw/_short/qwen-audio-3-0-tts-flash-37b3ff398c656d19.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-tts-flash)
 - [cosyvoice-v3.5-plus](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-synthesis/cosyvoice-v3-5-plus.md) · [官网](https://help.aliyun.com/zh/model-studio/cosyvoice-v3-5-plus)
+- [qwen-audio-3.0-tts-flash](../../raw/_short/qwen-audio-3-0-tts-flash-37b3ff398c656d19.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-tts-flash)
 - [cosyvoice-v3.5-flash](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-synthesis/cosyvoice-v3-5-flash.md) · [官网](https://help.aliyun.com/zh/model-studio/cosyvoice-v3-5-flash)
 - [cosyvoice-v3-plus](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-synthesis/cosyvoice-v3-plus.md) · [官网](https://help.aliyun.com/zh/model-studio/cosyvoice-v3-plus)
 - [cosyvoice-v3-flash](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-synthesis/cosyvoice-v3-flash.md) · [官网](https://help.aliyun.com/zh/model-studio/cosyvoice-v3-flash)
-- [voice-enrollment](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-synthesis/voice-enrollment.md) · [官网](https://help.aliyun.com/zh/model-studio/voice-enrollment)
 - [qwen-voice-enrollment](../../raw/_short/qwen-voice-enrollment-ac3f90180eac88e9.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-voice-enrollment)
-- [MiniMax/speech-02-turbo](../../raw/_short/speech-02-turbo-7ef34fa148e67c31.md) · [官网](https://help.aliyun.com/zh/model-studio/speech-02-turbo)
+- [voice-enrollment](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-synthesis/voice-enrollment.md) · [官网](https://help.aliyun.com/zh/model-studio/voice-enrollment)
+- [其他模型](../../raw/_short/model-list-speech-synthesis-other-models-04c4a185ed0b3048.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-speech-synthesis-other-models)
 - [MiniMax/speech-2.8-hd](../../raw/_short/speech-2-8-hd-53f31ae07031b109.md) · [官网](https://help.aliyun.com/zh/model-studio/speech-2-8-hd)
 - [MiniMax/speech-02-hd](../../raw/_short/speech-02-hd-5c1294e66f89cf9e.md) · [官网](https://help.aliyun.com/zh/model-studio/speech-02-hd)
-- [qwen3-tts-flash](../../raw/_short/qwen3-tts-flash-02587e7fa5807e73.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen3-tts-flash)
+- [MiniMax/speech-2.8-turbo](../../raw/_short/speech-2-8-turbo-7cb738b10dafa66a.md) · [官网](https://help.aliyun.com/zh/model-studio/speech-2-8-turbo)
+- [MiniMax/speech-02-turbo](../../raw/_short/speech-02-turbo-7ef34fa148e67c31.md) · [官网](https://help.aliyun.com/zh/model-studio/speech-02-turbo)
 - [qwen3-tts-flash-realtime](../../raw/_short/qwen3-tts-flash-realtime-5a223f471c3da1fc.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen3-tts-flash-realtime)
 - [cosyvoice-v2](../../raw/_short/cosyvoice-v2-4fa879ab6fd764d0.md) · [官网](https://help.aliyun.com/zh/model-studio/cosyvoice-v2)
 - [Sambert语音合成](../../raw/_short/sambert-2b5b127e643ef6a2.md) · [官网](https://help.aliyun.com/zh/model-studio/sambert)
-- [qwen-audio-3.1-tts-plus](../../raw/_short/qwen-audio-3-1-tts-plus-897ef4dc179edd29.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-tts-plus)
-- [其他模型](../../raw/_short/model-list-speech-synthesis-other-models-04c4a185ed0b3048.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-speech-synthesis-other-models)
-- [MiniMax/speech-2.8-turbo](../../raw/_short/speech-2-8-turbo-7cb738b10dafa66a.md) · [官网](https://help.aliyun.com/zh/model-studio/speech-2-8-turbo)
+- [qwen-audio-3.1-tts-flash](../../raw/_short/qwen-audio-3-1-tts-flash-e5865533dd0cb436.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-tts-flash)
+- [qwen3-tts-flash](../../raw/_short/qwen3-tts-flash-02587e7fa5807e73.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen3-tts-flash)
 
 

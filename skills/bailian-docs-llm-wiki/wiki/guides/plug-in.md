@@ -1,143 +1,122 @@
 # plug in
 
-插件是百炼平台为大模型应用提供的工具扩展机制，用于弥补大模型在实时信息获取、精确计算、代码执行等方面的局限。一个插件可包含多个工具（API），每个工具实现特定功能；百炼支持官方插件、第三方插件和自定义插件三种类型。开发者可通过智能体应用、工作流应用或 Assistant API 调用插件，将外部能力集成到大模型的推理流程中。
+插件是百炼平台为大模型应用提供的工具扩展机制，用于弥补大模型在实时信息获取、精确计算、代码执行等方面的局限。一个插件可包含多个工具（API），每个工具实现特定功能；百炼支持官方插件、三方插件和自定义插件三种类型。本文汇总插件的支持范围、关键参数与调用方式，供开发者集成时参考。
 
-## 支持的模型
+## 支持的模型与调用入口
 
-根据 [插件概述](../../raw/application-user-guide/plug-in/plug-in-overview.md)，当前支持插件调用的模型如下：
+根据 [插件概述](../../raw/application-user-guide/plug-in/plug-in-overview.md)，当前文档列出的支持模型为：
 
 | 模型 | 模型标识符 |
-|------|-----------|
+| --- | --- |
 | 通义千问-Plus | `qwen-plus` |
 | 通义千问-Max | `qwen-max` |
 
-> **注意**：各模型对插件的兼容性可能存在差异，最新兼容性状态请以控制台实际执行结果为准。
+各模型对插件的兼容性可能存在差异，以控制台实际执行结果为准。
+
+插件可通过以下入口调用：
+
+- **智能体应用（Agent 1.0）**：由大模型根据用户输入、工具名称和工具描述自主判断是否调用工具；调用后将工具返回结果与用户内容合并再次输入模型，生成最终回复。
+- **工作流应用**：插件作为工作流节点，按编排顺序执行，不由大模型主动规划。
+- **Assistant API**：通过 `tools` 字段传入工具 ID 调用。
+
+> **注意**：[插件概述](../../raw/application-user-guide/plug-in/plug-in-overview.md) 中仅列出 Agent 1.0、工作流和 Assistant API 三种调用方式，而 [自定义插件](../../raw/application-user-guide/plug-in/custom-plug-ins.md) 已提供"发布为 MCP 服务"并在智能体应用 MCP 区块中添加的新路径。两处描述的调用形态不完全一致，集成前请以控制台当前版本为准。
 
 ## 官方插件列表
 
-以下官方插件预置于组件广场，无需配置输入输出参数即可直接调用。详见 [官方和第三方插件](../../raw/application-user-guide/plug-in/plugins.md)。
+组件广场预置了官方插件，无需配置输入输出参数即可直接调用：
 
-| 插件名称 | 工具 ID | 功能说明 | 计费 |
-|---------|---------|---------|------|
-| Python 代码解释器 | `code_interpreter` | 执行 Python 代码片段，支持数学计算、数据分析与可视化 | 免费 |
-| 计算器 | `calculator` | 完成复杂数学计算 | 免费 |
-| 图片生成 | `text_to_image` | 基于文本描述生成图片 | 限时免费，需申请开通 |
-| 夸克搜索 | `quark_search` | 搜索实时网络信息（仅返回标题、关键词和摘要，不支持访问网页详情） | 限时免费，需申请开通 |
-| 生成二维码 | `generate_qrcode` | 根据 URL 生成二维码图片 | 免费 |
-| GitHub 搜索 | `github_search` | 搜索 GitHub 项目列表（仅返回标题、链接和摘要，不支持访问项目详情） | 免费 |
+| 插件名称 | 工具 ID | 功能 | 计费 |
+| --- | --- | --- | --- |
+| Python 代码解释器 | `code_interpreter` | 执行 Python 代码片段（数学计算、数据分析与可视化） | 免费 |
+| 计算器 | `calculator` | 复杂数学计算 | 免费 |
+| 图片生成 | `text_to_image` | 基于文本生成图片 | 限时免费，需申请开通 |
+| 夸克搜索 | `quark_search` | 检索实时网页标题、关键词和摘要 | 限时免费，需申请开通 |
+| 生成二维码 | `generate_qrcode` | 根据 URL 生成二维码 | 免费 |
+| GitHub 搜索 | `github_search` | 检索 GitHub 项目标题、链接和摘要 | 免费 |
 
-### Python 代码解释器限制
+三方插件覆盖商业服务、图像视频、学习教育等领域，经效果测试后开通即可调用，无需额外配置。详见 [官方和第三方插件](../../raw/application-user-guide/plug-in/plugins.md)。
 
-- 不支持对外访问网络及上传本地文件。
-- 可用依赖包括：`matplotlib`、`pandas`、`scipy`、`seaborn`、`sympy`、`pillow`、`numpy`（通过 matplotlib 间接可用）、`pdfminer-six`、`pypdf`、`python-pptx`、`wordcloud` 等。完整列表参见原始文档。
+## 关键参数
 
-### 夸克搜索 vs 联网搜索（enable_search）
+### 自定义插件配置
 
-两者均基于夸克搜索引擎，但行为不同：
-- **夸克搜索插件**：模型直接调用插件执行搜索，搜索结果以文本形式返回并用于生成最终输出。
-- **联网搜索（enable_search）**：模型尝试利用互联网信息丰富生成内容，但不会完全依赖或直接返回搜索结果。
+创建自定义插件时的核心字段（来自 [自定义插件](../../raw/application-user-guide/plug-in/custom-plug-ins.md)）：
 
-## 插件调用机制
-
-插件调用的本质是调用插件下的工具。大模型根据**用户输入内容**、**工具名称**和**工具描述**判断是否需要调用工具：
-
-1. **需要调用**：大模型选择合适的工具 → 应用内部完成工具调用 → 将工具返回结果与用户内容合并后再次输入大模型 → 生成最终结果。
-2. **无需调用**：大模型直接生成结果输出。
-
-在工作流应用中，插件作为节点按编排顺序执行，而非由大模型主动规划调用。
-
-## 使用方式
-
-### 方式一：控制台 — 添加至智能体应用
-
-1. 在插件页面找到目标插件，点击**添加至智能体**。
-2. 选择工具和目标智能体应用，确认添加。
-3. 在应用编排页面测试对话效果，确认后发布应用。
-
-> 单个智能体应用最多支持添加 **10 个工具**。官方插件只能与位于相同业务空间的智能体应用关联。
-
-### 方式二：控制台 — 发布为 MCP 服务
-
-根据 [自定义插件](../../raw/application-user-guide/plug-in/custom-plug-ins.md)，自定义插件还支持转换为 MCP 服务后在智能体中使用：
-
-1. 在插件列表中，将目标插件**发布为 MCP 服务**。
-2. 进入智能体应用编排页面，在 MCP 区块中添加该服务。
-3. 测试并发布应用。
-
-### 方式三：Assistant API
-
-通过 Assistant API 的 `tools` 参数传入工具 ID 进行调用。工具 ID 可在插件详情页获取（如 `calculator`、`code_interpreter`）。
-
-当应用中关联的插件存在**业务透传参数**或开启了**用户级鉴权**时，需通过 `biz_params` 传递相关信息。
-
-## 自定义插件
-
-当官方和第三方插件无法满足需求时，可创建自定义插件。完整流程参见 [自定义插件](../../raw/application-user-guide/plug-in/custom-plug-ins.md)。
-
-### 创建流程
-
-1. **创建插件**：填写插件名称、描述、URL，按需配置鉴权。
-2. **添加工具**：配置工具路径、请求方法（GET/POST）、提交方式、输入/输出参数。
-3. **调试与发布**：在线测试 API 连通性，测试通过后发布。只有已发布的工具才能在应用中被调用。
-4. **在应用中使用**：关联到智能体或通过 API 调用。
-
-也可从阿里云云市场导入已有 API 作为插件，系统会自动填充参数信息（可能存在缺失，需手动补全）。
-
-### 关键参数说明
-
-**插件级别：**
-
-| 参数 | 说明 |
-|------|------|
-| 插件名称 | 具有语义的名称，支持中英文 |
-| 插件描述 | 自然语言描述功能和使用场景，帮助大模型判断是否需要调用 |
-| 插件 URL | 插件的访问域名，同一插件下所有工具共享此域名 |
-
-**工具级别：**
-
-| 参数 | 说明 |
-|------|------|
-| 工具路径 | 以 `/` 开头的相对路径，拼接到插件 URL 构成完整 API 地址 |
-| 请求方法 | GET 或 POST |
-| 提交方式 | `application/json` 或 `application/x-www-form-urlencoded` |
-| 输入参数 — 传参方式 | **大模型识别**：由大模型从用户输入中提取；**业务透传**：通过 `biz_params` / `user_defined_params` 从外部传入 |
-| 输出参数 | 定义 API 返回字段，大模型据此筛选和重组结果作为最终答案 |
-| 高级配置 | 提供调用示例（Query + 期望入参），减少漏召回和误召回 |
+- **插件 URL**：插件访问域名。同一插件下所有工具共用该域名，不同工具通过工具路径区分（如 `https://xxx.com` + `/query`、`/delete`）。
+- **工具路径**：必须以 `/` 开头，拼接到插件 URL 构成完整 API 地址。
+- **请求方法**：GET 或 POST。
+- **提交方式**：`application/json` 或 `application/x-www-form-urlencoded`。
+- **输入参数传参方式**：
+  - `大模型识别`：参数值由大模型从用户输入中提取；
+  - `业务透传`：参数值由外部主动传入，不做处理。通过 DashScope SDK / HTTP 调用时，经 `biz_params` 和 `user_defined_params` 传递。
+- **输出参数**：全部必填；大模型会依据出参定义对 API 返回结果做筛选重组。Object 类型的子属性不能为空，嵌套层级尽量少。
+- **高级配置**：提供 Query → 入参的调用示例，降低漏召回/误召回，适用于入参复杂的场景。
 
 ### 鉴权配置
 
-支持两种鉴权级别：
+| 项 | 说明 |
+| --- | --- |
+| 位置 | Header（默认参数名 `Authorization`）或 Query（需自定义参数名，如 `api_key`） |
+| Type | `basic`（Token 原样）、`bearer`（前缀 `Bearer `）、`appcode`（前缀 `APPCODE `） |
+| Token | 服务级鉴权时填写 API 提供方下发的凭证；用户级鉴权在对话/API 调用时传入 |
 
-- **服务级鉴权**：使用固定 Token，由插件配置统一管理。
-- **用户级鉴权**：每次调用时由用户传入 Token。
+开启用户级鉴权或存在业务透传参数时，API 调用需通过 `biz_params` 传递鉴权信息与透传值。
 
-鉴权信息可放在 Header（默认参数名 `Authorization`）或 Query 中。Type 支持 `basic`（原样传递）、`bearer`（前缀 `Bearer`）、`appcode`（前缀 `APPCODE`）。
+### 工具 ID
 
-## 权限与授权
+API 调用必须正确传递工具 ID。获取方式：插件页面 → 目标插件 **查看详情** → **插件工具** 下复制工具 ID（如 `calculator`）。
 
-首次访问插件页面或从云市场导入插件时，需完成服务关联角色 `AliyunServiceRoleForSFMAccessCloudAPI` 的授权。
+## 使用方式
 
-- **主账号**：在插件页面直接确认授权即可。
-- **RAM 用户（子账号）**：需主账号先在 RAM 控制台授予 `ram:CreateServiceLinkedRole` 权限，条件为 `ram:ServiceName` 等于 `cloundapi-access.sfm.aliyuncs.com`。
+### 前置授权
 
-在子业务空间调用官方插件时，还需在插件详情页对目标子业务空间单独授权。
+首次访问插件页面或从云市场导入插件，需创建服务关联角色 `AliyunServiceRoleForSFMAccessCloudAPI`（权限策略 `AliyunServiceRolePolicyForSFMAccessCloudAPI`）。RAM 子账号无创建权限时会报错（错误码 140052），需主账号先在 RAM 控制台创建并授予如下自定义策略：
+
+```json
+{
+    "Action": ["ram:CreateServiceLinkedRole"],
+    "Resource": "*",
+    "Effect": "Allow",
+    "Condition": {
+        "StringEquals": {
+            "ram:ServiceName": "cloundapi-access.sfm.aliyuncs.com"
+        }
+    }
+}
+```
+
+### 官方/三方插件接入流程
+
+1. **授权业务空间**：在子业务空间调用官方插件前，需在插件详情页单击 **授权** 并选择目标子业务空间；默认业务空间无需此步。
+2. **开通三方插件**：插件详情页选择套餐，**免费试用** 或 **立即购买**。
+3. **关联应用**，三种方式任选：
+   - 插件页面 **添加至智能体** → 选择工具 → 选择智能体应用；
+   - 应用管理页面，在智能体/工作流编排中添加插件节点；
+   - Assistant API 的 `tools` 字段传入工具 ID。
+
+### 自定义插件工作流程
+
+创建/导入插件 → 添加工具（云市场导入自动填充，可跳过）→ 在线调试（**测试工具** → **开始运行**）→ **发布** → 关联应用。只有 **已发布且启用**、调试状态为成功的工具才能被调用。
+
+自定义插件还可 **发布为 MCP 服务**，在智能体应用编排页的 **MCP** 区块 → **自定义 MCP** 页签中添加；也可点击 **从插件转MCP** 直接转换未发布的插件。
 
 ## 限制和注意事项
 
-- 单个智能体应用最多关联 **10 个工具**。
-- 删除插件会同时删除其下所有工具，且已关联的应用会失效，操作不可撤回。
-- 修改插件 URL、Header 或鉴权信息后，需重新测试并发布工具才能生效。
-- 工具名称限制 **20 字符**以内（云市场导入时需注意自动填充的名称可能超限）。
-- Object 类型的输入/输出参数必须包含至少一个子属性，不能为空。
-- 输出参数应尽可能精简、准确描述，嵌套层级尽量少，以提升大模型对结果的解析质量。
-
-> **注意**：[插件概述](../../raw/application-user-guide/plug-in/plug-in-overview.md) 中列出的支持模型仅为 `qwen-plus` 和 `qwen-max`，但文档同时提示兼容性可能有差异。随着平台迭代，实际支持的模型范围可能已扩大，建议以控制台实测为准。
+- **工具数量上限**：单个智能体应用最多添加 10 个工具。
+- **业务空间隔离**：官方插件只能关联同一业务空间内的智能体应用。
+- **Python 代码解释器**：不支持对外访问网络、不支持上传本地文件；可用依赖限定为固定清单（matplotlib、pandas、scipy、sympy、seaborn、pillow~=9.4.0、pydantic~=1.10.8、requests~=2.31.0、pypdf、python-pptx、wordcloud 等）。
+- **搜索类插件深度限制**：夸克搜索仅返回网页标题、关键词和摘要，不访问网页详情；GitHub 搜索仅返回项目标题、链接和摘要，不访问项目详情。
+- **夸克搜索 vs `enable_search`**：夸克搜索插件将搜索结果以文本返回并直接参与生成；联网搜索（`enable_search`）同样基于夸克，但模型仅用互联网信息丰富生成内容，不完全依赖或直接返回搜索结果。
+- **工具名称长度**：不超过 20 字符，超限时无法发布（云市场导入的自动填充信息可能超限或缺失，需人工修正）。
+- **修改生效规则**：编辑插件信息保存后立即生效，但修改 URL、Header、鉴权信息后需重新测试并发布工具；编辑工具后必须重新测试并发布才生效。
+- **删除不可撤回**：删除插件会连带删除其下所有工具，删除工具或插件都会导致引用它的应用失效。
+- **计费变动**：图片生成与夸克搜索标注为"限时免费，需申请开通"，后续计费策略以控制台为准。
 
 ## 来源文档
 
-- [插件](../../raw/application-user-guide/plug-in.md) · [官网](https://help.aliyun.com/zh/model-studio/plug-in)
 - [插件概述](../../raw/application-user-guide/plug-in/plug-in-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/plug-in-overview)
-- [自定义插件](../../raw/application-user-guide/plug-in/custom-plug-ins.md) · [官网](https://help.aliyun.com/zh/model-studio/custom-plug-ins)
+- [插件](../../raw/application-user-guide/plug-in.md) · [官网](https://help.aliyun.com/zh/model-studio/plug-in)
 - [官方和第三方插件](../../raw/application-user-guide/plug-in/plugins.md) · [官网](https://help.aliyun.com/zh/model-studio/plugins)
+- [自定义插件](../../raw/application-user-guide/plug-in/custom-plug-ins.md) · [官网](https://help.aliyun.com/zh/model-studio/custom-plug-ins)
 
 

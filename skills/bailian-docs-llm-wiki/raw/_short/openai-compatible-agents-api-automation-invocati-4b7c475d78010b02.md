@@ -44,7 +44,7 @@ curl -sS "$BASE_URL/agents/automations/auto_xxx/invocations/ainv_xxx" \
 
 ## 响应字段
 
-返回 Invocation 对象。字段说明见 [Automations](../application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-automation.md#h-oa-automation-invocation-object)。
+返回 Invocation 对象。字段说明见 [Automations](openai-compatible-agents-api-automation-overview-3690a0b95ccb23c1.md#h-oa-automation-invocation-object)。
 
 `id`string
 

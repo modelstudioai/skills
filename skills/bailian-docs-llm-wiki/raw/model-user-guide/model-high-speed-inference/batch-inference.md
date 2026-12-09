@@ -65,7 +65,6 @@ source_url: https://help.aliyun.com/zh/model-studio/batch-inference
 > -   部分模型支持思考模式，开启后会产生思考`tokens`导致成本增加。
 > -   `qwen4`、`qwen3.8`、`qwen3.7`、`qwen3.6`和`qwen3.5` 系列模型默认开启思考模式。建议使用混合思考模型时，显式设置`enable_thinking`参数（`true`开启/`false`关闭）。
 > -   在 JSONL 请求体中，`enable_thinking` 为 `body` 的顶层参数，须与 `model` 同级传入，不能放在 `extra_body` 中。
-> -   批量推理结果文件不包含 `reasoning_content` 字段。即使设置 `enable_thinking=true`，结果文件中 `choices[0].message` 也仅包含 `content` 和 `role` 字段。如需获取思考过程内容，请使用实时 API 调用（流式、非流式均可，设置 `enable_thinking=true` 即可），详情请参见[深度思考](../model-experience/text-generation-model/deep-thinking.md)。
 
 <a id="使用批量推理"></a>
 

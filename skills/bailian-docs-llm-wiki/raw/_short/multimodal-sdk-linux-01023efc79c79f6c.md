@@ -30,9 +30,9 @@ source_url: https://help.aliyun.com/zh/model-studio/multimodal-sdk-linux
 
 | 最新 SDK 包 | 平台 | MD5 |
 | --- | --- | --- |
-| [V1.4.10-02E-20260920\_Linux.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f9dfa.gz) | Linux x86\_64 | `eed1091b64c2ec60ab28bec873531e59` |
-| [V1.4.10-02E-20260920\_Linux\_aarch64\_10.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f9df9.gz) | Linux aarch64 (gcc-arm-10.2) | `dfdb9bd7e8e6f7c48dfc04bc5b8bc452` |
-| [V1.4.10-02E-20260920\_Linux\_aarch64\_11.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f9df8.gz) | Linux aarch64 (gcc-arm-11.2) | `d62c213f19f4a183c522eb32a80d7207` |
+| [V1.4.13-02E-20261209\_Linux.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f97ea.gz) | Linux x86\_64 | `5251bb76ddef5706a2922cac69175eb8` |
+| [V1.4.13-02E-20261209\_Linux\_aarch64\_10.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f97e8.gz) | Linux aarch64 (gcc-arm-10.2) | `bf089e7f8f4183d478ea3c4e937c762e` |
+| [V1.4.13-02E-20261209\_Linux\_aarch64\_11.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f97e9.gz) | Linux aarch64 (gcc-arm-11.2) | `ba1342417fb83f94f23c4f16c2ac638c` |
 
 <a id="音频格式说明"></a>
 

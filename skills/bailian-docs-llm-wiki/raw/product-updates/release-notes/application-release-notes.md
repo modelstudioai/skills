@@ -44,6 +44,98 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 <a id="变更"></a>
 
+<a id="release-2026-12-09"></a>
+
+<a id="2026-12-09"></a>
+
+<a id="h-agent-updates-2026-12-09"></a>
+
+### 2026-12-09
+
+新增
+
+<a id="agents-api-automations-上线与接口能力增强"></a>
+
+<a id="h-agents-api-automations-2026-12-09"></a>
+
+#### Agents API：Automations 上线与接口能力增强
+
+##### 新功能
+
+-   新增 Automations，可按定时规则自动触发 Agent 运行，支持创建、查询、列表、更新、删除、暂停、恢复，以及运行记录查询。每个创建者 UID 在全部工作空间合计默认最多有 1,000 个生效的 Automation。
+-   Session 新增 `prompt_cache_options` 提示词缓存配置和 `metadata` 自定义元数据；Agent 新增 `json_schema` 结构化输出和 `metadata`。
+-   Event SSE 新增 Subagent 生命周期、推理摘要和 Environment Reset 事件；Turn 支持 `queued` 状态，可在开始执行前通过 Turns 列表、Turn 详情和 SSE 读取。
+
+详见[Automations 概览](../../_short/openai-compatible-agents-api-automation-overview-3690a0b95ccb23c1.md)和[Agents API](../../application-api-reference/openai-compatible-agents-api.md)。
+
+<a id="release-2026-12-07"></a>
+
+<a id="2026-12-07"></a>
+
+<a id="h-agent-updates-2026-12-07"></a>
+
+### 2026-12-07
+
+新增
+
+<a id="managed-agents-credential-支持-oauth-托管"></a>
+
+<a id="h-managed-agents-oauth-2026-12-07"></a>
+
+#### Managed Agents：Credential 支持 OAuth 托管
+
+##### 新功能
+
+-   Credential 新增 `env_oauth` 类型，支持托管已有 Access Token、配置自动刷新，或通过浏览器授权获取 Token；钉钉 DWS 为预置 OAuth 服务方。
+-   `auth.expires_at` 和 `auth.refresh.expires_at` 在对应模式下为必填项；Access Token、Client Secret、Refresh Token 等敏感值仅在写入时传入，响应中不返回明文。
+
+详见[密钥库认证](../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-credential.md#h-cred-type)和[创建 Credential](../../application-api-reference/managed-agents-api/credential-api/credential-create.md)。
+
+<a id="release-2026-12-04"></a>
+
+<a id="2026-12-04"></a>
+
+<a id="h-agent-updates-2026-12-04"></a>
+
+### 2026-12-04
+
+新增
+
+<a id="managed-agents-会话状态事件新增本轮用量"></a>
+
+<a id="h-managed-agents-turn-usage-2026-12-04"></a>
+
+#### Managed Agents：会话状态事件新增本轮用量
+
+##### 新功能
+
+-   `session_status` 事件新增可选字段 `turn_usage`，包含本轮运行起止时间、运行时长、步骤数，以及按模型和工具类型分组的用量。
+
+详见[订阅 Event SSE 事件流](../../application-api-reference/managed-agents-api/session-api/event-sse-stream.md#h-es-turn-usage)。
+
+<a id="release-2026-12-02"></a>
+
+<a id="2026-12-02"></a>
+
+<a id="h-agent-updates-2026-12-02"></a>
+
+### 2026-12-02
+
+新增
+
+<a id="agent-2-0-支持挂载记忆库与按标签过滤知识检索"></a>
+
+<a id="h-agent2-memory-kb-2026-12-02"></a>
+
+#### Agent 2.0：支持挂载记忆库与按标签过滤知识检索
+
+##### 新功能
+
+-   新版智能体支持挂载记忆库，每个应用最多 8 个；可配置读写权限、实体 ID、事实记忆与技能记忆规则，以及用户画像模板。在线调用时可传入当前访问者的 `entity_id`。
+-   在线调用知识检索工具时，可通过 `kb_search_configs` 按知识库和文档标签过滤本次检索结果。
+
+详见[新版智能体](../../application-user-guide/llm-application/new-single-agent-application.md#h-agent2-memory-add)和[在线调用时按知识库标签过滤](../../application-user-guide/llm-application/new-single-agent-application.md#h-agent2-kb-filter)。
+
 <a id="release-2026-11-30"></a>
 
 <a id="2026-11-30"></a>
@@ -115,7 +207,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 -   原 Sandbox 更名为 Harness Agent。原有能力、控制台入口路径、API 与计费方式保持不变。
 -   新增 Harness 模版，支持 DeepSeek Harness、OpenClaw、Codex、Hermes Agent 四种全托管运行时。
 
-详见[Harness Agent 概述](../../application-user-guide/agent-development/sandbox/sandbox-start-using/sandbox-introduction.md)和[模版管理](../../application-user-guide/agent-development/sandbox/sandbox-templates.md)。
+详见[Harness Agent 概述](../../application-user-guide/agent-development/sandbox/sandbox-start-using/sandbox-introduction.md)和[模版管理](../../application-user-guide/agent-development/sandbox/sandbox-how-to/sandbox-templates.md)。
 
 <a id="release-2026-11-11"></a>
 
@@ -187,7 +279,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 ##### 新功能
 
--   创建模版时支持上传本地文件并挂载到 `/home/user/workspace/uploads/`，最多 5 个文件。通过 API 创建模版时，`mntConfig.mountPath` 必须以该目录开头。详见[模版管理](../../application-user-guide/agent-development/sandbox/sandbox-templates.md)和[文件上传](../../application-api-reference/sandbox-api/sandbox-api-overview.md#h-sandbox-api-file-upload)。
+-   创建模版时支持上传本地文件并挂载到 `/home/user/workspace/uploads/`，最多 5 个文件。通过 API 创建模版时，`mntConfig.mountPath` 必须以该目录开头。详见[模版管理](../../application-user-guide/agent-development/sandbox/sandbox-how-to/sandbox-templates.md)和[文件上传](../../application-api-reference/sandbox-api/sandbox-api-overview.md#h-sandbox-api-file-upload)。
 
 <a id="release-2026-10-21"></a>
 

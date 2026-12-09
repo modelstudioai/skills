@@ -8,7 +8,7 @@ source_url: https://help.aliyun.com/zh/model-studio/sandbox-best-practice-browse
 
 Browser Use Sandbox 面向需要访问网页、点击按钮、填写表单、截图归档或抓取动态页面的 Agent。推荐基于浏览器镜像（`browser`）创建模版：3000 端口提供 browser 服务，可通过 CDP 连接 Puppeteer、Playwright 或 BrowserUse。
 
-如果任务只涉及网页访问、点击、截图、下载文件和轻量结果提取，使用 Browser Use Sandbox 即可；浏览器产物还需要在同一会话中交给 Python/Node.js 做数据清洗、表格分析或报告生成时，优先使用 [AIO Sandbox](sandbox-best-practice-aio.md)。
+如果任务只涉及网页访问、点击、截图、下载文件和轻量结果提取，使用 Browser Use Sandbox 即可；浏览器产物还需要在同一会话中交给 Python/Node.js 做数据清洗、表格分析或报告生成时，优先使用 [AIO Sandbox](../application-user-guide/agent-development/sandbox/sandbox-best-practice-code-interpreter/sandbox-best-practice-aio.md)。
 
 > **警告**
 >
@@ -34,7 +34,7 @@ Browser Use Sandbox 面向需要访问网页、点击按钮、填写表单、截
 
 ## 推荐流程
 
-1.  基于浏览器镜像（`browser`）创建模版并获取 `templateCode`，详见[模版管理](sandbox-templates.md)。
+1.  基于浏览器镜像（`browser`）创建模版并获取 `templateCode`，详见[模版管理](../application-user-guide/agent-development/sandbox/sandbox-how-to/sandbox-templates.md)。
 2.  使用模版创建沙箱，并设置合理的超时时间。
 3.  通过 `sandbox.getHost(3000)` 获取 browser 服务公网 host。
 4.  轮询 `/health`，确认 browser 服务已经就绪。
@@ -265,7 +265,7 @@ if __name__ == "__main__":
 -   登录态、Cookie、账号凭证和业务 Token 按任务隔离，通过运行时注入，不写入模版。
 -   记录 URL、截图、关键 DOM 摘要、工具调用轨迹和结果文件路径。
 -   需要人工观察或调试时，使用镜像内置的 noVNC 页面：`https://<sandbox-host>/static/vnc.html?path=/ws/livestream&autoconnect=true`。`path` 不能省略且必须以 `/` 开头，写成相对路径会解析到 `/static/ws/livestream` 并连接失败；根路径 `/vnc.html` 为 404。WebSocket 可直接连接 `wss://<sandbox-host>/ws/livestream`（等价别名 `/ws/liveview`）。
--   任务需要在浏览器操作后继续运行 Python/Node.js 脚本处理数据时，使用 [AIO Sandbox](sandbox-best-practice-aio.md)。
+-   任务需要在浏览器操作后继续运行 Python/Node.js 脚本处理数据时，使用 [AIO Sandbox](../application-user-guide/agent-development/sandbox/sandbox-best-practice-code-interpreter/sandbox-best-practice-aio.md)。
 
 <a id="下一步"></a>
 
@@ -273,6 +273,6 @@ if __name__ == "__main__":
 
 ## 下一步
 
--   [使用 AIO Sandbox](sandbox-best-practice-aio.md)：浏览器操作与代码执行一体化
--   [模版管理](sandbox-templates.md)：基于浏览器镜像创建模版
--   [实例管理与使用](sandbox-sdk.md)：实例生命周期与数据面操作
+-   [使用 AIO Sandbox](../application-user-guide/agent-development/sandbox/sandbox-best-practice-code-interpreter/sandbox-best-practice-aio.md)：浏览器操作与代码执行一体化
+-   [模版管理](../application-user-guide/agent-development/sandbox/sandbox-how-to/sandbox-templates.md)：基于浏览器镜像创建模版
+-   [实例管理与使用](../application-user-guide/agent-development/sandbox/sandbox-how-to/sandbox-instance-management.md)：实例生命周期与数据面操作

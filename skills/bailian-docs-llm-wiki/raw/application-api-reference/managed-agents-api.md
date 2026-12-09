@@ -6,8 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-api
 
 -   [概览](managed-agents-api/managed-agents-api-overview.md)
 -   [认证](managed-agents-api/managed-agents-api-authentication.md)
--   [Managed Agent API 错误码](managed-agents-api/managed-agents-api-errors.md)
 -   [快速开始](managed-agents-api/managed-agents-quickstart.md)
+-   [错误码](managed-agents-api/managed-agents-api-errors.md)
 -   [Agent](managed-agents-api/agent-api.md)
 -   [Dynamic Workflow](managed-agents-api/dynamic-workflow-api.md)
 -   [Environment](managed-agents-api/environment-api.md)

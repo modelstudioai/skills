@@ -144,6 +144,16 @@ source_url: https://help.aliyun.com/zh/model-studio/tts-model
 -   **CosyVoice**：cosyvoice-v3-plus、cosyvoice-v3-flash
 -   **Qwen3-TTS**：qwen3-tts-flash-realtime、qwen3-tts-flash
 
+<a id="德国-法兰克福"></a>
+
+<a id="德国-法兰克福-h4"></a>
+
+#### 德国（法兰克福）
+
+部署范围：欧盟
+
+-   **Qwen-Audio-TTS**：qwen-audio-3.1-tts-flash
+
 <a id="语言与方言支持"></a>
 
 <a id="tts_languages"></a>

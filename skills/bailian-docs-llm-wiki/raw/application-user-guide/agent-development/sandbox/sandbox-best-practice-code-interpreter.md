@@ -8,7 +8,7 @@ source_url: https://help.aliyun.com/zh/model-studio/sandbox-best-practice-code-i
 
 Code Interpreter Sandbox 面向需要运行 Python/Node 脚本、处理文件、生成结构化结果或报告产物的 Agent。数据分析类 Agent 的核心诉求，是让模型生成的分析逻辑在隔离环境中处理数据，并返回可解释、可下载、可审计的结果。在业务服务中直接执行外部数据与模型生成的代码，依赖冲突、文件残留、长时间计算、异常日志与数据权限都会变成工程问题。
 
-Harness Agent 可作为 Code Interpreter Sandbox 使用：业务系统负责上传数据、生成或选择分析脚本、校验输入输出；沙箱负责运行脚本、处理临时文件、返回结构化结果。适合智能问答、运营分析、报表生成、客服数据诊断等场景。
+Harness Sandbox 可作为 Code Interpreter Sandbox 使用：业务系统负责上传数据、生成或选择分析脚本、校验输入输出；沙箱负责运行脚本、处理临时文件、返回结构化结果。适合智能问答、运营分析、报表生成、客服数据诊断等场景。
 
 <a id="业务场景"></a>
 
@@ -27,7 +27,7 @@ Harness Agent 可作为 Code Interpreter Sandbox 使用：业务系统负责上�
 
 ## 推荐流程
 
-先基于代码解释器镜像（`code-interpreter-v1`）创建模版并获取 `templateCode`，详见[模版管理](sandbox-templates.md)。然后把分析任务拆成四步：
+先基于代码解释器镜像（`code-interpreter-v1`）创建模版并获取 `templateCode`，详见[模版管理](sandbox-how-to/sandbox-templates.md)。然后把分析任务拆成四步：
 
 1.  写入输入数据和分析脚本。
 2.  使用固定入口执行脚本，例如 `python3 analyze.py`。
@@ -180,6 +180,6 @@ print(json.dumps({
 
 ## 下一步
 
--   [实例管理与使用](sandbox-sdk.md)：执行命令、运行代码与读写文件
--   [模版管理](sandbox-templates.md)：基于代码解释器镜像创建模版
--   [使用 Browser Use Sandbox](sandbox-best-practice-browser-use.md)：网页自动化类任务的最佳实践
+-   [实例管理与使用](sandbox-how-to/sandbox-instance-management.md)：执行命令、运行代码与读写文件
+-   [模版管理](sandbox-how-to/sandbox-templates.md)：基于代码解释器镜像创建模版
+-   [使用 Browser Use Sandbox](../../../_short/sandbox-best-practice-browser-use-d8eb15165c532e03.md)：网页自动化类任务的最佳实践

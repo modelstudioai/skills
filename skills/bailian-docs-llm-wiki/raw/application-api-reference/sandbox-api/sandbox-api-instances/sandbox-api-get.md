@@ -90,11 +90,35 @@ envd 访问地址
 
 `network`object
 
-实例级网络配置。子字段 `allowPublicTraffic`（boolean，是否允许公网流量）、`allowOut`（array<string>，出口白名单）、`denyOut`（array<string>，出口黑名单）。无网络配置时省略或返回空对象
+实例级网络配置。
+
+`network.allowPublicTraffic`boolean
+
+是否允许公网流量
+
+`network.allowOut`array<string>
+
+出口白名单
+
+`network.denyOut`array<string>
+
+出口黑名单
+
+无网络配置时省略或返回空对象
 
 `lifecycle`object
 
-生命周期配置。子字段 `onTimeout`（string，到期行为，例如 `pause`）、`autoResume`（boolean，暂停后连接是否自动恢复）。无生命周期配置时省略或返回空对象
+生命周期配置。
+
+`lifecycle.onTimeout`string
+
+到期行为，例如 `pause`
+
+`lifecycle.autoResume`boolean
+
+暂停后连接是否自动恢复
+
+无生命周期配置时省略或返回空对象
 
 <a id="请求示例"></a>
 
@@ -102,12 +126,40 @@ envd 访问地址
 
 ## 请求示例
 
-<a id="code-block"></a>
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
 
 ```bash
 curl -X GET "$BASE_URL/sandboxes/sbx-xxx" \
   -H "Authorization: Bearer $BAILIAN_API_KEY"
 ```
+
+<a id="fig-code-group-java-tab"></a>
+
+Java
+
+<a id="code-code-group-java"></a>
+
+```java
+SandboxInfo sandbox = client.sandboxes().get("sbx-xxx");
+```
+
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
+
+```python
+sandbox = client.sandboxes.get("sbx-xxx")
+```
+
+客户端初始化见[SDK](../../../application-user-guide/agent-development/sandbox/sandbox-start-using/sandbox-dashscope-sdk.md)。
 
 其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio/sandbox`，`BAILIAN_API_KEY` 为阿里云百炼 API Key。
 
@@ -117,7 +169,7 @@ curl -X GET "$BASE_URL/sandboxes/sbx-xxx" \
 
 ## 响应示例
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {

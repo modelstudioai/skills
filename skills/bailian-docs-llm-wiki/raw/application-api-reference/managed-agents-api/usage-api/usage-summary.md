@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/usage-summary
 
 ## 前提
 
-已完成工作空间和 API Key 配置，接入方式见 [API 总览与认证](../managed-agents-api-overview.md)。时间格式、粒度选择和区间对齐规则见 [Usage](../usage-api.md#h-usage-time)。
+已完成工作空间和 API Key 配置，接入方式见 [API 总览与认证](../managed-agents-api-overview.md)。时间格式、粒度选择和区间对齐规则见 [Usage](usage-api-overview.md#h-usage-time)。
 
 <a id="接口"></a>
 
@@ -70,7 +70,7 @@ POST`/usage/summary`
 | `agent` | 当前工作空间内指定 Agent 的用量 | 必传 `agent_id`、`time_range`，可传 `agent_version`，不传 `session_id` |
 | `session` | 当前工作空间内指定 Session 的生命周期累计用量 | 只传 `dimension`、`session_id`；不传 Agent 筛选、`time_range` 或 `granularity` |
 
-`agent_id`、`session_id` 必须为非空单值。`time_range`、`granularity` 不接受显式 `null`。`workspace` 维度传入 Agent 筛选，或 `session` 维度传入 `time_range`、`granularity`，返回 HTTP 400 / `invalid_parameter`。时间范围会按 UTC+8 对齐，详见 [Usage](../usage-api.md#h-usage-time)。
+`agent_id`、`session_id` 必须为非空单值。`time_range`、`granularity` 不接受显式 `null`。`workspace` 维度传入 Agent 筛选，或 `session` 维度传入 `time_range`、`granularity`，返回 HTTP 400 / `invalid_parameter`。时间范围会按 UTC+8 对齐，详见 [Usage](usage-api-overview.md#h-usage-time)。
 
 此接口一次返回总量及全部模型、工具明细，不提供分页参数；单次模型与工具明细项合计上限为 100,000，超出返回 HTTP 400 / `query_limit_exceeded`，不返回截断结果。
 
@@ -180,7 +180,7 @@ curl -X POST "$AGENTSTUDIO_URL/usage/summary" \
 
 `data.usage.total`object
 
-查询范围内的汇总指标，详见 [汇总指标（total）](../usage-api.md#h-usage-total)
+查询范围内的汇总指标，详见 [汇总指标（total）](usage-api-overview.md#h-usage-total)
 
 `data.usage.models`array
 
