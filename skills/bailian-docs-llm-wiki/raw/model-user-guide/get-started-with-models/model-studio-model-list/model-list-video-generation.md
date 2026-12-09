@@ -4,6 +4,9 @@ source_url: https://help.aliyun.com/zh/model-studio/model-list-video-generation
 
 # 视频生成
 
+-   [happywan](model-list-video-generation/happywan.md)
+-   [happywan-prime](model-list-video-generation/happywan-prime.md)
+-   [happywan-prime-us](model-list-video-generation/happywan-prime-us.md)
 -   [happyhorse-1.1-t2v](model-list-video-generation/happyhorse-1-1-t2v.md)
 -   [happyhorse-1.0-t2v](model-list-video-generation/happyhorse-1-0-t2v.md)
 -   [happyhorse-1.1-i2v](model-list-video-generation/happyhorse-1-1-i2v.md)

@@ -915,7 +915,7 @@ bl finetune rl authorize [--authorize]
 
 > **警告**
 >
-> CLI 绝不自动创建服务关联角色。缺失角色时返回 REQUIRES\_USER\_ACTION 并中止，需先按[环境准备](../../../model-user-guide/model-training/fine-tuning/rl-overview/rl-training-overview.md#wjp6ghg8df9o4)手动授权。
+> CLI 绝不自动创建服务关联角色。缺失角色时返回 REQUIRES\_USER\_ACTION 并中止，需先按[环境准备](../../../model-user-guide/fine-tuning/rl-overview/rl-training-overview.md#wjp6ghg8df9o4)手动授权。
 
 **示例**：只读探测 RL 准入状态
 
@@ -1219,7 +1219,7 @@ bl finetune opd run --base-model qwen3.5-9b --teacher-model qwen3.5-397b-a17b --
 ```
 
 -   超参数按原样发送（JSON 文件 → `--hp` 覆盖）。省略字段由服务端和所选教师默认值解析，CLI 不填充 recommend\_value。
--   mtu\_capacity 必须等于学生 GPU + 教师 GPU。推荐配置及模型配对参见[模型与训练单元](../../../model-user-guide/model-training/fine-tuning/opd-overview/opd-training-overview.md#opd-models)。
+-   mtu\_capacity 必须等于学生 GPU + 教师 GPU。推荐配置及模型配对参见[模型与训练单元](../../../model-user-guide/fine-tuning/opd-overview/opd-training-overview.md#opd-models)。
 -   `--watch` 超时仅停止等待，不取消云端任务。
 
 <a id="bl-finetune-opd-params"></a>
@@ -1453,3 +1453,446 @@ bl finetune runtime clean --ttl-hours 48
 
 -   正常调用结束时自动清理运行目录；仅崩溃残留（超过 TTL）保留在 runs/ 下。runtimes/rl/ 下的过时运行时版本被回收，仅保留当前已审核基线。
 -   不触碰当前基线运行时、BAILIAN\_RL\_RUNTIME 开发目录或内容寻址下载缓存。仅本地操作：无需凭证，不涉及云资源。
+
+<a id="训练单元-mtu"></a>
+
+## 训练单元（MTU）
+
+<a id="bl-finetune-mtu"></a>
+
+### bl finetune mtu
+
+端到端管理预付费模型训练单元（MTU）。包含规格查询、实例生命周期管理和用量统计三组命令。
+
+<a id="bl-finetune-mtu-specs"></a>
+
+#### bl finetune mtu specs
+
+查询已启用的 MTU 规格、库存与购买状态。
+
+**语法**
+
+<a id="code-block-87"></a>
+
+```bash
+bl finetune mtu specs
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+-   stock 为当前可用容量（null 表示不限）；purchased 标记是否已持有该规格的活跃预付费实例。
+-   后付费单价请使用 `bl finetune price --mtu-spec-code`。
+
+**示例**：查询全部规格
+
+<a id="code-block-88"></a>
+
+```bash
+bl finetune mtu specs
+```
+
+**示例**：JSON 输出
+
+<a id="code-block-89"></a>
+
+```bash
+bl finetune mtu specs --output json
+```
+
+<a id="bl-finetune-mtu-instances-list"></a>
+
+#### bl finetune mtu instances list
+
+列出 MTU 预付费实例及其容量使用情况和到期时间。
+
+**语法**
+
+<a id="code-block-90"></a>
+
+```bash
+bl finetune mtu instances list [--status <status>] [--spec-code <spec>] [--scope <all|current|history>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--status <status>` | string | 否 | 按状态筛选：wait\_to\_pay / active / suspended / expired / unsubscribed |
+| `--spec-code <spec>` | string | 否 | 按规格代码筛选（如 MTU1） |
+| `--scope <all\|current\|history>` | string | 否 | 实例范围：all（默认）/ current（排除 expired 和 unsubscribed）/ history |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+-   每个实例报告 used\_capacity / capacity 用于查看运行中作业的占用情况，expire\_time 用于续费规划。
+
+**示例**：列出全部实例
+
+<a id="code-block-91"></a>
+
+```bash
+bl finetune mtu instances list
+```
+
+**示例**：仅列出当前有效实例
+
+<a id="code-block-92"></a>
+
+```bash
+bl finetune mtu instances list --scope current
+```
+
+**示例**：按状态和规格筛选
+
+<a id="code-block-93"></a>
+
+```bash
+bl finetune mtu instances list --status active --spec-code MTU1
+```
+
+<a id="bl-finetune-mtu-instances-get"></a>
+
+#### bl finetune mtu instances get
+
+按 ID 获取单个 MTU 预付费实例详情。
+
+**语法**
+
+<a id="code-block-94"></a>
+
+```bash
+bl finetune mtu instances get --instance-id <id>
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--instance-id <id>` | string | 是 | MTU 实例 ID（来自 purchase 或 instances list 的 instanceId） |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：获取实例详情
+
+<a id="code-block-95"></a>
+
+```bash
+bl finetune mtu instances get --instance-id mtu-abc123def456
+```
+
+<a id="bl-finetune-mtu-instances-purchase"></a>
+
+#### bl finetune mtu instances purchase
+
+购买 MTU 预付费实例（异步订单；使用 --follow 等待终态）。
+
+**语法**
+
+<a id="code-block-96"></a>
+
+```bash
+bl finetune mtu instances purchase --spec-code <spec> --capacity <n> --duration <n> [--billing-cycle <week|month>] [--auto-renewal] [--follow] [--interval <sec>] [--poll-timeout <sec>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--spec-code <spec>` | string | 是 | MTU 规格代码（如 MTU1） |
+| `--capacity <n>` | number | 是 | 购买的容量单位（正整数） |
+| `--duration <n>` | number | 是 | 购买的计费周期数（正整数） |
+| `--billing-cycle <week\|month>` | string | 否 | 计费周期：week / month（服务端默认 month） |
+| `--auto-renewal` | switch | 否 | 到期时自动续费 |
+| `--follow` | switch | 否 | 阻塞并轮询实例直至终态（active 或 cancelled） |
+| `--interval <sec>` | number | 否 | \--follow 时的轮询间隔（默认 10，最小 1） |
+| `--poll-timeout <sec>` | number | 否 | \--follow 时的最大轮询时长（默认无限制） |
+| `--yes` | switch | 否 | 确认此高风险操作 |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+> **警告**
+>
+> 该操作会产生真实计费订单。每个命令先输出计划并要求 `--yes` 确认；`--dry-run` 可只预览不下单。Agent 不应自动追加 `--yes`。
+
+-   账户余额充足时订单立即变为 active；否则保持 wait\_to\_pay 直至付款到账。使用 --follow 时 CLI 会轮询实例直至 active 或 cancelled。
+-   未使用 --follow 时直接打印原始购买响应；后续可通过 `bl finetune mtu instances get` 查询进度。
+-   购买前请先用 `bl finetune mtu specs` 检查库存和当前购买状态；后付费单价见 `bl finetune price --mtu-spec-code`。
+
+**示例**：购买 8 个容量单位，1 个周期
+
+<a id="code-block-97"></a>
+
+```bash
+bl finetune mtu instances purchase --spec-code MTU1 --capacity 8 --duration 1
+```
+
+**示例**：购买 3 个月并启用自动续费
+
+<a id="code-block-98"></a>
+
+```bash
+bl finetune mtu instances purchase --spec-code MTU1 --capacity 8 --duration 3 --billing-cycle month --auto-renewal
+```
+
+**示例**：购买并等待生效
+
+<a id="code-block-99"></a>
+
+```bash
+bl finetune mtu instances purchase --spec-code MTU1 --capacity 8 --duration 1 --follow
+```
+
+<a id="bl-finetune-mtu-instances-scale"></a>
+
+#### bl finetune mtu instances scale
+
+调整 MTU 预付费实例的容量。
+
+**语法**
+
+<a id="code-block-100"></a>
+
+```bash
+bl finetune mtu instances scale --instance-id <id> --target-capacity <n>
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--instance-id <id>` | string | 是 | MTU 实例 ID |
+| `--target-capacity <n>` | number | 是 | 目标容量单位（正整数） |
+| `--yes` | switch | 否 | 确认此高风险操作 |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+> **警告**
+>
+> 扩容会立即对新增容量计费；缩容释放未使用的容量。Agent 不应自动追加 `--yes`。
+
+-   运行中的训练作业会占用容量；`bl finetune mtu instances list` 可查看每个实例的 used\_capacity。
+
+**示例**：将容量调整为 16
+
+<a id="code-block-101"></a>
+
+```bash
+bl finetune mtu instances scale --instance-id mtu-abc123def456 --target-capacity 16
+```
+
+<a id="bl-finetune-mtu-instances-renew"></a>
+
+#### bl finetune mtu instances renew
+
+为 MTU 预付费实例续费额外计费周期。
+
+**语法**
+
+<a id="code-block-102"></a>
+
+```bash
+bl finetune mtu instances renew --instance-id <id> --duration <n> [--billing-cycle <week|month>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--instance-id <id>` | string | 是 | MTU 实例 ID |
+| `--duration <n>` | number | 是 | 续费的计费周期数（正整数） |
+| `--billing-cycle <week\|month>` | string | 否 | 计费周期：week / month（服务端默认 month） |
+| `--yes` | switch | 否 | 确认此高风险操作 |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+> **警告**
+>
+> 续费会对请求的时长计费。Agent 不应自动追加 `--yes`。
+
+-   付款到账前服务端可能返回 pending\_payment 状态；请用 `bl finetune mtu instances get` 确认最终状态。
+
+**示例**：续费 1 个周期
+
+<a id="code-block-103"></a>
+
+```bash
+bl finetune mtu instances renew --instance-id mtu-abc123def456 --duration 1
+```
+
+**示例**：续费 3 个月
+
+<a id="code-block-104"></a>
+
+```bash
+bl finetune mtu instances renew --instance-id mtu-abc123def456 --duration 3 --billing-cycle month
+```
+
+<a id="bl-finetune-mtu-instances-unsubscribe"></a>
+
+#### bl finetune mtu instances unsubscribe
+
+退订 MTU 预付费实例并停止计费。
+
+**语法**
+
+<a id="code-block-105"></a>
+
+```bash
+bl finetune mtu instances unsubscribe --instance-id <id>
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--instance-id <id>` | string | 是 | MTU 实例 ID |
+| `--yes` | switch | 否 | 确认此高风险操作 |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+> **警告**
+>
+> 退订不可撤销；服务端会拒绝仍有运行中训练作业的实例。Agent 不应自动追加 `--yes`。
+
+-   运行中的训练作业会阻止退订；请先释放容量。`bl finetune mtu instances list` 可查看每个实例的 used\_capacity。
+-   已退订实例不在当前范围内；使用 `bl finetune mtu instances list --scope history` 查找。
+
+**示例**：退订实例
+
+<a id="code-block-106"></a>
+
+```bash
+bl finetune mtu instances unsubscribe --instance-id mtu-abc123def456
+```
+
+<a id="bl-finetune-mtu-usage-records"></a>
+
+#### bl finetune mtu usage records
+
+列出 MTU 用量记录，支持筛选和分页。
+
+**语法**
+
+<a id="code-block-107"></a>
+
+```bash
+bl finetune mtu usage records [--job-id <id>] [--instance-id <id>] [--spec-code <spec>] [--charge-type <type>] [--status <running|completed>] [--start-time <iso>] [--end-time <iso>] [--page <n>] [--page-size <n>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--job-id <id>` | string | 否 | 按训练作业 ID 筛选 |
+| `--instance-id <id>` | string | 否 | 按预付费实例 ID 筛选 |
+| `--spec-code <spec>` | string | 否 | 按规格代码筛选（如 MTU1） |
+| `--charge-type <type>` | string | 否 | 按计费类型筛选：mtu\_prepaid / mtu\_postpaid |
+| `--start-time <iso-datetime>` | string | 否 | 时间范围起点（ISO 8601） |
+| `--end-time <iso-datetime>` | string | 否 | 时间范围终点（ISO 8601） |
+| `--status <status>` | string | 否 | 按记录状态筛选：running / completed |
+| `--page <n>` | number | 否 | 页码（默认 1） |
+| `--page-size <n>` | number | 否 | 每页条数（默认 20） |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：列出全部用量记录
+
+<a id="code-block-108"></a>
+
+```bash
+bl finetune mtu usage records
+```
+
+**示例**：按规格和状态筛选
+
+<a id="code-block-109"></a>
+
+```bash
+bl finetune mtu usage records --spec-code MTU1 --status completed
+```
+
+**示例**：按作业 ID 筛选并限制每页条数
+
+<a id="code-block-110"></a>
+
+```bash
+bl finetune mtu usage records --job-id ft-xxx --page-size 10
+```
+
+<a id="bl-finetune-mtu-usage-total"></a>
+
+#### bl finetune mtu usage total
+
+报告指定规格的累计 MTU 使用时长。
+
+**语法**
+
+<a id="code-block-111"></a>
+
+```bash
+bl finetune mtu usage total --spec-code <spec> [--job-id <id>] [--instance-id <id>] [--charge-type <type>] [--start-time <iso>] [--end-time <iso>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--spec-code <spec>` | string | 是 | MTU 规格代码（如 MTU1） |
+| `--job-id <id>` | string | 否 | 按训练作业 ID 筛选 |
+| `--instance-id <id>` | string | 否 | 按预付费实例 ID 筛选 |
+| `--charge-type <type>` | string | 否 | 按计费类型筛选：mtu\_prepaid / mtu\_postpaid |
+| `--start-time <iso-datetime>` | string | 否 | 时间范围起点（ISO 8601） |
+| `--end-time <iso-datetime>` | string | 否 | 时间范围终点（ISO 8601） |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：查询 MTU1 的累计用量
+
+<a id="code-block-112"></a>
+
+```bash
+bl finetune mtu usage total --spec-code MTU1
+```
+
+**示例**：指定时间范围
+
+<a id="code-block-113"></a>
+
+```bash
+bl finetune mtu usage total --spec-code MTU1 --start-time 2026-03-01T00:00:00
+```
+
+<a id="bl-finetune-mtu-usage-summary"></a>
+
+#### bl finetune mtu usage summary
+
+汇总 MTU GPU 小时用量和作业计数。
+
+**语法**
+
+<a id="code-block-114"></a>
+
+```bash
+bl finetune mtu usage summary [--job-id <id>] [--instance-id <id>] [--spec-code <spec>] [--charge-type <type>] [--start-time <iso>] [--end-time <iso>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--job-id <id>` | string | 否 | 按训练作业 ID 筛选 |
+| `--instance-id <id>` | string | 否 | 按预付费实例 ID 筛选 |
+| `--spec-code <spec>` | string | 否 | 按规格代码筛选（如 MTU1） |
+| `--charge-type <type>` | string | 否 | 按计费类型筛选：mtu\_prepaid / mtu\_postpaid |
+| `--start-time <iso-datetime>` | string | 否 | 时间范围起点（ISO 8601） |
+| `--end-time <iso-datetime>` | string | 否 | 时间范围终点（ISO 8601） |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：汇总全部用量
+
+<a id="code-block-115"></a>
+
+```bash
+bl finetune mtu usage summary
+```
+
+**示例**：按规格汇总
+
+<a id="code-block-116"></a>
+
+```bash
+bl finetune mtu usage summary --spec-code MTU1
+```
+
+**示例**：指定时间范围
+
+<a id="code-block-117"></a>
+
+```bash
+bl finetune mtu usage summary --start-time 2026-03-01T00:00:00 --end-time 2026-03-31T23:59:59
+```

@@ -1,0 +1,75 @@
+{
+  "name": "Qwen-Audio-3.1-Understanding",
+  "description": "集语音识别、SDR 分角色转写和通用音频理解于一体，支持多语言与中文方言识别、热词定制、历史上下文辅助识别和原生润色",
+  "items": [
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Text"
+        ],
+        "request_modality": [
+          "Audio",
+          "Text"
+        ]
+      },
+      "description": "Qwen-Audio-3.1-Understanding 是集语音识别、分角色转写和通用音频理解于一体的音频语言模型，支持多人录音的分角色转写，以及语音、环境声和音乐的内容理解。核心能力如下：\nSDR 分角色识别：输出与说话人对应的转写文本和时间信息，保持跨轮次说话人标签一致，并支持短应答与重叠发言；多语言与方言识别：支持多语言、中文方言和语种混用，支持方言原文转写与方言转普通话；复杂场景识别：覆盖噪声、远场及多人声等复杂声学场景下的语音识别；行业实体与热词定制：支持人名、产品名和专业术语等业务实体识别，以及热词定制；上下文辅助识别：利用历史转写内容辅助识别同音词、专业术语与实体名称；原生润色：清理无意义语气词和冗余重复，处理自我纠正，并整理标点与文本格式；音频内容描述：描述语音、环境声和音乐中的声音内容、声学环境、说话方式及音乐特征；音频问答：回答关于音频内容、声学特征及事件时间关系的问题；声音事件识别与定位：识别声音事件，并定位其在录音中出现的时间区间。",
+      "features": [],
+      "provider": "qwen",
+      "model": "qwen-audio-3.1-understanding",
+      "prices": [
+        {
+          "priceUnit": "每百万tokens",
+          "price": "6",
+          "ntmItemCode": "sfm_inferenceFunAudio_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "asr_input_token",
+          "type": "asr_input_token",
+          "priceName": "输入"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "2.7",
+          "ntmItemCode": "sfm_inferenceFunAudio_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "asr_output_token",
+          "type": "asr_output_token",
+          "priceName": "输出"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 1,
+          "usage_limit": 1000000,
+          "usage_limit_field": "total_tokens",
+          "count_limit": 20,
+          "usage_limit_period": 60,
+          "type": "model-default"
+        }
+      },
+      "priceTimeBands": [
+        "standard"
+      ],
+      "capabilities": [
+        "AU"
+      ],
+      "versionTag": "MAJOR",
+      "equivalentSnapshot": "",
+      "maxOutputTokens": 64000,
+      "latestOnlineAt": "2026-12-08T09:50:12.000+00:00",
+      "contextWindow": 64000,
+      "maxInputTokens": 64000,
+      "inferenceProvider": "aliyun-bailian",
+      "name": "Qwen-Audio-3.1-Understanding",
+      "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-audio-understanding-http-api",
+      "category": "Audio",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "curl": "# 请先设置环境变量 DASHSCOPE_API_KEY。\ncurl --location 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation' \\\n     --header \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n     --header 'Content-Type: application/json' \\\n     --header 'X-DashScope-SSE: disable' \\\n     --data '{\n    \"model\": \"qwen-audio-3.1-understanding\",\n    \"input\": {\n        \"messages\": [\n            {\n                \"role\": \"user\",\n                \"content\": [\n                    {\n                        \"type\": \"text\",\n                        \"text\": \"请准确转写这段音频中的说话内容。\"\n                    },\n                    {\n                        \"type\": \"input_audio\",\n                        \"input_audio\": {\n                            \"data\": \"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav\",\n                            \"format\": \"wav\"\n                        }\n                    }\n                ]\n            }\n        ]\n    },\n    \"parameters\": {\n        \"sample_rate\": 16000,\n        \"incremental_output\": false\n    }\n}'",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-audio-understanding-http-api"
+          }
+        }
+      }
+    }
+  ]
+}

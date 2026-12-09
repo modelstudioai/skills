@@ -29,7 +29,7 @@ Grok Build 原名为 Cursor，Grok Build 与 Cursor 指同一个工具。
 
 > **说明**
 >
-> 新用户限时价有效期至 2026 年 11 月 30 日 23:59:59（UTC+8），仅同一用户下全部账号均未购买过 Token Plan 个人版时可享受；账号关联判定见[常见问题](../token-plan-guide/token-plan-faq.md#tpf-h-new-user-promo)。价格以实际页面为准。
+> 新用户限时价有效期至 2027 年 1 月 1 日 00:00:00（UTC+8），仅同一用户下全部账号均未购买过 Token Plan 个人版时可享受；账号关联判定见[常见问题](../token-plan-guide/token-plan-faq.md#tpf-h-new-user-promo)。价格以实际页面为准。
 
 -   **每月限额**：额度按订阅月计算。额度用尽后的处理见[用量与额度·额度用完了怎么办](../token-plan-guide/token-plan-usage-quota.md#tpuq-h-exhausted)。
 -   **用量包**：定价 100 元/个/月，每个用量包含 20,000 Credits。需先订阅有效套餐后购买，最多同时持有 5 个；不占用、不计入套餐月额度，有效期为 1 个月，到期后未使用的额度自动作废，不支持退款。抵扣顺序见[用量与额度·抵扣顺序](../token-plan-guide/token-plan-usage-quota.md#tpuq-h-order)。
@@ -123,6 +123,16 @@ Grok Build 原名为 Cursor，Grok Build 与 Cursor 指同一个工具。
 | happyhorse-1.1-i2v | 视频生成 |
 | happyhorse-1.1-t2v | 视频生成 |
 | happyhorse-1.1-r2v | 视频生成 |
+
+<a id="happywan"></a>
+
+<a id="happywan-h4"></a>
+
+#### HappyWan
+
+| 模型 ID（Model ID） | 模型能力 |
+| --- | --- |
+| happywan | 视频生成 |
 
 <a id="领域模型"></a>
 

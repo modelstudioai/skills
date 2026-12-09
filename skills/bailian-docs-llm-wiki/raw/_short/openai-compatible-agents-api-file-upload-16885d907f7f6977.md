@@ -14,6 +14,8 @@ source_url: https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api
 
 使用 `multipart/form-data` 上传当前工作空间的源文件。成功返回 `200` 和文件元数据。上传与写入环境是两步操作，拿到 `file_id` 后还需[写入环境文件](openai-compatible-agents-api-environment-file-cr-f8552f442d3bb910.md)。
 
+OpenAI SDK 的 `client.files.create()` 默认请求 `/files`，替换 Base URL 后不能直接使用；请按本文示例请求 `/agents/file`。
+
 POST`/agents/file`
 
 <a id="请求体"></a>
@@ -24,7 +26,7 @@ POST`/agents/file`
 
 `file`二进制文件必填
 
-表单中的文件部分；文件名从表单解析，`mime_type` 由服务端检测
+表单中的文件部分；文件名从表单解析
 
 不需要 `purpose` 字段。服务端固定按 Agent API 来源保存文件。上传大小受网关和内容审核限制。
 
@@ -59,37 +61,25 @@ curl -sS -X POST "$BASE_URL/agents/file" \
 
 源文件 ID
 
-`type`string
+`object`string
 
 资源类型，固定为 `file`
+
+`bytes`integer / null
+
+文件大小，单位字节
+
+`created_at`integer
+
+创建时间，Unix 秒
 
 `filename`string
 
 文件名
 
-`mime_type`string
-
-服务端检测的 MIME 类型
-
-`size_bytes`integer
-
-文件大小，单位字节
-
-`downloadable`boolean
-
-平台元数据标记，不能替代环境下发的审核判断
-
 `status`string
 
-文件状态：`checking`、`available`、`rejected`、`type_rejected` 等
-
-`created_at`string
-
-创建时间，RFC3339 时间字符串
-
-`request_id`string
-
-本次上传请求标识
+文件状态：`uploaded`、`processed` 或 `error`。`processed` 表示文件可用；`uploaded` 表示已上传、正在内容审核；`error` 表示处理失败或未通过内容审核
 
 上传成功不表示文件已通过检查或可以立即写入环境。文件处于检查中或检查未通过时，写入环境可能失败或等待。
 
@@ -104,14 +94,11 @@ curl -sS -X POST "$BASE_URL/agents/file" \
 ```json
 {
   "id": "file_xxx",
-  "type": "file",
+  "object": "file",
+  "bytes": 18,
+  "created_at": 1794321796,
   "filename": "input.txt",
-  "mime_type": "text/plain",
-  "size_bytes": 18,
-  "downloadable": false,
-  "status": "checking",
-  "created_at": "2026-11-06T00:00:00Z",
-  "request_id": "req_xxx"
+  "status": "uploaded"
 }
 ```
 

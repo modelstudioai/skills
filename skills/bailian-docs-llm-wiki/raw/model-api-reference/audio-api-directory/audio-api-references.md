@@ -12,6 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/audio-api-references
 
 -   [语音识别](speech-recognition-api-reference.md)
 -   [语音合成](speech-synthesis-api-reference.md)
+-   [音频理解](qwen-audio-understanding-http-api.md)
 -   [音频打标](qwen-audio-asr-captioner-http-api.md)
 -   [音频生成](audio-generation-api.md)
 -   [音视频翻译](qwen3-livetranslate-flash-api.md)

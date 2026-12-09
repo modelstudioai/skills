@@ -96,7 +96,7 @@ ContentBlock 数组，结构同发送侧
 | `function_call_output` | 服务端确认收到的函数结果回显 |
 | `mcp_call` | MCP 工具调用请求 |
 | `mcp_call_output` | MCP 工具执行结果 |
-| `session_status` | 会话状态变更（含 `stop_reason`，见下文） |
+| `session_status` | 会话状态变更（含 `stop_reason` 与本轮用量 `turn_usage`，见下文） |
 | `error` | 运行期错误事件。错误详情位于 Message 顶层的 `error` 对象（`error.code` / `error.message`），不在 `content[].data` 中 |
 
 <a id="session-status-与-stop-reason"></a>
@@ -130,6 +130,83 @@ ContentBlock 数组，结构同发送侧
     -   `{"type": "end_turn"}`：本轮正常结束
     -   `{"type": "requires_action", "pending_batch_id": "...", "pending_call_ids": [...]}`：等待客户端响应（如审批工具调用、回填函数结果），`pending_call_ids` 列出待裁决的工具调用
     -   `{"type": "retries_exhausted"}`：重试已耗尽，本轮失败
+
+<a id="turn-usage"></a>
+
+<a id="h-es-turn-usage"></a>
+
+### `turn_usage`
+
+`idle` 与 `terminated` 状态的 `content[0].data` 还可能携带本轮用量 `turn_usage`（可选字段）。一轮是同一 Session 的一段连续运行时间：进入 `running` 时开始，离开时结算，同一轮内跨请求、跨线程汇总。审批暂停、重新调度、终止或归档都会结束本轮；恢复运行后另起一轮。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `runtime_start_ms` / `runtime_end_ms` | integer | 本轮起止时间，Unix 毫秒。`runtime_end_ms` 取结束时刻与最后活动后 5 分钟的较早值；本轮无活动时以 `runtime_start_ms` 为基准 |
+| `runtime_ms` | integer | 本轮时长，取 `runtime_end_ms - runtime_start_ms`，最小为 0 |
+| `steps` | integer | 步骤数。每次模型请求结束、每次有效的内置或 MCP 工具调用开始各计 1 步，失败也计入。工具输出、审批和流式分片不另计 |
+| `model_usage` | array | 按模型名分组的模型用量 |
+| `tool_usage` | array | 按 `tool_type`（`builtin` / `mcp`）和 `name` 分组的工具用量 |
+
+`model_usage[]` 字段：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `model` | string | 模型名 |
+| `call_count` | integer | 模型请求次数。每条模型请求结束事件（`model_request_end`）计 1 次；内部重试或回退仅在产生独立结束事件时计数 |
+| `failed_count` | integer | 失败的模型请求次数，统计 `data.is_error=true` 的结束事件 |
+| `input_tokens` / `output_tokens` | integer | 输入 / 输出 Token 数。失败调用保留已上报用量，缺失值按 0 累加，累计溢出时返回 `-1` |
+| `total_tokens` | integer | `input_tokens + output_tokens` |
+| `cache_read_input_tokens` / `cache_creation_input_tokens` | integer | 缓存读取 / 缓存创建 Token 数，单列统计 |
+
+`tool_usage[]` 字段：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `tool_type` | string | `builtin`（内置工具）或 `mcp`（MCP 工具） |
+| `name` | string | 工具名 |
+| `call_count` | integer | 工具调用次数。带 `call_id` 和名称的开始事件计 1 次 |
+| `failed_count` | integer | 工具失败次数。同轮、同 `tool_type`、同 `call_id` 的输出在顶层标记 `is_error=true` 时计 1 次 |
+
+正常结束示例：
+
+<a id="code-block-2"></a>
+
+```json
+{
+  "session_status": "idle",
+  "stop_reason": {"type": "end_turn"},
+  "turn_usage": {
+    "runtime_start_ms": 1796354344228,
+    "runtime_end_ms": 1796354348187,
+    "runtime_ms": 3959,
+    "steps": 3,
+    "model_usage": [
+      {
+        "model": "qwen3.6-flash",
+        "call_count": 2,
+        "failed_count": 0,
+        "input_tokens": 17547,
+        "output_tokens": 88,
+        "total_tokens": 17635,
+        "cache_read_input_tokens": 8730,
+        "cache_creation_input_tokens": 8805
+      }
+    ],
+    "tool_usage": [
+      {
+        "tool_type": "builtin",
+        "name": "bash",
+        "call_count": 1,
+        "failed_count": 0
+      }
+    ]
+  }
+}
+```
+
+> **说明**
+>
+> `turn_usage` 只汇总本轮结束时已持久化并登记的事件。迟到事件不会追补到已发出的帧，重复上报的模型结束事件可能重复计数。调用明细用于展示本轮观测值，账单以计费数据为准。
 
 <a id="订阅示例"></a>
 
@@ -192,7 +269,7 @@ try (AgentStudioEventStream stream = client.sessions().events().stream("sesn_xxx
 
 响应（节选）：
 
-<a id="code-block-2"></a>
+<a id="code-block-3"></a>
 
 ```text
 : connected
@@ -217,7 +294,7 @@ data: {"object":"message","id":"msg_002","created_at":"2025-10-24T08:15:35.800Z"
 
 默认情况下，每个事件仅在生成完成后下发一帧完整 Message（`status: "completed"`）。若希望文本类事件（如 `message`、`reasoning`）在生成过程中流式逐块推送，可在请求时用 `event_deltas[]` 查询参数为指定事件类型开启增量流。该参数可重复传入以声明多个类型；未声明的事件类型仍按单帧完整 Message 下发。
 
-<a id="code-block-3"></a>
+<a id="code-block-4"></a>
 
 ```bash
 curl -N --no-buffer --get "$AGENTSTUDIO_URL/sessions/sesn_xxx/events/stream" \
@@ -271,7 +348,7 @@ curl -N --no-buffer --get "$AGENTSTUDIO_URL/sessions/sesn_xxx/events/stream" \
 
 示例流（`reasoning` 与 `message` 均开启增量）：
 
-<a id="code-block-4"></a>
+<a id="code-block-5"></a>
 
 ```text
 : connected

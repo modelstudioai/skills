@@ -48,7 +48,7 @@ POST`/agents`
 
 `summary`string / null可选
 
-推理摘要：`concise`、`detailed`、`auto`。
+推理摘要：`concise`、`detailed`、`auto` 或 `null`；`null` 关闭摘要。
 
 `text`object / null可选
 
@@ -60,7 +60,11 @@ format
 
 `type`string条件必填
 
-输出格式类型，固定为 `text`。
+输出格式类型，`text` 或 `json_schema`。
+
+`schema`object条件必填
+
+`json_schema` 时的 JSON Schema 对象；最终输出遵循该 schema，Function 调用不受影响。
 
 `verbosity`string / null可选
 
@@ -68,7 +72,7 @@ format
 
 `tools`array / null可选
 
-工具配置。每个工具必须提供 `type`，当前支持 `function`、`mcp`、`web_search`。创建只保存配置，不代表工具可执行。
+工具配置。每个工具必须提供 `type`，当前支持 `function`、`mcp`、`web_search`、`automations`。创建只保存配置，不代表工具可执行。
 
 <a id="accordion-属性"></a>
 
@@ -145,6 +149,14 @@ web\_search
 `type`string必填
 
 工具类型，固定为 `web_search`
+
+<a id="accordion-automations"></a>
+
+automations
+
+`type`string必填
+
+工具类型，固定为 `automations`
 
 `multi_agent`object / null可选
 
@@ -247,7 +259,7 @@ Agent 对象类型，固定为 `agent`。
 
 `summary`string / null
 
-推理摘要：`concise`、`detailed`、`auto`
+推理摘要：`concise`、`detailed`、`auto` 或 `null`；`null` 关闭摘要
 
 `text`object / null
 
@@ -259,7 +271,7 @@ Agent 对象类型，固定为 `agent`。
 
 `type`string / null
 
-输出格式类型，固定为 `text`
+输出格式类型：`text` 或 `json_schema`；`json_schema` 时包含 `schema`
 
 `verbosity`string / null
 

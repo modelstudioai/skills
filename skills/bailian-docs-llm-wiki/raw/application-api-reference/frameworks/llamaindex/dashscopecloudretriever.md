@@ -21,7 +21,7 @@ DashScopeCloudRetriever是百炼提供的检索增强服务管理SDK。使用该
 首先，登录[https://bailian.console.aliyun.com/](https://bailian.console.aliyun.com/)，获取你的API-KEY，当需要指定业务空间时也要获取指定“业务空间id”。
 
 -   已创建API-KEY: [获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)。
--   已创建业务空间：[业务空间管理](https://help.aliyun.com/zh/model-studio/use-workspace)。
+-   已创建业务空间：[业务空间管理](../../../model-user-guide/security-and-compliance/permission-management-overview.md#dac6676deelh2)。
 
 然后，安装DashScopeCloudIndex的安装包（python>=3.9,<=3.12）
 

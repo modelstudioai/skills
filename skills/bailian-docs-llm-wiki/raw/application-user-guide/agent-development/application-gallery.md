@@ -20,4 +20,3 @@ source_url: https://help.aliyun.com/zh/model-studio/application-gallery
 -   [官方应用-通义多模态翻译](application-gallery/official-application-tongyi-translate.md)
 -   [官方应用-通义深度搜索](application-gallery/tongyi-deepsearch.md)
 -   [官方应用-千问联网检索Agent](application-gallery/web-search-agent.md)
--   [通义 UI Agent](application-gallery/ui-agent.md)

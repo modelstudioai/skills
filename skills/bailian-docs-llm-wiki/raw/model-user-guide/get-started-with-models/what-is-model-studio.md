@@ -671,7 +671,7 @@ foreach ($response->content as $block) {
 
 
 
-](../model-high-speed-inference/tpm-reservation-index/tpm-reservation.md)[
+](../model-high-speed-inference/tpm-reservation.md)[
 
 **批量推理**
 
@@ -747,7 +747,7 @@ foreach ($response->content as $block) {
 
 
 
-](../model-training/fine-tuning.md)[
+](../fine-tuning.md)[
 
 **模型评测**
 
@@ -761,7 +761,7 @@ foreach ($response->content as $block) {
 
 
 
-](../model-training/model-evaluation-introduction.md)[
+](../model-evaluation-introduction.md)[
 
 **模型压缩**
 
@@ -775,7 +775,7 @@ foreach ($response->content as $block) {
 
 
 
-](../model-training/model-compression-introduction.md)
+](../fine-tuning/model-compression-introduction.md)
 
 <a id="overview-my-models"></a>
 

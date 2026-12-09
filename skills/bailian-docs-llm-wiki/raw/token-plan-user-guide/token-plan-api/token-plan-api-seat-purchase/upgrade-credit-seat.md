@@ -120,8 +120,6 @@ RAM 权限被拒绝时的详细错误信息。
 
 ## 请求示例
 
-本接口使用 BssOpenApi 的 RPC 签名。curl 示例中的 `${SIGNATURE}` 需按签名算法计算，`SignatureNonce` 和 `Timestamp` 需替换为实际值；SDK 会自动处理公共参数和签名。
-
 <a id="fig-code-group"></a>
 
 <a id="fig-code-group-curl-tab"></a>

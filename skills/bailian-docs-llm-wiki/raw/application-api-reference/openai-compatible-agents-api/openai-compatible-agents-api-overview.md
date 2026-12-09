@@ -71,6 +71,16 @@ Authorization: Bearer $DASHSCOPE_API_KEY
 | [History](../../_short/openai-compatible-agents-api-turns-0aaad77002ed96fb.md) | `GET /agents/sessions/{session_id}/turns` | 查询 Turn |
 |  | `GET /agents/sessions/{session_id}/items` | 查询 Item |
 |  | `GET /agents/sessions/{session_id}/subagents` | 查询子 Agent |
+| [Automation](openai-compatible-agents-api-automation.md) | `POST /agents/automations` | 创建 Automation |
+|  | `GET /agents/automations` | 列出 Automations |
+|  | `GET /agents/automations/{automation_id}` | 获取 Automation |
+|  | `POST /agents/automations/{automation_id}` | 更新 Automation |
+|  | `DELETE /agents/automations/{automation_id}` | 删除 Automation |
+|  | `POST /agents/automations/{automation_id}/pause` | 暂停 Automation |
+|  | `POST /agents/automations/{automation_id}/resume` | 恢复 Automation |
+| [Invocation](../../_short/openai-compatible-agents-api-automation-invocati-197fac8227ec25f9.md) | `POST /agents/automations/{automation_id}/invocations` | 手动创建 Invocation |
+|  | `GET /agents/automations/{automation_id}/invocations` | 列出 Invocations |
+|  | `GET /agents/automations/{automation_id}/invocations/{invocation_id}` | 获取 Invocation |
 | [Environment](openai-compatible-agents-api-environment.md) | `POST /agents/environments` | 创建托管环境 |
 |  | `GET /agents/environments/{environment_id}` | 获取环境 |
 |  | `GET /agents/environments` | 列出环境 |

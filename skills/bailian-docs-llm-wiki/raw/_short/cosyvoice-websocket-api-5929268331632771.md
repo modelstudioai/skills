@@ -65,7 +65,7 @@ WebSocket 接口使用 `wss://` 协议，地址如下：
 | --- | --- | --- | --- |
 | **Authorization** | `string` | 是 | 鉴权令牌，格式为 `Bearer <your_api_key>`，将 `<your_api_key>` 替换为实际的 API Key。 |
 | **user-agent** | `string` | 否 | 客户端标识，便于服务端追踪来源。 |
-| **X-DashScope-WorkSpace** | `string` | 否 | 阿里云百炼[业务空间ID](https://help.aliyun.com/zh/model-studio/use-workspace)。 |
+| **X-DashScope-WorkSpace** | `string` | 否 | 阿里云百炼[业务空间ID](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。 |
 | **X-DashScope-DataInspection** | `string` | 否 | 是否启用数据合规检测功能。默认不传或设为`enable`。如非必要，请勿启用该参数。 |
 
 > **重要**

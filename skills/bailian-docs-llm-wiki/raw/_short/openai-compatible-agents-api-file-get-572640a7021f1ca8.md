@@ -79,7 +79,7 @@ print(resp.status_code, resp.json())
 
 源文件对象类型，固定为 `file`
 
-`bytes`integer
+`bytes`integer / null
 
 文件大小，单位字节
 

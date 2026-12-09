@@ -31,35 +31,19 @@ source_url: https://help.aliyun.com/zh/model-studio/web-search
 
 千问模型
 
-| 模型 | turbo / max | agent / agent\_max | web\_search（Responses） | web\_search（Anthropic） |
-| --- | --- | --- | --- | --- |
-| Qwen4、Qwen3.8 系列 | 支持 | 不支持 | 支持 | 支持 |
-| Qwen3.7 系列 | 支持 | 支持 | 支持 | 支持 |
-| Qwen3.8-Omni-Flash | 不支持 | 仅 agent | 支持 | 不支持 |
-| Qwen3.5-Omni（Plus、Flash）<br>Qwen3.8-Omni-Flash-Realtime<br>Qwen3.5-Omni-Realtime（Plus、Flash） | 不支持 | 仅 agent | 不支持 | 不支持 |
-| qwen-plus-character、qwen-flash-character、qwen-flash-character-2026-02-26 | 支持 | 不支持 | 不支持 | 不支持 |
+<table><thead><tr><th rowspan="2">模型</th><th colspan="2">DashScope/OpenAI 兼容 Chat Completions</th><th>Responses</th><th>Anthropic</th></tr><tr><th>enable_search（turbo / max）</th><th>enable_search（agent / agent_max）</th><th>web_search</th><th>web_search</th></tr></thead><tbody><tr><td><p>Qwen4、Qwen3.8 系列</p></td><td>支持</td><td>不支持</td><td>支持</td><td>支持</td></tr><tr><td><p>Qwen3.7 系列</p></td><td>支持</td><td>支持</td><td>支持</td><td>支持</td></tr><tr><td><p>Qwen3.8-Omni-Flash</p></td><td>不支持</td><td>仅 agent</td><td>支持</td><td>不支持</td></tr><tr><td><p>Qwen3.5-Omni（Plus、Flash）<br>Qwen3.8-Omni-Flash-Realtime<br>Qwen3.5-Omni-Realtime（Plus、Flash）</p></td><td>不支持</td><td>仅 agent</td><td>不支持</td><td>不支持</td></tr><tr><td><p>qwen-plus-character、qwen-flash-character、qwen-flash-character-2026-02-26</p></td><td>支持</td><td>不支持</td><td>不支持</td><td>不支持</td></tr></tbody></table>
 
 <a id="accordion-第三方模型"></a>
 
 第三方模型
 
-| 模型 | turbo / max | agent / agent\_max | web\_search（Responses） | web\_search（Anthropic） |
-| --- | --- | --- | --- | --- |
-| DeepSeek V4 / V4.1 系列 | 支持 | 支持 | 支持 | 支持 |
-| GLM 系列 | 不支持 | 不支持 | glm-5.2、glm-5.3 支持 | glm-5.2、glm-5.3 支持 |
-| Kimi 系列 | 不支持 | 不支持 | kimi-k3、kimi-k3.1-pro 支持 | kimi-k3、kimi-k3.1-pro 支持 |
+<table><thead><tr><th rowspan="2">模型</th><th colspan="2">DashScope/OpenAI 兼容 Chat Completions</th><th>Responses</th><th>Anthropic</th></tr><tr><th>enable_search（turbo / max）</th><th>enable_search（agent / agent_max）</th><th>web_search</th><th>web_search</th></tr></thead><tbody><tr><td><p>DeepSeek V4 / V4.1 系列</p></td><td>支持</td><td>支持</td><td>支持</td><td>支持</td></tr><tr><td><p>GLM 系列</p></td><td>不支持</td><td>不支持</td><td>glm-5.2、glm-5.3 支持</td><td>glm-5.2、glm-5.3 支持</td></tr><tr><td><p>Kimi 系列</p></td><td>不支持</td><td>不支持</td><td>kimi-k3、kimi-k3.1-pro 支持</td><td>kimi-k3、kimi-k3.1-pro 支持</td></tr></tbody></table>
 
 <a id="accordion-qwen3-6-及更早版本"></a>
 
 Qwen3.6 及更早版本
 
-| 模型 | turbo / max | agent / agent\_max | web\_search（Responses） | web\_search（Anthropic） |
-| --- | --- | --- | --- | --- |
-| Qwen3.6 系列 | 支持 | 支持 | 支持 | 支持 |
-| Qwen3.5 系列 | 支持 | 支持 | 支持 | 支持 |
-| Qwen-Max 系列 | 支持 | 不支持 | 不支持 | 不支持 |
-| Qwen-Plus 系列 | 支持 | 支持 | 支持（不含 qwen-plus-2025-01-25） | 不支持 |
-| Qwen-Flash 系列 | 支持 | 支持 | 支持 | 不支持 |
+<table><thead><tr><th rowspan="2">模型</th><th colspan="2">DashScope/OpenAI 兼容 Chat Completions</th><th>Responses</th><th>Anthropic</th></tr><tr><th>enable_search（turbo / max）</th><th>enable_search（agent / agent_max）</th><th>web_search</th><th>web_search</th></tr></thead><tbody><tr><td><p>Qwen3.6 系列</p></td><td>支持</td><td>支持</td><td>支持</td><td>支持</td></tr><tr><td><p>Qwen3.5 系列</p></td><td>支持</td><td>支持</td><td>支持</td><td>支持</td></tr><tr><td><p>Qwen-Max 系列</p></td><td>支持</td><td>不支持</td><td>不支持</td><td>不支持</td></tr><tr><td><p>Qwen-Plus 系列</p></td><td>支持</td><td>支持</td><td><p>支持（不含 qwen-plus-2025-01-25）</p></td><td>不支持</td></tr><tr><td><p>Qwen-Flash 系列</p></td><td>支持</td><td>支持</td><td>支持</td><td>不支持</td></tr></tbody></table>
 
 <a id="核心能力"></a>
 
@@ -100,8 +84,8 @@ Qwen3.6 及更早版本
 | `enable_citation` | boolean；`true`、`false` | 在回复中标注引用角标，需同时设置 `enable_source: true`。 |
 | `citation_format` | string；`[<number>]`（默认）、`[ref_<number>]` | 角标样式分别为 `[1]`、`[ref_1]`。 |
 | `enable_search_extension` | boolean；`true`、`false`（默认） | 开启垂域搜索。覆盖汇率、天气、股票、油价、万年历、金价、银价、彩票、电视剧、电影、车牌限行和足球赛事；股票支持 A 股、港股、美股的实时股价、前一交易日收盘价、历史趋势和 30 日收盘价，天气支持实时、未来及历史数据。 |
-| `freshness` | integer；`7`、`30`、`180`、`365` | 仅检索最近指定天数内的内容；不设置则不限制时间。仅 `turbo` 生效。 |
-| `assigned_site_list` | array；`["baidu.com", "sina.cn"]` | 限定来源站点，最多 25 项；默认 `[]` 不限制来源。仅 `turbo` 生效；站点内无相关内容时搜索结果可能为空。 |
+| `freshness` | integer；`7`、`30`、`180`、`365` | 仅检索最近指定天数内的内容；不设置则不限制时间。 |
+| `assigned_site_list` | array；`["baidu.com", "sina.cn"]` | 限定来源站点，最多 25 项；默认 `[]` 不限制来源；站点内无相关内容时搜索结果可能为空。 |
 | `intention_options.prompt_intervene` | string；`仅检索 AI 技术相关内容` | 用自然语言指定主题或地域等检索范围。 |
 | `prepend_search_result` | boolean；`true`、`false`（默认） | `true`：首个数据包仅包含搜索来源，回复在后续包中返回；`false`：首包包含搜索来源和回复起始部分。 |
 
@@ -926,16 +910,11 @@ JSON
 联网搜索费用由模型调用费用和搜索工具费用组成：
 
 -   **模型调用费用**：检索到的网页内容会增加输入 Token，按所用模型的标准价格计费，参见[模型价格](../../../test-1/model-pricing.md)。
--   **搜索工具费用**：按下表计费。Responses 和 Anthropic 的 `web_search` 与 `agent` 策略价格相同。
+-   **搜索工具费用**：按调用次数计费。各协议支持的搜索方式、策略和地域，以及对应价格见下表。
 
-| 搜索策略或工具 | 地域 | 每 1000 次调用价格 |
-| --- | --- | --- |
-| turbo | 华北2（北京） | 3 元 |
-| max | 华北2（北京） | 4 元 |
-| agent、agent\_max、web\_search | 华北2（北京）、美国（弗吉尼亚）、中国香港、日本（东京）、德国（法兰克福） | 4 元 |
-| agent、agent\_max、web\_search | 新加坡 | 73.392381 元 |
+<table><thead><tr><th>协议</th><th>搜索方式</th><th>策略版本</th><th>计费适用范围</th><th>每 1000 次调用价格</th></tr></thead><tbody><tr><td rowspan="4">DashScope / OpenAI 兼容 Chat Completions</td><td rowspan="4"><code>enable_search</code></td><td><code>turbo</code></td><td>华北2（北京）</td><td>3 元</td></tr><tr><td><code>max</code></td><td>华北2（北京）</td><td>4 元</td></tr><tr><td rowspan="2"><code>agent</code> / <code>agent_max</code></td><td>华北2（北京）<br>全球模式：新加坡、美国（弗吉尼亚）、中国香港、日本（东京）、德国（法兰克福）</td><td>4 元</td></tr><tr><td>国际模式：新加坡</td><td>73.392381 元</td></tr><tr><td rowspan="2">Responses</td><td rowspan="2"><code>web_search</code></td><td rowspan="2">—</td><td>华北2（北京）<br>全球模式：新加坡、美国（弗吉尼亚）、中国香港、日本（东京）、德国（法兰克福）</td><td>4 元</td></tr><tr><td>国际模式：新加坡</td><td>73.392381 元</td></tr><tr><td rowspan="2">Anthropic</td><td rowspan="2"><code>web_search</code></td><td rowspan="2">—</td><td>华北2（北京）<br>全球模式：新加坡、美国（弗吉尼亚）、中国香港、日本（东京）、德国（法兰克福）</td><td>4 元</td></tr><tr><td>国际模式：新加坡</td><td>73.392381 元</td></tr></tbody></table>
 
-turbo、max 自 2026 年 2 月 27 日 00:00 起正式计费。agent\_max 当前为限时优惠价格，其中网页抓取工具限时免费。历史策略 `standard`、`pro` 按 turbo 计费，`pro_max`、`pro_ultra` 按 max 计费，已不推荐使用。
+`agent_max` 当前为限时优惠价格，其中网页抓取工具限时免费。
 
 <a id="限流说明"></a>
 

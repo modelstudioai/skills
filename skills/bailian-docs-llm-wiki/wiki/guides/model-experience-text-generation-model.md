@@ -1,163 +1,136 @@
 # model experience text generation model
 
-百炼平台的文本生成模型以自然语言提示词（Prompt）为输入，输出连贯、上下文相关的文本，覆盖内容创作、客服问答、摘要提炼、代码生成等场景。千问 Plus、Max、Flash 系列同时支持文本、图像和视频输入并以文本回答，无需仅因输入包含图片或视频就切换到 VL 模型。本页汇总模型选型、关键参数、调用方式与限制，便于开发者快速接入。
+百炼平台的文本生成模型支持通过自然语言提示词生成连贯文本，同时千问 Plus、Max、Flash 系列已原生支持图像和视频输入，无需单独选用 VL 模型。平台提供深度思考、工具调用、结构化输出、上下文缓存等进阶能力，覆盖从简单问答到复杂 Agent 工作流的多种场景。开发者可通过 [OpenAI 兼容接口](../concepts/openai-compatible-api.md)或 DashScope 接口接入，按 Token 用量计费。
 
-## 支持的模型与能力
+## 支持的模型与选型
 
-### 通用模型选型
+### 通用模型
 
-根据 [文本生成与视觉理解](../../raw/model-user-guide/model-experience/text-generation-model.md) 的建议：
-
-| 取向 | 模型 | 说明 |
-| --- | --- | --- |
-| 效果优先 | `qwen4-max` | 推理与理解能力要求更高的任务 |
+| 定位 | 推荐模型 | 适用场景 |
+|------|----------|----------|
+| 效果优先 | `qwen4-max` | 推理和理解要求高的任务 |
 | 均衡之选 | `qwen3.7-plus` | 兼顾能力与成本 |
-| 成本优先 | `qwen3.8-flash` | 使用前确认效果满足需求 |
+| 成本优先 | `qwen3.8-flash` | 大规模调用、对延迟敏感 |
 
-第三方模型：长程编程可选 `kimi-k3`，编程与智能体任务可选 `glm-5.3`。具体输入模态、功能与地域可用性以对应模型文档为准。
+第三方模型方面，长程编程可选 `kimi-k3`，编程与智能体任务可选 `glm-5.3`。详见[文本生成与视觉理解](../../raw/model-user-guide/model-experience/text-generation-model.md)。
 
-### 核心功能一览
+### 领域专项模型
 
-- **多轮对话**：API 无状态，需自行维护 `messages` 数组，详见下文。
-- **流式输出**：基于 SSE，逐块返回生成内容。
-- **深度思考**：回复前先推理，提升逻辑/数学类任务准确性；分混合思考模式（可开关）与仅思考模式。参见 [深度思考](../../raw/model-user-guide/model-experience/text-generation-model/deep-thinking.md)。
-- **结构化输出**：保证输出有效 JSON，JSON Schema 模式可精确约束结构。
-- **工具调用**：Function Calling、联网搜索、网页抓取、代码解释器、文搜图、图搜图、知识检索、MCP、PDF 理解。
-- **上下文缓存**：显式/隐式两种模式，降低重复前缀的计算成本。
-- **前缀续写（Partial Mode）**：从指定文本片段继续生成，适合代码补全。
-- **批量推理**：大量非实时请求可降低成本。
+针对特定任务优化的模型包括：
 
-### 专项模型
+- **翻译**（Qwen-MT）：支持 92 个语种互译，提供术语干预和记忆库能力
+- **长文档**（Qwen-Long）：1000 万 Token 上下文，通过文件上传引用处理超长文档
+- **角色扮演**（Qwen-Character）：面向虚拟社交、游戏 NPC 等拟人化对话
+- **数据挖掘**（Qwen-Doc-Turbo）：信息抽取、分类打标、摘要生成及 PPT 生成
+- **深入研究**（Qwen-Deep-Research）：自动规划研究步骤并生成结构化报告
+- **对话分析**（通义晓蜜）：对话质检、满意度判定、场景分类
+- **界面交互**（GUI-Plus）：基于截图解析用户意图并输出 GUI 操作指令
+- **文字提取**（Qwen-OCR）：扫描文档、表格、票据的文字识别与结构化提取
 
-针对特定任务优化的模型（见 [专项模型](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models.md)）：
+> **注意**：Qwen-Coder 文档已标注"推荐使用最新的通用模型替代 Qwen-Coder 模型"，新项目建议直接使用 `qwen4-max` 或 `qwen3.7-plus` 处理代码任务。参见[代码能力（Qwen-Coder）](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models/qwen-coder.md)。
 
-| 模型 | 用途 | 要点 |
-| --- | --- | --- |
-| Qwen-Long | 超长文档 | 1000 万 Token 上下文，文件上传 + `file-id` 引用；仅北京地域 |
-| Qwen-MT | 翻译 | 92 语种互译，`translation_options` 配置源/目标语种，支持术语干预 |
-| Qwen-Character | 角色扮演 | 人设还原、话题推进；北京与新加坡地域规格不同 |
-| Qwen-Doc-Turbo | 数据挖掘 | 信息抽取、分类打标、摘要、PPT 生成；仅北京地域 |
-| Qwen-Deep-Research | 深入研究 | 两步工作流（澄清问题 → 多轮搜索生成报告）；仅 DashScope Python SDK + 流式 |
-| Tongyi-Xiaomi-Analysis | 对话分析 | 质检、满意度、场景分类；仅北京地域、仅中文 |
-| Qwen-OCR | 文字提取 | 推荐 `qwen3.5-ocr`；`max_tokens` 默认 4096，调高需申请 |
-| GUI-Plus | 界面交互 | 截图 + 指令 → GUI 操作；推荐 `gui-plus-2026-02-26`；仅北京地域 |
+## 核心功能与关键参数
 
-> **注意**：[代码能力（Qwen-Coder）](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models/qwen-coder.md) 文档已明确"推荐使用最新的通用模型替代 Qwen-Coder 模型"，新项目建议直接选用通用 Max/Plus/Flash 系列。
+### 基本调用结构
 
-## 关键参数
-
-### 消息结构
-
-输入为 `messages` 数组，每条消息含 `role` 与 `content`：
-
-- `system`：角色定位与行为约束，可选但建议设置（默认 "You are a helpful assistant"）。
-- `user`：用户输入。多模态输入时 `content` 为数组，元素类型包括 `text`、`image_url`、`file` 等。
-- `assistant`：模型回复；多轮对话中回传历史 assistant 消息以维持上下文。
-
-### 常用参数速查
-
-| 参数 | 作用 | 备注 |
-| --- | --- | --- |
-| `stream` | 开启流式输出 | 流式正文在 `choices[0].delta.content`，以 `data: [DONE]` 结束 |
-| `stream_options={"include_usage": true}` | 流式最后一个数据块返回 Token 用量 | OpenAI 协议默认不返回用量 |
-| `enable_thinking` | 开/关深度思考 | 非 OpenAI 标准参数，Python SDK 经 `extra_body` 传入 |
-| `thinking_display="summarized"` | 思维链摘要 + 密文（仅 `qwen4-max`） | 配合 `preserve_thinking=true` 回传密文续推 |
-| `response_format` | 结构化输出 | `{"type":"json_object"}` 或 `{"type":"json_schema", ...,"strict":true}` |
-| `partial: true` | 前缀续写 | 置于最后一条 `assistant` 消息中 |
-| `enable_search` / `search_options` | 联网搜索（Chat Completions/DashScope） | Responses/Anthropic 改用 `tools` 中的 `web_search` |
-| `enable_code_interpreter` | 代码解释器 | 仅思考模式 + 流式调用 |
-| `cache_control` / `prompt_cache_breakpoint` | 显式缓存断点 | 二者不可混用；新接入推荐 `prompt_cache_breakpoint` |
-| `max_tokens` | 最大输出长度 | 部分模型默认值较低（如 4096），需显式调整 |
-
-### 结构化输出两种模式
-
-据 [结构化输出](../../raw/model-user-guide/model-experience/text-generation-model/qwen-structured-output.md)：
-
-- **JSON Object**：保证有效 JSON，但不保证结构；提示词必须包含 "JSON" 关键词，否则报错。支持 Qwen 大部分模型及 Kimi、GLM、DeepSeek 等。
-- **JSON Schema**：严格遵循指定 Schema，仅部分模型支持；提示词无需包含 "JSON"。Responses API 改设 `text.format`。
-
-> **注意**：多个模型系列标注"非思考模式"才支持结构化输出与前缀续写（如 Qwen3.6/3.5 开源系列、Qwen-Turbo 等），开启思考模式时这些功能不可用，接入前请核对模型支持列表。
-
-### 上下文缓存
-
-[上下文缓存（Context Cache）](../../raw/model-user-guide/model-experience/text-generation-model/context-cache.md) 提供两种互斥模式（单请求只能用一种）：
-
-| 项目 | 显式缓存 | 隐式缓存 |
-| --- | --- | --- |
-| 开启方式 | 主动标记断点 | 自动，无法关闭 |
-| 命中确定性 | 前缀相同且在有效期内即命中 | 不保证 |
-| 创建计费 | 约输入单价 125% | 100% |
-| 命中计费 | 约输入单价 10% | 约输入单价 20% |
-| 最少 Token | 1024 | 1024（仅具备命中条件） |
-| 有效期 | 默认 5 分钟，命中重置；kimi-k3/k3.1-pro 可选 1 小时 | 系统定期清理 |
-
-`qwen4-max`、`kimi-k3.1-pro`、`kimi-k3` 另支持自动缓存与 TTL（`5m`/`1h`）进阶用法，见 [显式缓存](../../raw/model-user-guide/model-experience/text-generation-model/explicit-cache-qwen4.md)。单次请求最多 4 个缓存标记，每个断点向前回溯最多 20 个 content 块。
-
-> **注意**：kimi-k3.1-pro / kimi-k3 的显式缓存创建计费为输入单价 100%（非 125%），且 kimi-k3 不返回按 TTL 统计的创建缓存明细，与 Qwen4 系列存在差异。
-
-## 使用方式
-
-### 前提条件
-
-1. 获取并配置 API Key（建议存入环境变量 `DASHSCOPE_API_KEY`，避免硬编码）。API Key 与地域强绑定。
-2. 安装 OpenAI SDK 或 DashScope SDK。
-3. 确认接入域名：`https://{WorkspaceId}.{region}.maas.aliyuncs.com/compatible-mode/v1`，将 `{WorkspaceId}` 替换为业务空间 ID。子业务空间成员需管理员完成模型授权。
-
-### 基本调用（OpenAI 兼容）
+请求由 `messages` 数组构成，每条消息包含 `role`（system / user / assistant）和 `content`。API 无状态，多轮对话需显式传入历史消息。
 
 ```python
-import os
 from openai import OpenAI
+import os
 
 client = OpenAI(
     api_key=os.getenv("DASHSCOPE_API_KEY"),
     base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
 )
+
 completion = client.chat.completions.create(
     model="qwen4-max",
     messages=[
         {"role": "system", "content": "你是一个有帮助的助手。"},
-        {"role": "user", "content": "你是谁？"},
+        {"role": "user", "content": "解释量子计算的基本原理"}
     ],
 )
 print(completion.choices[0].message.content)
 ```
 
-图像输入时将 `content` 改为数组，加入 `{"type": "image_url", "image_url": {"url": ...}}` 元素即可，模型无需更换。
-
-### 多轮对话
-
-API 无状态，每轮需将上一轮的 assistant 回复与新的 user 提问追加到 `messages` 后再请求。长对话可结合截断、摘要、召回策略控制 Token 消耗；Responses API 可更便捷地管理会话历史。
-
 ### 流式输出
 
-设置 `stream=True`，逐块读取 `chunk.choices[0].delta.content` 并拼接。计费与非流式完全相同；请求中断时仅计已生成部分的输出 Token。
+设置 `stream=True` 开启 SSE 流式返回，响应正文位于 `choices[0].delta.content`，以 `data: [DONE]` 结束。通过 `stream_options={"include_usage": True}` 在最后一个数据块获取 Token 消耗。
 
-> **注意**：据 [流式输出](../../raw/model-user-guide/model-experience/text-generation-model/stream.md)，Qwen3 开源版、QwQ（商业版与开源版）、QVQ、Qwen3.5-Omni、Qwen3-Omni-Flash **仅支持流式调用**，非流式请求会失败。
+> **注意**：Qwen3 开源版、Qwen3.5-Omni 和 Qwen3-Omni-Flash **仅支持流式输出**，非流式调用会失败。详见[流式输出](../../raw/model-user-guide/model-experience/text-generation-model/stream.md)。
 
-### 工具调用协议差异
+### 深度思考
 
-不同工具支持的接口不同，选型时需注意：
+通过 `extra_body={"enable_thinking": True}` 开启混合思考模式，模型先进行逐步推理再给出答案。思考过程通过 `reasoning_content` 字段返回。`qwen4-max` 还支持思维链摘要与加密（`thinking_display="summarized"`），用于在多轮对话中安全恢复历史思考。
 
-- **Function Calling**：Chat Completions / DashScope / Responses 均可，应用端执行工具后回传结果二次调用。
-- **联网搜索**：Chat Completions/DashScope 用 `enable_search`；Responses/Anthropic 用 `web_search` 工具。Qwen4/Qwen3.8 系列不支持 agent/agent_max 策略。
-- **网页抓取**：仅 Responses / Anthropic，且必须同时开启联网搜索，否则报 `InvalidParameter`；Anthropic 直连需在 `system` 传入客户端标识。
-- **代码解释器**：Chat Completions 下仅思考模式 + 流式，且拿不到执行的代码；需要代码详情用 Responses 或 DashScope（`tool_info` 字段）。
-- **文搜图 / 图搜图 / 知识检索 / MCP**：仅 Responses API。知识检索 `vector_store_ids` 当前仅支持 1 个知识库 ID；MCP 仅支持 SSE 协议、最多 10 个 Server。
-- **PDF 理解**：Chat Completions / Responses / DashScope / Anthropic，`content` 中以 `type: "file"` 传入 `file_url`；`include_tool_usage: true` 可返回解析页数。
+### 结构化输出
 
-> **注意**：知识检索传入空数组或无效知识库 ID 时**不会报错**，模型会静默改用自身知识回答，务必校验 ID 有效性。
+两种模式确保输出有效 JSON：
 
-## 限制和注意事项
+| 模式 | 参数设置 | 特点 |
+|------|----------|------|
+| JSON Object | `response_format={"type": "json_object"}` | 保证有效 JSON，提示词须含"JSON"关键词 |
+| JSON Schema | `response_format={"type": "json_schema", "json_schema": {..., "strict": true}}` | 严格遵循指定 Schema |
 
-- **地域限制**：Qwen-Long、Qwen-Doc-Turbo、Qwen-Deep-Research、通义晓蜜对话分析、GUI-Plus 仅支持华北2（北京）地域；Qwen-MT 示例使用新加坡地域。跨地域调用需使用对应地域的 API Key 与域名。
-- **SDK 限制**：Qwen-Deep-Research 仅支持 DashScope Python SDK（不支持 Java 版与 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)）且仅流式；Partial Mode 暂不支持 DashScope Java SDK；Qwen3.5 系列的 DashScope 调用需使用多模态接口，用文本接口会报 `url error`。
-- **思维链密文**：`qwen4-max` 开启摘要加密后，每轮请求都需开启该功能并原样回传历史密文；密文只保存思维链，图片/视频等历史输入仍需保留。未产生思考或加密失败时密文可能缺失。
-- **Qwen-Long 计费**：文件上传/存储/解析免费，但每次调用都会把引用文件的 Token 计入输入 Token。
-- **Qwen-Doc-Turbo 输入方式**：文件 URL 方式仅 DashScope 协议、最多 10 个文件；文件 ID 方式仅 1 个文件；纯文本限 9,000 Token。
-- **OCR 输出长度**：`qwen-vl-ocr` 的 `max_tokens` 默认 4096，调高至 4097~8192 需联系商务申请。
-- **GUI-Plus System Prompt**：`gui-plus` 与 `gui-plus-2026-02-26` 的系统提示词不可共用，未按推荐使用会影响输出。
-- **缓存标记混用**：同一请求中 `prompt_cache_breakpoint` 与 `cache_control` 只能选一种；缓存创建发生在模型响应之后，建议首个请求完成后再尝试命中。
+部分模型仅在非思考模式下支持结构化输出，使用前需确认兼容性。详见[结构化输出](../../raw/model-user-guide/model-experience/text-generation-model/qwen-structured-output.md)。
+
+### 工具调用
+
+平台提供丰富的内置工具和自定义工具接入能力：
+
+| 工具 | 启用方式 | 说明 |
+|------|----------|------|
+| Function Calling | `tools` 参数定义函数 | 对接业务 API、数据库等 |
+| 联网搜索 | `enable_search: true` 或 `web_search` 工具 | 获取实时信息 |
+| 代码解释器 | `code_interpreter` 工具或 `enable_code_interpreter: true` | 沙箱执行 Python |
+| 网页抓取 | `web_extractor` + `web_search` 工具 | 必须同时开启联网搜索 |
+| 知识检索 | `file_search` 工具 + `vector_store_ids` | 从知识库检索私有数据 |
+| MCP | `mcp` 工具配置 Server 信息 | 最多 10 个 MCP Server |
+| PDF 理解 | `file` 类型内容块传入 PDF URL | 解析文字与图片 |
+| 文搜图 / 图搜图 | `web_search_image` / `image_search` 工具 | 仅 Responses API |
+
+> **注意**：代码解释器在 Chat Completions API 下仅支持 `qwen3.5-plus` 和 `qwen3-max`（思考模式），且必须流式调用；Responses API 支持更多模型。网页抓取必须同时添加联网搜索工具，否则返回 `InvalidParameter` 错误。
+
+### 上下文缓存
+
+降低重复输入的计算开销和成本：
+
+- **隐式缓存**：自动生效，无需配置，命中部分按输入单价 20% 计费，但不保证命中
+- **显式缓存**：通过 `prompt_cache_breakpoint` 或 `cache_control` 标记指定前缀，命中确定，创建费用约 125%，命中费用约 10%
+
+两者互斥，单次请求只能应用一种。缓存前缀最少 1,024 Token。Qwen4 系列和 kimi-k3/k3.1-pro 额外支持自动缓存和 TTL 设置（5 分钟 / 1 小时）。
+
+### 指定前缀续写（Partial Mode）
+
+将最后一条消息设为 `role: "assistant"` 并添加 `"partial": true`，模型从该前缀继续生成，适用于代码补全和文本续写场景。
+
+## 使用方式
+
+### 接入准备
+
+1. 获取对应地域的 API Key 并配置为环境变量 `DASHSCOPE_API_KEY`
+2. 安装 OpenAI SDK 或 DashScope SDK
+3. 确认 `base_url` 中的 `{WorkspaceId}` 替换为实际业务空间 ID，地域与 API Key 一致
+
+### 支持的协议
+
+- **OpenAI 兼容 Chat Completions**：最通用的接入方式
+- **OpenAI 兼容 Responses**：支持更多内置工具（MCP、知识检索、图搜图等），可更便捷实现多轮对话
+- **DashScope**：部分专项模型（如 Qwen-Deep-Research、Qwen-Doc-Turbo 文件 URL 方式）仅支持此协议
+- **Anthropic 兼容 Messages**：面向 Claude Code 等客户端
+
+### 在线体验
+
+访问[百炼控制台体验中心](https://bailian.console.aliyun.com/model/experience/text)可直接选择模型、开启深度思考并查看思考过程，无需编写代码。
+
+## 限制与注意事项
+
+- **地域绑定**：API Key 与地域强绑定，`base_url` 必须匹配。Qwen-Long、Qwen-Doc-Turbo、Qwen-Deep-Research、GUI-Plus、通义晓蜜等专项模型仅限华北2（北京）地域
+- **SDK 限制**：Qwen-Deep-Research 仅支持 DashScope Python SDK，不支持 [OpenAI 兼容接口](../concepts/openai-compatible-api.md)和 Java SDK；Partial Mode 暂不支持 DashScope Java SDK
+- **Token 计费**：Qwen-Long 每次调用都将引用文件的全部 Token 计入输入；流式与非流式计费规则相同
+- **多轮对话**：API 无状态，需自行维护 `messages` 数组并结合截断/摘要策略控制上下文长度
+- **模型版本差异**：不同版本系列对功能的支持存在差异（如结构化输出、联网搜索策略），调用前务必查阅对应模型的功能支持表
 
 ## 来源文档
 
@@ -166,23 +139,21 @@ API 无状态，每轮需将上一轮的 assistant 回复与新的 user 提问�
 - [图像与视频理解](../../raw/model-user-guide/model-experience/text-generation-model/vision.md) · [官网](https://help.aliyun.com/zh/model-studio/vision)
 - [多轮对话](../../raw/model-user-guide/model-experience/text-generation-model/multi-round-conversation.md) · [官网](https://help.aliyun.com/zh/model-studio/multi-round-conversation)
 - [流式输出](../../raw/model-user-guide/model-experience/text-generation-model/stream.md) · [官网](https://help.aliyun.com/zh/model-studio/stream)
-- [思维链摘要与加密](../../raw/model-user-guide/model-experience/text-generation-model/cot-summary.md) · [官网](https://help.aliyun.com/zh/model-studio/cot-summary)
 - [深度思考](../../raw/model-user-guide/model-experience/text-generation-model/deep-thinking.md) · [官网](https://help.aliyun.com/zh/model-studio/deep-thinking)
+- [思维链摘要与加密](../../raw/model-user-guide/model-experience/text-generation-model/cot-summary.md) · [官网](https://help.aliyun.com/zh/model-studio/cot-summary)
 - [结构化输出](../../raw/model-user-guide/model-experience/text-generation-model/qwen-structured-output.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-structured-output)
-- [上下文缓存（Context Cache）](../../raw/model-user-guide/model-experience/text-generation-model/context-cache.md) · [官网](https://help.aliyun.com/zh/model-studio/context-cache)
 - [指定前缀续写（Partial Mode）](../../raw/model-user-guide/model-experience/text-generation-model/partial-mode.md) · [官网](https://help.aliyun.com/zh/model-studio/partial-mode)
-- [工具调用](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls.md) · [官网](https://help.aliyun.com/zh/model-studio/tool-calls)
 - [显式缓存](../../raw/model-user-guide/model-experience/text-generation-model/explicit-cache-qwen4.md) · [官网](https://help.aliyun.com/zh/model-studio/explicit-cache-qwen4)
-- [Function Calling](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/qwen-function-calling.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-function-calling)
+- [上下文缓存（Context Cache）](../../raw/model-user-guide/model-experience/text-generation-model/context-cache.md) · [官网](https://help.aliyun.com/zh/model-studio/context-cache)
 - [联网搜索](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/web-search.md) · [官网](https://help.aliyun.com/zh/model-studio/web-search)
-- [代码解释器](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/qwen-code-interpreter.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-code-interpreter)
+- [工具调用](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls.md) · [官网](https://help.aliyun.com/zh/model-studio/tool-calls)
+- [Function Calling](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/qwen-function-calling.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-function-calling)
 - [网页抓取](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/web-extractor.md) · [官网](https://help.aliyun.com/zh/model-studio/web-extractor)
-- [文搜图](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/web-search-image.md) · [官网](https://help.aliyun.com/zh/model-studio/web-search-image)
-- [知识检索](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/file-search.md) · [官网](https://help.aliyun.com/zh/model-studio/file-search)
 - [图搜图](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/image-search.md) · [官网](https://help.aliyun.com/zh/model-studio/image-search)
+- [知识检索](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/file-search.md) · [官网](https://help.aliyun.com/zh/model-studio/file-search)
 - [MCP](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/mcp.md) · [官网](https://help.aliyun.com/zh/model-studio/mcp)
-- [专项模型](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models.md) · [官网](https://help.aliyun.com/zh/model-studio/specialized-models)
 - [PDF理解](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/pdf-understanding.md) · [官网](https://help.aliyun.com/zh/model-studio/pdf-understanding)
+- [专项模型](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models.md) · [官网](https://help.aliyun.com/zh/model-studio/specialized-models)
 - [长上下文（Qwen-Long）](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models/long-context-qwen-long.md) · [官网](https://help.aliyun.com/zh/model-studio/long-context-qwen-long)
 - [代码能力（Qwen-Coder）](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models/qwen-coder.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-coder)
 - [翻译能力（Qwen-MT）](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models/machine-translation.md) · [官网](https://help.aliyun.com/zh/model-studio/machine-translation)
@@ -190,7 +161,9 @@ API 无状态，每轮需将上一轮的 assistant 回复与新的 user 提问�
 - [数据挖掘（Qwen-Doc-Turbo）](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models/data-mining-qwen-doc.md) · [官网](https://help.aliyun.com/zh/model-studio/data-mining-qwen-doc)
 - [深入研究（Qwen-Deep-Research）](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models/qwen-deep-research.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-deep-research)
 - [通义晓蜜对话分析（Tongyi-Xiaomi-Analysis）](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models/dialogue-analysis.md) · [官网](https://help.aliyun.com/zh/model-studio/dialogue-analysis)
-- [文字提取（Qwen-OCR）](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models/qwen-vl-ocr.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-vl-ocr)
+- [文搜图](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/web-search-image.md) · [官网](https://help.aliyun.com/zh/model-studio/web-search-image)
 - [界面交互专用模型：GUI Plus](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models/gui-automation.md) · [官网](https://help.aliyun.com/zh/model-studio/gui-automation)
+- [文字提取（Qwen-OCR）](../../raw/model-user-guide/model-experience/text-generation-model/specialized-models/qwen-vl-ocr.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-vl-ocr)
+- [代码解释器](../../raw/model-user-guide/model-experience/text-generation-model/tool-calls/qwen-code-interpreter.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-code-interpreter)
 
 

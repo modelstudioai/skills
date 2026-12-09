@@ -59,7 +59,7 @@ Vault 凭证的安全模型是“**密钥永不进沙箱，用时在网关替换
 | 非白名单 host 的请求 | **不会被拦截**（网络照常放行），只是请求头里保持占位符——`allowed_hosts` 决定密钥替换生效的 host 范围，不限制网络出站 |
 | 网关拦截方式 | **透明 MITM**：沙箱内无 proxy 环境变量，出站 HTTPS 在网络层被拦截（TLS 握手时收到网关的自签名证书） |
 | 网关证书 | 沙箱已预置网关 CA——默认 TLS 校验可通过；仅个别环境 CA 配置异常才握手失败（见 步骤 5 说明） |
-| 拦截范围 | **所有会话**（不绑 Vault 的普通会话同样经网关出网） |
+| 拦截范围 | **全部会话**（不绑 Vault 的普通会话同样经网关出网） |
 
 <a id="两条注入路径的选型分层"></a>
 
@@ -167,7 +167,9 @@ curl -X POST "$AGENTSTUDIO_URL/vaults/$VAULT_ID/credentials" \
 
 > **警告**
 >
-> `auth.type` 仍只支持 `environment_variable`（传 `secret` / `static_bearer` / `mcp_oauth` 均 409 `CREDENTIAL_AUTH_TYPE_ERROR`）。
+> `auth.type` 支持 `environment_variable` 和 `env_oauth`。传 `secret` / `static_bearer` / `mcp_oauth` 等其他值返回 409 `CREDENTIAL_AUTH_TYPE_ERROR`。
+
+托管 OAuth Token 时，`auth.type` 传 `env_oauth`，按[密钥库认证](../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-credential.md)填写 Access Token、刷新配置或浏览器授权信息。Access Token、Refresh Token、Client Secret 同样只写不回显；连续刷新失败后状态变为 `REAUTH_REQUIRED`，需要重新授权。
 
 <a id="code-block-5"></a>
 
@@ -300,7 +302,7 @@ stdout（httpbin 把收到的请求头原样回显）：
 -   `curl` 默认校验 → 正常退出 0；
 -   Python `requests`（默认 `verify=True`）→ 正常返回 200；
 
-**直接使用默认校验即可，不要预先关闭它**。仅当个别环境出现证书错误（curl 退出码 60、`SSLError`）时，再检查上述 CA 环境变量是否指向网关证书；`-k` / `verify=False` 是排查手段，不是常规步骤。这一条对所有会话成立（不绑 Vault 的也一样）。
+**直接使用默认校验即可，不要预先关闭它**。仅当个别环境出现证书错误（curl 退出码 60、`SSLError`）时，再检查上述 CA 环境变量是否指向网关证书；`-k` / `verify=False` 是排查手段，不是常规步骤。这一条对全部会话成立（不绑 Vault 的也一样）。
 
 <a id="步骤-6-会话环境变量-非敏感配置的首选"></a>
 

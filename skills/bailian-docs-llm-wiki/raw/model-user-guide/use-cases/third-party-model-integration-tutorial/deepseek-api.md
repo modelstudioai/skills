@@ -96,7 +96,7 @@ HTTP 请求地址：`POST https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/co
 >
 > 以下 DeepSeek 模型均支持 Responses API：`deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017`、`deepseek-v4-pro`、`deepseek-v4-pro-0813`、`deepseek-v4-flash-0731`。各地域实际可调用的模型以该地域的上架情况为准，请参见[限流](../../get-started-with-models/rate-limit.md)。
 >
-> `deepseek-v4.1-flash-1017` 支持在华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港六个地域通过 Responses API 调用，并支持 `web_search`、`web_extractor` 和 `code_interpreter` 三种内置工具。六个地域的 SDK `base_url` 和 `POST` 请求地址见 [Responses API 端点配置](./qwen-api-via-openai-responses)。
+> `deepseek-v4.1-flash-1017` 支持在华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港六个地域通过 Responses API 调用，并支持 `web_search`、`web_extractor` 和 `code_interpreter` 三种内置工具。六个地域的 SDK `base_url` 和 `POST` 请求地址见 [Responses API 端点配置](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。
 
 <a id="sec-tabs-3"></a>
 
@@ -949,7 +949,7 @@ print(response.choices[0].message.content)
 
 `deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017`、`deepseek-v4-pro`、`deepseek-v4-pro-0813`、`deepseek-v4-flash-0731` 均支持通过 OpenAI 兼容的 Responses API 调用，各地域实际可调用的模型以该地域的上架情况为准，服务接入地址参见[服务接入地址](deepseek-api.md#ds_bu_h2)。
 
-`deepseek-v4.1-flash-1017` 支持在华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港六个地域通过 Responses API 调用，并支持 `web_search`、`web_extractor` 和 `code_interpreter` 三种内置工具。六个地域的 SDK `base_url` 和 `POST` 请求地址见 [Responses API 端点配置](./qwen-api-via-openai-responses)。
+`deepseek-v4.1-flash-1017` 支持在华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港六个地域通过 Responses API 调用，并支持 `web_search`、`web_extractor` 和 `code_interpreter` 三种内置工具。六个地域的 SDK `base_url` 和 `POST` 请求地址见 [Responses API 端点配置](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。
 
 通过 Responses API 调用时，可在`tools`参数中添加`web_search`（[联网搜索](../../model-experience/text-generation-model/tool-calls/web-search.md)）、`web_extractor`（[网页抓取](../../model-experience/text-generation-model/tool-calls/web-extractor.md)）与`code_interpreter`（[代码解释器](../../model-experience/text-generation-model/tool-calls/qwen-code-interpreter.md)）工具。
 
@@ -1069,7 +1069,7 @@ deepseek-v4-pro 在编程、数学和通用任务方面表现出色，deepseek-v
 
 1.  在线体验：访问[模型广场](https://bailian.console.aliyun.com/model/market)。
 2.  通过API或客户端（如Chatbox）调用模型：请参考本文内容。
-3.  0代码构建大模型应用：请参考[智能体应用（Agent 1.0）](../../../application-user-guide/agent-legacy/legacy-flow-agent/single-agent-application.md)或[工作流应用](../../../application-user-guide/agent-development/llm-application/workflow-application.md)。
+3.  0代码构建大模型应用：请参考[智能体应用（Agent 1.0）](../../../application-user-guide/llm-application/single-agent-application.md)或[工作流应用](../../../application-user-guide/llm-application/workflow-application.md)。
 
 如需自行部署DeepSeek，请参考[技术解决方案](https://www.aliyun.com/solution/tech-solution/deepseek-r1-for-platforms)。
 

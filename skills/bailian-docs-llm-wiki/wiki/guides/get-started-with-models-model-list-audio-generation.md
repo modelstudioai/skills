@@ -1,87 +1,80 @@
 # get started with models model list audio generation
 
-百炼平台的音频生成类目目前提供统一音频生成模型 **qwen-audio-3.1-tts-next**，支持从文本、时间戳和参考音频一次性生成包含人声、音效与环境音的完整音频内容。本页汇总该模型的适用场景、上下文限制、计费与限流信息，帮助开发者快速完成接入评估。
+百炼平台的音频生成模型支持从文本、时间戳和参考音频等输入，一次性生成包含人声、音效、环境音的完整音频内容。当前可用的音频生成模型为 **qwen-audio-3.1-tts-next**，覆盖多语种 TTS、多人对话、播客、影视声景等多种任务场景。本文汇总该模型的能力、参数限制、调用方式及计费信息，帮助开发者快速接入。
 
 ## 支持的模型与功能
 
-根据 [音频生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-audio-generation.md) 模型列表，当前音频生成类目下仅收录一个模型：
+根据 [音频生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-audio-generation.md) 模型列表，当前音频生成类目下提供以下模型：
 
-| 模型名称 | 类型 | 推理服务供应商 |
-| --- | --- | --- |
-| qwen-audio-3.1-tts-next | Audiogen（统一音频生成） | 阿里云百炼 |
+| 模型名称 | 定位 |
+|---|---|
+| qwen-audio-3.1-tts-next | 统一音频生成（Audiogen），不局限于传统 TTS |
 
-与传统 TTS 只做单一语音合成不同，该模型可围绕文本、时间戳和参考音频等输入，一次生成完整音频。据 [qwen-audio-3.1-tts-next](../../raw/_short/qwen-audio-3-1-tts-next-220dc00c73f15617.md) 说明，支持的任务包括：
+[qwen-audio-3.1-tts-next](../../raw/_short/qwen-audio-3-1-tts-next-220dc00c73f15617.md) 支持的任务类型包括：
 
-- 多语种 TTS
-- 单人说话
-- 多人对话
-- Podcast 播客
-- 影视剧声景
-- 环境音与音效
+- **多语种 TTS**：单人语音合成
+- **多人对话 / Podcast 播客**：多角色音色区分与对话生成
+- **影视剧声景**：人声 + 音效 + 环境音的综合场景
+- **环境音与音效**：独立音效或背景音生成
 
-典型应用场景为内容创作、短视频、播客、影视和游戏音频制作。
+核心能力亮点：自然人声表达、稳定音色保持、灵活时间控制、高质量综合声景生成。
 
 ## 关键参数与限制
 
-### 上下文限制
+以下为模型的上下文及输入约束（来源：[qwen-audio-3.1-tts-next](../../raw/_short/qwen-audio-3-1-tts-next-220dc00c73f15617.md)）：
 
 | 参数 | 值 |
-| --- | --- |
-| 最大输入长度 | -（未公布） |
-| 单次生成音频时长上限 | 播客：240 秒（4 分钟）；其他场景：120 秒 |
-| 参考音频数量 | 最多 3 条 |
-| 单条参考音频时长 | 最长 30 秒 |
-| 单条参考音频大小 | 不超过 10 MB |
-| 参考音频格式 | WAV、MP3、OGG Opus；不支持裸 PCM |
+|---|---|
+| 单次生成音频时长上限 | 播客场景：**240 秒**（4 分钟）；其他场景：**120 秒** |
+| 参考音频数量 | 最多 **3 条** |
+| 单条参考音频时长 | 最长 **30 秒** |
+| 单条参考音频大小 | 不超过 **10 MB** |
+| 参考音频格式 | WAV、MP3、OGG Opus |
 
-> **注意**：原始文档中"最大输入长度"标注为 `-`，即官方未给出明确上限。请勿据此假设输入无限制，长文本建议自行分段并实测验证。
+> **注意**：参考音频**不支持裸 PCM 格式**。如果你的音频源是 PCM，需先转码为 WAV 等受支持格式后再传入。
 
 ### 限流
 
-| 地域 | 每分钟调用次数（RPM） |
-| --- | --- |
+| 地域 | RPM（每分钟调用次数） |
+|---|---|
 | 华北2（北京） | 180 |
 | 新加坡 | 180 |
 
-两个地域 RPM 一致，批量生成任务需在客户端做速率控制与重试退避。
+## 使用方式
 
-## 计费
+模型通过 **HTTPS API** 调用，返回完整音频文件。推理服务由阿里云百炼提供。
 
-按输入和输出 Token 数分别计费，单位为元/百万 Token：
+调用流程概要：
 
-| 地域 | 输入 | 输出 |
-| --- | --- | --- |
+1. 构造请求，包含文本 [prompt](prompt.md)、可选的时间戳信息和参考音频。
+2. 通过 HTTPS API 发送请求。
+3. 接收返回的完整音频文件。
+
+具体的提示词写法与效果调优，请参阅音频生成体验文档；请求参数结构与代码示例，请参阅音频生成 API 参考文档。
+
+## 计费说明
+
+按输入和输出 Token 数分别计费，不同地域单价如下：
+
+| 地域 | 输入（元/百万 Token） | 输出（元/百万 Token） |
+|---|---|---|
 | 华北2（北京） | 6 | 12 |
 | 新加坡 | 6.781 | 5.104 |
 
-> **注意**：新加坡地域的输出单价（5.104）低于输入单价（6.781），与北京地域"输出为输入两倍"的比例关系相反。跨地域选型时不要按同一比例估算成本，请以 [qwen-audio-3.1-tts-next](../../raw/_short/qwen-audio-3-1-tts-next-220dc00c73f15617.md) 中的实时价格表为准。
+> **注意**：以上为模型调用原价，不包含限时优惠活动。实际费用请以 [百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market) 显示为准。
 
-以上为调用原价，不含限时优惠；活动信息见[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)。
+## 适用场景
 
-## 使用方式
+- 短视频配音与旁白
+- 播客节目自动生成
+- 影视 / 游戏音频制作（含环境音、音效）
+- 多语种内容本地化
 
-- **协议**：通过 HTTPS API 调用，返回完整音频文件（非流式分片描述）。
-- **输入构成**：文本 + 可选时间戳 + 可选参考音频（用于音色保持）。
-- **提示词与效果调优**：参见音频生成体验文档。
-- **请求参数与代码示例**：参见音频生成 API 参考。
-
-接入建议流程：
-
-1. 确认目标地域（北京 / 新加坡）并开通模型权限。
-2. 准备参考音频，转换为 WAV / MP3 / OGG Opus，裁剪至 30 秒内、10 MB 以内，最多 3 条。
-3. 按场景规划单次生成时长：播客不超过 240 秒，其他场景不超过 120 秒；超长内容需拆段生成后拼接。
-4. 实现 RPM ≤ 180 的调用节流与失败重试。
-
-## 注意事项
-
-- 模型定位为统一音频生成，若仅需纯语音合成，仍可复用同一接口，但计费按 Token 而非字符或音频秒数计算，成本估算方式与传统 TTS 不同。
-- 参考音频不支持裸 PCM，上传前必须封装为受支持的容器格式。
-- 时长上限按场景区分，播客与其他场景不可混用同一阈值。
-- 模型列表会随版本更新变化，集成前请复核 [音频生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-audio-generation.md) 中的最新条目。
+开发者在接入时应重点关注参考音频的格式与时长限制，以及不同场景下的生成时长上限差异（播客 240s vs 其他 120s），合理规划输入拆分策略。
 
 ## 来源文档
 
-- [音频生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-audio-generation.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-audio-generation)
 - [qwen-audio-3.1-tts-next](../../raw/_short/qwen-audio-3-1-tts-next-220dc00c73f15617.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-tts-next)
+- [音频生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-audio-generation.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-audio-generation)
 
 

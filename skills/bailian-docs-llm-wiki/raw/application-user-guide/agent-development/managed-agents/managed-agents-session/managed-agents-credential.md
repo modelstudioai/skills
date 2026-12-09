@@ -71,9 +71,25 @@ ENV OAuth 类型还需填写以下字段：
 -   **Access Token** 与 **OAuth Client Credentials**：新增时请完整填写 Token 与客户端凭证；编辑时留空表示保留原值。
 -   **Token Endpoint**：获取 Token 的地址，需为有效的 HTTPS 地址。
 -   **令牌端点认证方式**：Token Endpoint 的认证方式。新增时请完整填写；编辑时留空表示保留原有客户端配置。
--   **Access Token 过期时间**、**Refresh Token 过期时间**：按需填写。
+-   **Access Token 过期时间**、**Refresh Token 过期时间**：通过日期选择器选择，均为必填项。
+
+> **说明**
+>
+> 控制台的自定义 OAuth 服务方只支持托管已有 Token。如需通过浏览器授权接入标准 OAuth 服务方，使用[创建 Credential API](../../../../application-api-reference/managed-agents-api/credential-api/credential-create.md)的 `INIT_BY_CLIENT_ID_SECRET_ID` 模式。
+
+通过 API 创建时，`auth.expires_at` 在 `mode=INIT_BY_ACCESS_TOKEN` 时必填，`auth.refresh.expires_at` 在提交 `refresh` 对象时必填；填写时必须为 RFC 3339，格式不符会返回校验错误。钉钉 DWS 选择**无 Access Token** 的首次浏览器授权不需要填写过期时间。
 
 钉钉 DWS 服务方点击**创建并授权**后，可点击**打开授权页**前往钉钉完成授权，页面会展示**刷新状态**（刷新中、刷新已过期、刷新成功）。授权失败或过期时，按提示**删除并重新创建**：重新授权需要先删除本次创建的密钥，再填写新的授权信息。
+
+| 状态 | 含义 | 处理 |
+| --- | --- | --- |
+| 活跃 | 已保存并启用 | 可以绑定到会话；关注 Token 到期时间和实际 API 权限 |
+| 等待授权 | 已生成授权链接，等待浏览器授权 | 打开创建响应中的 `authorization_url` 完成授权 |
+| 需要重新授权 | Refresh Token 已过期，或连续刷新失败达到阈值 | 钉钉 DWS 可重新发起授权；其他 OAuth 服务方更新 Token 或重新创建 |
+
+`authorization_url` 只在创建响应（或钉钉 DWS 更新响应）中返回，获取接口不返回该字段。授权窗口约 10 分钟，超时或丢失链接后需重新发起授权。
+
+标准 OAuth 服务方的[更新 Credential](../../../../application-api-reference/managed-agents-api/credential-api/credential-update.md)接口不接受 `INIT_BY_CLIENT_ID_SECRET_ID` 和 `authorization`；浏览器授权链接过期后，需删除并重新创建凭据，或更新 Access Token。
 
 > **说明**
 >

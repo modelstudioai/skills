@@ -36,7 +36,6 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Paraformer实时语音识别-8k-v2",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/paraformer-real-time-speech-recognition-api-reference",
-      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {

@@ -1,99 +1,146 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful pen document management
 
-本页面汇总 AiMiaoBi（妙笔）`2023-08-01` 版本下「文档管理」目录的全部 API，覆盖创作文章的保存、查询、更新、删除与导出。所有接口均以 `AgentKey`（业务空间唯一标识）作为必填参数，返回结构统一包含 `Code`、`Data`、`HttpStatusCode`、`Message`、`RequestId`、`Success` 六个字段。完整接口清单见 [妙笔-文档管理](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-docume-9b9550c72af76955.md)。
+妙笔文档管理 API（AiMiaoBi 2023-08-01）提供对妙笔创作文章的完整生命周期管理能力，包括保存、查询、更新、删除和导出。所有接口通过 `AgentKey` 标识业务空间，支持富文本与纯文本双格式存储，并可通过异步任务将文档导出为 Word 文件。
 
-## 接口总览
+## API 总览
 
-| 接口 | 用途 | RAM Action | 访问级别 |
-| --- | --- | --- | --- |
-| CreateGeneratedContent | 保存文档（支持富文本） | `aimiaobi:CreateGeneratedContent` | create |
-| GetGeneratedContent | 获取单篇文档 | `aimiaobi:GetGeneratedContent` | get |
-| ListGeneratedContents | 分页查询文档列表 | `aimiaobi:ListGeneratedContents` | list |
-| UpdateGeneratedContent | 更新文档 | `aimiaobi:UpdateGeneratedContent` | update |
-| DeleteGeneratedContent | 删除文档 | `aimiaobi:DeleteGeneratedContent` | delete |
-| ExportGeneratedContent | 同步导出文档 | `aimiaobi:ExportGeneratedContent` | get |
-| GenerateExportWordTask | 创建 Word 异步导出任务 | `aimiaobi:GenerateExportWordTask` | get |
-| FetchExportWordTask | 轮询异步导出任务结果 | `aimiaobi:FetchExportWordTask` | get |
+本模块共包含 8 个接口，按功能分为三类：
 
-所有接口的资源类型均为「全部资源」（`*`），不支持资源级授权，无条件关键字与关联操作。
+| 分类 | 接口 | 说明 |
+|------|------|------|
+| **CRUD** | CreateGeneratedContent | 保存文档（支持富文本） |
+| | GetGeneratedContent | 获取单篇文档详情 |
+| | ListGeneratedContents | 分页查询文档列表 |
+| | UpdateGeneratedContent | 更新已有文档 |
+| | DeleteGeneratedContent | 删除文档 |
+| **同步导出** | ExportGeneratedContent | 直接导出文档，返回结果字符串 |
+| **异步导出** | GenerateExportWordTask | 创建 Word 导出任务，返回 TaskId |
+| | FetchExportWordTask | 轮询异步导出任务状态及下载链接 |
 
-## 关键概念与公共参数
+完整接口目录参见 [妙笔-文档管理](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-docume-9b9550c72af76955.md)。
 
-- **AgentKey**：业务空间唯一标识，所有接口必填，示例形如 `xxxxx_p_efm`。
-- **Id**：文档唯一标识（long）。由 `CreateGeneratedContent` 返回的 `Data` 值获得，后续 Get / Update / Delete / Export 均以此定位文档。
-- **TaskId**：会话任务唯一标识（string）。默认无需填写，系统自动生成；多次调用传入相同 `TaskId` 表示这些任务属于同一组对话。注意它与异步导出任务返回的 `TaskId` 语义不同。
-- **ContentDomain**：内容领域枚举，取值 `media`（传媒）、`government`（政务）、`office`（办公写作）、`market`（营销写作）、`custom`（自定义写作）、`commentGenerate`（观点生成）。
-- **Content / ContentText**：分别为富文本正文与纯文本正文，建议同时写入以便检索与导出。
+## 公共参数与鉴权
 
-> **注意**：[GetGeneratedContent - 获取文档](../../raw/_short/api-aimiaobi-2023-08-01-getgeneratedcontent-2b1bcf044ca9bcc2.md) 中 `ContentDomain` 仅列出 `media`、`government` 两种取值，而 [ListGeneratedContents - 获取文档列表](../../raw/_short/api-aimiaobi-2023-08-01-listgeneratedcontents-88d7de02c6ba070f.md) 给出了完整的 6 种枚举。请以列表接口的枚举为准，Get 文档的说明可能未同步更新。
+### AgentKey
 
-## 文档 CRUD
+所有接口的必填参数，用于标识业务空间。获取方式参考阿里云文档「获取 AccessKey、AppId 和 AgentKey」。示例值格式：`xxxxx_p_efm`。
 
-### 保存文档
+### RAM 授权
 
-参见 [CreateGeneratedContent - 保存文档](../../raw/_short/api-aimiaobi-2023-08-01-creategeneratedcontent-7d826fa65c957a57.md)。
+每个接口对应独立的 RAM Action，格式为 `aimiaobi:<接口名>`。所有操作的资源类型均为「全部资源」，不支持资源级授权，无条件关键字和关联操作。
 
-必填：`AgentKey`、`TaskId`、`Title`、`Content`。
-选填：`Prompt`（最后一次生成的提示词）、`ContentDomain`、`ContentText`、`Uuid`（溯源 UUID）、`Keywords`（字符串数组）。
+| 接口 | RAM Action | 访问级别 |
+|------|-----------|---------|
+| CreateGeneratedContent | `aimiaobi:CreateGeneratedContent` | create |
+| GetGeneratedContent | `aimiaobi:GetGeneratedContent` | get |
+| ListGeneratedContents | `aimiaobi:ListGeneratedContents` | list |
+| UpdateGeneratedContent | `aimiaobi:UpdateGeneratedContent` | update |
+| DeleteGeneratedContent | `aimiaobi:DeleteGeneratedContent` | delete |
+| ExportGeneratedContent | `aimiaobi:ExportGeneratedContent` | get |
+| GenerateExportWordTask | `aimiaobi:GenerateExportWordTask` | get |
+| FetchExportWordTask | `aimiaobi:FetchExportWordTask` | get |
 
-返回 `Data` 为 long 型文档 ID（示例 `42`），需持久化以供后续操作使用。
+### 统一响应结构
 
-> **注意**：该文档一方面标注 `TaskId` 为必填，另一方面在说明中写「TaskId 默认无需填写，系统将自动生成」。实际集成时建议显式生成并复用 `TaskId` 以维持会话分组，不要依赖自动填充行为。此外其正常返回示例中 `Code` 为 `success` 但 `Success` 为 `false`，示例自相矛盾，判断成功与否应以 `Success` 字段为准。
+所有接口返回以下公共字段：
 
-### 获取与更新
-
-- `GetGeneratedContent`：入参 `AgentKey` + `Id`。返回体除正文、标题、关键词外，还包含 `CreateTime`/`UpdateTime`、`CreateUser`/`UpdateUser`、`DeviceId`、`Uuid` 以及 `IgnoreContentAuditWords`（审核忽略词的 JSON 字符串）。
-- `UpdateGeneratedContent`：入参 `AgentKey` + `Id` 必填，`Title`、`Content`、`ContentText`、`Prompt`、`Keywords` 均为选填，按需增量更新。返回 `Data` 为 boolean。
-
-> **注意**：`CreateUser`/`UpdateUser` 在参数表中标注为 string（示例 `"1"`），但 JSON 示例中为数字 `1`。反序列化时应做兼容处理。同样，`Keywords` 在 Get 返回中是 JSON 字符串（如 `"[\"教师\",\"乡村\"]"`），而 `KeywordList` 才是数组，二者不要混用。
-
-### 删除文档
-
-`DeleteGeneratedContent` 入参 `AgentKey` + `Id`，返回 `Data` 为 boolean。
-
-> **注意**：其「正常返回示例」中 `Code` 为 `DataNotExists`、`Message` 为「数据不存在」，却同时给出 `Success: true`、`Data: true`。该示例实为异常场景，不能作为成功判据；删除不存在的文档时应检查 `Code`。
-
-### 列表查询
-
-`ListGeneratedContents` 支持以下筛选与分页参数（均选填）：
-
-| 参数 | 说明 |
-| --- | --- |
-| `TaskId` | 按会话任务过滤 |
-| `StartTime` / `EndTime` | 时间范围，格式 `2024-01-04 11:46:07` |
-| `Title` | 标题内容 |
-| `Query` | 标题与正文模糊搜索 |
-| `ContentDomain` | 内容领域枚举 |
-| `DataType` | 数据类型：`plainText`/`richText`/`html`/`pdf`/`word`/`excel`/`csv`/`image`/`video`/`audio` |
-| `Current` / `Size` | 页码 / 每页条数，`Size` 默认 10 |
-
-返回顶层含 `Current`、`Size`、`Total` 用于分页；`Data` 为文档对象数组，字段与 Get 基本一致，额外提供 `FileKey`（OSS 路径）与 `FileAttr`（`FileName`、`Width`、`Height`、`TmpUrl`）。其中 `TmpUrl` 为临时访问地址，**1 小时后过期**，不可长期缓存或落库。
-
-## 文档导出
-
-平台提供两条导出路径：
-
-1. **同步导出** — `ExportGeneratedContent`，入参 `AgentKey` + `Id`，`Data` 直接返回字符串结果。适合小体量、即时获取的场景。
-2. **异步 Word 导出** — 先调 [GenerateExportWordTask](../../raw/_short/api-aimiaobi-2023-08-01-generateexportwordtask-4ded5df79af1a93e.md) 创建任务，再用 [FetchExportWordTask - 获取导出文档任务结果](../../raw/_short/api-aimiaobi-2023-08-01-fetchexportwordtask-07e6992c68761aec.md) 轮询。
-
-典型流程：
-
-```text
-CreateGeneratedContent → Data(文档 Id)
-        ↓
-GenerateExportWordTask(AgentKey, GeneratedContentId=Id) → Data.TaskId
-        ↓
-FetchExportWordTask(AgentKey, TaskId) 轮询
-        ↓
-TaskStats == SUCCESSED → 下载 Data.FileUrl
+```json
+{
+  "Code": "string",
+  "HttpStatusCode": 200,
+  "Message": "string",
+  "RequestId": "uuid",
+  "Success": true,
+  "Data": "..."
+}
 ```
 
-`GenerateExportWordTask` 的文档标识参数名为 **`GeneratedContentId`（integer）**，而非其他接口的 `Id`（long），传参时需注意区分。
+`Data` 的类型因接口而异：Create 返回 `long`（文档 ID），Delete/Update 返回 `boolean`，Get/List 返回对象或数组，Export 返回 `string`，异步导出相关接口返回含 `TaskId` 或 `FileUrl` 的对象。
 
-`FetchExportWordTask` 返回 `Data.TaskStats` 与 `Data.FileUrl`，任务状态枚举：
+## 核心接口详解
 
-| 状态 | 含义 |
-| --- | --- |
+### 保存文档 — CreateGeneratedContent
+
+详见 [CreateGeneratedContent - 保存文档](../../raw/_short/api-aimiaobi-2023-08-01-creategeneratedcontent-7d826fa65c957a57.md)。
+
+**请求参数：**
+
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| AgentKey | string | 是 | 业务空间标识 |
+| TaskId | string | 是 | 任务标识；相同 TaskId 的文档属于同一组对话 |
+| Title | string | 是 | 文章标题 |
+| Content | string | 是 | 正文（富文本） |
+| ContentText | string | 否 | 正文（纯文本） |
+| Prompt | string | 否 | 最后一次生成的提示词 |
+| ContentDomain | string | 否 | 内容领域，如 `government`、`media` |
+| Uuid | string | 否 | 溯源 UUID |
+| Keywords | array\<string\> | 否 | 关键词列表 |
+
+**返回值：** `Data` 为新创建文档的 `long` 型 ID。
+
+> **注意**：原始文档中 TaskId 标记为"必填"，但说明文字又写"默认无需填写，系统将自动生成"。实际调用时建议传入自定义值或留空由系统生成，以控制对话分组逻辑。
+
+### 查询文档列表 — ListGeneratedContents
+
+详见 [ListGeneratedContents - 获取文档列表](../../raw/_short/api-aimiaobi-2023-08-01-listgeneratedcontents-88d7de02c6ba070f.md)。
+
+支持多维度筛选和分页：
+
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| AgentKey | string | 是 | 业务空间标识 |
+| TaskId | string | 否 | 按会话任务筛选 |
+| StartTime / EndTime | string | 否 | 时间范围，格式 `yyyy-MM-dd HH:mm:ss` |
+| Title | string | 否 | 按标题筛选 |
+| Query | string | 否 | 模糊搜索（标题+正文） |
+| ContentDomain | string | 否 | 内容领域枚举（见下文） |
+| DataType | string | 否 | 数据类型筛选 |
+| Current | integer | 否 | 页码，默认 1 |
+| Size | integer | 否 | 每页条数，默认 10 |
+
+**ContentDomain 枚举值：**
+
+| 值 | 含义 |
+|----|------|
+| `media` | 传媒写作 |
+| `government` | 政府公文写作 |
+| `office` | 办公写作 |
+| `market` | 营销写作 |
+| `custom` | 自定义写作 |
+| `commentGenerate` | 观点生成 |
+
+**DataType 枚举值：** `plainText`、`richText`、`html`、`pdf`、`word`、`excel`、`csv`、`image`、`video`、`audio`。
+
+返回结果包含分页信息（`Current`、`Size`、`Total`）和文档数组，每条记录含 `Id`、`Title`、`Content`、`ContentText`、`ContentDomain`、`CreateTime`、`UpdateTime`、`TaskId`、`Keywords`、`FileKey`、`FileAttr` 等字段。其中 `FileAttr.TmpUrl` 为临时访问链接，**有效期 1 小时**。
+
+### 获取 / 更新 / 删除单篇文档
+
+这三个接口均以 `AgentKey` + `Id`（long 型文档 ID）定位目标文档：
+
+- **GetGeneratedContent**：返回完整文档对象，额外包含 `IgnoreContentAuditWords`（审核忽略词列表，JSON 字符串）。
+- **UpdateGeneratedContent**：可选更新 `Title`、`Content`、`ContentText`、`Prompt`、`Keywords`，返回 `boolean` 表示是否成功。
+- **DeleteGeneratedContent**：无额外参数，返回 `boolean`。
+
+> **注意**：GetGeneratedContent 返回的 `ContentDomain` 描述仅列出 `media`（新闻）和 `government`（政务）两种，而 ListGeneratedContents 列出了 6 种枚举值。以 List 接口的完整枚举为准。
+
+### 导出文档
+
+提供两种导出路径：
+
+**方式一：同步导出 — ExportGeneratedContent**
+
+传入 `AgentKey` + `Id`，`Data` 直接返回导出结果字符串。适用于轻量场景。
+
+**方式二：异步 Word 导出（推荐）**
+
+分两步完成：
+
+1. 调用 [GenerateExportWordTask](../../raw/_short/api-aimiaobi-2023-08-01-generateexportwordtask-4ded5df79af1a93e.md)，传入 `AgentKey` + `GeneratedContentId`（integer），获得 `TaskId`。
+2. 使用 `TaskId` 轮询 FetchExportWordTask，检查 `TaskStats` 状态：
+
+| 状态值 | 含义 |
+|--------|------|
 | `PENDING` | 待执行 |
 | `RUNNING` | 执行中 |
 | `SUCCESSED` | 成功 |
@@ -101,27 +148,40 @@ TaskStats == SUCCESSED → 下载 Data.FileUrl
 | `FAILED` | 失败 |
 | `CANCELLED` | 取消 |
 
-> **注意**：`FetchExportWordTask` 文档中 `TaskId` 标注为「否」（非必填），但不传 `TaskId` 无法定位具体任务，实践中应始终传入 `GenerateExportWordTask` 返回的值。另外该接口示例的 `FileUrl` 为 `http://xxx/xxx.xls`（Excel 后缀），与「导出 Word」的接口语义不符，属示例占位值，实际后缀以返回为准。
+任务成功后，`Data.FileUrl` 即为可下载的文件地址。
 
-## 使用方式与限制
+> **注意**：GenerateExportWordTask 的文档 ID 参数名为 `GeneratedContentId`（integer 类型），而其他接口使用 `Id`（long 类型）。调用时注意参数名和类型的差异。另外，FetchExportWordTask 示例中 FileUrl 后缀为 `.xls`，但该接口定位为 Word 导出，实际返回格式应以运行时结果为准。
 
-- **调试**：所有接口均可在 OpenAPI Explorer 中直接运行，免去签名计算，并可自动生成 SDK 代码示例，例如 `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/CreateGeneratedContent`。
-- **请求方法**：`GenerateExportWordTask` 明确为 `POST`；其余接口文档未给出请求语法段，建议统一按 OpenAPI Explorer 生成的 SDK 调用，避免手写签名与方法不匹配。
-- **权限**：需在 RAM 策略的 `Action` 中授予对应 `aimiaobi:*` 权限；由于不支持资源级授权，授权粒度只能到「全部资源」，无法按 `AgentKey` 或文档 ID 做隔离，多租户场景需在应用层自行校验归属。
-- **成功判定**：优先使用 `Success` 布尔值，并结合 `Code` 排除 `NoData`、`DataNotExists` 等业务态；`HttpStatusCode` 为 200 不代表业务成功。
-- **错误码**：统一查阅[错误中心](https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode)。
-- **前端集成**：全妙产品支持 iframe 嵌入，若只需界面级接入而非 API 编排，可参考「客户对接_全妙公有云 iframe 定制方案」，无需自行实现文档管理逻辑。
+## 典型调用流程
+
+```
+1. CreateGeneratedContent  →  获得文档 Id
+2. GetGeneratedContent / ListGeneratedContents  →  查询确认
+3. UpdateGeneratedContent  →  修改内容（可选）
+4. GenerateExportWordTask(GeneratedContentId=Id)  →  获得 TaskId
+5. FetchExportWordTask(TaskId)  →  轮询至 SUCCESSED，取 FileUrl 下载
+6. DeleteGeneratedContent  →  清理（可选）
+```
+
+## 限制与注意事项
+
+- **临时链接时效**：ListGeneratedContents 返回的 `FileAttr.TmpUrl` 有效期仅 1 小时，需及时下载或重新获取。
+- **富文本与纯文本**：Create 和 Update 均支持同时传入 `Content`（富文本）和 `ContentText`（纯文本），建议保持一致以避免检索与展示不匹配。
+- **TaskId 语义**：在 Create 和 List 中，TaskId 用于将多篇文档归入同一对话组；在异步导出中，TaskId 则是导出任务的唯一标识，二者含义不同，不可混用。
+- **调试工具**：所有接口均可在 [OpenAPI Explorer](https://api.aliyun.com/api/AiMiaoBi/2023-08-01/) 中在线调试并自动生成 SDK 代码。
+- **错误码**：统一查阅 [AiMiaoBi 错误中心](https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode)。
+- **iframe 嵌入**：全妙产品支持 iframe 嵌入集成，具体方案参见客户对接文档。
 
 ## 来源文档
 
+- [妙笔-文档管理](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-docume-9b9550c72af76955.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-pen-document-management)
 - [GenerateExportWordTask](../../raw/_short/api-aimiaobi-2023-08-01-generateexportwordtask-4ded5df79af1a93e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-generateexportwordtask)
 - [CreateGeneratedContent - 保存文档](../../raw/_short/api-aimiaobi-2023-08-01-creategeneratedcontent-7d826fa65c957a57.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-creategeneratedcontent)
-- [妙笔-文档管理](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-docume-9b9550c72af76955.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-pen-document-management)
 - [FetchExportWordTask - 获取导出文档任务结果](../../raw/_short/api-aimiaobi-2023-08-01-fetchexportwordtask-07e6992c68761aec.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-fetchexportwordtask)
+- [DeleteGeneratedContent - 删除文档](../../raw/_short/api-aimiaobi-2023-08-01-deletegeneratedcontent-34f0916fae2b2468.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletegeneratedcontent)
+- [ListGeneratedContents - 获取文档列表](../../raw/_short/api-aimiaobi-2023-08-01-listgeneratedcontents-88d7de02c6ba070f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listgeneratedcontents)
 - [UpdateGeneratedContent - 更新文档](../../raw/_short/api-aimiaobi-2023-08-01-updategeneratedcontent-408a790e4f35aba5.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-updategeneratedcontent)
 - [GetGeneratedContent - 获取文档](../../raw/_short/api-aimiaobi-2023-08-01-getgeneratedcontent-2b1bcf044ca9bcc2.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getgeneratedcontent)
-- [DeleteGeneratedContent - 删除文档](../../raw/_short/api-aimiaobi-2023-08-01-deletegeneratedcontent-34f0916fae2b2468.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletegeneratedcontent)
 - [ExportGeneratedContent - 导出文档](../../raw/_short/api-aimiaobi-2023-08-01-exportgeneratedcontent-4f19c9aa87904422.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-exportgeneratedcontent)
-- [ListGeneratedContents - 获取文档列表](../../raw/_short/api-aimiaobi-2023-08-01-listgeneratedcontents-88d7de02c6ba070f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listgeneratedcontents)
 
 

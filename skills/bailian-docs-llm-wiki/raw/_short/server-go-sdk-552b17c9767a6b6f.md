@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/server-go-sdk
 
 开通服务并获取必要参数。
 
-开通阿里云百炼实时多模交互应用，获取[Workspace ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)、[APP ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#2612f896detsz)和[API Key](../model-api-reference/preparations/get-api-key.md)。
+开通阿里云百炼实时多模交互应用，获取[Workspace ID](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)、[APP ID](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#2612f896detsz)和[API Key](../model-api-reference/preparations/get-api-key.md)。
 
 <a id="环境依赖"></a>
 
@@ -460,7 +460,9 @@ OnStateChanged接口回调的状态包括 LISTENING、THINKING、RESPONDING 三�
 
 ## 调用交互时序图
 
-![image](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5621377471/p957919.png)
+下图展示 PushToTalk 场景的交互流程，包括收听、思考、回复播放与用户打断。
+
+![PushToTalk 交互时序图](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f96f8.png)
 
 <a id="更多sdk接口使用说明"></a>
 
@@ -610,7 +612,7 @@ func sendVideoFrameLoop(dialog *dashscope.MultiModalDialog, stopChan chan bool) 
             params := &dashscope.RequestToRespondParameters{
                 Images: []interface{}{image},
             }
-            dialog.RequestToRespond("prompt", "", params, false)
+            dialog.UpdateInfo(params)
         }
     }
 }

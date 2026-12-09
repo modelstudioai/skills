@@ -263,7 +263,7 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 
 | 参数 | 值 |
 | --- | --- |
-| RPM（每分钟请求数） | 10000 |
+| RPM（每分钟请求数） | 15000 |
 | TPM（每分钟tokens） | 1,200,000 |
 
 <a id="日本-东京-3"></a>
@@ -277,19 +277,6 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 | 参数 | 值 |
 | --- | --- |
 | RPM（每分钟请求数） | 10000 |
-| TPM（每分钟tokens） | 1,200,000 |
-
-<a id="中国香港"></a>
-
-<a id="中国香港-h4"></a>
-
-#### 中国香港
-
-部署范围：全球
-
-| 参数 | 值 |
-| --- | --- |
-| RPM（每分钟请求数） | 15000 |
 | TPM（每分钟tokens） | 1,200,000 |
 
 <a id="快照版本"></a>
@@ -347,9 +334,9 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 | 联网搜索 | 支持 | 前缀续写 | 不支持 |
 | cache缓存 | 支持 | 批量推理 | 不支持 |
 
-<a id="中国香港-2"></a>
+<a id="中国香港"></a>
 
-<a id="中国香港-2-h4"></a>
+<a id="中国香港-h4"></a>
 
 #### 中国香港
 
@@ -449,6 +436,17 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 | 输入（缓存命中，闲时） | 0.481 | 每百万tokens |
 | 输入（缓存命中，忙时） | 0.963 | 每百万tokens |
 
+部署范围：全球
+
+| 计费项 | 价格（元） | 单位 |
+| --- | --- | --- |
+| 输入（闲时） | 4.5 | 每百万tokens |
+| 输入（忙时） | 9 | 每百万tokens |
+| 输出（闲时） | 13.5 | 每百万tokens |
+| 输出（忙时） | 27 | 每百万tokens |
+| 输入（缓存命中，闲时） | 0.45 | 每百万tokens |
+| 输入（缓存命中，忙时） | 0.9 | 每百万tokens |
+
 <a id="德国-法兰克福-5"></a>
 
 <a id="德国-法兰克福-5-h4"></a>
@@ -533,6 +531,13 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 
 #### 新加坡
 
+部署范围：全球
+
+| 参数 | 值 |
+| --- | --- |
+| RPM（每分钟请求数） | 10000 |
+| TPM（每分钟tokens） | 1,200,000 |
+
 部署范围：国际
 
 本地域采用动态限流机制，TPM 限流值按百炼平台月消费额度分档，RPM 限额较高、正常使用不会触发限流。各档位数值请参见[动态限流](../../rate-limit.md)。
@@ -547,6 +552,7 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 
 | 参数 | 值 |
 | --- | --- |
+| RPM（每分钟请求数） | 15000 |
 | TPM（每分钟tokens） | 1,200,000 |
 
 <a id="美国-弗吉尼亚-6"></a>
@@ -559,13 +565,15 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 
 | 参数 | 值 |
 | --- | --- |
+| RPM（每分钟请求数） | 15000 |
 | TPM（每分钟tokens） | 1,200,000 |
 
 部署范围：美国
 
 | 参数 | 值 |
 | --- | --- |
-| TPM（每分钟tokens） | 120,000 |
+| RPM（每分钟请求数） | 15000 |
+| TPM（每分钟tokens） | 1,200,000 |
 
 <a id="日本-东京-6"></a>
 
@@ -577,11 +585,12 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 
 | 参数 | 值 |
 | --- | --- |
+| RPM（每分钟请求数） | 15000 |
 | TPM（每分钟tokens） | 1,200,000 |
 
-<a id="中国香港-3"></a>
+<a id="中国香港-2"></a>
 
-<a id="中国香港-3-h4"></a>
+<a id="中国香港-2-h4"></a>
 
 #### 中国香港
 
@@ -589,4 +598,5 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 
 | 参数 | 值 |
 | --- | --- |
+| RPM（每分钟请求数） | 15000 |
 | TPM（每分钟tokens） | 1,200,000 |

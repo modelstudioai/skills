@@ -68,43 +68,6 @@
       "name": "Wan2.7-T2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-video-api-reference",
       "category": "Wan",
-      "predictConfig": [
-        {
-          "name": "清晰度",
-          "key": "resolution",
-          "default": "1080P"
-        },
-        {
-          "name": "宽高比",
-          "key": "ratio",
-          "default": "16:9"
-        },
-        {
-          "name": "视频时长(秒)",
-          "key": "duration",
-          "default": 5,
-          "range": [
-            2,
-            15
-          ]
-        },
-        {
-          "name": "随机种子",
-          "key": "seed",
-          "default": 1234,
-          "tip": "随机数种子，用于控制模型生成内容的随机性",
-          "range": [
-            1,
-            2147483647
-          ]
-        },
-        {
-          "name": "智能改写",
-          "key": "prompt_extend",
-          "default": true,
-          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -177,45 +140,6 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.6-T2V",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-video-api-reference",
-      "predictConfig": [
-        {
-          "name": "分辨率",
-          "key": "size",
-          "default": "1920*1080"
-        },
-        {
-          "name": "视频时长",
-          "key": "duration",
-          "default": 5
-        },
-        {
-          "name": "随机种子",
-          "key": "seed",
-          "default": 1234,
-          "tip": "随机数种子，用于控制模型生成内容的随机性",
-          "range": [
-            1,
-            2147483647
-          ]
-        },
-        {
-          "name": "智能改写",
-          "key": "prompt_extend",
-          "default": true,
-          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
-        },
-        {
-          "name": "智能多镜",
-          "key": "shot_type",
-          "default": "single",
-          "tip": "开启后输出视频采用多分镜形式呈现"
-        },
-        {
-          "name": "生成音频",
-          "key": "audio",
-          "default": true
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -295,39 +219,6 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.5-T2V-Preview",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-video-api-reference",
-      "predictConfig": [
-        {
-          "name": "分辨率",
-          "key": "size",
-          "default": "1920*1080"
-        },
-        {
-          "name": "视频时长",
-          "key": "duration",
-          "default": 5
-        },
-        {
-          "name": "随机种子",
-          "key": "seed",
-          "default": 1234,
-          "tip": "随机数种子，用于控制模型生成内容的随机性",
-          "range": [
-            1,
-            2147483647
-          ]
-        },
-        {
-          "name": "智能改写",
-          "key": "prompt_extend",
-          "default": true,
-          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
-        },
-        {
-          "name": "生成音频",
-          "key": "audio",
-          "default": true
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -395,34 +286,6 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.2-T2V-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/legacy-wan-text-to-video-api-reference",
-      "predictConfig": [
-        {
-          "name": "分辨率",
-          "key": "size",
-          "default": "1920*1080"
-        },
-        {
-          "name": "视频时长",
-          "key": "duration",
-          "default": 5
-        },
-        {
-          "name": "随机种子",
-          "key": "seed",
-          "default": 1234,
-          "tip": "随机数种子，用于控制模型生成内容的随机性",
-          "range": [
-            1,
-            2147483647
-          ]
-        },
-        {
-          "name": "智能改写",
-          "key": "prompt_extend",
-          "default": true,
-          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -482,34 +345,6 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.1-T2V-Plus",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-video-api-reference",
-      "predictConfig": [
-        {
-          "name": "分辨率",
-          "key": "size",
-          "default": "1280*720"
-        },
-        {
-          "name": "视频时长",
-          "key": "duration",
-          "default": 5
-        },
-        {
-          "name": "随机种子",
-          "key": "seed",
-          "default": 1234,
-          "tip": "随机数种子，用于控制模型生成内容的随机性",
-          "range": [
-            1,
-            2147483647
-          ]
-        },
-        {
-          "name": "智能改写",
-          "key": "prompt_extend",
-          "default": true,
-          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -576,34 +411,6 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Wan2.1-T2V-Turbo",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/text-to-video-api-reference",
-      "predictConfig": [
-        {
-          "name": "分辨率",
-          "key": "size",
-          "default": "1280*720"
-        },
-        {
-          "name": "视频时长",
-          "key": "duration",
-          "default": 5
-        },
-        {
-          "name": "随机种子",
-          "key": "seed",
-          "default": 1234,
-          "tip": "随机数种子，用于控制模型生成内容的随机性",
-          "range": [
-            1,
-            2147483647
-          ]
-        },
-        {
-          "name": "智能改写",
-          "key": "prompt_extend",
-          "default": true,
-          "tip": "开启后会使用大模型对输入prompt进行智能改写，仅对正向提示词有效。对于较短的输prompt生成效果提升明显，但会增加3-4秒耗时。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {

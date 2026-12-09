@@ -1,123 +1,187 @@
 # application component api reference
 
-百炼应用组件 API（产品代码 `bailian/2023-12-29`）提供对数据连接（原应用数据）和知识库的程序化管理能力，涵盖类目与文件管理、连接器与表格、知识库创建/检索/切片操作及监控。接口采用 ROA 签名风格，推荐通过官方多语言 SDK 调用，避免自行实现复杂的签名逻辑。本页汇总接入方式、核心接口清单、关键参数与限流约束，便于开发者快速集成。
+百炼应用组件 API（产品代码 `bailian/2023-12-29`）提供对数据连接、知识库和 Prompt 模板的编程管理能力，采用 ROA 签名风格。开发者可通过官方多语言 SDK 调用，也可基于 AccessKey 自签名对接。本文汇总各模块的核心接口、关键参数、调用方式及限制事项。
 
-## 接入准备
+## 服务接入点与认证
 
-### 服务接入点
+API 当前支持以下地域：
 
-根据 [服务接入点](../../raw/application-api-reference/application-component-api-reference/api-bailian-2023-12-29-endpoint.md)，当前支持两个地域：
-
-| 地域 | 地域 ID | 公网接入地址 | VPC 接入地址 |
-| --- | --- | --- | --- |
+| 地域 | 地域 ID | 公网地址 | VPC 地址 |
+|------|---------|----------|----------|
 | 华北2（北京） | cn-beijing | bailian.cn-beijing.aliyuncs.com | bailian-vpc.cn-beijing.aliyuncs.com |
 | 新加坡 | ap-southeast-1 | bailian.ap-southeast-1.aliyuncs.com | bailian-vpc.ap-southeast-1.aliyuncs.com |
 
-### 认证与授权
+详见 [服务接入点](../../raw/application-api-reference/application-component-api-reference/api-bailian-2023-12-29-endpoint.md)。
 
-- OpenAPI 使用阿里云 AccessKey 认证（ROA 签名）。建议创建 RAM 用户并按最小权限原则配置策略，不要直接使用主账号 AccessKey。详见 [API概览](../../raw/application-api-reference/application-component-api-reference/api-bailian-2023-12-29-overview.md)。
-- 百炼的 RAM 代码（RamCode）为 `sfm`，授权粒度为**操作级**，资源类型均为"全部资源"（`*`），不支持资源级授权。参见 [授权信息](../../raw/application-api-reference/application-component-api-reference/api-bailian-2023-12-29-ram.md)。
-- RAM 用户调用前需满足两个条件：
-  1. 授予系统策略 `AliyunBailianDataFullAccess`（写操作必需）；只读类接口（如 DescribeFile、GetParseSettings、GetAvailableParserTypes、GetIndexJobStatus）也可使用 `AliyunBailianDataReadOnlyAccess`。
-  2. 加入目标业务空间（Workspace）。主账号可直接调用，无需额外授权。
-- 所有接口的路径均包含 `WorkspaceId`（形如 `llm-xxxx`）。当前版本未提供枚举业务空间的 API，需在控制台获取。
+**认证要求：**
+- 使用阿里云 AccessKey 进行身份验证，建议创建 RAM 用户并按最小权限原则配置策略。
+- RAM 用户需获取 `AliyunBailianDataFullAccess`（写操作）或 `AliyunBailianDataReadOnlyAccess`（只读操作）权限，并加入目标业务空间。
+- RAM 授权粒度为操作级，RamCode 为 `sfm`。详见 [授权信息](../../raw/application-api-reference/application-component-api-reference/api-bailian-2023-12-29-ram.md)。
 
-> **注意**：个别文档中的权限点描述与授权表不一致，例如 AddConnector 的接口说明写的是 `sfm:AddCategory`，而授权表为 `sfm:AddConnector`；ListIndexDocuments / ListIndexFileDetails 的说明写 `sfm:ListIndexFiles`，AddChunk / ListChunks 的说明写 `sfm:ChunkList`。以各接口"授权信息"表格中的 Action 为准，或直接使用 `AliyunBailianDataFullAccess` 系统策略覆盖。
+> **注意**：强烈建议使用最新版[阿里云百炼 SDK](https://api.aliyun.com/api-tools/sdk/bailian?version=2023-12-29) 调用接口，SDK 已封装签名逻辑。自签名对接复杂度高（约 5 个工作日），如需自签名请先联系技术支持（钉钉群：147535001692）。
 
-## 功能模块与核心接口
+## 数据连接（原应用数据）
 
-完整清单见 [API目录](../../raw/application-api-reference/application-component-api-reference/api-bailian-2023-12-29-dir.md)，分为两大模块。
+数据连接模块管理文件和类目的生命周期，包括上传、查询、标签管理和解析配置。完整接口列表见 [数据连接（原应用数据）](../../raw/_short/api-bailian-2023-12-29-dir-data-connection-origi-a1f7f2601bd6f7cf.md)。
 
-### 数据连接（原应用数据）
+### 类目管理
 
-管理类目的接口：
+| 接口 | 方法 | 路径 | 说明 | 限流 |
+|------|------|------|------|------|
+| AddCategory | POST | `/{WorkspaceId}/datacenter/category/` | 创建类目，每空间上限 500 个 | 5 次/秒 |
+| ListCategory | POST | `/{WorkspaceId}/datacenter/categories` | 分页查询类目列表 | 5 次/秒 |
+| DeleteCategory | DELETE | `/{WorkspaceId}/datacenter/category/{CategoryId}/` | 永久删除类目 | 5 次/秒 |
 
-| API | 请求语法 | 说明 |
-| --- | --- | --- |
-| AddCategory | `POST /{WorkspaceId}/datacenter/category/` | 新建类目，每个业务空间最多 500 个；不幂等 |
-| ListCategory | `POST /{WorkspaceId}/datacenter/categories` | 分页查询类目（NextToken 机制） |
-| DeleteCategory | `DELETE /{WorkspaceId}/datacenter/category/{CategoryId}/` | 永久删除类目 |
+### 文件管理
 
-文件上传与管理：
+| 接口 | 方法 | 路径 | 说明 | 限流 |
+|------|------|------|------|------|
+| ApplyFileUploadLease | POST | `/{WorkspaceId}/datacenter/category/{CategoryId}` | 获取上传租约 | 10 次/秒 |
+| AddFile | PUT | `/{WorkspaceId}/datacenter/file` | 将临时存储文件导入数据连接 | 10 次/秒 |
+| AddFilesFromAuthorizedOss | POST | `/{WorkspaceId}/datacenter/file/fromoss` | 从已授权 OSS Bucket 导入文件 | 5 次/秒 |
+| ListFile | GET | `/{WorkspaceId}/datacenter/files` | 分页查询文件列表 | 5 次/秒 |
+| DescribeFile | GET | `/{WorkspaceId}/datacenter/file/{FileId}/` | 查询文件详情 | 10 次/秒 |
+| UpdateFileTag | PUT | `/{WorkspaceId}/datacenter/file/{FileId}` | 更新单文件标签 | 5 次/秒 |
+| BatchUpdateFileTag | PUT | `/{WorkspaceId}/datacenter/batchupdatetag` | 批量更新文件标签 | — |
+| DeleteFile | DELETE | `/{WorkspaceId}/datacenter/file/{FileId}/` | 删除单个文件 | 10 次/秒 |
+| DeleteFiles | POST | `/{WorkspaceId}/datacenter/file/delete` | 批量删除文件（单次最多 20 个） | 10 次/秒 |
 
-| API | 请求语法 | 说明 |
-| --- | --- | --- |
-| ApplyFileUploadLease | `POST /{WorkspaceId}/datacenter/category/{CategoryId}` | 申请上传租约，用于知识库文件或智能体会话文件上传 |
-| AddFile | `PUT /{WorkspaceId}/datacenter/file` | 将临时存储空间的文件导入数据连接，返回 `FileId` |
-| AddFilesFromAuthorizedOss | `POST /{WorkspaceId}/datacenter/file/fromoss` | 从已授权 OSS Bucket 批量导入 |
-| ListFile / DescribeFile | `GET .../datacenter/files`、`GET .../datacenter/file/{FileId}/` | 列表 / 单文件详情查询 |
-| UpdateFileTag / BatchUpdateFileTag | `PUT .../datacenter/file/{FileId}`、`PUT .../datacenter/batchupdatetag` | 单个 / 批量更新文件标签 |
-| DeleteFile / DeleteFiles | `DELETE .../datacenter/file/{FileId}/`、`POST .../datacenter/file/delete` | 单个 / 批量删除（单次最多 20 个） |
+**文件上传流程：** 先调用 `ApplyFileUploadLease` 获取上传凭证 → 上传文件至临时存储 → 调用 `AddFile` 完成导入。
 
-解析设置：
+**关键限制：**
+- DeleteFile / DeleteFiles 仅能删除状态为 `PARSE_FAILED` 或 `PARSE_SUCCESS` 的文件。
+- 删除数据连接中的文件**不会**影响已构建的知识库；删除知识库文件需调用 `DeleteIndexDocument`。
+- 不支持通过 API 新增或删除数据表，需在控制台操作。
+- 从 OSS 导入时，Bucket 须与百炼同属一个主账号，不支持归档/冷归档/深度冷归档存储类型。
 
-- [GetAvailableParserTypes - 获取文件支持的解析器类型](../../raw/_short/api-bailian-2023-12-29-getavailableparsertypes-09561c4e0fb505d5.md)：按文件扩展名查询可用解析器。
-- GetParseSettings / ChangeParseSetting：查询与配置类目下特定文件类型的解析方式（如 `.pdf` 用大模型文档解析、`.jpg` 用 Qwen VL 解析）。
+### 连接器与表格管理
 
-连接器与表格：AddConnector（当前仅支持 FILE 类型）、GetConnector、UpdateConnector、AddTable、UpdateTableFromAuthorizedOss。
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| AddConnector | POST | `/{WorkspaceId}/datacenter/connector` | 创建连接器（当前仅支持文件类型） |
+| GetConnector | GET | `/{WorkspaceId}/datacenter/connector` | 获取连接器信息 |
+| UpdateConnector | PUT | `/{WorkspaceId}/datacenter/connector/{ConnectorId}` | 编辑连接器 |
+| AddTable | POST | `/{WorkspaceId}/datacenter/table` | 为表格连接器添加表格 |
+| UpdateTableFromAuthorizedOss | PUT | `/{WorkspaceId}/datacenter/table/fromoss/{TableId}` | 从 OSS 更新表格数据 |
 
-### 知识库
+### 解析配置
 
-典型生命周期接口：
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| GetParseSettings | GET | `/{WorkspaceId}/datacenter/parser/settings` | 查询类目解析设置 |
+| GetAvailableParserTypes | GET | `/{WorkspaceId}/datacenter/parser/parsertype` | 获取文件支持的解析器类型 |
+| ChangeParseSetting | PUT | `/{WorkspaceId}/datacenter/parser/settings` | 配置文件类型的解析方式 |
 
-| API | 请求语法 | 说明 |
-| --- | --- | --- |
-| CreateIndex | `POST /{WorkspaceId}/index/create` | 初始化知识库（非结构化 / 结构化），返回 `Data.Id` |
-| SubmitIndexJob | `POST /{WorkspaceId}/index/submit_index_job` | 提交创建任务，真正完成构建 |
-| SubmitIndexAddDocumentsJob | — | 向已有知识库追加已解析文件 |
-| GetIndexJobStatus | `GET /{WorkspaceId}/index/job/status` | 轮询创建 / 追加任务状态 |
-| Retrieve | `POST /{WorkspaceId}/index/retrieve` | 检索知识库 |
-| ListIndices / ListIndexDocuments / ListIndexFileDetails | — | 查询知识库列表、文件列表与详情 |
-| UpdateIndex / DeleteIndex | `POST .../index/update`、`POST .../index/delete` | 更新配置 / 删除知识库 |
-| DeleteIndexDocument | `POST .../index/delete_index_document` | 删除知识库内文件（不影响数据集） |
-| AddChunk / UpdateChunk / DeleteChunk / ListChunks | `POST .../chunk/create` 等 | 切片级增删改查 |
-| GetIndexMonitor | `GET /{WorkspaceId}/rag/index/monitor` | 存储用量与检索 QPS 监控 |
+## 知识库
 
-## 典型使用流程
+知识库模块覆盖创建、检索、文件管理、切片操作和监控。完整接口列表见 [知识库](../../raw/_short/api-bailian-2023-12-29-dir-knowledge-base-f6f202ad9694348f.md)。
 
-### 上传文件并构建知识库
+### 知识库生命周期
 
-1. `AddCategory` 创建类目 → `ApplyFileUploadLease` 获取上传租约 → 按租约上传文件到临时存储 → `AddFile` 导入，获得 `FileId`。OSS 场景可改用 `AddFilesFromAuthorizedOss` 一步导入。
-2. `CreateIndex` 初始化知识库，拿到 `IndexId`。
-3. **必须**调用 `SubmitIndexJob` 完成创建，否则得到的是空知识库。详见 [CreateIndex - 创建知识库](../../raw/_short/api-bailian-2023-12-29-createindex-8bc613c75f8af371.md)。
-4. 通过 `GetIndexJobStatus` 轮询任务状态（建议间隔 ≥ 5 秒），高峰期任务可能耗时数小时，完成前勿重复提交。
-5. 构建完成后，可在应用中关联知识库（或应用调用时通过 `rag_options` 传入 IndexId），也可直接调用 `Retrieve` 检索。
+| 接口 | 方法 | 路径 | 说明 | 限流 |
+|------|------|------|------|------|
+| CreateIndex | POST | `/{WorkspaceId}/index/create` | 初始化知识库（非结构化/结构化） | 10 次/秒 |
+| SubmitIndexJob | POST | `/{WorkspaceId}/index/submit_index_job` | 提交创建任务，完成知识库构建 | 10 次/秒 |
+| SubmitIndexAddDocumentsJob | POST | `/{WorkspaceId}/index/add_documents_to_in...` | 追加已解析文件到知识库 | 10 次/秒 |
+| GetIndexJobStatus | GET | `/{WorkspaceId}/index/job/status` | 查询创建/追加任务状态 | 建议间隔 ≥5 秒 |
+| UpdateIndex | POST | `/{WorkspaceId}/index/update` | 更新知识库配置 | — |
+| DeleteIndex | POST | `/{WorkspaceId}/index/delete` | 永久删除知识库 | 10 次/秒 |
+| ListIndices | GET | `/{WorkspaceId}/index/list_indices` | 分页查询知识库列表 | 10 次/秒 |
 
-追加文件走 `AddFile` → `SubmitIndexAddDocumentsJob` → `GetIndexJobStatus`，参见 [SubmitIndexAddDocumentsJob - 提交知识库文件追加任务](../../raw/_short/api-bailian-2023-12-29-submitindexadddocumentsjo-ec4f5cf285e2c447.md)。
+**创建知识库的标准流程：**
 
-> **注意**：GetIndexJobStatus 的限流口径在不同文档中不一致——[GetIndexJobStatus - 查询知识库创建或追加任务状态](../../raw/_short/api-bailian-2023-12-29-getindexjobstatus-1e88b6ccfffe0fe4.md) 建议调用间隔 5 秒以上，而 SubmitIndexAddDocumentsJob 文档要求频率不高于 20 次/分钟。建议按更严格的 20 次/分钟实现轮询。
+```
+CreateIndex → 获取 IndexId → SubmitIndexJob → 轮询 GetIndexJobStatus 直到完成
+```
 
-### 关键参数约定
+> **注意**：`CreateIndex` 仅初始化作业，**必须**随后调用 `SubmitIndexJob` 才能完成创建，否则得到空知识库。任务执行高峰期可能耗时数小时，请勿重复提交。
 
-- **分页**：数据连接类列表接口（ListCategory、ListFile）使用 `MaxResults` + `NextToken` 游标分页，`NextToken` 为空表示已取完；知识库 ListIndices 则使用 `PageNumber` / `PageSize` 页码分页。两套机制不要混用。
-- **ID 传递链**：`CategoryId`（AddCategory 返回）→ `FileId`（AddFile 返回）→ `IndexId`（CreateIndex 返回的 `Data.Id`）。切片接口（AddChunk / UpdateChunk / DeleteChunk）中知识库 ID 的参数名为 `PipelineId`，取值即 IndexId。
-- **标签限制**（BatchUpdateFileTag）：单文件最多 100 个标签，标签字符总长 ≤ 700，单个标签 ≤ 32 字符，支持中英文数字、`_`、`-`，不能含空格。
-- **批量上限**：DeleteFiles 单次最多 20 个文件；DeleteChunk 单次最多 10 个切片。
-- **监控查询**（GetIndexMonitor）：时间范围最大 30 天，返回窗口粒度随查询范围动态调整。
+### 知识库文件与检索
 
-## 限流与幂等性
+| 接口 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| ListIndexDocuments | GET | `/{WorkspaceId}/index/list_index_documents` | 查询知识库文件概要（限流 15 次/秒） |
+| ListIndexFileDetails | POST | `/{WorkspaceId}/index/list_index_file_detail` | 查询知识库文件详情 |
+| DeleteIndexDocument | POST | `/{WorkspaceId}/index/delete_index_document` | 删除知识库中的文件（不可逆） |
+| Retrieve | POST | `/{WorkspaceId}/index/retrieve` | 检索知识库内容 |
 
-各接口独立限流，超限返回限流错误，需退避重试：
+**Retrieve 接口注意事项：**
+- 响应时间可能较长，需合理设置超时与重试策略。
+- 本接口使用 OpenAPI + AccessKey 认证；Spring AI Alibaba 框架使用的是 DashScope Pipeline Retrieve 路径 + API Key，两者不同。
 
-| 频率上限 | 代表接口 |
-| --- | --- |
-| 5 次/秒 | AddCategory、ListCategory、DeleteCategory、ListFile、UpdateFileTag、AddConnector、GetConnector、UpdateConnector、AddFilesFromAuthorizedOss、UpdateTableFromAuthorizedOss |
-| 10 次/秒 | ApplyFileUploadLease、AddFile、DescribeFile、DeleteFile、DeleteFiles、ChangeParseSetting、AddTable、CreateIndex、SubmitIndexJob、SubmitIndexAddDocumentsJob、DeleteIndex、DeleteIndexDocument、切片类接口等 |
-| 15 次/秒 | ListIndexDocuments |
-| 20 次/分钟 | GetIndexJobStatus（轮询场景，见上文注意事项） |
+### 切片（Chunk）管理
 
-幂等性：**查询与删除类接口大多幂等**（ListCategory、DescribeFile、DeleteFile、DeleteIndex、UpdateChunk、DeleteChunk 等）；**创建与提交类接口不幂等**（AddCategory、AddFile、ApplyFileUploadLease、CreateIndex、SubmitIndexJob、SubmitIndexAddDocumentsJob、AddConnector 等）。对不幂等的创建接口，建议实现"先查询、后创建"逻辑避免重复资源。
+| 接口 | 方法 | 路径 | 适用知识库类型 |
+|------|------|------|---------------|
+| ListChunks | POST | `/{WorkspaceId}/index/list_chunks` | 全部类型 |
+| AddChunk | POST | `/{WorkspaceId}/chunk/create` | document / table / image（不支持 multimedia） |
+| UpdateChunk | POST | `/{WorkspaceId}/chunk/update` | 仅 document 类型 |
+| DeleteChunk | — | — | — |
 
-## 限制和注意事项
+> **注意**：`UpdateChunk` 仅支持文档搜索类知识库，不支持数据查询和图片问答类。`AddChunk` 对 table/image 类型仅在数据源为表格连接器（excel）时生效。
 
-- **数据表操作受限**：AddCategory / ListCategory / DeleteFile / DeleteFiles 均不支持数据表的新增、查询与删除，需在控制台的数据集页面操作。表格数据可通过 AddTable / UpdateTableFromAuthorizedOss 管理。
-- **数据集与知识库相互独立**：DeleteFile / DeleteFiles 只删数据集中的文件，不影响已构建的知识库；反之 DeleteIndexDocument / DeleteIndex 也不会删除数据集中的源文件。删除知识库内文件须用 DeleteIndexDocument。
-- **删除状态前置条件**：DeleteFile / DeleteFiles 仅能删除 `PARSE_FAILED` 或 `PARSE_SUCCESS` 状态的文件；DeleteIndexDocument 仅能删除 `INSERT_ERROR` 或 `FINISH` 状态的文件。删除均为硬删除、不可恢复。
-- **知识库类型差异**：SubmitIndexAddDocumentsJob 和 DeleteIndexDocument 不支持数据查询 / 图片问答类知识库；UpdateChunk 仅支持文档搜索类；AddChunk 支持 document / table / image 三类（table / image 仅当数据源为表格连接器 excel 时生效），不支持音视频（multimedia）类。
-- **删除知识库前需解除应用关联**，该操作目前只能在控制台完成。
-- **OSS 导入要求**：Bucket 须与百炼同主账号并完成授权；不支持归档 / 冷归档 / 深度冷归档存储类型；开启 Referer 防盗链的 Bucket 需将 `*.console.aliyun.com` 加入白名单。
-- **Retrieve 的两条调用路径**：本页 OpenAPI（AccessKey + ROA 签名）与 Spring AI Alibaba 使用的 DashScope Pipeline Retrieve（API Key）是不同接口，请求语法不通用，参见 [Retrieve - 检索知识库](../../raw/_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md)。Retrieve 涉及复杂检索匹配，响应可能较慢，请合理设置超时与重试。
-- 调试可在 OpenAPI Explorer 中直接运行接口并自动生成 SDK 示例代码；自签名对接复杂度高（约 5 个工作日），优先使用 SDK。
+### 监控
+
+`GetIndexMonitor`（GET `/{WorkspaceId}/rag/index/monitor`）返回存储用量和检索 QPS 指标，查询时间范围最大 30 天，时间窗口粒度根据范围动态调整。
+
+## Prompt 模板
+
+Prompt 模板模块提供模板的 CRUD 操作，详见 [Prompt 模板](../../raw/_short/api-bailian-2023-12-29-dir-prompt-engineering-11ee962a5f5d5d1e.md)。
+
+| 接口 | 方法 | 路径 |
+|------|------|------|
+| CreatePromptTemplate | POST | `/{workspaceId}/promptTemplates` |
+| GetPromptTemplate | — | — |
+| UpdatePromptTemplate | — | — |
+| DeletePromptTemplate | — | — |
+| ListPromptTemplates | — | — |
+
+**CreatePromptTemplate 请求体示例：**
+
+```json
+{
+  "name": "小红书文案助手",
+  "content": "请写一篇小红书种草笔记，增加丰富的emoji元素，结尾作总结，并加上相关标签。主题为：${theme}"
+}
+```
+
+模板内容中使用 `${变量名}` 定义占位符。当前不支持文生图 Prompt 模板的创建。
+
+## 通用参数与约定
+
+### 路径参数
+
+几乎所有接口都需要 `WorkspaceId`（业务空间 ID），格式如 `llm-3z7uw7fwz0vxxxx`，在百炼控制台获取。当前版本未提供枚举业务空间的 API。
+
+### 分页机制
+
+列表类接口（ListCategory、ListFile 等）使用 Token 分页：
+- 首次请求设置 `MaxResults` 限制返回条目数。
+- 后续请求传入上次返回的 `NextToken`；`NextToken` 为空表示已全部返回。
+
+ListIndices 使用传统页码分页（`PageNumber` + `PageSize`）。
+
+### 幂等性
+
+| 幂等（可安全重试） | 非幂等（需防重复） |
+|-------------------|-------------------|
+| ListCategory, ListFile, DescribeFile, DeleteCategory, DeleteFile, DeleteFiles, GetIndexJobStatus, ListIndices, DeleteIndex, DeleteIndexDocument, UpdateIndex, Retrieve, UpdateChunk, ListChunks | AddCategory, AddFile, ApplyFileUploadLease, AddFilesFromAuthorizedOss, CreateIndex, SubmitIndexJob, SubmitIndexAddDocumentsJob, AddConnector, AddTable, ChangeParseSetting |
+
+### 标签约束（BatchUpdateFileTag）
+
+- 每个文件最多 100 个标签，所有标签字符长度总和 ≤ 700。
+- 单个标签最多 32 个字符，支持中英文、数字、下划线、中划线，不能包含空格。
+
+## 限制与注意事项汇总
+
+1. **类目上限**：每个业务空间最多 500 个类目。
+2. **批量删除上限**：`DeleteFiles` 单次最多 20 个文件。
+3. **文件删除前置条件**：仅 `PARSE_FAILED` / `PARSE_SUCCESS` 状态可删除。
+4. **知识库删除前置条件**：被应用关联的知识库需先在控制台解除关联。
+5. **数据表操作**：新增/删除数据表不支持 API，需通过控制台。
+6. **OSS 导入限制**：不支持归档类存储；开启 Referer 防盗链需白名单 `*.console.aliyun.com`。
+7. **GetIndexJobStatus 轮询频率**：建议 ≥ 5 秒间隔，追加任务场景下不高于 20 次/分钟。
+8. **监控查询范围**：`GetIndexMonitor` 最大跨度 30 天。
 
 ## 来源文档
 
@@ -126,45 +190,54 @@
 - [服务接入点](../../raw/application-api-reference/application-component-api-reference/api-bailian-2023-12-29-endpoint.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-endpoint)
 - [授权信息](../../raw/application-api-reference/application-component-api-reference/api-bailian-2023-12-29-ram.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-ram)
 - [API目录](../../raw/application-api-reference/application-component-api-reference/api-bailian-2023-12-29-dir.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-dir)
-- [AddCategory](../../raw/_short/api-bailian-2023-12-29-addcategory-e2fe0e0435ed504e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-addcategory)
 - [数据连接（原应用数据）](../../raw/_short/api-bailian-2023-12-29-dir-data-connection-origi-a1f7f2601bd6f7cf.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-dir-data-connection-original-application-data)
+- [AddCategory](../../raw/_short/api-bailian-2023-12-29-addcategory-e2fe0e0435ed504e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-addcategory)
 - [ListCategory](../../raw/_short/api-bailian-2023-12-29-listcategory-2521532ef3e828b3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listcategory)
 - [DeleteCategory - 删除类目](../../raw/_short/api-bailian-2023-12-29-deletecategory-9838436bd2db3113.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-deletecategory)
-- [ApplyFileUploadLease](../../raw/_short/api-bailian-2023-12-29-applyfileuploadlease-39e8ca15e0e9561a.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-applyfileuploadlease)
 - [AddFile](../../raw/_short/api-bailian-2023-12-29-addfile-8c254b3500bc50bc.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-addfile)
 - [AddFilesFromAuthorizedOss](../../raw/_short/api-bailian-2023-12-29-addfilesfromauthorizedoss-879556d685a301b3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-addfilesfromauthorizedoss)
+- [ListFile](../../raw/_short/api-bailian-2023-12-29-listfile-360209e3a2479f14.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listfile)
+- [ApplyFileUploadLease](../../raw/_short/api-bailian-2023-12-29-applyfileuploadlease-39e8ca15e0e9561a.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-applyfileuploadlease)
 - [DescribeFile](../../raw/_short/api-bailian-2023-12-29-describefile-020886c28a208bf2.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-describefile)
 - [UpdateFileTag](../../raw/_short/api-bailian-2023-12-29-updatefiletag-f84d2af6a45d6553.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-updatefiletag)
-- [ListFile](../../raw/_short/api-bailian-2023-12-29-listfile-360209e3a2479f14.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listfile)
 - [BatchUpdateFileTag](../../raw/_short/api-bailian-2023-12-29-batchupdatefiletag-34a8f009de66cb8b.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-batchupdatefiletag)
-- [DeleteFiles](../../raw/_short/api-bailian-2023-12-29-deletefiles-96ef0815114e4e37.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-deletefiles)
 - [DeleteFile](../../raw/_short/api-bailian-2023-12-29-deletefile-7e0409a458195fe2.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-deletefile)
+- [DeleteFiles](../../raw/_short/api-bailian-2023-12-29-deletefiles-96ef0815114e4e37.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-deletefiles)
+- [GetAvailableParserTypes - 获取文件支持的解析器类型](../../raw/_short/api-bailian-2023-12-29-getavailableparsertypes-09561c4e0fb505d5.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getavailableparsertypes)
 - [GetParseSettings - 获取类目解析设置](../../raw/_short/api-bailian-2023-12-29-getparsesettings-522514560c54f49f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getparsesettings)
 - [ChangeParseSetting](../../raw/_short/api-bailian-2023-12-29-changeparsesetting-59a7c69675f499ad.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-changeparsesetting)
-- [GetAvailableParserTypes - 获取文件支持的解析器类型](../../raw/_short/api-bailian-2023-12-29-getavailableparsertypes-09561c4e0fb505d5.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getavailableparsertypes)
-- [AddTable](../../raw/_short/api-bailian-2023-12-29-addtable-6726351659db288d.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-addtable)
-- [AddConnector](../../raw/_short/api-bailian-2023-12-29-addconnector-7a3c9650409710fe.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-addconnector)
 - [UpdateTableFromAuthorizedOss](../../raw/_short/api-bailian-2023-12-29-updatetablefromauthorized-d7436828bcf51602.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-updatetablefromauthorizedoss)
+- [AddConnector](../../raw/_short/api-bailian-2023-12-29-addconnector-7a3c9650409710fe.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-addconnector)
+- [AddTable](../../raw/_short/api-bailian-2023-12-29-addtable-6726351659db288d.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-addtable)
+- [UpdateConnector](../../raw/_short/api-bailian-2023-12-29-updateconnector-6a24905a7d201597.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-updateconnector)
 - [GetConnector](../../raw/_short/api-bailian-2023-12-29-getconnector-cb2e485a0efd52f7.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getconnector)
 - [知识库](../../raw/_short/api-bailian-2023-12-29-dir-knowledge-base-f6f202ad9694348f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-dir-knowledge-base)
-- [UpdateConnector](../../raw/_short/api-bailian-2023-12-29-updateconnector-6a24905a7d201597.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-updateconnector)
 - [GetIndexJobStatus - 查询知识库创建或追加任务状态](../../raw/_short/api-bailian-2023-12-29-getindexjobstatus-1e88b6ccfffe0fe4.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getindexjobstatus)
 - [CreateIndex - 创建知识库](../../raw/_short/api-bailian-2023-12-29-createindex-8bc613c75f8af371.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-createindex)
 - [SubmitIndexJob - 提交知识库创建任务](../../raw/_short/api-bailian-2023-12-29-submitindexjob-63b38294171880d4.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-submitindexjob)
 - [SubmitIndexAddDocumentsJob - 提交知识库文件追加任务](../../raw/_short/api-bailian-2023-12-29-submitindexadddocumentsjo-ec4f5cf285e2c447.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-submitindexadddocumentsjob)
-- [ListIndexDocuments - 查询知识库文件列表](../../raw/_short/api-bailian-2023-12-29-listindexdocuments-9f0db0388c421903.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listindexdocuments)
-- [Retrieve - 检索知识库](../../raw/_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-retrieve)
 - [ListIndexFileDetails - 查询知识库文件详情](../../raw/_short/api-bailian-2023-12-29-listindexfiledetails-0e2036d0ef0d8fe8.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listindexfiledetails)
 - [UpdateIndex - 更新知识库](../../raw/_short/api-bailian-2023-12-29-updateindex-551997e1d335e340.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-updateindex)
 - [DeleteIndexDocument - 删除知识库下的文件](../../raw/_short/api-bailian-2023-12-29-deleteindexdocument-0792a83f5a741348.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-deleteindexdocument)
+- [ListIndexDocuments - 查询知识库文件列表](../../raw/_short/api-bailian-2023-12-29-listindexdocuments-9f0db0388c421903.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listindexdocuments)
 - [DeleteIndex - 删除知识库](../../raw/_short/api-bailian-2023-12-29-deleteindex-500502bd6df1c49c.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-deleteindex)
-- [ListIndices - 查询知识库列表](../../raw/_short/api-bailian-2023-12-29-listindices-c555173be752eaaf.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listindices)
 - [ListChunks - 查询索引下的分片列表](../../raw/_short/api-bailian-2023-12-29-listchunks-30a6c87b93a583c6.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listchunks)
-- [UpdateChunk - 修改切片](../../raw/_short/api-bailian-2023-12-29-updatechunk-589b46fcc24261f8.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-updatechunk)
-- [DeleteChunk - 删除切片](../../raw/_short/api-bailian-2023-12-29-deletechunk-d249422088735d90.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-deletechunk)
 - [AddChunk - 新增切片](../../raw/_short/api-bailian-2023-12-29-addchunk-1607bcddf6713fd9.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-addchunk)
+- [UpdateChunk - 修改切片](../../raw/_short/api-bailian-2023-12-29-updatechunk-589b46fcc24261f8.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-updatechunk)
+- [Retrieve - 检索知识库](../../raw/_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-retrieve)
 - [GetIndexMonitor - 获取知识库监控数据](../../raw/_short/api-bailian-2023-12-29-getindexmonitor-3a609181d5c9c034.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getindexmonitor)
+- [Prompt 模板](../../raw/_short/api-bailian-2023-12-29-dir-prompt-engineering-11ee962a5f5d5d1e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-dir-prompt-engineering)
+- [CreatePromptTemplate - 创建Prompt模板](../../raw/_short/api-bailian-2023-12-29-createprompttemplate-1194e536beb0529a.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-createprompttemplate)
+- [ListIndices - 查询知识库列表](../../raw/_short/api-bailian-2023-12-29-listindices-c555173be752eaaf.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listindices)
+- [GetPromptTemplate - 获取Prompt模板](../../raw/_short/api-bailian-2023-12-29-getprompttemplate-584c357dd7cb48d6.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getprompttemplate)
+- [DeletePromptTemplate - 删除Prompt模板](../../raw/_short/api-bailian-2023-12-29-deleteprompttemplate-b441fa1b9c777b81.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-deleteprompttemplate)
+- [ListPromptTemplates - 获取Prompt模板列表](../../raw/_short/api-bailian-2023-12-29-listprompttemplates-ab5ba5362e93cfcd.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listprompttemplates)
+- [其他](../../raw/_short/api-bailian-2023-12-29-dir-others-b9c3a16db11771f5.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-dir-others)
+- [GetAlipayUrl - 获取支付宝打赏URL](../../raw/_short/api-bailian-2023-12-29-getalipayurl-e6e9715d5164f74a.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getalipayurl)
+- [UpdatePromptTemplate - 更新Prompt模板](../../raw/_short/api-bailian-2023-12-29-updateprompttemplate-519fb4af5ea50522.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-updateprompttemplate)
 - [版本说明](../../raw/application-api-reference/application-component-api-reference/api-bailian-2023-12-29-changeset.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-changeset)
-
+- [GetAlipayTransferStatus - 查询支付宝打赏状态](../../raw/_short/api-bailian-2023-12-29-getalipaytransferstatus-04aa88852762fd85.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getalipaytransferstatus)
+- [ApplyTempStorageLease - 申请临时文件上传许可](../../raw/_short/api-bailian-2023-12-29-applytempstoragelease-5a38ce0eefc66408.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-applytempstoragelease)
+- [DeleteChunk - 删除切片](../../raw/_short/api-bailian-2023-12-29-deletechunk-d249422088735d90.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-deletechunk)
 
 

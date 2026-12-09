@@ -25,7 +25,7 @@ Managed Agents 提供内置工具，覆盖任务规划、命令执行、文件�
 | `web_search` | 搜索互联网信息，返回相关网页的标题、链接和内容摘要 | 查询实时资讯与时效性信息（如天气、新闻）、检索外部资料 |
 | `web_fetch` | 读取指定网页地址的正文内容，转换为文本 | 结合搜索结果深入阅读网页、提取页面正文 |
 | `todo_write` | 维护结构化的待办列表，记录任务步骤与状态 | 拆解长任务、跟踪多步骤任务的执行进度 |
-| `mark_artifacts` | 标记智能体产出的结果文件，返回其 `file_id` | 供业务侧按需下载或展示最终交付物 |
+| `mark_artifacts` | 标记智能体产出的结果文件，返回其 `file_id` | 供业务侧按需下载或展示最终交付物；产出物超过 200 个（平台自动上传限制）时，建议开启，用于手动交付 |
 
 > **说明**
 >
@@ -51,7 +51,7 @@ Managed Agents 提供内置工具，覆盖任务规划、命令执行、文件�
 
 ## 知识检索
 
-`search_knowledgebases` 用于检索[知识检索服务](../../../agent-context/knowledge-base/service/rag-knowledge-retrieval.md)中的知识库。启用后，模型按需调用，并结合多轮对话生成检索问题；未启用时不进行检索。一个智能体最多配置一个该工具。
+`search_knowledgebases` 用于检索[知识检索服务](../../../knowledge-base/rag-knowledge-retrieval.md)中的知识库。启用后，模型按需调用，并结合多轮对话生成检索问题；未启用时不进行检索。一个智能体最多配置一个该工具。
 
 在智能体编辑页的**知识库-检索策略**区域点击**配置**或**立即配置**，在**配置检索服务**面板中选择检索服务并点击**关联**，然后保存智能体。通过 API 配置时，在 `builtin_toolkit.configs[]` 中启用 `search_knowledgebases`，并通过 `params.knowledge_application_id` 指定知识检索服务：
 

@@ -22,6 +22,31 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-cloud-hosting
 >
 > 沙箱持久化在会话级配置，不在环境级配置。环境本身不保留会话运行后的磁盘修改；如需跨运行保留工作文件和环境修改，创建会话时开启沙箱持久化，详见[沙箱持久化](../managed-agents-session/managed-agents-session-operations.md#h-sandbox-persistence)。
 
+<a id="沙箱文件目录与产物"></a>
+
+<a id="h-sandbox-files"></a>
+
+## 沙箱文件目录与产物
+
+智能体从 `/mnt/session/uploads` 读取上传的文件，在 `/root/workspace` 中处理数据，并将需要查看或下载的最终文件写入 `/mnt/session/outputs`。
+
+| 默认路径 | 用途 | 在会话中的展示 |
+| --- | --- | --- |
+| `/mnt/session/uploads` | 会话输入目录。按只读输入使用上传的文件；如需编辑，可先复制到工作目录。 | 对应上传的文件。 |
+| `/root/workspace` | 可读写的工作目录，用于存放处理脚本、草稿、日志和中间数据。 | 中间文件默认不出现在「Agent 产出文件」中。 |
+| `/root/workspace/skills/<name>/` | 已配置技能的运行时目录，`<name>` 为技能名称。智能体通过 `activate_skill` 加载技能说明。 | 技能文件默认不出现在「Agent 产出文件」中。 |
+| `/mnt/session/outputs` | 可读写的交付目录，用于存放报告、图表、压缩包等最终文件。 | 扫描完成后，可以在会话的「文件」页查看和下载。 |
+
+<a id="产出文件如何同步"></a>
+
+### 产出文件如何同步
+
+会话进入空闲状态时，平台会扫描 `/mnt/session/outputs` 及其子目录。**平台单次自动上传（扫描）上限为 200 个文件。**
+
+需要一次性交付大量文件时，建议先在工作目录整理并压缩，再把生成的 ZIP 文件写入交付目录。产出物超过 200 个（平台自动上传限制）时，建议开启 `mark_artifacts` 进行手动交付；调用后可以立即返回 `file_id` 和描述，无需等待扫描。
+
+例如，上传 `orders.xlsx` 后，智能体可以从 `/mnt/session/uploads/orders.xlsx` 读取数据，在 `/root/workspace` 中运行分析脚本，最后将报告写入 `/mnt/session/outputs/order-analysis.html`。扫描完成后，即可在会话中下载报告。
+
 <a id="配置字段"></a>
 
 ## 配置字段

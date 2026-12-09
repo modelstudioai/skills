@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-activation-usage-and-r
 
 ## 适用范围
 
-万相（Wan）系列和 Happy 系列（happyhorse、happyoyster）模型需要单独开通。开通阿里云百炼服务后，系统不会默认开通下表中的模型，您需要在模型详情页或模型开通管理页面单独开通，也可以随时关闭。
+万相（Wan）系列和 Happy 系列（happyhorse、happyoyster、happywan）模型需要单独开通。开通阿里云百炼服务后，系统不会默认开通下表中的模型，您需要在模型详情页或模型开通管理页面单独开通，也可以随时关闭。
 
 -   未开通时，无法通过 API 或百炼控制台的体验中心调用这些模型。
 -   开通时按地域逐个开通，开通状态按账号和地域管理；关闭服务时，所有已开通地域会同时关闭。
@@ -30,6 +30,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-activation-usage-and-r
 | 视频生成（万相系列） | wan3.0-video-prime、wan3.0-video、wan2.7-r2v-2026-06-12、wan2.7-t2v-2026-06-12、wan2.7-t2v-2026-04-25、wan2.7-i2v-2026-04-25、wan2.7-videoedit、wan2.7-r2v、wan2.7-i2v、wan2.7-t2v |
 | 图像生成（万相系列） | wan2.7-image-pro、wan2.7-image、image-instance-segmentation |
 | 视频生成（Happy 系列） | happyhorse-1.1-t2v、happyhorse-1.1-i2v、happyhorse-1.1-r2v、happyhorse-1.0-t2v、happyhorse-1.0-i2v、happyhorse-1.0-r2v、happyhorse-1.0-video-edit |
+| 视频生成（Happy 系列） | happywan-prime、happywan |
 | 世界模型（Happy 系列） | happyoyster-1.0-adventure、happyoyster-1.0-directing、happyoyster-1.0-acting |
 
 <a id="开通服务"></a>

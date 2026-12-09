@@ -95,6 +95,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | Qwen3.7-Max-2026-05-20 | ¥12.1 | ¥36.29 |
 | Qwen3.7-Plus-2026-05-26 | ¥2.02 | ¥8.06 |
 | Qwen3.6-Flash-2026-04-16 | ¥1.21 | ¥7.26 |
+| GLM-5.4 | ¥8.06 | ¥28.22 |
 | GLM-5.3 | ¥8.06 | ¥28.22 |
 | GLM-5.2 | ¥8.06 | ¥28.22 |
 | DeepSeek-v4.1-Flash | ¥2.02 | ¥8.06 |
@@ -132,6 +133,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | Qwen3.7-Max-2026-05-20 | ¥34.56 | ¥103.68 |
 | Qwen3.7-Plus-2026-05-26 | ¥5.76 | ¥23.04 |
 | Qwen3.6-Flash-2026-04-16 | ¥3.456 | ¥20.74 |
+| GLM-5.4 | — | — |
 | GLM-5.3 | — | — |
 | GLM-5.2 | ¥34.56 | ¥120.96 |
 | DeepSeek-v4.1-Flash | — | — |
@@ -155,6 +157,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | Qwen3.7-Max-2026-05-20 | ¥2.88 | ¥8.64 |
 | Qwen3.7-Plus-2026-05-26 | ¥0.48 | ¥1.92 |
 | Qwen3.6-Flash-2026-04-16 | ¥0.288 | ¥1.73 |
+| GLM-5.4 | — | — |
 | GLM-5.3 | — | — |
 | GLM-5.2 | ¥2.88 | ¥10.08 |
 | DeepSeek-v4.1-Flash | — | — |
@@ -186,6 +189,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | Qwen3.7-Max-2026-05-20 | ¥18.89 | ¥56.66 |
 | Qwen3.7-Plus-2026-05-26 | ¥3.02 | ¥12.09 |
 | Qwen3.6-Flash-2026-04-16 | ¥1.89 | ¥11.33 |
+| GLM-5.4 | ¥10.29 | ¥32.34 |
 | GLM-5.3 | ¥10.29 | ¥32.34 |
 | DeepSeek-v4.1-Flash | ¥2.21 | ¥8.22 |
 | DeepSeek-v4-Flash | ¥1.51 | ¥3.02 |
@@ -218,6 +222,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | Qwen3.7-Max-2026-05-20 | ¥53.96 | ¥161.87 |
 | Qwen3.7-Plus-2026-05-26 | ¥8.63 | ¥34.53 |
 | Qwen3.6-Flash-2026-04-16 | — | — |
+| GLM-5.4 | — | — |
 | GLM-5.3 | — | — |
 | DeepSeek-v4.1-Flash | — | — |
 | DeepSeek-v4-Flash | ¥6.48 | ¥12.95 |
@@ -238,6 +243,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | Qwen3.7-Max-2026-05-20 | ¥4.497 | ¥13.49 |
 | Qwen3.7-Plus-2026-05-26 | ¥0.719 | ¥2.88 |
 | Qwen3.6-Flash-2026-04-16 | — | — |
+| GLM-5.4 | — | — |
 | GLM-5.3 | — | — |
 | DeepSeek-v4.1-Flash | — | — |
 | DeepSeek-v4-Flash | ¥0.54 | ¥1.08 |
@@ -260,6 +266,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | qwen3.7-max-2026-05-20 | 256K | 0.1 | 无阶梯（1.0） |
 | qwen3.7-plus-2026-05-26 | 256K | 0.2 | 无阶梯（1.0） |
 | qwen3.6-flash-2026-04-16 | 256K | 1 | 无阶梯（1.0） |
+| glm-5.4 | 1M | 0.25 | 无阶梯（1.0） |
 | glm-5.3 | 1M | 0.25 | 无阶梯（1.0） |
 | glm-5.2 | 1M | 0.25 | 无阶梯（1.0） |
 | deepseek-v4.1-flash | 1M | 0.02 | 无阶梯（1.0） |
@@ -722,7 +729,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 
 在控制台核对费用与用量：
 
--   **控制台费用明细**：创建吞吐预留页面右侧的费用明细实时展示预估费用与计费说明，详见[创建吞吐预留](../model-high-speed-inference/tpm-reservation-index/tpm-reservation-create.md#tpm-create-h2)。
+-   **控制台费用明细**：创建吞吐预留页面右侧的费用明细实时展示预估费用与计费说明，详见[创建吞吐预留](../model-high-speed-inference/tpm-reservation-create.md#tpm-create-h2)。
 -   **用量监控**：在[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/tpm-reservation)详情页**概览**页签查看用量趋势、利用率、超额降级统计；**监控**页签查看额度内/额度外调用次数与缓存命中量，详见[模型监控](../model-monitoring/model-telemetry.md)。
 -   **利用率说明**：`利用率 = 折算后消耗 ÷ 购买额度`。长输入阶梯系数已计入折算后消耗。
 
@@ -774,6 +781,6 @@ Q: 归零后专属模型 code 还能用吗？
 
 ## 相关文档
 
--   [吞吐预留](../model-high-speed-inference/tpm-reservation-index/tpm-reservation.md)
+-   [吞吐预留](../model-high-speed-inference/tpm-reservation.md)
 -   [吞吐预留 DashScope OpenAPI 接口文档](../../model-api-reference/model-production/throughput-reservation-api.md)
 -   [模型训练与部署计费](model-training-and-deployment-billing.md)

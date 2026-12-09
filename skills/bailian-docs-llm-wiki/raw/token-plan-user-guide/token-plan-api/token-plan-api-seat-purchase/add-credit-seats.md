@@ -98,15 +98,15 @@ POST`https://business.aliyuncs.com/`
 
 业务数据。
 
-`Data.OrderId`long
+`OrderId`long
 
 订单 ID。
 
-`Data.InstanceId`Array\[string\]
+`InstanceId`Array\[string\]
 
 实例 ID 列表。
 
-`Data.HostId`string
+`HostId`string
 
 站点标识。中国站返回 `cn`；部分响应可能不返回该字段。
 
@@ -119,8 +119,6 @@ RAM 权限被拒绝时的详细错误信息。
 <a id="tpdffe09e2f5"></a>
 
 ## 请求示例
-
-本接口使用 BssOpenApi 的 RPC 签名。下例中 `${SIGNATURE}` 需按签名算法计算，`SignatureNonce` 和 `Timestamp` 需替换为实际值。使用阿里云 SDK 时会自动处理公共参数和签名。
 
 <a id="fig-code-group"></a>
 

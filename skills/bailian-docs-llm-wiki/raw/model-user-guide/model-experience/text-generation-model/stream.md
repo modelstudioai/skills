@@ -38,7 +38,7 @@ source_url: https://help.aliyun.com/zh/model-studio/stream
 
 > **重要**
 >
-> Qwen3 开源版、QwQ 商业版与开源版、QVQ，以及 Qwen3.5-Omni、Qwen3-Omni-Flash 仅支持流式输出方式调用。
+> Qwen3 开源版、Qwen3.5-Omni 和 Qwen3-Omni-Flash 仅支持流式输出方式调用。
 
 <a id="步骤一-配置-api-key-并选择地域"></a>
 
@@ -969,7 +969,7 @@ messages = [{"role": "user", "content": "你是谁"}]
 completion = client.chat.completions.create(
     model="qwen-plus",  # 您可以按需更换为其它深度思考模型
     messages=messages,
-    # enable_thinking 参数开启思考过程，QwQ 与 DeepSeek-R1 模型总会进行思考，不支持该参数
+    # enable_thinking 参数开启思考过程，DeepSeek-R1 模型总会进行思考，不支持该参数
     extra_body={"enable_thinking": True},
     stream=True,
     # stream_options={
@@ -1052,11 +1052,11 @@ async function main() {
     try {
         const messages = [{ role: 'user', content: '你是谁' }];
         const stream = await openai.chat.completions.create({
-            // 您可以按需更换为其它 Qwen3 模型、QwQ模型或DeepSeek-R1 模型
+            // 您可以按需更换为其它 Qwen3 模型或 DeepSeek-R1 模型
             model: 'qwen-plus',
             messages,
             stream: true,
-            // enable_thinking 参数开启思考过程，QwQ 与 DeepSeek-R1 模型总会进行思考，不支持该参数
+            // enable_thinking 参数开启思考过程，DeepSeek-R1 模型总会进行思考，不支持该参数
             enable_thinking: true
         });
         console.log('\n' + '='.repeat(20) + '思考过程' + '='.repeat(20) + '\n');
@@ -1129,7 +1129,7 @@ main();
 
 #### curl
 
-Qwen3 开源版模型需要设置`enable_thinking`为`true`来开启思考模式；`enable_thinking`对 QwQ 与 DeepSeek-R1 模型无效。
+Qwen3 开源版模型需要设置`enable_thinking`为`true`来开启思考模式；`enable_thinking`对 DeepSeek-R1 模型无效。
 
 <a id="code-block-18"></a>
 
@@ -1231,7 +1231,7 @@ stream = client.chat.completions.create(
     # 可按需更换为其它深度思考模型
     model="qwen-plus",
     messages=messages,
-    # 开启深度思考，该参数对QwQ、DeepSeek-R1 模型无效
+    # 开启深度思考，该参数对 DeepSeek-R1 模型无效
     enable_thinking=True,
     stream=True, # 流式输出默认为增量模式（Qwen3开源版模型只支持增量；为了更好的体验，其它模型也推荐使用增量）
 )
@@ -1359,7 +1359,7 @@ public class Main {
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
                 // 此处使用qwen-plus模型，可以按需替换为其它深度思考模型
                 .model("qwen-plus")
-                // 开启深度思考，对 QwQ、DeepSeek-R1 模型无效
+                // 开启深度思考，对 DeepSeek-R1 模型无效
                 .enableThinking(true)
                 .incrementalOutput(true) // Qwen3开源版模型只支持 true；为了更好的体验，其它模型也推荐您优先设定为 true
                 .resultFormat("message") // Qwen3开源版模型只支持设定为"message"；为了更好的体验，其它模型也推荐您优先设定为"message"
@@ -1428,7 +1428,7 @@ public class Main {
 
 #### curl
 
-混合思考模型需要设置`enable_thinking`为`true`来开启思考模式；`enable_thinking`对QwQ 与 DeepSeek-R1 模型无效。
+混合思考模型需要设置`enable_thinking`为`true`来开启思考模式；`enable_thinking`对 DeepSeek-R1 模型无效。
 
 <a id="code-block-25"></a>
 

@@ -61,7 +61,7 @@ export GITHUB_TOKEN="ghp_DUMMY_TOKEN_FOR_SMOKE_TEST"
 
 > **说明**
 >
-> Managed Agents 当前仅 `cn-beijing` 单区域。所有请求带 `Authorization: Bearer $DASHSCOPE_API_KEY`，响应带 `x-request-id` 便于排查（请求体里也回显 `request_id` 字段）。
+> Managed Agents 当前仅 `cn-beijing` 单区域。全部请求带 `Authorization: Bearer $DASHSCOPE_API_KEY`，响应带 `x-request-id` 便于排查（请求体里也回显 `request_id` 字段）。
 
 <a id="原理-两条扩展线-一条触发线"></a>
 
@@ -125,7 +125,7 @@ export VAULT_ID="vlt_xxx"
 
 凭证挂在 vault 之下，端点是**嵌套**的 `/vaults/{vault_id}/credentials`（没有顶级 `/credentials` 端点，调用返回 404）。
 
-每条凭证 = 变量名 + 值 + **出口白名单**。`auth.type` 当前仅支持 `environment_variable`（传 `static_bearer` / `mcp_oauth` 返回 `CREDENTIAL_AUTH_TYPE_ERROR`）。`allowed_hosts` **必填**且必须嵌在 `auth.networking` 里（漏传 → 409 `CREDENTIAL_AUTH_NETWORKING_ERROR`“出口网络地址不能为空”）：
+每条凭证 = 变量名 + 值 + **出口白名单**。`auth.type` 支持 `environment_variable`（静态密钥）和 `env_oauth`（OAuth Token）；其他值（如 `static_bearer` / `mcp_oauth`）返回 `CREDENTIAL_AUTH_TYPE_ERROR`。OAuth 凭据的 Token、刷新配置和浏览器授权字段见[密钥库认证](../managed-agents-session/managed-agents-credential.md)。`allowed_hosts` **必填**且必须嵌在 `auth.networking` 里（漏传 → 409 `CREDENTIAL_AUTH_NETWORKING_ERROR`“出口网络地址不能为空”）：
 
 <a id="code-block-4"></a>
 

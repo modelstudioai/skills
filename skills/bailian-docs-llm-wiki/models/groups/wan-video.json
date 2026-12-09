@@ -30,7 +30,7 @@
           "price": "0.45",
           "ntmItemCode": "sfm_inferenceWan_public_cn",
           "timeBand": "standard",
-          "ntmAmountType": "480P",
+          "ntmAmountType": "|480P|832*480|480*832|624*624|",
           "type": "video_ratio_480p",
           "priceName": "视频生成（480P）"
         },
@@ -39,7 +39,7 @@
           "price": "0.9",
           "ntmItemCode": "sfm_inferenceWan_public_cn",
           "timeBand": "standard",
-          "ntmAmountType": "720P",
+          "ntmAmountType": "|720P|1088*832|960*960|1280*720|720*1280|832*1088|",
           "type": "video_ratio_720p",
           "priceName": "视频生成（720P）"
         },
@@ -48,7 +48,7 @@
           "price": "1.8",
           "ntmItemCode": "sfm_inferenceWan_public_cn",
           "timeBand": "standard",
-          "ntmAmountType": "1080P",
+          "ntmAmountType": "|1080P|1920*1080|1080*1920|1440*1440|1632*1248|1248*1632|",
           "type": "video_ratio_1080p",
           "priceName": "视频生成（1080P）"
         }
@@ -80,38 +80,6 @@
       "name": "Wan3.0-Video-Prime",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan3-video-generation-api-reference",
       "category": "Wan",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -199,38 +167,6 @@
       "name": "万相3.0-视频生成",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/wan3-video-generation-api-reference",
       "category": "Wan",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {

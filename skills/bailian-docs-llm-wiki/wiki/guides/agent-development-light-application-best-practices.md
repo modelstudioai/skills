@@ -1,171 +1,139 @@
 # agent development light application best practices
 
-全妙轻应用系列提供视频理解、一键成片、VOC 挖掘等开箱即用的 AI 能力，开发者可通过 API 或工作流将其集成到自有业务中。本文汇总各场景的最佳实践，涵盖模型选择、关键参数配置、集成方式及已知限制，帮助开发者快速完成端到端的应用搭建。
+全妙轻应用系列提供视频理解、一键成片、VOC 挖掘等开箱即用的 AI 能力，开发者可通过 API 将其集成到自有业务流程中。本文汇总三类典型场景的最佳实践：长视频剪短视频、VOC 信息挖掘与数据分析、百炼工作流集成视频理解，涵盖所需产品开通、关键参数配置及代码调用方式。
 
 ---
 
-## 支持的能力与模型
+## 支持的轻应用能力与模型
 
-| 轻应用能力 | 核心 API | 推荐模型 | SDK / 协议 |
-|---|---|---|---|
-| 影视传媒视频理解 | `RunVideoAnalysis`（SSE） | `qwen3-vl-plus` | `alibabacloud-tea-openapi-sse` (Python) |
-| 一键成片 | `SubmitSmartClipTask` / `GetSmartClipTask` | — | `alibabacloud-tea-openapi` (Python) |
-| 泛企业 VOC 挖掘 | `SubmitEnterpriseVocAnalysisTask` / `ListAnalysisTagDetailByTaskId` | `qwen-max` | `alibabacloud-aimiaobi20230801` (Java) |
-| 析言 GBI（ChatBI） | DataAnalysisGBI SDK | — | `alibabacloud-dataanalysisgbi20240823` (Java) |
+| 轻应用 | 核心能力 | 默认/推荐模型 |
+|--------|---------|--------------|
+| 影视传媒视频理解 | 长视频内容分析、脚本生成 | `qwen3-vl-plus`（视觉）+ LLM [prompt](prompt.md) |
+| 一键成片（全妙团队标准版+） | 根据脚本自动剪辑生成短视频 | — |
+| 泛企业 VOC 挖掘 | 非结构化文本标签提取 | `qwen-max` |
+| 析言 GBI | 结构化数据 ChatBI 分析 | — |
 
-> **注意**：[应用视频理解和一键成片的最佳实践](../../raw/_short/best-practices-for-applying-video-understanding--bb9cc3a7e4d46e3e.md) 中视频理解函数使用 Python 3.10 + SSE SDK，而 [阿里云百炼工作流集成视频理解最佳实践](../../raw/_short/best-practices-for-workflow-integration-video-un-80b790f267a1f67e.md) 中使用 Python 3.12 + `alibabacloud_quanmiaolightapp20240801` SDK。两者为不同集成路径，SDK 和运行环境不可混用，请根据实际场景选择对应方案。
-
----
-
-## 前提条件
-
-所有场景均需完成以下准备：
-
-1. **开通百炼账号**并获取 `WorkspaceID`。
-2. **获取 AccessKey ID / Secret**（建议使用 STS 临时凭证，避免硬编码 AK/SK）。
-3. **按需开通产品**：
-   - 视频理解 → 百炼应用广场「影视传媒视频理解」
-   - 一键成片 → 全妙团队标准版或以上
-   - VOC 挖掘 → 百炼应用广场「全妙-泛企业VOC挖掘」+ 「析言GBI」
-4. **RAM 权限**：VOC + GBI 场景需为 RAM 用户添加 `AliyunDataAnalysisGBIFullAccess` 策略。
-5. **基础设施**：工作流集成场景需额外开通函数计算（FC）；长视频剪短视频场景还需开通云工作流（FnF）。
+详细接口说明参见 [最佳实践](../../raw/_short/light-application-best-practices-348bcb465de2d10f.md) 索引页。
 
 ---
 
-## 场景一：视频理解 + 一键成片（长视频剪短视频）
+## 场景一：长视频剪短视频
 
-详细步骤参见 [应用视频理解和一键成片的最佳实践](../../raw/_short/best-practices-for-applying-video-understanding--bb9cc3a7e4d46e3e.md)。
+### 前置依赖
 
-### 整体流程
+- 阿里云百炼 > 应用广场 > **影视传媒视频理解**
+- 全妙团队标准版或以上 > **一键成片**
+- **云工作流**（编排调度）
+- **函数计算 FC**（承载调用逻辑）
 
-```
-长视频 URL → 视频理解(RunVideoAnalysis) → 短视频脚本 → 一键成片(SubmitSmartClipTask) → 短视频 URL
-```
+### 总体流程
+
+1. 调用视频理解轻应用分析长视频，输出短视频脚本。
+2. 将脚本 + 原始长视频传入一键成片接口，生成短视频。
+
+完整代码与步骤见 [应用视频理解和一键成片的最佳实践](../../raw/_short/best-practices-for-applying-video-understanding--bb9cc3a7e4d46e3e.md)。
 
 ### 关键参数
 
-**视频理解函数：**
+**视频理解函数（SSE 流式）**
 
-| 参数 | 说明 |
-|---|---|
-| `videoUrl` | 待分析视频的公网可访问 URL |
-| `videoModelId` | 视觉模型，当前推荐 `qwen3-vl-plus` |
-| `videoModelCustomPromptTemplate` | 视觉模型的自定义 prompt |
-| `modelCustomPromptTemplate` | 文本模型的自定义 prompt（用于生成脚本） |
+```python
+body = {
+    'videoUrl': '<视频地址>',
+    'videoModelId': 'qwen3-vl-plus',
+    'videoModelCustomPromptTemplate': '<VL prompt>',
+    'modelCustomPromptTemplate': '<LLM prompt>'
+}
+```
 
+- SDK：`alibabacloud-tea-openapi-sse==1.0.2`
 - Endpoint：`quanmiaolightapp.cn-beijing.aliyuncs.com`
-- 响应格式：SSE 流式，监听 `task-finished` 事件获取最终结果。
+- Action：`RunVideoAnalysis`，版本 `2024-08-01`
+- 响应格式：SSE，监听 `task-finished` 事件获取结果
 
-**一键成片函数：**
+**一键成片函数（异步轮询）**
 
-| 参数 | 说明 |
-|---|---|
-| `InputConfig.VideoIds` | 视频素材列表，Type 为 `url` |
-| `InputConfig.SpeechTexts` | 脚本/旁白文本数组 |
-| `OutputConfig.FileName` | 输出文件名模板，支持 `{index}` 占位符 |
-
+- SDK：`alibabacloud-tea-openapi`
 - Endpoint：`aimiaobi.cn-beijing.aliyuncs.com`
-- 异步轮询：每 15 秒查询一次，最大等待 1800 秒。
+- 提交：`SubmitSmartClipTask`（版本 `2023-08-01`）
+- 查询：`GetSmartClipTask`，状态为 `SUCCESSED` 时取 `TmpUrl`
+- 轮询间隔 15 s，最大等待 1800 s
 
-### FC 函数配置要点
+### FC 函数配置
 
-- 运行时超时设置为 **600 秒**。
-- 安装依赖时末尾的 `-t .` 不可遗漏，确保包安装到函数当前目录。
-
----
-
-## 场景二：工作流集成视频理解
-
-详细步骤参见 [阿里云百炼工作流集成视频理解最佳实践](../../raw/_short/best-practices-for-workflow-integration-video-un-80b790f267a1f67e.md)。
-
-### 整体流程
-
-```
-百炼工作流节点 → FC(SubmitVideoAnalysisTask) → 异步任务 → FC(GetVideoAnalysisTask) → 结果回传工作流
-```
-
-### 操作步骤摘要
-
-1. **创建两个 FC 事件函数**（Python 3.12），分别负责提交任务和查询结果。
-2. **安装依赖**：`pip3 install alibabacloud_endpoint_util alibabacloud_tea_openapi alibabacloud_quanmiaolightapp20240801 -t .`，或通过自定义层安装。
-3. **导入工作流模板**（官方提供 ZIP 模板），将节点关联到对应 FC 函数。
-4. **可选**：将工作流发布为组件，支持串行/并行复用。
-
-### 可自定义项
-
-- `prompt` 模板：控制视频分析的输出内容和格式。
-- `modelId`：可按需切换视觉模型。
+- 运行时：Python 3.10
+- 超时时间：600 s
+- 鉴权：通过 `context.credentials` 获取 STS 临时凭证（AK/SK/Token）
 
 ---
 
-## 场景三：VOC 挖掘 + 数据分析
+## 场景二：VOC 信息挖掘与数据分析
 
-详细步骤参见 [挖掘VOC信息和数据分析的最佳实践](../../raw/_short/best-practices-for-mining-voc-information-and-da-59f6b0b268f73474.md)。
+### 前置依赖
 
-### 整体流程
+- 百炼 > **全妙-泛企业 VOC 挖掘**
+- 百炼 > **析言 GBI**
+- RAM 用户需添加 `AliyunDataAnalysisGBIFullAccess` 权限策略
 
-```
-非结构化工单/对话 → VOC挖掘(标签提取) → 结构化标签数据 → 析言GBI(ChatBI实时分析)
-```
+### 流程概要
 
-### 关键参数（JSON 请求体）
+1. 调用 `SubmitEnterpriseVocAnalysisTask` 提交 VOC 挖掘任务，定义标签体系（`ContentTags`）。
+2. 轮询任务完成后，调用 `ListAnalysisTagDetailByTaskId` 获取结构化标签明细。
+3. 将标签数据导入析言 GBI，通过自然语言进行实时分析。
 
-| 字段 | 说明 |
-|---|---|
-| `MaterialType` | 素材类型，如 `dialogue`（对话） |
-| `ModelId` | 推理模型，示例使用 `qwen-max` |
-| `TaskType` | 固定 `lightAppSass` |
-| `ContentTags[]` | 标签定义数组，每项包含 `TagName`、`TagDefinePrompt`、`TagTaskType`、`TagValueDefinePrompt` |
-| `Contents[]` | 待分析内容，含 `Text`（原文）和 `ExtraInfo`（补充说明） |
+完整 Java 示例与标签定义见 [挖掘VOC信息和数据分析的最佳实践](../../raw/_short/best-practices-for-mining-voc-information-and-da-59f6b0b268f73474.md)。
 
-**TagTaskType 取值：**
+### 关键参数
 
-- `singleTagValue`：单值标签（如情感倾向：正向/中立/负向）
-- `multiTagValues`：多值标签（如产品优点可提取多条）
-- `summaryAndOverview`：摘要概括型
-
-### Java SDK 依赖
-
-```xml
-<dependency>
-  <groupId>com.aliyun</groupId>
-  <artifactId>alibabacloud-aimiaobi20230801</artifactId>
-  <version>最新版本</version>
-</dependency>
-<dependency>
-  <groupId>com.aliyun</groupId>
-  <artifactId>alibabacloud-dataanalysisgbi20240823</artifactId>
-  <version>1.0.0</version>
-</dependency>
+```json
+{
+  "MaterialType": "dialogue",
+  "ModelId": "qwen-max",
+  "TaskType": "lightAppSass",
+  "ContentTags": [ ... ],
+  "Contents": [{ "Text": "...", "ExtraInfo": "..." }]
+}
 ```
 
-### 调用模式
-
-提交任务 → 轮询任务状态 → 调用 `ListAnalysisTagDetailByTaskId` 获取明细。
+- `TagTaskType` 支持：`singleTagValue`、`multiTagValues`、`summaryAndOverview`
+- `TagValueDefinePrompt`：枚举值用逗号分隔（如 `"正向,中立,负向"`），留空则由模型自由生成
+- Java SDK：`alibabacloud-aimiaobi20230801`（取最新版本）、`alibabacloud-dataanalysisgbi20240823`
 
 ---
 
-## 限制与注意事项
+## 场景三：百炼工作流集成视频理解
 
-| 项目 | 限制 |
-|---|---|
-| 视频时长（工作流集成方案） | ≤ 3 分钟 |
-| 一键成片轮询超时 | 1800 秒 |
-| FC 函数超时建议 | 600 秒 |
-| Endpoint 区域 | 统一使用 `cn-beijing`（代码注释中出现的 `cn-hangzhou` 为历史遗留，以实际 endpoint 为准） |
+### 前置依赖
 
-> **注意**：VOC 挖掘文档中 Maven 依赖的 XML 片段存在格式问题（第二个 `<dependency>` 缺少开标签），实际使用时请补全 `<dependency>` 包裹。
+- 阿里云百炼账号
+- 函数计算 FC
 
-### 安全建议
+### 操作步骤
 
-- 生产环境使用 STS 临时凭证或 FC 内置 `context.credentials`，禁止在代码中硬编码长期 AK/SK。
-- 通过环境变量或密钥管理服务注入敏感信息。
+1. **创建两个 FC 函数**：`SubmitVideoAnalysisTask`（提交）和 `GetVideoAnalysisTask`（查询），运行时 Python 3.12。
+2. **安装依赖**：`pip3 install alibabacloud_endpoint_util alibabacloud_tea_openapi alibabacloud_quanmiaolightapp20240801 -t .`
+3. **创建百炼工作流**，导入官方模板 ZIP，将节点关联到对应 FC 函数。
+4. （可选）发布工作流为组件，支持串行/并行复用。
+
+详细配置与模板下载见 [阿里云百炼工作流集成视频理解最佳实践](../../raw/_short/best-practices-for-workflow-integration-video-un-80b790f267a1f67e.md)。
+
+> **注意**：工作流集成方案当前支持处理的视频时长**不超过 3 分钟**。长视频剪短视频场景（场景一）无此限制说明，两者适用场景不同，请根据实际视频时长选择方案。
+
+---
+
+## 通用注意事项
+
+1. **鉴权安全**：生产环境务必使用 STS 临时凭证或 RAM 角色，避免在代码中硬编码 AK/SK。
+2. **WorkspaceId**：所有接口均需传入业务空间 ID，获取方式参见百炼控制台。
+3. **SDK 安装路径**：FC 环境下 `pip install ... -t .` 末尾的 `.` 不可遗漏，否则依赖不会安装到函数目录。
+
+> **注意**：场景一（长视频剪短视频）使用 Python 3.10 + SSE SDK (`alibabacloud-tea-openapi-sse`)，而场景三（工作流集成）使用 Python 3.12 + 标准 SDK (`alibabacloud_quanmiaolightapp20240801`)。两者调用模式不同（流式 vs 异步提交/查询），请勿混用 SDK 和运行时版本。
 
 ## 来源文档
 
-- [挖掘VOC信息和数据分析的最佳实践](../../raw/_short/best-practices-for-mining-voc-information-and-da-59f6b0b268f73474.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-mining-voc-information-and-data-analysis)
 - [最佳实践](../../raw/_short/light-application-best-practices-348bcb465de2d10f.md) · [官网](https://help.aliyun.com/zh/model-studio/light-application-best-practices)
-- [阿里云百炼工作流集成视频理解最佳实践](../../raw/_short/best-practices-for-workflow-integration-video-un-80b790f267a1f67e.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-workflow-integration-video-understanding)
 - [应用视频理解和一键成片的最佳实践](../../raw/_short/best-practices-for-applying-video-understanding--bb9cc3a7e4d46e3e.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-applying-video-understanding-and-one-click-film)
+- [挖掘VOC信息和数据分析的最佳实践](../../raw/_short/best-practices-for-mining-voc-information-and-da-59f6b0b268f73474.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-mining-voc-information-and-data-analysis)
+- [阿里云百炼工作流集成视频理解最佳实践](../../raw/_short/best-practices-for-workflow-integration-video-un-80b790f267a1f67e.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-workflow-integration-video-understanding)
 
 

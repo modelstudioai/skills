@@ -495,7 +495,7 @@ curl -X POST https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation
 
 ## 通过 AI 网关使用护栏
 
-如果您通过 AI 网关调用 Model API，可以在 AI 网关控制台按消费者维度配置护栏的检查策略与拦截策略（支持内容合规、提示词攻击、敏感信息、模型幻觉、恶意 URL 等防护维度，各维度可设置低、中、高防护等级）。详细操作请参见[如何在AI网关开启使用AI安全护栏产品服务](https://help.aliyun.com/zh/document_detail/2980055.html)。
+如果您通过 AI 网关调用 Model API，可以在 AI 网关控制台按消费者维度配置护栏的检查策略与拦截策略（支持内容合规、提示词攻击、敏感信息、模型幻觉、恶意 URL 等防护维度，各维度可设置低、中、高防护等级）。详细操作请参见[如何在AI网关开启使用AI安全护栏产品服务](https://help.aliyun.com/zh/document_detail/3174061.html)。
 
 <a id="知识库检索场景安全拦截"></a>
 
@@ -509,17 +509,17 @@ curl -X POST https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation
 
 1.  检查上传到知识库的文档内容，确认是否包含政治敏感、涉黄涉暴、违法不良、个人隐私数据或可能诱导违规的表述。
 2.  简化或改写应用的提示词，减少可能触发安全拦截的表述。
-3.  如问题仍未解决，收集完整报错信息（HTTP 状态码、错误码、错误消息），联系客户经理申请加白，具体流程见下方[内容加白申请流程](content-security.md#h2-whitelist-apply)。
+3.  如问题仍未解决，收集完整报错信息（HTTP 状态码、错误码、错误消息），按[申请内容审核](content-security.md#h2-whitelist-apply)提交工单。
 
-<a id="内容加白申请流程"></a>
+<a id="申请内容审核"></a>
 
 <a id="h2-whitelist-apply"></a>
 
-## 内容加白申请流程
+## 申请内容审核
 
-如果您的业务场景需要豁免特定内容的安全拦截，可通过联系客户经理申请内容加白。安全部门审核通过后，指定内容将被添加至豁免名单。
+如需对特定内容申请审核，请提交工单。安全审核通过后，指定内容将加入允许名单。
 
-申请加白前，请准备以下信息：
+提交工单前，请准备以下信息：
 
 -   HTTP 状态码（如 `400`）
 -   错误码（如 `DataInspectionFailed` 或 `data_inspection_failed`）
@@ -528,8 +528,8 @@ curl -X POST https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation
 **申请步骤**：
 
 1.  收集上述完整报错信息及问题复现场景描述（包括知识库 ID、调用的模型名称、触发拦截的操作）。
-2.  联系客户经理，提供报错信息、使用场景及需要加白的具体内容。
-3.  等待安全部门完成审核，审核通过后加白处理生效。
+2.  [提交工单](https://smartservice.console.aliyun.com/service/create-ticket)，提供报错信息、使用场景及需要审核的具体内容。
+3.  等待安全审核。审核通过后，指定内容将加入允许名单。
 
 <a id="计费说明"></a>
 

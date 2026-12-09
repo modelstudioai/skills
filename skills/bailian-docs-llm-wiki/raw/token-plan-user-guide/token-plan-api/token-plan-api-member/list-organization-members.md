@@ -141,61 +141,109 @@ API Key ID
 
 `PackLimitInfo`object
 
+成员的套餐额度限制信息。
+
 `HasShareLimit`boolean
+
+是否启用共享额度上限。
 
 `UpperLimit`number
 
+共享额度上限。
+
 `UsedCredits`number
+
+已使用的 Credits。
 
 `AvailableLimit`number
 
+可用额度。
+
 `FrozenCredits`number
+
+冻结的 Credits。
 
 `IsAvailable`boolean
 
+额度是否可用。
+
 `CycleStartTime`integer
 
+当前周期开始时间。
+
 `CycleEndTime`integer
+
+当前周期结束时间。
 
 `LastConfirmedTime`integer
 
+上次确认时间。
+
 `SubscriptionInfo`object
+
+成员的订阅信息。
 
 `InstanceCode`string
 
+订阅实例 Code。
+
 `ProductCode`string
+
+产品代码。
 
 `SpecType`string
 
+席位规格类型。
+
 `PayMode`string
+
+付费模式。
 
 `Status`string
 
+订阅状态。
+
 `StartTime`integer
+
+订阅开始时间。
 
 `EndTime`integer
 
+订阅结束时间。
+
 `EquityList`Array\[Object\]
+
+订阅权益列表。
 
 `EquityType`string
 
+权益类型。
+
 `CycleStartTime`integer
+
+权益周期开始时间。
 
 `CycleEndTime`integer
 
+权益周期结束时间。
+
 `CycleTotalValue`number
+
+权益周期总额度。
 
 `CycleSurplusValue`number
 
+权益周期剩余额度。
+
 `EquityUnit`string
+
+权益单位。
 
 <a id="请求示例"></a>
 
 <a id="tp412cbc40c7"></a>
 
 ## 请求示例
-
-本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。示例 URL 中的中文取值为便于阅读未做编码；实际计算签名时，规范化请求（CanonicalRequest）的 Query String 需按 RFC 3986 对键和取值做百分号编码，否则会返回 `SignatureDoesNotMatch`。使用阿里云 SDK 时会自动处理。
 
 <a id="fig-code-group"></a>
 
@@ -310,7 +358,7 @@ public class ListOrganizationMembers {
       "Roles": [
         "ORG_MEMBER"
       ],
-      "GmtCreate": "2026-06-10T11:57:42.000+00:00",
+      "GmtCreate": "Sun May 10 05:01:49 CST 2026",
       "SeatId": "seat_123456",
       "SpecType": "standard",
       "ApiKeyId": "key_123456789",

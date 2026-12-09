@@ -34,7 +34,7 @@ Vault ID，格式 vlt\_xxx
 
 `credential_id`string必填
 
-Credential ID，格式 cred\_xxx
+Credential ID，格式 vcrd\_xxx
 
 <a id="请求示例"></a>
 
@@ -51,7 +51,7 @@ curl
 <a id="code-code-group-curl"></a>
 
 ```bash
-curl "$AGENTSTUDIO_URL/vaults/vlt_xxx/credentials/cred_xxx" \
+curl "$AGENTSTUDIO_URL/vaults/vlt_xxx/credentials/vcrd_xxx" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
@@ -63,11 +63,11 @@ curl "$AGENTSTUDIO_URL/vaults/vlt_xxx/credentials/cred_xxx" \
 
 `id`string
 
-Credential ID，格式 cred\_xxx
+Credential ID，格式 vcrd\_xxx
 
 `type`string
 
-固定为 credential
+固定为 vault\_credential
 
 `vault_id`string
 
@@ -83,7 +83,7 @@ Credential 可读名称
 
 `auth.type`string
 
-认证类型，当前仅支持 environment\_variable
+认证类型：`environment_variable` 或 `env_oauth`
 
 `auth.secret_name`string
 
@@ -105,6 +105,46 @@ Credential 可读名称
 
 是否启用请求头替换
 
+`status`string
+
+Credential 状态：`active`、`waiting_auth`、`authorizing`、`auth_cancelled`、`auth_failed`、`auth_expired`、`REAUTH_REQUIRED`、`archived`、`deleted`。客户根据 `status` 判断是否需要处理授权；`active` 表示可用，`REAUTH_REQUIRED` 表示需要重新授权。历史 Credential 可能没有 `status`；无值时不返回。
+
+`auth.provider`string
+
+OAuth 服务方：`standard` 或 `dingtalk`。`auth.type=env_oauth` 时返回。
+
+`auth.expires_at`string | null
+
+Access Token 到期时间。`auth.type=env_oauth` 时返回，未知时为空或缺失。
+
+`auth.refresh`object
+
+OAuth 刷新配置。有刷新配置时返回，不返回 `refresh_token` 和 `client_secret`。
+
+`auth.refresh.client_id`string
+
+OAuth 客户端 ID。
+
+`auth.refresh.token_endpoint`string
+
+Token endpoint。
+
+`auth.refresh.token_endpoint_auth.type`string
+
+客户端认证方式：`none`、`client_secret_basic` 或 `client_secret_post`。
+
+`auth.refresh.expires_at`string | null
+
+Refresh Token 到期时间，未知时为空或缺失。
+
+`flow_id`string
+
+凭据关联的授权流程标识，可能来自已有授权记录，不保证代表本次新生成的流程；无值时不返回。
+
+`authorization_expires_at`string
+
+浏览器授权窗口截止时间，不是 Access Token 到期时间。获取接口不返回 `authorization_url`；无值时不返回。
+
 `metadata`object
 
 业务自定义键值对
@@ -121,7 +161,7 @@ Credential 可读名称
 
 最近更新时间，ISO 8601
 
-`request_id`string
+`request_id`string | null
 
 请求唯一标识
 
@@ -131,12 +171,14 @@ Credential 可读名称
 
 ## 响应示例
 
+环境变量密钥：
+
 <a id="code-block"></a>
 
 ```json
 {
-  "id": "cred_xxx",
-  "type": "credential",
+  "id": "vcrd_xxx",
+  "type": "vault_credential",
   "vault_id": "vlt_xxx",
   "display_name": "第三方 API 密钥",
   "auth": {
@@ -149,13 +191,56 @@ Credential 可读名称
       ]
     },
     "injection_location": {
-      "header": true
+      "header": true,
+      "body": false
     }
   },
   "metadata": {},
+  "status": "active",
   "archived_at": null,
   "created_at": "2026-07-10T08:00:00Z",
   "updated_at": "2026-07-10T08:00:00Z",
+  "request_id": "req_xxx"
+}
+```
+
+OAuth 密钥：
+
+<a id="code-block-2"></a>
+
+```json
+{
+  "id": "vcrd_xxx",
+  "type": "vault_credential",
+  "vault_id": "vlt_xxx",
+  "display_name": "OAuth Token",
+  "auth": {
+    "type": "env_oauth",
+    "secret_name": "SERVICE_ACCESS_TOKEN",
+    "provider": "standard",
+    "expires_at": "2026-12-31T12:00:00+08:00",
+    "networking": {
+      "allowed_hosts": [
+        "api.example.com"
+      ]
+    },
+    "injection_location": {
+      "header": true
+    },
+    "refresh": {
+      "client_id": "example-client-id",
+      "expires_at": "2027-01-31T00:00:00+08:00",
+      "token_endpoint": "https://auth.example.com/oauth/token",
+      "token_endpoint_auth": {
+        "type": "client_secret_post"
+      }
+    }
+  },
+  "metadata": {},
+  "status": "active",
+  "archived_at": null,
+  "created_at": "2026-12-01T02:00:00.000Z",
+  "updated_at": "2026-12-01T02:00:00.000Z",
   "request_id": "req_xxx"
 }
 ```
@@ -166,7 +251,9 @@ Credential 可读名称
 
 ## 错误码
 
-| 状态码 | 错误码 | 说明 |
-| --- | --- | --- |
-| 400 | `InvalidParameter` | Required parameter missing or invalid. |
-| 401 | `InvalidApiKey` | Invalid API-key provided. |
+| 状态码 | 场景 |
+| --- | --- |
+| 401 | API Key 无效 |
+| 404 | Credential 不存在 |
+
+错误响应中的具体 `code` 和 `message` 以实际网关返回为准，上表只列出 HTTP 状态和场景。

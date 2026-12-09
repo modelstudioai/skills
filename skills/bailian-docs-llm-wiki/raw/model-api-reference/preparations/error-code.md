@@ -1851,7 +1851,7 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 **原因：** 输入或者输出包含疑似敏感内容被绿网拦截。
 
-**解决方案：** 请修改输入内容后重试。如需申请内容加白，请联系客户经理。
+**解决方案：** 请修改输入内容后重试。如需申请内容审核，请按[申请流程](../../model-user-guide/security-and-compliance/content-security.md#h2-whitelist-apply)提交工单。审核通过后，指定内容将加入允许名单。
 
 <a id="input-xxx-data-may-contain-inappropriate-content"></a>
 

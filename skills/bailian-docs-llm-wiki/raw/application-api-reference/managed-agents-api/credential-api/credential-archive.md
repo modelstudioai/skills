@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/credential-archive
 
 # 归档 Credential
 
-归档指定 Credential，归档后 Credential 不再注入会话，但仍可查询和恢复。响应中 archived\_at 字段已设置归档时间。
+归档指定 Credential，归档后 Credential 不再注入会话，但仍可查询。响应中 archived\_at 字段已设置归档时间。
 
 <a id="前提"></a>
 
@@ -34,7 +34,7 @@ Vault ID，格式 vlt\_xxx
 
 `credential_id`string必填
 
-Credential ID，格式 cred\_xxx
+Credential ID，格式 vcrd\_xxx
 
 <a id="请求示例"></a>
 
@@ -51,7 +51,7 @@ curl
 <a id="code-code-group-curl"></a>
 
 ```bash
-curl -X POST "$AGENTSTUDIO_URL/vaults/vlt_xxx/credentials/cred_xxx/archive" \
+curl -X POST "$AGENTSTUDIO_URL/vaults/vlt_xxx/credentials/vcrd_xxx/archive" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
@@ -63,11 +63,15 @@ curl -X POST "$AGENTSTUDIO_URL/vaults/vlt_xxx/credentials/cred_xxx/archive" \
 
 `id`string
 
-Credential ID，格式 cred\_xxx
+Credential ID，格式 vcrd\_xxx
 
 `type`string
 
-固定为 credential
+固定为 vault\_credential
+
+`status`string
+
+归档后为 `archived`
 
 `vault_id`string
 
@@ -97,7 +101,7 @@ Credential 可读名称
 
 最近更新时间，ISO 8601
 
-`request_id`string
+`request_id`string | null
 
 请求唯一标识
 
@@ -111,8 +115,8 @@ Credential 可读名称
 
 ```json
 {
-  "id": "cred_xxx",
-  "type": "credential",
+  "id": "vcrd_xxx",
+  "type": "vault_credential",
   "vault_id": "vlt_xxx",
   "display_name": "第三方 API 密钥",
   "auth": {
@@ -129,6 +133,7 @@ Credential 可读名称
     }
   },
   "metadata": {},
+  "status": "archived",
   "archived_at": "2026-07-15T06:00:00Z",
   "created_at": "2026-07-10T08:00:00Z",
   "updated_at": "2026-07-15T06:00:00Z",

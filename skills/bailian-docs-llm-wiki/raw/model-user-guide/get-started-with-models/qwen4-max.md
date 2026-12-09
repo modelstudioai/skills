@@ -47,7 +47,7 @@ Qwen4-Max 是通义千问新一代旗舰多模态模型，采用混合专家（M
 
 #### 新加坡
 
-部署范围：国际
+部署范围：国际 / 全球
 
 | 能力 | 支持情况 | 能力 | 支持情况 |
 | --- | --- | --- | --- |
@@ -211,7 +211,7 @@ Qwen4-Max 是通义千问新一代旗舰多模态模型，采用混合专家（M
 
 #### 新加坡
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen4-max</p><blockquote><p><a href="../model-experience/text-generation-model/explicit-cache-qwen4.md#billing">缓存单价（每百万 Token）</a></p></blockquote></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>10.938元</p></td><td><p>32.813元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen4-max</p><blockquote><p><a href="../model-experience/text-generation-model/explicit-cache-qwen4.md#billing">缓存单价（每百万 Token）</a></p></blockquote></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>10.938元</p></td><td><p>32.813元</p></td></tr><tr><td><p>qwen4-max</p><blockquote><p><a href="../model-experience/text-generation-model/explicit-cache-qwen4.md#billing">缓存单价（每百万 Token）</a></p></blockquote></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>10元</p></td><td><p>30元</p></td></tr></tbody></table>
 
 <a id="德国-法兰克福-2"></a>
 
@@ -259,7 +259,13 @@ Qwen4-Max 是通义千问新一代旗舰多模态模型，采用混合专家（M
 
 #### 新加坡
 
+**国际部署范围**
+
 <table><thead><tr><th><p><strong>百炼平台月消费：</strong></p></th><th><p><strong>等级1（当前）≤¥10万</strong></p></th><th><p><strong>等级2 ¥10万~¥100万</strong></p></th><th><p><strong>等级3 &gt;¥100万</strong></p></th></tr><tr><th><p><strong>支持的模型</strong></p></th><th colspan="3"><p><strong>TPM 限流档位</strong></p></th></tr></thead><tbody><tr><td><p><strong>qwen4-max</strong></p></td><td><p>5,000,000</p></td><td><p>10,000,000</p></td><td><p>20,000,000</p></td></tr></tbody></table>
+
+**全球部署范围**
+
+<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen4-max</p></td><td><p>全球</p></td><td><p>30,000</p></td><td><p>5,000,000</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-3"></a>
 

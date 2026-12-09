@@ -131,7 +131,7 @@ RAM 子账号调用模型时报错无权限
 
 <a id="cs-faq-ram-h"></a>
 
-RAM 子账号需要拥有模型的调用权限。参见[业务空间管理](https://help.aliyun.com/zh/model-studio/use-workspace)。
+RAM 子账号需要拥有模型的调用权限。参见[业务空间管理](../../../model-user-guide/security-and-compliance/permission-management-overview.md#f642213a1f38l)。
 
 <a id="accordion-报错-the-value-of-the-enable-thinking-parameter-is-restricted-to-true"></a>
 

@@ -86,20 +86,6 @@
       "name": "Qwen3.5-LiveTranslate-Flash-Realtime",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen3-5-livetranslate-flash-realtime",
       "category": "Audio",
-      "predictConfig": [
-        {
-          "name": "源语言",
-          "key": "sourceLanguage",
-          "default": "auto",
-          "tip": "源语言，默认自动识别。选择指定语言可提升识别准确率。"
-        },
-        {
-          "name": "目标语言",
-          "key": "targetLanguage",
-          "default": "en",
-          "tip": "翻译目标语言，默认英语。audioSupported=false 的语言不支持音频输出。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {

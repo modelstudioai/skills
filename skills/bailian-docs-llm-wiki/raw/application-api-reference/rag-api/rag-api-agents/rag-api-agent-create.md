@@ -60,12 +60,12 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-create
 | --- | --- | --- | --- |
 | `agent_model` | 否 | string | Agent 使用的模型名称，如 `qwen3.7-plus`、`qwen3.6-plus`。 |
 | `agent_policy` | 否 | string | Agent 策略：`turbo`（极速模式）或 `agentic`（智能体模式）。 |
-| `enable_anti_leak` | 否 | string | 是否开启防泄漏功能，`true` 或 `false`。 |
-| `enable_citation` | 否 | string | 是否开启引用标注，`true` 或 `false`。 |
-| `enable_kb_router` | 否 | string | 是否启用知识库路由（search 场景），`true` 或 `false`。 |
-| `enable_refusal` | 否 | string | 是否开启拒答功能，`true` 或 `false`。 |
-| `enable_rich_text` | 否 | string | 是否开启富文本输出，`true` 或 `false`。 |
-| `enable_session_file` | 否 | string | 是否开启会话文件功能，`true` 或 `false`。 |
+| `enable_anti_leak` | 否 | boolean | 是否开启防泄漏功能，`true` 或 `false`。 |
+| `enable_citation` | 否 | boolean | 是否开启引用标注，`true` 或 `false`。 |
+| `enable_kb_router` | 否 | boolean | 是否启用知识库路由（search 场景），`true` 或 `false`。 |
+| `enable_refusal` | 否 | boolean | 是否开启拒答功能，`true` 或 `false`。 |
+| `enable_rich_text` | 否 | boolean | 是否开启富文本输出，`true` 或 `false`。 |
+| `enable_session_file` | 否 | boolean | 是否开启会话文件功能，`true` 或 `false`。 |
 | `hybrid_rerank` | 否 | object | 全局混排配置（search 场景）。子字段见下表。 |
 | `kb_router_model` | 否 | string | 路由模型名称，`enable_kb_router` 为 `true` 时必填，须在平台白名单内。 |
 | `kb_search_configs` | 否 | array<object> | 知识库检索配置列表。元素字段见下表。 |
@@ -125,11 +125,11 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/app/create" \
     "agent_config": {
         "agent_policy": "agentic",
         "agent_model": "qwen3.7-plus",
-        "enable_session_file": "false",
-        "enable_refusal": "true",
-        "enable_anti_leak": "false",
-        "enable_rich_text": "false",
-        "enable_citation": "true",
+        "enable_session_file": false,
+        "enable_refusal": true,
+        "enable_anti_leak": false,
+        "enable_rich_text": false,
+        "enable_citation": true,
         "temperature": 0.5,
         "kb_search_configs": [
             {

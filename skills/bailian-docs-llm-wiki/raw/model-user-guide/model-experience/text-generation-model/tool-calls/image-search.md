@@ -39,31 +39,7 @@ print(response.output_text)
 
 ## 支持的模型
 
-<a id="推荐模型"></a>
-
-<a id="we_rec_title"></a>
-
-### 推荐模型
-
-为获得最佳工具调用效果，推荐使用以下模型：
-
-千问Plus：Qwen3.7-Plus系列、Qwen3.6-Plus系列、Qwen3.5-Plus系列
-
-千问Max：qwen4-max、Qwen3.8-Max系列、qwen3.7-max-2026-06-08
-
-qwen3.8-27b
-
-<a id="其他模型"></a>
-
-<a id="we_other_title"></a>
-
-### 其他模型
-
-以下模型也支持此工具调用，但效果不如推荐模型。
-
--   千问Flash：Qwen3.8-Flash系列、Qwen3.7-Flash系列、Qwen3.6-Flash系列、Qwen3.5-Flash系列
-
-仅支持通过 Responses API 调用。
+图搜图仅支持通过 Responses API 调用，可使用 Qwen3.5 及后续版本中的 Max、Plus、Flash 和开源模型（qwen3.6-27b 除外）。详情请参见 [Responses API 支持的模型](../../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md#f8eeeafac1c22)。
 
 <a id="快速开始"></a>
 
@@ -474,7 +450,9 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 计费涉及以下方面：
 
 -   **模型调用费用**：图片搜索的结果信息会拼接到提示词中，增加模型的输入 Token，按照模型的标准价格计费。价格详情请参考百炼控制台。
--   **工具调用费用**：每1000次调用收费：华北2（北京）地域为48元，新加坡地域为58.713905元。
+-   **工具调用费用**：每 1000 次调用收费：
+    -   华北2（北京）及全球模式：新加坡、美国（弗吉尼亚）、中国香港、日本（东京）、德国（法兰克福）；48 元。
+    -   国际模式：新加坡；58.713905 元。
 
 <a id="常见问题"></a>
 

@@ -32,7 +32,7 @@ source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-save
 | --- | --- | --- | --- | --- |
 | BucketName | string | 否 | oss 的 bucketName | xxx |
 | EndPoint | string | 否 | oss 的 endPoint | oss-cn-shanghai.aliyuncs.com |
-| WorkspaceId | string | 是 | 阿里云百炼业务空间唯一标识：[获取 workspaceId](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md) | llm-xxx |
+| WorkspaceId | string | 是 | 阿里云百炼业务空间唯一标识：[获取 workspaceId](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md) | llm-xxx |
 
 <a id="返回参数"></a>
 

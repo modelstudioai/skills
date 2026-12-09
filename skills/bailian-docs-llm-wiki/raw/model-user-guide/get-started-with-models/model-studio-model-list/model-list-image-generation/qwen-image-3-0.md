@@ -137,6 +137,15 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-image-3-0
 | 1K Image Output | 0.224826 | 每张 |
 | 2K Image Output | 0.224826 | 每张 |
 
+部署范围：全球
+
+| 计费项 | 价格（元） | 单位 |
+| --- | --- | --- |
+| 1K图片输入 | 0.02 | 每张 |
+| 2K图片输入 | 0.02 | 每张 |
+| 1K图片生成 | 0.18 | 每张 |
+| 2K图片生成 | 0.18 | 每张 |
+
 <a id="德国-法兰克福-2"></a>
 
 <a id="德国-法兰克福-2-h4"></a>
@@ -207,6 +216,12 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-image-3-0
 #### 新加坡
 
 部署范围：国际
+
+| 参数 | 值 |
+| --- | --- |
+| RPM（每分钟请求数） | 20 |
+
+部署范围：全球
 
 | 参数 | 值 |
 | --- | --- |

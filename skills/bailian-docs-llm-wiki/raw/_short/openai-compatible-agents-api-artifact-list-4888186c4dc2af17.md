@@ -56,10 +56,6 @@ Session ID，格式 `sesn_<ULID>`
 
 上一页的 `last_id`
 
-`before`string可选
-
-反向分页游标，可选；与 `after` 不能同时使用
-
 当前不提供按 `turn_id` 或 `path` 的服务端过滤。分页后由调用方自行筛选。
 
 <a id="请求示例"></a>

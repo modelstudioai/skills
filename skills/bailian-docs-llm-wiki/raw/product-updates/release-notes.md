@@ -10,3 +10,4 @@ source_url: https://help.aliyun.com/zh/model-studio/release-notes
 -   [模型平台功能更新](release-notes/model-release-notes.md)
 -   [Agent 平台功能更新](release-notes/application-release-notes.md)
 -   [API 兼容性升级](release-notes/api-compatibility-upgrade-notice.md)
+-   [新版与旧版控制台导航对照](release-notes/console-navigation-changes.md)

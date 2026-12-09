@@ -22,6 +22,14 @@ source_url: https://help.aliyun.com/zh/model-studio/model-import
 
 以下清单由后端接口动态返回，可能随版本更新而调整，请以控制台实际可选项为准。
 
+<a id="sec-tabs"></a>
+
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
+
 | 模型系列 | 模型名称 |
 | --- | --- |
 | 千问3.8 | 千问3.8-27B 白名单 |
@@ -75,6 +83,16 @@ source_url: https://help.aliyun.com/zh/model-studio/model-import
 | 万相 | wan2.7-image 白名单 |
 | Z-Image | z-image-turbo 白名单 |
 
+<a id="新加坡"></a>
+
+<a id="新加坡-h4"></a>
+
+#### 新加坡
+
+| 模型系列 | 模型名称 |
+| --- | --- |
+| 千问3 | 千问3-14B |
+
 训练方式可选项取决于所选基础模型的声明，选择基础模型后训练方式字段自动渲染可选项并默认选中第一项。当前版本支持导入 LoRA 模型，全参微调模型不可导入。
 
 导入来源为“从 OSS 导入”，表单中默认选中，暂不支持从其他渠道导入模型。
@@ -91,7 +109,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-import
 
 在[导入模型页](https://bailian.console.aliyun.com/cn-beijing/model/custom/import_model)的“导入来源”选择“从 OSS 导入”后，若未授权，OSS 字段区会提示“您还未授权OSS”并显示“前往授权”链接，确定按钮在未授权时不可用。主账号与子账号的授权路径不同，请按账号类型选择。
 
-<a id="sec-tabs"></a>
+<a id="sec-tabs-2"></a>
 
 <a id="使用主账号"></a>
 

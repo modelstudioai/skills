@@ -16,7 +16,7 @@ source_url: https://help.aliyun.com/zh/model-studio/mcp
 
 > 查找与开通 MCP 服务，请参见[开通云部署 MCP 服务](../../../../application-user-guide/agent-store/model-context-protocol/official-and-third-party-mcp.md#47ed5b5cff6hs)。
 
-> 支持配置SSE协议的 MCP Server。
+> 支持使用 Streamable HTTP 或 SSE 协议的 MCP Server。
 
 > 最多添加 10 个 MCP Server。
 
@@ -50,14 +50,7 @@ print(response.output_text)
 
 ## 支持的模型
 
--   千问Max：qwen4-max、Qwen3.8-Max系列、Qwen3.7-Max系列
--   千问Plus：Qwen3.7-Plus系列、Qwen3.6-Plus系列、Qwen3.5-Plus系列
--   千问Flash：Qwen3.8-Flash系列、Qwen3.7-Flash系列、Qwen3.6-Flash系列、Qwen3.5-Flash系列
--   Qwen3.8开源系列
--   Qwen3.6开源系列（qwen3.6-27b除外）
--   Qwen3.5开源系列
-
-仅支持通过 Responses API 调用。
+MCP 仅支持通过 Responses API 调用，可使用 Qwen3.5 及后续版本中的 Max、Plus、Flash 和开源模型（`qwen3.6-27b` 除外）。详情请参见 [Responses API 支持的模型](../../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md#f8eeeafac1c22)。
 
 <a id="快速开始"></a>
 
@@ -65,11 +58,11 @@ print(response.output_text)
 
 ## 快速开始
 
-以接入网页解析（WebParser）MCP 服务为例，展示如何通过 Responses API 调用 MCP 工具。需要先开通[网页解析（WebParser）MCP 服务](https://bailian.console.aliyun.com/cn-beijing/store/mcp/detail/WebParser)。
+本示例通过 Responses API 调用[网页解析（WebFetch）MCP 服务](https://agent.console.aliyun.com/store/mcp/detail/WebFetch)获取网页内容。WebFetch 属于 One Key 服务，无需手动开通，使用阿里云百炼 API Key 即可调用。
 
-需要已[获取与配置 API Key](../../../../model-api-reference/preparations/get-api-key.md)并[配置API Key到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。
+[获取 API Key](../../../../model-api-reference/preparations/get-api-key.md)并将其[配置为环境变量 `DASHSCOPE_API_KEY`](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。
 
-> 请将示例代码中 MCP 工具配置的 `server_url` 和 `headers` 替换为您实际使用的 MCP 服务信息。
+> 示例使用华北 2（北京）地域，请将 `{WorkspaceId}` 替换为您的业务空间 ID。`server_url` 以 WebFetch 详情页**安装**区域显示的 MCP 服务地址为准。
 
 <a id="fig-code-group"></a>
 
@@ -93,10 +86,10 @@ client = OpenAI(
 # MCP 工具配置
 mcp_tool = {
     "type": "mcp",
-    "server_protocol": "sse",
-    "server_label": "WebParser",
-    "server_description": "网页解析（WebParser）MCP 服务，一个专用于网页内容解析的工具包。",
-    "server_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebParser/sse",
+    "server_protocol": "streamableHttp",
+    "server_label": "WebFetch",
+    "server_description": "网页解析（WebFetch）MCP 服务，用于获取指定 URL 的网页内容。",
+    "server_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebFetch/mcp",
     "headers": {
         "Authorization": "Bearer " + os.getenv("DASHSCOPE_API_KEY")
     }
@@ -104,7 +97,7 @@ mcp_tool = {
 
 response = client.responses.create(
     model="qwen3.8-max",
-    input="https://help.aliyun.com/zh/model-studio/mcp 里支持哪些模型？",
+    input="请使用网页解析工具读取 https://help.aliyun.com/zh/model-studio/mcp，用一句话说明 MCP 的用途。",
     tools=[mcp_tool]
 )
 
@@ -134,10 +127,10 @@ async function main() {
     // MCP 工具配置
     const mcpTool = {
         type: "mcp",
-        server_protocol: "sse",
-        server_label: "WebParser",
-        server_description: "网页解析（WebParser）MCP 服务，一个专用于网页内容解析的工具包。",
-        server_url: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebParser/sse",
+        server_protocol: "streamableHttp",
+        server_label: "WebFetch",
+        server_description: "网页解析（WebFetch）MCP 服务，用于获取指定 URL 的网页内容。",
+        server_url: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebFetch/mcp",
         headers: {
             "Authorization": "Bearer " + process.env.DASHSCOPE_API_KEY
         }
@@ -145,7 +138,7 @@ async function main() {
 
     const response = await openai.responses.create({
         model: "qwen3.8-max",
-        input: "https://help.aliyun.com/zh/model-studio/mcp 里支持哪些模型？",
+        input: "请使用网页解析工具读取 https://help.aliyun.com/zh/model-studio/mcp，用一句话说明 MCP 的用途。",
         tools: [mcpTool]
     });
 
@@ -183,18 +176,18 @@ public class McpResponsesDemo {
                 .build();
 
         Tool mcpTool = Tool.ofMcp(Tool.Mcp.builder()
-                .serverLabel("WebParser")
-                .serverDescription("网页解析（WebParser）MCP 服务，一个专用于网页内容解析的工具包。")
-                .serverUrl("https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebParser/sse")
+                .serverLabel("WebFetch")
+                .serverDescription("网页解析（WebFetch）MCP 服务，用于获取指定 URL 的网页内容。")
+                .serverUrl("https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebFetch/mcp")
                 .headers(Tool.Mcp.Headers.builder()
                         .putAdditionalProperty("Authorization", JsonValue.from("Bearer " + apiKey))
                         .build())
-                .putAdditionalProperty("server_protocol", JsonValue.from("sse"))
+                .putAdditionalProperty("server_protocol", JsonValue.from("streamableHttp"))
                 .build());
 
         ResponseCreateParams params = ResponseCreateParams.builder()
                 .model("qwen3.8-max")
-                .input("https://help.aliyun.com/zh/model-studio/mcp 里支持哪些模型？")
+                .input("请使用网页解析工具读取 https://help.aliyun.com/zh/model-studio/mcp，用一句话说明 MCP 的用途。")
                 .addTool(mcpTool)
                 .build();
 
@@ -229,39 +222,31 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 -H "Content-Type: application/json" \
 -d '{
     "model": "qwen3.8-max",
-    "input": "https://help.aliyun.com/zh/model-studio/mcp 里支持哪些模型？",
+    "input": "请使用网页解析工具读取 https://help.aliyun.com/zh/model-studio/mcp，用一句话说明 MCP 的用途。",
     "tools": [
         {
             "type": "mcp",
-            "server_protocol": "sse",
-            "server_label": "WebParser",
-            "server_description": "网页解析（WebParser）MCP 服务，一个专用于网页内容解析的工具包。",
-            "server_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebParser/sse",
+            "server_protocol": "streamableHttp",
+            "server_label": "WebFetch",
+            "server_description": "网页解析（WebFetch）MCP 服务，用于获取指定 URL 的网页内容。",
+            "server_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebFetch/mcp",
             "headers": {
-                "Authorization": "Bearer your-api-key"
+                "Authorization": "Bearer '"$DASHSCOPE_API_KEY"'"
             }
         }
     ]
 }'
 ```
 
-运行以上代码可获取如下回复：
+输出节选（回复内容和 Token 用量随实际请求而变化）：
 
 <a id="code-block-2"></a>
 
 ```text
 [模型回复]
-根据阿里云百炼的官方文档，MCP（Model Context Protocol）目前支持的模型如下：
+MCP（Model Context Protocol，模型上下文协议）用于让大模型能够调用外部工具与数据源，从而扩展模型自身之外的能力与信息获取范围。
 
-*   千问Max系列：Qwen3.8-Max系列、Qwen3.7-Max系列
-*   千问Plus系列：Qwen3.7-Plus系列、Qwen3.6-Plus系列、Qwen3.5-Plus系列
-*   千问Flash系列：Qwen3.8-Flash系列、Qwen3.7-Flash系列、Qwen3.6-Flash系列、Qwen3.5-Flash系列
-*   千问开源系列：Qwen3.8开源系列、Qwen3.6开源系列（注：qwen3.6-27b 除外）、Qwen3.5开源系列
-
-特别注意：
-MCP 功能仅支持通过 Responses API 调用。
-
-[Token 用量] 输入: 20698, 输出: 711, 合计: 21409
+[Token 用量] 输入: 6122, 输出: 165, 合计: 6287
 ```
 
 <a id="流式输出"></a>
@@ -293,10 +278,10 @@ client = OpenAI(
 
 mcp_tool = {
     "type": "mcp",
-    "server_protocol": "sse",
-    "server_label": "WebParser",
-    "server_description": "网页解析（WebParser）MCP 服务，一个专用于网页内容解析的工具包。",
-    "server_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebParser/sse",
+    "server_protocol": "streamableHttp",
+    "server_label": "WebFetch",
+    "server_description": "网页解析（WebFetch）MCP 服务，用于获取指定 URL 的网页内容。",
+    "server_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebFetch/mcp",
     "headers": {
         "Authorization": "Bearer " + os.getenv("DASHSCOPE_API_KEY")
     }
@@ -304,7 +289,7 @@ mcp_tool = {
 
 stream = client.responses.create(
     model="qwen3.8-max",
-    input="https://help.aliyun.com/zh/model-studio/mcp 里支持哪些模型？",
+    input="请使用网页解析工具读取 https://help.aliyun.com/zh/model-studio/mcp，用一句话说明 MCP 的用途。",
     tools=[mcp_tool],
     stream=True
 )
@@ -342,10 +327,10 @@ const openai = new OpenAI({
 async function main() {
     const mcpTool = {
         type: "mcp",
-        server_protocol: "sse",
-        server_label: "WebParser",
-        server_description: "网页解析（WebParser）MCP 服务，一个专用于网页内容解析的工具包。",
-        server_url: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebParser/sse",
+        server_protocol: "streamableHttp",
+        server_label: "WebFetch",
+        server_description: "网页解析（WebFetch）MCP 服务，用于获取指定 URL 的网页内容。",
+        server_url: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebFetch/mcp",
         headers: {
             "Authorization": "Bearer " + process.env.DASHSCOPE_API_KEY
         }
@@ -353,7 +338,7 @@ async function main() {
 
     const stream = await openai.responses.create({
         model: "qwen3.8-max",
-        input: "https://help.aliyun.com/zh/model-studio/mcp 里支持哪些模型？",
+        input: "请使用网页解析工具读取 https://help.aliyun.com/zh/model-studio/mcp，用一句话说明 MCP 的用途。",
         tools: [mcpTool],
         stream: true
     });
@@ -405,18 +390,18 @@ public class McpResponsesStreamDemo {
                 .build();
 
         Tool mcpTool = Tool.ofMcp(Tool.Mcp.builder()
-                .serverLabel("WebParser")
-                .serverDescription("网页解析（WebParser）MCP 服务，一个专用于网页内容解析的工具包。")
-                .serverUrl("https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebParser/sse")
+                .serverLabel("WebFetch")
+                .serverDescription("网页解析（WebFetch）MCP 服务，用于获取指定 URL 的网页内容。")
+                .serverUrl("https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebFetch/mcp")
                 .headers(Tool.Mcp.Headers.builder()
                         .putAdditionalProperty("Authorization", JsonValue.from("Bearer " + apiKey))
                         .build())
-                .putAdditionalProperty("server_protocol", JsonValue.from("sse"))
+                .putAdditionalProperty("server_protocol", JsonValue.from("streamableHttp"))
                 .build());
 
         ResponseCreateParams params = ResponseCreateParams.builder()
                 .model("qwen3.8-max")
-                .input("https://help.aliyun.com/zh/model-studio/mcp 里支持哪些模型？")
+                .input("请使用网页解析工具读取 https://help.aliyun.com/zh/model-studio/mcp，用一句话说明 MCP 的用途。")
                 .addTool(mcpTool)
                 .build();
 
@@ -456,16 +441,16 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 -H "Content-Type: application/json" \
 -d '{
     "model": "qwen3.8-max",
-    "input": "https://help.aliyun.com/zh/model-studio/mcp 里支持哪些模型？",
+    "input": "请使用网页解析工具读取 https://help.aliyun.com/zh/model-studio/mcp，用一句话说明 MCP 的用途。",
     "tools": [
         {
             "type": "mcp",
-            "server_protocol": "sse",
-            "server_label": "WebParser",
-            "server_description": "网页解析（WebParser）MCP 服务，一个专用于网页内容解析的工具包。",
-            "server_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebParser/sse",
+            "server_protocol": "streamableHttp",
+            "server_label": "WebFetch",
+            "server_description": "网页解析（WebFetch）MCP 服务，用于获取指定 URL 的网页内容。",
+            "server_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebFetch/mcp",
             "headers": {
-                "Authorization": "Bearer your-api-key"
+                "Authorization": "Bearer '"$DASHSCOPE_API_KEY"'"
             }
         }
     ],
@@ -473,33 +458,15 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 }'
 ```
 
-运行以上代码可获取如下回复：
+输出节选（回复内容和 Token 用量随实际请求而变化）：
 
 <a id="code-block-3"></a>
 
 ```text
 [模型回复]
-根据阿里云百炼（Model Studio）官方文档，目前 MCP（Model Context Protocol）功能支持的模型如下：
+MCP（模型上下文协议，Model Context Protocol）用于帮助大模型接入并调用外部工具与数据，在百炼中通过 Responses API 的 `tools` 参数配置 MCP Server 信息即可实现。
 
-*   千问 Max 系列：
-    *   Qwen3.8-Max 系列
-    *   Qwen3.7-Max 系列
-*   千问 Plus 系列：
-    *   Qwen3.7-Plus 系列
-    *   Qwen3.6-Plus 系列
-    *   Qwen3.5-Plus 系列
-*   千问 Flash 系列：
-    *   Qwen3.8-Flash 系列
-    *   Qwen3.7-Flash 系列
-    *   Qwen3.6-Flash 系列
-    *   Qwen3.5-Flash 系列
-*   千问开源系列：
-    *   Qwen3.6 开源系列（注：不支持 qwen3.6-27b 模型）
-    *   Qwen3.5 开源系列
-
-注意：目前 MCP 功能仅支持通过 Responses API 进行调用。
-
-[Token 用量] 输入: 20784, 输出: 867, 合计: 21651
+[Token 用量] 输入: 6122, 输出: 115, 合计: 6237
 ```
 
 <a id="参数说明"></a>
@@ -510,12 +477,12 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 
 `mcp` 工具支持以下参数：
 
-<table><tbody><tr><td><table><thead><tr><th><p><strong>参数</strong></p></th><th><p><strong>必填</strong></p></th><th><p><strong>说明</strong></p></th></tr></thead><tbody><tr><td><p><code>type</code></p></td><td><p>是</p></td><td><p>固定为 <code>&quot;mcp&quot;</code>。</p></td></tr><tr><td><p><code>server_protocol</code></p></td><td><p>是</p></td><td><p>与 MCP 服务的通信协议，当前仅支持 <code>&quot;sse&quot;</code>。</p></td></tr><tr><td><p><code>server_label</code></p></td><td><p>是</p></td><td><p>MCP 服务的标签名称，用于标识该服务。</p></td></tr><tr><td><p><code>server_description</code></p></td><td><p>否</p></td><td><p>MCP 服务的功能描述，供模型理解该服务的能力与适用场景。建议填写以提升模型调用准确性。</p></td></tr><tr><td><p><code>server_url</code></p></td><td><p>是</p></td><td><p>MCP 服务的端点 URL。</p></td></tr><tr><td><p><code>headers</code></p></td><td><p>否</p></td><td><p>连接 MCP 服务时携带的请求头，例如 <code>Authorization</code> 等认证信息。</p></td></tr></tbody></table></td><td><p>示例：</p><a id="code-block-4"></a><pre class="language-json"><code>{
+<table><tbody><tr><td><table><thead><tr><th><p><strong>参数</strong></p></th><th><p><strong>必填</strong></p></th><th><p><strong>说明</strong></p></th></tr></thead><tbody><tr><td><p><code>type</code></p></td><td><p>是</p></td><td><p>固定为 <code>&quot;mcp&quot;</code>。</p></td></tr><tr><td><p><code>server_protocol</code></p></td><td><p>是</p></td><td><p>与 MCP 服务的通信协议。Streamable HTTP 使用 <code>&quot;streamableHttp&quot;</code>，SSE 使用 <code>&quot;sse&quot;</code>。</p></td></tr><tr><td><p><code>server_label</code></p></td><td><p>是</p></td><td><p>MCP 服务的标签名称，用于标识该服务。</p></td></tr><tr><td><p><code>server_description</code></p></td><td><p>否</p></td><td><p>MCP 服务的功能描述，供模型理解该服务的能力与适用场景。建议填写以提升模型调用准确性。</p></td></tr><tr><td><p><code>server_url</code></p></td><td><p>是</p></td><td><p>MCP 服务的端点 URL。</p></td></tr><tr><td><p><code>headers</code></p></td><td><p>否</p></td><td><p>连接 MCP 服务时携带的请求头，例如 <code>Authorization</code> 等认证信息。</p></td></tr></tbody></table></td><td><p>示例：</p><a id="code-block-4"></a><pre class="language-json"><code>{
     &quot;type&quot;: &quot;mcp&quot;,
-    &quot;server_protocol&quot;: &quot;sse&quot;,
-    &quot;server_label&quot;: &quot;WebParser&quot;,
-    &quot;server_description&quot;: &quot;网页解析（WebParser）MCP 服务，一个专用于网页内容解析的工具包。&quot;,
-    &quot;server_url&quot;: &quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebParser/sse&quot;,
+    &quot;server_protocol&quot;: &quot;streamableHttp&quot;,
+    &quot;server_label&quot;: &quot;WebFetch&quot;,
+    &quot;server_description&quot;: &quot;网页解析（WebFetch）MCP 服务，用于获取指定 URL 的网页内容。&quot;,
+    &quot;server_url&quot;: &quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/mcps/WebFetch/mcp&quot;,
     &quot;headers&quot;: {
         &quot;Authorization&quot;: &quot;Bearer YOUR_DASHSCOPE_API_KEY&quot;
     }

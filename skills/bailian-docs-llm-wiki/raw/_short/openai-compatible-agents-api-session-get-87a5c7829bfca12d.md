@@ -71,6 +71,14 @@ print(session.id, session.status)
 
 Session ID，继续对话时复用
 
+`prompt_cache_options`object
+
+提示词缓存配置；未设置时省略
+
+`ttl`string
+
+缓存时长，`5m` 或 `1h`
+
 `object`string
 
 Session 对象类型，固定为 `agent.session`
@@ -246,18 +254,6 @@ Token 用量。
 `total_tokens`integer
 
 总 Token 数
-
-`spend_control`object
-
-费用控制，仅历史记录带值时返回；创建和更新接口不接受写入。
-
-`limit`integer
-
-额度上限，单位为美分
-
-`consumed`integer / null
-
-已消耗额度，单位为美分
 
 <a id="响应示例"></a>
 

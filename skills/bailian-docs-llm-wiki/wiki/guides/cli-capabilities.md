@@ -1,97 +1,56 @@
 # cli capabilities
 
-阿里云百炼 CLI（`bl`）把模型调用、训练部署、Agent 基础设施和平台运维能力收敛为一套终端命令，覆盖文本/图像/视频/语音/视觉/批量推理等全部模态。本文按能力域整理命令入口、关键参数与使用约束，便于开发者快速定位所需子命令；任意命令追加 `--help` 可查看完整参数说明。
+阿里云百炼 CLI（`bl`）将模型调用、训练部署、Agent 基础设施与平台管理四大类能力收敛为终端命令，覆盖从文本对话到视频生成、从数据集上传到 Agent 编排的完整链路。本页汇总各能力的命令入口、关键参数与使用约束，便于开发者快速定位所需命令；任意命令追加 `--help` 可查看完整参数说明。
 
 ## 能力总览
 
-CLI 能力分为四大域，详见 [能力参考](../../raw/cli/capabilities.md)：
+CLI 能力按四个域组织，详见 [能力参考](../../raw/cli/capabilities.md)：
 
-| 能力域 | 主要命令前缀 | 说明 |
+| 能力域 | 子能力 | 命令前缀 |
 | --- | --- | --- |
-| 模型调用 | `bl text` / `bl omni` / `bl image` / `bl video` / `bl speech` / `bl vision` / `bl batch` / `bl decision` | 直接调用模型 API |
-| 模型训练与部署 | `bl dataset` / `bl finetune` / `bl deploy` / `bl cmodel` | 数据集、微调、部署、自定义模型导入 |
-| Agent 基础设施 | `bl managed-agent` / `bl flow-agent` / `bl knowledge` / `bl memory` / `bl search` / `bl mcp` / `bl connector` / `bl sandbox` / `bl agents security` / `bl parsex` | Agent 全生命周期与上下文服务 |
-| 平台管理与工具 | `bl usage` / `bl monitor` / `bl log` / `bl alert` / `bl auth` / `bl config` | 用量、可观测、鉴权与通用工具 |
+| 模型调用 | 文本/全模态、图像、视频、语音、视觉理解、批量推理、决策模型 | `bl text` / `bl image` / `bl video` / `bl speech` / `bl vision` / `bl batch` / `bl decision` |
+| 模型训练与部署 | 数据集、微调、部署、模型导入、评测 | `bl dataset` / `bl finetune` / `bl deploy` / `bl cmodel` / `bl eval` |
+| Agent 基础设施 | Managed Agent、Flow Agent、Knowledge、Memory、联网搜索、MCP & Skill、Connector、Sandbox、Security、ParseX | `bl managed-agent` / `bl flow-agent` / `bl knowledge` / `bl memory` / `bl search` / `bl mcp` / `bl connector` / `bl sandbox` / `bl agents security` / `bl parsex` |
+| 平台管理与工具 | 用量配额、监控日志告警、鉴权配置 | `bl usage` / `bl monitor` / `bl log` / `bl alert` / `bl auth` / `bl config` |
 
 ## 模型调用
 
-### 文本对话与全模态
+### 支持的模型与默认值
 
-`bl text chat` 走 OpenAI 兼容的 Chat Completions / Responses API，是最高频入口。完整参数见 [文本对话与全模态](../../raw/cli/capabilities/model-invocation/text-chat.md)。
+| 能力 | 命令 | 默认模型 | 说明 |
+| --- | --- | --- | --- |
+| 文本对话 | `bl text chat` | qwen3.8-max | OpenAI 兼容 Chat / Responses API |
+| 图像生成 | `bl image generate` | qwen-image-3.0 | 支持 Qwen-Image / wan2.x |
+| 图像编辑 | `bl image edit` | qwen-image-3.0 | 支持多图融合、wanx*-imageedit 功能 |
+| 视频生成 | `bl video generate` | wan3.0-video | 文生视频、图生视频、首尾帧、文件生视频 |
+| 参考生视频 | `bl video ref` | — | 多主体、多镜头、语音 |
+| 语音合成 | `bl speech synthesize` | qwen-audio-3.1-tts-flash | CosyVoice 音色需显式指定 cosyvoice-v3-flash |
+| 语音识别 | `bl speech recognize` | — | FunAudio-ASR / Qwen-ASR Flash，单次最多 100 个音频 |
+| 视觉理解 | `bl vision describe` | qwen3-vl-plus（OCR 任务 qwen-vl-ocr） | 图像、文档、长视频解析 |
+| 决策模型 | `bl decision` | decision-model-preview | 返回 choice / noul / score 及概率 |
 
-```bash
-bl text chat --message "通义千问是什么？"
-bl text chat --batch --model qwen-plus --message "你好" --timeout 3600
-```
+> **注意**：各能力页核实的 CLI 版本不一致——[文本对话与全模态](../../raw/cli/capabilities/model-invocation/text-chat.md) 以 bl 2.8.4 为基准，[视觉理解](../../raw/cli/capabilities/model-invocation/vision.md) 以 bl 2.18.0 为基准，而 [批量推理](../../raw/cli/capabilities/model-invocation/batch.md)、[图像生成与编辑](../../raw/cli/capabilities/model-invocation/image.md) 仍以 bl 2.8.0 为基准。低版本文档中的参数可能已被后续版本扩展，请以本机 `bl <command> --help` 输出为准。
 
-关键参数：
+### 关键参数
 
-- `--api <chat|responses>`：默认 `chat`。
-- `--model`：默认 `qwen3.8-max`。
-- `--message` / `--messages-file`：消息文本或 JSON 文件（`-` 读 stdin），支持 `role:` 前缀。
+**文本对话**（`bl text chat --message <text>`）：
+
+- `--api <chat|responses>`：选择 API，默认 chat。
+- `--system` / `--messages-file`：系统提示词与 JSON 消息数组（`-` 表示 stdin）。
 - `--max-tokens`（默认 4096）、`--temperature`（(0.0, 2.0]）、`--top-p`。
-- `--enable-thinking [true|false]` + `--thinking-budget`（默认 4096）：思考模式。
-- `--enable-search`：仅 Chat Completions 生效；Responses API 改用 `--tool '{"type":"web_search"}'`。
-- `--stream`：TTY 中默认开启。
-- `--prime` + `--workspace-id`：工作空间专属 Endpoint，必须显式指定模型且仅支持 Chat Completions。
+- `--enable-thinking` / `--thinking-budget`：思考模式与思考 Token 上限（默认 4096）。
+- `--enable-search`：仅 Chat Completions API 生效；qwen3.8-max 默认开启。
+- `--builtin-tool`：Responses 内置工具（web_search、code_interpreter 等）；Chat 仅映射 web_search / code_interpreter。
+- `--batch`：同步 Batch Chat，强制非流式，超时 60–3600 秒（默认 300），不能与 `--prime`、`--api responses`、`--stream` 同用。
+- `--prime` / `--workspace-id`：工作空间专属 Endpoint，必须显式指定模型，当前仅支持 Chat Completions。
 
-> **注意**：`--batch` 是**单次同步 Batch Chat 请求**（强制非流式，超时 60–3600 秒，默认 300），不能与 `--prime`、`--api responses`、`--stream` 同用；它与 `bl batch create/get/download` 的**异步文件批量推理**是两套机制，不要混用。
+**AIGC 通用参数**（图像/视频/语音）：`--seed`（复现）、`--negative-prompt`、`--watermark`（默认 true）、`--async`（直接返回任务 ID）、`--concurrent`（并行请求数）、`--poll-interval`（轮询间隔）。
 
-### 图像生成与编辑
-
-`bl image generate` / `bl image edit`，默认模型 `qwen-image-3.0`，也支持 wan2.x / Wan 2.7。参数明细见 [图像生成与编辑](../../raw/cli/capabilities/model-invocation/image.md)。
-
-```bash
-bl image generate --prompt "一只穿着宇航服的猫站在火星上" --size 16:9 --n 2 --out-dir ./out
-bl image edit --image photo.jpg --prompt "改成夜景"
-```
-
-- `--size` 接受比例（`3:4`、`16:9`、`1:1`）或像素（`2048*2048`）。
-- `--n` 最多 6；`--seed` 复现结果；`--negative-prompt` 排除内容。
-- `--async` 立即返回任务 ID；`--concurrent` 并行请求数；`--poll-interval` 默认 3 秒。
-- `--watermark` 不传时取 Profile 配置或 CLI 默认值 `true`。
-- `bl image edit --function` 用于 `wanx*-imageedit`（如 `stylization_all`、`description_edit`）。
-
-### 视频生成与编辑
-
-`bl video generate`（文生/图生/首尾帧/文件生视频）、`bl video ref`（参考生视频，多主体多镜头），另有 `bl video retalk`、`bl video style`。见 [视频生成与编辑](../../raw/cli/capabilities/model-invocation/video.md)。
-
-```bash
-bl video generate --prompt "一个人正在读书，固定镜头" --resolution 1080P --duration 5
-```
-
-- 默认模型 `wan3.0-video`；`--resolution` 为 `720P`/`1080P`（默认 1080P），`--duration` 默认 5 秒。
-- `--image` + `--last-frame` 启用 kf2v 首尾帧模式；`--file` 仅 `wan3.0-video` 支持，且与 `--image`/`--last-frame` 互斥。
-- `--poll-interval` 默认 5 秒（图像为 3 秒）。
-
-### 语音合成与识别
-
-`bl speech synthesize`（TTS）、`bl speech recognize`（ASR）及热词词汇表管理，见 [语音合成与识别](../../raw/cli/capabilities/model-invocation/speech.md)。
-
-```bash
-bl speech synthesize --list-voices --model qwen-audio-3.0-tts-plus
-bl speech synthesize --text "你好" --voice <voice> --format mp3 --out hello.mp3
-bl speech recognize --url audio.wav
-```
-
-- TTS 默认模型取 Profile 配置，否则 `qwen-audio-3.1-tts-flash`；使用 CosyVoice 音色须显式指定 `cosyvoice-v3-flash`，v3.5-flash 需提供复刻/设计音色 ID。
-- `--format`：mp3/pcm/wav/opus（默认 mp3，流式默认 pcm）；`--volume` 0–100（默认 50）、`--rate`/`--pitch` 0.5–2.0（默认 1.0）、`--seed` 0–65535。
-- `--stream` 输出裸 PCM 到 stdout，可管道给播放器；若同时要求 JSON 输出，必须用 `--out` 落盘，避免音频与 JSON 混流。
-- ASR 默认 `fun-asr`，`--url` 可重复，最多 100 个文件。
-
-> **注意**：语音页原有命令以 bl 2.8.0 核实，但默认 TTS 模型与音色约束已按 bl 2.12.0 更新；旧版脚本中硬编码的默认 TTS 模型可能失效，建议显式传 `--model`。
-
-### 视觉理解
-
-`bl vision describe` 使用 Qwen-VL 解析图片、文档与长视频，默认模型 `qwen3-vl-plus`，`--video` 支持 mp4/mov/avi/mkv/webm。见 [视觉理解](../../raw/cli/capabilities/model-invocation/vision.md)。
-
-```bash
-bl vision describe --image photo.jpg --prompt "图里有什么？"
-```
+**自动路由**：`--model auto` 通过百炼自研 MCP 路由 AIGC 模型，只接受 MCP 工具支持的参数；不兼容参数（如 `--seed`、`--watermark`、`--async`）直接报用法错误，不回退 REST。
 
 ### 批量推理
 
-`bl batch` 负责 CSV→JSONL 转换与异步任务全生命周期，见 [批量推理](../../raw/cli/capabilities/model-invocation/batch.md)。
+异步文件批量任务与同步 `bl text chat --batch` 是两条独立路径，典型流程：
 
 ```bash
 bl batch convert --file input.csv --model qwen-plus --output-file input.jsonl
@@ -100,157 +59,150 @@ bl batch get --batch-id <batch-id> --follow
 bl batch download --batch-id <batch-id> --csv
 ```
 
-- `convert` 本地执行、无需鉴权；`create/get/cancel/download` 需要 API Key。
-- `--id-column`（默认 `custom_id`）、`--input-column`（默认 `content`）、`--body-file` 共用请求体参数。
-- `--endpoint` 支持 `/v1/chat/completions`、`/v1/embeddings`、`/v1/chat/ds-test`。
-- `--completion-window` 24–336 小时（默认 24h）；`--input-file-id` 支持文件 ID、OSS HTTPS URL 或 `oss:region:bucket/path`。
-- 仅支持文本与 Embedding 字段映射，多模态/多轮请直接写 JSONL；ID 一律按字符串处理，电子表格导入时把 ID 列设为文本以免丢前导零。
+- `convert` 本地执行、无需鉴权，仅支持文本与 Embedding 字段映射；多模态或多轮输入需手写 JSONL。
+- `create` 支持本地 JSONL 或 `--input-file-id`（文件 ID / OSS URL），完成窗口 24h–7d。
+- CSV 的 ID 列始终按字符串处理，电子表格导入时设为文本格式避免丢失前导零。
+
+### 视觉理解与 OCR
+
+`bl vision describe` 不带 `--ocr-task` 时调用 Qwen-VL 返回自然语言描述；传入后切换到 DashScope 原生 OCR 接口，支持七种任务：advanced_recognition、key_information_extraction、table_parsing、document_parsing、formula_recognition、text_recognition、multi_lan。图片最短边必须 >10px；视频仅支持 mp4/mov/avi/mkv/webm。
 
 ### 决策模型
 
-`bl decision` 返回类型化判定（`choice` / `noul` / `score`）及概率，适合工单分类、意图判断、风险分级。见 [决策模型](../../raw/cli/capabilities/model-invocation/decision.md)。
-
-```bash
-bl decision --workspace-id ws_xxx \
-  --state "用户要求退款，是否属于退款诉求？" \
-  --questions '{"refund":{"type":"noul","instructions":"是否在要求退款？"}}' --output json
-```
-
-- 默认模型 `decision-model-preview`；使用 Workspace 专用 Endpoint，`--workspace-id` 必需。
-- 地域仅 `cn-beijing`（默认）与 `ap-southeast-1`，API Key 须与地域匹配。
-- `--state` 始终按字符串发送，对象/数组用 `--state-file` 或 `--request-file`；后者会自动移除 `label`、`target`，可直接复用训练样本。
-- 单次请求建议不超过 16 个问题。
+需要 Workspace 专用 Endpoint（`--workspace-id` 或 `BAILIAN_WORKSPACE_ID`），支持 cn-beijing（默认）与 ap-southeast-1，API Key 须与地域匹配。问题类型含 choice / noul / score；单次请求建议不超过 16 个问题。`--request-file` 会自动移除 `label` 和 `target`，可直接复用训练样本。
 
 ## 模型训练与部署
 
-### 数据集管理
+### 数据集
 
-`bl dataset upload` / `validate`，支持七种 Schema：`chatml`(SFT)、`dpo`、`cpt`、`decision`、`tts`、`image`、`video`，未指定时逐条自动识别。见 [数据集管理](../../raw/cli/capabilities/training-deployment/dataset.md)。
+`bl dataset upload` / `validate` 支持七种 Schema：chatml（SFT）、dpo、cpt、decision、tts、image、video，未指定 `--schema` 时逐条自动识别。容量上限：文本/CPT/decision/TTS 为 300MB，图像/视频 ZIP 为 1GB。上传走 OpenAI 兼容 `/compatible-mode/v1/files` Endpoint 以保留 purpose 标签。`validate` 纯本地执行，无需鉴权。
 
-```bash
-bl dataset validate --file train.jsonl --full-validate
-bl dataset upload --file train.jsonl --purpose fine-tune
-```
+### 微调
 
-- 容量上限：文本/CPT/decision/TTS 300MB，图像/视频 ZIP 1GB（ZIP 内需含 `data.jsonl` 清单）。
-- `--no-validate` 跳过预检（不推荐），`--full-validate` 逐行 `JSON.parse`。
-- 上传走 OpenAI 兼容 `/compatible-mode/v1/files`，以保留 `purpose` 标签；DashScope 原生 `/api/v1/files` 会丢弃该标签。
+按模态选择创建命令（详见 [模型微调](../../raw/cli/capabilities/training-deployment/finetune.md)）：
 
-### 模型微调
+| 模态 | 命令 | 训练方式 |
+| --- | --- | --- |
+| 文本 | `bl finetune text create` | sft、sft-lora、dpo、dpo-lora、cpt |
+| 音频 | `bl finetune audio create` | 音频模型微调 |
+| 图像 | `bl finetune image create` | 图像生成微调 |
+| 视频 | `bl finetune video create` | 视频生成微调 |
 
-按模态选择创建命令：`bl finetune text|audio|image|video create`。文本支持 `sft`、`sft-lora`、`dpo`、`dpo-lora`、`cpt`。见 [模型微调](../../raw/cli/capabilities/training-deployment/finetune.md)。
+关键参数：`--base-model`（基础模型，非输出名）、`--datasets`（file-id / 本地路径 / `oss://` 挂载，逗号分隔）、LoRA 超参（`--lora-rank` / `--lora-alpha` / `--lora-dropout`）、Checkpoint 策略（`--save-strategy` / `--save-steps` / `--save-total-limit`）。本地路径先校验再上传；OSS 挂载由服务端原地读取，不做本地校验。
 
-- `--base-model` 传基础模型（如 `qwen3-8b`），不是输出模型名。
-- `--datasets` / `--validations` 接受 file-id、本地 `.jsonl`（先校验再上传）或 `oss://<bucket>/<key>`（服务端原地读取，不校验不上传），逗号分隔；`--oss-region` 默认 `cn-beijing`。
-- LoRA 超参：`--lora-rank`、`--lora-alpha`、`--lora-dropout`；Checkpoint：`--save-strategy`、`--save-steps`、`--save-total-limit`。
-- 数据增强：`--augmentation-types` 需配合 `--augmentation-ratio`（0.0–2.0，按位置对应），仅 `sft`/`sft-lora` 生效，编码来自 `bl finetune preset-datasets` 并按小写下发。
+> **注意**：[模型微调与部署](../../raw/cli/capabilities/training-deployment/finetune-deploy.md) 是已拆分的旧入口页，实际内容分别位于「模型微调」与「模型部署」两页，引用时请使用新页面。
 
-### 模型部署
+### 部署
 
-`bl deploy text|audio|image create`，以及部署管理、限流、扩缩容、吞吐预留与模型路由。见 [模型部署](../../raw/cli/capabilities/training-deployment/deploy.md)。
+`bl deploy text/audio/image create` 按模态创建部署。计费方案 `--plan`：
 
-```bash
-bl deploy text create --model-name my-qwen-sft --display-name my-sft-test
-```
+- **lora**（文本/图像默认）：按 Token 计费。
+- **ptu**：吞吐预留，`--charge-type`、`--input-tpm`、`--output-tpm` 必填，容量单位 kTPM（1 kTPM = 1000 Tokens/分钟）；预付费支持 Day / Hour（8 小时闲时窗口）周期与自动续费。
+- **mu**（音频默认）：按模型单元计费，仅支持 POST_PAY。
 
-- `--plan`：`lora`（按 Token，文本/图像默认）、`ptu`（吞吐预留）、`mu`（按模型单元，音频默认）。
-- `plan=ptu` 必填 `--charge-type`（`pre_paid`/`post_paid`）、`--input-tpm`、`--output-tpm`（单位 kTPM = 1000 Token/分钟）；预付费还需 `--duration` 与显式自动续费设置。
-- `--service-tier`：`ptu_fast`（默认）或 `ptu_default`（标速，仅预付费）；`--pricing-cycle` 区分大小写（`Day`/`Hour`，Hour 固定 8 小时闲时窗口）。
-- `plan=mu` 使用 `--deploy-spec`、`--capacity`、`--billing-method`（仅 `POST_PAY`）。
-- `--wait` / `--interval`（1–3600，默认 2 秒）/ `--poll-timeout`（默认 600 秒）控制等待。
-
-> **注意**：创建部署会购买或开通资源并产生费用，属高风险操作，需 `--yes` 确认。
+创建部署会购买资源、产生费用；高危操作需 `--yes` 确认。
 
 ### 模型导入
 
-`bl cmodel base-models / import / watch / get / list`，从 OSS 导入自定义模型。见 [模型导入](../../raw/cli/capabilities/training-deployment/cmodel.md)。
+`bl cmodel import` 从 OSS 导入自定义模型（LoRA / full 权重）。约束：
 
-```bash
-bl cmodel import --base-model qwen3-32b --weight-type lora \
-  --bucket my-model-bucket --object-key models/qwen3-32b-lora/
-```
+- 仅北京地域开放，固定调用公共 DashScope Endpoint，不使用 Profile Base URL。
+- Bucket 需带 `bailian-datahub-access=read` 标签，不支持归档类存储与 SSE-KMS；`--object-key` 必须以 `/` 结尾且非根目录。
+- 当前产品版本支持 LoRA；提交 `full` 可能被服务端拒绝（CLI 不隐藏该值）。
+- 删除已导入模型未加 `--yes` 时阻断执行（退出码 7）。
 
-- 仅在**北京地域**开放，固定调用北京公共 DashScope Endpoint，不使用 Profile 的 Base URL。
-- Bucket 需带 `bailian-datahub-access=read` 标签，不支持归档/冷归档/深度冷归档与 SSE-KMS；`--object-key` 必须以 `/` 结尾且非根目录。
-- API 契约保留 `lora` 与 `full`，但当前产品版本仅支持 LoRA，提交 `full` 可能被服务端拒绝。
-- 删除已导入模型为高危操作，缺 `--yes` 时阻断执行（退出码 7）。
+### 评测
+
+`bl eval` 覆盖基准目录（benchmark list/get）、基线评测（baseline create）、自定义任务、维度、报告与排行榜，需要 Console 鉴权。基线场景仅支持 text-generation 与 vision-understanding；运行基准会产生推理 Token 费用，可用 `--sample-percent` 采样降本。
 
 ## Agent 基础设施
 
-完整子域列表见 [Agent 基础设施](../../raw/cli/capabilities/agent-infrastructure.md)。
-
 ### Managed Agent 与 Flow Agent
 
-- `bl managed-agent`：以基础设施即代码方式管理 Agent。`init` 生成 `agents.yaml` → `validate` 离线校验 → `plan` 预览变更 → `apply` 应用；另可直接操作 AgentStudio 的 Agents、Environments、Skills、Vaults、Deployments、Sessions、Files、Memory Stores、Webhooks。见 [Managed Agent](../../raw/cli/capabilities/agent-infrastructure/managed-agent.md)。
-- `bl flow-agent`：智能体应用与工作流的调用与 CRUD。`call` 需 API Key，`list`/`get` 等管理命令需 Console 鉴权。见 [Flow Agent](../../raw/cli/capabilities/agent-infrastructure/flow-agent.md)。
+- **Managed Agent**（[Managed Agent](../../raw/cli/capabilities/agent-infrastructure/managed-agent.md)）：以基础设施即代码方式管理 Agent。`init` 生成 agents.yaml → `validate` 离线校验 → `apply` 部署；另提供项目构建、会话/状态管理及 AgentStudio 全部资源（Agents、Environments、Skills、Vaults、Deployments、Sessions、Files、Memory Stores、Webhooks）的直接操作。
+- **Flow Agent**：`bl flow-agent call --app-id <id> --prompt <text>` 调用智能体或工作流应用（API Key 鉴权），支持 `--session-id` 多轮、`--pipeline-ids` 知识库、`--memory-id` 长期记忆、`--biz-params` 工作流变量；list/get/create 等管理命令需 Console 鉴权。
+
+### Knowledge 与 Memory
+
+- `bl knowledge search/chat` 通过 `--agent-id` 调用已发布的检索/问答服务，检索策略由服务端配置决定；`--agent-version beta` 可调试草稿配置。
+- `bl memory add/search` 写入与检索长期记忆，另有节点管理、画像模板与技能记忆导出。所有命令必须提供 Workspace ID 且 API Key 属于同一业务空间。账号级限流：add 120 QPM、search 300 QPM、合计 3000 QPM；收到 429 时退避重试，间隔至少 1 秒。
+
+> **注意**：Memory 命令在 CLI 2.5.0 有不兼容变更，从早期版本升级前请先查阅更新日志。
+
+### 联网搜索、MCP 与 Connector
+
+- `bl search web` 默认 model 模式（模型 enable_search 作答，返回单文本块）；`--mode mcp` 调用 WebSearch MCP 服务返回 pages 列表，`--count` / `--list-tools` 仅 MCP 模式可用。Token Plan 订阅 Key 无法授权 MCP 模式。
+- `bl mcp list/get/tools/call` 编排 MCP 服务；`call --target <server.tool>` 以点号连接 Server Code 与工具名，`--arg` 值优先按 JSON 解析。`--url` 可覆盖非百炼 Endpoint，先尝试 Streamable HTTP 再回退 SSE。
+- `bl connector tools → schema → call` 三步调用已授权连接器：先按意图发现工具与实例，再查入参定义，最后传 JSON 执行。App 连接与账号授权须在控制台完成。
+
+### Sandbox、Security 与 ParseX
+
+- **Sandbox**：实例与模版生命周期管理，仅支持 cn-beijing，首次使用需完成 SLR 授权；连接凭据默认脱敏，`--show-credentials` 获取原值。
+- **Security**：`bl agents security overview/alerts` 查询防护统计与告警，固定统计最近 24 小时，地域固定 cn-beijing。
+- **ParseX**：`bl parsex parse submit` 提交文档/音视频解析，`extract submit` 按 JSON Schema 抽取字段。提交立即返回 `data.biz_id`，用 `result --follow` 等待结果。
+
+## 平台管理与工具
+
+### 鉴权与配置
+
+凭证解析优先级：`--api-key` > `DASHSCOPE_API_KEY` 环境变量 > `bl auth login` 保存的当前 Profile。登录方式（详见 [配置与工具](../../raw/cli/capabilities/platform-management/config.md)）：
 
 ```bash
-bl managed-agent init --agent-name assistant && bl managed-agent validate
-bl flow-agent call --app-id abc123 --prompt "你好" --session-id s1 --has-thoughts
+bl auth login --api-key <key>     # 模型 API Key
+bl auth login --console           # 控制台浏览器登录
+bl auth login --oauth             # 阿里云 OAuth（需 CLI ≥ 2.16.0）
 ```
 
-`flow-agent call` 常用参数：`--pipeline-ids`（知识库）、`--memory-id`（长期记忆）、`--biz-params`（工作流变量 JSON）、`--file-id`、`--image`。`get` 支持 `--scope draft|publish` 与 `--agent-version`。
+OAuth 使用授权码 + PKCE 换取 STS，同时用于控制台与 OpenAPI；无浏览器环境用 `--no-browser` 粘回回调 URL。OAuth 不会创建模型 API Key，模型调用仍需单独配置；凭据明文保存在配置目录 `oauth/` 下，注意保管。
 
-> **注意**：`bl managed-agent skill-list` 与 `skill list`、`session events` 与 `session event list` 等价，别名仅为兼容旧脚本，新代码请用规范形式。
+Workspace ID 解析优先级（多数 Agent 类命令通用）：`--workspace-id` > `BAILIAN_WORKSPACE_ID` > 配置项 `workspace_id`。Base URL 优先级：`--base-url` > `DASHSCOPE_BASE_URL` > Profile base_url。
 
-### Knowledge（原 RAG）
+### 用量、监控与告警
 
-`bl knowledge search` / `chat` 通过 `--agent-id` 调用已发布的检索/问答服务，检索策略由服务端配置决定；另含知识库、文档、分片、分类与数据合集管理。见 [Knowledge（原RAG）](../../raw/cli/capabilities/agent-infrastructure/rag.md)。
+- `bl usage free/stats/summary/token-plan`：免费额度、用量统计与 Token Plan 配额；`usage freetier` 管理免费额度耗尽自动停止（默认启用）。
+- `bl monitor/log/alert`：调用监控、日志与告警规则，需先 `bl auth login --console` 并开通对应投递服务。monitor 与 alert history 默认查最近 7 天，log 默认最近 1 小时；业务结果默认 JSON 输出，即使 Profile 配置为 text。
 
-```bash
-bl knowledge search --query "什么是 RAG？" --agent-id aid-xxx --workspace-id ws-xxx
-```
+## 通用约定与限制
 
-- `--query` 与 `--image` 至少提供一个，支持纯图片检索。
-- `--agent-version beta` 调用未发布草稿，便于上线前调试。
-- `--kb-search-configs-file` 传入按知识库指定的在线 `search_filters`。
-- 删除类操作缺 `--yes` 时阻断（退出码 7），预览用 `--dry-run`。
-
-### Memory
-
-`bl memory add / search / list / update / delete`、`node show`、`profile *`、`skill export`。所有命令必须提供 Workspace ID，且 API Key 属于同一业务空间。见 [Memory](../../raw/cli/capabilities/agent-infrastructure/memory.md)。
-
-```bash
-export DASHSCOPE_API_KEY='<your-api-key>'
-export BAILIAN_WORKSPACE_ID='<your-workspace-id>'
-bl memory add --user-id u1 --messages '[{"role":"user","content":"..."}]'
-```
-
-- `--messages` 最多 50 条，role 支持 user/assistant/tool；同时传 `--content` 时服务端以 `--content` 为准。
-- `add
+1. **本地文件自动上传**：所有接受文件 URL 的参数也接受本地路径，CLI 自动上传到临时存储，有效期 48 小时，无需手动托管。
+2. **高危操作保护**：删除类操作未显式追加 `--yes` 时阻断执行（退出码 7）；预览请求用 `--dry-run`。
+3. **全局参数位置**：全局参数可放在命令路径之前（如 `bl --config token-plan auth status`），命令专属参数须放在命令路径之后。
+4. **地域限制**：模型导入、Sandbox、Security 仅 cn-beijing；决策模型支持 cn-beijing 与 ap-southeast-1。
+5. **Prime 模式**：必须显式指定模型；文本 Prime 当前仅支持 Chat Completions API。
+6. **费用提示**：创建部署、运行评测基准均会产生资源或推理费用，执行前请确认。
 
 ## 来源文档
 
 - [能力参考](../../raw/cli/capabilities.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/capabilities)
 - [模型调用](../../raw/cli/capabilities/model-invocation.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/model-invocation)
 - [文本对话与全模态](../../raw/cli/capabilities/model-invocation/text-chat.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/text-chat)
+- [批量推理](../../raw/cli/capabilities/model-invocation/batch.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/batch)
+- [视频生成与编辑](../../raw/cli/capabilities/model-invocation/video.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/video)
+- [决策模型](../../raw/cli/capabilities/model-invocation/decision.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/decision)
 - [图像生成与编辑](../../raw/cli/capabilities/model-invocation/image.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/image)
 - [语音合成与识别](../../raw/cli/capabilities/model-invocation/speech.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/speech)
-- [视频生成与编辑](../../raw/cli/capabilities/model-invocation/video.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/video)
-- [视觉理解](../../raw/cli/capabilities/model-invocation/vision.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/vision)
-- [批量推理](../../raw/cli/capabilities/model-invocation/batch.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/batch)
 - [模型训练与部署](../../raw/cli/capabilities/training-deployment.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/training-deployment)
-- [决策模型](../../raw/cli/capabilities/model-invocation/decision.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/decision)
+- [视觉理解](../../raw/cli/capabilities/model-invocation/vision.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/vision)
 - [数据集管理](../../raw/cli/capabilities/training-deployment/dataset.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/dataset)
 - [模型微调与部署](../../raw/cli/capabilities/training-deployment/finetune-deploy.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/finetune-deploy)
-- [模型部署](../../raw/cli/capabilities/training-deployment/deploy.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/deploy)
 - [模型微调](../../raw/cli/capabilities/training-deployment/finetune.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/finetune)
+- [模型部署](../../raw/cli/capabilities/training-deployment/deploy.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/deploy)
 - [模型导入](../../raw/cli/capabilities/training-deployment/cmodel.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/cmodel)
 - [Agent 基础设施](../../raw/cli/capabilities/agent-infrastructure.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/agent-infrastructure)
+- [模型评测](../../raw/cli/capabilities/training-deployment/eval.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/eval)
 - [Flow Agent](../../raw/cli/capabilities/agent-infrastructure/flow-agent.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/flow-agent)
 - [Managed Agent](../../raw/cli/capabilities/agent-infrastructure/managed-agent.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/managed-agent)
 - [Knowledge（原RAG）](../../raw/cli/capabilities/agent-infrastructure/rag.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/rag)
-- [联网搜索](../../raw/cli/capabilities/agent-infrastructure/web-search.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/web-search)
 - [Memory](../../raw/cli/capabilities/agent-infrastructure/memory.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/memory)
+- [联网搜索](../../raw/cli/capabilities/agent-infrastructure/web-search.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/web-search)
 - [MCP & Skill](../../raw/cli/capabilities/agent-infrastructure/mcp-skill.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/mcp-skill)
 - [Connector](../../raw/cli/capabilities/agent-infrastructure/connector.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/connector)
 - [Security](../../raw/cli/capabilities/agent-infrastructure/security.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/security)
 - [Sandbox](../../raw/cli/capabilities/agent-infrastructure/sandbox.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/sandbox)
+- [ParseX 文档解析](../../raw/cli/capabilities/agent-infrastructure/parsex.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/parsex)
 - [平台管理与工具](../../raw/cli/capabilities/platform-management.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/platform-management)
 - [用量与配额](../../raw/cli/capabilities/platform-management/usage-quota.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/usage-quota)
-- [ParseX 文档解析](../../raw/cli/capabilities/agent-infrastructure/parsex.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/parsex)
 - [监控、日志与告警](../../raw/cli/capabilities/platform-management/monitor-log-alert.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/monitor-log-alert)
 - [配置与工具](../../raw/cli/capabilities/platform-management/config.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/config)
-
 
 

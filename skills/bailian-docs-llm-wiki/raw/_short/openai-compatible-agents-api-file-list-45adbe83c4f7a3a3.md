@@ -34,11 +34,7 @@ GET`/agents/file`
 
 上一页的 `last_id`；不包含游标项
 
-`before`string可选
-
-上一页的 `first_id`，用于反向翻页，不能与 `after` 同时使用
-
-同时传 `after` 和 `before` 返回 `400`。游标不存在、已删除或不属于当前工作空间时返回 `404`。
+游标不存在、已删除或不属于当前工作空间时返回 `404`。
 
 <a id="请求示例"></a>
 
@@ -106,7 +102,7 @@ print(resp.status_code, resp.json())
 
 `data[]` 中的每个源文件与获取源文件的响应字段一致。
 
-源文件列表项不包含 `request_id`；本次请求标识从响应头 `x-request-id` 获取。
+本次请求标识从响应头 `x-request-id` 获取。
 
 <a id="accordion-data-项"></a>
 
@@ -120,7 +116,7 @@ data 项
 
 源文件对象类型，固定为 `file`
 
-`bytes`integer
+`bytes`integer / null
 
 文件大小，单位字节
 
@@ -171,7 +167,7 @@ data 项
 
 | HTTP 状态码 | 错误类型 / 错误码 | 解决方案 |
 | --- | --- | --- |
-| `400` | `invalid_request_error` / `invalid_request_error` | 按查询参数说明修正 `limit`、`order`、`after`、`before` |
+| `400` | `invalid_request_error` / `invalid_request_error` | 按查询参数说明修正 `limit`、`order`、`after` |
 | `401` | `authentication_error` / `invalid_api_key` | 在请求头携带有效的 `Authorization: Bearer $DASHSCOPE_API_KEY` |
 | `404` | `not_found_error` / `not_found_error` | 使用当前工作空间中有效的源文件游标 |
 | `500` | `server_error` / `server_error` | 稍后重试；持续失败时提交工单并提供 `x-request-id` |

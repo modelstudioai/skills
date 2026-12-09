@@ -53,11 +53,11 @@ Agent 和 Environment 创建一次，可以在多个 Session 里复用。每个 
 
 数据分析 Agent 的产出质量，关键在 system prompt 上。这里不写“怎么做”的流程，而是写**工作纪律**——先验数据再下结论、清洗要保守、结论必须带数字。剩下的让 Agent 自己摸索。
 
-工具用内置工具集，`type` 为 `builtin_toolkit`（一个 Agent 最多挂 1 个内置工具集）。本例开启 6 个核心工具：`bash`、`write`、`read`、`edit`、`glob`、`grep`，足以覆盖全程离线分析；内置工具集还提供 `web_search` 与 `web_fetch` 两个联网工具，本例不需要。`mark_artifacts` 由平台运行时自动注入，用于登记产物文件，无需声明（显式列出也不影响调用）；`download_file` 已下线，不要再配置，取产物走 Files API（见 步骤 6）。
+本例通过 `default_config.enabled: false` + `configs` 只开启 6 个核心工具和 `mark_artifacts`；内置工具集还提供 `web_search`、`web_fetch` 等，本例不需要。`mark_artifacts` 用于登记产物文件；是否启用由 `default_config` / `configs` 控制，详见[创建 Agent API](../application-api-reference/managed-agents-api/agent-api/agent-create.md)。`download_file` 已下线，不要再配置，取产物走 Files API（见 步骤 6）。
 
 > **警告**
 >
-> **最常见的配置错误**：`default_config.enabled: true` 并不会把工具真的发给模型。必须在 `configs[ ]` 里把每个要用的工具**逐个显式列出**并置 `enabled: true`。只写 `default_config.enabled: true` 而不列 `configs`，Agent 拿到的工具列表只有平台自动注入的 `mark_artifacts`，随后任何 `bash` 调用都会回 `TOOL_NOT_FOUND: Tool 'bash' not found. Available tools: ['mark_artifacts']`，回合以“没有工具可用”结束。
+> **最常见的配置误区**：`default_config.enabled: true` 会默认启用该工具包下全部 10 个内置工具，而不是只启用 `configs` 中列出的工具。如果只想启用部分工具，把 `default_config.enabled` 设为 `false`，再在 `configs[ ]` 中逐个启用需要的工具。
 
 模型选 `qwen3.8-max`。Managed Agents 接受的模型 ID 是 `qwen3.8-max` / `qwen3.7-max` / `qwen3.7-plus` / `qwen3.6-plus` / `qwen3.6-flash` 这一代命名；`qwen3-max` 这类 DashScope 旧版常规 ID 会被直接拒绝（`400 AGENT_010 模型不存在`）。具体可用列表以控制台下拉为准。
 
@@ -75,7 +75,7 @@ cat > agent.json <<'EOF'
     {
       "type": "builtin_toolkit",
       "default_config": {
-        "enabled": true,
+        "enabled": false,
         "permission_policy": { "type": "always_allow" }
       },
       "configs": [
@@ -498,7 +498,7 @@ curl -X GET "$AGENTSTUDIO_URL/files?scope_type=session&scope_id=$SESSION_ID&limi
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
-回合结束后，**写到 `/mnt/session/outputs/` 下的文件都会出现在这个列表里、且 `downloadable: true`**——不管有没有被 `mark_artifacts` 登记过。区分线在目录而不是登记动作：上传的输入文件（挂在 `/mnt/session/uploads/`）是 `downloadable: false`，下不回来。`mark_artifacts` 的实际收益是即时拿 `file_id` + 附 description，免得事后翻列表猜哪个文件是哪个。
+会话进入空闲状态时，平台会扫描 `/mnt/session/outputs` 及其子目录。被扫描到的文件会出现在这个列表里、且 `downloadable: true`——不管有没有被 `mark_artifacts` 登记过。**平台单次自动上传（扫描）上限为 200 个文件**；需要一次交付大量文件时，先在工作目录整理并压缩成 ZIP，再写入交付目录。产出物超过 200 个（平台自动上传限制）时，建议开启 `mark_artifacts` 进行手动交付。区分线在目录而不是登记动作：上传的输入文件（挂在 `/mnt/session/uploads/`）是 `downloadable: false`，下不回来。`mark_artifacts` 的实际收益是即时拿 `file_id` + 附 description，免得事后翻列表猜哪个文件是哪个。
 
 下载用 `/content` 子路径（没有 `/download` 这个端点，它会 404）：
 
@@ -595,9 +595,9 @@ curl -X POST "$AGENTSTUDIO_URL/agents/$AGENT_ID/archive" \
 
 -   **Agent / Environment / Session 三层解耦**：Agent 是可版本化的“人设+工具”，Environment 是可复用的“沙箱模板”，Session 是一次自包含运行。前两者建一次、多次复用。
 -   **依赖装在 Environment 里，不要装在回合里**：`config.packages.pip` 声明的包在容器启动时就绪，Agent 不用花 token 和时间跑 `pip install`。
--   **工具要逐个显式开启**：`default_config.enabled: true` 只是工具集总开关，真正决定模型能拿到哪些工具的是 `configs[ ]` 里逐条 `enabled: true`。漏了这一步，Agent 只有 `mark_artifacts` 可用。
+-   **工具按需启用**：`default_config.enabled: true` 会默认启用全部 10 个内置工具；本例把它设为 `false`，只在 `configs[ ]` 中启用 6 个核心工具和 `mark_artifacts`，联网工具本例未启用。
 -   **文件是只读挂载 + 可写工作区**：上传文件挂在 `/mnt/session/uploads/`（只读），Agent 必须先拷到 `/mnt/user` 或 `/tmp` 才能改，产物写 `/mnt/session/outputs/`。`/mnt/user` 与 `/mnt/session/outputs` 在新容器里可能尚不存在，拷贝前先用 `mkdir -p` 创建。
--   **产物从 `/mnt/session/outputs/` 出关**：写进该目录的文件会被平台扫描，回合结束后在 session 作用域的文件列表里可见、可下载。`mark_artifacts` 的价值是**即时**拿到 `file_id` 并附上 description——不用等扫描、不用事后翻列表，一次调用还能登记多个产物。
+-   **产物从 `/mnt/session/outputs/` 出关**：会话进入空闲状态时，平台会扫描该目录及子目录，**平台单次自动上传（扫描）上限为 200 个文件**；被扫描到的文件在 session 作用域的文件列表里可见、可下载。文件较多时先整理并压缩成 ZIP，再写入交付目录。`mark_artifacts` 的价值是**即时**拿到 `file_id` 并附上 description；产出物超过 200 个（平台自动上传限制）时，建议开启 `mark_artifacts` 进行手动交付。
 -   **驱动靠事件、观测靠 SSE**：发 `message` 事件让 Agent 进入 `running`，SSE 流实时回传 assistant 文本与工具调用；用 `session_status` + `stop_reason` 判断何时结束。
 -   **idle 需要消歧**：会话状态 `idle` 在“回合结束（`end_turn`）”和“需要回填工具结果（`requires_action`）”两种情况下都会触发，务必用 `stop_reason.type` 区分，只有 `end_turn` 才退出。
 -   **护栏写在 system prompt 里**：“先体检再下结论”“极端但自洽的数据不要删”这两条决定了本例的成败——它们比任何流程描述都管用。
@@ -655,7 +655,7 @@ curl -X GET "$AGENTSTUDIO_URL/sessions/$SESSION_ID/events?order=desc&limit=1" \
 
 **模型 ID**：`qwen3.8-max` / `qwen3.7-max` / `qwen3.7-plus` / `qwen3.6-plus` / `qwen3.6-flash`（`qwen3-max`、`qwen-plus` 等常规 DashScope ID 会被拒）。
 
-**内置工具**：核心工具 `bash`、`write`、`read`、`edit`、`glob`、`grep`，联网工具 `web_search`、`web_fetch`，**必须在 `configs[ ]` 里逐个 `enabled: true`**。平台额外自动注入 `mark_artifacts`（无需声明）。`download_file` 已下线，勿再配置。
+**内置工具**：核心工具 `bash`、`write`、`read`、`edit`、`glob`、`grep`，联网工具 `web_search`、`web_fetch`；本例通过 `default_config.enabled: false` + `configs` 逐个启用，`mark_artifacts` 也在 `configs` 中启用。`download_file` 已下线，勿再配置。
 
 **文件上传**：最大 10 MB；二进制文件上传后 `status` 由 `checking` 转 `available` 才能挂载。
 
@@ -663,7 +663,7 @@ curl -X GET "$AGENTSTUDIO_URL/sessions/$SESSION_ID/events?order=desc&limit=1" \
 
 -   上传文件挂载点：`/mnt/session` + `mount_path`（`mount_path` 必须以 `/uploads/` 开头，只读）。`mount_path` 决定沙箱里的文件名。
 -   可写临时区：`/mnt/user` 或 `/tmp`。
--   可取回产物区：`/mnt/session/outputs/`，写入即可被扫描下载（无需登记）；`mark_artifacts` 用于即时拿 `file_id` + 附 description。
+-   可取回产物区：`/mnt/session/outputs/`，会话空闲时由平台扫描（**平台单次自动上传上限为 200 个文件**，无需登记）；文件较多时先压缩成 ZIP 再交付。`mark_artifacts` 用于即时拿 `file_id` + 附 description；产出物超过 200 个（平台自动上传限制）时，建议开启用于手动交付。
 
 **易错的接口细节**：
 

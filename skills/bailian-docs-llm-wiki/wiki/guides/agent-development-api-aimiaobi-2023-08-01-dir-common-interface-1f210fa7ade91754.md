@@ -1,35 +1,35 @@
 # agent development api aimiaobi 2023 08 01 dir common interface 1f210fa7ade91754
 
-本页面汇总 AiMiaoBi（妙笔）API `2023-08-01` 版本中「通用接口 - 文件上传下载」目录下的两个接口：`GenerateUploadConfig`（获取上传配置）和 `GenerateFileUrlByKey`（生成临时可访问 URL）。两者配合使用，构成"先取凭证 → 表单上传到 OSS → 用 fileKey 换取访问链接"的完整文件流转链路，供全妙系列业务（素材库、数据集、干预等）复用。
+本页面汇总 AiMiaoBi（全妙）API `2023-08-01` 版本下「通用接口 - 文件上传下载」目录的接口能力，包含 `GenerateUploadConfig`（获取上传配置）与 `GenerateFileUrlByKey`（生成临时访问 URL）两个接口。开发者可通过这两个接口完成文件的上传、存储标识获取以及临时公开链接生成，是调用其他需要 `fileKey` 入参的业务接口的前置步骤。
 
-## 接口清单
+## 接口概览
 
-根据 [通用接口-文件上传下载](../../raw/_short/api-aimiaobi-2023-08-01-dir-common-interface-fil-0f15ad8e5f599077.md)，该目录包含以下接口：
+根据 [通用接口-文件上传下载](../../raw/_short/api-aimiaobi-2023-08-01-dir-common-interface-fil-0f15ad8e5f599077.md)，该目录下包含以下两个接口：
 
 | 接口 | 作用 | RAM Action | 访问级别 |
 | --- | --- | --- | --- |
-| GenerateUploadConfig | 返回 PostUrl、OSS 临时鉴权信息、fileKey | `aimiaobi:GenerateUploadConfig` | create（Write） |
-| GenerateFileUrlByKey | 由 fileKey 生成临时公开访问 URL | `aimiaobi:GenerateFileUrlByKey` | get（Read） |
+| GenerateUploadConfig | 生成 OSS 表单上传所需的地址与临时鉴权凭证 | `aimiaobi:GenerateUploadConfig` | create |
+| GenerateFileUrlByKey | 根据 fileKey 生成临时可访问的公开 URL | `aimiaobi:GenerateFileUrlByKey` | get |
 
-两个接口均不支持资源级授权，RAM 策略中资源需写为 `*`（全部资源），无条件关键字与关联操作。
+两者均不支持资源级授权，RAM 策略中资源类型需写为 `*`（全部资源）。
 
-## 标准调用流程
+## 标准使用流程
 
-1. 调用 `GenerateUploadConfig`，拿到 `PostUrl`、`FormDatas`（key / OSSAccessKeyId / Signature / policy）以及 `FileKey`。
-2. 客户端以 `multipart/form-data` 表单方式向 `PostUrl` 发起 POST，完成真正的文件上传（此步骤必须执行，否则 fileKey 不可用）。
-3. 将 `FileKey` 传入后续需要文件的接口；若需要对外可访问的链接，调用 `GenerateFileUrlByKey` 换取临时 URL。
+完整的文件接入链路分三步（详见 [GenerateUploadConfig](../../raw/_short/api-aimiaobi-2023-08-01-generateuploadconfig-b7fff5389b2cbb66.md)）：
 
-> **注意**：第 2 步是核心步骤，仅调用 `GenerateUploadConfig` 并不会把文件写入 OSS。详见 [GenerateUploadConfig](../../raw/_short/api-aimiaobi-2023-08-01-generateuploadconfig-b7fff5389b2cbb66.md) 中「执行文件上传」一节。
+1. **获取上传配置**：调用 `GenerateUploadConfig`，拿到 `PostUrl`、`FormDatas`（含 `key`、`OSSAccessKeyId`、`Signature`、`policy`）以及 `FileKey`。
+2. **执行表单上传**：客户端使用上一步返回的凭证，向 `PostUrl` 发起 `multipart/form-data` POST 请求，将文件上传至妙笔自有 OSS。**此步骤必须执行**，否则 `FileKey` 不可用。
+3. **后续业务调用**：将 `FileKey` 作为参数传入其他业务接口；如需对外分享或预览，调用 `GenerateFileUrlByKey` 换取临时公开 URL。
 
-## GenerateUploadConfig
+## 关键参数
 
-### 请求参数
+### GenerateUploadConfig 请求参数
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| AgentKey | string | 是 | 业务空间唯一标识，形如 `xxxxx_p_efm` |
-| ParentDir | string | 是 | 父目录，决定文件归属的业务模块 |
-| FileName | string | 否 | 文件名，如 `test.docx` |
+| AgentKey | string | 是 | 业务空间唯一标识 |
+| FileName | string | 否 | 文件名称，如 `test.docx` |
+| ParentDir | string | 是 | 父目录，枚举值见下表 |
 
 `ParentDir` 可选值：
 
@@ -38,90 +38,70 @@
 - `intervenes`：干预
 - `temp`：临时上传目录（周期释放）
 
-> **注意**：原文档中 `ParentDir` 的示例值为 `dataset`，与枚举列表中的 `datasetUpload` 不一致。请以枚举值为准，示例值疑为过时内容。
+> **注意**：原始文档中 `ParentDir` 的示例值为 `dataset`，但枚举列表中并无该值，实际取值应以上述四个枚举为准（例如数据集场景应传 `datasetUpload`）。
 
-### 返回参数
+### GenerateUploadConfig 返回字段
 
-外层为统一的 `PlainResult` 结构：`Code`、`Message`、`HttpStatusCode`、`RequestId`、`Success`，业务数据在 `Data` 中：
+- `Data.PostUrl`：固定的妙笔 OSS 域名 `https://aimiaobi-service-prod.oss-cn-beijing.aliyuncs.com/`
+- `Data.FileKey`：文件唯一标识，格式 `oss://default/<bucket>/aimiaobi/<date>/<timestamp>/<filename>`
+- `Data.FormDatas`：OSS 表单上传凭证对象，包含 `OSSAccessKeyId`、`Signature`、`policy`、`key`、`MaxSize`（示例值 `31457280`，即 30 MiB）
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| Data.FileKey | string | 文件唯一标识，可直接作为 url 传给全妙其他接口 |
-| Data.PostUrl | string | 上传地址，固定为 `https://aimiaobi-service-prod.oss-cn-beijing.aliyuncs.com/` |
-| Data.FormDatas | object | OSS 表单上传凭证：`key`、`OSSAccessKeyId`、`Signature`、`policy`、`MaxSize` |
+### GenerateFileUrlByKey 请求参数
 
-`FormDatas` 示例：
+参见 [GenerateFileUrlByKey - 生成文件URL](../../raw/_short/api-aimiaobi-2023-08-01-generatefileurlbykey-9259e036b36e906e.md)。
 
-```json
-{
-  "OSSAccessKeyId": "xxx",
-  "Signature": "YOUR_SIGNATURE",
-  "MaxSize": 31457280,
-  "key": "aimiaobi/dataset/2_2/xx.txt",
-  "policy": "xxx=="
-}
-```
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| AgentKey | string | 是 | 业务空间唯一标识 |
+| FileKey | string | 否 | 文件 key，格式 `protocol://serverInstance/bucketPath/fileKey` |
+| FileName | string | 否 | 文件名称 |
 
-### 执行上传
+返回体 `Data` 字段为字符串类型的临时公开 URL。
 
-拿到凭证后按 OSS 表单上传协议提交，参考 [OSS-表单上传](https://help.aliyun.com/zh/oss/user-guide/form-upload)。CURL 示例：
+> **注意**：`FileKey` 与 `FileName` 在文档中标注为「否」（非必填），但接口语义上至少需要提供 `FileKey` 才能定位文件，建议调用时始终传入 `FileKey`。该接口曾于 2024-03-04 发生入参变更，历史 SDK 使用者请核对最新参数定义。
+
+## 上传示例
+
+拿到 `PostUrl` 与 `FormDatas` 后，通过表单方式上传（参考 OSS 表单上传规范）：
 
 ```bash
 curl -X POST --location "${PostUrl}" \
     -H "Content-Type: multipart/form-data; boundary=WebKitFormBoundarykFF1FqdGZn2nxzfb" \
     -F "key=${key};type=*/*" \
-    -F "OSSAccessKeyId=YOUR_ACCESS_KEY_ID" \
-    -F "Signature=YOUR_SIGNATURE" \
+    -F "OSSAccessKeyId=${OSSAccessKeyId}" \
+    -F "Signature=${Signature}" \
     -F "policy=${policy};type=*/*" \
-    -F "file=@/path/to/xxx.text;filename=xxx.text;type=text/plain"
+    -F "file=@/path/to/xxx.txt;filename=xxx.txt;type=text/plain"
 ```
 
-生产环境建议使用 SDK 以代码方式构造表单请求，而非拼接 CURL。
+生产环境建议使用代码方式构造表单请求，而非直接拼接 CURL。
 
-## GenerateFileUrlByKey
+## 通用返回结构
 
-用于把内部 `fileKey` 转换为**临时**可公开访问的 URL。参数与返回见 [GenerateFileUrlByKey - 生成文件URL](../../raw/_short/api-aimiaobi-2023-08-01-generatefileurlbykey-9259e036b36e906e.md)。
+两个接口均采用 `PlainResult` 包装：
 
-### 请求参数
-
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| AgentKey | string | 是 | 业务空间唯一标识 |
-| FileKey | string | 否 | 格式 `protocol://serverInstance/bucketPath/fileKey`，如 `oss://default/oss-bucket-name/aimiaobi/2021-07-01/1625126400000/1.docx` |
-| FileName | string | 否 | 文件名称 |
-
-> **注意**：文档将 `FileKey` 与 `FileName` 均标为非必填，但接口功能依赖文件定位信息，实际调用时至少应提供 `FileKey`。该接口于 2024-03-04 发生过入参变更，接入前建议核对最新 OpenAPI 定义。
-
-### 返回参数
-
-`Data` 为 string 类型，直接返回可访问链接（如 `https://www.example.com/a.txt`），其余字段与 `GenerateUploadConfig` 的 `PlainResult` 一致。
-
-```json
-{
-  "Code": "successful",
-  "Data": "https://www.example.com/a.txt",
-  "HttpStatusCode": 200,
-  "Message": "successful",
-  "RequestId": "1813ceee-7fe5-41b4-87e5-982a4d18cca5",
-  "Success": true
-}
-```
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| Code | string | 业务状态码，成功为 `successful` |
+| Data | string / object | 业务数据（URL 字符串或上传配置对象） |
+| HttpStatusCode | integer | HTTP 状态码 |
+| Message | string | 错误说明 |
+| RequestId | string | 请求唯一标识，排查问题时提供 |
+| Success | boolean | 是否成功 |
 
 ## 限制与注意事项
 
-- **上传域名固定**：`PostUrl` 为妙笔自有 OSS（北京 region），不要替换为自建 bucket 地址。
-- **文件大小**：`FormDatas.MaxSize` 示例为 `31457280`（30 MB），实际以接口返回值为准，超限会被 OSS 拒绝。
-- **凭证时效**：`Signature` / `policy` 为临时鉴权，获取后应尽快完成上传，不要缓存复用。
-- **URL 时效**：`GenerateFileUrlByKey` 返回的是临时链接，不适合持久化存储或长期外链分发；需要长期引用请保存 `FileKey`，按需重新换取 URL。
-- **temp 目录**：`ParentDir=temp` 的文件会被周期性释放，不可用于素材库、数据集等需要长期留存的场景。
-- **AgentKey 一致性**：上传与取 URL 应使用同一业务空间的 `AgentKey`，跨空间访问会失败。
-- **错误处理**：优先判断 `Success` 与 `Code`（成功为 `successful`），排查时携带 `RequestId`；完整错误码见[错误中心](https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode)。
-- **调试**：两个接口均可在 OpenAPI Explorer 中直接运行并自动生成 SDK 示例代码，免去手工签名。
+- **上传步骤不可省略**：仅调用 `GenerateUploadConfig` 不会真正上传文件，必须完成第二步表单 POST，`FileKey` 才能在后续接口中生效。
+- **文件大小限制**：`FormDatas.MaxSize` 由服务端下发（示例 30 MiB），实际以上传凭证中的值为准，超限会被 OSS 拒绝。
+- **临时目录生命周期**：`ParentDir=temp` 下的文件会被周期性释放，不适合长期存储；持久化场景请使用 `materialDocument` 或 `datasetUpload`。
+- **URL 时效性**：`GenerateFileUrlByKey` 返回的是**临时**公开 URL，不应作为永久链接缓存或分发。
+- **调试入口**：可在 OpenAPI Explorer 直接调试并生成 SDK 代码，避免手工计算签名。
+- **错误码**：统一查阅 AiMiaoBi 2023-08-01 错误中心。
 
 ## 来源文档
 
-- [GenerateUploadConfig](../../raw/_short/api-aimiaobi-2023-08-01-generateuploadconfig-b7fff5389b2cbb66.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-generateuploadconfig)
 - [通用接口-文件上传下载](../../raw/_short/api-aimiaobi-2023-08-01-dir-common-interface-fil-0f15ad8e5f599077.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-common-interface-file-upload-and-download)
 - [GenerateFileUrlByKey - 生成文件URL](../../raw/_short/api-aimiaobi-2023-08-01-generatefileurlbykey-9259e036b36e906e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-generatefileurlbykey)
+- [GenerateUploadConfig](../../raw/_short/api-aimiaobi-2023-08-01-generateuploadconfig-b7fff5389b2cbb66.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-generateuploadconfig)
 
 

@@ -74,8 +74,6 @@ GET`/tokenplan/organization/member-seat-stats`
 
 ## 请求示例
 
-本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。
-
 <a id="fig-code-group"></a>
 
 <a id="fig-code-group-curl-tab"></a>

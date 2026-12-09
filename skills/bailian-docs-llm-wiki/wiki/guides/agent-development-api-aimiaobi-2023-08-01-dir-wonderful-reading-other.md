@@ -1,68 +1,76 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful reading other
 
-本页汇总 AiMiaoBi（全妙）`2023-08-01` 版本 API 中「妙读-其他」目录下的三个接口：文档翻译、文档智能卡片、书籍智能卡片。三者均为 `POST /miaodu/stream/*` 形式的流式接口，共享同一套响应结构（`Header` + `Payload.Output` + `Payload.Usage`），适用于在百炼业务空间内对已上传文档做二次加工。完整接口清单见 [妙读-其他](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-ot-d7e0b4044ca76ee3.md)。
+本页面汇总百炼平台 AiMiaoBi（2023-08-01）API 中「妙读-其他」目录下的三个接口：文档翻译、文档智能卡片和书籍智能卡片。这些接口均属于全妙解决方案产品体系，通过流式 POST 请求调用，支持对文档内容进行多语言翻译或自动生成带标签的卡片笔记。开发者可通过 OpenAPI Explorer 在线调试并生成 SDK 代码示例。
 
-## 接口一览
+## 接口总览
 
-| 接口 | 路径 | 用途 | RAM Action |
-| --- | --- | --- | --- |
-| RunDocTranslation | `POST /miaodu/stream/runDocTranslation` | 多语种互译（以中英为主） | `aimiaobi:RunDocTranslation` |
-| RunDocSmartCard | `POST /miaodu/stream/runDocSmartCard` | 针对划选文字或指定 chat 自动打标，生成卡片笔记 | `aimiaobi:RunDocSmartCard` |
-| RunBookSmartCard | `POST /miaodu/stream/runBookSmartCard` | 书籍维度的智能卡片生成 | `aimiaobi:RunBookSmartCard` |
+根据 [妙读-其他](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-ot-d7e0b4044ca76ee3.md) 目录页，该分组包含以下三个接口：
 
-三个接口的访问级别均为 `get`，资源类型为「全部资源」（不支持资源级授权），无条件关键字与关联操作。
+| 接口名称 | 路径 | 功能说明 |
+|---|---|---|
+| RunDocTranslation | `POST /miaodu/stream/runDocTranslation` | 中英文及多语种互译 |
+| RunDocSmartCard | `POST /miaodu/stream/runDocSmartCard` | 针对划选文字或指定 chat，自动打标并生成卡片笔记 |
+| RunBookSmartCard | `POST /miaodu/stream/runBookSmartCard` | 基于书籍文档生成智能卡片 |
 
 ## 支持的模型
 
-`ModelName` 为可选参数，用于指定自定义模型，文档给出的取值为：
+RunDocTranslation 和 RunDocSmartCard 均支持通过 `ModelName` 参数指定模型，可选值为：
 
-- `quanmiao-max`
-- `quanmiao-plus`
+- **quanmiao-max** — 全妙旗舰模型
+- **quanmiao-plus** — 全妙增强模型
 
-> **注意**：仅 [RunDocTranslation - 文档翻译](../../raw/_short/api-aimiaobi-2023-08-01-rundoctranslation-31e4461fd87a5ffb.md) 与 [RunDocSmartCard - 文档智能卡片](../../raw/_short/api-aimiaobi-2023-08-01-rundocsmartcard-0237f0e317daae40.md) 声明了 `ModelName`；[RunBookSmartCard - 书籍智能卡片](../../raw/_short/api-aimiaobi-2023-08-01-runbooksmartcard-35cbe00c12792058.md) 的请求参数表中没有该字段，也没有 `Prompt`。不要假设三个接口参数完全对齐。
+> **注意**：[RunBookSmartCard - 书籍智能卡片](../../raw/_short/api-aimiaobi-2023-08-01-runbooksmartcard-35cbe00c12792058.md) 的请求参数中未列出 `ModelName` 字段，不支持用户自定义模型选择，与另外两个接口存在差异。
 
 ## 关键参数
 
 ### 公共必填参数
 
-| 名称 | 类型 | 说明 |
-| --- | --- | --- |
-| WorkspaceId | string | 百炼业务空间唯一标识，形如 `llm-xxx` |
-| SessionId | string | 对话 ID，三个接口均必填 |
+所有接口均需传入以下参数：
 
-### RunDocTranslation
+| 参数 | 类型 | 说明 |
+|---|---|---|
+| `WorkspaceId` | string | 百炼业务空间唯一标识，格式如 `llm-xxx` |
+| `SessionId` | string | 对话 ID，用于关联会话上下文 |
 
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| DocId | string | 否 | 文档 ID |
-| TransType | string | 否 | 目标语言：`toChinese`、`toEnglish`、`toJapenese`、`toRussian`、`toFrench`、`toGerman`、`toItalian`、`toKorean`、`toSpanish`、`toPortuguese` |
-| RecommendContent | string | 否 | 直接传入待翻译文本 |
-| CleanCache | boolean | 否 | 是否清除当前缓存 |
-| ModelName | string | 否 | 自定义模型名称 |
+### RunDocTranslation 特有参数
 
-两种输入方式：传 `DocId` 翻译整篇文档，或传 `RecommendContent` 翻译指定片段。
+详见 [RunDocTranslation - 文档翻译](../../raw/_short/api-aimiaobi-2023-08-01-rundoctranslation-31e4461fd87a5ffb.md)。
 
-> **注意**：原文枚举值写作 `toJapenese`（疑似拼写错误，正确英文应为 Japanese）。集成时请以服务端实际接受的枚举为准，建议先通过 OpenAPI Explorer 验证，不要自行"纠正"为 `toJapanese`。
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `DocId` | string | 否 | 文档 ID |
+| `TransType` | string | 否 | 翻译目标语言，可选值：`toChinese`、`toEnglish`、`toJapenese`、`toRussian`、`toFrench`、`toGerman`、`toItalian`、`toKorean`、`toSpanish`、`toPortuguese` |
+| `RecommendContent` | string | 否 | 要翻译的文本内容 |
+| `CleanCache` | boolean | 否 | 是否清除当前缓存 |
+| `ModelName` | string | 否 | 自定义模型名称 |
 
-### RunDocSmartCard
+> **注意**：`TransType` 中日语的枚举值为 `toJapenese`（原文拼写），并非标准英文 `toJapanese`，调用时请以实际 API 定义为准。
 
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| DocId | string | 是 | 文档 ID |
-| Prompt | string | 否 | 自定义提示词 |
-| ModelName | string | 否 | 自定义模型名称 |
+### RunDocSmartCard 特有参数
 
-### RunBookSmartCard
+详见 [RunDocSmartCard - 文档智能卡片](../../raw/_short/api-aimiaobi-2023-08-01-rundocsmartcard-0237f0e317daae40.md)。
 
-仅需 `WorkspaceId`、`DocId`、`SessionId` 三个必填参数，无可选参数。
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `DocId` | string | 是 | 文档 ID |
+| `Prompt` | string | 否 | 自定义提示词，可引导卡片生成方向 |
+| `ModelName` | string | 否 | 自定义模型名称 |
+
+### RunBookSmartCard 特有参数
+
+| 参数 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `DocId` | string | 是 | 文档 ID |
+
+该接口参数最为精简，仅需 `WorkspaceId`、`SessionId` 和 `DocId` 三个必填字段。
 
 ## 返回结构
 
-统一为三段式：
+三个接口共享统一的响应结构：
 
 ```json
 {
-  "RequestId": "1813ceee-7fe5-41b4-87e5-982a4d18cca5",
+  "RequestId": "...",
   "Header": {
     "ErrorCode": "success",
     "ErrorMessage": "success",
@@ -73,43 +81,50 @@
     "TraceId": "..."
   },
   "Payload": {
-    "Output": { "Content": "标题内容", "Tags": ["标签内容"] },
-    "Usage": { "InputTokens": 1, "OutputTokens": 100, "TotalTokens": 101 }
+    "Output": { ... },
+    "Usage": {
+      "InputTokens": 100,
+      "OutputTokens": 100,
+      "TotalTokens": 200
+    }
   }
 }
 ```
 
-- `Header.Event`：事件类型，用于流式分帧处理。智能卡片示例为 `finished`，翻译示例为 `task-started`。
-- `Payload.Output.Content`：智能卡片场景为卡片标题；翻译场景为译文。
-- `Payload.Output.Tags`：字符串数组，**仅两个 SmartCard 接口返回**，翻译接口无此字段。
-- `Payload.Usage`：`InputTokens` / `OutputTokens` / `TotalTokens`，用于计费与用量统计。
+**Output 字段差异：**
 
-> **注意**：`RequestId` 的位置在不同文档中不一致——两个 SmartCard 接口将其列在响应顶层首位，而 RunDocTranslation 的参数表把它排在最后。示例 JSON 中三者均在顶层，解析时按顶层字段读取即可。此外 RunDocTranslation 的返回参数表未列出 `RequestId` 之外的顶层约束差异，字段顺序不应作为解析依据。
+- **RunDocTranslation**：`Output.Content` 为翻译后的文本内容。
+- **RunDocSmartCard / RunBookSmartCard**：`Output.Content` 为卡片标题，`Output.Tags` 为字符串数组，包含自动生成的标签。
 
 ## 使用方式
 
-1. 获取业务空间 ID（Workspace ID），并确保调用者具备对应 RAM Action 权限。
-2. 准备 `DocId` 与 `SessionId`（会话需已存在）。
-3. 通过 OpenAPI Explorer 调试并生成 SDK 代码，免去手工签名：
-   - [RunDocTranslation 调试](https://api.aliyun.com/api/AiMiaoBi/2023-08-01/RunDocTranslation)
-   - [RunDocSmartCard 调试](https://api.aliyun.com/api/AiMiaoBi/2023-08-01/RunDocSmartCard)
-   - [RunBookSmartCard 调试](https://api.aliyun.com/api/AiMiaoBi/2023-08-01/RunBookSmartCard)
-4. 按流式响应逐帧消费，依据 `Header.Event` 判断任务开始/结束，累积 `Payload.Output.Content`。
+1. **获取 WorkspaceId**：在百炼控制台获取业务空间 ID。
+2. **构造请求**：向对应路径发送 `POST` 请求，传入必填参数及所需的可选参数。
+3. **处理流式响应**：接口路径均以 `/miaodu/stream/` 开头，返回为流式事件。通过 `Header.Event` 判断事件阶段（如 `task-started`、`finished`）。
+4. **在线调试**：可直接在 OpenAPI Explorer 中运行接口，免去签名计算，并自动生成 SDK 代码示例。
 
-## 限制与注意事项
+## RAM 授权
 
-- **权限**：三个接口共用同一类错误——HTTP `403` / `NoPermission`（`You are not authorized to perform this action.`），排查方向为 `WorkspaceId` 赋值是否正确。更多错误码见[错误中心](https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode)。
-- **授权粒度**：不支持资源级授权，RAM 策略中资源需写 `*`，无法按单个文档或空间做细粒度隔离。
-- **流式语义**：路径含 `/stream/`，客户端需支持增量读取；不要按单次同步 JSON 响应实现。
-- **缓存**：仅翻译接口提供 `CleanCache`。重复翻译同一内容时若结果未更新，可置为 `true` 强制刷新。
-- **卡片输出形态**：SmartCard 返回的是标题 + 标签，而非完整正文笔记，前端渲染需自行组合。
-- **文档覆盖度**：原始文档未给出 QPS/并发上限、文档大小上限、超时时间与会话生命周期说明，生产接入前需另行确认。
+三个接口的 RAM Action 分别为：
+
+- `aimiaobi:RunDocTranslation`
+- `aimiaobi:RunDocSmartCard`
+- `aimiaobi:RunBookSmartCard`
+
+访问级别均为 `get`，资源类型为全部资源（`*`），无条件关键字和关联操作依赖。
+
+## 限制和注意事项
+
+- **权限错误**：三个接口均可能返回 HTTP 403 错误码 `NoPermission`，提示信息为"请检查 workspaceId 的赋值"。确保 RAM 策略已正确授权且 WorkspaceId 有效。
+- **DocId 必填性差异**：RunDocTranslation 中 `DocId` 为可选（可通过 `RecommendContent` 直接传入待翻译文本），而 RunDocSmartCard 和 RunBookSmartCard 中 `DocId` 为必填。
+- **流式接口**：所有接口均为流式（stream）调用，客户端需支持流式响应解析。
+- **Token 计量**：响应中的 `Usage` 对象提供输入/输出/总计 Token 数，可用于用量监控和成本核算。
 
 ## 来源文档
 
-- [妙读-其他](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-ot-d7e0b4044ca76ee3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-reading-other)
-- [RunDocSmartCard - 文档智能卡片](../../raw/_short/api-aimiaobi-2023-08-01-rundocsmartcard-0237f0e317daae40.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rundocsmartcard)
-- [RunBookSmartCard - 书籍智能卡片](../../raw/_short/api-aimiaobi-2023-08-01-runbooksmartcard-35cbe00c12792058.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runbooksmartcard)
 - [RunDocTranslation - 文档翻译](../../raw/_short/api-aimiaobi-2023-08-01-rundoctranslation-31e4461fd87a5ffb.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rundoctranslation)
+- [妙读-其他](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-ot-d7e0b4044ca76ee3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-reading-other)
+- [RunBookSmartCard - 书籍智能卡片](../../raw/_short/api-aimiaobi-2023-08-01-runbooksmartcard-35cbe00c12792058.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runbooksmartcard)
+- [RunDocSmartCard - 文档智能卡片](../../raw/_short/api-aimiaobi-2023-08-01-rundocsmartcard-0237f0e317daae40.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rundocsmartcard)
 
 

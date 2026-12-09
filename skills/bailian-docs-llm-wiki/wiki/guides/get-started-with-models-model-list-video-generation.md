@@ -1,93 +1,114 @@
 # get started with models model list video generation
 
-百炼平台提供丰富的视频生成模型，涵盖文本生成视频（T2V）、图片生成视频（I2V）、参考图生成视频（R2V）、关键帧生成视频（KF2V）以及视频编辑等多种能力。开发者可根据业务场景选择合适的模型系列和版本，通过 API 快速集成视频生成功能。本文汇总了平台当前支持的所有视频生成模型及其分类。
+百炼平台提供丰富的视频生成模型，涵盖文本生成视频（T2V）、图片生成视频（I2V）、参考视频生成（R2V）、关键帧生成视频（KF2V）、视频编辑等多种能力。本文汇总平台当前支持的所有视频生成模型及其分类，帮助开发者快速定位适合业务场景的模型。完整模型列表详见 [视频生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-video-generation.md)。
 
 ## 支持的模型系列
 
-根据 [视频生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-video-generation.md) 文档，平台目前支持以下主要模型系列：
-
-### HappyHorse 系列
-
-HappyHorse 提供 T2V、I2V、R2V 及视频编辑能力，包含 1.0 和 1.1 两个版本：
+### HappyWan / HappyHorse 系列
 
 | 模型名称 | 能力类型 |
 |---------|---------|
-| happyhorse-1.1-t2v / happyhorse-1.0-t2v | 文本生成视频 |
-| happyhorse-1.1-i2v / happyhorse-1.0-i2v | 图片生成视频 |
-| happyhorse-1.1-r2v / happyhorse-1.0-r2v | 参考图生成视频 |
+| happywan | 通用视频生成 |
+| happywan-prime | 高质量视频生成 |
+| happywan-prime-us | 高质量视频生成（US 区域） |
+| happyhorse-1.1-t2v / 1.0-t2v | 文本生成视频 |
+| happyhorse-1.1-i2v / 1.0-i2v | 图片生成视频 |
+| happyhorse-1.1-r2v / 1.0-r2v | 参考视频生成 |
 | happyhorse-1.0-video-edit | 视频编辑 |
 
-### Wan / Wanx 系列
+### Wan 系列（通义万相）
 
-Wan 系列是平台核心视频生成模型，覆盖从 2.1 到 3.0 多个版本，支持多种生成模式：
+**文本生成视频（T2V）：**
+- wan3.0-video-prime、wan3.0-video
+- wan2.7-t2v、wan2.6-t2v、wan2.5-t2v-preview
+- wan2.2-t2v-plus、wanx2.1-t2v-plus、wan2.1-t2v-plus
+- wanx2.1-t2v-turbo、wan2.1-t2v-turbo
 
-- **T2V（文本生成视频）**：wan3.0-video-prime、wan3.0-video、wan2.7-t2v、wan2.6-t2v、wan2.5-t2v-preview、wan2.2-t2v-plus、wan2.1-t2v-plus/turbo 等
-- **I2V（图片生成视频）**：wan2.7-i2v、wan2.6-i2v/i2v-flash、wan2.5-i2v-preview、wan2.2-i2v-flash/plus、wan2.1-i2v-plus/turbo 等
-- **R2V（参考图生成视频）**：wan2.7-r2v、wan2.6-r2v/r2v-flash
-- **S2V（主体驱动视频）**：wan2.2-s2v、wan2.2-s2v-detect
-- **KF2V（关键帧生成视频）**：wan2.2-kf2v-flash、wan2.1-kf2v-plus
-- **动画与编辑**：wan2.2-animate-mix/move、wan2.7-videoedit、wan2.1-vace-plus
-- **风格转换**：video-style-transform
-- **口型同步**：videoretalk
+**图片生成视频（I2V）：**
+- wan2.7-i2v、wan2.6-i2v、wan2.6-i2v-flash
+- wan2.5-i2v-preview、wan2.2-i2v-flash、wan2.2-i2v-plus
+- wanx2.1-i2v-plus、wan2.1-i2v-plus
+- wanx2.1-i2v-turbo、wan2.1-i2v-turbo
 
-> **注意**：部分模型同时存在 `wanx` 和 `wan` 前缀的版本（如 wanx2.1-t2v-plus 与 wan2.1-t2v-plus），请根据 [视频生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-video-generation.md) 中各模型的详情页确认具体差异和推荐用法。
+**参考视频生成（R2V）：**
+- wan2.7-r2v、wan2.6-r2v、wan2.6-r2v-flash
 
-### Kling 系列
+**其他能力：**
+- wan2.2-s2v / wan2.2-s2v-detect — 主体驱动视频生成
+- wan2.2-kf2v-flash / wanx2.1-kf2v-plus / wan2.1-kf2v-plus — 关键帧生成视频
+- wan2.2-animate-mix / wan2.2-animate-move — 动画混合与运动控制
+- wan2.7-videoedit — 视频编辑
+- wanx2.1-vace-plus / wan2.1-vace-plus — 视频条件编辑
+- video-style-transform — 视频风格转换
+- videoretalk — 口型同步
 
-Kling 提供多版本视频生成能力：
+> **注意**：部分模型同时存在 `wanx` 和 `wan` 前缀版本（如 `wanx2.1-t2v-plus` 与 `wan2.1-t2v-plus`），请以各模型详情页说明为准，确认是否为同一模型的不同调用入口或已废弃版本。参见 [视频生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-video-generation.md) 中各子页面。
 
-- kling-v4-video-generation
-- kling-v4-omni-reference-video-generation
-- kling-v3-turbo-video-generation
-- kling-v3-omni-video-generation
-- kling-v3-video-generation
+### Kling 系列（可灵）
+
+| 模型名称 | 说明 |
+|---------|------|
+| kling/kling-v4-video-generation | V4 视频生成 |
+| kling/kling-v4-omni-reference-video-generation | V4 全能参考视频生成 |
+| kling/kling-v3-turbo-video-generation | V3 Turbo 加速版 |
+| kling/kling-v3-omni-video-generation | V3 全能视频生成 |
+| kling/kling-v3-video-generation | V3 标准版 |
 
 ### PixVerse 系列
 
-PixVerse 覆盖 v5.6、v6、c1 多个版本，支持 T2V、IT2V、KF2V、R2V 等模式，并提供 lipsync（口型同步）、motioncontrol（运动控制）、upscale（超分辨率）等辅助能力。v6-max 为高质量版本。
+覆盖多个版本（v6-max、v6、v5.6、c1），每个版本支持不同能力组合：
+
+- **t2v** — 文本生成视频
+- **it2v** — 图片+文本生成视频
+- **kf2v** — 关键帧生成视频
+- **r2v** — 参考视频生成
+- **lipsync** — 口型同步
+- **motioncontrol** — 运动控制
+- **upscale** — 视频超分辨率
+- **r2v-omni**（v6）— 全能参考视频生成
 
 ### Vidu 系列
 
-Vidu 提供 q2、q3、q4 多代模型，支持 img2video、text2video、reference2video、start-end2video 等模式，并按 pro/turbo/fast 区分性能等级。q3 还提供 ad（广告）和 drama（短剧）等场景化 reference2video 变体。
+按版本划分为 viduq4-preview、viduq3、viduq2 等，支持的能力包括：
+
+- text2video — 文本生成视频
+- img2video — 图片生成视频
+- reference2video — 参考视频生成
+- start-end2video — 首尾帧生成视频
+
+部分模型带有 `pro`、`turbo`、`fast` 后缀，分别对应高质量、加速、快速推理等不同性能档位。
 
 ### MiniMax 系列
 
-- MiniMax-H3：MiniMax 提供的视频生成模型。
+- MiniMax/MiniMax-H3 — MiniMax 视频生成模型
 
-## 关键参数与能力分类
+## 能力分类速查
 
-各模型的核心能力可通过后缀标识快速识别：
-
-| 后缀/关键词 | 含义 | 输入要求 |
-|------------|------|---------|
-| t2v / text2video | 文本生成视频 | 文本 prompt |
-| i2v / img2video / it2v | 图片生成视频 | 图片 + 可选文本 |
-| r2v / reference2video | 参考图生成视频 | 参考图片 + 文本 |
-| kf2v / start-end2video | 关键帧生成视频 | 首尾帧图片 |
-| s2v | 主体驱动视频 | 主体图片/视频 |
-| video-edit / videoedit | 视频编辑 | 原始视频 + 编辑指令 |
-| animate-mix / animate-move | 动画混合/运动迁移 | 图片/视频素材 |
-| lipsync / videoretalk | 口型同步 | 视频 + 音频 |
-| upscale | 视频超分 | 低分辨率视频 |
-
-版本后缀含义：
-- **plus**：增强质量版本
-- **turbo / flash / fast**：加速推理版本，牺牲部分质量换取速度
-- **max**：最高质量版本
-- **preview**：预览版，功能可能不稳定
+| 能力缩写 | 含义 | 典型输入 |
+|---------|------|---------|
+| T2V | Text-to-Video | 文本 [prompt](prompt.md) |
+| I2V | Image-to-Video | 图片 + 可选文本 |
+| R2V | Reference-to-Video | 参考视频/图片 + [prompt](prompt.md) |
+| KF2V | Keyframe-to-Video | 首帧/尾帧图片 |
+| S2V | Subject-to-Video | 主体图片 + 驱动信号 |
+| Video Edit | 视频编辑 | 原始视频 + 编辑指令 |
 
 ## 使用方式
 
 1. 在百炼控制台开通对应模型的访问权限。
-2. 通过 API 调用时，使用完整的模型名称（含命名空间前缀，如 `kling/kling-v4-video-generation`、`pixverse/pixverse-v6-t2v`）。
-3. 各模型的具体请求参数、输入格式和输出规格，请参阅 [视频生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-video-generation.md) 中对应模型的详情页面。
+2. 通过 API 调用时，将 `model` 参数设置为上表中的模型名称（如 `wan2.7-t2v`、`kling/kling-v4-video-generation`）。
+3. 根据模型能力类型传入对应的输入参数（[prompt](prompt.md)、image_url、video_url 等）。
+4. 视频生成为异步任务，提交后通过任务 ID 轮询获取结果。
+
+具体的请求参数、响应格式和计费信息，请查阅各模型的详情页面。完整索引见 [视频生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-video-generation.md)。
 
 ## 限制和注意事项
 
-- **模型命名规范**：第三方模型（Kling、PixVerse、Vidu、MiniMax）使用 `厂商/模型名` 格式，自研模型直接使用模型名。调用时务必使用完整名称。
-- **版本选择**：同一能力的多个版本在质量、速度、价格上存在差异。生产环境建议使用稳定版本，避免使用 preview 标记的模型。
-- **异步调用**：视频生成通常为异步任务，需提交任务后轮询或回调获取结果，具体机制因模型而异。
-- **输入约束**：不同模型对输入图片分辨率、视频时长、文本长度等有各自限制，请在集成前查阅对应模型文档。
+- 不同模型支持的分辨率、时长、帧率各不相同，调用前务必确认目标模型的参数约束。
+- 带 `preview` 后缀的模型为预览版本，可能存在功能变更或不稳定情况。
+- 带 `flash` / `turbo` 后缀的模型侧重推理速度，画质可能低于同版本的 `plus` / `prime` 模型。
+- 第三方模型（Kling、PixVerse、Vidu、MiniMax）的调用方式和计费规则可能与自研模型不同，需单独确认。
+- 模型名称中带区域标识（如 `happywan-prime-us`）的模型仅在特定区域可用。
 
 ## 来源文档
 

@@ -116,38 +116,6 @@
       "name": "Kimi-K3.1-Pro-Prime",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kimi-api",
       "category": "Third-party",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "openai": {
           "default": {
@@ -382,24 +350,6 @@
       "name": "Kimi-K3.1-Pro",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kimi-api",
       "category": "Third-party",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "enable_thinking",
-          "key": "enable_thinking",
-          "default": true,
-          "tip": "推理模式"
-        },
-        {
-          "name": "enable_search",
-          "key": "enable_search",
-          "tip": "联网搜索补充互联网知识，当前暂时免费提供服务，即将于2025年8月25日0时起转计费模式，按量后付费"
-        }
-      ],
       "samples": {
         "openai": {
           "default": {
@@ -519,6 +469,7 @@
           "priceUnit": "每百万tokens",
           "price": "20",
           "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
           "ntmAmountType": "input_token",
           "type": "input_token",
           "priceName": "输入"
@@ -527,6 +478,7 @@
           "priceUnit": "每百万tokens",
           "price": "100",
           "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
           "ntmAmountType": "output_token",
           "type": "output_token",
           "priceName": "输出"
@@ -535,9 +487,37 @@
           "priceUnit": "每百万tokens",
           "price": "2",
           "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
           "ntmAmountType": "input_token_cache",
           "type": "input_token_cache",
           "priceName": "输入（缓存命中）"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "20",
+          "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "input_token_cache_creation_5m",
+          "type": "input_token_cache_creation_5m",
+          "priceName": "5分钟显式缓存创建"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "40",
+          "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "input_token_cache_creation_1h",
+          "type": "input_token_cache_creation_1h",
+          "priceName": "1小时显式缓存创建"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "2",
+          "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "input_token_cache_read",
+          "type": "input_token_cache_read",
+          "priceName": "显式缓存命中"
         }
       ],
       "qpmInfo": {
@@ -548,7 +528,9 @@
           "type": "model-default"
         }
       },
-      "priceTimeBands": [],
+      "priceTimeBands": [
+        "standard"
+      ],
       "capabilities": [
         "TG",
         "VU",
@@ -564,38 +546,6 @@
       "name": "Kimi-K3",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kimi-api",
       "category": "Third-party",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "openai": {
           "default": {
@@ -719,38 +669,6 @@
       "name": "kimi-k2.7-code",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kimi-api",
       "category": "Third-party",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "openai": {
           "default": {
@@ -870,38 +788,6 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Kimi-K2.6",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kimi-api",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "openai": {
           "default": {
@@ -1026,38 +912,6 @@
       "inferenceProvider": "aliyun-bailian",
       "name": "Kimi-K2.5",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kimi-api",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "openai": {
           "default": {

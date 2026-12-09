@@ -103,9 +103,7 @@ source_url: https://help.aliyun.com/zh/model-studio/deep-thinking
 
 #### Qwen4
 
-**千问4-Max 系列**（混合思考模式，**默认开启思考模式**）：qwen4-max
-
-**千问4 开源版**：qwen4-35b-a3b
+**千问4**（混合思考模式，**默认开启思考模式**）：qwen4-max、qwen4-35b-a3b。
 
 <a id="qwen3-8"></a>
 
@@ -2241,7 +2239,7 @@ Q：如何接入 Chatbox 、 Cherry Studio 、 Cline 或 Dify ？
 
 Q： 可以上传图片或文档进行提问吗 ？
 
-Qwen4-35B-A3B 支持文本、图片和视频输入。Qwen3-VL、QVQ 模型支持图片深度思考，[Qwen-Long](specialized-models/long-context-qwen-long.md) 模型支持文档输入。
+Qwen4-35B-A3B 支持文本、图片和视频输入。Qwen3-VL 模型支持图片深度思考，[Qwen-Long](specialized-models/long-context-qwen-long.md) 模型支持文档输入。
 
 <a id="accordion-q-如何在使用-langchain-时输出思考过程"></a>
 

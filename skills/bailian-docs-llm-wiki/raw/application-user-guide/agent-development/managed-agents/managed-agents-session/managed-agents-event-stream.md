@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-event-stream
 | `mcp_call` / `mcp_call_output` | MCP 工具调用请求与执行结果 |
 | `tool_approval_request` | 工具审批请求。当工具需要审批时单独发送一次，`data` 携带 `batch_id`、`call_id`、`name`、`arguments`、`tool_type`（`builtin` 或 `mcp`，MCP 额外含 `server_label`）。是否需要审批以本事件为准 |
 | `tool_approval_response` | **该事件是双向的**：既可由客户端上行提交裁决，也可由服务端下行补发。当会话处于 `requires_action` 时若发送纯 `interrupt`，服务端会为当前批次内所有尚未执行的调用（含已裁决但因批次未收齐而未执行的调用）补发一条 `role=user`、`type=tool_approval_response`、`result=deny` 的下行事件，并伴随对应的 `tool_call_output` / `mcp_call_output`（`is_error=true`），用于把审批卡片置为终态 |
-| `session_status` | 会话状态变更，携带 `stop_reason`（详见 [管理会话](managed-agents-session-operations.md)） |
+| `session_status` | 会话状态变更，携带 `stop_reason` 与本轮用量 `turn_usage`（详见 [管理会话](managed-agents-session-operations.md) 和 [订阅 Event SSE 事件流](../../../../application-api-reference/managed-agents-api/session-api/event-sse-stream.md#h-es-turn-usage)） |
 | `error` | 运行期错误。错误详情位于 Message 顶层的 `error` 对象中，通过 `error.code` 和 `error.message` 读取；不在 `content[].data` 中。例如 `pending_tool_approval_unresolved`、`invalid_tool_approval`。此类错误不是 `POST /sessions/{session_id}/events` 的同步 4xx 响应，需要通过事件流或 `GET /events?types=error` 获取 |
 
 <a id="客户端发送事件"></a>

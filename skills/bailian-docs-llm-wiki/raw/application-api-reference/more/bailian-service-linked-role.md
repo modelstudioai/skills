@@ -16,18 +16,18 @@ source_url: https://help.aliyun.com/zh/model-studio/bailian-service-linked-role
 
 | 服务关联角色名称 | 服务关联角色描述 |
 | --- | --- |
-| [AliyunServiceRoleForSFMAccessFC](bailian-service-linked-role.md#Bd0OF) | [百炼工作流应用](../../application-user-guide/agent-development/llm-application/workflow-application.md)和[流程编排](https://help.aliyun.com/zh/model-studio/what-is-process-orchestration-old)通过此服务关联角色访问您在[FC](https://help.aliyun.com/zh/functioncompute/what-is-function-compute)中的资源。 |
+| [AliyunServiceRoleForSFMAccessFC](bailian-service-linked-role.md#Bd0OF) | [百炼工作流应用](../../application-user-guide/llm-application/workflow-application.md)和[流程编排](https://help.aliyun.com/zh/model-studio/what-is-process-orchestration-old)通过此服务关联角色访问您在[FC](https://help.aliyun.com/zh/functioncompute/what-is-function-compute)中的资源。 |
 | [AliyunServiceRoleForSFMDataHubOSSImport](bailian-service-linked-role.md#2b75fc8a97g4c) | [数据管理](https://help.aliyun.com/zh/model-studio/manage-data)通过此服务关联角色访问您在[OSS](https://help.aliyun.com/zh/oss/user-guide/what-is-oss)中的资源。 |
 | [AliyunServiceRoleForAccessOSS](bailian-service-linked-role.md#13012d75c0zat) | [安全存储空间](../../model-user-guide/security-and-compliance/secure-storage.md)通过此服务关联角色访问您在[OSS](https://help.aliyun.com/zh/oss/user-guide/what-is-oss)中的资源。 |
-| [AliyunServiceRoleForSFMAccessADB](bailian-service-linked-role.md#7deade0402e0y) | [创建和使用知识库](../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)和[安全存储空间](../../model-user-guide/security-and-compliance/secure-storage.md)通过此服务关联角色访问您的[ADB-PG](https://help.aliyun.com/zh/analyticdb/analyticdb-for-postgresql/product-overview/overview-product-overview)实例。 |
+| [AliyunServiceRoleForSFMAccessADB](bailian-service-linked-role.md#7deade0402e0y) | [创建和使用知识库](../../application-user-guide/knowledge-base/rag-knowledge-base.md)和[安全存储空间](../../model-user-guide/security-and-compliance/secure-storage.md)通过此服务关联角色访问您的[ADB-PG](https://help.aliyun.com/zh/analyticdb/analyticdb-for-postgresql/product-overview/overview-product-overview)实例。 |
 | [AliyunServiceRoleForSFMAccessingMNS](bailian-service-linked-role.md#e412ddc7eac5w) | [数据管理](https://help.aliyun.com/zh/model-studio/manage-data)通过此服务关联角色访问[MNS](https://help.aliyun.com/zh/mns/product-overview/what-is-mns)队列中的[OSS](https://help.aliyun.com/zh/oss/user-guide/what-is-oss)变更消息。 |
 | [AliyunServiceRoleForSFMTelemetry](bailian-service-linked-role.md#31e88eb412d6c) | [用量监控与性能分析](../../application-user-guide/agent-governance/agenteval/agenteval-observability/agenteval-observation.md)通过此服务关联角色访问您的[OpenTelemetry](https://help.aliyun.com/zh/opentelemetry/product-overview/what-is-managed-service-for-opentelemetry)实例。 |
-| [AliyunServiceRoleForSFMAccessingCIP](bailian-service-linked-role.md#e02fae3cf9x0q) | [百炼应用](../../application-user-guide/agent-development/llm-application/llm-application-start-using/flow-agent-introduction.md)通过此服务关联角色访问您在[内容安全](https://help.aliyun.com/zh/document_detail/28417.html)中的服务或资源。 |
+| [AliyunServiceRoleForSFMAccessingCIP](bailian-service-linked-role.md#e02fae3cf9x0q) | [百炼应用](../../application-user-guide/llm-application/llm-application-start-using/flow-agent-introduction.md)通过此服务关联角色访问您在[内容安全](https://help.aliyun.com/zh/document_detail/28417.html)中的服务或资源。 |
 | [AliyunServiceRoleForSFMAccessSLS](bailian-service-linked-role.md#558c3f95f9me9) | [模型监控](../../model-user-guide/model-monitoring/model-telemetry.md)通过此服务关联角色访问您在[SLS](https://help.aliyun.com/zh/sls/what-is-log-service)中的资源。 |
 | [AliyunServiceRoleForSFMAccessCMS](bailian-service-linked-role.md#8890ce2670qza) | [模型监控](../../model-user-guide/model-monitoring/model-telemetry.md)通过此服务关联角色访问您在[CMS](https://help.aliyun.com/zh/cms/cloudmonitor-2-0/what-is-cloud-monitor-2-0)中的资源。 |
 | [AliyunServiceRoleForAccessCusOss](bailian-service-linked-role.md#21281ba873vnj) | 阿里云百炼平台通过此服务关联角色访问您在[OSS](https://help.aliyun.com/zh/oss/user-guide/what-is-oss)中的资源，使用该权限操作您的OSS文件，实现百炼平台对OSS操作的托管。 |
 | [AliyunServiceRoleForSFMConnectorAccessDTS](bailian-service-linked-role.md#7f75202592td7) | 阿里云百炼平台通过此服务关联角色访问您在[DTS](https://help.aliyun.com/zh/dts/product-overview/what-is-dts)中的资源，使用该权限创建和管理DTS任务，实现从指定数据源接入数据到百炼平台。 |
-| [AliyunServiceRoleForSFMFineTuning](bailian-service-linked-role.md#l8g2h4i7j6k9l) | [模型调优](../../model-user-guide/model-training/fine-tuning.md)和[数据管理](https://help.aliyun.com/zh/model-studio/manage-data)使用此服务关联角色访问您在[CPFS](https://help.aliyun.com/zh/cpfs/cpfs-product-introduction)和[OSS](https://help.aliyun.com/zh/oss/user-guide/what-is-oss)中的资源。 |
+| [AliyunServiceRoleForSFMFineTuning](bailian-service-linked-role.md#l8g2h4i7j6k9l) | [模型调优](../../model-user-guide/fine-tuning.md)和[数据管理](https://help.aliyun.com/zh/model-studio/manage-data)使用此服务关联角色访问您在[CPFS](https://help.aliyun.com/zh/cpfs/cpfs-product-introduction)和[OSS](https://help.aliyun.com/zh/oss/user-guide/what-is-oss)中的资源。 |
 
 <a id="aliyunserviceroleforsfmaccessfc"></a>
 
@@ -41,7 +41,7 @@ source_url: https://help.aliyun.com/zh/model-studio/bailian-service-linked-role
 
 ### 应用场景
 
-百炼[工作流应用](../../application-user-guide/agent-development/llm-application/workflow-application.md)和[流程编排](https://help.aliyun.com/zh/model-studio/what-is-process-orchestration-old)中的函数计算节点通过此服务关联角色访问您在[FC](https://help.aliyun.com/zh/functioncompute/what-is-function-compute)中的资源。
+百炼[工作流应用](../../application-user-guide/llm-application/workflow-application.md)和[流程编排](https://help.aliyun.com/zh/model-studio/what-is-process-orchestration-old)中的函数计算节点通过此服务关联角色访问您在[FC](https://help.aliyun.com/zh/functioncompute/what-is-function-compute)中的资源。
 
 <a id="角色及权限说明"></a>
 
@@ -560,7 +560,7 @@ source_url: https://help.aliyun.com/zh/model-studio/bailian-service-linked-role
 
 ### 应用场景
 
-[百炼应用](../../application-user-guide/agent-development/llm-application/llm-application-start-using/flow-agent-introduction.md)通过此服务关联角色访问您在[内容安全](https://help.aliyun.com/zh/document_detail/28417.html)中的服务或资源。
+[百炼应用](../../application-user-guide/llm-application/llm-application-start-using/flow-agent-introduction.md)通过此服务关联角色访问您在[内容安全](https://help.aliyun.com/zh/document_detail/28417.html)中的服务或资源。
 
 <a id="角色及权限说明-7"></a>
 
@@ -991,7 +991,7 @@ source_url: https://help.aliyun.com/zh/model-studio/bailian-service-linked-role
 
 ### 应用场景
 
-阿里云百炼[模型调优](../../model-user-guide/model-training/fine-tuning.md)和[数据管理](https://help.aliyun.com/zh/model-studio/manage-data)通过此服务关联角色访问您在[CPFS](https://help.aliyun.com/zh/cpfs/cpfs-product-introduction)和[OSS](https://help.aliyun.com/zh/oss/user-guide/what-is-oss)中的资源。
+阿里云百炼[模型调优](../../model-user-guide/fine-tuning.md)和[数据管理](https://help.aliyun.com/zh/model-studio/manage-data)通过此服务关联角色访问您在[CPFS](https://help.aliyun.com/zh/cpfs/cpfs-product-introduction)和[OSS](https://help.aliyun.com/zh/oss/user-guide/what-is-oss)中的资源。
 
 <a id="角色及权限说明-12"></a>
 

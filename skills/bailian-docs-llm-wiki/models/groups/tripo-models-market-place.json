@@ -48,38 +48,6 @@
       "inferenceProvider": "tripo",
       "name": "Tripo-P1.0",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/tripo-3d-generation-api-reference",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -135,38 +103,6 @@
       "inferenceProvider": "tripo",
       "name": "Tripo-H3.1",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/tripo-3d-generation-api-reference",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -221,38 +157,6 @@
       "inferenceProvider": "tripo",
       "name": "Tripo-图片生成Gaussian Splat",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/tripo-image-to-splat-api-reference",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -308,38 +212,6 @@
       "inferenceProvider": "tripo",
       "name": "Tripo-贴图",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/tripo-texture-api-reference",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -394,38 +266,6 @@
       "inferenceProvider": "tripo",
       "name": "Tripo-网格分割",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/tripo-segmentation-api-reference",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -481,38 +321,6 @@
       "inferenceProvider": "tripo",
       "name": "Tripo-智能分割",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/tripo-smart-segmentation-api-reference",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -567,38 +375,6 @@
       "inferenceProvider": "tripo",
       "name": "Tripo-网格补全",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/tripo-mesh-completion-api-reference",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -653,38 +429,6 @@
       "inferenceProvider": "tripo",
       "name": "Tripo-重拓扑",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/tripo-retopology-api-reference",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -739,38 +483,6 @@
       "inferenceProvider": "tripo",
       "name": "Tripo-格式转换",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/tripo-convert-format-api-reference",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -823,38 +535,6 @@
       "inferenceProvider": "tripo",
       "name": "Tripo-可绑骨检查",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/tripo-rig-check-api-reference",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -909,38 +589,6 @@
       "inferenceProvider": "tripo",
       "name": "Tripo-绑骨",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/tripo-auto-rig-api-reference",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {
@@ -995,38 +643,6 @@
       "inferenceProvider": "tripo",
       "name": "Tripo-动画重定向",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/tripo-animation-retarget-api-reference",
-      "predictConfig": [
-        {
-          "name": "system",
-          "key": "systemMessage",
-          "tip": "系统人设，例如“你是一个AI助手”。"
-        },
-        {
-          "name": "top_p",
-          "key": "top_p",
-          "default": 0.8,
-          "tip": "控制核采样方法的概率阈值，取值越大，生成的随机性越高。",
-          "range": [
-            0.0001,
-            1
-          ]
-        },
-        {
-          "name": "temperature",
-          "key": "temperature",
-          "default": 0.7,
-          "tip": "控制生成随机性和多样性，数值越高多样性越强，数值越低一致性越强，范围(0,2)。建议该参数和top_p只设置1个。",
-          "range": [
-            0,
-            1.9999
-          ]
-        },
-        {
-          "name": "stop",
-          "key": "stop",
-          "tip": "用于控制生成时遇到某些内容则停止。您可传入多个字符串。"
-        }
-      ],
       "samples": {
         "dashscope": {
           "default": {

@@ -60,7 +60,7 @@ Agent ID，格式 `agent_<ULID>`
 
 `summary`string / null可选
 
-推理摘要：`concise`、`detailed`、`auto`
+推理摘要：`concise`、`detailed`、`auto` 或 `null`；`null` 关闭摘要
 
 `text`object / null可选
 
@@ -146,11 +146,19 @@ web\_search
 
 工具类型，固定为 `web_search`
 
+<a id="accordion-automations"></a>
+
+automations
+
+`type`string必填
+
+工具类型，固定为 `automations`
+
 `multi_agent`object / null可选
 
 多 Agent 配置，整体替换；`null` 清空，不补默认并发值
 
-工具字段：每个工具必须提供 `type`，当前支持 `function`、`mcp`、`web_search`。更新只保存配置，不代表工具可执行。
+工具字段：每个工具必须提供 `type`，当前支持 `function`、`mcp`、`web_search`、`automations`。更新只保存配置，不代表工具可执行。
 
 未知顶层字段不会报错，可能被过滤并记录，不能以请求未报错判断字段已经生效。
 
@@ -246,7 +254,7 @@ Agent 对象类型，固定为 `agent`
 
 `summary`string / null
 
-推理摘要：`concise`、`detailed`、`auto`
+推理摘要：`concise`、`detailed`、`auto` 或 `null`；`null` 关闭摘要
 
 `text`object / null
 
@@ -258,7 +266,7 @@ Agent 对象类型，固定为 `agent`
 
 `type`string / null
 
-输出格式类型，固定为 `text`
+输出格式类型：`text` 或 `json_schema`；`json_schema` 时包含 `schema`
 
 `verbosity`string / null
 

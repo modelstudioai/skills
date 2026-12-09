@@ -11,6 +11,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-studio-model-list
 -   [全模态](model-studio-model-list/model-list-omni.md)
 -   [语音识别](model-studio-model-list/model-list-speech-recognition.md)
 -   [语音合成](model-studio-model-list/model-list-speech-synthesis.md)
+-   [音频理解](model-studio-model-list/model-list-audio-understanding.md)
 -   [音频打标](model-studio-model-list/model-list-audio-tagging.md)
 -   [音频生成](model-studio-model-list/model-list-audio-generation.md)
 -   [语音转语音](model-studio-model-list/model-list-speech-to-speech.md)

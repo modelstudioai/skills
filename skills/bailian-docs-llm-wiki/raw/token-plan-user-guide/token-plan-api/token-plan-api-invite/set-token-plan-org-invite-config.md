@@ -73,8 +73,6 @@ false：失败
 
 ## 请求示例
 
-本接口使用阿里云 OpenAPI 签名，下例中 `${SIGNATURE}` 需按 `ACS3-HMAC-SHA256` 算法计算得出，`x-acs-date`、`x-acs-signature-nonce` 需替换为实际值。
-
 <a id="fig-code-group"></a>
 
 <a id="fig-code-group-curl-tab"></a>
@@ -84,7 +82,7 @@ curl
 <a id="code-code-group-curl"></a>
 
 ```bash
-curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/invite/config/set?DefaultRoleId=ORG_MEMBER&SeatAssignStrategy=NONE" \
+curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/invite/config/set?DefaultRoleId=SYSTEM_ROLE_ORG_MEMBER&SeatAssignStrategy=NONE" \
     --header "x-acs-action: SetTokenPlanOrgInviteConfig" \
     --header "x-acs-version: 2026-02-10" \
     --header "x-acs-date: 2026-01-01T12:00:00Z" \
@@ -114,7 +112,7 @@ config = open_api_models.Config(
 client = Client(config)
 
 request = models.SetTokenPlanOrgInviteConfigRequest(
-    default_role_id="ORG_MEMBER",
+    default_role_id="SYSTEM_ROLE_ORG_MEMBER",
     seat_assign_strategy="NONE",
 )
 response = client.set_token_plan_org_invite_config(request)
@@ -147,7 +145,7 @@ public class SetTokenPlanOrgInviteConfig {
             .build();
 
         SetTokenPlanOrgInviteConfigRequest request = SetTokenPlanOrgInviteConfigRequest.builder()
-            .defaultRoleId("ORG_MEMBER")
+            .defaultRoleId("SYSTEM_ROLE_ORG_MEMBER")
             .seatAssignStrategy("NONE")
             .build();
         SetTokenPlanOrgInviteConfigResponse response = client.setTokenPlanOrgInviteConfig(request).get();

@@ -6,6 +6,20 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-product-updates
 
 Token Plan 的功能上线、模型支持、工具接入和计费权益调整记录。
 
+<a id="release-2026-12-08"></a>
+
+<a id="2026-12-08"></a>
+
+### 2026-12-08
+
+新增
+
+<a id="happywan-上线-token-plan"></a>
+
+#### happywan 上线 Token Plan
+
+`happywan` 已上线 Token Plan，个人版和团队版均支持该模型。模型能力为视频生成，支持文本、图片、视频和音频输入。接入方法参见[接入视频生成模型](../../token-plan-user-guide/token-plan-best-practice/token-plan-video-generation.md)，模型范围见[个人版](../../token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版](../../token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)。
+
 <a id="release-2026-12-04"></a>
 
 <a id="2026-12-04"></a>

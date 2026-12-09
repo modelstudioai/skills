@@ -57,7 +57,6 @@
       "name": "Qwen-Audio-3.1-ASR-Flash-Message",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-asr-message-model-access",
       "category": "Audio",
-      "predictConfig": [],
       "samples": {
         "dashscope": {
           "default": {

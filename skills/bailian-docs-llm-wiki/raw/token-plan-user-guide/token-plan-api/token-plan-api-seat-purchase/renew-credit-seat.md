@@ -28,6 +28,12 @@ POST`https://business.aliyuncs.com/`
 
 推荐使用阿里云 SDK 的 `CommonRequest` 发起调用，SDK 会自动生成公共参数并计算签名。详细说明见[认证](../token-plan-api-authentication.md)。
 
+本接口对当前账号下的 Token Plan 团队版席位整体续费，不支持指定 `InstanceId`。续费对象由当前席位订阅确定。
+
+> **警告**
+>
+> 调用成功后立即生成订单并支付。`AutoRenew=false` 只表示不开启后续自动续费，不会阻止本次支付。调用前请确认续费周期和金额。
+
 <a id="请求参数"></a>
 
 <a id="tpcabebfa862"></a>
@@ -92,11 +98,11 @@ POST`https://business.aliyuncs.com/`
 
 业务数据。
 
-`Data.OrderId`long
+`OrderId`long
 
 续费订单 ID。
 
-`Data.HostId`string
+`HostId`string
 
 站点标识。中国站返回 `cn`；部分响应可能不返回该字段。
 
@@ -109,8 +115,6 @@ RAM 权限被拒绝时的详细错误信息。
 <a id="tp28dbbb6bf4"></a>
 
 ## 请求示例
-
-本接口使用 BssOpenApi 的 RPC 签名。下例中 `${SIGNATURE}` 需按签名算法计算，`SignatureNonce` 和 `Timestamp` 需替换为实际值。使用阿里云 SDK 时会自动处理公共参数和签名。
 
 <a id="fig-code-group"></a>
 

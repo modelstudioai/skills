@@ -45,11 +45,11 @@ source_url: https://help.aliyun.com/zh/model-studio/batch-inference
 -   [向量模型](../model-experience/embedding-rerank-model/embedding.md)**：**text-embedding-v1、text-embedding-v2、text-embedding-v3、text-embedding-v4、qwen3.7-text-embedding、qwen3.7-text-embedding-flash
     
 
-<a id="新加坡"></a>
+<a id="新加坡-国际"></a>
 
-<a id="新加坡-h4"></a>
+<a id="新加坡-国际-h4"></a>
 
-#### 新加坡
+#### 新加坡（国际）
 
 **支持的模型**：
 
@@ -61,9 +61,9 @@ source_url: https://help.aliyun.com/zh/model-studio/batch-inference
 
 > **重要**
 >
-> -   在Batch 场景下，`qwen4-35b-a3b`（目前仅北京支持）、`qwen3.8-max`、`qwen3.8-flash`、`qwen3.7-max`、`qwen3.7-plus`、`qwen3.6-plus`、`qwen3.7-flash`、`qwen3.6-flash`、`qwen3.5-plus`、`qwen3.5-flash`、`qwen3.5-omni-flash`和`qwen3.5-omni-plus`单次请求的上下文 Token 数最大支持 256K，`qwen3.5-omni-plus`、`qwen3.5-omni-flash`不支持语音输出。
+> -   在Batch 场景下，`qwen4-max`、`qwen4-35b-a3b`（目前仅北京支持）、`qwen3.8-max`、`qwen3.8-flash`、`qwen3.7-max`、`qwen3.7-plus`、`qwen3.6-plus`、`qwen3.7-flash`、`qwen3.6-flash`、`qwen3.5-plus`、`qwen3.5-flash`、`qwen3.5-omni-flash`和`qwen3.5-omni-plus`单次请求的上下文 Token 数最大支持 256K，`qwen3.5-omni-plus`、`qwen3.5-omni-flash`不支持语音输出。
 > -   部分模型支持思考模式，开启后会产生思考`tokens`导致成本增加。
-> -   `qwen3.8`、`qwen3.7`、`qwen3.6`和`qwen3.5` 系列模型默认开启思考模式。建议使用混合思考模型时，显式设置`enable_thinking`参数（`true`开启/`false`关闭）。
+> -   `qwen4`、`qwen3.8`、`qwen3.7`、`qwen3.6`和`qwen3.5` 系列模型默认开启思考模式。建议使用混合思考模型时，显式设置`enable_thinking`参数（`true`开启/`false`关闭）。
 > -   在 JSONL 请求体中，`enable_thinking` 为 `body` 的顶层参数，须与 `model` 同级传入，不能放在 `extra_body` 中。
 > -   批量推理结果文件不包含 `reasoning_content` 字段。即使设置 `enable_thinking=true`，结果文件中 `choices[0].message` 也仅包含 `content` 和 `role` 字段。如需获取思考过程内容，请使用实时 API 调用（流式、非流式均可，设置 `enable_thinking=true` 即可），详情请参见[深度思考](../model-experience/text-generation-model/deep-thinking.md)。
 
@@ -87,7 +87,7 @@ source_url: https://help.aliyun.com/zh/model-studio/batch-inference
     
     > 数据量超出此限制时，拆分为多个任务分别提交。
     
--   **单行限制**：每个JSON对象 ≤ 1 MB，且不超过模型上下文长度。
+-   **单行限制**：每个JSON对象 ≤ 6 MB，且不超过模型上下文长度。
     
 -   **一致性要求**：同一文件内所有请求须使用相同模型及思考模式（如适用）。
     

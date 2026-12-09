@@ -3356,7 +3356,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
 
 > 当输入图像像素大于模型的像素上限时，会将图像进行缩小至像素上限内。
 
-<table><tbody><tr><td><p><strong>模型</strong></p></td><td><p><strong>每Token 对应像素</strong></p></td><td><p><strong>vl_high_resolution_images</strong></p></td><td><p><strong>max_pixels</strong></p></td><td><p><strong>Token 上限</strong></p></td><td><p><strong>像素上限</strong></p></td></tr><tr><td rowspan="2"><p><code>Qwen3.8</code>、<code>Qwen3.7</code>、<code>Qwen3.6</code>、<code>Qwen3.5</code>、<code>Qwen3-VL</code>系列模型</p></td><td rowspan="2"><p><code>32*32</code></p></td><td><p><code>true</code></p></td><td><p><code>max_pixels</code> 无效</p></td><td><p><code>16384 Token</code></p></td><td><p><code>16777216</code>（即<code>16384*32*32</code>）</p></td></tr><tr><td><p><code>false</code>（默认）</p></td><td><p>可自定义，默认为 <code>2621440</code>，最大值是<code>16777216</code></p></td><td><p>由 <code>max_pixels</code> 决定，即<code>max_pixels/32/32</code></p></td><td><p><code>max_pixels</code></p></td></tr><tr><td rowspan="2"><p><code>QVQ</code>系列模型</p></td><td rowspan="2"><p><code>28*28</code></p></td><td><p><code>true</code></p></td><td><p><code>max_pixels</code> 无效</p></td><td><p><code>16384 Token</code></p></td><td><p><code>12845056</code>（即<code>16384*28*28</code>）</p></td></tr><tr><td><p><code>false</code>（默认）</p></td><td><p>可自定义，默认为<code>1003520</code>，最大值是<code>12845056</code></p></td><td><p>由 <code>max_pixels</code> 决定，即<code>max_pixels/28/28</code></p></td><td><p><code>max_pixels</code></p></td></tr></tbody></table>
+<table><tbody><tr><td><p><strong>模型</strong></p></td><td><p><strong>每Token 对应像素</strong></p></td><td><p><strong>vl_high_resolution_images</strong></p></td><td><p><strong>max_pixels</strong></p></td><td><p><strong>Token 上限</strong></p></td><td><p><strong>像素上限</strong></p></td></tr><tr><td rowspan="2"><p><code>Qwen3.8</code>、<code>Qwen3.7</code>、<code>Qwen3.6</code>、<code>Qwen3.5</code>、<code>Qwen3-VL</code>系列模型</p></td><td rowspan="2"><p><code>32*32</code></p></td><td><p><code>true</code></p></td><td><p><code>max_pixels</code> 无效</p></td><td><p><code>16384 Token</code></p></td><td><p><code>16777216</code>（即<code>16384*32*32</code>）</p></td></tr><tr><td><p><code>false</code>（默认）</p></td><td><p>可自定义，默认为 <code>2621440</code>，最大值是<code>16777216</code></p></td><td><p>由 <code>max_pixels</code> 决定，即<code>max_pixels/32/32</code></p></td><td><p><code>max_pixels</code></p></td></tr></tbody></table>
 
 -   当`vl_high_resolution_images=true`时，API 使用固定分辨率策略，忽略`max_pixels`设置。适合用于识别图像中的精细文本、微小物体或丰富细节。
     
@@ -3705,7 +3705,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
     -   以公网URL或本地路径传入时：
         
         -   Qwen4-Max、Qwen3.8-Max、Qwen3.8-Flash、Qwen3.7-Plus：最多 2048 张
-        -   Qwen3.7-Flash、Qwen3.6-Plus、Qwen3.6-Flash、Qwen3.5-Plus、Qwen3.5-Flash、Qwen3-VL、Qwen-VL、QVQ系列：最多 256 张
+        -   Qwen3.7-Flash、Qwen3.6-Plus、Qwen3.6-Flash、Qwen3.5-Plus、Qwen3.5-Flash、Qwen3-VL、Qwen-VL：最多 256 张
     -   以 Base64 编码传入时：最多 250 张
         
     
@@ -3723,7 +3723,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
 -   **以公网 URL 图像列表传入时，图片数量限制如下：**
     -   `Qwen4-Max`、`qwen3.8`系列、`qwen3.7`系列、`qwen3.6`系列、`qwen3.5` 系列：最少传入 4 张图片，最多 8000 张图片
     -   `qwen3-vl-plus` 系列：最少传入 4 张图片，最多 2000 张图片
-    -   其他`Qwen3-VL`开源、`Qwen2.5-VL`（包括商业版和开源版）和`QVQ`系列模型：最少传入 4 张图片，最多 512 张图片
+    -   其他`Qwen3-VL`开源、`Qwen2.5-VL`（包括商业版和开源版）系列模型：最少传入 4 张图片，最多 512 张图片
     -   其他模型：最少传入 4 张图片，最多 80 张图片
 -   以 Base64 编码传入图像列表时：最多 250 张图片。
     
@@ -3735,7 +3735,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
         -   以公网URL传入时：
             
             -   `qwen3.8`系列、`qwen3.7`系列、`qwen3.6`系列、`qwen3.5` 系列、`Qwen3-VL`系列：不超过 2GB；
-            -   `Qwen2.5-VL`开源系列及`QVQ`系列模型：不超过 1GB；
+            -   `Qwen2.5-VL`开源系列模型：不超过 1GB；
             -   其他模型不超过 150MB
         -   以 Base64 编码传入时：编码后的字符串小于 10MB；
             
@@ -3748,7 +3748,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
         -   `qwen3.8`系列、`qwen3.7`系列、`qwen3.6`系列、`qwen3.5` 系列：2秒至2小时；
         -   `qwen3-vl-plus`系列：2 秒至 1 小时；
         -   其他`Qwen3-VL`开源系列：2 秒至 20 分钟；
-        -   `Qwen2.5-VL`开源系列及`QVQ`系列模型：2 秒至 10 分钟；
+        -   `Qwen2.5-VL`开源系列模型：2 秒至 10 分钟；
         -   其他模型：2 秒至 40 秒。
     -   **视频格式：** MP4、AVI、MKV、MOV、FLV、WMV 等。
         
@@ -3853,7 +3853,7 @@ for chunk in stream:
         -   `token_pixels`：每视觉`Token`对应的像素值，不同模型情况不同：
             
             -   `Qwen4`、`qwen3.8系列`、`qwen3.7系列`、`qwen3.6系列`、`qwen3.5系列`、`Qwen3-VL`**：**每个`Token`对应 `32x32`像素
-            -   `QVQ`及其他`Qwen2.5-VL`模型**：**每个Token对应`28x28`像素
+            -   `Qwen2.5-VL`模型**：**每个Token对应`28x28`像素
         
         以下代码演示了模型内部对图像的大致缩放逻辑，可用于估算一张图像的Token，实际计费请以API响应为准。
         
