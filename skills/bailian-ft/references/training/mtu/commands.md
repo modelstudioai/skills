@@ -1,6 +1,6 @@
 # 用 bl 完成 MTU 训练
 
-从当前任务所在步骤开始。沿用原地域、`profile`、`workspace_id`；模型、文件、规格和任务 ID 均来自本次已确认的输入或回执。只做方案或查账时执行只读命令和预演。
+从当前任务所在步骤开始。沿用原地域、`profile`、`workspace_id`；模型、文件、规格和任务 ID 均来自本次已确认的输入或回执。只做方案或查账时执行只读命令和预演。只想查看账号资源的，按[账号库存与用量概览](../mtu.md#浏览账号资源和汇总用量)查询。要购买、续费、扩缩容或退订预付实例的，进入[预付实例预演](prepaid.md)。
 
 ## 申请与服务状态
 
@@ -14,15 +14,35 @@ mtu_console() {
   response=$(bl console call --config "${profile:?}" --console-site "${console_site:?}" \
     --console-region "${console_region:?}" --workspace-id "${workspace_id:?}" \
     --console-switch-agent "${switch_agent:?}" --api "$1" --data "$2" --output json) || return
-  jq -ce 'if .successResponse != false and .data.DataV2.data.success == true
-         then .data.DataV2.data.data
-         else error("Console 查询失败，requestId=" + ((.requestId // "未知") | tostring) +
-                    "，code=" + ((.data.DataV2.data.code // .code // "未知") | tostring)) end' <<<"$response"
+  jq -ces 'def ok: type=="object" and .success!=false and .successResponse!=false and .failed!=true
+    and (.errorCode | IN(null,"",0,"0",200,"200"))
+    and ((.ret // []) | type=="array" and all(.[]; type=="string" and startswith("SUCCESS::")));
+    select(length==1) | .[0] | [., .data, .data.DataV2, .data.DataV2.data]
+    | select(all(.[]; ok)) | last | select(.success==true and (.code | IN(null,"",0,"0",200,"200","SUCCESS"))
+      and (.codeEnum | IN(null,"","SUCCESS"))) | .data' <<<"$response"
 }
 mtu_read() {
   mtu_console "zeldaHttp.dashscopeFinetune./zelda/api/v1/finetune/$1.m_efm" "$2"
 }
+mtu_scoped_read() {
+  if [[ -n ${mtu_key_scope_file:-} ]]; then set -- --key-scope "$mtu_key_scope_file" "$@"; fi
+  if [[ -n ${switch_agent:-} ]]; then set -- --switch-agent "$switch_agent" "$@"; fi
+  python3 -B "${skill_dir:?}/scripts/read_mtu.py" --config "${profile:?}" --site "${console_site:?}" \
+    --region "${console_region:?}" --workspace-id "${workspace_id:?}" \
+    "$@"
+}
 ```
+
+**先核实模型 Key 的原空间。** `bl 2.18.2` 的 `mtu instances get` 和 `mtu usage records` 不发送工作空间请求头。按[认证与工作空间](../../setup/authentication.md#为训练配置模型-api-key)核对实际生效的模型 Key 来源、端点和所属空间。有可信证据证明当前具名 profile 的配置 Key 属于原空间时，可记录本次绑定；下面的命令只记录非密配置元数据，归属取自刚核过的凭据记录。客户指定的目标、`BAILIAN_WORKSPACE_ID` 或可见空间列表均不足以证明归属。环境注入的 Key 在 2.18.2 没有可查询的不可变版本；这类来源或缺少凭据归属证据时，省略 `mtu_key_scope_file`，直接用原 Console。把 `skill_dir` 指向已加载的 `SKILL.md` 所在目录。
+
+```bash
+# 已独立核实该配置 Key 的所属空间后，在私有运行目录记录当前文件版本。
+python3 -B "${skill_dir:?}/scripts/read_mtu.py" --record-binding --config "${profile:?}" \
+  --site "${console_site:?}" --region "${console_region:?}" --workspace-id "${workspace_id:?}" > mtu-key-scope.json &&
+mtu_key_scope_file="$PWD/mtu-key-scope.json"
+```
+
+下文的 `mtu_scoped_read` 检查本机命令目录，仅在绑定匹配且有原生入口时使用它。旧版本或作用域待核时，按已验证的原空间 Console 身份查询。原生调用报错（含 401/403）时停止并检查原身份。每次原生调用前后核对同一配置版本。读取期间版本有变，或成功返回的数据无法证明归属或完整性，则丢弃这次结果，通过原空间 Console 重新查询。原生命令有完整证据时无需 Console 权限；需要转 Console 才取得 `switch_agent`。Console 也缺证据时交付待核项。
 
 查后付服务时执行下面一条，在返回的数组里按本站训练商品精确匹配 `commodityCode`（北京为 `sfm_training_public_cn`）。该项 `status` 为 10 或 11 才记录已开通。此结果只覆盖商品，继续核对模型、训练方式和容量。
 
@@ -46,8 +66,10 @@ mtu_read mtu/instances/list "$(jq -cn --arg m "${base_model:?}" --arg s "${mtu_s
 ```
 
 ```bash
-mtu_read mtu/instances/detail "$(jq -cn --arg id "${instance_id:?}" '{input:{instanceId:$id}}')"
+mtu_scoped_read --instance-id "${instance_id:?}"
 ```
+
+原生入口为 `bl finetune mtu instances get --instance-id`，兼容查询为 `mtu/instances/detail`。两者均核对回包的 `instanceId`、`workspaceId`、状态、有效期和可用容量；再按原规格和计划容量判断能否复用。
 
 **后付 MTU 先用原生命令。** `bl finetune price --help` 列出 `--mtu-spec-code` 时，使用原 profile、空间和上一步核实的模型、规格。填写此轮计划的单元数和预计计费小时数；有区间时分别代入两端。CLI 要求小时数至少为 1；不足 1 小时可按 1 小时取单价，再按真实预计计费分钟估算。只查单价时显式用 1 个单元、1 小时，并将结果标为单位参考。
 
@@ -170,8 +192,7 @@ mtu_read job/getTrainingBillingUsage "$(jq -cn --arg id "${job_id:?}" '{input:{j
 核对原 `jobId`、`chargeType`、`usageStatus`、`billable`、`isFinal`。后付看 `resourceUsage.durationSeconds`（计量秒数）和 `resourceUsage.resourceSeconds`（MTU·秒）。仅在 `FINAL` 且 `isFinal=true` 时报告最终用量。MTU·秒除以 3600 得 MTU·小时，按每 MTU·小时单价估价。运行中或字段缺失时保留未知量；预付 `NOT_APPLICABLE` 回原订单核费。
 
 ```bash
-mtu_read mtu/usage-query "$(jq -cn --arg id "${job_id:?}" --arg ws "${workspace_id:?}" --argjson p "${page_no:?}" \
-  '{input:{queryType:"records",jobId:$id,workspaceId:$ws,chargeType:"mtu_postpaid",pageNo:$p,pageSize:20}}')"
+mtu_scoped_read --job-id "${job_id:?}"
 ```
 
-从第一页读完 `total`，在 `records` 中精确匹配 `jobId`、`workspaceId`、`chargeType`。过滤支持模糊匹配。取匹配行的 `billingInstanceId` 并去重；`amountType=mtu` 时 `amount` 是秒。当前 `bl` 没有现金账单命令。有独立费用只读权限时，用费用 OpenAPI `DescribeInstanceBill`，传 `BillingCycle`（YYYY-MM）和 `InstanceID`（匹配记录中的账单实例），有 `NextToken` 则原条件续页。跨账期分别查。按同一币种分别记录应付 `PretaxAmount`、现金支付 `CashAmount` 和含信用额度退款抵扣的 `PaymentAmount`。某字段缺失时该项留空，保留金额为 0 的字段。日、月汇总覆盖的同一笔费用只登记一次。仅有 `bl` 时交付计量、账单实例及待核金额，或读取用户已有账单。在授权不足、账单未出或查询返回空行时保留实付未知。[实例账单完整参数及返回字段](https://help.aliyun.com/zh/user-center/developer-reference/api-bssopenapi-2017-12-14-describeinstancebill)
+原生 `bl finetune mtu usage records` 的行位于 `items`；兼容路径 `mtu/usage-query` 使用 `records`。工具从第一页读完原始总数，核对页码、页长、跨页重复和每行归属。原生结果含其他空间或无法确认原任务时，按原空间从第一页重查。交付对象中的 `queriedTotal` 为该次查询的行数，`records`、`total` 仅计精确匹配 `jobId`、`workspaceId`、`chargeType` 的行。总数是零不代表实付为零。取匹配行的 `billingInstanceId` 并去重；`amountType=mtu` 时 `amount` 是秒。当前 `bl` 没有现金账单命令。有独立费用只读权限时，用费用 OpenAPI `DescribeInstanceBill`，传 `BillingCycle`（YYYY-MM）和 `InstanceID`（匹配记录中的账单实例），有 `NextToken` 则原条件续页。跨账期分别查。按同一币种分别记录应付 `PretaxAmount`、现金支付 `CashAmount` 和含信用额度退款抵扣的 `PaymentAmount`。用量行缺 `billingInstanceId` 时保留该行并标记账单关联待核。某字段缺失时该项留空，保留金额为 0 的字段。日、月汇总覆盖的同一笔费用只登记一次。仅有 `bl` 时交付计量、账单实例及待核金额，或读取用户已有账单。在授权不足、账单未出或查询返回空行时保留实付未知。[实例账单完整参数及返回字段](https://help.aliyun.com/zh/user-center/developer-reference/api-bssopenapi-2017-12-14-describeinstancebill)

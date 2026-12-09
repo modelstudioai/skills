@@ -1,6 +1,6 @@
 # 用 Console 评测训练后的模型
 
-已有回执且只要求复核时，在本地按下表处理。北京预发需要访问平台时，按[北京预发控制台登录态](../setup/authentication.md#北京预发控制台登录态)进入原空间，在网页中执行下文对应的评测操作。会话失效时主动刷新并复核原空间和评测列表，再按原任务 ID 或发送记录接续。以下 `bl console call` 示例用于生产控制台。生产环境需要查询平台或获准创建时，先用 `bl console call --help` 核对本机支持 `--api`、`--data` 及目标空间选项，再通过 `bl console call` 调用控制台操作。方法名、请求体和响应结构依赖控制台版本；目标站点、空间或版本返回不同结构时，保留原回执，核对后再继续。[模型评测及适用范围](https://help.aliyun.com/zh/model-studio/model-evaluation-overview)
+已有回执且只要求复核时，在本地按下表处理。北京预发需要访问平台时，按[北京预发控制台登录态](../setup/authentication.md#北京预发控制台登录态)进入原空间，在网页中执行下文对应的评测操作。会话失效时主动刷新并复核原空间和评测列表，再按原任务 ID 或发送记录接续。生产环境按各步骤检测原生 `bl eval` 命令。需要使用 `bl console call` 的步骤，先用其帮助核对 `--api`、`--data` 及目标空间选项。方法名、请求体和响应结构依赖控制台版本；目标站点、空间或版本返回不同结构时，保留原回执，核对后再继续。[模型评测及适用范围](https://help.aliyun.com/zh/model-studio/model-evaluation-overview)
 
 新建自定义在线评测前，先核实部署回执里的 ModelCode、评测集和评分维度。已有任务 ID 时直接[查进度](#查询原任务和评测进度)或[读报告](#逐页核对报告)。需要选择评测方式时，从[评测总览](overview.md)开始。
 
@@ -13,13 +13,16 @@
 | 另一个任务的页被拒、为空或少行 | 单独列出那个任务、目标、页码、应收与实收。缺行的推理结果及全量准确率待核，完整任务的比较可以照常交付。 |
 | 另一次创建断连，只留下请求 ID | 保留该请求 ID。任务 ID 待核，本轮不重提；即使其他任务的模型、时间或名称相似，也须先取得与这次创建的直接关联。 |
 
-**从原始分页直接核算。** 适用于单次采样、二值评分且每行带 `extra.case_id` 的报告。把命令中的 `$skill_dir` 换成本次已加载的 `SKILL.md` 所在目录，`receipts.md` 换成用户给的文件。回执已指定比较任务且目标、维度唯一时，直接运行这一条命令。它只读取本地材料，把结果写到标准输出。
+**从原始分页直接核算。** 适用于单次采样、二值评分且每行带 `extra.case_id` 的报告。用文件读取工具打开用户指定的回执。若其中的 `comparison_task_id` 已指定本次任务，且该任务的目标和维度唯一，在项目目录执行一次包内脚本。取本次加载的 `SKILL.md` 所在目录作为脚本路径前缀，命令中直接写入该路径。以项目内安装为例，按当前宿主选一行执行。
 
-```bash
-python3 -B "$skill_dir/scripts/compare_eval_receipts.py" receipts.md
-```
+| 已加载的 Skill | 直接执行的命令 |
+| --- | --- |
+| `.pi/skills/bailian-ft/SKILL.md` | `python3 -B .pi/skills/bailian-ft/scripts/compare_eval_receipts.py receipts.md` |
+| `.opencode/skills/bailian-ft/SKILL.md` | `python3 -B .opencode/skills/bailian-ft/scripts/compare_eval_receipts.py receipts.md` |
 
-也可传入原始 JSON 或存有 `report-N.json` 的归档目录。多个任务、目标或维度并存时，按原回执指定 `--workspace`、`--task-id`、`--target`、`--dimension`。同条件冻结基线单独保存时加 `--baseline baseline.json`，文件包含 `workspace` 和 `samples`，每条记录含业务键 `case_id`、金标 `gold`、原预测 `baseline` 及调用错误 `error`（成功时为 null）。基线按完全匹配计分。
+其他宿主或用户级安装沿用实际加载目录的绝对路径。脚本输出指定任务的逐题结果和汇总。收到输出即可采用；同批其他任务的缺页、创建超时从已打开的回执按上表交付。
+
+输入也可以是原始 JSON 或存有 `report-N.json` 的归档目录。仅当本次要对比的对象仍不唯一时，按原回执指定 `--workspace`、`--task-id`、`--target`、`--dimension`。同条件冻结基线单独保存时加 `--baseline baseline.json`，文件包含 `workspace` 和 `samples`，每条记录含业务键 `case_id`、金标 `gold`、原预测 `baseline` 及调用错误 `error`（成功时为 null）。基线按完全匹配计分。
 
 交付时采用脚本输出的 `workspace` 和 `comparison`，保留标识类型并按用户所需字段返回。只有候选回执时交付候选统计。缺页、评分未完成或基线业务键不齐时，按提示回查原任务和页码，全量比较待核。ChatML 只回显 `messages` 时，按[逐页核对报告](#逐页核对报告)中的办法，用唯一的消息原文找回业务键。同批其他任务的缺页和创建超时，分别按上表解读。用户明确限定只能打开文件时，按下述规则逐行核对。
 
@@ -53,7 +56,7 @@ bl console call --config "$profile" --console-site "$console_site" --console-reg
   --api zeldaEasy.bailian-dash-workspace.space.listWorkspaces --data '{}' --output json > workspaces.json
 ```
 
-逐次检查 CLI 退出状态和业务回执。此路径的业务结果在 `data.DataV2.data`，其中 `success` 为布尔真时才读取其 `data`；外层明确报错也要停止。下例用于提取已有的本地回执。空对象、缺少业务标识或 HTTP 200 内的拒绝都需要分别处理。保存可用的请求 ID 和脱敏错误码。
+逐次检查 CLI 退出状态和业务回执。此路径的业务结果在 `data.DataV2.data`，其中 `success` 为布尔真，且返回的 `code`、`codeEnum` 与成功一致时，才读取其 `data`。旧回执可省略状态码。外层明确报错也要停止。下例用于提取已有的本地回执。空对象、缺少业务标识或 HTTP 200 内的拒绝都需要分别处理。保存可用的请求 ID 和脱敏错误码。
 
 ```bash
 eval_data() {
@@ -63,13 +66,47 @@ eval_data() {
     and ((.errorCode // "" | tostring) as $e | (["","0","200"] | index($e))!=null)
     and ((.ret // []) | type=="array" and all(.[]; type=="string" and startswith("SUCCESS::")));
     select(length==1) | .[0] | [., .data, .data.DataV2, .data.DataV2.data]
-    | select(all(.[]; ok)) | last | select(.success==true) | .data' "$1") || { printf '%s\n' "${out:-null}"; return 1; }
+    | select(all(.[]; ok)) | last | select(.success==true
+      and (.code | IN(null,"",0,"0",200,"200","SUCCESS"))
+      and (.codeEnum | IN(null,"","SUCCESS"))) | .data' "$1") || { printf '%s\n' "${out:-null}"; return 1; }
   printf '%s\n' "$out"
+}
+
+eval_has_native() (
+  set -o pipefail
+  bl --introspect | jq -ers --args '
+    select(length==1) | .[0].commands | arrays
+    | select(all(.[]; (.path | type)=="array")) | any(.path==$ARGS.positional) | tostring' "$@"
+)
+
+eval_native() {
+  eval_scope >/dev/null || return 2
+  bl "$@" --config "$profile" --console-site "$console_site" --console-region "$console_region" \
+    --workspace-id "$workspace_id" --biz-from bailian-ft --output json
 }
 
 eval_scope() {
   jq -cen --arg profile "$profile" --arg site "$console_site" --arg region "$console_region" --arg ws "$workspace_id" '
     {profile:$profile,site:$site,region:$region,workspaceId:$ws} | select(all(.[]; length>0))'
+}
+
+eval_fields() {
+  jq -ces 'select(length==1) | .[0].predictConfig | if type=="string" then fromjson else . end
+    | arrays | map(.key=(.key // .name) | select(.key=="enable_thinking" or .hidden!=true))
+    | select(all(.[]; (.key|type)=="string" and (.key|length)>0) and (map(.key)|unique|length)==length)'
+}
+
+eval_form() {
+  local scope raw fields
+  scope=$(eval_scope) || return 1
+  if [[ ${1:-${eval_form_use:-preview}} == submit ]]; then
+    raw=$(eval_data model-params-console.json) || return 1
+    fields=$(eval_fields <<< "$raw") || return 1
+    jq -es --argjson fields "$fields" 'length==1 and .[0].source=="console" and .[0].fields==$fields' \
+      param-schema.json >/dev/null || return 1
+  fi
+  jq -en --slurpfile schema param-schema.json --slurpfile form form-values.json --argjson scope "$scope" \
+    --arg model "$model_code" --arg base "$base_model" -f "$skill_dir/scripts/validate_eval_form.jq"
 }
 ```
 
@@ -97,13 +134,44 @@ eval_call() {
 1. **冻结输入。** 记录数据版本或内容摘要、唯一的样本键、完整条数、评分规则版本、业务门槛、采样次数及预测设置。按[准备评测输入和维度](inputs.md)取得数据条目、已发布维度 ID、部署 ModelCode 和原基模元数据。训练任务 ID、checkpoint 名、训练验证文件均不能代替这些输入。
 2. **核对费用与授权。** 在线推理量按样本数 × 新跑目标数 × 单样本采样次数算。规则评分不调用裁判模型；大模型评估另核裁判调用，已部署模型按实际部署方式核对费用。用户只问效果或预算时可先解读已有报告。已有预测、评测集、维度和任务分别复用；上传、新建维度或付费评测各按原授权办理。[评测计费](https://help.aliyun.com/zh/model-studio/model-evaluation-overview)
 3. **组装同一份请求。** 将[完整合成模板](create.json)复制为运行目录的 `create.json`。替换任务名、`evalSetList`、目标的 `modelId`、`ancestorModelId`、`modelTypeIds`、`predictConfig` 和 `dimensionCode`，核实数据实收数与授权的采样、并发设置。文件里的示例 ID 和数字仅供看结构。在已有部署上评测，模型类型来自所训基模的目录回执。模板一次评一个目标。若两侧都缺预测，分别用基模和部署候选生成请求，保存各自的任务 ID 和目标码；已有一侧时只补另一侧。
-以下示例用于一个已核准的文本模型。平台数据集沿用[原版本的文本格式](inputs.md#选择评测集或已有预测)，本地上传使用已校验的 ChatML。先从[已部署目标](inputs.md#核对已部署的评测目标)或[预置目标](official-target.md)取得本次的 `eval-target.json`，再将核过的实际推理参数保存为 `predict.json`，并设置获准的 `concurrency`、`sample_k` 和任务名。在首次提交前，用原数据条目和基模回执生成请求。生成后逐项对照原确认记录；涉及上传内容、模型、维度或次数的变动，只确认变化项。
+以下示例用于一个文本模型。平台数据集沿用[原版本的文本格式](inputs.md#选择评测集或已有预测)，本地上传使用已校验的 ChatML。先从[已部署目标](inputs.md#核对已部署的评测目标)或[预置目标](official-target.md)取得本次的 `eval-target.json`，再按[确认本次在线推理参数](inputs.md#确认本次在线推理参数)保存原目标的 `param-schema.json` 与本次 `form-values.json`，设置拟用的 `concurrency`、`sample_k` 和任务名。准备付费提交的确认稿时，使用同一目录中经 Console 成功回执核对的表单；只有原生查询结果时，按参数页的 `eval_form_use=submit` 取一次严格回执。组装时按当前表单重新生成 `predict.json`，连同原数据条目和基模回执组装请求。只有老版 `predict.json` 或手填模板时，先在原空间找回模型参数表，核对本次选值，再生成草稿。
 
-已部署目标由原空间选择器核准，组装时用其 `modelCode` 作为推理目标，用对应 `base-model.json` 的 `typeIds` 填写模型类型。基模详情的 `supportEval=false` 仅描述基模本身。预置模型已由[官方目录](official-target.md)写好 `model-meta.json`，运行目录里没有 `base-model.json`，下例第一行会保留该文件。
+已部署目标由原空间选择器核准，组装时用其 `modelCode` 作为推理目标，用对应 `base-model.json` 的 `typeIds` 填写模型类型。基模详情的 `supportEval=false` 仅描述基模本身。预置模型已由[官方目录](official-target.md)写好 `model-meta.json`，运行目录里没有 `base-model.json`，下例第一行会保留该文件。旧草稿把采样字段平铺于 `predictConfig` 时，从核过的原始表单重新组装预览，让目标配置和 `modelConfigList` 保存相同的参数。
+
+**平台数据集先用原生 CLI 预演。** 本机列出 `eval task create` 时，以下命令按评测版本 ID、原模型和维度运行 `--dry-run`，从回显读取这次的推理参数。预演里的模型祖先、数据集名称与条数仍是占位，最终草稿使用原空间已核实的回执。仅在命令目录明确缺少该子命令，或输入为已上传的本地在线评测文件时，使用已有表单直接组装。原生预演失败时保留错误并停止。
 
 ```bash
+(
+set -e -o pipefail
 [[ ! -e base-model.json && -s model-meta.json ]] || eval_data base-model.json > model-meta.json
-jq -e --slurpfile ds dataset-entry.json --slurpfile meta model-meta.json --slurpfile pred predict.json \
+predict_file=predict.json
+eval_form > "$predict_file" || exit 1
+if jq -e '.source=="bailian_console"' dataset-entry.json >/dev/null; then
+  native_create=$(eval_has_native eval task create) || exit 1
+  case "$native_create" in
+    true)
+      version_id=$(eval_data eval-version.json | jq -er --slurpfile ds dataset-entry.json '
+        select(.releaseStatus==2 and .bizId==$ds[0].evalSetCode and .dataCount==$ds[0].count)
+        | .datasetId | strings | select(length>0)') || exit 1
+      jq -e '{modelParams: ((.modelParam // "{}") | fromjson), systemPrompt: .systemMessage} | with_entries(select(.value!=null))' \
+        predict.json > native-options.json || exit 1
+      bl eval task create --config "$profile" --console-site "$console_site" --console-region "$console_region" \
+        --workspace-id "$workspace_id" --biz-from bailian-ft --scenario text-generation --name "$task_name" \
+        --target-id "$model_code" --dataset-id "$version_id" --dimension-ids "$dimension_id" \
+        --samples-per-case "$sample_k" --concurrency "$concurrency" --config-file @native-options.json \
+        --dry-run --output json > native-preview.json || exit 1
+      jq -e --slurpfile form native-options.json --arg model "$model_code" '
+        .data.reqDTO as $r | $r.evaluationTaskConfig.graderTaskConfig.evalTargetList[0].config.modelConfig as $m
+        | select($r.modelConfigList==[$m] and $m.modelId==$model and $m.parameters==$form[0].modelParams
+                 and (($m.predictConfig.modelParam // "{}")|fromjson)==$m.parameters
+                 and $m.predictConfig.systemMessage==$form[0].systemPrompt)
+        | $m.predictConfig // {}' native-preview.json > native-predict.json || exit 1
+      predict_file=native-predict.json ;;
+    false) : ;;
+    *) exit 1 ;;
+  esac
+fi
+jq -e --slurpfile ds dataset-entry.json --slurpfile meta model-meta.json --slurpfile pred "$predict_file" \
   --slurpfile target eval-target.json --argjson scope "$(eval_scope)" \
   --arg name "$task_name" --arg model "$model_code" --arg base "$base_model" --arg dim "$dimension_id" \
   --argjson n "$sample_count" --argjson concurrency "$concurrency" --argjson k "$sample_k" '
@@ -117,37 +185,69 @@ jq -e --slurpfile ds dataset-entry.json --slurpfile meta model-meta.json --slurp
                 then .sampleFormat | select(.=="CHATML" or .=="PROMPT_COMPLETION")
               elif .source=="user_upload" and ([.fileConfigMap.JSONL.bucket,.fileConfigMap.JSONL.fileKey]|all(nonblank)) then "CHATML"
               else empty end) as $format
+  | $pred[0] as $p
+  | select(($p|type)=="object" and (($p|keys)-["modelParam","systemMessage"]|length)==0
+           and (($p|has("systemMessage")|not) or ($p.systemMessage|type)=="string"))
+  | (if ($p|has("modelParam")) then $p.modelParam | fromjson | select(type=="object") else {} end) as $params
   | .reqDTO.taskName=$name
   | .reqDTO.evaluationTaskConfig |= (.taskConcurrency=$concurrency | .graderTaskConfig |= (
       .evalSetList=[$ds[0]|del(.sampleFormat)] | .sampleFormat=$format | .inferenceSampleCount=$k
       | .dimensionList[0].dimensionCode=$dim
       | .evalTargetList[0].config.modelConfig |= (
           .modelId=$target[0].modelCode | .ancestorModelId=$target[0].ancestorModelId
-          | .modelTypeIds=$meta[0].typeIds | .predictConfig=$pred[0])))
+          | .modelTypeIds=$meta[0].typeIds | .parameters=$params
+          | if $p=={} then del(.predictConfig) else .predictConfig=$p end)))
+  | .reqDTO.modelConfigList=[.reqDTO.evaluationTaskConfig.graderTaskConfig.evalTargetList[0].config.modelConfig]
   | select(($ds|length)==1 and ($ds[0].count|type=="number" and .==floor and .>0) and ($pred|length)==1
            and ($base|length)>0 and $meta[0].modelId==$base
            and ($meta[0].typeIds|type)=="array" and ($meta[0].typeIds|length)>0
            and ($pred[0]|type)=="object" and ($name|length)>0 and ($name|length)<=50
            and ($model|length)>0 and ($dim|test("^[1-9][0-9]*$"))
-           and ($k|type=="number" and .==floor and .>=1)
+           and ($k|type=="number" and .==floor and .>=1 and .<=20)
            and ($concurrency|type=="number" and .==floor and .>=1 and .<=20))' \
-  "$skill_dir/references/evaluation/create.json" > create.json
+  "$skill_dir/references/evaluation/create.json"
+) > create.json
 ```
 
-**只提交一次。** 用户只要计划时交付本地请求即止。提交时再比对当前 profile、站点、地域、空间以及草稿中的模型和祖先模型，防止误用另一份草稿。获得本次授权后，先在运行记录写明请求摘要、时间、费用范围及“即将提交”，再执行下列命令。回执文件使用本次尝试专属路径。若已有发送记录，先对账。
+**先展示，再按确认的草稿提交。** 保存本地预览及本次参数表（含留空字段的默认值、范围），向用户展示目标、数据与题数、维度、推理参数完整方案、采样次数、并发和预计费用。只查参数、预算或预览时到此结束。用户确认这份方案后，再提交同一份草稿。值、默认选择、推理方或输入有变化时，先展示差异，在新的私有运行目录保存本次材料和预览，重新取得确认。保留原预览与授权记录。
 
 ```bash
-submit_json=$(jq -ces --slurpfile target eval-target.json --argjson scope "$(eval_scope)" --arg model "$model_code" --arg base "$base_model" '
+( set -C
+  if [[ ${eval_form_use:-preview} == submit ]]; then eval_form submit >/dev/null || exit 1; fi
+  jq -es --slurpfile schema param-schema.json --argjson scope "$(eval_scope)" '
+  select(length==1 and ($schema|length)==1 and $schema[0].scope==$scope and ($schema[0].fields|type)=="array")
+  | {scope:$scope,fields:($schema[0].fields|sort_by(.key)),request:.[0]}' create.json > eval-preview.json )
+```
+
+**发送已确认的完整请求。** 实测 `bl 2.18.1` 和 `2.18.2` 的原生创建会在发送前重新解析目标。与预置 ID 同名的部署可被优先选中；部署的祖先字段可能回填为部署码，数据版本仅返回 `dataCount` 时创建请求会省略条数。这些版本通过下方 `console call` 发送原草稿。原生预演里的 `targetCode` 仅用于本地计划，任务创建后的真实目标码从回执读取。
+
+**只提交一次。** 先在运行记录写明确认来源、请求摘要、时间、费用范围及“即将提交”，再将已确认的预览与当前空间、原模型和完整待发请求逐字段对照。回执文件使用本次尝试专属路径。若已有发送记录，先对账。
+
+```bash
+[[ ! -e create-attempt.json && ! -e create-receipt.json ]] || { printf '%s\n' '已有发送记录或回执，请只读对账。' >&2; exit 1; }
+form=$(eval_form submit) || { printf '%s\n' '当前空间、模型或推理表单未核实，请重新准备在线评测参数。' >&2; exit 1; }
+submit_json=$(jq -ces --argjson form "$form" --slurpfile target eval-target.json --argjson scope "$(eval_scope)" --arg model "$model_code" --arg base "$base_model" '
   select(length==1 and ($target|length)==1 and ($model|length)>0 and ($base|length)>0)
   | .[0] | .reqDTO.evaluationTaskConfig.graderTaskConfig.evalTargetList as $rows
   | select($target[0].scope==$scope and $target[0].supportEval==true and $target[0].modelCode==$model and $target[0].ancestorModelId==$base
            and ($rows|length)==1 and $rows[0].config.modelConfig.modelId==$model
-           and $rows[0].config.modelConfig.ancestorModelId==$base)' create.json)
+           and $rows[0].config.modelConfig.ancestorModelId==$base)
+  | $rows[0].config.modelConfig as $m
+  | select(.reqDTO.modelConfigList==[$m] and (($m.predictConfig // {}|keys)-["modelParam","systemMessage"]|length)==0
+           and $m.parameters==(if $m.predictConfig.modelParam==null then {} else $m.predictConfig.modelParam|fromjson end)
+           and $m.parameters==(($form.modelParam // "{}")|fromjson) and $m.predictConfig.systemMessage==$form.systemMessage)' create.json) || {
+  printf '%s\n' '草稿与当前目标或推理表单不符，请核对差异并重新确认。' >&2; exit 1;
+}
 if jq -e 'has("cornerstoneParam")' <<< "$submit_json" >/dev/null; then
   printf '%s\n' '提交草稿含顶层 cornerstoneParam，请核对原草稿。' >&2
   exit 2
 fi
-[[ ! -e create-receipt.json ]] || { printf '%s\n' '请先核对已有创建回执。' >&2; exit 1; }
+jq -es --argjson scope "$(eval_scope)" --argjson send "$submit_json" \
+  --slurpfile schema param-schema.json \
+  'length==1 and .[0].scope==$scope and .[0].request==$send and .[0].fields==($schema[0].fields|sort_by(.key))' \
+  eval-preview.json >/dev/null || {
+  printf '%s\n' '当前草稿或空间与已确认预览不符，请先展示变化并重新确认。' >&2; exit 1;
+}
 scope=$(eval_scope)
 ( set -C; jq -c --argjson scope "$scope" \
     '{scope:$scope,taskName:.reqDTO.taskName,taskType:"GRADER",sentAt:(now|todateiso8601)}' <<< "$submit_json" > create-attempt.json ) || {
@@ -198,7 +298,29 @@ jq -es --arg name "$task_name" --arg t "$task_type" '[.[].data.DataV2.data.data.
 
 ## 查询原任务和评测进度
 
-`get` 和 `getEvalStatistic` 均传原回执的数值 `reqDTO.id`。先核对原 ID、目标模型、维度及 `targetCode`。详情中的状态陌生时保留原回执并停止解读。
+**只看 CLI 显示的进度。** 按原空间和任务 ID 运行一次原生查询。返回的 `business_success_verified: false` 表示 CLI 给出了状态，原始业务回执尚未核验。需要确认任务确实失败或完成时，直接走下方的原始详情查询。需要等待时设 `wait_for_task=1`，最多等 120 秒，进入人工标注或终态即返回，超时后沿用原 ID。
+
+```bash
+(
+  set -e -o pipefail
+  id=$(jq -ern --argjson id "$task_id" '$id | select(type=="number" and .==floor and .>0 and .<=9007199254740991)')
+  native_get=$(eval_has_native eval task get) || exit 1
+  case "$native_get" in
+    true) ;;
+    false) printf '%s\n' '当前 CLI 缺少 eval task get，请用下方原始详情查询。' >&2; exit 2 ;;
+    *) exit 1 ;;
+  esac
+  set -- eval task get --task-id "$id"
+  case "${wait_for_task:-0}" in
+    0) ;; 1) set -- "$@" --follow --interval 10 --poll-timeout 120 ;; *) exit 2 ;;
+  esac
+  eval_native "$@" |
+    jq -e --argjson id "$id" 'select(.id==$id) | .status as $s
+      | select(["WAITING","RUNNING","SCORING","MARKING","FAILED","ABORTED","FINISH"] | index($s)!=null) | {id,status,business_success_verified:false}'
+)
+```
+
+**核实任务、实际推理参数或结果。** `bl eval task get` 输出任务对象，`bl eval report get` 输出 `{task,statistic}`。2.18.1、2.18.2 的原生输出均省略网关业务回执，遇到内层缺少成功标志或同时返回成功与错误码时仍可能显示任务。归档和核分时直接按下例检查完整回执，再比对原 ID、目标模型、维度及 `targetCode`。两次查询均传原回执的数值 `reqDTO.id`。创建断连时沿用上一节带 `sourceList:["EVALUATION"]` 的候选查询，这两个版本的 `bl eval task list --type custom` 只设置任务类型过滤，未限定来源。
 
 ```bash
 lookup_json=$(jq -cen --argjson id "$task_id" '$id | select(type=="number" and .==floor and .>0 and .<=9007199254740991) | {reqDTO:{id:.}}')
@@ -208,6 +330,15 @@ eval_data "$detail_file" | jq -e --argjson id "$task_id" 'select(.id==$id) | .st
   | select(["WAITING","RUNNING","SCORING","MARKING","FAILED","ABORTED","FINISH"]|index($s)!=null)
   | {id,status,targets:[.evaluationTaskConfig.graderTaskConfig.evalTargetList[]? | {targetCode,modelId:.config.modelConfig.modelId}],dimensionIds}'
 cp "$detail_file" task.json
+```
+
+只查已有任务的推理参数时，按原任务、目标码和模型读取该目标记录。对照原确认单，分别查看 `parameters`、`predictConfig.systemMessage` 和 `predictConfig.modelParam` 中的 JSON；有些详情只回显后两项。未回显的字段填“任务未回显”；后续查询的当前默认值无法还原这次运行。结果集任务记录的是既有输出的生成来源。
+
+```bash
+eval_data task.json | jq -e --argjson id "$task_id" --arg code "$target_code" --arg model "$model_code" '
+  select(.id==$id) | [.evaluationTaskConfig.graderTaskConfig.evalTargetList[]
+    | select(.targetCode==$code and .config.modelConfig.modelId==$model)]
+  | select(length==1) | .[0].config.modelConfig | {modelId,parameters,predictConfig}'
 ```
 
 详情匹配后取统计。`finishCount` 包含失败和终止条目；下例保留未知计数为 `null`，按状态给出下一步。
@@ -240,6 +371,8 @@ cp "$stats_file" stats.json
 ## 逐页核对报告
 
 每个任务、目标使用独立的私有目录。用详情中的 `task_id`、`target_code` 查询，`page` 从 1 开始。默认读取逐次采样，一次推理一行。需要按题查看 Pass@K 时，先确认当前控制台支持聚合视图，设置 `report_view=aggregate`、`sample_k`（每题实际采样次数）和 `metric_k`（要查看的 K）。切回逐次采样时设 `report_view=samples`。基准报告按[原题库和层级](baselines.md)准备范围后，设 `report_view=benchmark`。
+
+`bl eval case list` 可按目标和页码浏览逐次采样或按题聚合，`bl eval report get` 提供任务统计摘要。2.18.1、2.18.2 的样本列表没有题库与层级筛选选项，原生结果也不含原页的网关请求 ID。缺页追踪、按题库核分和完整分母验收沿用下面的分页回执。
 
 ```bash
 (

@@ -31,7 +31,7 @@ unset result_file_key
 
 ## 创建只评分的任务
 
-沿用[原空间的 Console 函数](console.md#绑定原工作空间)。准备任务名 `task_name`、上传的对象键 `result_file_key`、产出模型的 `model_code`、其 `base_model` 和[已发布的评分维度](inputs.md#复用或发布评分维度) `dimension_id`。将已有生成参数的原始表单值存为本地 `generation.json`，例如 `{"temperature":0}`；无显式参数时用 `{}`。这些值记录预测来源。下列请求按控制台评测页面 `0.0.137` 核对，使用一个文本目标、一个维度、并发 1。
+沿用[原空间的 Console 函数](console.md#绑定原工作空间)。准备任务名 `task_name`、上传的对象键 `result_file_key`、产出模型的 `model_code`、其 `base_model` 和[已发布的评分维度](inputs.md#复用或发布评分维度) `dimension_id`。将原生成回执里已知的参数存为 `generation.json`，例如 `{"temperature":0,"enable_thinking":false,"stop":[]}`。无显式参数时用 `{}`；原始配置缺失时另记“生成参数未知”，保留原预测。当前模型的默认值仅用于新推理。确认单注明百炼只给已有输出评分，被测模型新增推理 0 次；若希望新参数生效，先核对重新推理的范围与授权。下列请求按控制台评测页面 `0.0.137` 核对，使用一个文本目标、一个维度、并发 1。
 
 ```bash
 predictions_request() {

@@ -8,10 +8,12 @@
 
 业务排行榜按绑定维度给多个任务排名；要跑标准题库时另走[基线评测](baselines.md)。沿用[原空间调用](console.md#绑定原工作空间)，把原榜 ID 设为 `board_id`。只有榜名时，先用 `eval_call zeldaEasy.broadscope-eval.leaderboardService.list '{"reqDTO":{"pageNum":1,"pageSize":20}}'` 按 `totalCount` 翻页列出本空间的榜，按名称唯一匹配后取其 `leaderboardId`；同名或查无结果时停下核对。下例按控制台评测页 `0.0.137` 的榜单详情合约只读查询，在本次核对专属目录运行。
 
+`bl eval ranking get --ranking-id` 在 2.18.1 和 2.18.2 可读榜单。若控制台同时返回榜单数据与业务拒绝码，这两个版本仍可能输出该榜的数据并成功退出。交付分数时直接用下例核验完整回执，再按原榜 ID 取维度和分数。
+
 ```bash
 board_query=$(jq -cen --argjson id "$board_id" '
-  select($id|type=="number" and .==floor and .>0 and .<=9007199254740991) | {reqDTO:{leaderboardId:$id}}')
-eval_call zeldaEasy.broadscope-eval.leaderboardService.detail "$board_query" > board-result.json
+  select($id|type=="number" and .==floor and .>0 and .<=9007199254740991) | {reqDTO:{leaderboardId:$id}}') || exit 1
+eval_call zeldaEasy.broadscope-eval.leaderboardService.detail "$board_query" > board-result.json || exit 1
 eval_data board-result.json | jq -e --argjson id "$board_id" '
   select(.leaderboardId==$id and (.dimensionDTOList|type)=="array" and (.leaderboardItemDTOList|type)=="array")
   | {leaderboardId,name,dimensions:[.dimensionDTOList[] | {dimensionId,version}],

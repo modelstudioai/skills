@@ -2,11 +2,11 @@
 
 ## 检查本机运行条件
 
-要操作百炼或检查工具版本时，在实际执行任务的终端运行 `command -v bl` 和 `bl --version`。按本次任务用子命令的 `--help` 核对所需入口和参数，例如托管评测用 `bl console call --help`。找不到 `bl` 时，检查已知安装目录是否只是缺少 PATH；已有可执行文件就按绝对路径验证。确实缺失时，按下文准备。 [百炼 CLI 安装说明](https://help.aliyun.com/zh/model-studio/cli/installation)
+要操作百炼或检查工具版本时，在实际执行任务的终端运行 `command -v bl` 和 `bl --version`。按本次任务用子命令的 `--help` 核对所需入口和参数，例如托管评测可从 `bl --introspect` 确认当前版本是否列出 `eval target get`、`eval task create` 或 `eval task get`，再查所用命令的帮助。需要原始业务回执时核对 `bl console call --help`。找不到 `bl` 时，检查已知安装目录是否只是缺少 PATH；已有可执行文件就按绝对路径验证。确实缺失时，按下文准备。 [百炼 CLI 安装说明](https://help.aliyun.com/zh/model-studio/cli/installation)
 
 只核对已有本地回执时可直接读材料。运行包内脚本时按该步骤核对解释器和工具。用户另行提供配方或要求检查其他工具时，按其说明核对所需依赖，例如用 `uv --version` 读取当前版本。
 
-只问环境时，交付实际工具路径、版本和缺项，到此结束。安装 Skill、准备环境或执行需要 CLI 的任务时，接着准备 CLI。首次访问百炼时按[认证与工作空间](authentication.md)核对所需身份。生产首次缺少管理面身份且尚未选择方式时，展示[三种授权方式](authentication.md#选择生产控制台授权方式)，请用户选择。已有 OAuth 且训练缺少模型 Key 时，直接[配置目标空间的模型 API Key](authentication.md#为训练配置模型-api-key)，接回原参数查询。
+只问环境时，交付实际工具路径、版本和缺项，到此结束。安装 Skill、准备环境或执行需要 CLI 的任务时，接着准备 CLI。首次访问百炼时按[认证与工作空间](authentication.md)核对所需身份。生产首次缺少管理面身份且尚未选择方式时，展示[三种授权方式](authentication.md#选择生产控制台授权方式)，请用户选择。训练查询缺少模型 Key 时，直接[配置目标空间的模型 API Key](authentication.md#为训练配置模型-api-key)，接回原参数查询。
 
 ## 安装 Skill 时准备 CLI
 

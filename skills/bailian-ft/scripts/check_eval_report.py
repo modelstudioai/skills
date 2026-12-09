@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import sys
 
-from upload_eval_file import gateway_ok
+from upload_eval_file import business_ok, gateway_ok
 
 
 def require(condition, reason):
@@ -20,7 +20,7 @@ def report_data(receipt):
     version = gateway.get("DataV2", {}) if isinstance(gateway, dict) else {}
     business = version.get("data", {}) if isinstance(version, dict) else {}
     require(all(gateway_ok(layer) for layer in (receipt, gateway, version, business))
-            and business.get("success") is True and isinstance(business.get("data"), dict),
+            and business_ok(business) and isinstance(business.get("data"), dict),
             "网关或业务回执未成功")
     return business["data"]
 

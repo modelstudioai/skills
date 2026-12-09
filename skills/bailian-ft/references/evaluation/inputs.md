@@ -30,11 +30,36 @@ eval_call zeldaEasy.broadscope-platform.modelInstance.listDeployedModel.m_efm "$
 | 查询结果 | 怎样接续 |
 | --- | --- |
 | 唯一一项精确匹配，支持评测且祖先模型与训练回执一致 | 可以准备创建。早先的创建被拒不改变这一结论，以本次选择器回执为准，提交前按同一 ModelCode 复核。只问是否可评时交付该 ModelCode 和核对结果。要实际发起推理时，再用同一服务的[就绪与试用回执](../deployment/overview.md#检查就绪并试用)，并核对下文的推理设置。 |
-| 同名服务可评，但原码缺席、重复，或与训练基模不符 | 保留原 ModelCode，回查原空间和所选 checkpoint 的部署记录，再按原码查询。该选择器最多返回 100 条候选；空结果只能说明本次未找到匹配。 |
-| 原部署的 `supportEval` 为假、缺失，或该行是模型路由 | 在评测创建页核对同一空间、同一 ModelCode 的可选状态。记录拒绝或待核原因，取得原目标明确可评的回执后再组装请求。切换目标需与用户核对。 |
+| 可评列表中没有原 ModelCode | 按[在线评测找不到原部署时](#在线评测找不到原部署时)查原服务。空列表只说明本次筛选没有命中。 |
+| 原码重复、祖先不符、评测资格缺失或该行是模型路由 | 回查原空间、所选 checkpoint 和评测创建页，记录待核原因。切换目标需与用户核对。 |
+| 原部署唯一匹配且 `supportEval=false` | 只问资格时，报告该空间内该部署当前不可选。还要完成文本评测时，按下节核对用户接受的推理方式。 |
 | 业务拒绝、凭证变化或回包结构不符 | 保留脱敏错误和原目标。先前的回执仅供对账。回到[原空间认证](../setup/authentication.md)或当前创建页核对，恢复后重新读取选择器。 |
 
 交接时分别写清原空间、模型调用标识、当前可评状态和恢复条件。例如原部署不可评时，保留该部署的当前值；恢复条件写明同一调用标识应取得什么结果。用户指定机读格式时，按其字段和类型交付。
+
+### 在线评测找不到原部署时
+
+可评列表查询成功、原 ModelCode 缺席时，用同一空间和调用标识再查一次已部署模型，去掉评测和模型类型筛选。该回执只用于诊断。业务报错、结果不唯一、祖先不符或资格缺失时，保留待核状态，到原空间创建页复核。
+
+```bash
+(
+  set -e -o pipefail
+  eval_data deployed-options.json | jq -e --arg model "$model_code" '
+    select((.records|type)=="array") | [.records[] | select(.modelCode==$model)] | length==0' >/dev/null || exit 1
+  diagnostic_json=$(jq -cen --arg model "$model_code" 'select($model|length>0) |
+    {input:{modelName:$model,page:1,itemsPerPage:100}}') || exit 1
+  eval_call zeldaEasy.broadscope-platform.modelInstance.listDeployedModel.m_efm "$diagnostic_json" > deployed-diagnostic.json || exit 1
+  eval_data deployed-diagnostic.json | jq -ce --arg model "$model_code" --arg base "$base_model" '
+    select(($model|length)>0 and ($base|length)>0 and (.records|type)=="array")
+    | [.records[] | select(.modelCode==$model)] | select(length==1) | .[0]
+    | select(.ancestorModelId==$base and .plan!="mr" and (.supportEval|type)=="boolean")
+    | {modelCode,ancestorModelId,supportEval}'
+)
+```
+
+- **用户要求平台在线推理。** 保留原 ModelCode 和资格回执。若用户要等，在约定窗口内复查上方带评测筛选的选择器，到期仍不可选就交付阻塞原因。只有该选择器唯一命中原码且符合准入条件，才可准备在线任务。
+- **用户接受原部署推理、百炼评分。** 只适用于文本。先说明推理由原部署执行、结果集由百炼评分，以及补推、裁判和保留部署的费用。原授权已覆盖就继续；原约定仅限平台在线推理时，先确认是否改用此路线。[自定义评测的数据来源](https://help.aliyun.com/zh/model-studio/create-custom-evaluation-task)
+- **补齐预测并交付报告。** 按冻结样本键、原 ModelCode、提示模板和采样设置核对已有输出。只需评分时直接[复用预测](predictions.md)；仍缺输出时先核对[原端点、凭证和就绪状态](../deployment/overview.md#检查就绪并试用)，按[逐题回执](local.md)只补缺项，保存每题输出或失败。沿用所选站点和 profile，由宿主注入同空间的模型 Key。结果固定后按授权的窗口[停用或释放原服务](../deployment/lifecycle.md#停止调用停用服务与解除订阅)，评分可独立继续。按[结果集评分](predictions.md)核对原任务和逐题报告，分别交付冻结题数、复用数、补推数、平台实收及评分数，缺项保留在原分母中。
 
 ## 模型与推理设置
 
@@ -45,6 +70,48 @@ model_json=$(jq -cn --arg model "$base_model" '{input:{modelId:$model}}')
 eval_call zeldaEasy.broadscope-platform.modelCenter.getModelDetails "$model_json" > base-model.json
 eval_data base-model.json | jq -e --arg id "$base_model" 'select(.modelId==$id and (.typeIds|type)=="array" and (.typeIds|length)>0) | {modelId,typeIds,supportEval}'
 ```
+
+### 确认本次在线推理参数
+
+在原空间用 `bl eval target get` 只读查询参数表。部署产物查已核对的祖先模型 ID，预置模型查自身 ID。评测对象仍取原 ModelCode；参数表只说明怎样配置推理，在线准入另按上文选择器核对。返回的可见项、类型、默认值、范围和枚举随模型而变。[自定义评测任务配置](https://help.aliyun.com/zh/model-studio/create-custom-evaluation-task)
+
+沿用[原空间](console.md#绑定原工作空间)的 profile、站点和地域。仅查询或预演时使用默认的 `eval_form_use=preview`，原生命令按 `--workspace-id` 解析空间身份；缺少该子命令的版本使用控制台兼容调用。准备让用户确认并实际提交时设 `eval_form_use=submit`，直接取得控制台评测页 `0.0.137` 的原始业务回执。实测 `bl 2.18.2` 的原生命令可在内层缺少成功标记或还带错误码时输出字段，正式提交需要核对原始成功标记与错误码。本次同一私有目录已有原空间、原目标的有效严格回执时直接复用。更换身份、目标或重新授权后重新查询。
+
+```bash
+(
+  set -e -o pipefail
+  scope=$(eval_scope)
+  : "${model_code:?请核实评测目标}" "${base_model:?请核实基模}"
+  case "${eval_form_use:-preview}" in
+    submit) native=false ;;
+    preview) native=$(eval_has_native eval target get) || exit 1 ;;
+    *) exit 1 ;;
+  esac
+  case "$native" in
+    true) source=native
+          bl eval target get --config "$profile" --console-site "$console_site" --console-region "$console_region" \
+            --workspace-id "$workspace_id" --target-id "$base_model" --biz-from bailian-ft --output json > model-params.json || exit 1 ;;
+    false) source=console
+           params_query=$(jq -cn --arg model "$base_model" '{modelId:$model}') || exit 1
+           eval_call zeldaEasy.broadscope-eval.modelPredictRpcService.getMultiModelPredictConfig "$params_query" > model-params-console.json || exit 1
+           eval_data model-params-console.json > model-params.json || exit 1 ;;
+    *) exit 1 ;;
+  esac
+  eval_fields < model-params.json | jq -e --arg source "$source" --argjson scope "$scope" --arg model "$model_code" --arg base "$base_model" '
+    {source:$source,scope:$scope,modelCode:$model,ancestorModelId:$base,fields:.}'
+) > param-schema.json &&
+jq '.fields' param-schema.json
+```
+
+向用户逐项展示「参数 / 当前模型的默认值与范围 / 本次拟用值或留空 / 选择依据」。展开高级参数。思考开关 `enable_thinking` 与多轮思考保留 `preserve_thinking` 分列；采样核对 `temperature`、`top_p`、`top_k`；停止条件核对 `stop`；重复与出现惩罚分列 `repetition_penalty`、`presence_penalty`。仅将参数表中的可编辑项列为可设置。用户点名但表中缺失的标为“本模型未列出”；默认值、范围或端点开闭未获证实时写“未返回”。连同实际可用的 System Prompt、其他模型专属字段、每题采样次数、并发、费用及推理方一起确认。
+
+按核过的表单准备 `form-values.json`。采用界面已填的默认值时照录；决定留空、不传的选填项省略或填 null，并说明实际默认取决于服务。必填项留空时，展示允许的候选值，等用户选定。显式 `false`、数值 `0`、`stop` 的空数组或多个字符串均保留原 JSON 类型和顺序。范围、枚举和可编辑性按原表核对。枚举未返回候选值时，只能采用已声明的默认值或留空；要改选先在原模型创建页核实。把 `skill_dir` 设为当前安装的 `SKILL.md` 所在目录。下例按[原空间与目标](console.md#绑定原工作空间)核验两份输入并生成本地预览。System Prompt 单列，其他设置编码为 `modelParam`。保存 `param-schema.json` 与 `form-values.json` 供组装和提交时复核。
+
+```bash
+eval_form > predict.json
+```
+
+用户只要求核对参数、调整方案或看预算时，交付本地预览。正式提交前按[确认本次草稿](console.md#准备并创建自定义任务)取得授权。已有预测的参数取自原生成记录，按[结果集评分](predictions.md)交接。
 
 ## 选择评测集或已有预测
 

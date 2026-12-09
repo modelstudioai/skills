@@ -10,10 +10,12 @@
 
 此入口已按控制台评测页面 `0.0.137` 核对。先选择用户要测的能力。文本生成传 `text_generation`，已确认支持视觉理解的模型可传 `visual_understanding`。将所选值设为 `scenario`。目录按类别分组，从非空组读取实际 `code`、名称和题量。
 
+`bl eval benchmark list --scenario text-generation` 在 2.18.1 和 2.18.2 可浏览题库。若控制台同时返回题库数据与业务拒绝码，这两个版本仍可能返回分组目录并成功退出。为创建任务选库时直接用下例取得完整回执，只有查询成功并唯一匹配题库代码才继续。
+
 ```bash
 catalog_request=$(jq -cn --arg s "$scenario" '{reqDTO:{evalScenario:$s}}')
-eval_call zeldaEasy.broadscope-eval.benchmarkService.listBenchmarks "$catalog_request" > catalog.json
-eval_data catalog.json | jq -e '[.[][] | {code,name,itemCount}] | select(length > 0)'
+eval_call zeldaEasy.broadscope-eval.benchmarkService.listBenchmarks "$catalog_request" > catalog.json || exit 1
+eval_data catalog.json | jq -e '[.[][] | {code,name,itemCount}] | select(length > 0)' || exit 1
 ```
 
 将用户选定的代码设为 `benchmark_code`。每个任务只选一个目标，`model_id` 用可调用的部署 ModelCode 或评测目录中的官方模型 ID，`model_category` 对应 `DEPLOYED` 或 `OFFICIAL`。示例跑一个题库的全部子维度，`sample_percent` 用获准的整数采样比例（1–100，100 为全量）。根据目录题量、模型价格与部署方式核对费用，确认 `task_name` 及授权后提交一次。小比例采样的实际题数可能高于按比例算出的值，例如 GSM8K 的 1319 题按 1% 抽样实得 50 题；预算按可能的上限估算，创建后以详情中该库的 `sampledTotal` 为准，与授权不符时先停下核对。

@@ -149,4 +149,8 @@ bl finetune metrics --config "$profile" --job-id "$job_id" --workspace-id "$work
 
 读取 `output.metrics[]`，按每条实际返回的 `step` 和指标名交付数值，分别标明训练集和验证集。例如 `train_loss` 有值而 `eval_loss` 缺失时，只报告训练损失。成功回执返回空数组时，报告该页暂无可见指标；缺失值保留为空。权限拒绝时报告查询失败，核对原空间后从同一页接续。[百炼微调 CLI](https://help.aliyun.com/zh/model-studio/cli/finetune)
 
+报告样本数时，分别写明输入文件行数、预处理或切分后的训练条数和验证条数。后两项从[同一任务日志](#查训练日志)查，例如日志只返回 `train_dataset size: 91`，输入为 100 条，就报告输入 100、实际训练 91、验证条数待核。过滤也会改变条数，两者相减无法算出验证条数。
+
+`train_acc`、`eval_acc` 等保留原字段、step、训练或验证侧和已核实的统计单位。令牌级准确率只衡量相应 Token 的命中；缺少单位说明时标注口径待核。要回答“有多少条路由判对”，用[独立评测](../evaluation/overview.md)逐条对照预测与标签，交付完全匹配的条数和分母。仅有训练指标时，独立样本级准确率待测。
+
 看完整趋势时，在同一任务、空间及每页大小下递增 `page`。核对 `output.page_no`、`page_size` 和 `total`；例如总计 101 条、每页 100 条，应读第 1、2 页。中途报错、出现缺页或总数变化时，列出已读页、已有步数范围和待核部分。需要从指标选择快照时，把同一步的验证值交给[模型导出](export.md)。RL 奖励、轨迹与 OPD 教师评分等专用指标，按 [RL](methods/rl.md#训练后选哪个快照还要不要训) 或 [OPD](methods/opd.md) 核对该任务实际提供的指标。
