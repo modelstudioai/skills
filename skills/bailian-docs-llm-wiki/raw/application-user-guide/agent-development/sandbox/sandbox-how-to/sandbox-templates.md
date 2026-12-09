@@ -6,12 +6,16 @@ source_url: https://help.aliyun.com/zh/model-studio/sandbox-templates
 
 模版定义沙箱的基础镜像、Harness 类型、资源规格、文件挂载、网络策略、环境变量与生命周期。基于模版可创建多个隔离实例。
 
-模版是创建沙箱实例的前提。一个模版可创建多个实例，实例继承模版的运行环境配置。在 [Harness Agent > 我的模版](https://bailian.console.aliyun.com/cn-beijing/sandbox/my-template) 管理全部模版。
+模版是创建沙箱实例的前提。一个模版可创建多个实例，实例继承模版的运行环境配置。在 [Harness Sandbox > 我的模版](https://bailian.console.aliyun.com/cn-beijing/sandbox/my-template) 管理全部模版。
 
 模版分为两类：
 
 -   **基础模版**：从代码解释器、浏览器、全能型三类基础镜像创建。
 -   **Harness 模版**：基于 Harness 镜像创建，内置 DeepSeek Harness、OpenClaw、Codex、Hermes Agent 等全托管运行时。
+
+> **说明**
+>
+> 通过 Harness 模版创建的实例最长运行 7 天；7 天内未手动暂停或恢复实例时，到期自动释放。
 
 <a id="创建模版"></a>
 
@@ -19,7 +23,7 @@ source_url: https://help.aliyun.com/zh/model-studio/sandbox-templates
 
 ## 创建模版
 
-在 [Harness Agent > 我的模版](https://bailian.console.aliyun.com/cn-beijing/sandbox/my-template) 点击**创建模板**，选择创建方式：
+在 [Harness Sandbox > 我的模版](https://bailian.console.aliyun.com/cn-beijing/sandbox/my-template) 点击**创建模板**，选择创建方式：
 
 | 创建方式 | 说明 |
 | --- | --- |
@@ -48,7 +52,7 @@ source_url: https://help.aliyun.com/zh/model-studio/sandbox-templates
 | 模版名称 | 必填，自定义 |
 | 模型 | 必选，选择 Harness 使用的模型 |
 | API Key | 必选，Harness 调用模型使用的 API Key |
-| 资源配置 | 必选。选择基础款、进阶款或旗舰款，价格与规格见[计费说明](../../agent-billing/sandbox-billing.md) |
+| 资源配置 | 必选。选择基础款、进阶款或旗舰款，价格与规格见[计费说明](../../../agent-billing/sandbox-billing.md) |
 | Agent Infra（可选） | 通过 MCP 连接内部或第三方服务；使用 Agent Infra 需要百炼 API Key |
 | 高级配置 | 按需配置文件挂载、网络配置、密钥库引用和环境变量 |
 
@@ -68,10 +72,6 @@ Harness 模版预置以下能力：
 | 网络配置 | 设置访问白名单规则与黑名单规则 |
 | 密钥库引用 | 选择已有密钥，多个模版可以复用同一引用。密钥只保存引用，实例启动时生效 |
 | 环境变量 | 以键值对形式注入环境变量 |
-
-> **说明**
->
-> Harness 模版暂不支持通过 API 创建，只能在控制台创建。
 
 <a id="创建基础模版"></a>
 
@@ -98,7 +98,7 @@ Harness 模版预置以下能力：
 | 字段 | 说明 |
 | --- | --- |
 | 模版名称 | 必填，自定义 |
-| 资源配置 | 必选。选择基础款、进阶款或旗舰款，价格与规格见[计费说明](../../agent-billing/sandbox-billing.md) |
+| 资源配置 | 必选。选择基础款、进阶款或旗舰款，价格与规格见[计费说明](../../../agent-billing/sandbox-billing.md) |
 
 <a id="高级配置"></a>
 
@@ -120,7 +120,7 @@ Harness 模版预置以下能力：
 
 > **说明**
 >
-> 通过 API 创建模版时，`mntConfig.mountPath` 必须以 `/home/user/workspace/uploads/` 开头。路径不在该目录下时，接口接受配置，但实例中不会出现文件。详见[文件上传](../../../application-api-reference/sandbox-api/sandbox-api-overview.md#h-sandbox-api-file-upload)。
+> 通过 API 创建模版时，`mntConfig.mountPath` 必须以 `/home/user/workspace/uploads/` 开头。路径不在该目录下时，接口接受配置，但实例中不会出现文件。详见[文件上传](../../../../application-api-reference/sandbox-api/sandbox-api-overview.md#h-sandbox-api-file-upload)。
 
 填写完成后点击**创建**。创建成功后模版出现在列表中。
 
@@ -142,7 +142,7 @@ Harness 模版预置以下能力：
 
 > **说明**
 >
-> 若模版仍存在运行中或已暂停的实例，将无法删除，需先释放这些实例。释放实例的操作详见[实例管理与使用](sandbox-sdk.md)。
+> 若模版仍存在运行中或已暂停的实例，将无法删除，需先释放这些实例。释放实例的操作详见[实例管理与使用](sandbox-instance-management.md)。
 
 <a id="通过-api-管理模版"></a>
 
@@ -150,4 +150,4 @@ Harness 模版预置以下能力：
 
 ## 通过 API 管理模版
 
-除控制台外，还可通过 API 管理基础模版。Harness 模版暂不支持通过 API 创建。详见 [Sandbox API - 模版管理](../../../application-api-reference/sandbox-api/sandbox-api-overview.md)。
+除控制台外，还可通过 API 创建和管理基础模版与 Harness 模版。Harness 模版在 API 中对应 MANAGED 模版，创建时需指定 `harnessType`。详见 [模版管理 API](../../../../application-api-reference/sandbox-api/sandbox-api-templates/sandbox-api-template-create.md)。

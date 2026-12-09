@@ -1,24 +1,24 @@
 # agent development api quanmiaolightapp 2024 08 01 dir e commerc 493c01aab60130eb
 
-本页面汇总百炼平台全妙轻应用系列中**电商零售推广文案写作**方向的 API 接口，属于 QuanMiaoLightApp `2024-08-01` 版本。该目录包含两个核心接口：营销文案生成（RunMarketingInformationWriting）和营销内容实体抽取（RunMarketingInformationExtract），分别用于自动化生成多类型电商推广文案及从商品素材中提取结构化信息。开发者可通过这两个接口快速构建电商内容生产流水线。
+本页面汇总百炼平台全妙轻应用系列（QuanMiaoLightApp，API 版本 `2024-08-01`）中**电商零售推广文案写作**方向的 API。该目录包含两个接口：`RunMarketingInformationWriting`（营销文案生成）和 `RunMarketingInformationExtract`（电商内容实体抽取），均基于通义千问大模型，通过 RESTful POST 请求调用。
 
 ## 支持的模型与功能
 
-### 支持的大模型
+根据 [电商零售推广文案写作](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-e-commerce-r-d7fa2404ff095f2b.md) 目录文档，当前提供以下两个接口：
 
-两个接口均通过 `modelId` 参数指定底层大模型，当前支持：
+| 接口 | 用途 |
+| --- | --- |
+| `RunMarketingInformationWriting` | 生成商品标题、摘要、小红书笔记、朋友圈文案、广告词等多种营销文案 |
+| `RunMarketingInformationExtract` | 从商品介绍、营销文案、用户评论等内容中抽取卖点、要素等结构化信息 |
 
-- **qwen-max**
-- **qwen-plus**
+两个接口均支持通过 `modelId` 指定底层大模型，可选值包括 `qwen-max`、`qwen-plus`。
 
-### RunMarketingInformationWriting — 营销文案生成
+### RunMarketingInformationWriting 支持的写作类型
 
-详见 [RunMarketingInformationWriting](../../raw/_short/api-quanmiaolightapp-2024-08-01-runmarketinginfo-17f7971950722076.md)。
-
-通过 `writingType` 参数选择写作类型，支持以下场景：
+`writingType` 参数决定生成的文案风格，完整取值如下：
 
 | writingType 值 | 说明 |
-|---|---|
+| --- | --- |
 | `generateProductTitle` | 生成商品标题 |
 | `productTitleTranslation` | 商品标题翻译 |
 | `generateProductSummary` | 生成商品摘要 |
@@ -30,83 +30,74 @@
 | `travel` | 旅游类营销推广文章 |
 | `other` | 其他类型营销文案 |
 
-### RunMarketingInformationExtract — 内容实体抽取
+### RunMarketingInformationExtract 支持的抽取类型
 
-详见 [RunMarketingInformationExtract - 电商零售内容实体抽取](../../raw/_short/api-quanmiaolightapp-2024-08-01-runmarketinginfo-d0ea0eb5861ece0d.md)。
-
-通过 `extractType` 参数选择抽取类型：
+`extractType` 参数控制抽取目标：
 
 | extractType 值 | 说明 |
-|---|---|
+| --- | --- |
 | `point` | 商品卖点 |
 | `introduce` | 商品介绍中的要素 |
 | `article` | 营销文案中的要素 |
 | `comment` | 对商品看法中的要素 |
-| `feature` | feature |
+| `feature` | feature（原文未给出中文释义） |
 
 ## 关键参数
 
-### 公共参数
+### RunMarketingInformationWriting
+
+详细参数定义见 [RunMarketingInformationWriting](../../raw/_short/api-quanmiaolightapp-2024-08-01-runmarketinginfo-17f7971950722076.md)。核心参数：
 
 | 参数 | 类型 | 说明 |
-|---|---|---|
-| `workspaceId` | string（路径参数） | 业务空间 ID，如 `w-26ca1703f6d71e6e` |
-| `modelId` | string | 大模型 ID，可选 `qwen-max`、`qwen-plus` |
-| `apiKey` | string | API 密钥（仅 Writing 接口显式列出） |
+| --- | --- | --- |
+| `workspaceId` | string（路径） | 业务空间 ID |
+| `modelId` | string | 大模型 ID，如 `qwen-max`、`qwen-plus` |
+| `writingType` | string | 写作类型（见上表） |
+| `sourceMaterial` | string | 写作参考素材 |
+| `customPrompt` | string | 自定义写作要求 |
+| `customLimitation` | string | 自定义写作限制 |
+| `keywords` | string | 关键词，用于商品标题和摘要生成 |
+| `generateCount` | string | 生成数量，取值 1–15，用于标题和摘要 |
+| `language` | string | 目标语言，用于标题翻译（如 `en`） |
+| `wordCountRange` | string | 字数范围，格式 `最小-最大`，用于标题翻译 |
+| `inputExample` / `outputExample` | string | 输入/输出样例，引导模型格式 |
+| `prompt` | string | 可控式生成的自定义提示词，适用于 `generateProductTitle`、`generateProductSummary`、`productTitleTranslation` |
+| `otherRequirements` | string | 其他要求，同样适用于上述三种写作类型 |
+| `extParameters` | object | 扩展参数 Map，支持 `enableThinking`、`thinkingBudget`、`resultFormat`、`incrementalOutput` 等 |
+| `apiKey` | string | 百炼 API Key |
 
-### Writing 接口专有参数
+> **注意**：`extParameters` 的示例值中出现了 `minWordLength` 和 `maxWordLength`，但参数描述中仅列出 `enableThinking`、`thinkingBudget`、`resultFormat`、`incrementalOutput` 四个 key。实际使用时请以最新 API 文档为准，示例可能包含未正式说明的扩展字段。
 
-| 参数 | 适用场景 | 说明 |
-|---|---|---|
-| `sourceMaterial` | 通用 | 写作参考素材（string） |
-| `customPrompt` | 通用 | 自定义写作要求 |
-| `customLimitation` | 通用 | 自定义写作限制 |
-| `inputExample` / `outputExample` | 通用 | 输入输出格式样例，用于 few-shot 引导 |
-| `keywords` | 标题/摘要生成 | 关键词，空格分隔 |
-| `generateCount` | 标题/摘要生成 | 生成数量，取值 1–15 |
-| `language` | 标题翻译 | 目标语言代码，如 `en` |
-| `wordCountRange` | 标题翻译 | 字数范围，格式 `最小-最大`，如 `10-20` |
-| `prompt` | 可控式生成（标题/摘要/翻译） | 自定义提示词 |
-| `otherRequirements` | 标题/摘要/翻译 | 其他补充要求 |
-| `extParameters` | 通用 | 扩展参数 Map，支持 `enableThinking`、`thinkingBudget`、`resultFormat`、`incrementalOutput` 等 |
+### RunMarketingInformationExtract
 
-### Extract 接口专有参数
+详细参数定义见 [RunMarketingInformationExtract - 电商零售内容实体抽取](../../raw/_short/api-quanmiaolightapp-2024-08-01-runmarketinginfo-d0ea0eb5861ece0d.md)。核心参数：
 
-| 参数 | 说明 |
-|---|---|
-| `sourceMaterials` | 待抽取内容（**array of string**，支持多篇素材） |
-| `customPrompt` | 自定义抽取指令 |
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `workspaceId` | string（路径） | 业务空间 ID |
+| `modelId` | string | 大模型 ID |
+| `extractType` | string | 抽取类型（见上表） |
+| `customPrompt` | string | 自定义抽取指令 |
+| `sourceMaterials` | array\<string\> | 待抽取的内容列表（注意是数组，可传入多段文本） |
 
-> **注意**：Writing 接口的素材字段为 `sourceMaterial`（string，单篇），而 Extract 接口为 `sourceMaterials`（array，多篇）。命名和类型不同，集成时需注意区分。
+> **注意**：Writing 接口的素材参数名为 `sourceMaterial`（单数，string），而 Extract 接口为 `sourceMaterials`（复数，array）。两者命名和类型不同，集成时需注意区分。
 
 ## 使用方式
 
 ### 请求语法
 
-两个接口均为 HTTP POST 请求：
+两个接口均为 HTTP POST：
 
 ```text
-# 文案生成
 POST /{workspaceId}/quanmiao/lightapp/runMarketingInformationWriting HTTP/1.1
-
-# 实体抽取
 POST /{workspaceId}/quanmiao/lightapp/runMarketingInformationExtract HTTP/1.1
 ```
 
-可在 [OpenAPI Explorer](https://api.aliyun.com/api/QuanMiaoLightApp/2024-08-01/RunMarketingInformationExtract) 中直接调试，免去签名计算，并自动生成 SDK 代码示例。
-
-### RAM 授权
-
-在 RAM 权限策略的 `Action` 元素中配置对应操作：
-
-- `quanmiaolightapp:RunMarketingInformationWriting`
-- `quanmiaolightapp:RunMarketingInformationExtract`
-
-两者资源类型均为"全部资源"，无条件关键字和关联操作依赖。
+可在 OpenAPI Explorer 中直接调试，免去手动签名，并自动生成 SDK 代码示例。
 
 ### 返回结构
 
-两个接口返回结构基本一致，核心字段如下：
+两个接口返回结构基本一致，采用 SSE 流式事件格式：
 
 ```json
 {
@@ -120,7 +111,7 @@ POST /{workspaceId}/quanmiao/lightapp/runMarketingInformationExtract HTTP/1.1
   },
   "payload": {
     "output": {
-      "text": "生成/抽取的文本内容"
+      "text": "生成的文案或抽取结果"
     },
     "usage": {
       "inputTokens": 100,
@@ -133,24 +124,22 @@ POST /{workspaceId}/quanmiao/lightapp/runMarketingInformationExtract HTTP/1.1
 
 Writing 接口额外返回 `reasonContent`（模型推理内容，启用思考模式时有值）和 `errorMessage` 字段。
 
-### 典型调用流程
+### RAM 授权
 
-1. 获取 `workspaceId` 和 `apiKey`。
-2. 根据业务需求选择接口和类型参数（`writingType` 或 `extractType`）。
-3. 填充素材内容（`sourceMaterial` / `sourceMaterials`），按需设置 `customPrompt`、`keywords` 等辅助参数。
-4. 发起 POST 请求，解析 `payload.output.text` 获取结果。
-5. 如需流式增量输出，在 Writing 接口中设置 `extParameters.incrementalOutput = "true"`。
+调用前需为 RAM 用户/角色授予对应权限：
+
+- Writing：`quanmiaolightapp:RunMarketingInformationWriting`
+- Extract：`quanmiaolightapp:RunMarketingInformationExtract`
+
+资源类型均为全部资源（`*`），无条件关键字和关联操作。
 
 ## 限制和注意事项
 
-- **生成数量限制**：`generateCount` 仅在标题和摘要生成场景下有效，取值范围 **1–15**。
-- **思考模式**：通过 `extParameters.enableThinking = "true"` 开启，可配合 `thinkingBudget` 控制推理 token 预算（整数字符串形式）。
-- **错误处理**：Writing 接口明确列出 HTTP 403 `NoPermission` 错误码，需检查 `workspaceId` 赋值是否正确。完整错误码参见[错误中心](https://api.aliyun.com/document/QuanMiaoLightApp/2024-08-01/errorCode)。
-- **所有请求参数均标记为非必填**，但实际调用时 `workspaceId`、`modelId` 及对应的类型参数（`writingType` / `extractType`）和素材内容为业务必需，缺失将导致无效结果。
-
-> **注意**：原始文档中 `end` 字段的示例值存在不一致——Writing 接口示例为时间戳字符串 `2024-06-21T10:29:52+08:00`，Extract 接口示例为含时区的对象，但两者的类型定义均为 `boolean`，且 JSON 示例中实际值为 `true`。以类型定义和 JSON 示例为准，`end` 应为布尔值。
-
-更多接口目录信息参见 [电商零售推广文案写作](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-e-commerce-r-d7fa2404ff095f2b.md)。
+1. **所有请求参数均标记为"否"（非必填）**，但实际调用时 `workspaceId`、`writingType`/`extractType`、`sourceMaterial`/`sourceMaterials` 等为业务必需字段，缺少将导致无意义结果或报错。
+2. **generateCount 上限为 15**，仅在 `generateProductTitle` 和 `generateProductSummary` 类型下生效。
+3. **错误码 403 NoPermission**：提示 workspaceId 赋值有误或 RAM 权限不足，需检查业务空间归属和授权策略。
+4. **token 计量**：返回的 `usage` 中包含输入/输出/总 token 数，可用于成本核算。Writing 接口 token 类型为 `integer`，Extract 接口为 `long`，开发时注意数据类型兼容。
+5. **思考模式**：Writing 接口通过 `extParameters.enableThinking = "true"` 开启，可通过 `thinkingBudget` 控制推理预算，开启后返回中会包含 `reasonContent`。
 
 ## 来源文档
 

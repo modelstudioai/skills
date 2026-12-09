@@ -1,69 +1,65 @@
-# 流式输出（SSE）
+# 流式输出（SSE / Streaming）
 
-流式输出是百炼平台通过 Server-Sent Events（SSE）协议将模型生成结果分块实时推送给客户端的机制，使开发者无需等待完整响应即可逐步展示内容。启用后，服务端以 `text/event-stream` 格式持续发送数据帧，客户端按事件逐条处理，显著降低首字延迟并提升交互体验。
+流式输出指服务端在生成过程中通过 Server-Sent Events（SSE）协议持续向客户端推送增量结果，而非等待全部生成完毕后一次性返回。百炼平台的文本生成、应用调用、语音合成、智能体托管运行时及行业应用 API 均支持该模式，可显著降低首字延迟并改善交互体验。
 
 ## 各场景中的使用方式
 
-### 文本生成模型调用
+### 文本生成模型（Chat Completions / DashScope）
 
-Qwen 系列模型的四种接口协议均支持流式输出：
+在 OpenAI 兼容 Chat Completions 接口中，请求体设置 `stream: true` 即可开启流式输出，响应以 `text/event-stream` 格式逐 chunk 返回 delta 内容。DashScope 原生接口同样通过 `stream` 参数控制，并额外提供 `incremental_output` 参数决定是否仅返回增量片段（推荐设为 `true`）。OpenAI 兼容 Responses 接口也支持流式，适用于需要内置工具与上下文托管的场景。
 
-- **OpenAI 兼容 Chat Completions / Responses**：请求体设置 `stream: true`，响应以标准 SSE 格式返回增量 token。
-- **Anthropic 兼容 Messages**：同样通过 `stream: true` 开启，事件类型遵循 Anthropic SSE 规范。
-- **DashScope 原生接口**：通过请求头 `X-DashScope-SSE: enable` 启用，配合 `parameters.incremental_output: true` 获取增量内容（否则每次推送累积全文）。
+### 应用调用（智能体 / 工作流）
 
-### 智能体与工作流应用调用
+- **DashScope 应用 API**：`stream`（默认 `false`，推荐 `true`）控制是否流式；`incremental_output`（放入 `parameters` 对象，默认 `false`，推荐 `true`）控制增量输出。旧版智能体与工作流还支持 `flow_stream_mode` 参数，用于精细控制工作流节点的流式行为。
+- **Responses API（OpenAI 兼容）**：支持同步与异步两种模式，流式通过标准 SSE 返回。
 
-- **DashScope 应用 API**：请求头添加 `X-DashScope-SSE: enable`，推荐同时开启 `incremental_output`。工作流应用额外支持 `flow_stream_mode` 参数控制节点级流式粒度。
-- **Responses API（应用）**：设置 `stream: true`；异步模式（`background: true`）下不支持流式，需轮询获取结果。
+> **注意**：新版智能体 API 不支持 `flow_stream_mode`；旧版智能体/工作流 API 不支持 `enable_thinking` 等新版参数。请根据应用类型选择对应文档。
 
-### Managed Agents 会话
+### Managed Agents（智能体托管运行时）
 
-Session 的 Event API 通过 SSE 实时推送会话内所有事件，包括模型输出、工具调用、状态变更（`session_status`）等。创建 Session 时设置 `stream: true`，响应即为 `201 text/event-stream`，后续通过 Event 订阅端点持续接收事件流。
+Managed Agents 以会话级 SSE 事件流作为核心交互通道。创建 Session 时设置 `stream=true`，服务端返回 `201 text/event-stream`，后续所有用户消息、工具调用结果和状态变更均通过 Events 子资源的 SSE 订阅实时推送。事件历史由服务端持久化，支持中断与续接。
 
-### OpenAI 兼容 Agents API
-
-Events 子资源提供 SSE 订阅能力，驱动 Turn 执行并实时返回模型输出与工具交互事件。创建 Session 或提交消息时指定 `stream: true` 即可开启。
+> **注意**：`201` 仅表示 Session 与首轮输入已受理，不代表 Turn 执行完成。执行结果需通过 SSE 事件流、Turn 终态或 Item 历史确认。
 
 ### 语音合成（TTS）
 
-Qwen-Audio-TTS、CosyVoice 等非实时语音合成接口通过请求头 `X-DashScope-SSE: enable` 启用流式音频块推送，客户端可边接收边播放，无需等待完整音频文件生成。SDK 层面使用 `streamCall(param, callback)` 方法，通过 `onEvent` 回调逐块处理音频数据。
+Qwen-Audio-TTS 与 CosyVoice 系列通过请求头 `X-DashScope-SSE: enable` 启用流式，服务端逐片返回音频字节块；省略该头则合成结束后一次返回完整音频 URL。Python SDK 中对应 `stream()` 方法（逐片返回音频字节），Java SDK 提供相应的流式回调接口。Qwen-TTS 与 MiniMax 的流式机制请以各自文档为准。
 
-### 知识问答（RAG）
+### 通义法睿（法律行业应用）
 
-知识问答接口（`/api/v2/apps/knowledge/chat`）**强制要求** `stream: true`，当前仅支持流式响应。SSE 事件按规划→工具调用→生成三阶段依次推送，开发者可据此展示检索进度和中间结果。
+法律咨询（`RunLegalAdviceConsultation`）、合同审查规则生成与结论生成等接口默认以 SSE 流式返回。公共参数 `stream` 为布尔值，咨询与合同审查类接口默认走 SSE。开启深度思考时，流式事件按 `contentType` 区分 `deepThink`（思考过程）、`text`（回答）、`referenceList`（引用来源），客户端需据此分段渲染。
 
-### 全妙解决方案（妙笔 / 轻应用）
+### 妙笔（AiMiaoBi 创作文章）
 
-妙笔创作文章的所有生成类接口（RunWritingV2、润色、续写、扩写等）以及影视剧本创作接口（RunScriptPlanning、RunScriptChat 等）均采用 SSE 流式响应，返回统一的 `header` + `payload` 结构，无需额外配置即默认流式输出。
+所有写作类接口（RunWritingV2、RunTextPolishing、RunTranslateGeneration、RunContinueContent 等）均通过 SSE 流式协议返回结果，无独立的非流式模式。开发者按 SSE 标准解析事件即可逐步获取生成文本。
 
 ## 关键参数速查
 
-| 参数 / 请求头 | 适用协议 | 说明 |
+| 参数 / 请求头 | 适用场景 | 说明 |
 |---|---|---|
-| `stream: true`（请求体） | OpenAI 兼容、Anthropic 兼容、Responses API、知识问答 | 标准开关，响应 Content-Type 变为 `text/event-stream` |
-| `X-DashScope-SSE: enable`（请求头） | DashScope 原生接口、应用调用、语音合成 | DashScope 体系的流式开关 |
-| `incremental_output: true`（parameters） | DashScope 原生 / 应用调用 | 增量模式：每帧仅含新增内容；关闭则每帧为累积全文 |
-| `flow_stream_mode`（parameters） | DashScope 工作流应用 | 控制工作流节点的流式输出粒度 |
-| `has_thoughts: true`（parameters） | DashScope 新版智能体 | 流式中同时推送思考过程事件 |
+| `stream: true`（请求体） | Chat Completions、Responses、应用调用、法睿 | 开启 SSE 流式输出 |
+| `incremental_output: true`（`parameters` 内） | DashScope 应用 API | 仅返回增量片段，避免重复拼接全量文本 |
+| `X-DashScope-SSE: enable`（请求头） | Qwen-Audio-TTS、CosyVoice | 启用音频流式分片返回 |
+| `flow_stream_mode` | 旧版智能体 / 工作流应用 | 控制工作流节点级别的流式行为 |
+| `stream=true`（Session 创建） | Managed Agents | 创建时即建立 SSE 连接，后续通过 Events 订阅 |
 
-## 开发注意事项
+## 开发者注意事项
 
-1. **客户端解析**：SSE 帧以 `data:` 开头、双换行分隔。建议使用各语言 SSE 客户端库（如 Python `httpx-sse`、JS `EventSource`）而非手动拆分字符串，以正确处理多行 data 和重连逻辑。
-2. **超时与断连**：长时间生成的任务可能触发网关超时，建议客户端实现自动重连或心跳检测；对于耗时任务可考虑异步模式替代流式。
-3. **增量 vs 累积**：DashScope 体系默认累积输出，忘记开启 `incremental_output` 会导致前端重复渲染，务必显式设置为 `true`。
-4. **地域限制**：应用调用 API 当前仅支持华北2（北京）地域；语音合成的流式能力同样限于该地域，跨地域部署前请确认支持范围。
+1. **推荐默认开启流式 + 增量输出**：应用调用场景下 `stream=true` 配合 `incremental_output=true` 可获得最低首字延迟和最简客户端拼接逻辑。
+2. **SSE 解析**：响应 Content-Type 为 `text/event-stream`，每条事件以 `data:` 前缀开头，事件间以空行分隔；流结束标志因协议而异（OpenAI 兼容为 `data: [DONE]`，DashScope 原生以最终事件的 `finish_reason` 标识）。
+3. **超时与断连**：长文本生成或 Managed Agents 多步任务可能持续数分钟，客户端应设置合理的读超时并实现断线重连或事件回放逻辑。
+4. **端点一致性**：流式与非流式共用同一端点，仅通过参数/请求头切换；不要混用不同模型系列的域名（如 TTS 专属域名与多模态生成端点）。
 
 ## 关联主题页
 
 - [qwen api reference](../api/qwen-api-reference.md)
+- [toolkits and frameworks](../api/toolkits-and-frameworks.md)
 - [application call](../api/application-call.md)
-- [managed agents api session api](../api/managed-agents-api-session-api.md)
-- [openai compatible agents api openai compatible agents api session](../api/openai-compatible-agents-api-openai-compatible-agents-api-session.md)
-- [audio api directory speech synthesis api reference](../api/audio-api-directory-speech-synthesis-api-reference.md)
-- [agent development api aimiaobi 2023 08 01 dir wonderful pen creative articles](../guides/agent-development-api-aimiaobi-2023-08-01-dir-wonderful-pen-creative-articles.md)
-- [agent development api quanmiaolightapp 2024 08 01 dir film and 7d35478c5002c241](../guides/agent-development-api-quanmiaolightapp-2024-08-01-dir-film-and-7d35478c5002c241.md)
-- [rag api knowledge](../api/rag-api-knowledge.md)
 - [flow agent api](../api/flow-agent-api.md)
+- [openai compatible agents api openai compatible agents api session](../api/openai-compatible-agents-api-openai-compatible-agents-api-session.md)
+- [agent development managed agents](../guides/agent-development-managed-agents.md)
+- [audio api directory speech synthesis api reference](../api/audio-api-directory-speech-synthesis-api-reference.md)
+- [agent development tongyi farui](../guides/agent-development-tongyi-farui.md)
+- [agent development api aimiaobi 2023 08 01 dir wonderful pen creative articles](../guides/agent-development-api-aimiaobi-2023-08-01-dir-wonderful-pen-creative-articles.md)
 
 

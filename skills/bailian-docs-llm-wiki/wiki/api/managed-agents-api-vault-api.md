@@ -1,58 +1,53 @@
 # managed agents api vault api
 
-Vault（密钥库）是 Managed Agents API 中用于集中存储和管理 Credential 的容器。通过 Vault API，开发者可以对密钥库执行创建、查询、更新、归档与删除等全生命周期操作，实现密钥资源的统一组织与管理。本文汇总各接口的端点、参数与使用方式，供集成开发参考。
+Vault（密钥库）API 是百炼 Managed Agents API 的一部分，提供保险箱容器的创建、查询、更新、归档与删除能力。Vault 用于集中存储和管理 Credential，供 Agent 会话在运行时引用。所有接口基于 RESTful 风格，使用 DashScope API Key 进行 Bearer Token 鉴权。
 
 ## 功能概览
 
-Vault API 提供以下六项核心操作，详见 [Vault](../../raw/application-api-reference/managed-agents-api/vault-api.md)：
+Vault API 共提供 6 个操作，详见 [Vault](../../raw/application-api-reference/managed-agents-api/vault-api.md)：
 
-| 操作 | 方法与端点 | 说明 |
-| --- | --- | --- |
-| 创建 Vault | `POST /vaults` | 创建密钥库容器 |
-| 获取 Vault | `GET /vaults/{vault_id}` | 按 ID 获取单个 Vault 详情 |
-| 列出 Vault | `GET /vaults` | 分页列出工作空间下的 Vault，默认不含已归档项 |
-| 更新 Vault | `POST /vaults/{vault_id}` | 补丁语义更新名称或元数据 |
-| 归档 Vault | `POST /vaults/{vault_id}/archive` | 软归档，已绑定会话不受影响 |
-| 删除 Vault | `DELETE /vaults/{vault_id}` | 硬删除，不可恢复，内部全部 Credential 一并删除 |
+| 操作 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| 创建 | `POST` | `/vaults` | 新建一个 Vault |
+| 获取 | `GET` | `/vaults/{vault_id}` | 按 ID 查询单个 Vault |
+| 列出 | `GET` | `/vaults` | 分页列出工作空间下的 Vault |
+| 更新 | `POST` | `/vaults/{vault_id}` | 补丁语义更新名称或元数据 |
+| 归档 | `POST` | `/vaults/{vault_id}/archive` | 软归档，列表默认隐藏 |
+| 删除 | `DELETE` | `/vaults/{vault_id}` | 软删除，不可恢复 |
 
-所有接口调用前需完成 Endpoint 与鉴权配置（Bearer Token 方式使用 `$DASHSCOPE_API_KEY`），请求基址为 `$AGENTSTUDIO_URL`。
+## 前提条件
 
-## 关键参数
+调用前需完成 Endpoint 与鉴权配置。请求头统一携带：
 
-### Vault 对象字段
+```
+Authorization: Bearer $DASHSCOPE_API_KEY
+Content-Type: application/json   # POST 请求需要
+```
 
-各接口返回的 Vault 对象结构一致：
+基础地址通过环境变量 `$AGENTSTUDIO_URL` 指定。
+
+## 核心数据结构
+
+每个 Vault 对象包含以下字段：
 
 | 字段 | 类型 | 说明 |
-| --- | --- | --- |
+|------|------|------|
 | `id` | string | Vault ID，格式 `vlt_xxx` |
-| `type` | string | 固定为 `vault`（删除响应为 `vault_deleted`） |
+| `type` | string | 固定为 `vault`（删除响应中为 `vault_deleted`） |
 | `display_name` | string | 可读名称，1–255 字符 |
 | `metadata` | object | 业务自定义键值对 |
 | `archived_at` | string \| null | 归档时间（ISO 8601），未归档时为 `null` |
 | `created_at` | string | 创建时间，ISO 8601 |
 | `updated_at` | string | 最近更新时间，ISO 8601 |
 
-### 创建与更新
+## 关键参数与使用方式
 
-- **创建**（[创建 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-create.md)）：`display_name` 必填（1–255 字符），`metadata` 可选。
-- **更新**（[更新 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-update.md)）：`display_name` 与 `metadata` 至少提供一个。`metadata` 采用补丁语义——键值设为字符串则追加或覆盖，设为 `null` 则删除该键。
+### 创建 Vault
 
-### 列表查询参数
+参考 [创建 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-create.md)。
 
-[列出 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-list.md) 支持以下查询参数：
-
-| 参数 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `include_archived` | boolean | `false` | 是否包含已归档 Vault |
-| `limit` | integer | 20 | 每页数量，最大 100 |
-| `page` | string | — | 分页游标，取自上一页响应的 `next_page` |
-
-列表响应包含 `data`（Vault 对象数组）和 `next_page`（下一页游标，无更多数据时为 `null`）。
-
-## 使用方式
-
-### 创建密钥库
+- **必填**：`display_name`（string，1–255 字符）
+- **可选**：`metadata`（object，自定义键值对）
 
 ```bash
 curl -X POST "$AGENTSTUDIO_URL/vaults" \
@@ -64,48 +59,60 @@ curl -X POST "$AGENTSTUDIO_URL/vaults" \
   }'
 ```
 
-### 分页遍历（含已归档）
+### 列出 Vault（分页）
 
-```bash
-curl "$AGENTSTUDIO_URL/vaults?include_archived=true&limit=20" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
-```
+参考 [列出 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-list.md)。
 
-后续页将上一次响应的 `next_page` 值传入 `page` 参数即可。
+| 查询参数 | 类型 | 默认值 | 说明 |
+|----------|------|--------|------|
+| `include_archived` | boolean | `false` | 是否包含已归档项 |
+| `limit` | integer | 20 | 每页数量，最大 100 |
+| `page` | string | — | 分页游标，取自上一页响应的 `next_page` |
 
-### 更新元数据（删除某个键）
+响应结构为 `{ "data": [...], "next_page": "..." | null }`。当 `next_page` 为 `null` 时表示无更多数据。
+
+### 更新 Vault（补丁语义）
+
+参考 [更新 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-update.md)。
+
+- `display_name` 和 `metadata` **至少提供一个**。
+- `metadata` 采用补丁语义：键值为字符串则追加/覆盖，设为 `null` 则删除该键。
 
 ```bash
 curl -X POST "$AGENTSTUDIO_URL/vaults/vlt_xxx" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "metadata": { "deprecated_key": null }
+    "display_name": "新名称",
+    "metadata": { "new_key": "value", "old_key": null }
   }'
 ```
 
+> **注意**：更新接口使用 `POST` 而非 `PATCH`，但实际行为是补丁语义（partial update），不会整体替换 metadata。开发者需注意这一设计差异。
+
 ### 归档与删除
 
-```bash
-# 软归档
-curl -X POST "$AGENTSTUDIO_URL/vaults/vlt_xxx/archive" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
+- **归档**（[归档 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-archive.md)）：`POST /vaults/{vault_id}/archive`，软归档后列表默认不返回该项，但已绑定会话仍可使用其 Credential。
+- **删除**（[删除 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-delete.md)）：`DELETE /vaults/{vault_id}`，软删除且**不可恢复**。响应仅返回 `{ "id": "vlt_xxx", "type": "vault_deleted" }`。
 
-# 硬删除
-curl -X DELETE "$AGENTSTUDIO_URL/vaults/vlt_xxx" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
-```
+> **注意**：归档是可逆的软隐藏操作（可通过 `include_archived=true` 查看），而删除是不可恢复的操作。请在确认不再需要 Vault 及其关联 Credential 后再执行删除。
 
-删除成功返回 `{ "id": "vlt_xxx", "type": "vault_deleted" }`。
+## 错误码
 
-## 限制和注意事项
+所有接口共享以下错误码：
 
-- **归档 vs 删除**：归档是软操作，仅填入 `archived_at` 并从默认列表中隐藏，已绑定会话仍可继续使用其中的 Credential；删除是硬操作，不可恢复，且会级联删除密钥库内全部 Credential。生产环境建议优先使用归档。
-- **命名长度**：`display_name` 限制为 1–255 字符。
-- **分页上限**：`limit` 最大 100，超出将触发参数错误。
-- **通用错误码**：所有接口均可能返回 `400 InvalidParameter`（参数缺失或非法）和 `401 InvalidApiKey`（API Key 无效），调用方应做好鉴权失败与参数校验的容错处理。
+| HTTP 状态码 | 错误码 | 说明 |
+|-------------|--------|------|
+| 400 | `InvalidParameter` | 必填参数缺失或格式无效 |
+| 401 | `InvalidApiKey` | API Key 无效或未提供 |
 
-> **注意**：关于删除操作的性质，原始文档存在表述矛盾。[Vault](../../raw/application-api-reference/managed-agents-api/vault-api.md) 总览明确说明删除为"硬删除，不可恢复，密钥库内的全部 Credential 一并删除"，而 [删除 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-delete.md) 子页面开头却写作"软删除指定 Vault，操作不可恢复"。结合"不可恢复"及级联删除 Credential 的行为判断，实际应为**硬删除**，子页面的"软删除"措辞疑为笔误，请以总览描述为准。
+## 限制与注意事项
+
+1. **命名长度**：`display_name` 限制 1–255 字符。
+2. **分页上限**：`limit` 最大 100，超出将返回 `InvalidParameter`。
+3. **ID 格式**：Vault ID 统一为 `vlt_` 前缀，路径参数中需完整传入。
+4. **归档后的可见性**：归档 Vault 默认从列表隐藏，需显式设置 `include_archived=true` 才能检索到。
+5. **删除不可逆**：删除操作无法撤销，建议优先使用归档代替删除。
 
 ## 来源文档
 

@@ -6,5 +6,5 @@ source_url: https://help.aliyun.com/zh/model-studio/agent-development
 
 -   [Managed Agent](agent-development/managed-agents.md)
 -   [Flow Agent](llm-application.md)
--   [Harness Agent](agent-development/sandbox.md)
+-   [Harness Sandbox](agent-development/sandbox.md)
 -   [应用广场](agent-development/application-gallery.md)

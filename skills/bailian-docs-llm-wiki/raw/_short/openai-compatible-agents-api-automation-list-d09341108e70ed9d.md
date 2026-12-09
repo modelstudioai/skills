@@ -86,7 +86,7 @@ Automation 对象列表
 
 是否还有下一页
 
-Automation 对象字段见 [Automations](../application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-automation.md#h-oa-automation-object)。
+Automation 对象字段见 [Automations](openai-compatible-agents-api-automation-overview-3690a0b95ccb23c1.md#h-oa-automation-object)。
 
 <a id="响应示例"></a>
 

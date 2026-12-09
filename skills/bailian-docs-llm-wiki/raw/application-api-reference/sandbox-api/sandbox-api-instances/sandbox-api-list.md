@@ -112,12 +112,41 @@ envd 版本
 
 ## 请求示例
 
-<a id="code-block"></a>
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
 
 ```bash
 curl -X GET "$BASE_URL/v2/sandboxes?state=running&limit=20" \
   -H "Authorization: Bearer $BAILIAN_API_KEY"
 ```
+
+<a id="fig-code-group-java-tab"></a>
+
+Java
+
+<a id="code-code-group-java"></a>
+
+```java
+List<SandboxInfo> sandboxes = client.sandboxes()
+        .list(new SandboxesClient.Query(null, null, "running", 20));
+```
+
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
+
+```python
+sandboxes = client.sandboxes.list(state="running", limit=20)
+```
+
+客户端初始化见[SDK](../../../application-user-guide/agent-development/sandbox/sandbox-start-using/sandbox-dashscope-sdk.md)。
 
 其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio/sandbox`，`BAILIAN_API_KEY` 为阿里云百炼 API Key。
 
@@ -129,7 +158,7 @@ curl -X GET "$BASE_URL/v2/sandboxes?state=running&limit=20" \
 
 响应体直接返回实例数组，不封装为分页对象。
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 [

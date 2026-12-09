@@ -22,11 +22,15 @@ MultiModalDialog SDK 由阿里云千问团队提供，支持音视频端到端�
     -   开通阿里云百炼实时多模交互应用，获取[Workspace ID](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)、[APP ID](https://bailian.console.aliyun.com/)和[API Key](../model-api-reference/preparations/get-api-key.md)。
     -   下载 HarmonyOS SDK 和 Demo，并配置必要的环境、依赖。
 -   导入示例代码，按照调用流程接入 SDK。
--   可以直接运行发布产物工程（`multimodal-dialog-harmony-V1.4.9-V1.0.0`）中 `entry` 模块的 HAP 测试程序，填入上方三个必要参数，即可进行测试。
+-   可以直接运行发布产物工程（`multimodal-dialog-harmony-V1.4.13-V1.0.0`）中 `entry` 模块的 HAP 测试程序，填入上方三个必要参数，即可进行测试。
+
+> **警告**
+>
+> 移动端集成请勿在客户端代码中硬编码或存储永久 API Key。建议将永久 API Key 保存在应用服务端，由服务端[生成临时 API Key](../model-api-reference/more-about-models/generate-temporary-api-key.md)并下发给客户端，降低密钥泄漏风险。
 
 | Package | Version |
 | --- | --- |
-| [multimodal-dialog-harmony-V1.4.9-V1.0.0.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f9c51.gz) | V1.4.9-V1.0.0 |
+| [multimodal-dialog-harmony-V1.4.13-V1.0.0.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/files/6a4b3c2d1e0f97eb.gz) | V1.4.13-V1.0.0 |
 
 <a id="sdk-接入"></a>
 
@@ -97,7 +101,7 @@ HarmonyOS SDK 使用双链路：
 
 #### Demo 简介
 
-发布产物工程（`multimodal-dialog-harmony-V1.4.9-V1.0.0`）含以下页面：
+发布产物工程（`multimodal-dialog-harmony-V1.4.13-V1.0.0`）含以下页面：
 
 -   **ConfigPage** 入口页面，可修改 url / api\_key / workspace\_id / app\_id 等配置。
 -   **MultimodalSessionPage** 多模态会话页面，实现多模态实时交互与 VQA（图生文）功能。Demo 在此页面支持"拍照识别xxx"VQA 功能：

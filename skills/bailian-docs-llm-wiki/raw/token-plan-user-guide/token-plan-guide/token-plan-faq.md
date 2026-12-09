@@ -58,7 +58,9 @@ Token Plan 的版本选择、购买订阅、退订退款、使用限制和接入
 
 ### Token Plan 支持哪些模型？
 
-支持千问、万相、DeepSeek、月之暗面、智谱 AI、MiniMax、HappyHorse、决策模型等模型，个人版和团队版的模型范围不同。完整列表见[个人版](../token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版](../token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)支持的模型。
+Token Plan 个人版支持的模型系列有：千问、万相、DeepSeek、智谱 AI、HappyHorse 等模型。
+
+Token Plan 团队版支持的模型系列有：千问、万相、DeepSeek、月之暗面、智谱 AI、MiniMax、HappyHorse 等模型。完整列表见[个人版](../token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版](../token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)支持的模型。
 
 <a id="支持-grok-build-claude-code-cline-等第三方工具吗"></a>
 
@@ -301,7 +303,7 @@ Token Plan 套餐本身不提供试用额度，也不包含免费赠送的 Token
 
 ### "禁止 API 生产自动化调用"具体是什么意思？
 
-Token Plan 个人版仅供个人通过官方指定工具（如 Grok Build、Claude Code 等）进行交互式开发。不允许将 API Key 用于生产环境的自动化服务、批量脚本或后台定时任务等非交互场景。
+Token Plan 仅限在编程工具和智能体工具（如 Claude Code、Grok Build、Qwen Code、Qoder、OpenClaw 等）中交互式使用，不可用于自动化脚本、自定义应用程序后端或任何非交互式批量调用场景。
 
 <a id="团队成员能查看团队用量吗"></a>
 
@@ -364,7 +366,7 @@ Token Plan 个人版仅供个人通过官方指定工具（如 Grok Build、Clau
 
 ### 限流阈值（TPM/RPM）是多少？能否提升？
 
-限流阈值会根据整体负载动态调整，以保障服务稳定性。套餐限流额度不支持提升。遇到限流时可精简上下文、降低任务复杂度，等待约 1 分钟后重试。
+限流阈值会根据整体负载动态调整，以保障服务稳定性。套餐限流额度不支持提升。遇到限流时可精简上下文、降低任务复杂度，稍后重试。
 
 <a id="团队版有并发限制吗"></a>
 
@@ -389,7 +391,7 @@ Token Plan 个人版仅供个人通过官方指定工具（如 Grok Build、Clau
 | 现象 | 原因 | 处理方式 |
 | --- | --- | --- |
 | 429 insufficient\_quota | 套餐额度或用量包额度用尽 | 等待重置、升级、购买用量包或共享用量包 |
-| 429 Requests rate limit exceeded | 短时间请求过于密集 | 等待约 1 分钟后重试，降低请求频率 |
+| 429 Requests rate limit exceeded | 短时间请求过于密集 | 稍后重试，降低请求频率 |
 | 并发限制 | 同时运行的 Agent 数量超过档位建议值 | 减少同时运行的 Agent，或升级到更高档位 |
 | 401、403、404 | API Key、Base URL 或模型配置错误 | 检查 Key 前缀、Base URL 和模型 ID |
 
@@ -422,7 +424,7 @@ Token Plan 个人版仅供个人通过官方指定工具（如 Grok Build、Clau
 | `400 Range of input length should be [1, xxx]` | 输入内容超出模型最大上下文长度 | 新建会话清空历史，或使用工具的上下文压缩命令 |
 | `400 invalid_parameter_error: Unexpected item type in content.` | 向纯文本模型传入了图像等非文本内容 | 改用支持该模态的模型，或确认请求内容与模型能力匹配 |
 | `400` 调用图像或视频生成模型报错 | 图像、视频生成模型使用独立接口，无法通过文本模型的 Base URL 直接调用 | 通过工具的 Skill、Slash Command 或 Agent 扩展机制接入 |
-| `429 Requests rate limit exceeded` | 短时间内请求过于密集；多个 Agent 并行时也可能触发并发上限 | 等待约 1 分钟后重试，降低请求频率和并发数 |
+| `429 Requests rate limit exceeded` | 短时间内请求过于密集；多个 Agent 并行时也可能触发并发上限 | 稍后重试，降低请求频率和并发数 |
 | `429 insufficient_quota: Your token-plan quota has been exhausted.` | 套餐额度或用量包额度用尽 | 购买用量包、升级套餐，或等待下一个订阅月额度重置 |
 | `502 Bad Gateway` | 服务端偶发异常 | 稍后重试 |
 
@@ -440,7 +442,7 @@ Token Plan 个人版仅供个人通过官方指定工具（如 Grok Build、Clau
 
 ### 限流与并发
 
-返回 `429 Requests rate limit exceeded` 表示触发限流，不是额度用尽。限流阈值会根据整体负载动态调整，套餐限流额度不支持提升。等待约 1 分钟后重试，并精简上下文、减少并发或降低请求频率；团队版同样存在并发限制。
+返回 `429 Requests rate limit exceeded` 表示触发限流，不是额度用尽。限流阈值会根据整体负载动态调整，套餐限流额度不支持提升。稍后重试，并精简上下文、减少并发或降低请求频率；团队版同样存在并发限制。
 
 <a id="鉴权与配置"></a>
 

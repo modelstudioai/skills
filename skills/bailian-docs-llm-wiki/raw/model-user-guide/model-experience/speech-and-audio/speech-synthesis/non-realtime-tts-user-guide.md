@@ -537,6 +537,16 @@ Qwen3-TTS 使用支持目标方言的系统音色，参见 [Qwen3-TTS 音色列�
 -   **Qwen-Audio-TTS**：qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
 -   **Qwen3-TTS**：qwen3-tts-flash
 
+<a id="德国-法兰克福"></a>
+
+<a id="德国-法兰克福-h4"></a>
+
+#### 德国（法兰克福）
+
+部署范围：欧盟
+
+-   **Qwen-Audio-TTS**：qwen-audio-3.1-tts-flash
+
 <a id="bac280ddf5a1u"></a>
 
 系统音色与试听分别参见 [Qwen-Audio-TTS](tts-voice-list/qwen-audio-tts-voice-list.md)、[CosyVoice](tts-voice-list/cosyvoice-voice-list.md)和 [Qwen3-TTS](tts-voice-list/qwen-tts-voice-list.md#261bc7f209ri2) 音色列表。使用复刻或设计音色时，合成模型须与创建音色时指定的目标模型一致。

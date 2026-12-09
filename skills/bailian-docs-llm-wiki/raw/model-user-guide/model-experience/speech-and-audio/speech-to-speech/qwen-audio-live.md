@@ -270,11 +270,11 @@ python live_quickstart.py input.pcm
 
 ```json
 {
-  "voice": "qingyou"
+  "voice": "zhixia"
 }
 ```
 
-示例中的 `qingyou` 对应「青柚」，默认值为 `yunshu`（云舒）。完整列表见[客户端事件](../../../../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md#live-session-voice)。
+推荐使用 `zhixia`（知夏），默认值为 `yunshu`（云舒）。完整列表见[客户端事件](../../../../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md#live-session-voice)。
 
 <a id="收发语音和字幕"></a>
 

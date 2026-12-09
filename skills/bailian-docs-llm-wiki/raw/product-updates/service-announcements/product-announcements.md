@@ -10,6 +10,46 @@ source_url: https://help.aliyun.com/zh/model-studio/product-announcements
 
 ## 2026年
 
+<a id="announcement-118928"></a>
+
+<a id="2026-12-04"></a>
+
+### 2026-12-04
+
+其他
+
+**[阿里云百炼Agent Studio for Hardware 多模态交互开发套件变更通知](https://www.aliyun.com/notice/118928)**
+
+<a id="announcement-118880"></a>
+
+<a id="2026-12-02"></a>
+
+### 2026-12-02
+
+产品调整
+
+**[百炼应用广场部分轻应用组件下线通知](https://www.aliyun.com/notice/118880)**
+
+<a id="announcement-118902"></a>
+
+<a id="2026-12-02-2"></a>
+
+### 2026-12-02
+
+升级
+
+**[阿里云百炼新加坡地域全球（Global）服务部署范围新增通知](https://www.aliyun.com/notice/118902)**
+
+<a id="announcement-118934"></a>
+
+<a id="2026-12-02-3"></a>
+
+### 2026-12-02
+
+其他
+
+**[运维通知](https://www.aliyun.com/notice/118934)**
+
 <a id="announcement-118924"></a>
 
 <a id="2026-12-01"></a>

@@ -50,11 +50,12 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-client-event
 
 `voice`string可选
 
-前台模型使用的系统音色 ID。默认值为 `yunshu`。
+前台模型使用的系统音色 ID。默认值为 `yunshu`，推荐使用 `zhixia`。
 
 | 音色名称 | 音色 ID |
 | --- | --- |
-| 云舒 | `yunshu` |
+| 知夏（推荐） | `zhixia` |
+| 云舒（默认） | `yunshu` |
 | 小满 | `xiaoman` |
 | 晚风 | `wanfeng` |
 | 青柚 | `qingyou` |

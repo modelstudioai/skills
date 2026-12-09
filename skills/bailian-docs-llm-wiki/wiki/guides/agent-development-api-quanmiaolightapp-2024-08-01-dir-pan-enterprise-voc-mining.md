@@ -1,82 +1,105 @@
 # agent development api quanmiaolightapp 2024 08 01 dir pan enterprise voc mining
 
-泛企业 VOC（Voice of Customer）挖掘是百炼平台全妙轻应用系列提供的一项 API 能力，用于从用户评论、反馈等非结构化文本中提取购买动机、未满足需求、使用场景、正负面观点等维度的结构化信息。该能力通过 `RunEnterpriseVocAnalysis` 接口对外暴露，支持自定义标签体系与过滤规则，适用于产品洞察、舆情分析等业务场景。本文档汇总了 [泛企业VOC挖掘](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-pan-enterpri-23500f35fec38e0c.md) 目录下的核心接口说明。
+泛企业 VOC（Voice of Customer）挖掘是百炼平台全妙轻应用系列提供的 API 能力，用于从用户评论、反馈等文本中提取购买动机、未满足需求、使用场景、正负面观点等结构化信息。该目录当前仅包含一个接口 `RunEnterpriseVocAnalysis`，通过 HTTP POST 调用完成企业级客户声音分析任务。
 
-## 支持的模型与功能
+## 功能概述
 
-根据 [RunEnterpriseVocAnalysis](../../raw/_short/api-quanmiaolightapp-2024-08-01-runenterprisevoc-e2b24eb9093033eb.md) 接口定义：
+根据 [泛企业VOC挖掘](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-pan-enterpri-23500f35fec38e0c.md) 的目录说明，该模块对外暴露的能力为：
 
-- **模型选择**：通过 `modelId` 参数指定底层大模型，示例值为 `qwen-max`。
-- **核心能力**：
-  - 多维度关键词/短语抽取（购买动机、未满足需求点、使用场景、正负面观点）。
-  - 业务标签体系打标（`tags`）。
-  - 过滤标签命中判断（`filterTags`），返回是否命中及命中值。
-  - 可选溯源（`sourceTrace`），返回推理模型的推理内容 `reasonContent`。
-  - Token 用量统计（输入/输出/总量）。
+| 接口 | 用途 |
+| --- | --- |
+| RunEnterpriseVocAnalysis | 对输入文本执行 VOC 分析，输出摘要文本、标签命中结果及 token 消耗 |
 
-## 关键参数
+典型应用场景包括电商评论洞察、客服工单归因、产品口碑监测等。开发者可通过自定义 `taskDescription` 指定抽取维度，也可通过 `tags` / `filterTags` 传入业务标签体系进行分类与过滤。
 
-### 请求语法
+## 请求方式
 
-```http
+参考 [RunEnterpriseVocAnalysis](../../raw/_short/api-quanmiaolightapp-2024-08-01-runenterprisevoc-e2b24eb9093033eb.md)，请求语法如下：
+
+```text
 POST /{workspaceId}/quanmiao/lightapp/runEnterpriseVocAnalysis HTTP/1.1
 ```
 
-### 路径参数
+- **路径参数**：`workspaceId`（string，必填），百炼业务空间唯一标识，形如 `llm-xx`。
+- **鉴权**：RAM Action 为 `quanmiaolightapp:RunEnterpriseVocAnalysis`，资源类型为全部资源；同时支持通过请求体中的 `apiKey`（形如 `sk-xxxx`）传入百炼 API Key。
+- **调试**：可在 OpenAPI Explorer 中直接运行并自动生成 SDK 示例代码。
 
-| 名称 | 类型 | 必填 | 说明 |
+## 关键请求参数
+
+| 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| workspaceId | string | 是 | 百炼业务空间唯一标识，如 `llm-xx` |
+| taskDescription | string | 否 | 任务描述 Prompt，定义抽取维度（如购买动机、未满足需求点、使用场景、正负面观点） |
+| modelId | string | 否 | 模型 ID，例如 `qwen-max` |
+| content | string | 否 | 待分析的文本内容 |
+| outputFormat | string | 否 | 期望的输出格式，例如 `{"text1": "xxxx", "text2": "xxxx"}` |
+| extraInfo | string | 否 | 业务补充信息 |
+| tags | array\<object\> | 否 | 业务标签体系，每项含 `tagName`、`tagDefinePrompt` |
+| filterTags | array\<object\> | 否 | 过滤标签，结构同 `tags`，用于判定文本是否命中特定标签 |
+| sourceTrace | boolean | 否 | 是否启用溯源 |
+| positiveFilter | boolean | 否 | 正向过滤开关 |
+| apiKey | string | 否 | 百炼 API Key |
 
-### 主要请求参数
+> **注意**：`sourceTrace=true` 时不支持自定义 `outputFormat`，两者互斥，请在调用前二选一。
 
-| 名称 | 类型 | 说明 |
+## 返回结构
+
+响应体分为 `header`、`payload`、`requestId` 三部分：
+
+- **header**：包含 `event`（如 `task-finished`）、`sessionId`、`taskId`、`traceId`，以及错误时的 `errorCode` / `errorMessage`。
+- **payload.output**：
+  - `text`：分析输出的摘要文本。
+  - `filterResult.filterResults[]`：每个元素含 `tagName`、`tagValue`（"是"/"否"）、`hit`（boolean），表示过滤标签的命中情况。
+  - `reasonContent`：推理模型返回的推理内容（若使用推理模型）。
+- **payload.usage**：`inputTokens`、`outputTokens`、`totalTokens`，用于计费与配额统计。
+
+正常返回示例：
+
+```json
+{
+  "header": {
+    "event": "task-finished",
+    "sessionId": "xxxx",
+    "taskId": "xxxx",
+    "traceId": "xxxxx"
+  },
+  "payload": {
+    "output": {
+      "text": "输出摘要文本",
+      "filterResult": {
+        "filterResults": [
+          { "tagName": "标签名", "tagValue": "是", "hit": true }
+        ]
+      },
+      "reasonContent": ""
+    },
+    "usage": { "inputTokens": 100, "outputTokens": 100, "totalTokens": 200 }
+  },
+  "requestId": "49483FFC-0CB9-5163-8D3E-234E276E6DA8"
+}
+```
+
+## 错误码与限制
+
+| HTTP 状态码 | 错误码 | 含义 |
 | --- | --- | --- |
-| taskDescription | string | 任务描述 Prompt，定义抽取维度与角色 |
-| modelId | string | 模型 ID，例如 `qwen-max` |
-| content | string | 待分析的文本内容（可为评论 JSON 数组） |
-| outputFormat | string | 期望的输出格式模板，如 `{"text1":"xxxx","text2":"xxxx"}` |
-| extraInfo | string | 业务补充信息 |
-| tags | array\<object\> | 业务标签体系，元素含 `tagName`、`tagDefinePrompt` |
-| filterTags | array\<object\> | 过滤标签，结构同 `tags` |
-| sourceTrace | boolean | 是否启用溯源 |
-| positiveFilter | boolean | 正向过滤开关 |
-| apiKey | string | 百炼 API Key，如 `sk-xxxx` |
+| 403 | NoPermission | workspaceId 未授权，请检查赋值与 RAM 权限 |
+| — | AccessForbidden | header 中可能返回的访问拒绝错误码 |
 
-### 返回结构要点
+更多错误码见阿里云错误中心（QuanMiaoLightApp / 2024-08-01）。
 
-- `header`：包含 `event`（如 `task-finished`）、`sessionId`、`taskId`、`traceId`、`errorCode`、`errorMessage`。
-- `payload.output.text`：抽取结果摘要文本。
-- `payload.output.filterResult.filterResults[]`：每项含 `tagName`、`tagValue`（"是"/"否"）、`hit`。
-- `payload.output.reasonContent`：启用溯源时的推理过程。
-- `payload.usage`：`inputTokens` / `outputTokens` / `totalTokens`。
-- `requestId`：请求唯一标识。
+## 使用建议
 
-## 使用方式
+1. **Prompt 设计**：在 `taskDescription` 中明确列出抽取维度和输出索引规则（如"索引从 0 开始对应输入 JSON 数组"），可显著提升结构化输出的稳定性。
+2. **标签体系**：`tags` 用于分类打标，`filterTags` 用于布尔判定，二者语义不同，不要混用。
+3. **溯源与格式**：需要引用原文片段时开启 `sourceTrace`，此时放弃 `outputFormat`，由服务端决定输出结构。
+4. **成本控制**：关注返回的 `usage.totalTokens`，长文本建议分批调用。
+5. **权限排查**：遇到 403 时优先核对 `workspaceId` 是否属于当前 AK/SK 或 API Key 所在的业务空间。
 
-1. **获取 workspaceId**：在百炼控制台获取业务空间 ID，作为 URL 路径参数传入。
-2. **鉴权**：可通过 RAM 授权 `quanmiaolightapp:RunEnterpriseVocAnalysis` 操作（访问级别为全部资源），或在请求体中携带 `apiKey`。
-3. **调试**：推荐先在 OpenAPI Explorer 中直接运行接口，自动生成 SDK 代码示例，免去签名计算。
-4. **构造请求**：将待分析评论放入 `content`，在 `taskDescription` 中明确抽取维度；如需分类打标，配置 `tags`；如需筛选特定人群/场景，配置 `filterTags`。
-5. **解析响应**：以 `header.event == "task-finished"` 判断任务完成，读取 `payload.output.text` 获取结构化结果，结合 `filterResults` 做下游过滤。
-
-完整字段定义参见 [RunEnterpriseVocAnalysis](../../raw/_short/api-quanmiaolightapp-2024-08-01-runenterprisevoc-e2b24eb9093033eb.md)。
-
-## 限制与注意事项
-
-> **注意**：启用 `sourceTrace=true` 时**不支持自定义 `outputFormat`**，两者互斥，需二选一。
-
-> **注意**：接口文档中所有请求参数（包括 `content`、`modelId`）均标注为"否"（非必填），但实际调用时 `content` 与 `workspaceId` 缺失会导致无意义结果或鉴权失败，建议视为业务必填项处理。
-
-- **权限错误**：HTTP 403 `NoPermission` 通常由 `workspaceId` 赋值错误或 RAM 未授权导致，请优先检查该字段。
-- **输出格式**：`outputFormat` 为字符串模板而非强 Schema，模型可能偏离格式，下游需做容错解析。
-- **Token 成本**：长评论列表会显著放大 `inputTokens`，建议分批提交并监控 `usage`。
-- **标签定义**：`tagDefinePrompt` 的质量直接决定打标与过滤准确率，应给出明确的判定边界与示例。
-- **变更跟踪**：接口字段可能随版本演进，集成前请核对官方变更历史。
+详细字段定义与变更历史请以 [RunEnterpriseVocAnalysis](../../raw/_short/api-quanmiaolightapp-2024-08-01-runenterprisevoc-e2b24eb9093033eb.md) 官方文档为准。
 
 ## 来源文档
 
-- [泛企业VOC挖掘](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-pan-enterpri-23500f35fec38e0c.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-dir-pan-enterprise-voc-mining)
 - [RunEnterpriseVocAnalysis](../../raw/_short/api-quanmiaolightapp-2024-08-01-runenterprisevoc-e2b24eb9093033eb.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-runenterprisevocanalysis)
+- [泛企业VOC挖掘](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-pan-enterpri-23500f35fec38e0c.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-dir-pan-enterprise-voc-mining)
 
 

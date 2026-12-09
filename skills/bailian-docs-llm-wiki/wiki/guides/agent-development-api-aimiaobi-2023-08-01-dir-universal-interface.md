@@ -1,98 +1,100 @@
 # agent development api aimiaobi 2023 08 01 dir universal interface
 
-AI妙笔（AiMiaoBi）2023-08-01 版本 API 中的通用接口目录，提供在线推理场景下的基础能力：授权 Token 获取、生成历史查询、版本信息查询和配置信息获取。这些接口是调用 AI妙笔其他业务接口的前置依赖，所有接口均以 `AgentKey`（业务空间唯一标识）作为必填参数。
+AI妙笔（AiMiaoBi）API 版本 `2023-08-01` 下的通用接口分组，提供在线推理场景所需的基础能力：授权 Token 获取、生成历史查询、已购版本信息查询以及业务空间配置读取。这组接口不直接执行内容生成，而是为创作/智搜等推理接口提供鉴权与元数据支撑。所有接口均以 `AgentKey`（业务空间唯一标识）作为必填参数。
 
-## 接口总览
+## 接口清单
 
-根据 [通用接口](../../raw/_short/api-aimiaobi-2023-08-01-dir-universal-interface-f6fd23bd275739cc.md)，该目录包含以下 4 个接口：
-
-| 接口 | 功能 | RAM Action | 访问级别 |
-|------|------|------------|----------|
+| 接口 | 用途 | RAM Action | 访问级别 |
+| --- | --- | --- | --- |
 | CreateToken | 创建在线推理 API 的临时 Token | `aimiaobi:CreateToken` | create |
-| ListDialogues | 查询在线推理场景的历史记录 | `aimiaobi:ListDialogues` | list |
-| ListVersions | 获取用户购买的版本信息 | `aimiaobi:ListVersions` | list |
-| GetProperties | 获取智能配置风格、推理元数据等配置信息 | `aimiaobi:GetProperties` | get |
+| ListDialogues | 分页查询在线推理生成历史 | `aimiaobi:ListDialogues` | list |
+| ListVersions | 查询用户已购买的版本/实例信息 | `aimiaobi:ListVersions` | list |
+| GetProperties | 读取业务空间的风格、搜索源、模型等配置 | `aimiaobi:GetProperties` | get |
 
-所有接口的资源类型均为"全部资源"，不支持资源级授权，无额外条件关键字或关联操作。
+完整目录见 [通用接口](../../raw/_short/api-aimiaobi-2023-08-01-dir-universal-interface-f6fd23bd275739cc.md)。四个接口均不支持资源级授权（资源类型为「全部资源」），无条件关键字与关联操作。
 
-## 关键参数说明
+## 关键参数
 
-### 公共请求参数
+### 公共参数
 
-所有接口共享一个必填参数：
+- **AgentKey**（string，必填）：业务空间唯一标识，形如 `xxxxx_p_efm`。四个接口共用，需先在控制台获取 AccessKey / AppId / AgentKey。
 
-- **AgentKey**（string，必填）：业务空间唯一标识，格式示例 `xxxxx_p_efm`。获取方式参见阿里云文档中的 AccessKey/AppId/AgentKey 说明。
+### CreateToken
 
-### CreateToken 返回结构
-
-调用 [CreateToken - 获取授权token](../../raw/_short/api-aimiaobi-2023-08-01-createtoken-981cf209302c80d5.md) 后，核心返回字段：
+仅需 `AgentKey`。返回 `Data.Token`（访问授权码）与 `Data.ExpiredTime`（有效期，毫秒时间戳）。详见 [CreateToken - 获取授权token](../../raw/_short/api-aimiaobi-2023-08-01-createtoken-981cf209302c80d5.md)。
 
 ```json
 {
-  "Data": {
-    "ExpiredTime": 1705388704855,
-    "Token": "1813ceee-7fe5-41b4-87e5-982a4d18cca5"
-  }
+  "Code": "successful",
+  "Data": { "ExpiredTime": 1705388704855, "Token": "1813ceee-7fe5-41b4-87e5-982a4d18cca5" },
+  "HttpStatusCode": 200,
+  "Success": true
 }
 ```
 
-- `Token`：后续在线推理请求所需的授权码。
-- `ExpiredTime`：Token 过期时间戳（毫秒级），需在有效期内使用。
+### ListDialogues
 
-### ListDialogues 请求与分页
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| TaskId | string | 否 | 任务标识；默认由系统生成，传入相同 TaskId 的任务视为同一组对话 |
+| StartTime / EndTime | string | 否 | 时间范围，格式 `2024-01-04 11:46:07` |
+| DialogueType | integer | 否 | 1=创作，2=智搜（默认） |
+| Current | integer | 否 | 页码 |
+| Size | integer | 否 | 每页条数，默认 10 |
 
-[ListDialogues - 生成历史列表](../../raw/_short/api-aimiaobi-2023-08-01-listdialogues-61cfb60e703e2024.md) 支持以下可选过滤参数：
+返回 `Data[]`，每条包含 `User`（用户输入）、`Bot`（模型输出）、`TaskId`、`DialogueType`、`CreateTime`、`CreateUser`，外层带 `Current` / `Size` / `Total` 分页字段。参数定义见 [ListDialogues - 生成历史列表](../../raw/_short/api-aimiaobi-2023-08-01-listdialogues-61cfb60e703e2024.md)。
 
-| 参数 | 类型 | 说明 |
-|------|------|------|
-| TaskId | string | 任务标识，相同 TaskId 的任务属于同一组对话；默认无需填写，系统自动生成 |
-| StartTime / EndTime | string | 时间范围过滤，格式 `yyyy-MM-dd HH:mm:ss` |
-| DialogueType | integer | 生成类型：1=创作，2=智搜（默认） |
-| Current | integer | 当前页码 |
-| Size | integer | 每页条数，默认 10 |
+### ListVersions
 
-返回的每条历史记录包含 `User`（用户输入）、`Bot`（模型生成）、`CreateTime`、`DialogueType`、`TaskId` 等字段。
+仅需 `AgentKey`，返回版本数组，关键字段：
 
-### ListVersions 版本状态
+- `ProductType`：`TRIAL`（试用版）/ `STANDARD`（专业版）/ `CUSTOMIZE`（定制版）
+- `VersionStatus`：`0` 有效、`1` 版本过期（跳续费页）、`2` 版本不可用（跳购买页）
+- `ConcurrentCount` / `InstanceCount` / `InstanceId` / `OrderId`：并发与实例配额
+- `Quota` / `UseQuota`：试用版限额次数与已用次数
+- `StartTime` / `EndTime`：服务起止时间
 
-[ListVersions - 获取版本信息](../../raw/_short/api-aimiaobi-2023-08-01-listversions-e13aeb5fb9759776.md) 返回的版本信息中，关键字段：
+> **注意**：[ListVersions - 获取版本信息](../../raw/_short/api-aimiaobi-2023-08-01-listversions-e13aeb5fb9759776.md) 的示例值存在自相矛盾之处：`VersionStatus` 示例为 `87`（枚举仅定义 0/1/2）、`ProductType` 为 `CUSTOMIZE` 而 `VersionName` 为「试用版」、`EndTime` 早于 `StartTime`，且 `Code` 为 `DataNotExists` 却 `Success: true`。这些均为文档占位示例，实际取值请以枚举定义和线上返回为准，不要据此编写断言逻辑。
 
-- **ProductType**：版本类型枚举 — `TRIAL`（试用版）、`STANDARD`（专业版）、`CUSTOMIZE`（定制版）
-- **VersionStatus**：有效状态 — `0`=有效，`1`=版本过期（跳转续费页），`2`=版本不可用（跳转购买页）
-- **ConcurrentCount**：并发数限制
-- **Quota / UseQuota**：试用版限额次数与已使用次数
+### GetProperties
 
-> **注意**：ListVersions 文档示例中 `VersionStatus` 值为 `87`，与描述的枚举值（0/1/2）不一致，疑为占位示例值。开发时应以实际返回值对照枚举定义进行判断。
+仅需 `AgentKey`，返回结构较大的配置对象，主要分块：
 
-### GetProperties 配置结构
+- `UserInfo`：`AgentId` / `TenantId` / `UserId` / `Username`
+- `ConsoleConfig`、`ChatConfig`、`GeneralConfigMap`：控制台标题、提示语及通用配置（后两者为自由 map）
+- `IntelligentSearchConfig`：智搜首页描述、推荐样例（`SearchSamples`，含文章列表与 [prompt](prompt.md)）、搜索源与妙搜精准搜索源
+- `SearchSources` / `SearchSourceList`：搜索源下拉与指定列表，`Code` 取值 `SystemSearch`（系统内置）、`CustomSemanticSearch`（自建语义索引）、`ThirdSearch`（三方 API）
+- `WanxiangImageSizeConfig` / `WanxiangImageStyleConfig`：万相图片尺寸比例（如 `1:1` → `1024*1024`）与风格（`Value` 可为 `<auto>`）
+- `MiaosouConfig`：`UseDocSize` / `MaxDocSize` 文档配额，以及 `ModelInfos` 智能搜索支持的模型列表（如 `ModelName: 全妙-Max`，`ModelId: quanmiao-max`）
+- `SlrAuthorized`：服务关联角色（SLR）是否已授权
 
-[GetProperties - 获取配置信息](../../raw/_short/api-aimiaobi-2023-08-01-getproperties-227db200efb65951.md) 返回内容较为丰富，主要模块包括：
+字段全集见 [GetProperties - 获取配置信息](../../raw/_short/api-aimiaobi-2023-08-01-getproperties-227db200efb65951.md)。
 
-- **IntelligentSearchConfig**：智搜配置，含推荐样本（SearchSamples）、搜索源列表（SearchSources）、妙搜精准搜索源（CopilotPreciseSearchSources）
-- **MiaosouConfig**：妙搜配置，含数据集用量（UseDocSize/MaxDocSize）及支持的模型列表（ModelInfos，如 `quanmiao-max`）
-- **WanxiangImageSizeConfig / WanxiangImageStyleConfig**：万相图片尺寸与风格配置
-- **SearchSourceList**：搜索源类型枚举 — `SystemSearch`（系统内置搜索）、`CustomSemanticSearch`（自建语义索引搜索）、`ThirdSearch`（三方 API 搜索）
-- **UserInfo**：当前用户的 AgentId、TenantId、UserId、Username
-- **SlrAuthorized**：SLR（服务关联角色）是否已授权
+> **注意**：GetProperties 返回参数表中 `UserInfo.AgentId/TenantId/UserId` 声明为 string，但 JSON 示例中为数字 `1`。反序列化时建议按宽松类型处理或统一转字符串。
 
 ## 使用方式
 
-1. **获取 AgentKey**：在百炼控制台获取业务空间标识。
-2. **RAM 授权**：为调用账号授予对应的 `aimiaobi:*` Action 权限。
-3. **调试**：所有接口均可通过 OpenAPI Explorer 在线调试，自动生成 SDK 代码示例，免去手动签名计算。
-   - CreateToken: `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/CreateToken`
-   - ListDialogues: `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/ListDialogues`
-   - ListVersions: `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/ListVersions`
-   - GetProperties: `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/GetProperties`
-4. **典型调用流程**：先调用 CreateToken 获取临时 Token → 携带 Token 调用在线推理接口 → 通过 ListDialogues 查询历史记录。
+1. 在控制台获取 `AgentKey`，并为调用方 RAM 用户/角色授予对应 `aimiaobi:*` Action。
+2. 调用 `CreateToken` 拿到临时 Token，缓存至 `ExpiredTime` 前复用，避免每次推理都重新申请。
+3. 通过 `GetProperties` 拉取可用模型（`MiaosouConfig.ModelInfos`）、搜索源和图片风格，用于渲染前端选项或校验请求参数合法性。
+4. 通过 `ListVersions` 检查 `VersionStatus` 与并发/配额，决定是否需要引导续费或降并发。
+5. 推理完成后用 `ListDialogues` 按 `TaskId` 或时间范围回查会话记录；同一轮多任务对话请显式传入相同 `TaskId`。
 
-## 限制和注意事项
+调试可直接在 OpenAPI Explorer 运行（免签名并自动生成 SDK 示例）：
 
-- **Token 有效期**：CreateToken 返回的 Token 为临时凭证，需在 `ExpiredTime` 之前使用，过期后需重新获取。
-- **分页默认值**：ListDialogues 默认每页 10 条，大量历史数据需自行翻页。
-- **版本可用性**：调用业务接口前应通过 ListVersions 确认 VersionStatus 为 0（有效），否则可能因版本过期或不可用导致请求失败。
-- **错误码**：所有接口共享统一错误码体系，详见 `https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode`。
-- **响应判断**：以 `Success` 字段（boolean）判断请求是否成功，`Code` 为 `"successful"` 表示正常；`HttpStatusCode` 为 HTTP 层状态码。
+- `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/CreateToken`
+- `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/ListDialogues`
+- `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/ListVersions`
+- `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/GetProperties`
+
+## 限制与注意事项
+
+- **响应判定**：统一以 `Success`（boolean）+ `Code`（`successful` 为成功）判断，`HttpStatusCode` 为 200 不代表业务成功；失败原因看 `Message`，排障时携带 `RequestId`。
+- **Token 时效**：`ExpiredTime` 为毫秒级时间戳，需在到期前刷新；文档未给出固定 TTL，请以返回值为准。
+- **分页默认值**：ListDialogues 的 `Size` 默认 10，`DialogueType` 默认 2（智搜）。查询创作历史必须显式传 `DialogueType=1`。
+- **时间格式**：ListDialogues 的 `StartTime`/`EndTime` 与 ListVersions 的时间字段均为 `yyyy-MM-dd HH:mm:ss` 字符串，非时间戳，注意与 Token 的 `ExpiredTime` 区分。
+- **配额约束**：试用版受 `Quota`/`UseQuota` 限制，妙搜数据集受 `MaxDocSize` 限制，并发受 `ConcurrentCount` 限制；超限前应做前置校验。
+- **错误码**：统一查阅 `https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode`。
 
 ## 来源文档
 

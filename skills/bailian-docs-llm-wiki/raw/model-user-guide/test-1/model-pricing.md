@@ -2446,6 +2446,16 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 | qwen-audio-3.0-tts-plus | 国际 | 1.49884元 |
 | qwen-audio-3.0-tts-flash | 国际 | 1.12413元 |
 
+<a id="德国-法兰克福-19"></a>
+
+<a id="德国-法兰克福-19-h4"></a>
+
+#### 德国（法兰克福）
+
+| 模型 ID（Model ID） | 服务部署范围 | 输入单价（每百万 Token） | 输出单价（每百万 Token） |
+| --- | --- | --- | --- |
+| qwen-audio-3.1-tts-flash | 欧盟 | 1.677元 | 13.636元 |
+
 <a id="cosyvoice"></a>
 
 <a id="7f2d0573f9o7p"></a>
@@ -3020,9 +3030,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happywan-prime</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.27元/秒</p></td><td><p>0.45元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.54元/秒</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.08元/秒</p></td><td><p>1.8元/秒</p></td></tr><tr><td rowspan="3"><p>happywan</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.3元/秒</p></td><td><p>0.3元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.6元/秒</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td><td><p>1.2元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-19"></a>
+<a id="德国-法兰克福-20"></a>
 
-<a id="德国-法兰克福-19-h4"></a>
+<a id="德国-法兰克福-20-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3084,9 +3094,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-t2v</p></td><td rowspan="3"><p>国际</p></td><td><p>480P</p></td><td><p>0.524594元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.348956元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-t2v</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.798608元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-20"></a>
+<a id="德国-法兰克福-21"></a>
 
-<a id="德国-法兰克福-20-h4"></a>
+<a id="德国-法兰克福-21-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3140,9 +3150,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-i2v</p></td><td rowspan="3"><p>国际</p></td><td><p>480P</p></td><td><p>0.524594元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.348956元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-i2v</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.798608元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-21"></a>
+<a id="德国-法兰克福-22"></a>
 
-<a id="德国-法兰克福-21-h4"></a>
+<a id="德国-法兰克福-22-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3196,9 +3206,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-r2v</p></td><td rowspan="3"><p>国际</p></td><td><p>480P</p></td><td><p>0.524594元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.348956元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-r2v</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.798608元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-22"></a>
+<a id="德国-法兰克福-23"></a>
 
-<a id="德国-法兰克福-22-h4"></a>
+<a id="德国-法兰克福-23-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3252,9 +3262,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输入和输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>happyhorse-1.0-video-edit</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.798608元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-23"></a>
+<a id="德国-法兰克福-24"></a>
 
-<a id="德国-法兰克福-23-h4"></a>
+<a id="德国-法兰克福-24-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3315,9 +3325,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输入和输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>wan3.0-video-prime</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.45元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.8元/秒</p></td></tr><tr><td rowspan="3"><p>wan3.0-video</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.3元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-24"></a>
+<a id="德国-法兰克福-25"></a>
 
-<a id="德国-法兰克福-24-h4"></a>
+<a id="德国-法兰克福-25-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3379,9 +3389,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>wan2.7-t2v-2026-06-12</p></td><td rowspan="2"><p>全球</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-t2v-2026-04-25</p></td><td rowspan="2"><p>全球</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-t2v</p></td><td rowspan="2"><p>全球</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-t2v-2026-06-12</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-t2v-2026-04-25</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-t2v</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.6-t2v</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="3"><p>wan2.5-t2v-preview</p></td><td rowspan="3"><p>国际</p></td><td><p>480P</p></td><td><p>0.366961元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.733923元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100885元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.2-t2v-plus</p></td><td rowspan="2"><p>国际</p></td><td><p>480P</p></td><td><p>0.146785元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.1-t2v-turbo</p></td><td rowspan="2"><p>国际</p></td><td><p>480P</p></td><td><p>0.264213元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.264213元/秒</p></td></tr><tr><td><p>wan2.1-t2v-plus</p></td><td><p>国际</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-25"></a>
+<a id="德国-法兰克福-26"></a>
 
-<a id="德国-法兰克福-25-h4"></a>
+<a id="德国-法兰克福-26-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3459,9 +3469,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频类型</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="4"><p>wan2.6-i2v-flash</p></td><td rowspan="4"><p>国际</p></td><td rowspan="2"><p>有声视频</p><p><code>audio=true</code></p></td><td><p>720P</p></td><td><p>0.366962元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.550443元/秒</p></td></tr><tr><td rowspan="2"><p>无声视频</p><p><code>audio=false</code></p></td><td><p>720P</p></td><td><p>0.183481元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.275221元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.6-i2v</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="3"><p>wan2.5-i2v-preview</p></td><td rowspan="3"><p>国际</p></td><td rowspan="3"><p>有声视频</p></td><td><p>480P</p></td><td><p>0.366961元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.733923元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100885元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.2-i2v-flash</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>无声视频</p></td><td><p>480P</p></td><td><p>0.110089元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.264213元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.2-i2v-plus</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>无声视频</p></td><td><p>480P</p></td><td><p>0.146785元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.1-i2v-turbo</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>无声视频</p></td><td><p>480P</p></td><td><p>0.264213元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.264213元/秒</p></td></tr><tr><td><p>wan2.1-i2v-plus</p></td><td><p>国际</p></td><td><p>无声视频</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-26"></a>
+<a id="德国-法兰克福-27"></a>
 
-<a id="德国-法兰克福-26-h4"></a>
+<a id="德国-法兰克福-27-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3545,9 +3555,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频类型</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输入和输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>wan2.7-r2v-2026-06-12</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-r2v</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-r2v-2026-06-12</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-r2v</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="4"><p>wan2.6-r2v-flash</p></td><td rowspan="4"><p>国际</p></td><td rowspan="2"><p>有声视频</p><p><code>audio=true</code></p></td><td><p>720P</p></td><td><p>0.366962元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.550443元/秒</p></td></tr><tr><td rowspan="2"><p>无声视频</p><p><code>audio=false</code></p></td><td><p>720P</p></td><td><p>0.183481元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.275221元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.6-r2v</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-27"></a>
+<a id="德国-法兰克福-28"></a>
 
-<a id="德国-法兰克福-27-h4"></a>
+<a id="德国-法兰克福-28-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -4319,9 +4329,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | qwen-plus-character | 全球 | 0.8元 | 2元 |
 | qwen-flash-character | 全球 | 0.25元 | 1.5元 |
 
-<a id="德国-法兰克福-28"></a>
+<a id="德国-法兰克福-29"></a>
 
-<a id="德国-法兰克福-28-h4"></a>
+<a id="德国-法兰克福-29-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -4408,9 +4418,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | --- | --- | --- |
 | decision-model | 0.3元 | 无免费额度 |
 
-<a id="德国-法兰克福-29"></a>
+<a id="德国-法兰克福-30"></a>
 
-<a id="德国-法兰克福-29-h4"></a>
+<a id="德国-法兰克福-30-h4"></a>
 
 #### 德国（法兰克福）
 

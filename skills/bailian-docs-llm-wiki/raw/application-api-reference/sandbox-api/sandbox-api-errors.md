@@ -2,9 +2,9 @@
 source_url: https://help.aliyun.com/zh/model-studio/sandbox-api-errors
 ---
 
-# Sandbox API 错误码
+# Harness Sandbox API 错误码
 
-Sandbox API 的错误响应与状态码说明。
+Harness Sandbox API 的错误响应与状态码说明。
 
 调用出错时，接口返回的错误响应如下：
 

@@ -24,7 +24,7 @@ ffmpeg -i input.wav -ar 16000 -ac 1 -f s16le input.pcm
 
 ## 快速开始
 
-将以下代码保存为 `example.rb`，执行 `ruby example.rb`。
+将以下代码保存为 `example.rb`，执行 `bundle exec ruby example.rb`。
 
 <a id="code-block-2"></a>
 
@@ -49,7 +49,7 @@ live = DashScope::Qwen::Live.new(
   model: 'qwen-audio-3.1-live',
   front_model: 'qwen-audio-4.0-realtime-preview',
   turn_detection_mode: :duplex,
-  voice: 'yunshu',
+  voice: 'zhixia',
   delegation: :client
 )
 
@@ -95,7 +95,7 @@ puts "\nSession duration: #{live.usage&.seconds} s"
 | `model` | 连接使用的模型 ID，填 `qwen-audio-3.1-live`。 |
 | `front_model` | 直接与用户对话的模型。示例使用 `qwen-audio-4.0-realtime-preview`。 |
 | `turn_detection_mode` | 示例使用 `duplex`，让模型在回复时继续接收用户语音。 |
-| `voice` | 选择前台模型支持的音色。示例使用 `yunshu`。 |
+| `voice` | 选择前台模型支持的音色。示例使用 `zhixia`。 |
 | `delegation` | 示例使用 Client 模式。若选 Responses 模式，需要配置后台模型。 |
 
 更多会话配置见 [Qwen-Audio-Live API 参考](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-api-reference.md)。

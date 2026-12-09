@@ -1,101 +1,120 @@
 # get started with models model list visual understanding
 
-百炼平台的视觉理解模型列表涵盖通用多模态理解、OCR 文字识别和 GUI 界面交互三大方向，当前提供 qwen3-vl-plus、qwen-vl-ocr、qwen3.5-ocr 和 gui-plus 四个模型系列。所有模型的推理服务均由阿里云百炼提供，输入以图像/视频为主，输出统一为文本。本文汇总各模型的能力差异、上下文限制、价格和限流信息，帮助开发者快速选型。
+百炼平台的视觉理解模型列表涵盖通用多模态理解、OCR 文字识别和 GUI 界面交互三大方向，当前包含 `qwen3-vl-plus`、`qwen-vl-ocr`、`qwen3.5-ocr` 和 `gui-plus` 四个模型系列。所有模型的推理服务均由阿里云百炼提供，输入支持图像（部分支持视频），输出统一为文本。开发者可根据任务类型选择合适的模型，并关注各模型在上下文长度、功能支持和部署区域上的差异。
 
-## 支持的模型与功能概览
+## 支持的模型与核心能力
 
-根据 [视觉理解](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding.md) 模型列表，当前可用的视觉理解模型如下：
+### qwen3-vl-plus — 通用视觉理解
 
-| 模型 | 定位 | 输入模态 | 核心能力 |
-|------|------|----------|----------|
-| **qwen3-vl-plus** | 通用视觉理解 | Text + Image + Video | 思考/非思考模式融合、视觉 coding、空间感知、超长视频理解、Function Calling（北京区域） |
-| **qwen-vl-ocr** | OCR 文字识别 | Text + Image | 图文识别与解析、文档解析、文字定位 |
-| **qwen3.5-ocr** | 新一代 OCR | Image | 文档解析、文本定位、关键信息提取、卡证抽取（身份证/驾驶证等） |
-| **gui-plus** | GUI 界面交互 | Text + Image | 跨平台界面理解、多步任务规划、精细化动作执行、多智能体协作 |
+Qwen3 系列旗舰视觉理解模型，融合思考模式与非思考模式，支持视觉 coding、空间感知、多模态推理及超长视频理解。详见 [qwen3-vl-plus](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/qwen3-vl-plus.md)。
 
-### 各模型高级能力对比（华北2-北京区域）
+| 特性 | 说明 |
+|---|---|
+| 输入模态 | Text、Image、Video |
+| Function Calling | 华北2（北京）支持，其他区域不支持 |
+| 结构化输出 | 全区域支持 |
+| Cache 缓存 | 全区域支持 |
+| 批量推理 | 仅华北2（北京）支持 |
+| 前缀续写 | 全区域支持 |
 
-| 能力 | qwen3-vl-plus | qwen-vl-ocr | qwen3.5-ocr | gui-plus |
-|------|:---:|:---:|:---:|:---:|
-| Function Calling | ✅ | ❌ | ❌ | ❌ |
-| 结构化输出 | ✅ | ❌ | ❌ | ❌ |
-| 前缀续写 | ✅ | ❌ | ❌ | ❌ |
-| Cache 缓存 | ✅ | ❌ | ❌ | ❌ |
-| 批量推理 | ✅ | ✅ | ❌ | ❌ |
-| 联网搜索 | ❌ | ❌ | ❌ | ❌ |
+### qwen-vl-ocr — OCR 文字识别
 
-> **注意**：qwen3-vl-plus 的 Function Calling 仅在华北2（北京）区域支持，新加坡、德国、美国、中国香港区域均不支持。批量推理同样仅限北京区域。详见 [qwen3-vl-plus](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/qwen3-vl-plus.md)。
+基于 Qwen-VL 训练的 OCR 专用模型，聚合图文识别、解析、处理类任务。当前版本等同于快照 `qwen-vl-ocr-2025-11-20`，基于 Qwen-VL3 架构升级，文档解析与文字定位能力显著提升。详见 [qwen-vl-ocr](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/qwenvl-ocr.md)。
 
-## 关键参数：上下文限制
+| 特性 | 说明 |
+|---|---|
+| 输入模态 | Text、Image（海外快照版仅 Image） |
+| Function Calling / 结构化输出 | 均不支持 |
+| 批量推理 | 仅华北2（北京）主版本支持 |
+
+> **注意**：`qwen-vl-ocr` 主版本在华北2（北京）支持批量推理，但其快照版本 `qwen-vl-ocr-2025-11-20` 在同一区域不支持批量推理。此外，海外区域的快照版本输入模态仅为 Image（不含 Text），与主版本存在差异，接入时需注意区分。
+
+### qwen3.5-ocr — 新一代 OCR
+
+Qwen3.5 系列 OCR 模型，在文档解析、文本定位、关键信息提取方面全面升级，尤其擅长身份证、驾驶证等业务卡证的抽取场景。详见 [qwen3.5-ocr](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/qwen3-5-ocr.md)。
+
+| 特性 | 说明 |
+|---|---|
+| 输入模态 | 仅 Image |
+| 部署区域 | 仅华北2（北京） |
+| Function Calling / 结构化输出 / 缓存 / 批量推理 | 均不支持 |
+
+### gui-plus — GUI 界面交互
+
+面向手机端与电脑端图形界面的理解与交互模型，支持跨平台界面理解、多步任务规划及多智能体协作。详见 [gui-plus](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/gui-plus.md)。
+
+| 特性 | 说明 |
+|---|---|
+| 输入模态 | Text、Image |
+| 部署区域 | 仅华北2（北京） |
+| Function Calling | 主版本不支持；快照 `gui-plus-2026-02-26` 支持 |
+| 思考模式 | 仅快照 `gui-plus-2026-02-26` 支持 |
+
+> **注意**：`gui-plus` 主版本不支持 Function Calling，但快照版本 `gui-plus-2026-02-26` 新增了 Function Calling 和思考模式支持。如需工具调用能力，应显式指定快照版本名称。
+
+## 关键参数对比
+
+### 上下文限制
 
 | 模型 | 上下文长度 | 最大输入 | 最大输出 | 思考模式最大输入 | 最大思维链 |
-|------|-----------|---------|---------|----------------|-----------|
+|---|---|---|---|---|---|
 | qwen3-vl-plus | 262,144 | 260,096 | 32,768 | 258,048 | 81,920 |
 | qwen-vl-ocr | 38,192 | 30,000 | 8,192 | — | — |
 | qwen3.5-ocr | 65,536 | 49,152 | 16,384 | — | — |
 | gui-plus | 256,000 | 254,976 | 32,768 | — | — |
+| gui-plus-2026-02-26 | 256,000 | 253,952 | 32,768 | 5,209 | 80,896 |
 
-gui-plus 的快照版本 `gui-plus-2026-02-26` 新增思考模式支持，思考模式下最大输入仅 5,209 tokens，最大思维链长度 80,896 tokens。
+### 价格概览（华北2-北京，元/百万 tokens）
 
-> **注意**：gui-plus 主版本不支持 Function Calling，但其快照版本 `gui-plus-2026-02-26` 已支持 Function Calling 和思考模式。如需工具调用能力，应使用快照版本。详见 [gui-plus](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/gui-plus.md)。
+| 模型 | 输入价格 | 输出价格 | 备注 |
+|---|---|---|---|
+| qwen3-vl-plus（≤32k） | 1 | 10 | 按输入长度分三档阶梯计价 |
+| qwen3-vl-plus（32k–128k） | 1.5 | 15 | |
+| qwen3-vl-plus（128k–256k） | 3 | 30 | |
+| qwen-vl-ocr | 0.3 | 0.5 | Batch File 半价 |
+| qwen3.5-ocr | 0.5 | 2 | |
+| gui-plus | 1.5 | 4.5 | |
 
-## 价格（华北2-北京，元/百万 tokens）
+`qwen3-vl-plus` 支持缓存命中折扣（隐式缓存命中价为输入价的 20%，显式缓存命中价为输入价的 10%）和 Batch File 半价优惠。其他模型暂不支持缓存。
 
-### qwen3-vl-plus（按输入长度阶梯计费）
-
-| 输入区间 | 输入价格 | 输出价格 | 缓存命中输入 | Batch File 输入 | Batch File 输出 |
-|----------|---------|---------|-------------|----------------|----------------|
-| ≤32k | 1 | 10 | 0.2 | 0.5 | 5 |
-| 32k–128k | 1.5 | 15 | 0.3 | 0.75 | 7.5 |
-| 128k–256k | 3 | 30 | 0.6 | 1.5 | 15 |
-
-### 其他模型
-
-| 模型 | 输入价格 | 输出价格 |
-|------|---------|---------|
-| qwen-vl-ocr | 0.3 | 0.5 |
-| qwen3.5-ocr | 0.5 | 2 |
-| gui-plus | 1.5 | 4.5 |
-
-OCR 场景下 qwen-vl-ocr 成本最低；qwen3.5-ocr 输出单价较高但在卡证抽取等场景效果更好，参见 [qwen3.5-ocr](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/qwen3-5-ocr.md)。国际区域价格普遍高于北京区域，具体请查阅各模型详情页或百炼控制台。
-
-## 限流（华北2-北京）
+### 限流（华北2-北京）
 
 | 模型 | RPM | TPM |
-|------|-----|-----|
+|---|---|---|
 | qwen3-vl-plus | 3,000 | 5,000,000 |
-| qwen-vl-ocr | 600 | 6,000,000 |
-| qwen-vl-ocr-2025-11-20（快照） | 6,000 | 30,000,000 |
+| qwen-vl-ocr | 60,000 | 30,000,000 |
 | qwen3.5-ocr | 6,000 | 30,000,000 |
 | gui-plus | 80 | 540,000 |
-| gui-plus-2026-02-26（快照） | 100 | 540,000 |
 
-> **注意**：qwen-vl-ocr 主版本与其快照版本 `qwen-vl-ocr-2025-11-20` 的限流配额差异显著（RPM 600 vs 6000）。文档说明两者功能等同，但高并发场景建议直接使用快照版本以获得更高配额。详见 [qwen-vl-ocr](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/qwenvl-ocr.md)。
+> **注意**：`gui-plus` 的 RPM 仅为 80，远低于其他模型，高并发场景需提前评估是否满足业务需求。`qwen-vl-ocr` 在美国（弗吉尼亚）区域的 RPM 仅为 60、TPM 为 100,000，与北京区域差异极大。
 
-## 部署区域
+## 部署区域与使用方式
 
-- **qwen3-vl-plus**：华北2（北京）、新加坡、德国（法兰克福）、美国（弗吉尼亚）、中国香港
-- **qwen-vl-ocr**：华北2（北京）、新加坡、德国（法兰克福）、美国（弗吉尼亚）
-- **qwen3.5-ocr**：仅华北2（北京）
-- **gui-plus**：仅华北2（北京）
+各模型的区域覆盖情况如下：
 
-需要海外部署的开发者应优先选择 qwen3-vl-plus 或 qwen-vl-ocr。
+| 模型 | 华北2（北京） | 新加坡 | 德国（法兰克福） | 美国（弗吉尼亚） | 中国香港 |
+|---|---|---|---|---|---|
+| qwen3-vl-plus | ✅ | ✅ | ✅ | ✅ | ✅ |
+| qwen-vl-ocr | ✅ | ✅ | ✅ | ✅ | ❌ |
+| qwen3.5-ocr | ✅ | ❌ | ❌ | ❌ | ❌ |
+| gui-plus | ✅ | ❌ | ❌ | ❌ | ❌ |
+
+调用时通过百炼 API 指定模型名称即可。如需使用特定快照版本（如 `qwen-vl-ocr-2025-11-20` 或 `gui-plus-2026-02-26`），在请求中将 `model` 参数设为对应快照名称。海外区域的价格和限流策略与国内不同，建议参考各模型详情页确认。
 
 ## 限制和注意事项
 
-1. **所有视觉理解模型均不支持联网搜索**，无法在推理过程中实时获取网络信息。
-2. **输出模态统一为 Text**，不支持生成图像或视频。
-3. **qwen3.5-ocr 输入仅支持 Image**，不接受纯文本输入；而 qwen-vl-ocr 支持 Text + Image 混合输入。
-4. **gui-plus 限流较低**（RPM 80），不适合高并发批量调用场景，更适合交互式 Agent 应用。
-5. **快照版本与主版本可能存在能力和配额差异**，生产环境建议锁定快照版本以保证行为一致性。
-6. 价格信息为原价，实际费用可能因限时优惠活动而不同，请以百炼控制台为准。
+1. **输出模态统一为文本**：所有视觉理解模型均不支持图像生成或音频输出。
+2. **联网搜索均不支持**：视觉理解类模型目前均不具备联网搜索能力。
+3. **OCR 模型功能受限**：`qwen-vl-ocr` 和 `qwen3.5-ocr` 不支持 Function Calling、结构化输出、前缀续写和缓存，适合纯识别任务而非复杂 Agent 流程。
+4. **思考模式的输入限制**：`qwen3-vl-plus` 开启思考模式后最大输入从 260,096 降至 258,048；`gui-plus-2026-02-26` 思考模式下最大输入仅 5,209 tokens，需特别注意截断风险。
+5. **阶梯计价**：`qwen3-vl-plus` 按实际输入 token 数分为 ≤32k、32k–128k、128k–256k 三档，长上下文场景成本显著增加，建议合理控制输入长度或利用缓存降低成本。
 
 ## 来源文档
 
 - [视觉理解](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-visual-understanding)
 - [qwen3-vl-plus](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/qwen3-vl-plus.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen3-vl-plus)
 - [qwen-vl-ocr](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/qwenvl-ocr.md) · [官网](https://help.aliyun.com/zh/model-studio/qwenvl-ocr)
-- [qwen3.5-ocr](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/qwen3-5-ocr.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen3-5-ocr)
 - [gui-plus](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/gui-plus.md) · [官网](https://help.aliyun.com/zh/model-studio/gui-plus)
+- [qwen3.5-ocr](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-visual-understanding/qwen3-5-ocr.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen3-5-ocr)
 
 

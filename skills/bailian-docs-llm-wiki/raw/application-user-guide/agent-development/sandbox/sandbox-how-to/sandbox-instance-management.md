@@ -1,12 +1,12 @@
 ---
-source_url: https://help.aliyun.com/zh/model-studio/sandbox-sdk
+source_url: https://help.aliyun.com/zh/model-studio/sandbox-instance-management
 ---
 
 # 实例管理与使用
 
 通过 E2B SDK 管理沙箱实例的生命周期并执行数据面操作。使用阿里云百炼沙箱接入地址与 API Key，即可创建实例、执行命令、运行代码与读写文件。
 
-Harness Agent 兼容 [E2B](https://e2b.dev/docs) SDK。安装 E2B 官方 SDK 后，将接入地址指向阿里云百炼沙箱、用阿里云百炼 API Key 鉴权，即可创建实例、执行命令、运行代码与读写文件。
+Harness Sandbox 兼容 [E2B](https://e2b.dev/docs) SDK。安装 E2B 官方 SDK 后，将接入地址指向阿里云百炼沙箱、用阿里云百炼 API Key 鉴权，即可创建实例、执行命令、运行代码与读写文件。
 
 <a id="推荐版本"></a>
 
@@ -171,7 +171,7 @@ sbx.kill()
 
 > **说明**
 >
-> 模版管理没有稳定的 SDK 对象方法，需通过 raw HTTP 调用管控面接口，详见 [Sandbox API - 模版管理](../../../application-api-reference/sandbox-api/sandbox-api-overview.md)。实例生命周期与数据面操作使用上述 SDK 方法即可。
+> 模版管理没有稳定的 SDK 对象方法，需通过 raw HTTP 调用管控面接口，详见 [模版管理 API](../../../../application-api-reference/sandbox-api/sandbox-api-templates/sandbox-api-template-create.md)。实例生命周期与数据面操作使用上述 SDK 方法即可。
 
 <a id="下一步"></a>
 
@@ -179,5 +179,5 @@ sbx.kill()
 
 ## 下一步
 
--   [Sandbox API](../../../application-api-reference/sandbox-api/sandbox-api-overview.md)：兼容 E2B 协议的 REST API 与模版管理
+-   [Harness Sandbox API](../../../../application-api-reference/sandbox-api/sandbox-api-overview.md)：兼容 E2B 协议的 REST API
 -   [模版管理](sandbox-templates.md)：配置镜像、资源规格与生命周期

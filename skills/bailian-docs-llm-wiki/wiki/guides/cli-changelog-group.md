@@ -1,45 +1,64 @@
 # cli changelog group
 
-阿里云百炼 CLI 更新日志的文档分组入口，汇总了 CLI 各版本的命令、参数与行为变化记录。该分组面向开发者与 Agent，便于按版本追踪功能演进；完整变更记录另见 GitHub 上的 [CHANGELOG.zh.md](https://github.com/modelstudioai/cli/blob/main/CHANGELOG.zh.md)。
+本页汇总阿里云百炼 CLI（`bl`）的版本更新记录入口与近期关键变更，面向开发者与 Agent 快速定位命令、参数和行为变化。完整的逐版本记录见 [更新日志](../../raw/cli/changelog-group/changelog.md)，功能更新、优化与问题修复的原始记录维护在 GitHub 的 `CHANGELOG.zh.md`。如需按能力浏览而非按版本查阅，请转向 CLI 能力参考文档。
 
-## 分组结构
+## 文档结构与入口
 
-本分组为目录型页面，[更新日志](../../raw/cli/changelog-group.md) 仅包含一个子文档索引：
+[更新日志](../../raw/cli/changelog-group.md) 本身是一个分组索引页，仅指向下属的实际更新日志页面。真正的版本记录位于 [更新日志](../../raw/cli/changelog-group/changelog.md)，按版本号倒序排列，每个版本标注发布日期与变更分类（如 Managed Agent、模型微调、配置与工具等）。
 
-| 子文档 | 路径 | 说明 |
-| --- | --- | --- |
-| 更新日志（正文） | `changelog-group/changelog.md` | 按版本号倒序记录 CLI 的命令新增、变更与修复 |
+- 问题反馈与新需求：GitHub Issues（`modelstudioai/cli`）。
+- 完整变更记录：仓库中的 `CHANGELOG.zh.md`。
 
-实际内容全部位于 [更新日志](../../raw/cli/changelog-group/changelog.md)，本页不重复维护版本条目。如需按能力而非版本浏览，参见 CLI 能力参考（capabilities）。
+## 近期关键变更速览
 
-## 核心内容概览
+以下按能力域归纳近期版本的重要新增与行为变化，便于快速判断是否需要升级或调整用法。
 
-[更新日志](../../raw/cli/changelog-group/changelog.md) 覆盖的能力域包括：
+### 鉴权与配置
 
-- **模型调用**：`bl text chat`（内置工具 `web_search`、`code_interpreter` 等）、`bl embedding create`、`bl rerank`、`bl vision describe --ocr-task`、`bl video retalk` / `bl video style`、语音合成与识别。
-- **训练与部署**：`bl finetune`（text / rl / mtu / price / preset-datasets）、`bl deploy price`、`bl dataset upload` / `validate` / `create` / `publish`。
-- **Agent 基础设施**：`bl managed-agent`（usage / agent create / session 资源挂载）、`bl mcp`、`bl skill`、`bl connector`。
-- **平台管理**：`bl auth login --oauth` / `--open-api`、`bl auth status`、`bl token-plan`、`bl usage freetier`、`bl eval` 评测体系。
+- **OAuth 登录**（2.16.0）：`bl auth login --oauth` 使用阿里云账号登录，控制台会话与 OpenAPI 凭证自动续期；国际站用 `--console-site international`；`--no-browser` 打印授权地址，跨设备粘贴回调 URL 完成登录。
+- **鉴权推荐调整**（2.18.0）：欢迎横幅、配置 UI 与文档优先推荐 OAuth。但 OAuth 不发放推理密钥，缺少模型 API Key 时仍需 `--api-key` / `DASHSCOPE_API_KEY`。
+- `bl auth generate-access-token`（2.16.0）：AK/SK 参数改为可选，复用已保存凭证。
 
-### 关键参数与使用方式
+> **注意**：OAuth 登录不会发放模型推理密钥。即使已通过 OAuth 登录，调用推理类命令仍需单独配置 API Key，不要误以为 OAuth 可替代 `DASHSCOPE_API_KEY`。
 
-- **鉴权**：优先推荐 `bl auth login --oauth`（国际站加 `--console-site international`，无浏览器环境用 `--no-browser` 粘贴回调 URL）。OAuth 不发放推理密钥，模型调用仍需 `--api-key` 或 `DASHSCOPE_API_KEY`。
-- **计费类命令**：`bl finetune mtu instances purchase / scale / renew / unsubscribe` 会产生真实订单，默认输出计划并要求 `--yes` 确认，可用 `--dry-run` 仅预览。
-- **预发路由**：设置环境变量 `BAILIAN_PRE=1` 可将 DashScope 等主机改写为预发域名；`finetune rl` / `opd` 例外，仍走线上管理面网关。
-- **输出格式**：多数命令支持 `--output json` 获取完整结构化结果，文本模式以表格呈现。
+### 模型调用
 
-## 限制和注意事项
+- `bl embedding create`（2.18.0）：文本默认 `text-embedding-v4`，含媒体默认 `qwen3-vl-embedding`，多模态融合用 `--fuse`。
+- `bl rerank`（2.18.0）：默认 `qwen3-rerank`，另支持 `gte-rerank-v2`、`qwen3.7-text-rerank`、`qwen3-vl-rerank`。
+- `bl text chat --builtin-tool`（2.18.0）：启用 Responses 内置工具（`web_search`、`code_interpreter` 等）。
+- `bl vision describe --ocr-task`（2.18.0）：切换 DashScope 原生 OCR，默认模型 `qwen-vl-ocr`。
+- `bl video retalk` / `bl video style`（2.12.0）：口型视频与风格转换，均固定模型且**仅北京**可用。
 
-- **不兼容变更**需重点关注：2.14.0 起 `bl mcp list` 改用普通百炼 API Key；`bl skill list` / `update` 默认云端目录（OSS 脚本需显式 `--source oss` / `--all`）；2.13.0 起 `bl finetune train-options` 对未知模型以退出码 2 结束。升级前请核对现有脚本。
-- **自动开通可能产生费用**：`bl mcp connect` / `bl skill add` 默认自动开通未启用的 MCP 服务，可用 `--and-activate=false` 或 `--with-mcp false` 跳过。
-- **数据集上限调整**（2.14.1）：文本/CPT/decision/TTS 上限 300 MB（原 200 MB），图像/视频 ZIP 上限 1 GB（原 2 GB）。
-- **地域限制**：`bl video retalk` 与 `bl video style` 仅支持北京地域。
+### 微调、部署与计费
 
-> **注意**：默认 TTS 模型在 2.12.0 由 `cosyvoice-v3-flash` 变更为 `qwen-audio-3.1-tts-flash`，音色 ID 与模型绑定，依赖旧默认音色的脚本需同步调整。此外，原始文档中 2.12.0 条目末尾内容截断，涉及 CosyVoice 音色兼容性的完整说明请以 GitHub CHANGELOG 为准。
+- `bl finetune mtu`（2.18.2）：端到端管理预付费训练单元（MTU），`purchase` / `scale` / `renew` / `unsubscribe` 会产生真实计费订单，需 `--yes` 确认，`--dry-run` 仅预览。
+- `bl deploy price`（2.15.1）：覆盖六种计费方案的控制台专属询价。
+- `bl finetune price`（2.14.1 / 2.15.1）：新增 `--batch-size`、`--max-length`、`--max-pixels`、`--mixed-strategy` 等估价参数，与创建任务参数对齐。
+
+### Agent 基础设施
+
+- `bl managed-agent usage`（2.20.0）：用量汇总与趋势查询。
+- Session 资源挂载（2.20.0）：`--resource` 挂载记忆库。
+- `bl connector tools/schema/call`（2.15.0）、`bl mcp get`、`bl skill search`（2.14.0）。
+
+## 不兼容变更与注意事项
+
+升级到相关版本前，请重点关注以下破坏性变更：
+
+- **`bl mcp list`**（2.14.0）：改用普通百炼 API Key，结果包含本地 Agent 注册信息，需调整现有用法。
+- **`bl skill list` / `bl skill update`**（2.14.0）：默认改用云端目录；原 OSS 脚本需改为 `bl skill list --source oss` / `bl skill update --all`。
+- **`bl finetune train-options`**（2.13.0）：目录中找不到且无动态选项的模型，以退出码 2 结束，不再返回 `training_options: null`。
+- **`bl mcp connect` / `bl skill add`**（2.14.0）：默认自动开通未启用的 MCP 服务，**可能产生费用**；用 `--dry-run` 预览或 `--and-activate=false` / `--with-mcp false` 跳过。
+
+> **注意**：数据集上传上限在 2.14.1 发生调整——文本/CPT/decision/TTS 由 200 MB 提升至 300 MB，而图像/视频 ZIP 由 2 GB **下调**至 1 GB。旧文档或脚本中沿用的 2 GB 上限已过时，超限会直接报错。
+
+> **注意**：默认 TTS 模型在 2.12.0 由 `cosyvoice-v3-flash` 改为 `qwen-audio-3.1-tts-flash`。音色 ID 与模型绑定，切换默认模型后原 CosyVoice 音色不再适用，需相应更新音色配置。
+
+更多逐版本细节请以 [更新日志](../../raw/cli/changelog-group/changelog.md) 为准。
 
 ## 来源文档
 
-- [更新日志](../../raw/cli/changelog-group/changelog.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/changelog)
 - [更新日志](../../raw/cli/changelog-group.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/changelog-group)
+- [更新日志](../../raw/cli/changelog-group/changelog.md) · [官网](https://help.aliyun.com/zh/model-studio/cli/changelog)
 
 

@@ -1,43 +1,35 @@
 # rag api rag api sync jobs
 
-同步任务 API 用于向已创建的知识库追加导入文档，并跟踪导入任务的执行状态。整个流程分为两步：先通过提交接口发起导入任务获取 `ingestionId`，再通过查询接口轮询任务进度和每个文档的处理详情。本文汇总两个接口的参数、调用方式与常见注意事项，便于开发者快速集成。
+同步任务（Sync Jobs）是百炼 RAG API 中用于向已创建知识库追加导入文档、并跟踪导入进度的接口组。它包含两个接口：[提交导入任务](../../raw/application-api-reference/rag-api/rag-api-sync-jobs/rag-api-submit-sync-job.md)负责发起导入并返回任务 ID，[查询任务状态](../../raw/application-api-reference/rag-api/rag-api-sync-jobs/rag-api-get-sync-job-status.md)负责轮询任务整体状态与每个文档的处理详情。典型用法是"提交 → 拿到 `ingestionId` → 轮询直到 `COMPLETED`"。
 
 ## 功能概览
 
-同步任务模块包含两个接口，详见 [同步任务](../../raw/application-api-reference/rag-api/rag-api-sync-jobs.md)：
+| 接口 | 方法与路径 | 作用 |
+| --- | --- | --- |
+| 提交导入任务 | `POST /api/v1/indices/rag/index/job/create` | 向指定知识库追加导入数据中心中的文件/类目，返回 `ingestionId` |
+| 查询任务状态 | `GET /api/v1/indices/rag/index_job/status` | 查询任务整体状态及逐文档处理结果，支持分页 |
 
-| 接口 | 方法 | 路径 | 用途 |
-| --- | --- | --- | --- |
-| 提交导入任务 | POST | `/api/v1/indices/rag/index/job/create` | 向知识库追加导入文档，返回任务 ID |
-| 查询任务状态 | GET | `/api/v1/indices/rag/index_job/status` | 查询任务整体状态及文档处理详情 |
+两个接口的目录索引见 [同步任务](../../raw/application-api-reference/rag-api/rag-api-sync-jobs.md)。
 
-典型调用顺序：提交导入任务 → 拿到 `ingestionId` → 轮询查询任务状态直到 `ingestion_status` 为 `COMPLETED`。
-
-## 前提条件
-
-- 已获取阿里云百炼 API Key 和业务空间 ID（workspace_id），并完成鉴权配置。
-- 已创建知识库，持有其 `indexId`（即创建知识库时返回的 `data.pipelineId`）。
-- 请求基址为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`，鉴权头为 `Authorization: Bearer $BAILIAN_API_KEY`。
+**前提条件**：已获取 API Key 与业务空间 ID 并完成鉴权配置。请求基址为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`，鉴权头为 `Authorization: Bearer $BAILIAN_API_KEY`。
 
 ## 提交导入任务
 
-向已创建的知识库追加导入文档，完整说明见 [提交导入任务](../../raw/application-api-reference/rag-api/rag-api-sync-jobs/rag-api-submit-sync-job.md)。
-
-### 关键请求参数
+### 关键参数
 
 | 字段 | 必填 | 类型 | 说明 |
 | --- | --- | --- | --- |
-| `indexId` | 是 | string | 知识库 ID |
-| `sourceType` | 否 | string | `DATA_CENTER_CATEGORY`（按类目导入）或 `DATA_CENTER_FILE`（按文件导入）。**不传时默认导入整个数据中心的全部文件，请谨慎使用** |
+| `indexId` | 是 | string | 知识库 ID（创建知识库时返回的 `data.pipelineId`） |
+| `sourceType` | 否 | string | `DATA_CENTER_CATEGORY`（按类目）或 `DATA_CENTER_FILE`（按文件）。**不传则默认导入整个数据中心的全部文件** |
 | `categoryIds` | 条件必填 | array\<string\> | `sourceType=DATA_CENTER_CATEGORY` 时必填 |
-| `docIds` | 条件必填 | array\<string\> | `sourceType=DATA_CENTER_FILE` 时必填。参数名必须是 `docIds`，不是 `documentIds` 或 `fileIds` |
-| `chunkMode` | 否 | string | 本次导入的分段策略：`h1`~`h5`（按标题层级）、`length`（固定长度）、`page`（按页）、`regex`（正则） |
-| `chunkSize` | 条件必填 | integer | 切片字符数，1~6000。`length` 模式必填；`h1`~`h5` 模式下未传时默认 500 |
-| `overlapSize` | 否 | integer | 切片重叠字符数，0~1024，仅 `length` 模式生效 |
-| `separator` | 条件必填 | string | 正则分隔符，`regex` 模式必填，否则报 `Separator can't be null` |
-| `enableHeaders` | 否 | boolean | 是否启用标题提取，默认 false |
+| `docIds` | 条件必填 | array\<string\> | `sourceType=DATA_CENTER_FILE` 时必填，参数名严格为 `docIds` |
+| `chunkMode` | 否 | string | 本次导入的分段策略：`h1`~`h5`（按标题层级）、`length`（定长）、`page`（按页）、`regex`（正则） |
+| `chunkSize` | 条件必填 | integer | 1~6000 字符。`length` 模式必填；`h1`~`h5` 模式可选，未传默认 500 |
+| `overlapSize` | 否 | integer | 0~1024 字符，仅 `length` 模式生效 |
+| `separator` | 条件必填 | string | 仅 `regex` 模式生效且必填 |
+| `enableHeaders` | 否 | boolean | 是否启用标题提取，默认 `false` |
 
-> **注意**：`chunkMode` 等切片参数只作用于本次导入的文件，与知识库创建时的全局配置相互独立，可用于对增量文档单独设定分段策略。
+`chunkMode` 等切片参数只作用于本次导入的文件，与知识库创建时的全局配置相互独立。
 
 ### 请求示例
 
@@ -47,33 +39,30 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/job/create" \
   -H "Content-Type: application/json" \
   -d '{
     "indexId": "your-kb-id",
-    "sourceType": "DATA_CENTER_CATEGORY",
-    "categoryIds": ["your-category-id"]
+    "sourceType": "DATA_CENTER_FILE",
+    "docIds": ["file_xxx"],
+    "chunkMode": "length",
+    "chunkSize": 500,
+    "overlapSize": 50
   }'
 ```
 
 ### 响应要点
 
-成功返回 200，`data` 中包含：
-
-- `ingestionId`：导入任务 ID，后续查询任务状态时作为 `job_id` 传入。
-- `pipelineId`：知识库 ID。
-- `status`：提交后为 `PENDING`。
+`data` 中返回 `pipelineId`（知识库 ID）、`ingestionId`（导入任务 ID）、`status`（提交后为 `PENDING`）。`ingestionId` 即后续查询接口所需的 `job_id`。
 
 ## 查询任务状态
 
-查询指定导入任务的执行状态和文档处理详情，完整说明见 [查询任务状态](../../raw/application-api-reference/rag-api/rag-api-sync-jobs/rag-api-get-sync-job-status.md)。
-
-### 关键请求参数（query string）
+### 关键参数（query string）
 
 | 参数 | 必填 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `index_id` | 是 | string | 知识库 ID |
-| `job_id` | 是 | string | 导入任务 ID，即提交接口返回的 `ingestionId`，也可从文档列表的 `ingestion_id` 字段获取 |
+| `job_id` | 是 | string | 导入任务 ID，来自提交接口的 `ingestionId`，也可从文档列表的 `ingestion_id` 获取 |
 | `page_number` | 否 | integer | 页码，从 1 开始，默认 1 |
-| `page_size` | 否 | integer | 每页文档数量，默认 10 |
+| `page_size` | 否 | integer | 每页文档数，默认 10 |
 
-`index_id` 和 `job_id` **必须同时传入**。当知识库没有进行中的导入任务时，调用会失败，建议在提交导入任务后再调用。
+`index_id` 与 `job_id` **必须同时传入**。
 
 ### 请求示例
 
@@ -84,34 +73,39 @@ curl -G "$BASE_URL/api/v1/indices/rag/index_job/status" \
   -d "job_id=your-job-id"
 ```
 
-### 响应要点
+### 响应结构
 
-- `data.ingestion_status`：任务整体状态，取值 `PENDING`（等待中）、`RUNNING`（进行中）、`COMPLETED`（已完成）。可据此实现轮询终止条件。
-- `data.total_count`：任务涉及的文档总数，任务进行中时可能为 0。
-- `data.rows`：每个文档的处理详情，结构与文档列表接口的 `rows` 一致。关键字段包括 `doc_id`、`doc_name`、`code`（细粒度状态码，如 `FINISH`、`PARSE_FAILED`）、`status`、`message`、`ingestion_id`。
-- `started_at` / `ended_at` / `created_at` / `updated_at`：均为毫秒级 Unix 时间戳，任务进行中时 `ended_at` 为 `null`。
-- 文档较多时可通过 `page_number` / `page_size` 分页遍历 `rows`。
+- `data.ingestion_status`：任务整体状态，`PENDING` / `RUNNING` / `COMPLETED`。
+- `data.total_count`：任务涉及文档总数，**任务进行中时可能为 0**，不要据此判断任务为空。
+- `data.rows[]`：逐文档详情，结构与文档列表接口的 `rows` 一致。关键字段：`doc_id`、`doc_name`、`doc_type`、`size`、`code`（细粒度状态码，如 `FINISH`、`PARSE_FAILED`）、`status`、`message`、`ingestion_id`、`categoryId` / `categoryName`、`tags`、`meta_extract_info`、`gmt_modified`。
+- `started_at` / `ended_at` / `created_at` / `updated_at`：毫秒级 Unix 时间戳，`ended_at` 在任务进行中为 `null`。
 
-## 限制和注意事项
-
-1. **默认全量导入风险**：提交接口不传 `sourceType` 时会导入整个数据中心的全部文件，生产环境建议显式指定 `DATA_CENTER_CATEGORY` 或 `DATA_CENTER_FILE`。
-2. **参数命名易错点**：按文件导入的参数名为 `docIds`。传成 `documentIds` 或 `fileIds` 时服务端会忽略该参数并返回 `Index.InvalidParameter`（Required parameter(dataSource.fileIds) missing）。
-3. **追加导入不做删除同步**：按类目追加导入只导入类目中当前存在的文件，不会删除知识库中已从类目移除的文档；同名文件重新上传可能生成新的文件 ID，也不会自动替换旧文档。需要删除时，先通过 deleteFile 删除数据集文件，再删除知识库中的对应文档；若只删知识库而保留数据集文件，下次按类目追加导入会将其重新导入。
-4. **查询时机**：知识库没有进行中的导入任务时，查询任务状态接口会调用失败，应在提交任务后再查询。
-5. **切片参数约束**：`overlapSize` 仅在 `length` 模式生效，按标题切分（`h1`~`h5`）时不生效；`regex` 模式必须提供 `separator`。
-
-> **注意**：两个接口的参数命名风格不一致——提交接口请求体使用驼峰命名（`indexId`、`docIds`），查询接口 query string 使用下划线命名（`index_id`、`job_id`）；且同一任务 ID 在提交响应中叫 `ingestionId`，在查询请求中叫 `job_id`。集成时请勿混用。
+轮询建议：以 `ingestion_status == COMPLETED` 作为终止条件，再逐条检查 `rows[].code` 是否为 `FINISH`，识别 `PARSE_FAILED` 等失败文档。
 
 ## 错误码
 
 两个接口共用以下错误码：
 
-| HTTP 状态码 | 错误码（`code`） | 说明 |
+| HTTP | code | 说明 |
 | --- | --- | --- |
-| 400 | `Index.InvalidParameter` | 请求参数无效：`Required parameter missing or invalid.` |
-| 401 | `InvalidApiKey` | API Key 无效或缺失：`Invalid API-key provided.` |
+| 400 | `Index.InvalidParameter` | 参数缺失或无效（`Required parameter missing or invalid.`） |
+| 401 | `InvalidApiKey` | API Key 无效或缺失 |
 
-排查问题时请提供响应中的 `request_id`。
+常见触发场景：
+- `docIds` 写成 `documentIds` / `fileIds` → 服务端忽略该参数并报 `Required parameter(dataSource.fileIds) missing`。
+- `chunkMode=regex` 未传 `separator` → `Separator can't be null`。
+- 查询接口缺少 `index_id` 或 `job_id`。
+
+## 限制与注意事项
+
+- **默认全量导入风险**：提交接口不传 `sourceType` 时会导入整个数据中心的全部文件，生产环境务必显式指定 `sourceType` 与对应的 ID 列表。
+- **追加语义，不做同步删除**：按类目追加只导入类目中当前存在的文件，不会删除知识库里已从类目移除的文档；同名文件重新上传会生成新的文件 ID，也不会自动替换旧文档。需要清理时先调用 deleteFile 删除数据集文件，再调用删除文档接口删除知识库文档；只删知识库而保留数据集文件，下次按类目追加会被重新导入。
+- **无进行中任务时查询会失败**：建议在提交导入任务之后再调用查询接口。
+- **命名风格不一致**：提交接口请求体使用 camelCase（`indexId`、`docIds`），查询接口 query string 使用 snake_case（`index_id`、`job_id`），且提交返回的 `ingestionId` 对应查询入参的 `job_id`，对接时注意映射。
+
+> **注意**：[提交导入任务](../../raw/application-api-reference/rag-api/rag-api-sync-jobs/rag-api-submit-sync-job.md) 中 `docIds` 的参数说明提到错误信息为 `Required parameter(dataSource.fileIds) missing`，与服务端历史字段名 `fileIds` 有关；当前对外契约以 `docIds` 为准，请勿按错误提示改用 `fileIds`。
+
+> **注意**：[查询任务状态](../../raw/application-api-reference/rag-api/rag-api-sync-jobs/rag-api-get-sync-job-status.md) 的响应示例中 `rows` 元素仅展示了部分字段（如未出现 `connectorId`、`categoryId`、`tags`、`source_id`），但字段表中均有定义。解析时应按字段表做兼容处理，缺失字段视为空值而非报错。
 
 ## 来源文档
 

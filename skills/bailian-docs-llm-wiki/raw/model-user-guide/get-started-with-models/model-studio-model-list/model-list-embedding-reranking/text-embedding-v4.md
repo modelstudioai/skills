@@ -102,3 +102,17 @@ source_url: https://help.aliyun.com/zh/model-studio/text-embedding-v4
 | --- | --- |
 | RPM（每分钟请求数） | 1800 |
 | TPM（每分钟tokens） | 1,200,000 |
+
+<a id="常见问题"></a>
+
+## 常见问题
+
+<a id="从-dashscope-共享域名切到同地域的业务空间专属域名后-已有向量要不要重算"></a>
+
+<a id="faq-reuse-embeddings-after-base-url-change"></a>
+
+### 从 DashScope 共享域名切到同地域的业务空间专属域名后，已有向量要不要重算？
+
+仅将 Base URL 改为同一地域的业务空间专属域名时，只要继续使用 `text-embedding-v4` 和相同的向量维度、输入预处理方式及用途参数，就可以沿用已有向量和索引。使用目标业务空间的 API Key 生成一个查询向量，核对维度，并用它在原索引中试查。
+
+如果同时更换向量模型或调整维度，请先构建新索引，并使用相同的模型和参数生成文档向量和查询向量。验证检索效果后再切换，期间保留旧索引以便回退。

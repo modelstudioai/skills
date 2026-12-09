@@ -4,9 +4,9 @@ source_url: https://help.aliyun.com/zh/model-studio/sandbox-api-authentication
 
 # 认证
 
-Sandbox API 的 API Key 获取与 E2B SDK 配置。
+Harness Sandbox API 的 API Key 获取与 E2B SDK 配置。
 
-Sandbox API 采用 **API Key** 鉴权。管控面请求通过 HTTP Header 携带阿里云百炼 API Key：
+Harness Sandbox API 采用 **API Key** 鉴权。管控面请求通过 HTTP Header 携带阿里云百炼 API Key：
 
 <a id="code-block"></a>
 

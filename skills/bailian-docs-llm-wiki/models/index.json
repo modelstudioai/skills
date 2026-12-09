@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-09",
-  "totalFamilies": 133,
-  "totalModels": 350,
+  "updatedAt": "2026-12-10",
+  "totalFamilies": 134,
+  "totalModels": 358,
   "profileCoverage": {
-    "full": 136,
+    "full": 220,
     "partial": 0,
-    "structured-only": 214,
+    "structured-only": 138,
     "none": 0
   },
   "capabilityDistribution": {
@@ -21,16 +21,16 @@
     "Realtime-Omni": 4,
     "Realtime-Chatting": 3,
     "ME": 2,
+    "TR": 2,
     "Realtime-Audio-Translate": 2,
     "World-Model": 1,
     "Realtime-Text-to-Speech": 1,
     "AU": 1,
-    "TR": 1,
     "3D-generation": 1
   },
   "providerDistribution": {
     "qwen": 67,
-    "qwen-domain-model": 25,
+    "qwen-domain-model": 26,
     "wan": 13,
     "mini-max": 4,
     "zhipu-ai": 4,
@@ -861,6 +861,29 @@
         "qwen-doc-turbo"
       ],
       "maxContextWindow": 262144
+    },
+    {
+      "slug": "qwen-embedding",
+      "name": "Qwen-Embedding",
+      "primaryCapability": "TR",
+      "capabilities": [
+        "TR"
+      ],
+      "providers": [
+        "qwen-domain-model"
+      ],
+      "itemCount": 8,
+      "items": [
+        "qwen3.7-text-embedding",
+        "qwen3.7-text-embedding-flash",
+        "text-embedding-async-v1",
+        "text-embedding-async-v2",
+        "text-embedding-v1",
+        "text-embedding-v2",
+        "text-embedding-v3",
+        "text-embedding-v4"
+      ],
+      "maxContextWindow": 131072
     },
     {
       "slug": "qwen-flash-character",

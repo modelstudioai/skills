@@ -16,7 +16,7 @@ source_url: https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-reco
 
 ## 快速开始
 
-将示例保存为 `example.rb`，运行 `ruby example.rb '<录音文件 URL>'`。
+将示例保存为 `example.rb`，运行 `bundle exec ruby example.rb '<录音文件 URL>'`。
 
 <a id="code-block"></a>
 

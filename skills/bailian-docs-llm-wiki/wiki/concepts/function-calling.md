@@ -1,145 +1,86 @@
-# 函数调用与工具使用
+# 函数调用（Function Calling）
 
-函数调用（Function Calling）是让大模型在生成过程中输出结构化的工具调用请求，由应用侧执行后将结果回传模型继续推理的机制；百炼在此基础上进一步提供内置工具、插件、MCP 服务和托管运行时，使模型能够访问实时信息、执行业务 API 和运行代码。它是构建 Agent 类应用的核心能力，贯穿从底层模型 API 到上层可视化编排的全部层次。
+函数调用是让大模型在对话过程中输出结构化的工具调用请求（函数名 + JSON 参数），由开发者执行实际逻辑后将结果回传模型、再生成最终回复的机制。模型本身不执行任何代码或网络请求，它只负责判断"是否该调用""调用哪个函数""传什么参数"。
 
-## 基本调用循环
+## 基本交互流程
 
-无论使用哪种协议或产品形态，工具调用都遵循同一闭环：
+无论使用哪种接口协议，函数调用都遵循同一套四步循环：
 
-1. 开发者声明可用工具（名称、描述、参数 Schema）。
-2. 模型根据用户输入与工具描述判断是否需要调用，输出工具名与入参。
-3. 执行方（应用代码 / 平台沙箱 / MCP 服务）执行工具并返回结果。
-4. 结果合并进上下文再次输入模型，生成最终回复；必要时重复多轮。
+1. **声明工具**：在请求中通过 `tools` 传入函数的名称、描述和参数 JSON Schema。
+2. **模型决策**：模型返回 `tool_calls`（OpenAI 兼容）或对应的工具调用块，包含 `id`、`function.name`、`function.arguments`（JSON 字符串）。
+3. **本地执行**：应用侧解析参数、调用真实 API 或业务逻辑。
+4. **回传结果**：将执行结果以 `role: "tool"` 消息（携带原 `tool_call_id`）追加到 `messages`，再次请求模型生成自然语言回复。
 
-**关键区别在于"谁来执行"**：Chat Completions 中由开发者自行执行；Responses、插件、MCP、Managed Agents 中由平台代为执行。这一差异决定了集成成本与可控性。
+多轮工具调用需重复步骤 2–4，直到模型不再产生 `tool_calls`。API 是无状态的，每次请求都要携带完整历史（含此前的 `tool_calls` 与 tool 结果消息），否则模型无法正确续接。
 
-## 各场景中的使用方式
+## 百炼平台中的使用场景
 
-### 1. 模型 API 层：自定义 Function Calling
+### 文本生成：Chat Completions / DashScope
 
-通过 `tools` 参数定义函数，对接业务 API、数据库等。四种协议均支持工具调用：
+最常规的入口。在 `/compatible-mode/v1/chat/completions` 请求中传 `tools` 数组即可对接自定义 API 和业务接口。Qwen 商业版/开源版及 DeepSeek、Kimi、GLM、MiniMax 等第三方模型均支持，具体覆盖范围以控制台模型市场为准。DashScope 原生接口提供最完整的参数集，适合需要精细控制的场景。
 
-| 协议 | 端点 | 工具相关特点 |
-|------|------|-------------|
-| OpenAI 兼容 Chat Completions | `/compatible-mode/v1/chat/completions` | 标准 `tools` + `tool_choice`，需自行执行函数并回填 `role=tool` 消息 |
-| OpenAI 兼容 Responses | `/compatible-mode/v1/responses` | 支持内置工具，平台侧执行；可通过 `previous_response_id` 自动串联多轮 |
-| Anthropic 兼容 Messages | `/apps/anthropic/v1/messages` | 支持思考与工具调用，便于从 Anthropic SDK 迁移 |
-| DashScope 原生 | `/api/v1/services/aigc/text-generation/generation` | 功能集与参数支持最完整 |
+函数调用可与联网搜索（`enable_search`）、代码解释器等内置工具并存，但内置工具由平台执行，自定义函数由你执行，两者的结果回传路径不同，不要混淆。
 
-> **注意**：非阿里云直供的第三方模型在 Responses 协议下 Agent 能力（内置工具）受限，仅有基础兼容能力。选型时需确认目标模型是否具备强工具调用能力。
+### Responses 接口
 
-### 2. 模型 API 层：内置工具
+Responses 是 Chat Completions 的演进版本，除自定义函数外还内置了联网搜索、网页抓取、代码解释器、文搜图、图搜图等工具，并支持通过 `previous_response_id` 托管上下文——多轮工具调用时不必自行拼接历史消息。注意非阿里云直供模型在 Responses 下仅具备基础兼容能力，Agent 能力受限。
 
-无需自建服务端，直接开启即可：
+### Anthropic 兼容 Messages
 
-| 工具 | 启用方式 | 说明 |
-|------|----------|------|
-| 联网搜索 | `enable_search: true` 或 `web_search` 工具 | 获取实时信息 |
-| 代码解释器 | `code_interpreter` 工具或 `enable_code_interpreter: true` | 沙箱执行 Python |
-| 网页抓取 | `web_extractor` + `web_search` | **必须同时开启联网搜索** |
-| 知识检索 | `file_search` | 检索已上传文件 |
+`/apps/anthropic/v1/messages` 同样支持工具调用与思考块，便于迁移已有 Anthropic SDK 应用。参数命名与前两者不同，迁移时需按对应协议改写工具声明与结果回传结构。
 
-### 3. 插件（Plugin）
+### 实时语音对话（Qwen-Audio Realtime / Live）
 
-插件是应用层的工具扩展机制，一个插件可包含多个工具（API），分为官方、第三方、自定义三类。当前支持插件调用的模型为 `qwen-plus` 与 `qwen-max`。
+`qwen-audio-3.1-realtime-plus` / `flash` 与 `qwen-audio-3.1-live` 均支持 Function Calling，且可与 `enable_search` 同时启用。差异在于传输层是 WebSocket 事件而非 HTTP 请求：
 
-常用官方插件工具 ID：`code_interpreter`、`calculator`、`text_to_image`、`quark_search`、`generate_qrcode`、`github_search`。
+- 在 `session.update` 的 `session.tools` 中声明函数；
+- 收到服务端函数调用事件后本地执行；
+- 通过 `session.item.create` 提交 `function_call_output` 回传结果。
 
-三种接入路径：
-- **控制台添加至智能体**：单个智能体最多 10 个工具，官方插件只能关联同业务空间的应用。
-- **发布为 MCP 服务**：自定义插件可转换为 MCP 后在智能体 MCP 区块引用。
-- **Assistant API**：通过 `tools` 传入工具 ID；存在业务透传参数或用户级鉴权时用 `biz_params` 传递。
+`qwen-audio-3.1-live` 的 Client 模式与 Responses 模式都支持函数调用接入业务工具。需注意其**系统指令 + 函数配置文本合计上限为 65,536 Token**，工具数量多、Schema 复杂时应精简描述。
 
-> **易混淆点**：夸克搜索插件与 `enable_search` 同源但行为不同——插件由模型显式调用并将搜索结果文本用于生成；`enable_search` 是模型利用互联网信息丰富内容，不直接返回搜索结果。
+### 智能体应用与插件
 
-### 4. MCP 服务（Agent Store）
+在 Agent 1.0 中，插件即平台封装好的工具集合：模型根据用户输入、工具名称和工具描述自主判断是否调用，调用结果与用户内容合并后再次输入模型生成回复——本质上是平台代管的函数调用循环。工作流应用中的插件则按编排顺序执行，不由模型规划。Assistant API 通过 `tools` 字段传入工具 ID 调用。
 
-MCP 用于标准化接入外部工具与 API，分广场 MCP（含免开通的 One Key MCP）与自定义 MCP。
+自定义插件的关键在于参数传参方式：标记为「大模型识别」的参数由模型从用户输入中提取（等价于函数调用的 arguments），标记为「业务透传」的参数经 `biz_params` / `user_defined_params` 由外部直接传入，模型不参与填充。
 
-- **智能体中**：配置面板添加，最多 5 个 MCP 服务，模型自主判断调用。
-- **工作流中**：每个 MCP 节点只能绑定一个工具，需手动指定输入输出，通常前置大模型节点提取参数。
-- **外部调用**：通过 MCP SDK 连接 `https://dashscope.aliyuncs.com/api/v1/mcps/{Service}/mcp`，`list_tools()` 后 `call_tool()`。
+### Managed Agents
 
-MCP API 提供程序化管理能力，其中三个接口与工具使用直接相关：
+托管运行时由服务端维护会话状态、沙箱环境和工具执行，函数调用循环无需应用侧手动驱动。内置工具（`bash`、`read`/`write`/`edit`、`web_search` 等）与 MCP 服务在 Agent 定义中配置，对该 Agent 的全部会话生效。纯分类型 Agent（无工具调用）可不绑定 Environment。
 
-| 接口 | 方法与路径 | 用途 |
-|------|-----------|------|
-| 查询工具列表 | GET `/{mcpCode}/tools` | 返回工具名称、描述、`inputSchema` |
-| 调用工具 | POST `/{mcpCode}/tools/call` | 传入 `tool_name` 与 `tool_params` |
-| 推荐工具 | GET `/tools/recommend` | 按自然语言 `query` 推荐，`topN` 控制条数（默认 10） |
+## 关键参数与配置
 
-Endpoint：`https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/mcp/servers`。
+| 参数 | 位置 | 说明 |
+| --- | --- | --- |
+| `tools` | 请求体 / `session.tools` | 工具声明数组，每项含 `type: "function"` 与 `function` 对象 |
+| `function.name` | tools 项内 | 函数名，建议语义清晰、与业务动作一一对应 |
+| `function.description` | tools 项内 | 功能描述，直接影响模型的召回准确率 |
+| `function.parameters` | tools 项内 | 标准 JSON Schema，定义入参类型、必填项与枚举 |
+| `tool_choice` | 请求体 | 控制调用策略：自动选择、强制调用指定函数或禁用 |
+| `parallel_tool_calls` | 请求体 | 是否允许一次返回多个工具调用 |
+| `tool_calls` | 响应中 | 模型输出的调用请求，含 `id` 与 `arguments` |
+| `role: "tool"` + `tool_call_id` | 后续请求 messages | 回传执行结果，`id` 必须与 `tool_calls` 中一致 |
 
-### 5. 可视化应用编排（LLM Application）
+流式场景下设 `stream=True`，`tool_calls` 的 `arguments` 会分片增量下发，需按 `index` 拼接完整 JSON 后再解析执行；配合 `stream_options={"include_usage": true}` 可在末块获取 Token 消耗。
 
-- **智能体应用**：知识库、MCP、插件统一抽象为工具，由模型自主规划调用顺序。Agent 2.0 展示完整"规划-执行-反思"链路，无旧版依赖时优先选用。
-- **工作流应用**：工具作为节点按编排顺序执行，**不由模型主动规划**。工具类节点包括 API、MCP、插件、函数计算、AppFlow、应用组件、数据连接器等。
+## 实践要点
 
-> **注意**：脚本节点在沙箱中执行，无法访问公网或做 DNS 解析。需要外部调用时必须改用 API / MCP / 插件节点。
-
-### 6. Managed Agents（托管运行时）
-
-平台负责会话管理、沙箱环境、工具执行与事件流推送，开发者只需处理事件。工具审批通过 Session 状态识别：
-
-| session_status | stop_reason | 含义 |
-|---|---|---|
-| `idle` | `requires_action` | 等待工具审批，需处理审批或中断 |
-| `idle` | `end_turn` | 本轮正常完成 |
-| `running` | `null` | 执行中，继续接收 SSE 事件 |
-
-会话级 MCP 请求头通过 `mcp_configs` 覆盖（Python SDK ≥ v1.27.7 / Java SDK ≥ v2.23.2）。
-
-### 7. 实时语音（Qwen-Audio-Live）
-
-前台语音模型同样支持函数调用：通过 `session.update` 的 `tools` 声明函数，收到 `session.event` 后在客户端执行，再用 `session.item.create` 回传结果。若设置 `delegation.type = responses`，则任务委派给后台模型（如 `qwen4-max`）由服务端执行。
-
-## 关键参数与配置速查
-
-### 工具声明
-
-| 字段 | 说明 |
-|------|------|
-| `tools` | 工具数组，每项含名称、描述、参数 Schema |
-| 工具名称 | 语义化标识，模型据此选择 |
-| 工具描述 | 自然语言说明功能与使用场景，**直接影响召回准确率** |
-| 参数 Schema | JSON Schema 定义入参；MCP 中对应 `inputSchema` |
-
-### 自定义插件参数
-
-| 层级 | 参数 | 要点 |
-|------|------|------|
-| 插件 | 名称 / 描述 / URL | URL 为共享域名 |
-| 工具 | 工具路径 | 以 `/` 开头，拼接到插件 URL |
-| 工具 | 请求方法 | GET / POST |
-| 工具 | 提交方式 | `application/json` 或 `application/x-www-form-urlencoded` |
-| 工具 | 输入参数传参方式 | **大模型识别**（从用户输入提取）/ **业务透传**（`biz_params`、`user_defined_params` 外部注入） |
-| 工具 | 输出参数 | 模型据此筛选重组结果 |
-| 工具 | 高级配置 | 提供 Query + 期望入参示例，减少漏召回与误召回 |
-
-鉴权分服务级（固定 Token）与用户级（每用户独立凭据）两种。工具必须**发布后**才能在应用中被调用。
-
-### 影响工具调用的模型参数
-
-| 参数 | 默认值 | 与工具使用的关系 |
-|------|--------|-----------------|
-| `enable_thinking` | 开启 | 思考模式有助于多步工具规划 |
-| `thinking_budget` | 4000 | 思维链最大输出 tokens |
-| `temperature` | 0.70 | 过高会增加工具选择的不稳定性 |
-| 最长回复长度 | 1024 | 需容纳工具调用结构化输出 |
-| `enable_search` | 关闭 | 部分模型不支持 |
-
-### 数量
+- **描述质量决定召回率**。函数名和 description 是模型唯一的判断依据，含糊的描述会导致漏调用或误调用。入参复杂时，可参考自定义插件的「高级配置」思路，补充 Query → 入参的示例。
+- **参数校验不可省**。模型生成的 `arguments` 是概率输出，可能缺字段、类型错误或臆造值，执行前务必按 Schema 校验并做好异常兜底。
+- **控制工具数量与 Schema 体积**。工具声明会占用输入 Token 并计入上下文；实时语音场景更有 65,536 Token 的硬上限。
+- **结构化输出与函数调用是两回事**。`response_format` 约束的是最终回复的格式，`tools` 约束的是调用请求；部分标注「非思考模式」的模型需关闭 `enable_thinking` 才能使用结构化输出，混合思考模型则可按请求切换。
+- **协议间不可直接套用**。Chat Completions、Responses、Anthropic Messages、DashScope 的工具字段命名与结果回传结构各不相同，跨协议迁移时须逐项对照，不要照搬写法。
 
 ## 关联主题页
 
-- [model experience text generation model](../guides/model-experience-text-generation-model.md)
-- [qwen api reference](../api/qwen-api-reference.md)
-- [plug in](../guides/plug-in.md)
-- [agent store](../guides/agent-store.md)
-- [mcp api overview](../api/mcp-api-overview.md)
-- [realtime api directory qwen audio live api directory](../api/realtime-api-directory-qwen-audio-live-api-directory.md)
-- [managed agents api](../api/managed-agents-api.md)
-- [llm application](../guides/llm-application.md)
+- [more about models](../api/more-about-models.md)
 - [toolkits and frameworks](../api/toolkits-and-frameworks.md)
+- [qwen api reference](../api/qwen-api-reference.md)
+- [model experience text generation model](../guides/model-experience-text-generation-model.md)
+- [get started with models model list speech to speech](../guides/get-started-with-models-model-list-speech-to-speech.md)
+- [plug in](../guides/plug-in.md)
+- [agent development managed agents](../guides/agent-development-managed-agents.md)
+- [realtime api directory qwen audio live api directory](../api/realtime-api-directory-qwen-audio-live-api-directory.md)
 
 

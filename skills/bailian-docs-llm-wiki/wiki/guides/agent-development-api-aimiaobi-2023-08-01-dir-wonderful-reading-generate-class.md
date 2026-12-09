@@ -1,79 +1,114 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful reading generate class
 
-妙读-生成类是百炼平台 AiMiaoBi（API 版本 `2023-08-01`）下的一组内容生成接口，覆盖文档摘要、导读、脑图、改写、书籍解读和客户之声预测等场景。所有接口均以 POST 方式调用，多数走 SSE 流式返回，支持通过自定义 Prompt 控制输出语言与风格。完整接口清单见 [妙读-生成类](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-ge-0afcf55a498d626e.md)。
+妙读（AiMiaoBi）生成类 API 是百炼平台全妙解决方案中面向文档/书籍内容理解与生成的接口集合，API 版本为 `2023-08-01`。该目录下的接口覆盖摘要、导读、脑图、改写、客户之声预测等场景，均以 SSE 流式方式返回结果，支持多语言输入输出。完整接口清单见 [妙读-生成类](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-ge-0afcf55a498d626e.md)。
 
 ## 接口一览
 
 | 接口 | 功能 | 请求路径 |
 | --- | --- | --- |
-| RunDocSummary | 单篇文档全文总结 | `/miaodu/stream/runDocSummary` |
-| RunDocIntroduction | 单篇文档导读（总结 + 要点 + 章节速览） | `/miaodu/stream/runDocIntroduction` |
-| RunMultiDocIntroduction | 多文档聚合摘要（总分结构） | `/miaodu/stream/runMultiDocIntroduction` |
-| RunDocBrainmap | 文章/书三级脑图 | `/miaodu/stream/runDocBrainmap` |
-| RunBookIntroduction | 书籍概要、卖点、热词 | `/miaodu/stream/runBookIntroduction` |
-| RunBookBrainmap | 书籍脑图 | `/miaodu/stream/runBookBrainmap` |
-| RunDocWashing | 按指定文体改写文章 | `/quanmiao/aimiaobi/runDocWashing` |
-| RunCommentGeneration | 针对文章预测用户评论 | `/quanmiao/aimiaobi/runCommentGeneration` |
+| RunMultiDocIntroduction | 多文档聚合摘要（总分结构：综合概述 + 关键要点） | `POST /miaodu/stream/runMultiDocIntroduction` |
+| RunDocIntroduction | 单文档导读（全文总结 + 关键要点 + 章节速览） | `POST /miaodu/stream/runDocIntroduction` |
+| RunDocSummary | 单文档摘要（仅全文总结） | `POST /miaodu/stream/runDocSummary` |
+| RunDocBrainmap | 文章/书籍三级脑图 | `POST /miaodu/stream/runDocBrainmap` |
+| RunBookIntroduction | 书籍概要、结构化卖点与热词 | `POST /miaodu/stream/runBookIntroduction` |
+| RunBookBrainmap | 书籍脑图 | `POST /miaodu/stream/runBookBrainmap` |
+| RunDocWashing | 按指定文体改写文章 | `POST /quanmiao/aimiaobi/runDocWashing` |
+| RunCommentGeneration | 针对文章预测用户评论（客户之声） | `POST /quanmiao/aimiaobi/runCommentGeneration` |
 
-> **注意**：改写与客户之声预测两个接口的路径前缀为 `/quanmiao/aimiaobi/`，其余六个为 `/miaodu/stream/`，接入时不要混用。
+选型建议：只需要全文总结时用 [RunDocSummary - 文档摘要](../../raw/_short/api-aimiaobi-2023-08-01-rundocsummary-747d3826b5a072aa.md)；需要分段标题、段落摘要及位置信息（页号、坐标、时间戳）时用 [RunDocIntroduction - 文档导读](../../raw/_short/api-aimiaobi-2023-08-01-rundocintroduction-10faef44b834783f.md)；跨多篇内容做综合概述时用 [RunMultiDocIntroduction - 多文档聚合摘要](../../raw/_short/api-aimiaobi-2023-08-01-runmultidocintroduction-1aa5a5e92698ff45.md)。
+
+> **注意**：多数接口路径前缀为 `/miaodu/stream/`，但 RunDocWashing 和 RunCommentGeneration 使用 `/quanmiao/aimiaobi/` 前缀，接入时不要统一拼接路径。
 
 ## 支持的模型
 
-各接口均可选传模型参数，取值为 `quanmiao-max` 或 `quanmiao-plus`。
+各接口均可通过可选参数指定模型，取值为 `quanmiao-max` 或 `quanmiao-plus`。
 
-> **注意**：模型参数的字段名在不同接口中不一致——RunDocSummary、RunDocIntroduction、RunMultiDocIntroduction、RunDocBrainmap 使用 `ModelName`；而 [RunDocWashing - 改写](../../raw/_short/api-aimiaobi-2023-08-01-rundocwashing-c04c4d4024297e9e.md) 和 [RunCommentGeneration - 客户之声预测](../../raw/_short/api-aimiaobi-2023-08-01-runcommentgeneration-14291096fd211b29.md) 使用 `ModelId`。RunBookIntroduction 与 RunBookBrainmap 的文档未列出模型参数。
+> **注意**：模型参数命名不一致——摘要/导读/脑图类接口使用 `ModelName`，而 RunDocWashing 和 RunCommentGeneration 使用 `ModelId`。另外 RunBookIntroduction 的请求参数中未列出模型选择参数。
 
 ## 关键参数
 
 ### 公共参数
 
-- `WorkspaceId`（string，必填）：百炼业务空间 ID，形如 `llm-xxxx`。
-- `SessionId`（string）：会话 ID。除 RunDocWashing、RunCommentGeneration 中为可选外，其余接口均必填。
-- `CleanCache`（boolean，可选）：清除该会话此前的缓存结果，多数接口支持。
+- `WorkspaceId`（string，必填）：百炼业务空间 ID，所有接口均需提供。
+- `SessionId`（string）：会话 ID。在摘要/导读/脑图类接口中必填；在 RunDocWashing、RunCommentGeneration 中可选。
+- `CleanCache`（boolean，可选）：清除之前的缓存结果，多数生成接口支持。
 
-### 内容输入
+### 内容来源参数
 
-- 基于已上传文档：传 `DocId`（多文档接口传 `DocIds` 数组）。
-- 直接传文本：RunDocIntroduction / RunDocBrainmap 支持 `referenceContent`，RunDocSummary 支持 `RecommendContent`，RunDocWashing 使用必填的 `ReferenceContent`，RunCommentGeneration 使用必填的 `SourceMaterial`。传入文本内容时优先级高于 `DocId`。
+- `DocId` / `DocIds`：已上传文档的 ID。RunMultiDocIntroduction 接收 `DocIds` 数组；其余单文档接口接收 `DocId`。
+- 直接传入文本可绕过 DocId：
+  - RunDocIntroduction：`referenceContent`（非空时优先于 DocId）
+  - RunDocBrainmap：`referenceContent`（优先级高于 DocId）
+  - RunDocSummary：`RecommendContent`（此时 DocId 可选）
+  - RunDocWashing：`ReferenceContent`（必填）
+  - RunCommentGeneration：`SourceMaterial`（必填）
 
-### 各接口特有参数
+> **注意**：直传文本的参数名大小写不统一（`referenceContent` vs `ReferenceContent` vs `RecommendContent`），请以各接口文档为准。
 
-- **摘要/导读类**：`SummaryPrompt`、`KeyPointPrompt`、`IntroductionPrompt`（仅导读）、`Query`（仅 RunDocSummary），用于自定义总结、要点、导读的输出要求，例如"用英文输出"。
-- **脑图类**（[RunDocBrainmap](../../raw/_short/api-aimiaobi-2023-08-01-rundocbrainmap-dc8e5bb64d710c98.md)、RunBookBrainmap）：`NodeNumber` 控制第二级节点数量，`WordNumber` 控制叶子节点字数，`Prompt` 附加要求，`ResponseFormat` 输出格式。脑图以 JSON 字符串形式在 `Payload.Output.Content` 中返回。
-- **改写**（RunDocWashing）：`WritingTypeName` 指定文体（小红书文体、朋友圈文体、专业新闻文体、政府公文文体、报纸文章文体、意见信文体），`WritingTypeRefDoc` 传示例文章（非空时优先于文体名），`Topic` 主题，`WordNumber` 目标字数。
-- **客户之声预测**（RunCommentGeneration）：`NumComments`（必填）评论条数；`Type`（必填）评论类型分布，key 可选 `emotion`/`opinion`/`interaction`/`experience`/`humor`；`Sentiment`（必填）情感分布，key 可选 `positive`/`neutral`/`negative`；`LengthRange`（必填）长度分布，key 可选 `short`（≤20 字）/`medium`（20–50 字）/`long`（50–100 字）。value 为百分比字符串，如 `{"positive":"50","negative":"50"}`。另有 `AllowEmoji`、`Style`、`ExtraInfo` 可选项。
+### 自定义 Prompt
+
+- 摘要/导读类：`SummaryPrompt`（总结要求）、`KeyPointPrompt`（关键点要求）、`IntroductionPrompt`（导读要求，仅 RunDocIntroduction）。
+- 脑图类：`Prompt`（如"请按英文输出"）。
+- RunDocSummary 使用 `Query` 作为自定义要求。
+
+### 脑图专属参数
+
+[RunDocBrainmap](../../raw/_short/api-aimiaobi-2023-08-01-rundocbrainmap-dc8e5bb64d710c98.md) 与 RunBookBrainmap 支持：
+
+- `NodeNumber`（integer）：第二级节点数量。
+- `WordNumber`（integer）：叶子节点文字个数。
+- `ResponseFormat`（integer）：响应格式控制（示例值 `0`，文档未给出取值说明）。
+
+脑图结果在 `Payload.Output.Content` 中以 JSON 字符串形式返回，需二次解析。
+
+### 改写专属参数（RunDocWashing）
+
+- `WritingTypeName`：目标文体，如小红书文体、朋友圈文体、专业新闻文体、政府公文文体、报纸文章文体、意见信文体。
+- `WritingTypeRefDoc`：文体示例文章，非空时优先于 `WritingTypeName`。
+- `Topic`：改写主题；`WordNumber`：目标字数；`Prompt`：附加要求。
+
+### 评论生成专属参数（RunCommentGeneration）
+
+详见 [RunCommentGeneration - 客户之声预测](../../raw/_short/api-aimiaobi-2023-08-01-runcommentgeneration-14291096fd211b29.md)。核心必填项：
+
+- `NumComments`（string）：评论条数。
+- `Type`（object）：评论类型占比，key 可选 `emotion` / `opinion` / `interaction` / `experience` / `humor`，如 `{"emotion":"50","opinion":"50"}`。
+- `Sentiment`（object）：情感倾向占比，key 可选 `positive` / `neutral` / `negative`。
+- `LengthRange`（object）：长度分布，key 可选 `short`（≤20 字）/ `medium`（20–50 字）/ `long`（50–100 字）。
+
+可选：`Style`（风格）、`AllowEmoji`（默认 false）、`ExtraInfo`（补充要求）、`Length`（单条评论长度）。
 
 ## 使用方式
 
-1. 获取 `WorkspaceId`，为 RAM 用户授予对应 Action 权限（如 `aimiaobi:RunDocSummary`，资源类型为全部资源 `*`）。
-2. 以 POST 调用对应路径，可在 OpenAPI Explorer 中直接调试并生成 SDK 示例代码。
-3. 解析流式响应。响应结构统一为 `Header` + `Payload`：
-   - `Header`：`Event`（事件类型，如 `task-started`、`finished`、`result-generated`）、`ErrorCode`、`ErrorMessage`、`SessionId`、`TaskId`、`TraceId`。
-   - `Payload.Output`：生成结果。摘要类返回 `Summary`/`KeyPoints`；导读类额外返回 `Introductions` 分段数组（含标题、段落摘要及 `Blocks` 位置信息：页号、坐标、起止时间）；脑图类返回 `Content`（JSON 字符串）；改写与评论返回 `Text`。
-   - `Payload.Usage`：`InputTokens`、`OutputTokens`、`TotalTokens`，用于计量。
-4. RunDocWashing 与 RunCommentGeneration 的响应顶层带 `End` 布尔字段标识流是否结束。
-
-若只需全文总结，用 RunDocSummary 即可；需要要点与章节速览时用 [RunDocIntroduction - 文档导读](../../raw/_short/api-aimiaobi-2023-08-01-rundocintroduction-10faef44b834783f.md)；跨多篇内容综合概述用 [RunMultiDocIntroduction - 多文档聚合摘要](../../raw/_short/api-aimiaobi-2023-08-01-runmultidocintroduction-1aa5a5e92698ff45.md)。
+1. 获取 WorkspaceId，并为目标 RAM 用户/角色授予对应权限点（如 `aimiaobi:RunDocSummary`），资源类型为全部资源（`*`），无条件关键字与关联操作。
+2. 以 POST 方式调用对应路径，可在 OpenAPI Explorer 中在线调试并自动生成 SDK 示例代码。
+3. 处理 SSE 流式响应。响应结构统一为：
+   - `Header`：包含 `Event`（事件类型，如 `task-started`、`result-generated`、`finished`、`task-finished`）、`ErrorCode`、`ErrorMessage`、`SessionId`、`TaskId`、`TraceId`。
+   - `Payload.Output`：生成结果。摘要类为 `Summary` / `KeyPoints` / `Content`；导读类为 `Introductions`（含 `Title`、`Summary`、`Blocks` 位置信息）；改写与评论类为 `Text`；脑图类为 `Content`（JSON 字符串）。
+   - `Payload.Usage`：`InputTokens` / `OutputTokens` / `TotalTokens` 用量统计。
+4. RunDocWashing 与 RunCommentGeneration 额外返回顶层 `End`（boolean）标识流是否结束。
 
 ## 限制和注意事项
 
-- 权限不足时返回 HTTP 403 / `NoPermission`，通常是 `WorkspaceId` 赋值错误或未授权，先检查该参数。
-- 多语言输入输出均支持，可通过 Prompt 类参数指定输出语言。
-- `DocId` 的必填性因接口而异：RunDocIntroduction、RunMultiDocIntroduction（`DocIds`）、RunDocBrainmap、书籍类接口必填；RunDocSummary 中可选（可用 `RecommendContent` 替代）。
-- 相同会话重复调用可能命中缓存，需要重新生成时传 `CleanCache=true`。
+- 权限错误：HTTP 403 `NoPermission` 通常由 `WorkspaceId` 赋值错误导致，请优先检查该参数。更多错误码参见 AiMiaoBi 错误中心。
+- RunMultiDocIntroduction 的 `DocIds`、`SessionId` 均为必填，且不支持直传文本，只能引用已有文档 ID。
+- RunBookIntroduction / RunBookBrainmap 必须提供 `DocId`，不支持直传文本。
+- 导读返回的 `Blocks` 位置信息（`PageId`、`X/Y`、`Width/Height`、`BeginTime/EndTime`）可用于 PDF 页面定位或音视频时间轴对齐。
 
-> **注意**：部分原始文档的返回示例存在自相矛盾之处，例如 RunDocBrainmap、RunBookBrainmap 的"正常返回示例"中 `Event` 为 `task-failed`，RunMultiDocIntroduction 示例中 `ErrorCode` 为 `200` 但 `ErrorMessage` 为 "Message does not exist."。这些应为文档示例笔误，实际开发请以 `Event` 与 `ErrorCode` 的真实语义判断任务状态，不要照抄示例值做成功判定。
+> **注意**：部分文档的"正常返回示例"存在自相矛盾之处——RunDocBrainmap 与 RunBookBrainmap 的示例中 `Event` 为 `task-failed` 但 `ErrorCode` 为 `success`；RunMultiDocIntroduction 示例中 `ErrorCode` 为 `200` 而其他接口为 `"success"`。判断任务成败时应以 `ErrorCode`/`ErrorMessage` 为准，不要依赖示例中的 `Event` 字面值。
+
+> **注意**：Usage 中 Token 字段类型在不同文档中标注不一致（`long` vs `integer`），反序列化时建议按 64 位整数处理。
 
 ## 来源文档
 
-- [RunMultiDocIntroduction - 多文档聚合摘要](../../raw/_short/api-aimiaobi-2023-08-01-runmultidocintroduction-1aa5a5e92698ff45.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runmultidocintroduction)
 - [妙读-生成类](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-ge-0afcf55a498d626e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-reading-generate-class)
-- [RunDocBrainmap](../../raw/_short/api-aimiaobi-2023-08-01-rundocbrainmap-dc8e5bb64d710c98.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rundocbrainmap)
+- [RunMultiDocIntroduction - 多文档聚合摘要](../../raw/_short/api-aimiaobi-2023-08-01-runmultidocintroduction-1aa5a5e92698ff45.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runmultidocintroduction)
+- [RunDocIntroduction - 文档导读](../../raw/_short/api-aimiaobi-2023-08-01-rundocintroduction-10faef44b834783f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rundocintroduction)
 - [RunDocSummary - 文档摘要](../../raw/_short/api-aimiaobi-2023-08-01-rundocsummary-747d3826b5a072aa.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rundocsummary)
 - [RunDocWashing - 改写](../../raw/_short/api-aimiaobi-2023-08-01-rundocwashing-c04c4d4024297e9e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rundocwashing)
-- [RunDocIntroduction - 文档导读](../../raw/_short/api-aimiaobi-2023-08-01-rundocintroduction-10faef44b834783f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rundocintroduction)
 - [RunBookIntroduction](../../raw/_short/api-aimiaobi-2023-08-01-runbookintroduction-187585ee56810a9d.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runbookintroduction)
-- [RunCommentGeneration - 客户之声预测](../../raw/_short/api-aimiaobi-2023-08-01-runcommentgeneration-14291096fd211b29.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runcommentgeneration)
 - [RunBookBrainmap](../../raw/_short/api-aimiaobi-2023-08-01-runbookbrainmap-6df4d57ebb0aa70e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runbookbrainmap)
+- [RunCommentGeneration - 客户之声预测](../../raw/_short/api-aimiaobi-2023-08-01-runcommentgeneration-14291096fd211b29.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runcommentgeneration)
+- [RunDocBrainmap](../../raw/_short/api-aimiaobi-2023-08-01-rundocbrainmap-dc8e5bb64d710c98.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rundocbrainmap)
 
 

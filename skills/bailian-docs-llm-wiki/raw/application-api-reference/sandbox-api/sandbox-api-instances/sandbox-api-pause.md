@@ -48,11 +48,39 @@ POST`/sandboxes/{sandboxID}/pause`
 
 ## 请求示例
 
-<a id="code-block"></a>
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
 
 ```bash
 curl -X POST "$BASE_URL/sandboxes/sbx-xxx/pause" \
   -H "Authorization: Bearer $BAILIAN_API_KEY"
 ```
+
+<a id="fig-code-group-java-tab"></a>
+
+Java
+
+<a id="code-code-group-java"></a>
+
+```java
+client.sandboxes().pause("sbx-xxx");
+```
+
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
+
+```python
+client.sandboxes.pause("sbx-xxx")
+```
+
+客户端初始化见[SDK](../../../application-user-guide/agent-development/sandbox/sandbox-start-using/sandbox-dashscope-sdk.md)。
 
 其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio/sandbox`，`BAILIAN_API_KEY` 为阿里云百炼 API Key。

@@ -1,152 +1,202 @@
 # audio api directory speech recognition api reference
 
-百炼平台语音识别 API 提供非实时（录音文件）转写能力，覆盖 Qwen-Audio-ASR、Qwen-Audio-ASR-Filetrans、Fun-ASR / Fun-ASR-Flash、Qwen-ASR、Paraformer 等模型系列，并配套定制热词管理接口。本页汇总各系列的调用协议、关键参数、SDK 覆盖情况与使用限制，便于开发者快速选型和集成。完整的目录结构见 [语音识别](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference.md)。
+百炼平台语音识别 API 提供多种非实时语音转写模型，支持将音频文件转换为带时间戳的文本。本页汇总各模型的接口地址、关键参数、SDK 接入方式及使用限制，帮助开发者快速选型和集成。
 
-## 支持的模型与调用模式
+---
 
-按调用协议可分为三类：
+## 支持的模型与功能概览
 
-| 模型系列 | 代表模型 ID | 调用模式 | 接口路径 |
-| --- | --- | --- | --- |
-| Qwen-Audio-ASR | `qwen-audio-3.1-asr-flash`、`qwen-audio-3.0-asr-flash` | 同步 HTTP，可选 SSE 流式返回 | `/api/v1/services/aigc/multimodal-generation/generation` |
-| Fun-ASR-Flash | `fun-asr-flash-2026-06-15` | 同步 HTTP，可选 SSE 流式返回 | 同上 |
-| Qwen-ASR（千问3-ASR-Flash） | — | OpenAI 兼容 + DashScope 同步 | `/compatible-mode/v1/chat/completions` |
-| Qwen-Audio-ASR-Filetrans | `qwen-audio-3.1-asr-flash-filetrans` | 异步「提交-轮询」 | `/api/v1/services/audio/asr/transcription` |
-| Fun-ASR | `fun-asr` | 异步「提交-轮询」 | 同上 |
-| Paraformer | `paraformer-v2` | 异步「提交-轮询」 | 同上 |
+| 模型系列 | 典型模型 ID | 调用模式 | 核心能力 |
+|---|---|---|---|
+| **Qwen-Audio-ASR** | `qwen-audio-3.1-asr-flash` | 同步 / SSE 流式 | 短音频即时转写，词级时间戳，上下文增强 |
+| **Qwen-Audio-ASR-Filetrans** | `qwen-audio-3.1-asr-flash-filetrans` | 异步提交 + 轮询 | 长录音文件批量转写，说话人分离 |
+| **Fun-ASR** | `fun-asr` | 异步提交 + 轮询 | 通用录音文件转写 |
+| **Fun-ASR-Flash** | `fun-asr-flash-2026-06-15` | 同步 / SSE 流式 | 短音频即时转写（FunAudio 引擎） |
+| **Paraformer** | `paraformer-v2` | 异步提交 + 轮询 | 经典非实时转写，多语言支持 |
+| **Qwen-ASR** | — | HTTP API | 其他 Qwen 语音识别变体 |
+| **定制热词** | `speech-biasing` | CRUD 管理接口 | 创建/更新/删除热词列表，提升专有词汇识别率 |
 
-- **同步/Flash 类**：一次请求直接返回转写文本和词级时间戳；设置 `X-DashScope-SSE: enable` 可流式接收中间结果。详见 [Qwen-Audio-ASR HTTP API](../../raw/_short/qwen-audio-asr-http-api-90b9d62787e911f4.md)。
-- **异步/Filetrans 类**：先提交任务获得 `task_id`，再轮询 `GET /api/v1/tasks/{task_id}` 直至完成，最后下载 `transcription_url` 指向的 JSON 结果。流程说明见 [Fun-ASR HTTP API](../../raw/_short/fun-asr-recorded-speech-recognition-http-api-0e04e08da4894bf2.md)。
-- **Qwen-ASR**：千问3-ASR-Flash 支持 OpenAI 兼容与 DashScope 同步两种方式；千问3-ASR-Flash-Filetrans 仅支持 DashScope 异步调用。美国地域不支持 OpenAI 兼容模式。详见 [Qwen-ASR HTTP API](../../raw/_short/qwen-asr-api-reference-6234af32190b8ba9.md)。
+详细目录结构见 [语音识别](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference.md)。
 
-## 关键参数
+---
 
-### 同步接口（multimodal-generation）
+## 两类调用模式
 
-- `model`（必填）：模型名称。
-- `input.messages`（必填）：消息列表，可在音频前添加对话上下文提升专有词汇准确率；包含音频的 `user` 消息必须放在最后。
-- `content[].type`：`input_audio`（待识别音频）、`input_text`（用户上下文）、`text`（assistant 上下文）。
-- `input_audio.data`：支持公网 URL 或 Base64 Data URI（如 `data:audio/wav;base64,...`，MP3 用 `audio/mpeg`）。Base64 编码会增大数据体积。
-- 请求头 `X-DashScope-SSE`：`enable` 开启流式；响应 `Content-Type` 为 `text/event-stream` 时逐事件解析，为 `application/json` 时按单个 JSON 解析。
+### 1. 同步 / 流式模式（Flash 系列）
 
-### 异步接口（asr/transcription）
+适用于 **Qwen-Audio-ASR** 和 **Fun-ASR-Flash**。一次请求直接返回结果，或通过 SSE 逐步获取中间识别文本。
 
-- 请求头 `X-DashScope-Async: enable`（必填，遗漏则无法提交任务）。
-- `input.file_urls`：每次提交一个 HTTP(S) 音视频 URL；生产/高并发场景建议使用阿里云 OSS 等稳定存储。
-- `input.context`：可选对话上下文（`input_text` / `text`），用于上下文增强。
-- 部分模型支持 `diarization_enabled`、`speaker_count`（说话人分离）。
-- 完整字段见 [Qwen-Audio-ASR-Filetrans HTTP API](../../raw/_short/qwen-audio-asr-filetrans-http-api-e0184f38f9d98459.md)。
+**接口地址（华北2-北京）：**
 
-### 移动端 SDK 连接参数
-
-Android / iOS / HarmonyOS SDK 通过初始化接口的 `parameters` JSON 配置：`url`（WebSocket 服务地址）、`apikey`、`device_id`、`service_mode`（非实时识别固定为 `"1"`）。异步模型另通过 `async_request` 切换同步等待/主动查询模式。
-
-## 使用方式
-
-### 服务端 SDK
-
-| 语言 | Qwen-Audio-ASR | Filetrans | Fun-ASR | Fun-ASR-Flash | Paraformer | 热词 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Python | — | ✓ | ✓ | — | ✓ | ✓ |
-| Java | — | ✓ | ✓ | — | ✓ | ✓ |
-| Node.js | — | ✓ | — | — | — | — |
-| C# | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-| Ruby | ✓ | ✓ | ✓ | ✓ | ✓ | — |
-
-C# 示例（异步转写，一步完成提交、等待、下载）：
-
-```csharp
-using var client = new FunAsrFileTranscriber(new FileTranscriberOptions {
-    Url = "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription",
-});
-var request = new FileTranscriptionRequest {
-    Model = "paraformer-v2",
-    FileUrls = ["https://example.com/audio.wav"],
-};
-var results = await client.TranscribeAsync(request);
+```
+POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation
 ```
 
-如需自行管理任务生命周期，可分步调用 `SubmitAsync` → `WaitForCompletionAsync` / `QueryAsync` → `DownloadTranscriptionAsync`。Ruby SDK 对应 `submit` / `wait_completion` / `download`，并可配置 `poll_interval`、`completion_timeout`。Python SDK 2.0 使用 `client.audio.asr.jobs.create` / `jobs.wait` / `jobs.fetch`。
+**关键请求头：**
 
-> **注意**：[Fun-ASR C# SDK](../../raw/_short/fun-asr-recorded-speech-recognition-csharp-sdk-6cd2c9a296c5f509.md)、[Fun-ASR-Flash C# SDK](../../raw/_short/fun-asr-flash-csharp-sdk-30ed6b1a24f7839e.md) 与 Paraformer C# SDK 中 `Model` 属性的 SDK 默认值均为 Qwen 系列模型 ID（如 `qwen-audio-3.1-asr-flash-filetrans`），与文档主题模型不一致。调用这些系列时**必须显式指定模型 ID**（如 `fun-asr`、`fun-asr-flash-2026-06-15`、`paraformer-v2`），不要依赖默认值。
+| Header | 说明 |
+|---|---|
+| `Authorization` | `Bearer <API Key>`，必填 |
+| `Content-Type` | `application/json`，必填 |
+| `X-DashScope-SSE` | `enable` 开启流式；`disable` 或不传则一次返回 |
 
-### 移动端 SDK
+**请求体核心字段：**
 
-- Android：AAR 包（`app/libs`），入口 `startFileTranscriber` / `queryFileTranscriber`，回调 `onFileTransEventCallback` 监听 `EVENT_FILE_TRANS_RESULT` / `EVENT_FILE_TRANS_QUERY_RESULT`。
-- iOS：`nuisdk.xcframework`（Embed & Sign），入口 `nui_file_trans_start` / `nui_file_trans_query`，释放用 `nui_release`。
-- HarmonyOS：HAR 包（`neonui` 目录），初始化接口为 `initializeFileTrans`，其余流程与 Android 一致。
+- `model`：模型 ID（如 `qwen-audio-3.1-asr-flash`）
+- `input.messages`：消息数组，包含 `input_audio`（音频 URL 或 Base64 Data URI）和可选的 `input_text` 上下文
+- 音频输入支持公网 URL 和 Base64 Data URI 两种方式
 
-> **注意**：iOS 集成步骤在多数文档中使用 `nuisdk.xcframework`，但 [Paraformer iOS SDK](../../raw/_short/paraformer-recorded-speech-recognition-ios-sdk-137ff6eb176e867a.md) 写的是 `nuisdk.framework`，请以实际下载的 SDK 整合包内容为准。
+> **注意**：`qwen-audio-3.0-asr-flash` 仅在音频时长 ≥ 1 分钟时才以 SSE 分多次返回结果；`qwen-audio-3.1-asr-flash` 无此限制。详见 [Qwen-Audio-ASR HTTP API](../../raw/_short/qwen-audio-asr-http-api-90b9d62787e911f4.md)。
+
+### 2. 异步提交 + 轮询模式（Filetrans / Fun-ASR / Paraformer）
+
+适用于长音频文件。流程为：提交任务 → 获取 `task_id` → 轮询状态 → 下载结果 JSON。
+
+**接口地址（华北2-北京）：**
+
+```
+提交：POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription
+查询：GET  https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}
+```
+
+**关键请求头：**
+
+| Header | 说明 |
+|---|---|
+| `Authorization` | `Bearer <API Key>`，必填 |
+| `Content-Type` | `application/json`，必填 |
+| `X-DashScope-Async` | `enable`，提交任务时必填 |
+
+**请求体核心字段：**
+
+- `model`：模型 ID
+- `input.file_urls`：音频文件 URL 数组（每次一个 HTTP/HTTPS URL）
+- `input.context`（可选）：对话上下文，提高专有词汇准确率
+- `parameters`（部分模型可选）：说话人分离等控制参数
+
+任务状态流转：`PENDING` → `RUNNING` → `SUCCEEDED` / `FAILED`。
+
+> **注意**：使用新加坡地域新版域名提交 Fun-ASR 任务时，请求体中必须包含 `parameters` 对象（即使为空 `{}`），否则任务可提交但识别会失败。详见 [Fun-ASR HTTP API](../../raw/_short/fun-asr-recorded-speech-recognition-http-api-0e04e08da4894bf2.md)。
+
+---
+
+## SDK 支持矩阵
+
+| SDK | Qwen-Audio-ASR (Flash) | Qwen-Audio-ASR-Filetrans | Fun-ASR | Fun-ASR-Flash | Paraformer | 定制热词 |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| HTTP API | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Python | — | ✅ | ✅ | — | ✅ | ✅ |
+| Java | — | ✅ | ✅ | — | ✅ | ✅ |
+| Node.js | — | ✅ | — | — | — | — |
+| C# | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Ruby | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| Android | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| iOS | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+| HarmonyOS | ✅ | ✅ | ✅ | ✅ | ✅ | — |
+
+移动端 SDK（Android / iOS / HarmonyOS）统一通过 WebSocket 连接，初始化时传入 JSON 配置（`url`、`apikey`、`service_mode` 等），调用 `startFileTranscriber` 发起请求，在 `onFileTransEventCallback` 回调中监听 `EVENT_FILE_TRANS_RESULT` 获取结果。
+
+---
+
+## 关键参数速查
+
+### 音频输入
+
+- **格式**：WAV、MP3、PCM 等（具体支持列表参见各模型的音频规格文档）
+- **输入方式**：公网 URL、Base64 Data URI（Flash 系列）、本地文件路径（部分 SDK 自动转换）
+- **裸 PCM**：需额外指定 `sample_rate`（实际采样率）
+
+### 上下文增强
+
+Flash 系列通过 `messages` 中的 `input_text` 传入上下文；Filetrans 系列通过 `input.context` 传入。可提高专有名词识别准确率。
 
 ### 定制热词
 
-通过 `POST /api/v1/services/audio/asr/customization` 管理热词列表（创建、查询、更新、删除），`model` 固定为 `speech-biasing`。Python SDK 使用 `client.audio.vocabularies` 资源，Java SDK 使用 `VocabularyService` 类。详见 [定制热词 HTTP API](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-http-api.md)。
+通过独立的管理接口（`/api/v1/services/audio/asr/customization`）进行 CRUD 操作，模型固定为 `speech-biasing`。支持 HTTP API、Python SDK 和 Java SDK。
 
-## 限制和注意事项
+> **注意**：新加坡地域的子业务空间暂不支持热词功能。详见 [定制热词 HTTP API](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-http-api.md)。
 
-- **地域与域名**：支持华北2（北京）与新加坡地域，各地域 API Key 不通用。建议迁移至业务空间专属域名 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com` / `{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com`，旧域名 `dashscope.aliyuncs.com` / `dashscope-intl.aliyuncs.com` 仍可用。
-- **新加坡异步接口的 parameters 必填**：使用新版域名提交 Fun-ASR 任务时，即使无参数也必须传入空对象 `parameters: {}`，否则任务可提交但识别失败。
-- **SSE 触发条件**：`qwen-audio-3.0-asr-flash` 及 Fun-ASR-Flash 仅在音频时长 ≥ 1 分钟时才分多次流式返回；短音频即使开启 SSE 也一次性返回。
-- **异步任务时效**：任务完成后识别结果及下载 URL 有效期为 24 小时，超时无法查询或下载，请及时保存。排队（`PENDING`）时间取决于队列长度和文件时长，通常数分钟内。
-- **临时 oss:// URL**：仅 HTTP API 支持，需请求头 `X-DashScope-OssResourceResolve: enable`；有效期 48 小时，上传凭证接口限流 100 QPS 且不支持扩容，不推荐生产使用。
-- **热词地域限制**：新加坡地域的子业务空间暂不支持热词功能。
-- **独享部署**：若返回 `current user api does not support asynchronous calls`，将 `X-DashScope-Async` 设为 `disable` 改用同步请求。
-- **鉴权安全**：API Key 建议配置到环境变量；移动端和临时授权场景建议使用有效期 60 秒的临时 API Key/Token。
-- **视频文件预处理**：Paraformer 兼容视频文件，但建议先用 ffmpeg 提取音轨并压缩（如 `ffmpeg -i input.mp4 -ac 1 -ar 16000 -acodec libopus output.opus`）以提升转写吞吐效率，参见 [最佳实践](../../raw/_short/paraformer-best-practices-b5bb2777c9abaf3c.md)。
-- **音频规格**：各模型支持的格式、文件大小与时长限制统一参见用户指南中的「音频规格」章节；裸 PCM 输入需在 SDK 中显式指定 `sample_rate`。
+### 说话人分离
+
+Filetrans / Fun-ASR / Paraformer 的部分模型支持 `diarization_enabled` 和 `speaker_count` 参数，需在模型支持时开启。
+
+---
+
+## 地域与域名
+
+| 地域 | 推荐域名 | 旧域名（仍可用） |
+|---|---|---|
+| 华北2（北京） | `{WorkspaceId}.cn-beijing.maas.aliyuncs.com` | `dashscope.aliyuncs.com` |
+| 新加坡 | `{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com` | `dashscope-intl.aliyuncs.com` |
+
+- `{WorkspaceId}` 替换为真实的业务空间 ID
+- 不同地域的 API Key 不互通，须使用对应地域的 Key
+- 建议迁移至新版业务空间专属域名以获得更好的性能和稳定性
+
+---
+
+## 限制与注意事项
+
+1. **结果有效期**：异步任务完成后，识别结果和下载 URL 有效期为 **24 小时**，超时后无法查询或下载。
+2. **排队时间**：异步任务提交后进入 `PENDING` 状态，排队时间取决于队列长度和文件时长，通常数分钟内开始处理。
+3. **临时 oss:// URL**：仅 HTTP API 支持，有效期 48 小时，上传凭证接口限流 100 QPS，不推荐生产使用。建议使用阿里云 OSS 等稳定存储。
+4. **独享部署**：若返回 `current user api does not support asynchronous calls`，需将 `X-DashScope-Async` 设为 `disable` 改用同步请求。
+5. **API Key 安全**：推荐配置到环境变量，避免硬编码。移动端场景建议使用临时 API Key（有效期 60 秒）。
+
+> **注意**：C# SDK 中 Fun-ASR 和 Paraformer 的 `Model` 属性默认值为 `qwen-audio-3.1-asr-flash-filetrans`，调用这两个系列时**必须显式指定**正确的模型 ID（如 `fun-asr` 或 `paraformer-v2`），否则会使用错误的模型。参见 [Fun-ASR C# SDK](../../raw/_short/fun-asr-recorded-speech-recognition-csharp-sdk-6cd2c9a296c5f509.md) 和 [Paraformer C# SDK](../../raw/_short/paraformer-recorded-speech-recognition-csharp-sd-4a208eebaece4f38.md)。
 
 ## 来源文档
 
 - [语音识别](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/speech-recognition-api-reference)
 - [Qwen-Audio-ASR](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/qwen-audio-asr-api.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-api)
 - [Qwen-Audio-ASR HTTP API](../../raw/_short/qwen-audio-asr-http-api-90b9d62787e911f4.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-http-api)
-- [Qwen-Audio-ASR C# SDK](../../raw/_short/qwen-audio-asr-csharp-sdk-cb2dcbddee822ab1.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-csharp-sdk)
 - [Qwen-Audio-ASR Ruby SDK](../../raw/_short/qwen-audio-asr-ruby-sdk-2d03489773b7fde7.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-ruby-sdk)
-- [Qwen-Audio-ASR iOS SDK](../../raw/_short/qwen-audio-asr-ios-sdk-fc08c802d4ff7f08.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-ios-sdk)
 - [Qwen-Audio-ASR Android SDK](../../raw/_short/qwen-audio-asr-android-sdk-1e97f1d8b5e9135c.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-android-sdk)
+- [Qwen-Audio-ASR iOS SDK](../../raw/_short/qwen-audio-asr-ios-sdk-fc08c802d4ff7f08.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-ios-sdk)
 - [Qwen-Audio-ASR HarmonyOS SDK](../../raw/_short/qwen-audio-asr-harmonyos-sdk-b1335f47a12054cd.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-harmonyos-sdk)
-- [Qwen-Audio-ASR-Filetrans](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/qwen-audio-asr-filetrans-api.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-api)
+- [Qwen-Audio-ASR-Filetrans HTTP API](../../raw/_short/qwen-audio-asr-filetrans-http-api-e0184f38f9d98459.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-http-api)
+- [Qwen-Audio-ASR-Filetrans Python SDK](../../raw/_short/qwen-audio-asr-filetrans-python-sdk-e244defb9b1288ee.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-python-sdk)
+- [Qwen-Audio-ASR-Filetrans Java SDK](../../raw/_short/qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-java-sdk)
+- [Qwen-Audio-ASR-Filetrans Node.js SDK](../../raw/_short/qwen-audio-asr-filetrans-nodejs-sdk-6457111def74455c.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-nodejs-sdk)
 - [Qwen-Audio-ASR-Filetrans C# SDK](../../raw/_short/qwen-audio-asr-filetrans-csharp-sdk-d2fbeeb054bb2c07.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-csharp-sdk)
+- [Qwen-Audio-ASR-Filetrans Ruby SDK](../../raw/_short/qwen-audio-asr-filetrans-ruby-sdk-73b2b99e9b742db3.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-ruby-sdk)
 - [Qwen-Audio-ASR-Filetrans Android SDK](../../raw/_short/qwen-audio-asr-filetrans-android-sdk-a3c0fbd842a710b1.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-android-sdk)
 - [Qwen-Audio-ASR-Filetrans iOS SDK](../../raw/_short/qwen-audio-asr-filetrans-ios-sdk-ac5cc79341721cdd.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-ios-sdk)
 - [Qwen-Audio-ASR-Filetrans HarmonyOS SDK](../../raw/_short/qwen-audio-asr-filetrans-harmonyos-sdk-bca7ed5502ce3fcf.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-harmonyos-sdk)
 - [定制热词](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words.md) · [官网](https://help.aliyun.com/zh/model-studio/custom-hot-words)
 - [定制热词 HTTP API](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-http-api.md) · [官网](https://help.aliyun.com/zh/model-studio/vocabulary-http-api)
-- [Qwen-Audio-ASR-Filetrans Ruby SDK](../../raw/_short/qwen-audio-asr-filetrans-ruby-sdk-73b2b99e9b742db3.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-ruby-sdk)
+- [Qwen-Audio-ASR C# SDK](../../raw/_short/qwen-audio-asr-csharp-sdk-cb2dcbddee822ab1.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-csharp-sdk)
 - [定制热词 Python SDK](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-python-sdk.md) · [官网](https://help.aliyun.com/zh/model-studio/vocabulary-python-sdk)
 - [定制热词 Java SDK](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-java-sdk.md) · [官网](https://help.aliyun.com/zh/model-studio/vocabulary-java-sdk)
 - [其他模型](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/non-realtime-asr-other-models.md) · [官网](https://help.aliyun.com/zh/model-studio/non-realtime-asr-other-models)
 - [Fun-ASR](../../raw/_short/fun-asr-recorded-speech-recognition-api-referenc-b0273c90bb44d4cc.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-api-reference)
-- [Fun-ASR HTTP API](../../raw/_short/fun-asr-recorded-speech-recognition-http-api-0e04e08da4894bf2.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-http-api)
+- [Qwen-Audio-ASR-Filetrans](../../raw/model-api-reference/audio-api-directory/speech-recognition-api-reference/qwen-audio-asr-filetrans-api.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-api)
 - [Fun-ASR Python SDK](../../raw/_short/funauidio-asr-recorded-speech-recognition-python-d69dda8f4675042c.md) · [官网](https://help.aliyun.com/zh/model-studio/funauidio-asr-recorded-speech-recognition-python-sdk)
+- [Fun-ASR HTTP API](../../raw/_short/fun-asr-recorded-speech-recognition-http-api-0e04e08da4894bf2.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-http-api)
 - [Fun-ASR Java SDK](../../raw/_short/fun-asr-recorded-speech-recognition-java-sdk-b2ce5e0f37e9003f.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-java-sdk)
-- [Fun-ASR Ruby SDK](../../raw/_short/fun-asr-recorded-speech-recognition-ruby-sdk-8c659523b8fb8d11.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-ruby-sdk)
 - [Fun-ASR C# SDK](../../raw/_short/fun-asr-recorded-speech-recognition-csharp-sdk-6cd2c9a296c5f509.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-csharp-sdk)
-- [Qwen-Audio-ASR-Filetrans Node.js SDK](../../raw/_short/qwen-audio-asr-filetrans-nodejs-sdk-6457111def74455c.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-nodejs-sdk)
-- [Fun-ASR iOS SDK](../../raw/_short/fun-asr-recorded-speech-recognition-ios-sdk-e6f16b9236096238.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-ios-sdk)
 - [Fun-ASR Android SDK](../../raw/_short/fun-asr-recorded-speech-recognition-android-sdk-f828ab21cfa96d66.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-android-sdk)
+- [Fun-ASR Ruby SDK](../../raw/_short/fun-asr-recorded-speech-recognition-ruby-sdk-8c659523b8fb8d11.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-ruby-sdk)
+- [Fun-ASR iOS SDK](../../raw/_short/fun-asr-recorded-speech-recognition-ios-sdk-e6f16b9236096238.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-ios-sdk)
 - [Fun-ASR HarmonyOS SDK](../../raw/_short/fun-asr-recorded-speech-recognition-harmonyos-sd-f2337ad439819fc6.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-harmonyos-sdk)
-- [Fun-ASR-Flash HTTP API](../../raw/_short/fun-asr-flash-recorded-speech-recognition-http-a-7716e5d27dfd9a7b.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-flash-recorded-speech-recognition-http-api)
 - [Fun-ASR-Flash](../../raw/_short/non-real-time-speech-recognition-for-fun-asr-fla-650fa37d535f17b4.md) · [官网](https://help.aliyun.com/zh/model-studio/non-real-time-speech-recognition-for-fun-asr-flash)
+- [Fun-ASR-Flash HTTP API](../../raw/_short/fun-asr-flash-recorded-speech-recognition-http-a-7716e5d27dfd9a7b.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-flash-recorded-speech-recognition-http-api)
 - [Fun-ASR-Flash C# SDK](../../raw/_short/fun-asr-flash-csharp-sdk-30ed6b1a24f7839e.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-flash-csharp-sdk)
 - [Fun-ASR-Flash Android SDK](../../raw/_short/fun-asr-flash-recorded-speech-recognition-androi-5c29202b31b7bc7c.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-flash-recorded-speech-recognition-android-sdk)
 - [Fun-ASR-Flash Ruby SDK](../../raw/_short/fun-asr-flash-ruby-sdk-fec08d0b1d1f2605.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-flash-ruby-sdk)
-- [Fun-ASR-Flash iOS SDK](../../raw/_short/fun-asr-flash-recorded-speech-recognition-ios-sd-ebb52f47ee469aa4.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-flash-recorded-speech-recognition-ios-sdk)
-- [Fun-ASR-Flash HarmonyOS SDK](../../raw/_short/fun-asr-flash-recorded-speech-recognition-harmon-eee2d6e9b92ea2cc.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-flash-recorded-speech-recognition-harmonyos-sdk)
 - [Qwen-ASR](../../raw/_short/qwen-asr-non-realtime-api-da664e843d2e7fef.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-asr-non-realtime-api)
-- [Qwen-ASR HTTP API](../../raw/_short/qwen-asr-api-reference-6234af32190b8ba9.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-asr-api-reference)
-- [Paraformer HTTP API](../../raw/_short/paraformer-recorded-speech-recognition-restful-a-8b487acdee52d08d.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-restful-api)
+- [Fun-ASR-Flash HarmonyOS SDK](../../raw/_short/fun-asr-flash-recorded-speech-recognition-harmon-eee2d6e9b92ea2cc.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-flash-recorded-speech-recognition-harmonyos-sdk)
 - [Paraformer](../../raw/_short/paraformer-recorded-speech-recognition-api-refer-3f19f98cbb4ce26b.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-api-reference)
+- [Paraformer HTTP API](../../raw/_short/paraformer-recorded-speech-recognition-restful-a-8b487acdee52d08d.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-restful-api)
 - [Paraformer Python SDK](../../raw/_short/paraformer-recorded-speech-recognition-python-sd-cec7d242cc0bcda0.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-python-sdk)
 - [Paraformer Java SDK](../../raw/_short/paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-java-sdk)
 - [Paraformer C# SDK](../../raw/_short/paraformer-recorded-speech-recognition-csharp-sd-4a208eebaece4f38.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-csharp-sdk)
 - [Paraformer Ruby SDK](../../raw/_short/paraformer-recorded-speech-recognition-ruby-sdk-f09c28d0bd99d986.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-ruby-sdk)
 - [Paraformer Android SDK](../../raw/_short/paraformer-recorded-speech-recognition-android-s-13e83d144d148a4f.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-android-sdk)
 - [Paraformer iOS SDK](../../raw/_short/paraformer-recorded-speech-recognition-ios-sdk-137ff6eb176e867a.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-ios-sdk)
-- [最佳实践](../../raw/_short/paraformer-best-practices-b5bb2777c9abaf3c.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-best-practices)
 - [Paraformer HarmonyOS SDK](../../raw/_short/paraformer-recorded-speech-recognition-harmonyos-71907f3ccc6c91c4.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-harmonyos-sdk)
-- [Qwen-Audio-ASR-Filetrans HTTP API](../../raw/_short/qwen-audio-asr-filetrans-http-api-e0184f38f9d98459.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-http-api)
-- [Qwen-Audio-ASR-Filetrans Python SDK](../../raw/_short/qwen-audio-asr-filetrans-python-sdk-e244defb9b1288ee.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-python-sdk)
-- [Qwen-Audio-ASR-Filetrans Java SDK](../../raw/_short/qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-java-sdk)
+- [最佳实践](../../raw/_short/paraformer-best-practices-b5bb2777c9abaf3c.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-best-practices)
+- [Qwen-ASR HTTP API](../../raw/_short/qwen-asr-api-reference-6234af32190b8ba9.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-asr-api-reference)
+- [Fun-ASR-Flash iOS SDK](../../raw/_short/fun-asr-flash-recorded-speech-recognition-ios-sd-ebb52f47ee469aa4.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-flash-recorded-speech-recognition-ios-sdk)
 
 

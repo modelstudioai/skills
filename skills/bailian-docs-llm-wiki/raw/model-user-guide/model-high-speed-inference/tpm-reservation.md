@@ -38,11 +38,14 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation
 | 模型 | 标准模式 | 高速模式 | 8 小时时段（标准模式） |
 | --- | --- | --- | --- |
 | Qwen4-Max | 支持 | × | 支持 |
+| Qwen3.8-Flash | 支持 | 支持 | 支持 |
 | Qwen3.8-Max | 支持 | 支持 | 支持 |
 | Qwen3.7-Flash-2026-07-15 | 支持 | 支持 | × |
 | Qwen3.7-Max-2026-05-20 | 支持 | 支持 | × |
 | Qwen3.7-Plus-2026-05-26 | 支持 | 支持 | 支持 |
 | Qwen3.6-Flash-2026-04-16 | 支持 | 支持 | × |
+| Qwen3.6-Plus-2026-04-02 | 支持 | 支持 | × |
+| Qwen3.5-Plus-2026-04-20 | 支持 | 支持 | × |
 | GLM-5.4 | 支持 | × | × |
 | GLM-5.3 | 支持 | × | 支持 |
 | GLM-5.2 | 支持 | 支持 | × |
@@ -113,11 +116,14 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation
 | 模型名称 | 输入（kTPM·天） | 输出（kTPM·天） |
 | --- | --- | --- |
 | Qwen4-Max | ¥10.08 | ¥30.24 |
+| Qwen3.8-Flash | ¥0.81 | ¥2.72 |
 | Qwen3.8-Max | ¥12.1 | ¥36.29 |
 | Qwen3.7-Flash-2026-07-15 | ¥0.2 | ¥0.81 |
 | Qwen3.7-Max-2026-05-20 | ¥12.1 | ¥36.29 |
 | Qwen3.7-Plus-2026-05-26 | ¥2.02 | ¥8.06 |
 | Qwen3.6-Flash-2026-04-16 | ¥1.21 | ¥7.26 |
+| Qwen3.6-Plus-2026-04-02 | ¥2.02 | ¥12.1 |
+| Qwen3.5-Plus-2026-04-20 | ¥0.81 | ¥4.84 |
 | GLM-5.4 | ¥8.06 | ¥28.22 |
 | GLM-5.3 | ¥8.06 | ¥28.22 |
 | GLM-5.2 | ¥8.06 | ¥28.22 |
@@ -137,6 +143,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation
 | 模型名称 | 输入（kTPM·8h） | 输出（kTPM·8h） |
 | --- | --- | --- |
 | Qwen4-Max | ¥4.32 | ¥12.96 |
+| Qwen3.8-Flash | ¥0.35 | ¥1.17 |
 | Qwen3.8-Max | ¥5.19 | ¥15.55 |
 | Qwen3.7-Plus-2026-05-26 | ¥0.87 | ¥3.45 |
 | GLM-5.3 | ¥3.45 | ¥12.09 |
@@ -151,11 +158,15 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation
 | 模型名称 | 输入（kTPM·天） | 输出（kTPM·天） |
 | --- | --- | --- |
 | Qwen4-Max | — | — |
+| Qwen3.8-Flash | ¥3.456 | ¥11.66 |
 | Qwen3.8-Max | ¥34.56 | ¥103.68 |
 | Qwen3.7-Flash-2026-07-15 | ¥0.576 | ¥2.3 |
 | Qwen3.7-Max-2026-05-20 | ¥34.56 | ¥103.68 |
 | Qwen3.7-Plus-2026-05-26 | ¥5.76 | ¥23.04 |
 | Qwen3.6-Flash-2026-04-16 | ¥3.456 | ¥20.74 |
+| Qwen3.6-Plus-2026-04-02 | ¥5.76 | ¥34.56 |
+| Qwen3.5-Plus-2026-04-20 | ¥2.304 | ¥13.82 |
+| Qwen3-VL-Plus-2025-09-23 | ¥2.88 | ¥28.8 |
 | GLM-5.4 | — | — |
 | GLM-5.3 | — | — |
 | GLM-5.2 | ¥34.56 | ¥120.96 |
@@ -164,7 +175,10 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation
 | DeepSeek-v4-Flash-0731 | ¥8.64 | ¥17.28 |
 | DeepSeek-v4-Pro | ¥51.84 | ¥103.68 |
 | DeepSeek-v4-Pro-0813 | — | — |
+| DeepSeek-v3.2 | ¥8.64 | ¥12.96 |
 | Kimi-K2.6 | — | — |
+| Qwen-Flash-2025-07-28 | ¥0.432 | ¥4.32 |
+| Qwen-Plus-2025-12-01 | ¥2.304 | ¥5.76 |
 
 <a id="高速模式-按小时-后付费"></a>
 
@@ -175,11 +189,15 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation
 | 模型名称 | 输入（kTPM·小时） | 输出（kTPM·小时） |
 | --- | --- | --- |
 | Qwen4-Max | — | — |
+| Qwen3.8-Flash | ¥0.288 | ¥0.97 |
 | Qwen3.8-Max | ¥2.88 | ¥8.64 |
 | Qwen3.7-Flash-2026-07-15 | ¥0.048 | ¥0.19 |
 | Qwen3.7-Max-2026-05-20 | ¥2.88 | ¥8.64 |
 | Qwen3.7-Plus-2026-05-26 | ¥0.48 | ¥1.92 |
 | Qwen3.6-Flash-2026-04-16 | ¥0.288 | ¥1.73 |
+| Qwen3.6-Plus-2026-04-02 | ¥0.48 | ¥2.88 |
+| Qwen3.5-Plus-2026-04-20 | ¥0.192 | ¥1.15 |
+| Qwen3-VL-Plus-2025-09-23 | ¥0.24 | ¥2.4 |
 | GLM-5.4 | — | — |
 | GLM-5.3 | — | — |
 | GLM-5.2 | ¥2.88 | ¥10.08 |
@@ -188,7 +206,10 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation
 | DeepSeek-v4-Flash-0731 | ¥0.72 | ¥1.44 |
 | DeepSeek-v4-Pro | ¥4.32 | ¥8.64 |
 | DeepSeek-v4-Pro-0813 | — | — |
+| DeepSeek-v3.2 | ¥0.72 | ¥1.08 |
 | Kimi-K2.6 | — | — |
+| Qwen-Flash-2025-07-28 | ¥0.036 | ¥0.36 |
+| Qwen-Plus-2025-12-01 | ¥0.192 | ¥0.48 |
 
 展开全部模型收起
 
@@ -288,6 +309,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation
 | 模型 | 最长输入 Token | 缓存折算系数 | 长输入阶梯系数 |
 | --- | --- | --- | --- |
 | qwen4-max | 1M | 0.05 | 无阶梯（1.0） |
+| qwen3.8-flash | 1M | 0.125 | 无阶梯（1.0） |
 | qwen3.8-max | 1M | 0.125 | 无阶梯（1.0） |
 | qwen3.7-flash-2026-07-15 | 1M | 0.2 | 输入输出相同<br>(0,32K\] 1x<br>(32K,256K\] 3x<br>(256,1m\] 6x |
 | qwen3.7-max-2026-05-20 | 256K | 0.1 | 无阶梯（1.0） |
@@ -302,7 +324,6 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation
 | deepseek-v4-pro | 256K | 0.08 | 无阶梯（1.0） |
 | deepseek-v4-pro-0813 | 1M | 0.1 | 无阶梯（1.0） |
 | kimi-k2.6 | 256K | 0.2 | 无阶梯（1.0） |
-| qwen3.8-flash | 1M | 0.125 | 无阶梯（1.0） |
 | glm-5.1 | 200K | 0.2 | (0,32K\] 输入 1x / 输出 1x<br>(32K,200K\] 输入 1.33x / 输出 1.17x |
 
 展开全部折算系数收起

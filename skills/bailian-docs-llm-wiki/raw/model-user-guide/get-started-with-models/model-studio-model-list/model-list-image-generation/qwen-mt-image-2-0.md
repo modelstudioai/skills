@@ -65,4 +65,4 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-mt-image-2-0
 
 | 参数 | 值 |
 | --- | --- |
-| RPM（每分钟请求数） | 1 |
+| RPM（每分钟请求数） | 60 |

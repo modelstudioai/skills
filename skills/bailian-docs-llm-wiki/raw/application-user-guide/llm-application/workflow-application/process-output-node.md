@@ -70,7 +70,7 @@ source_url: https://help.aliyun.com/zh/model-studio/workflow/process-output-node
 
 ## 节点输出
 
-输出内容中配置的文本或变量的实际值，可作为变量被下游节点引用。
+流程输出节点配置的文本或变量仅在对话中展示，不会作为输出变量提供给下游节点引用。
 
 <a id="常见问题"></a>
 

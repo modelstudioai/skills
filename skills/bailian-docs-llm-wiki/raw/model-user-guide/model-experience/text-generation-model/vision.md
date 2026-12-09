@@ -6,8 +6,6 @@ source_url: https://help.aliyun.com/zh/model-studio/vision
 
 视觉理解模型可以根据您传入的图片或视频进行回答，支持单图或多图的输入，适用于图像描述、视觉问答、物体定位等多种任务。
 
-**在线体验：**访问[阿里云百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)，在页面右上角选择目标地域，进入[视觉模型](https://bailian.console.aliyun.com/model/experience/vision)页面进行体验。
-
 <a id="快速开始"></a>
 
 <a id="239ad42477toq"></a>

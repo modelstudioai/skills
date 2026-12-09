@@ -24,6 +24,10 @@ GET`/templates/{templateCode}/builds/{buildID}/status`
 
 查询模版的镜像构建状态。兼容路由 `GET /templates/{templateCode}/builds/{buildID}`。`buildID` 来自创建/更新模版接口的响应。构建状态变为 `ready` 后才能基于该模版创建实例。
 
+> **说明**
+>
+> 模版构建状态变为 `ready` 只表示镜像构建完成，不代表模型调用、API Key 鉴权或 MCP `tools/call` 已验证。模型和 MCP 的实际调用仍在创建实例后的初始化阶段校验。
+
 <a id="路径参数"></a>
 
 <a id="h-sbxapi-tpl-build-path"></a>
@@ -66,7 +70,15 @@ GET`/templates/{templateCode}/builds/{buildID}/status`
 
 `reason`object
 
-构建失败原因；成功时省略。子字段 `code`（string，失败原因码，例如 `InvalidArgument`）、`message`（string，失败原因说明）
+构建失败原因；成功时省略。
+
+`reason.code`string
+
+失败原因码，例如 `InvalidArgument`
+
+`reason.message`string
+
+失败原因说明
 
 <a id="请求示例"></a>
 
@@ -74,12 +86,40 @@ GET`/templates/{templateCode}/builds/{buildID}/status`
 
 ## 请求示例
 
-<a id="code-block"></a>
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
 
 ```bash
 curl -X GET "$BASE_URL/templates/your-template-id/builds/your-build-id/status" \
   -H "Authorization: Bearer $BAILIAN_API_KEY"
 ```
+
+<a id="fig-code-group-java-tab"></a>
+
+Java
+
+<a id="code-code-group-java"></a>
+
+```java
+BuildStatus status = client.templates().buildStatus("your-template-id", "your-build-id");
+```
+
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
+
+```python
+status = client.templates.build_status("your-template-id", "your-build-id")
+```
+
+客户端初始化见[SDK](../../../application-user-guide/agent-development/sandbox/sandbox-start-using/sandbox-dashscope-sdk.md)。
 
 其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio/sandbox`，`BAILIAN_API_KEY` 为阿里云百炼 API Key。
 
@@ -91,7 +131,7 @@ curl -X GET "$BASE_URL/templates/your-template-id/builds/your-build-id/status" \
 
 构建失败时返回 `reason` 对象说明失败原因。
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {

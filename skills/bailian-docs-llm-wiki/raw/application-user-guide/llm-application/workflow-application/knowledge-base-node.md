@@ -46,8 +46,8 @@ source_url: https://help.aliyun.com/zh/model-studio/workflow/knowledge-base-node
 
 | 参数 | 说明 |
 | --- | --- |
-| content | 需要检索的文本信息。可直接输入文本，或在编辑框中输入 / 触发变量选择，引用上游节点的输出变量。 |
-| imageList | 需要检索的图片信息。可输入公网可访问的图片链接（如 `https://xxx.xxx.com/xxx/xxx.jpeg`），或在编辑框中输入 / 触发变量选择，引用上游节点的输出变量。 |
+| content | 需要检索的文本信息。可直接输入文本；引用上游节点的输出变量时，先将引用方式切换为“引用”，再选择变量。 |
+| imageList | 需要检索的图片信息。可输入公网可访问的图片链接（如 `https://xxx.xxx.com/xxx/xxx.jpeg`）；引用上游节点的输出变量时，先将引用方式切换为“引用”，再选择变量。 |
 
 <a id="知识库选择方式"></a>
 
