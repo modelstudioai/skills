@@ -16,7 +16,7 @@ source_url: https://help.aliyun.com/zh/model-studio/antdigital
 
 ## 服务开通
 
-1.  前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)，搜索 Ling，找到 antdigital/Ling-3.1-flash 模型卡片，单击立即开通；
+1.  前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)，搜索 Ling，找到 antdigital/Ling-3.1-flash 模型卡片，单击立即开通；如需使用 antdigital/ling-3.2-air，按该模型卡片页面的提示开通；
 2.  在弹窗内确认开通及授权。
 
 完成以上步骤即可调用蚂蚁数科提供的 Ling 模型服务。
@@ -32,7 +32,7 @@ source_url: https://help.aliyun.com/zh/model-studio/antdigital
 -   需要已[获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)
 -   如果通过SDK调用，需要[安装SDK](../../../model-api-reference/preparations/install-sdk.md)
 
-antdigital/Ling-3.1-flash 是蚂蚁数科直供的混合思考模型，仅支持文本输入，默认开启思考模式：
+antdigital/Ling-3.1-flash 与 antdigital/ling-3.2-air 是蚂蚁数科直供的混合思考模型，默认开启思考模式。antdigital/Ling-3.1-flash 仅支持文本输入，antdigital/ling-3.2-air 支持文本和图片输入：
 
 -   **思考模式**（默认，或 `enable_thinking: true`）：模型会输出推理过程（`reasoning_content`）
 -   **非思考模式**（`enable_thinking: false`）：直接输出结果，不包含推理过程
@@ -213,11 +213,101 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 }'
 ```
 
+<a id="图片理解"></a>
+
+<a id="antdigital-image-understanding"></a>
+
+## 图片理解
+
+antdigital/ling-3.2-air 支持在 `messages` 中通过 `image_url` 传入图片，图片链接和 Base64（data URL）均可，单次请求可传入多张图片。antdigital/Ling-3.1-flash 仅支持文本输入。
+
+以下示例演示如何调用 antdigital/ling-3.2-air 识别图片内容。
+
+<a id="sec-tabs-2"></a>
+
+<a id="python-2"></a>
+
+<a id="python-2-h4"></a>
+
+#### Python
+
+<a id="code-block-4"></a>
+
+```python
+from openai import OpenAI
+import os
+
+# 初始化OpenAI客户端
+client = OpenAI(
+    # 如果没有配置环境变量，请用阿里云百炼API Key替换：api_key="sk-xxx"
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    # 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+completion = client.chat.completions.create(
+    model="antdigital/ling-3.2-air",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {
+                    "type": "image_url",
+                    "image_url": {
+                        "url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250212/earbrt/vcg_VCG211286867973_RF.jpg"
+                    },
+                },
+                {"type": "text", "text": "这张图表现的是哪个节日的氛围？"},
+            ],
+        }
+    ],
+)
+
+print(completion.choices[0].message.content)
+```
+
+<a id="curl-2"></a>
+
+<a id="curl-2-h4"></a>
+
+#### curl
+
+<a id="code-block-5"></a>
+
+```bash
+# 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
+curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions \
+-H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+-H "Content-Type: application/json" \
+-d '{
+    "model": "antdigital/ling-3.2-air",
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {
+                    "type": "image_url",
+                    "image_url": {
+                        "url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250212/earbrt/vcg_VCG211286867973_RF.jpg"
+                    }
+                },
+                {
+                    "type": "text",
+                    "text": "这张图表现的是哪个节日的氛围？"
+                }
+            ]
+        }
+    ]
+}'
+```
+
 <a id="其它功能"></a>
 
 <a id="antdigital-features"></a>
 
 ## 其它功能
+
+除多模态输入外，antdigital/ling-3.2-air 的功能支持情况与 antdigital/Ling-3.1-flash 相同。
 
 | 功能 | 支持情况 | 备注 |
 | --- | --- | --- |
@@ -227,9 +317,9 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 | [上下文缓存](../../model-experience/text-generation-model/context-cache.md) | 支持 | 隐式缓存，命中缓存的输入 Token 按输入价格的 20% 计费 |
 | [结构化输出](../../model-experience/text-generation-model/qwen-structured-output.md) | 支持 | `response_format` 仅支持 `{"type": "json_object"}`，不支持 `json_schema` |
 | [联网搜索](../../model-experience/text-generation-model/tool-calls/web-search.md) | 不支持 | — |
-| 多模态输入 | 不支持 | 仅支持文本输入 |
+| 多模态输入 | antdigital/Ling-3.1-flash：不支持；antdigital/ling-3.2-air：支持 | antdigital/Ling-3.1-flash 仅支持文本输入；antdigital/ling-3.2-air 支持图片输入 |
 
-antdigital/Ling-3.1-flash 不支持以下参数：`thinking_budget`、`reasoning_effort`、`parallel_tool_calls`、`seed`、`logprobs`、`top_logprobs`、`enable_code_interpreter`、`enable_search`、`search_options`、`skill`。
+antdigital/Ling-3.1-flash 与 antdigital/ling-3.2-air 不支持以下参数：`thinking_budget`、`reasoning_effort`、`parallel_tool_calls`、`seed`、`logprobs`、`top_logprobs`、`enable_code_interpreter`、`enable_search`、`search_options`、`skill`。
 
 <a id="模型列表与计费"></a>
 
@@ -240,6 +330,7 @@ antdigital/Ling-3.1-flash 不支持以下参数：`thinking_budget`、`reasoning
 | 模型 | 说明 |
 | --- | --- |
 | [antdigital/Ling-3.1-flash](../../../_short/ling-3-1-flash-by-antdigital-d1ed99fc07a3c7b1.md) | 混合思考模型，默认开启思考模式，上下文长度为 1048576 Token |
+| [antdigital/ling-3.2-air](../../../_short/ling-3-2-air-by-antdigital-5d468e02bdcf2089.md) | 混合思考模型，支持文本和图片输入，默认开启思考模式，上下文长度为 1048576 Token |
 
 模型价格与限流请参见[模型价格](../../test-1/model-pricing.md)和[限流](../../get-started-with-models/rate-limit.md)。
 

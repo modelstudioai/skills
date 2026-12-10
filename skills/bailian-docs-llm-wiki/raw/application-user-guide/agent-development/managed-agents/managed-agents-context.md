@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-context
 
 > **重要**
 >
-> 通过阿里云百炼 CLI 发起会话时，也可在配置文件中声明需要挂载的资源。详见[使用 CLI](managed-agents-start-using/managed-agents-cli.md)。
+> 通过阿里云百炼 CLI 发起会话时，也可在配置文件中声明需要挂载的资源。详见[使用 CLI](https://help.aliyun.com/zh/model-studio/managed-agents-cli)。
 
 <a id="资源与会话的关系"></a>
 

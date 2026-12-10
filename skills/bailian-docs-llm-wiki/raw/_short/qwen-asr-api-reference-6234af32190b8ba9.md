@@ -6,6 +6,10 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-api-reference
 
 本文介绍 Qwen-ASR 模型的输入与输出参数。可通过OpenAI 兼容或DashScope协议调用 API。
 
+> **说明**
+>
+> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[非实时语音识别](../model-user-guide/model-experience/speech-and-audio/speech-recognition/non-realtime-speech-recognition-user-guide.md#4a43cc1bb7kxg)。
+
 <a id="模型接入方式"></a>
 
 <a id="6560a479ca3lm"></a>
@@ -43,11 +47,14 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-api-reference
 
 #### 华北2（北京）
 
-HTTP请求地址：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions`
-
-SDK调用配置的base\_url：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
+-   HTTP 调用
+    
+    POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions`
+    
+-   SDK 调用
+    
+    base\_url`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`
+    
 
 <a id="新加坡"></a>
 
@@ -55,18 +62,14 @@ SDK调用配置的base\_url：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.co
 
 #### 新加坡
 
-HTTP请求地址：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/chat/completions`
-
-SDK调用配置的base\_url：`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
-
-> **重要**
->
-> 阿里云百炼为华北2（北京）、新加坡地域推出了业务空间专属域名，能够为推理请求提供卓越的性能和更高的稳定性，建议迁移至新域名：
->
-> -   华北2（北京）地域：从 `dashscope.aliyuncs.com` 迁移至 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`
-> -   新加坡地域：从 `dashscope-intl.aliyuncs.com` 迁移至 `{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com`
+-   HTTP 调用
+    
+    POST`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/chat/completions`
+    
+-   SDK 调用
+    
+    base\_url`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`
+    
 
 <table><tbody><tr><td><a id="0eed3f701cd4j"></a><h3>请求参数</h3><p><strong>model</strong><code>string</code><strong>（必选）</strong></p><p><a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/non-realtime-speech-recognition-user-guide.md">模型</a>名称。仅适用于千问3-ASR-Flash模型。</p><p><strong>messages</strong><code>array</code><strong>（必选）</strong></p><p>消息列表。</p><a id="accordion-消息类型"></a><section><p>消息类型</p><div><p>System Message<code>object</code>（可选）</p><p>用于为语音识别提供上下文（Context），如背景文本和实体词表等参考信息，不支持设置模型角色等传统系统提示词。如果设置系统消息，请放在messages列表的第一位。</p><a id="accordion-属性"></a><section><p>属性</p><div><p><strong>role</strong><code>string</code><strong>（必选）</strong></p><p>固定为<code>system</code>。</p></div></section><p>User Message<code>object</code><strong>（必选）</strong></p><p>用户发送给模型的消息。</p><a id="accordion-属性-2"></a><section><p>属性</p><div><p><strong>content</strong><code>array</code><strong>（必选）</strong></p><p>用户消息的内容。仅允许设置一组消息。</p><a id="accordion-属性-3"></a><section><p>属性</p><div><p><strong>type</strong><code>string</code><strong>（必选）</strong></p><p>固定为<code>input_audio</code>，代表输入的是音频。</p><p><strong>input_audio</strong><code>object</code><strong>（必选）</strong></p><p>待识别音频。具体用法请参见<a href="qwen-asr-api-reference-6234af32190b8ba9.md#qwen-asr-openai-examples">调用示例</a>。</p><p><code>input_audio.data</code> 支持公网可访问的音频文件 URL 和 Base64 Data URI，不支持直接传入本地文件绝对路径。本地音频文件需先读取并编码为 Data URI。</p><p>使用SDK时，若录音文件存储在<a href="https://help.aliyun.com/zh/oss/user-guide/simple-upload#a632b50f190j8">阿里云OSS</a>，不支持使用以 <code>oss://</code>为前缀的临时 URL。</p><p>使用RESTful API时，若录音文件存储在<a href="https://help.aliyun.com/zh/oss/user-guide/simple-upload#a632b50f190j8">阿里云OSS</a>，支持使用以 <code>oss://</code>为前缀的临时 URL。但需注意：</p><div><div><p><strong>重要</strong></p><ul><li>临时 URL 有效期48小时，过期后无法使用，<strong>请勿用于生产环境。</strong></li><li>文件上传凭证接口限流为 100 QPS 且不支持扩容，<strong>请勿用于生产环境、高并发及压测场景。</strong></li><li>生产环境建议使用<a href="https://help.aliyun.com/zh/oss/user-guide/what-is-oss">阿里云OSS</a> 等稳定存储，确保文件长期可用并规避限流问题。</li></ul></div></div></div></section><p><strong>role</strong><code>string</code><strong>（必选）</strong></p><p>用户消息的角色，固定为<code>user</code>。</p></div></section></div></section><p><strong>asr_options</strong><code>object</code>（可选）</p><p>用来指定某些功能是否启用。</p><div><div><p><strong>说明</strong><code>asr_options</code> 非 OpenAI 标准参数。使用 OpenAI Python SDK 时，通过 <code>extra_body</code> 传入；使用 Node.js SDK 时，将 <code>asr_options</code> 作为请求体的顶层参数传入。</p></div></div><a id="accordion-属性-4"></a><section><p>属性</p><div><p><strong>language</strong> <em>string</em>（可选）无默认值</p><p>若已知音频的语种，可通过该参数指定待识别语种，以提升识别准确率。</p><p>只能指定一个语种。</p><p>若音频语种不确定，或包含多种语种（例如中英日韩混合），请勿指定该参数。</p><a id="accordion-取值范围"></a><section><p>取值范围</p><div><ul><li>zh：中文（普通话、四川话、闽南语、吴语）</li><li>yue：粤语</li><li>en：英文</li><li>ja：日语</li><li>de：德语</li><li>ko：韩语</li><li>ru：俄语</li><li>fr：法语</li><li>pt：葡萄牙语</li><li>ar：阿拉伯语</li><li>it：意大利语</li><li>es：西班牙语</li><li>hi：印地语</li><li>id：印尼语</li><li>th：泰语</li><li>tr：土耳其语</li><li>uk：乌克兰语</li><li>vi：越南语</li><li>cs：捷克语</li><li>da：丹麦语</li><li>fil：菲律宾语</li><li>fi：芬兰语</li><li>is：冰岛语</li><li>ms：马来语</li><li>no：挪威语</li><li>pl：波兰语</li><li>sv：瑞典语</li></ul></div></section><p><strong>enable_itn</strong><code>boolean</code>（可选）默认值为<code>false</code></p><p>是否启用ITN（Inverse Text Normalization，逆文本标准化）。该功能仅适用于中文和英文音频。</p><p>开启后，语音识别结果中的中文数字（如&quot;一百二十三&quot;）或英文数字（如&quot;one hundred&quot;）将自动转换为阿拉伯数字（如&quot;123&quot;）。</p><p>参数值：</p><ul><li>true：开启；</li><li>false：关闭。</li></ul></div></section><p><strong>stream</strong><code>boolean</code>（可选）默认值为<code>false</code></p><p>是否以流式输出方式回复。相关文档：<a href="../model-user-guide/model-experience/text-generation-model/stream.md">流式输出</a></p><p>可选值：</p><ul><li><code>false</code>：模型生成全部内容后一次性返回；</li><li><code>true</code>：边生成边输出，每生成一部分内容即返回一个数据块（chunk）。需实时逐个读取这些块以拼接完整回复。</li></ul><p>推荐设置为<code>true</code>，可提升阅读体验并降低超时风险。</p><p><strong>stream_options</strong><code>object</code>（可选）</p><p>流式输出的配置项，仅在 <code>stream</code> 为 <code>true</code> 时生效。</p><a id="accordion-属性-5"></a><section><p>属性</p><div><p><strong>include_usage</strong><code>boolean</code>（可选）默认值为<code>false</code></p><p>是否在响应的最后一个数据块包含Token消耗信息。</p><p>可选值：</p><ul><li><code>true</code>：包含；</li><li><code>false</code>：不包含。</li></ul><div><div><p><strong>说明</strong>流式输出时，Token 消耗信息仅可出现在响应的最后一个数据块。</p></div></div></div></section></td><td><a id="qwen-asr-openai-examples"></a><h3>调用示例</h3><div><div><p><strong>说明</strong>OpenAI Python SDK 版本需不低于 <code>1.52.0</code>，Node.js SDK 版本需不低于 <code>4.68.0</code>。</p></div></div><a id="sec-tabs-2"></a><section><a id="输入内容-音频文件url"></a><section><a id="输入内容-音频文件url-h4"></a><h4>输入内容：音频文件URL</h4><a id="sec-tabs-3"></a><section><a id="python-sdk"></a><section><a id="python-sdk-h4"></a><h4>Python SDK</h4><a id="code-block"></a><pre class="language-python"><code>from openai import OpenAI
 import os
@@ -447,11 +450,14 @@ data: [DONE]
 
 #### 华北2（北京）
 
-HTTP请求地址：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
-
-SDK调用配置的base\_url：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
+-   HTTP 调用
+    
+    POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+    
+-   SDK 调用
+    
+    base\_url`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1`
+    
 
 <a id="新加坡-2"></a>
 
@@ -459,11 +465,14 @@ SDK调用配置的base\_url：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.co
 
 #### 新加坡
 
-HTTP请求地址：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
-
-SDK调用配置的base\_url：`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
+-   HTTP 调用
+    
+    POST`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+    
+-   SDK 调用
+    
+    base\_url`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1`
+    
 
 <a id="美国-弗吉尼亚"></a>
 
@@ -471,16 +480,14 @@ SDK调用配置的base\_url：`https://{WorkspaceId}.ap-southeast-1.maas.aliyunc
 
 #### 美国（弗吉尼亚）
 
-HTTP请求地址：`POST https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
-
-SDK调用配置的base\_url：`https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v1`
-
-> **重要**
->
-> 阿里云百炼为华北2（北京）、新加坡地域推出了业务空间专属域名，能够为推理请求提供卓越的性能和更高的稳定性，建议迁移至新域名：
->
-> -   华北2（北京）地域：从 `dashscope.aliyuncs.com` 迁移至 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`
-> -   新加坡地域：从 `dashscope-intl.aliyuncs.com` 迁移至 `{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com`
+-   HTTP 调用
+    
+    POST`https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+    
+-   SDK 调用
+    
+    base\_url`https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v1`
+    
 
 <table><tbody><tr><td><a id="2a1c410015otp"></a><h3>请求参数</h3><p><strong>model</strong><code>string</code><strong>（必选）</strong></p><p><a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/non-realtime-speech-recognition-user-guide.md">模型</a>名称。仅适用于千问3-ASR-Flash模型。</p><p><strong>messages</strong><code>array</code><strong>（必选）</strong></p><p>消息列表。</p><div><div><p><strong>说明</strong>通过HTTP调用时，请将<code>messages</code>放入 <code>input</code> 对象中。</p></div></div><a id="accordion-消息类型-2"></a><section><p>消息类型</p><div><p>System Message<code>object</code>（可选）</p><p>用于为语音识别提供上下文（Context），如背景文本和实体词表等参考信息，不支持设置模型角色等传统系统提示词。如果设置系统消息，请放在messages列表的第一位。</p><p>仅千问3-ASR-Flash支持该参数。</p><a id="accordion-属性-12"></a><section><p>属性</p><div><p><strong>role</strong><code>string</code><strong>（必选）</strong></p><p>固定为<code>system</code>。</p></div></section><p>User Message<code>object</code><strong>（必选）</strong></p><p>用户发送给模型的消息。</p><a id="accordion-属性-13"></a><section><p>属性</p><div><p><strong>content</strong><code>array</code><strong>（必选）</strong></p><p>用户消息的内容。仅允许设置一组消息。</p><a id="accordion-属性-14"></a><section><p>属性</p><div><p><strong>audio</strong><code>string</code><strong>（必选）</strong></p><p>待识别音频。具体用法请参见<a href="qwen-asr-api-reference-6234af32190b8ba9.md#qwen-asr-sync-examples">调用示例</a>。</p><p>千问3-ASR-Flash模型在DashScope调用方式下支持三种输入形式：Base64编码的文件、本地文件绝对路径、公网可访问的待识别文件URL。</p><p>使用SDK时，若录音文件存储在<a href="https://help.aliyun.com/zh/oss/user-guide/simple-upload#a632b50f190j8">阿里云OSS</a>，不支持使用以 <code>oss://</code>为前缀的临时 URL。</p><p>使用RESTful API时，若录音文件存储在<a href="https://help.aliyun.com/zh/oss/user-guide/simple-upload#a632b50f190j8">阿里云OSS</a>，支持使用以 <code>oss://</code>为前缀的临时 URL。但需注意：</p><div><div><p><strong>重要</strong></p><ul><li>临时 URL 有效期48小时，过期后无法使用，<strong>请勿用于生产环境。</strong></li><li>文件上传凭证接口限流为 100 QPS 且不支持扩容，<strong>请勿用于生产环境、高并发及压测场景。</strong></li><li>生产环境建议使用<a href="https://help.aliyun.com/zh/oss/user-guide/what-is-oss">阿里云OSS</a> 等稳定存储，确保文件长期可用并规避限流问题。</li></ul></div></div></div></section><p><strong>role</strong><code>string</code><strong>（必选）</strong></p><p>用户消息的角色，固定为<code>user</code>。</p></div></section></div></section><p><strong>asr_options</strong><code>object</code>（可选）</p><p>用来指定某些功能是否启用。</p><p>仅千问3-ASR-Flash支持该参数。</p><a id="accordion-属性-15"></a><section><p>属性</p><div><p><strong>language</strong> <em>string</em>（可选）无默认值</p><p>若已知音频的语种，可通过该参数指定待识别语种，以提升识别准确率。</p><p>只能指定一个语种。</p><p>若音频语种不确定，或包含多种语种（例如中英日韩混合），请勿指定该参数。</p><a id="accordion-取值范围-3"></a><section><p>取值范围</p><div><ul><li>zh：中文（普通话、四川话、闽南语、吴语）</li><li>yue：粤语</li><li>en：英文</li><li>ja：日语</li><li>de：德语</li><li>ko：韩语</li><li>ru：俄语</li><li>fr：法语</li><li>pt：葡萄牙语</li><li>ar：阿拉伯语</li><li>it：意大利语</li><li>es：西班牙语</li><li>hi：印地语</li><li>id：印尼语</li><li>th：泰语</li><li>tr：土耳其语</li><li>uk：乌克兰语</li><li>vi：越南语</li><li>cs：捷克语</li><li>da：丹麦语</li><li>fil：菲律宾语</li><li>fi：芬兰语</li><li>is：冰岛语</li><li>ms：马来语</li><li>no：挪威语</li><li>pl：波兰语</li><li>sv：瑞典语</li></ul></div></section><p><strong>enable_itn</strong><code>boolean</code>（可选）默认值为<code>false</code></p><p>是否启用ITN（Inverse Text Normalization，逆文本标准化）。该功能仅适用于中文和英文音频。</p><p>开启后，语音识别结果中的中文数字（如&quot;一百二十三&quot;）或英文数字（如&quot;one hundred&quot;）将自动转换为阿拉伯数字（如&quot;123&quot;）。</p><p>参数值：</p><ul><li>true：开启；</li><li>false：关闭。</li></ul></div></section></td><td><a id="qwen-asr-sync-examples"></a><h3>调用示例</h3><p>Qwen3-ASR-Flash 支持最长 5 分钟录音，输入支持公网音频文件 URL 或本地文件上传，可流式返回识别结果。</p><a id="sec-tabs-5"></a><section><a id="输入内容-音频文件url-2"></a><section><a id="输入内容-音频文件url-2-h4"></a><h4>输入内容：音频文件URL</h4><a id="fig-code-group-4"></a><div><a id="fig-code-group-4-code-1-tab"></a>Code 1<div><a id="code-code-group-4-code-1"></a><pre class="language-text"><code>curl -X POST &quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation&quot; \
 -H &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
@@ -1396,11 +1403,14 @@ cat transcription.json | jq .
 
 #### 华北2（北京）
 
-HTTP请求地址：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription`
-
-SDK调用配置的base\_url：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
+-   HTTP 调用
+    
+    POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription`
+    
+-   SDK 调用
+    
+    base\_url`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1`
+    
 
 <a id="新加坡-3"></a>
 
@@ -1408,18 +1418,14 @@ SDK调用配置的base\_url：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.co
 
 #### 新加坡
 
-HTTP请求地址：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audio/asr/transcription`
-
-SDK调用配置的base\_url：`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
-
-> **重要**
->
-> 阿里云百炼为华北2（北京）、新加坡地域推出了业务空间专属域名，能够为推理请求提供卓越的性能和更高的稳定性，建议迁移至新域名：
->
-> -   华北2（北京）地域：从 `dashscope.aliyuncs.com` 迁移至 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`
-> -   新加坡地域：从 `dashscope-intl.aliyuncs.com` 迁移至 `{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com`
+-   HTTP 调用
+    
+    POST`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audio/asr/transcription`
+    
+-   SDK 调用
+    
+    base\_url`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1`
+    
 
 <table><tbody><tr><td><a id="1a2369eebaueh"></a><h4>请求参数</h4><p><strong>model</strong><code>string</code><strong>（必选）</strong></p><p><a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/non-realtime-speech-recognition-user-guide.md">模型</a>名称。仅适用于千问3-ASR-Flash-Filetrans模型。</p><p><strong>input</strong><code>object</code><strong>（必选）</strong></p><a id="accordion-属性-24"></a><section><p>属性</p><div><p><strong>file_url</strong> <code>string</code><strong>（必选）</strong></p><p>待识别音频文件URL，URL必须公网可访问。</p><p>使用SDK时，若录音文件存储在<a href="https://help.aliyun.com/zh/oss/user-guide/simple-upload#a632b50f190j8">阿里云OSS</a>，不支持使用以 <code>oss://</code>为前缀的临时 URL。</p><p>使用RESTful API时，若录音文件存储在<a href="https://help.aliyun.com/zh/oss/user-guide/simple-upload#a632b50f190j8">阿里云OSS</a>，支持使用以 <code>oss://</code>为前缀的临时 URL。但需注意：</p><div><div><p><strong>重要</strong></p><ul><li>临时 URL 有效期48小时，过期后无法使用，<strong>请勿用于生产环境。</strong></li><li>文件上传凭证接口限流为 100 QPS 且不支持扩容，<strong>请勿用于生产环境、高并发及压测场景。</strong></li><li>生产环境建议使用<a href="https://help.aliyun.com/zh/oss/user-guide/what-is-oss">阿里云OSS</a> 等稳定存储，确保文件长期可用并规避限流问题。</li></ul></div></div></div></section><p><strong>parameters</strong><code>object</code>（可选）</p><a id="accordion-属性-25"></a><section><p>属性</p><div><p><strong>language</strong> <em>string</em>（可选）无默认值</p><p>若已知音频的语种，可通过该参数指定待识别语种，以提升识别准确率。</p><p>只能指定一个语种。</p><p>若音频语种不确定，或包含多种语种（例如中英日韩混合），请勿指定该参数。</p><a id="accordion-取值范围-5"></a><section><p>取值范围</p><div><ul><li>zh：中文（普通话、四川话、闽南语、吴语）</li><li>yue：粤语</li><li>en：英文</li><li>ja：日语</li><li>de：德语</li><li>ko：韩语</li><li>ru：俄语</li><li>fr：法语</li><li>pt：葡萄牙语</li><li>ar：阿拉伯语</li><li>it：意大利语</li><li>es：西班牙语</li><li>hi：印地语</li><li>id：印尼语</li><li>th：泰语</li><li>tr：土耳其语</li><li>uk：乌克兰语</li><li>vi：越南语</li><li>cs：捷克语</li><li>da：丹麦语</li><li>fil：菲律宾语</li><li>fi：芬兰语</li><li>is：冰岛语</li><li>ms：马来语</li><li>no：挪威语</li><li>pl：波兰语</li><li>sv：瑞典语</li></ul></div></section><p><strong>enable_itn</strong><code>boolean</code>（可选）默认值为<code>false</code></p><p>是否启用ITN（Inverse Text Normalization，逆文本标准化）。该功能仅适用于中文和英文音频。</p><p>开启后，语音识别结果中的中文数字（如&quot;一百二十三&quot;）或英文数字（如&quot;one hundred&quot;）将自动转换为阿拉伯数字（如&quot;123&quot;）。</p><p>参数值：</p><ul><li>true：开启；</li><li>false：关闭。</li></ul><p><strong>enable_words</strong><code>boolean</code>（可选）默认值为<code>false</code></p><p>控制是否返回字级别时间戳：</p><ul><li><p><code>false</code>：返回句级时间戳</p></li><li><p><code>true</code>：返回字级时间戳</p><p>字级别时间戳仅支持以下语种：中文、英语、日语、韩语、德语、法语、西班牙语、意大利语、葡萄牙语、俄语，其他语种可能无法保证准确性</p></li></ul><p>同时，该参数还影响断句规则：</p><ul><li><code>false</code>：基于 VAD（语音活动检测）断句</li><li><code>true</code>：基于 VAD + 标点符号断句</li></ul><p><strong>channel_id</strong><code>array</code>（可选）默认值为<code>[0]</code></p><p>指定在多音轨音频文件中需要识别的音轨索引，索引从 0 开始。例如，[0] 表示识别第一个音轨，[0, 1] 表示同时识别第一和第二个音轨。如果省略此参数，则默认处理第一个音轨。</p><div><div><p><strong>重要</strong>指定的每一个音轨都将独立计费。例如，为单个文件请求 [0, 1] 会产生两笔独立的费用。</p></div></div></div></section></td><td><a id="sec-tabs-9"></a><section><a id="curl-3"></a><section><a id="curl-3-h4"></a><h4>cURL</h4><a id="code-block-11"></a><pre class="language-bash"><code># ======= 重要提示 =======
 # 以下为华北2（北京）地域的配置，调用时请将&quot;{WorkspaceId}&quot;替换为真实的业务空间ID，各地域的配置不同。
@@ -1603,11 +1609,14 @@ else:
 
 #### 华北2（北京）
 
-HTTP请求地址：`GET https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
-
-SDK调用配置的base\_url：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
+-   HTTP 调用
+    
+    GET`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
+    
+-   SDK 调用
+    
+    base\_url`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1`
+    
 
 <a id="新加坡-4"></a>
 
@@ -1615,18 +1624,14 @@ SDK调用配置的base\_url：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.co
 
 #### 新加坡
 
-HTTP请求地址：`GET https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/tasks/{task_id}`
-
-SDK调用配置的base\_url：`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
-
-> **重要**
->
-> 阿里云百炼为华北2（北京）、新加坡地域推出了业务空间专属域名，能够为推理请求提供卓越的性能和更高的稳定性，建议迁移至新域名：
->
-> -   华北2（北京）地域：从 `dashscope.aliyuncs.com` 迁移至 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`
-> -   新加坡地域：从 `dashscope-intl.aliyuncs.com` 迁移至 `{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com`
+-   HTTP 调用
+    
+    GET`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/tasks/{task_id}`
+    
+-   SDK 调用
+    
+    base\_url`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1`
+    
 
 <table><tbody><tr><td><a id="6cd669c353c2i"></a><h4>请求参数</h4><p><strong>task_id</strong><code>string</code><strong>（必选）</strong></p><p>任务ID。将<a href="qwen-asr-api-reference-6234af32190b8ba9.md#88657039c4x0g">提交任务</a>返回结果中的task_id作为参数传入，查询语音识别结果。</p></td><td><a id="sec-tabs-11"></a><section><a id="curl-4"></a><section><a id="curl-4-h4"></a><h4>cURL</h4><a id="code-block-15"></a><pre class="language-bash"><code># ======= 重要提示 =======
 # 以下为华北2（北京）地域的配置，调用时请将&quot;{WorkspaceId}&quot;替换为真实的业务空间ID，各地域的配置不同。

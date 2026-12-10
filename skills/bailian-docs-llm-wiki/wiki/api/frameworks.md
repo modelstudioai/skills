@@ -1,171 +1,235 @@
 # frameworks
 
-百炼平台支持通过主流开发框架集成其大模型服务、知识库检索和应用调用能力。目前官方提供 LlamaIndex（Python）和 Spring AI Alibaba（Java）两套框架集成方案，开发者可在熟悉的框架生态中直接调用百炼的文本生成、Embedding、Rerank、文档解析及云端知识库等能力。
+百炼支持通过主流开发框架接入模型与应用能力，目前官方文档覆盖 **LlamaIndex**（Python）与 **Spring AI Alibaba**（Java）两条路径。LlamaIndex 侧提供 LLM、Embedding、文档解析、切分、重排、云端知识库索引与检索等组件；Spring AI Alibaba 侧提供百炼应用（智能体/工作流）调用与知识库检索。本页汇总各组件的安装方式、关键参数与已知限制，便于快速选型与集成。
 
----
+## 能力总览
 
-## 支持的框架与功能概览
+| 框架 | 组件 / 入口 | 作用 | 文档 |
+| --- | --- | --- | --- |
+| LlamaIndex | `DashScope` / `OpenAILike` | 调用百炼文本生成模型 | [使用百炼大模型](../../raw/application-api-reference/frameworks/llamaindex/dashscopellm-in-llamaindex.md) |
+| LlamaIndex | `DashScopeEmbedding` | 文本向量化、构建本地向量索引 | [使用 Embedding 模型](../../raw/application-api-reference/frameworks/llamaindex/dashscopeembedding-in-llamaindex.md) |
+| LlamaIndex | `DashScopeParse` | 上传并解析文档（文档智能 Document Mind） | [DashScopeParse](../../raw/application-api-reference/frameworks/llamaindex/dashscopeparse.md) |
+| LlamaIndex | `DashScopeJsonNodeParser` | 对解析结果做文本切分 | [DashScopeJsonNodeParser](../../raw/application-api-reference/frameworks/llamaindex/dashscopejsonnodeparser.md) |
+| LlamaIndex | `DashScopeRerank` | GTE-Rerank 文本重排 | [DashScopeRerank](../../raw/application-api-reference/frameworks/llamaindex/dashscopererank.md) |
+| LlamaIndex | `DashScopeCloudIndex` / `DashScopeCloudRetriever` | 云端知识库构建与检索 | [通过 DashScopeCloudIndex（DashScopeCloudRetriever）构建阿里云百炼云端知识库并使用云端知识索引服务](../../raw/application-api-reference/frameworks/llamaindex/dashscopecloudindex-and-dashscopecloudretriever.md) |
+| Spring AI Alibaba | `DashScopeAgent` | 调用百炼智能体应用（Agent 1.0）/ 工作流应用 | [使用Spring AI Alibaba集成阿里云百炼大模型应用](../../raw/application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-llm-application.md) |
+| Spring AI Alibaba | `DashScopeDocumentRetriever` | 检索百炼知识库并接入 Advisor 问答链路 | [通过Spring AI Alibaba检索阿里云百炼知识库](../../raw/application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-knowledge-base.md) |
 
-| 框架 | 语言 | 核心能力 |
-|------|------|----------|
-| **LlamaIndex** | Python ≥3.9, ≤3.12 | LLM 调用、Embedding、文档解析、文本切分、Rerank、云端知识库构建与检索、端到端 RAG |
-| **Spring AI Alibaba** | Java (JDK ≥17, Spring Boot 3.x) | 百炼应用调用（智能体/工作流）、知识库检索 + ChatClient 问答 |
+框架入口页见 [框架集成](../../raw/application-api-reference/frameworks.md)。
 
-详细入口参见 [框架集成](../../raw/application-api-reference/frameworks.md)。
+## 通用前提
 
----
+- 开通百炼服务并获取 API Key，配置到环境变量（LlamaIndex 与 Spring AI 应用调用使用 `DASHSCOPE_API_KEY`）。
+- 操作云端知识库、指定业务空间时，需额外配置业务空间 ID（LlamaIndex 使用 `DASHSCOPE_WORKSPACE_ID`）。默认业务空间可不设置。
+- LlamaIndex 相关组件要求 **Python ≥ 3.9 且 ≤ 3.12**；Spring AI Alibaba 要求 **JDK 17+、Spring Boot 3.x**。
+
+> **注意**：环境变量命名在不同文档中不一致——[使用Spring AI Alibaba集成阿里云百炼大模型应用](../../raw/application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-llm-application.md) 使用 `DASHSCOPE_API_KEY` / `WORKSPACE_ID`，而 [通过Spring AI Alibaba检索阿里云百炼知识库](../../raw/application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-knowledge-base.md) 使用 `AI_DASHSCOPE_API_KEY` / `AI_DASHSCOPE_WORKSPACE_ID`。以各自示例工程的 `application.yml` 占位符为准。
 
 ## LlamaIndex 集成
 
-### 模块一览
+### 1. 调用大模型
 
-| 模块 | pip 包名 | 用途 |
-|------|----------|------|
-| DashScope LLM / OpenAILike | `llama-index-llms-dashscope` / `llama-index-llms-openai-like` | 调用百炼文本生成模型 |
-| DashScopeEmbedding | `llama-index-embeddings-dashscope` | 文本向量化 |
-| DashScopeParse | `llama-index-readers-dashscope` | 文档上传与智能解析 |
-| DashScopeJsonNodeParser | `llama-index-node-parser-dashscope` | 对解析结果进行文本切分 |
-| DashScopeRerank | `llama-index-postprocessor-dashscope-rerank` | 检索结果重排序 |
-| DashScopeCloudIndex / CloudRetriever | `llama-index-indices-managed-dashscope` | 云端知识库管理与检索 |
+两种封装可选：
 
-所有模块均需安装 `llama-index-core`。
+```bash
+# 方式一：DashScope 原生封装，支持全部文本生成模型（含部署后的模型）
+pip install llama-index-core llama-index-llms-dashscope
 
-### LLM 调用
-
-支持两种接入方式（详见 [使用百炼大模型](../../raw/application-api-reference/frameworks/llamaindex/dashscopellm-in-llamaindex.md)）：
-
-**DashScope 原生方式** — 支持百炼所有文本生成模型（含私有部署模型）：
-
-```python
-from llama_index.llms.dashscope import DashScope
-llm = DashScope(model_name="qwen-plus", api_key=os.getenv("DASHSCOPE_API_KEY"))
-response = llm.complete("你好")
+# 方式二：OpenAI-like 封装，仅支持 OpenAI 兼容模式覆盖的模型
+pip install llama-index-core llama-index-llms-openai-like
 ```
 
-**OpenAI-Like 方式** — 兼容 OpenAI SDK 接口，适用于已使用 OpenAI 封装的项目：
-
 ```python
+import os
+from llama_index.core import Settings
+from llama_index.llms.dashscope import DashScope
 from llama_index.llms.openai_like import OpenAILike
-llm = OpenAILike(
+
+# DashScope 方式
+Settings.llm = DashScope(model_name="qwen-plus", api_key=os.getenv("DASHSCOPE_API_KEY"))
+
+# OpenAI-like 方式
+Settings.llm = OpenAILike(
     model="qwen-plus",
     api_base="https://dashscope.aliyuncs.com/compatible-mode/v1",
     api_key=os.getenv("DASHSCOPE_API_KEY"),
-    is_chat_model=True
+    is_chat_model=True,   # 必须显式声明为 chat 模型
+)
+
+print(Settings.llm.complete("帮我推荐一下江浙沪5天的旅游攻略。"))
+```
+
+选型建议：需要覆盖全部文本生成模型或调用已部署模型时用 `DashScope`；已有 OpenAI 生态代码时用 `OpenAILike`。详见 [使用百炼大模型](../../raw/application-api-reference/frameworks/llamaindex/dashscopellm-in-llamaindex.md)。
+
+### 2. Embedding 与本地向量索引
+
+```bash
+pip install llama-index-core llama-index-embeddings-dashscope llama-index-readers-file docx2txt
+```
+
+```python
+from llama_index.core import Settings, SimpleDirectoryReader, VectorStoreIndex
+from llama_index.embeddings.dashscope import DashScopeEmbedding
+
+Settings.embed_model = DashScopeEmbedding(model_name="text-embedding-v2")
+
+documents = SimpleDirectoryReader("./docs").load_data()
+index = VectorStoreIndex.from_documents(
+    documents, embed_model=DashScopeEmbedding(model_name="text-embedding-v2")
 )
 ```
 
-可通过 `Settings.llm = ...` 替换全局默认模型。
+支持 `text-embedding-v1/v2/v3`，输出维度 1536（v1/v2 示例）。评测分数（数值越大越好）：
 
-### Embedding 模型
+| 模型 | MTEB | MTEB(Retrieval) | CMTEB | CMTEB(Retrieval) |
+| --- | --- | --- | --- | --- |
+| text-embedding-v1 | 58.30 | 45.47 | 59.84 | 56.59 |
+| text-embedding-v2 | 60.13 | 49.49 | 62.17 | 62.78 |
+| text-embedding-v3 | 63.39 | 55.41 | 68.92 | 73.23 |
 
-支持 `text-embedding-v1`、`text-embedding-v2`、`text-embedding-v3`，输出维度均为 1536。v3 在 MTEB Retrieval 任务上得分 55.41，CMTEB Retrieval 得分 73.23，推荐优先使用。
+`from_documents` 会同时完成切分与建索引；批量向量化可用 `get_text_embedding_batch(texts)`。参见 [使用 Embedding 模型](../../raw/application-api-reference/frameworks/llamaindex/dashscopeembedding-in-llamaindex.md)。
 
-```python
-from llama_index.embeddings.dashscope import DashScopeEmbedding
-embedder = DashScopeEmbedding(model_name="text-embedding-v3")
-vectors = embedder.get_text_embedding_batch(["文本1", "文本2"])
+### 3. 文档解析与切分
+
+```bash
+pip install llama-index-core llama-index-readers-dashscope llama-index-node-parser-dashscope
 ```
 
-可结合 `VectorStoreIndex.from_documents(documents, embed_model=embedder)` 构建本地向量索引。
+```python
+from llama_index.readers.dashscope.base import DashScopeParse
+from llama_index.readers.dashscope.utils import ResultType
+from llama_index.node_parser.dashscope import DashScopeJsonNodeParser
+from llama_index.core.ingestion import IngestionPipeline
 
-### 文档解析（DashScopeParse）
+parse = DashScopeParse(result_type=ResultType.DASHSCOPE_DOCMIND, category_id="<category id>")
+documents = parse.load_data(file_path=["aiayn.pdf"])
 
-基于阿里云"文档智能（Document Mind）"服务，将文件上传至云端并返回结构化解析结果。
+node_parser = DashScopeJsonNodeParser(chunk_size=100, overlap_size=0)
+nodes = IngestionPipeline(transformations=[node_parser]).run(documents=documents, show_progress=True)
+```
 
-关键参数：
+- `DashScopeParse` 返回 `Document`，`text` 为 JSON 转义字符串，可用 `json.loads(doc.text)` 还原；`metadata.parse_fmt_type` 标识解析格式。
+- `DashScopeJsonNodeParser` 需配合 `DashScopeParse` 的解析结果使用，不适用于任意原始文本。
+- 不指定 `category_id` 时上传到「应用数据 - 文件」的默认类目。
+
+**DashScopeParse 参数**
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `result_type` | Enum | `ResultType.DASHSCOPE_DOCMIND` | 解析结果类型 |
+| `num_workers` | int | 4 | 并发请求 worker 数 |
+| `check_interval` | int | 5 | 轮询解析状态间隔（秒） |
+| `max_timeout` | int | 3600 | 解析超时（秒） |
+| `workspace` | str | None | 业务空间 ID |
+| `api_key` | str | None | API Key |
+| `category_id` | str | default | 上传类目 ID |
+
+**DashScopeJsonNodeParser 参数**
 
 | 参数 | 默认值 | 说明 |
-|------|--------|------|
-| `result_type` | `ResultType.DASHSCOPE_DOCMIND` | 解析结果类型 |
-| `num_workers` | 4 | 并发请求数 |
-| `max_timeout` | 3600 | 解析超时（秒） |
-| `category_id` | `"default"` | 上传目标类目 ID |
+| --- | --- | --- |
+| `try_count_limit` | 10 | 最大重试次数 |
+| `chunk_size` | 500 | 切分块大小 |
+| `overlap_size` | 100 | 块间重叠大小 |
+| `separator` | `" \|,\|，\|。\|？\|！\|\n\|\\?\|\\!"` | 分隔符 |
+| `language` | cn | `cn` / `en` / `any`（`any` 较慢） |
 
-> **注意**：[DashScopeParse](../../raw/application-api-reference/frameworks/llamaindex/dashscopeparse.md) 文档标注仅支持 `.doc`、`.docx`、`.pdf`；而 [DashScopeCloudIndex 文档](../../raw/application-api-reference/frameworks/llamaindex/dashscopecloudindex-and-dashscopecloudretriever.md) 明确列出支持 PDF、DOC、DOCX、TXT、MD、PPT、PPTX、XLS、XLSX，但只有 PDF/DOC/DOCX 会进行智能化解析，其余格式原样上传。以较新的 CloudIndex 文档为准。
+> **注意**：文件格式支持范围两处描述不一致。[DashScopeParse](../../raw/application-api-reference/frameworks/llamaindex/dashscopeparse.md) 称仅支持 `.doc/.docx/.pdf`；[通过 DashScopeCloudIndex（DashScopeCloudRetriever）构建阿里云百炼云端知识库并使用云端知识索引服务](../../raw/application-api-reference/frameworks/llamaindex/dashscopecloudindex-and-dashscopecloudretriever.md) 则说明支持 PDF、DOC、DOCX、TXT、MD、PPT、PPTX、XLS、XLSX，但**只有 PDF/DOC/DOCX 会做智能解析**，其余原样上传。以后者（较新）为准。
 
-限制：单文件 ≤100MB 且 ≤1000 页，单次上传最多 200 个文件。
+> **注意**：类目参数名在示例中不统一——参数表为 `category_id`，云端知识库文档示例写作 `category=`。集成时请以实际安装版本的 SDK 签名为准。
 
-### 文本切分（DashScopeJsonNodeParser）
+### 4. 重排（DashScopeRerank）
 
-配合 DashScopeParse 使用，对解析后的 JSON 结构进行语义切分：
-
-| 参数 | 默认值 | 说明 |
-|------|--------|------|
-| `chunk_size` | 500 | 块大小 |
-| `overlap_size` | 100 | 块间重叠 |
-| `separator` | `" \|,\|，\|。\|？\|！\|\n"` | 分隔符正则 |
-| `language` | `"cn"` | 语言（cn/en/any） |
-
-### Rerank（DashScopeRerank）
-
-使用 GTE-Rerank 系列模型对检索结果重排序：
+```bash
+pip install llama-index-core llama-index-postprocessor-dashscope-rerank
+```
 
 ```python
 from llama_index.postprocessor.dashscope_rerank import DashScopeRerank
-reranker = DashScopeRerank(top_n=3, model="gte-rerank")
-results = reranker.postprocess_nodes(nodes, query_str="用户问题")
+
+rerank = DashScopeRerank(top_n=5, model="gte-rerank")
+results = rerank.postprocess_nodes(nodes, query_str="<user query>")
 ```
 
-> **注意**：[DashScopeRerank 参数文档](../../raw/application-api-reference/frameworks/llamaindex/dashscopererank.md) 中 `model` 仅列出 `gte-rerank`，但 RAG 示例代码中使用了 `gte-rerank-v2`，CloudRetriever 还支持 `gte-rerank-hybrid`。实际可用模型请以平台最新列表为准。
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `model` | str | `gte-rerank` | 排序模型 |
+| `top_n` | int | 3 | 返回文档数；大于候选数时返回全部 |
+| `return_documents` | bool | False | 是否返回原文 |
+| `api_key` | str | None | API Key |
 
-### 云端知识库（DashScopeCloudIndex / CloudRetriever）
+> **注意**：[DashScopeRerank](../../raw/application-api-reference/frameworks/llamaindex/dashscopererank.md) 的模型列表仅列出 `gte-rerank`，但 [通过LlamaIndex API构建RAG应用](../../raw/application-api-reference/frameworks/llamaindex.md) 的示例使用 `gte-rerank-v2`，`DashScopeCloudRetriever` 默认使用 `gte-rerank-hybrid`。参数表可能滞后，实际可用模型请以模型列表文档为准。
 
-提供端到端的云端知识库管理：上传 → 解析 → 切分 → 索引 → 检索，全部在百炼云端完成。
+### 5. 云端知识库与检索
+
+```bash
+pip install llama-index-readers-dashscope llama-index-indices-managed-dashscope
+```
 
 ```python
 from llama_index.indices.managed.dashscope import DashScopeCloudIndex
 
-# 创建知识库
-index = DashScopeCloudIndex.from_documents(documents, name="my_index")
+# A. 由本地文件构建云端知识库
+documents = DashScopeParse(category_id="cate_xxx").load_data(file_path=file_list)
+index = DashScopeCloudIndex.from_documents(documents, name="my_first_index")
+# index._insert(documents)                 # 追加文档
+# index.delete_ref_doc([documents.doc_id]) # 删除文档
 
-# 或读取已有知识库
-index = DashScopeCloudIndex("my_index")
+# B. 复用已存在的云端知识库（同名知识库需已创建）
+index = DashScopeCloudIndex("my_first_index")
 
-# 构建检索器
-retriever = index.as_retriever(
-    dense_similarity_top_k=100,
-    sparse_similarity_top_k=100,
-    enable_reranking=True
-)
-nodes = retriever.retrieve("查询问题")
+retriever = index.as_retriever()   # 返回 DashScopeCloudRetriever
+nodes = retriever.retrieve("你知道的阿里云百炼手机是什么吗？")
 ```
 
-CloudRetriever 关键参数：
+**DashScopeCloudRetriever 参数**
 
-| 参数 | 默认值 | 说明 |
-|------|--------|------|
-| `dense_similarity_top_k` | 100 | 向量检索召回数 |
-| `sparse_similarity_top_k` | 100 | 文本检索召回数 |
-| `enable_reranking` | True | 是否启用重排 |
-| `rerank_model_name` | `gte-rerank-hybrid` | 重排模型 |
-| `rerank_min_score` | 0.0 | 分数过滤阈值 |
-| `rerank_top_n` | 5 | 最终返回节点数 |
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `index_name` | str | None | 知识库名称 |
+| `dense_similarity_top_k` | int | 100 | 向量检索召回数 |
+| `sparse_similarity_top_k` | int | 100 | 文本检索召回数 |
+| `enable_reranking` | bool | True | 是否重排 |
+| `rerank_model_name` | str | `gte-rerank-hybrid` | 可选 `gte-rerank-hybrid` / `gte-rerank` |
+| `rerank_min_score` | float | 0.0 | 分数过滤阈值，仅 `enable_reranking=True` 时生效 |
+| `rerank_top_n` | int | 5 | 返回节点数 |
+| `workspace_id` / `api_key` | str | None | 可由环境变量提供 |
 
-必须配置环境变量 `DASHSCOPE_API_KEY` 和 `DASHSCOPE_WORKSPACE_ID`。
+单独使用检索器：`DashScopeCloudRetriever("your index name").retrieve("test query")`，详见 [DashScopeCloudRetriever](../../raw/application-api-reference/frameworks/llamaindex/dashscopecloudretriever.md)。
 
-### 端到端 RAG 示例
+### 6. 端到端 RAG 示例
 
-完整流程参见 [通过LlamaIndex API构建RAG应用](../../raw/application-api-reference/frameworks/llamaindex.md)，核心步骤：
+[通过LlamaIndex API构建RAG应用](../../raw/application-api-reference/frameworks/llamaindex.md) 提供可下载示例工程（`create_cloud_index.py` 建库 + `rag.py` 问答），核心查询引擎配置：
 
-1. 使用 `DashScopeParse` + `SimpleDirectoryReader` 读取并上传本地文件
-2. 通过 `DashScopeCloudIndex.from_documents()` 构建云端知识库
-3. 调用 `index.as_query_engine()` 构建检索引擎，配置 `similarity_top_k`、`SimilarityPostprocessor`、`DashScopeRerank` 等后处理器
-4. 执行 `query_engine.query()` 获取回答
+```python
+Settings.llm = DashScope(model_name="qwen-max")
+query_engine = DashScopeCloudIndex("my_first_index").as_query_engine(
+    similarity_top_k=5,
+    node_postprocessors=[
+        SimilarityPostprocessor(similarity_cutoff=0.4),
+        DashScopeRerank(top_n=1, model="gte-rerank-v2"),
+    ],
+    response_mode="tree_summarize",
+)
+```
 
-该方案使用云端默认智能切分与官方向量模型，不支持自定义切分方式或嵌入模型。如需本地灵活控制，应使用 `VectorStoreIndex` + `DashScopeEmbedding` + `DashScopeJsonNodeParser` 组合。
+配合提示词模板，在检索为空或无法回答时返回兜底文案。
 
----
+> **注意**：云端知识库方案使用**默认智能切分与官方向量模型**，不支持自定义切分方式或自定义嵌入模型。若需自定义，请改用本地知识库方案（`DashScopeParse` + `DashScopeJsonNodeParser` + `DashScopeEmbedding` + `VectorStoreIndex`）。
 
 ## Spring AI Alibaba 集成
 
-### 环境要求
+### 1. 调用百炼应用
 
-- JDK ≥17，Spring Boot 3.x
-- Maven 依赖：`com.alibaba.cloud.ai:spring-ai-alibaba-starter-dashscope`
+仅支持**智能体应用（Agent 1.0）**与**工作流应用**。
 
-### 调用百炼应用
-
-通过 `DashScopeAgent` 调用已创建的智能体应用（Agent 1.0）或工作流应用：
+```xml
+<dependency>
+    <groupId>com.alibaba.cloud.ai</groupId>
+    <artifactId>spring-ai-alibaba-starter-dashscope</artifactId>
+    <version>1.0.0.2</version>
+</dependency>
+```
 
 ```yaml
 spring:
@@ -174,64 +238,79 @@ spring:
       agent:
         app-id: ${APP_ID}
       api-key: ${DASHSCOPE_API_KEY}
+      # workspace-id: ${WORKSPACE_ID}   # 子业务空间应用才需要
 ```
 
 ```java
 DashScopeAgent agent = new DashScopeAgent(dashscopeAgentApi);
 ChatResponse response = agent.call(new Prompt(message,
-    DashScopeAgentOptions.builder().withAppId(appId).build()));
+        DashScopeAgentOptions.builder().withAppId(appId).build()));
+String content = response.getResult().getOutput().getText();
+// 元数据 output 中可取 docReferences（引用文档）与 thoughts（思考过程）
 ```
 
-支持非流式和流式调用，返回结果包含 `docReferences`（引用文档）和 `thoughts`（推理过程）。
+支持非流式与流式调用，完整示例见 [使用Spring AI Alibaba集成阿里云百炼大模型应用](../../raw/application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-llm-application.md)。
 
-### 检索百炼知识库
+### 2. 检索百炼知识库
 
-通过 `DashScopeDocumentRetriever` 检索云端知识库，结合 `DocumentRetrievalAdvisor` 实现 RAG 问答：
+两种调用入口，不可混用：
+
+| 方式 | 检索入口 | 知识库参数 | 适用场景 |
+| --- | --- | --- | --- |
+| SAA DashScope SDK | `/api/v1/indices/pipeline/{pipeline_id}/retrieve` | `DashScopeDocumentRetrieverOptions.indexName`，SDK 自行解析检索路径 | 接入 Advisor 问答流程 |
+| RAG API（HTTP 直调） | `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/retrieve` | 请求体传 `index_id` | 自行控制请求与结果处理 |
 
 ```java
-DashScopeDocumentRetrieverOptions options = DashScopeDocumentRetrieverOptions.builder()
-    .indexName("知识库名称")
-    .searchFilters(List.of(filterGroup))  // 可选，支持嵌套 OR/AND 条件
+Map<String, Object> orGroup = Map.of(
+    "_operator", "OR",
+    "_conditions", List.of(
+        Map.of("department", "Corporate"),
+        Map.of("department", Map.of("like", "%Research%")),
+        Map.of("document_type", Map.of("like", "%Policy%"))
+    )
+);
+DocumentRetriever retriever = new DashScopeDocumentRetriever(dashscopeApi,
+    DashScopeDocumentRetrieverOptions.builder()
+        .indexName(INDEX_NAME)
+        .searchFilters(List.of(orGroup))   // 不需要过滤时可省略
+        .build());
+
+ChatClient client = builder
+    .defaultAdvisors(new DocumentRetrievalAdvisor(retriever, new SystemPromptTemplate(template)))
+    // 默认模型 qwen-max，可改：
+    // .defaultOptions(DashScopeChatOptions.builder().withModel("qwen-plus").build())
     .build();
-DocumentRetriever retriever = new DashScopeDocumentRetriever(dashscopeApi, options);
 ```
 
-也支持通过 HTTP 直调 RAG API（路径 `/api/v1/indices/rag/index/retrieve`），两者检索入口不同但过滤语法一致。
+- 两种入口均支持 `_operator` 与嵌套 `_conditions` 表达同字段多 OR 条件。
+- **不要**把 RAG API 的完整检索 URL 配成 `DashScopeApi` 的 `baseUrl`：SDK 会自行拼接 Pipeline 路径。
+- HTTP 直调仍可继续使用 SAA 的 `ChatClient` 生成回答。
 
-> **注意**：SDK 检索路径为 `/api/v1/indices/pipeline/{pipeline_id}/retrieve`，不要将 RAG API 的完整 URL 配置为 `DashScopeApi` 的 `baseUrl`，二者不可互换。
-
----
-
-## 通用前提条件
-
-1. 开通百炼服务并获取 API Key
-2. 将 `DASHSCOPE_API_KEY` 配置到环境变量（避免硬编码）
-3. 如使用子业务空间，需额外配置 `DASHSCOPE_WORKSPACE_ID`
-4. Python 框架要求 3.9–3.12；Java 框架要求 JDK ≥17
-
----
+> **注意**：版本要求不一致——应用集成文档示例依赖 `1.0.0.2`，而 [通过Spring AI Alibaba检索阿里云百炼知识库](../../raw/application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-knowledge-base.md) 的嵌套 `SearchFilters` 示例在 `1.1.2.3` 验证。使用嵌套过滤条件时请升级到 1.1.2.3 及以上。
 
 ## 限制与注意事项
 
-- **云端知识库方案**不支持自定义文档切分策略和嵌入模型，如需灵活控制请使用本地索引方案。
-- DashScopeParse 智能解析仅覆盖 PDF/DOC/DOCX，其他格式原样存储不做结构化处理。
-- 单文件上传限制 100MB / 1000 页，批量上传上限 200 文件。
-- Spring AI Alibaba 应用调用仅支持 Agent 1.0 和工作流应用，不支持新版 Agent。
-- 各模块的 `api_key` 和 `workspace_id` 参数均可通过构造函数传入，但推荐统一使用环境变量管理。
+- **Python 版本**：LlamaIndex 的 DashScope 系列组件要求 `python>=3.9,<=3.12`。
+- **文件限制**：单文档 ≤ 100MB 或 ≤ 1000 页，单次上传最多 200 个文件；仅 PDF/DOC/DOCX 走智能解析。
+- **网络**：解析、上传、云端检索均需公网访问；解析为异步过程，受 `check_interval` / `max_timeout` 控制。
+- **云端知识库**：切分策略与嵌入模型固定，不可自定义；`DashScopeCloudIndex("name")` 要求同名知识库已存在于对应业务空间。
+- **业务空间**：使用 IDE 或开发插件时，需自行把 `DASHSCOPE_API_KEY`、`DASHSCOPE_WORKSPACE_ID` 注入运行环境，否则云端索引操作会失败。
+- **应用类型**：Spring AI Alibaba 的 `DashScopeAgent` 不支持 Agent 1.0 与工作流之外的应用形态。
+- **安全**：所有示例均建议通过环境变量注入 API Key，避免硬编码泄露。
 
 ## 来源文档
 
-- [通过LlamaIndex API构建RAG应用](../../raw/application-api-reference/frameworks/llamaindex.md) · [官网](https://help.aliyun.com/zh/model-studio/llamaindex)
 - [使用百炼大模型](../../raw/application-api-reference/frameworks/llamaindex/dashscopellm-in-llamaindex.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopellm-in-llamaindex)
-- [使用 Embedding 模型](../../raw/application-api-reference/frameworks/llamaindex/dashscopeembedding-in-llamaindex.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopeembedding-in-llamaindex)
-- [DashScopeRerank](../../raw/application-api-reference/frameworks/llamaindex/dashscopererank.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopererank)
-- [DashScopeParse](../../raw/application-api-reference/frameworks/llamaindex/dashscopeparse.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopeparse)
-- [DashScopeJsonNodeParser](../../raw/application-api-reference/frameworks/llamaindex/dashscopejsonnodeparser.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopejsonnodeparser)
-- [通过 DashScopeCloudIndex（DashScopeCloudRetriever）构建阿里云百炼云端知识库并使用云端知识索引服务](../../raw/application-api-reference/frameworks/llamaindex/dashscopecloudindex-and-dashscopecloudretriever.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopecloudindex-and-dashscopecloudretriever)
-- [DashScopeCloudRetriever](../../raw/application-api-reference/frameworks/llamaindex/dashscopecloudretriever.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopecloudretriever)
-- [使用Spring AI Alibaba集成阿里云百炼大模型应用](../../raw/application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-llm-application.md) · [官网](https://help.aliyun.com/zh/model-studio/spring-ai-alibaba-integrate-llm-application)
-- [Spring AI Alibaba](../../raw/application-api-reference/frameworks/spring-ai-alibaba.md) · [官网](https://help.aliyun.com/zh/model-studio/spring-ai-alibaba)
-- [通过Spring AI Alibaba检索阿里云百炼知识库](../../raw/application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-knowledge-base.md) · [官网](https://help.aliyun.com/zh/model-studio/spring-ai-alibaba-integrate-knowledge-base)
+- [通过LlamaIndex API构建RAG应用](../../raw/application-api-reference/frameworks/llamaindex.md) · [官网](https://help.aliyun.com/zh/model-studio/llamaindex)
 - [框架集成](../../raw/application-api-reference/frameworks.md) · [官网](https://help.aliyun.com/zh/model-studio/frameworks)
+- [使用 Embedding 模型](../../raw/application-api-reference/frameworks/llamaindex/dashscopeembedding-in-llamaindex.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopeembedding-in-llamaindex)
+- [DashScopeParse](../../raw/application-api-reference/frameworks/llamaindex/dashscopeparse.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopeparse)
+- [DashScopeRerank](../../raw/application-api-reference/frameworks/llamaindex/dashscopererank.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopererank)
+- [DashScopeJsonNodeParser](../../raw/application-api-reference/frameworks/llamaindex/dashscopejsonnodeparser.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopejsonnodeparser)
+- [DashScopeCloudRetriever](../../raw/application-api-reference/frameworks/llamaindex/dashscopecloudretriever.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopecloudretriever)
+- [通过 DashScopeCloudIndex（DashScopeCloudRetriever）构建阿里云百炼云端知识库并使用云端知识索引服务](../../raw/application-api-reference/frameworks/llamaindex/dashscopecloudindex-and-dashscopecloudretriever.md) · [官网](https://help.aliyun.com/zh/model-studio/dashscopecloudindex-and-dashscopecloudretriever)
+- [Spring AI Alibaba](../../raw/application-api-reference/frameworks/spring-ai-alibaba.md) · [官网](https://help.aliyun.com/zh/model-studio/spring-ai-alibaba)
+- [使用Spring AI Alibaba集成阿里云百炼大模型应用](../../raw/application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-llm-application.md) · [官网](https://help.aliyun.com/zh/model-studio/spring-ai-alibaba-integrate-llm-application)
+- [通过Spring AI Alibaba检索阿里云百炼知识库](../../raw/application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-knowledge-base.md) · [官网](https://help.aliyun.com/zh/model-studio/spring-ai-alibaba-integrate-knowledge-base)
 
 

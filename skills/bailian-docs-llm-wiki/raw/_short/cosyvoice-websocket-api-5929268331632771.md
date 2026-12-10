@@ -12,7 +12,9 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-api
 
 ## 接口地址
 
-WebSocket 接口使用 `wss://` 协议，地址如下：
+> **说明**
+>
+> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[实时语音合成](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#4a43cc1bb7kxg)。
 
 <a id="sec-tabs"></a>
 
@@ -22,9 +24,7 @@ WebSocket 接口使用 `wss://` 协议，地址如下：
 
 #### 华北2（北京）
 
-`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
+WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference`
 
 <a id="新加坡"></a>
 
@@ -32,9 +32,7 @@ WebSocket 接口使用 `wss://` 协议，地址如下：
 
 #### 新加坡
 
-`wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inference`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
+WebSocket`wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inference`
 
 <a id="可用的-sdk"></a>
 
@@ -65,7 +63,7 @@ WebSocket 接口使用 `wss://` 协议，地址如下：
 | --- | --- | --- | --- |
 | **Authorization** | `string` | 是 | 鉴权令牌，格式为 `Bearer <your_api_key>`，将 `<your_api_key>` 替换为实际的 API Key。 |
 | **user-agent** | `string` | 否 | 客户端标识，便于服务端追踪来源。 |
-| **X-DashScope-WorkSpace** | `string` | 否 | 阿里云百炼[业务空间ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。 |
+| **X-DashScope-WorkSpace** | `string` | 否 | 阿里云百炼[业务空间ID](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。 |
 | **X-DashScope-DataInspection** | `string` | 否 | 是否启用数据合规检测功能。默认不传或设为`enable`。如非必要，请勿启用该参数。 |
 
 > **重要**

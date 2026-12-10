@@ -21,7 +21,7 @@ Knowledge API（原RAG API）的服务地址、协议约定、请求格式、接
 百炼知识库提供两套 API，调用方式和鉴权凭证不同：
 
 -   **Knowledge API（原RAG API，本文）**：DashScope 网关的 HTTP REST 接口，使用 API Key 鉴权（`Authorization: Bearer <API-Key>`）。全部接口见[接口清单](#h-ragapi-overview-list)。
--   **阿里云 OpenAPI（bailian 2023-12-29）**：如 `CreateIndex`、`ListIndices`、`SubmitIndexJob`，通过阿里云 SDK 或签名机制调用，使用 AccessKey 鉴权。使用 SDK 接入现有业务系统时，参见[知识库API指南](../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md)和[OpenAPI 知识库目录](../../_short/api-bailian-2023-12-29-dir-knowledge-base-f6f202ad9694348f.md)。
+-   **阿里云 OpenAPI（bailian 2023-12-29）**：如 `CreateIndex`、`ListIndices`、`SubmitIndexJob`，通过阿里云 SDK 或签名机制调用，使用 AccessKey 鉴权。使用 SDK 接入现有业务系统时，参见[知识库API指南](../../application-user-guide/knowledge-base/rag-knowledge-base-api-guide.md)和[OpenAPI 知识库目录](../../_short/api-bailian-2023-12-29-dir-knowledge-base-f6f202ad9694348f.md)。
 
 <a id="服务地址"></a>
 

@@ -1,111 +1,113 @@
 # agent development light application billing document
 
-全妙轻应用系列是百炼平台 Agent 开发下的一组场景化 AI 能力，涵盖电商文案、影视创作与视频处理、企业信息挖掘、内容安全审核、作文批改等 10 个应用。各应用的计费模型并不统一：多数按所选大模型的输入/输出 token 后付费，视频类应用叠加"多模态信息处理 + 可选增强项 + 并发配额"的组合计费，车机热点问答则按调用次数计费。本文汇总各应用的计费口径、单价、开通方式与限制，便于开发者在接入前做成本估算。完整清单见 [计费说明（全妙轻应用）](../../raw/_short/light-application-billing-document-31b5564250189863.md)。
+全妙轻应用（QuanMiaoLightApp）系列 AI Agent 在百炼应用广场中以场景化能力形式提供，全部采用**后付费（按量付费）**模式：开通服务本身不收费，仅在实际调用 API 时按用量结算。不同 Agent 的计量口径分为三类——按模型输入/输出 Token 计费、按视频时长+Token+并发的组合计费、按调用次数计费。本页汇总各 Agent 的计费项、单价、并发与输入限制，便于开发者做成本估算与容量规划。
 
 ## 计费模式总览
 
-| 应用 | 计费维度 | 免费体验 |
+完整子文档清单见 [计费说明（全妙轻应用）](../../raw/_short/light-application-billing-document-31b5564250189863.md)。
+
+| Agent | 计费方式 | 计量单位 |
 | --- | --- | --- |
-| 电商零售推广文案写作 | 模型输入/输出 token | "效果调试"页面免费 |
-| 电商文案智能可控生成 | 模型输入/输出 token | — |
-| 影视互娱剧本创作 | 模型输入/输出 token（全妙-Max） | — |
-| 泛企业 VOC 挖掘 | 模型输入/输出 token | "效果调试"页面免费 |
-| 泛企业线索挖掘 | 模型输入/输出 token | "效果调试"页面免费 |
-| 网络内容安全审核 | 模型输入/输出 token | "效果调试"页面免费 |
-| 作文批改 | 模型输入/输出 token（含 OCR） | — |
-| 影视传媒视频理解 | token + 视频时长 + 角色识别 + 并发 | 实时 1 / 异步 2 免费并发 |
-| 视频智能拆条 | token + 视频时长 + 分镜增强 + 并发 | 实时 1 / 异步 2 免费并发 |
-| 车机网络热点信息互动问答 | 按版本数 / 调用次数 | — |
+| 电商零售推广文案写作 | 模型 Token 后付费 | 千 tokens（输入/输出分别计价） |
+| 电商文案智能可控生成 | 模型 Token 后付费 | 千 tokens |
+| 影视互娱剧本创作 | 模型 Token 后付费 | 千 tokens |
+| 泛企业 VOC 挖掘 | 模型 Token 后付费 | 千 tokens |
+| 泛企业线索挖掘 | 模型 Token 后付费 | 千 tokens |
+| 网络内容安全审核 | 模型 Token 后付费 | 千 tokens |
+| 作文批改 | 模型 Token 后付费 | 千 tokens |
+| 影视传媒视频理解 | 组合计费（推理 + 多模态处理 + 可选角色识别 + 可选扩并发） | 千 tokens / 视频小时 / 并发·小时 |
+| 视频智能拆条 | 组合计费（推理 + 多模态处理 + 可选分镜增强 + 可选扩并发） | 千 tokens / 视频小时 / 并发·小时 |
+| 车机网络热点信息互动问答 | 开通型后付费，按次/按版本 | 次、版本 |
 
-所有应用均为**后付费（按量付费）**，开通服务本身不产生费用。
+## 按 Token 计费的文本类 Agent
 
-## 一、Token 计费类应用
+### 通用模型单价
 
-### 通用千问系列单价
-
-以下单价在多个应用中一致（单位：元/千 tokens）：
+以下单价在多个 Agent 文档中一致（单位：元/千 tokens）：
 
 | 模型 | 输入 | 输出 |
 | --- | --- | --- |
 | 千问-Plus / 千问-Plus-Latest | 0.0008 | 0.002 |
-| 千问-Q-Plus-Latest | 0.0016 | 0.004 |
-| DeepSeek-R1 | 0.002 | 0.008 |
 | 千问-Max / 千问-Max-Latest | 0.0024 | 0.0096 |
+| 千问-Q-Plus-Latest | 0.0016 | 0.004 |
 | Qwen-Long | 0.0005 | 0.002 |
+| DeepSeek-R1 | 0.002 | 0.008 |
 
-各应用支持的模型集合不同：
+### 各 Agent 可选模型范围
 
-- **电商零售推广文案写作**：千问 Max/Plus 及其 Latest、Q-Plus-Latest、DeepSeek-R1。详见 [电商零售推广文案写作计费](../../raw/_short/e-commerce-retail-promotion-copywriting-billing-8ff9aa55a11f6e76.md)。
-- **电商文案智能可控生成**：在上述基础上额外提供 `全妙可控式LLM标准版`（0.0008 / 0.002）与 `全妙可控式LLM高级版`（0.003 / 0.009）。
-- **泛企业 VOC 挖掘 / 泛企业线索挖掘 / 网络内容安全审核**：千问 Plus/Max 系列 + Qwen-Long，三者单价表完全相同。参见 [泛企业VOC挖掘计费](../../raw/_short/pan-enterprise-voc-mining-billing-fcd459d917f08674.md)。
-
-> **注意**：[电商零售推广文案写作计费](../../raw/_short/e-commerce-retail-promotion-copywriting-billing-8ff9aa55a11f6e76.md) 中模型名写作"千问Q-Plus-Latest"，而 [电商文案智能可控生成计费](../../raw/_short/e-commerce-copy-intelligent-controllable-generat-329dcd9c915f098b.md) 写作"千问-Q-Plus-Latest"，单价一致，应为同一模型的不同写法。传参时以对应接口文档中的枚举值为准。
-
-### 专用模型单价
-
-**影视互娱剧本创作**仅支持一个模型：
-
-| 模型 | 输入 | 输出 |
-| --- | --- | --- |
-| 全妙-Max | 0.06 | 0.06 |
-
-该单价显著高于千问-Max（约 25 倍），属于场景化封装模型定价，不要按通用千问价格估算成本。详见 [影视互娱剧本创作计费](../../raw/_short/film-and-television-mutual-entertainment-script--5bfc5feef84fa44c.md)。
-
-**作文批改**采用批改模型 + OCR 模型组合，输入输出同价：
-
-| 模型 | 输入 = 输出 |
+| Agent | 可选模型 |
 | --- | --- |
-| 作文批改模型1 | 0.015 |
-| 作文批改轻量模型 | 0.0015 |
-| 自定义批改模型 | 0.0015 |
-| 通义千问-OCR模型 | 0.01 |
-| 通义千问-OCR轻量模型 | 0.0006 |
+| [电商零售推广文案写作计费](../../raw/_short/e-commerce-retail-promotion-copywriting-billing-8ff9aa55a11f6e76.md) | 千问-Max(-Latest)、千问-Plus(-Latest)、千问Q-Plus-Latest、DeepSeek-R1 |
+| [电商文案智能可控生成计费](../../raw/_short/e-commerce-copy-intelligent-controllable-generat-329dcd9c915f098b.md) | 上述模型 + 全妙可控式 LLM 标准版（0.0008 / 0.002）、高级版（0.003 / 0.009） |
+| 泛企业 VOC 挖掘 / 线索挖掘 / 网络内容安全审核 | 千问-Plus(-Latest)、千问-Max(-Latest)、Qwen-Long |
+| [影视互娱剧本创作计费](../../raw/_short/film-and-television-mutual-entertainment-script--5bfc5feef84fa44c.md) | 全妙-Max：输入 0.06、输出 0.06 |
+| [作文批改计费](../../raw/_short/composition-correction-billing-c5a236387b305558.md) | 作文批改模型1（0.015 / 0.015）、作文批改轻量模型（0.0015 / 0.0015）、自定义批改模型（0.0015 / 0.0015）、通义千问-OCR（0.01 / 0.01）、通义千问-OCR 轻量（0.0006 / 0.0006） |
 
-图片输入场景需同时计入 OCR 与批改两部分 token。详见 [作文批改计费](../../raw/_short/composition-correction-billing-c5a236387b305558.md)。
+> **注意**：多篇文档的计费说明写作"根据您实际选取的大模型的**输出、输出** token 总数做计量"，与计费详情表中同时给出输入价、输出价矛盾，应理解为**输入 + 输出**分别按对应单价计费。作文批改文档的表述（输入与输出 Tokens 总量）可作为准确参照。
 
-## 二、视频类应用（组合计费）
+> **注意**：DeepSeek-R1 在文案类 Agent 中为 0.002 / 0.008，而在 [视频智能拆条计费](../../raw/_short/video-smart-strip-billing-cf0314c642b3f3c9.md) 中为 0.004 / 0.016，同名模型跨 Agent 单价不一致，估算成本时须以对应 Agent 文档为准。另"千问Q-Plus-Latest"与"千问-Q-Plus-Latest"为同一模型的两种写法。
 
-[影视传媒视频理解计费](../../raw/_short/film-and-television-media-video-understanding-bi-3c33978b6baa2e4f.md) 与 [视频智能拆条计费](../../raw/_short/video-smart-strip-billing-cf0314c642b3f3c9.md) 采用相同的结构：**大模型推理（必选）+ 多模态信息处理（必选）+ 可选增强项 + 可选并发扩容**。官方推荐优先使用异步（离线）模式。
+### 免费体验与扩容
 
-### 运行模式与限制
+- 电商零售推广文案写作、泛企业 VOC 挖掘、泛企业线索挖掘、网络内容安全审核在控制台"效果调试"页面可免费体验效果，不产生 API 费用。
+- 上述 Agent 支持基模扩容升级，需通过官方渠道或钉钉群（群号 116015001424）申请。
 
-| 项 | 实时模式（在线） | 异步模式（离线） |
+## 视频类 Agent：影视传媒视频理解 / 视频智能拆条
+
+两者共用同一套模式设计（实时 / 异步）与并发规格，推荐优先使用**异步模式**离线调用。详见 [影视传媒视频理解计费](../../raw/_short/film-and-television-media-video-understanding-bi-3c33978b6baa2e4f.md)。
+
+### 计费项构成
+
+| 计费项 | 是否必选 | 单价 | 适用 Agent |
+| --- | --- | --- | --- |
+| 大模型推理 | 必选 | 按所选模型 Token 单价 | 两者 |
+| 多模态信息处理 | 必选 | 2.8 元/小时，按**实际成功处理**的视频总时长计费 | 两者 |
+| 角色识别 | 可选 | 0.03 元/分钟视频 | 视频理解 |
+| 分镜增强（VL + OCR） | 可选 | 全妙VL：0.0016 / 0.004；OCR：0.0003 / 0.0005（元/千 Token） | 视频智能拆条 |
+| 增加并发配额 | 可选（仅异步） | 1 元/小时 × 并发数 | 两者 |
+
+多模态信息处理包含视频格式转化、连接、分镜、抽帧、ASR 识别（拆条文档明确列出）。
+
+### 推理模型单价（元/千 Token）
+
+| 模型 | 输入 | 输出 | 视频理解 | 智能拆条 |
+| --- | --- | --- | --- | --- |
+| Qwen-VL-Post | 0.0015 | 0.0045 | ✔ | — |
+| 全妙VL-turbo | 0.0008 | 0.002 | ✔ | — |
+| 全妙VL-plus | 0.0016 | 0.004 | ✔ | — |
+| 全妙VL-max（思考/非思考） | 0.004 | 0.01 | ✔ | — |
+| 全妙LLM-turbo | 0.0008 | 0.002 | ✔ | ✔ |
+| 全妙LLM-plus | 0.0024 | 0.0096 | ✔ | ✔ |
+| 全妙LLM-max（思考/非思考） | 0.0048 | 0.0192 | ✔ | ✔ |
+| deepseek r1 | 0.004 | 0.016 | — | ✔ |
+
+### 并发与输入限制
+
+| 维度 | 实时模式（在线） | 异步模式（离线） |
 | --- | --- | --- |
-| 免费并发（每主账号） | 1，不支持扩容 | 2，可扩至 30 |
-| 单视频时长上限 | 30 分钟 | 1 小时 |
-| 单视频大小上限 | < 200 MB | < 450 MB |
-| 分辨率上限 | 1080P | 1080P |
+| 免费并发（每阿里云主账号） | 1 个，不支持扩容 | 2 个，可扩至最多 30 并发 |
+| 单视频时长 | ≤ 30 分钟 | ≤ 1 小时 |
+| 单视频大小 | < 200 MB | < 450 MB |
+| 分辨率 | ≤ 1080P | ≤ 1080P |
 | 队列容量 | — | ≤ 10 万个视频文件 |
 
-### 公共计费项
+并发使用与计费规则：
 
-- **多模态信息处理（必选）**：2.8 元/小时，按实际成功处理的视频总时长计费。视频智能拆条中该项包含格式转化、连接、分镜、抽帧、ASR 识别。
-- **增加并发配额（可选，仅异步）**：1 元/小时 × 并发数。任务优先占用免费并发，免费并发占满后才使用付费并发；计时从**提交任务时刻**起算至任务执行结束。例：10 并发处理共 30 小时视频 = 1 × 30 × 10 = 300 元。
-- 并发查看与扩缩容通过 `GetVideoAnalysisConfig` / `UpdateVideoAnalysisConfig`（视频理解）与 `GetVideoDetectShotConfig` / `UpdateVideoDetectShotConfig`（智能拆条）接口完成。
+- 任务优先占用免费并发，免费并发全部占满后才使用付费并发，按该任务**实际处理时长**计费。
+- 付费并发时长口径为**从提交任务时刻起算至任务执行结束**（含排队时间），例：10 并发处理共 30 小时视频 = 1 × 30 × 10 = 300 元。
+- 扩缩并发接口：
+  - 视频理解：`GetVideoAnalysisConfig` / `UpdateVideoAnalysisConfig`
+  - 智能拆条：`GetVideoDetectShotConfig` / `UpdateVideoDetectShotConfig`
 
-### 大模型推理单价差异
+> **注意**：千问系列模型的新人免费额度**不适用于**影视传媒视频理解与视频智能拆条功能，视频类调用一律按量计费。
 
-视频理解支持 VL 与 LLM 两条线（元/千 Token）：
+### 节省计划（仅影视传媒视频理解）
 
-| 模型 | 输入 | 输出 |
-| --- | --- | --- |
-| Qwen-VL-Post | 0.0015 | 0.0045 |
-| 全妙VL-turbo | 0.0008 | 0.002 |
-| 全妙VL-plus | 0.0016 | 0.004 |
-| 全妙VL-max（思考/非思考） | 0.004 | 0.01 |
-| 全妙LLM-turbo | 0.0008 | 0.002 |
-| 全妙LLM-plus | 0.0024 | 0.0096 |
-| 全妙LLM-max（思考/非思考） | 0.0048 | 0.0192 |
+承诺一定期限内消费一定金额，可抵扣视频理解 API 的按量付费项（多模态信息处理、角色识别、扩并发），**大模型推理不打折**。相比按量付费可降低 5%~50% 费用。
 
-视频智能拆条的大模型推理仅提供全妙 LLM-turbo/plus/max 与 deepseek r1（0.004 / 0.016）；其可选的**分镜增强**使用全妙VL（0.0016 / 0.004）与 ocr（0.0003 / 0.0005），用于提升拆条准确率，可按视频特点自由开关。视频理解的可选增强项则是**角色识别**：0.03 元/分钟视频。
-
-> **注意**：DeepSeek-R1 在文本类应用中为 0.002 / 0.008，在视频智能拆条中为 0.004 / 0.016，同名模型单价不一致，跨应用估算成本时不能直接复用。
-
-> **注意**：千问系列模型的新人免费额度**不适用于**影视传媒视频理解与视频智能拆条，这两个应用需单独开通并全额按量计费。
-
-### 节省计划（仅视频理解）
-
-视频理解提供预付费节省计划，可抵扣多模态信息处理、角色识别、扩并发三项，**大模型推理不打折**。全预付、1 年期、下单立即生效，期满未用完不返还，支持退订。折扣系数如下（数值越小越便宜）：
+- 付款类型：全预付，一次性付清；购买时长 1 年，期满未使用额度不返还；下单后立即生效；支持退订。
+- 承诺消费金额档位：10000 / 20000 / 50000 / 100000 / 200000 元。
+- 折扣系数（越小越优惠）：
 
 | 承诺消费金额（元） | 多模态信息处理 | 角色识别 | 扩并发 |
 | --- | --- | --- | --- |
@@ -115,68 +117,66 @@
 | 100000 | 0.5 | 0.7 | 0.7 |
 | 200000 | 0.4 | 0.6 | 0.65 |
 
-> **注意**：[视频智能拆条计费](../../raw/_short/video-smart-strip-billing-cf0314c642b3f3c9.md) 的常见问题中出现"购买视频智能拆条 API 节省计划后能退订吗"，但正文并未给出该应用的节省计划购买入口与折扣表；目前仅视频理解文档提供了完整的节省计划说明。有采购需求请先与商务确认适用范围。
+> **注意**：视频智能拆条文档的常见问题中出现"购买视频智能拆条 API 节省计划后能退订吗"，但正文未定义拆条独立的节省计划商品；节省计划条款目前仅在视频理解文档中给出，拆条能否复用需向官方确认。
 
-## 三、按次计费：车机网络热点信息互动问答
+## 按次计费：车机网络热点信息互动问答
 
-该应用不按 token 计费，而是按功能项计次，详见 [车机网络热点信息互动问答计费文档](../../raw/_short/car-machine-network-hot-information-interactive--d65310fb8abb74e5.md)：
+参见 [车机网络热点信息互动问答计费文档](../../raw/_short/car-machine-network-hot-information-interactive--d65310fb8abb74e5.md)。
 
-| 计费项 | 单价 | 计量规则 |
-| --- | --- | --- |
-| 获取播报单及聚合摘要风格化 | 1 元/次（按版本） | 每天 7:00 / 13:00 / 19:00 产出 3 版带图播报单；同一版本重复调用只收 1 元；修改频道、热点条数或风格导致版本变化则重新计费 |
-| 个性化内容推荐 | 0.009 元/次 | 每推荐一次计一次 |
-| 新闻问答互动 | 0.018 元/次 | 每次提问计一次，支持基于播报单问答、联网搜索问答、答案配图 |
+| 计费项 | 单价 | 计量规则 | 主要接口 |
+| --- | --- | --- | --- |
+| 获取播报单及聚合摘要写作风格化 | 1 元/次（按版本） | 每天 7:00、13:00、19:00 各产出 1 版带图播报单；**同一版本多次调用只收 1 元**；修改频道、热点条数或风格导致版本变化则重新计 1 元 | `HotNewsRecommend`、`GetHotTopicBroadcast`、`RunHotTopicSummary` |
+| 个性化内容推荐 | 0.009 元/次 | 每推荐一次计费 | 暂无公开接口，需通过钉钉群（101930016606）离线测试 |
+| 新闻问答互动 | 0.018 元/次 | 按用户提问次数计费，支持播报单内问答、联网搜索问答、答案配图 | `RunHotTopicChat` |
 
-关键实现要点：
+开通依赖：
 
-- 播报单相关接口为 `HotNewsRecommend`、`GetHotTopicBroadcast`、`RunHotTopicSummary`；问答为 `RunHotTopicChat`。
-- 只用第一步（播报单）时，开通【新闻榜单订阅】即可；需要个性化推荐与问答能力时，须**同时**开通【全妙智能检索生成应用后付费 API】。
-- 也可通过 MCP Server（全妙网络热点信息播报 MCP Server）方式接入。
-- 个性化推荐暂无公开测试接口，需加钉钉群 101930016606 以离线形式支持测试。
+- 仅使用"获取播报单"能力：开通【新闻榜单订阅】（`commodityCode=sfm_newshotlist_public_cn`）。
+- 需要个性化推荐 + 新闻互动问答：额外开通【全妙智能检索生成应用后付费 API】（`commodityCode=sfm_quanmiaoAPI_public_cn`）。
+- 也可通过 MCP Server（全妙网络热点信息播报 MCP Server）方式接入该 Agent。
 
-由于播报单按"版本"而非"请求"计费，客户端应对当日版本做缓存，避免无意义的重复拉取；但只要调整了频道/条数/风格参数就会生成新版本并重新计费，需在参数设计上留意。
+## 开通与账单查询
 
-## 四、开通与账单
-
-| 应用 | 开通要求 |
+| 用途 | 入口 / commodityCode |
 | --- | --- |
-| 影视传媒视频理解 | 需开通 `sfm_videoanalysis_public_cn` |
-| 视频智能拆条 | 需先免费开通影视传媒视频理解（同上商品码） |
-| 作文批改 | 需开通 `sfm_quanmiaoAPI_public_cn` |
-| 车机热点问答 | 播报单：`sfm_newshotlist_public_cn`；推荐/问答：`sfm_quanmiaoAPI_public_cn` |
-| 其余 token 计费类应用 | 直接在控制台应用广场体验并调用 API |
+| 视频理解开通（视频智能拆条前置依赖，免费开通） | `sfm_videoanalysis_public_cn` |
+| 视频理解节省计划购买 | `sfm_videoanalysis_spn_cn` |
+| 作文批改开通 | `sfm_quanmiaoAPI_public_cn` |
+| 新闻榜单订阅 | `sfm_newshotlist_public_cn` |
+| 账单查询 | 阿里云费用中心 → 账单详情（expense-detail） |
 
-账单统一在阿里云费用中心「账单详情」页查询（`usercenter2.aliyun.com/finance/expense-report/expense-detail`）。对单价有疑问时可对照百炼「计费项」公示价格。
+文本类 Agent 可在百炼控制台应用广场对应页面（`#/app/app-market/quanmiao/...`）先做效果调试，再走 API 集成；各 Agent 的 API 定义位于 `QuanMiaoLightApp 2024-08-01` 命名空间下（如 `RunStyleWriting`、`RunEssayCorrection`、`RunVideoDetectShot`、`RunHotTopicChat`）。
 
-## 五、失败任务的计费规则
+## 失败任务计费规则
 
-所有应用遵循同一规则：以最后一个事件消息的 `event` 判断——
+所有 Agent 采用一致口径：
 
-- `event = task-failed`：**整单不计费**；
-- 其他情况：**已成功部分计费，失败部分不计费**，客户端页面立即中断并展示状态。
+- 以流式返回的**最后一个事件消息的 `event`** 为判定依据。
+- `event = task-failed`：该任务**不计费**。
+- 其他情况：**已成功执行的部分计费，失败部分不计费**；客户端页面会立即中断并展示状态。
 
-因此流式调用方务必消费到最后一个事件再判定成败，不要在中途断连后自行推断计费结果。视频类的"多模态信息处理"与"角色识别"均按**实际成功处理的视频总时长**计费，与该规则一致。
+开发建议：在流式消费逻辑中保留最后一个事件的 `event` 字段，用于对账与重试决策；视频类任务的多模态处理费按"实际成功处理的视频总时长"结算，失败视频不计入时长。
 
-## 六、其他注意事项
+## 其他限制与注意事项
 
-- **扩容**：token 计费类应用支持基模扩容升级，需联系官方或加钉钉群 116015001424 咨询；视频类应用的并发扩容则可自助通过配置接口完成（上限 30 并发）。
-- **字幕编码**：上传 SRT（SubRip）格式的 ASR 数据若解析报错，先将文件转为标准 UTF-8 编码。
-- **免费体验边界**："效果调试"页面免费仅限控制台调试，API 调用一律计费。
-
-> **注意**：多篇原始文档的计费说明表述为"根据您实际选取的大模型的**输出、输出** token 总数做计量"，与计费详情表中区分输入/输出单价的事实矛盾，应为"输入、输出"的笔误。实际按输入与输出分别计价。
+- 视频类任务的并发扩容仅异步模式支持，实时模式固定 1 并发且不可扩，高吞吐场景必须走异步。
+- 上传 SRT（SubRip 字幕）格式的 ASR 数据若解析报错，需将文件转为标准 UTF-8 编码。
+- 节省计划为 1 年期全预付，期满未消费额度不返还，购买前应按年度视频处理时长与并发规模测算。
+- 影视互娱剧本创作的"全妙-Max"（0.06 / 0.06）与视频类"全妙LLM-max"（0.0048 / 0.0192）是不同计费模型，勿混用单价估算。
+- 作文批改文档未单列账单地址章节，账单查询统一走阿里云费用中心；其开通商品与车机问答的检索生成 API 共用 `sfm_quanmiaoAPI_public_cn`，开通一次即覆盖对应商品下的能力。
 
 ## 来源文档
 
 - [计费说明（全妙轻应用）](../../raw/_short/light-application-billing-document-31b5564250189863.md) · [官网](https://help.aliyun.com/zh/model-studio/light-application-billing-document)
 - [电商零售推广文案写作计费](../../raw/_short/e-commerce-retail-promotion-copywriting-billing-8ff9aa55a11f6e76.md) · [官网](https://help.aliyun.com/zh/model-studio/e-commerce-retail-promotion-copywriting-billing)
-- [影视互娱剧本创作计费](../../raw/_short/film-and-television-mutual-entertainment-script--5bfc5feef84fa44c.md) · [官网](https://help.aliyun.com/zh/model-studio/film-and-television-mutual-entertainment-script-creation-billing)
 - [电商文案智能可控生成计费](../../raw/_short/e-commerce-copy-intelligent-controllable-generat-329dcd9c915f098b.md) · [官网](https://help.aliyun.com/zh/model-studio/e-commerce-copy-intelligent-controllable-generation-billing)
 - [影视传媒视频理解计费](../../raw/_short/film-and-television-media-video-understanding-bi-3c33978b6baa2e4f.md) · [官网](https://help.aliyun.com/zh/model-studio/film-and-television-media-video-understanding-billing)
-- [泛企业VOC挖掘计费](../../raw/_short/pan-enterprise-voc-mining-billing-fcd459d917f08674.md) · [官网](https://help.aliyun.com/zh/model-studio/pan-enterprise-voc-mining-billing)
+- [影视互娱剧本创作计费](../../raw/_short/film-and-television-mutual-entertainment-script--5bfc5feef84fa44c.md) · [官网](https://help.aliyun.com/zh/model-studio/film-and-television-mutual-entertainment-script-creation-billing)
 - [车机网络热点信息互动问答计费文档](../../raw/_short/car-machine-network-hot-information-interactive--d65310fb8abb74e5.md) · [官网](https://help.aliyun.com/zh/model-studio/car-machine-network-hot-information-interactive-question-and-answer-billing)
+- [泛企业VOC挖掘计费](../../raw/_short/pan-enterprise-voc-mining-billing-fcd459d917f08674.md) · [官网](https://help.aliyun.com/zh/model-studio/pan-enterprise-voc-mining-billing)
 - [泛企业线索挖掘计费](../../raw/_short/pan-enterprise-lead-mining-billing-7de971f728f3c3f6.md) · [官网](https://help.aliyun.com/zh/model-studio/pan-enterprise-lead-mining-billing)
-- [网络内容安全审核计费](../../raw/_short/network-content-security-audit-billing-834d9648e25221c2.md) · [官网](https://help.aliyun.com/zh/model-studio/network-content-security-audit-billing)
 - [作文批改计费](../../raw/_short/composition-correction-billing-c5a236387b305558.md) · [官网](https://help.aliyun.com/zh/model-studio/composition-correction-billing)
+- [网络内容安全审核计费](../../raw/_short/network-content-security-audit-billing-834d9648e25221c2.md) · [官网](https://help.aliyun.com/zh/model-studio/network-content-security-audit-billing)
 - [视频智能拆条计费](../../raw/_short/video-smart-strip-billing-cf0314c642b3f3c9.md) · [官网](https://help.aliyun.com/zh/model-studio/video-smart-strip-billing)
 
 

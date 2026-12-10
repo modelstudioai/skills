@@ -92,25 +92,22 @@ source_url: https://help.aliyun.com/zh/model-studio/model-routing
 
 <a id="sec-tabs"></a>
 
-<a id="model-router-20260908"></a>
+<a id="model-router-20261210"></a>
 
-<a id="model-router-20260908-h4"></a>
+<a id="model-router-20261210-h4"></a>
 
-#### model-router-20260908
+#### model-router-20261210
 
 | 备选模型 | 输入 | 缓存输入 | 输出 |
 | --- | --- | --- | --- |
+| **`qwen4-max`** | 10元 | 0.5元 | 30元 |
 | **`qwen3.8-flash`** | 0.8元 | 0.1元 | 2.7元 |
-| **`kimi-k3`** | 20元 | 2元 | 100元 |
-| **`qwen3.7-plus`** | 0-256K：2元<br><br>256k-1M：6元 | 0-256K：0.4元<br><br>256k-1M：1.2元 | 0-256K：8元<br><br>256k-1M：24元 |
-| **`deepseek-v4-flash-0731`（忙时）** | 3元 | 0.3元 | 9元 |
-| **`deepseek-v4-flash-0731`（闲时）** | 1.5元 | 0.15元 | 4.5元 |
-| **`qwen3.7-max`** | 12元 | 2.4元 | 36元 |
-| **`glm-5.2`** | 8元 | 2元 | 28元 |
+| **`kimi-k3.1-pro`** | 13元 | 1.3元 | 68元 |
 | **`deepseek-v4-pro-0813`（忙时）** | 9元 | 0.9元 | 27元 |
 | **`deepseek-v4-pro-0813`（闲时）** | 4.5元 | 0.45元 | 13.5元 |
-| **`qwen3.8-max`** | 12元 | 1.5元 | 36元 |
-| **`qwen3.7-flash`** | 0-32K：0.2元<br><br>256k-1M：1.2元<br><br>32k-256K：0.6元 | 0-32K：0.04元<br><br>256k-1M：0.24元<br><br>32k-256K：0.12元 | 0-32K：0.8元<br><br>256k-1M：4.8元<br><br>32k-256K：2.4元 |
+| **`deepseek-v4.1-flash-1017`（忙时）** | 2元 | 0.04元 | 8元 |
+| **`deepseek-v4.1-flash-1017`（闲时）** | 1元 | 0.02元 | 4元 |
+| **`glm-5.3`** | 8元 | 2元 | 28元 |
 
 上表为各备选模型调用价格（元/百万tokens）。deepseek-v4 系列采用忙时/闲时分时计费。所有备选模型支持思考模式，思考 token 按输出价格计费。
 

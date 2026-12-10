@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-11",
   "totalFamilies": 134,
-  "totalModels": 358,
+  "totalModels": 359,
   "profileCoverage": {
-    "full": 35,
+    "full": 357,
     "partial": 0,
-    "structured-only": 323,
+    "structured-only": 2,
     "none": 0
   },
   "capabilityDistribution": {
@@ -129,14 +129,16 @@
       "primaryCapability": "TG",
       "capabilities": [
         "TG",
+        "VU",
         "Reasoning"
       ],
       "providers": [
         "antdigital"
       ],
-      "itemCount": 1,
+      "itemCount": 2,
       "items": [
-        "antdigital/Ling-3.1-flash"
+        "antdigital/Ling-3.1-flash",
+        "antdigital/ling-3.2-air"
       ],
       "maxContextWindow": 1048576
     },

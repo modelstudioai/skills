@@ -1,194 +1,162 @@
 # skill api overview
 
-Skill API 用于管理阿里云百炼平台上的 Skill（技能包），覆盖自定义 Skill 与官方 Skill 的创建、查询、删除，以及版本的上传、查询和下载。所有接口通过工作空间专属 Endpoint 访问，使用百炼 API Key 鉴权，返回统一的 JSON 响应结构。本文汇总接口清单、关键参数、调用方式与限制，便于开发者快速接入。
+Skill API 是百炼提供的 Skill 资源管理接口，用于创建、查询、删除自定义 Skill，以及上传、查询和下载 Skill 版本。它只负责 Skill 包的生命周期管理，不负责 Skill 的执行；Skill 需通过 Agent 的 `skills` 字段挂载后才会被智能体调用。所有接口使用百炼 API Key 鉴权，走工作空间维度的 Endpoint，返回统一的 JSON 响应结构。
 
 ## 功能范围
 
-Skill API 分为两组能力：
+接口分为两组，详见 [Skill 管理](../../raw/application-api-reference/overview/overview-9d8edaa0d219d019.md) 与 [版本管理](../../raw/application-api-reference/overview/overview-1dac56b965dd0271.md)。
 
-- **Skill 管理**：创建自定义 Skill、查询详情/列表、删除自定义 Skill。详见 [Skill 管理](../../raw/application-api-reference/overview/overview-9d8edaa0d219d019.md)。
-- **版本管理**：为自定义 Skill 上传新版本、分页查询版本、获取版本详情、获取 ZIP 包临时下载地址。详见 [版本管理](../../raw/application-api-reference/overview/overview-1dac56b965dd0271.md)。
+| 接口 | 方法与路径 | 说明 |
+| --- | --- | --- |
+| 创建 Skill | `POST /api/v1/skills` | 上传 ZIP 创建自定义 Skill，初始版本 `1.0` |
+| 获取 Skill | `GET /api/v1/skills/{skill_id}` | 查询单个 Skill 元数据，不含版本列表 |
+| 列出 Skill | `GET /api/v1/skills` | 分页查询，可按来源和关键词筛选 |
+| 删除 Skill | `DELETE /api/v1/skills/{skill_id}` | 删除自定义 Skill 及其全部版本 |
+| 创建版本 | `POST /api/v1/skills/{skill_id}/versions` | 上传新版本 ZIP，版本号服务端递增 |
+| 列出版本 | `GET /api/v1/skills/{skill_id}/versions` | 分页查询，新版本在前 |
+| 获取版本详情 | `GET /api/v1/skills/{skill_id}/versions/{version}` | 版本号精确匹配 |
+| 下载版本 ZIP | `GET /api/v1/skills/{skill_id}/versions/{version}/content` | 返回预签名下载地址，非二进制流 |
 
-Skill 分两类来源（`source`）：
+写操作（创建、创建版本、删除）仅对 `source=customer` 的自定义 Skill 开放；官方 Skill 只读。
 
-| source | 说明 |
-| --- | --- |
-| `customer` | 主账号和工作空间下的自定义 Skill，可增删改版本 |
-| `official` | 官方 Skill，只读，不可删除或新增版本 |
-
-只有状态为 `active` 的 Skill 才能挂载到智能体；挂载时必须指定具体版本号，后续上传新版本不影响已挂载的智能体。
-
-## 前提条件与认证
-
-1. 已开通百炼并创建 API Key。
-2. 已获取工作空间 ID（控制台右上角工作空间菜单中复制）。
-
-Endpoint 格式：
+## 认证与 Endpoint
 
 ```text
 https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/skills
 ```
 
-每个请求通过 HTTP Header 携带 API Key：
+- `workspace_id`：工作空间 ID，在百炼控制台右上角工作空间菜单中复制。
+- 鉴权：每个请求携带 `Authorization: Bearer $DASHSCOPE_API_KEY`。
+- 主账号可调用全部接口；RAM 子账号需单独授权，API Key 权限范围由控制台配置决定。
 
 ```bash
 export DASHSCOPE_API_KEY="sk-xxxxxxxx"
-
 curl "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/skills?pageNo=1&pageSize=10" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
-权限说明：主账号可调用全部接口；RAM 子账号需获得对应授权；API Key 权限范围由控制台配置决定。身份信息缺失或无效时返回 `401 WORKSPACE_ID_ILLEGAL`。完整流程见 [Skill API 认证](../../raw/application-api-reference/overview/authentication-26822a11844efd00.md)。
-
-> **注意**：API Key 具有访问百炼资源的权限，请通过环境变量注入，不要写入代码仓库或公开渠道。
-
-## 接口列表
-
-| 接口 | 方法 | 路径 | 说明 |
-| --- | --- | --- | --- |
-| 创建 Skill | POST | `/api/v1/skills` | 上传 ZIP 包创建自定义 Skill，初始版本 `1.0` |
-| 获取 Skill | GET | `/api/v1/skills/{skill_id}` | 查询单个 Skill 元数据 |
-| 列出 Skill | GET | `/api/v1/skills` | 分页查询自定义和官方 Skill |
-| 删除 Skill | DELETE | `/api/v1/skills/{skill_id}` | 删除自定义 Skill 及其全部版本 |
-| 创建版本 | POST | `/api/v1/skills/{skill_id}/versions` | 上传新版本，版本号服务端递增 |
-| 列出版本 | GET | `/api/v1/skills/{skill_id}/versions` | 分页查询版本，新版本在前 |
-| 获取版本详情 | GET | `/api/v1/skills/{skill_id}/versions/{version}` | 查询指定版本 |
-| 下载版本 ZIP | GET | `/api/v1/skills/{skill_id}/versions/{version}/content` | 获取 ZIP 包临时下载地址 |
-
-完整字段定义与枚举见 [Skill API 概览](../../raw/application-api-reference/overview-1efecd5ed9835b67.md)。
+完整说明见 [Skill API 认证](../../raw/application-api-reference/overview/authentication-26822a11844efd00.md)。身份信息缺失或无效时返回 `401 WORKSPACE_ID_ILLEGAL`。
 
 ## 关键参数
 
-### 上传类接口（创建 Skill / 创建版本）
+### 上传参数（创建 Skill / 创建版本）
 
-使用 `multipart/form-data`：
+请求体为 `multipart/form-data`：
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `file` | file | 是 | `.zip` 包，≤ 50MB，解压后累计 ≤ 100MB |
-| `display_name` | string | 否 | 展示名称；为空时取 SKILL.md 的 `name` |
-| `display_description` | string | 否 | 展示描述；为空时取 SKILL.md 的 `description` |
+| `file` | file | 是 | `.zip` 包，≤ 50MB，根目录须含 `SKILL.md` |
+| `display_name` | string | 否 | 空白时取 `SKILL.md` Front Matter 的 `name` |
+| `display_description` | string | 否 | 空白时取 `SKILL.md` Front Matter 的 `description` |
 
-ZIP 包根目录必须包含 `SKILL.md`，其 Front Matter 必须含 `name` 和 `description`。`name` 不能与官方 Skill 或当前工作空间的其他自定义 Skill 重名。文件名编码仅支持 UTF-8 或 GBK。
+`SKILL.md` 的 Front Matter 必须同时包含 `name` 和 `description`，且 `name` 不能与官方 Skill 或当前工作空间内其他自定义 Skill 重名。参数细节见 [创建 Skill](../../raw/application-api-reference/overview/overview/create-44cf2cde0a7d9a72.md)。
 
-创建 Skill 示例：
+### 查询参数
+
+| 参数 | 适用接口 | 默认 | 约束 |
+| --- | --- | --- | --- |
+| `type` | 列出 Skill | 不传（两类混合） | `OFFICIAL` / `CUSTOMER`，**区分大小写** |
+| `keywords` | 列出 Skill | — | 去首尾空白后为空则忽略 |
+| `pageNo` | 列表类接口 | 1 | 最小 1 |
+| `pageSize` | 列表类接口 | 20 | 1–100 |
+
+`pageNo × pageSize` 不得超过 10000，超出返回 `400 INVALID_PARAMETER`。分页响应含 `items`、`total`、`page_no`、`page_size`。
+
+### 状态与来源枚举
+
+- `status`：`checking`（安全扫描中，不可用）、`active`（可用）、`rejected`（扫描未通过）、`deleted`（已删除，正常查询不返回）。
+- `source`：`customer`（主账号 + 工作空间下的自定义 Skill）、`official`（官方 Skill）。
+
+### 主要数据结构
+
+- **SkillDTO**：`id`、`display_name`、`display_description`、`source`、`status`、`latest_version`、`classification`、`meta_info`、`created_at`、`updated_at`。自定义 Skill 的 `classification` 与 `meta_info` 恒为 `null`。
+- **SkillVersionDTO**：`id`（`skillver_` 前缀）、`type=skill_version`、`skill_id`、`version`、`status`、展示字段、时间戳，以及 `additional_properties.error_info`——扫描未通过时为 `map<文件路径, 问题描述>`。
+- **VersionDownloadResponse**：`skill_id`、`version`、`file_url`（有效期 2 小时）。
+- **SkillDeletedResponse**：`id`、`type=skill_deleted`。
+
+时间字段均为 ISO 8601 UTC。
+
+## 使用方式
+
+典型流程：打包 ZIP → 创建 Skill → 轮询状态至 `active` → 挂载到 Agent → 迭代时创建新版本。
 
 ```bash
+# 1. 创建 Skill（初始版本 1.0）
 curl -X POST "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/skills" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
   -F "file=@./pdf-skill.zip" \
-  -F "display_name=pdf3.0" \
-  -F "display_description=PDF 处理技能"
+  -F "display_name=pdf3.0"
+
+# 2. 查询扫描状态
+curl ".../api/v1/skills/skill_abc123" -H "Authorization: Bearer $DASHSCOPE_API_KEY"
+
+# 3. 上传新版本（1.0 → 1.1，版本号不可指定）
+curl -X POST ".../api/v1/skills/skill_abc123/versions" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -F "file=@./pdf-skill-v2.zip"
+
+# 4. 获取下载地址（2 小时有效）
+curl ".../api/v1/skills/skill_abc123/versions/1.0/content" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
-### 列表类接口（列出 Skill / 列出版本）
-
-页码分页：
-
-| 参数 | 类型 | 默认 | 约束 |
-| --- | --- | --- | --- |
-| `pageNo` | integer | 1 | ≥ 1 |
-| `pageSize` | integer | 20 | 1 ~ 100 |
-
-`pageNo × pageSize` 不能超过 10000。列出 Skill 额外支持：
-
-- `type`：`OFFICIAL` 或 `CUSTOMER`（区分大小写），不传则同时返回两类，`total` 为合计。
-- `keywords`：关键词，首尾空白会被去除，去空后为空则忽略。
-
-### 路径参数
-
-- `skill_id`：Skill 唯一标识（如 `skill_abc123`）。
-- `version`：版本号，格式 `major.minor`（如 `1.0`、`1.1`），精确匹配，不回退到最新版本。
-
-## 响应结构与数据结构
-
-成功和业务错误统一返回：
-
-```json
-{
-  "success": true,
-  "error_code": null,
-  "error_msg": null,
-  "data": {},
-  "request_id": "15a89d4c-f142-4e00-a9f7-b088442417c9"
-}
-```
-
-`request_id` 同时通过响应头 `X-Request-Id` 返回，可用于问题定位。
-
-主要数据结构：
-
-- **SkillDTO**：`id`、`display_name`、`display_description`、`source`、`status`、`latest_version`、`classification`、`meta_info`、`created_at`、`updated_at`。自定义 Skill 的 `classification` 和 `meta_info` 固定为 `null`。
-- **SkillVersionDTO**：`id`（`skillver_` 前缀）、`type`（固定 `skill_version`）、`skill_id`、`version`、`status`、`additional_properties` 等。安全扫描未通过时 `additional_properties.error_info` 为 `map<文件路径, 问题描述>`。
-- **VersionDownloadResponse**：`skill_id`、`version`、`file_url`（预签名地址，有效期 2 小时）。
-- **Page**：`items`、`total`、`page_no`、`page_size`。
-
-### 状态枚举（status）
-
-| 值 | 说明 |
-| --- | --- |
-| `checking` | 安全扫描中，暂不可用 |
-| `active` | 可用，可挂载到智能体 |
-| `rejected` | 未通过安全扫描，不可用 |
-| `deleted` | 已删除，正常查询不返回 |
-
-## 可见性规则
-
-按 `skill_id` 访问的接口先校验可见性，不可见时按不存在处理（返回 `SKILL_NOT_EXIST`）：
-
-| 对象 | 自定义 Skill | 官方 Skill |
-| --- | --- | --- |
-| Skill | 主账号和工作空间下未删除的记录（含 `checking`、`rejected`） | 未删除且 `active` |
-| 版本 | 未删除的全部状态 | 仅 `active` |
-
-## 使用方式与典型流程
-
-1. **创建**：POST 上传 ZIP → 返回 `status=checking`（或未产生扫描任务时直接 `active`），`latest_version=1.0`。
-2. **轮询状态**：GET 获取 Skill 或版本详情，等待 `checking` 变为 `active` 或 `rejected`。
-3. **迭代版本**：POST 创建版本，版本号在 `latest_version` 基础上自动递增（`1.0` → `1.1`），不能指定；旧版本保留。
-4. **下载**：GET `.../content` 获取 `file_url`，再用该地址下载 ZIP（接口本身不返回二进制流）。
-5. **删除**：DELETE 删除自定义 Skill 及全部版本，不可恢复；已挂载旧版本的智能体不受影响。
-
-> **注意**：列表数据异步更新，新建、删除或状态变化后列表可能短暂滞后，以 [获取 Skill](../../raw/application-api-reference/overview/overview/get-9c06b4218676761a.md) 的实时结果为准。
+挂载到智能体时必须指定具体版本号；后续上传新版本不会改变已挂载智能体的行为。只有 `active` 状态的 Skill 可挂载。
 
 ## 限制与注意事项
 
-- **包大小**：ZIP ≤ 50MB（超出返回 400 `SKILL_PACKAGE_TOO_LARGE`）；解压后累计 ≤ 100MB（超出返回 500 同名错误码）。
-- **包结构**：根目录必须有 `SKILL.md`，Front Matter 必须含 `name`、`description`，否则返回 500 `SKILL_FILE_FORMATER_ERROR`。
-- **命名唯一**：`name` 与官方或其他自定义 Skill 重名分别返回 `SKILL_NAME_OFFICIAL_DUPLICATE` / `SKILL_NAME_CUSTOMER_DUPLICATE`。
-- **并发与扫描锁**：Skill 处于 `checking` 时不能创建新版本（`SKILL_UPDATE_SECURITY_ERROR`）；`rejected` 可重新上传。同一 Skill 并发保存冲突返回 `SKILL_UPDATE_LOCK_ERROR`。
-- **官方 Skill 只读**：删除官方 Skill 返回 `SKILL_DELETE_OFFICIAL_NOT_ALLOWED`；官方非 `active` 版本按不存在处理。
-- **下载地址时效**：`file_url` 有效期 2 小时，每次请求实时生成，过期需重新调用下载接口。
-- **分页上限**：`pageNo × pageSize ≤ 10000`，越界返回 400 `INVALID_PARAMETER`。
-- **重复删除**：对已删除 Skill 再次删除返回 `SKILL_NOT_EXIST`。
+**包与内容限制**
 
-> **注意**：错误码 `SKILL_FILE_FORMATER_ERROR` 和 `SKILL_PACKAGE_TOO_LARGE` 在不同校验阶段会返回不同的 HTTP 状态码（400 表示上传前的格式/大小校验，500 表示解压后的内容校验），排查时需结合 `error_msg` 区分，不要仅凭 HTTP 状态码判断。
+- ZIP 上传体积 ≤ 50MB；解压后累计大小 ≤ 100MB。
+- ZIP 文件名编码仅支持 UTF-8 或 GBK，否则报 `SKILL_EXTRA_ZIP_ERROR`。
+- 根目录缺少 `SKILL.md` 或 Front Matter 缺字段会被拒绝。
+
+**并发与状态机**
+
+- Skill 处于 `checking` 时不能创建新版本（`SKILL_UPDATE_SECURITY_ERROR`）；`rejected` 可重新上传。
+- 同一 Skill 的并发写操作会触发 `SKILL_UPDATE_LOCK_ERROR`，客户端应串行化并做退避重试。
+
+**可见性规则**（不可见一律按“不存在”处理）
+
+| 对象 | 自定义 Skill | 官方 Skill |
+| --- | --- | --- |
+| Skill | 本账号 + 工作空间下未删除记录（含 `checking`/`rejected`） | 未删除且 `active` |
+| 版本 | 未删除的全部状态 | 仅 `active` |
+
+**其他**
+
+- 删除不可恢复，且会连带删除全部版本；已挂载旧版本的智能体不受影响。重复删除返回 `SKILL_NOT_EXIST`。
+- 版本号格式 `major.minor`，由服务端在 `latest_version` 基础上递增，旧版本保留。
+- 版本查询与下载均为精确匹配，不会回退到最新版本。
+- `file_url` 每次请求实时生成，过期后需重新调用下载接口，不要缓存长期复用，参见 [下载版本 ZIP](../../raw/application-api-reference/overview/overview/download.md)。
+
+> **注意**：列表数据为异步更新。新建、删除或状态变更后，[列出 Skill](../../raw/application-api-reference/overview/overview/list-b23c792b7a3bf72b.md) 可能短暂返回旧结果；判断状态请以获取 Skill / 获取版本详情的实时结果为准，不要用列表接口做扫描完成的轮询判据。
 
 ## 错误处理
 
-HTTP 状态码：`400` 参数错误、`401` 身份无效、`500` 业务失败或内部错误（具体原因看 `error_code`）。排查建议：
+统一响应结构：`success`、`error_code`、`error_msg`、`data`、`request_id`（同时通过响应头 `X-Request-Id` 返回）。HTTP 状态码只有 400（参数问题）、401（身份问题）、500（业务或内部错误），具体原因看 `error_code`。
 
-1. 用 `request_id` 定位请求。
-2. 核对 API Key、工作空间 ID 与 Endpoint。
-3. 上传前确认 ZIP ≤ 50MB 且含 `SKILL.md`。
-4. 查询 Skill 状态，确认无进行中的扫描或并发操作。
+常用排查码：`SKILL_FILE_IS_NULL`、`SKILL_FILE_FORMATER_ERROR`、`SKILL_PACKAGE_TOO_LARGE`、`SKILL_NAME_*_DUPLICATE`、`SKILL_NOT_EXIST`、`SKILL_VERSION_NOT_EXIST`、`SKILL_UPDATE_SECURITY_ERROR`。完整清单见 [Skill API 错误码](../../raw/application-api-reference/overview/errors-9f5f81ed72f2a1c6.md)。
 
-完整错误码清单与排查细节见 [Skill API 错误码](../../raw/application-api-reference/overview/errors-9f5f81ed72f2a1c6.md)。
+> **注意**：`SKILL_FILE_FORMATER_ERROR` 与 `SKILL_PACKAGE_TOO_LARGE` 在不同校验阶段返回不同 HTTP 状态码——扩展名/文件头不合法、ZIP 超 50MB 返回 400；缺少 `SKILL.md`、解压后超 100MB 返回 500。客户端不要仅按 HTTP 状态码分类，应以 `error_code` 为准。
+
+> **注意**：`SKILL_VERSION_NOT_EXIST` 在“创建版本”接口中的语义特殊，表示保存成功但读取新版本记录失败，而非版本不存在；此时不要直接重试上传，先查询版本列表确认是否已写入。
+
+> **注意**：[Skill API 概览](../../raw/application-api-reference/overview-1efecd5ed9835b67.md) 将 `data` 描述为 `object / array / null`，而错误码文档写为 `object / null`。实际列表接口的 `data` 是分页对象（数组在 `data.items` 中），解析时按对象处理即可。
 
 ## 来源文档
 
 - [Skill API 概览](../../raw/application-api-reference/overview-1efecd5ed9835b67.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/overview)
+- [Skill API 认证](../../raw/application-api-reference/overview/authentication-26822a11844efd00.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/authentication)
 - [Skill API 错误码](../../raw/application-api-reference/overview/errors-9f5f81ed72f2a1c6.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/errors)
 - [Skill 管理](../../raw/application-api-reference/overview/overview-9d8edaa0d219d019.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/skill/overview)
-- [Skill API 认证](../../raw/application-api-reference/overview/authentication-26822a11844efd00.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/authentication)
-- [列出 Skill](../../raw/application-api-reference/overview/overview/list-b23c792b7a3bf72b.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/skill/list)
 - [创建 Skill](../../raw/application-api-reference/overview/overview/create-44cf2cde0a7d9a72.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/skill/create)
 - [获取 Skill](../../raw/application-api-reference/overview/overview/get-9c06b4218676761a.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/skill/get)
-- [创建版本](../../raw/application-api-reference/overview/overview/create-66b335d7c24c1f0f.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/version/create)
+- [列出 Skill](../../raw/application-api-reference/overview/overview/list-b23c792b7a3bf72b.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/skill/list)
 - [删除 Skill](../../raw/application-api-reference/overview/overview/delete-75ffff308650522a.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/skill/delete)
 - [版本管理](../../raw/application-api-reference/overview/overview-1dac56b965dd0271.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/version/overview)
-- [下载版本 ZIP](../../raw/application-api-reference/overview/overview/download.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/version/download)
+- [创建版本](../../raw/application-api-reference/overview/overview/create-66b335d7c24c1f0f.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/version/create)
 - [列出版本](../../raw/application-api-reference/overview/overview/list-ee346a0747aae1d4.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/version/list)
 - [获取版本详情](../../raw/application-api-reference/overview/overview/get-2856ed31dd1c9b3d.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/version/get)
+- [下载版本 ZIP](../../raw/application-api-reference/overview/overview/download.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-api/version/download)
 
 

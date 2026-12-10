@@ -1,251 +1,171 @@
 # model high speed inference
 
-百炼平台的模型推理能力涵盖多种加速与容量保障方案，包括 Prime 模式（高速输出）、吞吐预留（专属容量锁定）、批量推理（异步低成本处理）、专属部署（独占 GPU 资源）、机密推理（TEE 安全计算）以及智能路由（动态选模）。开发者可根据延迟敏感度、吞吐需求、安全等级和成本预算选择合适的推理方式。
+百炼平台面向低延迟、高吞吐场景提供多种推理加速与容量保障方案：Prime 模式（直接调用高速模型 ID）、吞吐预留（标准/高速模式锁定专属 TPM 容量）、独占算力部署（DTU/MU）等。它们的共同接入方式是**替换请求中的 `model` 参数**，业务代码基本无需改造，但在计费模型、资源隔离程度和协议支持上差异明显。本页汇总各方案的支持模型、关键参数、调用方式与限制，供开发者选型与接入参考。
 
----
+## 方案总览
 
-## 核心功能概览
+| 方案 | 加速/保障方式 | 计费 | 资源隔离 | 微调模型 |
+| --- | --- | --- | --- | --- |
+| Prime 模式 | TPS 为标准 API 的 1.5~2 倍 | 按 token（与标准 API 一致） | 共享 | 不支持 |
+| 吞吐预留·高速模式 | TPS 相比标准模式提升 1.5~2 倍 + 专属容量 | TPM 额度 × 时长（预留内不再收 token 费） | 逻辑隔离 | 不支持 |
+| 吞吐预留·标准模式 | 速度与标准 API 相同，仅保障容量 | 同上，单价更低 | 逻辑隔离 | 不支持 |
+| 独占算力 DTU / MU | 独占 GPU，性能可自定义 | TPM × 时长 / 模型单元数 × 时长 | 物理隔离 | 全参 + LoRA |
+| Token 按量部署 | 平台预置吞吐，不可调 | Token 用量，不使用不计费 | 专属服务 | 仅 LoRA |
+| 批量推理 | 异步离线，非实时 | 实时推理的 50% | 共享公池 | — |
 
-| 功能 | 核心价值 | 计费方式 |
-|------|----------|----------|
-| **Prime 模式** | TPS 提升至标准 API 的 1.5~2 倍 | 按 token 计费，与标准 API 一致 |
-| **吞吐预留** | 锁定专属推理容量，不受公共限流影响 | 按 kTPM × 时长预付费/后付费 |
-| **批量推理** | 异步处理大批量请求，成本为实时推理的 50% | 按 token 计费（半价） |
-| **专属部署（DTU/MU）** | 独占 GPU，物理隔离，支持微调模型 | TPM × 时长 或 模型单元 × 时长 |
-| **机密推理** | TEE 硬件级加密，端到端安全保障 | 按 token 目录价计费 |
-| **智能路由** | 自动匹配最优模型，平衡效果与成本 | 按实际路由模型的 token 用量计费 |
+选型要点：只要输出更快 → Prime；要高峰期不被公共限流 → 吞吐预留；要物理隔离或部署微调模型 → DTU/MU；离线大批量作业 → 批量推理。方案对比另见 [独占吞吐（DTU）](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-modes/dtu-model-deployment.md) 的选型表。
 
----
+## 支持的模型与功能
 
-## Prime 模式
+### Prime 模式
 
-[Prime 模式](../../raw/model-user-guide/model-high-speed-inference/prime-mode.md)面向对输出速度敏感的场景（AI 编程助手、Agent 多步推理、实时对话），无需额外参数即可开启。
+调用时把 `model` 指定为 Prime 模型 ID 即可开启，**无需额外参数**；模型能力与使用限制与原版模型一致。详见 [Prime 模式](../../raw/model-user-guide/model-high-speed-inference/prime-mode.md)。
 
-### 使用方式
+华北2（北京）当前支持：
 
-将 `model` 参数指定为 Prime 模型 ID，接入业务空间专属域名：
+| 模型 ID | 输入（元/百万 token） | 输出 | 缓存命中 |
+| --- | --- | --- | --- |
+| `glm-5.3-prime` | 16 | 56 | 4 |
+| `glm-5.2-fast-preview` | 16 | 56 | 4 |
+| `kimi-k3.1-pro-prime` | 26 | 136 | 1.3 |
+
+视频生成模型 `wan3.0-video-prime` 按**秒**计费，计费时长 = 输入视频时长 + 输出视频时长，单价由输出分辨率决定（480P 0.45、720P 0.9、1080P 1.8 元/秒，北京）。新加坡地域模型列表相同、单价不同。
+
+> **注意**：GLM-5.2 的 Prime 模型 ID 仍为 `glm-5.2-fast-preview`，未采用 `-prime` 后缀，不要按 `glm-5.2-prime` 拼写。
+
+### 吞吐预留（标准 / 高速模式）
+
+创建时选择推理模式，系统生成**专属模型 code**，一个预留对应一个 code，追加容量（含叠加容量包）共用同一 code。高速模式支持的模型（以控制台为准，详见 [吞吐预留概述](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation.md)）：
+
+- 北京：Qwen3.8-Flash / Qwen3.8-Max、Qwen3.7-Flash-2026-07-15 / Qwen3.7-Max-2026-05-20 / Qwen3.7-Plus-2026-05-26、Qwen3.6-Flash-2026-04-16 / Qwen3.6-Plus-2026-04-02、Qwen3.5-Plus-2026-04-20、GLM-5.2、DeepSeek-v4-Flash（含 0731）、DeepSeek-v4-Pro。
+- 新加坡：Qwen3.8-Max、Qwen3.7 三款、DeepSeek-v4-Flash（含 0731）、DeepSeek-v4-Pro。
+- Qwen4-Max、GLM-5.4/5.3、DeepSeek-v4.1-Flash、Kimi-K2.6 等**仅支持标准模式**。
+
+> **注意**：概述中的「高速模式·按天」价格表出现了 `Qwen3-VL-Plus-2025-09-23`、`DeepSeek-v3.2`、`Qwen-Flash-2025-07-28`、`Qwen-Plus-2025-12-01` 等未列入支持模型表的条目，两处口径不一致，实际可购模型请以控制台创建页为准。
+
+### 独占算力部署（DTU / MU）
+
+DTU 按输入/输出 TPM 计量，面向新发布模型；MU 按模型单元数量 × 时长计量，用于已有模型，支持自定义性能指标与 PD 分离计算模式。两者均独占 GPU、支持基础模型与自定义模型，且不主动设置 RPM/TPM 上限。DTU 规格分 Efficient / Standard / Fast，Fast 规格的基准 TPM 显著更高（如 qwen3.8-27b：Efficient 输入 268,000 TPM，Fast 输入 1,172,000 TPM）。
+
+> **注意**：[专属部署概述](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-introduction.md) 称「DTU 是 MU 的继任方案」，而 DTU 文档说明「新发布模型用 DTU、已有模型沿用 MU」，二者并非完全替代关系；同时预置吞吐单元（PTU）的创建管理已迁移至「吞吐预留」页面，旧 PTU 入口的说明可能过时。
+
+## 关键参数
+
+### 吞吐预留创建参数
+
+| 参数 | 取值 / 约束 |
+| --- | --- |
+| 推理模式 | 标准模式 / 高速模式 |
+| 付费周期 | 按天（两种模式）；按 8 小时时段（仅标准模式，且仅当日 22:00–次日 00:00 可下单）；按小时后付费（仅高速模式，精确到分钟） |
+| 输入容量 | 单位 kTPM（1 kTPM = 1,000 tokens/分钟），起步 **200**，步长 **10** |
+| 输出容量 | 起步 **20** kTPM，步长 **1** |
+| 购买时长 | 1~30、60、90、120、365 天（仅预付费按天） |
+| 到期自动续费 | 默认开启；到期前 1 天 8:20–20:00 扣款，最多 4 次 |
+| 溢出策略 | `自动溢出`（默认，超出转按量计费）/ `仅使用预留容量`（超出返回 **429**） |
+
+按天费用 = `输入单价 × 输入 kTPM + 输出单价 × 输出 kTPM`。创建成功即**全额扣费**，与是否调用无关。
+
+### 容量折算参数
+
+预留容量按**折算后**消耗扣减，不是原始 token 数（详见 [长输入与前缀缓存](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation-long-input.md)）：
+
+- **缓存折算系数**：仅作用于命中前缀缓存的输入 token，如 glm-5.2 为 0.25、qwen4-max 为 0.05、deepseek-v4.1-flash 为 0.02。
+- **长输入阶梯系数**：仅作用于超出阶梯边界的部分，如 qwen3.7-flash-2026-07-15 为 (0,32K] 1x、(32K,256K] 3x、(256K,1M] 6x，输入输出同系数；glm-5.1 输入 1.33x / 输出 1.17x。多数模型无阶梯（1.0）。
+
+示例：Qwen3.7-Flash 50K 输入无缓存 = `32×1 + 18×3` = **86 kTPM**；前 30K 命中缓存则降至 **62 kTPM**。
+
+### 响应校验字段
+
+| 字段 | 含义 |
+| --- | --- |
+| `service_tier` | `ptu_default` = 命中标准模式预留容量；`ptu_fast` = 命中高速模式预留容量 |
+| `provisioned_tokens` | 本次消耗的折算容量 |
+| `usage.prompt_tokens_details.cached_tokens` | 缓存命中 token 数 |
+
+### 部署 API 参数（MU / LoRA）
+
+`POST /api/v1/deployments`，关键字段：`model_name`、`plan`（`mu` / `lora`）、`deploy_spec`（如 `MU1`）、`capacity`、`max_context_length`、`rpm_limit`、`tpm_limit`、`enable_thinking`。`plan=lora` 时 `capacity` 无效但必填，扩缩容需在控制台提交申请人工审核。参数细节见 [API 部署指南](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-quick-start.md)。
+
+## 使用方式
+
+### Prime 模式调用
+
+接入域名为业务空间专属域名：`https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`。
 
 ```bash
 curl -X POST https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions \
   -H "Authorization: Bearer $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "glm-5.3-prime",
-    "messages": [{"role": "user", "content": "你好"}],
+    "model": "glm-5.2-fast-preview",
+    "messages": [{"role": "user", "content": "你是谁"}],
     "stream": true
   }'
 ```
 
-### 支持的模型（华北2-北京）
+GLM-5.2 默认返回 `reasoning_content`；流式场景下思考内容与回答分别通过 `delta.reasoning_content` 与 `delta.content` 推送，需分别处理。
 
-| 模型 ID | 输入单价（元/百万Token） | 输出单价 | 缓存命中 |
-|---------|------------------------|----------|----------|
-| glm-5.3-prime | ¥16 | ¥56 | ¥4 |
-| glm-5.2-fast-preview | ¥16 | ¥56 | ¥4 |
-| kimi-k3.1-pro-prime | ¥26 | ¥136 | ¥1.3 |
-| wan3.0-video-prime | 按秒计费（480P: 0.45元/秒） | — | — |
+### 吞吐预留接入
 
-> **注意**：GLM-5.2 的 Prime 模式模型名称仍为 `glm-5.2-fast-preview`，而非 `glm-5.2-prime`。视频模型 `wan3.0-video-prime` 按输入+输出视频总秒数计费，价格由输出分辨率决定。
-
----
-
-## 吞吐预留
-
-[吞吐预留概述](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation-index/tpm-reservation.md)为指定模型购买专属推理容量，生成专属模型 code 替换 `model` 参数即可调用。
-
-### 推理模式
-
-- **标准模式**：速度与标准 API 相同，价格较低
-- **高速模式**：速度提升 1.5~2 倍，适合高吞吐低延迟场景
-
-### 关键参数
-
-| 参数 | 说明 |
-|------|------|
-| 容量单位 | kTPM（1 kTPM = 1,000 Tokens/分钟） |
-| 输入起步 | 200 kTPM，步长 10 kTPM |
-| 输出起步 | 20 kTPM，步长 1 kTPM |
-| 溢出策略 | 自动溢出（默认，转按量计费）/ 仅使用预留容量（超出返回 429） |
-
-### 付费周期
-
-| 周期 | 适用模式 | 说明 |
-|------|----------|------|
-| 预付费/按天 | 标准 + 高速 | 按自然日一次性支付 |
-| 预付费/按 8h | 仅标准 | 当日 22:00–次日 00:00 可下单 |
-| 后付费/按小时 | 仅高速 | 按实际使用时长计费，精确到分钟 |
-
-### 接入调用
-
-创建成功后复制专属模型 code，替换 `model` 参数发起调用。支持 OpenAI Chat 兼容、Anthropic 兼容、OpenAI Responses 三种协议。通过响应中 `service_tier` 字段确认是否命中预留容量：`ptu_default`（标准）或 `ptu_fast`（高速）。
-
-> **注意**：专属模型 code 经 OpenAI Responses 协议调用时，当前不消耗预留容量而是按量计费。需要容量保障请改用 OpenAI Chat 兼容或 Anthropic 兼容协议。
-
-### 长输入与前缀缓存折算
-
-购买的 kTPM 按折算后消耗扣减，而非原始 token 数。详见[长输入与前缀缓存](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation-index/tpm-reservation-long-input.md)。
-
-- **缓存折算系数**：命中缓存的 token 乘折扣系数（如 GLM-5.2 系数 0.25，30K 命中仅计 7.5 kTPM）
-- **长输入阶梯系数**：超出边界部分按倍数放大（如 Qwen3.7-Flash 超 32K 部分按 3x）
-
-示例：Qwen3.7-Flash 50K 输入无缓存 → 消耗 86 kTPM（32×1 + 18×3）；前 30K 命中缓存 → 消耗 62 kTPM。
-
----
-
-## 批量推理
-
-[批量推理](../../raw/model-user-guide/model-high-speed-inference/batch-inference.md)适用于模型评测、数据标注等无需实时响应的场景，成本为实时推理的 50%。
-
-### 工作流程
-
-1. 上传 JSONL 文件（每行一个请求，含 `custom_id`、`method`、`url`、`body`）
-2. 创建批量任务，系统异步处理
-3. 下载结果文件和错误文件
-
-### 限制
-
-- 单文件 ≤ 50,000 请求且 ≤ 500 MB
-- 单行 ≤ 6 MB
-- 同一文件内所有请求须使用相同模型及思考模式
-- `custom_id` 最大 256 字符
-- 多模态请求的媒体文件必须使用公网可访问 URL
-
-### 支持模型（华北2-北京）
-
-文本生成：qwen4-max、qwen3.8-max/flash、qwen3.7-max/plus/flash、qwen3.6-plus/flash、qwen3.5-plus/flash、qwen-long 等。多模态：qwen3-vl-plus、qwen-vl-ocr、qwen3.5-omni-plus/flash。向量：text-embedding-v1~v4、qwen3.7-text-embedding 等。
-
-> **注意**：qwen4/qwen3.8/qwen3.7/qwen3.6/qwen3.5 系列默认开启思考模式，建议显式设置 `enable_thinking` 参数。该参数须作为 `body` 顶层参数传入，不能放在 `extra_body` 中。
-
----
-
-## 专属部署
-
-[专属部署概述](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)提供独占 GPU 资源的推理服务，支持基础模型与微调模型。
-
-### 部署方案对比
-
-| 维度 | DTU（独占吞吐） | MU（模型单元） | Token 按量 |
-|------|----------------|---------------|-----------|
-| 计量 | 输入/输出 TPM × 时长 | 模型单元数 × 时长 | Token 用量 |
-| 资源隔离 | 物理隔离 | 物理隔离 | 共享 |
-| 微调模型 | 全参 + LoRA | 全参 + LoRA | 仅 LoRA |
-| 性能自定义 | 平台托管 | 支持自定义指标 | 不可调 |
-| 适用场景 | 新发布模型优先选择 | 已有模型 | 效果验证/低成本 |
-
-新购部署优先选择 DTU。MU 支持 PD 分离计算模式与自动续费。
-
-### API 部署示例
-
-```bash
-curl "https://dashscope.aliyuncs.com/api/v1/deployments" \
-  --header "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "name": "my_service",
-    "model_name": "qwen-plus-2025-12-01",
-    "plan": "mu",
-    "deploy_spec": "MU1",
-    "capacity": 4
-  }'
-```
-
-`plan` 取值：`mu`（模型单元）或 `lora`（Token 按量 LoRA 部署）。
-
-> **注意**：计费方式在服务创建后无法更改，需先下线/删除再重新部署。预付费首月内提前退订，日单价按 1.2 倍计费。
-
----
-
-## 机密推理
-
-[机密推理](../../raw/model-user-guide/model-high-speed-inference/confidential-inference.md)基于 TEE 硬件机密计算，数据在传输、计算和存储过程中均加密。
-
-### 关键特性
-
-- 端到端加密：HTTPS 之上建立业务层加密通道，会话密钥不落盘
-- 远程证明：客户端可验证 TEE 硬件报告真实性
-- 与专属部署互斥，不支持叠加使用
-
-### 支持模型
-
-`cmaas-qwen3.8-flash`、`cmaas-glm-5.3`、`cmaas-deepseek-v4.1-flash`、`cmaas-deepseek-v4-flash-0731`、`cmaas-deepseek-v4-pro-0813`
-
-### 使用流程
-
-1. 联系商务开通服务，签署《特别规则》
-2. 在控制台创建机密推理部署（每个模型独立创建）
-3. 通过机密推理 SDK 调用，`model` 参数填部署列表中的模型 Code
-
-当前仅支持华北2（北京）地域，默认 TPM 上限 500,000、RPM 上限 300。
-
----
-
-## 智能路由
-
-[智能路由](../../raw/model-user-guide/model-high-speed-inference/model-routing.md)通过动态分析请求内容，从备选模型集中自动匹配最合适的模型。
-
-### 路由策略
-
-| 策略 | 机制 | 适用场景 |
-|------|------|----------|
-| 效果优先 | 选备选集内效果最强的模型 | 关键业务、复杂推理 |
-| 成本优先 | 满足效果下限前提下调度轻量模型 | 成本敏感、高并发 |
-
-### 使用方式
-
-创建后获得 `auto-model-XXXXXXXX` 格式的 model-code，替换 `model` 参数即可调用：
+流程：创建预留 → 复制专属模型 code → 替换 `model` 发起调用 → 校验 `service_tier`。前提为实例状态「运行中」，且 API Key 属于目标业务空间。
 
 ```python
+import os
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="YOUR_API_KEY",
-    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
 )
 resp = client.chat.completions.create(
-    model="auto-model-abcd1234",
+    model="your-dedicated-model-code",   # 专属模型 code
     messages=[{"role": "user", "content": "你好"}],
 )
-print(resp.model)  # 实际执行的模型名
+print(resp.service_tier)  # ptu_default / ptu_fast 表示命中预留容量
 ```
 
-### 限制
+三种协议支持情况（见 [创建、接入与管理](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation-create.md)）：
 
-- 仅支持文本输入
-- 仅支持 `maas.aliyuncs.com` 域名，不支持 `dashscope.aliyuncs.com`
-- 支持 OpenAI 兼容（Chat Completions、Responses）与 Anthropic 协议，不支持 DashScope 原生协议
-- 备选模型至少选择 2 个
-- 按实际路由模型的账号/业务空间配额限流
+- **OpenAI Chat 兼容**：`dashscope.aliyuncs.com/compatible-mode/v1` 或 `{workspaceId}.{region}.maas.aliyuncs.com/compatible-mode/v1` 均可。
+- **Anthropic 兼容**：仅业务空间专属域名，路径 `/apps/anthropic/v1/messages`，鉴权用 `x-api-key` + `anthropic-version`。
+- **OpenAI Responses**：可调用，但**不消耗预留容量、按量计费**。
 
----
+> **注意**：需要容量保障时不要使用 Responses 协议调用专属 code，请改用 OpenAI Chat 兼容或 Anthropic 兼容协议。
 
-## 方案选型建议
+### 容量估算与观测
 
-| 需求场景 | 推荐方案 |
-|----------|----------|
-| 实时对话/编程助手，追求低延迟 | Prime 模式 |
-| 业务高峰期需稳定吞吐保障 | 吞吐预留（高速模式） |
-| 大批量离线评测/标注 | 批量推理 |
-| 微调模型上线/物理隔离/自定义性能 | 专属部署（DTU） |
-| 高安全等级/合规要求 | 机密推理 |
-| 多模型混合调用，自动平衡效果与成本 | 智能路由 |
+购买前用控制台 **TPM 容量计算器**填入 RPM、平均输入/输出长度、缓存命中率获取建议 kTPM；购买后在预留卡片「概览」开启**以折算容量观测**查看真实消耗，「监控」查看缓存命中量与命中率。利用率 >100% 表示折算消耗超出购买容量，按溢出策略处理，并非服务不可用。
+
+> **注意**：容量计算器按**原始 token** 估算，未包含长输入阶梯放大。输入普遍超过 32K 时，必须在建议值基础上自行上浮，否则会频繁触发超额降级或 429。
+
+## 限制和注意事项
+
+- **域名差异**：Prime 模式与智能路由仅支持业务空间专属 `maas.aliyuncs.com` 域名；智能路由明确不支持 `dashscope.aliyuncs.com`（含 compatible-mode）与 DashScope 原生协议，而吞吐预留的 Chat 兼容协议两种域名均可。迁移时不要照搬 base_url。
+- **计费不可逆**：吞吐预留创建即全额扣费，未调用也不退减；专属部署计费方式创建后不可更改，需先下线/删除再重新部署；MU/DTU 预付费首月提前退订按日单价 **1.2 倍**结算。
+- **预留绑定模型**：预留创建后不支持更换基础模型，需要其他模型容量时须新建预留（各自独立 code）。
+- **协议与能力边界**：Prime 模型的能力与限制等同原版模型；吞吐预留不支持微调模型，微调模型需走 DTU/MU 或 Token 按量部署（后者仅 LoRA）。
+- **机密推理互斥**：机密推理与专属部署是两种独立形态，**不能叠加**；机密推理仅北京地域、需商务开通并签署特别规则，密钥协商请求也计入 RPM（默认 TPM 500000 / RPM 300）。
+- **批量推理不是加速方案**：Batch 为异步离线处理，成本为实时推理 50%，单文件 ≤50,000 请求且 ≤500 MB、单行 ≤6 MB，同文件须同模型同思考模式，`enable_thinking` 必须放在 `body` 顶层而非 `extra_body`；多模态媒体必须为公网 URL。
+- **思考 token 计入成本**：qwen3.5~qwen4 系列默认开启思考模式，思考 token 按输出价计费；对 TPS 敏感的场景应显式设置 `enable_thinking` 并评估 `reasoning_tokens` 占比。
+- **目录口径**：[模型推理](../../raw/model-user-guide/model-high-speed-inference.md) 目录页仅列出 Prime 模式、吞吐预留、机密推理三项，批量推理、模型部署、智能路由虽同属该目录树但未被收录，检索时以实际文档路径为准。
 
 ## 来源文档
 
-- [模型推理](../../raw/model-user-guide/model-high-speed-inference.md) · [官网](https://help.aliyun.com/zh/model-studio/model-high-speed-inference)
 - [Prime 模式](../../raw/model-user-guide/model-high-speed-inference/prime-mode.md) · [官网](https://help.aliyun.com/zh/model-studio/prime-mode)
-- [吞吐预留概述](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation-index/tpm-reservation.md) · [官网](https://help.aliyun.com/zh/model-studio/tpm-reservation)
+- [吞吐预留概述](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation.md) · [官网](https://help.aliyun.com/zh/model-studio/tpm-reservation)
 - [吞吐预留](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation-index.md) · [官网](https://help.aliyun.com/zh/model-studio/tpm-reservation-index)
-- [创建、接入与管理](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation-index/tpm-reservation-create.md) · [官网](https://help.aliyun.com/zh/model-studio/tpm-reservation-create)
-- [长输入与前缀缓存](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation-index/tpm-reservation-long-input.md) · [官网](https://help.aliyun.com/zh/model-studio/tpm-reservation-long-input)
+- [创建、接入与管理](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation-create.md) · [官网](https://help.aliyun.com/zh/model-studio/tpm-reservation-create)
+- [长输入与前缀缓存](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation-long-input.md) · [官网](https://help.aliyun.com/zh/model-studio/tpm-reservation-long-input)
 - [批量推理](../../raw/model-user-guide/model-high-speed-inference/batch-inference.md) · [官网](https://help.aliyun.com/zh/model-studio/batch-inference)
-- [专属部署概述](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-introduction.md) · [官网](https://help.aliyun.com/zh/model-studio/model-deployment-introduction)
 - [模型部署](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index.md) · [官网](https://help.aliyun.com/zh/model-studio/model-deployment-index)
+- [专属部署概述](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-introduction.md) · [官网](https://help.aliyun.com/zh/model-studio/model-deployment-introduction)
 - [模型导入](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index/model-import.md) · [官网](https://help.aliyun.com/zh/model-studio/model-import)
 - [部署模式](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-modes.md) · [官网](https://help.aliyun.com/zh/model-studio/model-deployment-modes)
 - [独占吞吐（DTU）](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-modes/dtu-model-deployment.md) · [官网](https://help.aliyun.com/zh/model-studio/dtu-model-deployment)
 - [Token 按量部署](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-modes/model-deployment-token.md) · [官网](https://help.aliyun.com/zh/model-studio/model-deployment-token)
 - [API 部署指南](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-quick-start.md) · [官网](https://help.aliyun.com/zh/model-studio/model-deployment-quick-start)
-- [机密推理](../../raw/model-user-guide/model-high-speed-inference/confidential-inference.md) · [官网](https://help.aliyun.com/zh/model-studio/confidential-inference)
 - [智能路由](../../raw/model-user-guide/model-high-speed-inference/model-routing.md) · [官网](https://help.aliyun.com/zh/model-studio/model-routing)
+- [机密推理](../../raw/model-user-guide/model-high-speed-inference/confidential-inference.md) · [官网](https://help.aliyun.com/zh/model-studio/confidential-inference)
+- [模型推理](../../raw/model-user-guide/model-high-speed-inference.md) · [官网](https://help.aliyun.com/zh/model-studio/model-high-speed-inference)
 
 

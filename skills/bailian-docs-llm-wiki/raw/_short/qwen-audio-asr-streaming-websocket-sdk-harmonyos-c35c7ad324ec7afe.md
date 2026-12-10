@@ -233,7 +233,7 @@ await capturer.start();
 | `nls_config.heartbeat` | `boolean` | 否 | 是否启用心跳包，默认值为 `false`。启用后，在持续发送静音音频时可保持连接；未启用时，连接会在一定时间后因超时而断开。静音音频是音频文件或数据流中不包含声音信号的内容。 |
 | `nls_config.vocabulary_id` | `string` | 否 | 预编译热词列表ID。需提前创建热词列表，适用于词汇已知且相对稳定、需要跨请求复用同一词表的场景，参见[预编译热词](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_precompiled_h3)。 |
 | `nls_config.instant_vocabulary` | `object` | 否 | 即时热词，键为热词文本，值为整数权重，无需提前创建热词列表，适用于临时性、会话级热词优化。权重取值为 `[1, 5]` 或 `50`；取 `[1, 5]` 时值越大，模型越倾向输出该词；权重为50的超级热词最多50个。与预编译热词同时配置时，两类热词会合并；超过2000个时随机选择2000个使用。参见[即时热词](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_instant_h3)。 |
-| `nls_config.language_hints` | `string[]` | 否 | 待识别音频的语种，无默认值；不设置时由模型自动识别。最多支持设置 4 个值，超出时仅前 4 个生效。 |
+| `nls_config.language_hints` | `string[]` | 否 | 待识别音频的语种，无默认值；不设置时由模型自动识别。 |
 | `nls_config.speech_noise_threshold` | `number` | 否 | VAD语音与噪声判定阈值，取值范围为 `[-1.0, 1.0]`。值越接近-1，噪声越容易被判定为语音，可能转写更多噪声；值越接近1，语音越容易被判定为噪声，可能过滤部分语音。该参数可能显著影响识别效果，建议充分测试后以0.1为步长小幅调整。 |
 | `nls_config.special_word_filter` | `object` | 否 | 敏感词过滤配置，参见[敏感词过滤](../model-user-guide/model-experience/speech-and-audio/speech-recognition/real-time-speech-recognition-user-guide.md#rt03_sensitive_h3)。 |
 | `nls_config.enable_connection_fast_check` | `boolean` | 否 | 是否启用快速网络检测，默认关闭。 |

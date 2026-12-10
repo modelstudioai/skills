@@ -199,17 +199,17 @@ DashScopeDocumentRetrieverOptions options = DashScopeDocumentRetrieverOptions.bu
 
 ## 前置步骤
 
--   [子账号](../../_short/application-permission-management-overview-120c7de0a1f705a5.md)（主账号不需要）需[获取AliyunBailianDataFullAccess策略](https://help.aliyun.com/zh/model-studio/grant-data-access-permission-to-ram-user)，并[加入一个业务空间](https://help.aliyun.com/zh/model-studio/grant-the-business-space-permission-to-ram-users)，然后才能使用阿里云API操作知识库。
+-   [子账号](../../application-user-guide/application-permission-management/application-permission-management-overview.md)（主账号不需要）需[获取AliyunBailianDataFullAccess策略](https://help.aliyun.com/zh/model-studio/grant-data-access-permission-to-ram-user)，并[加入一个业务空间](https://help.aliyun.com/zh/model-studio/grant-the-business-space-permission-to-ram-users)，然后才能使用阿里云API操作知识库。
     
     > 子账号只能操作自己已加入的业务空间中的知识库；主账号可操作所有业务空间下的知识库。
     
--   [获取业务空间ID](../flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。
+-   [获取业务空间ID](../application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。
     
 -   安装了[阿里云百炼SDK](https://api.aliyun.com/api-tools/sdk/bailian?version=2023-12-29&language=java-tea&tab=primer-doc)并配置好了环境。
     
 -   [获取并配置AccessKey和AccessKey Secret到环境变量](https://help.aliyun.com/zh/sdk/developer-reference/configure-the-alibaba-cloud-accesskey-environment-variable-on-linux-macos-and-windows-systems)。
     
--   准备员工信息表[员工信息表.xlsx](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250224/ghwuqu/%E5%91%98%E5%B7%A5%E4%BF%A1%E6%81%AF%E8%A1%A8.xlsx)（包含三条记录），用于创建知识库（下文示例中会用到）。[创建和使用知识库说明](../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)
+-   准备员工信息表[员工信息表.xlsx](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250224/ghwuqu/%E5%91%98%E5%B7%A5%E4%BF%A1%E6%81%AF%E8%A1%A8.xlsx)（包含三条记录），用于创建知识库（下文示例中会用到）。[创建和使用知识库说明](../../application-user-guide/knowledge-base/rag-knowledge-base.md)
     
     -   **知识库配置：**
         
@@ -2270,7 +2270,7 @@ public class WildcardQueryExample {
 
 ### 标签（Tag）查询示例
 
-检索文档搜索、音视频搜索类知识库时，可通过[标签](../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)筛选文件，提高检索效率与准确性。
+检索文档搜索、音视频搜索类知识库时，可通过[标签](../../application-user-guide/knowledge-base/rag-knowledge-base.md)筛选文件，提高检索效率与准确性。
 
 **示例：**创建一个文档搜索类知识库，其中包含张三、李四和王五三人的信息。
 
@@ -2933,7 +2933,7 @@ public class TagQueryExample2 {
 
 |  |  |
 | --- | --- |
-| **知识库用户指南** | 请参见[创建和使用知识库](../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)。 |
+| **知识库用户指南** | 请参见[创建和使用知识库](../../application-user-guide/knowledge-base/rag-knowledge-base.md)。 |
 | **检索知识库** | 可调用[Retrieve](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md)接口检索知识库并返回文本切片。 |
 | **子账号调用** | RAM用户（子账号）请先获取阿里云百炼的数据权限再调用[Retrieve](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md)接口，请参见[授权RAM用户API权限](https://help.aliyun.com/zh/model-studio/grant-data-access-permission-to-ram-user)。 |
 

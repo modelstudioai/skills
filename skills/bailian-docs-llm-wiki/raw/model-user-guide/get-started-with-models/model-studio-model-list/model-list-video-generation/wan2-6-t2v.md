@@ -152,4 +152,4 @@ source_url: https://help.aliyun.com/zh/model-studio/wan2-6-t2v
 
 | 参数 | 值 |
 | --- | --- |
-| RPM（每分钟请求数） | 6000 |
+| RPM（每分钟请求数） | 60 |

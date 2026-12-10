@@ -1,121 +1,127 @@
 # OpenAI 兼容接口
 
-OpenAI 兼容接口是百炼平台提供的一组遵循 OpenAI API 协议规范的服务端点，路径统一以 `/compatible-mode/v1` 为前缀。开发者只需将现有 OpenAI SDK 的 `api_key`、`base_url` 和 `model` 三个参数替换为百炼对应值，即可调用千问、DeepSeek、GLM 等模型，无需修改业务逻辑代码。
+OpenAI 兼容接口是百炼（Model Studio）提供的一组遵循 OpenAI API 规范的 HTTP 端点，请求/响应结构、SSE 流式事件与错误格式均与 OpenAI 对齐，可直接使用 OpenAI SDK 调用。开发者通常只需替换 `api_key`、`base_url`、`model` 三个参数，即可把现有 OpenAI 代码或生态工具迁移到百炼。
 
-## 覆盖的接口族
-
-| 接口 | 端点路径（追加在 Base URL 之后） | 用途 |
-|------|------|------|
-| Chat Completions | `/chat/completions` | 文本对话、多模态输入、工具调用、流式输出；迁移成本最低 |
-| Responses | `/responses` | Agent 原生能力：内置联网搜索、代码解释器等工具，服务端上下文托管 |
-| Embedding | `/embeddings` | 文本向量化，用于语义搜索与 RAG |
-| File | `/files` | 文件上传/查询/删除，供文档问答、Batch、调优使用 |
-| Batch（文件输入） | `/batches` | JSONL 批量异步推理，费用为实时调用 50% |
-| Batch Chat | 独立端点 | 单请求同步批量推理，限时 5 折 |
-| Conversations | `/conversations` | 服务端会话管理，配合 Responses API 自动注入历史 |
-
-Chat Completions 的多模态输入支持最完整（图片、音频、视频），Responses 则面向需要内置工具和服务端状态管理的 Agent 场景。两者的模型白名单并不完全一致，跨接口切换时以目标接口自身的模型列表为准。
-
-## Base URL 与鉴权
-
-### 按量计费（生产环境推荐）
-
-```
-https://{WorkspaceId}.{region}.maas.aliyuncs.com/compatible-mode/v1
-```
-
-- `{WorkspaceId}` 在控制台「业务空间详情」页获取。
-- 支持地域：`cn-beijing`、`ap-southeast-1`、`us-east-1`、`eu-central-1`、`ap-northeast-1`、`cn-hongkong`。
-- 鉴权方式：`Authorization: Bearer <API Key>`，API Key 通过环境变量 `DASHSCOPE_API_KEY` 配置。
-- **各地域 API Key 独立，不能跨地域混用**；Base URL 必须与同一计费方案的 Key 配套，否则返回 401。
-
-旧域名 `dashscope.aliyuncs.com`（北京）和 `dashscope-intl.aliyuncs.com`（新加坡）仍可用，但自 2026 年 9 月 30 日起不再支持新特性，建议迁移至专属域名。
-
-### Token Plan / Coding Plan（交互式工具专用）
-
-| 计费方案 | OpenAI 兼容 Base URL |
-|----------|---------------------|
-| Token Plan | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` |
-| Coding Plan | `https://coding.dashscope.aliyuncs.com/v1` |
-
-这两类方案使用 `sk-sp-` 开头的专属 Key，**仅限 Claude Code、Codex 等 AI 工具交互式使用，不能用于后端服务**。Key 与 Base URL 必须严格配套——误用按量计费地址会产生额外扣费且无法用 Credits 抵扣。
-
-## 快速接入示例
+## 迁移三要素
 
 ```python
 import os
 from openai import OpenAI
 
 client = OpenAI(
-    api_key=os.environ["DASHSCOPE_API_KEY"],
+    api_key=os.environ["DASHSCOPE_API_KEY"],   # 百炼 API Key
     base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
 )
-response = client.chat.completions.create(
-    model="qwen4-max",
+
+resp = client.chat.completions.create(
+    model="qwen3.7-plus",                      # 百炼模型 ID
     messages=[{"role": "user", "content": "你好"}],
 )
-print(response.choices[0].message.content)
 ```
 
-SDK 安装：Python `pip install -U openai`，Node.js `npm install --save openai`，Go `go get github.com/openai/openai-go/v3`，Java 引入 `com.openai:openai-java`（推荐 ≥3.5.0）。
+HTTP 直调时在 `base_url` 后拼接路径，鉴权统一为 `Authorization: Bearer $DASHSCOPE_API_KEY`。建议将 Key 写入环境变量，不要硬编码。
+
+## 接入地址
+
+### 模型调用（按量计费）
+
+推荐使用业务空间专属域名，`{WorkspaceId}` 在控制台「业务空间详情」页查看：
+
+```
+https://{WorkspaceId}.<region>.maas.aliyuncs.com/compatible-mode/v1
+```
+
+可用 region：`cn-beijing`、`ap-southeast-1`、`us-east-1`、`eu-central-1`、`ap-northeast-1`、`cn-hongkong`。各地域覆盖的接口并不一致：Chat/Vision 覆盖北京、新加坡、弗吉尼亚、东京；Responses 额外覆盖法兰克福、中国香港；Conversations 与 Batch（文件输入）目前仅文档化北京与新加坡。以控制台实际可用地域为准。
+
+旧域名 `https://dashscope.aliyuncs.com`（新加坡 `dashscope-intl.aliyuncs.com`）仍可用，但自 2026 年 9 月 30 日起不再支持新特性，请求超时仅 600 秒（专属域名为 3600 秒）。从旧域名迁移只需替换域名，`/compatible-mode/v1` 路径保持不变。
+
+### 订阅套餐（凭证与地址隔离）
+
+| 计费方案 | API Key | OpenAI 兼容 Base URL |
+| --- | --- | --- |
+| 按量计费 | 普通百炼 Key | `https://{WorkspaceId}.<region>.maas.aliyuncs.com/compatible-mode/v1` |
+| Token Plan | `sk-sp-` 前缀 | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` |
+| Coding Plan | `sk-sp-` 前缀 | `https://coding.dashscope.aliyuncs.com/v1` |
+
+三套凭证与地址**不能混用**，否则无法正确抵扣套餐额度。注意 Coding Plan 的路径是 `/v1`，不带 `compatible-mode`。
+
+### 鉴权约束
+
+- API Key 按地域绑定，跨地域调用返回 HTTP 401，`code=invalid_api_key`。
+- Agents API 的 Key 必须属于目标工作空间，只能访问该空间下的资源。
+- RAM 子账号需先在百炼权限管理中授权。
+
+## 兼容接口一览
+
+| 接口 | 路径（相对 `base_url`） | 用途 |
+| --- | --- | --- |
+| Chat Completions | `/chat/completions` | 文本/多模态对话，最通用的迁移入口 |
+| Responses | `/responses` | 内置工具（联网搜索、代码解释器）、服务端托管上下文 |
+| Vision | `/chat/completions` | 图像理解、OCR（Qwen-VL / Qwen-OCR） |
+| Embeddings | `/embeddings` | 文本向量化 |
+| Files | `/files` | 上传调优数据集、文档、批量任务输入 |
+| Batch（文件输入） | `/batches` | 异步大批量离线推理 |
+| Batch Chat | `batch.dashscope.aliyuncs.com` 上的 `/chat/completions` | 单请求同步批量推理，成本更低 |
+| Conversations | `/conversations` | 会话持久化，配合 Responses 自动注入历史 |
+| Agents | `/agents`、`/agents/sessions` | 创建 Agent、开启 Session、SSE 接收执行过程 |
+
+Responses 旧路径 `/api/v2/apps/protocols/compatible-mode/v1/responses` 已停止维护，须迁移至 `/compatible-mode/v1/responses`。
+
+## 在百炼各场景中的用法
+
+**模型调用**：Chat Completions 是迁移成本最低的入口，覆盖 Qwen 商业版/开源版、Qwen-VL、Qwen-Coder、Qwen-Omni 及 DeepSeek、Kimi、GLM、MiniMax 等第三方模型。需要 Agent 原生能力或服务端管理对话历史时改用 Responses，但其模型支持列表更窄，非列表内模型仅具备基础兼容能力。
+
+**应用调用（智能体/工作流）**：走 OpenAI 兼容的 Responses 协议，端点为 `POST https://dashscope.aliyuncs.com/api/v2/apps/agent/{APP_ID}/compatible-mode/v1/responses`，请求体 `background=true` 即转为异步调用。该路径与模型调用的 `/compatible-mode/v1` 不同，且相关文档标注仅适用于华北2（北京）。
+
+**Agents API**：语义对齐 `client.beta.agents.*`，资源包括 Agents、Sessions、Environments、Vaults。`OpenAI-Beta: agents=v1` 头仅为兼容客户端，可省略。
+
+**检索链路**：通用文本向量的同步接口同时提供 OpenAI 兼容与 DashScope 两种协议；多模态向量与 Rerank 走各自专用接口。
+
+**文件与批量**：新项目建议优先使用 OpenAI 兼容 File 接口（`/compatible-mode/v1/files`），DashScope 原生 `/api/v1/files` 主要用于兼容历史场景。上传得到的 `file_id` 可用于调优、文档分析与 Batch 任务。
+
+**框架与工具**：LangChain（Python / JS / Java）可直接接入；Cherry Studio、Chatbox、Cline、VS Code、Codex、Qwen Code、OpenCode 等工具在「自定义模型」中选择 OpenAI Compatible，填入 Base URL、对应计费方案的 Key 与模型 ID 即可。Anthropic 协议工具（如 Claude Code）须改用 `/apps/anthropic` 端点，不能用 OpenAI 兼容地址。
 
 ## 关键参数
 
-### Chat Completions 核心参数
+**Chat Completions**
 
 | 参数 | 说明 |
-|------|------|
-| `model` | 必选，模型 ID，区分大小写 |
-| `messages` | 必选，角色为 `system` / `user` / `assistant`；`content` 可为字符串或数组（多模态） |
-| `stream` | 部分模型仅支持流式，非流式调用会报 `InvalidParameter` |
-| `max_tokens` | 取值 `[1, 模型最大输出 Token 数]` |
-| `temperature` | 采样温度，范围 [0, 2) |
-| `top_p` | 核采样，范围 (0, 1] |
+| --- | --- |
+| `model` | 必填，模型 ID，区分大小写、前后不得有空格 |
+| `messages` | 必填，按对话顺序排列；纯文本时 `content` 为 string，多模态或显式缓存时为 array |
+| `stream` | 流式输出，长请求建议开启以降低超时风险 |
+| `tools` | Function Calling / 工具调用 |
+| `extra_body.enable_thinking` | 百炼扩展参数，开启思考模式（OpenAI SDK 需置于 `extra_body`） |
 
-### 思考模式参数
+**Embeddings**：`dimensions` 控制向量维度（如 text-embedding-v4 支持 2048/1536/1024/768/512/256/128/64，默认 1024）；v1/v2 与 async 系列不支持该参数，固定 1536。
 
-| 参数 | 约束 |
-|------|------|
-| `enable_thinking` | 开启深度思考；**仅支持流式**，非流式须设为 `false`；开启时 `incremental_output` 必须为 `true` |
-| `reasoning_effort` | 思考强度：`low` / `high` / `xhigh`；不能与 `thinking_budget` 同时设置（qwen4-max） |
-| `thinking_budget` | 正整数，不超过模型最大思维链长度 |
+**Files**：`purpose` 取 `fine-tune` / `file-extract` / `batch`，决定后续用途与单文件大小上限（300 MB / 150 MB / 500 MB）。虽标注非必选，建议始终显式指定。
 
-### 其他常用参数
+**Agents**：创建 Agent 必填 `model`（缺失返回 400，`error.param=model`）；创建 Session 必填 `agent_id`，`environment={"type":"none"}` 表示不创建沙箱——此时不提供 Shell、文件读写等内置工具，也不支持环境侧 MCP。
 
-- `enable_search`：联网搜索，仅部分模型支持，不支持的模型传 `true` 会报错。
-- `detail`（图像）：`high`（默认，上限 16777216 像素）、`low` / `auto`（上限 2621440 像素）。
-- Embedding 接口的 `dimension`：输出向量维度，需在模型支持范围内选择。
+**应用 Responses**：`background=true` 切换异步；子业务空间的应用需额外传 Workspace ID。
 
-## 在不同场景中的使用
+## 与其他协议的关系
 
-**直接 API 调用**：后端服务通过 OpenAI SDK 发起 HTTP 请求，适用于对话、RAG、Agent 等生产场景。推荐使用业务空间专属域名以获得更高吞吐和空间级流量隔离。
+百炼同时提供 OpenAI 兼容、Anthropic 兼容（`/apps/anthropic`）与 DashScope 原生（`/api/v1/...`）三套协议，共享同一套模型与 API Key。选型原则：复用 OpenAI 生态选 OpenAI 兼容；迁移 Anthropic 应用选 Anthropic 兼容；需要最完整的功能集与参数支持选 DashScope 原生。
 
-**框架集成**：LangChain、LlamaIndex（OpenAILike 模块）、Spring AI Alibaba 等框架均可通过填写百炼的 Base URL 和 API Key 接入，复用框架已有的 Chain、Index、Retriever 等抽象。
+## 注意事项
 
-**AI 编程工具与聊天客户端**：Claude Code、Codex、Qwen Code、Cursor、Cherry Studio 等工具只要支持自定义 OpenAI 兼容端点，填入对应计费方案的 Base URL + Key + 模型 ID 即可使用。Base URL 结尾不要追加 `/chat/completions`（VS Code 的 `models[].url` 字段例外）。
-
-**专用模型调用**：意图理解（`tongyi-intent-detect-v3`）、OCR（`qwen3.5-ocr`）、GUI 自动化（`gui-plus`）均支持 OpenAI 兼容接口。但 `qwen-deep-research` 仅支持 DashScope Python SDK，不走兼容接口。
-
-## 常见配置问题
-
-| 现象 | 原因 | 解决 |
-|------|------|------|
-| 401 | Key 与 Base URL 不配套（跨地域或跨计费方案） | 确认同地域、同方案 |
-| 403 | Token Plan / Coding Plan Key 误用按量计费地址 | 切换到对应专属 Base URL |
-| `InvalidParameter`（stream 相关） | 模型仅支持流式但发起了非流式请求 | 设置 `stream=true` |
-| 思考模式报错 | 非流式下 `enable_thinking=true` | 改为流式或关闭思考 |
+- 各兼容接口的模型支持列表不一致，接入前以对应接口文档与控制台模型市场的实际列表为准。
+- 部分文档示例中的模型名（如 Agents 快速开始的 `qwen3.8-max`）可能为占位或过时值，不要直接复制。
+- 第三方直供模型仅在中国站华北2（北京）可用，且需先在控制台开通服务。
+- 兼容不等于等价：OpenAI 特有参数未必全部支持，百炼扩展能力（思考模式、联网搜索等）需通过 `extra_body` 或 Responses 接口传入。
 
 ## 关联主题页
 
-- [preparations](../api/preparations.md)
-- [qwen api reference](../api/qwen-api-reference.md)
 - [toolkits and frameworks](../api/toolkits-and-frameworks.md)
-- [get started with models](../guides/get-started-with-models.md)
+- [qwen api reference](../api/qwen-api-reference.md)
+- [application call](../api/application-call.md)
+- [openai compatible agents api](../api/openai-compatible-agents-api.md)
+- [vector and sort](../api/vector-and-sort.md)
+- [file management api](../api/file-management-api.md)
 - [use chat client or development tool](../guides/use-chat-client-or-development-tool.md)
-- [token plan guide](../guides/token-plan-guide.md)
 - [coding plan guide](../guides/coding-plan-guide.md)
-- [model experience embedding rerank model](../guides/model-experience-embedding-rerank-model.md)
-- [more models](../api/more-models.md)
-- [frameworks](../api/frameworks.md)
+- [get started with models](../guides/get-started-with-models.md)
 
 

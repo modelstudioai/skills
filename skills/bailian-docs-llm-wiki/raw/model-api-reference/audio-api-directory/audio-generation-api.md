@@ -10,9 +10,9 @@ source_url: https://help.aliyun.com/zh/model-studio/audio-generation-api
 
 ## 接入前准备
 
-获取对应地域的 [API Key](../preparations/get-api-key.md) 和[业务空间 ID](../../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md)，分别配置为环境变量 `DASHSCOPE_API_KEY` 和 `SFM_WORKSPACE_ID`。下文示例以北京地域为例。
-
-请求方法为 HTTPS POST，端点如下，其中 `{WorkspaceId}` 为业务空间 ID：
+> **说明**
+>
+> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[音频生成](../../model-user-guide/model-experience/speech-and-audio/audio-generation.md#%E6%94%AF%E6%8C%81%E7%9A%84%E6%A8%A1%E5%9E%8B)。
 
 <a id="sec-tabs"></a>
 
@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/audio-generation-api
 
 #### 华北2（北京）
 
-`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer`
+POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer`
 
 <a id="新加坡"></a>
 
@@ -30,7 +30,7 @@ source_url: https://help.aliyun.com/zh/model-studio/audio-generation-api
 
 #### 新加坡
 
-`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer`
+POST`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer`
 
 <a id="请求头"></a>
 
@@ -49,7 +49,7 @@ source_url: https://help.aliyun.com/zh/model-studio/audio-generation-api
 
 ```bash
 curl --request POST \
-  "https://$SFM_WORKSPACE_ID.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer" \
+  "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer" \
   --max-time 300 \
   --header "Authorization: Bearer $DASHSCOPE_API_KEY" \
   --header 'Content-Type: application/json' \
@@ -149,9 +149,8 @@ import requests
 
 reference1 = base64.b64encode(Path("reference1.wav").read_bytes()).decode("ascii")
 reference2 = base64.b64encode(Path("reference2.wav").read_bytes()).decode("ascii")
-workspace_id = os.environ["SFM_WORKSPACE_ID"]
 endpoint = (
-    f"https://{workspace_id}.cn-beijing.maas.aliyuncs.com"
+    "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com"
     "/api/v1/services/audio/tts/SpeechSynthesizer"
 )
 response = requests.post(

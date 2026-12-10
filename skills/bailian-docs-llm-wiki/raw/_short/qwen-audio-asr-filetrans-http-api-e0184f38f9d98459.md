@@ -8,7 +8,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-htt
 
 > **说明**
 >
-> 示例使用华北2（北京）地域。将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。
+> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[非实时语音识别](../model-user-guide/model-experience/speech-and-audio/speech-recognition/non-realtime-speech-recognition-user-guide.md#4a43cc1bb7kxg)。
 
 <a id="4a1eca9360nd1"></a>
 
@@ -20,7 +20,23 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-htt
 
 <a id="h2-ep"></a>
 
+<a id="sec-tabs"></a>
+
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
+
 POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription`
+
+<a id="新加坡"></a>
+
+<a id="新加坡-h4"></a>
+
+#### 新加坡
+
+POST`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audio/asr/transcription`
 
 <a id="请求头"></a>
 
@@ -246,7 +262,7 @@ POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/as
 
 任务状态。提交成功时返回`PENDING`。
 
-<a id="sec-tabs"></a>
+<a id="sec-tabs-2"></a>
 
 <a id="普通转写"></a>
 
@@ -393,7 +409,23 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/a
 > -   主动轮询时，主账号及其子账号的总查询频率默认不超过 20 QPS。可从每个任务 2～5 秒的查询间隔开始，根据并行任务数调整。
 > -   如需批量查询最近 24 小时内提交的任务，或取消 `PENDING` 状态的任务，请参见[管理异步任务](../model-api-reference/more-about-models/manage-asynchronous-tasks.md)。
 
+<a id="sec-tabs-3"></a>
+
+<a id="华北2-北京-2"></a>
+
+<a id="华北2-北京-2-h4"></a>
+
+#### 华北2（北京）
+
 GET`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
+
+<a id="新加坡-2"></a>
+
+<a id="新加坡-2-h4"></a>
+
+#### 新加坡
+
+GET`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/tasks/{task_id}`
 
 <a id="请求头-2"></a>
 
@@ -538,7 +570,7 @@ GET`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
 
 本次调用消耗的总 Token 数，等于 `input_tokens` 与 `output_tokens` 之和。
 
-<a id="sec-tabs-2"></a>
+<a id="sec-tabs-4"></a>
 
 <a id="成功"></a>
 
@@ -719,7 +751,7 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/70c92287-6
 curl --location --output transcription.json "$TRANSCRIPTION_URL"
 ```
 
-<a id="sec-tabs-3"></a>
+<a id="sec-tabs-5"></a>
 
 <a id="普通转写-2"></a>
 

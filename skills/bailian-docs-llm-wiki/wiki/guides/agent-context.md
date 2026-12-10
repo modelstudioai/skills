@@ -1,58 +1,51 @@
 # agent context
 
-Agent 上下文（Agent Context）是百炼平台为智能体应用提供的外部能力接入层，用于在模型推理之外补充知识、记忆、外部数据与文档解析能力。它由 Knowledge、Memory、Connector、ParseX 四个子模块组成，各模块可独立配置并按需挂载到 Agent 上。本页汇总模块划分与接入入口，具体参数以各子模块文档为准。
+Agent 上下文是百炼平台为智能体应用提供的一组上下文供给能力的统称，用于解决"模型本身不知道什么"的问题。根据 [Agent 上下文](../../raw/application-user-guide/agent-context.md)，该能力集合由四个相互独立的组件构成：Knowledge（原 RAG）、Memory、Connector 和 ParseX，分别覆盖知识检索、长期记忆、外部系统连接与文档解析。开发者可按需组合，而非必须全部启用。
 
-## 支持的模块与功能
+## 组件构成
 
-根据 [Agent 上下文](../../raw/application-user-guide/agent-context.md) 的目录结构，当前包含以下四类能力：
+[Agent 上下文](../../raw/application-user-guide/agent-context.md) 中列出的四个组件及其文档入口如下：
 
-| 模块 | 定位 | 典型用途 |
+| 组件 | 定位 | 原文档相对路径 |
 | --- | --- | --- |
-| Knowledge（原 RAG） | 知识库检索 | 将私有文档切片入库，在对话时召回相关片段作为上下文 |
-| Memory | 记忆库 | 跨会话保存用户偏好、事实性信息，实现长期记忆 |
-| Connector | 外部连接 | 对接外部数据源 / 服务，扩展 Agent 可调用的数据边界 |
-| ParseX | 文档解析 | 将非结构化文件转换为可供检索或推理使用的结构化内容 |
+| Knowledge（原 RAG） | 知识库 / 检索增强 | `knowledge-base.md` |
+| Memory | 记忆库，跨会话上下文留存 | `agent-context/memory-library-overview.md` |
+| Connector | 连接器，对接外部数据与服务 | `agent-context/overview.md` |
+| ParseX | 文档解析，为非结构化内容入库做前置处理 | `agent-context/getting-started-overview.md` |
 
-> **注意**：Knowledge 模块在文档中已标注为「原 RAG」。若你在旧版控制台、SDK 示例或历史工单中看到 `RAG` 相关命名，应理解为同一能力的旧称，新代码与配置请以 Knowledge 为准。
-
-## 关键概念与配置项
-
-[Agent 上下文](../../raw/application-user-guide/agent-context.md) 本身是一个索引页，未列出统一的参数字段。实际开发中需要关注的配置分布在各子模块内，建议按以下顺序确认：
-
-1. **资源标识**：知识库 / 记忆库 / 连接器的实例 ID，是 Agent 引用上下文资源的唯一凭据。
-2. **绑定关系**：一个 Agent 可挂载哪些上下文模块、是否支持多实例并存。
-3. **召回与写入策略**：Knowledge 的检索条数与相似度阈值、Memory 的写入触发条件与过期策略。
-4. **解析范围**：ParseX 支持的文件格式与大小上限。
-
-上述字段的具体名称、取值范围和默认值请查阅对应子模块文档，不要直接沿用其他模块的参数名。
+> **注意**：Knowledge 组件在旧版文档与部分控制界面中仍以 "RAG" 命名，[Agent 上下文](../../raw/application-user-guide/agent-context.md) 已明确标注为"Knowledge（原 RAG）"。检索旧资料或对接旧接口时，遇到 RAG 相关命名应视为同一能力，以 Knowledge 为准。
 
 ## 使用方式
 
-典型的接入流程如下：
+原文是一个能力目录页，本身不包含调用示例。实际接入路径为：
 
-```text
-1. 创建上下文资源（知识库 / 记忆库 / 连接器 / 解析任务）
-2. 导入或同步数据，等待索引 / 解析完成
-3. 在 Agent 配置中绑定该资源
-4. 发起对话，验证上下文是否被正确召回
-5. 通过日志或调试面板检查召回片段与命中情况
-```
+1. 确认所需的上下文类型——静态领域知识选 Knowledge，用户/会话级状态选 Memory，外部系统实时数据选 Connector。
+2. 若知识来源是 PDF、扫描件、表格等非结构化文件，先经 ParseX 处理，再写入 Knowledge。
+3. 进入对应组件的子文档获取创建、配置与 API 细节（路径见上表）。
+4. 在智能体应用配置中挂载已创建的上下文资源，由运行时在推理前注入。
 
-各模块的快速入门与详细操作步骤，见 [Agent 上下文](../../raw/application-user-guide/agent-context.md) 中列出的子页面：
+各组件的具体开通条件、SDK 方法与请求体字段，需以对应子文档为准，本页不做推断。
 
-- Knowledge（原 RAG）：`agent-context/knowledge-base.md`
-- Memory：`agent-context/memory-library-overview.md`
-- Connector：`agent-context/overview.md`
-- ParseX：`agent-context/getting-started-overview.md`
+## 关键参数
 
-## 限制和注意事项
+[Agent 上下文](../../raw/application-user-guide/agent-context.md) 未列出任何参数字段、模型清单或配额数值。因此：
 
-- **上下文不等于模型能力**：挂载知识库或记忆库不会改变底层模型的上下文窗口上限，召回内容仍会占用 token，需自行控制召回条数与片段长度。
-- **数据就绪存在延迟**：文档导入、切片、向量化及 ParseX 解析均为异步过程，创建后立即调用可能召回为空，应在状态就绪后再联调。
-- **模块间职责不重叠**：Knowledge 面向静态知识，Memory 面向会话产生的动态信息；把用户长期偏好写入知识库通常不是合适做法。
-- **权限与隔离**：上下文资源属于工作空间级资产，跨工作空间引用需确认授权，避免在多租户场景下发生数据串用。
+- **支持的模型**：原文未给出兼容模型列表，不能假定所有百炼模型都支持全部四类上下文注入，需在应用配置页或各组件文档中确认。
+- **参数与配额**：切片策略、召回条数、记忆保留周期、Connector 鉴权方式等参数均不在本页覆盖范围内。
+- **计费**：原文未涉及，请以各组件文档及计费说明为准。
 
-> **注意**：本页依据的原始文档为目录型页面，仅给出模块划分，未包含参数表、配额与计费说明。涉及具体限额（如单库文档数、文件大小、记忆条目上限）时，请以子模块文档和控制台实际提示为准，勿据此页做容量规划。
+开发时建议直接以子文档中的接口定义为唯一事实来源，避免依据本目录页做容量或兼容性假设。
+
+## 限制与注意事项
+
+- **目录页不等于规格说明**：本页仅描述组件划分与相互关系，任何参数级结论都应回到子文档验证。
+- **组件相互独立**：四个组件是并列能力，不存在"启用 Knowledge 即自动获得 Memory"的隐含依赖；ParseX 与 Knowledge 之间是典型的前后处理关系，但仍需显式配置。
+- **命名迁移风险**：RAG → Knowledge 的更名可能导致旧链接、旧字段名失效，集成前请核对当前接口版本。
+- **文档层级较深**：Memory、Connector、ParseX 的文档位于 `agent-context/` 子目录下，而 Knowledge 位于上一级，检索时注意路径差异。
+
+## 延伸阅读
+
+组件细节参见 [Agent 上下文](../../raw/application-user-guide/agent-context.md) 中列出的四个子文档入口。
 
 ## 来源文档
 

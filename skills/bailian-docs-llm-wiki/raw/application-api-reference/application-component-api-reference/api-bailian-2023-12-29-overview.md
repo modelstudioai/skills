@@ -93,11 +93,11 @@ source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-overv
 
 | API | 标题 | API概述 |
 | --- | --- | --- |
-| [CreatePromptTemplate](../../_short/api-bailian-2023-12-29-createprompttemplate-5d322a6c80396e15.md) | 创建Prompt模板 | 创建Prompt模板。 |
-| [GetPromptTemplate](../../_short/api-bailian-2023-12-29-getprompttemplate-33268b72d11a1cac.md) | 获取Prompt模板 | 基于模板Id获取Prompt模板。 |
-| [UpdatePromptTemplate](../../_short/api-bailian-2023-12-29-updateprompttemplate-e09e2567b2b8646d.md) | 更新Prompt模板 | 基于模板Id增量更新Prompt模板。 |
-| [DeletePromptTemplate](../../_short/api-bailian-2023-12-29-deleteprompttemplate-e7dac02713c2120e.md) | 删除Prompt模板 | 基于模板Id删除Prompt模板。 |
-| [ListPromptTemplates](../../_short/api-bailian-2023-12-29-listprompttemplates-16aa76e6889fef61.md) | 获取Prompt模板列表 | 获取Prompt模板列表。 |
+| [CreatePromptTemplate](../../_short/api-bailian-2023-12-29-createprompttemplate-1194e536beb0529a.md) | 创建Prompt模板 | 创建Prompt模板。 |
+| [GetPromptTemplate](../../_short/api-bailian-2023-12-29-getprompttemplate-584c357dd7cb48d6.md) | 获取Prompt模板 | 基于模板Id获取Prompt模板。 |
+| [UpdatePromptTemplate](../../_short/api-bailian-2023-12-29-updateprompttemplate-519fb4af5ea50522.md) | 更新Prompt模板 | 基于模板Id增量更新Prompt模板。 |
+| [DeletePromptTemplate](../../_short/api-bailian-2023-12-29-deleteprompttemplate-b441fa1b9c777b81.md) | 删除Prompt模板 | 基于模板Id删除Prompt模板。 |
+| [ListPromptTemplates](../../_short/api-bailian-2023-12-29-listprompttemplates-ab5ba5362e93cfcd.md) | 获取Prompt模板列表 | 获取Prompt模板列表。 |
 
 <a id="其他"></a>
 
@@ -118,6 +118,6 @@ source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-overv
 | [UpdateMemoryNode](../../_short/api-bailian-2023-12-29-updatememorynode-c71c6bef92b1ecc3.md) | 更新记忆片段 | 更新记忆片段。 |
 | [DeleteMemoryNode](../../_short/api-bailian-2023-12-29-deletememorynode-21f72ddcbaecd822.md) | 删除记忆片段 | 删除记忆片段。 |
 | [ListMemoryNodes](../../_short/api-bailian-2023-12-29-listmemorynodes-ec6bee0a62fb4cb8.md) | 获取记忆片段列表 | 获取记忆片段列表。 |
-| [GetAlipayTransferStatus](../../_short/api-bailian-2023-12-29-getalipaytransferstatus-1e6bc508cb390a4f.md) | 查询支付宝打赏状态 | 查询应用中绑定的支付宝钱包的打赏状态。 |
-| [GetAlipayUrl](../flow-agent-api/api-bailian-2023-12-29-dir-others/api-bailian-2023-12-29-getalipayurl.md) | 获取支付宝打赏URL | 获取应用上支付宝的打赏链接。 |
-| [ApplyTempStorageLease](../../_short/api-bailian-2023-12-29-applytempstoragelease-23a13524c8ed9f9d.md) | 申请临时文件上传许可 | 该接口用于高代码部署，其他场景暂不支持。用于申请临时文件上传许可，之后需要自己完成文件上传动作。 |
+| [GetAlipayTransferStatus](../../_short/api-bailian-2023-12-29-getalipaytransferstatus-04aa88852762fd85.md) | 查询支付宝打赏状态 | 查询应用中绑定的支付宝钱包的打赏状态。 |
+| [GetAlipayUrl](../../_short/api-bailian-2023-12-29-getalipayurl-e6e9715d5164f74a.md) | 获取支付宝打赏URL | 获取应用上支付宝的打赏链接。 |
+| [ApplyTempStorageLease](../../_short/api-bailian-2023-12-29-applytempstoragelease-5a38ce0eefc66408.md) | 申请临时文件上传许可 | 该接口用于高代码部署，其他场景暂不支持。用于申请临时文件上传许可，之后需要自己完成文件上传动作。 |

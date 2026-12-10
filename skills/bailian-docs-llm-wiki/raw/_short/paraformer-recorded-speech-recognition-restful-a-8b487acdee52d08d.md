@@ -6,23 +6,15 @@ source_url: https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-r
 
 本文介绍Paraformer非实时语音识别HTTP API的参数和接口细节。
 
-> **重要**
->
-> 阿里云百炼为华北2（北京）地域推出了业务空间专属域名，能够为推理请求提供卓越的性能和更高的稳定性，建议从 `dashscope.aliyuncs.com` 迁移至 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`。
->
-> `{WorkspaceId}`需要替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。现有域名仍可正常使用。
-
-**用户指南：**[非实时语音识别](../model-user-guide/model-experience/speech-and-audio/speech-recognition/non-realtime-speech-recognition-user-guide.md)
-
-目前提供了[提交任务接口](paraformer-recorded-speech-recognition-restful-a-8b487acdee52d08d.md#418f2ac8ecxm4)和[查询任务接口](paraformer-recorded-speech-recognition-restful-a-8b487acdee52d08d.md#480630e0582sb)，通常情况下，您可以先调用提交任务接口上传识别任务，然后循环调用查询任务接口，直至任务完成。
-
 <a id="前提条件"></a>
 
 <a id="1af55f16ac01q"></a>
 
 ## 前提条件
 
-已开通服务并[获取与配置 API Key](../model-api-reference/preparations/get-api-key.md)。请[配置API Key到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)，而非硬编码在代码中，防范因代码泄露导致的安全风险。
+> **说明**
+>
+> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[非实时语音识别](../model-user-guide/model-experience/speech-and-audio/speech-recognition/non-realtime-speech-recognition-user-guide.md#4a43cc1bb7kxg)。
 
 > **说明**
 >
@@ -44,11 +36,20 @@ source_url: https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-r
 
 ### 基本信息
 
-<table><tbody><tr><td><strong>接口描述</strong></td><td><p>提交语音识别任务。</p></td></tr><tr><td><strong>URL</strong></td><td><div><a id="code-block"></a><pre class="language-http"><code>https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription
-</code></pre></div></td></tr><tr><td><strong>请求方法</strong></td><td><p>POST</p></td></tr><tr><td><strong>请求头</strong></td><td><div><a id="code-block-2"></a><pre class="language-http"><code>Authorization: Bearer {api-key} // 需替换为您自己的API Key
+<a id="sec-tabs"></a>
+
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
+
+POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription`
+
+<table><tbody><tr><td><strong>接口描述</strong></td><td><p>提交语音识别任务。</p></td></tr><tr><td><strong>请求方法</strong></td><td><p>POST</p></td></tr><tr><td><strong>请求头</strong></td><td><div><a id="code-block"></a><pre class="language-http"><code>Authorization: Bearer {api-key} // 需替换为您自己的API Key
 Content-Type: application/json
 X-DashScope-Async: enable // 请勿遗漏该请求头，否则无法提交任务
-</code></pre></div></td></tr><tr><td><strong>消息体</strong></td><td><div><p>包含所有<a href="paraformer-recorded-speech-recognition-restful-a-8b487acdee52d08d.md#493b0f8f2ap0y">请求参数</a>的消息体如下，对于可选字段，在实际业务中可根据需求省略：</p><a id="code-block-3"></a><pre class="language-json"><code>{
+</code></pre></div></td></tr><tr><td><strong>消息体</strong></td><td><div><p>包含所有<a href="paraformer-recorded-speech-recognition-restful-a-8b487acdee52d08d.md#493b0f8f2ap0y">请求参数</a>的消息体如下，对于可选字段，在实际业务中可根据需求省略：</p><a id="code-block-2"></a><pre class="language-json"><code>{
     &quot;model&quot;:&quot;paraformer-v2&quot;, //模型名，必选
     &quot;input&quot;:{
         &quot;file_urls&quot;:[
@@ -84,7 +85,7 @@ X-DashScope-Async: enable // 请勿遗漏该请求头，否则无法提交任务
 
 以下为调用提交任务接口的cURL示例：
 
-<a id="code-block-4"></a>
+<a id="code-block-3"></a>
 
 ```bash
 curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription' \
@@ -94,7 +95,7 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/servi
      --data '{"model":"paraformer-v2","input":{"file_urls":["{YOUR_AUDIO_URL}"]},"parameters":{"channel_id":[0]}}'
 ```
 
-<table><thead><tr><th><strong>参数</strong></th><th><strong>类型</strong></th><th><strong>默认值</strong></th><th><strong>是否必须</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><p>model</p></td><td><p>string</p></td><td><ul><li></li></ul></td><td><p>是</p></td><td><p>指定用于音视频文件转写的Paraformer模型名。参见<a href="https://help.aliyun.com/zh/model-studio/recording-file-recognition">支持的模型</a>。</p></td></tr><tr><td><p>file_urls</p></td><td><p>array[string]</p></td><td><ul><li></li></ul></td><td><p>是</p></td><td><p>音视频文件转写的URL列表，支持HTTP / HTTPS协议，单次请求仅支持1个URL。</p><div><div><p><strong>重要</strong>文件URL的路径中如果包含空格、中文或其他需要编码的字符，请先进行URL编码（例如将空格编码为<code>%20</code>），避免文件下载失败。已编码的URL请勿重复编码。</p></div></div><p>若录音文件存储在阿里云OSS，使用RESTful API方式支持使用以 oss://为前缀的临时 URL。</p><div><div><p><strong>重要</strong></p><ul><li>临时 URL 有效期48小时，过期后无法使用，<strong>请勿用于生产环境。</strong></li><li>文件上传凭证接口限流为 100 QPS 且不支持扩容，<strong>请勿用于生产环境、高并发及压测场景。</strong></li><li>生产环境建议使用<a href="https://help.aliyun.com/zh/oss/user-guide/what-is-oss">阿里云OSS</a> 等稳定存储，确保文件长期可用并规避限流问题。</li></ul></div></div></td></tr><tr><td><p>vocabulary_id</p></td><td><p>string</p></td><td><ul><li></li></ul></td><td><p>否</p></td><td><p>最新热词ID，支持最新v2系列模型并配置语种信息，此次语音识别中生效此热词ID对应的热词信息。默认不启用。使用方法请参考<a href="../model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words.md">定制热词</a>。</p></td></tr><tr><td><p>channel_id</p></td><td><p>array[integer]</p></td><td><p>[0]</p></td><td><p>否</p></td><td><p>指定在多音轨音频文件中需要识别的音轨索引，索引从 0 开始。例如，[0] 表示识别第一个音轨，[0, 1] 表示同时识别第一和第二个音轨。如果省略此参数，则默认处理第一个音轨。</p><div><div><p><strong>重要</strong>指定的每一个音轨都将独立计费。例如，为单个文件请求 [0, 1] 会产生两笔独立的费用。</p></div></div></td></tr><tr><td><p>disfluency_removal_enabled</p></td><td><p>boolean</p></td><td><p>false</p></td><td><p>否</p></td><td><p>过滤语气词，默认关闭。</p></td></tr><tr><td><p>timestamp_alignment_enabled</p></td><td><p>boolean</p></td><td><p>false</p></td><td><p>否</p></td><td><p>是否启用时间戳校准功能，默认关闭。</p></td></tr><tr><td><p>special_word_filter</p></td><td><p>string</p></td><td><ul><li></li></ul></td><td><p>否</p></td><td><p>指定在语音识别过程中需要处理的敏感词，并支持对不同敏感词设置不同的处理方式。</p><p>若未传入该参数，系统将启用系统内置的敏感词过滤逻辑，识别结果中与<a href="https://dashscope.oss-cn-beijing.aliyuncs.com/samples/audio/paraformer/%E7%99%BE%E7%82%BC%E6%95%8F%E6%84%9F%E8%AF%8D%E5%88%97%E8%A1%A8_20230716.words.txt">阿里云百炼敏感词表</a>匹配的词语将被替换为等长的<code>*</code>。</p><p>若传入该参数，则可实现以下敏感词处理策略：</p><ul><li>替换为 <code>*</code>：将匹配的敏感词替换为等长的 <code>*</code>；</li><li>直接过滤：将匹配的敏感词从识别结果中完全移除。</li></ul><p>该参数的值应为一个 JSON 字符串，其结构如下所示：</p><a id="code-block-5"></a><pre class="language-json"><code>{
+<table><thead><tr><th><strong>参数</strong></th><th><strong>类型</strong></th><th><strong>默认值</strong></th><th><strong>是否必须</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><p>model</p></td><td><p>string</p></td><td><ul><li></li></ul></td><td><p>是</p></td><td><p>指定用于音视频文件转写的Paraformer模型名。参见<a href="https://help.aliyun.com/zh/model-studio/recording-file-recognition">支持的模型</a>。</p></td></tr><tr><td><p>file_urls</p></td><td><p>array[string]</p></td><td><ul><li></li></ul></td><td><p>是</p></td><td><p>音视频文件转写的URL列表，支持HTTP / HTTPS协议，单次请求仅支持1个URL。</p><div><div><p><strong>重要</strong>文件URL的路径中如果包含空格、中文或其他需要编码的字符，请先进行URL编码（例如将空格编码为<code>%20</code>），避免文件下载失败。已编码的URL请勿重复编码。</p></div></div><p>若录音文件存储在阿里云OSS，使用RESTful API方式支持使用以 oss://为前缀的临时 URL。</p><div><div><p><strong>重要</strong></p><ul><li>临时 URL 有效期48小时，过期后无法使用，<strong>请勿用于生产环境。</strong></li><li>文件上传凭证接口限流为 100 QPS 且不支持扩容，<strong>请勿用于生产环境、高并发及压测场景。</strong></li><li>生产环境建议使用<a href="https://help.aliyun.com/zh/oss/user-guide/what-is-oss">阿里云OSS</a> 等稳定存储，确保文件长期可用并规避限流问题。</li></ul></div></div></td></tr><tr><td><p>vocabulary_id</p></td><td><p>string</p></td><td><ul><li></li></ul></td><td><p>否</p></td><td><p>最新热词ID，支持最新v2系列模型并配置语种信息，此次语音识别中生效此热词ID对应的热词信息。默认不启用。使用方法请参考<a href="../model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words.md">定制热词</a>。</p></td></tr><tr><td><p>channel_id</p></td><td><p>array[integer]</p></td><td><p>[0]</p></td><td><p>否</p></td><td><p>指定在多音轨音频文件中需要识别的音轨索引，索引从 0 开始。例如，[0] 表示识别第一个音轨，[0, 1] 表示同时识别第一和第二个音轨。如果省略此参数，则默认处理第一个音轨。</p><div><div><p><strong>重要</strong>指定的每一个音轨都将独立计费。例如，为单个文件请求 [0, 1] 会产生两笔独立的费用。</p></div></div></td></tr><tr><td><p>disfluency_removal_enabled</p></td><td><p>boolean</p></td><td><p>false</p></td><td><p>否</p></td><td><p>过滤语气词，默认关闭。</p></td></tr><tr><td><p>timestamp_alignment_enabled</p></td><td><p>boolean</p></td><td><p>false</p></td><td><p>否</p></td><td><p>是否启用时间戳校准功能，默认关闭。</p></td></tr><tr><td><p>special_word_filter</p></td><td><p>string</p></td><td><ul><li></li></ul></td><td><p>否</p></td><td><p>指定在语音识别过程中需要处理的敏感词，并支持对不同敏感词设置不同的处理方式。</p><p>若未传入该参数，系统将启用系统内置的敏感词过滤逻辑，识别结果中与<a href="https://dashscope.oss-cn-beijing.aliyuncs.com/samples/audio/paraformer/%E7%99%BE%E7%82%BC%E6%95%8F%E6%84%9F%E8%AF%8D%E5%88%97%E8%A1%A8_20230716.words.txt">阿里云百炼敏感词表</a>匹配的词语将被替换为等长的<code>*</code>。</p><p>若传入该参数，则可实现以下敏感词处理策略：</p><ul><li>替换为 <code>*</code>：将匹配的敏感词替换为等长的 <code>*</code>；</li><li>直接过滤：将匹配的敏感词从识别结果中完全移除。</li></ul><p>该参数的值应为一个 JSON 字符串，其结构如下所示：</p><a id="code-block-4"></a><pre class="language-json"><code>{
   &quot;filter_with_signed&quot;: {
     &quot;word_list&quot;: [&quot;测试&quot;]
   },
@@ -115,7 +116,7 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/servi
 
 点击查看响应示例
 
-<a id="code-block-6"></a>
+<a id="code-block-5"></a>
 
 ```json
 {
@@ -144,8 +145,17 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/servi
 
 ### 基本信息
 
-<table><tbody><tr><td><strong>接口描述</strong></td><td><p>查询语音识别任务执行情况和结果。</p></td></tr><tr><td><strong>URL</strong></td><td><div><a id="code-block-7"></a><pre class="language-http"><code>https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}
-</code></pre></div></td></tr><tr><td><strong>请求方法</strong></td><td><p>POST</p></td></tr><tr><td><strong>请求头</strong></td><td><div><a id="code-block-8"></a><pre class="language-http"><code>Authorization: Bearer {api-key} // 需替换为您自己的API Key
+<a id="sec-tabs-2"></a>
+
+<a id="华北2-北京-2"></a>
+
+<a id="华北2-北京-2-h4"></a>
+
+#### 华北2（北京）
+
+POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
+
+<table><tbody><tr><td><strong>接口描述</strong></td><td><p>查询语音识别任务执行情况和结果。</p></td></tr><tr><td><strong>请求方法</strong></td><td><p>POST</p></td></tr><tr><td><strong>请求头</strong></td><td><div><a id="code-block-6"></a><pre class="language-http"><code>Authorization: Bearer {api-key} // 需替换为您自己的API Key
 </code></pre></div></td></tr><tr><td><strong>消息体</strong></td><td><p>无。</p></td></tr></tbody></table>
 
 <a id="请求参数-2"></a>
@@ -158,7 +168,7 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/servi
 
 点击查看请求示例
 
-<a id="code-block-9"></a>
+<a id="code-block-7"></a>
 
 ```bash
 curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}' --header "Authorization: Bearer $DASHSCOPE_API_KEY"
@@ -180,7 +190,7 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks
 
 当任务包含多个子任务时，只要存在任一子任务成功，整个任务状态将标记为`SUCCEEDED`，需通过`subtask_status`字段判断具体子任务结果。
 
-<a id="sec-tabs"></a>
+<a id="sec-tabs-3"></a>
 
 <a id="正常示例"></a>
 
@@ -188,7 +198,7 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks
 
 #### 正常示例
 
-<a id="code-block-10"></a>
+<a id="code-block-8"></a>
 
 ```json
 {
@@ -226,7 +236,7 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks
 
 “`code`”为错误码，“`message`”为错误信息，只有异常情况才有这两个字段，您可以通过这两个字段，对照[错误码](paraformer-recorded-speech-recognition-restful-a-8b487acdee52d08d.md#1dd0e8e854p6w)排查问题。
 
-<a id="code-block-11"></a>
+<a id="code-block-9"></a>
 
 ```json
 {
@@ -271,7 +281,7 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks
 
 点击查看识别结果示例
 
-<a id="code-block-12"></a>
+<a id="code-block-10"></a>
 
 ```json
 {
@@ -355,7 +365,7 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks
 
 以Python为例，代码如下：
 
-<a id="code-block-13"></a>
+<a id="code-block-11"></a>
 
 ```python
 import requests
@@ -452,7 +462,7 @@ print("transcription result: ", result)
 
 错误返回示例：
 
-<a id="code-block-14"></a>
+<a id="code-block-12"></a>
 
 ```json
 {

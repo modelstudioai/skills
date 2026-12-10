@@ -10,7 +10,11 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/video
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl video generate --help`。标注为 `<url-or-path>` 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。本文命令明细中，原有命令以 bl 2.8.0 为基准核实，`bl video retalk` 和 `bl video style` 以 bl 2.12.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl video generate --help`。标注为 `<url-or-path>` 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。本文命令明细中，原有命令以 bl 2.8.0 为基准核实，`bl video retalk` 和 `bl video style` 以 bl 2.12.0 为基准核实，视频默认模型与时长行为以 bl 2.21.0 为基准核实。
+
+> **说明**
+>
+> 使用 HappyWan 时需要与 API Key 地域一致的工作空间 Endpoint：通过 `--base-url` 指定新业务空间域名；北京地域未配置 base URL 时，可设置 `BAILIAN_WORKSPACE_ID`。旧版 DashScope 公共域名不支持 HappyWan，CLI 会在上传或提交前报用法错误。Token Plan 允许显式使用标准 happywan。使用 HappyWan 或 Prime 执行 `--async` 时，CLI 会随任务 ID 返回 `base_url` 和 `config`，查询或下载时分别传给 `--base-url` 和 `--config`。
 
 <a id="命令速查"></a>
 
@@ -20,7 +24,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/video
 
 ### bl video generate
 
-根据文本或图片生成视频（wan3.0-video / wan2.6-t2v / happyhorse-1.1-i2v）。需要 API Key 鉴权。
+根据文本或图片生成视频（happywan / wan3.0-video / wan2.6-t2v / happyhorse-1.1-i2v）。需要 API Key 鉴权。
 
 **语法**
 
@@ -32,14 +36,14 @@ bl video generate --prompt <text> [--image <url>] [flags]
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--model <model>` | string | 否 | 模型 ID（默认：wan3.0-video） |
+| `--model <model>` | string | 否 | 模型 ID（默认：happywan） |
 | `--prompt <text>` | string | 是 | 视频描述 |
 | `--image <url>` | string | 否 | 图生视频使用的输入图片 URL |
-| `--last-frame <url>` | string | 否 | 尾帧图片 URL（与 --image 配合，启用 kf2v 首尾帧模式） |
+| `--last-frame <url>` | string | 否 | 尾帧图片 URL。使用 HappyWan 时可单独传入，与 --image 配合时启用 kf2v 首尾帧模式。 |
 | `--negative-prompt <text>` | string | 否 | 负向提示词，用于排除不需要的内容 |
 | `--resolution <res>` | string | 否 | 分辨率：720P 或 1080P（默认：1080P） |
 | `--ratio <ratio>` | string | 否 | 宽高比（例如 16:9、9:16、1:1） |
-| `--duration <seconds>` | number | 否 | 视频时长，单位为秒（默认：5） |
+| `--duration <seconds>` | number | 否 | 视频时长，单位为秒。不传时使用模型 API 默认值（HappyWan 为智能时长）；HappyWan 的取值必须为整数 -1 或 2–45。 |
 | `--prompt-extend <bool>` | boolean | 否 | 是否启用提示词扩展（true/false）。不传时省略该参数（使用 DashScope 默认值）。 |
 | `--watermark <bool>` | boolean | 否 | 是否启用水印（true/false）。不传时使用 Profile 配置或 CLI 默认值 true。 |
 | `--seed <n>` | number | 否 | 用于复现生成结果的随机种子 |
@@ -70,7 +74,7 @@ bl video generate --prompt "一个人正在读书，固定镜头"
 
 ### bl video ref
 
-参考生视频（wan3.0-video / happyhorse-1.1-r2v / wan2.6-r2v）：支持多主体、多镜头和语音。需要 API Key 鉴权。
+参考生视频（happywan / wan3.0-video / happyhorse-1.1-r2v / wan2.6-r2v）：支持多主体、多镜头和语音。需要 API Key 鉴权。
 
 **语法**
 
@@ -82,15 +86,15 @@ bl video ref --prompt <text> --image <url>... [--ref-video <url>...] [flags]
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--model <model>` | string | 否 | 模型 ID（默认：wan3.0-video） |
+| `--model <model>` | string | 否 | 模型 ID（默认：happywan） |
 | `--prompt <text>` | string | 是 | 包含引用标记的视频描述（image1、video1 等） |
 | `--image <url>` | array | 否 | 参考图片 URL 或本地文件（多个主体时可重复） |
 | `--ref-video <url>` | array | 否 | 参考视频 URL 或本地文件（可重复） |
-| `--image-voice <url>` | array | 否 | 对应图片的语音 URL（按位置配对）。在 wan3.0-video 上作为 reference\_audio 条目发送（prompt 中用“音频1”“音频2”引用） |
-| `--video-voice <url>` | array | 否 | 对应参考视频的语音 URL（按位置配对）。在 wan3.0-video 上作为 reference\_audio 条目发送（prompt 中用“音频1”“音频2”引用） |
+| `--image-voice <url>` | array | 否 | 对应图片的语音 URL（按位置配对）。在 HappyWan 或 wan3.0-video 上作为 reference\_audio 条目发送（prompt 中用“音频1”“音频2”引用） |
+| `--video-voice <url>` | array | 否 | 对应参考视频的语音 URL（按位置配对）。在 HappyWan 或 wan3.0-video 上作为 reference\_audio 条目发送（prompt 中用“音频1”“音频2”引用） |
 | `--resolution <res>` | string | 否 | 分辨率：720P 或 1080P（默认：1080P） |
 | `--ratio <ratio>` | string | 否 | 宽高比（16:9、9:16、1:1） |
-| `--duration <seconds>` | number | 否 | 视频时长，单位为秒（默认：5） |
+| `--duration <seconds>` | number | 否 | 视频时长，单位为秒。不传时使用模型 API 默认值（HappyWan 为智能时长）；HappyWan 的取值必须为整数 -1 或 2–45。 |
 | `--prompt-extend <bool>` | boolean | 否 | 是否启用提示词扩展（true/false）。不传时省略该参数（使用 DashScope 默认值）。 |
 | `--watermark <bool>` | boolean | 否 | 是否启用水印（true/false）。不传时使用 Profile 配置或 CLI 默认值 true。 |
 | `--seed <n>` | number | 否 | 用于复现生成结果的随机种子 |
@@ -111,7 +115,7 @@ bl video ref --prompt "图片 1 中的人物在草地上奔跑" --image person.j
 
 ### bl video edit
 
-使用 happyhorse-1.0-video-edit 编辑视频（风格转换、对象替换等）。需要 API Key 鉴权。
+使用 happyhorse-1.0-video-edit 或 wan2.7-videoedit 编辑视频（风格转换、对象替换等）。需要 API Key 鉴权。
 
 **语法**
 
@@ -121,9 +125,13 @@ bl video ref --prompt "图片 1 中的人物在草地上奔跑" --image person.j
 bl video edit --video <url> --prompt <text> [flags]
 ```
 
+> **说明**
+>
+> 只接受兼容的编辑模型（happyhorse-1.0-video-edit、wan2.7-videoedit）；HappyWan 等生成类模型请使用 `bl video generate` 或 `bl video ref`。
+
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--model <model>` | string | 否 | 模型 ID（默认：happyhorse-1.0-video-edit） |
+| `--model <model>` | string | 否 | 模型 ID（默认：happyhorse-1.0-video-edit；也可使用 wan2.7-videoedit） |
 | `--video <url>` | string | 是 | 输入视频 URL 或本地文件（mp4/mov，2–10 秒） |
 | `--prompt <text>` | string | 否 | 编辑指令（例如“将场景转换为黏土动画风格”） |
 | `--ref-image <url>` | string | 否 | 参考图片 URL（最多 4 个，以逗号分隔） |

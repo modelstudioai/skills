@@ -109,6 +109,10 @@ Qwen-Audio-ASR-Streaming 服务端事件参考，介绍任务启动、识别结�
 
 `output`object
 
+> **说明**
+>
+> 识别正文读取 `payload.output.sentence.text`。`payload.output.text` 由字词文本和标点拼接，可能与正文不同；`payload.output.output` 为兼容结构，无需重复处理。
+
 `sentence`object
 
 `sentence_id`integer
@@ -159,47 +163,70 @@ Qwen-Audio-ASR-Streaming 服务端事件参考，介绍任务启动、识别结�
 
 标点符号。
 
+`fixed`boolean
+
+当前字词是否已稳定。`true` 表示已稳定，`false` 表示后续仍可能调整。该字段不能代替句子结束标记 `sentence_end`。
+
+`stash`object可选
+
+暂存的下一句识别结果，在当前句结束时提前返回下一句已识别的内容。可用于实时预览，但不要将 `stash.text` 直接追加到最终正文。
+
+收到对应 `sentence_id` 的新结果时，覆盖暂存预览；收到空的暂存内容时，清除对应预览。不需要提前展示下一句时，可忽略此字段。
+
+没有下一句内容时，也可能返回空的暂存结果：`text` 为 `""`，`words` 为 `[]`，`begin_time` 和 `current_time` 均为当前识别位置。
+
+`sentence_id`integer
+
+暂存内容所属的句子编号，通常为当前句子编号加 1。
+
+`text`string
+
+下一句已识别的临时文本。
+
+`begin_time`integer
+
+暂存内容的开始时间，相对于音频起点，单位为毫秒。
+
+`current_time`integer
+
+暂存内容当前识别到的位置，单位为毫秒。
+
+`words`array\[object\]
+
+暂存内容对应的字词信息。未返回字词信息时为空数组。
+
+`request_id`string
+
+请求追踪 ID，用于日志查询和问题排查，建议保留。
+
 `usage`object
 
 <a id="usage-fields"></a>
 
-当前任务的累计用量。
+`usage` 为当前任务的累计用量，部分中间结果可能不包含该字段。不要将各事件中的 `usage` 相加。
+
+-   qwen-audio-3.0-asr-flash-streaming：按音频时长计费，对应 `duration`。
+-   qwen-audio-3.1-asr-flash-streaming：按 Token 计费，对应 `input_tokens`、`output_tokens` 和 `total_tokens`。
 
 > **说明**
 >
-> `usage` 为当前任务的累计用量，部分中间结果可能不包含该字段。**不要将各事件中的 `usage` 相加。** qwen-audio-3.0-asr-flash-streaming 按时长计费，qwen-audio-3.1-asr-flash-streaming 按 Token 计费；字段适用范围见下文。
+> 优先读取 `payload.usage`，不要与 `payload.output.usage` 重复计量。
 
 `duration`integer
 
 累计音频时长（秒）。
 
-> **说明**
->
-> 用于 qwen-audio-3.0-asr-flash-streaming 的计费。
-
 `input_tokens`integer
 
 累计输入 Token 数。
-
-> **说明**
->
-> 适用于 qwen-audio-3.1-asr-flash-streaming。
 
 `output_tokens`integer
 
 累计输出 Token 数。
 
-> **说明**
->
-> 适用于 qwen-audio-3.1-asr-flash-streaming。
-
 `total_tokens`integer
 
 累计 Token 总数，为输入和输出 Token 数之和。
-
-> **说明**
->
-> 适用于 qwen-audio-3.1-asr-flash-streaming。
 
 <a id="sec-tabs"></a>
 

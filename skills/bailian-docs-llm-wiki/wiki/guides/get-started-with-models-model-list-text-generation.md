@@ -1,117 +1,116 @@
 # get started with models model list text generation
 
-百炼平台（Model Studio）的文本生成类目汇总了可通过统一 API 调用的全部大语言模型，涵盖通义千问自研系列与 DeepSeek、Kimi、GLM、MiniMax 等第三方模型。本页按系列梳理 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 中的模型清单，帮助开发者快速定位适合自身场景的模型 ID；各模型的上下文长度、计费与参数细节需查阅对应的模型详情页。
+本页整理百炼（Model Studio）文本生成类目下可调用的模型清单，来源于官方索引页 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md)。清单同时包含通义千问系列（商业版、场景专用版、开放权重规格）与第三方模型（DeepSeek、Kimi、GLM、MiniMax、MiMo、Step、Ling 等），每个条目对应一个独立的模型详情页。该索引本身只给出模型名与详情页链接，不包含上下文长度、价格、限流等具体规格。
 
 ## 支持的模型
 
-### 通义千问商业版（按能力档位）
+以下分组依据 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 中的条目顺序与命名归纳，模型 ID 需按原文原样传入。
 
-| 档位 | 模型 ID | 典型定位 |
-| --- | --- | --- |
-| Max | `qwen3.8-max`、`qwen3.7-max`、`qwen-max` | 旗舰能力，复杂推理与高质量生成 |
-| Plus | `qwen3.7-plus`、`qwen3.6-plus`、`qwen3.5-plus`、`qwen-plus` | 能力与成本均衡 |
-| Flash | `qwen3.8-flash`、`qwen3.7-flash`、`qwen3.6-flash`、`qwen3.5-flash`、`qwen-flash` | 低延迟、低成本，高并发场景 |
+### 通义千问商业版（通用对话/生成）
 
-不带版本号的 `qwen-max` / `qwen-plus` / `qwen-flash` 为稳定别名，带小数版本号的为快照版本。生产环境建议锁定快照版本以获得可预期的行为。
+| 档位 | 模型 ID |
+| --- | --- |
+| max | `qwen3.8-max`、`qwen3.7-max`、`qwen-max` |
+| plus | `qwen3.7-plus`、`qwen3.6-plus`、`qwen3.5-plus`、`qwen-plus` |
+| flash | `qwen3.8-flash`、`qwen3.7-flash`、`qwen3.6-flash`、`qwen3.5-flash`、`qwen-flash` |
 
-### 通义千问开源版（含 MoE）
-
-- Qwen4：`qwen4-35b-a3b`
-- Qwen3.8：`qwen3.8-2.4t-a95b`、`qwen3.8-27b`
-- Qwen3.6：`qwen3.6-27b`、`qwen3.6-35b-a3b`
-- Qwen3.5：`qwen3.5-397b-a17b`、`qwen3.5-122b-a10b`、`qwen3.5-35b-a3b`、`qwen3.5-27b`
-
-命名中 `aXb` 表示 MoE 架构的激活参数量（如 `35b-a3b` 为总参数 35B、激活 3B），可用于估算推理成本与吞吐。
+不带小数版本号的 `qwen-max` / `qwen-plus` / `qwen-flash` 为系列入口名，带版本号的为指定版本；两者的能力与快照策略需在各自详情页确认。
 
 ### 场景专用模型
 
-| 场景 | 模型 ID |
-| --- | --- |
-| 角色扮演 | `qwen-plus-character`、`qwen-plus-character-ja`（日语）、`qwen-flash-character` |
-| 超长文本 | `qwen-long` |
-| 代码生成 | `qwen3-coder-flash` |
-| 机器翻译 | `qwen-mt-uni`、`qwen-mt-plus`、`qwen-mt-flash`、`qwen-mt-lite` |
-| 文档处理 | `qwen-doc-turbo` |
-| 深度研究 | `qwen-deep-research` |
-| 意图识别 | `tongyi-intent-detect-v3` |
-| 分析类 | `tongyi-xiaomi-analysis-pro`、`tongyi-xiaomi-analysis-flash` |
+- 角色扮演：`qwen-plus-character`、`qwen-plus-character-ja`（日语）、`qwen-flash-character`
+- 长文本：`qwen-long`
+- 代码：`qwen3-coder-flash`
+- 机器翻译：`qwen-mt-uni`、`qwen-mt-plus`、`qwen-mt-flash`、`qwen-mt-lite`
+- 文档处理：`qwen-doc-turbo`
+- 深度研究：`qwen-deep-research`
+- 意图识别：`tongyi-intent-detect-v3`
+- 分析类：`tongyi-xiaomi-analysis-flash`、`tongyi-xiaomi-analysis-pro`
 
-### 第三方模型
+### 通义千问开放权重规格
 
-- **DeepSeek**：`deepseek-v4-pro`、`deepseek-v4.1-flash`、`deepseek-r1-distill-qwen-1.5b`
-- **Kimi（月之暗面）**：`kimi-k3.1-pro`、`kimi-k3`、`kimi-k2.7-code`、`kimi-k2.6`、`kimi-k2.5`
-- **GLM（智谱）**：`glm-5.4`、`glm-5.3`、`glm-5.2`、`glm-5.2-fast-preview`、`glm-5.1`、`glm-5`
-- **MiniMax**：`MiniMax/MiniMax-M4`、`MiniMax/MiniMax-M3.1-Flash`、`MiniMax/MiniMax-M3`、`MiniMax/MiniMax-M2.7`、`MiniMax-M2.5`
-- **小米 MiMo**：`xiaomi/mimo-v2.6-pro-ultraspeed`、`xiaomi/mimo-v2.5-pro`
-- **阶跃星辰**：`stepfun/step-5`、`stepfun/step-5-preview`、`stepfun/step-3.7-flash`
+`qwen4-35b-a3b`、`qwen3.8-2.4t-a95b`、`qwen3.8-27b`、`qwen3.6-27b`、`qwen3.6-35b-a3b`、`qwen3.5-122b-a10b`、`qwen3.5-27b`、`qwen3.5-35b-a3b`、`qwen3.5-397b-a17b`
 
-### 供应商托管渠道
+命名中的 `b` 表示参数量级，`a*b` 形式表示 MoE 激活参数规模（如 `35b-a3b`），可用于粗判推理成本，但实际计费与上下文上限仍以详情页为准。
 
-同一模型可能同时存在「平台直供」和「供应商托管」两个入口，后者以厂商前缀标识，例如：
+### DeepSeek
 
-- `vanchin/deepseek-v4-pro`、`vanchin/deepseek-v4.1-flash`、`vanchin/deepseek-v3.2-think`、`vanchin/deepseek-r1`、`vanchin/deepseek-ocr`
-- `siliconflow/deepseek-v3.2`、`siliconflow/deepseek-v3.1-terminus`、`siliconflow/deepseek-r1-0528`、`siliconflow/deepseek-v3-0324`
-- `ZHIPU/GLM-5.4`、`ZHIPU/GLM-5.3`、`ZHIPU/GLM-5.3-Flash`、`ZHIPU/GLM-5.3-FlashX`、`ZHIPU/GLM-5.2`、`ZHIPU/GLM-5.1`、`ZHIPU/GLM-5`
-- `kimi/kimi-k3.1-pro`、`kimi/kimi-k3.1-pro-highspeed`、`kimi/kimi-k3`、`kimi/kimi-k2.7-code`、`kimi/kimi-k2.7-code-highspeed`、`kimi/kimi-k2.6`
-- `MiniMax/MiniMax-M2.5`、`MiniMax/MiniMax-M2.1`
-- 其他：`unisound/unisound-u2`、`antdigital/Ling-3.1-flash`、`Xing/Xing4.1-Preview`
+- 平台入口：`deepseek-v4-pro`、`deepseek-v4.1-flash`、`deepseek-r1-distill-qwen-1.5b`
+- 带渠道前缀：`vanchin/deepseek-v3.2-think`、`vanchin/deepseek-ocr`、`vanchin/deepseek-r1`、`vanchin/deepseek-v3`、`vanchin/deepseek-v3.1-terminus`、`vanchin/deepseek-v4-pro`、`vanchin/deepseek-v4.1-flash`、`siliconflow/deepseek-v3.1-terminus`、`siliconflow/deepseek-v3.2`、`siliconflow/deepseek-v3-0324`、`siliconflow/deepseek-r1-0528`
 
-选型时注意区分：`glm-5.4` 与 `ZHIPU/GLM-5.4`、`kimi-k3` 与 `kimi/kimi-k3` 是**不同的模型 ID**，其计费主体、限流配额与可用参数可能不一致，切换时需同步核对配置。完整对应关系见 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md)。
+### Kimi（Moonshot）
 
-> **注意**：原始清单中存在若干命名不一致项——`glm-5` 的详情链接指向 `glm-9.md`；`MiniMax-M2.5`（无前缀）与 `MiniMax/MiniMax-M2.5`（有前缀）并列出现；`glm-5.2-fast-preview` 的链接文件名为 `glm-5-2-fast.md`。调用时请以控制台模型广场展示的实际 model ID 为准，不要根据链接文件名推断。
+- 平台入口：`kimi-k3.1-pro`、`kimi-k3`、`kimi-k2.7-code`、`kimi-k2.6`、`kimi-k2.5`
+- 带渠道前缀：`kimi/kimi-k3.1-pro`、`kimi/kimi-k3.1-pro-highspeed`、`kimi/kimi-k3`、`kimi/kimi-k2.7-code`、`kimi/kimi-k2.7-code-highspeed`、`kimi/kimi-k2.6`
 
-## 关键参数
+### GLM（智谱）
 
-本页仅为模型索引，不含参数规格表。调用文本生成模型时的通用请求字段如下（具体取值范围与支持情况以各模型详情页为准）：
+- 平台入口：`glm-5.4`、`glm-5.3`、`glm-5.2`、`glm-5.2-fast-preview`、`glm-5.1`、`glm-5`
+- 带渠道前缀：`ZHIPU/GLM-5.4`、`ZHIPU/GLM-5.3`、`ZHIPU/GLM-5.3-Flash`、`ZHIPU/GLM-5.3-FlashX`、`ZHIPU/GLM-5.2`、`ZHIPU/GLM-5.1`、`ZHIPU/GLM-5`
 
-| 参数 | 说明 |
-| --- | --- |
-| `model` | 模型 ID，必须与清单中的字符串完全一致，包含厂商前缀与大小写 |
-| `messages` / `prompt` | 对话消息数组或文本提示 |
-| `temperature`、`top_p` | 采样控制，二者通常只需调整其一 |
-| `max_tokens` | 单次输出的最大 token 数，上限受模型规格约束 |
-| `stream` | 是否流式返回，长输出场景建议开启 |
-| `enable_thinking` / `thinking_budget` | 思考模式开关与预算，仅部分混合推理模型支持 |
-| `tools`、`tool_choice` | Function Calling，需确认目标模型支持工具调用 |
-| `response_format` | 结构化输出（如 JSON），支持范围因模型而异 |
+### MiniMax
 
-第三方托管渠道模型对 `tools`、`response_format`、思考模式等扩展参数的支持度通常低于千问自研模型，接入前应先做小规模验证。
+`MiniMax/MiniMax-M4`、`MiniMax/MiniMax-M3.1-Flash`、`MiniMax/MiniMax-M3`、`MiniMax/MiniMax-M2.7`、`MiniMax/MiniMax-M2.5`、`MiniMax/MiniMax-M2.1`、`MiniMax-M2.5`
+
+### 其他第三方
+
+`xiaomi/mimo-v2.6-pro-ultraspeed`、`xiaomi/mimo-v2.5-pro`、`stepfun/step-5`、`stepfun/step-5-preview`、`stepfun/step-3.7-flash`、`unisound/unisound-u2`、`antdigital/Ling-3.1-flash`、`antdigital/ling-3.2-air`、`Xing/Xing4.1-Preview`
+
+## 模型 ID 与关键参数
+
+### ID 命名规则
+
+- **无厂商前缀**：百炼平台入口的模型名，如 `qwen-plus`、`glm-5.4`、`kimi-k3`。
+- **`厂商/模型名` 前缀**：由对应供应商渠道提供，如 `siliconflow/...`、`vanchin/...`、`ZHIPU/...`、`kimi/...`。调用时 `model` 字段必须包含完整前缀，且大小写与原文一致（例如 `ZHIPU/GLM-5.4`、`antdigital/Ling-3.1-flash`）。
+- **后缀语义**：`-flash` / `-fast` / `-lite` / `-highspeed` / `-ultraspeed` 通常表示低延迟档位；`-think` 表示推理（思考）版本；`-preview` 表示预览版，接口与行为可能变更；`-character`、`-mt`、`-coder`、`-doc` 表示场景专用。
+
+### 需要在详情页核对的字段
+
+[文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 是纯索引，不提供任何参数取值。选型时至少需要在对应子页确认：
+
+- 上下文窗口、最大输入 / 最大输出 token、最大思维链长度
+- 是否支持思考模式及其开关参数（如 `enable_thinking` / `thinking_budget` 一类字段）
+- 是否支持流式（`stream`）、工具调用（`tools` / function calling）、结构化输出（`response_format`）、联网搜索
+- 采样参数支持范围（`temperature`、`top_p`、`presence_penalty` 等）与默认值
+- 计费单价、免费额度、QPS/TPM 限流、地域与开通要求
+
+> **注意**：不同厂商渠道的同名模型（如 `deepseek-v4-pro` 与 `vanchin/deepseek-v4-pro`）在参数支持、计费与限流上可能不一致，不能假设可互换；请分别以各自详情页为准。
 
 ## 使用方式
 
-1. 在百炼控制台开通服务并创建 API Key，配置到环境变量 `DASHSCOPE_API_KEY`。
-2. 从 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 清单中确定目标模型 ID，进入其详情页确认上下文窗口、输入输出模态与计费方式。
-3. 通过 [OpenAI 兼容接口](../concepts/openai-compatible-api.md)或 DashScope SDK 发起调用，仅需替换 `model` 字段即可在不同模型间切换。
+1. 在清单中确定模型 ID（含必要的厂商前缀）。
+2. 打开该 ID 对应的详情页，确认上下文长度、参数支持与计费。
+3. 通过 [OpenAI 兼容接口](../concepts/openai-compatible-api.md)或 DashScope SDK 调用，`model` 传入清单中的字符串。
+
+[OpenAI 兼容接口](../concepts/openai-compatible-api.md)的通用调用形式（仅示意 `model` 取值，其余参数以模型详情页为准）：
 
 ```python
-import os
 from openai import OpenAI
 
 client = OpenAI(
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    api_key="YOUR_DASHSCOPE_API_KEY",
     base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
 )
 
 resp = client.chat.completions.create(
-    model="qwen-plus",  # 替换为目标模型 ID，如 "ZHIPU/GLM-5.4"
-    messages=[{"role": "user", "content": "用一句话解释 MoE 架构"}],
-    stream=True,
+    model="qwen-plus",          # 或 "ZHIPU/GLM-5.4"、"siliconflow/deepseek-v3.2"
+    messages=[{"role": "user", "content": "你好"}],
 )
-for chunk in resp:
-    if chunk.choices and chunk.choices[0].delta.content:
-        print(chunk.choices[0].delta.content, end="")
+print(resp.choices[0].message.content)
 ```
 
-多模型对比评测时，建议固定 `messages`、`temperature` 与 `max_tokens`，仅变更 `model`，以便横向比较输出质量与延迟。
+场景专用模型（翻译 `qwen-mt-*`、文档 `qwen-doc-turbo`、深度研究 `qwen-deep-research`、意图识别 `tongyi-intent-detect-v3`）通常有额外的入参约定或专用接口，不要直接套用通用 chat 请求体，需先阅读对应子页。
 
 ## 限制和注意事项
 
-- **模型 ID 严格匹配**：厂商前缀（`ZHIPU/`、`kimi/`、`siliconflow/` 等）与大小写均为 ID 的一部分，拼写错误会直接返回模型不存在错误。
-- **版本策略**：无版本后缀的别名会随平台升级指向新快照，输出可能发生变化；对结果稳定性敏感的业务应使用带版本号的快照 ID。
-- **preview / fast 类模型**：如 `stepfun/step-5-preview`、`glm-5.2-fast-preview`、`*-highspeed` 属于预览或加速变体，能力与 SLA 可能与正式版不同，不建议直接用于核心链路。
-- **能力差异**：并非所有列出的模型都支持 Function Calling、结构化输出、思考模式或长上下文；蒸馏小模型（如 `deepseek-r1-distill-qwen-1.5b`）能力有限，仅适合轻量任务。
-- **配额与地域**：不同模型（尤其是第三方托管渠道）的限流额度、可用地域和开通条件独立，需分别确认。
-- **清单时效性**：模型上下线频繁，本页为快照整理，实际可用列表以控制台模型广场与官方文档为准。
+- **索引页无规格信息**：本页与原始清单均不含上下文长度、价格、限流数据，任何容量规划都必须回到模型详情页核对。
+- **同名多渠道并存**：DeepSeek、Kimi、GLM、MiniMax 同时存在无前缀与带前缀版本，切换渠道等于切换模型 ID，需重新验证输出质量与参数兼容性。
+- **预览版风险**：`glm-5.2-fast-preview`、`stepfun/step-5-preview`、`Xing/Xing4.1-Preview` 等预览模型可能随时调整或下线，不建议用于生产链路。
+- **非纯文本能力混入**：`vanchin/deepseek-ocr` 属 OCR 类模型，虽列在文本生成清单中，但输入形态与调用方式与通用对话模型不同。
+
+> **注意**：原始清单中存在链接与模型名不一致的情况，例如 `glm-5` 指向 `glm-9.md`、`glm-5.2-fast-preview` 指向 `glm-5-2-fast.md`、`siliconflow/deepseek-r1-0528` 指向 `deepseek-r1-by-siliconflow.md`。跳转后请以详情页标题中的实际模型 ID 为准，不要以文件名推断版本号。
+
+> **注意**：清单中的版本号（如 `qwen3.8-*`、`glm-5.4`、`kimi-k3.1-pro`）迭代频繁，且第三方前缀大小写不统一（`antdigital/Ling-3.1-flash` 与 `antdigital/ling-3.2-air`）。建议将模型 ID 配置化，并在升级前重新拉取官方清单校验，避免硬编码导致的 `model not found` 错误。
 
 ## 来源文档
 

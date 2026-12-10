@@ -1,104 +1,121 @@
 # file management api
 
-百炼平台的文件管理 API 提供文件的上传、查询、列举和删除能力，上传后的文件可通过 `file_id` 在模型调优、内容分析、Batch 任务等多个场景中复用。接口基于 DashScope 原生 HTTP 协议（`https://dashscope.aliyuncs.com/api/v1/files`），使用 API Key 进行 Bearer 鉴权。
+百炼（Model Studio）文件管理 API 提供文件的上传、查询、列举与删除能力，上传后返回的 `file_id` 可在模型调优、文档内容分析、Batch 批量推理等任务中复用。接口基于 DashScope 原生 HTTP 协议（`https://dashscope.aliyuncs.com/api/v1/files`），使用 API Key 进行 Bearer 鉴权。该组接口主要用于兼容历史场景，新项目建议优先使用 OpenAI 兼容的 File 接口（`/compatible-mode/v1/files`）。
 
-> **注意**：根据 [上传文件](../../raw/model-api-reference/file-management-api/upload-file-api.md) 与 [查询和管理文件](../../raw/model-api-reference/file-management-api/get-file-api.md) 的说明，当前 DashScope 原生接口主要用于兼容历史场景，新项目推荐优先使用 OpenAI 兼容的 File 接口（`/compatible-mode/v1/files`）。
-
-## 功能概览
+## 接口概览
 
 | 操作 | 方法与路径 | 说明 |
 | --- | --- | --- |
-| 上传文件 | `POST /api/v1/files` | multipart/form-data，支持多文件上传 |
-| 获取指定文件信息 | `GET /api/v1/files/{file_id}` | 返回文件属性及下载链接 |
-| 列举文件 | `GET /api/v1/files` | 分页列举当前账号下的所有文件 |
-| 删除文件 | `DELETE /api/v1/files/{file_id}` | 按 `file_id` 删除 |
+| 上传文件 | `POST /api/v1/files` | `multipart/form-data`，支持一次请求上传多个文件 |
+| 查询文件详情 | `GET /api/v1/files/{file_id}` | 返回文件属性及下载链接 |
+| 列举文件 | `GET /api/v1/files?page_no=&page_size=` | 分页列举当前账号下的文件 |
+| 删除文件 | `DELETE /api/v1/files/{file_id}` | 删除后释放空间与数量配额 |
 
-整体接口目录参见 [文件管理](../../raw/model-api-reference/file-management-api.md)。
+详细的请求/返回定义见 [上传文件](../../raw/model-api-reference/file-management-api/upload-file-api.md) 与 [查询和管理文件](../../raw/model-api-reference/file-management-api/get-file-api.md)。
 
-## 文件用途（purpose）
+## 文件用途（purpose）与适用场景
 
-上传时通过 `purpose` 字段声明文件用途，不同用途对应不同的使用场景和大小限制：
+`purpose` 决定文件的后续使用方式，也影响单文件大小上限：
 
 | purpose | 用途 | 单文件大小上限 |
 | --- | --- | --- |
-| `fine-tune` | 通过 `file_id` 进行模型调优；控制台模型调优页面与 API 均可见可用 | 300 MB |
-| `file-extract` | 通过 `file_id` 进行内容分析 | 150 MB |
-| `batch` | 通过 `file_id` 创建 Batch 任务 | 500 MB |
+| `fine-tune` | 用 `file_id` 发起模型调优；文件在控制台"模型调优"页面与 API 中均可见可用 | 300 MB |
+| `file-extract` | 用 `file_id` 进行文档内容分析 | 150 MB |
+| `batch` | 用 `file_id` 创建 Batch 批量推理任务 | 500 MB |
 
-- 视频/图像生成模型微调的训练数据需以 `.zip` 格式上传（单个 zip 包不超过 1 GB）；也可通过 OSS 挂载方式加载未压缩的数据集文件夹（不支持 zip）。
-- `purpose` 非必填，不传时文件仍可上传成功，但建议明确指定以便按用途管理。
+视频/图像生成模型微调的训练数据需以 `.zip` 格式上传（单个 zip 包不超过 1 GB）；也可将未压缩的数据集文件夹整体上传到 OSS 后以挂载方式加载，该方式不支持 zip 文件。
 
-> **注意**：[上传文件](../../raw/model-api-reference/file-management-api/upload-file-api.md) 中"使用限制"一节写明 fine-tune 单文件最大 300 MB，而参数说明中又允许视频/图像微调的 zip 包不超过 1 GB，两处口径不一致。涉及大体积训练数据时请以实际接口校验结果或最新官方文档为准。
+> **注意**：[上传文件](../../raw/model-api-reference/file-management-api/upload-file-api.md) 中"使用限制"给出的 fine-tune 单文件上限为 300 MB，而 `purpose` 参数说明中视频/图像生成微调的 zip 包上限为 1 GB，两处口径不一致。上传大体积训练集前建议先小批量验证，或改用 OSS 挂载方式。
 
 ## 关键参数
 
-### 上传文件
+### 上传文件（POST）
 
-请求：`POST https://dashscope.aliyuncs.com/api/v1/files`，`Content-type: multipart/form-data`
+| 字段 | 类型 | 传参方式 | 必选 | 说明 |
+| --- | --- | --- | --- | --- |
+| `files` | 文件流 | form-data | 是 | 待上传文件，可重复传入多个 |
+| `purpose` | String | form-data | 否 | `fine-tune` / `file-extract` / `batch` |
+| `descriptions` | String | form-data | 否 | 文件描述，多文件时与 `files` 一一对应 |
 
-| 字段 | 类型 | 必选 | 描述 |
+> **注意**：`purpose` 标注为非必选，不传也能上传成功，但会影响按用途检索与部分任务的引用，建议始终显式指定。
+
+### 列举文件（GET）
+
+| 字段 | 类型 | 传参方式 | 说明 |
 | --- | --- | --- | --- |
-| files | 文件流 | 是 | 待上传文件，支持多文件 |
-| purpose | String | 否 | 文件用途，见上表 |
-| descriptions | String | 否 | 文件描述 |
+| `page_no` | Number | Query | 当前页，最小 1，默认 1 |
+| `page_size` | Number | Query | 分页大小，1~100，默认 10 |
+
+> **注意**：[查询和管理文件](../../raw/model-api-reference/file-management-api/get-file-api.md) 将 `page_no`、`page_size` 标为"必选"，但同时给出了默认值，实际可省略；以默认值行为为准。
+
+### 文件对象主要字段
+
+`file_id`（文件 ID，用于查询/删除及任务引用）、`name`、`description`、`size`、`md5`、`url`（带签名的临时下载链接）、`gmt_create`、`purpose`、`region`、`id`（内部 ID）、`user_id`、`api_key_id`。
+
+## 使用方式
+
+上传（多文件 + 用途 + 描述）：
 
 ```bash
 curl --request POST "https://dashscope.aliyuncs.com/api/v1/files" \
   --header "Authorization: Bearer ${DASHSCOPE_API_KEY}" \
-  --form 'files=@"/path/to/your/file1.jsonl"' \
+  --form 'files=@"/path/to/file1.jsonl"' \
   --form 'purpose="fine-tune"' \
-  --form 'descriptions="a sample fine-tune data file for qwen"'
+  --form 'descriptions="fine-tune data for qwen"' \
+  --form 'files=@"/path/to/file2.jsonl"' \
+  --form 'purpose="fine-tune"' \
+  --form 'descriptions="fine-tune data for qwen"'
 ```
 
-返回中 `data.uploaded_files` 为成功列表（含 `file_id`、`name`），`data.failed_uploads` 为失败列表（含 `name`、`code`、`message`，如 `BadRequest.TooLarge`、`BadRequest.TooMany`）。多文件上传时可能部分成功、部分失败，需逐一检查。
+上传返回按文件粒度区分成功与失败，需逐项检查 `failed_uploads`：
 
-### 查询与列举
+```json
+{
+  "request_id": "xxx",
+  "data": {
+    "uploaded_files": [{ "file_id": "9G2EaQtq...", "name": "test.txt" }],
+    "failed_uploads": [
+      { "name": "test1.jpg", "code": "BadRequest.TooLarge", "message": "Out of space..." },
+      { "name": "test2.jpg", "code": "BadRequest.TooMany", "message": "Out of number..." }
+    ]
+  }
+}
+```
 
-- 获取指定文件：`GET /api/v1/files/{file_id}`，`file_id` 为 path 参数，来自上传或列举接口的返回。
-- 列举文件：`GET /api/v1/files?page_no=1&page_size=20`
-  - `page_no`：当前页，最小 1，默认 1
-  - `page_size`：分页大小，1–100，默认 10
+查询、列举与删除：
 
 ```bash
-curl --location --request GET "https://dashscope.aliyuncs.com/api/v1/files/123" \
-  --header "Authorization: Bearer ${DASHSCOPE_API_KEY}"
+# 查询详情
+curl -X GET "https://dashscope.aliyuncs.com/api/v1/files/${FILE_ID}" \
+  -H "Authorization: Bearer ${DASHSCOPE_API_KEY}"
+
+# 分页列举
+curl -X GET "https://dashscope.aliyuncs.com/api/v1/files?page_no=1&page_size=20" \
+  -H "Authorization: Bearer ${DASHSCOPE_API_KEY}"
+
+# 删除
+curl -X DELETE "https://dashscope.aliyuncs.com/api/v1/files/${FILE_ID}" \
+  -H "Authorization: Bearer ${DASHSCOPE_API_KEY}"
 ```
 
-### 删除文件
+HTTP 状态码非 200 表示请求失败，返回体包含 `code`、`message`、`request_id`；删除成功仅返回 `request_id`。排查问题时请保留 `request_id`。
 
-`DELETE /api/v1/files/{file_id}`，成功时仅返回 `request_id`。
+## 限制与注意事项
 
-### 文件对象属性
+- **配额**：有效文件（未删除）总空间 100 GB，总数量 10000 个；单文件大小按 `purpose` 区分（见上表）。删除文件可释放配额。
+- **Region**：原生文件管理 API 仅在北京 Region 开放；其他 Region 请通过当地百炼控制台管理文件。
+- **下载链接**：`url` 为带 `Expires`/签名的临时地址，不要长期缓存或对外分发，需要时重新调用查询接口获取。
+- **接口选型**：两篇接口文档均标注"当前接口主要用于兼容历史场景"，推荐迁移到 OpenAI 兼容 File 接口，便于与 OpenAI SDK 及 Batch 生态复用。
+- **多文件上传语义**：单次请求中部分文件失败不会导致整体失败，务必解析 `failed_uploads` 中的 `BadRequest.TooLarge`（空间不足）与 `BadRequest.TooMany`（数量超限）等错误码。
 
-查询和列举接口返回的文件对象主要字段（完整定义见 [查询和管理文件](../../raw/model-api-reference/file-management-api/get-file-api.md)）：
+> **注意**：上传接口返回示例中的 `<1024> B`、`<10> files` 仅为示意值，实际配额为 100 GB / 10000 个，不要据此实现容量判断逻辑。
 
-| 字段 | 类型 | 描述 |
-| --- | --- | --- |
-| file_id | String | 文件 ID，用于后续查询、删除及任务引用 |
-| name | String | 文件名 |
-| description | String | 文件描述 |
-| size | Number | 文件大小（字节） |
-| md5 | String | 文件 MD5 |
-| url | String | 文件下载链接（带签名的临时 OSS 链接） |
-| gmt_create | Date | 上传时间 |
-| purpose | String | 文件用途 |
-| region | String | 文件所在地域 |
-
-此外还包含 `id`（内部 ID）、`user_id`、`api_key_id` 等字段。所有响应均携带 `request_id` 用于问题排查。
-
-## 限制和注意事项
-
-- **配额**：有效文件（未删除）总空间 100 GB，总数量 10000 个；超限上传会返回 `BadRequest.TooLarge` / `BadRequest.TooMany`。
-- **地域**：文件管理 API 仅在北京 Region 开放；其他 Region 请通过当地百炼控制台完成文件管理操作。
-- **鉴权**：所有请求需携带 `Authorization: Bearer ${DASHSCOPE_API_KEY}` 请求头。
-- **错误处理**：HTTP 状态码非 200 表示请求失败，响应体包含 `code`（错误码）、`message`（错误信息）和 `request_id`。
-- **下载链接时效**：返回的 `url` 为带过期时间的签名链接，不应长期缓存，需要时重新调用查询接口获取。
-- **接口选型**：历史项目可继续使用本文所述 DashScope 原生接口；新集成建议使用 OpenAI 兼容 File 接口，便于复用 OpenAI SDK 生态。
+> **注意**：目录页 [文件管理](../../raw/model-api-reference/file-management-api.md) 当前仅有标题、无正文内容，具体能力与参数请以下级两篇接口文档为准。
 
 ## 来源文档
 
-- [文件管理](../../raw/model-api-reference/file-management-api.md) · [官网](https://help.aliyun.com/zh/model-studio/file-management-api)
-- [查询和管理文件](../../raw/model-api-reference/file-management-api/get-file-api.md) · [官网](https://help.aliyun.com/zh/model-studio/get-file-api)
 - [上传文件](../../raw/model-api-reference/file-management-api/upload-file-api.md) · [官网](https://help.aliyun.com/zh/model-studio/upload-file-api)
+- [查询和管理文件](../../raw/model-api-reference/file-management-api/get-file-api.md) · [官网](https://help.aliyun.com/zh/model-studio/get-file-api)
+- [文件管理](../../raw/model-api-reference/file-management-api.md) · [官网](https://help.aliyun.com/zh/model-studio/file-management-api)
 
 

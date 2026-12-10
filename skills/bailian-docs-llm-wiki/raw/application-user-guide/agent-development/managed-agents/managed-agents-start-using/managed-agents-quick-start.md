@@ -63,6 +63,8 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-quick-start
 
 下方首次对话不需要上传文件或安装 SDK。文件分析和程序调用示例放在完整控制台流程之后的可选 API 扩展中。
 
+除控制台外，也可以在 AI 工具中通过 Skill 操作 Managed Agents，详见 [AI Native 接入](managed-agents-ai-native.md)。
+
 <a id="步骤-1-配置智能体"></a>
 
 <a id="79eb0bf438ymi"></a>

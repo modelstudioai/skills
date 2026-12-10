@@ -1,35 +1,31 @@
 # managed agents api webhook api
 
-Webhook API 用于管理 Managed Agents 的事件回调端点，支持创建、查询、更新、删除 Webhook，以及启用、停用、测试、重置 Signing Secret 和查询投递事件。平台在订阅事件发生时向配置的回调地址发起 POST 请求，接收端需按契约验签、幂等去重，并根据事件中的资源 ID 查询最新状态。
+Webhook API 用于在 Managed Agents 中管理事件回调端点：创建、查询、更新、删除 Webhook，以及启用、禁用、测试、重置 Signing Secret 和查询投递事件。平台在订阅的事件发生时向配置的回调地址发起 POST 请求，事件正文只携带资源标识，接收端需按 `data.id` 回查资源最新状态。本文汇总接口清单、可订阅事件、验签算法、投递语义与配额限制。
 
-## 功能范围与接口列表
+## 接口一览
 
-Webhook API 面向 Workspace 级别的 Webhook Endpoint 管理，不提供通配订阅；`events` 必须填写具名事件类型。完整入口见 [Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api.md)。
+所有接口以 `$AGENTSTUDIO_URL` 为 Endpoint 前缀，使用 `Authorization: Bearer $DASHSCOPE_API_KEY` 鉴权。接口目录见 [Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api.md)。
 
-| 功能 | 方法与路径 | 说明 |
-| --- | --- | --- |
-| 创建 Webhook | `POST /webhook_endpoints` | 创建回调端点并返回一次性 `signing_secret` |
-| 查询详情 | `GET /webhook_endpoints/{id}` | 不返回 Signing Secret |
-| 查询列表 | `GET /webhook_endpoints` | 返回当前 Workspace 下全部未删除 Webhook，不分页 |
-| 更新 Webhook | `PUT /webhook_endpoints/{id}` | 可更新描述、URL、订阅事件 |
-| 删除 Webhook | `DELETE /webhook_endpoints/{id}` | 删除后不再投递新事件 |
-| 启用 Webhook | `POST /webhook_endpoints/{id}/enable` | 重新启用被禁用的 Webhook |
-| 禁用 Webhook | `POST /webhook_endpoints/{id}/disable` | 手动禁用，`disabled_reason` 为 `MANUAL` |
-| 测试 Webhook | `POST /webhook_endpoints/{id}/test` | 发送一次 `webhook.test` 事件 |
-| 重置密钥 | `POST /webhook_endpoints/{id}/reset_secret` | 返回新的 Signing Secret |
-| 查询事件 | `GET /webhook_endpoints/{id}/events` | 查询最近 7 天投递事件 |
+| 操作 | 方法与路径 | 请求体 | 说明 |
+| --- | --- | --- | --- |
+| 创建 | `POST /webhook_endpoints` | `url`、`events`、`description` | 返回 `signing_secret`（仅此一次） |
+| 列表 | `GET /webhook_endpoints` | — | 当前 Workspace 全部未删除项，**不分页** |
+| 详情 | `GET /webhook_endpoints/{id}` | — | 不返回 `signing_secret` |
+| 更新 | `PUT /webhook_endpoints/{id}` | `description`、`url`、`events` | 字段缺省表示保持不变 |
+| 删除 | `DELETE /webhook_endpoints/{id}` | — | 仅返回 `request_id` |
+| 启用 | `POST /webhook_endpoints/{id}/enable` | 空 | 不补发禁用期间的事件 |
+| 禁用 | `POST /webhook_endpoints/{id}/disable` | 空 | `disabled_reason` 为 `MANUAL` |
+| 测试 | `POST /webhook_endpoints/{id}/test` | 空 | 同步投递一次 `webhook.test` |
+| 重置密钥 | `POST /webhook_endpoints/{id}/reset_secret` | 空 | 返回新 `signing_secret` |
+| 查询事件 | `GET /webhook_endpoints/{id}/events` | — | 游标分页，保留 7 天 |
 
-调用前需完成 Managed Agents API 的 Endpoint 与鉴权配置。示例中使用：
+`{id}` 为 Webhook ID，格式 `wep_<ULID>`；事件 ID 格式为 `whe_<ULID>`，两者不可混用。
 
-```bash
-Authorization: Bearer $DASHSCOPE_API_KEY
-```
-
-基础地址使用环境变量 `$AGENTSTUDIO_URL`。
+> **注意**：目录页 [Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api.md) 中的条目名（“获取 Webhook”“列出 Webhook”“停用 Webhook”）与子页实际标题（“查询 Webhook 详情”“查询 Webhook 列表”“禁用 Webhook”）不一致，接口路径与语义相同，以子页为准。
 
 ## 支持的事件
 
-根据 [Webhook 回调契约](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-callback.md)，当前支持以下 32 个具名事件，不支持 `*` 或其他通配订阅。
+`events` 只接受具名事件类型，**不支持 `*` 或任何通配订阅**。可订阅事件共 32 个（见 [Webhook 回调契约](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-callback.md)）：
 
 | 分类 | 事件 |
 | --- | --- |
@@ -43,150 +39,23 @@ Authorization: Bearer $DASHSCOPE_API_KEY
 | Vault | `vault.created`、`vault.archived`、`vault.deleted` |
 | Vault Credential | `vault_credential.created`、`vault_credential.archived`、`vault_credential.deleted` |
 
-> **注意**：`webhook.test` 是测试接口触发的特殊事件，不属于上述业务事件订阅列表。测试事件不会重试、不保存投递记录，也不影响连续失败计数。
+`webhook.test` 由测试接口触发，不属于可订阅事件列表。
 
-## 关键参数与资源字段
+## 关键参数与数据结构
 
-### 创建 Webhook
-
-创建接口详见 [创建 Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-create.md)。
-
-请求体：
+### 创建 / 更新请求体
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `url` | string | 是 | 回调地址，允许 HTTP 或 HTTPS，端口不限，可用域名或公网 IP |
-| `events` | array<string> | 是 | 订阅的具名事件类型数组，不支持通配 |
-| `description` | string | 否 | 描述，最长 256 个字符 |
+| `url` | string | 创建必填 | HTTP 或 HTTPS，端口不限，可用域名或公网 IP；私网、回环、链路本地、保留地址被拒绝。更新时传入会重新校验 |
+| `events` | array\<string\> | 创建必填 | 具名事件数组；更新时**整体替换**订阅列表 |
+| `description` | string \| null | 可选 | 最长 256 字符；更新时 `null` 或空串表示清空，缺省表示不变 |
 
-示例：
+### Webhook 对象主要字段
 
-```bash
-curl -X POST "$AGENTSTUDIO_URL/webhook_endpoints" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "description": "生产环境会话事件",
-    "url": "https://example.com/managedagent/webhooks",
-    "events": [
-      "session.updated",
-      "session.status_idled",
-      "session.thread_terminated"
-    ]
-  }'
-```
+`id`、`description`、`url`、`events`、`status`（`ACTIVE` / `DISABLED`）、`disabled_reason`（未禁用为 `null`，手动禁用为 `MANUAL`）、`consecutive_fail`（当前连续失败数）、`last_success_at`、`last_failure_at`、`created_at`、`updated_at`、`request_id`。`signing_secret` 仅在创建与重置响应中出现，详见 [创建 Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-create.md) 与 [重置 Signing Secret](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-reset-secret.md)。
 
-创建成功后返回 Webhook 对象，其中：
-
-- `id`：Webhook ID，格式 `wep_<ULID>`
-- `status`：新建后为 `ACTIVE`
-- `consecutive_fail`：新建时为 `0`
-- `signing_secret`：验签密钥，格式 `whsec_` 加标准 Base64 文本，仅创建成功响应返回
-
-### 更新 Webhook
-
-更新接口使用 `PUT /webhook_endpoints/{id}`，字段缺省表示保持不变：
-
-| 参数 | 行为 |
-| --- | --- |
-| `description` | `null` 或空字符串表示清空；缺省表示不变 |
-| `url` | 传入时重新校验地址合法性 |
-| `events` | 传入时替换整个订阅列表；缺省表示不变 |
-
-### Webhook 对象常用字段
-
-| 字段 | 说明 |
-| --- | --- |
-| `id` | Webhook ID，格式 `wep_<ULID>` |
-| `description` | 描述，可为 `null` |
-| `url` | 回调 URL |
-| `events` | 订阅事件列表 |
-| `status` | `ACTIVE` 或 `DISABLED` |
-| `disabled_reason` | 禁用原因，未禁用时为 `null` |
-| `consecutive_fail` | 当前连续失败次数 |
-| `last_success_at` | 最近成功投递时间 |
-| `last_failure_at` | 最近失败投递时间 |
-| `created_at` / `updated_at` | ISO 8601 时间 |
-| `request_id` | 请求唯一标识，排查问题时使用 |
-
-> **注意**：Signing Secret 只在创建和重置成功响应中返回。查询详情、查询列表、更新、启用、禁用等接口均不应依赖返回密钥。
-
-## 回调接收与验签
-
-平台向通过安全校验的 HTTP 或 HTTPS 地址发起 `POST` 请求，不跟随重定向。回调请求头包括：
-
-| 请求头 | 说明 |
-| --- | --- |
-| `Content-Type` | 固定为 `application/json` |
-| `User-Agent` | 固定为 `Bailian-ManagedAgent-Webhook/1.0` |
-| `webhook-id` | 外层事件 ID，格式 `whe_<ULID>`，用于幂等去重 |
-| `webhook-timestamp` | 本次投递生成的 Unix 秒级时间戳 |
-| `webhook-signature` | 签名，格式 `v1,<Base64_HMAC_SHA256>` |
-
-签名算法：
-
-```text
-signed_content = webhook-id + "." + webhook-timestamp + "." + raw_body
-secret_bytes = Base64Decode(RemovePrefix(signing_secret, "whsec_"))
-signature = Base64(HMAC-SHA256(secret_bytes, UTF8(signed_content)))
-```
-
-实现要点：
-
-1. `webhook-id` 是事件信封的外层 `id`，不是 Webhook 配置 ID。
-2. `signing_secret` 去掉 `whsec_` 前缀后，再按标准 Base64 解码作为 HMAC 密钥。
-3. 必须先读取未经修改的原始请求体完成验签，再进行 JSON 反序列化。
-4. 校验 `webhook-timestamp` 与当前时间差不超过 5 分钟。
-5. 使用恒定时间比较验证签名。
-
-Python 验签示例：
-
-```python
-import base64
-import hashlib
-import hmac
-import os
-import time
-
-secret = os.environ["AGENT_WEBHOOK_SECRET"]
-secret_bytes = base64.b64decode(secret[len("whsec_"):])
-
-def verify_webhook(raw_body: bytes, webhook_id: str, timestamp: str, signature_header: str) -> bool:
-    try:
-        if abs(time.time() - int(timestamp)) > 300:
-            return False
-
-        version, signature = signature_header.split(",", 1)
-        if version != "v1":
-            return False
-
-        signed_payload = f"{webhook_id}.{timestamp}.".encode() + raw_body
-        expected = base64.b64encode(
-            hmac.new(secret_bytes, signed_payload, hashlib.sha256).digest()
-        ).decode()
-        return hmac.compare_digest(signature, expected)
-    except (TypeError, ValueError):
-        return False
-```
-
-## 事件信封与资源查询
-
-普通事件正文只携带资源标识和必要上下文，不携带资源完整内容：
-
-```json
-{
-  "type": "event",
-  "id": "whe_01JXX8JY9BBM4BK4C2P7K3M3ZR",
-  "created_at": "2026-08-06T10:30:21.123Z",
-  "data": {
-    "id": "sesn_xxx",
-    "type": "session.status_idled",
-    "workspace_id": "ws_xxx"
-  }
-}
-```
-
-Thread 事件额外携带 `session_thread_id`：
+### 事件信封
 
 ```json
 {
@@ -202,163 +71,112 @@ Thread 事件额外携带 `session_thread_id`：
 }
 ```
 
-字段语义：
+- `data.id`：资源标识；**Thread 事件中为 Session 标识**，具体 Thread 由 `data.session_thread_id` 给出。
+- Vault Credential 事件额外携带 `data.vault_id`。
+- 事件查询接口在每个事件上附加 `delivery`：`webhook_id`、`status`（如 `SUCCEEDED`）、`attempt_count`、`delivery_at`、`finish_at`、`failure_reason`。
 
-| 字段 | 说明 |
-| --- | --- |
-| `type` | 固定为 `event` |
-| `id` | 事件 ID，同一事件所有投递尝试保持一致 |
-| `created_at` | 事件创建时间 |
-| `data.id` | 资源标识；Thread 事件中为 Session 标识 |
-| `data.type` | 事件类型 |
-| `data.workspace_id` | 工作空间 ID |
-| `data.session_thread_id` | Thread 事件中的具体 Thread 标识 |
-| `data.vault_id` | Vault Credential 事件中携带 |
+## 使用方式
 
-接收端应根据 `data.id` 调用对应资源的 GET 接口查询最新状态。事件可能重复或乱序到达，最终状态以资源查询结果为准。
+### 1. 创建端点并保存密钥
 
-## 投递、重试与自动禁用
+```bash
+curl -X POST "$AGENTSTUDIO_URL/webhook_endpoints" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "description": "生产环境会话事件",
+    "url": "https://example.com/managedagent/webhooks",
+    "events": ["session.updated", "session.status_idled", "session.thread_terminated"]
+  }'
+```
 
-接收端不需要返回响应体，应在 5 秒内返回状态码。平台按响应或错误决定后续行为：
+响应中的 `signing_secret`（`whsec_` + 标准 Base64）需立即持久化，后续查询不再返回；丢失只能通过 `reset_secret` 重置。
+
+### 2. 实现接收端并验签
+
+平台发出的请求头固定包含 `Content-Type: application/json`、`User-Agent: Bailian-ManagedAgent-Webhook/1.0`，以及 `webhook-id`（等于外层 `event.id`）、`webhook-timestamp`（每次投递重新生成的 Unix 秒）、`webhook-signature`（`v1,` + Base64 HMAC-SHA256）。
+
+```text
+signed_content = webhook-id + "." + webhook-timestamp + "." + raw_body
+secret_bytes   = Base64Decode(RemovePrefix(signing_secret, "whsec_"))
+signature      = Base64(HMAC-SHA256(secret_bytes, UTF8(signed_content)))
+```
+
+```python
+import base64, hashlib, hmac, os, time
+
+secret_bytes = base64.b64decode(os.environ["AGENT_WEBHOOK_SECRET"][len("whsec_"):])
+
+def verify_webhook(raw_body: bytes, webhook_id: str, timestamp: str, signature_header: str) -> bool:
+    try:
+        if abs(time.time() - int(timestamp)) > 300:
+            return False
+        version, signature = signature_header.split(",", 1)
+        if version != "v1":
+            return False
+        signed_payload = f"{webhook_id}.{timestamp}.".encode() + raw_body
+        expected = base64.b64encode(
+            hmac.new(secret_bytes, signed_payload, hashlib.sha256).digest()
+        ).decode()
+        return hmac.compare_digest(signature, expected)
+    except (TypeError, ValueError):
+        return False
+```
+
+要点：先对**未经解析的 raw body** 验签再反序列化（Node.js 需用 `express.raw()`，不能先经 `express.json()`）；去掉 `whsec_` 前缀后做 Base64 解码作为密钥，不能直接把完整字符串当密钥；时间戳偏差不超过 5 分钟；使用恒定时间比较。完整契约见 [Webhook 回调契约](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-callback.md)。
+
+### 3. 联调与排查
+
+- `POST /webhook_endpoints/{id}/test`：同步投递一次 `webhook.test`，回调返回 2xx 才算成功；不重试、不保存投递记录、不影响连续失败计数。Webhook 未启用时返回 409。
+- `GET /webhook_endpoints/{id}/events?limit=20&page=<next_page>`：按 `event_id` 倒序返回最近 7 天投递记录，`limit` 范围 1～100（默认 20），首页不传 `page`，后续传上一页的 `next_page`，末页 `next_page` 为 `null`。参见 [查询指定 Webhook 的事件](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-list-events.md)。
+- 自动禁用后修复回调服务，再调用 `enable` 恢复；轮换密钥用 `reset_secret`，重置后所有投递（含重试）使用新密钥签名。
+
+> **注意**：[查询指定 Webhook 的事件](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-list-events.md) 的响应示例说明写作“`data`（Webhook 对象数组）”，与其字段表和示例 JSON 矛盾——该接口 `data` 实际为**事件对象数组**（含 `delivery`），以字段表为准。
+
+## 投递语义：幂等、重试与自动禁用
+
+接收端应在 **5 秒内**返回状态码，无需响应体。平台行为：
 
 | 接收端响应或错误 | 平台行为 |
 | --- | --- |
-| `200～299` | 投递成功，不再重试 |
-| `300～399` | 不跟随重定向，不重试，立即禁用当前 Webhook |
-| `408`、`425`、`429` | 当前请求失败，进入重试 |
-| 其他 `400～499` | 当前投递最终失败，不重试 |
-| `500～599` | 当前请求失败，进入重试 |
-| 域名解析、连接、写入或读取超时 | 当前请求失败，进入重试 |
-| HTTPS 证书校验或主机名校验失败 | 不重试，立即禁用当前 Webhook |
-| 域名解析到私网或保留地址 | 禁止建立连接，立即禁用当前 Webhook |
+| 200～299 | 成功，不重试 |
+| 300～399 | 不跟随重定向、不重试，**立即禁用** Webhook |
+| 408、425、429 | 失败，进入重试 |
+| 其他 400～499 | 最终失败，不重试 |
+| 500～599 | 失败，进入重试 |
+| DNS / 连接 / 读写超时 | 失败，进入重试 |
+| HTTPS 证书或主机名校验失败 | 不重试，立即禁用 |
+| 域名解析到私网或保留地址 | 禁止连接，立即禁用 |
 
-业务事件首次请求失败后最多再重试 3 次，等待时间依次为：
+- 重试：首次失败后最多再重试 3 次，间隔依次为 10 秒、30 秒、1 分钟，共最多 4 次真实网络请求；第 4 次仍失败记为最终失败。
+- 自动禁用：默认连续 **20 个业务事件**最终失败后禁用 Webhook。
+- 幂等：同一事件可能重复投递，外层 `event.id` 始终不变，按此去重（不要用 `wep_` 配置 ID）。
+- 顺序：不保证有序，需要排序时用 `created_at`，最终状态以资源 GET 查询为准。
+- 重试时事件正文、`id`、`created_at` 不变，但 `webhook-timestamp` 与签名每次重新生成。
 
-1. 10 秒
-2. 30 秒
-3. 1 分钟
+## 限制与注意事项
 
-共最多 4 次真实网络请求。第 4 次仍失败时记录最终失败。默认连续 20 个业务事件最终失败后自动禁用 Webhook。
+- 每个 Workspace 最多 **20 个** Webhook。
+- 回调地址禁止私网、回环、链路本地与保留地址；不跟随重定向；直接填写公网 IP 可投递。
+- 事件正文不含资源完整内容，必须按 `data.id` 回查；投递记录保留 **7 天**，超期不可查询。
+- 禁用与删除都会取消尚未投递的事件；启用不补发禁用期间事件；删除后已有投递记录在 7 天内仍可查询。
+- 列表接口不分页，事件查询接口使用不透明游标分页，两者不要混淆。
+- `webhook.test` 虽不重试、不计入连续失败，但 3xx 或安全校验失败仍会按安全规则禁用当前 Webhook（见 [测试 Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-test.md)）。
 
-其他投递语义：
+> **注意**：[Webhook 回调契约](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-callback.md) 规定 408 会进入重试，而 [测试 Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-test.md) 对 408 直接返回 502（`11800015`）且不重试——重试策略仅适用于业务事件投递，测试请求为单次同步调用。
 
-- 同一事件可能多次投递，始终使用相同 `event.id`，接收端需按该 ID 幂等去重。
-- 不保证事件顺序；需要排序时使用 `created_at`。
-- 投递事件保留 7 天，超过后无法查询。
-- 每次投递都会重新生成 `webhook-timestamp`，并使用当前 Signing Secret 计算签名。
-- 重试时事件正文、外层 `id` 和 `created_at` 保持不变。
+## 常见错误码
 
-## 测试、启停与密钥重置
-
-### 测试 Webhook
-
-测试接口详见 [测试 Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-test.md)。
-
-```bash
-curl -X POST "$AGENTSTUDIO_URL/webhook_endpoints/wep_01JXX7YQGPRPV1BZXA35QE7WDP/test" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
-```
-
-测试行为：
-
-- 向当前 Webhook 发送一次 `webhook.test` POST 请求。
-- 回调地址返回 `2xx` 后接口才返回成功。
-- 不重试。
-- 不保存投递记录。
-- 不影响连续失败计数。
-- `3xx` 或安全校验失败仍会按安全规则禁用当前 Webhook。
-- Webhook 未启用时返回 `409`。
-
-### 禁用与启用
-
-禁用：
-
-```bash
-curl -X POST "$AGENTSTUDIO_URL/webhook_endpoints/{id}/disable" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
-```
-
-启用：
-
-```bash
-curl -X POST "$AGENTSTUDIO_URL/webhook_endpoints/{id}/enable" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
-```
-
-注意事项：
-
-- 禁用后不再投递新事件。
-- 已产生但尚未投递的事件会被取消。
-- 重新启用不会补发禁用期间产生的事件。
-- 手动禁用时 `disabled_reason` 为 `MANUAL`。
-
-### 重置 Signing Secret
-
-重置接口详见 [重置 Signing Secret](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-reset-secret.md)。
-
-```bash
-curl -X POST "$AGENTSTUDIO_URL/webhook_endpoints/{id}/reset_secret" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
-```
-
-重置后：
-
-- 新的 `signing_secret` 只在本次响应返回。
-- 后续投递使用重置后的 Secret 重新计算签名。
-- 接收端需要同步更新本地验签密钥，否则后续回调验签会失败。
-
-## 查询投递事件
-
-查询指定 Webhook 的事件使用：
-
-```http
-GET /webhook_endpoints/{id}/events
-```
-
-接口按 `event_id` 倒序返回最近 7 天的投递事件。详细字段见 [查询指定 Webhook 的事件](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-list-events.md)。
-
-查询参数：
-
-| 参数 | 类型 | 必填 | 说明 |
+| 状态码 | 错误码 | 说明 | 出现接口 |
 | --- | --- | --- | --- |
-| `limit` | integer | 否 | 每页数量，默认 20，范围 1～100 |
-| `page` | string | 否 | 不透明分页游标；首页不传，后续传上一页返回的 `next_page` |
+| 400 | `11800016` | invalid webhook request / event query | 创建、更新、事件查询 |
+| 401 | `InvalidApiKey` | API Key 无效 | 全部 |
+| 404 | `11800001` | webhook not found | 详情、更新、删除、启用、禁用、测试 |
+| 409 | — | Webhook 未启用 | 测试 |
+| 502 | `11800015` | 回调端点返回非 2xx（如 408 超时） | 测试 |
+| 404 | `11800005` | failed to reset webhook signing secret | 重置密钥 |
 
-示例：
-
-```bash
-curl "$AGENTSTUDIO_URL/webhook_endpoints/wep_01JXX7YQGPRPV1BZXA35QE7WDP/events?limit=20" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
-```
-
-响应中的每个事件包含当前 Webhook 的 `delivery` 信息：
-
-| 字段 | 说明 |
-| --- | --- |
-| `delivery.webhook_id` | Webhook ID |
-| `delivery.status` | 投递状态，如 `SUCCEEDED` |
-| `delivery.attempt_count` | 投递尝试次数 |
-| `delivery.delivery_at` | 投递开始时间 |
-| `delivery.finish_at` | 投递完成时间 |
-| `delivery.failure_reason` | 失败原因，成功时为 `null` |
-
-没有匹配记录时返回空数组。Webhook 删除后，已有投递事件在 7 天保留期内仍可查询。
-
-## 限制和注意事项
-
-- 每个 Workspace 最多创建 20 个 Webhook。
-- Webhook 列表接口不分页，返回当前 Workspace 下全部未删除 Webhook。
-- 事件查询接口分页，`limit` 范围为 1～100。
-- 回调 URL 允许 HTTP 或 HTTPS，端口不限，可使用域名或公网 IP。
-- 私网、回环、链路本地和保留地址会被拒绝。
-- 平台不跟随重定向；回调返回 `3xx` 会立即禁用当前 Webhook。
-- HTTPS 证书校验或主机名校验失败会立即禁用当前 Webhook。
-- 域名解析到私网或保留地址会禁止连接并立即禁用当前 Webhook。
-- Signing Secret 仅在创建和重置成功响应中返回，后续查询不再返回。
-- 删除 Webhook 后不再投递新事件，已产生但尚未投递的事件会被取消。
-- 删除后已有投递事件仍可在 7 天保留期内查询。
-- 常见错误码包括：
-  - `400 /
+> **注意**：[重置 Signing Secret](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-reset-secret.md) 将 `11800005`（重置失败）标为 404，与其他接口 404 对应 `11800001`（webhook not found）的约定不一致；排查时以错误文案而非状态码区分“资源不存在”与“重置失败”。
 
 ## 来源文档
 
@@ -368,11 +186,11 @@ curl "$AGENTSTUDIO_URL/webhook_endpoints/wep_01JXX7YQGPRPV1BZXA35QE7WDP/events?l
 - [查询 Webhook 详情](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-get.md) · [官网](https://help.aliyun.com/zh/model-studio/webhook-get)
 - [查询 Webhook 列表](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-list.md) · [官网](https://help.aliyun.com/zh/model-studio/webhook-list)
 - [更新 Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-update.md) · [官网](https://help.aliyun.com/zh/model-studio/webhook-update)
-- [删除 Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-delete.md) · [官网](https://help.aliyun.com/zh/model-studio/webhook-delete)
 - [启用 Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-enable.md) · [官网](https://help.aliyun.com/zh/model-studio/webhook-enable)
-- [禁用 Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-disable.md) · [官网](https://help.aliyun.com/zh/model-studio/webhook-disable)
+- [删除 Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-delete.md) · [官网](https://help.aliyun.com/zh/model-studio/webhook-delete)
 - [测试 Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-test.md) · [官网](https://help.aliyun.com/zh/model-studio/webhook-test)
-- [重置 Signing Secret](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-reset-secret.md) · [官网](https://help.aliyun.com/zh/model-studio/webhook-reset-secret)
+- [禁用 Webhook](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-disable.md) · [官网](https://help.aliyun.com/zh/model-studio/webhook-disable)
 - [查询指定 Webhook 的事件](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-list-events.md) · [官网](https://help.aliyun.com/zh/model-studio/webhook-list-events)
+- [重置 Signing Secret](../../raw/application-api-reference/managed-agents-api/webhook-api/webhook-reset-secret.md) · [官网](https://help.aliyun.com/zh/model-studio/webhook-reset-secret)
 
 

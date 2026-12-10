@@ -14,9 +14,33 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-api
 
 > **说明**
 >
-> 示例使用华北2（北京）地域。将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。
+> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[实时语音合成](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#4a43cc1bb7kxg)。
+
+<a id="sec-tabs"></a>
+
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
 
 WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference`
+
+<a id="新加坡"></a>
+
+<a id="新加坡-h4"></a>
+
+#### 新加坡
+
+WebSocket`wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inference`
+
+<a id="德国-法兰克福"></a>
+
+<a id="德国-法兰克福-h4"></a>
+
+#### 德国（法兰克福）
+
+WebSocket`wss://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api-ws/v1/inference`
 
 <a id="可用的-sdk"></a>
 
@@ -28,10 +52,6 @@ WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference`
 -   [Android SDK](qwen-audio-tts-websocket-sdk-android-deab75c7b0d9709a.md#model-qwen-audio-tts)
 -   [iOS SDK](qwen-audio-tts-websocket-sdk-ios-20133baf35bd9806.md#model-qwen-audio-tts)
 -   [HarmonyOS SDK](qwen-audio-tts-websocket-sdk-harmonyos-3937eb409e9f327d.md#model-qwen-audio-tts)
-
-> **重要**
->
-> 建议使用业务空间专属域名。旧域名迁移说明请参见[地域及接入域名](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
 
 <a id="请求头"></a>
 
@@ -110,7 +130,7 @@ WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference`
 
 以下示例使用通用 WebSocket 库直接发送协议事件，使用 `qwen-audio-3.1-tts-flash` 和音色 `longanhuan_v3.1`。先[获取 API Key](../model-api-reference/preparations/get-api-key.md)并配置 `DASHSCOPE_API_KEY` 环境变量，将 `{WorkspaceId}` 替换为对应地域的业务空间 ID；使用其他地域时同时替换接口地址和 API Key。
 
-<a id="sec-tabs"></a>
+<a id="sec-tabs-2"></a>
 
 <a id="java"></a>
 

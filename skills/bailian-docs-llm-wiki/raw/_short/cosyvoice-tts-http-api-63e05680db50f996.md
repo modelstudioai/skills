@@ -6,11 +6,19 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-tts-http-api
 
 将文本合成为音频，获取完整音频文件链接或通过 SSE 接收音频块。
 
+<a id="fe508c8badxjg"></a>
+
 > **说明**
 >
-> 示例使用华北2（北京）地域。将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。
+> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[非实时语音合成](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/non-realtime-tts-user-guide.md#4a43cc1bb7kxg)。
 
-<a id="fe508c8badxjg"></a>
+<a id="sec-tabs"></a>
+
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
 
 POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer`
 
@@ -303,7 +311,7 @@ POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tt
 
 累计计费字符数。
 
-<a id="sec-tabs"></a>
+<a id="sec-tabs-2"></a>
 
 <a id="非流式"></a>
 

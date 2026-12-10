@@ -1,114 +1,118 @@
 # agent development api quanmiaolightapp 2024 08 01 dir media ret dcd87af419f202e6
 
-本页面介绍百炼平台全妙轻应用系列中「传媒/零售文章风格与格式学习」API 目录及其核心接口 `RunStyleWriting`。该接口允许开发者通过学习样本文章提取文体特征，并基于指定主题生成风格一致的创作内容，适用于传媒和零售场景下的自动化文案生产。
+本页面整理百炼「妙笔轻应用系列」（QuanMiaoLightApp，API 版本 `2024-08-01`）中**传媒/零售文章风格与格式学习**目录下的接口能力。该目录当前仅包含一个接口 `RunStyleWriting`：传入若干篇范文作为学习样本，接口先分析其文体特征，再按该风格生成新文章。以下内容面向调用方，覆盖请求参数、流式返回结构、鉴权与常见错误。
 
-## 功能概述
+## 功能概览
 
-[传媒/零售文章风格与格式学习](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-media-retail-03eba1e31f15a043.md) 目录下包含一个 API 接口：
+根据 [传媒/零售文章风格与格式学习](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-media-retail-03eba1e31f15a043.md)，该目录下的接口清单为：
 
-| 接口名称 | 说明 |
-|---|---|
-| `RunStyleWriting` | 根据学习样本分析文体特征，并按指定主题和风格生成文章内容 |
+| 接口 | 说明 |
+| --- | --- |
+| `RunStyleWriting` | 传媒/零售文章风格与格式学习：学习样本文章的文体特征，并按该风格创作 |
 
-该接口支持三种处理阶段（通过 `processStage` 参数控制）：
+能力可拆成两个阶段（由 `processStage` 控制）：
 
-- **`full`**：同时生成特点分析和创作内容
-- **`analysisStage`**：仅生成文体特点分析
-- **`creationStage`**：仅生成创作内容
+- **特点分析**：从 `learningSamples` 中抽取标题形式、开篇方式、论证结构、价值观导向等文体特征。
+- **风格创作**：结合 `writingTheme`、`referenceMaterials`（可选联网检索素材）生成新文章。
 
-此外，可通过 `useSearch` 参数开启互联网自动检索以补充素材。
+模型由服务端托管，接口不暴露模型选择参数；调用方只控制样本、主题、素材与处理阶段。
 
-## 请求方式
+## 请求语法与路径参数
 
-```
+```text
 POST /{workspaceId}/quanmiao/lightapp/runStyleWriting HTTP/1.1
 ```
 
-### 路径参数
+| 名称 | 类型 | 必填 | 说明 | 示例 |
+| --- | --- | --- | --- | --- |
+| `workspaceId` | string | 是 | 业务空间 ID | `llm-2setzb9xb8mx` |
+
+## 关键请求参数
+
+以下参数定义来自 [RunStyleWriting](../../raw/_short/api-quanmiaolightapp-2024-08-01-runstylewriting-c816c28217aa66e4.md)：
 
 | 名称 | 类型 | 必填 | 说明 |
-|---|---|---|---|
-| `workspaceId` | string | 是 | 业务空间 ID，如 `llm-2setzb9xb8mx` |
-
-### 请求参数
-
-以下为 [RunStyleWriting](../../raw/_short/api-quanmiaolightapp-2024-08-01-runstylewriting-c816c28217aa66e4.md) 接口的完整请求参数：
-
-| 名称 | 类型 | 必填 | 说明 |
-|---|---|---|---|
-| `learningSamples` | array\<string\> | 否 | 作为学习样本的文章集合，用于提取文体风格特征 |
-| `writingTheme` | string | 否 | 写作主题，可自定义调整生成效果 |
-| `styleFeature` | string | 否 | 文体特征标识符；若指定，接口将按此特征进行写作，而非从样本中自动提取 |
-| `referenceMaterials` | array\<string\> | 否 | 大模型生成内容的参考素材集合 |
-| `processStage` | string | 否 | 处理阶段：`full` / `analysisStage` / `creationStage` |
+| --- | --- | --- | --- |
+| `learningSamples` | array\<string\> | 否 | 作为风格学习样本的文章集合，每个元素为一篇完整文章文本 |
+| `writingTheme` | string | 否 | 写作主题，可用自然语言描述并微调效果，如「帮我写一篇关于妙笔产品的文案」 |
+| `styleFeature` | string | 否 | 文体特征标识符/描述。**指定后接口按该特征写作**，可跳过或覆盖样本分析结果 |
+| `referenceMaterials` | array\<string\> | 否 | 供大模型生成内容时使用的事实素材集合 |
+| `processStage` | string | 否 | `full`：特点分析 + 创作；`analysisStage`：仅特点分析；`creationStage`：仅创作 |
 | `useSearch` | boolean | 否 | 是否自动检索互联网补充素材 |
 
-> **注意**：所有请求参数均标记为"非必填"，但实际使用中至少需要提供 `learningSamples` 或 `styleFeature` 之一来定义目标文体风格，否则接口可能无法产出有意义的结果。建议结合 `writingTheme` 一起使用以获得最佳效果。
+实践建议：
 
-## 返回结构
+- 首次调用用 `processStage=analysisStage` 拿到风格分析文本，人工确认后作为 `styleFeature` 传入 `creationStage`，可稳定复用同一风格、减少重复分析开销。
+- 一次性出稿用 `processStage=full` + `learningSamples` + `writingTheme`。
+- 对事实性要求高的传媒/零售稿件，优先显式提供 `referenceMaterials`，谨慎开启 `useSearch`。
 
-接口采用流式输出，返回 JSON 结构如下：
+> **注意**：原文中所有请求参数（含 `learningSamples`、`writingTheme`）均标注为「否」（非必填），但未说明全部留空时的行为。实际调用应至少提供 `learningSamples` 或 `styleFeature` 之一用于确定风格，并提供 `writingTheme` 或 `referenceMaterials` 用于确定内容，否则无法产出有效结果。
+
+## 返回结构（流式）
+
+返回为流式输出，包含 `header`（通用信息）与 `payload`（随 `event` 变化的结果体）：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `end` | boolean | 输出是否完成，`true` 表示结束 |
+| `header.event` | string | 事件类型，如 `task-progress-start-generating` |
+| `header.eventInfo` | string | 事件描述 |
+| `header.errorCode` / `header.errorMessage` | string | 异常错误码与信息 |
+| `header.requestId` | string | 请求 ID |
+| `header.sessionId` | string | 会话 ID |
+| `header.taskId` | string | 生成任务 ID |
+| `header.traceId` | string | 链路 traceId |
+| `payload.output.text` | string | 输出文本（增量内容） |
+| `payload.usage` | object | `inputTokens` / `outputTokens` / `totalTokens` |
+
+正常返回示例（单帧）：
 
 ```json
 {
   "end": true,
   "header": {
     "event": "task-progress-start-generating",
+    "eventInfo": "模型生成事件",
     "requestId": "0EB27AE3-CA53-5FAE-83C6-EE66CA4DF5DF",
     "sessionId": "3cd10828-0e42-471c-8f1a-931cde20b035",
     "taskId": "d3be9981-ca2d-4e17-bf31-1c0a628e9f99",
     "traceId": "2150451a17191950923411783e2927"
   },
   "payload": {
-    "output": {
-      "text": "生成的文章内容"
-    },
-    "usage": {
-      "inputTokens": 1816,
-      "outputTokens": 96,
-      "totalTokens": 1912
-    }
+    "output": { "text": "这是测试输出" },
+    "usage": { "inputTokens": 100, "outputTokens": 100, "totalTokens": 200 }
   }
 }
 ```
 
-关键字段说明：
+客户端处理要点：按 `event` 分发逻辑，累积 `payload.output.text`，以 `end=true` 作为终止条件，并记录 `requestId` / `traceId` 便于排障。
 
-| 字段 | 说明 |
-|---|---|
-| `end` | `true` 表示输出完成 |
-| `header.event` | 事件类型，用于判断当前流式阶段 |
-| `header.errorCode` / `errorMessage` | 异常时返回错误码和信息 |
-| `payload.output.text` | 生成的文本内容 |
-| `payload.usage` | Token 用量统计（输入/输出/总计） |
+> **注意**：原文的「正常返回示例」中 `header` 仍带有 `errorCode: "403"` 与 `errorMessage: "Pop sign mismatch..."`，与「正常返回」语义矛盾；同时 `payload` 字段说明里的 usage 示例（1816/96/1912）与示例代码中的（100/100/200）不一致。这些均为文档示例残留，不应作为判断成功与否的依据——请以 `header.errorCode` 是否为空及 HTTP 状态码为准。
 
-## 授权与权限
+## 使用方式
 
-调用此接口需要 RAM 权限策略中包含以下 Action：
-
-```
-quanmiaolightapp:RunStyleWriting
-```
-
-资源类型为全部资源（`*`），不支持资源级授权。
+1. **在线调试**：在 OpenAPI Explorer 中直接运行 `RunStyleWriting`，免去签名计算，运行成功后可自动生成 SDK 示例代码。
+2. **RAM 授权**：在权限策略的 `Action` 中授予 `quanmiaolightapp:RunStyleWriting`。该操作访问级别为 `none`，资源类型为「全部资源」（`*`），不支持资源级授权，无条件关键字与关联操作。
+3. **业务空间**：路径中的 `workspaceId` 必须与调用凭证所属业务空间匹配，否则返回 403。
 
 ## 错误码
 
-| HTTP 状态码 | 错误码 | 说明 |
-|---|---|---|
-| 403 | `NoPermission` | 未授权，请检查 `workspaceId` 是否正确赋值 |
+| HTTP status code | 错误码 | 错误信息 | 处理建议 |
+| --- | --- | --- | --- |
+| 403 | `NoPermission` | You are not authorized to perform this action, Please check the assignment of the workspaceId. | 检查 `workspaceId` 取值及 RAM 授权 |
 
-更多错误码参见[错误中心](https://api.aliyun.com/document/QuanMiaoLightApp/2024-08-01/errorCode)。
+更多错误码参见阿里云错误中心（QuanMiaoLightApp / 2024-08-01）。
 
-## 使用建议与注意事项
+## 限制与注意事项
 
-1. **调试**：可在 OpenAPI Explorer 中直接运行 [RunStyleWriting](../../raw/_short/api-quanmiaolightapp-2024-08-01-runstylewriting-c816c28217aa66e4.md) 接口，免去签名计算，并自动生成 SDK 代码示例。
-
-2. **分阶段调用**：如果只需要分析样本文章的文体特征而不生成新内容，可将 `processStage` 设为 `analysisStage`，将分析结果中的 `styleFeature` 缓存后在后续 `creationStage` 调用中复用，减少重复分析的 Token 消耗。
-
-3. **素材与样本的区别**：`learningSamples` 用于风格学习（提取写法、结构、语气等特征），`referenceMaterials` 用于提供事实性内容素材。两者用途不同，不应混淆。
-
-4. **互联网检索**：开启 `useSearch` 后接口会自动联网补充素材，适用于需要时效性信息的写作场景，但可能增加响应延迟。
+- **接口范围有限**：该目录当前只有 `RunStyleWriting` 一个接口，参见 [传媒/零售文章风格与格式学习](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-media-retail-03eba1e31f15a043.md)；不存在批量任务、结果查询等配套接口，需自行保存流式结果。
+- **无模型/采样参数**：不能指定模型、温度、最大长度等；输出长度与风格只能通过样本和 `styleFeature` 间接影响。
+- **样本质量决定效果**：`learningSamples` 应为风格一致、结构完整的文章；混杂多种文体会导致特征分析结果发散。
+- **`styleFeature` 优先级**：一旦传入，接口按指定特征写作，此时样本分析结果不再是唯一依据。
+- **联网检索**：`useSearch=true` 会引入互联网素材，可能带来时效性与事实准确性风险，正式稿件建议人工复核。
+- **计费与用量**：以 `payload.usage` 中的 token 统计为准；多帧流式输出中 usage 的累计口径原文未明确说明，建议以末帧数据核对。
+- **文档勘误**：原文返回参数表中「总 oken 数量」应为「总 Token 数量」；`referenceMaterials` 的示例值为截断的 JSON 片段，不能直接复制使用。字段语义请以 [RunStyleWriting](../../raw/_short/api-quanmiaolightapp-2024-08-01-runstylewriting-c816c28217aa66e4.md) 的参数描述列为准，并以 OpenAPI Explorer 的实际返回校验。
+- **版本演进**：接口变更以官方变更历史（QuanMiaoLightApp 2024-08-01 / RunStyleWriting）为准，升级前建议回归验证 `processStage` 各分支行为。
 
 ## 来源文档
 

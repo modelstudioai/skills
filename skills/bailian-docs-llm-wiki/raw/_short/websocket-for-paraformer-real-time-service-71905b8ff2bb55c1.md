@@ -8,12 +8,6 @@ source_url: https://help.aliyun.com/zh/model-studio/websocket-for-paraformer-rea
 
 使用 Python 调用模型时，请参见 [Paraformer Python SDK](realtime-websocket-python-sdk-paraformer-48f2eb5035b28f23.md)。
 
-> **重要**
->
-> 阿里云百炼为华北2（北京）地域推出了业务空间专属域名，能够为推理请求提供卓越的性能和更高的稳定性，建议从 `dashscope.aliyuncs.com` 迁移至 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`。
->
-> `{WorkspaceId}`需要替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。现有域名仍可正常使用。
-
 **用户指南：**关于模型介绍和选型建议请参见[语音识别](../model-user-guide/model-experience/speech-and-audio/speech-recognition/asr-model.md)，示例代码请参见[实时语音识别](../model-user-guide/model-experience/speech-and-audio/speech-recognition/real-time-speech-recognition-user-guide.md)。
 
 DashScope SDK 目前仅支持 Java 和 Python。使用其他编程语言时，可通过 WebSocket 连接与服务进行通信。
@@ -24,15 +18,19 @@ DashScope SDK 目前仅支持 Java 和 Python。使用其他编程语言时，�
 
 ## 接口地址
 
-Paraformer仅支持在华北2（北京）地域使用。WebSocket URL 固定如下：
-
-`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
-
-> **重要**
+> **说明**
 >
-> URL 必须使用 `wss://` 协议，且固定不变。Authorization 在请求头中设置（参见[请求头](websocket-for-paraformer-real-time-service-71905b8ff2bb55c1.md#f5b7af17168sz)）。
+> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[实时语音识别](../model-user-guide/model-experience/speech-and-audio/speech-recognition/real-time-speech-recognition-user-guide.md#4a43cc1bb7kxg)。
+
+<a id="sec-tabs"></a>
+
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
+
+WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference`
 
 <a id="请求头"></a>
 
