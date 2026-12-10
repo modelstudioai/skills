@@ -1,130 +1,181 @@
 # qwen mt translation models
 
-百炼平台提供 Qwen-MT 系列翻译模型，覆盖纯文本、图片以及文档/音频等全模态输入场景。开发者可通过 DashScope API（部分模型兼容 OpenAI 接口）完成多语种翻译，并支持术语表、敏感词保留、领域风格提示等定制能力。本文汇总模型选型、关键参数与调用方式，便于快速接入。
+Qwen-MT 是阿里云百炼提供的专用翻译模型系列，覆盖文本、图片和全模态（文档/音频）翻译场景。该系列包含三个子产品线：面向纯文本的 Qwen-MT、面向图像排版还原的 Qwen-MT-Image，以及支持多格式文件输入的全模态翻译模型 Qwen-MT-Uni。开发者可根据输入类型和输出需求选择对应 API 进行集成。
 
 ## 支持的模型与功能
 
-根据 [翻译模型](../../raw/model-api-reference/qwen-mt-translation-models.md) 总览，百炼当前提供三类翻译 API：
+根据[翻译模型](../../raw/model-api-reference/qwen-mt-translation-models.md)总览，百炼翻译模型分为以下三类：
 
-| 模型 | 适用场景 | 接口协议 |
-| --- | --- | --- |
-| **Qwen-MT** | 纯文本翻译 | [OpenAI 兼容接口](../concepts/openai-compatible-interface.md) + DashScope API |
-| **Qwen-MT-Image** | 图片翻译，精准还原图文排版 | DashScope API |
-| **Qwen-MT-Uni** | 全模态翻译：文本、文档、图片、音频 | DashScope API（同步 / 异步） |
+| 模型 | 用途 | 可用模型名称 | 可用地域 |
+|------|------|-------------|---------|
+| **Qwen-MT** | 纯文本翻译 | `qwen-mt-plus` | 北京、新加坡、美国（弗吉尼亚） |
+| **Qwen-MT-Image** | 图片文字翻译，保留原始排版 | `qwen-mt-image-2.0`、`qwen-mt-image` | 北京；`qwen-mt-image-2.0` 额外支持新加坡 |
+| **Qwen-MT-Uni** | 全模态翻译（文本/文档/图片/音频） | `qwen-mt-uni` | 北京 |
 
-其中 Qwen-MT-Uni 通过统一的格式识别、智能路由、内容抽取、跨模态翻译与原格式重构链路，实现"输入什么格式、输出什么格式"的高保真翻译。详细字段定义见 [Qwen-MT-Uni API参考](../../raw/model-api-reference/qwen-mt-translation-models/qwen-mt-uni-api.md)。
+### Qwen-MT（文本翻译）
 
-### Qwen-MT-Uni 支持的输入格式
+通过 [OpenAI 兼容接口](../concepts/openai-compatible-api.md)或 DashScope API 调用，支持术语干预（terms）、翻译记忆（tm_list）等高级功能。详见 [Qwen-MT API参考](../../raw/model-api-reference/qwen-mt-translation-models/qwen-mt-api.md)。
 
-- **字符串**：`str` 或 `list[str]`，输出保持相同的标量/数组形状。
-- **文档**：`.pdf`、`.docx`、`.pptx`、`.xlsx`、`.txt`、`.html`/`.htm`、`.md`/`.markdown`/`.mdown`/`.mkd`，输出格式与输入一致（HTML 统一输出 `.html`，Markdown 统一输出 `.md`）。
-- **图像**：`.png`、`.jpg`、`.jpeg` → 输出 `.jpg`。
-- **音频**：`.mp3`、`.wav` → 输出 `.mp3`。
+### Qwen-MT-Image（图片翻译）
 
-> **注意**：旧版二进制 Word（`.doc`）和 PowerPoint（`.ppt`）**不被直接支持**，需先转换为 OOXML 格式（`.docx`/`.pptx`）再传入。
+精准翻译图像中的文字并保留原始排版，支持领域提示、敏感词过滤、术语干预和商品主体检测。两个版本的主要区别：
+
+- **`qwen-mt-image-2.0`**：支持 55 个语种之间任意互译，同时支持同步和异步调用。
+- **`qwen-mt-image`**：仅支持中文/英文与其他语种之间的互译，不支持非中英语种直接互译（如日→韩），且**必须使用异步调用**。
+
+> **注意**：旧版参数名 `skipImgSegment`（是否跳过图像主体分割）已被 `imageSegment` 替代。为保持兼容旧参数仍受支持，但建议使用新参数名。语义相反：`imageSegment: true` 表示开启主体分割（跳过主体文字翻译），而旧参数 `skipImgSegment: true` 表示跳过分割。迁移时请注意逻辑取反。
+
+详见 [千问-图像翻译API参考](../../raw/model-api-reference/qwen-mt-translation-models/qwen-mt-image-api.md)。
+
+### Qwen-MT-Uni（全模态翻译）
+
+支持文本字符串、PDF、Word、PowerPoint、Excel、TXT、HTML、Markdown、图片和音频的统一翻译入口，输出保持原格式。详见 [Qwen-MT-Uni API参考](../../raw/model-api-reference/qwen-mt-translation-models/qwen-mt-uni-api.md)。
 
 ## 关键参数
 
-以下参数适用于 Qwen-MT-Uni 的 `input` 对象（同步与异步请求体完全一致）：
+### Qwen-MT 文本翻译参数
+
+通过 `translation_options` 对象传递翻译配置（OpenAI SDK 中放在 `extra_body` 内）：
 
 | 参数 | 类型 | 必选 | 说明 |
-| --- | --- | --- | --- |
-| `model` | string | 是 | 固定为 `qwen-mt-uni` |
-| `input.fileUrl` | string | 二选一 | 可访问的 HTTP(S) URL，服务端自动判断模态；与 `source_texts` 互斥 |
-| `input.source_texts` | string \| array\<string\> | 二选一 | 非空字符串或字符串数组，批量翻译保持顺序与形状 |
-| `input.source_lang` | string | 否 | 源语言代码（如 `zh`），不填则自动识别 |
-| `input.target_lang` | string | 是 | 目标语言代码（如 `ko`、`en`） |
-| `input.ext.domainHint` | string | 否 | 领域/风格提示，**仅支持英文**，最多 200 个英文单词 |
-| `input.ext.format_hint` | string | 否 | 当 `fileUrl` 无可识别后缀时显式指定格式，如 `pdf`、`image` |
-| `input.ext.sensitives` | array | 否 | 敏感词列表，**区分大小写**，最多 50 项；命中后保留原文且不发送给模型 |
-| `input.ext.glossary` | array | 否 | 术语表，最多 100 组 `{"src": "...", "tgt": "..."}`，支持保持原文、指定翻译、空目标词 |
-| `input.ext.config.imageSegment` | bool | 否 | **仅图像生效**。`true` 时跳过对图像主体（人物、商品、Logo）上文字的翻译，默认 `false` |
+|------|------|------|------|
+| `source_lang` | string | 否 | 源语言，如 `"Chinese"`、`"auto"`（自动检测） |
+| `target_lang` | string | 是 | 目标语言，如 `"English"` |
+| `terms` | array | 否 | 术语干预列表，每项含 `source` 和 `target` |
+| `tm_list` | array | 否 | 翻译记忆列表，每项含 `source` 和 `target`，用于风格参考 |
 
-> **注意**：`domainHint` 当前**只接受英文描述**，即使源语言/目标语言为中文也需用英文撰写领域提示，否则可能不生效。
+### Qwen-MT-Image / Qwen-MT-Uni 共用扩展参数
+
+通过 `input.ext` 对象传递：
+
+| 参数 | 类型 | 说明 |
+|------|------|------|
+| `domainHint` | string | 领域提示，**仅支持英文**，建议不超过 200 个英文单词 |
+| `sensitives` | array\<string\> | 敏感词列表，完全匹配时保留原文不翻译，区分大小写，最多 50 个 |
+| `terminologies` / `glossary` | array\<object\> | 术语表，每项含 `src` 和 `tgt`，最多 100 组 |
+| `config.imageSegment` | bool | 是否开启图像主体分割，`true` 时跳过主体上的文字翻译 |
+
+> **注意**：Qwen-MT-Image 中术语字段名为 `terminologies`，而 Qwen-MT-Uni 中为 `glossary`，两者结构相同（`{src, tgt}`），但字段名不同，集成时需注意区分。
 
 ## 使用方式
 
-### 前提条件
+### 接入地址
 
-已获取百炼 API Key 并配置到环境变量 `DASHSCOPE_API_KEY`。
-
-### 端点
+所有模型均推荐使用业务空间专属域名：
 
 ```
-POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation
+https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com
 ```
 
-将 `{WorkspaceId}` 替换为真实的 Workspace ID。
+其中 `{WorkspaceId}` 为百炼控制台中的业务空间 ID。各地域域名：
 
-### 同步调用
+| 地域 | 域名 |
+|------|------|
+| 华北2（北京） | `{WorkspaceId}.cn-beijing.maas.aliyuncs.com` |
+| 新加坡 | `{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com` |
+| 美国（弗吉尼亚） | `{WorkspaceId}.us-east-1.maas.aliyuncs.com` |
 
-适合文本、图片、小文件等耗时较短的场景，请求后直接返回结果。
+> **注意**：旧域名 `dashscope.aliyuncs.com` / `dashscope-intl.aliyuncs.com` 仍可使用，但官方建议迁移至专属域名以获得更好的性能和稳定性。各地域的 API Key 不同，不可混用。
+
+### Qwen-MT 文本翻译示例（Python，OpenAI 兼容）
+
+```python
+from openai import OpenAI
+import os
+
+client = OpenAI(
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+completion = client.chat.completions.create(
+    model="qwen-mt-plus",
+    messages=[{"role": "user", "content": "待翻译文本"}],
+    extra_body={
+        "translation_options": {
+            "source_lang": "Chinese",
+            "target_lang": "English",
+            "terms": [{"source": "百炼", "target": "Model Studio"}]
+        }
+    }
+)
+print(completion.choices[0].message.content)
+```
+
+### Qwen-MT-Image 图片翻译示例（curl，同步）
 
 ```bash
-curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation' \
---header "Authorization: Bearer $DASHSCOPE_API_KEY" \
---header 'Content-Type: application/json' \
---data '{
-    "model": "qwen-mt-uni",
+curl -X POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/image2image/image-synthesis' \
+-H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+-H 'Content-Type: application/json' \
+-d '{
+    "model": "qwen-mt-image-2.0",
     "input": {
-        "fileUrl": "https://example.com/sample.jpg",
-        "target_lang": "zh"
+        "image_url": "https://example.com/image.jpg",
+        "source_lang": "zh",
+        "target_lang": "en"
     }
 }'
 ```
 
-成功响应结构：
+响应中 `output.image_url` 为译后图片地址（JPG 格式，有效期 24 小时）。
 
-- `output.Success = true`、`output.Code = 200`
-- `output.Data.FileType`：`strings` / `document` / `image` / `audio`
-- `output.Data.TranslatedTexts`：仅传 `source_texts` 时返回，形状与入参一致
-- `output.Data.TranslatedFileUrl`：仅传 `fileUrl` 时返回，带签名且有有效期
-- `usage`：顶层用量统计，含 `input_tokens`、`output_tokens`、`total_tokens` 及按模态拆分的 `*_tokens_details`
+### Qwen-MT-Uni 全模态翻译示例（curl，同步）
 
-失败时顶层返回字符串 `code`（如 `InvalidParameter`）与 `message`，**不会**出现 `output` 字段。
+```bash
+curl -X POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation' \
+-H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+-H 'Content-Type: application/json' \
+-d '{
+    "model": "qwen-mt-uni",
+    "input": {
+        "fileUrl": "https://example.com/document.pdf",
+        "target_lang": "en"
+    }
+}'
+```
+
+文本输入使用 `source_texts` 字段（string 或 array\<string\>），与 `fileUrl` 二选一。
 
 ### 异步调用
 
-适合大文档、长音频等耗时较长的场景。请求体与同步完全一致，只需额外添加请求头：
+Qwen-MT-Image 和 Qwen-MT-Uni 均支持异步模式，流程一致：
 
-```
-X-DashScope-Async: enable
-```
+1. **创建任务**：在请求头中添加 `X-DashScope-Async: enable`，其余参数不变。响应返回 `task_id`。
+2. **轮询结果**：使用 `task_id` 查询任务状态，直到 `task_status` 为 `SUCCEEDED` 或 `FAILED`。
 
-流程分两步：
+`task_id` 有效期 24 小时，请勿重复创建任务。
 
-1. **创建任务**：接口返回 `output.task_id`（有效期 24 小时）。
-2. **轮询查询**：使用 `task_id` 查询任务状态，直到 `output.task_status = SUCCEEDED`，再检查 `output.Success`：
-   - `true`：业务成功，读取译后文件 URL 或译文文本；
-   - `false`：业务失败，原因在 `output.Code` / `output.Message`。
+## 限制和注意事项
 
-> **注意**：缺少 `X-DashScope-Async: enable` 请求头会**退化为同步模式**；创建任务成功后请勿重复提交，使用同一 `task_id` 轮询即可。
+### 文件与输入限制
 
-### 错误判定速查
+| 约束项 | Qwen-MT-Image | Qwen-MT-Uni |
+|--------|--------------|-------------|
+| 单文件大小 | ≤ 100 MB | ≤ 100 MB |
+| 图片尺寸 | 宽高 15–8192 px，宽高比 1:10–10:1 | — |
+| 文档页数 | — | ≤ 200 页 |
+| 音频时长 | — | 3 秒–60 分钟 |
+| URL 要求 | 不能包含中文字符 | 不能包含中文字符 |
 
-| 调用模式 | 判定方式 |
-| --- | --- |
-| 同步 | 顶层有字符串 `code` → 失败；顶层有 `output` → 成功 |
-| 异步 | 轮询至 `task_status = SUCCEEDED` 后，再看 `output.Success` 区分业务成败 |
+### 格式支持
 
-## 限制与注意事项
+- **Qwen-MT-Image 输入**：JPG、JPEG、PNG、BMP、PNM、PPM、TIFF、WEBP；输出固定为 JPG。
+- **Qwen-MT-Uni 输入**：PDF、DOCX、PPTX、XLSX、TXT、HTML、Markdown、PNG、JPG、MP3、WAV；输出保持原格式（图片输出 JPG，音频输出 MP3）。
+- 旧版 `.doc` / `.ppt` 需先转换为 `.docx` / `.pptx` 再传入 Qwen-MT-Uni。
 
-- **文件大小**：单文件 ≤ **100 MB**。
-- **文档页数**：≤ **200 页**。
-- **音频时长**：**3 秒 ~ 60 分钟**。
-- **URL 规范**：`fileUrl` 中**不能包含中文字符**，需提前 URL 编码或使用纯 ASCII 路径。
-- **输入互斥**：`fileUrl` 与 `source_texts` 必须且只能提供一个。
-- **术语表上限**：`glossary` 最多 100 组，`sensitives` 最多 50 项。
-- **领域提示语言**：`domainHint` 仅支持英文，最多 200 个英文单词。
-- **译后文件 URL**：带签名且有有效期，需及时下载或转存，不要长期缓存链接。
-- **task_id 有效期**：异步任务 ID 查询有效期为 24 小时。
-- **计费维度**：按 `input_tokens` 计费，`usage.input_tokens_details` 可按 `document_tokens` / `audio_tokens` / `character_tokens` / `image_tokens` 拆分核对。
+### 其他注意事项
 
-更多字段细节、错误码与示例请参考 [Qwen-MT-Uni API参考](../../raw/model-api-reference/qwen-mt-translation-models/qwen-mt-uni-api.md)；如需纯文本或图片专项翻译，请回到 [翻译模型](../../raw/model-api-reference/qwen-mt-translation-models.md) 总览选择对应 API。
+- `domainHint` 领域提示**仅支持英文**描述，不支持中文或其他语言。
+- 敏感词匹配为**完全匹配且区分大小写**，部分匹配不会触发过滤。
+- 译后文件 URL 带签名且有时效（通常 24 小时），请及时下载保存。
+- Qwen-MT-Uni 同步响应中，顶层出现 `code` 字符串字段表示失败；成功时结果在 `output.Data` 中。异步响应需检查 `output.Success` 判断业务是否成功。
 
 ## 来源文档
 
 - [翻译模型](../../raw/model-api-reference/qwen-mt-translation-models.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-mt-translation-models)
+- [Qwen-MT API参考](../../raw/model-api-reference/qwen-mt-translation-models/qwen-mt-api.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-mt-api)
 - [Qwen-MT-Uni API参考](../../raw/model-api-reference/qwen-mt-translation-models/qwen-mt-uni-api.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-mt-uni-api)
+- [千问-图像翻译API参考](../../raw/model-api-reference/qwen-mt-translation-models/qwen-mt-image-api.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-mt-image-api)
 
 

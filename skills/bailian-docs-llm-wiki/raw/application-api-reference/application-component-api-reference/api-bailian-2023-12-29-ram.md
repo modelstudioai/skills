@@ -80,7 +80,7 @@ source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-ram
 | sfm:ListCategory | [ListCategory](../../_short/api-bailian-2023-12-29-listcategory-2521532ef3e828b3.md) | list | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:GetIndexJobStatus | [GetIndexJobStatus](../../_short/api-bailian-2023-12-29-getindexjobstatus-1e88b6ccfffe0fe4.md) | get | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:AddCategory | [AddCategory](../../_short/api-bailian-2023-12-29-addcategory-e2fe0e0435ed504e.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
-| sfm:GetAlipayUrl | [GetAlipayUrl](../../_short/api-bailian-2023-12-29-getalipayurl-e6e9715d5164f74a.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
+| sfm:GetAlipayUrl | [GetAlipayUrl](../flow-agent-api/api-bailian-2023-12-29-dir-others/api-bailian-2023-12-29-getalipayurl.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:DeleteMemoryNode | [DeleteMemoryNode](../../_short/api-bailian-2023-12-29-deletememorynode-21f72ddcbaecd822.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:GetParseSettings | [GetParseSettings](../../_short/api-bailian-2023-12-29-getparsesettings-522514560c54f49f.md) | get | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:SubmitIndexJob | [SubmitIndexJob](../../_short/api-bailian-2023-12-29-submitindexjob-63b38294171880d4.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
@@ -99,14 +99,14 @@ source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-ram
 | sfm:AddFile | [AddFile](../../_short/api-bailian-2023-12-29-addfile-8c254b3500bc50bc.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:DeleteChunk | [DeleteChunk](../../_short/api-bailian-2023-12-29-deletechunk-d249422088735d90.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:DeleteMemory | [DeleteMemory](../../_short/api-bailian-2023-12-29-deletememory-2e39ced8c987fad3.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
-| sfm:DeletePromptTemplate | [DeletePromptTemplate](../../_short/api-bailian-2023-12-29-deleteprompttemplate-b441fa1b9c777b81.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
+| sfm:DeletePromptTemplate | [DeletePromptTemplate](../../_short/api-bailian-2023-12-29-deleteprompttemplate-e7dac02713c2120e.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:ListMemories | [ListMemories](../../_short/api-bailian-2023-12-29-listmemories-ca86cf5601eec468.md) | list | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:AddConnector | [AddConnector](../../_short/api-bailian-2023-12-29-addconnector-7a3c9650409710fe.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:GetConnector | [GetConnector](../../_short/api-bailian-2023-12-29-getconnector-cb2e485a0efd52f7.md) | get | \*全部资源<br><br>`*` | 无 | 无 |
-| sfm:UpdatePromptTemplate | [UpdatePromptTemplate](../../_short/api-bailian-2023-12-29-updateprompttemplate-519fb4af5ea50522.md) | update | \*全部资源<br><br>`*` | 无 | 无 |
+| sfm:UpdatePromptTemplate | [UpdatePromptTemplate](../../_short/api-bailian-2023-12-29-updateprompttemplate-e09e2567b2b8646d.md) | update | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:DeleteFiles | [DeleteFiles](../../_short/api-bailian-2023-12-29-deletefiles-96ef0815114e4e37.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:GetMemoryNode | [GetMemoryNode](../../_short/api-bailian-2023-12-29-getmemorynode-c43110862c1879b6.md) | get | \*全部资源<br><br>`*` | 无 | 无 |
-| sfm:ApplyTempStorageLease | [ApplyTempStorageLease](../../_short/api-bailian-2023-12-29-applytempstoragelease-5a38ce0eefc66408.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
+| sfm:ApplyTempStorageLease | [ApplyTempStorageLease](../../_short/api-bailian-2023-12-29-applytempstoragelease-23a13524c8ed9f9d.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:DeleteFile | [DeleteFile](../../_short/api-bailian-2023-12-29-deletefile-7e0409a458195fe2.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:AddFilesFromAuthorizedOss | [AddFilesFromAuthorizedOss](../../_short/api-bailian-2023-12-29-addfilesfromauthorizedoss-879556d685a301b3.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:CreateMemoryNode | [CreateMemoryNode](../../_short/api-bailian-2023-12-29-creatememorynode-7e5dec47c8bf17cc.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
@@ -114,7 +114,7 @@ source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-ram
 | sfm:ListCategory | [ListCategory](../../_short/api-bailian-2023-12-29-listcategory-2521532ef3e828b3.md) | list | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:GetIndexJobStatus | [GetIndexJobStatus](../../_short/api-bailian-2023-12-29-getindexjobstatus-1e88b6ccfffe0fe4.md) | get | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:GetParseSettings | [GetParseSettings](../../_short/api-bailian-2023-12-29-getparsesettings-522514560c54f49f.md) | get | \*全部资源<br><br>`*` | 无 | 无 |
-| sfm:GetAlipayUrl | [GetAlipayUrl](../../_short/api-bailian-2023-12-29-getalipayurl-e6e9715d5164f74a.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
+| sfm:GetAlipayUrl | [GetAlipayUrl](../flow-agent-api/api-bailian-2023-12-29-dir-others/api-bailian-2023-12-29-getalipayurl.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:AddCategory | [AddCategory](../../_short/api-bailian-2023-12-29-addcategory-e2fe0e0435ed504e.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:SubmitIndexJob | [SubmitIndexJob](../../_short/api-bailian-2023-12-29-submitindexjob-63b38294171880d4.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:ChangeParseSetting | [ChangeParseSetting](../../_short/api-bailian-2023-12-29-changeparsesetting-59a7c69675f499ad.md) | update | \*全部资源<br><br>`*` | 无 | 无 |
@@ -138,22 +138,22 @@ source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-ram
 | sfm:AddConnector | [AddConnector](../../_short/api-bailian-2023-12-29-addconnector-7a3c9650409710fe.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:DeleteFiles | [DeleteFiles](../../_short/api-bailian-2023-12-29-deletefiles-96ef0815114e4e37.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:DeleteFile | [DeleteFile](../../_short/api-bailian-2023-12-29-deletefile-7e0409a458195fe2.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
-| sfm:DeletePromptTemplate | [DeletePromptTemplate](../../_short/api-bailian-2023-12-29-deleteprompttemplate-b441fa1b9c777b81.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
-| sfm:UpdatePromptTemplate | [UpdatePromptTemplate](../../_short/api-bailian-2023-12-29-updateprompttemplate-519fb4af5ea50522.md) | update | \*全部资源<br><br>`*` | 无 | 无 |
+| sfm:DeletePromptTemplate | [DeletePromptTemplate](../../_short/api-bailian-2023-12-29-deleteprompttemplate-e7dac02713c2120e.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
+| sfm:UpdatePromptTemplate | [UpdatePromptTemplate](../../_short/api-bailian-2023-12-29-updateprompttemplate-e09e2567b2b8646d.md) | update | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:AddFilesFromAuthorizedOss | [AddFilesFromAuthorizedOss](../../_short/api-bailian-2023-12-29-addfilesfromauthorizedoss-879556d685a301b3.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:CreateMemoryNode | [CreateMemoryNode](../../_short/api-bailian-2023-12-29-creatememorynode-7e5dec47c8bf17cc.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:DeleteMemory | [DeleteMemory](../../_short/api-bailian-2023-12-29-deletememory-2e39ced8c987fad3.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:UpdateChunk | [UpdateChunk](../../_short/api-bailian-2023-12-29-updatechunk-589b46fcc24261f8.md) | update | \*全部资源<br><br>`*` | 无 | 无 |
-| sfm:ApplyTempStorageLease | [ApplyTempStorageLease](../../_short/api-bailian-2023-12-29-applytempstoragelease-5a38ce0eefc66408.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
+| sfm:ApplyTempStorageLease | [ApplyTempStorageLease](../../_short/api-bailian-2023-12-29-applytempstoragelease-23a13524c8ed9f9d.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:GetIndexMonitor | [GetIndexMonitor](../../_short/api-bailian-2023-12-29-getindexmonitor-3a609181d5c9c034.md) | get | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:Retrieve | [Retrieve](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:DeleteIndex | [DeleteIndex](../../_short/api-bailian-2023-12-29-deleteindex-500502bd6df1c49c.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:ListMemoryNodes | [ListMemoryNodes](../../_short/api-bailian-2023-12-29-listmemorynodes-ec6bee0a62fb4cb8.md) | list | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:ListIndex | [ListIndices](../../_short/api-bailian-2023-12-29-listindices-c555173be752eaaf.md) | list | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:UpdateMemoryNode | [UpdateMemoryNode](../../_short/api-bailian-2023-12-29-updatememorynode-c71c6bef92b1ecc3.md) | update | \*全部资源<br><br>`*` | 无 | 无 |
-| sfm:GetPromptTemplate | [GetPromptTemplate](../../_short/api-bailian-2023-12-29-getprompttemplate-584c357dd7cb48d6.md) | get | \*全部资源<br><br>`*` | 无 | 无 |
+| sfm:GetPromptTemplate | [GetPromptTemplate](../../_short/api-bailian-2023-12-29-getprompttemplate-33268b72d11a1cac.md) | get | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:CreateIndex | [CreateIndex](../../_short/api-bailian-2023-12-29-createindex-8bc613c75f8af371.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
-| sfm:ListPromptTemplates | [ListPromptTemplates](../../_short/api-bailian-2023-12-29-listprompttemplates-ab5ba5362e93cfcd.md) | list | \*全部资源<br><br>`*` | 无 | 无 |
+| sfm:ListPromptTemplates | [ListPromptTemplates](../../_short/api-bailian-2023-12-29-listprompttemplates-16aa76e6889fef61.md) | list | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:DeleteIndexDocument | [DeleteIndexDocument](../../_short/api-bailian-2023-12-29-deleteindexdocument-0792a83f5a741348.md) | delete | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:SubmitIndexAddDocumentsJob | [SubmitIndexAddDocumentsJob](../../_short/api-bailian-2023-12-29-submitindexadddocumentsjo-ec4f5cf285e2c447.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:UpdateFileTag | [UpdateFileTag](../../_short/api-bailian-2023-12-29-updatefiletag-f84d2af6a45d6553.md) | update | \*全部资源<br><br>`*` | 无 | 无 |
@@ -163,8 +163,8 @@ source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-ram
 | sfm:DescribeFile | [DescribeFile](../../_short/api-bailian-2023-12-29-describefile-020886c28a208bf2.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:ChunkList | [ListChunks](../../_short/api-bailian-2023-12-29-listchunks-30a6c87b93a583c6.md) | list | \*全部资源<br><br>`*` | 无 | 无 |
 | sfm:AddTable | [AddTable](../../_short/api-bailian-2023-12-29-addtable-6726351659db288d.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
-| sfm:CreatePromptTemplate | [CreatePromptTemplate](../../_short/api-bailian-2023-12-29-createprompttemplate-1194e536beb0529a.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
-| sfm:GetAlipayTransferStatus | [GetAlipayTransferStatus](../../_short/api-bailian-2023-12-29-getalipaytransferstatus-04aa88852762fd85.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
+| sfm:CreatePromptTemplate | [CreatePromptTemplate](../../_short/api-bailian-2023-12-29-createprompttemplate-5d322a6c80396e15.md) | create | \*全部资源<br><br>`*` | 无 | 无 |
+| sfm:GetAlipayTransferStatus | [GetAlipayTransferStatus](../../_short/api-bailian-2023-12-29-getalipaytransferstatus-1e6bc508cb390a4f.md) | none | \*全部资源<br><br>`*` | 无 | 无 |
 
 <a id="资源-resource"></a>
 

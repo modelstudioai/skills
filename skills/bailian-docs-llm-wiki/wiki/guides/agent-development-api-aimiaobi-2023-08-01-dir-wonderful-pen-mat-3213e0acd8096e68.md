@@ -1,69 +1,66 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful pen mat 3213e0acd8096e68
 
-本页面汇总百炼平台妙笔（AiMiaoBi）产品 `2023-08-01` 版本下**素材库 - 自定义文本**模块的全部 API。该模块提供自定义文本的增删改查能力，以及从 URL 链接提取文档内容的辅助接口，适用于为妙笔写作智能体准备和管理参考素材。所有接口均通过阿里云 OpenAPI 调用，需使用 `AgentKey` 标识业务空间。
+本页汇总 AiMiaoBi（妙笔）`2023-08-01` 版本 API 中「素材库 - 自定义文本」目录下的全部接口，用于在业务空间内管理可复用的写作素材（标题 + 正文），并支持从外部链接批量提取文档内容。共 6 个接口：5 个 CRUD/列表操作加 1 个文档提取工具接口，均通过阿里云 OpenAPI 调用，需 RAM 授权与 `AgentKey` 业务空间标识。
 
 ## 接口总览
 
-根据 [妙笔-素材库-自定义文本](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-materi-e051ab36110d3617.md) 目录文档，本模块包含以下 6 个接口：
-
-| 接口 | 功能 | RAM Action | 访问级别 |
+| 接口 | 用途 | RAM Action | 访问级别 |
 | --- | --- | --- | --- |
-| SaveCustomText | 保存（新建）自定义文本 | `aimiaobi:SaveCustomText` | create |
-| GetCustomText | 按主键 ID 获取单条文本 | `aimiaobi:GetCustomText` | get |
-| ListCustomText | 获取自定义文本列表 | `aimiaobi:ListCustomText` | list |
-| UpdateCustomText | 更新指定文本的标题/内容 | `aimiaobi:UpdateCustomText` | update |
-| DeleteCustomText | 删除指定文本 | `aimiaobi:DeleteCustomText` | delete |
-| DocumentExtraction | 从 URL 链接批量提取文档内容 | `aimiaobi:DocumentExtraction` | get |
+| SaveCustomText | 新建自定义文本 | `aimiaobi:SaveCustomText` | create |
+| GetCustomText | 按主键 ID 查询单条 | `aimiaobi:GetCustomText` | get |
+| ListCustomText | 获取当前空间的文本列表 | `aimiaobi:ListCustomText` | list |
+| UpdateCustomText | 更新标题/内容 | `aimiaobi:UpdateCustomText` | update |
+| DeleteCustomText | 按主键 ID 删除 | `aimiaobi:DeleteCustomText` | delete |
+| DocumentExtraction | 从 URL 列表提取文档内容 | `aimiaobi:DocumentExtraction` | get |
 
-所有接口的资源类型均为「全部资源」（不支持资源级授权），无条件关键字和关联操作。RAM 授权时在权限策略的 `Action` 元素中填写上表对应的权限点即可。
+完整目录见 [妙笔-素材库-自定义文本](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-materi-e051ab36110d3617.md)。所有接口的资源类型均为「全部资源」（`*`），不支持资源级授权，也无条件关键字和关联操作依赖。
 
 ## 关键参数
 
 ### 公共请求参数
 
-- **AgentKey**（string，必填）：业务空间唯一标识，格式如 `xxxxx_p_efm`。获取方式参见官方文档 [Get AccessKey, AppId and AgentKey](https://help.aliyun.com/zh/model-studio/get-accesskey-appid-and-agentkey)。
-- **CommodityCode**（string，选填）：商品 code，仅 CRUD 五个接口支持；`DocumentExtraction` 无此参数。
+- `AgentKey`（string，必填）：业务空间唯一标识，形如 `xxxxx_p_efm`，所有接口都必须传入。
+- `CommodityCode`（string，可选）：商品 code，仅 CRUD 类接口支持；`DocumentExtraction` 无此参数。
 
 ### 各接口专有参数
 
-| 接口 | 参数 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- | --- |
-| GetCustomText / DeleteCustomText | Id | long | 是 | 文本主键 ID |
-| UpdateCustomText | Id | long | 是 | 待更新文本的主键 ID |
-| SaveCustomText / UpdateCustomText | Title | string | 否 | 标题 |
-| SaveCustomText / UpdateCustomText | Content | string | 否 | 正文内容 |
-| DocumentExtraction | Urls | array\<string\> | 是 | 待提取的链接列表，单个 URL 长度不超过 2048 |
+| 接口 | 必填 | 可选 |
+| --- | --- | --- |
+| SaveCustomText | — | `Title`、`Content` |
+| GetCustomText | `Id`（long） | — |
+| ListCustomText | — | — |
+| UpdateCustomText | `Id`（long） | `Title`、`Content` |
+| DeleteCustomText | `Id`（long） | — |
+| DocumentExtraction | `Urls`（array of string） | — |
 
-### 返回结构
+`Urls` 中每个 URL 长度不得超过 **2048** 字符，详见 [DocumentExtraction - 文档提取](../../raw/_short/api-aimiaobi-2023-08-01-documentextraction-aa864d298372391a.md)。
 
-所有接口返回统一的 PlainResult 包装：`RequestId`、`Success`（boolean）、`Code`、`Message`、`HttpStatusCode`，业务数据在 `Data` 字段中，但各接口的 `Data` 类型不同：
+### 统一返回结构（PlainResult）
 
-- **SaveCustomText / UpdateCustomText**：`Data` 为 long（新建/更新后的记录 ID），详见 [SaveCustomText - 保存自定义文本](../../raw/_short/api-aimiaobi-2023-08-01-savecustomtext-3e5e75cf554b196d.md)。
-- **DeleteCustomText**：`Data` 为 boolean，表示是否删除成功。
-- **GetCustomText**：`Data` 为单个文本对象，含 `Id`、`Title`、`Content`、`CreateTime`、`CreateUser`、`UpdateTime`、`UpdateUser`。
-- **ListCustomText**：`Data` 为上述文本对象的数组。
-- **DocumentExtraction**：`Data` 为文档对象数组，字段更丰富：`Title`、`Content`、`Summary`（摘要）、`Author`、`Source`、`Tag`、`PubTime`、`Url`、`DocId`（自定义唯一 ID）、`DocUuid`（内部唯一标识）。
+所有接口返回同一外层结构：`RequestId`、`Success`（boolean）、`Code`、`Message`、`HttpStatusCode`、`Data`。差异只在 `Data`：
 
-> **注意**：不同文档中成功状态码示例不一致——[GetCustomText - 获取自定义文本](../../raw/_short/api-aimiaobi-2023-08-01-getcustomtext-8157bfb9335a59f8.md) 与 UpdateCustomText 的示例 `Code` 为 `NoData`，而其余接口为 `successful`。建议以 `Success` 布尔字段和 `HttpStatusCode` 判断调用结果，不要硬编码匹配 `Code` 字符串。
+| 接口 | Data 类型 | 含义 |
+| --- | --- | --- |
+| SaveCustomText | long | 新建记录的主键 ID |
+| UpdateCustomText | long | 业务数据（示例值 48） |
+| DeleteCustomText | boolean | 是否删除成功 |
+| GetCustomText | object | 单条文稿对象 |
+| ListCustomText | array\<object\> | 文稿对象数组 |
+| DocumentExtraction | array\<object\> | 提取出的文档对象数组 |
+
+**文稿对象字段**：`Id`、`Title`、`Content`、`CreateTime`、`CreateUser`、`UpdateTime`、`UpdateUser`。
+
+**文档对象字段**（DocumentExtraction）：`DocId`（自定义唯一 ID）、`DocUuid`（内部唯一标识）、`Title`、`Content`、`Summary`、`Author`、`Source`、`Tag`、`PubTime`、`Url`。
 
 ## 使用方式
 
-### 典型工作流
+### 典型素材入库流程
 
-1. **准备素材**：调用 `DocumentExtraction` 传入文章 URL 列表，提取标题、正文、摘要等结构化内容；或直接使用自有文本。
-2. **入库**：调用 `SaveCustomText` 写入 `Title` 和 `Content`，从返回的 `Data` 中取得新记录 ID。
-3. **管理**：用 `ListCustomText` 浏览素材、`GetCustomText` 查看详情、`UpdateCustomText` 修订内容、`DeleteCustomText` 清理过期素材。
+1. 调用 `DocumentExtraction` 传入一批文章 URL，拿到 `Title` / `Content` / `Summary`。
+2. 用 `SaveCustomText` 将需要的内容写入素材库，记录返回的 `Data`（主键 ID）。
+3. 后续通过 `ListCustomText` 浏览、`GetCustomText` 取详情、`UpdateCustomText` 修订、`DeleteCustomText` 清理。
 
-### 调试与 SDK
-
-每个接口均可在 OpenAPI Explorer 中在线调试（免手工签名），并自动生成 SDK 代码示例，例如：
-
-- SaveCustomText：`https://api.aliyun.com/api/AiMiaoBi/2023-08-01/SaveCustomText`
-- DocumentExtraction：`https://api.aliyun.com/api/AiMiaoBi/2023-08-01/DocumentExtraction`
-
-其余接口将路径末段替换为对应接口名即可。
-
-### 返回示例（SaveCustomText）
+保存示例返回（[SaveCustomText - 保存自定义文本](../../raw/_short/api-aimiaobi-2023-08-01-savecustomtext-3e5e75cf554b196d.md)）：
 
 ```json
 {
@@ -76,16 +73,25 @@
 }
 ```
 
-其中 `Data: 5` 即新建文本的主键 ID，后续 Get/Update/Delete 操作均需携带该 ID。
+### 调试与 SDK
 
-## 限制和注意事项
+每个接口都可在 OpenAPI Explorer 中直接运行（免手工签名），并自动生成 SDK 代码示例，例如 `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/ListCustomText`。错误码统一查阅 `https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode`。
 
-- **URL 长度限制**：`DocumentExtraction` 的单个 URL 不能超过 2048 字符。原始文档未说明单次请求的 URL 数量上限，批量提取时建议控制批次大小。
-- **必填字段差异**：`SaveCustomText` 的 `Title` 和 `Content` 在文档中均标注为「否」（非必填），但实际业务上建议至少提供 `Content`，否则素材无意义。
-- **ListCustomText 无分页参数**：根据 [ListCustomText - 获取自定义文本列表](../../raw/_short/api-aimiaobi-2023-08-01-listcustomtext-b5954f5a136d9fb9.md)，请求参数仅有 `AgentKey` 和 `CommodityCode`，未提供分页或过滤参数，素材量大时需注意响应体积。
-- **删除不可逆**：`DeleteCustomText` 按 ID 直接删除，调用前请确认 ID 正确。
-- **权限最小化**：只读场景仅授予 `aimiaobi:GetCustomText`、`aimiaobi:ListCustomText`；写入场景按需追加 create/update/delete 权限点。
-- **错误处理**：完整错误码见 [AiMiaoBi 错误中心](https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode)。
+### 权限配置
+
+在 RAM 策略的 `Action` 中按需授予上表中的权限点。只读场景（素材检索）至少需要 `aimiaobi:ListCustomText` + `aimiaobi:GetCustomText`；写入场景再补 `SaveCustomText` / `UpdateCustomText` / `DeleteCustomText`。
+
+## 限制与注意事项
+
+- **无分页参数**：[ListCustomText - 获取自定义文本列表](../../raw/_short/api-aimiaobi-2023-08-01-listcustomtext-b5954f5a136d9fb9.md) 的请求参数仅有 `AgentKey` 和 `CommodityCode`，未提供页码、页大小或过滤条件，返回全量数组。素材量大时需自行在客户端做筛选与截断。
+- **URL 长度上限 2048**，且 `Urls` 为必填数组；文档未给出单次批量条数上限，建议分批提交并做失败重试。
+- **字段可选性**：`SaveCustomText` 的 `Title` 与 `Content` 均标记为非必填，实际业务中应至少提供 `Content`，否则素材无意义。
+- **时间字段为字符串**：`CreateTime` / `UpdateTime` / `PubTime` 均为 string（`PubTime` 示例格式 `2024-05-14 08:54:33`），解析时不要假定固定时区或 ISO 8601。
+- **删除不可逆**：`DeleteCustomText` 仅凭 `Id` 删除，返回 `Data: true` 表示成功，无软删除/回收站说明。
+
+> **注意**：`Code` / `Message` 的示例值在各文档间不一致——[GetCustomText - 获取自定义文本](../../raw/_short/api-aimiaobi-2023-08-01-getcustomtext-8157bfb9335a59f8.md) 与 [UpdateCustomText - 更新自定义文本](../../raw/_short/api-aimiaobi-2023-08-01-updatecustomtext-8c266521c9515813.md) 给出 `Code: "NoData"` / `Message: "success"`，而 Save / List / Delete / DocumentExtraction 给出 `Code: "successful"` / `Message: "successful"`。这些只是文档示例占位，**不要**用 `Code == "successful"` 作为成功判据，请以 `Success` 布尔值和 `HttpStatusCode` 为准。
+
+> **注意**：`UpdateCustomText` 的 `Data` 类型为 long（示例 48），语义标注为「业务数据」而非明确的「主键 ID」，与 `SaveCustomText` 的返回含义可能不同；若需确认更新后的记录，建议再调一次 `GetCustomText`，不要直接把该返回值当作新 ID 使用。
 
 ## 来源文档
 

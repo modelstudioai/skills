@@ -1,76 +1,84 @@
 # token plan best practice
 
-Token Plan 除文本生成外还提供图像生成、视频生成、语音合成/识别、实时语音对话和决策模型，但 Claude Code、Codex、Qwen Code 等 Agent 工具原生只处理 OpenAI/Anthropic 兼容的文本协议，无法直接调用这些能力。本文汇总各能力的接口、关键参数与接入方式：通过 Slash Command、Skill 或 Agent 扩展机制让工具代调原生接口，统一使用 `sk-sp-` 前缀的套餐 API Key 鉴权，按 Credits 计费。
+Token Plan 的 Agent 工具（Claude Code、Codex、OpenCode 等）原生只处理文本生成协议，图像生成、视频生成、语音合成/识别、实时语音对话和决策模型需要通过 Slash Command、Skill 或 Agent 调用各自的原生接口。本文汇总各能力的支持模型、接口地址、关键参数与限制，便于开发者快速完成接入。完整的扩展机制说明见 [接入概览](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-integration-overview.md)。
+
+## 支持的模型与能力
+
+| 能力 | 代表模型 | 调用方式 |
+| --- | --- | --- |
+| 决策模型 | `decision-model` | 同步 HTTP，返回结构化判定 |
+| 图像生成 | `qwen-image-3.0-pro`、`qwen-image-2.0-pro`、`qwen-image-2.0`（团队版专属）、`wan2.7-image`、`wan2.7-image-pro` | 同步 HTTP |
+| 视频生成 | `happyhorse-1.1-t2v/i2v/r2v`、`wan3.0-video`、`happywan` | 异步任务 + 轮询 |
+| 语音合成 | `qwen-audio-3.0-tts-plus` | 同步 HTTP，返回音频 URL |
+| 语音识别 | `qwen-audio-3.0-asr-flash`（非实时） | 同步 HTTP |
+| 实时语音对话 | `qwen-audio-3.0-realtime-plus` | WebSocket |
+| 视觉理解 | `qwen4-max`、`qwen3.8-flash`、`qwen3.7-plus` 原生支持；纯文本模型可通过 Skill/Agent 代调 | 切换模型或配置扩展 |
+
+实际可用模型以个人版/团队版控制台的支持列表为准。
 
 ## 前提条件
 
-- 已订阅 Token Plan。个人版在控制台「我的订阅」获取以 `sk-sp-` 开头的 API Key；团队版需先在「成员管理」分配席位再获取 Key。
-- 将 Key 配置为环境变量 `$ANTHROPIC_AUTH_TOKEN`（部分脚本优先读取 `TOKEN_PLAN_API_KEY`）。Key 只放在环境变量或工具配置中，不要写入命令文件、代码仓库或日志。
-- 涉及 Python 脚本的能力（视频、语音识别、实时语音）需本地安装 Python 3.9+；实时语音还需可用的麦克风和扬声器。
+- 已订阅 Token Plan：个人版在「我的订阅」获取以 `sk-sp-` 开头的 API Key；团队版在「成员管理」分配席位后获取。
+- API Key 配置为环境变量 `$ANTHROPIC_AUTH_TOKEN`（部分脚本优先读取 `TOKEN_PLAN_API_KEY`）。Key 只在工具配置或环境变量中使用，不要写入命令文件、代码仓库或日志。
+- 视频生成、语音识别、语音合成、实时语音对话需要本地 Python 3.9+；实时语音对话还需要可用的麦克风和扬声器。
 
-## 支持的能力与接口
+## 接口总览
 
-所有接口的 Base URL 为 `https://token-plan.cn-beijing.maas.aliyuncs.com`，完整清单见 [接入概览](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-integration-overview.md)。
+所有接口的 Base URL 为 `https://token-plan.cn-beijing.maas.aliyuncs.com`，鉴权统一使用 `Authorization: Bearer $ANTHROPIC_AUTH_TOKEN`。
 
-| 能力 | 代表模型 | 接口路径 | 调用方式 |
-| --- | --- | --- | --- |
-| 决策模型 | `decision-model` | `/compatible-mode/v1/systemone` | 同步 |
-| 图像生成 | `qwen-image-3.0-pro`、`wan2.7-image`、`wan2.7-image-pro` | `/api/v1/services/aigc/multimodal-generation/generation` | 同步 |
-| 视频生成 | `happyhorse-1.1-t2v/i2v/r2v`、`wan3.0-video`、`happywan` | 提交 `/api/v1/services/aigc/video-generation/video-synthesis`，查询 `/api/v1/tasks/{task_id}` | 异步任务 |
-| 语音合成 | `qwen-audio-3.0-tts-plus` | `/api/v1/services/audio/tts/SpeechSynthesizer` | 同步 |
-| 语音识别 | `qwen-audio-3.0-asr-flash` | `/api/v1/services/aigc/multimodal-generation/generation` | 同步（非实时） |
-| 实时语音对话 | `qwen-audio-3.0-realtime-plus` | `wss://.../api-ws/v1/realtime?model=qwen-audio-3.0-realtime-plus` | WebSocket |
-| 视觉理解 | `qwen4-max`、`qwen3.8-flash`、`qwen3.7-plus` | 走文本协议，切换模型即可 | — |
+| 能力 | Endpoint |
+| --- | --- |
+| 决策模型 | `/compatible-mode/v1/systemone` |
+| 图像生成 / 语音识别 | `/api/v1/services/aigc/multimodal-generation/generation` |
+| 视频生成（提交） | `/api/v1/services/aigc/video-generation/video-synthesis`，需附加请求头 `X-DashScope-Async: enable` |
+| 视频生成（查询） | `GET /api/v1/tasks/{task_id}` |
+| 语音合成 | `/api/v1/services/audio/tts/SpeechSynthesizer` |
+| 实时语音对话 | `wss://.../api-ws/v1/realtime?model=qwen-audio-3.0-realtime-plus` |
 
-注意：`qwen-image-2.0-pro`、`qwen-image-2.0` 为团队版专属。各版本实际可用模型以个人版/团队版概览页为准。
-
-## 关键参数速查
+## 关键参数与使用方式
 
 ### 决策模型
 
-请求体核心字段：`model`（固定 `decision-model`）、`state`（待判定内容，可为文本/对象/数组）、`questions`（问题表，key 自定义）。问题 `type` 支持三种，可在一次请求中混合并行评估：
-
-- `choice`：从 `criteria` 定义的选项中选一个
-- `noul`：返回 0~1 的概率 P(yes)
-- `score`：按等级打分，返回加权期望
-
-返回 `answers` 中每个问题包含 `choice`/`noul`/`score`、`probabilities`（概率分布，总和为 1）、`confidence`（置信度），可直接用阈值分流（如 confidence ≥ 0.9 自动执行，否则转人工）。支持图像输入：`image.url` 传公网地址或 Base64 Data URL，多图用 `images` 数组，每个问题最多 4 张、每个请求最多 16 张。详见 [接入决策模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-decision-model.md)。
+通过 `state`（待判定内容）+ `questions`（类型化问题表）一次请求并行判定多条内容，直接返回 JSON，不生成自然语言文本。问题类型支持 `choice`（选项分类）、`noul`（0~1 概率）、`score`（等级打分），可在一次调用中混合使用。返回的 `choice`、`probabilities`、`confidence` 三个字段分别用于分支决策、展示排序和阈值分流（如 confidence ≥ 0.9 自动处理，否则转人工）。支持图像输入：单图用 `image`，多图用 `images`，每个问题最多 4 张、每个请求最多 16 张。典型场景（评论审核）的完整示例见 [接入决策模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-decision-model.md)。
 
 ### 图像生成
 
-`input.messages[0].content[0].text` 传描述，`parameters.size` 指定尺寸（如 `1024*1024`，不传由模型自选）。图片 URL 在 `output.choices[0].message.content[0].image`，用量看 `usage.image_count`。
+请求体核心字段：`model`、`input.messages[0].content[0].text`（图片描述）、`parameters.size`（如 `1024*1024`，可选）。图片 URL 从 `output.choices[0].message.content[0].image` 提取，有时效，生成后及时下载。详见 [接入图像生成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-image-generation.md)。
 
 ### 视频生成
 
-HappyHorse 文生视频主要参数：`input.prompt`（必填）、`parameters.resolution`（`480P`/`720P`/`1080P`）、`ratio`（`16:9`/`9:16`/`1:1` 等）、`duration`（3~15 秒，默认 5）。
+提交任务后返回 `output.task_id`，轮询查询接口直到 `task_status` 为 `SUCCEEDED`，从 `output.video_url` 下载。HappyHorse 文生视频主要参数：`resolution`（480P/720P/1080P）、`ratio`（16:9、9:16、1:1 等）、`duration`（3~15 秒）。`happywan` 额外支持 `input.media` 传入首帧/尾帧/参考素材，并通过 `parameters.reference_task_type` 指定 `auto`/`reference`/`edit`/`extend`；注意 `first_frame`/`last_frame` 与参考类素材不能混用，参考生视频最多 50 张图、10 段视频、10 段音频。完整参数与轮询脚本见 [接入视频生成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-video-generation.md)。
 
-`happywan` 功能更全：通过 `input.media` 传入素材（`type` 支持 `first_frame`、`last_frame`、`reference_image`、`reference_video`、`reference_audio`），`parameters.reference_task_type` 指定任务类型（`auto`/`reference`/`edit`/`extend`），`duration` 可取 `-1`（智能时长）或 2~45 秒，`audio` 控制是否输出音频。约束：首尾帧与参考类素材不能混用；参考素材上限 50 图 + 10 视频 + 10 音频，参考视频/音频总时长各不超过 45 秒；编辑任务 `ratio` 必须 `adaptive`、`duration` 必须 `-1`。完整参数见 [接入视频生成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-video-generation.md)。
-
-> **注意**：视频文档中 Slash Command 示例默认 `resolution` 为 `720P`，而参数表标注默认值为 `1080P`。示例是命令层显式传参覆盖了 API 默认值，实际不传该参数时以 API 默认 `1080P` 为准。
+> **注意**：HappyHorse 的 `resolution` 默认值在文档中不一致——Slash Command 示例默认 `720P`，而请求参数表标注默认 `1080P`。建议显式传入分辨率，避免依赖默认值。
 
 ### 语音合成
 
-`input.text`（必填）、`input.voice`（必填，如 `longanhuan_v3.6`，需与模型版本匹配）、`input.format`（`mp3`/`pcm`/`wav`/`opus`，默认 `mp3`）、`input.sample_rate`（默认 `22050`）。音频 URL 在 `output.audio.url`，过期时间见 `output.audio.expires_at`，计费按 `usage.characters` 有效字符数。
+必填 `input.text` 和 `input.voice`（如 `longanhuan_v3.6`），可选 `format`（mp3/pcm/wav/opus，默认 mp3）和 `sample_rate`（默认 22050）。音频 URL 位于 `output.audio.url`，过期时间见 `output.audio.expires_at`。音色需与模型版本匹配，详见 [接入语音合成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-speech-synthesis.md)。
 
 ### 语音识别
 
-`input.messages[0].content[0].input_audio.data` 传音频 URL 或 `data:audio/{format};base64,...`；`parameters.format` 必填（如 `wav`、`mp3`）；可选 `sample_rate`、`language_hints`（最多 4 个语言代码）。结果在 `output.text`，词级时间戳在 `output.sentence.words`。单次音频不超过 5 分钟，详见 [接入语音识别模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-speech-recognition.md)。
+音频通过 `input.messages[0].content[0].input_audio.data` 传入，支持公网 URL 或 `data:audio/{format};base64,...` Data URI；`parameters.format` 必填，可选 `language_hints`（最多 4 个语言代码）。识别文本在 `output.text`，词级时间戳在 `output.sentence.words`。单次音频不超过 5 分钟，详见 [接入语音识别模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-speech-recognition.md)。
 
 ### 实时语音对话
 
-WebSocket 连接后发送 `session.update` 配置会话：`modalities: ["audio", "text"]`、`voice`（如 `longanqian`）、输入/输出音频格式 `pcm`、`turn_detection` 使用 `server_vad`。麦克风采集 16kHz、播放 24kHz，均为单声道 int16。客户端脚本与完整接入指令见 [接入实时语音对话模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-realtime-voice.md)。
+WebSocket 连接后发送 `session.update` 配置会话（`voice`、`instructions`、`turn_detection` 等），麦克风采集 16kHz PCM 上行、24kHz PCM 下行播放。让 Agent 工具自动生成并运行客户端脚本即可，无需手写代码，完整脚本见 [接入实时语音对话模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-realtime-voice.md)。
 
-## 使用方式
+### 视觉理解
 
-### 通用流程
+两种方案：
 
-1. 把 API Key 配置为环境变量。
-2. 在工具对应的配置路径创建扩展文件，内容为「调用说明 + curl/Python 脚本」，让 Agent 通过 Bash 工具执行。
-3. 通过工具的触发方式调用，如 Claude Code 中 `/text-to-image 画一只猫`、`/review-comments comments.txt`。
+1. **直接切换视觉模型（推荐）**：`/model qwen4-max` 等，之后可直接引用、拖拽或粘贴图片。
+2. **Skill/Agent 代调**：为 `glm-5.2`、`deepseek-v4-pro` 等纯文本模型配置一个指定视觉模型的 Skill（Claude Code）或 subagent（OpenCode），由视觉模型代为分析图片。
 
-各工具的扩展机制与配置路径（以图像生成为例，其他能力替换命令名/Skill 名即可）：
+配置示例见 [添加视觉理解能力](../../raw/token-plan-user-guide/token-plan-best-practice/add-vision-skill.md)。
 
-| 工具 | 扩展机制 | 配置文件路径 |
+> **注意**：OpenCode 和 OpenClaw 默认不启用视觉能力，即使切换到视觉模型也无法理解图片。需在配置文件中显式声明：OpenCode 添加 `modalities.input: ["text", "image"]`；OpenClaw 添加 `"input": ["text", "image"]`，且修改后必须删除模型缓存（`~/.openclaw/agents/main/agent/models.json`）并重启 gateway 才能生效。
+
+## 工具配置路径
+
+各工具的扩展机制不同，将同一份指令内容保存到对应路径即可：
+
+| 工具 | 扩展机制 | 路径示例（图像生成） |
 | --- | --- | --- |
 | Claude Code | Slash Command | `.claude/commands/text-to-image.md` |
 | Codex | Skill | `~/.codex/skills/token-plan-image/SKILL.md` |
@@ -80,38 +88,27 @@ WebSocket 连接后发送 `session.update` 配置会话：`modalities: ["audio",
 | Hermes Agent | Skill | `~/.hermes/skills/media/text-to-image/SKILL.md` |
 | Qoder | Skill | `~/.qoder/skills/text-to-image/SKILL.md` |
 
-Skill 类工具（Codex、Qwen Code、OpenClaw、Hermes Agent、Qoder）需在文件开头添加 YAML front matter（`name` + `description`）；OpenCode Agent 的 front matter 格式不同（`description`、`mode: subagent`、`model` 等），且 `model` 字段须使用配置文件中定义的 provider 前缀，如 `bailian-token-plan/qwen3.7-plus`。
+Skill 类工具（Codex、Qwen Code、OpenClaw、Hermes Agent、Qoder）需要在配置文件开头添加 YAML front matter（`name`、`description`）；OpenCode Agent 的 front matter 格式不同（`description`、`mode`、`model`、`tools`）。
 
-### 视频生成的异步模式
+## 限制与注意事项
 
-提交任务的请求头需额外携带 `X-DashScope-Async: enable`，返回 `output.task_id` 后轮询 `GET /api/v1/tasks/{task_id}`（建议间隔 10 秒）。状态为 `SUCCEEDED` 时从 `output.video_url` 下载；`FAILED`/`CANCELED`/`UNKNOWN` 视为失败终止。`task_id` 有效期 24 小时。
-
-### 视觉理解的两种方案
-
-- **推荐**：直接切换到原生支持视觉的模型（`qwen4-max`、`qwen3.8-flash`、`qwen3.7-plus`），如 Claude Code 中 `/model qwen4-max`，之后可直接引用图片路径或粘贴图片。
-- 使用 `glm-5.2`、`deepseek-v4-pro` 等纯文本模型时，配置一个指定视觉模型的 Skill/Agent（如 `image-analyzer`）代调图片理解。详见 [添加视觉理解能力](../../raw/token-plan-user-guide/token-plan-best-practice/add-vision-skill.md)。
-
-> **注意**：OpenCode 和 OpenClaw 默认不启用模型视觉能力，即使模型本身支持。OpenCode 需在模型定义中显式声明 `modalities.input: ["text", "image"]`；OpenClaw 需声明 `input: ["text", "image"]`，且修改后要删除 `~/.openclaw/agents/main/agent/models.json` 缓存并执行 `openclaw gateway restart`，否则旧配置仍生效。
-
-## 限制和注意事项
-
-- **URL 时效**：图像、视频、语音合成的结果 URL 均有时效，生成后立即下载到本地。
-- **计费差异**：各能力计费口径不同（图像按张数、语音合成按字符数、语音识别按时长、决策模型按 Credits），视频生成消耗显著高于图像和语音合成，实际消耗以控制台「用量统计」为准。
-- **安全**：API Key 仅通过环境变量传递，脚本中不要打印、落盘或写入日志。
-- **实时语音**：外放时模型语音可能被麦克风回采触发打断，建议使用耳机；首次运行需在系统设置中授予终端应用麦克风权限；Agent 工具的 Bash 调用有超时限制，长时间对话应将脚本作为独立进程运行或封装为 MCP server。语音数据在本地客户端与 Token Plan 之间直连传输，不经过 Agent 工具的文本模型。
-- **协议区分**：决策模型走 `/compatible-mode/v1/systemone`，图像/语音识别共用 multimodal-generation 端点（DashScope 协议），不要与文本生成的 chat completions 端点混淆。
-- **模型可用性**：本文列出的模型为编写时的快照，各能力支持的模型持续更新，以个人版/团队版概览页的模型表格为准。
+- **URL 时效**：图像、视频、音频的生成结果 URL 均有时效，生成后立即下载到本地。
+- **异步任务**：视频生成为异步任务，`task_id` 有效期 24 小时；任务状态包括 `PENDING`、`RUNNING`、`SUCCEEDED`、`FAILED`、`CANCELED`、`UNKNOWN`。
+- **计费差异**：各能力计费口径不同（决策模型按 Credits、图像按输出张数、语音合成按有效字符数、语音识别按音频时长），视频生成消耗高于图像和语音合成，实际以控制台用量统计为准。
+- **实时语音**：外放时模型语音可能被麦克风再次采集触发打断，建议使用耳机；首次运行需授权应用访问麦克风。Agent 工具的 Bash 调用有超时限制，长时间对话建议独立进程运行或封装为 MCP server。
+- **语音识别**：当前仅提供非实时模型，单次音频 ≤ 5 分钟，格式和大小限制以音频规格文档为准。
+- **安全**：API Key 不要展示、写入文件或日志；脚本中优先读取环境变量。
 
 ## 来源文档
 
-- [接入概览](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-integration-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-integration-overview)
 - [接入其他模型](../../raw/token-plan-user-guide/token-plan-best-practice.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-best-practice)
 - [接入决策模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-decision-model.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-decision-model)
+- [接入图像生成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-image-generation.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-image-generation)
 - [接入视频生成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-video-generation.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-video-generation)
 - [接入语音合成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-speech-synthesis.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-speech-synthesis)
 - [接入语音识别模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-speech-recognition.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-speech-recognition)
 - [接入实时语音对话模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-realtime-voice.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-realtime-voice)
 - [添加视觉理解能力](../../raw/token-plan-user-guide/token-plan-best-practice/add-vision-skill.md) · [官网](https://help.aliyun.com/zh/model-studio/add-vision-skill)
-- [接入图像生成模型](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-image-generation.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-image-generation)
+- [接入概览](../../raw/token-plan-user-guide/token-plan-best-practice/token-plan-integration-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-integration-overview)
 
 

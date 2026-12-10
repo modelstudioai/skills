@@ -1,103 +1,52 @@
 # 3d generation
 
-百炼平台的 3D 生成能力由 Tripo 系列模型提供，覆盖从文本/图像生成 3D 网格、Gaussian Splat 重建，到贴图、分割、补全、重拓扑、格式转换以及绑骨与动画的完整链路。所有接口共用同一个异步端点，通过请求体中的 `model` 字段区分具体能力，调用流程统一为"创建任务 → 轮询获取结果"。
-
-## 前提条件
-
-1. **开通服务**：在[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)搜索 "Tripo"，在模型卡片中点击**立即开通**并确认授权。
-2. **配置 API Key**：获取并配置到环境变量（如 `DASHSCOPE_API_KEY`）。
-3. **地域限制**：目前仅支持**华北2（北京）**地域，且必须使用该地域的 API Key。详见 [Tripo-文生/图生3D模型](../../raw/_short/tripo-3d-generation-api-reference-a4c298b3ddebaa99.md)。
-
-> **注意**：虽然接口路径位于 `video-generation/3d-generation` 下，但这是 3D 资产生成接口，与视频生成无关，不要按视频接口的参数习惯套用。
+百炼平台的 3D 生成能力由 Tripo 系列模型提供，覆盖从文本/图片生成 3D 网格、Gaussian Splat 表示，到贴图、分割、补全、重拓扑、格式转换以及绑骨与动画的完整链路。所有接口共用同一个异步任务端点，通过 `model` 字段区分具体能力，采用"创建任务 → 轮询获取"的调用模式。
 
 ## 支持的模型与功能
 
-### 3D 模型生成
+### 3D 资产生成
 
-| model | 说明 |
-| --- | --- |
-| `Tripo/Tripo-H3.1` | 高精度生成，最高 200 万面，对应官方版本 `v3.1-20260211` |
-| `Tripo/Tripo-P1.0` | 专业快速生成，最高 2 万面，对应官方版本 `P1-20260311` |
-| `Tripo/Tripo-ImageToSplat` | 单图生成 `.splat` 文件（3D Gaussian Splatting） |
+| model | 功能 | 输入 |
+| --- | --- | --- |
+| `Tripo/Tripo-H3.1` | 高精度文生/图生 3D，最高 200 万面（对应官方 `v3.1-20260211`） | prompt / image / images |
+| `Tripo/Tripo-P1.0` | 专业版文生/图生 3D，最高 2 万面，速度更快（对应官方 `P1-20260311`） | prompt / image / images |
+| `Tripo/Tripo-ImageToSplat` | 单图生成 `.splat`（Gaussian Splatting），面向实时渲染与真实感重建 | image |
 
-H3.1 / P1.0 支持三种互斥输入方式：`prompt`（文生）、`image`（单图生）、`images`（多图生）。三者同时传入会报错。
-
-- `prompt`：多语言，最长 1024 字符（中英文均按 1 字符计）。
-- `image`：JPEG/PNG，宽高 ∈ [20, 6000] px（建议 > 256 px），≤ 20 MB，公网 HTTP(S) URL。
-- `images`：**数组长度固定为 4**，顺序为前、左、后、右；不需要的视角传空对象 `{}`；前视角必填，有效图片 2~4 张。每个元素含 `type`（`jpeg`/`png`）和 `file_token`（URL）。各图分辨率与宽高比无需一致，但建议同一物体、一致光照。
-
-Gaussian Splat 走独立接口逻辑，输入仅 `image`（PNG/JPEG/WebP，≤ 20 MB，建议 ≥ 256×256），可选 `model_seed`（-2147483648~2147483647）复现结果。需要实时渲染/场景重建选它；需要网格、贴图或可编辑资产请用 H3.1/P1.0，参见 [Tripo-图片生成Gaussian Splat](../../raw/_short/tripo-image-to-splat-api-reference-6c649387c51a1d90.md)。
+详见 [Tripo-文生/图生3D模型](../../raw/_short/tripo-3d-generation-api-reference-a4c298b3ddebaa99.md) 与 [Tripo-图片生成Gaussian Splat](../../raw/_short/tripo-image-to-splat-api-reference-6c649387c51a1d90.md)。需要网格、贴图或可编辑资产时用前者；只需实时渲染场景时用后者。
 
 ### 模型后处理
 
-| model | 用途 | 输入来源 |
+| model | 功能 | 关键参数 |
 | --- | --- | --- |
-| `Tripo/Tripo-Texture` | 为已有模型生成贴图，支持 PBR、最高 8K | `original_model_task_id` 或 `model_url` |
-| `Tripo/Tripo-Segmentation` | 网格语义分割，拆分部件 | `original_model_task_id` 或 `model_url` |
-| `Tripo/Tripo-SmartSegmentation` | 端到端分割（含自动建模） | `image` 或 GLB `model_url` |
-| `Tripo/Tripo-MeshCompletion` | 补全分割后的部件、修复缺失区域 | 仅分割任务的 `task_id` / `seg_task_id` |
-| `Tripo/Tripo-Retopology` | 减面 / 智能低模重拓扑 | `original_model_task_id` 或 `model_url` |
-| `Tripo/Tripo-ConvertFormat` | 导出 GLTF/USDZ/FBX/OBJ/STL/3MF | 仅 `original_model_task_id` |
+| `Tripo/Tripo-Texture` | 为已有模型生成贴图，支持 PBR、最高 8K | `texture_quality`、`pbr`、`texture_prompt`、`model_version` |
+| `Tripo/Tripo-Segmentation` | 对已有模型做语义/拓扑分割 | `model_version`（v1.0 几何拓扑 / v2.0 Beta 语义）、`segmentation_granularity`、`ref_image` |
+| `Tripo/Tripo-SmartSegmentation` | 端到端分割（含自动建模），输入图像或 GLB | `seg_type`、`granularity`、`hint`、`transform` |
+| `Tripo/Tripo-MeshCompletion` | 补全分割后的部件缺失区域 | `completion_mode`（`ai_completion` / `quick_cap`）、`part_names` |
+| `Tripo/Tripo-Retopology` | 减面/重拓扑，输出三角面或四边面 | `model_version`（v2.0 智能低模 / v1.0 基础减面）、`face_limit`、`quad`、`bake` |
+| `Tripo/Tripo-ConvertFormat` | 导出 GLTF/USDZ/FBX/OBJ/STL/3MF | `format`、`quad`、`face_limit`、`texture_size`、`texture_format` 等 |
+
+参考 [模型后处理](../../raw/model-api-reference/3d-generation/tripo-api-reference/tripo-post-processing-api-reference.md)、[Tripo-贴图](../../raw/_short/tripo-texture-api-reference-4bba6c052f4d945b.md)、[Tripo-重拓扑](../../raw/_short/tripo-retopology-api-reference-41eecbead5b85b83.md)、[Tripo-格式转换](../../raw/_short/tripo-convert-format-api-reference-cd6936a75ce8dce3.md)。
 
 ### 动画
 
-| model | 用途 |
-| --- | --- |
-| `Tripo/Tripo-RigCheck` | 判断模型能否绑骨，返回推荐 `rig_type` |
-| `Tripo/Tripo-AutoRig` | 自动骨骼绑定，支持双足/四足/六足/八足/鸟类/蛇形/水生 |
-| `Tripo/Tripo-AnimationRetarget` | 将预设动画应用到已绑骨模型，单次最多 5 个 |
+| model | 功能 | 说明 |
+| --- | --- | --- |
+| `Tripo/Tripo-RigCheck` | 判断模型是否可绑骨并返回推荐 `rig_type` | 建议在绑骨前调用 |
+| `Tripo/Tripo-AutoRig` | 自动骨骼绑定 | `rig_type`、`spec`、`model_version`、`out_format` |
+| `Tripo/Tripo-AnimationRetarget` | 将预设动画应用到已绑骨模型 | `animations`（最多 5 个，按个数计费）、`out_format`、`animate_in_place` |
 
-典型链路：生成模型 → 可绑骨检查 → 自动绑骨 → 动画重定向。
-
-## 关键参数
-
-### 生成阶段（H3.1 / P1.0）
-
-- `texture_quality`：`standard`（默认）/ `detailed` / `extreme`（8K）。
-- `geometry_quality`：`standard`（默认，≤150 万面）/ `ultra`（≤200 万面）。**仅 H3.1 生效**，P1.0 传入被静默忽略。
-- `pbr`：默认 `true`，生成 base_color / metallic / roughness / normal 贴图，返回 `pbr_model_url`；设为 `true` 会强制 `texture=true`。
-- `texture`：默认 `true`。要输出无贴图白模，需**同时**把 `texture` 和 `pbr` 设为 `false`，此时返回 `base_model_url`。
-- `quad`：默认 `false`。开启后输出强制为 FBX，未设 `face_limit` 时默认 10,000 面。**仅 H3.1 生效**。
-
-### 贴图（Tripo-Texture）
-
-- `texture_quality`：同上三档，`extreme` 消耗更多积分。
-- `model_version`：`v3.0-20250812`（默认，适配 v3.0/v3.1 生成的模型）/ `v2.5-20250123`。
-- `texture_prompt`：`text` / `image` / `images` 三者互斥，`style_image` 只能与 `text` 搭配。`images` 推荐 key-value 写法（`front`/`left`/`back`/`right`），正面必传且至少 2 个视角。
-
-> **注意**：当前序任务不是文生/图生 3D 任务（例如网格分割任务）时，`texture_prompt` 为**必传**，否则任务失败。这一点容易被"可选参数"的标注误导，详见 [Tripo-贴图](../../raw/_short/tripo-texture-api-reference-4bba6c052f4d945b.md)。
-
-### 分割
-
-- **网格分割**：`model_version` 为 `v1.0-20250506`（默认，几何拓扑）或 `v2.0-20260430`（Beta，语义+几何）。`segmentation_granularity`（`simple`/`balanced`/`detailed`）、`split_by_connectivity`（默认 `true`）、`ref_image`（颜色编码分割 mask）**仅 v2.0 生效**；v1.0 传 `ref_image` 直接返回 400。传入 `ref_image` 后，粒度与连通域参数失效。
-- **智能分割**：`seg_type` 为 `image` 或 `model`。`granularity` 为 `coarse`（2~3 类）/ `medium`（默认，4~8 个）/ `fine`（9~52 个）；`hint` 为自然语言提示。`seg_type=model` 时**必须**传 `parameters.transform`——16 个浮点数的 4×4 列主序矩阵，缺失或个数不对返回 400；仅支持 GLB。
-
-### 补全与重拓扑
-
-- **网格补全**：`completion_mode` 为 `ai_completion`（默认，AI 扩散补全）或 `quick_cap`（快速封口），两者计费不同。`part_names` 指定部件，不传则处理全部。`face_limit` 不支持，传入被忽略。
-- **重拓扑**：`model_version` 为 `v2.0`（默认，智能低模）或 `v1.0`（基础减面）。`face_limit` 在 v1.0 下必填；取值范围 v2.0 三角面 500~20,000 / 四边面 500~10,000，v1.0 三角面 500~2,000,000 / 四边面 500~150,000。`quad=true` 时输出 FBX（GLB 无法保留四边面）。`bake`（默认 `true`）和 `part_names` 在 v1.0 下不支持。
-
-> **注意**：`part_names` 的部件名需从分割结果 GLB 的节点名读取（形如 `tripo_part_0`），任务响应字段**不会单独返回部件名**，且编号可能不连续。传入不存在的名称不报错但照常计费，务必先解析 GLB 校验。参见 [Tripo-网格补全](../../raw/_short/tripo-mesh-completion-api-reference-2b47e6cb5ff8ed91.md)。
-
-### 格式转换
-
-`format` 必填：`GLTF`（Web/Three.js/Babylon.js）、`USDZ`（Apple AR Quick Look）、`FBX`（Unreal/Unity/Maya/Blender）、`OBJ`（不支持动画）、`STL`/`3MF`（3D 打印）。传 `glb` 等价于 `GLTF`。
-
-以下参数偏离默认值即按**高级转换**计费：`quad=true`、`face_limit` 非 null、`flatten_bottom=true`、`flatten_bottom_threshold≠0.01`、`texture_size≠4096`、`texture_format≠JPEG`、`pivot_to_center_bottom=true`。`force_symmetry` 仅在 `quad=true` 时生效。
-
-### 绑骨与动画
-
-- `rig_type`：`biped`（默认）/ `quadruped` / `hexapod` / `octopod` / `avian` / `serpentine` / `aquatic`，建议取自 RigCheck 返回值。
-- `model_version`：`v1.0-20240301`（默认，仅双足人形，支持 90+ 预设动画）/ `v2.5-20260210`（非人形动物）。
-- `spec`：`tripo`（默认）/ `mixamo`，仅 `biped` 生效。
-- `out_format`：`glb`（默认）/ `fbx`，其他值返回 400。AutoRig 的 `parameters` 传入未列出字段直接 400。
-- 动画重定向：`animations`（数组，最多 5 个，按个数计费）与旧版 `animation`（单个）互斥；名称须带 `preset:` 前缀且区分大小写，如 `preset:walk`，非法名称创建时即 400 且不扣费。`animate_in_place=true` 可让模型原地播放不产生位移；`export_with_geometry` 默认 `true`。
-
-> **注意**：使用 `spec=mixamo` 绑骨的模型**不能**用于动画重定向，若后续需要动画请保持 `spec=tripo`。另外 `bake_animation` 已废弃，传入不报错也不生效，新代码不要再传。见 [Tripo-动画重定向](../../raw/_short/tripo-animation-retarget-api-reference-63dd4c8b61a39d8b.md)。
+参考 [动画](../../raw/model-api-reference/3d-generation/tripo-api-reference/tripo-animation-api-reference.md)、[Tripo-自动绑骨](../../raw/model-api-reference/3d-generation/tripo-api-reference/tripo-animation-api-reference/tripo-auto-rig-api-reference.md)、[Tripo-动画重定向](../../raw/_short/tripo-animation-retarget-api-reference-63dd4c8b61a39d8b.md)。
 
 ## 使用方式
 
-所有能力共用一个端点：
+### 前置准备
+
+1. 在百炼控制台（华北2·北京）搜索 **Tripo**，点击「立即开通」并确认授权。
+2. 获取**北京地域**的 API Key，并配置到环境变量 `DASHSCOPE_API_KEY`。
+
+> **注意**：全部 Tripo 接口目前仅适用于华北2（北京）地域，必须使用该地域的 API Key，其他地域的 Key 无法调用。
+
+### 统一端点与请求头
 
 ```
 POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/video-generation/3d-generation
@@ -107,9 +56,14 @@ POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/vid
 
 - `Content-Type: application/json`
 - `Authorization: Bearer $DASHSCOPE_API_KEY`
-- `X-DashScope-Async: enable` —— **缺失会报 "current user api does not [support](../guides/support.md) synchronous calls"**，HTTP 只支持异步。
+- `X-DashScope-Async: enable` —— HTTP 仅支持异步，缺失会报 `current user api does not support synchronous calls`
 
-### 步骤 1：创建任务
+### 调用流程
+
+1. **创建任务**：提交 `model` + `input` + `parameters`，返回 `task_id`（有效期 24 小时）。请勿重复创建，直接轮询。
+2. **轮询结果**：用 `task_id` 查询，`task_status` 枚举为 `PENDING` / `RUNNING` / `SUCCEEDED` / `FAILED` / `CANCELED` / `UNKNOWN`。失败时返回 `code` 与 `message`。
+
+示例（文生 3D）：
 
 ```bash
 curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/video-generation/3d-generation' \
@@ -123,53 +77,87 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/servi
   }'
 ```
 
-返回 `output.task_id` 与 `output.task_status`（初始为 `PENDING`），保存 `task_id`。
+### 任务串联
 
-### 步骤 2：轮询结果
+后处理与动画类接口通过 `original_model_task_id` 引用前序任务的产物，部分接口也支持 `model_url` 直传公网模型文件：
 
-用 `task_id` 查询任务状态，直到终态。状态枚举：`PENDING` / `RUNNING` / `SUCCEEDED` / `FAILED` / `CANCELED` / `UNKNOWN`。失败时响应含 `code` 与 `message`，成功时不返回这两个字段；`request_id` 可用于问题排查。
+- **通用后处理**（贴图、网格分割、重拓扑、格式转换、可绑骨检查、自动绑骨）：`original_model_task_id` 或 `model_url` 二选一（格式转换仅支持 task_id）。
+- **网格补全**：只接受网格分割任务的 `task_id`，或智能分割返回的 `seg_task_id`。
+- **动画重定向**：只接受自动绑骨任务的 `task_id`。
+- **部件级操作**（`part_names`）：必须引用网格分割任务的 `task_id`；部件名需从结果 GLB 的节点名读取（形如 `tripo_part_0`，编号可能不连续）。
 
-### 串联后处理
+典型链路：文生/图生 3D → 网格分割 → 网格补全 / 重拓扑 → 格式转换；或 文生/图生 3D → 可绑骨检查 → 自动绑骨 → 动画重定向。
 
-后处理任务通过 `input.original_model_task_id` 引用上游任务的 `task_id`，系统自动取其输出模型；部分接口也支持 `input.model_url` 直接传公网模型 URL（GLB/GLTF/FBX/OBJ/STL，≤150 MB；RigCheck 与 AutoRig 的支持列表不含 GLTF）。
+## 关键参数速查
 
-```bash
-# 对已生成模型做重拓扑
--d '{
-  "model": "Tripo/Tripo-Retopology",
-  "input": { "original_model_task_id": "ca51d54a-ffba-4ecc-8e42-xxxxxx" },
-  "parameters": { "model_version": "v2.0", "face_limit": 8000, "quad": false }
-}'
-```
+**生成类**
+
+- `input.prompt` / `image` / `images` 三者互斥。prompt 最长 1024 字符（中英文均按 1 字符计）。
+- `images` 数组长度固定为 4，顺序为**前、左、后、右**；前视角必填，有效图片 2~4 张，缺省视角传 `{}`。元素字段为 `type`（`jpeg`/`png`）与 `file_token`（公网 URL）。
+- `texture_quality`：`standard`（默认）/ `detailed` / `extreme`（8K）。
+- `geometry_quality`：`standard`（≤150 万面）/ `ultra`（≤200 万面），仅 H3.1 生效。
+- `pbr` 默认 `true`，开启会强制 `texture=true`，结果含 `pbr_model_url`；要无贴图模型须同时把 `pbr` 和 `texture` 设为 `false`，结果含 `base_model_url`。
+- `quad=true` 时输出强制 FBX，未设 `face_limit` 时默认 10,000 面。
+- ImageToSplat 仅支持 `model_seed`（-2147483648~2147483647），相同种子+相同输入可复现结果。
+
+**后处理类**
+
+- 重拓扑 `face_limit`：v2.0 三角面 500~20,000、四边面 500~10,000；v1.0 三角面 500~2,000,000、四边面 500~150,000，且 v1.0 下 `face_limit` 必填。v1.0 不支持 `bake` 与 `part_names`。
+- 网格分割 v2.0（Beta）才支持 `segmentation_granularity`、`split_by_connectivity`、`ref_image`；传入 `ref_image` 后前两者失效，v1.0 传 `ref_image` 返回 400。
+- 智能分割 `seg_type=model` 时必须传 `parameters.transform`（16 个浮点数的 4×4 列主序矩阵），否则 400。
+- 格式转换中 `quad`、非 null 的 `face_limit`、`flatten_bottom`、非默认 `texture_size`/`texture_format` 等均按**高级转换**计费。
+
+**动画类**
+
+- `rig_type`：`biped`（默认）/ `quadruped` / `hexapod` / `octopod` / `avian` / `serpentine` / `aquatic`。
+- `model_version`：`v1.0-20240301` 仅用于双足人形（支持 90+ 预设动画）；`v2.5-20260210` 用于非人形动物。
+- `spec=mixamo` 绑骨的模型**不能**用于动画重定向。
+- 动画名须带 `preset:` 前缀且区分大小写（如 `preset:walk`），非法名称在创建任务时返回 400 且不扣费。
 
 ## 限制与注意事项
 
-- **地域**：仅华北2（北京），跨地域 API Key 不可用。
-- **task_id 有效期 24 小时**，过期无法查询。创建成功后请轮询，**不要重复创建任务**。
-- **账号一致性**：引用其他账号创建的 `task_id` 一律返回 400；上游任务必须已 `SUCCEEDED`。
-- **输入依赖是硬约束**：MeshCompletion 只接受分割任务（或智能分割的 `seg_task_id`）；ConvertFormat 只接受 `original_model_task_id`，不支持 `model_url`；AnimationRetarget 只接受 AutoRig 任务。
-- **文件限制**：图片 ≤ 20 MB；模型文件 ≤ 150 MB；智能分割的模型输入仅 GLB，非 GLB 返回 400。
-- **静默忽略 vs 报错**：P1.0 对 `geometry_quality`、`quad` 是静默忽略；而 v1.0 分割传 `ref_image`、AutoRig 传未知参数、`out_format` 非法值等是直接 400。集成时不要假设"多传参数总是安全的"。
-- **计费敏感项**：`extreme` 贴图、`ai_completion`、重拓扑 v2.0、格式转换的高级选项、动画个数均影响积分消耗；无效 `part_names` 也照常计费。
-- **输出格式联动**：任何开启 `quad` 的场景都会强制 FBX 输出，下游若假定 GLB 需相应调整。
+**输入文件限制**
+
+- 生成类图片：文生/图生 3D 支持 JPEG/PNG，宽高 20~6000 px（建议 >256 px），≤20MB；ImageToSplat 支持 PNG/JPEG/WebP，≤20MB，建议 ≥256×256；智能分割图像支持 PNG/JPEG/WebP，≤20MB，不限分辨率。
+- 模型文件：多数接口支持 GLB/GLTF/FBX/OBJ/STL，≤150MB；**可绑骨检查与自动绑骨仅支持 GLB/FBX/OBJ/STL**（不含 GLTF）；**智能分割的 `model_url` 仅支持 GLB**，非 GLB 返回 400。
+- 所有 URL 必须公网可访问（HTTP/HTTPS）。
+
+**账号与任务约束**
+
+- 引用他人账号创建的 `task_id` 一律返回 400。
+- 前序任务必须已 `SUCCEEDED`。
+- `task_id` 查询有效期 24 小时，过期需重新创建任务。
+
+**易踩坑点**
+
+- 贴图接口：当前序任务不是文生/图生 3D 任务（如网格分割）时，必须传 `texture_prompt`，否则任务失败。`texture_prompt` 内 `text`/`image`/`images` 互斥，`style_image` 只能与 `text` 搭配。
+- `part_names` 传入不存在的部件名**不报错但照常计费**。
+- 网格补全忽略 `face_limit`；P1.0 忽略 `geometry_quality` 与 `quad`（不报错）。
+- 自动绑骨的 `parameters` 传入未列出字段会返回 400。
+
+> **注意**：贴图的 `model_version` 默认值为 `v3.0-20250812`，文档同时推荐将其用于 `v3.1-20260211` 生成的模型；而生成接口当前仅提供 `Tripo-H3.1`（v3.1）与 `Tripo-P1.0`（P1）两个版本，文档中提到的 `v2.5-20250123` 源模型已无对应的生成入口。对 P1.0 产出的模型做贴图时应如何选择 `model_version`，原始文档未明确说明，建议实测验证。
+
+> **注意**：动画重定向的 `animation`（单个字符串）为旧版参数，与 `animations` 互斥，新代码请统一使用 `animations` 数组；`bake_animation` 已废弃，传入不生效也不计费，无需保留。
+
+> **注意**：格式转换的 `format` 兼容小写 `glb`（等价于 `GLTF`），但其余取值文档均以大写列出；不同接口对大小写的容忍度不一致（如动画名严格区分大小写），建议按文档原样传值。
 
 ## 来源文档
 
-- [Tripo](../../raw/model-api-reference/3d-generation/tripo-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-api-reference)
 - [3D模型生成](../../raw/model-api-reference/3d-generation.md) · [官网](https://help.aliyun.com/zh/model-studio/3d-generation)
-- [Tripo-文生/图生3D模型](../../raw/_short/tripo-3d-generation-api-reference-a4c298b3ddebaa99.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-3d-generation-api-reference)
+- [Tripo](../../raw/model-api-reference/3d-generation/tripo-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-api-reference)
 - [3D模型生成](../../raw/model-api-reference/3d-generation/tripo-api-reference/tripo-generation-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-generation-api-reference)
 - [Tripo-图片生成Gaussian Splat](../../raw/_short/tripo-image-to-splat-api-reference-6c649387c51a1d90.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-image-to-splat-api-reference)
+- [Tripo-文生/图生3D模型](../../raw/_short/tripo-3d-generation-api-reference-a4c298b3ddebaa99.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-3d-generation-api-reference)
 - [模型后处理](../../raw/model-api-reference/3d-generation/tripo-api-reference/tripo-post-processing-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-post-processing-api-reference)
 - [Tripo-贴图](../../raw/_short/tripo-texture-api-reference-4bba6c052f4d945b.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-texture-api-reference)
-- [Tripo-网格分割](../../raw/_short/tripo-segmentation-api-reference-cec9c68cea8a90f7.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-segmentation-api-reference)
 - [Tripo-智能分割](../../raw/_short/tripo-smart-segmentation-api-reference-f1e96e6bbd63884a.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-smart-segmentation-api-reference)
+- [Tripo-网格分割](../../raw/_short/tripo-segmentation-api-reference-cec9c68cea8a90f7.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-segmentation-api-reference)
 - [Tripo-网格补全](../../raw/_short/tripo-mesh-completion-api-reference-2b47e6cb5ff8ed91.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-mesh-completion-api-reference)
-- [Tripo-重拓扑](../../raw/_short/tripo-retopology-api-reference-41eecbead5b85b83.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-retopology-api-reference)
 - [动画](../../raw/model-api-reference/3d-generation/tripo-api-reference/tripo-animation-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-animation-api-reference)
 - [Tripo-格式转换](../../raw/_short/tripo-convert-format-api-reference-cd6936a75ce8dce3.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-convert-format-api-reference)
+- [Tripo-重拓扑](../../raw/_short/tripo-retopology-api-reference-41eecbead5b85b83.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-retopology-api-reference)
 - [Tripo-可绑骨检查](../../raw/model-api-reference/3d-generation/tripo-api-reference/tripo-animation-api-reference/tripo-rig-check-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-rig-check-api-reference)
-- [Tripo-自动绑骨](../../raw/model-api-reference/3d-generation/tripo-api-reference/tripo-animation-api-reference/tripo-auto-rig-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-auto-rig-api-reference)
 - [Tripo-动画重定向](../../raw/_short/tripo-animation-retarget-api-reference-63dd4c8b61a39d8b.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-animation-retarget-api-reference)
+- [Tripo-自动绑骨](../../raw/model-api-reference/3d-generation/tripo-api-reference/tripo-animation-api-reference/tripo-auto-rig-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-auto-rig-api-reference)
 
 

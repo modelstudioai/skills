@@ -1,122 +1,160 @@
 # agent development official application lingque ccai voice dialogue robot
 
-伶鹊CCAI-语音对话机器人（文档中亦称"通义晓蜜CCAI-语音对话机器人"）是百炼应用广场提供的官方应用，用于快速搭建支持大模型对话、语音播报（TTS）、语音转写（ASR）的实时语音交互机器人。开发者通过 Prompt 构建模式定义机器人人设与话术，配置音色后即可在控制台调试或通过 OpenAPI（`BailianVoiceBot/2025-01-01`）集成到自有业务系统。本文汇总产品能力、关键配置参数、API 使用方式及计费与限制事项。
+伶鹊CCAI-语音对话机器人（通义晓蜜CCAI）是百炼平台应用广场中的官方应用，支持通过 Prompt 构建模式快速搭建具备大模型对话、语音播报（TTS）、语音转写（ASR）能力的实时语音交互机器人。开发者可通过控制台或 OpenAPI（`BailianVoiceBot/2025-01-01`）完成应用创建、配置、发布和通话集成，按实际通话时长计费。
 
-## 产品能力概述
-
-根据 [语音对话机器人产品概述](../../raw/_short/product-0verview-904083736bb27a58.md)，核心能力包括：
-
-- **Prompt 构建模式**：通过结构化文本自定义机器人的人设、角色、技能、约束；内置官方指令模板，也支持完全自定义。
-- **语音配置**：选择大模型音色模板，调节音量、语速、音调。
-- **实时语音交互**：支持语音大模型实时对话，多端快速集成。
-- **数据报表**：提供按时、按日的调用数据报表；账单需前往阿里云费用中心查询。
-
-> **注意**：产品名称在不同文档中不一致——入口页与计费文档使用"伶鹊CCAI"，产品概述与操作指南使用"通义晓蜜CCAI"，两者指向同一应用，以控制台实际展示为准。
-
-## 支持的模型与音色
+## 支持的模型与功能
 
 ### 对话模型（NLU）
 
-[语音对话机器人操作指南](../../raw/_short/operation-guide-341a932f019348c8.md) 列出可选模型：**通义千问-Plus、通义千问-Max、通义千问-Turbo**。可通过 `ListNluModels` API 获取当前可用列表（返回示例中模型 ID 为 `qwen-plus`）。
+通过 [ListNluModels](../../raw/_short/api-bailianvoicebot-2025-01-01-listnlumodels-3666b64a51e391c7.md) 接口可获取当前可用模型列表：
 
-### 语音引擎（ASR/TTS）
+| 模型 ID | 名称 |
+|---------|------|
+| `qwen-plus` | 通义千问-Plus |
+| `qwen-max` | 通义千问-Max |
+| `qwen-turbo` | 通义千问-Turbo |
 
-`ListVoices` / `PreviewVoice` 等 API 中的 `NlsEngine` 枚举值：
+### TTS 引擎与音色
 
-| 引擎标识 | 说明 |
-| --- | --- |
-| `BAILIAN` | 百炼自有语音引擎 |
-| `VOLC` | 豆包（火山引擎），三方接入 |
-| `IFLYTEK` | 科大讯飞，三方接入 |
+支持三种 TTS 引擎（`NlsEngine`）：
 
-`NlsAccessType` 区分调用方式：`MANAGED`（平台托管）与 `PROVIDED`（自带三方凭证）。三方接入需通过 `CreateVoiceAccessProfile` 配置凭证，详见 [三方语音配置](../../raw/_short/api-bailianvoicebot-2025-01-01-dir-three-way-voi-178337299da7c814.md)：
+- **BAILIAN** — 百炼内置引擎，提供龙小夏V2、Cherry 等预置音色
+- **VOLC** — 豆包（火山引擎），需配置 AppKey + AccessKey
+- **IFLYTEK** — 科大讯飞，需配置 AppId + ApiKey + ApiSecret
 
-- 豆包：必填 `AppKey`、`AccessKey`
-- 科大讯飞：必填 `AppId`、`ApiKey`、`ApiSecret`
-- 百炼：必填 `ApiKey`
+调用方式（`NlsAccessType`）分为 `MANAGED`（平台托管）和 `PROVIDED`（三方自带）。
 
-### 音色与克隆音
+### 克隆音色
 
-- 预置大模型音色如"龙小夏V2（温柔女声）"、"龙小夏"等，通过 `ListVoices` 获取完整列表（`PageSize` 固定为 1000，不可修改）。
-- 支持音色克隆：`CreateCloneVoice` 上传音频文件（`FileKey`，如 `voice_clone/xxx.wav`），克隆模型枚举值为 `CosyVoice`、`QwenVc`。克隆音有 `Draft` / `Published` 两种状态。
-- 支持背景音配置（`ListBackgroundMusics`，如"办公氛围"）。
+支持基于音频文件创建自定义音色，可用克隆模型：
 
-## 关键配置参数
+- **CosyVoice** — 口音还原相似度高、韵律流畅
+- **QwenVc**
 
-机器人配置项及取值范围（来自操作指南与 `PreviewVoice` API，两处一致）：
+通过 [CreateCloneVoice](../../raw/_short/api-bailianvoicebot-2025-01-01-createclonevoice-7b39a48a8f79b3b1.md) 上传 `.wav` 文件并指定模型即可创建。
 
-| 参数 | 取值范围 | 说明 |
-| --- | --- | --- |
-| 音量（Volume） | 0～100 | 值越大声音越响亮 |
-| 语速（SpeechRate） | -500～500 | 值越大语速越快 |
-| 音调（PitchRate） | -500～500 | 值越大音调越高昂 |
-| 静默超时 | 1～60 秒 | 用户超过该时长未回复时播报静默话术 |
-| 并发数（Concurrency） | 整数 | 应用级并发设置，示例值 10 |
+### 其他能力
 
-其他配置要点：
+- **热词管理**：提升 ASR 对专业术语的识别率，支持 CRUD 及批量导入/导出
+- **变量管理**：在 Prompt 中通过 `${xxx}` 插入动态变量，运行时传入实际值
+- **MQ 消息订阅**：支持 RocketMQ 4/5，可订阅接通、通话结束、录音就绪、话单生成、标签生成等事件
+- **背景音**：通过 ListBackgroundMusics 获取可用背景音列表
+- **特殊指令**：Prompt 中支持 `#[HangUp]` 挂机指令
 
-- **变量插入**：指令信息中用 `${xxx}` 语法引用变量；变量通过 `CreateVariable` / `UpdateVariable` / `ListVariable` / `DeleteVariable` 管理。
-- **特殊指令**：话术中支持 `#[...]` 格式指令，目前仅支持挂机指令 `#[HangUp]`，需在 Prompt 中要求模型在回复中输出该指令。
-- **热词管理**：支持创建/导入/导出热词表以提升 ASR 识别准确率，热词格式为词到权重的映射，如 `{"苹果":"2","香蕉":"3"}`（见 [CreateVocabulary](../../raw/_short/api-bailianvoicebot-2025-01-01-createvocabulary-3e19496a7be85c91.md)）。
+## 关键参数
+
+### 语音配置参数
+
+| 参数 | 范围 | 说明 |
+|------|------|------|
+| Volume（音量） | 0 ~ 100 | 值越大声音越响亮 |
+| SpeechRate（语速） | -500 ~ 500 | 值越大语速越快 |
+| PitchRate（音调） | -500 ~ 500 | 值越大音调越高昂 |
+| 静默超时 | 1 ~ 60 秒 | 用户无回复超过该时长后播报静默话术 |
+
+### 应用核心字段
+
+| 字段 | 说明 |
+|------|------|
+| `BusinessUnitId` | 百炼业务空间 ID，格式如 `llm-xxxxx`，几乎所有 API 必传 |
+| `ApplicationId` | 应用唯一标识（UUID） |
+| `Concurrency` | 并发数量设置 |
+| `NluAccessType` | NLU 访问方式，当前仅支持 `MANAGED` |
+
+### MQ 订阅事件类型
+
+| 事件 | 含义 |
+|------|------|
+| `Established` | 通话接通 |
+| `Released` | 通话结束 |
+| `RecordingReady` | 录音就绪 |
+| `CdrReady` | 话单生成 |
+| `LabelReady` | 标签生成 |
 
 ## 使用方式
 
-### 控制台流程
+### 控制台操作流程
 
-1. **开通**：应用广场 → 全部应用 → 通义晓蜜CCAI-语音对话机器人 → 立即开通。
-2. **创建应用**：我的应用 → 创建应用，填写应用名称与描述。
-3. **配置机器人**：选择模型、指令模板（预置通用场景、服务满意度调研、家电上门安装预约、游戏福利推送四种）、语音与高级配置。
-4. **测试**：点击"拨打"按钮发起软电话测试。
-5. **发布**：点击"发布"，提示"发布成功"即生效。
+1. **开通服务**：进入[应用广场](https://bailian.console.aliyun.com/#/app-market) → 全部应用 → 通义晓蜜CCAI-语音对话机器人 → 立即开通
+2. **创建应用**：我的应用 → 创建应用 → 填写名称和描述
+3. **配置机器人**：选择模型、编写/选择指令模板、配置语音参数和高级选项
+4. **测试**：点击"拨打"按钮发起软电话测试
+5. **发布**：点击发布按钮，提示"发布成功"后即可通过 API 调用
 
-> **注意**：控制台测试呼叫**不支持变量传入**，含 `${xxx}` 变量的话术需通过 API 通话链路验证。
+详细步骤参见[语音对话机器人操作指南](../../raw/_short/operation-guide-341a932f019348c8.md)。
 
 ### API 集成
 
-OpenAPI 产品代号为 `BailianVoiceBot/2025-01-01`，采用 RPC 签名风格，提供多语言预置 SDK。据 [API概览](../../raw/_short/api-bailianvoicebot-2025-01-01-overview-77158f70e4ded133.md)，建议直接使用官方 SDK；自签名对接复杂度高（约需 5 个工作日），官方建议通过钉钉群（147535001692）获取指导。
+产品 OpenAPI 版本为 `BailianVoiceBot/2025-01-01`，采用 RPC 签名风格。推荐使用阿里云预置 SDK 调用，也可通过 [OpenAPI Explorer](https://api.aliyun.com/api/BailianVoiceBot/2025-01-01/) 在线调试。
 
-主要 API 分组（完整清单见 [API目录](../../raw/_short/api-bailianvoicebot-2025-01-01-dir-a3e0aaebf3254205.md)）：
+核心 API 分组：
 
-| 分组 | 代表接口 | 用途 |
-| --- | --- | --- |
-| 通话 | `BridgeWebCall`、`GetDataChannelCredential` | 创建软电话测试通话、获取数据通道凭证 |
-| 应用管理 | `CreateApplication`、`CreateApplicationVersion`、`PublishApplicationVersion`、`UpdateApplication`、`ListApplications`、`DeleteApplication` | 应用与版本的全生命周期管理 |
-| 语音资源 | `ListVoices`、`PreviewVoice`、`ListBackgroundMusics`、`ListNluModels` | 查询音色/背景音/模型，TTS 试听 |
-| 克隆音管理 | `CreateCloneVoice`、`ListCloneVoiceModels` 等 | 音色克隆 CRUD |
-| 三方语音配置 | `CreateVoiceAccessProfile`、`ListVoiceEngines` 等 | 接入豆包/讯飞等三方引擎 |
-| 变量管理 | `CreateVariable` 等 | 话术变量 CRUD |
-| 热词管理 | `CreateVocabulary`、`ImportVocabulary`、`ExportVocabulary` 等 | 热词表 CRUD 与批量导入导出 |
-| MQ 消息订阅 | `UpdateSubscription`、`GetSubscription`、`DisableSubscription` | 通话事件回调推送 |
-| 文件上传 | `GenerateFileUploadParams` | 获取克隆音频/热词文件的上传参数 |
+| 分组 | 主要接口 |
+|------|----------|
+| 应用管理 | CreateApplication、UpdateApplication、DeleteApplication、ListApplications、CreateApplicationVersion、PublishApplicationVersion |
+| 通话 | BridgeWebCall（软电话测试）、GetDataChannelCredential（数据通道凭证） |
+| 变量管理 | CreateVariable、UpdateVariable、DeleteVariable、ListVariable |
+| 热词管理 | CreateVocabulary、UpdateVocabulary、ImportVocabulary、ExportVocabulary |
+| 克隆音管理 | CreateCloneVoice、UpdateCloneVoice、DeleteCloneVoice、ListCloneVoice |
+| 三方语音配置 | CreateVoiceAccessProfile、UpdateVoiceAccessProfile、ListVoiceEngines |
+| MQ 订阅 | UpdateSubscription、GetSubscription、DisableSubscription |
+| 辅助 | PreviewVoice（TTS试听）、ListVoices、ListNluModels、ListBackgroundMusics、GenerateFileUploadParams |
 
-典型集成路径：`CreateApplication` → `CreateApplicationVersion`（配置 ASR/TTS/NLU）→ `PublishApplicationVersion` → `BridgeWebCall` 发起通话 → 通过 MQ 订阅接收事件。
+完整接口列表参见 [API概览](../../raw/_short/api-bailianvoicebot-2025-01-01-overview-77158f70e4ded133.md)。
 
-**MQ 事件订阅**（[UpdateSubscription](../../raw/_short/api-bailianvoicebot-2025-01-01-updatesubscriptio-60509edb5ab772d9.md)）支持的事件类型：
+### 典型 API 调用示例
 
-- `Established`（接通）、`Released`（通话结束）、`RecordingReady`（录音就绪）、`CdrReady`（话单生成）、`LabelReady`（标签生成）
-- `MqType` 支持 `ROCKET_MQ_4` / `ROCKET_MQ_5`；MQ4 必填 `Endpoint`、`Topic`、`ProducerId`，MQ5 额外必填 `UserName`、`Password`、`MqInstanceId`。
+**创建应用：**
 
-**鉴权**：RAM 代码为 `bailianvoicebot`，授权粒度为操作级（所有 Action 的资源类型均为"全部资源 `*`"，不支持资源级授权）。建议使用最小权限的 RAM 用户 AccessKey，避免使用主账号密钥。多数接口以 `BusinessUnitId`（百炼业务空间 ID，形如 `llm-xxxx`）作为必填或作用域参数。
+```json
+// POST BailianVoiceBot/2025-01-01/CreateApplication
+{
+  "BusinessUnitId": "llm-c11iig67g863rih8",
+  "Name": "客服外呼机器人",
+  "Description": "家电安装预约确认",
+  "Concurrency": 10,
+  "NluAccessType": "MANAGED"
+}
+```
 
-## 计费
+**TTS 试听：**
 
-据 [伶鹊CCAI-语音对话机器人产品计费说明](../../raw/_short/billing-information-lingque-ccai-voice-dialogue--3055defccb38d6ed.md)：
+```json
+// POST BailianVoiceBot/2025-01-01/PreviewVoice
+{
+  "BusinessUnitId": "llm-c11iig67g863rih8",
+  "NlsEngine": "BAILIAN",
+  "NlsAccessType": "MANAGED",
+  "Voice": "Cherry",
+  "Text": "你好，很高兴认识你",
+  "Params": {
+    "SpeechRate": 0,
+    "Volume": 50,
+    "PitchRate": 0
+  }
+}
+```
 
-- 免费开通，仅开通不使用不产生费用。
-- **按实际通话时长按量付费：0.1 元/分钟**。
-- 账单明细在阿里云费用与成本中心查询。
+## 计费说明
 
-## 限制与注意事项
+- 免费开通，不使用不产生费用
+- **按实际通话时长计费：0.1 元/分钟**
+- 账单详情前往[费用与成本](https://usercenter2.aliyun.com/finance/expense-report/expense-detail)查询
 
-- 控制台调试不支持变量传入；变量功能需走 API 通话链路。
-- 特殊指令目前仅支持 `#[HangUp]` 挂机指令。
-- `ListVoices` 分页大小固定 1000，不可修改。
-- RAM 授权仅支持操作级，无法按应用/资源实例做细粒度隔离。
-- 调用量统计按小时上报：查当天显示小时曲线，查日期区间显示按天曲线（含总 Token / 输入 Token / 输出 Token）。
+详见[伶鹊CCAI-语音对话机器人产品计费说明](../../raw/_short/billing-information-lingque-ccai-voice-dialogue--3055defccb38d6ed.md)。
 
-> **注意**：部分 API 文档存在描述与实际语义不符的情况，例如 `ListVocabulary`、`GetVocabulary`、`ListCloneVoice` 的简介写作"获取实例详情"，`DeleteVocabulary`、`DeleteCloneVoice` 写作"删除场景"，`CreateVocabulary`、`CreateVoiceAccessProfile` 写作"创建实例"。请以接口名与请求/返回参数为准，这些应为文档模板复用导致的笔误。
+## 限制和注意事项
 
-> **注意**：`CreateApplication` 文档中 `NluAccessType` 的说明列出枚举 `Managed`，但示例值为大写 `MANAGED`；其他接口（如 `ListVoices`）均使用大写枚举。建议统一传大写 `MANAGED`，如遇 `Parameter.Enumeration` 错误再核对最新文档。
+> **注意**：控制台测试时不支持变量传入，变量仅在 API 调用时生效。
+
+- RAM 授权粒度为**操作级**，所有操作的资源类型均为"全部资源"（`*`），不支持资源级细粒度授权。RamCode 为 `bailianvoicebot`。
+- 自签名对接复杂度高（约 5 个工作日），建议优先使用 SDK 或联系技术支持（钉钉群：147535001692）。
+- 三方语音引擎（VOLC/IFLYTEK）需自行准备对应平台的密钥，通过 VoiceAccessProfile 接口配置后方可使用。
+- `ListVoices` 接口的 PageSize 固定为 1000，不可修改。
+- 克隆音状态分为 `Draft` 和 `Published`，需发布后才能在应用中使用。
+- 指令模板当前预置四种场景：通用场景、服务满意度调研、家电上门安装预约、游戏福利推送介绍。
+
+> **注意**：产品概述文档中使用"通义晓蜜CCAI"名称，而计费及 API 文档使用"伶鹊CCAI"名称，两者指同一产品，属于品牌名称迭代，功能无差异。
 
 ## 来源文档
 
@@ -126,9 +164,9 @@ OpenAPI 产品代号为 `BailianVoiceBot/2025-01-01`，采用 RPC 签名风格�
 - [语音对话机器人操作指南](../../raw/_short/operation-guide-341a932f019348c8.md) · [官网](https://help.aliyun.com/zh/model-studio/operation-guide)
 - [API参考](../../raw/_short/api-reference-chat6-710599d481f3e291.md) · [官网](https://help.aliyun.com/zh/model-studio/api-reference-chat6)
 - [API概览](../../raw/_short/api-bailianvoicebot-2025-01-01-overview-77158f70e4ded133.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-overview)
+- [MQ消息订阅配置](../../raw/_short/api-bailianvoicebot-2025-01-01-dir-mq-message-su-7a9c10d5b3f73d74.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-dir-mq-message-subscription-configuration)
 - [授权信息](../../raw/_short/api-bailianvoicebot-2025-01-01-ram-4713103d26ee7c45.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-ram)
 - [API目录](../../raw/_short/api-bailianvoicebot-2025-01-01-dir-a3e0aaebf3254205.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-dir)
-- [MQ消息订阅配置](../../raw/_short/api-bailianvoicebot-2025-01-01-dir-mq-message-su-7a9c10d5b3f73d74.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-dir-mq-message-subscription-configuration)
 - [UpdateSubscription - 更新订阅信息](../../raw/_short/api-bailianvoicebot-2025-01-01-updatesubscriptio-60509edb5ab772d9.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updatesubscription)
 - [GetSubscription](../../raw/_short/api-bailianvoicebot-2025-01-01-getsubscription-bc2d89609963ed9f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-getsubscription)
 - [DisableSubscription](../../raw/_short/api-bailianvoicebot-2025-01-01-disablesubscripti-f22896c4b14c0b95.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-disablesubscription)
@@ -137,42 +175,42 @@ OpenAPI 产品代号为 `BailianVoiceBot/2025-01-01`，采用 RPC 签名风格�
 - [DeleteVariable](../../raw/_short/api-bailianvoicebot-2025-01-01-deletevariable-7c5271aa15639a44.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-deletevariable)
 - [UpdateVariable - 更新变量](../../raw/_short/api-bailianvoicebot-2025-01-01-updatevariable-b80bd228277646f3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updatevariable)
 - [CreateVariable](../../raw/_short/api-bailianvoicebot-2025-01-01-createvariable-d1308d6ebe89c76f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-createvariable)
+- [ListVoiceEngines - 获取三方语音引擎列表](../../raw/_short/api-bailianvoicebot-2025-01-01-listvoiceengines-98d143cebd47d7e8.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listvoiceengines)
 - [三方语音配置](../../raw/_short/api-bailianvoicebot-2025-01-01-dir-three-way-voi-178337299da7c814.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-dir-three-way-voice-configuration)
-- [UpdateVoiceAccessProfile](../../raw/_short/api-bailianvoicebot-2025-01-01-updatevoiceaccess-275b3f4aa3b62c8f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updatevoiceaccessprofile)
-- [ListVoiceAccessProfile](../../raw/_short/api-bailianvoicebot-2025-01-01-listvoiceaccesspr-b2d8f87a2cf31303.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listvoiceaccessprofile)
 - [DeleteVoiceAccessProfile](../../raw/_short/api-bailianvoicebot-2025-01-01-deletevoiceaccess-0720f5024c08aaff.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-deletevoiceaccessprofile)
-- [CreateVoiceAccessProfile](../../raw/_short/api-bailianvoicebot-2025-01-01-createvoiceaccess-15fc791559669311.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-createvoiceaccessprofile)
+- [ListVoiceAccessProfile](../../raw/_short/api-bailianvoicebot-2025-01-01-listvoiceaccesspr-b2d8f87a2cf31303.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listvoiceaccessprofile)
+- [UpdateVoiceAccessProfile](../../raw/_short/api-bailianvoicebot-2025-01-01-updatevoiceaccess-275b3f4aa3b62c8f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updatevoiceaccessprofile)
 - [热词管理](../../raw/_short/api-bailianvoicebot-2025-01-01-dir-hot-word-mana-01409403a2eca9db.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-dir-hot-word-management)
+- [CreateVoiceAccessProfile](../../raw/_short/api-bailianvoicebot-2025-01-01-createvoiceaccess-15fc791559669311.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-createvoiceaccessprofile)
 - [UpdateVocabulary - 更新热词](../../raw/_short/api-bailianvoicebot-2025-01-01-updatevocabulary-87dfb4e4e91641d5.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updatevocabulary)
-- [ListVocabulary](../../raw/_short/api-bailianvoicebot-2025-01-01-listvocabulary-01d0a1445904e554.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listvocabulary)
 - [ImportVocabulary](../../raw/_short/api-bailianvoicebot-2025-01-01-importvocabulary-3077594317ee2467.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-importvocabulary)
+- [ListVocabulary](../../raw/_short/api-bailianvoicebot-2025-01-01-listvocabulary-01d0a1445904e554.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listvocabulary)
 - [GetVocabulary](../../raw/_short/api-bailianvoicebot-2025-01-01-getvocabulary-fe02b4db6537645d.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-getvocabulary)
 - [ExportVocabulary](../../raw/_short/api-bailianvoicebot-2025-01-01-exportvocabulary-b749fae412983446.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-exportvocabulary)
-- [DeleteVocabulary](../../raw/_short/api-bailianvoicebot-2025-01-01-deletevocabulary-997e231c7b3790ec.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-deletevocabulary)
 - [CreateVocabulary](../../raw/_short/api-bailianvoicebot-2025-01-01-createvocabulary-3e19496a7be85c91.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-createvocabulary)
 - [克隆音管理](../../raw/_short/api-bailianvoicebot-2025-01-01-dir-clone-tone-ma-15c36b38ca385ad1.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-dir-clone-tone-management)
+- [DeleteVocabulary](../../raw/_short/api-bailianvoicebot-2025-01-01-deletevocabulary-997e231c7b3790ec.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-deletevocabulary)
 - [ListCloneVoiceModels](../../raw/_short/api-bailianvoicebot-2025-01-01-listclonevoicemod-266c15dd2f6bef8e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listclonevoicemodels)
-- [ListVoiceEngines - 获取三方语音引擎列表](../../raw/_short/api-bailianvoicebot-2025-01-01-listvoiceengines-98d143cebd47d7e8.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listvoiceengines)
-- [DeleteCloneVoice](../../raw/_short/api-bailianvoicebot-2025-01-01-deleteclonevoice-727cffde29a328a2.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-deleteclonevoice)
-- [UpdateCloneVoice](../../raw/_short/api-bailianvoicebot-2025-01-01-updateclonevoice-0e5b3e30598f9fba.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updateclonevoice)
 - [ListCloneVoice](../../raw/_short/api-bailianvoicebot-2025-01-01-listclonevoice-b52c319e14d63ca5.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listclonevoice)
+- [DeleteCloneVoice](../../raw/_short/api-bailianvoicebot-2025-01-01-deleteclonevoice-727cffde29a328a2.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-deleteclonevoice)
 - [CreateCloneVoice](../../raw/_short/api-bailianvoicebot-2025-01-01-createclonevoice-7b39a48a8f79b3b1.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-createclonevoice)
-- [ListNluModels](../../raw/_short/api-bailianvoicebot-2025-01-01-listnlumodels-3666b64a51e391c7.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listnlumodels)
+- [UpdateCloneVoice](../../raw/_short/api-bailianvoicebot-2025-01-01-updateclonevoice-0e5b3e30598f9fba.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updateclonevoice)
 - [应用管理](../../raw/_short/api-bailianvoicebot-2025-01-01-dir-application-m-dd31dc5a4da4f315.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-dir-application-management)
 - [DeleteApplication](../../raw/_short/api-bailianvoicebot-2025-01-01-deleteapplication-9b84e9b87fd151d3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-deleteapplication)
-- [ListBackgroundMusics](../../raw/_short/api-bailianvoicebot-2025-01-01-listbackgroundmus-fe993b4c2242eae6.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listbackgroundmusics)
+- [ListNluModels](../../raw/_short/api-bailianvoicebot-2025-01-01-listnlumodels-3666b64a51e391c7.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listnlumodels)
 - [PreviewVoice - TTS合成试听](../../raw/_short/api-bailianvoicebot-2025-01-01-previewvoice-3dde56b04f55b657.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-previewvoice)
-- [CreateApplicationVersion](../../raw/_short/api-bailianvoicebot-2025-01-01-createapplication-0010e1d19b940395.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-createapplicationversion)
 - [ListVoices](../../raw/_short/api-bailianvoicebot-2025-01-01-listvoices-e1924082f3684eeb.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listvoices)
+- [ListBackgroundMusics](../../raw/_short/api-bailianvoicebot-2025-01-01-listbackgroundmus-fe993b4c2242eae6.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listbackgroundmusics)
+- [CreateApplicationVersion](../../raw/_short/api-bailianvoicebot-2025-01-01-createapplication-0010e1d19b940395.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-createapplicationversion)
 - [ListApplications](../../raw/_short/api-bailianvoicebot-2025-01-01-listapplications-4a71f51cfc7fc8ed.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-listapplications)
-- [CreateApplication](../../raw/_short/api-bailianvoicebot-2025-01-01-createapplication-accebf2655f77566.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-createapplication)
 - [UpdateApplication - 修改语音机器人应用](../../raw/_short/api-bailianvoicebot-2025-01-01-updateapplication-b5590f3e1b8177a1.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updateapplication)
+- [CreateApplication](../../raw/_short/api-bailianvoicebot-2025-01-01-createapplication-accebf2655f77566.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-createapplication)
 - [UpdateApplicationVersion](../../raw/_short/api-bailianvoicebot-2025-01-01-updateapplication-396d3974205b9979.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-updateapplicationversion)
 - [GetApplication](../../raw/_short/api-bailianvoicebot-2025-01-01-getapplication-ed15e755cb168597.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-getapplication)
 - [PublishApplicationVersion](../../raw/_short/api-bailianvoicebot-2025-01-01-publishapplicatio-5650857b5047bf77.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-publishapplicationversion)
+- [GenerateFileUploadParams](../../raw/_short/api-bailianvoicebot-2025-01-01-generatefileuploa-7b5767898dfce792.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-generatefileuploadparams)
 - [BridgeWebCall](../../raw/_short/api-bailianvoicebot-2025-01-01-bridgewebcall-bf1bdc82d4be852a.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-bridgewebcall)
 - [GetDataChannelCredential](../../raw/_short/api-bailianvoicebot-2025-01-01-getdatachannelcre-c91633cfe2d6898e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-getdatachannelcredential)
-- [GenerateFileUploadParams](../../raw/_short/api-bailianvoicebot-2025-01-01-generatefileuploa-7b5767898dfce792.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-generatefileuploadparams)
 - [版本说明](../../raw/_short/api-bailianvoicebot-2025-01-01-changeset-68ad8693f0eaddf5.md) · [官网](https://help.aliyun.com/zh/model-studio/api-bailianvoicebot-2025-01-01-changeset)
 
 

@@ -1120,7 +1120,7 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-m
 **`qwen-long` 下线后，原先通过 `file-id` 处理 TXT、DOCX、XLSX 的场景如何迁移？**
 
 1.  **自行解析为文本后调用**：直接读取 TXT，或用 `python-docx`、`openpyxl` 等库分别提取 DOCX、XLSX 的内容。将文本放入 `messages`，调用 [qwen3.7-plus](../../../get-started-with-models/model-studio-model-list/model-list-text-generation/qwen3-7-plus.md)（上下文长度为 100 万 Token）。`qwen3.7-plus` 不支持 `fileid://` 引用，迁移时用解析后的文本替换文件 ID。
-2.  **由平台解析文件并问答**：通过智能体应用的[文件问答](../../../../application-user-guide/llm-application/file-q-a.md)上传文件，或将文档导入[知识库](../../../../application-user-guide/knowledge-base.md)后使用[知识检索](../../../../application-user-guide/knowledge-base/rag-knowledge-retrieval.md)或[知识问答](../../../../application-user-guide/knowledge-base/service/rag-knowledge-qa.md)。请按所选方式核对支持的格式、文件数量和大小限制。
+2.  **由平台解析文件并问答**：通过智能体应用的[文件问答](../../../../application-user-guide/agent-development/llm-application/file-q-a.md)上传文件，或将文档导入[知识库](../../../../application-user-guide/agent-context/knowledge-base.md)后使用[知识检索](../../../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-retrieval.md)或[知识问答](../../../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-qa.md)。请按所选方式核对支持的格式、文件数量和大小限制。
 3.  **提取结构化数据**：在华北2（北京）地域，可评估支持 `file-id` 的 [qwen-doc-turbo](data-mining-qwen-doc.md)。每次请求最多引用一个文件。
 
 具体下线时间以[模型下线公告](../../../../product-updates/release-notes/model-depreciation.md)为准。

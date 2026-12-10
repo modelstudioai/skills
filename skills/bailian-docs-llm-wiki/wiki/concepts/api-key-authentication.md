@@ -1,134 +1,147 @@
-# API Key 鉴权与接入配置
+# API Key 与鉴权
 
-API Key 是百炼平台调用模型与应用接口的身份凭证，以 `Authorization: Bearer <key>` 形式随请求发送；它绑定**一个地域内的一个业务空间和一个用户**，其可调用范围由归属业务空间的授权决定。API Key 必须与同地域、同计费方案的 Base URL 配套使用，两者任一不匹配都会导致鉴权失败或意外计费。
+API Key 是百炼平台调用模型与应用服务的身份凭证，通过 HTTP `Authorization: Bearer <key>` 请求头完成鉴权。它同时承载了归属账号、地域、业务空间三层边界以及模型访问范围、IP 白名单等权限约束，是计费分账、限流和用量审计的最小追踪单元。
 
-## 一、凭证体系：三套计费方案互不通用
+## 凭证体系：四类凭证不要混用
 
-| 计费方案 | Key 前缀 | OpenAI 兼容 Base URL | Anthropic 兼容 Base URL |
+百炼的"鉴权"并非只有一种密钥，不同接口族使用不同凭证：
+
+| 凭证类型 | 形态 | 适用接口 | 获取方式 |
 | --- | --- | --- | --- |
-| 按量付费 | `sk-` | `https://{WorkspaceId}.{region}.maas.aliyuncs.com/compatible-mode/v1` | `.../apps/anthropic` |
-| Token Plan | `sk-sp-` | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` | `.../apps/anthropic` |
-| Coding Plan | `sk-sp-`（专属） | `https://coding.dashscope.aliyuncs.com/v1` | `https://coding.dashscope.aliyuncs.com/apps/anthropic` |
-| 临时 Key | `st-` | 与签发它的长期 Key 同域 | 同上 |
+| 模型/应用 API Key | `sk-` 前缀长期 Key | DashScope 原生、OpenAI 兼容、Anthropic 兼容、Agents API | 控制台 API Key 页面创建 |
+| 临时 API Key | `st-` 前缀短期 Key | 同上（客户端直连场景） | 后端用长期 Key 换取 |
+| Token Plan 专属 Key | `sk-sp-` 前缀 | Token Plan / Coding Plan 专属域名 | 订阅后由控制台或席位分配生成 |
+| AccessKey（AK/SK）/ STS | 阿里云主账号或 RAM 用户凭证 | ModelStudio OpenAPI、BssOpenApi 等管控接口 | RAM 控制台 |
 
-要点：
+关键区分：**API Key 用于数据面（调模型），AK/SK 用于管控面（建 Key、管席位、查订阅）**。用 API Key 调 `CreateApiKey` 或用 AK/SK 直接调模型都会失败。
 
-- **混用后果**：Key 与 Base URL 不匹配报 `401`/`403`；用通用 `sk-` Key 走 `dashscope.aliyuncs.com` 调用订阅套餐模型会走按量通道扣费，且无法事后用 Credits 抵扣或退款。
-- **地域隔离**：华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）、中国香港的 API Key、模型列表、域名均不可跨地域混用。
-- **协议路径**：OpenAI 兼容 `/compatible-mode/v1`、Anthropic 兼容 `/apps/anthropic`、DashScope 原生 `/api/v1`。
-- **使用场景限制**：Token Plan 与 Coding Plan 的专属 Key **仅限 Claude Code、Codex、Qwen Code 等工具交互式使用**，禁止用于自动化脚本、应用后端或批量调用，违规将暂停订阅或封禁 Key。后端服务请使用按量付费 Key。
-- Token Plan 个人版附赠的 Harness 权益（MCP 图像/视频生成等）例外地使用 `sk-` Key + `dashscope.aliyuncs.com`，与上述规则并不冲突——按调用类型选择凭证。
+## 各场景中的使用方式
 
-## 二、按量付费的三类接入域名
+### 1. 模型与应用 API 调用
 
-| 类型 | 形态 | 适用场景 |
+所有推理类接口统一使用 Bearer Token：
+
+```bash
+curl -X POST "$BASE_URL/compatible-mode/v1/chat/completions" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "qwen-plus", "messages": [{"role":"user","content":"你好"}]}'
+```
+
+**Base URL 必须与 API Key 属于同一计费方案**，否则返回 401：
+
+| 计费方案 | Base URL 形态 | Key 来源 |
 | --- | --- | --- |
-| 业务空间专属域名 | `{WorkspaceId}.{region}.maas.aliyuncs.com` | **生产推荐**：更高吞吐、更低时延、空间级流量隔离；超时 3600 秒；仅限本空间 Key |
-| DashScope 共享域名 | `dashscope.aliyuncs.com` | 存量调用，支持跨业务空间 Key；超时 600 秒 |
-| 试用域名 | `trial.{region}.maas.aliyuncs.com` | 临时验证，限流值小、无 SLA |
+| 按量付费 · 共享域名 | `dashscope.aliyuncs.com` | 支持跨业务空间 Key（历史域名，建议迁移） |
+| 按量付费 · 空间专属域名 | `{WorkspaceId}.{region}.maas.aliyuncs.com` | 仅限本空间 Key，生产推荐 |
+| 按量付费 · 试用域名 | `trial.{region}.maas.aliyuncs.com` | 临时验证，限流较小 |
+| Token Plan | `token-plan.cn-beijing.maas.aliyuncs.com` | Token Plan 专属 Key |
+| Coding Plan | `coding.dashscope.aliyuncs.com` | Coding Plan 专属 Key |
 
-> DashScope 共享域名自 2026 年 9 月 30 日起不再支持新特性。迁移只需替换 Base URL 中的域名部分，无需改动业务逻辑。
+Token Plan / Coding Plan 的 Key **仅限 Claude Code、Codex 等 AI 工具交互式使用，不能用于后端服务**。
 
-## 三、创建与权限配置
+DashScope Python SDK 2.0 通过 `Client` 构造参数注入鉴权，读取优先级为：**构造参数 > `dashscope.settings` > 环境变量 > `~/.dashscope/config.toml`**。
 
-在目标地域的 API Key 页面创建，需**超级管理员**或**业务空间管理员**角色。三个创建选项：
+### 2. 子业务空间调用与分账
 
-- **归属账号**：主账号或 RAM 用户（用于权责独立）。
-- **归属业务空间**：默认空间可调用全部标准模型；子业务空间仅能调用已授权模型。**调优后部署的模型只能用其所在空间的 Key 调用，且仅支持 DashScope 原生方式**。
-- **权限**：`全部`（推荐起步）或 `自定义`（IP 白名单 + 访问模型范围）。
+在子业务空间创建 Key → 为该空间授予模型调用权限 → 用该空间的 Key 发起调用，即可实现权限隔离与费用分账。注意：
 
-关键限制：
+- 调用标准模型（如 `qwen-plus`）需要显式授权；调优后部署的模型无需额外授权。
+- 调优后的模型**仅支持 DashScope 原生方式**，不支持 OpenAI 兼容方式。
+- **默认业务空间无法设置模型调用限制与限流**，需要隔离时必须新建非默认空间。
 
-| 项 | 限制 |
-| --- | --- |
-| API Key 数量 | 账号 + 地域维度最多 50 个 |
-| 业务空间数量 | 单主账号最多 20 个（含默认空间） |
-| 自定义可选模型 | 最多 30 个，限于该空间已授权模型 |
-| IP 白名单 | 最多 50 个地址/网段，英文逗号分隔；填公网出口地址；IPv6 仅北京支持 |
-| 有效期 | 长期 Key 无失效时间；临时 Key 最长 1800 秒 |
+### 3. 不可信客户端：临时 API Key
 
-补充规则：
-
-- 新版 Key **仅在创建成功时完整显示一次**，之后只能重置或重建（部分旧版 Key 仍可在列表复制明文，以是否有复制入口为准）。
-- Key 的可调用功能与限流跟随**归属业务空间**，不受用户控制台页面权限影响；无需为文生文、文生图、语音等不同模型分别建 Key。
-- 自动化管理可用 ModelStudio OpenAPI（`CreateApiKey`、`ListApiKeys`），走 AccessKey 鉴权，RAM 用户需 `AliyunBailianFullAccess` 或含 `modelstudio:CreateApiKey` 的自定义策略——该路径与控制台创建所需的管理员角色相互独立。
-
-## 四、配置到运行环境
-
-统一使用环境变量 `DASHSCOPE_API_KEY`：
+浏览器、移动 App、小程序不应持有长期 Key，由可信后端换取临时凭证下发：
 
 ```bash
-# Linux / macOS 当前会话
-export DASHSCOPE_API_KEY='<YOUR_API_KEY>'
-# Linux 永久
-echo "export DASHSCOPE_API_KEY='<YOUR_API_KEY>'" >> ~/.bashrc && source ~/.bashrc
-```
-
-```powershell
-# Windows PowerShell（当前用户永久，需重开窗口）
-[Environment]::SetEnvironmentVariable("DASHSCOPE_API_KEY", "<YOUR_API_KEY>", [EnvironmentVariableTarget]::User)
-```
-
-Windows CMD 用 `setx`（永久）/ `set`（会话）；systemd 服务建议用 `EnvironmentFile` 加载权限 `600` 的密钥文件。
-
-调用示例（OpenAI 兼容）：
-
-```python
-from openai import OpenAI
-import os
-
-client = OpenAI(
-    api_key=os.environ["DASHSCOPE_API_KEY"],
-    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-)
-resp = client.chat.completions.create(
-    model="qwen4-max", messages=[{"role": "user", "content": "你好"}]
-)
-```
-
-Managed Agents 等应用类 API 同样通过 `Authorization: Bearer <key>` 鉴权，基地址为 `https://{workspace_id}.{region}.maas.aliyuncs.com/api/v1/agentstudio`（当前仅 `cn-beijing`），一个 Key 可访问其归属工作空间下的全部资源。
-
-## 五、临时 API Key（不可信环境）
-
-浏览器、App、小程序禁止内置长期 Key，改由后端持长期 Key 签发短期凭证：
-
-```bash
-curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tokens?expire_in_seconds=1800" \
+curl -X POST "https://dashscope.aliyuncs.com/api/v1/tokens?expire_in_seconds=1800" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
-- `expire_in_seconds`：取值 `[1, 1800]`，默认 **60 秒**。
-- 响应：`token`（`st-` 前缀）、`expires_at`（UNIX 秒级时间戳）。
-- **临时 Key 继承签发它的全部权限**（含模型/知识库限制），因此签发用的长期 Key 应先做权限最小化。
-- 无法手动删除，只能等待到期自动失效。
+响应：`{"token": "st-****", "expires_at": 1744080369}`
 
-## 六、生命周期与安全运维
+> **重要**：临时 Key **完整继承签发它的长期 Key 的全部权限**（含模型/知识库访问限制）。临时化 ≠ 降权，需要更小权限必须先收窄长期 Key。到期自动失效，**无法提前删除或吊销**。
 
-**失效与恢复**
+### 4. Agents API 与 Vault/Credential
 
-| 触发操作 | 结果 |
+Managed Agents API 及 OpenAI 兼容 Agents API 的 Vault、Credential 管理接口同样使用 `Authorization: Bearer $DASHSCOPE_API_KEY`，Base URL 为 `$AGENTSTUDIO_URL`。
+
+这里存在两层密钥概念，容易混淆：
+
+- **平台鉴权层**：调用 Vault/Credential 接口用的百炼 API Key。
+- **业务凭据层**：Vault 内托管的第三方密钥（`environment_variable` 静态密钥或 `env_oauth` OAuth Token），以环境变量形式注入 Agent 会话，供 Agent 访问外部服务。
+
+业务凭据的敏感值（`secret_value`、`access_token`、`refresh_token`、`client_secret`）**仅写入时传入，任何响应都不回显**；且只在发往 `networking.allowed_hosts` 列表内域名的**请求头**中被替换，请求体与查询参数中的占位符不生效。
+
+### 5. CLI 鉴权
+
+`bl` / `bailian` CLI 按命令族区分所需凭证，多种凭证可共存：
+
+| 方式 | 命令 | 覆盖范围 | 有效期 |
+| --- | --- | --- | --- |
+| OAuth（推荐，≥2.16.0） | `bl auth login --oauth` | 控制台类 + OpenAPI 管控类 | 多天，自动续期 |
+| 普通 API Key | `bl auth login --api-key <key>` | 模型调用类 | 长期，手动轮转 |
+| Token Plan Key | `bl auth login --config token-plan --api-key <sk-sp-key>` | 模型调用类 | 长期 |
+| OpenAPI AK/SK | `bl auth login --open-api` | 管控类，可自动换控制台票 | 长期 |
+| 控制台登录 | `bl auth login --console` | 控制台类 + 模型调用类（自动建一个 Key） | 仅 1 天 |
+
+无浏览器环境（SSH / 容器 / CI）统一加 `--no-browser`；CI 推荐纯环境变量方式，不落盘。校验用 `bl auth status --output json`（脱敏输出），退出用 `bl auth logout`。
+
+### 6. Token Plan 团队版：席位即 Key
+
+团队版以坐席为单位，**分配席位时系统自动生成该成员的独立 API Key**，Credits 按席位独立计量、不跨席位共享。生命周期规则：
+
+- **回收席位**：成员无法使用 Credits，但重新分配后原 Key 仍可用。
+- **重置 Key**：原 Key 立即失效，需把新值发给成员。
+- **移出成员**：Key 立即失效；若该成员已消耗 Credits，席位不会回到资源池。
+
+管控侧对应 `CreateTokenPlanKey`（创建）与 `RotateTokenPlanKey`（重置，ID 不变、Key 值变化）两个 ModelStudio 接口。
+
+### 7. 自动化管理 API Key
+
+通过 ModelStudio OpenAPI（`CreateApiKey`、`ListApiKeys` 等）批量创建与管理，使用主账号或 RAM 用户 AK/SK 调用。RAM 用户需 `AliyunBailianFullAccess` 或包含 `modelstudio:CreateApiKey` 的自定义策略。注意 OpenAPI 接口权限**不属于业务空间权限体系**，需单独授权。
+
+## 关键参数与配置
+
+### 环境变量
+
+| 变量名 | 用途 |
 | --- | --- |
-| 主动删除 Key | 立即失效、不可恢复；**已关联的异步任务仍继续执行并计费**，需手动终止 |
-| RAM 用户移出业务空间 | Key 失效，重新加入后恢复 |
-| RAM 控制台删除账号/角色 | **2026-03-25 之前**创建的 Key 级联删除且不可恢复；**该日期及之后**创建的 Key 不受影响 |
+| `DASHSCOPE_API_KEY` | 模型/应用调用凭证（Linux/macOS/Windows 通用） |
+| `BAILIAN_BASE_URL` | CLI 中覆盖接入地址 |
+| `BAILIAN_ACCESS_KEY_ID` / `BAILIAN_ACCESS_KEY_SECRET` | CLI OpenAPI/控制台凭证 |
+| `BAILIAN_SECURITY_TOKEN` | 可选，STS 临时凭证 |
 
-> 由于上述时间分界，人员离岗不能以"RAM 用户已删除"认定凭证已回收，必须单独清点并删除其名下 Key。创建新 Key 也不会使旧 Key 自动失效。
+```bash
+# Linux / macOS 临时生效
+export DASHSCOPE_API_KEY='<YOUR_API_KEY>'
 
-**防泄漏三层实践**
+# Windows CMD 永久生效（需新开窗口）
+setx DASHSCOPE_API_KEY "<YOUR_API_KEY>"
+```
 
-1. **缩短暴露时间**：创建后直接写入 KMS 或部署平台 Secret；禁止经截图、聊天工具、Notebook 输出、Prompt/知识库上下文、URL 查询参数、访问日志中转。定期轮换：新建 → 更新引用 → 验证 → 删除旧 Key → 更新台账（新 Key 不继承旧 Key 的权限与预算配置）。
-2. **收窄权限范围**：自定义权限下配置 IP 白名单与模型范围；一业务一 Key，生产/测试/调试分离；高安全场景叠加 PrivateLink，使外部即使拿到 Key
+后台服务建议用 systemd `EnvironmentFile` 加载密钥文件，文件权限设为 `600`。CLI 的 AK/SK 按「命令参数 → 百炼环境变量 → 百炼配置 → 阿里云环境变量」**整组解析，不跨来源拼接字段**。
+
+### Key 属性与权限参数
+
+| 项目 | 说明 |
+| --- | --- |
+| 归属维度 | 账号 + 地域 + 业务空间，**各地域 Key、域名、模型列表互相独立，不能跨地域混用** |
+|
 
 ## 关联主题页
 
 - [preparations](../api/preparations.md)
-- [get started with models](../guides/get-started-with-models.md)
-- [more about models](../api/more-about-models.md)
-- [application permission management](../guides/application-permission-management.md)
 - [security and compliance](../guides/security-and-compliance.md)
-- [token plan guide](../guides/token-plan-guide.md)
-- [coding plan guide](../guides/coding-plan-guide.md)
-- [use chat client or development tool](../guides/use-chat-client-or-development-tool.md)
-- [managed agents api](../api/managed-agents-api.md)
+- [more](../api/more.md)
+- [more about models](../api/more-about-models.md)
+- [token plan personal](../guides/token-plan-personal.md)
+- [token plan team edition](../guides/token-plan-team-edition.md)
+- [token plan api](../guides/token-plan-api.md)
+- [managed agents api vault api](../api/managed-agents-api-vault-api.md)
+- [managed agents api credential api](../api/managed-agents-api-credential-api.md)
+- [openai compatible agents api openai compatible agents api vault](../api/openai-compatible-agents-api-openai-compatible-agents-api-vault.md)
+- [cli getting started](../guides/cli-getting-started.md)
 
 

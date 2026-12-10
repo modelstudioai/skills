@@ -1,65 +1,93 @@
-# 流式输出（SSE / Streaming）
+# 流式输出（SSE）
 
-流式输出指服务端在生成过程中通过 Server-Sent Events（SSE）协议持续向客户端推送增量结果，而非等待全部生成完毕后一次性返回。百炼平台的文本生成、应用调用、语音合成、智能体托管运行时及行业应用 API 均支持该模式，可显著降低首字延迟并改善交互体验。
+流式输出是百炼平台通过 Server-Sent Events（SSE）协议将模型生成结果分片推送给客户端的响应模式，使调用方无需等待完整结果即可逐步获取内容。该机制广泛应用于文本生成、智能体交互、语音合成、知识问答及行业应用等场景，是构建实时交互体验的基础能力。
 
-## 各场景中的使用方式
+## 协议基础
 
-### 文本生成模型（Chat Completions / DashScope）
+SSE 基于 HTTP 长连接，服务端以 `Content-Type: text/event-stream` 响应，逐条推送事件帧。每帧包含 `event`（事件类型）、`data`（JSON 载荷）等字段，客户端按行解析即可。与 WebSocket 不同，SSE 为单向推送，天然兼容 HTTP 基础设施（负载均衡、CDN、代理），适合"请求-流式响应"的 AI 推理场景。
 
-在 OpenAI 兼容 Chat Completions 接口中，请求体设置 `stream: true` 即可开启流式输出，响应以 `text/event-stream` 格式逐 chunk 返回 delta 内容。DashScope 原生接口同样通过 `stream` 参数控制，并额外提供 `incremental_output` 参数决定是否仅返回增量片段（推荐设为 `true`）。OpenAI 兼容 Responses 接口也支持流式，适用于需要内置工具与上下文托管的场景。
+百炼各接口在启用流式后，HTTP 状态码通常为 `200`，响应头标记 `text/event-stream`；部分接口（如 OpenAI 兼容 Agents API 创建 Session）在 `stream=true` 时直接返回 SSE 流而非 JSON。
 
-### 应用调用（智能体 / 工作流）
+## 各场景使用方式
 
-- **DashScope 应用 API**：`stream`（默认 `false`，推荐 `true`）控制是否流式；`incremental_output`（放入 `parameters` 对象，默认 `false`，推荐 `true`）控制增量输出。旧版智能体与工作流还支持 `flow_stream_mode` 参数，用于精细控制工作流节点的流式行为。
-- **Responses API（OpenAI 兼容）**：支持同步与异步两种模式，流式通过标准 SSE 返回。
+### 文本生成模型（Qwen API）
 
-> **注意**：新版智能体 API 不支持 `flow_stream_mode`；旧版智能体/工作流 API 不支持 `enable_thinking` 等新版参数。请根据应用类型选择对应文档。
+四种接口协议均支持流式输出：
 
-### Managed Agents（智能体托管运行时）
+| 接口 | 启用方式 | 流式行为 |
+|------|----------|----------|
+| OpenAI 兼容 Chat Completions | `stream: true` | 逐 token 推送 `choices[].delta`，末尾发送 `[DONE]` |
+| OpenAI 兼容 Responses | `stream: true` | 推送结构化事件（含内置工具调用过程） |
+| Anthropic 兼容 Messages | `stream: true` | 推送 `content_block_delta` 等事件，支持思考块回传 |
+| DashScope 原生 | `parameters.incremental_output: true` 或 SDK `stream=True` | 增量推送 `output.choices[].message.content` |
 
-Managed Agents 以会话级 SSE 事件流作为核心交互通道。创建 Session 时设置 `stream=true`，服务端返回 `201 text/event-stream`，后续所有用户消息、工具调用结果和状态变更均通过 Events 子资源的 SSE 订阅实时推送。事件历史由服务端持久化，支持中断与续接。
+Chat Completions 可通过 `stream_options.include_usage: true` 在流末尾获取 token 用量统计。
 
-> **注意**：`201` 仅表示 Session 与首轮输入已受理，不代表 Turn 执行完成。执行结果需通过 SSE 事件流、Turn 终态或 Item 历史确认。
+### 智能体应用（Flow Agent / Managed Agents / OpenAI 兼容 Agents）
+
+- **DashScope 应用调用**：请求中设置流式参数后，SSE 逐段返回智能体回复，支持 `session_id` 维持多轮上下文。
+- **Responses API（同步）**：`stream=true` 启用流式；**异步任务（`background=true`）不支持流式**。
+- **Managed Agents Session API**：通过 `GET /sessions/{session_id}/events/stream` 订阅事件流，服务端持续推送智能体执行过程中的原子事件（消息、工具调用、状态变更等）。Session 状态机 `idle → running → terminated` 的变化也通过 SSE 通知客户端。
+- **OpenAI 兼容 Agents API**：创建 Session 时 `stream=true` 直接返回 SSE；也可通过 `GET /agents/sessions/{session_id}/events` 订阅后续事件流。提交 Event（`POST .../events`）返回 `202` 空 Body，实际结果通过 SSE 通道异步送达。
+
+### 知识问答（RAG API）
+
+知识问答接口 `POST /api/v2/apps/knowledge/chat` **强制要求 `stream: true`**，当前仅支持流式响应。SSE 流依次输出三个阶段：
+
+1. **规划阶段**：检索意图分析与知识库路由
+2. **工具调用阶段**：知识检索执行与切片召回
+3. **生成阶段**：基于召回内容的回答生成
+
+客户端需按阶段解析事件，不可假设一次性返回完整答案。
 
 ### 语音合成（TTS）
 
-Qwen-Audio-TTS 与 CosyVoice 系列通过请求头 `X-DashScope-SSE: enable` 启用流式，服务端逐片返回音频字节块；省略该头则合成结束后一次返回完整音频 URL。Python SDK 中对应 `stream()` 方法（逐片返回音频字节），Java SDK 提供相应的流式回调接口。Qwen-TTS 与 MiniMax 的流式机制请以各自文档为准。
+Qwen-Audio-TTS 和 CosyVoice 系列支持 SSE 流式接收音频分片，适用于边合成边播放的低延迟场景：
 
-### 通义法睿（法律行业应用）
+- 流式模式下可获取**字级时间戳**（`word_timestamp_enabled: true`），非流式不支持。
+- MiniMax 系列文本超过 3000 字符时建议使用流式，避免超时。
+- 音频格式（mp3/pcm/wav/opus）、采样率等参数在流式与非流式间一致。
 
-法律咨询（`RunLegalAdviceConsultation`）、合同审查规则生成与结论生成等接口默认以 SSE 流式返回。公共参数 `stream` 为布尔值，咨询与合同审查类接口默认走 SSE。开启深度思考时，流式事件按 `contentType` 区分 `deepThink`（思考过程）、`text`（回答）、`referenceList`（引用来源），客户端需据此分段渲染。
+### 行业应用
 
-### 妙笔（AiMiaoBi 创作文章）
-
-所有写作类接口（RunWritingV2、RunTextPolishing、RunTranslateGeneration、RunContinueContent 等）均通过 SSE 流式协议返回结果，无独立的非流式模式。开发者按 SSE 标准解析事件即可逐步获取生成文本。
+| 应用 | SSE 接口 | 说明 |
+|------|----------|------|
+| 通义法睿 | 法律咨询、合同审查规则/结果生成、法规检索 | 多数接口默认 SSE；深度思考链路通过 `contentType` 区分思考过程与最终回答 |
+| 拍照解题辅导 | AnswerSSE | 流式输出考点分析→方法思路→详细解析→答案，通过 `finish_reason=stop` 判断结束 |
+| 妙搜-智能搜索 | RunSearchGeneration、RunSearchSimilarArticles | 搜索+多 Agent 后处理全程 SSE 推送 |
+| 妙读-生成类 | 摘要、导读、脑图、改写、客户之声等 8 个接口 | 全部 SSE 流式返回 |
 
 ## 关键参数速查
 
-| 参数 / 请求头 | 适用场景 | 说明 |
-|---|---|---|
-| `stream: true`（请求体） | Chat Completions、Responses、应用调用、法睿 | 开启 SSE 流式输出 |
-| `incremental_output: true`（`parameters` 内） | DashScope 应用 API | 仅返回增量片段，避免重复拼接全量文本 |
-| `X-DashScope-SSE: enable`（请求头） | Qwen-Audio-TTS、CosyVoice | 启用音频流式分片返回 |
-| `flow_stream_mode` | 旧版智能体 / 工作流应用 | 控制工作流节点级别的流式行为 |
-| `stream=true`（Session 创建） | Managed Agents | 创建时即建立 SSE 连接，后续通过 Events 订阅 |
+| 参数 | 适用接口 | 说明 |
+|------|----------|------|
+| `stream` | Chat Completions / Responses / Messages / 知识问答 / 法睿 | `true` 启用 SSE；知识问答必须为 `true` |
+| `stream_options.include_usage` | Chat Completions | 流末尾附带 token 用量 |
+| `parameters.incremental_output` | DashScope 原生 | `true` 为增量输出，`false` 为每次推送累积全文 |
+| `background` | Flow Agent Responses API | `true` 时异步执行，**不可同时 `stream=true`** |
+| `word_timestamp_enabled` | TTS（Qwen-Audio-TTS / CosyVoice） | 仅流式生效，返回字级时间戳 |
+| `finish_reason` | 解题辅导 / Chat Completions | `stop` 表示生成完成，客户端据此关闭连接 |
 
 ## 开发者注意事项
 
-1. **推荐默认开启流式 + 增量输出**：应用调用场景下 `stream=true` 配合 `incremental_output=true` 可获得最低首字延迟和最简客户端拼接逻辑。
-2. **SSE 解析**：响应 Content-Type 为 `text/event-stream`，每条事件以 `data:` 前缀开头，事件间以空行分隔；流结束标志因协议而异（OpenAI 兼容为 `data: [DONE]`，DashScope 原生以最终事件的 `finish_reason` 标识）。
-3. **超时与断连**：长文本生成或 Managed Agents 多步任务可能持续数分钟，客户端应设置合理的读超时并实现断线重连或事件回放逻辑。
-4. **端点一致性**：流式与非流式共用同一端点，仅通过参数/请求头切换；不要混用不同模型系列的域名（如 TTS 专属域名与多模态生成端点）。
+1. **连接管理**：SSE 为长连接，需设置合理的读超时（建议 ≥120s），并处理网络中断后的重连逻辑。Managed Agents 的 Event SSE 支持断线续订。
+2. **增量 vs 全量**：DashScope 原生接口默认累积输出（每次推送包含此前全部内容），设置 `incremental_output=true` 切换为纯增量；[OpenAI 兼容接口](openai-compatible-api.md)默认增量（`delta`）。拼接逻辑务必匹配。
+3. **结束信号**：Chat Completions 以 `data: [DONE]` 标记结束；Agents 事件流以 Session 状态变为 `idle`/`terminated` 为终态；行业应用多以 `finish_reason` 或特定事件类型标识。不要仅依赖连接关闭判断完成。
+4. **异步与流式互斥**：Flow Agent Responses API 的 `background=true` 与 `stream=true` 不可同时使用，异步任务需通过 `retrieve` 轮询结果。
+5. **错误处理**：流式响应中错误可能以事件帧形式推送（而非 HTTP 错误码），客户端需解析每帧 `data` 中的错误字段，不能仅检查初始 HTTP 状态码。
+6. **鉴权不变**：流式与非流式使用相同的 API Key / AccessKey 鉴权方式，无需额外配置。
 
 ## 关联主题页
 
 - [qwen api reference](../api/qwen-api-reference.md)
-- [toolkits and frameworks](../api/toolkits-and-frameworks.md)
-- [application call](../api/application-call.md)
-- [flow agent api](../api/flow-agent-api.md)
+- [managed agents api session api](../api/managed-agents-api-session-api.md)
 - [openai compatible agents api openai compatible agents api session](../api/openai-compatible-agents-api-openai-compatible-agents-api-session.md)
-- [agent development managed agents](../guides/agent-development-managed-agents.md)
+- [flow agent api](../api/flow-agent-api.md)
+- [rag api knowledge](../api/rag-api-knowledge.md)
 - [audio api directory speech synthesis api reference](../api/audio-api-directory-speech-synthesis-api-reference.md)
 - [agent development tongyi farui](../guides/agent-development-tongyi-farui.md)
-- [agent development api aimiaobi 2023 08 01 dir wonderful pen creative articles](../guides/agent-development-api-aimiaobi-2023-08-01-dir-wonderful-pen-creative-articles.md)
+- [agent development edu tutor](../guides/agent-development-edu-tutor.md)
+- [agent development api aimiaobi 2023 08 01 dir wonderful search smart search](../guides/agent-development-api-aimiaobi-2023-08-01-dir-wonderful-search-smart-search.md)
+- [agent development api aimiaobi 2023 08 01 dir wonderful reading generate class](../guides/agent-development-api-aimiaobi-2023-08-01-dir-wonderful-reading-generate-class.md)
 
 

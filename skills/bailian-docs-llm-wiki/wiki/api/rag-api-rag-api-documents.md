@@ -1,120 +1,85 @@
 # rag api rag api documents
 
-文档管理 API 提供对知识库中文档的查询、删除及 Wiki 生成提交能力。开发者可通过这组接口获取文档列表与详情（含切片配置和 Wiki 状态）、批量删除文档，以及按状态或指定文档 ID 触发 Wiki 异步生成。所有接口共享统一的 Endpoint 与鉴权机制。
+文档管理 API 提供对知识库中文档的查询、删除与 Wiki 生成提交能力，共 5 个接口：查询文档列表、查询文件详情列表、删除文档、按文档状态提交 Wiki 生成、指定文档提交 Wiki 生成。所有接口共享同一套 Endpoint 与鉴权配置（`BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`，请求头携带 `Authorization: Bearer $BAILIAN_API_KEY`），详见 [文档管理](../../raw/application-api-reference/rag-api/rag-api-documents.md) 中的接口索引。
 
-## 接口总览
+## 接口一览
 
-| 功能 | 方法 | 路径 | 参数风格 |
-|------|------|------|----------|
-| [查询文档列表](../../raw/application-api-reference/rag-api/rag-api-documents/rag-api-list-documents.md) | GET | `/api/v1/indices/rag/index/files` | snake_case |
-| [查询文件详情列表](../../raw/application-api-reference/rag-api/rag-api-documents/rag-api-list-file-details.md) | POST | `/api/v1/indices/rag/list/index/file/details` | camelCase |
-| [删除文档](../../raw/application-api-reference/rag-api/rag-api-documents/rag-api-delete-document.md) | POST | `/api/v1/indices/rag/index/delete_file` | snake_case |
-| [按文档状态提交 Wiki 生成](../../raw/application-api-reference/rag-api/rag-api-documents/rag-api-wiki-submit.md) | POST | `/api/v1/indices/wiki/submit` | snake_case |
-| [指定文档提交 Wiki 生成](../../raw/application-api-reference/rag-api/rag-api-documents/rag-api-wiki-submit-documents.md) | POST | `/api/v1/indices/wiki/documents/submit` | snake_case |
+| 接口 | 方法与路径 | 用途 |
+| --- | --- | --- |
+| 查询文档列表 | `GET /api/v1/indices/rag/index/files` | 分页获取文档基本信息、导入状态与 Wiki 状态 |
+| 查询文件详情列表 | `POST /api/v1/indices/rag/list/index/file/details` | 获取切片配置、元数据抽取结果等详细信息 |
+| 删除文档 | `POST /api/v1/indices/rag/index/delete_file` | 删除文档及其全部关联切片（不可逆） |
+| 按文档状态提交 Wiki 生成 | `POST /api/v1/indices/wiki/submit` | 按状态筛选整库文档批量提交 Wiki 生成 |
+| 指定文档提交 Wiki 生成 | `POST /api/v1/indices/wiki/documents/submit` | 对指定 `doc_ids` 提交 Wiki 生成，返回条数统计 |
 
-> **注意**：各接口的参数命名风格不统一。查询文件详情使用 camelCase（`indexId`、`pageNumber`），其余接口使用 snake_case（`index_id`、`page_number`）。混用会导致 `Index.InvalidParameter` 错误。
+## 关键参数与命名风格
 
-## 前提条件
+> **注意**：各接口的参数命名风格不统一，混用会导致 `Index.InvalidParameter`：
+> - [查询文档列表](../../raw/application-api-reference/rag-api/rag-api-documents/rag-api-list-documents.md)、[删除文档](../../raw/application-api-reference/rag-api/rag-api-documents/rag-api-delete-document.md) 及两个 Wiki 提交接口使用 snake_case（`index_id`、`page_number`、`doc_ids`）。
+> - [查询文件详情列表](../../raw/application-api-reference/rag-api/rag-api-documents/rag-api-list-file-details.md) 使用 camelCase（`indexId`、`pageNumber`、`pageSize`）。
+> - 删除接口报错信息中出现的 `IndexId` 是服务端内部字段名，不是请求参数名，仍须传 `index_id`。
 
-- 已完成 Endpoint 与鉴权配置（API Key + Bearer Token）。
-- `BASE_URL` 格式为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`。
-- Wiki 相关接口要求知识库已开启 Wiki 功能（创建时开启或通过更新知识库接口开启）。
+### 查询类接口
 
-## 关键参数说明
+- `index_id` / `indexId`（必填）：知识库 ID，即创建知识库时返回的 `pipelineId`。
+- 分页参数：查询文档列表默认每页 10 条、最大 100；查询文件详情列表默认每页 10 条、**最大也是 10**。
 
-### 查询文档列表
-
-| 参数 | 必填 | 类型 | 说明 |
-|------|------|------|------|
-| `index_id` | 是 | string | 知识库 ID（即创建知识库返回的 `pipelineId`） |
-| `page_number` | 否 | integer | 页码，从 1 开始，默认 1 |
-| `page_size` | 否 | integer | 每页条数，默认 10，最大 100 |
-
-响应中每篇文档包含 `doc_id`、`doc_name`、`status`（粗粒度处理状态）、`code`（细粒度状态码）、`wiki_status`（Wiki 生成状态）等字段。
-
-### 查询文件详情列表
-
-| 参数 | 必填 | 类型 | 说明 |
-|------|------|------|------|
-| `indexId` | 是 | string | 知识库 ID |
-| `pageNumber` | 否 | integer | 页码，默认 1 |
-| `pageSize` | 否 | integer | 每页条数，默认 10，最大 10 |
-
-额外返回切片配置：`chunkSize`、`overlapSize`、`separator`、`chunkMode`，以及 `meta_extract_info`（元数据抽取结果）。
+> **注意**：两个查询接口的 `page_size` 上限不同（100 vs 10），且响应中 `status` 字段的枚举定义不一致——文档列表以 `FINISH`、`PARSE_FAILED`、`INSERT_ERROR` 等描述处理状态，文件详情列表则定义为 `INIT`、`PARSING`、`PARSE_SUCCESS`、`FAIL`。建议以实际返回值为准，并优先使用文档列表接口中更细粒度的 `code` 字段判断错误类型。
 
 ### 删除文档
 
-| 参数 | 必填 | 类型 | 说明 |
-|------|------|------|------|
-| `index_id` | 是 | string | 知识库 ID |
-| `doc_ids` | 是 | array\<string\> | 要删除的文档 ID 列表 |
+- `index_id`（必填）、`doc_ids`（必填，`array<string>`）。
+- 操作不可逆，会同时删除文档的所有切片；响应 `data.deleted` 返回已删除的文档 ID 列表。
 
-操作不可逆，会同时删除文档关联的所有切片。
+### Wiki 生成提交
 
-### 按文档状态提交 Wiki 生成
+前提：知识库已开启 Wiki（创建时开启，或通过更新知识库接口开启存量库）。
 
-| 参数 | 必填 | 类型 | 说明 |
-|------|------|------|------|
-| `index_id` | 是 | string | 知识库 ID |
-| `doc_status` | 否 | string | 筛选范围：`PENDING`（待提交）、`FAILED`（重投失败）、`ALL`（全部可提交） |
+- **按状态提交**：`doc_status` 可选 `PENDING`（仅待提交）、`ALL`（无需处理 + 待提交 + 失败）、`FAILED`（仅重投失败）。生成中与已成功的文档始终不在范围内；重复提交安全，不会重复生成。响应仅含 `data.accepted`（是否受理）。
+- **指定文档提交**：`doc_ids` 不能为空数组；重复 ID 按出现次数计入 `requested`，但同一文档只生成一次。响应返回条数统计：`requested = submitted + skipped + failed`。导入未完成、已在生成/已成功/取消中、或查不到的文档计入 `skipped`，不报错。
 
-重复提交安全——已在生成中或已成功的文档会被跳过。返回 `data.accepted: true` 仅表示受理，生成异步进行。
+两种提交的生成都异步进行，进度需调用查询 Wiki 生成进度接口；逐篇失败原因通过查询接口返回的 `wiki_error_message` 查看。
 
-### 指定文档提交 Wiki 生成
+## Wiki 状态字段
 
-| 参数 | 必填 | 类型 | 说明 |
-|------|------|------|------|
-| `index_id` | 是 | string | 知识库 ID |
-| `doc_ids` | 是 | array\<string\> | 文档 ID 列表，不能为空数组 |
-
-响应返回条数统计：`requested`（请求总数）、`submitted`（已提交）、`skipped`（跳过）、`failed`（失败）。即使全部文档提交失败，HTTP 层仍返回成功，需检查 `data.failed` 判断实际结果。
-
-## Wiki 生成状态枚举
-
-`wiki_status` 字段在查询文档列表和查询文件详情中均会返回：
+查询类接口的每篇文档均恒返回 `wiki_status`：
 
 | 值 | 含义 |
-|----|------|
+| --- | --- |
 | `NONE` | 无需 Wiki 处理（知识库未开启 Wiki 时恒为此值） |
 | `PENDING` | 待提交 |
 | `PROCESSING` | 生成中 |
 | `CANCELLING` | 取消中 |
 | `READY` | 生成成功 |
-| `FAILED` | 生成失败（原因见 `wiki_error_message`） |
+| `FAILED` | 生成失败 |
+
+辅助字段 `wiki_status_updated_at`（毫秒时间戳）与 `wiki_error_message`（失败原因）在无值时不返回。
 
 ## 使用示例
 
 ```bash
-# 查询文档列表
+# 查询文档列表（snake_case，GET）
 curl -G "$BASE_URL/api/v1/indices/rag/index/files" \
   -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -d "index_id=your_index_id" \
-  -d "page_number=1" \
-  -d "page_size=20"
+  -d "index_id=your_index_id" -d "page_number=1" -d "page_size=20"
 
-# 删除文档
-curl -X POST "$BASE_URL/api/v1/indices/rag/index/delete_file" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"index_id": "your_index_id", "doc_ids": ["file_xxx"]}'
+# 查询文件详情（camelCase，POST）
+curl -X POST "$BASE_URL/api/v1/indices/rag/list/index/file/details" \
+  -H "Authorization: Bearer $BAILIAN_API_KEY" -H "Content-Type: application/json" \
+  -d '{"indexId": "your_index_id", "pageNumber": 1, "pageSize": 10}'
 
-# 按失败状态重投 Wiki 生成
+# 重投生成失败的文档
 curl -X POST "$BASE_URL/api/v1/indices/wiki/submit" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"index_id": "your_index_id", "doc_status": "FAILED"}'
+  -H "Authorization: Bearer $BAILIAN_API_KEY" -H "Content-Type: application/json" \
+  -d '{"index_id": "x7k2m9q4zt", "doc_status": "FAILED"}'
 ```
 
 ## 限制与注意事项
 
-1. **分页上限差异**：查询文档列表 `page_size` 最大 100；查询文件详情 `pageSize` 最大 10。
-2. **删除不可逆**：删除文档会级联清除所有切片，无法恢复。
-3. **Wiki 前置条件**：知识库必须已开启 Wiki 且处于就绪状态，否则返回 `Index.WikiNotEnabled` 或 `Index.WikiPreconditionNotMet`。
-4. **取消冲突**：若知识库正在执行 Wiki 取消操作，提交请求会返回 409 `Index.WikiCancelInProgress`，需等待取消完成。
-5. **异步语义**：Wiki 提交接口返回成功仅代表受理，实际生成进度需通过查询 Wiki 生成进度接口轮询。
-6. **错误排查**：所有响应均包含 `request_id`，联系支持时请提供此 ID。
-
-> **注意**：删除文档接口的错误信息中可能出现 `Required parameter(IndexId) missing or invalid`，其中 `IndexId` 是服务端内部字段名，实际请求参数应使用 `index_id`（snake_case）。
+- **判定调用结果以 `success` 字段为准**。Wiki 提交接口的 `status_code` 是业务状态码，不代表 HTTP 状态码；[指定文档提交 Wiki 生成](../../raw/application-api-reference/rag-api/rag-api-documents/rag-api-wiki-submit-documents.md) 即使整批文档全部提交失败（`failed` 等于 `requested`），请求本身仍返回成功。
+- 删除操作不可逆，调用前确认 `doc_ids`；可先通过查询接口的 `canDelete` 字段判断文档是否可删除。
+- Wiki 提交接口特有错误码：`Index.IndexNotExist`（知识库不存在或跨业务空间）、`Index.WikiNotEnabled`（未开启 Wiki）、`Index.WikiPreconditionNotMet`（知识库刚创建未就绪，稍后重试）、`Index.WikiCancelInProgress`（409，取消进行中，需等待完成后重试）。
+- 通用错误码：400 `Index.InvalidParameter`（参数缺失或非法，按 `message` 定位字段）、401 `InvalidApiKey`（API Key 无效或缺失）。排查问题时请提供响应中的 `request_id`。
 
 ## 来源文档
 

@@ -16,13 +16,7 @@ qwen4-35b-a3b 模型的推理服务供应商为阿里云百炼。
 
 ## 模型能力
 
-| 能力 | 支持情况 | 能力 | 支持情况 |
-| --- | --- | --- | --- |
-| 输入模态 | 文本、图像、视频 | 输出模态 | 文本 |
-| 流式输出 | 支持 | Function Calling | 支持 |
-| 结构化输出 | 支持 | 联网搜索 | 支持 |
-| 深度思考 | 支持 | 显式缓存、隐式缓存 | 支持 |
-| 批量推理 | 批量推理和 Batch Chat 仅北京支持 | 模型调优 | 支持 |
+<table><thead><tr><th><p>能力</p></th><th><p>支持情况</p></th><th><p>能力</p></th><th><p>支持情况</p></th></tr></thead><tbody><tr><td><p>输入模态</p></td><td><p>文本、图像、视频</p></td><td><p>输出模态</p></td><td><p>文本</p></td></tr><tr><td><p>流式输出</p></td><td><p>支持</p></td><td><p>Function Calling</p></td><td><p>支持</p></td></tr><tr><td><p>结构化输出</p></td><td><p>支持</p></td><td><p>联网搜索</p></td><td><p>支持</p></td></tr><tr><td><p>深度思考</p></td><td><p>支持</p></td><td><p>显式缓存、隐式缓存</p></td><td><p>支持</p></td></tr><tr><td><p>模型调优</p></td><td><p>支持</p></td><td colspan="2"></td></tr></tbody></table>
 
 <a id="上下文限制"></a>
 
@@ -58,8 +52,6 @@ qwen4-35b-a3b 模型的推理服务供应商为阿里云百炼。
 | 显式缓存创建（5m） | 0.5 | 每百万tokens |
 | 显式缓存创建（1h） | 0.8 | 每百万tokens |
 | 显式缓存命中 | 0.02 | 每百万tokens |
-
-Batch 调用半价。
 
 <a id="新加坡"></a>
 

@@ -1,102 +1,102 @@
 # agent development api aimiaobi 2023 08 01 dir ppt generation
 
-AiMiaoBi（全妙）`2023-08-01` 版本下的 PPT 生成 API 目录，覆盖从大纲生成、模板选择、作品创建到导出与管理的完整链路。共 13 个接口，多数为普通 POST JSON 调用，其中 `RunPptOutlineGeneration`、`GetPptArtifact`、`DeletePptArtifact` 使用 HTTP-SSE 协议，需通过 Java/Python SDK 接入。本页汇总各接口的职责、关键参数与典型调用顺序，便于开发者快速集成。
+AiMiaoBi（全妙）`2023-08-01` 版本的 PPT 生成 API 目录，覆盖从大纲生成、模板选择、作品创建到导出与管理的完整链路。所有接口均为 `POST` 请求，归属于百炼平台全妙产品线；其中大纲生成等部分接口采用 HTTP-SSE 流式协议，需通过 SDK 调用。典型集成路径为：先调用 [RunPptOutlineGeneration](../../raw/_short/api-aimiaobi-2023-08-01-runpptoutlinegeneration-7bb578387e9124a4.md) 生成大纲，再通过 [InitiatePptCreationV2](../../raw/_short/api-aimiaobi-2023-08-01-initiatepptcreationv2-89f1190e9dc82ba3.md) 初始化前端组件或直接获取作品 ID，最后按需导出。
 
 ## 接口总览
 
 按功能分为四组：
 
 | 分组 | 接口 | 说明 |
-| --- | --- | --- |
-| 大纲生成 | `RunPptOutlineGeneration` | SSE 流式生成 PPT 大纲，返回 `TaskId` |
-| 模板 | `ListPptTemplates` / `ListEnterprisePptTemplates` / `GetPptTemplateSelector` | 系统模板列表 / 企业专属模板列表 / 模板筛选维度 |
-| 创建与配置 | `InitiatePptCreationV2` / `InitiatePptCreation` / `GetPptConfig` / `BindPptArtifact` | 初始化前端组件、获取配置、绑定作品 |
-| 作品管理与导出 | `GetPptArtifact` / `ListPptArtifacts` / `DeletePptArtifact` / `ExportPptArtifact` / `GetPptArtifactExportResult` | 查询、删除、导出及轮询导出结果 |
+|------|------|------|
+| **大纲生成** | `RunPptOutlineGeneration` | SSE 流式生成 PPT 大纲内容 |
+| **模板查询** | `ListPptTemplates` | 查询系统 PPT 模板列表（支持场景/风格/颜色/职业筛选） |
+| | `ListEnterprisePptTemplates` | 查询企业专属 PPT 模板列表 |
+| | `GetPptTemplateSelector` | 获取模板筛选器选项（颜色、风格、场景、职业） |
+| **作品创建与配置** | `InitiatePptCreationV2` | 初始化 PPT 创建（V2），支持多种处理模式 |
+| | `InitiatePptCreation` | 初始化 PPT 创建（V1），下发前端组件 code 并计费 |
+| | `GetPptConfig` | 获取 PPT 前端组件配置（AppKey + Code） |
+| | `BindPptArtifact` | 将已有作品绑定到指定任务 |
+| **作品管理与导出** | `GetPptArtifact` | 查询单个 PPT 作品详情（SSE 协议） |
+| | `ListPptArtifacts` | 分页查询 PPT 作品列表 |
+| | `ExportPptArtifact` | 发起 PPT 导出任务 |
+| | `GetPptArtifactExportResult` | 轮询导出任务结果，获取文件下载链接 |
+| | `DeletePptArtifact` | 删除 PPT 作品（SSE 协议） |
 
-完整接口清单见 [PPT生成](../../raw/_short/api-aimiaobi-2023-08-01-dir-ppt-generation-18c4c777ec0a34e6.md)。
+## 关键参数说明
 
-## 典型调用流程
+### InitiatePptCreationV2 — ProcessType
 
-```text
-RunPptOutlineGeneration (SSE) ──► TaskId + Outline
-        │
-        ▼
-GetPptTemplateSelector ──► ListPptTemplates / ListEnterprisePptTemplates ──► PptTemplateId
-        │
-        ▼
-InitiatePptCreationV2(TaskId, ProcessType, ...) ──► AppKey / Signature / PptProcessId / PptArtifactId / ExportTaskId
-        │
-        ├─► 前端 SDK 编辑（AppKey + Signature）
-        ├─► BindPptArtifact(TaskId, ArtifactId) 关联作品
-        ├─► GetPptArtifact / ListPptArtifacts 查询
-        └─► ExportPptArtifact ──► ExportTaskId ──► GetPptArtifactExportResult 轮询下载链接
+`ProcessType` 决定返回内容和后续流程，是集成时最核心的参数：
+
+| 值 | 行为 | 返回关键字段 |
+|----|------|-------------|
+| `0` | 仅生成签名，用于初始化前端 SDK 完成整个制作流程 | `AppKey`, `Signature` |
+| `1` | 生成签名 + 处理流程 ID，适用于自行开发模板选择页面后初始化 SDK | `AppKey`, `Signature`, `PptProcessId` |
+| `2` | 直接生成作品 ID，可跳过前端编辑流程 | `PptArtifactId`, `PptArtifactCover` |
+| `3` | 生成导出任务 ID，可轮询获取导出结果 | `ExportTaskId` |
+
+其他重要参数：
+- **`TaskId`**（必填）：来自 `RunPptOutlineGeneration` 返回的 `Header.TaskId`。
+- **`PptTemplateType`**：`1` = 系统模板（默认），`2` = 企业模板。
+- **`PptTemplateId`**：从 `ListPptTemplates` 或 `ListEnterprisePptTemplates` 获取。
+- **`Outline`**：Markdown 格式的 PPT 大纲文本，可由 `RunPptOutlineGeneration` 生成，也可自行传入。
+- **`IsMobile`**：布尔值，标识是否为移动端场景。
+
+### RunPptOutlineGeneration
+
+- **`WorkspaceId`**（必填）、**`Prompt`**（必填）：用户自然语言描述，如"帮我生成一个消防安全主题的PPT"。
+- 返回 SSE 事件流，`Header.Event` 取值：`task-started` / `task-finished` / `task-failed`。
+- `Payload.Output.Text` 为逐步输出的大纲文本。
+
+### ExportPptArtifact
+
+- **`PptArtifactId`**（必填）：作品 ID。
+- **`ExportFileType`**：导出格式，如 `ppt`。
+- **`Edit`**：导出文件是否可编辑。
+- **`Zip`**：导出图片时是否压缩为 zip。
+- 返回 `ExportTaskId`，需配合 `GetPptArtifactExportResult` 轮询获取 `ExportFileLink` 数组。
+
+### 通用参数
+
+几乎所有接口都接受以下可选参数：
+- **`WorkspaceId`**：百炼业务空间 ID（`llm-xxx` 格式）。部分接口如 `RunPptOutlineGeneration` 中为必填。
+- **`ExternalUserId`**：第三方系统的用户标识，用于多租户隔离。
+
+## 使用方式
+
+### 典型集成流程
+
+```
+1. RunPptOutlineGeneration(Prompt) → 获取 TaskId + Outline (SSE)
+2. GetPptTemplateSelector → 获取筛选维度
+3. ListPptTemplates(SceneId, StyleId, ...) → 选择模板 Id
+4. InitiatePptCreationV2(TaskId, ProcessType, PptTemplateId, Outline)
+   ├─ ProcessType=0/1 → 拿到 AppKey+Signature，初始化前端 SDK
+   ├─ ProcessType=2   → 拿到 PptArtifactId，直接管理作品
+   └─ ProcessType=3   → 拿到 ExportTaskId，轮询导出
+5. ExportPptArtifact(PptArtifactId) → ExportTaskId
+6. GetPptArtifactExportResult(ExportTaskId) → ExportFileLink[]
 ```
 
-### 1. 生成大纲
+### SSE 接口调用注意
 
-[RunPptOutlineGeneration](../../raw/_short/api-aimiaobi-2023-08-01-runpptoutlinegeneration-7bb578387e9124a4.md) 是唯一显式给出请求路径的接口：`POST /pop/ppt/runPptOutlineGeneration`。
+[GetPptArtifact](../../raw/_short/api-aimiaobi-2023-08-01-getpptartifact-0f24541bb6f0fb00.md)、`RunPptOutlineGeneration`、`DeletePptArtifact` 三个接口使用 HTTP-SSE 协议，OpenAPI Explorer 无法直接调试。需使用 Java 异步 SDK 或 Python SDK 调用，具体示例参考 PPT 生成最佳实践文档。
 
-- 必填：`WorkspaceId`、`Prompt`（如"帮我生成一个消防安全主题的PPT"）。
-- 返回结构为 `Header` + `Payload`：`Header.Event` 取值 `task-started` / `task-finished` / `task-failed`；`Header.TaskId` 用于后续创建接口；`Payload.Output.Text` 为流式输出的大纲文本（Markdown 层级格式）。
-- SSE 协议无法在 OpenAPI Explorer 直接调试，需使用异步 SDK。
+### 前端嵌入
 
-### 2. 选择模板
+全妙产品支持 iframe 嵌入方案，`ListEnterprisePptTemplates` 文档中提及了客户对接的 iframe 定制方案，适用于需要在自有页面中嵌入 PPT 编辑器的场景。
 
-- [GetPptTemplateSelector](../../raw/_short/api-aimiaobi-2023-08-01-getppttemplateselector-5b8157ba87d36c80.md) 返回四个筛选维度：`Colour`（颜色）、`SuitStyle`（风格）、`SuitScene`（场景）、`Career`（职业），每项含 `Id` 与名称。
-- [ListPptTemplates](../../raw/_short/api-aimiaobi-2023-08-01-listppttemplates-88c8fe161f29a68f.md) 支持按 `SceneId` / `StyleId` / `ColourId` / `CareerId` 过滤，使用 `NextToken` 翻页，`MaxResults` 固定为 10 不可修改。返回 `Data[].Id`（模板 ID）与 `CoverImg`（封面图）。
-- `ListEnterprisePptTemplates` 查询企业专属模板，其 `NextToken`、`MaxResults`、`Skip` 均标注"暂未生效"，实际不支持分页控制。
+## 限制和注意事项
 
-> **注意**：`ListPptTemplates` 返回的总数字段为 `Total`，而 `ListEnterprisePptTemplates` 为 `TotalCount`，两者命名不一致，解析时需区分。
+> **注意**：`InitiatePptCreation`（V1）明确标注涉及扣费，调用即计费。V2 版本（`InitiatePptCreationV2`）返回中包含 `Alert` 字段提示额度用尽情况——超额使用将走按量后付费。集成时务必关注额度消耗。
 
-### 3. 初始化创建（核心接口）
+> **注意**：`ListEnterprisePptTemplates` 的分页参数 `NextToken`、`MaxResults`、`Skip` 均标注"暂未生效"，而 `ListPptTemplates` 的 `MaxResults` 固定为 10 且暂不支持修改。两个模板列表接口的分页能力存在差异，不要假设它们行为一致。
 
-推荐使用 [InitiatePptCreationV2](../../raw/_short/api-aimiaobi-2023-08-01-initiatepptcreationv2-89f1190e9dc82ba3.md)，通过 `ProcessType` 控制返回内容，适配不同集成深度：
+> **注意**：`DeletePptArtifact` 的请求参数中 `PptArtifactId` 类型为 `string`，但 `GetPptArtifact` 和 `ExportPptArtifact` 中同名字段类型为 `integer`。调用时注意类型匹配，避免序列化错误。
 
-| ProcessType | 返回关键字段 | 适用场景 |
-| --- | --- | --- |
-| 0 | `AppKey` + `Signature` | 仅初始化前端 SDK，由 SDK 完成全流程 |
-| 1 | 上述 + `PptProcessId` | 自研模板选择页，再初始化 SDK |
-| 2 | `PptArtifactId` | 直接进入作品编辑 |
-| 3 | `ExportTaskId` | 跳过编辑，直接轮询导出结果 |
-
-其他关键参数：
-
-- `TaskId`（必填）：来自 `RunPptOutlineGeneration`。
-- `PptTemplateType`：`1` 系统模板（默认）/ `2` 企业模板；配合 `PptTemplateId` 指定具体模板。
-- `Outline`：可传入自定义大纲覆盖生成结果，格式为 Markdown 多级标题。
-- `IsMobile`：移动端场景标记。
-- `ExternalUserId`：第三方用户标识，贯穿多数接口，用于多租户隔离。
-
-返回中的 `Alert` 字段可能提示额度用尽（超额走按量后付费），建议在业务侧透出。
-
-> **注意**：旧版 [InitiatePptCreation](../../raw/_short/api-aimiaobi-2023-08-01-initiatepptcreation-5737c5ef27fa268d.md) 明确标注"涉及扣费"，返回 `AppKey` + `Code`（而非 V2 的 `Signature`）。新接入应优先使用 V2；若沿用旧版，需注意其计费语义与前端初始化字段差异。`GetPptConfig` 同样返回 `AppKey` + `Code`，用于单独获取组件配置。
-
-### 4. 作品管理
-
-- `BindPptArtifact`：将 `TaskId` 与 `ArtifactId` 绑定，二者均为必填。
-- [GetPptArtifact](../../raw/_short/api-aimiaobi-2023-08-01-getpptartifact-0f24541bb6f0fb00.md)：返回作品元信息（`Title`、`CreateTime`、`UpdateTime`、`FileKey`）及 `FileAttr`（`FileName`、`Width`、`Height`、`TmpUrl`）。`TmpUrl` 为临时访问链接，**1 小时过期**，不要持久化存储。
-- `ListPptArtifacts`：支持 `Query` 按作品名搜索，`NextToken` 翻页；请求参数 `MaxResults` 已废弃。
-- `DeletePptArtifact`：删除作品，返回被删除的 `PptArtifactId`。
-
-> **注意**：`PptArtifactId` 的类型在各接口中不统一——`ExportPptArtifact`、`GetPptArtifact` 中为 `integer`，`DeletePptArtifact` 请求中为 `string`（响应中又为 `integer`）。序列化时建议按字符串兼容处理。此外 `GetPptArtifact` 与 `DeletePptArtifact` 文档声明为 SSE 协议，但返回示例为标准 JSON，实际行为以 SDK 为准。
-
-### 5. 导出
-
-两步异步模式：
-
-1. [ExportPptArtifact](../../raw/_short/api-aimiaobi-2023-08-01-exportpptartifact-fdb00f37b4c36d44.md)：必填 `PptArtifactId`；可选 `ExportFileType`（如 `ppt`）、`Edit`（导出文件是否可编辑）、`Zip`（图片是否打包 zip）。返回 `ExportTaskId`。
-2. [GetPptArtifactExportResult](../../raw/_short/api-aimiaobi-2023-08-01-getpptartifactexportresu-16475c338abc9043.md)：传入 `ExportTaskId` 轮询，成功后 `Data.ExportFileLink` 为文件链接数组。
-
-若使用 `InitiatePptCreationV2` 的 `ProcessType=3`，可跳过第 1 步直接拿到 `ExportTaskId`。
-
-## 通用约定与限制
-
-- **请求方式**：全部为 `POST`；除 `RunPptOutlineGeneration` 外，文档未给出具体路径，请通过 OpenAPI Explorer 或 SDK 自动生成。
-- **公共参数**：`WorkspaceId`（百炼业务空间 ID，形如 `llm-xxxx`）在多数接口中可选，但 `RunPptOutlineGeneration` 中必填；`ExternalUserId` 用于透传第三方用户身份。
-- **响应结构**：普通接口统一包含 `RequestId`、`Success`、`Code`、`Message`、`HttpStatusCode`、`Data`；SSE 接口额外包含 `Header`/`Payload`。注意示例中 `Success=true` 与 `Code=DataNotExists`、`HttpStatusCode=400` 同时出现仅为字段占位示例，不代表真实组合。
-- **权限**：已透出 RAM Action 的接口包括 `aimiaobi:GetPptArtifact`（get）、`aimiaobi:ListPptArtifacts`（list）、`aimiaobi:DeletePptArtifact`（delete），其余多为 create 级别，资源类型均为"全部资源"，不支持资源级授权。`ListPptTemplates`、`ListEnterprisePptTemplates`、`GetPptTemplateSelector`、`InitiatePptCreationV2` 暂无授权信息透出。
-- **常见错误码**：`403 NoPermission` 通常由 `WorkspaceId` 赋值错误引起；更多错误码见 AiMiaoBi 错误中心。
-- **前端嵌入**：全妙支持 iframe 定制嵌入，`ListEnterprisePptTemplates` 文档中给出了对接方案入口，适合需要完整 UI 而非纯 API 集成的场景。
+- **权限**：多数接口需要 RAM 授权（Action 格式为 `aimiaobi:<接口名>`）。`WorkspaceId` 赋值错误会返回 `403 NoPermission`。模板查询类接口（`ListPptTemplates`、`ListEnterprisePptTemplates`、`GetPptTemplateSelector`）暂无授权信息透出。
+- **临时链接有效期**：`GetPptArtifact` 返回的 `FileAttr.TmpUrl` 有效期为 1 小时，过期后需重新获取。
+- **作品列表分页**：`ListPptArtifacts` 使用 `NextToken` 翻页，`MaxResults` 请求参数已废弃，每页默认返回 10 条。
 
 ## 来源文档
 
@@ -104,8 +104,8 @@ InitiatePptCreationV2(TaskId, ProcessType, ...) ──► AppKey / Signature / P
 - [ListEnterprisePptTemplates](../../raw/_short/api-aimiaobi-2023-08-01-listenterpriseppttemplat-0f6af38d590d2725.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listenterpriseppttemplates)
 - [InitiatePptCreationV2](../../raw/_short/api-aimiaobi-2023-08-01-initiatepptcreationv2-89f1190e9dc82ba3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-initiatepptcreationv2)
 - [ListPptTemplates](../../raw/_short/api-aimiaobi-2023-08-01-listppttemplates-88c8fe161f29a68f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listppttemplates)
-- [GetPptArtifactExportResult](../../raw/_short/api-aimiaobi-2023-08-01-getpptartifactexportresu-16475c338abc9043.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getpptartifactexportresult)
 - [GetPptTemplateSelector](../../raw/_short/api-aimiaobi-2023-08-01-getppttemplateselector-5b8157ba87d36c80.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getppttemplateselector)
+- [GetPptArtifactExportResult](../../raw/_short/api-aimiaobi-2023-08-01-getpptartifactexportresu-16475c338abc9043.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getpptartifactexportresult)
 - [ExportPptArtifact](../../raw/_short/api-aimiaobi-2023-08-01-exportpptartifact-fdb00f37b4c36d44.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-exportpptartifact)
 - [GetPptArtifact](../../raw/_short/api-aimiaobi-2023-08-01-getpptartifact-0f24541bb6f0fb00.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getpptartifact)
 - [ListPptArtifacts](../../raw/_short/api-aimiaobi-2023-08-01-listpptartifacts-f05d5c55d265b07f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listpptartifacts)

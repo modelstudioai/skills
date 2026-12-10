@@ -16,11 +16,11 @@ source_url: https://help.aliyun.com/zh/model-studio/file-search
     
 2.  已创建知识库并获取知识库 ID。可通过以下方式创建知识库：
     
-    -   **控制台创建**：在[百炼控制台](https://bailian.console.aliyun.com/rag/knowledge)的知识库页面创建知识库。详细步骤请参考[创建和使用知识库](../../../../application-user-guide/knowledge-base/rag-knowledge-base.md)。
+    -   **控制台创建**：在[百炼控制台](https://bailian.console.aliyun.com/rag/knowledge)的知识库页面创建知识库。详细步骤请参考[创建和使用知识库](../../../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)。
         
-    -   **API 创建**：通过阿里云百炼 SDK 调用 API 创建知识库。详细步骤请参考[知识库API指南](../../../../application-user-guide/knowledge-base/rag-knowledge-base-api-guide.md)。
+    -   **API 创建**：通过阿里云百炼 SDK 调用 API 创建知识库。详细步骤请参考[知识库API指南](../../../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md)。
         
-        > 通过 API 创建知识库前，需先获取业务空间 ID（workspace\_id），获取方法请参考[获取APP ID和Workspace ID](../../../../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。仅支持两类知识库：文档搜索和数据查询；适用于基础文档问答，不支持图文并茂回复。
+        > 通过 API 创建知识库前，需先获取业务空间 ID（workspace\_id），获取方法请参考[获取APP ID和Workspace ID](../../../../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。仅支持两类知识库：文档搜索和数据查询；适用于基础文档问答，不支持图文并茂回复。
         
     
     知识库 ID 可在[百炼控制台](https://bailian.console.aliyun.com/rag/knowledge)的知识库详情页中查看。
@@ -34,7 +34,7 @@ source_url: https://help.aliyun.com/zh/model-studio/file-search
 
 知识检索功能通过 Responses API 调用。在 `tools` 参数中添加 `file_search` 工具，并通过 `vector_store_ids` 参数指定要检索的知识库 ID。
 
-> 使用前需先[创建和使用知识库](../../../../application-user-guide/knowledge-base/rag-knowledge-base.md)并获取知识库 ID。当前 `vector_store_ids` 仅支持传入一个知识库 ID。
+> 使用前需先[创建和使用知识库](../../../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)并获取知识库 ID。当前 `vector_store_ids` 仅支持传入一个知识库 ID。
 
 <a id="code-block"></a>
 

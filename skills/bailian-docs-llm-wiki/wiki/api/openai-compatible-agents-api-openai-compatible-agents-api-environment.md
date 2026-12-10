@@ -1,139 +1,129 @@
 # openai compatible agents api openai compatible agents api environment
 
-Environments 是百炼 OpenAI 兼容 Agents API 中的托管运行环境资源，用于为 Session 提供容器、依赖包、网络策略、初始文件和 Skill。本文汇总环境的创建/查询/分页接口、源文件与环境文件的两步写入流程，以及可复用的环境模板管理，面向需要直接调用 HTTP 或 OpenAI SDK 的开发者。所有接口均需携带 `Authorization: Bearer $DASHSCOPE_API_KEY` 和 `OpenAI-Beta: agents=v1` 请求头。
+Environment 是百炼 OpenAI 兼容 Agents API 中的托管运行环境资源，用于为 Session 提供容器、依赖包、环境变量、网络策略、初始文件和 Skill。本文汇总 Environment 本体、源文件/环境文件（Files）以及可复用的环境模板（Environment templates）三组接口的路径、参数与约束，便于开发者按「上传文件 → 创建环境 → 等待 ready → 创建 Session」的顺序集成。所有接口均使用 `Authorization: Bearer $DASHSCOPE_API_KEY` 和 `OpenAI-Beta: agents=v1` 请求头，Base URL 由 `$BASE_URL` 指定。
 
-## 功能总览
+## 资源模型与接口总览
 
-[Environments](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-environment.md) 下包含三组能力：
+三类资源的对象类型分别为 `agent.environment`、`file` / `agent.environment.file`、`agent.environment.template`，ID 前缀在示例中依次为 `ccarenv_`、`file_`、`envtmpl_`。入口索引见 [Environments](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-environment.md) 与 [Files](../../raw/_short/openai-compatible-agents-api-file-118d31ecb47de41d.md)。
 
-| 分组 | 说明 |
-| --- | --- |
-| Environment | 创建、获取、列出托管运行环境 |
-| Files | 上传/管理源文件（`/agents/file`），并将源文件写入环境（`/agents/environments/{id}/files`） |
-| Environment templates | 创建、获取、列出、更新、删除可复用配置模板 |
+| 资源 | 操作 | 方法与路径 | 成功码 |
+| --- | --- | --- | --- |
+| Environment | 创建 | `POST /agents/environments` | 201 |
+| Environment | 获取 | `GET /agents/environments/{environment_id}` | 200 |
+| Environment | 列出 | `GET /agents/environments` | 200 |
+| 源文件 | 上传 | `POST /agents/file`（multipart） | 200 |
+| 源文件 | 列出 / 获取 / 删除 | `GET /agents/file`、`GET /agents/file/{file_id}`、`DELETE /agents/file/{file_id}` | 200 |
+| 环境文件 | 写入 | `POST /agents/environments/{environment_id}/files` | 201 |
+| 环境文件 | 列出 | `GET /agents/environments/{environment_id}/files` | 200 |
+| 环境模板 | 创建 / 更新 | `POST /agents/environments/templates`、`POST /agents/environments/templates/{template_id}` | 201 / 200 |
+| 环境模板 | 获取 / 列出 / 删除 | `GET .../templates/{template_id}`、`GET .../templates`、`DELETE .../templates/{template_id}` | 200 |
 
-### 接口一览
+注意：源文件相关路径是单数 `/agents/file`，而环境与环境文件路径是复数 `/agents/environments`。模板更新使用 `POST` 而非 `PATCH`/`PUT`。
 
-| 方法与路径 | 用途 | 成功状态码 |
-| --- | --- | --- |
-| `POST /agents/environments` | 创建环境（异步准备） | 201 |
-| `GET /agents/environments/{environment_id}` | 查询状态与已安装资产元数据 | 200 |
-| `GET /agents/environments` | 分页列出环境 | 200 |
-| `POST /agents/file` | multipart 上传源文件 | 200 |
-| `GET /agents/file` / `GET /agents/file/{file_id}` | 列出 / 获取源文件元数据 | 200 |
-| `DELETE /agents/file/{file_id}` | 删除源文件 | 200 |
-| `POST /agents/environments/{environment_id}/files` | 将源文件写入环境路径 | 201 |
-| `GET /agents/environments/{environment_id}/files` | 列出环境内实时文件 | 200 |
-| `POST /agents/environments/templates` | 创建模板（请求体可为空） | 201 |
-| `GET /agents/environments/templates[/{template_id}]` | 列出 / 获取模板 | 200 |
-| `POST /agents/environments/templates/{template_id}` | 更新模板（省略字段保持原值） | 200 |
-| `DELETE /agents/environments/templates/{template_id}` | 删除模板 | 200 |
+## Environment 生命周期与状态
+
+[创建 Environment](../../raw/_short/openai-compatible-agents-api-environment-create-aa976bec02220caa.md) 返回 `201` 仅表示环境已登记并开始**异步准备**，此时 `status` 通常为 `pending`。必须通过 [获取 Environment](../../raw/_short/openai-compatible-agents-api-environment-get-7d76f388391ee29d.md) 轮询到 `ready` 后再创建引用该环境的 Session，否则可能失败。
+
+状态取值：`pending`、`ready`、`connected`、`disconnected`、`suspended`、`expired`、`failed`。
+
+- `ready`：准备完成，可创建 Session。
+- `connected`：实例已连接，但**不保证后续每条命令都成功**。
+
+响应中的 `files`、`skills` 只返回安全元数据（路径、字节数、`skill_id`、冻结后的 `version` 等），不返回文件内容或 Skill 包内容；`plugins` 当前恒为 `[]`。
 
 ## 关键参数
 
-### 创建 Environment
+### environment 配置（创建环境）
 
-详见 [创建 Environment](../../raw/_short/openai-compatible-agents-api-environment-create-aa976bec02220caa.md)。请求体只有一个必填对象 `environment`：
+请求体顶层为必填的 `environment` 对象，其 `type` 固定为 `openai_hosted`。
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `type` | string，必填 | 固定 `openai_hosted` |
-| `environment_template_id` | string | 引用当前工作空间的模板 |
-| `env` | object | 变量名匹配 `[A-Za-z_][A-Za-z0-9_]*`，不能为 `PATH` 或以保留前缀开头；值不含 NUL |
-| `packages` | object | 按 `npm` / `python` / `system` 分组的预装包 |
-| `network.access` | string | `enabled` / `disabled` / `restricted` |
-| `network.allowed_domains` | array\<string\> | `restricted` 时必须非空；只接受主机名，不含协议、端口、通配符 |
-| `files[]` | array | `type=file_id` + `path`（`/workspace/` 内绝对路径）+ `file_id` |
-| `setup_commands[]` | array | `command` 必填，`cwd` 默认 `/workspace`，按顺序执行 |
-| `skills[]` | array | `type=skill_reference` + `skill_id`，`version` 省略时解析 `latest` 并冻结；最多 32 项 |
-| `capability_directories` | array\<string\> | 必须位于 `/workspace/` 内 |
-| `vault_ids` | array\<string\> / null | 挂载 Vault，最多 10 个 |
-| `desktop.enabled` | boolean | 当前仅接受 `false` |
+| 字段 | 说明与约束 |
+| --- | --- |
+| `environment_template_id` | 可选，模板须属于当前工作空间 |
+| `env` | 变量名匹配 `[A-Za-z_][A-Za-z0-9_]*`，不能为 `PATH`，不能以保留前缀开头；值不含 NUL |
+| `packages` | 按 `npm`、`python`、`system` 分组的预装包 |
+| `network.access` | `enabled` / `disabled` / `restricted` |
+| `network.allowed_domains` | `access=restricted` 时必须非空；只接受主机名，不含协议、端口、通配符 |
+| `files[]` | `type=file_id` + `path`（`/workspace/` 内绝对路径）+ `file_id`（来自 `POST /agents/file`） |
+| `setup_commands[]` | 顺序执行，`command` 必填，`cwd` 默认 `/workspace` |
+| `skills[]` | `type=skill_reference` + `skill_id`，最多 32 项；省略 `version` 时解析 `latest` 并冻结具体版本 |
+| `capability_directories` | 必须位于 `/workspace/` 内 |
+| `vault_ids` | 最多 10 个，可为 `null` |
+| `desktop.enabled` | 当前只接受 `false`，`true` 返回 `400` |
 
-支持可选 `Idempotency-Key` Header：同键同正文返回已有资源，同键不同正文返回 `409`。
+`skill_id` 需先通过 Managed Agents 的 Skill API（创建/列出 Skill）获取。创建支持可选 `Idempotency-Key` 头：同工作空间内相同键 + 相同正文返回已有资源，键相同但正文不同返回 `409`。挂载 `unrestricted` Credential 时，`network.access` 必须为 `restricted` 且 `allowed_domains` 非空合法。
 
-### 环境状态机
+### 分页参数（两套信封，不要混用）
 
-`status` 取值：`pending`、`ready`、`connected`、`disconnected`、`suspended`、`expired`、`failed`。
-
-- `ready`：准备完成，可以创建引用该环境的 Session。
-- `connected`：实例已连接，但不保证后续每条命令都成功。
-
-> **注意**：创建返回 `201` 只代表环境已登记并开始异步准备，此时 `status` 通常为 `pending`，直接创建 Session 可能失败。使用前务必通过 [获取 Environment](../../raw/_short/openai-compatible-agents-api-environment-get-7d76f388391ee29d.md) 轮询确认 `ready`。
-
-### 列表与分页差异
-
-| 集合 | 游标参数 | 响应信封 | 备注 |
+| 接口族 | 请求游标 | 响应信封 | 游标字段 |
 | --- | --- | --- | --- |
-| 环境 / 源文件 / 模板 | `after`（传上页 `last_id`）、`limit`（默认 20，1–100）、`order`（默认 `desc`） | `object=list`，含 `first_id`、`last_id`、`has_more` | 环境的 `before` 当前返回 `400` |
-| 环境文件 | `page`（传上页 `next`）、`path`、`limit` | `object=page`，含 `next`、`has_more` | 见 [列出 Environment file](../../raw/_short/openai-compatible-agents-api-environment-file-li-8694c6ba4bb83383.md) |
+| Environment / 源文件 / 模板列表 | `after`（传上页 `last_id`） | `object=list` | `first_id`、`last_id`、`has_more` |
+| 环境文件列表 | `page`（传上页 `next`） | `object=page` | `next`、`has_more` |
 
-> **注意**：列出环境接口的 `type` 参数虽然接受 `openai_hosted` 和 `bailian_hosted`，但当前只校验取值、**不按类型过滤**，不要依赖它区分托管环境。另外环境文件列表文档中把 `environment_id` 描述为 `env_<ULID>` 格式，而其余接口示例统一使用 `ccarenv_xxx`，请以创建回执返回的实际 ID 为准。
+`limit` 默认 20（Environment 列表明确范围 1–100，其余建议 1–100），`order` 为 `asc`/`desc`，默认 `desc`。Environment 列表的 `before` 当前返回 `400`。
+
+> **注意**：[列出 Environment](../../raw/_short/openai-compatible-agents-api-environment-list-2ccb9f3fc3b5aa73.md) 的 `type` 参数虽接受 `openai_hosted` 与 `bailian_hosted`，但当前只校验取值、**不按类型过滤**，不要依赖它区分托管环境。另外 [列出 Environment file](../../raw/_short/openai-compatible-agents-api-environment-file-li-8694c6ba4bb83383.md) 将 `environment_id` 描述为 `env_<ULID>` 格式，而创建/获取/写入接口的示例均为 `ccarenv_xxx`；请以创建回执返回的实际 ID 为准，不要自行拼接前缀。
 
 ## 使用方式
 
-### 1. 创建环境并等待就绪
+### 1. 上传源文件并写入环境
+
+上传与写入是两步操作。[上传 File](../../raw/_short/openai-compatible-agents-api-file-upload-16885d907f7f6977.md) 使用 `multipart/form-data`，只需 `file` 部分，不需要 `purpose`。
 
 ```bash
-curl -sS -X POST "$BASE_URL/agents/environments" \
+curl -sS -X POST "$BASE_URL/agents/file" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "OpenAI-Beta: agents=v1" \
+  -F "file=@input.txt;type=text/plain"
+```
+
+源文件 `status` 为 `uploaded`（审核中）、`processed`（可用）、`error`（处理失败或未过审）。只有 `processed` 才可靠可写；否则写入环境可能失败（`409 file_not_available`）或等待。随后调用 [写入 Environment file](../../raw/_short/openai-compatible-agents-api-environment-file-cr-f8552f442d3bb910.md)：
+
+```bash
+curl -sS -X POST "$BASE_URL/agents/environments/ccarenv_xxx/files" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
   -H "OpenAI-Beta: agents=v1" \
   -H "Content-Type: application/json" \
-  -d '{"environment": {"type": "openai_hosted", "packages": {"python": ["pandas"]}}}'
+  -d '{"type":"file_id","file_id":"file_xxx","path":"/workspace/input/input.txt"}'
 ```
 
+请求体不接受额外字段，`path` 必须是 `/workspace/` 内的规范绝对文件路径且不含目录穿越。写入成功仅代表落盘，不代表模型已读取；响应也不产生新的源文件 ID，不是 Artifact 发布回执。
+
+> **注意**：OpenAI SDK 的 `client.files.create()` 默认请求 `/files`，仅替换 Base URL 无法用于本接口，必须显式请求 `/agents/file`（否则会收到 `No such File` 或 batch 用途限制类错误）。
+
+### 2. 创建环境并确认就绪
+
 ```python
+import os
 from openai import OpenAI
+
 client = OpenAI(api_key=os.environ["DASHSCOPE_API_KEY"], base_url=os.environ["BASE_URL"])
 
 env = client.beta.agents.environments.create(
     environment={"type": "openai_hosted", "packages": {"python": ["pandas"]}},
 )
-while client.beta.agents.environments.retrieve(env.id).status != "ready":
-    time.sleep(2)
+print(env.id, env.status)          # pending
+env = client.beta.agents.environments.retrieve(env.id)   # 轮询至 ready
 ```
 
-### 2. 上传源文件 → 写入环境（两步）
+### 3. 复用环境模板
 
-[上传 File](../../raw/_short/openai-compatible-agents-api-file-upload-16885d907f7f6977.md) 使用 `multipart/form-data`，只需 `file` 部分，不需要 `purpose`：
+[创建 Environment template](../../raw/_short/openai-compatible-agents-api-environment-templat-39bedd76059fb3da.md) 的请求体可以为空（使用默认配置），字段集合与创建环境基本一致（`name`、`packages`、`env`、`setup_commands`、`network`、`desktop`、`capability_directories`、`skills`、`plugins`、`files`），但不含 `type`、`vault_ids`。创建环境时通过 `environment_template_id` 引用。
 
-```bash
-curl -sS -X POST "$BASE_URL/agents/file" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" -H "OpenAI-Beta: agents=v1" \
-  -F "file=@input.txt;type=text/plain"
-```
+[更新 Environment template](../../raw/_short/openai-compatible-agents-api-environment-templat-ff846778733aebd9.md) 采用「省略即保留」语义：只传 `name` 时其他配置不变；显式传 `null` 会重置字段（`name` 清空、`network` 恢复默认、`desktop` 恢复 `enabled=false`、数组字段清空）。
 
-拿到 `file_id` 后再写入环境（[写入 Environment file](../../raw/_short/openai-compatible-agents-api-environment-file-cr-f8552f442d3bb910.md)）：
+> **注意**：模板的 `network` 默认值为 `enabled`（见创建模板文档），而各模板响应示例展示的是 `access=disabled`——示例反映的是显式传入的配置，不是默认值。此外，模板的获取/列出/更新响应**均不返回 `env` 和 `setup_commands`**，无法通过读接口回读这两项配置，请在客户端自行留存。
 
-```bash
-curl -sS -X POST "$BASE_URL/agents/environments/ccarenv_xxx/files" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" -H "OpenAI-Beta: agents=v1" \
-  -H "Content-Type: application/json" \
-  -d '{"type":"file_id","file_id":"file_xxx","path":"/workspace/input/input.txt"}'
-```
+## 限制与注意事项
 
-源文件 `status`：`uploaded`（审核中）、`processed`（可用）、`error`（处理失败或未过审）。只有 `processed` 才能可靠写入；否则可能返回 `409 file_not_available`。
-
-> **注意**：OpenAI SDK 的 `client.files.create()` 默认请求 `/files`，替换 Base URL 后**不能直接使用**，必须按上例请求 `/agents/file`，否则可能收到 `No such File` 或 batch 用途限制错误。
-
-### 3. 使用环境模板复用配置
-
-[创建 Environment template](../../raw/_short/openai-compatible-agents-api-environment-templat-39bedd76059fb3da.md) 的请求体字段与创建环境基本一致（`name`、`packages`、`env`、`setup_commands`、`network`、`desktop`、`capability_directories`、`skills`、`plugins`、`files`），请求体可为空以创建默认模板；随后在创建环境时传 `environment_template_id`。
-
-更新模板使用 `POST /agents/environments/templates/{template_id}`：省略字段保持原值；显式 `null` 会重置字段（`name` 清空、`network` 恢复默认、`desktop` 恢复 `enabled=false`、数组清空）。
-
-> **注意**：模板的创建/获取/更新响应**不返回 `env` 和 `setup_commands`**，无法通过读取模板核对这两项配置，请在客户端自行记录。此外模板默认 `network.access=enabled`，而获取/列表示例中展示的是 `disabled`，实际取值取决于创建时的配置。
-
-## 限制和注意事项
-
-- **桌面与插件**：`desktop.enabled=true` 和非空 `plugins` 一律返回 `400`；托管环境的 `plugins` 始终返回 `[]`，历史记录中出现插件字段不代表可以创建。
-- **网络与凭据**：挂载 `unrestricted` Credential 时，`network.access` 必须为 `restricted` 且 `allowed_domains` 非空合法；`network` 不接受 `blocked_domains`。
-- **路径约束**：初始文件、环境文件、`capability_directories` 必须位于 `/workspace/` 内，且为规范绝对路径，不允许目录穿越。
-- **Skill 来源**：`skill_id` 需先通过 Skill API（创建 Skill / 列出 Skill）获取，最多 32 项。
-- **删除的连带影响**：删除源文件不会删除已写入环境的副本或已发布 Artifact，但若模板引用了该文件，从该模板创建环境会失败并返回 `404 File not found`（见 [删除 Source file](../../raw/_short/openai-compatible-agents-api-file-delete-3188884ce9554c75.md)）。模板删除后再次获取或删除返回 `404`。
-- **无内容下载**：源文件与环境文件接口只返回元数据（`bytes` / `size_bytes`、路径等），不提供文件正文下载；写入成功仅代表落盘，不代表模型已读取。
-- **工作空间隔离**：模板、源文件、环境均限定当前工作空间；列表接口缺少工作空间上下文时返回 `401 workspace_required` / `user_required`。
-- **错误排查**：错误正文形如 `{"error":{"type","code","message","param"}}`，网关错误结构可能不同。常见服务端错误包括 `503 environment_unavailable` / `template_storage_unavailable`、`504 environment_file_timeout`，可重试；持续失败时提交工单并附 HTTP 状态、`x-request-id` 与脱敏请求正文。
+- **路径边界**：初始文件、写入文件、`capability_directories`、文件列表的 `path` 均限定在 `/workspace/` 内；文件列表的 `path` 还必须是已存在的绝对目录。
+- **当前被拒绝的能力**：`desktop.enabled=true`、非空 `plugins`、`network.blocked_domains` 一律返回 `400`。历史响应中出现的 `plugins` 字段不代表可以创建。
+- **无内容下载**：源文件仅提供元数据接口（`bytes`、Unix 秒 `created_at`、`filename`、`status`），不提供正文下载；环境文件列表同样不返回正文。
+- **删除的连带影响**：删除源文件不会删除已写入环境的副本或已发布 Artifact，但再次删除返回 `404`，且引用该源文件的模板在创建环境时会失败并返回 `404 File not found`（见 [删除 Source file](../../raw/_short/openai-compatible-agents-api-file-delete-3188884ce9554c75.md)）。删除模板后再次获取或删除返回 `404`。
+- **工作空间隔离**：环境、源文件、模板都必须属于当前工作空间；跨空间或使用非工作空间 Key 会得到 `404` 或 `401 workspace_required` / `user_required`。
+- **上传限制**：文件大小受网关与内容审核限制，超限返回 `413`，空文件返回 `400 param=file`。
+- **可重试错误**：`503 environment_unavailable` / `template_storage_unavailable`、`504 environment_file_timeout`、`500 server_error` 建议稍后重试；持续失败时提交工单。
+- **排障信息**：错误正文形如 `{"error":{"type","code","message","param"}}`，网关错误结构可能不同。请始终保留 HTTP 状态码、响应头 `x-request-id`、相关资源 ID 以及脱敏后的请求正文。
 
 ## 来源文档
 
@@ -141,18 +131,18 @@ curl -sS -X POST "$BASE_URL/agents/environments/ccarenv_xxx/files" \
 - [创建 Environment](../../raw/_short/openai-compatible-agents-api-environment-create-aa976bec02220caa.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-environment-create)
 - [获取 Environment](../../raw/_short/openai-compatible-agents-api-environment-get-7d76f388391ee29d.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-environment-get)
 - [列出 Environment](../../raw/_short/openai-compatible-agents-api-environment-list-2ccb9f3fc3b5aa73.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-environment-list)
-- [Files](../../raw/_short/openai-compatible-agents-api-file-118d31ecb47de41d.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-file)
 - [写入 Environment file](../../raw/_short/openai-compatible-agents-api-environment-file-cr-f8552f442d3bb910.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-environment-file-create)
+- [Files](../../raw/_short/openai-compatible-agents-api-file-118d31ecb47de41d.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-file)
 - [列出 Environment file](../../raw/_short/openai-compatible-agents-api-environment-file-li-8694c6ba4bb83383.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-environment-file-list)
 - [上传 File](../../raw/_short/openai-compatible-agents-api-file-upload-16885d907f7f6977.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-file-upload)
 - [列出 Source file](../../raw/_short/openai-compatible-agents-api-file-list-45adbe83c4f7a3a3.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-file-list)
+- [获取 Source file](../../raw/_short/openai-compatible-agents-api-file-get-572640a7021f1ca8.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-file-get)
+- [删除 Source file](../../raw/_short/openai-compatible-agents-api-file-delete-3188884ce9554c75.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-file-delete)
 - [Environment templates](../../raw/_short/openai-compatible-agents-api-environment-templat-e9481447eb2967a1.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-environment-template)
 - [获取 Environment template](../../raw/_short/openai-compatible-agents-api-environment-templat-0956f7383f1407d1.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-environment-template-get)
 - [列出 Environment template](../../raw/_short/openai-compatible-agents-api-environment-templat-57ac33ca0eb5db9a.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-environment-template-list)
 - [更新 Environment template](../../raw/_short/openai-compatible-agents-api-environment-templat-ff846778733aebd9.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-environment-template-update)
 - [删除 Environment template](../../raw/_short/openai-compatible-agents-api-environment-templat-da103561e1267a78.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-environment-template-delete)
-- [获取 Source file](../../raw/_short/openai-compatible-agents-api-file-get-572640a7021f1ca8.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-file-get)
-- [删除 Source file](../../raw/_short/openai-compatible-agents-api-file-delete-3188884ce9554c75.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-file-delete)
 - [创建 Environment template](../../raw/_short/openai-compatible-agents-api-environment-templat-39bedd76059fb3da.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-environment-template-create)
 
 
