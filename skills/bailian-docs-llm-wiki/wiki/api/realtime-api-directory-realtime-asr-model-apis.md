@@ -1,38 +1,49 @@
 # realtime api directory realtime asr model apis
 
-百炼平台的实时语音识别（Realtime ASR）API 目录汇总了支持流式音频输入的语音识别模型接口。开发者可通过该目录了解各模型的接入方式、适用场景及关键差异，选择适合业务需求的实时转写方案。
+本页面是百炼实时 API 目录中「实时语音识别（Realtime ASR）」分类的索引页，用于汇总该分类下可调用的模型 API 文档入口。原始文档本身只包含目录链接，不含参数表、请求示例或计费说明，具体接口规格需进入对应子文档查阅。参见 [实时语音识别](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis.md)。
 
-## 支持的模型与功能
+## 分类定位
 
-根据 [实时语音识别](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis.md) 文档，当前平台提供以下三类实时 ASR 接口：
+- 所属层级：模型 API 参考 → 实时 API 目录（realtime-api-directory）→ 实时语音识别（realtime-asr-model-apis）。
+- 作用：把实时语音识别相关的模型接口按调用形态拆分为多个子文档，便于按场景选择入口。
+- 内容形态：纯目录页（三个链接），无正文说明。来源：[实时语音识别](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis.md)。
 
-| 模型/接口 | 说明 |
-|---|---|
-| **Qwen-Audio-ASR-Streaming** | 基于 Qwen Audio 的流式语音识别，适用于持续音频流的实时转写场景 |
-| **Qwen-Audio-ASR-Message** | 基于消息模式的语音识别，适用于按片段提交音频并获取识别结果的场景 |
-| **其他模型** | 平台支持的其他实时 ASR 模型，具体能力参见对应子页面 |
+## 目录下的文档入口
 
-### Streaming 与 Message 模式的区别
+| 入口名称 | 原文相对路径 | 说明 |
+| --- | --- | --- |
+| Qwen-Audio-ASR-Streaming | `realtime-asr-model-apis/qwen-audio-asr-streaming-api.md` | 名称含 Streaming，对应流式识别形态的接口文档 |
+| Qwen-Audio-ASR-Message | `realtime-asr-model-apis/qwen-asr-message-api.md` | 名称含 Message，对应基于消息交互的接口文档 |
+| 其他模型 | `realtime-asr-model-apis/realtime-asr-other-models.md` | 上述两类之外的实时 ASR 模型入口汇总 |
 
-- **Streaming 模式**：客户端通过 WebSocket 等长连接持续推送音频帧，服务端实时返回中间结果和最终结果，延迟低，适合直播字幕、实时会议转写等场景。
-- **Message 模式**：客户端以请求-响应方式提交音频片段，适合短语音指令、分段录音转写等场景。
+> **注意**：上表「说明」一列仅依据入口命名推断，原始目录页未给出任何功能描述。各入口的实际协议（WebSocket / HTTP、是否双向流式）、支持的模型 ID、音频格式与采样率要求，必须以子文档正文为准，不要以入口名称作为接口契约的依据。
 
 ## 使用方式
 
-1. **选择模型**：根据业务对延迟、吞吐和交互模式的需求，从上述三类接口中选择合适的模型。详细参数和调用示例请参考 [实时语音识别](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis.md) 中各子页面的链接。
-2. **获取 API Key**：在百炼控制台创建应用并获取 API Key。
-3. **建立连接 / 发送请求**：
-   - Streaming 模式通常使用 WebSocket 协议，按协议规范发送音频数据帧。
-   - Message 模式通常使用 HTTP 或 WebSocket 的请求-响应交互。
-4. **处理返回结果**：解析服务端返回的识别文本，注意区分中间结果（partial）与最终结果（final）。
+由于目录页不承载接口细节，建议按以下顺序接入：
 
-## 限制和注意事项
+1. **确定入口**：根据业务是持续推流还是按消息提交，在 Streaming 与 Message 两个入口中选择一个；若两者都不匹配，再查「其他模型」。入口清单见 [实时语音识别](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis.md)。
+2. **在子文档中确认以下要素**（原文未提供，需逐项核对）：
+   - 模型 ID 与版本（是否有 `-latest` / 快照版本）；
+   - 接入地址与协议、鉴权方式（API Key 传递位置）；
+   - 音频输入要求：编码格式、采样率、声道数、分片大小与发送节奏；
+   - 会话/连接生命周期：建立、心跳、结束与超时行为；
+   - 返回结构：中间结果（partial）与最终结果（final）的区分字段、时间戳与标点能力；
+   - 错误码与重试策略。
+3. **联调验证**：先用短音频跑通一次完整会话，再压测长连接与并发场景。
 
-- 各模型支持的音频格式、采样率、单次最大时长等约束不同，请以各子页面文档为准。
-- 实时 ASR 接口通常有并发连接数限制，超出配额时需申请扩容。
-- 流式模式下需注意心跳保活和断线重连机制，避免长时间无数据导致连接超时断开。
+## 关键参数
 
-> **注意**：本目录页为索引性质，具体的参数定义、计费方式和错误码等信息需进入各模型子页面查阅。如子页面与本概述存在差异，以 [实时语音识别](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis.md) 所链接的最新子页面内容为准。
+原始目录页未列出任何参数。实时 ASR 场景中通常需要在子文档里重点确认的参数维度包括：模型标识、音频格式与采样率、语言/语种提示、是否返回中间结果、是否启用标点与逆文本规整（ITN）、静音断句（VAD）阈值、单次会话最长时长。上述均为待核对项，不代表原文已声明支持。
+
+## 限制与注意事项
+
+- 目录页信息量极低，不能作为参数或能力清单引用；所有结论需回溯到子文档。
+- 入口名称（如 `Qwen-Audio-ASR-Streaming`）是文档标题，未必等于 API 请求中填写的 `model` 值，注意区分。
+- 「其他模型」是兜底入口，可能包含命名规则不同的模型，其参数与前述两类不一定兼容，切换入口时需重新核对请求结构。
+- 文档目录可能随模型上下线调整，接入前建议确认子文档链接仍然有效。
+
+> **注意**：本页仅基于一篇目录型原始文档整理，不存在多文档交叉校验，因此无法判断子文档之间是否存在参数冲突或版本过时问题。若子文档中出现与本目录不一致的模型命名或入口数量，以子文档与线上实际可用模型为准。
 
 ## 来源文档
 

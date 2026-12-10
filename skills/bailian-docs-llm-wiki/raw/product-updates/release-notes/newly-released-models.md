@@ -18,6 +18,16 @@ source_url: https://help.aliyun.com/zh/model-studio/newly-released-models
 
 ## 2026 年
 
+<a id="region-0-2026-12-10-ling-3-2-air"></a>
+
+### 2026-12-10
+
+#### antdigital/ling-3.2-air
+
+文本生成、视觉理解、深度思考
+
+Ling-3.2-air 是蚂蚁数科直供的原生多模态模型，延续 Ling-3.0-flash-VL 的架构，支持文本和图片输入，拥有 124B 总参数，每个 Token 激活 5.5B 参数，上下文窗口上限为 1M。相比上一代，模型在代码仓库问题修复、多步骤工作流执行、视觉理解和专业文档推理等任务上的表现均有提升。默认开启思考模式。
+
 <a id="understanding-cn-beijing-2026-12-08"></a>
 
 ### 2026-12-08

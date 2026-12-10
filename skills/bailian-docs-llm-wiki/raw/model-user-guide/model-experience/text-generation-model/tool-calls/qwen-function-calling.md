@@ -166,8 +166,9 @@ Function Calling 通过应用程序与大模型之间的多步骤交互实现：
 -   蚂蚁数科部署
     
     -   antdigital/Ling-3.1-flash
+    -   antdigital/ling-3.2-air
 
-> antdigital/Ling-3.1-flash 不支持 `parallel_tool_calls` 参数。
+> antdigital/Ling-3.1-flash 与 antdigital/ling-3.2-air 不支持 `parallel_tool_calls` 参数。
 
 <a id="xing"></a>
 

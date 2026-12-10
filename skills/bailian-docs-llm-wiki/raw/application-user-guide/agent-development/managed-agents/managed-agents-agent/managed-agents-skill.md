@@ -8,6 +8,10 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-skill
 
 技能以 zip 包形式上传，zip 根目录须包含 `SKILL.md`。
 
+> **说明**
+>
+> 本页的 Skill 挂载到 Managed Agent 上，由 Agent 在会话中调用。若要在 Claude Code、Qwen Code 等 AI 工具中通过 Skill 操作 Managed Agents 本身，见 [AI Native 接入](../managed-agents-start-using/managed-agents-ai-native.md)。
+
 <a id="skill-md-编写规范"></a>
 
 <a id="skillmd-spec"></a>

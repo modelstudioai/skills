@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/dashscopecloudindex-and-dash
 
 -   [获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)并[配置API Key到系统环境变量中](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。
     
--   [获取业务空间 ID](../../flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)并以相同方式配置到系统环境变量中，变量名请使用`DASHSCOPE_WORKSPACE_ID`。
+-   [获取业务空间 ID](../../application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)并以相同方式配置到系统环境变量中，变量名请使用`DASHSCOPE_WORKSPACE_ID`。
     
     > **重要**
     >

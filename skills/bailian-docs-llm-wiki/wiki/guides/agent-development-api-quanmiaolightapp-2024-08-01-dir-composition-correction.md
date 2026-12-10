@@ -1,164 +1,125 @@
 # agent development api quanmiaolightapp 2024 08 01 dir composition correction
 
-作文批改是全妙轻应用（QuanMiaoLightApp）API 2024-08-01 版本下的一个功能目录，提供从图片 OCR 识别到作文自动评分的完整链路。该目录包含四个接口：同步批改、图片 OCR 解析、异步批量任务提交与结果查询，支持语文及英语作文的多维度评分。开发者可根据场景选择同步单篇批改或异步批量批改模式。
+本页汇总百炼全妙轻应用（QuanMiaoLightApp）`2024-08-01` 版本下「作文批改」目录的 4 个 OpenAPI 接口：图片 OCR 解析、单篇同步批改、批量任务提交与任务结果查询。所有接口均以业务空间 ID（`workspaceId`）作为路径前缀，通过 RAM Action `quanmiaolightapp:*` 授权，可在 OpenAPI Explorer 中直接调试并生成 SDK 示例。
 
 ## 接口总览
 
-根据 [作文批改](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-composition--e6c80d7ecb0d1315.md) 目录文档，本模块包含以下四个 API：
+| 接口 | 方法与路径 | 用途 | 参考 |
+| --- | --- | --- | --- |
+| RunOcrParse | `POST /{workspaceId}/quanmiao/lightapp/runOcrParse` | 将作文图片解析为文本 | [RunOcrParse - 图片OCR解析](../../raw/_short/api-quanmiaolightapp-2024-08-01-runocrparse-f7e2cdabacf0d9fe.md) |
+| RunEssayCorrection | `POST /{workspaceId}/quanmiao/lightapp/runEssayCorrection` | 单篇作文/作业同步批改 | [RunEssayCorrection](../../raw/_short/api-quanmiaolightapp-2024-08-01-runessaycorrecti-d201fc8a34dcfe56.md) |
+| SubmitEssayCorrectionTask | `POST /{workspaceId}/quanmiao/lightapp/submitEssayCorrectionTask` | 提交批量批改任务，返回 `taskId` | [SubmitEssayCorrectionTask](../../raw/_short/api-quanmiaolightapp-2024-08-01-submitessaycorre-1a8bc4a27bf6934c.md) |
+| GetEssayCorrectionTask | `GET /{workspaceId}/quanmiao/lightapp/getEssayCorrectionTask` | 按 `taskId` 轮询批改结果 | [GetEssayCorrectionTask](../../raw/_short/api-quanmiaolightapp-2024-08-01-getessaycorrecti-c0bccf1ecea446bb.md) |
 
-| 接口 | 方法 | 路径 | 用途 |
-|------|------|------|------|
-| RunEssayCorrection | POST | `/{workspaceId}/quanmiao/lightapp/runEssayCorrection` | 同步单篇作文批改 |
-| RunOcrParse | POST | `/{workspaceId}/quanmiao/lightapp/runOcrParse` | 图片 OCR 文字提取 |
-| SubmitEssayCorrectionTask | POST | `/{workspaceId}/quanmiao/lightapp/submitEssayCorrectionTask` | 提交异步批量批改任务 |
-| GetEssayCorrectionTask | GET | `/{workspaceId}/quanmiao/lightapp/getEssayCorrectionTask` | 查询异步批改结果 |
-
-所有接口的路径参数 `workspaceId` 为百炼业务空间 ID（格式如 `llm-xxxxxxxx`）。
+目录索引见 [作文批改](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-composition--e6c80d7ecb0d1315.md)。
 
 ## 支持的模型
 
-批改接口（RunEssayCorrection 和 SubmitEssayCorrectionTask）共用以下模型列表：
+批改类接口（`RunEssayCorrection`、`SubmitEssayCorrectionTask`）通过 `modelId` 选择模型：
 
 | ModelId | 名称 | 说明 |
-|---------|------|------|
-| `qwen-correction-v1` | 作文批改模型 1 | **默认模型**，通用作文批改 |
-| `qwen-correction-v1-lite` | 作文批改轻量模型 | 轻量版，适合低延迟场景 |
-| `qwen-custom-correction-v1` | 自定义批改模型 | 支持自定义评分维度（`dimensions` 参数仅此模型可用） |
+| --- | --- | --- |
+| `qwen-correction-v1` | 作文批改模型 1 | `RunEssayCorrection` 的默认模型 |
+| `qwen-correction-v1-lite` | 作文批改轻量模型 | 轻量版本 |
+| `qwen-custom-correction-v1` | 自定义批改模型 | 唯一支持 `dimensions` 自定义评分维度的模型 |
 
-OCR 接口 RunOcrParse 使用独立的 `modelId` 参数，示例值为 `qwen3.7-plus`。
+`RunOcrParse` 也有 `modelId` 参数，但文档给出的示例值为 `qwen3.7-plus`，与批改模型列表不属于同一体系。
 
-## 关键参数说明
+> **注意**：[RunOcrParse - 图片OCR解析](../../raw/_short/api-quanmiaolightapp-2024-08-01-runocrparse-f7e2cdabacf0d9fe.md) 未给出 OCR 可用模型的枚举列表，示例值 `qwen3.7-plus` 无法与批改模型列表对齐。建议 OCR 场景不传 `modelId`（使用服务端默认），或先在 OpenAPI Explorer 中验证。
 
-### 批改请求参数
+## 关键参数
 
-以下参数适用于 [RunEssayCorrection](../../raw/_short/api-quanmiaolightapp-2024-08-01-runessaycorrecti-d201fc8a34dcfe56.md) 和 [SubmitEssayCorrectionTask](../../raw/_short/api-quanmiaolightapp-2024-08-01-submitessaycorre-1a8bc4a27bf6934c.md)：
+### 公共参数
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `grade` | string | 否 | 年级。可选值：初中一/二/三年级、高中一/二/三年级 |
-| `subject` | string | 否 | 科目。可选值：`语文`、`英语应用文`、`英语读后续写` |
-| `totalScore` | integer | 否 | 作文满分分值，如 60 |
-| `question` | string | 否 | 作文题目 |
-| `answer` | string | 否 | 学生作答内容 |
-| `otherReviewPoints` | string | 否 | 额外评审要点 |
-| `modelId` | string | 否 | 模型 ID，默认 `qwen-correction-v1` |
-| `dimensions` | array\<object\> | 否 | 自定义评分维度，仅 `qwen-custom-correction-v1` 支持 |
+- `workspaceId`（路径参数，string）：百炼业务空间 ID，形如 `llm-xxxxxxxx`。取值错误会返回 HTTP 403 `NoPermission`。
+- `modelId`（string，可选）：见上表。
 
-**自定义维度结构（`dimensions` 数组元素）：**
+### 批改输入参数
 
-```json
-{
-  "name": "内容完整度",
-  "rubric": "文章内容是否完整，是否涵盖了题目的核心要求",
-  "maxScore": 30
-}
-```
+`RunEssayCorrection` 为扁平结构；`SubmitEssayCorrectionTask` 将同样字段放在 `tasks` 数组的每个子任务中，并在顶层提供同名「公共值」。
 
-### OCR 请求参数
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `grade` | string | 年级。批量接口枚举：初中一年级/二年级/三年级、高中一年级/二年级/三年级 |
+| `subject` | string | 科目。批量接口枚举：语文、英语应用文、英语读后续写 |
+| `totalScore` | integer | 作文总分，如 60 |
+| `question` | string | 作文题目 |
+| `answer` | string | 学生作答内容（批量接口中仅存在于子任务，无公共值） |
+| `otherReviewPoints` | string | 其他评审要点 |
+| `customId` | string | 仅批量接口，用户自定义任务标识，**不可重复**，用于结果回填对齐 |
+| `dimensions` | array\<object\> | 自定义评分维度，仅 `qwen-custom-correction-v1` 支持 |
 
-[RunOcrParse - 图片OCR解析](../../raw/_short/api-quanmiaolightapp-2024-08-01-runocrparse-f7e2cdabacf0d9fe.md) 接受以下参数：
+`dimensions` 元素字段：`name`（维度名称）、`rubric`（维度细则描述）、`maxScore`（该维度满分，integer）。
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `url` | string | 否 | 图片 URL，与 `fileKey` 二选一 |
-| `fileKey` | string | 否 | OSS 文件路径，与 `url` 二选一 |
-| `modelId` | string | 否 | OCR 模型 ID |
+取值优先级：子任务字段 > 顶层公共值。即批量提交时可在顶层统一设置 `grade`/`subject`/`totalScore`/`question`/`otherReviewPoints`，个别子任务再覆盖。
 
-返回的 `payload.output.text` 即为识别出的文本，可直接作为批改接口的 `answer` 输入。
+> **注意**：[RunEssayCorrection](../../raw/_short/api-quanmiaolightapp-2024-08-01-runessaycorrecti-d201fc8a34dcfe56.md) 中 `question` 的「必填」列标为「否」，但描述写的是「题目不能为空」；同时该接口未列出 `grade`/`subject` 的枚举值。实现时应按「`question` 实际必填」处理，年级/科目取值参照 [SubmitEssayCorrectionTask](../../raw/_short/api-quanmiaolightapp-2024-08-01-submitessaycorre-1a8bc4a27bf6934c.md) 的枚举。
+
+### OCR 输入参数
+
+- `url`：图片 URL。
+- `fileKey`：文件标识，示例为 `oss://default/...` 形式。
+- 两者**二选一**。
+
+> **注意**：`RunOcrParse` 文档中 `url` 与 `fileKey` 的描述文字均为「图片 URL」，但 `fileKey` 示例是 `oss://` 路径，`url` 示例甚至是 `.txt` 文件。按示例理解：`url` 传可公网访问的 HTTP(S) 图片地址，`fileKey` 传 OSS 内部文件 key。
 
 ## 使用方式
 
-### 模式一：同步单篇批改
+### 流程一：图片作文的单篇同步批改
 
-直接调用 `RunEssayCorrection`，请求体传入题目和作答内容，同步返回批改结果。响应结构包含：
+1. 调用 `RunOcrParse`，传 `url` 或 `fileKey`，从 `payload.output.text` 取得作文文本。
+2. 调用 `RunEssayCorrection`，传 `question`、`answer`（上一步的 OCR 文本）、`grade`、`subject`、`totalScore`、`modelId`。
+3. 直接从响应 `payload.output` 读取 `text`（审阅结果）、`score`（总分）、`reasoningContent`（推理过程）、`overallComment`（总评），自定义维度模式下额外读取 `dimensionResults`。
 
-- `payload.output.text` — 审阅文本
-- `payload.output.reasoningContent` — 推理思考过程
-- `payload.output.score` — 总分
-- `payload.output.dimensionResults` — 各维度得分（自定义维度模式）
-- `payload.output.overallComment` — 总评
-- `payload.usage` — token 消耗统计
-
-### 模式二：异步批量批改
-
-适用于多篇作文同时批改的场景，分两步完成：
-
-**第一步：提交任务**
-
-调用 `SubmitEssayCorrectionTask`，通过 `tasks` 数组传入多篇作文。每个子任务可设置独立的 `grade`、`subject` 等参数，也可在请求顶层设置公共值（子任务中的同名字段优先级更高）。每个子任务可通过 `customId` 设置唯一标识，便于结果关联。
+同步接口响应为消息头 + 消息体结构：
 
 ```json
 {
-  "grade": "高中二年级",
-  "subject": "语文",
-  "totalScore": 60,
-  "modelId": "qwen-correction-v1",
-  "tasks": [
-    {
-      "question": "请以我的梦想为主题写一篇作文",
-      "answer": "我的梦想是成为一名科学家...",
-      "customId": "task-001"
+  "header": { "event": "task-finished", "taskId": "xxxx", "traceId": "xxxxx" },
+  "payload": {
+    "output": {
+      "text": "审阅结果",
+      "score": 50,
+      "dimensionResults": [
+        { "name": "内容完整度", "analysis": "...", "score": 25.5, "maxScore": 30 }
+      ],
+      "overallComment": "整体表现良好..."
     },
-    {
-      "question": "请以我的梦想为主题写一篇作文",
-      "answer": "每个人都有自己的梦想...",
-      "customId": "task-002"
-    }
-  ]
+    "usage": { "inputTokens": 100, "outputTokens": 100, "totalTokens": 200 }
+  },
+  "requestId": "117F5ABE-..."
 }
 ```
 
-返回 `data.taskId` 用于后续查询。
+### 流程二：批量异步批改
 
-**第二步：轮询结果**
+1. `SubmitEssayCorrectionTask` 提交 `tasks` 列表（每个子任务带唯一 `customId`），响应 `data.taskId` 即批次任务 ID。
+2. 轮询 `GetEssayCorrectionTask?taskId=...`，读取 `data.status`：
+   - `PENDING` 待执行 / `RUNNING` 执行中 → 继续轮询；
+   - `SUCCESSED` 成功 / `FAILED` 失败 / `CANCELED` 已取消 → 终止轮询。
+3. 从 `data.results[]` 按 `customId` 对齐业务侧记录，读取 `result`（评阅文本）、`score`、`dimensionResults`、`overallComment`；单条失败时该元素的 `errorCode`/`errorMessage` 有值（如 `RateLimit`「触发模型限流」）。
+4. 用量统计：`results[].usage` 为单任务 token 消耗，`data.totalUsage` 为整批汇总（结构均为 `ModelUsage`：`inputTokens`/`outputTokens`/`totalTokens`）。
 
-调用 `GetEssayCorrectionTask`，传入 `taskId` 查询任务状态。任务状态枚举：
-
-| status | 含义 |
-|--------|------|
-| `PENDING` | 待执行 |
-| `RUNNING` | 执行中 |
-| `SUCCESSED` | 成功 |
-| `FAILED` | 失败 |
-| `CANCELED` | 已取消 |
-
-任务完成后，`data.results` 数组中每个元素对应一篇作文的批改结果，通过 `customId` 与提交时的任务关联。每个结果包含 `result`（评阅文本）、`score`（得分）、`dimensionResults`（维度评分）、`overallComment`（总评）及独立的 `usage` 统计。`data.totalUsage` 汇总所有任务的 token 消耗。
-
-### 典型流程：拍照批改
-
-1. 调用 `RunOcrParse` 将手写作文照片转为文本
-2. 将 OCR 输出文本作为 `answer`，调用 `RunEssayCorrection` 或 `SubmitEssayCorrectionTask` 进行批改
-3. 若使用异步模式，轮询 `GetEssayCorrectionTask` 获取结果
-
-## 权限配置
-
-所有接口均需在 RAM 权限策略中授权对应的 Action：
-
-| 接口 | Action | 访问级别 |
-|------|--------|----------|
-| RunEssayCorrection | `quanmiaolightapp:RunEssayCorrection` | create |
-| RunOcrParse | `quanmiaolightapp:RunOcrParse` | create |
-| SubmitEssayCorrectionTask | `quanmiaolightapp:SubmitEssayCorrectionTask` | create |
-| GetEssayCorrectionTask | `quanmiaolightapp:GetEssayCorrectionTask` | get |
-
-资源类型均为全部资源（`*`），不支持资源级授权。
+批量提交响应为 `PlainResult` 风格（`code`/`httpStatusCode`/`message`/`success`/`data`），与同步接口的 `header`/`payload` 风格不同，解析逻辑需分开实现。
 
 ## 限制和注意事项
 
-- **自定义维度限制**：`dimensions` 参数仅在 `modelId` 为 `qwen-custom-correction-v1` 时生效，其他模型会忽略该参数。
-- **OCR 输入互斥**：`url` 和 `fileKey` 二选一，不可同时传入。
-- **批量任务 customId 唯一性**：`SubmitEssayCorrectionTask` 中每个子任务的 `customId` 不能重复，用于结果关联。
-- **公共参数优先级**：批量模式下，子任务级别的 `grade`、`subject`、`totalScore`、`question`、`otherReviewPoints` 优先于顶层公共值。
-- **错误处理**：异步结果中单个子任务可能独立失败（如 `errorCode: RateLimit` 表示触发模型限流），需逐条检查 `results` 中的 `errorMessage` 和 `errorCode`。
-- **通用错误码**：HTTP 403 / `NoPermission` 通常由 `workspaceId` 赋值错误导致，请确认业务空间 ID 正确且已授权。
+- **自定义维度绑定模型**：`dimensions` 仅在 `modelId=qwen-custom-correction-v1` 时生效；使用 `qwen-correction-v1` 或 `-lite` 时不要期望 `dimensionResults` 返回。
+- **customId 唯一性**：批量任务内 `customId` 重复会破坏结果对齐，务必由业务侧保证唯一。
+- **分数字型不一致**：顶层 `score` 为 integer（如 50、58），而 `dimensionResults[].score`/`maxScore` 为 number，可能出现小数（如 25.5）。反序列化时不要统一用整型。
+- **权限**：四个接口均为资源级不支持授权（`*全部资源`），RAM 策略中 `Action` 分别为 `quanmiaolightapp:RunOcrParse`、`RunEssayCorrection`、`SubmitEssayCorrectionTask`、`GetEssayCorrectionTask`。前三个访问级别为 `create`，`GetEssayCorrectionTask` 为 `get`。
+- **错误处理**：已知公共错误码为 HTTP 403 `NoPermission`（提示检查 `workspaceId`）；其余错误码需查阅 QuanMiaoLightApp 2024-08-01 错误中心。子任务级限流错误通过 `results[].errorCode=RateLimit` 暴露，应做退避重试而非整批失败。
+- **文档未覆盖的内容**：批量任务的 `tasks` 数量上限、图片格式/大小限制、轮询间隔与结果保留时长、是否支持流式输出，原文均未说明，需实测或咨询平台侧。
 
-> **注意**：`GetEssayCorrectionTask` 接口文档中 `workspaceId` 标记为非必填，而其他三个接口均为必填。实际调用时建议始终传入 `workspaceId`，以避免权限校验失败。此外，该接口返回示例中 `success` 字段值为 `false` 但 `code` 为 `successful`，属于文档示例不一致，开发时应以 `data.status` 判断任务实际状态。
+> **注意**：[GetEssayCorrectionTask](../../raw/_short/api-quanmiaolightapp-2024-08-01-getessaycorrecti-c0bccf1ecea446bb.md) 把 `workspaceId` 和 `taskId` 都标为「否」（非必填），但 `taskId` 是定位批次的唯一依据，缺失无法查询；且其正常返回示例中 `code`/`message` 为 `successful` 而 `success` 为 `false`，属示例自相矛盾。判断成功请以 `httpStatusCode` 与 `data.status` 为主，不要仅依赖 `success` 字段的示例值。
+
+> **注意**：`SubmitEssayCorrectionTask` 的成功示例中 `code` 为 `NoData`、`message` 为 `success`，`GetEssayCorrectionTask` 中 `code` 为 `successful`。两接口状态码取值不统一，且 `NoData` 语义与「提交成功」不符，建议以 `httpStatusCode == 200` 且 `data.taskId` 非空作为提交成功的判据。
 
 ## 来源文档
 
 - [作文批改](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-composition--e6c80d7ecb0d1315.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-dir-composition-correction)
-- [RunEssayCorrection](../../raw/_short/api-quanmiaolightapp-2024-08-01-runessaycorrecti-d201fc8a34dcfe56.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-runessaycorrection)
 - [RunOcrParse - 图片OCR解析](../../raw/_short/api-quanmiaolightapp-2024-08-01-runocrparse-f7e2cdabacf0d9fe.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-runocrparse)
+- [RunEssayCorrection](../../raw/_short/api-quanmiaolightapp-2024-08-01-runessaycorrecti-d201fc8a34dcfe56.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-runessaycorrection)
 - [SubmitEssayCorrectionTask](../../raw/_short/api-quanmiaolightapp-2024-08-01-submitessaycorre-1a8bc4a27bf6934c.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-submitessaycorrectiontask)
 - [GetEssayCorrectionTask](../../raw/_short/api-quanmiaolightapp-2024-08-01-getessaycorrecti-c0bccf1ecea446bb.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-getessaycorrectiontask)
 

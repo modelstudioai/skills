@@ -1,167 +1,129 @@
 # rag api rag api data import
 
-数据导入（Data Import）是百炼 Knowledge API（原 RAG API）中负责数据中心资源管理的接口集合，涵盖数据集（Connector）、类目（Category）、文件（File）的增删查改，以及标签与 ACL 权限维护。所有接口均为 POST 请求，路径前缀统一为 `/api/v1/connector/dash/`，与其他 Knowledge API 共用 Base URL 和鉴权方式。本页汇总各接口的用途、关键参数与易错点，便于开发者快速集成。
-
-## 通用约定
-
-- **Base URL**：`https://{workspace_id}.cn-beijing.maas.aliyuncs.com`，其中 `{workspace_id}` 为业务空间 ID。
-- **鉴权**：请求头携带 `Authorization: Bearer $BAILIAN_API_KEY`，API Key 从[控制台 API Key 页面](https://bailian.console.aliyun.com/?tab=model#/api-key)获取。
-- **结果判断**：业务失败时 HTTP 状态码仍可能为 200，必须根据响应体中的 `status`（成功为 `200`）与 `code`（成功为 `Success`）判断结果；排查问题时提供 `requestId`。
-- **常见错误码**：`InvalidParameter`（400，参数无效）、`InvalidApiKey`（401，鉴权失败）。
-
-> **注意**：部分接口（如 [删除文件](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-delete-file.md)、[注册文件](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-add-file.md)、批量更新类接口）的响应示例使用 `status_code` 字段且 `data` 为空对象，而响应字段表描述的是 `status` 字段及非空 `data`（如 `fileId`、`results`）。示例与字段说明存在不一致，建议以实际返回为准，并同时兼容两种字段名做解析。
+数据导入（Data Import）是百炼 Knowledge（原 RAG）API 中负责"数据管理"层的一组接口，用于创建数据集与类目、上传/导入文件、维护文件标签与 ACL 权限。所有接口均为 `POST`，路径前缀统一为 `/api/v1/connector/dash/`，与其他 Knowledge API 共用 Base URL 和 API Key 鉴权方式。本页汇总接口清单、易错参数、典型调用流程与限制，接口级细节见各原始文档。
 
 ## 接口总览
 
-| 分组 | 接口 | 路径（省略前缀） | 说明 |
-| --- | --- | --- | --- |
-| 数据集 | addConnector | `addConnector` | 创建数据集，仅支持 `FILE` 类型 |
-| 数据集 | getConnector | `getConnector` | 按 ID 或名称查询数据集详情 |
-| 数据集 | updateConnector | `updateConnector` | 开启/关闭数据集 ACL |
-| 类目 | listCategory | `listCategory` | 查询类目列表，支持过滤与分页 |
-| 类目 | addCategory | `addCategory` | 新增类目，名称 1~20 字符 |
-| 类目 | deleteCategory | `deleteCategory` | 删除类目（不可逆） |
-| 文件 | applyFileUploadLease | `applyFileUploadLease` | 申请上传租约，返回 OSS 预签名 URL |
-| 文件 | addFile | `addFile` | 用租约注册文件到数据中心 |
-| 文件 | addFilesFromAuthorizedOss | `addFilesFromAuthorizedOss` | 从已授权 OSS Bucket 批量导入 |
-| 文件 | listFile | `listFile` | 查询文件列表，支持过滤与分页 |
-| 文件 | describeFile | `describeFile` | 查询文件详情（含标签、ACL） |
-| 文件 | deleteFile | `deleteFile` | 永久删除文件（不可逆） |
-| 元数据 | batchUpdateFileTag | `batchUpdateFileTag` | 批量覆盖/追加文件标签 |
-| 元数据 | batchUpdateFileAcl | `batchUpdateFileAcl` | 批量覆盖/追加文件 ACL 标签 |
+完整清单见 [数据导入](../../raw/application-api-reference/rag-api/rag-api-data-import.md)。
 
-完整接口目录见 [数据导入](../../raw/application-api-reference/rag-api/rag-api-data-import.md)。
-
-## 数据集管理
-
-### 新增数据集（addConnector）
-
-关键参数：
-
-| 字段 | 必填 | 说明 |
+| 分组 | 接口路径（省略前缀） | 说明 |
 | --- | --- | --- |
-| `connectorType` | 是 | 当前仅支持 `FILE` |
-| `connectorName` | 是 | 1~20 字符 |
-| `description` | 是 | 1~200 字符 |
-| `fileConnectorConfig.storeType` | 是 | `PLATFORM`（平台托管）或 `CUSTOM`（自定义 OSS） |
-| `fileConnectorConfig.regionId` / `bucketName` | 条件 | `storeType=CUSTOM` 时必填 |
-| `aclEnabled` | 否 | 默认 `false`；只接受 JSON 布尔值，字符串和 `null` 均无效 |
+| 数据集 | `addConnector` / `getConnector` / `updateConnector` | 创建、查询数据集，开关文件 ACL |
+| 类目 | `addCategory` / `listCategory` / `deleteCategory` | 组织文件的类目树 |
+| 文件上传 | `applyFileUploadLease` → PUT OSS → `addFile` | 本地文件三步上传 |
+| 批量导入 | `addFilesFromAuthorizedOss` | 从已授权 OSS Bucket 导入 |
+| 文件查询 | `listFile` / `describeFile` | 列表与详情（含标签、ACL） |
+| 文件维护 | `deleteFile` / `batchUpdateFileTag` / `batchUpdateFileAcl` | 删除、批量改标签、批量改权限 |
 
-开启 ACL 时服务端会校验工作空间资格，失败时 `message` 可能为「当前工作空间没有符合条件的企业级知识库，无法开启 ACL」。详见 [新增数据集](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-add-connector.md)。
+### 通用请求与响应约定
 
-### 查询数据集（getConnector）
+- Base URL：`https://{workspace_id}.cn-beijing.maas.aliyuncs.com`，`{workspace_id}` 为业务空间 ID。
+- 请求头：`Authorization: Bearer $BAILIAN_API_KEY`、`Content-Type: application/json`。
+- 响应外层字段：`code`（成功为 `Success`）、`message`、`requestId`、`data`、`status`（业务状态码）。
+- **业务失败时 HTTP 状态码仍为 200**，必须依据响应体的 `status` 与 `code` 判断结果；常见错误码为 `InvalidParameter`（400）与 `InvalidApiKey`（401）。
 
-`connectorId` 与 `connectorName` 至少传一个，两者都传时以 `connectorId` 为准。响应包含 `connectorSubType`（如 `UNSTRUCTURED`）、`gmtCreate`/`gmtModified`（格式 `YYYY-MM-DD HH:mm:ss`）和 `aclEnabled` 开关状态。
+> **注意**：部分接口的响应示例使用 `status_code` 字段（如 [删除文件](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-delete-file.md)、[注册文件](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-add-file.md)、[从 OSS 批量导入](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-oss-import.md)），而响应字段表统一描述为 `status`。客户端解析时建议同时兼容两种字段名，并以 `code == "Success"` 作为主判据。
 
-### 更新数据集 ACL（updateConnector）
+## 关键参数与易错点
 
-- `aclEnabled=true`：资格校验与创建数据集时相同。
-- `aclEnabled=false`：服务端先向 RAG 查询知识库引用情况；**关闭成功后会清空数据集内文件的当前权限**。若数据集已被知识库引用则无法关闭，`message` 为「数据集已被知识库引用，无法关闭 ACL」。
+### 参数命名不一致
 
-## 类目管理
-
-- **[查询类目列表](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-list-category.md)**（listCategory）：`type` 必填且仅支持 `UNSTRUCTURED`；可选 `parentId`、`categoryName`（精确匹配）、`connectorId` 过滤。
-- **新增类目**（addCategory）：`categoryName`（1~20 字符）、`categoryType=UNSTRUCTURED` 必填；可选 `parentCategoryId` 创建子类目、`connectorId` 关联数据集。
-- **删除类目**（deleteCategory）：仅需 `categoryId`。**操作不可逆**，删除后该类目下文件变为未归类状态，无法恢复原有关联，调用前请确认无业务依赖。
-
-> **注意**：分页参数名为 `maxResult`（单数，默认 20），传入 `maxResults`（复数）会被**静默忽略**而不报错。翻页时将上一页响应的 `nextToken` 原样传入即可，配合 `hasNext` 判断是否继续。此规则同样适用于 listFile。
-
-另外注意类目相关接口的字段命名不统一：listCategory 用 `type`/`parentId`，addCategory 用 `categoryType`/`parentCategoryId`，请勿混用。
-
-## 文件上传与导入
-
-### 三步上传流程（本地文件）
-
-1. **申请租约**：调用 `applyFileUploadLease`，获取 `leaseId` 与 OSS 预签名上传参数（`param.url`、`param.method=PUT`、`param.headers`）。
-2. **PUT 上传到 OSS**：使用返回的 URL 和 headers（含 `x-bailian-extra`、`Content-Type`）通过 HTTP PUT 上传文件二进制内容。
-3. **注册文件**：调用 `addFile`，传入 `leaseId` 完成注册，返回 `fileId`。
-
-[申请上传租约](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-upload-lease.md) 的关键参数与易错点：
-
-| 字段 | 必填 | 说明 |
-| --- | --- | --- |
-| `category` | 是 | 类目 ID。**字段名是 `category`，不是 `categoryId`** |
-| `fileName` | 是 | 含扩展名 |
-| `sizeBytes` | 是 | **必须以字符串传入**（如 `"1048576"`），传数字会失败 |
-| `contentMd5` | 是 | 文件内容 MD5（Base64 编码），1~64 字符 |
-| `categoryType` | 否 | 默认 `UNSTRUCTURED`；`SESSION_FILE` 用于智能体会话文件 |
-| `useInternalEndpoint` | 否 | 是否走内网 Endpoint，默认 false |
-
-> **注意**：`category` vs `categoryId` 是最常见的踩坑点——`applyFileUploadLease` 和 `addFile` 使用 `category`，而 `listFile`、`addFilesFromAuthorizedOss` 使用 `categoryId`。此外，`SESSION_FILE` 类型要求租约与注册两步的 `categoryType` 一致，此类文件仅当前会话有效，关闭会话后过期（最长 7 天），不支持长期保存。
-
-### 注册文件（addFile）解析器选择
-
-`parser` 为必填，可选值：
-
-| 取值 | 说明 |
+| 场景 | 正确参数名 |
 | --- | --- |
-| `AUTO_SELECT` | 自动选择解析器 |
-| `DOCMIND` | 智能文档解析 |
-| `DOCMIND_DIGITAL` | 电子文档解析 |
-| `DOCMIND_LLM_VERSION` | 大模型文档解析 |
-| `DASH_QWEN_VL_PARSER` | Qwen VL 视觉解析，须同时传 `parserConfig`（`modelName` 枚举 `qwen3-vl-plus`，`modelPrompt` 1~1500 字符） |
-| `DOCMIND_LLM_VERSION_MEDIA` | 音视频解析 |
+| `applyFileUploadLease`、`addFile` 的类目 ID | `category`（**不是** `categoryId`） |
+| `listFile`、`deleteCategory`、`addFilesFromAuthorizedOss` 的类目 ID | `categoryId` |
+| `addCategory` 的类目类型 | `categoryType` |
+| `listCategory` 的类目类型 | `type` |
+| 分页每页条数 | `maxResult`（单数，默认 20；传 `maxResults` 会被静默忽略） |
 
-其他可选参数：`tags`（最多 100 个，单标签 ≤64 字符，总长 ≤700）、`aclScope`（初始读取范围，ACL 关闭时请省略，传 `[]` 也会校验失败）、`originalFileUrl`（关联外链，随召回结果通过 `docUrl` 返回，需应用开启知识库并启用「展示回答来源」）。`categoryType=SESSION_FILE` 时系统使用默认解析方式，不支持更改。
+详见 [注册文件](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-add-file.md) 与 [查询类目列表](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-list-category.md)。
 
-### OSS 批量导入（addFilesFromAuthorizedOss）
+### 类型与取值
 
-前提：需在 RAM 控制台创建服务关联角色 `AliyunServiceRoleForBailian`，授权百炼访问您的 OSS Bucket，否则返回权限错误。
+- `sizeBytes`（申请租约）必须以**字符串**传入，如 `"1048576"`；`contentMd5` 为文件内容 MD5 的 Base64 编码，长度 1~64。
+- `aclEnabled` 只接受 JSON 布尔值，字符串与显式 `null` 均无效。
+- `categoryType`：`UNSTRUCTURED`（构建知识库）或 `SESSION_FILE`（会话临时文件）。租约与注册两步的 `categoryType` 必须一致。
+- `connectorType` 当前仅支持 `FILE`；`fileConnectorConfig.storeType` 为 `CUSTOM` 时必须补 `regionId` 与 `bucketName`。
+- `getConnector` 的 `connectorId` 与 `connectorName` 至少传一个，同时传入以 `connectorId` 为准。
+- `listFile.fileName` 为**不含扩展名**的精确匹配（`a.md` 传 `a`）；`fileIds` 单次最多 20 个。
 
-关键参数：`categoryId`、`categoryType`、`ossBucket`、`ossRegionId` 必填；`fileDetails` 为 1~10 个元素（每项含 `fileName` 1~500 字符、`ossKey` 1~256 字符，可单独指定 `parser`/`parserConfig`）；`overWriteFileByOssKey=true` 时覆盖同 ossKey 的已有文件。
+### 解析器（parser）
 
-> **注意**：OSS 批量导入的 `tags` 上限为 **10 个**，与 addFile / batchUpdateFileTag 的 100 个上限不同，批量打标建议改用 batchUpdateFileTag。
+`AUTO_SELECT`、`DOCMIND`、`DOCMIND_DIGITAL`、`DOCMIND_LLM_VERSION`、`DASH_QWEN_VL_PARSER`、`DOCMIND_LLM_VERSION_MEDIA`。
 
-## 文件查询与删除
+- 选择 `DASH_QWEN_VL_PARSER` 时必须传 `parserConfig`：`modelName` 枚举 `qwen3-vl-plus`，`modelPrompt` 长度 1~1500 字符。
+- `categoryType` 为 `SESSION_FILE` 时系统使用默认解析方式，不支持更改。
 
-- **listFile**：`categoryId` 必填；`fileName` 按**不含扩展名**精确匹配（文件 `a.md` 应传 `a`）；`fileIds` 批量查询单次最多 20 个。响应含 `status`（`INIT`/`PARSING`/`PARSE_SUCCESS`/`FAIL`）、`parser`、`sizeBytes`、`parseErrorMessage`、ACL 相关字段等。
-- **describeFile**：传 `fileId`，额外返回 `tags`、`aclScope`、`aclSyncTime`（ISO 8601 UTC）等详情。
-- **deleteFile**：传 `fileId`，**永久删除且不可恢复**。注意本接口仅删除数据管理（数据集）中的文件，**不会删除已导入知识库的文档及其切片索引**；如需从知识库移除，须另行调用删除文档接口（`rag-api-delete-document`）。
+> **注意**：`addFile` / `addFilesFromAuthorizedOss` 的入参枚举为 `DOCMIND*` 系列，而 `listFile` 响应示例中的 `parser` 为 `DASHSCOPE_DOCMIND`、`describeFile` 示例为 `DOCMIND_DIGITAL`。响应中的解析器名称与请求枚举不完全对齐，请勿用响应值直接回填请求参数。
 
-## 标签与 ACL 批量维护
+## 使用方式
 
-### 批量更新标签（batchUpdateFileTag）
+### 1. 本地文件三步上传
 
-- `fileInfos`：1~20 个元素，每项含 `fileId` 与 `tags`（≤100 个标签，单标签 ≤64 字符，总长 ≤700）。
-- `updateMode`：`OVERWRITE` 替换全部现有标签；`APPEND` 追加。
-- 响应 `data.results[]` 逐文件返回 `success`，需逐项检查。
+参见 [申请上传租约](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-upload-lease.md)。
 
-### 批量更新文件 ACL（batchUpdateFileAcl）
+1. `applyFileUploadLease`：传 `category`、`fileName`（含扩展名）、`sizeBytes`（字符串）、`contentMd5`，返回 `leaseId` 与 `data.param`（`url`、`method=PUT`、`headers`）。
+2. 用返回的 `param.url` 发起 HTTP `PUT`，**原样携带 `param.headers`**（含 `x-bailian-extra`、`Content-Type`）上传文件二进制。
+3. `addFile`：传 `leaseId`、`category`、`parser`，可选 `tags`、`aclScope`、`originalFileUrl`，返回 `fileId`。
 
-前提：工作空间支持 ACL 且目标 FILE 数据集已开启 ACL。**仅处理手动上传（LOCAL）和 OSS 文件**，只读来源（飞书、钉钉、SharePoint、语雀等）直接跳过，结果中无对应项。
+```bash
+curl -X POST "$BASE_URL/api/v1/connector/dash/addFile" \
+  -H "Authorization: Bearer $BAILIAN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"leaseId":"lease_abc123","category":"cate_abc123","parser":"AUTO_SELECT"}'
+```
 
-| 字段 | 必填 | 说明 |
-| --- | --- | --- |
-| `connectorId` | 是 | 目标文件数据集 ID |
-| `codeList` | 是 | 1~100 个文件 ID，重复只处理一次 |
-| `updateMode` | 否 | 默认 `REPLACE`（覆盖）；`APPEND` 追加去重。**区分大小写** |
-| `aclScope` | 是 | 显式 `null` 按 `[]` 处理；`REPLACE` 传 `[]` 清空，`APPEND` 传 `[]` 保留原值 |
+可选参数 `useInternalEndpoint=true` 使用安全存储空间内网 Endpoint 上传；`category` 可传 `default` 使用系统默认类目。
 
-标签格式（手动设置统一使用 `bailian` 来源）：`u:bailian:{用户ID}`、`d:bailian:{部门ID}`、`g:bailian:{群组ID}`、`s:public`（显式公开）。每文件最多 2000 个标签，单标签 ≤512 字符，主体 ID 不能含空白或冒号；追加后超限的文件返回单项失败。
+### 2. OSS 批量导入
 
-错误处理分两层：整批校验失败读外层 `code`/`message`；单文件失败读 `data.results[]` 中对应项的 `errorCode`/`errorMessage`（文件不存在、已删除或属于其他数据集时该项 `success=false`，其余文件继续处理）。
+`addFilesFromAuthorizedOss` 单次导入 1~10 个文件，需先在 RAM 中确认已创建服务关联角色 `AliyunServiceRoleForBailian`，否则返回权限错误。关键参数：`categoryId`、`categoryType`、`ossBucket`、`ossRegionId`、`fileDetails[]`（`fileName` 1~500 字符、`ossKey` 1~256 字符、可选 `parser`/`parserConfig`）、`overWriteFileByOssKey`（默认 false）。
 
-ACL 状态枚举（describeFile 返回的 `aclStatus`）：`UNSET`（未设置/已清空）、`EXPLICIT`（已设置）、`FAILED`（源端读取失败）、`OVERFLOW`（超限）、`UNSUPPORTED`（无法转换）、`NOT_SUPPORTED`（语雀文件不支持）。完整取值见 [查询文件详情](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-describe-file.md)。
+### 3. 标签与 ACL 维护
 
-> **注意**：两个批量接口的覆盖模式命名不一致——batchUpdateFileTag 用 `OVERWRITE`，batchUpdateFileAcl 用 `REPLACE`，且后者区分大小写，请勿套用。
+- `batchUpdateFileTag`：`fileInfos` 1~20 项，`updateMode` 取 `OVERWRITE` / `APPEND`。
+- `batchUpdateFileAcl`：需目标 FILE 数据集已开启 ACL；`codeList` 1~100 个 `fileId`，`updateMode` 默认 `REPLACE`，另可 `APPEND`（追加去重）。`aclScope` 必须提供，显式 `null` 按 `[]` 处理；`REPLACE` + `[]` 清空权限，`APPEND` + `[]` 保留原值。
+- 身份标签格式：`u:bailian:{userId}`、`d:bailian:{deptId}`、`g:bailian:{groupId}`、`s:public`（显式公开）。手动设置统一使用 `bailian` 来源。
+- 逐文件结果在 `data.results[]`：整批校验失败读外层 `code`/`message`；单文件失败读该项的 `errorCode`/`errorMessage`。只读来源（飞书、钉钉、SharePoint、语雀等）会被直接跳过，结果中无对应项，全部跳过时返回 `[]`。
 
-## 限制速查
+> **注意**：两个批量接口的覆盖模式关键字不同——标签用 `OVERWRITE`，ACL 用 `REPLACE`，且取值区分大小写，不可互换。
 
-| 项目 | 限制 |
+### 4. 数据集 ACL 开关
+
+`addConnector` 时可通过 `aclEnabled=true` 开启，之后用 `updateConnector` 切换。开启需工作空间具备资格（失败提示如"当前工作空间没有符合条件的企业级知识库，无法开启 ACL"）；关闭前服务端会校验知识库引用情况（被引用时提示"数据集已被知识库引用，无法关闭 ACL"），**关闭成功后会清空数据集内文件的当前权限**。详见 [更新数据集 ACL](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-update-connector.md)。
+
+## 限制与注意事项
+
+**容量与长度**
+
+| 项 | 限制 |
 | --- | --- |
-| 类目/数据集名称 | 1~20 字符 |
+| 类目名称 / 数据集名称 | 1~20 字符 |
 | 数据集描述 | 1~200 字符 |
-| 分页每页条数 | `maxResult` 默认 20 |
-| listFile 批量 fileIds | ≤20 个 |
-| batchUpdateFileTag 文件数 | 1~20 个 |
-| 文件标签（addFile / batchUpdateFileTag） | ≤100 个，单个 ≤64 字符，总长 ≤700 |
-| 文件标签（OSS 导入） | ≤10 个 |
-| batchUpdateFileAcl 文件数 | 1~100 个 |
-| ACL 标签 | ≤2000 个/文件，单个 ≤512 字符 |
-| OSS 导入 fileDetails | 1~10 个 |
-| SESSION_FILE 有效期 | 会话关闭后过期，最长 7 天 |
-| 类目类型 | 仅 `UNSTRUCTURED`（会话文件走 `SESSION_FILE` categoryType） |
-| 数据集类型 | 仅 `FILE` |
+| `listFile.fileIds` | ≤ 20 个 |
+| `batchUpdateFileTag.fileInfos` | 1~20 项 |
+| `batchUpdateFileAcl.codeList` | 1~100 个，重复只处理一次 |
+| OSS 导入 `fileDetails` | 1~10 项 |
+| 单文件标签（`addFile` / `batchUpdateFileTag`） | ≤ 100 个，单标签 ≤ 64 字符，总长 ≤ 700 |
+| ACL 标签 | ≤ 2000 个，单标签 ≤ 512 字符，主体 ID 不含空白或冒号 |
+
+> **注意**：`addFilesFromAuthorizedOss` 的 `tags` 上限为 **10 个**，与 `addFile`、`batchUpdateFileTag` 的 100 个不一致，批量导入时请按 10 个控制。
+
+**不可逆操作**
+
+- `deleteCategory`：删除后类目下文件变为未归类，原关联关系无法恢复。
+- `deleteFile`：永久删除数据管理中的文件；**不会**删除已导入知识库的文档及切片索引，需另行调用删除文档接口。
+- `updateConnector` 关闭 ACL：清空数据集内文件当前权限。
+
+**其他**
+
+- `SESSION_FILE` 类文件仅当前会话有效，关闭会话后过期（最长 7 天），不支持长期保存。
+- `originalFileUrl` 仅在智能体应用开启知识库并启用"展示回答来源"时生效，通过召回结果的 `docUrl` 返回。
+- 文件状态枚举：`INIT`、`PARSING`、`PARSE_SUCCESS`、`FAIL`；解析失败原因见 `parseErrorMessage`。注册接口返回的 `status` 为 `SUCCESS`，与文件解析状态不是同一语义。
+- ACL 状态 `aclStatus`：`UNSET`、`EXPLICIT`、`FAILED`、`OVERFLOW`、`UNSUPPORTED`、`NOT_SUPPORTED`（语雀文件不支持 ACL）。`aclScope` 为 `[]` 表示无权限记录或已清空，`["s:public"]` 表示显式公开。
+- 仅 `LOCAL`、`OSS` 来源的文件可批量编辑 ACL；`FEISHU`、`DINGDING`、`SHAREPOINT`、`YUQUE`、`DASH`、`UNKNOWN` 均不可。
+- 分页统一使用 `nextToken` 游标：首次不传，翻页回传上一页响应中的 `nextToken`，配合 `hasNext` 判断终止。
+- 排查问题时请提供响应中的 `requestId`。
 
 ## 来源文档
 
@@ -174,11 +136,11 @@ ACL 状态枚举（describeFile 返回的 `aclStatus`）：`UNSET`（未设置/�
 - [删除文件](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-delete-file.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-delete-file)
 - [批量更新文件标签](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-batch-update-tag.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-batch-update-tag)
 - [批量更新文件 ACL](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-batch-update-file-acl.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-batch-update-file-acl)
-- [申请上传租约](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-upload-lease.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-upload-lease)
-- [注册文件](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-add-file.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-add-file)
 - [从 OSS 批量导入](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-oss-import.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-oss-import)
 - [新增数据集](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-add-connector.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-add-connector)
 - [查询数据集](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-get-connector.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-get-connector)
 - [更新数据集 ACL](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-update-connector.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-update-connector)
+- [申请上传租约](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-upload-lease.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-upload-lease)
+- [注册文件](../../raw/application-api-reference/rag-api/rag-api-data-import/rag-api-add-file.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-add-file)
 
 

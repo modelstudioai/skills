@@ -52,7 +52,7 @@ source_url: https://help.aliyun.com/zh/model-studio/partial-mode
     -   千问Math：Qwen-Math系列、Qwen2.5-Math系列
     -   DeepSeek（硅基流动部署）：siliconflow/deepseek-v3.1-terminus（非思考模式）、siliconflow/deepseek-v3-0324
     -   DeepSeek（快手万擎部署）：vanchin/deepseek-v3.2-think
-    -   Ling（蚂蚁数科部署）：antdigital/Ling-3.1-flash
+    -   Ling（蚂蚁数科部署）：antdigital/Ling-3.1-flash、antdigital/ling-3.2-air
 -   **多模态模型**
     -   千问VL：Qwen3-VL-Plus系列、Qwen3-VL-Flash系列、Qwen-VL-Max系列、Qwen-VL-Plus系列
     -   Qwen3-VL 开源系列（非思考模式）

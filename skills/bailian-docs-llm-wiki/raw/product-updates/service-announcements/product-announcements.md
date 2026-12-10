@@ -120,26 +120,6 @@ source_url: https://help.aliyun.com/zh/model-studio/product-announcements
 
 **[智能体服务平台联网搜索免费额度适用范围变更通知](https://www.aliyun.com/notice/118844)**
 
-<a id="announcement-118721"></a>
-
-<a id="2026-10-20"></a>
-
-### 2026-10-20
-
-升级
-
-**[DMS产品MCP功能升级通知](https://www.aliyun.com/notice/118721)**
-
-<a id="announcement-118095"></a>
-
-<a id="2026-03-27"></a>
-
-### 2026-03-27
-
-调价
-
-**[星尘知识库和网络搜索功能迁移至百炼并正式商业化收费通知](https://www.aliyun.com/notice/118095)**
-
 <a id="announcement-118829"></a>
 
 <a id="2026-11-13"></a>
@@ -229,6 +209,16 @@ source_url: https://help.aliyun.com/zh/model-studio/product-announcements
 升级
 
 **[DeepSeek-V4.1-Flash升级通知](https://www.aliyun.com/notice/118742)**
+
+<a id="announcement-118721"></a>
+
+<a id="2026-10-20"></a>
+
+### 2026-10-20
+
+升级
+
+**[DMS产品MCP功能升级通知](https://www.aliyun.com/notice/118721)**
 
 <a id="announcement-118728"></a>
 
@@ -809,6 +799,16 @@ source_url: https://help.aliyun.com/zh/model-studio/product-announcements
 调价
 
 **[大模型服务平台百炼MCP广场下的【联网搜索】2026年5月7日商业化通知](https://www.aliyun.com/notice/118115)**
+
+<a id="announcement-118095"></a>
+
+<a id="2026-03-27"></a>
+
+### 2026-03-27
+
+调价
+
+**[星尘知识库和网络搜索功能迁移至百炼并正式商业化收费通知](https://www.aliyun.com/notice/118095)**
 
 <a id="announcement-118111"></a>
 
@@ -1708,16 +1708,6 @@ source_url: https://help.aliyun.com/zh/model-studio/product-announcements
 
 ## 2024年
 
-<a id="announcement-116684"></a>
-
-<a id="2024-08-16"></a>
-
-### 2024-08-16
-
-升级
-
-**[模型服务灵积产品升级通知](https://www.aliyun.com/notice/116684)**
-
 <a id="announcement-116947"></a>
 
 <a id="2024-12-20"></a>
@@ -1777,6 +1767,16 @@ source_url: https://help.aliyun.com/zh/model-studio/product-announcements
 调价
 
 **[通义千问系列大模型新增Batch调用计费模式](https://www.aliyun.com/notice/116699)**
+
+<a id="announcement-116684"></a>
+
+<a id="2024-08-16"></a>
+
+### 2024-08-16
+
+升级
+
+**[模型服务灵积产品升级通知](https://www.aliyun.com/notice/116684)**
 
 <a id="announcement-115788"></a>
 

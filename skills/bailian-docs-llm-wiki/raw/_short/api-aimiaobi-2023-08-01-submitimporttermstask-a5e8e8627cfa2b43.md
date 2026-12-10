@@ -47,7 +47,7 @@ source_url: https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-subm
 
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
-| WorkspaceId | string | 是 | 阿里云百炼业务空间唯一标识：获取[业务空间 ID（Workspace ID）](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md) | llm-xx |
+| WorkspaceId | string | 是 | 阿里云百炼业务空间唯一标识：获取[业务空间 ID（Workspace ID）](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md) | llm-xx |
 | FileKey | string | 是 | 文件 FileKey | oss://default/oss-bucket-name/aimiaobi/2021/07/01/1625126400000/1.docx |
 | TermsName | string | 否 | 词典名称。可选。不填默认 Default |  |
 

@@ -247,7 +247,7 @@ await capturer.start();
 | `nls_config.model` | `string` | 是 | 模型名，设置为 `qwen-audio-3.1-asr-flash-message`。 |
 | `nls_config.sr_format` | `string` | 是 | 音频格式，取值为 `pcm` 或 `opus`。设为 `opus` 时，客户端仍传入PCM数据，由SDK编码为Opus。 |
 | `nls_config.sample_rate` | `number` | 是 | 采样率（Hz）。仅支持 `16000` Hz。 |
-| `nls_config.language_hints` | `string[]` | 否 | 待识别音频的语种，无默认值；不设置时由模型自动识别。最多支持设置 4 个值，超出时仅前 4 个生效。 仅在最终结果（`sentence_end=true`）生效，中间结果（`sentence_end=false`）不支持。 支持的语言代码请参见[客户端事件](qwen-asr-message-client-events-1721a061cc8750e6.md)。 |
+| `nls_config.language_hints` | `string[]` | 否 | 待识别音频的语种，无默认值；不设置时由模型自动识别。 仅在最终结果（`sentence_end=true`）生效，中间结果（`sentence_end=false`）不支持。 支持的语言代码请参见[客户端事件](qwen-asr-message-client-events-1721a061cc8750e6.md)。 |
 | `nls_config.max_sentence_silence` | `number` | 否 | VAD断句静音阈值（毫秒）。一段语音后的静音时长超过该阈值时，系统判定句子结束。默认值为 `800`，取值范围为 `[200, 6000]`。 |
 | `nls_config.heartbeat` | `boolean` | 否 | 是否启用心跳包，默认值为 `false`。启用后，在持续发送静音音频时可保持连接；未启用时，连接会在一定时间后因超时而断开。静音音频是音频文件或数据流中不包含声音信号的内容。 |
 | `nls_config.disfluency_removal_enabled` | `boolean` | 否 | 是否过滤语气词并对输出结果进行润色，默认值为 `false`。设置为 `true` 时启用。 |

@@ -1,134 +1,148 @@
 # agent development api aimiaobi 2023 08 01 dir other
 
-本页汇总 AiMiaoBi（全妙/妙笔）`2023-08-01` 版本 API 中「其他」目录下的接口，覆盖视频脚本生成、智能一键成片、内容审核、文档排版解析、PPT 任务查询、选题视角生成，以及 OSS 存储配置与数据集权限管理等辅助能力。这些接口不属于写作主链路，但在构建端到端内容生产流水线时经常需要配合调用。完整清单见 [其他](../../raw/_short/api-aimiaobi-2023-08-01-dir-other-1ce106dc7aeaa36d.md)。
+本页汇总 AiMiaoBi（妙笔/全妙）`2023-08-01` 版本 OpenAPI 中「其他」目录下的 13 个接口，覆盖视频脚本生成、智能一键成片、内容审核、文档排版、PPT 查询、选题视角生成，以及 OSS 存储配置与数据集权限管理。这些接口不属于写作主流程，多为异步任务型或配置型能力，调用方式与鉴权约定基本一致，但在业务空间标识、任务状态枚举上存在差异，接入时需逐一核对。
 
-## 接口总览
+## 接口清单
 
-| 分类 | 接口 | 用途 | RAM Action / 访问级别 |
+| 分组 | 接口 | 作用 | RAM Action |
 | --- | --- | --- | --- |
-| 视频 | RunVideoScriptGenerate | AI 生成视频剪辑口播脚本（流式） | `aimiaobi:RunVideoScriptGenerate` / create |
-| 视频 | SubmitSmartClipTask | 提交智能一键成片任务 | `aimiaobi:SubmitSmartClipTask` / create |
-| 视频 | GetSmartClipTask | 轮询成片任务结果 | `aimiaobi:GetSmartClipTask` / create |
-| 审核 | SubmitAuditTask | 提交内容审核任务 | `aimiaobi:SubmitAuditTask` / create |
-| 审核 | QueryAuditTask | 查询审核结果 | `aimiaobi:QueryAuditTask` / get |
-| 审核 | CancelAuditTask | 取消审核任务 | `aimiaobi:CancelAuditTask` / update |
-| 文档 | FetchParseDocumentLayoutTask | 获取排版/结构化解析结果 | 未透出 |
-| 文档 | GetPptInfo | 查询 PPT 任务与导出链接 | `aimiaobi:GetPptInfo` / create |
-| 写作辅助 | GenerateViewPoint | 基于文章片段生成选题视角 | `aimiaobi:GenerateViewPoint` / list |
-| 配置 | SaveOrUpdateOssConfig | 保存/更新业务空间 OSS 配置 | 未透出 |
-| 权限 | CreateDataPermissions / ListDataPermissions / DeleteDataPermissions | 数据集权限批量增删查 | 未透出 |
+| 视频 | RunVideoScriptGenerate | AI 生成视频剪辑脚本（流式） | `aimiaobi:RunVideoScriptGenerate` |
+| 视频 | SubmitSmartClipTask | 提交智能一键成片任务 | `aimiaobi:SubmitSmartClipTask` |
+| 视频 | GetSmartClipTask | 查询一键成片任务结果 | `aimiaobi:GetSmartClipTask` |
+| 审核 | SubmitAuditTask | 提交内容审核任务 | `aimiaobi:SubmitAuditTask` |
+| 审核 | QueryAuditTask | 查询审核结果 | `aimiaobi:QueryAuditTask` |
+| 审核 | CancelAuditTask | 取消审核任务 | `aimiaobi:CancelAuditTask` |
+| 文档 | FetchParseDocumentLayoutTask | 获取排版任务结构化结果 | 未透出 |
+| 文档 | GetPptInfo | 查询 PPT 任务信息与导出链接 | `aimiaobi:GetPptInfo` |
+| 写作辅助 | GenerateViewPoint | 生成选题视角 | `aimiaobi:GenerateViewPoint` |
+| 配置 | SaveOrUpdateOssConfig | 保存/更新 OSS 存储配置 | 未透出 |
+| 权限 | CreateDataPermissions | 批量授予数据集权限 | 未透出 |
+| 权限 | DeleteDataPermissions | 批量删除数据集权限 | 未透出 |
+| 权限 | ListDataPermissions | 分页查询数据集权限 | 未透出 |
 
-所有已透出授权信息的接口均为「全部资源」级授权，不支持资源级鉴权，无条件关键字与关联操作。
+完整目录见 [其他](../../raw/_short/api-aimiaobi-2023-08-01-dir-other-1ce106dc7aeaa36d.md)。
 
 ## 通用约定
 
-- **WorkspaceId**：绝大多数接口的必填参数，取值为百炼业务空间 ID（形如 `llm-xxx`）。缺失或错误会返回 `403 NoPermission`。
-- **异步任务模式**：`Submit*` 返回 `TaskId`，随后用 `Get*` / `Query*` / `Fetch*` 轮询状态，直到终态。
-- **统一响应壳**：`RequestId`、`Success`、`Code`、`Message`、`HttpStatusCode` + `Data`。注意示例中的 `Code: "NoData"` / `"DataNotExists"` 只是占位示例值，判断成功请以 `Success` 为准。
-- **调试**：可在 OpenAPI Explorer（`https://api.aliyun.com/api/AiMiaoBi/2023-08-01/<Action>`）直接运行并生成 SDK 代码，免去手工签名。
+- **业务空间标识**：绝大多数接口以 `WorkspaceId`（形如 `llm-xxx`）作为必填参数；仅 `GenerateViewPoint` 使用 `AgentKey`。
+- **响应结构**：非流式接口统一返回 `RequestId` / `Success` / `Code` / `Message` / `HttpStatusCode` + `Data`。流式接口（RunVideoScriptGenerate、审核结果内嵌的 `Response`）返回 `Header`（`Event`、`SessionId`、`TaskId`、`ErrorCode`）+ `Payload`（`Output.Text`、`Usage`）。
+- **异步模式**：`Submit*` 返回 `TaskId`，再通过 `Get*` / `Query*` / `Fetch*` 轮询状态与结果。
+- **调试**：所有接口均可在 OpenAPI Explorer（`https://api.aliyun.com/api/AiMiaoBi/2023-08-01/<Action>`）直接运行并生成 SDK 示例。
+- **错误码**：统一参见 AiMiaoBi 错误中心；`RunVideoScriptGenerate` 明确列出 `403 / NoPermission`，提示检查 `WorkspaceId` 取值。
 
-> **注意**：[GenerateViewPoint](../../raw/_short/api-aimiaobi-2023-08-01-generateviewpoint-2bad7e470e8c9975.md) 使用的是旧版 `AgentKey`（形如 `c160c841..._p_efm`）而非 `WorkspaceId`，与本目录其余接口不一致。新接入建议统一使用 WorkspaceId 体系接口，涉及 AgentKey 的调用需单独获取凭证。
+> **注意**：多篇文档的「正常返回示例」中同时出现 `Success: true` 与 `Code: "DataNotExists"`、`HttpStatusCode: 400`，这些是字段占位值而非真实成功响应。判断成败请以 `Success` 与实际 HTTP 状态码为准，不要照抄示例中的 `Code`。
 
-## 视频脚本与智能成片
+## 视频脚本与智能剪辑
 
 ### RunVideoScriptGenerate
 
-请求语法：`POST /miaobi/runVideoScriptGenerate`。详见 [RunVideoScriptGenerate - AI生成视频剪辑脚本](../../raw/_short/api-aimiaobi-2023-08-01-runvideoscriptgenerate-3bc899c41f140c1f.md)。
+`POST /miaobi/runVideoScriptGenerate`，流式返回脚本文本。关键参数（详见 [RunVideoScriptGenerate - AI生成视频剪辑脚本](../../raw/_short/api-aimiaobi-2023-08-01-runvideoscriptgenerate-3bc899c41f140c1f.md)）：
 
-关键参数：
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| WorkspaceId | string | 是 | 业务空间 ID |
+| Prompt | string | 是 | 脚本提示词，如「写一篇关于黄山旅游的脚本」 |
+| UseSearch | boolean | 否 | 开启后先做意图理解再联网检索参考素材 |
+| ScriptLength | string | 否 | 字数区间：`20~75`（10–15s）、`75~150`（15–30s）、`150~300`（约 30–60s）、`>=300`（≥60s） |
+| Language | string | 否 | `zh-CN`（默认）/ `en-US` |
+| ScriptNumber | integer | 否 | 默认 1，**最多 3 篇**；多篇并行流式返回，客户端按 `SessionId` 区分 |
 
-| 参数 | 必填 | 说明 |
-| --- | --- | --- |
-| `WorkspaceId` | 是 | 业务空间 ID |
-| `Prompt` | 是 | 脚本提示词，如「写一篇关于黄山旅游的脚本」 |
-| `UseSearch` | 否 | 是否意图理解后联网检索参考素材 |
-| `ScriptLength` | 否 | 篇幅区间字符串：`20~75`（10–15s）、`75~150`（15–30s）、`150~300`（30–60s）、`>=300`（≥60s） |
-| `Language` | 否 | `zh-CN`（默认）/ `en-US` |
-| `ScriptNumber` | 否 | 生成篇数，默认 1，**最多 3**；多篇并行流式返回，客户端按 `SessionId` 区分 |
+返回 `Payload.Output.Text` 为脚本文本，`Payload.Usage` 给出 `InputTokens` / `OutputTokens` / `TotalTokens`。超出篇数上限时 `Header.ErrorCode` 为 `ScriptNumberExceed`。
 
-返回为 SSE 风格结构：`Header`（`Event`、`SessionId`、`TaskId`、`TraceId`、`StatusCode`、`ErrorCode`/`ErrorMessage`）+ `Payload.Output.Text` + `Payload.Usage`（Input/Output/TotalTokens）。当 `Content-Type` 为 JSON 时，额外返回外层 `RequestId`/`Code`/`Success` 等字段。超限错误码示例：`ScriptNumberExceed`。
+### SubmitSmartClipTask
 
-### SubmitSmartClipTask → GetSmartClipTask
-
-一键成片为典型的提交—轮询组合，参数最复杂的接口之一，见 [SubmitSmartClipTask - 提交智能一键成片任务](../../raw/_short/api-aimiaobi-2023-08-01-submitsmartcliptask-f428eaea1e0c51a0.md)。
+提交一键成片任务，返回 `Data.TaskId`。请求体分三块（详见 [SubmitSmartClipTask - 提交智能一键成片任务](../../raw/_short/api-aimiaobi-2023-08-01-submitsmartcliptask-f428eaea1e0c51a0.md)）：
 
 **InputConfig（必填）**
-
-- `VideoIds[]`：素材列表，每项 `{Type, Id}`。`Type` 三选一：`materialId`（妙笔素材库引用 ID）、`fileKey`（妙笔 FileKey，如 `oss://default/bucket-name/filepath/video.mp4`）、`url`（可公开访问 URL）。
-- `Titles[]`、`BackgroundMusics[]`、`Stickers[]`、`SpeechTexts[]` 均可选。贴纸需给出 `X/Y/Width/Height` 与 `StickerId`。
+- `VideoIds[]`：素材列表，每项 `{Type, Id}`。`Type` 取 `materialId`（妙笔素材库引用 ID）、`fileKey`（妙笔 FileKey，如 `oss://default/bucket/path/video.mp4`）、`url`（公网可访问 URL）。
+- `Titles[]`、`SpeechTexts[]`：标题与口播脚本文本列表。
+- `BackgroundMusics[]`、`Stickers[]`：背景音乐与贴纸；贴纸需给出 `X/Y/Width/Height` 及 `StickerId`。
 
 **OutputConfig**
-
-- `FileName` **必须包含 `{index}` 占位符**（如 `test_{index}.mp4`），否则多路输出会冲突。
-- `Width`/`Height`（如 1920×1080）、`Count`（输出条数）、`MaxDuration`（秒）、`SaveToGeneratedContent`（是否入内容管理）。
+- `FileName`：**必须包含 `{index}`**，如 `test_{index}.mp4`。
+- `Width` / `Height` / `Count` / `MaxDuration`（秒）/ `SaveToGeneratedContent`。
 
 **EditingConfig**
+- `TitleConfig`、`AsrConfig`（字幕）：坐标 `X/Y` 支持两种量纲——`[0, 0.9999]` 为相对占比，`>=2` 的整数为绝对像素；`Alignment` 取 `TopLeft`…`BottomRight` 九宫格值；字幕另支持 `Font`（默认 `SimSun`）、`FontColor`（`#ffffff`）、`FontSize`（默认 0，最大 5000）、`Spacing`。
+- `SpeechConfig`：`Volume` `[0, 10.0]`（默认 1）、`Voice`（多音色英文逗号分隔，随机取一）、`Style`（`Gentle`/`Serious`/`Entertainment`）、`SpeechRate` `-500~500`（映射 0.5–2.0 倍速）。同时指定 `Voice` 与 `Style` 时 **`Voice` 优先**。
+- `BackgroundMusicConfig`：`Volume` `[0, 10.0]`；`Style` 取 `bgm-beauty`、`bgm-chinese-style`、`bgm-cuisine`、`bgm-dynamic`、`bgm-quirky`、`bgm-relaxing`、`bgm-romantic`、`bgm-upbeat`。**若 InputConfig 已指定背景音乐，该 Style 不生效**。
+- `MediaConfig.Volume`：素材原声音量，0 为静音。
+- `ExtendParam`：字符串形式的扩展参数，会与上述三个 Config 合并。
 
-- `TitleConfig` / `AsrConfig`：坐标 `X`/`Y` 支持两种量纲——`[0, 0.9999]` 表示相对宽/高占比，`>=2` 的整数表示绝对像素；`Alignment` 取九宫格枚举（`TopLeft` … `BottomRight`）。字幕另支持 `Font`（默认 SimSun）、`FontColor`（`#ffffff`）、`FontSize`（最大 5000）、`Spacing`。
-- `SpeechConfig`：`Volume` ∈ [0, 10.0]（默认 1）；`Voice` 可逗号分隔多个音色随机选取；`Style` 取 `Gentle`/`Serious`/`Entertainment`，**同时指定 Voice 与 Style 时以 Voice 优先**；`SpeechRate` ∈ [-500, 500]，映射 0.5×–2.0× 倍速（小于 1 倍速用系数 0.002，大于 1 倍速用 0.001）。
-- `BackgroundMusicConfig`：`Volume` ∈ [0, 10.0]；`Style` 提供 `bgm-beauty`/`bgm-chinese-style`/`bgm-cuisine`/`bgm-dynamic`/`bgm-quirky`/`bgm-relaxing`/`bgm-romantic`/`bgm-upbeat`。**若 InputConfig 已显式传入背景音乐，该 Style 不生效。**
-- `MediaConfig.Volume`：原视频素材音量，0 为静音。
-- `ExtendParam`：字符串形式的扩展参数，会与 inputConfig/outputConfig/editingConfig 合并。
+### GetSmartClipTask
 
-**结果查询**：[GetSmartClipTask](../../raw/_short/api-aimiaobi-2023-08-01-getsmartcliptask-c9166cfc941760b9.md) 传 `WorkspaceId` + `TaskId`，返回 `Data.Status` 与 `SubJobs[]`。每个子任务含 `SubJobId`、`Status`、`FileKey` 及 `FileAttr`（`FileName`、`FileLength`、`Duration`、`Width`、`Height`、`TmpUrl`）。
+入参 `WorkspaceId` + `TaskId`。返回 `Data.Status` 与 `Data.SubJobs[]`，每个子任务含 `SubJobId`、`Status`、`ErrorMessage`、`FileKey` 及 `FileAttr`（`FileName`、`FileLength`、`Duration`、`Width`、`Height`、`TmpUrl`）。
 
-> **注意**：`FileAttr.TmpUrl` 为临时访问链接，**1 小时后过期**，需要长期保存请及时转存或走 OSS FileKey。另外任务状态枚举拼写为 `SUCCESSED`（非 `SUCCEEDED`），客户端做字符串匹配时不要写错。
+> **注意**：`FileAttr.TmpUrl` 为临时访问地址，**1 小时过期**，需要长期保存请自行转存。另外 `FileLength` 在参数表中标为 string，示例中却是数字，解析时建议做兼容。
 
 ## 内容审核
 
-三个接口构成完整生命周期：
+三个接口配合使用：
 
-1. **SubmitAuditTask**：可传 `ArticleId`（已有文章）或直接传 `Content` / `HtmlContent` / `Title`，返回 `Data.TaskId`。该接口文档同时说明全妙产品支持 iframe 嵌入定制方案。
-2. **QueryAuditTask**：`ContentAuditTaskId` 与 `ArticleId` **二选一**。返回 `Data` 中包含 `TaskStatus`（整型）、`Status`（字符串）、`Content`、`HtmlContent`、`Title`、`AuditTime`，以及 `Response.Header` / `Response.Payload.Output.Text`（JSON 数组结构的审核结论）与 Token 用量。
-3. **CancelAuditTask**：同样 `ContentAuditTaskId` / `ArticleId` 二选一，`Data` 为布尔值表示是否取消成功。
+1. [SubmitAuditTask](../../raw/_short/api-aimiaobi-2023-08-01-submitaudittask-c89e9e79c8c2943f.md)：可传 `ArticleId`（已有文章）或直接传 `Content` / `HtmlContent` / `Title`，返回 `Data.TaskId`。该文档同时说明全妙产品支持 iframe 嵌入定制。
+2. [QueryAuditTask - 查询审核结果](../../raw/_short/api-aimiaobi-2023-08-01-queryaudittask-4649ac6969ac59fc.md)：`ContentAuditTaskId` 与 `ArticleId` **二选一**。返回 `Data` 含 `Content`、`HtmlContent`、`Title`、`AuditTime`，以及 `Response.Header` / `Response.Payload.Output.Text`（JSON 数组结构的审核结论）与 Token 用量。
+3. [CancelAuditTask - 取消审核任务](../../raw/_short/api-aimiaobi-2023-08-01-cancelaudittask-2c8ab9606eeda99c.md)：同样按任务 ID 或文章 ID 二选一，`Data` 为 boolean 表示是否取消成功。
 
-> **注意**：[QueryAuditTask - 查询审核结果](../../raw/_short/api-aimiaobi-2023-08-01-queryaudittask-4649ac6969ac59fc.md) 同时返回两套状态字段：`TaskStatus`（0 待执行 / 1 执行中 / 2 成功 / 3 暂停 / 4 失败 / 6 取消）与 `Status`（PENDING / RUNNING / SUCCESSED / SUSPENDED / FAILED / CANCELLED）。二者语义重叠且整型枚举缺少 5，建议统一以字符串 `Status` 为准，避免双份判断逻辑不一致。
+> **注意**：`QueryAuditTask` 同时返回数字型 `TaskStatus`（0 待执行 / 1 执行中 / 2 成功 / 3 暂停 / 4 失败 / 6 取消，**无 5**）与字符串型 `Status`（`PENDING`/`RUNNING`/`SUCCESSED`/`SUSPENDED`/`FAILED`/`CANCELLED`）。两者语义重复，建议以字符串 `Status` 为准并做兜底映射。
 
-## 文档解析与 PPT
+## 文档排版与 PPT
 
-**FetchParseDocumentLayoutTask**：传 `WorkspaceId` + `TaskId`，返回 `Data.TaskStats` 与 `LayoutResult.Elements[]`。每个元素含 `Index`、`Type`、`Content`、`FormatContent`（标题去掉序号后的纯文本）。支持的 `Type`：`HEADING`、`H1`–`H6`、`PARAGRAPH`、`SIGNATURE`、`FOOTNOTE`、`TABLE`、`CODE_BLOCK`、`ATTACHMENT`、`BLOCKQUOTE`。适合把公文/报告类长文转成结构化 JSON 后再做二次渲染。
+- **FetchParseDocumentLayoutTask**：入参 `WorkspaceId` + `TaskId`（均必填）。返回 `Data.TaskStats` 与 `Data.LayoutResult.Elements[]`，每个元素含 `Index`、`Type`、`Content`、`FormatContent`（标题去掉序号后的纯文本）。`Type` 枚举：`HEADING`、`H1`–`H6`、`PARAGRAPH`、`SIGNATURE`、`FOOTNOTE`、`TABLE`、`CODE_BLOCK`、`ATTACHMENT`、`BLOCKQUOTE`。适合把公文/报告还原为结构化大纲。
+- **GetPptInfo**：入参 `WorkspaceId`、`ExternalUserId`、`TaskId`（文档中均标为非必填）。返回 `Data` 含 `Query`（原始输入）、`PptProcessId`、`PptArtifactId`、`PptArtifactCover`（封面图）、`ExportTaskId` 与 `ExportFileLink[]`（`.pptx` 下载链接）。
 
-> **注意**：该接口返回字段名为 `TaskStats`（疑似 `TaskStatus` 拼写遗留），且原始文档的示例值直接把枚举说明文本塞进了字段里，实际取值应为单个枚举字符串。解析时请按字段名 `TaskStats` 读取，不要臆改为 `TaskStatus`。
+> **注意**：`GetPptInfo` 与 `FetchParseDocumentLayoutTask` 的「请求语法」在原文中为空（`POST  HTTP/1.1`），未给出 URI 路径；`GetSmartClipTask`、`SubmitSmartClipTask`、审核三接口等也未列出请求语法。实际路径请以 OpenAPI Explorer 或官方 SDK 生成的代码为准，不要按 `RunVideoScriptGenerate` 的 `/miaobi/xxx` 规律自行推断。
 
-**GetPptInfo**：按 `TaskId`（可选 `WorkspaceId`、`ExternalUserId`）查询 PPT 任务，返回 `Query`（原始输入）、`PptProcessId`、`PptArtifactId`、`PptArtifactCover`（封面图）、`ExportTaskId` 与 `ExportFileLink[]`（`.pptx` 下载链接数组）。
+## 选题视角生成
 
-## 存储配置与数据权限
+[GenerateViewPoint](../../raw/_short/api-aimiaobi-2023-08-01-generateviewpoint-2bad7e470e8c9975.md) 用于基于文章片段生成可选的写作视角：
 
-**SaveOrUpdateOssConfig**：为业务空间绑定 OSS，参数 `WorkspaceId`（必填）、`BucketName`、`EndPoint`（如 `oss-cn-shanghai.aliyuncs.com`）。返回 `Data.Enable` 为字符串 `"1"`（可用）/ `"0"`（不可用）。这是使用 `fileKey` 类型素材（`oss://...`）的前置配置。
+- `AgentKey`（string，必填）：形如 `c160c841c8e54295bf2f441432785944_p_efm`。
+- `ReferenceData.MiniDoc[]`（string 数组，可选）：传入的文章片段。
+- 返回 `Data[].Point` 为生成的视角文本。
 
-> **注意**：请求参数写作 `EndPoint`，返回体写作 `Endpoint`，大小写不一致；序列化时请分别按各自拼写处理。
+> **注意**：本接口使用 `AgentKey` 而非其余接口的 `WorkspaceId`，两者获取路径不同，不能互相替代。此外其 RAM 访问级别标为 `list`，而 `GetSmartClipTask`、`GetPptInfo` 等查询类接口却标为 `create`，配置 RAM 策略时按文档给出的 Action 名称授权即可，不要依据访问级别推断读写语义。
 
-**数据集权限三件套**（`DataType` 目前仅支持 `dataset`，`DataId` 示例 `SystemSearch.QuarkCommonNews`）：
+## 存储配置与数据集权限
 
-- `CreateDataPermissions`：`WorkspaceId` + `DataType` + `DataId` + `PermissionUserInfos[]`。用户标识规则：RAM 子账号填账号 aliuid；角色用户填 `AssumedRoleUser${roleId}`。
-- `ListDataPermissions`：支持 `DataType`/`DataId` 过滤与 `PageNumber`（默认 1）/`PageSize` 分页，返回 `Data[]`（含 `Id`、`UserId`、`Username`、`Permission`、`CreateTime`）与 `TotalCount`。当前 `Permission` 默认且仅有 `read`。
-- `DeleteDataPermissions`：传 `WorkspaceId` + `Ids[]`（整型主键，来自 List 返回的 `Id`）批量删除。
+### SaveOrUpdateOssConfig
 
-典型用法：先 List 拿到主键 `Id`，再按需 Create/Delete，实现搜索数据集的子账号级授权管控。
+参数：`WorkspaceId`（必填）、`BucketName`、`EndPoint`（如 `oss-cn-shanghai.aliyuncs.com`）。返回 `Data` 含 `BucketName`、`Endpoint`、`Enable`（`"1"` 可用 / `"0"` 不可用，字符串类型）。
 
-## 限制与注意事项
+> **注意**：请求参数名为 `EndPoint`（大写 P），返回字段名为 `Endpoint`（小写 p），序列化时勿混用。
 
-- **脚本篇数上限 3**：`ScriptNumber > 3` 触发 `ScriptNumberExceed`；多篇场景必须按 `SessionId` 分流处理流式片段。
-- **文件名占位符**：成片 `OutputConfig.FileName` 缺少 `{index}` 会导致多输出命名冲突。
-- **临时链接时效**：成片 `TmpUrl` 1 小时过期；PPT `ExportFileLink` 亦为导出链接，建议落库前校验可用性。
-- **权限粒度**：本目录接口全部为「全部资源」级授权，无法按 workspace 做资源级 RAM 限制，需在应用层用 `WorkspaceId` + 数据集权限接口自行约束。
-- **参数必填性不一致**：`SubmitAuditTask` / `QueryAuditTask` / `CancelAuditTask` / `GetPptInfo` 的 `WorkspaceId` 标注为「否」，而视频与权限类接口标注为「是」。实践中建议**一律显式传入 WorkspaceId**，避免落到默认空间导致 `NoPermission` 或数据串空间。
-- **错误排查**：`403 NoPermission` 的首要排查点是 `WorkspaceId` 赋值；其余错误码统一查阅 AiMiaoBi 2023-08-01 错误中心。
+### 数据集权限三件套
+
+- **CreateDataPermissions**：`WorkspaceId`、`DataType`（当前仅 `dataset`）、`DataId`（如 `SystemSearch.QuarkCommonNews`）、`PermissionUserInfos[]`。用户标识 `PermissionUserId` 规则：RAM 子账号填账号 **aliuid**；角色用户填 `AssumedRoleUser${roleId}`。
+- **ListDataPermissions**：按 `DataType` / `DataId` 过滤，`PageNumber`（默认 1）+ `PageSize` 分页，返回 `Data[]`（`Id`、`UserId`、`Username`、`DataType`、`DataId`、`Permission`、`CreateUser`、`CreateTime`）与 `TotalCount`。`Permission` 默认只读 `read`。
+- **DeleteDataPermissions**：`WorkspaceId` + `Ids[]`（integer 主键数组），主键来自 List 返回的 `Id`。
+
+典型流程：List 查出 `Id` → Delete 批量回收；或 Create 批量授权 → List 校验。
+
+## 限制与注意事项汇总
+
+1. `RunVideoScriptGenerate` 单次最多生成 3 篇脚本，超限报 `ScriptNumberExceed`；多篇结果需按 `SessionId` 分流处理。
+2. `SubmitSmartClipTask` 的 `OutputConfig.FileName` 必须含 `{index}` 占位符；素材 ID 的 `Type` 与实际 `Id` 形式必须匹配（`fileKey` 对应 `oss://...`）。
+3. 智能剪辑产物 `TmpUrl` 有效期 1 小时。
+4. 坐标类参数（标题、字幕、贴纸）注意百分比与像素两种量纲的分界：`[0, 0.9999]` 为占比，`>=2` 整数为像素。
+5. 任务状态枚举跨接口不统一：`GetSmartClipTask` 使用 `CANCELED`（单 L），`FetchParseDocumentLayoutTask` 与 `QueryAuditTask.Status` 使用 `CANCELLED`（双 L），做统一状态机时需兼容。
+6. `SaveOrUpdateOssConfig`、`FetchParseDocumentLayoutTask` 及三个 DataPermissions 接口「暂无授权信息透出」，无法通过 RAM 做细粒度 Action 授权，需依赖业务空间层面的权限控制。
+7. `SubmitSmartClipTask` 原文的返回参数表在 `Data.TaskId` 处截断，其余返回字段（`Code`/`Success`/`RequestId` 等）参照同族 `PlainResult` 结构，接入前建议以 OpenAPI Explorer 实测为准。
+8. 所有异步任务需自行实现轮询与超时控制，文档未给出轮询间隔与任务保留时长。
 
 ## 来源文档
 
 - [其他](../../raw/_short/api-aimiaobi-2023-08-01-dir-other-1ce106dc7aeaa36d.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-other)
 - [RunVideoScriptGenerate - AI生成视频剪辑脚本](../../raw/_short/api-aimiaobi-2023-08-01-runvideoscriptgenerate-3bc899c41f140c1f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runvideoscriptgenerate)
-- [SubmitSmartClipTask - 提交智能一键成片任务](../../raw/_short/api-aimiaobi-2023-08-01-submitsmartcliptask-f428eaea1e0c51a0.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitsmartcliptask)
 - [GetSmartClipTask - 获取智能剪辑任务结果](../../raw/_short/api-aimiaobi-2023-08-01-getsmartcliptask-c9166cfc941760b9.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getsmartcliptask)
+- [SubmitSmartClipTask - 提交智能一键成片任务](../../raw/_short/api-aimiaobi-2023-08-01-submitsmartcliptask-f428eaea1e0c51a0.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitsmartcliptask)
 - [SaveOrUpdateOssConfig](../../raw/_short/api-aimiaobi-2023-08-01-saveorupdateossconfig-90d3b00a842fbe4f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-saveorupdateossconfig)
-- [CreateDataPermissions](../../raw/_short/api-aimiaobi-2023-08-01-createdatapermissions-92bb8122d208ea90.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-createdatapermissions)
 - [ListDataPermissions](../../raw/_short/api-aimiaobi-2023-08-01-listdatapermissions-221440708fc649f4.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listdatapermissions)
+- [CreateDataPermissions](../../raw/_short/api-aimiaobi-2023-08-01-createdatapermissions-92bb8122d208ea90.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-createdatapermissions)
 - [DeleteDataPermissions](../../raw/_short/api-aimiaobi-2023-08-01-deletedatapermissions-ea275f3378d861c1.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletedatapermissions)
 - [GetPptInfo](../../raw/_short/api-aimiaobi-2023-08-01-getpptinfo-204afb4585337757.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getpptinfo)
+- [FetchParseDocumentLayoutTask](../../raw/_short/api-aimiaobi-2023-08-01-fetchparsedocumentlayout-4560135ea6cda4ce.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-fetchparsedocumentlayouttask)
 - [GenerateViewPoint](../../raw/_short/api-aimiaobi-2023-08-01-generateviewpoint-2bad7e470e8c9975.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-generateviewpoint)
 - [CancelAuditTask - 取消审核任务](../../raw/_short/api-aimiaobi-2023-08-01-cancelaudittask-2c8ab9606eeda99c.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-cancelaudittask)
-- [FetchParseDocumentLayoutTask](../../raw/_short/api-aimiaobi-2023-08-01-fetchparsedocumentlayout-4560135ea6cda4ce.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-fetchparsedocumentlayouttask)
 - [QueryAuditTask - 查询审核结果](../../raw/_short/api-aimiaobi-2023-08-01-queryaudittask-4649ac6969ac59fc.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-queryaudittask)
 - [SubmitAuditTask](../../raw/_short/api-aimiaobi-2023-08-01-submitaudittask-c89e9e79c8c2943f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitaudittask)
 

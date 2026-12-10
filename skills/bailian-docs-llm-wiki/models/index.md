@@ -1,6 +1,6 @@
 # 百炼模型市场索引
 
-> 自动生成 · 共 134 个模型家族 · 358 个主干模型 · 更新于 2026-12-10
+> 自动生成 · 共 134 个模型家族 · 359 个主干模型 · 更新于 2026-12-11
 
 **机器查询走结构化文件**：
 
@@ -20,7 +20,7 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 ## 文本生成 `TG` — 36 个家族
 
 - [AntDigital](groups/antdigital-models-market-place.json) — 由蚂蚁数科提供的Ling系列模型的API服务
-  - 模型：`antdigital/Ling-3.1-flash`
+  - 模型：`antdigital/Ling-3.1-flash`, `antdigital/ling-3.2-air`
 - [Decision Model](groups/decision-model.json) — 面向高频业务判断的结构化决策模型，可根据文本或业务状态并行完成分类、是非判断与评分，并返回概率分布和置信度，适用于工单分流、内容审核、智能体路由与结果校验等场景。
   - 模型：`decision-model`, `decision-model-preview`
 - [DeepSeek](groups/deepseek.json) — DeepSeek 系列模型覆盖通用对话、复杂推理与多模态理解等场景，提供 Flash、Pro 等不同规格，可根据效果、响应速度和成本灵活选择。

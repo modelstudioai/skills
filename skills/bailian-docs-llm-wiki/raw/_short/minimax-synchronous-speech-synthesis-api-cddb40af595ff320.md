@@ -18,6 +18,10 @@ source_url: https://help.aliyun.com/zh/model-studio/minimax-synchronous-speech-s
 
 ## URL
 
+> **说明**
+>
+> 将环境变量 `DASHSCOPE_API_KEY` 设为所选地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[非实时语音合成](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/non-realtime-tts-user-guide.md#4a43cc1bb7kxg)。
+
 <a id="sec-tabs"></a>
 
 <a id="华北2-北京"></a>
@@ -26,9 +30,14 @@ source_url: https://help.aliyun.com/zh/model-studio/minimax-synchronous-speech-s
 
 #### 华北2（北京）
 
-HTTP请求地址：`POST https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
-
-SDK调用配置的base\_url：`https://dashscope.aliyuncs.com/api/v1`
+-   HTTP 调用
+    
+    POST`https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+    
+-   SDK 调用
+    
+    base\_url`https://dashscope.aliyuncs.com/api/v1`
+    
 
 <a id="headers"></a>
 

@@ -106,7 +106,7 @@ try {
 | `format` | `'pcm' \| 'wav' \| 'mp3' \| 'opus' \| 'speex' \| 'aac' \| 'amr'` | 否 | 音频格式，默认 `pcm`；WAV 使用 PCM 编码，Opus/Speex 使用 Ogg 封装，AMR 使用 AMR-NB。 |
 | `sampleRate` | `number` | 否 | 音频采样率，使用 `16000` Hz。 |
 | `vocabularyId` | `string` | 否 | 预编译热词列表 ID。 |
-| `languageHints` | `string[]` | 否 | 识别语言提示，最多使用前 4 个值；未设置时自动识别。 |
+| `languageHints` | `string[]` | 否 | 识别语言提示；未设置时自动识别。 |
 | `disfluencyRemovalEnabled` | `boolean` | 否 | 过滤语气词并润色结果，默认 `false`。 |
 | `maxSentenceSilence` | `number` | 否 | VAD 断句静音阈值（ms），范围 `[200,6000]`，默认 `800`。 |
 | `heartbeat` | `boolean` | 否 | 静音保活开关，默认 `false`；开启后需持续发送静音音频。 |

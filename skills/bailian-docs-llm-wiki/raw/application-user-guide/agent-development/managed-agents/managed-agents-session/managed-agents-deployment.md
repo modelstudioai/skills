@@ -129,7 +129,7 @@ curl -X POST "$AGENTSTUDIO_URL/deployments" \
 | 查看任务 | `bl managed-agent deployment list` / `get` / `search` |
 | 查看运行记录 | `bl managed-agent deployment runs list` / `runs get` |
 
-更多命令参见 [Managed Agent 命令参考](../managed-agents-start-using/managed-agents-cli.md)。
+更多命令参见 [Managed Agent 命令参考](https://help.aliyun.com/zh/model-studio/managed-agents-cli)。
 
 <a id="下一步"></a>
 

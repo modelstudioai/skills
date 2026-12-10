@@ -30,7 +30,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-agent-definit
 
 > **重要**
 >
-> 也可通过阿里云百炼 CLI 以基础设施即代码方式管理智能体：`bl managed-agent init` 生成配置模板，`bl managed-agent plan` 预览变更，`bl managed-agent apply` 一键创建。详见[使用 CLI](../managed-agents-start-using/managed-agents-cli.md)。
+> 也可通过阿里云百炼 CLI 以基础设施即代码方式管理智能体：`bl managed-agent init` 生成配置模板，`bl managed-agent plan` 预览变更，`bl managed-agent apply` 一键创建。详见[使用 CLI](https://help.aliyun.com/zh/model-studio/managed-agents-cli)。
 
 <a id="fig-code-group"></a>
 

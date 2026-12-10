@@ -16,7 +16,9 @@ Qwen-ASR-Realtime 实时语音识别服务通过 WebSocket 协议，接收实时
 
 ## 接口地址
 
-WebSocket URL 固定如下，通过查询参数 `model` 指定要调用的模型名称（将 `<model_name>` 替换为实际的模型）：
+> **说明**
+>
+> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[实时语音识别](../model-user-guide/model-experience/speech-and-audio/speech-recognition/real-time-speech-recognition-user-guide.md#4a43cc1bb7kxg)。
 
 <a id="sec-tabs"></a>
 
@@ -26,9 +28,7 @@ WebSocket URL 固定如下，通过查询参数 `model` 指定要调用的模型
 
 #### 华北2（北京）
 
-`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=<model_name>`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
+WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime`
 
 <a id="新加坡"></a>
 
@@ -36,22 +36,7 @@ WebSocket URL 固定如下，通过查询参数 `model` 指定要调用的模型
 
 #### 新加坡
 
-`wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/realtime?model=<model_name>`
-
-调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
-
-> **重要**
->
-> 阿里云百炼为华北2（北京）、新加坡地域推出了业务空间专属域名，能够为推理请求提供卓越的性能和更高的稳定性，建议迁移至新域名：
->
-> -   华北2（北京）地域：从 `dashscope.aliyuncs.com` 迁移至 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`
-> -   新加坡地域：从 `dashscope-intl.aliyuncs.com` 迁移至 `{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com`
->
-> `{WorkspaceId}`需要替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。现有域名仍可正常使用。
-
-> **重要**
->
-> URL 必须使用 `wss://` 协议。Authorization 在请求头中设置（参见[请求头](qwen-asr-realtime-interaction-process-31afcd7f0ef186a0.md#b02603aacf7e9)），模型通过 URL 查询参数 `model` 指定。
+WebSocket`wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/realtime`
 
 <a id="请求头"></a>
 
@@ -157,6 +142,8 @@ WebSocket URL 固定如下，通过查询参数 `model` 指定要调用的模型
 ## 调用示例
 
 以下示例使用 qwen3-asr-flash-realtime。在[控制台获取 API Key 和 Base URL](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)，分别配置环境变量 `DASHSCOPE_API_KEY` 和 `DASHSCOPE_BASE_URL`。
+
+通过 URL 查询参数 `model` 指定模型；调用其他模型时，将示例中的 `qwen3-asr-flash-realtime` 替换为所选模型 ID。
 
 下载[示例音频](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav)并保存为 `asr_example.wav`。音频为 16 kHz、单声道、16-bit PCM 编码的 WAV 文件。
 

@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/machine-translation
 
 # 翻译能力（Qwen-MT）
 
-Qwen-MT模型是基于Qwen3模型优化的机器翻译大语言模型，支持92个语种（包括中、英、日、韩、法、西、德、泰、印尼、越、阿等）互译，且提供了术语干预、领域提示、记忆库等能力，提升模型在复杂应用场景下的翻译效果。
+Qwen-MT模型是基于Qwen模型优化的机器翻译大语言模型，支持92个语种（包括中、英、日、韩、法、西、德、泰、印尼、越、阿等）互译，且提供了术语干预、领域提示、记忆库等能力，提升模型在复杂应用场景下的翻译效果。
 
 <a id="工作方式"></a>
 
@@ -2081,4 +2081,4 @@ A：[Dify](https://cloud.dify.ai/apps)的最新版通义千问插件已支持 Qw
 
 ## API参考
 
-Qwen-MT 模型的输入与输出参数请参考[Qwen-MT 翻译模型](../../../../model-api-reference/qwen-mt-translation-models/qwen-mt-api.md)。
+Qwen-MT 模型的输入与输出参数请参考[Qwen-MT 翻译模型](../../../../model-api-reference/more-models/qwen-mt-api.md)。

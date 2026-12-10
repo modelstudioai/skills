@@ -13,7 +13,7 @@ source_url: https://help.aliyun.com/zh/model-studio/fun-asr-realtime-aoq-access
 ## 准备工作
 
 -   选择支持 AOQ 的型号。具体支持范围参见[模型与协议支持范围](../model-api-reference/realtime-api-directory/realtime-api-overview.md#rtov-s02h2)。
--   在业务 AppServer 配置与调用地域和业务空间匹配的 [API Key](../model-api-reference/preparations/get-api-key.md)。
+-   如需了解完整的鉴权流程，请参见[建连鉴权详解](../model-api-reference/realtime-api-directory/realtime-api-overview.md#tkauth-auth-detail-title)。
 -   从[SDK 下载](../model-api-reference/more-about-models/realtime-api-aoq-api/realtime-sdk-download.md)导入对应平台的 AOQ SDK。下文以 Android Java 和 Opus 传输为例，请同时导入 Opus 插件。使用麦克风采集时，请在客户端申请录音权限。
 
 <a id="1-获取连接凭证"></a>
@@ -24,15 +24,33 @@ source_url: https://help.aliyun.com/zh/model-studio/fun-asr-realtime-aoq-access
 
 > **说明**
 >
-> 如需了解完整的鉴权流程，请参见[建连鉴权详解](../model-api-reference/realtime-api-directory/realtime-api-overview.md#tkauth-auth-detail-title)。
+> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[实时语音识别](../model-user-guide/model-experience/speech-and-audio/speech-recognition/real-time-speech-recognition-user-guide.md#4a43cc1bb7kxg)。
 
-在 AppServer 设置环境变量 `DASHSCOPE_API_KEY`，用[所选地域及业务空间的接入域名](../model-user-guide/get-started-with-models/regions.md)替换 `{endpoint}`。Fun-ASR-Realtime 使用 Inference 建连路径，以下以 `fun-asr-realtime` 为例。
+<a id="sec-tabs"></a>
+
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
+
+POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/webrtc/inference`
+
+<a id="新加坡"></a>
+
+<a id="新加坡-h4"></a>
+
+#### 新加坡
+
+POST`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/webrtc/inference`
+
+以下示例使用华北2（北京）地域的 `fun-asr-realtime`。调用其他模型时，将 URL 查询参数 `model` 的值替换为所选模型 ID。
 
 <a id="code-block"></a>
 
 ```bash
 curl -X POST \
-  "https://{endpoint}/api/v1/webrtc/inference?model=fun-asr-realtime" \
+  "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/webrtc/inference?model=fun-asr-realtime" \
   -H "Authorization: Bearer ${DASHSCOPE_API_KEY}" \
   -H "Content-Type: application/json" \
   -H "x-dashscope-rtc-transport: moq" \

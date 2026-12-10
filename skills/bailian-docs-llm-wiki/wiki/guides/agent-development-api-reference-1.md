@@ -1,167 +1,36 @@
 # agent development api reference 1
 
-本文档汇总百炼平台全妙轻应用（QuanMiaoLightApp）`2024-08-01` 版本的 OpenAPI 参考信息，涵盖服务接入点、功能分类、授权机制及版本变更。该 API 采用 ROA 签名风格，提供多语言预置 SDK，支持电商文案写作、影视剧本创作、视频理解与拆条、企业 VOC 挖掘等十余个业务场景的在线和异步调用。
+本页汇总百炼「全妙轻应用」系列（产品代码 `QuanMiaoLightApp`，版本 `2024-08-01`）的 OpenAPI 参考信息，包括 API 标准与 SDK、服务接入点、RAM 授权、按业务场景划分的接口清单以及版本变更记录。适用于需要通过 API 而非控制台集成轻应用能力（文案写作、剧本创作、视频理解与拆条、热榜问答、VOC/标签挖掘、内容审核、作文批改等）的开发者。各接口的完整入参、出参与错误码请以 [API参考](../../raw/_short/api-reference-1-bd7b12764ecc4c91.md) 下对应子文档为准。
 
----
+## 一、API 标准与接入准备
 
-## 服务接入点
+- **签名风格**：ROA。官方已提供多语言预置 SDK，建议优先使用 SDK 调用，避免自行处理签名细节。
+- **自签名成本**：文档明确说明自签名对接约需 5 个工作日，建议先通过服务钉钉群（147535001692）获取指导。
+- **凭证准备**：调用前需准备账号与 AccessKey；SDK、CLI 等客户端工具均依赖 AccessKey 鉴权。
+- **安全建议**：不要使用阿里云主账号 AccessKey。创建仅具备 API 访问权限的 RAM 用户，并按最小权限原则（PoLP）配置策略。
 
-当前仅支持华北2（北京）地域，详见 [服务接入点](../../raw/_short/api-quanmiaolightapp-2024-08-01-endpoint-4d4e2ec8c206af82.md)。
+详见 [API概览](../../raw/_short/api-quanmiaolightapp-2024-08-01-overview-0bb70ed3772b8ff1.md)。
 
-| 地域 | 地域 ID | 公网接入地址 | VPC 接入地址 |
-|------|---------|-------------|-------------|
-| 华北2（北京） | `cn-beijing` | `quanmiaolightapp.cn-beijing.aliyuncs.com` | `quanmiaolightapp-vpc.cn-beijing.aliyuncs.com` |
+> **注意**：本组参考文档未披露各轻应用底层使用的具体模型名称与版本，也未给出模型可选参数（如 temperature、top_p）。模型能力由轻应用侧封装，开发者只能通过各接口自身的业务参数控制输出，不要按通用文本生成 API 的参数假设进行开发。
 
-> **注意**：目前仅有 `cn-beijing` 一个地域可用，暂无其他地域接入点。如需跨地域访问，请通过公网地址调用。
+## 二、服务接入点
 
----
+当前仅公布一个地域：
 
-## 功能分类与 API 列表
+| 地域名称 | 地域 ID | 公网接入地址 | VPC 接入地址 |
+| --- | --- | --- | --- |
+| 华北2（北京） | cn-beijing | `quanmiaolightapp.cn-beijing.aliyuncs.com` | `quanmiaolightapp-vpc.cn-beijing.aliyuncs.com` |
 
-根据 [API概览](../../raw/_short/api-quanmiaolightapp-2024-08-01-overview-0bb70ed3772b8ff1.md)，QuanMiaoLightApp 按业务场景划分为以下类别：
+来源：[服务接入点](../../raw/_short/api-quanmiaolightapp-2024-08-01-endpoint-4d4e2ec8c206af82.md)。跨地域部署时需注意：无其他地域接入点可选，VPC 调用要求业务侧同样位于 cn-beijing。
 
-### 电商零售推广文案写作
+## 三、RAM 授权
 
-| API | 说明 |
-|-----|------|
-| `RunMarketingInformationWriting` | 生成电商零售推广文案 |
-| `RunMarketingInformationExtract` | 电商零售内容实体抽取 |
+- **RamCode**：`quanmiaolightapp`，授权粒度为**操作级**。
+- **Resource**：不支持资源 ARN，策略中必须写 `"Resource": "*"`。
+- **Condition**：未定义产品级条件关键字，仅可使用通用条件关键字。
+- **Action 命名**：`quanmiaolightapp:<ApiName>`，例如 `quanmiaolightapp:RunVideoAnalysis`、`quanmiaolightapp:GetEssayCorrectionTask`。
 
-### 传媒/零售文章风格与格式学习
-
-| API | 说明 |
-|-----|------|
-| `RunStyleWriting` | 学习并模仿指定文章的风格与格式进行写作 |
-
-### 影视互娱剧本创作
-
-| API | 说明 |
-|-----|------|
-| `RunScriptRefine` | 剧本对话内容整理 |
-| `RunScriptChat` | 交互式长剧本创作 |
-| `RunScriptPlanning` | 剧本策划 |
-| `RunScriptContinue` | 剧本续写 |
-
-### 影视传媒视频理解
-
-| API | 说明 |
-|-----|------|
-| `RunVideoAnalysis` | 在线视频理解任务 |
-| `SubmitVideoAnalysisTask` | 提交视频理解异步任务 |
-| `GetVideoAnalysisTask` | 获取异步任务状态和结果 |
-| `UpdateVideoAnalysisConfig` | 更新视频理解配置 |
-| `GetVideoAnalysisConfig` | 获取视频理解基础配置 |
-| `UpdateVideoAnalysisTask` | 修改异步任务状态（仅支持取消） |
-| `UpdateVideoAnalysisTasks` | 批量取消视频理解任务 |
-
-### 影视传媒智能拆条
-
-| API | 说明 |
-|-----|------|
-| `RunVideoDetectShot` | 在线视频拆条任务 |
-| `SubmitVideoDetectShotTask` | 提交视频拆条异步任务 |
-| `GetVideoDetectShotTask` | 获取拆条异步任务结果 |
-| `UpdateVideoDetectShotTask` | 修改拆条任务状态（仅支持取消） |
-| `UpdateVideoDetectShotConfig` | 更新拆条配置 |
-| `GetVideoDetectShotConfig` | 获取拆条配置 |
-
-> **注意**：使用智能拆条功能前，需先在百炼控制台免费开通"影视传媒视频理解"服务。拆条支持三种场景：节目场景、新闻场景、其他场景。
-
-### 车机网络热点信息互动问答
-
-| API | 说明 |
-|-----|------|
-| `RunHotTopicChat` | 播报单（热榜）问答，支持新闻和开放域内容 |
-| `RunHotTopicSummary` | 流式生成自定义风格的热点摘要 |
-
-### 泛企业 VOC 挖掘
-
-| API | 说明 |
-|-----|------|
-| `RunEnterpriseVocAnalysis` | 在线企业 VOC 分析 |
-| `SubmitEnterpriseVocAnalysisTask` | 提交企业 VOC 异步任务 |
-| `GetEnterpriseVocAnalysisTask` | 获取企业 VOC 分析任务结果 |
-
-### 泛企业线索挖掘
-
-| API | 说明 |
-|-----|------|
-| `GenerateOutputFormat` | 获取标签挖掘示例输出格式 |
-| `RunTagMiningAnalysis` | 在线标签挖掘分析 |
-| `SubmitTagMiningAnalysisTask` | 提交标签挖掘异步任务 |
-| `GetTagMiningAnalysisTask` | 获取标签挖掘任务结果 |
-
-### 网络内容安全审核
-
-| API | 说明 |
-|-----|------|
-| `RunNetworkContentAudit` | 网络内容安全审核 |
-
-### 作文批改
-
-| API | 说明 |
-|-----|------|
-| `RunEssayCorrection` | 在线作文批改 |
-| `RunOcrParse` | 作文图片 OCR 解析 |
-| `SubmitEssayCorrectionTask` | 提交作文批改异步任务 |
-| `GetEssayCorrectionTask` | 获取作文批改任务结果 |
-
-### 通用辅助接口
-
-| API | 说明 |
-|-----|------|
-| `GenerateBroadcastNews` | 播报单热点推荐 |
-| `ListHotTopicSummaries` | 查询完整播报单内容 |
-| `HotNewsRecommend` | 新闻热点推荐 |
-| `GetFileContent` | 获取文件内容 |
-| `BatchCancelTasks` | 批量取消异步任务 |
-| `BatchQueryTaskStatus` | 批量查询异步任务状态 |
-| `CancelAsyncTask` | 根据任务 ID 取消异步任务 |
-| `ExportAnalysisTagDetailByTaskId` | 导出挖掘任务明细 |
-| `ListAnalysisTagDetailByTaskId` | 获取挖掘结果明细列表 |
-| `GetTaskExecutionStatistics` | 查询任务执行情况统计 |
-
----
-
-## 接入方式与关键参数
-
-### 签名与 SDK
-
-- **产品标识**：`QuanMiaoLightApp/2024-08-01`
-- **签名风格**：ROA（Resource Oriented Architecture）
-- **SDK 下载**：[多语言 SDK](https://api.aliyun.com/api-tools/sdk/QuanMiaoLightApp?version=2024-08-01)（Java、Python、Go 等）
-- **自签名对接**：复杂度较高（约 5 个工作日），建议通过钉钉群 `147535001692` 获取技术支持
-
-### 身份认证
-
-调用 API 前需准备 AccessKey（AK/SK）。强烈建议使用 RAM 用户而非主账号 AccessKey，遵循最小权限原则。
-
-### 调用模式
-
-API 分为两种调用模式：
-
-| 模式 | 命名规则 | 适用场景 |
-|------|---------|---------|
-| **在线同步** | `Run*` | 实时性要求高、数据量较小的请求 |
-| **异步任务** | `Submit*` → `Get*` | 视频处理、大批量分析等耗时任务 |
-
-异步任务的典型流程：
-1. 调用 `Submit*Task` 提交任务，获取 `taskId`
-2. 轮询 `Get*Task` 查询任务状态和结果
-3. 如需取消，调用 `Update*Task` 或 `CancelAsyncTask`
-
----
-
-## 授权与权限控制
-
-根据 [授权信息](../../raw/_short/api-quanmiaolightapp-2024-08-01-ram-5a964f17dc4eea55.md)，RAM 相关要点如下：
-
-- **RamCode**：`quanmiaolightapp`
-- **授权粒度**：操作级（不支持资源级 ARN 授权）
-- **Resource 字段**：必须设置为 `"*"`
-- **条件关键字**：无产品级自定义条件，仅支持阿里云通用条件关键字
-
-权限策略示例（允许所有 QuanMiaoLightApp 操作）：
+最小权限策略示例（仅允许视频理解在线调用与结果查询）：
 
 ```json
 {
@@ -169,61 +38,89 @@ API 分为两种调用模式：
   "Statement": [
     {
       "Effect": "Allow",
-      "Action": "quanmiaolightapp:*",
+      "Action": [
+        "quanmiaolightapp:RunVideoAnalysis",
+        "quanmiaolightapp:GetVideoAnalysisTask"
+      ],
       "Resource": "*"
     }
   ]
 }
 ```
 
-如仅需部分功能，可按 Action 精确授权，例如：
+完整 Action 列表见 [授权信息](../../raw/_short/api-quanmiaolightapp-2024-08-01-ram-5a964f17dc4eea55.md)。
 
-```json
-{
-  "Effect": "Allow",
-  "Action": [
-    "quanmiaolightapp:RunVideoAnalysis",
-    "quanmiaolightapp:GetVideoAnalysisTask",
-    "quanmiaolightapp:SubmitVideoAnalysisTask"
-  ],
-  "Resource": "*"
-}
+> **注意**：授权文档正文称访问级别取值为「写入（Write）、读取（Read）、列出（List）」，但同页表格实际使用 `create` / `get` / `list` / `update` / `none`，其中大量 `Run*` 接口标为 `none`。两处描述不一致，编写策略时请以 Action 名称本身为准，不要依赖访问级别字段做批量通配。
+
+> **注意**：`BatchCancelTasks`、`BatchQueryTaskStatus`、`GetTaskExecutionStatistics` 出现在 API 概览中，但未出现在授权信息的 Action 表内。使用这些接口前需确认对应权限点是否已补齐，否则 RAM 用户可能鉴权失败。
+
+## 四、按场景划分的接口清单
+
+场景目录结构见 [API目录](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-cdcb14cc02c51250.md)。
+
+| 场景 | 主要接口 |
+| --- | --- |
+| 电商零售推广文案写作 | `RunMarketingInformationWriting`、`RunMarketingInformationExtract`（实体抽取） |
+| 传媒/零售文章风格与格式学习 | `RunStyleWriting` |
+| 影视互娱剧本创作 | `RunScriptPlanning`（策划）、`RunScriptChat`（交互式长剧本）、`RunScriptContinue`（续写）、`RunScriptRefine`（对话整理） |
+| 影视传媒视频理解 | `RunVideoAnalysis`（在线）、`SubmitVideoAnalysisTask` / `GetVideoAnalysisTask`（异步）、`UpdateVideoAnalysisTask` / `UpdateVideoAnalysisTasks`（取消）、`GetVideoAnalysisConfig` / `UpdateVideoAnalysisConfig` |
+| 影视传媒智能拆条 | `RunVideoDetectShot`（在线）、`SubmitVideoDetectShotTask` / `GetVideoDetectShotTask`、`UpdateVideoDetectShotTask`（取消）、`GetVideoDetectShotConfig` / `UpdateVideoDetectShotConfig` |
+| 车机/内容平台热点互动 | `RunHotTopicChat`（播报单问答）、`RunHotTopicSummary`（流式自定义摘要）、`GenerateBroadcastNews`（热点推荐）、`ListHotTopicSummaries`（完整播报单）、`HotNewsRecommend` |
+| 泛企业 VOC 挖掘 | `RunEnterpriseVocAnalysis`（在线）、`SubmitEnterpriseVocAnalysisTask` / `GetEnterpriseVocAnalysisTask` |
+| 泛企业线索（标签）挖掘 | `GenerateOutputFormat`（输出格式示例）、`RunTagMiningAnalysis`、`SubmitTagMiningAnalysisTask` / `GetTagMiningAnalysisTask`、`ListAnalysisTagDetailByTaskId`、`ExportAnalysisTagDetailByTaskId` |
+| 网络内容安全审核 | `RunNetworkContentAudit` |
+| 作文批改 | `RunOcrParse`（图片 OCR）、`RunEssayCorrection`（在线）、`SubmitEssayCorrectionTask` / `GetEssayCorrectionTask` |
+| 通用任务管理 | `CancelAsyncTask`、`BatchCancelTasks`、`BatchQueryTaskStatus`、`GetTaskExecutionStatistics`、`GetFileContent` |
+
+## 五、使用方式与调用模式
+
+轻应用接口按命名前缀区分三类调用模式，集成时按此约定设计流程：
+
+1. **在线同步/流式（`Run*`）**：一次请求直接返回结果，适合短文本、低时延场景，如 `RunStyleWriting`、`RunHotTopicChat`；`RunHotTopicSummary` 明确为流式生成。
+2. **异步任务（`Submit*` + `Get*`）**：适合视频、批量文本等长耗时任务。提交后拿到任务 ID，再轮询 `Get*Task` 获取状态与结果；批量场景可用 `BatchQueryTaskStatus` 降低轮询请求数。
+3. **任务与配置管理（`Update*` / `Cancel*` / `*Config`）**：`UpdateVideoAnalysisTask`、`UpdateVideoDetectShotTask` 目前**仅支持取消任务**，不能用于修改任务内容；批量取消用 `UpdateVideoAnalysisTasks` 或 `BatchCancelTasks`。视频理解与拆条均提供 `Get*Config` / `Update*Config` 用于读取和更新基础配置。
+
+典型异步流程：
+
+```text
+SubmitVideoAnalysisTask -> taskId
+  -> GetVideoAnalysisTask(taskId) 轮询直至终态
+  -> 需要中止时：UpdateVideoAnalysisTask / CancelAsyncTask
+  -> 批量场景：BatchQueryTaskStatus / BatchCancelTasks
 ```
 
-各 API 对应的 Action 格式为 `quanmiaolightapp:<API名称>`，访问级别包括 `create`、`get`、`list`、`update`、`none`。
+挖掘类任务的结果消费建议先用 `GenerateOutputFormat` 获取输出格式示例，据此定义解析结构，再通过 `ListAnalysisTagDetailByTaskId` 分页读取明细或 `ExportAnalysisTagDetailByTaskId` 导出。
 
----
+## 六、限制与注意事项
 
-## 版本变更记录
+- **地域限制**：仅 cn-beijing 提供接入点。
+- **依赖开通**：使用视频拆条（`RunVideoDetectShot` / `SubmitVideoDetectShotTask`）前，必须先免费开通「影视传媒视频理解」应用，否则调用不可用。
+- **拆条场景约束**：拆条目前仅覆盖三类场景——节目、新闻、其他；需按场景选择合适的 [prompt](prompt.md)，参考各接口文档的补充说明。
+- **权限粒度粗**：不支持资源级授权与产品级条件关键字，无法按应用/任务隔离权限，只能通过 Action 维度做最小化控制。
+- **取消语义有限**：`Update*Task` 仅支持取消；不存在暂停、恢复或修改进行中任务参数的能力。
+- **接口稳定性**：视频理解与作文批改相关接口的入参、返回结构、错误码近期多次变更，集成时应做兼容性解析（忽略未知字段）并避免硬编码错误码分支。
 
-根据 [版本说明](../../raw/_short/api-quanmiaolightapp-2024-08-01-changeset-22b678c21d286cd1.md)，近期重要变更如下：
+## 七、版本变更要点
 
-| 日期 | 变更内容 |
-|------|---------|
-| 2026-01-14 | `GetEssayCorrectionTask` 返回结构变更；`RunEssayCorrection` 错误码变更 |
-| 2026-01-07 | `SubmitEssayCorrectionTask` 错误码变更 |
-| 2025-12-16 | `RunVideoAnalysis` 入参和返回结构变更；`SubmitVideoAnalysisTask` 入参变更；`GetVideoAnalysisTask` 返回结构变更 |
-| 2025-11-24 | `RunVideoAnalysis` 和 `GetVideoAnalysisTask` 返回结构变更 |
-| 2025-10-20 | 新增智能拆条全部 API：`RunVideoDetectShot`、`SubmitVideoDetectShotTask`、`GetVideoDetectShotConfig`、`UpdateVideoDetectShotConfig`、`UpdateVideoDetectShotTask` |
+依据 [版本说明](../../raw/_short/api-quanmiaolightapp-2024-08-01-changeset-22b678c21d286cd1.md)：
 
-> **注意**：视频理解和作文批改相关 API 在近期有多次入参/返回结构变更，升级 SDK 或调整集成代码时请务必核对最新文档，避免因字段变动导致解析失败。
+| 变更时间 | 接口 | 变更内容 |
+| --- | --- | --- |
+| 2026-01-14 | `GetEssayCorrectionTask` | 错误码、返回结构变更 |
+| 2026-01-14 | `RunEssayCorrection` | 错误码变更 |
+| 2026-01-07 | `SubmitEssayCorrectionTask` | 错误码变更 |
+| 2025-12-16 | `RunVideoAnalysis` | 错误码、入参、返回结构变更 |
+| 2025-12-16 | `SubmitVideoAnalysisTask` | 错误码、入参变更 |
+| 2025-11-24 / 2025-12-16 | `GetVideoAnalysisTask` | 错误码、返回结构变更 |
+| 2025-10-20 | `RunVideoDetectShot`、`SubmitVideoDetectShotTask`、`GetVideoDetectShotConfig`、`UpdateVideoDetectShotConfig`、`UpdateVideoDetectShotTask` | 新增 OpenAPI（智能拆条能力上线） |
 
----
-
-## 限制与注意事项
-
-1. **地域限制**：当前仅 `cn-beijing` 可用，无海外节点。
-2. **资源级授权不支持**：RAM 策略中 Resource 只能为 `*`，无法限定到具体实例或任务。
-3. **智能拆条前置依赖**：必须先开通"影视传媒视频理解"服务才能使用拆条 API。
-4. **异步任务取消**：`UpdateVideoAnalysisTask` 和 `UpdateVideoDetectShotTask` 目前仅支持取消操作，不支持暂停或恢复。
-5. **自签名复杂度高**：官方建议优先使用预置 SDK；如需自签名，建议联系技术支持（钉钉群 `147535001692`）。
-6. **API 版本固定**：当前版本号为 `2024-08-01`，所有接口均在此版本下发布，请关注变更日志及时适配。
+> **注意**：变更集中存在标注为 2026 年的记录，时间戳可能超前于当前实际发布节奏；同时 `GetVideoAnalysisTask` / `RunVideoAnalysis` 在两个月内连续发生返回结构变更。以线上 API 文档与 SDK 最新版本为准，不要将本页表格视为最终契约。
 
 ## 来源文档
 
-- [服务接入点](../../raw/_short/api-quanmiaolightapp-2024-08-01-endpoint-4d4e2ec8c206af82.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-endpoint)
 - [API参考](../../raw/_short/api-reference-1-bd7b12764ecc4c91.md) · [官网](https://help.aliyun.com/zh/model-studio/api-reference-1)
 - [API概览](../../raw/_short/api-quanmiaolightapp-2024-08-01-overview-0bb70ed3772b8ff1.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-overview)
+- [服务接入点](../../raw/_short/api-quanmiaolightapp-2024-08-01-endpoint-4d4e2ec8c206af82.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-endpoint)
 - [授权信息](../../raw/_short/api-quanmiaolightapp-2024-08-01-ram-5a964f17dc4eea55.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-ram)
 - [API目录](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-cdcb14cc02c51250.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-dir)
 - [版本说明](../../raw/_short/api-quanmiaolightapp-2024-08-01-changeset-22b678c21d286cd1.md) · [官网](https://help.aliyun.com/zh/model-studio/api-quanmiaolightapp-2024-08-01-changeset)

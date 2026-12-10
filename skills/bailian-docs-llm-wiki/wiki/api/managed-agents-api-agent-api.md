@@ -1,101 +1,88 @@
 # managed agents api agent api
 
-Agent API 用于在百炼托管智能体（Managed Agents）中管理可复用的智能体配置，包括模型、系统提示词、工具包、MCP Server、技能与多智能体协作编排。每个 Agent 以版本号进行快照管理：创建时 `version=1`，每次更新自动递增，会话创建时锁定当时版本，后续更新不影响已运行的会话。本文汇总六个接口的调用方式、关键参数与使用约束。
+Agent（智能体）是百炼托管智能体（Managed Agents）中一份可复用的配置集合，包含模型、系统提示词、工具包、MCP Server、技能与多智能体编队。Agent API 提供创建、查询、列表、更新、归档与版本历史六个接口，所有写操作都会自动递增 `version`，会话（Session）创建时锁定当时的版本快照，后续更新不影响进行中的会话。
 
-## 接口总览
+## 接口一览
 
-所有接口均需先完成 Endpoint 与鉴权配置（Bearer Token 方式使用 `DASHSCOPE_API_KEY`），请求基址为 `$AGENTSTUDIO_URL`。
+所有接口均需先完成 Endpoint 与鉴权配置（`Authorization: Bearer $DASHSCOPE_API_KEY`，Base URL 为 `$AGENTSTUDIO_URL`）。
 
-| 操作 | 方法与路径 | SDK 方法（Python） |
+| 操作 | 方法与路径 | 说明 |
 | --- | --- | --- |
-| 创建 | `POST /agents` | `client.agents.create(...)` |
-| 获取 | `GET /agents/{agent_id}` | `client.agents.retrieve(id, version=...)` |
-| 列出 | `GET /agents` | `client.agents.list(limit=..., include_archived=...)` |
-| 更新 | `POST /agents/{agent_id}` | `client.agents.update(id, version=..., ...)` |
-| 归档 | `POST /agents/{agent_id}/archive` | `client.agents.archive(id)` |
-| 列出版本 | `GET /agents/{agent_id}/versions` | `client.agents.list_versions(id, limit=...)` |
+| 创建 | `POST /agents` | 返回完整 Agent 对象，初始 `version=1` |
+| 获取 | `GET /agents/{agent_id}` | 默认最新版本，可用 `version` 读历史快照 |
+| 列出 | `GET /agents` | 按 `created_at` 倒序，默认不含归档项 |
+| 更新 | `POST /agents/{agent_id}` | 全量替换 + 乐观锁 |
+| 归档 | `POST /agents/{agent_id}/archive` | 软归档，不改变 `version` |
+| 版本列表 | `GET /agents/{agent_id}/versions` | 按版本号倒序，返回版本摘要 |
 
-接口清单与语义定义见 [Agent](../../raw/application-api-reference/managed-agents-api/agent-api.md)。注意更新与归档均使用 `POST`，而非 `PUT`/`PATCH`/`DELETE`。
+接口定义与字段全集见 [Agent](../../raw/application-api-reference/managed-agents-api/agent-api.md) 及其子文档。
 
-## Agent 对象与关键参数
+## 核心配置字段
 
-### 标识与版本
+### model（必填）
 
-- `id`：格式 `agent_<ULID>`；`type` 固定为 `agent`。
-- `version`：整数，创建为 1，更新后自动递增；归档不改变版本号。
-- `created_at` / `updated_at` / `archived_at`：ISO 8601 时间，未归档时 `archived_at` 为 `null`。
-- `workspace_id`、`request_id`：所属工作空间与请求追踪 ID，排查问题时请附带 `request_id`。
+```json
+{"id": "qwen3.7-max", "enable_thinking": true, "max_tokens": 4096,
+ "temperature": 0.7, "thinking_budget": 2048}
+```
 
-### 模型配置 `model`（必填）
+仅 `id` 必填，其余为可选的生成参数。
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `id` | string | 模型 ID，如 `qwen3.7-max` |
-| `enable_thinking` | boolean | 是否启用思考模式 |
-| `thinking_budget` | integer | 思考预算长度 |
-| `max_tokens` | integer | 最大生成长度 |
-| `temperature` | number | 随机性控制 |
+> **注意**：原始文档中模型 ID 示例不统一——请求示例与字段说明使用 `qwen3.7-max`，而 Python 示例与全部响应示例使用 `qwen3.8-max`。请以控制台实际可用的模型 ID 为准，不要直接照抄示例值。
 
-> **注意**：原始文档中模型 ID 示例不一致——[创建 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-create.md) 的 curl/Java 示例与字段说明使用 `qwen3.7-max`，而 Python 示例及各接口响应示例返回 `qwen3.8-max`。请以控制台实际可用的模型 ID 为准，不要直接复制示例中的模型名。
+### tools（工具包）
 
-### 工具包 `tools`
-
-按类型分组，`builtin_toolkit` **至多一项**，`mcp_toolkit` 可多项。每项包含：
+按类型分组，`builtin_toolkit` **至多一项**，`mcp_toolkit` 可多项。每项结构：
 
 - `type`：`builtin_toolkit` / `mcp_toolkit`
-- `default_config`：该工具包的默认开关与审批策略，含 `enabled` 与 `permission_policy`
-- `configs`：逐工具配置，覆盖 `default_config`；`params` 与 `name`、`enabled`、`permission_policy` 同级，用于传工具专属参数
-- `mcp_server_name`：MCP 类工具必填
+- `default_config`：`{enabled, permission_policy}`，作用于该包下全部工具
+- `configs[]`：逐工具覆盖，字段 `name`、`enabled`、`permission_policy`、`params`（与前三者同级）
+- `mcp_server_name`：MCP 类必填
 
-`default_config.enabled=true` 时，未在 `configs` 中单独配置的内置工具默认启用；为 `false` 时仅启用 `configs` 中显式 `enabled: true` 的工具。
+`default_config.enabled=true` 时未单独配置的工具默认启用；为 `false` 时仅启用 `configs` 中显式 `enabled: true` 的工具。
 
 内置工具：`bash`、`write`、`read`、`edit`、`glob`、`grep`、`web_search`、`web_fetch`、`todo_write`、`mark_artifacts`、`search_knowledgebases`。
 
 审批策略 `permission_policy.type`：
 
 - `always_allow`：直接执行
-- `always_ask`：每次调用前暂停等待人工确认
+- `always_ask`：调用前暂停等待人工确认
 
-工具审批**仅支持主智能体**，子智能体不支持。MCP 工具的审批策略配置在 `tools[].type=mcp_toolkit` 的 `default_config` / `configs` 中，**不在 `mcp_servers[]` 中设置**。
+> **注意**：工具审批仅支持主智能体，子智能体不支持。MCP 工具的审批策略必须写在 `tools[].type=mcp_toolkit` 的 `default_config` / `configs` 中，**不能**配置在 `mcp_servers[]` 里。
 
-### 知识检索 `search_knowledgebases`
-
-在 `builtin_toolkit.configs[]` 中启用，并通过 `params.knowledge_application_id` 指定知识检索服务 ID（形如 `aid-...`）：
+### 知识检索 search_knowledgebases
 
 ```json
-{
-  "tools": [{
-    "type": "builtin_toolkit",
-    "configs": [{
-      "name": "search_knowledgebases",
-      "enabled": true,
-      "params": {"knowledge_application_id": "aid-xxxxxxxx"}
-    }]
-  }]
-}
+{"tools": [{"type": "builtin_toolkit", "configs": [
+  {"name": "search_knowledgebases", "enabled": true,
+   "params": {"knowledge_application_id": "aid-xxxxxxxx"}}]}]}
 ```
 
-约束：该值是**知识检索服务 ID，不是单个知识库 ID**；缺少或为空时创建返回 400；一个智能体最多配置一个该工具；未配置则不启用检索，模型按需调用并结合多轮对话生成检索问题。
+- `params.knowledge_application_id` 必须非空，值为**知识检索服务 ID**（`aid-...`），不是单个知识库 ID；缺失或为空时创建返回 **400**。
+- 一个 Agent 最多配置一个该工具；未配置即不启用检索，模型按需调用并结合多轮对话生成检索问题。
+- 更新时需一并保留其他仍在使用的工具配置（全量替换语义）。
 
-### MCP Server 与技能
+完整请求体与示例见 [创建 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-create.md)。
 
-- `mcp_servers[]`：`type` 为 `official` / `customer`，`name` 可在控制台 **MCP 管理**的服务卡片查看（自定义服务在创建时指定）。
-- `skills[]`：`type` 为 `official` / `customer`，`skill_id` 在控制台 **技能管理**详情页查看，`version` **必须锁定到具体版本号**。
+### mcp_servers 与 skills
 
-### 多智能体协作 `multiagent`
+- `mcp_servers[]`：`type`（`official` / `customer`）+ `name`（控制台 **MCP 管理** 服务卡片查看，自定义服务在创建时指定）。
+- `skills[]`：`type`（`official` / `customer`）+ `skill_id`（控制台 **技能管理** 详情页）+ `version`，**必须锁定到具体版本号**。
 
-不传或为空表示单智能体；配置后该智能体作为 coordinator 编排编队成员。
+### multiagent（多智能体与动态工作流）
+
+不传或为空表示单智能体；配置后该 Agent 作为 coordinator 编排编队。
 
 - `type`：当前仅 `coordinator`
-- `agents`：编队条目 1–20 个，传空数组表示清空编队。每项 `type` 为 `agent`（引用其他 Agent，`id` 必填且最长 64 字符，`version` 可选、>=1、不传取最新）或 `self`（coordinator 自身，编队中最多一个，不可传 `id`/`version`）
-- `workflows`：内联脚本配置，含 `type`（`enabled`/`disabled`，提供该对象时必填）、`inline_agents.type`（缺省 `disabled`）、`predefined_agents`（固定 Agent 版本列表，最多 20 项，`id` 不可重复）
-- `reuse_workflows`：已发布动态工作流复用，含 `type`（缺省 `disabled`）与 `workflows`（最多 20 项，工作流 ID 不可重复，每项含 `id` 与 `version`）
+- `agents[]`：编队条目 1–20 个。`type=agent` 时 `id` 必填（≤64 字符）、`version` 可选（≥1，不传取最新）；`type=self` 表示 coordinator 自身，编队中最多一个，且不可传 `id` / `version`。传空数组表示清空编队。
+- `workflows`：`type`（`enabled` / `disabled`，提供该对象时必填）、`inline_agents.type`（缺省 `disabled`）、`predefined_agents`（固定 Agent 版本列表，≤20 项，`id` 不可重复）
+- `reuse_workflows`：`type`（缺省 `disabled`）、`workflows[]`（已发布工作流的 `id` + `version`，≤20 项，ID 不可重复）
 
-若需限制内联脚本只能调用固定 Agent，将 `workflows.inline_agents.type` 设为 `disabled` 并在 `predefined_agents` 填入可用 Agent 的 `id` 与 `version`；允许使用 Session 默认 Agent 时保持 `enabled`。`workflows` 与 `reuse_workflows` 可独立开启，只复用时可省略 `workflows`。示例中的工作流 ID 需替换为已绑定的真实 ID，不能原样运行。
+限制内联脚本只能调用固定 Agent 的写法：`workflows.inline_agents.type=disabled` + 在 `predefined_agents` 中列出可用 Agent 的 `id`/`version`；允许使用 Session 默认 Agent 时保持 `inline_agents.type=enabled`。`workflows` 与 `reuse_workflows` 可独立开启，仅复用时可省略 `workflows`。
 
-### 其他
+### metadata
 
-`name`（必填，用于控制台辨识）、`description`、`system`（系统提示词）、`metadata`（业务自定义键值，不影响模型行为）。
+业务自定义键值，不影响模型行为。
 
 ## 使用方式
 
@@ -119,30 +106,14 @@ curl -X POST "$AGENTSTUDIO_URL/agents" \
       ]
     }],
     "skills": [{"type": "customer", "skill_id": "skill_xxx", "version": "1.0"}],
-    "metadata": {"team": "data"}
+    "multiagent": {"type": "coordinator", "agents": [
+      {"type": "self"}, {"type": "agent", "id": "agent_researcher", "version": 3}]}
   }'
 ```
 
-响应返回完整 Agent 对象，`version` 为 1。
-
-> **注意**：SDK 参数名与 REST 字段不完全一致——Python 用 `model="..."`（字符串）与 `system_prompt`，Java 用 `.model("...")` 与 `.instructions(...)`，而 REST 请求体为 `model: {"id": "..."}` 与 `system`。跨语言迁移代码时需做映射。
-
-### 获取与版本读取
-
-`GET /agents/{agent_id}` 默认返回最新版本；查询参数 `version` 可传大于等于 1 的整数字符串或 `latest`，读取固定版本快照。
-
-```bash
-curl "$AGENTSTUDIO_URL/agents/agent_xxx?version=3" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
-```
-
-### 列出
-
-`GET /agents` 按 `created_at` 倒序分页返回。查询参数：`limit`（默认 20，最大 100）、`page`（游标，首次不传，后续传上次响应的 `next_page`）、`include_archived`（默认 `false`）。响应含 `data`、`next_page`（无更多数据时为 `null` 或不返回）。详见 [列出 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-list.md)。
-
 ### 更新（全量替换 + 乐观锁）
 
-`POST /agents/{agent_id}` 采用**全量替换**语义：请求体必须携带 `version`（当前版本号）以及完整的 `name`、`model`、`system`、`tools` 等配置，**缺省字段视为清空**。`version` 与服务端不一致返回 **409 冲突**；成功后 `version` 自动递增，已绑定旧版本的会话不受影响。推荐先 retrieve 再 update：
+请求体必须携带当前 `version` 与**完整配置**，缺省字段视为清空；`version` 与服务端不一致返回 **409**。成功后 `version` 自动递增，已绑定旧版本的会话不受影响。嵌套对象（尤其 `multiagent`）不做逐字段合并，需保留的 `agents`、`workflows`、`reuse_workflows` 必须一并发送。
 
 ```python
 current = client.agents.retrieve("agent_xxx")
@@ -157,36 +128,64 @@ agent = client.agents.update(
 )
 ```
 
-`multiagent` 同样是整体替换：传入时需一并发送要保留的 `agents`、`workflows` 与 `reuse_workflows`，不要依赖服务端逐字段合并嵌套对象。更新工具配置时同理，需保留其他仍在使用的工具项。完整语义见 [更新 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-update.md)。
+推荐流程：`retrieve` 取回当前配置 → 修改需要变更的字段 → 携带 `version` 全量提交。详见 [更新 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-update.md)。
 
-### 列出版本
+> **注意**：SDK 与 HTTP 的参数形态不一致。HTTP 中 `model` 是对象、系统提示词字段名为 `system`；Python SDK 的 `model` 直接传字符串、提示词参数名为 `system_prompt`，Java SDK 则为 `.model(String)` 与 `.instructions(...)`。跨语言迁移代码时不要直接套用字段名。
 
-`GET /agents/{agent_id}/versions` 按版本号倒序分页返回，参数为 `limit`（默认 20，最大 100）与 `page`。每项含 `version`、`agent_id`、`created_at` 与 `config` 摘要。
+### 查询与分页
 
-> **注意**：版本列表返回的是**摘要**，不保证包含 `multiagent.workflows` 与 `multiagent.reuse_workflows` 的完整配置；需要完整配置时改用获取 Agent 接口并传 `version`。另外该接口的 `config` 内部使用 camelCase 字段（`mcpServers`、`gmtCreate`、`gmtModified`、`workspaceId`、`userId`、`status`、`source.apiType`），与其他接口的 snake_case Agent 对象结构不同，解析时不要复用同一套 DTO。参见 [列出 Agent 版本](../../raw/application-api-reference/managed-agents-api/agent-api/agent-versions.md)。
+```bash
+# 最新版本 / 指定版本
+curl "$AGENTSTUDIO_URL/agents/agent_xxx" -H "Authorization: Bearer $DASHSCOPE_API_KEY"
+curl "$AGENTSTUDIO_URL/agents/agent_xxx?version=3" -H "Authorization: Bearer $DASHSCOPE_API_KEY"
+
+# 列表（含归档）
+curl "$AGENTSTUDIO_URL/agents?limit=20&include_archived=true" -H "Authorization: Bearer $DASHSCOPE_API_KEY"
+```
+
+- 获取：`version` 为大于等于 1 的整数字符串或 `latest`，不传即最新版本。
+- 列表 / 版本列表：`limit` 默认 20、最大 100；`page` 为游标，首次不传，后续传上次响应的 `next_page`；无更多数据时 `next_page` 为 `null` 或不返回。
+- 列表额外支持 `include_archived`（默认 `false`）。
 
 ### 归档
 
-`POST /agents/{agent_id}/archive` 为软归档：智能体保留，`archived_at` 填入归档时间，版本号不变。归档后默认不出现在列表中（除非 `include_archived=true`），**不可用于新建会话**，已有会话不受影响。详见 [归档 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-archive.md)。
+```bash
+curl -X POST "$AGENTSTUDIO_URL/agents/agent_xxx/archive" -H "Authorization: Bearer $DASHSCOPE_API_KEY"
+```
 
-## 限制与注意事项
+软归档：对象保留，`archived_at` 填入归档时间，`version` 不变；默认不出现在列表中，**不可用于新建会话**，已有会话不受影响。参见 [归档 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-archive.md)。
 
-- **数量上限**：`builtin_toolkit` 至多 1 项；`search_knowledgebases` 至多 1 个；`multiagent.agents` 1–20 个且 `self` 最多 1 个；`predefined_agents` 与 `reuse_workflows.workflows` 各最多 20 项且 ID 不可重复；分页 `limit` 最大 100。
-- **版本锁定**：`skills[].version` 必须为具体版本号；会话创建时锁定 Agent 版本，更新与归档均不影响已存在会话。
-- **并发写入**：更新务必携带最新 `version`，否则 409；建议 retrieve → 修改 → update 的重试流程。
-- **字段清空风险**：更新为全量替换，遗漏 `tools`、`skills`、`mcp_servers`、`metadata`、`multiagent` 会导致配置被清空。
-- **审批范围**：`always_ask` 仅在主智能体生效，子智能体不支持工具审批。
-- **常见错误**：`search_knowledgebases` 缺少非空 `knowledge_application_id` → 400；`version` 不匹配 → 409。
-- **空值表现不一致**：创建响应示例中 `tools`/`skills`/`metadata` 为 `null`，而列出/获取示例中为 `[]`/`{}`，客户端解析时应同时兼容 null 与空集合。
+### 版本历史
+
+`GET /agents/{agent_id}/versions` 返回 `data[]`，每项含 `version`、`agent_id`、`created_at` 与 `config` 快照。会话创建时锁定当时 `version`，会话详情中也嵌入该版本的完整快照。
+
+> **注意**：版本列表返回的是**摘要**，`config` 内使用 camelCase 字段（`mcpServers`、`gmtCreate`、`gmtModified`、`workspaceId` 等），与其他接口的 snake_case Agent 对象结构不同，且**不保证包含** `multiagent.workflows` 与 `multiagent.reuse_workflows` 的完整配置。需要完整配置时改用 `GET /agents/{agent_id}?version=N`。详见 [列出 Agent 版本](../../raw/application-api-reference/managed-agents-api/agent-api/agent-versions.md)。
+
+## 响应对象要点
+
+Agent 对象主要字段：`id`（`agent_<ULID>`）、`type`（固定 `agent`）、`version`、`name`、`description`、`system`、`model`、`tools`、`mcp_servers`、`skills`、`multiagent`、`metadata`、`archived_at`、`created_at`、`updated_at`、`workspace_id`、`request_id`。时间均为 ISO 8601；排查问题时请附带 `request_id`。
+
+> **注意**：文档中的响应示例存在不一致，仅供参考，不要作为契约断言：创建接口示例把 `tools`/`mcp_servers`/`skills`/`metadata` 写成 `null`，获取接口同样场景写成 `[]`/`{}`；更新接口示例请求体带了 `multiagent`，响应却为 `null`。客户端应同时兼容 `null` 与空集合。
+
+## 限制与注意事项速查
+
+- `builtin_toolkit` 至多 1 项；`search_knowledgebases` 至多 1 个且必须配 `knowledge_application_id`（否则 400）。
+- 技能必须锁定具体 `version`；编队成员 `version` 可省略（取最新）。
+- 编队 1–20 项，`self` 最多 1 个；`predefined_agents` 与 `reuse_workflows.workflows` 各 ≤20 项且 ID 不可重复。
+- 更新为全量替换，漏传即清空；`version` 不匹配返回 409。
+- 工具审批（`always_ask`）仅主智能体可用；MCP 审批策略不写在 `mcp_servers[]`。
+- 归档后不可新建会话；列表默认过滤归档项。
+- 分页 `limit` 上限 100，游标式翻页，不要自行拼接页码。
+- 示例中的 `wf_...`、`skill_xxx`、`aid-xxxxxxxx`、`agent_researcher` 均为占位值，需替换为工作空间内真实 ID 后才能运行。
 
 ## 来源文档
 
 - [Agent](../../raw/application-api-reference/managed-agents-api/agent-api.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-api)
 - [创建 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-create.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-create)
-- [列出 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-list.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-list)
 - [获取 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-get.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-get)
+- [列出 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-list.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-list)
 - [更新 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-update.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-update)
-- [列出 Agent 版本](../../raw/application-api-reference/managed-agents-api/agent-api/agent-versions.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-versions)
 - [归档 Agent](../../raw/application-api-reference/managed-agents-api/agent-api/agent-archive.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-archive)
+- [列出 Agent 版本](../../raw/application-api-reference/managed-agents-api/agent-api/agent-versions.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-versions)
 
 

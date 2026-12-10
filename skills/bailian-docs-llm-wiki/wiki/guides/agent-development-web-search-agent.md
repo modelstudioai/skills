@@ -1,165 +1,194 @@
 # agent development web search agent
 
-千问联网检索 Agent 是百炼平台提供的官方应用，可实时检索全网信息并自动筛选权威来源、提炼要点，支持引用追溯与多轮追问。开发者可通过控制台配置应用后，使用 DashScope HTTP API 进行集成调用，支持文本问答和多模态图像理解。本文档汇总了该 Agent 的功能配置、API 接口、关键参数及使用限制。
+千问联网检索 Agent 是百炼应用广场提供的官方 Agent 应用，可实时检索全网多源信息、筛选权威来源并生成带引用角标的答案，支持多轮追问、图文并茂、百科词条、相关视频与本地生活 POI 检索。开发者在控制台完成应用配置并发布后，通过 DashScope HTTP 接口（`agent_id` + `agent_version`）以流式方式调用；图片理解等多模态能力需先通过文件接口把图片上传到 OSS。
 
-## 功能概览
+## 能力概览
 
-根据[千问联网检索Agent产品简介](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent/web-search-agent-guide.md)，核心能力包括：
+- **联网检索与生成**：智能改写 query、垂域工具锁定检索源、网页深度阅读、指定站点优先检索。
+- **检索策略**：自动判定是否联网、边想边搜（多轮自主决策）、极速模式、自定义触发范围、强制检索。
+- **输出增强**：引用角标（可配置样式）、百度百科词条下划线、图文并茂、相关视频、1–3 个推荐追问。
+- **多模态**：图片输入理解与检索（文搜图、图搜图）。
+- **本地生活**：基于位置信息的周边酒店/餐饮/公共设施检索，配合图文并茂可输出带图 POI 卡片。
 
-- **联网检索**：实时搜索全网多维多源信息，支持智能改写优化检索匹配度
-- **场景增强**：本地生活 POI 检索（酒店、餐饮等）、图文并茂输出、相关视频附加
-- **百科词条**：自动解析语义结构并优选百度百科代表性词条
-- **多模态理解**：支持图片输入的理解及检索（图搜图、文搜图）
-- **引用追溯**：生成内容中自动增加数字角标标注信息来源
-- **追问推荐**：生成结果后附带 1-3 个相关问题提示
+详见 [千问联网检索Agent产品简介](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent/web-search-agent-guide.md)。
 
-### 策略模式
+## 接入准备
 
-| 模式 | 说明 |
-|------|------|
-| `standard` | 默认策略，由模型自行判断是否需要联网（推荐） |
-| `agentic` | 边想边搜，模型根据 query 难易程度自动决策检索范围及轮次 |
-| `turbo` | 极速模式，最小化响应时间，适用于高并发低延迟场景 |
+1. 控制台「应用广场」→ 千问联网检索 Agent → **前往开通**。
+2. 「我的应用」新增应用，配置基础信息、检索配置、策略配置、生成配置。
+3. 在配置页测试通过后点击**发布**，取得 `agent_id` 与 `agent_version`。
+4. 获取 API Key，请求头使用 `Authorization: Bearer <DASHSCOPE_API_KEY>`。
 
-此外还支持**强制检索**（所有查询均触发联网）和**自定义干预**（自然语言控制检索触发条件）。
+**服务接入点**（见 [服务接入点](../../raw/_short/service-access-point-d0d1e9dc9580f93c.md)）：
 
-## API 接入
+| 地域 | 地域 ID | 公网地址 | VPC |
+| --- | --- | --- | --- |
+| 华北2（北京） | cn-beijing | `https://dashscope.aliyuncs.com/api/v2/apps/` | 无 |
 
-### 服务地址与鉴权
+> **注意**：[API概览](../../raw/_short/web-search-agent-api-overview-4402c32ee9e36409.md) 仍写明「邀测期间，仅百炼**默认业务空间**所属的 API Key 有调用权限」，而产品简介已给出正式收费时间。两处描述处于不同阶段，若使用非默认业务空间的 API Key 报 `NotFound`/权限错误，请先切换默认业务空间 Key 验证。
 
-根据[服务接入点](../../raw/_short/service-access-point-d0d1e9dc9580f93c.md)：
+## 关键参数
 
-| 地域 | 公网接入地址 |
-|------|-------------|
-| 华北2（北京） | `https://dashscope.aliyuncs.com/api/v2/apps/` |
+### 请求体结构（生成对话）
 
-鉴权方式：请求头携带 `Authorization: Bearer {DASHSCOPE_API_KEY}`。
+`POST /web-search-agent/chat/completions`
 
-> **注意**：根据 [API概览](../../raw/_short/web-search-agent-api-overview-4402c32ee9e36409.md)，邀测期间仅百炼**默认业务空间**所属的 API Key 有调用权限。
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `stream` | bool | 是 | **必须为 `true`**，当前版本仅支持流式；`false` 或缺省会导致请求失败 |
+| `input.messages` | array | 是 | 对话消息，`role` 取 `user`/`assistant`，`content` 为消息内容 |
+| `input.request_id` | str | 否 | 业务自定义请求 ID，会在 `output.request_id` 回传 |
+| `parameters.agent_options.agent_id` | str | 是 | 应用 ID |
+| `parameters.agent_options.agent_version` | str | 是 | 应用版本 |
 
-### 生成对话接口
+### `agent_options` 可选参数与控制台配置对应关系
 
-```http
-POST /web-search-agent/chat/completions HTTP/1.1
+| API 参数 | 类型 | 对应控制台配置 / 作用 |
+| --- | --- | --- |
+| `agent_policy` | str | 策略配置：`standard`（默认，推荐）/ `agentic`（强制边想边搜）/ `turbo`（极速模式） |
+| `forced_search` | bool | 强制检索；开启时 `agent_policy` 默认按 `standard` 处理 |
+| `system_prompt` | str | 生成配置 system [prompt](prompt.md)（控制台限制 1 万字符） |
+| `session_knowledge` | str | session 会话级别知识 |
+| `enable_citation` | bool | 引用角标 |
+| `enable_lemma` | bool | 百度百科词条 |
+| `enable_text_image_mixed` | bool | 图文并茂 |
+| `related_video` | bool | 相关视频 |
+| `enable_rec_question` | bool | 推荐追问 |
+| `show_step_info` | bool | 是否透出工具调用状态信息，默认 `false` |
+| `location` | object | 位置信息：`address`/`province`/`city`/`district`/`longitude`/`latitude`（经纬度为字符串，保留 6 位小数） |
+
+> **注意**：请求中传入的动态参数会**直接覆盖**应用配置中的状态值。仅在请求里传部分开关时，其余开关以控制台配置为准，建议把需要确定的行为全部显式传参，避免发布版本变更导致线上行为漂移。完整字段见 [生成对话](../../raw/_short/web-search-agent-api-chat-adceeb947019e2c4.md)。
+
+### 控制台侧检索配置（无对应 API 动态参数）
+
+- **场景增强**：本地生活等场景可叠加勾选；与「图文并茂」同时开启可展示带图 POI 卡片。
+- **智能改写**：标准化重构 query，建议开启。
+- **垂域工具**：按上下文自动锁定最佳检索源。
+- **信息时效性范围限制**：自定义时间区间定向检索。
+- **指定检索范围**：最多添加 100 个网站域名（如 `tieba.baidu.com`），优先命中该范围，无结果时回退全网。
+- **单轮检索条数** / **网页深度阅读**：提升召回与效果，但增加耗时。
+
+## 使用方式
+
+### 1. 文本问答（流式）
+
+```bash
+curl -N -X POST \
+  "https://dashscope.aliyuncs.com/api/v2/apps/web-search-agent/chat/completions" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "stream": true,
+    "input": {
+      "messages": [{"role": "user", "content": "杭州今天天气怎么样"}]
+    },
+    "parameters": {
+      "agent_options": {
+        "agent_id": "aid-xxx",
+        "agent_version": "1",
+        "agent_policy": "standard",
+        "enable_citation": true,
+        "show_step_info": true
+      }
+    }
+  }'
 ```
 
-详细参数见[生成对话](../../raw/_short/web-search-agent-api-chat-adceeb947019e2c4.md)。
+### 2. 解析流式返回
 
-#### 必填参数
+顶层为 `request_id` / `code`（成功 200）/ `message` / `output`；正文在 `output.choices[].message`，尾包 `finish_reason=stop`；`output.usage` 给出 `input_tokens`/`output_tokens`/`total_tokens`。
 
-| 参数 | 类型 | 说明 |
-|------|------|------|
-| `stream` | bool | **必须为 true**，当前版本仅支持流式响应 |
-| `input.messages` | array[object] | 对话消息，role 枚举：`user`、`assistant` |
-| `parameters.agent_options.agent_id` | string | 应用 ID |
-| `parameters.agent_options.agent_version` | string | 应用版本 |
+进度信息位于 `message.extra`：
 
-#### 可选参数（动态覆盖应用配置）
+- `group`：`planning`（规划）/ `generating`（生成）。
+- `step`：`planning`、`generating`、`tool_calling`、`tool_calling_{工具名}`。
+- `step_change`：`plan_start`/`plan_end`、`generation_start`/`generation_end`、`tool_call_start`/`tool_calling`/`tool_return`。
+- `step_info`：可读的工具调用状态文案（需 `show_step_info=true`）。
 
-| 参数 | 类型 | 说明 |
-|------|------|------|
-| `agent_policy` | string | 执行策略：`standard` / `agentic` / `turbo` |
-| `forced_search` | bool | 强制搜索（开启时 agent_policy 默认为 standard） |
-| `enable_citation` | bool | 是否透出引用信息 |
-| `enable_text_image_mixed` | bool | 是否图文并茂生成 |
-| `enable_lemma` | bool | 是否透出百科词条 |
-| `related_video` | bool | 是否透出相关视频 |
-| `enable_rec_question` | bool | 是否透出追问问题 |
-| `show_step_info` | bool | 是否展示工具调用状态信息（默认 false） |
-| `system_prompt` | string | 系统提示词 |
-| `session_knowledge` | string | session 会话级别知识 |
-| `location` | object | 位置信息（含 address/province/city/district/longitude/latitude） |
+**建议以 `step` 作为持久化状态判断依据**，`step_change` 与空包中的字段可能缺失。
 
-> **注意**：请求中提供动态参数后，将直接覆盖应用配置中的对应值。
+工具名映射（`step` 后缀）：
 
-#### 返回结构
+| 后缀 | 工具 | 类别 |
+| --- | --- | --- |
+| `search` / `visit` | 联网搜索 / 网页阅读 | 文本 |
+| `video_search` / `lemma_search` / `query_suggesting` | 视频搜索 / 百度词条 / 追问 | 文本 |
+| `image_search` / `image_to_image_search` | 文搜图 / 图搜图 | 多模态 |
+| `poi_search` / `around_search` | 关键字搜索 / 周边搜索 | 本地生活 |
 
-流式返回中关键字段：
+> **注意**：原文「工具调用状态信息」表中把完成状态写作 `tool_calling_return`，而事件枚举表与示例 JSON 使用 `tool_return`。以 `tool_return` 为准实现状态机，并对未知取值做兜底。
 
-- `output.choices[].message.content`：生成内容（str 或 array[object]）
-- `output.choices[].message.reasoning_content`：思考内容
-- `output.choices[].message.tool_calls`：工具调用信息
-- `output.choices[].message.extra`：步骤状态信息（group/step/step_change）
-- `output.usage`：token 用量统计（input_tokens/output_tokens/total_tokens）
-- `output.choices[].finish_reason`：仅尾包输出 `stop`
+### 3. 图文并茂消息解析
 
-### 多模态文件操作接口
+开启 `enable_text_image_mixed` 后，正文中会插入标准 HTML `<img>` 标签，属性含 `data-type=image`、`src`（图片地址）、`data-url`（来源网页）、`data-title`、`width`/`height`。同时 `message.additional_kwargs` 携带：
 
-用于提前上传图片到 OSS，在对话时引用已上传的图片 URL 以获得更流畅体验。详见[多模态文件操作](../../raw/_short/web-search-agent-api-chat-multimodal-file-2e8dc72577de1b26.md)。
+- `data_type=image`；
+- `data_json`：当前内容相关的**全部**图片集合（正文只展示一张），元素含 `idx`、`query`、`url`、`title`、`published`、`image_info.{url,width,height}`，可用于实现多图轮播与放大预览。
 
-| 接口 | 路径 | 用途 |
-|------|------|------|
-| 获取上传地址 | `POST /web-search-agent/file/upload/apply` | 获取预签名 OSS 上传 URL（有效期 1 小时） |
-| 执行上传 | `PUT ${upload_url}` | 将本地文件上传至 OSS |
-| 上传回调 | `POST /web-search-agent/file/upload/callback` | 确认上传状态 |
-| 获取文件信息 | `POST /web-search-agent/file/info/get` | 查看文件状态及预览 URL |
-| 删除文件 | `POST /web-search-agent/file/delete` | 删除已上传文件 |
+工具返回的结构化数据在 `message.additional_kwargs.extra_json`。
 
-所有文件接口均需传入 `input.session_id`（业务自定义）和 `parameters.agent_options.agent_id`。
+### 4. 多模态图片上传流程
 
-## 工具调用与执行阶段
+图片需先上传到 OSS，再在问答中引用已上传的图片 URL，流程见 [多模态文件操作](../../raw/_short/web-search-agent-api-chat-multimodal-file-2e8dc72577de1b26.md)：
 
-流式响应中通过 `extra.step` 字段标识当前调用的工具：
+1. `POST /web-search-agent/file/upload/apply`：传 `input.session_id` 与 `input.files[]`（`file_name`、`file_size` 字节、`content_type`），返回 `upload_tasks[]`（`file_id`、`upload_url`、`expire_at`，**预签名地址默认 1 小时过期**）。
+2. `PUT` 上传：`curl -X PUT -T ./test.jpg -H "Content-Type: image/jpeg" <upload_url>`。
+3. `POST /web-search-agent/file/upload/callback`：传 `session_id` + `file_id`，`output.result.status=SUCCESS` 表示成功。
+4. `POST /web-search-agent/file/info/get`：传 `file_ids`，获取 `preview_url`（预签名，含 `expire_at`）与 `status`（如 `done`）。
+5. `POST /web-search-agent/file/delete`：传 `file_ids` 清理文件，`status=SUCCESS`。
 
-| step 值 | 工具 |
-|---------|------|
-| `tool_calling_search` | 联网搜索 |
-| `tool_calling_visit` | 网页深度阅读 |
-| `tool_calling_video_search` | 视频搜索 |
-| `tool_calling_lemma_search` | 百度词条 |
-| `tool_calling_query_suggesting` | 追问 |
-| `tool_calling_image_search` | 文搜图 |
-| `tool_calling_image_to_image_search` | 图搜图 |
-| `tool_calling_poi_search` | 本地生活关键字搜索 |
-| `tool_calling_around_search` | 周边搜索 |
+所有文件接口同样需要 `parameters.agent_options.agent_id`，且 `session_id` 由业务自定义、需在同一批文件操作中保持一致。
 
-执行阶段分为 `planning`（规划）和 `generating`（生成），每个阶段包含 start/end 事件。工具调用经历 `tool_call_start` → `tool_calling` → `tool_return` 三个事件。
+## 计费
 
-## 计费规则
+按量后付费，**开通后按使用次数计费，控制台配置页测试与 API 调用均计次**。单次联网检索费用按实际触发的服务叠加：
 
-按量后付费，配置页面测试和 API 调用均计次。正式收费时间为 **2026 年 7 月 3 日**起。
+| 类型 | 服务 | 价格 |
+| --- | --- | --- |
+| 基础 | 联网检索 Agent 调用（纯文本输入输出） | 22 元/千次 |
+| 增值 | 检索词条（百度百科） | 16 元/千次 |
+| 增值 | 检索图片或视频 | 20 元/千次 |
+| 增值 | 检索本地生活卡片 | 10 元/千次 |
+| 增值 | 图片理解（图片输入） | 4 元/千次 |
 
-| 服务类型 | 服务名 | 千次调用价格 |
-|----------|--------|-------------|
-| 基础服务 | 联网检索 Agent 调用 | 22 元 |
-| 增值服务 | 检索词条 | 16 元 |
-| 增值服务 | 检索图片或视频 | 20 元 |
-| 增值服务 | 检索本地生活卡片 | 10 元 |
-| 增值服务 | 图片理解 | 4 元 |
-
-每次调用的最终费用根据实际使用的服务组合分别计费。
+> **注意**：产品简介标注「2026 年 7 月 3 日起正式收费」，与 API 文档中的「邀测期间」表述并存；上线前请以控制台计费页与最新公告确认当前是否已计费。成本敏感的调用建议关闭 `enable_lemma`、`related_video`、`enable_text_image_mixed` 等增值开关，并注意调试阶段的测试同样计次。
 
 ## 限制与注意事项
 
-- **仅支持流式响应**：`stream` 必须设为 `true`，否则请求失败
-- **图片上传限制**：单次最多 10 张，单张上限 4MB，支持 JPG/JPEG/PNG/WebP/BMP/JPE
-- **指定检索范围**：最多配置 100 个网站域名
-- **system prompt**：限制 1 万字符
-- **应用简介**：限制 200 字符；开场白限制 500 字符
-- **VPC 接入**：当前不支持，仅提供公网接入
-- **超时处理**：深度检索可能触发 `ProcessTimeout.Error`，建议重试
+- **仅流式**：`stream` 必须为 `true`，不支持非流式返回。
+- **地域**：目前仅 `cn-beijing` 公网接入，无 VPC 接入地址。
+- **应用必须先发布**：未发布或 `agent_id`/`agent_version` 不匹配会返回 `LoadConfig.Error`。
+- **图片上传限制（控制台测试）**：单次最多 10 张，单张 ≤ 4MB，支持 JPG/JPEG、PNG、WebP、BMP、JPE。
+- **文本长度**：应用简介 ≤ 200 字符，开场白 ≤ 500 字符，system [prompt](prompt.md) ≤ 1 万字符；指定检索域名 ≤ 100 个。
+- **延迟权衡**：`turbo` 极速模式牺牲召回精度换取低 RT；网页深度阅读、增大单轮检索条数、`agentic` 多轮检索都会显著增加耗时。深度检索可能触发 `ProcessTimeout.Error`，需实现重试。
+- **预签名 URL 有时效**：上传地址默认 1 小时过期，`preview_url` 也带 `expire_at`，不要长期缓存。
+- **协议字段可能缺失**：空包中 `step`/`step_change`/`group` 可能不存在；`content` 类型为 `str | array[object]`，解析时需兼容。
 
-### 常见错误码
+> **注意**：产品简介把「仅支持文字形式的输入和输出」列为基础服务能力，图片输入属于「图片理解」增值服务；同时 [API参考](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent/web-search-agent-api.md) 下的生成对话文档中 `input.messages[].content` 仅标注为 `str`，未给出多模态消息体的完整字段示例。接入图片问答前建议先以控制台测试确认返回结构，或联系技术支持获取多模态消息协议。
 
-| HTTP 码 | 错误码 | 排查建议 |
-|---------|--------|----------|
-| 400 | `InvalidParameter` | 检查请求参数字段或类型 |
-| 400 | `LoadConfig.Error` | 检查应用发布状态、agent_id、agent_version |
-| 400 | `ProcessTimeout.Error` | 内部执行超时，建议重试 |
-| 404 | `NotFound` | 检查请求地址、配置参数、文件参数 |
-| 500 | `InternalError` | 提供 request_id 联系技术支持 |
+## 常见错误码
 
-完整错误码列表参见[错误码-千问联网检索Agent](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent/web-search-agent-error-code.md)。
+| HTTP | code | 排查方向 |
+| --- | --- | --- |
+| 400 | `InvalidParameter` / `ParamValue.Error` | 参数字段名或类型不符合规范 |
+| 400 | `LoadConfig.Error` | 应用未发布、`agent_id`/`agent_version` 错误 |
+| 400 | `ProcessTimeout.Error` | 深度检索内部超时，建议重试 |
+| 400 | `InternalInterface.Error` / `Unclassified.Error` | 服务内部错误，携请求 ID 报障 |
+| 404 | `NotFound` | 资源不存在或无权限（含业务空间限制） |
+| 404 | `RequestPath.NotFound` | 接口路径错误或含异常字符 |
+| 500 | `InternalError` | 系统未知异常，携请求 ID 报障 |
+
+完整列表见 [错误码-千问联网检索Agent](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent/web-search-agent-error-code.md)，入口目录见 [官方应用-千问联网检索Agent](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent.md)。
 
 ## 来源文档
 
 - [官方应用-千问联网检索Agent](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent.md) · [官网](https://help.aliyun.com/zh/model-studio/web-search-agent)
-- [千问联网检索Agent产品简介](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent/web-search-agent-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/web-search-agent-guide)
 - [API参考](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent/web-search-agent-api.md) · [官网](https://help.aliyun.com/zh/model-studio/web-search-agent-api)
+- [千问联网检索Agent产品简介](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent/web-search-agent-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/web-search-agent-guide)
 - [API概览](../../raw/_short/web-search-agent-api-overview-4402c32ee9e36409.md) · [官网](https://help.aliyun.com/zh/model-studio/web-search-agent-api-overview)
+- [生成对话](../../raw/_short/web-search-agent-api-chat-adceeb947019e2c4.md) · [官网](https://help.aliyun.com/zh/model-studio/web-search-agent-api-chat)
 - [服务接入点](../../raw/_short/service-access-point-d0d1e9dc9580f93c.md) · [官网](https://help.aliyun.com/zh/model-studio/service-access-point)
 - [多模态文件操作](../../raw/_short/web-search-agent-api-chat-multimodal-file-2e8dc72577de1b26.md) · [官网](https://help.aliyun.com/zh/model-studio/web-search-agent-api-chat-multimodal-file)
-- [生成对话](../../raw/_short/web-search-agent-api-chat-adceeb947019e2c4.md) · [官网](https://help.aliyun.com/zh/model-studio/web-search-agent-api-chat)
 - [错误码-千问联网检索Agent](../../raw/application-user-guide/agent-development/application-gallery/web-search-agent/web-search-agent-error-code.md) · [官网](https://help.aliyun.com/zh/model-studio/web-search-agent-error-code)
 
 

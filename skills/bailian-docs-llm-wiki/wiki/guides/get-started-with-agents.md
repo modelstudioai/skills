@@ -1,64 +1,67 @@
 # get started with agents
 
-百炼平台的 Agent 服务提供从构建、运行到治理的完整能力栈，涵盖托管执行、工作流编排、知识检索、工具接入和安全防护等模块。开发者可按需组合各模块，快速搭建具备上下文感知和工具调用能力的智能体应用。本文基于 [开始使用](../../raw/application-user-guide/get-started-with-agents.md) 和 [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 整理核心概念与入口。
+百炼 Agent 服务面向开发者提供从构建、运行到治理的完整能力集合，按「开发与运行」「上下文」「工具与能力包」「治理与进化」四层组织。你可以按需组合托管运行环境、知识检索、工具调用与安全评测能力，快速搭建可上线的 Agent 应用。本文基于 [开始使用](../../raw/application-user-guide/get-started-with-agents.md) 与 [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 整理入口与选型路径。
 
-## 架构总览
+## 支持的服务与功能
 
-Agent 服务按职责分为四层：
+[Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 将能力划分为四层，各层服务可独立接入、按需组合：
 
-| 层级 | 职责 | 核心模块 |
-|------|------|----------|
-| 开发与运行 | 构建应用，管理会话与执行环境 | Managed Agent、Flow Agent、Harness Agent |
-| 上下文 | 连接知识、记忆和数据 | RAG、Memory、Connector、ParseX |
-| 工具与能力包 | 按任务接入工具服务 | MCP、Skill |
-| 治理与进化 | 观测、评测、优化与安全防护 | Evolution、Security |
+| 分层 | 服务 | 用途 |
+| --- | --- | --- |
+| 开发与运行 | Managed Agent | 托管会话、环境与工具执行 |
+| 开发与运行 | Flow Agent | 编排智能体与工作流应用 |
+| 开发与运行 | Harness Agent | 隔离执行代码、浏览器操作与文件处理 |
+| 上下文 | RAG | 知识库检索与问答 |
+| 上下文 | Memory | 保存并检索长期记忆 |
+| 上下文 | Connector | 连接企业系统与外部工具 |
+| 上下文 | ParseX | 文档解析与字段抽取 |
+| 工具与能力包 | MCP | 接入官方或自定义工具服务 |
+| 工具与能力包 | Skill | 为智能体添加能力包 |
+| 治理与进化 | Evolution | 观测、评测与优化 Agent |
+| 治理与进化 | Security | 资产查询、防护与风险告警；内容、运行时与供应链安全 |
 
-## 开发与运行
+> **注意**：上述两篇原始文档均为导航/概览页，未列出支持的模型清单、模型版本、上下文长度或计费规格。模型与规格信息需查阅各服务对应的快速入门子文档，不要以本页面作为选型依据。
 
-平台提供三种 Agent 运行模式，适用于不同场景：
+## 关键选型项
 
-- **Managed Agent** — 托管会话、环境与工具执行。适合需要平台全权管理生命周期的场景，开发者只需定义 Agent 逻辑，无需关心底层调度。
-- **Flow Agent** — 编排智能体与工作流应用。适合多步骤、多分支的复杂任务流程，支持可视化或代码化编排。
-- **Harness Agent** — 隔离执行代码、浏览器操作与文件处理。提供沙箱环境，适合需要安全隔离执行的场景（如代码解释器、网页抓取）。
+概览页未给出 API 级参数定义，但从服务划分可提炼出接入前需要确定的几个决策点：
 
-> **注意**：三种模式并非互斥，实际应用中可组合使用。例如 Flow Agent 编排流程中的某个节点可调用 Harness Agent 进行代码执行。具体组合方式请参考各模块的快速入门文档。
+- **运行形态**：需要平台托管会话与工具执行选 Managed Agent；需要多节点编排、条件分支选 Flow Agent；需要执行不可信代码、浏览器自动化或文件处理选 Harness Agent（沙箱隔离）。
+- **上下文来源**：静态知识用 RAG；跨会话的用户/任务状态用 Memory；企业系统数据用 Connector；非结构化文档入库前用 ParseX 做解析与字段抽取。
+- **工具接入方式**：标准化外部工具走 MCP（官方或自定义服务）；封装好的复合能力走 Skill。
+- **治理要求**：上线前后用 Evolution 做观测与评测，用 Security 做资产盘点与风险告警。
 
-## 上下文能力
+具体请求参数、鉴权方式与配额，以 [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 中各服务链接指向的子文档为准。
 
-为 Agent 提供任务所需的知识和数据：
+## 使用方式
 
-- **RAG**：知识库检索与问答。将企业文档向量化后供 Agent 检索引用，减少幻觉。
-- **Memory**：保存并检索长期记忆。跨会话持久化用户偏好、历史摘要等信息。
-- **Connector**：连接企业系统与外部工具。对接数据库、CRM、ERP 等内部系统。
-- **ParseX**：文档解析与字段抽取。从非结构化文档中提取结构化字段，供下游消费。
+### 路径一：控制台快速体验
 
-## 工具与能力包
+通过对话方式创建 Agent，适合验证形态与效果：
 
-- **MCP（Model Context Protocol）**：接入官方或自定义工具服务。遵循 MCP 协议标准，支持第三方工具市场集成。
-- **Skill**：为智能体添加能力包。预封装的功能单元，可直接挂载到 Agent 上扩展能力边界。
+- 体验入口：`https://bailian.console.aliyun.com/cn-beijing/playground?agent=template_01M4QREF0RGXZVYRF49DQMSBJ8`
 
-详细接入方式参见 [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 中工具与能力包章节。
+### 路径二：API 接入业务系统
 
-## 治理与进化
+通过 Managed Agents API 调用 Agent 并集成到自有系统，接口说明见概览页「开始构建 → 通过 API 接入」指向的 Managed Agents API 概览文档。
 
-- **Evolution**：观测运行效果，评测与优化 Agent。提供 trace 追踪、自动化评测和迭代优化闭环。
-- **Security**：查询资产、防护与风险告警；覆盖内容安全、运行时安全与供应链安全。
+### 推荐接入顺序
 
-## 快速开始
-
-有两条主要路径：
-
-1. **控制台体验**：通过百炼控制台的 Playground 以对话方式创建 Agent，零代码快速验证想法。入口位于控制台 → Playground → Agent 模板。
-2. **API 接入**：通过 Managed Agents API 调用 Agent 并接入业务系统。适合生产环境集成，支持会话管理、流式输出等能力。
-
-建议先通过控制台体验理解 Agent 行为，再切换到 API 模式进行工程化集成。完整的入门导航见 [开始使用](../../raw/application-user-guide/get-started-with-agents.md)。
+1. 选定运行形态（Managed / Flow / Harness），跑通最小可用 Agent。
+2. 按需接入上下文：ParseX 解析文档 → RAG 建库 → Memory 持久化会话状态。
+3. 挂载 MCP 工具或 Skill 能力包，扩展 Agent 可执行的动作。
+4. 接入 Evolution 做观测与评测，配置 Security 防护后再放量。
+5. 通过 API 集成到业务系统。
 
 ## 限制与注意事项
 
-- 各模块独立计费，使用前需确认已开通对应服务并了解配额限制。
-- Harness Agent 的沙箱环境有执行时长和资源上限，长时间运行的任务需自行拆分。
-- MCP 工具接入需遵循协议规范，自定义工具需完成注册和鉴权配置后方可被 Agent 调用。
-- Memory 的存储容量和检索延迟取决于所选规格，生产环境建议提前做容量规划。
+- **文档层级**：[开始使用](../../raw/application-user-guide/get-started-with-agents.md) 当前仅包含一条指向 Agent 服务概览的目录链接，实质内容全部在概览页及其子文档中。
+
+  > **注意**：若你手中的旧版「开始使用」文档包含独立的入门步骤或参数说明，应以 [Agent 服务概览](../../raw/application-user-guide/get-started-with-agents/agent-overview.md) 的四层结构为准，旧结构已被导航化改写。
+
+- **地域**：概览页给出的体验入口指向 `cn-beijing` 控制台，跨地域使用前请确认目标服务在该地域的可用性。
+- **能力边界**：Harness Agent 的定位是隔离执行（代码、浏览器、文件），涉及不可信输入或副作用操作时应优先使用沙箱而非在托管环境内直接执行。
+- **信息缺口**：开通条件、免费额度、并发与超时限制、模型支持范围均未在这两篇文档中说明，集成前必须逐项核对对应子文档。
 
 ## 来源文档
 

@@ -259,7 +259,7 @@ source_url: https://help.aliyun.com/zh/model-studio/deep-thinking
 
 #### Ling
 
-混合思考模式，默认开启思考模式：antdigital/Ling-3.1-flash
+混合思考模式，默认开启思考模式：antdigital/Ling-3.1-flash、antdigital/ling-3.2-air
 
 <a id="xing"></a>
 

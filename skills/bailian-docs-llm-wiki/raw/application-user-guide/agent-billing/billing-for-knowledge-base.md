@@ -165,6 +165,7 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 |  | [qwen3-vl-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-rerank) | 图片问答类、音视频搜索类知识库检索结果的二次排序（可选） |
 | **路由模型** | [qwen-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen-plus-latest) | 开启知识库路由时，系统调用 qwen-plus 判断查询应路由至哪些知识库 |
 | **问答模型** | [qwen3.7-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.7-plus?serviceSite=asia-pacific-china) 等 | 知识问答服务中生成回答的大语言模型，由用户在应用中自行选择 |
+| **Metadata 抽取模型** | [qwen3.8-flash](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-flash) | 开启 Metadata 抽取且字段取值方法为**大模型**时，在文件入库时抽取 Meta 信息 |
 
 > **警告**
 >
@@ -185,6 +186,29 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 -   **调用的模型**：
     -   文档搜索类知识库：[text-embedding-v4](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/text-embedding-v4) 或 [text-embedding-v3](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/text-embedding-v3)（文本向量模型）。
     -   图片问答类、音视频搜索类知识库：[qwen3-vl-embedding](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-embedding)（多模态向量模型）。
+
+<a id="metadata-抽取"></a>
+
+<a id="h-ragbilling-model-meta-extract"></a>
+
+#### Metadata 抽取
+
+-   **调用场景**：创建知识库时在索引设置中开启 **Metadata 抽取**，单击**设置**配置 Meta 信息模板（最多 5 个字段），并将字段的取值方法设为**大模型**。文件上传入库时，系统调用 [qwen3.8-flash](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-flash) 从文档中抽取关键信息并补充进入切片。取值方法为常量、变量、正则或关键词搜索的字段不调用该模型。
+-   **计费说明**：自 2026 年 12 月 12 日 10:00（北京时间）起，Metadata 抽取由免费转为计费。费用按抽取实际产生的 qwen3.8-flash 输入 Token 与输出 Token 量计算，单价与单独调用 qwen3.8-flash 一致，不包含在知识库的规格费用中。
+
+| 模型 | 单次请求的输入 Token 数 | 输入单价（每百万 Token） | 输出单价（每百万 Token） |
+| --- | --- | --- | --- |
+| qwen3.8-flash | `0 < Token ≤ 1M` | 0.8 元 | 2.7 元 |
+
+控制台按千 Token 展示单价，对应输入 0.0008 元 / 千 Token、输出 0.0027 元 / 千 Token。
+
+-   **计费规则**：
+    -   仅在上传文档时产生费用。已开启 Metadata 抽取但未上传文档的知识库不计费。
+    -   计费生效前已创建并开启 Metadata 抽取的知识库，生效后继续上传文档将自动计费，无需二次确认；未开启 Metadata 抽取的知识库不受影响。
+    -   Metadata 抽取只能在创建知识库时设置，已创建的知识库不支持开启或关闭。配置方法请参见[创建知识库](../knowledge-base/rag-knowledge-base.md)。
+-   **查看用量**：Metadata 抽取的用量即 qwen3.8-flash 的 Token 消耗，可在百炼控制台的[费用用量](https://bailian.console.aliyun.com/cn-beijing/costing-balance/usage-statistics)→**模型用量**中查看，或在[账单详情](https://usercenter2.aliyun.com/finance/expense-report/expense-detail)中查看。
+
+详见[知识库 Metadata 抽取功能计费方式调整通知](https://www.aliyun.com/notice/118787)。
 
 <a id="知识检索"></a>
 
@@ -505,7 +529,7 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 ### 知识库数据量很大，旗舰版的平台存储不够用怎么办？
 
-您可以在创建知识库时，选择使用您自购的 ADB-PG 实例作为向量存储。具体配置方法请参见[创建知识库](../agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)章节。
+您可以在创建知识库时，选择使用您自购的 ADB-PG 实例作为向量存储。具体配置方法请参见[创建知识库](../knowledge-base/rag-knowledge-base.md)章节。
 
 <a id="配置变更跨小时如何计费"></a>
 

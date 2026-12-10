@@ -1,52 +1,55 @@
 # managed agents api dynamic workflow api
 
-Dynamic Workflow API 是百炼 Managed Agents 体系下用于管理动态工作流定义的 RESTful 接口集合。开发者可以通过 JavaScript 脚本定义工作流逻辑，并通过 API 完成创建、更新、查询、归档及版本管理等全生命周期操作。每次有效更新会自动发布递增版本，支持按版本号回溯历史快照。
+Dynamic Workflow 是百炼 Managed Agents 中以 JavaScript 脚本定义的动态工作流资源，通过 `/dynamic_workflows` 系列接口进行管理。每次创建或有效更新都会自动发布一个递增的固定版本（`version`），历史版本的脚本与输入 Schema 不可变，可单独查询。本文汇总资源模型、接口清单、关键参数与使用约束，接口目录见 [Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api.md)。
 
-## 接口总览
+## 前提
 
-| 操作 | 方法 | 路径 |
-|------|------|------|
-| 创建工作流 | POST | `/dynamic_workflows` |
-| 列出工作流 | GET | `/dynamic_workflows` |
-| 获取工作流（最新版本） | GET | `/dynamic_workflows/{workflow_id}` |
-| 更新工作流 | POST | `/dynamic_workflows/{workflow_id}` |
-| 归档工作流 | POST | `/dynamic_workflows/{workflow_id}/archive` |
-| 列出版本 | GET | `/dynamic_workflows/{workflow_id}/versions` |
-| 获取固定版本 | GET | `/dynamic_workflows/{workflow_id}/versions/{version}` |
+所有接口共用同一套 Endpoint 与鉴权配置（`$AGENTSTUDIO_URL` + `Authorization: Bearer $DASHSCOPE_API_KEY`），详见 Managed Agents API 总览与认证文档。请求体为 JSON，需带 `Content-Type: application/json`。
 
-所有接口均需完成 Endpoint 与鉴权配置，使用 `Authorization: Bearer $DASHSCOPE_API_KEY` 进行认证。详见 [Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api.md) 索引页中引用的 API 总览与认证文档。
+## 接口一览
 
-## 核心概念
+| 操作 | 方法与路径 | 说明 |
+| --- | --- | --- |
+| 创建 | `POST /dynamic_workflows` | 创建并发布 `version=1` |
+| 列出 | `GET /dynamic_workflows` | 分页列出工作空间内工作流，默认排除已归档 |
+| 获取最新 | `GET /dynamic_workflows/{workflow_id}` | 返回最新发布版本 |
+| 更新 | `POST /dynamic_workflows/{workflow_id}` | 部分更新，发布下一版本 |
+| 归档 | `POST /dynamic_workflows/{workflow_id}/archive` | 置 `archived=true`，不升版 |
+| 列出版本 | `GET /dynamic_workflows/{workflow_id}/versions` | 按版本号倒序分页 |
+| 获取固定版本 | `GET /dynamic_workflows/{workflow_id}/versions/{version}` | 返回该版本冻结的脚本与 Schema |
 
-### 资源标识
+注意：更新使用 `POST` 而非 `PUT/PATCH`；归档也是 `POST` 子资源动作，无请求体。
 
-- **工作流 ID**：格式为 `wf_<ULID>`，由服务端在创建时自动生成，请求体中不传。
-- **type**：固定为 `dynamic_workflow`。
-- **status**：固定为 `published`，创建即发布。
-- **archived**：布尔值，表示是否已归档。归档不改变 `status` 和 `version`。
+## 资源模型与关键参数
 
-### 版本机制
+### 公共响应字段
 
-- 创建时自动发布 `version=1`。
-- 更新时若有字段变更，自动递增版本号并发布；请求体为 `{}` 时不升版，直接返回当前资源。
-- 每个版本的 `script` 和 `input_schema` 是不可变快照，可通过固定版本接口精确获取。
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | string | 工作流 ID，格式 `wf_<ULID>`，服务端生成，请求体不传 |
+| `type` | string | 固定 `dynamic_workflow` |
+| `name` / `description` | string | 名称与用途说明 |
+| `status` | string | 固定 `published`（创建即发布，无草稿态） |
+| `archived` | bool | 是否已归档 |
+| `version` | int | 发布版本号，从 1 起递增 |
+| `script` / `input_schema` | string / object | 完整脚本与输入 Schema；**列表类接口中固定为 `null`** |
+| `created_at` / `updated_at` | string | ISO 8601 时间 |
+| `request_id` | string | 本次请求唯一标识，排查问题时提供 |
 
-## 关键参数说明
+### 写入参数
 
-### 创建请求体
+- `name`：创建必填、更新可选；非空，最多 128 字符，更新时不允许清空。
+- `description`：可选，更新时可传 `null` 清空。
+- `script`：创建必填、更新可选；必须是完整有效的 JavaScript，不允许清空。
+- `input_schema`：可选 JSON Schema，描述工作流入参 `args`。
+  - 创建时不传、`null` 或 `{}` 一律保存为 `{}`（见 [创建 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-create.md)）。
+  - 更新时省略保持原值，`null` 或 `{}` 清空为 `{}`。
+  - 声明根 `type` 时必须为 `object`。
+  - **服务端不做参数类型转换，也不自动填充 `default`**，类型转换需在脚本内自行处理（如 `Number(args.a)`）。
 
-参考 [创建 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-create.md)：
+### 脚本约定
 
-| 参数 | 类型 | 必选 | 说明 |
-|------|------|------|------|
-| `name` | string | ✅ | 工作流名称，非空，最多 128 字符 |
-| `description` | string | ❌ | 用途说明 |
-| `script` | string | ✅ | 完整 JavaScript 脚本（见下方脚本规范） |
-| `input_schema` | object / null | ❌ | 输入约束 JSON Schema，描述 `args` 对象 |
-
-### 脚本规范
-
-脚本必须满足以下结构：
+第一条语句必须是静态的 `export const meta`，随后从 `args` 读取输入并 `return` 一个 JSON 对象：
 
 ```javascript
 export const meta = { name: 'sum-workflow' }
@@ -54,90 +57,88 @@ export const meta = { name: 'sum-workflow' }
 return { sum: Number(args.a) + Number(args.b) }
 ```
 
-- 第一条语句必须是静态的 `export const meta`。
-- 正文通过 `args` 读取输入参数，最终 `return` 一个 JSON 对象。
+## 使用方式
 
-### input_schema 行为
-
-- 不传、`null` 或 `{}` 均保存为 `{}`。
-- 声明根 `type` 时必须为 `object`。
-- **服务端不转换参数类型，也不自动填充 `default`**。
-
-### 更新请求体
-
-参考 [更新 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-update.md)，采用部分更新语义：
-
-| 参数 | 类型 | 说明 |
-|------|------|------|
-| `name` | string | 提供时须非空且 ≤128 字符，不允许清空 |
-| `description` | string / null | 可清空（传 `null`） |
-| `script` | string | 提供时须为有效脚本，不允许清空 |
-| `input_schema` | object / null | 省略保持原值；`null` 或 `{}` 清空为 `{}` |
-
-> **注意**：并发编辑冲突时服务端返回 HTTP `409`，客户端需实现重试或冲突处理逻辑。
-
-### 分页参数（列表接口通用）
-
-| 参数 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `limit` | int | 20 | 单页条数，范围 1～100 |
-| `page` | string | 不传 | 分页游标，传上一次响应的 `next_page` |
-| `include_archived` | bool | false | 仅工作流列表接口支持，是否包含已归档记录 |
-
-列表响应中 `script` 和 `input_schema` 固定为 `null`（摘要模式），需通过详情或固定版本接口获取完整内容。
-
-## 使用示例
-
-### 创建工作流
+### 创建并发布版本 1
 
 ```bash
 curl -X POST "$AGENTSTUDIO_URL/dynamic_workflows" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{
-    "name": "sum-workflow",
-    "description": "两个整数求和",
-    "script": "export const meta = { name: '\''sum-workflow'\'' }\n\nreturn { sum: Number(args.a) + Number(args.b) }"
-  }'
+  --data-binary @- <<'EOF'
+{
+  "name": "sum-workflow",
+  "description": "两个整数求和",
+  "script": "export const meta = { name: 'sum-workflow' }\n\nreturn { sum: Number(args.a) + Number(args.b) }"
+}
+EOF
 ```
 
-### 获取固定版本
+返回 `200` 与完整资源，`version=1`、`status=published`。
+
+### 部分更新与版本递增
+
+省略字段保持原值；有字段实际写入时生成并发布递增版本；请求体为 `{}` 时直接返回当前资源且**不升版**。并发编辑冲突返回 `409`，需重新获取最新版本后重试。详见 [更新 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-update.md)。
+
+```bash
+curl -X POST "$AGENTSTUDIO_URL/dynamic_workflows/wf_01M7RMD9PRNVEPY2QKW1MA36TE" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"description":"更新后的说明"}'
+```
+
+### 分页查询
+
+列表与版本列表共用游标式分页：
+
+- `limit`：1～100，默认 20。
+- `page`：首次不传，后续传上一次响应的 `next_page`；`next_page` 为 `null` 表示末页。
+- `include_archived`（仅工作流列表）：默认 `false`，需要归档记录时显式传 `true`。
+
+工作流列表按工作流 ID 倒序；版本列表按版本号倒序，其 `next_page` 为上一页最后一个版本号的字符串（如 `"2"`）。由于列表项的 `script` 与 `input_schema` 恒为 `null`，需要脚本内容时必须再调用获取接口。
+
+### 版本固定读取
 
 ```bash
 curl "$AGENTSTUDIO_URL/dynamic_workflows/wf_01M7RMD9PRNVEPY2QKW1MA36TE/versions/1" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
-参考 [获取 Dynamic Workflow 固定版本](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-get-version.md)，该接口返回指定版本不可变的脚本和 Schema 快照。
+`version` 为 int 且 ≥ 1，返回该版本冻结的 `script` 与 `input_schema`，适合在生产执行链路中锁定确定版本，避免最新版本的变更影响线上行为（见 [获取 Dynamic Workflow 固定版本](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-get-version.md)）。
 
-### 归档工作流
+### 归档
 
 ```bash
 curl -X POST "$AGENTSTUDIO_URL/dynamic_workflows/wf_01M7RMD9PRNVEPY2QKW1MA36TE/archive" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
-## 限制与注意事项
+归档不新增版本、不修改 `status` 与 `version`，仅将 `archived` 置为 `true`。归档后仍可只读查询，但不能编辑或发起新的执行；历史 Run 与执行结果保留（见 [归档 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-archive.md)）。
 
-1. **归档后只读**：归档后的工作流仍可查询（包括版本历史），但不能编辑或发起新的执行。历史 Run 和执行结果保留。参考 [归档 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-archive.md)。
+## 限制和注意事项
 
-2. **列表排序差异**：工作流列表按 ID 倒序排列；版本列表按版本号倒序排列。版本列表的 `next_page` 值为上一页最后一个版本号的字符串形式。
+- 名称长度上限 128 字符；`name` 与 `script` 不可清空。
+- `input_schema` 根类型只能是 `object`；无类型转换、无 `default` 填充。
+- 无草稿/发布分离流程：写入即发布，回滚需通过读取旧版本脚本再更新的方式实现。
+- 更新为整体覆盖式字段写入（尤其 `script` 必须提交完整脚本），不支持局部片段补丁。
+- 归档为不可编辑状态，且当前接口集合中未提供“取消归档”操作。
+- 并发写入返回 `409`，客户端应实现读取—重试逻辑。
 
-3. **无删除接口**：当前 API 仅提供归档操作，不支持物理删除工作流。
+> **注意**：`status` 在所有接口中恒为 `published`，是否可用应以 `archived` 判断，不要用 `status` 作为生命周期判据。归档接口文档明确“归档后不能编辑或发起新的执行”，但更新接口文档只描述了 `409` 冲突，未给出对已归档资源写入的错误码，实际调用需按失败处理并校验 `archived`。
 
-4. **脚本校验**：创建和更新时 `script` 必须为有效 JavaScript，且首条语句为 `export const meta`；不符合要求会被拒绝。
+> **注意**：版本列表返回项中的 `archived`、`created_at`、`updated_at` 与资源级字段同名，文档未说明它们是版本快照值还是当前资源值；示例中版本 3 的 `updated_at` 与工作流最新修改时间一致，倾向于资源级时间。若需版本级审计信息，请以固定版本接口返回为准，不要依赖列表项时间戳。
 
-5. **Schema 不做运行时强制**：`input_schema` 仅作为元数据存储，服务端不会据此做参数类型转换或默认值填充，调用方需自行保证输入合规。
+> **注意**：工作流列表与版本列表的 `next_page` 语义不同（前者为不透明游标，后者为版本号字符串），但都要求原样回传，不要自行解析或构造游标值。
 
 ## 来源文档
 
 - [Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api.md) · [官网](https://help.aliyun.com/zh/model-studio/dynamic-workflow-api)
 - [创建 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-create.md) · [官网](https://help.aliyun.com/zh/model-studio/dynamic-workflow-create)
-- [列出 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-list.md) · [官网](https://help.aliyun.com/zh/model-studio/dynamic-workflow-list)
 - [获取 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-get.md) · [官网](https://help.aliyun.com/zh/model-studio/dynamic-workflow-get)
-- [归档 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-archive.md) · [官网](https://help.aliyun.com/zh/model-studio/dynamic-workflow-archive)
+- [列出 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-list.md) · [官网](https://help.aliyun.com/zh/model-studio/dynamic-workflow-list)
 - [更新 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-update.md) · [官网](https://help.aliyun.com/zh/model-studio/dynamic-workflow-update)
-- [获取 Dynamic Workflow 固定版本](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-get-version.md) · [官网](https://help.aliyun.com/zh/model-studio/dynamic-workflow-get-version)
+- [归档 Dynamic Workflow](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-archive.md) · [官网](https://help.aliyun.com/zh/model-studio/dynamic-workflow-archive)
 - [列出 Dynamic Workflow 版本](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-list-versions.md) · [官网](https://help.aliyun.com/zh/model-studio/dynamic-workflow-list-versions)
+- [获取 Dynamic Workflow 固定版本](../../raw/application-api-reference/managed-agents-api/dynamic-workflow-api/dynamic-workflow-get-version.md) · [官网](https://help.aliyun.com/zh/model-studio/dynamic-workflow-get-version)
 
 

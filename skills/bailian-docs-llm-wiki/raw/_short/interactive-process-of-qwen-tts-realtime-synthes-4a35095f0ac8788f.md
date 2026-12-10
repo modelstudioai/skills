@@ -18,7 +18,9 @@ Qwen-TTS Realtime API 基于 WebSocket 协议。Java 和 Python 推荐通过 Das
 
 ## 接口地址
 
-WebSocket URL 固定如下，通过查询参数 `model` 指定要调用的模型名称：
+> **说明**
+>
+> 将环境变量 `DASHSCOPE_API_KEY` 设为所选地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[实时语音合成](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#4a43cc1bb7kxg)。
 
 <a id="sec-tabs"></a>
 
@@ -28,7 +30,7 @@ WebSocket URL 固定如下，通过查询参数 `model` 指定要调用的模型
 
 #### 华北2（北京）
 
-WebSocket URL：`wss://dashscope.aliyuncs.com/api-ws/v1/realtime?model=qwen3-tts-flash-realtime`
+WebSocket`wss://dashscope.aliyuncs.com/api-ws/v1/realtime`
 
 <a id="新加坡"></a>
 
@@ -36,11 +38,7 @@ WebSocket URL：`wss://dashscope.aliyuncs.com/api-ws/v1/realtime?model=qwen3-tts
 
 #### 新加坡
 
-WebSocket URL：`wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime?model=qwen3-tts-flash-realtime`
-
-> **重要**
->
-> URL 必须使用 `wss://` 协议。Authorization 在请求头中设置（参见[请求头](interactive-process-of-qwen-tts-realtime-synthes-4a35095f0ac8788f.md#qwen_ws_header_h2)），模型通过 URL 查询参数 `model` 指定。
+WebSocket`wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime`
 
 <a id="请求头"></a>
 
@@ -54,7 +52,7 @@ WebSocket URL：`wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime?model=qwen
 | --- | --- | --- | --- |
 | Authorization | string | 是 | 鉴权令牌，格式为 `Bearer <your_api_key>`，将 `<your_api_key>` 替换为实际的 API Key。 |
 | user-agent | string | 否 | 客户端标识，便于服务端追踪来源。 |
-| X-DashScope-WorkSpace | string | 否 | 阿里云百炼[业务空间ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。 |
+| X-DashScope-WorkSpace | string | 否 | 阿里云百炼[业务空间ID](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。 |
 
 > **重要**
 >
@@ -125,6 +123,8 @@ WebSocket URL：`wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime?model=qwen
 <a id="ws-examples"></a>
 
 ## 示例代码
+
+以下示例使用 `qwen3-tts-flash-realtime`，通过 URL 查询参数 `model` 指定模型；调用其他模型时，将该参数值替换为所选模型 ID。
 
 以下示例提供 Python、Java 客户端以及两种提交模式。先配置 `DASHSCOPE_API_KEY`，确保 API Key 与示例接口地域一致。Python 需要 `websockets`、`pyaudio`；Java 需要 Java-WebSocket、Gson，并使用 Java Sound 播放音频。每个客户端事件使用独立 UUID。
 

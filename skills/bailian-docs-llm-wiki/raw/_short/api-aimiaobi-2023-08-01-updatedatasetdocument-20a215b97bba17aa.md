@@ -59,7 +59,7 @@ POST  HTTP/1.1
 
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
-| WorkspaceId | string | 否 | 阿里云百炼业务空间唯一标识：[获取 workspaceId](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md) | xxxx |
+| WorkspaceId | string | 否 | 阿里云百炼业务空间唯一标识：[获取 workspaceId](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md) | xxxx |
 | Document | object | 是 | 文档 |  |
 | DocUuid | string | 否 | 文档系统唯一 ID | xxx |
 | Title | string | 否 | 文档标题 | xx |

@@ -8,7 +8,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-captioner-htt
 
 > **说明**
 >
-> 示例使用华北2（北京）地域。将 `WORKSPACE_ID` 设为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，将 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。
+> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[音频打标](../../model-user-guide/model-experience/speech-and-audio/audio-tagging.md#%E6%94%AF%E6%8C%81%E7%9A%84%E6%A8%A1%E5%9E%8B)。
 
 <a id="提交任务"></a>
 
@@ -17,6 +17,14 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-captioner-htt
 ## 提交任务
 
 提交一个音频或视频文件，创建异步标注任务。
+
+<a id="sec-tabs"></a>
+
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
 
 POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription`
 
@@ -86,7 +94,7 @@ POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/as
 
 本次请求的 ID，用于排查错误。
 
-<a id="sec-tabs"></a>
+<a id="sec-tabs-2"></a>
 
 <a id="普通打标"></a>
 
@@ -99,7 +107,7 @@ POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/as
 <a id="code-block"></a>
 
 ```bash
-curl --request POST "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription" \
+curl --request POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription" \
   --header "Authorization: Bearer $DASHSCOPE_API_KEY" \
   --header "Content-Type: application/json" \
   --header "X-DashScope-Async: enable" \
@@ -137,7 +145,7 @@ curl --request POST "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1
 <a id="code-block-3"></a>
 
 ```bash
-curl --request POST "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription" \
+curl --request POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/asr/transcription" \
   --header "Authorization: Bearer $DASHSCOPE_API_KEY" \
   --header "Content-Type: application/json" \
   --header "X-DashScope-Async: enable" \
@@ -175,6 +183,14 @@ curl --request POST "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1
 ## 查询任务
 
 根据任务 ID 查询处理状态。任务成功后，响应中包含标注结果的下载地址。
+
+<a id="sec-tabs-3"></a>
+
+<a id="华北2-北京-2"></a>
+
+<a id="华北2-北京-2-h4"></a>
+
+#### 华北2（北京）
 
 GET`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
 
@@ -239,7 +255,7 @@ GET`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
 <a id="code-block-5"></a>
 
 ```bash
-curl "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/${TASK_ID}" \
+curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/${TASK_ID}" \
   --header "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
@@ -594,7 +610,7 @@ WAV 文件中的音轨总数，包含背景音轨。
 
 未执行分离的原因，例如检测到的说话人数超过设置的上限。
 
-<a id="sec-tabs-2"></a>
+<a id="sec-tabs-4"></a>
 
 <a id="普通打标-2"></a>
 

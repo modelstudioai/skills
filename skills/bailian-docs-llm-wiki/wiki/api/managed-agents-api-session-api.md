@@ -1,186 +1,179 @@
 # managed agents api session api
 
-Session API 是百炼 Managed Agents 中管理智能体运行实例的核心接口集合。Session 绑定智能体与运行环境的快照，由平台驱动状态机（`idle` → `running` → `terminated`）；Event 是会话内的原子记录，支持客户端写入与服务端 SSE 推送。本文档涵盖 Session 生命周期管理、资源挂载和事件交互三大模块。
+Session 是 Managed Agents 中智能体的一次运行实例，创建时绑定智能体配置快照与运行环境，由平台驱动 `running` / `idle` / `terminated` 状态机；Event 是会话内的原子记录，客户端通过写入事件驱动智能体，服务端通过 SSE 推送执行过程。本文汇总 Session 生命周期、会话资源、事件收发三组接口的路径、关键参数与约束，供集成开发时查阅。
 
-## 接口总览
+## 概念与状态机
 
-| 操作 | 方法 | 路径 |
-|------|------|------|
-| [创建 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-create.md) | POST | `/sessions` |
-| [获取 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-get.md) | GET | `/sessions/{session_id}` |
-| [列出 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-list.md) | GET | `/sessions` |
-| [更新 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-update.md) | POST | `/sessions/{session_id}` |
-| [归档 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-archive.md) | POST | `/sessions/{session_id}/archive` |
-| [删除 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-delete.md) | DELETE | `/sessions/{session_id}` |
-| [运行时挂载文件](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-create.md) | POST | `/sessions/{session_id}/resources` |
-| [列出会话资源](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-list.md) | GET | `/sessions/{session_id}/resources` |
-| [查询会话资源详情](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-get.md) | GET | `/sessions/{session_id}/resources/{resource_id}` |
-| [更新 Git 仓库凭据](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-update.md) | POST | `/sessions/{session_id}/resources/{resource_id}` |
-| [卸载会话文件](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-delete.md) | DELETE | `/sessions/{session_id}/resources/{resource_id}` |
-| [发送 Event](../../raw/application-api-reference/managed-agents-api/session-api/event-post.md) | POST | `/sessions/{session_id}/events` |
-| [列出 Event](../../raw/application-api-reference/managed-agents-api/session-api/event-list.md) | GET | `/sessions/{session_id}/events` |
-| [订阅 Event SSE 事件流](../../raw/application-api-reference/managed-agents-api/session-api/event-sse-stream.md) | GET | `/sessions/{session_id}/events/stream` |
+- **Session**：ID 格式 `sesn_<ULID>`，创建时对智能体当时最新版本拍摄完整快照（可用 `agent.version` 锁定版本），会话级覆盖并入快照，不影响智能体源配置。
+- **状态**：`idle`（空闲/等待客户端）、`running`（执行中）、`terminated`（终态，归档后进入）。
+- **`stop_reason`**：仅在 `status=idle` 时有意义，判别联合：
+  - `{"type":"end_turn"}`：本轮正常结束；
+  - `{"type":"requires_action","pending_batch_id":"...","pending_call_ids":[...]}`：等待工具审批或函数结果回填；
+  - `{"type":"retries_exhausted"}`：重试耗尽。
+  - `running` 时为 `null`；`terminated` 为终态，客户端不应依赖其 `stop_reason`。
+- **Event**：ID 前缀 `msg_` / `out_`，信封结构在 REST 列表与 SSE 帧中一致。
 
-所有接口需携带 `Authorization: Bearer $DASHSCOPE_API_KEY` 请求头。
+完整接口清单见 [Session and Event](../../raw/application-api-reference/managed-agents-api/session-api.md)。
 
-## Session 生命周期
+## 接口一览
 
-### 状态机
+| 操作 | 方法与路径 |
+| --- | --- |
+| 创建 Session | `POST /sessions` |
+| 获取 Session | `GET /sessions/{session_id}` |
+| 列出 Session | `GET /sessions` |
+| 更新 Session | `POST /sessions/{session_id}` |
+| 归档 Session | `POST /sessions/{session_id}/archive` |
+| 删除 Session | `DELETE /sessions/{session_id}` |
+| 运行时挂载文件 | `POST /sessions/{session_id}/resources` |
+| 列出/查询资源 | `GET /sessions/{session_id}/resources[/{resource_id}]` |
+| 更新 Git 凭据 | `POST /sessions/{session_id}/resources/{resource_id}` |
+| 卸载文件 | `DELETE /sessions/{session_id}/resources/{resource_id}` |
+| 发送 Event | `POST /sessions/{session_id}/events` |
+| 列出 Event | `GET /sessions/{session_id}/events` |
+| 订阅 SSE | `GET /sessions/{session_id}/events/stream` |
 
-Session 有三种状态：
+所有接口需先完成 Endpoint 与鉴权配置（`Authorization: Bearer $DASHSCOPE_API_KEY`，Base URL 为 `$AGENTSTUDIO_URL`）。
 
-- **`idle`**：空闲，可接收新消息或等待工具审批
-- **`running`**：智能体正在处理
-- **`terminated`**：终态（归档后进入），不可再发送事件
+## 创建 Session：关键参数
 
-`stop_reason` 字段仅在 `status=idle` 时有意义，取值包括：
-- `{"type": "end_turn"}` — 模型主动结束
-- `{"type": "requires_action", "pending_batch_id": "...", "pending_call_ids": [...]}` — 等待工具审批或函数结果回填
-- `{"type": "retries_exhausted"}` — 重试耗尽
+详见 [创建 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-create.md)。
 
-### 创建 Session
-
-创建时拍摄智能体最新版本的完整快照，支持锁定版本号。关键参数：
-
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `agent.id` | string | 是 | Agent ID，格式 `agent_xxx` |
-| `agent.version` | integer | 否 | 锁定版本号，不传使用最新版本 |
-| `environment_id` | string | 是 | 运行环境 ID，环境需预热完成 |
-| `sandbox.enable_snapshot` | boolean | 条件 | 开启沙箱快照持久化 |
-| `sandbox.snapshot_persistent_seconds` | integer | 条件 | 快照保留时间，86400～2592000 秒（1～30 天） |
-| `title` | string | 否 | 会话标题 |
-| `resources` | array | 否 | 挂载资源（文件/记忆库/Git 仓库） |
-| `vault_ids` | array | 否 | Vault ID 列表，注入密钥到运行环境 |
-| `environment_variables` | object | 否 | 环境变量键值对 |
-| `mcp_configs` | array | 否 | 会话级 MCP 请求头 |
-| `metadata` | object | 否 | 业务自定义键值 |
-
-```python
-session = client.sessions.create(
-    agent={"type": "agent", "id": "agent_xxx"},
-    environment_id="env_xxx",
-    title="Q3 销售数据分析",
-    resources=[
-        {"type": "file", "file_id": "file_xxx", "mount_path": "/uploads/workspace/data.csv"},
-    ],
-    vault_ids=["vlt_xxx"],
-    environment_variables={"API_BASE_URL": "https://api.example.com"},
-)
-```
-
-### 更新 Session
-
-通过 `POST /sessions/{session_id}` 修改 `title`、`metadata`、`environment_variables`、`vault_ids`、会话级智能体配置（`agent` patch）与 `mcp_configs`。数组与对象字段整体替换，空值清空。
-
-会话级 `agent` patch 只能携带 `system` / `tools` / `mcp_servers` / `skills`，不能修改 `id`、`version`、`model` 等字段。patch 语义：省略保留已有覆盖，`null` 删除覆盖恢复继承，`[]` 明确覆盖为空。
-
-> **注意**：`resources` 不能在更新接口中修改。Git 仓库凭据需使用专用的[更新 Git 仓库凭据](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-update.md)接口。会话更新是唯一触发 `session.updated` 事件的操作。
-
-### 归档与删除
-
-- **归档**（`POST /sessions/{session_id}/archive`）：将 status 置为 `terminated`，填入 `archived_at`，事件历史仍可查询。
-- **删除**（`DELETE /sessions/{session_id}`）：硬删除，会话元数据、事件历史、内部资源副本一并清除，**不可恢复**。若需保留历史请改用归档。
-
-## 资源挂载
-
-Session 支持三类资源：
-
-| 类型 | 创建时绑定 | 运行时挂载 | 单独卸载 |
-|------|-----------|-----------|---------|
-| `file` | ✅ | ✅ | ✅ |
-| `memory_store` | ✅ | ❌ | ❌ |
-| `git_repository` | ✅ | ❌ | ❌ |
-
-### 文件资源
-
-- 挂载路径必须以 `/uploads/` 开头，实际路径加 `/mnt/session` 前缀
-- 服务端会复制一份内部副本，响应中的 `file_id` 为副本 ID
-
-### Git 仓库
-
-- 挂载路径以 `/workspace/` 开头，单个会话最多 10 个仓库
-- 必须同时设置 `sandbox.enable_snapshot=true` 和 `snapshot_persistent_seconds`
-- 创建后不能新增、删除或改绑 URL/mount_path/checkout，仅可通过专用接口轮换凭据
-- 使用 `authorization_token` 时，URL 必须包含用户名（如 `https://username@gitlab.com/group/project.git`）
-
-### 记忆库
-
-支持两种 provider：`default`（内置记忆）和 `agentstudio_memory`（百炼记忆）。百炼记忆需指定 `entity_id`，可配置 `project_ids`（事实/技能规则）和 `profile_schema`（画像模板）。
-
-> **注意**：同一会话绑定多个 Vault 时，不同 Vault 之间的 `secret_name` 不能重复，也不要使用前缀相同的名称（如 `API_KEY` 与 `API_KEY_V2`），否则返回 400 错误。
-
-## Event 交互
-
-### 发送事件
-
-通过 `POST /sessions/{session_id}/events` 写入事件，请求体顶层只有 `input` 数组（长度 1-50）。
-
-客户端事件类型：
-
-| type | role | 用途 |
-|------|------|------|
-| `message` | `user` | 发送用户消息，触发智能体进入 running |
-| `interrupt` | `user` | 中断当前轮处理 |
-| `tool_approval_response` | `user` | 回应工具审批（allow/deny） |
-| `function_call_output` | `tool` | 回填自托管函数执行结果 |
-| `tool_call_output` | `tool` | 回填平台内置工具执行结果 |
-
-ContentBlock 支持的类型：`text`、`image`、`video`、`file`、`data`。其中 `audio` 和 `refusal` 仅出现在服务端推送中，不能作为客户端输入。
+| 参数 | 必填 | 说明 |
+| --- | --- | --- |
+| `agent` | 是 | 引用对象，最少传 `{"type":"agent","id":"agent_xxx"}`；`version` 可锁定版本，不传用最新版本；可携带会话级覆盖 |
+| `environment_id` | 是 | 运行环境 ID。环境预装包需预热，准备中的环境不可绑定（返回 `invalid_parameter`） |
+| `sandbox.enable_snapshot` | 传 `sandbox` 时必填 | 是否开启沙箱快照持久化；挂载 Git 仓库时必须为 `true` |
+| `sandbox.snapshot_persistent_seconds` | `enable_snapshot=true` 时必填 | 86400～2592000 秒（1～30 天），API 不自动补齐 |
+| `resources` | 否 | 创建时挂载 `file` / `memory_store` / `git_repository` |
+| `vault_ids` | 否 | 注入 Vault 中的 Credential |
+| `environment_variables` | 否 | 字符串键值对，沙箱代码按名读取 |
+| `mcp_configs` | 否 | 会话级 MCP 请求头，每项 `mcp_server_name` + `headers`；独立于 `agent` |
+| `title` / `metadata` | 否 | 标题与业务自定义键值，不影响模型行为 |
 
 ```bash
-curl -X POST "$AGENTSTUDIO_URL/sessions/sesn_xxx/events" \
+curl -X POST "$AGENTSTUDIO_URL/sessions" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "input": [{
-      "role": "user",
-      "type": "message",
-      "content": [{"type": "text", "text": "分析销售趋势"}]
-    }]
+    "agent": {"type": "agent", "id": "agent_xxx"},
+    "environment_id": "env_xxx",
+    "title": "Q3 销售数据分析",
+    "resources": [
+      {"type": "file", "file_id": "file_xxx", "mount_path": "/uploads/workspace/data.csv"}
+    ],
+    "vault_ids": ["vlt_xxx"],
+    "environment_variables": {"LOG_LEVEL": "info"}
   }'
 ```
 
-> **注意**：200 响应仅表示事件入队成功，不代表 agent 已开始处理。实际处理结果需通过 SSE 事件流或 GET events 观察。`tool_approval_response` 的 `batch_id` 与 `call_id` 共同标识一次审批，不能只按 `call_id` 匹配。
+### 资源挂载规则
 
-### 订阅 SSE 事件流
+- **文件**：`mount_path` 必须以 `/uploads/` 开头，实际路径加 `/mnt/session` 前缀（如 `/mnt/session/uploads/workspace/data.csv`）。服务端复制内部副本，响应中的 `file_id` 是副本 ID，与请求传入的不同。
+- **Git 仓库**：`url` 为 HTTPS 地址；使用 `authorization_token` 时地址必须含用户名（`https://username@gitlab.com/group/project.git`），且不得内嵌密码/Token。`mount_path` 以 `/workspace/` 开头且后段非空，同会话内不可重复；`checkout` 支持 `{"type":"branch","name":"main"}` 或 `{"type":"commit","sha":"<完整 SHA>"}`，省略用默认分支。查询接口永不返回 `authorization_token`。
+- **记忆库**：`provider` 取 `default`（内置）或 `agentstudio_memory`（百炼记忆）。内置记忆用 `memory_store_id` / `access`（`read_only` / `read_write`，默认 `read_write`）/ `instructions`（≤4096 字符）；百炼记忆必填 `entity_id`，`project_ids` 每条挂载合计最多 5 个，`profile_schema` 最多 1 个且不计入 5 条规则。
 
-通过 `GET /sessions/{session_id}/events/stream`（需 `Accept: text/event-stream`）实时接收服务端推送。连接建立后立即下发 `: connected` 注释行。
+> **注意**：`project_ids` 省略或传空数组时使用记忆库预置的"默认项目"事实记忆规则（有效期 180 天），**空数组不表示关闭抽取**；`profile_schema` 省略则不启用画像，也不会自动补默认模板。`provider` 显式传 `null`、空串或其他值会报参数错误。
 
-服务端推送事件类型包括：`message`（助手输出）、`reasoning`（思考过程）、`tool_call`、`tool_approval_request`、`function_call`、`mcp_call`、`session_status`、`error` 等。
+## 查询、更新与终止
 
-`session_status` 事件在状态切到 `idle` 时携带 `turn_usage`，包含本轮运行时长、步骤数、模型 Token 用量和工具调用统计。
+- **获取**：`GET /sessions/{id}` 返回元数据、智能体快照、`resources`、`sandbox` 快照状态与 `usage.sandbox` 时长统计；**事件历史与消息内容不在其中**，需走事件 API，见 [获取 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-get.md)。
+- **列出**：`GET /sessions`，按 `created_at` 倒序。过滤参数 `agent_id`、`statuses[]`（可重复）、`created_at[gte]/[lte]`；`limit` 默认 20、最大 100；游标翻页用 `page=上一次响应的 next_page`。
+- **更新**：`POST /sessions/{id}` 可改 `title`、`metadata`、`environment_variables`、`vault_ids`、`agent`（会话级 patch）、`mcp_configs`。数组/对象整体替换；`resources` 不可在此修改。**更新是唯一会触发 `session.updated` 事件的操作**。
+- **归档**：`POST /sessions/{id}/archive`，`status` 置 `terminated`、`archived_at` 非空，事件历史与资源信息仍可查询。
+- **删除**：`DELETE /sessions/{id}` 为硬删除，元数据、事件历史、内部资源副本、Git 配置与凭据引用一并清除且不可恢复，响应 `type=session_deleted`。需保留历史请用归档，见 [删除 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-delete.md)。
 
-### 列出历史事件
+### 会话级配置 patch 语义
 
-通过 `GET /sessions/{session_id}/events` 分页查询，支持按 `types`、时间窗口过滤和 `order`（asc/desc）排序。返回结构同 SSE 帧的 data。
+`agent` patch 只允许 `system` / `tools` / `mcp_servers` / `skills`，携带 `type` / `id` / `version` / `model` 返回 `invalid_parameter`。取值语义（创建覆盖与更新一致）：
 
-## 限制与注意事项
+| 取值 | 效果 |
+| --- | --- |
+| 省略 | 保留已有覆盖 |
+| `null` | 删除覆盖，重新继承智能体源配置 |
+| `[]`（数组字段） | 明确覆盖为空 |
+| `""`（仅 `system`） | 明确使用空提示词 |
 
-1. **环境预热**：运行环境配置预装包时需预热完成后才能绑定会话，否则返回 `invalid_parameter`
-2. **快照保留**：`snapshot_persistent_seconds` 取值 86400～2592000 秒，API 不会自动补齐
-3. **分页限制**：Session 列表每页最大 100 条；资源列表每页最大 1000 条；事件列表每页最大 100 条
-4. **事件批量**：单次发送事件数组长度 1-50
-5. **工具审批**：仅支持主智能体，不支持子智能体中使用
-6. **Git 仓库不可变**：创建后 URL、mount_path、checkout 均不可修改，仅凭据可轮换
-7. **文件输入**：ContentBlock 中 `file` 类型不支持 base64 输入，必须使用已上传的 `file_id`
+顶层字段略有差异：`title` / `metadata` 传 `null` 不执行更新；`environment_variables` 空对象清空、`vault_ids` 空数组清空；`mcp_configs` 空数组清空但 `null` 非法。
+
+## 会话资源接口
+
+- 运行时挂载：`POST /sessions/{id}/resources`，仅支持 `type=file`，**不产生会话事件**，见 [运行时挂载文件](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-create.md)。
+- 列表：`GET /sessions/{id}/resources`，`limit` 取值 1～1000、默认 100，游标 `page`。
+- 详情：`GET /sessions/{id}/resources/{resource_id}`（`sesrsc_<ULID>`）。
+- 卸载：`DELETE .../resources/{resource_id}`，仅文件可单独卸载，同时清除内部副本，响应 `type=session_resource_deleted`。
+- Git 凭据轮换：`POST .../resources/{resource_id}`，请求体**只接受** `authorization_token`（非空字符串），携带 `url` / `mount_path` / `checkout` 返回 400 `invalid_parameter`（`Only authorization_token can be updated`），见 [更新 Git 仓库凭据](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-update.md)。
+
+> **注意**：会话列表与事件列表的 `limit` 上限为 100（默认 20），而会话资源列表上限为 1000（默认 100），分页参数不要照搬。
+
+## 事件收发
+
+### 发送 Event
+
+`POST /sessions/{id}/events`，顶层只有 `input`，为长度 1–50 的事件数组，每项至少含 `role` 与 `type`（[发送 Event](../../raw/application-api-reference/managed-agents-api/session-api/event-post.md)）。
+
+| type | role | 关键字段 |
+| --- | --- | --- |
+| `message` | `user` | `content`（ContentBlock 数组），触发进入 `running` |
+| `interrupt` | `user` | 中断当前轮回到 `idle`；可选 `session_thread_id` 定向中断子线程 |
+| `tool_approval_response` | `user` | `content` 为单个 `data` 块，含 `batch_id`、`call_id`、`result`（`allow`/`deny`），`deny` 可带 `deny_message` |
+| `function_call_output` | `tool` | `data` 含 `call_id` + `output`（字符串）；顶层可选 `is_error`、`session_thread_id` |
+| `tool_call_output` | `tool` | 回填自托管平台内置工具结果，结构同上 |
+
+ContentBlock 类型：`text`、`image`（`image_url` 或 `file_id` 二选一）、`video`（`video_url` 或 `file_id`）、`file`（`file_id` + `filename`，**不支持 base64**）、`data`（JSON）。`audio` 与 `refusal` 仅出现在服务端下行，不能作为客户端输入。
+
+`interrupt` 与 `message` 可同请求混发，语义为先结束当前审批批次再开始聊天。
+
+> **注意**：`200 OK` 仅表示事件入队成功，**不代表智能体已开始处理或审批裁决已生效**；实际结果需通过 SSE 或 `GET /events` 观察。审批必须以 `batch_id` + `call_id` 复合身份匹配，不得只按 `call_id` 匹配或做会话级去重；同一请求内多条裁决必须属于同一 `batch_id`，且工具审批仅支持主智能体。
+
+### 列出 Event
+
+`GET /sessions/{id}/events`，返回结构同 SSE 帧的 `data`。参数：`types`（可重复，如 `types=error` 补拉运行期错误）、`order`（`asc` 默认 / `desc`）、`created_at[gt]/[gte]/[lt]/[lte]`、`limit`（默认 20，最大 100）、`page`。工具输出事件的 `is_error` 写在 Message 顶层；`type=error` 的详情在顶层 `error.code` / `error.message`，不在 `content[].data` 中。
+
+> **注意**：文档字段说明中事件 ID 前缀为 `msg_` / `out_`，但 [列出 Event](../../raw/application-api-reference/managed-agents-api/session-api/event-list.md) 的响应示例使用了 `sevt_xxx`；`sequence_number` 当前实测恒为 `null`，不要依赖它排序，请使用 `created_at` 与 `order`。
+
+### 订阅 SSE
+
+`GET /sessions/{id}/events/stream`，需带 `Accept: text/event-stream`，连接建立后服务端立即下发 `: connected` 注释行。
+
+```bash
+curl -N "$AGENTSTUDIO_URL/sessions/sesn_xxx/events/stream" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Accept: text/event-stream"
+```
+
+服务端事件类型：`message`、`reasoning`（需开启 `event_deltas[]=reasoning` 才流式分块）、`tool_call` / `tool_call_output`、`tool_approval_request` / `tool_approval_response`、`function_call` / `function_call_output`、`mcp_call` / `mcp_call_output`、`session_status`、`error`。是否需要审批以 `tool_approval_request` 事件为准，其 `data` 携带 `batch_id`、`call_id`、`name`、`arguments`、`tool_type`。客户端用事件 `id` 在业务层去重。
+
+`session_status` 的 `content[0].data` 含 `session_status`、`stop_reason`，并可能携带本轮用量 `turn_usage`（`runtime_start_ms` / `runtime_end_ms` / `runtime_ms` / `steps` / `model_usage[]` / `tool_usage[]`）。一轮从进入 `running` 开始、离开时结算，跨请求跨线程汇总；审批暂停、重新调度、终止或归档都会结束本轮。字段细节见 [订阅 Event SSE 事件流](../../raw/application-api-reference/managed-agents-api/session-api/event-sse-stream.md)。
+
+> **注意**：`turn_usage` 只汇总本轮结束时已持久化登记的事件，迟到事件不追补，重复上报的模型结束事件可能重复计数；Token 累计溢出返回 `-1`。该数据仅供观测展示，**账单以计费数据为准**。
+
+## 限制与注意事项速查
+
+- Git 仓库：只能在创建会话时绑定，创建后不能新增/删除/改绑 `url`、`mount_path`、`checkout`；单会话最多 10 个；必须同时开启 `sandbox.enable_snapshot=true` 并显式传 `snapshot_persistent_seconds`。
+- 记忆库与 Git 仓库不支持运行时挂载，也不能单独卸载；归档后仍可查询资源信息，删除会话时一并清除。
+- 多 Vault 绑定时 `secret_name` 不能重复，也不要使用前缀相同的名称（如 `API_KEY` 与 `API_KEY_V2`），否则创建会话返回 400 `invalid_parameter`。
+- 环境预热未完成时创建会话会失败，需重试等待。
+- 沙箱快照统计字段（`usage.sandbox.*`、`is_persisting`）在创建响应或尚未生成快照时可能省略或为 `null`，客户端需做空值兼容。
+- 事件写入返回的 `data[].type` 回显请求中的事件类型（并非固定 `message`），而 `data[].object` 恒为 `message`。
+- 错误码统一参见 Managed Agent API 错误码文档；常见为 400 `invalid_parameter`、404 `not_found`、401 `InvalidApiKey`。
 
 ## 来源文档
 
-- [创建 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-create.md) · [官网](https://help.aliyun.com/zh/model-studio/session-create)
 - [Session and Event](../../raw/application-api-reference/managed-agents-api/session-api.md) · [官网](https://help.aliyun.com/zh/model-studio/session-api)
 - [获取 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-get.md) · [官网](https://help.aliyun.com/zh/model-studio/session-get)
+- [创建 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-create.md) · [官网](https://help.aliyun.com/zh/model-studio/session-create)
 - [列出 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-list.md) · [官网](https://help.aliyun.com/zh/model-studio/session-list)
 - [更新 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-update.md) · [官网](https://help.aliyun.com/zh/model-studio/session-update)
 - [删除 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-delete.md) · [官网](https://help.aliyun.com/zh/model-studio/session-delete)
 - [归档 Session](../../raw/application-api-reference/managed-agents-api/session-api/session-archive.md) · [官网](https://help.aliyun.com/zh/model-studio/session-archive)
-- [运行时挂载文件](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-create.md) · [官网](https://help.aliyun.com/zh/model-studio/session-resource-create)
 - [查询会话资源详情](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-get.md) · [官网](https://help.aliyun.com/zh/model-studio/session-resource-get)
+- [运行时挂载文件](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-create.md) · [官网](https://help.aliyun.com/zh/model-studio/session-resource-create)
 - [列出会话资源](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-list.md) · [官网](https://help.aliyun.com/zh/model-studio/session-resource-list)
-- [更新 Git 仓库凭据](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-update.md) · [官网](https://help.aliyun.com/zh/model-studio/session-resource-update)
 - [卸载会话文件](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-delete.md) · [官网](https://help.aliyun.com/zh/model-studio/session-resource-delete)
+- [更新 Git 仓库凭据](../../raw/application-api-reference/managed-agents-api/session-api/session-resource-update.md) · [官网](https://help.aliyun.com/zh/model-studio/session-resource-update)
 - [发送 Event](../../raw/application-api-reference/managed-agents-api/session-api/event-post.md) · [官网](https://help.aliyun.com/zh/model-studio/event-post)
-- [订阅 Event SSE 事件流](../../raw/application-api-reference/managed-agents-api/session-api/event-sse-stream.md) · [官网](https://help.aliyun.com/zh/model-studio/event-sse-stream)
 - [列出 Event](../../raw/application-api-reference/managed-agents-api/session-api/event-list.md) · [官网](https://help.aliyun.com/zh/model-studio/event-list)
+- [订阅 Event SSE 事件流](../../raw/application-api-reference/managed-agents-api/session-api/event-sse-stream.md) · [官网](https://help.aliyun.com/zh/model-studio/event-sse-stream)
 
 

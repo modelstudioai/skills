@@ -7,7 +7,6 @@
 - [agent billing](guides/agent-billing.md) — 8 篇源文档
 - [agent context](guides/agent-context.md) — 1 篇源文档
 - [agent context getting started overview](guides/agent-context-getting-started-overview.md) — 22 篇源文档
-- [agent context knowledge base](guides/agent-context-knowledge-base.md) — 30 篇源文档
 - [agent context memory library overview](guides/agent-context-memory-library-overview.md) — 19 篇源文档
 - [agent context overview](guides/agent-context-overview.md) — 28 篇源文档
 - [agent development](guides/agent-development.md) — 1 篇源文档
@@ -70,7 +69,6 @@
 - [agent development light application billing document](guides/agent-development-light-application-billing-document.md) — 11 篇源文档
 - [agent development light application guidelines for use](guides/agent-development-light-application-guidelines-for-use.md) — 10 篇源文档
 - [agent development light application update announcement](guides/agent-development-light-application-update-announcement.md) — 19 篇源文档
-- [agent development llm application](guides/agent-development-llm-application.md) — 58 篇源文档
 - [agent development managed agents](guides/agent-development-managed-agents.md) — 37 篇源文档
 - [agent development miaobi and miaoce best practices](guides/agent-development-miaobi-and-miaoce-best-practices.md) — 9 篇源文档
 - [agent development miaobi miaoce shenjiao](guides/agent-development-miaobi-miaoce-shenjiao.md) — 40 篇源文档
@@ -97,15 +95,18 @@
 - [agent development web search agent](guides/agent-development-web-search-agent.md) — 8 篇源文档
 - [agent development xiyan gbi](guides/agent-development-xiyan-gbi.md) — 55 篇源文档
 - [agent governance](guides/agent-governance.md) — 33 篇源文档
-- [agent legacy](guides/agent-legacy.md) — 6 篇源文档
+- [agent legacy](guides/agent-legacy.md) — 3 篇源文档
 - [agent store](guides/agent-store.md) — 9 篇源文档
+- [application permission management](guides/application-permission-management.md) — 2 篇源文档
 - [application support](guides/application-support.md) — 4 篇源文档
 - [application use cases](guides/application-use-cases.md) — 6 篇源文档
 - [asset center page](guides/asset-center-page.md) — 2 篇源文档
+- [bailian application calling](guides/bailian-application-calling.md) — 5 篇源文档
 - [cli capabilities](guides/cli-capabilities.md) — 31 篇源文档
 - [cli changelog group](guides/cli-changelog-group.md) — 2 篇源文档
 - [cli getting started](guides/cli-getting-started.md) — 4 篇源文档
 - [coding plan guide](guides/coding-plan-guide.md) — 3 篇源文档
+- [fine tuning](guides/fine-tuning.md) — 26 篇源文档
 - [get started with agents](guides/get-started-with-agents.md) — 2 篇源文档
 - [get started with models](guides/get-started-with-models.md) — 7 篇源文档
 - [get started with models model list 3d generation](guides/get-started-with-models-model-list-3d-generation.md) — 13 篇源文档
@@ -124,6 +125,9 @@
 - [get started with models model list visual understanding](guides/get-started-with-models-model-list-visual-understanding.md) — 5 篇源文档
 - [get started with models model list world model](guides/get-started-with-models-model-list-world-model.md) — 4 篇源文档
 - [get started with models model studio model list](guides/get-started-with-models-model-studio-model-list.md) — 1 篇源文档
+- [knowledge base](guides/knowledge-base.md) — 30 篇源文档
+- [llm application](guides/llm-application.md) — 43 篇源文档
+- [model evaluation introduction](guides/model-evaluation-introduction.md) — 14 篇源文档
 - [model experience](guides/model-experience.md) — 1 篇源文档
 - [model experience embedding rerank model](guides/model-experience-embedding-rerank-model.md) — 3 篇源文档
 - [model experience image and video generation](guides/model-experience-image-and-video-generation.md) — 19 篇源文档
@@ -132,7 +136,9 @@
 - [model experience text generation model](guides/model-experience-text-generation-model.md) — 31 篇源文档
 - [model high speed inference](guides/model-high-speed-inference.md) — 16 篇源文档
 - [model monitoring](guides/model-monitoring.md) — 5 篇源文档
-- [model training](guides/model-training.md) — 44 篇源文档
+- [model training](guides/model-training.md) — 4 篇源文档
+- [plug in](guides/plug-in.md) — 4 篇源文档
+- [prompt](guides/prompt.md) — 6 篇源文档
 - [release notes](guides/release-notes.md) — 8 篇源文档
 - [security and compliance](guides/security-and-compliance.md) — 17 篇源文档
 - [service announcements](guides/service-announcements.md) — 2 篇源文档
@@ -144,22 +150,23 @@
 - [token plan personal](guides/token-plan-personal.md) — 3 篇源文档
 - [token plan playbook overview root](guides/token-plan-playbook-overview-root.md) — 53 篇源文档
 - [token plan team edition](guides/token-plan-team-edition.md) — 3 篇源文档
-- [use cases](guides/use-cases.md) — 52 篇源文档
+- [use cases](guides/use-cases.md) — 53 篇源文档
 - [use chat client or development tool](guides/use-chat-client-or-development-tool.md) — 22 篇源文档
 
 ## API 参考
 
 - [3d generation](api/3d-generation.md) — 16 篇源文档
-- [application component api reference](api/application-component-api-reference.md) — 44 篇源文档
+- [application call](api/application-call.md) — 8 篇源文档
+- [application component api reference](api/application-component-api-reference.md) — 54 篇源文档
 - [audio api directory](api/audio-api-directory.md) — 6 篇源文档
 - [audio api directory speech recognition api reference](api/audio-api-directory-speech-recognition-api-reference.md) — 51 篇源文档
 - [audio api directory speech synthesis api reference](api/audio-api-directory-speech-synthesis-api-reference.md) — 14 篇源文档
 - [billing api](api/billing-api.md) — 3 篇源文档
 - [decision model](api/decision-model.md) — 2 篇源文档
 - [file management api](api/file-management-api.md) — 3 篇源文档
-- [flow agent api](api/flow-agent-api.md) — 33 篇源文档
+- [flow agent api](api/flow-agent-api.md) — 15 篇源文档
 - [frameworks](api/frameworks.md) — 12 篇源文档
-- [image generation](api/image-generation.md) — 34 篇源文档
+- [image generation](api/image-generation.md) — 35 篇源文档
 - [long term memory new](api/long-term-memory-new.md) — 21 篇源文档
 - [managed agents api](api/managed-agents-api.md) — 5 篇源文档
 - [managed agents api agent api](api/managed-agents-api-agent-api.md) — 7 篇源文档
@@ -179,7 +186,7 @@
 - [model production](api/model-production.md) — 27 篇源文档
 - [more](api/more.md) — 4 篇源文档
 - [more about models](api/more-about-models.md) — 31 篇源文档
-- [more models](api/more-models.md) — 5 篇源文档
+- [more models](api/more-models.md) — 6 篇源文档
 - [openai compatible agents api](api/openai-compatible-agents-api.md) — 5 篇源文档
 - [openai compatible agents api openai compatible agents api agent](api/openai-compatible-agents-api-openai-compatible-agents-api-agent.md) — 6 篇源文档
 - [openai compatible agents api openai compatible agents api automation](api/openai-compatible-agents-api-openai-compatible-agents-api-automation.md) — 13 篇源文档
@@ -189,7 +196,7 @@
 - [parse api overview](api/parse-api-overview.md) — 9 篇源文档
 - [preparations](api/preparations.md) — 7 篇源文档
 - [qwen api reference](api/qwen-api-reference.md) — 9 篇源文档
-- [qwen mt translation models](api/qwen-mt-translation-models.md) — 4 篇源文档
+- [qwen mt translation models](api/qwen-mt-translation-models.md) — 2 篇源文档
 - [rag api](api/rag-api.md) — 5 篇源文档
 - [rag api knowledge](api/rag-api-knowledge.md) — 3 篇源文档
 - [rag api rag api agents](api/rag-api-rag-api-agents.md) — 9 篇源文档
@@ -227,23 +234,23 @@
 
 ## 横切概念
 
-- [API Key 与鉴权](concepts/api-key-authentication.md) — 关联 11 个主题
-- [OpenAI 兼容接口](concepts/openai-compatible-api.md) — 关联 10 个主题
-- [RAG 与知识检索](concepts/rag-knowledge-retrieval.md) — 关联 11 个主题
-- [Token 计量、计费与限流](concepts/token-billing-and-quota.md) — 关联 11 个主题
-- [函数调用与工具接入](concepts/function-calling-and-tools.md) — 关联 10 个主题
-- [实时多模态交互（WebSocket/WebRTC/AOQ）](concepts/realtime-multimodal-interaction.md) — 关联 11 个主题
-- [异步任务与轮询](concepts/async-task-polling.md) — 关联 10 个主题
-- [沙箱与代码执行环境](concepts/sandbox-code-execution.md) — 关联 8 个主题
-- [流式输出（SSE）](concepts/streaming-output.md) — 关联 10 个主题
-- [长期记忆与上下文管理](concepts/long-term-memory.md) — 关联 8 个主题
+- [API Key 与鉴权](concepts/api-key-and-auth.md) — 关联 9 个主题
+- [MCP（模型上下文协议）](concepts/mcp.md) — 关联 8 个主题
+- [OpenAI 兼容接口](concepts/openai-compatible-api.md) — 关联 9 个主题
+- [Token 计量与计费](concepts/token-and-billing.md) — 关联 9 个主题
+- [业务空间（Workspace）](concepts/workspace.md) — 关联 9 个主题
+- [函数调用与工具调用](concepts/function-calling.md) — 关联 9 个主题
+- [异步任务与轮询](concepts/async-task-polling.md) — 关联 9 个主题
+- [检索增强生成（RAG）](concepts/rag.md) — 关联 10 个主题
+- [流式输出与 SSE 事件流](concepts/streaming-output.md) — 关联 9 个主题
+- [限流与配额（QPM/TPM）](concepts/rate-limiting.md) — 关联 7 个主题
 
 ## 对比分析
 
-- [Token 计划个人版与团队版对比](comparisons/token-plan-personal-vs-team.md) — 对比 2 个主题
-- [图像生成与视频生成对比](comparisons/image-vs-video-generation.md) — 对比 2 个主题
-- [实时语音识别与实时语音合成对比](comparisons/realtime-asr-vs-tts.md) — 对比 2 个主题
-- [托管 Agent API 与 OpenAI 兼容 Agent API 对比](comparisons/managed-agents-vs-openai-compatible-agents.md) — 对比 2 个主题
-- [知识库与记忆库对比](comparisons/knowledge-base-vs-memory-library.md) — 对比 2 个主题
-- [语音合成与语音识别对比](comparisons/speech-synthesis-vs-recognition.md) — 对比 2 个主题
+- [Qwen-MT 翻译模型与通义翻译应用对比](comparisons/qwen-mt-vs-tongyi-translate.md) — 对比 2 个主题
+- [Token 套餐个人版与团队版对比](comparisons/token-plan-personal-vs-team.md) — 对比 3 个主题
+- [图像生成、视频生成与 3D 生成 API 对比](comparisons/image-vs-video-vs-3d-generation.md) — 对比 3 个主题
+- [实时语音识别、实时语音合成与全模态实时 API 对比](comparisons/realtime-asr-vs-tts-vs-omni.md) — 对比 3 个主题
+- [托管 Agent、OpenAI 兼容 Agent 与 Flow Agent API 对比](comparisons/managed-agents-vs-openai-compatible-vs-flow-agent.md) — 对比 3 个主题
+- [语音合成与语音识别 API 对比](comparisons/speech-synthesis-vs-recognition.md) — 对比 2 个主题
 

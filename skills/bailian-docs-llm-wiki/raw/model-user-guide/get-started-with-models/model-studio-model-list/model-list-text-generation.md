@@ -91,4 +91,5 @@ source_url: https://help.aliyun.com/zh/model-studio/model-list-text-generation
 -   [MiniMax/MiniMax-M2.5](../../../_short/minimax-m2-5-by-minimax-f4b48d8ae3c720b4.md)
 -   [unisound/unisound-u2](../../../_short/unisound-u2-by-unisound-902e9063394295c5.md)
 -   [antdigital/Ling-3.1-flash](../../../_short/ling-3-1-flash-by-antdigital-d1ed99fc07a3c7b1.md)
+-   [antdigital/ling-3.2-air](../../../_short/ling-3-2-air-by-antdigital-5d468e02bdcf2089.md)
 -   [Xing/Xing4.1-Preview](../../../_short/xing-4-1-preview-by-xing-eac409074fab2251.md)
