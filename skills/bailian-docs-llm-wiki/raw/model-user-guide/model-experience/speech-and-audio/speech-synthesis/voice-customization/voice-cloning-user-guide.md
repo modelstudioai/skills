@@ -24,6 +24,10 @@ source_url: https://help.aliyun.com/zh/model-studio/voice-cloning-user-guide
 
 ## 准备工作
 
+> **说明**
+>
+> 本文示例通过 API 进行音色复刻。如需在控制台操作，可前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/experience/voice/sound-cloning)。
+
 -   [获取 API Key](../../../../../model-api-reference/preparations/get-api-key.md)，并将其配置到环境变量 `DASHSCOPE_API_KEY`。
     
 -   获取业务空间 ID，将示例中的 `YOUR_WORKSPACE_ID`（SDK 示例中的 `{WorkspaceId}`）替换为真实值。获取方式请参见[地域与接入域名](../../../../get-started-with-models/regions.md)。

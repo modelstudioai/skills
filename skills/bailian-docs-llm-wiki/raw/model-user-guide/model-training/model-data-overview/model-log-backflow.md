@@ -29,7 +29,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-log-backflow
 
 日志回流支持**平台存储**（默认）和对象存储 **OSS 挂载**（需额外授权）两种存储方式。存储方式的差异和选择指引，请参见[创建日志回流数据集](model-log-backflow.md#h2-sec-create)。
 
-回流生成的数据集可直接用于下游任务：训练集可用于[模型调优](../../fine-tuning/fine-tune-text-generation-model/model-training-on-console.md)，评测集用于模型评测。数据也支持后续进行[数据清洗](data-processing.md)。
+回流生成的数据集可直接用于下游任务：训练集可用于[模型调优](../fine-tuning/fine-tune-text-generation-model/model-training-on-console.md)，评测集用于模型评测。数据也支持后续进行[数据清洗](data-processing.md)。
 
 <a id="开通并授权相关服务"></a>
 
@@ -122,7 +122,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-log-backflow
 
 #### 数据管理页
 
-在**数据管理**页面新建数据集时，导入方式选择**日志回流**。该选项仅在训练集（文本生成 + SFT）或评测集（文本生成 prompt&completion 格式）时可见。控制台创建数据集的完整表单说明见[训练集与评测集](../../model-evaluation-introduction/training-set-and-evaluation-set.md)。
+在**数据管理**页面新建数据集时，导入方式选择**日志回流**。该选项仅在训练集（文本生成 + SFT）或评测集（文本生成 prompt&completion 格式）时可见。控制台创建数据集的完整表单说明见[训练集与评测集](training-set-and-evaluation-set.md)。
 
 <a id="配置回流参数"></a>
 

@@ -775,7 +775,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen4-35b-a3b</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.4元</p></td><td><p>2.4元</p></td><td><p>100万Token</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen4-35b-a3b</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.4元</p></td><td><p>2.4元</p></td><td><p>100万Token</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-9"></a>
 

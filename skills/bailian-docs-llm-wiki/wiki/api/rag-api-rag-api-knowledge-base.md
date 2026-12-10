@@ -1,24 +1,29 @@
 # rag api rag api knowledge base
 
-百炼 RAG API 的知识库（Knowledge Base / Index）管理接口，覆盖知识库的创建并导入、列表查询、更新、删除以及存储与 QPS 监控。所有接口均为业务空间级 REST 端点，统一使用 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com` 作为 BASE_URL，通过 `Authorization: Bearer $BAILIAN_API_KEY` 鉴权。本页汇总各接口的端点、关键参数与易踩坑点，详细字段以各原始文档为准。
+百炼 RAG API 的知识库管理模块提供知识库的创建、查询、更新、删除及监控能力，覆盖文档搜索、数据查询、图片问答和音视频搜索四种知识库类型。所有接口基于 REST 风格，通过业务空间专属域名调用，使用 Bearer Token 鉴权。本页汇总各接口的端点、关键参数与易错点，便于开发者快速集成。
 
 ## 接口总览
 
-| 操作 | 方法与路径 | 说明 |
+| 操作 | 方法 | 端点 |
 | --- | --- | --- |
-| 创建知识库并导入 | `POST /api/v1/indices/rag/index/create_v2` | 合并 CreateIndex + SubmitIndexJob，一步建库并导入文件 |
-| 查询知识库列表 | `GET /api/v1/indices/rag/index/list` | 分页查询，支持按名称模糊过滤 |
-| 更新知识库 | `POST /api/v1/indices/rag/index/update` | 改名称、描述、重排阈值，开关/修改 Wiki |
-| 删除知识库 | `POST /api/v1/indices/rag/index/delete` | 不可逆，连带删除文档、切片与索引 |
-| 获取监控数据 | `POST /api/v1/indices/rag/index/monitor` | 存储用量与 QPS 统计 |
+| 创建知识库并导入 | POST | `/api/v1/indices/rag/index/create_v2` |
+| 查询知识库列表 | GET | `/api/v1/indices/rag/index/list` |
+| 更新知识库 | POST | `/api/v1/indices/rag/index/update` |
+| 删除知识库 | POST | `/api/v1/indices/rag/index/delete` |
+| 获取监控数据 | POST | `/api/v1/indices/rag/index/monitor` |
 
-入口目录见 [知识库](../../raw/application-api-reference/rag-api/rag-api-knowledge-base.md)。调用前需先获取 API Key 与业务空间 ID 并完成鉴权配置。
+**通用约定：**
+- `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`，请求头携带 `Authorization: Bearer $BAILIAN_API_KEY`。
+- 前提：已获取 API Key 和业务空间 ID 并完成鉴权配置。
+- 成功响应统一包含 `code=Success`、`status_code=200`、`request_id`（排查问题时请提供）。
+
+完整接口目录见[知识库](../../raw/application-api-reference/rag-api/rag-api-knowledge-base.md)。
 
 ## 支持的知识库类型与模型
 
-### 类型与场景组合
+### 知识库类型与场景
 
-`knowledgeType` 与 `knowledgeScene` **必须同时提供或同时省略**；同时省略时系统按 `structureType` 采用默认配置。
+`knowledgeType` 与 `knowledgeScene` 必须**同时提供或同时省略**；同时省略时系统按 `structureType` 采用默认配置。
 
 | knowledgeType | structureType | 可用 knowledgeScene |
 | --- | --- | --- |
@@ -27,65 +32,57 @@
 | `image`（图片问答） | `unstructured` | `image_qa` |
 | `multimedia`（音视频搜索） | `unstructured` | `basic_multimedia_qa` |
 
-约束要点：
+场景约束：
+- `lite_document_qa` 要求 `sinkType=BUILT_IN`，用 `DEFAULT` 会报错。
+- `visual_perception_qa` 和 `image_qa` 必须传 `multimodalEmbeddingModelName`（如 `qwen3-vl-embedding`），否则报 `invalid multi embedding model`。
 
-- `lite_document_qa` 仅支持 `sinkType=BUILT_IN`，用 `DEFAULT` 会报 `Lite Rag only supports BUILT_IN sink type`。
-- `visual_perception_qa`、`image_qa` 必须传 `multimodalEmbeddingModelName`（如 `qwen3-vl-embedding`），否则报 `invalid multi embedding model`。
-- 类型与结构不匹配报 `knowledgeType and structureType do not match`；只传其中一个报 `knowledgeType and knowledgeScene cannot be empty`。
-
-> **注意**：`document` 类型下的 `visual_document_qa`（图文并茂回复）接口仍接受该取值，但控制台已下线该入口，新建知识库不建议使用。详见 [创建知识库并导入](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-create-index.md)。
+> **注意**：`document` 类型下的 `visual_document_qa`（图文并茂回复）场景接口仍接受，但控制台已不再提供入口，不建议新建知识库时使用。详见[创建知识库并导入](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-create-index.md)。
 
 ### 模型选择
 
-| 用途 | 参数 | 可选值 / 默认值 |
+- **向量嵌入模型**（`embeddingModelName`）：`text-embedding-v3`（基础文档问答默认）、`text-embedding-v4`、`qwen3.7-text-embedding`。
+- **多模态向量模型**（`multimodalEmbeddingModelName`）：如 `qwen3-vl-embedding`，视觉理解/图片问答场景必填。
+- **重排序模型**（`rerankModelName`）：默认 `qwen3-rerank`，也支持 `qwen3-rerank-hybrid`。
+
+> **注意**：`gte-rerank`、`gte-rerank-hybrid` 后续停止更新，不建议在新建知识库中使用。
+
+## 创建知识库并导入
+
+一步完成创建与文件导入（合并了 CreateIndex 和 SubmitIndexJob），成功后返回知识库 ID（`data.pipelineId`）和导入任务 ID（`data.ingestionId`）。
+
+### 关键参数
+
+**基本参数：**
+
+| 字段 | 必填 | 说明 |
 | --- | --- | --- |
-| 文本向量 | `embeddingModelName` | `text-embedding-v3`（基础文档问答默认）、`text-embedding-v4`、`qwen3.7-text-embedding` |
-| 多模态向量 | `multimodalEmbeddingModelName` | `qwen3-vl-embedding`；视觉理解/图片问答必填，音视频可选 |
-| 重排序 | `rerankModelName` | `qwen3-rerank`（默认）、`qwen3-rerank-hybrid`；`gte-rerank`、`gte-rerank-hybrid` 后续停止更新，不建议使用 |
-| Wiki 抽取 | `wikiConfig.extraction.synthesisModelId` | `qwen3.8-flash`、`qwen3.8-max`、`qwen3.7-plus`（区分大小写，不可空白） |
+| `name` | 是 | 1-20 字符，业务空间内唯一 |
+| `structureType` | 是 | `unstructured` 或 `structured` |
+| `sinkType` | 是 | `DEFAULT`/`BUILT_IN`（平台内置存储）或 `ADB`（需同时传 `sinkInstanceId`、`sinkRegion`） |
+| `sourceType` | 是 | `DATA_CENTER_FILE`（配 `docIds`）、`DATA_CENTER_CATEGORY`（配 `categoryIds`）、`DATA_CENTER_STRUCTURED_TABLE`（配 `tableIds` + `columns`） |
+| `docIds` / `categoryIds` | 条件必填 | 文件/类目 ID 列表，建议不超过 10000 个 |
+| `pipelineCommercialType` | 否 | `standard`（默认）或 `enterprise`（旗舰版，须传 `pipelineCommercialCu`，1-200） |
 
-## 关键参数
+> **注意**：文件 ID 参数名为 `docIds`，不是 `file_ids` 或 `fileIds`；但校验失败时错误信息中的参数名却是 `file_ids`，排查时勿混淆。顶层 `sourceType` 决定校验分支，`dataSources` 中的同名字段不能替代它。
 
-### 创建：导入来源与存储
+**切片与检索参数（常用默认值）：**
 
-- `sourceType`（必填）决定校验分支：`DATA_CENTER_FILE` → 必传 `docIds`；`DATA_CENTER_CATEGORY` → 必传 `categoryIds`；`DATA_CENTER_STRUCTURED_TABLE` → 必传 `tableIds` + `columns`。`dataSources[].sourceType` **不能替代**顶层 `sourceType`。
-- `docIds` 来自 addFile 返回的 `fileId` 或 listFile 查询结果；单次建议不超过 10000 个文件。
-- `sinkType`：`DEFAULT` / `BUILT_IN` 为平台内置向量存储；`ADB` 需同时传 `sinkInstanceId` 和 `sinkRegion`。
-- 规格：`pipelineCommercialType` 取 `standard`（默认）或 `enterprise`；旗舰版必填 `pipelineCommercialCu`（1–200）。
-
-> **注意**：文件 ID 的参数名是 `docIds`，不是 `file_ids` 或 `fileIds`；但校验失败时错误信息里显示的却是 `file_ids`，排查时不要被误导。
-
-### 创建：切片与检索
-
-| 参数 | 默认 | 范围 / 约束 |
+| 字段 | 默认值 | 取值范围/约束 |
 | --- | --- | --- |
-| `chunkMode` | `auto` | `length`、`page`、`regex`、`h1`~`h5` |
-| `chunkSize` | 500 | 1–6000，建议 300–800；小于 100 时须设置更小的 `overlapSize` |
-| `overlapSize` | 100 | 0–1024，且必须小于 `chunkSize` |
-| `separator` | — | 仅 `chunkMode=regex` 时必填，如 `(?<=。)` |
-| `rerankMinScore` | 0.01 | 0.01–1.00 |
-| `rerankTopN` | 5 | 1–20，作为后续 Retrieve 的默认值，可被请求中的 `RerankTopN` 覆盖 |
-| `sparseSimilarityTopK` / `denseSimilarityTopK` | 100 / 100 | 各 0–100，两者之和 ≤ 200，且基础文档问答下须 ≥ `rerankTopN` |
+| `chunkMode` | `auto` | 可选 `length`、`page`、`regex`、`h1`~`h5` |
+| `chunkSize` | 500 | 1-6000，建议 300-800；小于 100 时须设置更小的 `overlapSize` |
+| `overlapSize` | 100 | 0-1024，必须小于 `chunkSize`；与控制台的 `chunkOverlap` 等价 |
+| `separator` | — | 仅 `chunkMode=regex` 时必填 |
 | `enableRewrite` | `true` | 多轮对话改写 |
-| `rerankMode` | `qa` | `qa` / `similar` / `custom`（`custom` 时配 `rerankInstruct`） |
+| `rerankMinScore` | 0.01 | 0.01-1.00 |
+| `rerankTopN` | 5 | 1-20，作为后续 Retrieve 的默认值，可被请求覆盖 |
+| `sparseSimilarityTopK` / `denseSimilarityTopK` | 各 100 | 各 0-100，两者之和 ≤ 200 且 ≥ `rerankTopN` |
 
-`metaExtractColumns` 最多 5 个字段，支持 `constant`、`variable`、`custom_prompt`、`regular`、`keywords` 五种取值方式，`enableSearch` / `enableLlm` 控制是否参与检索与模型输入。**仅在创建时生效，建库后无法通过更新接口补配**。
+**元数据抽取**：`metaExtractColumns` 最多 5 个字段，支持 `constant`、`variable`、`custom_prompt`、`regular`、`keywords` 五种取值方式，可通过 `enableSearch`/`enableLlm` 控制是否参与检索和模型回答。**仅在创建时生效，创建后无法补配**。
 
-### 更新：可改字段极少
+**Wiki 生成**：旗舰版 + `basic_document_qa` 场景可在创建时开启 Wiki（`wikiEnabled=true`），须同时提供 `wikiAutoUpdate=true` 及 `wikiConfig.extraction` 组（`synthesisModelId` 可选 `qwen3.8-flash`/`qwen3.8-max`/`qwen3.7-plus`，`extractionGranularity` 可选 `focused`/`standard`/`exhaustive`）。开启与生成均为异步，返回成功仅代表受理。
 
-[更新知识库](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-update-index.md) 仅支持 `id`、`name`、`description`、`rerankMinScore` 及 Wiki 相关字段。`DenseSimilarityTopK`、`SparseSimilarityTopK`、`PipelineCommercialType` 等为 POP 专有字段，REST 接口不支持，请勿传入。
-
-> **注意**：三个接口对"知识库 ID"的参数命名不一致——更新用 `id`，删除用 `index_id`，监控用 `indexId`；创建接口返回的是 `data.pipelineId`。跨接口串写代码时需逐个核对。
-
-### 监控：时间戳单位
-
-`startTimestamp` / `endTimestamp` 为**秒级** Unix 时间戳（非毫秒），字符串或整数均可，查询跨度最长 30 天。返回 `storageMonitorData`（`indexStorageLimit` / `indexStorageUsage`，单位 GB）与 `qpsMonitorData`（`peakQps`、`totalRequests`、`avgQpsOfActiveSeconds` 及按窗口聚合的 `monitorData`）。参数细节见 [获取知识库监控数据](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-get-index-monitor.md)。
-
-> **注意**：监控接口的时间戳是秒级，而更新接口响应中的 `created_at` / `updated_at` 是毫秒级，同一套 API 内单位不统一，做时间换算时务必区分。
-
-## 使用方式
-
-### 创建图片问答知识库
+### 使用示例（图片问答）
 
 ```json
 {
@@ -100,64 +97,79 @@
 }
 ```
 
-创建成功返回知识库 ID（`data.pipelineId`）与导入任务 ID（`data.ingestionId`）。
+更多参数细节（结构化数据表、自定义数据库连接器等）见[创建知识库并导入](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-create-index.md)。
 
-### 分页查询列表
+## 查询知识库列表
+
+分页查询业务空间下所有知识库，参数通过 query string 传递：`page_number`（默认 1）、`page_size`（1-100，默认 10）、`pipeline_name`（名称模糊过滤）。
 
 ```bash
 curl -G "$BASE_URL/api/v1/indices/rag/index/list" \
   -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -d "page_number=1" \
-  -d "page_size=20"
+  -d "page_number=1" -d "page_size=20"
 ```
 
-query 参数：`page_number`（默认 1）、`page_size`（1–100，默认 10）、`pipeline_name`（名称模糊过滤，1–20 字符）。响应 `data.rows` 返回嵌入模型、重排配置、切片参数、`sinkType`、`metaExtractColumns` 等完整配置，可用于建库后的配置核对，字段清单见 [查询知识库列表](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-list-indices.md)。
+响应 `data.rows` 中每个元素包含 `id`、`name`、`embeddingModelName`、`rerankModelName`、`chunkSize`、`sinkType` 等完整配置，可用于核对创建时的参数是否生效。字段清单见[查询知识库列表](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-list-indices.md)。
 
-### 更新与删除
+## 更新知识库
+
+修改名称、描述、重排序阈值等基本信息，也可开关 Wiki 或修改 Wiki 配置。
 
 ```bash
-# 更新基本信息
 curl -X POST "$BASE_URL/api/v1/indices/rag/index/update" \
   -H "Authorization: Bearer $BAILIAN_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"id":"your-kb-id","rerankMinScore":0.01}'
+  -d '{"id": "your-kb-id", "rerankMinScore": 0.01}'
+```
 
-# 删除（不可逆）
+> **注意**：各接口的知识库 ID 参数名不一致——更新接口用 `id`，删除接口用 `index_id`，监控接口用 `indexId`，请勿混用。另外 `DenseSimilarityTopK`、`SparseSimilarityTopK`、`PipelineCommercialType` 等为 POP 专有字段，REST 更新接口不支持。
+
+**Wiki 更新的易错组合**（详见[更新知识库](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-update-index.md)）：
+- 关闭后重新开启须重新提供完整 `wikiConfig.extraction`（关闭不保留原配置），否则报 `WikiConfigInvalid`。
+- 未开启状态下只传 `wikiConfig` 不传 `wikiEnabled`：返回成功但静默无效。
+- `wikiConfig` 传空对象 `{}` 报 `BadRequest.EmptyInput`；都不传或全为 `null` 才表示不修改。
+
+> **注意**：关闭 Wiki 会**永久删除**全部 Wiki Page 与本体知识图谱（含人工编辑和版本历史），无法恢复；再次开启需对全部文档重新生成并再次计费。
+
+## 删除知识库
+
+```bash
 curl -X POST "$BASE_URL/api/v1/indices/rag/index/delete" \
   -H "Authorization: Bearer $BAILIAN_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"index_id":"your-kb-id"}'
+  -d '{"index_id": "your-kb-id"}'
 ```
 
-删除会一并移除该知识库下所有文档、切片与索引数据且无法恢复，调用前确认已无业务依赖，参见 [删除知识库](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-delete-index.md)。
+`index_id` 即创建接口返回的 `data.pipelineId`。**此操作不可逆**，知识库下所有文档、切片和索引数据一并移除，调用前请确认无业务依赖。详见[删除知识库](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-delete-index.md)。
 
-### Wiki 与本体知识图谱
+## 获取监控数据
 
-开启条件：`pipelineCommercialType=enterprise` 且 `knowledgeScene=basic_document_qa`。可在创建时随建库开启，也可通过更新接口开关。
+查询指定知识库在时间范围内的存储用量与 QPS 数据。请求体：`indexId`、`startTimestamp`、`endTimestamp`。
 
-- 开启时 `wikiEnabled=true`、`wikiAutoUpdate=true`（当前仅支持自动更新模式）、`wikiConfig.extraction` 必填，其中 `synthesisModelId` 与 `extractionGranularity`（`focused` / `standard` / `exhaustive`，无默认值）必传。
-- `contentInstructions`、`extractionInstructions` 各不超过 4000 Unicode 字符；更新时空串表示清空，不传表示不修改。
-- 开启与生成均为异步：创建接口返回成功仅代表受理。开启暂无状态查询接口，可通过查询 Agent 列表（`search_type=wiki`）确认服务已发布后再检索，生成进度用查询生成进度接口查看。
+> **注意**：监控接口的时间戳为**秒级** Unix 时间戳（支持字符串或整数），而更新接口响应中的 `created_at`/`updated_at` 为毫秒级，二者单位不同。查询窗口最长 30 天。
 
-常见错误码：`Index.WikiEditionNotSupported`（非旗舰版）、`Index.WikiSceneNotSupported`（场景不符）、`Index.WikiConfigInvalid`（配置键非法）、`Index.WikiOperationConflict`（409，开关中冲突）、`Index.BadRequest.EmptyInput`（`wikiConfig` 传空对象 `{}`）。
+响应 `data` 包含：
+- `storageMonitorData`：`indexStorageLimit`、`indexStorageUsage`（单位 GB）。
+- `qpsMonitorData`：`peakQps`、`totalRequests`、`avgQpsOfActiveSeconds`，以及按窗口聚合的 `monitorData` 列表（含 `successData`/`limitData`/`failData` 细分）。
 
-## 限制与注意事项
+完整字段说明见[获取知识库监控数据](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-get-index-monitor.md)。
 
-- **关闭 Wiki 是破坏性操作**：会删除全部 Wiki Page 与本体知识图谱，含人工编辑内容和版本历史，不可恢复；重新开启需重传完整配置、全量重新生成并再次计费，Page ID 全新且从 V1 开始。检索服务实例与 `agent_id` 保留，重新开启完成后自动恢复可用。
-- **关闭后重新开启不保留原配置**，必须重新提供完整 `wikiConfig.extraction`，否则报 `WikiConfigInvalid`；未开启状态下只传 `wikiConfig` 不传 `wikiEnabled` 会返回成功但静默不生效。
-- **不支持自动同步**：创建接口传 `dataSync:true` 不生效。类目新增文件后需调用提交导入任务按类目追加；同名重新上传可能生成新文件 ID，不会替换旧文档；数据集中移除文件也不会从知识库删除，需两侧分别删除。
-- **不要照抄控制台报文**：控制台走内部网关与专用参数（如 `dataType`、`cornerstoneParam`、`chunkOverlap`），与公开 API 的鉴权、端点、参数契约不同。`createIndexType`、`channelType` 暂不开放，请勿传入。
-- **结构化数据最小参数组合**为 `sourceType=DATA_CENTER_STRUCTURED_TABLE` + `tableIds` + `columns`；`connectId`（替代旧字段 `datasourceCode`）、`database`、`table` 仅用于自定义数据库来源，不能用它们替代 `tableIds`。`tableIds` 传多个时仅取第一个。
-- **元数据过滤在调用侧**：`enableSearch` / `enableLlm` 与查询时的 `metadata_filter` 作用不同，按元数据过滤需在应用调用的 `rag_options` 中同时指定 `pipeline_ids` 和 `metadata_filter`。
-- 通用错误：400 `Index.InvalidParameter`（参数缺失或非法）、401 `InvalidApiKey`（API Key 无效或缺失）。排查问题时请提供响应中的 `request_id`。
+## 限制与注意事项汇总
+
+1. **不支持自动同步**：创建接口传入 `dataSync:true` 不生效。类目新增文件后需调用提交导入任务接口追加导入；同名重新上传可能生成新文件 ID，不会替换旧文档，也不会删除已从数据集移除的文档。
+2. **不可照抄控制台报文**：控制台使用内部网关和专用参数（如 `dataType`、`cornerstoneParam`），与公开 API 契约不同，请以 API 文档为准。
+3. **暂不开放的字段**：`createIndexType`、`channelType` 请勿传入。
+4. **元数据抽取仅创建时可配**：`metaExtractColumns` 创建后不能通过更新接口补配，规划时需提前确定。
+5. **命名差异陷阱**：`docIds` vs 错误信息中的 `file_ids`；`id` / `index_id` / `indexId` 三种 ID 参数名分布于不同接口。
+6. **常见错误码**：`Index.InvalidParameter`（400，参数缺失或非法）、`InvalidApiKey`（401）、Wiki 相关的 `Index.WikiEditionNotSupported`、`Index.WikiSceneNotSupported`、`Index.WikiOperationConflict`（409，开关操作冲突）等。
 
 ## 来源文档
 
-- [知识库](../../raw/application-api-reference/rag-api/rag-api-knowledge-base.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-knowledge-base)
 - [创建知识库并导入](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-create-index.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-create-index)
 - [查询知识库列表](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-list-indices.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-list-indices)
-- [获取知识库监控数据](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-get-index-monitor.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-get-index-monitor)
 - [更新知识库](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-update-index.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-update-index)
 - [删除知识库](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-delete-index.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-delete-index)
+- [获取知识库监控数据](../../raw/application-api-reference/rag-api/rag-api-knowledge-base/rag-api-get-index-monitor.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-get-index-monitor)
+- [知识库](../../raw/application-api-reference/rag-api/rag-api-knowledge-base.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-api-knowledge-base)
 
 

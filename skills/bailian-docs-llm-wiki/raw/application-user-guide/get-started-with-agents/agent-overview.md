@@ -32,7 +32,7 @@ source_url: https://help.aliyun.com/zh/model-studio/agent-overview
 
 
 
-](../llm-application/llm-application-start-using/flow-agent-introduction.md)[
+](../agent-development/llm-application/llm-application-start-using/flow-agent-introduction.md)[
 
 **Harness Agent**
 
@@ -60,7 +60,7 @@ source_url: https://help.aliyun.com/zh/model-studio/agent-overview
 
 
 
-](../knowledge-base/rag-start-using/quickstart.md)[
+](../agent-context/knowledge-base/rag-start-using/quickstart.md)[
 
 **Memory**
 

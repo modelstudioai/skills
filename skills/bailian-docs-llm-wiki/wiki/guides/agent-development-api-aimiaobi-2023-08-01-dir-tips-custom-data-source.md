@@ -1,35 +1,68 @@
 # agent development api aimiaobi 2023 08 01 dir tips custom data source
 
-妙策自定义数据源 API 提供从用户自有新闻/文章数据中进行选题热点分析的完整工作流，包括提交分析任务、查询任务结果和导出分析报告三个核心接口。该 API 属于 AiMiaoBi 2023-08-01 版本，支持新闻聚类与多维度选题视角分析（热门、时效性、网友、新颖视角及摘要），适用于内容策划和舆情分析场景。
+妙策（AiMiaoBi）自定义数据源 API 提供从用户自有新闻数据进行选题热点分析的完整工作流，包括提交分析任务、查询任务结果和导出分析数据三个核心接口。开发者可以将自有新闻语料接入妙策的聚类与选题策划能力，获取热门视角、时效性视角、网友视角、新颖视角等多维度分析结果。本文档基于 [妙策-自定义数据源](../../raw/_short/api-aimiaobi-2023-08-01-dir-tips-custom-data-sou-56622e2b699cf11d.md) 目录下的三篇 API 参考整理而成。
+
+---
 
 ## 接口总览
 
-本模块包含以下三个接口，构成"提交 → 轮询 → 导出"的异步调用链路：
-
-| 接口 | 功能 | RAM Action |
+| 接口 | 用途 | RAM Action |
 |------|------|------------|
-| [SubmitCustomSourceTopicAnalysis](../../raw/_short/api-aimiaobi-2023-08-01-submitcustomsourcetopica-205245308ab89fe9.md) | 提交自定义数据源选题分析任务 | `aimiaobi:SubmitCustomSourceTopicAnalysis` (create) |
-| [GetCustomSourceTopicAnalysisTask](../../raw/_short/api-aimiaobi-2023-08-01-getcustomsourcetopicanal-eb47231ec72f7dad.md) | 获取任务状态与分析结果 | `aimiaobi:GetCustomSourceTopicAnalysisTask` (get) |
-| [ExportCustomSourceAnalysisTask](../../raw/_short/api-aimiaobi-2023-08-01-exportcustomsourceanalys-dde5bfb67e895c5b.md) | 导出分析结果为文件 URL | `aimiaobi:ExportCustomSourceAnalysisTask` (get) |
+| SubmitCustomSourceTopicAnalysis | 提交自定义数据源的选题热点分析任务 | `aimiaobi:SubmitCustomSourceTopicAnalysis` |
+| GetCustomSourceTopicAnalysisTask | 轮询/获取分析任务状态与聚类结果 | `aimiaobi:GetCustomSourceTopicAnalysisTask` |
+| ExportCustomSourceAnalysisTask | 将分析结果导出为 jsonLine 或 Excel 文件 | `aimiaobi:ExportCustomSourceAnalysisTask` |
 
 所有接口的资源类型均为"全部资源"，不支持资源级授权。
 
-## 两种分析模式
+---
+
+## 支持的分析模式
+
+根据 [SubmitCustomSourceTopicAnalysis](../../raw/_short/api-aimiaobi-2023-08-01-submitcustomsourcetopica-205245308ab89fe9.md)，系统支持两种输入模式：
 
 ### 模式一：原始新闻 → 聚类 → 选题分析
 
 传入一批新闻文章，系统先进行新闻聚类，再对聚合后的话题执行选题策划分析。
 
-**关键参数：**
+- 通过 `News`（JSON 数组）或 `FileUrl`（指向 JSON 文件的 URL）二选一传入
+- 最大支持 **10,000 条**新闻
+- 聚类后默认取 TOP 50 话题进行分析，可通过 `MaxTopicSize` 调整，上限 **200**
+
+### 模式二：已聚类话题 → 直接选题分析
+
+跳过聚类步骤，直接传入已组织好的话题列表。
+
+- 通过 `Topics`（JSON 数组）或 `TopicsFileUrl`（jsonLine 格式文件 URL）二选一传入
+
+### 分析类型（AnalysisTypes）
+
+| 枚举值 | 含义 | 前置条件 |
+|--------|------|----------|
+| `HotViewPoints` | 热门选题视角分析 | — |
+| `WebReviewPoints` | 网友选题视角分析 | 需要新闻附带评论数据 |
+| `TimedViewPoints` | 时效性选题视角分析 | — |
+| `FreshViewPoints` | 新颖视角分析 | — |
+| `TopicSummary` | 新闻摘要分析 | — |
+
+- 不传该参数：默认分析全部类型
+- 传空数组 `[]`：仅做聚类，不做选题热点分析
+
+---
+
+## 关键参数说明
+
+### 提交任务（SubmitCustomSourceTopicAnalysis）
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `WorkspaceId` | string | 是 | 百炼业务空间 ID |
-| `News` | array\<object\> | 否 | 新闻列表（与 `FileUrl` 二选一） |
-| `FileUrl` | string | 否 | 新闻文件 URL（与 `News` 二选一） |
-| `FileType` | string | 否 | 文件格式：`json`（数组）或 `jsonLine`（逐行） |
-| `MaxTopicSize` | integer | 否 | 最大产出话题数，默认 TOP50，上限 200 |
-| `AnalysisTypes` | array\<string\> | 否 | 分析类型，不传则全部分析；传空数组则仅聚类 |
+| `WorkspaceId` | string | **是** | 百炼业务空间 ID |
+| `FileUrl` | string | 否 | 新闻文件 URL，与 `News` 二选一 |
+| `FileType` | string | 否 | `json`（数组格式）或 `jsonLine`（行格式） |
+| `News` | array\<object\> | 否 | 新闻列表，与 `FileUrl` 二选一 |
+| `MaxTopicSize` | integer | 否 | 最大分析话题数，默认 50，上限 200 |
+| `AnalysisTypes` | array\<string\> | 否 | 分析类型多选，见上表 |
+| `Topics` | array\<object\> | 否 | 已聚类话题列表，与 `TopicsFileUrl` 二选一 |
+| `TopicsFileUrl` | string | 否 | 话题列表文件 URL（jsonLine 格式） |
 
 **News 对象结构：**
 
@@ -37,7 +70,7 @@
 {
   "Title": "新闻标题",
   "Content": "新闻正文",
-  "Url": "http://www.example.com/xxx.html",
+  "Url": "http://example.com/news.html",
   "Source": "来源名称",
   "Comments": [
     {
@@ -48,92 +81,88 @@
 }
 ```
 
-### 模式二：已聚类话题 → 直接选题分析
+**返回：** 成功时返回 `Data.TaskId`，用于后续查询和导出。
 
-跳过聚类步骤，直接传入已组织好的话题列表进行分析。
-
-**关键参数：**
+### 查询任务（GetCustomSourceTopicAnalysisTask）
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `Topics` | array\<object\> | 否 | 话题列表（与 `TopicsFileUrl` 二选一） |
-| `TopicsFileUrl` | string | 否 | 话题文件 URL，jsonLine 格式 |
+| `WorkspaceId` | string | **是** | 业务空间标识 |
+| `TaskId` | string | **是** | 提交时返回的任务 ID |
 
-每个 Topic 对象包含 `Topic`（话题名称）、`News`（关联新闻列表）、`CustomField`（自定义筛选字段）、`TopicUrl`（透传 URL）。
+**任务状态枚举：** `PENDING` → `RUNNING` → `SUCCESSED` / `FAILED` / `CANCELED`
 
-## 支持的分析类型（AnalysisTypes）
+返回数据包含 `ParsedNewsSize`（解析新闻数）、`ClusterCount`（聚类话题数）、`ClusterResults`（聚类详情）以及 `usages`（token 消耗，计费项为 `quanmiaoMax` / `quanmiaoPlus`）。
 
-| 枚举值 | 含义 | 前置条件 |
-|--------|------|----------|
-| `HotViewPoints` | 热门选题视角分析 | — |
-| `WebReviewPoints` | 网友选题视角分析 | 需要提供评论数据 |
-| `TimedViewPoints` | 时效性选题视角分析 | — |
-| `FreshViewPoints` | 新颖视角分析 | — |
-| `TopicSummary` | 新闻摘要分析 | — |
+详细字段参见 [GetCustomSourceTopicAnalysisTask - 获取自定义源话题分析任务结果](../../raw/_short/api-aimiaobi-2023-08-01-getcustomsourcetopicanal-eb47231ec72f7dad.md)。
 
-不传 `AnalysisTypes` 时默认执行全部分析；传空数组 `[]` 则仅做聚类，不进行选题分析。
+### 导出结果（ExportCustomSourceAnalysisTask）
 
-## 使用方式
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `WorkspaceId` | string | **是** | 业务空间标识 |
+| `TaskId` | string | **是** | 任务 ID |
+| `ExportType` | string | 否 | `jsonLine`（默认）或 `excel` |
 
-### 典型调用流程
+返回 `Data` 为可公网访问的文件下载 URL。
+
+---
+
+## 典型调用流程
 
 ```
-1. 调用 SubmitCustomSourceTopicAnalysis → 获取 TaskId
-2. 轮询 GetCustomSourceTopicAnalysisTask(TaskId) → 等待 Status == "SUCCESSED"
-3. 调用 ExportCustomSourceAnalysisTask(TaskId, ExportType) → 获取下载 URL
+1. 调用 SubmitCustomSourceTopicAnalysis 提交新闻数据
+   ↓ 获得 TaskId
+2. 轮询 GetCustomSourceTopicAnalysisTask 直到 Status = SUCCESSED
+   ↓ 确认完成
+3. 调用 ExportCustomSourceAnalysisTask 获取导出文件 URL
+   ↓
+4. 下载并解析 jsonLine / Excel 文件
 ```
 
-### 任务状态枚举
+---
 
-| Status | 含义 |
-|--------|------|
-| `PENDING` | 待执行 |
-| `RUNNING` | 执行中 |
-| `SUCCESSED` | 成功 |
-| `FAILED` | 失败 |
-| `CANCELED` | 已取消 |
+## 导出文件结构
 
-### 查询结果关键字段
+根据 [ExportCustomSourceAnalysisTask](../../raw/_short/api-aimiaobi-2023-08-01-exportcustomsourceanalys-dde5bfb67e895c5b.md)，jsonLine 每行为一个话题对象，顶层字段：
 
-`GetCustomSourceTopicAnalysisTask` 返回的 `Data` 中包含：
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `topic` | string | 话题名称 |
+| `topicSummaryResult` | object | 话题摘要（含 summaries → title/summary/docList） |
+| `hotViewPointsResult` | object | 热门视角（含 attitudes → attitude/ratio/viewPoints） |
+| `timedViewPointsResult` | object | 时效性视角（含 attitudes → pubTime/viewPoints） |
+| `webReviewPointsResult` | object | 网友视角（含 attitudes → comments/viewPoints） |
+| `freshViewPointsResult` | object | 新颖视角（含 attitudes → viewPoints） |
 
-- `ParsedNewsSize`：解析后的新闻数量
-- `ClusterCount`：聚类后的话题数量
-- `MaxClusteredTopicNewsSize`：单个话题下最大新闻数
-- `ClusterResults`：聚类结果列表（含话题名称和新闻标题/URL，不含正文）
-- `usages`：token 消耗（付费项为 `quanmiaoMax`、`quanmiaoPlus`）
-- `rt`：总运行时长（毫秒）
+每个视角的 `viewPoints` 数组中，单项结构统一为：
 
-### 导出格式
+```json
+{
+  "point": "选题策划方向",
+  "summary": "方向概要",
+  "outlines": [
+    { "outline": "提纲标题", "summary": "提纲概要" }
+  ]
+}
+```
 
-通过 [ExportCustomSourceAnalysisTask](../../raw/_short/api-aimiaobi-2023-08-01-exportcustomsourceanalys-dde5bfb67e895c5b.md) 的 `ExportType` 参数控制：
-
-- `jsonLine`（默认）：每行一个 JSON 对象
-- `excel`：Excel 格式
-
-导出文件的 JSON 结构包含以下顶层字段：
-
-| 字段 | 说明 |
-|------|------|
-| `topic` | 话题名称 |
-| `topicSummaryResult` | 话题摘要（含引用文档列表） |
-| `hotViewPointsResult` | 热门视角（含占比、策划提案及提纲） |
-| `timedViewPointsResult` | 时效性视角（按单篇新闻维度） |
-| `webReviewPointsResult` | 网友视角（含评论引用和占比） |
-| `freshViewPointsResult` | 新颖视角 |
-
-每种视角的策划提案（ViewPointItem）统一包含 `point`（方向）、`summary`（概要）、`outlines`（提纲列表，每项含 `outline` 标题和 `summary` 概要）。
+---
 
 ## 限制与注意事项
 
-- **新闻数量上限**：单次提交最多支持 **10,000 条**新闻。
-- **话题数量上限**：聚类产出最多 **200 个**话题，由 `MaxTopicSize` 控制。
-- **输入互斥**：`News` 与 `FileUrl` 二选一；`Topics` 与 `TopicsFileUrl` 二选一。
-- **评论依赖**：`WebReviewPoints` 分析需要新闻对象中包含 `Comments` 数据，否则无法产出网友视角结果。
-- **权限错误**：HTTP 403 / `NoPermission` 通常由 `WorkspaceId` 赋值错误导致。
-- **计费项**：token 消耗对应 `quanmiaoMax` 和 `quanmiaoPlus` 两个付费项，具体用量通过查询接口的 `usages` 字段获取。
+| 项目 | 限制 |
+|------|------|
+| 单次最大新闻数 | 10,000 条 |
+| 最大聚类话题数 | 200（由 `MaxTopicSize` 控制） |
+| 默认分析话题数 | TOP 50（按聚类新闻数量倒排） |
+| 文件格式 | `json`（数组）或 `jsonLine`（逐行） |
+| 时间格式 | `YYYY-MM-dd HH:mm:ss` |
+| 权限错误 | HTTP 403 / `NoPermission`，检查 WorkspaceId 是否正确 |
 
-> **注意**：`SubmitCustomSourceTopicAnalysis` 接口中 `WorkspaceId` 的描述为"百炼业务空间 ID"（示例 `llm-xx`），而 `GetCustomSourceTopicAnalysisTask` 和 `ExportCustomSourceAnalysisTask` 中描述为"业务空间唯一标识：AgentKey"（示例 `xxxxx_p_efm`）。实际使用时请确认同一业务空间标识在不同接口间的一致性，建议以控制台获取的实际 WorkspaceId 为准。
+> **注意**：`WorkspaceId` 在提交接口文档中描述为"百炼业务空间 ID"（示例 `llm-xx`），而在查询和导出接口中描述为"业务空间唯一标识：AgentKey"（示例 `xxxxx_p_efm`）。实际使用时请确认你的业务空间标识格式，两者应为同一值，以控制台实际展示为准。
+
+> **注意**：`WebReviewPoints`（网友视角分析）要求输入新闻中包含 `Comments` 评论数据，否则该维度无法产出有效结果。如果你的数据源不含评论，建议在 `AnalysisTypes` 中排除该项以减少不必要的计算开销。
 
 ## 来源文档
 

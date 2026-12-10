@@ -53,7 +53,7 @@ HTTP 直调仍可使用 SAA 的 `ChatClient` 生成回答，不需要更换框�
 
 [获取阿里云百炼的API Key](../../../model-api-reference/preparations/get-api-key.md)并配置到环境变量，环境变量名使用`AI_DASHSCOPE_API_KEY`。使用环境变量可避免硬编码带来的安全风险。
 
-> 如需操作[子业务空间](../../../model-user-guide/security-and-compliance/permission-management-overview.md#dac6676deelh2)的知识库，还需要获取[业务空间 ID](../../application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)，并配置到环境变量，环境变量名使用`AI_DASHSCOPE_WORKSPACE_ID`。
+> 如需操作[子业务空间](../../../model-user-guide/security-and-compliance/permission-management-overview.md#dac6676deelh2)的知识库，还需要获取[业务空间 ID](../../flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)，并配置到环境变量，环境变量名使用`AI_DASHSCOPE_WORKSPACE_ID`。
 
 <a id="code-block"></a>
 
@@ -328,4 +328,4 @@ HTTP 客户端在服务初始化时创建并复用。示例的连接超时为 10
 ## 了解更多
 
 -   [Spring AI Alibaba](https://java2ai.com/?spm=4347728f.638c0b20.0.0.23f87982NTcSMy)：提供文档教程、实战博客和开发者社区，帮助您快速开发 Java 生成式 AI 应用。
--   [创建和使用知识库](../../../application-user-guide/knowledge-base/rag-knowledge-base.md)：深入了解阿里云百炼知识库的核心功能与最佳实践。
+-   [创建和使用知识库](../../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)：深入了解阿里云百炼知识库的核心功能与最佳实践。

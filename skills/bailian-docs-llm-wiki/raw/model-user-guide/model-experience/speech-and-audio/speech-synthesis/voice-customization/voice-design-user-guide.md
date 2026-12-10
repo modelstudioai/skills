@@ -24,6 +24,10 @@ source_url: https://help.aliyun.com/zh/model-studio/voice-design-user-guide
 
 ## 准备工作
 
+> **说明**
+>
+> 本文示例通过 API 进行音色设计。如需在控制台操作，可前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/experience/voice/sound-design)。
+
 在控制台[获取 API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)，并配置 `DASHSCOPE_API_KEY` 环境变量。
 
 安装 [DashScope SDK](../../../../../model-api-reference/preparations/install-sdk.md) 和 `requests`：

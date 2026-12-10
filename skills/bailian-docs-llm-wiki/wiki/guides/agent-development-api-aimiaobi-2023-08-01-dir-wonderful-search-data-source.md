@@ -1,157 +1,136 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful search data source
 
-妙搜数据源 API（AiMiaoBi `2023-08-01`）提供数据集（Dataset）与数据集文档（DatasetDocument）的全生命周期管理能力，是妙搜/妙笔检索增强场景的数据底座。开发者可通过该组接口创建自建语义索引或接入三方搜索 API，上传、更新、检索和删除文档，供上层智能体在搜索与生成时召回。所有接口均为 `POST` 请求，以 `WorkspaceId` 隔离业务空间。
+妙搜数据源 API（AiMiaoBi `2023-08-01`）提供数据集（Dataset）与数据集文档（DatasetDocument）的全生命周期管理能力，是百炼全妙解决方案中为妙搜、妙笔提供检索信源的基础接口。开发者可通过该组 API 创建自建语义索引数据集或接入三方搜索 API，上传/更新/删除文档，并执行语义检索。所有接口均为 POST 请求，通过 RAM Action（`aimiaobi:*`）授权，可在 OpenAPI Explorer 中直接调试并生成 SDK 示例。
 
 ## 接口总览
 
-本目录共包含 11 个接口，分为「数据集管理」与「数据集文档管理」两类，完整清单见 [妙搜-数据源](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-search-dat-b6fd099985e274e6.md)。
+完整接口清单见 [妙搜-数据源](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-search-dat-b6fd099985e274e6.md)，按资源分为两组：
 
-| 分类 | 接口 | 说明 | RAM Action / 访问级别 |
-| --- | --- | --- | --- |
-| 数据集 | CreateDataset | 创建数据集 | `aimiaobi:CreateDataset` / create |
-| 数据集 | GetDataset | 查询详情 | `aimiaobi:GetDataset` / get |
-| 数据集 | UpdateDataset | 更新配置 | `aimiaobi:UpdateDataset` / update |
-| 数据集 | ListDatasets | 分页查询 + 配额用量 | `aimiaobi:ListDatasets` / list |
-| 数据集 | DeleteDataset | 删除数据集 | `aimiaobi:DeleteDataset` / delete |
-| 文档 | AddDatasetDocument | 添加文档 | `aimiaobi:AddDatasetDocument` / create |
-| 文档 | GetDatasetDocument | 获取单篇文档 | `aimiaobi:GetDatasetDocument` / get |
-| 文档 | UpdateDatasetDocument | 修改文档元信息 | `aimiaobi:UpdateDatasetDocument` / update |
-| 文档 | ListDatasetDocuments | 条件过滤列表 | `aimiaobi:ListDatasetDocuments` / list |
-| 文档 | SearchDatasetDocuments | 语义/关键词检索 | `aimiaobi:SearchDatasetDocuments` / list |
-| 文档 | DeleteDatasetDocument | 删除文档 | `aimiaobi:DeleteDatasetDocument` / delete |
+### 数据集管理
 
-所有操作的资源类型均为「全部资源」（`*`），不支持资源级授权，无条件关键字与关联操作。可在 OpenAPI Explorer 中直接调试并生成 SDK 示例代码。
+| 接口 | 功能 | RAM Action |
+| --- | --- | --- |
+| CreateDataset | 创建数据集 | `aimiaobi:CreateDataset` |
+| GetDataset | 查询数据集详情 | `aimiaobi:GetDataset` |
+| UpdateDataset | 更新数据集配置 | `aimiaobi:UpdateDataset` |
+| ListDatasets | 分页查询数据集列表（含配额信息） | `aimiaobi:ListDatasets` |
+| DeleteDataset | 删除数据集 | `aimiaobi:DeleteDataset` |
+
+### 数据集文档管理
+
+| 接口 | 功能 | RAM Action |
+| --- | --- | --- |
+| AddDatasetDocument | 添加文档到数据集 | `aimiaobi:AddDatasetDocument` |
+| GetDatasetDocument | 获取单篇文档详情 | `aimiaobi:GetDatasetDocument` |
+| UpdateDatasetDocument | 修改文档元信息（标题、标签、类目、扩展字段） | `aimiaobi:UpdateDatasetDocument` |
+| ListDatasetDocuments | 按条件分页查询文档列表 | `aimiaobi:ListDatasetDocuments` |
+| SearchDatasetDocuments | 语义搜索文档 | `aimiaobi:SearchDatasetDocuments` |
+| DeleteDatasetDocument | 删除文档 | `aimiaobi:DeleteDatasetDocument` |
+
+所有接口的资源类型均为"全部资源"（不支持资源级授权），无条件关键字和关联操作。
 
 ## 数据集类型与关键参数
 
-### DatasetType
+### DatasetType（两种数据源模式）
 
-创建时通过 `DatasetType` 指定数据集形态（见 [CreateDataset](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/ai-quan-miao-development-document/amb-api-reference/api-aimiaobi-2023-08-01-createdataset.md)）：
+根据 [CreateDataset](../../raw/_short/api-aimiaobi-2023-08-01-createdataset-1f6c6af171e2174b.md)：
 
-- `CustomSemanticSearch`（默认）：自建语义索引，由用户上传文档构建数据集。
-- `ThirdSearch`：三方搜索源，配置用户自己的搜索 API，由平台代理调用。
+- **`CustomSemanticSearch`**（默认）：自建语义索引，用户上传文档构建数据集。
+- **`ThirdSearch`**：三方搜索源，配置用户自己的搜索 API，需在 `DatasetConfig.SearchSourceConfigs` 中定义请求/响应映射。
 
 ### 通用参数
 
-| 参数 | 类型 | 说明 |
+- `WorkspaceId`（string，必填）：百炼业务空间唯一标识，形如 `llm-xxx`。
+- `DatasetName`（string）：数据集名称，**全局唯一**；创建时必填。多数接口支持 `DatasetId` / `DatasetName` 二选一定位数据集。
+- `SearchDatasetEnable`（integer）：可见性开关——`0` 全部关闭、`1` 仅妙搜可见、`2` 仅妙笔可见、`3` 妙搜&妙笔均可见（默认）。
+- `AccessLevel`：开放级别，如 `private`。
+
+### 三方搜索配置（ThirdSearch）
+
+`SearchSourceConfigs[]` 核心结构：
+
+- `SearchSourceRequestConfig`：`Url`、`Method`、`ConnectTimeout` / `SocketTimeout`（毫秒）、`Headers[]`、`Params[]`（path 参数，配合 `PathParamsEnable`）、`Body`。Header/Param 支持 `ValueType`（默认 string，`time` 类型时可配 `ValueFormat`）。
+- `SearchSourceResponseConfig.JqNodes[]`：以 jq 风格路径（`Key` / `Type` / `Path`）递归解析响应 JSON，`Type` 取值 `string`、`number`、`list`、`object`、`base`。
+- `DemoQuery`：用于验证 API 可用性的测试关键词；`Size`：默认请求/响应条数限制。
+
+### 搜索行为配置（SearchSourceConfig）
+
+控制哪些内容参与搜索与生成，默认均为 `true`：`TagSearchEnable`、`TagGenerateEnable`、`MetadataKeyValueSearchEnable`、`MetadataKeyValueGenerateEnable`。
+
+> **注意**：这组开关在 [GetDataset](../../raw/_short/api-aimiaobi-2023-08-01-getdataset-22149b3781cffd5d.md) 返回中标注为 string 类型（示例值 `"true"`），而 [UpdateDataset](../../raw/_short/api-aimiaobi-2023-08-01-updatedataset-84bb97dbcac8c8eb.md) 请求中标注为 boolean。序列化时建议按各自文档的类型处理，或以实际调试结果为准。
+
+## 文档管理
+
+### 支持的文档类型（DocType）
+
+[AddDatasetDocument](../../raw/_short/api-aimiaobi-2023-08-01-adddatasetdocument-9b751b0f9ec6b91e.md) 支持：
+
+| DocType | 说明 | 必选字段 |
 | --- | --- | --- |
-| `WorkspaceId` | string | 必填，百炼业务空间唯一标识（形如 `llm-xxx`） |
-| `DatasetName` | string | 数据集名称，**全局唯一**；多数接口中与 `DatasetId` 二选一必填 |
-| `DatasetId` | integer / long | 数据集 ID，创建后由系统返回 |
-| `DatasetDescription` | string | 控制台展示名称，建议传业务可读名称 |
-| `AccessLevel` | string | 开放级别，如 `private` |
+| `plainText` | 纯文本 | `Content` |
+| `richText` | 富文本（HTML） | `Content` |
+| `text` | 文本文件 | `Url` |
+| `pdf` / `word` | 文档文件 | `Url` |
+| `image` | 图片（gif/png/jpg/jpeg 等常见格式） | `Url` |
+| `video` | 视频（MP4/AVI/WMV/MOV 等常见格式） | `Url` |
 
-### SearchDatasetEnable（可见性开关）
+`Url` 必须为公网可访问地址。富文本内嵌的图片/视频通过 `MultimodalMedias[]`（`MediaType` + `FileUrl`）传入以便搜索召回；文档本身即多模态数据时该字段留空，用 `DocType` + `Url` 指定。
 
-控制数据集对上层产品的可见范围：
+### 文档标识与元信息
 
-| 值 | 含义 |
-| --- | --- |
-| 0 | 全部关闭 |
-| 1 | 仅妙搜可见 |
-| 2 | 仅妙笔可见 |
-| 3 | 妙搜 & 妙笔均可见（默认） |
+- `DocUuid`：系统生成的唯一 ID，**不建议自行传入**；`DocId`：业务侧自定义唯一 ID。查询/删除时二者均可用于定位。
+- `Metadata`：支持 `VideoShots[]`（分镜，起止时间毫秒）、`AsrSentences[]`（语音/字幕）、`KeyValues[]`（键值对 metadata）。`Metadata.Text` 与 `MultimodalIndexName` 已废弃，勿使用。
+- `Tags[]`、`CategoryUuid`、`Extend1~3`：可用于过滤和搜索的标签、类目与扩展字段。
 
-### DatasetConfig
+### 文档状态（Status）
 
-- `SearchSourceConfig`：控制标签与 metadata 是否参与检索/生成，四个开关默认均为 `true`：
-  - `TagSearchEnable` / `TagGenerateEnable`
-  - `MetadataKeyValueSearchEnable` / `MetadataKeyValueGenerateEnable`
-- `SearchSourceConfigs[]`：仅 `ThirdSearch` 使用，定义三方 API：
-  - `SearchSourceRequestConfig`：`Url`、`Method`、`ConnectTimeout`、`SocketTimeout`（毫秒）、`Headers[]`、`Params[]`、`PathParamsEnable`、`Body`。Header/Param 支持 `ValueType`（默认 `string`，可为 `time`）与 `ValueFormat`（`ValueType=time` 时生效）。
-  - `SearchSourceResponseConfig.JqNodes[]`：以 jq 风格路径映射响应字段，节点含 `Key`、`Type`（`string`/`number`/`list`/`object`/`base`）、`Path`，支持多层嵌套 `JqNodes`。
-  - `DemoQuery`：用于连通性验证的关键词；`Size`：默认请求/响应条数限制。
-- `DocumentHandleConfig.DisableHandleMultimodalMedia`：禁用多媒体文件处理逻辑，默认 `false`。
+[ListDatasetDocuments](../../raw/_short/api-aimiaobi-2023-08-01-listdatasetdocuments-ceeb17246b42816b.md) 定义了完整的索引构建状态机：`1` 创建完成 → `2` 文本索引构建完成 → `3` 多模态索引构建完成 → `100` 全量构建完成；`0` 表示失败。
 
-> **注意**：`SearchSourceConfig` 中四个开关的类型在不同文档中不一致——[GetDataset](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/ai-quan-miao-development-document/amb-api-reference/api-aimiaobi-2023-08-01-getdataset.md) 返回参数标注为 `string`（示例 `"true"`），而 [UpdateDataset](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/ai-quan-miao-development-document/amb-api-reference/api-aimiaobi-2023-08-01-updatedataset.md) 请求参数标注为 `boolean`。集成时建议按布尔语义处理，并对字符串形式做兼容解析。
+> **注意**：GetDatasetDocument 中的 Status 描述较简略（`1` 被写作"索引或排队中"），与 ListDatasetDocuments 的分阶段定义不一致，建议以后者的五态定义为准。文档上传后需等待 `Status=100` 才能保证完整可检索。
 
-## 文档模型与状态
+## 搜索接口
 
-### DocType 与必填字段
+[SearchDatasetDocuments](../../raw/_short/api-aimiaobi-2023-08-01-searchdatasetdocuments-a4c30deb56fbfd19.md) 关键参数：
 
-添加文档时（[AddDatasetDocument](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/ai-quan-miao-development-document/amb-api-reference/api-aimiaobi-2023-08-01-adddatasetdocument.md)）根据 `DocType` 决定必填内容：
-
-| DocType | 必填 | 说明 |
-| --- | --- | --- |
-| `plainText` | `Content` | 纯文本 |
-| `richText` | `Content` | 富文本 HTML |
-| `text` / `pdf` / `word` | `Url` | 文件类，URL 需公网可访问 |
-| `image` | `Url` | gif、png、jpg、jpeg 等常见格式 |
-| `video` | `Url` | MP4、AVI、WMV、MOV 等常见格式 |
-
-其他常用字段：`Title`、`Summary`、`PubTime`（`yyyy-MM-dd HH:mm:ss`）、`SourceFrom`、`DocId`（业务侧唯一 ID）、`CategoryUuid`、`Tags[]`、`Extend1~3`（自定义扩展字段，可用于过滤）。
-
-`DocUuid` 与 `MultimodalMedias[].MediaId` 由系统自动生成，**不建议手动传入**。
-
-### 多模态与 Metadata
-
-- `MultimodalMedias[]`：仅当富文本等文档内嵌图片/视频时传入（`MediaType` 取 `image`/`video`，`FileUrl` 公网可访问），以便搜索接口召回；若文档本身即多模态文件，此字段留空，用 `DocType` + `Url` 指定。
-- `Metadata.KeyValues[]`：key-value 结构元数据，参与搜索/生成受 `SearchSourceConfig` 开关控制。
-- `Metadata.VideoShots[]` / `AsrSentences[]`：视频分镜与语音字幕，时间单位为**毫秒**。
-
-> **注意**：`DisableHandleMultimodalMedia` 的默认值描述存在冲突：AddDatasetDocument 中标注「默认 true」，而 GetDataset 的 `DocumentHandleConfig.DisableHandleMultimodalMedia` 标注「默认为 false」。两者作用域不同（单条记录 vs 数据集级），实际行为请以线上返回为准，建议显式传值。此外 `MultimodalIndexName` 与 `Metadata.Text` 已标记为废弃字段，新接入请勿使用。
-
-### 文档状态 Status
-
-> **注意**：`Status` 枚举在两份文档中定义不同。[GetDatasetDocument](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/ai-quan-miao-development-document/amb-api-reference/api-aimiaobi-2023-08-01-getdatasetdocument.md) 仅列出 `100`（成功）、`0`（失败）、`1`（索引或排队中）；[ListDatasetDocuments](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/ai-quan-miao-development-document/amb-api-reference/api-aimiaobi-2023-08-01-listdatasetdocuments.md) 给出更细粒度：`1` 创建完成、`2` 文本索引构建完成、`3` 多模态索引构建完成、`100` 全量构建完成、`0` 失败。判断「可检索」应以 `100` 为准，中间态请兼容处理。
+- `Query`（必填）：搜索内容；`WorkspaceId` 必填，`DatasetId` / `DatasetName` 二选一。
+- `IncludeContent`：是否返回正文，默认 `false`。
+- 过滤条件：`Tags`、`CategoryUuids`、`DocTypes`、`DocUuids` / `DocIds`、`Extend1~3`、`CreateTimeStart/End`、`StartTime/EndTime`。
+- `SearchMode`：搜索模式（文档未给出枚举值，从返回结构推断存在 document / chunk 两种模式）。
+- 返回结果含相关性 `Score`；document 模式返回文章维度的 `ChunkInfos[]`（片段+分数），chunk 模式直接返回 `Chunk` 字段。
 
 ## 使用方式
 
-### 典型流程
+1. 获取 `WorkspaceId`，为 RAM 用户/角色授予对应 `aimiaobi:*` Action 权限。
+2. `CreateDataset` 创建数据集（选择 `CustomSemanticSearch` 或 `ThirdSearch`）。
+3. 自建索引模式下循环调用 `AddDatasetDocument` 上传文档，通过 `GetDatasetDocument` / `ListDatasetDocuments` 轮询 `Status` 直至 `100`。
+4. 调用 `SearchDatasetDocuments` 检索，或在妙搜/妙笔应用中直接使用该数据集（受 `SearchDatasetEnable` 控制）。
+5. 可在 OpenAPI Explorer 在线调试并自动生成 SDK 代码；错误码统一参见 AiMiaoBi `2023-08-01` 错误中心。
 
-1. `CreateDataset` 创建数据集，拿到 `DatasetId`。
-2. `AddDatasetDocument` 批量写入文档（异步建索引）。
-3. 轮询 `GetDatasetDocument` 或 `ListDatasetDocuments`（按 `Status=100` 过滤）确认索引就绪。
-4. `SearchDatasetDocuments` 执行检索，将结果注入智能体上下文。
-5. 需要变更时用 `UpdateDatasetDocument` / `UpdateDataset`，下线用 `DeleteDatasetDocument` / `DeleteDataset`。
-
-### 检索接口要点
-
-`SearchDatasetDocuments` 必填 `WorkspaceId` 与 `Query`，`DatasetId`/`DatasetName` 二选一：
-
-- `IncludeContent`：是否返回正文，默认 `false`（减小响应体积）。
-- `SearchMode`：影响返回结构——document 模式返回 `Documents[].ChunkInfos[]`（文章维度相关片段列表），chunk 模式返回 `Documents[].Chunk`。
-- 过滤维度：`CategoryUuids`、`Tags`、`DocTypes`、`DocUuids`、`DocIds`、`Extend1~3`、`CreateTimeStart/End`、`StartTime/EndTime`。
-- 返回中的 `Score` 为相关性分值，`SearchSourceType`/`SearchSource`/`SearchSourceName` 标识命中信源，便于区分自建索引与三方 API 结果。
-
-### 列表与分页
-
-`ListDatasets` 与 `ListDatasetDocuments` 均支持 `PageNumber`（默认 1）+ `PageSize`（默认 10），返回 `TotalCount`。
-
-- `ListDatasets` 传 `IncludeConfig=true` 才返回配置与用量信息（默认不返回）。
-- `ListDatasetDocuments` 用 `IncludeFields`（如 `content`、`chunks`、`metadata`）与 `ExcludeFields` 控制字段裁剪。
-- 深翻页：查询第 10000 条以上数据时**必须传 `NextToken`**。
-
-### 响应约定
-
-统一返回 `RequestId`、`Success`、`Code`、`Message`、`HttpStatusCode`。判断成功请以 `Success=true` 为准，不要依赖 `Code`（正常返回示例中 `Code` 为 `NoData` 而 `Message` 为 `success`）。错误码参见 AiMiaoBi `2023-08-01` 错误中心。
+典型响应结构：`RequestId`、`Success`、`Code`、`Message`、`HttpStatusCode` + 业务 `Data`。
 
 ## 限制与注意事项
 
-- **命名唯一性**：`DatasetName` 全局唯一，跨业务空间也需避免重名；推荐以 `DatasetId` 作为长期引用键。
-- **配额**：`ListDatasets` 返回两类配额，需据此做容量规划：
-  - `CustomSemanticSearchConfig`：`DocQuota`（总文档配额，示例 1000）、`DocUsedQuota`、`DatasetQuota`（示例 3）、`DatasetUsedQuota`。
-  - `ThirdSearchConfig`：`DatasetQuota`（示例 2）、`DatasetUsedQuota`。
-  - 单个数据集的已上传文档数见 `DocUsedQuota` 字段。
-- **公网可达**：文档 `Url` 与多模态 `FileUrl` 必须公网可访问，内网地址会导致抓取失败（`Status=0`）。
-- **超时配置**：三方搜索的 `ConnectTimeout`/`SocketTimeout` 单位为毫秒，示例值 3000；过短会造成召回缺失。
-- **权限**：所有接口不支持资源级授权，RAM 策略中 `Resource` 只能写 `*`，需通过业务空间与 `AccessLevel` 做隔离。
-- **废弃字段**：`MultimodalIndexName`、`Metadata.Text`、`ListDatasetDocuments.DatasetDescription` 均已废弃，勿在新代码中使用。
-- **UpdateDataset 返回结构异常**：其返回参数中出现 `NewsArticleResults`（文章列表）字段，与「更新数据集」语义不符，疑为文档复用残留，集成时不要依赖该字段。
+- **配额限制**：`ListDatasets`（`IncludeConfig=true`）返回用量信息。示例配额：自建语义索引数据集上限 3 个、文档总量 1000 篇；三方搜索数据集上限 2 个。实际配额以接口返回为准。
+- **深分页**：`ListDatasetDocuments` 查询第 10000 条以上数据时必须传 `NextToken`。
+- **命名唯一性**：`DatasetName` 全局唯一，跨业务空间使用时需注意冲突。
+- **废弃字段**：`MultimodalIndexName`、`Metadata.Text`（AddDatasetDocument）、`DatasetDescription`（ListDatasetDocuments 请求参数）均已废弃。
+- **必填性差异**：`UpdateDatasetDocument` 的 `WorkspaceId` 标注为非必填，与其他接口（必填）不一致；`DeleteDataset` 仅接受 `DatasetId`（long，必填），不支持按名称删除。建议始终显式传入 `WorkspaceId`。
+
+> **注意**：UpdateDataset 的返回参数中包含 `NewsArticleResults`（文章列表）字段，与"更新数据集"的语义不符，疑似文档复制错误；GetDataset 返回中超时示例值（30/78）与 CreateDataset 请求中的毫秒单位示例（3000）也不一致。集成时请以实际接口行为为准，超时参数按毫秒传入。
 
 ## 来源文档
 
 - [妙搜-数据源](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-search-dat-b6fd099985e274e6.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-search-data-source)
 - [CreateDataset](../../raw/_short/api-aimiaobi-2023-08-01-createdataset-1f6c6af171e2174b.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-createdataset)
 - [GetDataset](../../raw/_short/api-aimiaobi-2023-08-01-getdataset-22149b3781cffd5d.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getdataset)
+- [UpdateDataset](../../raw/_short/api-aimiaobi-2023-08-01-updatedataset-84bb97dbcac8c8eb.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-updatedataset)
 - [ListDatasets](../../raw/_short/api-aimiaobi-2023-08-01-listdatasets-0f50aee17fb84ace.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listdatasets)
 - [DeleteDataset - 数据源-删除](../../raw/_short/api-aimiaobi-2023-08-01-deletedataset-0ec7388963806422.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletedataset)
-- [AddDatasetDocument](../../raw/_short/api-aimiaobi-2023-08-01-adddatasetdocument-9b751b0f9ec6b91e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-adddatasetdocument)
 - [GetDatasetDocument](../../raw/_short/api-aimiaobi-2023-08-01-getdatasetdocument-53e494d1732896c8.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getdatasetdocument)
+- [AddDatasetDocument](../../raw/_short/api-aimiaobi-2023-08-01-adddatasetdocument-9b751b0f9ec6b91e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-adddatasetdocument)
 - [UpdateDatasetDocument](../../raw/_short/api-aimiaobi-2023-08-01-updatedatasetdocument-20a215b97bba17aa.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-updatedatasetdocument)
 - [ListDatasetDocuments](../../raw/_short/api-aimiaobi-2023-08-01-listdatasetdocuments-ceeb17246b42816b.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listdatasetdocuments)
 - [SearchDatasetDocuments](../../raw/_short/api-aimiaobi-2023-08-01-searchdatasetdocuments-a4c30deb56fbfd19.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-searchdatasetdocuments)
 - [DeleteDatasetDocument - 数据源-删除数据集文档](../../raw/_short/api-aimiaobi-2023-08-01-deletedatasetdocument-c2d21ec292e79729.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletedatasetdocument)
-- [UpdateDataset](../../raw/_short/api-aimiaobi-2023-08-01-updatedataset-84bb97dbcac8c8eb.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-updatedataset)
 
 
