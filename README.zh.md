@@ -10,73 +10,127 @@
 
 [阿里云百炼 CLI 官方主页](https://bailian.console.aliyun.com/cli?source_channel=cli_github&) · [English](./README.md) · [API 文档](https://help.aliyun.com/zh/model-studio/) · [获取 API Key](https://bailian.console.aliyun.com/cn-beijing/?source_channel=key_github&tab=app#/api-key)
 
----
-
-_官方一方技能：核心 `bailian-cli` 技能在 [`modelstudioai/cli`](https://github.com/modelstudioai/cli) 仓库；本仓库提供可选扩展。配合 `bl` 接入百炼全模态能力，_
-_精选三方技能覆盖创作、开发、设计、文档、测试 — 按需挑选，即装即用。_
-
-_为 AI Agent 赋能，由阿里云百炼团队精选并验证的 Skill 集合。_
-
 </div>
 
-ModelStudio Skills 是阿里云百炼（ModelStudio）推出的官方 AI Agent 技能仓库，包含两类：
-
-- **官方一方技能** — 由百炼团队开发。先从 [`modelstudioai/cli`](https://github.com/modelstudioai/cli) 安装核心 **`bailian-cli` 技能**（`npx skills add modelstudioai/cli --all -g`），再从本仓库安装可选扩展。配合 [`bailian-cli`](https://www.npmjs.com/package/bailian-cli) npm 包（命令别名 `bl`，安装见 [bailian.aliyun.com/cli/install.md](https://bailian.aliyun.com/cli/install.md)）使用，覆盖对话、多模态、图像/视频、语音、视觉、应用、记忆、RAG、联网搜索等百炼平台核心能力。
-- **精选三方技能** — 持续追踪 GitHub、Anthropic、Vercel、Google Labs 等社区的优质 Claude Code / Agent Skills，经百炼团队真实场景验证，仅收录结论为「可用」的项目，按使用场景分组沉淀，方便开发者直接调用。
-
-每个技能都是独立的、可组合的工作流单元，三方部分覆盖**技能管理、代码开发、设计创意、文档写作、影视创作、测试质量**六大场景。
+本仓库收录按使用场景组织的百炼最佳实践 Skills，以及经百炼团队验证的社区精选 Skills。
 
 ---
 
 ## 快速开始
 
-### 前置条件
+### 百炼 CLI（推荐）
 
-运行调用 `bl` 命令的技能需要一个**阿里云百炼 API Key**。
+[安装百炼 CLI](https://help.aliyun.com/zh/model-studio/cli/installation) · [CLI 说明书 Skills](https://github.com/modelstudioai/cli)
 
-👉 [免费获取 API Key](https://bailian.console.aliyun.com/cn-beijing/?source_channel=key_github&tab=app#/api-key)
+```bash
+bl skill add --source oss --name bailian-model-recommend --agent codex --with-mcp false
+```
 
-### 手动安装
+按需替换 Skill 名称和 Agent ID。示例仅安装 Skill 文件。
+
+### 从 GitHub 安装
 
 ```bash
 npx skills add modelstudioai/skills
 ```
 
-提示时选择想要安装的技能，回车确认。
+按提示选择 Skill。适用于公开 Registry 尚未同步的条目。
 
-### 使用 Agent 安装（推荐）
+### 让 Agent 安装
 
-将下面内容粘贴给你的 AI Agent：
-
-```
-请帮我安装百炼 AI Skills：
-1. 检查 Node.js 是否已安装（需要 ≥ 18），没有则帮我安装
-2. 执行：npx skills add modelstudioai/skills
-3. 安装完成后先说「Bailian Skills 已安装」，再列出已安装的技能及我能做什么
-```
+> 请把 `<skill>` 安装到 `<agent>`，优先使用 `bl skill add`。
 
 ---
 
-## 本仓库一方技能
+## 百炼最佳实践 Skills
 
-以下技能随本仓库发布，由百炼团队维护。安装 `modelstudioai/skills` 后，Agent 按需自动激活（与下方**社区精选**不同）。
+### 模型选型与调用
 
-| 技能 | 说明 |
-|------|------|
-| [`bailian-docs-llm-wiki`](./skills/bailian-docs-llm-wiki/) | 引导 Agent 查阅仓库内置的**百炼文档库**：模型规格与定价、API/错误码、智能体/RAG/知识库、SDK 与多模态、计费等。从 `models/index.md` 和 `wiki/index.md` 开始逐层查阅。 |
-| [`bailian-model-recommend`](./skills/bailian-model-recommend/) | **模型选型与推荐**：根据场景或功能需求，从百炼模型库中推荐最合适的模型并附可直接运行的示例代码。命中"推荐 / 选哪个 / 对比"等意图时激活，内部读取 `bailian-docs-llm-wiki` 的 `models/` 数据。 |
-| [`bailian-ft`](./skills/bailian-ft/) | 用百炼 CLI（`bl`）微调模型。从准备数据、选择训练方式和估算费用，到提交并跟踪任务，再到评测和部署训练产物。 |
-| [`financial-expert`](./skills/financial-expert/) | **金融数据分析**：基于 `bl mcp`（`market-cmapi00073529`），覆盖 A 股、港股、基金、债券与指数，支持股票 / 基金 / 基金经理筛选、财务估值、全球宏观与行业时序、券商研报、公司及基金公告、财经新闻和企业风险查询。实时工具包括 `NewsDataQuery` 与 `IcEnterpriseDataQuery`。 |
-| [`happyhorse-prompt-studio`](./skills/happyhorse-prompt-studio/) | **HappyHorse 1.0 视频提示词工作室**：用生动示例引导用户发现场景，再组装出 日/中/英 三语的成片级 Prompt。覆盖漫剧、角色 PV、漫画运动、虚拟偶像 MV 及自由创作场景。 |
-| [`spark-video`](./skills/spark-video/) | **端到端短片制作**：编剧 ↔ 导演（逐场景）→ 并行渲染 DAG → 逐 clip 审片 → 拼接。适合"帮我做一集短剧/产品广告"一句话出片。入口技能注册为 **`spark-video-episode`**（见 [`SKILL.md`](./skills/spark-video/SKILL.md)）。 |
-| [`novel-game`](./skills/novel-game/) | **小说改编互动小说网页游戏（React SPA）**：分支剧情引擎 + AI 生成角色立绘/过场（视频或图片）+ 可选 TTS 旁白 + 程序化 Web Audio 音频 + localStorage 存档 + 多种 UI 风格（像素 / 赛博朋克 / 水墨 / 简约）。命中"互动小说 / 文字冒险 / 视觉小说 / 小说改编游戏"时激活，全程通过 `bl video / image / speech` 离线生成素材后本地运行。 |
-| [`vox-video-director`](./skills/vox-video-director/) | **端到端 Vox 风格纸质拼贴视频制作**：主题、口播视频或单张锚定照片 → beat map → 内容驱动的 5–10 秒片段 → 拼贴关键帧 → 动效 → 旁白 → 字幕与本地 ffmpeg 合成。使用 `bl image / video / speech`，并在计费生成前停在审批点。 |
+| Skill | 用途 |
+| --- | --- |
+| [`bailian-model-recommend`](./skills/bailian-model-recommend/SKILL.md) | 按场景推荐百炼模型，并提供可运行的调用示例。 |
+| [`bailian-docs-llm-wiki`](./skills/bailian-docs-llm-wiki/SKILL.md) | 查阅百炼文档，包括模型规格、价格、API 参数和错误码。 |
+| [`bailian-model-fit`](./skills/bailian-model-fit/SKILL.md) | 结合调用量、延迟和推理日志，判断在用模型是否适合当前任务。 |
+| [`decision`](./skills/decision/SKILL.md) | 用决策模型做候选单选、是非判断或分级评分。 |
+
+### 稳定性诊断与模型运维
+
+| Skill | 用途 |
+| --- | --- |
+| [`bailian-api-health`](./skills/bailian-api-health/SKILL.md) | 结合指标、失败请求和配额排查调用失败、限流和延迟。 |
+| [`bailian-eol-check`](./skills/bailian-eol-check/SKILL.md) | 比对在用模型与官方下线公告，给出预警和替换建议。 |
+| [`bailian-bpc-stability-triage`](./skills/bailian-bpc-stability-triage/SKILL.md) | 汇总账号内的模型失败、配额和告警，给出按优先级排列的排查建议。 |
+
+### 用量与费用分析
+
+| Skill | 用途 |
+| --- | --- |
+| [`bailian-cost-check`](./skills/bailian-cost-check/SKILL.md) | 排查账单变化和费用归属，定位相关模型、API Key 和任务。 |
+
+### 模型精调与部署
+
+| Skill | 用途 |
+| --- | --- |
+| [`bailian-ft`](./skills/bailian-ft/SKILL.md) | 用百炼 CLI 准备数据、精调模型、跟踪任务并评测和部署训练产物。 |
+
+### 多模态与内容创作
+
+#### 图像与品牌设计
+
+| Skill | 用途 |
+| --- | --- |
+| [`bailian-bpc-ecom-scene-images`](./skills/bailian-bpc-ecom-scene-images/SKILL.md) | 从商品图批量制作营销场景图，支持模特参考和逐图审核。 |
+| [`bailian-ecommerce-images`](./skills/bailian-ecommerce-images/SKILL.md) | 按商品和品牌要求制作主图、卖点图和详情页套图。 |
+| [`bailian-poster-design`](./skills/bailian-poster-design/SKILL.md) | 规划活动海报的主视觉、构图、文字层级和多尺寸版本。 |
+| [`bailian-poster-light`](./skills/bailian-poster-light/SKILL.md) | 按活动主题和视觉要求生成一张海报。 |
+| [`bailian-brand-design-expert`](./skills/bailian-brand-design-expert/SKILL.md) | 分阶段完成品牌策略、Logo、视觉识别和可编辑品牌手册。 |
+| [`bailian-handdraw-style`](./skills/bailian-handdraw-style/SKILL.md) | 匹配手绘风格并生成插画。 |
+
+#### 视频与互动内容
+
+| Skill | 用途 |
+| --- | --- |
+| [`happyhorse-prompt-studio`](./skills/happyhorse-prompt-studio/SKILL.md) | 按场景生成中、英、日三语 HappyHorse 1.0 视频提示词。 |
+| [`spark-video`](./skills/spark-video/SKILL.md) | 从剧本到成片制作短剧和产品广告，包含分镜、生成、审片与剪辑。 |
+| [`vox-video-director`](./skills/vox-video-director/SKILL.md) | 把主题、口播或照片做成纸质拼贴风格视频，包含分镜、动效和字幕。 |
+| [`novel-game`](./skills/novel-game/SKILL.md) | 把小说改编成可存档的互动网页游戏，生成角色立绘和过场素材。 |
+| [`bailian-character-storyboard`](./skills/bailian-character-storyboard/SKILL.md) | 根据故事和角色要求制作人物设定表与连续镜头分镜。 |
+| [`bailian-video-highlight`](./skills/bailian-video-highlight/SKILL.md) | 转写长视频，从字幕中定位高光并剪成带字幕的片段。 |
+
+### RAG / 知识库
+
+| Skill | 用途 |
+| --- | --- |
+| [`paper-rag-tools`](./skills/paper-rag-tools/SKILL.md) | 检索论文，将全文导入百炼知识库并检索相关内容。 |
+
+### 应用与工作流
+
+| Skill | 用途 |
+| --- | --- |
+| [`coze-to-bailian`](./skills/coze-to-bailian/SKILL.md) | 将扣子工作流及其依赖的知识库迁到百炼，并验证导入结果。 |
+
+### Managed Agent
+
+| Skill | 用途 |
+| --- | --- |
+| [`bailian-managed-agent-workflows`](./skills/bailian-managed-agent-workflows/SKILL.md) | 按场景选择托管 Agent 方案、搭建 PoC，并接入业务流程。 |
+| [`dingtalk-table-to-managed-agent`](./skills/dingtalk-table-to-managed-agent/SKILL.md) | 从钉钉多维表批量创建托管 Agent，并回填结果。 |
+| [`aihot-dingtalk-push`](./skills/aihot-dingtalk-push/SKILL.md) | 用托管 Agent 筛选和去重 AI 资讯，定时推送到钉钉。 |
+
+### 行业应用与通用办公
+
+| Skill | 用途 |
+| --- | --- |
+| [`financial-expert`](./skills/financial-expert/SKILL.md) | 用百炼金融 MCP 查询证券、基金、宏观数据、研报和财经新闻。 |
+| [`financial-full-chain-analysis`](./skills/financial-full-chain-analysis/SKILL.md) | 用百炼金融 MCP 研究个股、基金和产业，并输出 HTML 报告。 |
+| [`cross-border-ecommerce-product`](./skills/cross-border-ecommerce-product/SKILL.md) | 用百炼 MCP 分析亚马逊和 TikTok Shop 的商品、竞品和市场。 |
+| [`cross-border-ecommerce`](./skills/cross-border-ecommerce/SKILL.md) | 用百炼 MCP 分析 TikTok Shop 的达人、内容和带货表现。 |
 
 ---
 
 ## 阿里云百炼精选技能
 
-下表为百炼团队验证的**社区精选**项目索引。可直接对 Agent 说示例话术，或用安装命令单独引入。上方章节列出的是**本仓库内置的一方技能**。
+下表为百炼团队验证的**社区精选**项目索引。可直接对 Agent 说示例话术，或用安装命令单独引入。上方列出本仓库随附的技能。
 
 > 详细说明与分组介绍见 [`AWESOME_SKILLS.md`](./AWESOME_SKILLS.md)。
 

@@ -1,0 +1,3 @@
+interface:
+  display_name: "百炼费用诊断"
+  short_description: "定位费用上涨的模型、业务空间与调用来源，输出异常归因和成本优化建议。"

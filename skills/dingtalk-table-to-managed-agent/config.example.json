@@ -1,0 +1,115 @@
+{
+  "_说明": "复制本文件为 pipeline.config.json 后按注释填写。所有 *_Map 字段可选，留空则按内置默认（本次上架表实测映射）。",
+  "workDir": "./agent-pipeline-work",
+  "projectDir": "",
+  "_每批条数说明": "轮播图较耗时（一条 3 张并行约 1.5~2.5 分钟），pipeline 未指定 --limit 时默认只处理 run.batchSize 条；建议每批 3~5 条",
+  "run": {
+    "batchSize": 5
+  },
+  "_任务分组说明": "任务 ≠ 一行一 Agent：一个 Agent 可以挂多个 Skill。分组优先级：task.groups（显式）> task.groupField（任务表某列，同值归一组）> task.groupByTitle（标题相同归一组）> 一行一 Agent（默认）",
+  "task": {
+    "groups": {},
+    "groupField": "",
+    "groupByTitle": false
+  },
+  "dingtalk": {
+    "server": "dingtalk-ai-table",
+    "baseId": "",
+    "baseName": "",
+    "taskTable": "任务表",
+    "publishTable": "上架表示例",
+    "pageLimit": 100
+  },
+  "bailian": {
+    "region": "cn-beijing",
+    "workspaceId": "",
+    "baseUrl": "",
+    "model": "performance",
+    "environment": "",
+    "tools": [
+      "bash",
+      "read",
+      "write",
+      "edit",
+      "glob",
+      "grep"
+    ]
+  },
+  "publish": {
+    "consoleWorkspace": "",
+    "accountUid": "",
+    "provider": "阿里云百炼",
+    "version": "1.0",
+    "sourceType": "official",
+    "status": "待上架",
+    "placement": "列表",
+    "modelLabel": "性能",
+    "_效果演示说明": "效果演示列：存'当时真实会话的结果'，默认由 agent 回填（导出 md 报告作附件）。mode=report（默认）|report+screenshot|screenshot|user|skip",
+    "effectDemo": {
+      "mode": "report",
+      "formats": [
+        "md"
+      ],
+      "field": "效果演示"
+    },
+    "_轮播图说明": "介绍轮播图：**默认开启**（pipeline 回填后自动 design→gen→attach）。必须先生成提示词（carousel.js design）再出图：风格统一为 3D 卡通，左人物+右功能卡片，人物形象按 agent 能力变化、禁止每张都拿平板、配色随场景变化。详见 references/carousel-prompt-guide.md",
+    "carousel": {
+      "enabled": true,
+      "auto": true,
+      "parallel": 3,
+      "mode": "attachment",
+      "slides": 3,
+      "size": "16:9",
+      "model": "qwen-image-3.0",
+      "watermark": false,
+      "consistency": "none",
+      "designModel": "qwen3.8-max",
+      "designTemperature": 0.95,
+      "tags": {},
+      "scenes": {},
+      "subtitles": {},
+      "chips": {}
+    },
+    "_图片素材列说明": "图片【素材】列（头像/选中·半选中·未选中卡图/介绍轮播图 url 列/轮播图intros）必须先问用户：先置 imageFieldsAsked=true，再选 user（默认，用户自己上传）/agent（AI 生图）/skip。注意：介绍轮播图的【效果】附件列与【描述】列由 carousel 默认生成回填，不受本项影响",
+    "imageFieldsAsked": false,
+    "imageFields": "user",
+    "_头像说明": "默认生成 1 张 1:1 电影感写实人像并回填「头像」列；模板已固化，模型只填占位符，图内不出文字。refImage 可填人像参考图 URL/本地路径，refMode: prompt=仅作风格标杆（默认）| edit=作为 img2img 底图",
+    "avatar": {
+      "enabled": true,
+      "auto": true,
+      "mode": "attachment",
+      "column": "",
+      "size": "1:1",
+      "refImage": "",
+      "refMode": "prompt"
+    },
+    "_categoryMap说明": "任务表「类目」→ 上架表「分类标签」。留空则用下面默认值。",
+    "categoryMap": {
+      "计算机类": "代码开发",
+      "电子信息类": "代码开发",
+      "电气类": "代码开发",
+      "机械类": "代码开发",
+      "语言文学类": "内容创作",
+      "新闻传播学类": "内容创作",
+      "法学类": "办公效率",
+      "工商管理类": "办公效率",
+      "医学护理学类": "学术研究",
+      "教育学类": "学术研究"
+    },
+    "_genericCategoryMap说明": "「通用」类目需逐条判断：键=任务表英文名(slug)，值=上架表分类标签。下面只是占位示例。",
+    "genericCategoryMap": {
+      "your-skill-slug": "学术研究"
+    },
+    "_文案列说明": "上架文案列（默认回填、无需询问）：①「描述description」≤ descMaxChars（默认 50）字，超长自动精简；②「Quick Start（快速开始案例）」与「快速开始ability_prompts」须填 3~5 条示例提问——具体、可直接发送、场景不重叠、不超出 Skill 能力边界；Skill 用例优先，不足则依能力描述拟定；禁用泛化分类式条目（典型任务/流程说明/质量检查）；③上述文案须为中文，检测到英文由 zhText 自动等义中文化（链接保留）。详见 references/field-mapping.md",
+    "descMaxChars": 50,
+    "quickExamples": {
+      "auto": true,
+      "count": 4,
+      "model": ""
+    },
+    "zhText": {
+      "enabled": true,
+      "model": "qwen3.8-max"
+    }
+  }
+}

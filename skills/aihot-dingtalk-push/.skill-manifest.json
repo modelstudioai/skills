@@ -1,0 +1,31 @@
+{
+  "updatedAt": "2026-10-23T01:45:03.478Z",
+  "sourceOfTruth": "aihot-dingtalk-push/runtime",
+  "note": "skill 的 runtime 为源码唯一来源。项目副本用于线上运行，差异须通过同步脚本确认。",
+  "files": {
+    "index.js": "21ceeb06964536dc",
+    "package.json": "9cd92de932247fea",
+    "src/config.js": "9f3eb1bfae6b492d",
+    "src/curate.js": "75f5c29f6c74434d",
+    "src/detail.js": "39843c1895fae052",
+    "src/dingpush.js": "98f9a15ee82729d7",
+    "src/dingtable.js": "c3e66691c80e0ccd",
+    "src/fulltext.js": "85ed452165da97fe",
+    "src/healthcheck.js": "ce7b1c32716c6e78",
+    "src/llm.js": "51e23c7828a1bcbc",
+    "src/markdown.js": "22473c7746ab6585",
+    "src/oss.js": "6bfde9f4736ec3f3",
+    "src/pipeline.js": "7328d3c7795f89f8",
+    "src/realtime.js": "958d940a02ce9446",
+    "src/render.js": "df1dd0682e597ec9",
+    "src/rssparse.js": "8c71fed81214b944",
+    "src/similar.js": "df7f16452df295e0",
+    "src/sources.js": "4e82563c0667dd82",
+    "src/state.js": "929bb483bcc92025",
+    "src/textutil.js": "d9526f44fbb0a2af",
+    "src/translate.js": "c7b7c70b921b94ca"
+  },
+  "diverged": {
+    "src/dingtable.js": true
+  }
+}

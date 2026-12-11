@@ -1,0 +1,30 @@
+{
+  "scenario": "highlight",
+  "source_title": "高光切片流水线自测",
+  "summary": "用 TTS 合成的 10 秒测试音，验证 百炼 ASR → 口误修正 → 选片 → 烧字幕切片 全链路。",
+  "segments": [],
+  "highlights": [
+    {
+      "start": 0.0,
+      "end": 6.4,
+      "title": "为什么要做高光剪辑",
+      "summary": "开头说明这是一段测试语音，用来验证高光剪辑流程的语音识别效果。",
+      "reason": "完整一句话，有信息量，适合做开场钩子。",
+      "score": 88,
+      "tags": ["开场", "自测"],
+      "quote": "这是一段测试语音，用来验证高光剪辑流程的语音识别效果。",
+      "takeaways": ["测试用音频覆盖了 ASR 全链路"]
+    },
+    {
+      "start": 6.4,
+      "end": 10.7,
+      "title": "Fun-ASR 支持长录音",
+      "summary": "说明百炼的 Fun-ASR 模型支持长时间录音转写。",
+      "reason": "结论性判断，可独立成片段。",
+      "score": 82,
+      "tags": ["结论"],
+      "quote": "百炼的Fun-ASR模型支持长时间录音转写。",
+      "takeaways": ["长视频走异步 filetrans 模型"]
+    }
+  ]
+}

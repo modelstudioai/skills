@@ -1,0 +1,48 @@
+name: cross-border-ecommerce-product-analytics
+display_name: 跨境电商商品数据分析
+version: 1.0.0
+description: 面向跨境电商经营场景，整合市场、商品、竞品与销售数据，辅助识别增长机会并生成可执行的经营分析建议
+author: 阿里云百炼
+
+# MCP services required
+mcp_services:
+  - code: market-cmapi00074219
+    name: Proboost AMZ 选品助手
+    required: false
+    description: 亚马逊多站点选品、市场分析、竞品对比、关键词研究、流量分析
+  - code: market-cmapi00073719
+    name: Proboost TT 跨境数据分析
+    required: false
+    description: TikTok Shop 选品、视频分析、店铺分析、市场总览
+  - code: WebSearch
+    name: 联网搜索
+    required: false
+    description: 补充行业信息、政策法规、市场趋势等非结构化数据
+
+# References
+references:
+  - path: references/market-analysis-guide.md
+    description: 海外市场分析工作流指南
+  - path: references/competitor-benchmark-guide.md
+    description: 竞品经营对比工作流指南
+  - path: references/product-opportunity-guide.md
+    description: 商品机会挖掘工作流指南
+  - path: references/sales-diagnosis-guide.md
+    description: 销售表现诊断工作流指南
+  - path: references/weekly-report-guide.md
+    description: 经营周报生成工作流指南
+
+# Capabilities
+capabilities:
+  - overseas_market_analysis      # 海外市场分析
+  - competitor_benchmark          # 竞品经营对比
+  - product_opportunity_mining    # 商品机会挖掘
+  - sales_performance_diagnosis   # 销售表现诊断
+  - weekly_report_generation      # 经营周报生成
+  - cross_platform_comparison     # 跨平台数据对比
+
+---
+name: cross-border-ecommerce-product-analytics
+description: 面向跨境电商经营场景，整合市场、商品、竞品与销售数据，辅助识别增长机会并生成可执行的经营分析建议。覆盖海外市场分析、竞品经营对比、商品机会挖掘、销售表现诊断和经营周报生成五大场景，通过百炼 MCP 服务获取亚马逊和 TikTok Shop 的真实电商数据，为跨境电商从业者提供从市场洞察到经营优化的全链路数据分析能力。
+version: 1.0.0
+---

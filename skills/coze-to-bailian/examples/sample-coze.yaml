@@ -1,0 +1,2263 @@
+schema_version: 1.0.0
+name: sample-workflow
+id: sample-workflow-fixture
+description: 示例工作流（隐私清理版，结构与真实示例一致，内容已替换）
+mode: chatflow
+icon: plugin_icon/chatflow-icon.png
+nodes:
+  - id: '100001'
+    type: start
+    title: 开始
+    icon: ''
+    description: ''
+    position:
+      x: -362.4992744691289
+      'y': -805.941228071544
+    parameters:
+      node_outputs:
+        CONVERSATION_NAME:
+          type: string
+          value: null
+          default_value: Default
+          description: 本次请求绑定的会话，会自动写入消息、会从该会话读对话历史。
+        USER_INPUT:
+          type: string
+          value: null
+  - id: '900001'
+    type: end
+    title: 结束
+    icon: ''
+    description: ''
+    position:
+      x: 2276.019458274011
+      'y': 149.34229825556588
+    parameters:
+      content:
+        type: string
+        value:
+          content: |
+            {{output1}}{{output2}}{{output3}}{{output4}}{{output5}}{{output6}}{{output7}}{{output8}}{{output9}}{{output10}}
+          type: literal
+      node_inputs:
+        - name: output1
+          input:
+            type: string
+            value:
+              path: output
+              ref_node: '141099'
+        - name: output2
+          input:
+            type: string
+            value:
+              path: output
+              ref_node: '195649'
+        - name: output3
+          input:
+            type: string
+            value:
+              path: output
+              ref_node: '190898'
+        - name: output4
+          input:
+            type: string
+            value:
+              path: output
+              ref_node: '132903'
+        - name: output5
+          input:
+            type: string
+            value:
+              path: output
+              ref_node: '197205'
+        - name: output6
+          input:
+            type: string
+            value:
+              path: output
+              ref_node: '129382'
+        - name: output7
+          input:
+            type: string
+            value:
+              path: output
+              ref_node: '138424'
+        - name: output8
+          input:
+            type: string
+            value:
+              path: output
+              ref_node: '105555'
+        - name: output9
+          input:
+            type: string
+            value:
+              path: output
+              ref_node: '198592'
+        - name: output10
+          input:
+            type: string
+            value:
+              path: output
+              ref_node: '135460'
+      streamingOutput: true
+      terminatePlan: useAnswerContent
+  - id: '141099'
+    type: llm
+    title: 大模型1
+    icon: ''
+    description: ''
+    version: '3'
+    position:
+      x: 1416.2794475202782
+      'y': -1026.1090168224478
+    parameters:
+      fcParamVar:
+        knowledgeFCParam: {}
+      llmParam:
+        - name: generationDiversity
+          input:
+            type: string
+            value: default_val
+        - name: apiMode
+          input:
+            type: integer
+            value: '0'
+        - name: frequencyPenalty
+          input:
+            type: float
+            value: '0'
+        - name: maxTokens
+          input:
+            type: integer
+            value: '131072'
+        - name: spCurrentTime
+          input:
+            type: boolean
+            value: false
+        - name: spAntiLeak
+          input:
+            type: boolean
+            value: false
+        - name: thinkingType
+          input:
+            type: string
+            value: enabled
+        - name: responseFormat
+          input:
+            type: integer
+            value: '0'
+        - name: modelName
+          input:
+            type: string
+            value: 豆包·2.0·pro
+        - name: modelType
+          input:
+            type: integer
+            value: '1772700462'
+        - name: parameters
+          input:
+            type: object
+            properties:
+              max_completion_tokens:
+                type: integer
+                value: '0'
+              reasoning_effort:
+                type: string
+                value: medium
+            value: null
+        - name: prompt
+          input:
+            type: string
+            value: |-
+              {{input}}
+              请根据以上资料回答：{{defen}}
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: false
+        - name: chatHistoryRound
+          input:
+            type: integer
+            value: '3'
+        - name: systemPrompt
+          input:
+            type: string
+            value: 你是一个专业助手。用户问题：{{defen}}
+        - name: stableSystemPrompt
+          input:
+            type: string
+            value: ''
+        - name: canContinue
+          input:
+            type: boolean
+            value: false
+        - name: loopPromptVersion
+          input:
+            type: string
+            value: ''
+        - name: loopPromptName
+          input:
+            type: string
+            value: ''
+        - name: loopPromptId
+          input:
+            type: string
+            value: ''
+      node_inputs:
+        - name: input
+          input:
+            type: string
+            value:
+              path: outputList
+              ref_node: '123641'
+        - name: defen
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+      node_outputs:
+        output:
+          type: string
+          value: null
+        reasoning_content:
+          type: string
+          value: null
+      settingOnError:
+        processType: 1
+        retryTimes: 0
+        switch: false
+        timeoutMs: 600000
+  - id: '149980'
+    type: output
+    title: 输出
+    icon: ''
+    description: ''
+    position:
+      x: 71.49822186938013
+      'y': -911.4393808379125
+    parameters:
+      callTransferVoice: true
+      chatHistoryWriting: historyWrite
+      content:
+        type: string
+        value:
+          content: 处理中，请稍候……
+          type: literal
+      streamingOutput: false
+  - id: '105452'
+    type: intent
+    title: 意图识别
+    icon: ''
+    description: ''
+    position:
+      x: 505.49571820788924
+      'y': -963.2812830119286
+    parameters:
+      chatHistorySetting:
+        chatHistoryRound: 3
+        enableChatHistory: false
+      intents:
+        - name: 意图1
+        - name: 意图2
+        - name: 意图3
+        - name: 意图4
+        - name: 意图5
+        - name: 意图6
+        - name: 意图7
+        - name: 意图8
+        - name: 意图9
+        - name: 意图10
+      llmParam:
+        chatHistoryRound: 3
+        enableChatHistory: false
+        frequencyPenalty: 0
+        generationDiversity: default_val
+        maxTokens: 4096
+        modelName: 豆包·2.0·pro
+        modelType: 1772700462
+        parameters:
+          max_completion_tokens: 0
+          reasoning_effort: high
+        prompt:
+          type: string
+          value:
+            content: '{{query}}'
+            type: literal
+        responseFormat: 2
+        systemPrompt:
+          type: string
+          value:
+            content: 识别{{query}}所属意图，仅输出意图名称。
+            type: literal
+        thinkingType: enabled
+      mode: all
+      node_inputs:
+        - name: query
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+      node_outputs:
+        classificationId:
+          type: integer
+          value: null
+        reason:
+          type: string
+          value: null
+      settingOnError:
+        processType: 1
+        retryTimes: 0
+        timeoutMs: 60000
+      version: '2'
+  - id: '123641'
+    type: knowledge
+    title: 知识库1
+    icon: ''
+    description: ''
+    position:
+      x: 983.8875828640837
+      'y': -1048.7393808379124
+    parameters:
+      datasetParam:
+        - name: datasetList
+          input:
+            type: list
+            items:
+              type: string
+              value: null
+            value:
+              - SAMPLE_KB_01
+        - name: topK
+          input:
+            type: integer
+            value: '5'
+        - name: useRerank
+          input:
+            type: boolean
+            value: false
+        - name: useRewrite
+          input:
+            type: boolean
+            value: false
+        - name: isPersonalOnly
+          input:
+            type: boolean
+            value: true
+        - name: datasetType
+          input:
+            type: integer
+            value: '0'
+        - name: VolcanoInfoList
+          input:
+            type: list
+            items:
+              type: object
+              value: null
+            value: []
+        - name: strategy
+          input:
+            type: integer
+            value: '1'
+      node_inputs:
+        - name: Query
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: true
+        - name: chatHistoryRound
+          input:
+            type: float
+            value: 3
+      node_outputs:
+        outputList:
+          type: list
+          items:
+            type: object
+            properties:
+              output:
+                type: string
+                value: null
+            value: null
+          value: null
+  - id: '153326'
+    type: knowledge
+    title: 知识库2
+    icon: ''
+    description: ''
+    position:
+      x: 960.8875828640837
+      'y': -860.441228071544
+    parameters:
+      datasetParam:
+        - name: datasetList
+          input:
+            type: list
+            items:
+              type: string
+              value: null
+            value:
+              - SAMPLE_KB_02
+        - name: topK
+          input:
+            type: integer
+            value: '5'
+        - name: useRerank
+          input:
+            type: boolean
+            value: false
+        - name: useRewrite
+          input:
+            type: boolean
+            value: false
+        - name: isPersonalOnly
+          input:
+            type: boolean
+            value: true
+        - name: datasetType
+          input:
+            type: integer
+            value: '0'
+        - name: VolcanoInfoList
+          input:
+            type: list
+            items:
+              type: object
+              value: null
+            value: []
+        - name: strategy
+          input:
+            type: integer
+            value: '1'
+      node_inputs:
+        - name: Query
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: true
+        - name: chatHistoryRound
+          input:
+            type: float
+            value: 3
+      node_outputs:
+        outputList:
+          type: list
+          items:
+            type: object
+            properties:
+              output:
+                type: string
+                value: null
+            value: null
+          value: null
+  - id: '195649'
+    type: llm
+    title: 大模型2
+    icon: ''
+    description: ''
+    version: '3'
+    position:
+      x: 1420.5203444219503
+      'y': -810.7198603612964
+    parameters:
+      fcParamVar:
+        knowledgeFCParam: {}
+      llmParam:
+        - name: generationDiversity
+          input:
+            type: string
+            value: default_val
+        - name: apiMode
+          input:
+            type: integer
+            value: '0'
+        - name: frequencyPenalty
+          input:
+            type: float
+            value: '0'
+        - name: maxTokens
+          input:
+            type: integer
+            value: '131072'
+        - name: spCurrentTime
+          input:
+            type: boolean
+            value: false
+        - name: spAntiLeak
+          input:
+            type: boolean
+            value: false
+        - name: thinkingType
+          input:
+            type: string
+            value: enabled
+        - name: responseFormat
+          input:
+            type: integer
+            value: '0'
+        - name: modelName
+          input:
+            type: string
+            value: 豆包·2.0·pro
+        - name: modelType
+          input:
+            type: integer
+            value: '1772700462'
+        - name: parameters
+          input:
+            type: object
+            properties:
+              max_completion_tokens:
+                type: integer
+                value: '0'
+              reasoning_effort:
+                type: string
+                value: medium
+            value: null
+        - name: prompt
+          input:
+            type: string
+            value: |-
+              {{input}}
+              请根据以上资料回答：{{defen}}
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: false
+        - name: chatHistoryRound
+          input:
+            type: integer
+            value: '3'
+        - name: systemPrompt
+          input:
+            type: string
+            value: 你是一个专业助手。用户问题：{{defen}}
+        - name: stableSystemPrompt
+          input:
+            type: string
+            value: ''
+        - name: canContinue
+          input:
+            type: boolean
+            value: false
+        - name: loopPromptVersion
+          input:
+            type: string
+            value: ''
+        - name: loopPromptName
+          input:
+            type: string
+            value: ''
+        - name: loopPromptId
+          input:
+            type: string
+            value: ''
+      node_inputs:
+        - name: input
+          input:
+            type: string
+            value:
+              path: outputList
+              ref_node: '153326'
+        - name: defen
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+      node_outputs:
+        output:
+          type: string
+          value: null
+        reasoning_content:
+          type: string
+          value: null
+      settingOnError:
+        processType: 1
+        retryTimes: 0
+        switch: false
+        timeoutMs: 600000
+  - id: '111920'
+    type: knowledge
+    title: 知识库3
+    icon: ''
+    description: ''
+    position:
+      x: 960.8875828640837
+      'y': -691.7221703556506
+    parameters:
+      datasetParam:
+        - name: datasetList
+          input:
+            type: list
+            items:
+              type: string
+              value: null
+            value:
+              - SAMPLE_KB_03
+        - name: topK
+          input:
+            type: integer
+            value: '5'
+        - name: useRerank
+          input:
+            type: boolean
+            value: false
+        - name: useRewrite
+          input:
+            type: boolean
+            value: false
+        - name: isPersonalOnly
+          input:
+            type: boolean
+            value: true
+        - name: datasetType
+          input:
+            type: integer
+            value: '0'
+        - name: VolcanoInfoList
+          input:
+            type: list
+            items:
+              type: object
+              value: null
+            value: []
+        - name: strategy
+          input:
+            type: integer
+            value: '1'
+      node_inputs:
+        - name: Query
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: true
+        - name: chatHistoryRound
+          input:
+            type: float
+            value: 3
+      node_outputs:
+        outputList:
+          type: list
+          items:
+            type: object
+            properties:
+              output:
+                type: string
+                value: null
+            value: null
+          value: null
+  - id: '183733'
+    type: knowledge
+    title: 知识库4
+    icon: ''
+    description: ''
+    position:
+      x: 960.8875828640837
+      'y': -523.0031126397573
+    parameters:
+      datasetParam:
+        - name: datasetList
+          input:
+            type: list
+            items:
+              type: string
+              value: null
+            value:
+              - SAMPLE_KB_04
+        - name: topK
+          input:
+            type: integer
+            value: '5'
+        - name: useRerank
+          input:
+            type: boolean
+            value: false
+        - name: useRewrite
+          input:
+            type: boolean
+            value: false
+        - name: isPersonalOnly
+          input:
+            type: boolean
+            value: true
+        - name: datasetType
+          input:
+            type: integer
+            value: '0'
+        - name: VolcanoInfoList
+          input:
+            type: list
+            items:
+              type: object
+              value: null
+            value: []
+        - name: strategy
+          input:
+            type: integer
+            value: '1'
+      node_inputs:
+        - name: Query
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: true
+        - name: chatHistoryRound
+          input:
+            type: float
+            value: 3
+      node_outputs:
+        outputList:
+          type: list
+          items:
+            type: object
+            properties:
+              output:
+                type: string
+                value: null
+            value: null
+          value: null
+  - id: '106190'
+    type: knowledge
+    title: 知识库5
+    icon: ''
+    description: ''
+    position:
+      x: 960.8875828640837
+      'y': -354.284054923864
+    parameters:
+      datasetParam:
+        - name: datasetList
+          input:
+            type: list
+            items:
+              type: string
+              value: null
+            value:
+              - SAMPLE_KB_05
+        - name: topK
+          input:
+            type: integer
+            value: '5'
+        - name: useRerank
+          input:
+            type: boolean
+            value: false
+        - name: useRewrite
+          input:
+            type: boolean
+            value: false
+        - name: isPersonalOnly
+          input:
+            type: boolean
+            value: true
+        - name: datasetType
+          input:
+            type: integer
+            value: '0'
+        - name: VolcanoInfoList
+          input:
+            type: list
+            items:
+              type: object
+              value: null
+            value: []
+        - name: strategy
+          input:
+            type: integer
+            value: '1'
+      node_inputs:
+        - name: Query
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: true
+        - name: chatHistoryRound
+          input:
+            type: float
+            value: 3
+      node_outputs:
+        outputList:
+          type: list
+          items:
+            type: object
+            properties:
+              output:
+                type: string
+                value: null
+            value: null
+          value: null
+  - id: '135904'
+    type: knowledge
+    title: 知识库6
+    icon: ''
+    description: ''
+    position:
+      x: 960.8875828640837
+      'y': -185.56499720797066
+    parameters:
+      datasetParam:
+        - name: datasetList
+          input:
+            type: list
+            items:
+              type: string
+              value: null
+            value:
+              - SAMPLE_KB_06
+        - name: topK
+          input:
+            type: integer
+            value: '5'
+        - name: useRerank
+          input:
+            type: boolean
+            value: false
+        - name: useRewrite
+          input:
+            type: boolean
+            value: false
+        - name: isPersonalOnly
+          input:
+            type: boolean
+            value: true
+        - name: datasetType
+          input:
+            type: integer
+            value: '0'
+        - name: VolcanoInfoList
+          input:
+            type: list
+            items:
+              type: object
+              value: null
+            value: []
+        - name: strategy
+          input:
+            type: integer
+            value: '1'
+      node_inputs:
+        - name: Query
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: true
+        - name: chatHistoryRound
+          input:
+            type: float
+            value: 3
+      node_outputs:
+        outputList:
+          type: list
+          items:
+            type: object
+            properties:
+              output:
+                type: string
+                value: null
+            value: null
+          value: null
+  - id: '160517'
+    type: knowledge
+    title: 知识库7
+    icon: ''
+    description: ''
+    position:
+      x: 960.8875828640837
+      'y': -16.84593949207732
+    parameters:
+      datasetParam:
+        - name: datasetList
+          input:
+            type: list
+            items:
+              type: string
+              value: null
+            value:
+              - SAMPLE_KB_07
+        - name: topK
+          input:
+            type: integer
+            value: '5'
+        - name: useRerank
+          input:
+            type: boolean
+            value: false
+        - name: useRewrite
+          input:
+            type: boolean
+            value: false
+        - name: isPersonalOnly
+          input:
+            type: boolean
+            value: true
+        - name: datasetType
+          input:
+            type: integer
+            value: '0'
+        - name: VolcanoInfoList
+          input:
+            type: list
+            items:
+              type: object
+              value: null
+            value: []
+        - name: strategy
+          input:
+            type: integer
+            value: '1'
+      node_inputs:
+        - name: Query
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: true
+        - name: chatHistoryRound
+          input:
+            type: float
+            value: 3
+      node_outputs:
+        outputList:
+          type: list
+          items:
+            type: object
+            properties:
+              output:
+                type: string
+                value: null
+            value: null
+          value: null
+  - id: '181371'
+    type: knowledge
+    title: 知识库8
+    icon: ''
+    description: ''
+    position:
+      x: 960.8875828640837
+      'y': 160.29111229794336
+    parameters:
+      datasetParam:
+        - name: datasetList
+          input:
+            type: list
+            items:
+              type: string
+              value: null
+            value:
+              - SAMPLE_KB_08
+        - name: topK
+          input:
+            type: integer
+            value: '5'
+        - name: useRerank
+          input:
+            type: boolean
+            value: false
+        - name: useRewrite
+          input:
+            type: boolean
+            value: false
+        - name: isPersonalOnly
+          input:
+            type: boolean
+            value: true
+        - name: datasetType
+          input:
+            type: integer
+            value: '0'
+        - name: VolcanoInfoList
+          input:
+            type: list
+            items:
+              type: object
+              value: null
+            value: []
+        - name: strategy
+          input:
+            type: integer
+            value: '1'
+      node_inputs:
+        - name: Query
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: true
+        - name: chatHistoryRound
+          input:
+            type: float
+            value: 3
+      node_outputs:
+        outputList:
+          type: list
+          items:
+            type: object
+            properties:
+              output:
+                type: string
+                value: null
+            value: null
+          value: null
+  - id: '128080'
+    type: knowledge
+    title: 知识库9
+    icon: ''
+    description: ''
+    position:
+      x: 960.8875828640837
+      'y': 329.3658598802917
+    parameters:
+      datasetParam:
+        - name: datasetList
+          input:
+            type: list
+            items:
+              type: string
+              value: null
+            value:
+              - SAMPLE_KB_09
+        - name: topK
+          input:
+            type: integer
+            value: '5'
+        - name: useRerank
+          input:
+            type: boolean
+            value: false
+        - name: useRewrite
+          input:
+            type: boolean
+            value: false
+        - name: isPersonalOnly
+          input:
+            type: boolean
+            value: true
+        - name: datasetType
+          input:
+            type: integer
+            value: '0'
+        - name: VolcanoInfoList
+          input:
+            type: list
+            items:
+              type: object
+              value: null
+            value: []
+        - name: strategy
+          input:
+            type: integer
+            value: '1'
+      node_inputs:
+        - name: Query
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: true
+        - name: chatHistoryRound
+          input:
+            type: float
+            value: 3
+      node_outputs:
+        outputList:
+          type: list
+          items:
+            type: object
+            properties:
+              output:
+                type: string
+                value: null
+            value: null
+          value: null
+  - id: '168657'
+    type: knowledge
+    title: 知识库10
+    icon: ''
+    description: ''
+    position:
+      x: 960.8875828640837
+      'y': 498.44060746263995
+    parameters:
+      datasetParam:
+        - name: datasetList
+          input:
+            type: list
+            items:
+              type: string
+              value: null
+            value:
+              - SAMPLE_KB_10
+        - name: topK
+          input:
+            type: integer
+            value: '5'
+        - name: useRerank
+          input:
+            type: boolean
+            value: false
+        - name: useRewrite
+          input:
+            type: boolean
+            value: false
+        - name: isPersonalOnly
+          input:
+            type: boolean
+            value: true
+        - name: datasetType
+          input:
+            type: integer
+            value: '0'
+        - name: VolcanoInfoList
+          input:
+            type: list
+            items:
+              type: object
+              value: null
+            value: []
+        - name: strategy
+          input:
+            type: integer
+            value: '1'
+      node_inputs:
+        - name: Query
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: true
+        - name: chatHistoryRound
+          input:
+            type: float
+            value: 3
+      node_outputs:
+        outputList:
+          type: list
+          items:
+            type: object
+            properties:
+              output:
+                type: string
+                value: null
+            value: null
+          value: null
+  - id: '190898'
+    type: llm
+    title: 大模型3
+    icon: ''
+    description: ''
+    version: '3'
+    position:
+      x: 1420.5203444219503
+      'y': -637.295595878302
+    parameters:
+      fcParamVar:
+        knowledgeFCParam: {}
+      llmParam:
+        - name: generationDiversity
+          input:
+            type: string
+            value: default_val
+        - name: apiMode
+          input:
+            type: integer
+            value: '0'
+        - name: frequencyPenalty
+          input:
+            type: float
+            value: '0'
+        - name: maxTokens
+          input:
+            type: integer
+            value: '131072'
+        - name: spCurrentTime
+          input:
+            type: boolean
+            value: false
+        - name: spAntiLeak
+          input:
+            type: boolean
+            value: false
+        - name: thinkingType
+          input:
+            type: string
+            value: enabled
+        - name: responseFormat
+          input:
+            type: integer
+            value: '0'
+        - name: modelName
+          input:
+            type: string
+            value: 豆包·2.0·pro
+        - name: modelType
+          input:
+            type: integer
+            value: '1772700462'
+        - name: parameters
+          input:
+            type: object
+            properties:
+              max_completion_tokens:
+                type: integer
+                value: '0'
+              reasoning_effort:
+                type: string
+                value: medium
+            value: null
+        - name: prompt
+          input:
+            type: string
+            value: |-
+              {{input}}
+              请根据以上资料回答：{{defen}}
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: false
+        - name: chatHistoryRound
+          input:
+            type: integer
+            value: '3'
+        - name: systemPrompt
+          input:
+            type: string
+            value: 你是一个专业助手。用户问题：{{defen}}
+        - name: stableSystemPrompt
+          input:
+            type: string
+            value: ''
+        - name: canContinue
+          input:
+            type: boolean
+            value: false
+        - name: loopPromptVersion
+          input:
+            type: string
+            value: ''
+        - name: loopPromptName
+          input:
+            type: string
+            value: ''
+        - name: loopPromptId
+          input:
+            type: string
+            value: ''
+      node_inputs:
+        - name: input
+          input:
+            type: string
+            value:
+              path: outputList
+              ref_node: '111920'
+        - name: defen
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+      node_outputs:
+        output:
+          type: string
+          value: null
+        reasoning_content:
+          type: string
+          value: null
+      settingOnError:
+        processType: 1
+        retryTimes: 0
+        switch: false
+        timeoutMs: 600000
+  - id: '132903'
+    type: llm
+    title: 大模型4
+    icon: ''
+    description: ''
+    version: '3'
+    position:
+      x: 1420.5203444219503
+      'y': -463.8713313953077
+    parameters:
+      fcParamVar:
+        knowledgeFCParam: {}
+      llmParam:
+        - name: generationDiversity
+          input:
+            type: string
+            value: default_val
+        - name: apiMode
+          input:
+            type: integer
+            value: '0'
+        - name: frequencyPenalty
+          input:
+            type: float
+            value: '0'
+        - name: maxTokens
+          input:
+            type: integer
+            value: '131072'
+        - name: spCurrentTime
+          input:
+            type: boolean
+            value: false
+        - name: spAntiLeak
+          input:
+            type: boolean
+            value: false
+        - name: thinkingType
+          input:
+            type: string
+            value: enabled
+        - name: responseFormat
+          input:
+            type: integer
+            value: '0'
+        - name: modelName
+          input:
+            type: string
+            value: 豆包·2.0·pro
+        - name: modelType
+          input:
+            type: integer
+            value: '1772700462'
+        - name: parameters
+          input:
+            type: object
+            properties:
+              max_completion_tokens:
+                type: integer
+                value: '0'
+              reasoning_effort:
+                type: string
+                value: medium
+            value: null
+        - name: prompt
+          input:
+            type: string
+            value: |-
+              {{input}}
+              请根据以上资料回答：{{defen}}
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: false
+        - name: chatHistoryRound
+          input:
+            type: integer
+            value: '3'
+        - name: systemPrompt
+          input:
+            type: string
+            value: 你是一个专业助手。用户问题：{{defen}}
+        - name: stableSystemPrompt
+          input:
+            type: string
+            value: ''
+        - name: canContinue
+          input:
+            type: boolean
+            value: false
+        - name: loopPromptVersion
+          input:
+            type: string
+            value: ''
+        - name: loopPromptName
+          input:
+            type: string
+            value: ''
+        - name: loopPromptId
+          input:
+            type: string
+            value: ''
+      node_inputs:
+        - name: input
+          input:
+            type: string
+            value:
+              path: outputList
+              ref_node: '183733'
+        - name: defen
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+      node_outputs:
+        output:
+          type: string
+          value: null
+        reasoning_content:
+          type: string
+          value: null
+      settingOnError:
+        processType: 1
+        retryTimes: 0
+        switch: false
+        timeoutMs: 600000
+  - id: '197205'
+    type: llm
+    title: 大模型5
+    icon: ''
+    description: ''
+    version: '3'
+    position:
+      x: 1420.5203444219503
+      'y': -281.4982900255144
+    parameters:
+      fcParamVar:
+        knowledgeFCParam: {}
+      llmParam:
+        - name: generationDiversity
+          input:
+            type: string
+            value: default_val
+        - name: apiMode
+          input:
+            type: integer
+            value: '0'
+        - name: frequencyPenalty
+          input:
+            type: float
+            value: '0'
+        - name: maxTokens
+          input:
+            type: integer
+            value: '131072'
+        - name: spCurrentTime
+          input:
+            type: boolean
+            value: false
+        - name: spAntiLeak
+          input:
+            type: boolean
+            value: false
+        - name: thinkingType
+          input:
+            type: string
+            value: enabled
+        - name: responseFormat
+          input:
+            type: integer
+            value: '0'
+        - name: modelName
+          input:
+            type: string
+            value: 豆包·2.0·pro
+        - name: modelType
+          input:
+            type: integer
+            value: '1772700462'
+        - name: parameters
+          input:
+            type: object
+            properties:
+              max_completion_tokens:
+                type: integer
+                value: '0'
+              reasoning_effort:
+                type: string
+                value: medium
+            value: null
+        - name: prompt
+          input:
+            type: string
+            value: |-
+              {{input}}
+              请根据以上资料回答：{{defen}}
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: false
+        - name: chatHistoryRound
+          input:
+            type: integer
+            value: '3'
+        - name: systemPrompt
+          input:
+            type: string
+            value: 你是一个专业助手。用户问题：{{defen}}
+        - name: stableSystemPrompt
+          input:
+            type: string
+            value: ''
+        - name: canContinue
+          input:
+            type: boolean
+            value: false
+        - name: loopPromptVersion
+          input:
+            type: string
+            value: ''
+        - name: loopPromptName
+          input:
+            type: string
+            value: ''
+        - name: loopPromptId
+          input:
+            type: string
+            value: ''
+      node_inputs:
+        - name: input
+          input:
+            type: string
+            value:
+              path: outputList
+              ref_node: '106190'
+        - name: defen
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+      node_outputs:
+        output:
+          type: string
+          value: null
+        reasoning_content:
+          type: string
+          value: null
+      settingOnError:
+        processType: 1
+        retryTimes: 0
+        switch: false
+        timeoutMs: 600000
+  - id: '129382'
+    type: llm
+    title: 大模型6
+    icon: ''
+    description: ''
+    version: '3'
+    position:
+      x: 1420.5203444219503
+      'y': -115.09829002551439
+    parameters:
+      fcParamVar:
+        knowledgeFCParam: {}
+      llmParam:
+        - name: generationDiversity
+          input:
+            type: string
+            value: default_val
+        - name: apiMode
+          input:
+            type: integer
+            value: '0'
+        - name: frequencyPenalty
+          input:
+            type: float
+            value: '0'
+        - name: maxTokens
+          input:
+            type: integer
+            value: '131072'
+        - name: spCurrentTime
+          input:
+            type: boolean
+            value: false
+        - name: spAntiLeak
+          input:
+            type: boolean
+            value: false
+        - name: thinkingType
+          input:
+            type: string
+            value: enabled
+        - name: responseFormat
+          input:
+            type: integer
+            value: '0'
+        - name: modelName
+          input:
+            type: string
+            value: 豆包·2.0·pro
+        - name: modelType
+          input:
+            type: integer
+            value: '1772700462'
+        - name: parameters
+          input:
+            type: object
+            properties:
+              max_completion_tokens:
+                type: integer
+                value: '0'
+              reasoning_effort:
+                type: string
+                value: medium
+            value: null
+        - name: prompt
+          input:
+            type: string
+            value: |-
+              {{input}}
+              请根据以上资料回答：{{defen}}
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: false
+        - name: chatHistoryRound
+          input:
+            type: integer
+            value: '3'
+        - name: systemPrompt
+          input:
+            type: string
+            value: 你是一个专业助手。用户问题：{{defen}}
+        - name: stableSystemPrompt
+          input:
+            type: string
+            value: ''
+        - name: canContinue
+          input:
+            type: boolean
+            value: false
+        - name: loopPromptVersion
+          input:
+            type: string
+            value: ''
+        - name: loopPromptName
+          input:
+            type: string
+            value: ''
+        - name: loopPromptId
+          input:
+            type: string
+            value: ''
+      node_inputs:
+        - name: input
+          input:
+            type: string
+            value:
+              path: outputList
+              ref_node: '135904'
+        - name: defen
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+      node_outputs:
+        output:
+          type: string
+          value: null
+        reasoning_content:
+          type: string
+          value: null
+      settingOnError:
+        processType: 1
+        retryTimes: 0
+        switch: false
+        timeoutMs: 600000
+  - id: '138424'
+    type: llm
+    title: 大模型7
+    icon: ''
+    description: ''
+    version: '3'
+    position:
+      x: 1420.5203444219503
+      'y': 51.30170997448562
+    parameters:
+      fcParamVar:
+        knowledgeFCParam: {}
+      llmParam:
+        - name: generationDiversity
+          input:
+            type: string
+            value: default_val
+        - name: apiMode
+          input:
+            type: integer
+            value: '0'
+        - name: frequencyPenalty
+          input:
+            type: float
+            value: '0'
+        - name: maxTokens
+          input:
+            type: integer
+            value: '131072'
+        - name: spCurrentTime
+          input:
+            type: boolean
+            value: false
+        - name: spAntiLeak
+          input:
+            type: boolean
+            value: false
+        - name: thinkingType
+          input:
+            type: string
+            value: enabled
+        - name: responseFormat
+          input:
+            type: integer
+            value: '0'
+        - name: modelName
+          input:
+            type: string
+            value: 豆包·2.0·pro
+        - name: modelType
+          input:
+            type: integer
+            value: '1772700462'
+        - name: parameters
+          input:
+            type: object
+            properties:
+              max_completion_tokens:
+                type: integer
+                value: '0'
+              reasoning_effort:
+                type: string
+                value: medium
+            value: null
+        - name: prompt
+          input:
+            type: string
+            value: |-
+              {{input}}
+              请根据以上资料回答：{{defen}}
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: false
+        - name: chatHistoryRound
+          input:
+            type: integer
+            value: '3'
+        - name: systemPrompt
+          input:
+            type: string
+            value: 你是一个专业助手。用户问题：{{defen}}
+        - name: stableSystemPrompt
+          input:
+            type: string
+            value: ''
+        - name: canContinue
+          input:
+            type: boolean
+            value: false
+        - name: loopPromptVersion
+          input:
+            type: string
+            value: ''
+        - name: loopPromptName
+          input:
+            type: string
+            value: ''
+        - name: loopPromptId
+          input:
+            type: string
+            value: ''
+      node_inputs:
+        - name: input
+          input:
+            type: string
+            value:
+              path: outputList
+              ref_node: '160517'
+        - name: defen
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+      node_outputs:
+        output:
+          type: string
+          value: null
+        reasoning_content:
+          type: string
+          value: null
+      settingOnError:
+        processType: 1
+        retryTimes: 0
+        switch: false
+        timeoutMs: 600000
+  - id: '105555'
+    type: llm
+    title: 大模型8
+    icon: ''
+    description: ''
+    version: '3'
+    position:
+      x: 1420.5203444219503
+      'y': 209.86646363024872
+    parameters:
+      fcParamVar:
+        knowledgeFCParam: {}
+      llmParam:
+        - name: generationDiversity
+          input:
+            type: string
+            value: default_val
+        - name: apiMode
+          input:
+            type: integer
+            value: '0'
+        - name: frequencyPenalty
+          input:
+            type: float
+            value: '0'
+        - name: maxTokens
+          input:
+            type: integer
+            value: '131072'
+        - name: spCurrentTime
+          input:
+            type: boolean
+            value: false
+        - name: spAntiLeak
+          input:
+            type: boolean
+            value: false
+        - name: thinkingType
+          input:
+            type: string
+            value: enabled
+        - name: responseFormat
+          input:
+            type: integer
+            value: '0'
+        - name: modelName
+          input:
+            type: string
+            value: 豆包·2.0·pro
+        - name: modelType
+          input:
+            type: integer
+            value: '1772700462'
+        - name: parameters
+          input:
+            type: object
+            properties:
+              max_completion_tokens:
+                type: integer
+                value: '0'
+              reasoning_effort:
+                type: string
+                value: medium
+            value: null
+        - name: prompt
+          input:
+            type: string
+            value: |-
+              {{input}}
+              请根据以上资料回答：{{defen}}
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: false
+        - name: chatHistoryRound
+          input:
+            type: integer
+            value: '3'
+        - name: systemPrompt
+          input:
+            type: string
+            value: 你是一个专业助手。用户问题：{{defen}}
+        - name: stableSystemPrompt
+          input:
+            type: string
+            value: ''
+        - name: canContinue
+          input:
+            type: boolean
+            value: false
+        - name: loopPromptVersion
+          input:
+            type: string
+            value: ''
+        - name: loopPromptName
+          input:
+            type: string
+            value: ''
+        - name: loopPromptId
+          input:
+            type: string
+            value: ''
+      node_inputs:
+        - name: input
+          input:
+            type: string
+            value:
+              path: outputList
+              ref_node: '181371'
+        - name: defen
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+      node_outputs:
+        output:
+          type: string
+          value: null
+        reasoning_content:
+          type: string
+          value: null
+      settingOnError:
+        processType: 1
+        retryTimes: 0
+        switch: false
+        timeoutMs: 600000
+  - id: '198592'
+    type: llm
+    title: 大模型9
+    icon: ''
+    description: ''
+    version: '3'
+    position:
+      x: 1420.5203444219503
+      'y': 376.2664636302487
+    parameters:
+      fcParamVar:
+        knowledgeFCParam: {}
+      llmParam:
+        - name: generationDiversity
+          input:
+            type: string
+            value: default_val
+        - name: apiMode
+          input:
+            type: integer
+            value: '0'
+        - name: frequencyPenalty
+          input:
+            type: float
+            value: '0'
+        - name: maxTokens
+          input:
+            type: integer
+            value: '131072'
+        - name: spCurrentTime
+          input:
+            type: boolean
+            value: false
+        - name: spAntiLeak
+          input:
+            type: boolean
+            value: false
+        - name: thinkingType
+          input:
+            type: string
+            value: enabled
+        - name: responseFormat
+          input:
+            type: integer
+            value: '0'
+        - name: modelName
+          input:
+            type: string
+            value: 豆包·2.0·pro
+        - name: modelType
+          input:
+            type: integer
+            value: '1772700462'
+        - name: parameters
+          input:
+            type: object
+            properties:
+              max_completion_tokens:
+                type: integer
+                value: '0'
+              reasoning_effort:
+                type: string
+                value: medium
+            value: null
+        - name: prompt
+          input:
+            type: string
+            value: |-
+              {{input}}
+              请根据以上资料回答：{{defen}}
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: false
+        - name: chatHistoryRound
+          input:
+            type: integer
+            value: '3'
+        - name: systemPrompt
+          input:
+            type: string
+            value: 你是一个专业助手。用户问题：{{defen}}
+        - name: stableSystemPrompt
+          input:
+            type: string
+            value: ''
+        - name: canContinue
+          input:
+            type: boolean
+            value: false
+        - name: loopPromptVersion
+          input:
+            type: string
+            value: ''
+        - name: loopPromptName
+          input:
+            type: string
+            value: ''
+        - name: loopPromptId
+          input:
+            type: string
+            value: ''
+      node_inputs:
+        - name: input
+          input:
+            type: string
+            value:
+              path: outputList
+              ref_node: '128080'
+        - name: defen
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+      node_outputs:
+        output:
+          type: string
+          value: null
+        reasoning_content:
+          type: string
+          value: null
+      settingOnError:
+        processType: 1
+        retryTimes: 0
+        switch: false
+        timeoutMs: 600000
+  - id: '135460'
+    type: llm
+    title: 大模型10
+    icon: ''
+    description: ''
+    version: '3'
+    position:
+      x: 1420.5203444219503
+      'y': 542.6664636302487
+    parameters:
+      fcParamVar:
+        knowledgeFCParam: {}
+      llmParam:
+        - name: generationDiversity
+          input:
+            type: string
+            value: default_val
+        - name: apiMode
+          input:
+            type: integer
+            value: '0'
+        - name: frequencyPenalty
+          input:
+            type: float
+            value: '0'
+        - name: maxTokens
+          input:
+            type: integer
+            value: '131072'
+        - name: spCurrentTime
+          input:
+            type: boolean
+            value: false
+        - name: spAntiLeak
+          input:
+            type: boolean
+            value: false
+        - name: thinkingType
+          input:
+            type: string
+            value: enabled
+        - name: responseFormat
+          input:
+            type: integer
+            value: '0'
+        - name: modelName
+          input:
+            type: string
+            value: 豆包·2.0·pro
+        - name: modelType
+          input:
+            type: integer
+            value: '1772700462'
+        - name: parameters
+          input:
+            type: object
+            properties:
+              max_completion_tokens:
+                type: integer
+                value: '0'
+              reasoning_effort:
+                type: string
+                value: medium
+            value: null
+        - name: prompt
+          input:
+            type: string
+            value: |-
+              {{input}}
+              请根据以上资料回答：{{defen}}
+        - name: enableChatHistory
+          input:
+            type: boolean
+            value: false
+        - name: chatHistoryRound
+          input:
+            type: integer
+            value: '3'
+        - name: systemPrompt
+          input:
+            type: string
+            value: 你是一个专业助手。用户问题：{{defen}}
+        - name: stableSystemPrompt
+          input:
+            type: string
+            value: ''
+        - name: canContinue
+          input:
+            type: boolean
+            value: false
+        - name: loopPromptVersion
+          input:
+            type: string
+            value: ''
+        - name: loopPromptName
+          input:
+            type: string
+            value: ''
+        - name: loopPromptId
+          input:
+            type: string
+            value: ''
+      node_inputs:
+        - name: input
+          input:
+            type: string
+            value:
+              path: outputList
+              ref_node: '168657'
+        - name: defen
+          input:
+            value:
+              path: USER_INPUT
+              ref_node: '100001'
+      node_outputs:
+        output:
+          type: string
+          value: null
+        reasoning_content:
+          type: string
+          value: null
+      settingOnError:
+        processType: 1
+        retryTimes: 0
+        switch: false
+        timeoutMs: 600000
+edges:
+  - source_node: '100001'
+    target_node: '149980'
+  - source_node: '141099'
+    target_node: '900001'
+  - source_node: '195649'
+    target_node: '900001'
+  - source_node: '190898'
+    target_node: '900001'
+  - source_node: '132903'
+    target_node: '900001'
+  - source_node: '197205'
+    target_node: '900001'
+  - source_node: '129382'
+    target_node: '900001'
+  - source_node: '138424'
+    target_node: '900001'
+  - source_node: '105555'
+    target_node: '900001'
+  - source_node: '198592'
+    target_node: '900001'
+  - source_node: '135460'
+    target_node: '900001'
+  - source_node: '123641'
+    target_node: '141099'
+  - source_node: '149980'
+    target_node: '105452'
+  - source_node: '105452'
+    target_node: '123641'
+    source_port: branch_0
+  - source_node: '105452'
+    target_node: '153326'
+    source_port: branch_1
+  - source_node: '105452'
+    target_node: '111920'
+    source_port: branch_2
+  - source_node: '105452'
+    target_node: '183733'
+    source_port: branch_3
+  - source_node: '105452'
+    target_node: '106190'
+    source_port: branch_4
+  - source_node: '105452'
+    target_node: '135904'
+    source_port: branch_5
+  - source_node: '105452'
+    target_node: '160517'
+    source_port: branch_6
+  - source_node: '105452'
+    target_node: '181371'
+    source_port: branch_7
+  - source_node: '105452'
+    target_node: '128080'
+    source_port: branch_8
+  - source_node: '105452'
+    target_node: '168657'
+    source_port: branch_9
+  - source_node: '105452'
+    target_node: '168657'
+    source_port: default
+  - source_node: '153326'
+    target_node: '195649'
+  - source_node: '111920'
+    target_node: '190898'
+  - source_node: '183733'
+    target_node: '132903'
+  - source_node: '106190'
+    target_node: '197205'
+  - source_node: '135904'
+    target_node: '129382'
+  - source_node: '160517'
+    target_node: '138424'
+  - source_node: '181371'
+    target_node: '105555'
+  - source_node: '128080'
+    target_node: '198592'
+  - source_node: '168657'
+    target_node: '135460'

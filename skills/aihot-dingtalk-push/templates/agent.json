@@ -1,0 +1,17 @@
+{
+  "name": "AIHOT 精选推送",
+  "model": "qwen3.8-flash",
+  "description": "抓取 AI 信息源、Qwen 精选、推送钉钉群",
+  "tools": {
+    "builtin": [
+      "bash",
+      "read",
+      "glob",
+      "grep"
+    ]
+  },
+  "skills": [
+    "aihot-push"
+  ],
+  "environment": "main"
+}
