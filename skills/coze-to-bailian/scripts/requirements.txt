@@ -1,0 +1,2 @@
+# Optional: required only for non-JSON YAML and DSL ZIP payloads.
+PyYAML>=6.0.2,<7

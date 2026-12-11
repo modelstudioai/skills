@@ -1,0 +1,15 @@
+{
+  "name": "coze-to-bailian",
+  "version": "4.1.0",
+  "private": true,
+  "description": "Coze→百炼工作流转换、依赖修复、校验打包与草稿回读验证",
+  "scripts": {
+    "convert": "node coze2bailian.js",
+    "import": "node import-bailian.js",
+    "test": "node test-skill.js && node test-runtime.js && node test-import.js",
+    "test:repair": "python3 test_workflow_fix.py"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.1"
+  }
+}

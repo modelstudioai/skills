@@ -1,0 +1,48 @@
+name: cross-border-ecommerce-influencer-analytics
+display_name: 跨境电商达人数据分析
+version: 1.0.0
+description: 面向跨境电商达人营销场景，分析达人画像、内容表现与带货数据，辅助筛选优质达人、评估合作价值并优化投放策略
+author: 阿里云百炼
+
+# MCP services required
+mcp_services:
+  - code: market-cmapi00073719
+    name: Proboost TT 跨境数据分析
+    required: true
+    description: TikTok Shop 达人分析、视频分析、商品带货数据、店铺分析
+  - code: market-cmapi00074219
+    name: Proboost AMZ 选品助手
+    required: false
+    description: 亚马逊商品数据（辅助竞品达人策略分析）
+  - code: WebSearch
+    name: 联网搜索
+    required: false
+    description: 补充达人行业动态、平台政策、营销趋势等信息
+
+# References
+references:
+  - path: references/influencer-screening-guide.md
+    description: 达人精准筛选工作流指南
+  - path: references/influencer-diagnosis-guide.md
+    description: 达人账号诊断工作流指南
+  - path: references/competitor-influencer-guide.md
+    description: 竞品达人策略分析工作流指南
+  - path: references/campaign-review-guide.md
+    description: 投放效果复盘工作流指南
+  - path: references/cooperation-plan-guide.md
+    description: 达人合作方案工作流指南
+
+# Capabilities
+capabilities:
+  - influencer_screening          # 达人精准筛选
+  - influencer_account_diagnosis  # 达人账号诊断
+  - competitor_influencer_strategy # 竞品达人策略分析
+  - campaign_performance_review   # 投放效果复盘
+  - cooperation_plan              # 达人合作方案
+  - content_performance_analysis  # 内容表现分析
+
+---
+name: cross-border-ecommerce-influencer-analytics
+description: 面向跨境电商达人营销场景，分析达人画像、内容表现与带货数据，辅助筛选优质达人、评估合作价值并优化投放策略。覆盖达人精准筛选、达人账号诊断、竞品达人策略分析、投放效果复盘和达人合作方案五大场景，通过百炼 MCP 服务获取 TikTok Shop 达人数据、视频数据、带货数据和粉丝画像数据，为跨境电商从业者提供从达人筛选到投放优化的全链路数据分析能力。
+version: 1.0.0
+---

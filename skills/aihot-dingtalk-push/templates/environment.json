@@ -1,0 +1,10 @@
+{
+  "id": "main",
+  "name": "AIHOT 运行环境",
+  "config": {
+    "type": "cloud",
+    "networking": {
+      "type": "unrestricted"
+    }
+  }
+}

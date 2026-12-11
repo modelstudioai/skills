@@ -1,0 +1,4 @@
+# whitespace_gate.py 的可选依赖：留白 gate 像素复核需要 Pillow。
+# 安装：python3 -m pip install -r scripts/requirements.txt
+# 环境不允许安装时，按 SKILL.md 步骤 4 降级为人工目验，并在 audit.md 注明「目验估计」。
+Pillow>=10.0.0,<14.0.0

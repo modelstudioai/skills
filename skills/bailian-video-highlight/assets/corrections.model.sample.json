@@ -1,0 +1,14 @@
+{
+  "corrections": [
+    {
+      "sentence_id": 2,
+      "text": "百炼的 Fun-ASR 模型支持长时间录音转写。",
+      "reason": "ASR 把 Fun-ASR 识别成「放ASR」，同音错词；已在 replacements.json 兜底，这里再按上下文确认一次"
+    },
+    {
+      "sentence_id": 12,
+      "text": "这个是深蓝色的。",
+      "reason": "原句含自我纠正残留「不对，是深蓝色」，按口误处理只留最终结论"
+    }
+  ]
+}

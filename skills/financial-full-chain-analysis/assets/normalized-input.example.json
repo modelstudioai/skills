@@ -1,0 +1,89 @@
+{
+  "period_start": "2026-01-01",
+  "period_end": "2026-01-31",
+  "initial_assets": 500000,
+  "cash": 200000,
+  "currency": "CNY",
+  "trades": [
+    {
+      "date": "2026-01-05",
+      "symbol": "XXXXXX.SH",
+      "name": "示例股票A",
+      "direction": "买入",
+      "price": 50.00,
+      "quantity": 1000,
+      "amount": 50000.00,
+      "fee": 25.00
+    },
+    {
+      "date": "2026-01-10",
+      "symbol": "XXXXXX.SH",
+      "name": "示例股票A",
+      "direction": "买入",
+      "price": 48.00,
+      "quantity": 500,
+      "amount": 24000.00,
+      "fee": 12.00
+    },
+    {
+      "date": "2026-01-15",
+      "symbol": "XXXXXX.SH",
+      "name": "示例股票A",
+      "direction": "卖出",
+      "price": 46.50,
+      "quantity": 500,
+      "amount": 23250.00,
+      "fee": 11.63
+    },
+    {
+      "date": "2026-01-22",
+      "symbol": "YYYYYY.SZ",
+      "name": "示例股票B",
+      "direction": "买入",
+      "price": 30.00,
+      "quantity": 2000,
+      "amount": 60000.00,
+      "fee": 30.00
+    },
+    {
+      "date": "2026-01-28",
+      "symbol": "YYYYYY.SZ",
+      "name": "示例股票B",
+      "direction": "卖出",
+      "price": 32.50,
+      "quantity": 1000,
+      "amount": 32500.00,
+      "fee": 16.25
+    }
+  ],
+  "holdings": [
+    {
+      "symbol": "XXXXXX.SH",
+      "name": "示例股票A",
+      "quantity": 1000,
+      "avg_cost": 49.33
+    },
+    {
+      "symbol": "YYYYYY.SZ",
+      "name": "示例股票B",
+      "quantity": 1000,
+      "avg_cost": 30.00
+    }
+  ],
+  "current_prices": {
+    "XXXXXX.SH": 47.50,
+    "YYYYYY.SZ": 33.00
+  },
+  "plan": {
+    "stop_loss": 0.08,
+    "target": 0.15,
+    "max_position": 0.20
+  },
+  "external_cashflows": [
+    {
+      "date": "2026-01-08",
+      "amount": 100000,
+      "type": "deposit"
+    }
+  ]
+}
