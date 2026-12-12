@@ -1,211 +1,193 @@
-# 图像生成、视频生成与 3D 生成 API 对比
+# 视觉生成能力对比：图像生成、视频生成与 3D 生成
 
-## 概述
+百炼平台目前提供三条相对独立的视觉生成产品线：**图像生成**（2D 静态画面）、**视频生成**（时序画面与人物驱动）、**3D 生成**（可编辑的三维资产）。三者都能"从一句话生成视觉内容"，但在输入约束、调用协议、地域可用性、任务编排方式和产物形态上差异很大：图像生成部分模型可同步返回，视频与 3D 则几乎全部是异步任务；图像生成模型来源最杂（自研 + 第三方 + 垂直创意工具），3D 生成则只有 Tripo 一家但链路最长。
 
-百炼平台的多模态生成能力目前分为三条主线：**图像生成**（文生图、图像编辑、组图、图像翻译与电商创意工具）、**视频生成**（文生视频、图生视频、参考生视频、视频编辑、数字人与口型替换）、**3D 生成**（Tripo 系列的网格/Splat 生成、后处理与绑骨动画）。
-
-三者在产品形态上高度相似——都遵循「模型 ID + input + parameters」的请求骨架，多数走异步任务模式，共用 `GET /api/v1/tasks/{task_id}` 查询结果；但在**输入约束、输出产物、地域覆盖、协议兼容性、计费口径和链路复杂度**上差异明显。开发者在选型时最常见的误区是：把三者当成"同一套 API 换个 model 字段"，结果踩到地域不匹配、协议版本不兼容、参数互斥、任务重复创建等问题。
-
-本文从工程落地视角横向对比三类 API，给出选型建议与避坑清单，帮助开发者在需求评审阶段就确定技术路线。
+本页面向需要在业务中做技术选型的开发者，横向对比三类能力的关键维度，给出场景建议与常见踩坑点，帮助你在"该用哪条产品线、选哪个模型、怎么组织调用链"上快速决策。单条产品线的完整模型清单与参数细节，请分别参见 图像生成（api/image-generation.md）、视频生成 API（api/video-generation-api.md）、3D 生成（api/3d-generation.md）。
 
 ---
 
-## 一、核心维度总览
+## 一、总览对比
 
 | 维度 | 图像生成 | 视频生成 | 3D 生成 |
 | --- | --- | --- | --- |
-| 产物形态 | 静态位图（含透明通道、长图、组图） | 带时间轴的音视频文件 | 三维资产（网格 / Gaussian Splat / 骨骼动画） |
-| 能力边界 | T2I、I2I、多图参考、组图、图像翻译、创意工具 | T2V、I2V（首/尾/首尾帧）、参考生视频、视频编辑/延长、数字人、口型替换、超清 | 文生/图生 3D、Splat 重建、贴图、分割、补全、重拓扑、格式转换、绑骨、动画重定向 |
-| 模型来源 | 千问 Qwen-Image、万相 Wan/WanX、Z-Image、可灵、Vidu | 万相 Wan、HappyWan、HappyHorse、PixVerse、可灵、Vidu、MiniMax | 仅 Tripo 系列（第三方托管） |
-| 调用模式 | **同步 + 异步 + SDK**，部分千问模型支持 OpenAI 兼容协议 | **仅异步**（HTTP 必须带 `X-DashScope-Async: enable`） | **仅异步**（同上） |
-| 接口组织 | 按模型族/能力拆分为多套接口与路径 | 通用合成路径 + 人像/数字人专用路径 | **单一端点**，靠 `model` 区分全部能力 |
-| 地域覆盖 | 北京为主，部分模型支持新加坡；创意工具**仅北京** | 多地域（北京、新加坡、东京、法兰克福、弗吉尼亚等），各模型支持集合不同 | **仅华北2（北京）** |
-| 前置开通 | 自研模型默认可用；可灵/Vidu 需在模型市场开通 | 第三方（PixVerse/Kling/Vidu/MiniMax）需控制台「立即开通」 | 必须先在控制台搜索 Tripo 并开通 |
-| 链路复杂度 | 单次调用即可交付（FaceChain 需先训练） | 单次调用为主，数字人需前置图像检测 | **多任务串联**，后处理依赖前序 `task_id` |
-| 典型耗时量级 | 秒级（长图类任务约 2–5 分钟） | 数十秒至数分钟 | 分钟级，完整资产链路需多轮任务叠加 |
-| 计费口径 | 以**张**为主（部分工具明码标价） | 以**时长 × 分辨率/画质档位**为主 | 以**任务次数 × 模型档位/质量参数**为主 |
+| 核心产物 | 静态图片（含组图、长图、透明底图） | 视频文件（含数字人、超清视频） | 3D 网格模型 / Gaussian Splat |
+| 模型来源 | 通义千问 Qwen-Image、通义万相 Wan、Z-Image、可灵 Kling、Vidu、创意工具 | 万相 Wan、HappyWan、HappyHorse、PixVerse、Kling、Vidu、MiniMax | 仅 Tripo 系列 |
+| 能力广度 | T2I、I2I/编辑、多图参考、组图、长图、垂直创意工具 | T2V、I2V（首帧/尾帧/首尾帧）、参考生视频、编辑/延长、数字人、动作迁移、口型替换、风格重绘、超清 | 生成 → 后处理（贴图/分割/补全/重拓扑/格式转换）→ 动画（绑骨/重定向） |
+| 调用协议 | **同步 / 异步混合**，按模型区分；千问支持 OpenAI 兼容协议或 DashScope 协议 | **全异步**（仅 `wan2.2-s2v-detect` 为同步检测接口） | **全异步**，无同步选项 |
+| 任务编排 | 单次请求为主，组图/多图参考在单任务内完成 | 单任务为主，可通过"视频延长/续写"接续 | **多任务串联**，用 `task_id` 作为下游输入 |
+| 地域可用性 | 按模型差异大；`wanx-v1`、Vidu 仅北京 | 已文档化：北京、新加坡、东京、法兰克福、弗吉尼亚、中国香港；第三方模型仅北京 | **全部接口仅华北2（北京）** |
+| 第三方模型开通 | Kling、Vidu 需在控制台单独开通 | PixVerse / Kling / Vidu / MiniMax 需单独开通并确认授权 | Tripo 需在模型市场开通并确认授权 |
+| 输出格式 | 多为 PNG；Vidu 部分模型支持 PNG/JPEG/WebP 与透明背景；千问 2.1 可自动输出透明通道 | 视频文件（结果以下载 URL 返回） | GLB/GLTF、USDZ、FBX、OBJ、STL、3MF；Splat 为 `.splat` |
+| 典型耗时量级 | 秒级～分钟级（Kling 长图约 2–5 分钟） | 分钟级，需轮询 | 分钟级，完整链路需多次任务累加 |
+| 主要成本变量 | 出图张数、分辨率档位（1K/2K/4K/8K）、模型档位（pro/turbo/flash） | 视频时长、分辨率、模型档位、超清/延长等附加步骤 | 面数（`geometry_quality`/`face_limit`）、贴图质量（最高 8K）、后处理与动画步骤数 |
 
-> 表中耗时为经验量级，实际以模型规格与并发情况为准；计费单价请以控制台模型详情页为准。
-
----
-
-## 二、输入与输出规格对比
-
-| 项目 | 图像生成 | 视频生成 | 3D 生成 |
-| --- | --- | --- | --- |
-| 文本输入 | `prompt`（各模型长度上限不同） | `input.prompt` | `input.prompt`，多语言，**最长 1024 字符** |
-| 图像输入 | 单图/多图参考（如 qwen-image-2.1 系列最多 10 张） | 首帧 / 尾帧 / 首尾帧 / 参考图 | `input.image` 单图，或 `input.images` **固定 4 元素数组**（前、左、后、右） |
-| 其他模态 | 涂抹图（局部重绘）、线稿、涂鸦 | 音频（数字人/对口型）、视频（续写/编辑）；HappyWan 最多 70 个参考输入（50 图 + 10 视频 + 10 音频） | 已有 3D 模型（`model_url` 或 `original_model_task_id`）、4×4 变换矩阵 |
-| 输入互斥约束 | 部分接口区分 T2I / I2I 独立端点 | 按能力选择字段，All-in-One 接口内部区分 | **`prompt` / `image` / `images` 三者互斥**，同传报错 |
-| 素材格式约束 | 常见 JPEG/PNG；FaceChain 要求人脸 >128×128、分辨率 256×256~4096×4096、≤5MB | 需公网可访问 URL；`oss://` 前缀须加 `X-DashScope-OssResourceResolve: enable` | JPEG/PNG，边长 [20, 6000] px（建议 >256），≤20MB；模型 URL ≤150MB |
-| 输出格式 | 多数 PNG；图像翻译输出 JPG；Vidu 部分模型支持 PNG/JPEG/WebP 与透明背景 | 视频文件 URL（可灵 v4 固定输出有声视频） | GLB/GLTF/FBX/OBJ/STL/3MF/USDZ；Splat 输出 `.splat` |
-| 输出规格 | qwen-image-3.0：512×512~2048×2048 总像素；wan2.6-t2i：总像素 [1280×1280, 1440×1440]、宽高比 [1:4, 4:1]；wan2.7-image-pro 非组图文生图支持 4K；可灵 v4 支持 2k/4k/8k | 万相 3.0 最长 30 秒 / 30 fps；HappyWan 最长 45 秒 / 默认 24 fps；可灵 v3 3–15 秒、v4 3–30 秒；数字人 480P/720P；PixVerse 超清固定 4K | H3.1 最高 200 万面（`geometry_quality=ultra`）；P1.0 最高 2 万面；贴图最高 8K（`texture_quality=extreme`） |
-| 输出数量 | 1–6 张（早期千问）、1–9 张（可灵 v4 单图）、组图 2–10 或 `auto`；z-image-turbo 固定 1 张 | 通常 1 条视频 | 单任务单资产；动画重定向单次最多 5 个 |
-| 特殊输出 | 透明通道图像（qwen-image-2.1 系列按提示词自动输出）、电商详情页长图 | 有声视频、口型对齐视频 | `pbr_model_url`（含 PBR）/ `base_model_url`（无贴图，需 `texture=false` 且 `pbr=false`） |
+> **计费说明**：三条产品线的总览文档均未给出统一价目表，图像生成文档明确提示"各模型计费方式差异较大，调用前需按模型文档确认"。请以控制台模型详情页与对应 API 参考为准。已知的确定性信息：`wanx-x-painting`（局部重绘）**仅免费体验**；第三方模型需先开通授权才可用。上表"主要成本变量"为影响用量的参数维度，不代表具体计价公式。
 
 ---
 
-## 三、模型矩阵与代表能力
-
-| 类别 | 代表模型 | 差异化能力 | 备注 |
-| --- | --- | --- | --- |
-| 图像 | `qwen-image-3.0-pro` / `qwen-image-3.0` | T2I + I2I 合并为同一接口，不指定 `size` 时自动推荐分辨率 | 新项目首选的统一接口 |
-| 图像 | `qwen-image-2.0-pro` / `qwen-image-2.0` | 复杂文本渲染、多行/段落级排版 | 海报、带字物料 |
-| 图像 | `qwen-mt-image-2.0` | 55 语种图像翻译、术语干预、商品主体检测 | **同步调用**，北京 + 新加坡 |
-| 图像 | `wan2.7-image-pro` | 文生组图、图生组图、多图参考，pro 支持 4K | 组图/一致性场景 |
-| 图像 | `wan2.6-t2i` | 纯文生图，尺寸自由度高 | 纯 T2I 优先于 `wan2.6-image` |
-| 图像 | `z-image-turbo` | 轻量、出图快、中英文字渲染 | 高并发低成本场景 |
-| 图像 | `kling/kling-v4-long-image-generation` | 电商详情页/网页长图，单次返回一张完整长图 | 约 2–5 分钟 |
-| 视频 | 万相 3.0 / HappyWan | All-in-One，一个模型覆盖多任务 | HappyWan **仅支持业务空间专属域名** |
-| 视频 | 万相 2.7 | 新版协议，多模态输入，支持首帧/首尾帧/视频续写 | 与 2.1–2.6 旧协议**请求体不兼容** |
-| 视频 | `wan2.2-animate-move` / `-mix` | 图生动作、视频换人，`wan-std` / `wan-pro` 两档 | 仅 HTTP，画质与计费不同 |
-| 视频 | `wan2.2-s2v-detect` + `wan2.2-s2v` | 音频驱动数字人，说话/唱歌/表演 | 需前置图像检测 |
-| 视频 | VideoRetalk / `video-style-transform` | 口型替换、8 种预设风格重绘 | **仅北京**，仅 HTTP |
-| 3D | `Tripo/Tripo-H3.1` | 高精度，支持 `geometry_quality`、`quad` | 官方版本 `v3.1-20260211` |
-| 3D | `Tripo/Tripo-P1.0` | 专业版，最高 2 万面，速度更快 | `geometry_quality`、`quad` 传入被**静默忽略** |
-| 3D | `Tripo/Tripo-ImageToSplat` | 单图生成 Gaussian Splat | 实时渲染/真实感重建 |
-| 3D | Texture / Segmentation / Retopology / ConvertFormat / AutoRig / AnimationRetarget | 资产后处理与动画全链路 | 均复用同一端点 |
-
----
-
-## 四、调用与工程约束对比
-
-| 项目 | 图像生成 | 视频生成 | 3D 生成 |
-| --- | --- | --- | --- |
-| 主端点 | 按模型族区分路径（文生图 / 图像编辑 / 多模态生成等） | `POST /api/v1/services/aigc/video-generation/video-synthesis` | `POST /api/v1/services/aigc/video-generation/3d-generation` |
-| 专用端点 | 创意工具、FaceChain 训练走 `/api/v1/fine-tunes` | `image2video/video-synthesis`（首尾帧 2.2、Animate、s2v、VideoRetalk）、`image2video/face-detect` | 无，全部能力共用一个端点 |
-| 任务查询 | `GET /api/v1/tasks/{task_id}`（异步场景） | 同左 | 同左 |
-| 推荐域名 | `{WorkspaceId}.{region}.maas.aliyuncs.com` | 同左，HappyWan 强制专属域名 | `{WorkspaceId}.cn-beijing.maas.aliyuncs.com` |
-| 必需 Header | 异步场景需 `X-DashScope-Async: enable` | `X-DashScope-Async: enable` **必选**；`oss://` 素材需 `X-DashScope-OssResourceResolve: enable` | `X-DashScope-Async: enable` **必选** |
-| SDK 支持 | DashScope SDK，部分千问支持 OpenAI 兼容协议 | DashScope SDK；VideoRetalk、万相视频编辑 2.1、Animate 系列**仅 HTTP** | 以 HTTP 异步为主 |
-| 状态机 | 异步任务同平台状态枚举 | `PENDING` / `RUNNING` / `SUCCEEDED` / `FAILED` / `CANCELED` / `UNKNOWN` | 同左 |
-| 结果时效 | 结果 URL 有时效，需及时转存 | 同左 | `task_id` 有效期 **24 小时**，**请勿重复创建任务** |
-| 常见报错 | 地域/模型未开通类错误 | 缺 Async 头 → `current user api does not support synchronous calls`；`oss://` 未解析 → `No connection adapters were found for 'oss://...'` | 缺 Async 头同上报错；参数互斥/矩阵元素数不为 16 → 400 |
-
-> **易混淆点**：3D 生成的路径前缀是 `video-generation`，但它属于 3D 能力，不要按视频协议组织请求体；反之，视频与 3D 虽同前缀，`model` 与 `parameters` 完全不同。
-
----
-
-## 五、计费与成本结构对比
+## 二、输入与输出约束对比
 
 | 维度 | 图像生成 | 视频生成 | 3D 生成 |
 | --- | --- | --- | --- |
-| 计费单位 | 按张（部分按训练次数） | 按生成时长 / 分辨率 / 画质档位 | 按任务次数，区分生成、后处理、动画 |
-| 明确单价示例 | 涂鸦作画 `wanx-sketch-to-image-lite` 0.06 元/张；人像风格重绘 `wanx-style-repaint-v1` 0.12 元/张；FaceChain 形象训练 2.5 元/次 | Animate 的 `wan-std` / `wan-pro` 两档计费不同 | 生成与后处理各 `model` 独立计费 |
-| 免费/体验 | `wanx-x-painting` 仅免费体验 | 部分第三方模型有开通授权流程 | 需开通后使用 |
-| 成本放大因子 | 出图张数 `n`、组图 `series_amount`、分辨率（4K/8K） | 时长（最长 45 秒）、fps、4K 超清、pro 档位 | `geometry_quality=ultra`（200 万面）、`texture_quality=extreme`（8K）、链路任务数 |
-| 成本优化建议 | 高并发用 turbo/flash 档，定稿再上 pro；批量组图替代多次单图 | 先用短时长 + std 档验证提示词，定稿再拉长/升档 | 先用 P1.0 快速验证形态，定稿再用 H3.1；后处理尽量复用 `original_model_task_id` 避免重复生成 |
-
-> 具体单价随模型版本调整，务必以控制台模型详情页与账单为准；本表仅用于成本结构判断。
-
----
-
-## 六、适用场景建议
-
-### 6.1 优先选图像生成的场景
-
-- **电商主图/详情页**：`wan2.7-image-pro` 组图保证主体一致；长详情页直接用 `kling/kling-v4-long-image-generation`。
-- **带文字的海报、Banner、排版物料**：`qwen-image-2.0-pro` 的复杂文本渲染与段落级排版更稳。
-- **跨境本地化**：`qwen-mt-image-2.0` 支持 55 语种互译、术语干预与商品主体检测，且为同步接口，适合嵌入实时流水线。
-- **模特/写真类**：虚拟模特、鞋靴模特、创意海报、FaceChain 写真（注意均限北京，FaceChain 需先训练形象）。
-- **高 QPS 缩略图/草图**：`z-image-turbo`、`wan2.2-t2i-flash`、涂鸦作画，单价低、延迟小。
-- **需要透明通道素材**：`qwen-image-2.1-pro/turbo` 或 Vidu reference2image 系列。
-
-### 6.2 优先选视频生成的场景
-
-- **营销短视频、商品动态展示**：万相 3.0 或 HappyWan 的 All-in-One 接口，一个模型覆盖 T2V/I2V/参考生视频。
-- **静态图转动态**：优先 wan2.7 新版图生视频（支持首帧、首尾帧、视频续写），早期接口仅支持首帧。
-- **口播/数字人**：`wan2.2-s2v-detect` 做图像校验 → `wan2.2-s2v` 音频驱动；已有视频改口型用 VideoRetalk。
-- **动作迁移/换人**：Animate 系列 `move` / `mix`，按预算选 `wan-std` 或 `wan-pro`。
-- **多素材强控一致性**：HappyWan 支持最多 70 个参考输入（50 图 + 10 视频 + 10 音频），适合品牌资产复用。
-- **画质兜底**：PixVerse 视频超清（固定 4K）用于成片 upscale。
-
-### 6.3 优先选 3D 生成的场景
-
-- **可编辑三维资产**（游戏、AR/VR、3D 打印）：`Tripo-H3.1` / `Tripo-P1.0` 生成网格，再重拓扑减面、转换 USDZ/FBX/STL。
-- **实时渲染与真实感场景重建**：`Tripo-ImageToSplat`，输出 `.splat`，不适合需要网格编辑的场景。
-- **部件级编辑**：网格分割 → 网格补全（`part_names`）→ 贴图（传分割任务 `task_id` + `texture_prompt`）。
-- **角色动画**：RigCheck → AutoRig（`spec` 不为 `mixamo`）→ AnimationRetarget（单次最多 5 个）。
-- **Web 3D 展示**：生成 → 重拓扑 → ConvertFormat 输出 GLTF/USDZ，控制面数以适配移动端。
-
-### 6.4 组合链路建议
-
-| 业务目标 | 推荐链路 |
-| --- | --- |
-| 电商商品全案 | 图像生成（主图/组图）→ 图生视频（动态展示）→ 图生 3D（可交互看货） |
-| 游戏/AR 资产 | 图像生成（概念图，多视角）→ `Tripo.images` 四视角生成 3D → 重拓扑 → 绑骨 → 动画重定向 |
-| 品牌数字人 | 图像生成（形象图）→ s2v-detect → s2v 音频驱动 → VideoRetalk 修正口型 |
-| 跨境物料批量本地化 | 图像生成 → `qwen-mt-image-2.0` 翻译 → 视频生成（可选） |
-
-> 跨类别串联时注意地域：3D 仅北京，若图像/视频模型选在新加坡或海外地域，需自行做跨地域素材中转与 API Key 切换。
+| 文本输入 | 提示词；Kling 长图用 `<<<image_1>>>`、`<<<image_2>>>` 显式引用参考图 | 提示词；部分模型支持多模态参考（图/视频/音频） | `prompt` 最长 **1024 字符**（中英文均按 1 字符计） |
+| 图像输入 | 单图编辑、多图融合；千问 2.1 系列 I2I 最多 **10 张**参考图；Kling 长图电商场景需 1–3 张商品图 | 首帧 / 尾帧 / 首尾帧；参考生视频支持多参考图 | `image` 单图，或 `images` **固定长度 4**，顺序为前、左、后、右 |
+| 输入互斥关系 | 按接口区分 T2I / I2I 能力 | 按模型能力矩阵区分（并非所有模型都支持尾帧） | `prompt` / `image` / `images` **三者互斥** |
+| 非文件型输入 | — | 视频续写以已有视频为输入 | 后处理接受 `original_model_task_id` 或 `model_url`；格式转换**仅**接受 `original_model_task_id` |
+| 尺寸约束 | 千问：总像素 `512*512`~`2048*2048`；万相 2.6/2.5 T2I：总像素 [1280×1280, 1440×1440]、宽高比 [1:4, 4:1]；万相 2.2 及以下：宽高均在 [512, 1440]；Z-Image：总像素 [512×512, 2048×2048] | 按模型档位（分辨率/时长），以各 API 参考为准 | 面数上限：H3.1 `standard` ≤150 万面、`ultra` ≤200 万面；P1.0 最高 2 万面 |
+| 单次产出数量 | 千问 2.0 系列 1–6 张；Z-Image **固定 1 张**；Kling 单图 `n`=1–9、组图 `series_amount`=2–10 或 `auto`；Vidu i2.5 系列 1–10 张，其余多为固定 1 张 | 单任务产出视频 | 单任务产出模型；动画重定向单次最多 **5 个**预设动画 |
+| 素材硬限制 | Kling 长图参考图：JPG/JPEG/PNG、≤30 MB、宽高 ≥300 px、宽高比 2:5–5:2 | 数字人链路需先过 `wan2.2-s2v-detect` 合规检测 | Splat 输入：PNG/JPEG/WebP、≤20 MB、建议 ≥256×256，主体清晰背景干净 |
 
 ---
 
-## 七、面向开发者的选型参考
+## 三、API 端点与调用方式对比
 
-### 7.1 决策路径
+| 维度 | 图像生成 | 视频生成 | 3D 生成 |
+| --- | --- | --- | --- |
+| 端点组织方式 | 按模型/能力拆分多个接口，千问另提供 OpenAI 兼容协议入口 | 按能力分 3 条路径 | **全部能力共用 1 条路径**，靠 `model` 字段区分 |
+| 主要路径 | 见各模型 API 参考（千问、万相、Z-Image、Kling、Vidu、创意工具分册） | `POST /api/v1/services/aigc/video-generation/video-synthesis`（主流生成）<br>`POST /api/v1/services/aigc/image2video/video-synthesis`（首尾帧 2.2、animate-move/mix、s2v、videoretalk）<br>`POST /api/v1/services/aigc/image2video/face-detect`（同步检测） | `POST /api/v1/services/aigc/video-generation/3d-generation` |
+| 域名 | 按模型文档确认 | 业务空间专属域名 `{WorkspaceId}.{region}.maas.aliyuncs.com`；HappyWan **仅**支持专属域名 | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com` |
+| 异步请求头 | 异步模型需要 | `X-DashScope-Async: enable`（必需） | `X-DashScope-Async: enable`（必需） |
+| 缺失异步头后果 | 视模型而定 | 报 `current user api does not support synchronous calls` | 报 `current user api does not support synchronous calls` |
+| SDK 支持 | 千问支持 OpenAI 兼容协议，可直接复用 OpenAI SDK | 部分模型（万相 2.7、Vidu 文生、PixVerse 文生/图生等）支持 DashScope SDK，**多数仅 HTTP** | 文档以 HTTP/curl 为主 |
+| 结果获取 | 同步模型直接返回；异步模型轮询 | 创建任务拿 `output.task_id` → 轮询 | 创建任务拿 `output.task_id` → 轮询 |
+| 任务状态枚举 | 异步模型同 DashScope 任务体系 | `PENDING`/`RUNNING`/`SUCCEEDED`/`FAILED`/`CANCELED`/`UNKNOWN` | 同左，失败返回 `code`/`message`，`request_id` 用于排查 |
 
-```text
-产物是静态图？
-  ├─ 是 → 图像生成
-  │       ├─ 需要文字排版 → qwen-image-2.0-pro
-  │       ├─ 需要多图一致/组图 → wan2.7-image-pro / qwen-image-2.1-pro
-  │       ├─ 需要翻译 → qwen-mt-image-2.0（同步）
-  │       └─ 追求低成本高并发 → z-image-turbo / wan2.2-t2i-flash
-  └─ 否 → 产物有时间轴？
-          ├─ 是 → 视频生成
-          │       ├─ 多任务统一接入 → 万相3.0 / HappyWan（All-in-One）
-          │       ├─ 图生视频/续写 → wan2.7 新版协议
-          │       └─ 数字人/口型 → s2v / VideoRetalk（仅北京）
-          └─ 否（三维资产）→ 3D 生成（仅北京）
-                  ├─ 要网格/可编辑 → Tripo-H3.1（高精度）/ P1.0（快）
-                  └─ 要实时渲染重建 → Tripo-ImageToSplat
+**共性前置条件**：模型、Endpoint URL、API Key **必须属于同一地域**，跨地域调用会鉴权失败或报错；API Key 建议配置到环境变量 `DASHSCOPE_API_KEY`。
+
+```bash
+export DASHSCOPE_API_KEY="YOUR_API_KEY"      # macOS/Linux
+$env:DASHSCOPE_API_KEY="YOUR_API_KEY"        # Windows PowerShell
 ```
 
-### 7.2 接入成本评估
+---
 
-| 评估项 | 图像生成 | 视频生成 | 3D 生成 |
-| --- | --- | --- | --- |
-| 最小可用改造 | 同步接口可直接请求-响应，改造量最小 | 必须实现任务提交 + 轮询 + 结果转存 | 同视频，且需实现多任务编排与依赖管理 |
-| 是否需要状态存储 | 异步场景需要 | 需要（`task_id` 持久化） | **强需要**（后处理依赖前序 `task_id`，24 小时内有效） |
-| 是否需要素材存储 | 参考图/涂抹图需公网 URL | 图/音/视频素材需公网 URL，注意 `oss://` 解析头 | 四视角图、模型 URL（≤150MB）需公网可访问 |
-| 多地域部署难度 | 中（部分工具仅北京） | 高（各模型地域集合不同） | 低但受限（只能北京） |
+## 四、模型选择速查
 
-### 7.3 通用工程实践
+### 图像生成
 
-1. **地域三元组一致性**：模型、Endpoint URL、API Key 必须属于同一地域，这是三类 API 共同的最高频错误来源。
-2. **统一使用业务空间专属域名** `{WorkspaceId}.{region}.maas.aliyuncs.com`。旧域名虽在部分文档标注可用，但 HappyWan 已强制专属域名，新接入不要沿用示例代码中的旧域名。
-3. **异步头不可省**：视频与 3D 的 HTTP 调用缺失 `X-DashScope-Async: enable` 会直接报 `current user api does not support synchronous calls`。
-4. **轮询策略**：指数退避（如 2s → 5s → 10s，上限 30s），设置总超时与最大轮询次数；终态为 `SUCCEEDED` / `FAILED` / `CANCELED`，`UNKNOWN` 应触发告警而非无限重试。
-5. **幂等与去重**：提交前落库 `task_id`，失败重试优先查询已有任务，**不要重复创建任务**（3D 文档明确要求）。
-6. **结果及时转存**：产物 URL 与 `task_id` 均有时效（3D 明确 24 小时），生成成功后立即下载转存至自有 OSS。
-7. **协议版本锁定**：万相 2.7 为新版协议，与 2.1–2.6 旧版**URL 路径相同但请求体不兼容**，切换模型版本必须同步更换请求体结构，建议在代码中按模型版本做适配器分层。
-8. **参数互斥与静默忽略**：3D 的 `prompt`/`image`/`images` 三者互斥；`geometry_quality`、`quad` 仅 H3.1 支持，P1.0 传入被静默忽略——不要依赖报错来发现配置错误，应在客户端做模型能力校验。
-9. **无贴图模型的正确姿势**：需同时设置 `texture=false` 与 `pbr=false`，否则 `pbr=true` 会强制启用贴图。
-10. **可观测性**：保留每次调用的 `request_id`，失败响应中的 `code` / `message` 一并入库，便于工单排查。
-
-### 7.4 常见踩坑速查
-
-| 现象 | 可能原因 | 涉及类别 |
+| 需求 | 推荐 | 理由 |
 | --- | --- | --- |
-| `current user api does not support synchronous calls` | 缺少 `X-DashScope-Async: enable` | 视频、3D（图像异步场景同理） |
-| `No connection adapters were found for 'oss://...'` | 缺少 `X-DashScope-OssResourceResolve: enable` | 视频 |
-| 400 参数错误 | 3D 输入三者互斥；`transform` 矩阵元素数不为 16 | 3D |
-| 模型不存在 / 无权限 | 第三方模型未在控制台开通；地域与 Key 不匹配 | 三类 |
-| 换模型后请求体报错 | 万相 2.7 新协议 vs 2.1–2.6 旧协议 | 视频 |
-| 输出面数/四边面配置不生效 | P1.0 静默忽略 `geometry_quality` / `quad` | 3D |
-| 域名解析或鉴权失败 | HappyWan 使用了通用域名 | 视频 |
-| 后处理找不到模型 | 前序 `task_id` 超过 24 小时；或该接口仅支持 `original_model_task_id` | 3D |
+| 一个接口同时做 T2I + I2I | `qwen-image-3.0-pro` / `qwen-image-3.0` | 同模型双能力，3.0 可不指定 `size` 由模型推荐分辨率 |
+| 多参考图编辑 / 透明底输出 | `qwen-image-2.1-pro` / `qwen-image-2.1-turbo` | 最多 10 张参考图，可自动输出透明通道；turbo 性价比首选 |
+| 4K 文生图 | `wan2.7-image-pro`（非组图） | 明确支持 4K |
+| 纯文生图（万相体系） | `wan2.6-t2i` / `wan2.5-t2i-preview` | 官方明确：纯文生图**不要**用 `wan2.6-image` |
+| 低成本快速出图 | `z-image-turbo`、`wan2.2-t2i-flash` | 轻量、出图快，Z-Image 支持中英文字渲染但固定 1 张 |
+| 电商详情页 / 网页长图 | `kling/kling-v4-long-image-generation` | 一次任务返回一张完整长图，`skill=ecommerce`/`webpage` |
+| 海报 / 信息图 / 文字渲染 | Vidu `image-pro`、`viduq3-fast` 等 | 擅长中英文字渲染，1K/2K/4K |
+| 传统图像加工（扩图、超分、去水印、上色、线稿生图） | 万相通用图像编辑 2.1、`wanx-sketch-to-image-lite` | 垂直能力，无需自己写 prompt 工程 |
+
+### 视频生成
+
+| 需求 | 推荐 |
+| --- | --- |
+| 一个模型覆盖尽可能多的能力 | HappyWan、万相 3.0（All-in-One） |
+| 多模态参考（图 + 视频 + 音频）、指令编辑 / 视频迁移 | 万相 2.7 |
+| 数字人 / 口型 / 动作迁移 | `wan2.2-s2v`（+ detect）、`videoretalk`、`wan2.2-animate-move` / `mix` |
+| 风格化重绘 | `video-style-transform`（8 种预设风格） |
+| 4K 超清、动作模仿 | PixVerse |
+| 官方主体库 / 音色库、关键帧控制 | Kling v3/v4 系列 |
+
+### 3D 生成
+
+| 需求 | 推荐 |
+| --- | --- |
+| 高精度可编辑资产 | `Tripo/Tripo-H3.1`（`geometry_quality=ultra` 最高 200 万面） |
+| 快速预览、轻量资产 | `Tripo/Tripo-P1.0`（最高 2 万面，速度更快） |
+| 实时渲染 / 真实感重建 | `Tripo/Tripo-ImageToSplat` |
+| 游戏 / 引擎导入 | Retopology（减面、可四边面）→ ConvertFormat（GLTF/USDZ/FBX/OBJ/STL/3MF） |
+| 可动角色 | RigCheck → AutoRig → AnimationRetarget |
 
 ---
 
-## 八、延伸阅读
+## 五、适用场景建议
 
-- 图像生成：千问-图像生成与编辑 API 参考、千问-文生图/图像编辑 API 参考（早期模型）、万相-图像生成与编辑 2.7 API 参考、万相-文生图 V2 版 API 参考、Z-Image API 参考、可灵-图像生成 API 参考、Vidu-图像生成 API 参考、创意工具与 FaceChain 人物形象训练 API 详情。
-- 视频生成：视频生成总入口、万相 3.0-视频生成 API 参考、HappyWan-视频生成 API 参考、万相 2.7-图生视频 API 参考、万相-文生视频 API 参考（2.1–2.6 旧版）、万相-数字人、VideoRetalk 视频生成 API 参考。
-- 3D 生成：Tripo-文生/图生 3D 模型、Tripo-图片生成 Gaussian Splat。
+### 优先选图像生成
 
-> 本文中的模型清单、规格与价格随版本迭代变化，落地前请以对应 API 参考文档与控制台模型详情页为准。
+- **电商与营销素材**：商品图美化、模特图、海报 banner、详情页长图。图像生成是唯一提供"长图"这类成品形态的产品线（Kling 长图），且有大量垂直创意工具 API。
+- **需要透明通道 / 可叠加图层**：千问 2.1 系列、Vidu i2.5 系列支持透明背景，适合做后续合成。
+- **强交互、低延迟场景**：图像生成中部分模型支持同步调用，是唯一能做"点击即出图"的产品线；视频与 3D 必须走异步轮询。
+- **批量 A/B 素材**：支持单次多张（千问 2.0 最多 6 张、Kling 最多 9 张、Vidu i2.5 最多 10 张）与组图一致性，适合一次生成多套方案。
+
+### 优先选视频生成
+
+- **短视频 / 广告片 / 社媒内容**：文生视频、图生视频，配合首尾帧控制镜头起止。
+- **已有静态素材要"动起来"**：把图像生成的产物作为首帧输入，是成本最低的图→视频路径。
+- **人物驱动类刚需**：数字人口播、口型替换（多语言配音）、动作迁移、视频换人——这些能力只在视频产品线提供。
+- **画质补救与风格统一**：视频超清（PixVerse 4K）、视频风格重绘。
+- **不适合**：需要逐帧精确控制、长片剪辑、实时流式输出的场景；异步 + 分钟级耗时决定它更适合离线批处理。
+
+### 优先选 3D 生成
+
+- **资产要进入引擎 / 编辑器**：需要网格、UV、贴图、骨骼的场合，图像和视频都无法替代。
+- **多视角一致性刚需**：3D 资产天然可从任意角度渲染，比"生成多张图强行保持一致"更可靠。
+- **3D 打印 / 工业展示**：ConvertFormat 支持 STL/3MF；USDZ 适合 AR 预览。
+- **实时渲染与场景重建**：Gaussian Splat 路线（`ImageToSplat`）。
+- **可动角色批量生产**：绑骨 + 预设动画重定向，单次最多 5 个动画。
+- **不适合**：只要一张好看的图或一段视频——用 3D 绕一圈成本更高、链路更长，且仅北京地域可用。
+
+### 跨产品线组合流水线
+
+| 目标 | 推荐链路 |
+| --- | --- |
+| 商品静态图 → 短视频广告 | 图像生成（商品图/场景图）→ 视频生成（图生视频，首帧）→ 可选超清 |
+| 概念图 → 可交互 3D 展示 | 图像生成（多角度概念图）→ 3D 生成（`images` 四视角）→ 贴图 → 格式转换 |
+| 单张实物照 → AR 预览 | 3D 生成（`image` 单图）→ Texture → ConvertFormat（USDZ） |
+| 角色立绘 → 可动角色 | 图像生成（立绘）→ Tripo 生成 → RigCheck → AutoRig → AnimationRetarget |
+| 数字人多语言口播 | 图像生成（人像）→ `wan2.2-s2v-detect` → `wan2.2-s2v` → `videoretalk` |
+
+> 组合时注意：3D 的 `images` 数组顺序固定为**前、左、后、右**，前视角必填、有效图 2–4 张、缺省视角传 `{}`。用图像生成批量出多视角图时，务必按此顺序组装，否则几何会错乱。
+
+---
+
+## 六、面向开发者的选型参考
+
+### 决策路径
+
+1. **产物形态是什么？** 静态图 → 图像生成；时序画面 → 视频生成；可编辑三维资产 → 3D 生成。这一步基本不可跨线替代。
+2. **能否接受异步？** 需要请求内同步拿结果 → 只能落在图像生成中支持同步的模型（如千问 OpenAI 兼容协议）。视频/3D 必须设计任务表 + 轮询/回调。
+3. **地域是否受限？** 业务在海外或必须非北京地域 → 3D 生成直接排除；视频只能选万相/HappyWan/HappyHorse 等自研模型（第三方仅北京）；图像需逐模型确认（Vidu、`wanx-v1` 仅北京）。
+4. **是否愿意开通第三方模型？** 不想走开通授权流程 → 优先自研（千问、万相、Z-Image、HappyWan、HappyHorse）；3D 无自研替代，必须开通 Tripo。
+5. **精度 vs 成本 vs 延迟？** 图像看 pro/turbo/flash 档位与分辨率；视频看时长与分辨率；3D 看 H3.1 vs P1.0、`geometry_quality`、`texture_quality`。
+6. **是否需要多步链路？** 需要 → 3D 天然支持 `task_id` 串联，务必落库保存每一步 `task_id`；视频用延长/续写；图像用组图/多图参考在单任务内解决。
+
+### 工程实现要点
+
+| 关注点 | 建议 |
+| --- | --- |
+| 统一抽象层 | 三条线的请求体都是 `model` + `input` + `parameters` 结构，可抽象统一的"提交任务 / 查询任务"接口；图像同步模型单独走一条分支 |
+| 任务状态机 | 视频与 3D 共用 `PENDING`/`RUNNING`/`SUCCEEDED`/`FAILED`/`CANCELED`/`UNKNOWN` 枚举，可复用同一套轮询与退避逻辑 |
+| 幂等与重试 | 失败返回 `code`/`message`，务必记录 `request_id`；3D 后处理依赖上游 `task_id`，重试时不要重复创建上游生成任务 |
+| 域名统一 | 新接入统一使用业务空间专属域名 `{WorkspaceId}.{region}.maas.aliyuncs.com`，`{WorkspaceId}` 在控制台业务空间详情页查看 |
+| 结果持久化 | 产物均为 URL 形式返回，应及时转存到自有存储，不要长期依赖临时链接 |
+| 参数校验前置 | 尺寸/张数/面数约束在客户端先校验，避免无效任务消耗额度 |
+
+### 高频踩坑清单
+
+- **地域错配**：模型、Endpoint、API Key 三者地域必须一致，否则鉴权失败。
+- **漏传异步头**：视频与 3D 缺 `X-DashScope-Async: enable` 会直接报 `current user api does not support synchronous calls`。
+- **域名文档不一致**：HappyWan 明确仅支持专属域名；万相/HappyHorse 称旧域名"仍可正常使用"；而 VideoRetalk、数字人概览、视频风格重绘的示例仍用 `dashscope.aliyuncs.com`。**新接入统一走专属域名**最稳妥。
+- **图像模型别名指向不确定快照**：`qwen-image-2.0-pro` 文档标注与 `2026-04-22` 快照能力相同，但列表另有 `2026-06-22` 快照。新项目直接用 3.0 / 2.1 系列，避免依赖别名。
+- **纯文生图误用编辑模型**：万相体系纯文生图请用 `wan2.6-t2i`，不要用 `wan2.6-image`。
+- **万相版本迁移尺寸不兼容**：2.5 及以上支持长条形（如 768×2700），2.2 及以下单边上限约 1400/1440，迁移必须重新校验尺寸。
+- **3D 贴图参数组合**：`pbr=true` 会强制 `texture=true` 并返回 `pbr_model_url`；要无贴图模型必须**同时**置 `texture=false` 且 `pbr=false`，结果才是 `base_model_url`。
+- **3D `quad=true` 强制 FBX**：仅 H3.1 生效，未设 `face_limit` 时默认 10,000 面，可能与你期望的 GLB 输出冲突。
+- **3D 输入来源限制**：`MeshCompletion` 仅接受分割任务的 `task_id`/`seg_task_id`；`ConvertFormat` 仅接受 `original_model_task_id`，不能用 `model_url`。
+- **固定张数模型**：`z-image-turbo` 固定输出 1 张，Vidu 多数模型固定 1 张 PNG，别按"批量出图"设计接口。
+- **仅免费体验的能力不要上生产**：`wanx-x-painting` 标注仅免费体验。
+
+---
+
+## 七、一句话总结
+
+- **图像生成**：模型最多、协议最灵活（含同步）、地域覆盖最广，是所有视觉链路的**起点与素材层**。
+- **视频生成**：能力矩阵最宽（生成 + 编辑 + 人物驱动），全异步、地域与开通限制最多，适合**离线批量内容生产**。
+- **3D 生成**：模型单一但链路最完整（生成→后处理→动画），仅北京、全异步、`task_id` 串联，适合**资产生产而非内容生产**。
+
+## 相关文档
+
+- 图像生成（api/image-generation.md）
+- 视频生成 API（api/video-generation-api.md）
+- 3D 生成（api/3d-generation.md）
 
 ## 被对比主题页
 

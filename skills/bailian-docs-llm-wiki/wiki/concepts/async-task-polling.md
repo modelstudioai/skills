@@ -1,139 +1,135 @@
-# 异步任务与轮询
+# 异步任务与轮询调用模式
 
-异步任务与轮询是百炼平台长耗时能力的统一调用范式：客户端先提交任务并立即拿到一个任务 ID，随后按一定间隔查询任务状态，直到任务进入终态再取回结果。视频生成、图像生成、3D 生成、录音文件转写、文档解析、知识库导入等能力都遵循「提交 → 拿 ID → 轮询 → 取结果」这一模式，只是任务 ID 的字段名和查询接口路径各有不同。
+异步任务与轮询调用模式是百炼平台长耗时能力的统一调用范式：客户端先提交请求拿到任务标识（如 `task_id`、`biz_id`、`ingestionId`、`TaskId`），服务端后台执行，客户端再凭该标识周期性查询任务状态，直到进入终态后取回结果。视频生成、3D 生成、文档解析、知识库导入等耗时从数秒到数分钟的能力，几乎全部采用这一模式。
 
-## 为什么需要异步
+## 通用流程
 
-这类任务的执行时间从数秒到数分钟不等（例如可灵长图生成约 2–5 分钟，视频生成通常更久），远超 HTTP 长连接的合理超时范围。异步化后：
-
-- 提交接口秒级返回，不占用连接、不受网关超时影响；
-- 任务在服务端排队执行，客户端可自由控制查询节奏；
-- 任务 ID 可持久化，进程重启后仍能续查，无需重复提交（重复提交会重复计费）。
-
-## 通用调用流程
-
-以 DashScope 模型 API（图像/视频/3D/语音转写）为例：
-
-**1）提交任务**——必须带 `X-DashScope-Async: enable` 请求头。
-
-```bash
-curl -X POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/video-generation/3d-generation' \
-  -H 'X-DashScope-Async: enable' \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{"model":"Tripo/Tripo-H3.1","input":{"prompt":"一只可爱的猫"}}'
+```
+提交任务 (POST)  ──►  返回任务 ID + 初始状态 (PENDING)
+                            │
+                            ▼
+                  查询任务 (GET/POST) ◄──┐
+                            │            │ 非终态：等待后重试
+                  PENDING / RUNNING ─────┘
+                            │
+                  SUCCEEDED / FAILED / CANCELED
+                            │
+                            ▼
+                  取结果 URL / 结构化数据 / 错误码
 ```
 
-返回 `output.task_id` 与 `output.task_status`（初始 `PENDING`）。
+三个要点：
 
-**2）轮询任务**
+1. **提交响应不含业务结果**，只含任务 ID 与状态，不要按同步接口的写法直接解析 `output`。
+2. **终态判定必须显式枚举**，不能靠"响应里没有结果"或"计数为 0"来判断失败。
+3. **任务 ID 是后续一切操作的句柄**：查询、取消、串联下游任务、拉取明细分页都依赖它，提交后应立即持久化。
 
-```http
-GET https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}
-Authorization: Bearer sk-xxx
-```
+## 各场景中的落地形态
 
-**3）取回结果**——`SUCCEEDED` 后从 `output` 中读取结果 URL 或结构化数据，并尽快下载落盘。
+| 场景 | 提交 | 查询 | 任务标识 |
+| --- | --- | --- | --- |
+| 视频生成（万相 / HappyWan / PixVerse / Kling / Vidu / MiniMax 等） | `POST /api/v1/services/aigc/video-generation/...` | `GET /api/v1/tasks/{task_id}` | `output.task_id` |
+| 图像生成（万相、部分千问接口、创意工具） | 各能力独立端点 | 同上 | `output.task_id` |
+| 3D 生成（Tripo 全系） | 统一端点 `POST /api/v1/services/aigc/video-generation/3d-generation`，用 `model` 区分能力 | 同上 | `output.task_id` |
+| 文档解析 / 字段抽取（ParseX） | `/parse/submit`、`/extract/submit` | `/parse/result`、`/extract/result` | `biz_id` |
+| 知识库同步任务（RAG Sync Jobs） | `POST /api/v1/indices/rag/index/job/create` | `GET /api/v1/indices/rag/index_job/status` | `ingestionId`（+ `pipelineId`） |
+| AI 妙笔异步任务 | `SubmitAsyncTask` | `QueryAsyncTask` / `ListAsyncTasks` | `Data.TaskId` |
+| 百炼轻应用分析任务 | `submitTagMiningAnalysisTask`、`submitEnterpriseVocAnalysisTask` | `getTagMiningAnalysisTask`、`getEnterpriseVocAnalysisTask`、`batchQueryTaskStatus` | `taskId` |
+
+### 视频与图像生成
+
+视频生成除少数检测类接口（如 `wan2.2-s2v-detect`）外**全部为异步**；图像生成则是同步/异步混合，千问部分接口可走 OpenAI 兼容协议同步返回，万相与创意工具多为异步。接入前务必按目标模型文档确认协议，不要按"图像=同步、视频=异步"想当然。
+
+### 3D 生成：任务 ID 串联的流水线
+
+Tripo 把"生成 → 分割 → 补全/重拓扑 → 贴图 → 格式转换"和"RigCheck → AutoRig → AnimationRetarget"拆成多个异步任务，下游任务通过 `original_model_task_id`、`seg_task_id` 引用上游任务。**必须等上游任务 `SUCCEEDED` 后再提交下游**，且部分能力只接受任务 ID（如 `Tripo-ConvertFormat` 仅支持 `original_model_task_id`，`Tripo-MeshCompletion` 仅接受分割任务 ID），不接受外部 URL。
+
+### ParseX：解析结果可复用
+
+抽取任务除 `file_url`、`batch_job_url` 外，还可传 `parsed_file_biz_id` 复用**已完成**的解析任务结果，避免重复解析同一文件。这同样是"上游终态 → 下游输入"的链式用法。
+
+### 知识库导入：双键查询
+
+RAG 同步任务的查询接口要求 `index_id`（提交响应的 `pipelineId`）与 `job_id`（`ingestionId`）**同时传入**，缺一报错。结果通过 `rows[]` 分页返回逐文档状态，需配合 `page_number` / `page_size` 遍历。
+
+## 关键参数与配置
+
+### 请求头
+
+| Header | 说明 |
+| --- | --- |
+| `Authorization: Bearer $DASHSCOPE_API_KEY` | 必填，API Key 需与模型、Endpoint 同地域 |
+| `Content-Type: application/json` | 必填 |
+| `X-DashScope-Async: enable` | DashScope 异步接口必填；缺失会报 `current user api does not support synchronous calls` |
+
+### 任务状态枚举对照
+
+| 体系 | 进行中 | 成功终态 | 其他终态 |
+| --- | --- | --- | --- |
+| DashScope 模型任务 | `PENDING`、`RUNNING` | `SUCCEEDED` | `FAILED`；3D 另有 `CANCELED`、`UNKNOWN` |
+| RAG 同步任务 | `PENDING`、`RUNNING` | `COMPLETED` | 逐文档状态见 `rows[].code` |
+| AI 妙笔 `TaskStatus` | `0` 待执行、`1` 执行中 | `2` | `3` 暂停、`4` 失败可重试、`5` 失败不可重试、`6` 取消 |
+
+妙笔的终态是 `2 / 5 / 6`；`4` 表示可重试，配合 `TaskRetryCount` 判断是否放弃；`3`（暂停）可凭 `TaskIntermediateResult` 的分步输出续跑。轻应用接口判断成功应以 `success` / `httpStatusCode` 为准，而非 `code`（成功码写法在不同接口间不一致）。
+
+### 查询限流与结果保留
+
+- 任务查询接口限流 **20 QPS**，按主账号及其子账号合计计算——批量轮询时这是最容易踩到的天花板。
+- 可查询当前 API Key 所属**主账号下的全部任务**（含其他 Key 提交的），但不能跨主账号查询。
+- 任务结果通常保留 **24 小时**（以具体任务 API 文档为准），到期自动清理。生成物的下载 URL 同样有时效，拿到后应尽快转存到自有存储。
+
+### 多子任务的部分成功
+
+批量出图/出视频场景下，**只要有一个子任务成功，整体状态即为 `SUCCEEDED`**。因此终态为成功不等于全部成功，必须逐项检查子任务的 `code` / `message`，否则会把部分失败当成全量成功。
+
+### 用回调替代轮询
+
+高频任务场景可通过 EventBridge 将任务完成事件推送到 **HTTP 回调 URL 或 RocketMQ**（参见"通过 HTTP 回调 URL 或 MQ 接收异步任务完成通知"），避免大量空轮询占用查询配额。轮询仍建议保留为兜底手段。
+
+### 取消与批量管理
+
+- DashScope 侧提供异步任务查询、批量查询与取消能力。
+- 妙笔：`CancelAsyncTask`（仅对未完成任务有效）、`ListAsyncTasks`（按 `TaskStatusList`、`TaskCode`、创建时间区间过滤 + 分页）。
+- 轻应用：`cancelAsyncTask`、`batchCancelTasks`、`batchQueryTaskStatus`，另有 `getTaskExecutionStatistics` 查看运行/排队/完成数与 TPM，适合做队列水位监控。
+
+## 轮询实现建议
 
 ```python
 import time, requests
 
 TERMINAL = {"SUCCEEDED", "FAILED", "CANCELED", "UNKNOWN"}
 
-def wait(task_id, base_url, key, interval=5, timeout=1800):
+def wait_task(base_url, task_id, api_key, timeout=1800):
     deadline = time.time() + timeout
+    interval = 2
     while time.time() < deadline:
         r = requests.get(f"{base_url}/api/v1/tasks/{task_id}",
-                         headers={"Authorization": f"Bearer {key}"}).json()
-        status = r["output"]["task_status"]
+                         headers={"Authorization": f"Bearer {api_key}"})
+        out = r.json().get("output", {})
+        status = out.get("task_status")
         if status in TERMINAL:
-            return r
-        time.sleep(interval)   # 建议按任务类型调整，可加指数退避
+            return out                      # 失败时含 code / message
+        time.sleep(interval)
+        interval = min(interval * 1.5, 15)  # 退避，上限 15s
     raise TimeoutError(task_id)
 ```
 
-## 各场景中的形态对照
+- **间隔与退避**：起步 1–3 秒，指数退避到 10–15 秒封顶；视频/3D 任务可直接用更长间隔。
+- **全局超时**：客户端必须自设上限，不要无限轮询。
+- **并发控制**：多任务并行时用统一调度器 + 令牌桶把总查询 QPS 压在 20 以下，或改用批量查询接口。
+- **可恢复**：任务 ID 落库，进程重启后继续轮询，而不是重新提交（重复提交会重复计费）。
+- **排障**：失败时记录 `code`、`message` 与 `request_id`，工单排查以 `request_id` 为准。
+- **结果拉取**：明细类结果（轻应用 `listAnalysisTagDetailByTaskId`、RAG `rows[]`）需分页遍历；导出类接口（`exportAnalysisTagDetailByTaskId`）返回的临时下载 URL 也要及时下载。
 
-| 场景 | 提交接口 | 任务 ID 字段 | 查询方式 | 终态/结果 |
-| --- | --- | --- | --- | --- |
-| 视频生成（万相 / HappyWan / Kling / Vidu 等） | `POST .../video-generation/video-synthesis` 等 | `output.task_id` | `GET /api/v1/tasks/{task_id}` | `SUCCEEDED` 后取视频 URL |
-| 图像生成（万相 / 千问 / Z-Image / 可灵） | 异步 HTTP 或 SDK；部分模型支持同步 | `output.task_id` | 同上 | 图片 URL；长图任务耗时数分钟 |
-| 3D 生成（Tripo 全系列） | `POST .../video-generation/3d-generation`，`model` 区分能力 | `output.task_id` | 同上 | 模型/贴图/动画产物 URL |
-| 录音文件转写（Filetrans / Fun-ASR / Paraformer） | `POST /api/v1/services/audio/asr/transcription` | `output.task_id` | 同上 | 「提交—轮询—下载」，结果为转写文件 URL |
-| ParseX 文档解析 / 字段抽取 | `POST /api/v2/apps/parse-x/parse/submit`、`/extract/submit` | `data.biz_id`；离线批量为 `data.biz_id_list[]` | `POST /parse/result`、`/extract/result` | `data.status` + `layouts` / `segments` / 抽取字段 |
-| 知识库同步任务（RAG 导入） | `POST /api/v1/indices/rag/index/job/create` | `data.ingestionId`（配合 `pipelineId`） | `GET /api/v1/indices/rag/index_job/status?index_id=&job_id=` | `ingestion_status=COMPLETED`，`rows` 给出逐文档结果 |
-| 通义音频播客 AIPodcast | `PodcastTaskSubmit` | `taskId` | `PodcastTaskResultQuery` | `taskStatus` 终态后取 `resultUrl` |
-| 妙策 AiMiaoBi 选题/聚类 | `SubmitDocClusterTask` 等 `Submit*` | `Data.TaskId` | 对应 `Get*` 接口（需带 `AgentKey`） | `Data.Topics[]` / 各视角 `*Result` |
-| 异步任务管理 | — | `task_id` | 单个/批量查询、取消排队中任务 | 通用管理能力，与模型解耦 |
+## 常见坑
 
-> 命名差异是接入时最常见的坑：DashScope 模型 API 用 `task_id`，ParseX 用 `biz_id`，RAG 用 `ingestionId` + `index_id` 双参数，OpenAPI 类应用（AIPodcast、妙策）用首字母大写的 `TaskId`。封装通用轮询器时应把「提交/查询/取 ID/判终态」四个动作抽象成适配器。
-
-## 任务状态机
-
-DashScope 模型 API 的状态枚举：
-
-| 状态 | 含义 | 客户端动作 |
-| --- | --- | --- |
-| `PENDING` | 排队中 | 继续轮询；此阶段可调用取消接口 |
-| `RUNNING` | 执行中 | 继续轮询 |
-| `SUCCEEDED` | 成功（含部分成功） | 取结果，检查子任务 `code`/`message` |
-| `FAILED` | 失败 | 读 `code`、`message`，记录 `request_id` |
-| `CANCELED` | 已取消 | 结束 |
-| `UNKNOWN` | 任务不存在或已过期 | 结束，不再轮询 |
-
-其他体系的状态词不同：RAG 导入为 `PENDING` / `RUNNING` / `COMPLETED`；ParseX 离线清单中每项的 `status`（`success`/`fail`）表示**提交**是否成功，而非解析结果，需再用 `biz_id` 查询真正的处理状态。
-
-**部分成功语义**：多子任务任务中只要有一个子任务成功，整体即标记为 `SUCCEEDED`，失败子任务的 `code`/`message` 在 `output` 中单独返回。因此不能只看顶层状态就认为全部产出可用，必须遍历子结果。
-
-## 关键参数与配置
-
-### 请求头
-
-| Header | 值 | 说明 |
-| --- | --- | --- |
-| `Authorization` | `Bearer $DASHSCOPE_API_KEY` | 必选；Key 必须与模型所在地域一致 |
-| `Content-Type` | `application/json` | 必选 |
-| `X-DashScope-Async` | `enable` | 异步接口必选，缺失报错 `current user api does not support synchronous calls` |
-
-### 查询侧参数
-
-- **限流**：任务查询接口 **20 QPS**（主账号及其子账号合计）。查询次数不影响任务执行进度。
-- **归属**：可查询同一主账号下任意 API Key 提交的任务，**不能跨主账号查询**。
-- **有效期**：`task_id` 与结果数据通常保留 **24 小时**（以具体任务 API 文档为准），超时自动清理，结果 URL 也随之失效。
-- **分页/分片轮询**：
-  - ParseX `/parse/result`：`step_start`、`step_size`（默认均为 0）按窗口取 `layouts` / `segments`，大文档分片拉取；`data.processing` 表示进度。
-  - RAG 任务状态：`page_number`（默认 1）、`page_size`（默认 10）分页取逐文档结果；任务进行中 `total_count` 可能为 0，属正常现象。
-
-## 轮询策略与工程实践
-
-1. **按任务类型设间隔**：文本向量类可短，图像/视频/3D 类应长（秒级到十几秒），避免撞 20 QPS 限流。建议指数退避 + 上限封顶。
-2. **设置总超时**：客户端超时不等于任务失败，超时后应保留 `task_id` 供后续续查，而不是重新提交。
-3. **持久化任务 ID**：提交成功即落库，进程重启、Pod 漂移后可恢复轮询。**请勿重复创建任务**。
-4. **批量并发控制**：批量提交时用信号量限制在途任务数与查询 QPS，把「提交队列」和「查询队列」分开调度。
-5. **及时转存结果**：结果 URL 有时效，`SUCCEEDED` 后立即下载到自有 OSS/存储，不要把平台 URL 当作长期资产地址。
-6. **链式任务传递 ID**：3D 后处理（分割 → 补全 → 贴图）、数字人（`s2v-detect` → `s2v`）等链路中，前序任务的 `task_id` 直接作为后续任务的输入，需保证前序已到终态。
-7. **可观测性**：失败时记录 `request_id`、`code`、`message`，这是工单排查的唯一凭据。
-
-## 用完成通知替代轮询
-
-高并发场景推荐改用事件通知：百炼异步任务已接入 EventBridge，任务无论成功失败都会上报「任务完成事件」，可配置两类事件目标：
-
-- **HTTP 回调 URL**：需公网或 VPC 可达、支持 POST，通用场景首选；
-- **RocketMQ**：对消息可靠性要求高的场景。
-
-收到通知后解析出 `task_id`，只需查询一次结果接口。通知链路**不限流**、实时性高、不占用业务系统的轮询资源，代价是需额外接入 EventBridge（按其计费规则收费）。典型做法是「通知为主 + 低频兜底轮询」，防止回调丢失导致任务悬挂。
-
-## 常见问题速查
-
-| 现象 | 原因与处理 |
-| --- | --- |
-| `current user api does not support synchronous calls` | 漏传 `X-DashScope-Async: enable` |
-| 查询返回 `UNKNOWN` | `task_id` 错误或超过 24 小时有效期 |
-| 查询 403 / 找不到任务 | 用了其他主账号的 Key，或 Key 与地域不匹配 |
-| 状态 `SUCCEEDED` 但产物缺失 | 多子任务部分失败，需检查 `output` 中各子任务的 `code`/`message` |
-| 结果 URL 下载 404 | 结果已过期清理，需重新提交任务 |
-| 频繁 429 / 限流 | 轮询间隔过短或并发查询过多，合并查询、加大间隔或改用完成通知 |
-| RAG 查询报参数错误 | `index_id` 与 `job_id` 必须同时传入 |
+- 漏传 `X-DashScope-Async: enable`，被服务端判定为同步调用而报错。
+- 把提交响应当最终结果解析，取不到图片/视频 URL。
+- 用 `total_count == 0` 判断任务为空——RAG 任务进行中该值可能为 0。
+- 上游任务尚未 `SUCCEEDED` 就提交下游（3D 后处理、ParseX 复用 `parsed_file_biz_id`），导致引用无效。
+- 跨地域拼接 Endpoint 或使用其他地域的 API Key；第三方模型（PixVerse / Kling / Vidu / MiniMax / Tripo）还需先在控制台开通且多仅支持华北2（北京）。
+- 超过 24 小时后才来取结果，任务已被清理。
+- 轻应用接口路径大小写不统一（`GenerateBroadcastNews` 为首字母大写，其余为小驼峰），拼 URL 时不要统一转换。
 
 ## 关联主题页
 
@@ -142,9 +138,8 @@ DashScope 模型 API 的状态枚举：
 - [3d generation](../api/3d-generation.md)
 - [parse api overview](../api/parse-api-overview.md)
 - [more about models](../api/more-about-models.md)
-- [audio api directory speech recognition api reference](../api/audio-api-directory-speech-recognition-api-reference.md)
 - [rag api rag api sync jobs](../api/rag-api-rag-api-sync-jobs.md)
-- [agent development official application aipodcast](../guides/agent-development-official-application-aipodcast.md)
-- [agent development api aimiaobi 2023 08 01 dir tips openapi](../guides/agent-development-api-aimiaobi-2023-08-01-dir-tips-openapi.md)
+- [agent development api aimiaobi 2023 08 01 dir common interface 535845e1bccdcc5f](../guides/agent-development-api-aimiaobi-2023-08-01-dir-common-interface-535845e1bccdcc5f.md)
+- [agent development api quanmiaolightapp 2024 08 01 dir other](../guides/agent-development-api-quanmiaolightapp-2024-08-01-dir-other.md)
 
 

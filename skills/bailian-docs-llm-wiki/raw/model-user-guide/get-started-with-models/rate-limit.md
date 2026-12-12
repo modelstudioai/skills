@@ -19,7 +19,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rate-limit
 | 限流形态 | 适用模型 | 限流特点 | 参见 |
 | --- | --- | --- | --- |
 | **同步动态限流** | 主流生成模型（如 qwen3.8-max、qwen3.8-flash、deepseek-v4-pro-0813、kimi-k3 等） | TPM 限流值随百炼月消费档位按月动态调整 | [同步动态限流](#dynamic-rate-limiting) |
-| **异步动态限流** | 视频生成模型 `happywan`、`happywan-prime` | 并发额度随百炼月消费档位按月调整，Prime 版另支持每日浮动的并发额度 | [异步动态限流](#async-dynamic-rate-limiting) |
+| **异步动态限流** | 视频生成模型 `happywan`、`happywan-prime`、`happywan-prime-us` | 并发额度随百炼月消费档位按月调整，Prime 版另支持每日浮动的并发额度 | [异步动态限流](#async-dynamic-rate-limiting) |
 | **静态限流** | 其余模型与地域 | 限流值固定 | [静态限流规则](#static-rate-limit-rules) |
 
 <a id="同步动态限流"></a>
@@ -110,7 +110,7 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 ## 异步动态限流
 
-视频生成等异步模型不按 TPM 限流，限流维度为并发额度，并发指同一时刻可并行处理的任务数量。当前适用的模型为 `happywan` 与 `happywan-prime`；其余异步模型仍为[静态限流](#static-rate-limit-rules)。
+视频生成等异步模型不按 TPM 限流，限流维度为并发额度，并发指同一时刻可并行处理的任务数量。当前适用的模型为 `happywan`、`happywan-prime` 与 `happywan-prime-us`；其余异步模型仍为[静态限流](#static-rate-limit-rules)。
 
 > **说明**
 >
@@ -139,7 +139,7 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 基础并发按账号上月的百炼平台月消费金额分档确定，分档金额与[同步动态限流](#sec-tier-h2)一致；账号被认证为个人账号时，基础并发为 1，由风控策略控制。各模型基础并发如下（功能规划值，上线后以控制台实际展示为准）：
 
-<table><thead><tr><th rowspan="2"><p><strong>模型</strong></p></th><th rowspan="2"><p><strong>风控</strong></p></th><th colspan="3"><p><strong>百炼平台月消费</strong></p></th></tr><tr><th><p><strong>等级1（当前）≤¥10万</strong></p></th><th><p><strong>等级2 ¥10万~¥100万</strong></p></th><th><p><strong>等级3 &gt;¥100万</strong></p></th></tr></thead><tbody><tr><td><p><strong>happywan</strong></p></td><td><p>1</p></td><td><p>5</p></td><td><p>5</p></td><td><p>5</p></td></tr><tr><td><p><strong>happywan-prime</strong></p></td><td><p>1</p></td><td><p>5</p></td><td><p>7</p></td><td><p>10</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><p><strong>模型</strong></p></th><th rowspan="2"><p><strong>风控</strong></p></th><th colspan="3"><p><strong>百炼平台月消费</strong></p></th></tr><tr><th><p><strong>等级1（当前）≤¥10万</strong></p></th><th><p><strong>等级2 ¥10万~¥100万</strong></p></th><th><p><strong>等级3 &gt;¥100万</strong></p></th></tr></thead><tbody><tr><td><p><strong>happywan</strong></p></td><td><p>1</p></td><td><p>5</p></td><td><p>5</p></td><td><p>5</p></td></tr><tr><td><p><strong>happywan-prime</strong></p></td><td><p>1</p></td><td><p>5</p></td><td><p>7</p></td><td><p>10</p></td></tr><tr><td><p><strong>happywan-prime-us</strong></p></td><td><p>1</p></td><td><p>5</p></td><td><p>15</p></td><td><p>20</p></td></tr></tbody></table>
 
 > **说明**
 >
@@ -151,7 +151,7 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 ### 浮动并发额度
 
-仅 Prime 版模型（当前为 `happywan-prime`）支持浮动并发额度；Prime 版与标准版的其他差异（处理速度、价格等）参见[Prime 模式](../model-high-speed-inference/prime-mode.md)。
+仅 Prime 版模型（当前为 `happywan-prime`、`happywan-prime-us`）支持浮动并发额度；Prime 版与标准版的其他差异（处理速度、价格等）参见[Prime 模式](../model-high-speed-inference/prime-mode.md)。
 
 -   **计算方式**：系统根据账号近 7 天使用情况与平台资源状况，每日调整浮动并发额度，使用越多额度越高（快升慢降）。
 -   **叠加关系**：浮动并发额度叠加在基础并发之上，不影响基础并发的保底额度。
@@ -1211,6 +1211,18 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 <table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>每分钟调用次数（RPM）</strong></p></th></tr></thead><tbody><tr><td><p>qwen-audio-3.1-asr-flash-streaming</p></td><td><p>国际</p></td><td rowspan="2"><p>1200</p></td></tr><tr><td><p>qwen-audio-3.0-asr-flash-streaming</p></td><td><p>国际</p></td></tr></tbody></table>
 
+<a id="德国-法兰克福-13"></a>
+
+<a id="德国-法兰克福-13-h4"></a>
+
+#### 德国（法兰克福）
+
+部署范围：欧盟
+
+| 模型名称 | 每分钟调用次数（RPM） |
+| --- | --- |
+| qwen-audio-3.0-asr-flash-streaming | 1200 |
+
 <a id="qwen-audio-asr-filetrans"></a>
 
 <a id="29376bdaa5s47"></a>
@@ -1472,9 +1484,9 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 | qwen-audio-3.0-tts-plus | 国际 | 180 |
 | qwen-audio-3.0-tts-flash | 国际 | 180 |
 
-<a id="德国-法兰克福-13"></a>
+<a id="德国-法兰克福-14"></a>
 
-<a id="德国-法兰克福-13-h4"></a>
+<a id="德国-法兰克福-14-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -1927,7 +1939,7 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 > **说明**
 >
-> happywan、happywan-prime 和 happywan-prime-us 的限流值请前往[百炼控制台模型广场](https://bailian.console.aliyun.com/cn-beijing/model/market)，切换至实际调用地域并查看对应模型详情。
+> happywan、happywan-prime 和 happywan-prime-us 采用[异步动态限流](#async-dynamic-rate-limiting)，基础并发随百炼月消费档位调整，具体数值参见[模型与限流数值](#async-tier-h2)。
 
 <a id="happyhorse系列"></a>
 
@@ -1961,9 +1973,9 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 <table><thead><tr><th rowspan="2"><p><strong>模型名称</strong></p></th><th rowspan="2"><p><strong>服务部署范围</strong></p></th><th colspan="2"><p><strong>限流条件（超出任一数值时触发限流）</strong></p></th></tr><tr><th><p><strong>每秒钟调用次数（RPS）</strong></p></th><th><p><strong>同时处理中任务数量（并发数）</strong></p></th></tr></thead><tbody><tr><td><p>happyhorse-1.1-t2v</p></td><td><p>国际</p></td><td><p>5</p></td><td><p>5</p></td></tr><tr><td><p>happyhorse-1.1-i2v</p></td><td><p>国际</p></td><td><p>5</p></td><td><p>5</p></td></tr><tr><td><p>happyhorse-1.1-r2v</p></td><td><p>国际</p></td><td><p>5</p></td><td><p>5</p></td></tr><tr><td><p>happyhorse-1.0-t2v</p></td><td><p>国际</p></td><td><p>5</p></td><td><p>5</p></td></tr><tr><td><p>happyhorse-1.0-i2v</p></td><td><p>国际</p></td><td><p>5</p></td><td><p>5</p></td></tr><tr><td><p>happyhorse-1.0-r2v</p></td><td><p>国际</p></td><td><p>5</p></td><td><p>5</p></td></tr><tr><td><p>happyhorse-1.0-video-edit</p></td><td><p>国际</p></td><td><p>5</p></td><td><p>5</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-14"></a>
+<a id="德国-法兰克福-15"></a>
 
-<a id="德国-法兰克福-14-h4"></a>
+<a id="德国-法兰克福-15-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -2013,9 +2025,9 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 <table><thead><tr><th rowspan="2"><p><strong>模型名称</strong></p></th><th rowspan="2"><p><strong>服务部署范围</strong></p></th><th colspan="2"><p><strong>限流条件（超出任一数值时触发限流）</strong></p></th></tr><tr><th><p><strong>每分钟调用次数（RPM）</strong></p></th><th><p><strong>同时处理中任务数量（并发数）</strong></p></th></tr></thead><tbody><tr><td><p>wan2.7-t2v-2026-06-12</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.7-t2v-2026-04-25</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.7-t2v</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.6-t2v</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.5-t2v-preview</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.2-t2v-plus</p></td><td><p>国际</p></td><td><p>120</p></td><td><p>2</p></td></tr><tr><td><p>wan2.1-t2v-turbo</p></td><td><p>国际</p></td><td><p>120</p></td><td><p>2</p></td></tr><tr><td><p>wan2.1-t2v-plus</p></td><td><p>国际</p></td><td><p>120</p></td><td><p>2</p></td></tr><tr><td><p>wan2.7-i2v-2026-04-25</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.7-i2v</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.6-i2v-flash</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.6-i2v</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.5-i2v-preview</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.2-i2v-plus</p></td><td><p>国际</p></td><td><p>120</p></td><td><p>2</p></td></tr><tr><td><p>wan2.1-i2v-turbo</p></td><td><p>国际</p></td><td><p>120</p></td><td><p>2</p></td></tr><tr><td><p>wan2.1-i2v-plus</p></td><td><p>国际</p></td><td><p>120</p></td><td><p>2</p></td></tr><tr><td><p>wan2.1-kf2v-plus</p></td><td><p>国际</p></td><td><p>60</p></td><td><p>2</p></td></tr><tr><td><p>wan2.1-vace-plus</p></td><td><p>国际</p></td><td><p>120</p></td><td><p>2</p></td></tr><tr><td><p>wan2.7-videoedit</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.7-r2v</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.6-r2v-flash</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.6-r2v</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>wan2.2-animate-move</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>1</p></td></tr><tr><td><p>wan2.2-animate-mix</p></td><td><p>国际</p></td><td><p>300</p></td><td><p>1</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-15"></a>
+<a id="德国-法兰克福-16"></a>
 
-<a id="德国-法兰克福-15-h4"></a>
+<a id="德国-法兰克福-16-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -2277,9 +2289,9 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 <table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen-plus-character</p></td><td><p>全球</p></td><td><p>120</p></td><td><p>500,000</p></td></tr><tr><td><p>qwen-flash-character</p></td><td><p>全球</p></td><td><p>120</p></td><td><p>500,000</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-16"></a>
+<a id="德国-法兰克福-17"></a>
 
-<a id="德国-法兰克福-16-h4"></a>
+<a id="德国-法兰克福-17-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -2341,9 +2353,9 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 <table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>decision-model</p></td><td><p>5,000</p></td><td><p>5,000,000</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-17"></a>
+<a id="德国-法兰克福-18"></a>
 
-<a id="德国-法兰克福-17-h4"></a>
+<a id="德国-法兰克福-18-h4"></a>
 
 #### 德国（法兰克福）
 

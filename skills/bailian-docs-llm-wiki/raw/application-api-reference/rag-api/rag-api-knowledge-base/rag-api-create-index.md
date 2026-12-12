@@ -121,7 +121,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-create-index
 
 ### Wiki 配置参数
 
-旗舰版知识库（`pipelineCommercialType=enterprise`）且知识场景为基础文档问答（`knowledgeScene=basic_document_qa`）时，可在创建知识库的同时开启 Wiki 与本体知识图谱。功能与计费说明见[Wiki 与本体知识图谱](../../../application-user-guide/knowledge-base/data-connection-overview/rag-wiki.md)。
+旗舰版知识库（`pipelineCommercialType=enterprise`）且知识场景为基础文档问答（`knowledgeScene=basic_document_qa`）时，可在创建知识库的同时开启 Wiki 与本体知识图谱。功能与计费说明见[Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md)。
 
 | 字段 | 必填 | 类型 | 说明 |
 | --- | --- | --- | --- |
@@ -190,7 +190,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-create-index
 | 字段 | 必填 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `key` | 是 | string | 元数据字段名，长度为 1-50 个字符，仅支持英文和下划线 |
-| `desc` | 否 | string | 元数据字段的中文描述，长度为 0-1000 个字符，默认为空。支持中文、英文、数字、下划线（\_）、短划线（-）、半角句号（.）和半角冒号（:） |
+| `desc` | 是 | string | 元数据字段的中文描述，长度为 0-1000 个字符，默认为空。支持中文、英文、数字、下划线（\_）、短划线（-）、半角句号（.）和半角冒号（:） |
 | `type` | 是 | string | 取值方法：`constant`（常量）、`variable`（变量）、`custom_prompt`（大模型）、`regular`（正则）或 `keywords`（关键词搜索） |
 | `value` | 是 | string | 与 `type` 对应的取值规则，具体要求见下表 |
 | `enableSearch` | 否 | boolean | 是否让元数据字段和值随文本切片参与知识库检索，默认为 `false` |
@@ -233,7 +233,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-create-index
 
 > **说明**
 >
-> `enableSearch`、`enableLlm` 与查询时的 `metadata_filter` 作用不同。通过 API 调用应用时，如需按元数据过滤文档，应在 `rag_options` 中同时指定 `pipeline_ids` 和 `metadata_filter`，详见[应用调用参数](../../../_short/agent-and-workflow-application-api-reference-81f0d3ecfd878b1f.md)。索引构建完成后，可通过[查询文件详情](../rag-api-documents/rag-api-list-file-details.md) API 的 `meta_extract_info` 检查实际抽取结果。
+> `enableSearch`、`enableLlm` 与查询时的 `metadata_filter` 作用不同。通过 API 调用应用时，如需按元数据过滤文档，应在 `rag_options` 中同时指定 `pipeline_ids` 和 `metadata_filter`，详见[应用调用参数](../../../_short/agent-and-workflow-application-api-reference-ab48d043a951dcb2.md)。索引构建完成后，可通过[查询文件详情](../rag-api-documents/rag-api-list-file-details.md) API 的 `meta_extract_info` 检查实际抽取结果。
 
 <a id="请求示例"></a>
 

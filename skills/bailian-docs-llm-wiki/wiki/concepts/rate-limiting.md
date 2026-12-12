@@ -1,117 +1,118 @@
-# 限流与配额（QPM/TPM）
+# 限流配额（RPM / TPM）与并发
 
-限流是百炼平台对单位时间内调用量的约束，常用口径为 **QPM/RPM**（每分钟请求数）与 **TPM**（每分钟 token 数）；配额则是账号或业务空间可用的额度上限（速率额度、容量额度，以及文档数等资源上限）。二者共同决定「能不能调、能调多快、能调多少」，作用域通常为**账号级 + [业务空间（Workspace）](workspace.md)级 + 单模型**三层叠加。
+限流配额是百炼平台对模型调用施加的速率约束，通常以 **RPM**（每分钟请求数）和 **TPM**（每分钟 Token 数）计量；**并发**则约束同一时刻处于处理中的请求数量。三者共同决定一个业务空间在单位时间内能压入多少推理负载，超限时请求被拒绝并返回 HTTP 429。
 
-## 计量口径
+## 三个维度不要混用
 
-| 口径 | 含义 | 典型出现位置 |
-| --- | --- | --- |
-| QPM / RPM | 每分钟请求数 | 模型限流、应用限流；独占部署文档中表述为 RPM |
-| TPM | 每分钟 token 数，通常区分输入/输出 | 模型限流、吞吐预留、DTU 计量 |
-| kTPM | 1 kTPM = 1,000 tokens/分钟 | 吞吐预留容量购买单位 |
-| TPS | 每秒输出 token 数（速度指标，非额度） | Prime 模式、高速模式的加速倍率 |
+| 维度 | 含义 | 典型受限场景 | 超限表现 |
+| --- | --- | --- | --- |
+| RPM | 每分钟请求数 | 短请求高频调用（分类、抽取、意图识别） | 429 |
+| TPM | 每分钟 Token 数（常按输入/输出分别计） | 长上下文、长输出、思维链 | 429 |
+| 并发 | 同时在处理中的请求数 | 异步长耗时任务（图像、视频、3D 生成） | 排队或拒绝 |
 
-- 账号级限额是总闸门，业务空间级限额用于在多业务/多团队之间切分总额度；两者可通过管控 API 分别查询。
-- 单次调用的 token 消耗可从响应 `usage` 中读取（应用调用为 `usage.models[].input_tokens` / `output_tokens`），是自建 TPM 监控与预算核算的数据来源。
+经验换算（Little's Law）：`所需并发 ≈ (RPM ÷ 60) × 平均单请求耗时（秒）`。耗时 30 秒的图像/3D 任务，即使 RPM 富余，也会先撞上并发上限；反之短请求场景往往先撞 RPM。**只提 RPM 不提并发，对异步生成类模型基本无效。**
+
+## 配额的作用域
+
+- **账号级**：主账号维度的总额度。
+- **业务空间（Workspace）级**：所有配额、用量、监控数据均按业务空间隔离，多空间治理时需逐空间配置。
+- **模型级**：每个模型 ID 有独立的 RPM/TPM/并发默认值，需查阅该模型的子页面；同一模型在不同地域、不同部署范围（全球/国际/美国等）下配额可能不同。
+- **地域绑定**：模型 ID 与 Endpoint 不可跨地域复用（如 `wanx2.1-t2i-plus` 仅北京、`wan2.1-t2i-plus` 仅新加坡），配额也随之独立。
 
 ## 在不同场景中如何使用
 
-### 1. 标准模型调用
+### 1. 模型选型阶段
 
-共享公共资源池，按模型的默认 QPM/TPM 受限。接入域名会影响承载能力：业务空间专属域名 `{WorkspaceId}.{region}.maas.aliyuncs.com` 并发承载更高、请求超时 3600 秒；DashScope 域名（`dashscope.aliyuncs.com`）超时仅 600 秒且自 2026 年 9 月 30 日起不再支持新特性，试用域名不提供 SLA。高并发生产流量应优先使用业务空间专属域名。
+文本生成模型清单中，每个模型 ID 的上下文长度、计费与限流都在独立子页面给出。高并发、分类抽取类负载优先选 `qwen-flash` / `qwen3.8-flash` 一线；复杂推理选 max 线但要预留更高 TPM。图像生成模型页同时给出限流配额与地域可用性，选型时需一并核对。
 
-### 2. 应用调用（智能体 / 工作流）
+3D 生成（Tripo 系列，仅北京）是一个典型的"RPM 统一、并发分组"案例：
 
-两类应用共用 `POST /api/v1/apps/{APP_ID}/completion`，但**限流口径不同**：应用调用既受应用侧限流约束，也会因其内部编排的模型节点消耗底层模型的 QPM/TPM。一次应用调用可能触发多个模型请求（见 `usage.models[]`），做容量规划时不能按「1 次应用请求 = 1 次模型请求」估算。具体阈值参见应用调用文档中的「应用限流」子主题。
-
-### 3. 知识检索与问答（RAG）
-
-`POST /api/v1/indices/knowledge/search` 与 `POST /api/v2/apps/knowledge/chat` 同样受限流与缓存策略约束，且以业务空间专属域名为 Base URL。检索/问答策略在服务实例（`agent_id`）侧配置，调用方无法通过请求参数绕过服务端配额；高频检索场景建议结合缓存与批量合并请求。
-
-### 4. 高速推理与容量保障
-
-当公共限流成为瓶颈时，用「买容量」替代「抢公池」：
-
-| 方案 | 与限流的关系 | 计费 |
+| 模型 | RPM | 默认并发 |
 | --- | --- | --- |
-| Prime 模式 | 仅提速（TPS 为标准 API 的 1.5~2 倍），仍走共享池 | 按 token |
-| 吞吐预留·标准模式 | 锁定专属 TPM 容量，速度与标准 API 相同 | TPM 额度 × 时长，预留内不再收 token 费 |
-| 吞吐预留·高速模式 | 专属 TPM 容量 + TPS 提升 1.5~2 倍 | 同上，单价更高 |
-| 独占算力 DTU / MU | 独占 GPU，**不主动设置 RPM/TPM 上限**；DTU 按输入/输出 TPM 计量 | TPM × 时长 / 模型单元数 × 时长 |
-| Token 按量部署 | 平台预置吞吐，不可调 | 按 token，不使用不计费 |
-| 批量推理 | 异步离线，共享公池 | 实时推理的 50% |
+| `Tripo/Tripo-H3.1` | 300（统一上限） | 10（独占） |
+| `Tripo/Tripo-P1.0` | 300 | 5（独占） |
+| `Tripo/Tripo-ImageToSplat` | 300 | 5（独占） |
+| 后处理/动画类模型 | 300 | 按能力分组**共享** |
 
-要点：吞吐预留创建后生成**专属模型 code**，调用时把 `model` 换成该 code 即走预留容量；一个预留对应一个 code，追加容量（含叠加容量包）共用同一 code。DTU 规格分 Efficient / Standard / Fast，基准 TPM 差异显著（如 `qwen3.8-27b`：Efficient 输入 268,000 TPM，Fast 输入 1,172,000 TPM）。
+生成类模型并发独占，后处理类并发在能力组内共享——编排"生成 → 贴图 → 重拓扑"流水线时，下游共享组会成为瓶颈，需按组而非按模型做并发预算。
 
-### 5. 配额治理（管控 API）
+### 2. 配额查询与治理（模型管理 API）
 
-模型管理 API 以业务空间为作用域，支持查询与变更限流，适合自建控制台、多空间配额分配和自动化运维：
+以业务空间为作用域，API Key 鉴权：
 
-| 能力 | 方法与路径 |
+| 功能 | 方法与路径 |
 | --- | --- |
 | 查询模型限额（账号级 + 业务空间级） | `GET /api/v1/models/limits` |
-| 更新模型限流（合并覆盖 / 删除指定模型限流） | `POST /api/v1/models/limits` |
+| 更新模型限流（合并覆盖 / 删除） | `POST /api/v1/models/limits` |
 
-> 目录页称「查询模型限流」，接口详情页标题为[查询模型限额](../../raw/model-api-reference/model-management/list-quotas.md)，指同一接口。
+Endpoint 形如 `https://{WorkspaceId}.{region}.maas.aliyuncs.com/api/v1/...`；美国（弗吉尼亚）为独立域名 `https://dashscope-us.aliyuncs.com/api/v1/...`，不带 WorkspaceId 前缀。分页 `page_no` 从 1 起、`page_size` 默认 20，据 `output.total` 判断翻页。
 
-### 6. 非速率类配额
+> **注意**：更新限流接口的请求地址表仅列出华北2（北京），正文示例却使用旧域名 `dashscope.aliyuncs.com`。集成时优先用带 `{WorkspaceId}` 的 `maas.aliyuncs.com` 域名，并先确认目标地域是否支持写操作。
 
-配额不只限于速率，例如**每个业务空间最多上传 10 万个文档**，超出需提交阿里云工单申请扩容。此类资源上限无法通过购买吞吐解决，需走工单流程。
+### 3. 绕开公共限流：吞吐预留与独占部署
+
+| 方案 | 对限流的影响 | 隔离级别 |
+| --- | --- | --- |
+| 标准 API / Prime 模式 | 仍受公共资源限流；Prime 只提升 TPS（1.5~2 倍），**不提升配额** | 共享 |
+| 吞吐预留（标准/高速模式） | 锁定专属 TPM 容量，调用不受公共资源限流影响 | 逻辑隔离 |
+| 独占吞吐 DTU / 模型单元 MU | 独占 GPU，性能与吞吐自定义 | 物理隔离 |
+| 批量推理（Batch） | 异步批处理，避开实时峰值，单价为实时 50% | 共享 |
+
+吞吐预留购买后生成**专属模型 code**，调用时把 `model` 替换为该 code 即消耗预留容量；一个预留对应一个 code，追加容量共用同一 code，创建后不支持更换基础模型。
+
+### 4. 观测与告警
+
+在模型监控详情页的指标中：
+
+- **RPM / TPM**：可观测，但**不可告警**（无告警铃铛）。
+- **限流错误次数**（429 触发次数）：**可告警**，是配额不足的直接信号。
+- 辅助指标：调用时长、首 Token 延时（含 P50/P95/P99）、TPS、平均单次请求调用量。
+
+因此配额告警的正确做法是**对 429 次数/失败率设规则**，而不是对 RPM/TPM 设阈值。系统预置 12 条告警模板中已覆盖 429；自定义模板最多 10 个条件参数，支持 `&&` / `||`，统计周期 1~10080 分钟。首次配置需先完成云监控服务角色授权。
+
+> **注意**：失败次数、失败率、限流错误次数已从"模型用量"迁移到"模型监控"，按旧文档在用量页找 429 数据会落空。
 
 ## 关键参数与配置
 
-### 限流查询 / 变更接口
+### 吞吐预留容量规格
 
-| 项 | 说明 |
+| 参数 | 取值 |
 | --- | --- |
-| Endpoint | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com`；写入（POST）接口原文仅列出华北2（北京） |
-| 认证 | `Authorization: Bearer $DASHSCOPE_API_KEY`，API Key 需在**目标地域**选择业务空间后获取；POST 另需 `Content-Type: application/json` |
-| 分页 | `page_no` 从 1 开始（默认 1），`page_size` 默认 20，用 `output.total` 判断是否读完 |
-| 响应 | `success`（Boolean）、`code` / `message`（成功为 `null`）、`output`（两个 POST 接口均为 `null`）、`request_id` |
-| 写入语义 | 更新限流为**合并覆盖**，也可删除指定模型的限流；未显式传入的模型不受影响 |
+| 单位 | 1 kTPM = 1,000 Tokens/分钟 |
+| 输入容量 | 起步 **200** kTPM，步长 **10** kTPM |
+| 输出容量 | 起步 **20** kTPM，步长 **1** kTPM |
+| 推理模式 | 标准（同标准 API 速度）/ 高速（TPS 1.5~2 倍） |
+| 预留名称 | ≤ 50 字符 |
+| 购买时长 | 1~30、60、90、120、365 天（预付费/按天） |
 
-> **注意**：[更新模型限流](../../raw/model-api-reference/model-management/update-model-rate-limits.md)的「请求说明」要求业务空间级 Endpoint，但同页 curl 示例仍写作 `https://dashscope.aliyuncs.com`。以「请求说明」为准，示例域名可能已过时。
+计费：按天 `天数 × (输入单价 × 输入kTPM + 输出单价 × 输出kTPM)`；后付费按小时 `(使用分钟 ÷ 60) × (后付费单价 × kTPM)`。
 
-### 吞吐预留容量参数
+### 容量折算（估算 TPM 时最容易算错的一步）
 
-| 参数 | 取值 / 约束 |
-| --- | --- |
-| 推理模式 | 标准模式 / 高速模式（决定 TPS 与单价） |
-| 输入容量 | 单位 kTPM，起步 **200**，步长 **10** |
-| 输出容量 | 单位 kTPM，起步 **20** |
-| 付费周期 | 按天（两种模式）；按 8 小时时段（仅标准模式，当日 22:00–次日 00:00 可下单）；按小时后付费（仅高速模式，精确到分钟） |
-| 调用方式 | 请求中 `model` 替换为预留生成的专属模型 code |
+长输入按**阶梯系数**、缓存命中按**缓存折算系数**折算后再扣减额度，缓存只影响输入 kTPM。以 `qwen3.7-flash` 单次输入 50K 为例：
 
-## 开发者实践
+- 无缓存：`32K × 1 + 18K × 3 = 86 kTPM`
+- 前 30K 命中缓存（系数 0.2）：`6 + 2 + 54 = 62 kTPM`
 
-1. **先查后调**：上线前用 `GET /api/v1/models/limits` 拉取账号级与空间级限额，作为客户端并发上限与队列长度的依据，而不是靠压测撞限流。
-2. **客户端自限速 + 退避重试**：按 QPM 做令牌桶、按 TPM 做 token 预算双维度限速；被限流拒绝时指数退避重试，并保留 `request_id` 便于工单定位。
-3. **用 usage 做闭环**：从响应 `usage` 累计实际 token 消耗，校准 TPM 估算（长上下文、深度思考、工具调用都会显著抬高消耗）。
-4. **分空间隔离**：把线上、离线、实验流量拆到不同业务空间并分配限额，避免离线批处理挤占线上额度；离线大批量作业改用批量推理（半价、非实时）。
-5. **按瓶颈选方案**：只是输出慢 → Prime；高峰期被公共限流 → 吞吐预留；要物理隔离或部署微调模型 → DTU/MU。
-6. **域名迁移零改造**：从 DashScope 域名迁到业务空间专属域名只替换 Base URL 域名，`/compatible-mode/v1`、`/api/v1`、`/apps/anthropic` 路径不变。
+即同样的原始 Token 量，实际扣减的配额可能相差数倍。做容量规划时务必用折算后的值，而非原始 Token 数。
 
-## 口径差异与注意事项
+## 开发者实践建议
 
-- 限流文档中出现的模型 ID（如 `qwen3.8-max`）与模型清单推荐位不完全同步，**实际可用模型与限额以控制台为准**。
-- 吞吐预留概述的「高速模式·按天」价格表包含未列入支持模型表的条目，可购模型以控制台创建页为准。
-- PTU（预置吞吐单元）的创建管理已迁移至「吞吐预留」页面，旧 PTU 入口说明可能过时；DTU 与 MU 并非完全替代关系（新发布模型用 DTU，已有模型沿用 MU）。
-- 应用调用与模型调用的限流是两套口径，排障时先确认被限的是应用层还是底层模型层。
-
-## 相关文档
-
-- [模型管理](../../raw/model-api-reference/model-management.md) · [查询模型限额](../../raw/model-api-reference/model-management/list-quotas.md) · [更新模型限流](../../raw/model-api-reference/model-management/update-model-rate-limits.md)
-- [吞吐预留概述](../../raw/model-user-guide/model-high-speed-inference/tpm-reservation.md) · [Prime 模式](../../raw/model-user-guide/model-high-speed-inference/prime-mode.md) · [独占吞吐（DTU）](../../raw/model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-modes/dtu-model-deployment.md)
-- [应用调用](../../raw/application-user-guide/bailian-application-calling.md) · [地域和服务部署范围](../../raw/model-user-guide/get-started-with-models/regions.md)
+1. **先查后压**：上线前用 `GET /api/v1/models/limits` 拉取账号级与空间级配额，与压测目标 QPS 对齐。
+2. **429 退避重试**：指数退避 + 抖动，区分 429（限流，可重试）与 4xx/5xx；把 429 计入客户端指标，与服务端"限流错误次数"对账。
+3. **客户端自限速**：按 RPM 与 TPM 双令牌桶控制，长上下文请求按折算系数计权；异步生成类再加一层并发信号量。
+4. **削峰**：离线任务走 Batch（半价且不占实时峰值），实时链路保留配额。
+5. **扩容路径**：短期峰值 → 提配额；持续高负载 → 吞吐预留；强隔离/微调模型 → DTU/MU。
+6. **多空间治理**：配额按空间隔离，自动化脚本需遍历 WorkspaceId，并注意各地域写接口支持情况不一致。
 
 ## 关联主题页
 
 - [model management](../api/model-management.md)
-- [get started with models](../guides/get-started-with-models.md)
-- [get started with models model list text generation](../guides/get-started-with-models-model-list-text-generation.md)
-- [bailian application calling](../guides/bailian-application-calling.md)
 - [model high speed inference](../guides/model-high-speed-inference.md)
-- [rag api knowledge](../api/rag-api-knowledge.md)
-- [application support](../guides/application-support.md)
+- [model monitoring](../guides/model-monitoring.md)
+- [test 1](../guides/test-1.md)
+- [get started with models model list text generation](../guides/get-started-with-models-model-list-text-generation.md)
+- [get started with models model list image generation](../guides/get-started-with-models-model-list-image-generation.md)
+- [get started with models model list 3d generation](../guides/get-started-with-models-model-list-3d-generation.md)
 
 

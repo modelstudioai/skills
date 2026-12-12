@@ -20,7 +20,7 @@ source_url: https://help.aliyun.com/zh/model-studio/multimodal-sdk-java
 
 ## 前提条件
 
-开通阿里云百炼实时多模交互应用，获取[Workspace ID](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)、[APP ID](../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#2612f896detsz)和[API Key](../model-api-reference/preparations/get-api-key.md)。
+开通阿里云百炼实时多模交互应用，获取[Workspace ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)、[APP ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#2612f896detsz)和[API Key](../model-api-reference/preparations/get-api-key.md)。
 
 <a id="环境和安装"></a>
 

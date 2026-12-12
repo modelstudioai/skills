@@ -1,104 +1,122 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful pen material library
 
-妙笔（AiMiaoBi）素材库 API 属于 `AiMiaoBi` 产品 `2023-08-01` 版本，提供素材的保存、更新、删除、详情查询与分页列表检索能力，是妙笔写作类 Agent 的内容输入源。所有接口以 `AgentKey`（业务空间唯一标识）作为数据隔离维度，返回统一的 `Code / Message / RequestId / Success` 包装结构。完整接口清单见 [妙笔-素材库](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-materi-003bbdd8075e111b.md)。
+妙笔（AiMiaoBi）2023-08-01 版本 OpenAPI 中的「素材库」目录，提供素材的保存、更新、删除、单条查询与分页列表查询共 5 个接口，用于为妙笔写作类应用维护可检索的文档素材。所有接口均以 `AgentKey`（业务空间唯一标识）作为必填的租户/空间隔离参数，返回统一的 `Code / Message / RequestId / Success` 包装结构。素材支持网页、纯文本、图片、PDF、Word、Excel、CSV、jsonLine 等文档类型，并可在业务空间内共享。
 
-## 接口与功能一览
+## 接口清单
 
-| 接口 | 功能 | RAM Action | 访问级别 | 关键返回 `Data` |
+目录索引见 [妙笔-素材库](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-materi-003bbdd8075e111b.md)。
+
+| 接口 | 作用 | 必填参数 | RAM Action / 访问级别 | `Data` 类型 |
 | --- | --- | --- | --- | --- |
-| SaveMaterialDocument | 新建素材 | `aimiaobi:SaveMaterialDocument` | create | `long`，新素材主键 ID |
-| UpdateMaterialDocument | 按 ID 更新素材 | `aimiaobi:UpdateMaterialDocument` | update | `long`，素材主键 ID |
-| DeleteMaterialById | 按 ID 删除素材 | `aimiaobi:DeleteMaterialById` | delete | `boolean`，是否删除成功 |
-| GetMaterialById | 获取单条素材详情 | `aimiaobi:GetMaterialById` | get | `object`，素材对象 |
-| ListMaterialDocuments | 分页检索素材列表 | `aimiaobi:ListMaterialDocuments` | list | `array<object>` + 分页字段 |
+| SaveMaterialDocument | 新增素材 | `AgentKey`、`DocType` | `aimiaobi:SaveMaterialDocument` / create | long（新素材 ID） |
+| UpdateMaterialDocument | 更新素材 | `AgentKey`、`Id`、`DocType` | `aimiaobi:UpdateMaterialDocument` / update | long |
+| DeleteMaterialById | 删除素材 | `AgentKey`、`Id` | `aimiaobi:DeleteMaterialById` / delete | boolean |
+| GetMaterialById | 查询单条素材详情 | `AgentKey`、`Id` | `aimiaobi:GetMaterialById` / get | object |
+| ListMaterialDocuments | 分页检索素材 | `AgentKey` | `aimiaobi:ListMaterialDocuments` / list | array&lt;object&gt; |
 
-五个接口均**不支持资源级授权**，资源类型为「全部资源」（`*`），无条件关键字、无关联操作。
+五个接口的资源类型均为「全部资源」（`*`），不支持资源级授权，无条件关键字与关联操作。
+
+> **注意**：授权信息表格中的访问级别取值为 `create/update/delete/get/list`，与同页文字说明的「写入（Write）、读取（Read）、列出（List）」不一致。编写 RAM 策略时以 `Action` 名称为准，不要依赖访问级别文案。
 
 ## 关键参数
 
 ### 公共参数
 
-- `AgentKey`（string，必填）：业务空间唯一标识，形如 `xxxx_p_beebot_public`。所有接口都必须传入。
-- `Id`（long）：素材主键。在 Delete / Get / Update 中必填；在 List 中为可选过滤条件。
+- `AgentKey`（string，必填）：业务空间唯一标识，形如 `c160c841c8e54295bf2f441432785944_p_efm`。所有接口必须传入，且素材的可见范围受该空间约束。
+- `Id`（long）：素材主键。Update / Delete / Get 必填；List 中为可选的精确过滤条件。
 
-### 写入参数（Save / Update）
+### 文档类型与来源
 
-参见 [SaveMaterialDocument - 保存素材](../../raw/_short/api-aimiaobi-2023-08-01-savematerialdocument-c9fe1c0e21a3e01f.md) 与 [UpdateMaterialDocument - 更新素材](../../raw/_short/api-aimiaobi-2023-08-01-updatematerialdocument-a325206d60bcfb13.md)。
+- `DocType`：Save / Update 必填，List 可选。请求侧枚举为 `html`、`plainText`、`image`、`pdf`、`word`、`excel`、`csv`、`jsonLine`。
+- `SrcFrom`：`UserUpload`（用户上传）、`IntellijSearch`（智搜）、`HotViewPoint`（热点视角）。
+- `DocKeywords`（array of string）：分类标签；`Title`、`Author`、`Summary`、`PubTime`（`yyyy-MM-dd HH:mm:ss`）为可选元数据。
 
-| 参数 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `DocType` | string | 是 | `html` / `plainText` / `image` / `pdf` / `word` / `excel` / `csv` / `jsonLine` |
-| `Title` | string | 否 | 文档标题 |
-| `Author` | string | 否 | 作者 |
-| `PubTime` | string | 否 | 发布时间，格式 `yyyy-MM-dd HH:mm:ss` |
-| `DocKeywords` | array\<string\> | 否 | 标签，用于分类检索 |
-| `Url` | string | 否 | 素材 URL（内部存储地址） |
-| `ExternalUrl` | string | 否 | 外部上传来源 URL，仅作记录 |
-| `SrcFrom` | string | 否 | `UserUpload`（用户上传）/ `IntellijSearch`（智搜）/ `HotViewPoint`（热点视角） |
-| `TextContent` | string | 否 | 解析后的纯文本；`image` 类型为空 |
-| `HtmlContent` | string | 否 | 带格式内容 |
-| `ShareAttr` | integer | 否 | `0` 个人私有，`1` 业务空间内共享 |
-| `Summary` | string | 否 | 摘要 |
-| `BothSavePrivateAndShare` | boolean | 否 | **仅 Save 支持**：同时写入私有库与共享库 |
+> **注意**：请求与响应的枚举口径不一致。[GetMaterialById - 获取素材](../../raw/_short/api-aimiaobi-2023-08-01-getmaterialbyid-22e7878700a6f08e.md) 与 List 的返回字段说明中，`DocType` 仅列出 `pdf、word、url、image`，`SrcFrom` 为 `user_upload、search、viewpoint`（下划线小写），而写入侧使用 `html/plainText/...` 与 `UserUpload/IntellijSearch/HotViewPoint`（驼峰）。解析返回值时不要直接把响应枚举当作请求枚举回写，建议做映射并以实际返回为准。
 
-Update 相比 Save 多一个必填 `Id`，且不支持 `BothSavePrivateAndShare`。
+### 内容与 URL 字段
 
-### 检索参数（List）
+- `TextContent`：解析后的纯文本，图片类型为空。
+- `HtmlContent`：带格式的网页内容。
+- `Url`：素材内部存储 URL；List 的说明补充其支持 `http://`、`file://`、`ftp://` 多协议，为客户上传后保存的内部长期地址（到期删除）。
+- `ExternalUrl`：外部客户上传的原始 URL，**仅作记录保存**，不参与内容解析。
+- `PublicUrl`（只读）：临时对外公开 URL；List 可通过 `GeneratePublicUrl=true` 触发生成。
+- `ThumbnailInBase64`（只读）：图片类素材的 Base64 缩略图。
+
+### 共享属性
+
+- 写入侧 `ShareAttr`（integer）：`0` 个人私有，`1` 业务空间范围内共享。
+- Save 独有 `BothSavePrivateAndShare`（boolean）：是否同时写入私有库与共享库；Update 无此参数。
+
+> **注意**：读取侧对 `ShareAttr` 的描述为「按位存储，第一位业务空间内共享、第二位租户内共享、第三位系统范围内共享」，与写入侧的 `0/1` 二值语义不同。跨接口比较该字段时请按位解析，不要假设取值只有 0 和 1。
+
+### 检索与分页（ListMaterialDocuments）
 
 参见 [ListMaterialDocuments - 获取素材列表](../../raw/_short/api-aimiaobi-2023-08-01-listmaterialdocuments-d2cab230af7fc017.md)。
 
-- 全文检索：`Query`（综合检索）、`Title`（标题全文检索）、`Content`（内容全文检索）。
-- 精确过滤：`Id`、`DocType`、`DocTypeList`（array\<string\>，多类型 OR）、`Keywords`（array\<string\>）、`ShareAttr`。
-- 时间范围：`CreateTimeStart` / `CreateTimeEnd` / `UpdateTimeStart` / `UpdateTimeEnd`，均为 `yyyy-MM-dd HH:mm:ss`。
+- 全文检索：`Query`（综合查询）、`Title`（标题全文）、`Content`（内容全文）。
+- 精确/集合过滤：`Id`、`DocType`、`DocTypeList`（array）、`Keywords`（array）、`ShareAttr`。
+- 时间范围：`CreateTimeStart` / `CreateTimeEnd` / `UpdateTimeStart` / `UpdateTimeEnd`，格式 `yyyy-MM-dd HH:mm:ss`。
 - 分页：`Current`（当前页码）、`Size`（每页条数，默认 10）；响应回传 `Current`、`Size`、`Total`。
-- `GeneratePublicUrl`（boolean）：为 `true` 时在结果中生成临时对外公开 URL（`PublicUrl`）。
+- `GeneratePublicUrl`：是否为文件生成公共 URL。
 
-### 素材对象返回字段
+> **注意**：`Query` 的原文描述为「支持对 title、content、content 的综合查询」，字段重复疑为笔误，实际覆盖范围建议以联调结果确认。
 
-Get 与 List 返回的素材对象共有字段：`Id`、`Title`、`Author`、`DocType`、`DocKeywords`、`SrcFrom`、`Summary`、`TextContent`、`HtmlContent`、`Url`、`ExternalUrl`、`PublicUrl`、`ThumbnailInBase64`（图片类缩略图）、`ShareAttr`、`PubTime`、`CreateTime` / `UpdateTime`、`CreateUser` / `UpdateUser`。
+## 返回结构
 
-List 额外返回：
+统一外层字段：`Code`（状态码，如 `DataNotExists`）、`Message`、`HttpStatusCode`、`RequestId`、`Success`。
 
-- `CreateUserName` / `UpdateUserName`：用户姓名。
-- `FileKey`：文件唯一标识，如 `oss://default/oss-bucket-name/aimiaobi/2021/07/01/1625126400000/1.docx`。
-- `FileAttr`：媒体属性对象，含 `FileName`、`MimeType`、`FileLength`、`Duration`、`Width`、`Height`。
+- Save / Update：`Data` 为 long 型素材 ID。
+- Delete：`Data` 为 boolean，表示是否删除成功。
+- Get：`Data` 为素材对象，含 `Id`、`Title`、`Author`、`DocType`、`DocKeywords`、`TextContent`、`HtmlContent`、`Url`、`ExternalUrl`、`PublicUrl`、`Summary`、`PubTime`、`ShareAttr`、`SrcFrom`、`ThumbnailInBase64`、`CreateTime/UpdateTime`、`CreateUser/UpdateUser`。
+- List：`Data` 为素材对象数组，字段在 Get 的基础上额外包含 `CreateUserName`、`UpdateUserName`、`FileKey`（如 `oss://default/oss-bucket-name/aimiaobi/.../1.docx`）与 `FileAttr`（`FileName`、`MimeType`、`FileLength`、`Duration`、`Width`、`Height`）。
+
+> **注意**：Get 与 List 的素材字段集不完全对齐（Get 未声明 `FileKey`、`FileAttr`、`CreateUserName`、`UpdateUserName`）。若业务依赖文件媒体属性或操作人姓名，优先使用 List；另外 `CreateUser`/`UpdateUser` 声明为 string，但示例 JSON 中为数字 `1`，反序列化时应做宽松类型处理。
 
 ## 使用方式
 
-1. **准备凭证与业务空间**：获取 AccessKey、AppId 与 `AgentKey`，为 RAM 用户/角色授予对应的 `aimiaobi:*` Action（资源写 `*`）。
-2. **调试与生成 SDK**：在 OpenAPI Explorer 中直接运行接口，免签名计算，成功后可自动生成 SDK 代码示例。入口示例：`https://api.aliyun.com/api/AiMiaoBi/2023-08-01/SaveMaterialDocument`（其余接口替换末段接口名即可）。
-3. **典型写入链路**：
-   - 调用 `SaveMaterialDocument` 写入素材（文本类填 `TextContent`/`HtmlContent`，文件类填 `Url` + `DocType`），从 `Data` 拿到素材 ID。
-   - 需要修订时用 `UpdateMaterialDocument`（必须同时传 `Id` 与 `DocType`）。
-   - 用 `ListMaterialDocuments` 按关键词/类型/时间范围分页拉取，或用 `GetMaterialById` 取单条详情。
-   - 不再使用时调用 `DeleteMaterialById`，以 `Data`（boolean）判断删除结果。
-4. **结果判定**：不要只看 `HttpStatusCode`，应以 `Success` 为准，失败时结合 `Code`、`Message` 与 `RequestId` 排查。错误码见 [错误中心](https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode)。
+1. 获取 `AgentKey`（参见控制台 AccessKey / AppId / AgentKey 获取说明），确认调用方 RAM 用户或角色已被授予对应 `aimiaobi:*` Action。
+2. 在 OpenAPI Explorer 中调试并生成 SDK 示例，免去手工签名：
+   - `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/SaveMaterialDocument`
+   - 其余接口替换末段接口名即可（`UpdateMaterialDocument` / `DeleteMaterialById` / `GetMaterialById` / `ListMaterialDocuments`）。
+3. 典型写入-检索链路：`SaveMaterialDocument` 拿到素材 ID → `ListMaterialDocuments` 按 `DocTypeList` + 时间范围分页巡检 → `GetMaterialById` 取正文 → `UpdateMaterialDocument` 修订元数据或内容 → `DeleteMaterialById` 清理。
+4. 更新时须同时传 `Id` 与 `DocType`（`DocType` 为必填），否则请求不合法；未传的可选字段行为（保留或置空）文档未说明，建议按「全量覆盖」保守处理，先 Get 再回填。
+
+写入示例（[SaveMaterialDocument - 保存素材](../../raw/_short/api-aimiaobi-2023-08-01-savematerialdocument-c9fe1c0e21a3e01f.md) 的参数组合）：
+
+```json
+{
+  "AgentKey": "c160c841c8e54295bf2f441432785944_p_efm",
+  "DocType": "plainText",
+  "Title": "新闻标题",
+  "Author": "作者名称",
+  "PubTime": "2023-04-11 06:14:07",
+  "DocKeywords": ["关键词"],
+  "SrcFrom": "UserUpload",
+  "TextContent": "文本内容",
+  "ShareAttr": 1,
+  "BothSavePrivateAndShare": false,
+  "Summary": "摘要"
+}
+```
 
 ## 限制和注意事项
 
-- **枚举值在请求与响应中不一致**，需做映射，不要直接把查询结果回填到写入接口。
-
-> **注意**：`DocType` 在请求参数中为 `html / plainText / image / pdf / word / excel / csv / jsonLine`，而 Get / List 的响应字段说明为 `pdf、word、url、image`；`SrcFrom` 请求侧为 `UserUpload / IntellijSearch / HotViewPoint`，响应侧为 `user_upload / search / viewpoint`。以请求侧枚举作为写入依据，读取时兼容两套取值。
-
-> **注意**：`ShareAttr` 语义在文档中不统一——写入与过滤参数描述为「0 个人私有 / 1 业务空间共享」，而 [GetMaterialById - 获取素材](../../raw/_short/api-aimiaobi-2023-08-01-getmaterialbyid-22e7878700a6f08e.md) 与 List 的响应描述为「按位存储：第 1 位业务空间共享、第 2 位租户内共享、第 3 位系统范围共享」。跨租户/系统级共享能力未在写入参数中开放，建议只使用 `0` / `1`，并对返回值做位运算解析。
-
-> **注意**：`CreateUser` / `UpdateUser` 声明为 string，但官方 JSON 示例中为数字（如 `1`）。反序列化时应使用宽松类型（如 `JsonNode` / `interface{}`）避免类型异常。
-
-- **字段覆盖不对称**：`FileKey`、`FileAttr`、`CreateUserName`、`UpdateUserName` 仅在 List 响应中定义，`GetMaterialById` 未列出；需要文件元信息时优先走 List。
-- **URL 生命周期**：`PublicUrl` 是**临时**对外公开地址，不可长期缓存；`Url` 为内部存储地址（支持 `http://`、`file://`、`ftp://`），长期保存但到期删除；`ExternalUrl` 仅作来源记录，不保证可访问。
-- **图片类素材**：`TextContent` 为空，内容需通过 `ThumbnailInBase64` 或 URL 获取；Base64 缩略图会显著增大响应体，列表场景建议控制 `Size`。
-- **分页默认值**：`Size` 默认 10，文档未给出上限与深分页限制，大批量导出建议按 `CreateTimeStart/End` 分片 + 分页遍历。
-- **幂等性**：Save 无幂等参数，重复调用会产生多条素材；`BothSavePrivateAndShare=true` 时会同时写入私有库与共享库，注意去重。
-- **文档示例为占位值**：各接口「正常返回示例」中 `Code` 为 `DataNotExists`、`Success` 为 `false`，属于字段示意而非真实成功响应，勿据此判断成功语义。
-- `ListMaterialDocuments` 的 `Query` 描述为「对 title、content、content 的综合查询」，存在重复表述，实际覆盖字段建议以联调结果为准。
+- **成功判定**：以 `Success` 为准，不要仅看 `HttpStatusCode == 200`。五个接口文档中的「正常返回示例」均为 `Code: "DataNotExists"`、`Success: false`、`Message: "数据不存在"`，那是字段占位示例而非成功响应。
+- **空间隔离**：`AgentKey` 必填且决定数据可见范围；跨空间读取同一 `Id` 会返回数据不存在类错误。
+- **共享写入不可逆语义**：`BothSavePrivateAndShare=true` 会同时产生私有与共享两份记录，Update 不支持该参数，需在 Save 阶段决策。
+- **图片素材**：`TextContent` 为空，内容需通过 `ThumbnailInBase64` 或 `Url` / `PublicUrl` 获取。
+- **URL 时效性**：`PublicUrl` 为临时公开地址，不可长期缓存；`Url` 为内部存储地址且「到期删除」，长期引用请保存 `Id` 或 `FileKey`。
+- **分页默认值**：`Size` 默认 10，文档未给出上限；大批量导出请自行分页并控制并发。
+- **错误码**：统一查阅 `https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode`。
+- **文档未覆盖项**：素材大小/条数配额、限流阈值、字段长度上限、Update 的部分更新语义均未在本目录文档中说明，需通过实测或工单确认。
 
 ## 来源文档
 
 - [妙笔-素材库](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-materi-003bbdd8075e111b.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-pen-material-library)
 - [SaveMaterialDocument - 保存素材](../../raw/_short/api-aimiaobi-2023-08-01-savematerialdocument-c9fe1c0e21a3e01f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-savematerialdocument)
 - [DeleteMaterialById - 删除素材](../../raw/_short/api-aimiaobi-2023-08-01-deletematerialbyid-ce963e1d0cf3a2f3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletematerialbyid)
-- [GetMaterialById - 获取素材](../../raw/_short/api-aimiaobi-2023-08-01-getmaterialbyid-22e7878700a6f08e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getmaterialbyid)
 - [UpdateMaterialDocument - 更新素材](../../raw/_short/api-aimiaobi-2023-08-01-updatematerialdocument-a325206d60bcfb13.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-updatematerialdocument)
 - [ListMaterialDocuments - 获取素材列表](../../raw/_short/api-aimiaobi-2023-08-01-listmaterialdocuments-d2cab230af7fc017.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listmaterialdocuments)
+- [GetMaterialById - 获取素材](../../raw/_short/api-aimiaobi-2023-08-01-getmaterialbyid-22e7878700a6f08e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getmaterialbyid)
 
 

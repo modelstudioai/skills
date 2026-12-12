@@ -40,7 +40,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-add-connector
 | `connectorName` | 是 | string | 数据集名称，长度 1~20 个字符。 |
 | `description` | 是 | string | 数据集描述信息，长度 1~200 个字符。 |
 | `fileConnectorConfig` | 是 | object | 文件数据集配置。子字段 `storeType`（string，必填，存储类型：`PLATFORM`（平台托管）或 `CUSTOM`（自定义 OSS））、`regionId`（string，OSS 地域 ID，当 storeType 为 `CUSTOM` 时需要）、`bucketName`（string，OSS Bucket 名称，当 storeType 为 `CUSTOM` 时需要）。 |
-| `aclEnabled` | 否 | boolean | 是否开启文件 ACL 权限。默认 `false`。传 `true` 时，服务端先校验当前工作空间是否具备开启 ACL 的资格。只接受 JSON 布尔值，字符串和显式 `null` 均无效。 |
+| `aclEnabled` | 否 | boolean | 是否开启文件 ACL 权限。默认 `false`。只接受 JSON 布尔值，字符串和显式 `null` 均无效。 |
 
 <a id="请求示例"></a>
 

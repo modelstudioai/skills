@@ -1,70 +1,84 @@
 # agent development application gallery
 
-应用广场是百炼平台「应用开发（Agent Development）」下的官方应用目录，集中收录了阿里云及通义系列已封装好的行业 Agent 与解决方案类产品。开发者可以直接从这里进入具体应用的能力说明与接入文档，避免从零搭建智能体。本页对 [应用广场](../../raw/application-user-guide/agent-development/application-gallery.md) 的收录范围做结构化梳理，便于按场景快速定位目标应用。
+应用广场是百炼（Model Studio）智能体开发模块下的官方应用索引入口，集中列出平台已封装好的官方 Agent、行业垂类应用与解决方案类产品。开发者可以直接复用这些成品能力，而不必从零编排提示词、工具与工作流。本页对 [应用广场](../../raw/application-user-guide/agent-development/application-gallery.md) 的目录做分类整理，并给出接入前需要确认的信息清单。
 
-## 收录的应用清单
+## 应用清单与分类
 
-以下清单来自 [应用广场](../../raw/application-user-guide/agent-development/application-gallery.md) 的目录结构，按能力场景归类（子文档路径均相对于 `application-gallery/`）：
+以下条目与 [应用广场](../../raw/application-user-guide/agent-development/application-gallery.md) 目录一一对应，子文档路径均相对于 `application-gallery/`。
 
-| 场景 | 应用 | 子文档 |
+### 多模态与音视频生成
+
+| 应用 | 能力方向 | 子文档 |
 | --- | --- | --- |
-| 教育辅导 | 官方应用-通义拍照解题辅导 | `edu-tutor.md` |
-| 语音与音频 | 官方应用-通义听悟 Agent | `official-application-tingwu-agent.md` |
-| 语音与音频 | 官方应用-通义音频播客生成 | `official-application-aipodcast.md` |
-| 多模态 | 官方应用-多模态交互开发套件 | `multimodal-products.md` |
-| 多模态 | 官方应用-通义多模态翻译 | `official-application-tongyi-translate.md` |
-| 数据分析 / BI | 官方应用-析言 GBI | `xiyan-gbi.md` |
-| 数据分析 / BI | 官方应用-通义数据挖掘 | `tongyi-docmining.md` |
-| 垂直行业 | 通义法睿（法律） | `tongyi-farui.md` |
-| 垂直行业 | 通义点金（金融） | `tongyi-dianjin.md` |
-| 客服 / CCAI | 官方应用-伶鹊 CCAI-对话分析 AIO | `official-application-lingque-ccai-dialogue-analysis-aio.md` |
-| 客服 / CCAI | 官方应用-伶鹊 CCAI-语音对话机器人 | `official-application-lingque-ccai-voice-dialogue-robot.md` |
-| 客服 / CCAI | 官方应用-伶鹊 CCAI-客服对话 Agent | `official-application-voicepica-ccai-beebot-agent.md` |
-| 检索 / 搜索 | 官方应用-通义深度搜索 | `tongyi-deepsearch.md` |
-| 检索 / 搜索 | 官方应用-千问联网检索 Agent | `web-search-agent.md` |
-| 行业解决方案 | 官方应用-全妙解决方案类产品 | `quanmiao-solution-products.md` |
-| 行业解决方案 | 官方应用-全妙轻应用系列 | `quanmiao-light-application-series.md` |
+| 通义拍照解题辅导 | 图像输入 + 题目解析/辅导 | `edu-tutor.md` |
+| 通义听悟 Agent | 语音转写与会议/音频内容理解 | `official-application-tingwu-agent.md` |
+| 通义音频播客生成 | 文本到播客音频生成 | `official-application-aipodcast.md` |
+| 多模态交互开发套件 | 多模态实时交互的集成套件 | `multimodal-products.md` |
+| 通义多模态翻译 | 含非文本模态的翻译 | `official-application-tongyi-translate.md` |
 
-## 能力范围
+### 数据分析与检索
 
-从目录构成可以看出应用广场覆盖的能力类型：
+| 应用 | 能力方向 | 子文档 |
+| --- | --- | --- |
+| 析言 GBI | 自然语言到数据查询/BI 分析 | `xiyan-gbi.md` |
+| 通义数据挖掘 | 文档/数据结构化抽取 | `tongyi-docmining.md` |
+| 通义深度搜索 | 多轮检索与研究报告式输出 | `tongyi-deepsearch.md` |
+| 千问联网检索 Agent | 联网搜索增强的问答 | `web-search-agent.md` |
 
-- **多模态输入输出**：图像（拍照解题）、音频（听悟、播客生成）、实时多模态交互套件、多模态翻译。
-- **结构化数据与文档理解**：自然语言查询数据（析言 GBI）、文档/数据挖掘。
-- **检索增强**：深度搜索与联网检索 Agent，可作为需要实时外部信息的 Agent 组件参考。
-- **对话式客服链路**：对话分析、语音对话机器人、客服对话 Agent，覆盖「会话分析 → 语音交互 → 客服应答」的完整链条。
-- **垂直领域封装**：法律、金融，以及全妙系列的解决方案与轻应用。
+### 行业垂类
 
-> **注意**：[应用广场](../../raw/application-user-guide/agent-development/application-gallery.md) 本身是一个索引页，**未列出各应用底层使用的模型、上下文长度、并发或计费信息**。选型时不要假设所有官方应用共用同一模型或同一套调用协议，需进入对应子文档确认。
+| 应用 | 能力方向 | 子文档 |
+| --- | --- | --- |
+| 通义法睿 | 法律场景 | `tongyi-farui.md` |
+| 通义点金 | 金融场景 | `tongyi-dianjin.md` |
+
+### 全妙系列
+
+| 应用 | 说明 | 子文档 |
+| --- | --- | --- |
+| 全妙解决方案类产品 | 面向完整业务场景的解决方案集合 | `quanmiao-solution-products.md` |
+| 全妙轻应用系列 | 粒度更小的单点能力应用集合 | `quanmiao-light-application-series.md` |
+
+### 伶鹊 CCAI（客服与对话）
+
+| 应用 | 能力方向 | 子文档 |
+| --- | --- | --- |
+| 对话分析 AIO | 会话质检与对话分析 | `official-application-lingque-ccai-dialogue-analysis-aio.md` |
+| 语音对话机器人 | 语音链路的外呼/接待机器人 | `official-application-lingque-ccai-voice-dialogue-robot.md` |
+| 客服对话 Agent | 文本客服对话 Agent | `official-application-voicepica-ccai-beebot-agent.md` |
+
+## 支持的模型与功能
+
+应用广场中的应用以**官方封装的成品服务**形式提供，而非裸模型接口：调用方通常只需传入业务输入（文本、图片、音频、会话记录等），由应用内部完成模型选择、工具编排与后处理。
+
+> **注意**：[应用广场](../../raw/application-user-guide/agent-development/application-gallery.md) 本身只是一个目录页，不声明任何底层模型名称、模型版本或能力边界。各应用实际使用的模型、是否支持流式输出、支持的输入模态与语种，必须以对应子文档为准，不要按应用名称推断。
+
+## 关键参数（接入前确认清单）
+
+目录页不提供参数定义。在集成任一应用前，请在其子文档中逐项确认：
+
+- **应用标识**：应用 ID / 方案编码，以及是否需要先在控制台创建或开通实例。
+- **鉴权与归属**：API Key 获取方式、Workspace（业务空间）与地域要求。
+- **调用形态**：同步 API、异步任务（提交 + 轮询/回调）、还是 SDK/套件集成。音视频与深度搜索类应用多为异步长耗时任务。
+- **输入约束**：文件格式、大小/时长上限、单次并发与 QPS 限制。
+- **输出结构**：返回字段 schema、中间过程是否可见、结果文件的有效期。
+- **计费口径**：按 token、按调用次数还是按音视频时长计费，是否有免费额度。
 
 ## 使用方式
 
-1. 在百炼控制台进入「应用开发 → 应用广场」，按上表场景定位目标应用。
-2. 打开该应用的子文档，确认其形态：是可直接体验的在线应用、可复制的应用模板，还是以 API/SDK 形式提供的服务。
-3. 按子文档说明完成开通/授权，获取调用凭证与必要标识（如应用 ID、服务 endpoint）。
-4. 在业务侧集成，并对照子文档中的输入输出结构做联调。
+1. 在应用广场目录中按上文分类定位目标应用。
+2. 打开对应子文档，确认开通条件（部分行业应用与解决方案可能需要申请或商务开通）与调用协议。
+3. 准备 API Key 与业务空间信息，按子文档给出的端点/SDK 完成一次最小调用验证。
+4. 将应用调用嵌入自有业务链路；若成品能力不满足需求，再转向自定义智能体/工作流开发。
 
-## 关键参数确认清单
+## 限制与注意事项
 
-由于索引页不含参数定义，接入前请在各应用子文档中逐项核对：
+- **本页仅为索引**：不包含 API 签名、请求示例与错误码，任何实现细节都需下钻到子文档。
+- **命名前缀不统一**：目录中「通义法睿」「通义点金」未带 `官方应用-` 前缀，而多数条目带有该前缀；按名称检索或做自动化目录同步时需做前缀归一化。
+- **条目性质不一致**：「多模态交互开发套件」「全妙解决方案类产品」「全妙轻应用系列」是**集合/套件**而非单个应用，其子文档下可能还有二级列表，接入成本与单应用不同。
+- **目录可能滞后**：应用广场的上线/下线以控制台实际展示为准。
 
-- **鉴权方式**：API-Key、AccessKey 或子账号授权，是否需要单独开通服务。
-- **调用标识**：`app_id` / 服务编码 / 工作空间（Workspace）等必填标识。
-- **接口协议**：HTTP 同步、SSE 流式、WebSocket（实时语音/多模态交互类应用常见）。
-- **输入约束**：文件格式与大小、音视频时长、图片分辨率、单次请求条数。
-- **输出结构**：是否返回引用来源、中间步骤、结构化 JSON 字段。
-- **限流与计费**：QPS/并发上限、免费额度、按 token 或按次计费。
-
-## 限制和注意事项
-
-- 官方应用多为**面向特定场景的封装产品**，可定制程度低于自建 Agent；若需要自定义 Prompt、知识库与工具编排，应走自建应用路径而非直接改造官方应用。
-- 部分应用（如伶鹊 CCAI 系列、全妙解决方案类）属于**独立商业化产品**，可能需要单独申请开通或联系商务，不能仅凭百炼 API-Key 直接调用。
-- 语音、播客、实时多模态交互类应用对**时延与连接方式**敏感，建议优先使用流式/WebSocket 接口并做好断连重试。
-- 联网检索与深度搜索类应用返回的是**外部网页内容**，需自行做事实校验与内容合规过滤。
-
-> **注意**：目录中的应用命名存在新旧混用（如「伶鹊 CCAI-客服对话 Agent」的子文档仍为 `voicepica-ccai-beebot-agent.md`），说明部分产品经历过品牌或命名调整。以子文档中的实际接口名与产品名为准，不要按目录标题推断 API 路径。
-
-> **注意**：应用广场的收录列表会随产品上下线变化，本页清单为 [应用广场](../../raw/application-user-guide/agent-development/application-gallery.md) 的快照。集成前请以控制台实际可见的应用列表和最新子文档为准。
+> **注意**：文档中的链接均为 `application-gallery/*.md` 相对路径，属于原始文档目录结构。在 Wiki 中引用原始文档时需使用两级回溯（`../../raw/...`），直接复制目录中的相对路径会导致链接失效。
 
 ## 来源文档
 

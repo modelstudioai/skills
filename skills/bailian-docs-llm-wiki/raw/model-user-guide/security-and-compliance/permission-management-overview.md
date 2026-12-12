@@ -328,7 +328,7 @@ RAM 用户默认无权查看阿里云账单和购买阿里云预付费产品，�
 
 ### 1\. 如何获取业务空间 ID 呢？
 
-请参考应用开发的[获取Workspace ID](../../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。
+请参考应用开发的[获取Workspace ID](../../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。
 
 <a id="2-如何使用子业务空间调用模型"></a>
 
@@ -344,7 +344,7 @@ RAM 用户默认无权查看阿里云账单和购买阿里云预付费产品，�
 
 ### 3\. 如何使用特定业务空间的应用？
 
-使用 API 管理、调用特定业务空间的应用需要同时设置 [APP ID 和 Workspace ID](../../application-api-reference/application-call/obtain-the-app-id-and-workspace-id.md)。
+使用 API 管理、调用特定业务空间的应用需要同时设置 [APP ID 和 Workspace ID](../../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md)。
 
 <a id="4-已配置-aliyunbailianfullaccess-但仍无法管理业务空间怎么办"></a>
 

@@ -1,155 +1,123 @@
-# 函数调用与工具调用
+# 函数调用（Function Calling）
 
-函数调用（Function Calling）指模型根据用户输入与工具的名称、描述、参数 schema，自主判断是否调用某个外部工具并生成结构化调用参数；工具调用（Tool Calling）是其在百炼平台上的广义形态，除自定义函数外还涵盖内置工具、插件、MCP 服务与知识库检索。二者共同构成模型突破自身能力边界（实时信息、精确计算、代码执行、外部系统操作）的统一机制。
+函数调用是让模型在对话过程中输出结构化的工具调用请求（函数名 + JSON 参数），由应用侧执行后把结果回传给模型继续生成的一种能力。它是百炼平台上连接「模型推理」与「业务系统 / 外部数据」的标准机制，也是 Agent、视觉 Agent、实时语音助手等场景的执行基础。
 
-## 基本机制
+## 基本工作流
 
-一次完整的工具调用是一个闭环：
+1. **声明工具**：请求中通过 `tools` 传入函数定义（名称、描述、JSON Schema 参数）。
+2. **模型决策**：模型判断需要调用工具时，不返回自然语言答案，而返回 `tool_calls`（函数名 + `arguments` JSON 字符串）。
+3. **应用执行**：开发者在自己的服务里执行函数，模型本身不执行任何代码。
+4. **回传结果**：把执行结果作为工具消息追加到 `messages`，再次请求模型。
+5. **生成回复**：模型基于工具结果输出最终答案；必要时可多轮循环。
 
-1. **声明工具**：请求中给出工具名称、自然语言描述、入参 schema（或平台侧已配置好的插件/MCP/内置工具）。
-2. **模型决策**：模型结合「用户输入 + 工具名称 + 工具描述」判断是否召回、召回哪个工具，并抽取参数。
-3. **执行工具**：由客户端代码执行（自定义 function），或由平台执行（内置工具、插件、MCP、Responses 内置工具）。
-4. **回传结果**：工具返回值与用户内容合并再次输入模型。
-5. **生成回复**：模型对结果筛选、重组后输出最终答案；必要时进入下一轮调用（多步规划）。
+> 例外：Responses 接口的内置工具（联网搜索、代码解释器、网页抽取）以及 Managed Agents 的内置工具由**服务端执行**，无需应用侧回传结果。
 
-因此，**工具描述的质量直接决定召回准确率**，这是所有场景共通的第一优化点。
+## 在百炼各场景中的使用
 
-与之相对的是**编排式调用**：工作流应用中的插件/MCP 节点按可视化编排顺序执行，不由模型主动规划；知识库节点的「必定调用」也属于此类。选型时先确定需要「模型自主决策」还是「流程确定可复现」。
+### 文本生成接口
 
-## 各场景中的使用方式
+四套接口（OpenAI 兼容 Chat Completions、OpenAI 兼容 Responses、Anthropic 兼容 Messages、DashScope）共享同一套 API Key 与模型名，均支持工具调用，差异在参数命名与内置工具能力：
 
-### 1. 模型 API 直调
-
-四套文本生成接口共享同一套模型与 API Key，但工具能力覆盖不同：
-
-| 接口 | 端点后缀 | 工具调用形态 |
+| 接口 | 工具声明位置 | 特点 |
 | --- | --- | --- |
-| OpenAI 兼容 Chat Completions | `/compatible-mode/v1/chat/completions` | 客户端声明函数、自行执行并回传结果，迁移成本最低 |
-| OpenAI 兼容 Responses | `/compatible-mode/v1/responses` | 支持内置工具（联网搜索、代码解释器等）与服务端上下文托管，Agent 原生能力最完整 |
-| Anthropic 兼容 Messages | `/apps/anthropic/v1/messages` | 支持思考与工具调用，用于迁移存量 Anthropic 应用 |
-| DashScope | `/api/v1/services/aigc/...` | 原生接口，功能集与参数支持最完整 |
+| Chat Completions | `tools` | 覆盖面最广，可直接复用 OpenAI SDK 与第三方工具生态 |
+| Responses | `tools` | 自定义函数 + 平台内置工具；服务端管理上下文，减少手工回传 |
+| Anthropic Messages | `tools` | 迁移 Anthropic 应用，支持思考与工具调用 |
+| DashScope | `parameters.tools` | 参数与功能集最完整 |
 
-Responses 的支持模型为白名单制（`qwen4-max`、`qwen3.8-max`、`qwen3.7-plus`、`deepseek-v4-pro`、`glm-5.3`、`kimi-k3` 等）；**不在列表中的百炼直供文本模型仅具备基础兼容能力，内置工具等 Agent 能力受限**。需要服务端托管多轮工具调用历史时，可配合 Conversations 接口。
+### 视觉理解
 
-### 2. 托管智能体（Managed Agents）Agent API
+- 仅 `qwen3-vl-plus`（**华北2·北京**）与 `gui-plus-2026-02-26` 快照支持 Function Calling，可用于视觉 Agent（看图 → 调工具 → 执行）。
+- `qwen-vl-ocr`、`qwen3.5-ocr`、`gui-plus` 稳定版在所有地域**均不支持**函数调用。
+- 同一模型跨地域能力不一致：`qwen3-vl-plus` 在新加坡、法兰克福、弗吉尼亚、中国香港均不支持 Function Calling，但结构化输出全地域可用。**只需固定 JSON 时用结构化输出替代函数调用**，可避免地域限制。
 
-工具以「工具包」形式按类型分组配置在 `tools[]` 中：`builtin_toolkit`（至多一项）与 `mcp_toolkit`（可多项）。内置工具包括 `bash`、`write`、`read`、`edit`、`glob`、`grep`、`web_search`、`web_fetch`、`todo_write`、`mark_artifacts`、`search_knowledgebases`。工具执行由平台负责，开发者只需配置开关与审批策略。
+### 实时语音对话（Qwen-Audio）
 
-### 3. OpenAI 兼容 Agents API
+- Qwen-Audio Realtime 系列（3.1 / 3.0 的 plus 与 flash）均支持 Function Calling，3.1 realtime 可与 `enable_search` 联网搜索同时启用。
+- `qwen-audio-3.1-live` 通过 `session.tools` 声明前台函数，并区分两种任务委派模式：
+  - **Client 模式**：应用侧执行任务，模型负责对话与进度播报；
+  - **Responses 模式**：由百炼调用 `session.delegation.responses.model` 指定的后台模型（如 `qwen4-max`），后台模型 Token 另行计费。
+- 注意区分连接 URL 的 `model=qwen-audio-3.1-live`（服务入口）与 `session.model`（实际对话模型）。
 
-Agent 对象保存工具配置，实际执行由 Session 负责。`tools[]` 每项必须有 `type`，取值 `function`、`mcp`、`web_search`、`automations`。请求需带 `OpenAI-Beta: agents=v1`。
+### Agents API 与 Managed Agents
 
-### 4. Flow Agent 应用与插件
+- **Agents API**：Agent 对象的 `tools` 数组支持 `function`、`mcp`、`web_search`、`automations` 等类型。Agent 接口只保存配置，实际调用在 Session 侧发生。
+- **Managed Agents**：函数调用被平台化为内置工具（`bash`、`read`/`write`/`edit`、`glob`/`grep`、`web_search`/`web_fetch`、`todo_write` 等）与 MCP 工具，在托管沙箱中执行，事件持久化并通过 SSE 推送。多智能体编排工具（`create_agent`、`wait_for_agents`、`submit_result` 等）由平台自动注入，**不需要在 `tools` 中声明**。
+- 纯 LLM、无工具调用的 Session 可不绑定 `environment_id`；需要 bash / 文件读写时才需要沙箱。
 
-- **Agent 2.0**：知识库与 MCP 统一抽象为工具，由模型自主规划调用顺序，可完整展示每轮「规划-执行-反思」链路。
-- **Agent 1.0**：先检索知识库，再决策是否调用其他工具。
-- **工作流应用**：一个插件节点只接入一个工具，一个 MCP 节点只调用一个工具。
-- **插件 = 工具集合**：插件定义域名与鉴权，工具定义 API 路径、入参与出参。官方插件如 `code_interpreter`、`calculator`、`text_to_image`、`quark_search`、`generate_qrcode`、`github_search` 开箱可用，支持在同一任务中组合调用多个工具。
+### 框架集成
 
-### 5. 实时语音（Qwen-Audio-Live）
+LangChain / LangChain4j 中通过 `ChatOpenAI`（改 `base_url`、`api_key`、`model` 三要素）或 `ChatTongyi` 使用百炼模型，工具绑定沿用框架自身的 tool / function 抽象，无需改写业务代码。
 
-支持**前台函数调用**：在 `session.update` 中通过 `session.tools` 声明工具，服务端下发调用事件，客户端执行后经 `session.event` 以 `function_call_output` 回传结果。复杂任务另可委派给应用（Client 模式）或后台 Responses 模型（Responses 模式，`session.delegation.responses.model`）。
+### 意图理解（非标准函数调用）
 
-### 6. 框架集成
+`tongyi-intent-detect-v3` 用于百毫秒级的前置路由，**不使用标准 `tools` 参数**：把工具 JSON 数组写进 System Message 并以 `Response in INTENT_MODE.` 结尾，返回的是带标签的纯文本：
 
-LangChain（Python / JS / Java）等框架可直接复用其 Tool / Agent 抽象，只需替换 `api_key`、`base_url`、`model` 三个参数即可把工具调用链路迁到百炼。
+```text
+<tags>[function call, json response]</tags>
+<tool_call>[{"name": "get_current_weather", "arguments": {"location": "杭州市"}}]</tool_call>
+<content></content>
+```
+
+需正则提取三段后对 `tool_call` 做 `json.loads`，并对未命中标签的情况做兜底。它输出的是「调用意图」，不能直接当作 OpenAI `tool_calls` 结构消费。
 
 ## 关键参数与配置
 
-### 自定义函数声明（OpenAI 兼容 Agents API）
+### 函数定义（通用）
 
-| 字段 | 约束 |
+| 字段 | 说明 |
 | --- | --- |
-| `type` | 固定 `function` |
-| `name` | 必填；同一 Agent 内不可重复 |
-| `description` | 必填字段，可为 `null`；影响召回准确率 |
-| `parameters` | 必填，且必须声明 `type: object` |
+| `type` | 固定 `function`（Agents API 中为 `function` 工具项） |
+| `name` | 函数名；同一 Agent 内不可重复 |
+| `description` | 功能描述，直接影响模型选择工具的准确率；Agents API 中可为 `null` |
+| `parameters` | JSON Schema，**必须声明 `type: object`**，逐字段写明类型、必填与取值范围 |
 
-> `text.format`（`json_schema`）只约束**最终输出**，不影响 Function 调用参数的生成，二者不要混用。
-
-### 工具包开关与审批（Managed Agents）
-
-```json
-{"tools": [{
-  "type": "builtin_toolkit",
-  "default_config": {"enabled": true, "permission_policy": {"type": "always_allow"}},
-  "configs": [
-    {"name": "bash", "enabled": true, "permission_policy": {"type": "always_ask"}},
-    {"name": "search_knowledgebases", "enabled": true,
-     "params": {"knowledge_application_id": "aid-xxxxxxxx"}}
-  ]}]}
+```python
+tools = [{
+    "type": "function",
+    "function": {
+        "name": "get_current_weather",
+        "description": "查询指定城市的实时天气",
+        "parameters": {
+            "type": "object",
+            "properties": {"location": {"type": "string", "description": "城市名"}},
+            "required": ["location"],
+        },
+    },
+}]
 ```
 
-- `default_config.enabled=true`：未单独配置的工具默认启用；为 `false` 时仅启用 `configs` 中显式 `enabled: true` 的工具。
-- `configs[]` 逐工具覆盖，`params` 与 `name`/`enabled`/`permission_policy` 同级。
-- `permission_policy.type`：`always_allow`（直接执行）/ `always_ask`（调用前暂停等待人工确认）。
-- `search_knowledgebases`：`params.knowledge_application_id` 必须非空，值为**知识检索服务 ID**（`aid-...`），不是单个知识库 ID；缺失返回 400，一个 Agent 最多配置一个。
-- 更新 Agent 为**全量替换**语义，需一并保留其他仍在使用的工具配置。
+### 实时语音（session.update）
 
-### MCP 工具
-
-| 场景 | 要点 |
+| 字段 | 说明 |
 | --- | --- |
-| Managed Agents | `mcp_toolkit` 需填 `mcp_server_name`；`mcp_servers[]` 用 `type`（`official`/`customer`）+ `name` 引用服务 |
-| OpenAI 兼容 Agents | `server_label` 必填且同 Agent 内唯一；`transport.type` 为 `http`（`server_url`、可选 `headers`）或 `stdio`（`command`、`cwd`，可选 `args`）；可选 `allowed_tools`（`null` 不过滤）、`required`、`connection_origin`（`service`/`environment`，默认 `service`） |
+| `session.tools` | 前台函数数组，`type=function` + JSON Schema `parameters` |
+| `session.delegation.type` | `client` 或 `responses` |
+| `session.delegation.responses.model` | Responses 模式必填，指定后台任务模型 |
+| `session.instructions` | 填写则**覆盖**内置提示词，影响工具触发行为 |
 
-- `stdio` 的 `cwd` 必须为绝对路径，路径段不含 `.` / `..`。
-- **不要在 `headers` 中放密钥。**
-- Managed Agents 中 MCP 工具的审批策略必须写在 `tools[].type=mcp_toolkit` 的 `default_config` / `configs` 里，**不能**配置在 `mcp_servers[]` 中；工具审批仅支持主智能体，子智能体不支持。
+### 与结构化输出的关系
 
-### 自定义插件的工具级参数
+Agents API 中 `text.format.type = json_schema` **只约束最终输出，不影响 Function 调用**；两者可并存。若业务仅需固定 JSON 而不需要执行外部动作，优先用结构化输出，成本与地域限制都更低。
 
-| 参数 | 说明 |
-| --- | --- |
-| 工具名称 / 描述 | 名称 ≤20 字符；描述影响召回，建议给出使用示例 |
-| 工具路径 | 必须以 `/` 开头，拼接到插件 URL 构成完整地址 |
-| 请求方法 / 提交方式 | `GET`/`POST`；`application/json` 或 `application/x-www-form-urlencoded` |
-| 输入参数 | 名称、描述、类型、传入位置、是否必填、传参方式 |
-| 传参方式 | **大模型识别**：模型从用户输入抽取；**业务透传**：外部原样传入，不做处理 |
-| 输出参数 | 全部必填；描述精简、嵌套层级尽量少，便于模型筛选重组 |
-| 高级配置 | 提供 Query → 入参样例（如 `{"city":"杭州","date":"2025-04-25"}`），降低漏召回/误召回 |
+## 开发者注意事项
 
-Object 类型入参/出参的子属性不能为空，需显式新增。工具只有**已发布**（云市场导入还需启用且调试成功）才能被调用。
-
-### 实时语音
-
-`session.tools` 声明工具 → 服务端调用事件 → `session.event` 携带 `function_call_output` 回传。会话期间必须保持控制 WebSocket 连接。
-
-## 模型与地域支持
-
-工具调用能力**并非所有模型都具备**，且存在地域差异，接入前必须逐项核对：
-
-| 模型 | Function Calling |
-| --- | --- |
-| `qwen3-vl-plus` | 支持，但**仅华北2（北京）**；新加坡、法兰克福、弗吉尼亚、中国香港均不支持 |
-| `qwen-vl-ocr` / `qwen3.5-ocr` | 不支持 |
-| `gui-plus`（稳定版） | 不支持 |
-| `gui-plus-2026-02-26` | 支持 |
-
-- 视觉理解类目中只有 `qwen3-vl-plus` 具备「工具调用 + 结构化输出 + 缓存 + 批量」的完整组合。
-- 插件文档列出的兼容模型为 `qwen-plus`、`qwen-max`，但各模型兼容性存在差异，以控制台实际执行结果为准。
-- 多步规划场景推荐工具调用能力强的千问 Max 系列；Agents API 的 `model` 必须命中当前工作空间可用模型，否则返回 `404 model_not_found`。
-
-## 实践要点
-
-- **描述即接口**：工具名称语义化、描述写清适用场景与示例，是提升召回率最低成本的手段；插件的「高级配置」样例同理。
-- **区分工具调用与联网搜索开关**：`quark_search` 插件会返回搜索结果文本并用于生成；`enable_search` 同样基于夸克搜索，但模型仅参考互联网信息丰富内容，**不返回搜索结果本身**。需要可追溯的引用来源时选前者。
-- **注意工具自身的能力边界**：`quark_search` / `github_search` 只返回标题、链接、摘要，不支持访问详情；`code_interpreter` 不支持外网访问与本地文件上传，依赖为白名单。
-- **高危工具加审批**：`bash`、`write`、`edit` 等建议设为 `always_ask`；注意子智能体不支持审批。
-- **凭证管理**：插件鉴权 Token、MCP 密钥不要下发到前端；不可信环境可配合临时 API Key（TTL 1–1800 秒，默认 60 秒，继承签发 Key 的全部权限）由后端代理调用。
-- **接口选型**：只需模型输出调用意图、执行完全自控 → Chat Completions；希望平台执行内置工具并托管上下文 → Responses 或 Agents / Managed Agents；流程固定可复现 → 工作流节点编排。
-- 各接口的模型支持列表与参数命名并不一致，示例中的模型 ID 也可能滞后，**以对应接口文档与控制台模型市场的实际列表为准**。
+- **先查地域能力表**：函数调用是「按模型 × 地域」开关的能力，海外地域常缺失。跨境部署前务必核对目标地域是否支持，否则应改用结构化输出或做跨地域路由。
+- **API Key 按地域绑定**，跨地域调用返回 401；接入地址推荐使用业务空间专属域名 `https://{WorkspaceId}.<region-id>.maas.aliyuncs.com`。
+- **配置可保存 ≠ 执行时生效**：Agents API 的部分字段（如 `verbosity`）配置层接受多种取值，Session 执行侧却有限制。新增工具配置后建议小流量验证。
+- **模型必须支持工具调用**：OCR 系列、GUI 稳定版、以及部分三方直供模型不具备该能力，传入 `tools` 不会得到预期结果。
+- **工具描述即 Prompt**：`description` 与参数说明写得越明确，误调用和参数幻觉越少；参数尽量用枚举与 `required` 收紧。
+- **执行侧安全**：模型只产出调用请求，实际执行、鉴权、幂等与超时控制全部由应用负责；MCP `http` 配置的 `headers` 中不要放密钥。
 
 ## 关联主题页
 
 - [qwen api reference](../api/qwen-api-reference.md)
 - [toolkits and frameworks](../api/toolkits-and-frameworks.md)
-- [plug in](../guides/plug-in.md)
-- [more about models](../api/more-about-models.md)
 - [get started with models model list visual understanding](../guides/get-started-with-models-model-list-visual-understanding.md)
-- [managed agents api agent api](../api/managed-agents-api-agent-api.md)
-- [openai compatible agents api openai compatible agents api agent](../api/openai-compatible-agents-api-openai-compatible-agents-api-agent.md)
+- [get started with models model list speech to speech](../guides/get-started-with-models-model-list-speech-to-speech.md)
 - [realtime api directory qwen audio live api directory](../api/realtime-api-directory-qwen-audio-live-api-directory.md)
-- [llm application](../guides/llm-application.md)
+- [openai compatible agents api openai compatible agents api agent](../api/openai-compatible-agents-api-openai-compatible-agents-api-agent.md)
+- [agent development managed agents](../guides/agent-development-managed-agents.md)
+- [more models](../api/more-models.md)
 
 

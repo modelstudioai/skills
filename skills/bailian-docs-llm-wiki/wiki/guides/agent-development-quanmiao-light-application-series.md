@@ -1,52 +1,50 @@
 # agent development quanmiao light application series
 
-全妙轻应用系列是百炼（Model Studio）应用广场中的一组官方轻应用，通过 API 方式对外提供能力，调用时需绑定百炼业务空间（workspace）并完成 RAM 授权。本页汇总该系列的文档入口、调用所需的关键参数与鉴权要求，以及常见错误的排查方法。系列总入口见 [官方应用-全妙轻应用系列](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-light-application-series.md)。
+全妙轻应用系列是百炼（Model Studio）应用广场中提供的一组官方轻应用，通过 API 方式对外提供能力，调用时需绑定百炼业务空间（workspace）并完成 RAM 授权。本页汇总该系列的文档入口、调用所需的关键参数，以及目前官方 FAQ 中明确记录的两类高频错误（403 权限错误、历史对话 `No content found`）的排查方法。
 
-## 文档结构与功能范围
+## 文档结构与能力范围
 
-根据 [官方应用-全妙轻应用系列](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-light-application-series.md)，该系列由以下子文档组成，按需查阅：
+根据 [官方应用-全妙轻应用系列](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-light-application-series.md)，该系列由以下子文档组成，开发前建议按顺序阅读：
 
 | 子文档 | 用途 |
 | --- | --- |
-| 更新公告 | 版本变更、能力上线记录 |
+| 更新公告 | 版本变更、能力新增与下线通知 |
 | 计费说明（全妙轻应用） | 计费项与计费方式 |
-| 使用指南 | 控制台侧的使用流程 |
-| 开发文档 | API 接口定义、请求/响应结构、SDK 用法 |
-| 全妙轻应用常见问题 | 鉴权与调用报错排查 |
+| 使用指南 | 控制台侧的应用使用流程 |
+| 开发文档 | API 接口定义、请求/响应结构 |
+| 全妙轻应用常见问题 | 调用报错与排查方案 |
 
-> **注意**：系列入口页仅为目录，未列出具体支持的模型清单、各轻应用的能力边界与接口参数。模型与接口细节请以「开发文档」和「更新公告」为准，不要依据本页推断可用模型。
+> **注意**：[官方应用-全妙轻应用系列](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-light-application-series.md) 本身是目录型页面，未列出具体支持的模型清单、接口列表与计费单价。模型支持范围、限流与配额等信息需以「开发文档」「计费说明」「更新公告」子文档的最新版本为准，不要依据本页推断。
 
-## 关键参数与鉴权
+## 关键参数
 
-调用全妙轻应用 API 前，需要准备以下内容（详见 [全妙轻应用常见问题](../../raw/_short/quanmiao-lightapp-faq-8f9a9b1494eea761.md)）：
+以下参数来自 [全妙轻应用常见问题](../../raw/_short/quanmiao-lightapp-faq-8f9a9b1494eea761.md) 中实际涉及的调用与排错字段：
 
-- **RAM 系统策略**：`AliyunQuanMiaoLightAppFullAccess`。由主账号在 RAM 控制台为 RAM 用户（子账号）或 RAM 角色授予；也可通过 RAM 的 `AttachPolicyToUser` 接口完成授权。
-- **百炼业务空间权限**：除 RAM 策略外，还需为该 RAM 用户/角色授予对应百炼业务空间的访问权限，两者缺一不可。
-- **`workspaceId`**：必须填写调用账号所属业务空间的 ID（形如 `ws_cpgCvmBeG...`）。在百炼控制台的**业务空间详情**对话框中获取，并填入 SDK 调用代码的 `.workspaceId()`。
-- **`agentKey`**：同样在**业务空间详情**对话框中获取，用于标识具体调用的轻应用。
-- **`contents`**：对话内容入参，历史对话场景下需保证上下文完整、格式正确。
+| 参数 / 字段 | 位置 | 说明 |
+| --- | --- | --- |
+| `workspaceId` | 请求参数（SDK 中为 `.workspaceId()`） | 业务空间 ID，形如 `ws_cpgCvmBeG...`。必须填写当前 RAM 用户 / RAM 角色**所属**业务空间的 ID |
+| `agentKey` | 控制台「业务空间详情」对话框 | 与业务空间配套的应用标识参数，与 `workspaceId` 一同获取 |
+| `contents` | 请求参数 | 对话内容。历史对话场景下需保证非空、格式正确、上下文未过期 |
+| `code` / `httpStatusCode` / `success` | 响应外层 | 网关/协议层结果，`successful` + `200` 仅代表请求被受理 |
+| `data.status` / `data.errorMessage` | 响应业务体 | 真实业务结果，`FAILED` 表示本次处理失败 |
+| `requestId` | 响应外层 | 提交工单时必须附带的定位标识 |
 
 ## 使用方式
 
-1. 主账号在 RAM 控制台为调用身份授予 `AliyunQuanMiaoLightAppFullAccess`。
-2. 为该身份授予目标百炼业务空间权限。
-3. 在百炼控制台获取 `workspaceId` 与 `agentKey`，写入调用代码。
-4. 按「开发文档」中的接口定义构造请求（含 `contents`），发起调用。
-5. 解析响应时同时检查外层状态与业务状态，见下节。
+### 1. 授权（调用前必做）
 
-## 常见错误与排查
+调用全妙轻应用 API 需要同时满足两层权限，缺一即返回 403：
 
-### 403：`You are not authorized to do this operation` / `You are not authorized to perform this action`
+1. **RAM 系统策略**：由主账号在 [RAM 控制台](https://ram.console.aliyun.com/) 为 RAM 用户或 RAM 角色授予 `AliyunQuanMiaoLightAppFullAccess`；也可通过 RAM 的 `AttachPolicyToUser` 接口以编程方式授权。
+2. **百炼业务空间权限**：为该 RAM 用户 / RAM 角色授予目标业务空间的访问权限。
 
-账号缺少访问全妙轻应用 API 的权限。按顺序检查：
+### 2. 获取业务空间参数
 
-- 是否已授予 `AliyunQuanMiaoLightAppFullAccess` 系统策略；
-- 是否已授予百炼业务空间权限；
-- `workspaceId` 是否为该 RAM 用户/角色**所属**业务空间的 ID（填错空间同样会 403）。
+在百炼控制台打开 **业务空间详情** 对话框，复制 **业务空间 id** 与 **agentKey**，将业务空间 id 填入调用代码的 `.workspaceId()`。
 
-### 400：`Invalid contents`（历史对话场景）
+### 3. 发起调用并校验业务结果
 
-典型响应：HTTP 状态码 200、外层 `code` 为 `successful`，但业务数据失败：
+接口定义与完整请求示例见系列下的「开发文档」子文档。调用后**必须同时检查外层 `code` 与 `data.status`**，示例响应（失败场景）：
 
 ```json
 {
@@ -63,20 +61,32 @@
 }
 ```
 
-排查方向：
+## 限制和注意事项
+
+### 403：`You are not authorized to do this operation` / `...perform this action`
+
+账号缺少访问全妙轻应用 API 的权限。按以下顺序排查：
+
+- 是否已授予 `AliyunQuanMiaoLightAppFullAccess` 系统策略；
+- 是否已授予对应百炼业务空间权限；
+- `workspaceId` 是否填错——常见错误是填了主账号或其他业务空间的 ID，而非当前 RAM 身份所属业务空间的 ID。
+
+### 历史对话报错：`Invalidcontents code: 400，httpStatusCode: 200`
+
+出现在携带历史对话调用的场景。特征是外层 `code=successful`、`httpStatusCode=200`，但 `data.status=FAILED`、`errorMessage=No content found`，即未找到有效对话内容。排查方向：
 
 - `contents` 是否为空或格式不正确；
 - 历史对话上下文是否完整、是否已过期；
-- 仍无法定位时提交工单，并附上响应体中的 `requestId`。
+- 仍未解决时提交工单，并附响应体中的 `requestId`。
 
-## 限制与注意事项
+> **注意**：该系列接口存在「HTTP 200 + `success: true` 但业务失败」的返回形态（见 [全妙轻应用常见问题](../../raw/_short/quanmiao-lightapp-faq-8f9a9b1494eea761.md) 中的 `No content found` 示例）。客户端不能仅以 HTTP 状态码或 `success` 字段判定成功，需解析 `data.status` 与 `data.results`，否则会把失败请求当作空结果静默吞掉。
 
-> **注意**：HTTP 200、`success: true`、`code: successful` **不代表业务调用成功**。必须判断 `data.status` 是否为 `FAILED` 并读取 `data.errorMessage`，否则会静默丢失失败请求。相关说明见 [全妙轻应用常见问题](../../raw/_short/quanmiao-lightapp-faq-8f9a9b1494eea761.md)。
+> **注意**：错误文案中的 `code: 400` 与响应体中的 `httpStatusCode: "200"` 并不一致，前者属于业务侧错误描述，后者是 HTTP 层状态码；日志与告警规则应分别记录两者，避免按 HTTP 码聚合时漏报。
 
-- RAM 系统策略与业务空间权限是两套独立授权，需同时配置。
-- `workspaceId` 与 `agentKey` 与业务空间强绑定，切换空间后需同步更新代码。
-- 历史对话上下文存在有效期，过期后可能触发 `No content found`。
-- 计费规则与能力更新不在本页覆盖范围，请分别查阅系列下的「计费说明（全妙轻应用）」与「更新公告」。
+### 其他
+
+- 权限策略名称、控制台入口与参数命名可能随版本调整，以「更新公告」和「开发文档」的最新内容为准。
+- 计费口径不在 FAQ 覆盖范围内，接入前请核对「计费说明（全妙轻应用）」。
 
 ## 来源文档
 

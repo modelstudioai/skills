@@ -1,194 +1,204 @@
 # security and compliance
 
-阿里云百炼（Model Studio）的安全合规能力覆盖身份与权限管理、API Key 凭证保护、传输加密与私网接入、输入输出内容安全护栏，以及模型备案与合规资质公示。本页面向开发者，汇总各能力的适用地域、关键参数、接入方式与已知限制，便于在应用设计与上线前完成安全基线配置。整体索引见 [安全合规](../../raw/model-user-guide/security-and-compliance.md)。
+阿里云百炼的安全合规能力覆盖四个层面：**身份与权限**（RAM 角色 + 业务空间隔离 + API Key 权限收窄）、**传输与网络**（input 字段混合加密、PrivateLink 私网调用、安全存储业务空间）、**内容安全**（AI 安全护栏输入输出检测）、**合规备案**（SOC 2 资质、算法/大模型备案号、应用上架材料）。本文按开发者接入视角汇总各能力的开关位置、关键参数与限制，多数能力需要在控制台一次性授权后才在 API 侧生效。
 
 ## 能力总览
 
-| 能力 | 作用 | 地域限制 | 主要入口 |
+| 能力 | 作用 | 地域限制 | 生效方式 |
 | --- | --- | --- | --- |
-| 权限管理 | 业务空间级模型授权、限流、用户与 API Key 管理 | 全地域（空间不跨地域） | 控制台全局管理 / 业务空间管理 |
-| API Key 防泄漏与排查 | 临时 Key、IP 白名单、模型范围、预算止损、日志取证 | 全地域 | API Key 管理、模型用量、模型监控、ActionTrail |
-| 推理内容加密 | 对 `input` 做 AES+RSA 混合加密 | 见 SDK/HTTP 支持 | DashScope SDK / HTTP |
-| PrivateLink 私网调用 | VPC 内经内网调用模型/应用 API | 北京、新加坡、弗吉尼亚、法兰克福、中国香港等控制台地域 | 控制台 **设置 > 网络配置** |
-| 安全存储业务空间 | 数据落在客户自有 OSS/ADB/ES | 仅华北2（北京），需商务开通 | 业务空间管理（空间类型=安全存储空间） |
-| AI 安全护栏 | 输入输出违规内容检测 | 仅华北2（北京） | 安全管理页面 / 请求头 |
-| 备案与合规资质 | 算法备案号、大模型备案号、SOC 2、隐私说明 | — | 文档公示页 |
+| 业务空间权限管理 | 模型调用/训练/部署授权、限流、用户与页面权限 | 空间不跨地域 | 控制台全局管理菜单 |
+| API Key 权限收窄 | IP 白名单、模型范围、临时 Key | 各地域 Key 独立 | Key 创建/编辑面板 |
+| 请求体加密 | 对 `input` 做 AES+RSA 混合加密 | — | SDK 开关或 HTTP 请求头 |
+| PrivateLink 私网调用 | 流量不经公网 | 见下文地域表 | 控制台网络配置 + 关联业务空间 |
+| 安全存储业务空间 | 数据落到自有 OSS/ADB/ES | 仅华北2（北京），需商务开通 | 反向终端节点 + MSE 网关 |
+| AI 安全护栏 | 输入输出违规内容检测 | 仅华北2（北京） | 请求头或业务空间开关 |
 
 ## 身份与权限管理
 
-依据 [权限管理](../../raw/model-user-guide/security-and-compliance/permission-management-overview.md)，**业务空间是精细化权限管理与账单分账的最小单元**，且不能跨地域存在（各地域的“默认业务空间”是彼此独立的空间）。
+详见 [权限管理](../../raw/model-user-guide/security-and-compliance/permission-management-overview.md)。
 
-三种角色：
+**三种角色：**
 
-- **超级管理员**：阿里云主账号，或拥有 `AliyunBailianFullAccess` 系统策略的 RAM 用户；可跨空间管理模型授权/限流、用户、API Key。
-- **业务空间管理员**：在“编辑权限 > 其他”中勾选**管理员**的 RAM 用户；管理本空间用户、页面权限与 API Key，隐含该空间全部页面访问权。
-- **普通用户**：仅使用被授权的空间、页面与资源。
+- **超级管理员**：阿里云主账号，或拥有 `AliyunBailianFullAccess` 系统策略的 RAM 用户。可跨地域、跨空间管理模型授权与限流、用户、API Key，并可通过 ModelStudio OpenAPI 管理业务空间。
+- **业务空间管理员**：在业务空间「编辑权限 → 其他」中勾选**管理员**的 RAM 用户，可管理本空间用户、页面权限与 API Key，但不能改模型授权与限流。
+- **普通用户**：仅使用被授权的资源。
 
-模型维度的授权（仅超级管理员可配置）：
+**业务空间是精细化权限与分账的最小单元**，关键约束：
 
-| 授权项 | 说明 |
-| --- | --- |
-| 模型调用 | 控制该模型在本空间可否经控制台/API 调用，并设置请求数限流与 Token 限流 |
-| 模型训练 | 控制该模型可否在本空间调优及调优后部署 |
-| 模型部署 | 控制该模型可否在本空间直接部署 |
+- 单个业务空间不能跨地域，各地域的默认业务空间是彼此独立的空间。
+- **默认业务空间无法做模型调用/训练/部署限制，也无法限流**；需要隔离时必须新建非默认业务空间。
+- 限流在「模型列表 → 当前空间限流」中分别设置请求数与 Token 数，时间单位支持 1、2、3、5、10、30、60 秒；未设置时共享账号级总配额。
 
-限流时间单位支持 1、2、3、5、10、30、60 秒；**未设置限流时该空间共享账号级总配额**。
-
-> **注意**：默认业务空间无法设置模型调用/训练/部署限制，也无法限流。需要权限隔离或独立成本核算的业务，必须新建非默认业务空间。
-
-> **注意**：文档中的权限对照表将 “OpenAPI 接口权限” 标为三种角色均“不支持”，但同一文档正文又说明超级管理员可通过 ModelStudio OpenAPI 创建/查询/删除业务空间并配置模型授权与限流。两处口径不一致，实际以控制台与 OpenAPI 授权页面的当前能力为准。
+> **注意**：权限对照表将「OpenAPI 接口权限」标为三种角色均"不支持"，但同一文档正文又说明超级管理员可通过 ModelStudio OpenAPI 管理业务空间、且 OpenAPI 接口权限需由阿里云主账号添加。以正文为准：OpenAPI 权限属于需主账号单独授予的项，不在业务空间角色体系内。
 
 ## API Key 安全
 
-### 防泄漏基线
+### 防泄漏配置
 
-[API Key 防泄漏最佳实践](../../raw/model-user-guide/security-and-compliance/api-key-leak-prevention.md) 将风险拆为泄漏概率、暴露时间、单次权限范围、异常持续时长四个因子，对应三层手段：
+参见 [API Key 防泄漏最佳实践](../../raw/model-user-guide/security-and-compliance/api-key-leak-prevention.md)。
 
-**1. 缩短暴露时间**
+| 手段 | 关键参数/上限 | 说明 |
+| --- | --- | --- |
+| 临时 API Key（`st-` 前缀） | `expire_in_seconds`：1~1800，默认 60 | 由后端用长期 Key 通过 OpenAPI 签发，前端直连使用；到期自动失效，**不支持提前删除**；继承签发它的长期 Key 的全部权限 |
+| IP 白名单 | 最多 50 个 IP/网段 | 权限设为**自定义**后可配；默认放通全部 IPv4，需填百炼看到的公网出口地址（NAT/代理场景不是内网地址） |
+| 访问模型范围 | 最多 30 个模型 | 受业务空间已授权模型约束，防止泄漏后被用于高成本模型 |
+| 预算与告警 | 账号/业务空间/单 Key 维度 | 开启「达到预算后立即停止」后耗尽返回 **429** |
+| 私网连接 | — | Key 泄漏后外部网络不连通即无法调用 |
 
-- 长期 Key 仅创建时完整展示一次，直接写入 KMS 或部署平台 Secret，不经截图/聊天/文档中转；禁止出现在前端产物、代码仓库、Notebook 输出、Prompt/知识库/Agent 上下文、URL 查询参数、日志与异常堆栈中。
-- 客户端（浏览器/App/小程序）场景由后端签发**临时 API Key**（`st-` 前缀）：默认有效期 60 秒，`expire_in_seconds` 可设 1~1800 秒，到期自动失效，**不支持提前删除**，且**继承签发用长期 Key 的全部权限**。
-- 定期轮换：新建 → 更新引用 → 验证 → 删除旧 Key → 更新台账。**新 Key 不继承旧 Key 的权限与预算配置**。
+基础实践：凭证从环境变量或 KMS/Secret 注入读取，禁止硬编码；CI/CD 接入 gitleaks 等凭证扫描；维护含 Key ID、用途、负责人、最近轮换时间的台账（台账不存完整 Key）；一业务一 Key、生产与测试分离。
 
-**2. 收窄权限范围**
+**轮换要点**：新 Key 不会继承旧 Key 的权限与预算，也不会自动使旧 Key 失效，必须单独删除旧 Key 并验证其无法调用。
 
-- 一业务一 Key、一环境一 Key；Key 的调用范围受归属业务空间约束。
-- 权限设为**自定义**后可配置：IP 白名单（最多 50 个，默认放通全部 IPv4，需填公网出口地址）、访问模型范围（最多 30 个，受空间已授权模型约束）。
-- 高安全场景叠加 PrivateLink 私网调用。
+> **注意**：**2026 年 3 月 25 日及之后创建的 API Key，不会因归属 RAM 用户被删除而级联删除，仍可继续使用**。离岗回收必须显式清点并删除/轮换该用户名下的 Key。
 
-**3. 预警与止损**
+> **注意**：「达到预算后立即停止」存在生效延迟，延迟期间仍计费；预置吞吐（PTU）溢出部分与应用产生的调用暂不支持自动停止。生产关键业务建议只做预警 + 人工处置。
 
-- 为账号/业务空间/单个 Key 设置月度预算与阈值；开启“达到预算后立即停止”后耗尽将返回 `429`。
+### 泄漏后的排查路径
 
-> **注意**：“达到预算后立即停止”存在生效延迟，延迟期间仍计费；预置吞吐（PTU）溢出部分与应用调用暂不支持自动停止，生产关键业务不建议开启自动停止。
+参见 [API Key 泄漏排查](../../raw/model-user-guide/security-and-compliance/api-key-leak-investigation.md)，五步：定位并重置/删除 Key 止损 → 用量与费用锁定异常时段 → 调用日志确认行为 → ActionTrail 核对管理操作 → 定损、轮换、修复泄漏源。
 
-> **注意**：2026 年 3 月 25 日及之后创建的 API Key **不会因归属 RAM 用户被删除而级联删除**，仍可继续调用。人员离岗必须单独清点并删除/轮换其名下 Key。
+| 信息源 | 能得到什么 | 边界 |
+| --- | --- | --- |
+| API Key 管理页 | Key ID、脱敏值、描述、归属账号、创建时间；重置/编辑/删除 | 各地域 Key 独立，不可跨地域混用 |
+| 模型用量（按 API Key 分组） | 调用次数、Token、金额 | 粒度：分钟≤1 天、小时≤7 天、天≤31 天、月≤12 月；调用次数延迟约 1 分钟，Token/费用约 10 分钟 |
+| 审计日志（默认开启） | Request ID、时间、模型、Token、延迟、状态码、错误码 | 最长查 30 天，**不含输入输出内容** |
+| 推理日志（需预先开启） | 完整 Prompt/Response 及中间步骤，上限 128K | 需投递到自有 SLS（涉及授权与费用）；**只对未来数据生效，历史不可追溯** |
+| 操作审计 ActionTrail | Key 的创建、删除等管理事件 | 北京服务名为 `百炼管控(BailianControl)`，其他地域为 `大模型服务平台百炼(SFM)`，需展开 `requestParameters.Api` 定位具体操作 |
 
-### 泄漏排查路径
+易踩坑：删除 Key **不会取消已关联的异步任务**，未执行完的任务继续计费，需另行终止；境外 IP、用量突增只是核查信号，不是泄漏定案证据。
 
-[API Key 泄漏排查](../../raw/model-user-guide/security-and-compliance/api-key-leak-investigation.md) 给出五步法：
-
-1. **定位并止损**：API Key 管理页面执行**重置**（换发新值，旧值失效）或**删除**（不可恢复）；仅在观察期才用“编辑”收窄权限。
-2. **查用量与费用**：模型用量页面按 **API Key** 分组。粒度限制：分钟最多 1 天、小时最多 7 天、天最多 31 天、月最多 12 个月；调用次数延迟约 1 分钟，Token 与费用延迟约 10 分钟。
-3. **查调用日志**：
-   - **审计日志**默认开启，含 Request ID、时间、模型、Token、延迟、状态码、错误码，**不含输入输出内容**，最长查询 30 天。
-   - **推理日志**含完整 Prompt/Response（上限 128K），需事先在“日志投递”开启并投递到自有 SLS，**只对未来数据生效，历史不可追溯**。
-4. **查管理操作**：ActionTrail 中北京地域服务名为 `百炼管控(BailianControl)`，其他地域为 `大模型服务平台百炼(SFM)`（需展开 `requestParameters.Api` 定位具体操作），按「百炼」筛选时两个服务名都要覆盖。
-5. **定损、取证、轮换与修复泄漏源**。
-
-> **注意**：删除 Key 不会取消已关联的异步任务，未完成任务仍会继续执行并计费，需另行终止；仅创建新 Key 不会使旧 Key 自动失效。
-
-> **注意**：关于 Key 明文可见性两篇文档口径不同——防泄漏文档称“仅创建时完整显示一次”，排查文档补充“部分旧版 Key 仍可在列表中直接复制”。以控制台列表实际提供的能力为准。
+> **注意**：关于完整 Key 能否再次查看，两篇文档口径不同——防泄漏文档称"新建 Key 仅创建时完整显示一次"，排查文档补充"部分旧版 Key 仍可在列表中直接复制"。以控制台列表实际提供的能力为准，新接入一律按"仅显示一次"设计凭证保存流程。
 
 ## 传输安全
 
-### 推理内容加密（AES + RSA 混合加密）
+### 请求体加密（混合加密）
 
-[以加密的方式接入模型推理功能](../../raw/model-user-guide/security-and-compliance/transmission-security/encrypted-access-to-model-inference.md) 描述的流程：客户端生成 AES 密钥加密 `input`（含 `messages`），用平台托管的 RSA 公钥加密该 AES 密钥并封装在 `X-DashScope-EncryptionKey` 请求头；平台在向量召回与推理时解密，并用同一 AES 密钥加密返回结果，客户端解密得到明文。
+参见 [以加密的方式接入模型推理功能](../../raw/model-user-guide/security-and-compliance/transmission-security/encrypted-access-to-model-inference.md)。数据用 AES 对称密钥加密 `input`（含 `messages`），AES 密钥再用平台托管的 RSA 公钥加密，随请求头 `X-DashScope-EncryptionKey` 传入；平台在向量召回与推理时解密，并用同一 AES 密钥加密返回结果，客户端解密得到明文。
 
-**SDK 方式（推荐）**：仅支持 Java 与 Python，不支持自定义密钥。
+**SDK 方式（推荐）**：仅支持 Java 与 Python，且不支持自定义密钥。
+
+```java
+GenerationParam param = GenerationParam.builder()
+    .model("qwen-plus")
+    .enableEncrypt(true)   // Java
+    .build();
+```
 
 ```python
-response = dashscope.Generation.call(
-    model="qwen-plus",
-    messages=[...],
-    enable_encryption=True,   # Java: .enableEncrypt(true)
+resp = dashscope.Generation.call(
+    model='qwen-plus',
+    messages=[{'role': 'user', 'content': '你好'}],
+    enable_encryption=True,   # Python
 )
 ```
 
-**HTTP 方式（手动密钥管理）**：先获取最新公钥，再自行完成加解密。
+**HTTP / 其他语言**：需自行管理密钥，先调用 [获取RSA的公钥](../../raw/model-user-guide/security-and-compliance/transmission-security/model-interface-aes-encryption.md) 接口取最新公钥：
 
 ```bash
 curl -X GET 'https://dashscope.aliyuncs.com/api/v1/public-keys/latest' \
   --header 'Authorization: Bearer $DASHSCOPE_API_KEY'
 ```
 
-返回 `data.public_key` 与 `data.public_key_id`（详见 [获取RSA的公钥](../../raw/model-user-guide/security-and-compliance/transmission-security/model-interface-aes-encryption.md)）。使用 DashScope SDK 时无需手动调用该接口。
+响应 `data` 中返回 `public_key`（RSA 公钥值）与 `public_key_id`（公钥 ID），二者需随加密请求一并提交。使用 DashScope SDK 时无需手动调用该接口。
 
 ### PrivateLink 私网调用
 
-[通过终端节点私网访问阿里云百炼模型或应用 API](../../raw/model-user-guide/security-and-compliance/transmission-security/access-model-studio-through-privatelink.md) 适用于普通业务空间，流量全程走阿里云内网，连接为**单向**（百炼不能反向访问您的 VPC）。
+参见 [通过终端节点私网访问阿里云百炼模型或应用 API](../../raw/model-user-guide/security-and-compliance/transmission-security/access-model-studio-through-privatelink.md)。连接为**单向**：仅允许您的 VPC 主动访问百炼。
 
-配置四步：
+配置流程：控制台「设置 → 网络配置」→ 授权服务关联角色 `AliyunServiceRoleForBackrouterAccessNet` 并开通 PrivateLink → 添加私网连接（地域、VPC、可用区与交换机、安全组）→ 在业务空间「高级配置 → 私网连接」中关联 → 获取私网域名 → 替换 `base_url` 验证。
 
-1. 控制台 **设置 > 网络配置**：授权服务关联角色 `AliyunServiceRoleForBackrouterAccessNet`、开通 PrivateLink，添加 VPC、可用区与交换机（最多 2 个，建议 2 个以实现高可用）、安全组（入方向放通 443）。创建成功后约 1~3 分钟生效。
-2. 在业务空间**高级配置**中关联该私网连接（解绑后才能删除私网连接）。
-3. 获取私网域名：`{WorkspaceId}-{VpcId}.{RegionId}.maas.aliyuncs.com`，仅在所选 VPC 内可解析。
-4. 替换 `base_url` 中的公网域名 `{WorkspaceId}.{RegionId}.maas.aliyuncs.com` 后在 VPC 内发起调用：
+关键参数：
 
-```bash
-curl -X POST https://{WorkspaceId}-{VpcId}.{RegionId}.maas.aliyuncs.com/compatible-mode/v1/chat/completions \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"model":"qwen-flash","messages":[{"role":"user","content":"你是谁？"}]}'
-```
+- 可用区+交换机**最多 2 组**，建议配 2 组实现故障切换；每组占用交换机一个内网 IP。
+- 安全组入方向必须放通 **443/HTTPS**。
+- 创建成功后约 **1~3 分钟**生效；已关联业务空间的私网连接需先解绑才能删除。
+- 域名：公网 `{WorkspaceId}.{RegionId}.maas.aliyuncs.com` → 私网 `{WorkspaceId}-{VpcId}.{RegionId}.maas.aliyuncs.com`，仅在所选 VPC 内可解析。
 
-### 安全存储业务空间（数据落在客户自有资源）
+支持地域（以控制台面板下拉为准）：北京控制台支持北京、上海、杭州、深圳、乌兰察布、张家口；新加坡控制台支持新加坡、弗吉尼亚；中国香港控制台支持中国香港。
 
-[私网访问配置](../../raw/model-user-guide/security-and-compliance/secure-storage.md) 系列面向**已申请开通安全存储业务空间**的用户（需联系商务），与上面的 PrivateLink 方向相反：使用**反向终端节点**，让百炼访问您 VPC 内的 OSS / AnalyticDB PostgreSQL / Elasticsearch。
+> **注意**：加密调用与 AI 安全护栏的示例使用 `dashscope.aliyuncs.com`，而私网调用示例使用 `{WorkspaceId}.{RegionId}.maas.aliyuncs.com` 形态的域名。切换到私网时只替换域名部分，路径（如 `/compatible-mode/v1`）与请求头保持不变，并确认所在地域/网关是否同时支持加密与护栏能力。
 
-配置顺序：
+### 安全存储业务空间（反向终端节点）
 
-1. [配置终端节点并发起连接](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-an-endpoint-and-initiate-a-connection.md)：新建空间类型选“安全存储空间”，在 VPC 控制台创建反向终端节点（服务资源类型 VPC NAT 网关、服务类型反向、IPv4），回到百炼点击“连接”。
-2. [配置可用区IP](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-zone-ip.md)：创建 MSE 云原生网关（2核4G、2 节点、私网、启用 TLS 硬件加速），从 NLB 获取各可用区 VIP 与交换机网段并回填；将 VIP 加入反向终端节点安全组入方向。
-3. [配置私有网络中的资源](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-resources-in-private-network.md)：
-   - OSS Bucket 需打标签 `bailian-safe-workspace-oss-access: ReadAndWrite`，并配置 CORS 来源 `*bailian.console.aliyun.com`（GET/POST/PUT/DELETE）。
-   - ADB PostgreSQL：6.0 标准版、建议高可用版、开启向量引擎优化，授权角色 `AliyunServiceRoleForSFMAccessADB`。
-   - Elasticsearch：同 VPC 内实例。
-4. [配置MSE云原生网关](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-mse.md)：以 DNS 域名方式登记 ES 私网地址与端口（TLS 模式关闭），创建路径 `/` 的单服务路由并发布，最后在资源配置页点击**激活**。
+面向需将数据落到自有存储的场景，需商务申请开通，**仅华北2（北京）**。链路与上面的正向 PrivateLink 方向相反：百炼侧通过反向终端节点访问您 VPC 内的 OSS/ADB/ES。
 
-> **注意**：安全存储链路的可用区要求在不同文档中不一致——终端节点文档要求可用区 G/H/L 中任选两个，而 ADB 购买指引给出 G/H/I。请以控制台实际可选可用区为准，并保证反向终端节点、MSE 网关与存储实例落在同一 VPC 且可用区可对齐。
+顺序为：[配置终端节点并发起连接](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-an-endpoint-and-initiate-a-connection.md) → [配置可用区IP](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-zone-ip.md) → [配置私有网络中的资源](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-resources-in-private-network.md) → [配置MSE云原生网关](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-mse.md) → 在资源配置页「激活」。
 
-> **注意**：OSS Bucket 停服会导致安全存储空间、知识库、审计日志、历史记录等模块不可用；Bucket 被释放则**不可恢复**，只能重建安全存储空间。
+要点：
+
+- 反向终端节点服务资源类型为 VPC NAT 网关、服务类型「反向」、IPv4；创建后需在百炼侧点「连接」，状态变为「已连接」。
+- MSE 云原生网关：2 核 4G、2 节点、启用 TLS 硬件加速、网络访问类型「私网」、与反向终端节点同 VPC；从 NLB 获取各可用区 VIP，填入百炼「可用区 IP 配置」，并将 VIP 加入反向终端节点安全组入方向（端口全部 1/65535）。
+- OSS Bucket 必须打标签 `bailian-safe-workspace-oss-access: ReadAndWrite`，百炼只访问已授权且带该标签的 Bucket；CORS 来源 `*bailian.console.aliyun.com`，Methods 含 GET/POST/PUT/DELETE。
+- ADB PostgreSQL：6.0 标准版、开启向量引擎优化、建议高可用版；授权角色 `AliyunServiceRoleForSFMAccessADB`。
+- **OSS Bucket 停服会导致安全存储空间、知识库、审计日志、历史记录不可用；Bucket 被释放则不可恢复，只能重建安全存储空间。**
+
+> **注意**：可用区要求在不同文档中不一致——终端节点文档要求 VPC 覆盖可用区 G/H/L 中任意两个，而 ADB 购买指引给出的是 G/H/I。实际以控制台可选可用区与交换机为准，核心约束是「反向终端节点、MSE 网关、存储实例位于同一 VPC 且可用区尽量对齐」。
 
 ## 输入输出 AI 安全护栏
 
-[输入输出AI安全护栏](../../raw/model-user-guide/security-and-compliance/content-security.md) 在模型自有合规检查之外，接入 AI 安全护栏服务对输入/输出做违规内容识别，目前支持文本与图片类模型，按模型自动匹配对应护栏服务。
+参见 [输入输出AI安全护栏](../../raw/model-user-guide/security-and-compliance/content-security.md)。在模型自身合规机制之外，叠加对输入/输出违规内容（涉黄、涉政、广告等）的检测，目前支持**文本与图片类型模型**，按模型自动匹配对应护栏服务。
 
-接入步骤：购买页开通服务并创建服务关联角色 → 在**安全管理**页面“去授权” → 调用时设置请求头，或改用业务空间维度开关（由超级管理员在全局管理中开启输入/输出检测，免改代码）。
+启用三步：购买页开通并创建服务关联角色 → 控制台「安全管理」页去授权（**授权后不可取消**）→ 调用时带请求头，或由超级管理员在全局设置为业务空间开启输入/输出检测开关（免改代码）。
 
-```json
-{"X-DashScope-DataInspection": "{\"input\":\"cip\",\"output\":\"cip\"}"}
+```python
+completion = client.chat.completions.create(
+    model="qwen-plus",
+    messages=[...],
+    extra_headers={
+        'X-DashScope-DataInspection': '{"input":"cip","output":"cip"}'
+    }
+)
 ```
 
-**参数值必须是 JSON 字符串，而非嵌套 JSON 对象。** OpenAI 兼容模式通过 `extra_headers` 传入；DashScope SDK 可通过自定义 `http_client` 的默认 headers 传入。
+- `X-DashScope-DataInspection` 的值必须是 **JSON 字符串**，不是嵌套 JSON 对象。
+- 命中拦截时：OpenAI 兼容模式返回 HTTP **400**，`code`/`type` 为 `data_inspection_failed`；DashScope 原生返回错误码 `DataInspectionFailed`。业务侧需对该错误做兜底文案，不要按普通 5xx 重试。
+- **仅华北2（北京）可用**，其他地域控制台无「安全管理」菜单。
 
-命中拦截时返回 HTTP 400，`code` 为 `data_inspection_failed`（DashScope 侧为 `DataInspectionFailed`），message 提示输入或输出可能包含不当内容。
+## 合规资质与备案
 
-> **注意**：AI 安全护栏**仅华北2（北京）可用**，其他地域控制台不显示“安全管理”菜单；业务空间维度的输入/输出检测开关同样仅北京地域可配置。跨地域部署的应用需自行实现内容审核。
+### 平台侧承诺
 
-## 合规备案与资质
+参见 [合规资质与隐私说明](../../raw/model-user-guide/security-and-compliance/privacy-notice.md)：百炼以无保留意见通过 **SOC 2** 审计；**不会将您的数据用于模型训练**；传输数据经 AES-256 加密；同时依据法规要求存储模型与应用调用产生的数据，具体以《阿里云百炼服务协议》数据处理条款为准。
 
-- **备案号公示**：[模型备案信息公示](../../raw/model-user-guide/security-and-compliance/model-filing-information-publicity.md) 列出千问、万相、DeepSeek、Moonshot、MiniMax、可灵等模型的算法备案号与大模型备案号。第三方模型备案信息由提供方负责。
-- **应用上架备案**：[千问大模型应用上架及合规备案](../../raw/_short/compliance-and-launch-filing-guide-for-ai-apps-p-d8d98ba3cff2bf6f.md) 给出三类场景的材料清单：
-  - 面向 C 端、无舆论属性/社会动员能力：模型算法备案信息 + 应用主体与阿里云的合作协议（通过自助申请助手提交）。
-  - 面向 C 端、有舆论属性/社会动员能力：上述材料 + 企业自主完成的安全评估报告 + 企业自主完成的算法备案。
-  - 企业内部使用：不直接适用向公众提供服务的条款，但仍需满足数据安全与保密要求。
-  - 备案截图需在[互联网信息服务算法备案系统](https://beian.cac.gov.cn/#/index)按“备案编号”查询后保存完整页面。
-- **资质与隐私**：[合规资质与隐私说明](../../raw/model-user-guide/security-and-compliance/privacy-notice.md) 说明百炼以无保留意见通过 SOC 2 审计；阿里云不会将您的数据用于模型训练，传输数据经 AES-256 加密；同时依据法规要求会存储模型与应用调用产生的数据。
+### 模型备案号
 
-> **注意**：使用百炼模型并不转移合规主体责任——应用/小程序开发者仍是《生成式人工智能服务管理暂行办法》定义的“服务提供者”，需独立履行内容审核、用户保护、数据安全、标识规范等义务。备案号应以备案系统实时查询结果为准，定期核验。
+[模型备案信息公示](../../raw/model-user-guide/security-and-compliance/model-filing-information-publicity.md) 列出各模型的算法备案号与大模型备案号，常用示例：
 
-## 落地检查清单
+| 模型 | 算法名称 | 算法备案号 |
+| --- | --- | --- |
+| 千问 | 达摩院交互式多能型合成算法 | 网信算备330110507206401230035号 |
+| 万相（图像） | 达摩院图像合成算法 | 网信算备330110507206401230027号 |
+| 万相（视频） | 通义万相视频生成算法 | 网信算备330106003156001240091号 |
 
-1. 生产业务使用非默认业务空间，按需开启模型授权与限流。
-2. 一业务一 Key；自定义权限并配置 IP 白名单与模型范围；凭证托管在 KMS/Secret，CI/CD 加入凭证扫描。
-3. 客户端场景改用临时 API Key，签发接口做鉴权与频率限制。
-4. 敏感内容调用启用 `enable_encryption` / `X-DashScope-EncryptionKey`；网络敏感场景叠加 PrivateLink。
-5. 北京地域接入 AI 安全护栏；其他地域自建审核链路。
-6. **提前**开启推理日志投递（SLS），否则事件发生后无法追溯输入输出。
-7. 配置预算告警与模型监控告警；离岗/下线时单独回收 Key。
-8. 上架前完成备案材料与合作协议准备，并留存备案系统截图。
+大模型备案号如通义千问 `ZheJiang-TongYiQianWen-20230901`。**第三方模型的备案信息由提供方负责**，备案状态应以互联网信息服务算法备案系统实时查询结果为准，建议定期核验。
+
+### 应用上架所需材料
+
+参见 [千问大模型应用上架及合规备案](../../raw/_short/compliance-and-launch-filing-guide-for-ai-apps-p-d8d98ba3cff2bf6f.md)：
+
+- **面向 C 端、无舆论属性/社会动员能力**：模型算法备案系统截图 + 应用主体与阿里云的合作协议（通过百炼合作协议备案自助申请助手提交）。
+- **面向 C 端、有舆论属性/社会动员能力**：在上述基础上，企业还需自主完成安全评估报告与算法备案。
+- **企业内部使用**：不直接适用向公众提供服务的条款，但仍需关注数据安全与保密要求。
+
+> **注意**：即使使用了阿里云已备案的模型与备案信息，应用/小程序开发者仍是《生成式人工智能服务管理暂行办法》定义的"服务提供者"，需独立履行内容审核、用户保护、数据安全、标识规范等义务并承担法律责任。平台文档不构成法律意见。
+
+## 接入检查清单
+
+1. 需要模型级隔离或独立成本核算 → 新建**非默认业务空间**并配置模型授权与限流。
+2. 一业务一 Key，权限设为自定义并配置 IP 白名单与模型范围；客户端场景改用临时 `st-` Key。
+3. 敏感请求开启 `enableEncrypt` / `enable_encryption`；高网络要求场景叠加 PrivateLink。
+4. 北京地域按需开通 AI 安全护栏，并在代码中处理 `data_inspection_failed`。
+5. **提前开启推理日志投递**——泄漏排查时历史输入输出无法补录。
+6. 配置预算告警与模型监控告警，建立密钥台账与定期轮换流程。
 
 ## 来源文档
 
-- [安全合规](../../raw/model-user-guide/security-and-compliance.md) · [官网](https://help.aliyun.com/zh/model-studio/security-and-compliance)
 - [权限管理](../../raw/model-user-guide/security-and-compliance/permission-management-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/permission-management-overview)
-- [API Key 防泄漏最佳实践](../../raw/model-user-guide/security-and-compliance/api-key-leak-prevention.md) · [官网](https://help.aliyun.com/zh/model-studio/api-key-leak-prevention)
+- [安全合规](../../raw/model-user-guide/security-and-compliance.md) · [官网](https://help.aliyun.com/zh/model-studio/security-and-compliance)
 - [API Key 泄漏排查](../../raw/model-user-guide/security-and-compliance/api-key-leak-investigation.md) · [官网](https://help.aliyun.com/zh/model-studio/api-key-leak-investigation)
 - [传输安全](../../raw/model-user-guide/security-and-compliance/transmission-security.md) · [官网](https://help.aliyun.com/zh/model-studio/transmission-security)
-- [获取RSA的公钥](../../raw/model-user-guide/security-and-compliance/transmission-security/model-interface-aes-encryption.md) · [官网](https://help.aliyun.com/zh/model-studio/model-interface-aes-encryption)
 - [以加密的方式接入模型推理功能](../../raw/model-user-guide/security-and-compliance/transmission-security/encrypted-access-to-model-inference.md) · [官网](https://help.aliyun.com/zh/model-studio/encrypted-access-to-model-inference)
+- [获取RSA的公钥](../../raw/model-user-guide/security-and-compliance/transmission-security/model-interface-aes-encryption.md) · [官网](https://help.aliyun.com/zh/model-studio/model-interface-aes-encryption)
 - [通过终端节点私网访问阿里云百炼模型或应用 API](../../raw/model-user-guide/security-and-compliance/transmission-security/access-model-studio-through-privatelink.md) · [官网](https://help.aliyun.com/zh/model-studio/access-model-studio-through-privatelink)
 - [私网访问配置](../../raw/model-user-guide/security-and-compliance/secure-storage.md) · [官网](https://help.aliyun.com/zh/model-studio/secure-storage)
 - [配置终端节点并发起连接](../../raw/model-user-guide/security-and-compliance/secure-storage/configure-an-endpoint-and-initiate-a-connection.md) · [官网](https://help.aliyun.com/zh/model-studio/configure-an-endpoint-and-initiate-a-connection)
@@ -199,5 +209,6 @@ curl -X POST https://{WorkspaceId}-{VpcId}.{RegionId}.maas.aliyuncs.com/compatib
 - [模型备案信息公示](../../raw/model-user-guide/security-and-compliance/model-filing-information-publicity.md) · [官网](https://help.aliyun.com/zh/model-studio/model-filing-information-publicity)
 - [千问大模型应用上架及合规备案](../../raw/_short/compliance-and-launch-filing-guide-for-ai-apps-p-d8d98ba3cff2bf6f.md) · [官网](https://help.aliyun.com/zh/model-studio/compliance-and-launch-filing-guide-for-ai-apps-powered-by-the-tongyi-model)
 - [合规资质与隐私说明](../../raw/model-user-guide/security-and-compliance/privacy-notice.md) · [官网](https://help.aliyun.com/zh/model-studio/privacy-notice)
+- [API Key 防泄漏最佳实践](../../raw/model-user-guide/security-and-compliance/api-key-leak-prevention.md) · [官网](https://help.aliyun.com/zh/model-studio/api-key-leak-prevention)
 
 

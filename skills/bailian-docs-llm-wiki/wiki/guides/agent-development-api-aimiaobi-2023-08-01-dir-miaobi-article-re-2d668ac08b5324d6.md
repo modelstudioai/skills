@@ -1,44 +1,53 @@
 # agent development api aimiaobi 2023 08 01 dir miaobi article re 2d668ac08b5324d6
 
-本页面汇总 AiMiaoBi（妙笔）`2023-08-01` 版本中「文章审校 - 事实性审核」目录下的信源 URL 管理接口。事实性审核默认通过联网搜索判断内容正误，开发者可通过这组接口自定义审核所依据的信源 URL 列表，从而把检索范围限定在指定站点内。目录本身仅作为索引，实际能力由 Submit / Get / Delete 三个接口提供，参见 [妙笔-文章审校-事实性审核](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaobi-article-revie-98f73446d0d8df02.md)。
+本目录对应百炼「妙笔」文章审校中的**事实性审核信源管理**能力（API 版本 `AiMiaoBi 2023-08-01`）。事实性审核默认通过联网搜索判断文章内容的正误，开发者可以通过这组接口自定义审核所依赖的信源 URL 列表，从而把检索范围限定在指定站点内。目录共包含 3 个接口：提交、查询、删除信源 URL，详见 [妙笔-文章审校-事实性审核](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaobi-article-revie-98f73446d0d8df02.md)。
 
-## 接口清单与能力
+## 接口清单
 
-| 接口 | 作用 | RAM Action | 文档标注的访问级别 |
-| --- | --- | --- | --- |
-| SubmitFactAuditUrl | 新增一条审核信源 URL | `aimiaobi:SubmitFactAuditUrl` | create |
-| GetFactAuditUrl | 查询当前生效的信源 URL 列表 | `aimiaobi:GetFactAuditUrl` | delete |
-| DeleteFactAuditUrl | 删除指定的信源 URL | `aimiaobi:DeleteFactAuditUrl` | delete |
+| 接口 | 作用 | RAM Action | 关键入参 | Data 类型 |
+| --- | --- | --- | --- | --- |
+| SubmitFactAuditUrl | 新增一条审核信源 URL | `aimiaobi:SubmitFactAuditUrl` | `WorkspaceId`、`Url` | string（`SUCCESSED`） |
+| GetFactAuditUrl | 查询当前生效的信源 URL 列表 | `aimiaobi:GetFactAuditUrl` | `WorkspaceId` | array\<string\> |
+| DeleteFactAuditUrl | 删除指定信源 URL | `aimiaobi:DeleteFactAuditUrl` | `WorkspaceId`、`Url` | string（`SUCCESSED`） |
 
-三个接口均**不支持资源级授权**，资源类型为「全部资源（`*`）」，无条件关键字、无关联操作。在 RAM 权限策略的 `Action` 元素中填入上表中的操作名即可授权。
-
-> **注意**：[GetFactAuditUrl - 获取事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-getfactauditurl-99a00a3a6ceaa9b7.md) 的授权表中把只读查询接口的访问级别标为 `delete`，与接口语义（Read/List）不符，疑为文档笔误。配置最小权限策略时建议按 Action 名精确授权，不要依赖该「访问级别」字段做批量策略推导。
+三个接口均**不支持资源级授权**（资源类型为「全部资源」），无条件关键字与关联操作。
 
 ## 关键参数
 
 ### 公共请求参数
 
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| WorkspaceId | string | 是 | 百炼业务空间唯一标识，示例 `llm-xx`。三个接口均必填 |
-| Url | string | 是（仅 Submit / Delete） | 信源 URL。Submit 为待新增的 URL；Delete 为待删除的 URL |
+- `WorkspaceId`（string，必填）：百炼业务空间唯一标识，形如 `llm-xx`。三个接口都必须传入，信源列表按业务空间维度隔离。
 
-- Submit：`Url` 为希望使用的审核信息来源，例如 `https://aliyun.com`。
-- Delete：`Url` **必须与 GetFactAuditUrl 返回的字符串完全一致**才能删除成功，详见 [DeleteFactAuditUrl - 删除事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-deletefactauditurl-b6796061bd36bd1d.md)。
-- Get：无 `Url` 入参，仅传 `WorkspaceId`。
+### Url
+
+- 在 [SubmitFactAuditUrl - 提交事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-submitfactauditurl-7ea215332c708901.md) 中为待新增的信源地址，示例 `https://aliyun.com`。
+- 在 [DeleteFactAuditUrl - 删除事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-deletefactauditurl-b6796061bd36bd1d.md) 中为待删除地址，**必须与 GetFactAuditUrl 返回的字符串完全一致**才能删除成功。
 
 ### 公共返回结构
 
-| 名称 | 类型 | 说明 |
-| --- | --- | --- |
-| RequestId | string | 请求 ID |
-| Success | boolean | 本次请求是否成功 |
-| Code | string | 状态码，如 `DataNotExists` |
-| Message | string | 错误说明 |
-| HttpStatusCode | integer | HTTP 状态码 |
-| Data | string / array | Submit、Delete 返回字符串提示（如 `SUCCESSED`）；Get 返回 URL 字符串数组 |
+`RequestId`、`Success`(boolean)、`Code`(string)、`Message`(string)、`HttpStatusCode`(integer)、`Data`。判断调用结果应以 `Success` / `HttpStatusCode` 为准，`Data` 在写操作中固定为 `SUCCESSED`，在查询操作中为 URL 字符串数组。
 
-Get 的返回示例：
+> **注意**：官方示例中 `Success: true`、`Message: "success"` 的同时 `Code` 却是 `DataNotExists`，该字段示例值与语义不自洽，请勿以 `Code == "DataNotExists"` 作为成功判据。
+
+## 使用方式
+
+### 检索范围的生效规则
+
+- 未配置任何 URL：事实性审核从**全网**检索所需信息。
+- 配置了至少一条 URL：审核信息**只从已配置的 URL 列表**中获取。
+
+因此新增第一条 URL 会立即把审核范围从全网收窄，删除最后一条 URL 则回退为全网检索。规则说明见 [GetFactAuditUrl - 获取事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-getfactauditurl-99a00a3a6ceaa9b7.md)。
+
+### 典型调用流程
+
+1. `GetFactAuditUrl(WorkspaceId)` —— 读取当前列表，确认已有配置与剩余配额。
+2. `SubmitFactAuditUrl(WorkspaceId, Url)` —— 逐条新增信源（单次一条）。
+3. 再次 `GetFactAuditUrl` —— 校验写入结果，并拿到用于删除的规范化 URL 字符串。
+4. `DeleteFactAuditUrl(WorkspaceId, Url)` —— 用上一步返回的原始字符串执行删除。
+
+### 返回示例
+
+Submit / Delete：
 
 ```json
 {
@@ -47,54 +56,49 @@ Get 的返回示例：
   "Code": "DataNotExists",
   "Message": "success",
   "HttpStatusCode": 200,
+  "Data": "SUCCESSED"
+}
+```
+
+Get：
+
+```json
+{
+  "RequestId": "F2F366D6-E9FE-1006-BB70-2C650896AAB5",
+  "Success": true,
+  "HttpStatusCode": 200,
   "Data": ["aliyun.com"]
 }
 ```
 
-> **注意**：三篇接口文档的「正常返回示例」中 `Success` 为 `true`、`Message` 为 `success`，但 `Code` 仍写作 `DataNotExists`。该字段示例值不可作为成功判定依据，实际集成请以 `Success` 与 `HttpStatusCode` 为准，`Code`/`Message` 仅用于失败排查。
-
-## 使用方式
-
-### 检索范围的行为规则
-
-- 未配置任何信源 URL：事实性审核从**全网**检索所需信息。
-- 已配置至少一条信源 URL：审核信息**只从配置的 URL 列表**中获取，不再全网检索。
-
-因此，新增第一条 URL 会立即改变审核的检索行为；若希望恢复全网检索，需通过 Delete 清空列表。规则说明见 [SubmitFactAuditUrl - 提交事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-submitfactauditurl-7ea215332c708901.md)。
-
-### 典型调用流程
-
-1. `GetFactAuditUrl(WorkspaceId)` —— 读取当前列表，确认剩余配额与已有条目。
-2. `SubmitFactAuditUrl(WorkspaceId, Url)` —— 逐条新增信源（单次一条）。
-3. 再次 `GetFactAuditUrl` —— 校验落库结果，并记录返回的 URL 原始字符串。
-4. `DeleteFactAuditUrl(WorkspaceId, Url)` —— 用上一步返回的字符串原样传入，删除不需要的信源。
-
 ### 调试与 SDK
 
-三个接口均可在 OpenAPI Explorer 中直接运行，免去签名计算，运行成功后可自动生成 SDK 代码示例：
+三个接口均可在 OpenAPI Explorer 中直接运行，免去签名计算，并可自动生成 SDK 示例代码：
 
 - `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/SubmitFactAuditUrl`
 - `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/GetFactAuditUrl`
 - `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/DeleteFactAuditUrl`
 
-错误码统一查阅错误中心：`https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode`。
+错误码统一参见错误中心：`https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode`。
 
-## 限制与注意事项
+## 限制和注意事项
 
-- **配额上限**：每位用户最多配置 **10 条**信源 URL。批量导入前应先 Get 校验数量，超限会失败。
-- **粒度限制**：Submit / Delete 每次只处理一个 `Url`，批量操作需自行循环并做好幂等与失败重试。
-- **URL 字符串一致性**：Submit 文档示例为 `https://aliyun.com`，而 Get 文档返回示例为 `aliyun.com`（无协议头）。
+- **配额上限**：每位用户最多配置 **10 条**信源 URL。批量写入前建议先 Get 校验数量，避免超限失败。
+- **删除需精确匹配**：Submit 的示例入参为 `https://aliyun.com`，而 Get 的返回示例为 `aliyun.com`，说明服务端可能对 URL 做规范化存储。
 
-> **注意**：上述两处示例的 URL 形态不一致，说明服务端可能对 URL 做了归一化存储。由于 Delete 要求入参与 Get 出参严格一致，**不要直接复用 Submit 时的原始字符串去删除**，务必先调用 GetFactAuditUrl 取回实际存储值再删除。
+> **注意**：不要直接把提交时的 URL 原样用于删除，务必以 `GetFactAuditUrl` 的出参为准，否则会删除失败。
 
-- **作用域**：文档中配额描述为「每位用户」，而请求参数以 `WorkspaceId` 划分业务空间，二者口径未明确对齐；跨业务空间调用时建议实测确认配额是按账号还是按空间计算。
-- **本目录不含审核执行接口**：这三个接口只管理信源 URL，不返回审校结论。文章事实性审核的执行接口属于「文章审校」其他目录，需另行查阅。
-- **权限最小化**：由于不支持资源级授权，授予任一 Action 即等于授予该操作在全部资源上的权限，生产环境建议按操作拆分策略（如只读角色仅授予 `aimiaobi:GetFactAuditUrl`）。
+- **权限最小化**：写操作与读操作是独立的 Action，只读场景仅授予 `aimiaobi:GetFactAuditUrl` 即可。
+
+> **注意**：原文中 `GetFactAuditUrl` 的「访问级别」被标注为 `delete`，与其查询语义不符（Submit 标注为 `create`，而文档正文将访问级别定义为 Write/Read/List）。这应是文档标注错误，实际按只读接口理解，配置 RAM 策略时以 Action 名称为准。
+
+- **作用范围**：本组接口只管理事实性审核的信源，不触发审核任务本身；文章审校的其他能力请参考对应接口文档。
+- **业务空间隔离**：`WorkspaceId` 传错会操作到其他空间的信源配置，多环境部署时需显式区分。
 
 ## 来源文档
 
-- [SubmitFactAuditUrl - 提交事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-submitfactauditurl-7ea215332c708901.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitfactauditurl)
 - [妙笔-文章审校-事实性审核](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaobi-article-revie-98f73446d0d8df02.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-miaobi-article-review-factual-review)
+- [SubmitFactAuditUrl - 提交事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-submitfactauditurl-7ea215332c708901.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitfactauditurl)
 - [GetFactAuditUrl - 获取事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-getfactauditurl-99a00a3a6ceaa9b7.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getfactauditurl)
 - [DeleteFactAuditUrl - 删除事实性审核 URL](../../raw/_short/api-aimiaobi-2023-08-01-deletefactauditurl-b6796061bd36bd1d.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletefactauditurl)
 

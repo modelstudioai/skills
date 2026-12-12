@@ -4,9 +4,9 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-overview
 
 # 玩法概览
 
-Token Plan 订阅入口与五大玩法分类。
+Token Plan 订阅入口、五大玩法分类与 HappyWan 玩法。
 
-Token Plan 提供一系列实测玩法，覆盖 AI Coding、内容创作、资料与数据处理、生活娱乐、求职职场五大场景。每个玩法提供可复制的提示词与实测产出，挑一个与当前任务最接近的开始即可。
+Token Plan 提供一系列实测玩法，覆盖 AI Coding、内容创作、资料与数据处理、生活娱乐、求职职场五大场景。另有 HappyWan 视频玩法单独成组。每个玩法提供可复制的提示词与实测产出，挑一个与当前任务最接近的开始即可。
 
 <a id="订阅入口"></a>
 
@@ -75,3 +75,25 @@ Token Plan 提供一系列实测玩法，覆盖 AI Coding、内容创作、资�
 
 
 ](token-plan-playbook-career.md)
+
+<a id="happywan-玩法"></a>
+
+## HappyWan 玩法
+
+[
+
+**45s 一次性直出**
+
+四季短片一次生成，原生配乐与环境音同步。
+
+
+
+](../../_short/token-plan-playbook-happywan-45s-32b00ab79c61c4ca.md)[
+
+**时段换画风**
+
+只改指定时间窗的画风，运镜与动作保留。
+
+
+
+](../../_short/token-plan-playbook-happywan-style-edit-c4534c663d5cf385.md)

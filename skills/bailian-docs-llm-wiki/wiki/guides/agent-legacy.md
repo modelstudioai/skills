@@ -1,83 +1,134 @@
 # agent legacy
 
-`agent-legacy` 是百炼应用文档中归档的旧版智能体（Flow Agent）相关内容，目前主要保留 **Prompt 反馈优化**（基于输入输出样例的 Prompt 自动优化）这一项可操作能力。其余条目已改为指向新版文档的索引，例如智能体应用（Agent 1.0）、Prompt 模板等。本页汇总旧版目录结构、反馈优化的参数与使用流程，以及迁移时需要注意的限制。
+`agent legacy` 是百炼「历史文档」分支，收录旧版 Flow Agent 相关能力，核心是**智能体应用（Agent 1.0）**及其配套的 **Prompt 模板 / Prompt 反馈优化**工具链。Agent 1.0 以零代码方式把大模型与知识库（RAG）、插件连接，由模型自主规划并调用工具；该形态仅在**旧版百炼控制台**提供创建入口。本页汇总开发者需要关注的模型与参数、调用方式、以及各类容量与地域限制。
 
-## 文档范围与结构
+## 文档范围与入口
 
-[历史文档](../../raw/application-user-guide/agent-legacy.md) 本身只是一个入口，仅包含指向 [Flow Agent（旧版）](../../raw/application-user-guide/agent-legacy/legacy-flow-agent.md) 的链接。旧版 Flow Agent 页面同样是索引，列出四个条目：
+历史文档目录当前仅包含 Flow Agent（旧版）一个子分支，参见 [历史文档](../../raw/application-user-guide/agent-legacy.md) 与 [Flow Agent（旧版）](../../raw/application-user-guide/agent-legacy/legacy-flow-agent.md)，其下四篇正文为：
 
-| 条目 | 性质 |
+| 文档 | 内容 |
 | --- | --- |
-| 智能体应用（Agent 1.0） | 指向新版单智能体应用文档 |
-| Prompt 模板概述 | 指向新版 Prompt 模板文档 |
-| 自定义 Prompt 模板 | 指向新版自定义模板文档 |
-| Prompt 反馈优化 | 旧版保留的实质内容，见下文 |
+| 智能体应用（Agent 1.0） | 工作原理、模型/提示词/RAG/插件配置、发布与 API 调用、版本管理、计费 |
+| Prompt模板概述 | 预置与自定义模板的区别、控制台与 API 使用流程 |
+| 自定义Prompt模板 | 文本/图片生成模板创建、ICIO / CRISPE / RASCEF 框架 |
+| Prompt反馈优化 | 基于输入输出样例的多轮自动优化（优化包） |
 
-> **注意**：旧版目录中除 Prompt 反馈优化外均为跳转链接，不包含独立的模型清单、API 参数或计费说明。新建应用请参照 Agent 1.0 及新版 Prompt 模板文档，不要以本页作为旧版 Flow Agent 的完整能力说明。
+控制台入口：
 
-## 核心能力：Prompt 反馈优化
+- Agent 1.0 应用：旧版控制台 `bailian-legacy.console.aliyun.com` → **应用管理** → **创建应用** → **智能体应用**。新版控制台在**创建智能体**弹窗底部提供**旧版 Agent 创建入口**跳转。
+- Prompt 相关工具：**工具 > 提示词管理**（`bailian.console.aliyun.com/flow-agent/prompt-manage`）。
 
-### 工作原理
+## 支持的模型与核心能力
 
-根据 [基于大模型输入输出样例的Prompt自动优化](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-feedback-optimization.md)，该功能以**优化任务（优化包）**为单位管理，执行两件事：
+**模型**：千问系列（如 `千问-Plus`、`通义千问-Plus-Latest 128K`）及自定义部署模型；下拉框中点击**更多模型**扩展选择。反馈优化任务的推理模型推荐 `千问-Max`。
 
-1. 将用户提供的**样例数据**写入 Prompt（few-shot 形式）。
-2. 用指定的**推理模型**在**评测数据**上跑多轮自动化评估、反思与优化，从多个候选 Prompt 中选出表现最佳的一个。
+**能力组件**（详见 [智能体应用（Agent 1.0）](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/single-agent-application.md)）：
 
-与通用的 Prompt 自动优化相比，差异在于评估标准来自用户自己的数据，因此更贴合具体业务场景（如固定 JSON 输出的分类任务）。
+- **知识库（RAG）**：检索私有知识库作为生成依据，降低幻觉；检索文本占用上下文窗口。
+- **插件**：官方预置工具（代码执行、图像生成、天气查询、联网搜索等）+ 自定义插件。
+- **系统提示词**：定义角色、输出格式、约束条件，并显式引导工具使用时机。
+- **交互**：多轮文本对话，支持上传文档/图片/视频/音频作为附件。
 
-### 关键参数
+**Prompt 工程框架**（自定义模板的「基于 Prompt 工程创建」模式）：
 
-创建优化包的表单配置：
-
-| 配置项 | 必填 | 约束 |
+| 框架 | 字段 | 适用场景 |
 | --- | --- | --- |
-| 任务名称 | 是 | ≤ 20 字符 |
-| 推理模型 | 是 | 用于生成多轮优化评测结果，推荐千问-Max |
-| 初始 Prompt | 是 | ≤ 6000 字符，只描述任务目标即可 |
-| 样例选择 | 否 | 直接上传（.xlsx/.xls，≤ 20 MB，≤ 100 条）或从样例库选择；可下载模板 |
-| 评测数据 | 是 | ≤ 100 条；可下载模板 |
+| ICIO | Instruction / Context / Input Data / Output Indicator | 明确单步任务：数据分析、内容生成、摘要 |
+| CRISPE | Capacity and Role / Insight / Statement / Personality / Experiment | 角色扮演类交互：客服、创意写作、面试模拟 |
+| RASCEF | Role / Action / Script / Content / Example / Format | 多步骤复杂流程：项目规划、战略分析 |
 
-数据量建议：
+## 关键参数
 
-- 样例数据：5~10 条，且每种业务场景至少 1 条（系统只会自动选取其中部分写入 Prompt）。
-- 评测数据：至少 20 条，数据越多优化效果越好。
+### 模型参数（模型下拉框右侧设置图标）
 
-> **注意**：表单硬上限（样例/评测各 100 条）与推荐值（样例 5~10 条、评测 ≥20 条）不是同一口径。上传超过推荐量的样例并不会全部进入 Prompt；评测集则应尽量接近上限以提升选优可靠性。
+| 参数 | 说明 |
+| --- | --- |
+| 最长回复长度 | 生成内容长度上限，不含提示词；上限随模型不同 |
+| 携带的上下文轮数 | 输入模型的最大历史对话轮数，越大相关性越强 |
+| 温度系数 | 随机性控制，取值范围 `[0, 2)` |
+| 推理模式 | 是否开启思考；不支持推理的模型该项不可配置 |
 
-### 使用方式
+### 容量与格式限制
 
-控制台路径：左侧导航栏 **工具 > 提示词管理** → **反馈优化** 分类 → **新增优化包**（直达地址 `https://bailian.console.aliyun.com/flow-agent/prompt-manage`）。
+| 项 | 限制 |
+| --- | --- |
+| 应用版本 | 版本 ID 自 V1.0 递增，每应用最多保留 10 个，超出覆盖最早版本 |
+| 自定义插件超时 | 5 秒 |
+| 提示词输入框（由模板创建应用） | 最多 6144 字符 |
+| 模板名称 / 优化任务名称 | 最多 20 字符 |
+| Prompt 工程框架各输入项 | 每项 0/2000 字符，带 `*` 为必填 |
+| 反馈优化初始 Prompt | 必填，最多 6000 字符 |
+| 样例数据 | `.xlsx`/`.xls`，≤20 MB，≤100 条；建议 5~10 条且覆盖每种场景 |
+| 评测数据 | 必填，≤100 条；建议 ≥20 条，越多效果越好 |
 
-1. 选择推理模型（多轮 Prompt 评测在该模型上执行）。
-2. 填写初始 Prompt，仅描述任务目标与输出格式。
-3. 可选：上传或选择样例数据（`query` / `answer` 两列，`answer` 为期望输出，如 `{"type": "质量投诉"}`）。
-4. 上传评测数据，作为选优标准。
-5. 点击开始优化，等待多轮评测完成。
+## 使用方式
 
-优化结果支持两种落地方式：**保存为 Prompt 模板**，或**直接基于该 Prompt 创建智能体应用**。
+### 1. 创建并发布智能体
 
-### 典型场景
+1. 旧版控制台创建智能体应用 → 选择模型 → 配置系统提示词、知识库、插件。
+2. 左侧对话框测试（界面会显示字数与输入/输出 token 统计）。
+3. 右上角**发布** → 确认版本信息 → **确认发布**。**发布是 API 调用与集成的前提**。
+4. **发布渠道 > 调用方式 > API**：点击**API 调试**在线调试，或点击**API KEY**获取密钥；调用时将 `YOUR_API_KEY` 替换为实际百炼 API Key。
+5. 也可发布到钉钉、微信公众号等第三方平台，或作为组件集成。
 
-原文给出的案例是汽车论坛文章分类：初始 Prompt 声明六个类别（产品解析、车商卖车、经典怀旧、质量投诉、销量表现、其他）并要求输出 `{"type":"<类别结果>"}`。直接使用时分类不稳定，通过人工标注少量样例 + 评测集做反馈优化后得到更准确的 Prompt。
+RAM 账号创建的应用，发布前需具备服务关联角色权限 `ram:CreateServiceLinkedRole`。
 
-> **注意**：原文案例正文将某篇文章的期望类别写作“销售表现”，而类别定义中为“销量表现”，属原文用词不一致。构造数据时 `answer` 必须与 Prompt 中声明的类别字符串完全一致，否则评测会失真。
+### 2. 版本管理与应用复制
 
-## 限制与注意事项
+- **应用配置 > 版本管理**：时间线展示当前草稿、线上版本（带「最新」标签）与历史版本；可编辑版本描述，或**覆盖当前草稿**回滚（会覆盖现有草稿，需二次确认）。
+- **应用管理 > 更多 > 复制应用/删除应用**：适用于 A/B 提示词或模型、按受众定制、重大变更前备份。
 
-- **仅控制台流程**：原文只描述控制台操作，未提供反馈优化的 API/SDK 接口，无法直接编排进 CI 或离线批处理。
-- **文件格式固定**：样例与评测数据均为 Excel（.xlsx/.xls），两列 `query`/`answer`；样例文件 ≤ 20 MB。
-- **成本与耗时**：优化过程会用推理模型对评测集做多轮推理，评测条数 × 轮数决定调用量，选择千问-Max 时需评估开销。
-- **旧版入口**：控制台路径仍位于 `flow-agent` 命名空间下，属遗留页面。
+### 3. Prompt 模板（API 流程）
 
-> **注意**：模型名称在原文中同时出现“千问-Max”和“千问-max”两种写法，实际应以控制台模型下拉列表中的名称为准；旧版文档未给出可选模型的完整清单。
+标准流程为「创建模板 → 按 ID 拉取 → 填充变量 → 发送给模型」，参见 [Prompt模板概述](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-template.md)：
 
-> **注意**：本页内容基于归档文档整理，参数上限与推荐值可能随控制台迭代变化，落地前请以 [基于大模型输入输出样例的Prompt自动优化](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-feedback-optimization.md) 及控制台实际表单为准。
+1. 获取 `workspaceId`（业务空间 ID）。
+2. `CreatePromptTemplate` 创建自定义模板；`ListPromptTemplates`（`type=System`）列出全部预置模板及变量。
+3. `GetPromptTemplate` 传入 `workspaceId` + `promptTemplateId`，返回 `variables`、`content`、`name` 等字段。
+4. 业务代码用实际值替换 `${var}` 占位符后送入模型。
+
+`GetPromptTemplate` 响应示例（节选）：
+
+```json
+{
+  "variables": ["platform", "topic", "num1", "num2"],
+  "promptTemplateId": "cfec40c311f14f3e976403059d8f0116",
+  "name": "营销文案生成",
+  "content": "你是一名在${platform}平台...以\"${topic}\"为核心主题...至少插入${num1}个emoji...最多${num2}个热门推荐标签..."
+}
+```
+
+控制台侧：模板卡片 **更多（···）> 创建应用** 可把模板内容直接填充到智能体提示词；**复制模板 / 复制到自定义模板**生成「原名称_副本_时间戳」的可编辑副本。OpenAPI 调试页的 **SDK 示例**推荐 V2.0 代系，运行需配置 `accessKeyId` / `accessKeySecret`。
+
+### 4. 自定义模板与反馈优化
+
+- 自定义模板支持**文本生成**（自定义创建 / 基于 Prompt 工程创建）与**图片生成**（分别填写正向 Prompt 与负向 Prompt，控制「应包含」与「应排除」内容），详见 [自定义Prompt模板](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-custom-template.md)。
+- 反馈优化以**优化包**为单位：**提示词管理 > 反馈优化 > 新增优化包**，依次配置任务名称、推理模型、初始 Prompt（只描述任务目标）、样例数据（可选）、评测数据（必填），开始优化。系统把样例注入 Prompt，并基于评测数据做多轮评估—反思—优化，从候选 Prompt 中择优。产出可**保存为 Prompt 模板**或**直接创建智能体应用**，详见 [基于大模型输入输出样例的Prompt自动优化](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-feedback-optimization.md)。
+
+## 限制和注意事项
+
+- **地域限制**：Prompt 模板与自定义模板文档明确「仅适用于华北2（北京）地域」，跨地域调用前需确认业务空间所在地域。
+- **控制台割裂**：Agent 1.0 只能在旧版控制台创建与管理，新旧控制台通过跳转入口互通。
+- **Assistant API 不等价**：可用 Assistant API 创建功能类似的应用，但**不支持控制台管理**，无法沿用本页的发布/版本管理流程。
+- **上下文预算**：RAG 检索切片、长期记忆内容都会合并进 Prompt 并占用上下文窗口，需控制检索条数与切片长度以避免超限。
+- **计费**：仅创建应用不收费；调用按模型类型与 Token 计费。RAG 切片增加输入 Token 从而增加费用；部分官方 MCP（文生图、文生视频、语音合成等）按模型调用计费，第三方 API 费用由第三方收取；长期记忆存储不收费，记忆体占用的 Token 暂不计费。
+- **RAG 不命中排查顺序**：先做知识库命中测试看相似度得分 → 调整检索配置 → 在提示词中约束「仅基于知识库回答」 → 必要时更换模型。
+
+> **注意**：Agent 1.0 正文的「智能体能力」仅列出知识库与插件，但计费章节又出现 MCP 与长期记忆条目；两处能力清单不一致，实际可用组件请以旧版控制台配置界面为准。
+
+> **注意**：预置 Prompt 模板标注「不支持修改」，但控制台提供「复制模板 / 复制到自定义模板」路径；需要改动时应先复制为自定义副本，而非直接编辑预置模板。同时预置模板的卡片视图「可能因控制台版本而异」，稳定的枚举方式是调用 `ListPromptTemplates`（`type=System`）。
+
+> **注意**：字符上限在不同入口不一致——模板填充到应用提示词框为 6144 字符，反馈优化初始 Prompt 为 6000 字符，Prompt 工程框架单字段为 2000 字符。长 Prompt 从反馈优化产物回填应用时需注意截断风险。
+
+> **注意**：本分支为历史文档，Agent 1.0 属旧版形态；新项目建议评估新版智能体能力，旧版内容可能不再同步更新。
 
 ## 来源文档
 
-- [历史文档](../../raw/application-user-guide/agent-legacy.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-legacy)
 - [Flow Agent（旧版）](../../raw/application-user-guide/agent-legacy/legacy-flow-agent.md) · [官网](https://help.aliyun.com/zh/model-studio/legacy-flow-agent)
+- [历史文档](../../raw/application-user-guide/agent-legacy.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-legacy)
+- [智能体应用（Agent 1.0）](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/single-agent-application.md) · [官网](https://help.aliyun.com/zh/model-studio/single-agent-application)
+- [Prompt模板概述](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-template.md) · [官网](https://help.aliyun.com/zh/model-studio/prompt-template)
+- [自定义Prompt模板](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-custom-template.md) · [官网](https://help.aliyun.com/zh/model-studio/prompt-custom-template)
 - [基于大模型输入输出样例的Prompt自动优化](../../raw/application-user-guide/agent-legacy/legacy-flow-agent/prompt-feedback-optimization.md) · [官网](https://help.aliyun.com/zh/model-studio/prompt-feedback-optimization)
 
 

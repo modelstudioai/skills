@@ -1,44 +1,51 @@
 # world model api reference
 
-世界模型（World Model）是百炼平台提供的一类可交互世界生成/推演模型能力，当前对外暴露的模型系列为 **HappyOyster**。本文基于 [世界模型](../../raw/model-api-reference/world-model-api-reference.md) 索引页整理，说明该目录下包含哪些 Open API、各自的可用状态，以及开发者应如何进入对应的接口参考文档。具体的请求参数、响应结构与示例代码均定义在各子 API 参考中，本页不重复展开。
+世界模型（World Model）是百炼平台提供的一类可交互生成式模型 API，当前对外开放的模型系列为 **HappyOyster**。本页作为世界模型 API 的入口索引，说明可用的接口分支、如何定位对应的参数文档，以及接入前需要注意的事项。具体的请求参数、响应结构和示例代码以各子接口参考文档为准。
 
 ## 支持的模型与接口
 
-根据 [世界模型](../../raw/model-api-reference/world-model-api-reference.md)，HappyOyster 系列下提供三套 Open API：
+根据 [世界模型](../../raw/model-api-reference/world-model-api-reference.md)，HappyOyster 系列目前提供三个独立的 Open API 分支：
 
-| 接口 | 文档入口（相对原文目录） | 可用状态 |
+| 接口分支 | 状态 | 参考文档路径 |
 | --- | --- | --- |
-| Adventure Open API | `world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md` | 已列出，正式参考 |
-| Directing Open API | `world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md` | 已列出，正式参考 |
-| Acting Open API | `world-model-api-reference/happyoyster/happyoyster-acting-openapi-reference.md` | **邀测中**，需获得邀测资格 |
+| Adventure Open API | 已开放 | `world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md` |
+| Directing Open API | 已开放 | `world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md` |
+| Acting Open API | **邀测中** | `world-model-api-reference/happyoyster/happyoyster-acting-openapi-reference.md` |
 
-三套接口按交互模式拆分（探索 / 导演 / 表演），面向不同的控制粒度与使用场景。选型时请以各自子文档中的能力描述为准，索引页本身不描述功能差异。
+三个分支面向不同的交互控制方式，属于并列的能力入口而非同一接口的不同版本。选择哪一个分支，取决于你的应用是「自由探索式交互」「按指令编排场景」还是「角色行为驱动」，具体语义与适用场景请查阅对应子文档。
+
+> **注意**：Acting Open API 在 [世界模型](../../raw/model-api-reference/world-model-api-reference.md) 中明确标注为「邀测中」，未获得邀测资格的账号调用会失败。生产环境请勿依赖该分支，或先通过工单/商务渠道申请开通。
 
 ## 关键参数
 
-> **注意**：[世界模型](../../raw/model-api-reference/world-model-api-reference.md) 为目录型页面，**未包含任何请求参数、响应字段、错误码或计费/限流说明**。请勿依据本页推断参数名或默认值。
+世界模型的入口文档本身不包含参数定义，参数按接口分支拆分维护。接入时请按以下顺序查阅：
 
-集成时需要从对应子 API 参考中确认以下要素：
+1. **模型标识（model）**：确定要调用的 HappyOyster 具体模型名及版本，取值范围见各分支参考文档。
+2. **输入内容**：初始场景/图像/文本提示等输入字段的类型与约束。
+3. **交互控制字段**：Adventure、Directing、Acting 三个分支的差异主要体现在这一层，是选型的核心依据。
+4. **会话与状态管理**：世界模型为有状态的连续交互，需关注会话标识、状态延续与超时相关字段。
+5. **输出规格**：分辨率、时长、帧率、返回形式（同步结果或异步任务 ID）等。
 
-- 接口地址与调用协议（同步 / 异步任务式）。
-- 鉴权方式与所需的 API Key 权限范围。
-- 模型标识（`model` 取值）及是否需指定 HappyOyster 下的具体版本。
-- 输入内容格式（文本 / 图像 / 控制指令等）与取值约束。
-- 任务查询、结果获取方式及超时/重试策略（若为异步接口）。
+> **注意**：上述条目为参数分类导航，**不是**字段清单。字段名、必填性、默认值和取值上限必须以 [世界模型](../../raw/model-api-reference/world-model-api-reference.md) 所指向的具体 Open API 参考文档为准，不要跨分支复用参数结构。
 
 ## 使用方式
 
-1. **确定交互模式**：先根据业务需要的控制方式，在 Adventure / Directing / Acting 中选定一套接口。
-2. **确认可用性**：若选择 Acting Open API，需先确认账号已获得邀测资格，否则调用会因权限不足失败。
-3. **阅读子参考**：进入 [世界模型](../../raw/model-api-reference/world-model-api-reference.md) 中对应的子文档链接，按其中的请求示例完成鉴权与首次调用。
-4. **联调与验证**：以子文档给出的响应结构为准做解析，避免跨接口复用同一套解析逻辑（三套接口的输入输出并不保证一致）。
+1. **开通与鉴权**：在百炼控制台开通世界模型相关服务，创建 API Key，并按百炼通用方式在请求头中携带鉴权信息。
+2. **选择分支**：根据交互形态在 Adventure / Directing / Acting 中选择一个分支，阅读其 Open API 参考文档。
+3. **建立会话**：按子文档定义创建世界会话或提交生成任务，获取会话/任务标识。
+4. **持续交互**：在会话生命周期内提交控制指令并拉取生成结果；若为异步任务模式，需实现轮询或回调处理。
+5. **结束与清理**：交互结束后按文档要求释放会话，避免持续计费或状态残留。
+
+建议先在测试环境用最小输入跑通「创建 → 交互 → 结束」完整链路，再接入业务逻辑。
 
 ## 限制与注意事项
 
-- **Acting 处于邀测阶段**：接口路径、参数与可用性可能在正式发布前变更，不建议直接用于生产链路。
-- **不要跨接口套用参数**：Adventure、Directing、Acting 是独立参考文档，参数集合与语义各自定义。
-- **本页信息粒度有限**：模型上下文/时长上限、并发与 QPS 限制、计费口径等均未在索引页给出，需在子文档或产品计费页确认。
-- **文档时效性**：目录结构可能随模型迭代新增或下线接口，集成前建议重新核对 [世界模型](../../raw/model-api-reference/world-model-api-reference.md) 的最新列表。
+- **邀测限制**：Acting 分支需申请资格，未开通账号不可用。
+- **有状态调用**：世界模型交互依赖会话上下文，不能按无状态的单次文本生成方式简单重试；重试逻辑需考虑会话是否已失效。
+- **分支不通用**：三个 Open API 的参数与返回结构相互独立，切换分支等同于重新对接，不要假设兼容。
+- **文档时效性**：入口页仅列出目录结构，模型名称、可用区域、计费与配额信息可能随版本更新变化。
+
+> **注意**：本页内容基于入口索引文档整理，未包含具体的限流阈值、计费单价与地域可用性数据。上线前请以 [世界模型](../../raw/model-api-reference/world-model-api-reference.md) 链接的最新子文档及控制台实际展示为准。
 
 ## 来源文档
 

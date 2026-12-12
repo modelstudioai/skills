@@ -1,45 +1,73 @@
 # managed agents api deployment api
 
-Deployment（部署）API 用于把一个已发布的 Agent 固化为可反复执行的任务：绑定 Agent 版本、配置运行环境与初始事件，并选择定时触发或手动触发。接口覆盖部署的创建、查询、更新、归档，以及手动触发执行、暂停/恢复和 execution（Deployment Run）记录查询。整体接口清单见 [Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api.md)。
+Deployment（部署）是 Managed Agents 中把 Agent 固化为可重复执行任务的资源对象：它绑定某个 Agent 的锁定版本，配置触发方式（定时 cron 或手动），并携带触发时发送给 Agent 的初始事件。Deployment API 覆盖部署的创建、查询、更新、归档，以及手动触发、暂停/恢复和执行记录（Deployment Run）查询。本文汇总各接口的路径、关键参数、数据结构与状态约束，供集成开发参考。
 
-## 接口清单
+## 功能与接口总览
 
-所有接口以 `$AGENTSTUDIO_URL` 为 Base URL，鉴权使用 `Authorization: Bearer $DASHSCOPE_API_KEY`（Endpoint 与鉴权配置见 API 总览与认证）。
+完整接口清单见 [Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api.md)。所有接口均需先完成 Endpoint 与鉴权配置（`$AGENTSTUDIO_URL` + `Authorization: Bearer $DASHSCOPE_API_KEY`）。
 
-| 操作 | 方法与路径 | 说明 |
+| 操作 | 方法与路径 |
+| --- | --- |
+| 创建 Deployment | `POST /deployments` |
+| 获取 Deployment | `GET /deployments/{deployment_id}` |
+| 列出 Deployment | `GET /deployments` |
+| 更新 Deployment | `POST /deployments/{deployment_id}` |
+| 归档 Deployment | `POST /deployments/{deployment_id}/archive` |
+| 触发执行 | `POST /deployments/{deployment_id}/run` |
+| 暂停 | `POST /deployments/{deployment_id}/pause` |
+| 恢复 | `POST /deployments/{deployment_id}/unpause` |
+| 获取 Run | `GET /deployment_runs/{deployment_run_id}` |
+| 列出 Runs | `GET /deployments/{deployment_id}/runs` |
+
+注意：更新使用 `POST /deployments/{deployment_id}`（非 PATCH/PUT）；单个 Run 的查询路径是顶层的 `/deployment_runs/{id}`，而 Run 列表挂在部署下。
+
+## 核心数据结构
+
+### Deployment 对象
+
+| 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| 创建 | `POST /deployments` | 绑定 Agent 并配置触发方式 |
-| 获取 | `GET /deployments/{deployment_id}` | 单个部署详情 |
-| 列出 | `GET /deployments` | 分页 + 条件筛选 |
-| 更新 | `POST /deployments/{deployment_id}` | 部分字段更新 |
-| 归档 | `POST /deployments/{deployment_id}/archive` | 幂等 |
-| 触发执行 | `POST /deployments/{deployment_id}/run` | 手动触发一次 Run |
-| 暂停 | `POST /deployments/{deployment_id}/pause` | 停止定时触发 |
-| 恢复 | `POST /deployments/{deployment_id}/unpause` | 恢复为 active |
-| 获取 Run | `GET /deployment_runs/{deployment_run_id}` | 单次执行详情 |
-| 列出 Run | `GET /deployments/{deployment_id}/runs` | 某部署的执行记录 |
+| `id` | string | Deployment ID，形如 `depl_xxx` |
+| `type` | string | 固定 `deployment` |
+| `name` | string | 名称，最长 256 字符 |
+| `description` | string | 用途描述 |
+| `agent` | object | 关联 Agent 的锁定版本快照，含 `id`、`version` |
+| `environment_id` | string | 关联 Environment ID |
+| `schedule` | object \| null | 定时触发配置；为空表示手动触发 |
+| `initial_events` | array\<object\> | 触发时发送给 Agent 的初始事件，1–50 项 |
+| `resources` | array\<object\> | 挂载文件资源列表 |
+| `vault_ids` | array\<string\> | 关联 Vault ID 列表 |
+| `metadata` | object | 业务自定义键值对 |
+| `status` | string | `active` 或 `paused` |
+| `paused_reason` | object \| null | 仅暂停状态返回，如 `{"type": "manual"}` |
+| `archived_at` | string \| null | 归档时间；未归档为 `null` |
+| `created_at` / `updated_at` | string | ISO 8601 |
+| `request_id` | string | 请求唯一标识，排查问题时附带 |
 
-> **注意**：更新部署使用 `POST /deployments/{deployment_id}`（不是 PUT/PATCH）；查询单次执行走独立资源路径 `/deployment_runs/{id}`，而列出执行记录挂在部署下 `/deployments/{id}/runs`，两者不要混用。
+### Deployment Run 对象
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | string | Run ID，形如 `drun_xxx` |
+| `type` | string | 固定 `deployment_run` |
+| `deployment_id` | string | 所属 Deployment |
+| `agent` | object | 本次执行使用的 Agent `id` + `version` |
+| `session_id` | string \| null | 异步 Session 创建完成前为 `null` |
+| `trigger_source` | string | `manual` 或 `schedule` |
+| `status` | string | `running` / `succeeded` / `failed` |
+| `error` | object \| null | 仅失败时返回 |
+| `started_at` | string | ISO 8601 |
+| `finished_at` | string \| null | 未结束为 `null` |
+
+字段定义详见 [列出 Deployment Runs](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-list-runs.md)。
 
 ## 关键参数
 
-### Deployment 请求体
+### 创建请求体
 
-参见 [创建 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-create.md)。
+必填：`name`、`agent`、`initial_events`；可选：`description`、`environment_id`、`schedule`、`resources`、`vault_ids`、`metadata`。不传 `schedule` 即为纯手动触发的部署。完整说明见 [创建 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-create.md)。
 
-| 字段 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `name` | string | 是 | 最长 256 字符 |
-| `description` | string | 否 | 用途描述 |
-| `agent` | object | 是 | `{ "id": "agent_xxx", "version": 12 }`，锁定 Agent 版本 |
-| `environment_id` | string | 否 | 关联 Environment |
-| `schedule` | object | 否 | 定时触发配置；**不传即为手动触发** |
-| `initial_events` | array\<object\> | 是 | 触发时发送给 Agent 的初始事件，1–50 项 |
-| `resources` | array\<object\> | 否 | 挂载文件资源 |
-| `vault_ids` | array\<string\> | 否 | 关联 Vault |
-| `metadata` | object | 否 | 业务自定义键值对 |
-
-`schedule` 在创建/获取/暂停接口中的形态为：
+`schedule` 结构（以创建/获取/暂停接口为准）：
 
 ```json
 {
@@ -51,34 +79,36 @@ Deployment（部署）API 用于把一个已发布的 Agent 固化为可反复�
 }
 ```
 
-其中 `last_run_at` / `next_run_at` 为服务端只读字段；暂停后 `next_run_at` 置为 `null`。
+`last_run_at`、`next_run_at` 为服务端维护的只读字段；暂停后 `next_run_at` 置为 `null`。
 
-`initial_events` 典型结构为一条 user message：
+`initial_events` 采用消息事件结构：
 
 ```json
-[{"type":"message","role":"user","content":[{"type":"text","text":"汇总昨日订单数据"}]}]
+[
+  {
+    "type": "message",
+    "role": "user",
+    "content": [{ "type": "text", "text": "汇总昨日订单数据" }]
+  }
+]
 ```
 
-更新时（[更新 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-update.md)）所有字段均可选，`environment_id` 与 `schedule` 允许传 `null`；`schedule: null` 表示清除定时触发，退化为手动触发。
+### 更新请求体
+
+所有字段可选，语义为部分更新。两个可空字段有特殊含义：
+
+- `schedule: null` —— 清除定时触发，退化为手动触发；
+- `environment_id: null` —— 解除 Environment 关联。
+
+详见 [更新 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-update.md)。
 
 ### 列表查询参数
 
-`GET /deployments` 支持：`agent_id`、`keyword`（按 ID 或名称模糊搜索）、`status`（`active` / `paused`）、`include_archived`（默认 `false`）、`limit`（默认 20，最大 100）、`page`（游标）、`created_at[gte]` / `created_at[lte]`（RFC 3339）。响应为 `{ "data": [...], "next_page": string|null }`，`next_page` 为 `null` 表示无更多数据。
+`GET /deployments` 支持：`agent_id`、`keyword`（按 ID 或名称模糊搜索）、`status`（`active` / `paused`）、`include_archived`（默认 `false`）、`limit`（默认 20，最大 100）、`page`（游标）、`created_at[gte]` / `created_at[lte]`（RFC 3339）。
 
-`GET /deployments/{id}/runs` 仅支持 `limit` 与 `page`，不支持按状态或时间筛选（[列出 Deployment Runs](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-list-runs.md)）。
+`GET /deployments/{id}/runs` 仅支持 `limit` 与 `page`。
 
-### Deployment Run 字段
-
-| 字段 | 说明 |
-| --- | --- |
-| `id` / `type` | `drun_xxx` / 固定 `deployment_run` |
-| `deployment_id` | 所属部署 |
-| `agent` | 执行时的 Agent `id` + `version` 快照 |
-| `session_id` | 异步 Session 创建完成前为 `null` |
-| `trigger_source` | `manual` 或 `schedule` |
-| `status` | `running` / `succeeded` / `failed` |
-| `error` | 仅失败时返回 |
-| `started_at` / `finished_at` | ISO 8601；未结束时 `finished_at` 为 `null` |
+两类列表响应均为 `{ "data": [...], "next_page": string | null }`，`next_page` 为 `null` 表示无更多数据，翻页时把它作为下一次请求的 `page` 值。
 
 ## 使用方式
 
@@ -90,12 +120,16 @@ curl -X POST "$AGENTSTUDIO_URL/deployments" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "每日订单汇总",
-    "agent": {"id": "agent_xxx", "version": 12},
+    "agent": { "id": "agent_xxx", "version": 12 },
     "environment_id": "env_xxx",
-    "schedule": {"type": "cron", "expression": "0 9 * * 1-5", "timezone": "Asia/Shanghai"},
+    "schedule": {
+      "type": "cron",
+      "expression": "0 9 * * 1-5",
+      "timezone": "Asia/Shanghai"
+    },
     "initial_events": [
-      {"type": "message", "role": "user",
-       "content": [{"type": "text", "text": "汇总昨日订单数据"}]}
+      { "type": "message", "role": "user",
+        "content": [{ "type": "text", "text": "汇总昨日订单数据" }] }
     ]
   }'
 ```
@@ -103,18 +137,18 @@ curl -X POST "$AGENTSTUDIO_URL/deployments" \
 ### 2. 手动触发并轮询结果
 
 ```bash
-# 触发，返回 drun_xxx，status=running，session_id 可能为 null
+# 触发，返回 status=running、session_id=null 的 Run 对象
 curl -X POST "$AGENTSTUDIO_URL/deployments/depl_xxx/run" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 
-# 轮询单次执行
+# 轮询单个 Run，直到 status 为 succeeded / failed
 curl "$AGENTSTUDIO_URL/deployment_runs/drun_xxx" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
-Run 为异步执行：触发接口立即返回，需轮询 `status` 直到 `succeeded` / `failed`；`session_id` 在异步 Session 建好后才填充，可用于后续会话追踪（[获取 Deployment Run](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-get-run.md)）。
+触发是异步的：响应立即返回 Run，`session_id` 在 Session 创建完成后才填充，可据此进一步跟踪会话。批量审计用 `GET /deployments/depl_xxx/runs?limit=20`。
 
-### 3. 生命周期管理
+### 3. 暂停 / 恢复 / 归档
 
 ```bash
 curl -X POST "$AGENTSTUDIO_URL/deployments/depl_xxx/pause"   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
@@ -122,37 +156,50 @@ curl -X POST "$AGENTSTUDIO_URL/deployments/depl_xxx/unpause" -H "Authorization: 
 curl -X POST "$AGENTSTUDIO_URL/deployments/depl_xxx/archive" -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
-状态流转：`active` ⇄ `paused`（pause / unpause），归档为终态。暂停仅停止定时触发，`status` 变为 `paused` 且返回 `paused_reason`（如 `{"type":"manual"}`）。归档操作幂等，重复调用不报错。
+- 暂停：停止定时触发，`status` 变为 `paused`，`paused_reason` 返回 `{"type": "manual"}`，`schedule.next_run_at` 置 `null`。
+- 恢复：`status` 回到 `active`，重新计算下次触发时间。
+- 归档：幂等操作，写入 `archived_at`；归档后默认不出现在列表中，需 `include_archived=true` 才可见。
 
 ## 限制与注意事项
 
-- `initial_events` 数量限制 1–50 项，创建时必填；`name` 最长 256 字符。
-- 分页 `limit` 最大 100，默认 20；使用 `next_page` 游标翻页，不要自行按 offset 计算。
-- 归档后不可更新、不可暂停、不可恢复，分别返回 409 `DEPLOYMENT_STATE_CONFLICT`。
-- 并发触发同一部署会返回 409 `DEPLOYMENT_TRIGGER_CONFLICT`，客户端需做去重或退避重试。
-- 默认列表不含归档部署，需显式传 `include_archived=true`。
-- 常见错误码：400 `InvalidParameter`、401 `InvalidApiKey`、404 `DEPLOYMENT_NOT_FOUND` / `DEPLOYMENT_RUN_NOT_FOUND`、409 状态或触发冲突。排查问题时附带响应中的 `request_id`。
+- `name` 最长 256 字符；`initial_events` 数量范围 1–50；列表 `limit` 最大 100、默认 20。
+- Agent 以**锁定版本快照**绑定（`agent.id` + `agent.version`），Agent 后续更新不会自动影响已存在的 Deployment，需显式调用更新接口切换版本。
+- 归档为终态：对已归档部署执行更新、暂停、恢复均返回 `409 DEPLOYMENT_STATE_CONFLICT`。
+- 并发触发同一 Deployment 会返回 `409 DEPLOYMENT_TRIGGER_CONFLICT`，客户端应做去重或退避重试。
+- 时间字段统一 ISO 8601 / RFC 3339；cron 表达式的实际执行时区由 `schedule.timezone` 决定，返回的 `next_run_at` 为 UTC。
+- 排查问题时保留响应中的 `request_id`。
 
-> **注意**：`schedule` 结构在不同文档中不一致。[获取 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-get.md) 与暂停接口使用 `{type, expression, timezone, last_run_at, next_run_at}`，而 [归档 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-archive.md) 和恢复接口的响应示例仍写作 `{"cron": "0 9 * * *"}`（旧格式）。以创建/获取接口的格式为准，解析响应时建议对两种形态做兼容。
+### 错误码
 
-> **注意**：`paused_reason` 类型存在文档冲突：创建、获取、更新、列出、暂停接口标注为 `object | null`（示例 `{"type":"manual"}`），归档与恢复接口标注为 `string | null`。按 object 处理并做空值兜底。
+| 状态码 | 错误码 | 出现接口 |
+| --- | --- | --- |
+| 400 | `InvalidParameter` | 全部 |
+| 401 | `InvalidApiKey` | 全部 |
+| 404 | `DEPLOYMENT_NOT_FOUND` | 获取 Deployment |
+| 404 | `DEPLOYMENT_RUN_NOT_FOUND` | 获取 Deployment Run |
+| 409 | `DEPLOYMENT_STATE_CONFLICT` | 更新 / 暂停 / 恢复（已归档） |
+| 409 | `DEPLOYMENT_TRIGGER_CONFLICT` | 触发 Run（并发冲突） |
 
-> **注意**：归档接口的响应示例中 `archived_at` 已有值但 `status` 仍为 `active`，且列表接口的 `status` 枚举只有 `active` / `paused`。判断是否归档请使用 `archived_at != null`，不要依赖 `status`。
+> **注意**：`schedule` 的字段结构在原始文档中不一致。[创建 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-create.md)、获取与暂停接口使用 `{type, expression, timezone, last_run_at, next_run_at}`，而 [归档 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-archive.md) 与 [恢复 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-unpause.md) 的响应示例写作 `{"cron": "0 9 * * *"}`。集成时以创建/获取接口的结构为准，并对 `cron` 形式做兼容解析。
 
-> **注意**：列出接口的响应示例里 `initial_events` 为空数组，与创建时"必填且 1–50 项"的约束不符，应视为示例简化，实际返回以创建时写入的事件为准。
+> **注意**：`paused_reason` 的类型标注不一致——创建、获取、列出、更新、暂停接口标为 `object | null`（示例 `{"type": "manual"}`），归档与恢复接口标为 `string | null`。建议按对象解析并容错字符串。
+
+> **注意**：`initial_events` 在创建接口中为必填且要求 1–50 项，但列出、归档、恢复接口的响应示例中出现 `"initial_events": []`。空数组可能出现在历史数据或示例简化中，读取侧不应假设该数组非空。
+
+> **注意**：归档接口的响应示例中 `archived_at` 已赋值，但 `status` 仍为 `active`；`status` 枚举仅有 `active` / `paused`，不含 `archived`。判断是否归档请使用 `archived_at != null`，不要依赖 `status`。
 
 ## 来源文档
 
 - [Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-api)
-- [获取 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-get.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-get)
 - [创建 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-create.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-create)
-- [更新 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-update.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-update)
+- [获取 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-get.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-get)
 - [列出 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-list.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-list)
 - [归档 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-archive.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-archive)
 - [触发 Deployment Run](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-run.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-run)
 - [暂停 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-pause.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-pause)
+- [恢复 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-unpause.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-unpause)
 - [获取 Deployment Run](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-get-run.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-get-run)
 - [列出 Deployment Runs](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-list-runs.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-list-runs)
-- [恢复 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-unpause.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-unpause)
+- [更新 Deployment](../../raw/application-api-reference/managed-agents-api/deployment-api/deployment-update.md) · [官网](https://help.aliyun.com/zh/model-studio/deployment-update)
 
 
