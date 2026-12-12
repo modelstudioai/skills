@@ -1,0 +1,5 @@
+{
+  "id": "aihot-push",
+  "name": "AIHOT 精选推送",
+  "description": "抓取 AI 信息源 → Qwen 精选 → 推送到钉钉群。触发词：推送精选、每日精选、实时速递、跑一次推送。"
+}

@@ -1,0 +1,3 @@
+interface:
+  display_name: "百炼选型诊断"
+  short_description: "分析真实调用量、耗时与任务结构，评估模型档位匹配并给出任务拆分建议。"

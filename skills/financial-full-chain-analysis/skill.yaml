@@ -1,0 +1,212 @@
+name: financial-full-chain-analysis
+display_name: 金融全链路分析
+version: 1.0.0
+description: 覆盖基础金融分析与产业研究深度分析的全链路金融分析 skill，包含 11 个场景：个股诊断、交易复盘、盯盘监控、研报解读、行业洞察、持仓与个股分析、主题研究、产业分析、基金优选、产业链研究、事件驱动跟踪。
+
+# MCP services required
+mcp_services:
+  - code: market-cmapi00073529
+    name: 金融综合问数
+    required: true
+    description: 个股/指数/ETF行情、估值、技术指标、财务、一致预期、公告、研报、资讯、选股、宏观行业数据、基金数据
+  - code: market-cmapi00074209
+    name: 全市场多维资金流向智能分析
+    required: false
+    description: 资金流向分析（可选，网页搜索可回退）
+  - code: WebSearch
+    name: 联网搜索
+    required: true
+    description: 公告原文、新闻、资金流、市场宽度、贵金属、汇率、产业资讯等
+
+# Shared data service
+scripts:
+  - path: commons/ifind-data-service/finance_api.py
+    description: 金融数据统一入口，封装百炼MCP调用
+    runtime: python3
+  - path: scripts/review.py
+    description: 交易复盘——创建沙箱任务、执行确定性会计与行为分析
+    runtime: python3
+  - path: scripts/normalize_input.py
+    description: 交易复盘——标准化CSV/XLSX/JSON输入
+    runtime: python3
+  - path: scripts/incomplete_trade.py
+    description: 交易复盘——日期或数量缺失时的守恒推导
+    runtime: python3
+  - path: scripts/workspace_utils.py
+    description: 交易复盘——沙箱路径管理和越界防护
+    runtime: python3
+  - path: scripts/numeric_guard.py
+    description: 交易复盘——金额恒等式和比例范围校验
+    runtime: python3
+  - path: scripts/technical_indicators.py
+    description: 技术指标计算（MA/RSI/MACD/BOLL）
+    runtime: python3
+  - path: scripts/web_history.py
+    description: 交易复盘——WebSearch历史行情证据校验与合并
+    runtime: python3
+  - path: scripts/portfolio_history_summary.py
+    description: 持仓组合历史行情摘要计算
+    runtime: python3
+  - path: scripts/technical_summary.py
+    description: 多标的技术分析摘要
+    runtime: python3
+
+# References — 每个场景一个子目录
+references:
+  # 基础金融分析（6 个场景）
+  - path: references/market-diagnostics/SKILL.md
+    description: 个股诊断——多资产诊断完整工作流与约束
+  - path: references/market-diagnostics/data-sources.md
+    description: 个股诊断——数据源清单与查询模板
+  - path: references/market-diagnostics/evidence-rules.md
+    description: 个股诊断——来源等级、证据台账、交叉验证规则
+  - path: references/market-diagnostics/stock-research.md
+    description: 个股诊断——个股深度研究流程、七维分析框架
+  - path: references/market-diagnostics/fund-research.md
+    description: 个股诊断——基金研究流程、持仓穿透、基金经理评估
+  - path: references/investment-review/SKILL.md
+    description: 交易复盘——单笔/日/周/月度复盘、组合回顾完整工作流
+  - path: references/investment-review/input-schema.md
+    description: 交易复盘——标准化输入字段定义
+  - path: references/investment-review/metrics-and-behavior.md
+    description: 交易复盘——收益、回撤、归因和行为标签口径
+  - path: references/investment-review/numeric-validation.md
+    description: 交易复盘——金额、比例、单位校验规则
+  - path: references/investment-review/report-contract.md
+    description: 交易复盘——报告数据字段契约
+  - path: references/investment-review/web-search-history.md
+    description: 交易复盘——WebSearch查询、证据、合并和降级规范
+  - path: references/market-monitor/SKILL.md
+    description: 盯盘监控——实时异动、收盘简报、深度分析完整工作流
+  - path: references/market-monitor/market-rules.md
+    description: 盯盘监控——交易时段、指标定义、异动判定标准
+  - path: references/market-monitor/data-sources.md
+    description: 盯盘监控——数据源清单与查询模板
+  - path: references/financial-hotspot-analysis/SKILL.md
+    description: 研报解读——公告梳理/个股分析/财报解读/横向对比完整工作流
+  - path: references/financial-hotspot-analysis/analysis-templates.md
+    description: 研报解读——四大场景分析模板与输出格式
+  - path: references/financial-hotspot-analysis/data-gates.md
+    description: 研报解读——财报数据一致性门禁、搜索约束
+  - path: references/market-insight/SKILL.md
+    description: 行业洞察——大盘/板块/资金/情绪/行业调研完整工作流
+  - path: references/market-insight/report-templates.md
+    description: 行业洞察——两类报告模板和先验知识包
+  - path: references/market-insight/data-gates.md
+    description: 行业洞察——数据一致性门禁、宏观数据规则、异动认定标准
+  - path: references/stock-holding-analysis/SKILL.md
+    description: 持仓与个股分析——七维分析、组合分析、持仓跟踪完整工作流
+  - path: references/stock-holding-analysis/analysis-guide.md
+    description: 持仓与个股分析——数据源、查询模板、计算口径
+  # 产业研究深度分析（5 个场景）
+  - path: references/theme-research/SKILL.md
+    description: 主题研究——概念成分股筛选、业务分析、财务对比完整工作流
+  - path: references/theme-research/analysis-workflow.md
+    description: 主题研究——五步法详细流程和MCP调用示例
+  - path: references/theme-research/report-template.md
+    description: 主题研究——报告模板和质量检查清单
+  - path: references/industry-comparative-analysis/SKILL.md
+    description: 产业分析——多产业对比、宏微观交叉验证完整工作流
+  - path: references/industry-comparative-analysis/analysis-workflow.md
+    description: 产业分析——五步法详细流程和MCP调用示例
+  - path: references/industry-comparative-analysis/report-template.md
+    description: 产业分析——报告模板和质量检查清单
+  - path: references/fund-selection/SKILL.md
+    description: 基金优选——智能选基、深度分析、选股选基联动完整工作流
+  - path: references/fund-selection/analysis-workflow.md
+    description: 基金优选——四步法详细流程和MCP调用示例
+  - path: references/fund-selection/report-template.md
+    description: 基金优选——报告模板和质量检查清单
+  - path: references/industry-chain-research/SKILL.md
+    description: 产业链研究——上下游梳理、标的筛选、财务对比完整工作流
+  - path: references/industry-chain-research/analysis-workflow.md
+    description: 产业链研究——六步法详细流程和MCP调用示例
+  - path: references/industry-chain-research/report-template.md
+    description: 产业链研究——报告模板和质量检查清单
+  - path: references/event-driven-tracking/SKILL.md
+    description: 事件驱动跟踪——事件识别、标的筛选、股价跟踪完整工作流
+  - path: references/event-driven-tracking/analysis-workflow.md
+    description: 事件驱动跟踪——四步法详细流程和MCP调用示例
+  - path: references/event-driven-tracking/report-template.md
+    description: 事件驱动跟踪——报告模板和质量检查清单
+
+# Commons (shared guides)
+commons:
+  - path: commons/structure-guide.md
+    description: 报告结构指南
+  - path: commons/html-guide.md
+    description: HTML渲染指南
+  - path: commons/chart-guide.md
+    description: 图表可视化指南
+  - path: commons/ifind-data-service/finance_api.py
+    description: 百炼MCP金融综合问数服务统一入口
+
+# Assets
+assets:
+  - path: assets/normalized-input.example.json
+    description: 交易复盘通用输入示例（不含真实数据）
+
+# Capabilities — 全量能力清单
+capabilities:
+  # 基础金融分析
+  - stock_diagnostics          # 个股诊断
+  - fund_diagnostics           # 基金诊断
+  - etf_diagnostics            # ETF诊断
+  - index_analysis             # 指数/大盘分析
+  - precious_metals            # 贵金属分析
+  - forex_analysis             # 汇率分析
+  - technical_analysis         # 技术指标分析
+  - fundamental_analysis       # 基本面分析
+  - valuation_analysis         # 估值分析
+  - single_trade_review        # 单笔交易复盘
+  - daily_review               # 日度复盘
+  - weekly_review              # 周度复盘
+  - monthly_review             # 月度复盘
+  - portfolio_review           # 组合回顾
+  - behavior_analysis          # 交易行为分析
+  - drawdown_calculation       # 回撤计算
+  - real_time_monitoring       # 实时行情监控
+  - anomaly_detection          # 异动检测与提醒
+  - market_summary             # 大盘/板块/资金汇总
+  - sector_analysis            # 板块轮动分析
+  - capital_flow_tracking      # 资金流向跟踪
+  - scheduled_tasks            # 定时任务集成
+  - multi_asset_coverage       # 多资产覆盖
+  - announcement_review        # 市场公告批量梳理
+  - stock_closing_analysis     # 单只个股收盘盘面分析
+  - earnings_interpretation    # 单家公司财报深度解读
+  - peer_comparison            # 多家企业财务横向对比
+  - market_snapshot            # 市场快照
+  - industry_research          # 行业/产业链深度调研
+  - premarket_analysis         # 盘前分析
+  - intraday_analysis          # 盘中分析
+  - postmarket_analysis        # 收盘分析
+  - weekly_analysis            # 周度分析
+  - single_stock_analysis      # 单只股票七维分析
+  - multi_stock_portfolio      # 多只股票组合分析
+  - position_tracking          # 持仓跟踪与盈亏计算
+  - financial_research         # 财务数据研究
+  - risk_assessment            # 风险评估
+  # 产业研究深度分析
+  - concept_stock_screening    # 概念成分股筛选
+  - business_relevance         # 主营业务相关度分析
+  - financial_comparison       # 财务指标横向对比
+  - theme_news_summary         # 主题资讯汇总
+  - macro_data_analysis        # 宏观行业数据分析
+  - expert_opinion             # 专家观点获取
+  - company_financials         # 代表企业财务分析
+  - macro_micro_validation     # 宏微观交叉验证
+  - lifecycle_assessment       # 产业周期判断
+  - industry_comparison        # 产业间对比
+  - fund_screening             # 智能选基预筛选
+  - fund_deep_analysis         # 基金深度分析
+  - stock_fund_linkage         # 选股选基联动
+  - fund_comparison            # 基金横向对比
+  - industry_chain_mapping     # 产业链全景图
+  - company_screening          # 各环节标的筛选
+  - valuation_gap_analysis     # 环节间估值差异分析
+  - event_identification       # 事件识别
+  - event_stock_screening      # 事件标的筛选
+  - business_synergy           # 业务共性与协同分析
+  - price_tracking             # 股价表现跟踪
+  - html_report_generation     # HTML报告生成

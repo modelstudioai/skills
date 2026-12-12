@@ -1,0 +1,3 @@
+interface:
+  display_name: "百炼下线预警"
+  short_description: "实时比对官方下线公告与账号在用模型，给出下线时间、替换模型和迁移建议。"

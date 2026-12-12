@@ -1,0 +1,14 @@
+# 本地配置，含密钥
+.env
+*.env
+
+# 构建产物
+dist/
+
+# 生成的托管工程，含 secrets.json
+managed-agent/
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+*.log

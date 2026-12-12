@@ -1,0 +1,14 @@
+{
+  "name": "dingtalk-daily-push",
+  "version": "1.0.0",
+  "private": true,
+  "description": "每日热点精选推送钉钉群（阿里云函数计算 FC 定时任务）",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "local": "node scripts/local-run.js"
+  },
+  "dependencies": {}
+}

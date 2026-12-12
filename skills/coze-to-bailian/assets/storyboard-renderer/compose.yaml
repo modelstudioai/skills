@@ -1,0 +1,19 @@
+services:
+  renderer:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8099:8099"
+    environment:
+      RENDER_BIND: 0.0.0.0
+      RENDER_PUBLIC_BASE_URL: ${RENDER_PUBLIC_BASE_URL:?set_public_https_base_url}
+      RENDER_TOKEN: ${RENDER_TOKEN:?set_random_token_at_least_24_characters}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:?set_video_query_key}
+      VIDEO_MCP_URL: ${VIDEO_MCP_URL:?set_actual_video_query_endpoint}
+      RENDER_DATA_DIR: /data
+    volumes:
+      - render-data:/data
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  render-data:

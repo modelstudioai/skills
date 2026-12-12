@@ -10,73 +10,127 @@
 
 [Aliyun Model Studio CLI Site](https://bailian.console.aliyun.com/cli?source_channel=cli_github&) · [中文](./README.zh.md) · [API Documentation](https://help.aliyun.com/zh/model-studio/) · [Get API Key](https://bailian.console.aliyun.com/cn-beijing/?source_channel=key_github&tab=app#/api-key)
 
----
-
-_1st-party skills: core `bailian-cli` skill lives in [`modelstudioai/cli`](https://github.com/modelstudioai/cli); this repo adds optional extensions. Pair with `bl` for Bailian's full-modal capabilities,_
-_curated 3rd-party skills cover creation, dev, design, docs, and testing — pick and go._
-
-_Empowering AI Agents with a Skills collection curated and verified by the ModelStudio team._
-
 </div>
 
-ModelStudio Skills is the official AI Agent Skills repository from ModelStudio, containing two categories:
-
-- **1st-party skills** — Developed by the ModelStudio team. Install the core **`bailian-cli` skill** from [`modelstudioai/cli`](https://github.com/modelstudioai/cli) (`npx skills add modelstudioai/cli --all -g`), then add optional extensions from this repo. Use with the [`bailian-cli`](https://www.npmjs.com/package/bailian-cli) npm package (`bl`; binary install: [bailian.aliyun.com/cli/install.md](https://bailian.aliyun.com/cli/install.md)), covering chat, multimodal, image/video, speech, vision, apps, memory, RAG, and web search on the Bailian platform.
-- **Curated 3rd-party skills** — Continuously tracked from GitHub, Anthropic, Vercel, Google Labs, and other communities. Each Claude Code / Agent Skill is verified in real-world scenarios by the ModelStudio team; only those marked "usable" are included, grouped by use case for direct integration.
-
-Each skill is an independent, composable workflow unit. The 3rd-party set spans **skill management, code development, design & creativity, documentation, video production, and testing** — six major scenarios.
+This repository includes Model Studio best practice Skills organized by use case and a curated index of community Skills.
 
 ---
 
 ## Quick Start
 
-### Prerequisites
+### Bailian CLI (recommended)
 
-You need an **Aliyun Model Studio API Key** to run any skill that calls `bl` commands.
+[Install Bailian CLI](https://help.aliyun.com/en/model-studio/cli/installation) · [CLI reference Skills](https://github.com/modelstudioai/cli)
 
-👉 [Get your free API Key](https://bailian.console.aliyun.com/cn-beijing/?source_channel=key_github&tab=app#/api-key)
+```bash
+bl skill add --source oss --name bailian-model-recommend --agent codex --with-mcp false
+```
 
-### Manual Install
+Replace the Skill name and Agent ID as needed. This example installs the Skill files only.
+
+### Install from GitHub
 
 ```bash
 npx skills add modelstudioai/skills
 ```
 
-When prompted, select the skills you want to install, then press Enter to confirm.
+Select your Skills when prompted. Use this method while the public registry sync is pending.
 
-### Install via Your Agent (Recommended)
+### Ask your Agent to install
 
-Paste the following into your AI Agent:
-
-```
-Please install Bailian AI Skills for me:
-1. Check if Node.js is installed (>= 18), install it if not
-2. Run: npx skills add modelstudioai/skills
-3. Once installed, start with "Bailian Skills installed", then list the installed skills and what I can do
-```
+> Install `<skill>` for `<agent>`. Use `bl skill add` if available.
 
 ---
 
-## First-party skills in this repo
+## Model Studio Best Practices
 
-These skills ship with this repository and are maintained by the ModelStudio team. Install `modelstudioai/skills`, then let your Agent activate them as needed (unlike the **community index** in the next section).
+### Model selection and invocation
 
 | Skill | What it does |
-|-------|----------------|
-| [`bailian-docs-llm-wiki`](./skills/bailian-docs-llm-wiki/) | Routes the Agent through the in-repo **Bailian docs library** for model specs and pricing, API/error codes, agents/RAG/knowledge base, SDKs and multimodal, billing, etc. Start from `models/index.md` and `wiki/index.md`, then drill down. |
-| [`bailian-model-recommend`](./skills/bailian-model-recommend/) | **Model selection & recommendation**: given a scenario or feature need, picks the best-fit Bailian model and hands back ready-to-run sample code. Activates on "recommend / which model / compare." Reads the `models/` data from `bailian-docs-llm-wiki`. |
-| [`bailian-ft`](./skills/bailian-ft/) | Fine-tune models with the Bailian CLI (`bl`). Prepare data, choose a training method, estimate costs, run and monitor jobs, then evaluate and deploy the trained model. |
-| [`financial-expert`](./skills/financial-expert/) | **Financial data analysis** via `bl mcp` (`market-cmapi00073529`) for China and Hong Kong securities, funds, bonds, indices, global macro and industry series, broker research, company and fund announcements, financial news, and enterprise risk. Live tools include `NewsDataQuery` and `IcEnterpriseDataQuery`. |
-| [`happyhorse-prompt-studio`](./skills/happyhorse-prompt-studio/) | **Interactive prompt studio for HappyHorse 1.0 video**: guides scenario discovery with vivid examples, then assembles production-ready prompts in JP/CN/EN. Covers manga drama, character PV, manga motion, virtual idol MV, and free-form scenarios. |
-| [`spark-video`](./skills/spark-video/) | **End-to-end short-film production**: screenwriter ↔ director (per scene) → parallel render DAG → per-clip QA → stitch. Best for “make me an episode / a product ad in one go.” The entry skill registers as **`spark-video-episode`** (see [`SKILL.md`](./skills/spark-video/SKILL.md)). |
-| [`novel-game`](./skills/novel-game/) | **Novel-to-interactive-fiction game (React SPA)**: branching story engine + AI-generated character portraits & cutscenes (video or image) + optional TTS narration + procedural Web Audio music & SFX + localStorage save slots + multiple UI themes (pixel / cyberpunk / ink / minimalist). Activates on "interactive fiction / text adventure / visual novel / novel-to-game". Assets are generated offline via `bl video / image / speech`; runtime is fully local. |
-| [`vox-video-director`](./skills/vox-video-director/) | **End-to-end Vox-style paper-collage video production**: topic, talking-head video, or anchored photo → beat map → content-driven 5–10s segments → collage keyframes → motion → narration → captions and local ffmpeg assembly. Uses `bl image / video / speech` and pauses at approval gates before billable generation. |
+| --- | --- |
+| [`bailian-model-recommend`](./skills/bailian-model-recommend/SKILL.md) | Recommend a Model Studio model for a task and provide runnable sample code. |
+| [`bailian-docs-llm-wiki`](./skills/bailian-docs-llm-wiki/SKILL.md) | Look up Model Studio documentation, including model specs, pricing, API parameters, and error codes. |
+| [`bailian-model-fit`](./skills/bailian-model-fit/SKILL.md) | Check whether the models in use fit the workload by reviewing usage, latency, and inference logs. |
+| [`decision`](./skills/decision/SKILL.md) | Use a decision model for single-choice selection, yes-or-no judgments, or graded scoring. |
+
+### Reliability and model operations
+
+| Skill | What it does |
+| --- | --- |
+| [`bailian-api-health`](./skills/bailian-api-health/SKILL.md) | Investigate failed calls, throttling, and latency using metrics, failed requests, and quotas. |
+| [`bailian-eol-check`](./skills/bailian-eol-check/SKILL.md) | Compare models in use against official deprecation notices and identify replacements. |
+| [`bailian-bpc-stability-triage`](./skills/bailian-bpc-stability-triage/SKILL.md) | Review failures, quotas, and alerts across an account and prioritize follow-up actions. |
+
+### Usage and costs
+
+| Skill | What it does |
+| --- | --- |
+| [`bailian-cost-check`](./skills/bailian-cost-check/SKILL.md) | Investigate billing changes and trace charges to the models, API keys, and tasks involved. |
+
+### Model fine-tuning and deployment
+
+| Skill | What it does |
+| --- | --- |
+| [`bailian-ft`](./skills/bailian-ft/SKILL.md) | Prepare data, fine-tune models, track jobs, and evaluate and deploy results with the Bailian CLI. |
+
+### Multimodal and content creation
+
+#### Images and brand design
+
+| Skill | What it does |
+| --- | --- |
+| [`bailian-bpc-ecom-scene-images`](./skills/bailian-bpc-ecom-scene-images/SKILL.md) | Turn product photos into a batch of marketing images with optional model references and review each result. |
+| [`bailian-ecommerce-images`](./skills/bailian-ecommerce-images/SKILL.md) | Design product listing images, selling-point graphics, and detail-page image sets. |
+| [`bailian-poster-design`](./skills/bailian-poster-design/SKILL.md) | Plan a campaign poster's visual direction, layout, text hierarchy, and size variants. |
+| [`bailian-poster-light`](./skills/bailian-poster-light/SKILL.md) | Generate one poster from an event brief and visual requirements. |
+| [`bailian-brand-design-expert`](./skills/bailian-brand-design-expert/SKILL.md) | Develop brand strategy, logos, a visual identity, and an editable brand guide. |
+| [`bailian-handdraw-style`](./skills/bailian-handdraw-style/SKILL.md) | Find a matching hand-drawn style and generate an illustration. |
+
+#### Video and interactive content
+
+| Skill | What it does |
+| --- | --- |
+| [`happyhorse-prompt-studio`](./skills/happyhorse-prompt-studio/SKILL.md) | Create HappyHorse 1.0 video prompts in Chinese, English, or Japanese. |
+| [`spark-video`](./skills/spark-video/SKILL.md) | Produce a short film or product ad from script to final edit. |
+| [`vox-video-director`](./skills/vox-video-director/SKILL.md) | Turn a topic, talking-head video, or photo into a paper-collage video with storyboards, motion, and captions. |
+| [`novel-game`](./skills/novel-game/SKILL.md) | Turn a novel into a browser game with branching choices, save slots, and generated characters and cutscenes. |
+| [`bailian-character-storyboard`](./skills/bailian-character-storyboard/SKILL.md) | Turn a story and character brief into character sheets and a shot-by-shot storyboard. |
+| [`bailian-video-highlight`](./skills/bailian-video-highlight/SKILL.md) | Transcribe a long video, select highlights from the transcript, and produce captioned clips. |
+
+### RAG and knowledge bases
+
+| Skill | What it does |
+| --- | --- |
+| [`paper-rag-tools`](./skills/paper-rag-tools/SKILL.md) | Find papers, ingest full texts into a Model Studio knowledge base, and retrieve relevant passages. |
+
+### Applications and workflows
+
+| Skill | What it does |
+| --- | --- |
+| [`coze-to-bailian`](./skills/coze-to-bailian/SKILL.md) | Move a Coze workflow and its knowledge-base dependencies to Model Studio, then verify the import. |
+
+### Managed Agent
+
+| Skill | What it does |
+| --- | --- |
+| [`bailian-managed-agent-workflows`](./skills/bailian-managed-agent-workflows/SKILL.md) | Choose a Managed Agent approach for a scenario, build a proof of concept, and integrate it into a workflow. |
+| [`dingtalk-table-to-managed-agent`](./skills/dingtalk-table-to-managed-agent/SKILL.md) | Create Managed Agents from DingTalk AI Table records in bulk and write back the results. |
+| [`aihot-dingtalk-push`](./skills/aihot-dingtalk-push/SKILL.md) | Use a Managed Agent to curate and deduplicate AI news, then send a scheduled DingTalk digest. |
+
+### Industry and productivity
+
+| Skill | What it does |
+| --- | --- |
+| [`financial-expert`](./skills/financial-expert/SKILL.md) | Use Model Studio financial MCP tools to research securities, funds, macro data, broker reports, and financial news. |
+| [`financial-full-chain-analysis`](./skills/financial-full-chain-analysis/SKILL.md) | Research stocks, funds, and industries with Model Studio's financial MCP tools and produce an HTML report. |
+| [`cross-border-ecommerce-product`](./skills/cross-border-ecommerce-product/SKILL.md) | Research products, competitors, and markets for Amazon and TikTok Shop using Model Studio MCP tools. |
+| [`cross-border-ecommerce`](./skills/cross-border-ecommerce/SKILL.md) | Analyze TikTok Shop creators, content, and sales performance using Model Studio MCP tools. |
 
 ---
 
 ## Aliyun Bailian Curated Skills
 
-The table below is an index of **curated community** projects verified by the Bailian team. Use the example prompts with your Agent, or install individually. The section above lists **first-party** skills bundled in this repository.
+The table below is an index of **curated community** projects verified by the Bailian team. Use the example prompts with your Agent, or install individually. The skills listed above ship with this repository.
 
 > See [`AWESOME_SKILLS.md`](./AWESOME_SKILLS.md) for detailed descriptions and category overviews.
 

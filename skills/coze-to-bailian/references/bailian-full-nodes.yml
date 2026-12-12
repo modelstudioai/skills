@@ -1,0 +1,826 @@
+app:
+  mode: workflow
+  name: 工作流全节点
+  subMode: chat
+kind: app
+version: 0.1.0
+workflow:
+  graph:
+    edges:
+    - id: Start_JxNf-Start_JxNf-LLM_uokO-LLM_uokO
+      source: Start_JxNf
+      sourceHandle: Start_JxNf
+      target: LLM_uokO
+      targetHandle: LLM_uokO
+    - id: LLM_uokO-LLM_uokO-MultimodalGenerator_bSXN-MultimodalGenerator_bSXN
+      source: LLM_uokO
+      sourceHandle: LLM_uokO
+      target: MultimodalGenerator_bSXN
+      targetHandle: MultimodalGenerator_bSXN
+    - id: MultimodalGenerator_bSXN-MultimodalGenerator_bSXN-Api_BAOK-Api_BAOK
+      source: MultimodalGenerator_bSXN
+      sourceHandle: MultimodalGenerator_bSXN
+      target: Api_BAOK
+      targetHandle: Api_BAOK
+    - id: Api_BAOK-Api_BAOK-Retrieval_HaRB-Retrieval_HaRB
+      source: Api_BAOK
+      sourceHandle: Api_BAOK
+      target: Retrieval_HaRB
+      targetHandle: Retrieval_HaRB
+    - id: Retrieval_HaRB-Retrieval_HaRB-Input_LfmT-Input_LfmT
+      source: Retrieval_HaRB
+      sourceHandle: Retrieval_HaRB
+      target: Input_LfmT
+      targetHandle: Input_LfmT
+    - id: Input_LfmT-Input_LfmT-Output_jcIZ-Output_jcIZ
+      source: Input_LfmT
+      sourceHandle: Input_LfmT
+      target: Output_jcIZ
+      targetHandle: Output_jcIZ
+    - id: Output_jcIZ-Output_jcIZ-LongTermMemory_59Dt-LongTermMemory_59Dt
+      source: Output_jcIZ
+      sourceHandle: Output_jcIZ
+      target: LongTermMemory_59Dt
+      targetHandle: LongTermMemory_59Dt
+    - id: LongTermMemory_59Dt-LongTermMemory_59Dt-Script_dA61-Script_dA61
+      source: LongTermMemory_59Dt
+      sourceHandle: LongTermMemory_59Dt
+      target: Script_dA61
+      targetHandle: Script_dA61
+    - id: Script_dA61-Script_dA61-Judge_xLmM-Judge_xLmM
+      source: Script_dA61
+      sourceHandle: Script_dA61
+      target: Judge_xLmM
+      targetHandle: Judge_xLmM
+    - id: Judge_xLmM-Judge_xLmM_default-Classifier_vMXw-Classifier_vMXw
+      source: Judge_xLmM
+      sourceHandle: Judge_xLmM_default
+      target: Classifier_vMXw
+      targetHandle: Classifier_vMXw
+    - id: Classifier_vMXw-Classifier_vMXw_default-Iterator_QD9e-Iterator_QD9e
+      source: Classifier_vMXw
+      sourceHandle: Classifier_vMXw_default
+      target: Iterator_QD9e
+      targetHandle: Iterator_QD9e
+    - id: Iterator_QD9e-Iterator_QD9e-Parallel_KN0S-Parallel_KN0S
+      source: Iterator_QD9e
+      sourceHandle: Iterator_QD9e
+      target: Parallel_KN0S
+      targetHandle: Parallel_KN0S
+    - id: Parallel_KN0S-Parallel_KN0S-VariableHandle_XK9z-VariableHandle_XK9z
+      source: Parallel_KN0S
+      sourceHandle: Parallel_KN0S
+      target: VariableHandle_XK9z
+      targetHandle: VariableHandle_XK9z
+    - id: VariableHandle_XK9z-VariableHandle_XK9z-Variable_O1Ih-Variable_O1Ih
+      source: VariableHandle_XK9z
+      sourceHandle: VariableHandle_XK9z
+      target: Variable_O1Ih
+      targetHandle: Variable_O1Ih
+    - id: Variable_O1Ih-Variable_O1Ih-ParameterExtractor_gkmi-ParameterExtractor_gkmi
+      source: Variable_O1Ih
+      sourceHandle: Variable_O1Ih
+      target: ParameterExtractor_gkmi
+      targetHandle: ParameterExtractor_gkmi
+    - id: ParameterExtractor_gkmi-ParameterExtractor_gkmi-DocumentParse_PoiM-DocumentParse_PoiM
+      source: ParameterExtractor_gkmi
+      sourceHandle: ParameterExtractor_gkmi
+      target: DocumentParse_PoiM
+      targetHandle: DocumentParse_PoiM
+    - id: DocumentParse_PoiM-DocumentParse_PoiM-ImageParse_RfGX-ImageParse_RfGX
+      source: DocumentParse_PoiM
+      sourceHandle: DocumentParse_PoiM
+      target: ImageParse_RfGX
+      targetHandle: ImageParse_RfGX
+    - id: ImageParse_RfGX-ImageParse_RfGX-VideoParse_2Oaq-VideoParse_2Oaq
+      source: ImageParse_RfGX
+      sourceHandle: ImageParse_RfGX
+      target: VideoParse_2Oaq
+      targetHandle: VideoParse_2Oaq
+    - id: VideoParse_2Oaq-VideoParse_2Oaq-AudioParse_r6Z1-AudioParse_r6Z1
+      source: VideoParse_2Oaq
+      sourceHandle: VideoParse_2Oaq
+      target: AudioParse_r6Z1
+      targetHandle: AudioParse_r6Z1
+    - id: AudioParse_r6Z1-AudioParse_r6Z1-End_Cu2Y-End_Cu2Y
+      source: AudioParse_r6Z1
+      sourceHandle: AudioParse_r6Z1
+      target: End_Cu2Y
+      targetHandle: End_Cu2Y
+    nodes:
+    - id: Start_JxNf
+      type: Start
+      name: 开始
+      x: -40
+      y: 138
+      config:
+        inputParams: []
+        outputParams: []
+        nodeParam: {}
+    - id: End_Cu2Y
+      type: End
+      name: 结束
+      x: 1351
+      y: 1557
+      config:
+        inputParams: []
+        outputParams: []
+        nodeParam:
+          jsonParams: []
+          outputType: text
+          textTemplate: ""
+    - id: LLM_uokO
+      type: LLM
+      name: 大模型1
+      x: 405
+      y: 134
+      config:
+        outputParams:
+        - key: result
+          type: String
+          desc: 文本输出
+        nodeParam:
+          promptContent: ""
+          shortMemory:
+            enabled: false
+            type: self
+            round: 3
+            param:
+              key: historyList
+              type: Array<String>
+              valueFrom: refer
+              value: "${sys.historyList}"
+          tryCatchConfig:
+            strategy: noop
+            defaultValues:
+            - key: result
+              type: String
+              desc: 文本输出
+              isSystem: true
+          batchEnable: false
+          modelConfig:
+            modelId: ""
+            params:
+              temperature: 0.85
+              maxTokens: 1024
+              dialogRound: 3
+              enable_search: false
+              enable_thinking: false
+              thinking_budget: 4000
+            referParams: []
+          retryConfig:
+            retryEnabled: false
+            maxRetries: 3
+            retryInterval: 500
+          concurrentSize: 5
+          processCanOutput: false
+          contextParam:
+            key: historyList
+            type: Array<String>
+            valueFrom: refer
+            value: "${sys.historyList}"
+          sysPromptContent: ""
+          batchSize: 50
+          contextSwitch: false
+    - id: Api_BAOK
+      type: Api
+      name: API1
+      x: 1228
+      y: 163
+      config:
+        inputParams: []
+        outputParams:
+        - key: result
+          type: Object
+          desc: 输出结果
+        nodeParam:
+          headers:
+          - key: header1
+            valueFrom: refer
+            type: String
+          timeoutConfig:
+            read: 5
+            write: 5
+            connect: 5
+          tryCatchConfig:
+            strategy: noop
+            defaultValues: []
+          method: get
+          retryConfig:
+            maxRetries: 5
+            retryEnabled: true
+            retryInterval: 300
+          params: []
+          body:
+            type: raw
+            data: ""
+          url: ""
+    - id: MultimodalGenerator_bSXN
+      type: MultimodalGenerator
+      name: 多模态生成1
+      x: 790
+      y: 123
+      config:
+        inputParams: []
+        outputParams:
+        - key: output
+          type: Object
+          desc: 输出
+        - key: usage
+          type: Object
+          desc: 模型使用量
+        - key: urls
+          type: Array<String>
+          desc: 生成文件的URL
+        nodeParam: {}
+    - id: Retrieval_HaRB
+      type: Retrieval
+      name: 知识库1
+      x: -55
+      y: 320
+      config:
+        inputParams:
+        - key: content
+          type: String
+          valueFrom: refer
+        - key: imageList
+          type: Array<String>
+          valueFrom: refer
+        - key: searchFilters
+          type: Array<Object>
+          valueFrom: refer
+        outputParams:
+        - key: result
+          type: Object
+          desc: 输出结果
+          properties:
+          - key: chunkList
+            type: Array<Object>
+            desc: 召回片段列表
+            properties:
+            - key: content
+              type: String
+              desc: 内容
+            - key: title
+              type: String
+              desc: 标题
+            - key: documentName
+              type: String
+              desc: 文档名称
+            - key: score
+              type: Number
+              desc: 分数
+            - key: id
+              type: String
+              desc: 切片id
+            - key: dataId
+              type: String
+              desc: 文档id
+            - key: docUrl
+              type: String
+              desc: 源文件下载链接
+            - key: knowledgeBaseId
+              type: String
+              desc: 知识库id
+            - key: nid
+              type: String
+              desc: 原文标识
+            - key: images
+              type: Array<String>
+              desc: 图片列表
+            - key: pageNumber
+              type: Array<Number>
+              desc: 页码
+          - key: rewriteQuery
+            type: String
+            desc: 改写后内容
+        nodeParam:
+          topK: 10
+          scene_config:
+            image:
+              prompt_strategy:
+                rerank_top_n: 5
+                prompt_max_token_length: 2000
+                prompt_strategy_name: topk
+              rewrite:
+                enable_rewrite: true
+            document:
+              prompt_strategy:
+                rerank_top_n: 5
+                prompt_max_token_length: 2000
+                prompt_strategy_name: topk
+              rewrite:
+                enable_rewrite: true
+            table:
+              prompt_strategy:
+                rerank_top_n: 5
+                prompt_max_token_length: 2000
+                prompt_strategy_name: topk
+              rewrite:
+                enable_rewrite: true
+          search_mode: direct_search
+          knowledgeBaseCodeList: []
+    - id: Input_LfmT
+      type: Input
+      name: 流程输入1
+      x: 405
+      y: 330
+      config:
+        inputParams: []
+        outputParams: []
+        nodeParam: {}
+    - id: Output_jcIZ
+      type: Output
+      name: 流程输出1
+      x: 870
+      y: 360
+      config:
+        inputParams: []
+        outputParams: []
+        nodeParam:
+          output: ""
+          streamSwitch: true
+    - id: LongTermMemory_59Dt
+      type: LongTermMemory
+      name: 记忆库1
+      x: 1365
+      y: 365
+      config:
+        inputParams:
+        - key: messages
+          type: Array<Object>
+          value: ""
+          valueFrom: refer
+        outputParams:
+        - key: result
+          type: Object
+          desc: 输出结果
+          properties:
+          - key: request_id
+            type: String
+            desc: 本次请求 ID
+        nodeParam:
+          metaData: []
+          tryCatchConfig:
+            strategy: noop
+            defaultValues:
+            - key: result
+              type: Object
+          addSourceType: messages
+          retryConfig:
+            retryEnabled: false
+            maxRetries: 3
+            retryInterval: 500
+          messages:
+            key: messages
+            type: Array<Object>
+            valueFrom: refer
+            value: ""
+          operationType: add
+          memoryLibraryId: 3457b83bbed2470eb0f8fc9fecc648fd
+          userId:
+            key: userId
+            type: String
+            valueFrom: input
+            value: ""
+          profileSchema: ""
+          projectId: ""
+    - id: Script_dA61
+      type: Script
+      name: 脚本1
+      x: -59
+      y: 517
+      config:
+        inputParams:
+        - key: input1
+          type: Number
+          value: "1"
+          valueFrom: input
+        - key: input2
+          type: Number
+          value: "2"
+          valueFrom: input
+        outputParams:
+        - key: result
+          type: Number
+          desc: 输出结果
+        nodeParam:
+          scriptContent: "function main() {\n  const ret = {\n      \"result\": params.input1\
+            \ + params.input2\n  };\n  return ret;\n}"
+          tryCatchConfig:
+            strategy: noop
+          retryConfig:
+            retryEnabled: false
+            maxRetries: 3
+            retryInterval: 500
+          scriptType: javascript
+    - id: Judge_xLmM
+      type: Judge
+      name: 条件判断1
+      x: 465
+      y: 525
+      config:
+        inputParams: []
+        outputParams: []
+        nodeParam:
+          branches:
+          - id: default
+            label: 默认条件
+            targetIds:
+            - Classifier_vMXw
+    - id: Classifier_vMXw
+      type: Classifier
+      name: 意图分类1
+      x: 952
+      y: 532
+      config:
+        inputParams:
+        - key: content
+          type: String
+          valueFrom: refer
+        outputParams:
+        - key: result
+          type: Object
+          desc: 输出结果
+          properties:
+          - key: thought
+            type: String
+            desc: 思考过程
+          - key: subject
+            type: String
+            desc: 命中主题
+        nodeParam:
+          shortMemory:
+            enabled: false
+            type: self
+            round: 3
+            param:
+              key: historyList
+              type: Array<String>
+              valueFrom: refer
+              value: "${sys.historyList}"
+          multiDecision: false
+          modelConfig:
+            modelId: ""
+            params:
+              temperature: 0.85
+              maxTokens: 1024
+              enable_search: false
+          instruction: ""
+          contextParam:
+            key: historyList
+            type: Array<String>
+            valueFrom: refer
+            value: "${sys.historyList}"
+          modeSwitch: efficient
+          conditions:
+          - conditionId: default
+            subject: ""
+            targetIds:
+            - Iterator_QD9e
+          contextSwitch: false
+    - id: Iterator_QD9e
+      type: Iterator
+      name: 循环1
+      x: 1384
+      y: 508
+      config:
+        inputParams: []
+        outputParams: []
+        nodeParam:
+          countLimit: 100
+          variableParameters: []
+          iteratorType: byArray
+          block:
+            nodes:
+            - config:
+                inputParams: []
+                outputParams: []
+                nodeParam: {}
+              id: IteratorStart_sJUF
+              name: 循环开始
+              parentId: Iterator_QD9e
+              width: 200
+              type: IteratorStart
+              x: 50
+              y: 152
+            - config:
+                inputParams: []
+                outputParams: []
+                nodeParam: {}
+              id: IteratorEnd_kuO8
+              name: 迭代结束
+              parentId: Iterator_QD9e
+              width: 200
+              type: IteratorEnd
+              x: 700
+              y: 152
+            edges: []
+          terminations: []
+    - id: Parallel_KN0S
+      type: Parallel
+      name: 批处理1
+      x: -40
+      y: 738
+      config:
+        inputParams: []
+        outputParams: []
+        nodeParam:
+          concurrentSize: 5
+          block:
+            nodes:
+            - config:
+                inputParams: []
+                outputParams: []
+                nodeParam: {}
+              id: ParallelStart_k7fj
+              name: 并行开始
+              parentId: Parallel_KN0S
+              width: 200
+              type: ParallelStart
+              x: 50
+              y: 152
+            - config:
+                inputParams: []
+                outputParams: []
+                nodeParam: {}
+              id: ParallelEnd_1P7g
+              name: 并行结束
+              parentId: Parallel_KN0S
+              width: 200
+              type: ParallelEnd
+              x: 700
+              y: 152
+            edges: []
+          batchSize: 30
+    - id: VariableHandle_XK9z
+      type: VariableHandle
+      name: 变量处理1
+      x: -60
+      y: 1290
+      config:
+        inputParams: []
+        outputParams:
+        - key: Group1
+          type: String
+          desc: 文本输出
+        nodeParam:
+          jsonParams: []
+          groups:
+          - groupId: EP4m
+            groupName: Group1
+            outputType: String
+            variables:
+            - id: gzIW
+              valueFrom: refer
+              type: String
+            - id: gjmu
+              valueFrom: refer
+              type: String
+          templateContent: ""
+          groupStrategy: firstNotNull
+          type: group
+    - id: Variable_O1Ih
+      type: Variable
+      name: 变量赋值1
+      x: 540
+      y: 1305
+      config:
+        inputParams: []
+        outputParams: []
+        nodeParam:
+          inputs:
+          - id: Nrma
+            left:
+              valueFrom: refer
+              type: String
+            right:
+              valueFrom: refer
+              type: String
+    - id: ParameterExtractor_gkmi
+      type: ParameterExtractor
+      name: 参数提取1
+      x: 1171
+      y: 1294
+      config:
+        inputParams:
+        - key: content
+          type: String
+          valueFrom: refer
+        outputParams:
+        - key: city
+          type: String
+          desc: 城市
+        - key: date
+          type: String
+          desc: 日期
+        - key: _is_completed
+          type: Boolean
+          desc: 是否完整解析
+        - key: _reason
+          type: String
+          desc: 未成功解析的原因
+        nodeParam:
+          shortMemory:
+            enabled: false
+            type: self
+            round: 3
+            param:
+              key: historyList
+              type: Array<String>
+              valueFrom: refer
+              value: "${sys.historyList}"
+          modelConfig: {}
+          instruction: ""
+          extractParams:
+          - key: city
+            type: String
+            required: true
+            desc: 城市
+          - key: date
+            type: String
+            required: true
+            desc: 日期
+    - id: DocumentParse_PoiM
+      type: DocumentParse
+      name: 文档解析1
+      x: 1683
+      y: 1317
+      config:
+        inputParams:
+        - key: url
+          type: File
+          valueFrom: refer
+        outputParams:
+        - key: docId
+          type: String
+          desc: 文档id
+        - key: totalPages
+          type: Number
+          desc: 总页数
+        - key: wordCount
+          type: Number
+          desc: 字数
+        - key: layoutCount
+          type: Number
+          desc: 段落数量
+        - key: docType
+          type: String
+          desc: 文件类型
+        - key: layout
+          type: Array<Object>
+          desc: 输出结果
+          properties:
+          - key: uniqueId
+            type: String
+            desc: 唯一id
+          - key: markdownContent
+            type: String
+            desc: markdown内容
+          - key: pageNum
+            type: Number
+            desc: 页码
+        nodeParam:
+          mode: general
+          parser:
+            parserCode: DOCMIND_LLM_VERSION
+    - id: ImageParse_RfGX
+      type: ImageParse
+      name: 图片解析1
+      x: 165
+      y: 1429
+      config:
+        inputParams:
+        - key: url
+          type: File
+          valueFrom: refer
+        outputParams:
+        - key: total
+          type: Number
+          desc: 图片数量
+        - key: images
+          type: Array<Object>
+          desc: 输出结果
+          properties:
+          - key: uniqueId
+            type: String
+            desc: 唯一id
+          - key: markdownContent
+            type: String
+            desc: markdown内容
+          - key: text
+            type: String
+            desc: 文本内容
+          - key: llmResult
+            type: String
+            desc: LLM结果
+        nodeParam:
+          parser:
+            parserCode: DOCMIND_LLM_VERSION
+    - id: VideoParse_2Oaq
+      type: VideoParse
+      name: 视频解析1
+      x: 195
+      y: 1605
+      config:
+        inputParams:
+        - key: url
+          type: File
+          valueFrom: refer
+        outputParams:
+        - key: fileType
+          type: String
+          desc: 文件类型
+        - key: segments
+          type: Array<Object>
+          desc: 输出结果
+          properties:
+          - key: audioFrames
+            type: Array<Object>
+            desc: 音频帧
+            properties:
+            - key: ASRInfo
+              type: String
+              desc: ASR信息
+            - key: startTime
+              type: String
+              desc: 开始时间
+            - key: endTime
+              type: String
+              desc: 结束时间
+          - key: videoFrames
+            type: Array<Object>
+            desc: 视频帧
+            properties:
+            - key: textInfo
+              type: String
+              desc: 文本信息
+            - key: fileUrl
+              type: String
+              desc: 图片地址
+            - key: startTime
+              type: String
+              desc: 开始时间
+            - key: endTime
+              type: String
+              desc: 结束时间
+          - key: startTime
+            type: String
+            desc: 开始时间
+          - key: endTime
+            type: String
+            desc: 结束时间
+          - key: index
+            type: String
+            desc: 索引
+        nodeParam:
+          parser:
+            parserCode: DOCMIND_LLM_VERSION_MEDIA
+    - id: AudioParse_r6Z1
+      type: AudioParse
+      name: 音频解析1
+      x: 724
+      y: 1590
+      config:
+        inputParams:
+        - key: url
+          type: File
+          valueFrom: refer
+        outputParams:
+        - key: fileType
+          type: String
+          desc: 文件类型
+        - key: segments
+          type: Array<Object>
+          desc: 输出结果
+          properties:
+          - key: audioFrames
+            type: Array<Object>
+            desc: 音频帧
+            properties:
+            - key: ASRInfo
+              type: String
+              desc: 语音识别信息
+            - key: startTime
+              type: String
+              desc: 音频帧开始时间
+            - key: endTime
+              type: String
+              desc: 音频帧结束时间
+          - key: startTime
+            type: String
+            desc: 段落开始时间
+          - key: endTime
+            type: String
+            desc: 段落结束时间
+          - key: index
+            type: String
+            desc: 段落索引
+        nodeParam:
+          parser:
+            parserCode: DOCMIND_LLM_VERSION_MEDIA
+  globalConfig:
+    historyConfig:
+      historySwitch: true
+      historyMaxRound: 5
+    historyMaxRound: 5

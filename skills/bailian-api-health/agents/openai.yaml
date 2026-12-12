@@ -1,0 +1,3 @@
+interface:
+  display_name: "百炼稳定性诊断"
+  short_description: "定位调用失败、限流和延迟异常，输出带证据的处置步骤、验证方法与优先级待办。"
