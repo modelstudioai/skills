@@ -645,7 +645,7 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 #### The value of the enable\_thinking parameter is restricted to True.
 
-**原因：** 部分模型（如`qwen3.7-plus`）不可将`enable_thinking`参数设为 `false`。
+**原因：** 部分模型（如`qwen3.8-2.4t-a95b`）不可将`enable_thinking`参数设为 `false`。
 
 **解决方案：**
 

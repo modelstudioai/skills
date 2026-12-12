@@ -42,9 +42,11 @@ curl -X POST https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode
 
 ## 支持的模型
 
-> 模型支持的能力、使用限制与原版模型相同
-> 
-> wan3.0-video-prime 的输入视频和输出视频均按**秒数**计费，价格由输出视频的分辨率决定。计费时长 = 输入视频时长 + 输出视频时长。
+计费规则：输入视频和输出视频均按**视频秒数**计费，输入单价和输出单价根据输出视频的分辨率确定。无输入视频时仅按输出视频时长计费，请求失败不产生费用。
+
+计费公式：`费用 = 输入视频时长 × 输入单价 + 输出视频时长 × 输出单价`。
+
+Prime 模型的能力与使用限制与原版模型相同。更多信息，请参见[模型调用计费](../test-1/model-pricing.md#happywan-video-pricing)。
 
 <a id="sec-tabs"></a>
 
@@ -63,6 +65,46 @@ curl -X POST https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode
 #### 新加坡
 
 <table><thead><tr><th rowspan="2"><p><strong>文本生成模型</strong></p></th><th colspan="3"><p><strong>模型计费（每百万Token）</strong></p></th></tr><tr><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>缓存命中</strong></p></th></tr></thead><tbody><tr><td><p>glm-5.3-prime</p></td><td><p>¥20.42</p></td><td><p>¥64.17</p></td><td><p>¥4.08</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>¥20.984</p></td><td><p>¥65.948</p></td><td><p>¥4.196</p></td></tr><tr><td colspan="4"></td></tr><tr><td><p>kimi-k3.1-pro-prime</p></td><td><p>¥29.167</p></td><td><p>¥145.833</p></td><td><p>¥1.458</p></td></tr><tr><td colspan="4"></td></tr><tr><td rowspan="2"><p><strong>视频生成模型</strong></p></td><td colspan="3"><p><strong>模型计费（元/秒）</strong></p></td></tr><tr><td><p><strong>输出视频分辨率</strong></p></td><td><p><strong>输入单价</strong></p></td><td><p><strong>输出单价</strong></p></td></tr><tr><td rowspan="3"><p>wan3.0-video-prime</p></td><td><p>480P</p></td><td><p>0.496元/秒</p></td><td><p>0.496元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>1.02元/秒</p></td><td><p>1.02元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>2.04元/秒</p></td><td><p>2.04元/秒</p></td></tr></tbody></table>
+
+<a id="中国香港"></a>
+
+<a id="中国香港-h4"></a>
+
+#### 中国香港
+
+该地域暂无文本生成 prime 模型，仅以下视频生成 prime 模型。
+
+<table><tbody><tr><td rowspan="2"><p><strong>视频生成模型</strong></p></td><td colspan="3"><p><strong>模型计费（元/秒）</strong></p></td></tr><tr><td><p><strong>480P</strong></p></td><td><p><strong>720P</strong></p></td><td><p><strong>1080P</strong></p></td></tr><tr><td><p>wan3.0-video-prime</p></td><td><p>0.45元/秒</p></td><td><p>0.9元/秒</p></td><td><p>1.8元/秒</p></td></tr><tr><td><p>happywan-prime</p></td><td><p>0.45元/秒</p></td><td><p>0.9元/秒</p></td><td><p>1.8元/秒</p></td></tr></tbody></table>
+
+<a id="日本-东京"></a>
+
+<a id="日本-东京-h4"></a>
+
+#### 日本（东京）
+
+该地域暂无文本生成 prime 模型，仅以下视频生成 prime 模型。
+
+<table><tbody><tr><td rowspan="2"><p><strong>视频生成模型</strong></p></td><td colspan="3"><p><strong>模型计费（元/秒）</strong></p></td></tr><tr><td><p><strong>480P</strong></p></td><td><p><strong>720P</strong></p></td><td><p><strong>1080P</strong></p></td></tr><tr><td><p>wan3.0-video-prime</p></td><td><p>0.45元/秒</p></td><td><p>0.9元/秒</p></td><td><p>1.8元/秒</p></td></tr><tr><td><p>happywan-prime</p></td><td><p>0.45元/秒</p></td><td><p>0.9元/秒</p></td><td><p>1.8元/秒</p></td></tr></tbody></table>
+
+<a id="德国-法兰克福"></a>
+
+<a id="德国-法兰克福-h4"></a>
+
+#### 德国（法兰克福）
+
+该地域暂无文本生成 prime 模型，仅以下视频生成 prime 模型。
+
+<table><tbody><tr><td rowspan="2"><p><strong>视频生成模型</strong></p></td><td colspan="3"><p><strong>模型计费（元/秒）</strong></p></td></tr><tr><td><p><strong>480P</strong></p></td><td><p><strong>720P</strong></p></td><td><p><strong>1080P</strong></p></td></tr><tr><td><p>wan3.0-video-prime</p></td><td><p>0.45元/秒</p></td><td><p>0.9元/秒</p></td><td><p>1.8元/秒</p></td></tr><tr><td><p>happywan-prime</p></td><td><p>0.45元/秒</p></td><td><p>0.9元/秒</p></td><td><p>1.8元/秒</p></td></tr></tbody></table>
+
+<a id="美国-弗吉尼亚"></a>
+
+<a id="美国-弗吉尼亚-h4"></a>
+
+#### 美国（弗吉尼亚）
+
+该地域暂无文本生成 prime 模型，仅以下视频生成 prime 模型。
+
+<table><tbody><tr><td rowspan="2"><p><strong>视频生成模型</strong></p></td><td colspan="3"><p><strong>模型计费（元/秒）</strong></p></td></tr><tr><td><p><strong>480P</strong></p></td><td><p><strong>720P</strong></p></td><td><p><strong>1080P</strong></p></td></tr><tr><td><p>wan3.0-video-prime</p></td><td><p>0.45元/秒</p></td><td><p>0.9元/秒</p></td><td><p>1.8元/秒</p></td></tr><tr><td><p>happywan-prime</p></td><td><p>0.45元/秒</p></td><td><p>0.9元/秒</p></td><td><p>1.8元/秒</p></td></tr><tr><td><p>happywan-prime-us</p></td><td><p>0.45元/秒</p></td><td><p>0.9元/秒</p></td><td><p>1.8元/秒</p></td></tr></tbody></table>
 
 <a id="使用示例"></a>
 

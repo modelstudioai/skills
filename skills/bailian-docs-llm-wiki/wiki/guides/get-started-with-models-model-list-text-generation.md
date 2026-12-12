@@ -1,116 +1,129 @@
 # get started with models model list text generation
 
-本页整理百炼（Model Studio）文本生成类目下可调用的模型清单，来源于官方索引页 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md)。清单同时包含通义千问系列（商业版、场景专用版、开放权重规格）与第三方模型（DeepSeek、Kimi、GLM、MiniMax、MiMo、Step、Ling 等），每个条目对应一个独立的模型详情页。该索引本身只给出模型名与详情页链接，不包含上下文长度、价格、限流等具体规格。
+本页整理百炼（Model Studio）文本生成类目下可调用的模型清单与调用约定。原始文档 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 是一个模型索引页，按系列列出了约 90 个模型 ID，涵盖通义千问商业版/开源版、场景专用模型（翻译、代码、长文本、角色扮演等）以及 DeepSeek、Kimi、GLM、MiniMax、StepFun 等第三方模型。每个模型 ID 对应一个独立子页面，具体的上下文长度、计费、限流与参数支持情况需查阅对应子页面。
 
 ## 支持的模型
 
-以下分组依据 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 中的条目顺序与命名归纳，模型 ID 需按原文原样传入。
+### 通义千问商业版（通用对话/推理）
 
-### 通义千问商业版（通用对话/生成）
+按能力档位分为 max（最强）、plus（均衡）、flash（高速低价）三条线，每条线同时提供**带版本号的快照名**与**不带版本号的滚动名**。
 
-| 档位 | 模型 ID |
-| --- | --- |
-| max | `qwen3.8-max`、`qwen3.7-max`、`qwen-max` |
-| plus | `qwen3.7-plus`、`qwen3.6-plus`、`qwen3.5-plus`、`qwen-plus` |
-| flash | `qwen3.8-flash`、`qwen3.7-flash`、`qwen3.6-flash`、`qwen3.5-flash`、`qwen-flash` |
+| 档位 | 快照模型 ID | 滚动模型 ID |
+| --- | --- | --- |
+| max | `qwen3.8-max`、`qwen3.7-max` | `qwen-max` |
+| plus | `qwen3.7-plus`、`qwen3.6-plus`、`qwen3.5-plus` | `qwen-plus` |
+| flash | `qwen3.8-flash`、`qwen3.7-flash`、`qwen3.6-flash`、`qwen3.5-flash` | `qwen-flash` |
 
-不带小数版本号的 `qwen-max` / `qwen-plus` / `qwen-flash` 为系列入口名，带版本号的为指定版本；两者的能力与快照策略需在各自详情页确认。
+选型建议：复杂推理/Agent 编排选 max；日常业务主力选 plus；高并发、分类抽取、简单改写选 flash。生产环境建议锁定快照版本，避免滚动名指向变更导致输出漂移。
 
 ### 场景专用模型
 
-- 角色扮演：`qwen-plus-character`、`qwen-plus-character-ja`（日语）、`qwen-flash-character`
-- 长文本：`qwen-long`
-- 代码：`qwen3-coder-flash`
-- 机器翻译：`qwen-mt-uni`、`qwen-mt-plus`、`qwen-mt-flash`、`qwen-mt-lite`
-- 文档处理：`qwen-doc-turbo`
-- 深度研究：`qwen-deep-research`
-- 意图识别：`tongyi-intent-detect-v3`
-- 分析类：`tongyi-xiaomi-analysis-flash`、`tongyi-xiaomi-analysis-pro`
+| 场景 | 模型 ID |
+| --- | --- |
+| 角色扮演 / 拟人对话 | `qwen-plus-character`、`qwen-plus-character-ja`（日语）、`qwen-flash-character` |
+| 超长文本 / 文档问答 | `qwen-long` |
+| 代码生成 | `qwen3-coder-flash` |
+| 机器翻译 | `qwen-mt-uni`、`qwen-mt-plus`、`qwen-mt-flash`、`qwen-mt-lite` |
+| 文档处理 | `qwen-doc-turbo` |
+| 深度研究（多轮检索+报告） | `qwen-deep-research` |
+| 意图识别 | `tongyi-intent-detect-v3` |
+| 分析类任务 | `tongyi-xiaomi-analysis-flash`、`tongyi-xiaomi-analysis-pro` |
 
-### 通义千问开放权重规格
+> **注意**：`vanchin/deepseek-ocr` 虽被列在文本生成清单中，但属于 OCR 类能力，输入输出约定与纯文本对话模型不同，接入前务必确认其子页面的消息格式要求。
 
-`qwen4-35b-a3b`、`qwen3.8-2.4t-a95b`、`qwen3.8-27b`、`qwen3.6-27b`、`qwen3.6-35b-a3b`、`qwen3.5-122b-a10b`、`qwen3.5-27b`、`qwen3.5-35b-a3b`、`qwen3.5-397b-a17b`
+### 通义千问开源版
 
-命名中的 `b` 表示参数量级，`a*b` 形式表示 MoE 激活参数规模（如 `35b-a3b`），可用于粗判推理成本，但实际计费与上下文上限仍以详情页为准。
+ Dense 与 MoE 两类，命名中 `aXXb` 表示激活参数量：
 
-### DeepSeek
+- MoE：`qwen4-35b-a3b`、`qwen3.8-2.4t-a95b`、`qwen3.6-35b-a3b`、`qwen3.5-122b-a10b`、`qwen3.5-35b-a3b`、`qwen3.5-397b-a17b`
+- Dense：`qwen3.8-27b`、`qwen3.6-27b`、`qwen3.5-27b`
 
-- 平台入口：`deepseek-v4-pro`、`deepseek-v4.1-flash`、`deepseek-r1-distill-qwen-1.5b`
-- 带渠道前缀：`vanchin/deepseek-v3.2-think`、`vanchin/deepseek-ocr`、`vanchin/deepseek-r1`、`vanchin/deepseek-v3`、`vanchin/deepseek-v3.1-terminus`、`vanchin/deepseek-v4-pro`、`vanchin/deepseek-v4.1-flash`、`siliconflow/deepseek-v3.1-terminus`、`siliconflow/deepseek-v3.2`、`siliconflow/deepseek-v3-0324`、`siliconflow/deepseek-r1-0528`
+### 第三方模型（无厂商前缀）
 
-### Kimi（Moonshot）
+| 系列 | 模型 ID |
+| --- | --- |
+| DeepSeek | `deepseek-v4-pro`、`deepseek-v4.1-flash`、`deepseek-r1-distill-qwen-1.5b` |
+| Kimi | `kimi-k3.1-pro`、`kimi-k3`、`kimi-k2.7-code`、`kimi-k2.6`、`kimi-k2.5` |
+| GLM | `glm-5.4`、`glm-5.3`、`glm-5.2-fast-preview`、`glm-5.2`、`glm-5.1`、`glm-5` |
+| MiniMax | `MiniMax/MiniMax-M4`、`MiniMax/MiniMax-M3.1-Flash`、`MiniMax/MiniMax-M3`、`MiniMax/MiniMax-M2.7`、`MiniMax-M2.5` |
 
-- 平台入口：`kimi-k3.1-pro`、`kimi-k3`、`kimi-k2.7-code`、`kimi-k2.6`、`kimi-k2.5`
-- 带渠道前缀：`kimi/kimi-k3.1-pro`、`kimi/kimi-k3.1-pro-highspeed`、`kimi/kimi-k3`、`kimi/kimi-k2.7-code`、`kimi/kimi-k2.7-code-highspeed`、`kimi/kimi-k2.6`
+### 第三方模型（带厂商/渠道前缀）
 
-### GLM（智谱）
+| 前缀 | 模型 ID |
+| --- | --- |
+| `vanchin/` | `deepseek-v4-pro`、`deepseek-v4.1-flash`、`deepseek-v3.2-think`、`deepseek-v3.1-terminus`、`deepseek-v3`、`deepseek-r1`、`deepseek-ocr` |
+| `siliconflow/` | `deepseek-v3.2`、`deepseek-v3.1-terminus`、`deepseek-v3-0324`、`deepseek-r1-0528` |
+| `ZHIPU/` | `GLM-5.4`、`GLM-5.3`、`GLM-5.3-Flash`、`GLM-5.3-FlashX`、`GLM-5.2`、`GLM-5.1`、`GLM-5` |
+| `kimi/` | `kimi-k3.1-pro`、`kimi-k3.1-pro-highspeed`、`kimi-k3`、`kimi-k2.7-code`、`kimi-k2.7-code-highspeed`、`kimi-k2.6` |
+| `MiniMax/` | `MiniMax-M2.5`、`MiniMax-M2.1` |
+| `xiaomi/` | `mimo-v2.6-pro-ultraspeed`、`mimo-v2.5-pro` |
+| `stepfun/` | `step-5`、`step-5-preview`、`step-3.7-flash` |
+| `antdigital/` | `Ling-3.1-flash`、`ling-3.2-air` |
+| `unisound/` | `unisound-u2` |
+| `Xing/` | `Xing4.1-Preview` |
 
-- 平台入口：`glm-5.4`、`glm-5.3`、`glm-5.2`、`glm-5.2-fast-preview`、`glm-5.1`、`glm-5`
-- 带渠道前缀：`ZHIPU/GLM-5.4`、`ZHIPU/GLM-5.3`、`ZHIPU/GLM-5.3-Flash`、`ZHIPU/GLM-5.3-FlashX`、`ZHIPU/GLM-5.2`、`ZHIPU/GLM-5.1`、`ZHIPU/GLM-5`
+完整清单以 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 为准，上表仅为便于选型的归类整理。
 
-### MiniMax
+## 关键参数
 
-`MiniMax/MiniMax-M4`、`MiniMax/MiniMax-M3.1-Flash`、`MiniMax/MiniMax-M3`、`MiniMax/MiniMax-M2.7`、`MiniMax/MiniMax-M2.5`、`MiniMax/MiniMax-M2.1`、`MiniMax-M2.5`
+> **注意**：原始文档 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 只包含模型 ID 索引，**不含任何参数、上下文长度或价格信息**。下表为文本生成模型的通用调用约定，具体默认值、取值范围与是否支持，必须逐个查阅模型子页面。
 
-### 其他第三方
-
-`xiaomi/mimo-v2.6-pro-ultraspeed`、`xiaomi/mimo-v2.5-pro`、`stepfun/step-5`、`stepfun/step-5-preview`、`stepfun/step-3.7-flash`、`unisound/unisound-u2`、`antdigital/Ling-3.1-flash`、`antdigital/ling-3.2-air`、`Xing/Xing4.1-Preview`
-
-## 模型 ID 与关键参数
-
-### ID 命名规则
-
-- **无厂商前缀**：百炼平台入口的模型名，如 `qwen-plus`、`glm-5.4`、`kimi-k3`。
-- **`厂商/模型名` 前缀**：由对应供应商渠道提供，如 `siliconflow/...`、`vanchin/...`、`ZHIPU/...`、`kimi/...`。调用时 `model` 字段必须包含完整前缀，且大小写与原文一致（例如 `ZHIPU/GLM-5.4`、`antdigital/Ling-3.1-flash`）。
-- **后缀语义**：`-flash` / `-fast` / `-lite` / `-highspeed` / `-ultraspeed` 通常表示低延迟档位；`-think` 表示推理（思考）版本；`-preview` 表示预览版，接口与行为可能变更；`-character`、`-mt`、`-coder`、`-doc` 表示场景专用。
-
-### 需要在详情页核对的字段
-
-[文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 是纯索引，不提供任何参数取值。选型时至少需要在对应子页确认：
-
-- 上下文窗口、最大输入 / 最大输出 token、最大思维链长度
-- 是否支持思考模式及其开关参数（如 `enable_thinking` / `thinking_budget` 一类字段）
-- 是否支持流式（`stream`）、工具调用（`tools` / function calling）、结构化输出（`response_format`）、联网搜索
-- 采样参数支持范围（`temperature`、`top_p`、`presence_penalty` 等）与默认值
-- 计费单价、免费额度、QPS/TPM 限流、地域与开通要求
-
-> **注意**：不同厂商渠道的同名模型（如 `deepseek-v4-pro` 与 `vanchin/deepseek-v4-pro`）在参数支持、计费与限流上可能不一致，不能假设可互换；请分别以各自详情页为准。
+| 参数 | 说明 |
+| --- | --- |
+| `model` | 模型 ID，必须与清单完全一致（含前缀、大小写、版本号） |
+| `messages` | 多轮消息数组，`system` / `user` / `assistant` 角色 |
+| `stream` | 是否流式返回；建议配合 `stream_options.include_usage` 统计 token |
+| `max_tokens` | 输出上限，不同模型上限差异大 |
+| `temperature` / `top_p` | 采样控制，抽取类任务建议低温 |
+| `enable_thinking` / `thinking_budget` | 思考模式开关与预算，仅部分混合推理模型支持 |
+| `tools` / `tool_choice` | Function Calling，非全系模型支持 |
+| `response_format` | JSON 结构化输出，支持情况按模型而定 |
+| `translation_options` | 翻译模型（`qwen-mt-*`）专用，指定源/目标语言与术语干预 |
 
 ## 使用方式
 
-1. 在清单中确定模型 ID（含必要的厂商前缀）。
-2. 打开该 ID 对应的详情页，确认上下文长度、参数支持与计费。
-3. 通过 [OpenAI 兼容接口](../concepts/openai-compatible-api.md)或 DashScope SDK 调用，`model` 传入清单中的字符串。
-
-[OpenAI 兼容接口](../concepts/openai-compatible-api.md)的通用调用形式（仅示意 `model` 取值，其余参数以模型详情页为准）：
+推荐通过 OpenAI 兼容接口调用，便于在多个模型间切换（仅改 `model` 字段）：
 
 ```python
+import os
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="YOUR_DASHSCOPE_API_KEY",
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
     base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
 )
 
 resp = client.chat.completions.create(
-    model="qwen-plus",          # 或 "ZHIPU/GLM-5.4"、"siliconflow/deepseek-v3.2"
-    messages=[{"role": "user", "content": "你好"}],
+    model="qwen-plus",           # 换成清单中任意模型 ID，如 "ZHIPU/GLM-5.3"
+    messages=[
+        {"role": "system", "content": "你是一个简洁的技术助手。"},
+        {"role": "user", "content": "用一句话说明快照版本与滚动版本的区别。"},
+    ],
+    stream=False,
 )
 print(resp.choices[0].message.content)
 ```
 
-场景专用模型（翻译 `qwen-mt-*`、文档 `qwen-doc-turbo`、深度研究 `qwen-deep-research`、意图识别 `tongyi-intent-detect-v3`）通常有额外的入参约定或专用接口，不要直接套用通用 chat 请求体，需先阅读对应子页。
+选型与接入流程：
+
+1. 在模型广场确认模型已开通（部分第三方模型需单独同意协议/开通）。
+2. 从 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 索引进入目标模型子页面，核对上下文窗口、最大输出、是否支持思考模式/工具调用/结构化输出。
+3. 先用小流量验证输出质量与延迟，再锁定快照版本上线。
+4. 需要 DashScope 原生能力（如部分专用模型的自定义字段）时，改用 DashScope SDK 并参照该模型子页面的示例。
 
 ## 限制和注意事项
 
-- **索引页无规格信息**：本页与原始清单均不含上下文长度、价格、限流数据，任何容量规划都必须回到模型详情页核对。
-- **同名多渠道并存**：DeepSeek、Kimi、GLM、MiniMax 同时存在无前缀与带前缀版本，切换渠道等于切换模型 ID，需重新验证输出质量与参数兼容性。
-- **预览版风险**：`glm-5.2-fast-preview`、`stepfun/step-5-preview`、`Xing/Xing4.1-Preview` 等预览模型可能随时调整或下线，不建议用于生产链路。
-- **非纯文本能力混入**：`vanchin/deepseek-ocr` 属 OCR 类模型，虽列在文本生成清单中，但输入形态与调用方式与通用对话模型不同。
+- **模型 ID 必须原样复制**：同一基础模型可能同时存在带前缀与不带前缀两个条目（如 `deepseek-v4-pro` 与 `vanchin/deepseek-v4-pro`、`glm-5.4` 与 `ZHIPU/GLM-5.4`、`kimi-k3` 与 `kimi/kimi-k3`），它们是不同的调用入口，计费、限流、可用区可能不同，不能互相替代。
+- **前缀不代表统一规律**：清单中 `MiniMax/MiniMax-M4` 等带前缀条目与 `MiniMax-M2.5` 无前缀条目混排，且 `MiniMax/MiniMax-M2.5` 也单独存在。不要把前缀当作"自营/托管"的判定依据。
+- **大小写敏感**：如 `antdigital/Ling-3.1-flash` 与 `antdigital/ling-3.2-air`、`ZHIPU/GLM-5.3-FlashX`，大小写不一致是清单原样，拼写错误会直接返回模型不存在。
 
-> **注意**：原始清单中存在链接与模型名不一致的情况，例如 `glm-5` 指向 `glm-9.md`、`glm-5.2-fast-preview` 指向 `glm-5-2-fast.md`、`siliconflow/deepseek-r1-0528` 指向 `deepseek-r1-by-siliconflow.md`。跳转后请以详情页标题中的实际模型 ID 为准，不要以文件名推断版本号。
+> **注意**：清单中存在显示名与链接文件名不一致的情况，例如 `glm-5` 指向 `glm-9.md`、`glm-5.2-fast-preview` 指向 `glm-5-2-fast.md`。这可能是文档维护遗留问题，调用时请以模型详情页/控制台展示的 `model` 字段为准，不要根据文件名推断模型 ID。
 
-> **注意**：清单中的版本号（如 `qwen3.8-*`、`glm-5.4`、`kimi-k3.1-pro`）迭代频繁，且第三方前缀大小写不统一（`antdigital/Ling-3.1-flash` 与 `antdigital/ling-3.2-air`）。建议将模型 ID 配置化，并在升级前重新拉取官方清单校验，避免硬编码导致的 `model not found` 错误。
+> **注意**：本页为索引快照，模型上下线与新版本发布频率很高（清单中已出现 `preview`、`fast-preview`、`highspeed`、`ultraspeed` 等变体）。预览版模型可能不保证 SLA、随时下线或变更行为，生产环境请优先选择正式版本，并以控制台模型广场的实时列表覆盖本文清单。
+
+- **能力不齐平**：思考模式、Function Calling、JSON 输出、缓存计费等特性并非所有模型都支持；跨厂商切换模型时需重新验证这些能力，不能假设行为一致。
+- **专用模型不要当通用模型用**：`qwen-mt-*`、`tongyi-intent-detect-v3`、`qwen-doc-turbo`、`qwen-deep-research` 等有各自的输入约束与输出结构，通用 prompt 直接套用可能报错或效果劣化。
+- **配额与地域**：不同模型的 QPS/TPM 限制、免费额度、是否支持批量推理与上下文缓存均独立配置，上线前按模型逐一确认。
 
 ## 来源文档
 

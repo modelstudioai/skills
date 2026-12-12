@@ -1,120 +1,105 @@
 # rag api rag api agents
 
-Knowledge（原 RAG）Agent 是百炼知识检索（`knowledge/search`）与知识问答（`knowledge/chat`）服务的运行主体，`agent_config` 承载模型与检索策略。Agent 管理 API 提供创建、更新、发布、查询、复制、删除的全生命周期能力，可完全通过代码替代控制台操作。典型链路是：管理 API 创建并发布 Agent → 拿到 `agent_id` → 运行时 API 发起检索或问答。
+Agent 管理 API 是 Knowledge（原 RAG）Agent 实例的全生命周期管理接口，覆盖创建、更新、发布、删除、查询与复制。Agent 是知识检索（`knowledge/search`）与知识问答（`knowledge/chat`）的运行主体，`agent_config` 承载模型与检索策略；管理 API 产出 `agent_id`，运行时 API 凭该 ID 发起检索或问答。所有接口均为 `POST` + JSON body，路径前缀 `/api/v1/indices/rag/app/`。
 
-## 场景与能力
+## 场景与支持的模型
 
 Agent 通过 `agent_scene` 区分两种场景，二者的 `agent_config` 结构不同（见 [Agent 管理概述](../../raw/application-api-reference/rag-api/rag-api-agents/rag-api-agent-overview.md)）：
 
-| 场景 | 值 | 主要配置项 | 对应运行时 API |
+| 场景 | 值 | 配置重点 | 对应运行时 API |
 | --- | --- | --- | --- |
-| 知识问答 | `chat` | 问答模型、引用标注、拒答、防泄漏、富文本、会话文件 | `knowledge/chat` |
-| 知识检索 | `search` | 多库路由、全局混排、检索/重排参数 | `knowledge/search` |
+| 知识问答 | `chat` | 问答模型、引用标注、拒答、防泄漏 | `knowledge/chat` |
+| 知识检索 | `search` | 多库路由、混排、检索参数 | `knowledge/search` |
 
-> **注意**：对外统一使用 `chat`（内部映射为 `general`），`search` 内外一致。
+- `chat` 对外使用，内部映射为 `general`；`search` 内外一致。
+- 问答/路由模型：`agent_model`、`kb_router_model`，示例值 `qwen3.7-plus`、`qwen3.6-plus`；`kb_router_model` 须在平台白名单内。
+- 排序模型：`rerank.model_name` / `hybrid_rerank.model_name`，示例 `gte-rerank-hybrid`；知识库含 VL（多模态）时混排仅限多模态模型。
+- 执行策略 `agent_policy`：`turbo`（极速模式）或 `agentic`（智能体模式）。
 
-可配置的模型相关字段：
+## API 列表与生命周期
 
-- `agent_model`：问答主模型，文档示例为 `qwen3.7-plus`、`qwen3.6-plus`。
-- `agent_policy`：`turbo`（极速模式）或 `agentic`（智能体模式）。
-- `kb_router_model`：知识库路由模型，`enable_kb_router=true` 时必填，须在平台白名单内。
-- `kb_search_configs[].rerank.model_name`：单库重排模型，如 `gte-rerank-hybrid`。
-- `hybrid_rerank.model_name`：全局混排模型；知识库含 VL（多模态）时只能选多模态排序模型。
+| 操作 | 端点 | 说明 |
+| --- | --- | --- |
+| 创建 | `POST /app/create` | 新建 Agent，状态 `draft`、版本 `beta` |
+| 更新 | `POST /app/update` | 改名称/描述/草稿配置 |
+| 发布 | `POST /app/deploy` | `beta` 草稿发布为数字版本，状态 `deployed` |
+| 删除 | `POST /app/delete` | 软删除，状态 `deleted`，幂等 |
+| 列表 | `POST /app/list` | 分页 + 条件过滤 |
+| 详情 | `POST /app/get` | 返回各版本配置，可指定版本 |
+| 复制 | `POST /app/copy` | 生成新草稿，名称加 `copy_` 前缀 |
 
-## API 列表
+```text
+create ─▶ draft/beta
+            ├─ update（改草稿配置）
+            ├─ deploy ─▶ deployed（版本号自增 1、2 …）
+            │             ├─ 仅改描述 ─▶ update(agent_version_desc)
+            │             ├─ 改配置 ─▶ update(beta) ─▶ deploy
+            │             ├─ copy ─▶ 新 Agent（draft/beta）
+            │             └─ delete ─▶ deleted
+            └─ delete ─▶ deleted
+```
 
-所有端点均为 **POST + JSON body**，路径前缀 `/api/v1/indices/rag/app/`。
-
-| 操作 | 端点 | 关键入参 | 说明 |
-| --- | --- | --- | --- |
-| 创建 | `/app/create` | `agent_name`、`agent_scene`、`agent_config` | 初始 `draft` / `beta` |
-| 更新 | `/app/update` | `agent_id`、`agent_version`、`agent_config` | 仅 `beta` 可改配置 |
-| 发布 | `/app/deploy` | `agent_id`、`agent_version_desc` | 版本号自增，状态 `deployed` |
-| 删除 | `/app/delete` | `agent_id` | 软删除，幂等 |
-| 列表 | `/app/list` | `agent_scene`、过滤与分页参数 | 分页查询 |
-| 详情 | `/app/get` | `agent_id`、`agent_version` | 不传版本返回全部版本 |
-| 复制 | `/app/copy` | `agent_id` | 新 Agent 名加 `copy_` 前缀 |
-
-完整目录见 [Agent 管理](../../raw/application-api-reference/rag-api/rag-api-agents.md)。
+完整入口见 [Agent 管理](../../raw/application-api-reference/rag-api/rag-api-agents.md)。
 
 ## 关键参数
 
-### 顶层请求体（create）
+### 顶层请求字段
 
-| 字段 | 必填 | 类型 | 约束 |
-| --- | --- | --- | --- |
-| `agent_name` | 是 | string | ≤200 字符，同租户同场景唯一 |
-| `agent_desc` | 否 | string | ≤1000 字符 |
-| `agent_scene` | 是 | string | `chat` / `search` |
-| `agent_config` | 否 | object | 不传使用默认配置 |
+| 字段 | 适用接口 | 说明 |
+| --- | --- | --- |
+| `agent_id` | update/deploy/delete/get/copy | Agent ID |
+| `agent_name` | create/update | ≤ 200 字符，同租户同场景唯一 |
+| `agent_desc` | create/update | ≤ 1000 字符 |
+| `agent_scene` | create（必填）、list（必填） | `chat` / `search` |
+| `agent_version` | update/get | 默认 `beta`；get 不传返回全部版本 |
+| `agent_version_desc` | update/deploy | 版本描述 |
+| `agent_config` | create/update | 不传则用默认配置 |
 
 ### agent_config 常用字段
 
-| 字段 | 类型 | 取值/范围 |
+| 字段 | 类型 | 约束 |
 | --- | --- | --- |
+| `agent_model` | string | 问答模型名 |
 | `agent_policy` | string | `turbo` / `agentic` |
-| `agent_model` | string | 模型名称 |
 | `temperature` | number | [0, 2] |
-| `max_completion_tokens` | integer | ≥1 |
+| `max_completion_tokens` | integer | ≥ 1 |
 | `max_num_llm_calls` | integer | [1, 30] |
 | `session_file_max_parse_length` | integer | 须小于模型 `max_context_length` |
-| `enable_citation` / `enable_refusal` / `enable_anti_leak` / `enable_rich_text` / `enable_session_file` | boolean | chat 场景开关 |
-| `enable_kb_router` / `kb_router_model` | boolean / string | search 场景多库路由 |
-| `rerank_top_n` | integer | [1, 20]，search 场景全局混排 |
+| `enable_session_file` / `enable_refusal` / `enable_anti_leak` / `enable_rich_text` / `enable_citation` | boolean | chat 场景开关 |
+| `user_system_prompt` | string | chat 场景自定义系统提示词，置于 `agent_config` 顶层，透传不校验；字段名不是 `system_prompt` |
+| `enable_kb_router` / `kb_router_model` | boolean / string | search 场景；开启路由时模型必填 |
+| `rerank_top_n` | integer | search 场景全局混排 Top N，[1, 20] |
 | `hybrid_rerank` | object | `model_name`、`rerank_mode`、`rerank_instruct` |
-| `user_system_prompt` | string | chat 场景自定义系统提示词，透传不校验 |
-
-字段名是 `user_system_prompt`，**不是** `system_prompt`；长度与生效行为由下游运行时决定。
+| `kb_search_configs` | array | 知识库检索配置列表 |
 
 ### kb_search_configs[] 元素
 
-| 字段 | 类型 | 取值/范围 |
+| 字段 | 类型 | 约束 |
 | --- | --- | --- |
 | `id` | string | 知识库 Pipeline ID |
-| `weight` | number | 默认 1，须 >0 |
+| `weight` | number | 默认 1，须 > 0；控制台检索服务可配 0.5～2 |
 | `credibility_level` | string | `low` / `medium` / `high`，默认回填 `medium` |
 | `dense_similarity_top_k` | integer | [1, 100] |
 | `sparse_similarity_top_k` | integer | [0, 100] |
 | `rerank_top_n` | integer | [1, 20] |
 | `rerank_min_score` | number | [0, 1]，低于阈值的切片被过滤 |
-| `rerank` | object | `model_name`、`rerank_mode`（`qa`/`similar`/`custom`）、`rerank_instruct`（≤500 字符，仅 `custom` 生效） |
+| `rerank` | object | `model_name`、`rerank_mode`（`qa`/`similar`/`custom`）、`rerank_instruct`（≤ 500 字符，仅 `custom` 生效） |
 | `search_filters` | array | 按知识库 schema 校验 |
 
-完整字段表与示例见 [创建 Agent](../../raw/application-api-reference/rag-api/rag-api-agents/rag-api-agent-create.md)。
+字段全表与示例见 [创建 Agent](../../raw/application-api-reference/rag-api/rag-api-agents/rag-api-agent-create.md) 与 [更新 Agent](../../raw/application-api-reference/rag-api/rag-api-agents/rag-api-agent-update.md)。
 
-> **注意**：`weight` 在 API 侧只要求 >0，而控制台知识检索服务的可配置范围为 0.5～2，知识问答控制台当前不展示该参数。通过 API 写入超出 0.5～2 的值可能与控制台展示不一致。
+> **注意**：`kb_search_configs[]` 中的检索参数在文档表格里标注为"否"（非必填），但 `search` 场景下若缺失 `rerank_min_score`、`rerank_top_n`、`dense_similarity_top_k`、`sparse_similarity_top_k`，发布后查询会报缺参错误（如 `rerank_min_score is required`）。search 场景请显式配置这些参数。
 
-> **注意**：`name`、`desc`、`knowledge_type` 等字段由系统从知识库自动回填，创建/更新时传入会被忽略并覆盖。
+> **注意**：[查询 Agent 详情](../../raw/application-api-reference/rag-api/rag-api-agents/rag-api-agent-get.md) 的响应包含 create/update 请求表中未列出的字段（`anti_leak_prompt`、`refusal_prompt`、`credibility_prompt`、`enable_thinking`、`enable_temperature`、`enable_credibility`、`session_file_parse_mode`，以及 `kb_search_configs[].name`/`desc`/`enable_rewrite`）。这些字段以查询结果为准，不要假定可直接写入；`name`、`desc`、`knowledge_type` 由系统从知识库回填，传入会被忽略覆盖。
 
 ## 使用方式
 
-### 鉴权与 Base URL
+`BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`（`workspace_id` 为业务空间 ID），鉴权用 `Authorization: Bearer $BAILIAN_API_KEY`。
 
-```
-BASE_URL = https://{workspace_id}.cn-beijing.maas.aliyuncs.com
-Authorization: Bearer $BAILIAN_API_KEY
-Content-Type: application/json
-```
-
-`{workspace_id}` 为业务空间 ID。
-
-### 生命周期
-
-```text
-create ─▶ draft / beta
-            ├─ update（改草稿配置）
-            ├─ deploy ─▶ deployed（版本号自增）
-            │             ├─ 仅改描述 ─▶ update(agent_version_desc)
-            │             ├─ 改配置 ─▶ update(beta) ─▶ deploy
-            │             ├─ copy ─▶ 新 Agent（draft / beta）
-            │             └─ delete ─▶ deleted
-            └─ delete ─▶ deleted
-```
-
-### 创建并发布
+典型链路：create → update（调参）→ deploy → 取 `agent_id` 调用 `knowledge/chat` 或 `knowledge/search`。
 
 ```bash
-# 1. 创建
+# 1. 创建（chat 场景）
 curl -X POST "$BASE_URL/api/v1/indices/rag/app/create" \
   -H "Authorization: Bearer $BAILIAN_API_KEY" \
   -H "Content-Type: application/json" \
@@ -124,8 +109,8 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/app/create" \
     "agent_config": {
       "agent_policy": "agentic",
       "agent_model": "qwen3.7-plus",
-      "enable_citation": true,
       "enable_refusal": true,
+      "enable_citation": true,
       "temperature": 0.5,
       "kb_search_configs": [{
         "id": "pipeline-xxxxxx",
@@ -138,62 +123,54 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/app/create" \
       }]
     }
 }'
-# → data.agent_id / agent_version=beta / agent_status=draft
 
-# 2. 发布
+# 2. 发布草稿，得到数字版本
 curl -X POST "$BASE_URL/api/v1/indices/rag/app/deploy" \
   -H "Authorization: Bearer $BAILIAN_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"agent_id": "aid-xxxx", "agent_version_desc": "首版发布"}'
-# → agent_version="1" / agent_status=deployed
+  -d '{"agent_id": "aid-xxxx", "agent_version_desc": "首次发布"}'
 ```
 
-发布支持并发安全（底层 DB 唯一索引 + 冲突重试），详见 [发布 Agent](../../raw/application-api-reference/rag-api/rag-api-agents/rag-api-agent-deploy.md)。
+### 列表过滤与 Wiki 检索
 
-### 查询已有 Agent
+`list` 支持 `agent_status`、`agent_name`（模糊）、`agent_id`（精确）、`pipeline_id`、`search_type` 过滤，`page_number` 默认 1，`page_size` 默认 10、上限 100。
 
-列表接口支持按 `agent_status`、`agent_name`（模糊）、`agent_id`（精确）、`pipeline_id` 过滤，`page_size` 默认 10、上限 100。`search_type` 仅在 `agent_scene=search` 时有意义：
+知识库开启 Wiki 后系统会自动创建 Wiki 检索服务，用 `agent_scene=search` + `search_type=wiki`（可加 `pipeline_id`）筛出其 `agent_id`：
 
 ```bash
-# 取 Wiki 检索服务的 agent_id
 curl -X POST "$BASE_URL/api/v1/indices/rag/app/list" \
   -H "Authorization: Bearer $BAILIAN_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"agent_scene":"search","search_type":"wiki","page_number":1,"page_size":20}'
+  -d '{"agent_scene": "search", "search_type": "wiki", "page_number": 1, "page_size": 20}'
 ```
 
-知识库开启 Wiki 后系统会自动创建 Wiki 检索服务；关闭 Wiki 不会删除该服务，重新开启后原 `agent_id` 恢复可用。参数细节见 [查询 Agent 列表](../../raw/application-api-reference/rag-api/rag-api-agents/rag-api-agent-list.md)。
+关闭 Wiki 不会删除已创建的 Wiki 检索服务，重新开启后原 `agent_id` 恢复可用。详见 [查询 Agent 列表](../../raw/application-api-reference/rag-api/rag-api-agents/rag-api-agent-list.md)。
 
-详情接口 `/app/get` 返回 `agent_details[]`（各版本的 `agent_version`、`agent_version_desc`、`publish_time`、`publish_user`、`agent_config`）。
+## 权限要求
 
-### 统一响应结构
+写操作需业务空间成员角色授予的知识库权限；读操作（list / get）仅需 API Key。
 
-```json
-{
-  "request_id": "...",
-  "status_code": 200,
-  "code": "Success",
-  "message": "",
-  "status": "SUCCESS",
-  "success": true,
-  "data": { }
-}
-```
+| 操作 | 权限 |
+| --- | --- |
+| create / copy | 知识库-创建 |
+| update / deploy | 知识库-修改 |
+| delete | 知识库-删除 |
 
-排查问题时提供 `request_id`。参数类错误统一返回 HTTP 400 + `Index.InvalidParameter`；权限不足返回 403。
+拥有 `知识库-操作(FullAccess)` 可执行全部写操作。返回 403 表示权限不足，需联系业务空间管理员调整角色。
 
-## 限制与注意事项
+## 限制和注意事项
 
-- **配置只能改草稿**：`agent_config` 仅允许修改 `beta` 版本；传入已发布版本号时只能改 `agent_version_desc`。改已发布配置的正确姿势是 update(beta) → deploy，见 [更新 Agent](../../raw/application-api-reference/rag-api/rag-api-agents/rag-api-agent-update.md)。
-- **search 场景检索参数需显式配置**：缺失 `rerank_min_score`、`rerank_top_n`、`dense_similarity_top_k`、`sparse_similarity_top_k` 时，发布后查询会报缺参错误（如 `rerank_min_score is required`、`dense_similarity_top_k missing or invalid`），创建接口本身可能不报错。
-- **删除不可逆**：软删除后状态为 `deleted`，`agent_id` 不能再用于 `knowledge/search` / `knowledge/chat`；接口幂等，重复删除不报错。
-- **命名唯一性**：`agent_name` 在同租户同场景下唯一；copy 会自动加 `copy_` 前缀，多次复制需自行改名避免冲突。
-- **版本号取值**：`/app/get` 的 `agent_version` 只接受 `beta` 或数字（如 `1`），**不支持 `"release"`**。
-- **权限**：写操作需业务空间角色授予对应知识库权限（create/copy → 创建，update/deploy → 修改，delete → 删除），`知识库-操作(FullAccess)` 覆盖全部；读操作（list/get）仅需 API Key。403 表示权限缺失，联系业务空间管理员调整角色。
+- **配置只能改草稿**：`agent_config` 仅 `beta` 版本可改；传已发布版本号时只能改 `agent_version_desc`。改已发布配置须 update(beta) → deploy 发新版本（见 [发布 Agent](../../raw/application-api-reference/rag-api/rag-api-agents/rag-api-agent-deploy.md)）。
+- **版本号取值**：`get` 的 `agent_version` 只接受 `beta` 或数字，不支持 `"release"`。
+- **删除不可逆**：软删除后状态 `deleted`，`agent_id` 不能再用于 `knowledge/search` / `knowledge/chat`；接口幂等，重复删除不报错（见 [删除 Agent](../../raw/application-api-reference/rag-api/rag-api-agents/rag-api-agent-delete.md)）。
+- **命名唯一性**：`agent_name` 在同租户同场景下唯一；`copy` 自动加 `copy_` 前缀，复制多次需自行改名避免冲突。
+- **rerank_instruct 清空规则**：`rerank_mode` 非 `custom` 时，`rerank_instruct` 会被自动清空（`rerank` 与 `hybrid_rerank` 同规则）。
+- **并发发布**：deploy 底层通过 DB 唯一索引 + 冲突重试保证并发安全。
+- **错误码**：参数问题统一返回 400 `Index.InvalidParameter`；排查时提供响应中的 `request_id`。
 
-> **注意**：`/app/get` 返回的 `agent_config` 包含 `anti_leak_prompt`、`refusal_prompt`、`credibility_prompt`、`enable_thinking`、`enable_temperature`、`enable_credibility`、`enable_max_completion_tokens`、`session_file_parse_mode` 以及 `kb_search_configs[].enable_rewrite` 等字段，这些字段未出现在 create/update 的请求参数表中。以读到的结构直接回写未必生效，写入前请以 create/update 文档的字段表为准。
+> **注意**：`list` 的 `agent_status` 过滤值文档写为 `draft` / `deployed`（含 `edited`）/ `deleted`，而响应 `rows[].agent_status` 可能直接返回 `edited`。按 `deployed` 过滤时结果可能包含 `edited` 记录，客户端需自行判断。
 
-> **注意**：列表接口的 `agent_status` 过滤值定义为 `draft` / `deployed`（含 `edited`）/ `deleted`，但响应 `rows[].agent_status` 可能返回 `edited`。按状态过滤与按返回值判断状态时需注意这一不对称。
+> **注意**：`weight` 的取值约束在 API 侧为"大于 0"，控制台知识检索服务限制为 0.5～2，知识问答控制台当前不展示该参数。通过 API 设置超出 0.5～2 的值可能与控制台展示不一致，建议保持在该区间内。
 
 ## 来源文档
 

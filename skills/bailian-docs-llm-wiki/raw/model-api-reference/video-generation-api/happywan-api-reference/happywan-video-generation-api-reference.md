@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/happywan-video-generation-ap
 
 HappyWan 是全能参考（All-in-One）视频生成模型，支持文生视频、图生视频（首帧/尾帧/首尾帧）、参考生视频、视频编辑和视频延长。最长可生成 45 秒视频，默认输出帧率为 24 fps。最多支持 70 个参考输入，包括 50 张图片、10 个视频和 10 个音频。
 
+模型使用方法请参见[HappyWan-视频生成](../../../model-user-guide/model-experience/image-and-video-generation/video-generate-edit-model/happywan-guide.md)，提示词编写方法请参见[HappyWan 视频生成Prompt指南](../../../model-user-guide/use-cases/happywan-video-generation-prompt-guide.md)。
+
 <a id="适用范围"></a>
 
 <a id="hwscope"></a>
@@ -380,8 +382,9 @@ $env:DASHSCOPE_API_KEY="YOUR_API_KEY"
 
 <a id="hwquery-response-examples"></a>
 
-<table><tbody><tr><td><a id="hwquery-response"></a><h4>响应参数</h4><p><strong>output</strong> <code>object</code></p><p>任务输出信息。</p><a id="accordion-属性-5"></a><section><p>属性</p><div><p><strong>task_id</strong> <code>string</code></p><p>任务 ID，查询有效期为 24 小时。</p><p><strong>task_status</strong> <code>string</code></p><p>任务状态。可选值：</p><ul><li>PENDING：任务排队中。</li><li>RUNNING：任务处理中。</li><li>SUCCEEDED：任务执行成功。</li><li>FAILED：任务执行失败。</li><li>CANCELED：任务已取消。</li><li>UNKNOWN：任务不存在或状态未知。</li></ul><p><strong>submit_time</strong> <code>string</code></p><p>任务提交时间，格式为 <code>YYYY-MM-DD HH:mm:ss.SSS</code>。</p><p><strong>scheduled_time</strong> <code>string</code></p><p>任务执行时间，格式为 <code>YYYY-MM-DD HH:mm:ss.SSS</code>。</p><p><strong>end_time</strong> <code>string</code></p><p>任务完成时间，格式为 <code>YYYY-MM-DD HH:mm:ss.SSS</code>。</p><p><strong>orig_prompt</strong> <code>string</code></p><p>原始输入的提示词。</p><p><strong>video_url</strong> <code>string</code></p><p>生成视频的 URL，任务成功时返回。视频格式为 MP4（H.264 编码）。</p><p><strong>last_frame_url</strong> <code>string</code></p><p>生成尾帧图像的 URL。设置 <code>return_last_frame=true</code> 且任务成功时返回，图像格式为 JPEG。</p><p><strong>output_format</strong> <code>string</code></p><p>生成视频的格式，由入参指定，默认值为 <code>mp4</code>。</p><p><strong>code</strong> <code>string</code></p><p>请求失败的错误码，成功时不返回。详情请参见<a href="../../preparations/error-code.md">错误码</a>。</p><p><strong>message</strong> <code>string</code></p><p>请求失败的详细信息，成功时不返回。详情请参见<a href="../../preparations/error-code.md">错误码</a>。</p></div></section><p><strong>usage</strong> <code>object</code></p><p>输出信息统计，只对成功的结果计数。</p><a id="accordion-属性-6"></a><section><p>属性</p><div><p><strong>video_count</strong> <code>integer</code></p><p>生成视频的数量，固定为 1。</p><p><strong>duration</strong> <code>float</code></p><p>总视频时长，单位为秒。无输入参考视频时，等于输出视频时长；有输入参考视频时，等于输入视频时长与输出视频时长之和。</p><p><strong>input_video_duration</strong> <code>float</code></p><p>输入视频时长，单位为秒。无视频输入时为 <code>0.0</code>。</p><p><strong>output_video_duration</strong> <code>float</code></p><p>输出视频时长，单位为秒。</p><p><strong>fps</strong> <code>integer</code></p><p>生成视频的帧率，默认值为 24。</p><p><strong>SR</strong> <code>integer</code></p><p>生成视频的分辨率。示例值：720。</p><p><strong>ratio</strong> <code>string</code></p><p>生成视频的宽高比。示例值：16:9。</p></div></section><p><strong>request_id</strong> <code>string</code></p><p>请求唯一标识，用于请求明细溯源和问题排查。</p></td><td><a id="sec-tabs-6"></a><section><a id="任务执行成功"></a><section><a id="任务执行成功-h4"></a><h4>任务执行成功</h4><p>视频 URL 有效期为 24 小时，请及时保存。</p><a id="code-block-11"></a><pre class="language-json"><code>{
+<table><tbody><tr><td><a id="hwquery-response"></a><h4>响应参数</h4><p><strong>output</strong> <code>object</code></p><p>任务输出信息。</p><a id="accordion-属性-5"></a><section><p>属性</p><div><p><strong>task_id</strong> <code>string</code></p><p>任务 ID，查询有效期为 24 小时。</p><p><strong>task_status</strong> <code>string</code></p><p>任务状态。可选值：</p><ul><li>PENDING：任务排队中。</li><li>RUNNING：任务处理中。</li><li>SUCCEEDED：任务执行成功。</li><li>FAILED：任务执行失败。</li><li>CANCELED：任务已取消。</li><li>UNKNOWN：任务不存在或状态未知。</li></ul><p><strong>submit_time</strong> <code>string</code></p><p>任务提交时间，格式为 <code>YYYY-MM-DD HH:mm:ss.SSS</code>。</p><p><strong>scheduled_time</strong> <code>string</code></p><p>任务执行时间，格式为 <code>YYYY-MM-DD HH:mm:ss.SSS</code>。</p><p><strong>end_time</strong> <code>string</code></p><p>任务完成时间，格式为 <code>YYYY-MM-DD HH:mm:ss.SSS</code>。</p><p><strong>orig_prompt</strong> <code>string</code></p><p>原始输入的提示词。</p><p><strong>video_url</strong> <code>string</code></p><p>生成视频的 URL，任务成功时返回。默认输出 MP4（H.264 编码）格式，设置 <code>output_format=mov</code> 时输出 MOV 格式。</p><p><strong>last_frame_url</strong> <code>string</code></p><p>生成尾帧图像的 URL。设置 <code>return_last_frame=true</code> 且任务成功时返回，图像格式为 JPEG。</p><p><strong>output_format</strong> <code>string</code></p><p>生成视频的格式，由入参指定，默认值为 <code>mp4</code>。</p><p><strong>code</strong> <code>string</code></p><p>请求失败的错误码，成功时不返回。详情请参见<a href="../../preparations/error-code.md">错误码</a>。</p><p><strong>message</strong> <code>string</code></p><p>请求失败的详细信息，成功时不返回。详情请参见<a href="../../preparations/error-code.md">错误码</a>。</p></div></section><p><strong>usage</strong> <code>object</code></p><p>输出信息统计，只对成功的结果计数。</p><a id="accordion-属性-6"></a><section><p>属性</p><div><p><strong>video_count</strong> <code>integer</code></p><p>生成视频的数量，固定为 1。</p><p><strong>duration</strong> <code>float</code></p><p>总视频时长，单位为秒。无输入参考视频时，等于输出视频时长；有输入参考视频时，等于输入视频时长与输出视频时长之和。</p><p><strong>input_video_duration</strong> <code>float</code></p><p>输入视频时长，单位为秒。无视频输入时为 <code>0.0</code>。</p><p><strong>output_video_duration</strong> <code>float</code></p><p>输出视频时长，单位为秒。</p><p><strong>fps</strong> <code>integer</code></p><p>生成视频的帧率，默认值为 24。</p><p><strong>SR</strong> <code>integer</code></p><p>生成视频的分辨率。示例值：720。</p><p><strong>ratio</strong> <code>string</code></p><p>生成视频的实际宽高比。<code>ratio</code> 为 <code>adaptive</code> 或编辑、延长任务时，可能返回不属于入参枚举的比例（例如 <code>1259:540</code>）。示例值：16:9。</p></div></section><p><strong>model</strong> <code>string</code></p><p>模型名称，与创建任务时传入的 <code>model</code> 一致。示例值：<code>happywan-prime</code>。</p><p><strong>request_id</strong> <code>string</code></p><p>请求唯一标识，用于请求明细溯源和问题排查。</p></td><td><a id="sec-tabs-6"></a><section><a id="任务执行成功"></a><section><a id="任务执行成功-h4"></a><h4>任务执行成功</h4><p>视频 URL 有效期为 24 小时，请及时保存。</p><a id="code-block-11"></a><pre class="language-json"><code>{
     &quot;request_id&quot;: &quot;78c9b768-0285-996c-b682-xxxxxx&quot;,
+    &quot;model&quot;: &quot;happywan-prime&quot;,
     &quot;output&quot;: {
         &quot;task_id&quot;: &quot;17ed7e50-00cf-4509-aea1-xxxxxx&quot;,
         &quot;task_status&quot;: &quot;SUCCEEDED&quot;,
@@ -389,7 +392,8 @@ $env:DASHSCOPE_API_KEY="YOUR_API_KEY"
         &quot;scheduled_time&quot;: &quot;2026-08-06 10:01:35.507&quot;,
         &quot;end_time&quot;: &quot;2026-08-06 10:13:33.838&quot;,
         &quot;orig_prompt&quot;: &quot;A golden retriever running on a sunny beach, waves crashing in the background, cinematic lighting&quot;,
-        &quot;video_url&quot;: &quot;https://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/xxx/video.mp4&quot;
+        &quot;video_url&quot;: &quot;https://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/xxx/video.mp4&quot;,
+        &quot;output_format&quot;: &quot;mp4&quot;
     },
     &quot;usage&quot;: {
         &quot;video_count&quot;: 1,
@@ -398,8 +402,7 @@ $env:DASHSCOPE_API_KEY="YOUR_API_KEY"
         &quot;output_video_duration&quot;: 5.0,
         &quot;fps&quot;: 24,
         &quot;SR&quot;: 720,
-        &quot;ratio&quot;: &quot;16:9&quot;,
-        &quot;output_format&quot;: &quot;mp4&quot;
+        &quot;ratio&quot;: &quot;16:9&quot;
     }
 }
 </code></pre></section><a id="任务执行失败"></a><section><a id="任务执行失败-h4"></a><h4>任务执行失败</h4><p><code>task_status</code> 为 <code>FAILED</code> 时返回错误码和信息，详情请参见<a href="../../preparations/error-code.md">错误码</a>。</p><a id="code-block-12"></a><pre class="language-json"><code>{

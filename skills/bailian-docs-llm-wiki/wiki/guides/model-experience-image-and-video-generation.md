@@ -1,215 +1,148 @@
 # model experience image and video generation
 
-百炼体验中心的「视觉」板块覆盖图像生成与编辑、视频生成与编辑、3D 模型生成和世界模型四类能力，既可在控制台网页端无代码体验，也可通过 DashScope SDK / HTTP API 集成到自有应用。本页汇总各场景的推荐模型、关键参数、调用方式与限制，便于开发者快速选型和落地。
+百炼体验中心（视觉）覆盖图像生成与编辑、视频生成与编辑、3D 模型生成和世界模型四类能力，主力模型为千问图像（Qwen-Image）、万相（Wan）、Z-Image、HappyWan / HappyHorse 与 Tripo、HappyOyster。同一能力既可在控制台体验中心零代码试用，也可通过 DashScope SDK 或 HTTP API 集成到自有应用。本文汇总模型选型、关键参数、调用方式与配额限制，便于开发者快速落地。
 
 ## 能力总览
 
-| 方向 | 主要模型系列 | 典型任务 | 入口文档 |
-| --- | --- | --- | --- |
-| 图像 | Qwen-Image、Wan、z-image | 文生图、图像编辑、多图融合 | [图片生成与编辑](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model.md) |
-| 视频 | HappyWan、HappyHorse、Wan 2.7/3.0 | 文生视频、图生视频、参考生视频、视频编辑/延长、角色动画 | [视频生成与编辑](../../raw/model-user-guide/model-experience/image-and-video-generation/video-generate-edit-model.md) |
-| 3D | Tripo | 文生 3D、单图/多图生 3D | [Tripo 3D模型生成](../../raw/model-user-guide/model-experience/image-and-video-generation/3d-model/tripo-3d-generation-guide.md) |
-| 世界模型 | HappyOyster | 实时可交互世界、实时导演、角色演绎 | [HappyOyster使用指南](../../raw/model-user-guide/model-experience/image-and-video-generation/world-model/happyoyster-guide.md) |
+| 类别 | 主要模型系列 | 典型任务 |
+| --- | --- | --- |
+| 图像 | `qwen-image-3.0-pro` / `qwen-image-3.0`、`wan2.7-image-pro` / `wan2.7-image`、`z-image-turbo` | 文生图、图像编辑、多图融合、组图生成 |
+| 视频 | `happywan` / `happywan-prime`、`wan3.0-video` / `wan3.0-video-prime`、`happyhorse-1.1-*`、`wan2.7-*`、`wan2.2-animate-*` | 文生视频、首帧/首尾帧生视频、参考生视频、视频编辑与延长、角色动画 |
+| 3D | `Tripo/Tripo-P1.0`、`Tripo/Tripo-H3.1` | 文生 3D、单图生 3D、多图生 3D |
+| 世界 | `happyoyster-1.0-adventure` / `-directing` / `-acting` | 可交互世界探索、实时导演、角色演绎 |
+
+入口见 [视觉](../../raw/model-user-guide/model-experience/image-and-video-generation.md)。
 
 ## 图像生成与编辑
 
-### 模型选型
+选型详见 [图片生成与编辑](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model.md)。
 
 | 模型 ID | 文生图 | 编辑 | 最大输出数 | 最大分辨率 | 适用场景 |
 | --- | --- | --- | --- | --- | --- |
-| `qwen-image-3.0-pro` | 支持 | 支持 | 6 | 2048x2048 | 复杂版面、小字渲染、多语言字体（默认首选） |
+| `qwen-image-3.0-pro` | 支持 | 支持 | 6 | 2048x2048 | 复杂版面、小字渲染、多语言字体 |
 | `qwen-image-3.0` | 支持 | 支持 | 6 | 2048x2048 | 同上，速度更快 |
-| `wan2.7-image-pro` | 支持 | 支持 | 4（连续 12） | 4096x4096（文生图）/ 2048x2048（编辑） | 品牌色调色盘、多图参考（最多 9 张）、边界框交互编辑、角色一致性 |
-| `wan2.7-image` | 支持 | 支持 | 4（连续 12） | 2048x2048 | 同上，速度更快 |
-| `z-image-turbo` | 支持 | 不支持 | 1 | 2048x2048 | 写实人像/产品图，速度约快 10 倍、价格约 1/5 |
-| `wan2.6-t2i` / `wan2.6-image` | 支持 | 支持 | 4 | 1440x1440 | 存量业务 |
-| `wanx2.1-imageedit`（Legacy） | 不支持 | 支持 | 1 | 1024x1024 | 仅北京地域 |
+| `wan2.7-image-pro` | 支持 | 支持 | 4（连续 12） | 4096x4096（文生图）/ 2048x2048（编辑） | 品牌色调色盘、角色一致性组图、多图编辑（最多 9 张输入）、边界框交互编辑 |
+| `wan2.7-image` | 支持 | 支持 | 4（连续 12） | 2048x2048 | 同上，最高 2K |
+| `z-image-turbo` | 支持 | 不支持 | 1 | 2048x2048 | 快速低成本、写实人像与产品图（速度约 10 倍、价格约 1/5） |
 
-从闭源模型迁移的对照：Nano Banana Pro / GPT Image / Seedream 4.0 → `qwen-image-3.0-pro`、`wan2.7-image-pro`；Midjourney v7 / Imagen 4 Ultra → `qwen-image-3.0`、`wan2.7-image`；FLUX.2 → `z-image-turbo`。
+历史模型（`wan2.6-t2i`、`wan2.5-t2i-preview`、`wan2.2-t2i-plus/flash`、`wan2.1-t2i-*` 等）多为 1440x1440、最多 4 张，且多数不支持编辑；`wanx2.1-imageedit` 为 Legacy，仅北京地域、1024x1024、单图输出。
 
-### 关键参数
-
-- `prompt`：文本描述；`prompt_extend`（智能改写）可让模型自动扩写提示词，长版面/密集文字场景建议开启。
-- `size`：`1K` / `2K` / `4K` 或具体像素；`n`：输出图片数量。
-- `image_urls`：编辑场景的参考图列表，支持公网 URL、`file:///本地路径`、`data:{MIME};base64,{data}` 三种输入方式。
-- `watermark`：是否添加水印。
-
-详见 [文本生成图像](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model/text-to-image.md) 与 [图像编辑-万相2.5至2.7](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model/image-edit-guide/wan-image-edit.md)。
-
-> **注意**：`wan2.7-image-pro` 的 4K（4096x4096）仅在**纯文生图**场景可用；图像编辑与组图生成最高 2K。文档推荐表中的「最大分辨率」需按场景区分，不要直接按 4K 配置编辑任务。
-
-> **注意**：千问图像编辑与万相图像编辑走**不同接口**——千问使用多模态对话接口（`client.multimodal.chat.create`，结果从 `message.content_parts` 读取），万相使用图像生成接口（`client.images.generate`，结果从 `job.image_urls` 读取）。参见 [千问-图像编辑Qwen-Image-Edit](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md)，两者代码不可直接互换。
+- 文生图默认推荐 `qwen-image-3.0-pro`（支持 agent prompt 智能改写、文本渲染强），用法见 [文本生成图像](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model/text-to-image.md)。
+- 图像编辑分为千问与万相两条链路：千问走多模态对话接口（`client.multimodal.chat.create`），万相走图像生成接口（`client.images.generate`），参见 [千问-图像编辑Qwen-Image-Edit](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md) 与 [图像编辑-万相2.5至2.7](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model/image-edit-guide/wan-image-edit.md)。
 
 ## 视频生成与编辑
 
-### 模型选型
+选型详见 [视频生成与编辑](../../raw/model-user-guide/model-experience/image-and-video-generation/video-generate-edit-model.md)。
 
-| 模型 ID | 覆盖任务 | 分辨率 | 时长 |
+| 模型 ID | 能力 | 分辨率 | 时长 |
 | --- | --- | --- | --- |
-| `happywan` / `happywan-prime` | 文生视频、首帧/尾帧/首尾帧、参考生视频、视频编辑、视频延长（All-in-One） | 480P/720P/1080P | 最长 45 秒 |
-| `wan3.0-video` / `wan3.0-video-prime` | 文生视频、首帧/首尾帧、全能参考、视频编辑与延长 | 480P/720P/1080P | 2–30 秒，30 fps |
-| `happyhorse-1.1-t2v` / `-i2v` / `-r2v` | 分别为文生、首帧生、参考生视频（有声） | 480P/720P/1080P | 3–15 秒，24 fps，MP4 |
+| `happywan` / `happywan-prime` | 文生视频、首帧/尾帧/首尾帧、参考生视频、视频编辑与延长 | 480P/720P/1080P | 最长 45 秒，24 fps |
+| `wan3.0-video` / `wan3.0-video-prime` | 文生视频、首帧/首尾帧、全能参考（含文档/网页）、编辑与延长 | 480P/720P/1080P | 2–30 秒，30 fps |
+| `happyhorse-1.1-t2v` / `-i2v` / `-r2v` | 分别为文生、首帧生、参考图生视频（有声） | 480P/720P/1080P | 3–15 秒，24 fps，MP4 |
 | `happyhorse-1.0-video-edit` | 视频编辑 | 720P/1080P | 3–15 秒 |
-| `wan2.7-videoedit` | 视频编辑、特效/运镜复刻 | 720P/1080P | 2–10 秒 |
-| `wan2.7-i2v-2026-04-25` | 首帧/首尾帧、视频续写（`first_clip`） | 720P/1080P | 2–15 秒 |
-| `wan2.7-r2v-2026-06-12` | 多模态参考生视频（可带 `reference_voice`） | 720P/1080P | 按参数设置 |
-| `wan2.2-animate-move` / `-mix` | 动作迁移到静态人物 / 视频中替换人物 | 720P | 2–30 秒 |
+| `wan2.7-videoedit` | 视频编辑、特效复刻、运镜复刻 | 720P/1080P | 2–10 秒 |
+| `wan2.2-animate-move` / `-mix` | 动作迁移到静态人物 / 视频中替换人物（pro、std 两档） | 720P | 2–30 秒 |
 
-`*-prime` 为优速版，能力与标准版对齐；资源紧张时任务可能以标准速率完成推理，系统会自动识别并按标准速率计费。`wan2.2-animate-*` 提供 `wan-pro`（更真实）与 `wan-std`（更快更省）两种模式。
+任务触发方式（All-in-One 模型无需换模型名）：
 
-### wan3.0 All-in-One 的任务路由
+- **HappyWan**：由 `parameters.reference_task_type` 显式指定 `auto` / `reference` / `edit` / `extend`，素材用途由 `input.media[].type` 指定（`first_frame`、`last_frame`、`reference_image`、`reference_video`、`reference_audio`）。详见 [HappyWan-视频生成](../../raw/model-user-guide/model-experience/image-and-video-generation/video-generate-edit-model/happywan-guide.md)。
+- **wan3.0-video**：无 `reference_task_type`，模型依据 `media[].type` 与提示词意图自动路由；编辑/延长需在提示词中包含“编辑/替换/去掉”“延长/续写”等意图词。支持 `file`、`link` 类型（二选一，各限 1 个，仅公开免登录页面）。详见 [万相3.0-视频生成](../../raw/_short/wan3-video-generation-guide-0e56f533d7040652.md)。
+- **万相 2.7 快照版**：按任务拆分模型 ID，如 `wan2.7-i2v-2026-04-25`（首帧/首尾帧/首视频片段续写，见 [万相2.7-图生视频](../../raw/_short/wan-image-to-video-guide-5ad4d6cc1d9411ab.md)）、`wan2.7-r2v-2026-06-12`（多模态参考，支持 `reference_voice` 指定音色）、`wan2.7-videoedit`（指令编辑 / 指令+参考图编辑，见 [万相2.7-视频编辑](../../raw/_short/wan-video-editing-guide-a198b97e13602829.md)）。
 
-`wan3.0-video` 无需切换模型名，由 `input.media` 中的 `type` 与提示词意图自动路由（详见 [万相3.0-视频生成](../../raw/_short/wan3-video-generation-guide-0e56f533d7040652.md)）：
+> **注意**：[万相2.7-文生视频](../../raw/_short/text-to-video-guide-99fbc872809463c8.md) 标题为 2.7，但正文描述与示例代码实际使用 `wan3.0-video`（30 秒、自适应宽高比）。以模型 ID 而非文档标题判断能力；2.7 文生视频请使用 `wan2.7-t2v-*` 系列 ID。
 
-| 任务 | 触发方式 | 约束 |
+> **注意**：各系列时长上限不同（HappyWan 45 秒、wan3.0 30 秒、wan2.7-i2v 15 秒、wan2.7-videoedit 10 秒），不要跨模型套用同一 `duration`。`happywan-prime` / `wan3.0-video-prime` 为优速版，资源紧张时可能按标准速率完成推理，并按标准速率模型计费。
+
+## 3D 与世界模型
+
+- **Tripo 3D**：`prompt`、`image`、`images` 三字段互斥，每次请求只能选一种模式；`Tripo-P1.0` 最高 2 万面、速度快，适合预览与实时应用，`Tripo-H3.1` 最高 200 万面、适合影视级资产。仅支持华北 2（北京）地域。参见 [Tripo 3D模型生成](../../raw/model-user-guide/model-experience/image-and-video-generation/3d-model/tripo-3d-generation-guide.md)。
+- **HappyOyster**：Adventure（文本+首帧图，第一/第三人称可交互世界）、Directing（流式生成最长 3 分钟视频，支持中途指令注入、暂停、回溯、分支）、Acting（与生成角色实时对话）。提示词需写明视角、角色外形、武器装备、对手命中反应、可交互物件——未写入画面的对象无法交互。参见 [HappyOyster使用指南](../../raw/model-user-guide/model-experience/image-and-video-generation/world-model/happyoyster-guide.md)。
+
+## 关键参数
+
+| 参数 | 适用接口 | 说明 |
 | --- | --- | --- |
-| 文生视频 | 仅 `prompt`，不传 `media` | 自由设置分辨率、宽高比、时长 |
-| 首帧 / 首尾帧 | `type=first_frame`（+ `last_frame`） | `ratio` 建议 `adaptive` |
-| 图片参考 | `type=reference_image` | 最多 10 张，单张 ≤20MB |
-| 视频参考 | `type=reference_video` | 最多 5 段，总时长 ≤15 秒，单文件 ≤100MB |
-| 音频参考 | `type=reference_audio` | 最多 5 段，总时长 ≤15 秒，单文件 ≤15MB |
-| 文档/网页参考 | `type=file` 或 `link`（二选一，各限 1 个） | 仅支持无需登录的公开页面/文档 |
-| 视频编辑 | `reference_video` + 编辑意图提示词（"去掉""替换""改成"） | `ratio=adaptive`、`duration=-1` 保持原比例与时长 |
-| 视频延长 | `reference_video` + 延长意图提示词（"续写""向前/向后延长"） | `ratio=adaptive` |
-
-> **注意**：不同任务类型的 `type` **不可混用**（如首尾帧模式不能同时传 `reference_audio`）；且各代模型的字段命名不一致——`wan2.7-videoedit` 用 `type=video`，`wan2.7-i2v` 用 `type=first_clip`，而 wan3.0 统一为 `reference_video` / `first_frame`。跨版本迁移代码时必须同步修改 `media` 结构。
-
-> **注意**：[万相2.7-文生视频](../../raw/_short/text-to-video-guide-99fbc872809463c8.md) 的标题为 2.7，但正文与示例实际使用 `wan3.0-video`（最长 30 秒）。文档目录存在版本滞后，选型时以「模型能力」表和示例中的 `model` 值为准。
-
-> **注意**：视频编辑的推荐模型在不同文档中不一致：[视频生成与编辑](../../raw/model-user-guide/model-experience/image-and-video-generation/video-generate-edit-model.md) 首推 `happyhorse-1.0-video-edit`，而 [万相2.7-视频编辑](../../raw/_short/wan-video-editing-guide-a198b97e13602829.md) 推荐 2.7（尤其特效/运镜复刻）。若需长视频编辑+延长一体化，可优先评估 `happywan` 或 `wan3.0-video`。
-
-### 关键参数
-
-- `resolution`：`480P` / `720P` / `1080P`；`ratio`：`16:9` 等固定比例或 `adaptive`（自适应输入素材）。
-- `duration`：整数秒；`-1` 表示智能时长（编辑场景保持原视频时长）。
-- `prompt_extend`：提示词智能改写；`watermark`：水印开关。
-- `media`：多模态素材列表，元素含 `type`、`url`，参考人物可附 `reference_voice` 指定音色。
-- 音频：支持原生台词/BGM/音效输出或音频开关，也可上传参考音频实现声画同步。
-
-## 3D 模型生成（Tripo）
-
-| 模型 | 能力 | 最高面数 | 适用场景 |
-| --- | --- | --- | --- |
-| `Tripo/Tripo-H3.1` | 文生/单图生/多图生 3D | 200 万面 | 影视级渲染、高精度资产 |
-| `Tripo/Tripo-P1.0` | 文生/单图生/多图生 3D | 2 万面 | 快速预览、游戏/AR、实时应用 |
-
-- `input.prompt`、`input.image`、`input.images` **三者互斥**，每次请求只能选一种模式。
-- `parameters.texture_quality`：贴图质量（如 `standard`）。
-- 异步任务：创建任务返回 `task_id`，再轮询 `GET /api/v1/tasks/{task_id}`；状态流转 `PENDING → RUNNING → SUCCEEDED/FAILED`，建议轮询间隔 15 秒。
-- 产物：`pbr_model_url`（GLB，PBR 材质）与 `rendered_image_url`（预览图），**有效期 2 小时**；`task_id` 查询有效期 24 小时。
-- 仅支持华北2（北京）地域，且必须使用该地域的 API Key，调用前需在模型广场开通 Tripo 服务。
-
-## 世界模型（HappyOyster）
-
-| 模式 | 模型 ID | 输入 | 输出 |
-| --- | --- | --- | --- |
-| Adventure 世界探索 | `happyoyster-1.0-adventure` | 文本 + 首帧图 | 实时可交互视频流（第一/第三人称移动、战斗、骑乘） |
-| Directing 实时导演 | `happyoyster-1.0-directing` | 文本 / 首帧图 / 多图参考 | 流式生成最长 3 分钟视频，支持指令注入、暂停、回溯、分支 |
-| Acting 角色演绎 | `happyoyster-1.0-acting` | 文本 + 首帧图 | 与角色实时对话的视频流 |
-
-提示词要点：Adventure 需写明视角、角色身份外形、武器装备、对手及**命中后的反应与特效**、可交互物件（未出现在画面中的物件无法交互）；Directing 推荐六段式结构（世界观 / 人物 / 风格 / 场景 / 完整脚本 / 负面清单），指令注入用短句 + 明确动作或电影术语最稳定。
+| `prompt` | 图像 / 视频 / 3D | 文本指令；视频多镜头可按“第 N 个镜头”分段描述 |
+| `prompt_extend` | 图像、视频 | 智能改写开关，控制台对应“智能改写” |
+| `n` | 图像 | 输出张数，受模型上限约束（1 / 4 / 6，组图连续 12） |
+| `size` | 万相图像 | 如 `2K`、`4K`；`wan2.7-image-pro` 仅文生图支持 4K，编辑与组图最高 2K |
+| `image_urls` | 万相图像编辑 | 参考图列表，支持公网 URL、`file://` 本地路径、Base64 data URL |
+| `watermark` | 图像 / 视频 | 是否添加水印 |
+| `resolution` | 视频 | `480P` / `720P` / `1080P`（部分模型仅 720P/1080P） |
+| `ratio` | 视频 | 宽高比，如 `16:9`；图生视频、编辑、延长建议 `adaptive` 自动匹配输入 |
+| `duration` | 视频 | 整数秒；编辑场景建议 `-1` 保持原视频时长 |
+| `media[].type` | 视频 | `first_frame` / `last_frame` / `first_clip` / `reference_image` / `reference_video` / `reference_audio` / `file` / `link` / `video`（2.7 编辑） |
+| `reference_task_type` | HappyWan | `auto` / `reference` / `edit` / `extend` |
+| `texture_quality` | Tripo 3D | 贴图质量，如 `standard` |
 
 ## 使用方式
 
-### 1. 前置准备
+1. **开通模型**：万相系列与 Happy 系列（happywan、happyhorse、happyoyster）需单独开通，未开通时 API 与体验中心均不可调用；开通按地域逐个进行。规则见 [万相和 Happy 系列模型开通与退订说明](../../raw/model-user-guide/model-experience/image-and-video-generation/model-activation-usage-and-refund.md)。
+2. **配置凭证与地域**：获取所选地域 API Key，配置为环境变量 `DASHSCOPE_API_KEY`，并将代码中的 `{WorkspaceId}` 替换为真实业务空间 ID。**模型、Endpoint URL、API Key、业务空间必须同地域**，跨地域调用会失败。北京地域 Endpoint 形如 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1`。
+3. **安装 SDK**：DashScope 提供 Python 与 Java SDK。
+4. **调用**：
+   - 图像（万相）：`client.images.generate(...)` 为一步式同步调用，直接返回结果；千问图像编辑走 `client.multimodal.chat.create(...)`，从 `message.content_parts` 中读取 `{"image": URL}`。
+   - 视频：`VideoSynthesis.call(model=..., prompt=..., media=[...], resolution=..., duration=..., watermark=...)`，成功后读取 `rsp.output.video_url`。
+   - 3D：HTTP 异步两步式——带 `X-DashScope-Async: enable` 提交任务拿 `task_id`，再 `GET /api/v1/tasks/{task_id}` 轮询；状态流转 `PENDING → RUNNING → SUCCEEDED/FAILED`，建议 15 秒轮询一次，也可配置异步回调。
 
-1. **开通模型**：Wan 系列与 Happy 系列（happyhorse / happywan / happyoyster）**不会随百炼服务默认开通**，需在模型广场详情页或「模型开通管理」页单独开通；未开通时 API 与体验中心均不可调用。规则见 [万相和 Happy 系列模型开通与退订说明](../../raw/model-user-guide/model-experience/image-and-video-generation/model-activation-usage-and-refund.md)。
-2. **获取 API Key** 并配置到环境变量 `DASHSCOPE_API_KEY`。
-3. **地域一致性**：模型、Endpoint URL、API Key 必须属于同一地域，跨地域调用会失败。Endpoint 形如 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1`，`{WorkspaceId}` 替换为真实业务空间 ID。
-4. **安装/升级 DashScope SDK**（Python / Java）。
-
-### 2. 图像编辑（万相，一步式同步调用）
+最小示例（万相图像编辑，多图融合）：
 
 ```python
-import os, dashscope
-
-client = dashscope.Client(
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    workspace="{WorkspaceId}",
-    region="cn-beijing",
-)
-
 job = client.images.generate(
     model="wan2.7-image-pro",
     prompt="把图2的涂鸦喷绘在图1的汽车上",
-    image_urls=[image_1, image_2],   # 公网URL / file:///本地路径 / base64
+    image_urls=[image_1, image_2],   # 公网 URL / file:// / Base64 三选一
     watermark=False,
     n=1,
-    size="2K",                      # 编辑场景最高2K
+    size="2K",
 )
-for url in job.image_urls:          # URL 有效期 24 小时，及时下载
-    ...
 ```
 
-### 3. 视频生成（VideoSynthesis）
-
-```python
-from dashscope import VideoSynthesis
-import dashscope, os
-
-dashscope.base_http_api_url = 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1'
-
-rsp = VideoSynthesis.call(
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    model='wan3.0-video',
-    prompt='第1个镜头 …第2个镜头 …',   # 多镜头叙事直接写在提示词中
-    resolution="720P",
-    ratio="16:9",
-    duration=15,
-    watermark=True,
-)
-print(rsp.output.video_url)
-```
-
-图生视频 / 参考生视频 / 视频编辑在此基础上追加 `media=[{"type": ..., "url": ...}]`。
-
-### 4. 3D 生成（HTTP 异步）
-
-```bash
-curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/video-generation/3d-generation' \
-  -H 'X-DashScope-Async: enable' \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{"model":"Tripo/Tripo-P1.0","input":{"prompt":"一只可爱的猫"},"parameters":{"texture_quality":"standard"}}'
-```
-
-### 5. 无代码体验
-
-控制台体验中心（北京 / 新加坡 / 弗吉尼亚，各地域可用模型不同）可选择模型、设置分辨率、开启智能改写后直接生成；通义万相独立站与 HappyOyster 官网也提供网页体验。体验中心同样受模型开通状态约束。
+> **注意**：SDK 版本要求在不同文档中不一致——万相图像编辑要求 Python SDK ≥ `2.1.0`、Java SDK ≥ `2.22.13`，而视频类文档要求 Python SDK ≥ `1.25.16`、Java SDK ≥ `2.22.14`。两条链路的调用写法也不同（2.x 的 `dashscope.Client` + `images.generate` / `multimodal.chat.create` 与 1.x 的 `VideoSynthesis.call`）。请按目标模型对应文档安装版本，版本过低常见报错为 `url error, please check url!`。
 
 ## 限制与注意事项
 
-- **SDK 版本门槛**：万相图像编辑要求 Python SDK ≥ `2.1.0`、Java SDK ≥ `2.22.13`；视频类接口要求 Python SDK ≥ `1.25.16`、Java SDK ≥ `2.22.14`。版本过低会报 `url error, please check url!`。
+**参考素材配额（视频）**
 
-> **注意**：不同文档给出的 SDK 最低版本分属不同代际（图像 2.x、视频 1.25.x），并非笔误。集成多类能力时按各自文档要求取**较高版本**，并留意 2.0 SDK 的客户端与响应结构变化（如 `content_parts`）。
+| 项 | HappyWan | wan3.0-video |
+| --- | --- | --- |
+| 参考图片 | 最多 50 张，单张 ≤ 30 MB | 最多 10 张，单张 ≤ 20 MB |
+| 参考视频 | 最多 10 段，总时长 ≤ 45 秒，单文件 ≤ 200 MB | 最多 5 段，总时长 ≤ 15 秒，单文件 ≤ 100 MB |
+| 参考音频 | 最多 10 段，总时长 ≤ 45 秒，单文件 ≤ 15 MB | 最多 5 段，总时长 ≤ 15 秒，单文件 ≤ 15 MB |
+| 合计 | 图/视/音合计最多 70 份 | 多模态素材合计最多 20 个（含文档/网页） |
 
-- **结果 URL 时效**：图像/视频结果 URL 有效期 24 小时，Tripo 3D 产物 URL 有效期 2 小时，`task_id` 查询有效期 24 小时；务必及时下载转存。
-- **地域限制**：`wanx2.1-imageedit`（Legacy）与 Tripo 3D 仅支持北京地域；`happywan-prime-us` 部署于美国（弗吉尼亚）。各地域资源相互独立，可用模型以控制台模型广场为准。
-- **素材约束**：wan3.0 单次最多 20 个多模态参考素材，且图片/视频/音频各有数量、时长与体积上限；文档与网页链接仅支持无需登录的公开内容。
-- **计费与余额**：调用前保证账号余额充足；开通 Wan / Happy 系列期间系统会预留部分余额作为运行保障，该部分在开通期间不可提现。关闭服务会导致**该账号下所有已开通地域的同系列模型同时停服**（API 与体验中心均不可用），需提现时先关闭全部地域再前往费用中心操作。
-- **长视频构建**：单片段时长有上限（如 happyhorse 1.1 为 3–15 秒），需要更长内容时用首尾帧串联（上一片段末帧作为下一片段首帧）或使用视频延长能力。
-- **提示词优化**：wan3.0 提供提示词优化 Skill（`/wan3-pe` + 提示词）；图像侧可依赖 `prompt_extend` 智能改写，但精确文字/版面控制场景建议自行撰写结构化长提示词。
+**其他约束**
+
+- 首帧、尾帧、首尾帧模式**不可**与 `reference_image` / `reference_video` / `reference_audio` 混用；首帧、尾帧各最多 1 张。不同任务类型的 `type` 不可跨类混用。
+- 视频编辑与延长建议 `ratio=adaptive`、`duration=-1`，以保持原视频宽高比与时长。
+- 结果链接有效期：图像结果 URL 24 小时；Tripo 的 `pbr_model_url`、`rendered_image_url` 仅 2 小时，`task_id` 查询有效期 24 小时。生成后请立即下载转存。
+- 地域限制：`wanx2.1-imageedit`（Legacy）与 Tripo 3D 仅支持北京地域；`happywan-prime-us` 部署于美国（弗吉尼亚）。各地域资源相互独立，可用模型以控制台模型广场为准。
+- 计费与余额：调用需保证账户余额充足；开通万相/Happy 系列期间系统会预留部分余额，该部分在开通期间不可提现。关闭服务会导致**该账号下所有已开通地域的同系列模型同时停止服务**，需先关闭全部地域才能提现预留金额。
+- `z-image-turbo` 不支持图像编辑；`wan2.5-t2i-preview`、`wan2.2-t2i-*`、`wan2.1-t2i-*` 同样仅支持文生图。
+
+> **注意**：[文本生成图像](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model/text-to-image.md) 中“北京”“新加坡”两个在线体验链接指向同一 URL，实际使用时请在控制台切换到目标地域，并使用该地域的 API Key 与业务空间。
 
 ## 来源文档
 
 - [视觉](../../raw/model-user-guide/model-experience/image-and-video-generation.md) · [官网](https://help.aliyun.com/zh/model-studio/image-and-video-generation)
 - [图片生成与编辑](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model.md) · [官网](https://help.aliyun.com/zh/model-studio/image-model)
 - [文本生成图像](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model/text-to-image.md) · [官网](https://help.aliyun.com/zh/model-studio/text-to-image)
-- [图像编辑](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model/image-edit-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/image-edit-guide)
 - [千问-图像编辑Qwen-Image-Edit](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-image-edit-guide)
-- [视频生成与编辑](../../raw/model-user-guide/model-experience/image-and-video-generation/video-generate-edit-model.md) · [官网](https://help.aliyun.com/zh/model-studio/video-generate-edit-model)
+- [图像编辑](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model/image-edit-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/image-edit-guide)
 - [图像编辑-万相2.5至2.7](../../raw/model-user-guide/model-experience/image-and-video-generation/image-model/image-edit-guide/wan-image-edit.md) · [官网](https://help.aliyun.com/zh/model-studio/wan-image-edit)
+- [视频生成与编辑](../../raw/model-user-guide/model-experience/image-and-video-generation/video-generate-edit-model.md) · [官网](https://help.aliyun.com/zh/model-studio/video-generate-edit-model)
 - [视频编辑](../../raw/model-user-guide/model-experience/image-and-video-generation/video-generate-edit-model/wan-video-editing.md) · [官网](https://help.aliyun.com/zh/model-studio/wan-video-editing)
-- [万相3.0-视频生成](../../raw/_short/wan3-video-generation-guide-0e56f533d7040652.md) · [官网](https://help.aliyun.com/zh/model-studio/wan3-video-generation-guide)
+- [HappyWan-视频生成](../../raw/model-user-guide/model-experience/image-and-video-generation/video-generate-edit-model/happywan-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/happywan-guide)
 - [万相2.7-视频生成](../../raw/model-user-guide/model-experience/image-and-video-generation/video-generate-edit-model/wan-2-7-video-generation.md) · [官网](https://help.aliyun.com/zh/model-studio/wan-2-7-video-generation)
-- [万相2.7-文生视频](../../raw/_short/text-to-video-guide-99fbc872809463c8.md) · [官网](https://help.aliyun.com/zh/model-studio/text-to-video-guide)
+- [万相3.0-视频生成](../../raw/_short/wan3-video-generation-guide-0e56f533d7040652.md) · [官网](https://help.aliyun.com/zh/model-studio/wan3-video-generation-guide)
 - [万相2.7-图生视频](../../raw/_short/wan-image-to-video-guide-5ad4d6cc1d9411ab.md) · [官网](https://help.aliyun.com/zh/model-studio/wan-image-to-video-guide)
+- [万相2.7-文生视频](../../raw/_short/text-to-video-guide-99fbc872809463c8.md) · [官网](https://help.aliyun.com/zh/model-studio/text-to-video-guide)
 - [万相2.7-参考生视频](../../raw/_short/video-to-video-guide-f63917cdae4414ac.md) · [官网](https://help.aliyun.com/zh/model-studio/video-to-video-guide)
-- [万相2.7-视频编辑](../../raw/_short/wan-video-editing-guide-a198b97e13602829.md) · [官网](https://help.aliyun.com/zh/model-studio/wan-video-editing-guide)
-- [3D](../../raw/model-user-guide/model-experience/image-and-video-generation/3d-model.md) · [官网](https://help.aliyun.com/zh/model-studio/3d-model)
 - [Tripo 3D模型生成](../../raw/model-user-guide/model-experience/image-and-video-generation/3d-model/tripo-3d-generation-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-3d-generation-guide)
-- [世界](../../raw/model-user-guide/model-experience/image-and-video-generation/world-model.md) · [官网](https://help.aliyun.com/zh/model-studio/world-model)
+- [3D](../../raw/model-user-guide/model-experience/image-and-video-generation/3d-model.md) · [官网](https://help.aliyun.com/zh/model-studio/3d-model)
+- [万相2.7-视频编辑](../../raw/_short/wan-video-editing-guide-a198b97e13602829.md) · [官网](https://help.aliyun.com/zh/model-studio/wan-video-editing-guide)
 - [HappyOyster使用指南](../../raw/model-user-guide/model-experience/image-and-video-generation/world-model/happyoyster-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-guide)
 - [万相和 Happy 系列模型开通与退订说明](../../raw/model-user-guide/model-experience/image-and-video-generation/model-activation-usage-and-refund.md) · [官网](https://help.aliyun.com/zh/model-studio/model-activation-usage-and-refund)
+- [世界](../../raw/model-user-guide/model-experience/image-and-video-generation/world-model.md) · [官网](https://help.aliyun.com/zh/model-studio/world-model)
 
 

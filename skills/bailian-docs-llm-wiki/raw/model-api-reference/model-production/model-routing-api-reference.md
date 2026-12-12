@@ -86,7 +86,7 @@ curl "https://dashscope.aliyuncs.com/api/v1/deployments/model-routing/versions?p
 
 点击此处查看
 
-命令执行完成后，获得以下结果（版本与候选模型仅为格式示例，实际以查询结果为准）：
+命令执行完成后，获得以下结果（以实际查询结果为准）：
 
 <a id="code-block-3"></a>
 
@@ -94,15 +94,21 @@ curl "https://dashscope.aliyuncs.com/api/v1/deployments/model-routing/versions?p
 {
     "request_id": "<request-id>",
     "output": {
-        "total": 1,
+        "total": 2,
         "page_no": 1,
         "page_size": 50,
         "total_page": 1,
         "route_model_versions": [
             {
+                "route_model_version": "model-router-20261210",
+                "supported_strategies": ["EFFECT_FIRST", "COST_FIRST"],
+                "supported_candidate_model_ids": ["qwen4-max", "qwen3.8-flash", "deepseek-v4-pro-0813", "deepseek-v4.1-flash-1017", "glm-5.3", "kimi-k3.1-pro"],
+                "offline_model_ids": []
+            },
+            {
                 "route_model_version": "model-router-20260908",
                 "supported_strategies": ["EFFECT_FIRST", "COST_FIRST"],
-                "supported_candidate_model_ids": ["qwen3.8-flash", "qwen3.7-plus"],
+                "supported_candidate_model_ids": ["qwen3.8-max", "qwen3.8-flash", "qwen3.7-plus", "qwen3.7-flash", "qwen3.7-max", "deepseek-v4-pro-0813", "deepseek-v4-flash-0731", "kimi-k3", "glm-5.2"],
                 "offline_model_ids": []
             }
         ]
@@ -118,7 +124,7 @@ curl "https://dashscope.aliyuncs.com/api/v1/deployments/model-routing/versions?p
 | page\_size | Number | 当前页大小。 |
 | route\_model\_versions | Array | 当前页的路由版本列表。 |
 | route\_model\_versions\[\].route\_model\_version | String | 路由版本标识，创建或编辑部署时提交。 |
-| route\_model\_versions\[\].supported\_strategies | Array | 该版本支持的策略：`EFFECT_FIRST`（效果优先）、`COST_FIRST`（成本优先）。 |
+| route\_model\_versions\[\].supported\_strategies | Array | 该版本支持的策略：`EFFECT_FIRST`（效果优先）、`COST_FIRST`（成本优先）；不同版本支持的策略可能不同，创建或编辑时提交的 `strategy` 须属于所选路由模型版本的支持范围。 |
 | route\_model\_versions\[\].supported\_candidate\_model\_ids | Array | 该版本支持且未下线的备选模型 ID 集合。 |
 | route\_model\_versions\[\].offline\_model\_ids | Array | 该版本已下线的模型 ID 集合，无下线模型时为空数组。 |
 
@@ -156,9 +162,9 @@ curl "https://dashscope.aliyuncs.com/api/v1/deployments" \
     "plan": "mr",
     "charge_type": "post_paid",
     "routing_config": {
-        "route_model_version": "model-router-20260908",
+        "route_model_version": "model-router-20261210",
         "strategy": "EFFECT_FIRST",
-        "candidate_model_ids": ["qwen3.8-flash", "qwen3.7-plus"]
+        "candidate_model_ids": ["qwen4-max", "qwen3.8-flash"]
     }
 }'
 ```
@@ -176,8 +182,8 @@ curl "https://dashscope.aliyuncs.com/api/v1/deployments" \
 | charge\_type | String | body | 否 | 付费方式，智能路由仅支持 `post_paid`（后付费，默认）。 |
 | routing\_config | Object | body | 是 | 智能路由配置，包含以下字段。 |
 | routing\_config.route\_model\_version | String | body | 是 | 路由模型版本，通过[获取模型路由版本列表](#h2-mr-versions)接口查询。 |
-| routing\_config.strategy | String | body | 是 | 路由策略：`EFFECT_FIRST`（效果优先）、`COST_FIRST`（成本优先）。 |
-| routing\_config.candidate\_model\_ids | Array | body | 是 | 备选模型 ID 列表，至少 1 个，须属于所选路由模型版本的支持范围；重复值合并，顺序无路由含义。 |
+| routing\_config.strategy | String | body | 是 | 路由策略：`EFFECT_FIRST`（效果优先）、`COST_FIRST`（成本优先），须属于所选路由模型版本的支持范围。 |
+| routing\_config.candidate\_model\_ids | Array | body | 是 | 备选模型 ID 列表，至少 2 个，须属于所选路由模型版本的支持范围；重复值合并（数量按去重后计），顺序无路由含义。 |
 
 > **说明**
 >
@@ -209,9 +215,9 @@ curl "https://dashscope.aliyuncs.com/api/v1/deployments" \
         "gmt_modified": "2026-01-15T10:00:00",
         "plan": "mr",
         "routing_config": {
-            "route_model_version": "model-router-20260908",
+            "route_model_version": "model-router-20261210",
             "strategy": "EFFECT_FIRST",
-            "candidate_model_ids": ["qwen3.8-flash", "qwen3.7-plus"]
+            "candidate_model_ids": ["qwen4-max", "qwen3.8-flash"]
         }
     }
 }
@@ -304,9 +310,9 @@ curl "https://dashscope.aliyuncs.com/api/v1/deployments?page_no=1&page_size=10&p
                 "gmt_modified": "2026-01-15T10:30:00",
                 "plan": "mr",
                 "routing_config": {
-                    "route_model_version": "model-router-20260908",
+                    "route_model_version": "model-router-20261210",
                     "strategy": "EFFECT_FIRST",
-                    "candidate_model_ids": ["qwen3.8-flash", "qwen3.7-plus"]
+                    "candidate_model_ids": ["qwen4-max", "qwen3.8-flash"]
                 }
             }
         ]
@@ -376,9 +382,9 @@ curl "https://dashscope.aliyuncs.com/api/v1/deployments/auto-model-Ab12Cd34" \
         "gmt_modified": "2026-01-15T10:30:00",
         "plan": "mr",
         "routing_config": {
-            "route_model_version": "model-router-20260908",
+            "route_model_version": "model-router-20261210",
             "strategy": "EFFECT_FIRST",
-            "candidate_model_ids": ["qwen3.8-flash", "qwen3.7-plus"],
+            "candidate_model_ids": ["qwen4-max", "qwen3.8-flash"],
             "offline_model_ids": []
         }
     }
@@ -415,9 +421,9 @@ curl -X PUT "https://dashscope.aliyuncs.com/api/v1/deployments/auto-model-Ab12Cd
     --header 'Content-Type: application/json' \
     --data '{
     "routing_config": {
-        "route_model_version": "model-router-20260908",
+        "route_model_version": "model-router-20261210",
         "strategy": "COST_FIRST",
-        "candidate_model_ids": ["qwen3.8-flash", "qwen3.7-plus"]
+        "candidate_model_ids": ["qwen4-max", "qwen3.8-flash"]
     }
 }'
 ```
@@ -525,7 +531,7 @@ curl -X DELETE "https://dashscope.aliyuncs.com/api/v1/deployments/auto-model-Ab1
 
 | 错误码 | 场景 |
 | --- | --- |
-| InvalidParameter | 参数错误，如缺少必填字段、候选模型为空或不属于所选版本、服务名称非法。 |
+| InvalidParameter | 参数错误，如缺少必填字段、候选模型为空或不属于所选版本、策略不属于所选路由模型版本的支持范围、服务名称非法。 |
 | AccessDenied | 无权限或缺少有效用户身份。 |
 | NotFound | 指定的部署不存在。 |
 | Conflict | 服务名称重复或并发冲突。 |

@@ -1,57 +1,53 @@
 # get started with models model list audio understanding
 
-百炼平台的音频理解模型目录当前收录 `qwen-audio-3.1-understanding` 一个模型，它将语音识别、分角色转写与通用音频理解整合在同一模型中。输入支持文本与音频，输出为文本，可用于多人会议录音转写、环境声与音乐内容描述等场景。本文汇总该模型的能力边界、上下文限制与调用入口，便于快速接入。
+百炼平台的音频理解类模型用于将音频转换为文本理解结果，涵盖语音识别、分角色转写和通用音频（环境声、音乐）理解。当前该分类下收录的模型为 `qwen-audio-3.1-understanding`，输入支持文本与音频，输出为文本。本文汇总其能力边界、上下文限制与调用入口，便于快速接入选型。
 
 ## 支持的模型与能力
 
-根据 [音频理解](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-audio-understanding.md) 模型列表，音频理解分类下目前仅包含：
+音频理解模型列表见 [音频理解](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-audio-understanding.md)，目前仅包含一个模型：
 
-| 模型名称 | 说明 | 推理服务供应商 |
-| --- | --- | --- |
-| `qwen-audio-3.1-understanding` | 语音识别、分角色转写、通用音频理解（语音 / 环境声 / 音乐） | 阿里云百炼 |
+| 模型名称 | 推理服务供应商 | 输入模态 | 输出模态 |
+| --- | --- | --- | --- |
+| `qwen-audio-3.1-understanding` | 阿里云百炼 | 文本、音频 | 文本 |
 
-模态支持（见 [qwen-audio-3.1-understanding](../../raw/_short/qwen-audio-3-1-understanding-a340b7fb519b8431.md)）：
+核心能力（详见 [qwen-audio-3.1-understanding](../../raw/_short/qwen-audio-3-1-understanding-a340b7fb519b8431.md)）：
 
-| 能力项 | 支持情况 |
-| --- | --- |
-| 输入模态 | 文本、音频 |
-| 输出模态 | 文本 |
+- **语音识别**：将语音内容转写为文本。
+- **分角色转写**：支持多人录音场景下按说话人区分转写结果。
+- **通用音频理解**：不限于语音，可理解环境声与音乐内容。
 
-典型用法：
-- **语音识别**：将音频中的语音转为文本。
-- **分角色转写**：对多人录音按说话人区分输出转写结果。
-- **通用音频理解**：对语音内容、环境声、音乐进行问答式理解与描述。
+由于输出模态仅为文本，该模型不适用于语音合成或音频生成类需求。
 
-## 关键参数：上下文限制
+## 关键参数
 
-两个地域的上下文规格一致：
+上下文限制按地域分别给出，两个地域的取值一致：
 
 | 地域 | 最大输入长度 | 最大输出长度 | 上下文长度 |
 | --- | --- | --- | --- |
-| 华北2（北京） | 64K | 64K | 64K |
+| 华北 2（北京） | 64K | 64K | 64K |
 | 新加坡 | 64K | 64K | 64K |
 
-> **注意**：上表中的 64K 为 Token 口径的上下文规格，原始文档未给出音频时长、文件大小、采样率与支持的音频格式等约束。实际接入前请以 HTTP API 参考中的音频输入参数说明为准，不要按上下文长度反推可用音频时长。
+选型提示：
+
+- 上下文长度为输入与输出共享的总预算，长音频转写时需为输出预留足够空间。
+- 跨地域调用时，模型名称一致，但需使用对应地域的服务接入地址与 API Key。
 
 ## 使用方式
 
-1. 在百炼控制台开通服务并获取 API Key，确认所调用地域（华北2（北京）或新加坡）与模型可用区一致。
-2. 按 HTTP API 参考构造请求：在消息中同时传入音频输入与文本指令（例如“转写这段录音并区分说话人”）。
-3. 解析返回的文本结果；分角色转写场景需在文本指令中明确要求区分说话人。
+1. 在百炼控制台开通服务并获取 API Key。
+2. 选择模型 `qwen-audio-3.1-understanding`，按音频理解 HTTP API 规范构造请求，传入音频与文本指令。
+3. 接口字段、音频传入形式与返回结构参见原文中给出的 HTTP API 参考入口：[qwen-audio-3.1-understanding](../../raw/_short/qwen-audio-3-1-understanding-a340b7fb519b8431.md) 的「调用方式」章节。
 
-调用接口文档入口见 [qwen-audio-3.1-understanding](../../raw/_short/qwen-audio-3-1-understanding-a340b7fb519b8431.md) 中的「调用方式」章节，指向 *Qwen Audio Understanding HTTP API 参考*（`model-api-reference/audio-api-directory/qwen-audio-understanding-http-api.md`）。
-
-> **注意**：原始文档仅列出 HTTP API 一种调用入口，未声明 DashScope SDK（Python / Java）对该模型的支持情况。若需使用 SDK，请先在 API 参考中确认兼容性。
+> **注意**：原始文档仅给出 HTTP API 参考链接，未列出 SDK 调用示例、支持的音频格式、采样率与单文件时长/体积上限。这些约束需以 HTTP API 参考文档为准，不要按其他 Qwen 多模态模型的默认值假设。
 
 ## 限制与注意事项
 
-- **模型选择**：音频理解目录当前只有 `qwen-audio-3.1-understanding`，不存在多版本可切换；请勿在代码中硬编码其他 `qwen-audio-*` 名称，参见 [音频理解](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-audio-understanding.md)。
-- **输出模态**：仅输出文本，不生成音频；语音合成类需求需选用其他模型。
-- **计费**：价格以「模型调用计费」页面的 `qwen-audio-understanding-pricing` 锚点为准，原始文档未内联具体单价。
-- **限流**：QPS / 并发配额以「限流」页面的 `qwen-audio-understanding-rate-limit` 锚点为准；批量转写任务需自行做限速与重试。
-- **长音频处理**：受 64K 上下文约束，长录音建议分段送入并在业务侧合并转写结果，同时保留说话人标签的一致性。
+- **限流**：该模型的 QPS/并发配额独立配置，参见原文「限流」章节指向的限流文档（`qwen-audio-understanding-rate-limit` 锚点）。批量转写任务建议做客户端排队与重试退避。
+- **计费**：按音频理解模型独立的计费项结算，参见原文「模型价格」章节指向的模型调用计费文档（`qwen-audio-understanding-pricing` 锚点）。
+- **地域可用性**：文档仅列出华北 2（北京）与新加坡两个地域的上下文规格，其他地域是否可用未在原文中说明。
+- **模型列表时效性**：[音频理解](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-audio-understanding.md) 当前只收录 `qwen-audio-3.1-understanding` 一个条目。
 
-> **注意**：计费与限流数值会随地域和版本调整，且原始文档以相对链接引用（`../../../test-1/model-pricing.md`、`../../rate-limit.md`），路径可能随文档结构调整而变化。上线前请核对最新的计费与限流页面，避免使用缓存的旧配额。
+> **注意**：原文中的价格与限流链接为文档站内的相对路径，迁移到本 Wiki 后可能失效；查询实际配额与单价时请以百炼控制台的模型详情页和计费页面为准。
 
 ## 来源文档
 

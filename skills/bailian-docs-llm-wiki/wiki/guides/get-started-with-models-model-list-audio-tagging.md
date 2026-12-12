@@ -1,35 +1,41 @@
 # get started with models model list audio tagging
 
-音频打标（Audio Tagging）是百炼模型广场中的一个模型分类，用于对音频进行全要素转写与结构化标注。当前该分类下收录 `qwen-audio-3.1-captioner` 一个模型，可在语音转写之外输出说话人、时间戳、环境音/音效/音乐等多维信息。本文汇总该分类的模型能力、计费与限流参数以及调用入口，便于开发者快速选型和接入。
+音频打标（Audio Tagging）是百炼模型列表中的一个音频模型分类，当前收录的模型为 `qwen-audio-3.1-captioner`。该模型在语音转写基础上扩展了说话人、时间戳、环境音/音效/音乐等全要素信息的感知与摘要能力，适用于复杂声学场景分析和大规模音频数据处理。本文汇总该分类下的模型清单、计费与限流参数以及调用入口。
 
-## 支持的模型与能力
+## 支持的模型
 
-根据 [音频打标](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-audio-tagging.md)，该分类目前仅包含：
+根据 [音频打标](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-audio-tagging.md) 分类页，当前该类目下仅有一个模型：
 
-| 模型名称 | 定位 | 推理服务供应商 |
-| --- | --- | --- |
-| `qwen-audio-3.1-captioner` | 音频全要素转写与分离 | 阿里云百炼 |
+| 模型名称 | 分类 | 推理服务供应商 | 调用方式 |
+| --- | --- | --- | --- |
+| `qwen-audio-3.1-captioner` | 音频打标 / 音频全要素转写与分离 | 阿里云百炼 | HTTP API |
 
-`qwen-audio-3.1-captioner` 的核心能力（详见 [qwen-audio-3.1-captioner](../../raw/_short/qwen-audio-3-1-captioner-67feae642072134e.md)）：
+### 能力范围
 
-- **语音转写**：基础 ASR 能力。
-- **说话人信息**：识别并区分说话人。
-- **时间戳**：为转写内容提供时间定位。
-- **非语音音频感知**：环境音、音效、音乐的识别与摘要。
-- **音频分离**：说话人语音与背景音频分离。
+依据 [qwen-audio-3.1-captioner](../../raw/_short/qwen-audio-3-1-captioner-67feae642072134e.md) 的模型说明，其能力包括：
 
-适用场景为复杂声学场景分析与大规模音频数据处理。
+- **语音转写**：传统 ASR 能力的延续。
+- **说话人信息**：识别说话人维度信息，并支持说话人与背景音频分离。
+- **时间戳**：输出带时间信息的转写结果。
+- **非语音音频要素**：对环境音、音效、音乐等进行感知与摘要。
+- **面向大规模数据处理优化**：适用于批量音频数据的转写与打标流水线。
 
 ## 关键参数
 
-### 计费（华北2·北京，原价）
+### 上下文限制
+
+原文的上下文限制表格中，最大输入长度、最大输出长度、上下文长度均未填写具体数值。
+
+> **注意**：[qwen-audio-3.1-captioner](../../raw/_short/qwen-audio-3-1-captioner-67feae642072134e.md) 的「上下文限制」章节为空表，无法据此确定 Token 上限。集成前请以百炼控制台模型详情页或 HTTP API 参考文档中的实际约束为准，不要按经验值假设输入/输出长度。
+
+### 计费（华北2·北京）
 
 | 计费项 | 价格（元） | 单位 |
 | --- | --- | --- |
 | 输入 | 0.8 | 每百万 Token |
 | 输出 | 2.7 | 每百万 Token |
 
-上述为调用原价，不含限时优惠。实际活动价格请在[百炼控制台模型市场](https://bailian.console.aliyun.com/cn-beijing/model/market)确认。
+上述为模型调用原价，不含限时优惠等活动价格；活动优惠需在[百炼控制台模型市场](https://bailian.console.aliyun.com/cn-beijing/model/market)查看。
 
 ### 限流（华北2·北京）
 
@@ -37,33 +43,23 @@
 | --- | --- |
 | 每分钟调用次数（RPM） | 600 |
 
-> **注意**：原文仅给出 RPM，未提供 TPM（每分钟 Token 数）限制。批量处理长音频时建议自行做并发与重试控制，避免触发限流。
-
-### 上下文限制
-
-> **注意**：[qwen-audio-3.1-captioner](../../raw/_short/qwen-audio-3-1-captioner-67feae642072134e.md) 中「上下文限制」表格的最大输入长度、最大输出长度、上下文长度均为空值，属于文档信息缺失。请勿据此假设无长度上限，接入前应以控制台模型详情页或 HTTP API 参考文档中的实际约束为准。
+> **注意**：原文仅给出 RPM，未提供 TPM（每分钟 Token 数）限制，也未列出北京以外地域的价格与限流。批量任务的实际吞吐可能同时受未公开的 Token 维度限流影响，建议按 RPM 600 做客户端限速并预留退避重试。
 
 ## 使用方式
 
-调用入口为 HTTP API，参考文档路径：
+- 通过 **HTTP API** 调用，接口文档为 Qwen-Audio ASR / Captioner HTTP API（`model-api-reference/audio-api-directory/qwen-audio-asr-captioner-http-api`）。该接口文档由 ASR 与 Captioner 共用，请求体中的模型名需显式指定为 `qwen-audio-3.1-captioner`。
+- 推理服务由阿里云百炼提供，使用百炼的 API Key 与地域 Endpoint（当前公开定价与限流对应华北2·北京）。
+- 典型集成流程：准备音频输入 → 调用 HTTP API 获取转写与音频要素描述 → 按说话人/时间戳结构化落库，用于检索或下游标注。
 
-```
-model-api-reference/audio-api-directory/qwen-audio-asr-captioner-http-api.md
-```
-
-接入建议流程：
-
-1. 在百炼控制台开通模型服务并获取 API Key。
-2. 确认调用地域为**华北2（北京）**，并使用对应地域的 Endpoint。
-3. 按 Qwen-Audio ASR / Captioner HTTP API 文档构造请求，传入音频与打标指令。
-4. 解析返回的转写文本、说话人、时间戳及非语音音频标注字段。
+具体的请求参数、音频格式与鉴权细节请查阅上述 HTTP API 参考文档，[音频打标](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-audio-tagging.md) 分类页本身不包含调用示例。
 
 ## 限制与注意事项
 
-- **地域限制**：原文的价格与限流数据仅覆盖华北2（北京），其他地域是否可用及配额需另行确认。
-- **模型数量**：音频打标分类当前仅有一个模型，若需要通用音频对话或多轮音频问答能力，应查阅其他音频模型分类。
-- **计费按 Token**：音频输入会折算为 Token 计费，长音频批量处理的成本需按实际音频时长估算，而非按调用次数估算。
-- **文档时效性**：模型价格与 RPM 可能随版本调整，以控制台与官方文档最新值为准。
+1. **上下文长度未公开**：见上文注意事项，长音频需自行切分并验证单次请求的可行长度。
+2. **地域覆盖**：文档仅公布华北2（北京）的价格与限流，跨地域部署前需确认模型可用性。
+3. **音频输入约束未说明**：原文未给出支持的音频编码格式、采样率、单文件时长/大小上限，需以 HTTP API 文档为准。
+4. **计费按 Token 计**：音频输入折算为 Token 计费，长音频批量处理的成本应结合输入 0.8 元/百万 Token、输出 2.7 元/百万 Token 估算，输出（转写文本 + 要素摘要）通常占比不可忽略。
+5. **限流为账号级共享**：RPM 600 需在多个并发任务间统一调度，避免批量作业触发限流后大面积失败。
 
 ## 来源文档
 

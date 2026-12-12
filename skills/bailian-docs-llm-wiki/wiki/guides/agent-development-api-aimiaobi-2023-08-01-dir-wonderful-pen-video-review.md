@@ -1,15 +1,15 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful pen video review
 
-本页面汇总 AiMiaoBi（妙笔）2023-08-01 版本 API 中「视频审校」目录下的接口，用于对视频进行抽帧、分镜与内容风险审核。该能力采用异步任务模式：先调用 `SubmitVideoAudit` 提交任务获取 `TaskId`，再轮询 `QueryVideoAuditResult` 获取视频信息、分镜信息与逐帧审核结果。接口目录见 [妙笔-视频审校](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-video--9c6830cd5258dccb.md)。
+本页汇总 AiMiaoBi（妙笔）`2023-08-01` 版本下「视频审校」目录的 OpenAPI 接口，用于对视频进行抽帧、分镜与内容风险审核。整体为**异步两段式调用**：先调用 `SubmitVideoAudit` 提交任务拿到 `TaskId`，再轮询 `QueryVideoAuditResult` 获取视频元信息、抽帧图片列表与逐帧审核结果。接口清单见 [妙笔-视频审校](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-video--9c6830cd5258dccb.md)。
 
-## 接口清单与能力
+## 功能与接口清单
 
-| 接口 | 作用 | 请求路径（POST） | RAM Action |
+| 接口 | 作用 | HTTP 方法 | 路径 |
 | --- | --- | --- | --- |
-| SubmitVideoAudit | 提交视频审校任务，返回 TaskId | `/quanmiao/aimiaobi/pop/videoAudit/submitVideoAudit` | `aimiaobi:SubmitVideoAudit` |
-| QueryVideoAuditResult | 按 TaskId 查询审校结果 | `/quanmiao/aimiaobi/pop/videoAudit/queryVideoAuditResult` | `aimiaobi:QueryVideoAuditResult` |
+| SubmitVideoAudit | 提交视频审校任务 | POST | `/quanmiao/aimiaobi/pop/videoAudit/submitVideoAudit` |
+| QueryVideoAuditResult | 按 TaskId 查询审校结果（视频信息、分镜信息、审核结果） | POST | `/quanmiao/aimiaobi/pop/videoAudit/queryVideoAuditResult` |
 
-两个接口均不支持资源级授权（资源类型为「全部资源」`*`），无条件关键字与关联操作。产品侧还支持 iframe 嵌入方式对接（全妙公有云 iframe 定制方案），适用于需要在自有系统中直接展示审校界面的场景。
+产品名 AiMiaoBi，API 版本 `2023-08-01`。两个接口均可在 OpenAPI Explorer 中直接调试并生成 SDK 示例代码，无需手工计算签名。
 
 ## 关键参数
 
@@ -18,61 +18,91 @@
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | WorkspaceId | string | 是 | 业务空间 ID，如 `llm-xxxxx` |
-| FileKey | string | 否 | 妙笔系统内部文件唯一标识，与 `Url` 二选一 |
-| Url | string | 否 | 视频 URL，与 `FileKey` 二选一 |
+| FileKey | string | 否 | 妙笔系统内部文件唯一标识，如 `oss://default/xxx/video/test.mp4`；与 `Url` 二选一 |
+| Url | string | 否 | 视频 URL；与 `FileKey` 二选一 |
 | SnapshotInterval | number | 否 | 抽帧间隔，示例 `1.0` |
-| Ext | string | 否 | 扩展参数（JSON 字符串），示例 `{}` |
+| Ext | string | 否 | 扩展参数，JSON 字符串，如 `{}` |
 
-返回体核心字段为 `Data.TaskId`，外层为通用响应字段 `RequestId`、`HttpStatusCode`、`Code`、`Message`、`Success`。详见 [SubmitVideoAudit](../../raw/_short/api-aimiaobi-2023-08-01-submitvideoaudit-b7445c8adb8a8d2a.md)。
+返回体核心字段为 `Data.TaskId`，外层为通用响应结构 `RequestId` / `HttpStatusCode` / `Code` / `Message` / `Success`。完整定义见 [SubmitVideoAudit](../../raw/_short/api-aimiaobi-2023-08-01-submitvideoaudit-b7445c8adb8a8d2a.md)。
+
+> **注意**：`FileKey` 与 `Url` 在文档中均标注为「否」，但描述明确要求二选一，实际调用必须至少提供其中一个，否则无法定位待审视频。
 
 ### QueryVideoAuditResult 请求参数
 
-仅需 `WorkspaceId`（必填）与 `TaskId`（必填）。
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| WorkspaceId | string | 是 | 业务空间 ID |
+| TaskId | string | 是 | 提交接口返回的任务 ID |
 
-### 查询返回结构（Data）
+### 结果数据结构（Data）
 
-- **任务状态**：`Status`、`ErrorMessage`、`Text`（审校文本）。
-- **视频元信息**：`VideoUrl`、`VideoFileKey`、`Duration`（时长）、`Width`/`Height`、`Fps`、`TotalFrames`（总帧数）、`TotalShots`（总分镜数）。
-- **审核进度**：`TotalFrameAudit`（待审核帧数）、`FrameAudited`（已审帧数）。
-- **抽帧图片列表** `ImageUrls[]`：`Url`、`Id`、`Timestamp`（毫秒级时间戳）。
-- **审核结果列表** `Results[]`：`ReqId`、`DataId`、`RiskLevel`，以及 `Result[]` 中的 `Label`（风险标签，如 `nonLabel`）、`Confidence`（0–100，保留 2 位小数，部分标签无置信分）、`Description`。
+**任务与视频元信息**
 
-`RiskLevel` 取值：`high`（高风险）、`medium`（中风险）、`low`（低风险）、`none`（无风险）。
+- `Status`：`PENDING`（排队中）、`RUNNING`（执行中）、`SUCCESSED`（执行成功）、`FAILED`（执行失败）、`CANCELED`（已取消）
+- `ErrorMessage`：失败时的错误信息；`Text`：审校文本
+- `VideoUrl` / `VideoFileKey`：视频地址与内部文件标识
+- `Duration`（时长）、`Width` / `Height`（分辨率）、`Fps`（帧率）、`TotalFrames`（总帧数）、`TotalShots`（总分镜数）
+- `TotalFrameAudit`（待审核帧数）、`FrameAudited`（已审帧数）——可用于计算进度
 
-**关联方式**：`Results[].DataId` 与 `ImageUrls[].Id` 对应，用于把风险结论定位到具体抽帧图片及其时间点。完整字段与示例见 [QueryVideoAuditResult](../../raw/_short/api-aimiaobi-2023-08-01-queryvideoauditresult-3b8b4811530192fa.md)。
+**抽帧图片列表 `ImageUrls[]`**
+
+- `Url`：图片 URL
+- `Id`：图片 ID，与 `Results[].DataId` 关联
+- `Timestamp`：毫秒级时间戳，用于定位视频中的位置
+
+**审核结果 `Results[]`**
+
+- `ReqId`：审核请求 ID
+- `DataId`：图片 ID，与 `ImageUrls[].Id` 关联
+- `RiskLevel`：`high` / `medium` / `low` / `none`
+- `Result[]`：`Label`（风险标签，`nonLabel` 表示未检出风险）、`Confidence`（0–100，保留 2 位小数，部分标签无置信分）、`Description`（标签释义）
+
+字段全表与返回示例见 [QueryVideoAuditResult](../../raw/_short/api-aimiaobi-2023-08-01-queryvideoauditresult-3b8b4811530192fa.md)。
 
 ## 使用方式
 
-1. **准备视频源**：上传到妙笔获取 `FileKey`，或提供可访问的视频 `Url`（二者只传其一）。
-2. **提交任务**：POST `submitVideoAudit`，携带 `WorkspaceId` 与视频源，按需设置 `SnapshotInterval` 控制抽帧密度；记录返回的 `Data.TaskId`。
-3. **轮询结果**：POST `queryVideoAuditResult`，传入同一 `WorkspaceId` 与 `TaskId`，直到 `Status` 进入终态。
-4. **消费结果**：以 `DataId ↔ Id` 关联 `Results` 与 `ImageUrls`，按 `RiskLevel`/`Label` 做拦截或人工复核，用 `Timestamp` 定位视频时间点。
+1. **提交任务**：POST `submitVideoAudit`，传入 `WorkspaceId` + `FileKey` 或 `Url`，按需设置 `SnapshotInterval` 控制抽帧密度。记录返回的 `Data.TaskId`。
+2. **轮询结果**：POST `queryVideoAuditResult`，传入 `WorkspaceId` + `TaskId`，直到 `Data.Status` 进入终态（`SUCCESSED` / `FAILED` / `CANCELED`）。轮询期间可用 `FrameAudited / TotalFrameAudit` 展示进度。
+3. **关联解析**：以 `Results[].DataId == ImageUrls[].Id` 做 join，把风险标签映射回具体帧及其 `Timestamp`，再结合 `TotalShots` 定位分镜。
+4. **风险判定**：优先看 `RiskLevel`，再用 `Result[].Label` 与 `Confidence` 做细分策略（例如 high 直接拦截、medium 转人工）。
 
-任务状态机：`PENDING`（排队中）→ `RUNNING`（执行中）→ `SUCCESSED`（成功）/ `FAILED`（失败）/ `CANCELED`（已取消）。
+提交成功返回示例：
 
-调试建议：在 OpenAPI Explorer 中直接运行接口，可免去签名计算并自动生成 SDK 示例代码。
+```json
+{
+  "RequestId": "1813ceee-7fe5-41b4-87e5-982a4d18cca5",
+  "HttpStatusCode": 200,
+  "Code": "success",
+  "Message": "任务提交成功",
+  "Success": true,
+  "Data": { "TaskId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+}
+```
 
-## 限制和注意事项
+### RAM 授权
 
-- **异步接口**：提交接口只返回 `TaskId`，不返回审核结论；必须轮询查询接口。建议采用退避轮询，并可通过 `FrameAudited / TotalFrameAudit` 估算进度。
-- **参数互斥**：`FileKey` 与 `Url` 二选一，虽然文档中两者均标为「否」，但实际必须提供其中一个。
-- **业务空间隔离**：提交与查询需使用同一 `WorkspaceId`，否则无法命中任务。
-- **抽帧成本**：`SnapshotInterval` 越小抽帧越多，审核帧数与耗时相应上升，需结合视频时长权衡。
-- **置信分缺失**：部分风险标签不返回 `Confidence`，解析时需做空值兜底。
-- **错误码**：统一查阅 AiMiaoBi 2023-08-01 错误中心；接口变更以官方变更历史为准。
+在权限策略 `Action` 中授予对应权限点，两者均为资源级不支持授权（全部资源 `*`），无条件关键字与关联操作：
 
-> **注意**：状态枚举在原文中写作 `SUCCESSED`（非标准英文拼写 `SUCCEEDED`）。集成时请以接口实际返回值为准，不要自行"纠正"拼写，否则终态判断会失效。
+- `aimiaobi:SubmitVideoAudit`
+- `aimiaobi:QueryVideoAuditResult`
 
-> **注意**：授权信息表中的访问级别使用了 `create` / `get`，与同页说明的「写入（Write）、读取（Read）、列出（List）」枚举不一致。编写 RAM 策略时以 `Action`（`aimiaobi:SubmitVideoAudit`、`aimiaobi:QueryVideoAuditResult`）为准，访问级别仅供理解语义。
+> **注意**：授权表中「访问级别」列填写的是 `create` / `get`，与同页说明中定义的枚举（Write / Read / List）不一致，属于文档表述差异；以 `Action` 名称为准配置策略即可。
 
-> **注意**：`FileKey` 的请求示例为 `oss://default/xxx/video/test.mp4`，而查询返回的 `VideoFileKey` 示例为 `video/test.mp4`，两者格式不同。不要假设提交值与返回值可直接字符串比对，应以 `TaskId` 作为唯一关联键。
+## 限制与注意事项
 
-> **注意**：查询接口返回参数表中 `Results` 下方出现了重复的 `array<object>` 层级，且 `Result[].Label` 的描述里混入了 `RiskLevel` 的风险等级说明。以 JSON 示例的结构为准：`Results[]` 为对象数组，风险等级读取 `Results[].RiskLevel`，标签读取 `Results[].Result[].Label`。
+- **异步接口**：提交接口只返回 `TaskId`，不返回审核结论；不要在提交后立刻期望拿到结果。
+- **状态拼写**：成功状态为 `SUCCESSED`（非 `SUCCESS`），代码中做字符串匹配时不要写错。
+- **抽帧成本**：`SnapshotInterval` 越小抽帧越密，`TotalFrameAudit` 越大，耗时与审核量随之上升；长视频建议适当放大间隔。
+- **业务码与 HTTP 码分离**：需同时判断 `Success` / `Code`（`success`）与 `HttpStatusCode`，失败原因看 `Message` 和 `Data.ErrorMessage`。
+- **错误码**：统一查阅 AiMiaoBi `2023-08-01` 错误中心；接口变更以官方变更历史为准。
+- **iframe 集成**：全妙产品支持 iframe 嵌入，`SubmitVideoAudit` 的「接口说明」中给出了《客户对接_全妙公有云 iframe 定制方案》外部文档链接（钉钉文档），与本 API 调用流程无直接依赖。
+
+> **注意**：文档中存在若干示例/描述不一致，接入时请以实际返回为准：① 提交参数 `FileKey` 示例为 `oss://default/xxx/video/test.mp4`，而查询返回的 `VideoFileKey` 示例为 `video/test.mp4`，前缀形式不同；② 返回示例中 `ImageUrls[].Id` 为 `img001`，而 `Results[].DataId` 为 `d411ed15e8fc154fd0ef5addabfee04b`，示例本身未对齐，但关联语义仍是二者相等；③ `Result[].Label` 的描述里混入了 `RiskLevel` 的风险等级说明，风险等级应读取 `RiskLevel` 字段；④ `Results` 的类型在表格中被重复标注为 `array<object>`，实际为单层对象数组。
 
 ## 来源文档
 
-- [SubmitVideoAudit](../../raw/_short/api-aimiaobi-2023-08-01-submitvideoaudit-b7445c8adb8a8d2a.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitvideoaudit)
 - [妙笔-视频审校](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-video--9c6830cd5258dccb.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-pen-video-review)
+- [SubmitVideoAudit](../../raw/_short/api-aimiaobi-2023-08-01-submitvideoaudit-b7445c8adb8a8d2a.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitvideoaudit)
 - [QueryVideoAuditResult](../../raw/_short/api-aimiaobi-2023-08-01-queryvideoauditresult-3b8b4811530192fa.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-queryvideoauditresult)
 
 

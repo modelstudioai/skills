@@ -8194,6 +8194,20 @@ GLM-5.4 是智谱新一代旗舰大语言模型，首次采用 Loop Transformer 
 
 [模型详情](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/glm-5-4.md)
 
+<a id="asr-streaming-germany-cn-2026-11-27"></a>
+
+### 2026-11-27
+
+#### qwen-audio-3.0-asr-flash-streaming
+
+部署范围：欧盟
+
+实时语音识别
+
+Qwen-Audio-3.0-ASR-Flash-Streaming 面向低延迟、高并发实时交互场景，支持实时转写和上下文增强，并针对垂直行业专业词汇进行了强化训练。
+
+[模型详情](https://bailian.console.aliyun.com/eu-central-1/model/market/detail/qwen-audio-3.0-asr-flash-streaming?serviceSite=european-union)
+
 <a id="decision-model-release-8-2026-11-18"></a>
 
 ### 2026-11-26

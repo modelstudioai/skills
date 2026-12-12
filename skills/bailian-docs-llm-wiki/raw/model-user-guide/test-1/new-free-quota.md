@@ -46,7 +46,7 @@ source_url: https://help.aliyun.com/zh/model-studio/new-free-quota
 
 > **警告**
 >
-> [Batch调用](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)、[模型调优](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)、[模型部署](../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)、自定义模型（调优后模型、已部署模型）、PAI-DSW、OSS 存储及请求费用不支持用免费额度抵扣。
+> [Batch调用](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)、[模型调优](../model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)、[模型部署](../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)、自定义模型（调优后模型、已部署模型）、PAI-DSW、OSS 存储及请求费用不支持用免费额度抵扣。
 
 <a id="注意事项"></a>
 
@@ -745,6 +745,16 @@ ASR 类模型需在百炼控制台业务空间逐一开通权限后方可调用�
 -   **免费额度已到期或耗尽**：免费额度的有效期为 90 天，从开通阿里云百炼、模型发布或模型申请通过之日起计算（以较晚者为准），到期或耗尽后将不再显示，继续调用模型将产生计费。
 -   **该模型所在地域或服务部署范围不享有免费额度**：仅华北2（北京）地域的模型享有免费额度，其他地域和部署范围无免费额度。
 -   **该模型本身不提供免费额度**：部分模型不参与新人免费额度发放。判断某模型是否享有免费额度，可在控制台**模型广场**进入该模型详情页，查看免费额度区域是否有余量显示（参见本文“查看剩余额度 > 方式二：通过模型广场查看”），详情页未显示免费额度的模型即表示不享有免费额度。
+
+<a id="为什么提示免费额度领取失败"></a>
+
+<a id="h3-faq-quota-claim-failed"></a>
+
+### 为什么提示免费额度领取失败？
+
+提示“免费额度领取失败：同一用户仅可领取一次”时，表示您有其他账号（包含同证件/手机号/邮箱等）已领取过免费额度。阿里云会根据注册、登录、使用中的关联信息判断多个账号是否属于同一用户（同人账号），同一用户仅可享受一次新人免费额度。
+
+当前账号调用模型服务将按实际用量计费出账，请确保账户余额充足。
 
 <a id="使用哪种-api-key-才能消耗免费额度"></a>
 

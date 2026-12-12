@@ -1,73 +1,59 @@
 # billing api
 
-账单 API 用于查询百炼（Model Studio）的费用数据，包含账单概览与账单趋势两个接口，均属于 `modelstudio 2026-02-10` 版本。两者都支持按维度分组聚合（如业务类型、基础模型、API Key、业务空间等）以及维度筛选，适用于成本看板、用量分摊和多维费用分析场景。接口入口见 [账单](../../raw/model-api-reference/billing-api.md)。
+账单 API（Billing API）用于以编程方式查询百炼（Model Studio）的费用数据，包含账单概览与账单趋势两个接口。两者均支持按业务类型、基础模型、API Key、业务空间等维度进行分组聚合与筛选，适用于成本看板、用量对账和自动化费用分析场景。接口目录见 [账单](../../raw/model-api-reference/billing-api.md)。
 
 ## 接口一览
 
-| 接口 | 请求语法 | 用途 |
+| 接口 | 方法与路径 | 用途 |
 | --- | --- | --- |
-| GetBillingOverview | `GET /modelstudio/billing/overview` | 查询**单个月份**的费用总览与 TopN 分组占比 |
-| GetBillingTrend | `GET /modelstudio/billing/trend` | 查询**时间范围**内的费用趋势，按天/按月聚合并分组 |
+| GetBillingOverview | `GET /modelstudio/billing/overview` | 查询**指定月份**的账单总览，按维度聚合 TopN 分组 |
+| GetBillingTrend | `GET /modelstudio/billing/trend` | 查询**指定时间范围**的费用趋势，按天/按月聚合并分组 |
 
-详细参数与返回结构分别见 [GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md) 与 [GetBillingTrend](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md)。
+API 版本标识为 `modelstudio-2026-02-10`。
 
-## 支持的分组与筛选维度
+## 通用分组与筛选维度
 
 两个接口共用同一套维度 Code（`groupBy[].code` 与 `filter.dimensions[].code`），建议统一使用大写：
 
-| 维度 Code | 含义 | 可传的筛选值 |
+| 维度 Code | 含义 | 可传值示例 |
 | --- | --- | --- |
 | `MAAS_TYPE` | MaaS 业务类型 | `inference`（模型调用）、`training`（模型训练）、`model_units`（模型单元）、`capacity_reserved`（容量预留） |
-| `BASE_MODEL` | 基础模型 | 账单中的原始值，如 `qwen-plus`、`qwen-max` |
-| `API_KEY_ID` | API Key ID | 账单中的原始值 |
-| `WORKSPACE_ID` | 业务空间 ID | 账单中的原始值 |
+| `BASE_MODEL` | 基础模型 | 账单中的原始模型名，如 `qwen-plus`、`qwen-max` |
+| `API_KEY_ID` | API Key ID | 账单数据中的原始值 |
+| `WORKSPACE_ID` | 业务空间 ID | 账单数据中的原始值 |
 | `FEE_TYPE` | 费用类型 | `billing`（账单费用）、`subscription`（订阅购买费用） |
 | `CHARGE_TYPE` | 付费类型 | `postpaid`（后付费）、`prepaid`（预付费） |
 | `BUSINESS_REGION` | 业务地域 | `cn-beijing`、`ap-southeast-1`、`cn-hongkong` 等 |
 | `SERVICE_SITE` | 服务站点 | `asia-pacific-china`、`global`、`international` 等 |
 | `ARTICLE_CODE` | 商品 Code | `sfm_inferenceglobal_public_intl` 等 |
 
-除 `MAAS_TYPE`、`FEE_TYPE`、`CHARGE_TYPE` 为枚举外，其余维度取值以实际账单数据为准。所有维度均可传特殊值 `DIMENSION_FILTER_NULL_VALUE`，用于匹配字段为 NULL 或空字符串的数据。
+约定：
 
-## 关键参数
+- `groupBy` 为数组，但**当前必须且只能包含一个元素**（单维度分组）。
+- `filter.dimensions[].selectType` 取 `IN`（包含）或 `NOT`（排除）。
+- 任意维度的 `values` 均可传 `DIMENSION_FILTER_NULL_VALUE`，用于匹配该字段为 NULL 或空字符串的数据。
+- `BUSINESS_REGION`、`SERVICE_SITE`、`ARTICLE_CODE` 的取值以实际账单数据为准，不要硬编码枚举。
 
-### 公共参数
+## GetBillingOverview
 
-| 参数 | 类型 | 必填 | 说明 |
+查询指定月份的账单总览，详见 [GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md)。
+
+### 请求参数
+
+| 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `groupBy` | array\<object\> | 是 | 分组条件，**必须且只能包含一个元素**，元素含 `code` |
-| `filter.dimensions[].code` | string | 否 | 筛选维度 Code |
-| `filter.dimensions[].values` | array\<string\> | 否 | 筛选值列表 |
-| `filter.dimensions[].selectType` | string | 否 | `IN`（包含）/ `NOT`（排除） |
+| `billMonth` | string | 是 | 账单月份，格式 `YYYY-MM`，如 `2026-08` |
+| `groupBy` | array\<object\> | 是 | 分组条件，仅一个元素；`groupBy[].code` 为维度 Code |
+| `filter.dimensions` | array\<object\> | 否 | 筛选维度列表，含 `code` / `values` / `selectType` |
 | `topNum` | integer | 否 | 返回分组数量，1～20，默认 20 |
 | `zeroFilter` | boolean | 否 | 是否过滤金额为 0 的分组，默认 `true` |
 | `regionId` | string | 否 | 地域 ID，如 `cn-beijing` |
-| `locale` | string | 否 | 展示名语言，`en-US`（默认）/ `zh-CN` |
+| `locale` | string | 否 | 返回语言，`en-US`（默认）/ `zh-CN` |
 
-### GetBillingOverview 专有
+### 返回结构
 
-- `billMonth`（string，必填）：账单月份，格式 `YYYY-MM`，如 `2026-08`。
-
-### GetBillingTrend 专有
-
-- `granularity`（string，必填）：`DAY` 或 `MONTH`。
-- `timePeriod.start` / `timePeriod.end`（string，必填）：格式 `YYYY-MM-DD`，如 `2026-08-01` / `2026-08-31`。
-
-## 使用方式
-
-### 查询月度概览
-
-按业务类型统计 2026-08 的费用分布：
-
-```text
-GET /modelstudio/billing/overview
-  ?billMonth=2026-08
-  &groupBy=[{"code":"MAAS_TYPE"}]
-  &topNum=20
-  &locale=zh-CN
-```
-
-返回 `data.totalAmount` / `pretaxAmount` / `taxAmount` / `currency` 为整月合计，`data.groups` 为按金额降序的 TopN 分组，每项含 `key`、`name`、`articleCodes`、`amount`、`percentage`：
+- `data.currency` / `totalAmount` / `pretaxAmount` / `taxAmount`：当月币种与金额合计（含税、不含税、税费）。
+- `data.groups[]`：按金额**降序**排列的 TopN 分组，字段包括 `key`（维度值，空值返回 `DIMENSION_FILTER_NULL_VALUE`）、`name`（展示名，受 `locale` 影响，空值展示为 `-`）、`articleCodes`（涉及的商品 Code 列表）、`amount`、`percentage`。
 
 ```json
 {
@@ -92,48 +78,93 @@ GET /modelstudio/billing/overview
 }
 ```
 
-### 查询费用趋势
+## GetBillingTrend
 
-按天统计某月内各基础模型的费用，并排除某个模型：
+查询时间范围内的费用趋势，详见 [GetBillingTrend](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md)。
 
-```text
-GET /modelstudio/billing/trend
-  ?granularity=DAY
-  &timePeriod={"start":"2026-08-01","end":"2026-08-31"}
-  &groupBy=[{"code":"BASE_MODEL"}]
-  &filter={"dimensions":[{"code":"BASE_MODEL","values":["qwen-max"],"selectType":"NOT"}]}
-  &topNum=10
+### 请求参数
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `granularity` | string | 是 | 聚合粒度：`DAY` / `MONTH` |
+| `timePeriod.start` | string | 是 | 开始日期，格式 `YYYY-MM-DD` |
+| `timePeriod.end` | string | 是 | 结束日期，格式 `YYYY-MM-DD` |
+| `groupBy` | array\<object\> | 是 | 分组条件，仅一个元素 |
+| `filter.dimensions` | array\<object\> | 否 | 筛选维度列表 |
+| `topNum` | integer | 否 | 返回分组数量，1～20，默认 20；其余分组合并为“其他” |
+| `zeroFilter` | boolean | 否 | 是否过滤金额为 0 的分组，默认 `true` |
+| `regionId` | string | 否 | 地域 ID |
+| `locale` | string | 否 | `en-US`（默认）/ `zh-CN` |
+
+### 返回结构
+
+- `data.costTotals`：整个查询区间的费用合计（含 TopN 与“其他”），字段 `amount` / `pretaxAmount` / `taxAmount` / `currency`。
+- `data.groupByTotal[]`：区间内各 TopN 分组（及可选“其他”）的合计，字段 `key` / `name` / `amount` / `pretaxAmount` / `taxAmount`。
+- `data.resultByTime[]`：按时间**升序**的趋势列表。
+  - `period`：`DAY` 返回 `yyyyMMdd`，`MONTH` 返回 `yyyyMM`。
+  - `total`：该周期费用合计。
+  - `periodDetails[]`：该周期实际存在的分组，含 `key`、`name`、`amount`、`pretaxAmount`、`taxAmount`、`percentage`；TopN 以外的数据统一使用 `DIMENSION_GROUP_OTHERS_VALUE`。
+
+```json
+{
+  "requestId": "099A671E-FA21-5A36-8A73-918572DDEF53",
+  "code": "200",
+  "success": true,
+  "data": {
+    "costTotals": { "amount": "100", "pretaxAmount": "94.34", "taxAmount": "5.66", "currency": "CNY" },
+    "groupByTotal": [
+      { "key": "qwen-plus", "name": "qwen-plus", "amount": "60", "pretaxAmount": "56.60", "taxAmount": "3.40" }
+    ],
+    "resultByTime": [
+      {
+        "period": "20260801",
+        "total": { "amount": "30", "pretaxAmount": "28.30", "taxAmount": "1.70", "currency": "CNY" },
+        "periodDetails": [
+          { "key": "qwen-plus", "name": "qwen-plus", "amount": "20", "pretaxAmount": "18.87", "taxAmount": "1.13", "percentage": "0.6667" }
+        ]
+      }
+    ]
+  }
+}
 ```
 
-返回结构分三层：
+## 使用方式
 
-- `data.costTotals`：整个时间范围的费用合计（含 TopN 与"其他"）。
-- `data.groupByTotal`：周期内各 TopN 分组（及可选"其他"分组）的费用合计。
-- `data.resultByTime`：按时间升序的趋势列表，`period` 在 `DAY` 下为 `yyyyMMdd`、`MONTH` 下为 `yyyyMM`；每个周期含 `total` 与 `periodDetails`（该周期实际存在的分组明细及 `percentage`）。
+两个接口均为 HTTP GET，参数以查询参数形式传递（对象/数组类型需按平台约定序列化）。典型调用流程：
 
-完整返回示例见 [GetBillingTrend](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md)。
+1. **月度成本分摊**：调用 Overview，`billMonth=2026-08`、`groupBy=[{"code":"WORKSPACE_ID"}]`，得到各业务空间的当月费用与占比。
+2. **单模型日趋势**：调用 Trend，`granularity=DAY`、`timePeriod={start:"2026-08-01", end:"2026-08-31"}`、`groupBy=[{"code":"BASE_MODEL"}]`、`filter.dimensions=[{"code":"BASE_MODEL","values":["qwen-max"],"selectType":"IN"}]`。
+3. **排除订阅费用只看调用消耗**：追加 `filter.dimensions=[{"code":"FEE_TYPE","values":["billing"],"selectType":"IN"}]`。
+4. 需要中文展示名时传 `locale=zh-CN`；需要保留零金额分组时显式传 `zeroFilter=false`。
 
-## 限制和注意事项
+请求示例（示意）：
 
-- **单维度分组**：`groupBy` 虽为数组类型，但当前必须且只能传入一个维度，不支持多维交叉分组。需要交叉分析时，用 `filter` 固定一个维度、`groupBy` 指定另一个维度。
-- **TopN 上限 20**：`topNum` 取值 1～20。趋势接口会将 TopN 之外的分组合并为"其他"，其 `key` 为 `DIMENSION_GROUP_OTHERS_VALUE`；解析时需对该特殊 key 做兼容。
-- **零金额过滤默认开启**：`zeroFilter` 默认 `true`，若需要展示零费用分组（例如校验某模型是否产生调用），须显式传 `false`。
-- **空值语义**：筛选侧用 `DIMENSION_FILTER_NULL_VALUE` 匹配空值；概览接口返回的 `groups.key` 空值同样返回该常量，`name` 展示为 `-`。
-- **金额为字符串**：所有 `amount` / `pretaxAmount` / `taxAmount` / `percentage` 均为 string，计算前需转为高精度数值类型，避免浮点误差。
-- **展示名依赖 locale**：`name` 字段受 `locale` 影响，默认 `en-US`；做程序化聚合请以 `key` 为准，不要用 `name` 做匹配。
+```text
+GET /modelstudio/billing/trend?granularity=DAY
+  &timePeriod.start=2026-08-01&timePeriod.end=2026-08-31
+  &groupBy[0].code=MAAS_TYPE&topNum=10&locale=zh-CN
+```
 
-> **注意**：`percentage` 的分母在两个接口中不一致。[GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md) 中为"分组金额占 **TopN 金额合计**的比例"，而 GetBillingTrend 中为"分组金额占**当前周期总金额**的比例"。跨接口对比占比时不要直接混用。
+## 限制与注意事项
 
-> **注意**：概览接口文档未说明 TopN 之外的分组是否合并为"其他"，仅趋势接口明确了该行为；同时概览返回的 `groups` 不含 `pretaxAmount` / `taxAmount` 明细，只有分组 `amount`。若需要不含税/税费的分组拆分，请使用趋势接口。
+- `groupBy` 只支持单维度，多维度交叉分析需自行多次调用后在客户端合并。
+- `topNum` 上限 20，超出部分在 Trend 中归入 `DIMENSION_GROUP_OTHERS_VALUE`；如需完整明细，请用 `filter` 缩小范围后分批查询。
+- 所有金额字段均为 **string** 类型，计算前需转为高精度数值（如 decimal），避免浮点误差。
+- `zeroFilter` 默认 `true`，会隐藏金额为 0 的分组；做“分组是否出现过”的判断时需显式关闭。
+- `percentage` 为字符串小数（如 `0.6667` 表示 66.67%），不是百分数。
+- `locale` 默认 `en-US`，只影响 `name` 展示，不影响 `key`；程序侧请以 `key` 作为匹配依据。
+- 币种由返回的 `currency` 决定（示例中 Overview 为 `USD`、Trend 为 `CNY`），跨接口汇总前必须先统一币种。
 
-> **注意**：两篇文档的返回示例币种不同（概览为 `USD`，趋势为 `CNY`），币种由账号实际结算币种决定，请以返回的 `currency` 字段为准，不要硬编码。
+> **注意**：`percentage` 的口径在两个接口中不同。[GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md) 中为“分组金额占 **TopN 金额合计**的比例”，而 [GetBillingTrend](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md) 中为“分组金额占 **当前周期总金额**的比例”。直接对比两处的占比会得到不一致结论，建议统一用 `amount` 自行计算占比。
 
-> **注意**：`regionId`、`BUSINESS_REGION`、`SERVICE_SITE`、`ARTICLE_CODE` 的可选值在原文中均标注"以实际值为准"，属于非穷举列表，接入时应做未知值容错。
+> **注意**：`topNum` 的溢出处理描述不一致：Trend 明确说明“其余分组合并为其他”，Overview 未提及“其他”分组，且其 `percentage` 以 TopN 合计为分母。因此 Overview 的 `groups` 金额之和可能小于 `totalAmount`，不要假设两者相等。
+
+> **注意**：空值/兜底值的哨兵常量不同——Overview 的 `groups.key` 空值返回 `DIMENSION_FILTER_NULL_VALUE`，Trend 的非 TopN 分组返回 `DIMENSION_GROUP_OTHERS_VALUE`，解析时需分别处理。
 
 ## 来源文档
 
 - [账单](../../raw/model-api-reference/billing-api.md) · [官网](https://help.aliyun.com/zh/model-studio/billing-api)
-- [GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md) · [官网](https://help.aliyun.com/zh/model-studio/api-modelstudio-2026-02-10-getbillingoverview)
 - [GetBillingTrend](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingtrend.md) · [官网](https://help.aliyun.com/zh/model-studio/api-modelstudio-2026-02-10-getbillingtrend)
+- [GetBillingOverview](../../raw/model-api-reference/billing-api/api-modelstudio-2026-02-10-getbillingoverview.md) · [官网](https://help.aliyun.com/zh/model-studio/api-modelstudio-2026-02-10-getbillingoverview)
 
 

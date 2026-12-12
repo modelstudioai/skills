@@ -445,6 +445,16 @@ qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.1-asr-flash-message 通过 `
 -   **Fun-ASR-Realtime**：fun-asr-realtime（稳定版）
 -   **Qwen-ASR-Realtime**：qwen3-asr-flash-realtime（稳定版）
 
+<a id="德国-法兰克福"></a>
+
+<a id="德国-法兰克福-h4"></a>
+
+#### 德国（法兰克福）
+
+部署范围：欧盟
+
+-   **Qwen-Audio-ASR-Streaming**：qwen-audio-3.0-asr-flash-streaming
+
 <a id="使用限制"></a>
 
 <a id="usage-limits"></a>

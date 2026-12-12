@@ -1,49 +1,44 @@
 # realtime api directory realtime asr model apis
 
-本页面是百炼实时 API 目录中「实时语音识别（Realtime ASR）」分类的索引页，用于汇总该分类下可调用的模型 API 文档入口。原始文档本身只包含目录链接，不含参数表、请求示例或计费说明，具体接口规格需进入对应子文档查阅。参见 [实时语音识别](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis.md)。
+本页面是百炼平台 Realtime API 中「实时语音识别（ASR）」模型接口的目录索引，汇总了当前可用的实时语音识别接口入口。原始文档 [实时语音识别](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis.md) 本身只包含指向各子接口文档的链接，具体的模型名称、请求参数与返回结构需进入对应子文档查阅。开发者可先通过本页确定应使用哪一类接口，再跳转到相应的 API 参考页。
 
-## 分类定位
+## 支持的模型 / 接口分类
 
-- 所属层级：模型 API 参考 → 实时 API 目录（realtime-api-directory）→ 实时语音识别（realtime-asr-model-apis）。
-- 作用：把实时语音识别相关的模型接口按调用形态拆分为多个子文档，便于按场景选择入口。
-- 内容形态：纯目录页（三个链接），无正文说明。来源：[实时语音识别](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis.md)。
+根据 [实时语音识别](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis.md) 的目录结构，实时 ASR 接口分为三组：
 
-## 目录下的文档入口
-
-| 入口名称 | 原文相对路径 | 说明 |
+| 目录条目 | 文档路径 | 适用场景（按命名归类） |
 | --- | --- | --- |
-| Qwen-Audio-ASR-Streaming | `realtime-asr-model-apis/qwen-audio-asr-streaming-api.md` | 名称含 Streaming，对应流式识别形态的接口文档 |
-| Qwen-Audio-ASR-Message | `realtime-asr-model-apis/qwen-asr-message-api.md` | 名称含 Message，对应基于消息交互的接口文档 |
-| 其他模型 | `realtime-asr-model-apis/realtime-asr-other-models.md` | 上述两类之外的实时 ASR 模型入口汇总 |
+| Qwen-Audio-ASR-Streaming | [qwen-audio-asr-streaming-api.md](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis/qwen-audio-asr-streaming-api.md) | Qwen-Audio 系列 ASR 的流式（streaming）调用接口 |
+| Qwen-Audio-ASR-Message | [qwen-asr-message-api.md](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis/qwen-asr-message-api.md) | Qwen-Audio 系列 ASR 的消息（message）式调用接口 |
+| 其他模型 | [realtime-asr-other-models.md](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis/realtime-asr-other-models.md) | 除 Qwen-Audio 系列之外的实时语音识别模型接口 |
 
-> **注意**：上表「说明」一列仅依据入口命名推断，原始目录页未给出任何功能描述。各入口的实际协议（WebSocket / HTTP、是否双向流式）、支持的模型 ID、音频格式与采样率要求，必须以子文档正文为准，不要以入口名称作为接口契约的依据。
-
-## 使用方式
-
-由于目录页不承载接口细节，建议按以下顺序接入：
-
-1. **确定入口**：根据业务是持续推流还是按消息提交，在 Streaming 与 Message 两个入口中选择一个；若两者都不匹配，再查「其他模型」。入口清单见 [实时语音识别](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis.md)。
-2. **在子文档中确认以下要素**（原文未提供，需逐项核对）：
-   - 模型 ID 与版本（是否有 `-latest` / 快照版本）；
-   - 接入地址与协议、鉴权方式（API Key 传递位置）；
-   - 音频输入要求：编码格式、采样率、声道数、分片大小与发送节奏；
-   - 会话/连接生命周期：建立、心跳、结束与超时行为；
-   - 返回结构：中间结果（partial）与最终结果（final）的区分字段、时间戳与标点能力；
-   - 错误码与重试策略。
-3. **联调验证**：先用短音频跑通一次完整会话，再压测长连接与并发场景。
+> **注意**：目录中展示名为 `Qwen-Audio-ASR-Message`，但对应文件名为 `qwen-asr-message-api.md`（缺少 `audio` 段）。按名称检索文档时可能匹配不到，建议以上表中的文件路径为准。
 
 ## 关键参数
 
-原始目录页未列出任何参数。实时 ASR 场景中通常需要在子文档里重点确认的参数维度包括：模型标识、音频格式与采样率、语言/语种提示、是否返回中间结果、是否启用标点与逆文本规整（ITN）、静音断句（VAD）阈值、单次会话最长时长。上述均为待核对项，不代表原文已声明支持。
+[实时语音识别](../../raw/model-api-reference/realtime-api-directory/realtime-asr-model-apis.md) 为纯目录页，未列出任何参数定义。为避免与实际接口不一致，本页不复述参数取值；请在子文档中确认以下几类信息：
 
-## 限制与注意事项
+- **模型标识**：`model` 参数的可用取值及其版本后缀（是否带 `-latest`、快照日期等）。
+- **音频输入约定**：编码格式（PCM/Opus 等）、采样率、声道数、单次发送的分片大小与时长。
+- **会话/消息结构**：Streaming 与 Message 两种模式下的事件类型、消息字段与增量结果的返回方式。
+- **识别控制项**：语种指定、标点与文本规整（ITN）、热词/定制词表、静音断句与时间戳等能力是否支持。
+- **鉴权与地域**：API Key 的传递方式、服务接入地址（Endpoint）与可用地域。
 
-- 目录页信息量极低，不能作为参数或能力清单引用；所有结论需回溯到子文档。
-- 入口名称（如 `Qwen-Audio-ASR-Streaming`）是文档标题，未必等于 API 请求中填写的 `model` 值，注意区分。
-- 「其他模型」是兜底入口，可能包含命名规则不同的模型，其参数与前述两类不一定兼容，切换入口时需重新核对请求结构。
-- 文档目录可能随模型上下线调整，接入前建议确认子文档链接仍然有效。
+## 使用方式
 
-> **注意**：本页仅基于一篇目录型原始文档整理，不存在多文档交叉校验，因此无法判断子文档之间是否存在参数冲突或版本过时问题。若子文档中出现与本目录不一致的模型命名或入口数量，以子文档与线上实际可用模型为准。
+1. **确定接口形态**：需要边说边出字、低延迟返回中间结果时，选择 Streaming 目录下的接口；以消息为单位提交音频并获取结果时，选择 Message 目录下的接口；使用非 Qwen-Audio 系列模型时，查看「其他模型」文档。
+2. **进入子文档核对协议细节**：包括连接方式、事件顺序、音频分片发送节奏与结束信号。
+3. **按子文档示例实现客户端**：先完成鉴权与会话初始化，再持续推送音频并消费识别结果，最后发送结束指令并关闭连接。
+4. **处理错误与重连**：以子文档中的错误码表为准实现重试与降级逻辑。
+
+## 限制和注意事项
+
+- 本页及原始目录页**不包含**参数表、示例代码、计费与限流说明，这些内容均位于子文档中，集成前必须逐一核对。
+- 目录条目会随模型上下线而变化。若子文档链接失效或模型名称与控制台不一致，应以最新的官方 API 参考为准。
+- Streaming 与 Message 属于不同的调用范式，参数与事件不可直接互换使用；切换接口时需同步调整客户端逻辑。
+- 「其他模型」是聚合入口，其中不同模型的音频格式要求与能力差异较大，不要假设与 Qwen-Audio 系列一致。
+
+> **注意**：目录页无法反映各接口的最新参数变更（如新增语种、废弃字段）。若子文档与本页的归类描述存在冲突，一律以子文档为准。
 
 ## 来源文档
 

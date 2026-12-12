@@ -1,132 +1,134 @@
 # token plan playbook overview root
 
-Token Plan 玩法攻略是百炼 Token Plan 订阅的实测用法集合，按 AI Coding、内容创作、资料与数据处理、生活娱乐、求职职场五类组织，每篇给出可复制的提示词、调用链、实测产出与消耗说明。本页汇总各玩法共用的模型选型、接入参数、编排范式与边界，便于开发者按任务快速定位对应玩法并复用其提示词结构。根页面本身仅作索引，实际分类与订阅入口在子页 [玩法概览](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-overview.md) 中，参见 [玩法攻略](../../raw/token-plan-user-guide/token-plan-playbook-overview-root.md)。
+Token Plan 玩法攻略的总入口，汇总五大场景（AI Coding、内容创作、资料与数据处理、生活娱乐、求职职场）与单独成组的 HappyWan 视频玩法，每篇玩法都给出可复制的提示词、调用链与实测产出。本页面向开发者，梳理各玩法涉及的模型、关键请求参数、调用方式与消耗/合规边界，便于按需选型与复用。玩法分类与订阅入口的权威列表见 [玩法概览](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-overview.md)。
 
-## 订阅与接入
+## 玩法分类与入口
 
-| 版本 | 计费方式 | Key 获取 |
+| 分类 | 覆盖任务 | 目录页 |
 | --- | --- | --- |
-| 个人版 | 按套餐订阅 | 购买后直接获取 API Key |
-| 团队版 | 按坐席订阅 | 管理员分配席位后成员获取 Key |
+| AI Coding / 开发 | 存量系统加功能、文档驱动开发、代码调研/评审/安全审计、截图变代码、命令预检、commit 拆分 | [AI Coding / 开发](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-coding.md) |
+| 自媒体 / 内容创作 | 空镜短片、图生视频控运动、商品视频、头像表情包、换装组照、封面图文、短剧脚本、TTS | [自媒体 / 内容创作](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-content.md) |
+| 资料与数据处理 | 表格分析、网页提数、合同体检、票据 OCR、长文问答、RAG、周报汇总、长图/视频结构化 | [资料与数据处理](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-data.md) |
+| 生活娱乐 | 出游规划、老照片修复、居家排查、任务管家、截图查证、虚拟代言人口播 | [生活娱乐](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-life.md) |
+| 求职职场 | 简历诊断、面试练习、CAD 建模、群日报、互动解题 | 见玩法概览分类卡片 |
+| HappyWan 视频 | 45s 一次性直出、时段换画风（编辑模式） | [HappyWan 玩法](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-happywan.md) |
 
-Token Plan 使用独立 Base URL，Key 以 `sk-sp-` 开头，必须与该 Base URL 配套使用（见 [电影级空镜短片](../../raw/_short/token-plan-playbook-cinematic-broll-c43be96de389e198.md)）：
+订阅入口：个人版按套餐订阅，购买后直接获取 API Key；团队版按坐席订阅，管理员分配席位后成员获取 Key。两者控制台地址分别为 `subscription/token-plan/personal` 与 `subscription/token-plan`。
+
+> **注意**：[玩法概览](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-overview.md) 中「生活娱乐」的描述仅列出出游规划、照片修复、居家排查、任务管家四项，而分类目录页实际还包含截图查证、虚拟代言人口播、父母用药管家、时光影像信等；另外「品牌虚拟代言人」在内容上属于视频创作，却归档在生活娱乐目录下。以目录页的实际条目为准。
+
+## 支持的模型与能力
+
+**文本 / 多模态理解**
+
+- `qwen3.8-max`：深度思考类重任务——文档驱动开发、代码安全审计、代码调研、短剧分镜、合同体检。
+- `qwen3.7-max`：Agent 编码工具（Qoder、OpenClaw）内的出码与编排模型。
+- `qwen3.7-plus`：视觉理解（界面体检、票据 OCR、居家隐患、识图定价）、长上下文问答、写脚本类任务；配合 Responses API 可编排 `web_search` / `web_extractor` / `code_interpreter`。
+- `qwen3.8-flash`：短输入短输出的高频任务——commit 拆分、PR 评审、命令预检、周报汇总、长图/视频结构化。
+- `qwen4-max`：对照参照物做逐区/逐件判定（合规闸门像素比对复核、产线视频质检）。
+- `auto`：Token Plan 个人版提供的智能模型入口，按请求内容自动匹配底层能力，可在一次请求内完成看图 + 联网 + 结论，详见 [异构任务台账](../../raw/_short/token-plan-playbook-auto-mixed-tasks-913c741511d3e70d.md)。
+
+**图像 / 视频 / 语音**
+
+- `wan2.7-image`：文生图与参考图编辑（头像、表情包、换装、老照片修复、首帧图）。
+- `wan3.0-video`：文生视频 30s / 1080P 原生音画同步；`first_frame` 模式可出 15s 带人声与口型同步的口播成片。
+- `happywan`：文生视频单次最长 45s；视频编辑模式按时间窗改画风，保留运镜与动作。
+- `happyhorse-1.1-t2v` / `happyhorse-1.1-i2v`：5s / 720P 级别的文生视频与图生视频（商品展示、控运动）。
+- `qwen-audio-3.0-tts-plus`：语音合成，无内置系统音色，需先创建音色 ID；若要直接用系统音色可改用 `cosyvoice-v3-flash`（如 `longanyang`），见 [睡前故事配音](../../raw/_short/token-plan-playbook-bedtime-story-tts-1cff107f4ff37a83.md)。
+
+## 关键参数
+
+**接入配置（所有玩法通用）**
 
 ```bash
 export BASE_URL="https://token-plan.cn-beijing.maas.aliyuncs.com"
 export API_KEY="sk-sp-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
-文本类玩法多走 Responses API（工具编排、`model=auto`）或 OpenAI 兼容模式；图像/视频类玩法示例使用 `bl` CLI（`bl text chat` / `bl image generate` / 视频命令）。
+Token Plan Key 以 `sk-sp-` 开头，必须与上述 Base URL 配套；`bl` 命令也要显式传 `--base-url` / `--api-key`，不要依赖默认 Profile。
 
-## 玩法分类
+**文本侧**
 
-| 分类 | 覆盖任务 | 代表玩法 |
-| --- | --- | --- |
-| AI Coding / 开发 | 存量加功能、文档驱动开发、代码调研、安全审计、PR 评审、commit 拆分、命令预检、界面体检、截图还原 | [AI Coding / 开发](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-coding.md) |
-| 自媒体 / 内容创作 | 文生视频、图生视频、TTS、IP 形象与表情包、封面图文案、分镜脚本、换装组照 | 小红书封面、短剧脚本、人物一致性换装 |
-| 资料与数据处理 | 表格/网页/长文/合同/票据/长图/视频的结构化抽取与判定、RAG、周报汇总 | [资料与数据处理](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-data.md) |
-| 生活娱乐 | 出游规划、用药提醒、居家隐患、老照片修复、虚拟代言人、影像信、任务管家 | 父母用药管家、OpenClaw 任务管家 |
-| 求职职场 | 简历诊断、面试教练、CAD 建模、群日报、交互解题 | [求职职场](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-career.md) |
+| 参数 | 说明 |
+| --- | --- |
+| `model` | 指定模型或 `auto` |
+| `enable_thinking` | OpenAI 兼容模式下放在请求体**顶层**。flash 默认开启思考；命令预检、commit 拆分、批量抽字段等高频短任务建议置 `false` |
+| `tools` | Responses API 下启用 `web_search`、`web_extractor`、`code_interpreter`；网页提数优先用 `web_extractor` 取正文全文，比搜索摘要更不易编造字段 |
 
-> **注意**：分类存在交叉——「品牌虚拟代言人」「时光影像信」归在生活娱乐，但本质是内容创作链路；选型时按任务模态与调用链挑选，不必受分类目录约束。
+**视频侧（`bl video generate` / curl）**
 
-## 支持的模型与能力
+| 参数 | 典型取值 |
+| --- | --- |
+| `reference_task_type` | `auto`（文生视频）/ `edit`（视频编辑，`media` 传 1 段 `reference_video`） |
+| `duration` | `45`（happywan 上限）/ `30`（wan3.0-video 实测）/ `15`（口播）/ `-1`（编辑模式跟随源片） |
+| `ratio` | `16:9`；编辑模式用 `adaptive` |
+| `resolution` | `1080P` / `720P`（首跑建议 720P） |
+| `audio` | `true`，原生配乐与环境音 |
+| `watermark` | `false`，关闭右下角「AI 生成」水印 |
+| `--async` | 长片生成在十分钟量级，先取 `task_id` 再手动轮询，避免客户端轮询超时 |
 
-| 模型 | 定位 | 典型玩法 |
-| --- | --- | --- |
-| `qwen3.8-max` | 深度思考、长文本推理、一次性出完整单文件系统 | 安全审计、文档驱动开发、合同体检、短剧脚本、用药管家 |
-| `qwen3.7-max` | 工具内 Agent 编码与编排 | Qoder 加功能/小工具、OpenClaw 任务管家 |
-| `qwen3.7-plus` | 视觉理解 + 长上下文 + 工具编排（`web_search` / `web_extractor` / `code_interpreter`） | 界面体检、票据 OCR、长文问答、RAG、网页提数、周末规划 |
-| `qwen3.8-flash` | 低延迟结构化判定，支持图片/视频输入 | 命令预检、代码评审、commit 拆分、周报汇总、长图抽字段、视频摘要 |
-| `qwen4-max` | 多区域/多帧对照判定（配参照图与清单） | 合规闸门、产线质检 |
-| `auto` | 个人版智能路由，按请求内容自动匹配底层能力 | 异构任务台账、截图查证 |
-| `wan2.7-image` | 文生图 + 参考图编辑（角色/身份一致性） | IP 头像、换装组照、老照片修复、分镜首帧 |
-| `wan3.0-video` | 文生视频 / `first_frame`，原生音画同步、口型同步 | 30 秒 1080P 空镜、15 秒口播成片 |
-| `happyhorse-1.1-t2v` / `-i2v` | 短视频生成（5s / 720P 起） | 儿童动画、商品展示视频、精准控运动 |
-| `qwen-audio-3.0-tts-plus` | 语音合成 | 睡前故事配音、影像信朗读 |
+图像侧常用 `--size`：头像 `1024*1024`、竖版封面 `768*1024`、口播首帧 `1536*2688`。
 
-> **注意**：各玩法文档写作时间不同，文本模型代号跨代混用（`qwen3.7-*` / `qwen3.8-*` / `qwen4-max`），且 [网页提数](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-data/token-plan-playbook-web-extract.md) 中的模型对照表是抓取当时的快照（其中地域与接口协议由 URL 推断、页面未直接写明）。实际可用模型 ID、地域与协议请以控制台「模型大全」为准，不要照抄文档中的列表。
+> **注意**：首帧图若带水印会原样带进视频，图片与视频两步都要 `--watermark false`；另外视频编辑模式输出按 24 fps 帧格对齐，成片会比源片短约 0.1–0.2 秒（实测 0.14s），属固有行为而非丢帧缺陷。不同模型帧率也不一致：happywan 45s 成片为 24 fps，wan3.0-video 30s 成片为 30 fps。
 
-## 关键参数
+## 使用方式
 
-- `model`：显式指定模型 ID（大小写、点号、连字符需完全一致），或用 `model=auto` 交给路由。
-- `enable_thinking`：`qwen3.8-flash` **默认开启思考**。预检、批量抽字段、commit 生成等延迟敏感场景显式关闭；合并前评审、周报风险挖掘等需要推理深度的场景保留开启。OpenAI 兼容模式下该参数放在请求体顶层（见 [命令预检](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-coding/token-plan-playbook-cmd-guard.md)）：
+1. **直接对话/单轮生成**：把提示词 + 素材（代码、diff、截图、长文）发给对应模型，适合小游戏生成、安全审计、界面体检、票据 OCR 等，参见 [一句话生成可玩小游戏](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-coding/token-plan-playbook-mini-game.md)。
+2. **多轮收敛**：出码 → 自审修复（Qoder）、骨架 → 点名文件补全文（代码调研）、还原结构 → 补交互（截图变代码）。第二轮要回读全部产出，成本明显高于第一轮。
+3. **CLI 异步任务**：`bl text chat` / `bl image generate` / `bl video generate --async` → 轮询 → 下载 → ffprobe/关键帧验收。
+4. **Responses API + 工具编排**：一次调用内自主完成 `web_search` → `code_interpreter` → 汇总（出游规划），或看图 + 联网查证（截图查证）。
+5. **让模型写脚本、数据留本地**：只发表头 + 20 行样本让模型产出清洗分析脚本，或一次产出 RAG 三段式脚本（查询改写 → 本地 TF-IDF 召回 → 精排作答），整份数据不上传，见 [表格分析](../../raw/_short/token-plan-playbook-sheet-analysis-469d63b26deef69d.md)。
+6. **智能体工具**：Qoder、OpenClaw 等适配工具内一句话交办，由工具编排文本模型 + 图像模型 + 联网搜索。
 
-```json
-{ "model": "qwen3.8-flash", "messages": [{"role": "user", "content": "……"}], "enable_thinking": false }
-```
+## 消耗与限制
 
-- `tools`：`web_search`（联网检索，按成功调用次数单独抵扣）、`web_extractor`（抓正文全文）、`code_interpreter`（确定性计算）。抽固定字段用 `web_extractor` 而非 `web_search`，可显著减少凭记忆补齐。
-- 多模态输入：`image_url` / `video_url` 支持 URL 与 base64；图片、视频均转成 token 计入**输入侧**。
-- 图像：`--size`（如 `1024*1024`、`768*1024` 竖版 3:4、`1536*2688`）、参考图编辑传入原图。
-- 视频：`duration`、`resolution`（720P / 1080P）、`ratio`（16:9）、`first_frame`（图生视频/口播）、`--watermark false`、`--async`（先取 `task_id` 再手动轮询）。
-- 语音：`qwen-audio-3.0-tts-plus` 需传音色 ID。
+- **输入侧是主要成本**：图片转 `image_tokens`、视频按时长转 token 计入输入；参考图编辑中参考图本身是消耗大头，原图分辨率越高越贵。多张图建议逐张提问。
+- **存量开发消耗与代码库大小正相关**：现有代码要进上下文；两轮循环的第二轮需回读全部代码。
+- **视频 > 图像 > 文本**：视频 Credits 明显高于文本，随时长与分辨率上升；异步任务完成后统一结算。首跑用 5s / 720P 验证效果，再决定是否加长提分辨率。
+- **计量口径不同**：语音合成按字符数计量，与文本 tokens 口径不同；`web_search` 按成功调用次数单独抵扣。所有实际消耗以控制台「用量详情」为准。
+- **效果不保证一次到位**：图生视频控运动是最不稳定的部分，同一提示词多次结果有差异，验收要看相对参照物是否真的位移；商品类视频锁定主体、只让光影动最稳。
+- **模型判定非权威结论**：视频摘要的时间戳为整秒刻度；一致性交叉比对不是权威人脸识别；命令预检只作预检，不替代人工确认。
 
-> **注意**：[睡前故事配音](../../raw/_short/token-plan-playbook-bedtime-story-tts-1cff107f4ff37a83.md) 的步骤示例只给了自然语言指令，但同一文档的「说明」指出该模型**没有内置系统音色**，必须先用音色克隆或音色设计接口创建音色 ID；若想直接用系统音色需改用 `cosyvoice-v3-flash`（如 `longanyang`）。按步骤直接复制指令会缺参数。
+## 注意事项
 
-## 使用方式（可复用编排范式）
-
-1. **单轮 + 固定 JSON 契约**：命令预检（5 字段数组）、代码评审（`verdict` / `issues` / `not_issues` / `missing_tests`）、commit 拆分、长图抽字段。提示词里写死字段、枚举值与「只返回 JSON，不输出其他文字」，可直接接入自动化流程。
-2. **两轮自审循环**：出码 → 让模型以严格审查者身份自查边界并修复（Qoder 小工具）；或还原结构 → 只追加交互并声明「其余一律不许改」（截图变代码）。
-3. **骨架 → 点名补全文**：大型仓库调研先用 `ast` 生成签名骨架（约原码 10%）出架构地图并要求 `NEED_FILES:` 点名，再补全文出调用链，见 [代码调研](../../raw/_short/token-plan-playbook-code-survey-2822382016630c3c.md)。
-4. **一次调用的多步 Agent**：Responses API 下模型自主编排 `web_search` → `code_interpreter` → 出稿（周末规划）；`model=auto` 可在同一响应内完成看图 + 联网查证 + 结论，见 [异构任务台账](../../raw/_short/token-plan-playbook-auto-mixed-tasks-913c741511d3e70d.md)。
-5. **参照物 + 清单判定**：给合格参照图/改前截图 + 白话标准，让模型逐区/逐件比对并定级（P0/P1/none），本地像素比对或 ffmpeg 合成负责确定性部分。
-6. **多模态流水线**：文本润色 → TTS → 出分镜图 → 图生视频 → 本地 ffmpeg 合片（不耗 Credits）。
-7. **确定性计算交给代码**：日期、库存、预算一律用 JS / `code_interpreter` 计算，模型只负责写程序或编排，不让模型直接算医疗日期与金额（父母用药管家）。
-
-## 消耗与成本控制
-
-- 输入侧是主要成本来源：存量代码全文、长文全文、图片/视频 token 都计入输入；图片分辨率越高、视频越长越贵。
-- 第二轮「回读全部产出」的自审/补交互明显比首轮贵；存量开发消耗与代码库大小正相关。
-- 参考图编辑比纯文生图贵（参考图输入是大头）；换装组照按 1 + N 次调用计费。
-- 视频消耗远高于文本/图像，随时长与分辨率上升，异步任务完成后统一结算；先用 5s / 720P 验证效果再加量。
-- 语音合成按字符数计量，与文本 token 口径不同；`web_search` 按成功调用次数单独抵扣；本地 numpy 召回、ffmpeg 合片不耗 Credits。
-- 所有实际消耗以控制台「用量详情」为准，首次试跑后先核对单次消耗再放大用量。
-
-## 限制与注意事项
-
-- **数据边界**：代码、合同、票据进上下文即发送到服务端。真实密钥、内网地址、客户数据先替换为占位符（保留结构仍可识别硬编码凭据问题）；票据示例已脱敏，遮挡字段应填「已脱敏」而非用残片拼凑。
-- **仅作预检/提示，不替代专业判断**：命令预检不替代人工确认；居家隐患不替代持证人员上门检查；用药管家只做时间提醒，不提供用药建议；合规闸门与产线质检的素材均为合成虚构演示，不构成效果承诺。
-- **肖像与品牌合规**：真人换装需本人同意，不得伪造身份或误导性宣传；包装文字/logo 可能被改乱，建议后期贴回真实产品图；口播台词避免绝对化用语与效果承诺。
-- **一致性写法**：身份锁定必须写在提示词最前面；多套造型每次都用同一张原始参考图，不要拿上一张产出继续改，否则误差逐张累积。视觉模型交叉比对不等于权威人脸识别。
-- **视频稳定性**：控运动是最不稳的部分，需把运动写成可测量数字（起点百分比、时间轴、至少穿过 N 个参照物）并锁定机位；商品类让主体完全静止、只动光影最稳。
-- **水印传递**：首帧图自带的「AI 生成」水印会原样带进视频，图片与视频命令都要加 `--watermark false`。
-- **长片超时**：30 秒 1080P 生成在十分钟量级，用 `--async` 取 `task_id` 后手动轮询，避免客户端轮询超时。
-- **时间戳与展示精度**：视频摘要输出为整 5 秒刻度，且总体摘要中的总时长可能与实际输入略有偏差（输入 36 秒、摘要写「约 35 秒」，见 [视频摘要](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-data/token-plan-playbook-video-digest.md)）；需要精确时间轴时以本地 ffmpeg 切分信息为准。
-- **联网结果时效**：价格、天气、政策类输出为运行当时的实时结果，政策以官方最新发布为准。
-- **文档节选影响复现**：多篇玩法的 diff / 代码为便于阅读做了节选，按节选输入复跑时条目数与措辞会与页面展示不同。
-
-> **注意**：部分页面内嵌预览与生成参数不一致（如空镜短片页面为 540p 压缩预览，实际生成 1080P），评估画质时以下载的原始成片为准，不要以页面预览判断模型能力。
+- **数据边界**：代码、合同、票据进上下文即发送到服务端。真实密钥、内网地址、客户数据先替换为占位符（保留结构，模型仍能识别硬编码凭据类问题）；含个人信息的大表优先走「模型写脚本、本地跑数据」路线。
+- **提示词硬约束**：身份锁定/主体锁定写在第一句；数字与事实「只能来自原稿」；找不到的字段写「页面未提供」；输出固定 JSON schema 并显式要求 `not_issues` 误报自查，可显著降低编造与凑数。
+- **合规**：真人照片换装须获本人同意，不得用于伪造身份或误导性宣传；口播文案避免绝对化用语与效果承诺；居家安全排查不替代专业检测，燃气/电路/承重需持证人员上门。
+- **示例素材声明**：各玩法页面的产出均为 AI 生成的演示素材（部分为虚构品牌、机构、产线与政策场景），不构成效果承诺；联网查证结果为运行当时的实时信息，政策类以官方最新发布为准。
 
 ## 来源文档
 
-- [玩法概览](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-overview)
 - [玩法攻略](../../raw/token-plan-user-guide/token-plan-playbook-overview-root.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-overview-root)
+- [玩法概览](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-overview)
+- [HappyWan 玩法](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-happywan.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-happywan)
 - [AI Coding / 开发](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-coding.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-coding)
 - [合规闸门 · 改前改后各截一张图](../../raw/_short/token-plan-playbook-compliance-gate-8536197a9114aeab.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-compliance-gate)
 - [AI Coding · 给现有系统加功能](../../raw/_short/token-plan-playbook-ai-coding-feature-e154a3b75b51dad5.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-ai-coding-feature)
-- [Qoder 搭个人小工具](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-coding/token-plan-playbook-qoder-tool.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-qoder-tool)
+- [时段换画风 · 不重生成，运镜照旧](../../raw/_short/token-plan-playbook-happywan-style-edit-c4534c663d5cf385.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-happywan-style-edit)
+- [45s 一次性直出 · 四季短片连转场带配乐一次出](../../raw/_short/token-plan-playbook-happywan-45s-32b00ab79c61c4ca.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-happywan-45s)
 - [一句话生成可玩小游戏](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-coding/token-plan-playbook-mini-game.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-mini-game)
 - [文档驱动开发 · 一份文档换一个系统](../../raw/_short/token-plan-playbook-doc-driven-dev-8f2d9ecd95fc1526.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-doc-driven-dev)
 - [AI 代码安全审计 · 定位到修复](../../raw/_short/token-plan-playbook-code-security-708e324d98d8a749.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-code-security)
-- [代码调研 · 摸清陌生项目架构](../../raw/_short/token-plan-playbook-code-survey-2822382016630c3c.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-code-survey)
 - [界面体检 · 截图挑毛病与定位报错](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-coding/token-plan-playbook-ui-review.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-ui-review)
+- [代码调研 · 摸清陌生项目架构](../../raw/_short/token-plan-playbook-code-survey-2822382016630c3c.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-code-survey)
 - [截图变代码 · 数据看板照结构还原](../../raw/_short/token-plan-playbook-screenshot-to-code-7ba30651d1162fcc.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-screenshot-to-code)
 - [提交信息 · 一上午的改动自动拆 commit](../../raw/_short/token-plan-playbook-commit-writer-94e9697f7fd63dec.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-commit-writer)
-- [命令预检 · 执行前先过一道风险检查](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-coding/token-plan-playbook-cmd-guard.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-cmd-guard)
 - [代码评审 · PR 合并前先过一遍 diff](../../raw/_short/token-plan-playbook-code-review-6207a5946b902e22.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-code-review)
-- [电影级空镜短片 · 一条提示词出 30 秒 1080P 素材](../../raw/_short/token-plan-playbook-cinematic-broll-c43be96de389e198.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-cinematic-broll)
+- [Qoder 搭个人小工具](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-coding/token-plan-playbook-qoder-tool.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-qoder-tool)
 - [自媒体 / 内容创作](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-content.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-content)
-- [睡前故事配音](../../raw/_short/token-plan-playbook-bedtime-story-tts-1cff107f4ff37a83.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-bedtime-story-tts)
 - [儿童趣味动物视频生成](../../raw/_short/token-plan-playbook-kids-animal-video-967074b83405e018.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-kids-animal-video)
+- [电影级空镜短片 · 一条提示词出 30 秒 1080P 素材](../../raw/_short/token-plan-playbook-cinematic-broll-c43be96de389e198.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-cinematic-broll)
+- [睡前故事配音](../../raw/_short/token-plan-playbook-bedtime-story-tts-1cff107f4ff37a83.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-bedtime-story-tts)
 - [个人 IP 头像 / 表情包](../../raw/_short/token-plan-playbook-ip-avatar-sticker-bbdec5f462619dd0.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-ip-avatar-sticker)
 - [小红书封面图 / 文案一次出](../../raw/_short/token-plan-playbook-redbook-cover-ccd936ef7e545cbb.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-redbook-cover)
 - [短剧脚本 · 把干货稿改成能拍的分镜](../../raw/_short/token-plan-playbook-drama-script-32b767e255cc1c6a.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-drama-script)
-- [让人物动起来 · 图生视频精准控运动](../../raw/_short/token-plan-playbook-motion-control-2a1315caacc167b5.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-motion-control)
 - [商品图变展示视频 · 静图秒变主图短视频](../../raw/_short/token-plan-playbook-product-video-c4f20a17c5e5038f.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-product-video)
-- [产线质检 · 视频看一遍逐件判定](../../raw/_short/token-plan-playbook-production-line-qc-a20f438fb3424ba4.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-production-line-qc)
-- [异构任务台账 · 一个入口全收](../../raw/_short/token-plan-playbook-auto-mixed-tasks-913c741511d3e70d.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-auto-mixed-tasks)
+- [让人物动起来 · 图生视频精准控运动](../../raw/_short/token-plan-playbook-motion-control-2a1315caacc167b5.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-motion-control)
+- [人物一致性换装组照 · 锁住这张脸，只换衣服和场景](../../raw/_short/token-plan-playbook-outfit-change-6fe25554acf7440f.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-outfit-change)
 - [资料与数据处理](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-data.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-data)
+- [产线质检 · 视频看一遍逐件判定](../../raw/_short/token-plan-playbook-production-line-qc-a20f438fb3424ba4.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-production-line-qc)
+- [表格分析 · 脏数据出结论](../../raw/_short/token-plan-playbook-sheet-analysis-469d63b26deef69d.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-sheet-analysis)
+- [异构任务台账 · 一个入口全收](../../raw/_short/token-plan-playbook-auto-mixed-tasks-913c741511d3e70d.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-auto-mixed-tasks)
 - [网页提数 · 指定字段抓成表](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-data/token-plan-playbook-web-extract.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-web-extract)
 - [合同体检 · 挑出对我不利的条款](../../raw/_short/token-plan-playbook-contract-review-f857f12da37cd85e.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-contract-review)
 - [票据 / 文档识别归档](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-data/token-plan-playbook-invoice-ocr.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-invoice-ocr)
@@ -136,22 +138,21 @@ export API_KEY="sk-sp-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 - [周报汇总 · 五封邮件汇成四列进度表](../../raw/_short/token-plan-playbook-weekly-report-26be3479e515e599.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-weekly-report)
 - [长图变数据 · 促销图抽字段 + 文案风险初筛](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-data/token-plan-playbook-poster-audit.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-poster-audit)
 - [视频摘要 · 按时间线拆片段](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-data/token-plan-playbook-video-digest.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-video-digest)
-- [生活娱乐](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-life.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-life)
-- [截图查证 · 看图联网下结论一次跑完](../../raw/_short/token-plan-playbook-auto-screenshot-verify-d026802c12615d37.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-auto-screenshot-verify)
-- [人物一致性换装组照 · 锁住这张脸，只换衣服和场景](../../raw/_short/token-plan-playbook-outfit-change-6fe25554acf7440f.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-outfit-change)
-- [老照片修复上色 / 证件照换装](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-life/token-plan-playbook-old-photo.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-old-photo)
+- [命令预检 · 执行前先过一道风险检查](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-coding/token-plan-playbook-cmd-guard.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-cmd-guard)
 - [品牌虚拟代言人 · 一张形象图出 15 秒口播成片](../../raw/_short/token-plan-playbook-brand-spokesperson-5e3affba92899eba.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-brand-spokesperson)
-- [OpenClaw 个人任务管家](../../raw/_short/token-plan-playbook-openclaw-agent-9d910d09586aa9a6.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-openclaw-agent)
+- [截图查证 · 看图联网下结论一次跑完](../../raw/_short/token-plan-playbook-auto-screenshot-verify-d026802c12615d37.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-auto-screenshot-verify)
+- [生活娱乐](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-life.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-life)
+- [老照片修复上色 / 证件照换装](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-life/token-plan-playbook-old-photo.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-old-photo)
 - [一句话规划周末出游 · 多步 Agent](../../raw/_short/token-plan-playbook-weekend-planner-d325843fb938098a.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-weekend-planner)
-- [父母用药管家 · 服药 / 开药双提醒](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-life/token-plan-playbook-med-reminder.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-med-reminder)
+- [OpenClaw 个人任务管家](../../raw/_short/token-plan-playbook-openclaw-agent-9d910d09586aa9a6.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-openclaw-agent)
 - [居家安全 · 拍张照排查隐患](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-life/token-plan-playbook-home-hazard.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-home-hazard)
-- [求职职场](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-career.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-career)
+- [父母用药管家 · 服药 / 开药双提醒](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-life/token-plan-playbook-med-reminder.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-med-reminder)
 - [时光影像信 · 把想说的话做成会动、能听的一封信](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-life/token-plan-playbook-photo-letter.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-photo-letter)
-- [简历诊断 · 按 JD 改写](../../raw/_short/token-plan-playbook-resume-doctor-b470a9b687423f13.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-resume-doctor)
+- [求职职场](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-career.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-career)
 - [AI 面试教练 · 出题追问打分](../../raw/_short/token-plan-playbook-interview-coach-55ec312f60d5cb25.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-interview-coach)
+- [教育社群故事化群日报](../../raw/_short/token-plan-playbook-group-daily-report-2a0de664d878af72.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-group-daily-report)
+- [简历诊断 · 按 JD 改写](../../raw/_short/token-plan-playbook-resume-doctor-b470a9b687423f13.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-resume-doctor)
 - [三维 CAD 建模 · 出 STEP/STL 文件](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-career/token-plan-playbook-cad-3d.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-cad-3d)
 - [交互式教育解题 · 一题变讲解网页](../../raw/token-plan-user-guide/token-plan-playbook-overview-root/token-plan-playbook-career/token-plan-playbook-edu-solver.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-edu-solver)
-- [教育社群故事化群日报](../../raw/_short/token-plan-playbook-group-daily-report-2a0de664d878af72.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-group-daily-report)
-- [表格分析 · 脏数据出结论](../../raw/_short/token-plan-playbook-sheet-analysis-469d63b26deef69d.md) · [官网](https://help.aliyun.com/zh/model-studio/token-plan-playbook-sheet-analysis)
 
 

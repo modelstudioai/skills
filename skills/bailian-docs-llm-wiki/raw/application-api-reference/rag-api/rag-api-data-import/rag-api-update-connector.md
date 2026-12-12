@@ -26,7 +26,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-update-connector
 
 > **说明**
 >
-> `aclEnabled` 传 `true` 时，资格校验与创建数据集时相同。传 `false` 时，服务端先向 RAG 查询知识库引用情况；关闭成功后清空数据集内文件的当前权限。
+> `aclEnabled` 传 `false` 时，服务端会查询知识库引用情况；关闭成功后清空数据集内文件的当前权限。
 
 <a id="请求体"></a>
 
@@ -37,7 +37,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-update-connector
 | 字段 | 必填 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `connectorId` | 是 | string | 当前工作空间内目标 FILE 数据集的 ID。 |
-| `aclEnabled` | 是 | boolean | `true` 开启，资格校验与创建数据集时相同；`false` 关闭，服务端先向 RAG 查询知识库引用情况。关闭成功后清空数据集内文件的当前权限。 |
+| `aclEnabled` | 是 | boolean | `true` 开启；`false` 关闭，服务端会查询知识库引用情况。关闭成功后清空数据集内文件的当前权限。 |
 
 <a id="请求示例"></a>
 

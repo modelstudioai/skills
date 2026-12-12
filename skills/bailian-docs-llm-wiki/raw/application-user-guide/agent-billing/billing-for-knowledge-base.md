@@ -205,7 +205,7 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 -   **计费规则**：
     -   仅在上传文档时产生费用。已开启 Metadata 抽取但未上传文档的知识库不计费。
     -   计费生效前已创建并开启 Metadata 抽取的知识库，生效后继续上传文档将自动计费，无需二次确认；未开启 Metadata 抽取的知识库不受影响。
-    -   Metadata 抽取只能在创建知识库时设置，已创建的知识库不支持开启或关闭。配置方法请参见[创建知识库](../knowledge-base/rag-knowledge-base.md)。
+    -   Metadata 抽取只能在创建知识库时设置，已创建的知识库不支持开启或关闭。配置方法请参见[创建知识库](../agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)。
 -   **查看用量**：Metadata 抽取的用量即 qwen3.8-flash 的 Token 消耗，可在百炼控制台的[费用用量](https://bailian.console.aliyun.com/cn-beijing/costing-balance/usage-statistics)→**模型用量**中查看，或在[账单详情](https://usercenter2.aliyun.com/finance/expense-report/expense-detail)中查看。
 
 详见[知识库 Metadata 抽取功能计费方式调整通知](https://www.aliyun.com/notice/118787)。
@@ -529,7 +529,7 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 ### 知识库数据量很大，旗舰版的平台存储不够用怎么办？
 
-您可以在创建知识库时，选择使用您自购的 ADB-PG 实例作为向量存储。具体配置方法请参见[创建知识库](../knowledge-base/rag-knowledge-base.md)章节。
+您可以在创建知识库时，选择使用您自购的 ADB-PG 实例作为向量存储。具体配置方法请参见[创建知识库](../agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)章节。
 
 <a id="配置变更跨小时如何计费"></a>
 

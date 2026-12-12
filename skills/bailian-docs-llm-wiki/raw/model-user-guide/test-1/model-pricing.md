@@ -1196,7 +1196,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>glm-5.3</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td><td><p>100万Token</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>16元</p></td><td><p>56元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3-prime</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>16元</p></td><td><p>56元</p></td><td><p>无</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td rowspan="2"><p>glm-5</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>4元</p></td><td><p>18元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>32K&lt;Token≤198K</p></td><td><p>6元</p></td><td><p>22元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td><td><p>100万Token</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td><td><p>100万Token</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>16元</p></td><td><p>56元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3-prime</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>16元</p></td><td><p>56元</p></td><td><p>无</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td rowspan="2"><p>glm-5</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>4元</p></td><td><p>18元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>32K&lt;Token≤198K</p></td><td><p>6元</p></td><td><p>22元</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-14"></a>
 
@@ -1204,7 +1204,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 美国（弗吉尼亚）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.3</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>美国</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>美国</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>美国</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>美国</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
 
 <a id="新加坡-16"></a>
 
@@ -1212,7 +1212,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 新加坡
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>glm-5.3</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>100万Token</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>20.98元</p></td><td><p>65.95元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.1</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤200K</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>100万Token</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>20.98元</p></td><td><p>65.95元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.1</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤200K</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr></tbody></table>
 
 <a id="德国-法兰克福-14"></a>
 
@@ -1220,7 +1220,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 德国（法兰克福）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.3</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
 
 <a id="日本-东京-8"></a>
 
@@ -1228,7 +1228,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 日本（东京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.3</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
 
 <a id="中国香港-9"></a>
 
@@ -1236,7 +1236,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 中国香港
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.2</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
 
 <a id="glm-智谱"></a>
 
@@ -2115,6 +2115,18 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 | qwen-audio-3.1-asr-flash-streaming | 国际 | 6.781元/百万 Token | 5.104元/百万 Token |
 | qwen-audio-3.0-asr-flash-streaming | 国际 | 0.00066元/秒 | 不计费 |
 
+<a id="德国-法兰克福-19"></a>
+
+<a id="德国-法兰克福-19-h4"></a>
+
+#### 德国（法兰克福）
+
+部署范围：欧盟
+
+| 模型 ID（Model ID） | 输入单价 | 输出单价 |
+| --- | --- | --- |
+| qwen-audio-3.0-asr-flash-streaming | 0.00066 元/秒 | 不计费 |
+
 <a id="qwen-audio-asr-filetrans"></a>
 
 <a id="0fa27e11f4nq5"></a>
@@ -2446,9 +2458,9 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 | qwen-audio-3.0-tts-plus | 国际 | 1.49884元 |
 | qwen-audio-3.0-tts-flash | 国际 | 1.12413元 |
 
-<a id="德国-法兰克福-19"></a>
+<a id="德国-法兰克福-20"></a>
 
-<a id="德国-法兰克福-19-h4"></a>
+<a id="德国-法兰克福-20-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3030,9 +3042,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happywan-prime</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.27元/秒</p></td><td><p>0.45元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.54元/秒</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.08元/秒</p></td><td><p>1.8元/秒</p></td></tr><tr><td rowspan="3"><p>happywan</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.3元/秒</p></td><td><p>0.3元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.6元/秒</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td><td><p>1.2元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-20"></a>
+<a id="德国-法兰克福-21"></a>
 
-<a id="德国-法兰克福-20-h4"></a>
+<a id="德国-法兰克福-21-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3094,9 +3106,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-t2v</p></td><td rowspan="3"><p>国际</p></td><td><p>480P</p></td><td><p>0.524594元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.348956元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-t2v</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.798608元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-21"></a>
+<a id="德国-法兰克福-22"></a>
 
-<a id="德国-法兰克福-21-h4"></a>
+<a id="德国-法兰克福-22-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3150,9 +3162,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-i2v</p></td><td rowspan="3"><p>国际</p></td><td><p>480P</p></td><td><p>0.524594元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.348956元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-i2v</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.798608元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-22"></a>
+<a id="德国-法兰克福-23"></a>
 
-<a id="德国-法兰克福-22-h4"></a>
+<a id="德国-法兰克福-23-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3206,9 +3218,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-r2v</p></td><td rowspan="3"><p>国际</p></td><td><p>480P</p></td><td><p>0.524594元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.348956元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-r2v</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.798608元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-23"></a>
+<a id="德国-法兰克福-24"></a>
 
-<a id="德国-法兰克福-23-h4"></a>
+<a id="德国-法兰克福-24-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3262,9 +3274,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输入和输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>happyhorse-1.0-video-edit</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>1.049188元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.798608元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-24"></a>
+<a id="德国-法兰克福-25"></a>
 
-<a id="德国-法兰克福-24-h4"></a>
+<a id="德国-法兰克福-25-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3325,9 +3337,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输入和输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>wan3.0-video-prime</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.45元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.8元/秒</p></td></tr><tr><td rowspan="3"><p>wan3.0-video</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.3元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-25"></a>
+<a id="德国-法兰克福-26"></a>
 
-<a id="德国-法兰克福-25-h4"></a>
+<a id="德国-法兰克福-26-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3389,9 +3401,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>wan2.7-t2v-2026-06-12</p></td><td rowspan="2"><p>全球</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-t2v-2026-04-25</p></td><td rowspan="2"><p>全球</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-t2v</p></td><td rowspan="2"><p>全球</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-t2v-2026-06-12</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-t2v-2026-04-25</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-t2v</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.6-t2v</p></td><td rowspan="2"><p>国际</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="3"><p>wan2.5-t2v-preview</p></td><td rowspan="3"><p>国际</p></td><td><p>480P</p></td><td><p>0.366961元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.733923元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100885元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.2-t2v-plus</p></td><td rowspan="2"><p>国际</p></td><td><p>480P</p></td><td><p>0.146785元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.1-t2v-turbo</p></td><td rowspan="2"><p>国际</p></td><td><p>480P</p></td><td><p>0.264213元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.264213元/秒</p></td></tr><tr><td><p>wan2.1-t2v-plus</p></td><td><p>国际</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-26"></a>
+<a id="德国-法兰克福-27"></a>
 
-<a id="德国-法兰克福-26-h4"></a>
+<a id="德国-法兰克福-27-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3469,9 +3481,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频类型</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="4"><p>wan2.6-i2v-flash</p></td><td rowspan="4"><p>国际</p></td><td rowspan="2"><p>有声视频</p><p><code>audio=true</code></p></td><td><p>720P</p></td><td><p>0.366962元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.550443元/秒</p></td></tr><tr><td rowspan="2"><p>无声视频</p><p><code>audio=false</code></p></td><td><p>720P</p></td><td><p>0.183481元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.275221元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.6-i2v</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="3"><p>wan2.5-i2v-preview</p></td><td rowspan="3"><p>国际</p></td><td rowspan="3"><p>有声视频</p></td><td><p>480P</p></td><td><p>0.366961元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.733923元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100885元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.2-i2v-flash</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>无声视频</p></td><td><p>480P</p></td><td><p>0.110089元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.264213元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.2-i2v-plus</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>无声视频</p></td><td><p>480P</p></td><td><p>0.146785元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.1-i2v-turbo</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>无声视频</p></td><td><p>480P</p></td><td><p>0.264213元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.264213元/秒</p></td></tr><tr><td><p>wan2.1-i2v-plus</p></td><td><p>国际</p></td><td><p>无声视频</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-27"></a>
+<a id="德国-法兰克福-28"></a>
 
-<a id="德国-法兰克福-27-h4"></a>
+<a id="德国-法兰克福-28-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -3555,9 +3567,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频类型</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输入和输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>wan2.7-r2v-2026-06-12</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-r2v</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-r2v-2026-06-12</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.7-r2v</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr><tr><td rowspan="4"><p>wan2.6-r2v-flash</p></td><td rowspan="4"><p>国际</p></td><td rowspan="2"><p>有声视频</p><p><code>audio=true</code></p></td><td><p>720P</p></td><td><p>0.366962元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.550443元/秒</p></td></tr><tr><td rowspan="2"><p>无声视频</p><p><code>audio=false</code></p></td><td><p>720P</p></td><td><p>0.183481元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.275221元/秒</p></td></tr><tr><td rowspan="2"><p>wan2.6-r2v</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.733924元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.100886元/秒</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-28"></a>
+<a id="德国-法兰克福-29"></a>
 
-<a id="德国-法兰克福-28-h4"></a>
+<a id="德国-法兰克福-29-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -4329,9 +4341,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | qwen-plus-character | 全球 | 0.8元 | 2元 |
 | qwen-flash-character | 全球 | 0.25元 | 1.5元 |
 
-<a id="德国-法兰克福-29"></a>
+<a id="德国-法兰克福-30"></a>
 
-<a id="德国-法兰克福-29-h4"></a>
+<a id="德国-法兰克福-30-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -4418,9 +4430,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | --- | --- | --- |
 | decision-model | 0.3元 | 无免费额度 |
 
-<a id="德国-法兰克福-30"></a>
+<a id="德国-法兰克福-31"></a>
 
-<a id="德国-法兰克福-30-h4"></a>
+<a id="德国-法兰克福-31-h4"></a>
 
 #### 德国（法兰克福）
 
