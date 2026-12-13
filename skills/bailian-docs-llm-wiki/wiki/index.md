@@ -79,7 +79,7 @@
 - [agent development multimodal best practices](guides/agent-development-multimodal-best-practices.md) — 33 篇源文档
 - [agent development multimodal guidelines](guides/agent-development-multimodal-guidelines.md) — 13 篇源文档
 - [agent development multimodal products](guides/agent-development-multimodal-products.md) — 4 篇源文档
-- [agent development multimodal sdk](guides/agent-development-multimodal-sdk.md) — 19 篇源文档
+- [agent development multimodal sdk](guides/agent-development-multimodal-sdk.md) — 20 篇源文档
 - [agent development official application aipodcast](guides/agent-development-official-application-aipodcast.md) — 9 篇源文档
 - [agent development official application lingque ccai dialogue analysis aio](guides/agent-development-official-application-lingque-ccai-dialogue-analysis-aio.md) — 47 篇源文档
 - [agent development official application lingque ccai voice dialogue robot](guides/agent-development-official-application-lingque-ccai-voice-dialogue-robot.md) — 54 篇源文档
@@ -227,23 +227,23 @@
 
 ## 横切概念
 
-- [API Key 鉴权与凭证管理](concepts/api-key-authentication.md) — 关联 8 个主题
-- [MCP（模型上下文协议）与工具接入](concepts/mcp.md) — 关联 8 个主题
-- [OpenAI / Anthropic 兼容接口](concepts/openai-compatible-api.md) — 关联 9 个主题
-- [Token 计量与用量统计](concepts/token-and-usage.md) — 关联 8 个主题
-- [业务空间（Workspace）与资源隔离](concepts/workspace-isolation.md) — 关联 8 个主题
-- [函数调用（Function Calling）](concepts/function-calling.md) — 关联 8 个主题
-- [异步任务与轮询调用模式](concepts/async-task-polling.md) — 关联 8 个主题
-- [检索增强生成（RAG）](concepts/rag.md) — 关联 8 个主题
-- [流式输出与 SSE 事件流](concepts/streaming-output.md) — 关联 8 个主题
-- [限流配额（RPM / TPM）与并发](concepts/rate-limiting.md) — 关联 7 个主题
+- [API Key 与鉴权方式](concepts/api-key-and-authentication.md) — 关联 9 个主题
+- [MCP（模型上下文协议）](concepts/model-context-protocol.md) — 关联 8 个主题
+- [OpenAI 兼容接口](concepts/openai-compatible-interface.md) — 关联 8 个主题
+- [Token 计量与上下文长度](concepts/token-usage-and-context.md) — 关联 8 个主题
+- [业务空间与资源隔离](concepts/workspace-isolation.md) — 关联 9 个主题
+- [函数调用与工具调用](concepts/function-calling.md) — 关联 8 个主题
+- [异步任务提交与轮询](concepts/async-task-polling.md) — 关联 8 个主题
+- [检索增强生成（RAG）](concepts/retrieval-augmented-generation.md) — 关联 9 个主题
+- [流式输出（SSE / 增量返回）](concepts/streaming-output.md) — 关联 8 个主题
+- [限流与配额（RPM / TPM / 并发）](concepts/rate-limiting-and-quota.md) — 关联 8 个主题
 
 ## 对比分析
 
-- [Agent 上下文方案对比：知识库、记忆库与长期记忆 API](comparisons/knowledge-base-vs-memory-library.md) — 对比 3 个主题
-- [Agent 调用方案对比：Managed Agents API、OpenAI 兼容 Agents API 与 Flow Agent API](comparisons/managed-agents-vs-openai-compatible-vs-flow-agent-api.md) — 对比 3 个主题
-- [Token 套餐个人版与团队版对比](comparisons/token-plan-personal-vs-team.md) — 对比 2 个主题
-- [实时语音方案对比：实时语音识别、实时语音合成与 Omni 实时交互](comparisons/realtime-asr-vs-tts-vs-omni-realtime.md) — 对比 3 个主题
-- [视觉生成能力对比：图像生成、视频生成与 3D 生成](comparisons/image-vs-video-vs-3d-generation.md) — 对比 3 个主题
-- [语音合成与语音识别 API 对比](comparisons/speech-synthesis-vs-speech-recognition.md) — 对比 2 个主题
+- [Managed Agents API 与 OpenAI 兼容 Agents API 对比](comparisons/managed-agents-api-vs-openai-compatible-agents-api.md) — 对比 2 个主题
+- [Token 计划个人版与团队版对比](comparisons/token-plan-personal-vs-team.md) — 对比 3 个主题
+- [实时语音方案对比：实时 ASR、实时 TTS 与 Omni 实时对话](comparisons/realtime-asr-vs-tts-vs-omni.md) — 对比 3 个主题
+- [智能体开发路径对比：托管 Agent、LLM 应用与沙箱](comparisons/managed-agents-vs-llm-application-vs-sandbox.md) — 对比 3 个主题
+- [知识库与记忆库对比：RAG 检索与长期记忆如何选](comparisons/knowledge-base-vs-memory-library.md) — 对比 3 个主题
+- [语音合成与语音识别 API 对比](comparisons/speech-synthesis-vs-recognition.md) — 对比 2 个主题
 

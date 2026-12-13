@@ -1,164 +1,131 @@
 # agent development miaobi miaoce shenjiao
 
-全妙系列（妙笔 / 妙策 / 智能审校 / 深度写作）是百炼应用广场中面向传媒、政务、营销等垂直行业的内容创作类 Agent 产品，以行业化写作模型 + 素材检索 + 多智能体编排为核心能力。开发者既可以直接使用 SaaS 控制台完成选题、写作、审校、成片链路，也可以通过 OpenAPI 接入自定义数据源、视频混剪等能力，将全妙能力嵌入自有业务系统。本文汇总各模块的功能边界、关键参数、接入方式与计费/限制，详见 [妙笔、妙策和审校](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/miaobi-miaoce-shenjiao.md)。
+妙笔、妙策、智能审校是百炼应用广场中「全妙」系列面向传媒与政务场景的内容生产 Agent 组合：妙策负责热点选题与策划提案，妙笔负责文体化写作与多模态加工，智能审校负责成稿的合规与事实性校验，深度写作则以 multi-agent 方式产出研究型长文。本文汇总各能力的入口、写作链路、关键参数配额、计费与 API 接入方式，供集成开发者参考。
 
-## 一、模块与能力矩阵
+## 能力构成与入口
 
-| 模块 | 定位 | 入口 | 主要输出 |
-| --- | --- | --- | --- |
-| AI 妙笔 | 行业化文本创作（多模态辅助） | 妙笔控制台首页 | 文章、标题/摘要、配图 |
-| AI 妙策 | 热点话题分析与选题策划 | 妙笔内选题入口 | 切入点分析、策划提案（文本 / Xmind / Word） |
-| 智能审校 | 内容质量与合规审查 | 内容理解 Agent > 智能审校 | 分级标注的审校结果 |
-| 深度写作 | multi-agent deep research | 内容创作 Agent > 深度写作 | 研究报告、监控日报、专题片脚本 |
-| 配套能力 | 套红、政务公文库、PPT 生成、视频混剪（一键成片） | 独立开通 | 国标公文、PPT、成片视频 |
+统一入口：百炼[应用广场](https://bailian.console.aliyun.com/?tab=app#/app-market/all) → **全妙-妙策、妙搜、妙笔、妙读** → 选择子产品；也可直接访问[妙笔控制台](https://aimiaobi.console.aliyun.com/?product_code=g_broadscope_media&from=bailian#/home)。
 
-产品入口：百炼[应用广场](https://bailian.console.aliyun.com/?tab=app#/app-market/all) → **全妙-妙策、妙搜、妙笔、妙读** → 妙笔；或直接访问 `aimiaobi.console.aliyun.com`。
+| 能力 | 定位 | 入口 |
+| --- | --- | --- |
+| AI 妙笔 | 行业化文体写作（传媒/公文/营销/事务/自定义） | 首页写作卡片 |
+| AI 妙策 | 热点话题榜、话题分析、选题策划提案 | 妙策页面 |
+| 智能审校 | 内容质量、政敏、事实性、图片审核 | 内容理解 Agent > 智能审校 |
+| 深度写作 | deep research 型多智能体长文/报告 | 内容创作 Agent > 深度写作 |
+| 配套能力 | 智能配图、搜索素材、素材库、AI 工具箱、一键成片、PPT 生成、视频混剪 | 编辑器内 / 独立开通 |
 
-## 二、妙笔：写作方式与关键参数
+产品定位与写作场景说明见 [AI妙笔产品概述](../../raw/_short/product-overview-for-amb-d954dba7c17c8d7a.md)。
 
-### 2.1 三种写作方式
+## 写作链路与支持的文体
 
-依据 [2025年2月26日更新-妙笔](../../raw/_short/february-26-2025-update-miaobi-94c6559214db2e22.md)：
+妙笔提供三种写作方式（每种文体最多支持 3 种）：
 
-- **直接写作**：全文体支持。填写主题 → 选择文体/篇幅/语言/篇数 → 一次性生成，速度快但细节可控性弱。
-- **分步骤写作**：`主题 → 大纲 → 摘编 → 文章` 四步，每步可编辑、删除、新增、重新生成，并可为大纲条目绑定素材，适合已有大纲框架或要求可控生成的场景。
-- **高级模式**：全文体支持。以「主题 + prompt」写作，prompt 支持 `##角色 / ##技能 / ##限制` 结构化写法，可开启互联网搜索补素材、挂载自定义素材、限制篇幅。
+- **直接写作**：所有文体支持。输入主题 + 标题，选择文体、篇幅、输出语言、生成篇数后一次性出稿，速度快但细节可控性弱。
+- **分步骤写作**：主题 → 大纲 → 摘编 → 文章。每一步可编辑、删除、新增、重新生成，并可对单条大纲绑定素材，适合已有大纲框架或需要精准控制章节的场景。
+- **高级模式**：所有文体支持。以「写作主题 + 结构化 prompt」驱动，prompt 支持 `##角色`、`##技能`、`##限制` 等分节写法。
 
-> **注意**：分步骤写作的覆盖范围在各文档中不一致。2025-02-26 更新公告称仅传媒类的新闻评论、新闻报道支持分步骤写作，而 [分步式撰写政务稿（精准控制章节内容）](../../raw/_short/step-by-step-gov-writing-240432db332f288d.md) 等最佳实践仍描述公文类的分步流程。以控制台实际弹出的「选择写作方式」对话框为准。
+文体分类（2025-02-26 全量升级后）：
 
-> **注意**：文体分类存在新旧两套口径。[妙笔首页概览](../../raw/_short/amb-homepage-overview-e53091d95840d185.md) 与 2024/2025-01 公告使用「传媒 / 公文 / 营销 / 办公 / 自定义」；2025-02-26 全量升级后改为「传媒 / 法定公文 / 事务公文 / 营销 / 自定义」，原办公类文体并入事务公文。集成时不要硬编码旧分类名。
+- **法定公文**：国务院规定的 15 种（报告、通告、通报、请示、决定、函、决议、公告、公报、命令、批复、议案、意见、纪要、通知）。
+- **事务公文**：公示、工作汇报、调研报告、意见建议、演讲稿、接待方案、项目书、征求意见、政府意见信、日周月报、学习心得、通用文体。
+- **传媒**：新闻评论、新闻报道、通用文体。
+- **营销**：广告词、小红书笔记、商品测评、朋友圈、公众号、营销宣传文案、视频分镜脚本等。
+- **自定义**：用户自建文体，或通过「文章风格和格式学习」零代码训练文体模型。
 
-### 2.2 参数与上限速查
+> **注意**：文体分类存在版本差异。[妙笔首页概览](../../raw/_short/amb-homepage-overview-e53091d95840d185.md) 与 2025-01-24 更新公告仍使用「传媒/公文/营销/办公」旧四分类，而 [2025年2月26日更新-妙笔](../../raw/_short/february-26-2025-update-miaobi-94c6559214db2e22.md) 已将公文拆分为「法定公文 + 事务公文」并新增 9 个文体。以最新控制台为准。
 
-| 参数 | 取值 / 上限 |
+> **注意**：分步骤写作的适用范围表述不一致。2025-02-26 公告称仅传媒类的新闻评论、新闻报道支持分步骤写作，但 [分步式撰写政务稿（精准控制章节内容）](../../raw/_short/step-by-step-gov-writing-240432db332f288d.md) 仍给出公文分步流程。集成前请在控制台确认目标文体是否提供该入口。
+
+## 关键参数与配额
+
+### 写作输入
+
+| 参数 | 约束 |
 | --- | --- |
-| 写作内容或主题 | 必填，≤ 2000 字 |
-| 高级模式其他指令（prompt） | ≤ 2000 字 |
-| 自定义素材（整体） | 最多 20 条 |
-| 自定义素材（单条大纲） | 最多 3 条 |
-| 文章篇幅 | 下拉选择，最长支持 5000 字以上长文 |
+| 写作内容或主题 / 其他指令 prompt | ≤ 2000 字 |
+| 公文模板字段（以「公示」为例） | 标题/缘由/事项各 ≤1000 字；公示时间 ≤200 字；结语 ≤500 字；主送机关 ≤200 字；发文机关 ≤500 字 |
+| 文章篇幅 | 下拉选择，最高支持 5000 字以上长文 |
 | 生成文章篇数 | 1 / 2 / 3 篇 |
-| 输出语言 | 中文等，下拉选择 |
-| 智能配图 | 8 种风格（默认/水彩/油画/中国画/扁平插画/二次元/素描/3D卡通），比例 1:1、16:9、9:16，单次返回 4 张 |
-| 风格学习语料 | ≥ 1 篇，总字数 ≤ 50000 字 |
-| 公文模板字段 | 标题/缘由/事项 ≤1000 字，公示时间/主送机关 ≤200 字，结语/发文机关 ≤500 字 |
+| 自定义素材（主题步骤、高级模式） | 最多 20 条 |
+| 自定义素材（单条大纲） | 最多 3 条 |
+| 智能配图 | 风格 8 种（默认/水彩/油画/中国画/扁平插画/二次元/素描/3D卡通），比例 1:1、16:9、9:16，单次返回 4 张 |
 
-### 2.3 编辑期能力（AI 工具箱）
+### 素材与信源
 
-生成标题（原生/文采两种风格）、生成摘要、全文续写、全文改写、全文翻译、抽取关键词、一键润色、文风改写（抒情/豪放/含蓄/激动/亲切/励志等）、文章审核（事实性、重复性）、用户评论预测、格式排版。选中文本后的浮窗支持局部标题/摘要/续写/扩写/缩写/翻译/智能配图。生成结果底部会展示与参考资料的**相似比**，可作为原创性参考指标。
+- 素材库分**公共素材库**（同技能组共享）与**我的素材库**；新增方式支持本地上传、外部链接、粘贴纯文本。
+- 搜索素材基于夸克通用搜索引擎，结果可一键加入素材库并在写作时引用。
+- 系统配置 > 写作信源：各数据源「最大采信数量」之和 ≤ 50，不需要的填 0；夸克通用搜索默认 20。权重越高被参考越多。详见 [系统配置](../../raw/_short/system-configuration-c4d9fbc6cd2e0eed.md)。
+- 干预规则支持三类：关键词（作用于写作提示词、写作结果、搜索词、搜索结果）、意图话术（写作提示词、搜索词）、网页链接（过滤参考文章与搜索来源），可设置永久或指定时间范围生效。
 
-### 2.4 风格与格式学习（以稿写稿）
+### 文章风格和格式学习
 
-零代码训练自定义文体：上传本地素材或从素材库添加 → 开始分析（可终止/重新生成/手动调整）→ 采纳并命名文体 → 使用文体创作。冷门、制式、强格式的表格类文章不可学习模仿，详见 [文章风格和格式学习](../../raw/_short/style-imitation-4baf049588b3ffb1.md)。
+至少上传 1 篇文章，总字数 ≤ 50000 字；冷门、制式、强格式表格类文章不可学习。流程为上传素材 → 开始分析（可终止/重新生成/手动调整）→ 采纳并命名文体 → 使用文体创作。
 
-## 三、素材、信源与干预配置
+### 深度写作
 
-- **素材库**：分公共素材库（同技能组共享）与我的素材库；新增方式包括本地上传、外部链接、粘贴纯文本。
-- **搜索素材**：集成夸克通用搜索，结果可一键加入素材库并在写作时作为自定义素材引用。
-- **写作信源**：在系统配置中设置各信源的「最大采信数量」（权重），夸克通用搜索默认 20，**所有信源采信总和不超过 50**，不需要的信源填 0。信源渠道取决于所提供的检索 API。
-- **干预规则**：支持关键词干预（作用于写作提示词、写作结果、搜索词、搜索结果）、意图干预（相似话术，作用于提示词与搜索词）、网页链接干预（过滤参考文章与搜索来源）；可配置定向回复内容与生效时间（永久或指定区间）。
+基于开源 multi-agent 框架的 deep research 实例，配置项见 [深度写作](../../raw/_short/deep-writing-f7636424a84693c8.md)：
 
-配置细节见 [系统配置](../../raw/_short/system-configuration-c4d9fbc6cd2e0eed.md)。
+- 本地参考文档 ≤10 个（txt/doc/pdf，单文件 ≤10MB）；数据表 ≤3 个（csv/xlsx，单文件 ≤10MB）。
+- 写作信源：互联网搜索（可指定网址并开启「限定权威数据源」）、本地文档、API 引入数据源、授权 OSS 对接。
+- 子 Agent：项目经理、数据收集员、报告撰写师**必选且不可关闭**；数据分析员可选，开启后可选择「仅图表」或「图表 + 原始数据表格」。
+- 方法论模板：案头调研报告、市场分析报告、消费者洞察报告、纪录片脚本等。
 
-> **注意**：自定义素材并非强制采信。FAQ 明确说明「系统会有一定机率参考其数据」，仅权重较高；对事实性要求严格的场景应配合审校与信源限定，不要假设素材内容必然出现在成文中。
+### 智能审校
 
-## 四、妙策：选题分析与策划
+入口在「内容理解 Agent > 智能审校」，支持 Word/PDF 上传（**PDF 内容为图片暂不支持**）、粘贴纯文本、素材库选取。审校设置含五部分：审校维度、标记样式、词典、规则库、信源。
 
-聚合热点话题榜与平台话题榜，提供四个切入点维度：
+- 维度：内容准确性、格式规范、内容结构、政治性、安全合规、法律错误、其他专业知识错误、事实性审核（正确项/错误项，需配信源）、图片审核、自定义词库、规则库。
+- 规则库文件支持 `.xlsx/.xls/.doc/.docx/.pdf`，≤20MB，建议按官方 Excel 模板上传。
+- 事实性审核信源最多 10 个。
 
-- **网页（网友）视角**：聚合选题下新闻的网友观点，列出占比前 80% 的态度；
-- **热门视角**：当前话题下热度最高的多条新闻切入点；
-- **时效视角**：最近发表的前 10 条新闻切入点；
-- **新颖视角**：尚无媒体使用过的切入点。
+## 妙策：选题到成稿的联动
 
-基于所选视角生成策划提案（主题、主题摘要、段落大纲、大纲要求描述），支持思维导图 / Word 下载，并可联动妙笔分步骤写作。
+话题分析提供四个切入视角：网友（网页）观点聚合、热门、时效（最近 10 条新闻）、新颖（尚无媒体使用的角度）。基于所选视角与素材生成策划提案，内容含主题、主题摘要、段落大纲、大纲要求描述，支持思维导图（Xmind）与 Word 导出，并可**联动妙笔分步骤撰写**。
 
-**API 接入（自定义数据源）**：按 Token 后付费，仅开通不收费。
+> **注意**：视角命名在不同文档中不一致——2024-02-28 公告写作「网友、热门、时效、新颖度」，[AI妙策](../../raw/_short/ai-miaoce-405655cca16e9a90.md) 中同一维度称为「网页视角选题」，实际含义为聚合新闻下的网友观点。
+
+## API 与集成
+
+妙策自定义数据源提供异步任务式接口（提交 → 查询 → 导出）：
 
 | 接口 | 用途 |
 | --- | --- |
-| `SubmitCustomSourceTopicAnalysis` | 提交自定义源话题选题分析任务 |
+| `SubmitCustomSourceTopicAnalysis` | 用自定义数据源创建热点话题分析任务 |
 | `GetCustomSourceTopicAnalysisTask` | 查询任务结果 |
 | `ExportCustomSourceAnalysisTask` | 导出任务结果 |
 
-模型规格：全妙-Plus 0.002 元/千 Token；全妙-Max 0.06 元/千 Token（输入+输出总 Token 计费）。详见 [计费说明（妙策-自定义数据源）](../../raw/_short/billing-document-miaoce-custom-data-source-11fc07e66a1ed255.md)。
+视频混剪通过 `AsyncCreateClipsTimeLine` 异步创建。PPT 生成可对接客户自有知识库：若已完成切片、向量化与检索（自建 RAG），可直接通过 API 引入数据源；否则建议开通「妙搜」完成预处理。
 
-## 五、智能审校
+## 计费要点
 
-基于千问最新系列模型，入口为**内容理解 Agent > 智能审校**。支持上传 Word / PDF（**PDF 中图片形式的内容暂不支持**）、粘贴纯文本或从素材库选取。
+- **妙笔（含妙策）/深度写作/标书生成**：版本费 + 增购。体验版 0 元/21 天（200 次推理、1 并发）；团队轻量版 59 元/月（200 次）；团队标准版 99 元/月（1000 次、深度写作 1 次）；企业专业版 22333 元/月（不限推理额度、2 并发）；企业定制版 62333 元/月。增购：深度写作 20 元/次，标书生成 30 元/次。
+- **政务公文配套工具**（商品 code `sfm_documenttools_public_cn`，含智能审校/套红/政务公文库）：文本审校 0.05 元/千字/次，图片审校 0.003 元/次，视频审校 0.003 元/张（按抽帧数量），事实性审校 0.042 元/次；政务公文库 0.5 元/次（含 feed 流加载）；国标套红 0.5 元/次，定制模板 8640 元/套。详见 [计费说明（政务公文配套工具）](../../raw/_short/government-document-tool-billing-1afe368b6341784c.md)。
+- **PPT 生成**：需单独开通。体验版 20 次；轻量版 15 元/月（10 次）；标准版 100 元/月（100 次）；专业版 1000 元/月（1110 次）；定制版 5000 元/月（6250 次）。增购 1 元/次，自有模板导入 6000 元/套。**额度在点击「基于大纲生成 PPT」时消耗**，仅生成大纲不计费。
+- **妙策-自定义数据源 API**：按输入+输出总 Token 后付费，仅开通不收费。全妙-Plus 0.002 元/千 Token，全妙-Max 0.06 元/千 Token。
+- **视频混剪**：按上传源素材时长 0.5 元/分钟，默认 2 并发；扩并发 0.1 元/分钟。
 
-审校设置分五部分：
+## 使用建议与限制
 
-1. **审校维度**：内容准确性、格式规范、内容结构、政治性问题、安全合规、法律错误、其他专业知识错误、事实性审核（正确项/错误项，需配信源）、图片审核、自定义词库、规则库审核；每个一级维度下有细分维度。
-2. **标记样式**：8 类标记（一级至四级错误、词典、规则库、事实性正确/错误），可设标记背景或标记文字及颜色。
-3. **词典**：关键词、建议词、审校依据、例外语境；支持新增、批量导入、下载全部、批量删除。
-4. **规则库**：上传 `.xlsx/.xls/.doc/.docx/.pdf`，**单文件 ≤ 20 MB**，建议按模板 Excel 上传以获得更好效果。
-5. **信源**：事实性审核参考信源，**最多 10 个**。
-
-计费（后付费，商品 code `sfm_documenttools_public_cn`）：文本审校 0.05 元/千字/次；图片审校 0.003 元/次；视频审校 0.003 元/张（按抽帧实际图片数计费）；事实性审校 0.042 元/次。同商品还包含政务公文库（0.5 元/次请求）与套红（国标 0.5 元/次成功套红，定制模板 8640 元/套）。详见 [计费说明（政务公文配套工具）](../../raw/_short/government-document-tool-billing-1afe368b6341784c.md)。
-
-## 六、深度写作（multi-agent）
-
-基于开源 multi-agent 框架的 deep research 实例，入口 **内容创作 Agent > 深度写作**。
-
-- **子 Agent**：项目经理（任务规划与阶段成果检查）、数据收集员（联网检索与资料整理）、报告撰写师（成文）为**必选且不可关闭**；数据分析员（离线/在线数据分析与图表绘制）为可选，可选择「仅图表」或「图表 + 原始数据表格」两种呈现方式。
-- **素材上传**：参考文档最多 10 个（txt/doc/pdf，单文件 ≤10 MB）；数据表最多 3 个（csv/xlsx，单文件 ≤10 MB）。
-- **写作信源**：默认互联网搜索，可添加指定网址并开启「限定权威数据源」开关，仅从可信站点检索；也支持本地文档、API 引入数据源、授权 OSS 对接。
-- **方法论**：官方提供案头调研报告、市场分析报告、消费者洞察报告、纪录片脚本等模板。
-
-详见 [深度写作](../../raw/_short/deep-writing-f7636424a84693c8.md)。
-
-## 七、计费与配额
-
-妙笔采用「版本费 + 增购服务」模式，版本内含额度（见 [计费说明（妙笔）](../../raw/_short/miaobi-billing-b440ad7a89ae27e6.md)）：
-
-| 版本 | 价格 | 推理额度 | 深度写作 | 标书写作 | 并发 |
-| --- | --- | --- | --- | --- | --- |
-| 体验版 | 0 元/21 天 | 200 次 | - | - | 1 |
-| 团队轻量版 | 59 元/月 | 200 次 | - | 1 次 | 1 |
-| 团队标准版 | 99 元/月 | 1000 次 | 1 次 | 1 次 | 1 |
-| 企业专业版 | 22333 元/月 | 不限额 | 2 次 | 1 次 | 2 |
-| 企业定制版 | 62333 元/月 | 不限额 | 4 次 | 2 次 | 2 |
-
-增购：深度写作 20 元/次，标书生成 30 元/次（后付费）。
-
-其他独立开通项：
-
-- **PPT 生成**（`sfm_pptgeneration_public_cn`）：体验版 0 元/21 天 20 次；轻量 15 元/月 10 次；标准 100 元/月 100 次；专业 1000 元/月 1110 次；定制 5000 元/月 6250 次。超量 1 元/次，自有模板导入 6000 元/套（定制版购满 12 个月赠 1 次导入）。**额度消耗点为「基于大纲生成 PPT」，仅生成大纲不计次**。
-- **视频混剪**：按上传视频源素材时长计费，0.5 元/分钟，默认 2 并发；扩并发 0.1 元/分钟。接口 `AsyncCreateClipsTimeline`。
-
-> **注意**：SaaS 与 API 计费口径不同——妙笔 SaaS 按「推理次数」计配额，妙策自定义数据源 API 按 Token 后付费，视频混剪按素材时长计费。做成本估算时不要混用单位。
-
-> **注意**：PPT 体验版配额（20 次）高于团队轻量版（10 次），属文档中的既有数值，实际以购买页为准。
-
-## 八、使用方式建议（面向集成方）
-
-1. **纯 SaaS 场景**：控制台完成「妙策选题 → 妙笔写作 → 智能审校 → 套红/PPT/一键成片」链路，无需开发。
-2. **数据接入场景**：已有 RAG（切片、向量化、检索）能力时，通过 API 引入自有数据源；否则建议先开通妙搜完成存储与索引构建。
-3. **任务型 API 场景**：妙策自定义数据源与视频混剪均为**异步任务**模式（提交 → 查询 → 导出），需自行实现轮询与超时重试。
-4. **Prompt 组织**：按「文章类型 → 主题 → 必要提示词 → 反向要求（不写什么）→ 立场」逐级补全；已有大纲或要求可控生成时优先分步写作；已有外部素材时优先手动引用。参考 [常见FAQ](../../raw/_short/faq-for-using-quanmiao-series-products-4b77482a4997b383.md)。
-
-## 九、限制与注意事项
-
-- 生成内容不保证事实正确，政务/传媒等强合规场景必须经过智能审校（含事实性审核并配置信源）后再发布。
-- 公文类文体建议使用模板输入（标题、缘由、事项、主送机关、发文机关、发文时间等），以保证关键信息完整；国标套红仅覆盖 15 种法定公文。
-- 强格式表格类文档不支持风格学习；PDF 中以图片承载的内容不支持审校。
-- 素材、信源、规则库均有硬性数量/体积上限（见第二、五、六节），超限需拆分任务。
-- 政务公文库为第三方公开公文聚合，按月更新（重大事件期间可达 T+7），按请求次数计费，**首页 feed 流加载也计次**，高频轮询会显著抬高成本。
-- 免费试用额度（妙笔、政务公文配套工具）需通过官方渠道申领，配套工具试用联系钉群 166725003249。
+1. **prompt 分层构造**：文章类型 → 主题 → 必要提示词 → 反向要求（不写什么）→ 立场说明，逐级细化，参考 [常见FAQ](../../raw/_short/faq-for-using-quanmiao-series-products-4b77482a4997b383.md)。
+2. **链路选型**：追求速度用直接写作；已有大纲或需精准控制章节用分步骤写作；需要角色/技能/限制等复杂约束用高级模式。通用文体链路已跳过摘编环节以节约推理次数。
+3. **素材优先级**：自定义素材权重高于自动补充素材，但系统只是「有一定机率参考」，并非强制引用；对事实性要求高的场景应配合审校的事实性校验与信源限定。
+4. **成稿加工**：AI 工具箱提供生成标题（原生/文采两种风格）、摘要、全文续写/改写/翻译、抽取关键词、一键润色、文风改写、文章审核、用户评论预测、格式排版；划选文本可快捷生成小标题、摘要、续写、扩写、缩写、翻译、智能配图。
+5. **结果评估**：生成完成后编辑区底部展示与参考资料的相似比，可作为原创性初筛指标；不满意可用「结果干预」删改引用源后重新生成，或「换一换」直接换/扩写/缩写。
+6. **并发限制**：体验版至标准版均为 1 并发，专业版及以上 2 并发；批量集成需评估排队与重试策略。
+7. **存储**：公共云版本支持自定义存储（OSS 对象存储）。
 
 ## 来源文档
 
-- [妙笔、妙策和审校](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/miaobi-miaoce-shenjiao.md) · [官网](https://help.aliyun.com/zh/model-studio/miaobi-miaoce-shenjiao)
 - [更新公告](../../raw/_short/update-announcement-8f2c2e996e8ff147.md) · [官网](https://help.aliyun.com/zh/model-studio/update-announcement)
 - [功能更新](../../raw/_short/miaobi-and-miaoce-function-update-23a520d48406da3d.md) · [官网](https://help.aliyun.com/zh/model-studio/miaobi-and-miaoce-function-update)
 - [2025年2月26日更新-妙笔](../../raw/_short/february-26-2025-update-miaobi-94c6559214db2e22.md) · [官网](https://help.aliyun.com/zh/model-studio/february-26-2025-update-miaobi)
 - [2025年1月24日更新-全妙解决方案类产品](../../raw/_short/2025-1-24-function-update-announcement-quanmiao--7545f3acd6e09810.md) · [官网](https://help.aliyun.com/zh/model-studio/2025-1-24-function-update-announcement-quanmiao-saas)
 - [2024年3月11更新-AI全妙系列 V2.2.2](../../raw/_short/update-2024-03-11-ai-quanmiao-v2-2-e6d559d8d9d16df8.md) · [官网](https://help.aliyun.com/zh/model-studio/update-2024-03-11-ai-quanmiao-v2-2)
+- [2024年3月1更新-AI全妙系列 V2.2.1](../../raw/_short/update-2024-03-01-ai-quanmiao-v2-2-13b6958c10069ace.md) · [官网](https://help.aliyun.com/zh/model-studio/update-2024-03-01-ai-quanmiao-v2-2)
 - [2024年2月28更新-AI全妙系列 V2.2](../../raw/_short/update-2024-02-28-ai-quanmiao-v2-3ca1e48a72ba42c5.md) · [官网](https://help.aliyun.com/zh/model-studio/update-2024-02-28-ai-quanmiao-v2)
 - [2023年12月19更新-AI妙笔V2.1](../../raw/_short/update-2023-12-19-amb-v2-035a588635c05291.md) · [官网](https://help.aliyun.com/zh/model-studio/update-2023-12-19-amb-v2)
-- [计费说明（妙笔）](../../raw/_short/miaobi-billing-b440ad7a89ae27e6.md) · [官网](https://help.aliyun.com/zh/model-studio/miaobi-billing)
 - [计费说明（政务公文配套工具）](../../raw/_short/government-document-tool-billing-1afe368b6341784c.md) · [官网](https://help.aliyun.com/zh/model-studio/government-document-tool-billing)
+- [计费说明（妙笔）](../../raw/_short/miaobi-billing-b440ad7a89ae27e6.md) · [官网](https://help.aliyun.com/zh/model-studio/miaobi-billing)
 - [计费说明（PPT生成）](../../raw/_short/ppt-generation-billing-8b613b9db93c8881.md) · [官网](https://help.aliyun.com/zh/model-studio/ppt-generation-billing)
 - [计费说明（妙策-自定义数据源）](../../raw/_short/billing-document-miaoce-custom-data-source-11fc07e66a1ed255.md) · [官网](https://help.aliyun.com/zh/model-studio/billing-document-miaoce-custom-data-source)
 - [计费说明（视频混剪）](../../raw/_short/billing-description-video-mixing-1b92f33a19b84795.md) · [官网](https://help.aliyun.com/zh/model-studio/billing-description-video-mixing)
@@ -168,26 +135,26 @@
 - [功能界面](../../raw/_short/function-interface-41685fac48de2ed7.md) · [官网](https://help.aliyun.com/zh/model-studio/function-interface)
 - [妙笔首页概览](../../raw/_short/amb-homepage-overview-e53091d95840d185.md) · [官网](https://help.aliyun.com/zh/model-studio/amb-homepage-overview)
 - [直接生成](../../raw/_short/direct-generation-60dffd164a852bf3.md) · [官网](https://help.aliyun.com/zh/model-studio/direct-generation)
-- [妙笔-分布生成创作文章](../../raw/_short/step-by-step-generation-42b9bf50c39e61a8.md) · [官网](https://help.aliyun.com/zh/model-studio/step-by-step-generation)
 - [智能配图](../../raw/_short/smart-image-generation-e8f9f60ebe3d0d48.md) · [官网](https://help.aliyun.com/zh/model-studio/smart-image-generation)
-- [AI工具箱](../../raw/_short/ai-toolbox-c0542f5b254db330.md) · [官网](https://help.aliyun.com/zh/model-studio/ai-toolbox)
 - [搜索素材](../../raw/_short/search-materials-493a0e3d8654901a.md) · [官网](https://help.aliyun.com/zh/model-studio/search-materials)
+- [AI工具箱](../../raw/_short/ai-toolbox-c0542f5b254db330.md) · [官网](https://help.aliyun.com/zh/model-studio/ai-toolbox)
 - [素材库](../../raw/_short/material-library-383c0457cc469650.md) · [官网](https://help.aliyun.com/zh/model-studio/material-library)
-- [2024年3月1更新-AI全妙系列 V2.2.1](../../raw/_short/update-2024-03-01-ai-quanmiao-v2-2-13b6958c10069ace.md) · [官网](https://help.aliyun.com/zh/model-studio/update-2024-03-01-ai-quanmiao-v2-2)
-- [文章风格和格式学习](../../raw/_short/style-imitation-4baf049588b3ffb1.md) · [官网](https://help.aliyun.com/zh/model-studio/style-imitation)
 - [系统配置](../../raw/_short/system-configuration-c4d9fbc6cd2e0eed.md) · [官网](https://help.aliyun.com/zh/model-studio/system-configuration)
+- [文章风格和格式学习](../../raw/_short/style-imitation-4baf049588b3ffb1.md) · [官网](https://help.aliyun.com/zh/model-studio/style-imitation)
 - [AI妙策](../../raw/_short/ai-miaoce-405655cca16e9a90.md) · [官网](https://help.aliyun.com/zh/model-studio/ai-miaoce)
-- [深度写作](../../raw/_short/deep-writing-f7636424a84693c8.md) · [官网](https://help.aliyun.com/zh/model-studio/deep-writing)
 - [智能审校](../../raw/_short/article-review-d38d3dc065a44b05.md) · [官网](https://help.aliyun.com/zh/model-studio/article-review)
+- [深度写作](../../raw/_short/deep-writing-f7636424a84693c8.md) · [官网](https://help.aliyun.com/zh/model-studio/deep-writing)
 - [文本写作指导](../../raw/_short/document-writing-best-practices-3f5ef6f1315ceee2.md) · [官网](https://help.aliyun.com/zh/model-studio/document-writing-best-practices)
-- [传媒类文体写作指导](../../raw/_short/media-style-writing-best-practices-7e112ab63944ccdb.md) · [官网](https://help.aliyun.com/zh/model-studio/media-style-writing-best-practices)
+- [妙笔-分布生成创作文章](../../raw/_short/step-by-step-generation-42b9bf50c39e61a8.md) · [官网](https://help.aliyun.com/zh/model-studio/step-by-step-generation)
+- [妙笔、妙策和审校](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/miaobi-miaoce-shenjiao.md) · [官网](https://help.aliyun.com/zh/model-studio/miaobi-miaoce-shenjiao)
 - [没有思路，要谋篇布局](../../raw/_short/use-amb-to-help-writing-4c75295ae72aa032.md) · [官网](https://help.aliyun.com/zh/model-studio/use-amb-to-help-writing)
 - [用已有文章，生成标题摘要等](../../raw/_short/generate-titles-summaries-media-text-922c746830f79a68.md) · [官网](https://help.aliyun.com/zh/model-studio/generate-titles-summaries-media-text)
 - [政务公文写作指导](../../raw/_short/government-document-writing-best-practices-01ee1fe06c61cf15.md) · [官网](https://help.aliyun.com/zh/model-studio/government-document-writing-best-practices)
-- [快速写一篇传媒稿（prompt一步式撰写）](../../raw/_short/quick-media-writing-prompt-a98bf7879e720748.md) · [官网](https://help.aliyun.com/zh/model-studio/quick-media-writing-prompt)
-- [用已有文章，生成标题摘要等](../../raw/_short/generate-titles-summaries-gov-text-cc218a0f47bffce9.md) · [官网](https://help.aliyun.com/zh/model-studio/generate-titles-summaries-gov-text)
-- [常见FAQ](../../raw/_short/faq-for-using-quanmiao-series-products-4b77482a4997b383.md) · [官网](https://help.aliyun.com/zh/model-studio/faq-for-using-quanmiao-series-products)
 - [快速写一篇政务稿（prompt一步式撰写）](../../raw/_short/quick-gov-writing-prompt-81f85817a5d40aa6.md) · [官网](https://help.aliyun.com/zh/model-studio/quick-gov-writing-prompt)
 - [分步式撰写政务稿（精准控制章节内容）](../../raw/_short/step-by-step-gov-writing-240432db332f288d.md) · [官网](https://help.aliyun.com/zh/model-studio/step-by-step-gov-writing)
+- [用已有文章，生成标题摘要等](../../raw/_short/generate-titles-summaries-gov-text-cc218a0f47bffce9.md) · [官网](https://help.aliyun.com/zh/model-studio/generate-titles-summaries-gov-text)
+- [常见FAQ](../../raw/_short/faq-for-using-quanmiao-series-products-4b77482a4997b383.md) · [官网](https://help.aliyun.com/zh/model-studio/faq-for-using-quanmiao-series-products)
+- [传媒类文体写作指导](../../raw/_short/media-style-writing-best-practices-7e112ab63944ccdb.md) · [官网](https://help.aliyun.com/zh/model-studio/media-style-writing-best-practices)
+- [快速写一篇传媒稿（prompt一步式撰写）](../../raw/_short/quick-media-writing-prompt-a98bf7879e720748.md) · [官网](https://help.aliyun.com/zh/model-studio/quick-media-writing-prompt)
 
 

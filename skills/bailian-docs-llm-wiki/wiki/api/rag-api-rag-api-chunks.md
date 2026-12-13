@@ -1,78 +1,100 @@
 # rag api rag api chunks
 
-切片（Chunk）是知识库中参与检索与回复的最小内容单元。百炼 RAG API 提供一组切片管理接口，支持对已导入知识库的内容进行新增、查询、更新和删除，用于人工修正解析结果、补充自定义问答内容或下线过期知识。全部接口均为 `POST` 请求，入口与鉴权方式统一，详见 [切片管理](../../raw/application-api-reference/rag-api/rag-api-chunks.md)。
+切片（Chunk）是知识库检索的最小单元。百炼 RAG API 提供一组切片管理接口，支持对已导入文档的切片进行新增、分页查询、更新和批量删除，用于人工修正自动切分结果、补充问答对或剔除噪声内容。接口总览见 [切片管理](../../raw/application-api-reference/rag-api/rag-api-chunks.md)。
 
 ## 接口一览
 
-| 操作 | 路径 | 说明 |
-| --- | --- | --- |
-| 新增切片 | `POST /api/v1/indices/rag/index/chunk/create` | 向指定知识库追加一条切片 |
-| 查询切片列表 | `POST /api/v1/indices/rag/index/chunklist` | 分页查询切片，支持按文档过滤 |
-| 更新切片 | `POST /api/v1/indices/rag/index/chunk/update` | 修改切片正文、标题及检索开关 |
-| 删除切片 | `POST /api/v1/indices/rag/index/chunk/delete` | 批量删除，单次最多 10 个 |
+所有接口均为 **POST**，路径前缀 `/api/v1/indices/rag/index/`。
+
+| 操作 | 路径 | 知识库 ID 字段 | 说明 |
+| --- | --- | --- | --- |
+| 新增切片 | `chunk/create` | `pipelineId` | 幂等，≤ 10 次/秒 |
+| 查询切片列表 | `chunklist` | `indexId` | 分页，`pageSize` ≤ 100 |
+| 更新切片 | `chunk/update` | `pipelineId` | 单个切片 |
+| 删除切片 | `chunk/delete` | `pipelineId` | 批量，单次 ≤ 10 个，不可逆 |
+
+> **注意**：知识库 ID 的字段名不统一——[查询切片列表](../../raw/application-api-reference/rag-api/rag-api-chunks/rag-api-list-chunks.md) 使用 `indexId`，其余三个接口使用 `pipelineId`，取值均为 `createIndex` 返回的 `data.pipelineId`。封装 SDK 时需按接口区分。
 
 ## 支持的知识库类型
 
-- **新增切片**：支持文档搜索类（`document`）、数据查询类（`table`）、图片问答类（`image`）；**不支持**音视频搜索类（`multimedia`）。其中 `table` 与 `image` 仅支持表格数据集（Excel）数据源。
-- **查询切片列表**：`docId` 过滤在文档搜索类与音视频搜索类知识库中必传，数据查询类与图片问答类无需传入。
-- **更新 / 删除切片**：以 `pipelineId` + 切片 ID 定位，操作对象为已存在的切片。
+| 知识库类型 | 新增 | 查询 | `field` 结构 |
+| --- | --- | --- | --- |
+| 文档搜索类 `document` | 支持 | 支持（`docId` 必传） | 固定 key：`content` / `title` / `image_urls` |
+| 数据查询类 `table` | 支持（仅 Excel 数据源） | 支持（无需 `docId`） | key 为 Excel 列标题 |
+| 图片问答类 `image` | 支持（仅 Excel 数据源） | 支持（无需 `docId`） | key 为 Excel 列标题 |
+| 音视频搜索类 `multimedia` | 不支持 | 支持（`docId` 必传） | — |
 
-> **注意**：[新增切片](../../raw/application-api-reference/rag-api/rag-api-chunks/rag-api-add-chunk.md) 明确不支持 `multimedia` 知识库，而 [查询切片列表](../../raw/application-api-reference/rag-api/rag-api-chunks/rag-api-list-chunks.md) 的 `docId` 说明中包含音视频搜索类。即音视频类知识库的切片只能查询、不能通过 API 新增，请勿按同一套流程处理。
+> **注意**：[新增切片](../../raw/application-api-reference/rag-api/rag-api-chunks/rag-api-add-chunk.md) 明确不支持 `multimedia`，而查询接口的 `docId` 说明中又将音视频搜索类列为必传场景。二者并不冲突（写入不支持、读取支持），但意味着音视频类知识库的切片只能由系统导入产生，无法通过 API 手工新增。
+
+## 通用约定
+
+- `BASE_URL`：`https://{workspace_id}.cn-beijing.maas.aliyuncs.com`，`{workspace_id}` 为业务空间 ID。
+- 鉴权：请求头 `Authorization: Bearer $BAILIAN_API_KEY`，`Content-Type: application/json`。
+- 公共响应字段：`code`（成功为 `Success`）、`status_code`、`success`、`message`、`status`（`SUCCESS` / `FAILED`）、`request_id`（排查问题时提供）。
 
 ## 关键参数
 
-### 公共参数
+### 新增切片 `chunk/create`
 
-| 字段 | 适用接口 | 说明 |
-| --- | --- | --- |
-| `pipelineId` | create / update / delete | 知识库 ID，取 `createIndex` 返回的 `data.pipelineId` |
-| `indexId` | chunklist | 同为知识库 ID（`createIndex` 的 `data.pipelineId`），仅字段名不同 |
-| `dataId` | create（选填）/ update（必填） | 文件 ID，取 `addFile` 返回的 `fileId`，或列表结果的 `node.metadata.doc_id` |
-| `docId` | chunklist | 按文档过滤，取查询文档列表接口返回的文档 ID |
-| `chunkId` / `chunkIds` | update / delete | 切片 ID，取列表结果的 `node.metadata._id` |
+| 字段 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| `pipelineId` | 是 | string | 知识库 ID |
+| `dataId` | 否 | string | 文件 ID（`addFile` 返回的 `fileId`），document 类用于指定所属文档 |
+| `field` | 是 | object | 切片内容键值对，结构随知识库类型变化 |
 
-> **注意**：知识库 ID 在查询接口中叫 `indexId`，在写操作接口中叫 `pipelineId`，二者取值相同；`dataId` 在新增时为选填、在更新时为必填。拼装通用请求体时需按接口区分字段名与必填性。
+`field` 取值约束：
 
-### 新增切片的 `field`
+- **document 类**：`content`（string，必填，≤ 6000）、`title`（string，选填，≤ 50）、`image_urls`（array\<string\>，选填，≤ 10 张）。
+- **table / image 类**：key 为 Excel 列标题，参与检索或回复的表头必填。String ≤ 6000；时间类型为 13 位毫秒时间戳；Long 为整数且 ≤ 2147483647；Double 支持小数；`image_url` 类型最多 5 张，多张用英文逗号拼接为**一个字符串**。
 
-`field` 为对象，结构随知识库类型变化：
+### 查询切片列表 `chunklist`
 
-- **document（固定 key）**
-  - `content`：string，必填，正文，最大 6000。
-  - `title`：string，选填，最大 50。
-  - `image_urls`：array\<string\>，选填，最多 10 张。
-- **table / image（key 不固定）**：key 为 Excel 列标题，value 为对应列值；参与检索或回复的表头必填。取值约束：
-  - String：最大长度 6000；
-  - 时间类型：13 位毫秒时间戳；
-  - Long：整数，最大 2147483647；
-  - Double：支持小数；
-  - `image_url`：最多 5 张，多张用英文逗号拼接为**一个字符串**。
+| 字段 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| `indexId` | 是 | string | 知识库 ID |
+| `pageNum` | 否 | integer | 从 1 开始，默认 1 |
+| `pageSize` | 否 | integer | 默认 20，最大 100 |
+| `docId` | 否 | string | 按文档过滤；document / multimedia 类必传 |
 
-### 更新切片的字段约束
+响应中 `data.total` 为切片总数，`data.nodes` 为切片数组。每个 node 含 `text`、`score`（列表查询通常为 0）与 `metadata`，常用元数据字段：
 
-- `content`：必填，长度 **10~6000** 字符，且不得超过创建知识库时设定的最大分段长度。
-- `title`：选填，0~50 字符；传空字符串清空标题，不传则保持原值。
-- `isDisplayedChunkContent`：必填 boolean，控制该切片是否参与知识库检索（对应列表返回的 `metadata.is_displayed_chunk_content`）。
+- `_id`：切片全局唯一标识，**更新/删除时的 `chunkId` 取此值**。
+- `doc_id` / `doc_name`：所属文档 ID 与名称，`doc_id` 即更新接口的 `dataId`。
+- `title` / `hier_title`：标题与按 `|` 分隔的层级标题路径。
+- `_chunk_id` / `_block_id`：文档内切片序号、块序号。
+- `_chunk_status` / `_chunk_status_message`：处理状态，`0` 表示成功。
+- `is_displayed_chunk_content`：是否参与知识库检索。
+- `pipeline_id` / `workspace_id`、`doc_url` / `file_path` / `image_url`。
 
-> **注意**：新增接口对 `content` 只规定上限 6000，未声明下限；更新接口要求至少 10 字符。若新增了短于 10 字符的切片，后续调用更新接口可能被参数校验拒绝，建议写入时即保证正文不少于 10 字符。
+### 更新切片 `chunk/update`
+
+| 字段 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| `pipelineId` | 是 | string | 知识库 ID |
+| `chunkId` | 是 | string | 取 `listChunks` 的 `node.metadata._id` |
+| `dataId` | 是 | string | 取 `node.metadata.doc_id` 或 `addFile` 的 `fileId` |
+| `content` | 是 | string | 10–6000 字符，且不超过建库时设定的最大分段长度 |
+| `title` | 否 | string | 0–50 字符；传空串清空，不传则保持原值 |
+| `isDisplayedChunkContent` | 是 | boolean | 是否参与检索 |
+
+详见 [更新切片](../../raw/application-api-reference/rag-api/rag-api-chunks/rag-api-update-chunk.md)。
+
+> **注意**：新增接口的 `content` 只规定上限 6000，更新接口额外要求下限 10 字符并受建库最大分段长度约束。因此新增成功的短切片（< 10 字符）可能无法原样更新，需补足长度。另外 `isDisplayedChunkContent` 在更新时为必填，新增接口的 `field` 中并无对应字段，新建切片的检索可见性由系统默认决定。
+
+### 删除切片 `chunk/delete`
+
+| 字段 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| `pipelineId` | 是 | string | 知识库 ID |
+| `chunkIds` | 是 | array\<string\> | 切片 ID 列表，单次最多 10 个 |
+
+操作不可逆，删除后无法恢复，详见 [删除切片](../../raw/application-api-reference/rag-api/rag-api-chunks/rag-api-delete-chunk.md)。
 
 ## 使用方式
 
-### 前置条件
+典型流程：**导入文档 → 等待状态 `FINISH` → 查询切片 → 更新/删除/新增**。
 
-已完成 Endpoint 与鉴权配置：
-
-- `BASE_URL` = `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`（`{workspace_id}` 为业务空间 ID）
-- 请求头：`Authorization: Bearer $BAILIAN_API_KEY`、`Content-Type: application/json`
-
-### 典型流程
-
-1. 通过 `addFile` 导入文档，轮询查询文档列表直至状态为 `FINISH`。
-2. 调用 `chunk/create` 追加自定义切片。
-3. 调用 `chunklist` 分页获取切片，记录 `metadata._id` 与 `metadata.doc_id`。
-4. 用上一步的 ID 调用 `chunk/update` 修正内容，或 `chunk/delete` 批量下线。
-
-### 新增切片（document）
+1. 新增（document 类）：
 
 ```bash
 curl -X POST "$BASE_URL/api/v1/indices/rag/index/chunk/create" \
@@ -82,91 +104,85 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/chunk/create" \
     "pipelineId": "exg5ghdkag",
     "dataId": "file_2aaa9c62d6b243b5be26636fc65c279f_12326038",
     "field": {
-      "content": "阿里云百炼 Knowledge Studio 支持多种文档格式的解析，包括 PDF、Word、PPT 等。",
+      "content": "阿里云百炼支持 PDF、Word、PPT 等文档格式的解析。",
       "title": "文档解析与切片",
       "image_urls": ["https://example.com/images/chunk-flow.png"]
     }
   }'
 ```
 
-### 新增切片（table，Excel 数据源）
-
-```bash
-curl -X POST "$BASE_URL/api/v1/indices/rag/index/chunk/create" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "pipelineId": "exg5ghdkag",
-    "dataId": "file_xxx",
-    "field": {
-      "Product Name": "Wireless Bluetooth Headphones",
-      "Publish Time": 1752624000000,
-      "Stock Quantity": 1580,
-      "Unit Price": 299.99,
-      "image_url": "https://example.com/a.jpg,https://example.com/b.jpg"
-    }
-  }'
-```
-
-### 分页查询
+2. 查询并取出 `_id`、`doc_id`：
 
 ```bash
 curl -X POST "$BASE_URL/api/v1/indices/rag/index/chunklist" \
   -H "Authorization: Bearer $BAILIAN_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"indexId": "your_index_id", "pageNum": 1, "pageSize": 10}'
+  -d '{"indexId": "exg5ghdkag", "docId": "file_xxx", "pageNum": 1, "pageSize": 100}'
 ```
 
-`pageNum` 从 1 开始，默认 1；`pageSize` 默认 20，最大 100。响应中 `data.total` 为切片总数，`data.nodes` 为切片数组，常用元数据字段：
-
-| 字段 | 说明 |
-| --- | --- |
-| `metadata._id` | 切片全局唯一标识，更新/删除时使用 |
-| `metadata.doc_id` / `doc_name` | 所属文档 ID / 名称 |
-| `metadata.title` / `hier_title` | 标题 / 层级标题路径（以 `\|` 分隔） |
-| `metadata.content`、`text` | 切片正文 |
-| `metadata.image_url` | 关联图片地址数组 |
-| `metadata._chunk_id` / `_block_id` | 文档内切片序号 / 块序号 |
-| `metadata._chunk_status` | 处理状态码，`0` 表示成功 |
-| `metadata.is_displayed_chunk_content` | 是否参与检索 |
-| `score` | 相关性分数，列表查询通常为 0 |
-| `data.isDowngrade` | 是否发生检索降级 |
-
-### 更新与删除
+3. 更新（关闭某切片的检索可见性，实现“软下线”而非删除）：
 
 ```bash
-# 更新
 curl -X POST "$BASE_URL/api/v1/indices/rag/index/chunk/update" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" -H "Content-Type: application/json" \
-  -d '{"pipelineId":"your_index_id","chunkId":"chunk_abc123","dataId":"data_xyz789",
-       "content":"更新后的切片内容，长度需在 10-6000 字符之间。",
-       "title":"更新后的标题","isDisplayedChunkContent":true}'
-
-# 删除（单次最多 10 个）
-curl -X POST "$BASE_URL/api/v1/indices/rag/index/chunk/delete" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" -H "Content-Type: application/json" \
-  -d '{"pipelineId":"your_index_id","chunkIds":["chunk_abc123","chunk_def456"]}'
+  -H "Authorization: Bearer $BAILIAN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "pipelineId": "exg5ghdkag",
+    "chunkId": "llm-xxxx_exg5ghdkag_file_xxx_0_0",
+    "dataId": "file_xxx",
+    "content": "更新后的切片内容，长度需在 10-6000 字符之间。",
+    "title": "更新后的标题",
+    "isDisplayedChunkContent": false
+  }'
 ```
 
-## 响应与错误处理
+4. 批量删除（每批 ≤ 10 个，超出需自行分批）：
 
-成功统一返回 HTTP 200，公共字段：`code`（`Success`）、`status_code`、`success`、`message`（`success`）、`status`（`SUCCESS` / `FAILED`）、`request_id`。排查问题时请提供 `request_id`。删除成功时 `data` 为空对象。
+```bash
+curl -X POST "$BASE_URL/api/v1/indices/rag/index/chunk/delete" \
+  -H "Authorization: Bearer $BAILIAN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"pipelineId": "exg5ghdkag", "chunkIds": ["id_1", "id_2"]}'
+```
 
-| HTTP | 错误码 | 错误信息 | 处理建议 |
+table 类新增示例（key 由 Excel 列标题决定）：
+
+```json
+{
+  "pipelineId": "exg5ghdkag",
+  "dataId": "file_xxx",
+  "field": {
+    "Product Name": "Wireless Bluetooth Headphones",
+    "Publish Time": 1752624000000,
+    "Stock Quantity": 1580,
+    "Unit Price": 299.99,
+    "image_url": "https://example.com/a.jpg,https://example.com/b.jpg"
+  }
+}
+```
+
+## 限制和注意事项
+
+- **导入状态前置**：目标文档须在查询文档列表中状态为 `FINISH` 才能新增切片。导入中调用会返回 `Required parameter(dataId) missing or invalid`，该报错**不代表 `dataId` 本身有误**，应先轮询文档状态。
+- **限流**：新增接口幂等，调用频率不要超过 10 次/秒；批量写入需自行做速率控制与重试。
+- **批量上限**：删除单次最多 10 个切片；查询 `pageSize` 最大 100，全量遍历需分页累加 `data.total`。
+- **不可逆操作**：删除无回收站。若只是想让内容不被检索到，优先用更新接口把 `isDisplayedChunkContent` 置为 `false`。
+- **ID 语义**：`chunkId` 必须使用 `metadata._id`（形如 `llm-{workspace}_{kb}_{file}_0_0`），不要使用 `_chunk_id`（文档内序号）。
+
+> **注意**：更新与删除文档中的请求示例使用了 `chunk_abc123`、`data_xyz789` 这类占位 ID，与查询接口返回的真实 `_id` / `doc_id` 格式不一致，直接照抄会触发 `Index.InvalidParameter`。请以 `chunklist` 的实际返回值为准。
+
+> **注意**：更新与删除的响应示例仅包含 `code`、`status_code`、`request_id`，但响应字段表中还列出了 `success`、`message`、`status`（删除另有 `data`）。解析响应时建议以 `status_code` 与 `code` 为主判据，对 `success` / `status` 做缺失兼容。
+
+## 错误码
+
+四个接口共用以下错误码：
+
+| HTTP 状态码 | 错误码 | 错误信息 | 说明 |
 | --- | --- | --- | --- |
-| 400 | `Index.InvalidParameter` | `Required parameter missing or invalid.` | 校验必填字段、长度与类型约束 |
-| 401 | `InvalidApiKey` | `Invalid API-key provided.` | 检查 API Key 与业务空间 Endpoint 是否匹配 |
+| 400 | `Index.InvalidParameter` | `Required parameter missing or invalid.` | 请求参数无效（含文档未导入完成的场景） |
+| 401 | `InvalidApiKey` | `Invalid API-key provided.` | API Key 无效或缺失 |
 
-> **注意**：文档仍在导入（状态非 `FINISH`）时调用新增切片，会返回 `Required parameter(dataId) missing or invalid`。该提示**不代表 `dataId` 本身有误**，应先确认文档导入完成，参见 [新增切片](../../raw/application-api-reference/rag-api/rag-api-chunks/rag-api-add-chunk.md)。
-
-## 限制与注意事项
-
-- **调用频率**：新增切片接口具有幂等性，但频繁调用会被限流，频率请勿超过 **10 次/秒**；批量写入需自行做速率控制与重试。
-- **删除不可逆**：删除后切片无法恢复，单次最多 10 个，超过需分批；详见 [删除切片](../../raw/application-api-reference/rag-api/rag-api-chunks/rag-api-delete-chunk.md)。
-- **长度上限双重约束**：更新时正文既受 10~6000 字符限制，也受知识库创建时的最大分段长度限制，取两者更严格值。
-- **图片数量差异**：document 类 `image_urls` 最多 10 张（数组）；table/image 类 `image_url` 最多 5 张（逗号拼接字符串）。
-- **检索开关**：仅需临时下线某条切片时，优先用 [更新切片](../../raw/application-api-reference/rag-api/rag-api-chunks/rag-api-update-chunk.md) 将 `isDisplayedChunkContent` 置为 `false`，避免不可逆删除。
-- **分页遍历**：`pageSize` 上限 100，全量导出需按 `data.total` 循环翻页；不要依赖 `score` 排序（列表查询下通常为 0）。
+排查问题时请保留响应中的 `request_id`。
 
 ## 来源文档
 

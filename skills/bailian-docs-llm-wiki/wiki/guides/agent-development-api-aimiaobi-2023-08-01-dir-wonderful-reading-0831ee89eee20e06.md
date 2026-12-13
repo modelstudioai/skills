@@ -1,124 +1,121 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful reading 0831ee89eee20e06
 
-本页汇总 AiMiaoBi（2023-08-01 版本）「妙读-基础操作类」目录下的 6 个 OpenAPI 接口，覆盖文档/书籍上传、文档信息查询、字数统计、列表查询与批量删除。这些接口是妙读能力（摘要、全文脑图、问答总结、关键词抽取、改写等）的前置数据准备层：先把文件导入业务空间并等待解析完成，再调用上层能力接口。
+本页汇总百炼「妙读」（AiMiaoBi，API 版本 `2023-08-01`）**基础操作类** 目录下的 6 个 OpenAPI 接口，覆盖文档/书籍的上传、查询、字数统计与批量删除。这些接口是妙读上层能力（文档摘要、全文脑图、问答总结、关键词抽取、改写等）的前置数据准备环节：先把文件导入业务空间并等待解析完成，再调用生成类接口。完整接口目录见 [妙读-基础操作类](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-ba-5d8a869c59e15d95.md)。
 
-## 接口清单
-
-依据 [妙读-基础操作类](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-ba-5d8a869c59e15d95.md)，该目录包含：
+## 接口清单与能力
 
 | 接口 | 用途 | RAM Action | 访问级别 |
 | --- | --- | --- | --- |
-| UploadDoc | 文档上传（异步） | `aimiaobi:UploadDoc` | create |
-| UploadBook | 书籍上传 | `aimiaobi:UploadBook` | create |
-| GetDocInfo | 查询单个文档信息与解析状态 | `aimiaobi:GetDocInfo` | get |
-| GetFileContentLength | 获取文件字数 | `aimiaobi:GetFileContentLength` | get |
-| ListDocs | 分页获取文档列表 | `aimiaobi:ListDocs` | list |
-| DeleteDocs | 批量删除文档 | `aimiaobi:DeleteDocs` | delete |
+| `UploadDoc` | 上传文档（异步解析） | `aimiaobi:UploadDoc` | create |
+| `UploadBook` | 上传书籍（批量文档） | `aimiaobi:UploadBook` | create |
+| `GetDocInfo` | 查询单个文档信息与解析状态 | `aimiaobi:GetDocInfo` | get |
+| `GetFileContentLength` | 获取文件字数（无需先入库） | `aimiaobi:GetFileContentLength` | get |
+| `ListDocs` | 分页/条件查询文档列表 | `aimiaobi:ListDocs` | list |
+| `DeleteDocs` | 批量删除文档 | `aimiaobi:DeleteDocs` | delete |
 
-所有接口的资源类型均为「全部资源（`*`）」，不支持资源级授权，无条件关键字与关联操作。
+所有接口的资源类型均为「全部资源」（`*`），不支持资源级授权，无条件关键字与关联操作。
 
 ## 关键参数
 
 ### 公共参数
 
-- `WorkspaceId`（string，必填）：百炼业务空间唯一标识，形如 `llm-2setzb9x4ewsd`。所有接口都必须传入，传错会直接返回 403 `NoPermission`。
-- `CategoryId`（string，选填）：文档所在目录，不传时默认 `default`。上传、查询、列表接口需保持同一目录语义，否则可能查不到文档。
-- 公共返回字段：`Code`（内部错误码，成功为 `successful`）、`HttpStatusCode`、`Message`、`RequestId`、`Success`。判断成功建议同时校验 `Success == true` 与 `Code == "successful"`。
+- `WorkspaceId`（string，**必填**）：百炼业务空间唯一标识，形如 `llm-2setzb9x4ewsd`。所有接口都必须传，取值错误会直接返回 403 `NoPermission`。
+- `CategoryId`（string，选填）：文档所在目录，缺省为 `default`。上传、查询、列表接口需保持同一目录语义，否则可能查不到目标文档。
 
-### UploadDoc / UploadBook
+### 上传类：UploadDoc / UploadBook
 
-请求体核心是 `Docs`（array&lt;object&gt;，必填），每个元素包含：
+两者请求结构一致：`WorkspaceId` + `Docs`（`array<object>`，必填），数组元素字段为 `DocName`、`FileUrl`、`CategoryId`。
 
-| 字段 | 类型 | UploadDoc | UploadBook | 说明 |
-| --- | --- | --- | --- | --- |
-| DocName | string | 必填 | 选填 | 文档名称，如 `文档1.pdf` |
-| FileUrl | string | 必填 | 选填 | 可公网访问的文件 URL |
-| CategoryId | string | 选填 | 选填 | 目录 ID，默认 `default` |
+- [UploadDoc - 文档上传](../../raw/_short/api-aimiaobi-2023-08-01-uploaddoc-65330797e2012078.md) 中 `DocName`、`FileUrl` 均为**必填**。
+- [UploadBook - 书籍上传](../../raw/_short/api-aimiaobi-2023-08-01-uploadbook-70a69960e8a10bde.md) 中这两个字段标注为**选填**。
 
-返回 `Data.DocIds`（成功导入的文档 ID 数组）与 `Data.ExistedIds`（未能上传的文档 ID 数组）。
+> **注意**：`UploadBook` 与 `UploadDoc` 对 `DocName`/`FileUrl` 的必填性描述不一致。工程实践中建议两者都按必填处理（文件名需带扩展名，如 `文档1.pdf`；`FileUrl` 需为可公网访问的下载地址），以避免服务端解析失败。
 
-> **注意**：[UploadDoc - 文档上传](../../raw/_short/api-aimiaobi-2023-08-01-uploaddoc-65330797e2012078.md) 将 `ExistedIds` 定义为「因为已经存在无法上传的文档 Id」，而 [UploadBook - 书籍上传](../../raw/_short/api-aimiaobi-2023-08-01-uploadbook-70a69960e8a10bde.md) 将其笼统描述为「错误文档 Id」。实现时按「重复/已存在导致跳过」处理，并对该数组做告警而非直接失败；同时注意 UploadBook 的 `DocName`/`FileUrl` 标注为选填，但实际缺失将无法定位文件，建议按必填传入。
+返回体统一包含：
 
-### GetDocInfo
+- `Data.DocIds`：成功入库的文档 ID 数组，后续 `GetDocInfo`/`DeleteDocs` 使用。
+- `Data.ExistedIds`：因文档已存在而未重复入库的 ID 数组。
 
-请求：`WorkspaceId`（必填）、`DocId`（必填）、`CategoryId`（选填）。
+> **注意**：`UploadBook` 文档把 `ExistedIds` 描述为「错误文档 Id」，而 `UploadDoc` 明确为「因为已经存在无法上传的文档 Id」。应以「已存在（去重）」语义理解，不要把它当作解析失败列表；重复上传同一文件不会报错，但也不会产生新 DocId。
 
-返回 `Data` 主要字段：
+### 查询类：GetDocInfo
 
-- `DocName` / `DocType`（如 `pdf`）/ `FileUrl` / `CategoryId`
-- `Status`（integer）：解析任务状态
-- `StatusMessage`：状态描述，如「导入成功」
-- `VideoContents`（array&lt;string&gt;）：视频文件中的语音转写文本
-- `PageInfo.Width` / `PageInfo.Height`：页面尺寸
+请求：`WorkspaceId`、`DocId`（必填）、`CategoryId`（选填）。返回 `Data` 主要字段：
 
-> **注意**：`Status` 的文字说明为「1 和 0，当状态为 1 时表示获取文档成功」，但 [GetDocInfo](../../raw/_short/api-aimiaobi-2023-08-01-getdocinfo-e63b147cceaff4cb.md) 与 ListDocs 的返回示例中 `Status` 均为 `0` 且 `StatusMessage` 为「导入成功/导入完成」，示例与语义描述不一致。以接口说明中的「`Status == 1` 才可进行后续操作」为准，示例值不要作为判断依据；联调时建议打印实际返回值确认。
+| 字段 | 说明 |
+| --- | --- |
+| `DocName` / `DocType` / `FileUrl` | 文档名、类型（如 `pdf`）、源文件地址 |
+| `Status` | 解析状态，`1` 表示解析完成，可执行摘要/脑图等操作 |
+| `StatusMessage` | 状态文案，如「导入成功」 |
+| `VideoContents` | 视频类文件的语音转写文本数组 |
+| `PageInfo.Width` / `Height` | 页面尺寸信息 |
 
-### GetFileContentLength
+> **注意**：[GetDocInfo](../../raw/_short/api-aimiaobi-2023-08-01-getdocinfo-e63b147cceaff4cb.md) 的参数说明写明「状态为 1 表示获取文档成功」，但同页返回示例中 `Status` 为 `0` 且 `StatusMessage` 为「导入成功」；`ListDocs` 示例同样是 `Status: 0` + 「导入完成」。示例与语义描述存在冲突，判断就绪请以 `Status == 1` 为准（与 `UploadDoc` 接口说明一致），不要依赖 `StatusMessage` 文案。
 
-请求：`WorkspaceId`（必填）、`DocName`（选填）、`FileUrl`（选填）；返回 `Data.WordNum`（long，文件字数，如 `1024`）。
+### 列表类：ListDocs
 
-> **注意**：`DocName` 与 `FileUrl` 在文档中均标为「否」，但接口需要据此定位文件，实际调用应至少提供 `FileUrl`。该接口用于上传前预估篇幅，不依赖 `DocId`。
+过滤参数：`DocName`、`DocType`、`CategoryId`、`Statuses`（`array<integer>`，按状态批量筛选）。
+分页参数：`Skip`（跳过 n 条）、`MaxResults`、`NextToken`；返回 `Data`（文档数组）、`TotalCount`、`MaxResults`、`NextToken`。
 
-### ListDocs
+> **注意**：`Skip` 偏移分页与 `NextToken` 游标分页同时存在，文档未说明二者组合规则。建议单次遍历只选用一种方式（推荐 `NextToken` 游标翻页，直到返回为空），避免混用导致漏读或重复。另外 `CreateTime` 声明为 `long`，但参数示例给出的是 `2024-01-04 11:46:07` 字符串、JSON 示例中为 `0`；`DocId` 声明为 `string` 而示例中为数字 `12345`。解析响应时请对这两个字段做兼容处理。
 
-请求过滤与分页参数：`DocName`、`DocType`、`CategoryId`、`Statuses`（array&lt;integer&gt;，按状态过滤）、`Skip`（跳过条数）、`MaxResults`（单页最大条数）、`NextToken`（下一页令牌）。
+### 字数统计：GetFileContentLength
 
-返回：`Data`（文档数组，含 `DocId`、`DocName`、`DocType`、`Status`、`StatusMessage`、`CategoryId`、`CreateTime`）、`MaxResults`、`NextToken`、`TotalCount`。
+请求仅需 `WorkspaceId` + `DocName` / `FileUrl`（均选填，实际应至少提供 `FileUrl`），返回 `Data.WordNum`（long）。该接口不依赖 `DocId`，可在入库前预估文档规模。详见 [GetFileContentLength - 获取文件长度](../../raw/_short/api-aimiaobi-2023-08-01-getfilecontentlength-7895970d20b8a70d.md)。
 
-> **注意**：ListDocs 同时提供 `Skip` 偏移分页与 `NextToken` 游标分页两套机制，文档未说明二者能否混用，建议二选一（推荐 `MaxResults` + `NextToken` 循环直到 `NextToken` 为空）。另外 `CreateTime` 声明为 `long`，但示例值写成 `2024-01-04 11:46:07` 字符串、示例中 `CreateTime` 又为 `0`；`DocId` 声明为 `string` 而示例为数字 `12345`。解析时请做宽松类型兼容。
+### 删除类：DeleteDocs
 
-### DeleteDocs
-
-请求：`WorkspaceId`（必填）、`DocIds`（array&lt;string&gt;，必填）。返回不含 `Data`，仅公共字段，删除结果以 `Success` 判断。
+请求：`WorkspaceId` + `DocIds`（`array<string>`，必填）。返回体无 `Data`，仅 `Code`/`Success`/`Message` 等公共字段，不返回逐条删除结果，需自行调用 `ListDocs` 复核。
 
 ## 使用方式
 
-### 典型调用链
-
-1. （可选）调用 `GetFileContentLength` 预估文件字数，判断是否超出业务处理规模。
-2. 调用 `UploadDoc`（普通文档）或 `UploadBook`（书籍），从 `Data.DocIds` 取得文档 ID；对 `ExistedIds` 做去重处理。
-3. 轮询 `GetDocInfo`，直到 `Status == 1`。
-4. 状态就绪后调用妙读上层能力接口（文档摘要、全文脑图、问答内容总结、关键词抽取、改写等）。
-5. 用 `ListDocs` 做批量状态巡检，用 `DeleteDocs` 清理过期文档。
-
-### 异步上传与轮询
-
-[UploadDoc - 文档上传](../../raw/_short/api-aimiaobi-2023-08-01-uploaddoc-65330797e2012078.md) 明确说明：上传为异步调用，返回成功仅代表受理，必须循环调用 `GetDocInfo` 检查状态，`Status == 1` 后才能执行摘要、脑图、问答总结、关键词抽取、改写等操作。建议采用指数退避轮询（如 2s 起、上限 30s）并设置总超时，避免高频打点。
-
-伪代码：
+### 标准调用链
 
 ```text
-resp = UploadDoc(WorkspaceId, Docs=[{DocName, FileUrl, CategoryId}])
-docId = resp.Data.DocIds[0]
-while timeout_not_reached:
-    info = GetDocInfo(WorkspaceId, DocId=docId, CategoryId=CategoryId)
-    if info.Data.Status == 1: break
-    sleep(backoff())
-# 此处再调用摘要 / 脑图 / 关键词等能力接口
+（可选）GetFileContentLength  # 预估字数
+        ↓
+UploadDoc / UploadBook       # 取 Data.DocIds，注意 ExistedIds
+        ↓
+GetDocInfo 轮询               # 直到 Status == 1
+        ↓
+摘要 / 全文脑图 / 问答总结 / 关键词抽取 / 改写等生成类接口
+        ↓
+ListDocs 盘点 → DeleteDocs 清理
 ```
+
+`UploadDoc` 为**异步**接口：调用成功仅代表任务受理，必须用 `GetDocInfo` 循环检查状态，`Status == 1` 后才能调用下游生成能力。建议采用退避轮询（如 2s 起、逐步放大间隔并设置总超时），避免高频打点。
 
 ### 调试与 SDK
 
-所有接口均可在 OpenAPI Explorer 中直接运行（免签名计算），运行成功后可自动生成 SDK 代码示例，例如 `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/UploadDoc`。生产集成建议使用官方 SDK 而非手工签名。
+各接口均可在 OpenAPI Explorer 中直接运行，免去签名计算，并可自动生成 SDK 示例代码，例如：
 
-## 限制和注意事项
+- `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/UploadDoc`
+- `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/GetFileContentLength`
+- `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/ListDocs`
+- `https://api.aliyun.com/api/AiMiaoBi/2023-08-01/DeleteDocs`
 
-- **权限**：需在 RAM 策略的 `Action` 中授予对应的 `aimiaobi:*` 权限；这些接口不支持资源级授权，只能授权到「全部资源」。
-- **403 NoPermission**：所有接口共有的错误码，错误信息为 `You are not authorized to perform this action.`，官方排查建议是「请检查 workspaceId 的赋值」——即先确认业务空间 ID 是否正确、当前账号是否属于该空间，再检查 RAM 授权。更多错误码见 [错误中心](https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode)。
-- **文件来源**：上传走 `FileUrl` 拉取模式，需保证 URL 可被服务端访问且有效期足够覆盖异步解析过程；文档未给出格式与体积白名单，示例均为 `pdf`，其他格式请先行验证。
-- **目录一致性**：`CategoryId` 在上传、`GetDocInfo`、`ListDocs` 中都出现，缺省为 `default`；跨目录查询会查不到文档。
-- **幂等与去重**：重复上传相同文件会落入 `ExistedIds` 而不会生成新 `DocId`，批量导入时应据此对账，不要以请求条数等于成功条数为假设。
-- **删除不可逆**：`DeleteDocs` 为批量物理删除语义，返回体不含逐条结果，建议删除前用 `ListDocs` 确认目标 ID 集合。
-- **变更历史**：接口字段可能随版本调整，联调前参考各接口的变更详情（如 `https://api.aliyun.com/document/AiMiaoBi/2023-08-01/GetDocInfo#workbench-doc-change-demo`）。
+### 响应判定
+
+统一响应包封为 `RequestId`、`Code`（成功为 `successful`）、`HttpStatusCode`、`Message`、`Success`、`Data`。判定成功建议同时校验 `Success == true` 与 `Code == "successful"`，不要只看 HTTP 200；批量上传还需检查 `ExistedIds` 是否为空以确认全部为新入库文档。
+
+## 限制与注意事项
+
+- **权限**：所有接口不支持资源级授权，需在 RAM 策略中按 `aimiaobi:<Action>` 授予「全部资源」权限。6 个接口共同的错误码为 HTTP 403 `NoPermission`（`You are not authorized to perform this action.`），排查首选项是 `WorkspaceId` 是否写错或跨空间。更多错误码见 [错误中心](https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode)。
+- **文件来源**：上传走 `FileUrl` 拉取模式，需保证 URL 可被服务端访问且在解析期间有效；`DocName` 建议保留真实扩展名，便于 `DocType` 正确识别。
+- **目录隔离**：`CategoryId` 默认 `default`；上传时指定了自定义目录，则 `GetDocInfo`/`ListDocs` 也应带上同一 `CategoryId`。
+- **去重语义**：重复文件会落入 `ExistedIds`，不会生成新 `DocId`；需要重新解析时应先 `DeleteDocs` 再上传。
+- **删除不可逆**：`DeleteDocs` 为批量硬删除且无逐条结果返回，调用前务必确认 `DocIds` 来源正确。
+- **文档未覆盖项**：本目录文档未给出支持的文件格式清单、单文件大小/页数上限、`Docs` 数组长度上限、QPS 与轮询频率限制。这些约束需以控制台说明或实际接口返回为准，压测前建议先小批量验证。
+- **版本变更**：`GetDocInfo` 提供[变更历史](https://api.aliyun.com/document/AiMiaoBi/2023-08-01/GetDocInfo#workbench-doc-change-demo)，字段语义（尤其 `Status`）可能随版本调整，升级前请复核。
 
 ## 来源文档
 
 - [妙读-基础操作类](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-ba-5d8a869c59e15d95.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-reading-basic-operation-class)
-- [GetDocInfo](../../raw/_short/api-aimiaobi-2023-08-01-getdocinfo-e63b147cceaff4cb.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getdocinfo)
-- [UploadDoc - 文档上传](../../raw/_short/api-aimiaobi-2023-08-01-uploaddoc-65330797e2012078.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-uploaddoc)
-- [GetFileContentLength - 获取文件长度](../../raw/_short/api-aimiaobi-2023-08-01-getfilecontentlength-7895970d20b8a70d.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getfilecontentlength)
 - [UploadBook - 书籍上传](../../raw/_short/api-aimiaobi-2023-08-01-uploadbook-70a69960e8a10bde.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-uploadbook)
-- [ListDocs - 获取文档列表](../../raw/_short/api-aimiaobi-2023-08-01-listdocs-726e0c28b9af37d5.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listdocs)
+- [GetDocInfo](../../raw/_short/api-aimiaobi-2023-08-01-getdocinfo-e63b147cceaff4cb.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getdocinfo)
+- [GetFileContentLength - 获取文件长度](../../raw/_short/api-aimiaobi-2023-08-01-getfilecontentlength-7895970d20b8a70d.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getfilecontentlength)
+- [UploadDoc - 文档上传](../../raw/_short/api-aimiaobi-2023-08-01-uploaddoc-65330797e2012078.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-uploaddoc)
 - [DeleteDocs - 批量删除文档](../../raw/_short/api-aimiaobi-2023-08-01-deletedocs-cde7906f2c831321.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletedocs)
+- [ListDocs - 获取文档列表](../../raw/_short/api-aimiaobi-2023-08-01-listdocs-726e0c28b9af37d5.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listdocs)
 
 

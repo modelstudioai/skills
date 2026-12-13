@@ -1,97 +1,105 @@
-# 流式输出与 SSE 事件流
+# 流式输出（SSE / 增量返回）
 
-流式输出指服务端在生成过程中持续下发中间结果，而非等待全部完成后一次性返回；百炼平台统一以 HTTP SSE（`Content-Type: text/event-stream`）承载这种增量推送，既用于文本 token 的逐段输出，也用于音频分片、Agent 的规划／工具调用／状态事件。对开发者而言，它同时意味着两件事：**更低的首字延迟**，以及**必须自行处理事件解析、结束判定与断流恢复**。
+流式输出指服务端在生成过程中通过 SSE（Server-Sent Events，`text/event-stream`）持续下发事件片段，客户端边接收边渲染，而不必等待整段结果生成完毕。在百炼平台，它是文本生成、音频理解、智能体执行、知识问答与行业应用生成类接口的通用返回形态，"增量返回"则进一步区分每次下发的是**新增片段**还是**累积全文**。
 
-## 三种开启方式
+## 开启方式：三种协议约定
 
-百炼不同接口族开启流式的开关位置不同，混用是最常见的接入错误。
+不同接口体系开启流式的方式不同，迁移时最容易踩坑：
 
-| 接口族 | 开启方式 | 说明 |
+| 接口体系 | 开启方式 | 说明 |
 | --- | --- | --- |
-| OpenAI 兼容（Chat Completions / Responses / Agents） | 请求体 `stream: true` | 与 OpenAI SDK 行为一致 |
-| DashScope 原生（文本、多模态、TTS） | 请求头 `X-DashScope-SSE: enable` | 省略该头即为一次性 JSON 返回 |
-| Agents / Session 类接口 | 专用 SSE 端点，或创建时 `stream=true` | 事件订阅与资源创建分离 |
+| OpenAI 兼容（Chat Completions / Responses / Agents） | 请求体 `stream: true` | 沿用 OpenAI 协议约定，SDK 直接返回可迭代的事件流 |
+| DashScope 原生 HTTP | 请求头 `X-DashScope-SSE: enable` | `disable`（默认）为一次性 JSON；开启后返回 `event: result` 事件序列 |
+| 应用类 / Agents 事件订阅 | 请求头 `Accept: text/event-stream` | 如知识问答、Managed Agents 的事件订阅接口 |
 
-部分应用类接口**只支持流式**：千问联网检索 Agent 的 `stream` 必须为 `true`，传 `false` 或不传直接失败。
+部分接口是**强制流式**的，例如音视频翻译（`qwen3-livetranslate-flash`，走 OpenAI 兼容 `chat/completions`）仅支持流式；AI 妙笔的全部 `Run*` 生成接口均为 `POST` + SSE。
 
-## 各场景中的用法
+## 各场景中的使用
 
-| 场景 | 流式载体 | 流内容 |
-| --- | --- | --- |
-| Qwen 文本生成（四套接口） | `stream` / `X-DashScope-SSE` | 增量文本、思考内容、工具调用片段 |
-| 语音合成（Qwen-Audio-TTS / CosyVoice / Qwen-TTS / MiniMax） | `X-DashScope-SSE: enable` | 音频分片；非流式则返回完整音频 URL |
-| 托管智能体 Session | `GET /sessions/{id}/events/stream` | 会话内原子 Event（消息、状态变更） |
-| OpenAI 兼容 Agents Session | `GET /agents/sessions/{id}/events`；创建 Session 时 `stream=true` 返回 `201 text/event-stream` | Turn 执行过程与 Item 事件 |
-| RAG 知识问答 | `POST /api/v2/apps/knowledge/chat`（SSE） | 规划 → 工具调用 → 生成三阶段 |
-| 通义深度搜索 | `POST /api/v2/apps/deep-search-agent/chat/completions` | 计划规划、思考、检索、工具调用、报告 |
-| 千问联网检索 Agent | `POST /api/v2/apps/web-search-agent/chat/completions` | 检索与生成过程、引用角标等增值输出 |
-| AiMiaoBi 妙读生成类 | 全部 POST + SSE（`/miaodu/stream/...` 等） | 摘要／导读／脑图／改写内容增量 |
+### 文本生成（Qwen 系列及第三方模型）
 
-注意：**同一产品内并非所有接口都流式**。RAG 的知识检索（`/api/v1/indices/knowledge/search`）是一次性 JSON，只有知识问答走 SSE；TTS 的 `synthesize()` 为非流式、`stream()` 为流式。
+四套接口（OpenAI 兼容 Chat Completions、OpenAI 兼容 Responses、Anthropic 兼容 Messages、DashScope）共享同一模型与 API Key 体系，但流式的开关位置与事件字段命名不同：OpenAI / Anthropic 兼容接口用请求体参数，DashScope 用 `X-DashScope-SSE` 请求头。跨接口迁移时，除了改参数名，还要改事件解析逻辑。具体字段以各接口的 API 参考为准。
 
-### Agent 场景：写入与订阅是两条链路
+### 音频理解（非实时）
 
-托管智能体与 OpenAI 兼容 Agents 都采用「异步写事件 + SSE 读事件」模型：
+`POST /api/v1/services/aigc/multimodal-generation/generation`，通过 `X-DashScope-SSE: enable` 开启，返回 `event: result`：
 
-- `POST .../events` 提交客户端事件后立即返回（OpenAI 兼容侧为 `202`、Body 为空），**不携带模型输出**；
-- 服务端事件通过 SSE 订阅获取，或通过历史查询（`GET .../events`、`GET .../items`、`GET .../turns`）补齐；
-- 所有 GET 查询都不会启动模型、不恢复执行、不创建资源，可安全用于断线后回放。
+```bash
+curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "X-DashScope-SSE: enable" \
+  -d '{"model":"qwen-audio-3.1-understanding","input":{"messages":[...]},
+       "parameters":{"incremental_output":true}}'
+```
 
-因此，只发事件不订阅 SSE 的客户端会「看不到任何回复」。长任务建议同时依赖 Session 状态机：`status` 回到 `idle` 时按 `stop_reason` 判别 `end_turn`（可发下一轮）、`requires_action`（需回填工具结果／审批）、`retries_exhausted`（失败）。
+- 文本位于 `output.choices[].message.content[].text`。
+- `parameters.incremental_output` 默认 `false`（每帧返回累积全文），`true` 时返回增量片段，**仅在 SSE 下生效**。
+- `usage`（含 `audio_tokens` / `text_tokens`）在 SSE 下为**累计值**，取最后一帧即可，不要逐帧相加。
 
-## 事件语义与结束判定
+### 智能体（Agents）
 
-不同接口族的结束信号不统一，客户端解析器必须按族实现：
+**OpenAI 兼容 Agents API**：创建 Session 时传 `stream=True`，创建响应本身就是首轮的 SSE 流；后续轮次用 `client.beta.agents.sessions.stream(session_id, input=...)`。该方法**先订阅事件再提交输入**，避免快速回复被漏掉；调用前需确认 Session 已回到 `idle`。
 
-| 接口族 | 事件结构 | 结束判定 |
-| --- | --- | --- |
-| AiMiaoBi 妙读 | `RequestId` + `Header`（`Event`/`EventInfo`/`SessionId`/`TaskId`/`TraceId`）+ `Payload`（`Output` + `Usage`） | `Header.Event` 取 `task-started` / `result-generated` / `finished` / `task-failed`；RunDocWashing、RunCommentGeneration 另有顶层 `End`（boolean） |
-| DashScope 应用类（知识问答、深搜、联网检索） | `output` + `usage`，阶段信息随事件下发 | 以接口文档定义的终态事件为准；联网检索可用 `show_step_info` 控制是否输出工具调用状态 |
-| Agents / Session | 原子 Event 流 | 结合事件类型与 Session `status` / `stop_reason` |
-| OpenAI 兼容文本 | `data:` 增量 chunk | 遵循 OpenAI 流式协议约定 |
+```python
+for event in stream:
+    if event.type == "agent.session.created":
+        session_id = event.session.id
+    elif event.type == "agent.session.turn.output_text.delta":
+        print(event.delta, end="", flush=True)
+    elif event.type == "agent.session.idle":
+        break
+```
 
-**通用原则：不要只看 HTTP 状态码。** 流式响应在首包发出后状态码已固定为 200，后续错误只能以事件形式下发（如 `task-failed`、`Header.ErrorCode`/`ErrorMessage`）。业务判定应基于事件字段，并保留 `request_id` / `RequestId` / `TraceId` 用于排障。
+**Managed Agents Session API**：事件订阅是独立接口 `GET /sessions/{session_id}/events/stream`（`Accept: text/event-stream`），与写入事件的 `POST /sessions/{session_id}/events` 分离。断线后可用 `GET /sessions/{session_id}/events` 查询历史事件补齐，SSE 只是同一份事件记录的实时通道。
 
-## 关键参数与配置
+### 知识问答（RAG）
 
-| 参数 / 头 | 位置 | 作用 |
-| --- | --- | --- |
-| `stream` | 请求体（OpenAI 兼容、应用类 Agent） | 开启流式；联网检索 Agent 必须为 `true` |
-| `X-DashScope-SSE: enable` | 请求头（DashScope 原生、TTS） | 开启 SSE；省略为一次性返回 |
-| `Authorization: Bearer $DASHSCOPE_API_KEY` | 请求头 | 全部接口通用；API Key 需与地域匹配 |
-| `Content-Type: application/json` | 请求头 | 请求侧固定；响应侧为 `text/event-stream` |
-| `OpenAI-Beta: agents=v1` | 请求头 | OpenAI 兼容 Agents 建议携带 |
-| `show_step_info` | `agent_options`（联网检索） | 是否输出工具调用状态事件，默认 `false` |
-| `SessionId` / `session_id` | 请求体 / 路径 | 事件通道标识，妙读多数接口必填 |
-| `Usage` / `usage` | 响应尾部事件 | `InputTokens`/`OutputTokens`/`TotalTokens`，用于计费统计 |
+`POST /api/v2/apps/knowledge/chat`，需 `Accept: text/event-stream`，SSE 中依次返回**规划、工具调用、生成**三个阶段的事件，并携带引用切片。对照之下，知识检索 `POST /api/v1/indices/knowledge/search` 是一次性 JSON，不支持流式——需要"打字机效果"的问答场景必须走问答接口。
 
-增量与全量的切换、用量随流返回的开关（如 OpenAI 兼容侧的 stream options、DashScope 侧的增量输出参数）请以对应 API 参考为准，不同接口族命名不一致。
+### 行业应用：通义法睿 / AI 妙笔
 
-## 集成实践要点
+- **通义法睿**：公共参数 `stream` 控制是否流式，生成类接口通常传 `true`。法律咨询、生成审查规则、生成审查结果为 SSE（后两者明确为增量返回）；法规/案例检索为分页 JSON，合同抽取、上传文件为同步 JSON。
+- **AI 妙笔**：整篇写作、分步骤写作、文本加工等 `Run*` 接口全部 SSE 返回；素材检索、配置查询、配图任务、效果反馈为普通 JSON。流式响应中的 `Header.SessionId` **必须落库保存**，因为 `FeedbackDialogue` 以 `SessionId` 为必填。
 
-1. **先确认开关位置**：DashScope 用头、OpenAI 兼容用体。把 `stream: true` 传给 TTS 接口不会生效。
-2. **禁用中间层缓冲**：反向代理、网关、Serverless 网关的响应缓冲会让流式退化为一次性返回，需关闭 buffering 并延长读超时（深搜、托管 Agent 单轮可达分钟级）。
-3. **按事件类型分发，而非按字符串拼接**：规划、思考、检索、工具调用、正文属于不同事件语义，直接拼接会把过程信息混入最终答案。
-4. **断流可恢复**：Agents 场景用历史查询（events / items / turns）回放，不要重复提交客户端事件；文本场景通常需重发请求。
-5. **用量取末包**：`Usage` 一般在流末下发，中途断开会导致计费统计缺失。
-6. **音频流单独处理**：TTS 的 SSE 载荷是音频分片，需按 `format` / `sample_rate` 解码落盘或推播放器，不能按文本事件解析。
-7. **归档不影响历史**：托管 Session 归档后 `status` 变为 `terminated`，但事件历史仍可查询；删除为硬删除，事件一并清除。
+### 与 Realtime 流式协议的区别
 
-## 已知差异与注意事项
+Realtime API（Omni、ASR、TTS、语音对话、音视频翻译）同样是"流式"，但走 **WebSocket / WebRTC / AOQ**，以"连接 + 双向事件"组织，不是 SSE。此外 ASR 的 `-message`（按句/消息返回）与 `-streaming`（增量流式返回）是两套接口，协议事件不通用，由模型名后缀决定。选型时不要把 SSE 客户端直接套用到 Realtime 场景。
 
-- 妙读接口路径前缀不统一（`/miaodu/stream/` 与 `/quanmiao/aimiaobi/`），且结束判定分 `Header.Event` 与顶层 `End` 两套，不要套用同一模板。
-- 应用广场类 Agent（深搜、联网检索）需**先在控制台发布**并取到 `agent_id` / `agent_version`，未发布时流式调用会直接报错；请求中显式传入的动态参数会覆盖控制台配置。
-- 各地域 API Key 不通用，业务空间专属域名与旧域名（`dashscope.aliyuncs.com`）并存，流式行为一致但鉴权失败时表现为首包即报错。
+## 关键参数速查
+
+| 参数 / 头 | 位置 | 取值 | 作用 |
+| --- | --- | --- | --- |
+| `stream` | 请求体 | `true` / `false` | [OpenAI 兼容接口](openai-compatible-interface.md)、法睿等应用接口开启流式 |
+| `X-DashScope-SSE` | 请求头 | `enable` / `disable`（默认） | DashScope 原生 HTTP 开启 SSE |
+| `Accept` | 请求头 | `text/event-stream` | 知识问答、Managed Agents 事件订阅 |
+| `parameters.incremental_output` | 请求体 | `true` / `false`（默认） | 增量片段 vs 累积全文，仅 SSE 下生效 |
+
+## 增量 vs 累积：最容易出错的一点
+
+- **累积模式**（`incremental_output=false`）：每帧都是从头到当前的完整文本，渲染时应**整体替换**；若按增量拼接会得到重复内容。
+- **增量模式**（`incremental_output=true`，或 Agents 的 `*.output_text.delta`）：每帧只含新增片段，渲染时**追加**；直接替换会只剩最后一个片段。
+- 用量、引用等汇总字段在流中通常是累计快照，以最后一帧为准。
+
+## 开发者注意事项
+
+1. **先订阅、后发送**。Agents 场景下若先提交输入再建立 SSE，可能漏掉极快返回的事件；优先使用 SDK 提供的"订阅+提交"一体化方法。
+2. **明确终止条件**。以语义事件收尾（如 `agent.session.idle`）或协议约定的结束标记，不要靠连接断开判断成功。
+3. **流中错误不走 HTTP 状态码**。SSE 一旦开始，HTTP 已是 200，失败信息在事件体内，需要在事件循环里单独处理。
+4. **保留可追踪 ID**。响应头的 `x-request-id`、流中的 `SessionId` / `TaskId` 需落库，用于排查与后续反馈、多轮续写。
+5. **关闭中间层缓冲**。反向代理/网关的响应缓冲会破坏实时性；客户端输出记得 `flush=True`。
+6. **准备回放兜底**。Managed Agents 提供事件历史查询，妙笔的 `TaskId` 会话组有 12 小时超时；断线重连策略应基于历史查询而非重复提交输入。
+7. **不要假设所有接口都支持 SSE**。检索、配置查询、异步任务（音频打标、智能配图的提交+轮询）均为普通 JSON，强行加流式头无效。
 
 ## 关联主题页
 
 - [qwen api reference](../api/qwen-api-reference.md)
 - [managed agents api session api](../api/managed-agents-api-session-api.md)
-- [openai compatible agents api openai compatible agents api session](../api/openai-compatible-agents-api-openai-compatible-agents-api-session.md)
+- [openai compatible agents api](../api/openai-compatible-agents-api.md)
+- [realtime api directory](../api/realtime-api-directory.md)
 - [rag api knowledge](../api/rag-api-knowledge.md)
-- [audio api directory speech synthesis api reference](../api/audio-api-directory-speech-synthesis-api-reference.md)
-- [agent development api aimiaobi 2023 08 01 dir wonderful reading generate class](../guides/agent-development-api-aimiaobi-2023-08-01-dir-wonderful-reading-generate-class.md)
-- [agent development tongyi deepsearch](../guides/agent-development-tongyi-deepsearch.md)
-- [agent development web search agent](../guides/agent-development-web-search-agent.md)
+- [agent development tongyi farui](../guides/agent-development-tongyi-farui.md)
+- [agent development api aimiaobi 2023 08 01 dir wonderful pen creative articles](../guides/agent-development-api-aimiaobi-2023-08-01-dir-wonderful-pen-creative-articles.md)
+- [audio api directory](../api/audio-api-directory.md)
 
 

@@ -1,140 +1,146 @@
 # get started with models model list image generation
 
-百炼平台的图像生成模型列表涵盖通义千问 Qwen-Image、万相 Wan/Wanx、Z-Image 等自研模型，以及可灵（Kling）、Vidu 等第三方模型，能力覆盖文生图、图像编辑、多图参考生成、图像翻译与电商专用场景。本文按模型族梳理各模型的能力差异、计费单价、限流配额与地域可用性，供开发者选型与接入时参考。完整清单见 [图像生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation.md)。
+百炼平台的图像生成类目汇总了通义千问（Qwen-Image）、万相（Wan/WanX）、Z-Image 等自研模型，以及可灵（Kling）、Vidu 等第三方模型，覆盖文生图、图像编辑、多图参考生成、组图/长图、图像翻译、局部重绘与分割等能力。本页按系列梳理可用模型、计费与限流差异、地域部署范围和调用注意事项，便于选型与集成。完整模型清单见 [图像生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation.md)。
 
-## 一、模型族与选型
+## 一、模型总览
 
 ### 1. Qwen-Image 系列（生成 + 编辑一体化）
 
-| 模型 | 定位 | 输入模态 | 负向提示词 | 提示词改写 |
+| 模型 | 定位 | 输入/输出模态 | 北京单价（元/张） | RPM（北京） |
 | --- | --- | --- | --- | --- |
-| `qwen-image-3.0-pro` | 旗舰，密集信息排版、10px 小字、12 国语言 | Text + Image | 支持 | 支持 |
-| `qwen-image-3.0` | 均衡版，4.5k token 指令，批量产出 | Text + Image | 支持 | 支持 |
-| `qwen-image-2.1-pro` | 70 亿参数单流 DiT，原生 RGBA、最多 10 张参考图 | Text + Image | 不支持 | 支持 |
-| `qwen-image-2.1-turbo` | 2.1 系列性价比版，开源 | Text + Image | 不支持 | 支持 |
-| `qwen-image-2.0-pro` | 2.0 满血版，1k token 指令，文字渲染最强 | Text + Image | 支持 | 支持 |
-| `qwen-image-2.0` | 2.0 加速版，效果/性能平衡 | Text + Image | 支持 | 支持 |
+| qwen-image-3.0-pro | 旗舰，4.5k token 输入、10px 小字、12 国语言、图中图密集排版 | Text+Image → Image | 见控制台 | — |
+| qwen-image-3.0 | 均衡版，批量产出成本更优 | Text+Image → Image | 见控制台 | — |
+| qwen-image-2.1-pro | 7B 单流 DiT，原生 RGBA 透明生成、最多 10 张参考图、局部蒙版编辑 | Text+Image → Image | 见控制台 | — |
+| qwen-image-2.1-turbo | 轻量高性价比，生成/编辑一体 | Text+Image → Image | 0.1 | — |
+| qwen-image-2.0-pro | 2.0 满血版，1k token 指令、最强文字渲染 | Text+Image → Image | 0.5 | 2 |
+| qwen-image-2.0 | 2.0 加速版，效果/性能平衡 | Text+Image → Image | 0.2 | 120 |
 
-- 3.0 系列主打"复杂图文指令一次生成到位"，适合海报、网页、UI 界面、信息图等含密集文字的场景，详见 [qwen-image-3.0-pro](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-3-0-pro.md) 与 [qwen-image-3.0](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-3-0.md)。
-- 2.1 系列强调**原生透明（RGBA）**：可从文本生成普通或透明图像、编辑透明图层、从照片提取主体，并支持圆形/手绘标注/独立蒙版指定局部编辑区域，参见 [qwen-image-2.1-pro](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-2-1-pro.md)。
+- 3.0 系列在**华北2（北京）、新加坡、中国香港、日本（东京）、德国（法兰克福）、美国（弗吉尼亚）** 六地域均支持负向提示词与提示词改写，详见 [qwen-image-3.0-pro](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-3-0-pro.md)。
+- 2.1 系列**不支持负向提示词**（北京地域明确标注"不支持"），仅支持提示词改写；其他地域的能力表未列出负向提示词项。
+- 2.1-pro 支持透明 RGBA 生成与主体提取，但**不支持一次请求拆出多个独立可叠加图层**，需按对象逐次提取，参见 [qwen-image-2.1-pro](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-2-1-pro.md)。
 
-> **注意**：`qwen-image-2.1-pro` 支持透明 RGBA 生成与主体提取，但**不支持一次请求拆出多个独立可叠加图层**；如需分层，只能按对象逐次提取。
+> **注意**：[qwen-image-2.0-pro](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-2-0-pro.md) 正文称"功能等同于快照模型 qwen-image-2.0-pro-2026-04-22"，但同页"快照版本"章节列出的是 `qwen-image-2.0-pro-2026-06-22`。锁定版本前请以控制台实际可用的快照名为准。
 
-> **注意**：`qwen-image-2.0-pro` 正文声明"功能等同于快照模型 `qwen-image-2.0-pro-2026-04-22`"，但同页"快照版本"章节列出的是 `qwen-image-2.0-pro-2026-06-22`，两处快照日期不一致。锁定版本前请以控制台实际可用的快照 ID 为准。
+### 2. 万相 Wan 2.x 系列
 
-### 2. 万相 Wan / Wanx 系列
+| 模型 | 能力要点 | 北京单价（元/张） | RPM（北京） |
+| --- | --- | --- | --- |
+| wan2.7-image-pro | 文生图/文生组图/图生组图/编辑/多图参考/交互式编辑 | 0.5 | 300 |
+| wan2.7-image | 同上，标准版 | 0.2 | 300 |
+| wan2.6-image | 图文一体化推理、多图创意融合、一致性、美学迁移、镜头光影控制 | 0.2 | 300 |
+| wan2.6-t2i | 文生图，艺术风格控制、真实人像、长文本生图 | 0.2 | 60 |
+| wan2.5-i2i-preview | 指令式图像编辑、多图参考、文字生成 | 0.2 | 300 |
+| wan2.5-t2i-preview | 文生图，中英文/小语种文字、结构化长文本与图表 | 0.2 | 300 |
+| wan2.2-t2i-plus | 细节更丰富，最大 200 万像素 | 0.2 | 120 |
+| wan2.2-t2i-flash | 速度更快，最大 200 万像素 | 0.14 | 120 |
+| wanx2.1-imageedit | 风格化、线稿生图、局部重绘、参考图生成、外扩、超分 | 0.14 | 120 |
+| wanx2.1-t2i-plus / turbo | 2.1 文生图（仅北京） | 0.2 / 0.14 | 120 |
+| wan2.1-t2i-plus / turbo | 2.1 文生图国际版（仅新加坡） | 0.366962 / 0.183481 | 120 |
+| wanx2.0-t2i-turbo | 质感人像与创意设计 | 0.04 | 120 |
+| wanx-v1 | 中英文双语文生图，多画风 | 0.16 | 120（TPM 3,000） |
 
-| 模型 | 能力 |
-| --- | --- |
-| `wan2.7-image-pro` / `wan2.7-image` | 文生图、文生组图、图生组图、图像编辑、多图参考、交互式编辑 |
-| `wan2.6-image` | 图文一体化推理、多图创意融合、一致性、美学迁移、镜头光影控制 |
-| `wan2.6-t2i` | 纯文生图，艺术风格控制、真实人像、长文本生图 |
-| `wan2.5-t2i-preview` / `wan2.5-i2i-preview` | 文生图 / 指令式图像编辑，中英文与小语种文字生成 |
-| `wan2.2-t2i-plus` / `wan2.2-t2i-flash` | 文生图，最大 200 万像素，plus 重细节、flash 重速度 |
-| `wanx2.1-imageedit` | 预设编辑任务：风格化、线稿生图、局部重绘、外扩、超分 |
-| `wanx2.1-t2i-plus` / `wanx2.1-t2i-turbo` | 2.1 文生图（北京地域命名） |
-| `wan2.1-t2i-plus` / `wan2.1-t2i-turbo` | 同上能力的国际站命名（新加坡） |
-| `wanx2.0-t2i-turbo` | 质感人像与创意设计，低价 |
-| `wanx-v1` | 早期中英文文生图，多绘画风格 |
+> **注意**：`wanx2.1-*` 与 `wan2.1-*` 是同一代模型的不同地域命名：前者仅在华北2（北京）提供，后者仅在新加坡（部署范围：国际）提供，且价格不同。跨地域迁移时需同时更换模型名。
 
-> **注意**：`wanx2.1-t2i-plus` 与 `wan2.1-t2i-plus`（turbo 同理）是同一代能力的两套模型 ID，前者仅在华北2（北京）列出、后者仅在新加坡列出，**模型名不可跨地域直接复用**，切换地域时需同步改模型 ID 与 Endpoint。
+### 3. 专用/垂类模型（多为北京地域）
 
-### 3. 专用工具类模型
+| 模型 | 用途 | 单价（元/张） | RPM |
+| --- | --- | --- | --- |
+| qwen-mt-image / qwen-mt-image-2.0 | 图片翻译（11 语种），保留排版，支持术语定义、敏感词过滤、商品主体检测 | 0.003 / 0.004 | 60 |
+| z-image-turbo | 6B 参数、8 步推理，照片级真实感，中英双语渲染 | 标准 0.1 / 思考 0.2 | 120 |
+| wanx-poster-generation-v1 | 创意海报（背景 + 文字排版） | 暂无公开定价 | 120 |
+| wanx-sketch-to-image-lite | 涂鸦作画，5 种风格 | 0.06 | 120（TPM 3,000） |
+| wanx-style-repaint-v1 | 人像风格重绘 | 0.12 | 120（TPM 3,000） |
+| wanx-x-painting | 基于 mask + prompt 的局部重绘 | 暂无公开定价 | 120 |
+| image-erase-completion | 按 mask 擦除人/物/文字/水印并补全背景 | 暂无公开定价 | 120 |
+| image-instance-segmentation | 人物实例分割，输出像素级 mask | 暂无公开定价 | 120 |
+| facechain-facedetect | 人脸质量校验（数量/大小/角度/光照/清晰度） | 暂无公开定价 | 300 |
+| wanx-virtualmodel / virtualmodel-v2 | 虚拟模特换人换背景，保持姿态 | 暂无公开定价 | 120 |
+| shoemodel-v1 | 鞋靴 AI 试穿与模特布局重绘 | 暂无公开定价 | 120 |
 
-- **图像翻译**：`qwen-mt-image`、`qwen-mt-image-2.0`，支持中/英/日等 11 种语言互译，保留原排版，支持术语定义、敏感词过滤、商品主体检测。可先在控制台 Playground 体验，见 [qwen-mt-image-2.0](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-mt-image-2-0.md)。
-- **电商/设计**：`wanx-poster-generation-v1`（创意海报自动排版）、`wanx-virtualmodel` / `virtualmodel-v2`（虚拟模特换装换背景）、`shoemodel-v1`（鞋靴 AI 试穿）、`wanx-sketch-to-image-lite`（涂鸦作画，5 种风格）、`wanx-style-repaint-v1`（人像风格重绘）。
-- **图像处理/检测**：`image-erase-completion`（按 mask 擦除补全，**不支持 prompt 驱动消除**）、`wanx-x-painting`（局部重绘）、`image-instance-segmentation`（像素级实例分割 mask）、`facechain-facedetect`（人脸质量校验，用于 facechain 微调前的数据筛查）。
+图像翻译可先在控制台 [Playground](https://bailian.console.aliyun.com/mt_image_playground) 验证效果，再写代码，见 [qwen-mt-image](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-mt-image.md)。
 
-### 4. 第三方模型
+### 4. 第三方模型：可灵 Kling
 
-| 模型 | 供应商 | 特点 |
-| --- | --- | --- |
-| `kling/kling-v4-image-generation` | 可灵 AI | 文生图、参考图生图、组图、官方多图主体参考 |
-| `kling/kling-v4-long-image-generation` | 可灵 AI | 电商详情页、网页设计长图 |
-| `kling/kling-v3-omni-image-generation` | 可灵 AI | 系列组图，2K/4K 直出，影视级叙事 |
-| `kling/kling-v3-image-generation` | 可灵 AI | 最多 10 张参考图，锁定主体/元素/色调 |
-| `vidu/vidu-image-pro_reference2image` 等 reference2image 系列 | Vidu | 0–14 张参考图，参考生图/文生图/图片编辑 |
-| `vidu/vidu-i2.5-fos` / `solis_reference2image` | Vidu | 自定义输出尺寸、一次多图、多格式与透明背景 |
+| 模型 | 能力 | 计费 | RPM / 并发 |
+| --- | --- | --- | --- |
+| kling/kling-v4-image-generation | 文生图、参考图生图、组图、官方多图主体参考 | 按积分，0.025 元/积分（输入参考图、参考主体、输出图均计费） | 300 / 10（共享） |
+| kling/kling-v4-long-image-generation | 电商详情页、网页设计长图 | 按积分，0.025 元/积分 | 300 / 10（共享） |
+| kling/kling-v3-image-generation | 最多 10 张参考图，锁定主体/元素/色调，风格转绘、局部重绘 | 1K/2K 均 0.2 元/张 | 300 |
+| kling/kling-v3-omni-image-generation | 系列组图、2K/4K 直出，影视级分镜 | 1K/2K 0.2、4K 0.4 元/张 | 300 |
 
-Vidu 系列按质量/成本分档：`pro` > `image` > `q3-fast` / `q3.1-fast` > `lite` / `q2-fast`，其中 `viduq3-fast` 官方描述成本较 Pro 降低约 50%。
+v4 系列有独立的 API 参考（可灵-图像生成 / 长图生成），不与万相接口通用，详见 [kling/kling-v4-image-generation](../../raw/_short/kling-v4-image-generation-bb497c802abba4de.md)。
 
-## 二、关键参数与能力约束
+### 5. 第三方模型：Vidu 参考生图系列
 
-- **输入长度**：Qwen-Image 3.0 系列支持最大 **4.5k token** 输入；2.0 系列为 **1k token** 指令。
-- **参考图数量**：`qwen-image-2.1-pro` 最多 10 张；`kling/kling-v3-image-generation` 最多 10 张；Vidu reference2image 系列 0–14 张。
-- **分辨率**：Wan 2.0/2.1/2.2 文生图支持最大 **200 万像素**；Kling 与 Vidu 按 1K/2K/4K（或 1080P）档位计费；`z-image-turbo` 区分"标准"与"思考"两种生成模式。
-- **文字渲染**：Qwen-Image 3.0 支持 10px 小字与 12 国语言原生渲染；`wan2.5-t2i-preview` 擅长中英文与小语种、结构化长文本与图表。
-- **上下文长度字段**：绝大多数图像模型文档中"最大输入长度/输出长度/上下文长度"均为 `—`。
+统一支持 **0–14 张参考图**或纯文本输入，覆盖参考生图、文生图、图片编辑。
 
-> **注意**：模型简介中提到的 4.5k / 1k token 指令上限，与"上下文限制"表格中的 `—` 并不对应。表格未填不代表无限制，实际约束请以对应 API 参考文档为准。
+| 模型 | 1K/1080P | 2K | 4K |
+| --- | --- | --- | --- |
+| vidu/vidu-image-pro_reference2image | 1.6875 | 3.1875 | 5.125 |
+| vidu/vidu-image_reference2image | 0.625 | 1 | 1.46875 |
+| vidu/vidu-image-lite_reference2image | 0.3125 | 0.34375 | 0.40625 |
+| vidu/viduq2-pro_reference2image | 0.9375 | 0.9375 | 1.71875 |
+| vidu/viduq2-fast_reference2image | 0.28125 | — | — |
+| vidu/viduq3-fast_reference2image | 0.46875 | 0.78125 | 1.09375 |
+| vidu/viduq3.1-fast_reference2image | 0.25 | 0.34375 | 0.71875 |
+| vidu/vidu-i2.5-fos_reference2image | 按积分 0.03125 元/积分 | 同左 | 同左 |
+| vidu/vidu-i2.5-solis_reference2image | 按积分 0.03125 元/积分 | 同左 | 同左 |
 
-## 三、计费（华北2·北京，原价，元/张）
+（单位：元/张，华北2 北京；i2.5 系列输入图像/文本与输出图像/文本均按 Token 换算积分计费。）
 
-| 模型 | 单价 |
-| --- | --- |
-| `qwen-image-2.0-pro` | 0.5 |
-| `qwen-image-2.0` / `wan2.7-image` / `wan2.6-image` / `wan2.6-t2i` / `wan2.5-*-preview` / `wan2.2-t2i-plus` / `wanx2.1-t2i-plus` | 0.2 |
-| `wan2.7-image-pro` | 0.5 |
-| `wan2.2-t2i-flash` / `wanx2.1-imageedit` / `wanx2.1-t2i-turbo` | 0.14 |
-| `z-image-turbo` | 标准 0.1 / 思考 0.2 |
-| `qwen-image-2.1-turbo` | 0.1 |
-| `wanx2.0-t2i-turbo` | 0.04 |
-| `wanx-v1` / `wanx-style-repaint-v1` / `wanx-sketch-to-image-lite` | 0.16 / 0.12 / 0.06 |
-| `qwen-mt-image` / `qwen-mt-image-2.0` | 0.003 / 0.004 |
+`vidu-i2.5-*` 支持自定义输出尺寸、一次生成多张、多种输出格式与**透明背景**；`viduq3.1-fast` 通过分辨率 + 画幅比例指定尺寸。
 
-第三方模型计费方式不同：
+## 二、关键参数与能力维度
 
-- **按张 + 分辨率**：如 `kling/kling-v3-image-generation` 1K/2K 均 0.2；`kling-v3-omni` 4K 为 0.4；`vidu/vidu-image-pro_reference2image` 1080P 1.6875、2K 3.1875、4K 5.125。
-- **按积分**：`kling/kling-v4-image-generation` 与 `kling-v4-long-image-generation` 为 0.025 元/积分，**输入参考图、参考主体与输出图像均计费**；`vidu/vidu-i2.5-fos` / `solis` 为 0.03125 元/积分，输入输出的图像与文本按 Token 换算积分。
+- **输入模态**：Qwen-Image 2.x/3.x 明确为 `Text + Image → Image`，可用于纯文生图与图像编辑；Wan 系列按 `t2i`（文生图）/ `i2i`（图像编辑）/ `image`（统一）区分。
+- **提示词长度**：qwen-image-3.0 系列最大 4.5k token；qwen-image-2.0 系列为 1k token 指令。各模型页"上下文限制"表中的最大输入/输出长度均为 `—`，不要据此推断上限。
+- **负向提示词 / 提示词改写**：3.0 与 2.0 系列两者均支持；2.1 系列不支持负向提示词。Wan 2.0–2.2 系列支持智能提示词改写。
+- **参考图数量**：qwen-image-2.1-pro 最多 10 张；kling-v3 最多 10 张；Vidu 系列 0–14 张。
+- **分辨率**：Wan 2.0/2.1/2.2 最大 200 万像素；Kling/Vidu 按 1K/2K/4K（或 1080P）分档计价，分辨率直接影响单价。
+- **透明输出**：qwen-image-2.1-pro/turbo 原生 RGBA；vidu-i2.5 系列支持透明背景。
 
-> **注意**：以上均为原价，不含限时优惠；国际地域单价与国内不同（例如 `wan2.6-image` 新加坡 0.220177、`qwen-image-2.0-pro` 新加坡 0.550443）。部分工具类模型（`wanx-poster-generation-v1`、`virtualmodel-v2`、`shoemodel-v1`、`image-erase-completion`、`wanx-x-painting`、`facechain-facedetect`、`image-instance-segmentation`）文档标注"暂无公开定价信息"，接入前需在控制台确认。
+## 三、计费与限流
 
-## 四、限流与并发
+1. **自研模型**按张计费（元/张），价格随地域不同：国际站（新加坡）价格通常高于北京，例如 wan2.6-image 北京 0.2、新加坡 0.220177；全球部署地域（东京、法兰克福、弗吉尼亚）与北京同价。
+2. **第三方模型**部分按积分计费（Kling v4、Vidu i2.5），输入参考图/参考主体也计费，实际成本需按积分明细换算。
+3. 文档价格均为**原价**，不含限时优惠，实际以控制台与账单为准。
+4. **RPM 差异极大**，选型时必须核对：qwen-image-2.0-pro 仅 **2 RPM**，而 qwen-image-2.0 为 120 RPM；wan2.6-t2i 北京 60 RPM、新加坡 300 RPM。批量任务优先选择高 RPM 模型或提前申请提额。
+5. **并发共享**：
+   - Vidu 参考生图系列在同一 API Key 下共享 **5 个并发**（pro/lite/标准/viduq3-fast/viduq2-pro/viduq2-fast/viduq3.1-fast），运行中任务总数不得超过 5，见 [vidu/vidu-image-pro_reference2image](../../raw/_short/vidu-image-pro-reference2image-e43b5b00850a669a.md)。
+   - Kling v4 图像/长图共享 **10 个并发**。
+6. 部分老模型除 RPM 外还有 TPM 限制（如 wanx-v1、wanx-style-repaint-v1 为 3,000 TPM；wanx-x-painting 为 1,000,000 TPM）。
 
-- **RPM 常见档位**：Wan 2.5/2.6/2.7 与第三方模型多为 300；Wan 2.1/2.2、`wanx-*`、`z-image-turbo` 多为 120；`qwen-mt-image*` 为 60；`facechain-facedetect` 为 300。
-- **低配额特例**：`qwen-image-2.0-pro` 北京与新加坡 RPM 均为 **2**，不适合线上批量调用，仅建议评测使用。
-- **地域差异**：`wan2.6-t2i` 北京/法兰克福 RPM 60，新加坡 300，美国（弗吉尼亚）6000 且 TPM 60,000,000；`wan2.6-image` 美国同为 6000 RPM。`wan2.7-image` 东京额外标注 TPM 1,000,000。
-- **TPM 限制**：`wanx-v1`、`wanx-style-repaint-v1`、`wanx-sketch-to-image-lite`、`wanx-virtualmodel` 为 3,000；`wanx-x-painting` 为 1,000,000。
-- **并发（同时处理中任务数）**：
-  - 可灵 v4 图像/长图：10（共享）。
-  - Vidu 参考生图系列：5（共享）。同一 API Key 下 `vidu-image-pro`、`vidu-image-lite`、`vidu-image`、`viduq3-fast`、`viduq2-pro`、`viduq2-fast`、`viduq3.1-fast` 的 reference2image 运行中任务总数不得超过 5。
+> **注意**：`vidu/vidu-i2.5-fos_reference2image` 与 `vidu/vidu-i2.5-solis_reference2image` 标注"5（共享）"，但未出现在其他 Vidu 文档列出的 7 个共享模型名单中。共享池的确切范围请以限流页为准，容量规划时按最保守假设（全部 Vidu 图像模型共用 5 并发）处理。
 
-> **注意**：Vidu 各模型页对并发的描述不一致——`vidu-image-pro`、`vidu-image-lite`、`viduq3.1-fast`、`vidu-i2.5-*` 明确写出共享 5 并发，而 `vidu-image`、`viduq2-pro`、`viduq2-fast`、`viduq3-fast` 页面只列 RPM 300。但共享清单已包含这些模型，实际应按**共享 5 并发**做客户端排队与重试。
+> **注意**：同一模型在不同地域的限流可能不同（如 wan2.6-image / wan2.6-t2i 在美国弗吉尼亚为 6000 RPM、60,000,000 TPM，而北京仅 300/60 RPM）。跨地域部署时不要沿用同一套限速配置。
 
-## 五、地域与部署
+## 四、使用方式
 
-- **华北2（北京）**：全部模型均可用，是默认地域。
-- **新加坡（国际部署）**：Qwen-Image 全系、Wan 2.1–2.7 主力模型、`z-image-turbo` 可用，单价高于北京。
-- **日本（东京）/ 德国（法兰克福）/ 美国（弗吉尼亚）（全球部署）**：`wan2.7-image`（东京）、`wan2.6-image` 与 `wan2.6-t2i`（法兰克福、弗吉尼亚）价格与北京一致（0.2）。
-- Qwen-Image 3.0 / 3.0-pro / 2.1 系列在六个地域（北京、新加坡、中国香港、东京、法兰克福、弗吉尼亚）均列出能力表。
+1. **确认地域与模型名**：先在目标地域的模型列表中确认模型可用（如 `wanx2.1-*` 仅北京、`wan2.1-*` 仅新加坡），再选择对应的接入点。
+2. **在线验证**：图像翻译类可先用控制台 Playground 调参；其他模型可在百炼控制台模型市场查看开通状态与优惠。
+3. **API 调用**：自研模型走百炼图像生成接口；第三方模型走各自的 API 参考（如可灵图像生成 / 长图生成 API），请求体与参数不通用。
+4. **版本锁定**：需要结果稳定时使用快照版本（如 `qwen-image-2.0-2026-03-03`、`wan2.5-t2i-preview`），避免稳定别名随版本升级导致输出漂移。
+5. **异步任务与轮询**：第三方模型受"同时处理中任务数"约束，需在客户端做任务队列与并发控制，而非仅按 RPM 限速。
 
-> **注意**：`qwen-image-2.1-pro` / `2.1-turbo` 仅北京表格显式写明"负向提示词：不支持"，其余地域表格省略该项。省略不等于支持，跨地域调用时不要假设 `negative_prompt` 生效。
+## 五、限制与注意事项
 
-## 六、使用方式
-
-1. **先体验后编码**：图像翻译可先用控制台 [Playground](https://bailian.console.aliyun.com/mt_image_playground) 验证效果；其他模型可在百炼控制台模型市场查看优惠与开通状态。
-2. **选择模型 ID 与地域**：模型 ID、Endpoint、单价、RPM 四者绑定地域，切换地域需同步调整（参见上文 `wanx2.1-*` 与 `wan2.1-*` 的差异）。
-3. **调用 API**：第三方模型有独立 API 参考，例如可灵图像生成与长图生成分别对应各自的 API Reference 文档，请求/响应结构与自研 Wan 系列不同，不能直接套用。
-4. **异步任务与并发控制**：图像生成多为异步任务制，客户端需按 RPM 与"同时处理中任务数"双重约束做限流；共享并发模型建议统一队列管理。
-5. **版本锁定**：对效果稳定性敏感的业务，使用快照版本（如 `qwen-image-2.0-2026-03-03`、`wan2.5-t2i-preview`）而非滚动更新的主版本。
-
-## 七、限制与注意事项
-
-- `image-erase-completion` 只接受 mask 指定区域，**不支持通过 prompt 描述要消除的内容**。
-- `qwen-image-2.1-pro` 不支持单次请求输出多个可叠加还原的 RGBA 图层。
-- `wanx-poster-generation-v1`、`wanx-virtualmodel`、`virtualmodel-v2`、`shoemodel-v1` 等工具模型无公开定价，商用前需确认计费口径。
-- 第三方模型（可灵、Vidu）由各自供应商提供推理服务，SLA、内容审核策略与自研模型可能不同；积分类计费的输入侧也计费，多参考图场景成本会显著上升。
-- 所有价格均为原价快照，实际以账单与控制台活动为准。
+- 模型列表页仅罗列部分模型条目（且末尾被截断），`z-image-turbo`、Kling、Vidu 等未出现在该目录中，但均有独立模型页；不要以目录页作为可用模型的完整依据。
+- 多数模型页的"上下文限制"为空值（`—`），提示词长度上限需参考模型描述或 API 参考文档。
+- 多个垂类模型（虚拟模特、鞋靴模特、局部重绘、擦除补全、实例分割、海报生成、人脸检测）**暂无公开定价**，商用前需向平台确认计费方式。
+- `image-erase-completion` **不支持通过 prompt 指定消除对象**，只能通过 mask 指定区域。
+- `qwen-image-2.1-pro` 不支持单次请求输出多个独立 RGBA 图层。
+- Preview 后缀模型（`wan2.5-t2i-preview`、`wan2.5-i2i-preview`）为预览版本，接口与效果可能变更，生产环境建议评估后再使用。
+- 国际地域价格以人民币标注但数值不同，结算币种与折扣以账单为准。
 
 ## 来源文档
 
+- [图像生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-image-generation)
+- [qwen-image-3.0-pro](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-3-0-pro.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-image-3-0-pro)
 - [qwen-image-3.0](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-3-0.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-image-3-0)
 - [qwen-image-2.1-pro](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-2-1-pro.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-image-2-1-pro)
 - [qwen-image-2.1-turbo](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-2-1-turbo.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-image-2-1-turbo)
 - [qwen-image-2.0-pro](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-2-0-pro.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-image-2-0-pro)
 - [qwen-image-2.0](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-2-0.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-image-2-0)
-- [qwen-mt-image](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-mt-image.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-mt-image)
-- [qwen-mt-image-2.0](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-mt-image-2-0.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-mt-image-2-0)
 - [wan2.7-image-pro](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/wan2-7-image-pro.md) · [官网](https://help.aliyun.com/zh/model-studio/wan2-7-image-pro)
 - [wan2.7-image](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/wan2-7-image.md) · [官网](https://help.aliyun.com/zh/model-studio/wan2-7-image)
 - [wan2.6-image](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/wan2-6-image.md) · [官网](https://help.aliyun.com/zh/model-studio/wan2-6-image)
@@ -147,34 +153,34 @@ Vidu 系列按质量/成本分档：`pro` > `image` > `q3-fast` / `q3.1-fast` > 
 - [wan2.1-t2i-plus](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/wan2-1-t2i-plus.md) · [官网](https://help.aliyun.com/zh/model-studio/wan2-1-t2i-plus)
 - [wanx2.1-t2i-plus](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/wanx2-1-t2i-plus.md) · [官网](https://help.aliyun.com/zh/model-studio/wanx2-1-t2i-plus)
 - [wan2.1-t2i-turbo](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/wan2-1-t2i-turbo.md) · [官网](https://help.aliyun.com/zh/model-studio/wan2-1-t2i-turbo)
-- [图像生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-image-generation)
 - [wanx2.1-t2i-turbo](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/wanx2-1-t2i-turbo.md) · [官网](https://help.aliyun.com/zh/model-studio/wanx2-1-t2i-turbo)
+- [qwen-mt-image](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-mt-image.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-mt-image)
 - [wanx2.0-t2i-turbo](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/wanx2-0-t2i-turbo.md) · [官网](https://help.aliyun.com/zh/model-studio/wanx2-0-t2i-turbo)
-- [wanx-poster-generation-v1](../../raw/_short/wanx-poster-generation-v1-4789907bb9ad7880.md) · [官网](https://help.aliyun.com/zh/model-studio/wanx-poster-generation-v1)
 - [wanx-sketch-to-image-lite](../../raw/_short/wanx-sketch-to-image-lite-8dac3bc2d1179eef.md) · [官网](https://help.aliyun.com/zh/model-studio/wanx-sketch-to-image-lite)
-- [qwen-image-3.0-pro](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-3-0-pro.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-image-3-0-pro)
 - [wanx-style-repaint-v1](../../raw/_short/wanx-style-repaint-v1-263f38ea208f7a8e.md) · [官网](https://help.aliyun.com/zh/model-studio/wanx-style-repaint-v1)
 - [wanx-v1](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/wanx-v1.md) · [官网](https://help.aliyun.com/zh/model-studio/wanx-v1)
 - [wanx-virtualmodel](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/wanx-virtualmodel.md) · [官网](https://help.aliyun.com/zh/model-studio/wanx-virtualmodel)
+- [wanx-x-painting](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/wanx-x-painting.md) · [官网](https://help.aliyun.com/zh/model-studio/wanx-x-painting)
 - [z-image-turbo](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/z-image-turbo.md) · [官网](https://help.aliyun.com/zh/model-studio/z-image-turbo)
 - [virtualmodel-v2](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/virtualmodel-v2.md) · [官网](https://help.aliyun.com/zh/model-studio/virtualmodel-v2)
-- [wanx-x-painting](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/wanx-x-painting.md) · [官网](https://help.aliyun.com/zh/model-studio/wanx-x-painting)
 - [shoemodel-v1](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/shoemodel-v1.md) · [官网](https://help.aliyun.com/zh/model-studio/shoemodel-v1)
-- [image-erase-completion](../../raw/_short/image-erase-completion-a4406c94956ddf76.md) · [官网](https://help.aliyun.com/zh/model-studio/image-erase-completion)
+- [qwen-mt-image-2.0](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-mt-image-2-0.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-mt-image-2-0)
 - [facechain-facedetect](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-image-generation/facechain-facedetect.md) · [官网](https://help.aliyun.com/zh/model-studio/facechain-facedetect)
-- [image-instance-segmentation](../../raw/_short/model-image-instance-segmentation-5f046ae59c681103.md) · [官网](https://help.aliyun.com/zh/model-studio/model-image-instance-segmentation)
+- [image-erase-completion](../../raw/_short/image-erase-completion-a4406c94956ddf76.md) · [官网](https://help.aliyun.com/zh/model-studio/image-erase-completion)
 - [kling/kling-v4-image-generation](../../raw/_short/kling-v4-image-generation-bb497c802abba4de.md) · [官网](https://help.aliyun.com/zh/model-studio/kling-v4-image-generation)
 - [kling/kling-v4-long-image-generation](../../raw/_short/kling-v4-long-image-generation-7fafc13d4241e14f.md) · [官网](https://help.aliyun.com/zh/model-studio/kling-v4-long-image-generation)
 - [kling/kling-v3-image-generation](../../raw/_short/kling-v3-image-generation-bb95fc4435bd7d49.md) · [官网](https://help.aliyun.com/zh/model-studio/kling-v3-image-generation)
-- [vidu/vidu-image-pro_reference2image](../../raw/_short/vidu-image-pro-reference2image-e43b5b00850a669a.md) · [官网](https://help.aliyun.com/zh/model-studio/vidu-image-pro-reference2image)
-- [kling/kling-v3-omni-image-generation](../../raw/_short/kling-v3-omni-image-generation-00a050d6e1dca59f.md) · [官网](https://help.aliyun.com/zh/model-studio/kling-v3-omni-image-generation)
+- [wanx-poster-generation-v1](../../raw/_short/wanx-poster-generation-v1-4789907bb9ad7880.md) · [官网](https://help.aliyun.com/zh/model-studio/wanx-poster-generation-v1)
 - [vidu/vidu-image_reference2image](../../raw/_short/vidu-image-reference2image-7e821c1528310c26.md) · [官网](https://help.aliyun.com/zh/model-studio/vidu-image-reference2image)
+- [kling/kling-v3-omni-image-generation](../../raw/_short/kling-v3-omni-image-generation-00a050d6e1dca59f.md) · [官网](https://help.aliyun.com/zh/model-studio/kling-v3-omni-image-generation)
 - [vidu/vidu-image-lite_reference2image](../../raw/_short/vidu-image-lite-reference2image-99d749cca4ba6359.md) · [官网](https://help.aliyun.com/zh/model-studio/vidu-image-lite-reference2image)
-- [vidu/viduq2-pro_reference2image](../../raw/_short/viduq2-pro-reference2image-e1754bee1be8c0c6.md) · [官网](https://help.aliyun.com/zh/model-studio/viduq2-pro-reference2image)
 - [vidu/viduq2-fast_reference2image](../../raw/_short/viduq2-fast-reference2image-8e4ef3717e4b44fa.md) · [官网](https://help.aliyun.com/zh/model-studio/viduq2-fast-reference2image)
+- [vidu/viduq2-pro_reference2image](../../raw/_short/viduq2-pro-reference2image-e1754bee1be8c0c6.md) · [官网](https://help.aliyun.com/zh/model-studio/viduq2-pro-reference2image)
 - [vidu/viduq3-fast_reference2image](../../raw/_short/viduq3-fast-reference2image-4c390633bdbaac3f.md) · [官网](https://help.aliyun.com/zh/model-studio/viduq3-fast-reference2image)
+- [vidu/viduq3.1-fast_reference2image](../../raw/_short/viduq3-1-fast-reference2image-09b0b9c98dde0e9a.md) · [官网](https://help.aliyun.com/zh/model-studio/viduq3-1-fast-reference2image)
 - [vidu/vidu-i2.5-fos_reference2image](../../raw/_short/vidu-i2-5-fos-reference2image-f1c78315657fe477.md) · [官网](https://help.aliyun.com/zh/model-studio/vidu-i2-5-fos-reference2image)
 - [vidu/vidu-i2.5-solis_reference2image](../../raw/_short/vidu-i2-5-solis-reference2image-39e09043e76a3b0b.md) · [官网](https://help.aliyun.com/zh/model-studio/vidu-i2-5-solis-reference2image)
-- [vidu/viduq3.1-fast_reference2image](../../raw/_short/viduq3-1-fast-reference2image-09b0b9c98dde0e9a.md) · [官网](https://help.aliyun.com/zh/model-studio/viduq3-1-fast-reference2image)
+- [image-instance-segmentation](../../raw/_short/model-image-instance-segmentation-5f046ae59c681103.md) · [官网](https://help.aliyun.com/zh/model-studio/model-image-instance-segmentation)
+- [vidu/vidu-image-pro_reference2image](../../raw/_short/vidu-image-pro-reference2image-e43b5b00850a669a.md) · [官网](https://help.aliyun.com/zh/model-studio/vidu-image-pro-reference2image)
 
 

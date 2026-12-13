@@ -1,168 +1,206 @@
 # agent development miaobi and miaoce best practices
 
-全妙（AiMiaoBi）系列能力包括妙笔写作、妙策选题、妙搜搜索生成、妙读文档理解、智能审校、视频混剪与 PPT 生成，全部通过同一套 OpenAPI（产品 `AiMiaoBi`，版本 `2023-08-01`）对外提供。本页汇总各链路的接入前提、核心接口、关键参数、调用编排顺序与已知限制，便于开发者快速搭建业务应用。各能力的完整示例代码见 [最佳实践](../../raw/_short/miaobi-and-miaoce-best-practices-18dbf6dd3625e3f2.md) 索引下的子文档。
+全妙（AI 妙笔，OpenAPI 产品代号 `AiMiaoBi`，版本 `2023-08-01`）在百炼应用开发中以 PaaS API 形式提供写作、内容聚合、审校、搜索生成、文档阅读、视频混剪与 PPT 生成等能力。本文汇总各链路的前提条件、鉴权与客户端配置、核心接口与关键参数、调用编排方式及已知限制，供集成开发参考。各能力的完整示例代码见 [最佳实践](../../raw/_short/miaobi-and-miaoce-best-practices-18dbf6dd3625e3f2.md) 索引下的分篇文档。
 
-## 1. 统一接入基础
+## 1. 能力矩阵
 
-所有链路共用以下配置：
+| 能力 | 核心接口 | 交互模式 | 参考文档 |
+| --- | --- | --- | --- |
+| 妙笔写作 | `RunWritingV2` | SSE 流式 | [妙笔API最佳实践](../../raw/_short/best-practices-for-miaobi-api-c21821e26400df38.md) |
+| 妙策话题聚合 | `SubmitDocClusterTask` / `GetDocClusterTask` | 异步任务 + 轮询 | [妙策API最佳实践](../../raw/_short/best-practices-for-miaoce-api-0c799d74212f1c13.md) |
+| 智能审校 | `SubmitSmartAudit` / `GetSmartAuditResult` 等 | 异步任务 + 轮询 | [智能审校最佳实践](../../raw/_short/best-practices-for-smart-audit-fbc5e690b412918f.md) |
+| 妙搜搜索生成 | `RunSearchGeneration`、数据集/信源管控 API | SSE + HTTP 管控 | [妙搜API最佳实践](../../raw/_short/best-practices-for-miaosou-api-a3ea91ad17194cbd.md) |
+| 妙读辅助阅读 | `UploadDoc` / `GetDocInfo` / `RunDocIntroduction` / `RunDocSummary` | HTTP + SSE | [妙读最佳实践](../../raw/_short/miaodu-best-practices-65d5a7e85423aa75.md) |
+| 视频混剪 | `AsyncUploadVideo` → `AsyncCreateClipsTimeLine` → `AsyncCreateClipsTask` | 三阶段异步任务 | [视频混剪最佳实践](../../raw/_short/best-practices-for-video-mixing-and-cutting-bd28dc7a62dad338.md) |
+| PPT 生成 | `RunPptOutlineGeneration` 等 | SSE 流式 | [PPT生成最佳实践](../../raw/_short/ppt-generation-best-practices-019a3b75f1392a3a.md) |
 
-| 项 | 值 |
+> **注意**：原始文档均以“接口能力”维度组织，未声明各链路底层使用的具体大模型型号，也未提供模型选择参数。若业务需要指定模型，需另行确认接口是否支持，不要按通用文本生成接口的 `model` 参数假设。
+
+## 2. 通用前提与客户端配置
+
+### 2.1 前提条件
+
+- 已开通对应商品服务（妙笔写作、政务公文配套工具/智能审校、妙搜、PPT 生成等分别下单，控制台入口 `aimiaobi.console.aliyun.com`）。
+- 获取 **Workspace ID**（形如 `llm-xxxxxx`）。
+- 获取 **AccessKey ID / AccessKey Secret**；妙策链路另需 **AgentKey**。
+- 引入 SDK：`com.aliyun:alibabacloud-aimiaobi20230801`。
+
+### 2.2 客户端固定配置
+
+所有链路共用以下配置，建议抽取为公共 Client 工厂：
+
+| 配置项 | 值 |
 | --- | --- |
-| Endpoint | `aimiaobi.cn-beijing.aliyuncs.com`（固定，仅北京地域） |
+| Endpoint | `aimiaobi.cn-beijing.aliyuncs.com` |
 | Region | `cn-beijing` |
-| API 版本 | `2023-08-01` |
-| 协议 / 签名 | HTTPS + `SignatureVersion.V3` |
-| Java SDK | `com.aliyun:alibabacloud-aimiaobi20230801` |
-| Python SSE SDK | `alibabacloud-tea-openapi-sse==1.0.2` |
-| JS SDK | `@alicloud/openapi-core`、`@alicloud/openapi-client`、`@alicloud/tea-typescript` |
-| 鉴权 | AccessKey ID / AccessKey Secret（建议改用 STS，勿硬编码） |
-| 业务空间 | `WorkspaceId`（形如 `llm-xxxx`） |
-| 部分链路额外参数 | `AgentKey`（妙策、妙搜） |
+| Protocol | `HTTPS` |
+| SignatureVersion | `V3` |
+| API Version | `2023-08-01` |
+| Style / Method | `RPC` / `POST` |
+| 流式响应类型 | `body_type = sse` |
 
-客户端构造模式（Java 异步 SDK）统一为：`AsyncClient.builder().region("cn-beijing").credentialsProvider(StaticCredentialProvider...).serviceConfiguration(Configuration.create().setSignatureVersion(V3)).overrideConfiguration(...setProtocol("HTTPS").setEndpointOverride(...))`。
+推荐环境变量（智能审校文档给出的规范命名）：`ALIBABA_CLOUD_ACCESS_KEY_ID`、`ALIBABA_CLOUD_ACCESS_KEY_SECRET`、`WORKSPACE_ID`、`ENDPOINT`。
 
-### SDK 版本
+> **注意**：各文档示例的 SDK 版本不一致——妙搜 `1.0.30`、视频混剪 `1.0.68`、妙策 `1.0.81`、妙读 `1.0.86`、妙笔 `1.0.103`、PPT `1.0.104`。这些版本号是各文档撰写时的快照，并非能力最低要求，请以 [阿里云 OpenAPI 门户](https://api.aliyun.com/api-tools/sdk/AiMiaoBi?version=2023-08-01&language=java-async-tea&tab=primer-doc) 的最新版本为准，避免混用多份依赖。
 
-各文档给出的示例版本不一致：
+> **注意**：环境变量命名在文档间不统一：妙策示例读取 `accessKeyId` / `accessKeySecret` / `domain` / `AgentKey`，PPT 的 Python 示例读取 `accessKeyId` / `accessKeySecret`，而妙笔与智能审校使用 `ALIBABA_CLOUD_*` 大写规范。集成时统一为一套命名，不要直接复制多份示例。
 
-| 链路 | 文档示例版本 |
-| --- | --- |
-| 妙笔写作 | 1.0.103 |
-| PPT 生成 | 1.0.104 |
-| 妙读 | 1.0.86 |
-| 妙策 | 1.0.81 |
-| 视频混剪 | 1.0.68 |
-| 妙搜 | 1.0.30 |
-| 智能审校 | `<latest_version>` |
+### 2.3 鉴权口径差异
 
-> **注意**：以上版本号为各文档撰写时的快照，并非能力最低要求。实际开发请到阿里云 OpenAPI 门户取最新版本，统一使用一个 SDK 版本即可覆盖全部链路，不要按文档分别锁定旧版本（如妙搜的 1.0.30 缺少后续新增接口）。
+- 妙笔、妙读、视频混剪、智能审校、PPT：以 `WorkspaceId` 作为业务空间标识。
+- 妙策：请求体使用 `AgentKey`（`SubmitDocClusterTaskRequest.builder().agentKey(...)`），不使用 `WorkspaceId`。
+- PPT 文档的“环境准备”同时要求获取 API Key，但示例代码实际使用 AK/SK 签名。
 
-> **注意**：环境变量命名在各文档中不统一——妙笔/智能审校使用 `ALIBABA_CLOUD_ACCESS_KEY_ID`、`ALIBABA_CLOUD_ACCESS_KEY_SECRET`、`WORKSPACE_ID`、`ENDPOINT`/`DOMAIN`；妙策与 PPT 的 Python 示例使用 `accessKeyId`、`accessKeySecret`、`domain`、`AgentKey`。移植示例代码时需先对齐变量名，否则会读到 null 凭证。
+> **注意**：PPT 生成文档的前提条件列出“获取与配置 API Key”，而所有示例仍使用 AccessKey 签名（`auth_type='AK'`）。以示例中的 AK/SK 方式为准；API Key 属于百炼模型调用体系的凭证，不能直接替代此处的签名鉴权。
 
-## 2. 妙笔：文章生成
+## 3. 妙笔：文章生成
 
-核心接口 `RunWritingV2`（SSE 流式），支持直接写作与模板写作两种模式，详见 [妙笔API最佳实践](../../raw/_short/best-practices-for-miaobi-api-c21821e26400df38.md)。
-
-关键参数：
+### 3.1 关键参数（`RunWritingV2`）
 
 | 参数 | 说明 |
 | --- | --- |
-| `WorkspaceId` | 必填，业务空间 ID |
+| `WorkspaceId` | 业务空间 ID，必填 |
 | `Prompt` | 写作指令，如“写一个关于机器学习的文章” |
-| `UseSearch` | `true` 时启用联网搜索素材 |
-| `SourceTraceMethod` | 设为 `modelSourceTrace` 启用模型联网溯源 |
-| 模板参数 | 模板写作场景下传入模板与变量映射（Map） |
+| `UseSearch` | `true` 时启用联网检索 |
+| `SourceTraceMethod` | 设为 `modelSourceTrace` 启用模型溯源，与 `UseSearch` 配合使用 |
 
-流式消费要点：
-- Java 用 `runWritingV2WithResponseIterable(...)` 迭代 `RunWritingV2ResponseBody`；Python 用 `call_sse_api_async`，`body_type='sse'`、`req_body_type='formData'`、`style='RPC'`、`pathname=""`。
-- 先判断 `header.errorMessage`，非空即失败并中断。
+### 3.2 流式消费要点
+
+- Java 使用 `runWritingV2WithResponseIterable(...)` 获取 `ResponseIterable`；Python 使用 `alibabacloud_tea_openapi_sse` 的 `call_sse_api_async`。
+- 逐事件检查 `header.errorMessage`，非空即中断，避免无效等待。
 - 正文增量在 `header.event == "task-progress-start-generating"` 时从 `payload.output.text` 读取。
-- 溯源结果取 `payload.output.generateTraceability.news`，即模型实际引用的文章列表（需在循环外保留最后一次非空值）。
+- 溯源结果从 `payload.output.generateTraceability.news` 获取，即模型**实际引用**的文章列表（区别于检索召回列表），可用于前端角标与参考链接渲染。
+- 除直接写作外还支持模板写作，详见 [妙笔API最佳实践](../../raw/_short/best-practices-for-miaobi-api-c21821e26400df38.md) 的“使用模板生成文章”一节。
+- Python 示例的 `read_timeout` 设为 `1000 * 100`（100 秒），长文写作建议按业务上调。
 
-## 3. 妙策：选题与话题聚合
+## 4. 妙策：新闻话题聚合
 
-典型能力为新闻话题聚合：给定一批文档，按语义聚合成不同主题。见 [妙策API最佳实践](../../raw/_short/best-practices-for-miaoce-api-0c799d74212f1c13.md)。
+给定一批文档，按语义聚合为不同主题。
 
-调用编排（异步任务 + 轮询）：
-1. `SubmitDocClusterTask`：传 `AgentKey` + `Documents` 列表，返回 `Data.TaskId`。
-2. `GetDocClusterTask`：传 `AgentKey` + `TaskId`，状态为 `RUNNING` / `PENDING` 时继续轮询（示例间隔 1s）。
-3. 状态终止且 `statusCode == 200` 后，读取 `Data.Topics` 获取聚类主题。
+调用编排：
 
-> **注意**：妙策示例使用 `AgentKey` 作为空间标识，而妙笔、妙读、视频混剪等使用 `WorkspaceId`。集成多条链路时不要混用这两个参数。
+1. `SubmitDocClusterTask`，传入 `agentKey` 与 `documents` 列表，返回 `data.taskId`。
+2. 轮询 `GetDocClusterTask(agentKey, taskId)`，状态为 `RUNNING` 或 `PENDING` 时继续（示例间隔 1 秒）。
+3. 状态终止且 `statusCode == 200` 时，读取 `data.topics` 获取聚类主题。
 
-## 4. 妙搜：搜索生成与数据源集成
-
-妙搜内置“互联网搜索”，并支持企业自有知识接入。数据源分三类（见 [妙搜API最佳实践](../../raw/_short/best-practices-for-miaosou-api-a3ea91ad17194cbd.md)）：
-
-- **系统内置数据源**：互联网搜索，不可修改；
-- **API 引入数据源**：企业提供搜索 API，由妙搜整合大模型能力；
-- **上传文件数据源**：通过数据集 API 维护索引与知识。
-
-接口分组：
-- 数据源/数据集：`CreateDataset`、`GetDataset`、`UpdateDataset`、`ListDatasets`、`DeleteDataset`；文档级 `AddDatasetDocument`、`GetDatasetDocument`、`UpdateDatasetDocument`、`ListDatasetDocuments`、`SearchDatasetDocuments`、`DeleteDatasetDocument`。
-- 信源管理：`SaveDataSourceOrderConfig`、`GetDataSourceOrderConfig`，控制信源启用、权重、召回文章数与 chunk 条数（也可在控制台“系统配置 → 通用/媒资搜索信源”配置）。
-- 搜索生成：`RunSearchGeneration`（端到端流式），历史查询 `ListSearchTasks`、`ListSearchTaskDialogues`、`ListSearchTaskDialogueDatas`。信源通过 `chatConfig.SearchSource` 指定。
-
-> **注意**：文档明确“通过 API 引入数据源”目前需联系后台技术维护，**暂未开放自定义**。若需接入企业搜索服务，先按下述模板实现接口，再走后台配置流程。
-
-### 三方搜索 API 模板
-
-企业侧需实现的接口规范（[三方搜索API模板](../../raw/_short/third-party-search-api-template-d17eed946ef83ed7.md)）：
-
-- HTTP(S) `POST`，`Content-Type: application/json`；鉴权头 `Authorization: Basic ${Token}` 或 `Bearer ${Token}`。
-- 请求体：`query`（必填）、`current`（默认 1）、`size`（默认 20）、`includeContent`（默认 true）。
-- 响应体：`success`、`code`、`message`、`data`（Article 列表）、`current`、`size`、`total`。
-- Article 必填字段：`source`、`title`、`content`、`url`、`pubTime`（格式 `yyyy-MM-dd HH:mm:ss`）；`summary` 可选，无摘要时可截取正文前 N 字。`includeContent=false` 时 `content` 可返回空串。
+工程建议：示例中的 `while(true)` 无退出上限，生产环境应加最大轮询次数与超时熔断（可参考智能审校工具类的做法）。
 
 ## 5. 智能审校
 
-需单独开通“政务公文配套工具”服务。接口链路（[智能审校最佳实践](../../raw/_short/best-practices-for-smart-audit-fbc5e690b412918f.md)）：
+### 5.1 接口清单
 
-- 审校：`SubmitSmartAudit` → 轮询 `GetSmartAuditResult` → `ExportAuditContentResult` 导出报告。
-- 规则库：`SubmitAuditNote` → `GetAuditNoteProcessingStatus`（解析状态）→ `ConfirmAndPostProcessAuditNote`（确认处理）→ `GetAuditNotePostProcessingStatus`（语义化索引状态）。
+| 用途 | 接口 |
+| --- | --- |
+| 提交审核任务 | `SubmitSmartAudit` |
+| 查询审核结果 | `GetSmartAuditResult` |
+| 导出审核报告 | `ExportAuditContentResult` |
+| 提交规则库 | `SubmitAuditNote` |
+| 查询规则库解析状态 | `GetAuditNoteProcessingStatus` |
+| 确认并处理规则库 | `ConfirmAndPostProcessAuditNote` |
+| 查询语义化索引状态 | `GetAuditNotePostProcessingStatus` |
 
-支持场景：基础文章审校、图片审校、联网事实性审校、规则库准备与基于规则库的审校。
+支持场景：基础文章审校、图片审校、联网事实性审校、规则库准备与基于规则库的审校。规则库链路为“提交 → 解析状态 → 确认与后处理 → 语义索引状态 → 规则审校”的顺序流程。
 
-轮询与结果字段：
-- 状态 `PENDING` / `RUNNING` 继续等待，`FAILED` 终止；示例每 5 秒一次、最多 300 次（约 25 分钟）后抛超时。
-- `Data.ErrorItemDetails` 每项包含 `majorCode`/`majorCodeDesc`（主维度）、`subClassCode`/`subClassDesc`（子维度）、`errorLevel`、`context`、`errorWord`、`contextOffset`、`offset`（全文偏移）、`reason`、`rightWord`。定位改错建议同时使用 `offset` 与 `contextOffset`。
-- 额外依赖 `org.apache.httpcomponents.client5:httpclient5:5.2.1`（用于上传素材与下载审核报告）。
+### 5.2 轮询与结果结构
 
-> **注意**：示例工具类把报告下载到 `java.io.tmpdir`，该目录可能被系统清理。生产环境应在下载后立即转存到持久目录或对象存储。
+- 状态机：`PENDING` / `RUNNING` 继续轮询，`FAILED` 终止，其余视为成功。
+- 官方工具类 `AuditUtils` 采用 **5 秒间隔 × 300 次**（约 25 分钟）上限，超时抛异常。
+- 结果项 `errorItemDetails` 字段：`majorCode` / `majorCodeDesc`（主维度）、`subClassCode` / `subClassDesc`（子维度）、`errorLevel`、`context`、`errorWord`、`contextOffset`（错误词在上下文中的偏移）、`offset`（全文偏移）、`reason`、`rightWord`（建议修改词）。前端高亮应使用 `offset` + `errorWord` 定位。
+- 依赖 `org.apache.httpcomponents.client5:httpclient5:5.2.1` 完成上传配置获取（`GenerateUploadConfig`）与报告下载。
 
-## 6. 妙读：文档理解
+> **注意**：`AuditUtils.downloadResultFile` 将报告写入 `java.io.tmpdir`，该目录可能被系统清理。下载后应立即转存至持久目录或对象存储。
 
-流程见 [妙读最佳实践](../../raw/_short/miaodu-best-practices-65d5a7e85423aa75.md)：
+## 6. 妙搜：搜索生成与数据源
 
-1. `UploadDoc`：传 `WorkspaceId` + `Docs`（`docName`、`fileUrl`，支持 OSS 等可访问 URL）。
-2. `GetDocInfo`：传 `WorkspaceId` + `DocId`，确认上传/解析成功。
-3. 辅助阅读能力（流式）：
-   - `RunDocIntroduction`：导读，含全文总结、关键要点、章节速览；参数 `WorkspaceId`、`SessionId`、`DocId`；支持多语言输入输出，也可对视频或 URL 生成导读。
-   - `RunDocSummary`：仅需全文摘要时使用，比导读更轻量。
-   - 全文脑图、文档问答等生成类接口。
+### 6.1 数据源类型
 
-## 7. 视频混剪
+| 类型 | 可维护性 |
+| --- | --- |
+| 系统内置（互联网搜索） | 不可修改 |
+| 通过 API 引入企业搜索服务 | 需按三方搜索 API 规范实现 |
+| 上传文件作为数据源 | 通过数据集 API 自助维护索引与知识 |
 
-三阶段严格串行，每阶段用 `GetAutoClipsTaskInfo` 轮询到终态后再进入下一阶段（[视频混剪最佳实践](../../raw/_short/best-practices-for-video-mixing-and-cutting-bd28dc7a62dad338.md)）：
+> **注意**：[妙搜API最佳实践](../../raw/_short/best-practices-for-miaosou-api-a3ea91ad17194cbd.md) 中写明“通过 API 引入数据源……目前需联系后台技术维护，暂未开放自定义”，但同目录已提供 [三方搜索API模板](../../raw/_short/third-party-search-api-template-d17eed946ef83ed7.md) 规范。前者描述可能已过时，实际接入前请向产品侧确认是否已开放自助配置。
 
-`AsyncUploadVideo` → `AsyncCreateClipsTimeLine` → `AsyncCreateClipsTask`
+### 6.2 管控与推理接口
 
-关键参数：`WorkspaceId`、`SourceVideos`（`videoUrl` + `videoName` 列表）、`SplitInterval`（切片粒度）、可选 `ReferenceVideo`（样本视频，模型学习其脚本与剪辑风格）。
+- 数据集：`CreateDataset` / `GetDataset` / `UpdateDataset` / `ListDatasets` / `DeleteDataset`；文档级：`AddDatasetDocument` / `GetDatasetDocument` / `UpdateDatasetDocument` / `ListDatasetDocuments` / `SearchDatasetDocuments` / `DeleteDatasetDocument`。
+- 信源配置：`SaveDataSourceOrderConfig` / `GetDataSourceOrderConfig`，控制信源启用、召回文章数与 chunk 条数。
+- 推理：`RunSearchGeneration`（端到端搜索生成），通过 `chatConfig.SearchSource` 指定信源；历史查询用 `ListSearchTasks` / `ListSearchTaskDialogues` / `ListSearchTaskDialogueDatas`。
+- SSE 示例基于 `okhttp` 与 `okhttp-sse` `4.9.1`。
 
-支持三类场景：单长视频 + 主题脚本 → 短视频；多素材视频 + 主题脚本 → 短视频；参考样本视频风格 + 新素材 + 脚本 → 新短视频。当前主要面向营销广告领域。
+### 6.3 三方搜索 API 接入规范
+
+企业自建搜索服务需实现：`POST`，`Content-Type: application/json`，鉴权头 `Authorization: Basic ${Token}` 或 `Bearer ${Token}`。
+
+请求体：
+
+| 字段 | 类型 | 必填 | 默认 |
+| --- | --- | --- | --- |
+| `query` | String | 是 | — |
+| `current` | Integer | 否 | 1 |
+| `size` | Integer | 否 | 20 |
+| `includeContent` | Boolean | 否 | true |
+
+响应体：`success`、`code`、`message`、`data`（Article 列表）、`current`、`size`、`total`。
+
+Article 对象：`source`、`title`、`content`、`url`、`pubTime` 必填，`summary` 可选；`pubTime` 格式固定为 `yyyy-MM-dd HH:mm:ss`；`includeContent=false` 时 `content` 可返回空字符串；无摘要字段时可截取正文前 N 字。
+
+## 7. 妙读：文档辅助阅读
+
+顺序调用：
+
+1. `UploadDoc`：传入 `workspaceId` 与 `docs`（`docName` + `fileUrl`，示例使用可公网访问的 OSS 地址）。
+2. `GetDocInfo`：按 `docId` 确认解析/上传是否成功，成功后再进入生成阶段。
+3. 生成能力：`RunDocIntroduction`（导读，含全文总结、关键要点、章节速览，支持多语言输入输出，需 `sessionId` + `docId`，SSE 返回）、全文脑图、文档问答。
+
+仅需全文总结时改用 `RunDocSummary`，避免为单一摘要需求承担导读的生成开销。
+
+## 8. 视频混剪
+
+适用领域为营销广告，支持三种场景：单长视频 + 主题脚本、多素材视频 + 主题脚本、样本视频风格学习 + 新素材 + 主题脚本（通过 `referenceVideo` 传入参考样本）。
+
+**严格按阶段串行调用**：
+
+```
+AsyncUploadVideo → AsyncCreateClipsTimeLine → AsyncCreateClipsTask
+```
+
+- 每个阶段用 `GetAutoClipsTaskInfo(workspaceId, taskId)` 轮询，**上一阶段结束才能进入下一阶段**。
+- `AsyncUploadVideoRequest` 关键参数：`workspaceId`、`sourceVideos`（`videoUrl` + `videoName`）、可选 `referenceVideo`、`splitInterval`。
 
 **素材限制**：单个视频 ≤ 200 MB，全部素材总时长 ≤ 20 分钟。
 
-## 8. PPT 生成
+## 9. PPT 生成
 
-需单独开通 PPT 生成商品，并获取 API Key。分步调用，第一步为 `RunPptOutlineGeneration`（SSE）生成大纲，参数 `WorkspaceId` + `Prompt`。多语言实现见 [PPT生成最佳实践](../../raw/_short/ppt-generation-best-practices-019a3b75f1392a3a.md)。
+- 后端 SDK：Java `alibabacloud-aimiaobi20230801`；Python `alibabacloud-tea-openapi-sse==1.0.2`；JS `@alicloud/openapi-core`、`@alicloud/openapi-client`、`@alicloud/tea-typescript`。
+- 第一步 `RunPptOutlineGeneration`：参数 `WorkspaceId` + `Prompt`，SSE 流式返回大纲。
+- 前端渲染资源：`https://quanmiao-public.oss-cn-beijing.aliyuncs.com/quanmiao-sdk/v2.0.1/index.js`，接口请求需支持 refer 属性。
 
-- 后端 SSE 参数：`action=RunPptOutlineGeneration`、`version=2023-08-01`、`method=POST`、`authType=AK`、`reqBodyType=json`、`bodyType=sse`。
-- 前端渲染 SDK：`https://quanmiao-public.oss-cn-beijing.aliyuncs.com/quanmiao-sdk/v2.0.1/index.js`，接口请求需支持 refer 属性。
+> **注意**：PPT 文档明确要求“通过本地环境直接调用 PPT 流式接口，避免使用阿里云 OpenAPI（门户在线调试）”，因为门户不支持 SSE 流式返回。
 
-> **注意**：文档要求“通过本地环境直接调用 PPT 流式接口，避免使用阿里云 OpenAPI（门户调试）”，即不要用 OpenAPI 在线调试替代真实调用。
+> **注意**：PPT 示例中的请求 `pathname` 在 Python 与 JavaScript 版本间不一致（`/quanmiao/aimiaosou/runPptOutlineGeneration` vs `/quanmiao/miaosou/runPptOutlineGeneration`），且 `style` 分别写作 `RPC` 与 `V3`。优先使用官方 SDK 封装方法（如 Java 的 `runPptOutlineGenerationWithResponseIterable`）由 SDK 生成路由；手工拼装 HTTP 请求时须先验证路径。
 
-> **注意**：同一接口在不同语言示例中的 `pathname` 不一致——Python 为 `/quanmiao/aimiaosou/runPptOutlineGeneration`，JavaScript 为 `/quanmiao/miaosou/runPptOutlineGeneration`，且 `style` 分别为 `RPC` 与 `V3`。以 Java SDK 封装的调用为准；自行拼 HTTP 请求时需先验证路径，避免 404。
+## 10. 限制与工程注意事项汇总
 
-## 9. 通用限制与注意事项
-
-- **地域**：所有链路 Endpoint 固定北京，无多地域切换能力。
-- **开通粒度**：妙笔（`sfm_miaobi_public_cn`）、PPT 生成（`sfm_pptgeneration_public_cn`）、智能审校（政务公文配套工具）为独立商品，需分别开通。
-- **流式超时**：Python SSE 示例统一设置 `read_timeout=1000*100`（100 秒）。长文写作/PPT 大纲生成需保证读超时足够，并处理 `json.JSONDecodeError`（非 JSON 的心跳/异常帧）。
-- **异步任务范式**：妙策、智能审校、视频混剪均为“提交任务 → 轮询状态 → 取结果”，务必设置最大轮询次数与退避，避免死循环（妙策示例为无上限 `while(true)`，生产不可直接照搬）。
-- **凭证安全**：示例中的 AK/SK 硬编码或明文环境变量仅供演示，生产建议 STS 临时凭证。
-- **错误处理**：流式接口检查 `header.errorMessage`；异步接口检查 `body.success` 与 `statusCode`，两者都为成功才可读取数据。
+1. **地域固定**：所有链路 Endpoint 均为 `aimiaobi.cn-beijing.aliyuncs.com`，无多地域示例。
+2. **凭证安全**：禁止硬编码 AK/SK，使用环境变量或 STS 临时凭证；示例中的明文写法仅供演示。
+3. **异步任务必须轮询**：妙策、智能审校、视频混剪均为任务制，状态 `RUNNING`/`PENDING` 表示未完成；务必设置最大轮询次数与超时，避免死循环。
+4. **流式错误处理**：SSE 场景需同时处理业务错误事件（`header.errorMessage`）与 JSON 解析异常，解析失败时打印原始 `event.data` 便于排查。
+5. **素材与文件约束**：视频单文件 200 MB / 总时长 20 分钟；妙读、视频混剪的素材 URL 需服务侧可访问。
+6. **结果落地**：审校报告等下载产物不要长期留在系统临时目录。
+7. **版本与命名一致性**：统一 SDK 版本、统一环境变量命名、统一 `WorkspaceId` 与 `AgentKey` 的使用口径，是跨链路集成时最常见的踩坑点。
 
 ## 来源文档
 
-- [妙笔API最佳实践](../../raw/_short/best-practices-for-miaobi-api-c21821e26400df38.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-miaobi-api)
 - [最佳实践](../../raw/_short/miaobi-and-miaoce-best-practices-18dbf6dd3625e3f2.md) · [官网](https://help.aliyun.com/zh/model-studio/miaobi-and-miaoce-best-practices)
+- [妙笔API最佳实践](../../raw/_short/best-practices-for-miaobi-api-c21821e26400df38.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-miaobi-api)
 - [智能审校最佳实践](../../raw/_short/best-practices-for-smart-audit-fbc5e690b412918f.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-smart-audit)
-- [妙搜API最佳实践](../../raw/_short/best-practices-for-miaosou-api-a3ea91ad17194cbd.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-miaosou-api)
 - [妙策API最佳实践](../../raw/_short/best-practices-for-miaoce-api-0c799d74212f1c13.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-miaoce-api)
 - [三方搜索API模板](../../raw/_short/third-party-search-api-template-d17eed946ef83ed7.md) · [官网](https://help.aliyun.com/zh/model-studio/third-party-search-api-template)
+- [妙搜API最佳实践](../../raw/_short/best-practices-for-miaosou-api-a3ea91ad17194cbd.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-miaosou-api)
+- [妙读最佳实践](../../raw/_short/miaodu-best-practices-65d5a7e85423aa75.md) · [官网](https://help.aliyun.com/zh/model-studio/miaodu-best-practices)
 - [视频混剪最佳实践](../../raw/_short/best-practices-for-video-mixing-and-cutting-bd28dc7a62dad338.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-video-mixing-and-cutting)
 - [PPT生成最佳实践](../../raw/_short/ppt-generation-best-practices-019a3b75f1392a3a.md) · [官网](https://help.aliyun.com/zh/model-studio/ppt-generation-best-practices)
-- [妙读最佳实践](../../raw/_short/miaodu-best-practices-65d5a7e85423aa75.md) · [官网](https://help.aliyun.com/zh/model-studio/miaodu-best-practices)
 
 
