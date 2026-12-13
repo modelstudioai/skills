@@ -1,113 +1,104 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful pen video mixed cut
 
-妙笔视频混剪（AiMiaoBi 2023-08-01）是一组异步 OpenAPI，用于把一批素材视频自动加工成带口播、字幕、音乐的成片。整体流程为「上传素材并做视频理解 → 生成剪辑时间线（timeline）→ 可选人工编辑时间线 → 提交合成任务 → 轮询任务状态取成片地址」。本文汇总该目录下 7 个接口的职责、关键参数、调用顺序与已知文档坑点，面向集成开发者。
+妙笔「视频混剪」是 AiMiaoBi 2023-08-01 版本下的一组智能混剪 OpenAPI，覆盖素材上传与视频理解、口播时间线生成与编辑、成片合成、任务状态查询等完整链路。所有接口均为异步任务模型：提交后返回 `TaskId`，再通过查询接口轮询任务状态与产物（成片地址、视频云 timeline 等）。接口清单见目录页 [妙笔-视频混剪](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-video--6db0e24732c77c0f.md)。
 
-## 接口清单与职责
+## 接口清单与能力
 
-目录索引见 [妙笔-视频混剪](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-video--6db0e24732c77c0f.md)。
-
-| 接口 | 作用 | RAM Action / 访问级别 |
+| 接口 | 用途 | RAM Action（访问级别） |
 | --- | --- | --- |
-| AsyncUploadVideo | 提交素材视频 URL，做分镜与视频理解，返回 `TaskId` 与 `VideoId` | `aimiaobi:AsyncUploadVideo` / create |
-| AsyncCreateClipsTimeLine | 基于已理解素材生成口播文案与剪辑时间线 | `aimiaobi:AsyncCreateClipsTimeLine` / create |
-| AsyncEditTimeline | 用自定义片段数组覆盖/编辑时间线 | `aimiaobi:AsyncEditTimeline` / update |
-| AsyncCreateClipsTask | 按时间线合成成片（音色、音乐、字幕、花字、贴纸、片头片尾等） | `aimiaobi:AsyncCreateClipsTask` / create |
-| GetAutoClipsTaskInfo | 查询任务状态、时间线、成片地址、素材与理解结果 | `aimiaobi:GetAutoClipsTaskInfo` / get |
-| ListAutoClipsTask | 分页列出混剪任务 | 文档未透出 |
-| GetClipsBuildInResource | 查询内置资源（音色 / 背景音类型） | 文档未透出 |
+| `AsyncUploadVideo` | 上传剪辑素材、视频理解/分镜、参考视频与人脸识别 | `aimiaobi:AsyncUploadVideo`（create） |
+| `AsyncCreateClipsTimeLine` | 生成智能剪辑 timeline（通用口播 / 高光） | `aimiaobi:AsyncCreateClipsTimeLine`（create） |
+| `AsyncEditTimeline` | 编辑剪辑口播时间线（增删改片段） | `aimiaobi:AsyncEditTimeline`（update） |
+| `AsyncCreateClipsTask` | 基于 timeline 合成成片（音色、音乐、字幕、花字、贴纸、片头片尾） | `aimiaobi:AsyncCreateClipsTask`（create） |
+| `GetAutoClipsTaskInfo` | 查询单个任务状态、timeline、成片与理解结果 | `aimiaobi:GetAutoClipsTaskInfo`（get） |
+| `ListAutoClipsTask` | 分页列出混剪任务 | 文档未透出授权信息 |
+| `GetClipsBuildInResource` | 获取内置资源（音色、背景音） | 文档未透出授权信息 |
 
-所有接口请求语法均为 `POST`，可在 OpenAPI Explorer 中直接调试并生成 SDK 示例。
+> **注意**：`GetClipsBuildInResource` 与 `ListAutoClipsTask` 的文档标注「当前 API 暂无授权信息透出」，但其余接口均要求 `aimiaobi:*` 权限点且资源类型为「全部资源」。做 RAM 最小权限策略时，建议按接口名补齐 Action，并以实际调用返回的 403 `NoPermission` 为准。
+
+## 典型调用流程
+
+1. **上传素材**：`AsyncUploadVideo` 传入 `SourceVideos`（`VideoName` + `VideoUrl`），返回 `TaskId` 与每个素材的 `VideoId`。
+2. **生成时间线**：用同一 `TaskId` 调 `AsyncCreateClipsTimeLine`，通过 `ProcessPrompt` 描述口播需求，或用 `TimelineScene=1` 走高光模式。
+3. **（可选）人工/程序调整**：`AsyncEditTimeline` 提交修改后的 `Timelines`。
+4. **合成成片**：`AsyncCreateClipsTask` 设置音色、音量、分辨率、字幕、花字、贴纸等。
+5. **轮询结果**：`GetAutoClipsTaskInfo` 读取 `Status`、`OutputVideoUrl`、`MediaCloudTimeline`；批量场景用 `ListAutoClipsTask`。
 
 ## 关键参数
 
-### 素材上传：AsyncUploadVideo
+### 素材上传（AsyncUploadVideo）
 
 详见 [AsyncUploadVideo](../../raw/_short/api-aimiaobi-2023-08-01-asyncuploadvideo-9f3f37ee9ab819ca.md)。
 
-- `WorkspaceId`（必填）：百炼工作空间 Id，形如 `llm-xxxx`。
-- `SourceVideos[]`（必填）：`VideoName`、`VideoUrl` 必填；`VideoExtraInfo`（素材补充描述）、`AnlysisPrompt`（视频理解 prompt，注意原文拼写为 `Anlysis`）可选。
-- `ReferenceVideo`：参考视频（`VideoName` / `VideoUrl` / `VideoExtraInfo`），用于风格模仿。
-- 分镜控制：`SplitInterval`（镜头时间间隔，默认 1）、`AdaptiveThreshold`（分镜阈值，取值 1~10，默认 3，越小越敏感）。
-- 人物识别：`VideoRoles[]`（`RoleName`、`RoleInfo`、`RoleUrls[].RoleFileName/RoleFileUrl`）、`FaceIdentitySimilarityMinScore`（如 0.7）、`VideoShotFaceIdentityCount`（单镜头参与匹配的抽帧数，如 2）。
-- 其他：`RemoveSubtitle`（去除素材字幕）、`TaskName`、`TaskType`。
-- 返回：`Data.TaskId` 与 `Data.VideoInfos[]`（`VideoId`、`VideoName`、`VideoUrl`、`VideoExtraInfo`），后续步骤依赖这些 Id。
+- `SourceVideos[]`：必填 `VideoName`、`VideoUrl`；可选 `VideoExtraInfo`（素材补充描述）、`AnlysisPrompt`（视频理解 prompt，注意原文拼写为 `Anlysis`）。
+- `ReferenceVideo`：参考视频，用于风格模仿。
+- `SplitInterval`：镜头理解时间间隔，默认 1。
+- `AdaptiveThreshold`：分镜阈值，越小越敏感，默认 3.0。
+- `VideoRoles[]`：`RoleName` / `RoleInfo` / `RoleUrls[]`（`RoleFileName`、`RoleFileUrl`）；配合 `FaceIdentitySimilarityMinScore`（如 0.7）、`VideoShotFaceIdentityCount`（单镜头参与匹配的抽帧数）。
+- `RemoveSubtitle`：去除素材原字幕；`TaskName` / `TaskType` 用于后续列表筛选。
 
-### 时间线生成：AsyncCreateClipsTimeLine
+### 时间线生成（AsyncCreateClipsTimeLine）
 
 详见 [AsyncCreateClipsTimeLine](../../raw/_short/api-aimiaobi-2023-08-01-asynccreateclipstimeline-2a7e2aa5dfe9623f.md)。
 
-- 必填：`TaskId`（来自上传接口）、`WorkspaceId`。
-- 文案控制：`ProcessPrompt`（生成要求，可指定主题、时长、结构）、`CustomContent`（直接指定口播文案）、`AdditionalContent`（素材附加信息）。
-- `NoRefVideo`：是否开启模仿能力，默认开启。
-- `RecommendAudio`：是否推荐音频。
-- `TimelineScene`：`null`/`0` 通用口播，`1` 高光。
-- `HighLightConfig`（高光场景）：`HtPrompt`、`HtHighQualityLabel[]`（优选镜头标签）、`HtLowQualityLabel[]`（排除标签，如「画面昏暗」「字幕画面」）、`HtMinTimeLength` / `HtMaxTimeLength`（成片时长区间，秒）、`HtSingleShotLen`（单镜头长度）、`HtAnalyzeRhythm`（节奏分析）。
+- 必填：`TaskId`、`WorkspaceId`。
+- 口播控制：`ProcessPrompt`（生成要求，如时长、结构）、`CustomContent`（直接指定口播文案）、`AdditionalContent`（素材附加信息）、`NoRefVideo`、`RecommendAudio`。
+- 场景：`TimelineScene` = `null`/`0` 通用口播，`1` 高光。
+- 高光配置 `HighLightConfig`：`HtPrompt`、`HtHighQualityLabel[]`（优选标签）、`HtLowQualityLabel[]`（排除标签，如「画面昏暗」）、`HtMinTimeLength` / `HtMaxTimeLength`、`HtSingleShotLen`、`HtAnalyzeRhythm`。
 
-### 时间线编辑：AsyncEditTimeline
+> **注意**：`NoRefVideo` 字面为「不使用参考视频」，但文档描述为「是否开启模仿能力，默认开启」，语义与命名相反；`HtSingleShotLen` 声明为 integer 而示例值为 `1.5`。这两处建议以 OpenAPI Explorer 的实际元数据/联调结果为准，不要按字面推断。
 
-详见 [AsyncEditTimeline - 编辑剪辑口播时间线](../../raw/_short/api-aimiaobi-2023-08-01-asyncedittimeline-420f22884628bd96.md)。
+### 时间线编辑（AsyncEditTimeline）
 
-- 必填：`TaskId`、`WorkspaceId`、`Timelines[]`。
-- `Timelines[].TimelineId`：新增时间线可为空；`Timelines[].Clips[]` 为片段数组。
-- 片段字段：`ClipId`（新增可空）、`VideoId`、`VideoName`、`ContentInner`（口播分段文案）、`InEx` / `OutEx`（片段起止时间）。
+结构为 `Timelines[] → Clips[]`，详见 [AsyncEditTimeline - 编辑剪辑口播时间线](../../raw/_short/api-aimiaobi-2023-08-01-asyncedittimeline-420f22884628bd96.md)。
+
+- 片段字段：`VideoId`、`VideoName`、`ContentInner`（口播分段文案）不可为空；`ClipId`、`TimelineId` 新增时可为空。
+- 时间字段使用 `InEx` / `OutEx`；`In` / `Out` 已废弃。
 - `AutoClips`：是否开启自动调整能力。
-- 返回 `Data.TaskId` 与 `Data.Message`（建议信息）。
+- 返回 `Data.Message` 可能携带调整建议信息，与外层 `Message`（错误说明）不同。
 
-### 成片合成：AsyncCreateClipsTask
+### 成片合成（AsyncCreateClipsTask）
 
 详见 [AsyncCreateClipsTask](../../raw/_short/api-aimiaobi-2023-08-01-asynccreateclipstask-f0727c5910f93f6f.md)。
 
-- 必填：`TaskId`、`WorkspaceId`。
-- 口播：`VoiceStyle`（如 温柔女声、新闻男声、激昂解说、磁性男声等）、`VoiceVolume`（0~10，默认 5）、`CloseVoice`；自定义音轨 `CustomVoiceUrl` + `CustomVoiceVolume`；CosyVoice 音色 `CustomVoiceStyle`（如 `longxian_normal`）配合 `CosyVoiceAppKey`、`CosyVoiceToken`。
-- 音乐：`MusicStyle`（浪漫/美食/国风/轻快/动感/舒缓/搞怪/时尚）、`MusicUrl`、`MusicVolume`（0~10，默认 5）、`CloseMusic`。
-- 字幕：`SubtitleFontSize`（默认 120）、`CloseSubtitle`；`Alignment`（TopLeft/CenterCenter/BottomRight 等九宫格，或 Left/Center/Right 文本对齐）、`AdaptMode`（`AutoWrap` / `AutoScale` / `AutoWrapAtSpaces`）、`TextWidth`（0<x≤1 为相对视频宽度，>1 为绝对像素）。
-- 画布：`Width`、`Height`（示例 1080×1920，竖屏）。
-- 花字 `ColorWords[]`：`Content`、`TimelineIn`/`TimelineOut`（秒）、`X`/`Y`（相对坐标，如 0.2/0.5）、`FontSize`（默认 120）、`EffectColorStyle`（如 `CS0002-000007`，参考智能媒体服务花字效果示例）。
-- 贴纸 `Stickers[]`：`Url`（公网 gif）、`TimelineIn`、`Duration`（秒）、`X`/`Y`（像素）、`Width`/`Height`、`DyncFrames`（gif 动态帧数）。
-- 片头片尾：`OpeningCreditsUrl`、`ClosingCreditsUrl`。
-- `HighDefSourceVideos[]`：高清源视频（`VideoId`/`VideoName`/`VideoUrl`），用于替换低清理解素材出片。
+- 音频：`VoiceStyle`（如温柔女声、新闻男声、磁性男声等）、`VoiceVolume` / `MusicVolume`（0–10，默认 5）、`MusicUrl` 或 `MusicStyle`（浪漫/美食/国风/轻快/动感/舒缓/搞怪/时尚）、`CustomVoiceUrl` + `CustomVoiceVolume`；CosyVoice 音色用 `CustomVoiceStyle`（如 `longxian_normal`）配合 `CosyVoiceAppKey`、`CosyVoiceToken`。
+- 画面：`Width` / `Height`（示例 1080×1920）、`OpeningCreditsUrl` / `ClosingCreditsUrl`、`HighDefSourceVideos[]`（高清源替换）。
+- 文字：`SubtitleFontSize`（默认 120）、`Alignment`（TopLeft…BottomRight，字幕定位可用 Left/Center/Right）、`AdaptMode`（`AutoWrap` / `AutoScale` / `AutoWrapAtSpaces`）、`TextWidth`（≤1 为相对宽度，>1 为绝对像素）。
+- 装饰：`ColorWords[]`（`Content`、`TimelineIn/Out`、`X/Y`、`FontSize` 默认 120、`EffectColorStyle` 如 `CS0002-000007`）、`Stickers[]`（gif `Url`、`TimelineIn`、`Duration`、`X/Y`、`Width/Height`、`DyncFrames`）。
+- 开关：`CloseVoice`、`CloseMusic`、`CloseSubtitle`。
 
-### 状态查询与列表
+### 任务查询
 
-- [GetAutoClipsTaskInfo](../../raw/_short/api-aimiaobi-2023-08-01-getautoclipstaskinfo-a6fc5ba7dfd32888.md)：入参 `TaskId`、`WorkspaceId` 必填，`ShowResourceInfo`、`ShowAnalysisResults` 控制是否返回素材列表与视频理解结果。返回 `Step`（当前阶段）、`Status`、`Content`（全量口播）、`Timelines[]`（含 `Clips[]`）、音频/字幕/花字/贴纸配置、`OutputVideoUrl`（成片地址）、`OutputVideoFileKey`（`oss://...`）、`MediaCloudTimeline`（视频云格式 timeline）、`ErrorMessage`，以及 `AnalysisResults[].LensInfos[]`（镜头 `StartTime`/`EndTime` 的时/分/秒/毫秒 + `AnalysisContent`）。
-- `Status` 取值：`0` 待执行、`1` 执行中、`2` 执行成功、`3` 暂停、`4` 执行失败-可重试、`5` 执行失败-不可重试、`6` 任务取消。
-- [ListAutoClipsTask](../../raw/_short/api-aimiaobi-2023-08-01-listautoclipstask-3fc611032bbe6624.md)：按 `TaskName`、`TaskType`、`TaskStatus`、`CreateTimeStart`/`CreateTimeEnd`（`yyyy-MM-dd HH:mm:ss`）过滤，分页用 `Current` + `Size`（默认 10），返回 `Total` 与 `Data[]`（`TaskId`、`TaskName`、`TaskType`、`TaskStatus`、`TaskStep`）。`TaskStep` 枚举为 `upload` / `clips` / `generate`。
-- [GetClipsBuildInResource](../../raw/_short/api-aimiaobi-2023-08-01-getclipsbuildinresource-d1ab0d82b9ba11de.md)：`ResourceType` 为 `0` 音色、`1` 背景音，返回 `Data.ResourceList[]`（字符串数组，如「轻快」）。可用于校验 `VoiceStyle` / `MusicStyle` 取值。
+`GetAutoClipsTaskInfo` 必填 `TaskId` + `WorkspaceId`，可选 `ShowResourceInfo`、`ShowAnalysisResults` 以返回素材列表与逐镜头理解结果（`LensInfos` 含 `StartTime`/`EndTime` 的时/分/秒/毫秒与 `AnalysisContent`）。返回还包含 `Step`、`Status`、`Content`、`Timelines`、`OutputVideoUrl`、`OutputVideoFileKey`（`oss://...`）、`MediaCloudTimeline`、`ErrorMessage`。
+
+`Status` 取值：`0` 待执行、`1` 执行中、`2` 成功、`3` 暂停、`4` 失败可重试、`5` 失败不可重试、`6` 已取消。
+
+`ListAutoClipsTask` 支持 `TaskName`、`TaskType`、`TaskStatus`、`CreateTimeStart` / `CreateTimeEnd`（`yyyy-MM-dd HH:mm:ss`）过滤，分页用 `Current` + `Size`（默认 10），返回 `Total` 与 `Data[]`（含 `TaskStep`：upload / clips / generate）。`Skip`、`MaxResults`、`NextToken`、`TotalCount` 均已废弃。
+
+### 内置资源
+
+`GetClipsBuildInResource` 通过 `ResourceType` 区分：`0` 音色、`1` 背景音，返回 `Data.ResourceList`（字符串数组，如「轻快」）。可用于填充 `VoiceStyle` / `MusicStyle` 的候选值。
 
 ## 使用方式
 
-典型调用链（全部为异步接口，返回的 `TaskId` 在各步骤间复用）：
+- 协议：全部为 `POST`，属于阿里云 OpenAPI（产品 `AiMiaoBi`，版本 `2023-08-01`），可在 OpenAPI Explorer 中直接调试并自动生成 SDK 示例，免去手工签名。
+- 身份与空间：除 `GetClipsBuildInResource`、`ListAutoClipsTask` 中 `WorkspaceId` 标为非必填外，其余接口 `WorkspaceId` 均为必填（形如 `llm-xxxxxxxx`）。建议所有调用统一显式传入。
+- 异步模式：`Async*` 接口只返回 `TaskId`，不返回最终产物；必须轮询 `GetAutoClipsTaskInfo` 直到 `Status=2`（或 4/5/6 终止），再取 `OutputVideoUrl`。
+- 错误处理：所有接口统一返回 `RequestId`、`Code`、`HttpStatusCode`、`Message`、`Success`；常见错误为 HTTP 403 `NoPermission`（提示检查 `workspaceId`）。更多错误码见错误中心 `AiMiaoBi/2023-08-01/errorCode`。
 
-1. `AsyncUploadVideo` 提交素材 URL → 得到 `TaskId` 与各素材 `VideoId`。
-2. 轮询 `GetAutoClipsTaskInfo`（可带 `ShowAnalysisResults=true`）直到素材理解完成。
-3. `AsyncCreateClipsTimeLine` 传 `TaskId` + `ProcessPrompt`（或 `CustomContent`）生成口播与时间线；高光场景设置 `TimelineScene=1` 与 `HighLightConfig`。
-4. 轮询 `GetAutoClipsTaskInfo` 拿到 `Timelines`，如需人工调整，用 `AsyncEditTimeline` 提交修改后的 `Timelines`（片段用 `VideoId` + `InEx`/`OutEx` + `ContentInner`）。
-5. `AsyncCreateClipsTask` 设置音色、音乐、字幕、花字、贴纸、分辨率等并提交合成。
-6. 轮询 `GetAutoClipsTaskInfo`，`Status=2` 时读取 `OutputVideoUrl` / `OutputVideoFileKey`；`Status=4` 可重试，`5` 不可重试，失败原因见 `ErrorMessage`。
+## 限制与注意事项
 
-统一响应结构：`RequestId`、`Code`、`Data`、`HttpStatusCode`、`Message`、`Success`。判断成功建议以 `Success` / `HttpStatusCode` 为准。
+- **素材地址不做转存**：`AsyncUploadVideo` 只做视频理解与分析，不转存文件，`VideoUrl` 必须在整个任务执行期间保持公网可访问（含参考视频、角色人脸图、音乐、贴纸、片头片尾）。
+- **时间字段单位不一致**：`InEx` / `OutEx` 文档标注为「毫秒」，但示例值为 `0.33` / `3.45` / `0.45`，量级更像秒。
 
-## 限制和注意事项
+> **注意**：`In` / `Out`（秒）在 `AsyncEditTimeline` 与 `GetAutoClipsTaskInfo` 中均标注「已经废弃」，应改用 `InEx` / `OutEx`；但两者单位在文档中写作毫秒而示例为小数秒，存在自相矛盾。集成前务必用一条真实任务校验单位，避免片段裁剪错位。花字与贴纸的 `TimelineIn` / `TimelineOut` / `Duration` 则明确为秒。
 
-- **素材不转存**：`AsyncUploadVideo` 只做视频理解与分析，不转存文件，必须保证 `VideoUrl` 在整个任务执行期间公网可访问（含后续合成阶段）。
-- **权限**：所有接口在 `WorkspaceId` 赋值错误时统一返回 `403 NoPermission`（`You are not authorized to perform this action.`）。写操作需授予对应 `aimiaobi:*` Action，资源类型为「全部资源 `*`」，不支持资源级授权。
-- **时间字段单位以文档为准但存在歧义**：`InEx`/`OutEx` 文档标注为「毫秒」，示例值却是 `0.45`、`3.66` 这类秒级小数，接入前建议实测确认量纲。
+> **注意**：返回码字面量在各文档间不统一——多数接口 `Code` 示例为 `successful`、`Message` 为 `success`，而 `ListAutoClipsTask` 为 `Code: success`、`Message: successful`。判断成功请以 `Success`（boolean）与 `HttpStatusCode` 为准，不要硬编码 `Code == "successful"`。
 
-> **注意**：`In` / `Out`（秒）在 [AsyncEditTimeline - 编辑剪辑口播时间线](../../raw/_short/api-aimiaobi-2023-08-01-asyncedittimeline-420f22884628bd96.md) 与 GetAutoClipsTaskInfo 中已标注「已经废弃」，新接入请只用 `InEx` / `OutEx`；但 AsyncEditTimeline 的参数表在标注废弃的同时仍写着「不可为空」，两处描述互相矛盾，建议以实际接口校验为准（必要时同时传 `In`/`Out` 兼容）。
-
-> **注意**：AsyncEditTimeline 中 `VideoId`、`VideoName`、`ContentInner` 的「必填」列为「否」，但描述明确写「不可为空」；`Clips` 数组元素同样标为「否」。实际应视为必填，否则片段无法定位素材。
-
-> **注意**：`WorkspaceId` 在 AsyncUploadVideo / AsyncCreateClipsTimeLine / AsyncEditTimeline / AsyncCreateClipsTask / GetAutoClipsTaskInfo 中为必填，而在 GetClipsBuildInResource 与 ListAutoClipsTask 中标为可选。为避免跨空间数据不可见或 403，建议所有接口都显式传入。
-
-> **注意**：`ListAutoClipsTask` 的 `Skip`、`MaxResults`、`NextToken` 入参及 `MaxResults`、`NextToken`、`TotalCount` 出参均已废弃，分页请使用 `Current` / `Size` / `Total`，不要沿用 token 式分页逻辑。
-
-> **注意**：`Code` 字段在不同文档中示例不一致（多数为 `successful`，ListAutoClipsTask 为 `success`，且其 `Message` 示例为 `successful`）。不要用字符串等值判断业务成功，应以 `Success` 布尔值为准。
-
-> **注意**：`AsyncCreateClipsTimeLine` 的 `HtSingleShotLen` 类型标为 integer，但示例值为 `1.5`；`NoRefVideo` 字面为「无参考视频」，描述却是「是否开启模仿能力，默认开启」，语义与命名相反，取值前建议先小样本验证。
-
-- GetClipsBuildInResource 与 ListAutoClipsTask 文档「暂无授权信息透出」，若使用 RAM 子账号调用失败，需按错误中心补充授权或改用主账号验证。
-- 花字坐标 `X`/`Y` 为相对比例（0~1），贴纸 `X`/`Y`/`Width`/`Height` 为像素，两者坐标系不同，混用会导致位置异常。
-- 更多错误码见 AiMiaoBi 2023-08-01 错误中心；各接口的字段增删以官方「变更历史」为准。
+- **文档笔误**：`AdaptiveThreshold` 取值范围写作「1·10」（应为 1~10）；`In`/`Out` 描述中的「妙」应为「秒」；`Stickers.DyncFrames` 在查询接口中被描述为「贴纸高度」，实际含义是 gif 动态帧数。
+- **废弃参数**：`ListAutoClipsTask` 的 `Skip`、`MaxResults`、`NextToken` 及返回中的 `MaxResults`、`NextToken`、`TotalCount` 不要使用，分页统一走 `Current` / `Size` / `Total`。
+- **权限粒度**：已透出的 Action 资源类型均为「全部资源」，不支持资源级授权，无条件关键字与关联操作。
+- **变更追踪**：各接口文档均提供「变更历史」链接（`api.aliyun.com/document/AiMiaoBi/2023-08-01/<Action>#workbench-doc-change-demo`），字段口径以线上最新元数据为准。
 
 ## 来源文档
 

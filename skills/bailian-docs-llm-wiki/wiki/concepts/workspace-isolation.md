@@ -1,134 +1,119 @@
-# 业务空间（Workspace）与资源隔离
+# 业务空间与资源隔离
 
-业务空间（Workspace）是百炼平台组织资源、划分权限和拆分账单的最小单元，模型授权、限流配额、知识库与文件、Agent 运行环境、用量与日志数据都以业务空间为边界相互隔离。一个业务空间只属于一个地域，跨空间访问需要显式授权，因此它既是多业务/多环境隔离的容器，也是 API 调用时必须携带的作用域参数。
+业务空间（Workspace）是百炼平台进行权限管控、模型授权、流量限流与账单分账的最小单元，模型、知识库、Skill、API Key、监控日志等资源都归属于某个业务空间。业务空间**不能跨地域**——各地域的「默认业务空间」彼此独立，资源与凭证均不通用。
 
-## 隔离边界
+## 隔离维度一览
 
-| 维度 | 是否按业务空间隔离 | 说明 |
+| 维度 | 隔离粒度 | 说明 |
 | --- | --- | --- |
-| 模型授权（推理/微调/部署） | 是 | 空间内未授权的模型不可调用 |
-| 限流配额 RPM/TPM | 是（非默认空间） | 未设置时共享账号级总配额 |
-| API Key | 是 | Key 在特定地域、特定空间下签发，不可跨地域混用 |
-| 知识库、类目、文件、连接器、表格 | 是 | 资源 ID 仅在本空间内有效 |
-| Agents Environment / 模板 / 文件 | 是 | 模板必须属于当前工作空间才能被引用 |
-| 妙笔素材库 | 是（可选共享） | `ShareAttr` 控制私有或空间内共享 |
-| 用量、监控、告警、日志 | 是 | 控制台仅展示当前选中空间的数据 |
-| 地域 | 空间不跨地域 | 各地域的默认业务空间彼此独立 |
-| RAM 资源级授权 | 否 | 百炼 RamCode `sfm`、妙笔 `aimiaobi` 均为操作级授权，资源为 `*` |
-
-> **注意**：RAM 策略无法按资源 ID 收窄到某个知识库或某个空间，隔离实际由「RAM 系统策略 + 业务空间成员身份」两层共同实现。只授 RAM 策略但不加入空间，调用仍会 403。
-
-## 空间标识的几种形态
-
-同一个业务空间在不同 API 体系中的参数名和取值格式不同，不要互相套用：
-
-| 场景 | 参数名 | 形态示例 | 获取方式 |
-| --- | --- | --- | --- |
-| RAG API / 模型管理（REST） | 域名前缀 `{workspace_id}` / `{WorkspaceId}` | 拼在 Endpoint 中 | 控制台业务空间列表 |
-| 应用组件 OpenAPI（`bailian` 2023-12-29，ROA） | 路径前缀 `WorkspaceId` | `llm-xxxxxxxx` | 控制台获取，该版本**无枚举空间的 API** |
-| 全妙轻应用 | `workspaceId`（SDK `.workspaceId()`） | `ws_cpgCvmBeG...` | 控制台「业务空间详情」对话框 |
-| 全妙轻应用配套标识 | `agentKey` | 与 `workspaceId` 成对获取 | 同上 |
-| 妙笔 AiMiaoBi 2023-08-01 | `AgentKey`（必填） | `c160c841c8e54295bf2f441432785944_p_efm` | 控制台业务空间信息 |
+| 地域 | 强隔离 | 接入域名、API Key、模型列表按地域独立，不能跨地域混用 |
+| 模型授权 | 业务空间 | 子空间需逐个开启「模型调用/调优/部署」；默认空间放通部署范围内全部模型 |
+| 限流 | 业务空间 | 「当前空间限流」按请求数与 Token 设置；未设置则共享账号级总配额 |
+| API Key | 归属业务空间 | 子空间 Key 只能调用该空间已授权模型 |
+| 调用流量 | 业务空间专属域名 | 专属 Endpoint 提供空间级流量隔离、更高吞吐与更低时延 |
+| 数据（知识库/文件/Skill） | 业务空间 | 接口路径或 Endpoint 中携带空间标识，跨空间不可见 |
+| 监控与日志 | 业务空间 | 用量、监控、告警、日志数据均按空间隔离 |
+| 费用 | 账号 / 空间 / 单 Key 三级预算 | 账单与用量支持按 `WORKSPACE_ID` 分组分账 |
 
 ## 在不同场景中如何使用
 
-### 1. 作为 Endpoint 前缀（模型管理、RAG 知识库）
+### 模型调用与 Base URL 选择
 
-业务空间级 REST 接口把空间 ID 编入域名：
+- **共享域名** `https://dashscope.aliyuncs.com/compatible-mode/v1`：存量调用方式，支持跨业务空间的 Key。
+- **业务空间专属域名** `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`：生产推荐，**仅限本空间的 Key**，提供空间级流量隔离。
+- Base URL 必须与同一计费方案的 API Key 配套，否则返回 401。
+- **调优后部署的模型，只能用其所在业务空间的 API Key 调用**，这是最常见的跨空间调用失败原因。
+- 子业务空间调用流程：在目标子空间创建 Key → 配置 `DASHSCOPE_API_KEY` → 使用该空间对应的 Base URL 发起请求。
 
-```
-https://{WorkspaceId}.{region}.maas.aliyuncs.com/api/v1/...
-Authorization: Bearer $DASHSCOPE_API_KEY
-```
+### 知识库与数据管理（两套 API，作用域相同、凭证不同）
 
-- 模型管理查询类接口已列出的地域：`cn-beijing`、`ap-southeast-1`、`cn-hongkong`、`ap-northeast-1`、`eu-central-1`。
-- 美国（弗吉尼亚）为独立域名 `https://dashscope-us.aliyuncs.com/api/v1/...`，**不带 WorkspaceId 前缀**。
-- RAG 知识库全部接口（create_v2 / list / update / delete / monitor）走 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`，用 `BAILIAN_API_KEY` 鉴权。
-- 模型限流/授权的**写接口**文档仅列北京，示例却用旧域名 `dashscope.aliyuncs.com`；集成时优先用带 `{WorkspaceId}` 的 `maas.aliyuncs.com`，并确认目标地域是否支持写操作。
-
-### 2. 作为 ROA 路径前缀（数据连接与知识库 OpenAPI）
-
-应用组件 OpenAPI 的所有路径以空间 ID 开头，例如：
-
-```
-POST   /{WorkspaceId}/datacenter/category/
-GET    /{WorkspaceId}/datacenter/files
-PUT    /{WorkspaceId}/datacenter/parser/settings
-POST   /{WorkspaceId}/datacenter/connector
-```
-
-这类接口用**阿里云 AccessKey**（不是 DashScope API Key）签名，建议直接用官方 SDK；RAM 用户除授权（写操作 `AliyunBailianDataFullAccess`，部分只读接口 `AliyunBailianDataReadOnlyAccess`）外，还必须加入目标业务空间。
-
-### 3. 作为配额与授权治理单元（模型管理）
-
-- `GET /api/v1/models/limits` 同时返回**账号级**与**业务空间级**限流；`POST /api/v1/models/limits` 合并覆盖或删除指定模型限流。
-- `GET/POST /api/v1/models/permissions` 管理逐模型授权或一键授权（推理/微调/部署）。
-- 控制台侧在「模型列表 → 当前空间限流」分别设置请求数与 Token 数，时间单位支持 1、2、3、5、10、30、60 秒；**未设置即共享账号级总配额**，无法起到隔离作用。
-- 典型用法：为每个业务线/环境建独立空间，按空间分配 RPM/TPM，避免测试流量挤占生产配额。
-
-### 4. 作为权限与分账单元（安全合规）
-
-- **默认业务空间无法做模型调用/训练/部署限制，也无法限流**。需要隔离时必须新建非默认业务空间。
-- 角色三层：超级管理员（主账号或 `AliyunBailianFullAccess`，可跨地域跨空间管理，并通过 ModelStudio OpenAPI 管理业务空间）→ 业务空间管理员（空间「编辑权限 → 其他」勾选管理员，可管本空间用户/页面权限/API Key，**不能改模型授权与限流**）→ 普通用户。
-- API Key 的「访问模型范围」（最多 30 个模型）受**本空间已授权模型**约束；预算与告警支持账号 / 业务空间 / 单 Key 三个维度，开启「达到预算后立即停止」后耗尽返回 429。
-- PrivateLink 私网调用需在控制台网络配置中**关联业务空间**；「安全存储业务空间」（数据落到自有 OSS/ADB/ES）仅华北2（北京）且需商务开通；AI 安全护栏可按业务空间开关或请求头启用。
-
-### 5. 作为数据可见范围（监控与日志）
-
-模型用量、模型监控、模型告警、模型日志四个模块的数据均按业务空间隔离，只能查看当前选中空间的曲线与账单。排查跨空间问题时先确认控制台空间选择器；告警内容变量支持业务空间名，便于区分来源。注意各地域 Key 与数据独立，推理日志仅北京、新加坡支持。
-
-### 6. 作为 Agents 资源的归属域
-
-OpenAI 兼容 Agents API 的 Environment、Environment template、源文件/环境文件均在工作空间维度隔离，请求需带 `Authorization: Bearer $DASHSCOPE_API_KEY` 与 `OpenAI-Beta: agents=v1`。创建环境时 `environment_template_id` 引用的模板**必须属于当前工作空间**，跨空间引用不可用。
-
-> **注意**：环境文件写入的容器目录 `/workspace/` 是运行时文件系统路径，与业务空间（Workspace）不是同一概念，不要混淆。
-
-### 7. 作为租户参数（官方轻应用与妙笔）
-
-- 全妙轻应用：`workspaceId` + `agentKey` 必填，且 `workspaceId` 必须是**当前 RAM 用户/角色所属**空间的 ID。需同时具备 `AliyunQuanMiaoLightAppFullAccess` 系统策略与该空间访问权限，缺一即 403。
-- 妙笔素材库 5 个接口（Save/Update/Delete/Get/List）均以 `AgentKey` 为必填隔离参数；`ShareAttr=0` 个人私有、`1` 业务空间内共享，`BothSavePrivateAndShare` 可同时写入私有库与共享库（仅 Save 支持）。读取侧 `ShareAttr` 按位存储（第一位空间内共享、第二位租户内共享、第三位系统范围共享），跨接口比较时按位解析。
-
-## 关键参数速查
-
-| 参数 / 配置 | 位置 | 约束 |
+| API | 空间标识位置 | 鉴权 |
 | --- | --- | --- |
-| `{WorkspaceId}` | Endpoint 域名或 ROA 路径 | 与 API Key 所属地域、空间一致 |
-| `workspaceId` / `agentKey` | 全妙轻应用请求参数 | 从「业务空间详情」对话框复制 |
-| `AgentKey` | 妙笔所有接口 | 必填，决定素材可见范围 |
-| `ShareAttr` | 妙笔素材写入 | `0` 私有 / `1` 空间共享；读取侧按位解析 |
-| 当前空间限流 | 模型列表 / `POST /api/v1/models/limits` | 请求数 + Token 数，单位 1/2/3/5/10/30/60 秒 |
-| 模型授权 | `POST /api/v1/models/permissions` | 推理 / 微调 / 部署，逐模型或一键 |
-| API Key 模型范围 | Key 编辑面板 | ≤ 30 个模型，且限于本空间已授权模型 |
-| IP 白名单 | Key 权限设为「自定义」 | ≤ 50 个 IP/网段，填公网出口地址 |
-| 临时 Key `expire_in_seconds` | 签发接口 | 1~1800，默认 60，继承长期 Key 权限 |
-| 环境模板引用 | `environment_template_id` | 模板须属于当前工作空间 |
+| Knowledge（原 RAG）API | Endpoint 中的 `{workspace_id}`，如 `https://llm-xxxxxxxxxxxx.cn-beijing.maas.aliyuncs.com/api/v1/indices/...` | DashScope API Key（`Authorization: Bearer`） |
+| 应用组件 OpenAPI（`bailian 2023-12-29`） | URL 路径首段 `/{WorkspaceId}/datacenter/...`、`/{WorkspaceId}/index/...` | 阿里云 AccessKey + ROA 签名 |
 
-## 常见坑
+两者凭证不可混用。RAM 用户调用 OpenAPI 需**同时**满足：① 具备 `AliyunBailianDataFullAccess`（部分只读接口 `AliyunBailianDataReadOnlyAccess` 即可）；② **已加入目标业务空间**。该套 API 的 RAM 授权粒度为操作级（RamCode `sfm`），不支持资源级授权，因此空间归属是实际的数据边界。
 
-- **403 权限错误**：先查 RAM 系统策略，再查是否加入目标业务空间，最后核对 `workspaceId` 是否误填了主账号或其他空间的 ID。
-- **限流不生效**：在默认业务空间设置限流无效；未设置限流的空间共享账号总配额。
-- **跨地域复用凭证**：各地域 API Key 与默认空间独立，Key 不可跨地域使用；美国（弗吉尼亚）域名不带空间前缀。
-- **ID 格式混用**：`llm-xxxxxxxx`、`ws_xxx`、`xxx_p_efm` 分属不同 API 体系，不能互换。
-- **权限回收不彻底**：2026 年 3 月 25 日及之后创建的 API Key，不会因归属 RAM 用户被删除而级联删除；离岗需显式清点并删除/轮换该用户名下 Key，同时移除空间成员身份。
-- **仅看 HTTP 状态码判定成功**：全妙轻应用存在 HTTP 200 + `success: true` 但 `data.status=FAILED` 的形态，需解析业务体。
+### Skill API
 
-## 实践建议
+Endpoint 形如 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/skills`，使用百炼 API Key 鉴权。创建版本时 `skill_id` 必须属于**当前主账号 + 当前工作空间**下的自定义 Skill；空间标识缺失或非法返回 `401 WORKSPACE_ID_ILLEGAL`。
 
-1. 按「业务线 × 环境（生产/测试）」建非默认业务空间，一业务一 Key，生产与测试分离。
-2. 每个空间显式设置模型授权与 RPM/TPM，把配额治理下沉到空间而非账号。
-3. 凭证从环境变量或 KMS/Secret 注入，禁止硬编码；维护含 Key ID、所属空间、用途、负责人、轮换时间的台账（不存完整 Key）。
-4. 需要网络层隔离时叠加 PrivateLink 并关联对应空间；需要数据落自有存储时评估「安全存储业务空间」的地域与开通限制。
-5. 提交工单时同时提供 `request_id` / `requestId` 与业务空间 ID，便于快速定位。
+### 临时 API Key 与异步任务
+
+- 临时 Key 通过空间专属域名签发：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tokens?expire_in_seconds=1800`，**继承签发它的长期 Key 的全部权限（含空间与模型约束）**，不能当作降权手段。
+- 异步任务查询 `GET /api/v1/tasks/{task_id}` 的边界是**阿里云主账号**而非业务空间：可查同主账号下任意 Key 提交的任务，不能跨主账号。
+
+### AI 妙笔（AiMiaoBi 2023-08-01）
+
+该套 OpenAPI 用 `AgentKey` 表示业务空间唯一标识，`CreateToken`、`ListDialogues`、`ListVersions`、`GetProperties` 均以其为必填参数。形态与 `llm-` 前缀的 WorkspaceId 不同（如 `2daaa2e0c209xb26acb97009ea77bd4b_p_efm`），不同业务空间后缀不同，需从对应产品控制台获取。
+
+### 监控、用量与账单分账
+
+- 模型用量支持按**业务空间**分组与筛选（同时支持模型、API Key、地域、服务区域等维度）。
+- 模型监控、告警、日志数据按业务空间隔离；告警内容变量可引用业务空间。
+- 账单 API（ModelStudio `2026-02-10`）中 `WORKSPACE_ID` 是标准维度 Code，可用于 `groupBy[].code` 或 `filter.dimensions[].code`：
+
+```http
+GET /modelstudio/billing/overview?billMonth=2026-08
+  &groupBy=[{"code":"WORKSPACE_ID"}]&topNum=20&locale=zh-CN
+```
+
+`groupBy` 必须且只能含 1 个元素；配合 `filter` 的 `selectType`（`IN`/`NOT`）可只看某几个空间的费用。
+
+### 安全存储业务空间
+
+将知识库等数据落到自有 OSS/ADB/ES 的特殊空间形态，仅华北2（北京）支持且需商务开通，属于数据落地层面的隔离方案。
+
+## 关键参数与配额
+
+| 项目 | 限制 / 取值 |
+| --- | --- |
+| 业务空间数量 | 单主账号最多 20 个（含默认业务空间） |
+| WorkspaceId 形态 | `llm-xxxxxxxxxxxx`（控制台「业务空间管理」或右上角工作空间菜单复制） |
+| API Key 数量 | 账号 + 地域维度最多 50 个，**不按业务空间限制** |
+| Key 自定义权限 | 可选模型最多 30 个，且限于该空间已授权模型；IP 白名单最多 50 个 |
+| 空间限流时间单位 | 1、2、3、5、10、30、60 秒 |
+| 预算层级 | 账号 / 业务空间 / 单 Key；开启「达到预算后立即停止」后耗尽返回 **429** |
+| 临时 Key TTL | `expire_in_seconds` 取 1~1800 秒，默认 60 秒 |
+
+## 角色与配置权限
+
+| 角色 | 判定 | 空间相关能力 |
+| --- | --- | --- |
+| 超级管理员 | 主账号，或持 `AliyunBailianFullAccess` 的 RAM 用户 | 跨地域跨空间管理；**模型调用/调优/部署授权与限流仅其可配置** |
+| 业务空间管理员 | 「编辑权限 → 其他」勾选管理员的 RAM 用户 | 仅管理本空间的用户、页面与 API Key |
+| 普通用户 | 按授权使用 | 使用被授权资源 |
+
+创建业务空间、配置模型授权与限流也可通过 ModelStudio OpenAPI 完成，调用方需 `AliyunBailianFullAccess` 或含 `modelstudio:CreateApiKey` 等 Action 的自定义策略——**该权限由 RAM 策略决定，与百炼控制台角色体系相互独立**。
+
+## 开发者实践要点
+
+1. **默认空间不做隔离**：默认业务空间无法设置模型授权与限流，部署范围内模型全部可调用。需要权限收窄、限流或分账时，必须新建非默认业务空间。
+2. **一业务一空间、一应用一 Key**：生产/测试/调试分离，便于按空间出账和按 Key 定位问题。
+3. **凭证与 Endpoint 必须同空间**：专属域名 + 本空间 Key 是硬约束；调优模型、Skill、知识库都受此限制。
+4. **人员变动**：RAM 用户移出业务空间后其 Key 失效，重新加入就恢复；2026 年 3 月 25 日及之后创建的 Key 不再随 RAM 用户删除而级联删除，离岗回收需显式删除 Key。
+5. **删除 Key 不终止异步任务**：已提交任务仍会执行并计费，需手动取消（仅对排队中任务有效）。
+
+## 常见错误对照
+
+| 现象 | 常见原因 |
+| --- | --- |
+| 401 | Key 与 Base URL 计费方案不匹配；跨地域使用 Key；用其他空间 Key 访问专属域名 |
+| `401 WORKSPACE_ID_ILLEGAL` | Endpoint 中空间 ID 缺失/非法，或身份无该空间权限 |
+| 403 / 模型不可用 | 目标模型未在该业务空间授权，或 Key 自定义权限未包含该模型 |
+| 429 | 触发空间限流或账号配额；或预算耗尽且开启「达到预算后立即停止」 |
+| OpenAPI 无权限 | RAM 策略缺失，或 RAM 用户未加入目标业务空间（两者需同时满足） |
 
 ## 关联主题页
 
-- [rag api rag api knowledge base](../api/rag-api-rag-api-knowledge-base.md)
-- [model management](../api/model-management.md)
-- [model monitoring](../guides/model-monitoring.md)
+- [preparations](../api/preparations.md)
 - [application component api reference](../api/application-component-api-reference.md)
+- [skill api overview](../api/skill-api-overview.md)
+- [rag api](../api/rag-api.md)
 - [security and compliance](../guides/security-and-compliance.md)
-- [openai compatible agents api openai compatible agents api environment](../api/openai-compatible-agents-api-openai-compatible-agents-api-environment.md)
-- [agent development quanmiao light application series](../guides/agent-development-quanmiao-light-application-series.md)
-- [agent development api aimiaobi 2023 08 01 dir wonderful pen material library](../guides/agent-development-api-aimiaobi-2023-08-01-dir-wonderful-pen-material-library.md)
+- [model monitoring](../guides/model-monitoring.md)
+- [billing api](../api/billing-api.md)
+- [more about models](../api/more-about-models.md)
+- [agent development api aimiaobi 2023 08 01 dir universal interface](../guides/agent-development-api-aimiaobi-2023-08-01-dir-universal-interface.md)
 
 

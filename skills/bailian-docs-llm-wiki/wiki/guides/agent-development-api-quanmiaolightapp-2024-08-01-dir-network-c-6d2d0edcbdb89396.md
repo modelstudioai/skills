@@ -1,53 +1,25 @@
 # agent development api quanmiaolightapp 2024 08 01 dir network c 6d2d0edcbdb89396
 
-本页面整理百炼「全妙轻应用」系列（QuanMiaoLightApp，API 版本 2024-08-01）中**网络内容安全审核**方向的 API 目录及其唯一接口 `RunNetworkContentAudit`。该接口以大模型为底座，对待分析文本按调用方给定的标签体系进行打标与审核，返回结构化文本结果与 token 消耗。目录本身仅作为索引，实际调用参数、返回结构与错误码均以接口文档为准，详见 [网络内容安全审核](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-network-cont-8c80be843cf64c53.md)。
+本页面汇总百炼「全妙轻应用」（QuanMiaoLightApp）2024-08-01 版本 API 中「网络内容安全审核」目录下的接口能力。该目录当前仅包含一个接口 `RunNetworkContentAudit`，用于对输入文本按自定义标签体系进行内容安全审核与打标，并返回结构化文本结果与 token 消耗。以下内容面向集成开发者，聚焦请求方式、参数语义与调用约束。
 
-## 目录结构与接口清单
+## 接口概览
 
-| 层级 | 内容 |
-| --- | --- |
-| API 目录 | 网络内容安全审核（2024-08-01） |
-| 接口 | `RunNetworkContentAudit` — 轻应用-网络内容审核 |
+| 接口 | 说明 | 请求方法 |
+| --- | --- | --- |
+| RunNetworkContentAudit | 轻应用 - 网络内容审核，对文本按标签体系打标 | POST |
 
-目录下当前仅收录一个接口，参见 [RunNetworkContentAudit - 网络内容安全审核](../../raw/_short/api-quanmiaolightapp-2024-08-01-runnetworkconten-4a36079ab20443dc.md)。
+目录结构见 [网络内容安全审核](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-network-cont-8c80be843cf64c53.md)，其中仅列出 `RunNetworkContentAudit` 一个子接口，无其他审核类接口。
 
-## 模型与能力
+## 支持的模型与能力
 
-- **模型选择**：通过 `modelId` 指定推理模型，文档示例值为 `qwen-max`；该参数为可选，不传时由服务端使用默认模型。
-- **审核逻辑**：由 `taskDescription`（任务描述）+ `tags`（标签体系）+ `outputFormat`（输出格式）共同定义，属于「提示词驱动」的内容打标/审核，而非固定规则的敏感词匹配。
-- **标签体系**：`tags` 为对象数组，每项包含 `tagName`（标签名称）与 `tagDefinePrompt`（标签定义提示词），用于向模型解释每个标签的判定标准。
-- **输出控制**：`outputFormat` 可要求模型返回指定 JSON 结构，例如 `请返回如下JSON格式，{"key1":"","key2":""}`，便于下游程序解析。
+- **模型**：通过 `modelId` 指定，文档示例值为 `qwen-max`；该参数为可选，未显式说明默认模型。
+- **能力形态**：不是单纯的「违规/合规」二分类，而是「任务描述 + 标签体系 + 输出格式」驱动的可配置文本分析：
+  - `taskDescription` 描述审核任务；
+  - `tags` 提供标签名与标签定义提示词，构成标签体系；
+  - `outputFormat` 约束模型输出（如指定 JSON 结构）。
+- **计量**：返回 `usage.inputTokens / outputTokens / totalTokens`，可用于成本核算。
 
-> **注意**：原始文档未给出 `modelId` 的可选值清单与默认值，也未说明各模型对该轻应用的支持情况。上线前建议以实际调用验证为准，不要假定任意百炼模型均可用。
-
-## 关键参数
-
-### 请求参数
-
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `workspaceId` | string | 是 | 百炼业务空间唯一标识（路径参数），如 `llm-xx` |
-| `content` | string | 是 | 待分析文本 |
-| `modelId` | string | 否 | 模型 ID，示例 `qwen-max` |
-| `businessType` | string | 否 | 业务类型，示例 `clueMining` |
-| `taskDescription` | string | 否 | 任务描述，如「按照标签体系对数据进行打标」 |
-| `tags` | array&lt;object&gt; | 否 | 标签体系列表 |
-| `tags[].tagName` | string | 否 | 标签名称 |
-| `tags[].tagDefinePrompt` | string | 否 | 标签定义提示词 |
-| `outputFormat` | string | 否 | 输出格式约束（可要求 JSON） |
-| `extraInfo` | string | 否 | 额外信息 |
-| `apiKey` | string | 否 | 集成接入的 API 密钥，形如 `sk-xxxx` |
-
-### 返回参数
-
-响应为 `header` + `payload` + `requestId` 三段结构：
-
-- `header`：`event`（事件，如 `task-finished`）、`sessionId`、`taskId`、`traceId`、`errorCode`、`errorMessage`。
-- `payload.output.text`：输出摘要/审核结果文本。
-- `payload.usage`：`inputTokens`、`outputTokens`、`totalTokens`（long）。
-- `requestId`：请求唯一标识，排障时提供给支持人员。
-
-完整字段定义见 [RunNetworkContentAudit - 网络内容安全审核](../../raw/_short/api-quanmiaolightapp-2024-08-01-runnetworkconten-4a36079ab20443dc.md)。
+完整参数与返回定义见 [RunNetworkContentAudit - 网络内容安全审核](../../raw/_short/api-quanmiaolightapp-2024-08-01-runnetworkconten-4a36079ab20443dc.md)。
 
 ## 使用方式
 
@@ -57,15 +29,27 @@
 POST /{workspaceId}/quanmiao/lightapp/runNetworkContentAudit HTTP/1.1
 ```
 
-`workspaceId` 为路径参数，其余参数随请求传入。
+`workspaceId` 为路径参数，取百炼业务空间唯一标识（形如 `llm-xx`）。
 
-### 调试
+### 关键请求参数
 
-可在 OpenAPI Explorer 中直接运行，免去自行计算签名，并可自动生成 SDK 示例代码：
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| workspaceId | string | 是 | 业务空间标识，路径参数 |
+| content | string | 是 | 待分析文本 |
+| modelId | string | 否 | 模型 ID，示例 `qwen-max` |
+| businessType | string | 否 | 业务类型，示例 `clueMining` |
+| taskDescription | string | 否 | 任务描述，如「按标签体系对数据进行打标」 |
+| tags | array&lt;object&gt; | 否 | 标签体系列表 |
+| tags[].tagName | string | 否 | 标签名称 |
+| tags[].tagDefinePrompt | string | 否 | 标签定义提示词 |
+| outputFormat | string | 否 | 输出格式约束，如 `请返回如下JSON格式，{"key1":"","key2":""}` |
+| extraInfo | string | 否 | 额外信息 |
+| apiKey | string | 否 | 集成接入的 API Key（`sk-...`） |
 
-- 调试入口：`https://api.aliyun.com/api/QuanMiaoLightApp/2024-08-01/RunNetworkContentAudit`
+> **注意**：`businessType` 的示例值为 `clueMining`（线索挖掘），与「网络内容安全审核」的语义不一致，疑为轻应用系列接口共用的示例文案。实际取值请以业务侧约定或调试结果为准，不要直接照抄示例。
 
-### 返回示例（JSON）
+### 返回结构
 
 ```json
 {
@@ -85,27 +69,44 @@ POST /{workspaceId}/quanmiao/lightapp/runNetworkContentAudit HTTP/1.1
 }
 ```
 
-> **注意**：上述「正常返回示例」中同时出现 `errorCode: AccessForbidden` 与 `event: task-finished`，属于文档占位值拼接，不代表真实成功响应。实现时应以 `errorCode`/`errorMessage` 是否为空作为成功判据，不要仅依赖 `event` 字段。
+- `header.event`：任务事件，结束态示例为 `task-finished`；结合 `sessionId`、`taskId`、`traceId` 可做链路追踪。
+- `payload.output.text`：模型输出的审核/打标结果文本，需按 `outputFormat` 自行解析。
+- `payload.usage`：token 消耗。
 
-### RAM 授权
+> **注意**：上述 JSON 在原文中标注为「正常返回示例」，但 `header.errorCode` 却填了 `AccessForbidden`、`errorMessage` 填了「错误信息」，属于示例占位值。集成时应以 `errorCode` 是否为空/成功值判断结果，不能因为字段存在就认定失败或成功。
+
+### 调试
+
+可在 OpenAPI Explorer 中直接运行该接口，免去签名计算，并自动生成 SDK 示例代码：
+`https://api.aliyun.com/api/QuanMiaoLightApp/2024-08-01/RunNetworkContentAudit`
+
+## 授权与错误码
+
+RAM 权限点：
 
 | 操作 | 访问级别 | 资源类型 | 条件关键字 | 关联操作 |
 | --- | --- | --- | --- | --- |
 | `quanmiaolightapp:RunNetworkContentAudit` | create | 全部资源（`*`，必选） | 无 | 无 |
 
-在 RAM 权限策略的 `Action` 中写入上述操作即可授权；该接口不支持资源级授权。
+> **注意**：原文对「访问级别」的说明取值为 Write / Read / List，而表格中实际填写的是 `create`，两处描述不一致。编写 RAM 策略时以 `Action` 名称 `quanmiaolightapp:RunNetworkContentAudit` 为准，资源使用 `*`（该操作不支持资源级授权）。
 
-> **注意**：授权表将访问级别标为 `create`，而同页说明中访问级别的取值定义为写入（Write）/读取（Read）/列出（List），二者表述不一致。以实际策略中的 `Action` 名称为准即可，无需纠结级别字面值。
+已知错误码：
+
+| HTTP 状态码 | 错误码 | 错误信息 | 处理建议 |
+| --- | --- | --- | --- |
+| 403 | NoPermission | You are not authorized to perform this action, Please check the assignment of the workspaceId. | 检查 `workspaceId` 是否正确、当前账号是否有该业务空间权限 |
+
+更多错误码见错误中心：`https://api.aliyun.com/document/QuanMiaoLightApp/2024-08-01/errorCode`。
 
 ## 限制与注意事项
 
-1. **必填项**：`workspaceId` 与 `content` 必填，缺失将导致请求失败。
-2. **权限错误**：HTTP 403 + `NoPermission`（`You are not authorized to perform this action, Please check the assignment of the workspaceId.`）通常意味着 `workspaceId` 传错或当前账号/RAM 用户未被授权该业务空间。更多错误码见错误中心 `https://api.aliyun.com/document/QuanMiaoLightApp/2024-08-01/errorCode`。
-3. **业务类型语义**：`businessType` 示例值为 `clueMining`（线索挖掘），与「网络内容安全审核」场景不完全对应，疑为同系列轻应用共用的参数示例。若无明确取值说明，建议不传该参数。
-4. **输出稳定性**：`payload.output.text` 为模型生成文本，即使指定了 `outputFormat`，也应做 JSON 解析容错与字段校验。
-5. **计费与配额**：`usage` 中的 token 数列为计费/用量依据；长文本 `content` 与冗长的 `tagDefinePrompt` 都会显著抬高 `inputTokens`。
-6. **文档未覆盖项**：原始文档未说明文本长度上限、QPS/并发限制、是否支持流式返回（`header.event` 暗示存在事件机制，但目录页与接口页均未给出流式协议说明）。相关能力需通过实测或工单确认，参见 [网络内容安全审核](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-network-cont-8c80be843cf64c53.md)。
-7. **密钥安全**：`apiKey` 示例为明文 `sk-` 字符串，请勿硬编码进客户端或提交到代码仓库，统一走服务端配置或密钥管理服务。
+1. **必填项只有两个**：`workspaceId` 与 `content`。但若不传 `taskDescription` / `tags` / `outputFormat`，输出结构不可控，生产环境建议显式指定 `outputFormat` 并在下游做 JSON 解析容错。
+2. **不支持资源级授权**：RAM 策略中资源必须为 `*`，无法按业务空间做细粒度资源隔离，需通过 `workspaceId` 与业务侧校验共同控制。
+3. **鉴权双通道**：既走阿里云 OpenAPI 签名/RAM 授权，也支持 `apiKey` 参数用于集成接入；两者适用场景不同，混用时以实际接入方式为准。
+4. **文档未覆盖的内容**：原文未给出 QPS/并发限制、`content` 长度上限、超时时间、是否支持流式返回、`modelId` 可选模型清单及默认值。这些约束需通过调试或产品侧确认，不要在生产设计中做无依据假设。
+5. **结果可靠性**：审核结论由大模型生成，属于概率性输出，建议对高风险场景保留人工复核或规则兜底。
+
+参数与返回字段的权威定义以 [RunNetworkContentAudit - 网络内容安全审核](../../raw/_short/api-quanmiaolightapp-2024-08-01-runnetworkconten-4a36079ab20443dc.md) 为准；目录级接口清单以 [网络内容安全审核](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-network-cont-8c80be843cf64c53.md) 为准。
 
 ## 来源文档
 

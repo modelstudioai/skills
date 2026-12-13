@@ -1,219 +1,198 @@
 # world model api reference client sdk
 
-HappyOyster 客户端 SDK 用于在 App / 网页中进入由世界模型实时生成的「世界」，完成「开始体验（Travel）→ 实时视频播放 → 实时互动 → 结束」的闭环。SDK 只负责客户端会话编排与视频流接入，世界的创建、就绪轮询与凭证签发全部由业务服务端通过 Open API 完成。目前提供 Android、iOS、Web 三端实现，入口与命名略有差异，但鉴权模型、模式能力矩阵和生命周期语义一致。
+HappyOyster 世界模型客户端 SDK 提供 Android、iOS、Web 三端实现，负责客户端侧的 Travel（一次实时体验）会话管理、实时视频拉流渲染与互动指令发送。世界的创建、就绪轮询、体验凭证（ticket）与临时 API Key 的签发均由业务服务端通过 Open API 完成，SDK 不涉及。三端共享同一套「双凭证 + 单会话 + 按模式分能力」的模型，但语言范式、状态命名与错误码位数存在差异。
 
-## 支持的模型与体验模式
+## 文档入口
 
-模型按体验模式拆分，`model` 为必填、无默认值，且必须与所用 Open API 入口、账号、区域一致：
-
-| 模型名 | 模式 | 交互方式 |
+| 平台 | 接入指南 | API 参考 |
 | --- | --- | --- |
-| `happyoyster-1.0-adventure` | 世界探索（adventure） | 方向 / 视角 / 动作控制指令 |
-| `happyoyster-1.0-directing` | 实时导演（directing） | 文本指令驱动剧情 |
-| `happyoyster-1.0-acting` | 角色演绎（acting） | 文本指令驱动人物演绎，画幅由服务端固定 |
+| Android | [HappyOyster Android SDK 接入指南](../../raw/_short/happyoyster-android-sdk-integration-guide-0ec60cb58a01b74a.md) | [HappyOyster Android SDK API参考](../../raw/_short/happyoyster-android-sdk-api-reference-2e55bd454caa0124.md) |
+| iOS | [HappyOyster iOS SDK 接入指南](../../raw/_short/happyoyster-ios-sdk-integration-guide-41ea7eabc2facd22.md) | [HappyOyster iOS SDK API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/client-sdk/ios-sdk-2/happyoyster-ios-sdk-api-reference.md) |
+| Web | [HappyOyster Web SDK 接入指南](../../raw/_short/happyoyster-web-sdk-integration-guide-b01827224f96aa20.md) | [HappyOyster Web SDK API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/client-sdk/web-sdk/happyoyster-web-sdk-api-reference.md) |
 
-各模式可用能力（详见 [HappyOyster iOS SDK API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/client-sdk/ios-sdk-2/happyoyster-ios-sdk-api-reference.md)）：
+Android 侧另有面向体验者的 [Happy Oyster Android Playground 体验指南](../../raw/_short/happyoyster-android-playground-guide-9f72e5f97e240161.md)（APK 安装、手机号验证码登录、积分消耗与建议体验路径），不属于集成文档。
+
+## 支持的模型与模式
+
+模型按体验模式拆分为独立的网关应用路由，`model` 为**必填、无默认值**参数：
+
+- `happyoyster-1.0-adventure`（世界探索）
+- `happyoyster-1.0-directing`（实时导演）
+- `happyoyster-1.0-acting`（角色演绎）
+
+一次初始化只服务一种 mode 的世界；ticket 必须在该世界 mode 对应的模型路由下签发，否则 start 阶段失败。SDK 不会根据 ticket 推断模型，`mode` 只能在 start 返回值中获知。
+
+各模式能力矩阵（以 [HappyOyster iOS SDK API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/client-sdk/ios-sdk-2/happyoyster-ios-sdk-api-reference.md) 为准，三端一致）：
 
 | 能力 | adventure | directing | acting |
 | --- | --- | --- | --- |
 | `sendCommand`（方向/视角/动作） | 支持（仅 running） | 不支持 | 不支持 |
-| `sendInstruct`（文本指令） | 不支持 | 支持（running / paused） | 支持（非 ScriptList） |
+| `sendInstruct`（文本指令） | 不支持 | 支持 | 支持 |
 | `pause` / `resume` | 不支持 | 支持 | 支持 |
-| `rewind`（回溯） | 不支持 | 支持（仅 paused） | **不支持，应隐藏入口** |
-| `maxExperienceTimeSec` | 生效 | 忽略 | 忽略 |
+| `rewind` | 不支持 | 支持（仅 paused） | **不支持，需隐藏入口** |
 | `end` | 支持 | 支持 | 支持 |
+| `maxExperienceTimeSec` | 生效 | 忽略 | 忽略 |
 
-> **注意**：[Happy Oyster Android Playground 体验指南](../../raw/_short/happyoyster-android-playground-guide-9f72e5f97e240161.md) 只描述了「漫游 / 导演」两种模式，未覆盖 acting（角色演绎）。以三端 API 参考中的三模式能力矩阵为准。
+补充约束：
 
-## 三端入口与环境要求
+- `creationModel == ScriptList`（结构化剧本世界）时 `sendInstruct` 被拒绝；`Simple` 为默认值，adventure 世界归一化为该值。
+- `aspectRatio` 仅 acting 非空（`"9:16"` 默认 / `"16:9"`），用于确定播放容器方向；未知取值须按 `null` 回退到宿主默认方向。
+- `rewind` 的秒数取 **4 的整数倍**，回溯成功后服务端自动恢复播放。
 
-| 平台 | 入口 | 语言 / 并发 | 最低环境 | 分发 |
-| --- | --- | --- | --- | --- |
-| Android | 单例 `HappyOyster` | Kotlin，业务方法为 `suspend` | minSdk 24 / compileSdk 36 / JDK 11 字节码；`arm64-v8a`、`armeabi-v7a` | Maven Central `cn.happyoyster:opensdk` + 阿里云 Maven（ARTC） |
-| iOS | `HappyOysterEngine.shared` + `OysterTravel` | Swift `async/await`，`@MainActor` | iOS 15.0+ | CocoaPods `HappyOysterSDK`（`/UI`、`/StreamAliRTC`）+ `AliVCSDK_ARTC` |
-| Web | `new HappyOysterEngine(config)` + `Travel` | TypeScript / Promise | 支持 RTC 的浏览器 | npm `@happy-oyster/js-sdk` |
-
-三端索引见 [客户端SDK](../../raw/model-api-reference/world-model-api-reference/happyoyster/client-sdk.md)。
-
-关键依赖坑点：
-
-- Android SDK 为瘦 AAR，不内嵌第三方依赖，**必须同时声明阿里云 Maven 仓库**，否则 `com.aliyun.aio:AliVCSDK_ARTC` 解析失败。
-- iOS 引入 `HappyOysterSDK/StreamAliRTC` 时 `AliVCSDK_ARTC`（如 `7.11.0`）为必需；缺失会静默回落 Loopback——状态能走到 `running` 但**黑屏且不报错**。
-- Web 的 `videoElement` 必须在 `createTravel()` 时传入，DOM 未就绪不要创建 Travel。
+> **注意**：[HappyOyster Android SDK 接入指南](../../raw/_short/happyoyster-android-sdk-integration-guide-0ec60cb58a01b74a.md) 的「快速开始」代码示例仍写作 `model = "happyoyster-1.0"`，与同文鉴权章节及 API 参考要求的拆分模型名（`-directing` / `-acting` / `-adventure`）不一致。以拆分后的模型名为准，示例代码属过时写法。
 
 ## 关键参数
 
+### 双凭证
+
+| 凭证 | 来源 | 注入方式 | 生命周期 |
+| --- | --- | --- | --- |
+| 百炼临时 API Key（Bearer token） | 业务服务端调用 `POST /api/v1/tokens?expire_in_seconds=1800` 换取后下发 | `updateToken(token)` | SDK 只存最新一个，不持久化、不刷新；过期后重新换取并再次注入 |
+| Travel ticket | 业务服务端调用 `POST /openapi/v1/worlds/get-travel-credential` | `startTravel(ticket)` / `createTravel(ticket:)` / `createTravel({ticket})` | 前缀 `tk_`，有效期 30 分钟，**一次性**，体验结束或过期即失效 |
+
+两者不可混用：token 过期应重新 `updateToken`，而不是重新换 ticket；ticket 失效错误由六位服务端 code 透传（`401010` 无效/过期、`401011` 已使用）。主 API Key 与 AK/签名密钥只驻留服务端，禁止打包进客户端。
+
 ### 初始化配置
 
-| 字段 | Android `SDKConfig` | iOS `OysterConfig` | Web `SDKConfig` | 说明 |
-| --- | --- | --- | --- | --- |
-| API Host | `apiHost`（必填） | `apiHost`（必填） | `APIHost`（必填） | Android/iOS 形如 `llm-xxxx.cn-beijing.maas.aliyuncs.com`；Web **只传裸 host**，不得含协议头或路径 |
-| 模型 | `model`（必填） | `model`（必填） | `model`（必填） | 含版本的完整模型名，无默认值 |
-| 日志 | `logLevel` / `logcatEnabled` / `logHandler` | `logLevel`、`OysterLog` | `logLevel`（默认 `none`） | 生产建议 `warn` / `none` |
-| 超时 | `callbackTimeoutMs` | `callbackTimeoutMs` | `streamReadyTimeout`（默认 15000ms） | 信令回调 / 视频可播放等待超时 |
-| token | `updateToken(token)` | `updateToken(_:)` | 构造参数 `token` 或 `updateToken()` | 只保存最新一个，不持久化、不刷新 |
-
-Android / iOS 的请求地址由 SDK 拼接，无需自行组装：
-
-```text
-https://{apiHost}/api/v2/apps/{model}/openapi/v1/{endpoint}
-```
-
-### 会话返回元数据
-
-`startTravel()` / `start()` 返回（Android `StartTravelData`、Web `StartTravelResult`）：
-
-- `mode`：`adventure` / `directing` / `acting`，决定交互 UI。
-- `creationModel`：`Simple`（默认，instruct 驱动）/ `ScriptList`（结构化剧本，**调用 `sendInstruct` 会被拒绝**）。
-- `aspectRatio`：形如 `9:16` / `16:9`，**仅 acting 非空**，其他模式为 `null`；未知取值应等同 `null` 回退到宿主默认方向。必须在挂载视频视图**之前**据此确定播放容器方向。
-- `maxExperienceTimeSec`：本次体验最大时长，仅 adventure 生效（Web 接入指南给出 60 / 90 / 120）。
-- `encryptedTravelId` / `encryptedWorldId`：排查与服务端对账用标识。
-
-### 操控指令
-
-`AdventureCommand` / `OysterAdventureCommand` 含 `translation`、`rotation`、`interaction` 三字段。iOS 侧 `sendCommand` 内部按 42ms（24FPS）做 latest-wins 节流：单次动作（跳跃、攻击）只调一次；移动与视角在按住期间持续调用，松开直接停止调用，**不需要发送 `none` 或调用 `flushCommands()`**，服务端在通道不再收到消息后自行结束动作。
-
-## 鉴权：双凭证模型
-
-SDK 不获取、不刷新任何凭证，两类凭证不可混用（见 [HappyOyster Web SDK 接入指南](../../raw/_short/happyoyster-web-sdk-integration-guide-b01827224f96aa20.md)）：
-
-| 凭证 | 来源 | 注入方式 | 用途 |
+| 平台 | 类型 | 必填 | 可选 |
 | --- | --- | --- | --- |
-| 百炼临时 API Key（token） | 业务服务端代申请后下发 | `updateToken()` | 以 HTTP Bearer 携带，用于所有网关请求（含 start） |
-| 一次性体验凭证 `ticket` | 服务端调用 `get-travel-credential` 换取 | `startTravel(ticket)` / `createTravel(ticket:)` / `createTravel({ticket})` | 单次入房，用完即失效 |
+| Android | `SDKConfig` | `apiHost`、`model` | `logLevel`、`logcatEnabled`、`logHandler`、`callbackTimeoutMs` |
+| iOS | `OysterConfig` | `apiHost`、`model` | `logLevel`、`callbackTimeoutMs` |
+| Web | `SDKConfig` | `APIHost`、`model` | `token`、`logLevel`（默认 `none`）、`streamReadyTimeout`（默认 `15000` ms） |
 
-服务端侧典型链路：
+- Android/iOS 的 `apiHost` 形如 `llm-xxxx.cn-beijing.maas.aliyuncs.com`（百炼控制台 API Key 页复制），SDK 自动补全为 `https://{apiHost}/api/v2/apps/{model}/openapi/v1/{endpoint}`。
+- Web 的 `APIHost` 必须是**裸 host**，不含协议头与路径；传入完整 URL、空串或带路径均同步抛 `ErrorCode.INVALID_ARGUMENT`（`10010001`）。
+- `model` 为空白：Android 同步抛 `SDKError(100002)`（`raw = "SDKConfig.model must not be blank"`），不创建 runtime、不发网络请求；Web 抛 `10010001`。
 
-1. `POST /openapi/v1/worlds` 创建世界 → 返回 `encryptedWorldId`、`status`、`firstFrame`
-2. `GET /openapi/v1/worlds/build-status` 轮询至 `status === ready`
-3. `POST /openapi/v1/worlds/get-travel-credential` 换取 `ticket`（iOS 文档：前缀 `tk_`，有效期 30 分钟，一次性）
-4. `POST /api/v1/tokens?expire_in_seconds=1800` 申请临时 API Key
-5. 下发 `token` + `ticket` 给客户端，进入 SDK 启动流程
+> **注意**：Web 文档中的 `APIHost` 示例为 `open-platform.example.com`（开放平台裸 host），Android/iOS 则要求百炼 API Host（`llm-xxxx.<region>.maas.aliyuncs.com`）。接入时以对应平台文档为准，并确保业务服务端与 SDK 指向同一环境、同账号、同区域，否则网关返回 AccessDenied（Android 运行期表现为 `SDKError(106003)`）。
 
-要点：主 API Key / AK 只驻留服务端；世界未 ready 不要签发 ticket；token 过期时重新申请并 `updateToken`，**而不是重新换取 ticket**；ticket 失效由六位服务端 code 透传（`401010` 无效/过期、`401011` 已使用）。
+### 会话级参数
 
-> **注意**：[HappyOyster iOS SDK 接入指南](../../raw/_short/happyoyster-ios-sdk-integration-guide-41ea7eabc2facd22.md) 的凭证表把 HTTP token 描述为「长期、需续期」，而 API 参考明确要求它必须是**百炼侧签发的短时效临时 API Key**（自有业务服务 token 不可用）。以 API 参考与安全建议为准。
-
-> **注意**：[HappyOyster Android SDK 接入指南](../../raw/_short/happyoyster-android-sdk-integration-guide-0ec60cb58a01b74a.md) 的「快速开始」示例仍写 `model = "happyoyster-1.0"`，与同文及 API 参考要求的拆分模型名（`-directing` / `-acting` / `-adventure`）不一致。该示例应视为过时写法，实际必须传拆分后的模型名。
+- `maxExperienceTimeSec`：仅 adventure 生效；Web 文档给出取值 `60 / 90 / 120`。
+- `videoElement`：Web 必须在 `createTravel` 时传入；Android 用 `attachVideo()` 返回 `SurfaceView`，iOS 用 `travel.videoView` / `OysterVideoView(travel:)`。
+- start 返回元数据：`mode`、`creationModel`、`aspectRatio`、`maxExperienceTimeSec`、`encryptedTravelId` / `encryptedWorldId`、`firstFrame`（Web）。
 
 ## 使用方式
 
-### Android
+统一生命周期：**初始化 → 注入 token → 创建/开始会话 → 挂载视频并订阅事件 → 互动 → end**。事件订阅必须在 start 之前完成，避免漏掉早期状态。
+
+### Android（Kotlin 协程）
+
+入口为单例 `HappyOyster`；除 `initialize`、`updateToken`、`attachVideo`、`sendCommand` 外均为 `suspend`，失败抛 `SDKError`。
 
 ```kotlin
-// 1) 初始化（建议 Application.onCreate）
 HappyOyster.initialize(applicationContext, SDKConfig(
     apiHost = "llm-xxxx.cn-beijing.maas.aliyuncs.com",
     model = "happyoyster-1.0-directing",
 ))
-// 2) 注入 Bearer
-HappyOyster.updateToken(tokenFromYourBackend)
-// 3) 先注册监听，用 onStatusChanged 门控互动能力
+HappyOyster.updateToken(temporaryApiKey)
 HappyOyster.addListener(object : HappyOysterListener {
-    override fun onStatusChanged(status: TravelStatusValue) { /* Running 才允许互动 */ }
+    override fun onStatusChanged(status: TravelStatusValue) { /* 门控互动能力 */ }
     override fun onError(error: SDKError) { /* 统一错误处理 */ }
 })
-// 4) 开始体验 → 挂载视图 → 互动 → 结束
-val travel = HappyOyster.startTravel(ticket)   // suspend
-// 依据 travel.aspectRatio 定方向后再 attachVideo()（主线程）
-HappyOyster.sendInstruct("镜头转向城堡")
-HappyOyster.endTravel()
+lifecycleScope.launch {
+    val travel = HappyOyster.startTravel(ticket)   // 自动建连
+    // 依据 travel.mode / creationModel / aspectRatio 决定 UI 与播放方向
+    HappyOyster.sendInstruct("镜头转向城堡")
+    HappyOyster.endTravel()
+}
 ```
 
-`initialize`、`updateToken`、`attachVideo`、`sendCommand` 为普通方法（后两者主线程调用），其余业务方法为 `suspend`，失败抛 `SDKError`；协程取消会原样传播 `CancellationException`，且不回滚服务端已受理的请求。
+依赖：`cn.happyoyster:opensdk:<version>`（Maven Central）**加**阿里云 Maven `https://maven.aliyun.com/repository/public`（ARTC 传递依赖）。SDK 为瘦 AAR，缺少阿里云仓库会导致 `com.aliyun.aio:AliVCSDK_ARTC` 解析失败。环境：minSdk 24、compileSdk 36、JDK 11 字节码、`arm64-v8a` / `armeabi-v7a`。
 
-### iOS
+### iOS（Swift async/await）
+
+入口 `HappyOysterEngine.shared` + 会话句柄 `OysterTravel`，公开接口 `@MainActor`，iOS 15.0+。
 
 ```swift
-OysterStream.register()                        // 出画面的唯一入口，App 启动时一次
+OysterStream.register()                       // 出画面唯一入口，App 启动时调用
 let engine = HappyOysterEngine.shared
 engine.initialize(config: OysterConfig(apiHost: "…", model: "happyoyster-1.0-adventure"))
 engine.updateToken(token)
 let travel = try engine.createTravel(ticket: ticket)   // 尚未建连
-containerView.addSubview(travel.videoView)             // SwiftUI: OysterVideoView(travel:)
-let task = Task { for await e in travel.events { /* statusChanged / error */ } }
+containerView.addSubview(travel.videoView)
+let eventTask = Task { for await e in travel.events { /* statusChanged / error */ } }
 let data = try await travel.start()
 travel.sendCommand(OysterAdventureCommand(translation: .front, interaction: .jump))
-_ = try? await travel.end(); task.cancel()
+_ = try? await travel.end(); eventTask.cancel()
 ```
 
-切换模式只需在空闲时用对应 `model` 再 `initialize()` 一次，无需 `cleanup()`，已注入 token 保留；有进行中体验时该调用被忽略并告警。退出 SDK / 切换网关时调用 `await engine.cleanup()`。
+CocoaPods：`HappyOysterSDK`（Core + World 聚合）、可选 `HappyOysterSDK/UI`、`HappyOysterSDK/StreamAliRTC`，并**必须**自行引入 `AliVCSDK_ARTC`（文档示例锁定 `7.11.0`，SDK 版本示例 `1.0.3`）。缺失 ARTC 时 SDK 静默回落 Loopback：状态能走到 `running` 但**黑屏不报错**。
 
-### Web
+`sendCommand` 为 fire-and-forget，内部按 42 ms（24 FPS）做 latest-wins 节流：单次动作调用一次，移动/视角在按住期间持续调用、松开即停止调用，无需发送 `none` 或 `flushCommands()`。
+
+### Web（TypeScript）
 
 ```typescript
-const engine = new HappyOysterEngine({
-  APIHost: 'open-platform.example.com',
-  model: 'happyoyster-1.0-adventure',
-  logLevel: 'warn',
-})
-engine.updateToken(token)
-const travel = engine.createTravel({ ticket, videoElement, maxExperienceTimeSec: 90 })
-const offStatus = travel.on('statusChanged', s => {/* 驱动 UI */})
-const offError = travel.onError(e => { if (isSdkError(e)) console.error(e.code, e.message) })
-try {
-  await travel.start()
-  // running 后用 travel.can(action) 判断再开放操控 / 文本输入
-} finally { offStatus(); offError(); await travel.end() }
+const engine = new HappyOysterEngine({ APIHost: "…", model: "happyoyster-1.0-adventure", logLevel: "warn" });
+engine.updateToken(token);
+const travel = engine.createTravel({ ticket, videoElement, maxExperienceTimeSec: 90 });
+const offStatus = travel.on("statusChanged", render);
+const offError = travel.onError(handle);
+try { await travel.start(); /* travel.can(action) 门控后 sendCommand / sendInstruct */ }
+finally { offStatus(); offError(); await travel.end(); }
 ```
 
-Web 额外提供 `on('travelInfoReady')`（RTC 播放前即可拿到会话元信息）、`on('firstFrameGenerated')`（首帧占位图）、`getInfo()`、`can(action)`，以及 `ErrorCode` / `isSdkError` 导出。
+同一 `APIHost + model` 复用 Engine，勿在 render/热路径重复 `new`。事件还包括 `travelInfoReady`（早于 RTC 播放拿到元信息）与 `firstFrameGenerated`（首帧占位图）。`getInfo()` 未返回时为 `null`，`can(action)` 用于判断当前是否允许某动作。
 
-### 状态机
+服务端链路：创建世界 `POST /openapi/v1/worlds` → 轮询 `GET /openapi/v1/worlds/build-status` 至 `ready` → 签发 ticket → 申请临时 token → 下发前端。世界未 ready 不要签发凭证。
 
-| 平台 | 状态序列 |
+## 状态与错误
+
+| 平台 | 状态枚举 |
 | --- | --- |
-| Android | `Init → Pending → Running ⇄ Paused → Completed`，失败为 `Failed` |
-| iOS | `idle → prepare → running → pausing → paused`（paused 经重连回 `prepare → running`），终态 `ended` / `failed` |
-| Web | `idle → prepare → running ⇄ paused → idle`（`end()` 后） |
+| Android | `Init / Pending / Running / Paused / Failed / Completed` |
+| iOS | `idle / prepare / running / pausing / paused / ended / failed` |
+| Web | `idle → prepare → running ⇄ paused → idle` |
 
-`pause` 为异步受理，**真正暂停以状态回调 `Paused` 为准**；`resume` 内部含重试退避；`rewind` 仅在 paused 下可用（Android 要求秒数取 4 的整数倍，回溯成功后服务端自动恢复）。
+常见错误码（Android/iOS 为六位，服务端 ticket 错误原样透传）：
 
-> **注意**：三端状态枚举命名不统一（Android `Completed`、iOS `ended`、Web 回到 `idle`），跨端封装状态机时不要直接字符串对齐，应各自映射到宿主统一状态。
+| code | 含义与处理 |
+| --- | --- |
+| `100001` | SDK 未初始化 |
+| `100002` | `model` 空白，初始化同步失败 |
+| `101002` | Bearer token 过期/无效 → 重新获取并 `updateToken` |
+| `103002` | 模式/创建模型不支持该调用（如 ScriptList 下 `sendInstruct`、acting 下 `rewind`） |
+| `103003` | 当前模式不支持该接口（如 adventure 的 pause/resume/rewind） |
+| `103004` | 已有进行中 Travel，拒绝并发 start / 重新 initialize；`raw` 仅含活跃 ticket 脱敏摘要 |
+| `105004` | 实时通道未就绪/发送失败（DataChannel 中断等），**非缺少录音权限的必然结果** |
+| `106003` | 网关 AccessDenied：核对 API Host、model、API Key 的账号/区域/模型授权 |
+| `108001` | Feature Gate 远程关停或版本过低，`raw` 带禁用原因；进行中体验会被主动终止 |
+| `401010` / `401011` | ticket 无效/过期 / 已使用 |
+| `10010001` | Web `ErrorCode.INVALID_ARGUMENT`，入参非法同步抛出 |
 
-## 错误码
-
-| code | 平台 | 含义与处理 |
-| --- | --- | --- |
-| `100001` | Android | SDK 未初始化 |
-| `100002` | Android | `SDKConfig.model` 为空白，同步失败，不创建 runtime、不发网络请求 |
-| `101002` | Android | Bearer Key 过期/无效 → 重新获取并 `updateToken`，不要重换 ticket |
-| `103002` | Android / iOS | 模式不支持该调用（如 acting 回溯、ScriptList 下 `sendInstruct`） |
-| `103003` | iOS | 当前状态不允许该调用（如非 paused 回溯） |
-| `103004` | Android | 已有 Travel 在 starting/active/ending，拒绝并发 start 或重新初始化；`raw` 仅含脱敏 ticket 摘要 |
-| `105004` | Android | 实时通道未就绪 / 发送失败（DataChannel 中断等），**不等于缺少权限** |
-| `106003` | Android | 网关 AccessDenied：核对 API Host、model、API Key 的账号 / 区域 / 模型授权 |
-| `108001` | iOS | Feature Gate 远程关停或版本过低，受控调用被拒、进行中体验被终止，`raw` 含原因 |
-| `401010` / `401011` | 服务端透传 | ticket 无效/过期、ticket 已使用 |
-| `10010001` | Web | `ErrorCode.INVALID_ARGUMENT`：`APIHost` 带协议/路径、`model` 空白、类型非法等同步抛出 |
-
-> **注意**：Android/iOS 使用 6 位 SDK 错误码，Web 使用 8 位（如 `10010001`），两套编码不可互相套用；跨端统一日志时需按平台区分。
+> **注意**：Android/iOS 使用六位错误码（如 `103002`），Web 使用八位（如 `10010001`），跨端复用错误处理逻辑时需分别映射，不要直接比较数值。同样，终态命名 Android 为 `Completed`、iOS 为 `ended`、Web 回到 `idle`。
 
 ## 限制与注意事项
 
-- **单并发**：同一 App / 同一 Engine 同一时刻只允许一个 active Travel（Android 受 alirtc 限制，换 ticket 也无法并发）。开始新体验前先 `end()`。
-- **model 与 world mode 必须匹配**：SDK 不会提前校验，也无法从 ticket 推断模型；不一致会在 `start()` 阶段失败。切换模式需重新初始化（Android 要求 idle；iOS/Web 要求先结束当前体验）。
+- **单并发会话**：同一 App / 同一 Engine 同时只允许一个 active Travel（底层 alirtc 限制，换 ticket 也无法并发）。切换模型或 host 前必须先 `end`；Android 仅 idle 时允许重新 `initialize`，iOS 有进行中体验时 `initialize` 被忽略并告警。
+- **暂停是异步的**：`pauseTravel()` 受理不代表已暂停，须以 `onStatusChanged(Paused)` 为准；paused 下仍可 `sendInstruct`。`resumeTravel()` 内部含 3 次重试退避。
 - **权限差异**：
-  - Android：库自身仅声明 `INTERNET`；`targetSdk ≥ 33` 宿主需声明 `POST_NOTIFICATIONS`；使用 `sendCommand` 时**建议**声明并运行时申请 `RECORD_AUDIO`（上行通过静音音频流承载，不录制真实音频，非硬前置）。
-  - iOS：`Info.plist` **必须**配置 `NSMicrophoneUsageDescription`，否则启动实时采集会崩溃；需独占麦克风时用 `pauseLocalAudioCapture()` / `resumeLocalAudioCapture()`。
-- **地域合规**：若目标用户包含美国用户，必须为这些用户配置美国地区 API Host，配置正确性由开发者负责。
-- **资源收口**：`end()` 幂等，任意退出路径（含异常、页面卸载）都必须收口到它；Web 需同时取消事件订阅，iOS 需取消 `events` 迭代 Task。
-- **Feature Gate**：设置 token 后 SDK 会拉取远程开关，可远程关停或强制升级；Web 在请求失败时 fail-open，不阻塞体验。
-- **不暴露的能力**：World 的创建与管理、底层 RTC 连接细节均由服务端或 SDK 内部处理，客户端无 World 管理接口。
-- **Playground 仅用于体验验证**：国内版 APK 需 Android 8.0+ 真机、手机号验证码登录，创建与体验消耗积分且不支持自行充值，不能作为集成方案参考。
+  - Android：库自身仅声明 `INTERNET`，不含录音/摄像头权限；`targetSdk ≥ 33` 需宿主声明 `POST_NOTIFICATIONS`；使用 `sendCommand` 时**建议**声明并运行时申请 `RECORD_AUDIO`（上行通道走一路静音音频流，不录制真实音频，非硬前置）。
+  - iOS：`Info.plist` **必须**配置 `NSMicrophoneUsageDescription`，否则启动实时采集时崩溃；需独占麦克风时用 `pauseLocalAudioCapture()` / `resumeLocalAudioCapture()`。
+
+> **注意**：Android 文档明确「不向远端发送真实音频、`RECORD_AUDIO` 非硬前置」，而 iOS 文档要求双向音视频通道且缺少麦克风用途描述会崩溃。两端权限策略不可互相套用。
+
+- **画幅方向时机**：acting 需在 start 返回后、把视频视图挂进布局**之前**确定容器方向（SDK 在宿主挂载后才绑定渲染远端流）。
+- **取消语义**：Android 协程取消会取消仍在进行的 HTTP 请求并原样传播 `CancellationException`（不转 `SDKError`），但服务端已受理的请求不会回滚。
+- **收口 end**：`end()` 幂等，任意退出路径（含异常、页面卸载）都必须调用，否则会话资源与 ticket 状态无法释放。
+- **地域合规**：若目标用户包含美国用户，必须在初始化时为这些用户配置美国地区 API Host，配置责任由开发者承担。
+- **Feature Gate**：设置 token 后 SDK 会拉取远程开关；Web 在请求失败时 fail-open 不阻塞体验，被禁用时受控调用返回 `108001`。
+
+> **注意**：Playground 体验指南要求 Android 8.0 及以上真机，而 SDK 集成要求 minSdk 24（Android 7.0）。前者是体验 App 的运行门槛，不是 SDK 的最低支持版本。
 
 ## 来源文档
 
 - [客户端SDK](../../raw/model-api-reference/world-model-api-reference/happyoyster/client-sdk.md) · [官网](https://help.aliyun.com/zh/model-studio/client-sdk)
-- [HappyOyster Android SDK 接入指南](../../raw/_short/happyoyster-android-sdk-integration-guide-0ec60cb58a01b74a.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-android-sdk-integration-guide)
 - [Android SDK](../../raw/model-api-reference/world-model-api-reference/happyoyster/client-sdk/android-sdk.md) · [官网](https://help.aliyun.com/zh/model-studio/android-sdk)
-- [HappyOyster Android SDK API参考](../../raw/_short/happyoyster-android-sdk-api-reference-2e55bd454caa0124.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-android-sdk-api-reference)
+- [HappyOyster Android SDK 接入指南](../../raw/_short/happyoyster-android-sdk-integration-guide-0ec60cb58a01b74a.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-android-sdk-integration-guide)
 - [Happy Oyster Android Playground 体验指南](../../raw/_short/happyoyster-android-playground-guide-9f72e5f97e240161.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-android-playground-guide)
 - [iOS SDK](../../raw/model-api-reference/world-model-api-reference/happyoyster/client-sdk/ios-sdk-2.md) · [官网](https://help.aliyun.com/zh/model-studio/ios-sdk-2)
+- [HappyOyster Android SDK API参考](../../raw/_short/happyoyster-android-sdk-api-reference-2e55bd454caa0124.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-android-sdk-api-reference)
 - [HappyOyster iOS SDK 接入指南](../../raw/_short/happyoyster-ios-sdk-integration-guide-41ea7eabc2facd22.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-ios-sdk-integration-guide)
 - [HappyOyster iOS SDK API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/client-sdk/ios-sdk-2/happyoyster-ios-sdk-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-ios-sdk-api-reference)
 - [Web SDK](../../raw/model-api-reference/world-model-api-reference/happyoyster/client-sdk/web-sdk.md) · [官网](https://help.aliyun.com/zh/model-studio/web-sdk)
-- [HappyOyster Web SDK API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/client-sdk/web-sdk/happyoyster-web-sdk-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-web-sdk-api-reference)
 - [HappyOyster Web SDK 接入指南](../../raw/_short/happyoyster-web-sdk-integration-guide-b01827224f96aa20.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-web-sdk-integration-guide)
+- [HappyOyster Web SDK API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/client-sdk/web-sdk/happyoyster-web-sdk-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/happyoyster-web-sdk-api-reference)
 
 

@@ -1,139 +1,112 @@
 # agent development api aimiaobi 2023 08 01 dir miaoce enterprise voc mining
 
-妙策-企业 VOC 挖掘是百炼 AiMiaoBi（API 版本 `2023-08-01`）下的一组 OpenAPI，用于把企业侧的评论、工单、对话等素材（VOC，Voice of Customer）按自定义标签体系交给大模型做批量打标、总结概括与筛选，并输出统计概览与明细。整体为**异步任务模型**：先校验上传模板 → 提交分析任务拿到 `TaskId` → 轮询任务状态 → 拉取分类/明细或导出 Excel。本文汇总该目录下 6 个接口的参数、调用顺序与开发注意事项。
+妙策-企业 VOC 挖掘是百炼（Model Studio）AiMiaoBi `2023-08-01` 版本 OpenAPI 中的一个接口分组，用于对评论、工单、对话等企业客户之声（VOC）素材做异步的标签挖掘与总结概括。整组接口共 6 个，覆盖「模板校验 → 提交任务 → 轮询状态 → 查询分类/明细 → 导出结果」的完整链路。本文按调用顺序梳理各接口的关键参数、返回结构与已知文档歧义，接口清单见 [妙策-企业VOC挖掘](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaoce-enterprise-vo-a7ab49071e679b62.md)。
 
 ## 接口总览
 
-目录索引见 [妙策-企业VOC挖掘](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaoce-enterprise-vo-a7ab49071e679b62.md)。
-
 | 接口 | 作用 | 关键入参 | 关键出参 |
 | --- | --- | --- | --- |
-| `ValidateUploadTemplate` | 校验 VOC 上传模板 | `TemplateType`、`FileKey` | `TotalCount`、`CommentCount`、`DialogueCount` |
-| `SubmitEnterpriseVocAnalysisTask` | 提交异步分析任务 | `ModelId`、`ContentTags`、素材来源 | `Data.TaskId` |
-| `GetEnterpriseVocAnalysisTask` | 查询任务状态与统计 | `TaskId` | `Status`、`StatisticsOverview`、`Usage` |
+| `ValidateUploadTemplate` | 校验上传模板，预统计数据量 | `TemplateType`、`FileKey` | `TotalCount`、`CommentCount`、`DialogueCount` |
+| `SubmitEnterpriseVocAnalysisTask` | 提交异步分析任务 | `ModelId`、`ContentTags`、`FileKey`/`Contents` | `Data.TaskId` |
+| `GetEnterpriseVocAnalysisTask` | 查询任务状态与统计概览 | `TaskId` | `Status`、`StatisticsOverview`、`Usage` |
 | `GetCategoriesByTaskId` | 获取结果分类树 | `TaskId` | `Category`、`Children`、`Count` |
-| `ListAnalysisTagDetailByTaskId` | 分页获取标签明细 | `TaskId`、分页参数、`Categories` | `Data[]`、`NextToken`、`TotalCount` |
+| `ListAnalysisTagDetailByTaskId` | 分页获取标签明细 | `TaskId`、`Categories`、分页参数 | `Data[]`、`NextToken`、`TotalCount` |
 | `ExportAnalysisTagDetailByTaskId` | 导出明细为 Excel | `TaskId`、`Categories` | `Data`（临时下载 URL） |
 
-所有接口均需 `WorkspaceId`（百炼业务空间 ID），RAM 授权动作形如 `aimiaobi:<接口名>`，资源类型为「全部资源」，不支持资源级授权。可在 OpenAPI Explorer 中直接调试并生成 SDK 示例。
+所有接口均需 `WorkspaceId`（百炼业务空间 ID），且 RAM 授权资源类型均为「全部资源」，不支持资源级授权，Action 形如 `aimiaobi:SubmitEnterpriseVocAnalysisTask`。
 
-## 典型调用流程
+## 支持的模型与任务类型
 
-```text
-ValidateUploadTemplate(FileKey, TemplateType=Content)
-        ↓ 校验通过，确认条数
-SubmitEnterpriseVocAnalysisTask(ModelId, ContentTags, FileKey | Contents)
-        ↓ 返回 TaskId
-GetEnterpriseVocAnalysisTask(TaskId)   # 轮询直到 Status = SUCCESSED / FAILED / CANCELED
-        ↓
-GetCategoriesByTaskId(TaskId)          # 可选：拿到分类用于筛选
-ListAnalysisTagDetailByTaskId(TaskId, Categories, 分页)
-ExportAnalysisTagDetailByTaskId(TaskId, Categories)  # 可选：导出 xlsx
-```
+- **模型**：`SubmitEnterpriseVocAnalysisTask` 的 `ModelId` 为必填，文档示例值为 `qwen-max`。原文未给出可选模型白名单，实际可用模型需以控制台/业务空间开通情况为准。
+- **素材类型 `MaterialType`**：`shortContent`（长短评论或工单）、`dialogue`（对话）。
+- **标签任务类型 `TagTaskType`**：
+  - `singleTagValue`：单标签分类
+  - `multiTagValues`：多标签分类
+  - `summaryAndOverview`：总结概括
+  - `filter`：筛选（仅在提交接口中出现）
+- **调用来源 `TaskType`**：`lightAppSass`（SaaS 页面调用）、`sdkBatchTask`（SDK 批量任务）。`ValidateUploadTemplate` 与 `SubmitEnterpriseVocAnalysisTask` 均支持该字段，建议两处保持一致。
+
+> **注意**：`filter` 只在 [SubmitEnterpriseVocAnalysisTask - 提交企业VOC分析任务](../../raw/_short/api-aimiaobi-2023-08-01-submitenterprisevocanaly-3dc1a2175631556e.md) 的枚举中列出，而 `GetEnterpriseVocAnalysisTask` 与 `ListAnalysisTagDetailByTaskId` 的返回字段说明只列了三种类型。筛选类标签的统计结果单独放在 `FilterDimensionStatistics` 中，解析返回值时不要只按三种类型做穷举判断。
 
 ## 关键参数
 
-### 1. 素材输入（二选一）
+### 标签定义（ContentTags / FilterTags）
 
-`SubmitEnterpriseVocAnalysisTask` 支持两种素材来源，详见 [SubmitEnterpriseVocAnalysisTask - 提交企业VOC分析任务](../../raw/_short/api-aimiaobi-2023-08-01-submitenterprisevocanaly-3dc1a2175631556e.md)：
-
-- **文件方式**：`FileKey`，OSS 路径形式，如 `oss://default/bucket-name/materialDocument/tenant_agent/fileName`；配合 `MaterialType` 声明素材形态：
-  - `shortContent`：长短评论或工单
-  - `dialogue`：对话
-- **直传方式**：`Contents` 数组，每项含 `Text`（待挖掘文本）与 `ExtraInfo`（额外补充信息，会直接拼给大模型）。
-
-正面样本可通过 `PositiveSample`（文本）或 `PositiveSampleFileKey`（xlsx 文件）传入，用于对齐打标口径。
-
-`TaskType` 区分调用来源：`lightAppSass`（SaaS 页调用）、`sdkBatchTask`（SDK 批量任务）。`ApiKey` 为集成接入用的百炼 API Key（`sk-...`）。
-
-### 2. 模型
-
-`ModelId` 必填，文档示例为 `qwen-max`。原始文档未给出该接口的完整可选模型清单，实际可用模型以控制台/业务空间开通情况为准。
-
-### 3. 标签体系（核心）
-
-`ContentTags`（必填，内容标签）与 `FilterTags`（可选，过滤标签）均为对象数组，字段语义一致：
+两者结构基本一致，用于向模型描述「要挖什么」：
 
 | 字段 | 说明 |
 | --- | --- |
-| `TagName` | 标签名称，支持层级写法，如 `一级标签-二级标签` |
-| `TagDefinePrompt` | 标签定义（给模型的解释性 Prompt） |
-| `TagValueDefinePrompt` | 标签值定义：打标任务填**逗号分隔的枚举值**（如 `是,否`）；总结概括任务填总结要求 Prompt |
-| `TagTaskType` / `TagType` | 任务类型枚举，见下 |
+| `TagName` | 标签名称，示例采用 `一级标签-二级标签` 的层级写法 |
+| `TagDefinePrompt` | 标签定义的 Prompt |
+| `TagValueDefinePrompt` | 标签值定义：标签挖掘任务填**逗号分隔的枚举值**（如 `是,否`）；总结概括任务填总结要求 Prompt |
+| `TagTaskType` / `TagType` | 任务类型枚举，见上文 |
 
-任务类型枚举：
+> **注意**：`ContentTags[]` 中字段名为 `TagTaskType`，而 `FilterTags[]` 中同义字段名为 `TagType`。这是接口层面的命名不一致，构造请求体时不能复用同一个序列化模型。
 
-- `singleTagValue`：单标签（单选）
-- `multiTagValues`：多标签（多选）
-- `summaryAndOverview`：总结概括
-- `filter`：筛选
+### 素材输入的两种方式
 
-> **注意**：`ContentTags` 中该字段名为 `TagTaskType`，而 `FilterTags` 中为 `TagType`，取值枚举相同，序列化时不要写混。另外 `filter` 仅出现在提交接口的枚举说明中，[GetEnterpriseVocAnalysisTask - 获取企业VOC挖掘任务结果](../../raw/_short/api-aimiaobi-2023-08-01-getenterprisevocanalysis-007980209765d6cc.md) 与明细接口的返回说明只列了前三种，解析返回值时应对未知枚举做兜底。
+1. **文件方式**：`FileKey`，形如 `oss://default/bucket-name/materialDocument/tenant_agent/fileName`；正面样本用 `PositiveSampleFileKey`（如 `oss://.../xxx.xlsx`）。
+2. **内联方式**：`Contents[]`，每项含 `Text`（待挖掘素材）与 `ExtraInfo`（额外补充信息，直接透传给大模型）。
 
-### 4. 模板校验参数
+正面样本也可用 `PositiveSample` 直接传文本。`FileKey` 与 `Contents` 在文档中均标为非必填，但至少需提供其一，否则任务无输入。
 
-`ValidateUploadTemplate` 的 `TemplateType` 取值：`Content`（内容素材模板）、`PositiveSample`（正面样本模板）；`FileKey` 为待校验文件 key。返回 `TotalCount`（总条数）、`CommentCount`（观点数）、`DialogueCount`（对话数），可用于提交前的数据量预检。
+### 模板校验
 
-> **注意**：该接口文档中 `FileKey` 的示例值被写成了 `Content`，与字段语义不符，应为文件 key/OSS 路径，属文档示例笔误。
+`ValidateUploadTemplate` 的 `TemplateType` 取值：`Content`（内容素材模板）、`PositiveSample`（正面样本模板）；返回 `TotalCount` / `CommentCount` / `DialogueCount` 可用于提交前的数据量预检。详见 [ValidateUploadTemplate - 校验VOC上传模板](../../raw/_short/api-aimiaobi-2023-08-01-validateuploadtemplate-66737360c2dfa698.md)。
 
-### 5. 分页与筛选
-
-`ListAnalysisTagDetailByTaskId` 同时暴露了两套分页参数：`NextToken` + `MaxResults`（游标式）与 `Current` + `Size`（页码式）。返回体给出 `NextToken`、`MaxResults`、`TotalCount`。
-
-> **注意**：两套分页语义未在文档中说明优先级，建议统一使用 `NextToken` + `MaxResults` 游标翻页（返回体已带 `NextToken`），避免混用导致重复或漏读。
-
-`Categories`（string 数组）在 List 与 Export 两个接口中均支持，取值来自 `GetCategoriesByTaskId` 返回的分类名。
-
-## 返回结果结构
+> **注意**：该文档中 `FileKey` 的示例值被写成了 `Content`，与 `TemplateType` 示例重复，属文档笔误；`FileKey` 应填 OSS 文件路径。
 
 ### 任务状态与统计
 
-`GetEnterpriseVocAnalysisTask` 的 `Data` 包含：
+`GetEnterpriseVocAnalysisTask` 返回：
 
-- `Status`：`PENDING`（待执行）、`RUNNING`（执行中）、`SUCCESSED`（成功）、`FAILED`（失败）、`CANCELED`（已取消）；失败时读 `ErrorMessage`。
-- `StatisticsOverview.Count`：总分析条数。
-- `StatisticsOverview.TagDimensionStatistics.TagValueCountStatistic[]`：内容标签维度统计，元素含 `TagName`、`TagTaskType`、`ValueCount`。
-- `StatisticsOverview.FilterDimensionStatistics.TagValueCountStatistic[]`：筛选标签维度统计，结构同上。
+- `Status`：`PENDING` / `RUNNING` / `SUCCESSED` / `FAILED` / `CANCELED`（注意成功态拼写为 `SUCCESSED`，非 `SUCCESS`）。
+- `ErrorMessage`：失败原因。
+- `StatisticsOverview.Count`：总分析条数；`TagDimensionStatistics` 与 `FilterDimensionStatistics` 分别给出内容标签、筛选标签的 `TagName` / `TagTaskType` / `ValueCount`。
 - `Usage.InputTokens` / `Usage.OutputTokens`：token 消耗，可用于成本核算。
 
-注意成功状态拼写为 `SUCCESSED`（非 `SUCCESS`/`SUCCEEDED`），字符串比较时不要写错。
+字段定义见 [GetEnterpriseVocAnalysisTask - 获取企业VOC挖掘任务结果](../../raw/_short/api-aimiaobi-2023-08-01-getenterprisevocanalysis-007980209765d6cc.md)。
 
-### 分类树
+### 明细与分页
 
-`GetCategoriesByTaskId` 返回 `Data[]`，每项含 `Category`（分类名）、`Count`（该分类下 VOC 数量）、`Children[]`（子分类，元素含 `Category`）。文档示例中子分类未返回 `Count`，消费端需容忍缺失。
+`ListAnalysisTagDetailByTaskId` 的每条明细包含 `Id`、`TaskId`、`TagTaskType`、`Content`，以及 `ContentTags[]`（`TagName`、`SummaryOverview`、`Tags[]`）。可用 `Categories`（字符串数组）按分类过滤，分类取值来自 `GetCategoriesByTaskId`。
 
-### 明细
+> **注意**：该接口同时暴露了两套分页参数——游标式 `NextToken` + `MaxResults`，以及页码式 `Current` + `Size`，原文未说明二者优先级与混用行为。建议只选一种（推荐 `NextToken` + `MaxResults`，配合返回的 `NextToken`、`TotalCount` 翻页），并在联调时验证实际生效的分页方式。参见 [ListAnalysisTagDetailByTaskId - 根据任务ID获取标签分析明细列表](../../raw/_short/api-aimiaobi-2023-08-01-listanalysistagdetailbyt-e0dcf88e65760df1.md)。
 
-`ListAnalysisTagDetailByTaskId` 的 `Data[]` 每项：`Id`（long 主键）、`TaskId`、`TagTaskType`、`Content`（原始素材内容）、`ContentTags[]`（`TagName`、`SummaryOverview`、`Tags[]`）。总结概括类结果读 `SummaryOverview`，打标类结果读 `Tags`。
+## 使用方式
 
-### 导出
+典型集成流程：
 
-`ExportAnalysisTagDetailByTaskId` 的 `Data` 是一个 **临时可访问 URL，有效期 1 小时**，指向 xlsx 文件。需在拿到后立即触发下载或转存，不要持久化该链接。参见 [ExportAnalysisTagDetailByTaskId - 导出标签挖掘结果](../../raw/_short/api-aimiaobi-2023-08-01-exportanalysistagdetailb-b8456d8de7d22dff.md)。
+1. 上传素材文件到 OSS，拿到 `FileKey`；调用 `ValidateUploadTemplate`（`TemplateType=Content`）确认模板合法、数据量符合预期。
+2. 调用 `SubmitEnterpriseVocAnalysisTask`，传入 `WorkspaceId`、`ModelId`、`MaterialType`、`ContentTags`（必要时 `FilterTags`、正面样本），保存返回的 `Data.TaskId`。
+3. 轮询 `GetEnterpriseVocAnalysisTask`，直到 `Status` 为 `SUCCESSED`；`FAILED` 时读取 `ErrorMessage`，`CANCELED` 需重新提交。
+4. 用 `GetCategoriesByTaskId` 拉取分类树（`Category` + `Children` + `Count`）构建筛选面板。
+5. 用 `ListAnalysisTagDetailByTaskId` 分页展示明细；需要落盘分析时调用 `ExportAnalysisTagDetailByTaskId` 获取 Excel 下载链接。
 
-### 公共响应字段
+调试与鉴权：
 
-所有接口统一返回 `Code`、`Message`、`HttpStatusCode`、`RequestId`、`Success`（boolean）。业务判定应以 `Success` / `HttpStatusCode` 为准。
+- 所有接口可在 OpenAPI Explorer 中直接运行（`https://api.aliyun.com/api/AiMiaoBi/2023-08-01/<ActionName>`），免去手工签名，并自动生成 SDK 示例代码。
+- RAM 用户/角色需授予对应 `aimiaobi:<ActionName>` 权限；由于资源类型为「全部资源」，策略中 `Resource` 只能写 `*`。
+- `SubmitEnterpriseVocAnalysisTask` 另有可选 `ApiKey`（百炼 API-KEY，形如 `sk-xxx`），用于集成接入场景。
+- 错误码统一查阅错误中心：`https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode`。
 
-> **注意**：全部 6 篇文档的「正常返回示例」中 `Code` 均为 `NoData` 且 `Success: true`，示例值自相矛盾，不要把 `Code == "NoData"` 当作成功或无数据的判据。
+## 限制和注意事项
 
-## 限制与注意事项
-
-- **异步语义**：提交接口只返回 `TaskId`，不返回分析结果；必须轮询 `GetEnterpriseVocAnalysisTask` 直到终态。建议指数退避轮询，避免高频空转。
-- **TaskId 说明存在文档复用错误**：查询类接口（Get/List/Export/GetCategories）中 `TaskId` 标为**必填**，但描述文字沿用了「默认无需填写，系统将自动生成；相同 TaskId 表示同一组对话」——该说明属于任务创建/对话场景，查询时必须传入提交接口返回的 `TaskId`。
-- **返回字段描述复用**：`SubmitEnterpriseVocAnalysisTask` 的 `Data` 描述写作「模板校验结果」，实际内容为 `{ "TaskId": "..." }`，以示例为准。
-- **RAM 访问级别标注**：所有接口的授权表中访问级别一律标为 `get`，包括写入性质的 `SubmitEnterpriseVocAnalysisTask`；配置最小权限策略时按 `aimiaobi:<接口名>` 逐个授权即可，不要依赖访问级别做读写分离。
-- **不支持资源级授权**：资源类型均为「全部资源」，无法按 `WorkspaceId` 或 `TaskId` 做资源级隔离，需在应用层自行做租户/空间校验。
-- **导出链接时效**：1 小时过期，且为明文 HTTP 示例链接，落库或转发前注意脱敏与及时消费。
-- **素材与标签匹配**：`MaterialType` 需与实际素材形态一致（评论/工单用 `shortContent`，对话用 `dialogue`），否则统计中的 `CommentCount` / `DialogueCount` 口径会失真。
-- **错误码**：统一查阅 AiMiaoBi 2023-08-01 的错误中心（`https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode`），各接口文档未单独列举业务错误码。
+- **导出链接有效期 1 小时**：`ExportAnalysisTagDetailByTaskId` 返回的 `Data` 是临时可访问 URL，过期需重新调用导出，不要持久化该链接。
+- **异步语义**：提交接口只返回 `TaskId`，不返回分析结果；必须轮询状态接口，避免提交后立即查明细导致空数据。
+- **`TaskId` 语义冲突**：查询类接口（Get/List/Export/GetCategories）中 `TaskId` 标为必填，但描述沿用了「默认无需填写，系统将自动生成，相同 TaskId 表示同一组对话」的提交侧说明。实际调用时这些接口必须传入 Submit 返回的 `TaskId`。
+- **`Code` 示例值不可作为判断依据**：所有文档的正常返回示例中 `Code` 均为 `NoData`，同时 `Success=true`、`Message=success`。判断成功请以 `Success` / `HttpStatusCode` 为准，不要硬编码 `Code`。
+- **分类 `Count` 层级歧义**：`GetCategoriesByTaskId` 的参数表把 `Count`（该分类下 VOC 数量）列在 `Children` 子对象下，但 JSON 示例中 `Count` 出现在父分类层级。解析时建议对两层都做兼容读取。
+- **返回结构描述笔误**：`SubmitEnterpriseVocAnalysisTask` 的 `Data` 描述写作「模板校验结果」，实际内容为 `{ "TaskId": "..." }`，属文档复制残留。
+- **访问级别标注**：包括提交任务在内的所有接口，授权表中访问级别均标为 `get`，与「写入类操作」的直觉不符；以实际 Action 名称配置策略即可，不要依赖访问级别做权限分级设计。
 
 ## 来源文档
 
 - [妙策-企业VOC挖掘](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaoce-enterprise-vo-a7ab49071e679b62.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-miaoce-enterprise-voc-mining)
 - [ExportAnalysisTagDetailByTaskId - 导出标签挖掘结果](../../raw/_short/api-aimiaobi-2023-08-01-exportanalysistagdetailb-b8456d8de7d22dff.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-exportanalysistagdetailbytaskid)
 - [ValidateUploadTemplate - 校验VOC上传模板](../../raw/_short/api-aimiaobi-2023-08-01-validateuploadtemplate-66737360c2dfa698.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-validateuploadtemplate)
-- [SubmitEnterpriseVocAnalysisTask - 提交企业VOC分析任务](../../raw/_short/api-aimiaobi-2023-08-01-submitenterprisevocanaly-3dc1a2175631556e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitenterprisevocanalysistask)
 - [ListAnalysisTagDetailByTaskId - 根据任务ID获取标签分析明细列表](../../raw/_short/api-aimiaobi-2023-08-01-listanalysistagdetailbyt-e0dcf88e65760df1.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listanalysistagdetailbytaskid)
+- [SubmitEnterpriseVocAnalysisTask - 提交企业VOC分析任务](../../raw/_short/api-aimiaobi-2023-08-01-submitenterprisevocanaly-3dc1a2175631556e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitenterprisevocanalysistask)
 - [GetEnterpriseVocAnalysisTask - 获取企业VOC挖掘任务结果](../../raw/_short/api-aimiaobi-2023-08-01-getenterprisevocanalysis-007980209765d6cc.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getenterprisevocanalysistask)
 - [GetCategoriesByTaskId - 根据任务ID获取分类列表](../../raw/_short/api-aimiaobi-2023-08-01-getcategoriesbytaskid-29e8a5a3ec522b51.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getcategoriesbytaskid)
 
