@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-delete-index
 
 **POST** `/api/v1/indices/rag/index/delete`
 
-永久删除指定的知识库。删除后，该知识库下的所有文档、切片和索引数据将被一并移除，且无法恢复。请在调用前确认操作。
+该知识库下的所有文档、切片和索引数据将被一并移除，且无法恢复。请在调用前确认操作。
 
 > **警告**
 >
@@ -34,9 +34,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-delete-index
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 要删除的知识库 ID，即[创建知识库并导入](rag-api-create-index.md)接口返回的 `data.pipelineId` |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 要删除的知识库 ID，即[创建知识库并导入](rag-api-create-index.md)接口返回的 `data.pipelineId` | `your-kb-id` |
 
 <a id="请求示例"></a>
 

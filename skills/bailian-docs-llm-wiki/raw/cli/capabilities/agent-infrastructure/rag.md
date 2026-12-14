@@ -1113,6 +1113,14 @@ bl knowledge collection get --collection-id conn-xxx --workspace-id ws-xxx
 
 服务（agent）是 `search` / `chat` 的调用入口：先创建服务并绑定知识库，调试通过后发布为正式版本。
 
+<a id="knowledge-service-config"></a>
+
+<a id="agent-配置中的布尔开关"></a>
+
+### Agent 配置中的布尔开关
+
+从 CLI 2.22.0 起，创建或更新服务时，`agent_config` 中的 `enable_anti_leak`、`enable_citation`、`enable_kb_router`、`enable_refusal`、`enable_rich_text` 和 `enable_session_file` 统一使用 JSON 布尔值 `true` 或 `false`（不加引号）。CLI 仍接受配置文件中的旧字符串 `"true"` 和 `"false"`，并在发送请求前转换为布尔值。`service get --output json` 也会将历史配置中这六个字段的字符串值转换为布尔值，不会修改服务端配置。
+
 <a id="bl-knowledge-service-create"></a>
 
 ### bl knowledge service create
@@ -1132,7 +1140,8 @@ bl knowledge service create --name <text> --scene <chat|search> [flags]
 | `--name <text>` | string | 是 | 服务名称（最多 200 个字符，在 Workspace 的同一场景中唯一） |
 | `--scene <scene>` | string | 是 | 服务场景：chat（问答）或 search（检索） |
 | `--description <text>` | string | 否 | 这个服务能回答什么、给谁用 —— 建议填写：agent 靠它判断该调用哪个服务（最多 1000 个字符） |
-| `--index-id <id>` | string | 否 | 绑定该知识库；其他设置使用服务端默认值 |
+| `--index-id <id>` | string | 否 | 绑定该知识库；其他设置使用服务端默认值。与 `--config-file` 互斥 |
+| `--config-file <path>` | string | 否 | 完整 `agent_config` 的 JSON 文件。与 `--index-id` 互斥 |
 | `--workspace-id <id>` | string | 否 | API Endpoint URL 使用的 Workspace ID（也可设置 BAILIAN\_WORKSPACE\_ID） |
 
 **示例**：创建名为 my-qa 的问答服务
@@ -1143,7 +1152,7 @@ bl knowledge service create --name <text> --scene <chat|search> [flags]
 bl knowledge service create --name my-qa --scene chat --description '回答产品常见问题' --workspace-id ws-xxx
 ```
 
--   未显式提供配置时，服务端会应用默认 Agent 设置。
+-   不传 `--config-file` 和 `--index-id` 时，服务端使用默认 Agent 设置。配置文件的根对象就是 `agent_config`，无需再包一层 `agent_config` 键。开关写法见 [Agent 配置中的布尔开关](#knowledge-service-config)。
 -   部署前，可在 search/chat 命令中使用 --agent-version beta 测试草稿（beta）版本。
 -   需要 Workspace 中的知识库创建权限。
 
@@ -1164,7 +1173,7 @@ bl knowledge service list --scene <chat|search> [flags]
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `--scene <scene>` | string | 是 | 服务场景：chat（问答）或 search（检索） |
-| `--status <status>` | string | 否 | 按状态筛选：draft、deployed（包含 edited）或 deleted |
+| `--status <status>` | string | 否 | 按状态筛选：`draft`、`deployed` 或 `edited` |
 | `--name <text>` | string | 否 | 按服务名称模糊筛选 |
 | `--agent-id <id>` | string | 否 | 按 Agent ID 精确筛选 |
 | `--index-id <id>` | string | 否 | 按关联的知识库（Pipeline）ID 精确筛选 |
@@ -1180,7 +1189,8 @@ bl knowledge service list --scene <chat|search> [flags]
 bl knowledge service list --scene chat --workspace-id ws-xxx
 ```
 
--   必须指定场景（chat 或 search）——要查看两类服务，请分别运行一次。
+-   必须指定场景（`chat` 或 `search`）——要查看两类服务，请分别运行一次。
+-   CLI 2.22.0 起不再接受 `--status deleted`。如需迁移用该参数验证删除的脚本，请在原场景和业务空间按 `--agent-id` 精确查询，不加 `--status` 或其他筛选条件。参见 [bl knowledge service delete](#bl-knowledge-service-delete)。
 -   将返回的 agent\_id 用于 search/chat 命令或服务管理命令。
 
 <a id="bl-knowledge-service-get"></a>
@@ -1213,6 +1223,7 @@ bl knowledge service get --agent-id aid-xxx --workspace-id ws-xxx
 
 -   未传入 --agent-version 时，会返回所有版本（beta 草稿和已发布版本号）。
 -   版本值将原样传递；有效版本集合由服务端状态决定。
+-   `--output json` 返回的历史配置中，六个 `enable_*` 字段的旧字符串值会转为布尔值。字段清单见 [Agent 配置中的布尔开关](#knowledge-service-config)。
 
 <a id="bl-knowledge-service-update"></a>
 
@@ -1257,7 +1268,7 @@ bl knowledge service update --agent-id aid-xxx --temperature 0.7 --workspace-id 
 
 -   配置修改只应用于 beta 草稿；已发布版本只接受 --version-desc。
 -   要修改已发布版本的配置，请先更新 beta 草稿（不传 --agent-version，或传 --agent-version beta），然后运行 service deploy 发布新版本。
--   标量配置选项会合并到当前草稿配置（读取-合并-写入）；--config-file 会替换整个配置，且不能与标量配置选项同时使用。
+-   标量配置选项会合并到当前草稿配置；`--config-file` 会替换整个 `agent_config`，且不能与标量配置选项同时使用。上表中的 `--enable-*` 参数接受 `true` 或 `false` 文本，CLI 将其写为 JSON 布尔值。`enable_kb_router` 没有独立命令参数，请通过完整配置文件设置。字段和旧字符串的兼容规则见 [Agent 配置中的布尔开关](#knowledge-service-config)。
 -   更新草稿后，先在 search/chat 命令中使用 --agent-version beta 验证，再部署。
 -   需要 Workspace 中的知识库修改权限。
 
@@ -1346,21 +1357,38 @@ bl knowledge service delete --agent-id <id> [flags]
 | --- | --- | --- | --- |
 | `--agent-id <id>` | string | 是 | 服务（Agent）ID |
 | `--workspace-id <id>` | string | 否 | API Endpoint URL 使用的 Workspace ID（也可设置 BAILIAN\_WORKSPACE\_ID） |
-| `--yes` | switch | 否 | 确认执行此高风险操作 |
+| `--yes` | switch | 实际执行时必填 | 确认删除。使用 `--dry-run` 预览时不需要 |
 
 > **警告**
 >
 > 该操作会删除服务，使其 Agent ID 无法再用于搜索和对话调用，且无法撤销。
 
-**示例**：删除指定的检索/问答服务
+**示例**：预览删除请求。此命令不会删除服务。
 
 <a id="code-block-76"></a>
 
 ```bash
-bl knowledge service delete --agent-id aid-xxx --workspace-id ws-xxx
+bl knowledge service delete --agent-id aid-xxx --workspace-id ws-xxx --dry-run
 ```
 
--   删除无法撤销；该 agent\_id 将不能再用于 search 和 chat 调用。
+核对 Agent ID、业务空间和影响范围后，显式确认删除：
+
+<a id="code-block-77"></a>
+
+```bash
+bl knowledge service delete --agent-id aid-xxx --workspace-id ws-xxx --yes
+```
+
+删除命令成功后，在原场景和业务空间按同一 Agent ID 查询。以下以 `chat` 场景为例：
+
+<a id="code-block-78"></a>
+
+```bash
+bl knowledge service list --scene chat --agent-id aid-xxx --workspace-id ws-xxx --output json
+```
+
+确认查询成功且 `data.rows` 中没有匹配记录；仅查询命令成功不能确认删除。CLI 2.22.0 起不再接受 `--status deleted`。
+
 -   该操作具有幂等性——重复删除已删除的服务不会失败。
 -   需要 Workspace 中的知识库删除权限。
 
@@ -1378,7 +1406,7 @@ bl knowledge service delete --agent-id aid-xxx --workspace-id ws-xxx
 
 **语法**
 
-<a id="code-block-77"></a>
+<a id="code-block-79"></a>
 
 ```bash
 bl embedding create (--text <text> | --image <url-or-path> | --video <url>)... [flags]
@@ -1398,7 +1426,7 @@ bl embedding create (--text <text> | --image <url-or-path> | --video <url>)... [
 
 **示例**：生成文本向量并预览请求
 
-<a id="code-block-78"></a>
+<a id="code-block-80"></a>
 
 ```bash
 bl embedding create --text "城市夜景" --text "繁忙街道" --dimensions 1024 --dry-run --output json
@@ -1406,7 +1434,7 @@ bl embedding create --text "城市夜景" --text "繁忙街道" --dimensions 102
 
 **示例**：生成多模态融合向量并保存结果
 
-<a id="code-block-79"></a>
+<a id="code-block-81"></a>
 
 ```bash
 bl embedding create --text "城市夜景" --image ./city.png --model qwen3-vl-embedding --fuse true --out vectors.json
@@ -1422,7 +1450,7 @@ bl embedding create --text "城市夜景" --image ./city.png --model qwen3-vl-em
 
 **语法**
 
-<a id="code-block-80"></a>
+<a id="code-block-82"></a>
 
 ```bash
 bl rerank (--query <text> | --query-image <url-or-path>) (--document <text>... | --documents-file <path>) [flags]
@@ -1444,7 +1472,7 @@ bl rerank (--query <text> | --query-image <url-or-path>) (--document <text>... |
 
 **示例**：对候选文档做文本重排序
 
-<a id="code-block-81"></a>
+<a id="code-block-83"></a>
 
 ```bash
 bl rerank --query "城市夜景" --document "白天的田野" --document "霓虹街道与夜空" --top-n 1 --return-documents true --dry-run --output json
@@ -1452,7 +1480,7 @@ bl rerank --query "城市夜景" --document "白天的田野" --document "霓虹
 
 **示例**：从文件读取候选文档做多模态重排序
 
-<a id="code-block-82"></a>
+<a id="code-block-84"></a>
 
 ```bash
 bl rerank --model qwen3-vl-rerank --query "城市夜景" --documents-file candidates.json --output json

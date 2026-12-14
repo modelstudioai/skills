@@ -31,7 +31,7 @@ MultiModalDialog SDK是阿里云千问团队提供的支持音视频端到端多
 
 > **警告**
 >
-> 移动端集成请勿在客户端代码中硬编码或存储永久 API Key。建议将永久 API Key 保存在应用服务端，由服务端[生成临时 API Key](../model-api-reference/more-about-models/generate-temporary-api-key.md)并下发给客户端，降低密钥泄漏风险。
+> 移动端集成请勿在客户端代码中硬编码或存储永久 API Key。优先使用[服务端代理接入](multimodal-sdk-server-proxy-7ad09992ba103abf.md)，由自建服务端代理转发请求，真实 API Key 全程不出服务器；不便自建代理时，可将永久 API Key 保存在应用服务端，由服务端[生成临时 API Key](../model-api-reference/more-about-models/generate-temporary-api-key.md)并下发给客户端，降低密钥泄漏风险。
 
 <table><tbody><tr><td><p>Package</p></td><td><p>Version</p></td></tr><tr><td><p><a href="https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/files/6a4b3c2d1e0f97d6.zip">bailian-multimodal-android-sdk-1.0.6.10.zip</a></p></td><td><p>1.0.6.10</p></td></tr><tr><td colspan="2"><p>更新时间：2026-12-09</p></td></tr></tbody></table>
 

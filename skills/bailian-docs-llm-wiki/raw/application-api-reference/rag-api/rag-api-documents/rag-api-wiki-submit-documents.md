@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-submit-document
 
 **POST** `/api/v1/indices/wiki/documents/submit`
 
-对知识库内指定的文档提交 Wiki 生成，返回本次提交的条数统计。整库提交一轮生成用[按文档状态提交 Wiki 生成](rag-api-wiki-submit.md)。
+整库提交一轮生成用[按文档状态提交 Wiki 生成](rag-api-wiki-submit.md)。
 
 判据不符的文档只计入 `skipped`，不会让整个请求失败。`success` 只表示提交请求被受理，逐篇结果看 `submitted`、`skipped` 与 `failed`；整批文档都提交失败时请求本身仍返回成功。逐篇失败原因用[查询文档列表](rag-api-list-documents.md)或[查询文件详情列表](rag-api-list-file-details.md)返回的 `wiki_error_message` 查看。
 
@@ -32,10 +32,10 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-submit-document
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。Wiki 需已开启：可在创建知识库时开启，存量知识库可通过[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)开启。 |
-| `doc_ids` | 是 | array<string> | 要提交生成的文档 ID 列表，取自[查询文档列表](rag-api-list-documents.md)。不能为空数组。重复 ID 按出现次数计入 `requested`，同一篇文档只生成一次。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
+| `doc_ids` | 是 | array<string> | 要提交生成的文档 ID 列表，取自[查询文档列表](rag-api-list-documents.md)。不能为空数组。重复 ID 按出现次数计入 `requested`，同一篇文档只生成一次。 | `["file_abc_123","file_def_456","file_ghi_789"]` |
 
 <a id="请求示例"></a>
 
@@ -121,7 +121,16 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/documents/submit" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 本次提交的条数统计，不返回逐篇结果。 子字段 `requested`（integer，本次请求的文档条数，等于 `submitted`、`skipped` 与 `failed` 之和）、`submitted`（integer，已提交生成的文档条数。生成异步进行，进展用[查询 Wiki 生成进度](../rag-api-wiki-generation/rag-api-wiki-progress.md)查看）、`skipped`（integer，未提交的文档条数。导入未完成、已生成成功、正在生成或取消中、以及在本知识库下查不到的文档都计入这一档，不报错）、`failed`（integer，提交失败的文档条数。这些文档已置为生成失败，可再次提交重投。逐篇失败原因用[查询文档列表](rag-api-list-documents.md)或[查询文件详情列表](rag-api-list-file-details.md)返回的 `wiki_error_message` 查看） |
+| `data` | object | 本次提交的条数统计，不返回逐篇结果。 子字段见下表。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `requested` | integer | 本次请求的文档条数，等于 `submitted`、`skipped` 与 `failed` 之和 |
+| `submitted` | integer | 已提交生成的文档条数。生成异步进行，进展用[查询 Wiki 生成进度](../rag-api-wiki-generation/rag-api-wiki-progress.md)查看 |
+| `skipped` | integer | 未提交的文档条数。导入未完成、已生成成功、正在生成或取消中、以及在本知识库下查不到的文档都计入这一档，不报错 |
+| `failed` | integer | 提交失败的文档条数。这些文档已置为生成失败，可再次提交重投。逐篇失败原因用[查询文档列表](rag-api-list-documents.md)或[查询文件详情列表](rag-api-list-file-details.md)返回的 `wiki_error_message` 查看 |
 
 <a id="错误码"></a>
 

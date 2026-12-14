@@ -167,6 +167,8 @@ npx skills@1.5.18 add modelstudioai/cli --skill '*' -g
     
     回调地址为 `http://127.0.0.1:12345/oauth/callback`，不监听本地端口，浏览器提示连接失败属正常；SSH 使用 `ssh -t user@host 'bl auth login --oauth --no-browser'`，Docker 使用 `docker exec -it`。这是交互式人工授权，不是设备码登录或无人值守的 CI 鉴权；终端无法隐藏回显时，回调 URL 可能显示在终端。
     
+    自 CLI 2.22.0 起，在类 Unix 系统上，可在隐藏输入的回调 URL 提示处按 `Ctrl+Z` 取消本次登录并恢复终端。
+    
 4.  4
     
     <a id="oauth-reuse-and-revoke"></a>

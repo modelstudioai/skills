@@ -32,12 +32,12 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-delete-page
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。Wiki 需已开启：可在创建知识库时开启，存量知识库可通过[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)开启。 |
-| `wiki_page_id` | 是 | string | 要删除的页面 ID，取自[查询页面列表](rag-api-wiki-list-pages.md)或[查询页面详情](rag-api-wiki-get-page.md)。与 `slug` 必须对应同一页面，不匹配时返回 `Index.WikiPageVersionConflict`。 |
-| `slug` | 是 | string | 页面路径标识，与 `wiki_page_id` 一起定位页面，两者必须对应同一页面。最长 255 字节（UTF-8）。 |
-| `version` | 是 | integer | 删除前从[查询页面详情](rag-api-wiki-get-page.md)读到的当前版本号，用于并发校验。与页面实际版本不一致时拒绝本次删除。 最小值 1。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
+| `wiki_page_id` | 是 | string | 要删除的页面 ID，取自[查询页面列表](rag-api-wiki-list-pages.md)或[查询页面详情](rag-api-wiki-get-page.md)。<br>与 `slug` 必须对应同一页面，不匹配时返回 `Index.WikiPageVersionConflict`。 | `bdc0a783-68e6-4de5-ab82-65e5c46a6706` |
+| `slug` | 是 | string | 页面路径标识，与 `wiki_page_id` 一起定位页面，两者必须对应同一页面。最长 255 字节（UTF-8）。 | `concept/rag` |
+| `version` | 是 | integer | 删除前从[查询页面详情](rag-api-wiki-get-page.md)读到的当前版本号，用于并发校验。与页面实际版本不一致时拒绝本次删除。最小值 1。 | `2` |
 
 <a id="请求示例"></a>
 

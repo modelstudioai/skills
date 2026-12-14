@@ -22,8 +22,6 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-get-connector
 
 **POST** `/api/v1/connector/dash/getConnector`
 
-查询指定数据集的详细信息。可通过数据集 ID 或名称查询，至少传入其中一个参数。
-
 > **说明**
 >
 > `connectorId` 和 `connectorName` 至少需要传入一个。两者都传入时，以 `connectorId` 为准。
@@ -34,10 +32,10 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-get-connector
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `connectorId` | 否 | string | 数据集 ID，与 connectorName 至少传入一个。 |
-| `connectorName` | 否 | string | 数据集名称，与 connectorId 至少传入一个，最长 20 个字符。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `connectorId` | 否 | string | 数据集 ID，与 connectorName 至少传入一个。 | `conn_abc123` |
+| `connectorName` | 否 | string | 数据集名称，与 connectorId 至少传入一个，最长 20 个字符。 | — |
 
 <a id="请求示例"></a>
 
@@ -99,8 +97,21 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/getConnector" \
 | `code` | string | 响应码，成功时为 `Success`。 |
 | `message` | string | 错误或提示信息，成功时为空字符串。 |
 | `requestId` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `data` | object | 数据集详情。子字段 `connectorId`（string，数据集 ID）、`connectorType`（string，数据集类型，当前仅支持 FILE）、`connectorName`（string，数据集名称）、`description`（string，数据集描述）、`connectorSubType`（string，数据集子类型，如 `UNSTRUCTURED`）、`gmtCreate`（string，创建时间，格式 `YYYY-MM-DD HH:mm:ss`）、`gmtModified`（string，最后修改时间，格式 `YYYY-MM-DD HH:mm:ss`）、`aclEnabled`（boolean，文件数据集当前的 ACL 开关。`true` 表示已开启，`false` 表示已关闭）。 |
+| `data` | object | 数据集详情。 子字段见下表。 |
 | `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `connectorId` | string | 数据集 ID |
+| `connectorType` | string | 数据集类型，当前仅支持 FILE |
+| `connectorName` | string | 数据集名称 |
+| `description` | string | 数据集描述 |
+| `connectorSubType` | string | 数据集子类型，如 `UNSTRUCTURED` |
+| `gmtCreate` | string | 创建时间，格式 `YYYY-MM-DD HH:mm:ss` |
+| `gmtModified` | string | 最后修改时间，格式 `YYYY-MM-DD HH:mm:ss` |
+| `aclEnabled` | boolean | 文件数据集当前的 ACL 开关。`true` 表示已开启，`false` 表示已关闭 |
 
 <a id="错误码"></a>
 

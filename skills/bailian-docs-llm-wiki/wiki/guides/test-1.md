@@ -1,166 +1,64 @@
 # test 1
 
-本页面汇总阿里云百炼平台「模型计费」相关的规则与参数，覆盖模型调用、新人免费额度、训练与部署、吞吐预留、节省计划以及账单与预算管控。内容面向开发者，用于在接入 API 前估算成本、选择合适的付费形态，并在生产环境中控制费用风险。计费入口与子文档索引见 [模型计费](../../raw/model-user-guide/test-1.md)。
+阿里云百炼平台提供灵活的计费体系，涵盖新人免费额度、按量付费、模型训练与部署、吞吐预留及节省计划等多种模式。开发者可通过控制台查询账单明细、设置预算预警，并依据业务场景选择最优的成本优化方案。本文汇总了核心计费规则、关键参数及使用注意事项，帮助开发者高效管理模型调用成本。
 
-## 计费体系总览
+## 支持的模型与功能
 
-| 计费对象 | 计费方式 | 关键单位 | 参考文档 |
-| --- | --- | --- | --- |
-| 模型调用（实时/Batch） | 按量后付费（默认） | 每百万 Token | [模型调用价格](../../raw/model-user-guide/test-1/model-pricing.md) |
-| 新人免费额度 | 自动发放、抵扣实时推理 | Token 总量 | [新人免费额度](../../raw/model-user-guide/test-1/new-free-quota.md) |
-| 模型训练 | 按训练 Token | 每千 Token | [模型训练与部署计费](../../raw/model-user-guide/test-1/model-training-and-deployment-billing.md) |
-| 吞吐预留（PTU） | 预付费（天/8h）、后付费（小时） | kTPM | [吞吐预留计费](../../raw/model-user-guide/test-1/tpm-reservation-billing.md) |
-| 折扣方案 | 承诺月消费 / 一次性资源包 | 元、Token | [节省计划与资源包](../../raw/model-user-guide/test-1/savings-plan-and-resource-package.md) |
-| 费用管控 | 预算 + 告警 + 达量即停 | 元/自然月 | [预算管理](../../raw/model-user-guide/test-1/budget-management.md) |
+百炼平台的计费覆盖全链路 AI 能力，主要包括：
+*   **模型推理**：支持文本生成（如 Qwen-Max/Plus/Flash）、图像生成（万相系列）、视频生成、语音合成与识别等模型的实时调用及 Batch 批量调用 [模型计费](../../raw/model-user-guide/test-1.md)。
+*   **模型训练与调优**：支持对千问、万相等基础模型进行微调，费用按训练 Token 总量计算 [模型训练与部署计费](../../raw/model-user-guide/test-1/model-training-and-deployment-billing.md)。
+*   **模型部署**：支持将调优后的模型或基础模型部署为专属服务，计费方式包括按 Token 调用、按算力单元或预置吞吐单元 [模型训练与部署计费](../../raw/model-user-guide/test-1/model-training-and-deployment-billing.md)。
+*   **吞吐预留 (TPM)**：提供标准模式和高速模式的专属推理容量预留，适合高并发稳定负载场景 [吞吐预留计费](../../raw/model-user-guide/test-1/tpm-reservation-billing.md)。
 
-## 模型调用计费
+## 关键计费参数与规则
 
-### 关键规则
+### 1. 新人免费额度
+*   **适用范围**：仅华北2（北京）地域的模型享有免费额度，且仅抵扣**实时推理**费用。Batch 调用、模型调优、模型部署及自定义模型不支持使用免费额度 [新人免费额度](../../raw/model-user-guide/test-1/new-free-quota.md)。
+*   **有效期**：自开通百炼、模型发布或申请通过之日起 90 天（以较晚者为准）。过期后剩余部分自动作废，不支持补发或延期 [新人免费额度](../../raw/model-user-guide/test-1/new-free-quota.md)。
+*   **独立性**：不同模型（含同一模型的不同快照版本）的免费额度相互独立，不互通、不共享。主账号与 RAM 子账号共享额度 [新人免费额度](../../raw/model-user-guide/test-1/new-free-quota.md)。
 
-- **按输入/输出 Token 分别计价**，思考模式的输出单价包含「思维链 + 回答」。
-- **阶梯计费**：单价由**单次请求的输入 Token 总量**决定，落入哪一档，则该请求的**全部 Token**按该档单价结算。K = 1,000，M = 1,000,000（如 128K = 128,000）。
-- **Batch 调用**：支持的模型输入、输出单价均按实时推理的 **50%** 计费。
-- **上下文缓存**：仅输入 Token 享折扣。显式缓存创建按标准输入单价 **125%**、命中按 **10%** 计费；价格表中的输入单价**不含**缓存单价。
-- Batch 折扣与上下文缓存折扣**不能同时生效**。
-- 价格表为**原价**，活动折扣以控制台与账单为准。
+### 2. 模型调用价格
+*   **阶梯计费**：部分模型实行阶梯计费，单价取决于单次请求的输入 Token 总量。例如，若输入 Token 落在第二区间，该请求所有 Token 均按第二档单价结算 [模型调用价格](../../raw/model-user-guide/test-1/model-pricing.md)。
+*   **上下文缓存**：支持显式/隐式缓存的模型，缓存命中的输入 Token 及创建显式缓存的 Token 采用不同单价（通常低于标准输入单价），具体折扣需参考各模型详情页 [模型调用价格](../../raw/model-user-guide/test-1/model-pricing.md)。
+*   **Batch 调用**：支持 Batch 接口的模型，其输入和输出 Token 单价通常为实时推理价格的 50% [模型调用价格](../../raw/model-user-guide/test-1/model-pricing.md)。
 
-### 价格示例（华北2·北京，每百万 Token）
+### 3. 吞吐预留 (TPM)
+*   **单位定义**：1 kTPM = 1,000 Tokens/分钟。输入与输出容量分别购买和计费 [吞吐预留计费](../../raw/model-user-guide/test-1/tpm-reservation-billing.md)。
+*   **计费公式**：`预留费用 = 购买时长 × (输入单价 × 输入 kTPM + 输出单价 × 输出 kTPM)`。生效即计费，不因实际用量减免 [吞吐预留计费](../../raw/model-user-guide/test-1/tpm-reservation-billing.md)。
+*   **容量换算**：长输入和缓存命中部分会按特定系数折算扣减购买的 kTPM 额度，不同模型的折算系数不同 [吞吐预留计费](../../raw/model-user-guide/test-1/tpm-reservation-billing.md)。
 
-| Model ID | 模式 | 输入 Token 区间 | 输入 | 输出 |
-| --- | --- | --- | --- | --- |
-| qwen4-max | 思考/非思考 | 0 < Token ≤ 1M | 10 元 | 30 元 |
-| qwen3.8-max | 思考/非思考 | 0 < Token ≤ 1M | 12 元 | 36 元 |
-| qwen3.7-max | 思考/非思考 | 0 < Token ≤ 1M | 12 元 | 36 元 |
-| qwen-max | 仅非思考 | 无阶梯 | 2.4 元 | 9.6 元 |
+### 4. 节省计划与资源包
+*   **AI 通用型节省计划**：承诺每月消费金额换取阶梯折扣，最高可享 5.3 折。可抵扣绝大部分阿里直供模型的调用费用，但不抵扣模型调优、部署及联网搜索插件费用 [节省计划与资源包](../../raw/model-user-guide/test-1/savings-plan-and-resource-package.md)。
+*   **抵扣逻辑**：节省计划额度按月分配，当月未用完部分自动清零，不可累积至下月 [节省计划与资源包](../../raw/model-user-guide/test-1/savings-plan-and-resource-package.md)。
 
-同一模型在不同地域、不同**服务部署范围**（全球 / 美国 / 国际 / 本地）下单价不同，例如 qwen3.8-max 在新加坡「国际」范围为 14.988 / 44.965 元。选型时需同时确认地域与部署范围。
+## 使用方式与管理
 
-> **注意**：[模型调用价格](../../raw/model-user-guide/test-1/model-pricing.md) 中 `qwen3.7-max-2026-05-20` 的计费区间标为 `0<Token≤1M`，而 [吞吐预留计费](../../raw/model-user-guide/test-1/tpm-reservation-billing.md) 的容量换算表将其「最长输入 Token」标为 256K。两处口径不一致，长上下文场景请以控制台模型详情与实际调用返回为准。
+### 查看与监控
+*   **免费额度**：可在控制台“免费额度”页面、“模型广场”或“模型用量”页面查看剩余额度及到期时间。数据更新存在分钟级延迟 [新人免费额度](../../raw/model-user-guide/test-1/new-free-quota.md)。
+*   **账单查询**：大模型推理通常 2-10 分钟出账，批量推理和训练按小时出账。可通过“费用成本”页面查看总览，或在“账单明细”中按 API Key、模型、推理类型筛选 [账单查询与成本管理](../../raw/model-user-guide/test-1/bill-query-and-cost-management.md)。
+*   **预算管理**：支持按账号、业务空间或 API Key 设置月度预算上限及告警阈值。开启“达到预算后立即停止”后，超额调用将返回 HTTP 429 错误 [预算管理](../../raw/model-user-guide/test-1/budget-management.md)。
 
-## 新人免费额度
+### 成本控制策略
+*   **避免意外扣费**：建议开启“免费额度用完即停”功能，额度耗尽时服务自动停止并返回 403 错误 [新人免费额度](../../raw/model-user-guide/test-1/new-free-quota.md)。
+*   **停止计费**：不再使用时，需删除 API Key 以防止代码继续调用；对于预付费的吞吐预留实例，需在退订管理页面手动退订 [账单查询与成本管理](../../raw/model-user-guide/test-1/bill-query-and-cost-management.md)。
 
-- 仅**华北2（北京）**地域模型享有；需完成实名认证，首次开通后自动发放（通常 2 小时内生效）。
-- 有效期 **90 天**，自开通百炼 / 模型发布 / 申请通过之日起（以较晚者为准），到期作废，不补发、不延期、不重置。
-- 额度为**输入 + 输出共用**的 Token 总量，通常每模型 100 万 Token；主账号与 RAM 子账号**共享**同一额度。
-- 不同模型、以及同一模型的不同快照版本（`qwen-max` 与 `qwen-max-2026-05-17`）额度**相互独立**，不会自动切换，需手动改 `model` 参数。
-- **不可抵扣**：Batch 调用、模型调优、模型部署、自定义模型、PAI-DSW、OSS 存储与请求费用。
-- 查看路径：控制台「免费额度」页 / 模型广场详情页 / 模型用量页（分钟级更新，需手动刷新）。
+## 限制和注意事项
 
-### 免费额度用完即停
-
-默认关闭。开启后额度耗尽时返回 **HTTP 403**，错误码 `AllocationQuota.FreeTierOnly`，不再扣费。支持单模型开启与批量开启（含「一键开启所有模型」）。
-
-> **注意**：开关变更存在生效延迟（关闭后约需半小时才恢复按量付费调用），延迟期间的调用仍会计费；额度已耗尽或过期的模型**无法再开启**该功能，此时只能删除 API Key 或改用其他方案止损。**生产环境不建议开启**，以免额度耗尽导致服务不可用。
-
-> **注意**：[新人免费额度](../../raw/model-user-guide/test-1/new-free-quota.md) 的示例仍以「qwen-max 总免费额度 100 万 Token」说明共享规则，但同文的「已下架免费额度」列表已包含 `qwen-max`、`qwen3.7-max`、`qwen3.8-max-0902` 等，价格表中这些模型的免费额度也标为「无」。该示例仅为规则演示，实际额度以控制台展示为准；下架后老用户已发放额度可用至到期或耗尽。
-
-## 模型训练与部署计费
-
-训练完成后的新模型**必须先部署**才能评测和调用，训练与部署分别计费。
-
-**文本生成模型**（最小计费单位 1 token）：
-
-```
-训练费用 = (训练数据 Token 总数 + 混合训练数据 Token 总数) × 循环次数 × 训练单价
-```
-
-可在模型调优控制台底部查看预估费用，并点击「计费详情」核对 Token 总数、循环次数与单价。示例单价（北京）：`qwen3-8b` ¥0.006/千 Token、`qwen3-32b` ¥0.04/千 Token、`qwen3.8-27b` ¥0.05/千 Token。
-
-**图像生成（万相）**：`训练 Token 总量 ≈ max_steps × L_step`，`L_step ≈ L_max`，由 `generation_type` 与 `max_token_length` 查表决定（t2i/1k = 12,800；t2i/2k = 23,220；i2i/1k = 23,220；i2i/2k = 32,000）。`wan2.7-image-pro` / `wan2.7-image` 均为 0.08 元/千 Token，仅支持北京地域。
-
-**图像生成（千问）**：
-
-```
-训练 Token 总量 = n_epochs × N × (max_pixels / 1024) × GPU系数
-```
-
-`max_pixels` 取 `1k`(1024×1024) 或 `2k`(2048×2048)，压缩率固定 1024；`qwen-image-2.x` 系列 0.02 元/千 Token。`batch_size` **不参与计费**。
-
-> **注意**：GPU 系数随调度动态调整，文档示例取 8 仅用于演示。实际消耗以「查询微调任务状态」接口返回的 `usage` 字段为准，费用以账单为准。
-
-## 吞吐预留（PTU）
-
-购买专属推理容量，**预留容量内调用不额外收费**，超出部分按溢出策略处理。创建后生成专属模型 code，需替换 API 的 `model` 参数；一个 code 下可包含基础容量与叠加容量包。
-
-关键参数：
-
-- `1 kTPM = 1,000 Tokens/分钟`；输入起步 **200 kTPM**（步长 10），输出起步 **20 kTPM**（步长 1）。
-- 模式：**标准模式**（与标准 API 同 TPS）、**高速模式**（TPS 提升 1.5~2 倍）。
-- 付费形态：按天预付费（两种模式）、按 8 小时时段预付费（仅标准模式部分模型，当日 22:00–次日 00:00 下单）、按小时后付费（仅高速模式，分钟精度）。
-- 购买时长：1~30、60、90、120、365 天，**按自然日计费**（购买当日即算首个自然日，不足 24 小时也按 1 天）。
-- **创建成功即计费**，与是否调用无关，不因实际用量减免。
-- 到期自动续费默认开启（到期前 1 天 8:20–20:00 扣款，最多 4 次），可关闭。
-
-```
-按天：费用 = 天数 × (输入单价 × 输入kTPM + 输出单价 × 输出kTPM)
-按8h：费用 = 输入单价 × 输入kTPM + 输出单价 × 输出kTPM   # 单价已含时段折算
-后付费：费用 = (使用分钟 ÷ 60) × (后付费输入单价 × 输入kTPM + 后付费输出单价 × 输出kTPM)
-```
-
-**容量换算**：长输入按阶梯系数折算、缓存命中部分乘以缓存折算系数后扣减额度；缓存命中率**只影响输入 kTPM**。例如 `qwen3.7-flash-2026-07-15` 阶梯为 (0,32K] 1x、(32K,256K] 3x、(256K,1M] 6x，缓存系数 0.2；50K 输入无缓存消耗 86 kTPM，前 30K 命中缓存则消耗 62 kTPM。
-
-> **注意**：吞吐预留的「缓存折算系数」按模型取值 0.02~1（如 `qwen3.6-flash-2026-04-16` 为 1，即无收益），与按量计费文档中「命中按标准输入 10%」的通用描述不是同一套口径，估算容量时须查 [吞吐预留计费](../../raw/model-user-guide/test-1/tpm-reservation-billing.md) 的模型参数表。
-
-## 节省计划与资源包
-
-| 维度 | AI 通用型节省计划 | 资源包 | Token Plan |
-| --- | --- | --- | --- |
-| 计费模式 | 承诺月消费换阶梯折扣 | 一次性购买固定 Token 量 | 一次性购买 credits |
-| 模型覆盖 | 阿里直供绝大部分模型 | 单个特定模型 | 部分模型 |
-| 接入方式 | 百炼通用 API Key + Base URL，自动抵扣 | 同左 | 专属套餐 API Key + Base URL |
-
-- 承诺金额 1,000 元起、以 10 元为单位调整；周期 3/6/12/24 个月；全预付折扣最大，零预付需联系商务开通。A 类（千问、向量、排序、原生工具调用等）与 B 类（图像、语音、视频）折扣不同，最高 5.3 折；**C 类**（DeepSeek、Kimi、GLM、MiniMax 等）可抵扣但**无折扣，1:1 消耗**，且仅阿里直供版本支持。
-- **可抵扣**：模型调用输入/输出、原生工具调用、上下文缓存、批量推理；抵扣与地域无关。
-- **不可抵扣**：模型调优与部署、联网搜索插件、MCP 广场、通义深度搜索、知识库规格费用（运行时长）。知识库中的 Embedding/Rerank 调用属 A 类，可抵扣。
-- 额度按**动态月**分配（自生效日起每满一月），当期未用完自动清零，不累积；仅抵扣生效后产生的费用。
-
-> **注意**：抵扣以**实际出账时间**而非任务提交时间判定，出账通常延迟 2~10 分钟。提交时显示仍有额度、出账时计划已过期或耗尽，仍会产生按量费用。
-
-## 账单查询与成本分摊
-
-- 出账时效：大模型推理**分钟级**（约 2~10 分钟）；批量推理、模型训练、知识库**小时级**。出账 ≠ 扣款，按量付费为「预占 + 月结」。
-- 控制台「费用成本」支持按分钟/小时/天/月查询（分别最多 1 天 / 7 天 / 31 天 / 12 个月），可按模型、API Key、业务空间、地域等分组；API Key 仅展示 ID。
-- 推理账单的**实例 ID（出账粒度）**以 `;` 分隔：`ApiKeyID;业务空间ID;模型名称;输入/输出类型;调用渠道;免费额度用完即停标识`。首段为空表示控制台等托管调用；渠道取值如 `bmp`、`batch`、`responses`、`app`、`RAG`、`managed agent`；末段 `0/1` 为用完即停标识。末尾空字段可能被省略，实际段数可能少于 6。
-- **训练/调优账单**格式不同，以 `!` 分隔：`业务空间ID!地域!训练任务标识`，商品名称为「百炼大模型训练」。
-- 分账：给**业务空间**绑定标签 → 在费用标签中启用 → **T+1** 生效，通过账单「实例标签」列验证。
-- 欠费按**商品 Code 隔离**：某商品欠费仅停该商品服务，其他商品仍可用并继续计费；Coding Plan / Token Plan 额度独立于账户余额，欠费期间可用但会导致续费失败。
-
-详见 [账单查询与成本管理](../../raw/model-user-guide/test-1/bill-query-and-cost-management.md)。
-
-> **注意**：控制台费用成本与账单明细**仅支持查询 2026 年 4 月 1 日及之后**的数据，更早数据需在阿里云费用与成本中逐月导出 CSV 后手动汇总（账单详情不支持跨月汇总）。
-
-> **注意**：生图、生视频等**异步任务**在欠费期间仍可能继续执行并正常计费，充值补缴后可能因延迟结算再次欠费。批量提交异步任务前应预留充足余额。
-
-## 预算管理与费用控制
-
-在控制台「费用用量 > 预算管理」中，可按**账号 / 业务空间 / API Key** 三个粒度独立设置月度预算与告警。
-
-- **统计范围**：仅阿里直供模型的 API 按量付费费用，按**实付金额**累计；三方直供模型、训练、PTU、DTU 及节省计划/优惠券抵扣部分**不计入**。周期为自然月。
-- **告警**：可设阈值百分比（如 80%）与 100% 用尽通知；单 UID 每天上限为站内信 5、邮件 5、短信 10、Webhook 10 条，共用上限。设置阈值时当月已超过该比例的，当月不再补发。
-- **达预算即停**：开启后达额度即限制该维度按量调用，返回 **429**，需提高额度或关闭开关才能恢复。
-
-停止计费的方式：停止 API 调用并删除 API Key（推理）；等待训练任务结束（训练）；下线/删除部署（部署）；预付费按天的预置吞吐还需在「退订管理」退订，**已使用部分按 1.2 倍系数结算**后退回剩余金额。
-
-> **注意**：「达到预算后立即停止」存在多项限制——三方直供模型费用不计入预算但**会被一并限制**；**PTU 溢出部分**与应用产生的调用**不支持自动停止**；停机存在延迟，延迟期间费用照收；停机后即使发放免费额度也**不会自动恢复**。**生产环境不建议开启**，建议改用告警阈值 + 人工介入。
-
-## 开发者检查清单
-
-1. 确认地域与服务部署范围，再核对单价与免费额度（免费额度仅北京）。
-2. 长上下文请求先估算阶梯档位，避免整请求跳档导致成本翻倍。
-3. 离线任务优先用 Batch（半价），但注意与缓存折扣互斥、且不可用免费额度抵扣。
-4. 微调任务用 `usage` 字段核对实际 Token，不要依赖预估表。
-5. 稳定用量买节省计划，突发/时段性负载评估 PTU；两者与预算管理的统计口径不同。
-6. 生产环境用**告警**而非「用完即停 / 达预算即停」，并预留出账延迟带来的费用缓冲。
+> **注意**：
+> *   **地域限制**：新人免费额度仅限华北2（北京）地域，其他地域无免费额度 [新人免费额度](../../raw/model-user-guide/test-1/new-free-quota.md)。
+> *   **生产环境风险**：不建议在生产环境开启“免费额度用完即停”或“达到预算后立即停止”，以免因额度耗尽导致业务中断 [新人免费额度](../../raw/model-user-guide/test-1/new-free-quota.md)、[预算管理](../../raw/model-user-guide/test-1/budget-management.md)。
+> *   **异步任务欠费**：生图、生视频等异步任务在提交时若账户正常，即使执行期间发生欠费，成功完成的任务仍会计入账单并可能导致再次欠费 [账单查询与成本管理](../../raw/model-user-guide/test-1/bill-query-and-cost-management.md)。
+> *   **三方直供模型**：三方直供模型的费用不计入预算管理，也不支持使用 AI 通用型节省计划抵扣（除非明确标注支持） [预算管理](../../raw/model-user-guide/test-1/budget-management.md)、[节省计划与资源包](../../raw/model-user-guide/test-1/savings-plan-and-resource-package.md)。
 
 ## 来源文档
 
-- [模型调用价格](../../raw/model-user-guide/test-1/model-pricing.md) · [官网](https://help.aliyun.com/zh/model-studio/model-pricing)
 - [模型计费](../../raw/model-user-guide/test-1.md) · [官网](https://help.aliyun.com/zh/model-studio/test-1)
+- [新人免费额度](../../raw/model-user-guide/test-1/new-free-quota.md) · [官网](https://help.aliyun.com/zh/model-studio/new-free-quota)
+- [模型调用价格](../../raw/model-user-guide/test-1/model-pricing.md) · [官网](https://help.aliyun.com/zh/model-studio/model-pricing)
 - [模型训练与部署计费](../../raw/model-user-guide/test-1/model-training-and-deployment-billing.md) · [官网](https://help.aliyun.com/zh/model-studio/model-training-and-deployment-billing)
 - [吞吐预留计费](../../raw/model-user-guide/test-1/tpm-reservation-billing.md) · [官网](https://help.aliyun.com/zh/model-studio/tpm-reservation-billing)
-- [新人免费额度](../../raw/model-user-guide/test-1/new-free-quota.md) · [官网](https://help.aliyun.com/zh/model-studio/new-free-quota)
+- [节省计划与资源包](../../raw/model-user-guide/test-1/savings-plan-and-resource-package.md) · [官网](https://help.aliyun.com/zh/model-studio/savings-plan-and-resource-package)
 - [账单查询与成本管理](../../raw/model-user-guide/test-1/bill-query-and-cost-management.md) · [官网](https://help.aliyun.com/zh/model-studio/bill-query-and-cost-management)
 - [预算管理](../../raw/model-user-guide/test-1/budget-management.md) · [官网](https://help.aliyun.com/zh/model-studio/budget-management)
-- [节省计划与资源包](../../raw/model-user-guide/test-1/savings-plan-and-resource-package.md) · [官网](https://help.aliyun.com/zh/model-studio/savings-plan-and-resource-package)
 
 

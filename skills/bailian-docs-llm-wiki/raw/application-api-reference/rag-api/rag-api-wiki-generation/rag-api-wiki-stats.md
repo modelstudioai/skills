@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-stats
 
 **POST** `/api/v1/indices/wiki/stats`
 
-查询知识库的 Wiki 规模统计：页面总数、各类型页面数、链接总数与孤立页数量。孤立页指没有任何页面链入的页面（不含总览页），可据此补充页面间的引用关系。
+查询知识库的 Wiki 规模统计。孤立页指没有任何页面链入的页面（不含总览页），可据此补充页面间的引用关系。
 
 <a id="请求体"></a>
 
@@ -30,9 +30,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-stats
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。Wiki 需已开启：可在创建知识库时开启，存量知识库可通过[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)开启。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
 
 <a id="请求示例"></a>
 
@@ -122,7 +122,25 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/stats" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | Wiki 规模统计。 子字段 `total_pages`（integer，页面总数，等于 `pages_by_type` 各项之和）、`pages_by_type`（object，各类型页面数。 子字段 `SUMMARY`（integer，摘要页数量）、`ENTITY`（integer，实体页数量）、`CONCEPT`（integer，概念页数量）、`INDEX`（integer，总览页数量））、`total_links`（integer，链接总数，等于各页面链出数之和）、`orphan_count`（integer，孤立页数量，即没有任何页面链入的页面数，不含 `INDEX` 类型页面） |
+| `data` | object | Wiki 规模统计。 子字段见下表。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `total_pages` | integer | 页面总数，等于 `pages_by_type` 各项之和 |
+| `pages_by_type` | object | 各类型页面数。 子字段见下表。 |
+| `total_links` | integer | 链接总数，等于各页面链出数之和 |
+| `orphan_count` | integer | 孤立页数量，即没有任何页面链入的页面数，不含 `INDEX` 类型页面 |
+
+**`data.pages_by_type` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `SUMMARY` | integer | 摘要页数量 |
+| `ENTITY` | integer | 实体页数量 |
+| `CONCEPT` | integer | 概念页数量 |
+| `INDEX` | integer | 总览页数量 |
 
 <a id="错误码"></a>
 

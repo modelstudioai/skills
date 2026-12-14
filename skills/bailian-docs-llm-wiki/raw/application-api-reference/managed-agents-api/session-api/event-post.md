@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/event-post
 
 # 发送 Event
 
-向会话写入事件：用户消息、中断、工具审批、回填函数结果。请求体顶层只有 input，为事件数组（长度 1-50）。
+向会话写入事件：用户消息、中断、工具审批、回填函数结果。请求体顶层只有 input，为事件数组（长度 1-50），事件对象可携带自定义 metadata。
 
 <a id="前提"></a>
 
@@ -45,7 +45,12 @@ Session ID，格式 `sesn_<ULID>`
 ```json
 {
   "input": [
-    { "role": "user", "type": "message", "content": [...] }
+    {
+      "role": "user",
+      "type": "message",
+      "content": [...],
+      "metadata": {"render_type": "travel_card"}
+    }
   ]
 }
 ```
@@ -69,6 +74,35 @@ Session ID，格式 `sesn_<ULID>`
 > **说明**
 >
 > `tool_approval_response` 的 `batch_id` 与 `call_id` 共同标识一次审批（复合身份，且均非空），不能只按 `call_id` 匹配，也不得按 `call_id` 做会话级去重。工具审批仅支持主智能体，不支持在子智能体中使用。
+
+<a id="metadata-事件元数据"></a>
+
+<a id="h-ep-metadata"></a>
+
+## metadata：事件元数据
+
+事件对象支持可选顶层字段 `metadata`（object），用于携带自定义键值对，值支持字符串、数字、布尔、对象和数组。`metadata` 会随事件原样透传到 POST 响应回显、SSE 事件流和 GET `/events` 查询结果；不参与模型输入，模型只读取事件的 `content`。
+
+<a id="code-block-2"></a>
+
+```bash
+curl -X POST "$AGENTSTUDIO_URL/sessions/sesn_01K8ZQX3/events" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": [{"type": "text", "text": "帮我规划北京三日游"}],
+        "metadata": {
+          "render_type": "travel_card",
+          "biz_ticket_id": "1234"
+        }
+      }
+    ]
+  }'
+```
 
 <a id="contentblock-消息内容"></a>
 
@@ -126,6 +160,10 @@ Session ID，格式 `sesn_<ULID>`
 
 ContentBlock 数组，结构同请求
 
+`data[].metadata`object
+
+请求事件携带的 `metadata`，原样回显；仅当请求包含 `metadata` 时返回，不参与模型输入
+
 `request_id`string
 
 本次请求的唯一标识
@@ -155,7 +193,8 @@ curl -X POST "$AGENTSTUDIO_URL/sessions/sesn_01K8ZQX3/events" \
         "type": "message",
         "content": [
           {"type": "text", "text": "分析 /mnt/session/uploads/sales.csv 中 Q3 的销售趋势"}
-        ]
+        ],
+        "metadata": {"source": "sales-report", "trace_id": "1234"}
       }
     ]
   }'
@@ -194,7 +233,7 @@ client.sessions().events().send("sesn_01K8ZQX3",
 
 `200 OK` 返回写入成功的事件回显与请求 ID：
 
-<a id="code-block-2"></a>
+<a id="code-block-3"></a>
 
 ```json
 {
@@ -206,7 +245,8 @@ client.sessions().events().send("sesn_01K8ZQX3",
       "role": "user",
       "type": "message",
       "status": "completed",
-      "content": [{"type": "text", "text": "..."}]
+      "content": [{"type": "text", "text": "..."}],
+      "metadata": {"source": "sales-report", "trace_id": "1234"}
     }
   ],
   "request_id": "req_01K8ZQX..."

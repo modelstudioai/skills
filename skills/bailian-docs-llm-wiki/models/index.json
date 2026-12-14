@@ -1,9 +1,9 @@
 {
   "updatedAt": "2026-12-14",
-  "totalFamilies": 134,
-  "totalModels": 359,
+  "totalFamilies": 133,
+  "totalModels": 357,
   "profileCoverage": {
-    "full": 357,
+    "full": 355,
     "partial": 0,
     "structured-only": 2,
     "none": 0
@@ -12,7 +12,7 @@
     "TG": 36,
     "VG": 18,
     "IG": 18,
-    "ASR": 12,
+    "ASR": 11,
     "Reasoning": 9,
     "TTS": 9,
     "Realtime-ASR": 5,
@@ -29,7 +29,7 @@
     "3D-generation": 1
   },
   "providerDistribution": {
-    "qwen": 67,
+    "qwen": 66,
     "qwen-domain-model": 26,
     "wan": 13,
     "mini-max": 4,
@@ -173,10 +173,9 @@
       "providers": [
         "qwen-domain-model"
       ],
-      "itemCount": 2,
+      "itemCount": 1,
       "items": [
-        "decision-model",
-        "decision-model-preview"
+        "decision-model"
       ],
       "maxContextWindow": 268288
     },
@@ -503,21 +502,6 @@
         "MiniMax/MiniMax-M4"
       ],
       "maxContextWindow": 1048576
-    },
-    {
-      "slug": "paraformer-8k-v2",
-      "name": "Paraformer语音识别-8k-v2",
-      "primaryCapability": "ASR",
-      "capabilities": [
-        "ASR"
-      ],
-      "providers": [
-        "qwen"
-      ],
-      "itemCount": 1,
-      "items": [
-        "paraformer-8k-v2"
-      ]
     },
     {
       "slug": "paraformer-realtime-8k-v2",

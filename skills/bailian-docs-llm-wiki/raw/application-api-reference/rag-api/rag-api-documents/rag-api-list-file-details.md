@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-list-file-details
 
 **POST** `/api/v1/indices/rag/list/index/file/details`
 
-返回每篇文档的切片配置（切片大小、重叠大小、分段模式与分隔符）、标签与类目等详细信息，以及文档级 Wiki 生成状态与失败原因；文档清单与导入状态概览用[查询文档列表](rag-api-list-documents.md)。
+返回每篇文档的切片配置（切片大小、重叠大小、分段模式与分隔符）、标签与类目等详细信息，文档清单与导入状态概览用[查询文档列表](rag-api-list-documents.md)。
 
 > **说明**
 >
@@ -34,11 +34,11 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-list-file-details
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `indexId` | 是 | string | 知识库 ID |
-| `pageNumber` | 否 | integer | 页码，从 1 开始，默认 1。注意使用 camelCase 命名 |
-| `pageSize` | 否 | integer | 每页返回的文档数量，默认 10，最大 10 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `indexId` | 是 | string | 知识库 ID | `your_index_id` |
+| `pageNumber` | 否 | integer | 页码，从 1 开始，默认 1。注意使用 camelCase 命名 | `1` |
+| `pageSize` | 否 | integer | 每页返回的文档数量，默认 10，最大 10 | `10` |
 
 <a id="请求示例"></a>
 
@@ -125,10 +125,73 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/list/index/file/details" \
 | `code` | string | 响应码，成功时为 `Success` |
 | `status_code` | integer | HTTP 状态码 |
 | `request_id` | string | 请求唯一标识，排查问题时请提供此 ID |
-| `data` | object | 业务数据。子字段 `page_number`（integer，当前页码）、`page_size`（integer，当前每页条数，与请求一致）、`total_count`（integer，文档总数）、`rows`（array<object>，文件详情列表。元素字段：`doc_id`（string，文档唯一标识）、`doc_name`（string，文档名称）、`doc_type`（string，文档类型，如 pdf、docx、txt）、`status`（string，文档处理状态：`INIT`（初始化）、`PARSING`（解析中）、`PARSE_SUCCESS`（解析成功）、`FAIL`（失败））、`size`（integer，文档大小，单位字节）、`gmt_modified`（integer，最后修改时间，毫秒级 Unix 时间戳）、`categoryId`（string，所属类目 ID）、`categoryName`（string，所属类目名称）、`connectorId`（string，所属数据集 ID）、`source_id`（string，数据源 ID）、`ingestion_id`（string，导入任务 ID）、`tags`（array<string>，文档标签列表）、`canDelete`（boolean，是否可删除）、`chunkSize`（integer，切片大小）、`overlapSize`（integer，切片重叠大小）、`separator`（string，切片分隔符）、`chunkMode`（string，切片模式）、`dataSync`（boolean，该文件是否参与数据同步）、`meta_extract_info`（object，元数据抽取结果。键为 Meta 字段名，值为该字段抽取到的字符串数组）、`wiki_status`（string，文档级 Wiki 生成状态：`NONE` 无需 Wiki 处理、`PENDING` 待提交、`PROCESSING` 生成中、`CANCELLING` 取消中、`READY` 生成成功、`FAILED` 生成失败。知识库未开启 Wiki 时恒为 `NONE`。该字段恒返回）、`wiki_status_updated_at`（integer，Wiki 生成状态最后变更时间，毫秒级 Unix 时间戳。无值时不返回该字段）、`wiki_error_message`（string，Wiki 生成失败的原因文案。无文案时不返回该字段）） |
+| `data` | object | 业务数据。 子字段见下表。 |
 | `success` | boolean | 请求是否成功 |
 | `message` | string | 提示信息，成功时为 `success` |
 | `status` | string | 请求状态：`SUCCESS` 或 `FAILED` |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `page_number` | integer | 当前页码 |
+| `page_size` | integer | 当前每页条数，与请求一致 |
+| `total_count` | integer | 文档总数 |
+| `rows` | array<object> | 文件详情列表。 子字段见下表。 |
+
+**`data.rows` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `doc_id` | string | 文档唯一标识 |
+| `doc_name` | string | 文档名称 |
+| `doc_type` | string | 文档类型，如 pdf、docx、txt |
+| `status` | string | 文档处理状态：`INIT`（初始化）、`PARSING`（解析中）、`PARSE_SUCCESS`（解析成功）、`FAIL`（失败） |
+| `size` | integer | 文档大小，单位字节 |
+| `gmt_modified` | integer | 最后修改时间，毫秒级 Unix 时间戳 |
+| `categoryId` | string | 所属类目 ID |
+| `categoryName` | string | 所属类目名称 |
+| `connectorId` | string | 所属数据集 ID |
+| `source_id` | string | 数据源 ID |
+| `ingestion_id` | string | 导入任务 ID |
+| `tags` | array<string> | 文档标签列表 |
+| `canDelete` | boolean | 是否可删除 |
+| `chunkSize` | integer | 切片大小 |
+| `overlapSize` | integer | 切片重叠大小 |
+| `separator` | string | 切片分隔符 |
+| `chunkMode` | string | 切片模式 |
+| `dataSync` | boolean | 该文件是否参与数据同步 |
+| `meta_extract_info` | object | 元数据抽取结果。键为 Meta 字段名，值为该字段抽取到的字符串数组 |
+| `wiki_status` | string | 文档级 Wiki 生成状态：`NONE` 无需 Wiki 处理、`PENDING` 待提交、`PROCESSING` 生成中、`CANCELLING` 取消中、`READY` 生成成功、`FAILED` 生成失败。知识库未开启 Wiki 时恒为 `NONE`。该字段恒返回 |
+| `wiki_status_updated_at` | integer | Wiki 生成状态最后变更时间，毫秒级 Unix 时间戳。无值时不返回该字段 |
+| `wiki_error_message` | string | Wiki 生成失败的原因文案。无文案时不返回该字段 |
+
+**`data.rows[]` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `doc_id` | string | 文档唯一标识 |
+| `doc_name` | string | 文档名称 |
+| `doc_type` | string | 文档类型，如 pdf、docx、txt |
+| `status` | string | 文档处理状态：`INIT`（初始化）、`PARSING`（解析中）、`PARSE_SUCCESS`（解析成功）、`FAIL`（失败） |
+| `size` | integer | 文档大小，单位字节 |
+| `gmt_modified` | integer | 最后修改时间，毫秒级 Unix 时间戳 |
+| `categoryId` | string | 所属类目 ID |
+| `categoryName` | string | 所属类目名称 |
+| `connectorId` | string | 所属数据集 ID |
+| `source_id` | string | 数据源 ID |
+| `ingestion_id` | string | 导入任务 ID |
+| `tags` | array<string> | 文档标签列表 |
+| `canDelete` | boolean | 是否可删除 |
+| `chunkSize` | integer | 切片大小 |
+| `overlapSize` | integer | 切片重叠大小 |
+| `separator` | string | 切片分隔符 |
+| `chunkMode` | string | 切片模式 |
+| `dataSync` | boolean | 该文件是否参与数据同步 |
+| `meta_extract_info` | object | 元数据抽取结果。键为 Meta 字段名，值为该字段抽取到的字符串数组 |
+| `wiki_status` | string | 文档级 Wiki 生成状态：`NONE` 无需 Wiki 处理、`PENDING` 待提交、`PROCESSING` 生成中、`CANCELLING` 取消中、`READY` 生成成功、`FAILED` 生成失败。知识库未开启 Wiki 时恒为 `NONE`。该字段恒返回 |
+| `wiki_status_updated_at` | integer | Wiki 生成状态最后变更时间，毫秒级 Unix 时间戳。无值时不返回该字段 |
+| `wiki_error_message` | string | Wiki 生成失败的原因文案。无文案时不返回该字段 |
 
 <a id="错误码"></a>
 

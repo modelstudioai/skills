@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-list-revisions
 
 **POST** `/api/v1/indices/wiki/revisions/list`
 
-分页查询指定页面的历史版本，按版本号从大到小排列，只返回版本号、标题与产生方式，不含正文。列表不含页面当前版本，当前版本的内容用[查询页面详情](rag-api-wiki-get-page.md)获取，历史版本的正文用[查询版本详情](rag-api-wiki-get-revision.md)按版本号获取。
+只返回版本号、标题与产生方式，不含正文。列表不含页面当前版本，当前版本的内容用[查询页面详情](rag-api-wiki-get-page.md)获取，历史版本的正文用[查询版本详情](rag-api-wiki-get-revision.md)按版本号获取。
 
 <a id="请求体"></a>
 
@@ -30,12 +30,12 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-list-revisions
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。Wiki 需已开启：可在创建知识库时开启，存量知识库可通过[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)开启。 |
-| `slug` | 是 | string | 页面路径标识，取自[查询页面列表](rag-api-wiki-list-pages.md)。按原样传回，区分大小写。最长 255 字节（UTF-8）。 |
-| `page_number` | 否 | integer | 页码，从 1 开始。 默认 `1`。 取值范围 1-5000。 |
-| `page_size` | 否 | integer | 每页条数。 默认 `20`。 取值范围 1-200。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
+| `slug` | 是 | string | 页面路径标识，取自[查询页面列表](rag-api-wiki-list-pages.md)。按原样传回，区分大小写。最长 255 字节（UTF-8）。 | `concept/rag` |
+| `page_number` | 否 | integer | 页码，从 1 开始。默认 `1`。取值范围 1-5000。 | `2` |
+| `page_size` | 否 | integer | 每页条数。默认 `20`。取值范围 1-200。 | `50` |
 
 <a id="请求示例"></a>
 
@@ -148,7 +148,16 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/revisions/list" \
 | `page_number` | integer | 当前页码。 |
 | `page_size` | integer | 当前每页条数。 |
 | `total_count` | integer | 符合条件的历史版本总数。 |
-| `rows` | array<object> | 历史版本列表，按版本号从大到小排列。不含页面当前版本，无历史版本时为 `[]`。 元素字段：`version`（integer，历史版本号。历史版本会被清理，版本号不保证连续）、`title`（string，该版本的页面标题）、`edit_type`（string，该版本的产生方式：`AUTO` 自动生成、`AGENT` 由 Agent 对话工具修改、`USER` 人工编辑、`REVERT` 回滚产生）、`edited_at`（integer，该版本的产生时间，毫秒级 Unix 时间戳） |
+| `rows` | array<object> | 历史版本列表，按版本号从大到小排列。不含页面当前版本，无历史版本时为 `[]`。 子字段见下表。 |
+
+**`rows` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `version` | integer | 历史版本号。历史版本会被清理，版本号不保证连续 |
+| `title` | string | 该版本的页面标题 |
+| `edit_type` | string | 该版本的产生方式：`AUTO` 自动生成、`AGENT` 由 Agent 对话工具修改、`USER` 人工编辑、`REVERT` 回滚产生 |
+| `edited_at` | integer | 该版本的产生时间，毫秒级 Unix 时间戳 |
 
 <a id="错误码"></a>
 

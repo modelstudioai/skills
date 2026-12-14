@@ -22,8 +22,6 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-delete-file
 
 **POST** `/api/v1/connector/dash/deleteFile`
 
-永久删除指定的文件。删除后文件数据将无法恢复。
-
 > **警告**
 >
 > 此操作不可逆，删除后文件数据将被永久移除，无法恢复。本接口仅删除数据管理（数据集）中的文件，不会删除已导入知识库的文档及其切片索引；如需从知识库移除该文档，请另行调用[删除文档](../rag-api-documents/rag-api-delete-document.md)。
@@ -34,9 +32,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-delete-file
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `fileId` | 是 | string | 文件 ID，通过 `listFile` 获取。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `fileId` | 是 | string | 文件 ID，通过 `listFile` 获取。 | `file_abc123` |
 
 <a id="请求示例"></a>
 
@@ -87,8 +85,15 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/deleteFile" \
 | `code` | string | 响应码，成功时为 `Success`。 |
 | `message` | string | 错误或提示信息，成功时为空字符串。 |
 | `requestId` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `data` | object | 删除结果。子字段 `fileId`（string，已删除的文件 ID）、`status`（string，删除后状态，为 `DELETED`）。 |
+| `data` | object | 删除结果。 子字段见下表。 |
 | `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `fileId` | string | 已删除的文件 ID |
+| `status` | string | 删除后状态，为 `DELETED` |
 
 <a id="错误码"></a>
 

@@ -30,16 +30,16 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-list-pages
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。Wiki 需已开启：可在创建知识库时开启，存量知识库可通过[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)开启。 |
-| `page_types` | 否 | array<string> | 按页面类型过滤，不传或传空数组表示全部类型。四类页面为摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT` 与总览页 `INDEX`。取值大小写敏感，重复取值会被去重。 |
-| `folder_id` | 否 | string | 按目录过滤，只返回该目录的直属页面，不含子目录。不传表示全部目录，空串表示只查根目录，两者语义不同。目录 ID 从[查询 Wiki 目录列表](../rag-api-wiki-generation/rag-api-wiki-list-folders.md)获取。 |
-| `query` | 否 | string | 关键词，对页面标题、正文与别名做不区分大小写的包含匹配，不匹配摘要。与其他过滤条件为 AND 关系。不传或传空白表示不过滤。最长 1024 字节（UTF-8）。 |
-| `sort_by` | 否 | string | 排序字段：`UPDATED_AT` 按最后更新时间、`CREATED_AT` 按创建时间、`TITLE` 按标题、`PAGE_TYPE` 按页面类型。取值大小写敏感。 |
-| `sort_order` | 否 | string | 排序方向：`DESC` 降序、`ASC` 升序。取值大小写敏感。 |
-| `page_number` | 否 | integer | 页码。大于总页数时返回空 `rows`，不报错。 默认 `1`。 取值范围 1-5000。 |
-| `page_size` | 否 | integer | 每页条数，越界报错，不静默截断。 默认 `20`。 取值范围 1-200。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
+| `page_types` | 否 | array<string> | 按页面类型过滤，不传或传空数组表示全部类型。<br>四类页面取值：<br>1\. 摘要页 `SUMMARY`<br>2\. 实体页 `ENTITY`<br>3\. 概念页 `CONCEPT`<br>4\. 总览页 `INDEX`<br>取值大小写敏感，重复取值会被去重。 | `["CONCEPT"]` |
+| `folder_id` | 否 | string | 按目录过滤，只返回该目录的直属页面，不含子目录。<br>不传表示全部目录，空串表示只查根目录，两者语义不同。<br>目录 ID 从[查询 Wiki 目录列表](../rag-api-wiki-generation/rag-api-wiki-list-folders.md)获取。 | \`\` |
+| `query` | 否 | string | 关键词，对页面标题、正文与别名做不区分大小写的包含匹配，不匹配摘要。<br>与其他过滤条件为 AND 关系。<br>不传或传空白表示不过滤。<br>最长 1024 字节（UTF-8）。 | `检索` |
+| `sort_by` | 否 | string | 排序字段取值：<br>1\. `UPDATED_AT` 按最后更新时间<br>2\. `CREATED_AT` 按创建时间<br>3\. `TITLE` 按标题<br>4\. `PAGE_TYPE` 按页面类型<br>取值大小写敏感。 | — |
+| `sort_order` | 否 | string | 排序方向取值：<br>1\. `DESC` 降序<br>2\. `ASC` 升序<br>取值大小写敏感。 | — |
+| `page_number` | 否 | integer | 页码。大于总页数时返回空 `rows`，不报错。默认 `1`。取值范围 1-5000。 | `1` |
+| `page_size` | 否 | integer | 每页条数。默认 `20`。取值范围 1-200。 | `10` |
 
 <a id="请求示例"></a>
 
@@ -188,7 +188,23 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/pages/list" \
 | `page_number` | integer | 当前页码。 |
 | `page_size` | integer | 当前每页条数。 |
 | `total_count` | integer | 符合过滤条件的页面总数，用于计算总页数。 |
-| `rows` | array<object> | 当前页数据，无数据时为 `[]`。列表不返回正文，正文用[查询页面详情](rag-api-wiki-get-page.md)获取。 元素字段：`wiki_page_id`（string，页面 ID，页面的稳定标识。更新、删除与回滚页面时与 `slug` 一起回传，两者必须对应同一页面，不匹配时返回 `Index.WikiPageVersionConflict`）、`slug`（string，页面路径标识，知识库内唯一，按原样传回即可）、`title`（string，页面标题）、`page_type`（string，页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX`）、`summary`（string，页面摘要）、`aliases`（array<string>，页面别名，无别名时为 `[]`）、`folder_id`（string，所在目录 ID。根目录页面不返回该字段）、`category_path`（array<string>，目录名组成的层级路径，如 `["技术", "检索"]`。根目录页面为 `[]`）、`version`（integer，当前版本号，从 1 起。历史版本会被保留策略清理，版本号不保证连续）、`created_at`（integer，创建时间，毫秒级 Unix 时间戳）、`updated_at`（integer，最后更新时间，毫秒级 Unix 时间戳） |
+| `rows` | array<object> | 当前页数据，无数据时为 `[]`。列表不返回正文，正文用[查询页面详情](rag-api-wiki-get-page.md)获取。 子字段见下表。 |
+
+**`rows` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `wiki_page_id` | string | 页面 ID，页面的稳定标识。更新、删除与回滚页面时与 `slug` 一起回传，两者必须对应同一页面，不匹配时返回 `Index.WikiPageVersionConflict` |
+| `slug` | string | 页面路径标识，知识库内唯一，按原样传回即可 |
+| `title` | string | 页面标题 |
+| `page_type` | string | 页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX` |
+| `summary` | string | 页面摘要 |
+| `aliases` | array<string> | 页面别名，无别名时为 `[]` |
+| `folder_id` | string | 所在目录 ID。根目录页面不返回该字段 |
+| `category_path` | array<string> | 目录名组成的层级路径，如 `["技术", "检索"]`。根目录页面为 `[]` |
+| `version` | integer | 当前版本号，从 1 起。历史版本会被保留策略清理，版本号不保证连续 |
+| `created_at` | integer | 创建时间，毫秒级 Unix 时间戳 |
+| `updated_at` | integer | 最后更新时间，毫秒级 Unix 时间戳 |
 
 <a id="错误码"></a>
 

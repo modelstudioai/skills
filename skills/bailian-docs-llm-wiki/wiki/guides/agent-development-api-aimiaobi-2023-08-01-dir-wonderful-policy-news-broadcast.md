@@ -1,96 +1,66 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful policy news broadcast
 
-本页汇总百炼「妙策」解决方案中**新闻播报（热点播报单）**相关的 AiMiaoBi 2023-08-01 版 API。该组接口提供两条使用路径：直接查询系统已生成的热榜播报单，或提交自定义配置任务异步生成新的播报单版本。所有接口均以 `WorkspaceId`（百炼业务空间 ID）为必填参数，通过 RAM Action 授权。
+本文档介绍阿里云百炼平台“妙策”解决方案中新闻播报相关的 API 接口，主要涵盖查询实时热榜播报单以及提交、获取自定义新闻播报任务的能力。开发者可通过这些接口实现基于热点话题的新闻内容聚合、摘要生成及个性化播报配置。
 
-## 接口清单
+## 核心功能与接口概览
 
-| 接口 | 用途 | RAM Action | 访问级别 |
-| --- | --- | --- | --- |
-| GetHotTopicBroadcast | 查询完整播报单（热榜），支持分页与筛选 | `aimiaobi:GetHotTopicBroadcast` | get |
-| SubmitCustomHotTopicBroadcastJob | 提交自定义播报单生成任务，返回 TaskId | `aimiaobi:SubmitCustomHotTopicBroadcastJob` | create |
-| GetCustomHotTopicBroadcastJob | 轮询任务状态，获取生成的 HotTopicVersion | `aimiaobi:GetCustomHotTopicBroadcastJob` | get |
+该模块包含三个主要 API，分别用于处理标准热榜查询和异步自定义播报任务：
 
-三个接口的资源类型均为「全部资源」（`*`），不支持资源级授权，无关联操作与条件关键字。目录索引见 [妙策-新闻播报](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-policy-new-5cf14b8cfbb0a36a.md)。
+1.  **GetHotTopicBroadcast**：同步查询完整的新闻播报单（热榜），支持按分类、地域、关键词筛选，并返回结构化摘要及关联新闻详情。
+2.  **SubmitCustomHotTopicBroadcastJob**：提交一个异步任务，根据自定义配置（如频道、热度权重、摘要风格）生成专属播报单。
+3.  **GetCustomHotTopicBroadcastJob**：轮询或查询已提交的自定义播报任务的执行状态及结果版本信息。
 
-## 使用方式
+详细接口列表可参考 [妙策-新闻播报](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-policy-new-5cf14b8cfbb0a36a.md)。
 
-### 路径 A：直接读取热榜播报单
+## 关键参数说明
 
-调用 `GetHotTopicBroadcast`，不传 `HotTopicVersion` 时读取默认/最新热榜版本；传入版本号可读取历史版本或自定义任务产出的版本。返回 `Data.Data[]` 为热点列表，每个热点包含话题名称、热度值、文本摘要、结构化摘要、配图、地域信息及聚合的原始新闻列表。
+### 通用必填参数
+所有接口均需传入 `WorkspaceId`，即阿里云百炼业务空间的唯一标识。
 
-### 路径 B：自定义生成播报单（异步）
+### GetHotTopicBroadcast (查询热榜)
+*   **筛选条件**：支持 `Topics`（话题）、`Category`（分类）、`Locations`（地域）及 `Query`（全文检索）。注意当使用 `LocationQuery` 或 `Query` 时，分页参数 `Current` 将失效。
+*   **内容配置 (`StepForNewsBroadcastContentConfig`)**：
+    *   `Categories`：指定科技、经济等频道。
+    *   `TopicCount`：控制返回的话题数量。
+    *   `CalcTotalToken`：是否计算预估 Token 消耗。
+*   **输出风格 (`StepForCustomSummaryStyleConfig`)**：
+    *   `SummaryModel`：指定生成摘要使用的模型（如 qwen-max）。
+    *   `SummaryPrompt`：自定义摘要生成的 Prompt。
+    *   `SummaryImageCount`：摘要配图数量。
 
-1. 调用 `SubmitCustomHotTopicBroadcastJob`，在 `HotTopicBroadcastConfig` 中同时传入 `StepForNewsBroadcastContentConfig`（内容配置）与 `StepForCustomSummaryStyleConfig`（输出风格配置），二者均为必填对象。
-2. 从响应 `Data.TaskId` 取得任务 ID。
-3. 轮询 `GetCustomHotTopicBroadcastJob`（传 `WorkspaceId` + `TaskId`），直到 `Data.Status` 进入终态。
-4. `Status = SUCCESSED` 时，用返回的 `Data.HotTopicVersion` 调用 `GetHotTopicBroadcast` 拉取完整播报单内容。
+> **注意**：在 [GetHotTopicBroadcast - 查询完整播报单（热榜）](../../raw/_short/api-aimiaobi-2023-08-01-gethottopicbroadcast-8bd753b9c4dd8b39.md) 文档中，`CustomHotValueWeights` 字段标记为 `deprecated`（已废弃），建议避免在新开发中使用该参数进行热度加权。
 
-任务状态枚举：`PENDING`（待执行）、`RUNNING`（执行中）、`SUCCESSED`（成功）、`SUSPENDED`（暂停）、`FAILED`（失败）、`CANCELED`（取消）。失败原因见 `Data.ErrorMessage`。
+### SubmitCustomHotTopicBroadcastJob (提交自定义任务)
+此接口用于创建异步任务，核心配置对象为 `HotTopicBroadcastConfig`：
+*   **必填子对象**：`StepForNewsBroadcastContentConfig` 和 `StepForCustomSummaryStyleConfig` 在此接口中均为必填项，需明确指定播报内容和输出风格。
+*   **自定义权重**：支持通过 `CustomHotValueWeights` 设置维度（如 views）及其权重，以调整热点排序逻辑。
 
-## 关键参数
+### GetCustomHotTopicBroadcastJob (获取任务结果)
+*   **TaskId**：必填，由 `SubmitCustomHotTopicBroadcastJob` 返回的任务唯一 ID。
+*   **Status**：返回任务当前状态，包括 `PENDING`（待执行）、`RUNNING`（执行中）、`SUCCESSED`（成功）、`FAILED`（失败）等。
 
-### 内容配置 StepForNewsBroadcastContentConfig
+## 使用方式与流程
 
-| 参数 | 类型 | 说明 |
-| --- | --- | --- |
-| `Categories` | array\<string\> | 频道筛选，如 `["科技","经济","时政","娱乐"]` |
-| `TopicCount` | integer | 播报单包含的话题数量，示例 10 |
-| `CustomHotValueWeights` | array\<object\> | 自定义热度权重，元素含 `Dimension`（维度 KEY，如 `views`）、`DimensionName`、`Weight` |
+典型的自定义新闻播报工作流如下：
 
-### 输出风格配置 StepForCustomSummaryStyleConfig
+1.  **提交任务**：调用 `SubmitCustomHotTopicBroadcastJob`，传入业务空间 ID 及详细的播报配置（频道、模型、Prompt 等）。接口将立即返回一个 `TaskId`。
+2.  **轮询状态**：使用返回的 `TaskId` 调用 `GetCustomHotTopicBroadcastJob`。检查返回数据中的 `Status` 字段。
+3.  **获取结果**：当 `Status` 变为 `SUCCESSED` 时，表示播报单生成完成。此时可结合 `HotTopicVersion` 或其他后续接口获取具体的播报内容数据。
 
-| 参数 | 类型 | 说明 |
-| --- | --- | --- |
-| `SummaryModel` | string | 摘要生成模型，示例 `qwen-max` |
-| `SummaryPrompt` | string | 自定义摘要 Prompt |
-| `SummaryImageCount` | integer | 摘要配图数量，示例 3 |
-
-### 查询侧筛选与分页（GetHotTopicBroadcast）
-
-- `HotTopicVersion`：热点版本，示例 `2024-10-11_13`。
-- `Topics`：按热点主题筛选。
-- `Category`：分类筛选。
-- `Locations`：地域 keyword 过滤列表，如 `["重庆"]`。
-- `LocationQuery`：地域全文检索，如 `重庆 成都 浙江 杭州`。
-- `Query`：针对标题、热点摘要、地域的全文检索。
-- `Current` / `Size`：页码与每页大小。
-- `CalcTotalToken`：是否计算全量生成所需 Token，为 true 时返回 `Data.TotalTokenInfo`（`HotTopicCount`、`InputTokens`、`OutputTokens`、`WordCount`），可用于成本预估。
-
-完整字段定义见 [GetHotTopicBroadcast - 查询完整播报单（热榜）](../../raw/_short/api-aimiaobi-2023-08-01-gethottopicbroadcast-8bd753b9c4dd8b39.md) 与 [SubmitCustomHotTopicBroadcastJob - 提交自定义播报单任务](../../raw/_short/api-aimiaobi-2023-08-01-submitcustomhottopicbroa-ef63e50230f3647a.md)。
-
-## 返回结构要点
-
-统一外层为 `PlainResult`：`Code`、`Message`、`HttpStatusCode`、`RequestId`、`Success`、`Data`。
-
-`GetHotTopicBroadcast` 的热点对象主要字段：
-
-- 话题层：`Id`、`HotTopic`、`Category`、`HotValue`、`CustomHotValue`、`TextSummary`、`CustomTextSummary`、`Locations`、`Url`、`PubTime`、`HotTopicVersion`。
-- 摘要层：`Summary.Summaries[]`（`Title` + `Summary` 的结构化摘要），并带 `InputToken` / `OutputToken`。
-- 素材层：`Images[].Url` 配图；`News[]` 原始新闻，含 `Title`、`Content`、`Summary`、`Url`、`Author`、`Website`、`Domain`、`PubTime`、`ImgList`、`Comments[]`、`AnalysisTopic`（聚合后热点名）与 `AnalysisCategory`（模型分类结果）。
-- 分页与计量：`Data.TotalCount`、`Data.TotalTokenInfo`。
-
-自定义任务链路仅返回状态与版本号，播报单正文需回到 `GetHotTopicBroadcast` 获取，详见 [GetCustomHotTopicBroadcastJob - 获取自定义播报单任务结果](../../raw/_short/api-aimiaobi-2023-08-01-getcustomhottopicbroadca-d81006ae3cdf61d0.md)。
+对于简单的热榜展示需求，可直接调用 `GetHotTopicBroadcast` 获取实时数据，无需异步轮询。
 
 ## 限制与注意事项
 
-- **分页失效**：`GetHotTopicBroadcast` 中一旦传入 `LocationQuery` 或 `Query`，`Current` 不生效，需自行处理结果集。
-- **废弃字段**：`GetHotTopicBroadcast` 的 `CustomHotValueWeights` 已标记 `deprecated`；自定义热度权重请在 `SubmitCustomHotTopicBroadcastJob` 中配置。
-
-> **注意**：查询接口中的 `CustomHotValueWeights` 已废弃且不含 `DimensionName`，而提交接口中的同名字段仍有效并支持 `DimensionName`。两者语义不完全一致，迁移时不要直接复制查询请求体。
-
-> **注意**：`GetCustomHotTopicBroadcastJob` 的参数表将 `TaskId` 标为「必填」，但描述文字称「TaskId 默认无需填写，系统将自动生成，相同 TaskId 表示同一组对话」。该描述疑似沿用其他接口模板；实际调用应传入 Submit 返回的 `TaskId`。
-
-> **注意**：成功状态枚举拼写为 `SUCCESSED`（非 `SUCCESS`/`SUCCEEDED`），判断终态时请按原文拼写匹配。另外文档示例中成功响应的 `Code` 为 `NoData`、`Message` 为 `success`，示例值不代表真实业务码，请以 `Success` 与 `HttpStatusCode` 作为主要判定依据。
-
-- **Token 计量**：热点对象上的 `InputToken`/`OutputToken` 与 `Summary` 内的计量字段含义不同（前者为话题级，后者为该摘要生成消耗），做账单核对时勿重复累加。
-- **调试与错误码**：三个接口均可在 OpenAPI Explorer 直接运行并自动生成 SDK 示例；错误码统一查阅 AiMiaoBi 2023-08-01 错误中心。
-- **前置依赖**：调用前需获取百炼业务空间 ID（Workspace ID），并为 RAM 用户/角色授予对应 Action。
+*   **权限要求**：调用上述 API 需要在 RAM 策略中授予对应的 Action 权限，例如 `aimiaobi:GetHotTopicBroadcast` 和 `aimiaobi:SubmitCustomHotTopicBroadcastJob`。具体授权信息详见各接口文档的“授权信息”章节。
+*   **Token 计费**：部分接口（如 `GetHotTopicBroadcast`）支持 `CalcTotalToken` 参数来预估输入/输出 Token 数，实际调用会产生相应的模型推理费用，请根据 `InputToken` 和 `OutputToken` 监控成本。
+*   **数据时效性**：热榜数据具有强时效性，`HotTopicVersion` 标识了数据的版本时间戳，建议在缓存策略中考虑版本更新频率。
+*   **调试工具**：推荐使用 OpenAPI Explorer 直接运行接口以自动生成 SDK 代码示例，减少签名计算错误。
 
 ## 来源文档
 
 - [妙策-新闻播报](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-policy-new-5cf14b8cfbb0a36a.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-policy-news-broadcast)
 - [GetHotTopicBroadcast - 查询完整播报单（热榜）](../../raw/_short/api-aimiaobi-2023-08-01-gethottopicbroadcast-8bd753b9c4dd8b39.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-gethottopicbroadcast)
-- [SubmitCustomHotTopicBroadcastJob - 提交自定义播报单任务](../../raw/_short/api-aimiaobi-2023-08-01-submitcustomhottopicbroa-ef63e50230f3647a.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitcustomhottopicbroadcastjob)
 - [GetCustomHotTopicBroadcastJob - 获取自定义播报单任务结果](../../raw/_short/api-aimiaobi-2023-08-01-getcustomhottopicbroadca-d81006ae3cdf61d0.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getcustomhottopicbroadcastjob)
+- [SubmitCustomHotTopicBroadcastJob - 提交自定义播报单任务](../../raw/_short/api-aimiaobi-2023-08-01-submitcustomhottopicbroa-ef63e50230f3647a.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitcustomhottopicbroadcastjob)
 
 

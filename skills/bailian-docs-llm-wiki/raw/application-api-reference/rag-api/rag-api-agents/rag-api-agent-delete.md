@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-delete
 
 **POST** `/api/v1/indices/rag/app/delete`
 
-删除指定的 Agent。删除后 Agent 状态变为 `deleted`，无法再用于问答或检索。接口幂等：重复删除不会返回错误。
+无法再用于问答或检索。重复删除不会返回错误。
 
 > **警告**
 >
@@ -34,9 +34,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-delete
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `agent_id` | 是 | string | Agent ID。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `agent_id` | 是 | string | Agent ID。 | `aid-8f3a1b2c4d5e6f70` |
 
 <a id="请求示例"></a>
 

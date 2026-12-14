@@ -113,7 +113,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-code
     
     选择模型并保存
     
-    模型 ID 已预置，按需保留或添加。点击 **保存**，在模型列表中选择新添加的模型。
+    预置了文本生成模型，按需保留或添加。点击 **保存**，在模型列表中选择新添加的模型。
     
 
 <a id="ide-插件"></a>
@@ -227,48 +227,6 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-code
             "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
           },
           {
-            "id": "qwen-image-3.0-pro",
-            "name": "Qwen Image 3.0 Pro",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
-          },
-          {
-            "id": "qwen-audio-3.0-tts-plus",
-            "name": "Qwen Audio 3.0 TTS Plus",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
-          },
-          {
-            "id": "qwen-audio-3.0-realtime-plus",
-            "name": "Qwen Audio 3.0 Realtime Plus",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
-          },
-          {
-            "id": "qwen-audio-3.0-asr-flash",
-            "name": "Qwen Audio 3.0 ASR Flash",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
-          },
-          {
-            "id": "wan2.7-image",
-            "name": "Wan2.7 Image",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
-          },
-          {
-            "id": "wan2.7-image-pro",
-            "name": "Wan2.7 Image Pro",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
-          },
-          {
-            "id": "wan3.0-video",
-            "name": "Wan3.0 Video",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
-          },
-          {
             "id": "deepseek-v4.1-flash",
             "name": "DeepSeek V4.1 Flash",
             "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
@@ -313,30 +271,6 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-code
           {
             "id": "glm-5.2",
             "name": "GLM-5.2",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
-          },
-          {
-            "id": "happyhorse-1.1-i2v",
-            "name": "HappyHorse 1.1 I2V",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
-          },
-          {
-            "id": "happyhorse-1.1-t2v",
-            "name": "HappyHorse 1.1 T2V",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
-          },
-          {
-            "id": "happyhorse-1.1-r2v",
-            "name": "HappyHorse 1.1 R2V",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
-          },
-          {
-            "id": "decision-model-preview",
-            "name": "Decision Model Preview",
             "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
             "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
           }
@@ -422,60 +356,6 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-code
             "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
           },
           {
-            "id": "qwen-image-2.0",
-            "name": "Qwen Image 2.0",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
-          },
-          {
-            "id": "qwen-image-2.0-pro",
-            "name": "Qwen Image 2.0 Pro",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
-          },
-          {
-            "id": "qwen-image-3.0-pro",
-            "name": "Qwen Image 3.0 Pro",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
-          },
-          {
-            "id": "qwen-audio-3.0-tts-plus",
-            "name": "Qwen Audio 3.0 TTS Plus",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
-          },
-          {
-            "id": "qwen-audio-3.0-realtime-plus",
-            "name": "Qwen Audio 3.0 Realtime Plus",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
-          },
-          {
-            "id": "qwen-audio-3.0-asr-flash",
-            "name": "Qwen Audio 3.0 ASR Flash",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
-          },
-          {
-            "id": "wan2.7-image",
-            "name": "Wan2.7 Image",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
-          },
-          {
-            "id": "wan2.7-image-pro",
-            "name": "Wan2.7 Image Pro",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
-          },
-          {
-            "id": "wan3.0-video",
-            "name": "Wan3.0 Video",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
-          },
-          {
             "id": "deepseek-v4.1-flash",
             "name": "DeepSeek V4.1 Flash",
             "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
@@ -556,24 +436,6 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-code
           {
             "id": "MiniMax-M2.5",
             "name": "MiniMax M2.5",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
-          },
-          {
-            "id": "happyhorse-1.1-i2v",
-            "name": "HappyHorse 1.1 I2V",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
-          },
-          {
-            "id": "happyhorse-1.1-t2v",
-            "name": "HappyHorse 1.1 T2V",
-            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
-          },
-          {
-            "id": "happyhorse-1.1-r2v",
-            "name": "HappyHorse 1.1 R2V",
             "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
             "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
           }

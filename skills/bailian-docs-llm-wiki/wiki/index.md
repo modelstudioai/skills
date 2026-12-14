@@ -112,7 +112,7 @@
 - [get started with models model list audio generation](guides/get-started-with-models-model-list-audio-generation.md) — 2 篇源文档
 - [get started with models model list audio tagging](guides/get-started-with-models-model-list-audio-tagging.md) — 2 篇源文档
 - [get started with models model list audio understanding](guides/get-started-with-models-model-list-audio-understanding.md) — 2 篇源文档
-- [get started with models model list decision](guides/get-started-with-models-model-list-decision.md) — 3 篇源文档
+- [get started with models model list decision](guides/get-started-with-models-model-list-decision.md) — 2 篇源文档
 - [get started with models model list embedding reranking](guides/get-started-with-models-model-list-embedding-reranking.md) — 18 篇源文档
 - [get started with models model list image generation](guides/get-started-with-models-model-list-image-generation.md) — 48 篇源文档
 - [get started with models model list omni](guides/get-started-with-models-model-list-omni.md) — 8 篇源文档
@@ -227,23 +227,22 @@
 
 ## 横切概念
 
-- [API Key 与鉴权方式](concepts/api-key-and-authentication.md) — 关联 9 个主题
-- [MCP（模型上下文协议）](concepts/model-context-protocol.md) — 关联 8 个主题
-- [OpenAI 兼容接口](concepts/openai-compatible-interface.md) — 关联 8 个主题
-- [Token 计量与上下文长度](concepts/token-usage-and-context.md) — 关联 8 个主题
-- [业务空间与资源隔离](concepts/workspace-isolation.md) — 关联 9 个主题
-- [函数调用与工具调用](concepts/function-calling.md) — 关联 8 个主题
-- [异步任务提交与轮询](concepts/async-task-polling.md) — 关联 8 个主题
-- [检索增强生成（RAG）](concepts/retrieval-augmented-generation.md) — 关联 9 个主题
-- [流式输出（SSE / 增量返回）](concepts/streaming-output.md) — 关联 8 个主题
-- [限流与配额（RPM / TPM / 并发）](concepts/rate-limiting-and-quota.md) — 关联 8 个主题
+- [API Key 鉴权与安全](concepts/api-key-authentication.md) — 关联 4 个主题
+- [OpenAI 兼容接口](concepts/openai-compatible-interface.md) — 关联 5 个主题
+- [函数调用与工具集成](concepts/function-calling-tools.md) — 关联 4 个主题
+- [多模态交互](concepts/multimodal-interaction.md) — 关联 4 个主题
+- [异步任务管理](concepts/async-task-management.md) — 关联 5 个主题
+- [检索增强生成 (RAG) 与知识库](concepts/rag-knowledge-base.md) — 关联 5 个主题
+- [模型上下文协议 (MCP)](concepts/mcp-protocol.md) — 关联 4 个主题
+- [沙箱执行环境](concepts/sandbox-environment.md) — 关联 4 个主题
+- [流式输出](concepts/streaming-output.md) — 关联 5 个主题
+- [长期记忆](concepts/long-term-memory.md) — 关联 4 个主题
 
 ## 对比分析
 
-- [Managed Agents API 与 OpenAI 兼容 Agents API 对比](comparisons/managed-agents-api-vs-openai-compatible-agents-api.md) — 对比 2 个主题
-- [Token 计划个人版与团队版对比](comparisons/token-plan-personal-vs-team.md) — 对比 3 个主题
-- [实时语音方案对比：实时 ASR、实时 TTS 与 Omni 实时对话](comparisons/realtime-asr-vs-tts-vs-omni.md) — 对比 3 个主题
-- [智能体开发路径对比：托管 Agent、LLM 应用与沙箱](comparisons/managed-agents-vs-llm-application-vs-sandbox.md) — 对比 3 个主题
-- [知识库与记忆库对比：RAG 检索与长期记忆如何选](comparisons/knowledge-base-vs-memory-library.md) — 对比 3 个主题
-- [语音合成与语音识别 API 对比](comparisons/speech-synthesis-vs-recognition.md) — 对比 2 个主题
+- [向量嵌入与重排序模型对比](comparisons/embedding-vs-reranking.md) — 对比 2 个主题
+- [图像生成与视频生成对比](comparisons/image-vs-video-generation.md) — 对比 2 个主题
+- [实时语音识别与实时语音合成对比](comparisons/realtime-asr-vs-tts.md) — 对比 2 个主题
+- [托管智能体 API 与 OpenAI 兼容接口对比](comparisons/managed-agents-vs-openai-compatible.md) — 对比 2 个主题
+- [语音合成与语音识别对比](comparisons/speech-synth-vs-recognition.md) — 对比 2 个主题
 

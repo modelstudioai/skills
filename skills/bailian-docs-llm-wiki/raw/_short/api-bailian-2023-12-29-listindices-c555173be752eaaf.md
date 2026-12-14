@@ -83,6 +83,7 @@ GET /{WorkspaceId}/index/list_indices HTTP/1.1
 | IndexName | string | 否 | 知识库的名称。支持通过名称查找知识库。长度为 1~20 个字符，支持 Unicode 中 letter 分类下的字符（其中包括英文、中文和数字等）。可以包含半角冒号（:）、下划线（\_）、半角句号（.）或者短划线（-）。<br><br>默认值为空，即查询指定业务空间下的所有知识库。 | idx\_status\_score |
 | PageNumber | string | 否 | 指定要查询的页码。起始值为 1。默认值为 1。 | 1 |
 | PageSize | string | 否 | 指定分页查询时每页展示的知识库数量。最大值不限。 默认值为 10。 | 10 |
+| IndexId | string | 否 | 知识库 ID，即 **CreateIndex** 接口返回的`Data.Id`。 | otoru9xxxx |
 
 <a id="返回参数"></a>
 

@@ -4410,7 +4410,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输入单价（每百万Token）</strong></p></th><th><p><strong>免费额度</strong></p></th></tr></thead><tbody><tr><td><p>decision-model-preview（<a href="../../product-updates/service-announcements/product-announcements.md#announcement-118907">2026 年 12 月 14 日下线</a>）</p></td><td colspan="2"><p>限时免费</p></td></tr><tr><td><p>decision-model</p></td><td><p>0.3元</p></td><td><p>100万Token</p></td></tr></tbody></table>
+| 模型 ID（Model ID） | 输入单价（每百万Token） | 免费额度 |
+| --- | --- | --- |
+| decision-model | 0.3元 | 100万Token |
 
 <a id="新加坡-63"></a>
 
@@ -4418,7 +4420,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 #### 新加坡
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输入单价（每百万Token）</strong></p></th><th><p><strong>免费额度</strong></p></th></tr></thead><tbody><tr><td><p>decision-model-preview（<a href="../../product-updates/service-announcements/product-announcements.md#announcement-118907">2026 年 12 月 14 日下线</a>）</p></td><td colspan="2"><p>限时免费</p></td></tr><tr><td><p>decision-model</p></td><td><p>0.306元</p></td><td><p>无免费额度</p></td></tr></tbody></table>
+| 模型 ID（Model ID） | 输入单价（每百万Token） | 免费额度 |
+| --- | --- | --- |
+| decision-model | 0.306元 | 无免费额度 |
 
 <a id="美国-弗吉尼亚-33"></a>
 

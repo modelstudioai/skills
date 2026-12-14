@@ -1,108 +1,89 @@
 # agent development api aimiaobi 2023 08 01 dir miaobi article pr adc97cd5f28aa36e
 
-本页汇总 AiMiaoBi（妙笔）`2023-08-01` 版本中「文章审校 - 规则库管理」目录下的全部 OpenAPI，用于上传、解析、确认、下载和删除自定义审校规则库。规则库经结构化解析并确认后，才会被智能审校任务实际使用；整条链路以 `SubmitAuditNote` 返回的 `TaskId` 为主线串联。接口清单见 [妙笔-文章审校-规则库管理](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaobi-article-proof-586a96e5a95fa4a7.md)。
+本文档介绍阿里云百炼平台“妙笔”产品中，用于文章审校功能的自定义规则库管理 API。开发者可以通过这些接口上传、解析、确认、查询及删除自定义审校规则，实现个性化的内容合规性检查。该模块支持将非结构化文档（如 Word、PDF）或特定格式的 Excel 文件转换为系统可识别的结构化规则库。
 
-## 接口总览
+## 核心功能与工作流程
 
-| 接口 | 作用 | 必填入参 | RAM Action（访问级别） |
-| --- | --- | --- | --- |
-| SubmitAuditNote | 提交 OSS 上的规则库文件，触发结构化解析，返回 `TaskId` | `WorkspaceId`、`FileKey` | `aimiaobi:SubmitAuditNote`（none） |
-| GetAuditNoteProcessingStatus | 查询上传/解析任务状态与解析结果元信息 | `WorkspaceId`、`TaskId` | `aimiaobi:GetAuditNoteProcessingStatus`（get） |
-| DownloadAuditNote | 下载结构化规则库（未后处理 / 已可用于审核两种） | `WorkspaceId` | `aimiaobi:DownloadAuditNote`（get） |
-| ConfirmAndPostProcessAuditNote | 确认解析结果，触发后处理使其可用于审核 | `WorkspaceId`、`TaskId` | `aimiaobi:ConfirmAndPostProcessAuditNote`（none） |
-| GetAuditNotePostProcessingStatus | 查询后处理进度（行数级） | `WorkspaceId`、`TaskId` | `aimiaobi:GetAuditNotePostProcessingStatus`（get） |
-| GetAvailableAuditNotes | 查询当前可用于审核的规则库信息 | `WorkspaceId` | `aimiaobi:GetAvailableAuditNotes`（get） |
-| DeleteAuditNote | 删除账户下可供审核使用的自定义规则库 | `WorkspaceId` | `aimiaobi:DeleteAuditNote`（delete） |
+规则库管理遵循“上传 -> 解析 -> 确认 -> 生效”的生命周期。主要涉及以下关键操作：
 
-所有接口的资源类型均为「全部资源 `*`」，不支持资源级授权，无条件关键字与关联操作。
+1.  **提交规则库 (SubmitAuditNote)**：用户上传包含审校依据的文件，系统对其进行结构化处理。
+2.  **查询处理状态 (GetAuditNoteProcessingStatus)**：轮询上传文件的解析进度，获取初步生成的结构化结果信息。
+3.  **下载中间结果 (DownloadAuditNote)**：在正式启用前，开发者可下载未后处理的结构化规则库进行人工校验。
+4.  **确认并后处理 (ConfirmAndPostProcessAuditNote)**：用户确认解析结果无误后，触发后处理流程，使规则库可用于实际审核任务。
+5.  **查询后处理进度 (GetAuditNotePostProcessingStatus)**：监控规则库最终生效前的后处理状态。
+6.  **查询可用规则库 (GetAvailableAuditNotes)**：获取当前已生效、可直接用于审校的规则库列表。
+7.  **删除规则库 (DeleteAuditNote)**：移除不再需要的自定义规则库。
 
-## 典型调用流程
+详细接口定义请参考 [妙笔-文章审校-规则库管理](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaobi-article-proof-586a96e5a95fa4a7.md)。
 
-1. **上传文件到 OSS**：先通过通用接口 `GenerateUploadConfig` 获取上传配置并上传规则库文件，得到 `FileKey`（形如 `oss://default/your/file/key`）。
-2. **提交解析**：调用 [SubmitAuditNote](../../raw/_short/api-aimiaobi-2023-08-01-submitauditnote-4dd821cdf8013394.md)，`Data` 字段返回任务 ID（如 `xxx_Default_89123748917`），务必持久化保存。
-3. **轮询解析状态**：调用 [GetAuditNoteProcessingStatus - 查询规则库上传状态](../../raw/_short/api-aimiaobi-2023-08-01-getauditnoteprocessingst-d90bc8538711a38c.md)，直到 `Status = SUCCESSED`，可读取 `FileKey`、`FileSize`、`NoteName`。
-4. **人工校验解析结果**：带 `TaskId` 调用 `DownloadAuditNote` 下载未后处理的结构化 xlsx，检查条目是否符合预期。
-5. **确认或重传**：
-   - 满意 → 调用 [ConfirmAndPostProcessAuditNote - 确认提交规则库用于审核](../../raw/_short/api-aimiaobi-2023-08-01-confirmandpostprocessaud-84319a0fa03a0d5f.md)，返回的 `Data` 与入参 `TaskId` 一致。
-   - 不满意 → 修改源文件后重新执行步骤 1–4。
-6. **轮询后处理进度**：调用 [GetAuditNotePostProcessingStatus - 获取规则库后处理进度](../../raw/_short/api-aimiaobi-2023-08-01-getauditnotepostprocessi-0aa9857194b67f71.md)，通过 `ProcessedLines / TotalLines` 估算进度，直到 `SUCCESSED`。
-7. **验证生效**：调用 `GetAvailableAuditNotes` 确认规则库已可用于审核；需要存档或清理时分别使用 `DownloadAuditNote`（不带 `TaskId`）与 `DeleteAuditNote`。
+## 关键参数说明
 
-## 关键参数
+所有接口均需传入 `WorkspaceId`（业务空间 ID）。以下是各接口的特有参数重点：
 
-### 公共参数
+### SubmitAuditNote (上传)
+*   **FileKey** (必填): 阿里云 OSS 中存储的规则库文件 Key。需先通过通用接口 `GenerateUploadConfig` 获取上传配置并上传文件。
+*   **文件格式限制**: 仅支持 `docx`, `xlsx`, `pdf`。
+    *   **xlsx**: 必须为两列，表头严格限定为 **“审校依据”** 和 **“依据出处”**。推荐格式，解析效果最佳。
+    *   **docx/pdf**: 系统自动解析，但准确率可能低于 xlsx。
+*   **NoteId** (选填): 规则库标识，默认为 `Default`。
 
-- `WorkspaceId`（string，必填）：百炼业务空间唯一标识，示例 `llm-xx`。所有接口均需传入。
-- `NoteId`（string，选填）：规则库 ID，不填默认 `Default`。当前版本实际只有 `Default` 一个规则库。
-- `TaskId`（string）：`SubmitAuditNote` 返回的任务唯一标识。在 `GetAuditNoteProcessingStatus`、`ConfirmAndPostProcessAuditNote`、`GetAuditNotePostProcessingStatus` 中必填；在 `DownloadAuditNote` 中选填，且语义不同（见下）。
+参考文档：[SubmitAuditNote](../../raw/_short/api-aimiaobi-2023-08-01-submitauditnote-4dd821cdf8013394.md)
 
-### SubmitAuditNote.FileKey 与文件格式
+### DownloadAuditNote (下载)
+*   **TaskId** (选填): 由 `SubmitAuditNote` 返回的任务 ID。
+    *   **包含 TaskId**: 下载**未后处理**的结构化规则库（即刚解析完，尚未确认可用的版本）。
+    *   **不包含 TaskId**: 下载**已后处理**、当前可用于审核的结构化规则库。
+*   **NoteId** (选填): 规则库 ID，默认 `Default`。
 
-- 仅支持 `docx`、`xlsx`、`pdf` 三种格式。
-- `xlsx` 必须为**两列**，表头必须为「审校依据」和「依据出处」；使用 xlsx 解析效果最佳，docx/pdf 由系统自动解析。
-- 由于鉴权限制，当前只接受 OSS `FileKey`，不接受任意可访问 URL。
+参考文档：[DownloadAuditNote - 下载规则库](../../raw/_short/api-aimiaobi-2023-08-01-downloadauditnote-02e275cb53c50d03.md)
 
-> **注意**：[SubmitAuditNote](../../raw/_short/api-aimiaobi-2023-08-01-submitauditnote-4dd821cdf8013394.md) 明确说明「接口功能正在迭代中，预计会在未来使用可访问的文件 URL 作为入参」。集成时请对入参形态做兼容封装，不要硬编码 OSS 假设。
+### ConfirmAndPostProcessAuditNote (确认)
+*   **TaskId** (必填): 必须使用 `SubmitAuditNote` 返回的 TaskId。此操作不可逆，确认后系统将开始构建正式可用的规则库。
 
-### DownloadAuditNote 的 TaskId 语义（易错点）
+### GetAuditNotePostProcessingStatus (查询后处理)
+*   **TaskId** (必填): 同上。
+*   **返回状态**: `PENDING` (待处理), `RUNNING` (处理中), `SUCCESSED` (成功), `FAILED` (失败)。
 
-| 是否传 `TaskId` | 下载内容 |
-| --- | --- |
-| 传 | 已通过 `SubmitAuditNote` 上传成功、但**尚未后处理**的结构化规则库 |
-| 不传 | 已完成后处理、**当前可用于审核**的结构化规则库 |
+## 使用方式示例
 
-返回值 `Data` 为下载链接（string）。
+典型的集成流程如下：
 
-> **注意**：[DownloadAuditNote - 下载规则库](../../raw/_short/api-aimiaobi-2023-08-01-downloadauditnote-02e275cb53c50d03.md) 的入参说明中写作 `ConfirmAndProcessAuditNote`，而目录与实际接口名为 `ConfirmAndPostProcessAuditNote`（缺少 `Post`）。以 `ConfirmAndPostProcessAuditNote` 为准。
+1.  **准备文件**：将规则整理为符合要求的 `.xlsx` 文件（表头：“审校依据”，“依据出处”）。
+2.  **上传至 OSS**：调用 `GenerateUploadConfig` 获取临时凭证，将文件上传至 OSS，获得 `FileKey`。
+3.  **提交解析**：
+    ```json
+    POST /api/aimiaobi/2023-08-01/SubmitAuditNote
+    {
+      "WorkspaceId": "llm-xx",
+      "FileKey": "oss://default/path/to/file.xlsx",
+      "NoteId": "MyCustomRules"
+    }
+    // 响应 Data 字段即为 TaskId: "xxx_Default_123456"
+    ```
+4.  **轮询解析状态**：调用 `GetAuditNoteProcessingStatus` 直到状态为 `SUCCESSED`。
+5.  **预览与校验**：调用 `DownloadAuditNote` (带 TaskId) 下载解析结果，人工检查准确性。
+6.  **确认生效**：若无误，调用 `ConfirmAndPostProcessAuditNote` (带 TaskId)。
+7.  **轮询后处理状态**：调用 `GetAuditNotePostProcessingStatus` 直到状态为 `SUCCESSED`。
+8.  **验证可用性**：调用 `GetAvailableAuditNotes` 确认规则库已出现在列表中。
 
-### 状态枚举
+## 限制与注意事项
 
-`GetAuditNoteProcessingStatus` 与 `GetAuditNotePostProcessingStatus` 共用同一组状态值：
-
-- `PENDING`：待处理
-- `RUNNING`：处理中
-- `SUCCESSED`：成功（注意拼写为 `SUCCESSED`，非 `SUCCEEDED`）
-- `FAILED`：失败
-
-后处理状态额外返回 `NoteId`、`TotalLines`、`ProcessedLines`、`ErrorMessage`（仅失败时返回）、`CreateTime`、`CompletionTime`（格式 `YYYY-MM-DD HH:mm:ss`）。
-
-## 返回结构与使用方式
-
-所有接口共享统一响应外层：`RequestId`、`Success`(boolean)、`Code`(string)、`Message`(string)、`HttpStatusCode`(integer)、`Data`。业务数据全部在 `Data` 中，类型随接口不同：
-
-- string：`SubmitAuditNote`（TaskId）、`ConfirmAndPostProcessAuditNote`（TaskId）、`DownloadAuditNote`（下载 URL）、`DeleteAuditNote`（成功返回 `SUCCESSED`）
-- object：`GetAuditNoteProcessingStatus`、`GetAuditNotePostProcessingStatus`、`GetAvailableAuditNotes`
-
-调用建议：
-
-- 在 OpenAPI Explorer 中直接调试，可免去签名计算并自动生成 SDK 示例代码。
-- 判断成功请同时校验 `Success == true` 与 `HttpStatusCode == 200`，不要依赖 `Code`/`Message`：文档示例中成功响应的 `Code` 仍为 `DataNotExists`、`Message` 为 `success`，属示例占位值。
-- 解析与后处理均为异步任务，需轮询状态接口；后处理可用 `ProcessedLines/TotalLines` 做进度条。
-- RAM 授权时按上表 Action 配置；写操作（Submit/Confirm）在文档中访问级别标为 `none`，读操作为 `get`，删除为 `delete`。
-- 全妙产品支持 iframe 嵌入，前端集成可参考「客户对接_全妙公有云 iframe 定制方案」。
-
-> **注意**：多处返回参数的声明类型与示例值不一致——`GetAuditNoteProcessingStatus.UpdateTime` 声明为 `long` 但描述/示例为日期字符串（示例 JSON 中为 `0`）；`GetAvailableAuditNotes.Id` 声明为 `string` 但示例为数字 `1`；`ConfirmAndPostProcessAuditNote.Data` 声明为 `string` 但示例为数字 `33`。反序列化时建议对这些字段做宽松处理（字符串/数字兼容）。
-
-## 限制和注意事项
-
-- **删除不可恢复**：`DeleteAuditNote` 删除账户下所有可供审核使用的自定义规则库，删除后无法找回。有存档需求请先用 `DownloadAuditNote` 保存。
-- **NoteId 与删除范围**：`DeleteAuditNote` 提供选填 `NoteId`（默认 `Default`），但接口描述为「删除账户下所有可供审核使用的自定义规则库」。当前版本只有 `Default` 规则库，两者结果一致；若后续支持多规则库，请以最新文档确认删除粒度。
-- **未确认即不生效**：仅调用 `SubmitAuditNote` 不会让规则库参与审核，必须经 `ConfirmAndPostProcessAuditNote` 后处理成功。
-- **GetAvailableAuditNotes 只返回元信息**：仅能查询当前可用于审核的规则库（`Id`、`NoteId`、`UpdateTime`、`FileSize`、`NoteName`），查看具体条目需走 `DownloadAuditNote`。
-- **TaskId 必须持久化**：查询状态、确认、下载未后处理结果都依赖它，丢失后无法定位任务。
-- **请求语法不完整**：`SubmitAuditNote` 文档中的请求语法仅给出 `POST HTTP/1.1`，未列出路径；实际调用请以 OpenAPI Explorer / SDK 生成的请求为准。
-- **变更历史**：`DownloadAuditNote`、`GetAvailableAuditNotes`、`DeleteAuditNote` 均记录 2025-11-11「OpenAPI 入参发生变更」，升级 SDK 前请核对变更详情。
-- 错误码统一参见 AiMiaoBi 2023-08-01 错误中心。
+> **注意**：
+> 1.  **TaskId 的重要性**：`TaskId` 是连接上传、解析、确认和后处理全流程的唯一索引。务必妥善保存 `SubmitAuditNote` 返回的 `Data` 字段值，后续多个接口均依赖此 ID。
+> 2.  **删除操作不可恢复**：调用 [DeleteAuditNote - 删除规则库](../../raw/_short/api-aimiaobi-2023-08-01-deleteauditnote-7c2265362fc1e2b7.md) 将删除账户下所有可供审核使用的自定义规则库。**删除后无法找回**。如有存档需求，请在删除前使用 `DownloadAuditNote` 备份。
+> 3.  **API 变更历史**：部分接口（如 `DownloadAuditNote`, `DeleteAuditNote`, `GetAvailableAuditNotes`）在 2025-11-11 有入参变更。请确保您的 SDK 或 HTTP 请求逻辑与最新文档保持一致，特别是关于 `TaskId` 和 `NoteId` 的可选/必填属性变化。
+> 4.  **文件格式严格性**：对于 `xlsx` 格式，表头名称必须完全匹配“审校依据”和“依据出处”，否则可能导致解析失败或数据错位。
+> 5.  **异步处理**：上传解析和后处理均为异步过程，建议采用轮询机制查询状态，避免同步等待导致超时。
 
 ## 来源文档
 
 - [妙笔-文章审校-规则库管理](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaobi-article-proof-586a96e5a95fa4a7.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-miaobi-article-proofreading-rule-library-management)
-- [SubmitAuditNote](../../raw/_short/api-aimiaobi-2023-08-01-submitauditnote-4dd821cdf8013394.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitauditnote)
 - [DownloadAuditNote - 下载规则库](../../raw/_short/api-aimiaobi-2023-08-01-downloadauditnote-02e275cb53c50d03.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-downloadauditnote)
+- [SubmitAuditNote](../../raw/_short/api-aimiaobi-2023-08-01-submitauditnote-4dd821cdf8013394.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitauditnote)
+- [ConfirmAndPostProcessAuditNote - 确认提交规则库用于审核](../../raw/_short/api-aimiaobi-2023-08-01-confirmandpostprocessaud-84319a0fa03a0d5f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-confirmandpostprocessauditnote)
+- [DeleteAuditNote - 删除规则库](../../raw/_short/api-aimiaobi-2023-08-01-deleteauditnote-7c2265362fc1e2b7.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deleteauditnote)
 - [GetAuditNotePostProcessingStatus - 获取规则库后处理进度](../../raw/_short/api-aimiaobi-2023-08-01-getauditnotepostprocessi-0aa9857194b67f71.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getauditnotepostprocessingstatus)
 - [GetAuditNoteProcessingStatus - 查询规则库上传状态](../../raw/_short/api-aimiaobi-2023-08-01-getauditnoteprocessingst-d90bc8538711a38c.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getauditnoteprocessingstatus)
 - [GetAvailableAuditNotes - 查询可用规则库](../../raw/_short/api-aimiaobi-2023-08-01-getavailableauditnotes-ed16fde575f68a31.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getavailableauditnotes)
-- [ConfirmAndPostProcessAuditNote - 确认提交规则库用于审核](../../raw/_short/api-aimiaobi-2023-08-01-confirmandpostprocessaud-84319a0fa03a0d5f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-confirmandpostprocessauditnote)
-- [DeleteAuditNote - 删除规则库](../../raw/_short/api-aimiaobi-2023-08-01-deleteauditnote-7c2265362fc1e2b7.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deleteauditnote)
 
 

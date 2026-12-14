@@ -120,7 +120,7 @@ curl --request POST 'https://dashscope.aliyuncs.com/api/v1/files' \
   --header 'Authorization: Bearer '${DASHSCOPE_API_KEY} \
   --form 'files=@"/path/to/train.jsonl"' \
   --form 'purpose="fine-tune"' \
-  --form 'descriptions="decision-model-preview training dataset"'
+  --form 'descriptions="decision model training dataset"'
 ```
 
 返回 `file_id`（如 `976bd01a-...`），填入下方微调请求。详见[训练集与评估集](../model-data-overview/training-set-and-evaluation-set.md)与[调优数据上传规则](../../../_short/text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md)。
@@ -161,7 +161,7 @@ curl --location --request POST 'https://dashscope.aliyuncs.com/api/v1/fine-tunes
 | --- | --- | --- |
 | `training_datasets` | 是 | 训练数据集列表 |
 | `validation_datasets` | 否 | 测试数据集列表 |
-| `model` | 是 | 基础模型 ID（支持 `decision-model-preview`，或其他微调任务产出的模型 ID） |
+| `model` | 是 | 基础模型 ID（支持 `decision-model-preview-2026-09-24`，或其他微调任务产出的模型 ID） |
 | `hyper_parameters` | 否 | 超参数，见下表 |
 | `training_type` | 是 | 微调方法，选择 `efficient_sft`（LoRA 高效微调） |
 | `job_name` | 否 | 微调任务名称 |
@@ -232,7 +232,7 @@ Calibration 组看 `_after` 是否相对 `_before` 改善（`acc` 升、`brier`/
 
 ## 部署后调用
 
-部署后通过决策调用接口调用微调产物，`model` 字段传训练返回的 `finetuned_output`（如 `decision-model-preview-2026-09-24-ft-xxxxxxxx`），其余参数与调用 `decision-model-preview` 时相同：
+部署后通过决策调用接口调用微调产物，`model` 字段传训练返回的 `finetuned_output`（如 `decision-model-preview-2026-09-24-ft-xxxxxxxx`）：
 
 <a id="sec-tabs"></a>
 
@@ -367,10 +367,6 @@ print(resp.json()["answers"]["department"])
 
 ### 产物相关
 
-**Q：微调后还能用基座模型吗？**
-
-可以。基座模型 `decision-model-preview` 和微调产物独立，可同时调用。
-
 **Q：微调产物不支持什么？**
 
 同基座，不支持上下文缓存、Function Calling、联网搜索、批量推理、system message、temperature/top\_p/max\_tokens 等采样参数。
@@ -430,10 +426,6 @@ MU5×1。后付费 21 元/小时（最小计费分钟），预付费 10139 元/�
 **Q：微调后能改问题定义吗？**
 
 不能直接改。问题定义（ID/类型/instructions/criteria）变了会分布漂移，需重新准备数据重训。
-
-**Q：decision-model-preview 后续会变化吗？**
-
-为预览版，团队持续迭代。对稳定性要求高的业务建议待正式版发布后再接入。
 
 **Q：微调要多少数据起步？**
 

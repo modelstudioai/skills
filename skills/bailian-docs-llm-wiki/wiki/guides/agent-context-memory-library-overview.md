@@ -1,178 +1,83 @@
 # agent context memory library overview
 
-百炼记忆库（Memory）是为大模型提供跨会话长期记忆的 API 服务：自动从对话中抽取关键信息并持久化，在后续会话中按语义检索相关记忆并注入上下文。服务通过业务空间专属域名提供 REST API，可接入任意应用，也支持多应用共享同一记忆库；控制台侧提供记忆库管理、检索调试、观测与审计能力。本页汇总记忆类型、关键参数、调用方式与限制，详细接口定义见长期记忆 API 参考。
+阿里云百炼记忆库（Memory Library）是为大模型提供跨会话[长期记忆](../concepts/long-term-memory.md)的 API 服务，通过自动从对话中提取关键信息并持久化存储，解决上下文窗口限制导致的记忆丢失问题。它支持事实记忆、用户画像和技能记忆三种类型，并在后续对话中基于语义检索相关记忆注入上下文，使智能体能够持续理解用户偏好和历史信息。
 
-## 记忆类型与功能
+## 核心概念与记忆类型
 
-| 类型 | 来源 | 说明 | 适用场景 |
-| --- | --- | --- | --- |
-| 事实记忆 | 对话 | 自动抽取的关键事件与信息片段，如"每天上午 9 点提醒喝水" | 动态事件信息 |
-| 用户画像 | 对话 + 自定义模板 | 结构化属性（年龄、职业、爱好等），按模板字段抽取 | 固定用户属性 |
-| 技能记忆 | 可复用轨迹 | 归纳任务方法，含技能名称、描述、内容 | 相似任务复用 |
+记忆库将提取的信息分为三类，适用于不同的业务场景：
 
-> **注意**：[核心概念](../../raw/application-user-guide/agent-context/memory-library-overview/overview/concepts.md) 仅描述"事实记忆 + 用户画像"两种类型，而 [记忆库](../../raw/application-user-guide/agent-context/memory-library-overview/memory-library.md) 与 [管理记忆](../../raw/application-user-guide/agent-context/memory-library-overview/create-memory/manage-memory.md) 已包含**技能记忆**（控制台统计、审计事件、`GetSkillExport` 接口均已支持）。以三类型为准，核心概念页尚未同步。
+*   **事实记忆 (Fact Memory)**：从对话中自动提取的关键事件和信息片段（如“用户每天上午 9 点需要喝水提醒”），适用于动态变化的事件信息。
+*   **用户画像 (User Profile)**：基于自定义模板提取的结构化属性（如年龄、职业、爱好），适用于固定且需持久化的用户属性。
+*   **技能记忆 (Skill Memory)**：从可复用轨迹中归纳的任务方法，包含技能名称、描述和内容，适用于相似任务的复用。
 
-其他能力：
+记忆以**记忆实体**（通常由 `user_id` 标识）为隔离维度，不同用户的记忆互不干扰。一个账号下自带一个默认记忆库，也可创建多个记忆库以适配不同业务场景。详见 [记忆库概览](../../raw/application-user-guide/agent-context/memory-library-overview/overview.md)。
 
-- **记忆实体隔离**：以 `user_id` 为隔离维度，不同实体记忆互不干扰；也可用多个记忆库区分业务。
-- **默认记忆库**：账号自带，不可删除，可改名/改描述/加规则；预置一条"默认项目"事实记忆规则，有效期 180 天（可编辑，不可删除）。
-- **规则容量**：每个记忆库最多 50 条事实记忆规则 + 50 条用户画像规则。
-- **观测与审计**：观测按会话对照消息与记忆变更；审计按记忆库/实体/记忆 ID/时间查询新增、更新、软删除、恢复、删除，并查看前后快照。
+## 策略版本：Pro 与 Lite
 
-## 策略版本 Pro / Lite
+Add 和 Search 调用区分 **Pro** 和 **Lite** 两个策略版本，主要区别在于检索时是否开启 Rerank（结果重排序）：
 
-Add 与 Search 调用区分策略版本，核心差异是检索是否开启 Rerank（当前排序模型仅支持 `gte-rerank-v2`）。
+| 特性 | Pro 版本 | Lite 版本 |
+| :--- | :--- | :--- |
+| **Rerank** | 开启，使用重排序模型二次精排 | 关闭，跳过重排序步骤 |
+| **检索质量** | 更高，相关性更强 | 标准 |
+| **适用场景** | 对回答准确性要求高的场景 | 高频调用、成本敏感的场景 |
+| **控制方式** | Add 由规则配置决定；Search 由请求参数 `plan_version` 独立控制（默认 Pro） | 同左 |
 
-| 版本 | Rerank | 适用场景 |
-| --- | --- | --- |
-| Pro | 开启，二次精排 | 准确性优先 |
-| Lite | 关闭 | 高频调用、成本敏感 |
+> **注意**：根据 [核心概念](../../raw/application-user-guide/agent-context/memory-library-overview/overview/concepts.md) 文档，记忆库将于 **2026 年 8 月 20 日 10:00**（北京时间）正式开始商业化计费。在此之前及之后，开发者需注意免费额度的有效期及计费策略的变化。
 
-- **Add 的版本**由记忆规则的 `plan_version` 决定（创建/编辑规则时选择）。
-- **Search 的版本**由请求参数 `plan_version` 独立控制，不传默认 Pro。
-- 规则创建后可修改版本；新写入记忆遵循新版本，已写入记忆不受影响。
-- 参考单价（见 [配置记忆规则](../../raw/application-user-guide/agent-context/memory-library-overview/create-memory/configure-rules.md)）：事实记忆 Pro ¥0.03/次、Lite ¥0.018/次；用户画像 Pro ¥0.03/次、Lite ¥0.025/次。
+## 关键参数与配置
 
-> **注意**：文档中 `plan_version` 取值大小写不一致——概念页写作 `Pro`/`Lite`，[管理记忆](../../raw/application-user-guide/agent-context/memory-library-overview/create-memory/manage-memory.md) 的 cURL 示例使用 `"plan_version": "pro"`。以 API 参考中的枚举为准，调用前确认大小写。
+### 记忆规则配置
+每个记忆库最多可配置 50 条事实记忆规则和 50 条用户画像规则。在控制台或 API 中配置时需关注以下参数：
 
-## 关键参数
+*   **规则指令**：定义抽取策略，可选默认或自定义。
+*   **记忆过期时间**：可选 7 天、30 天、180 天或永不过期。默认记忆库预置的规则有效期为 180 天。
+*   **相似度阈值 (`min_score`)**：范围 `0.0~1.0`，用于过滤低相关性记忆。建议设置为 `0.5~0.7`。若召回结果为空，可适当调低此值。
+*   **最大召回数量 (`top_k`)**：控制每次检索返回的记忆条数，范围 1~100。
 
-### 记忆规则（控制台）
-
-事实记忆规则：规则名称、规则指令（默认/自定义）、自动更新（默认开启）、记忆过期时间（7/30/180 天/永不过期）、抽取策略版本。
-用户画像规则：规则名称 + 逐字段定义（字段名称、描述、初始值、策略版本）。
-
-### 检索参数（SearchMemory / 控制台"记忆检索"）
-
-| 参数 | 说明 | 建议 |
-| --- | --- | --- |
-| `user_id` | 记忆实体 ID | 与写入时一致 |
-| `messages` | 用于检索的对话记录 | — |
-| `top_k` | 最大召回数量，1~100 | 按需 |
-| `min_score` | 最小分数阈值，**仅 Pro 生效**，默认 0.3 | 调试期 0.5~0.7 |
-| `plan_version` | Pro / Lite，不传默认 Pro | — |
-| 意图判别召回 | 判断当前对话是否需要召回 | 开启 |
-| 改写 | 查询改写，提升语义匹配 | 口语化提问时开启 |
-| 排序 | 结果重排 | 高相关性要求时开启 |
-
-阈值过高会漏召，过低引入噪声；召回为空时先调低 `min_score` 排查。
-
-### 其他字段
-
-- `meta_data`：建议用于记忆分类，便于精确检索。
-- `profile_schema`：AddMemory 传入画像模板 ID，**不传则不抽取画像**。
-- `timestamp` / `created_at`：分别为消息发生时间（服务端记录，调用方不可指定）与记忆写入时间，Unix 秒级。
+### 时效性处理
+每条记忆节点均带有 `timestamp` 字段（Unix 秒级时间戳）。对于临时状态类记忆（如伤病恢复期），建议在注入 Prompt 时格式化时间戳并添加时效性指令，让模型判断记忆是否过期。仅附加时间戳而不加指令可能导致模型忽略日期信息。详见 [处理时效性记忆](../../raw/application-user-guide/agent-context/memory-library-overview/best-practices/time-sensitive-memories.md)。
 
 ## 使用方式
 
-### 服务地址与鉴权
+### 1. API 直接集成
+记忆库提供开放的 REST API，服务地址为 `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/`。主要接口包括：
 
-```
-https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/
-Authorization: Bearer $DASHSCOPE_API_KEY
-```
+*   **写入记忆**：`POST /add` (同步) 或 `POST /add-async` (异步)。传入 `messages` 和 `user_id`，系统自动提取事实。若需提取画像，需传入 `profile_schema` ID。
+*   **检索记忆**：`POST /memory_nodes/search`。传入查询消息，返回相关记忆节点。
+*   **管理记忆**：支持 `GET /memory_nodes` (列表), `PATCH /memory_nodes/{id}` (更新), `DELETE /memory_nodes/{id}` (删除)。
 
-`{WorkspaceId}` 为业务空间 ID，API Key 须属于同一业务空间。首次使用需在控制台记忆库页面点击**立即开通**。
+Python SDK 示例需安装 `agentscope-runtime`，并注意依赖约束：`pip install agentscope-runtime "mcp<2"`，以避免 mcp 2.x 版本移除 `fastmcp` 模块导致的导入错误。详见 [快速开始](../../raw/application-user-guide/agent-context/memory-library-overview/overview/quickstart.md)。
 
-### 接口一览
+### 2. Agent Harness 集成
+在阿里云百炼智能体中直接配置记忆库，无需编写代码即可实现跨会话持久记忆。适用于快速接入百炼平台的场景。
 
-| 接口 | 方法 | 路径 |
-| --- | --- | --- |
-| AddMemory | POST | `/add` |
-| AddMemoryAsync | POST | `/add-async` |
-| GetEvent | GET | `/events/{event_id}` |
-| ListMemory | GET | `/memory_nodes` |
-| SearchMemory | POST | `/memory_nodes/search`（默认仅检索事实记忆） |
-| GetMemoryNode | GET | `/memory_nodes/{memory_node_id}` |
-| UpdateMemory | PATCH | `/memory_nodes/{memory_node_id}` |
-| DeleteMemory | DELETE | `/memory_nodes/{memory_node_id}` |
-| GetSkillExport | GET | `/skill/export/{memory_node_id}` |
-| CreateProfileSchema / List / Get / Update | POST/GET/GET/PATCH | `/profile_schemas[/{id}]` |
-| GetUserProfile | GET | `/profile_schemas/{id}/user_profile` |
-
-完整清单与最小示例见 [长期记忆 API](../../raw/application-user-guide/agent-context/memory-library-overview/long-term-memory-2-0.md)。
-
-### 三步跑通（写入 → 查看 → 检索）
-
-```bash
-# 1. 写入
-curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/add \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" -H "Content-Type: application/json" \
-  -d '{"user_id":"user_001","messages":[{"role":"user","content":"每天上午9点提醒我喝水"}]}'
-
-# 2. 列出
-curl -X GET "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/memory_nodes?user_id=user_001&page_size=10&page_num=1" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
-
-# 3. 检索
-curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/memory_nodes/search \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" -H "Content-Type: application/json" \
-  -d '{"user_id":"user_001","messages":[{"role":"user","content":"我需要做什么？"}],"top_k":10,"min_score":0.3}'
-```
-
-Python SDK：`pip install agentscope-runtime`，并设置 `MEMORY_SERVICE_ENDPOINT="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory"`（未设置时 SDK 不会自动选择服务地址）。工具类位于 `agentscope_runtime.tools.modelstudio_memory`（`AddMemory` / `ListMemory` / `SearchMemory` / `CreateProfileSchema` / `GetUserProfile`），均为异步 `arun()`，用完 `close()`。
-
-> **注意**：`agentscope-runtime` 依赖 `mcp.server.fastmcp`，该模块在 mcp 2.x 中已移除。若环境为 mcp 2.x，需 `pip install agentscope-runtime "mcp<2"`，否则 import 报 `No module named 'mcp.server.fastmcp'`。详见 [快速开始](../../raw/application-user-guide/agent-context/memory-library-overview/overview/quickstart.md)。
-
-### 用户画像流程
-
-创建模板（`CreateProfileSchema`，定义 `attributes`）→ `AddMemory` 传入 `profile_schema` → `GetUserProfile` 获取属性。抽取为**异步**过程，示例中等待约 3 秒；首次查询可能无值，需按业务重试策略再查。完整 cURL/Python 见 [使用用户画像](../../raw/application-user-guide/agent-context/memory-library-overview/create-memory/user-profile.md)。
-
-### 集成路径
-
-| 方式 | 说明 |
-| --- | --- |
-| Agent Harness | 控制台配置，百炼智能体直接获得跨会话记忆，无需写代码 |
-| 工作流插件 | 百炼工作流应用执行时自动读写记忆 |
-| 自行编排 API | 自定义召回与注入链路（可做时效性处理） |
-| MCP Server / CLI / Agent Skill | 控制台"服务渠道"页查看接入方式 |
-
-第三方示例：[为 OpenClaw 配置长期记忆插件](../../raw/application-user-guide/agent-context/memory-library-overview/best-practices/modelstudio-memory-for-openclaw.md)，通过 `before_agent_start` / `agent_end` 钩子实现 autoRecall / autoCapture，配置项含 `apiKey`、`userId`（必填）、`topK`（默认 5）、`minScore`（默认 0）、`profileSchema`、`memoryLibraryId`、`projectId`。
-
-> **注意**：OpenClaw 插件的 `minScore` 取值范围为 **0–100**，与 API 侧 `min_score` 的 **0.0~1.0** 量纲不同，迁移配置时不要直接复用数值。该插件为统一配置，所有 Agent 共享同一记忆，暂不支持按 Agent 独立配置。
+### 3. 插件集成
+为工作流应用添加记忆能力，或通过第三方框架（如 OpenClaw）的插件机制集成。OpenClaw 插件通过 `before_agent_start` 和 `agent_end` 钩子自动完成记忆的捕获与召回。详见 [为 OpenClaw 配置长期记忆插件](../../raw/application-user-guide/agent-context/memory-library-overview/best-practices/modelstudio-memory-for-openclaw.md)。
 
 ## 限制与注意事项
 
-**限流**（阿里云账号级别，见 [限流说明](../../raw/application-user-guide/agent-context/memory-library-overview/integration-overview/limits.md)）：
-
-| 范围 | 限流 |
-| --- | --- |
-| 全部接口合计 | 3000 QPM |
-| `/add` | 120 QPM |
-| `/memory_nodes/search` | 300 QPM |
-
-超限返回 HTTP `429`，使用退避重试；扩容需提交工单。
-
-**数据与生命周期**：
-
-- 删除记忆库会清除其中全部记忆且**不可恢复**；默认记忆库不可删除。
-- 记忆"停用"（软删除，可恢复）与"删除"（不可恢复）是不同操作，审计中分别记录为软删除/恢复与删除。
-- 记忆抽取与画像抽取均为异步，对话结束后需等待抽取完成再查看观测/详情。
-
-**计费**：记忆库将于 **2026 年 8 月 20 日 10:00（北京时间）** 开始商业化计费；Add/Search 免费额度自商业化生效日起 3 个月有效，10,000 条免费存储长期有效。Playground 体验同样消耗额度。
-
-> **注意**：[常见问题](../../raw/application-user-guide/agent-context/memory-library-overview/integration-overview/faq.md) 称"事实记忆与用户画像暂无失效日期"，但默认记忆库预置规则的记忆过期时间为 **180 天**。实际有效期以所用记忆规则的配置为准。同一 FAQ 中"通过 UpdateProfileSchema / UpdateProfileSchema 修改 `plan_version`"存在重复笔误，事实记忆规则的版本应在控制台规则编辑页或对应规则更新接口修改。
-
-**时效性记忆**：仅注入记忆正文时，模型会把过期状态当作当前事实。推荐做法（见 [处理时效性记忆](../../raw/application-user-guide/agent-context/memory-library-overview/best-practices/time-sensitive-memories.md)）：读取 `timestamp` 格式化为 `[记录于 YYYY-MM-DD]` 前缀，**同时**在系统提示词中给出当前日期并显式要求判断时效性——只加时间戳不加指令，多数模型会忽略日期。回填历史对话时无法指定 `timestamp`，可将原始日期写入记忆正文替代。该方式仅适用于自行编排注入链路的应用；规则的"记忆过期时间"负责硬失效，两者可叠加。
-
-**其他**：本记忆库服务与 Managed Agents 的 Memory Store 分开管理，不要混用配置。
+*   **限流策略**：API 限流为阿里云账号级别。全部接口总计不超过 3000 QPM，其中 `add` 接口 120 QPM，`search` 接口 300 QPM。超出限制返回 HTTP 429，建议实施退避重试策略。
+*   **异步延迟**：记忆提取和用户画像生成是异步过程。调用 `AddMemory` 后，立即查询可能无法获取最新结果，建议等待几秒或采用轮询策略。
+*   **数据不可逆**：删除记忆库或执行硬删除操作后，数据不可恢复。若需暂时隐藏记忆，建议使用“停用”功能（软删除），而非直接删除。
+*   **多应用共享**：支持多个应用共享同一记忆库，但需注意 `user_id` 的命名空间隔离，避免不同业务线的用户数据混淆。
 
 ## 来源文档
 
-- [Memory](../../raw/application-user-guide/agent-context/memory-library-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-library-overview)
 - [记忆库概览](../../raw/application-user-guide/agent-context/memory-library-overview/overview.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/overview)
+- [Memory](../../raw/application-user-guide/agent-context/memory-library-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-library-overview)
+- [记忆库](../../raw/application-user-guide/agent-context/memory-library-overview/memory-library.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-library)
 - [核心概念](../../raw/application-user-guide/agent-context/memory-library-overview/overview/concepts.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/concepts)
 - [快速开始](../../raw/application-user-guide/agent-context/memory-library-overview/overview/quickstart.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/quickstart)
-- [记忆库](../../raw/application-user-guide/agent-context/memory-library-overview/memory-library.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-library)
 - [长期记忆 API](../../raw/application-user-guide/agent-context/memory-library-overview/long-term-memory-2-0.md) · [官网](https://help.aliyun.com/zh/model-studio/long-term-memory-2-0)
-- [创建与删除记忆库](../../raw/application-user-guide/agent-context/memory-library-overview/create-memory.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/create-memory)
 - [配置记忆规则](../../raw/application-user-guide/agent-context/memory-library-overview/create-memory/configure-rules.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/configure-rules)
+- [创建与删除记忆库](../../raw/application-user-guide/agent-context/memory-library-overview/create-memory.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/create-memory)
 - [使用用户画像](../../raw/application-user-guide/agent-context/memory-library-overview/create-memory/user-profile.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/user-profile)
-- [观测与审计](../../raw/application-user-guide/agent-context/memory-library-overview/observability.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/observability)
 - [管理记忆](../../raw/application-user-guide/agent-context/memory-library-overview/create-memory/manage-memory.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/manage-memory)
 - [记忆观测](../../raw/application-user-guide/agent-context/memory-library-overview/observability/observation.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/observation)
-- [限流说明](../../raw/application-user-guide/agent-context/memory-library-overview/integration-overview/limits.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/limits)
+- [观测与审计](../../raw/application-user-guide/agent-context/memory-library-overview/observability.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/observability)
 - [记忆审计](../../raw/application-user-guide/agent-context/memory-library-overview/observability/audit.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/audit)
+- [限流说明](../../raw/application-user-guide/agent-context/memory-library-overview/integration-overview/limits.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/limits)
 - [集成方式概览](../../raw/application-user-guide/agent-context/memory-library-overview/integration-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/integration-overview)
 - [常见问题](../../raw/application-user-guide/agent-context/memory-library-overview/integration-overview/faq.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/faq)
 - [最佳实践](../../raw/application-user-guide/agent-context/memory-library-overview/best-practices.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/best-practices)

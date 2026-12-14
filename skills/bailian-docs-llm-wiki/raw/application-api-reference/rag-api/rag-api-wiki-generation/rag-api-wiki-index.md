@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-index
 
 **POST** `/api/v1/indices/wiki/index`
 
-查询 Wiki 简介与按页面类型分组的目录条目，适合渲染知识库的目录首屏。不传 `page_types` 时返回 `SUMMARY`、`ENTITY`、`CONCEPT` 三类分组。
+适合渲染知识库的目录首屏。不传 `page_types` 时返回 `SUMMARY`、`ENTITY`、`CONCEPT` 三类分组。
 
 各分组独立统计 `total` 并给出自己的 `next_cursor`；翻页时把目标分组的 `next_cursor` 原样传回 `cursor`，`next_cursor` 为空串表示该分组已无更多数据。条目的 `slug` 可直接用于[查询 Wiki 页面详情](../rag-api-wiki-pages/rag-api-wiki-get-page.md)。
 
@@ -32,12 +32,12 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-index
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。Wiki 需已开启：可在创建知识库时开启，存量知识库可通过[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)开启。 |
-| `page_types` | 否 | array<string> | 要返回的页面类型分组，重复取值自动去重。不传或传 `[]` 时返回 `SUMMARY`、`ENTITY`、`CONCEPT` 三类分组。 页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX`。 |
-| `limit` | 否 | integer | 每个分组本次最多返回的条数。传 0 或负数按默认值处理。 默认 `50`。 最大值 200。 |
-| `cursor` | 否 | string | 分页游标，首屏不传或传空串。翻页时原样传回上一次响应中目标分组的 `next_cursor`，各分组按同一游标推进。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
+| `page_types` | 否 | array<string> | 要返回的页面类型分组，重复取值自动去重。<br>不传或传 `[]` 时返回 `SUMMARY`、`ENTITY`、`CONCEPT` 三类分组。<br>页面类型取值：<br>1\. 摘要页 `SUMMARY`<br>2\. 实体页 `ENTITY`<br>3\. 概念页 `CONCEPT`<br>4\. 总览页 `INDEX` | `["CONCEPT"]` |
+| `limit` | 否 | integer | 每个分组本次最多返回的条数。传 0 或负数按默认值处理。默认 `50`。最大值 200。 | `1` |
+| `cursor` | 否 | string | 分页游标，首屏不传或传空串。翻页时原样传回上一次响应中目标分组的 `next_cursor`，各分组按同一游标推进。 | `1` |
 
 <a id="请求示例"></a>
 
@@ -194,7 +194,60 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/index" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | Wiki 简介与按类型分组的目录。 子字段 `intro`（string，Wiki 总览的简介文本，尚未生成总览页时为空串）、`version`（integer，总览页的当前版本号，不是各目录条目的版本号。尚未生成总览页时为 0）、`groups`（array<object>，按页面类型分组的目录，无分组时为 `[]`。 元素字段：`page_type`（string，该分组对应的页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX`）、`total`（integer，该类型的页面总数，不是本次 `items` 的条数）、`items`（array<object>，当前分页窗口内的目录条目，无数据时为 `[]`。 元素字段：`slug`（string，页面的路径标识，可用于[查询 Wiki 页面详情](../rag-api-wiki-pages/rag-api-wiki-get-page.md)）、`title`（string，页面标题）、`summary`（string，页面摘要，无摘要时为空串）、`category_path`（array<string>，目录名组成的层级路径，根目录页面为 `[]`））、`next_cursor`（string，该分组下一页的游标，为空串表示该分组已无更多数据）） |
+| `data` | object | Wiki 简介与按类型分组的目录。 子字段见下表。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `intro` | string | Wiki 总览的简介文本，尚未生成总览页时为空串 |
+| `version` | integer | 总览页的当前版本号，不是各目录条目的版本号。尚未生成总览页时为 0 |
+| `groups` | array<object> | 按页面类型分组的目录，无分组时为 `[]`。 子字段见下表。 |
+
+**`data.groups` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `page_type` | string | 该分组对应的页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX` |
+| `total` | integer | 该类型的页面总数，不是本次 `items` 的条数 |
+| `items` | array<object> | 当前分页窗口内的目录条目，无数据时为 `[]`。 子字段见下表。 |
+| `next_cursor` | string | 该分组下一页的游标，为空串表示该分组已无更多数据 |
+
+**`data.groups.items` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `slug` | string | 页面的路径标识，可用于[查询 Wiki 页面详情](../rag-api-wiki-pages/rag-api-wiki-get-page.md) |
+| `title` | string | 页面标题 |
+| `summary` | string | 页面摘要，无摘要时为空串 |
+| `category_path` | array<string> | 目录名组成的层级路径，根目录页面为 `[]` |
+
+**`data.groups.items[]` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `slug` | string | 页面的路径标识，可用于[查询 Wiki 页面详情](../rag-api-wiki-pages/rag-api-wiki-get-page.md) |
+| `title` | string | 页面标题 |
+| `summary` | string | 页面摘要，无摘要时为空串 |
+| `category_path` | array<string> | 目录名组成的层级路径，根目录页面为 `[]` |
+
+**`data.groups[]` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `page_type` | string | 该分组对应的页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX` |
+| `total` | integer | 该类型的页面总数，不是本次 `items` 的条数 |
+| `items` | array<object> | 当前分页窗口内的目录条目，无数据时为 `[]`。 子字段见下表。 |
+| `next_cursor` | string | 该分组下一页的游标，为空串表示该分组已无更多数据 |
+
+**`data.groups[].items` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `slug` | string | 页面的路径标识，可用于[查询 Wiki 页面详情](../rag-api-wiki-pages/rag-api-wiki-get-page.md) |
+| `title` | string | 页面标题 |
+| `summary` | string | 页面摘要，无摘要时为空串 |
+| `category_path` | array<string> | 目录名组成的层级路径，根目录页面为 `[]` |
 
 <a id="错误码"></a>
 

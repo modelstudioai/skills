@@ -22,8 +22,6 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-get-index-monitor
 
 **POST** `/api/v1/indices/rag/index/monitor`
 
-查询指定知识库在给定时间范围内的存储用量和 QPS 监控数据。
-
 > **警告**
 >
 > 时间戳为**秒级** Unix 时间戳（不是毫秒）。建议以字符串格式传入（如 `"1780900000"`），也支持整数格式。
@@ -34,11 +32,11 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-get-index-monitor
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `indexId` | 是 | string | 知识库 ID |
-| `startTimestamp` | 是 | string 或 integer | 查询起始时间，秒级 Unix 时间戳（不是毫秒），支持字符串或整数格式（如 `"1780900000"` 或 `1780900000`） |
-| `endTimestamp` | 是 | string 或 integer | 查询结束时间，格式同 startTimestamp。结束时间最晚不超过起始时间 + 30 天 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `indexId` | 是 | string | 知识库 ID | `your-kb-id` |
+| `startTimestamp` | 是 | string 或 integer | 查询起始时间，秒级 Unix 时间戳（不是毫秒），支持字符串或整数格式（如 `"1780900000"` 或 `1780900000`） | `1780900000` |
+| `endTimestamp` | 是 | string 或 integer | 查询结束时间，格式同 startTimestamp。结束时间最晚不超过起始时间 + 30 天 | `1781000000` |
 
 <a id="请求示例"></a>
 
@@ -108,8 +106,24 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/monitor" \
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `pipelineCommercialType` | string | 知识库商业化类型，如 `standard` |
-| `storageMonitorData` | object | 存储用量监控数据。子字段 `indexStorageLimit`（number，存储上限，单位 GB）、`indexStorageUsage`（number，已用存储，单位 GB） |
-| `qpsMonitorData` | object | QPS 监控数据。子字段 `peakQps`（integer，统计区间内的峰值 QPS）、`totalRequests`（integer，窗口内请求总数）、`avgQpsOfActiveSeconds`（number，窗口内活跃秒的平均 QPS）、`monitorData`（array，按时间窗口聚合的监控数据列表，元素字段见下表） |
+| `storageMonitorData` | object | 存储用量监控数据。 子字段见下表。 |
+| `qpsMonitorData` | object | QPS 监控数据。 子字段见下表。 |
+
+**`storageMonitorData` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `indexStorageLimit` | number | 存储上限，单位 GB |
+| `indexStorageUsage` | number | 已用存储，单位 GB |
+
+**`qpsMonitorData` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `peakQps` | integer | 统计区间内的峰值 QPS |
+| `totalRequests` | integer | 窗口内请求总数 |
+| `avgQpsOfActiveSeconds` | number | 窗口内活跃秒的平均 QPS |
+| `monitorData` | array | 按时间窗口聚合的监控数据列表，元素字段见下表 |
 
 <a id="monitordata-元素字段"></a>
 
@@ -124,6 +138,30 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/monitor" \
 | `peakQpsInWindowRange` | integer | 窗口内峰值 QPS |
 | `totalRequests` | integer | 窗口内请求总数 |
 | `avgQpsOfActiveSeconds` | number | 窗口内活跃秒的平均 QPS |
-| `successData` | object | 子字段 `peakQpsInWindowRange`（integer，窗口内峰值 QPS）、`totalRequests`（integer，请求总数）、`avgQpsOfActiveSeconds`（number，活跃秒的平均 QPS） |
-| `limitData` | object | 子字段 `peakQpsInWindowRange`（integer，窗口内峰值 QPS）、`totalRequests`（integer，请求总数）、`avgQpsOfActiveSeconds`（number，活跃秒的平均 QPS） |
-| `failData` | object | 子字段 `peakQpsInWindowRange`（integer，窗口内峰值 QPS）、`totalRequests`（integer，请求总数）、`avgQpsOfActiveSeconds`（number，活跃秒的平均 QPS） |
+| `successData` | object | 子字段见下表。 |
+| `limitData` | object | 子字段见下表。 |
+| `failData` | object | 子字段见下表。 |
+
+**`successData` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `peakQpsInWindowRange` | integer | 窗口内峰值 QPS |
+| `totalRequests` | integer | 请求总数 |
+| `avgQpsOfActiveSeconds` | number | 活跃秒的平均 QPS |
+
+**`limitData` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `peakQpsInWindowRange` | integer | 窗口内峰值 QPS |
+| `totalRequests` | integer | 请求总数 |
+| `avgQpsOfActiveSeconds` | number | 活跃秒的平均 QPS |
+
+**`failData` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `peakQpsInWindowRange` | integer | 窗口内峰值 QPS |
+| `totalRequests` | integer | 请求总数 |
+| `avgQpsOfActiveSeconds` | number | 活跃秒的平均 QPS |

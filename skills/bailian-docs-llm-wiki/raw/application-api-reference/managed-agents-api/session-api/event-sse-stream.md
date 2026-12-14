@@ -76,7 +76,7 @@ ContentBlock 数组，结构同发送侧
 
 `metadata`object
 
-事件附加信息（如 thread\_id、call\_id 等）
+事件附加信息。发送事件时携带的自定义 `metadata` 会原样返回；不参与模型输入
 
 <a id="服务端推送事件类型"></a>
 

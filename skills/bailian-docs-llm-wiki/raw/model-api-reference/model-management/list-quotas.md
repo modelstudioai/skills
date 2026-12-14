@@ -132,6 +132,18 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/models/limits?mo
 
 ## 返回说明
 
+`code`String | null
+
+错误码。请求成功时为 `null`。
+
+`message`String | null
+
+错误信息。请求成功时为 `null`。
+
+`success`Boolean
+
+请求是否成功。
+
 `request_id`String
 
 请求 ID，用于问题排查。
@@ -162,39 +174,39 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/models/limits?mo
 
 `model_limit`Object | null
 
-账号级别限流，即该模型在当前账号下的总限流上限。可能为 `null`；非 `null` 时包含以下字段。
+账号级别限流，即该模型在当前账号下的总限流上限。值为 `null` 表示本接口未返回该模型的账号级限流配置，限流额度请参见[限流](../../model-user-guide/get-started-with-models/rate-limit.md)；非 `null` 时包含以下字段。
 
-`request_limit`Number
+`request_limit`Number | null
 
-请求频率限制值。
+请求频率限制值。值为 `null` 表示不限制请求频率，此时 `request_limit_period` 也为 `null`。
 
-`request_limit_period`Number
+`request_limit_period`Number | null
 
-请求限流的时间周期，单位秒。值为 `60` 表示每分钟（RPM），值为 `1` 表示每秒（QPS）。
+请求限流的时间周期，单位秒。值为 `60` 表示每分钟（RPM），值为 `1` 表示每秒（QPS）。值为 `null` 表示不限制请求频率。
 
-`usage_limit`Number
+`usage_limit`Number | null
 
 用量限制数。值为 `null` 表示无用量限制。
 
-`usage_limit_field`String
+`usage_limit_field`String | null
 
-用量限制类型，如 `total_tokens`。
+用量限制类型，如 `total_tokens`。`usage_limit` 为 `null` 时，本字段为 `null`。
 
-`usage_limit_period`Number
+`usage_limit_period`Number | null
 
-用量限制的时间周期，单位秒。
+用量限制的时间周期，单位秒。`usage_limit` 为 `null` 时，本字段为 `null`。
 
-`async_user_queue_limit`Number
+`async_user_queue_limit`Number | null
 
-异步任务排队数上限。
+异步任务排队数上限。值为 `null` 表示未设置异步任务排队数上限。
 
-`async_user_concurrency_limit`Number
+`async_user_concurrency_limit`Number | null
 
-异步任务最大并发数。
+异步任务最大并发数。值为 `null` 表示未设置异步任务并发数上限。
 
-`workspace_limit`Object
+`workspace_limit`Object | null
 
-业务空间级别限流。您可以为每个业务空间单独设置限流，但所有业务空间的总限流不能超过 `model_limit`。值为 `null` 表示未设置业务空间级别限制。包含的字段与 `model_limit` 相同。
+业务空间级别限流。可以为每个业务空间单独设置限流，但所有业务空间的总限流不能超过 `model_limit`。值为 `null` 表示未设置业务空间级别限制。包含的字段与 `model_limit` 相同。
 
 <a id="返回示例"></a>
 

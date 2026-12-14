@@ -129,19 +129,9 @@ source_url: https://help.aliyun.com/zh/model-studio/mcp-external-calls
 
 通过 MCP SDK 调用阿里云百炼 MCP 服务，编码更加灵活。
 
-以下示例使用 OpenAI SDK 与 MCP SDK 调用阿里云百炼联网搜索（WebSearch）MCP 服务，实现联网搜索。
+以下示例使用 Python（OpenAI SDK + MCP SDK）或 Java（Spring AI）调用阿里云百炼联网搜索（WebSearch）MCP 服务，实现联网搜索。
 
 1.  安装依赖。
-
-<a id="code-block"></a>
-
-```bash
-pip install openai mcp
-```
-
-2.  [配置阿里云百炼 API Key 到环境变量](../../../model-api-reference/preparations/get-api-key.md#20b17d4430qvt)。
-    
-3.  代码示例如下：
     
     <a id="sec-tabs-3"></a>
     
@@ -151,7 +141,65 @@ pip install openai mcp
     
     #### Python
     
+    <a id="code-block"></a>
+    
+    ```bash
+    pip install openai mcp
+    ```
+    
+    <a id="java"></a>
+    
+    <a id="java-h4"></a>
+    
+    #### Java
+    
+    示例使用 Spring Boot 3.5.9 和 Spring AI 1.1.5（Streamable HTTP 客户端自 Spring AI 1.1.0 起支持）。创建 Spring Boot 项目，在 `pom.xml` 中添加以下依赖：
+    
     <a id="code-block-2"></a>
+    
+    ```xml
+    <properties>
+        <java.version>17</java.version>
+        <spring-ai.version>1.1.5</spring-ai.version>
+    </properties>
+    
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+    
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-mcp-client</artifactId>
+        </dependency>
+    </dependencies>
+    ```
+    
+2.  [配置阿里云百炼 API Key 到环境变量](../../../model-api-reference/preparations/get-api-key.md#20b17d4430qvt)。
+    
+3.  代码示例如下：
+    
+    <a id="sec-tabs-4"></a>
+    
+    <a id="python-2"></a>
+    
+    <a id="python-2-h4"></a>
+    
+    #### Python
+    
+    <a id="code-block-3"></a>
     
     ```python
     # -*- coding: utf-8 -*-
@@ -224,10 +272,90 @@ pip install openai mcp
         asyncio.run(main())
     ```
     
-4.  运行代码，结果如下：
+    <a id="java-2"></a>
+    
+    <a id="java-2-h4"></a>
+    
+    #### Java
+    
+    `application.yml`：
+    
+    <a id="code-block-4"></a>
+    
+    ```yaml
+    spring:
+      main:
+        web-application-type: none
+      ai:
+        openai:
+          api-key: ${DASHSCOPE_API_KEY}
+          # Spring AI 会自动拼接 /v1/chat/completions，base-url 不要带 /v1
+          base-url: https://dashscope.aliyuncs.com/compatible-mode
+          chat:
+            options:
+              model: qwen-max
+        mcp:
+          client:
+            streamable-http:
+              connections:
+                websearch:
+                  # url 只填协议和域名，endpoint 填 MCP 服务路径
+                  url: https://dashscope.aliyuncs.com
+                  endpoint: /api/v1/mcps/WebSearch/mcp
+    ```
+    
+    将以下代码保存为 `src/main/java/demo/Application.java`：
+    
+    <a id="code-block-5"></a>
+    
+    ```java
+    package demo;
+    
+    import io.modelcontextprotocol.client.transport.customizer.McpSyncHttpClientRequestCustomizer;
+    import org.springframework.ai.chat.client.ChatClient;
+    import org.springframework.ai.tool.ToolCallbackProvider;
+    import org.springframework.boot.ApplicationRunner;
+    import org.springframework.boot.SpringApplication;
+    import org.springframework.boot.autoconfigure.SpringBootApplication;
+    import org.springframework.context.annotation.Bean;
+    
+    @SpringBootApplication
+    public class Application {
+    
+        public static void main(String[] args) {
+            SpringApplication.run(Application.class, args);
+        }
+    
+        // 在 MCP 请求头中添加 API Key
+        @Bean
+        McpSyncHttpClientRequestCustomizer authCustomizer() {
+            String apiKey = System.getenv("DASHSCOPE_API_KEY");
+            return (request, connectionName, uri, method, context) ->
+                    request.header("Authorization", "Bearer " + apiKey);
+        }
+    
+        // 注册 MCP 工具，并自动完成模型与工具之间的调用循环
+        @Bean
+        ApplicationRunner runner(ChatClient.Builder builder, ToolCallbackProvider toolCallbackProvider) {
+            return args -> {
+                String answer = builder
+                        .defaultToolCallbacks(toolCallbackProvider)
+                        .build()
+                        .prompt("搜索一下阿里云百炼MCP的最新进展")
+                        .call()
+                        .content();
+                System.out.println(answer);
+            };
+        }
+    }
+    ```
+    
+    `McpSyncHttpClientRequestCustomizer` 用于在 MCP 请求头中添加 `Authorization`。`ToolCallbackProvider` 由 Spring AI 自动装配，将 MCP 工具注册到 `ChatClient`；模型调用工具时，Spring AI 自动执行并回传结果。启动 `Application` 的 `main` 方法，或执行 `mvn spring-boot:run`。
+    
+4.  以 Python 示例为例，运行结果如下：
     
 
-<a id="code-block-3"></a>
+<a id="code-block-6"></a>
 
 ```text
 正在联网搜索...

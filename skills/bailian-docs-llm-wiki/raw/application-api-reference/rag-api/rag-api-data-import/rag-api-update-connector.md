@@ -22,8 +22,6 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-update-connector
 
 **POST** `/api/v1/connector/dash/updateConnector`
 
-开启或关闭当前工作空间内目标 FILE 数据集的 ACL 权限。
-
 > **说明**
 >
 > `aclEnabled` 传 `false` 时，服务端会查询知识库引用情况；关闭成功后清空数据集内文件的当前权限。
@@ -34,10 +32,10 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-update-connector
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `connectorId` | 是 | string | 当前工作空间内目标 FILE 数据集的 ID。 |
-| `aclEnabled` | 是 | boolean | `true` 开启；`false` 关闭，服务端会查询知识库引用情况。关闭成功后清空数据集内文件的当前权限。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `connectorId` | 是 | string | 当前工作空间内目标 FILE 数据集的 ID。 | `conn_abc123` |
+| `aclEnabled` | 是 | boolean | `true` 开启；`false` 关闭，服务端会查询知识库引用情况。关闭成功后清空数据集内文件的当前权限。 | `true` |
 
 <a id="请求示例"></a>
 
@@ -91,8 +89,14 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/updateConnector" \
 | `code` | string | 响应码，成功时为 `Success`。失败时返回业务错误码。 |
 | `message` | string | 错误或提示信息，成功时为空字符串。失败时说明原因。 |
 | `requestId` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `data` | object | 更新结果。子字段 `connectorId`（string，成功时返回本次更新的数据集 ID）。 |
+| `data` | object | 更新结果。 子字段见下表。 |
 | `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `connectorId` | string | 成功时返回本次更新的数据集 ID |
 
 <a id="错误码"></a>
 

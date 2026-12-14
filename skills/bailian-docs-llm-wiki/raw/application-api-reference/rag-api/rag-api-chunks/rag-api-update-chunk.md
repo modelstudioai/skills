@@ -22,8 +22,6 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-update-chunk
 
 **POST** `/api/v1/indices/rag/index/chunk/update`
 
-更新指定切片的内容。
-
 > **说明**
 >
 > 切片内容长度需在 10-6000 字符之间。
@@ -34,14 +32,14 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-update-chunk
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `pipelineId` | 是 | string | 知识库 ID，即 [createIndex](../rag-api-knowledge-base/rag-api-create-index.md) 接口返回的 `data.pipelineId` |
-| `chunkId` | 是 | string | 待修改的切片 ID，可通过 [listChunks](rag-api-list-chunks.md) 接口获取，取返回结果中 `node.metadata._id` 字段 |
-| `dataId` | 是 | string | 文件 ID，即 [addFile](../rag-api-data-import/rag-api-add-file.md) 接口返回的 `fileId`，也可通过 [listChunks](rag-api-list-chunks.md) 的 `node.metadata.doc_id` 获取 |
-| `content` | 是 | string | 切片内容，长度需在 10-6000 字符之间，且不能超过创建知识库时设定的最大分段长度 |
-| `title` | 否 | string | 切片标题，长度 0~50 字符。传入空字符串可清空标题；不传此参数则保持原标题不变 |
-| `isDisplayedChunkContent` | 是 | boolean | 是否参与知识库检索。`true`：参与检索；`false`：不参与检索 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `pipelineId` | 是 | string | 知识库 ID，即 [createIndex](../rag-api-knowledge-base/rag-api-create-index.md) 接口返回的 `data.pipelineId` | `your_index_id` |
+| `chunkId` | 是 | string | 待修改的切片 ID，可通过 [listChunks](rag-api-list-chunks.md) 接口获取，取返回结果中 `node.metadata._id` 字段 | `chunk_abc123` |
+| `dataId` | 是 | string | 文件 ID，即 [addFile](../rag-api-data-import/rag-api-add-file.md) 接口返回的 `fileId`，也可通过 [listChunks](rag-api-list-chunks.md) 的 `node.metadata.doc_id` 获取 | `data_xyz789` |
+| `content` | 是 | string | 切片内容，长度需在 10-6000 字符之间，且不能超过创建知识库时设定的最大分段长度 | `更新后的切片内容，长度需在 10-6000 字符之间。` |
+| `title` | 否 | string | 切片标题，长度 0~50 字符。传入空字符串可清空标题；不传此参数则保持原标题不变 | `更新后的标题` |
+| `isDisplayedChunkContent` | 是 | boolean | 是否参与知识库检索。`true`：参与检索；`false`：不参与检索 | `true` |
 
 <a id="请求示例"></a>
 

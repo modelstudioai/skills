@@ -58,6 +58,7 @@ bl auth login --oauth --no-browser
 -   OAuth 应用 ID、授权地址和换票端点已内置，首次登录无需再传 `--client-id` 和 `--authorization-url`；需要覆盖时再使用。
 -   命令使用授权码与 PKCE 获取 OAuth 凭据，再换取 STS；STS 同时用于控制台和 OpenAPI 调用。
 -   浏览器模式使用本机回环地址，端口可能随机，但协议、主机和路径必须匹配，CLI 仅接受 `/oauth/callback`。`--no-browser` 默认使用 `http://127.0.0.1:12345/oauth/callback`，不监听本地端口，浏览器提示连接失败属正常；把地址栏中完整回调 URL（含 `code` 和 `state`）粘回同一个 CLI 会话即可。SSH 使用 `ssh -t user@host 'bl auth login --oauth --no-browser'`，Docker 使用 `docker exec -it`。这是交互式人工授权，不是设备码登录或无人值守的 CI 鉴权；终端无法隐藏回显时，回调 URL 可能显示在终端。
+-   自 CLI 2.22.0 起，在类 Unix 系统上使用 `--oauth --no-browser` 时，可在隐藏输入的回调 URL 提示处按 `Ctrl+Z` 取消本次登录并恢复终端。
 -   该方式不会创建模型 API Key；模型调用仍需配置 API Key。
 -   OAuth 凭据以明文保存在配置目录的 `oauth/` 下，请妥善保管，不要共享或备份到不受保护的位置；`bl auth logout --aliyun` 可撤销。
 

@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-get-page
 
 **POST** `/api/v1/indices/wiki/pages/get`
 
-按 `slug` 查询单个 Wiki 页面的正文、摘要、来源文档与页面间的链接关系。`slug` 从[查询页面列表](rag-api-wiki-list-pages.md)获取。
+`slug` 从[查询页面列表](rag-api-wiki-list-pages.md)获取。
 
 <a id="请求体"></a>
 
@@ -30,10 +30,10 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-get-page
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。Wiki 需已开启：可在创建知识库时开启，存量知识库可通过[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)开启。 |
-| `slug` | 是 | string | 页面路径标识，取自[查询页面列表](rag-api-wiki-list-pages.md)。按原样传回，区分大小写。最长 255 字节（UTF-8）。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
+| `slug` | 是 | string | 页面路径标识，取自[查询页面列表](rag-api-wiki-list-pages.md)。按原样传回，区分大小写。最长 255 字节（UTF-8）。 | `concept/rag` |
 
 <a id="请求示例"></a>
 
@@ -156,7 +156,42 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/pages/get" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 页面详情。 子字段 `wiki_page_id`（string，页面 ID，页面的稳定标识。更新、删除与回滚页面时与 `slug` 一起回传，两者必须对应同一页面，不匹配时返回 `Index.WikiPageVersionConflict`）、`slug`（string，页面路径标识，知识库内唯一）、`title`（string，页面标题）、`page_type`（string，页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX`）、`summary`（string，页面摘要，无摘要时为空串）、`content`（string，页面正文，Markdown 格式，无正文时为空串）、`aliases`（array<string>，页面别名，无别名时为 `[]`）、`folder_id`（string，所在目录 ID。根目录页面不返回该字段）、`category_path`（array<string>，目录名组成的层级路径，如 `["技术", "检索"]`。根目录页面为 `[]`）、`out_links`（array<string>，本页链出的页面 slug，无链出时为 `[]`）、`in_links`（array<string>，链入本页的页面 slug，无链入时为 `[]`）、`source_docs`（array<object>，生成该页面的来源文档，已去重，不含文档原文。无来源时为 `[]`。 元素字段：`doc_id`（string，来源文档 ID）、`doc_name`（string，来源文档名称，文档无名时不返回该字段））、`version`（integer，当前版本号，从 1 起。更新、删除与回滚页面时需回传该值做并发校验）、`edit_type`（string，当前版本的产生方式：`AUTO` 自动生成、`AGENT` 由 Agent 对话工具修改、`USER` 人工编辑、`REVERT` 回滚产生）、`created_at`（integer，创建时间，毫秒级 Unix 时间戳）、`updated_at`（integer，最后更新时间，毫秒级 Unix 时间戳） |
+| `data` | object | 页面详情。 子字段见下表。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `wiki_page_id` | string | 页面 ID，页面的稳定标识。更新、删除与回滚页面时与 `slug` 一起回传，两者必须对应同一页面，不匹配时返回 `Index.WikiPageVersionConflict` |
+| `slug` | string | 页面路径标识，知识库内唯一 |
+| `title` | string | 页面标题 |
+| `page_type` | string | 页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX` |
+| `summary` | string | 页面摘要，无摘要时为空串 |
+| `content` | string | 页面正文，Markdown 格式，无正文时为空串 |
+| `aliases` | array<string> | 页面别名，无别名时为 `[]` |
+| `folder_id` | string | 所在目录 ID。根目录页面不返回该字段 |
+| `category_path` | array<string> | 目录名组成的层级路径，如 `["技术", "检索"]`。根目录页面为 `[]` |
+| `out_links` | array<string> | 本页链出的页面 slug，无链出时为 `[]` |
+| `in_links` | array<string> | 链入本页的页面 slug，无链入时为 `[]` |
+| `source_docs` | array<object> | 生成该页面的来源文档，已去重，不含文档原文。无来源时为 `[]`。 子字段见下表。 |
+| `version` | integer | 当前版本号，从 1 起。更新、删除与回滚页面时需回传该值做并发校验 |
+| `edit_type` | string | 当前版本的产生方式：`AUTO` 自动生成、`AGENT` 由 Agent 对话工具修改、`USER` 人工编辑、`REVERT` 回滚产生 |
+| `created_at` | integer | 创建时间，毫秒级 Unix 时间戳 |
+| `updated_at` | integer | 最后更新时间，毫秒级 Unix 时间戳 |
+
+**`data.source_docs` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `doc_id` | string | 来源文档 ID |
+| `doc_name` | string | 来源文档名称，文档无名时不返回该字段 |
+
+**`data.source_docs[]` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `doc_id` | string | 来源文档 ID |
+| `doc_name` | string | 来源文档名称，文档无名时不返回该字段 |
 
 <a id="错误码"></a>
 

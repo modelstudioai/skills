@@ -1,106 +1,105 @@
 # agent development api aimiaobi 2023 08 01 dir miaobi article re 7fa1a70dc1d76a16
 
-本页汇总百炼「妙笔 - 文章审校 - 词库管理」目录下 AiMiaoBi 2023-08-01 版本的 8 个 OpenAPI，用于维护文章审校所使用的自定义词库（关键词、建议词、审核依据、例外语句）。接口分为两类：单条记录的增删改查（CRUD），以及基于文件的异步批量导入/导出任务。所有接口均以 `WorkspaceId`（百炼业务空间 ID）为必填参数，可在 OpenAPI Explorer 中直接调试并生成 SDK 示例。
+本文档介绍阿里云百炼平台“妙笔”产品中文章审校功能的自定义词库管理 API。开发者可通过这些接口实现词库记录的增删改查，以及批量导入导出词库文件，从而提升 AI 文本生成或审校过程中的术语准确性与规范性。
 
-## 接口清单
+## 核心功能概览
 
-| 接口 | 用途 | RAM Action | 访问级别 |
-| --- | --- | --- | --- |
-| ListAuditTerms | 分页获取词库记录 | `aimiaobi:ListAuditTerms` | list |
-| AddAuditTerms | 新增词库记录 | `aimiaobi:AddAuditTerms` | create |
-| EditAuditTerms | 编辑词库记录 | `aimiaobi:EditAuditTerms` | update |
-| DeleteAuditTerms | 按 ID 列表批量删除 | `aimiaobi:DeleteAuditTerms` | delete |
-| SubmitImportTermsTask | 提交导入任务 | `aimiaobi:SubmitImportTermsTask` | none |
-| FetchImportTermsTask | 查询导入任务状态 | `aimiaobi:FetchImportTermsTask` | none |
-| SubmitExportTermsTask | 提交导出任务 | `aimiaobi:SubmitExportTermsTask` | none |
-| FetchExportTermsTask | 查询导出任务状态与下载地址 | `aimiaobi:FetchExportTermsTask` | none |
+该模块主要包含两类操作：
+1. **单条记录管理**：支持对自定义审核词库进行添加、编辑、删除和列表查询。
+2. **批量任务处理**：支持通过异步任务方式提交词库文件的导入与导出请求，并查询任务状态及结果。
 
-完整目录见 [妙笔-文章审校-词库管理](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaobi-article-revie-5fae5895088bd492.md)。上述接口均不支持资源级授权，资源类型为「全部资源（`*`）」，无条件关键字与关联操作。
+所有接口均归属于 `AiMiaoBi` 服务，版本号为 `2023-08-01`。详细的功能列表可参考 [妙笔-文章审校-词库管理](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaobi-article-revie-5fae5895088bd492.md)。
 
-## 关键参数
+## 关键参数说明
 
-### 公共参数
+调用所有相关 API 时，必须提供以下基础参数：
 
-- `WorkspaceId`（string，必填）：百炼业务空间唯一标识，形如 `llm-xx`。
-- `TermsName`（string，可选）：词典名称，不填默认为 `Default`。用于隔离多套词库。
+| 参数名 | 类型 | 必填 | 描述 |
+| :--- | :--- | :--- | :--- |
+| `WorkspaceId` | string | 是 | 阿里云百炼业务空间唯一标识（例如 `llm-xx`）。需确保当前账号拥有该空间的权限。 |
 
-### 词库记录字段
+此外，不同接口还有特定的业务参数，如 `Keyword`（关键词）、`SuggestWord`（建议词）、`TermsName`（词典名称，默认值为 `Default`）等。
 
-| 字段 | 类型 | 说明 | 示例 |
-| --- | --- | --- | --- |
-| `Keyword` | string | 关键词（被审校命中的词） | 龘 |
-| `SuggestWord` | string | 建议词（替换/提示文案） | 龘(dá) |
-| `TermsDesc` | string | 审核依据说明 | 龙行龘龘出自四库本《玉篇》…… |
-| `ExceptionWord` | array\<string\> | 例外语句，命中时不触发审校 | — |
-| `Id` | string / long | 记录主键 ID | 20103 |
+## API 使用指南
 
-### 各接口差异
+### 1. 词库记录 CRUD 操作
 
-- **ListAuditTerms**：分页参数 `NextToken` + `MaxResults`；返回 `Data`（记录数组）、`TotalCount`、`NextToken`、`MaxResults`。详见 [ListAuditTerms - 获取自定义词库记录](../../raw/_short/api-aimiaobi-2023-08-01-listauditterms-1cf5da35bc82f01e.md)。
-- **AddAuditTerms**：除 `WorkspaceId` 外全部字段可选；返回 `Data`（boolean，已弃用）与 `DataV1.Id`（新记录主键）。
-- **EditAuditTerms**：通过 `Id` 定位记录，可更新 `Keyword`、`SuggestWord`、`TermsDesc`、`ExceptionWord`；返回 `Data`（boolean）。请求参数中**不包含** `TermsName`。
-- **DeleteAuditTerms**：`IdList`（array\<long\>）批量删除，返回 `Data`（boolean）。
-- **SubmitImportTermsTask**：`FileKey`（string，必填），形如 `oss://default/oss-bucket-name/aimiaobi/2021/07/01/1625126400000/1.docx`；返回 `Data.TaskId`。
-- **SubmitExportTermsTask**：仅需 `WorkspaceId`（可选 `TermsName`）；返回 `Data.TaskId`。
-- **FetchImportTermsTask**：入参 `TaskId`；返回 `Data.Status`。
-- **FetchExportTermsTask**：入参 `TaskId`；返回 `Data.Status` 与 `Data.FileUrl`（导出文件下载地址）。
+#### 添加词库记录 (AddAuditTerms)
+用于新增一条自定义审核规则。
+*   **RAM Action**: `aimiaobi:AddAuditTerms`
+*   **关键输入**: `Keyword`, `SuggestWord`, `TermsDesc`, `ExceptionWord` (数组), `TermsName`。
+*   **返回数据**: 成功时返回 `DataV1.Id`，这是后续编辑或删除该记录所需的主键 ID。
+*   **注意**: 旧版字段 `Data` (boolean) 已弃用，建议使用 `DataV1` 获取主键。详见 [AddAuditTerms - 添加自定义词库记录](../../raw/_short/api-aimiaobi-2023-08-01-addauditterms-c2e7e65e3718af44.md)。
 
-### 统一响应结构
+#### 编辑词库记录 (EditAuditTerms)
+用于修改已有的词库记录。
+*   **RAM Action**: `aimiaobi:EditAuditTerms`
+*   **关键输入**: 必须提供 `Id` (主键)，以及需要更新的字段如 `Keyword`, `SuggestWord` 等。
+*   **返回数据**: `Data` (boolean) 表示更新是否成功。
 
-所有接口返回 `RequestId`、`Success`（boolean）、`Code`、`Message`、`HttpStatusCode` 与业务字段 `Data`。判断成功应以 `Success` / `HttpStatusCode` 为准，`Code` 示例值 `DataNotExists` 仅为文档占位示例，不代表成功响应的固定取值。
+#### 删除词库记录 (DeleteAuditTerms)
+用于批量删除指定的词库记录。
+*   **RAM Action**: `aimiaobi:DeleteAuditTerms`
+*   **关键输入**: `IdList` (array of long)，指定要删除的记录 ID 列表。
+*   **返回数据**: `Data` (boolean) 表示删除是否成功。
 
-## 使用方式
+#### 获取词库列表 (ListAuditTerms)
+用于分页查询自定义词库记录。
+*   **RAM Action**: `aimiaobi:ListAuditTerms`
+*   **关键输入**: `NextToken` (分页令牌), `MaxResults` (每页最大记录数), `TermsName`。
+*   **返回数据**: `Data` 数组包含具体的词库对象（含 `Id`, `Keyword`, `SuggestWord` 等），以及分页信息 `TotalCount` 和 `NextToken`。
+*   **变更提示**: 该接口的入参和返回结构在 2025-11-11 有过变更，请检查最新 SDK 定义。详见 [ListAuditTerms - 获取自定义词库记录](../../raw/_short/api-aimiaobi-2023-08-01-listauditterms-1cf5da35bc82f01e.md)。
 
-### 单条记录维护
+### 2. 批量导入/导出任务
 
-1. 调用 `AddAuditTerms` 写入词条，从 `DataV1.Id` 取回主键并落库保存。参见 [AddAuditTerms - 添加自定义词库记录](../../raw/_short/api-aimiaobi-2023-08-01-addauditterms-c2e7e65e3718af44.md)。
-2. 用 `ListAuditTerms` 按 `TermsName` 分页拉取，循环携带上一次返回的 `NextToken` 直至为空。
-3. 需要修改时用 `EditAuditTerms` + `Id`；批量清理用 `DeleteAuditTerms` + `IdList`。
+由于词库可能包含大量条目，系统采用异步任务机制处理文件导入导出。
 
-### 批量导入
+#### 提交导入任务 (SubmitImportTermsTask)
+上传词库文件以批量创建记录。
+*   **前置步骤**: 需先调用通用文件上传接口 (`GenerateUploadConfig`) 获取 `FileKey`。
+*   **关键输入**: `FileKey` (OSS 路径字符串), `TermsName`。
+*   **返回数据**: `TaskId`，用于后续轮询任务状态。
+*   **参考**: [SubmitImportTermsTask - 提交导入词库任务](../../raw/_short/api-aimiaobi-2023-08-01-submitimporttermstask-a5e8e8627cfa2b43.md)。
 
-1. 先通过「通用接口 - 文件上传下载」的 `GenerateUploadConfig` 生成上传配置并上传词库文件，得到 `FileKey`。
-2. 调用 `SubmitImportTermsTask`（传 `FileKey`、可选 `TermsName`），拿到 `TaskId`。
-3. 轮询 `FetchImportTermsTask`，直到 `Status` 进入终态。
+#### 查询导入结果 (FetchImportTermsTask)
+*   **关键输入**: `TaskId`。
+*   **返回数据**: `Status` 字段指示任务状态。
+    *   `PENDING`: 待执行
+    *   `RUNNING`: 执行中
+    *   `SUCCESSED`: 成功
+    *   `FAILED`: 失败
+    *   `CANCELLED`: 取消
+    *   `SUSPENDED`: 暂停
 
-### 批量导出
+#### 提交导出任务 (SubmitExportTermsTask)
+将现有词库导出为文件。
+*   **关键输入**: `TermsName`。
+*   **返回数据**: `TaskId`。
 
-1. 调用 `SubmitExportTermsTask`（可选 `TermsName`）获取 `TaskId`。
-2. 轮询 [FetchExportTermsTask - 获取导出词库任务结果](../../raw/_short/api-aimiaobi-2023-08-01-fetchexporttermstask-029fa7b5f8e826dd.md)，`Status` 为 `SUCCESSED` 后从 `FileUrl` 下载文件。
+#### 查询导出结果 (FetchExportTermsTask)
+*   **关键输入**: `TaskId`。
+*   **返回数据**: 
+    *   `Status`: 同上。
+    *   `FileUrl`: 当状态为 `SUCCESSED` 时，返回下载链接。
 
-### 任务状态枚举
+## 限制与注意事项
 
-`PENDING`（待执行）、`RUNNING`（执行中）、`SUCCESSED`（成功）、`SUSPENDED`（暂停）、`FAILED`（失败）、`CANCELLED`（取消）。
-
-建议以 `SUCCESSED` / `FAILED` / `CANCELLED` 作为轮询终止条件，`SUSPENDED` 需人工介入或继续等待；轮询应设置间隔与超时上限。
-
-## 限制和注意事项
-
-- **主键类型不一致**：`AddAuditTerms` 返回 `DataV1.Id` 为 long（示例为 32 位十六进制串），`EditAuditTerms` 的 `Id` 为 string（示例 `20103`），`DeleteAuditTerms` 的 `IdList` 元素为 long（示例 `4463`），`ListAuditTerms` 的 `Id` 为 string（示例 `1`）。跨接口传递 ID 时建议统一按字符串保存、按目标接口要求转换，避免精度丢失。
-- **`TermsName` 覆盖不全**：`EditAuditTerms` 与 `DeleteAuditTerms` 未提供 `TermsName` 参数，只能按 `Id` 操作；多词典场景需自行维护 ID 与词典的映射关系。
-- **异步任务无同步返回**：导入/导出必须「Submit + Fetch」两步，Submit 只返回 `TaskId`，不代表导入完成；导入结果需通过 `ListAuditTerms` 复核。
-- **导入文件依赖 OSS FileKey**：不能直接上传文件流，必须先走 `GenerateUploadConfig` 流程，详见 [SubmitImportTermsTask - 提交导入词库任务](../../raw/_short/api-aimiaobi-2023-08-01-submitimporttermstask-a5e8e8627cfa2b43.md)。
-- **权限策略**：四个任务类接口的访问级别标注为 `none`，但仍需在 RAM 策略中显式授予对应 `aimiaobi:*` Action 才能调用。
-- **错误码**：统一查阅 AiMiaoBi 2023-08-01 错误中心（`https://api.aliyun.com/document/AiMiaoBi/2023-08-01/errorCode`）。
-
-> **注意**：`AddAuditTerms` 的 `Data`（boolean）字段已标注「已弃用」，请改用 `DataV1.Id` 获取新记录主键；旧代码若依赖 `Data == true` 判断成功，应迁移到 `Success` + `DataV1`。
-
-> **注意**：[FetchImportTermsTask - 获取导入词库任务结果](../../raw/_short/api-aimiaobi-2023-08-01-fetchimporttermstask-12ad325ce266ad04.md) 中 `TaskId` 的描述与示例被误写为「文件 FileKey / oss://...docx」，与 `SubmitImportTermsTask` 返回的 `TaskId`（如 `3f7045e099474ba28ceca1b4eb6d6e21`）不符。实际应传入 Submit 接口返回的任务 ID，而非 OSS 路径。
-
-> **注意**：`FetchExportTermsTask` 返回的 `FileUrl` 字段描述被误写为「任务 ID」，其实际含义是导出文件的下载 URL（示例 `https//xxxx` 亦为占位值）。
-
-> **注意**：`ListAuditTerms`、`AddAuditTerms`、`SubmitImportTermsTask`、`SubmitExportTermsTask` 在 2025-11-11 发生了入参/返回结构变更（`ListAuditTerms` 同时变更了返回结构）。使用早期生成的 SDK 或缓存的接口定义时，请重新核对参数并升级 SDK；`EditAuditTerms`、`DeleteAuditTerms` 及两个 Fetch 接口暂无变更历史。
+> **注意**：
+> 1. **API 版本变更**：部分接口（如 `AddAuditTerms`, `ListAuditTerms`, `SubmitImportTermsTask` 等）在 2025-11-11 有入参或返回结构的变更记录。集成前请务必核对 OpenAPI Explorer 中的最新定义，避免使用已弃用的字段（如 `AddAuditTerms` 中的 `Data` boolean 字段）。
+> 2. **权限配置**：调用这些 API 需要在 RAM 策略中授予对应的 `aimiaobi:*` 权限点。若使用子账号，请确保其具备目标 `WorkspaceId` 的访问权限。
+> 3. **异步任务轮询**：导入和导出均为异步操作，客户端应实现合理的轮询逻辑（建议间隔几秒查询一次 `Fetch...Task` 接口），直到状态变为 `SUCCESSED` 或 `FAILED`。不要假设提交后立即完成。
+> 4. **文件上传依赖**：使用 `SubmitImportTermsTask` 前，必须先通过通用的文件上传接口获取有效的 `FileKey`，直接传入本地路径或无效 Key 会导致任务失败。
 
 ## 来源文档
 
 - [妙笔-文章审校-词库管理](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaobi-article-revie-5fae5895088bd492.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-miaobi-article-review-thesaurus-management)
-- [ListAuditTerms - 获取自定义词库记录](../../raw/_short/api-aimiaobi-2023-08-01-listauditterms-1cf5da35bc82f01e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listauditterms)
 - [AddAuditTerms - 添加自定义词库记录](../../raw/_short/api-aimiaobi-2023-08-01-addauditterms-c2e7e65e3718af44.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-addauditterms)
 - [EditAuditTerms - 编辑自定义词库记录](../../raw/_short/api-aimiaobi-2023-08-01-editauditterms-ce093d7e95e2db64.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-editauditterms)
-- [DeleteAuditTerms - 删除指定词库记录](../../raw/_short/api-aimiaobi-2023-08-01-deleteauditterms-dcec0441ef3384b0.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deleteauditterms)
-- [SubmitImportTermsTask - 提交导入词库任务](../../raw/_short/api-aimiaobi-2023-08-01-submitimporttermstask-a5e8e8627cfa2b43.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitimporttermstask)
-- [SubmitExportTermsTask - 提交导出词库任务](../../raw/_short/api-aimiaobi-2023-08-01-submitexporttermstask-ded711ad9a7779f9.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitexporttermstask)
+- [ListAuditTerms - 获取自定义词库记录](../../raw/_short/api-aimiaobi-2023-08-01-listauditterms-1cf5da35bc82f01e.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listauditterms)
 - [FetchImportTermsTask - 获取导入词库任务结果](../../raw/_short/api-aimiaobi-2023-08-01-fetchimporttermstask-12ad325ce266ad04.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-fetchimporttermstask)
+- [SubmitImportTermsTask - 提交导入词库任务](../../raw/_short/api-aimiaobi-2023-08-01-submitimporttermstask-a5e8e8627cfa2b43.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitimporttermstask)
+- [DeleteAuditTerms - 删除指定词库记录](../../raw/_short/api-aimiaobi-2023-08-01-deleteauditterms-dcec0441ef3384b0.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deleteauditterms)
 - [FetchExportTermsTask - 获取导出词库任务结果](../../raw/_short/api-aimiaobi-2023-08-01-fetchexporttermstask-029fa7b5f8e826dd.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-fetchexporttermstask)
+- [SubmitExportTermsTask - 提交导出词库任务](../../raw/_short/api-aimiaobi-2023-08-01-submitexporttermstask-ded711ad9a7779f9.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitexporttermstask)
 
 

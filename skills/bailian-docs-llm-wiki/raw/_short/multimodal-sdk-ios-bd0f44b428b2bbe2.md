@@ -28,7 +28,7 @@ MultiModalDialog SDK是阿里云通义团队提供的支持音视频端到端多
 
 > **警告**
 >
-> 移动端集成请勿在客户端代码中硬编码或存储永久 API Key。建议将永久 API Key 保存在应用服务端，由服务端[生成临时 API Key](../model-api-reference/more-about-models/generate-temporary-api-key.md)并下发给客户端，降低密钥泄漏风险。
+> 移动端集成请勿在客户端代码中硬编码或存储永久 API Key。优先使用[服务端代理接入](multimodal-sdk-server-proxy-7ad09992ba103abf.md)，由自建服务端代理转发请求，真实 API Key 全程不出服务器；不便自建代理时，可将永久 API Key 保存在应用服务端，由服务端[生成临时 API Key](../model-api-reference/more-about-models/generate-temporary-api-key.md)并下发给客户端，降低密钥泄漏风险。
 
 <a id="交互数据链路说明"></a>
 

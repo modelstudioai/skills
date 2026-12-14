@@ -1,156 +1,111 @@
 # managed agents api skills api
 
-Skills API 是百炼 Managed Agents 下用于管理「技能包」的一组 REST 接口。技能以 zip 包形式封装工具组合与说明文档（根目录必须包含 `SKILL.md`），上传后经平台安全扫描，通过后才能挂载到智能体。接口分为两层资源：Skill（技能元数据）与 Skill Version（具体版本），挂载时必须锁定到具体版本号。
+Managed Agents API 的 Skills 模块允许开发者通过 zip 包封装工具组合与文档，实现技能的创建、版本管理及挂载。技能上传后需经过安全扫描，仅状态为 `active` 的版本可被智能体使用，且挂载时必须锁定具体版本号而非 `latest`。该模块提供了完整的 CRUD 接口及版本控制能力，支持自建（customer）与官方（official）两种来源的技能管理。
 
-## 资源模型与前提
+## 核心概念与生命周期
 
-- **Skill**：ID 格式 `skill_xxx`，`type=skill`，`name` / `description` 由服务端从 zip 包内 `SKILL.md` 解析，不由请求方传入。
-- **Skill Version**：ID 格式 `skillver_xxx`，`type=skill_version`，`version` 由服务端生成（如 `1.0`、`1.1`）。
-- 调用前需完成 Endpoint 与鉴权配置（`$AGENTSTUDIO_URL` + `Authorization: Bearer $DASHSCOPE_API_KEY`）。
-- 创建技能 / 上传新版本前，必须先通过 File API 上传 `.zip` 得到 `file_id`，请求体仅含该字段。
+技能以 `.zip` 包形式存在，根目录必须包含 `SKILL.md` 文件用于声明名称与描述。所有操作均基于 RESTful API，需配置 Endpoint 与鉴权信息。
 
-完整接口清单见 [Skill](../../raw/application-api-reference/managed-agents-api/skills-api.md)。
+### 状态流转
+技能及其版本具有明确的生命周期状态，直接影响其可用性：
+*   **checking**：新建或上传新版本后的初始状态，正在进行安全扫描。
+*   **active**：扫描通过，**唯一**可挂载到智能体的状态。
+*   **rejected**：命中安全风险，不可挂载。可通过查询版本详情获取具体的错误原因。
+*   **deleted**：技能已被删除。
 
-## 接口一览
+> **注意**：在挂载技能到智能体时，**不能**将版本锁定为 `latest`，必须指定具体的版本号字符串。这是为了确保智能体行为的可复现性与稳定性。详见 [创建 Skill](../../raw/application-api-reference/managed-agents-api/skills-api/skill-create.md) 中的响应字段说明。
 
-| 操作 | 方法与路径 | 说明 |
-| --- | --- | --- |
-| 创建 Skill | `POST /skills` | 请求体 `{"file_id": "file_xxx"}` |
-| 查询 Skill | `GET /skills/{skill_id}` | 返回元数据与 `latest_version` |
-| 列出 Skill | `GET /skills` | cursor 分页，按 `created_at` 倒序 |
-| 删除 Skill | `DELETE /skills/{skill_id}` | 删除技能及全部版本 |
-| 上传新版本 | `POST /skills/{skill_id}/versions` | 请求体 `{"file_id": "file_xxx"}` |
-| 列出版本 | `GET /skills/{skill_id}/versions` | 按版本号倒序 |
-| 查询版本 | `GET /skills/{skill_id}/versions/{version}` | 返回该版本元数据与扫描状态 |
-| 下载包 | `GET /skills/{skill_id}/versions/{version}/content` | 返回 OSS 预签名 URL |
+## API 功能概览
 
-## 关键参数
+Skills API 主要包含两类资源的操作：**Skill（技能实体）** 和 **Skill Version（技能版本）**。
 
-### 查询参数（列表接口）
+### 1. 技能实体管理 (Skill)
 
-| 参数 | 类型 | 默认 | 说明 |
-| --- | --- | --- | --- |
-| `limit` | int | 20 | 每页数量，最大 100 |
-| `page` | string | — | 首次不传，后续传上一次响应的 `next_page` |
-| `source` | string | `customer` | 仅 `GET /skills` 支持；`customer`（自建）/ `official`（百炼官方） |
+| 操作 | HTTP 方法 | 路径 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 创建 | POST | `/skills` | 从已上传的 `file_id` 创建新技能 |
+| 查询 | GET | `/skills/{skill_id}` | 获取技能元数据及最新版本号 |
+| 列出 | GET | `/skills` | Cursor 分页列出技能，支持按来源过滤 |
+| 删除 | DELETE | `/skills/{skill_id}` | 删除技能及全部版本 |
 
-分页响应统一返回 `data` 数组与 `next_page`（无更多数据时不返回或为 `null`）。
+#### 关键参数说明
+*   **创建请求体**：仅包含 `file_id`。`name` 和 `description` 由服务端自动从 zip 包内的 `SKILL.md` 解析生成，无需手动传入。
+*   **列表过滤**：支持 `source` 参数筛选 `customer`（自建）或 `official`（阿里云百炼官方），默认值为 `customer`。
+*   **分页机制**：采用 Cursor 分页，首次请求不传 `page`，后续请求传入上一次响应中的 `next_page` 值。
 
-### Skill 对象字段
+### 2. 技能版本管理 (Skill Version)
 
-`id`、`type`（固定 `skill`）、`name`、`description`、`source`（`customer` / `official`）、`status`（`checking` / `active` / `rejected` / `deleted`）、`latest_version`、`created_at`、`updated_at`（ISO 8601）、`request_id`。
+每个技能可以拥有多个版本，版本 ID 格式为 `skillver_xxx`。
 
-### Skill Version 对象字段
+| 操作 | HTTP 方法 | 路径 | 说明 |
+| :--- | :--- | :--- | :--- |
+| 上传新版本 | POST | `/skills/{skill_id}/versions` | 为已有技能上传新的 zip 包 |
+| 列出版本 | GET | `/skills/{skill_id}/versions` | 按版本号倒序返回所有版本 |
+| 查询版本 | GET | `/skills/{skill_id}/versions/{version}` | 获取特定版本的元数据与状态 |
+| 下载包 | GET | `/skills/{skill_id}/versions/{version}/content` | 获取 OSS 预签名 URL 下载 zip 包 |
 
-`id`、`skill_id`、`type`（固定 `skill_version`）、`name`、`description`、`version`、`status`（`checking` / `active` / `rejected`）、`created_at`、`updated_at`，以及仅在 `status=rejected` 时返回的 `additional_properties.error_info`——按 zip 包内文件路径列出安全审查问题，例如：
+#### 版本特性
+*   **版本号生成**：上传新版本时，版本号由服务端自动生成，客户端无需指定。
+*   **独立性**：上传新版本不会影响已挂载旧版本的智能体，确保线上服务稳定。
+*   **错误排查**：若版本状态为 `rejected`，响应中的 `additional_properties.error_info` 会按文件路径列出具体的安全审查问题。
 
-```json
-"additional_properties": {
-  "error_info": {
-    "/index.js": "[Dangerous Tools Without Confirmation] Line 179: ...",
-    "/SKILL.md": "[Dangerous Tools Without Confirmation] Line 10: ..."
-  }
-}
-```
+## 使用方式示例
 
-### 下载响应字段
-
-`skill_id`、`version`、`file_url`（OSS 预签名 URL，**有效期 2 小时**）、`request_id`。直接 GET 该 URL 即可获取 zip 内容，无需再带鉴权头。详见 [下载 Skill 包](../../raw/application-api-reference/managed-agents-api/skills-api/skill-version-download.md)。
-
-## 使用方式
-
-### 典型流程
-
-1. File API 上传 zip → 得到 `file_id`。
-2. `POST /skills` 创建技能，初始 `status=checking`。
-3. 轮询 `GET /skills/{skill_id}` 或 `GET /skills/{skill_id}/versions/{version}`，等待 `status=active`。
-4. 将 `skill_id` + **具体版本号**挂载到智能体。
-5. 迭代时 `POST /skills/{skill_id}/versions` 上传新版本，重新扫描后再切换挂载版本。
-
-### 创建技能
-
-参见 [创建 Skill](../../raw/application-api-reference/managed-agents-api/skills-api/skill-create.md)。
-
-```bash
-curl -X POST "$AGENTSTUDIO_URL/skills" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"file_id": "file_xxx"}'
-```
+以下展示如何通过 Python SDK 完成一个典型的工作流：上传文件 -> 创建技能 -> 检查状态 -> 挂载。
 
 ```python
-skill = client.skills.create(file_id="file_xxx")
-print(skill.id, skill.status, skill.latest_version)
+# 1. 假设已通过 File API 上传 zip 包获得 file_id
+file_id = "file_xxx"
+
+# 2. 创建技能
+skill = client.skills.create(file_id=file_id)
+print(f"Created skill: {skill.id}, Status: {skill.status}")
+
+# 3. 轮询等待状态变为 active (实际生产中建议使用回调或异步任务)
+while skill.status == 'checking':
+    import time
+    time.sleep(5)
+    skill = client.skills.retrieve(skill.id)
+
+if skill.status == 'active':
+    # 4. 挂载时需指定具体版本号，例如 latest_version
+    print(f"Ready to mount version: {skill.latest_version}")
+else:
+    print("Skill rejected or failed.")
 ```
+
+对于 Java 开发者，SDK 调用方式类似，需注意构建参数对象：
 
 ```java
+// 创建技能
 Skill skill = client.skills().create(SkillCreateParam.builder()
     .fileId("file_xxx").build());
+
+// 查询特定版本
+SkillVersion v = client.skills().retrieveVersion(skill.getId(), "1.0");
+System.out.println(v.getStatus()); // checking / active / rejected
 ```
-
-### 列出版本并定位被拒原因
-
-参见 [列出 Skill 版本](../../raw/application-api-reference/managed-agents-api/skills-api/skill-version-list.md)。
-
-```python
-for sv in client.skills.versions.list("skill_xxx", limit=20):
-    print(sv.version, sv.status)
-```
-
-```bash
-curl "$AGENTSTUDIO_URL/skills/skill_xxx/versions?limit=20" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
-```
-
-### 下载与删除
-
-```python
-content = client.skills.versions.download("skill_xxx", "1.0")
-print(content["file_url"])   # 2 小时内有效
-
-client.skills.delete("skill_xxx")   # 返回 type=skill_deleted
-```
-
-删除语义见 [删除 Skill](../../raw/application-api-reference/managed-agents-api/skills-api/skill-delete.md)：技能及全部版本被删除后不可再挂载到新智能体，但**已挂载旧版本的智能体仍可正常运行，会话历史不受影响**。
-
-## 状态机与安全扫描
-
-```
-checking ──扫描通过──> active ──删除──> deleted
-    └────命中风险────> rejected
-```
-
-- 新建技能与上传新版本都会进入 `checking`。
-- 只有 `active` 可挂载；`rejected` 不可挂载，通过版本对象的 `additional_properties.error_info` 查看具体文件与行号。
-- 上传新版本不影响已挂载旧版本的智能体，版本切换是显式操作。
 
 ## 限制与注意事项
 
-- **不能锁定 `latest`**：`latest_version` 只是元数据字段，挂载时必须写具体版本号（如 `1.1`）。这一点在 [查询 Skill](../../raw/application-api-reference/managed-agents-api/skills-api/skill-get.md) 中明确说明。
-- **zip 结构约束**：根目录必须有 `SKILL.md`；`name` / `description` 无法通过 API 覆盖，只能改包内文件后上传新版本。
-- **版本号不可自定义**：由服务端生成，客户端不要假设递增规则可用于业务逻辑。
-- **列表默认只返回自建技能**：`source` 默认 `customer`，需要官方技能时显式传 `source=official`。
-- **分页上限 100**，`page` 是游标字符串而非页码，不要自行拼接。
-- **预签名 URL 时效 2 小时**，不要缓存或落库长期复用，过期后重新调用 content 接口。
+1.  **文件格式要求**：上传的文件必须是 `.zip` 格式，且根目录下必须包含 `SKILL.md` 文件。
+2.  **安全扫描延迟**：创建或更新版本后，状态会立即进入 `checking`。只有当状态变更为 `active` 后才能挂载。如果长时间处于 `checking` 或变为 `rejected`，请检查 zip 包内容是否包含危险代码或不合规文本。
+3.  **下载链接时效性**：调用下载接口返回的是 OSS 预签名 URL，有效期仅为 **2 小时**。请在获取 URL 后尽快执行下载操作。
+4.  **删除影响范围**：删除技能（DELETE `/skills/{skill_id}`）会移除该技能的所有版本记录。虽然已挂载旧版本的智能体仍可继续运行且会话历史不受影响，但该技能将无法再被挂载到任何新的智能体中。
+5.  **来源区分**：官方技能（`source=official`）通常由阿里云维护，用户只能读取和挂载，无法修改或删除；自建技能（`source=customer`）拥有完全的管理权限。
 
-> **注意**：Skill 的 `status` 枚举包含 `deleted`，而 Skill Version 的 `status` 枚举只有 `checking` / `active` / `rejected`。删除技能后请依据 Skill 层状态或 `skill_deleted` 响应判断，不要期望版本对象返回 `deleted`。
-
-> **注意**：各文档的时间戳示例格式不一致——[创建 Skill](../../raw/application-api-reference/managed-agents-api/skills-api/skill-create.md) 使用 `2026-06-16T07:56:03Z`，而列表/版本类接口使用 `2026-06-16T07:56:03+00:00`（版本创建示例还带毫秒）。字段说明统一为 ISO 8601，解析时请使用兼容偏移量与毫秒的 ISO 8601 解析器，不要按固定格式字符串硬解析。
-
-> **注意**：`request_id` 在字段表中被描述为「本次请求的唯一标识」，但部分响应示例（如列出 Skill 的 `data[]` 元素、上传新版本的响应体）未包含该字段。它属于响应外层字段而非资源对象字段，SDK 中不应假定每个数组元素都带 `request_id`。
-
-> **注意**：[列出 Skill 版本](../../raw/application-api-reference/managed-agents-api/skills-api/skill-version-list.md) 正文称「每项含 `version`、`status`、`created_at`」，但示例返回的是完整 Skill Version 对象。以字段表为准；另外该接口按**版本号**倒序而非创建时间倒序，版本号为字符串，跨多位数版本（如 `1.10` 与 `1.9`）时排序结果可能与时间顺序不一致，需要时间序请自行按 `created_at` 排序。
+> **注意**：不同文档对“挂载”的描述略有侧重，但核心约束一致：**仅 `active` 状态可挂载**，且**必须指定具体版本号**。请勿尝试使用 `latest` 作为版本标识符进行挂载，这会导致 API 报错或行为未定义。参考 [查询 Skill](../../raw/application-api-reference/managed-agents-api/skills-api/skill-get.md) 与 [上传 Skill 新版本](../../raw/application-api-reference/managed-agents-api/skills-api/skill-version-create.md) 中的共同约束。
 
 ## 来源文档
 
-- [Skill](../../raw/application-api-reference/managed-agents-api/skills-api.md) · [官网](https://help.aliyun.com/zh/model-studio/skills-api)
 - [创建 Skill](../../raw/application-api-reference/managed-agents-api/skills-api/skill-create.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-create)
+- [Skill](../../raw/application-api-reference/managed-agents-api/skills-api.md) · [官网](https://help.aliyun.com/zh/model-studio/skills-api)
 - [查询 Skill](../../raw/application-api-reference/managed-agents-api/skills-api/skill-get.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-get)
 - [列出 Skill](../../raw/application-api-reference/managed-agents-api/skills-api/skill-list.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-list)
-- [删除 Skill](../../raw/application-api-reference/managed-agents-api/skills-api/skill-delete.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-delete)
 - [上传 Skill 新版本](../../raw/application-api-reference/managed-agents-api/skills-api/skill-version-create.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-version-create)
+- [删除 Skill](../../raw/application-api-reference/managed-agents-api/skills-api/skill-delete.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-delete)
 - [列出 Skill 版本](../../raw/application-api-reference/managed-agents-api/skills-api/skill-version-list.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-version-list)
-- [查询 Skill 版本](../../raw/application-api-reference/managed-agents-api/skills-api/skill-version-get.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-version-get)
 - [下载 Skill 包](../../raw/application-api-reference/managed-agents-api/skills-api/skill-version-download.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-version-download)
+- [查询 Skill 版本](../../raw/application-api-reference/managed-agents-api/skills-api/skill-version-get.md) · [官网](https://help.aliyun.com/zh/model-studio/skill-version-get)
 
 
