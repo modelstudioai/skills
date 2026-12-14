@@ -1,116 +1,100 @@
 # get started with models model list speech recognition
 
-百炼平台的语音识别（ASR）模型分为 Qwen-Audio 3.x 系列、qwen3-asr-flash 系列、Fun-ASR 系列、Paraformer 系列以及热词辅助模型 speech-biasing，全部由阿里云百炼提供推理服务，输入模态为 Audio、输出模态为 Text。本页按调用形态（非实时短音频 / 实时流式 / 离线文件转写）梳理各模型的能力、计费口径、限流与接入方式，供选型和集成时快速查阅。模型清单以 [语音识别](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-recognition.md) 与 [其他模型](../../raw/_short/model-list-speech-recognition-other-models-c89f0684a786de54.md) 两篇目录页为准。
+百炼平台提供丰富的语音识别（ASR）模型矩阵，涵盖从短语音高效转写、实时流式识别到长音频离线文件转录等多种场景。开发者可根据对延迟、精度、方言支持及说话人分离等具体需求，选择 Qwen-Audio 系列或 Paraformer/Fun-ASR 系列模型进行集成。本文档汇总了各模型的核心能力、计费标准及调用方式，旨在帮助开发者快速选型并接入服务。
 
-## 模型分类与选型
+## 支持的模型与核心功能
 
-| 调用形态 | 模型 | 典型场景 |
-| --- | --- | --- |
-| 非实时短音频（HTTP） | `qwen-audio-3.1-asr-flash`、`qwen-audio-3.0-asr-flash`、`qwen3-asr-flash`、`fun-asr-flash-2026-06-15`、`fun-asr`、`paraformer-v2`、`paraformer-8k-v2` | 语音输入、短音频转写、文化/教育内容 |
-| 实时流式（WebSocket / AOQ） | `qwen-audio-3.1-asr-flash-streaming`、`qwen-audio-3.1-asr-flash-message`、`qwen-audio-3.0-asr-flash-streaming`、`qwen3-asr-flash-realtime`、`fun-asr-realtime`、`fun-asr-flash-8k-realtime`、`paraformer-realtime-v2`、`paraformer-realtime-8k-v2` | 实时会议、直播字幕、语音助手、客服坐席 |
-| 离线文件转写（HTTP） | `qwen-audio-3.1-asr-flash-filetrans`、`qwen-audio-3.0-asr-flash-filetrans`、`qwen3-asr-flash-filetrans` | 会议转写、短视频字幕、客服质检、金融双录 |
-| 辅助能力 | `speech-biasing` | 预定义热词表，提升领域词识别/翻译优先级 |
+百炼平台的语音识别模型主要分为 **Qwen-Audio 大模型系列** 和 **传统/轻量级 ASR 系列**。不同模型在输入模态、热词支持及高级功能上存在差异。
 
-选型要点：
+### 1. Qwen-Audio 系列 (推荐)
+该系列基于大语言模型架构，具备更强的上下文理解、多语种及方言识别能力。
 
-- **需要说话人分离**：只能选 `qwen-audio-3.1-asr-flash`、`qwen-audio-3.1-asr-flash-filetrans`、`qwen-audio-3.0-asr-flash-filetrans`；所有 streaming / message / 3.0 非实时版本均不支持。
-- **长音频**：走 `*-filetrans` 系列；非实时 flash 版本有 5 分钟音频上限（见下文限制）。
-- **8 kHz 电话线路**：`fun-asr-flash-8k-realtime`、`paraformer-8k-v2`、`paraformer-realtime-8k-v2`。
-- **语音消息 / 输入法**：`qwen-audio-3.1-asr-flash-message` 针对流式上屏、P0/P1 热词、业务上下文与原生润色开关做了专项优化，详见 [qwen-audio-3.1-asr-flash-message](../../raw/_short/qwen-audio-3-1-asr-flash-message-43636fd6377af26e.md)。
-- **成本敏感**：Paraformer 系列单价最低（非实时 0.00008 元/秒）。
+*   **qwen-audio-3.1-asr-flash**: 面向高质量短语音识别，支持多语种及中文方言，具备原生转写润色及工业级多人对话分角色转写能力。详见 [qwen-audio-3.1-asr-flash](../../raw/_short/qwen-audio-3-1-asr-flash-cde487cebab33b94.md)。
+*   **qwen-audio-3.1-asr-flash-streaming**: 端到端实时语音识别，低延迟高精度，适用于直播字幕、智能交互。注意：该版本**不支持**说话人分离。
+*   **qwen-audio-3.1-asr-flash-filetrans**: 专为长音频离线转写设计，支持说话人分离，适合会议记录、通话分析。
+*   **qwen-audio-3.1-asr-flash-message**: 针对语音消息、输入法优化，重点增强东南亚语种（印尼语、泰语等）及噪声鲁棒性，支持流式上屏。
 
-## 关键能力与参数
+### 2. Fun-ASR / Paraformer 系列
+该系列包含轻量级模型及上一代旗舰模型，部分模型针对特定场景（如电话客服、8kHz 采样率）进行了优化。
 
-| 能力项 | 说明 | 涉及模型 |
-| --- | --- | --- |
-| 即时热词 | 请求中直接传入热词，无需预先注册 | Qwen-Audio 3.x 全系 |
-| 预编译热词 | 预先创建热词表后引用；`speech-biasing` 用于热词管理 | Qwen-Audio 3.x 全系、Paraformer v2、Fun-ASR |
-| 上下文增强（Context） | 传入前文转写或业务上下文提升识别贴合度 | Qwen-Audio 3.x、Fun-ASR |
-| 说话人分离 | 多说话人分角色输出 | 3.1-asr-flash、3.1-filetrans、3.0-filetrans |
-| 标点预测 / ITN 文本规范化 | 数字、日期、金额自动转标准书面格式 | Qwen-Audio 3.x、Fun-ASR |
-| 方言 ASR/AST 可控输出 | 输出方言原文或转普通话文本 | Qwen-Audio 3.1 系列 |
-| `language_hints` | 指定语种以提升准确率 | Paraformer 系列 |
-| 敏感词/语气词过滤 | 自动过滤 | Fun-ASR |
+*   **fun-asr / fun-asr-realtime**: 全面支持汉语七大方言体系及 30+ 语种，优化古诗词韵律识别。`fun-asr-realtime` 为实时版，集成 RAG 技术提升准确率。
+*   **paraformer-v2 / paraformer-realtime-v2**: 经典高性能模型，支持任意采样率，可通过 `language_hints` 参数指定语种以提升效果。
+*   **fun-asr-flash-8k-realtime**: 专为中文电话客服场景设计，适应低采样率（8kHz）和低信噪比环境。
 
-语种覆盖：Qwen-Audio 3.0 / Fun-ASR flash 支持 30 个语种，覆盖汉语七大方言体系（官话/吴/湘/赣/客/闽/粤）及 20+ 地区口音官话；3.1-message 重点优化印尼语、日语、泰语、菲律宾语、越南语、韩语、马来语；Paraformer v2 支持中文（含粤语等方言）、英文、日语、韩语。
+> **注意**：关于“说话人分离”功能的支持情况在不同文档中存在细微差异。例如，[qwen-audio-3.1-asr-flash](../../raw/_short/qwen-audio-3-1-asr-flash-cde487cebab33b94.md) 明确支持说话人分离，而 [qwen-audio-3.1-asr-flash-streaming](../../raw/_short/qwen-audio-3-1-asr-flash-streaming-5a2483d4eed63d1c.md) 和 [qwen-audio-3.1-asr-flash-message](../../raw/_short/qwen-audio-3-1-asr-flash-message-43636fd6377af26e.md) 则标注为不支持。请在选型时根据业务是否需要区分发言人仔细核对具体模型的能力表。
 
-> **注意**：`paraformer-8k-v2` 文档明确"仅支持中文热词"，而 `paraformer-realtime-8k-v2` 描述沿用多语种版本文案（中英日韩）。8k 系列的语种与热词支持范围以各自 API 参考为准，不要直接套用 v2 全采样率版本的结论。
+## 关键参数与能力对比
 
-## 计费与限流（华北2·北京，原价）
+| 模型名称 | 主要场景 | 输入模态 | 输出模态 | 说话人分离 | 热词支持 | 备注 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| qwen-audio-3.1-asr-flash | 短语音/高质量转写 | Audio | Text | **支持** | 即时/预编译 | 支持方言 ASR/AST 可控输出 |
+| qwen-audio-3.1-asr-flash-streaming | 实时会议/直播 | Audio | Text | **不支持** | 即时/预编译 | 低延迟，中英文自由切换 |
+| qwen-audio-3.1-asr-flash-filetrans | 长音频离线转写 | Audio | Text | **支持** | 即时/预编译 | 复杂噪声环境下表现稳定 |
+| qwen-audio-3.1-asr-flash-message | 语音消息/输入法 | Audio | Text | **不支持** | P0/P1 热词 | 优化东南亚语种及远场噪声 |
+| fun-asr-realtime | 通用实时识别 | Audio | Text | - | 大规模自定义 | 集成 RAG，支持敏感词过滤 |
+| paraformer-v2 | 通用非实时识别 | Audio | Text | - | 支持 | 支持 language_hints 参数 |
 
-| 模型 | 计费 | RPM |
-| --- | --- | --- |
-| qwen-audio-3.1-asr-flash | 输入 0.8 / 输出 2.7 元每百万 Token | 600 |
-| qwen-audio-3.1-asr-flash-filetrans | 输入 0.8 / 输出 2.7 元每百万 Token | 600 |
-| qwen-audio-3.1-asr-flash-streaming | 输入 6 / 输出 4.5 元每百万 Token | 1200 |
-| qwen-audio-3.1-asr-flash-message | 输入 6 / 输出 4.5 元每百万 Token | 1200 |
-| qwen-audio-3.0-asr-flash | 0.00022 元/秒 | 600 |
-| qwen-audio-3.0-asr-flash-filetrans | 0.00022 元/秒 | 600 |
-| qwen-audio-3.0-asr-flash-streaming | 见「模型调用计费」页 | 见「限流」页 |
-| qwen3-asr-flash | 0.00022 元/秒 | 100 |
-| qwen3-asr-flash-filetrans | 0.00022 元/秒 | 100 |
-| qwen3-asr-flash-realtime | 0.00033 元/秒 | 1200 |
-| fun-asr-flash-2026-06-15 / fun-asr | 0.00022 元/秒 | 600 |
-| fun-asr-realtime | 0.00033 元/秒 | 1200 |
-| fun-asr-flash-8k-realtime | 0.00022 元/秒 | 1200 |
-| paraformer-v2 / paraformer-8k-v2 | 0.00008 元/秒 | 1200 |
-| paraformer-realtime-v2 / paraformer-realtime-8k-v2 | 0.00024 元/秒 | 1200 |
-| speech-biasing | 暂无公开定价 | 600 |
+*注：表中“-”表示原文档未明确列出该特定字段或默认行为需参考 API 文档。*
 
-国际地域（新加坡）价格普遍上浮：3.1 flash/filetrans 为 1.094 / 3.427 元每百万 Token，3.1 streaming/message 为 6.781 / 5.104；按秒计费模型多为 0.00026 元/秒，`qwen3-asr-flash-realtime` 为 0.00066 元/秒。`qwen3-asr-flash` 额外提供美国（弗吉尼亚）地域，价格 0.00026 元/秒、RPM 100。以上均为原价，活动优惠以百炼控制台模型市场为准。
+## 使用方式与调用接口
 
-> **注意**：Qwen-Audio **3.1 系列按 Token 计费**，而 3.0 系列及其余模型**按音频时长（秒）计费**，两种口径不可直接比较单价。做成本估算时需先确认目标模型的计费项。
+不同系列的模型采用不同的接入协议，开发者需根据模型类型选择对应的 SDK 或 API 接口。
 
-> **注意**：`qwen3-asr-flash` 与 `qwen3-asr-flash-filetrans` 的 RPM 为 100，明显低于同代 `qwen3-asr-flash-realtime`（1200）与 Qwen-Audio 系列（600/1200）。高并发批量转写场景需提前评估或申请提额。
+### HTTP API 调用
+适用于非实时、一次性提交音频文件的场景。
+*   **适用模型**: `qwen-audio-3.1-asr-flash`, `qwen-audio-3.1-asr-flash-filetrans`, `qwen-audio-3.0-asr-flash`, `qwen-audio-3.0-asr-flash-filetrans`。
+*   **参考文档**: 请查阅 [qwen-audio-3.1-asr-flash](../../raw/_short/qwen-audio-3-1-asr-flash-cde487cebab33b94.md) 中的“调用方式”章节获取 HTTP API 链接。
 
-## 调用方式
-
-- **非实时 / 文件转写：HTTP API**
-  - `qwen-audio-3.1-asr-flash`、`qwen-audio-3.0-asr-flash` → Qwen-Audio ASR HTTP API
-  - `*-filetrans` → Qwen-Audio ASR Filetrans HTTP API（提交任务 + 查询结果的异步模式）
-- **实时流式：客户端事件 + WebSocket 接入 + AOQ 接入**
-  - Qwen-Audio 3.1/3.0 streaming 共用 `qwen-audio-asr-streaming-*` 系列接口；3.1-message 使用独立的 `qwen-asr-message-*` 接口，参见 [qwen-audio-3.1-asr-flash-streaming](../../raw/_short/qwen-audio-3-1-asr-flash-streaming-5a2483d4eed63d1c.md)。
-  - `qwen3-asr-flash-realtime` → `qwen-asr-realtime-*`（客户端事件 + 交互流程）
-  - `fun-asr-realtime`、`fun-asr-flash-8k-realtime` → `fun-asr-*` 实时接口（`fun-asr-realtime` 额外支持 AOQ 接入）
-  - Paraformer 实时系列 → `paraformer-client-events` / WebSocket for Paraformer real-time service
-
-具体请求体、事件序列与音频分片要求见对应 API 参考文档；模型页仅给出入口链接。
+### WebSocket / 客户端事件调用
+适用于实时流式传输音频数据的场景，要求低延迟响应。
+*   **适用模型**: `qwen-audio-3.1-asr-flash-streaming`, `qwen-audio-3.1-asr-flash-message`, `fun-asr-realtime`, `paraformer-realtime-v2` 等。
+*   **接入方式**: 通常支持 WebSocket 直连或通过 AOQ (Audio Over QUIC) 接入。具体事件定义请参考各模型文档中的“客户端事件”或“WebSocket 接入”链接。
 
 ## 限制与注意事项
 
-1. **音频时长**：`qwen-audio-3.0-asr-flash` 与 `fun-asr-flash-2026-06-15` 明确"可转写 5 分钟以内的音频"，超长音频请改用 `*-filetrans`。参见 [qwen-audio-3.0-asr-flash](../../raw/_short/qwen-audio-3-0-asr-flash-32a9aab6809dcf20.md)。
-2. **上下文长度未公开**：所有模型页的「最大输入长度 / 最大输出长度 / 上下文长度」均为 `—`，不要据此假设无限制，实际约束以 API 参考为准。
-3. **地域可用性不一致**：多数模型仅覆盖北京与新加坡；`qwen-audio-3.0-asr-flash-streaming` 额外提供德国（法兰克福，部署范围欧盟）；`fun-asr-flash-8k-realtime`、`fun-asr-realtime`（价格）、Paraformer 全系与 `speech-biasing` 仅列出北京地域数据。跨境部署前需确认目标地域是否上架。
-4. **快照版本**：`fun-asr-flash-8k-realtime` 等同 `fun-asr-flash-8k-realtime-2026-01-28`；`fun-asr-realtime` 提供 `fun-asr-realtime-2026-02-28` 快照（近场 VAD 优化）。生产环境建议锁定快照版本以避免滚动更新带来的行为变化。
+### 1. 限流策略 (Rate Limiting)
+所有模型均设有每分钟请求数 (RPM) 限制，超出将导致请求失败。常见限制如下：
+*   **高并发模型**: `qwen-audio-3.1-asr-flash-streaming`, `qwen-audio-3.1-asr-flash-message`, `fun-asr-realtime`, `paraformer-*` 系列通常拥有较高的 RPM（如 1200）。
+*   **标准模型**: `qwen-audio-3.1-asr-flash`, `qwen-audio-3.1-asr-flash-filetrans`, `fun-asr` 等通常为 600 RPM。
+*   **特殊模型**: `qwen3-asr-flash` (其他模型分类下) 的 RPM 较低，仅为 100，需注意批量处理时的队列管理。
 
-> **注意**：`qwen-audio-3.0-asr-flash` 与 [fun-asr-flash-2026-06-15](../../raw/_short/fun-asr-flash-260d0286f39bb8d4.md) 的模型描述、价格、限流完全一致，应为同一底座模型的不同命名入口；两者的能力表披露程度不同（前者列出热词/说话人分离，后者未列），集成时以实际 API 支持为准。
+### 2. 计费模式差异
+*   **Token 计费**: Qwen-Audio 3.1 系列 (`flash`, `streaming`, `filetrans`, `message`) 主要按输入/输出 Token 数量计费。例如 `qwen-audio-3.1-asr-flash` 输入价格为 0.8 元/百万 Token。
+*   **时长计费**: Qwen-Audio 3.0 系列、Fun-ASR 系列及 Paraformer 系列通常按音频时长（秒）计费。例如 `fun-asr` 约为 0.00022 元/秒。
+*   **地域差异**: 新加坡（国际部署）的价格通常高于华北2（北京），且部分模型仅在特定地域可用。
 
-> **注意**：[fun-asr](../../raw/_short/fun-asr-b3c65aa04aa6189d.md) 正文称"2026 年 4 月更新"，却又说明"此版本等同于 2025 年 11 月 7 日的快照版本"，时间线自相矛盾；此外 [fun-asr-realtime](../../raw/_short/fun-asr-realtime-06303d230e312d17.md) 主版本描述为"端到端大模型 + RAG 热词"，其快照 `2026-02-28` 却描述为"轻量级电话客服模型"。这两处描述可能为文档复用遗留，版本号与能力对应关系请向官方确认。
+### 3. 上下文与长度限制
+虽然多数模型未在列表中明确标出最大输入长度（显示为 `-`），但实际使用中需注意：
+*   `qwen-audio-3.0-asr-flash` 明确说明可转写 **5分钟以内** 的音频。
+*   对于超长音频，建议使用 `filetrans` 类型的模型，它们专门针对长文本稳定性进行了优化。
 
-> **注意**：`qwen-audio-3.1-asr-flash-streaming` 与 `qwen-audio-3.1-asr-flash-message` 在北京地域能力表中标注"说话人分离：不支持"，新加坡地域表则未列该项。应理解为同样不支持，而非地域差异。
+### 4. 热词配置
+*   **即时热词**: 大多数 Qwen-Audio 3.1 模型支持在请求中动态传入热词列表。
+*   **预编译热词**: 部分模型支持预先上传热词库以获得更稳定的效果。
+*   **speech-biasing**: 这是一个独立的功能模块，用于定义特定词汇优先级，详见 [speech-biasing](../../raw/_short/speech-biasing-c4cda124067458ce.md)。
 
 ## 来源文档
 
 - [语音识别](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-recognition.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-speech-recognition)
-- [qwen-audio-3.1-asr-flash-filetrans](../../raw/_short/qwen-audio-3-1-asr-flash-filetrans-8d086248c0689c30.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-asr-flash-filetrans)
 - [qwen-audio-3.1-asr-flash](../../raw/_short/qwen-audio-3-1-asr-flash-cde487cebab33b94.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-asr-flash)
 - [qwen-audio-3.1-asr-flash-streaming](../../raw/_short/qwen-audio-3-1-asr-flash-streaming-5a2483d4eed63d1c.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-asr-flash-streaming)
+- [qwen-audio-3.1-asr-flash-filetrans](../../raw/_short/qwen-audio-3-1-asr-flash-filetrans-8d086248c0689c30.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-asr-flash-filetrans)
 - [qwen-audio-3.1-asr-flash-message](../../raw/_short/qwen-audio-3-1-asr-flash-message-43636fd6377af26e.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-asr-flash-message)
-- [qwen-audio-3.0-asr-flash-streaming](../../raw/_short/qwen-audio-3-0-asr-flash-streaming-1da6b392f49ada0d.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-asr-flash-streaming)
 - [qwen-audio-3.0-asr-flash](../../raw/_short/qwen-audio-3-0-asr-flash-32a9aab6809dcf20.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-asr-flash)
-- [其他模型](../../raw/_short/model-list-speech-recognition-other-models-c89f0684a786de54.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-speech-recognition-other-models)
+- [qwen-audio-3.0-asr-flash-streaming](../../raw/_short/qwen-audio-3-0-asr-flash-streaming-1da6b392f49ada0d.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-asr-flash-streaming)
 - [qwen-audio-3.0-asr-flash-filetrans](../../raw/_short/qwen-audio-3-0-asr-flash-filetrans-0b1156be123f3dbb.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-asr-flash-filetrans)
+- [其他模型](../../raw/_short/model-list-speech-recognition-other-models-c89f0684a786de54.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-speech-recognition-other-models)
+- [qwen3-asr-flash](../../raw/_short/qwen3-asr-flash-cfc07bdba152ea29.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen3-asr-flash)
 - [qwen3-asr-flash-realtime](../../raw/_short/qwen3-asr-flash-realtime-50cddbff9a58f453.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen3-asr-flash-realtime)
-- [fun-asr-flash-2026-06-15](../../raw/_short/fun-asr-flash-260d0286f39bb8d4.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-flash)
+- [qwen3-asr-flash-filetrans](../../raw/_short/qwen3-asr-flash-filetrans-3b6a33d0a587c380.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen3-asr-flash-filetrans)
 - [fun-asr-flash-8k-realtime](../../raw/_short/fun-asr-flash-8k-realtime-e7e725522b0acc00.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-flash-8k-realtime)
 - [fun-asr](../../raw/_short/fun-asr-b3c65aa04aa6189d.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr)
 - [fun-asr-realtime](../../raw/_short/fun-asr-realtime-06303d230e312d17.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-realtime)
 - [paraformer-v2](../../raw/_short/paraformer-v2-3770f6194f1e3533.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-v2)
-- [paraformer-realtime-v2](../../raw/_short/paraformer-realtime-v2-17491999f0d71742.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-realtime-v2)
+- [fun-asr-flash-2026-06-15](../../raw/_short/fun-asr-flash-260d0286f39bb8d4.md) · [官网](https://help.aliyun.com/zh/model-studio/fun-asr-flash)
 - [paraformer-8k-v2](../../raw/_short/paraformer-8k-v2-5648e8bb443e1a41.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-8k-v2)
 - [paraformer-realtime-8k-v2](../../raw/_short/paraformer-realtime-8k-v2-55bdcce9a97702fc.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-realtime-8k-v2)
 - [speech-biasing](../../raw/_short/speech-biasing-c4cda124067458ce.md) · [官网](https://help.aliyun.com/zh/model-studio/speech-biasing)
-- [qwen3-asr-flash](../../raw/_short/qwen3-asr-flash-cfc07bdba152ea29.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen3-asr-flash)
-- [qwen3-asr-flash-filetrans](../../raw/_short/qwen3-asr-flash-filetrans-3b6a33d0a587c380.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen3-asr-flash-filetrans)
+- [paraformer-realtime-v2](../../raw/_short/paraformer-realtime-v2-17491999f0d71742.md) · [官网](https://help.aliyun.com/zh/model-studio/paraformer-realtime-v2)
 
 

@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-submit
 
 **POST** `/api/v1/indices/wiki/submit`
 
-对知识库提交一轮 Wiki 生成，提交范围由 `doc_status` 决定。返回只代表已受理，生成异步进行，进展用[查询 Wiki 生成进度](../rag-api-wiki-generation/rag-api-wiki-progress.md)查看。只提交指定若干文档时用[指定文档提交 Wiki 生成](rag-api-wiki-submit-documents.md)。
+提交范围由 `doc_status` 决定。返回只代表已受理，生成异步进行，进展用[查询 Wiki 生成进度](../rag-api-wiki-generation/rag-api-wiki-progress.md)查看。只提交指定若干文档时用[指定文档提交 Wiki 生成](rag-api-wiki-submit-documents.md)。
 
 重复提交是安全的：同一篇文档不会被重复生成，已在生成中或已生成成功的文档会被跳过。
 
@@ -32,10 +32,10 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-submit
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。Wiki 需已开启：可在创建知识库时开启，存量知识库可通过[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)开启。 |
-| `doc_status` | 否 | string | 本次要提交生成的文档状态。`PENDING` 只提交待提交的文档，`ALL` 一并提交无需处理、待提交与生成失败的文档，`FAILED` 只重投生成失败的文档。生成中与已生成成功的文档都不在范围内。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
+| `doc_status` | 否 | string | 本次要提交生成的文档状态。<br>`PENDING` 只提交待提交的文档，`ALL` 一并提交无需处理、待提交与生成失败的文档，`FAILED` 只重投生成失败的文档。<br>生成中与已生成成功的文档都不在范围内。 | `FAILED` |
 
 <a id="请求示例"></a>
 
@@ -130,7 +130,13 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/submit" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 提交受理结果。 子字段 `accepted`（boolean，提交是否已受理，成功时为 `true`。生成异步进行，进展用[查询 Wiki 生成进度](../rag-api-wiki-generation/rag-api-wiki-progress.md)查看） |
+| `data` | object | 提交受理结果。 子字段见下表。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `accepted` | boolean | 提交是否已受理，成功时为 `true`。生成异步进行，进展用[查询 Wiki 生成进度](../rag-api-wiki-generation/rag-api-wiki-progress.md)查看 |
 
 <a id="错误码"></a>
 

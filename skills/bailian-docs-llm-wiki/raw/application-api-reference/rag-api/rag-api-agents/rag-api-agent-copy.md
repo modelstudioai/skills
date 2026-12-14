@@ -30,9 +30,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-copy
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `agent_id` | 是 | string | 源 Agent ID。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `agent_id` | 是 | string | 源 Agent ID。 | `aid-8f3a1b2c4d5e6f70` |
 
 <a id="请求示例"></a>
 

@@ -22,8 +22,6 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-get-sync-job-status
 
 **GET** `/api/v1/indices/rag/index_job/status`
 
-查询指定导入任务的执行状态和文档处理详情。`index_id` 和 `job_id` 必须同时传入。
-
 > **说明**
 >
 > 当知识库没有进行中的导入任务时，调用会失败。建议在[提交导入任务](rag-api-submit-sync-job.md)后调用。
@@ -36,12 +34,12 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-get-sync-job-status
 
 以下参数通过 query string 传递。
 
-| 参数 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，对应创建知识库时返回的 `data.pipelineId` |
-| `job_id` | 是 | string | 导入任务 ID。[提交导入任务](rag-api-submit-sync-job.md)接口的返回字段 `ingestionId`，也可在[文档列表](../rag-api-documents/rag-api-list-documents.md)的 `ingestion_id` 字段中找到。`index_id` 和 `job_id` 必须同时传入 |
-| `page_number` | 否 | integer | 页码，从 1 开始，默认 1。任务含较多文档时可分页查询 |
-| `page_size` | 否 | integer | 每页返回的文档数量，默认 10 |
+| 参数 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，对应创建知识库时返回的 `data.pipelineId` | `your-kb-id` |
+| `job_id` | 是 | string | 导入任务 ID。<br>[提交导入任务](rag-api-submit-sync-job.md)接口的返回字段 `ingestionId`，也可在[文档列表](../rag-api-documents/rag-api-list-documents.md)的 `ingestion_id` 字段中找到。<br>`index_id` 和 `job_id` 必须同时传入 | `your-job-id` |
+| `page_number` | 否 | integer | 页码，从 1 开始，默认 1。任务含较多文档时可分页查询 | — |
+| `page_size` | 否 | integer | 每页返回的文档数量，默认 10 | — |
 
 <a id="请求示例"></a>
 

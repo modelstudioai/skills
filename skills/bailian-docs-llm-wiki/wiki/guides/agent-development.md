@@ -1,42 +1,31 @@
 # agent development
 
-百炼（Model Studio）的 Agent 开发运行能力在文档中以一个独立章节组织，涵盖 Managed Agent、Flow Agent、Harness Sandbox 与应用广场四个子模块。开发者可根据应用形态（托管式 Agent、流程编排式 Agent、代码/工具执行沙箱、现成应用模板）选择对应入口。本页基于 [Agent 开发运行](../../raw/application-user-guide/agent-development.md) 的章节结构，梳理模块划分与查阅路径。
+百炼平台提供多种 Agent 开发模式，涵盖从托管式智能体到自定义工作流及沙箱环境的全链路能力。开发者可根据业务复杂度选择 Managed Agent、Flow Agent 或 Harness Sandbox 等方案进行快速构建与部署。本文档旨在梳理各核心组件的功能定位与使用场景，帮助开发者高效落地 AI 应用。
 
-## 模块构成
+### 核心开发模式
 
-[Agent 开发运行](../../raw/application-user-guide/agent-development.md) 作为目录页，列出以下四个子文档：
+目前平台主要支持以下三种 Agent 开发形态，分别对应不同的技术栈与应用需求：
 
-| 子模块 | 文档路径（相对 raw 目录） | 定位 |
-| --- | --- | --- |
-| Managed Agent | `application-user-guide/agent-development/managed-agents.md` | 托管式 Agent 的开发与运行 |
-| Flow Agent | `application-user-guide/agent-development/llm-application.md` | 以流程/编排方式组织的 LLM 应用 |
-| Harness Sandbox | `application-user-guide/agent-development/sandbox.md` | Agent 运行所需的沙箱环境 |
-| 应用广场 | `application-user-guide/agent-development/application-gallery.md` | 平台提供的应用集合与模板入口 |
+1.  **Managed Agent（托管智能体）**
+    适用于希望快速集成大模型能力且无需关注底层运维的场景。该模式提供了标准化的接口与管理控制台，简化了 Prompt 工程与工具调用的配置流程。详细配置指南请参考 [Agent 开发运行](../../raw/application-user-guide/agent-development.md) 中的子文档链接。
 
-> **注意**：[Agent 开发运行](../../raw/application-user-guide/agent-development.md) 本身仅为导航索引，不包含各子模块的能力边界、支持模型清单与 API 定义。上表中的“定位”依据子文档标题与命名归纳，实际能力范围请以对应子文档为准，不要据此推断功能支持情况。
+2.  **Flow Agent（工作流智能体）**
+    针对需要复杂逻辑编排、多步骤任务分解的业务场景。通过可视化或代码方式定义节点流转，实现 LLM 与其他系统组件的灵活串联。此模式强调对执行路径的控制力，适合企业级自动化流程。
 
-## 使用方式
+3.  **Harness Sandbox（沙箱环境）**
+    为开发者提供隔离的代码执行与测试空间，特别适用于涉及外部 API 调用、文件处理或安全敏感操作的 Agent 调试。沙箱机制确保了生产环境的安全性与稳定性。
 
-1. 从 [Agent 开发运行](../../raw/application-user-guide/agent-development.md) 章节进入，先确定应用形态：
-   - 需要平台托管 Agent 生命周期 → 查阅 Managed Agent 子文档；
-   - 需要按节点/流程编排模型与工具调用 → 查阅 Flow Agent（`llm-application.md`）子文档；
-   - 需要隔离的执行环境（如代码执行、工具运行）→ 查阅 Harness Sandbox 子文档；
-   - 希望基于已有应用起步 → 查阅应用广场子文档。
-2. 在对应子文档中确认该形态的创建流程、运行时接口与配置项。
-3. 若涉及模型选择、计费与配额，需另行查阅模型相关章节，索引页未覆盖这部分内容。
+### 关键功能与支持
 
-## 关键参数
+除了上述基础架构，平台还集成了**应用广场**功能，允许开发者浏览、复用社区或官方提供的成熟 Agent 模板。这一特性显著降低了从零开始开发的门槛，促进了最佳实践的共享。所有相关功能的入口与详细说明均汇总于 [Agent 开发运行](../../raw/application-user-guide/agent-development.md) 主页面中。
 
-原始文档未列出任何请求参数、字段默认值或取值范围。开发时应注意：
+> **注意**：原始文档仅列出了子模块链接，未包含具体的参数配置表或 API 限制细节。在实际开发前，请务必点击对应的子文档链接（如 `managed-agents.md` 或 `sandbox.md`）获取最新的技术规格与版本兼容性信息，以免因文档层级过浅导致信息缺失。
 
-- **不要在本层级假设参数**：模型 ID、工具定义、会话/记忆配置、超时与并发等参数均需在 Managed Agent / Flow Agent / Harness Sandbox 各自的子文档中确认。
-- **区分形态差异**：不同 Agent 形态的配置模型可能不通用，跨形态迁移配置前应逐项核对子文档说明。
+### 使用建议
 
-## 限制与注意事项
-
-- **文档层级限制**：本页信息来源于目录型文档，仅能反映模块划分，不能作为功能可用性依据。
-- **命名与路径不一致**：Flow Agent 对应的文件名为 `llm-application.md`，而非 `flow-agent.md`；按名称检索文档时容易漏查，建议以 [Agent 开发运行](../../raw/application-user-guide/agent-development.md) 中的链接为准。
-- **版本与时效性**：索引页未标注更新时间或版本，子模块可能处于不同的发布阶段（如公测/正式商用），上线前请确认各子文档中的状态说明与地域支持范围。
+*   **选型策略**：简单问答类应用优先选择 Managed Agent；复杂业务流程推荐 Flow Agent；需执行不可信代码或高权限操作时使用 Harness Sandbox。
+*   **资源复用**：在启动新项目前，建议先检索 [Agent 开发运行](../../raw/application-user-guide/agent-development.md) 关联的应用广场内容，避免重复造轮子。
+*   **持续迭代**：由于 Agent 框架更新较快，请定期查阅各子模块的最新变更日志，确保依赖库与平台版本保持同步。
 
 ## 来源文档
 

@@ -22,8 +22,6 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-batch-update-tag
 
 **POST** `/api/v1/connector/dash/batchUpdateFileTag`
 
-批量更新多个文件的标签，支持覆盖和追加两种模式。
-
 > **说明**
 >
 > `updateMode` 的两种模式：`OVERWRITE` 会替换文件的全部现有标签；`APPEND` 在现有标签基础上追加。
@@ -34,10 +32,16 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-batch-update-tag
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `fileInfos` | 是 | array<object> | 文件标签信息列表，1~20 个元素。元素为对象，必填子字段：`fileId`（string，文件 ID，通过 `listFile` 获取）、`tags`（array<string>，文件关联的标签列表。最多传入 100 个标签，所有标签字符长度总和不超过 700，单个标签最多 64 个字符）。 |
-| `updateMode` | 否 | string | 更新模式：`OVERWRITE`（覆盖现有标签）、`APPEND`（追加标签）。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `fileInfos` | 是 | array<object> | 文件标签信息列表，1~20 个元素。<br>元素取值：<br>1\. 对象，必填 子字段见下表。 | `[{"fileId":"file_abc123","tags":["产品","V2"]},{"fileId":"f…` |
+| `updateMode` | 否 | string | 更新模式取值：<br>1\. `OVERWRITE`（覆盖现有标签）<br>2\. `APPEND`（追加标签） | `OVERWRITE` |
+
+**`fileInfos` 子字段**
+
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `fileId` | — | string | 文件 ID，通过 `listFile` 获取 | — |
 
 <a id="请求示例"></a>
 
@@ -97,8 +101,14 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/batchUpdateFileTag" \
 | `code` | string | 响应码，成功时为 `Success`。 |
 | `message` | string | 错误或提示信息，成功时为空字符串。 |
 | `requestId` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `data` | object | 逐个文件的更新结果。子字段 `results`（array<object>，文件更新结果列表。元素为对象，字段：`fileId`（string，文件 ID）、`success`（boolean，该文件标签是否更新成功））。 |
+| `data` | object | 逐个文件的更新结果。 子字段见下表。 |
 | `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `results` | array<object> | 文件更新结果列表。元素为对象，字段：`fileId`（string，文件 ID）、`success`（boolean，该文件标签是否更新成功） |
 
 <a id="错误码"></a>
 

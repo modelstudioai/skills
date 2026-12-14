@@ -1,202 +1,105 @@
 # parse api overview
 
-ParseX API 是百炼提供的文档解析与结构化信息抽取服务，通过 DashScope 网关以 HTTPS + JSON 的方式调用。所有接口均为异步任务模式：先提交任务拿到 `biz_id`，再轮询结果接口直到任务 `success` 或 `failed`。本文汇总服务地址、鉴权、关键参数、调用流程与限制，细节以各接口原文为准。
+ParseX API 提供基于 DashScope 网关的文档解析与结构化信息抽取服务，支持将 PDF、Word、图片及音视频转换为 Markdown 或 JSON 格式。所有接口均采用异步调用模式，通过提交任务获取 `biz_id`，随后轮询查询结果直至任务完成。本文档概述了 API 的基础协议、认证方式、核心功能模块及关键限制。
 
-## 能力与接口
+## 基础协议与认证
 
-| 能力 | 提交接口 | 结果接口 | 说明 |
-| --- | --- | --- | --- |
-| 文档解析 | `/parse/submit` | `/parse/result` | 将 PDF/Word/图片解析为布局（`layouts`）与 Markdown 等结构化内容 |
-| 音视频解析 | `/parse/submit` | `/parse/result` | 输出分段 `segments`（ASR、抽帧描述）、剧情解析结果 |
-| 字段抽取 | `/extract/submit` | `/extract/result` | 按 JSON Schema 抽取指定字段，返回结构化结果与引用坐标 |
-
-两条链路的入口说明分别见 [文档解析 API](../../raw/application-api-reference/api-overview/document-parsing.md) 与 [字段解析 API](../../raw/application-api-reference/api-overview/field-extraction.md)。抽取任务可通过 `parsed_file_biz_id` 复用已完成的解析结果，避免重复解析。
-
-## 服务地址与协议
-
-```
+### 服务地址与协议
+所有 ParseX 接口统一使用以下 HTTPS 端点，路径前缀为 `/api/v2/apps/parse-x`：
+```bash
 https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/parse-x
 ```
+- **方法**：所有接口均使用 `POST` 方法。
+- **格式**：请求体和响应体均为 JSON 格式，字符集 UTF-8。
+- **安全**：仅支持 HTTPS，不支持 HTTP。
 
-- 统一路径前缀 `/api/v2/apps/parse-x`，`{workspaceId}` 替换为实际业务空间 ID。
-- 仅支持 **HTTPS**，不支持 HTTP；所有接口均为 **POST**。
-- 请求体与响应体均为 JSON，字符集 UTF-8。
-
-约定详见 [API 概览](../../raw/application-api-reference/api-overview.md)。
-
-## 认证
-
-使用百炼 API Key（`sk-` 开头），通过 `Authorization: Bearer $DASHSCOPE_API_KEY` 携带；`Content-Type` 固定为 `application/json`。
-
-```bash
-export DASHSCOPE_API_KEY="sk-xxxxxxxxxxxxxxxx"
+### 认证方式
+API 采用百炼 **API Key** 进行鉴权。开发者需在控制台获取以 `sk-` 开头的 `DASHSCOPE_API_KEY`，并在每个请求的 Header 中携带：
+```http
+Authorization: Bearer $DASHSCOPE_API_KEY
+Content-Type: application/json
 ```
+> **注意**：RAM 子账号需获得相应权限授权后方可调用。建议将 API Key 存储在环境变量中，避免硬编码在代码仓库里。详见 [认证](../../raw/application-api-reference/api-overview/authentication.md)。
 
-- 阿里云主账号可直接调用；RAM 子账号需先获得授权。
-- API Key 为账号级权限，建议用环境变量存储、按应用拆分、定期轮转，不要提交到代码仓库。
+## 核心功能模块
 
-获取与使用方式见 [认证](../../raw/application-api-reference/api-overview/authentication.md)。
+ParseX API 主要包含两大功能模块：**文档解析**和**字段抽取**。两者均遵循“提交任务 -> 获取 ID -> 轮询结果”的异步流程。
 
-## 异步调用流程
+### 1. 文档解析 (Document Parsing)
+用于将非结构化文档（PDF, Word, 图片）或多媒体文件（音频, 视频）转换为可读的结构化内容（如 Markdown）。
 
-```
-提交任务 → 获得 biz_id（离线为 biz_id_list）
-        → 轮询结果接口
-        → data.status = init/processing：带上限退避后继续轮询
-        → data.status = success：读取结果
-        → data.status = failed：按错误码处理
-```
+- **输入类型**：支持在线单文件和离线批量清单。
+- **输出格式**：目前主要支持 `markdown` 格式，可配置表格输出样式（Markdown 或 HTML）。
+- **特殊能力**：
+    - **文档**：支持页眉页脚解析、坐标返回、图片描述生成。
+    - **音视频**：支持人声分离、剧情解析、摘要生成及自定义抽帧策略。
+- **详细参数**：参见 [提交解析任务](../../raw/application-api-reference/api-overview/document-parsing/parse-submit.md)。
 
-成功响应统一包含 `request_id` 与 `data`；失败响应包含 `request_id`、`code`、`message`。
+### 2. 字段抽取 (Field Extraction)
+用于根据定义的 JSON Schema，从图文材料中精准提取指定字段的信息。
 
-> **注意**：[API 概览](../../raw/application-api-reference/api-overview.md) 中异步流程描述带有"正式入口发布后"的措辞，且只列出 `processing/success/failed`；而结果接口文档明确 `data.status` 还包含 `init`。实现轮询时应把 `init` 一并视为"未完成"继续轮询。
+- **输入来源**：支持直接传入文件 URL，或复用此前已完成的解析任务结果（`parsed_file_biz_id`）。
+- **Schema 定义**：必须提供标准的 JSON Schema 对象来定义需要抽取的字段结构。
+- **结果特性**：返回结构化 JSON 数据，并可选包含引用信息（Citations），标明数据来源的具体页码和坐标。
+- **限制**：**抽取接口不支持音视频输入**，仅适用于文档和图片。详见 [提交抽取任务](../../raw/application-api-reference/api-overview/field-extraction/extract-submit.md)。
 
-## 关键参数
+## 关键参数说明
 
-### 提交解析任务 `/parse/submit`
+在调用提交接口时，以下参数对处理逻辑有重要影响：
 
-| 参数 | 说明 |
-| --- | --- |
-| `file_url` / `batch_job_url` | 二选一。`file_url` 非空走在线单文件；仅 `batch_job_url` 非空走离线批量清单（JSON 数组，元素含 `file_url`/`file_name`/`file_id`） |
-| `file_name` / `file_name_extension` | 二选一，指定文件名或文件类型 |
-| `config_id` | 已保存的处理配置 ID |
-| `processing` | 内联处理配置，**优先级高于 `config_id`** |
-| `processing.doc_processing_config` | `page_index`（如 `1-10`）、`head_foot`、`layout_position`、`image_caption` |
-| `processing.media_processing_config` | `enable_diarization`、`enable_synopsis_parse` / `_segments` / `_summary`、`frame_extraction`（`mode`=`auto`/`frame_rate`，`frame_rate` 0.2～5，输出帧宽高 32～4096） |
-| `output.output_file_format` | 字符串数组，当前可选 `markdown` |
-| `output.layout_table_format` | Markdown 中表格格式：`markdown` / `html` |
-| `output.oss_config` | 托管 OSS：`bucket`、`endpoint`、`access_key_id`、`access_key_secret`、`security_token` |
+| 参数 | 说明 | 注意事项 |
+| :--- | :--- | :--- |
+| `file_url` / `batch_job_url` | 文件来源 | 二者互斥。`file_url` 用于在线实时任务；`batch_job_url` 指向 JSON 数组格式的离线批量任务清单。 |
+| `config_id` / `processing` | 处理配置 | 若同时提供，内联 `processing` 配置优先生效。离线批量任务中，所有子任务共用同一配置。 |
+| `parsed_file_biz_id` | 复用解析结果 | 仅在抽取任务中使用。复用的解析结果必须在 **7 天保留期** 内，且类型匹配。 |
+| `output.oss_config` | OSS 输出 | 若需将结果写入客户自有 OSS Bucket，需提供完整的 AccessKey 和 Endpoint 信息。 |
 
-返回：在线为 `data.biz_id`；离线为 `data.biz_id_list[]`，每项含 `biz_id`、`file_id`、`status`（`success`/`fail`），失败项返回 `code`/`message` 而不返回 `biz_id`。完整参数与示例见 [提交解析任务](../../raw/application-api-reference/api-overview/document-parsing/parse-submit.md)。
+## 异步调用流程与状态管理
 
-### 查询解析结果 `/parse/result`
+所有任务提交后返回 `biz_id`（在线）或 `biz_id_list`（离线）。调用方需使用对应的结果查询接口轮询状态。
 
-- `biz_id`（必填）：在线用 `data.biz_id`，离线用各子任务的 `biz_id`。
-- `step_start` / `step_size`：分片窗口，默认均为 `0`。文档分片对应 `layouts`，音视频分片对应 `segments`。
-- 关键返回：`data.status`、`data.processing`（进度）、`data.successful_parsing_num`、`page_count`/`image_count`/`table_count`/`paragraph_count`、`data.layouts`、`data.segments`、`data.synopsis_*`、`data.output_format_result`。
+1.  **提交任务**：调用 `/parse/submit` 或 `/extract/submit`。
+2.  **轮询状态**：调用 `/parse/result` 或 `/extract/result`，检查 `data.status`。
+    -   `init` / `processing`：任务进行中，继续轮询。
+    -   `success`：任务成功，读取结果。
+    -   `failed`：任务失败，结合错误码排查。
+3.  **获取结果**：
+    -   **解析结果**：当 `status` 为 `success` 时，可通过 `step_start` 和 `step_size` 分页拉取 `layouts` 或 `segments`，或直接获取 `output_format_result` 中的文件 URL。
+    -   **抽取结果**：当 `status` 为 `success` 时，直接读取 `extract_result_json` 和 `fields` 数组。
 
-拉取全量结果的推荐流程（见 [查询解析结果](../../raw/application-api-reference/api-overview/document-parsing/parse-result.md)）：
+> **注意**：对于离线批量任务，需对列表中的每个子任务独立执行上述轮询流程。部分子任务可能因参数错误单独失败，不影响其他子任务的处理。
 
-1. 轮询至 `status = success`。
-2. 读取 `data.successful_parsing_num` 作为分片总条数（**处理中该字段仅代表已处理进度，不能当总数用**）。
-3. 一次性拉取：`step_start=0`、`step_size=successful_parsing_num`；或分批拉取：固定 `step_size`（如 100），每批后 `step_start += 本批实际返回条数`，返回条数小于 `step_size` 即结束。
-4. 所有分片取完后，响应才返回 `data.output_format_result`；`output_type=markdown` 时 `output_file_url` 为 Markdown 结果地址。
+## 限制与常见错误
 
-### 提交抽取任务 `/extract/submit`
+### 文件大小与数量限制
+- **单个文档**：最大支持 1 GB，页数上限 1.5 万页。
+- **单张图片**：最大支持 20 MB。
+- **离线批量任务**：单次请求最多支持 200 个子任务，超过部分不处理。
 
-- 输入三选一：`file_url`、`parsed_file_biz_id`（复用解析结果）、`batch_job_url`。前两者任一非空时 `batch_job_url` 被忽略。
-- `processing.extract_processing_config`（使用内联 `processing` 时必填）：
-  - `extract_schema`：JSON 对象形式的 Schema，内联配置下必填；
-  - `citation_required`：是否返回引用，默认 `true`；
-  - `allow_inference`：是否允许推断，默认 `false`。
-- `processing.user_prompt`：自定义 Prompt；`output.oss_config` 同解析接口。
+### 结果保留期
+- **解析结果**：默认保留 **30 天**。超过期限后调用结果接口会报错 `ParseResultExpired`。
+- **复用解析结果**：若在抽取任务中复用解析结果，该结果必须在 **7 天** 内有效，否则报错 `ParseResultNotReusable`。
 
-详见 [提交抽取任务](../../raw/application-api-reference/api-overview/field-extraction/extract-submit.md)。
+> **矛盾提示**：[API 概览](../../raw/application-api-reference/api-overview/api-overview.md) 中提到解析结果保留期为 30 天，而 [提交抽取任务](../../raw/application-api-reference/api-overview/field-extraction/extract-submit.md) 中强调复用解析结果需在 7 天内。请开发者注意区分“原始解析结果的存储有效期”与“跨任务复用时的时效性要求”，建议在解析完成后尽快发起抽取请求。
 
-### 查询抽取结果 `/extract/result`
+### 常见错误码处理
+- **`ResultNotReady` (409)**：任务尚未完成，请使用原 `biz_id` 继续轮询。
+- **`FileDownloadFailed` (400)**：文件下载失败，通常不可重试，请检查 URL 有效性。
+- **`UnsupportedFileType` (400)**：抽取任务尝试传入音视频文件，请改用解析任务或转换文件格式。
+- **`InvalidSchema` (400)**：抽取任务的 JSON Schema 格式无效，请校验 Schema 语法。
 
-请求仅需 `biz_id`（可选 `oss_config`）。返回：
-
-- `data.extract_result_json`：按 Schema 生成的结构化结果；
-- `data.fields[]`：`path`、`schema_type`、`status`（`found`/`miss`/`inferred`）、`value`、`reason`（仅 `inferred` 时生效）；
-- `data.fields[].citations[]`：`quote`、`page`、`page_width`/`page_height`、`bbox`（`[x,y,w,h]`，相对页面宽高）；
-- `data.page_count`：预估页数。
-
-字段定义见 [查询抽取结果](../../raw/application-api-reference/api-overview/field-extraction/extract-result.md)。
-
-## 使用方式
-
-### HTTP 调用
-
-```bash
-# 1. 提交解析任务（内联配置）
-curl -X POST 'https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/parse-x/parse/submit' \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "file_url": "https://example.com/document.pdf",
-    "file_name": "document.pdf",
-    "processing": {"doc_processing_config": {"page_index": "1-10", "layout_position": true}},
-    "output": {"output_file_format": ["markdown"], "layout_table_format": "markdown"}
-  }'
-
-# 2. 轮询解析结果
-curl -X POST 'https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/parse-x/parse/result' \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{"biz_id": "parseX-xxx", "step_start": 0, "step_size": 100}'
-
-# 3. 复用解析结果做字段抽取
-curl -X POST 'https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/parse-x/extract/submit' \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "parsed_file_biz_id": "parseX-xxx",
-    "processing": {"extract_processing_config": {
-      "citation_required": true,
-      "allow_inference": false,
-      "extract_schema": {"type": "object", "properties": {"contract_number": {"type": "string"}}}
-    }}
-  }'
-```
-
-### CLI
-
-```bash
-bl parsex parse submit --workspace-id <workspace-id> --file-url "https://example.com/document.pdf" --output json
-bl parsex parse result --biz-id <biz-id> --follow
-
-bl parsex extract submit --workspace-id <workspace-id> --file-url "https://example.com/document.pdf" --schema-file schema.json --output json
-bl parsex extract result --biz-id <biz-id> --follow
-```
-
-## 限制与注意事项
-
-**文件与批量限制**
-
-- 单个文档：≤ 1.5 万页且 ≤ 1 GB（PDF、Word 等）；单张图片 ≤ 20 MB。
-- 离线批量清单单次最多 200 条子任务，超过 200 条不处理；每个子任务独立计费。
-- 离线任务承诺提交后 7×24 小时内完成；在线与离线计费逻辑不同。
-- 离线批量所有子任务共用一份配置（`config_id` 或内联 `processing`），不支持逐子任务单独配置。
-- 离线子任务需各自用自己的 `biz_id` 独立轮询与拉取分片。
-
-**功能边界**
-
-- 抽取接口**不支持音视频输入**（`UnsupportedFileType`）；音视频解析结果不可用于抽取复用（`ParseResultNotReusable`）。
-- `output.output_file_format` 目前仅支持 `markdown`。
-- Schema 规模与长文档页数按工程设计边界规划，公开配额以"支持的文件与限制"页面为准。
-
-> **注意**：解析结果保留期在不同文档中表述不一致——[ParseX API 错误码](../../raw/application-api-reference/api-overview/errors.md) 中 `ParseResultExpired` 提示为 **30 天**保留期，而 [提交抽取任务](../../raw/application-api-reference/api-overview/field-extraction/extract-submit.md) 要求复用的解析结果仍在 **7 天**内。稳妥做法是在解析完成后 7 天内发起复用抽取，超期则重新提交解析。
-
-## 错误处理
-
-失败响应结构：`request_id` + `code` + `message`。常见错误码：
-
-| code | HTTP | 处理建议 |
-| --- | --- | --- |
-| `NotExistBizId` | 400 | 检查 `biz_id` 是否正确 |
-| `ResultNotReady` | 409 | 任务未完成，用原 `biz_id` 继续轮询 |
-| `FileDownloadFailed` | 400 | **不可重试**，先修复 URL 或访问权限 |
-| `FileDownloadTimeout` | 400 | 可重试 |
-| `FileFormatNotSupported` / `FileSizeExceeded` / `PageCountExceeded` / `PageRangeInvalid` / `InvalidFileUrl` | 400 | 修正输入文件或 `page_index` |
-| `ParseResultExpired` / `ParseResultNotReusable` | 400 | 重新解析或改用 `file_url` 提交抽取 |
-| `UnsupportedFileType` / `InvalidSchema` | 400 | 抽取输入不支持音视频；校验 Schema 格式 |
-| `ProcessingFailed` / `ProcessingTimeout` / `BatchProcessingFailed` / `CustomerOssWriteFailed` / `InternalError` | 500 | 服务端错误，可退避重试；OSS 写入失败需检查托管配置 |
-| `AccountOverdue` | 403 | 欠费停服 |
-| `ServiceQuotaExhausted` | 503 | 配额耗尽 |
-
-完整列表与处理建议见 [ParseX API 错误码](../../raw/application-api-reference/api-overview/errors.md)。排查时请保留 `request_id` 以便定位失败请求。
+更多错误详情及处理建议，请参考 [ParseX API 错误码](../../raw/application-api-reference/api-overview/errors.md)。
 
 ## 来源文档
 
-- [认证](../../raw/application-api-reference/api-overview/authentication.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/authentication)
 - [API 概览](../../raw/application-api-reference/api-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/api-overview)
+- [认证](../../raw/application-api-reference/api-overview/authentication.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/authentication)
 - [ParseX API 错误码](../../raw/application-api-reference/api-overview/errors.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/errors)
 - [文档解析 API](../../raw/application-api-reference/api-overview/document-parsing.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/document-parsing)
-- [查询解析结果](../../raw/application-api-reference/api-overview/document-parsing/parse-result.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/parse-result)
 - [提交解析任务](../../raw/application-api-reference/api-overview/document-parsing/parse-submit.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/parse-submit)
+- [查询解析结果](../../raw/application-api-reference/api-overview/document-parsing/parse-result.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/parse-result)
 - [字段解析 API](../../raw/application-api-reference/api-overview/field-extraction.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/field-extraction)
-- [查询抽取结果](../../raw/application-api-reference/api-overview/field-extraction/extract-result.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/extract-result)
 - [提交抽取任务](../../raw/application-api-reference/api-overview/field-extraction/extract-submit.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/extract-submit)
+- [查询抽取结果](../../raw/application-api-reference/api-overview/field-extraction/extract-result.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/extract-result)
 
 

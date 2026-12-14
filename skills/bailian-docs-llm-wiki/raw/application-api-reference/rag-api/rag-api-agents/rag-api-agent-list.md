@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-list
 
 **POST** `/api/v1/indices/rag/app/list`
 
-分页查询指定场景下的 Agent 列表，支持按状态、名称、Agent ID、关联知识库 Pipeline ID 等条件过滤。
+支持按状态、名称、Agent ID、关联知识库 Pipeline ID 等条件过滤。
 
 <a id="请求体"></a>
 
@@ -30,16 +30,16 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-list
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `agent_scene` | 是 | string | Agent 场景：`chat`（知识问答）或 `search`（知识检索）。 |
-| `agent_status` | 否 | string | 按状态过滤：`draft` / `deployed`（含 `edited`）/ `deleted`。 |
-| `agent_name` | 否 | string | 按名称模糊搜索。 |
-| `agent_id` | 否 | string | 精确匹配 Agent ID。 |
-| `pipeline_id` | 否 | string | 按关联知识库 Pipeline ID 过滤。 |
-| `search_type` | 否 | string | 按检索类型过滤，仅在 `agent_scene` 为 `search` 时有意义：`chunk`（向量检索）或 `wiki`（Wiki 检索）；不传即不按类型过滤。 |
-| `page_number` | 否 | integer | 页码，默认 1。 |
-| `page_size` | 否 | integer | 每页条数，默认 10，上限 100。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `agent_scene` | 是 | string | Agent 场景取值：<br>1\. `chat`（知识问答）<br>2\. `search`（知识检索） | `chat` |
+| `agent_status` | 否 | string | 按状态过滤：`draft` / `deployed`（含 `edited`）/ `deleted`。 | — |
+| `agent_name` | 否 | string | 按名称模糊搜索。 | — |
+| `agent_id` | 否 | string | 精确匹配 Agent ID。 | — |
+| `pipeline_id` | 否 | string | 按关联知识库 Pipeline ID 过滤。 | — |
+| `search_type` | 否 | string | 按检索类型过滤，仅在 `agent_scene` 为 `search` 时有意义：`chunk`（向量检索）或 `wiki`（Wiki 检索）；不传即不按类型过滤。 | `chunk` |
+| `page_number` | 否 | integer | 页码，默认 1。 | `1` |
+| `page_size` | 否 | integer | 每页条数，默认 10，上限 100。 | `20` |
 
 > **说明**
 >

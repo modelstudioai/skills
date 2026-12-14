@@ -23,7 +23,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/decision
 <a id="code-block"></a>
 
 ```bash
-bl decision --workspace-id ws_xxx \
+bl decision --model decision-model --workspace-id ws_xxx \
   --state "用户要求退款，是否属于退款诉求？" \
   --questions '{"refund":{"type":"noul","instructions":"是否在要求退款？"}}' \
   --output json
@@ -35,7 +35,7 @@ bl decision --workspace-id ws_xxx \
 
 ```json
 {
-  "model": "decision-model-preview",
+  "model": "decision-model",
   "request_id": "12345678-abcd-1234-abcd-123456789012",
   "answers": {
     "refund": {
@@ -65,12 +65,12 @@ bl decision --workspace-id ws_xxx \
 <a id="code-block-3"></a>
 
 ```bash
-bl decision (--state <text> | --state-file <path>) (--questions <json> | --questions-file <path>) | --request-file <path>
+bl decision --model decision-model (--state <text> | --state-file <path>) (--questions <json> | --questions-file <path>) | --request-file <path>
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--model <model>` | string | 否 | 决策模型 ID（默认：decision-model-preview） |
+| `--model <model>` | string | 否 | 决策模型 ID。请显式传入 `decision-model`。 |
 | `--state <text>` | string | 否 | 要判定的业务状态，按字符串发送 |
 | `--state-file <path>` | string | 否 | 从文件读取状态；`.json` 按对象或数组解析，其他文件按文本读取；`-` 表示标准输入 |
 | `--questions <json>` | string | 否 | 问题表 JSON，以问题 ID 为键 |
@@ -86,7 +86,7 @@ bl decision (--state <text> | --state-file <path>) (--questions <json> | --quest
 <a id="code-block-4"></a>
 
 ```bash
-bl decision --workspace-id ws_xxx --state "用户要求退款，是否属于退款诉求？" --questions '{"refund":{"type":"noul","instructions":"是否在要求退款？"}}'
+bl decision --model decision-model --workspace-id ws_xxx --state "用户要求退款，是否属于退款诉求？" --questions '{"refund":{"type":"noul","instructions":"是否在要求退款？"}}'
 ```
 
 -   已配置 Base URL 时优先使用 Base URL，`--region` 只在没有可用 Base URL 时参与拼接 Endpoint。

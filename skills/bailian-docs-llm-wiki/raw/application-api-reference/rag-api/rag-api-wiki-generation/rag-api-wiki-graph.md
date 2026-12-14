@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-graph
 
 **POST** `/api/v1/indices/wiki/graph`
 
-查询 Wiki 页面之间的链接关系，返回节点、有向连边与规模统计。`OVERVIEW` 模式返回全库概览，`CENTERED` 模式只返回 `center_slug` 周边指定层数内的页面。
+返回节点、有向连边与规模统计。`OVERVIEW` 模式返回全库概览，`CENTERED` 模式只返回 `center_slug` 周边指定层数内的页面。
 
 节点数达到 `limit` 时图谱会被截断，`meta.truncated` 为 `true`；需要完整子图时调大 `limit` 或改用 `CENTERED` 模式缩小范围。节点的 `slug` 可直接用于[查询 Wiki 页面详情](../rag-api-wiki-pages/rag-api-wiki-get-page.md)。
 
@@ -32,14 +32,14 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-graph
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。Wiki 需已开启：可在创建知识库时开启，存量知识库可通过[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)开启。 |
-| `mode` | 否 | string | 图谱模式。`OVERVIEW` 返回全库概览，`CENTERED` 只返回 `center_slug` 周边指定层数内的页面。 |
-| `center_slug` | 否 | string | 中心页面的路径标识，`mode` 为 `CENTERED` 时必填，其他模式忽略该字段。最长 255 字节（UTF-8）。 |
-| `depth` | 否 | integer | 从中心页面向外扩展的层数，仅 `CENTERED` 模式生效。其他模式下取值同样校验，越界会报错。 默认 `1`。 取值范围 1-3。 |
-| `page_types` | 否 | array<string> | 只保留这些类型的节点，不传或传 `[]` 表示全部类型，重复取值自动去重。 页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX`。 |
-| `limit` | 否 | integer | 返回节点数上限。达到上限时图谱被截断，`meta.truncated` 为 `true`。 默认 `500`。 取值范围 1-2000。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
+| `mode` | 否 | string | 图谱模式。`OVERVIEW` 返回全库概览，`CENTERED` 只返回 `center_slug` 周边指定层数内的页面。 | `CENTERED` |
+| `center_slug` | 否 | string | 中心页面的路径标识，`mode` 为 `CENTERED` 时必填，其他模式忽略该字段。最长 255 字节（UTF-8）。 | `concept/rag` |
+| `depth` | 否 | integer | 从中心页面向外扩展的层数，仅 `CENTERED` 模式生效。其他模式下取值同样校验，越界会报错。默认 `1`。取值范围 1-3。 | `2` |
+| `page_types` | 否 | array<string> | 只保留这些类型的节点，不传或传 `[]` 表示全部类型，重复取值自动去重。<br>页面类型取值：<br>1\. 摘要页 `SUMMARY`<br>2\. 实体页 `ENTITY`<br>3\. 概念页 `CONCEPT`<br>4\. 总览页 `INDEX` | — |
+| `limit` | 否 | integer | 返回节点数上限。达到上限时图谱被截断，`meta.truncated` 为 `true`。默认 `500`。取值范围 1-2000。 | `200` |
 
 <a id="请求示例"></a>
 
@@ -185,7 +185,55 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/graph" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 本次返回的节点、连边与规模信息。 子字段 `nodes`（array<object>，图谱节点，无节点时为 `[]`。 元素字段：`slug`（string，页面的路径标识，可用于[查询 Wiki 页面详情](../rag-api-wiki-pages/rag-api-wiki-get-page.md)）、`title`（string，页面标题）、`page_type`（string，页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX`）、`link_count`（integer，该页面链入与链出数之和，可能大于本次返回的连边数））、`edges`（array<object>，图谱连边，方向为 `source` 链向 `target`。只返回两端都在 `nodes` 中的连边，无连边时为 `[]`。 元素字段：`source`（string，链出页面的路径标识）、`target`（string，被链入页面的路径标识））、`meta`（object，本次返回的规模信息。 子字段 `total`（integer，知识库中符合 `page_types` 筛选的页面总数，不是本次子图的节点数）、`returned`（integer，本次实际返回的节点数）、`truncated`（boolean，为 `true` 表示本次返回未覆盖完整图谱，可调大 `limit` 或改用 `CENTERED` 模式缩小范围）） |
+| `data` | object | 本次返回的节点、连边与规模信息。 子字段见下表。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `nodes` | array<object> | 图谱节点，无节点时为 `[]`。 子字段见下表。 |
+| `edges` | array<object> | 图谱连边，方向为 `source` 链向 `target`。只返回两端都在 `nodes` 中的连边，无连边时为 `[]`。 子字段见下表。 |
+| `meta` | object | 本次返回的规模信息。 子字段见下表。 |
+
+**`data.nodes` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `slug` | string | 页面的路径标识，可用于[查询 Wiki 页面详情](../rag-api-wiki-pages/rag-api-wiki-get-page.md) |
+| `title` | string | 页面标题 |
+| `page_type` | string | 页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX` |
+| `link_count` | integer | 该页面链入与链出数之和，可能大于本次返回的连边数 |
+
+**`data.edges` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `source` | string | 链出页面的路径标识 |
+| `target` | string | 被链入页面的路径标识 |
+
+**`data.meta` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `total` | integer | 知识库中符合 `page_types` 筛选的页面总数，不是本次子图的节点数 |
+| `returned` | integer | 本次实际返回的节点数 |
+| `truncated` | boolean | 为 `true` 表示本次返回未覆盖完整图谱，可调大 `limit` 或改用 `CENTERED` 模式缩小范围 |
+
+**`data.nodes[]` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `slug` | string | 页面的路径标识，可用于[查询 Wiki 页面详情](../rag-api-wiki-pages/rag-api-wiki-get-page.md) |
+| `title` | string | 页面标题 |
+| `page_type` | string | 页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX` |
+| `link_count` | integer | 该页面链入与链出数之和，可能大于本次返回的连边数 |
+
+**`data.edges[]` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `source` | string | 链出页面的路径标识 |
+| `target` | string | 被链入页面的路径标识 |
 
 <a id="错误码"></a>
 

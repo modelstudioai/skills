@@ -32,11 +32,11 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-list-folders
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。Wiki 需已开启：可在创建知识库时开启，存量知识库可通过[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)开启。 |
-| `parent_id` | 否 | string | 上级目录 ID，取自本接口返回的 `folder_id`。不传或传空串表示查询根目录下的子目录。 |
-| `page_types` | 否 | array<string> | 按这些页面类型统计 `page_count` 并过滤目录，没有匹配页面的非空目录不返回。不传或传 `[]` 表示全部类型，重复取值自动去重。 页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX`。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
+| `parent_id` | 否 | string | 上级目录 ID，取自本接口返回的 `folder_id`。不传或传空串表示查询根目录下的子目录。 | `cbb27b51-5a37-4fc9-9959-17276307a8f9` |
+| `page_types` | 否 | array<string> | 按这些页面类型统计 `page_count` 并过滤目录，没有匹配页面的非空目录不返回。<br>不传或传 `[]` 表示全部类型，重复取值自动去重。<br>页面类型取值：<br>1\. 摘要页 `SUMMARY`<br>2\. 实体页 `ENTITY`<br>3\. 概念页 `CONCEPT`<br>4\. 总览页 `INDEX` | `["CONCEPT","ENTITY"]` |
 
 <a id="请求示例"></a>
 
@@ -163,7 +163,38 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/folders/list" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 本次查询的子目录列表。 子字段 `parent_id`（string，本次查询的上级目录 ID，查询根目录时为空串）、`folders`（array<object>，直接子目录列表，不含更深层级，无子目录时为 `[]`。 元素字段：`folder_id`（string，目录 ID。作为不透明标识使用，按原样回传给查询接口的目录参数）、`parent_id`（string，上级目录 ID，根目录的直接子目录为空串）、`name`（string，目录名）、`path`（string，目录完整路径，各级目录名以 `/` 连接，如 `技术/检索`）、`depth`（integer，目录层级，根目录的直接子目录为 1）、`page_count`（integer，该目录及其全部下级目录中、符合 `page_types` 筛选的页面总数）、`has_children`（boolean，当前筛选条件下是否还有可展示的下级目录）） |
+| `data` | object | 本次查询的子目录列表。 子字段见下表。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `parent_id` | string | 本次查询的上级目录 ID，查询根目录时为空串 |
+| `folders` | array<object> | 直接子目录列表，不含更深层级，无子目录时为 `[]`。 子字段见下表。 |
+
+**`data.folders` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `folder_id` | string | 目录 ID。作为不透明标识使用，按原样回传给查询接口的目录参数 |
+| `parent_id` | string | 上级目录 ID，根目录的直接子目录为空串 |
+| `name` | string | 目录名 |
+| `path` | string | 目录完整路径，各级目录名以 `/` 连接，如 `技术/检索` |
+| `depth` | integer | 目录层级，根目录的直接子目录为 1 |
+| `page_count` | integer | 该目录及其全部下级目录中、符合 `page_types` 筛选的页面总数 |
+| `has_children` | boolean | 当前筛选条件下是否还有可展示的下级目录 |
+
+**`data.folders[]` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `folder_id` | string | 目录 ID。作为不透明标识使用，按原样回传给查询接口的目录参数 |
+| `parent_id` | string | 上级目录 ID，根目录的直接子目录为空串 |
+| `name` | string | 目录名 |
+| `path` | string | 目录完整路径，各级目录名以 `/` 连接，如 `技术/检索` |
+| `depth` | integer | 目录层级，根目录的直接子目录为 1 |
+| `page_count` | integer | 该目录及其全部下级目录中、符合 `page_types` 筛选的页面总数 |
+| `has_children` | boolean | 当前筛选条件下是否还有可展示的下级目录 |
 
 <a id="错误码"></a>
 

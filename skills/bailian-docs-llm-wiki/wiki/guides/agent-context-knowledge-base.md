@@ -1,193 +1,107 @@
 # agent context knowledge base
 
-百炼 Knowledge（原 RAG）是 Agent Context 下的企业知识库与检索服务：文档上传后平台自动完成解析、切片、向量化与索引，再通过控制台或 API 提供多路召回检索与基于大模型的流式问答。开发者既可以直接对单个知识库做底层检索，也可以创建「知识检索服务 / 知识问答服务」，用一个 `agent_id` 驱动多库联合检索与带引用的回答。本文汇总知识库类型、模型选择、关键参数、接入方式与容量限制。
+阿里云百炼 Knowledge（原 RAG）提供从数据接入到知识服务的一体化能力，支持文档、表格、图片及音视频等多种数据源的自动解析、切片、向量化与索引构建。通过控制台或 API，开发者可实现多路召回检索、基于大模型的流式问答以及 Wiki 主题知识组织，将私有知识与前沿大模型高效连接。
 
-## 能力与知识库类型
+## 核心功能与知识库类型
 
-处理链路为：解析 → 切片（Chunking）→ 向量化（Embedding）→ 索引 → 检索 → 重排（Rerank）→ 生成。各阶段职责与术语见 [核心概念](../../raw/application-user-guide/agent-context/knowledge-base/rag-start-using/concepts.md)。
+Knowledge 平台根据数据类型和检索需求，提供四种主要知识库类型，每种类型对应不同的处理链路和应用场景：
 
-创建知识库时需选择类型，类型决定数据形态与检索方式：
+| 知识库类型 | 适用数据格式 | 检索/查询方式 | 典型场景 |
+| :--- | :--- | :--- | :--- |
+| **文档搜索** | PDF, Word, Markdown, HTML, Excel | 向量 + 关键词混合检索 | 产品手册、合同模板、内部 Wiki |
+| **数据查询** | CSV, Excel, RDS 表格 | 自然语言转 SQL (NL2SQL) | 订单数据、库存报表分析 |
+| **图片问答** | 商品图, 设计稿, 海报 | 多模态 Embedding / 以图搜图 | 视觉搜索、图文问答 |
+| **音视频搜索** | 会议录屏, 培训课程 | 语音转文本后片段定位 | 视频内容检索、会议纪要 |
 
-| 类型 | 适用数据 | 检索方式 |
-| --- | --- | --- |
-| 文档搜索 | PDF / Word / Markdown / HTML / Excel | 向量 + 关键词混合 |
-| 数据查询 | CSV / Excel / RDS 表格 | 自然语言转 SQL（NL2SQL） |
-| 图片问答 | 商品图 / 设计稿 | 多模态 Embedding，以图搜图、图文问答 |
-| 音视频搜索 | 录屏 / 培训视频 | 转写 + 片段定位 |
+对于**文档搜索**类知识库，进一步细分为“基础文档问答”、“视觉理解（富文本文档）”和“极速问答”三种使用场景。旗舰版文档知识库还支持开启 **Wiki 与本体知识图谱**，系统利用大模型提取摘要、实体和概念，生成可阅读、可检索的主题知识页面（Wiki Page），适合需要主题理解和关联知识召回的场景 [原文标题](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md)。
 
-仅**文档搜索**类型需进一步选择使用场景：基础文档问答、视觉理解（富文本文档，不切片）、极速问答。
+> **注意**：Wiki 不替代原有的切片与向量索引。对于合同条款、错误码等需要严格核对原文的问题，建议同时使用切片检索并查看来源文档，不要仅依赖模型生成的 Wiki 内容。
 
-版本分为**标准版**（0.03 元/小时，共享计算资源）与**旗舰版**（0.2 元/RCU/小时，可配置更高算力与检索 QPS）。旗舰版文档知识库可开启 **Wiki 与本体知识图谱**：由大模型抽取摘要、实体、概念生成 Wiki Page 并构建独立索引参与召回；图谱仅用于关系展示，本身不参与检索。Wiki 不替代切片索引，配置与端到端流程见 [Wiki 与本体知识图谱](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md) 与 [Wiki 最佳实践：从资料到可复用的知识](../../raw/application-user-guide/agent-context/knowledge-base/best-practices/wiki-best-practice.md)。
+## 关键参数配置
 
-> **注意**：控制台已下线「图文并茂回复」场景入口，但通过 API 创建知识库时 `knowledgeScene` 仍接受 `visual_document_qa`，不建议新建知识库使用（见 [创建知识库](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)）。
+在创建知识库和配置检索/问答服务时，以下参数对最终效果有决定性影响：
 
-## 支持的模型
+### 1. 切片与向量化
+*   **切片方式**：支持智能切分（默认）、按长度、按页、按标题、按正则、按符号切分。不同场景推荐不同策略，如 FAQ 文档推荐按长度切分（256 token），长篇报告推荐智能切分（2048 token） [原文标题](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/chunking.md)。
+*   **最大分段长度**：取值范围 10–6000 token，默认值为 600。
+*   **向量模型**：默认使用 `qwen3.7-text-embedding`，也可选择 `text-embedding-v4`。
+*   **重要限制**：切片方式和最大分段长度在导入数据时配置，**创建后不可更改**。如需调整，需重新创建知识库或重新导入数据。
 
-| 用途 | 可选模型 | 默认 |
-| --- | --- | --- |
-| 向量模型（创建知识库时选） | `qwen3.7-text-embedding`、`text-embedding-v4` | `qwen3.7-text-embedding` |
-| 排序 / 混排模型 | `qwen3.7-text-rerank`、`qwen3-rerank` 系列、`qwen3-rerank-hybrid`、`qwen3-vl-rerank`、不使用模型 | `qwen3.7-text-rerank`（纯文本库） |
-| 问答生成模型 | `qwen3.8-max`、`qwen3.8-flash`、`qwen4-max`、`qwen3.7-plus`、`qwen3.6-plus` | `qwen3.8-max` |
-| 文档解析 | 电子文档解析、文档智能解析、大模型文档解析、Qwen-VL 解析、音视频解析 | 按文件类型自动选择 |
+### 2. 检索服务参数
+*   **Top-K**：初步向量检索和关键词检索的 TopK 范围均为 1–200，默认值通常为 100。
+*   **混排模型（Rerank）**：支持 `qwen3.7-text-rerank`（默认）、`qwen3-rerank` 等。开启后可对多知识库结果统一排序，提升相关性。
+*   **相似度阈值**：范围 0.01–1.0，用于过滤低分切片。值越高结果越精确，但可能遗漏相关内容。
+*   **知识库路由**：开启后系统依据意图自动判断查询哪些知识库，无需全部检索，但会产生额外的模型调用费用。
 
-问答服务**仅支持多模态模型**，实际可选列表以控制台下拉框为准；多模态知识库的排序需选 `qwen3-vl-rerank`。向量模型与切片策略在创建/导入后不可更改。
+### 3. 问答服务参数
+*   **生成模型**：支持 Qwen 系列多模态模型，如 `qwen3.8-max`, `qwen3.7-plus` 等。
+*   **检索模式**：
+    *   **极速模式**：单轮直接检索，延迟最低，适合简单事实性问题。
+    *   **多轮智能模式**：模型驱动多轮规划搜索，自动改写查询，适合复杂推理问题。
+*   **提示词**：最多 50000 字符，用于指导模型回答风格和行为。
 
-## 关键参数
+## 使用方式与集成
 
-### 索引与切片
+开发者可以通过多种渠道接入 Knowledge 服务：
 
-| 参数 | 默认值 | 范围 / 可选值 |
-| --- | --- | --- |
-| 切片方式 | 智能切分 | 按长度 / 按页 / 按标题 / 按正则 / 按符号 |
-| 最大分段长度 | 600 token | 10–6000 |
-| 向量存储 | 平台存储 | ADB-PG 自购引擎 |
-| Metadata 抽取 | 关 | 最多 5 个字段，字段名仅英文与下划线；取值方法：常量 / 变量（`file_name`、`cat_name`）/ 大模型 / 正则 |
-| Excel 表头拼装 | 关 | 开 / 关 |
+### 1. REST API
+所有检索与问答能力通过 DashScope API 提供，服务地址为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`。鉴权方式为 `Authorization: Bearer <API-Key>`。
+*   **底层检索**：`POST /api/v1/indices/rag/index/retrieve`，直接指定 `index_id`，返回原始切片，不做重排。
+*   **应用级检索**：`POST /api/v1/indices/knowledge/search`，传入 `agent_id`（检索服务 ID），由服务端配置驱动多库联合检索和重排。
+*   **流式问答**：`POST /api/v2/apps/knowledge/chat`，返回 SSE 事件流，包含带引用的自然语言回答 [原文标题](../../raw/application-user-guide/agent-context/knowledge-base/integration/channels.md)。
 
-选型经验：FAQ 用按长度 256 token；产品手册用智能切分 600；长篇报告用智能切分 2048；法律合同用按标题 512。详见 [切片与向量化](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/chunking.md)。
-
-### 检索参数（检索服务 / 问答服务通用）
-
-全局参数：知识库路由（开关，依赖大模型判定，产生模型调用费用）、混排模型及其模式（问答 / 相似 / 自定义高级）、最大召回数量（1–20）、单库权重（0.5–2，默认 1，仅检索服务）。
-
-单库独立参数：
-
-| 参数 | 范围 | 说明 |
-| --- | --- | --- |
-| Query 改写 | 开 / 关 | 极速模式手动开关；多轮智能检索由 Agent 自动改写 |
-| 初步向量检索 TopK | 1–200 | 新建知识库默认 100 |
-| 初步关键词检索 TopK | 1–200 | 新建知识库默认 100 |
-| 排序模型模式 | 问答 / 相似 | 仅排序模型开启时可用 |
-| 相似度阈值 | 0.01–1.0 | 过滤精排后低分切片 |
-| 最大召回数量 | 1–20 | 单库精排后返回数量 |
-| 标签过滤 | — | 按文档标签缩小检索范围，API 中对应 `tags` |
-
-检索模式分**极速**（单轮直检，延迟最低）与**多轮智能检索**（Agentic 多轮规划，自动意图识别、Query 改写、知识库路由，可配 ReAct 最大轮次）。图片问答类型不展示 Query 改写与 TopK 参数。
-
-### 生成控制参数（问答服务）
-
-文件预解析（全文引用 / 切片检索两种模式，开启后调试窗口可传附件）、拒答（自定义话术）、防泄漏（自定义防护回复）、多模态回复、引用标注；模型侧可配 `temperature` 与 `enable_thinking`。完整说明见 [知识问答](../../raw/application-user-guide/agent-context/knowledge-base/service/rag-knowledge-qa.md)。
-
-## 使用方式
-
-### 控制台三步走
-
-1. **创建知识库并导入**：Agent → Knowledge → 知识管理 → 创建，选版本/类型/场景，导入数据（上传文件 / 选择类目 / 选择文件），配置解析与索引，等待状态变为**已就绪**、文档状态变为**解析完成**。
-2. **Playground 验证**：切换「知识检索」（只返回切片）与「知识问答」（生成带引用回答），核对召回质量后再上线，见 [Playground](../../raw/application-user-guide/agent-context/knowledge-base/playground.md)。
-3. **创建并发布服务**：知识服务 → 知识检索 / 知识问答，绑定知识库（最多 15 个，须同一业务空间），调参后**发布**，方可通过 API 调用。
-
-### REST API
-
-服务地址 `https://{workspaceId}.cn-beijing.maas.aliyuncs.com`，鉴权 `Authorization: Bearer <API-Key>`。
-
-| 接口 | 路径 | 关键参数 |
-| --- | --- | --- |
-| 知识搜索（应用级联合检索） | `POST /api/v1/indices/knowledge/search` | `query`、`agent_id` |
-| 知识问答（SSE 流式） | `POST /api/v2/apps/knowledge/chat` | `agent_id`、消息体 |
-| 底层检索（单知识库） | `POST /api/v1/indices/rag/index/retrieve` | `index_id`、`query`、`top_k` |
-
+### 2. CLI 命令行
+使用阿里云百炼 CLI (`bailian-cli`) 可在终端直接调试：
 ```bash
-curl -X POST 'https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/knowledge/search' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer $DASHSCOPE_API_KEY' \
-  -d '{"query": "如何配置切片策略？", "agent_id": "aid-xxxxxxxx"}'
+bl knowledge search --query "查询内容" --agent-id <检索服务ID>
+bl knowledge chat --message "提问内容" --agent-id <问答服务ID>
 ```
+> **注意**：CLI 2.5.0 起不再提供按知识库 ID 直接检索的 `bl knowledge retrieve` 命令，请改用 `bl knowledge search` 并传入已发布检索服务的 `--agent-id`。
 
-检索策略（多库权重、路由、混排）由 `agent_id` 对应的服务配置驱动，调用方无需重复传参；底层检索接口**不做重排**，需要 Rerank 请走知识搜索接口。返回 `data.nodes[]` 含 `score`、`text`、`metadata`。渠道对比与示例见 [服务渠道](../../raw/application-user-guide/agent-context/knowledge-base/integration/channels.md)。
+### 3. MCP Server 与 Agent Skill
+*   **MCP Server**：支持 Qoder、Claude Code、Codex 等 AI 编码助手通过 MCP 协议直接调用外部工具进行知识检索。
+*   **Agent Skill**：可通过 `npx skills add aliyun/alibabacloud-aiops-skills` 安装技能包，使 AI Agent 具备知识库访问能力。
 
-知识库/文档/切片的管理类接口走阿里云 OpenAPI（bailian 2023-12-29）+ AccessKey 鉴权，子账号需 `AliyunBailianDataFullAccess` 并加入业务空间，参见 [知识库API指南](../../raw/application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md)。
-
-### CLI / MCP / Skill
-
-```bash
-bl knowledge search --query "如何配置切片策略？" --agent-id <检索服务ID>
-bl knowledge chat  --message "如何配置切片策略？" --agent-id <问答服务ID>
-```
-
-> **注意**：`bl knowledge retrieve`（按知识库 ID 直接检索）自百炼 CLI **2.5.0 起已移除**，请改用 `bl knowledge search` 并传入已发布检索服务的 `--agent-id`（见 [使用 CLI](../../raw/application-user-guide/agent-context/knowledge-base/integration/cli.md)）。CLI 能力目前仅对中国站账号开放。
-
-面向编码 Agent 可安装 Skill（需 Node.js ≥ 18、已开通知识库服务、DashScope API Key）：
-
-```bash
-npx skills add aliyun/alibabacloud-aiops-skills \
-  --skill alibabacloud-bailian-rag-knowledgebase --agent claude-code -y --full-depth
-```
-
-支持 Claude Code、Qoder、Qwen Code、Codex、Gemini CLI、GitHub Copilot 等；**安装后必须手动重启客户端**才会加载。`sk-sp-xxx`（Coding Plan Key）不支持知识库服务，未开通服务调用返回 `403 Forbidden`。详见 [快速配置到 Agent](../../raw/application-user-guide/agent-context/knowledge-base/integration/agent-cli.md)。
-
-### 第三方与框架集成
-
-- **Dify**：外部知识库，填 Endpoint / API Key / 知识库 ID。
-- **Coze**：MCP 工具或自定义 API 插件。
-- **n8n**：HTTP Request 节点 POST 检索接口。
-- **LangChain**：自定义 Retriever 包装底层检索接口。
-- **AgentScope**：自定义中间件 `KnowledgeStudioRAGMiddleware`，`static` 模式经 `on_system_prompt` 注入检索结果，`agentic` 模式经 `list_tools` 暴露 `search_knowledge` 工具（示例基于 AgentScope 2.0.4，需 Python ≥ 3.11）。
-
-多轮对话时服务端**无状态**，必须把 `assistant.tool_calls` 与 `tool` 返回结果一并传入历史，否则模型会重复检索，参见 [多轮对话：正确传递工具调用历史](../../raw/application-user-guide/agent-context/knowledge-base/best-practices/multi-turn-chat.md)。
+### 4. 第三方平台接入
+支持接入 Dify、Coze、n8n、LangChain 等平台。通常通过配置外部知识库 Endpoint 或使用自定义 Retriever 实现。例如在 LangChain 中，可封装 HTTP 请求调用 DashScope 检索接口 [原文标题](../../raw/application-user-guide/agent-context/knowledge-base/integration/third-party.md)。
 
 ## 限制与注意事项
 
-### 容量上限
+### 容量限制
+*   **文件上传**：单次最多上传 50 个文件；单个文档不超过 150 MB 或 1000 页；单个图片不超过 20 MB。
+*   **知识库规模**：单知识库最多包含 100,000 篇文档；单业务空间下知识库数量无限制，但账号总业务空间数上限为 30。
+*   **服务绑定**：单个检索或问答服务最多绑定 15 个知识库。
 
-| 项目 | 上限 |
-| --- | --- |
-| 单账号业务空间数 | 30 |
-| 单知识库文档数 | 100,000（超出建议拆库） |
-| 知识库名称 / 描述 | 1–20 字（空间内唯一）/ 200 字 |
-| 单次上传文件数 | 50 |
-| 文档（doc/docx/ppt/pptx/pdf） | ≤ 150 MB 或 1000 页 |
-| 图片 | ≤ 20 MB，最短边 > 15px，长边 < 8192px，长宽比 < 50 |
-| 音视频 | 单文件 ≤ 512 MB；音视频知识库标准版最多 10 个文件，旗舰版无限制 |
-| 单服务绑定知识库数 | 15 |
-| 服务名称 / 描述 | 40 / 200 字符 |
-| 手动新增切片内容 / 标题 | 0–6000 字 / 0–50 字 |
+### 地域与支持
+*   **地域限制**：知识库相关功能在中国站仅支持**华北2（北京）**地域，在国际站仅支持**新加坡**地域。其他地域（如德国法兰克福）不支持知识库功能 [原文标题](../../raw/application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md)。
+*   **版本差异**：标准版适合快速实验，共享计算资源；旗舰版支持更高 QPS、灵活配置 RCU 以及 Wiki 功能。
 
-完整清单见 [容量与限制](../../raw/application-user-guide/agent-context/knowledge-base/reference/rag-knowledge-base-specifications.md)。
+### 计费说明
+*   **免费额度**：首次登录控制台自动开通服务并发放 720 小时免费额度。
+*   **按量付费**：超出免费额度后，标准版按 0.03 元/小时计费，旗舰版按 0.2 元/RCU/小时计费。此外，Wiki 生成、Query 改写、知识库路由等涉及大模型调用的功能，会按实际输入/输出 Token 产生额外费用。
 
-### 地域与开通
-
-知识库功能中国站仅支持**华北2（北京）**，国际站仅支持**新加坡**，其他地域不可用。首次登录控制台自动开通并发放 720 小时免费额度；Playground 知识问答会消耗额度或产生按量费用。
-
-### 文档间不一致点
-
-> **注意**：问答提示词长度上限在 [知识问答](../../raw/application-user-guide/agent-context/knowledge-base/service/rag-knowledge-qa.md) 中为 **50000 字符**，而 [容量与限制](../../raw/application-user-guide/agent-context/knowledge-base/reference/rag-knowledge-base-specifications.md) 中记为 **500 字符**，以控制台实际校验为准。
-
-> **注意**：标签长度限制不一致——「容量与限制」记为每个最多 **32 字符**，「文档管理与解析」与 [文件自动打标：用大模型生成文档标签](../../raw/application-user-guide/agent-context/knowledge-base/best-practices/auto-tag.md) 记为 **64 字符**（后者另说明每篇文档最多 100 个标签）。标签仅支持中文、英文字母、数字、`_`、`-`，建议用 `字段名_值` 形式表达语义。
-
-> **注意**：文件数据集平台托管容量在「数据集」页描述为最大 **200,000 个文件**，「容量与限制」记为 **100,000 个文件 / 1 TB**，上线前请以控制台配额为准。
-
-> **注意**：旧版数据连接（数据集）需在 **2026 年 9 月 30 日**前迁移到面向 Agent 的新版 Connector，新项目建议直接使用 Connector。
-
-### 其他实践约束
-
-- 切片方式、最大分段长度、向量模型在导入/创建后**不可更改**，需重建知识库或重新导入。
-- 问答最大召回数量上限为 20，单次问答最多 20 个切片进入模型；自动打标等需要「读全文」的场景须拆分文档或分批处理。
-- 标签过滤按 `tags` 生效，**不支持按文档 ID 过滤**；定位单文档需为其添加唯一标签。
-- Wiki Page 由模型生成，合同条款、错误码、精确数值等务必同时使用切片检索并核对来源文档。
-- 定时同步的文件是**独立副本**，源文件删除后平台副本仍保留，需手动删除；钉钉同步会消耗开放平台 API 配额，慎用「一分钟」周期。
-- 效果优化按「建立评估基线（≥100 条用例）→ 诊断 → 改进」推进，常见手段包括规范源文档排版、统一实体表述、开启 Query 改写、标签过滤与 Metadata 抽取。
-
-### 日志与监控
-
-在知识库列表页「监控配置」中授权 SLS 角色并创建 LogStore 后，检索调用会秒级投递到日志服务，按 SLS 存储与流量计费。关键字段：`request_id`、`pipeline_id`（知识库 ID）、`workspace_id`、`path`、`latency`、`response_status_code`、`response_code`、`request_body`、`response_body`。关闭开关只停止新日志投递，历史日志仍保留并计费，需到 SLS 删除 LogStore 才彻底停止。详见 [知识库日志与监控](../../raw/application-user-guide/agent-context/knowledge-base/reference/rag-knowledge-base-log-monitoring.md)。
+### 最佳实践建议
+*   **评估基线**：优化前建议构造至少 100 条测试用例（覆盖事实型、比较型、教程型等），运行基线测试以量化效果 [原文标题](../../raw/application-user-guide/agent-context/knowledge-base/best-practices/rag-optimization.md)。
+*   **数据质量**：优先使用 Markdown 格式；确保标题层次分明；避免复杂合并单元格表格；统一术语表述以减少歧义。
+*   **监控审计**：开启日志服务（SLS）监控，记录 `request_id`、`latency`、`response_status_code` 等字段，便于排查慢查询和错误调用。
 
 ## 来源文档
 
 - [Knowledge 简介（原RAG 简介）](../../raw/application-user-guide/agent-context/knowledge-base.md) · [官网](https://help.aliyun.com/zh/model-studio/knowledge-base)
-- [快速开始](../../raw/application-user-guide/agent-context/knowledge-base/rag-start-using/quickstart.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/quickstart)
 - [开始使用](../../raw/application-user-guide/agent-context/knowledge-base/rag-start-using.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-start-using)
-- [Playground](../../raw/application-user-guide/agent-context/knowledge-base/playground.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/playground)
+- [快速开始](../../raw/application-user-guide/agent-context/knowledge-base/rag-start-using/quickstart.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/quickstart)
 - [核心概念](../../raw/application-user-guide/agent-context/knowledge-base/rag-start-using/concepts.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/concepts)
 - [数据接入](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/data-connection-overview)
+- [Playground](../../raw/application-user-guide/agent-context/knowledge-base/playground.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/playground)
 - [创建知识库](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-knowledge-base)
-- [Wiki 与本体知识图谱](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-wiki)
 - [数据集](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/data-connection.md) · [官网](https://help.aliyun.com/zh/model-studio/data-connection)
-- [文档管理与解析](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/documents.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/documents)
+- [Wiki 与本体知识图谱](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-wiki)
 - [知识库定时数据同步指南](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/data-sync-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/data-sync-guide)
+- [文档管理与解析](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/documents.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/documents)
 - [切片与向量化](../../raw/application-user-guide/agent-context/knowledge-base/data-connection-overview/chunking.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/chunking)
+- [知识检索](../../raw/application-user-guide/agent-context/knowledge-base/service/rag-knowledge-retrieval.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-knowledge-retrieval)
 - [知识服务](../../raw/application-user-guide/agent-context/knowledge-base/service.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/service)
 - [知识问答](../../raw/application-user-guide/agent-context/knowledge-base/service/rag-knowledge-qa.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-knowledge-qa)
-- [知识检索](../../raw/application-user-guide/agent-context/knowledge-base/service/rag-knowledge-retrieval.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-knowledge-retrieval)
 - [最佳实践](../../raw/application-user-guide/agent-context/knowledge-base/best-practices.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/best-practices)
 - [Wiki 最佳实践：从资料到可复用的知识](../../raw/application-user-guide/agent-context/knowledge-base/best-practices/wiki-best-practice.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/wiki-best-practice)
 - [Knowledge（原RAG）效果优化](../../raw/application-user-guide/agent-context/knowledge-base/best-practices/rag-optimization.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-optimization)
@@ -197,11 +111,11 @@ npx skills add aliyun/alibabacloud-aiops-skills \
 - [应用集成](../../raw/application-user-guide/agent-context/knowledge-base/integration.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/integration)
 - [快速配置到 Agent](../../raw/application-user-guide/agent-context/knowledge-base/integration/agent-cli.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/agent-cli)
 - [服务渠道](../../raw/application-user-guide/agent-context/knowledge-base/integration/channels.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/channels)
-- [第三方平台接入](../../raw/application-user-guide/agent-context/knowledge-base/integration/third-party.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/third-party)
 - [知识库API指南](../../raw/application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-knowledge-base-api-guide)
+- [第三方平台接入](../../raw/application-user-guide/agent-context/knowledge-base/integration/third-party.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/third-party)
 - [使用 CLI](../../raw/application-user-guide/agent-context/knowledge-base/integration/cli.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/cli)
 - [参考](../../raw/application-user-guide/agent-context/knowledge-base/reference.md) · [官网](https://help.aliyun.com/zh/model-studio/rag/reference)
-- [容量与限制](../../raw/application-user-guide/agent-context/knowledge-base/reference/rag-knowledge-base-specifications.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-knowledge-base-specifications)
 - [知识库日志与监控](../../raw/application-user-guide/agent-context/knowledge-base/reference/rag-knowledge-base-log-monitoring.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-knowledge-base-log-monitoring)
+- [容量与限制](../../raw/application-user-guide/agent-context/knowledge-base/reference/rag-knowledge-base-specifications.md) · [官网](https://help.aliyun.com/zh/model-studio/rag-knowledge-base-specifications)
 
 

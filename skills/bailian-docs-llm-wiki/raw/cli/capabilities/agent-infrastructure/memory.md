@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/memory
 >
 > 任意命令追加 `--help` 可查看完整参数说明，例如 `bl memory search --help`。删除类高危操作未显式追加 `--yes` 时会阻断执行（退出码 7）；如需预览请求，改用 `--dry-run`。
 
-本页命令适用于阿里云百炼 CLI 2.5.0 及以上版本。2.5.0 对 Memory 命令有不兼容变更，从早期版本升级时请先查看[更新日志](../../changelog-group/changelog.md)。记忆库的概念、计费和 API 详见[记忆库](../../../application-user-guide/agent-context/memory-library-overview/overview.md)。
+本页命令适用于阿里云百炼 CLI 2.5.0 及以上版本，其中 `library`、`rule`、`entity` 和 `sync` 需要 2.22.0 或更高版本。2.5.0 对 Memory 命令有不兼容变更，从早期版本升级时请先查看[更新日志](../../changelog-group/changelog.md)。记忆库的概念、计费和 API 详见[记忆库](../../../application-user-guide/agent-context/memory-library-overview/overview.md)。
 
 <a id="配置业务空间"></a>
 
@@ -41,6 +41,10 @@ export BAILIAN_WORKSPACE_ID='<your-workspace-id>'
 | --- | --- | --- |
 | 写入与检索 | `bl memory add` | 从对话消息抽取记忆，或直接保存自定义内容（异步抽取） |
 |  | `bl memory search` | 按查询文本或对话上下文检索记忆节点 |
+|  | `bl memory sync` | 从本地文件或目录导入记忆 |
+| 记忆库与规则管理 | `bl memory library` | 创建、列出、查看和更新记忆库 |
+|  | `bl memory rule` | 创建、列出、查看、更新和删除抽取规则 |
+| 记忆实体查询 | `bl memory entity` | 列出和查看用户实体 |
 | 记忆节点管理 | `bl memory list` | 分页列出用户的记忆节点 |
 |  | `bl memory node show` | 查看单个记忆节点的完整详情 |
 |  | `bl memory update` | 更新记忆节点内容 |
@@ -128,13 +132,13 @@ bl memory search --user-id <id> [--query <text>] [flags]
 | `--user-id <id>` | string | 是 | 记忆实体 ID，标识记忆的归属对象 |
 | `--query <text>` | string | 否 | 检索文本，作为单条 user 消息发送 |
 | `--messages <json>` | string | 否 | 用于上下文检索的消息 JSON 数组，优先于 `--query` |
-| `--top-k <n>` | number | 否 | 最大召回数量，取值范围 1～100，默认 10 |
+| `--top-k <n>` | number | 否 | 最大召回数量，CLI 2.22.0 起仅接受 1 到 100 的整数，默认 10 |
 | `--min-score <score>` | number | 否 | 最小相似度分数阈值，取值范围 0～1，默认 0.3，仅在 pro 策略下生效 |
 | `--memory-types <observation\|skill>` | array | 否 | 检索的记忆类型，可重复传入。不传时服务端只检索 observation |
 | `--memory-type <observation\|skill>` | string | 否 | 已弃用，`--memory-types` 的别名，不能与 `--memory-types` 同时使用 |
 | `--project-ids <id>` | array | 否 | 记忆片段规则 ID，可重复传入 |
 | `--project-id <id>` | array | 否 | 已弃用，`--project-ids` 的别名，不能与 `--project-ids` 同时使用 |
-| `--plan-version <pro\|lite>` | string | 否 | 策略版本：pro 开启 Rerank，lite 关闭 Rerank，两者计费不同。不传时服务端默认 pro |
+| `--plan-version <pro\|lite>` | string | 否 | 策略版本：`pro` 开启 Rerank，`lite` 关闭 Rerank，两者计费不同。CLI 2.22.0 起不区分大小写。不传时服务端默认 `pro` |
 | `--library-id <id>` | string | 否 | 记忆库 ID，默认使用账号的默认记忆库 |
 
 **示例**
@@ -156,6 +160,155 @@ bl memory search --user-id user1 --messages '[{"role":"user","content":"帮我�
 -   不同策略版本的检索方式和计费不同，不要跨策略比较分数。策略差异见[Pro 与 Lite 策略版本说明](../../../application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md)。
 -   空结果不是错误。检索不到刚写入的记忆时，先确认异步抽取已完成，再核对 `--user-id`、`--library-id`、规则 ID 和记忆类型是否与写入时一致。
 
+<a id="bl-memory-sync"></a>
+
+### bl memory sync
+
+将本地文件导入记忆库。命令默认直接保存正文，长正文会分段；传入 `--extract` 后，改由记忆服务从正文抽取事实。
+
+**语法**
+
+<a id="code-block-6"></a>
+
+```bash
+bl memory sync (--file <path> | --dir <path>) --user-id <id> [--extract [true|false]] [flags]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--file <path>` | string | 二选一 | 读取单个 UTF-8 文件 |
+| `--dir <path>` | string | 二选一 | 递归读取目录中的 UTF-8 文件 |
+| `--user-id <id>` | string | 是 | 目标记忆实体 ID |
+| `--extract [true\|false]` | boolean | 否 | `--extract` 或 `--extract true` 表示抽取事实；省略或设为 `false` 则直接保存正文 |
+| `--library-id <id>` | string | 否 | 目标记忆库 ID，默认使用账号的默认记忆库 |
+| `--project-id <id>` | string | 否 | 目标抽取规则 ID，默认使用记忆库的默认规则 |
+
+支持 `.md`、`.mdc`、`.markdown`、`.txt`、`.json` 和 `.jsonl`。JSON 文件可包含单条记录或记录数组，JSONL 文件的每个非空行必须是一条记录。记录使用字符串字段 `memory`，或使用 `type` 为 `memory` 的对象并在字符串字段 `content` 中提供正文。扫描目录时会跳过符号链接、`.git`、`node_modules`、`.bailian` 及不支持或格式无效的文件。可以从预览结果的 `skipped` 查看跳过原因。
+
+**示例**：先预览正文和计划写入次数；预览不写入记忆库。
+
+<a id="code-block-7"></a>
+
+```bash
+bl memory sync --file ./preferences.md --user-id user1 --library-id lib_xxx --dry-run --output json
+bl memory sync --dir ./memories --user-id user1 --library-id lib_xxx --extract --dry-run --output json
+```
+
+预览中，`items` 显示将要提交的内容，`summary.planned_adds` 表示计划提交次数，不是预计生成的记忆条数。确认来源、目标记忆库、用户、处理方式和内容后，只去掉所选命令中的 `--dry-run` 再执行。
+
+> **警告**
+>
+> 每次实际执行都会重新提交所选来源的全部导入内容，不是增量同步。失败、中断或超时前，部分写入可能已完成或仍在处理。重新执行前，先查看输出中的逐项回执并用 `bl memory list` 核对目标库、用户及规则下的记忆，避免重复提交。
+
+<a id="memory-management"></a>
+
+<a id="记忆库与规则管理"></a>
+
+## 记忆库与规则管理
+
+<a id="bl-memory-library"></a>
+
+### bl memory library
+
+| 子命令 | 必填参数 | 可选参数 | 说明 |
+| --- | --- | --- | --- |
+| `create` | `--name <name>` | `--description <text>` | 创建记忆库 |
+| `list` | 无 | `--keyword <text>`、`--page <n>`、`--page-size <n>` | 列出记忆库；关键词匹配名称、ID 或描述 |
+| `get` | `--library-id <id>` | `--statistics` | 查看记忆库详情；加 `--statistics` 查看观察节点、技能节点、实体和画像数量 |
+| `update` | `--library-id <id>` | `--name <name>`、`--description <text>` | 更新名称或描述，至少提供一个更新字段。传入 `--description ''` 可清空描述 |
+
+`--name` 可用 1 到 32 个字符，`--description` 最多 128 个字符。库 ID 取自返回结果中的 `memory_library_id`。CLI 不提供记忆库删除命令；如需删除，请使用百炼控制台。
+
+**示例**
+
+<a id="code-block-8"></a>
+
+```bash
+bl memory library create --name travel --description "行程助手的旅客偏好" --output json
+bl memory library list --keyword travel --page 1 --page-size 10
+bl memory library get --library-id lib_xxx --statistics
+bl memory library update --library-id lib_xxx --name travel_v2
+```
+
+<a id="memory-rules"></a>
+
+<a id="bl-memory-rule"></a>
+
+### bl memory rule
+
+创建、查询、更新或删除抽取规则。规则 ID 取自返回结果中的 `project_id`。
+
+| 子命令 | 必填参数 | 可选参数 |
+| --- | --- | --- |
+| `create` | `--name <name>` | `--library-id <id>`、`--memory-type <observation\|skill>`、下表中的其他配置参数 |
+| `list` | 无 | `--library-id <id>`、`--memory-type <observation\|skill>`、`--page <n>`、`--page-size <n>` |
+| `get` | `--project-id <id>` | `--library-id <id>` |
+| `update` | `--project-id <id>` | `--library-id <id>`、下表中的配置参数（至少提供一项） |
+| `delete` | `--library-id <id>`、`--project-id <id>` | `--dry-run` 预览；实际删除须传入 `--yes` |
+
+除 `delete` 外，省略 `--library-id` 时使用账号的默认记忆库。
+
+| 创建和更新参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `--name <name>` | string | 规则名称，1 到 32 个字符 |
+| `--description <text>` | string | 描述适用的输入和抽取内容，最多 512 个字符。更新时传空字符串可清空 |
+| `--plan-version <pro\|lite>` | string | 策略版本。`lite` 仅支持 `efficient` 抽取 |
+| `--extract-scene <efficient\|intelligent>` | string | 抽取场景，创建时默认 `efficient` |
+| `--instruction-type <default\|custom>` | string | 选择默认或自定义抽取指令 |
+| `--custom-instruction <text>` | string | 自定义抽取指令。更新时传空字符串可清空 |
+| `--support-multi-modal <true\|false>` | boolean | 启用多模态抽取，仅适用于使用 `pro` 和 `intelligent` 的 `observation` 规则 |
+| `--expired-in-days <days>` | number | 有效期，取 1 到 180 的整数；`-1` 表示永不过期 |
+| `--auto-refresh <true\|false>` | boolean | 命中记忆时刷新过期时间 |
+
+创建 `skill` 规则时，请使用 `pro`、`intelligent` 和默认抽取指令。
+
+**示例**
+
+<a id="code-block-9"></a>
+
+```bash
+bl memory rule create --library-id lib_xxx --name preferences --description "从订票对话中抽取旅客偏好" --output json
+bl memory rule list --library-id lib_xxx --memory-type observation
+bl memory rule get --library-id lib_xxx --project-id project_xxx
+bl memory rule update --library-id lib_xxx --project-id project_xxx --auto-refresh false
+```
+
+> **警告**
+>
+> 删除会永久移除抽取规则及其下可删除的记忆节点。先用 `rule get` 核对记忆库和规则 ID，再用 `--dry-run` 预览请求。预览不会删除数据，也不会列出受影响的节点。确认影响范围后，才可将 `--dry-run` 替换为 `--yes` 执行删除。
+
+<a id="code-block-10"></a>
+
+```bash
+bl memory rule delete --library-id lib_xxx --project-id project_xxx --dry-run
+```
+
+<a id="memory-entities"></a>
+
+<a id="记忆实体查询"></a>
+
+## 记忆实体查询
+
+<a id="bl-memory-entity"></a>
+
+### bl memory entity
+
+| 子命令 | 必填参数 | 可选参数 | 说明 |
+| --- | --- | --- | --- |
+| `list` | 无 | `--library-id <id>`、`--keyword <text>`、`--entity-type <user>`、`--page <n>`、`--page-size <n>` | 列出记忆实体；默认使用账号的默认记忆库，关键词按实体 ID 部分匹配 |
+| `get` | `--library-id <id>`、`--entity-id <id>` | 无 | 查看指定实体的详情 |
+
+实体 ID 取自 `entity_id`，可用于写入或检索命令的 `--user-id`。`library list`、`rule list` 和 `entity list` 的 `--page` 取 1 到 2000 的整数，`--page-size` 取 1 到 100 的整数。
+
+**示例**
+
+<a id="code-block-11"></a>
+
+```bash
+bl memory entity list --library-id lib_xxx --keyword user --entity-type user
+bl memory entity get --library-id lib_xxx --entity-id user_xxx --output json
+```
+
 <a id="记忆节点管理"></a>
 
 ## 记忆节点管理
@@ -170,7 +323,7 @@ bl memory search --user-id user1 --messages '[{"role":"user","content":"帮我�
 
 **语法**
 
-<a id="code-block-6"></a>
+<a id="code-block-12"></a>
 
 ```bash
 bl memory list --user-id <id> [flags]
@@ -186,7 +339,7 @@ bl memory list --user-id <id> [flags]
 
 **示例**
 
-<a id="code-block-7"></a>
+<a id="code-block-13"></a>
 
 ```bash
 bl memory list --user-id user1 --page-size 20 --page 2
@@ -204,7 +357,7 @@ bl memory list --user-id user1 --project-id <project-id> --output json
 
 **语法**
 
-<a id="code-block-8"></a>
+<a id="code-block-14"></a>
 
 ```bash
 bl memory node show --node-id <id> [flags]
@@ -216,7 +369,7 @@ bl memory node show --node-id <id> [flags]
 
 **示例**
 
-<a id="code-block-9"></a>
+<a id="code-block-15"></a>
 
 ```bash
 bl memory node show --node-id <node-id> --output json
@@ -233,7 +386,7 @@ bl memory node show --node-id <node-id> --output json
 
 **语法**
 
-<a id="code-block-10"></a>
+<a id="code-block-16"></a>
 
 ```bash
 bl memory update --node-id <id> --content <text> [flags]
@@ -251,7 +404,7 @@ bl memory update --node-id <id> --content <text> [flags]
 
 **示例**
 
-<a id="code-block-11"></a>
+<a id="code-block-17"></a>
 
 ```bash
 bl memory update --node-id <node-id> --content "用户现在更喜欢游泳" --meta-data '{"source":"user_correction"}'
@@ -269,7 +422,7 @@ bl memory update --node-id <node-id> --content "用户现在更喜欢游泳" --m
 
 **语法**
 
-<a id="code-block-12"></a>
+<a id="code-block-18"></a>
 
 ```bash
 bl memory delete --node-id <id> [flags]
@@ -283,7 +436,7 @@ bl memory delete --node-id <id> [flags]
 
 **示例**
 
-<a id="code-block-13"></a>
+<a id="code-block-19"></a>
 
 ```bash
 bl memory delete --node-id <node-id> --dry-run
@@ -310,7 +463,7 @@ bl memory delete --node-id <node-id> --yes
 
 **语法**
 
-<a id="code-block-14"></a>
+<a id="code-block-20"></a>
 
 ```bash
 bl memory profile create --name <name> --attributes <json> [flags]
@@ -327,7 +480,7 @@ bl memory profile create --name <name> --attributes <json> [flags]
 
 **示例**
 
-<a id="code-block-15"></a>
+<a id="code-block-21"></a>
 
 ```bash
 bl memory profile create --name travel_profile --attributes '[{"name":"city","description":"常住城市"},{"name":"hobby","description":"兴趣爱好"}]' --output json
@@ -343,7 +496,7 @@ bl memory profile create --name travel_profile --attributes '[{"name":"city","de
 
 **语法**
 
-<a id="code-block-16"></a>
+<a id="code-block-22"></a>
 
 ```bash
 bl memory profile list [flags]
@@ -357,7 +510,7 @@ bl memory profile list [flags]
 
 **示例**
 
-<a id="code-block-17"></a>
+<a id="code-block-23"></a>
 
 ```bash
 bl memory profile list --page-size 20 --page 2
@@ -373,7 +526,7 @@ bl memory profile list --page-size 20 --page 2
 
 **语法**
 
-<a id="code-block-18"></a>
+<a id="code-block-24"></a>
 
 ```bash
 bl memory profile show --schema-id <id> [flags]
@@ -386,7 +539,7 @@ bl memory profile show --schema-id <id> [flags]
 
 **示例**
 
-<a id="code-block-19"></a>
+<a id="code-block-25"></a>
 
 ```bash
 bl memory profile show --schema-id <schema-id> --output json
@@ -402,7 +555,7 @@ bl memory profile show --schema-id <schema-id> --output json
 
 **语法**
 
-<a id="code-block-20"></a>
+<a id="code-block-26"></a>
 
 ```bash
 bl memory profile update --schema-id <id> [flags]
@@ -420,7 +573,7 @@ bl memory profile update --schema-id <id> [flags]
 
 **示例**
 
-<a id="code-block-21"></a>
+<a id="code-block-27"></a>
 
 ```bash
 # 新增属性
@@ -442,7 +595,7 @@ bl memory profile update --schema-id <schema-id> --attributes-operations '[{"op"
 
 **语法**
 
-<a id="code-block-22"></a>
+<a id="code-block-28"></a>
 
 ```bash
 bl memory profile delete --schema-id <id> [flags]
@@ -456,7 +609,7 @@ bl memory profile delete --schema-id <id> [flags]
 
 **示例**
 
-<a id="code-block-23"></a>
+<a id="code-block-29"></a>
 
 ```bash
 bl memory profile delete --schema-id <schema-id> --dry-run
@@ -474,7 +627,7 @@ bl memory profile delete --schema-id <schema-id> --yes
 
 **语法**
 
-<a id="code-block-24"></a>
+<a id="code-block-30"></a>
 
 ```bash
 bl memory profile get --schema-id <id> --user-id <id> [flags]
@@ -488,7 +641,7 @@ bl memory profile get --schema-id <id> --user-id <id> [flags]
 
 **示例**
 
-<a id="code-block-25"></a>
+<a id="code-block-31"></a>
 
 ```bash
 # 仅抽取画像，再读取结果
@@ -505,9 +658,9 @@ bl memory profile get --schema-id <schema-id> --user-id user1 --output json
 
 ## 技能记忆
 
-技能记忆是记忆库中的一种记忆类型，写入、检索和更新沿用 `add`、`search`、`update` 命令，并通过技能类型的记忆片段规则 ID 指定范围。CLI 不提供规则的创建和管理命令，需使用已有规则 ID。
+技能记忆是记忆库中的一种记忆类型，写入、检索和更新沿用 `add`、`search`、`update` 命令，并通过技能类型的记忆片段规则 ID 指定范围。自 CLI 2.22.0 起，可以用 [`bl memory rule`](#memory-rules) 创建和管理规则。用 `bl memory rule list --memory-type skill` 查找已有的技能规则 ID。
 
-<a id="code-block-26"></a>
+<a id="code-block-32"></a>
 
 ```bash
 # 写入技能记忆：传入技能规则 ID 和完整的技能名称、描述、标签
@@ -525,7 +678,7 @@ bl memory search --user-id user1 --query "整理会议记录" --memory-types ski
 
 **语法**
 
-<a id="code-block-27"></a>
+<a id="code-block-33"></a>
 
 ```bash
 bl memory skill export --node-id <id> [flags]
@@ -537,7 +690,7 @@ bl memory skill export --node-id <id> [flags]
 
 **示例**
 
-<a id="code-block-28"></a>
+<a id="code-block-34"></a>
 
 ```bash
 bl memory skill export --node-id <skill-node-id> --output text > meeting-summary.md

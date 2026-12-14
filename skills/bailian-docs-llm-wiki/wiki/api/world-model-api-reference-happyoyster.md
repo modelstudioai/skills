@@ -1,89 +1,76 @@
 # world model api reference happyoyster
 
-HappyOyster 是百炼平台上的实时交互式开放世界模型：输入自然语言 Prompt 与首帧图，即可生成可实时演绎、探索、互动的数字世界，并以可进房的实时视频流输出。集成方式为「服务端 Open API 管理世界生命周期 + 客户端 SDK 负责 RTC 实时体验」，本文汇总其模式划分、关键参数、调用方式与错误处理要点。
+HappyOyster 是阿里云百炼平台提供的实时交互开放式世界模型，支持通过自然语言 Prompt 和首帧图生成可实时演绎、探索的数字世界。该模型采用服务端 Open API 与客户端 SDK 分离的架构，提供世界探索（Adventure）、实时导演（Directing）和角色演绎（Acting）三种体验模式，适用于互动剧、AI 陪伴及可玩世界等场景。开发者需结合 [HappyOyster 概述](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-overview.md) 理解整体集成流程，并参考 [HappyOyster 错误码](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-error-code.md) 进行异常处理。
 
-## 支持的模型与模式
+## 支持的模型与功能
 
-HappyOyster 按体验模式拆分为三套**独立部署、独立接口**的模型，World / Travel 资源严格归属创建它的模型。接口入口见 [HappyOyster](../../raw/model-api-reference/world-model-api-reference/happyoyster.md)。
+HappyOyster 包含三个独立部署的体验模式，各自拥有独立的 Open API 接口集：
 
-| 模式 | 输入 | 交互方式 | 过程控制 |
-| --- | --- | --- | --- |
-| 世界探索 Adventure | Prompt + 首帧图（横屏） | 方向 / 视角 / 动作指令（`sendCommand`） | 不支持暂停 / 恢复 / 回溯 |
-| 实时导演 Directing | `simple`：Prompt（首帧图可选）；`scriptlist`：结构化剧本 + 首帧图（必填），可选参考图 | 文本指令 `instruct` / `sendInstruct`、剧本列表 | 暂停、恢复、回溯（`rewind`） |
-| 角色演绎 Acting（邀测中） | Prompt + 首帧图（必填） | 文本指令 `instruct` / `sendInstruct` | 暂停、恢复；**不支持回溯与 `sendCommand`** |
+| 模式 | 核心输入 | 主要交互能力 | 适用场景 |
+| :--- | :--- | :--- | :--- |
+| **世界探索 (Adventure)** | Prompt + 横屏首帧图 | 方向/视角/动作指令 (`sendCommand`) | 互动游戏、虚拟导游、教育模拟 |
+| **实时导演 (Directing)** | Prompt/结构化剧本 + 横屏首帧图 | 文本指令 (`sendInstruct`)、暂停、回溯、恢复 | 互动短剧、影视预演、内容二创 |
+| **角色演绎 (Acting)** | Prompt + 竖屏(默认)/横屏首帧图 | 文本指令 (`sendInstruct`)、暂停、恢复 (**不支持回溯**) | 视频通话、竖屏陪伴 |
 
-模式与架构的完整说明见 [HappyOyster 概述](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-overview.md)。
+> **注意**：根据 [HappyOyster 概述](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-overview.md)，不同模式在画幅控制和功能支持上存在显著差异。例如，Adventure 模式必须上传首帧图且画幅由图片决定；而 Acting 模式的画幅由创建时的 `aspectRatio` 参数控制，若首帧图宽高比与目标画幅不匹配将返回 `400000` 错误。
 
-## 关键参数
+## 关键参数与鉴权体系
 
-- `mode`：子模式，必须与当前模型匹配（如 Directing 的 `simple` / `scriptlist`），不匹配返回 `400000`。
-- `prompt`：自然语言描述，必填（Acting 必填），超长返回 `400000`。
-- `firstFrameImage`：首帧图 URL 或加密 ID。Adventure、Acting、Directing `scriptlist` 必填；Directing `simple` 可选。URL 不可访问 / 过期返回 `400001`。
-- `aspectRatio`：
-  - Adventure / Directing：**传入会被忽略**，画幅按首帧图比例；Directing 首帧图须为横屏（宽高比 1.5–2.0）。
-  - Acting：由该字段控制，缺省 `9:16`，可显式传 `16:9`；首帧宽高比须与目标画幅匹配，否则 `400000`。进房 / 世界详情会回显该字段，客户端据此设置播放器方向。
-- `creationModel` / `uploadMode` / `resolution` / `perspective`：取值非法均返回 `400000`。
-- 凭证：服务端使用主 API Key（`sk-` 开头，长期有效）；客户端使用临时 API Key（token）+ 一次性 `ticket`。
+HappyOyster 采用“主 API Key”与“临时凭证”双轨鉴权机制，确保服务端管理安全与客户端实时连接效率。
 
-## 使用方式
+### 1. 鉴权凭证分工
+*   **服务端 (Open API)**：使用长期有效的**主 API Key**（以 `sk-` 开头）。负责 World 的全生命周期管理（创建、查询、删除）、Ticket 换取及产物获取。
+*   **客户端 (SDK)**：使用短时效的**临时 API Key (token)** 和一次性 **ticket**。负责 RTC 建连、视频渲染及实时交互指令发送。
 
-### 服务端 / 客户端分工
+### 2. 核心概念术语
+*   **World**：数字世界的定义实体，包含角色、场景和剧本，可复用。
+*   **Travel**：基于 World 发起的一次具体体验会话，经历初始化至结束的状态流转。
+*   **Ticket**：一次性进房凭证，由服务端换取后下发给客户端用于建立 RTC 连接。
 
-| 维度 | Open API（服务端） | SDK（客户端） |
-| --- | --- | --- |
-| 鉴权 | 主 API Key | 临时 token + 一次性 ticket |
-| 通信 | 标准 HTTPS REST | RTC 实时音视频通道（SDK 封装） |
-| 职责 | 创建 / 查询 / 删除 World、轮询构建状态、换取 ticket、Travel 控制、历史与产物查询 | RTC 建连与视频渲染、实时指令、过程控制、状态回调 |
-| 平台 | 任意后端语言 | Android、iOS、Web |
+### 3. 关键请求参数示例
+在调用 Open API 创建 World 时，需注意以下参数的约束：
+*   `mode`: 指定体验模式（Adventure/Directing/Acting），取值非法将导致 `400000` 错误。
+*   `firstFrameImage`: 首帧图 URL 或 Base64。Adventure 和 Acting 必填；Directing 在 `scriptlist` 子模式下必填。
+*   `aspectRatio`: 仅在 Acting 模式中生效，缺省为 `9:16`，可显式设置为 `16:9`。Directing 模式中传入此参数会被忽略。
 
-### 典型流程
+## 使用方式与集成流程
 
-1. 服务端用主 API Key 创建 World（传 `prompt` / `firstFrameImage` 等）。
-2. 轮询 World 构建状态至 `ready`（未 ready 时换凭证 / 进房返回 `403002`）。
-3. 服务端换取一次性 `ticket` 与临时 token，下发客户端。
-4. 客户端注入 token（`updateToken`，需定期续期），用 ticket 进房启动 Travel，挂载视频视图。
-5. 体验中发送指令：Adventure 用 `sendCommand`；Directing / Acting 用 `sendInstruct`（服务端对应 `instruct`）。
-6. 结束 Travel，服务端查询历史 Travel 与视频产物（`artifacts`）。
+HappyOyster 的标准接入流程遵循“服务端准备 -> 凭证下发 -> 客户端体验”的逻辑：
 
-> **注意**：剧本列表（ScriptList）模式仅服务端可接入，`update-script` 仅支持 Directing `scriptlist`；SDK 不参与剧本更新，只做推流、播放与文本指令。
+1.  **服务端创建 World**：
+    后端服务使用主 API Key 调用对应模式的 Open API（如 Adventure Open API）创建 World。此时需传入 Prompt、首帧图等参数。
+2.  **轮询构建状态**：
+    服务端定期查询 World 状态，直到其变为 `ready`。若状态非 `ready` 时尝试换凭证或进房，将返回 `403002` 错误。
+3.  **换取 Ticket**：
+    World 就绪后，服务端调用接口换取一次性 `ticket` 和临时 `token`。
+4.  **客户端进房体验**：
+    客户端 SDK 接收 `ticket` 和 `token`，建立 RTC 连接并开始播放视频流。用户可通过 SDK 接口发送交互指令（如 `sendCommand` 或 `sendInstruct`）。
+5.  **结束与产物获取**：
+    体验结束后，服务端可查询历史 Travel 记录并导出视频产物。
 
-## 响应结构与错误码
-
-网关鉴权通过后（含业务错误）统一返回 HTTP 200，Body 结构为 `{"code": 0, "message": null, "data": {}}`；`code=0` 为成功，非 0 为业务错误。网关层 AK / 签名 / 时间戳鉴权失败不遵循该结构，直接返回 4xx / 5xx。
-
-常用业务码（完整列表见 [HappyOyster 错误码](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-error-code.md)）：
-
-| code | 含义 | 处理建议 |
-| --- | --- | --- |
-| `400000` | 参数无效 | 校正 `mode` / `prompt` / 图片 / 画幅等入参 |
-| `400001` | 图片拉取或转存失败 | 检查 URL 可访问性与有效期 |
-| `401010` / `401011` | ticket 无效或已过期 / 已使用 | 重新换取 ticket（一次性） |
-| `403001` | World 不存在 / 不归属 / 跨模型 | 校验归属与创建模型 |
-| `403002` | World 未 `ready` | 先轮询至 `ready` |
-| `403003` | 该接口仅允许主 API Key | 改用 `sk-` 主 Key |
-| `403004` / `403005` | 文本内容安全 / 图片版权 IP 校验不通过 | 更换合规内容 |
-| `403007` / `403008` | 规格未开通 / 容量配置不可用 | 确认开通、稍后重试或扩容 |
-| `404000` | Travel 不存在 / 不归属 / 跨模型 / 无产物 | 校验 Travel ID 与模型 |
-| `409000` | 与当前资源状态冲突，或模型不支持该接口 | 检查状态机与模式能力 |
-| `429001` / `429002` | 并发已满 / 容量不足 | 稍后重试或提升规格 |
-| `500000` / `500001` | 内部错误 / 推流资源分配失败 | 重试 |
-
-Travel `status=failed` 时额外返回 `errorCode` + `errorMessage`，常见值：`TRAVEL_SESSION_INIT_FAILED`、`TRAVEL_NO_STREAM_AUTO_END`、`TRAVEL_STREAM_CREATE_FAILED`、`CONTENT_VIDEO_MODERATION_REJECTED`、`TRAVEL_RUNTIME_FAILED`。**按 `errorCode` 分支处理，不要匹配 `errorMessage`**（同一 code 在不同接口文案可能不同）；未列出的按未知失败处理。
+> **注意**：SDK **不负责**世界的创建与管理。对于 Directing 模式的结构化剧本（Script List），仅支持在服务端通过 `update-script` 接口更新，SDK 无法直接修改剧本列表。此外，跨模型访问资源（如用 Adventure 的 ID 去查 Directing 的 Travel）会统一返回权限错误，详见 [HappyOyster 错误码](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-error-code.md)。
 
 ## 限制与注意事项
 
-- **跨模型隔离**：World 与 Travel 严格属于创建模型，跨模型访问统一返回 `403001`（world）/ `404000`（travel），不泄露资源是否存在。
-- **删除语义特例**：删除 World 时，仅跨账号 / workspace / 跨模型 ID 返回 `403001`；同账号下已不存在的 ID 返回 `code=0, deleted=false`。
-- **模式能力差异**：Acting 不支持 `rewind` 与 `sendCommand`；Adventure 调用暂停 / 恢复会被 SDK 以 `103003` 拒绝。
-- **画幅**：只有 Acting 的 `aspectRatio` 生效；Adventure / Directing 以首帧图比例为准。
-- **凭证边界**：主 API Key 只能留在服务端；ticket 一次性、token 短时效需续期。
-- **用量统计**：控制台「模型用量」暂不支持世界模型，请通过账单查看。
+### 1. 画幅与输入限制
+*   **Adventure**：必须上传首帧图，视频画幅严格跟随首帧图比例。
+*   **Directing**：首帧图须为横屏（宽高比 1.5–2.0）。`simple` 子模式可选上传首帧图，`scriptlist` 子模式必填。
+*   **Acting**：必须上传首帧图。首帧图的宽高比必须与指定的 `aspectRatio` 匹配，否则报错。
 
-> **注意**：对「模型不支持的接口」的错误码，文档口径不一致——[HappyOyster 概述](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-overview.md) 称 `update-script` 在 Acting / Directing `simple` 下返回 `409000`、SDK 侧不支持的操作返回 `103003`，而错误码文档指出此类调用也可能返回 `500000`。建议客户端同时兼容 `409000` / `500000`，并以实际接口返回为准。
+### 2. 功能互斥性
+*   **回溯 (Rewind)**：仅 **Directing** 模式支持。Adventure 和 Acting 模式调用回溯接口将失败。
+*   **操控指令 (sendCommand)**：仅 **Adventure** 模式支持。Directing 和 Acting 模式应使用 `sendInstruct`。
+*   **暂停/恢复**：Directing 和 Acting 支持。Adventure 模式调用暂停/恢复会被 SDK 拒绝（返回 `103003`）。
 
-> **注意**：概述的模式表将 Directing 输入统一写为「Prompt 或结构化剧本 + 首帧图」，但「使用限制」中明确 `simple` 子模式首帧图可选、`scriptlist` 必填，实现时以后者为准。
+### 3. 常见错误码处理
+根据 [HappyOyster 错误码](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-error-code.md)，开发者应重点关注以下业务错误：
+*   `400000` (参数无效)：检查 `mode`、`prompt` 长度、图片格式及 `aspectRatio` 合法性。
+*   `401010` / `401011` (Ticket 问题)：Ticket 过期或已使用，需重新向服务端申请。
+*   `403001` / `404000` (资源归属错误)：通常因跨模型访问或资源不存在引起。注意系统不会泄露资源是否存在，统一返回此类错误。
+*   `429001` / `429002` (容量不足)：并发已满或可用容量不足，建议实现指数退避重试机制。
 
-> **注意**：Acting Open API 目前处于**邀测**阶段（见 [HappyOyster](../../raw/model-api-reference/world-model-api-reference/happyoyster.md) 目录），未开通时调用会返回 `403007`，接入前需确认权限。
+### 4. 用量统计
+当前控制台“模型用量”模块暂不支持世界模型的实时统计，开发者需通过阿里云账单中心查看具体的计费明细。
 
 ## 来源文档
 

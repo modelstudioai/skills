@@ -340,6 +340,17 @@ curl "https://dashscope.aliyuncs.com/api/v1/fine-tunes/<YOUR_JOB_ID>/logs?offset
 
 Qwen-Audio-3.0-TTS-Flash 调优后部署请联系商务经理。
 
+<a id="模型调用"></a>
+
+<a id="invoke-model"></a>
+
+## 模型调用
+
+部署完成后，调用调优模型合成语音时，将 `voice` 设置为训练时的说话人名称（speaker name）：
+
+-   训练数据中提供了 `speaker`：使用该字段的值，例如本文示例中的 `Paimon1`。
+-   训练数据中未提供 `speaker`：默认说话人名称的格式为 `default_[ft_job_id]`。
+
 <a id="计费说明"></a>
 
 <a id="billing"></a>
@@ -348,8 +359,7 @@ Qwen-Audio-3.0-TTS-Flash 调优后部署请联系商务经理。
 
 Qwen-Audio-3.0-TTS-Flash 的训练单价为 **0.1 元 / 千 Tokens**。创建任务的接口不返回预估费用。可在提交前按训练录音的总时长和训练轮数估算。
 
--   预计训练 Token 数 = (`lm_epoch` + `fm_epoch`) × 25 × 训练录音总时长（秒）
--   预计训练费用（元）= 预计训练 Token 数 ÷ 1,000 × 0.1
+预计训练 Token 数\=(lm\_epoch+fm\_epoch)×25×训练录音总时长（秒）\\text{预计训练 Token 数} = (\\texttt{lm\\\_epoch} + \\texttt{fm\\\_epoch}) \\times 25 \\times \\text{训练录音总时长（秒）}预计训练 Token 数\=(lm\_epoch+fm\_epoch)×25×训练录音总时长（秒） 预计训练费用（元）\=预计训练 Token 数1,000×0.1\\text{预计训练费用（元）} = \\frac{\\text{预计训练 Token 数}}{1{,}000} \\times 0.1预计训练费用（元）\=1,000预计训练 Token 数​×0.1
 
 例如，使用 1 小时（3,600 秒）的训练录音，`lm_epoch` 取默认值 5，`fm_epoch` 固定为 50，预计消耗 (5 + 50) × 25 × 3,600 = 4,950,000 Tokens，训练费用约为 **495 元**。
 

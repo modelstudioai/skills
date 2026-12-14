@@ -6,6 +6,10 @@ source_url: https://help.aliyun.com/zh/model-studio/fine-tune-speech-synthesis-m
 
 本文档介绍如何对阿里云百炼提供的 CosyVoice 语音合成模型进行 SFT（ efficient\_sft ）调优。 当前调优任务仅支持通过 API（HTTP）方式发起，控制台暂不支持。
 
+> **说明**
+>
+> 推荐使用 Qwen-Audio-3.0-TTS-Flash 进行调优，详情请参见[Qwen-Audio-TTS模型调优](../model-user-guide/model-training/fine-tuning/fine-tune-speech-synthesis-model/fine-tune-qwen-audio-tts.md)。
+
 <a id="适用范围"></a>
 
 <a id="cv_scenarios_title"></a>
@@ -80,7 +84,7 @@ CosyVoice 模型调优面向**同一发音人**多条录音的高还原度专属
 
 ## 计费说明
 
-CosyVoice 模型调优涉及两部分费用：**训练费用**（按训练消耗的 Token 数）与**部署费用**（按模型单元的使用时长）。
+CosyVoice 模型调优涉及两部分费用：**训练费用**与**部署费用**。
 
 <a id="训练费用"></a>
 
@@ -88,11 +92,11 @@ CosyVoice 模型调优涉及两部分费用：**训练费用**（按训练消耗
 
 ### 训练费用
 
-按训练消耗的 Token 数计费，单价为 **0.2 元 / 千 Tokens**。
+训练按消耗的 Token 数计费，单价为 **0.2 元 / 千 Tokens**。
 
 单次任务的 Token 消耗按下式估算：
 
-消耗 Tokens = ( l m \_ ma x \_ e p oc h + f m \_ ma x \_ e p oc h ) × 25 × 训练集总时长 ( 秒 )
+消耗 Tokens = (`lm_max_epoch` + `fm_max_epoch`) × 25 × 训练集总时长（秒）
 
 其中 `lm_max_epoch` 与 `fm_max_epoch` 为[超参数](fine-tune-speech-synthesis-model-by-api-961a082a0e1a5d8b.md#cv_create_hp_title)中设置的 LM 与 FM 训练轮次；训练集总时长为[调优数据集](fine-tune-speech-synthesis-model-by-api-961a082a0e1a5d8b.md#cv_dataset_title)中全部音频文件的总秒数。提高任一轮次或扩大训练集均会线性增加 Token 消耗。
 
@@ -102,9 +106,12 @@ CosyVoice 模型调优涉及两部分费用：**训练费用**（按训练消耗
 
 ### 部署费用
 
-调优后的模型部署后按**模型单元的使用时长**计费，公式为：费用 = 使用时长（小时） × 模型单元数量 × 模型单元单价。
+调优后的模型部署支持以下计费方式：
 
-其中，模型单元数量 = 单副本模型单元 × 部署副本数，可选的模版及对应的模型单元类型参见[部署模版](fine-tune-speech-synthesis-model-by-api-961a082a0e1a5d8b.md)；各模型单元类型的单价、计费起止时刻请参见[模型部署](../model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)。
+-   **按量付费**：按模型单元的使用时长计费。费用 = 使用时长（小时） × 模型单元数量 × 模型单元单价。
+-   **包月**：按月预付费，具体价格请参见[独占算力部署—支持模型与价格](../model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-modes/dtu-model-deployment.md#dtu-pricing-h2)。
+
+其中，模型单元数量 = 单副本模型单元 × 部署副本数。可选的模版及对应模型单元类型请参见[部署模版](fine-tune-speech-synthesis-model-by-api-961a082a0e1a5d8b.md#cv_deploy_sub_template_h)；计费起止时刻等规则请参见[独占算力部署—计费规则](../model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-modes/dtu-model-deployment.md#dtu-billing-h2)。
 
 <a id="前提条件"></a>
 
@@ -339,7 +346,7 @@ CosyVoice 调优涉及两个子网络：**LM**（Language Model，将文本转�
 单次调优任务可能产出多个 Checkpoint（候选模型，可通过[Checkpoint 管理](../model-api-reference/model-production/fine-tuning-jobs-api/list-checkpoints-api.md)接口查看），具体数量与排序由超参数中的 `lm_num`、`fm_num` 与 `*_step` 共同决定。
 
 1.  **选模型**：分别从 LM、FM 的最大轮次往回数，每隔 `*_step` 选一个，共选 `*_num` 个。
-2.  **组合**：LM 与 FM 的选择做全排列，候选 Checkpoint 数量 = `lm_num × fm_num`。
+2.  **组合**：LM 与 FM 的选择做全排列，候选 Checkpoint 数量为 `lm_num` × `fm_num`。
 3.  **排序**：按 `LM 轮次 × FM 轮次` 从大到小排序（乘积越大代表双端训练越充分，越靠前）。
 4.  **截断**：在上一步**降序排序**结果上从前往后截取，最多保留 **10** 个；候选不足 10 个时全部输出。
 5.  **命名**：`checkpoint-{LM 轮次 4 位补零}{FM 轮次 4 位补零}`，例如 LM 4 / FM 4 输出为 `checkpoint-00040004`。
@@ -539,7 +546,7 @@ curl --location 'https://dashscope.aliyuncs.com/api/v1/deployments' \
     
 -   `deploy_spec`：填写上一步响应中所选模版的 `template_id`，例如 **单机部署** 当前为 `dps-20260521172224-1vabse`、**单机部署-旗舰级复杂推理** 为 `MU2`。请**始终以上一步的实时返回值为准**，不要硬编码。
     
--   `capacity`：本次部署占用的**总模型单元数量，与计费直接挂钩**。取值必须是上一步中 `capacity_unit_per_instance` 的整数倍；实际部署的副本数 = c a p a c i t y \_ u ni t \_ p er \_ in s t an ce c a p a c i t y ​。
+-   `capacity`：本次部署占用的**总模型单元数量，与计费直接挂钩**。取值必须是上一步中 `capacity_unit_per_instance` 的整数倍；实际部署的副本数 = `capacity` ÷ `capacity_unit_per_instance`。
     
     **取值示例**：
     
@@ -706,7 +713,7 @@ with open('output.mp3', 'wb') as f:
 
 > **重要**
 >
-> 部署费用按**模型单元的使用时长**计费，部署运行期间持续按时长扣费，**即使无调用流量也照常计费**。多 Checkpoint 评测期与版本切换期实例数量较多，尤其需要在评测/切换完成后立即清理不再使用的实例。计费公式与起止时刻请参见[部署费用](fine-tune-speech-synthesis-model-by-api-961a082a0e1a5d8b.md#cv_billing_deploy_title)。
+> 按量付费部署按**模型单元的使用时长**计费，部署运行期间持续按时长扣费，**即使无调用流量也照常计费**。多 Checkpoint 评测期与版本切换期实例数量较多，尤其需要在评测/切换完成后立即清理不再使用的实例。计费公式与起止时刻请参见[部署费用](fine-tune-speech-synthesis-model-by-api-961a082a0e1a5d8b.md#cv_billing_deploy_title)。
 
 <a id="副本数规划与扩缩容"></a>
 

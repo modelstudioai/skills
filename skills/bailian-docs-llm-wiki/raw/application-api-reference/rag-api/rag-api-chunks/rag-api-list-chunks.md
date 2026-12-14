@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-list-chunks
 
 **POST** `/api/v1/indices/rag/index/chunklist`
 
-分页查询指定知识库中的切片列表。响应中 `data.nodes` 为切片数组，`data.total` 为切片总数。
+响应中 `data.nodes` 为切片数组，`data.total` 为切片总数。
 
 > **说明**
 >
@@ -34,12 +34,12 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-list-chunks
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `indexId` | 是 | string | 知识库 ID，即 [createIndex](../rag-api-knowledge-base/rag-api-create-index.md) 接口返回的 `data.pipelineId` |
-| `pageNum` | 否 | integer | 页码，从 1 开始，默认为 1 |
-| `pageSize` | 否 | integer | 每页返回的切片数量，默认为 20，最大 100 |
-| `docId` | 否 | string | 按文档 ID 过滤，仅返回该文档下的切片。文档 ID 可通过[查询文档列表](../rag-api-documents/rag-api-list-documents.md)接口获取 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `indexId` | 是 | string | 知识库 ID，即 [createIndex](../rag-api-knowledge-base/rag-api-create-index.md) 接口返回的 `data.pipelineId` | `your_index_id` |
+| `pageNum` | 否 | integer | 页码，从 1 开始，默认为 1 | `1` |
+| `pageSize` | 否 | integer | 每页返回的切片数量，默认为 20，最大 100 | `10` |
+| `docId` | 否 | string | 按文档 ID 过滤，仅返回该文档下的切片。文档 ID 可通过[查询文档列表](../rag-api-documents/rag-api-list-documents.md)接口获取 | — |
 
 <a id="请求示例"></a>
 
@@ -121,8 +121,78 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/chunklist" \
 | --- | --- | --- |
 | `code` | string | 响应码，成功时为 `Success` |
 | `status_code` | integer | HTTP 状态码 |
-| `data` | object | 业务数据。子字段 `total`（integer，切片总数）、`nodes`（array<object>，切片节点列表。元素字段：`score`（number，相关性分数，列表查询时通常为 0）、`text`（string，切片文本内容）、`metadata`（object，切片元数据。子字段：`_id`（string，切片全局唯一标识）、`doc_id`（string，所属文档 ID）、`doc_name`（string，所属文档名称）、`title`（string，切片标题）、`hier_title`（string，层级标题，按 \| 分隔的标题路径）、`content`（string，切片内容）、`doc_url`（string，文档原始访问地址）、`file_path`（string，切片解析产物的 OSS 路径）、`image_url`（array<string>，切片关联的图片地址）、`_chunk_id`（integer，文档内切片序号）、`_block_id`（integer，块序号）、`pipeline_id`（string，所属知识库 ID）、`workspace_id`（string，所属业务空间 ID）、`_chunk_status`（integer，切片处理状态码，0 表示成功）、`_chunk_status_message`（string，切片处理状态描述）、`is_displayed_chunk_content`（boolean，是否参与知识库检索）、`nid`（string，切片在知识库中的唯一编号）、`source`（integer，切片来源类型）））、`isDowngrade`（boolean，是否发生检索降级） |
+| `data` | object | 业务数据。 子字段见下表。 |
 | `success` | boolean | 请求是否成功 |
 | `message` | string | 响应消息 |
 | `request_id` | string | 请求唯一标识，排查问题时请提供此 ID |
 | `status` | string | 请求状态，成功时为 `SUCCESS` |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `total` | integer | 切片总数 |
+| `nodes` | array<object> | 切片节点列表。 子字段见下表。 |
+| `isDowngrade` | boolean | 是否发生检索降级 |
+
+**`data.nodes` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `score` | number | 相关性分数，列表查询时通常为 0 |
+| `text` | string | 切片文本内容 |
+| `metadata` | object | 切片元数据。 子字段见下表。 |
+
+**`data.nodes.metadata` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `_id` | string | 切片全局唯一标识 |
+| `doc_id` | string | 所属文档 ID |
+| `doc_name` | string | 所属文档名称 |
+| `title` | string | 切片标题 |
+| `hier_title` | string | 层级标题，按 \| 分隔的标题路径 |
+| `content` | string | 切片内容 |
+| `doc_url` | string | 文档原始访问地址 |
+| `file_path` | string | 切片解析产物的 OSS 路径 |
+| `image_url` | array<string> | 切片关联的图片地址 |
+| `_chunk_id` | integer | 文档内切片序号 |
+| `_block_id` | integer | 块序号 |
+| `pipeline_id` | string | 所属知识库 ID |
+| `workspace_id` | string | 所属业务空间 ID |
+| `_chunk_status` | integer | 切片处理状态码，0 表示成功 |
+| `_chunk_status_message` | string | 切片处理状态描述 |
+| `is_displayed_chunk_content` | boolean | 是否参与知识库检索 |
+| `nid` | string | 切片在知识库中的唯一编号 |
+| `source` | integer | 切片来源类型 |
+
+**`data.nodes[]` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `score` | number | 相关性分数，列表查询时通常为 0 |
+| `text` | string | 切片文本内容 |
+| `metadata` | object | 切片元数据。 子字段见下表。 |
+
+**`data.nodes[].metadata` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `_id` | string | 切片全局唯一标识 |
+| `doc_id` | string | 所属文档 ID |
+| `doc_name` | string | 所属文档名称 |
+| `title` | string | 切片标题 |
+| `hier_title` | string | 层级标题，按 \| 分隔的标题路径 |
+| `content` | string | 切片内容 |
+| `doc_url` | string | 文档原始访问地址 |
+| `file_path` | string | 切片解析产物的 OSS 路径 |
+| `image_url` | array<string> | 切片关联的图片地址 |
+| `_chunk_id` | integer | 文档内切片序号 |
+| `_block_id` | integer | 块序号 |
+| `pipeline_id` | string | 所属知识库 ID |
+| `workspace_id` | string | 所属业务空间 ID |
+| `_chunk_status` | integer | 切片处理状态码，0 表示成功 |
+| `_chunk_status_message` | string | 切片处理状态描述 |
+| `is_displayed_chunk_content` | boolean | 是否参与知识库检索 |
+| `nid` | string | 切片在知识库中的唯一编号 |
+| `source` | integer | 切片来源类型 |

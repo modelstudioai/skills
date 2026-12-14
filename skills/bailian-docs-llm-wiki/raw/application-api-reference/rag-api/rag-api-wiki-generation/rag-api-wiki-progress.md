@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-progress
 
 **POST** `/api/v1/indices/wiki/progress`
 
-按文档级 Wiki 生成状态统计知识库内的文档数量。Wiki 的开启通过[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)或[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)完成，开启后存量文档自动进入待提交。
+Wiki 的开启通过[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)或[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)完成，开启后存量文档自动进入待提交。
 
 <a id="请求体"></a>
 
@@ -30,9 +30,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-progress
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。本接口不要求已开启 Wiki；Wiki 的开启通过创建知识库并导入或[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)完成。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
 
 <a id="请求示例"></a>
 
@@ -121,7 +121,18 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/progress" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 六档文档数，六个字段恒有值，没有对应文档时为 `0`。只统计导入完成的文档。 子字段 `none`（integer，无需 Wiki 处理的文档数。未开启 Wiki 的知识库，文档全部落在这一档）、`pending`（integer，待提交的文档数。新导入的文档与生成被撤销的文档都在这一档）、`processing`（integer，生成中的文档数）、`cancelling`（integer，取消中的文档数。取消受理后文档先进入这一档，再落到待提交、生成成功或生成失败）、`ready`（integer，生成成功的文档数）、`failed`（integer，生成失败的文档数。这些文档不会被再次自动生成，需要手动重新提交） |
+| `data` | object | 六档文档数，六个字段恒有值，没有对应文档时为 `0`。只统计导入完成的文档。 子字段见下表。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `none` | integer | 无需 Wiki 处理的文档数。未开启 Wiki 的知识库，文档全部落在这一档 |
+| `pending` | integer | 待提交的文档数。新导入的文档与生成被撤销的文档都在这一档 |
+| `processing` | integer | 生成中的文档数 |
+| `cancelling` | integer | 取消中的文档数。取消受理后文档先进入这一档，再落到待提交、生成成功或生成失败 |
+| `ready` | integer | 生成成功的文档数 |
+| `failed` | integer | 生成失败的文档数。这些文档不会被再次自动生成，需要手动重新提交 |
 
 <a id="错误码"></a>
 

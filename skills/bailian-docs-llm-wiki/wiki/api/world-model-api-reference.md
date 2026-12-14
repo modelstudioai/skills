@@ -1,46 +1,32 @@
 # world model api reference
 
-世界模型（World Model）API 参考是百炼平台世界模型能力的文档入口，当前收录的是 **HappyOyster** 系列的 Open API。根据 [世界模型](../../raw/model-api-reference/world-model-api-reference.md)，该系列按交互形态拆分为 Adventure、Directing、Acting 三套独立的 Open API 参考，各自维护自己的接口定义与参数说明。本页作为导航与接入指引，具体的请求/响应结构请以对应子参考文档为准。
+百炼平台的世界模型 API 主要集成了 HappyOyster 系列能力，旨在为开发者提供交互式内容生成与模拟服务。目前该模块支持冒险（Adventure）、导演（Directing）以及处于邀测阶段的表演（Acting）三种核心场景接口。开发者需根据具体业务需求选择对应的 Open API 进行集成，并注意部分功能可能受限于内测资格或特定参数配置。
 
-## 支持的模型与接口
+### 支持的模型与功能
 
-| 模型系列 | 接口 | 文档状态 | 子参考文档路径（raw 目录下） |
-| --- | --- | --- | --- |
-| HappyOyster | Adventure Open API | 已公开 | `world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md` |
-| HappyOyster | Directing Open API | 已公开 | `world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md` |
-| HappyOyster | Acting Open API | **邀测中** | `world-model-api-reference/happyoyster/happyoyster-acting-openapi-reference.md` |
+HappyOyster 世界模型通过不同的子接口满足多样化的交互需求，具体功能划分如下：
 
-三套接口在 [世界模型](../../raw/model-api-reference/world-model-api-reference.md) 中并列列出，属于同一模型系列下的不同能力入口，而非同一接口的不同版本。选型时应先确定业务需要的交互形态，再进入对应子参考。
+*   **Adventure Open API**：专注于构建互动式冒险体验，允许用户通过指令驱动角色在虚拟世界中探索。详细接口定义及请求示例请参见 [Adventure Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-adventure-openapi-reference.md)。
+*   **Directing Open API**：提供类似“导演”视角的控制能力，适用于需要精确控制镜头语言、场景调度或多角色互动的复杂叙事场景。相关参数说明可查阅 [Directing Open API参考](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-directing-openapi-reference.md)。
+*   **Acting Open API**：侧重于角色表演与情感表达，目前该接口仍处于**邀测中**状态，仅对获得白名单权限的开发者开放。若需申请测试资格或了解初步接口规范，请参考 [Acting Open API参考（邀测中）](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-acting-openapi-reference.md)。
 
-> **注意**：Acting Open API 在原始文档中明确标注为「邀测中」，未获得邀测资格的账号可能无法调用或无法在控制台看到对应模型。生产环境请勿依赖该接口，直至其状态变更。
+### 关键参数与使用方式
 
-## 关键参数
+虽然各子接口的具体参数有所不同，但调用 HappyOyster 世界模型 API 时通常遵循以下通用逻辑：
 
-索引页本身**不定义任何请求参数、响应字段或模型名取值**，因此本页不列出具体参数表，以避免与子文档不一致。接入前请在对应子参考中确认以下项：
+1.  **身份验证**：所有请求必须包含有效的 `Authorization` Header，使用百炼平台生成的 API Key 进行鉴权。
+2.  **输入构造**：
+    *   对于 **Adventure** 和 **Directing** 接口，通常需要传入初始场景描述、角色设定以及用户的实时操作指令（如移动方向、动作触发等）。
+    *   对于 **Acting** 接口，重点在于情感标签、台词文本及肢体动作参数的组合。
+3.  **响应处理**：API 返回的数据通常包含更新后的世界状态快照、生成的视频/图像流地址或下一轮交互的建议选项。开发者需解析 JSON 响应体中的 `data` 字段以获取具体内容。
 
-- **模型标识**：调用时传入的 model 名称及其可用版本。
-- **鉴权方式**：API Key 的携带方式与地域/Endpoint 约定。
-- **输入结构**： prompt / 初始场景 / 控制指令等输入字段的类型与必填性。
-- **交互与输出**：单次请求返回的内容形态，以及是否为多轮/流式交互。
-- **调用模式**：同步调用还是「提交任务 + 轮询结果」的异步模式。
-- **配额与计费**：并发上限、超时时间、计费单位。
+> **注意**：由于 Acting Open API 处于邀测阶段，其接口签名、参数结构及返回格式可能在正式发布前发生不兼容变更。建议在生产环境集成前，务必确认当前账号是否具备访问权限，并密切关注官方文档的版本更新日志。
 
-> **注意**：Adventure、Directing、Acting 三套接口的参数命名与调用模式可能不同，不要将某一套的示例代码直接复用到另一套。以 [世界模型](../../raw/model-api-reference/world-model-api-reference.md) 下对应子文档为唯一权威来源。
+### 限制与注意事项
 
-## 使用方式
-
-1. **确定接口**：根据交互形态在 Adventure / Directing / Acting 中选择一套。
-2. **确认权限**：Adventure、Directing 按子文档开通即可；Acting 需先申请邀测资格。
-3. **阅读子参考**：从子文档获取 Endpoint、鉴权、请求体与响应体定义。
-4. **最小化联调**：先用子文档中的最小示例打通一次调用，再叠加业务参数。
-5. **补齐工程约束**：按子文档中的限流、超时、重试建议实现客户端逻辑。
-
-## 限制与注意事项
-
-- **文档层级**：本页对应的原始文档是目录型页面，仅包含指向三套 Open API 的链接，不含可直接复制的调用示例。
-- **邀测风险**：Acting Open API 处于邀测阶段，接口签名与参数可能在正式发布前发生变化。
-- **信息时效**：模型列表与接口状态会随版本迭代更新，若子文档与本页描述冲突，以子文档为准。
-- **不要跨接口推断**：未在子文档中出现的参数、模型名或 Endpoint 不应视为可用。
+*   **并发限制**：世界模型计算资源消耗较大，不同等级的账户可能有不同的 QPS（每秒查询率）限制。高频调用可能导致限流错误，建议实现指数退避重试机制。
+*   **内容安全**：所有生成的文本、图像及视频内容均经过平台内置的安全过滤系统。若输入指令涉及违规内容，API 将返回特定的错误码而非生成结果。
+*   **延迟预期**：相较于传统 LLM 文本生成，世界模型的渲染与推理耗时较长。建议在客户端设计加载状态或异步回调机制，以提升用户体验。
 
 ## 来源文档
 

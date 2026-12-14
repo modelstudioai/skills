@@ -26,24 +26,28 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-oss-import
 
 **POST** `/api/v1/connector/dash/addFilesFromAuthorizedOss`
 
-从已授权的阿里云 OSS Bucket 批量导入文件。使用前需通过服务关联角色（SLR）授权百炼平台访问 OSS。
-
 <a id="请求体"></a>
 
 <a id="h-ragapi-oss-import-req"></a>
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `categoryId` | 是 | string | 类目 ID，通过 `listCategory` 获取。 |
-| `categoryType` | 是 | string | 类目类型，默认 `UNSTRUCTURED`。枚举：`UNSTRUCTURED`、`SESSION_FILE`。 |
-| `ossBucket` | 是 | string | OSS Bucket 名称。 |
-| `ossRegionId` | 是 | string | OSS 所在地域，如 cn-beijing。 |
-| `fileDetails` | 是 | array<object> | 要导入的文件详情列表，1~10 个元素。元素为对象，子字段：`fileName`（string，必填，导入后的文件名称，长度 1~500 个字符）、`ossKey`（string，必填，OSS 对象 Key（文件在 Bucket 中的路径），长度 1~256 个字符）、`parser`（string，解析器类型，默认 `AUTO_SELECT`。`AUTO_SELECT` 自动选择解析器；`DOCMIND` 智能文档解析；`DOCMIND_DIGITAL` 电子文档解析；`DOCMIND_LLM_VERSION` 大模型文档解析；`DASH_QWEN_VL_PARSER` Qwen VL 解析（需同时传 parserConfig）；`DOCMIND_LLM_VERSION_MEDIA` 音视频解析。categoryType 为 `UNSTRUCTURED` 时按类目数据解析设置解析文件；为 `SESSION_FILE` 时系统使用默认方式解析（不支持更改））、`parserConfig`（object，解析配置，仅 parser 为 `DASH_QWEN_VL_PARSER` 时必填，其他解析方式无需传入。子字段 `modelName`（string，视觉解析模型，枚举 `qwen3-vl-plus`）、`modelPrompt`（string，解析提示词，长度 1~1500 字符））。 |
-| `tags` | 否 | array<string> | 文件关联的标签列表，最多 10 个。 |
-| `aclScope` | 否 | array<string> | 本次请求中所有文件共用的初始读取范围。ACL 已开启时，省略或传 `[]` 都保存为空标签；ACL 已关闭时请省略，传 `[]` 也会校验失败。标签格式见[批量更新文件 ACL](rag-api-batch-update-file-acl.md)。 |
-| `overWriteFileByOssKey` | 否 | boolean | 当 ossKey 对应的文件已存在时是否覆盖，默认 false。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `categoryId` | 是 | string | 类目 ID，通过 `listCategory` 获取。 | `cate_abc123` |
+| `categoryType` | 是 | string | 类目类型，默认 `UNSTRUCTURED`。<br>枚举取值：<br>1\. `UNSTRUCTURED`<br>2\. `SESSION_FILE` | `UNSTRUCTURED` |
+| `ossBucket` | 是 | string | OSS Bucket 名称。 | `my-docs-bucket` |
+| `ossRegionId` | 是 | string | OSS 所在地域，如 cn-beijing。 | `cn-beijing` |
+| `fileDetails` | 是 | array<object> | 要导入的文件详情列表，1~10 个元素。<br>元素取值：<br>1\. 对象， 子字段见下表。 | `[{"fileName":"product-guide.pdf","ossKey":"docs/product-g…` |
+| `tags` | 否 | array<string> | 文件关联的标签列表，最多 10 个。 | — |
+| `aclScope` | 否 | array<string> | 本次请求中所有文件共用的初始读取范围。<br>ACL 已开启时，省略或传 `[]` 都保存为空标签；<br>ACL 已关闭时请省略，传 `[]` 也会校验失败。<br>标签格式见[批量更新文件 ACL](rag-api-batch-update-file-acl.md)。 | — |
+| `overWriteFileByOssKey` | 否 | boolean | 当 ossKey 对应的文件已存在时是否覆盖，默认 false。 | — |
+
+**`fileDetails` 子字段**
+
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `fileName` | 是 | string | 导入后的文件名称，长度 1~500 个字符 | — |
 
 <a id="请求示例"></a>
 
@@ -101,8 +105,14 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/addFilesFromAuthorizedOss" \
 | `code` | string | 响应码，成功时为 `Success`。 |
 | `message` | string | 错误或提示信息，成功时为空字符串。 |
 | `requestId` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `data` | object | 导入结果。子字段 `fileIds`（array<string>，导入成功的文件 ID 列表）。 |
+| `data` | object | 导入结果。 子字段见下表。 |
 | `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `fileIds` | array<string> | 导入成功的文件 ID 列表 |
 
 <a id="错误码"></a>
 

@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-create-page
 
 **POST** `/api/v1/indices/wiki/pages/create`
 
-在已开启 Wiki 的知识库中新建一个页面，成功返回新建后的完整页面，版本号为 1。可手动新建的只有概念页与实体页，摘要页与总览页由生成产出。
+成功返回新建后的完整页面，版本号为 1。可手动新建的只有概念页与实体页，摘要页与总览页由生成产出。
 
 页面创建后立即参与 Wiki 检索。修改已有页面用[更新页面](rag-api-wiki-update-page.md)。
 
@@ -32,15 +32,15 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-create-page
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。Wiki 需已开启：可在创建知识库时开启，存量知识库可通过[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)开启。 |
-| `slug` | 是 | string | 页面路径标识，知识库内唯一，创建后不可修改。只允许字母、数字与连字符，可用单个 `/` 分段，`/` 不能出现在首尾、也不能连续。区分大小写，建议全小写：正文链接中的目标会归一为小写。最长 255 字节（UTF-8）。 |
-| `title` | 是 | string | 页面标题，不能为空白。最长 512 字节（UTF-8）。 |
-| `page_type` | 是 | string | 页面类型：概念页 `CONCEPT`、实体页 `ENTITY`，取值大小写敏感。摘要页与总览页由生成产出，不接受手动新建。 |
-| `content` | 否 | string | 页面正文，Markdown 格式，不传即无正文。用 `[[slug]]` 或 `[[slug\|显示文字]]` 指向其他页面，这些链接构成页面链接关系。最长 50000 字符。 |
-| `summary` | 否 | string | 页面摘要，不传即无摘要。最长 2000 字符。 |
-| `folder_id` | 否 | string | 所属目录 ID，取自[查询 Wiki 目录列表](../rag-api-wiki-generation/rag-api-wiki-list-folders.md)。不传或传空串落在根目录。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
+| `slug` | 是 | string | 页面路径标识，知识库内唯一，创建后不可修改。<br>只允许字母、数字与连字符，可用单个 `/` 分段，`/` 不能出现在首尾、也不能连续。<br>区分大小写，建议全小写：正文链接中的目标会归一为小写。<br>最长 255 字节（UTF-8）。 | `concept/rerank` |
+| `title` | 是 | string | 页面标题，不能为空白。最长 512 字节（UTF-8）。 | `重排序` |
+| `page_type` | 是 | string | 页面类型取值：<br>1\. 概念页 `CONCEPT`<br>2\. 实体页 `ENTITY`，取值大小写敏感<br>摘要页与总览页由生成产出，不接受手动新建。 | `CONCEPT` |
+| `content` | 否 | string | 页面正文，Markdown 格式，不传即无正文。<br>用 `[[slug]]` 或 `[[slug\|显示文字]]` 指向其他页面，这些链接构成页面链接关系。<br>最长 50000 字符。 | `# 重排序\n\n先召回候选，再用重排序模型对候选打分排序，取分数最高的若干条交给 [[concept/rag\|…` |
+| `summary` | 否 | string | 页面摘要，不传即无摘要。最长 2000 字符。 | `对召回结果按相关性重新排序。` |
+| `folder_id` | 否 | string | 所属目录 ID，取自[查询 Wiki 目录列表](../rag-api-wiki-generation/rag-api-wiki-list-folders.md)。不传或传空串落在根目录。 | `cbb27b51-5a37-4fc9-9959-17276307a8f9` |
 
 <a id="请求示例"></a>
 
@@ -175,7 +175,26 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/pages/create" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 新建后的页面。 子字段 `wiki_page_id`（string，页面 ID，页面的稳定标识。更新、删除与回滚页面时与 `slug` 一起回传，两者必须对应同一页面，不匹配时返回 `Index.WikiPageVersionConflict`）、`slug`（string，页面路径标识，知识库内唯一，按原样传回即可）、`parent_slug`（string，父页面的 `slug`，没有父页面时为空串）、`title`（string，页面标题）、`page_type`（string，页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX`）、`summary`（string，页面摘要，无摘要时为空串）、`aliases`（array<string>，页面别名，无别名时为 `[]`）、`content`（string，页面正文，Markdown 格式，无正文时为空串）、`folder_id`（string，所在目录 ID，根目录页面为空串）、`category_path`（array<string>，目录名组成的层级路径，如 `["技术", "检索"]`。根目录页面为 `[]`）、`out_links`（array<string>，本页链出的页面 `slug`，无链出时为 `[]`）、`in_links`（array<string>，链入本页的页面 `slug`，无链入时为 `[]`）、`version`（integer，操作后的当前版本号。新建为 1，更新与回滚后递增；回滚返回的是回滚后的新版本号，不是目标历史版本号）、`updated_at`（integer，最后更新时间，毫秒级 Unix 时间戳） |
+| `data` | object | 新建后的页面。 子字段见下表。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `wiki_page_id` | string | 页面 ID，页面的稳定标识。更新、删除与回滚页面时与 `slug` 一起回传，两者必须对应同一页面，不匹配时返回 `Index.WikiPageVersionConflict` |
+| `slug` | string | 页面路径标识，知识库内唯一，按原样传回即可 |
+| `parent_slug` | string | 父页面的 `slug`，没有父页面时为空串 |
+| `title` | string | 页面标题 |
+| `page_type` | string | 页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX` |
+| `summary` | string | 页面摘要，无摘要时为空串 |
+| `aliases` | array<string> | 页面别名，无别名时为 `[]` |
+| `content` | string | 页面正文，Markdown 格式，无正文时为空串 |
+| `folder_id` | string | 所在目录 ID，根目录页面为空串 |
+| `category_path` | array<string> | 目录名组成的层级路径，如 `["技术", "检索"]`。根目录页面为 `[]` |
+| `out_links` | array<string> | 本页链出的页面 `slug`，无链出时为 `[]` |
+| `in_links` | array<string> | 链入本页的页面 `slug`，无链入时为 `[]` |
+| `version` | integer | 操作后的当前版本号。新建为 1，更新与回滚后递增；回滚返回的是回滚后的新版本号，不是目标历史版本号 |
+| `updated_at` | integer | 最后更新时间，毫秒级 Unix 时间戳 |
 
 <a id="错误码"></a>
 

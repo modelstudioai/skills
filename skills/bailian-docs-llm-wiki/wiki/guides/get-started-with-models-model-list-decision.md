@@ -1,75 +1,72 @@
 # get started with models model list decision
 
-百炼平台的决策模型（Decision Model）用于高频业务判断场景，可对文本、图片或业务状态并行完成分类、是非判断与评分，并返回概率分布与置信度。当前该系列包含稳定版 `decision-model` 与预览版 `decision-model-preview` 两个模型，典型用途包括工单分流、内容审核、智能体路由与结果校验。本文汇总两个版本的能力差异、上下文与限流参数、计费与调用入口，便于快速选型。
+决策模型（decision-model）是百炼平台面向高频业务判断场景提供的结构化推理服务，支持基于文本、图片或业务状态进行并行分类、是非判断及评分。该模型能够返回概率分布和置信度，适用于工单分流、内容审核、智能体路由等需要快速确定性输出的场景。开发者可通过标准 API 调用，并需注意不同地域的计费与限流策略差异。
 
-## 支持的模型
+## 核心功能与应用场景
 
-模型列表入口见 [决策模型](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision.md)，目前收录以下条目：
+根据 [决策模型](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision.md) 的定义，`decision-model` 专为结构化决策设计，其核心能力包括：
 
-| 模型名称 | 状态 | 输入模态 | 说明 |
-| --- | --- | --- | --- |
-| `decision-model` | 稳定版，推荐使用 | 文本、图片、业务状态 | 支持并行分类、是非判断、评分，返回概率分布与置信度 |
-| `decision-model-preview` | 预览版，将于 2026-12-14 下线 | 文本、业务状态 | 能力同上，但不支持图片输入 |
+*   **多模态输入**：支持文本、图片以及业务状态数据作为输入源。
+*   **并行处理**：可同时完成分类、二元判断（是/非）和数值评分任务。
+*   **量化输出**：不仅返回结果，还提供概率分布和置信度指标，便于下游系统进行阈值过滤或二次校验。
 
-两个模型的推理服务供应商均为阿里云百炼。
+典型应用场景涵盖客服工单的自动分流、UGC 内容的合规性审核、复杂工作流中的智能体路由选择以及模型生成结果的自动化校验。
 
-> **注意**：`decision-model-preview` 已公告于 **2026 年 12 月 14 日下线**，新项目请直接使用 `decision-model`；已有集成应尽早迁移。此外，两版能力描述存在差异——[decision-model](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision/decision-model-stable.md) 明确支持图片输入，而 [decision-model-preview](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision/decision-model-preview.md) 仅描述文本与业务状态，涉及图像审核的场景不要依赖预览版。
+## 关键参数与技术规格
 
-## 关键参数
+在接入前，开发者需重点关注模型的上下文限制及供应商信息。依据 [decision-model](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision/decision-model-stable.md) 的技术文档：
 
-### 上下文限制
+| 参数项 | 说明 |
+| :--- | :--- |
+| **推理服务供应商** | 阿里云百炼 |
+| **最大输入长度** | 268,288 tokens |
+| **上下文长度** | 268,288 tokens |
+| **最大输出长度** | 未明确指定（通常由具体任务类型决定，建议参考 API 文档） |
 
-| 参数 | `decision-model` | `decision-model-preview` |
-| --- | --- | --- |
-| 上下文长度 | 268,288 | 65,536 |
-| 最大输入长度 | 268,288 | 65,536 |
-| 最大输出长度 | —（未标注） | 0 |
+> **注意**：原始文档中“最大输出长度”字段显示为 `—`，这意味着该模型可能主要侧重于短文本的结构化输出（如 JSON 格式的分类标签或分数），而非长文本生成。在实际开发中，请通过 [决策模型 API](../../../../model-api-reference/decision-model/decision-model-api.md) 确认具体的响应结构限制。
 
-> **注意**：稳定版的「最大输出长度」在原文中为空（—），预览版标注为 `0`。决策模型返回的是结构化判定结果而非自由文本生成，该字段不应按生成式模型的方式理解；实际输出结构以决策模型 API 文档为准。
+## 使用方式与调用协议
 
-### 限流（各地域一致）
+模型的调用遵循标准的 RESTful API 协议。具体的请求参数、响应格式以及代码示例，请严格参照官方 API 参考文档。
 
-| 参数 | `decision-model` | `decision-model-preview` |
-| --- | --- | --- |
-| RPM（每分钟请求数） | 5,000 | 1,200 |
-| TPM（每分钟 tokens） | 5,000,000 | 2,000,000 |
+*   **API 参考**：[决策模型 API](../../../../model-api-reference/decision-model/decision-model-api.md)
+*   **集成建议**：由于该模型强调“结构化决策”，建议在 Prompt 设计中明确定义输出 Schema（例如要求返回 JSON 对象包含 `label`, `confidence`, `score` 等字段），以确保解析稳定性。
 
-稳定版限流覆盖华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）、中国香港；预览版仅在华北2（北京）与新加坡提供。
+## 计费与限流策略
 
-### 计费
+### 模型价格
 
-以下为调用原价，不含限时优惠，实际优惠请在[百炼控制台模型市场](https://bailian.console.aliyun.com/cn-beijing/model/market)查看。
+价格按输入 Token 数量计费，不同地域略有差异。以下价格为原价，不包含限时优惠，最新活动价请以 [百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market) 为准。
 
-| 模型 | 地域 | 输入价格 |
-| --- | --- | --- |
-| `decision-model` | 华北2（北京）、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）、中国香港 | 0.3 元 / 百万 Token |
-| `decision-model` | 新加坡 | 0.306 元 / 百万 Token |
-| `decision-model-preview` | 华北2（北京）、新加坡 | 限时免费 |
+| 地域 | 输入价格 (元/百万Token) |
+| :--- | :--- |
+| 华北2（北京） | 0.3 |
+| 新加坡 | 0.306 |
+| 美国（弗吉尼亚） | 0.3 |
+| 德国（法兰克福） | 0.3 |
+| 日本（东京） | 0.3 |
+| 中国香港 | 0.3 |
 
-> **注意**：预览版「限时免费」与其下线公告需一并考虑，免费期不构成长期使用依据；成本估算请以稳定版单价为基准。原文未列出输出计费项。
+### 限流配置
 
-## 使用方式
+所有列出的地域均执行相同的限流策略，旨在保障高并发下的服务稳定性。
 
-1. 在百炼控制台开通服务并获取 API Key，确认目标地域已提供所选模型（预览版地域覆盖较少）。
-2. 按业务判断类型组织输入：待判定文本 / 图片、候选类别或评分维度、以及可选的业务状态上下文。
-3. 调用决策模型 API，解析返回的分类结果、是非判断、评分及其概率分布与置信度。
-4. 在业务侧设置置信度阈值：高置信度直接自动流转（如工单分流、路由），低置信度转人工或走兜底策略。
+| 参数 | 值 |
+| :--- | :--- |
+| RPM (每分钟请求数) | 5,000 |
+| TPM (每分钟 Tokens) | 5,000,000 |
 
-调用协议、完整请求/响应参数与代码示例统一参见「决策模型 API」文档（`model-api-reference/decision-model/decision-model-api.md`），两个模型共用同一份 API 参考。
+> **注意**：虽然各区域限流数值一致，但网络延迟和数据合规要求可能影响实际体验。对于对延迟敏感的业务（如实时风控），建议优先选择离用户最近的地域节点部署。
 
-## 限制和注意事项
+## 限制与注意事项
 
-- **版本选择**：优先 `decision-model`；`decision-model-preview` 为过渡版本，存在明确下线时间。
-- **上下文预算**：稳定版上下文约为预览版的 4 倍（268,288 vs 65,536），长文本审核或批量判定需注意预览版的截断风险。
-- **地域可用性**：跨境部署时先确认地域支持，预览版不支持美国、德国、日本、中国香港等地域。
-- **限流规划**：高并发场景按 RPM 5,000 / TPM 5,000,000（稳定版）设计客户端限速与重试退避，避免触发限流。
-- **输出语义**：决策模型面向结构化判定，不要按通用对话模型的方式期待长文本输出；置信度应作为业务阈值决策依据而非绝对正确性保证。
-- **价格时效**：文中价格与限流为文档快照值，上线前请以控制台与最新官方文档核对。
+1.  **非通用对话模型**：`decision-model` 并非用于开放式聊天或长篇创作，其优势在于短平快的逻辑判断。若需生成复杂文本，请选用其他通用大语言模型。
+2.  **置信度依赖**：模型返回的概率分布和置信度是决策的关键依据。在生产环境中，建议设置合理的置信度阈值（Threshold），低于阈值的样本应转入人工审核队列，以避免误判带来的业务风险。
+3.  **文档时效性**：关于模型的具体版本迭代（如 stable 版本的更新日志），目前仅见 [decision-model](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision/decision-model-stable.md) 提及稳定版标识。若遇到行为异常，请检查是否使用了过时的 SDK 或 API 端点。
 
 ## 来源文档
 
 - [决策模型](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-decision)
 - [decision-model](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision/decision-model-stable.md) · [官网](https://help.aliyun.com/zh/model-studio/decision-model-stable)
-- [decision-model-preview](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-decision/decision-model-preview.md) · [官网](https://help.aliyun.com/zh/model-studio/decision-model-preview)
 
 

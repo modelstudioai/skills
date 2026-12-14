@@ -29,7 +29,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-office-assistant
     
     配置模型
     
-    打开千问 APP 或桌面端，进入**千问Go**，点击**添加模型**，粘贴 Token Plan API Key，点击校验保存。然后在模型面板中选择 Token Plan 模型（如 Qwen3.8-Max）。
+    打开千问 APP 或桌面端，进入**千问Go**，点击对话框底部的模型选择器（如**极速**），选择**添加自定义模型**，粘贴 Token Plan API Key，点击校验保存。然后在模型面板中选择 Token Plan 模型（如 Qwen3.8-Max）。
     
 3.  3
     

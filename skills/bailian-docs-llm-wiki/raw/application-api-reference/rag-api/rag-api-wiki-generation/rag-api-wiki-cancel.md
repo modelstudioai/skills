@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-cancel
 
 **POST** `/api/v1/indices/wiki/cancel`
 
-中断知识库当前正在进行的 Wiki 生成，把生成中的文档从本轮撤下。已生成成功的页面原样保留，本接口不改变知识库的 Wiki 开启状态。
+把生成中的文档从本轮撤下。已生成成功的页面原样保留，本接口不改变知识库的 Wiki 开启状态。
 
 返回只代表已受理：撤销是异步过程，期间文档处于取消中，最终落回待提交、生成成功或生成失败，用[查询生成进度](rag-api-wiki-progress.md)观察。
 
@@ -34,9 +34,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-cancel
 
 ## 请求体
 
-| 字段 | 必填 | 类型 | 说明 |
-| --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。Wiki 需已开启：可在创建知识库时开启，存量知识库可通过[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)开启。取消范围为该知识库当前这一轮生成。 |
+| 字段 | 必填 | 类型 | 说明 | 示例值 |
+| --- | --- | --- | --- | --- |
+| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。取消范围为该知识库当前这一轮生成。 | `x7k2m9q4zt` |
 
 <a id="请求示例"></a>
 
@@ -97,7 +97,13 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/cancel" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 取消受理结果。 子字段 `accepted`（boolean，取消是否已受理，成功时为 `true`。不返回撤销条数，每篇文档的最终状态用[查询生成进度](rag-api-wiki-progress.md)查看） |
+| `data` | object | 取消受理结果。 子字段见下表。 |
+
+**`data` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `accepted` | boolean | 取消是否已受理，成功时为 `true`。不返回撤销条数，每篇文档的最终状态用[查询生成进度](rag-api-wiki-progress.md)查看 |
 
 <a id="错误码"></a>
 

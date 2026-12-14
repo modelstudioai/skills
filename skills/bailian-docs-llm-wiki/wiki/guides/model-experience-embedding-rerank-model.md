@@ -1,92 +1,47 @@
 # model experience embedding rerank model
 
-百炼平台的向量（Embedding）与重排序（Rerank）模型用于语义搜索、RAG 检索、跨模态匹配等场景：Embedding 将文本/图片/视频转换为数值向量用于召回，Rerank 对召回的候选文档重新打分以提升排序精度。典型 RAG 流程为：Embedding 检索 50–100 个候选 → Rerank 筛选 Top 5–10 → 传入大语言模型。本页汇总模型选型、关键参数、调用方式与限制，选型总览见 [向量与重排序](../../raw/model-user-guide/model-experience/embedding-rerank-model.md)。
+百炼平台提供丰富的向量（Embedding）与重排序（Rerank）模型，支持文本、多模态数据的向量化及检索结果精排。开发者可根据场景选择 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)或 DashScope SDK 进行调用，以优化语义搜索、RAG 检索及跨模态匹配的效果。
 
 ## 支持的模型与功能
 
 ### 文本 Embedding
+适用于纯文本搜索、RAG 和聚类场景。推荐优先使用 `text-embedding-v4` 或最新的 `qwen3.7-text-embedding`。若需迁移已有的 v3 索引，可使用 `text-embedding-v3` 以保持维度兼容。
 
-| 模型 ID | 向量维度 | 最大 Token | 说明 |
-| --- | --- | --- | --- |
-| `qwen3.7-text-embedding` | 256~2560（默认 1024） | 131,072 | 长文本搜索、RAG、聚类 |
-| `qwen3.7-text-embedding-flash` | 256~1024（默认 1024） | 131,072 | 注重成本与吞吐 |
-| `text-embedding-v4` | 64~2048（默认 1024） | 8,192 | 通用文本搜索、RAG、聚类 |
-| `text-embedding-v3` | 512~1024（默认 1024） | 8,192 | 已有 v3 索引迁移（维度兼容） |
-
-维度选择建议（参见 [向量与重排序](../../raw/model-user-guide/model-experience/embedding-rerank-model.md)）：
-
-- 大规模检索、存储受限：256 或 512 维
-- 通用场景：1024 维（默认，效果与成本平衡）
-- 高精度检索：1536 或 2048 维
-
-> **注意**：选型文档推荐纯文本场景使用 `text-embedding-v4`，而 [向量化（Embedding）](../../raw/model-user-guide/model-experience/embedding-rerank-model/embedding.md) 的示例代码统一使用 `qwen3.7-text-embedding`。两者上下文长度差异较大（8,192 vs 131,072），长文本入库请优先选择 qwen3.7 系列，并注意 `text-embedding-v4` 的维度下限为 64，与"256/512"的建议档位并非同一约束。
+*   **维度选择建议**：
+    *   大规模搜索且存储空间有限：256 或 512 维。
+    *   通用场景：1024 维（默认，平衡效果）。
+    *   高精度要求：1536 或 2048 维。
 
 ### 多模态 Embedding
+支持文本、图片、视频的向量化，分为“融合向量”和“独立向量”两种模式：
+*   **融合向量**：将不同模态内容融合为一个向量，适用于图文混合检索。推荐使用 `qwen3-vl-embedding` 或 `tongyi-embedding-vision-plus-2026-03-06`。
+*   **独立向量**：为每种模态分别生成向量，适用于跨模态搜索（如文搜图）。推荐使用 `tongyi-embedding-vision-plus`。
 
-分为两类输出形态：
+> **注意**：根据 [向量与重排序](../../raw/model-user-guide/model-experience/embedding-rerank-model.md) 文档，`qwen2.5-vl-embedding` 仅支持融合向量；而 [向量化（Embedding）](../../raw/model-user-guide/model-experience/embedding-rerank-model/embedding.md) 指出 `tongyi-embedding-vision-plus-2026-03-06` 同时支持融合与独立向量，具体能力请以最新 API 参考为准。
 
-- **融合向量**：文本与图片/视频融合为单个向量，适合图文混合检索。
-- **独立向量**：每种模态分别生成向量，适合文搜图、图搜图、文搜视频。
+### 重排序 (Rerank)
+用于提升 RAG 精度，在 Embedding 检索后对 Top-N 结果进行交叉注意力打分。
+*   **纯文本重排序**：推荐 `qwen3-rerank`（支持 100+ 语言，最多 500 个文档）或 `qwen3.7-text-rerank`。
+*   **多模态重排序**：使用 `qwen3-vl-rerank`，支持文本、图片和视频混合排序。
 
-| 模型 ID | 维度 | 最大 Token | 融合向量 | 独立向量 |
-| --- | --- | --- | --- | --- |
-| `qwen3-vl-embedding` | 256~2560（默认 2560） | 32,000 | 支持（`enable_fusion=true`） | 支持 |
-| `qwen2.5-vl-embedding` | 512~2048（默认 1024） | 32,000 | 支持 | 不支持 |
-| `tongyi-embedding-vision-plus-2026-03-06` | 64~1152（默认 1152） | 1,024 | 支持（同一 content 对象） | 支持 |
-| `tongyi-embedding-vision-flash-2026-03-06` | 64~768（默认 768） | 1,024 | 支持 | 支持 |
-| `tongyi-embedding-vision-plus` | 64~1152（默认 1152） | 1,024 | 不支持 | 支持 |
-| `tongyi-embedding-vision-flash` | 64~768（默认 768） | 1,024 | 不支持 | 支持 |
+> **注意**：[重排序](../../raw/model-user-guide/model-experience/embedding-rerank-model/rerank.md) 文档明确指出 `gte-rerank` 模型将于 2026 年 05 月 30 日下线，请尽早迁移至 `qwen3-rerank`。
 
-> **注意**：不带日期后缀的 `tongyi-embedding-vision-plus/flash` 仅支持独立向量；需要融合向量时必须使用 `-2026-03-06` 快照版本或 `qwen3-vl-embedding`。两类模型的融合写法不同：qwen3-vl 系列用 `enable_fusion` 参数，tongyi 快照版通过将 `text`/`image`/`video` 放入**同一个 content 对象**实现（返回 `type="fused"`），不接受 `enable_fusion`。
+## 关键参数说明
 
-纯文本数据不要使用多模态 Embedding：文本专用模型速度更快、成本更低、维度档位更多。
-
-### 重排序（Rerank）
-
-| 模型 | 最大文档数 | 单条最大 Token | 单次请求最大 Token | 语言 |
-| --- | --- | --- | --- | --- |
-| `qwen3.7-text-rerank` | 500 | 30,000 | 120,000（建议） | 201 种语种与方言 |
-| `qwen3-rerank` | 500 | 4,000 | 120,000 | 100+ |
-| `qwen3-vl-rerank` | 文本 100 / 图片 40 / 视频 4 | 8,000 | 120,000 | 33 种 |
-| `gte-rerank-v2` | 500 | 4,000 | 30,000 | 50+ |
-
-> **注意**：[重排序](../../raw/model-user-guide/model-experience/embedding-rerank-model/rerank.md) 明确 gte-rerank 模型将于 **2026 年 05 月 30 日下线**，推荐迁移到 `qwen3-rerank`；但选型文档仍将 `gte-rerank-v2` 列为闭源 Rerank 的对位推荐。新项目请直接选用 `qwen3-rerank` 或 `qwen3.7-text-rerank`。
-
-## 关键参数
-
-| 参数 | 适用接口 | 说明 |
-| --- | --- | --- |
-| `model` | 全部 | 模型 ID |
-| `input` | Embedding | 文本为字符串或字符串数组；多模态为 `[{"text":...},{"image":...},{"video":...}]` |
-| `dimension` | Embedding | 输出向量维度，取值范围随模型不同，见上表 |
-| `enable_fusion` | 多模态 Embedding | bool，仅 `qwen3-vl-embedding` 使用，`true` 返回融合向量 |
-| `query` / `documents` | Rerank | 查询与候选文档；多模态时为对象形式 |
-| `top_n` | Rerank | 仅返回前 N 条；未设置返回全部排序结果；超过文档总数则返回全部 |
-| `return_documents` | Rerank | 是否在结果中回传文档原文 |
-| `instruct` | Rerank | 英文指令，切换排序策略 |
-| `fps` | 多模态 Rerank | 视频抽帧帧率（示例中为 `1.0`） |
-
-`instruct` 常用策略（详见 [重排序](../../raw/model-user-guide/model-experience/embedding-rerank-model/rerank.md)）：
-
-- 问答检索（默认）：`Given a web search query, retrieve relevant passages that answer the query.` —— 侧重"能回答问题"。
-- 语义相似度：`Retrieve semantically similar text.` —— 侧重语义等价，适合 FAQ 匹配（如"如何修改密码？" ↔ "忘记密码怎么办？"）。
+| 参数 | 适用模型/场景 | 说明 |
+| :--- | :--- | :--- |
+| `model` | 所有 | 指定模型 ID，如 `text-embedding-v4`, `qwen3-rerank`。 |
+| `input` / `documents` | Embedding / Rerank | Embedding 传入待处理文本或媒体 URL；Rerank 传入查询词 (`query`) 和候选文档列表 (`documents`)。 |
+| `dimension` | Embedding | 指定输出向量维度。不同模型支持范围不同（如 `qwen3-vl-embedding` 支持 256~2560）。 |
+| `enable_fusion` | 部分多模态 Embedding | `qwen3-vl-embedding` 等模型通过此 bool 字段控制是否返回融合向量。 |
+| `top_n` | Rerank | 返回相关性最高的前 N 个结果。未设置时返回所有排序后的文档。 |
+| `instruct` | Rerank | 英文指令，引导排序策略。例如 `"Retrieve semantically similar text."` 侧重语义等价，默认侧重问答检索。 |
+| `return_documents` | Rerank | DashScope SDK/API 中设置为 `true` 可返回原始文档内容。 |
 
 ## 使用方式
 
-前置条件：获取 API Key 并配置到环境变量 `DASHSCOPE_API_KEY`；使用 SDK 时先安装 OpenAI SDK 或 DashScope SDK。各地域 API Key 与 Endpoint 不同，`{WorkspaceId}` 需替换为真实业务空间 ID。
-
-### 接口与路径
-
-| 能力 | OpenAI 兼容 | DashScope |
-| --- | --- | --- |
-| 文本 Embedding | `POST /compatible-mode/v1/embeddings` | `POST /api/v1/services/embeddings/text-embedding/text-embedding` |
-| 多模态 Embedding | 不支持 | DashScope SDK `client.multimodal.embeddings.create` |
-| 文本 Rerank | `POST /compatible-api/v1/reranks` | `POST /api/v1/services/rerank/text-rerank/text-rerank` |
-| 多模态 Rerank | 不支持 | 同上 DashScope 路径 |
-
-> **注意**：Embedding 的 OpenAI 兼容前缀是 `compatible-mode/v1`，而 Rerank 是 `compatible-api/v1`，两者不一致，混用会 404。此外 Rerank 的 OpenAI 兼容调用需使用 `client.post("/reranks", body=..., cast_to=object)`，SDK 并无原生 `rerank` 方法。
-
-### 文本 Embedding（OpenAI 兼容）
+### 1. 文本 Embedding 调用示例
+支持 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)和 DashScope SDK。以下展示 OpenAI 兼容 Python 调用：
 
 ```python
 import os
@@ -94,101 +49,78 @@ from openai import OpenAI
 
 client = OpenAI(
     api_key=os.getenv("DASHSCOPE_API_KEY"),
-    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
 )
-resp = client.embeddings.create(
+
+completion = client.embeddings.create(
     model="qwen3.7-text-embedding",
-    input="衣服的质量杠杠的",
-    # dimension=1024,
+    input="衣服的质量杠杠的"
 )
-print(resp.model_dump_json())
+print(completion.model_dump_json())
 ```
 
-DashScope 原生 HTTP 请求体结构为 `{"model": ..., "input": {"texts": [...]}}`，与 OpenAI 兼容的扁平 `input` 字段不同。
-
-### 多模态融合向量（DashScope Python）
+### 2. 多模态 Embedding 调用示例
+多模态独立向量或融合向量通常需通过 DashScope SDK 或原生 API 调用，**不支持** [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)。
 
 ```python
-import dashscope, os
+import dashscope
+import os
 
 client = dashscope.Client(
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    api_key=os.getenv('DASHSCOPE_API_KEY'),
     workspace="{WorkspaceId}",
     region="cn-beijing",
 )
 
-# qwen3-vl-embedding：多个 content 对象 + enable_fusion
+# 生成融合向量示例
 resp = client.multimodal.embeddings.create(
     model="qwen3-vl-embedding",
-    input=[{"text": "白色运动鞋"}, {"image": "https://.../256_1.png"}],
+    input=[{"text": "测试文本"}, {"image": "http://example.com/img.png"}],
     enable_fusion=True,
-    dimension=1024,   # 可选：2560/2048/1536/1024/768/512/256
-)
-
-# tongyi 快照版：同一 content 对象即融合，无需 enable_fusion
-resp2 = client.multimodal.embeddings.create(
-    model="tongyi-embedding-vision-plus-2026-03-06",
-    input=[{"text": "白色运动鞋，轻量透气", "image": "https://.../256_1.png"}],
-    dimension=1152,   # 可选：1152/1024/512/256/128/64
+    dimension=1024
 )
 ```
 
-独立向量调用同一方法但不传 `enable_fusion`，输入为单模态对象（如 `[{"image": url}]` 或 `[{"video": url}]`）。
-
-### 文本 Rerank（DashScope）
+### 3. 重排序调用示例
+支持 OpenAI 兼容接口（仅限文本重排序）和 DashScope SDK。
 
 ```python
-resp = client.rerank.create(
-    model="qwen3-rerank",
-    query="什么是重排序模型",
-    documents=["重排序模型按相关性对候选文本排序", "量子计算是计算科学的前沿领域"],
-    top_n=2,
-    return_documents=True,
-    # instruct="Retrieve semantically similar text.",
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-api/v1",
+)
+
+results = client.post(
+    "/reranks",
+    body={
+        "model": "qwen3-rerank",
+        "query": "什么是重排序模型",
+        "documents": ["文档A", "文档B"],
+        "top_n": 2
+    },
+    cast_to=object
 )
 ```
 
-DashScope HTTP 请求体为 `{"model":..., "input": {"query":..., "documents":[...]}, "parameters": {"top_n":2, "return_documents":true}}`。
+## 限制与注意事项
 
-### 多模态 Rerank
+1.  **接口兼容性差异**：
+    *   **OpenAI 兼容接口**：仅支持文本 Embedding 和文本 Rerank。多模态 Embedding（独立/融合）和多模态 Rerank **必须**使用 DashScope SDK 或原生 API。
+    *   **控制台限制**：多模态向量化功能暂不支持在控制台直接使用，需通过代码调用。
 
-`query` 可为文本或图片，`documents` 可混合文本、图片、视频：
+2.  **Token 与长度限制**：
+    *   **Embedding**：不同模型最大 Token 数差异巨大。例如 `qwen3.7-text-embedding` 支持 131,072 tokens，而 `text-embedding-v4` 仅支持 8,192 tokens。多模态模型如 `tongyi-embedding-vision-plus` 单条输入限制较低（约 1,024 tokens）。
+    *   **Rerank**：单条查询或文档超过最大 Token 限制时，API 直接返回 HTTP 400 错误，**不会截断**。单次请求总 Token 数也有上限（如 `qwen3-rerank` 建议不超过 120,000）。
 
-```python
-resp = client.rerank.create(
-    model="qwen3-vl-rerank",
-    query={"text": "什么是文本排序模型"},
-    documents=[
-        {"text": "文本排序模型广泛用于搜索引擎和推荐系统中"},
-        {"image": "https://.../pic.jpg"},
-        {"video": "https://.../new+video.mp4"},
-    ],
-    top_n=2,
-    return_documents=True,
-)
-```
+3.  **性能与成本权衡**：
+    *   对于纯文本数据，建议使用 `text-embedding-v4` 或 `qwen3.7-text-embedding-flash`，相比多模态模型速度更快、成本更低。
+    *   Rerank 最能发挥价值的场景是初始检索返回 20-100+ 个相关度参差不齐的结果时。如果检索结果已高度精确，Rerank 带来的增益有限且增加延迟。
 
-## 限制和注意事项
-
-**调用方式限制**
-
-- 多模态独立向量：仅支持 DashScope SDK / API，不支持 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)，也不支持控制台直接体验。
-- 多模态融合向量：仅支持 **Python** DashScope SDK 或 HTTP API，不支持 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)与 Java DashScope SDK；Java 侧需自行发 HTTP 请求（[向量化（Embedding）](../../raw/model-user-guide/model-experience/embedding-rerank-model/embedding.md) 提供了 Java HTTP 示例）。
-- 多模态 Rerank：仅支持 DashScope SDK / API，不支持 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)。
-
-**长度与配额**
-
-- Rerank 单条 query 或 document 超过模型单条 Token 上限时，API 直接返回 **HTTP 400**，不会自动截断，需在应用侧自行切分。
-- Rerank 单次请求 Token 估算公式：`查询 Token 数 × 文档数量 + 所有文档 Token 总数`，不得超过单次请求上限（qwen3 系列 120,000，gte-rerank-v2 30,000）。
-- `qwen3-vl-rerank` 的文档数上限按模态区分（文本 100 / 图片 40 / 视频 4），混合模态场景需按实际类型核算，不能一律按 500 条设计。
-- 多模态 Embedding 中 tongyi-embedding-vision 系列最大 Token 仅 1,024，长文本请改用文本 Embedding 或 qwen3-vl 系列（32,000）。
-
-**工程实践**
-
-- 索引与查询必须使用**同一模型 + 同一维度**；跨模型（如 v3 → v4）需重建索引，仅在维度兼容的迁移场景下可复用 `text-embedding-v3`。
-- Rerank 在初始召回 20–100+ 条、相关度参差不齐时收益最大；若召回已是精确关键词匹配，收益有限。
-- `instruct` 请使用英文书写；未设置时默认问答检索策略，FAQ/相似问匹配场景建议显式切换为语义相似度指令。
-- 调用失败参见错误码文档，吞吐规划参见限流文档；北京与新加坡地域的 API Key、base_url、`region` 均需分别配置。
+4.  **地域配置**：
+    *   调用时需确保 `base_url` 或 `region` 参数与实际开通的地域一致（如北京 `cn-beijing` 或新加坡 `ap-southeast-1`），各地域 API Key 不互通。
 
 ## 来源文档
 

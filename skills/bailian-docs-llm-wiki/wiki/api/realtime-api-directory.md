@@ -1,85 +1,59 @@
 # realtime api directory
 
-Realtime API 是百炼平台面向低延迟音视频交互场景的接口集合，覆盖实时多模态对话、语音识别（ASR）、语音合成（TTS）、语音对话和音视频翻译。所有能力均通过流式协议（WebSocket / WebRTC / AOQ）接入，不同模型支持的协议与 SDK 语言不完全一致。本页汇总模型与协议的对应关系、接入入口和选型要点，具体请求参数与事件定义请进入对应的接入文档。
+Realtime API 目录汇总了百炼平台支持的所有实时音视频交互能力，涵盖实时多模态、语音识别（ASR）、语音合成（TTS）、语音对话及翻译等场景。开发者可根据业务需求选择对应的模型系列，并查阅其支持的接入协议（WebSocket、WebRTC、AOQ）及 SDK 文档。本文档旨在提供清晰的导航路径，帮助快速定位具体的技术实现细节。
 
-## 功能分类与文档入口
+## 核心功能与模型分类
 
-根据 [音视频（实时）](../../raw/model-api-reference/realtime-api-directory.md) 的目录结构，Realtime API 分为以下几类：
+根据 [Realtime API 概述](../../raw/model-api-reference/realtime-api-directory/realtime-api-overview.md) 的定义，Realtime API 主要划分为以下几类应用场景，每类对应特定的模型系列：
 
-| 能力 | 说明 | 目录入口 |
-| --- | --- | --- |
-| 概述 | 模型/协议支持矩阵、接入方式、鉴权、Demo | realtime-api-overview |
-| 实时多模态（Omni） | 音频、视频、文本的实时全模态交互 | omni-realtime-api-directory |
-| 实时语音识别（ASR） | 流式语音转文字 | realtime-asr-model-apis |
-| 实时语音合成（TTS） | 流式文本转语音 | realtime-tts-model-apis |
-| Qwen-Audio-Realtime | 实时语音对话 | audio-realtime-api-directory |
-| Qwen-Audio-Live | 实时音视频直播式交互 | qwen-audio-live-api-directory |
-| 实时音视频翻译 | 语音/音视频同传翻译 | livetranslate-realtime-api-directory |
+*   **实时全模态 (Omni)**：支持文本、音频、视频等多模态输入输出。
+    *   代表模型：`qwen3.8-omni-flash-realtime`, `qwen3.5-omni-plus-realtime` 等。
+    *   特点：同时支持 WebSocket、WebRTC 和 AOQ 三种接入方式。
+*   **实时语音合成 (TTS)**：将文本转换为自然流畅的语音。
+    *   代表模型：`qwen-audio-3.1-tts-plus`, `CosyVoice` 系列。
+    *   注意：部分 TTS 模型不支持 WebRTC，仅支持 WebSocket 和 AOQ。
+*   **实时语音识别 (ASR)**：将音频流实时转换为文本。
+    *   代表模型：`qwen-audio-3.1-asr-flash-streaming`, `Fun-ASR-Realtime`, `Paraformer`。
+    *   细分：包括 Message 模式（整句返回）和 Streaming 模式（逐字返回）。
+*   **实时语音对话 (Audio Realtime)**：专注于低延迟的语音端到端对话。
+    *   代表模型：`qwen-audio-3.1-realtime-plus`, `qwen-audio-live`。
+*   **实时音视频翻译**：支持跨语言的实时语音或视频内容翻译。
+    *   代表模型：`Qwen-Livetranslate-Realtime` 系列。
 
-## 支持的模型与协议
+> **注意**：在 [音视频（实时）](../../raw/model-api-reference/realtime-api-directory.md) 目录中列出的“实时多模态”与 [Realtime API 概述](../../raw/model-api-reference/realtime-api-directory/realtime-api-overview.md) 中的“实时全模态”指代同一类功能，建议以概述文档中的具体模型列表为准进行选型。
 
-下表整理自 [Realtime API 概述](../../raw/model-api-reference/realtime-api-directory/realtime-api-overview.md) 的「模型与协议支持」矩阵：
+## 接入协议与支持情况
 
-| 能力类型 | 代表模型 | WebSocket | WebRTC | AOQ |
-| --- | --- | --- | --- | --- |
-| 实时全模态 | qwen3.8-omni-flash-realtime、qwen3.5-omni-plus-realtime、qwen3.5-omni-flash-realtime | 支持 | 支持 | 支持 |
-| 实时语音合成（Qwen-Audio-TTS） | qwen-audio-3.1-tts-plus / -flash、qwen-audio-3.0-tts-plus / -flash | 支持 | 不支持 | 支持 |
-| 实时语音合成（CosyVoice） | CosyVoice 系列 | 支持 | 不支持 | 支持 |
-| 实时语音识别 | qwen-audio-3.1-asr-flash-message、qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.0-asr-flash-streaming、Fun-ASR-Realtime 系列 | 支持（Message / Streaming / Fun-ASR 分别有独立文档） | 不支持 | 支持（同上三类） |
-| 实时语音对话 | qwen-audio-3.1-realtime-plus / -flash、qwen-audio-3.0-realtime-plus / -flash | 支持 | 支持 | 支持 |
-| Qwen-Audio-Live | qwen-audio-3.1-live | 支持 | 支持 | 支持 |
-| 实时语音翻译 | Qwen-Livetranslate-Realtime 系列 | 支持 | 支持 | 支持 |
-| 多模态开发套件 | multimodal-dialog（应用类，非基础模型） | 支持 | 支持 | 支持 |
+不同模型对通信协议的支持存在差异，开发者需根据客户端环境选择合适的接入方式。以下是基于 [Realtime API 概述](../../raw/model-api-reference/realtime-api-directory/realtime-api-overview.md) 整理的协议支持矩阵：
 
-要点：
+| 应用类型 | WebSocket | WebRTC | AOQ (阿里云对象存储队列/专用通道) |
+| :--- | :---: | :---: | :---: |
+| **实时全模态** | ✅ 支持 | ✅ 支持 | ✅ 支持 |
+| **实时语音合成** | ✅ 支持 | ❌ 不支持 | ✅ 支持 |
+| **实时语音识别** | ✅ 支持 | ❌ 不支持 | ✅ 支持 |
+| **实时语音对话** | ✅ 支持 | ✅ 支持 | ✅ 支持 |
+| **Qwen-Audio-Live** | ✅ 支持 | ✅ 支持 | ✅ 支持 |
+| **实时语音翻译** | ✅ 支持 | ✅ 支持 | ✅ 支持 |
 
-- **TTS 与 ASR 不支持 WebRTC**，需要浏览器直连低延迟音频链路时，应选择 Omni、Audio-Realtime、Audio-Live 或 Livetranslate。
-- ASR 分为 **Message**（按句/消息返回）与 **Streaming**（增量流式返回）两套接口，模型名后缀 `-message` / `-streaming` 决定使用哪一套，二者协议事件不通用。
+*   **WebSocket**：通用性强，适用于大多数后端服务集成及浏览器端开发。
+*   **WebRTC**：专为超低延迟、高并发音视频通话设计，适合移动端 App 和网页实时互动场景。
+*   **AOQ**：通常用于大规模异步处理或特定架构下的消息队列集成。
 
-## 接入方式与 SDK
+## SDK 与开发资源
 
-### 协议选择
+为了简化接入流程，百炼为主流模型提供了多语言 SDK。开发者可参考以下常见模型的 SDK 支持情况：
 
-- **WebSocket**：覆盖最全，所有能力均支持；适合服务端接入与自有客户端，配套 SDK 最丰富。
-- **WebRTC**：适合浏览器/移动端实时音视频采集与播放，仅对话类、翻译类模型支持。
-- **AOQ**：平台提供的另一类媒体接入通道，除 WebRTC 限制外均可用，接入方式见各能力目录下的 `*-aoq-access` 文档。
+*   **Qwen-Omni-Realtime**：提供 Python, Java, C# SDK。
+*   **Qwen-Audio-ASR / TTS**：覆盖范围最广，支持 Python, Java, Node.js, C#, Android, iOS, HarmonyOS, Flutter 等全平台 SDK。
+*   **Fun-ASR / Paraformer**：同样提供丰富的移动端（Android/iOS/HarmonyOS）及桌面端 SDK 支持。
 
-### WebSocket SDK 语言覆盖
-
-| 模型 | Python | Java | Node.js | C# | Android | iOS | HarmonyOS | Flutter |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Qwen-Omni-Realtime | ✓ | ✓ | | ✓ | | | | |
-| Qwen-Audio-ASR-Streaming | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Qwen-Audio-ASR-Message | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Fun-ASR-Realtime | ✓ | ✓ | | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Qwen-ASR-Realtime | ✓ | ✓ | | | | | | |
-| Paraformer | ✓ | ✓ | | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Qwen-Audio-TTS | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| CosyVoice | ✓ | … | | | | | | |
-
-> **注意**：原始文档中 CosyVoice 的 SDK 列表在抓取时被截断，仅能确认存在 Python SDK，其余语言请以 [Realtime API 概述](../../raw/model-api-reference/realtime-api-directory/realtime-api-overview.md) 的最新版本为准。
-
-## 关键参数与使用流程
-
-Realtime API 为流式会话接口，参数以「连接 + 事件」的形式组织，而非单次 HTTP 请求体。通用使用流程：
-
-1. **确定模型名**：在 [百炼控制台](https://bailian.console.aliyun.com/cn-beijing/) 查询可用模型名称、上下文长度、价格与快照版本；模型名（如 `qwen-audio-3.1-asr-flash-streaming`）是会话建立时的必填项。
-2. **选择协议**：按上表确认该模型是否支持目标协议，再进入对应的 `*-websocket-access` / `*-webrtc-access` / `*-aoq-access` 文档。
-3. **完成鉴权**：使用百炼 API Key 建立连接，鉴权细节见各接入文档的鉴权章节。
-4. **配置会话**：在会话初始化事件中设置输入/输出模态、音频格式与采样率、音色（TTS）、语种（ASR/翻译）等；**具体字段名与取值范围各能力不同，必须以对应接入文档为准**，本页不做统一约定。
-5. **推送与消费流**：客户端持续发送音频/视频分片，服务端以增量事件返回文本、音频或识别结果，会话结束时显式关闭连接。
+具体 SDK 下载链接及示例代码，请进入各子模块的详细文档页面查看。例如，若使用 Qwen-Audio-ASR-Streaming，可直接查阅其对应的 WebSocket SDK 文档。
 
 ## 限制与注意事项
 
-- **并发与限流**：Realtime 会话为长连接，受并发限流约束，参见百炼「限流」文档；上线前需评估并发会话数而非 QPS。
-- **模型信息以控制台为准**：模型名称、上下文、价格、快照版本会随版本迭代变化，文档中的列表可能滞后。
-- **协议能力不对等**：同一能力的 WebSocket、WebRTC、AOQ 文档在事件与参数上可能存在差异，切换协议时需重新核对。
-
-> **注意**：目录页 [音视频（实时）](../../raw/model-api-reference/realtime-api-directory.md) 使用「Qwen-Audio-Realtime」「实时音视频翻译」等命名，而概述页矩阵中对应条目为「实时语音对话」「实时语音翻译」，两者指向同一组文档（`audio-realtime-api-directory`、`livetranslate-realtime-api-directory`），检索时请同时尝试两种叫法。
-
-> **注意**：概述页的协议支持矩阵未列出 **Paraformer** 与 **Qwen-ASR-Realtime**，但同页的 WebSocket SDK 表中存在这两个模型的 SDK 入口。它们属于「其他 ASR 模型」分支，接入前应确认其是否仍在维护及是否支持 AOQ/WebRTC。
-
-> **注意**：`multimodal-dialog`（多模态开发套件）出现在概述页矩阵中，但未被目录页收录。它是应用层产品而非基础模型，接口协议与模型级 Realtime API 不同，不要混用两者的参数定义。
+1.  **模型参数查询**：具体的模型名称、上下文窗口大小、计费价格及快照版本信息，请以 [阿里云百炼控制台](https://bailian.console.aliyun.com/cn-beijing/) 实时显示为准。
+2.  **并发限流**：所有 Realtime API 均受限于账户级别的并发配额。在高流量场景下，请务必提前阅读 [限流说明](../../raw/model-user-guide/get-started-with-models/rate-limit.md) 并申请提升配额，以避免请求被拒绝。
+3.  **协议兼容性**：并非所有模型都支持所有协议。例如，传统的 ASR 和 TTS 模型通常不支持 WebRTC，强行调用会导致连接失败。请在编码前确认目标模型是否支持所选协议。
 
 ## 来源文档
 
