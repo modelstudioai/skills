@@ -134,24 +134,25 @@ Agent 沿用用户已选的 profile、地域和工作空间。先[核对配置�
 
 ## 核对所选 profile
 
-优先沿用用户指定的 `profile`。用户未指定时，从配置列表的 `active_config` 取当前名称，全新安装默认为 `default`。核对名称后再查看该配置。
+按[站点配置与自动路由](site-routing.md)核对本次目标。先从列表的 `profiles` 确认候选名称，`active_config` 表示当前配置。仅对匹配本次任务的候选逐个执行第二条命令。只凭 `config show` 成功无法确认具名配置存在。
 
 ```bash
 bl config list --output json
 bl config show --config "$profile" --output json | python3 -c '
-import json, sys
+import json, os, sys
 from urllib.parse import urlsplit
 cfg = json.load(sys.stdin)
 active = cfg.get("active", {})
 url = cfg.get("DASHSCOPE_BASE_URL") if active.get("base_url") == "env" else cfg.get("base_url")
 print({k: cfg.get(k) for k in ("config", "console_site", "console_region", "workspace_id")})
-print({"endpoint_host": urlsplit(url or "").hostname, "base_url_source": active.get("base_url"),
+print({"workspace_env": os.environ.get("BAILIAN_WORKSPACE_ID"),
+       "endpoint_host": urlsplit(url or "").hostname, "base_url_source": active.get("base_url"),
        "api_key_source": active.get("api_key"), "capability_routes": bool(cfg.get("api_key_capabilities"))})
 '
 ```
 
 - 核对 Console 站点和网关地域（`console_site`、`console_region`）、目标 `workspace_id`，以及模型 API 实际生效的 Base URL 和 Key 来源。参考 `active.base_url`、`active.api_key` 判断环境变量是否覆盖了 profile。模型端点和工作空间须与用户选择的作用域一致。 [百炼地域和接入域名](https://www.alibabacloud.com/help/zh/model-studio/regions)
-- profile 缺少站点或地域时，按其生效端点和目标空间核对对应的官方 Console 站点和网关地域，无法确定时请用户补全后再查询。用本次核对结果设置 `console_site`、`console_region` 和 `workspace_id`，在后续命令里沿用同一套选择。环境覆盖须与本次选择一致。如果命名 profile 带有可能回退到默认 profile 的 `api_key_capabilities`，先使用作用域明确的专用训练 profile。
+- profile 缺少站点或地域时，按[当前命令](site-routing.md#按命令选路)核对缺省行为。模型端点只能提供地域线索。用本次核对结果设置 `console_site`、`console_region` 和 `workspace_id`，在后续命令里沿用同一套选择。环境覆盖须与本次选择一致。如果命名 profile 带有可能回退到默认 profile 的 `api_key_capabilities`，先使用作用域明确的专用训练 profile。
 - 检查结果只保留 profile、站点、地域、工作空间、端点和凭证来源等非密字段。Agent 在本地提取这些字段再展示，凭证和原始配置输出留在本机。
 
 ## 查询目标工作空间

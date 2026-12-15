@@ -33,7 +33,7 @@ mtu_scoped_read() {
 }
 ```
 
-**先核实模型 Key 的原空间。** `bl 2.18.2` 的 `mtu instances get` 和 `mtu usage records` 不发送工作空间请求头。按[认证与工作空间](../../setup/authentication.md#为训练配置模型-api-key)核对实际生效的模型 Key 来源、端点和所属空间。有可信证据证明当前具名 profile 的配置 Key 属于原空间时，可记录本次绑定；下面的命令只记录非密配置元数据，归属取自刚核过的凭据记录。客户指定的目标、`BAILIAN_WORKSPACE_ID` 或可见空间列表均不足以证明归属。环境注入的 Key 在 2.18.2 没有可查询的不可变版本；这类来源或缺少凭据归属证据时，省略 `mtu_key_scope_file`，直接用原 Console。把 `skill_dir` 指向已加载的 `SKILL.md` 所在目录。
+**先核实模型 Key 的原空间。** 先核对本机 `mtu instances get` 和 `mtu usage records` 是否发送工作空间请求头。已实测的 2.18.2 均不发送该头。按[认证与工作空间](../../setup/authentication.md#为训练配置模型-api-key)核对实际生效的模型 Key 来源、端点和所属空间。有可信证据证明当前具名 profile 的配置 Key 属于原空间时，可记录本次绑定；下面的命令只记录非密配置元数据，归属取自刚核过的凭据记录。客户指定的目标、`BAILIAN_WORKSPACE_ID` 或可见空间列表均不足以证明归属。环境注入的 Key 在 2.18.2 没有可查询的不可变版本；这类来源或缺少凭据归属证据时，省略 `mtu_key_scope_file`，直接用原 Console。把 `skill_dir` 指向已加载的 `SKILL.md` 所在目录。
 
 ```bash
 # 已独立核实该配置 Key 的所属空间后，在私有运行目录记录当前文件版本。

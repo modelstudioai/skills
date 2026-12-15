@@ -1,6 +1,6 @@
 ---
 name: bailian-ft
-description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费用核算的首选 Skill。涵盖跨阶段命令与返回字段，例如从 bl dataset upload 回执取训练文件 ID（file_id）交给开训命令，以及用 bl console call 查业务 API 和请求体。可从任一阶段进入。准备 bl 和鉴权、核对预发或生产空间，清洗上传数据、管理版本、回流推理日志。选基模与超参，按模型核对 CPT、SFT、DPO、RL、OPD 和 LoRA 能力，估价开训、查状态与日志、按 checkpoint 导出或续训。覆盖千问文本与视觉理解、万相图像与视频生成、CosyVoice 语音合成等定制场景。核对外部模型导入与微调模型量化条件，部署、试调和释放服务，在本地或平台评测中对比效果，复核报告与账单。单独查 bl 原生子命令语法可直接用本机 --help 或参考 bailian-finetune。
+description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费用核算的首选 Skill。涵盖跨阶段命令与返回字段，例如从 bl dataset upload 回执取训练文件 ID（file_id）交给开训命令，以及用 bl console call 查业务 API 和请求体。可从任一阶段进入。准备 bl 和鉴权、识别和切换中国站与国际站配置、按地域查文档和训练能力、核对预发或生产空间，清洗上传数据、管理版本、回流推理日志。选基模与超参，按模型核对 CPT、SFT、DPO、RL、OPD 和 LoRA 能力，估价开训、查状态与日志、按 checkpoint 导出或续训。覆盖千问文本与视觉理解、万相图像与视频生成、CosyVoice 语音合成等定制场景。核对外部模型导入与微调模型量化条件，部署、试调和释放服务，在本地或平台评测中对比效果，复核报告与账单。单独查 bl 原生子命令语法可直接用本机 --help 或参考 bailian-finetune。
 ---
 
 # 百炼模型微调
@@ -50,7 +50,9 @@ description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费�
 
 Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用原命令另加 `--biz-from bailian-ft` 记录调用来源。调用来源只用于统计，空间、身份与付费授权分别核对。
 
-平台操作通过百炼 CLI（`bl`）执行，命令、输入、结果判断和恢复条件见对应的包内参考。复用已有的 profile、空间、数据、任务 ID 或模型标识，在用户指定的阶段交付。CLI 无已核实的执行路径时，说明缺口和继续条件。
+**用户问“我在哪个站”“怎么切换中国站和国际站”或“切回去”时**，先读[双站切换](references/setup/site-routing.md#在中国站和国际站之间切换)。只问方法就说明步骤。“这次用国际站”只改变本次任务的选择。明确要求改默认时才切换当前配置目录的默认项，并回读验证。
+
+平台操作通过百炼 CLI（`bl`）执行。涉及站点选择、国际站文档、地域能力或首次向目标环境发请求时，先读[站点配置与自动路由](references/setup/site-routing.md)。国际站和跨站生产业务命令按[脚本执行步骤](references/setup/site-routing.md#用脚本核对并执行生产命令)通过 `scripts/resolve_route.py` 核对并运行。将下游页面的原始 `bl` 命令置于 `--` 后。检查失败时停止对应请求，禁止降级到其他账号或北京。按原资源和本次目标选定 profile，后续命令显式沿用。只查公开资料无需登录。换环境、换空间或端点变更时重新核对。CLI 无已核实的执行路径时，说明缺口和继续条件。
 
 已有共享 LoRA 服务且要试调首题时，先打开[共享 LoRA 的单次推理参数](references/deployment/lora.md#为一次推理设置参数)，用回执中的 `base_model` 选择原生协议，并把 `deployed_model` 填入请求。Qwen3-8B 用文本接口和字符串消息，Qwen3.5 即使只发文字，也用多模态接口并将每条消息写成文本块数组。
 
@@ -65,11 +67,12 @@ Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用
 
 查询已有任务时，先区分查状态、定位日志还是取指标，再按原任务类型回查。RL 和 OPD 分别直接读[强化学习任务](references/training/methods/rl.md)和[蒸馏任务](references/training/methods/opd.md)，普通训练按下面的查询入口直达相应小节。
 
-沿对应任务入口读包内参考，已有回执足以回答时直接交付。缺少会改变下一步的产品信息，或需要核对版本差异时，优先打开已有的官方原文链接。没有直链就按任务、模型或文档标题检索[百炼官方文档目录（llms.txt）](https://docs.bailian.console.aliyun.com/llms.txt)。打开命中的正文，核对适用对象、地域和接口，答复时给出所依据的原文。目录未命中、原文无法访问或依据仍有冲突时，说明哪项待核，继续能确认的步骤。涉及平台操作时，仍须核实目标版本的 `bl` 命令、参数和授权。
+沿对应任务入口读包内参考，已有回执足以回答时直接交付。需要补查产品信息时，优先打开目标站点的官方原文。缺少同站直链就按任务、模型或标题检索[中国站目录](https://docs.bailian.console.aliyun.com/llms.txt)或[国际站目录](https://docs.modelstudio.console.alibabacloud.com/llms.txt)。打开正文核对适用地域和接口，给出原文链接。未命中、不可访问或依据冲突时标明待核，继续能确认的步骤。涉及平台操作时仍须核实目标版本的 `bl` 命令、参数和授权。
 
 | 用户目标 | 按需阅读 |
 | --- | --- |
 | 首次使用、缺少 bl 或只检查本机运行条件 | [首跑](references/setup/overview.md) |
+| 选择生产站点和地域、按站查文档或排查能力查询串区 | [站点配置与自动路由](references/setup/site-routing.md) |
 | 检查身份、工作空间或处理鉴权阻塞 | [认证](references/setup/authentication.md) |
 | 想查当前是预发还是生产、切换环境，或在预发训练、部署、查 RL/OPD 任务 | 先[识别控制面并给每条命令指定环境](references/setup/pre-release.md)，再核对该命令的实际网关。 |
 | 比较 OAuth、控制台网页和 RAM 登录，想知道哪种能续期、是否还要模型 Key，或选择无人值守方式 | [按接口核对三种授权的凭证来源、续期和模型 Key](references/setup/authentication.md#选择生产控制台授权方式)。OAuth 和 RAM 都能为 OpenAPI 签名并取得 Console 令牌，训练另验目标空间的模型 Key。 |
@@ -102,6 +105,7 @@ Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用
 | 已有普通训练任务 ID，想看进度、查报错或分析 loss 曲线 | 按目标直达[查状态](references/training/jobs.md#查询和接续)、[查训练日志](references/training/jobs.md#查训练日志)或[查训练指标](references/training/jobs.md#查训练指标)。专用 [RL](references/training/methods/rl.md) 和 [OPD](references/training/methods/opd.md) 沿原方式查询。 |
 | 从原任务选择 checkpoint、导出或核对已发布模型 | [训练模型导出](references/training/export.md) |
 | 想导入自训 LoRA 权重，为训练产物（含决策模型或千问音色模型）部署、询价或更换计费方式 | [部署总览](references/deployment/overview.md)。先匹配原产物与可用方案，已有服务先查原服务。只要部署前报价时，按费用页用 `bl deploy price` 查询后交付。 |
+| 已核实目标产物没有匹配的部署模板 | [停止部署](references/deployment/overview.md#查精确产物和模板)，告知未找到可用模板，提示联系百炼模型部署支持人员。禁止借用基模或其他产物的模板试建。 |
 | 首选部署被拒、没有合适方案、需要申请资源或跟进已有工单 | 从[部署总览](references/deployment/overview.md#首选部署受阻后怎么办)核对原请求和替代条件。客户要人工支持时，交付对应渠道和可直接提交或补回原单的正文。 |
 | 服务已就绪，要试用图片或语音，或要核对原生成任务的状态、文件与交付数量 | 先读[部署总览的媒体验收入口](references/deployment/overview.md#试用图片或语音服务)，再按其中的媒体指引区分服务状态、任务状态和可交付文件。 |
 | 本地留出评测在试调或批量推理中途中断，要按已保存的逐题回执决定沿用、试调与补发 | 先读[本地评分](references/evaluation/local.md)的恢复步骤，按原题序核对复用、试调和补发，保留冻结分母。 |

@@ -2,7 +2,7 @@
 
 CPT 用未标注的连续文本学习领域词汇、文风和上下文。例如，从同一版设备手册中抽取完整段落，另外留出未参与训练的手册检查领域表现。若还希望模型按指令填写工单，可说明后续 [SFT](sft.md) 需要的输入和标准答复，由用户决定是否增加该阶段。
 
-1. **先确认能训。** 核对目标站点、地域、精确基模和空间。官方数据管理将 CPT 列在北京地域；`bl finetune capability --base-model "$base_model" --output json` 的结果应包含 `cpt`。当前入口只有全参 CPT。沿用[空间参数查询](../select-model.md)核实这一组合。[训练方式与地域](https://help.aliyun.com/zh/model-studio/training-set-and-evaluation-set)
+1. **先确认能训。** 核对目标站点、地域、精确基模和空间。官方数据管理将 CPT 列在北京地域；`bl finetune capability --config "$profile" --base-model "$base_model" --output json` 的结果应包含 `cpt`。当前入口只有全参 CPT。沿用[空间参数查询](../select-model.md)核实这一组合。[训练方式与地域](https://help.aliyun.com/zh/model-studio/training-set-and-evaluation-set)
 2. **交接两种计数。** [CPT 格式校验](../../data/text.md#文本-dpo-与-cpt)检查每条非空 `text`。有效记录数用于[批大小检查](../../data/overview.md#检查开训条件)，按目标分词方式得到的有效 Token 数用于衡量语料规模和估价。官方建议至少 5,000 万 Token。例如 8 条长记录即使达到该量级，按批大小 8 判断本地训练条数仍不足。
 3. **先定验收口径。** 例如设备手册项目，把“能否答对未见手册里的操作问题”作为领域目标，把现有客服任务的通过率作为通用能力底线。记录基模在两组留出题上的分子、分母和本轮通过门槛；训练中的原文验证集另用于观察语言建模损失。
 

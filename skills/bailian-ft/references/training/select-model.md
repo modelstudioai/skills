@@ -14,11 +14,11 @@
 
 用户没给候选时，用现用模型或已验证配方作为对照，再从支持该方式的目录里找能检验一个具体改进的候选。例如目标是降本，就选同等流量下报价更低且满足输入要求的模型；目标是少漏判，就找在同类漏判样本上已有较好表现的模型。如果只有能力目录，交付符合硬条件的精确 ID 和待测差异，先补能区分它们的回执。
 
-文本训练可从公开目录取候选，或核对已有的精确模型 ID。下面两条按手头材料选一条，`training_type` 填用户指定或上一步推荐的完整类型；只定算法时分别查可行的全参及 LoRA 类型。`base_model` 填候选 ID。生成图片、视频、语音或采用 RL、OPD 时，从[对应方式指南](overview.md#按业务目标选训练方式)查该模态、算法或师生组合。
+先按[站点与地域](../setup/site-routing.md)选定 `profile`。只查公开能力且本机没有匹配配置时，用该页的临时目录查询。文本训练可从公开目录取候选，或核对已有的精确模型 ID。下面两条按手头材料选一条，`training_type` 填用户指定或上一步推荐的完整类型；只定算法时分别查可行的全参及 LoRA 类型。`base_model` 填候选 ID。生成图片、视频、语音或采用 RL、OPD 时，从[对应方式指南](overview.md#按业务目标选训练方式)查该模态、算法或师生组合。
 
 ```bash
-bl finetune capability --training-type "$training_type" --output json
-bl finetune capability --base-model "$base_model" --output json
+bl finetune capability --config "$profile" --training-type "$training_type" --output json
+bl finetune capability --config "$profile" --base-model "$base_model" --output json
 ```
 
 按类型查询时取 `models[].model`。按模型查询时核对 `model` 和 `supported` 中的完整类型，例如 `sft-lora`；只有 `supports.sft=true` 还需核实是否支持 LoRA。CLI 类型 `dpo` 表示全参 DPO；用户只说“用 DPO”时，全参和 LoRA 都可以查，保留尚未决定的部分。若 JSON 返回 `error` 或目录漏列某个模型，到对应地域的官方支持表和目标空间复核。以北京支持表为例，`qwen3-4b-instruct-2507` 和 `qwen3.5-9b` 都列有 SFT-LoRA，只有前者列有 DPO-LoRA。同一对候选会随指定方式得出不同结果。[官方模型支持表](https://help.aliyun.com/zh/model-studio/model-training-overview) · [能力查询](https://help.aliyun.com/zh/model-studio/cli/finetune#bl-finetune-capability)
