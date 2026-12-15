@@ -101,17 +101,26 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/listCategory" \
 | `code` | string | 响应码，成功时为 `Success`。 |
 | `message` | string | 错误或提示信息，成功时为空字符串。 |
 | `requestId` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `data` | object | 查询结果。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 | `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 |
 
 **`data` 子字段**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `categoryList` | array<object> | 类目列表。元素为对象，字段：`categoryId`（string，类目 ID）、`categoryName`（string，类目名称）、`type`（string，类目类型，仅 `UNSTRUCTURED`）、`isDefault`（boolean，是否为默认类目） |
+| `categoryList` | array<object> | 类目列表。元素字段见下表。 |
 | `hasNext` | boolean | 是否还有下一页 |
 | `maxResult` | integer | 本次请求的每页条数 |
 | `totalCount` | integer | 符合条件的总条数 |
+
+**`data.categoryList[]` 元素**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `categoryId` | string | 类目 ID |
+| `categoryName` | string | 类目名称 |
+| `type` | string | 类目类型，仅 `UNSTRUCTURED` |
+| `isDefault` | boolean | 是否为默认类目 |
 
 <a id="错误码"></a>
 

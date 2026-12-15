@@ -1282,7 +1282,7 @@ curl --location "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/servi
 
 #### dashscope CLI
 
-通过 dashscope 命令行调用。
+以下命令适用于 DashScope Python SDK 2.1.5。使用 2.0.2 时，请将命令开头的 `dashscope1` 换为 `dashscope`。
 
 <a id="code-block-37"></a>
 
@@ -1290,7 +1290,7 @@ curl --location "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/servi
 export DASHSCOPE_API_KEY="your-api-key"
 # 将 {WorkspaceId} 替换为业务空间ID，cn-beijing 替换为对应地域（新加坡: ap-southeast-1, 美东: us-east-1）
 export DASHSCOPE_HTTP_BASE_URL="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1"
-dashscope generation create -m qwen-plus -p "你好"
+dashscope1 generation create -m qwen-plus -p "你好"
 ```
 
 > **重要**

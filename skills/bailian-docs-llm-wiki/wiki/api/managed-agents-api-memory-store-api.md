@@ -1,80 +1,63 @@
 # managed agents api memory store api
 
-Memory Store 是百炼平台 Managed Agents API 中用于实现跨会话持久化记忆的挂载资源，其内部结构为带路径的文件树。开发者可以通过 API 创建记忆库并管理其中的文件（Memory），智能体在会话中通过文件工具读写这些内容，从而实现长期工作笔记、项目约定或决策记录的保留与复用。
+Memory Store API 为百炼平台上的智能体提供跨会话持久化的长期记忆能力。它采用类似文件系统的层级结构，支持创建、读写、版本管理及归档操作，使智能体能够保存工作笔记、项目约定及决策记录。所有接口均基于 RESTful 风格设计，需配合 Endpoint 与鉴权配置使用。
 
-## 核心概念与层级结构
+## 核心概念与资源模型
 
-Memory Store API 采用两级资源模型：
-1.  **Memory Store (记忆库)**：顶层容器，对应一个独立的知识空间。每个 Store 拥有唯一的 `id`（格式 `memstore_xxx`）、名称和元数据。
-2.  **Memory (记忆文件)**：Store 内的具体文件，以路径（如 `/notes/project.md`）标识。每次对 Memory 的修改都会生成一个新的版本记录，支持历史追溯。
+Memory Store（记忆库）是顶层容器，内部包含多个 Memory（记忆文件）。每个 Memory 具有唯一的路径（如 `/notes/project.md`）和正文内容。系统自动维护 Memory Version（历史版本），记录每次创建、修改或删除操作产生的快照，支持版本回溯与数据擦除。
 
-详细的功能列表包括 Store 的生命周期管理（创建、列出、获取、更新、归档）以及 Memory 及其版本的 CRUD 操作。参见 [Memory Store](../../raw/application-api-reference/managed-agents-api/memory-store-api.md) 了解整体架构概览。
+> **注意**：根据 [Memory Store](../../raw/application-api-reference/managed-agents-api/memory-store-api.md) 文档描述，记忆库是“跨会话持久化的挂载资源”，在创建会话时挂载后，智能体通过文件工具进行读写。开发者需注意区分 API 层面的直接操作与会话内智能体的自动调用行为。
 
-## 关键参数说明
+## 关键功能与接口说明
 
-### Memory Store 参数
-*   **name** (string, 必填): 记忆库名称，长度限制 1-255 字符。
-*   **description** (string, 可选): 用途说明，未填写时返回空字符串。
-*   **metadata** (object, 可选): 业务自定义键值对，用于标记团队、项目等业务属性。
-*   **archived_at** (string | null): 归档时间戳。一旦归档，该 Store 将不可再写入新数据。
+### 1. 记忆库管理 (Memory Store)
 
-### Memory 文件参数
-*   **path** (string, 必填): 文件在 Store 内的绝对路径，必须以 `/` 开头。例如 `/docs/api-spec.md`。
-*   **content** (string, 必填): UTF-8 编码的文本内容。最大允许大小为 **102400 bytes**。
-*   **precondition** (object, 可选): 用于乐观锁控制。包含 `type: "content_sha256"` 和当前的 `content_sha256` 哈希值。若服务端当前内容的哈希与传入值不一致，更新将失败并返回冲突错误。
+记忆库本身仅存储元数据（名称、描述、自定义 metadata），不直接存储正文。主要操作包括：
 
-### 分页与过滤参数
-在列出接口中，常用参数包括：
-*   **limit**: 单页条数。对于 Memory 列表，`view=basic` 时默认 20（最大 100）；`view=full` 时最大 20。
-*   **page**: 分页游标，首次请求不传，后续使用响应中的 `next_page` 字段。
-*   **path_prefix**: 目录前缀过滤，需以 `/` 开头和结尾。
-*   **depth**: 列举深度。`0` 递归所有子文件，`1` 仅列举当前层并通过 `prefixes` 返回子目录。
+*   **创建与更新**：通过 `POST /memory_stores` 创建，或通过 `POST /memory_stores/{id}` 更新名称、描述及元数据。详见 [创建 Memory Store](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-store-create.md)。
+*   **查询与列表**：支持分页列出当前工作空间下的记忆库，默认按创建时间倒序排列。可通过 `include_archived` 参数控制是否包含已归档的记忆库。
+*   **归档**：调用 `POST /memory_stores/{id}/archive` 将记忆库标记为归档状态。归档后的记忆库不可再写入新的 Memory。
 
-## 使用方式与最佳实践
+### 2. 记忆文件操作 (Memory)
 
-### 1. 创建与管理记忆库
-首先调用 `POST /memory_stores` 创建基础容器。建议根据业务场景划分不同的 Store，例如“项目知识库”、“用户偏好设置”。
+Memory 是实际承载内容的单元，支持以下操作：
 
-```bash
-curl -X POST "$AGENTSTUDIO_URL/memory_stores" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H 'Content-Type: application/json' \
-  -d '{"name": "项目知识库", "description": "存放技术文档"}'
-```
+*   **创建与读取**：使用 `POST /memory_stores/{id}/memories` 创建新文件，指定 `path` 和 `content`。读取单个文件返回完整正文及 SHA256 哈希值。
+*   **列表查询**：支持按路径前缀过滤 (`path_prefix`) 和目录深度 (`depth`) 查询。
+    *   `depth=0`：递归列举所有文件。
+    *   `depth=1`：仅列举当前层文件，并返回子目录前缀 (`prefixes`)。
+    *   `view=basic`：默认模式，不返回正文以节省带宽；`view=full` 返回正文。
+*   **更新与删除**：更新操作支持乐观锁机制，通过传入 `precondition.content_sha256` 防止并发冲突。删除操作会生成一个 `deleted` 类型的版本记录，但历史版本仍可通过版本接口查询。详见 [更新 Memory](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-update.md)。
 
-### 2. 读写记忆文件
-使用 `POST /memory_stores/{id}/memories` 创建文件，或使用 `POST /memory_stores/{id}/memories/{memory_id}` 更新文件。更新时强烈建议使用 `precondition` 防止并发覆盖。
+### 3. 版本管理与数据擦除 (Memory Version)
 
-> **注意**：更新 Memory 时，如果携带了 `precondition` 且内容已被其他进程修改，API 将返回 `409 Conflict` 错误。开发者需在客户端捕获此错误并重新读取最新内容后重试。详见 [更新 Memory](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-update.md)。
+系统自动为每次变更生成版本记录：
 
-### 3. 版本管理与擦除
-所有写操作（创建、更新、删除）均会生成 `Memory Version`。
-*   **查询历史**：通过 `GET /memory_stores/{id}/memory_versions` 查看变更轨迹。
-*   **敏感信息擦除**：若某版本包含敏感数据，可调用 `POST .../redact` 永久擦除该版本的正文内容。此操作不可逆，但版本元数据仍保留。参见 [擦除 Memory Version](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-version-redact.md)。
+*   **版本列表**：可按 `memory_id`、操作类型 (`created/modified/deleted`) 或时间范围过滤历史版本。
+*   **获取版本**：读取特定版本的快照内容。若版本已被擦除，则不包含 `content` 字段。
+*   **擦除版本**：调用 `POST .../redact` 可永久移除指定版本的正文内容。此操作不可逆，且具备幂等性。适用于合规要求下的敏感数据清理场景。
 
-### 4. 归档策略
-当某个记忆库不再活跃时，调用 `POST /memory_stores/{id}/archive` 进行归档。归档后的 Store 无法接收新的写入请求，但仍可通过 `include_archived=true` 参数在列表中查询到，便于审计或恢复。
+## 关键参数与限制
 
-## 限制与注意事项
+| 参数/限制项 | 说明 |
+| :--- | :--- |
+| **Content Size** | 单个 Memory 的正文最大长度为 **102,400 bytes** (UTF-8)。超出限制将导致请求失败。 |
+| **Path Format** | 记忆文件路径必须以 `/` 开头，例如 `/notes/project.md`。路径冲突时会返回 `409 Conflict`。 |
+| **Pagination Limit** | 列表接口的 `limit` 参数默认为 20。<br>- `basic` 视图下范围为 1-100。<br>- `full` 视图下范围为 1-20（因包含正文，单页条数受限更严）。 |
+| **Metadata** | 记忆库支持自定义键值对元数据 (`metadata`)，用于业务侧分类或标签管理，缺省为空对象。 |
+| **Timestamps** | 所有时间字段均为 ISO 8601 UTC 格式字符串。 |
 
-1.  **内容大小限制**：单个 Memory 文件的 `content` 最大为 102400 bytes。超出此限制将导致请求失败。
-2.  **路径规范**：Memory 的 `path` 必须严格遵循 Unix 风格绝对路径，以 `/` 开头。不支持相对路径。
-3.  **权限隔离**：所有操作均基于 API Key 所属的工作空间。尝试访问不属于当前工作空间的资源 ID 将返回 `404 Not Found` 或 `403 Forbidden`。
-4.  **性能考量**：
-    *   列出 Memory 时，若使用 `view=full`（返回正文），`limit` 上限仅为 20。建议在需要批量处理正文时，先通过 `view=basic` 获取 ID 列表，再逐个或分批获取详情。
-    *   频繁的小文件写入可能产生大量版本记录，建议定期清理或归档旧 Store 以优化存储成本。
-5.  **错误码通用性**：
-    *   `400 invalid_request_error`: 参数非法（如路径格式错误、limit 超限）。
-    *   `401 InvalidApiKey`: 鉴权失败。
-    *   `403 permission_error`: 权限不足。
-    *   `404 not_found_error`: 资源不存在。
-    *   `409 memory_path_conflict_error`: 路径冲突或乐观锁失败。
+## 错误处理与注意事项
 
-> **注意**：部分文档示例中显示的日期为未来时间（如 2026 年），这仅为占位符，实际 API 返回的时间戳应为当前 UTC 时间。请以实际接口响应为准。
+*   **权限与认证**：所有请求必须携带有效的 `Authorization: Bearer $DASHSCOPE_API_KEY`。缺失或无效 Key 返回 `401 InvalidApiKey`，权限不足返回 `403 permission_error`。
+*   **资源不存在**：访问不属于当前工作空间或不存在的 ID 时，统一返回 `404 not_found_error`。
+*   **并发冲突**：在更新 Memory 时，若未使用乐观锁或哈希值不匹配，可能引发数据覆盖风险。建议在高并发场景下始终携带 `precondition` 参数。
+*   **归档状态影响**：尝试向已归档的 Memory Store 写入新 Memory 或更新现有 Memory 时，系统将拒绝操作并返回错误。
+
+> **注意**：部分文档示例中响应字段 `archived_at` 在未归档时显示为省略或 null，而在某些旧版 SDK 或缓存中可能表现为空字符串。解析时应兼容多种空值表示形式。
 
 ## 来源文档
 
-- [Memory Store](../../raw/application-api-reference/managed-agents-api/memory-store-api.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-store-api)
 - [创建 Memory Store](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-store-create.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-store-create)
 - [列出 Memory Store](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-store-list.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-store-list)
 - [获取 Memory Store](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-store-get.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-store-get)
@@ -83,10 +66,11 @@ curl -X POST "$AGENTSTUDIO_URL/memory_stores" \
 - [创建 Memory](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-create.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-create)
 - [列出 Memory](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-list.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-list)
 - [获取 Memory](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-get.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-get)
-- [删除 Memory](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-delete.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-delete)
 - [更新 Memory](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-update.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-update)
-- [擦除 Memory Version](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-version-redact.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-version-redact)
-- [获取 Memory Version](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-version-get.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-version-get)
+- [删除 Memory](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-delete.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-delete)
 - [列出 Memory Version](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-version-list.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-version-list)
+- [获取 Memory Version](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-version-get.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-version-get)
+- [擦除 Memory Version](../../raw/application-api-reference/managed-agents-api/memory-store-api/memory-version-redact.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-version-redact)
+- [Memory Store](../../raw/application-api-reference/managed-agents-api/memory-store-api.md) · [官网](https://help.aliyun.com/zh/model-studio/memory-store-api)
 
 

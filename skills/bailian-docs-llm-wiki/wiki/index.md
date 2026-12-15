@@ -227,22 +227,20 @@
 
 ## 横切概念
 
-- [API Key 鉴权与安全](concepts/api-key-authentication.md) — 关联 4 个主题
 - [OpenAI 兼容接口](concepts/openai-compatible-interface.md) — 关联 5 个主题
-- [函数调用与工具集成](concepts/function-calling-tools.md) — 关联 4 个主题
-- [多模态交互](concepts/multimodal-interaction.md) — 关联 4 个主题
-- [异步任务管理](concepts/async-task-management.md) — 关联 5 个主题
+- [Token 计量与计费管理](concepts/token-billing-management.md) — 关联 5 个主题
+- [函数调用与 MCP 协议](concepts/function-calling-mcp.md) — 关联 5 个主题
+- [多模态交互能力](concepts/multimodal-interaction.md) — 关联 5 个主题
 - [检索增强生成 (RAG) 与知识库](concepts/rag-knowledge-base.md) — 关联 5 个主题
-- [模型上下文协议 (MCP)](concepts/mcp-protocol.md) — 关联 4 个主题
-- [沙箱执行环境](concepts/sandbox-environment.md) — 关联 4 个主题
-- [流式输出](concepts/streaming-output.md) — 关联 5 个主题
-- [长期记忆](concepts/long-term-memory.md) — 关联 4 个主题
+- [沙箱环境与隔离执行](concepts/sandbox-environment.md) — 关联 4 个主题
+- [流式输出与 SSE](concepts/streaming-output-sse.md) — 关联 5 个主题
+- [长期记忆机制](concepts/long-term-memory.md) — 关联 4 个主题
 
 ## 对比分析
 
-- [向量嵌入与重排序模型对比](comparisons/embedding-vs-reranking.md) — 对比 2 个主题
-- [图像生成与视频生成对比](comparisons/image-vs-video-generation.md) — 对比 2 个主题
-- [实时语音识别与实时语音合成对比](comparisons/realtime-asr-vs-tts.md) — 对比 2 个主题
-- [托管智能体 API 与 OpenAI 兼容接口对比](comparisons/managed-agents-vs-openai-compatible.md) — 对比 2 个主题
-- [语音合成与语音识别对比](comparisons/speech-synth-vs-recognition.md) — 对比 2 个主题
+- [RAG 知识库与智能体记忆存储对比](comparisons/rag-knowledge-base-vs-memory-store.md) — 对比 2 个主题
+- [图像生成与视频生成 API 对比](comparisons/image-vs-video-generation.md) — 对比 2 个主题
+- [实时语音识别与实时语音合成 API 对比](comparisons/realtime-asr-vs-tts.md) — 对比 2 个主题
+- [托管智能体 API 与 OpenAI 兼容智能体 API 对比](comparisons/managed-agents-vs-openai-compatible.md) — 对比 2 个主题
+- [语音合成与语音识别 API 对比](comparisons/speech-synth-vs-recognition.md) — 对比 2 个主题
 

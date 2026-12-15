@@ -449,6 +449,7 @@ $env:DASHSCOPE_API_KEY="YOUR_API_KEY"
 
 -   `first_frame`/`last_frame` 与 `reference_image`/`reference_video`/`reference_audio` 互斥，不能在同一请求中混用。
 -   `reference_image`、`reference_video`、`reference_audio` 之间可自由组合。
+-   视频延长（`reference_task_type=extend`）仅限传入 `reference_video`，不能混入 `reference_image`、`reference_audio`。
 
 <a id="fig-code-group-2"></a>
 
@@ -607,38 +608,12 @@ $env:DASHSCOPE_API_KEY="YOUR_API_KEY"
 <a id="code-code-group-2-视频延长"></a>
 
 ```json
-// 必须包含 reference_video，可与 reference_image/reference_audio 组合
-// 提示词包含延长意图
+// 仅限参考视频，不能混入 reference_image/reference_audio
+// 提示词说明延长方向
 
-// 仅参考视频
 {
   "media": [
     { "type": "reference_video", "url": "xxx" }
-  ]
-}
-
-// 视频+图片
-{
-  "media": [
-    { "type": "reference_video", "url": "xxx" },
-    { "type": "reference_image", "url": "xxx" }
-  ]
-}
-
-// 视频+音频
-{
-  "media": [
-    { "type": "reference_video", "url": "xxx" },
-    { "type": "reference_audio", "url": "xxx" }
-  ]
-}
-
-// 视频+图片+音频
-{
-  "media": [
-    { "type": "reference_video", "url": "xxx" },
-    { "type": "reference_image", "url": "xxx" },
-    { "type": "reference_audio", "url": "xxx" }
   ]
 }
 ```

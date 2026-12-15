@@ -1,72 +1,100 @@
 # realtime api directory omni realtime api directory
 
-Qwen-Omni-Realtime 系列模型支持结合语音、画面和文本进行实时多模态对话，能够接收流式音频与视觉输入并返回文本及音频响应。该 API 提供 WebSocket、WebRTC 和 AOQ（AI over QUIC）三种接入协议，开发者可根据客户端平台特性及网络环境选择最适合的传输方式。
+Qwen-Omni-Realtime 系列模型支持结合语音、画面和文本进行实时多模态对话，能够接收流式音频与视觉输入并返回文本及音频响应。该 API 提供 WebSocket、WebRTC 和 AOQ（AI over QUIC）三种接入协议，开发者可根据客户端环境（如浏览器原生支持或移动端 SDK 需求）选择最适合的传输方式。本文档汇总了支持的模型列表、关键配置参数、各协议的接入流程以及交互限制。
 
 ## 支持的模型与功能
 
-目前主要支持 `qwen3.8-omni-flash-realtime`、`qwen3.5-omni-plus-realtime` 和 `qwen3.5-omni-flash-realtime` 三个型号，均全面支持上述三种接入协议。历史型号 `qwen3-omni-flash-realtime-2025-09-15` 仅推荐通过 WebSocket 接入，且部分参数配置存在差异 [原文标题](../../raw/model-api-reference/realtime-api-directory/omni-realtime-api-directory/omni-realtime-api.md)。
+目前主要支持以下实时多模态模型，均具备语音和视觉理解能力：
+*   **qwen3.8-omni-flash-realtime**：最新型号，支持 WebSocket、WebRTC 和 AOQ。必须使用业务空间专属域名。
+*   **qwen3.5-omni-plus-realtime** / **qwen3.5-omni-flash-realtime**：支持上述三种协议。
+*   **qwen3-omni-flash-realtime-2025-09-15**：历史型号，主要参考 [WebSocket SDK](../../raw/model-api-reference/realtime-api-directory/omni-realtime-api-directory/omni-realtime-websocket-sdk-reference.md) 中的 Python SDK 资料。
 
 核心功能包括：
-*   **多模态输入**：支持文本、流式音频（PCM/WAV）以及图像/视频帧输入。
-*   **多模态输出**：可配置仅输出文本或同时输出文本与音频。
-*   **工具调用**：支持 Function Calling 和 MCP（Model Context Protocol）工具调用，其中 Qwen3.8 版本可在同一会话中混合使用两者 [原文标题](../../raw/model-api-reference/realtime-api-directory/omni-realtime-api-directory/client-events.md)。
-*   **联网搜索**：Qwen3.8 和 Qwen3.5 系列支持启用联网搜索以获取实时信息。
+*   **多模态输入**：支持文本、流式音频（PCM/WAV）和图像/视频帧。
+*   **多模态输出**：可配置仅输出文本，或同时输出文本和音频。
+*   **工具调用**：支持 Function Calling 和 MCP（Model Context Protocol），允许模型自主决定调用外部工具。
+*   **联网搜索**：部分模型支持启用 `enable_search` 以获取实时信息。
 
-> **注意**：Function Calling/MCP 工具配置与 `enable_search`（联网搜索）互斥，不可在同一会话中同时开启。
+> **注意**：不同模型对音频格式、采样率及 VAD（语音活动检测）类型的支持存在差异。例如，`qwen3.8-omni-flash-realtime` 的多通道输入仅支持 PCM 格式且固定为 16000 Hz，而旧型号可能支持更灵活的配置。具体参数约束请参照 [客户端事件](../../raw/model-api-reference/realtime-api-directory/omni-realtime-api-directory/client-events.md)。
+
+## 接入协议选型
+
+根据 [概述](../../raw/model-api-reference/realtime-api-directory/omni-realtime-api-directory/omni-realtime-api.md)，三种协议的主要区别如下：
+
+| 协议 | 适用场景 | 媒体传输 | 事件传输 | 鉴权方式 |
+| :--- | :--- | :--- | :--- | :--- |
+| **WebSocket** | 通用后端服务、浏览器原生支持 | 通过消息体 Base64 编码发送音频/图片 | JSON 消息 | Header: `Authorization: Bearer <API_KEY>` |
+| **WebRTC** | 低延迟音视频通话、浏览器端 | 音频/视频轨道 (Media Tracks) | DataChannel | SDP 交换时由服务端转发鉴权 |
+| **AOQ** | 移动端 App (Android/iOS/HarmonyOS等) | SDK 接管采集、编解码与播放 | 独立 Data 轨 | 服务端生成临时 Token，SDK 连接时使用 |
+
+### WebSocket 接入要点
+*   **地址格式**：`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=<model_name>`。
+*   **安全建议**：长期 API Key 严禁放入前端代码，应由服务端代理或生成临时 Key。
+*   **图像输入限制**：若通过 WebSocket 发送图片或视频帧，需先发送至少一次音频输入事件，再发送图像事件。
+
+### WebRTC 接入要点
+*   **SDP 交换**：客户端创建 Offer SDP，发送至业务 AppServer；AppServer 携带 API Key 请求百炼网关获取 Answer SDP 并返回给客户端。
+*   **VAD 模式**：WebRTC 仅支持服务端 VAD (`server_vad`) 自动划分轮次，不支持 Manual 模式。
+*   **初始化顺序**：建立连接后，需先发送 `session.update` 并收到 `session.updated` 确认，再挂载上行媒体轨道。
+
+### AOQ 接入要点
+*   **SDK 依赖**：需下载对应平台的 Client SDK。
+*   **凭证获取**：业务服务端调用接口获取 `aoqTokenForClient`、`sid` 和 Relay 端点信息，传递给客户端 SDK 进行连接。
+*   **分轨传输**：音视频媒体数据由 SDK 内部处理，应用层仅通过 Data 轨收发模型控制事件。
 
 ## 关键参数配置
 
-在建立连接后，需通过 `session.update` 事件配置会话参数。以下是核心配置项说明：
+会话配置通过 `session.update` 事件完成，主要参数包括：
 
-### 基础配置
-*   **modalities**: 输出模态，可选 `["text"]` 或 `["text", "audio"]`（默认）。
-*   **voice**: 输出音色。Qwen3.8/3.5 默认为 `Tina`，旧版 `qwen3-omni-flash-realtime-2025-09-15` 默认为 `Cherry`。新接入建议使用 `session.audio.output.voice` 字段 [原文标题](../../raw/model-api-reference/realtime-api-directory/omni-realtime-api-directory/client-events.md)。
-*   **instructions**: 系统提示词，用于设定模型角色或目标。更新时会完全替换原有指令，不会自动追加。
+### 1. 输出模态 (`modalities`)
+*   `["text"]`：仅输出文本。
+*   `["text", "audio"]`：默认值，同时输出文本和音频。
 
-### 音频格式
-*   **输入音频**: 
-    *   Qwen3.5/3.8: 支持 `pcm` (默认) 或 `wav`。采样率可选 8000, 16000 (默认), 24000, 48000 Hz。
-    *   Qwen3.8 多通道: 仅支持 PCM, 16000 Hz, s16le, interleaved。声道数支持 1, 2, 4。
-*   **输出音频**: 
-    *   Qwen3.5/3.8: 支持 `pcm` 或 `wav`。采样率可选 8000, 16000, 24000 (默认), 48000 Hz。
-    *   旧版模型: 固定为 24 kHz PCM，不支持自定义。
+### 2. 音色 (`voice`)
+*   Qwen3.8/3.5 系列默认音色为 `Tina`。
+*   历史型号 `qwen3-omni-flash-realtime-2025-09-15` 默认音色为 `Cherry`。
+*   新接入建议使用嵌套字段 `session.audio.output.voice`。
 
-### VAD (语音活动检测)
-*   **server_vad** (默认): 基于声学特征检测语音结束。适用于持续发送音频的场景。
-*   **semantic_vad**: 基于语义有效性检测，可过滤背景音和无意义回应语。Qwen3.8/3.5 支持。
-*   **semantic_vad_ec**: 适用于客服场景，更易检测到用户打断。仅 Qwen3.8 支持。
-*   **Manual 模式**: 将 `turn_detection` 设为 `null`，由客户端手动发送 `input_audio_buffer.commit` 和 `response.create` 触发响应。
+### 3. 语音活动检测 (`turn_detection`)
+*   **类型**：
+    *   `server_vad`（默认）：基于声学特征检测语音结束。
+    *   `semantic_vad`：基于语义有效性检测，可过滤背景音和无意义回应语（支持 Qwen3.8/3.5）。
+    *   `semantic_vad_ec`：适用于客服场景，更易检测到用户打断（仅支持 Qwen3.8）。
+*   **阈值 (`threshold`)**：范围 [-1.0, 1.0]，默认 0.5。值越低越灵敏。
+*   **静音持续时间 (`silence_duration_ms`)**：范围 [200, 6000]，默认 800 ms。超时后触发模型响应。
+*   **静默超时 (`idle_timeout_ms`)**：仅 `qwen3.5` 系列在 `server_vad` 模式下生效，用于在长时间静默后主动引导对话。
 
-## 使用方式与接入协议
+### 4. 工具调用 (`tools`)
+*   **Function Calling**：定义函数名称、描述和参数 Schema。
+*   **MCP**：配置 MCP Server URL 和标签。Qwen3.8 支持在同一会话中混合使用 Function Calling 和 MCP。
+*   **互斥项**：`tools` 与 `enable_search`（联网搜索）不可同时开启。
 
-### 1. WebSocket 接入
-浏览器原生支持，适合 Web 端开发。
-*   **鉴权**: 在握手请求头中设置 `Authorization: Bearer <API_KEY>`。长期 API Key 必须保存在服务端，严禁放入前端代码。
-*   **地址**: 推荐使用业务空间专属域名 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`。`qwen3.8-omni-flash-realtime` **必须**使用此专属域名 [原文标题](../../raw/model-api-reference/realtime-api-directory/omni-realtime-api-directory/omni-realtime-websocket-access.md)。
-*   **流程**: 连接 -> 收到 `session.created` -> 发送 `session.update` -> 收到 `session.updated` -> 开始发送音频/图像数据。
+## 交互流程示例
 
-### 2. WebRTC 接入
-适合需要低延迟音视频通话的场景，百炼不提供专用 SDK，需使用标准 WebRTC 库。
-*   **媒体传输**: 音频和视频通过 Media Track 传输，模型事件通过 DataChannel 传输。
-*   **鉴权**: 通过 SDP 交换完成。客户端向业务 AppServer 提交 Offer SDP，AppServer 携带 API Key 转发至百炼网关并获取 Answer SDP。
-*   **限制**: 仅支持 VAD 自动划分轮次，不支持 Manual 模式。
+### VAD 模式流程
+1.  客户端发送 `session.update` 配置 `turn_detection.type` 为 `server_vad`。
+2.  客户端持续发送 `input_audio_buffer.append` 追加音频。
+3.  服务端检测到语音开始，发送 `input_audio_buffer.speech_started`。
+4.  服务端检测到语音结束，发送 `input_audio_buffer.speech_stopped` 并提交缓冲区。
+5.  服务端生成响应，通过 `response.audio.delta` 或 `response.text.delta` 返回结果。
 
-### 3. AOQ (AI over QUIC) 接入
-适合移动端（Android/iOS/HarmonyOS）及桌面端高性能需求场景。
-*   **SDK**: 需下载对应平台的 Client SDK。
-*   **鉴权**: 业务 AppServer 调用接口获取 `aoqTokenForClient` 和 Relay 端点信息，下发给客户端 SDK 进行建连。
-*   **优势**: 相比 WebRTC，AOQ 在弱网环境下具有更好的抗丢包能力和更低的延迟。
+### Manual 模式流程
+1.  客户端设置 `turn_detection` 为 `null`。
+2.  客户端发送音频片段。
+3.  客户端显式发送 `input_audio_buffer.commit` 提交当前音频。
+4.  客户端发送 `response.create` 触发模型生成响应。
+5.  服务端返回结果。
 
 ## 限制与注意事项
 
-1.  **Token 限制**: Qwen3.8-Omni-Flash-Realtime 全部输入 Token 总数上限为 196608。多通道音频输入（2/4 声道）的 Token 消耗量为普通单声道的 2 倍。
-2.  **图像输入顺序**: 通过 WebSocket 发送图片或视频帧时，必须先发送至少一次音频输入事件，再发送图像事件 [原文标题](../../raw/model-api-reference/realtime-api-directory/omni-realtime-api-directory/omni-realtime-api.md)。
-3.  **MCP 工具发现**: 配置 MCP 后，工具发现是异步过程。`session.updated` 仅表示配置接受，不代表工具可用。客户端需在收到 `mcp_list_tools.completed` 后才能确保工具生效。
-4.  **SDK 版本要求**:
-    *   Python SDK: >= 2.0.1
-    *   Java SDK: >= v2.22.15
-    *   C# SDK: 需从本地 NuGet 源安装指定版本。
-5.  **安全上下文**: WebRTC 和 WebSocket 在浏览器中使用麦克风/摄像头时，必须在 HTTPS 或 localhost 等安全上下文中运行。
+*   **Token 上限**：Qwen3.8-Omni-Flash-Realtime 全部输入 Token 总数上限为 196,608。
+*   **多通道音频**：Qwen3.8 支持 1、2、4 声道输入。2 和 4 声道的输入 Token 消耗量为普通单声道音频的 2 倍。
+*   **视频表征聚合**：Qwen3.8 支持 `representation_compact` 参数，设为 `normal` 可降低计算开销，Token 数为 `none` 模式的 1/4。
+*   **MCP 费用**：百炼不额外收取 MCP 工具调用费，但模型推理仍按标准价格计费。
+*   **错误处理**：连接建立成功不代表业务请求完成，需监听 `error` 事件处理配置错误或运行时异常。
+*   **SDK 版本**：Python SDK 需 >= 2.0.1，Java SDK 需 >= v2.22.15。
+
+> **注意**：关于 `qwen3.8-omni-flash-realtime` 的 WebSocket 接入，文档明确指出必须使用业务空间专属域名（如 `{WorkspaceId}.cn-beijing.maas.aliyuncs.com`），而旧型号仍可继续使用通用域名 `dashscope.aliyuncs.com`。迁移至专属域名可提供更好的稳定性和性能。
 
 ## 来源文档
 

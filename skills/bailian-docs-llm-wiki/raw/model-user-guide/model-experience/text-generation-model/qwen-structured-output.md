@@ -109,6 +109,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-structured-output
     -   deepseek-v4-pro
     -   deepseek-v4.1-flash
     -   `deepseek-v4.1-flash-1017`
+    -   `deepseek-v4.1-flash-1214`
 -   快手万擎部署
     
     -   vanchin/deepseek-v3.2-think、vanchin/deepseek-v3、vanchin/deepseek-ocr
@@ -166,11 +167,13 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-structured-output
 
 #### JSON Schema
 
-qwen4-max、Qwen3.7-Plus 系列、Qwen3.8-Flash 系列、Qwen3.7-Flash 系列、Qwen3.7-Max 系列、Qwen3.8-Max 系列，以及 DeepSeek：deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4-pro
+qwen4-max、Qwen3.7-Plus 系列、Qwen3.8-Flash 系列、Qwen3.7-Flash 系列、Qwen3.7-Max 系列、Qwen3.8-Max 系列，以及 DeepSeek：deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-pro
 
 稀宇科技部署的 MiniMax/MiniMax-M4 支持 JSON Schema 模式。
 
-阿里云百炼部署的 `deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017`：北京地域的 OpenAI 兼容 Chat Completions API 支持 JSON Schema 模式，思考模式与非思考模式均支持。
+对于图像输入，`qwen4-max` 支持通过 OpenAI 兼容的 Chat Completions API 和 DashScope API 使用 JSON Schema 模式。`qwen3-vl-plus` 在非思考模式下也支持通过 Chat Completions API 对图像使用 JSON Schema 模式。
+
+阿里云百炼部署的 `deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017`、`deepseek-v4.1-flash-1214`：北京地域的 OpenAI 兼容 Chat Completions API 支持 JSON Schema 模式，思考模式与非思考模式均支持。
 
 <a id="快速开始"></a>
 
@@ -1769,7 +1772,7 @@ A：{"info":{"name":"王五","age":"40岁","email":"wangwu@example.com"}}"""))).
 
 > **说明**
 >
-> 多模态输入（图像、视频、音频等）不支持 `json_schema`，会自动降级为 `json_object`，schema 约束不生效。
+> `json_schema` 是否生效取决于模型、接口和输入类型。处理图像时，请选择[支持 JSON Schema 的模型](qwen-structured-output.md#7a8e438e89xeq)，并设置 `json_schema.strict=true`。处理视频或音频时，请单独确认所选模型和接口是否支持该输入类型的 Schema 约束。
 
 **不支持 JSON Schema 的模型会自动回退为 `json_object` 吗？**
 

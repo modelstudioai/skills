@@ -112,6 +112,7 @@ Plus、Max、Flash 均可接收文本、图像和视频，并以文本回答。�
 | `qwen3.8-flash` | 1M | 支持 | 支持 | 支持 | 支持 |
 | `qwen3.7-plus` | 1M | 支持 | 支持 | 支持 | 支持 |
 | `deepseek-v4.1-flash-1017` | 1M | 支持 | 支持 | 支持 | 支持 |
+| `deepseek-v4.1-flash-1214` | 1M | 支持 | 支持 | 支持 | 支持 |
 | `glm-5.3` | 1M | 支持 | 支持 | 不支持 | 支持 |
 | `kimi-k3.1-pro` | 1M | 支持 | 支持 | 支持（Responses） | 支持（JSON Mode） |
 | `kimi-k3` | 1M | 支持 | 支持 | 不支持 | 支持 |

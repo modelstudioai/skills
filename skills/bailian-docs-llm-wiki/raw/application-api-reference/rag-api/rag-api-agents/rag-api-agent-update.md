@@ -47,7 +47,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-update
 >
 > `agent_config` 结构与[创建 Agent](rag-api-agent-create.md)相同。
 
-**agent\_config 子字段**
+**`agent_config` 子字段**
 
 | 字段 | 必填 | 类型 | 说明 | 示例值 |
 | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-update
 | `temperature` | 否 | number | 模型采样温度，取值范围 \[0, 2\]。 | `0.7` |
 | `user_system_prompt` | 否 | string | 自定义系统提示词（chat 场景），放在 agent\_config 顶层，透传不校验，长度/生效由下游运行时决定。<br>注意字段名是 user\_system\_prompt 而非 system\_prompt。 | — |
 
-**agent\_config.kb\_search\_configs\[\] 元素**
+**`agent_config.kb_search_configs[]` 元素**
 
 | 字段 | 必填 | 类型 | 说明 | 示例值 |
 | --- | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-update
 | `sparse_similarity_top_k` | 否 | integer | 稀疏检索 Top K，范围 \[0, 100\]。 | — |
 | `weight` | 否 | number | 知识库权重，默认 1。<br>取值须大于 0；<br>控制台知识检索服务可配置范围为 0.5～2，知识问答控制台当前不展示该参数。<br>权重越大，该知识库检索结果在最终排序中优先级越高。 | `1` |
 
-**kb\_search\_configs\[\].rerank 子字段**
+**`agent_config.kb_search_configs[].rerank` 子字段**
 
 | 字段 | 必填 | 类型 | 说明 | 示例值 |
 | --- | --- | --- | --- | --- |
@@ -91,7 +91,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-update
 | `rerank_instruct` | 否 | string | 自定义重排序指令，仅在 `rerank_mode` 为 `custom` 时生效，最长 500 字符。 | `根据用户问题的技术领域对文档进行相关性排序` |
 | `rerank_mode` | 否 | string | 重排序模式取值：<br>1\. `qa`（问答匹配）<br>2\. `similar`（相似度匹配）<br>3\. `custom`（自定义指令）<br>非 `custom` 模式下 `rerank_instruct` 会被自动清空。 | `custom` |
 
-**agent\_config.hybrid\_rerank 子字段**
+**`agent_config.hybrid_rerank` 子字段**
 
 | 字段 | 必填 | 类型 | 说明 | 示例值 |
 | --- | --- | --- | --- | --- |

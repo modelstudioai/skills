@@ -41,7 +41,7 @@ source_url: https://help.aliyun.com/zh/model-studio/data-processing
 
 ## 支持的训练集
 
-数据处理支持[SFT-文本生成训练集](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)，暂不支持[SFT-图片理解训练集](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)和[DPO-文本生成训练集](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)。
+数据处理支持[SFT-文本生成训练集](text-generation-tuning-data-upload-rules.md#i6j5k410vt000)，暂不支持[SFT-图片理解训练集](text-generation-tuning-data-upload-rules.md#yz71e49hgo000)和[DPO-文本生成训练集](text-generation-tuning-data-upload-rules.md#rdz5tmrp3p000)。
 
 > SFT-文本生成训练集包含一轮或多轮对话数据，采用ChatML格式。[SFT-ChatML格式示例.jsonl](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241014/utjdbx/SFT-ChatML%E6%A0%BC%E5%BC%8F%E7%A4%BA%E4%BE%8B.jsonl)
 
@@ -126,7 +126,7 @@ source_url: https://help.aliyun.com/zh/model-studio/data-processing
     
     > **[数据管理](https://bailian.console.aliyun.com/cn-beijing/model/data)**提供了训练集的版本管理能力，您的训练集将在清洗或增强后自动生成一个新版本。新版本独立保存，不会覆盖原训练集。
     
-    > **数据处理**目前仅支持处理[SFT-文本生成训练集](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)，不支持ChatML以外格式。[SFT-ChatML格式示例.jsonl](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241014/utjdbx/SFT-ChatML%E6%A0%BC%E5%BC%8F%E7%A4%BA%E4%BE%8B.jsonl)
+    > **数据处理**目前仅支持处理[SFT-文本生成训练集](text-generation-tuning-data-upload-rules.md#i6j5k410vt000)，不支持ChatML以外格式。[SFT-ChatML格式示例.jsonl](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241014/utjdbx/SFT-ChatML%E6%A0%BC%E5%BC%8F%E7%A4%BA%E4%BE%8B.jsonl)
     
 3.  单击**创建完成**，数据流任务将自动开始执行。
     

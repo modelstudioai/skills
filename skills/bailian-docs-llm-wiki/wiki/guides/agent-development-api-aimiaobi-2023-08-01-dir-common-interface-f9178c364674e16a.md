@@ -1,87 +1,109 @@
 # agent development api aimiaobi 2023 08 01 dir common interface f9178c364674e16a
 
-本文档介绍百炼平台“妙笔”（AiMiaoBi）解决方案中通用配置接口的开发指南。该组 API 提供对业务空间内特定配置项（如搜索阈值、Prompt 模板等）的全生命周期管理，包括创建、查询、更新和删除操作。开发者可通过这些接口动态调整智能体应用的底层行为参数，而无需重新部署应用。
+本文档介绍百炼平台“妙笔”（AiMiaoBi）服务中的通用配置接口，提供对业务空间内特定配置项的全生命周期管理。开发者可通过该组 API 实现配置的创建、查询、修改和删除，主要应用于调整搜索阈值及自定义问答式搜索的 Prompt 模板等场景。
 
 ## 核心功能与支持的配置项
 
-通用配置接口主要服务于“妙搜”场景下的数据源检索优化及问答生成策略定制。根据 [CreateGeneralConfig - 通用配置-创建](../../raw/_short/api-aimiaobi-2023-08-01-creategeneralconfig-86f4dc453b9743a3.md) 的定义，目前支持以下关键配置键（`ConfigKey`）：
+通用配置接口允许开发者针对 `WorkspaceId`（百炼业务空间唯一标识）下的特定键值对进行管理。目前主要支持以下两类配置场景：
 
-### 1. 搜索阈值配置 (Double 类型)
-用于控制多模态数据源的召回精度，值越高表示相关性要求越严格：
-*   `searchGenerate.searchTextMinScore`: 文本搜索阈值
-*   `searchGenerate.searchImageMinScore`: 图片搜索阈值
-*   `searchGenerate.searchVideoMinScore`: 视频搜索阈值
-*   `searchGenerate.searchAudioMinScore`: 音频搜索阈值
+1.  **搜索阈值配置**：用于控制妙搜数据源中不同媒体类型（文本、图片、视频、音频）的召回相似度阈值。
+2.  **Prompt 模板配置**：用于自定义问答式搜索中，总结生成答案阶段的提示词模板，支持纯文本及多模态（文本+图片）场景，涵盖通用模式与深度增强模式。
 
-### 2. Prompt 模板配置 (String 类型)
-用于自定义问答式搜索中的总结生成逻辑，分为“通用”和“深度”两种模式，以及纯文本和多模态（文本&图片）两种输入形式：
-*   **通用模式**:
-    *   `searchGenerate.sumQaAgentPrompt`: 纯文本 Prompt 模版
-    *   `searchGenerate.sumQaAgentVlPrompt`: 文本 & 图片 Prompt 模版
-*   **深度模式**:
-    *   `searchGenerate.sumQaEnhanceAgentPrompt`: 纯文本 Prompt 模版
-    *   `searchGenerate.sumQaEnhanceAgentVlPrompt`: 文本 & 图片 Prompt 模版
+具体的 `ConfigKey` 取值及其含义如下表所示：
 
-> **注意**：不同文档中对部分配置项的描述可能存在细微差异，建议以实际调用返回的 `ConfigDesc` 字段为准。例如在 [UpdateGeneralConfig - 通用配置-修改](../../raw/_short/api-aimiaobi-2023-08-01-updategeneralconfig-045ba8737985ed17.md) 中明确列出了上述所有 Key，确保在更新时传入正确的标识符。
+| ConfigKey | 描述 | 数据类型 |
+| :--- | :--- | :--- |
+| `searchGenerate.searchTextMinScore` | 妙搜-数据源-文本搜索阈值 | double |
+| `searchGenerate.searchImageMinScore` | 妙搜-数据源-图片搜索阈值 | double |
+| `searchGenerate.searchVideoMinScore` | 妙搜-数据源-视频搜索阈值 | double |
+| `searchGenerate.searchAudioMinScore` | 妙搜-数据源-音频搜索阈值 | double |
+| `searchGenerate.sumQaAgentPrompt` | 妙搜-问答式搜索-通用-总结生成答案-纯文本 prompt 模版 | string |
+| `searchGenerate.sumQaAgentVlPrompt` | 妙搜-问答式搜索-通用-总结生成答案-文本&图片 prompt 模版 | string |
+| `searchGenerate.sumQaEnhanceAgentPrompt` | 妙搜-问答式搜索-深度-总结生成答案-纯文本 prompt 模版 | string |
+| `searchGenerate.sumQaEnhanceAgentVlPrompt` | 妙搜-问答式搜索-深度-总结生成答案-文本&图片 prompt 模版 | string |
 
-## API 接口概览
+> **注意**：上述 `ConfigKey` 列表在 [CreateGeneralConfig - 通用配置-创建](../../raw/_short/api-aimiaobi-2023-08-01-creategeneralconfig-86f4dc453b9743a3.md) 和 [UpdateGeneralConfig - 通用配置-修改](../../raw/_short/api-aimiaobi-2023-08-01-updategeneralconfig-045ba8737985ed17.md) 文档中保持一致，但实际调用时请确保传入的值符合对应的数据类型要求。
 
-该模块包含五个标准的 CRUD 接口，均归属于 `AiMiaoBi/2023-08-01` 版本。所有接口均需通过 RAM 权限授权，且资源类型为“全部资源”。
+## API 接口详情
 
-| 接口名称 | 方法描述 | 访问级别 | 主要用途 |
-| :--- | :--- | :--- | :--- |
-| **CreateGeneralConfig** | 创建配置 | create | 初始化新的配置项 |
-| **ListGeneralConfigs** | 列表查询 | list | 分页获取当前空间下所有配置 |
-| **GetGeneralConfig** | 详情查询 | get | 获取指定 Key 的配置详情 |
-| **UpdateGeneralConfig** | 修改配置 | update | 更新已有配置的值 |
-| **DeleteGeneralConfig** | 删除配置 | delete | 移除不再需要的配置项 |
+该模块包含五个标准 RESTful 接口，所有接口均需通过 RAM 权限策略进行授权，且资源类型均为“全部资源”。
 
-详细接口定义可参考 [通用接口-通用配置](../../raw/_short/api-aimiaobi-2023-08-01-dir-common-interface-com-e9e7451a686c58c8.md)。
+### 1. CreateGeneralConfig (创建配置)
 
-## 关键参数说明
+用于在指定业务空间中新增一个配置项。
 
-所有接口共享以下基础必填参数：
+*   **请求参数**：
+    *   `WorkspaceId` (String, 必填): 百炼业务空间 ID。
+    *   `ConfigKey` (String, 必填): 配置项唯一标识，见上表。
+    *   `ConfigValue` (String, 必填): 配置的具体值。
+*   **返回结果**：成功时返回创建的 `Data` 对象，包含 `ConfigKey`, `ConfigValue`, `ConfigValueType`, `ConfigDesc`。
+*   **参考文档**：[CreateGeneralConfig - 通用配置-创建](../../raw/_short/api-aimiaobi-2023-08-01-creategeneralconfig-86f4dc453b9743a3.md)
 
-*   **WorkspaceId** (`string`, 必填): 百炼业务空间的唯一标识。需提前通过控制台或相关 API 获取，格式通常以 `llm-` 开头。
-*   **ConfigKey** (`string`, 必填): 配置项的唯一标识符，必须严格匹配上述支持的 Key 列表。
-*   **ConfigValue** (`string`, 必填): 配置的具体值。对于 Double 类型的阈值，需传入数字字符串；对于 String 类型的 Prompt，需传入完整的模板内容。
+### 2. ListGeneralConfigs (列出配置)
 
-**分页参数**（仅适用于 List 接口）：
-*   **PageSize** (`integer`, 选填): 每页条数。
-*   **PageNumber** (`integer`, 选填): 当前页码，默认为 1。
+分页查询当前业务空间下的所有通用配置。
 
-## 使用方式与最佳实践
+*   **请求参数**：
+    *   `WorkspaceId` (String, 必填): 百炼业务空间 ID。
+    *   `PageSize` (Integer, 选填): 每页条数。
+    *   `PageNumber` (Integer, 选填): 当前页码，默认 1。
+*   **返回结果**：返回 `Data` 数组，每个元素包含配置详情，以及分页信息 `TotalCount`, `PageNumber`, `PageSize`。
+*   **参考文档**：[ListGeneralConfigs - 通用配置-列表](../../raw/_short/api-aimiaobi-2023-08-01-listgeneralconfigs-630d0961286433c3.md)
 
-### 1. 调试与 SDK 生成
-阿里云 OpenAPI Explorer 提供了在线调试功能。建议在正式集成前，先在 [OpenAPI Explorer](https://api.aliyun.com/api/AiMiaoBi/2023-08-01/CreateGeneralConfig) 中运行请求，验证参数合法性并自动生成对应语言的 SDK 代码示例。
+### 3. GetGeneralConfig (获取配置详情)
 
-### 2. 典型工作流
-1.  **查询现状**: 调用 `ListGeneralConfigs` 获取当前空间的所有配置，确认目标 `ConfigKey` 是否已存在。
-2.  **创建或更新**:
-    *   若不存在，调用 `CreateGeneralConfig`。
-    *   若存在，调用 `UpdateGeneralConfig` 修改 `ConfigValue`。
-3.  **验证结果**: 调用 `GetGeneralConfig` 检查返回值中的 `Success` 字段是否为 `true`，并核对 `Data.ConfigValue` 是否符合预期。
+根据 Key 精确查询单个配置项的值。
 
-### 3. 错误处理
-所有接口返回结构中包含 `Code`、`Message` 和 `HttpStatusCode`。
-*   `Success: true` 表示操作成功。
-*   `Success: false` 时，请结合 `Code`（如 `DataNotExists`）和 `Message` 进行排查。常见错误包括 WorkspaceId 无效、ConfigKey 不支持或 ConfigValue 格式错误。
-*   更多错误码定义请参考各接口文档底部的“错误码”章节链接。
+*   **请求参数**：
+    *   `WorkspaceId` (String, 必填): 百炼业务空间 ID。
+    *   `ConfigKey` (String, 必填): 要查询的配置项标识。
+*   **返回结果**：返回 `Data` 对象，包含该配置项的完整信息。
+*   **参考文档**：[GetGeneralConfig - 通用配置-详情](../../raw/_short/api-aimiaobi-2023-08-01-getgeneralconfig-f2ee935b25738158.md)
+
+### 4. UpdateGeneralConfig (修改配置)
+
+更新已存在的配置项的值。
+
+*   **请求参数**：
+    *   `WorkspaceId` (String, 必填): 百炼业务空间 ID。
+    *   `ConfigKey` (String, 必填): 要修改的配置项标识。
+    *   `ConfigValue` (String, 必填): 新的配置值。
+*   **返回结果**：返回更新后的 `Data` 对象。
+*   **参考文档**：[UpdateGeneralConfig - 通用配置-修改](../../raw/_short/api-aimiaobi-2023-08-01-updategeneralconfig-045ba8737985ed17.md)
+
+### 5. DeleteGeneralConfig (删除配置)
+
+移除指定的配置项。
+
+*   **请求参数**：
+    *   `WorkspaceId` (String, 必填): 百炼业务空间 ID。
+    *   `ConfigKey` (String, 必填): 要删除的配置项标识。
+*   **返回结果**：仅返回操作状态（Success, Code, Message），无具体数据对象。
+*   **参考文档**：[DeleteGeneralConfig - 通用配置-删除](../../raw/_short/api-aimiaobi-2023-08-01-deletegeneralconfig-fd8c5615923b9ff2.md)
+
+## 使用方式与调试
+
+所有接口均支持通过阿里云 OpenAPI Explorer 进行在线调试。在调试界面中，系统会自动处理签名计算，并可根据输入参数自动生成 Java、Python、Go 等语言的 SDK 代码示例。
+
+建议开发流程：
+1.  首先调用 `ListGeneralConfigs` 确认当前空间下已有的配置键值，避免重复创建或误删。
+2.  使用 `CreateGeneralConfig` 初始化新配置，或使用 `UpdateGeneralConfig` 调整现有参数（如优化搜索阈值）。
+3.  在应用逻辑中，通过 `GetGeneralConfig` 动态读取配置值以适配不同的业务场景。
 
 ## 限制与注意事项
 
-*   **权限要求**: 调用者必须具备对应的 RAM 权限（如 `aimiaobi:CreateGeneralConfig`）。若未授权，将返回 403 错误。
-*   **配置生效延迟**: 修改配置后，可能需要一定时间才能在后续的推理请求中生效，具体取决于后端缓存策略。
-*   **数据类型一致性**: `ConfigValue` 始终为 `string` 类型，但后端会根据 `ConfigKey` 解析其实际类型（如 double 或 string）。传入非数值字符串给阈值类 Key 可能导致解析失败。
-*   **版本兼容性**: 本组 API 属于 `2023-08-01` 版本，新增于 2025-11-12。请确保使用的 SDK 版本支持该 API 定义。
+*   **权限要求**：调用这些接口需要具备相应的 RAM 权限，例如 `aimiaobi:CreateGeneralConfig`、`aimiaobi:ListGeneralConfigs` 等。若权限不足，接口将返回鉴权错误。
+*   **WorkspaceId 有效性**：所有操作必须基于有效的 `WorkspaceId`。若 ID 不存在或无权访问，通常会返回 `DataNotExists` 或类似的错误码。
+*   **配置值格式**：虽然 API 层面 `ConfigValue` 统一为 String 类型，但在业务逻辑中需严格遵循对应 `ConfigKey` 的数据类型约束（如阈值必须是合法的浮点数，Prompt 必须是字符串）。非法格式可能导致后续搜索或生成任务失败。
+*   **变更历史**：该组 API 于 2025-11-12 新增上线，属于较新的功能模块，集成时请注意检查 SDK 版本是否支持最新的 AiMiaoBi 2023-08-01 版本接口。
 
 ## 来源文档
 
 - [通用接口-通用配置](../../raw/_short/api-aimiaobi-2023-08-01-dir-common-interface-com-e9e7451a686c58c8.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-common-interface-common-configuration)
-- [CreateGeneralConfig - 通用配置-创建](../../raw/_short/api-aimiaobi-2023-08-01-creategeneralconfig-86f4dc453b9743a3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-creategeneralconfig)
 - [ListGeneralConfigs - 通用配置-列表](../../raw/_short/api-aimiaobi-2023-08-01-listgeneralconfigs-630d0961286433c3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listgeneralconfigs)
-- [DeleteGeneralConfig - 通用配置-删除](../../raw/_short/api-aimiaobi-2023-08-01-deletegeneralconfig-fd8c5615923b9ff2.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletegeneralconfig)
+- [CreateGeneralConfig - 通用配置-创建](../../raw/_short/api-aimiaobi-2023-08-01-creategeneralconfig-86f4dc453b9743a3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-creategeneralconfig)
 - [GetGeneralConfig - 通用配置-详情](../../raw/_short/api-aimiaobi-2023-08-01-getgeneralconfig-f2ee935b25738158.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getgeneralconfig)
 - [UpdateGeneralConfig - 通用配置-修改](../../raw/_short/api-aimiaobi-2023-08-01-updategeneralconfig-045ba8737985ed17.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-updategeneralconfig)
+- [DeleteGeneralConfig - 通用配置-删除](../../raw/_short/api-aimiaobi-2023-08-01-deletegeneralconfig-fd8c5615923b9ff2.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletegeneralconfig)
 
 

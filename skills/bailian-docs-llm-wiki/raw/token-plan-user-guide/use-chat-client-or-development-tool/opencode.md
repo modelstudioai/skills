@@ -255,6 +255,22 @@ source_url: https://help.aliyun.com/zh/model-studio/opencode
                 "output": 65536
               }
             },
+            "deepseek-v4.1-flash-1214": {
+              "name": "DeepSeek V4.1 Flash 1214",
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "limit": {
+                "context": 1000000,
+                "output": 65536
+              }
+            },
             "deepseek-v4-pro": {
               "name": "DeepSeek V4 Pro",
               "modalities": {
@@ -518,6 +534,22 @@ source_url: https://help.aliyun.com/zh/model-studio/opencode
             },
             "deepseek-v4.1-flash-1017": {
               "name": "DeepSeek V4.1 Flash 1017",
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "limit": {
+                "context": 1000000,
+                "output": 65536
+              }
+            },
+            "deepseek-v4.1-flash-1214": {
+              "name": "DeepSeek V4.1 Flash 1214",
               "modalities": {
                 "input": [
                   "text",

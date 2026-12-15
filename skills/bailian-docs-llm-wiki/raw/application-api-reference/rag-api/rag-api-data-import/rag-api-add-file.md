@@ -43,7 +43,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-add-file
 | `tags` | 否 | array<string> | 文件关联的标签列表，默认为空（不设置标签）。最多传入 100 个标签，所有标签字符长度总和不超过 700，单个标签最多 64 个字符。 | `["产品","指南"]` |
 | `aclScope` | 否 | array<string> | 本次上传文件的初始读取范围。<br>ACL 已开启时，省略或传 `[]` 都保存为空标签；<br>ACL 已关闭时请省略，传 `[]` 也会校验失败。<br>标签格式见[批量更新文件 ACL](rag-api-batch-update-file-acl.md)。 | — |
 | `originalFileUrl` | 否 | string | 为文件关联一个 URL。<br>构建文档搜索类知识库时系统记录该链接，与智能体应用对话时随该文件召回结果返回（通过 `docUrl` 字段）。<br>智能体应用须开启知识库并启用“展示回答来源”，否则此参数不生效。 | — |
-| `parserConfig` | 否 | object | 解析配置，仅 parser 为 `DASH_QWEN_VL_PARSER` 时必填，其他解析方式无需传入。<br>子字段见下表。 | — |
+| `parserConfig` | 否 | object | 解析配置，仅 parser 为 `DASH_QWEN_VL_PARSER` 时必填，其他解析方式无需传入。子字段见下表。 | — |
 
 **`parserConfig` 子字段**
 
@@ -107,7 +107,7 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/addFile" \
 | `code` | string | 响应码，成功时为 `Success`。 |
 | `message` | string | 错误或提示信息，成功时为空字符串。 |
 | `requestId` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `data` | object | 注册结果。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 | `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 |
 
 **`data` 子字段**

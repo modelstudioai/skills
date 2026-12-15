@@ -1,71 +1,61 @@
 # get started with models model list 3d generation
 
-百炼平台集成了 Tripo 系列模型，提供从高精度 3D 资产生成、实时网格优化到动画绑骨的全链路能力。开发者可根据场景需求选择侧重视觉质量的 H3.1 或侧重效率的 P1.0 模型，并配合贴图、分割、重拓扑等后处理工具构建完整的 3D 生产管线。所有模型均通过 API 调用，计费以积分为单位（1 积分 = 0.07 元）。
+百炼平台集成了 Tripo 系列模型，提供从高精度 3D 资产生成、实时拓扑优化到动画绑骨的全链路能力。开发者可根据场景需求选择侧重视觉质量的 H3.1 或侧重效率的 P1.0，并结合贴图、分割、重拓扑等后处理工具构建完整的 3D 生产管线。所有模型均通过 API 调用，计费以积分为单位（1 积分 = 0.07 元）。
 
 ## 核心生成模型
 
 Tripo 提供了两款主要的 3D 生成基础模型，分别针对不同的应用场景进行了优化：
 
 ### Tripo/Tripo-H3.1
-专为高质量视觉制作与 3D 打印设计。该模型参数规模达 200 亿级，支持十亿体素级三维分辨率及最高 200 万面多边形生成。其在角色形体、面部细节及几何文字等复杂结构上表现优异，适合对还原度和细节有极致要求的场景。详见 [Tripo/Tripo-H3.1](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-h3-1.md)。
-
-*   **输入方式**：文生 3D、单图生 3D、多图生 3D。
-*   **关键特性**：支持标准/高清/超清贴图（2K/4K/8K）、高精度几何（Ultra）、四边面网格及智能低模。
-*   **限流配置**：RPM 300，默认并发数 10。
+专为高质量视觉制作和 3D 打印设计的高精度模型。支持十亿体素级分辨率与最高 200 万面多边形生成，在角色形体、面部细节及几何文字等复杂结构上表现优异。
+*   **适用场景**：影视级资产、高精度打印、需要极致细节的场景。
+*   **关键特性**：支持文生 3D、单/多图生 3D；可选附加项包括高清贴图（4K/8K）、高精度几何（Ultra）、四边面网格及智能低模。
+*   **参考文档**：[Tripo/Tripo-H3.1](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-h3-1.md)
 
 ### Tripo/Tripo-P1.0
-面向实时应用与游戏开发管线。该模型可在约 2 秒内生成具备专业级拓扑结构的 3D 资产，输出网格干净且引擎可用，适用于 Web3D、游戏及 UGC 内容生产。详见 [Tripo/Tripo-P1.0](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-p1-0.md)。
+面向实时应用与游戏引擎的生产型模型，主打速度与“开箱即用”的专业拓扑结构。可在约 2 秒内生成具备干净拓扑的 3D 资产。
+*   **适用场景**：游戏开发、Web3D、UGC 内容快速生产、实时交互应用。
+*   **关键特性**：极速生成、引擎友好型网格；支持标准至超清贴图选项。
+*   **参考文档**：[Tripo/Tripo-P1.0](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-p1-0.md)
 
-*   **输入方式**：文生 3D、单图生 3D、多图生 3D。
-*   **关键特性**：极速生成，支持标准至超清贴图。
-*   **限流配置**：RPM 300，默认并发数 5。
+> **注意**：H3.1 与 P1.0 的基础计费逻辑不同。H3.1 的文生 3D 基础项为 10 积分，而 P1.0 为 30 积分；P1.0 虽速度快但单次调用成本较高，且默认并发数较低（5 vs 10），请根据业务吞吐量需求进行选择。
 
-> **注意**：H3.1 和 P1.0 的基础项计费逻辑不同。H3.1 的文生 3D 为 10 积分/次，而 P1.0 为 30 积分/次；两者在附加项（如贴图）上的价格一致，但 H3.1 提供更多高级选项（如分部件生成、智能低模）。请根据实际成本预算选择模型。
+## 后处理与增强功能
 
-## 3D 表示与渲染
+除了基础生成，Tripo 还提供了一系列独立的 API 用于优化模型质量、格式转换及动画准备。这些功能可单独调用，也可作为生成流程的后续步骤。
 
-除了传统 Mesh 网格，平台还支持 Gaussian Splatting 技术，适用于高质量实时渲染与真实感场景重建。
-
-### Tripo/Tripo-ImageToSplat
-基于单张图片生成 `.splat` 格式的 3D Gaussian Splat 文件。输出的文件可直接被主流 Gaussian Splat 查看器与渲染器加载。详见 [Tripo/Tripo-ImageToSplat](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-image-to-splat.md)。
-
-*   **计费**：30 积分/次。
-*   **限流**：RPM 300，默认并发数 5。
-
-## 后处理与工作流工具
-
-为了完善 3D 资产的生产流程，Tripo 提供了一系列独立的后处理模型，涵盖材质、拓扑、分割及格式转换。
-
-| 功能模块 | 模型名称 | 主要用途 | 计费参考 (积分/次) |
+| 功能模块 | 模型名称 | 主要用途 | 关键参数/限制 |
 | :--- | :--- | :--- | :--- |
-| **材质贴图** | Tripo/Tripo-Texture | 为白模自动生成 PBR/8K 材质贴图 | 2K: 10, 4K: 20, 8K: 30 |
-| **网格分割** | Tripo/Tripo-Segmentation | AI 自动识别并完成模型部件分割 | 40 |
-| **智能分割** | Tripo/Tripo-SmartSegmentation | 端到端语义分割，支持图片/模型输入，可控性更高 | 图片输入: 85, 模型输入: 55 |
-| **网格补全** | Tripo/Tripo-MeshCompletion | 对拆分后的部件进行 AI 补齐或快速封口 | AI补全: 50, 快速封口: 30 |
-| **重拓扑** | Tripo/Tripo-Retopology | 高模减面，生成合理拓扑（支持四边面），便于 LOD 制作 | v1.0: 10, v2.0: 30 |
-| **格式转换** | Tripo/Tripo-ConvertFormat | 主流 3D 格式间转换，保留结构与材质信息 | 基础: 5, 高级: 10 |
+| **Gaussian Splatting** | `Tripo-ImageToSplat` | 单图转 3D Gaussian Splat (.splat) | 适用于真实感重建，输出文件需专用查看器加载。 |
+| **材质贴图** | `Tripo-Texture` | 为白模自动生成 PBR/8K 材质 | 支持 2K/4K/8K 分辨率；与格式转换共享并发池。 |
+| **网格分割** | `Tripo-Segmentation` | AI 自动识别并分割模型部件 | 无需分件经验，适配 3D 打印和游戏资产拆分。 |
+| **智能分割** | `Tripo-SmartSegmentation` | 基于语义控制的精准分割 | 支持图片/模型输入，可控性更高，价格较普通分割更贵。 |
+| **网格补全** | `Tripo-MeshCompletion` | 补齐拆分后的部件完整性 | 包含 AI 补全与快速封口两种模式。 |
+| **重拓扑** | `Tripo-Retopology` | 高模减面，生成合理拓扑 | 支持 v1.0 (基础) 和 v2.0 (智能)，便于后续编辑与动画。 |
+| **格式转换** | `Tripo-ConvertFormat` | 主流 3D 格式互转 | 保留结构与材质信息，适配不同引擎与工作流。 |
 
-> **注意**：部分后处理模型共享并发资源。例如，`Tripo-Segmentation`、`Tripo-SmartSegmentation`、`Tripo-MeshCompletion` 和 `Tripo-Retopology` 共享 10 个默认并发数；`Tripo-Texture` 与 `Tripo-ConvertFormat` 共享 5 个默认并发数。在高并发场景下需注意队列等待时间。
+> **注意**：部分后处理模型存在**并发共享机制**。例如，`Tripo-Texture` 与 `Tripo-ConvertFormat` 共享 5 个默认并发数；`Tripo-Segmentation`、`Tripo-SmartSegmentation`、`Tripo-MeshCompletion` 和 `Tripo-Retopology` 共享 10 个默认并发数。在高并发场景下，需注意资源竞争导致的排队延迟。
 
 ## 动画与骨骼绑定
 
-针对角色动画制作，平台提供了从检查、绑骨到动作重定向的一站式解决方案。
+针对角色动画工作流，Tripo 提供了从检查到绑骨再到动作重定向的一站式解决方案。
 
-*   **Tripo/Tripo-RigCheck**：免费（0 积分/次）。智能检测模型是否满足自动绑骨要求，判断适用骨骼类型。
-*   **Tripo/Tripo-AutoRig**：25 积分/次。基于 UniRig 算法，自动完成骨骼生成、定位与蒙皮绑定，精准识别脊椎弯曲路径等运动维度。
-*   **Tripo/Tripo-AnimationRetarget**：10 积分/每个动画。提供 100 套预制动画，可自动适配不同角色的骨骼结构与体型差异，实现快速重定向。
+1.  **可绑骨检查 (`Tripo-RigCheck`)**：免费功能（0 积分），用于检测模型是否满足自动绑骨要求，并判断适用的骨骼类型。建议在执行绑骨前调用此接口以避免失败。
+2.  **自动绑骨 (`Tripo-AutoRig`)**：基于 UniRig 算法，自动完成骨骼生成、定位与蒙皮权重分配，支持脊椎弯曲等复杂运动维度。
+3.  **动画重定向 (`Tripo-AnimationRetarget`)**：提供 100 套预制动画，可将标准动作自动适配至已绑骨的模型，无需手动调整动画数据。
 
-这三款模型共享 10 个默认并发数，RPM 均为 300。建议在工作流中先使用 RigCheck 进行前置判断，再执行 AutoRig 和 AnimationRetarget。
+相关技术细节请参考 [Tripo/Tripo-AutoRig](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-auto-rig.md)。
 
-## 使用限制与注意事项
+## 使用方式与限制
 
-1.  **上下文限制**：目前所有列出的 3D 生成模型在文档中未明确标注具体的最大输入/输出长度限制（显示为“—”），这通常意味着它们不遵循 LLM 式的 Token 限制，而是受限于文件大小、分辨率或计算复杂度。具体输入图像尺寸或文本长度限制请参考各模型的 API 参考文档。
-2.  **地域部署**：上述所有模型当前仅在 **华北2（北京）** 区域提供服务。
-3.  **计费模式**：
-    *   基础项每次调用只计其中一项。
-    *   附加项（如贴图、高精度几何）按需开启，并在基础项积分上累加计费。
-    *   价格不含限时优惠，请以 [百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market) 实时数据为准。
-4.  **API 调用**：所有模型均需通过对应的 API 接口调用，详细参数定义请查阅各子模型的 API Reference 链接。
+*   **推理供应商**：所有列出的模型均由 **Tripo** 提供推理服务。
+*   **上下文限制**：当前文档中各模型的“最大输入/输出长度”及“上下文长度”字段显示为 `—`，表明这些传统 LLM 指标不适用于 3D 生成任务，实际限制取决于上传的图片分辨率、模型文件大小及 API 超时设置。
+*   **限流策略**：
+    *   **RPM**：所有模型统一为 300 RPM（每分钟请求数）。
+    *   **并发数**：根据模型类型不同，默认并发数在 5 到 10 之间，具体见上文表格及注意事项。
+*   **API 调用**：需通过百炼平台的 API Reference 进行集成，不同子功能对应不同的 Endpoint。例如，图片转 Splat 需调用 `tripo-image-to-splat-api-reference`，而动画重定向需调用 `tripo-animation-retarget-api-reference`。
+
+开发者应首先明确是追求极致画质（选 H3.1）还是实时性能（选 P1.0），随后根据是否需要动画或特定格式输出，组合使用后处理 API。
 
 ## 来源文档
 
@@ -75,8 +65,8 @@ Tripo 提供了两款主要的 3D 生成基础模型，分别针对不同的应�
 - [Tripo/Tripo-ImageToSplat](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-image-to-splat.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-image-to-splat)
 - [Tripo/Tripo-Texture](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-texture.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-texture)
 - [Tripo/Tripo-Segmentation](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-segmentation.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-segmentation)
-- [Tripo/Tripo-MeshCompletion](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-mesh-completion.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-mesh-completion)
 - [Tripo/Tripo-SmartSegmentation](../../raw/_short/tripo-smart-segmentation-ede2d50d94145a12.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-smart-segmentation)
+- [Tripo/Tripo-MeshCompletion](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-mesh-completion.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-mesh-completion)
 - [Tripo/Tripo-Retopology](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-retopology.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-retopology)
 - [Tripo/Tripo-ConvertFormat](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-convert-format.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-convert-format)
 - [Tripo/Tripo-RigCheck](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-3d-generation/tripo-rig-check.md) · [官网](https://help.aliyun.com/zh/model-studio/tripo-rig-check)

@@ -1,75 +1,84 @@
 # agent development edu tutor
 
-通义拍照解题辅导（EduTutor）是基于通义大模型多模态能力的教育类应用，提供试卷切题识别与智能解题辅导两大核心功能。该服务目前处于公测阶段，支持通过百炼控制台体验或 API 接口调用，适用于 K12、大学及成人考试等场景的题目解析与互动教学。
+通义拍照解题辅导（EduTutor）是基于通义大模型多模态能力的教育类应用，主要提供试卷切题识别与智能解题辅导两大核心功能。该服务支持对整页试卷图片进行结构化解析，并针对具体题目输出包含考点分析、方法思路及详细步骤的解答内容，适用于学生自学与家长辅导场景。目前处于公测阶段，开发者可通过百炼控制台体验或调用 API 集成至自有业务系统。
 
-## 核心功能
+## 核心功能与支持能力
 
 ### 1. 试卷切题 (CutQuestions)
-针对整页试卷或练习册图片进行自动化处理，主要能力包括：
-*   **结构化识别**：自动将图片按题目维度切割，返回每道题的位置坐标及结构化内容（题干、选项、插图、答案、子题等）。
-*   **格式兼容**：支持扫描版及实拍场景，涵盖 jpg、png、bmp、heic 等多种图片格式。
-*   **资源提取**：可返回子题的临时 OSS 链接，便于后续直接用于单题解答。
-
-详细参数定义及返回结构请参见 [CutQuestions - 试卷切题](../../raw/_short/api-edututor-2025-07-07-cutquestions-d43f2005056ec8d2.md)。
+该功能利用多模态识别技术，将练习册、试卷或教辅的整页图片按题目维度自动切割，并返回结构化的文字内容与坐标位置信息。
+*   **输入格式**：支持 jpg、png、bmp、heic 等多种图片格式，兼容扫描版及实拍场景。
+*   **输出内容**：包含题目类型（如选择题、填空题）、题干文本、选项、插图位置、答案区域以及子题结构等精细化信息。
+*   **参考文档**：[官方应用-通义拍照解题辅导](../../raw/application-user-guide/agent-development/application-gallery/edu-tutor.md)
 
 ### 2. 解题辅导 (AnswerSSE)
-针对单个题目（文本或图片）提供深度解析，主要特性如下：
-*   **[流式输出](../concepts/streaming-output.md)**：采用 SSE (Server-Sent Events) 协议实时返回解析结果，提升交互体验。
-*   **多维解析**：输出包含考点分析、方法思路、详细解题步骤及最终答案。
-*   **多轮交互**：支持上下文记忆，用户可针对同一题目进行追问或深入探讨知识点。
-*   **全学段覆盖**：支持从学前到大学及各类成人考试的学科题目。
-
-接口调用规范及示例代码请参考 [AnswerSSE - 解题辅导](../../raw/_short/api-edututor-2025-07-07-answersse-fad2a3067ffbde23.md)。
+针对单个题目（支持图片或文本输入），模型会输出详细的解析过程，包括考点分析、方法点拨、逐步推导及最终答案。
+*   **交互模式**：支持多轮对话，允许用户追问知识点细节，实现从“直接给答案”到“科学教方法”的转变。
+*   **覆盖范围**：涵盖 K12 各学科、大学教育及成人考试等各类题型。
+*   **流式输出**：接口采用 SSE（Server-Sent Events）协议，实时返回生成内容，提升用户体验。
+*   **参考文档**：[通义拍照解题辅导产品介绍](../../raw/application-user-guide/agent-development/application-gallery/edu-tutor/brief-introduction-of-edu-tutor.md)
 
 ## API 接入指南
 
-### 基础信息
-*   **API 版本**：`EduTutor/2025-07-07`
-*   **签名风格**：ROA
-*   **服务接入点**：
-    *   华东1（杭州）公网：`edututor.cn-hangzhou.aliyuncs.com`
-    *   华东1（杭州）VPC：`edututor-vpc.cn-hangzhou.aliyuncs.com`
+### 服务接入点
+目前仅支持华东1（杭州）地域，请根据网络环境选择公网或 VPC 接入地址。
 
-### 关键请求参数
-两个核心接口均需传入 `workspaceId`（百炼业务空间 ID）。
+| 地域名称 | 地域ID | 公网接入地址 | VPC接入地址 |
+| :--- | :--- | :--- | :--- |
+| 华东1（杭州） | cn-hangzhou | `edututor.cn-hangzhou.aliyuncs.com` | `edututor-vpc.cn-hangzhou.aliyuncs.com` |
 
-| 接口 | 必填参数 | 可选/重要参数说明 |
-| :--- | :--- | :--- |
-| **CutQuestions** | `image`: 试卷图片 URL<br>`struct`: 是否返回结构化信息 (boolean)<br>`extract_images`: 是否返回子图链接 (boolean) | 建议开启 `extract_images` 以便获取可直接用于 AnswerSSE 的子题图片链接。 |
-| **AnswerSSE** | `messages`: 对话数组<br>- `role`: user/assistant<br>- `content`: 文本或图片对象 | `parameters` 中可指定：<br>- `grade`: 年级 (0-99)<br>- `stage`: 学段<br>- `subject`: 学科名称<br>准确设置这些参数有助于提升解析的针对性。 |
+*   **参考文档**：[服务接入点](../../raw/_short/api-edututor-2025-07-07-endpoint-0aa9ef2d228fd4a9.md)
 
-### SDK 与调试
-阿里云已封装常见编程语言的 SDK，开发者可通过 [API概览](../../raw/_short/api-edututor-2025-07-07-overview-1dd858f538505e0d.md) 下载对应 SDK 或直接使用 OpenAPI Explorer 进行在线调试。若需自签名对接，建议加入官方技术支持钉钉群获取指导。
+### 关键接口参数说明
 
-## 权限与安全配置
+#### CutQuestions - 试卷切题
+*   **请求路径**：`POST /service/cutApi`
+*   **必填参数**：
+    *   `workspaceId`: 百炼业务空间 ID。
+    *   `image`: 试卷或题目图片的 URL 链接。
+    *   `parameters.struct`: 布尔值，是否返回结构化信息（建议设为 `true`）。
+    *   `parameters.extract_images`: 布尔值，是否返回子题临时 OSS 链接（有效期 7 天），便于后续单独处理题目。
 
-访问 EduTutor API 需要配置 RAM 权限策略。由于该产品不支持资源级授权，需在策略中指定 `"Resource": "*"`。
+#### AnswerSSE - 解题辅导
+*   **请求路径**：`POST /service/answerSSE`
+*   **必填参数**：
+    *   `workspaceId`: 百炼业务空间 ID。
+    *   `messages`: 多轮对话数组，包含 `role` (user/assistant) 和 `content` (文本或图片对象)。
+*   **可选参数 (`parameters`)**：
+    *   `grade`: 年级（整型），如 6 代表六年级，99 代表其他。
+    *   `stage`: 学段字符串。
+    *   `subject`: 学科名称字符串。
+    *   *注意*：提供准确的年级和学科信息有助于模型调整讲解深度和术语使用。
 
-**所需 Action：**
-*   `edututor:CutQuestions`
-*   `edututor:AnswerSSE`
-
-**安全建议：**
-为避免主账号 AccessKey 泄露风险，强烈建议创建仅具备上述 API 访问权限的 RAM 用户，并遵循最小权限原则配置策略。具体授权结构详见 [授权信息](../../raw/_short/api-edututor-2025-07-07-ram-63cb19e612aed97b.md)。
+### 授权与安全
+*   **RAM 权限**：需授予 RAM 用户或角色 `edututor:CutQuestions` 和 `edututor:AnswerSSE` 操作权限。资源类型均为 `*`（全部资源），不支持资源级细粒度授权。
+*   **SDK 支持**：产品采用 ROA 签名风格，阿里云已提供多语言预置 SDK，建议优先使用 SDK 以降低签名计算复杂度。
+*   **参考文档**：[API概览](../../raw/_short/api-edututor-2025-07-07-overview-1dd858f538505e0d.md)
 
 ## 限制与注意事项
 
-> **注意**：当前服务处于**公测阶段**，以下限制可能随正式商用调整：
-> 1.  **免费额度**：开通服务后不产生费用，但每个账号每天对“试卷切题”和“解题辅导”接口的调用上限均为 **1000 次**。
-> 2.  **限流控制**：每个开通账号的 QPS（每秒查询率）限制为 **5**。超出限制可能导致请求失败。
-> 3.  **图片有效期**：CutQuestions 接口返回的子题图片 OSS 链接有效期为 **7 天**，请在有效期内完成后续处理或下载保存。
-> 4.  **计费规则**：虽然当前免费，但未来正式收费时可能会根据 Token 消耗量或调用次数计费，请关注官方公告。
+> **注意**：当前服务处于**公测阶段**，以下限制可能随正式商用而调整，请以最新公告为准。
+
+1.  **免费额度与限流**：
+    *   开通服务本身不产生费用。
+    *   每个账号每天可免费调用 **1000 次**（切题和解题接口分别计数或共享额度，具体以控制台显示为准）。
+    *   QPS 限制为 **5**（每秒不超过 5 次请求），超出限制将触发限流错误。
+2.  **数据时效性**：
+    *   切题接口返回的子图 OSS 链接（`sub_images` 和 `merged_image`）有效期仅为 **7 天**，请及时下载或转存至自有存储。
+3.  **结果序列化**：
+    *   API 返回的 `data` 字段通常为 JSON 字符串格式，需在客户端代码中进行反序列化（Parse）后才能访问具体的题目结构或解答内容。
+4.  **调试建议**：
+    *   推荐使用 [OpenAPI Explorer](https://api.aliyun.com/api/EduTutor/2025-07-07/CutQuestions) 进行在线调试，可自动生成 SDK 代码示例，避免手动计算签名的错误。
 
 ## 来源文档
 
 - [官方应用-通义拍照解题辅导](../../raw/application-user-guide/agent-development/application-gallery/edu-tutor.md) · [官网](https://help.aliyun.com/zh/model-studio/edu-tutor)
 - [通义拍照解题辅导产品介绍](../../raw/application-user-guide/agent-development/application-gallery/edu-tutor/brief-introduction-of-edu-tutor.md) · [官网](https://help.aliyun.com/zh/model-studio/brief-introduction-of-edu-tutor)
 - [API参考](../../raw/application-user-guide/agent-development/application-gallery/edu-tutor/api-reference-edututor.md) · [官网](https://help.aliyun.com/zh/model-studio/api-reference-edututor)
-- [API概览](../../raw/_short/api-edututor-2025-07-07-overview-1dd858f538505e0d.md) · [官网](https://help.aliyun.com/zh/model-studio/api-edututor-2025-07-07-overview)
 - [服务接入点](../../raw/_short/api-edututor-2025-07-07-endpoint-0aa9ef2d228fd4a9.md) · [官网](https://help.aliyun.com/zh/model-studio/api-edututor-2025-07-07-endpoint)
-- [授权信息](../../raw/_short/api-edututor-2025-07-07-ram-63cb19e612aed97b.md) · [官网](https://help.aliyun.com/zh/model-studio/api-edututor-2025-07-07-ram)
 - [API目录](../../raw/_short/api-edututor-2025-07-07-dir-a9fb53fd4b461e97.md) · [官网](https://help.aliyun.com/zh/model-studio/api-edututor-2025-07-07-dir)
 - [CutQuestions - 试卷切题](../../raw/_short/api-edututor-2025-07-07-cutquestions-d43f2005056ec8d2.md) · [官网](https://help.aliyun.com/zh/model-studio/api-edututor-2025-07-07-cutquestions)
 - [AnswerSSE - 解题辅导](../../raw/_short/api-edututor-2025-07-07-answersse-fad2a3067ffbde23.md) · [官网](https://help.aliyun.com/zh/model-studio/api-edututor-2025-07-07-answersse)
+- [API概览](../../raw/_short/api-edututor-2025-07-07-overview-1dd858f538505e0d.md) · [官网](https://help.aliyun.com/zh/model-studio/api-edututor-2025-07-07-overview)
+- [授权信息](../../raw/_short/api-edututor-2025-07-07-ram-63cb19e612aed97b.md) · [官网](https://help.aliyun.com/zh/model-studio/api-edututor-2025-07-07-ram)
 
 

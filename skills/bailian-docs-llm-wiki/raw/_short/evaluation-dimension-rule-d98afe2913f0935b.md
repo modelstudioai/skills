@@ -87,7 +87,7 @@ source_url: https://help.aliyun.com/zh/model-studio/evaluation-dimension-rule
 -   **JSON 格式校验**/**JSON 内容匹配度**：验证 JSON 格式合法性/深度对比 JSON 键值内容。
 -   **推理格式校验**/**推理工具格式校验**：验证推理过程与工具调用 JSON 的格式合规性。
 
-其中**包含全部子串**、**包含任意子串**、**正则匹配**三个模板以评测数据的 **extra** 自定义字段（见[评测集格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#sec-eval-set)）作为评估入参。
+其中**包含全部子串**、**包含任意子串**、**正则匹配**三个模板以评测数据的 **extra** 自定义字段（见[评测集格式](../model-user-guide/model-training/model-data-overview/text-generation-tuning-data-upload-rules.md#sec-eval-set)）作为评估入参。
 
 <a id="相似度算法选择"></a>
 

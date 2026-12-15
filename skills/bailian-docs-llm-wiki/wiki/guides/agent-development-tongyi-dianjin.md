@@ -1,42 +1,43 @@
 # agent development tongyi dianjin
 
-通义点金是基于阿里云千问大模型构建的金融领域专用应用，通过智能体和模型服务提供垂直场景支持。开发者可通过百炼平台接入其 API，根据业务需求选择标准版或高级版以平衡性能与成本。
+通义点金是基于阿里云千问大模型构建的金融领域专用智能体应用，旨在通过金融业务智能体和专用模型提供精准的金融服务能力。开发者可通过百炼平台接入该应用，利用其强大的文档解析与语义理解能力，快速构建面向金融场景的 AI 助手或自动化工作流。
 
 ### 核心功能与版本差异
 
-通义点金主要提供金融业务智能体及金融模型调用能力。产品分为两个版本，关键区别在于限流阈值和文档解析能力：
+通义点金主要提供金融领域的模型推理服务，支持标准版和高级版两种产品形态，两者在性能限制和功能特性上存在显著差异：
 
-*   **标准版**：适用于常规业务场景，限流为 60 QPM（每分钟请求数）。
-*   **高级版**：适用于对性能和文档解析效果有精细要求的场景，限流提升至 300 QPM，并支持使用 Pro 版文档解析模型。
+*   **标准版**：适用于常规业务场景，限流为 60 QPM（每分钟不超过 60 次请求）。
+*   **高级版**：适用于对性能和文档解析效果有精细要求的场景，限流提升至 300 QPM，并额外支持 Pro 版文档解析模型。
 
-详细的产品定义及版本特性可参考 [产品简介](../../raw/application-user-guide/agent-development/application-gallery/tongyi-dianjin/tongyi-dianjin-overview.md)。
+详细的产品定位及版本对比信息，请参考 [产品简介](../../raw/application-user-guide/agent-development/application-gallery/tongyi-dianjin/tongyi-dianjin-overview.md)。
 
-### 计费规则与参数
+### 计费规则与成本估算
 
-通义点金采用按实际消耗 Token 后付费的模式，仅开通服务不产生费用。计费逻辑基于输入和输出的总 Token 数，具体单价如下：
+通义点金采用按实际消耗 Token 后付费的模式，开通服务本身不产生费用。计费逻辑基于调用模型的输入和输出总 Token 数进行计算，并按每小时使用量出账。
 
-| 产品版本 | 计费单价（每千 Token） |
-| :--- | :--- |
-| 标准版 | 0.01 元 |
-| 高级版 | 0.1 元 |
+| 产品版本 | 计费单价（每千 Token） | 适用场景建议 |
+| :--- | :--- | :--- |
+| 标准版 | 0.01 元 | 低频调用、基础问答、非复杂文档处理 |
+| 高级版 | 0.1 元 | 高频并发、高精度文档解析、复杂金融分析 |
 
-> **注意**：高级版的单位价格（0.1 元/千 Token）是标准版（0.01 元/千 Token）的 10 倍。虽然高级版提供了更高的并发限制和更强的解析能力，但在高流量场景下需仔细评估成本效益比。
+> **注意**：若您的可用额度（包括阿里云账号余额和代金券）低于待结算的账单金额，系统将发送余额不足提醒，可能导致服务中断。建议在费用与成本中心定期查看明细账单。
 
-计费周期为每小时结算一次，开发者可在阿里云费用与成本中心的明细账单中查询消费记录。若账户可用额度低于待结算金额，系统将发送余额不足提醒。关于具体的计费入口和账单查询路径，请参见 [产品简介](../../raw/application-user-guide/agent-development/application-gallery/tongyi-dianjin/tongyi-dianjin-overview.md) 中的“计费规则”章节。
+### 使用方式与接入入口
 
-### 使用方式与支持
+开发者可通过以下方式体验和使用通义点金：
 
-开发者可以通过以下途径接入和使用通义点金：
+1.  **Web 端体验**：直接访问 [点金产品使用页面](https://dianjin.biz.aliyun.com/) 进行功能测试。
+2.  **API 集成**：通过百炼平台的 API 接口进行程序化调用。具体的接口参数定义、请求示例及错误码说明，请查阅官方文档中的 [通义点金](../../raw/application-user-guide/agent-development/application-gallery/tongyi-dianjin.md) 章节下的 API 参考部分。
 
-1.  **API 集成**：通过百炼平台的 API 参考文档进行程序化调用。具体的接口定义、参数说明及代码示例请查阅 [API参考](../../raw/application-user-guide/agent-development/application-gallery/tongyi-dianjin/api-reference-3.md)。
-2.  **控制台体验**：登录 [点金产品使用页面](https://dianjin.biz.aliyun.com/) 进行可视化体验和测试。
-3.  **技术支持**：如遇问题，可联系客户服务经理或加入钉钉客服群（群号：132335001643）进行咨询。
+### 限制与注意事项
 
-在开发过程中，建议优先阅读 [通义点金](../../raw/application-user-guide/agent-development/application-gallery/tongyi-dianjin.md) 的主页索引，以获取最新的产品动态和文档结构指引。
+*   **QPS/QPM 限制**：务必根据所选版本遵守相应的限流策略，超出限制将导致请求失败。如需更高并发，请联系客户服务经理评估升级方案。
+*   **文档解析能力**：仅高级版支持 Pro 版文档解析模型，若业务涉及大量非结构化金融文档的高精度提取，必须选择高级版。
+*   **技术支持**：如遇技术疑问，可加入钉钉客服群（群号：132335001643）或联系专属客户经理获取支持。
 
 ## 来源文档
 
-- [通义点金](../../raw/application-user-guide/agent-development/application-gallery/tongyi-dianjin.md) · [官网](https://help.aliyun.com/zh/model-studio/tongyi-dianjin)
 - [产品简介](../../raw/application-user-guide/agent-development/application-gallery/tongyi-dianjin/tongyi-dianjin-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/tongyi-dianjin-overview)
+- [通义点金](../../raw/application-user-guide/agent-development/application-gallery/tongyi-dianjin.md) · [官网](https://help.aliyun.com/zh/model-studio/tongyi-dianjin)
 
 

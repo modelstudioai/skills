@@ -70,7 +70,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
 
-**deepseek-v4.1-flash-1017**
+**deepseek-v4.1-flash-1214**
 
 文本生成
 
@@ -78,7 +78,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/deepseek-v4.1-flash-1017)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/deepseek-v4.1-flash-1214)[
 
 ![](https://img.alicdn.com/imgextra/i4/O1CN01KzHLBW1LISVEUaotl_!!6000000001276-2-tps-56-56.png)
 

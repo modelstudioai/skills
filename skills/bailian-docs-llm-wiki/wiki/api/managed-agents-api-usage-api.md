@@ -1,77 +1,82 @@
 # managed agents api usage api
 
-Managed Agents 用量 API 提供对 Token 消耗、模型调用、工具调用及运行时长的查询能力，支持按工作空间（Workspace）、Agent 或 Session 维度进行统计。开发者可通过该接口获取指定时间范围内的用量汇总数据，或查看按小时、天、月粒度的用量趋势变化，以便进行成本监控与性能分析。
+Managed Agents 用量 API 提供对 Token 消耗、模型调用、工具调用及运行时长的查询能力，支持按工作空间（Workspace）、Agent 或 Session 维度获取数据。开发者可通过该接口实现成本监控、性能分析及异常排查，主要包含“用量汇总”和“用量趋势”两个核心接口。
 
 ## 核心功能与接口
 
-用量 API 主要包含两个核心接口，分别用于获取静态汇总数据和动态趋势数据：
+用量 API 主要分为两类查询场景，具体定义参见 [Usage 概览](../../raw/application-api-reference/managed-agents-api/usage-api/usage-api-overview.md)：
 
-| 接口 | 用途 | 适用维度 |
-| :--- | :--- | :--- |
-| `POST /usage/summary` | 查询用量汇总及模型、工具明细 | Workspace, Agent, Session |
-| `POST /usage/trend` | 分页查询用量趋势，每个时间段包含详细指标 | Workspace, Agent |
+1.  **查询用量汇总 (`POST /usage/summary`)**
+    *   **用途**：获取指定时间范围内工作空间或 Agent 的总量统计，以及单个 Session 自创建以来的累计用量。
+    *   **返回内容**：包含 `total`（汇总指标）、`models`（按模型分组明细）和 `tools`（按工具来源和名称分组明细）。
+    *   **特点**：一次性返回全部明细，不支持分页；Session 维度固定查询生命周期累计值，不使用时间范围参数。
 
-> **注意**：Session 维度的汇总查询固定返回生命周期累计用量，不支持自定义时间范围和粒度选择；而 Workspace 和 Agent 维度则支持灵活的时间区间配置。详见 [Usage 概览](../../raw/application-api-reference/managed-agents-api/usage-api/usage-api-overview.md)。
+2.  **查询用量趋势 (`POST /usage/trend`)**
+    *   **用途**：按小时、自然日或自然月分页查询工作空间或 Agent 的用量变化趋势。
+    *   **返回内容**：每个时间段（Point）包含该时段的 `total`、`models` 和 `tools` 明细。
+    *   **特点**：支持分页，结果按时间升序排列；仅支持 `workspace` 和 `agent` 维度，不支持 `session`。
 
 ## 关键参数说明
 
-### 1. 查询维度 (`dimension`)
--   **取值**：`workspace`、`agent`、`session`（区分大小写）。
--   **约束**：
-    -   `workspace`：必传 `time_range`，不传 `agent_id`、`session_id`。
-    -   `agent`：必传 `agent_id` 和 `time_range`，可选 `agent_version`。
-    -   `session`：仅传 `session_id`，**不接受** `time_range` 或 `granularity`。
+### 通用参数
+*   **认证与环境**：请求需携带有效的 API Key，基地址由环境变量 `AGENTSTUDIO_URL` 指定，格式为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio`。
+*   **时间格式**：起止时间必须使用带时区的秒级 RFC 3339 字符串（如 `2026-11-02T10:00:30+08:00`），不接受 Unix 时间戳或缺少时区的字符串。响应中的时间统一转换为 UTC+8 (`+08:00`)。
 
-### 2. 时间范围与格式 (`time_range`)
--   **格式要求**：必须使用带时区的秒级 RFC 3339 字符串（如 `2026-11-02T10:00:30+08:00`）。
--   **禁止项**：不接受 Unix 时间戳、缺少时区的字符串或包含小数秒的时间格式。
--   **对齐规则**：服务会根据 UTC+8 时区将起止时间自动对齐到完整的时间段（整点、自然日或自然月），实际统计区间以响应中的 `query_range` 为准。
+### 维度与筛选 (`dimension`)
+*   **`workspace`**：查询当前工作空间整体用量。必传 `time_range`，不传 `agent_id` 或 `session_id`。
+*   **`agent`**：查询指定 Agent 的用量。必传 `agent_id` 和 `time_range`，可选 `agent_version`（不传则合并所有版本）。
+*   **`session`**：查询指定 Session 的累计用量。仅用于 `/usage/summary`，必传 `session_id`，**不传** `time_range` 和 `granularity`。
 
-### 3. 粒度选择 (`granularity`)
--   **取值**：`hour`、`day`、`month`。
--   **默认行为**：若省略该参数，系统根据查询区间长度自动选择：
-    -   ≤ 72 小时：`hour`
-    -   > 72 小时且跨度 ≤ 3 个日历月：`day`
-    -   其他情况：`month`
+### 粒度选择 (`granularity`)
+若未显式指定 `granularity`，系统将根据时间区间自动选择：
+*   **Hour**：区间不超过 72 小时。
+*   **Day**：区间超过 72 小时，且终点在起点后 3 个日历月内（UTC+8）。
+*   **Month**：其他情况。
+> **注意**：实际统计区间会按 UTC+8 对齐到完整的时间段边界（如整点、每日 00:00、每月 1 日 00:00）。响应的 `query_range` 字段将返回对齐后的实际起止时间。
 
-### 4. 分页参数 (仅 Trend 接口)
--   `page_size`：每页返回的时间段数量，范围 1~100，默认 100。
--   `page_token`：续页游标，需原样传入上一页返回的 `next_page_token`。游标有效期为 15 分钟，失效后需重新从第一页查询。
+## 数据结构与指标解读
 
-## 使用方式示例
+用量对象结构在汇总和趋势接口中保持一致，详见 [Usage 概览](../../raw/application-api-reference/managed-agents-api/usage-api/usage-api-overview.md)。每个指标包含 `value` 和 `unit` 两个字段。
 
-以下示例展示如何查询当前工作空间在指定时间段内的小时级用量趋势：
+### 主要指标 (`total`)
+| 字段 | 单位 | 说明 |
+| :--- | :--- | :--- |
+| `input_tokens` / `output_tokens` | tokens | 输入/输出 Token 数 |
+| `total_tokens` | tokens | 输入与输出之和（任一项未知则为 null） |
+| `cache_read_tokens` | tokens | 缓存读取 Token 数（已包含在 input 中，勿重复叠加） |
+| `cache_hit_ratio` | ratio | 缓存命中率 (0.4 表示 40%) |
+| `model_call_count` | count | 模型调用次数（含成功与失败） |
+| `tool_call_count` | count | 工具调用次数（含成功、失败及未结束） |
+| `runtime_ms` | ms | 已结算的运行时长（毫秒） |
+| `turns` | count | 交互轮数（基于 `role=user` 事件） |
 
-```bash
-curl -X POST "$AGENTSTUDIO_URL/usage/trend" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "dimension": "workspace",
-    "time_range": {
-      "start_time": "2026-11-02T10:15:30+08:00",
-      "end_time": "2026-11-02T14:00:01+08:00"
-    },
-    "granularity": "hour",
-    "page_size": 10
-  }'
-```
-
-响应结构中包含 `total`（汇总指标）、`models`（按模型分组明细）和 `tools`（按工具来源和名称分组明细）。每个指标对象均包含 `value` 和 `unit` 字段，例如 `{"value": 1000, "unit": "tokens"}`。
+### 明细数组 (`models` & `tools`)
+*   **Models**：按 `model_name` 分组，包含该模型的 Token 消耗、调用次数及失败次数。
+*   **Tools**：按 `source` (builtin/mcp/custom) 和 `tool_name` 分组，仅包含调用次数和失败次数，**不包含** Token 或运行时长指标。
 
 ## 限制与注意事项
 
-1.  **数据更新延迟**：统计结果随用量处理持续更新，最近发生的调用可能尚未反映在结果中。`data_updated_at` 仅表示已知数据的最新更新时间，不代表数据已完全结算。
-2.  **明细项上限**：单次请求返回的模型与工具明细项合计上限为 **100,000**。若超出此限制，接口将返回 HTTP 400 错误码 `query_limit_exceeded`。建议缩小时间范围、切换更细粒度或减小 `page_size` 以避免超限。
-3.  **空值处理**：当指标未知时，`value` 返回 `null` 而非 `0`。计算比例指标（如缓存命中率）时，需先合计分子分母再重新计算，不能直接对子项的比例进行平均。
-4.  **频率限制**：Summary 和 Trend 接口共用主账号和工作空间维度的频率限制。收到 HTTP 429 错误时，应降低并发请求数并稍后重试。
-5.  **身份鉴权**：请求体中的账号或空间字段无法覆盖网关鉴权身份，一次请求仅能查询 Endpoint 对应工作空间的用量。具体认证配置请参考 [Usage 概览](../../raw/application-api-reference/managed-agents-api/usage-api/usage-api-overview.md) 中的前提条件部分。
+1.  **数据更新延迟**：统计结果随用量处理持续更新，最近发生的调用可能尚未反映在结果中。`data_updated_at` 仅表示已知数据的最新更新时间，不代表数据完全同步。
+2.  **空值处理**：指标未知时 `value` 为 `null`，已知零用量返回 `0`。**严禁**将 `null` 当作 `0` 进行计算。
+3.  **明细上限**：单次请求返回的模型与工具明细项合计上限为 **100,000**。超出时返回 HTTP 400 `query_limit_exceeded`。建议缩小时间范围、切换更细粒度或减小 `page_size`。
+4.  **分页游标有效期**：趋势接口的 `next_page_token` 有效期为 **15 分钟**。续页时必须保持原始查询条件（账号、空间、维度、Agent、时间边界等）完全一致，否则返回 HTTP 400 `invalid_page_token`。游标过期返回 HTTP 410 `page_token_expired`，需重新从第一页查询。
+5.  **频率限制**：两个用量接口共用主账号和工作空间维度的 QPS 限制，收到 HTTP 429 时应降低并发并重试。
+
+## 错误码参考
+
+常见错误码及处理方式如下（详细列表见 [Usage 概览](../../raw/application-api-reference/managed-agents-api/usage-api/usage-api-overview.md)）：
+
+*   **400 `invalid_parameter`**：参数格式错误、不支持的维度或粒度、时间格式非法。
+*   **400 `query_limit_exceeded`**：明细项超过 100,000 上限。
+*   **404 `not_found`**：Session ID 不存在或不属于当前工作空间（仅 Session 汇总）。
+*   **410 `page_token_expired`**：分页游标失效。
+*   **429 `rate_limit`**：触发频率限制。
 
 ## 来源文档
 
 - [Usage](../../raw/application-api-reference/managed-agents-api/usage-api.md) · [官网](https://help.aliyun.com/zh/model-studio/usage-api)
 - [Usage 概览](../../raw/application-api-reference/managed-agents-api/usage-api/usage-api-overview.md) · [官网](https://help.aliyun.com/zh/model-studio/usage-api-overview)
-- [查询用量趋势](../../raw/application-api-reference/managed-agents-api/usage-api/usage-trend.md) · [官网](https://help.aliyun.com/zh/model-studio/usage-trend)
 - [查询用量汇总](../../raw/application-api-reference/managed-agents-api/usage-api/usage-summary.md) · [官网](https://help.aliyun.com/zh/model-studio/usage-summary)
+- [查询用量趋势](../../raw/application-api-reference/managed-agents-api/usage-api/usage-trend.md) · [官网](https://help.aliyun.com/zh/model-studio/usage-trend)
 
 

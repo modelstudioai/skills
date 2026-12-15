@@ -77,7 +77,7 @@ DPO、CPT、RL、OPD 训练方法、云存储挂载仅支持北京地域。
 
 ## 数据准备
 
-准备高质量数据是模型调优效果的关键。各训练方式（SFT/DPO/CPT 文本生成）的推荐数据量详见[调优数据上传规则](../../../_short/text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#ao7nn4pajyv00)。
+准备高质量数据是模型调优效果的关键。各训练方式（SFT/DPO/CPT 文本生成）的推荐数据量详见[调优数据格式与上传规则](text-generation-tuning-data-upload-rules.md#ao7nn4pajyv00)。
 
 视觉理解和图生视频训练集暂无官方推荐数据量，建议根据实际场景准备充足样本。
 
@@ -87,9 +87,9 @@ DPO、CPT、RL、OPD 训练方法、云存储挂载仅支持北京地域。
 
 ### 数据格式与模板
 
-各训练场景（SFT 文本/视觉理解（图/视频→文本）、DPO、CPT、评测集）的数据文件格式规格详见[调优数据上传规则](../../../_short/text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#w80m77fe66000)。
+各训练场景（SFT 文本/视觉理解（图/视频→文本）、DPO、CPT、评测集）的数据文件格式规格详见[调优数据格式与上传规则](text-generation-tuning-data-upload-rules.md#w80m77fe66000)。
 
-建议在**数据管理**创建数据集页面下载对应场景的数据模板，按模板结构准备数据可避免导入失败。评测集支持**文本生成（prompt&completion）**单轮格式与**文本生成（ChatML-messages）**多轮对话格式，多模态场景（视觉理解、文生图片、图生图片、图生视频）的评测集为 Zip 压缩包格式，详细字段规格与示例见[调优数据上传规则-评测集格式](../../../_short/text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#sec-eval-set)。
+建议在**数据管理**创建数据集页面下载对应场景的数据模板，按模板结构准备数据可避免导入失败。评测集支持**文本生成（prompt&completion）**单轮格式与**文本生成（ChatML-messages）**多轮对话格式，多模态场景（视觉理解、文生图片、图生图片、图生视频）的评测集为 Zip 压缩包格式，详细字段规格与示例见[调优数据格式与上传规则-评测集格式](text-generation-tuning-data-upload-rules.md#sec-eval-set)。
 
 数据多样性和扩充策略请参考[模型调优](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)文档。评测集应准备一份数据不重叠的独立集合，用于客观评估模型泛化能力。
 

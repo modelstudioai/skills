@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-14",
-  "totalFamilies": 133,
-  "totalModels": 357,
+  "updatedAt": "2026-12-15",
+  "totalFamilies": 134,
+  "totalModels": 359,
   "profileCoverage": {
-    "full": 355,
+    "full": 357,
     "partial": 0,
     "structured-only": 2,
     "none": 0
@@ -12,7 +12,7 @@
     "TG": 36,
     "VG": 18,
     "IG": 18,
-    "ASR": 11,
+    "ASR": 12,
     "Reasoning": 9,
     "TTS": 9,
     "Realtime-ASR": 5,
@@ -29,7 +29,7 @@
     "3D-generation": 1
   },
   "providerDistribution": {
-    "qwen": 66,
+    "qwen": 67,
     "qwen-domain-model": 26,
     "wan": 13,
     "mini-max": 4,
@@ -191,14 +191,15 @@
       "providers": [
         "deepseek"
       ],
-      "itemCount": 6,
+      "itemCount": 7,
       "items": [
         "deepseek-r1-distill-qwen-1.5b",
         "deepseek-v4-flash-0731",
         "deepseek-v4-pro",
         "deepseek-v4-pro-0813",
         "deepseek-v4.1-flash",
-        "deepseek-v4.1-flash-1017"
+        "deepseek-v4.1-flash-1017",
+        "deepseek-v4.1-flash-1214"
       ],
       "maxContextWindow": 1000000
     },
@@ -502,6 +503,21 @@
         "MiniMax/MiniMax-M4"
       ],
       "maxContextWindow": 1048576
+    },
+    {
+      "slug": "paraformer-8k-v2",
+      "name": "Paraformer语音识别-8k-v2",
+      "primaryCapability": "ASR",
+      "capabilities": [
+        "ASR"
+      ],
+      "providers": [
+        "qwen"
+      ],
+      "itemCount": 1,
+      "items": [
+        "paraformer-8k-v2"
+      ]
     },
     {
       "slug": "paraformer-realtime-8k-v2",

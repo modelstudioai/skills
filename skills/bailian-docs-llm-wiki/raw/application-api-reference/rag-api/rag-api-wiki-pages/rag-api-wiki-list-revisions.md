@@ -148,7 +148,7 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/revisions/list" \
 | `page_number` | integer | 当前页码。 |
 | `page_size` | integer | 当前每页条数。 |
 | `total_count` | integer | 符合条件的历史版本总数。 |
-| `rows` | array<object> | 历史版本列表，按版本号从大到小排列。不含页面当前版本，无历史版本时为 `[]`。 子字段见下表。 |
+| `rows` | array<object> | 历史版本列表，按版本号从大到小排列。不含页面当前版本，无历史版本时为 `[]`。元素字段见下表。 |
 
 **`rows` 子字段**
 

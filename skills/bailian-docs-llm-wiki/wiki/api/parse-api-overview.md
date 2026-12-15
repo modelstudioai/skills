@@ -1,94 +1,78 @@
 # parse api overview
 
-ParseX API 提供基于 DashScope 网关的文档解析与结构化信息抽取服务，支持将 PDF、Word、图片及音视频转换为 Markdown 或 JSON 格式。所有接口均采用异步调用模式，通过提交任务获取 `biz_id`，随后轮询查询结果直至任务完成。本文档概述了 API 的基础协议、认证方式、核心功能模块及关键限制。
+ParseX API 提供基于 DashScope 网关的文档解析与结构化信息抽取服务，支持将 PDF、Word、图片及音视频转换为 Markdown 或 JSON 格式。该服务采用异步调用模式，开发者需先提交任务获取 `biz_id`，随后轮询查询接口直至任务完成。所有请求均通过 HTTPS 协议以 POST 方法发送，并使用百炼 API Key 进行鉴权。
 
-## 基础协议与认证
+## 核心功能与服务地址
 
-### 服务地址与协议
-所有 ParseX 接口统一使用以下 HTTPS 端点，路径前缀为 `/api/v2/apps/parse-x`：
+ParseX API 主要包含两大功能模块：**文档解析**（Document Parsing）和 **字段抽取**（Field Extraction）。
+
+*   **文档解析**：将非结构化文档（如 PDF、Word、图片）或音视频文件解析为布局信息、Markdown 文本或分段结果。
+*   **字段抽取**：基于用户定义的 JSON Schema，从文档中精准提取指定字段的结构化数据。
+
+所有接口统一使用以下服务地址前缀：
 ```bash
 https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/parse-x
 ```
-- **方法**：所有接口均使用 `POST` 方法。
-- **格式**：请求体和响应体均为 JSON 格式，字符集 UTF-8。
-- **安全**：仅支持 HTTPS，不支持 HTTP。
+具体路径包括 `/parse/submit`、`/parse/result`、`/extract/submit` 和 `/extract/result`。详见 [API 概览](../../raw/application-api-reference/api-overview.md)。
 
-### 认证方式
-API 采用百炼 **API Key** 进行鉴权。开发者需在控制台获取以 `sk-` 开头的 `DASHSCOPE_API_KEY`，并在每个请求的 Header 中携带：
-```http
-Authorization: Bearer $DASHSCOPE_API_KEY
-Content-Type: application/json
-```
-> **注意**：RAM 子账号需获得相应权限授权后方可调用。建议将 API Key 存储在环境变量中，避免硬编码在代码仓库里。详见 [认证](../../raw/application-api-reference/api-overview/authentication.md)。
+## 认证与安全
 
-## 核心功能模块
+调用 ParseX API 必须携带有效的百炼 API Key。请在控制台获取以 `sk-` 开头的 `DASHSCOPE_API_KEY`，并在每个请求的 Header 中配置：
 
-ParseX API 主要包含两大功能模块：**文档解析**和**字段抽取**。两者均遵循“提交任务 -> 获取 ID -> 轮询结果”的异步流程。
-
-### 1. 文档解析 (Document Parsing)
-用于将非结构化文档（PDF, Word, 图片）或多媒体文件（音频, 视频）转换为可读的结构化内容（如 Markdown）。
-
-- **输入类型**：支持在线单文件和离线批量清单。
-- **输出格式**：目前主要支持 `markdown` 格式，可配置表格输出样式（Markdown 或 HTML）。
-- **特殊能力**：
-    - **文档**：支持页眉页脚解析、坐标返回、图片描述生成。
-    - **音视频**：支持人声分离、剧情解析、摘要生成及自定义抽帧策略。
-- **详细参数**：参见 [提交解析任务](../../raw/application-api-reference/api-overview/document-parsing/parse-submit.md)。
-
-### 2. 字段抽取 (Field Extraction)
-用于根据定义的 JSON Schema，从图文材料中精准提取指定字段的信息。
-
-- **输入来源**：支持直接传入文件 URL，或复用此前已完成的解析任务结果（`parsed_file_biz_id`）。
-- **Schema 定义**：必须提供标准的 JSON Schema 对象来定义需要抽取的字段结构。
-- **结果特性**：返回结构化 JSON 数据，并可选包含引用信息（Citations），标明数据来源的具体页码和坐标。
-- **限制**：**抽取接口不支持音视频输入**，仅适用于文档和图片。详见 [提交抽取任务](../../raw/application-api-reference/api-overview/field-extraction/extract-submit.md)。
-
-## 关键参数说明
-
-在调用提交接口时，以下参数对处理逻辑有重要影响：
-
-| 参数 | 说明 | 注意事项 |
+| Header | 必填 | 说明 |
 | :--- | :--- | :--- |
-| `file_url` / `batch_job_url` | 文件来源 | 二者互斥。`file_url` 用于在线实时任务；`batch_job_url` 指向 JSON 数组格式的离线批量任务清单。 |
-| `config_id` / `processing` | 处理配置 | 若同时提供，内联 `processing` 配置优先生效。离线批量任务中，所有子任务共用同一配置。 |
-| `parsed_file_biz_id` | 复用解析结果 | 仅在抽取任务中使用。复用的解析结果必须在 **7 天保留期** 内，且类型匹配。 |
-| `output.oss_config` | OSS 输出 | 若需将结果写入客户自有 OSS Bucket，需提供完整的 AccessKey 和 Endpoint 信息。 |
+| `Authorization` | 是 | `Bearer $DASHSCOPE_API_KEY` |
+| `Content-Type` | 是 | `application/json` |
 
-## 异步调用流程与状态管理
+> **注意**：API Key 具有账号级权限，严禁硬编码在代码仓库中。建议通过环境变量管理密钥，并定期轮转以降低泄露风险。RAM 子账号需获得相应授权后方可调用。详见 [认证](../../raw/application-api-reference/api-overview/authentication.md)。
 
-所有任务提交后返回 `biz_id`（在线）或 `biz_id_list`（离线）。调用方需使用对应的结果查询接口轮询状态。
+## 关键参数与使用方式
 
-1.  **提交任务**：调用 `/parse/submit` 或 `/extract/submit`。
-2.  **轮询状态**：调用 `/parse/result` 或 `/extract/result`，检查 `data.status`。
-    -   `init` / `processing`：任务进行中，继续轮询。
-    -   `success`：任务成功，读取结果。
-    -   `failed`：任务失败，结合错误码排查。
-3.  **获取结果**：
-    -   **解析结果**：当 `status` 为 `success` 时，可通过 `step_start` 和 `step_size` 分页拉取 `layouts` 或 `segments`，或直接获取 `output_format_result` 中的文件 URL。
-    -   **抽取结果**：当 `status` 为 `success` 时，直接读取 `extract_result_json` 和 `fields` 数组。
+### 1. 提交任务 (Submit)
 
-> **注意**：对于离线批量任务，需对列表中的每个子任务独立执行上述轮询流程。部分子任务可能因参数错误单独失败，不影响其他子任务的处理。
+无论是解析还是抽取，提交任务时均需指定输入源和处理配置。
 
-## 限制与常见错误
+*   **输入源选择**：
+    *   **在线单文件**：使用 `file_url` 参数。
+    *   **离线批量任务**：使用 `batch_job_url` 参数，指向一个包含多个子任务信息的 JSON 数组 URL。离线业务单次最多支持 200 个子任务。
+    *   **复用解析结果**（仅抽取）：使用 `parsed_file_biz_id` 引用之前已完成的解析任务 ID，避免重复解析。
+*   **处理配置**：
+    *   可通过 `config_id` 引用控制台保存的配置。
+    *   或通过 `processing` 对象内联配置。若两者同时存在，`processing` 优先生效。
+    *   **解析特有参数**：支持 `page_index`（页码范围）、`head_foot`（页眉页脚）、`layout_position`（坐标返回）以及音视频特有的 `enable_diarization`（人声分离）、`frame_extraction`（抽帧配置）等。
+    *   **抽取特有参数**：必须提供 `extract_schema`（JSON Schema 定义），可选 `citation_required`（是否返回引用原文）和 `allow_inference`（是否允许推断）。
 
-### 文件大小与数量限制
-- **单个文档**：最大支持 1 GB，页数上限 1.5 万页。
-- **单张图片**：最大支持 20 MB。
-- **离线批量任务**：单次请求最多支持 200 个子任务，超过部分不处理。
+详见 [提交解析任务](../../raw/application-api-reference/api-overview/document-parsing/parse-submit.md) 和 [提交抽取任务](../../raw/application-api-reference/api-overview/field-extraction/extract-submit.md)。
 
-### 结果保留期
-- **解析结果**：默认保留 **30 天**。超过期限后调用结果接口会报错 `ParseResultExpired`。
-- **复用解析结果**：若在抽取任务中复用解析结果，该结果必须在 **7 天** 内有效，否则报错 `ParseResultNotReusable`。
+### 2. 查询结果 (Result)
 
-> **矛盾提示**：[API 概览](../../raw/application-api-reference/api-overview/api-overview.md) 中提到解析结果保留期为 30 天，而 [提交抽取任务](../../raw/application-api-reference/api-overview/field-extraction/extract-submit.md) 中强调复用解析结果需在 7 天内。请开发者注意区分“原始解析结果的存储有效期”与“跨任务复用时的时效性要求”，建议在解析完成后尽快发起抽取请求。
+提交成功后，接口返回 `biz_id`（在线）或 `biz_id_list`（离线）。开发者需轮询对应的结果接口：
 
-### 常见错误码处理
-- **`ResultNotReady` (409)**：任务尚未完成，请使用原 `biz_id` 继续轮询。
-- **`FileDownloadFailed` (400)**：文件下载失败，通常不可重试，请检查 URL 有效性。
-- **`UnsupportedFileType` (400)**：抽取任务尝试传入音视频文件，请改用解析任务或转换文件格式。
-- **`InvalidSchema` (400)**：抽取任务的 JSON Schema 格式无效，请校验 Schema 语法。
+*   **状态判断**：检查响应中的 `data.status`。
+    *   `init` / `processing`：任务进行中，继续轮询。
+    *   `success`：任务完成，读取结果。
+    *   `failed`：任务失败，结合错误码排查。
+*   **分页拉取**：对于大文档，解析结果可能分片返回。使用 `step_start` 和 `step_size` 控制每次拉取的布局（layouts）或段落（segments）数量。当 `status` 为 `success` 且全部分片拉取完毕后，才会返回最终的 `output_format_result`（如 Markdown 文件 URL）。
 
-更多错误详情及处理建议，请参考 [ParseX API 错误码](../../raw/application-api-reference/api-overview/errors.md)。
+## 限制与注意事项
+
+在使用 ParseX API 时，请严格遵守以下限制，以避免任务失败：
+
+1.  **文件大小与页数限制**：
+    *   单个文档支持最大 1 GB，页数上限为 1.5 万页。
+    *   单张图片支持最大 20 MB。
+    *   超出限制将触发 `FileSizeExceeded` 或 `PageCountExceeded` 错误。
+2.  **文件格式支持**：
+    *   解析支持常见的 PDF、Word、图片及音视频格式。
+    *   **抽取不支持音视频输入**，仅支持图文类文档。若尝试对音视频结果进行抽取，将返回 `UnsupportedFileType` 错误。
+3.  **结果保留期**：
+    *   解析结果默认保留 30 天。超过此期限后，复用解析结果或查询旧任务将返回 `ParseResultExpired` 错误。
+    *   > **注意**：部分文档提及复用解析结果需在 7 天内有效，这与 30 天的通用保留期描述可能存在差异。建议在实际开发中以控制台最新配额说明为准，或在复用前确认任务状态。
+4.  **错误处理**：
+    *   `FileDownloadFailed` 通常不可重试，需检查 URL 有效性。
+    *   `FileDownloadTimeout` 可重试。
+    *   `ResultNotReady` 表示任务未完成，应继续轮询而非报错。
+    *   详细错误码含义见 [ParseX API 错误码](../../raw/application-api-reference/api-overview/errors.md)。
 
 ## 来源文档
 

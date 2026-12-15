@@ -1,57 +1,67 @@
 # agent development api quanmiaolightapp 2024 08 01 dir composition correction
 
-百炼平台全妙轻应用系列提供了作文批改相关的 API，支持单篇实时批改、图片 OCR 解析以及批量异步任务处理。开发者可通过这些接口实现从题目识别、内容提取到多维度评分及评语生成的完整自动化流程，适用于教育类 Agent 开发场景。
+百炼平台全妙轻应用系列提供了作文批改相关的 API，支持单篇实时批改、批量异步任务提交以及图片 OCR 解析。开发者可通过这些接口实现从文本输入到结构化评分结果的全流程自动化处理，适用于教育类 Agent 开发场景。
 
-### 核心功能与模型支持
+## 核心功能与模型支持
 
-该模块主要包含四个核心接口，分别对应不同的业务需求：
+该模块主要包含三个核心能力：实时作文批改、批量任务处理和图片内容提取。
 
-1.  **RunEssayCorrection**：用于单篇作文的同步批改。支持传入年级、学科、总分等上下文信息，返回详细的审阅结果、得分及推理过程。
-2.  **RunOcrParse**：用于将作文图片转换为文本。支持通过 URL 或 FileKey 输入图片，调用 OCR 模型提取文字内容，为后续批改提供数据基础。
-3.  **SubmitEssayCorrectionTask**：用于提交批量作文批改任务。适合处理大量学生作业的场景，采用异步模式，返回任务 ID。
-4.  **GetEssayCorrectionTask**：用于查询批量任务的执行状态和最终结果。需配合 `SubmitEssayCorrectionTask` 使用，轮询获取批改详情。
+### 支持的批改模型
+在调用批改接口时，可通过 `modelId` 参数指定不同的模型策略。根据 [RunEssayCorrection](../../raw/_short/api-quanmiaolightapp-2024-08-01-runessaycorrecti-d201fc8a34dcfe56.md) 文档，目前支持以下模型：
 
-在模型选择上，系统默认使用“作文批改模型 1”（`qwen-correction-v1`），同时也支持轻量级模型（`qwen-correction-v1-lite`）以降低延迟和成本。若需自定义评分标准，可使用“自定义批改模型”（`qwen-custom-correction-v1`）。具体模型列表及参数定义详见 [RunEssayCorrection](../../raw/_short/api-quanmiaolightapp-2024-08-01-runessaycorrecti-d201fc8a34dcfe56.md)。
+*   **qwen-correction-v1**：默认的作文批改模型，提供标准评分维度。
+*   **qwen-correction-v1-lite**：轻量级模型，适用于对延迟敏感或成本敏感的场景。
+*   **qwen-custom-correction-v1**：自定义批改模型，支持用户定义评分维度和细则（需配合 `dimensions` 参数使用）。
 
-### 关键参数说明
+> **注意**：[SubmitEssayCorrectionTask](../../raw/_short/api-quanmiaolightapp-2024-08-01-submitessaycorre-1a8bc4a27bf6934c.md) 中列出的模型 ID 与 RunEssayCorrection 保持一致，但需注意不同接口的参数结构差异。
 
-#### 通用路径参数
-所有接口均需指定 `workspaceId`（业务空间 ID），格式通常为 `llm-xxxxxxxx`。这是鉴权和资源隔离的关键标识。
+### 图片 OCR 解析
+若作文以图片形式存在，需先调用 `RunOcrParse` 接口将图片转换为文本。该接口支持通过 `url` 或 `fileKey` 传入图片资源，并返回识别后的纯文本内容，供后续批改接口使用。参考 [RunOcrParse - 图片OCR解析](../../raw/_short/api-quanmiaolightapp-2024-08-01-runocrparse-f7e2cdabacf0d9fe.md)。
 
-#### 批改请求参数 (RunEssayCorrection / SubmitEssayCorrectionTask)
-*   **grade** (string): 年级，如“初中一年级”。在批量任务中，子任务可单独指定，优先于公共值。
-*   **subject** (string): 学科，目前明确支持的可选值包括“语文”、“英语应用文”、“英语读后续写”。
-*   **question** (string): 作文题目。
-*   **answer** (string): 学生的作答内容。
-*   **modelId** (string): 指定使用的模型 ID。
-*   **dimensions** (array<object>): **仅当 `modelId` 为 `qwen-custom-correction-v1` 时生效**。允许开发者定义自定义评分维度，每个维度包含 `name`（名称）、`rubric`（细则描述）和 `maxScore`（满分）。这为个性化教学评估提供了灵活性。
+## 关键参数说明
 
-#### OCR 解析参数 (RunOcrParse)
-*   **url** / **fileKey**: 二选一，指定待解析的图片地址或 OSS Key。
-*   **modelId**: 默认可能指向视觉理解模型，文档示例中提及 `qwen3.7-plus`，建议根据实际控制台配置确认当前可用的 OCR 模型版本。
+### 通用路径参数
+所有接口均需传入 `workspaceId`（业务空间 ID），格式通常为 `llm-xxxxxxxx`。请确保当前 RAM 用户拥有对应空间的访问权限。
 
-### 使用方式与流程
+### 批改请求参数 (RunEssayCorrection / SubmitEssayCorrectionTask)
+| 参数名 | 类型 | 必填 | 描述 |
+| :--- | :--- | :--- | :--- |
+| grade | string | 否 | 年级，如 "初中一年级"、"高中二年级"。 |
+| subject | string | 否 | 学科，如 "语文"、"英语应用文"。 |
+| totalScore | integer | 否 | 作文总分，用于归一化评分。 |
+| question | string | 否 | 作文题目。 |
+| answer | string | 否 | 学生作答内容。 |
+| modelId | string | 否 | 指定使用的模型 ID，默认为 `qwen-correction-v1`。 |
+| dimensions | array | 否 | 自定义评分维度列表。**仅当 `modelId` 为 `qwen-custom-correction-v1` 时生效**。每个维度包含 `name`、`rubric`（细则）和 `maxScore`。 |
 
-#### 场景一：单篇实时批改
-直接调用 `POST /{workspaceId}/quanmiao/lightapp/runEssayCorrection`。请求体中包含题目和答案，响应将立即返回 `payload.output.text`（审阅结果）、`score`（得分）以及 `reasoningContent`（AI 思考过程）。此方式适合交互式聊天机器人中的即时反馈。
+### 批量任务特有参数 (SubmitEssayCorrectionTask)
+*   **tasks**: 数组对象，包含多个子任务。每个子任务可独立设置 `grade`、`subject` 等字段。
+*   **customId**: 用户自定义的任务标识符，用于在查询结果中匹配对应的输入数据，要求唯一。
 
-#### 场景二：图片转文字后批改
-首先调用 `POST /{workspaceId}/quanmiao/lightapp/runOcrParse` 获取纯文本内容。参考 [RunOcrParse - 图片OCR解析](../../raw/_short/api-quanmiaolightapp-2024-08-01-runocrparse-f7e2cdabacf0d9fe.md)，注意检查返回的 `text` 字段是否准确。随后将提取的文本作为 `answer` 参数，调用 `RunEssayCorrection` 进行批改。
+## 使用方式
 
-#### 场景三：批量异步处理
-1.  构建任务数组，调用 `POST /{workspaceId}/quanmiao/lightapp/submitEssayCorrectionTask`。每个子任务需包含唯一的 `customId` 以便追踪。
-2.  保存返回的 `taskId`。
-3.  定期调用 `GET /{workspaceId}/quanmiao/lightapp/getEssayCorrectionTask?taskId=xxx` 查询状态。
-4.  当 `data.status` 变为 `SUCCESSED` 时，遍历 `data.results` 获取每篇作文的评分和评语。详细的状态枚举值和错误处理逻辑见 [GetEssayCorrectionTask](../../raw/_short/api-quanmiaolightapp-2024-08-01-getessaycorrecti-c0bccf1ecea446bb.md)。
+### 1. 实时单篇批改
+直接调用 `POST /{workspaceId}/quanmiao/lightapp/runEssayCorrection`。
+*   **适用场景**：交互式对话、即时反馈。
+*   **响应结构**：返回 `payload.output`，包含 `text`（审阅结果）、`score`（得分）、`dimensionResults`（维度详情）及 `usage`（Token 消耗）。
 
-### 限制与注意事项
+### 2. 批量异步批改
+分为两步操作：
+1.  **提交任务**：调用 `POST /{workspaceId}/quanmiao/lightapp/submitEssayCorrectionTask`，传入 `tasks` 数组。接口立即返回 `taskId`。
+2.  **获取结果**：轮询调用 `GET /{workspaceId}/quanmiao/lightapp/getEssayCorrectionTask?taskId=xxx`。
+    *   检查 `data.status` 字段，状态包括 `PENDING`、`RUNNING`、`SUCCESSED`、`FAILED`。
+    *   当状态为 `SUCCESSED` 时，从 `data.results` 数组中提取各子任务的评分结果。
 
-> **注意**：关于 `workspaceId` 的必填性存在文档不一致情况。在 `RunEssayCorrection` 和 `SubmitEssayCorrectionTask` 中，`workspaceId` 被标记为**必填**；而在 `GetEssayCorrectionTask` 的路径参数表中，`workspaceId` 被标记为**非必填**。在实际开发中，建议始终显式传递 `workspaceId` 以确保权限校验通过，避免依赖隐式上下文导致的不确定性。
+### 3. 图片转文本预处理
+调用 `POST /{workspaceId}/quanmiao/lightapp/runOcrParse`，传入图片 URL 或 OSS Key。获取返回的 `output.text` 后，将其作为 `answer` 参数传入上述批改接口。
 
-*   **自定义维度限制**：`dimensions` 参数仅在选用 `qwen-custom-correction-v1` 模型时有效。若使用默认模型，传入该参数将被忽略或报错。
-*   **学科范围**：虽然 `subject` 参数看似自由文本，但后端逻辑可能对特定学科（如语文、英语）有优化的提示词工程。对于其他学科，批改效果可能不如预设学科稳定。
-*   **错误处理**：批量任务中，单个子任务失败（如触发限流 `RateLimit`）不会导致整个批次失败，需在 `results` 数组中逐个检查 `errorCode` 和 `errorMessage`。
-*   **Token 消耗**：所有接口均返回 `usage` 对象，包含输入输出 Token 数。批量任务会汇总 `totalUsage`，开发者应据此监控成本。
+## 限制与注意事项
+
+1.  **权限配置**：调用前需在 RAM 控制台授予相应的 Action 权限，如 `quanmiaolightapp:RunEssayCorrection`、`quanmiaolightapp:SubmitEssayCorrectionTask` 等。若遇到 `AccessForbidden` 错误，请检查 workspaceId 赋值及权限策略。
+2.  **自定义维度约束**：使用 `qwen-custom-correction-v1` 模型时，必须提供合法的 `dimensions` 数组，否则可能导致评分异常或报错。
+3.  **异步任务时效性**：批量任务提交后并非立即完成，建议采用指数退避策略轮询 `GetEssayCorrectionTask`，避免高频请求触发限流。
+4.  **OCR 准确性依赖**：`RunOcrParse` 的效果受图片清晰度影响较大，建议在业务层增加人工复核机制或图像预处理步骤。
+5.  **参数一致性**：在批量提交时，顶层公共参数（如 `grade`）优先级低于子任务中的同名参数。若子任务未指定，则继承顶层值。
 
 ## 来源文档
 

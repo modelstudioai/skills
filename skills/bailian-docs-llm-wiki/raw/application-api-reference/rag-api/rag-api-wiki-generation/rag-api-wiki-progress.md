@@ -121,7 +121,7 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/progress" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 六档文档数，六个字段恒有值，没有对应文档时为 `0`。只统计导入完成的文档。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 
 **`data` 子字段**
 

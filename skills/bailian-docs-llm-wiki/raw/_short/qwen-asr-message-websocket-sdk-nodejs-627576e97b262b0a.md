@@ -97,28 +97,7 @@ try {
 
 `RecognitionClient` 的构造参数如下。
 
-| 参数 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `apiKey` | `string` | 否 | API Key。默认读取 `DASHSCOPE_API_KEY`。 |
-| `workspaceId` | `string` | 否 | 业务空间 ID。默认读取 `DASHSCOPE_WORKSPACE_ID`。 |
-| `baseUrl` | `string` | 否 | 服务域名，默认 `dashscope.aliyuncs.com`（北京）。 |
-| `model` | `string` | 是 | 模型 ID，设置为 `qwen-audio-3.1-asr-flash-message`。 |
-| `format` | `'pcm' \| 'wav' \| 'mp3' \| 'opus' \| 'speex' \| 'aac' \| 'amr'` | 否 | 音频格式，默认 `pcm`；WAV 使用 PCM 编码，Opus/Speex 使用 Ogg 封装，AMR 使用 AMR-NB。 |
-| `sampleRate` | `number` | 否 | 音频采样率，使用 `16000` Hz。 |
-| `vocabularyId` | `string` | 否 | 预编译热词列表 ID。 |
-| `languageHints` | `string[]` | 否 | 识别语言提示；未设置时自动识别。 |
-| `disfluencyRemovalEnabled` | `boolean` | 否 | 过滤语气词并润色结果，默认 `false`。 |
-| `maxSentenceSilence` | `number` | 否 | VAD 断句静音阈值（ms），范围 `[200,6000]`，默认 `800`。 |
-| `heartbeat` | `boolean` | 否 | 静音保活开关，默认 `false`；开启后需持续发送静音音频。 |
-| `context` | `AsrContextMessage[]` | 否 | 识别上下文。消息格式为 `{ role, content: [{ type: "input_text", text }] }`，`role` 为 `user` 或 `assistant`；每种角色最多 5 条，文本共少于 400 字符，按对话轮次排列。 |
-| `parameters` | `Partial<RecognitionParameters>` | 否 | 其他识别参数，如 `vad_model`、`keep_dialect` 和 `vocabulary`。 |
-| `connectTimeoutMs` | `number` | 否 | 建连超时（ms），默认 `10000`。 |
-| `taskTimeoutMs` | `number` | 否 | 任务启动或结束的等待超时（ms），默认 `60000`；`0` 表示不限制。 |
-| `parameters.vad_model` | `'near_meeting_16k' \| 'far_field_meeting_16k'` | 否 | 近场或远场 VAD，默认 `far_field_meeting_16k`。 |
-| `parameters.keep_dialect` | `boolean` | 否 | 保留方言表达，默认 `false`。 |
-| `parameters.vocabulary` | `Record<string, number>` | 否 | 即时热词：键为词，值为权重 `[1,5]` 或 `50`。 |
-| `parameters.speech_noise_threshold` | `number` | 否 | VAD 灵敏度阈值，范围 `[-1,1]`。 |
-| `parameters.intermediate_result_enabled` | `boolean` | 否 | 返回识别中间结果，默认 `false`。 |
+<table><thead><tr><th><p>参数</p></th><th><p>类型</p></th><th><p>必填</p></th><th><p>说明</p></th></tr></thead><tbody><tr><td><p><code>apiKey</code></p></td><td><p><code>string</code></p></td><td><p>否</p></td><td><p>API Key。默认读取 <code>DASHSCOPE_API_KEY</code>。</p></td></tr><tr><td><p><code>workspaceId</code></p></td><td><p><code>string</code></p></td><td><p>否</p></td><td><p>业务空间 ID。默认读取 <code>DASHSCOPE_WORKSPACE_ID</code>。</p></td></tr><tr><td><p><code>baseUrl</code></p></td><td><p><code>string</code></p></td><td><p>否</p></td><td><p>服务域名，默认 <code>dashscope.aliyuncs.com</code>（北京）。</p></td></tr><tr><td><p><code>model</code></p></td><td><p><code>string</code></p></td><td><p>是</p></td><td><p>模型 ID，设置为 <code>qwen-audio-3.1-asr-flash-message</code>。</p></td></tr><tr><td><p><code>format</code></p></td><td><p><code>'pcm' | 'wav' | 'mp3' | 'opus' | 'speex' | 'aac' | 'amr'</code></p></td><td><p>否</p></td><td><p>音频格式，默认 <code>pcm</code>；WAV 使用 PCM 编码，Opus/Speex 使用 Ogg 封装，AMR 使用 AMR-NB。</p></td></tr><tr><td><p><code>sampleRate</code></p></td><td><p><code>number</code></p></td><td><p>否</p></td><td><p>音频采样率，使用 <code>16000</code> Hz。</p></td></tr><tr><td><p><code>vocabularyId</code></p></td><td><p><code>string</code></p></td><td><p>否</p></td><td><p>预编译热词列表 ID。</p></td></tr><tr><td><p><code>languageHints</code></p></td><td><p><code>string[]</code></p></td><td><p>否</p></td><td><p>识别语言提示；未设置时自动识别。</p><ul><li>中间结果：仅支持中文、英文、日语、韩语、葡萄牙语、西班牙语、印尼语及其任意组合。包含其他语种时，不返回中间结果。</li><li>最终结果：支持所有语种，语种列表请参见<a href="qwen-asr-message-client-events-1721a061cc8750e6.md">客户端事件</a>。</li></ul></td></tr><tr><td><p><code>disfluencyRemovalEnabled</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>过滤语气词并润色结果，默认 <code>false</code>。</p></td></tr><tr><td><p><code>maxSentenceSilence</code></p></td><td><p><code>number</code></p></td><td><p>否</p></td><td><p>VAD 断句静音阈值（ms），范围 <code>[200,6000]</code>，默认 <code>800</code>。</p></td></tr><tr><td><p><code>heartbeat</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>静音保活开关，默认 <code>false</code>；开启后需持续发送静音音频。</p></td></tr><tr><td><p><code>context</code></p></td><td><p><code>AsrContextMessage[]</code></p></td><td><p>否</p></td><td><p>识别上下文。消息格式为 <code>{ role, content: [{ type: &quot;input_text&quot;, text }] }</code>，<code>role</code> 为 <code>user</code> 或 <code>assistant</code>；每种角色最多 5 条，文本共少于 400 字符，按对话轮次排列。</p></td></tr><tr><td><p><code>parameters</code></p></td><td><p><code>Partial&lt;RecognitionParameters&gt;</code></p></td><td><p>否</p></td><td><p>其他识别参数，如 <code>vad_model</code>、<code>keep_dialect</code> 和 <code>vocabulary</code>。</p></td></tr><tr><td><p><code>connectTimeoutMs</code></p></td><td><p><code>number</code></p></td><td><p>否</p></td><td><p>建连超时（ms），默认 <code>10000</code>。</p></td></tr><tr><td><p><code>taskTimeoutMs</code></p></td><td><p><code>number</code></p></td><td><p>否</p></td><td><p>任务启动或结束的等待超时（ms），默认 <code>60000</code>；<code>0</code> 表示不限制。</p></td></tr><tr><td><p><code>parameters.vad_model</code></p></td><td><p><code>'near_meeting_16k' | 'far_field_meeting_16k'</code></p></td><td><p>否</p></td><td><p>近场或远场 VAD，默认 <code>far_field_meeting_16k</code>。</p></td></tr><tr><td><p><code>parameters.keep_dialect</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>保留方言表达，默认 <code>false</code>。</p></td></tr><tr><td><p><code>parameters.vocabulary</code></p></td><td><p><code>Record&lt;string, number&gt;</code></p></td><td><p>否</p></td><td><p>即时热词：键为词，值为权重 <code>[1,5]</code> 或 <code>50</code>。</p></td></tr><tr><td><p><code>parameters.speech_noise_threshold</code></p></td><td><p><code>number</code></p></td><td><p>否</p></td><td><p>VAD 灵敏度阈值，范围 <code>[-1,1]</code>。</p></td></tr><tr><td><p><code>parameters.intermediate_result_enabled</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>返回识别中间结果，默认 <code>false</code>。</p></td></tr></tbody></table>
 
 <a id="接口参考"></a>
 

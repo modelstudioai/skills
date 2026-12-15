@@ -62,6 +62,10 @@ SDK支持 **Push2Talk**、 **Tap2Talk**和**Duplex**（全双工）三种交互�
 
 ## 环境和依赖
 
+> **警告**
+>
+> 移动端集成请勿在客户端代码中硬编码或存储永久 API Key。优先使用[服务端代理接入](multimodal-sdk-server-proxy-7ad09992ba103abf.md)，由自建服务端代理转发请求，真实 API Key 全程不出服务器；不便自建代理时，可将永久 API Key 保存在应用服务端，由服务端[生成临时 API Key](../model-api-reference/more-about-models/generate-temporary-api-key.md)并下发给客户端，降低密钥泄漏风险。
+
 -   导入SDK [dashscope-lite-ios-demo-1.0.1.zip](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250707/fnwsen/dashscope-lite-ios-demo-1.0.1.zip)
     
     -   DashscopeLite.framework 百炼多模对话Lite SDK。

@@ -74,9 +74,9 @@ DPO-有监督-直接偏好优化（_Direct Preference Optimization_）训练数�
     -   简洁与有效性： `答干脆利落`
     -   客观与中立： `评公正客观`
 
-各训练方式的数据文件格式详见[调优数据上传规则](../../../../_short/text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#w80m77fe66000)。
+各训练方式的数据文件格式详见[调优数据格式与上传规则](../../model-data-overview/text-generation-tuning-data-upload-rules.md#w80m77fe66000)。
 
-各训练方式的数据量要求请参见[调优数据上传规则](../../../../_short/text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#ao7nn4pajyv00)。
+各训练方式的数据量要求请参见[调优数据格式与上传规则](../../model-data-overview/text-generation-tuning-data-upload-rules.md#ao7nn4pajyv00)。
 
 **阿里云百炼推荐您以先 CPT（可选），后 SFT，再 DPO 的顺序使用模型调优：**
 
@@ -179,9 +179,9 @@ DPO-有监督-直接偏好优化（_Direct Preference Optimization_）训练数�
 
 ## 步骤三：选择训练数据
 
-数据集构建技巧请参考[数据集构建技巧](model-training-overview.md#aebd25a7f1g2v)。上传调优数据集请前往[数据管理](https://bailian.console.aliyun.com/cn-beijing/model/data)页面。
+数据集构建技巧请参考[数据集构建技巧](model-training-overview.md#aebd25a7f1g2v)。上传调优数据集请前往[数据管理](https://bailian.console.aliyun.com/cn-beijing/model/data)页面，操作详见[训练集与评测集](../../model-data-overview/training-set-and-evaluation-set.md)。
 
-调优数据的上传格式规格、打包规则、大小与数量限制详见[调优数据上传规则](../../../../_short/text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#ew7a7senrgj00)。
+调优数据的上传格式规格、打包规则、大小与数量限制详见[调优数据格式与上传规则](../../model-data-overview/text-generation-tuning-data-upload-rules.md#ew7a7senrgj00)。
 
 在**数据配置**区域，可以设置以下内容：
 

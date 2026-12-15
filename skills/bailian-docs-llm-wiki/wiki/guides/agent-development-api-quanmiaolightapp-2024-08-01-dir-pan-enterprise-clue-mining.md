@@ -1,58 +1,54 @@
 # agent development api quanmiaolightapp 2024 08 01 dir pan enterprise clue mining
 
-本文档介绍百炼平台“泛企业线索挖掘”轻应用系列中的核心 API，主要包含获取输出格式示例和标签挖掘分析两个接口。开发者可通过这些接口定义业务标签体系，并利用大模型对非结构化文本进行自动化打标与线索提取。
+本文档介绍百炼平台“全妙轻应用”系列中**泛企业线索挖掘**场景的 API 接口规范。该功能主要包含两个核心步骤：首先通过 `GenerateOutputFormat` 获取标准化的 JSON 输出格式示例，随后调用 `RunTagMiningAnalysis` 执行具体的标签挖掘与分析任务，适用于从非结构化文本中提取企业关键信息。
 
-## 功能概述
+## 核心功能与接口
 
-该模块旨在帮助企业从海量文本数据中挖掘潜在商业线索。通过预定义的标签体系（如客户属性、需求偏好等），系统能够自动分析输入内容并生成结构化的 JSON 结果。核心流程通常包括先调用接口获取标准的输出格式模板，再执行具体的标签挖掘任务。
+泛企业线索挖掘模块由以下两个 API 组成，开发者需按顺序或独立调用以实现完整流程：
 
-## 关键 API 详解
+1.  **GenerateOutputFormat - 获取输出格式示例**
+    用于根据定义的标签体系生成标准的输出格式提示词（Prompt），确保后续分析结果的结构化一致性。详见 [GenerateOutputFormat - 获取输出格式示例](../../raw/_short/api-quanmiaolightapp-2024-08-01-generateoutputfo-da3926d21e5589dd.md)。
 
-### 1. GenerateOutputFormat - 获取输出格式示例
+2.  **RunTagMiningAnalysis - 标签挖掘分析**
+    基于指定的模型和标签体系，对输入文本进行深度分析并返回结构化结果。详见 [RunTagMiningAnalysis - 标签挖掘分析](../../raw/_short/api-quanmiaolightapp-2024-08-01-runtagmininganal-7a257a2286fa396c.md)。
 
-此接口用于根据用户定义的标签体系，生成标准化的提示词或 JSON 输出格式模板，确保后续分析结果的一致性。
+## 关键参数说明
 
-*   **请求路径**：`POST /{workspaceId}/quanmiao/lightapp/generateOutputFormat`
-*   **核心参数**：
-    *   `workspaceId` (必填)：业务空间唯一标识。
-    *   `tags` (必填)：标签体系列表，包含 `tagName`（标签名称）和 `tagDefinePrompt`（标签定义提示词）。
-    *   `businessType`：业务类型，线索挖掘场景下通常为 `clueMining`。
-*   **返回结果**：返回一个 `outputFormat` 字符串，指示模型应如何以 JSON 格式输出结果。
+### GenerateOutputFormat 请求参数
 
-详细参数说明及调试方式请参考 [GenerateOutputFormat - 获取输出格式示例](../../raw/_short/api-quanmiaolightapp-2024-08-01-generateoutputfo-da3926d21e5589dd.md)。
+| 名称 | 类型 | 必填 | 描述 |
+| :--- | :--- | :--- | :--- |
+| workspaceId | string | 是 | 业务空间唯一标识 |
+| tags | array<object> | 是 | 标签体系列表，包含 `tagName` (标签名) 和 `tagDefinePrompt` (定义提示词) |
+| businessType | string | 否 | 业务类型，如 `clueMining` |
+| taskDescription | string | 否 | 任务描述，指导模型如何打标 |
+| content | string | 否 | 待分析的样本文本 |
 
-### 2. RunTagMiningAnalysis - 标签挖掘分析
+### RunTagMiningAnalysis 请求参数
 
-这是执行实际分析任务的核心接口，接收待分析文本和标签定义，返回模型生成的结构化线索信息。
+| 名称 | 类型 | 必填 | 描述 |
+| :--- | :--- | :--- | :--- |
+| workspaceId | string | 是 | 业务空间 ID |
+| content | string | 是 | 待分析的实际业务文本 |
+| modelId | string | 否 | 指定使用的模型 ID，如 `qwen-max` |
+| tags | array<object> | 否 | 标签体系列表，结构同上 |
+| outputFormat | string | 否 | 期望的输出格式字符串，通常来自 `GenerateOutputFormat` 的返回值 |
+| apiKey | string | 否 | 集成接入的 API 密钥 |
 
-*   **请求路径**：`POST /{workspaceId}/quanmiao/lightapp/runTagMiningAnalysis`
-*   **核心参数**：
-    *   `content` (必填)：待分析的原始文本数据。
-    *   `modelId`：指定使用的模型 ID（如 `qwen-max`），若不填则使用默认配置。
-    *   `tags`：标签体系列表，结构与 `GenerateOutputFormat` 一致。
-    *   `outputFormat`：可选，若未提供，系统可能依据内部逻辑或前一步骤生成的格式进行处理。
-    *   `apiKey`：集成接入所需的 API 密钥。
-*   **返回结果**：包含 `payload.output.text`（模型输出的摘要或完整 JSON 文本）以及 `usage`（Token 消耗统计）。
+## 使用方式
 
-具体实现细节及错误码处理请参见 [RunTagMiningAnalysis - 标签挖掘分析](../../raw/_short/api-quanmiaolightapp-2024-08-01-runtagmininganal-7a257a2286fa396c.md)。
+1.  **定义标签体系**：在代码中构建 `tags` 数组，明确需要提取的企业线索字段（如“是否近期买房”、“客户预算”等）及其定义提示词。
+2.  **获取格式模板**：调用 `GenerateOutputFormat` 接口，传入标签体系，获取推荐的 JSON 输出格式字符串。
+3.  **执行分析**：调用 `RunTagMiningAnalysis` 接口，传入待分析文本 `content`、标签体系 `tags` 以及上一步获取的 `outputFormat`。
+4.  **解析结果**：从响应体的 `payload.output.text` 字段中提取大模型生成的结构化数据。
 
-## 权限与安全
+## 限制与注意事项
 
-调用上述 API 需要配置正确的 RAM 权限策略。
+*   **权限配置**：调用这两个接口均需要在 RAM 策略中授予相应的 Action 权限（`quanmiaolightapp:GenerateOutputFormat` 和 `quanmiaolightapp:RunTagMiningAnalysis`）。若遇到 `403 NoPermission` 错误，请检查 `workspaceId` 赋值及 RAM 用户权限分配。
+*   **Token 消耗监控**：`RunTagMiningAnalysis` 的响应中包含 `usage` 对象，记录了 `inputTokens`、`outputTokens` 和 `totalTokens`，建议在生产环境中监控此指标以控制成本。
+*   **调试支持**：两个接口均支持在阿里云 OpenAPI Explorer 中直接调试，可自动生成 SDK 代码示例，降低签名计算复杂度。
 
-*   **GenerateOutputFormat**：访问级别为 `none`，资源类型为全部资源。
-*   **RunTagMiningAnalysis**：访问级别为 `create`，资源类型为全部资源。
-
-> **注意**：在 [泛企业线索挖掘](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-pan-enterpri-1d4755333e372755.md) 的目录结构中，这两个接口被归类在同一目录下，但在实际开发中需注意 `RunTagMiningAnalysis` 涉及模型推理消耗，建议在生产环境中做好 Token 用量监控。
-
-## 常见错误与排查
-
-两个接口均可能返回 HTTP 403 错误，错误码为 `NoPermission`。
-
-*   **原因**：通常是因为 `workspaceId` 赋值错误或当前 RAM 用户未被授予对应操作权限。
-*   **解决**：检查 `workspaceId` 是否正确，并在阿里云控制台确认 RAM 策略中已添加 `quanmiaolightapp:GenerateOutputFormat` 或 `quanmiaolightapp:RunTagMiningAnalysis` 权限。
-
-更多错误码详情可访问官方错误中心查询。
+> **注意**：在 [RunTagMiningAnalysis - 标签挖掘分析](../../raw/_short/api-quanmiaolightapp-2024-08-01-runtagmininganal-7a257a2286fa396c.md) 文档中，`tags` 参数标记为“非必填”，而在 [GenerateOutputFormat - 获取输出格式示例](../../raw/_short/api-quanmiaolightapp-2024-08-01-generateoutputfo-da3926d21e5589dd.md) 中标记为“必填”。实际开发中，为了获得准确的标签挖掘结果，建议在调用分析接口时也显式提供 `tags` 参数，除非你完全依赖 `outputFormat` 中的预定义逻辑。
 
 ## 来源文档
 

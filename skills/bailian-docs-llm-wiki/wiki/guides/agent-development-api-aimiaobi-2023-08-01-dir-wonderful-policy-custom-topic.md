@@ -1,96 +1,61 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful policy custom topic
 
-本文档汇总了阿里云百炼平台“妙策”产品中关于自定义热点话题与选题视角分析的 API 接口。开发者可通过这些接口实现热点事件的增删查、自定义话题的深度分析以及多视角内容的生成与管理，适用于舆情监控、内容创作辅助等场景。
+本文档汇总了阿里云百炼平台“妙策”产品中关于自定义热点话题与选题视角管理的 API 接口。开发者可通过这些接口实现热点事件的增删查、自定义视角的生成与分析，以及基于 SSE（Server-Sent Events）的流式任务处理，从而构建智能化的内容策划 Agent。
 
-## 核心功能概览
+## 核心功能与接口概览
 
-该模块主要包含两类能力：**热点事件管理**与**智能分析**。
-*   **热点事件管理**：支持获取系统推荐的热点事件列表、删除用户自定义的热点事件，以及查询特定热点下的推荐观点。
-*   **智能分析**：提供基于 Prompt 的自定义热点话题分析，以及针对特定选题视角（Attitude/ViewPoint）的深度内容生成与分析。同时支持对已生成的自定义视角进行列表查询和删除操作。
+该模块主要包含两类操作：一是针对**热点事件**的管理与推荐查询，二是针对**自定义选题视角**的分析与管理。所有接口均归属于 `AiMiaoBi` 服务，版本为 `2023-08-01`。
 
-详细的功能入口可参考 [妙策-自定义话题](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-policy-cus-5edee657cbdab901.md)。
+### 1. 热点事件管理
+*   **删除自定义热点事件**：根据热点名称移除已录入的自定义事件。详见 [DeleteCustomTopicByTopic - 删除自定义热点事件](../../raw/_short/api-aimiaobi-2023-08-01-deletecustomtopicbytopic-0b9cd39aeb957af4.md)。
+*   **获取热点推荐事件列表**：分页获取系统推荐的热点事件列表。详见 [ListTopicRecommendEventList - 获取热点推荐事件列表](../../raw/_short/api-aimiaobi-2023-08-01-listtopicrecommendeventl-6b169c8697e358f3.md)。
+*   **获取热点事件推荐观点列表**：针对特定热点事件 ID，获取相关的推荐观点。详见 [ListTopicViewPointRecommendEventList - 获取热点事件推荐观点列表](../../raw/_short/api-aimiaobi-2023-08-01-listtopicviewpointrecomm-71836941fef7f644.md)。
 
-## 关键 API 说明
+### 2. 自定义选题视角分析与管理
+*   **自定义热点话题分析**：发起异步或流式任务，对指定 Prompt 进行热点话题深度分析。详见 [RunCustomHotTopicAnalysis - 自定义热点话题分析](../../raw/_short/api-aimiaobi-2023-08-01-runcustomhottopicanalysi-8bd7a8fe36026851.md)。
+*   **自定义选题视角分析**：基于特定视角 Prompt 生成选题观点及大纲。详见 [RunCustomHotTopicViewPointAnalysis - 自定义选题视角分析](../../raw/_short/api-aimiaobi-2023-08-01-runcustomhottopicviewpoi-ed90e405982fea66.md)。
+*   **获取自定义视角列表**：查询已生成的自定义视角及其状态、大纲详情。详见 [ListCustomViewPoints - 获取自定义视角列表](../../raw/_short/api-aimiaobi-2023-08-01-listcustomviewpoints-2498b20aeb2e3417.md)。
+*   **删除自定义选题视角**：根据视角 ID 删除特定的选题视角记录。详见 [DeleteCustomTopicViewPointById - 删除自定义选题视角](../../raw/_short/api-aimiaobi-2023-08-01-deletecustomtopicviewpoi-1b44cc137249a490.md)。
 
-### 1. 热点事件查询与管理
+## 关键参数说明
 
-#### ListTopicRecommendEventList - 获取热点推荐事件列表
-用于获取系统推荐的热点事件列表，支持分页。
-*   **必填参数**：`AgentKey` (业务空间唯一标识)
-*   **可选参数**：`NextToken`, `MaxResults`
-*   **返回数据**：包含热点事件字符串数组及分页信息。
+不同接口的鉴权标识和输入参数存在差异，开发时需特别注意区分：
 
-#### ListTopicViewPointRecommendEventList - 获取热点事件推荐观点列表
-根据热点事件 ID 获取相关的推荐观点列表。
-*   **必填参数**：`AgentKey`
-*   **可选参数**：`Id` (热点事件 ID), `NextToken`, `MaxResults`
-*   **注意**：此接口主要用于查看系统预置或历史生成的观点，而非实时分析结果。
+| 参数名 | 类型 | 必填 | 适用接口示例 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **AgentKey** | string | 是 | Delete/List 类接口 | 业务空间唯一标识，用于传统 CRUD 操作。 |
+| **WorkspaceId** | string | 是 | Run 类分析接口 | 阿里云百炼业务空间 ID，用于大模型推理任务。 |
+| **Prompt** | string | 是 | RunCustomHotTopic... | 用户输入的提示词，驱动模型进行分析或生成。 |
+| **Topic / TopicId** | string | 否 | List/Delete/Run 类 | 热点主题名称或 ID，用于关联具体事件。 |
+| **NextToken** | string | 否 | List 类接口 | 分页游标，用于获取下一页数据。 |
+| **MaxResults** | integer | 否 | List 类接口 | 单页最大返回结果数。 |
 
-#### DeleteCustomTopicByTopic - 删除自定义热点事件
-根据热点名称删除用户手动添加的自定义热点事件。
-*   **必填参数**：`AgentKey`, `Topic` (自定义主题名称)
-*   **权限要求**：需要 `aimiaobi:DeleteCustomTopicByTopic` 权限。
+> **注意**：在调用 `RunCustomHotTopicAnalysis` 和 `RunCustomHotTopicViewPointAnalysis` 时，必须使用 `WorkspaceId` 而非 `AgentKey`。而在执行删除或列表查询操作时，通常使用 `AgentKey`。请确保在 RAM 权限策略中正确配置对应的 Action（如 `aimiaobi:RunCustomHotTopicAnalysis`）。
 
-### 2. 自定义话题与视角分析
+## 使用方式与响应结构
 
-#### RunCustomHotTopicAnalysis - 自定义热点话题分析
-这是核心的分析接口，通过 POST 请求发起异步任务，对输入的 Prompt 进行热点关联分析和内容生成。
-*   **请求方式**：`POST /quanmiao/miaoce/runCustomHotTopicAnalysis`
-*   **必填参数**：
-    *   `WorkspaceId`: 阿里云百炼业务空间 ID。
-    *   `Prompt`: 用户输入的分析指令。
-*   **重要可选参数**：
-    *   `ForceAnalysisExistsTopic`: 布尔值。若设为 `true`，则强制覆盖已有话题分析；默认为 `false`。
-    *   `TaskId`: 整轮对话任务唯一标识。若后续请求传入相同的 `TaskId`，系统将视为同一组对话上下文。
-*   **返回结构**：采用 SSE (Server-Sent Events) 格式，包含 `Header` (状态、SessionID) 和 `Payload` (文章引用、文本结果、Token 用量等)。
+### 同步 vs 异步/流式
+*   **CRUD 操作**（删除、列表查询）：通常为标准的 RESTful JSON 响应，直接返回 `Code`, `Data`, `Success` 等字段。
+*   **分析任务**（Run 系列）：支持 SSE（Server-Sent Events）流式响应。响应体中包含 `Header` 和 `Payload`。
+    *   `Header.Event`：指示任务状态，如 `task-started`（开始）、`task-finished`（结束）、`task-failed`（失败）。
+    *   `Payload.Output`：包含生成的文本 (`Text`)、参考文章 (`Articles`)、反问信息 (`AskUser`) 以及 Token 用量统计 (`Usage`)。
 
-> **注意**：在 [RunCustomHotTopicAnalysis - 自定义热点话题分析](../../raw/_short/api-aimiaobi-2023-08-01-runcustomhottopicanalysi-8bd7a8fe36026851.md) 中，`WorkspaceId` 是必填项，而部分其他管理类接口使用的是 `AgentKey`。请确保在调用不同接口时正确区分这两个标识符的来源和用途。
+### 多轮对话支持
+部分分析接口支持通过 `SessionId` 和 `TaskId` 维持上下文。若后续请求传入相同的 `TaskId`，系统将视为同一组对话任务，有助于保持分析逻辑的连贯性。
 
-#### RunCustomHotTopicViewPointAnalysis - 自定义选题视角分析
-针对特定的选题视角（如立场、角度）进行深度分析。
-*   **请求方式**：`POST /quanmiao/miaoce/runCustomHotTopicViewPointAnalysis`
-*   **必填参数**：`WorkspaceId`, `Prompt`
-*   **特色参数**：
-    *   `SkipAskUser`: 是否跳过模型反问环节，直接输出结果。
-    *   `TopicId` / `Topic`: 指定关联的热点主题。
-*   **返回数据**：除了常规文本外，还包含 `CustomViewPointId`，可用于后续查询或删除该视角。
+## 限制与注意事项
 
-### 3. 自定义视角管理
-
-#### ListCustomViewPoints - 获取自定义视角列表
-查询已生成的自定义选题视角及其状态。
-*   **筛选条件**：支持按 `Topic`, `Attitude` (观点), `CustomViewPointId` 等字段过滤。
-*   **状态字段**：返回数据中包含 `Status` (PENDING, RUNNING, SUCCESSED, FAILED 等) 和 `TaskStatus` (数字编码)，便于前端展示任务进度。
-
-#### DeleteCustomTopicViewPointById - 删除自定义选题视角
-根据视角 ID 删除不再需要的自定义选题视角。
-*   **必填参数**：`AgentKey`, `CustomViewPointId`
-*   **参考文档**：[DeleteCustomTopicViewPointById - 删除自定义选题视角](../../raw/_short/api-aimiaobi-2023-08-01-deletecustomtopicviewpoi-1b44cc137249a490.md)
-
-## 使用限制与注意事项
-
-1.  **身份标识差异**：
-    *   管理类接口（如删除、列表查询）通常使用 `AgentKey`。
-    *   分析类接口（如 Run...Analysis）通常使用 `WorkspaceId`。
-    *   请务必查阅各接口的具体参数定义，避免混用导致 403 NoPermission 错误。
-
-2.  **异步处理机制**：
-    *   `RunCustomHotTopicAnalysis` 和 `RunCustomHotTopicViewPointAnalysis` 均为长耗时操作，建议通过 `AsyncTaskId` 或轮询 `ListCustomViewPoints` 中的 `Status` 字段来获取最终结果。
-    *   返回的 `Articles` 字段包含参考来源，建议在应用层保留这些元数据以增强内容可信度。
-
-3.  **权限配置**：
-    *   所有接口均需在 RAM 策略中授予对应的 Action 权限（如 `aimiaobi:RunCustomHotTopicAnalysis`）。
-    *   若遇到 `403 NoPermission`，请检查 `WorkspaceId` 是否正确赋值，以及当前 AK/SK 是否具有相应资源的访问权限。
-
-4.  **数据一致性**：
-    *   删除自定义热点事件 (`DeleteCustomTopicByTopic`) 仅影响事件本身，不会自动级联删除已生成的相关视角分析结果。如需清理完整数据链，需分别调用视角删除接口。
+1.  **权限控制**：所有接口均需通过 RAM 授权。若遇到 `403 NoPermission` 错误，请检查 `WorkspaceId` 赋值是否正确，以及当前账号是否具备对应 Action 的执行权限。
+2.  **重复话题处理**：在调用 `RunCustomHotTopicAnalysis` 时，可通过 `ForceAnalysisExistsTopic` 参数控制是否覆盖已有的话题分析结果。默认情况下可能不会强制覆盖，需根据业务需求显式设置。
+3.  **分页机制**：列表类接口采用 `NextToken` 机制进行分页，而非传统的 PageNumber。务必在循环请求中更新 `NextToken` 直至为空，以获取完整数据。
+4.  **调试建议**：建议在 OpenAPI Explorer 中先行调试接口，验证签名计算和参数格式，再集成到生产代码中。
 
 ## 来源文档
 
 - [妙策-自定义话题](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-policy-cus-5edee657cbdab901.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-policy-custom-topic)
 - [DeleteCustomTopicByTopic - 删除自定义热点事件](../../raw/_short/api-aimiaobi-2023-08-01-deletecustomtopicbytopic-0b9cd39aeb957af4.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-deletecustomtopicbytopic)
-- [ListTopicViewPointRecommendEventList - 获取热点事件推荐观点列表](../../raw/_short/api-aimiaobi-2023-08-01-listtopicviewpointrecomm-71836941fef7f644.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listtopicviewpointrecommendeventlist)
 - [ListTopicRecommendEventList - 获取热点推荐事件列表](../../raw/_short/api-aimiaobi-2023-08-01-listtopicrecommendeventl-6b169c8697e358f3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listtopicrecommendeventlist)
+- [ListTopicViewPointRecommendEventList - 获取热点事件推荐观点列表](../../raw/_short/api-aimiaobi-2023-08-01-listtopicviewpointrecomm-71836941fef7f644.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listtopicviewpointrecommendeventlist)
 - [RunCustomHotTopicAnalysis - 自定义热点话题分析](../../raw/_short/api-aimiaobi-2023-08-01-runcustomhottopicanalysi-8bd7a8fe36026851.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runcustomhottopicanalysis)
 - [RunCustomHotTopicViewPointAnalysis - 自定义选题视角分析](../../raw/_short/api-aimiaobi-2023-08-01-runcustomhottopicviewpoi-ed90e405982fea66.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runcustomhottopicviewpointanalysis)
 - [ListCustomViewPoints - 获取自定义视角列表](../../raw/_short/api-aimiaobi-2023-08-01-listcustomviewpoints-2498b20aeb2e3417.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listcustomviewpoints)

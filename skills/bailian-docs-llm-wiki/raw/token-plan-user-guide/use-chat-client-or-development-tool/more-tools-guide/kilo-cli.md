@@ -231,6 +231,18 @@ source_url: https://help.aliyun.com/zh/model-studio/kilo-cli
                 ]
               }
             },
+            "deepseek-v4.1-flash-1214": {
+              "name": "DeepSeek V4.1 Flash 1214",
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              }
+            },
             "deepseek-v4-pro": {
               "name": "DeepSeek V4 Pro",
               "modalities": {
@@ -434,6 +446,18 @@ source_url: https://help.aliyun.com/zh/model-studio/kilo-cli
             },
             "deepseek-v4.1-flash-1017": {
               "name": "DeepSeek V4.1 Flash 1017",
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              }
+            },
+            "deepseek-v4.1-flash-1214": {
+              "name": "DeepSeek V4.1 Flash 1214",
               "modalities": {
                 "input": [
                   "text",

@@ -89,7 +89,7 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/updateConnector" \
 | `code` | string | 响应码，成功时为 `Success`。失败时返回业务错误码。 |
 | `message` | string | 错误或提示信息，成功时为空字符串。失败时说明原因。 |
 | `requestId` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `data` | object | 更新结果。 子字段见下表。 |
+| `data` | object | 更新结果。子字段见下表。 |
 | `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 |
 
 **`data` 子字段**

@@ -1,81 +1,74 @@
 # agent development api aimiaobi 2023 08 01 dir miaozi hot topics
 
-妙策（Miaozi）热点选题 API 旨在为开发者提供从全网热榜获取、视角分析到内容策划的一站式能力。该模块支持聚合多源热点数据，通过 AI 生成时效性、新颖性及网友观点等多维度的选题视角，并允许将多个视角融合以生成最终的策划大纲。
+妙策（AiMiaoBi）选题热点 API 旨在为开发者提供从全网热榜获取、热点事件聚合到多维视角策划的一站式内容创作辅助能力。该模块支持通过标准 RESTful 接口查询实时热点新闻、获取不同维度的选题视角（如热门、时效性、新颖性等），并允许对多个选题进行 AI 智能融合与文档导出，适用于新闻聚合、自媒体选题及舆情分析等场景。
 
-## 核心功能与接口概览
+## 核心功能与模型支持
 
-该 API 集合主要包含以下三类功能：
-1.  **热点数据获取**：拉取三方热榜源列表及具体热点话题详情。
-2.  **视角分析与生成**：针对特定热点，获取热门、时效性、新颖性及网友评论视角。
-3.  **策划与导出**：基于视角生成或融合选题策划方案，并支持导出文档。
+该 API 集合主要围绕“热点发现”与“选题策划”两大环节展开，底层依托于阿里云百炼平台的自然语言处理与大模型能力。
 
 ### 1. 热点数据获取
+开发者可以通过以下接口获取原始热点数据：
+*   **ListHotSources**：获取所有支持的平台热榜源列表（如头条、夸克、百度、新浪等）。这是构建筛选逻辑的基础，详见 [ListHotSources - 获取三方热榜源列表](../../raw/_short/api-aimiaobi-2023-08-01-listhotsources-0d21da74b7aa0b35.md)。
+*   **ListHotNewsWithType**：按新闻类别（社会时事、人物新闻、党政时事）获取具体的热点新闻列表，包含标题、摘要、发布时间及原文链接。
+*   **ListHotTopics**：获取聚合后的热点话题列表，支持按热榜源、主题名称、创建时间范围及自定义业务字段进行筛选。返回结果包含热度值、结构化摘要及关联文章信息。
+*   **GetTopicById**：根据话题 ID 获取单个热点事件的详细信息，包括异步任务状态（针对自定义主题）和详细摘要。
 
-*   **ListHotSources**：获取所有支持的平台热榜源标识（如 Toutiao, Quark, Baidu, Sina 等）。这是后续查询热点的基础。
-*   **ListHotTopics**：根据热榜源、关键词或 ID 获取具体的热点事件列表。支持按创建时间、自定义字段筛选，并可返回关联的新闻摘要和结构化主题信息。详见 [ListHotTopics](../../raw/_short/api-aimiaobi-2023-08-01-listhottopics-c4f5349d89ca55f4.md)。
-*   **GetTopicById**：通过热点 ID 精确获取单个热点事件的详细信息，包括热度值、来源、版本及异步任务状态（适用于自定义主题场景）。
-*   **ListHotNewsWithType**：按新闻类别（社会时事、人物新闻、党政时事）获取热点新闻列表，支持分页和多选类别。
+### 2. 多维视角策划
+在确定热点后，API 提供了多种视角的生成与查询接口，帮助创作者找到差异化切入点：
+*   **ListHotViewPoints**：获取基于当前热点的**热门视角**，通常反映大众关注度最高的讨论方向。
+*   **ListTimedViewAttitude**：获取**时效性视角**，侧重于事件随时间演变的不同态度或观点。
+*   **ListFreshViewPoints**：获取**新颖视角**，旨在挖掘较少被关注但具有潜力的独特切入点。
+*   **ListWebReviewPoints**：获取**网友视角**，直接提取社交媒体或评论区中的用户真实反馈与观点占比。
+*   **ListPlanningProposal**：综合上述视角，获取最终的**选题策划列表**，包含大纲（Outlines）和摘要，可直接用于内容生成。
 
-### 2. 视角分析与生成
-
-针对已确定的热点主题（`Topic`）和热榜源（`TopicSource`），系统提供多种视角的挖掘能力：
-
-*   **ListHotViewPoints**：获取当前最热门的公众观点及其占比，同时返回相关的新闻文章列表。
-*   **ListTimedViewAttitude**：获取具有时效性的观点态度，适合追踪快速发酵的事件。
-*   **ListFreshViewPoints**：挖掘新颖、独特的切入角度，帮助内容差异化竞争。
-*   **ListWebReviewPoints**：聚合网友评论中的典型观点，反映大众情绪和争议点。
-
-> **注意**：上述四个视角接口均需要传入 `AgentKey`、`TopicSource` 和 `Topic` 作为必填参数。返回结构中通常包含 `ViewPoints` 数组，每个元素含有生成的视角标题（`Point`）、摘要（`Summary`）以及详细的大纲（`Outlines`）。
-
-### 3. 策划融合与导出
-
-*   **RunTopicSelectionMerge**：这是一个 LLM 驱动的功能，允许开发者传入多个待融合的选题视角（`Topics` 数组），并通过自定义 Prompt 指导模型将这些视角整合为一个统一的选题策划对象。该接口返回流式响应（SSE），包含生成的文本结果和结构化的 Topic 对象。参考 [RunTopicSelectionMerge](../../raw/_short/api-aimiaobi-2023-08-01-runtopicselectionmerge-3593266936554a26.md) 了解请求参数细节。
-*   **ListPlanningProposal**：获取已生成的选题策划列表，可按视角类型（如 CustomViewPoints, HotViewPoints 等）进行筛选。
-*   **ExportHotTopicPlanningProposals**：将选题策划结果导出为 Word 或 XMind 格式。返回一个可公开访问的 URL，**该链接有效期为一小时**。详见 [ExportHotTopicPlanningProposals - 导出选题策划文档](../../raw/_short/api-aimiaobi-2023-08-01-exporthottopicplanningpr-87a00d2165ad9bf3.md)。
+### 3. AI 智能融合与导出
+*   **RunTopicSelectionMerge**：这是一个高级功能接口，允许开发者传入多个选题视角对象，利用大模型进行智能融合，生成一个新的、更全面的选题策划方案。该接口采用 SSE（Server-Sent Events）流式响应，适合实时展示生成过程。参考 [RunTopicSelectionMerge](../../raw/_short/api-aimiaobi-2023-08-01-runtopicselectionmerge-3593266936554a26.md) 了解其请求结构与 Token 用量统计。
+*   **ExportHotTopicPlanningProposals**：将生成的选题策划文档导出为 Word 或 XMind 格式，返回一个可公开访问的 URL。
 
 ## 关键参数说明
 
-| 参数名 | 类型 | 描述 | 备注 |
+调用所有接口时，必须注意以下通用参数及特定业务参数：
+
+| 参数名 | 类型 | 必填 | 描述 |
 | :--- | :--- | :--- | :--- |
-| `AgentKey` | string | 业务空间唯一标识 | 几乎所有接口的必填项，需提前在控制台获取 |
-| `WorkspaceId` | string | 业务空间 ID | 仅在 `RunTopicSelectionMerge` 中使用 |
-| `TopicSource` | string | 热榜源标识 | 如 `Toutiao`, `Quark`, `Aggregation` (聚合榜) |
-| `Topic` | string | 热榜主题名称 | 需与 `TopicSource` 配合使用 |
-| `NextToken` / `MaxResults` | string/int | 分页控制 | 用于 List 类接口的游标分页 |
-| `Prompt` | string | 自定义融合指令 | 仅用于 `RunTopicSelectionMerge`，影响生成风格 |
+| `AgentKey` | string | 是 | 业务空间唯一标识。需在控制台获取，格式通常为 `xxxxx_p_efm`。 |
+| `WorkspaceId` | string | 视接口而定 | 部分接口（如 RunTopicSelectionMerge）使用此参数替代 AgentKey 或作为补充，需确保权限正确。 |
+| `TopicSource` | string | 否/是 | 热榜源标识。常见值：`Toutiao`, `Quark`, `Baidu`, `Sina`, `Custom`, `Aggregation`。在视角类接口中通常为必填。 |
+| `Topic` | string | 否/是 | 热榜主题名称。在视角类接口中通常为必填，需与 TopicSource 配合使用。 |
+| `NextToken` / `MaxResults` | string/int | 否 | 分页控制参数。大多数 List 接口采用 Token 分页机制而非传统页码。 |
+| `NewsType` / `NewsTypes` | string/array | 否 | 仅用于 `ListHotNewsWithType`，指定新闻类别过滤。 |
+| `ViewPointType` | string | 是 | 仅用于 `ListPlanningProposal`，指定策划类型，如 `HotViewPoints`, `FreshViewPoints` 等。 |
 
-## 使用方式与限制
+> **注意**：在 [ListHotTopics](../../raw/_short/api-aimiaobi-2023-08-01-listhottopics-c4f5349d89ca55f4.md) 接口中，`CustomField` 参数支持精确匹配，长度上限为 255 字符；而 `CreateTimeStart` 和 `CreateTimeEnd` 需严格遵循 `yyyy-MM-dd HH:mm:ss` 格式。
 
-1.  **鉴权与权限**：
-    *   所有接口均需通过 RAM 授权。例如调用 `RunTopicSelectionMerge` 需要 `aimiaobi:RunTopicSelectionMerge` 权限。
-    *   若遇到 `403 NoPermission` 错误，请检查 `WorkspaceId` 或 `AgentKey` 是否正确赋值，以及 RAM 用户是否具备对应 Action 权限。
+## 使用方式与最佳实践
 
-2.  **数据一致性**：
-    *   热点数据具有时效性，建议在使用 `ListHotTopics` 获取最新数据后，立即调用视角分析接口。
-    *   `TopicVersion` 可用于锁定特定时间点的数据快照，避免在长流程处理中因数据更新导致的不一致。
+1.  **初始化阶段**：首先调用 `ListHotSources` 获取当前可用的热榜源列表，将其缓存以减少后续请求开销。
+2.  **热点发现**：使用 `ListHotTopics` 或 `ListHotNewsWithType` 拉取最新热点。建议结合 `WithNews=true` 参数以获取更丰富的上下文信息。
+3.  **视角挖掘**：选定具体 `Topic` 和 `TopicSource` 后，并行调用 `ListHotViewPoints`、`ListFreshViewPoints` 等接口，对比不同视角的内容差异。
+4.  **智能策划**：若需要深度整合，可将前一步获取的多个视角对象组装成数组，传入 `RunTopicSelectionMerge` 接口。注意该接口返回的是流式数据，客户端需正确处理 SSE 事件（`task-started`, `task-finished`）。
+5.  **结果导出**：最终确定的策划方案可通过 `ExportHotTopicPlanningProposals` 导出，便于团队协作或存档。
 
-3.  **异步任务处理**：
-    *   对于自定义主题（Custom Source），部分操作可能涉及异步任务。返回参数中的 `Status` 或 `TaskStatus` 字段指示任务进度（PENDING, RUNNING, SUCCESSED, FAILED 等）。开发者需轮询或监听回调以获取最终结果。
+## 限制与注意事项
 
-4.  **导出限制**：
-    *   导出的文档 URL 仅在一小时内有效，请在获取链接后立即下载或转发至内部存储系统。
-
-5.  **iframe 嵌入**：
-    *   全妙产品支持 iframe 嵌入模式，若前端集成需求较高，可参考官方提供的 [客户对接_全妙公有云 iframe 定制方案](../../quanmiao-more/iframe-embedding-scheme.md) 进行非 API 方式的集成。
+*   **权限配置**：所有 API 均需要在 RAM 策略中授予对应的 Action 权限（如 `aimiaobi:ListHotTopics`）。若遇到 `403 NoPermission` 错误，请检查 `WorkspaceId` 或 `AgentKey` 是否属于当前授权账号。
+*   **URL 有效期**：`ExportHotTopicPlanningProposals` 返回的下载链接仅在 **1 小时**内有效，过期后需重新调用接口生成。
+*   **异步任务状态**：对于 `Custom`（自定义）来源的话题，`ListHotTopics` 和 `GetTopicById` 返回的 `Status` 字段可能处于 `PENDING` 或 `RUNNING` 状态。开发者需轮询或监听直到状态变为 `SUCCESSED` 才能获取完整数据。
+*   **数据一致性**：不同热榜源的数据更新频率不同，`Aggregation`（聚合）榜单可能存在延迟。在对时效性要求极高的场景中，建议优先查询单一头部平台（如 Toutiao 或 Baidu）的原始榜单。
 
 ## 来源文档
 
-- [RunTopicSelectionMerge](../../raw/_short/api-aimiaobi-2023-08-01-runtopicselectionmerge-3593266936554a26.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runtopicselectionmerge)
+- [妙策-选题热点](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaozi-hot-topics-31b6703b9b4c5394.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-miaozi-hot-topics)
 - [ListHotNewsWithType](../../raw/_short/api-aimiaobi-2023-08-01-listhotnewswithtype-65411800b9013884.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listhotnewswithtype)
 - [ListHotSources - 获取三方热榜源列表](../../raw/_short/api-aimiaobi-2023-08-01-listhotsources-0d21da74b7aa0b35.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listhotsources)
 - [ListHotTopics](../../raw/_short/api-aimiaobi-2023-08-01-listhottopics-c4f5349d89ca55f4.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listhottopics)
 - [GetTopicById - 获取热点对象](../../raw/_short/api-aimiaobi-2023-08-01-gettopicbyid-cec5b365c1dfb4bf.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-gettopicbyid)
+- [ListHotViewPoints - 获取热门视角列表](../../raw/_short/api-aimiaobi-2023-08-01-listhotviewpoints-f5b56834fe3de5e8.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listhotviewpoints)
 - [ListTimedViewAttitude - 获取时效性视角列表](../../raw/_short/api-aimiaobi-2023-08-01-listtimedviewattitude-87c50823d6877c36.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listtimedviewattitude)
 - [ListFreshViewPoints - 获取新颖视角列表](../../raw/_short/api-aimiaobi-2023-08-01-listfreshviewpoints-5ac76a5b6c3f4436.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listfreshviewpoints)
-- [ListWebReviewPoints - 获取网友视角列表](../../raw/_short/api-aimiaobi-2023-08-01-listwebreviewpoints-3943abfd6701e5cd.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listwebreviewpoints)
-- [妙策-选题热点](../../raw/_short/api-aimiaobi-2023-08-01-dir-miaozi-hot-topics-31b6703b9b4c5394.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-miaozi-hot-topics)
-- [ExportHotTopicPlanningProposals - 导出选题策划文档](../../raw/_short/api-aimiaobi-2023-08-01-exporthottopicplanningpr-87a00d2165ad9bf3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-exporthottopicplanningproposals)
-- [ListHotViewPoints - 获取热门视角列表](../../raw/_short/api-aimiaobi-2023-08-01-listhotviewpoints-f5b56834fe3de5e8.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listhotviewpoints)
 - [ListPlanningProposal - 获取选题策划列表](../../raw/_short/api-aimiaobi-2023-08-01-listplanningproposal-7fadcb3c2ad047a5.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listplanningproposal)
+- [ListWebReviewPoints - 获取网友视角列表](../../raw/_short/api-aimiaobi-2023-08-01-listwebreviewpoints-3943abfd6701e5cd.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-listwebreviewpoints)
+- [ExportHotTopicPlanningProposals - 导出选题策划文档](../../raw/_short/api-aimiaobi-2023-08-01-exporthottopicplanningpr-87a00d2165ad9bf3.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-exporthottopicplanningproposals)
+- [RunTopicSelectionMerge](../../raw/_short/api-aimiaobi-2023-08-01-runtopicselectionmerge-3593266936554a26.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-runtopicselectionmerge)
 
 

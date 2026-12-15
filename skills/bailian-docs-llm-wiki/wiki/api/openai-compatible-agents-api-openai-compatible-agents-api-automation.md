@@ -1,107 +1,96 @@
 # openai compatible agents api openai compatible agents api automation
 
-OpenAI Compatible Agents API 的 Automations 功能允许开发者创建周期性或一次性计划，并在触发时向指定的 Session 交付输入。该机制支持通过 API 直接管理自动化任务，也允许 Agent 在运行时动态创建和管理自身的定时任务，从而实现复杂的异步工作流编排。
+百炼平台的 OpenAI Compatible Agents API 提供了 Automations 功能，允许开发者创建周期性或一次性计划，并在触发时自动向指定 Session 交付输入指令。该机制支持通过 API 直接管理自动化任务，也允许 Agent 在运行时动态创建和管理自身的定时任务，从而实现复杂的异步工作流编排。
 
 ## 核心概念与对象模型
 
-Automations 系统主要由两个核心对象构成：**Automation**（计划配置）和 **Invocation**（执行记录）。
+Automations 系统主要由两个核心对象构成：**Automation**（计划配置）和 **Invocation**（执行记录）。理解这两者的状态流转是正确使用 API 的关键。
 
 ### Automation 对象
-代表一个具体的调度计划，包含以下关键字段：
-*   `id`: 以 `auto_` 为前缀的唯一标识符。
-*   `type`: 计划类型，分为 `periodic`（周期）和 `once`（一次性）。
-*   `status`: 当前状态，包括 `active`、`paused` 和 `completed`。
-*   `target`: 定义任务交付的目标，可以是已有的 Session (`existing_session`) 或新建的 Session (`new_session`)。
-*   `expression` / `timezone`: 仅用于 `periodic` 类型，分别表示五字段 Cron 表达式和 IANA 时区。
-*   `run_at`: 仅用于 `once` 类型，表示未来的 Unix 秒时间戳。
+Automation 代表一个具体的调度计划，ID 以 `auto_` 前缀开头。其关键字段包括：
+*   **type**: `periodic`（周期）或 `once`（一次性）。
+*   **status**: `active`（启用）、`paused`（暂停）或 `completed`（已完成，仅针对 once）。
+*   **target**: 定义任务交付的目标，可以是已有的 Session (`existing_session`) 或新建的 Session (`new_session`)。
+*   **schedule**: 对于 `periodic` 类型，使用五字段 cron 表达式 (`expression`) 和 IANA 时区 (`timezone`)；对于 `once` 类型，使用 Unix 秒时间戳 (`run_at`)。
 
-详细的状态流转和字段定义请参考 [Automations 概览](../../raw/_short/openai-compatible-agents-api-automation-overview-3690a0b95ccb23c1.md)。
+详细的状态定义和对象字段说明请参考 [Automations 概览](../../raw/_short/openai-compatible-agents-api-automation-overview-3690a0b95ccb23c1.md)。
 
 ### Invocation 对象
-代表一次具体的触发尝试，无论是由定时器自动触发还是手动调用。
-*   `id`: 以 `ainv_` 为前缀。
-*   `source`: 触发来源，标记为 `manual`（手动）或 `automation`（定时）。
-*   `status`: 交付状态，包括 `queued`、`completed`、`failed` 和 `skipped`。
-*   `session_id`: 实际接收输入的 Session ID。
-
-> **注意**：`invocation.status=completed` 仅表示 Session 已接受输入，并不代表模型推理已完成。开发者需通过关联的 `session_id` 查询 Session 的事件流来获取最终执行结果。
+每次计划触发（无论是定时还是手动）都会生成一个 Invocation 记录，ID 以 `ainv_` 前缀开头。它记录了交付的具体结果和关联的 Session ID。
+*   **status**: `queued`（等待交付）、`completed`（Session 已接受输入）、`failed`（交付失败）或 `skipped`（被跳过）。
+*   **注意**：`invocation.status=completed` 仅表示消息已成功投递给 Session，并不代表模型推理已结束。开发者需通过返回的 `session_id` 进一步查询 Session 的事件流来获取最终执行结果。
 
 ## 关键参数与配置
 
-### 计划类型约束
-*   **Periodic**: 必须提供 `expression` (Cron) 和 `timezone`。不支持 `run_at`。
-*   **Once**: 必须提供 `run_at` (未来时间的 Unix 秒)。不支持 `expression` 或 `timezone`。
+### 创建计划 (Create)
+调用 `POST /agents/automations` 创建计划时，必须根据 `type` 提供正确的调度参数：
+*   **Periodic**: 必填 `expression` (cron) 和 `timezone`。不支持 `run_at`。
+*   **Once**: 必填 `run_at` (Unix 秒)。不支持 `expression` 或 `timezone`。
 
-### Target 配置
-Target 决定了任务执行的环境和上下文：
+目标配置 (`target`) 决定了任务如何执行：
+1.  **Existing Session**: 需指定 `session_id` 和 `instructions`。通知内容作为系统级输入注入，不会出现在普通用户消息列表中。
+2.  **New Session**: 需指定 `agent_id` 或内联 `agent` 配置、`environment` 以及初始 `input` 消息数组。
 
-1.  **Existing Session**:
-    *   `type`: `existing_session`
-    *   `session_id`: 目标 Session ID。
-    *   `instructions`: 每次触发时注入的通知内容。
-    *   *限制*: 通知作为 Automations 输入，不会出现在公开的 User 消息列表中。
+具体请求体结构和示例代码见 [创建 Automation](../../raw/_short/openai-compatible-agents-api-automation-create-6778b0159373b8dc.md)。
 
-2.  **New Session**:
-    *   `type`: `new_session`
-    *   `agent_id` 或 `agent`: 二选一。若使用内联 `agent` 配置，必须显式指定 `model`。
-    *   `environment`: 运行环境，支持 `none` 和 `openai_hosted`。**注意**：`self_hosted` 目前不支持。
-    *   `input`: 初始消息数组，至少包含一段非空文本或图片 URL。
+### 更新限制 (Update)
+调用 `POST /agents/automations/{id}` 更新计划时存在严格约束：
+*   `target.type` 不可修改（不能在 existing 和 new session 之间切换）。
+*   `type`、`status` 和 `created_by` 字段不可传入。
+*   对于 `once` 类型，如果已经产生过定时 invocation，则无法再修改 `run_at`，否则返回 `409 Conflict`。
 
-关于如何构建合法的请求体及示例代码，请参阅 [创建 Automation](../../raw/_short/openai-compatible-agents-api-automation-create-6778b0159373b8dc.md)。
+更多细节请参考 [更新 Automation](../../raw/_short/openai-compatible-agents-api-automation-update-20d469cfc54e68ac.md)。
 
 ## 使用方式
 
-所有接口均需携带 Header: `Authorization: Bearer <API_KEY>` 和 `OpenAI-Beta: agents=v1`。
+### 1. API 直接管理
+开发者可以通过标准的 RESTful 接口对 Automations 进行全生命周期管理：
+*   **列出**: `GET /agents/automations`，支持按 `session_id` 筛选，使用游标分页 (`after`, `limit`)。
+*   **获取**: `GET /agents/automations/{id}`。
+*   **删除**: `DELETE /agents/automations/{id}`。删除操作会停止后续触发，但不会取消已交付的任务或删除目标 Session。
+*   **暂停/恢复**: `POST /agents/automations/{id}/pause` 和 `/resume`。暂停期间仍可手动创建 Invocation。
 
-### 1. 生命周期管理
+### 2. Agent 工具集成
+Agent 可以在运行时自主管理自动化任务。只需在 Agent 配置中声明工具：
+```json
+{"tools": [{"type": "automations"}]}
+```
+当 Agent 使用该工具创建计划时：
+*   新创建的 Automation 固定指向当前 Session (`existing_session`)。
+*   `created_by` 字段将标记为 `{"type":"agent", "session_id":"...", "tool_call_id":"..."}`。
+*   Agent 可以执行创建、列出、更新、暂停、恢复和删除等操作。
 
-| 操作 | HTTP 方法 | 端点 | 说明 |
-| :--- | :--- | :--- | :--- |
-| **创建** | POST | `/agents/automations` | 返回 `201`。相同请求再次提交会创建新计划，无幂等性。 |
-| **列出** | GET | `/agents/automations` | 支持游标分页 (`after`, `limit`) 和按 `session_id` 筛选。 |
-| **获取** | GET | `/agents/automations/{id}` | 返回完整 Automation 对象。 |
-| **更新** | POST | `/agents/automations/{id}` | 仅修改提供的顶层字段。`target` 和 `metadata` 整体替换。不能切换 `target.type`。 |
-| **删除** | DELETE | `/agents/automations/{id}` | 停止后续触发，但不删除目标 Session，也不取消已交付的任务。 |
-| **暂停** | POST | `/agents/automations/{id}/pause` | 暂停定时触发，但允许手动创建 Invocation。 |
-| **恢复** | POST | `/agents/automations/{id}/resume` | 恢复定时触发。对于 `once` 类型，要求 `run_at` 仍在将来。 |
-
-更多 CRUD 细节可参考 [列出 Automations](../../raw/_short/openai-compatible-agents-api-automation-list-d09341108e70ed9d.md) 和 [更新 Automation](../../raw/_short/openai-compatible-agents-api-automation-update-20d469cfc54e68ac.md)。
-
-### 2. 手动触发 (Invocations)
-
-即使计划处于 `paused` 状态，也可以立即触发一次执行：
-
+### 3. 手动触发 (Manual Invocation)
+即使计划处于 `paused` 状态，也可以立即触发一次执行而不改变原计划配置：
 ```bash
 curl -sS -X POST "$BASE_URL/agents/automations/auto_xxx/invocations" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
   -H "OpenAI-Beta: agents=v1"
 ```
-
-此操作创建一个新的 Invocation 记录，不影响原计划的调度逻辑。详见 [手动创建 Invocation](../../raw/_short/openai-compatible-agents-api-automation-invocati-423bb3cf7874c23f.md)。
-
-### 3. Agent 自主管理
-
-如果在 Agent 配置中声明了 `{"tools":[{"type":"automations"}]}`，模型可以在当前 Session 范围内自主创建、更新或删除计划。
-*   Agent 创建的计划固定指向当前 Session (`existing_session`)。
-*   `created_by` 字段将标记为 `{"type":"agent", ...}`，包含源 Session ID 和 Tool Call ID。
+此操作生成的 Invocation `source` 为 `manual`，且 `scheduled_at` 为 `null`。详见 [手动创建 Invocation](../../raw/_short/openai-compatible-agents-api-automation-invocati-423bb3cf7874c23f.md)。
 
 ## 限制与注意事项
 
-1.  **配额限制**：每个创建者 UID 在所有工作空间中默认最多拥有 **1,000** 个生效（`active` 且未删除）的 Automation。达到上限后，创建或恢复操作将返回 `429 rate_limit_exceeded`。暂停、完成或删除会释放额度。
-2.  **不可变性**：
-    *   `type` (`periodic` vs `once`) 创建后不可修改。
-    *   `target.type` (`existing_session` vs `new_session`) 更新时不可切换。
-    *   已产生定时 Invocation 的 `once` 计划，其 `run_at` 不可再修改（返回 `409`）。
-3.  **错误处理**：
-    *   `400`: 参数非法、缺少必填项或未知字段。
-    *   `404`: 资源不存在或不可见（包括无效的游标）。
-    *   `409`: 并发冲突、对已完成的一次性计划进行修改、或恢复已过期的 `once` 计划。
-    *   `500`: 内部服务错误。
-4.  **数据一致性**：删除 Automation 不会级联删除相关的 Session 或历史 Invocation 记录，但这些资源将无法通过公开接口查询。
+### 配额限制
+每个创建者 UID 在所有工作空间中默认最多拥有 **1,000** 个生效（`active` 且未删除）的 Automation。
+*   达到上限后，创建或恢复操作将返回 `429 rate_limit_exceeded`。
+*   暂停、完成（once）或删除操作会释放配额。
+
+### 幂等性与去重
+*   **创建不幂等**: 相同参数的多次 `POST /agents/automations` 请求会创建多个独立的 Automation 实例。
+*   **Invocation 不去重**: 手动触发或定时触发均不提供自动去重机制，每次请求都会产生新的 Invocation 记录。
+
+### 错误处理
+常见 HTTP 错误码及含义：
+*   `400`: 参数非法（如 cron 格式错误、缺少必填字段）。
+*   `404`: 资源不存在或不可见（包括无效的游标 ID）。
+*   `409`: 冲突（如尝试修改已完成的 once 计划，或并发更新冲突）。
+*   `429`: 超出配额限制。
+
+> **注意**：在查询 Invocation 列表或详情时，HTTP 状态码 `200` 仅代表读取成功。即使 Invocation 的实际业务状态为 `failed`，API 仍返回 `200 OK`，开发者需解析响应体中的 `status` 字段来判断执行结果。
 
 ## 来源文档
 
-- [Automations](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-automation.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-automation)
 - [Automations 概览](../../raw/_short/openai-compatible-agents-api-automation-overview-3690a0b95ccb23c1.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-automation-overview)
 - [创建 Automation](../../raw/_short/openai-compatible-agents-api-automation-create-6778b0159373b8dc.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-automation-create)
 - [列出 Automations](../../raw/_short/openai-compatible-agents-api-automation-list-d09341108e70ed9d.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-automation-list)
@@ -112,6 +101,7 @@ curl -sS -X POST "$BASE_URL/agents/automations/auto_xxx/invocations" \
 - [恢复 Automation](../../raw/_short/openai-compatible-agents-api-automation-resume-b5c66feab023e67c.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-automation-resume)
 - [Invocations](../../raw/_short/openai-compatible-agents-api-automation-invocati-197fac8227ec25f9.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-automation-invocation)
 - [手动创建 Invocation](../../raw/_short/openai-compatible-agents-api-automation-invocati-423bb3cf7874c23f.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-automation-invocation-create)
+- [Automations](../../raw/application-api-reference/openai-compatible-agents-api/openai-compatible-agents-api-automation.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-automation)
 - [列出 Invocations](../../raw/_short/openai-compatible-agents-api-automation-invocati-e60d97b75ef16118.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-automation-invocation-list)
 - [获取 Invocation](../../raw/_short/openai-compatible-agents-api-automation-invocati-4b7c475d78010b02.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-agents-api-automation-invocation-get)
 

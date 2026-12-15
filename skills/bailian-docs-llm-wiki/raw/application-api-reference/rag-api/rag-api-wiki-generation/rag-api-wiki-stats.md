@@ -122,14 +122,14 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/stats" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | Wiki 规模统计。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 
 **`data` 子字段**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `total_pages` | integer | 页面总数，等于 `pages_by_type` 各项之和 |
-| `pages_by_type` | object | 各类型页面数。 子字段见下表。 |
+| `pages_by_type` | object | 各页面类型的页面数。只包含实际存在页面的类型，未出现的类型按 0 处理；尚无页面时为 `{}`。子字段见下表。 |
 | `total_links` | integer | 链接总数，等于各页面链出数之和 |
 | `orphan_count` | integer | 孤立页数量，即没有任何页面链入的页面数，不含 `INDEX` 类型页面 |
 

@@ -1,70 +1,78 @@
 # agent development api quanmiaolightapp 2024 08 01 dir car machi edb71e28e0fd7e04
 
-本文档汇总了阿里云百炼轻应用中“车机/内容平台新闻热榜互动”模块的核心 API，主要包含 `RunHotTopicChat`（播报单问答）和 `RunHotTopicSummary`（自定义摘要生成）两个接口。这些接口旨在为开发者提供基于热点话题的交互式问答能力以及个性化风格的新闻摘要生成服务，适用于车载娱乐系统或内容聚合平台场景。
+本文档介绍阿里云百炼轻应用中“车机/内容平台新闻热榜互动”模块的核心 API，主要包含 `RunHotTopicChat`（播报单问答）和 `RunHotTopicSummary`（自定义摘要生成）。这些接口旨在为开发者提供基于实时热点、新闻聚合及开放域搜索的智能问答与内容生成能力，适用于车载助手或资讯类应用。
 
-## 核心功能与适用场景
+## 核心功能与场景
 
-该模块主要解决两类需求：一是针对实时热点进行多轮对话和开放域问答，二是基于特定热点生成符合业务风格的摘要。根据 [车机网络热点信息互动问答](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-car-machine--5ac049dfb43b2428.md) 的定义，具体场景划分如下：
+该模块通过组合不同的原子能力和搜索源，支持以下典型业务场景：
 
-*   **获取完整播报单**：使用 `GetHotTopicBroadcast` 查询全量或部分频道热点。
-*   **热点问答**：使用 `RunHotTopicChat` 针对播报单内容、新闻详情或互联网开放域信息进行问答。
-*   **个性化定制**：若内置播报单不满足需求，可通过 `SubmitCustomHotTopicBroadcastJob` 提交任务，并使用 `RunHotTopicSummary` 生成自定义风格摘要。
+1.  **获取完整播报单**：查询全量或部分频道的热点信息。
+2.  **智能问答**：针对播报单内容或通用领域问题进行多轮对话。
+3.  **个性化定制**：当内置播报单不满足需求时，支持提交自定义任务以生成特定频道或风格的摘要。
 
-> **注意**：文档中提到的 SDK 调用方式存在版本差异。在 [RunHotTopicChat - 播报单（热榜）问答](../../raw/_short/api-quanmiaolightapp-2024-08-01-runhottopicchat-f7b74f0dfe8703b5.md) 中，既提到了旧版的 `alibabacloud-aimiaobi20230801` SDK，也提到了新版的 `alibabacloud-quanmiaolightapp20240801` SDK。建议优先使用对应 `QuanMiaoLightApp` 命名空间的新版 SDK 以获取最新功能支持。
+具体 API 明细如下：
+*   **AI 妙笔 SDK (`alibabacloud-aimiaobi20230801`)**：
+    *   `GetHotTopicBroadcast`：查询完整播报单（常用）。
+    *   `SubmitCustomHotTopicBroadcastJob` / `GetCustomHotTopicBroadcastJob`：处理自定义播报单任务。
+*   **百炼全妙轻应用 SDK (`alibabacloud-quanmiaolightapp20240801`)**：
+    *   `RunHotTopicChat`：执行播报单问答（常用）。
+    *   `RunHotTopicSummary`：生成自定义风格热点摘要。
 
-## RunHotTopicChat：播报单问答接口
+详细的功能列表和场景映射请参考 [车机网络热点信息互动问答](../../raw/_short/api-quanmiaolightapp-2024-08-01-dir-car-machine--5ac049dfb43b2428.md)。
 
-### 请求语法
-```http
-POST /{workspaceId}/quanmiao/lightapp/runHotTopicChat HTTP/1.1
-```
+## RunHotTopicChat - 播报单问答
+
+此接口用于对播报单、新闻及开放域内容进行问答，支持频道推荐、热点推荐等交互。
 
 ### 关键参数说明
-参考 [RunHotTopicChat - 播报单（热榜）问答](../../raw/_short/api-quanmiaolightapp-2024-08-01-runhottopicchat-f7b74f0dfe8703b5.md)，以下参数对控制回答范围和模式至关重要：
 
 | 参数名 | 类型 | 必填 | 描述 |
 | :--- | :--- | :--- | :--- |
 | `workspaceId` | string | 是 | 阿里云百炼业务空间唯一标识。 |
-| `prompt` | string | 否 | 用户具体问题，如“帮我播报体育热点”。 |
-| `generateOptions` | array | 否 | **核心配置项**。决定搜索源和能力组合。<br>- `summaryChatGenerate`: 仅基于聚合新闻播报单内信息回答。<br>- `newsChatGenerate`: 允许搜索原始素材及互联网开放域。<br>- 原子能力包括 `categoryRecommend` (频道推荐), `textChatGenerate` (纯问答), `queryRecommend` (Query推荐)。 |
-| `hotTopicVersion` | string | 否 | 指定热榜版本，格式如 `2024-09-13_12`。PaaS 调用建议显式指定此参数而非依赖 SaaS 配置。 |
-| `taskId` | string | 否 | 对话任务 ID。在多轮对话场景中，需保持此值不变以维持上下文。 |
-| `modelId` | string | 否 | 数据模型 ID，默认值为 `qwen-max-latest`。 |
+| `prompt` | string | 否 | 用户输入的问题，例如“帮我播报体育热点”。 |
+| `taskId` | string | 否 | 对话任务 ID。**注意**：在多轮对话中，此值需保持不变以维持上下文。 |
+| `generateOptions` | array | 否 | 生成模式列表，默认 `textChatGenerate`。可选组合包括：<br>1. `summaryChatGenerate`：仅基于聚合新闻回答。<br>2. `newsChatGenerate`：允许搜索原始素材和互联网开放域。<br>3. 原子能力如 `categoryRecommend` (频道推荐), `queryRecommend` (Query 推荐) 等。 |
+| `modelId` | string | 否 | 数据模型 ID，默认 `qwen-max-latest`。 |
+| `hotTopicVersion` | string | 否 | 指定热榜版本，格式如 `2024-09-13_12`。 |
+| `imageCount` | integer | 否 | 配图张数，取值范围 [1-3]。 |
 
-### 返回结果结构
-响应包含 `payload.output` 对象，其中：
-*   `text`: 生成的答案正文。
-*   `articles`: 参照的新闻列表，包含标题、URL、发布时间及相关度评分。
-*   `hotTopicSummaries`: 热点摘要列表，包含热度值和文本摘要。
-*   `recommendQueries`: 推荐的后续问题列表。
+更多参数细节及返回结构（如 `articles`, `hotTopicSummaries`, `recommendQueries` 等字段），请查阅 [RunHotTopicChat - 播报单（热榜）问答](../../raw/_short/api-quanmiaolightapp-2024-08-01-runhottopicchat-f7b74f0dfe8703b5.md)。
 
-## RunHotTopicSummary：自定义摘要生成接口
+### 使用方式
 
-### 请求语法
+请求语法为 POST 方法：
 ```http
-POST /{workspaceId}/quanmiao/lightapp/runHotTopicSummary HTTP/1.1
+POST /{workspaceId}/quanmiao/lightapp/runHotTopicChat HTTP/1.1
 ```
 
+建议通过 OpenAPI Explorer 进行调试，或直接参考控制台“API”页签下的 Java/Python SDK 示例代码。
+
+## RunHotTopicSummary - 自定义摘要生成
+
+此接口用于流式生成播报单热点下自定义风格的摘要，适合需要特定语气或格式的内容输出场景。
+
 ### 关键参数说明
-根据 [RunHotTopicSummary - 播报单热点自定义摘要生成](../../raw/_short/api-quanmiaolightapp-2024-08-01-runhottopicsumma-f768f0c808d06be2.md)，此接口主要用于流式生成特定风格的摘要：
 
 | 参数名 | 类型 | 必填 | 描述 |
 | :--- | :--- | :--- | :--- |
 | `workspaceId` | string | 是 | 业务空间 ID。 |
-| `hotTopicVersion` | string | 是 | 热点播报单版本号，必须与当前有效的热榜版本匹配。 |
-| `topicIds` | array | 是 | 需要生成摘要的具体热点话题 ID 列表。 |
-| `stepForCustomSummaryStyleConfig` | object | 是 | 自定义输出风格配置对象，用于定义摘要的语气、长度等特征。 |
-| `summaryModel` | string | 否 | 指定摘要生成使用的模型，默认可选 `qwen-max`。 |
-| `summaryPrompt` | string | 否 | 自定义摘要 Prompt，进一步细化生成要求。 |
+| `hotTopicVersion` | string | 是 | 热点播报单版本号。 |
+| `topicIds` | array | 是 | 需要进行摘要生成的热点话题 ID 列表。 |
+| `stepForCustomSummaryStyleConfig` | object | 是 | 自定义输出风格配置对象。 |
+| `summaryModel` | string | 否 | 摘要使用的模型，默认 `qwen-max`。 |
+| `summaryPrompt` | string | 否 | 自定义摘要 Prompt，用于控制生成风格。 |
 
-### 返回结果结构
-响应主要包含 `payload.output.text`，即生成的摘要文本，以及对应的 `topicId` 和 token 消耗统计 (`usage`)。
+返回结果包含 `text`（摘要文本）、`topicId` 以及 token 消耗统计。具体定义见 [RunHotTopicSummary - 播报单热点自定义摘要生成](../../raw/_short/api-quanmiaolightapp-2024-08-01-runhottopicsumma-f768f0c808d06be2.md)。
 
-## 权限与调试
+## 限制与注意事项
 
-*   **RAM 授权**：调用这两个接口分别需要 `quanmiaolightapp:RunHotTopicChat` 和 `quanmiaolightapp:RunHotTopicSummary` 权限。资源类型为全部资源 (`*`)。
-*   **调试工具**：推荐使用 OpenAPI Explorer 进行在线调试，可自动生成 Java/Python SDK 代码示例，避免手动计算签名错误。
-*   **常见错误**：若遇到 `403 NoPermission`，请检查 `workspaceId` 是否正确赋值，以及当前 RAM 用户是否具备相应 Action 权限。
+1.  **SDK 选择**：
+    *   若需调用 `RunHotTopicChat` 和 `RunHotTopicSummary`，请使用 `alibabacloud-quanmiaolightapp20240801` SDK。
+    *   若需查询基础播报单或提交自定义任务，可能涉及 `alibabacloud-aimiaobi20230801` SDK。
+2.  **多轮对话状态管理**：在调用 `RunHotTopicChat` 时，务必正确维护 `taskId`，否则可能导致上下文丢失。
+3.  **权限配置**：调用前需确保 RAM 用户或角色拥有 `quanmiaolightapp:RunHotTopicChat` 或 `quanmiaolightapp:RunHotTopicSummary` 的权限。
+4.  **文档一致性提示**：
+    > **注意**：在部分旧版文档或不同 SDK 包中，接口归属可能存在差异。当前标准以 `alibabacloud-quanmiaolightapp20240801` 为准，若发现 `GetHotTopicBroadcast` 等接口在两个 SDK 中均有提及，建议优先使用百炼轻应用 SDK 以保持与 `RunHotTopicChat` 的一致性。
 
 ## 来源文档
 

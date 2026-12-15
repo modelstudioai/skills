@@ -264,6 +264,12 @@ POST`https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api/v1/services/audio/
 
 在合成前替换文本，以键值对表示原词和替换文本。
 
+`enable_llm_tn`boolean可选
+
+是否在语音合成前使用大模型进行文本正则化。默认值为 `true`。
+
+设为 `false` 时，关闭大模型文本正则化。
+
 `enable_markdown_filter`boolean可选
 
 是否启用 Markdown 过滤。启用后，服务会在合成前将 Markdown 转换成适合朗读的文本。

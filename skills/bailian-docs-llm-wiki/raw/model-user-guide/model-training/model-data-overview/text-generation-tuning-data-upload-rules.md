@@ -2,9 +2,9 @@
 source_url: https://help.aliyun.com/zh/model-studio/text-generation-tuning-data-upload-rules
 ---
 
-# 调优数据上传规则
+# 调优数据格式与上传规则
 
-介绍文本生成模型调优数据的格式规格、打包要求、大小与数量限制及 API 上传配额，帮助用户按训练方式构造并上传合规的 SFT/DPO/CPT 训练数据。
+介绍文本生成模型调优的数据格式规格（SFT/DPO/CPT 训练集与评测集）、打包要求、大小与数量限制及 API 上传配额，帮助用户按训练方式构造并上传合规的训练数据。
 
 <a id="概述"></a>
 
@@ -12,9 +12,9 @@ source_url: https://help.aliyun.com/zh/model-studio/text-generation-tuning-data-
 
 ## 概述
 
-本文档阐述文本生成模型调优数据的格式规格、打包要求、大小与数量限制及 API 上传配额。适用范畴为文本生成模型调优（text/image/video → text），涵盖纯文本 SFT/DPO/CPT、千问 VL 图片与视频理解、视频抽帧、工具调用（function calling）与深度思考（thinking）。视频生成模型调优（image → video）不属于本范畴。评测集不受此限制：除文本生成格式外，还支持视觉理解、文生图片、图生图片、图生视频等多模态场景（用于多模态模型评测），格式见[评测集格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#sec-eval-set)。
+本文档阐述文本生成模型调优（训练集与评测集）的数据格式规格、打包要求、大小与数量限制及 API 上传配额。适用范畴为文本生成模型调优（text/image/video → text），涵盖纯文本 SFT/DPO/CPT、千问 VL 图片与视频理解、视频抽帧、工具调用（function calling）与深度思考（thinking）。视频生成模型调优（image → video）不属于本范畴。评测集不受此限制：除文本生成格式外，还支持视觉理解、文生图片、图生图片、图生视频等多模态场景（用于多模态模型评测），格式见[评测集格式](#sec-eval-set)。
 
-数据集类型（训练集或评测集）创建后不可变更。各训练方式与元素的支持情况详见[训练方式与元素支持矩阵](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#w80m77fe66000)，各组合的格式构造规则见下文对应章节。
+数据集类型（训练集或评测集）创建后不可变更。各训练方式与元素的支持情况详见[训练方式与元素支持矩阵](#w80m77fe66000)，各组合的格式构造规则见下文对应章节。
 
 > **警告**
 >
@@ -22,13 +22,13 @@ source_url: https://help.aliyun.com/zh/model-studio/text-generation-tuning-data-
 >
 > -   已发布版本不可再编辑；仅历史创建的草稿版本可删除或在线编辑。
 > -   数据集类型创建后不可变更。
-> -   切换类型、场景或训练方式会清空已上传文件。
+> -   切换类型、场景或训练方式会清空已上传文件并重置存储位置与导入方式。
 
-管理类操作（创建参数、版本管理、评测集管理规则、导入方式选型、数据清洗、安全合规）引导到同级文档，详见[训练集与评测集](../model-user-guide/model-training/model-data-overview/training-set-and-evaluation-set.md)、[模型调优简介](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)等。建议在创建数据集页面下载对应场景的数据模板，按模板结构准备数据可避免导入失败。
+管理类操作（创建参数、版本管理、评测集管理规则、导入方式选型、数据清洗、安全合规）引导到同级文档，详见[训练集与评测集](training-set-and-evaluation-set.md)、[模型调优简介](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)等。建议在创建数据集页面下载对应场景的数据模板，按模板结构准备数据可避免导入失败。
 
-数据集构建建议（推荐数据规模、多样性与均衡、数据扩充策略）详见[模型调优简介-数据集构建技巧](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md#aebd25a7f1g2v)。
+数据集构建建议（推荐数据规模、多样性与均衡、数据扩充策略）详见[模型调优简介-数据集构建技巧](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md#aebd25a7f1g2v)。
 
-强化学习（RL）训练数据格式（jsonl + messages + rollout\_extra，通过 SDK 上传）详见[RL 训练数据格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#rl-text-format)。
+强化学习（RL）训练数据格式（jsonl + messages + rollout\_extra，通过 SDK 上传）详见[RL 训练数据格式](#rl-text-format)。
 
 <a id="训练方式与元素支持矩阵"></a>
 
@@ -36,7 +36,7 @@ source_url: https://help.aliyun.com/zh/model-studio/text-generation-tuning-data-
 
 ## 训练方式与元素支持矩阵
 
-训练集支持 SFT、DPO、CPT、RL、OPD 五种训练方法，其中 SFT、DPO、CPT 与评测集的支持情况见下文矩阵表，RL 数据格式见下文专节，OPD 数据格式见[OPD 蒸馏训练](../model-user-guide/model-training/fine-tuning/opd-overview/opd-training-overview.md#opd-data-code)。调优推荐顺序为 CPT（可选）→ SFT → DPO（可选），上述 SFT/DPO/CPT 三者递进非互斥。
+训练集支持 SFT、DPO、CPT、RL、OPD 五种训练方法，其中 SFT、DPO、CPT 的支持情况见下文矩阵表，评测集与训练方式无关、支持情况见[评测集格式](#sec-eval-set)，RL 数据格式见下文专节，OPD 数据格式见[OPD 蒸馏训练](../fine-tuning/opd-overview/opd-training-overview.md#opd-data-code)。调优推荐顺序为 CPT（可选）→ SFT → DPO（可选），上述 SFT/DPO/CPT 三者递进非互斥。
 
 地域可用性：
 
@@ -47,16 +47,15 @@ source_url: https://help.aliyun.com/zh/model-studio/text-generation-tuning-data-
 
 | 训练方式 | 文本生成 | 视觉理解-图片输入 | 视觉理解-视频输入（qwen3.5+） | 视觉理解-工具调用（qwen3.5+） | 深度思考 |
 | --- | --- | --- | --- | --- | --- |
-| [SFT](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#i6j5k410vt000) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [DPO](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#rdz5tmrp3p000) | ✓ | ✗ | ✗ | ✗ | ✓ |
-| [CPT](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#9ndmmqk7egq00) | ✓ | ✗ | ✗ | ✗ | ✗ |
-| [评测集](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#sec-eval-set) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| [SFT](#i6j5k410vt000) | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [DPO](#rdz5tmrp3p000) | ✓ | ✗ | ✗ | ✗ | ✓ |
+| [CPT](#9ndmmqk7egq00) | ✓ | ✗ | ✗ | ✗ | ✗ |
 
-上表覆盖文本生成调优范畴；评测集支持的完整场景（含视觉理解、文生图片、图生图片、图生视频等多模态场景）见[评测集格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#sec-eval-set)。
+上表覆盖文本生成调优范畴；评测集支持的完整场景（含视觉理解、文生图片、图生图片、图生视频等多模态场景）见[评测集格式](#sec-eval-set)。
 
 各训练方式新增版本均采用新建模式，需重新导入全部数据。
 
-训练方法 SFT/DPO/CPT 字段定义详见[模型调优简介](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)；RL 数据格式见下文专节，OPD 数据格式见[OPD 蒸馏训练](../model-user-guide/model-training/fine-tuning/opd-overview/opd-training-overview.md#opd-data-code)。
+训练方法 SFT/DPO/CPT 字段定义详见[模型调优简介](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)。
 
 <a id="文本生成-sft-格式"></a>
 
@@ -140,7 +139,7 @@ SFT 文本生成支持以下样例格式，各样例的完整 JSON 结构见对�
 
 #### 工具调用（function calling）
 
-请使用[视觉理解-SFT 格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#yz71e49hgo000)。
+请使用[视觉理解-SFT 格式](#yz71e49hgo000)。
 
 <a id="思考模式格式说明"></a>
 
@@ -158,7 +157,7 @@ SFT 文本生成支持以下样例格式，各样例的完整 JSON 结构见对�
 
 <a id="sec-eval-set"></a>
 
-### 评测集格式
+## 评测集格式
 
 评测集服务文本生成场景与多模态场景，与 SFT/DPO/CPT 训练方式无关——DPO/CPT 训练后的模型同样使用文本生成评测集进行评测，不区分训练方式。多模态评测集用于多模态模型（视觉理解、图片生成、视频生成模型）的自定义评测。
 
@@ -167,13 +166,13 @@ SFT 文本生成支持以下样例格式，各样例的完整 JSON 结构见对�
 -   **文本生成（prompt&completion）**：单轮格式，每条样本由 Prompt（用户问题）与 Completion（参考答案）组成。本地上传仅支持 xls、xlsx 文件（单文件最大 20 MB），列结构见控制台提供的数据模板。
 -   **文本生成（ChatML-messages）**：多轮对话格式，每条样本为 messages 数组，由 system、user、assistant 角色消息组成，参考答案为 messages 中最后一条 assistant 消息。本地上传支持 jsonl、xls、xlsx 文件（单文件最大 200 MB），样例文件可在创建数据集时下载。
 
-多模态评测集支持**视觉理解**、**文生图片**、**图生图片**、**图生视频（首帧/首尾帧）**场景，数据格式为 Zip 压缩包（单文件最大 2 GB），包内根目录为 data.jsonl，图片、视频文件与 data.jsonl 位于同一压缩包内且可位于子目录（打包规则见[多模态压缩包打包规则](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#6aoq35t22qo00)）。切换场景时，创建数据集页面的数据格式说明与样例下载会联动变化。
+多模态评测集支持**视觉理解**、**文生图片**、**图生图片**、**图生视频（首帧/首尾帧）**场景，数据格式为 Zip 压缩包（单文件最大 2 GB），包内根目录为 data.jsonl，图片、视频文件与 data.jsonl 位于同一压缩包内且可位于子目录（打包规则见[多模态压缩包打包规则](#6aoq35t22qo00)）。切换场景时，创建数据集页面的数据格式说明与样例下载会联动变化。
 
 各场景 data.jsonl 的字段结构如下（每行一条样本，字段值为包内文件路径）：
 
 | 场景 | 字段 | 说明 |
 | --- | --- | --- |
-| 视觉理解 | messages | 消息数组，结构与训练集视觉理解 SFT 格式一致（content 数组含 text 与 image 字段），参考答案为最后一条 assistant 消息，详见[视觉理解 - SFT 格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#yz71e49hgo000) |
+| 视觉理解 | messages | 消息数组，结构与训练集视觉理解 SFT 格式一致（content 数组含 text 与 image 字段），参考答案为最后一条 assistant 消息，详见[视觉理解 - SFT 格式](#yz71e49hgo000) |
 | 文生图片 | prompt | 图片生成指令 |
 | 图生图片 | prompt | 图片编辑指令 |
 | 图生图片 | input\_imgs | 输入图片文件路径数组（如原图与姿态图） |
@@ -188,7 +187,7 @@ SFT 文本生成支持以下样例格式，各样例的完整 JSON 结构见对�
 
 [视觉理解评测集样例（Trainingdata\_vl.zip）](https://g-adoc.alcasset.com/media/maas_docs/sfm/zh/files/6a4b3c2d1e0f902e.zip)、[文生图片评测集样例（wan-t2i-validation.zip）](https://g-adoc.alcasset.com/media/maas_docs/sfm/zh/files/6a4b3c2d1e0f902a.zip)、[图生图片评测集样例（wan-mi2i-validation.zip）](https://g-adoc.alcasset.com/media/maas_docs/sfm/zh/files/6a4b3c2d1e0f9029.zip)、[图生视频（首帧）评测集样例（wan-i2v-valid-dataset.zip）](https://g-adoc.alcasset.com/media/maas_docs/sfm/zh/files/6a4b3c2d1e0f9028.zip)、[图生视频（首尾帧）评测集样例（wan-kf2v-valid-dataset.zip）](https://g-adoc.alcasset.com/media/maas_docs/sfm/zh/files/6a4b3c2d1e0f902f.zip)
 
-各场景的数据单独成包，下方每行依次为文生图片、图生图片、图生视频（首帧）、图生视频（首尾帧）场景的 data.jsonl 示例（视觉理解场景示例见[视觉理解 - SFT 格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#yz71e49hgo000)）：
+各场景的数据单独成包，下方每行依次为文生图片、图生图片、图生视频（首帧）、图生视频（首尾帧）场景的 data.jsonl 示例（视觉理解场景示例见[视觉理解 - SFT 格式](#yz71e49hgo000)）：
 
 <a id="code-block-4"></a>
 
@@ -227,9 +226,9 @@ ChatML 格式字段说明：
 -   需授权服务关联角色并指定 API Key 与模型筛选条件。
 -   训练集仅 SFT 文本生成场景可用（评测集文本生成亦支持）。
 
-日志回流导入方式详情见[日志回流](../model-user-guide/model-training/model-data-overview/model-log-backflow.md)。
+日志回流导入方式详情见[日志回流](model-log-backflow.md)。
 
-评测集应准备数据不重叠的独立集合，用于客观评估模型泛化能力。评测集管理规则详见[训练集与评测集](../model-user-guide/model-training/model-data-overview/training-set-and-evaluation-set.md)。
+评测集应准备数据不重叠的独立集合，用于客观评估模型泛化能力。评测集管理规则详见[训练集与评测集](training-set-and-evaluation-set.md)。
 
 <a id="文本生成-dpo-格式"></a>
 
@@ -237,13 +236,13 @@ ChatML 格式字段说明：
 
 ## 文本生成 - DPO 格式
 
-DPO 文本生成训练数据采用 jsonl 格式，基于 ChatML messages 多轮结构，额外含 chosen 与 rejected 两条对比的 assistant 输出，用于偏好对齐训练。messages 内的所有内容均作为输入，DPO 用于训练模型对最后一条 user 输入的正负反馈。messages 多轮结构规则见[文本生成 - SFT 格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#i6j5k410vt000)。
+DPO 文本生成训练数据采用 jsonl 格式，基于 ChatML messages 多轮结构，额外含 chosen 与 rejected 两条对比的 assistant 输出，用于偏好对齐训练。messages 内的所有内容均作为输入，DPO 用于训练模型对最后一条 user 输入的正负反馈。messages 多轮结构规则见[文本生成 - SFT 格式](#i6j5k410vt000)。
 
-针对深度思考内容，chosen 或 rejected 的 assistant 输出可使用思考标签包裹，思考标签只能放最后一条 assistant 行，规则见[文本生成 - SFT 格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#i6j5k410vt000)。
+针对深度思考内容，chosen 或 rejected 的 assistant 输出可使用思考标签包裹，思考标签只能放最后一条 assistant 行，规则见[文本生成 - SFT 格式](#i6j5k410vt000)。
 
-loss\_weight （邀测）参数支持 chosen 模块，取值范围 0.0 至 1.0，数值越大训练重要性越高，详见[文本生成 - SFT 格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#i6j5k410vt000)。
+loss\_weight （邀测）参数支持 chosen 模块，取值范围 0.0 至 1.0，数值越大训练重要性越高，详见[文本生成 - SFT 格式](#i6j5k410vt000)。
 
-DPO 训练数据单文件大小上限为 200 MB，与 SFT 文本生成一致。DPO 定义详见[模型调优简介](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)，版本管理与发布操作见[训练集与评测集](../model-user-guide/model-training/model-data-overview/training-set-and-evaluation-set.md)。
+DPO 训练数据单文件大小上限为 200 MB，与 SFT 文本生成一致。DPO 定义详见[模型调优简介](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)，版本管理与发布操作见[训练集与评测集](training-set-and-evaluation-set.md)。
 
 DPO 文本生成训练数据样例见下文代码块：
 
@@ -303,13 +302,13 @@ DPO 文本生成训练数据样例见下文代码块：
 
 ## 文本生成 - CPT 格式
 
-CPT 文本生成训练数据采用 jsonl 纯文本格式，每行一个 jsonl 对象，结构为 {text}，text 字段为纯文本内容。messages 多轮结构规则见[文本生成 - SFT 格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#i6j5k410vt000)。
+CPT 文本生成训练数据采用 jsonl 纯文本格式，每行一个 jsonl 对象，结构为 {text}，text 字段为纯文本内容。messages 多轮结构规则见[文本生成 - SFT 格式](#i6j5k410vt000)。
 
 CPT 训练数据约束：
 
 -   建议至少 5000 万 Token，单文件大小上限 300 MB。
 
-CPT 定义详见[模型调优简介](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)，版本管理与发布操作见[训练集与评测集](../model-user-guide/model-training/model-data-overview/training-set-and-evaluation-set.md)。CPT 纯文本样例完整 JSON 结构见下文代码块。
+CPT 定义详见[模型调优简介](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)，版本管理与发布操作见[训练集与评测集](training-set-and-evaluation-set.md)。CPT 纯文本样例完整 JSON 结构见下文代码块。
 
 {text} 纯文本格式样例（每行一个 jsonl 纯文本对象）：
 
@@ -327,7 +326,9 @@ CPT 定义详见[模型调优简介](../model-user-guide/model-training/fine-tun
 
 ## 视觉理解-SFT 格式
 
-SFT 图片训练数据用于千问 VL 多模态理解（控制台 UI 选项为“图片理解”）场景，采用 zip 压缩包格式，包含 data.jsonl 训练文本数据文件与图片文件。data.jsonl 须置于压缩包根目录，data.jsonl 中每条训练数据的 messages 采用 content 数组结构，数组项含图片字段（image）与文本字段（text）。推荐使用单层目录结构，打包规则详见[多模态压缩包打包规则](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#6aoq35t22qo00)。
+SFT 图片训练数据用于千问 VL 多模态理解（控制台 UI 选项为“图片理解”）场景，采用 zip 压缩包格式，包含 data.jsonl 训练文本数据文件与图片文件。data.jsonl 须置于压缩包根目录，data.jsonl 中每条训练数据的 messages 采用 content 数组结构，数组项含图片字段（image）与文本字段（text）。推荐使用单层目录结构，打包规则详见[多模态压缩包打包规则](#6aoq35t22qo00)。
+
+深度思考样例的思考标签用法与文本生成一致，规则见[思考模式格式说明](#wkllpxnvyi000)。
 
 <a id="sec-tabs-3"></a>
 
@@ -345,7 +346,7 @@ SFT 图片训练数据用于千问 VL 多模态理解（控制台 UI 选项为�
 
 resized\_width 与 resized\_height 为可选的目标缩放控制参数，用于指定图片目标缩放尺寸，非图片准入上限。图片准入上限为宽高不超过 1024 px、单张不超过 10 MB。图片准入具体数值以控制台实际展示为准。
 
-图片消耗 token 计算详见[图像与视频理解-计费与限流](../model-user-guide/model-experience/text-generation-model/vision.md#dabab9c6413c9)。
+图片消耗 token 计算详见[图像与视频理解-计费与限流](../../model-experience/text-generation-model/vision.md#dabab9c6413c9)。
 
 <a id="视频输入限制"></a>
 
@@ -360,9 +361,9 @@ resized\_width 与 resized\_height 为可选的目标缩放控制参数，用于
 
 > **说明**
 >
-> 训练数据中的图片与视频须同时满足模型调用的输入限制（如图像分辨率、视频时长、帧率等），调用限制详见[视频限制](../model-user-guide/model-experience/text-generation-model/vision.md)。
+> 训练数据中的图片与视频须同时满足模型调用的输入限制（如图像分辨率、视频时长、帧率等），调用限制详见[视频限制](../../model-experience/text-generation-model/vision.md)。
 
-视频消耗 token 计算详见[图像与视频理解-计费与限流](../model-user-guide/model-experience/text-generation-model/vision.md#dabab9c6413c9)。
+视频消耗 token 计算详见[图像与视频理解-计费与限流](../../model-experience/text-generation-model/vision.md#dabab9c6413c9)。
 
 两种模式的字段对比与样例见下文：
 
@@ -376,53 +377,11 @@ resized\_width 与 resized\_height 为可选的目标缩放控制参数，用于
 | video\_start | float（截取起始时间，可选） | 不适用 |
 | video\_end | float（截取结束时间，可选） | 不适用 |
 
+通过百炼 CLI（bl dataset）通道上传图像/视频 ZIP 时，单文件上限为 1 GB（控制台通道为 2 GB），详见[CLI 数据集管理](../../../cli/capabilities/training-deployment/dataset.md)。
+
 SFT 图片训练样例见下文标签页：
 
 <a id="sec-tabs-4"></a>
-
-<a id="普通-chatml-3"></a>
-
-<a id="普通-chatml-3-h4"></a>
-
-#### 普通 ChatML
-
-普通 ChatML 格式样例（system/user/assistant 多轮对话）：
-
-<a id="code-block-9"></a>
-
-```json
-{
-  "messages": [
-    {"role": "system", "content": [{"text": "系统输入1"}]},
-    {"role": "user", "content": [{"text": "用户输入1"}]},
-    {"role": "assistant", "content": [{"text": "期望的模型输出1"}]},
-    {"role": "user", "content": [{"text": "用户输入2"}]},
-    {"role": "assistant", "content": [{"text": "期望的模型输出2"}]}
-  ]
-}
-```
-
-<a id="深度思考-thinking-3"></a>
-
-<a id="深度思考-thinking-3-h4"></a>
-
-#### 深度思考（thinking）
-
-深度思考（thinking）格式样例（思考标签放最后一条 assistant，前后换行必须保留）：
-
-<a id="code-block-10"></a>
-
-```json
-{
-  "messages": [
-    {"role": "system", "content": [{"text": "系统输入1"}]},
-    {"role": "user", "content": [{"text": "用户输入1"}]},
-    {"role": "assistant", "content": [{"text": "模型输出1"}]},
-    {"role": "user", "content": [{"text": "用户输入2"}]},
-    {"role": "assistant", "content": [{"text": "<think>\n期望的思考内容2\n</think>\n\n期望的输出2"}]}
-  ]
-}
-```
 
 <a id="工具调用-function-calling-2"></a>
 
@@ -436,7 +395,7 @@ SFT 图片训练样例见下文标签页：
 
 工具调用（function calling）格式样例（tools 定义 + messages 多轮含 tool 角色，tool\_call\_id 一一对应）：
 
-<a id="code-block-11"></a>
+<a id="code-block-9"></a>
 
 ```json
 {
@@ -486,7 +445,7 @@ SFT 图片训练样例见下文标签页：
 
 图片加文本格式样例（content 数组含图片项与文本项）：
 
-<a id="code-block-12"></a>
+<a id="code-block-10"></a>
 
 ```json
 {
@@ -512,7 +471,7 @@ SFT 图片训练样例见下文标签页：
 
 视频文件路径模式格式样例（video 字段为视频文件路径字符串）：
 
-<a id="code-block-13"></a>
+<a id="code-block-11"></a>
 
 ```json
 {
@@ -538,7 +497,7 @@ SFT 图片训练样例见下文标签页：
 
 图片帧列表模式格式样例（video 为帧列表，含 sample\_fps）：
 
-<a id="code-block-14"></a>
+<a id="code-block-12"></a>
 
 ```json
 {
@@ -556,7 +515,7 @@ SFT 图片训练样例见下文标签页：
 }
 ```
 
-多模态理解定义详见[模型调优简介](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)。
+多模态理解定义详见[模型调优简介](../fine-tuning/fine-tune-text-generation-model/model-training-overview.md)。
 
 <a id="工具调用格式说明"></a>
 
@@ -578,25 +537,13 @@ SFT 图片训练样例见下文标签页：
 
 数据多样性与均衡性建议：各场景数据数量应相对均衡，数据比例符合实际场景比例，避免某一类数据过多导致模型偏向于学习该类特征，影响泛化能力。
 
-<a id="思考模式格式说明-2"></a>
-
-<a id="e8231b6612n1r"></a>
-
-### 思考模式格式说明
-
-深度思考内容用 `<think>\n…\n</think>\n\n` 标签包裹，置于 assistant 输出文本内（与最终答复同属最后一条 assistant 的 content）。规则：
-
--   只能放在最后一条 assistant 输出中；中间的 assistant 输出不加思考标签。
--   思考标签前后的换行符必须保留。
--   若训练样本设置模型不输出思考标签，训练完成后不建议再开启思考模式调用。
-
 <a id="rl-训练数据格式"></a>
 
 <a id="rl-text-format"></a>
 
 ## RL 训练数据格式
 
-强化学习（RL）训练数据采用 jsonl 格式，每行一个 JSON 对象，含 `messages` 与 `rollout_extra` 两个字段。RL 通过 SDK 上传（`AgenticRL.run()`），非控制台打包通道；计费按 MTU 模型训练单元，非 Token。RL 数据格式、SDK 上传与 Rollout/Reward 函数开发详见[强化学习训练概述](../model-user-guide/model-training/fine-tuning/rl-overview/rl-training-overview.md#5iw0jbydlzmrf)。
+强化学习（RL）训练数据采用 jsonl 格式，每行一个 JSON 对象，含 `messages` 与 `rollout_extra` 两个字段。RL 通过 SDK 上传（`AgenticRL.run()`），非控制台打包通道；计费按 MTU 模型训练单元，非 Token。RL 数据格式、SDK 上传与 Rollout/Reward 函数开发详见[强化学习训练概述](../fine-tuning/rl-overview/rl-training-overview.md#5iw0jbydlzmrf)。
 
 字段说明：
 
@@ -607,7 +554,7 @@ RL 数据**不含**`reward`**字段**——reward 由 Reward 函数在训练运�
 
 数学推理样例（`rollout_extra.solution` 标准答案）：
 
-<a id="code-block-15"></a>
+<a id="code-block-13"></a>
 
 ```json
 {"messages": [{"role": "user", "content": "Output the answer when you are ready. The answer should be surrounded by three sharps (###), in the form of ### ANSWER: <answer> ###. 6.6 minus x (3/2) times equals 5.6."}], "rollout_extra": {"solution": "2/3"}}
@@ -615,7 +562,7 @@ RL 数据**不含**`reward`**字段**——reward 由 Reward 函数在训练运�
 
 代码生成样例（`entry_point`/`tests`/`timeout_sec`/`language`）：
 
-<a id="code-block-16"></a>
+<a id="code-block-14"></a>
 
 ```json
 {"messages": [{"role": "user", "content": "Write a function add(a, b) that returns the sum of two integers."}], "rollout_extra": {"entry_point": "add", "tests": "def test_add():\n    assert add(1,2)==3\n    assert add(-1,1)==0\n", "timeout_sec": 10, "language": "python"}}
@@ -623,7 +570,7 @@ RL 数据**不含**`reward`**字段**——reward 由 Reward 函数在训练运�
 
 Agent 工具调用样例（`expected_tools`/`success_check`/`max_steps`）：
 
-<a id="code-block-17"></a>
+<a id="code-block-15"></a>
 
 ```json
 {"messages": [{"role": "user", "content": "查询订单 ORD-123 的物流状态并告知预计送达日期。"}], "rollout_extra": {"expected_tools": ["query_order", "get_logistics"], "success_check": "SELECT status FROM orders WHERE id='ORD-123'", "max_steps": 6}}
@@ -639,7 +586,7 @@ RL 数据约束：
 
 -   数据量需大于 `batch_size`（默认 64）。几十至几百条可验证方案；正式训练数学推理 500~2000 条、Agent ≥1000 条、代码 ≥1000 题，数据量越大效果越优。
 -   训练集与验证集为两个独立 jsonl 文件，分别通过 `TrainingDataset`/`ValidationDataset` 上传（验证集可选）。
--   RL 通过 SDK 上传（`AgenticRL.run()`），非控制台打包通道；计费按 MTU 模型训练单元，非 Token。SDK 字段与提交方式详见[强化学习训练配置](../model-user-guide/model-training/fine-tuning/rl-overview/rl-training-config-monitoring.md)。
+-   RL 通过 SDK 上传（`AgenticRL.run()`），非控制台打包通道；计费按 MTU 模型训练单元，非 Token。SDK 字段与提交方式详见[强化学习训练配置](../fine-tuning/rl-overview/rl-training-config-monitoring.md)。
 
 <a id="多模态压缩包打包规则"></a>
 
@@ -655,11 +602,11 @@ RL 数据约束：
 
 图片或视频文件名应在压缩包内全局唯一，即使分布在不同文件夹中。data.jsonl 内只需声明文件名而非文件路径——正确示例：image1.jpg；错误示例：jpg\_folder/image1.jpg。
 
-云存储挂载不支持 zip 压缩包。使用云存储挂载加载数据集时，须将未经压缩的数据集文件夹整体上传到 OSS Bucket，通过 MountStorage 的 file\_path 指定 data.jsonl 文件路径；包含多文件时只需指定 data.jsonl 路径，其余同目录文件自动挂载。云存储挂载详见[使用 API 进行模型调优](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/fine-tuning-api-guide.md)。
+云存储挂载不支持 zip 压缩包。使用云存储挂载加载数据集时，须将未经压缩的数据集文件夹整体上传到 OSS Bucket，通过 MountStorage 的 file\_path 指定 data.jsonl 文件路径；包含多文件时只需指定 data.jsonl 路径，其余同目录文件自动挂载。云存储挂载详见[使用 API 进行模型调优](../fine-tuning/fine-tune-text-generation-model/fine-tuning-api-guide.md)。
 
-命名示例与目录结构见下文代码块。云存储挂载授权操作见[在控制台进行模型调优](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-on-console.md)，OSS 导入 Bucket 标签打标操作见[训练集与评测集](../model-user-guide/model-training/model-data-overview/training-set-and-evaluation-set.md)。
+命名示例与目录结构见下文代码块。云存储挂载授权操作见[在控制台进行模型调优](../fine-tuning/fine-tune-text-generation-model/model-training-on-console.md)，OSS 导入 Bucket 标签打标操作见[训练集与评测集](training-set-and-evaluation-set.md)。
 
-<a id="code-block-18"></a>
+<a id="code-block-16"></a>
 
 ```text
 # 单层目录（推荐）
@@ -681,7 +628,7 @@ Trainingdata_vl.zip
 
 ## 文件大小与数量限制
 
-本地上传文件大小与数量上限按训练方式分场景设定，详见下文分场景表。图片准入限制见[视觉理解-SFT 格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#yz71e49hgo000)，评测集格式限制见[评测集格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#sec-eval-set)，日志回流入库限制见[日志回流](../model-user-guide/model-training/model-data-overview/model-log-backflow.md)。
+图片准入限制见[视觉理解-SFT 格式](#yz71e49hgo000)，评测集格式限制见[评测集格式](#sec-eval-set)，日志回流入库限制见[日志回流](model-log-backflow.md)。
 
 max\_length 取值范围因模型与训练方式而异（如 500~32768、500~65536、500~131072），为训练序列长度配置参数，非上传准入上限。单条训练数据上传准入大小上限以控制台页面展示为准。
 
@@ -707,7 +654,6 @@ max\_length 取值范围因模型与训练方式而异（如 500~32768、500~655
 云存储挂载加载数据集的约束：
 
 -   通过 MountStorage 的 file\_path 指定 data.jsonl 根目录清单路径，不支持 zip 压缩包。
-
 -   挂载前需授权百炼服务访问 OSS 数据。
 
 超限承接与加密：
@@ -716,7 +662,7 @@ max\_length 取值范围因模型与训练方式而异（如 500~32768、500~655
 -   总配额超额：删除历史文件释放空间。
 -   导入数据自动启用 OSS 服务端加密（SSE-OSS，AES256）。
 
-API 调用、认证、SDK、错误码、MountStorage 字段细节见[使用 API 进行模型调优](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/fine-tuning-api-guide.md)。
+API 调用、认证、SDK、错误码、MountStorage 字段细节见[使用 API 进行模型调优](../fine-tuning/fine-tune-text-generation-model/fine-tuning-api-guide.md)。
 
 API 上传调优文件配额如下：
 
@@ -753,7 +699,7 @@ OSS 导入与云存储挂载的差异对比如下：
 
 **处置：**按以下方式调整后重传：
 
-1.  核对当前训练方式对应的 maxCount 上限，详见[文件大小与数量限制](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#ao7nn4pajyv00)。
+1.  核对当前训练方式对应的 maxCount 上限，详见[文件大小与数量限制](#ao7nn4pajyv00)。
 2.  减少文件数至上限内；多模态数据合并为单个 zip，CPT 数据合并为单个 jsonl。
 3.  文件数仍超限时拆分为多个数据集分批上传。
 
@@ -791,7 +737,7 @@ OSS 导入与云存储挂载的差异对比如下：
 
 1.  核对文件大小是否超过对应训练方式上限。
 2.  拆分 jsonl 为多个文件分批上传（SFT/DPO）；CPT 数据拆分需新建多个数据集。
-3.  单文件超 300 MB 的承接方式见[API 上传配额](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#3tf7rrvbtr100)。
+3.  单文件超 300 MB 的承接方式见[API 上传配额](#3tf7rrvbtr100)。
 
 <a id="accordion-问题-文件扩展名不在-supportedextension-列表-前端弹出-warning-并拒绝上传"></a>
 
@@ -815,16 +761,10 @@ OSS 导入与云存储挂载的差异对比如下：
 
 1.  核对 OSS Bucket 已添加百炼数据访问授权标签。
 2.  确认已授权百炼服务访问 OSS 数据。
-3.  检查 data.jsonl 与文件格式符合打包规则后重试上传，详见[多模态压缩包打包规则](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#6aoq35t22qo00)。
+3.  检查 data.jsonl 与文件格式符合打包规则后重试上传，详见[多模态压缩包打包规则](#6aoq35t22qo00)。
 
-不可逆操作风险提示：
+验证集自动切分会从训练集中随机抽取 10% 数据作为验证集，减少实际训练数据量。小数据集建议选择独立验证集，验证集配置操作见[在控制台进行模型调优](../fine-tuning/fine-tune-text-generation-model/model-training-on-console.md)。
 
--   发布与删除操作均不可逆；已发布版本不可再编辑，仅历史创建的草稿版本可删除或在线编辑。
--   数据集类型（训练集/评测集）创建后不可变更、不可互换，选错需新建数据集重新导入全部数据。
--   切换数据集类型、训练场景、训练方式时会清空已上传文件并重置存储位置与导入方式。
-
-验证集自动切分会从训练集中随机抽取 10% 数据作为验证集，减少实际训练数据量。小数据集建议选择独立验证集，验证集配置操作见[在控制台进行模型调优](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-on-console.md)。
-
-建议先下载对应场景的数据模板，按模板结构准备数据可避免导入失败，数据模板下载建议见[概述](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#ew7a7senrgj00)。常见问题排障详见下文折叠项。历史草稿版本数据清洗与增强操作见[数据清洗或增强](../model-user-guide/model-training/model-data-overview/data-processing.md)，安全合规数据领域见[0 代码强化大模型安全合规能力](enhance-the-security-compliance-of-large-models-20037a5f23c7138a.md)。
+建议先下载对应场景的数据模板，按模板结构准备数据可避免导入失败，数据模板下载建议见[概述](#ew7a7senrgj00)。常见问题排障详见下文折叠项。历史草稿版本数据清洗与增强操作见[数据清洗或增强](data-processing.md)，安全合规数据领域见[0 代码强化大模型安全合规能力](../../../_short/enhance-the-security-compliance-of-large-models-20037a5f23c7138a.md)。
 
 上传校验失败时，可前往控制台[新增数据集](https://bailian.console.aliyun.com/model/data/createDataAss)页面核对文件格式与准入规则。

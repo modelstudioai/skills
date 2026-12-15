@@ -1,50 +1,84 @@
 # agent development api aimiaobi 2023 08 01 dir deep writing
 
-深度写作（Deep Writing）是百炼平台提供的一项异步任务能力，旨在通过多智能体协作完成复杂的研究、分析及长文本生成任务。开发者可通过 API 提交包含问题、指令及附件的任务，系统将在后台调度数据收集、分析及报告生成等子任务，并支持实时查询执行状态与获取最终结果。
+深度写作（Deep Writing）是百炼平台提供的一项异步任务能力，旨在通过多智能体协作完成复杂的研究、分析及长文本生成任务。该功能支持用户提交包含问题、指令及附件的任务请求，系统将在后台调度数据收集、分析及报告生成等子任务，最终产出结构化的研究报告或分析结果。开发者可通过 API 实现任务的提交、状态查询、结果获取及实时事件流监听。
 
-## 核心功能与模型架构
+## 核心工作流与 API 概览
 
-深度写作并非单一模型调用，而是一个由多个专用智能体（Agent）编排而成的工作流。根据 [SubmitDeepWriteTask - 提交深度写作任务](../../raw/_short/api-aimiaobi-2023-08-01-submitdeepwritetask-eef9df189279c77b.md) 的定义，该流程主要包含以下关键组件：
+深度写作采用异步处理模式，主要涉及以下五个核心接口，构成了完整的任务生命周期管理：
 
-*   **DataCollectorAgent**：负责数据收集，可配置是否开启检索（`EnableSearch`）。
-*   **DataAnalystAgent**：负责对收集到的数据进行深度分析。
-*   **ReporterAgent**：负责整合分析结果生成最终报告，可配置是否开启引用（`EnableCitation`）。
+| API 名称 | 功能描述 | 调用时机 |
+| :--- | :--- | :--- |
+| **SubmitDeepWriteTask** | 提交深度写作任务 | 任务发起时 |
+| **GetDeepWriteTask** | 查询任务运行状态 | 轮询检查进度时 |
+| **RunDeepWriting** | 获取 SSE 实时事件流 | 需要实时监控中间过程时 |
+| **GetDeepWriteTaskResult** | 获取最终结果下载链接 | 任务状态为 `completed` 后 |
+| **CancelDeepWriteTask** | 取消正在执行的任务 | 需要中断任务时 |
 
-这种架构允许用户通过 `AgentOrchestration` 参数对特定环节进行微调，例如强制开启联网搜索以获取最新信息，或在报告中保留数据来源引用。
+详细接口列表可参考 [深度写作](../../raw/_short/api-aimiaobi-2023-08-01-dir-deep-writing-ac090339e7ed664f.md)。
 
-## 关键 API 接口说明
+## 关键参数说明
 
-深度写作的生命周期管理涉及四个核心接口，分别对应任务的创建、监控、结果获取和取消。
+### 1. 任务提交 (SubmitDeepWriteTask)
 
-### 1. 提交任务 (SubmitDeepWriteTask)
-这是启动深度写作流程的入口。除了必填的 `Input`（用户问题）外，开发者可以通过 `Instructions` 字段提供具体的分析维度或格式要求。若需基于本地文档进行分析，可通过 `Files` 数组传入 OSS 地址。
-> **注意**：在 [SubmitDeepWriteTask - 提交深度写作任务](../../raw/_short/api-aimiaobi-2023-08-01-submitdeepwritetask-eef9df189279c77b.md) 中，`WorkspaceId` 被标记为非必填，但在实际生产环境中，为了确保资源隔离和权限控制，建议始终显式指定业务空间 ID。
+提交任务时，除了基础的 `Input`（用户问题）外，还需配置智能体编排策略以优化输出质量。
 
-### 2. 查询任务状态 (GetDeepWriteTask)
-用于轮询任务的当前进度。返回的状态枚举值包括 `queued`（排队中）、`in_progress`（运行中）、`completed`（已完成）、`failed`（失败）和 `cancelled`（已取消）。此接口轻量且快速，适合前端展示进度条使用。参考 [GetDeepWriteTask - 查询深度写作任务](../../raw/_short/api-aimiaobi-2023-08-01-getdeepwritetask-2445f319d2d961c8.md)。
+*   **WorkspaceId**: 业务空间 ID，用于隔离不同应用的数据。
+*   **Input**: 必填，用户的核心研究主题或问题。
+*   **Instructions**: 可选，对 AI 的具体指令，如“请从品牌、新车发布、能源三个维度进行分析”。
+*   **Files**: 可选，附件列表。需传入 OSS 地址 (`FileKey`)、文件名及描述。
+*   **AgentOrchestration**: 智能体选配对象，允许自定义参与任务的子智能体：
+    *   `DataCollectorAgent`: 负责信息检索与收集。
+    *   `DataAnalystAgent`: 负责数据处理与分析。
+    *   `ReporterAgent`: 负责最终报告的撰写。
+    *   `EnableSearch`: 是否开启联网检索。
+    *   `EnableCitation`: 是否在报告中开启引用标注。
 
-### 3. 获取任务结果 (GetDeepWriteTaskResult)
-当任务状态变为 `completed` 后，调用此接口获取产出物。成功时，系统将返回一个包含所有生成文件（如 Markdown 报告、中间数据等）的 ZIP 压缩包下载链接（`ArtifactUrl`）。如果任务尚未完成，该接口会返回当前的执行状态而非错误，便于开发者统一处理逻辑。详见 [GetDeepWriteTaskResult - 查询深度写作任务的结果](../../raw/_short/api-aimiaobi-2023-08-01-getdeepwritetaskresult-a48c5d1c3eb0da71.md)。
+具体参数定义详见 [SubmitDeepWriteTask - 提交深度写作任务](../../raw/_short/api-aimiaobi-2023-08-01-submitdeepwritetask-eef9df189279c77b.md)。
 
-### 4. 实时事件流 (RunDeepWriting)
-对于需要展示详细推理过程或中间步骤的场景，可使用 SSE（Server-Sent Events）协议实时接收事件。通过 `Cursor` 参数实现断点续传，确保不丢失任何事件。事件类型涵盖子任务创建、中间输出完成及最终任务完成等。具体结构参见 [RunDeepWriting - 查询深度写作事件](../../raw/_short/api-aimiaobi-2023-08-01-rundeepwriting-5745e4d86a24743c.md)。
+### 2. 实时事件流 (RunDeepWriting)
 
-## 使用方式与最佳实践
+若需在前端展示任务执行的中间过程（如子任务创建、步骤完成），应使用 `RunDeepWriting` 接口。该接口基于 SSE (Server-Sent Events) 协议返回事件流。
 
-1.  **异步处理模式**：由于深度写作耗时较长，严禁同步等待结果。标准流程为：`SubmitDeepWriteTask` -> 轮询 `GetDeepWriteTask` 或监听 `RunDeepWriting` -> 状态完成后调用 `GetDeepWriteTaskResult`。
-2.  **附件上传规范**：`Files` 参数中的 `FileKey` 必须是有效的 OSS 地址。建议在提交前将本地文件上传至阿里云 OSS，并确保百炼服务账号具有读取权限。
-3.  **权限配置**：所有接口均需在 RAM 策略中授予对应的 Action 权限（如 `aimiaobi:SubmitDeepWriteTask`）。若遇到 403 错误，请优先检查 `WorkspaceId` 是否正确以及 RAM 用户是否具备相应权限。
+*   **Cursor**: 游标，用于断点续传或增量获取事件。
+*   **Event 类型**:
+    *   `response.created`: 任务已创建。
+    *   `response.sub_task.created`: 子任务已创建。
+    *   `response.output_item.done`: 中间结果输出完成。
+    *   `response.completed`: 任务整体完成。
+*   **Payload 内容**: 包含具体的 `Item` 信息，如函数调用参数 (`Arguments`)、消息内容 (`Content`) 以及执行该步骤的 Agent 名称。
+
+更多细节请参考 [RunDeepWriting - 查询深度写作事件](../../raw/_short/api-aimiaobi-2023-08-01-rundeepwriting-5745e4d86a24743c.md)。
+
+## 使用方式建议
+
+1.  **标准异步流程**：
+    *   调用 `SubmitDeepWriteTask` 获取 `TaskId`。
+    *   定期调用 `GetDeepWriteTask` 检查 `Status`。当状态变为 `completed` 时，停止轮询。
+    *   调用 `GetDeepWriteTaskResult` 获取 `ArtifactUrl`，该 URL 指向包含最终报告压缩包（ZIP）的下载地址。
+
+2.  **增强体验流程**：
+    *   在提交任务后，立即建立 `RunDeepWriting` 的 SSE 连接。
+    *   监听 `response.output_item.done` 事件，解析 `Payload` 中的 `Item` 内容，实时更新前端 UI（如显示“正在收集数据...”、“正在分析...”）。
+    *   收到 `response.completed` 事件后，再调用 `GetDeepWriteTaskResult` 获取最终文件。
+
+> **注意**：`GetDeepWriteTaskResult` 返回的 `ArtifactUrl` 通常具有时效性（OSS 签名 URL），建议在获取后立即触发下载或转存至自有存储，避免链接过期导致无法访问。
 
 ## 限制与注意事项
 
-*   **超时与重试**：深度写作任务可能因网络波动或资源竞争导致 `failed`。建议在应用层实现指数退避重试机制，但需注意避免重复提交相同任务造成资源浪费。
-*   **结果有效期**：`GetDeepWriteTaskResult` 返回的 `ArtifactUrl` 通常带有过期时间（Expire），请在获取链接后尽快下载，避免链接失效。
-*   **内容安全**：生成的报告内容虽经过模型过滤，但仍建议开发者在展示给用户前进行二次合规审查，特别是涉及敏感话题的深度分析场景。
+*   **权限控制**：所有接口均需在 RAM 策略中授予对应的 Action 权限（如 `aimiaobi:SubmitDeepWriteTask`）。若遇到 `403 NoPermission` 错误，请优先检查 `WorkspaceId` 是否正确以及当前账号是否具有该空间的访问权限。
+*   **任务状态枚举**：
+    *   `queued`: 排队中
+    *   `in_progress`: 运行中
+    *   `completed`: 已完成
+    *   `failed`: 失败
+    *   `cancelled`: 已取消
+*   **附件格式**：目前文档示例中主要提及 `.txt` 等文本格式，实际支持的附件类型可能受限于底层解析引擎，建议上传前确认文件格式兼容性。
+*   **超时处理**：深度写作任务耗时较长，客户端设置 HTTP 请求超时时，对于 `GetDeepWriteTask` 和 `GetDeepWriteTaskResult` 等非流式接口，建议设置合理的重试机制；对于 `RunDeepWriting` SSE 连接，需处理网络断开后的重连逻辑（利用 `Cursor` 恢复）。
 
 ## 来源文档
 
-- [SubmitDeepWriteTask - 提交深度写作任务](../../raw/_short/api-aimiaobi-2023-08-01-submitdeepwritetask-eef9df189279c77b.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitdeepwritetask)
 - [深度写作](../../raw/_short/api-aimiaobi-2023-08-01-dir-deep-writing-ac090339e7ed664f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-deep-writing)
+- [SubmitDeepWriteTask - 提交深度写作任务](../../raw/_short/api-aimiaobi-2023-08-01-submitdeepwritetask-eef9df189279c77b.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitdeepwritetask)
 - [GetDeepWriteTask - 查询深度写作任务](../../raw/_short/api-aimiaobi-2023-08-01-getdeepwritetask-2445f319d2d961c8.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getdeepwritetask)
 - [GetDeepWriteTaskResult - 查询深度写作任务的结果](../../raw/_short/api-aimiaobi-2023-08-01-getdeepwritetaskresult-a48c5d1c3eb0da71.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getdeepwritetaskresult)
 - [CancelDeepWriteTask - 取消深度写作任务](../../raw/_short/api-aimiaobi-2023-08-01-canceldeepwritetask-6fbb6df1c9f568b7.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-canceldeepwritetask)
