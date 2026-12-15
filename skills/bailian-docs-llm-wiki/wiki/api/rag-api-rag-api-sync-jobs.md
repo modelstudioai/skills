@@ -1,88 +1,45 @@
 # rag api rag api sync jobs
 
-百炼 RAG API 提供同步任务接口，用于向已创建的知识库追加导入文档并跟踪处理进度。该功能包含提交导入任务和查询任务状态两个核心步骤，支持按类目或文件粒度进行数据同步，并允许自定义切片策略。开发者需先获取 `ingestionId`，再通过轮询查询接口确认文档索引构建是否完成。
+RAG API 同步任务接口用于向已创建的知识库追加导入文档，并跟踪导入任务的执行进度。该功能包含提交导入任务和查询任务状态两个核心步骤，支持按类目或文件粒度进行数据同步，允许开发者灵活控制切片策略以优化检索效果。
 
 ## 核心功能与流程
 
-同步任务主要解决知识库增量更新的需求，其标准工作流如下：
+同步任务的工作流分为两步：首先调用 [提交导入任务](../../raw/application-api-reference/rag-api/rag-api-sync-jobs/rag-api-submit-sync-job.md) 接口发起数据导入请求，获取 `ingestionId`；随后通过 [查询任务状态](../../raw/application-api-reference/rag-api/rag-api-sync-jobs/rag-api-get-sync-job-status.md) 接口轮询任务执行情况，直至状态变为 `COMPLETED`。
 
-1.  **提交导入任务**：调用 [提交导入任务](../../raw/application-api-reference/rag-api/rag-api-sync-jobs/rag-api-submit-sync-job.md) 接口，指定知识库 ID 和数据源（类目或文件），系统返回唯一的 `ingestionId`。
-2.  **查询任务状态**：使用上一步获得的 `ingestionId` 和知识库 `index_id`，调用 [查询任务状态](../../raw/application-api-reference/rag-api/rag-api-sync-jobs/rag-api-get-sync-job-status.md) 接口，轮询直至任务状态变为 `COMPLETED`。
+### 1. 提交导入任务
 
-> **注意**：[同步任务](../../raw/application-api-reference/rag-api/rag-api-sync-jobs.md) 仅负责“追加”导入。若需删除旧文档或替换同名文件，必须显式调用删除接口，否则新导入不会自动覆盖旧数据。
+**接口地址**：`POST /api/v1/indices/rag/index/job/create`
 
-## 关键参数说明
+此接口用于触发知识库的数据更新。关键参数包括：
+*   **indexId**（必填）：目标知识库 ID。
+*   **sourceType**：数据来源类型。
+    *   `DATA_CENTER_CATEGORY`：按类目导入，需配合 `categoryIds`。
+    *   `DATA_CENTER_FILE`：按文件导入，需配合 `docIds`。
+    *   *注意*：若不传此参数，默认导入整个数据中心的全部文件，请谨慎使用。
+*   **chunkMode**：切片模式，支持 `h1`~`h5`（按标题层级）、`length`（固定长度）、`page`（按页）、`regex`（正则）。此配置独立于知识库全局设置，仅对本次导入生效。
+*   **chunkSize** & **overlapSize**：当 `chunkMode` 为 `length` 时，需指定切片大小（1~6000字符）和重叠大小（0~1024字符）。
 
-### 提交导入任务 (POST `/api/v1/indices/rag/index/job/create`)
+> **注意**：在按文件导入时，参数名必须严格使用 `docIds`。若错误使用 `documentIds` 或 `fileIds`，服务端将忽略该参数并返回 `Index.InvalidParameter` 错误。此外，同名文件重新上传会生成新的文件 ID，不会自动替换旧文档，如需替换请先删除原数据集文件和知识库文档。
 
-| 参数 | 必填 | 类型 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `indexId` | 是 | string | 目标知识库 ID。 |
-| `sourceType` | 否 | string | 数据来源类型。<br>`DATA_CENTER_CATEGORY`: 按类目导入（需传 `categoryIds`）。<br>`DATA_CENTER_FILE`: 按文件导入（需传 `docIds`）。<br>**默认行为**：若不传此参数，将导入整个数据中心的全部文件，请谨慎使用。 |
-| `categoryIds` | 条件必填 | array | 当 `sourceType` 为 `DATA_CENTER_CATEGORY` 时必填。 |
-| `docIds` | 条件必填 | array | 当 `sourceType` 为 `DATA_CENTER_FILE` 时必填。<br>**易错点**：参数名必须是 `docIds` 或 `fileIds`，传错名称（如 `documentIds`）会导致服务端忽略该参数并报错。 |
-| `chunkMode` | 否 | string | 本次导入文件的独立切片模式，覆盖知识库全局配置。<br>可选值：`h1`~`h5`（按标题层级）、`length`（固定长度）、`page`（按页）、`regex`（正则）。 |
-| `chunkSize` | 条件必填 | integer | 切片大小（字符数，1~6000）。<br>当 `chunkMode` 为 `length` 时必填；为 `h1`~`h5` 时可选（默认 500）。 |
-| `overlapSize` | 否 | integer | 切片重叠大小（0~1024）。仅当 `chunkMode` 为 `length` 时生效。 |
-| `separator` | 条件必填 | string | 切片分隔符。仅当 `chunkMode` 为 `regex` 时必填。 |
+### 2. 查询任务状态
 
-### 查询任务状态 (GET `/api/v1/indices/rag/index_job/status`)
+**接口地址**：`GET /api/v1/indices/rag/index_job/status`
 
-| 参数 | 必填 | 类型 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `index_id` | 是 | string | 知识库 ID。 |
-| `job_id` | 是 | string | 导入任务 ID（即提交接口返回的 `ingestionId`）。<br>**约束**：`index_id` 和 `job_id` 必须同时传入。 |
-| `page_number` | 否 | integer | 分页页码，默认 1。 |
-| `page_size` | 否 | integer | 每页文档数量，默认 10。 |
+此接口用于监控导入进度。必须同时传入 `index_id` 和 `job_id`（即提交任务返回的 `ingestionId`）。
 
-## 使用方式示例
+响应中的关键字段包括：
+*   **ingestion_status**：任务整体状态，枚举值为 `PENDING`（等待中）、`RUNNING`（进行中）、`COMPLETED`（已完成）。
+*   **rows**：包含每个文档的处理详情，如 `doc_id`、`status`（如 `FINISH`、`PARSE_FAILED`）及 `message`。
+*   **total_count**：任务涉及的文档总数。
 
-### 1. 提交按类目导入的任务
-
-```bash
-curl -X POST "$BASE_URL/api/v1/indices/rag/index/job/create" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "indexId": "your-kb-id",
-    "sourceType": "DATA_CENTER_CATEGORY",
-    "categoryIds": ["your-category-id"],
-    "chunkMode": "h2",
-    "chunkSize": 800
-  }'
-```
-
-*   `$BASE_URL` 格式为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`。
-*   成功响应中 `data.ingestionId` 即为后续查询所需的任务 ID。
-
-### 2. 查询任务执行进度
-
-```bash
-curl -G "$BASE_URL/api/v1/indices/rag/index_job/status" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -d "index_id=your-kb-id" \
-  -d "job_id=your-ingestion-id"
-```
-
-*   检查响应中的 `data.ingestion_status` 字段。
-*   状态流转通常为：`PENDING` -> `RUNNING` -> `COMPLETED`。
-*   `data.rows` 数组包含每个文档的详细处理结果（如 `FINISH`, `PARSE_FAILED`）。
+> **注意**：当知识库没有进行中的导入任务时，调用查询接口可能会失败。建议在成功提交导入任务后立即开始轮询查询状态。
 
 ## 限制与注意事项
 
-1.  **非幂等性与删除逻辑**：
-    *   按类目追加导入只导入当前存在的文件，**不会**删除知识库中已从类目移除的文档。
-    *   同名文件重新上传会生成新的文件 ID，**不会**自动替换知识库中的旧文档。
-    *   若需彻底清理，必须先通过 `deleteFile` 删除数据集源文件，再通过 `deleteDocument` 删除知识库索引，否则下次按类目导入时会再次引入这些文件。
-
-2.  **查询时机**：
-    *   当知识库没有进行中的导入任务时，调用查询状态接口可能会失败。建议在成功提交任务后立即开始轮询。
-
-3.  **参数命名陷阱**：
-    *   在提交任务时，文件 ID 列表的参数名严格区分大小写且不支持别名混淆。务必使用 `docIds` 或 `fileIds`，避免使用 `documentIds`，否则将触发 `Index.InvalidParameter` 错误。
-
-4.  **切片配置独立性**：
-    *   提交任务时指定的 `chunkMode`、`chunkSize` 等参数仅对本次导入的文件生效，不影响知识库中已有的其他文档，也不改变知识库的全局默认配置。
+1.  **鉴权要求**：所有接口均需携带有效的 API Key 和业务空间 ID，具体配置参见 [API 总览](../../raw/application-api-reference/rag-api/rag-api-overview.md)。
+2.  **数据一致性**：按类目追加导入仅处理当前存在的文件，不会自动删除已从类目移除但仍在知识库中的文档。
+3.  **分页查询**：若单次导入文档数量较多，查询状态接口支持通过 `page_number` 和 `page_size` 进行分页获取详细结果。
+4.  **错误排查**：遇到 `400 Index.InvalidParameter` 或 `401 InvalidApiKey` 错误时，请检查参数名称拼写、必填项是否缺失以及 API Key 的有效性。
 
 ## 来源文档
 

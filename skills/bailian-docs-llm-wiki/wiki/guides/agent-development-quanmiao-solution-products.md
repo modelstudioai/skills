@@ -1,62 +1,66 @@
 # agent development quanmiao solution products
 
-全妙解决方案类产品正逐步向百炼平台的标准模型与组件迁移，开发者需根据具体业务场景（如搜索、视频理解、写作等）选择对应的替代方案。本文档梳理了各模块的推荐替代产品、关键参数及迁移路径，旨在帮助开发者平滑过渡至基于通义千问系列模型和百炼知识库的新架构。
+全妙解决方案类产品正逐步向百炼平台原生能力迁移，开发者需根据具体业务场景（如搜索、视频理解、写作等）选择对应的替代模型或组件。本文档梳理了各模块的推荐替代方案、关键参数及迁移路径，旨在帮助开发者平滑过渡至基于通义千问系列模型的新架构。
 
-### 1. 搜索与 RAG (原 `miaosou_postpaid`)
+### 1. 核心功能与替代方案映射
 
-针对原有的搜索、RAG 及多模态 API 能力，建议采用“百炼知识库 + 通义千问模型”的组合方案。该方案通过解耦文档解析、向量检索、重排序与生成环节，提供更灵活的定制能力。
+针对不同原全妙 API 的功能定位，百炼平台提供了以下主要替代组合：
 
-*   **核心组件替代**：
-    *   **文档解析**：使用阿里云文档智能（DocMind）将 PDF/图片解析为结构化数据。
-    *   **向量模型**：文本推荐使用 `text-embedding-v4`（默认 512 维，支持 8K Token）；图文混合检索推荐使用 `qwen3-vl-embedding` 或 `tongyi-embedding-vision-plus`。
-    *   **重排序**：引入 `qwen3-rerank` 或 `gte-rerank-v2` 对召回结果精排以提升准确率。
-    *   **生成模型**：最终答案生成推荐使用 `qwen3.7-plus` 或 `qwen3.6-plus`，支持 1M 上下文及 Function Call。
-*   **其他方案**：同生态内可结合阿里云 OpenSearch 检索增强版或 Elasticsearch 托管集群自建链路。
+*   **搜索 / RAG / 多模态 (`miaosou_postpaid`)**
+    *   **推荐架构**：百炼知识库 + 通义千问模型。
+    *   **关键组件**：使用 `text-embedding-v4` 进行文本向量化，`qwen3-vl-embedding` 处理图文混合检索；生成端推荐使用 `qwen3.7-plus` 或 `qwen3.6-plus`，支持 1M 上下文及 Function Call。
+    *   **参考文档**：[全妙商品迁移方案建议](../../raw/_short/quanmiao-product-migration-b93a6d8c28ff0d54.md)
 
-详细迁移映射关系请参考 [官方应用-全妙解决方案类产品](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products.md) 中的子文档指引。
+*   **视频理解 (`video_postpaid`)**
+    *   **通用场景**：直接调用 `qwen3.7-plus`（支持最长 2 小时/2GB 视频）或成本更低的 `qwen3.6-flash`。
+    *   **音视频联合理解**：若需同时分析画面与人声/音效，使用 `qwen3.5-omni-plus` 或 `qwen3.5-omni-flash`。
+    *   **长视频库检索**：结合百炼知识库的“音视频搜索”类型，通过 ASR 转写与帧提取实现片段召回。
+    *   **参考文档**：[全妙商品迁移方案建议](../../raw/_short/quanmiao-product-migration-b93a6d8c28ff0d54.md)
 
-### 2. 视频理解与分析 (原 `video_postpaid`)
+*   **公文助手与智能审校 (`documenttools_postpaid` / 智能审校)**
+    *   **公文写作**：利用 `qwen3.7-plus` 配合系统 Prompt 锁定格式与术语。
+    *   **内容审校**：采用“大模型自建 + 阿里云内容安全”组合。使用 `qwen3.7-plus` 进行语义级纠错与合规检查，串联阿里云内容安全（Green）处理涉政、暴恐等硬性安全指标。对于 PDF/图片稿件，先经 DocMind 解析再送入视觉模型或文本模型。
+    *   **参考文档**：[官方应用-全妙解决方案类产品](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products.md)
 
-视频理解服务已整合至百炼的多模态模型体系中，开发者可根据成本敏感度和输入类型选择合适的模型。
+*   **其他模块**
+    *   **新闻聚合**：建议使用 `qwen3.7-plus` 内置联网搜索工具抓取热点并生成摘要，或对接第三方数据源后由模型改写。
+    *   **AIPPT**：推荐“阿里云 Vibe PPT 解决方案 + 百炼模型”，其中大纲由 `qwen3.6-plus` 生成，配图由 `wan2.7-image-pro` 生成，前端可使用 `pptxgenjs` 渲染。
 
-*   **模型选型建议**：
-    *   **通用视频理解**：首选 `qwen3.7-plus`，支持文本+图像+视频输入，单视频最长 2 小时 / 2GB，具备 1M 上下文窗口。
-    *   **成本优化型**：若对效果要求略低但需控制成本，可选择 `qwen3.6-flash`，同样支持长视频输入。
-    *   **音视频联合理解**：需同时处理人声/音效时，使用 `qwen3.5-omni-plus` 或 `qwen3.5-omni-flash`，注意此类模型要求设置 `stream=True`。
-*   **迁移路径**：
-    1.  **短视频分析**：直接调用 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)，传入视频 URL 与 Prompt。
-    2.  **长视频库检索**：上传视频至 OSS -> 在百炼创建“音视频搜索”知识库 -> 配置 ASR 与向量模型 -> 通过 `Retrieve` API 召回片段 -> 使用 `qwen3.7-plus` 生成答案。
-    3.  **格式复刻**：若原接口有固定输出 Schema，可通过 Prompt Engineering + JSON Mode 在新接口上实现。
+### 2. 关键参数与技术限制
 
-> **注意**：Qwen-Omni 系列模型的视频视觉信息与音频信息分开计费，调用前务必评估长视频的综合成本。此外，部分旧文档可能未提及 Omni 系列的[流式输出](../concepts/streaming-output.md)强制要求，请以最新开发文档为准，详见 [全妙商品迁移方案建议](../../raw/_short/quanmiao-product-migration-b93a6d8c28ff0d54.md)。
+在迁移过程中，开发者需特别注意以下技术参数与计费逻辑：
 
-### 3. 文本生成与公文写作 (原 `documenttools_postpaid`, `miaobi`)
+| 功能模块 | 关键参数/限制 | 说明 |
+| :--- | :--- | :--- |
+| **向量嵌入** | `text-embedding-v4` | 默认 512 维，支持 8K Token，适合通用 RAG。 |
+| **视频输入** | `qwen3.7-plus` | 单视频最长 2 小时 / 2GB，1M 上下文窗口。 |
+| **Omni 模型** | `stream=True` | Qwen-Omni 系列要求必须开启流式输出。 |
+| **计费模式** | 分离计费 | 视频中的视觉信息与音频信息分开计费，长视频需评估成本。 |
+| **输出格式** | JSON Mode | 建议在 Prompt 中定义 Schema，确保返回结构化数据（如审校错误位置、PPT 大纲）。 |
 
-通用的文本生成、营销文案及公文写作能力，主要依赖通义千问大模型的原生能力配合 Prompt 工程实现。
+> **注意**：原全妙 API 的部分固定输出格式（如特定标签、时间戳）在新接口中不再内置，需通过 Prompt Engineering 和 JSON Mode 自行复刻输出结构。
 
-*   **高性能场景**：对于长文创作、复杂推理及代码生成，推荐使用 `qwen3.7-plus` 或 `qwen3.7-max`。
-*   **高并发/成本敏感场景**：推荐使用 `qwen3.6-plus` 或 `qwen3.6-flash`，以平衡效果与响应速度。
-*   **公文特定需求**：通过系统 Prompt 锁定公文格式、风格与术语，即可替代原有的专用公文助手工具。
+### 3. 使用方式与迁移路径
 
-### 4. PPT 自动生成 (原 `pptgeneration_mixpaid`)
+#### 短视频/单视频分析
+直接调用 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)，传入视频 URL 与 Prompt。例如使用 `qwen3.7-plus` 进行内容总结或物体识别。
 
-AIPPT 服务的迁移方案侧重于“内容生成 + 素材生成 + 前端渲染”的分层架构。
+#### 长视频库检索
+1.  将视频上传至 OSS。
+2.  在百炼知识库创建“音视频搜索”类型知识库，配置 ASR 转写与向量模型。
+3.  通过 `Retrieve` API 召回相关片段。
+4.  将召回片段与问题一起发送给 `qwen3.7-plus` 生成最终答案。
 
-*   **大纲与文案**：使用 `qwen3.6-plus` 或 `qwen3.7-plus` 根据主题生成结构化大纲及每页文案。
-*   **配图生成**：集成 `wan2.7-image-pro`（通义万相）根据页面语义生成贴合主题的图片素材。
-*   **渲染实现**：若需完全自定义版式，建议使用前端库（如 `pptxgenjs`）或 Python 库（`python-pptx`）将模型输出的结构化数据渲染为 PPTX 文件。
+#### 智能审校链路
+1.  **预处理**：若输入为 PDF/图片，使用阿里云文档智能（DocMind）解析为 Markdown 或结构化文本。
+2.  **基础审核**：调用阿里云内容安全（Green）API 过滤明显违规内容。
+3.  **深度审校**：将清洗后的文本发送至 `qwen3.7-plus`，通过 System Prompt 定义审校维度（语法、政治敏感、企业规范），要求以 JSON 格式返回修改建议。
 
-### 5. 新闻聚合与智能审校
+### 4. 注意事项与建议
 
-*   **新闻聚合 (原 `newshotlist_postpaid`)**：
-    不再依赖固定的热榜接口，而是利用 `qwen3.7-plus` 的联网搜索内置工具抓取热点，或通过第三方 API（如微博、百度热搜）获取原始数据后，由大模型进行摘要聚合与播报单生成。开源方案可结合 RSS 聚合器与 Scrapy 爬虫框架。
-*   **智能审校**：
-    推荐组合使用“百炼智能审校 API”与“通义千问自建”。
-    *   **基础纠错与合规**：使用 `qwen3.7-plus` 配合系统 Prompt 定义审校维度，通过 JSON Mode 返回错误位置与建议。
-    *   **安全审核**：涉政、暴恐等严格合规场景，建议串联阿里云内容安全（Green）服务。
-    *   **多模态稿件**：PDF/图片类稿件先经 DocMind 解析，再交由 `qwen3.5-omni-plus` 或视觉模型处理。
-
-更多关于妙笔、妙策、审校以及妙搜、妙读的具体功能细节，请查阅 [官方应用-全妙解决方案类产品](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products.md) 下的相关子章节。
+*   **模型选型策略**：对于高并发且对延迟敏感的场景，优先选择 `qwen3.6-flash` 或 `qwen3.5-omni-flash`；对于复杂推理、长文档处理或创意写作，推荐使用 `qwen3.7-plus` 或 `qwen3.7-max`。
+*   **生态兼容性**：除百炼原生能力外，同生态内可考虑阿里云 OpenSearch 检索增强版、Elasticsearch 托管集群以及 WPS AI、钉钉 AI 助理等产品作为补充方案。
+*   **文档更新**：全妙产品的具体子模块（如妙笔、妙策、妙搜等）的详细开发文档可能分散在不同页面，建议定期查阅 [官方应用-全妙解决方案类产品](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products.md) 获取最新链接指引。
 
 ## 来源文档
 

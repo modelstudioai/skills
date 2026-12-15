@@ -1,134 +1,119 @@
 # OpenAI 兼容接口
 
-OpenAI 兼容接口是阿里云百炼平台提供的一套标准化 API 协议，允许开发者直接使用 OpenAI SDK 或 HTTP 请求调用通义千问及第三方大模型。该接口旨在通过最小化代码改动（仅需调整 Base URL、API Key 和模型名称），帮助现有应用快速迁移至百炼服务，同时支持 Chat Completions、Responses、Agents 等多种交互模式。
+OpenAI 兼容接口是阿里云百炼平台提供的一套标准化 API 协议，允许开发者直接使用 OpenAI SDK 或 HTTP 请求调用 Qwen 系列及第三方大模型。通过仅修改 `base_url`、`api_key` 和 `model` 参数，即可实现现有应用的低成本迁移与集成。
 
-## 应用场景与接口类型
+## 核心应用场景
 
-在百炼平台中，OpenAI 兼容接口覆盖了从基础对话到复杂智能体构建的全链路需求，主要包含以下四种核心形态：
+在百炼平台中，OpenAI 兼容接口覆盖了从基础对话到复杂智能体构建的全场景需求：
 
-1.  **Chat Completions**：最通用的标准对话接口，适用于文本生成、多模态输入（图像、音频、视频）及常规问答场景。
-2.  **Responses API**：Chat Completions 的演进版本，内置联网搜索、代码解释器等工具，自动管理对话历史，适合构建具备 Agent 能力的复杂应用。
-3.  **Agents API**：面向自主执行任务的智能体开发，支持会话（Session）、环境（Environment）和密钥库（Vault）等资源管理，简化任务编排流程。
-4.  **其他专用接口**：包括 Vision（视觉理解）、Embedding（向量嵌入）、File/Batch（文件处理与批量推理）等，均遵循 OpenAI 标准规范。
+1.  **文本生成与多轮对话**
+    *   **Chat Completions**：标准 `/chat/completions` 端点，适用于传统的单轮或多轮对话场景，支持流式输出。
+    *   **Responses API**：演进版接口（`/responses`），内置联网搜索、代码解释器等 Agent 原生工具，并通过 `previous_response_id` 自动管理上下文历史，简化了状态维护逻辑。
 
-> **注意**：若需使用显式缓存、特定高级参数或稀疏向量输出等功能，建议改用 DashScope 原生接口。
+2.  **多模态理解**
+    *   支持 Qwen-VL、Qwen-Omni 等模型。通过在 `messages` 的 `content` 字段中传入 `image_url`、`video_url` 或 `input_audio`，实现图像分析、视频摘要及音频转写等功能。
+
+3.  **向量化与检索增强 (RAG)**
+    *   通过 Embedding 接口（如 `text-embedding-v4`）将文本转换为向量，用于构建语义检索系统。注意：多模态 Embedding 模型暂不支持此兼容接口。
+
+4.  **文件处理与批量推理**
+    *   **File API**：上传文档以支持长上下文问答（如 Qwen-Long）。
+    *   **Batch API**：支持异步批量推理任务，费用仅为实时调用的 50%，适合大规模离线数据处理。
+
+5.  **智能体 (Agents) 开发**
+    *   通过 Agents API 创建和管理具备工具调用能力的智能体，支持会话持久化、环境沙箱配置及密钥库管理。
+
+6.  **框架集成**
+    *   原生支持 LangChain、LlamaIndex 等主流应用开发框架，只需配置对应的 OpenAI 兼容客户端即可接入百炼服务。
 
 ## 关键配置与参数
 
-### 1. 服务端点 (Base URL)
-为确保稳定性与性能，生产环境强烈建议使用**业务空间专属域名**。格式如下：
-`https://{WorkspaceId}.{Region}.maas.aliyuncs.com/compatible-mode/v1`
+使用 OpenAI 兼容接口时，需重点配置以下三个核心参数：
 
-*   **常见地域**：
-    *   华北2（北京）：`cn-beijing`
+### 1. Base URL (接入地址)
+百炼推荐优先使用**业务空间专属域名**以提升稳定性和性能。
+
+*   **推荐格式**：`https://{WorkspaceId}.{Region}.maas.aliyuncs.com/compatible-mode/v1`
+*   **地域映射示例**：
+    *   北京：`cn-beijing`
     *   新加坡：`ap-southeast-1`
-    *   美国（弗吉尼亚）：`us-east-1`
-*   **路径差异**：
-    *   Chat: `/chat/completions`
-    *   Responses: `/responses`
-    *   Agents: `/agents` (具体子路径依资源而定)
+    *   弗吉尼亚：`us-east-1`
+    *   东京：`ap-northeast-1`
+*   **旧域名说明**：`dashscope.aliyuncs.com` 仍可用但不再支持新特性，建议尽快迁移至上述新域名。
 
-> **迁移提示**：旧版通用域名 `dashscope.aliyuncs.com` 及旧版 Responses 路径已停止维护，请尽快迁移至新版专属域名。
+### 2. API Key
+*   必须使用阿里云百炼控制台生成的 API Key。
+*   建议在环境变量中配置为 `DASHSCOPE_API_KEY`，并在初始化客户端时读取，避免硬编码泄露风险。
 
-### 2. 认证方式
-所有请求必须通过 HTTP Header 进行身份验证：
-```http
-Authorization: Bearer <YOUR_API_KEY>
-```
-*   **API Key 来源**：需在百炼控制台对应地域创建。
-*   **地域绑定**：API Key 与地域严格绑定，跨地域调用将导致 `401 InvalidApiKey` 错误。
-*   **Token Plan 用户**：若使用订阅制 Token Plan，需使用以 `sk-sp-` 开头的专属 Key，并配合对应的 Base URL。
+### 3. Model Name
+*   替换为百炼支持的模型名称，例如：
+    *   旗舰文本模型：`qwen-max`, `qwen-plus`, `qwen-turbo`
+    *   最新模型：`qwen4-max`, `qwen3.8-flash`
+    *   多模态模型：`qwen-vl-max`, `qwen-omni-turbo`
+    *   第三方模型：`deepseek-v3`, `kimi-k2` 等（需确认地域可用性）
 
-### 3. 核心请求参数
-不同接口的参数命名略有差异，但逻辑一致：
+### 常用高级参数
+*   **messages / input**：传递上下文信息。Responses API 支持更简化的 `EasyInputMessage` 格式。
+*   **tools**：定义函数调用或启用内置工具（如 `web_search`, `code_interpreter`）。
+*   **reasoning.effort**：控制思考强度（`low`, `high`, `xhigh`），适用于支持深度思考的模型。
+*   **max_tokens**：限制输出长度。部分模型该参数同时限制回复内容和思维链长度。
 
-| 参数 | 说明 | 备注 |
-| :--- | :--- | :--- |
-| `model` | **必选**。指定模型 ID | 如 `qwen-plus`, `qwen-max`, `deepseek-v3` 等。 |
-| `messages` / `input` | **必选**。对话内容 | Chat 接口用 `messages` 数组；Responses 接口可用 `input` 字符串或数组。 |
-| `max_tokens` | 限制输出长度 | 部分模型（如 qwen4-max）可能包含思维链长度，需注意区分。 |
-| `temperature` | 采样温度 | 范围通常为 [0, 2)，具体取决于模型。 |
-| `tools` | 工具定义 | Responses API 对内置工具（web_search, code_interpreter）支持更完善。 |
-| `enable_thinking` | 开启深度思考 | 针对 Qwen3+ 系列模型，设为 `true` 可启用推理过程，影响 Token 消耗。 |
+## 快速开始示例
 
-## 开发者接入指南
-
-### Python SDK 示例 (Chat Completions)
-只需初始化客户端时修改 `base_url` 和 `api_key`，其余代码与 OpenAI 官方示例完全一致。
+### Python (OpenAI SDK)
 
 ```python
 import os
 from openai import OpenAI
 
+# 初始化客户端
 client = OpenAI(
-    # 替换为百炼控制台获取的 API Key
     api_key=os.getenv("DASHSCOPE_API_KEY"),
-    # 替换为实际的业务空间 ID 和地域
+    # 请替换 {WorkspaceId} 为您的实际业务空间 ID
     base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
 )
 
+# 调用 Chat Completions
 completion = client.chat.completions.create(
     model="qwen-plus",
     messages=[{"role": "user", "content": "你好，请介绍一下百炼平台"}]
 )
 print(completion.choices[0].message.content)
-```
 
-### Python SDK 示例 (Responses API - 带工具)
-Responses API 简化了上下文管理，支持直接调用内置工具。
-
-```python
+# 调用 Responses API (带内置工具)
 response = client.responses.create(
-    model="qwen3.8-max",
+    model="qwen-max",
     input="今天北京的天气怎么样？",
-    tools=[{"type": "web_search"}],  # 启用联网搜索
+    tools=[{"type": "web_search"}]
 )
 print(response.output_text)
 ```
 
-### Agents API 快速开始
-创建 Agent 并通过流式接收响应：
+### CLI 命令行 (`bl`)
 
-```python
-# 1. 创建 Agent
-agent = client.beta.agents.create(
-    model="qwen3.8-max",
-    name="my-agent",
-    instructions="你是一个简洁的助手。"
-)
+百炼 CLI 也封装了 OpenAI 兼容能力，可直接在终端调用：
 
-# 2. 创建 Session 并流式输出
-stream = client.beta.agents.sessions.create(
-    agent_id=agent.id,
-    environment={"type": "none"},
-    input="用一句话介绍你自己。",
-    stream=True
-)
+```bash
+# 文本对话
+bl text chat --model qwen-plus --prompt "你好"
 
-for event in stream:
-    if event.type == "agent.session.turn.output_text.delta":
-        print(event.delta, end="", flush=True)
-    elif event.type == "agent.session.idle":
-        break
+# 指定工作空间和地域
+bl text chat --workspace-id <your_workspace_id> --region cn-beijing --model qwen-max --prompt "解释量子计算"
 ```
 
-## 限制与注意事项
+## 注意事项与限制
 
-1.  **上下文窗口**：Responses API 的最大输入上下文约为模型窗口的 80%，预留 20% 给工具调用和推理。超出部分会自动截断而不报错。
-2.  **限流策略**：
-    *   **同步接口**：主流模型采用动态 TPM/RPM 限流，随账号消费档位调整。达到限额后可能返回 `429 Too Many Requests`。
-    *   **异步/Batch**：Batch File API 费用为实时的 50%，但非实时响应。
-3.  **功能差异**：
-    *   OpenAI 兼容接口**不支持**稀疏向量输出（Embedding）。
-    *   部分高级特性（如显式缓存控制、特定多模态格式）仅在 DashScope 原生接口中完整支持。
-4.  **错误排查**：遇到错误时，请务必保留响应头中的 `x-request-id` 以便技术支持定位问题。常见错误包括 `401`（Key 无效或地域不匹配）、`404`（模型不存在或路径错误）、`429`（触发限流）。
+1.  **三方模型地域限制**：DeepSeek、Kimi 等三方直供模型通常仅在中国站华北2（北京）地域可用，且需在控制台开通授权。
+2.  **限流策略**：百炼采用动态与静态结合的限流机制。同步请求受 TPM/RPM 限制，超出可能返回 429 错误；异步批量任务则进入排队状态。
+3.  **Beta Header**：虽然部分 OpenAI 客户端可能发送 `OpenAI-Beta: agents=v1`，但百炼 Agents API 不依赖此 Header，鉴权完全由 `Authorization` 和工作空间路由决定。
+4.  **错误排查**：遇到 API 错误时，请保留响应头中的 `x-request-id` 以便提交工单查询。
 
 ## 关联主题页
 
 - [qwen api reference](../api/qwen-api-reference.md)
 - [toolkits and frameworks](../api/toolkits-and-frameworks.md)
-- [get started with models](../guides/get-started-with-models.md)
 - [openai compatible agents api](../api/openai-compatible-agents-api.md)
-- [token plan guide](../guides/token-plan-guide.md)
+- [get started with models](../guides/get-started-with-models.md)
+- [cli capabilities](../guides/cli-capabilities.md)
 
 

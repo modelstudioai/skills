@@ -4,73 +4,83 @@
 
 ## 核心功能与接口概览
 
-自定义数据源分析主要包含三个核心接口，构成完整的异步处理闭环：
+自定义数据源分析主要包含三个核心接口，构成完整的异步处理链路：
 
-1.  **SubmitCustomSourceTopicAnalysis**：提交分析任务。支持传入原始新闻数据（`News`）或已聚类的话题数据（`Topics`），系统将根据配置执行聚类及多维度的选题视角分析。
-2.  **GetCustomSourceTopicAnalysisTask**：查询任务进度与中间结果。用于轮询任务状态（PENDING/RUNNING/SUCCESSED/FAILED），获取聚类后的话题数量、解析的新闻数量等元数据。
-3.  **ExportCustomSourceAnalysisTask**：导出最终分析结果。将分析完成的详细报告（如热门视角、网友观点、时效性分析等）导出为 JSON Line 或 Excel 格式。
+1.  **SubmitCustomSourceTopicAnalysis**：提交分析任务。支持传入原始新闻数据（`News` 数组或 `FileUrl`）或已聚类的话题数据（`Topics` 数组或 `TopicsFileUrl`）。
+2.  **GetCustomSourceTopicAnalysisTask**：查询任务执行状态及中间结果。返回任务状态（PENDING/RUNNING/SUCCESSED/FAILED）、聚类统计信息及 Token 消耗详情。
+3.  **ExportCustomSourceAnalysisTask**：导出最终分析结果。支持 JSON Line 或 Excel 格式，返回可公网访问的文件 URL。
 
-详见 [妙策-自定义数据源](../../raw/_short/api-aimiaobi-2023-08-01-dir-tips-custom-data-sou-56622e2b699cf11d.md) 中的接口索引。
+详细接口定义请参考 [妙策-自定义数据源](../../raw/_short/api-aimiaobi-2023-08-01-dir-tips-custom-data-sou-56622e2b699cf11d.md)。
 
 ## 关键参数说明
 
 ### SubmitCustomSourceTopicAnalysis (提交任务)
 
 *   **WorkspaceId** (必填): 百炼业务空间 ID。
-*   **输入数据源** (二选一):
-    *   `News` / `FileUrl`: 传入原始新闻列表。支持最大 1w 条新闻。若使用 `FileUrl`，需指定 `FileType` (json/jsonLine)。
-    *   `Topics` / `TopicsFileUrl`: 传入已聚类的主题列表。适用于跳过聚类步骤，直接对特定话题进行深入分析的场景。
-*   **MaxTopicSize**: 控制聚合后产出的最大话题数量，默认 TOP50，最大支持 200 个。
-*   **AnalysisTypes**: 指定分析维度，多选。若不传则默认分析全部类型；传空数组则仅做聚类不做选题分析。可选值包括：
+*   **输入模式二选一**:
+    *   **模式 A (原始新闻)**: 提供 `News` 数组或 `FileUrl`。系统会自动进行新闻聚类。
+        *   `News` 对象需包含 `Title`, `Content`, `Url`, `PubTime`, `Source` 等字段。若需网友视角分析，必须提供 `Comments` 列表。
+        *   `MaxTopicSize`: 控制最大分析话题数，默认 TOP50，最大 200。
+    *   **模式 B (预聚类话题)**: 提供 `Topics` 数组或 `TopicsFileUrl`。跳过聚类步骤，直接进行选题策划分析。
+*   **AnalysisTypes** (可选): 指定分析维度。不传则默认分析全部类型。
     *   `HotViewPoints`: 热门选题视角
-    *   `WebReviewPoints`: 网友选题视角（需数据中包含评论）
+    *   `WebReviewPoints`: 网友选题视角 (依赖评论数据)
     *   `TimedViewPoints`: 时效性选题视角
     *   `FreshViewPoints`: 新颖视角
     *   `TopicSummary`: 新闻摘要
+*   **CustomField / TopicUrl**: 用于透传自定义标识，便于后续在 `ListHotTopics` 中筛选或展示。
 
-具体字段结构及示例请参考 [SubmitCustomSourceTopicAnalysis](../../raw/_short/api-aimiaobi-2023-08-01-submitcustomsourcetopica-205245308ab89fe9.md)。
+具体参数结构及示例请参见 [SubmitCustomSourceTopicAnalysis](../../raw/_short/api-aimiaobi-2023-08-01-submitcustomsourcetopica-205245308ab89fe9.md)。
 
-### GetCustomSourceTopicAnalysisTask (查询状态)
+### GetCustomSourceTopicAnalysisTask (查询结果)
 
-*   **WorkspaceId** & **TaskId** (必填): 用于定位具体的异步任务。
-*   **返回关键字段**:
-    *   `Status`: 任务状态。只有当状态为 `SUCCESSED` 时，方可调用导出接口。
-    *   `ClusterResults`: 初步的聚类结果，包含话题名称 (`Topic`) 和关联的新闻标题/URL。
-    *   `usages`: Token 消耗统计，涉及 `quanmiaoMax` 或 `quanmiaoPlus` 计费项。
+*   **TaskId** (必填): 提交任务时返回的唯一 ID。
+*   **Status**: 关注此字段判断任务是否完成 (`SUCCESSED`)。
+*   **ClusterResults**: 当任务成功时，返回聚合后的话题列表及其包含的新闻标题和 URL。注意此处不包含正文内容。
+*   **usages**: 返回 Token 使用量，可能涉及 `quanmiaoMax` 或 `quanmiaoPlus` 计费项。
 
-### ExportCustomSourceAnalysisTask (导出结果)
+### ExportCustomSourceAnalysisTask (导出报告)
 
-*   **ExportType**: 指定导出格式，支持 `jsonline` (默认) 或 `excel`。
-*   **返回内容**: 一个可公网访问的 URL，指向生成的文件。JSON Line 格式中每行代表一个话题的详细分析对象，包含 `hotViewPointsResult`、`timedViewPointsResult` 等深层嵌套结构。
-
-> **注意**：在 [ExportCustomSourceAnalysisTask](../../raw/_short/api-aimiaobi-2023-08-01-exportcustomsourceanalys-dde5bfb67e895c5b.md) 文档中，`WorkspaceId` 的描述被标记为“业务空间唯一标识：AgentKey”，而在其他接口中通常描述为“百炼业务空间 ID”。在实际开发中，请确保传入的是正确的 Workspace ID，而非 Agent Key，除非您的集成环境有特殊映射逻辑。建议以控制台实际显示的 Workspace ID 为准。
+*   **ExportType**: 默认为 `jsonLine`，也可选择 `excel`。
+*   **Data**: 返回一个临时有效的公网下载链接。导出的 JSON 文件包含详细的视角分析结果，如 `hotViewPointsResult` (含态度占比、引用文章、策划提案)、`timedViewPointsResult` 等结构化数据。
 
 ## 使用方式与最佳实践
 
-1.  **准备数据**：
-    *   若数据量较小，可直接在请求体中构造 `News` 数组。
-    *   若数据量较大（接近 1w 条上限），建议使用 `FileUrl` 方式，将数据上传至 OSS 或其他可公网访问的地址，并确保文件格式符合 JSON 或 JSON Line 规范。
-2.  **提交任务**：
-    *   调用 `SubmitCustomSourceTopicAnalysis`，记录返回的 `TaskId`。
-3.  **轮询状态**：
+1.  **准备数据**:
+    *   若使用 `FileUrl`，确保文件格式为 JSON 数组或 JSON Line。JSON 数组示例如下：
+        ```json
+        [
+          { "Title": "...", "Content": "...", "Source": "..." }
+        ]
+        ```
+    *   若需进行“网友视角”分析，务必在 `News` 对象中填充 `Comments` 字段。
+
+2.  **提交任务**:
+    *   调用 `SubmitCustomSourceTopicAnalysis`，获取 `TaskId`。
+    *   建议根据业务需求显式指定 `AnalysisTypes` 以节省计算资源。
+
+3.  **轮询状态**:
     *   定期调用 `GetCustomSourceTopicAnalysisTask` 检查 `Status`。
-    *   监控 `ParsedNewsSize` 和 `ClusterCount` 以确认数据处理进度。
-4.  **获取结果**：
-    *   当 `Status` 变为 `SUCCESSED` 后，调用 `ExportCustomSourceAnalysisTask` 获取下载链接。
-    *   解析导出的 JSON Line 文件，提取各视角的策划提案 (`viewPoints`) 和提纲 (`outlines`) 用于后续应用展示。
+    *   当状态变为 `SUCCESSED` 后，可获取初步的聚类结果 (`ClusterResults`)。
+
+4.  **获取完整报告**:
+    *   调用 `ExportCustomSourceAnalysisTask` 获取包含所有视角分析细节的最终文件 URL。
+    *   解析导出的 JSON 文件，提取 `viewPoints` 中的 `point` (策划方向) 和 `outlines` (提纲) 用于内容创作。
+
+> **注意**：关于 `News` 字段的数量限制，文档指出“支持分析的新闻数最大支持 1w 条”，但 `MaxTopicSize` 参数描述中提到“默认情况下会按照聚类后的新闻数量倒排，取 TOP50...最大 200 条”。这意味着虽然输入上限高，但实际产出的聚合话题数量受 `MaxTopicSize` 严格限制，超出部分将被忽略或合并。此外，`GetCustomSourceTopicAnalysisTask` 返回的 `ClusterResults` 仅包含标题和 URL，如需正文或详细分析内容，必须通过 `ExportCustomSourceAnalysisTask` 获取。
 
 ## 限制与注意事项
 
-*   **权限要求**：所有接口均需 RAM 用户具备对应的 `aimiaobi:*` 操作权限。若遇到 `403 NoPermission` 错误，请优先检查 `WorkspaceId` 是否正确以及 RAM 策略是否生效。
-*   **数据依赖**：若要启用 `WebReviewPoints`（网友视角分析），输入的 `News` 对象中必须包含 `Comments` 字段，否则该部分分析可能为空或失败。
-*   **性能考量**：分析过程为异步计算，耗时取决于新闻数量和选择的分析维度。建议在业务侧设置合理的超时重试机制。
-*   **Token 计费**：任务完成后，`GetCustomSourceTopicAnalysisTask` 返回的 `usages` 字段会显示 Token 消耗情况，请注意成本控制。
+*   **权限要求**: 所有接口均需配置 RAM 权限，Action 分别为 `aimiaobi:SubmitCustomSourceTopicAnalysis` (Create), `aimiaobi:GetCustomSourceTopicAnalysisTask` (Get), `aimiaobi:ExportCustomSourceAnalysisTask` (Get)。
+*   **错误处理**: 常见错误码 `403 NoPermission` 通常由 `WorkspaceId` 赋值错误或权限不足引起。
+*   **异步特性**: 分析过程耗时较长，严禁同步等待。必须采用轮询机制。
+*   **数据一致性**: 若使用 `TopicsFileUrl`，文件格式必须为 JSON Line（每行一个 JSON 对象），而非标准 JSON 数组。
 
 ## 来源文档
 
 - [妙策-自定义数据源](../../raw/_short/api-aimiaobi-2023-08-01-dir-tips-custom-data-sou-56622e2b699cf11d.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-tips-custom-data-source)
 - [SubmitCustomSourceTopicAnalysis](../../raw/_short/api-aimiaobi-2023-08-01-submitcustomsourcetopica-205245308ab89fe9.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-submitcustomsourcetopicanalysis)
-- [ExportCustomSourceAnalysisTask](../../raw/_short/api-aimiaobi-2023-08-01-exportcustomsourceanalys-dde5bfb67e895c5b.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-exportcustomsourceanalysistask)
 - [GetCustomSourceTopicAnalysisTask - 获取自定义源话题分析任务结果](../../raw/_short/api-aimiaobi-2023-08-01-getcustomsourcetopicanal-eb47231ec72f7dad.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-getcustomsourcetopicanalysistask)
+- [ExportCustomSourceAnalysisTask](../../raw/_short/api-aimiaobi-2023-08-01-exportcustomsourceanalys-dde5bfb67e895c5b.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-exportcustomsourceanalysistask)
 
 

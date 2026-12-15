@@ -239,6 +239,12 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-code
             "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
           },
           {
+            "id": "deepseek-v4.1-flash-1214",
+            "name": "DeepSeek V4.1 Flash 1214",
+            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
+          },
+          {
             "id": "deepseek-v4-pro",
             "name": "DeepSeek V4 Pro",
             "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
@@ -364,6 +370,12 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-code
           {
             "id": "deepseek-v4.1-flash-1017",
             "name": "DeepSeek V4.1 Flash 1017",
+            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
+          },
+          {
+            "id": "deepseek-v4.1-flash-1214",
+            "name": "DeepSeek V4.1 Flash 1214",
             "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
             "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
           },

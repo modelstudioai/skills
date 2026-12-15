@@ -156,7 +156,7 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/pages/get" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 页面详情。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 
 **`data` 子字段**
 
@@ -173,20 +173,13 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/pages/get" \
 | `category_path` | array<string> | 目录名组成的层级路径，如 `["技术", "检索"]`。根目录页面为 `[]` |
 | `out_links` | array<string> | 本页链出的页面 slug，无链出时为 `[]` |
 | `in_links` | array<string> | 链入本页的页面 slug，无链入时为 `[]` |
-| `source_docs` | array<object> | 生成该页面的来源文档，已去重，不含文档原文。无来源时为 `[]`。 子字段见下表。 |
+| `source_docs` | array<object> | 生成该页面的来源文档，已去重，不含文档原文。无来源时为 `[]`。元素字段见下表。 |
 | `version` | integer | 当前版本号，从 1 起。更新、删除与回滚页面时需回传该值做并发校验 |
 | `edit_type` | string | 当前版本的产生方式：`AUTO` 自动生成、`AGENT` 由 Agent 对话工具修改、`USER` 人工编辑、`REVERT` 回滚产生 |
 | `created_at` | integer | 创建时间，毫秒级 Unix 时间戳 |
 | `updated_at` | integer | 最后更新时间，毫秒级 Unix 时间戳 |
 
-**`data.source_docs` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `doc_id` | string | 来源文档 ID |
-| `doc_name` | string | 来源文档名称，文档无名时不返回该字段 |
-
-**`data.source_docs[]` 子字段**
+**`data.source_docs[]` 元素**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |

@@ -121,7 +121,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/chunklist" \
 | --- | --- | --- |
 | `code` | string | 响应码，成功时为 `Success` |
 | `status_code` | integer | HTTP 状态码 |
-| `data` | object | 业务数据。 子字段见下表。 |
+| `data` | object | 业务数据。子字段见下表。 |
 | `success` | boolean | 请求是否成功 |
 | `message` | string | 响应消息 |
 | `request_id` | string | 请求唯一标识，排查问题时请提供此 ID |
@@ -132,47 +132,16 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/chunklist" \
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `total` | integer | 切片总数 |
-| `nodes` | array<object> | 切片节点列表。 子字段见下表。 |
+| `nodes` | array<object> | 切片节点列表。元素字段见下表。 |
 | `isDowngrade` | boolean | 是否发生检索降级 |
 
-**`data.nodes` 子字段**
+**`data.nodes[]` 元素**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `score` | number | 相关性分数，列表查询时通常为 0 |
 | `text` | string | 切片文本内容 |
-| `metadata` | object | 切片元数据。 子字段见下表。 |
-
-**`data.nodes.metadata` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `_id` | string | 切片全局唯一标识 |
-| `doc_id` | string | 所属文档 ID |
-| `doc_name` | string | 所属文档名称 |
-| `title` | string | 切片标题 |
-| `hier_title` | string | 层级标题，按 \| 分隔的标题路径 |
-| `content` | string | 切片内容 |
-| `doc_url` | string | 文档原始访问地址 |
-| `file_path` | string | 切片解析产物的 OSS 路径 |
-| `image_url` | array<string> | 切片关联的图片地址 |
-| `_chunk_id` | integer | 文档内切片序号 |
-| `_block_id` | integer | 块序号 |
-| `pipeline_id` | string | 所属知识库 ID |
-| `workspace_id` | string | 所属业务空间 ID |
-| `_chunk_status` | integer | 切片处理状态码，0 表示成功 |
-| `_chunk_status_message` | string | 切片处理状态描述 |
-| `is_displayed_chunk_content` | boolean | 是否参与知识库检索 |
-| `nid` | string | 切片在知识库中的唯一编号 |
-| `source` | integer | 切片来源类型 |
-
-**`data.nodes[]` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `score` | number | 相关性分数，列表查询时通常为 0 |
-| `text` | string | 切片文本内容 |
-| `metadata` | object | 切片元数据。 子字段见下表。 |
+| `metadata` | object | 切片元数据。子字段见下表。 |
 
 **`data.nodes[].metadata` 子字段**
 

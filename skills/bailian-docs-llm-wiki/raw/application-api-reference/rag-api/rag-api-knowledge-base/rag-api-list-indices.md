@@ -127,7 +127,7 @@ curl -G "$BASE_URL/api/v1/indices/rag/index/list" \
 | `success` | boolean | 请求是否成功 |
 | `message` | string | 提示信息，成功时为 `success` |
 | `status` | string | 请求状态：`SUCCESS` 或 `FAILED` |
-| `data` | object | 分页结果。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 
 **`data` 子字段**
 
@@ -136,7 +136,7 @@ curl -G "$BASE_URL/api/v1/indices/rag/index/list" \
 | `page_number` | integer | 当前页码 |
 | `total_count` | integer | 知识库总数 |
 | `page_size` | integer | 当前每页条数，与请求一致 |
-| `rows` | array | 知识库列表，元素字段见下表 |
+| `rows` | array | 知识库列表。元素字段见下表。 |
 
 <a id="rows-元素字段"></a>
 
@@ -166,7 +166,7 @@ curl -G "$BASE_URL/api/v1/indices/rag/index/list" \
 | `rerankInstruct` | string | 自定义重排序指令 |
 | `sourceType` | string | 数据源类型，如 `DATA_CENTER_CATEGORY` |
 | `docIds` | `array<string>` | 关联的类目/文档 ID 列表 |
-| `columns` | `array<object>` | 列信息，结构化知识库时返回。 子字段见下表。 |
+| `columns` | `array<object>` | 列信息，结构化知识库时返回。元素字段见下表。 |
 | `structuredIndexConfig` | object | 数据查询或图片问答类知识库的索引配置信息 |
 | `connectorId` | string | 关联的数据集 ID |
 | `enableRewrite` | boolean | 是否启用查询改写 |

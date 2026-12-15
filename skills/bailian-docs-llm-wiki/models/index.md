@@ -1,6 +1,6 @@
 # 百炼模型市场索引
 
-> 自动生成 · 共 133 个模型家族 · 357 个主干模型 · 更新于 2026-12-14
+> 自动生成 · 共 134 个模型家族 · 359 个主干模型 · 更新于 2026-12-15
 
 **机器查询走结构化文件**：
 
@@ -24,7 +24,7 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [Decision Model](groups/decision-model.json) — 面向高频业务判断的结构化决策模型，可根据文本或业务状态并行完成分类、是非判断与评分，并返回概率分布和置信度，适用于工单分流、内容审核、智能体路由与结果校验等场景。
   - 模型：`decision-model`
 - [DeepSeek](groups/deepseek.json) — DeepSeek 系列模型覆盖通用对话、复杂推理与多模态理解等场景，提供 Flash、Pro 等不同规格，可根据效果、响应速度和成本灵活选择。
-  - 模型：`deepseek-r1-distill-qwen-1.5b`, `deepseek-v4-flash-0731`, `deepseek-v4-pro`, `deepseek-v4-pro-0813`, `deepseek-v4.1-flash`, `deepseek-v4.1-flash-1017`
+  - 模型：`deepseek-r1-distill-qwen-1.5b`, `deepseek-v4-flash-0731`, `deepseek-v4-pro`, `deepseek-v4-pro-0813`, `deepseek-v4.1-flash`, `deepseek-v4.1-flash-1017`, `deepseek-v4.1-flash-1214`
 - [GLM](groups/glm-4.5.json) — GLM是由智谱提供的开源模型。
   - 模型：`glm-5`, `glm-5.1`, `glm-5.2`, `glm-5.3`, `glm-5.3-prime`
 - [GLM-5.2-Fast](groups/glm-fast.json) — GLM-5.2-Fast-Preview 是智谱 AI 旗舰模型 GLM-5.2 的高速版本，支持 1M 超长上下文，模型能力对齐 GLM-5.2 标准版，具备逻辑推理、长文本理解与代码生成能力。通过…
@@ -170,12 +170,14 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [鞋靴模特](groups/shoemodel-v1.json) — 鞋靴模特支持输入多视角鞋靴系列图片，同时对输入模特模板图的鞋子区域进行鞋靴AI试穿，实现模特鞋靴布局重绘生成，最终生成图片的效果, 布局自然、细节丰富、画面细腻、试穿结果逼真。可用于模特商品图设计、新…
   - 模型：`shoemodel-v1`
 
-## 语音识别 `ASR` — 11 个家族
+## 语音识别 `ASR` — 12 个家族
 
 - [Fun-ASR-Flash](groups/fun-asr-flash.json) — 百聆2026年6月更新的大模型ASR版本，全面支持汉语传统七大方言体系（官话/吴/湘/赣/客/闽/粤），并适配 20+ 地区口音官话。针对中文古诗词的韵律、节奏与文言表达特点进行专项优化，提升对古诗词…
   - 模型：`fun-asr-flash-2026-06-15`
 - [Fun-ASR语音识别](groups/fun-asr.json) — 通义百聆新一代语音识别大模型，主打中文、英文、日文语音识别，多地区方言覆盖，具备更强的噪声鲁棒性，适应多样复杂环境，国内用户首推。
   - 模型：`fun-asr`
+- [Paraformer语音识别-8k-v2](groups/paraformer-8k-v2.json) — Paraformer最新中文语音识别模型，模型结构升级，具有更好的识别效果,支持8kHz电话语音识别，仅支持中文热词。
+  - 模型：`paraformer-8k-v2`
 - [Paraformer语音识别-v2](groups/paraformer-v2.json) — 推荐使用 Paraformer最新语音识别模型，支持多个语种的语音识别。可以通过language_hints参数选择语种获得更准确的识别效果，支持任意采样率。 支持的语言包括：中文（含粤语等各种方言）…
   - 模型：`paraformer-v2`
 - [Qwen-Audio-3.0-ASR](groups/qwen-audio-3.0-asr.json) — 多语种语音识别，覆盖短音频、长文件及实时流式转写，支持方言、热词与上下文增强。

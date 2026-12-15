@@ -95,7 +95,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/monitor" \
 | `success` | boolean | 请求是否成功 |
 | `message` | string | 提示信息，成功时为 `success` |
 | `status` | string | 请求状态：`SUCCESS` 或 `FAILED` |
-| `data` | object | 监控数据，子字段见下表 |
+| `data` | object | 子字段见下表。 |
 
 <a id="data-字段"></a>
 
@@ -106,8 +106,8 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/monitor" \
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `pipelineCommercialType` | string | 知识库商业化类型，如 `standard` |
-| `storageMonitorData` | object | 存储用量监控数据。 子字段见下表。 |
-| `qpsMonitorData` | object | QPS 监控数据。 子字段见下表。 |
+| `storageMonitorData` | object | 存储用量监控数据。子字段见下表。 |
+| `qpsMonitorData` | object | QPS 监控数据。子字段见下表。 |
 
 **`storageMonitorData` 子字段**
 
@@ -123,7 +123,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/monitor" \
 | `peakQps` | integer | 统计区间内的峰值 QPS |
 | `totalRequests` | integer | 窗口内请求总数 |
 | `avgQpsOfActiveSeconds` | number | 窗口内活跃秒的平均 QPS |
-| `monitorData` | array | 按时间窗口聚合的监控数据列表，元素字段见下表 |
+| `monitorData` | array | 按时间窗口聚合的监控数据列表。元素字段见下表。 |
 
 <a id="monitordata-元素字段"></a>
 

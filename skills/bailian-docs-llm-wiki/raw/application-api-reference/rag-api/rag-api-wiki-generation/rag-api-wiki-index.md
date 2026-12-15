@@ -194,7 +194,7 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/index" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | Wiki 简介与按类型分组的目录。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 
 **`data` 子字段**
 
@@ -202,45 +202,18 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/index" \
 | --- | --- | --- |
 | `intro` | string | Wiki 总览的简介文本，尚未生成总览页时为空串 |
 | `version` | integer | 总览页的当前版本号，不是各目录条目的版本号。尚未生成总览页时为 0 |
-| `groups` | array<object> | 按页面类型分组的目录，无分组时为 `[]`。 子字段见下表。 |
+| `groups` | array<object> | 按页面类型分组的目录，无分组时为 `[]`。元素字段见下表。 |
 
-**`data.groups` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `page_type` | string | 该分组对应的页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX` |
-| `total` | integer | 该类型的页面总数，不是本次 `items` 的条数 |
-| `items` | array<object> | 当前分页窗口内的目录条目，无数据时为 `[]`。 子字段见下表。 |
-| `next_cursor` | string | 该分组下一页的游标，为空串表示该分组已无更多数据 |
-
-**`data.groups.items` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `slug` | string | 页面的路径标识，可用于[查询 Wiki 页面详情](../rag-api-wiki-pages/rag-api-wiki-get-page.md) |
-| `title` | string | 页面标题 |
-| `summary` | string | 页面摘要，无摘要时为空串 |
-| `category_path` | array<string> | 目录名组成的层级路径，根目录页面为 `[]` |
-
-**`data.groups.items[]` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `slug` | string | 页面的路径标识，可用于[查询 Wiki 页面详情](../rag-api-wiki-pages/rag-api-wiki-get-page.md) |
-| `title` | string | 页面标题 |
-| `summary` | string | 页面摘要，无摘要时为空串 |
-| `category_path` | array<string> | 目录名组成的层级路径，根目录页面为 `[]` |
-
-**`data.groups[]` 子字段**
+**`data.groups[]` 元素**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `page_type` | string | 该分组对应的页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX` |
 | `total` | integer | 该类型的页面总数，不是本次 `items` 的条数 |
-| `items` | array<object> | 当前分页窗口内的目录条目，无数据时为 `[]`。 子字段见下表。 |
+| `items` | array<object> | 当前分页窗口内的目录条目，无数据时为 `[]`。元素字段见下表。 |
 | `next_cursor` | string | 该分组下一页的游标，为空串表示该分组已无更多数据 |
 
-**`data.groups[].items` 子字段**
+**`data.groups[].items[]` 元素**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |

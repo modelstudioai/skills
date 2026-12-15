@@ -99,7 +99,7 @@ message = client.messages.create(
 -   **千问 Plus**：Qwen3.7-Plus 系列、Qwen3.6-Plus 系列、Qwen3.5-Plus 系列。
 -   **千问 Flash**：Qwen3.8-Flash 系列、Qwen3.7-Flash 系列、Qwen3.6-Flash 系列、Qwen3.5-Flash 系列。
 -   **千问开源模型**：Qwen4 开源系列、Qwen3.8 开源系列、Qwen3.6 开源系列（不含 `qwen3.6-27b`）、Qwen3.5 开源系列。
--   **DeepSeek**：`deepseek-v4-pro`、`deepseek-v4-pro-0813`、`deepseek-v4-flash-0731`、`deepseek-v4.1-flash-1017`。
+-   **DeepSeek**：`deepseek-v4-pro`、`deepseek-v4-pro-0813`、`deepseek-v4-flash-0731`、`deepseek-v4.1-flash-1017`、`deepseek-v4.1-flash-1214`。
 -   **Kimi**：`kimi-k3`、`kimi-k3.1-pro`（阿里云百炼部署）。
 -   **GLM**：`glm-5.2`。
 

@@ -321,6 +321,23 @@ source_url: https://help.aliyun.com/zh/model-studio/openclaw
                 }
               },
               {
+                "id": "deepseek-v4.1-flash-1214",
+                "name": "deepseek-v4.1-flash-1214",
+                "reasoning": true,
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "contextWindow": 1000000,
+                "maxTokens": 65536,
+                "cost": {
+                  "input": 0,
+                  "output": 0,
+                  "cacheRead": 0,
+                  "cacheWrite": 0
+                }
+              },
+              {
                 "id": "deepseek-v4-pro",
                 "name": "deepseek-v4-pro",
                 "reasoning": true,
@@ -611,6 +628,23 @@ source_url: https://help.aliyun.com/zh/model-studio/openclaw
               {
                 "id": "deepseek-v4.1-flash-1017",
                 "name": "deepseek-v4.1-flash-1017",
+                "reasoning": true,
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "contextWindow": 1000000,
+                "maxTokens": 65536,
+                "cost": {
+                  "input": 0,
+                  "output": 0,
+                  "cacheRead": 0,
+                  "cacheWrite": 0
+                }
+              },
+              {
+                "id": "deepseek-v4.1-flash-1214",
+                "name": "deepseek-v4.1-flash-1214",
                 "reasoning": true,
                 "input": [
                   "text",

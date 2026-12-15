@@ -51,12 +51,12 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-create-index
 | `multimodalEmbeddingModelName` | 条件必填 | string | 多模态向量模型名称，如 `qwen3-vl-embedding`。<br>`knowledgeScene` 为 `visual_perception_qa` 或 `image_qa` 时必填，缺失或取值非法会返回 `invalid multi embedding model`；<br>音视频搜索场景可选传 | `qwen3-vl-embedding` |
 | `docIds` | 条件必填 | `array<string>` | `sourceType=DATA_CENTER_FILE` 时必填的文件 ID 列表；<br>仅传 `categoryIds` 不能替代。<br>值来自 [addFile](../rag-api-data-import/rag-api-add-file.md) 注册文件后返回的 `fileId`，或通过 [listFile](../rag-api-data-import/rag-api-list-file.md) 查询已有文件获取。<br>建议导入不超过 10000 个。<br>注意参数名取值：<br>1\. `docIds`，不是 `file_ids`<br>2\. `fileIds`<br>但校验失败时错误信息中的参数名为 `file_ids` | `["your-file-id-1","your-file-id-2"]` |
 | `categoryIds` | 条件必填 | `array<string>` | `sourceType=DATA_CENTER_CATEGORY` 时必填的类目 ID 列表；<br>仅传 `docIds` 不能替代。<br>通过指定类目 ID，可导入对应类目下的所有文件，建议导入不超过 10000 个。<br>类目 ID 通过 [listCategory](../rag-api-data-import/rag-api-list-category.md) 获取 | `["your-category-id"]` |
-| `dataSources` | 否 | `array<object>` | 数据源配置列表，可不传。<br>子字段见下表。 | `[{"sourceType":"DATA_CENTER_FILE"}]` |
+| `dataSources` | 否 | `array<object>` | 数据源配置列表，可不传。<br>子字段 `sourceType` 不能替代顶层 `sourceType` 决定导入模式；<br>如填写，建议与顶层 `sourceType` 保持一致。元素字段见下表。 | `[{"sourceType":"DATA_CENTER_FILE"}]` |
 | `pipelineCommercialType` | 否 | string | 规格类型取值：<br>1\. `standard`（标准版，默认）<br>2\. `enterprise`（旗舰版） | `enterprise` |
 | `pipelineCommercialCu` | 条件必填 | integer | RCU 数量，取值范围 1-200。<br>`pipelineCommercialType=enterprise` 时必填，否则返回 `Required parameter(index_commercial_cu) missing or invalid` | `1` |
 | `pipelineRetrieveRateLimitStrategy` | 否 | string | 知识库依赖链路限流处理策略，仅旗舰版使用。当前支持 `downgrade`（降级为轻量级链路检索），默认为 `downgrade` | — |
 
-**`dataSources` 子字段**
+**`dataSources[]` 元素**
 
 | 字段 | 必填 | 类型 | 说明 | 示例值 |
 | --- | --- | --- | --- | --- |
@@ -391,7 +391,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/create_v2" \
 | `message` | string | 响应消息，成功时为 `success` |
 | `request_id` | string | 请求唯一标识，排查问题时请提供此 ID |
 | `status` | string | 请求状态，成功时为 `SUCCESS` |
-| `data` | object | 响应数据。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 
 **`data` 子字段**
 

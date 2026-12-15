@@ -113,18 +113,36 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/listFile" \
 | `code` | string | 响应码，成功时为 `Success`。 |
 | `message` | string | 错误或提示信息，成功时为空字符串。 |
 | `requestId` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `data` | object | 查询结果。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 | `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 |
 
 **`data` 子字段**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `fileList` | array<object> | 文件列表。元素为对象，字段：`fileId`（string，文件 ID）、`fileName`（string，文件名）、`fileType`（string，文件类型，如 pdf、md、docx）、`category`（string，所属类目 ID）、`status`（string，文件状态，如 PARSE\_SUCCESS、PARSING、FAIL）、`sizeBytes`（integer，文件大小（字节））、`parser`（string，解析方式，如 DASHSCOPE\_DOCMIND、DOCUMENT\_PARSE\_LLM）、`uploadTime`（string，上传时间）、`parseErrorMessage`（string，解析失败时的错误信息，成功时为空）、`autoId`（integer，自增 ID）、`aclEnabled`（boolean，文件所属数据集是否已开启 ACL）、`aclStatus`（string，当前文件的权限状态，取值见[查询文件详情](rag-api-describe-file.md#h-ragapi-describe-file-acl)）、`sourcePlatform`（string，权限来源，取值见[查询文件详情](rag-api-describe-file.md#h-ragapi-describe-file-acl)） |
+| `fileList` | array<object> | 文件列表。元素字段见下表。 |
 | `hasNext` | boolean | 是否还有下一页 |
 | `maxResult` | integer | 本次请求的每页条数 |
 | `totalCount` | integer | 符合条件的总条数 |
 | `nextToken` | string | 下一页游标。将该值作为下次请求的 `nextToken` 即可翻页 |
+
+**`data.fileList[]` 元素**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `fileId` | string | 文件 ID |
+| `fileName` | string | 文件名 |
+| `fileType` | string | 文件类型，如 pdf、md、docx |
+| `category` | string | 所属类目 ID |
+| `status` | string | 文件状态，如 PARSE\_SUCCESS、PARSING、FAIL |
+| `sizeBytes` | integer | 文件大小（字节） |
+| `parser` | string | 解析方式，如 DASHSCOPE\_DOCMIND、DOCUMENT\_PARSE\_LLM |
+| `uploadTime` | string | 上传时间 |
+| `parseErrorMessage` | string | 解析失败时的错误信息，成功时为空 |
+| `autoId` | integer | 自增 ID |
+| `aclEnabled` | boolean | 文件所属数据集是否已开启 ACL |
+| `aclStatus` | string | 当前文件的权限状态，取值见[查询文件详情](rag-api-describe-file.md#h-ragapi-describe-file-acl) |
+| `sourcePlatform` | string | 权限来源，取值见[查询文件详情](rag-api-describe-file.md#h-ragapi-describe-file-acl) |
 
 <a id="错误码"></a>
 

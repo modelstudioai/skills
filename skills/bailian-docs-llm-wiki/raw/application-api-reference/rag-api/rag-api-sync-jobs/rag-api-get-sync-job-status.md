@@ -121,7 +121,7 @@ curl -G "$BASE_URL/api/v1/indices/rag/index_job/status" \
 | `success` | boolean | 请求是否成功 |
 | `message` | string | 提示信息，成功时为 `success` |
 | `status` | string | 请求状态：`SUCCESS` 或 `FAILED` |
-| `data` | object | 任务状态与处理详情，子字段见下表 |
+| `data` | object | 子字段见下表。 |
 
 <a id="data-字段"></a>
 
@@ -135,7 +135,7 @@ curl -G "$BASE_URL/api/v1/indices/rag/index_job/status" \
 | `ingestion_status` | string | 任务整体状态：`PENDING`（等待中）、`RUNNING`（进行中）、`COMPLETED`（已完成） |
 | `ingestion_message` | string | 任务状态描述，通常与 `ingestion_status` 一致 |
 | `total_count` | integer | 任务涉及的文档总数。任务进行中时可能为 0 |
-| `rows` | array | 每个文档的处理详情。结构与[查询文档列表](../rag-api-documents/rag-api-list-documents.md)接口的 `rows` 一致。元素字段见下表 |
+| `rows` | array | 每个文档的处理详情。结构与[查询文档列表](../rag-api-documents/rag-api-list-documents.md)接口的 `rows` 一致。元素字段见下表。 |
 | `page_number` | integer | 当前页码 |
 | `page_size` | integer | 每页数量 |
 | `started_at` | integer | 任务开始时间（毫秒级 Unix 时间戳） |

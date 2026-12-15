@@ -188,7 +188,7 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/pages/list" \
 | `page_number` | integer | 当前页码。 |
 | `page_size` | integer | 当前每页条数。 |
 | `total_count` | integer | 符合过滤条件的页面总数，用于计算总页数。 |
-| `rows` | array<object> | 当前页数据，无数据时为 `[]`。列表不返回正文，正文用[查询页面详情](rag-api-wiki-get-page.md)获取。 子字段见下表。 |
+| `rows` | array<object> | 当前页数据，无数据时为 `[]`。列表不返回正文，正文用[查询页面详情](rag-api-wiki-get-page.md)获取。元素字段见下表。 |
 
 **`rows` 子字段**
 

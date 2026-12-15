@@ -1,43 +1,32 @@
 # agent development quanmiao light application series
 
-全妙轻应用系列是百炼平台提供的官方轻量级 Agent 开发套件，旨在帮助开发者快速构建和部署基于大模型的应用场景。该系列涵盖了从基础使用指南、计费说明到具体 API 调用及故障排查的完整生命周期支持。
+全妙轻应用系列是百炼平台提供的官方轻量级 Agent 开发组件，旨在简化智能体应用的构建与集成流程。该系列涵盖从基础使用指南、计费说明到具体 API 调用的完整生命周期管理，帮助开发者快速落地 AI 应用场景。
 
-### 核心功能与文档结构
+### 核心功能与文档体系
 
-全妙轻应用系列提供了标准化的开发入口，主要包含以下关键模块：
-*   **更新公告**：记录功能迭代与版本变更。
-*   **计费说明**：明确资源消耗与费用结算规则。
-*   **使用指南**：提供控制台操作与应用配置的基础流程。
-*   **开发文档**：详细的 API 接口定义与集成示例。
-*   **常见问题（FAQ）**：针对高频报错与权限问题的解决方案。
+全妙轻应用系列提供了一套标准化的开发资源，主要包括更新公告、计费说明、使用指南、开发文档以及常见问题解答。开发者应首先参考 [官方应用-全妙轻应用系列](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-light-application-series.md) 中的目录结构，根据实际需求选择对应的子文档进行深入阅读。其中，“开发文档”部分通常包含具体的接口定义和参数说明，而“使用指南”则侧重于控制台操作与应用配置。
 
-详细的功能列表与子文档索引可参考 [官方应用-全妙轻应用系列](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-light-application-series.md)。
+### 权限配置与关键参数
 
-### 权限配置与身份验证
+在通过 API 调用全妙轻应用时，正确的身份认证与权限配置是成功接入的前提。若遇到 `403 Forbidden` 错误（如 `"You are not authorized to do this operation"`），需重点检查以下配置：
 
-在通过 API 调用全妙轻应用时，权限管理是最常见的阻碍点。若收到 `403 Forbidden` 错误（如 `"You are not authorized to do this operation"`），通常由以下原因导致：
+1.  **RAM 策略授权**：确保当前使用的 RAM 用户或角色已绑定 `AliyunQuanMiaoLightAppFullAccess` 系统策略。
+2.  **业务空间权限**：必须为 RAM 用户授予对应百炼业务空间的访问权限。
+3.  **Workspace ID 校验**：API 请求中的 `workspaceId` 参数必须准确无误。开发者需在百炼控制台的“业务空间详情”中获取真实的业务空间 ID（格式如 `ws_cpgCvmBeG...`）及 `agentKey`，并将其填入代码的 `.workspaceId()` 方法中。
 
-1.  **RAM 策略缺失**：当前使用的 RAM 用户或角色未绑定 `AliyunQuanMiaoLightAppFullAccess` 系统策略。需主账号在 RAM 控制台中进行授权。
-2.  **业务空间权限不足**：RAM 用户未被授予对应百炼业务空间的访问权限。
-3.  **Workspace ID 错误**：API 请求中的 `workspaceId` 参数填写不正确。必须确保该 ID 属于当前 RAM 用户有权访问的业务空间。可在百炼控制台的“业务空间详情”中获取正确的 ID（格式如 `ws_cpgCvmBeG...`）和 `agentKey`。
+详细排查步骤可参考 [全妙轻应用常见问题](../../raw/_short/quanmiao-lightapp-faq-8f9a9b1494eea761.md)。
 
-具体的权限排查步骤与代码参数映射关系，请查阅 [全妙轻应用常见问题](../../raw/_short/quanmiao-lightapp-faq-8f9a9b1494eea761.md) 中的相关章节。
+### 常见报错与调试建议
 
-### 历史对话调用异常处理
+在使用历史对话功能调用全妙轻应用 API 时，可能会遇到一种特殊的“伪成功”报错。虽然 HTTP 状态码返回 `200` 且外层响应 `code` 为 `successful`，但业务数据 `data.status` 显示为 `FAILED`，且 `errorMessage` 提示 `"No content found"`。
 
-在使用全妙轻应用 API 进行多轮对话或历史上下文回溯时，可能会遇到一种特殊的“伪成功”状态。即使 HTTP 状态码为 `200` 且外层响应 `code` 为 `successful`，业务数据层仍可能返回失败。
+> **注意**：此错误表明服务端未找到有效的对话内容，而非网络或鉴权失败。请优先检查传入的 `contents` 字段是否为空或格式错误，并确认历史上下文数据是否完整且未过期。若问题依旧，建议记录响应体中的 `requestId` 并提交工单寻求技术支持。
 
-典型错误表现为：
-```json
-{
-  "data": {
-    "status": "FAILED",
-    "errorMessage": "No content found"
-  }
-}
-```
+### 限制与注意事项
 
-> **注意**：此错误表明服务端未能解析到有效的对话内容。开发者应重点检查传入的 `contents` 字段是否为空、格式是否符合 JSON Schema 要求，以及历史会话上下文是否已过期或被清理。若问题持续存在，建议保留响应体中的 `requestId` 并提交工单寻求技术支持。更多调试细节参见 [全妙轻应用常见问题](../../raw/_short/quanmiao-lightapp-faq-8f9a9b1494eea761.md)。
+*   **权限隔离**：不同业务空间之间的数据与权限严格隔离，跨空间调用需确保拥有目标空间的明确授权。
+*   **数据有效性**：历史对话依赖完整的上下文链，任何环节的数据缺失都可能导致推理失败。
+*   **版本更新**：全妙轻应用的功能迭代较快，建议定期查阅 [官方应用-全妙轻应用系列](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-light-application-series.md) 中的“更新公告”，以获取最新的接口变更和功能支持信息。
 
 ## 来源文档
 

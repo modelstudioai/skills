@@ -33,6 +33,7 @@ happywan-prime 是 HappyWan 全能参考（All-in-One）视频生成模型的优
 | 输入模态 | **Audio** **Image** **Text** **Video** | 输出模态 | **Video** |
 | 提示词改写 | 不支持 | 首尾帧生视频 | 支持 |
 | 全模态参考生视频 | 支持 | 视频延长 | 支持 |
+| 视频编辑 | 支持 |  |  |
 
 <a id="新加坡"></a>
 
@@ -45,6 +46,7 @@ happywan-prime 是 HappyWan 全能参考（All-in-One）视频生成模型的优
 | 输入模态 | **Audio** **Image** **Text** **Video** | 输出模态 | **Video** |
 | 提示词改写 | 不支持 | 首尾帧生视频 | 支持 |
 | 全模态参考生视频 | 支持 | 视频延长 | 支持 |
+| 视频编辑 | 支持 |  |  |
 
 <a id="日本-东京"></a>
 
@@ -57,6 +59,7 @@ happywan-prime 是 HappyWan 全能参考（All-in-One）视频生成模型的优
 | 输入模态 | **Audio** **Image** **Text** **Video** | 输出模态 | **Video** |
 | 提示词改写 | 不支持 | 首尾帧生视频 | 支持 |
 | 全模态参考生视频 | 支持 | 视频延长 | 支持 |
+| 视频编辑 | 支持 |  |  |
 
 <a id="德国-法兰克福"></a>
 
@@ -69,6 +72,7 @@ happywan-prime 是 HappyWan 全能参考（All-in-One）视频生成模型的优
 | 输入模态 | **Audio** **Image** **Text** **Video** | 输出模态 | **Video** |
 | 提示词改写 | 不支持 | 首尾帧生视频 | 支持 |
 | 全模态参考生视频 | 支持 | 视频延长 | 支持 |
+| 视频编辑 | 支持 |  |  |
 
 <a id="美国-弗吉尼亚"></a>
 
@@ -81,6 +85,7 @@ happywan-prime 是 HappyWan 全能参考（All-in-One）视频生成模型的优
 | 输入模态 | **Audio** **Image** **Text** **Video** | 输出模态 | **Video** |
 | 提示词改写 | 不支持 | 首尾帧生视频 | 支持 |
 | 全模态参考生视频 | 支持 | 视频延长 | 支持 |
+| 视频编辑 | 支持 |  |  |
 
 <a id="中国香港"></a>
 
@@ -93,6 +98,7 @@ happywan-prime 是 HappyWan 全能参考（All-in-One）视频生成模型的优
 | 输入模态 | **Audio** **Image** **Text** **Video** | 输出模态 | **Video** |
 | 提示词改写 | 不支持 | 首尾帧生视频 | 支持 |
 | 全模态参考生视频 | 支持 | 视频延长 | 支持 |
+| 视频编辑 | 支持 |  |  |
 
 <a id="模型价格"></a>
 

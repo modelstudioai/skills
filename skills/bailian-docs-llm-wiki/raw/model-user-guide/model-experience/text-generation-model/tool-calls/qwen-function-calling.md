@@ -90,6 +90,7 @@ Function Calling 通过应用程序与大模型之间的多步骤交互实现：
     
     -   deepseek-v4-pro
     -   `deepseek-v4.1-flash-1017`
+    -   `deepseek-v4.1-flash-1214`
 -   硅基流动部署
     
     -   siliconflow/deepseek-v3.2

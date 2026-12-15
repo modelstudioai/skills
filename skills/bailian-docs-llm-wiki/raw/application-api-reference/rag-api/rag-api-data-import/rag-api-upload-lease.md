@@ -114,7 +114,7 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/applyFileUploadLease" \
 | `code` | string | 响应码，成功时为 `Success`。 |
 | `message` | string | 错误或提示信息，成功时为空字符串。 |
 | `requestId` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `data` | object | 申请结果。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 | `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 |
 
 **`data` 子字段**
@@ -123,7 +123,7 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/applyFileUploadLease" \
 | --- | --- | --- |
 | `type` | string | 上传类型，固定为 `OSS.PreSignedUrl` |
 | `leaseId` | string | 上传租约 ID，在注册文件时使用 |
-| `param` | object | OSS 上传参数。 子字段见下表。 |
+| `param` | object | OSS 上传参数。子字段见下表。 |
 
 **`data.param` 子字段**
 
@@ -131,7 +131,14 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/applyFileUploadLease" \
 | --- | --- | --- |
 | `url` | string | OSS 预签名上传 URL |
 | `method` | string | HTTP 方法，固定为 `PUT` |
-| `headers` | object | 上传时需要携带的请求头。子字段：`x-bailian-extra`（string，百炼平台附加信息）、`Content-Type`（string，内容类型） |
+| `headers` | object | 上传时需要携带的请求头。子字段见下表。 |
+
+**`data.param.headers` 子字段**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `x-bailian-extra` | string | 百炼平台附加信息 |
+| `Content-Type` | string | 内容类型 |
 
 <a id="错误码"></a>
 

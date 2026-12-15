@@ -173,6 +173,7 @@ DSH 是 DeepSeek Harness 的常用简称，DSH 与 DeepSeek Harness 指同一个
               - id: qwen3.6-flash
               - id: deepseek-v4.1-flash
               - id: deepseek-v4.1-flash-1017
+              - id: deepseek-v4.1-flash-1214
               - id: deepseek-v4-pro
               - id: deepseek-v4-pro-0813
               - id: deepseek-v4-flash-0731
@@ -208,6 +209,7 @@ DSH 是 DeepSeek Harness 的常用简称，DSH 与 DeepSeek Harness 指同一个
               - id: qwen3.6-flash
               - id: deepseek-v4.1-flash
               - id: deepseek-v4.1-flash-1017
+              - id: deepseek-v4.1-flash-1214
               - id: deepseek-v4-pro
               - id: deepseek-v4-pro-0813
               - id: deepseek-v4-flash-0731

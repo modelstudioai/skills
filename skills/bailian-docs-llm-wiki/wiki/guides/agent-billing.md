@@ -1,88 +1,78 @@
 # agent billing
 
-百炼平台 Agent 相关服务的费用主要由模型调用、运行时资源及特定组件（如知识库、沙箱、安全等）的使用量构成。各服务独立计费，免费额度仅抵扣其指定的计费项，组合使用时需分别核对实际调用产生的费用。开发者应重点关注会话运行时长、Token 消耗量以及组件规格对成本的影响。
+百炼平台的 Agent 相关服务采用模块化独立计费机制，费用主要由运行时、模型调用及特定组件（如知识库、沙箱、安全等）的使用量构成。各服务的免费额度仅抵扣其指定的计费项，超出部分按公开标准自动转为后付费，开发者需分别核对不同组件的实际消耗以控制成本。
 
-## 核心服务与计费构成
+## 核心服务计费概览
 
-Agent 生态包含多种应用形态和底层组件，其计费逻辑各有侧重：
+Agent 生态包含多种运行模式与辅助组件，其计费逻辑存在显著差异：
 
-*   **Managed Agents**：由会话运行时费、模型调用费、工具/MCP 调用费及沙箱持久化费组成。自 2026-08-17 起正式商业化，详见 [Managed Agents 计费说明](../../raw/application-user-guide/agent-billing/managed-agents-billing.md)。
-*   **Flow Agent**：编排能力本身不收费，费用来自实际调用的模型、知识库及 MCP。智能体应用按 Token 计费，工作流应用按执行路径上的计费节点累加，详见 [Flow Agent 计费说明](../../raw/application-user-guide/agent-billing/flow-agent-billing.md)。
-*   **Harness Sandbox**：分为会话运行费（基础/进阶/旗舰款单价不同）和数据保留费（暂停或 Snapshot 占用空间），按秒计量，详见 [Sandbox 计费说明](../../raw/application-user-guide/agent-billing/sandbox-billing.md)。
-*   **RAG (知识库)**：费用由“规格费用”（标准版/旗舰版运行时长）和“模型调用费用”（Embedding、Rerank 等）两部分构成，详见 [知识库计费说明](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)。
-*   **Memory (记忆库)**：按写入次数、检索次数及存储时长计费，区分 Pro 和 Lite 策略版本，详见 [Memory 计费说明](../../raw/application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md)。
-*   **ParseX**：图文解析按页、音视频解析按秒计费，支持在线与离线业务不同单价，详见 [ParseX 计量与计费](../../raw/application-user-guide/agent-billing/pricing.md)。
-*   **Security**：默认防护免费；高级防护目前限时免费，正式计费后采用“席位费 + 超额 Credits”模式，详见 [Security 计费说明](../../raw/application-user-guide/agent-billing/billing-a923eaad372554c6.md)。
+*   **Managed Agents**：由会话运行时费、模型调用费、工具/MCP 调用费及沙箱持久化费四部分组成。其中运行时费为固定单价，模型与工具费则依赖具体调用的资源 [Managed Agents 计费说明](../../raw/application-user-guide/agent-billing/managed-agents-billing.md)。
+*   **Flow Agent**：编排能力本身不收费，费用完全来自应用实际调用的模型、知识库及 MCP 服务。智能体应用与工作流应用的计费节点不同，后者仅对执行路径上的计费节点收费 [Flow Agent 计费说明](../../raw/application-user-guide/agent-billing/flow-agent-billing.md)。
+*   **Harness Sandbox**：分为会话运行费（按基础/进阶/旗舰款区分单价）和数据保留费（针对暂停状态或 Snapshot 的存储占用）。默认包含 15 GiB 系统盘不另行收费 [Harness Sandbox 计费说明](../../raw/application-user-guide/agent-billing/sandbox-billing.md)。
+*   **RAG (知识库)**：费用由“规格费用”（标准版/旗舰版运行时长）和“模型调用费用”（Embedding、Rerank、问答模型等）两部分构成。自 2026 年 1 月 4 日起正式商业化 [知识库计费说明](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)。
+*   **Memory (记忆库)**：按写入次数、检索次数及存储时长计费。Pro 版本开启 Rerank 重排序，Lite 版本关闭以提升性价比 [记忆库计费说明](../../raw/application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md)。
+*   **ParseX**：文档解析与字段抽取分项计量。图文按页、音视频按秒计费，支持在线与离线业务两种价格体系 [ParseX 计量与计费](../../raw/application-user-guide/agent-billing/pricing.md)。
+*   **Security**：默认防护免费；高级防护目前处于限时免费阶段，未来将按“防御席位费 + 超额 Credits”组合计费 [Agent 安全计费说明](../../raw/application-user-guide/agent-billing/billing-a923eaad372554c6.md)。
 
-## 关键参数与价格参考
+## 关键参数与费率
 
-### Managed Agents
-*   **会话运行时**：0.5 元/小时。空闲状态不计费，建议及时终止不再使用的会话。
-*   **沙箱持久化**：0.003 元/个/小时。仅在开启持久化且快照存在时计费。
-*   **内置工具**：`web_search` 约 0.03 元/次，`web_fetch` 限时免费。
-
-### Flow Agent
-*   **智能模式**：AUTO 路由按统一刊例价计费；直接选择性能/均衡/经济档则按对应档位计费。
-*   **上下文缓存**：隐式缓存自动生效，无法关闭；显式缓存在智能体应用中暂不支持配置。
-*   **工作流节点**：未进入执行路径的节点不产生费用。图片解析若选择 Qwen VL 会产生模型调用费，选择大模型文档解析暂不计费。
-
-### RAG (知识库)
-*   **标准版**：0.03 元/知识库/小时，固定 1 QPS，含 100 GB 存储。
-*   **旗舰版**：0.2 元/RCU/小时，支持高并发（50–10,000 QPS），存储上限 9,999 GB。
-*   **模型调用**：向量模型（如 text-embedding-v4）、排序模型（qwen3-rerank）及路由模型（qwen-plus）均按 Token 独立计费。注意：挂载多个知识库时，Query 向量化和 Rerank 的 Token 消耗量会随知识库数量倍数增加。
-
-### Memory (记忆库)
-*   **写入**：事实记忆 Pro ¥0.03/次，Lite ¥0.018/次；技能记忆 Pro ¥0.3/次。
-*   **检索**：Pro ¥0.001/次（含 Rerank），Lite ¥0.00002/次（无 Rerank）。
-*   **存储**：¥0.002/万条/小时。
-
-### ParseX
-*   **图文解析**：在线 ¥0.02/页，离线 ¥0.01/页。
-*   **字段抽取**：新文档直接抽取在线 ¥0.06/页（已含解析费）；复用解析结果抽取在线 ¥0.04/页。
-
-### Security (高级防护)
-*   **席位费**：0.42 元/席位·小时（仅运行中且启用高级防护时计费）。
-*   **Credits**：每席位每日默认 300 Credits，超出部分 0.0015 元/Credit。
-
-## 免费额度与抵扣规则
-
-各服务的免费额度相互独立，不可跨服务抵扣，且通常有严格的有效期限制：
-
-| 服务 | 免费额度内容 | 有效期/备注 |
+### Managed Agents 费率
+| 计费项 | 单价 | 备注 |
 | :--- | :--- | :--- |
-| **Managed Agents** | 10 小时会话运行时 | 自生效日起 30 天有效，仅抵扣运行时费 |
-| **Flow Agent** | 新人模型调用额度 | 遵循通用模型免费额度规则，耗尽后按量付费 |
-| **RAG** | 720 小时标准版规格费 | 老用户截至 2026-02-03；新用户自开通起 30 天有效 |
-| **Memory** | Add: 1,500 次; Search: 5,000 次; 存储: 10,000 条 | 3 个月内有效，逾期未用作废 |
-| **ParseX** | 图文/抽取各 3,000 页; 音视频各 100 小时 | 首次开通赠送一次，不按日/月发放 |
-| **Security** | 高级防护限时免费 | 截至 2026 年 9 月仍免费，正式收费前将提前通知 |
+| 会话运行时 | 0.5 元/小时 | 不足 1 小时精确计算；空闲状态不计费 |
+| 沙箱持久化 | 0.003 元/个/小时 | 仅开启持久化时产生；快照恢复后旧快照延迟释放 |
+| 内置工具 | web_search: 0.03 元/次<br>web_fetch: 限时免费 | 其他工具按各自标准计费 |
 
-> **注意**：
-> 1. **知识库数据清理风险**：2026 年 1 月 4 日前创建但未开通服务的知识库数据，若未在 2026 年 6 月 30 日前开通服务，将被永久删除。
-> 2. **Metadata 抽取计费变更**：自 2026 年 12 月 12 日起，知识库 Metadata 抽取功能由免费转为计费，按 qwen3.8-flash 的 Token 用量收费。
-> 3. **抵扣顺序**：对于支持资源包的服务（如 RAG），扣费顺序为：**免费额度 > 资源包 > 按量付费**。
+### Harness Sandbox 费率
+| 规格 | 运行费 (元/小时) | 数据保留费 (元/GiB·小时) |
+| :--- | :--- | :--- |
+| 基础款 | 0.156 | 0.0021 |
+| 进阶款 | 0.312 | 0.0021 |
+| 旗舰款 | 0.624 | 0.0021 |
 
-## 使用方式与成本管理
+### Memory 策略版本对比
+| 特性 | Pro 版本 | Lite 版本 |
+| :--- | :--- | :--- |
+| **Rerank** | 开启（二次精排） | 关闭（跳过重排序） |
+| **适用场景** | 高准确性要求 | 高频调用、成本敏感 |
+| **写入单价** | 事实记忆 ¥0.03/次 | 事实记忆 ¥0.018/次 |
+| **检索单价** | ¥0.001/次 | ¥0.00002/次 |
 
-1.  **查看用量**：
-    *   **Managed Agents**：控制台“用量”页面或调用 `POST /usage/summary` API。
-    *   **Flow Agent**：控制台账单详情，工作流可按执行路径核对各节点调用量。
-    *   **RAG**：知识库页面右上角“查看账单”，可监控剩余免费时长。
-    *   **ParseX**：控制台“任务记录”查看单次任务详情，“用量”页面查看一段时间内的处理量。
-2.  **停止计费**：
-    *   **Managed Agents/Sandbox**：及时终止会话或释放沙箱实例。
-    *   **RAG**：删除不再需要的知识库以停止规格费用（注意：删除操作不可恢复）。
-    *   **Security**：停用高级防护策略或确保 Agent 处于非运行状态以避免席位费。
-3.  **分享链接费用归属**：通过分享链接访问 Flow Agent 产生的费用，由应用创建者的 UID 账号承担。
+### ParseX 计量维度
+*   **PDF/PPT/图片**：按实际处理页数计量。
+*   **文本容器 (Word/MD等)**：按 `文本量 / 2000` 折算为页数。
+*   **音频/视频**：按实际处理时长（秒）计量。
+
+## 使用方式与成本控制
+
+1.  **及时终止会话**：Managed Agents 仅在“运行中”状态收取运行时费，空闲不收费。开发调试结束后应主动终止不再使用的会话以减少开销 [Managed Agents 计费说明](../../raw/application-user-guide/agent-billing/managed-agents-billing.md)。
+2.  **优化检索配置**：在 RAG 应用中，Rerank 模型的费用取决于**初步召回的总切片数**而非最终返回数量。调整“初步向量检索 TopK”和“初步关键词检索 TopK”参数可直接影响成本 [知识库计费说明](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)。
+3.  **利用离线业务**：对于非实时要求的 ParseX 任务，使用离线业务接口（batch_job_url）提交，单价通常为在线业务的 50% [ParseX 计量与计费](../../raw/application-user-guide/agent-billing/pricing.md)。
+4.  **监控用量**：通过控制台“用量”页面或 API (`POST /usage/summary`) 查看 Token 消耗、运行时长及工具调用明细，以便进行预算预警。
+
+## 限制与注意事项
+
+> **注意**：**商业化时间节点差异**。不同模块的商业化启动时间不同，请留意各自的生效日期：
+> *   **知识库 (RAG)**：已于 2026-01-04 正式计费。老用户免费额度有效期至 2026-02-03，新用户自开通起 30 天内有效。
+> *   **Managed Agents**：将于 2026-08-17 09:00:00 (UTC+8) 起正式商业化计费。
+> *   **Memory (记忆库)**：将于 2026-08-20 10:00 (北京时间) 起正式开始商业化计费。
+> *   **Security (高级防护)**：截至 2026 年 9 月仍处于限时免费阶段，正式收费前至少提前一个月通知。
+
+> **注意**：**免费额度抵扣范围严格受限**。
+> *   Managed Agents 赠送的 10 小时运行时额度**仅抵扣会话运行时费**，不抵扣模型调用、工具调用及沙箱持久化费用。
+> *   知识库的 720 小时免费额度**仅抵扣标准版规格费用**，不适用于旗舰版，且不包含任何模型调用费用。
+> *   ParseX 的免费额度为一次性赠送，不按日或按月重新发放，用尽即止。
+
+> **注意**：**数据删除风险**。知识库若长期未开通服务或欠费，数据可能被永久删除。例如，2026 年 1 月 4 日前创建但未开通服务的知识库数据，若未在 2026 年 6 月 30 日前开通，将被永久清除 [知识库计费说明](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md)。
 
 ## 来源文档
 
 - [Agent 计费](../../raw/application-user-guide/agent-billing.md) · [官网](https://help.aliyun.com/zh/model-studio/agent-billing)
-- [计费说明](../../raw/application-user-guide/agent-billing/flow-agent-billing.md) · [官网](https://help.aliyun.com/zh/model-studio/flow-agent-billing)
 - [计费说明](../../raw/application-user-guide/agent-billing/managed-agents-billing.md) · [官网](https://help.aliyun.com/zh/model-studio/managed-agents-billing)
-- [知识库计费说明](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md) · [官网](https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base)
 - [计费说明](../../raw/application-user-guide/agent-billing/sandbox-billing.md) · [官网](https://help.aliyun.com/zh/model-studio/sandbox-billing)
+- [计费说明](../../raw/application-user-guide/agent-billing/flow-agent-billing.md) · [官网](https://help.aliyun.com/zh/model-studio/flow-agent-billing)
 - [计费说明](../../raw/application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md) · [官网](https://help.aliyun.com/zh/model-studio/memory/billing)
+- [知识库计费说明](../../raw/application-user-guide/agent-billing/billing-for-knowledge-base.md) · [官网](https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base)
 - [计量与计费](../../raw/application-user-guide/agent-billing/pricing.md) · [官网](https://help.aliyun.com/zh/model-studio/parse/pricing)
 - [计费说明](../../raw/application-user-guide/agent-billing/billing-a923eaad372554c6.md) · [官网](https://help.aliyun.com/zh/model-studio/security/billing)
 

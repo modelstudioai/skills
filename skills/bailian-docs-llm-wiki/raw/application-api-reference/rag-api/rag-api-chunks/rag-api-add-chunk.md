@@ -40,7 +40,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-add-chunk
 | --- | --- | --- | --- | --- |
 | `pipelineId` | 是 | string | 知识库 ID，即 [createIndex](../rag-api-knowledge-base/rag-api-create-index.md) 接口返回的 `data.pipelineId` | `exg5ghdkag` |
 | `dataId` | 否 | string | 文件 ID，即 [addFile](../rag-api-data-import/rag-api-add-file.md) 接口返回的 `fileId`。文档搜索类知识库用于指定切片所属文档 | `file_2aaa9c62d6b243b5be26636fc65c279f_12326038` |
-| `field` | 是 | object | 切片内容信息，以键值对形式传入，结构因知识库类型而异。<br>文档搜索类（document）使用固定 key， 子字段见下表。 | `{"content":"阿里云百炼 Knowledge Studio 支持多种文档格式的解析，包括 PDF、Wor…` |
+| `field` | 是 | object | 切片内容信息，以键值对形式传入，结构因知识库类型而异。<br>文档搜索类（document）使用固定 key，子字段见下表。<br>数据查询类（table）、图片问答类（image）key 不固定，由知识库的数据源表格决定，key 为 Excel 列标题，value 为对应列的值，参与检索或回复的表头为必填；<br>各类型取值要求：String 类型最大长度 6000；<br>时间类型为 13 位时间戳（毫秒）；<br>Long 类型为整数，最大 2147483647；<br>Double 类型支持小数；<br>image\_url 类型最多 5 张，多张用英文逗号拼接为一个字符串。 | `{"content":"阿里云百炼 Knowledge Studio 支持多种文档格式的解析，包括 PDF、Wor…` |
 
 **`field` 子字段**
 
@@ -48,7 +48,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-add-chunk
 | --- | --- | --- | --- | --- |
 | `content` | 是 | string | 切片正文内容，最大长度 6000 | `阿里云百炼 Knowledge Studio 支持多种文档格式的解析，包括 PDF、Word、PPT 等。` |
 | `title` | — | string | 选填，切片标题，最大长度 50 | `文档解析与切片` |
-| `image_urls` | — | array<<br>string> | 选填，切片包含的图片链接，最多 10 张 | — |
+| `image_urls` | — | array<string> | 选填，切片包含的图片链接，最多 10 张 | — |
 
 <a id="请求示例"></a>
 

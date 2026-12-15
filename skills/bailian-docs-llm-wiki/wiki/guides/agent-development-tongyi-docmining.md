@@ -8,95 +8,84 @@
 
 | 功能模块 | API 路径后缀 | 说明 |
 | :--- | :--- | :--- |
-| **文档上传** | `/zhiwen-file/apply_upload_lease` <br> `/zhiwen-file/submit_parse_file` | 采用“申请租约 -> 上传 OSS -> 提交解析”三步走流程 |
-| **信息抽取** | `/zhiwen-chat/extraction` | 支持招投标、简历、实体（NER）等特定场景抽取 |
-| **内容审核** | `/zhiwen-chat/audit` | 检测内容风险，输出合规性报告 |
-| **打标分类** | `/zhiwen-chat/tagging` | 根据指定标签对文档进行分类 |
-| **摘要生成** | `/zhiwen-chat/summary` | 生成文档要点总结 |
-| **文档删除** | `/zhiwen-file/delete_file` | 删除已上传的文档资源 |
+| **文档管理** | `/zhiwen-file/*` | 包括申请上传租约、提交解析、删除文档等生命周期管理。 |
+| **信息抽取** | `/zhiwen-chat/extraction` | 根据指定字段列表（如招投标、简历、实体）在文档中搜索并抽取关键信息。 |
+| **内容审核** | `/zhiwen-chat/audit` | 依据自定义规则检测内容风险，输出合规性检查结果。 |
+| **打标分类** | `/zhiwen-chat/tagging` | 根据预设标签体系对文档进行分类打标。 |
+| **摘要生成** | `/zhiwen-chat/summary` | 对单个或多个文档生成要点总结。 |
 
-详细的功能定义和使用限制可参考 [通义数据挖掘产品介绍](../../raw/application-user-guide/agent-development/application-gallery/tongyi-docmining/docmining-product-introduction.md)。
+详细的功能定义和使用限制请参考 [通义数据挖掘产品介绍](../../raw/application-user-guide/agent-development/application-gallery/tongyi-docmining/docmining-product-introduction.md)。
 
-## 关键参数说明
+## 使用流程与关键参数
 
-### 通用请求参数
-除文档上传和删除外，大部分对话类接口（抽取、审核、打标、摘要）共享相同的请求结构：
+### 1. 文档上传流程
+文档处理前需先完成上传，分为三步：
+1.  **申请租约**：调用 `POST /zhiwen-file/apply_upload_lease`，传入文件名、大小和 MD5，获取预签名 URL 和 `lease_id`。
+2.  **上传至 OSS**：使用返回的 `url` 和 `headers` 将本地文件 PUT 到 OSS。
+3.  **提交解析**：调用 `POST /zhiwen-file/submit_parse_file`，传入 `leaseId` 触发后台解析。
 
-*   **capabilityType** (string, 必填): 能力类型标识。
+> **注意**：文档解析是异步过程，提交后需轮询或等待状态变更才能进行后续对话式操作。若遇到 `file parsing in progress` 错误，请稍后重试。具体实现可参考 [文档上传](../../raw/_short/document-upload-f328e09efbe5de62.md) 中的 Python/Java 示例代码。
+
+### 2. 业务接口通用参数
+所有 `/zhiwen-chat/*` 类接口（抽取、审核、打标、摘要）共享相同的请求结构：
+
+*   **capabilityType** (string, 必填): 指定具体能力类型。
     *   抽取: `BID_EXTRACTION`, `RESUME_EXTRACTION`, `ENTITY_EXTRACTION`
     *   审核: `CONTENT_REVIEW`
     *   打标: `TAG_CLASSIFY`
     *   摘要: `SUMMARY_GEN`
-*   **userPrompt** (string, 必填): 提示词，用于指导模型行为。**注意**：提示词字数最大支持 8000 字，超出将报错。
-*   **fileIdList** (array, 必填): 文档 ID 列表，格式为 `file_zhiwen_XXX`。单次最多支持 100 个文档。
-*   **stream** (boolean, 必填): 是否流式返回结果。
+*   **userPrompt** (string, 必填): 提示词，最大支持 8000 字。需明确任务目标，例如在 [信息抽取](../../raw/_short/document-information-extraction-ac9ec1d70efc17c7.md) 中需定义具体的 NER 规则。
+*   **fileIdList** (array, 必填): 已上传并解析完成的文档 ID 列表（格式为 `file_zhiwen_XXX`）。
+*   **stream** (boolean, 必填): 是否流式返回结果。建议设置为 `true` 以优化长文本处理的响应体验。
 
-### 文档上传特殊参数
-文档上传需先调用 `apply_upload_lease` 获取预签名 URL 和 `lease_id`，再执行上传，最后调用 `submit_parse_file` 提交解析。
-*   **fileName**: 文档名称。
-*   **sizeBytes**: 文件大小（字节）。
-*   **md5**: 文档 MD5 值。
-*   **leaseId**: 租约唯一 ID，用于后续提交解析。
+### 3. 文档删除
+调用 `POST /zhiwen-file/delete_file`，传入 `fileId` 即可删除已上传的文档。此操作不可逆，请确保不再需要该文档数据。
 
-具体代码示例和参数细节请查阅 [API概览](../../raw/_short/docmining-api-overview-8c05a1768c37d1d9.md) 及各子接口的详细文档。
+## 使用限制与计费
 
-## 使用方式与接入点
+### 技术限制
+*   **支持格式**: PDF, TXT, MD, HTML, DOC, PPT, XLS, PNG, BMP, GIF, JPG, JPEG。
+*   **文件大小**: 单文件最大 100MB；PDF 最多支持 1000 页。
+*   **图片分辨率**: 不支持超过 8192px 的图片。
+*   **并发/数量限制**:
+    *   API 单次调用最多支持 100 个文档。
+    *   控制台界面单次最多支持 50 个文档。
+*   **存储配额**: 免费存储 1 万份文件。
 
-### 服务接入点
-目前仅支持亚太地域（华北2-北京），公网接入地址为：
-`https://dashscope.aliyuncs.com/api/v2/apps/`
+### 计费策略
+当前处于免费体验阶段，预计于 **2025年12月15日** 开启正式计费。计费按实际 Token 消耗计算：
 
-### 认证方式
-所有请求需在 Header 中携带百炼平台的 API Key：
-```http
-Authorization: Bearer YOUR_DASHSCOPE_API_KEY
-Content-Type: application/json
-```
+| 输入长度区间 | 输入价格 (元/千Token) | 输出价格 (元/千Token) |
+| :--- | :--- | :--- |
+| ≤ 256K | 0.0006 | 0.001 |
+| > 256K 且 ≤ 10M | 0.0016 | 0.0032 |
 
-### 典型调用流程
-1.  **开通服务**：在百炼控制台应用广场点击“免费开通”。
-2.  **上传文档**：
-    *   调用 `POST /zhiwen-file/apply_upload_lease` 获取上传凭证。
-    *   使用返回的 `url` 和 `headers` 将文件 PUT 到 OSS。
-    *   调用 `POST /zhiwen-file/submit_parse_file` 触发解析，等待状态变为完成。
-3.  **业务调用**：使用解析后的 `fileId` 调用抽取、审核等接口。
-4.  **清理资源**：任务完成后调用 `POST /zhiwen-file/delete_file` 删除文档以释放存储配额。
+> **注意**：仅开通服务不收费，计费周期从实际调用开始。请密切关注官方公告以确认最终计费时间点。
 
-更多 Java 和 Python 的代码实现细节，请参考 [官方应用-通义数据挖掘](../../raw/application-user-guide/agent-development/application-gallery/tongyi-docmining.md) 中的链接指引。
+## 错误处理
 
-## 限制与注意事项
+常见错误码及排查建议如下（完整列表见 [错误码-通义数据挖掘](../../raw/_short/docmining-error-code-d4361ce416c8ad2d.md)）：
 
-### 文件规格限制
-*   **支持格式**：PDF, TXT, MD, HTML, DOC, PPT, XLS, PNG, BMP, GIF, JPG, JPEG。
-*   **单文件大小**：最大 100MB。
-*   **PDF 页数**：最多支持 1000 页。
-*   **图片分辨率**：不支持 8192px 以上的图片。
-*   **并发/数量限制**：
-    *   API 调用：单次最多支持 100 个文档。
-    *   控制台体验：单次最多支持 50 个文档。
-*   **存储配额**：免费存储 1 万份文件。
-
-### 计费说明
-*   **当前状态**：免费体验阶段。
-*   **正式计费时间**：预计于 2025 年 12 月 15 日开启。
-*   **计费模式**：按实际 Token 消耗计费。
-    *   输入长度 ≤ 256K：输入 0.0006元/千Token，输出 0.001元/千Token。
-    *   256K < 输入长度 ≤ 10M：输入 0.0016元/千Token，输出 0.0032元/千Token。
-
-> **注意**：
-> 1. 仅开通服务不收费，计费周期从实际调用开始计算。
-> 2. 若遇到 `InvalidParameter.File` 相关错误（如 `file parsing in progress`），请确保文档解析已完成后再发起对话请求。
-> 3. 提示词为空或超过 8000 字会导致 `InvalidParameter` 错误，请在客户端做好校验。
+*   **400 InvalidParameter.File**:
+    *   `file size exceeds limit`: 检查文件是否超过 100MB。
+    *   `file page count exceeds limit`: 检查 PDF 页数是否超过 1000 页。
+    *   `file format not supported`: 检查文件格式是否在支持列表中。
+    *   `exceeds max file upload limit`: 检查单次请求文档数是否超过 100 个。
+*   **400 InvalidParameter**:
+    *   `prompt is empty`: 确保 `userPrompt` 不为空。
+    *   `type mismatch`: 检查 `capabilityType` 拼写是否正确。
+    *   `File lease_id expired or not exist`: 租约过期，需重新执行上传流程。
+*   **400 Workspace.AccessDenied**: 子账号未开通企业空间权限，请联系主账号授权。
 
 ## 来源文档
 
-- [通义数据挖掘产品介绍](../../raw/application-user-guide/agent-development/application-gallery/tongyi-docmining/docmining-product-introduction.md) · [官网](https://help.aliyun.com/zh/model-studio/docmining-product-introduction)
 - [官方应用-通义数据挖掘](../../raw/application-user-guide/agent-development/application-gallery/tongyi-docmining.md) · [官网](https://help.aliyun.com/zh/model-studio/tongyi-docmining)
-- [API概览](../../raw/_short/docmining-api-overview-8c05a1768c37d1d9.md) · [官网](https://help.aliyun.com/zh/model-studio/docmining-api-overview)
+- [通义数据挖掘产品介绍](../../raw/application-user-guide/agent-development/application-gallery/tongyi-docmining/docmining-product-introduction.md) · [官网](https://help.aliyun.com/zh/model-studio/docmining-product-introduction)
 - [API参考](../../raw/application-user-guide/agent-development/application-gallery/tongyi-docmining/docmining-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/docmining-api-reference)
+- [API概览](../../raw/_short/docmining-api-overview-8c05a1768c37d1d9.md) · [官网](https://help.aliyun.com/zh/model-studio/docmining-api-overview)
 - [服务接入点](../../raw/_short/docmining-service-access-point-6e723f2f9eeab7a7.md) · [官网](https://help.aliyun.com/zh/model-studio/docmining-service-access-point)
-- [文档上传](../../raw/_short/document-upload-f328e09efbe5de62.md) · [官网](https://help.aliyun.com/zh/model-studio/document-upload)
 - [API目录](../../raw/_short/docmining-api-directory-2c770037d5f54987.md) · [官网](https://help.aliyun.com/zh/model-studio/docmining-api-directory)
+- [文档上传](../../raw/_short/document-upload-f328e09efbe5de62.md) · [官网](https://help.aliyun.com/zh/model-studio/document-upload)
 - [信息抽取](../../raw/_short/document-information-extraction-ac9ec1d70efc17c7.md) · [官网](https://help.aliyun.com/zh/model-studio/document-information-extraction)
 - [文档内容审核](../../raw/_short/document-content-audit-e5d752dfa5ced5e5.md) · [官网](https://help.aliyun.com/zh/model-studio/document-content-audit)
 - [打标分类](../../raw/_short/document-tagging-1e914ed3d50c3445.md) · [官网](https://help.aliyun.com/zh/model-studio/document-tagging)

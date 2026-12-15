@@ -1,76 +1,72 @@
 # world model api reference happyoyster
 
-HappyOyster 是阿里云百炼平台提供的实时交互开放式世界模型，支持通过自然语言 Prompt 和首帧图生成可实时演绎、探索的数字世界。该模型采用服务端 Open API 与客户端 SDK 分离的架构，提供世界探索（Adventure）、实时导演（Directing）和角色演绎（Acting）三种体验模式，适用于互动剧、AI 陪伴及可玩世界等场景。开发者需结合 [HappyOyster 概述](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-overview.md) 理解整体集成流程，并参考 [HappyOyster 错误码](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-error-code.md) 进行异常处理。
+HappyOyster 是阿里云百炼平台提供的实时交互开放式世界模型，支持通过自然语言 Prompt 和首帧图生成可实时演绎、探索的数字世界。该模型采用服务端 Open API 与客户端 SDK 分离的架构，提供世界探索（Adventure）、实时导演（Directing）和角色演绎（Acting）三种体验模式，适用于互动剧、AI 陪伴及可玩世界等场景。
 
-## 支持的模型与功能
+## 核心功能与模式
 
-HappyOyster 包含三个独立部署的体验模式，各自拥有独立的 Open API 接口集：
+HappyOyster 根据业务需求划分为三种独立部署的体验模式，各模式在输入要求、交互能力及画幅规则上存在显著差异。详细的功能对比参见 [HappyOyster 概述](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-overview.md)。
 
-| 模式 | 核心输入 | 主要交互能力 | 适用场景 |
+| 模式 | 适用场景 | 关键特性 | 画幅限制 |
 | :--- | :--- | :--- | :--- |
-| **世界探索 (Adventure)** | Prompt + 横屏首帧图 | 方向/视角/动作指令 (`sendCommand`) | 互动游戏、虚拟导游、教育模拟 |
-| **实时导演 (Directing)** | Prompt/结构化剧本 + 横屏首帧图 | 文本指令 (`sendInstruct`)、暂停、回溯、恢复 | 互动短剧、影视预演、内容二创 |
-| **角色演绎 (Acting)** | Prompt + 竖屏(默认)/横屏首帧图 | 文本指令 (`sendInstruct`)、暂停、恢复 (**不支持回溯**) | 视频通话、竖屏陪伴 |
+| **世界探索 (Adventure)** | 互动游戏、虚拟导游 | 支持方向/视角/动作指令；不支持暂停/回溯 | 必须上传横屏首帧图，画幅随首帧比例 |
+| **实时导演 (Directing)** | 互动短剧、影视预演 | 支持文本指令、剧本列表；支持暂停、**回溯** | `simple` 可选首帧，`scriptlist` 必填横屏首帧；创建时传入的 `aspectRatio` 被忽略 |
+| **角色演绎 (Acting)** | 视频通话、竖屏陪伴 | 支持文本指令；支持暂停/恢复；**不支持回溯** | 默认竖屏 9:16，可显式传 16:9；首帧宽高比须与目标画幅匹配 |
 
-> **注意**：根据 [HappyOyster 概述](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-overview.md)，不同模式在画幅控制和功能支持上存在显著差异。例如，Adventure 模式必须上传首帧图且画幅由图片决定；而 Acting 模式的画幅由创建时的 `aspectRatio` 参数控制，若首帧图宽高比与目标画幅不匹配将返回 `400000` 错误。
+> **注意**：不同模式对“回溯”和“暂停”的支持情况不同。Adventure 调用暂停/恢复会返回错误码 `103003`；Acting 完全不支持回溯接口。开发者需严格遵循对应模式的接口能力矩阵进行开发。
 
-## 关键参数与鉴权体系
+## 集成架构与鉴权
 
-HappyOyster 采用“主 API Key”与“临时凭证”双轨鉴权机制，确保服务端管理安全与客户端实时连接效率。
+HappyOyster 采用标准的 C/S 分离架构，所有接口均通过阿里云百炼平台网关鉴权。
 
-### 1. 鉴权凭证分工
-*   **服务端 (Open API)**：使用长期有效的**主 API Key**（以 `sk-` 开头）。负责 World 的全生命周期管理（创建、查询、删除）、Ticket 换取及产物获取。
-*   **客户端 (SDK)**：使用短时效的**临时 API Key (token)** 和一次性 **ticket**。负责 RTC 建连、视频渲染及实时交互指令发送。
+### 1. 服务端 (Open API)
+*   **职责**：管理 World 全生命周期（创建、状态轮询、删除）、换取进房凭证（ticket）、查询历史 Travel 及获取视频产物。
+*   **鉴权方式**：使用主 API Key（长期有效，仅服务端持有），通过标准 HTTPS REST 请求调用。
+*   **接口分类**：按体验模式拆分为 Adventure、Directing、Acting 三套独立接口。
 
-### 2. 核心概念术语
-*   **World**：数字世界的定义实体，包含角色、场景和剧本，可复用。
-*   **Travel**：基于 World 发起的一次具体体验会话，经历初始化至结束的状态流转。
-*   **Ticket**：一次性进房凭证，由服务端换取后下发给客户端用于建立 RTC 连接。
+### 2. 客户端 (SDK)
+*   **职责**：RTC 建连、实时视频渲染、发送交互指令（如 `sendCommand`, `sendInstruct`）、接收状态回调。
+*   **鉴权方式**：使用临时 API Key（token）+ 一次性 ticket（短时效）。Token 由服务端签发后注入 SDK，需定期续期。
+*   **支持平台**：Android、iOS、Web。
 
-### 3. 关键请求参数示例
-在调用 Open API 创建 World 时，需注意以下参数的约束：
-*   `mode`: 指定体验模式（Adventure/Directing/Acting），取值非法将导致 `400000` 错误。
-*   `firstFrameImage`: 首帧图 URL 或 Base64。Adventure 和 Acting 必填；Directing 在 `scriptlist` 子模式下必填。
-*   `aspectRatio`: 仅在 Acting 模式中生效，缺省为 `9:16`，可显式设置为 `16:9`。Directing 模式中传入此参数会被忽略。
+> **注意**：SDK **不负责**世界的创建与管理。实时导演的结构化剧本（Script List）仅在服务端接入，SDK 仅参与推流、播放与文本指令输入。跨模型访问资源（如用 Directing 的 ID 去查 Adventure 的 Travel）会返回权限错误。
 
-## 使用方式与集成流程
+## 关键参数与使用流程
 
-HappyOyster 的标准接入流程遵循“服务端准备 -> 凭证下发 -> 客户端体验”的逻辑：
+典型的端到端接入流程如下：
 
-1.  **服务端创建 World**：
-    后端服务使用主 API Key 调用对应模式的 Open API（如 Adventure Open API）创建 World。此时需传入 Prompt、首帧图等参数。
-2.  **轮询构建状态**：
-    服务端定期查询 World 状态，直到其变为 `ready`。若状态非 `ready` 时尝试换凭证或进房，将返回 `403002` 错误。
-3.  **换取 Ticket**：
-    World 就绪后，服务端调用接口换取一次性 `ticket` 和临时 `token`。
-4.  **客户端进房体验**：
-    客户端 SDK 接收 `ticket` 和 `token`，建立 RTC 连接并开始播放视频流。用户可通过 SDK 接口发送交互指令（如 `sendCommand` 或 `sendInstruct`）。
-5.  **结束与产物获取**：
-    体验结束后，服务端可查询历史 Travel 记录并导出视频产物。
+1.  **创建 World**：服务端调用 Open API，传入 `prompt`、`firstFrameImage` 及模式特定参数（如 `mode`, `aspectRatio`）。
+2.  **轮询状态**：服务端轮询 World 构建状态，直至状态变为 `ready`。
+3.  **换取凭证**：服务端调用接口获取一次性 `ticket` 和临时 `token`。
+4.  **下发凭证**：将 `ticket` 和 `token` 下发给客户端。
+5.  **进房体验**：客户端 SDK 使用凭证建立 RTC 连接，开始实时视频流播放与交互。
+6.  **结束与导出**：体验结束后，服务端可查询历史 Travel 并获取视频产物 URL。
 
-> **注意**：SDK **不负责**世界的创建与管理。对于 Directing 模式的结构化剧本（Script List），仅支持在服务端通过 `update-script` 接口更新，SDK 无法直接修改剧本列表。此外，跨模型访问资源（如用 Adventure 的 ID 去查 Directing 的 Travel）会统一返回权限错误，详见 [HappyOyster 错误码](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-error-code.md)。
+### 重要参数说明
+*   **firstFrameImage**：首帧图 URL。Adventure 和 Acting 模式必填；Directing 模式下 `scriptlist` 子模式必填。
+*   **aspectRatio**：画幅比例。Acting 模式缺省为 `9:16`，可设为 `16:9`；其他模式通常由首帧图决定或忽略此参数。
+*   **mode**：指定体验模式，取值需与调用的具体 API 路径匹配，否则返回 `400000`。
 
-## 限制与注意事项
+## 错误处理与限制
 
-### 1. 画幅与输入限制
-*   **Adventure**：必须上传首帧图，视频画幅严格跟随首帧图比例。
-*   **Directing**：首帧图须为横屏（宽高比 1.5–2.0）。`simple` 子模式可选上传首帧图，`scriptlist` 子模式必填。
-*   **Acting**：必须上传首帧图。首帧图的宽高比必须与指定的 `aspectRatio` 匹配，否则报错。
+HappyOyster Open API 统一返回 HTTP 200，业务结果通过 Body 中的 `code` 字段区分。详细的错误码定义及处理建议请查阅 [HappyOyster 错误码](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-error-code.md)。
 
-### 2. 功能互斥性
-*   **回溯 (Rewind)**：仅 **Directing** 模式支持。Adventure 和 Acting 模式调用回溯接口将失败。
-*   **操控指令 (sendCommand)**：仅 **Adventure** 模式支持。Directing 和 Acting 模式应使用 `sendInstruct`。
-*   **暂停/恢复**：Directing 和 Acting 支持。Adventure 模式调用暂停/恢复会被 SDK 拒绝（返回 `103003`）。
+### 常见业务错误码
+| Code | 含义 | 处理建议 |
+| :--- | :--- | :--- |
+| `400000` | 请求参数无效 | 检查 `mode`、`prompt` 长度、图片格式及 `aspectRatio` 合法性。 |
+| `401010` / `401011` | Ticket 无效/已过期/已使用 | Ticket 为一次性凭证，需重新调用服务端接口换取新 Ticket。 |
+| `403001` | World 不存在或不归属当前模型 | 确认 World ID 正确且属于当前调用的模型类型。 |
+| `403002` | World 未就绪 | 先轮询构建状态至 `ready` 后再尝试进房或换凭证。 |
+| `403003` | 权限不足 | 部分管理接口仅允许主 API Key 调用，请勿使用临时 Token。 |
+| `409000` | 资源状态冲突 | 如对不支持暂停的模式调用暂停接口，或对非 `ready` 状态的 World 进行操作。 |
+| `429001` | 并发已满 | 稍后重试或提升服务规格。 |
 
-### 3. 常见错误码处理
-根据 [HappyOyster 错误码](../../raw/model-api-reference/world-model-api-reference/happyoyster/happyoyster-error-code.md)，开发者应重点关注以下业务错误：
-*   `400000` (参数无效)：检查 `mode`、`prompt` 长度、图片格式及 `aspectRatio` 合法性。
-*   `401010` / `401011` (Ticket 问题)：Ticket 过期或已使用，需重新向服务端申请。
-*   `403001` / `404000` (资源归属错误)：通常因跨模型访问或资源不存在引起。注意系统不会泄露资源是否存在，统一返回此类错误。
-*   `429001` / `429002` (容量不足)：并发已满或可用容量不足，建议实现指数退避重试机制。
+### Travel 失败特殊处理
+当 Travel 状态为 `failed` 时，响应中会包含结构化的 `errorCode`（如 `TRAVEL_SESSION_INIT_FAILED`）。请注意，同一 `errorCode` 在不同接口响应中的 `errorMessage` 文案可能不一致，**务必依据 `errorCode` 进行逻辑分支处理，而非匹配 `errorMessage` 字符串**。
 
-### 4. 用量统计
-当前控制台“模型用量”模块暂不支持世界模型的实时统计，开发者需通过阿里云账单中心查看具体的计费明细。
+### 其他限制
+*   **内容安全**：输入的 Prompt 和图片需通过内容安全策略校验，违规内容将返回 `403004` 或 `403005`。
+*   **用量统计**：控制台“模型用量”模块暂不支持世界模型统计，需通过阿里云账单页面查看消耗详情。
 
 ## 来源文档
 

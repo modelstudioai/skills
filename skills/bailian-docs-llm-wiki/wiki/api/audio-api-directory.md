@@ -1,74 +1,82 @@
 # audio api directory
 
-百炼平台提供丰富的非实时音频处理能力，涵盖语音识别、合成、理解、打标、生成及音视频翻译等场景。开发者可通过 HTTP API 或 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)调用相关模型，支持[流式输出](../concepts/streaming-output.md)与异步任务处理。音色定制类接口需参考独立的[音色定制](../voice-customization-api-directory.md)文档，实时交互场景则请查阅 [Realtime API 概述](../realtime-api-directory/realtime-api-overview.md)。
+本目录汇总了百炼平台非实时音频处理相关的 API 参考，涵盖语音识别、合成、理解、打标、生成及音视频翻译等核心能力。开发者可通过 HTTP 或 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)调用这些服务，实现离线批处理或流式输出场景下的音频任务。请注意区分非实时与实时接口的适用场景，音色定制类功能需参见独立的音色定制文档。
 
 ## 支持的模型与功能
 
-本目录主要包含以下非实时音频 API 能力：
+非实时音频 API 主要包含以下六大类功能模块，各模块对应特定的模型 ID 和接口路径：
 
 *   **语音识别 (ASR)**：将音频转换为文本。
 *   **语音合成 (TTS)**：将文本转换为音频。
 *   **音频理解**：基于 Qwen-Audio 模型对音频内容进行语义分析、转写或问答。详见 [Qwen-Audio-Understanding HTTP API](../../raw/model-api-reference/audio-api-directory/qwen-audio-understanding-http-api.md)。
 *   **音频打标**：异步提交录音文件，获取按时间标注的语音、音效、背景声及场景描述，支持音轨分离。详见 [音频打标 HTTP API](../../raw/model-api-reference/audio-api-directory/qwen-audio-asr-captioner-http-api.md)。
-*   **音频生成**：根据文本提示词和参考音频生成新的音频内容。详见 [音频生成 API参考](../../raw/model-api-reference/audio-api-directory/audio-generation-api.md)。
-*   **音视频翻译**：通过 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)实现音视频内容的多语言翻译。详见 [音视频翻译](../../raw/model-api-reference/audio-api-directory/qwen3-livetranslate-flash-api.md)。
+*   **音频生成**：通过文本提示词和参考音频生成新的音频内容（如对话、播客）。详见 [音频生成 API参考](../../raw/model-api-reference/audio-api-directory/audio-generation-api.md)。
+*   **音视频翻译**：支持输入音频或视频文件，输出翻译后的文本或音频。该功能仅支持 [OpenAI 兼容接口](../concepts/openai-compatible-interface.md)调用。详见 [音视频翻译](../../raw/model-api-reference/audio-api-directory/qwen3-livetranslate-flash-api.md)。
 
-> **注意**：音色复刻和音色设计接口统一参见[音色定制](../voice-customization-api-directory.md)，不在本目录范围内。
+> **注意**：[音视频（非实时）](../../raw/model-api-reference/audio-api-directory.md) 目录页中列出的“概述”链接指向 `audio-api-references.md`，而该文档明确指出“音色复刻和音色设计接口统一参见音色定制”，且实时多模态等功能需参见 Realtime API 目录。请勿在非实时文档中查找实时接口参数。
 
 ## 关键参数说明
 
-不同接口的核心参数有所差异，以下是各主要功能的配置要点：
+不同功能的 API 参数结构存在差异，以下是核心接口的关键配置项：
 
 ### 1. 音频理解 (Qwen-Audio-Understanding)
 *   **Endpoint**: `POST /api/v1/services/aigc/multimodal-generation/generation`
-*   **Input**: `messages` 数组中仅支持一条 `user` 消息，`content` 必须恰好包含一个 `text`（提示词）和一个 `input_audio`（音频 URL 或 Base64）。
-*   **Parameters**:
-    *   `sample_rate`: 音频采样率，默认 16000 Hz。PCM 输入需显式设置。
-    *   `incremental_output`: 仅在 SSE 模式下生效。设为 `true` 时返回增量文本片段，设为 `false` 时返回累积全文。
-*   **Headers**: 使用 `X-DashScope-SSE: enable/disable` 控制是否开启[流式输出](../concepts/streaming-output.md)。
+*   **Input Structure**: `messages` 数组中仅支持一条 `user` 消息，`content` 必须恰好包含一个 `text` 块和一个 `input_audio` 块。
+*   **Audio Input**: `input_audio.data` 支持公网 URL 或 Base64 Data URI；`format` 必须与实际音频格式一致。
+*   **Streaming**: 通过 Header `X-DashScope-SSE: enable` 开启 SSE 流式输出，配合 `parameters.incremental_output` 控制是否增量返回文本片段。
 
-### 2. 音频打标 (Qwen-Audio-Captioner)
-*   **Endpoint**: `POST /api/v1/services/audio/asr/transcription` (提交任务) -> `GET /api/v1/tasks/{task_id}` (查询结果)
-*   **Mode**: 必须设置为异步模式，请求头需包含 `X-DashScope-Async: enable`。
+### 2. 音频打标 (Captioner)
+*   **Endpoint**: `POST /api/v1/services/audio/asr/transcription`
+*   **Async Mode**: 必须设置 Header `X-DashScope-Async: enable`。
 *   **Parameters**:
     *   `channel_id`: 指定处理的声道编号。
-    *   `audio_separation_enabled`: 设为 `true` 可开启音轨分离，将人声与背景音分离。
-    *   `audio_separation_max_spk`: 启用分离时的最大说话人数上限。若检测人数超过此值，服务将跳过分离并返回普通标注结果。
+    *   `audio_separation_enabled`: 设为 `true` 可开启人声与背景音分离。
+    *   `audio_separation_max_spk`: 限制最大说话人数，超过此值则跳过分离。
+*   **Result Retrieval**: 提交后返回 `task_id`，需轮询查询任务状态，成功后通过 `transcription_url` 下载 JSON 结果文件。
 
-### 3. 音频生成 (Audio Generation)
+### 3. 音频生成 (Generation)
 *   **Endpoint**: `POST /api/v1/services/audio/tts/SpeechSynthesizer`
-*   **Input**:
-    *   `text_prompt`: 待合成文本或描述。引用参考音频时使用 `@voice1`, `@voice2` 等占位符。
-    *   `references`: 可选的参考音频列表。最多支持 3 条，每条最长 30 秒、不超过 10 MB。支持 WAV, MP3, OGG Opus 格式输入。
-*   **Output Format**: 支持 `wav`, `mp3`, `pcm`。**不支持** Opus 格式输出。
-*   **MP3 Settings**: 若输出为 MP3，可通过 `enable_cbr` 选择恒定码率或可变码率，并调整 `bit_rate` 或 `quality`。
+*   **Prompt Reference**: 使用 `@voice1`, `@voice2` 等在 `text_prompt` 中引用 `references` 列表中的音频槽位。
+*   **References**: 最多支持 3 条参考音频，每条最长 30 秒、不超过 10 MB。支持 WAV, MP3, OGG Opus 输入，但不支持裸 PCM。
+*   **Output Format**: 支持 `wav`, `mp3`, `pcm`。MP3 模式下可通过 `enable_cbr` 和 `bit_rate`/`quality` 精细控制编码。
 
-### 4. 音视频翻译 (Qwen3-LiveTranslate)
-*   **Interface**: 仅支持 **[OpenAI 兼容接口](../concepts/openai-compatible-interface.md)** (`/compatible-mode/v1/chat/completions`)，不支持 DashScope 原生接口。
-*   **Stream**: 必须设置为 `stream: true`，模型仅支持[流式输出](../concepts/streaming-output.md)。
-*   **Translation Options**: 需在 `extra_body` (Python SDK) 或顶层参数 (HTTP/Node.js) 中传入 `translation_options`，包含 `source_lang` 和 `target_lang`。
-*   **Modalities**: 可设置为 `["text", "audio"]` 以同时输出翻译文本和配音音频。
+### 4. 音视频翻译 (LiveTranslate)
+*   **Interface**: 仅支持 OpenAI 兼容模式 (`/compatible-mode/v1/chat/completions`)，不支持 DashScope 原生接口。
+*   **Stream Requirement**: `stream` 参数必须设为 `true`，模型仅支持流式输出。
+*   **Translation Options**: 需在请求体顶层或 `extra_body` 中传入 `translation_options`，指定 `source_lang` 和 `target_lang`。
+*   **Modalities**: 可设置为 `["text", "audio"]` 以同时获取翻译文本和配音音频。
 
-## 使用方式与限制
+## 使用方式与地域配置
 
-### 通用接入准备
-所有接口均需替换 `{WorkspaceId}` 为业务空间 ID，并使用对应地域的 API Key。建议迁移至业务空间专属域名以提升稳定性：
-*   华北2（北京）：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com`
-*   新加坡：`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com`
+所有非实时音频 API 均建议迁移至业务空间专属域名以获得更高稳定性。
 
-### 音频生成限制
-*   **时长限制**：播客场景单次最多生成 240 秒；其他场景单次最多生成 120 秒。
-*   **Prompt 长度**：当前模型 `qwen-audio-3.1-tts-next` 的 Prompt 上限为 3000 字符。
-*   **参考音频**：须通过公网 URL 或 Base64 Data URI 提交，不支持直接使用系统音色 ID 或声音复刻 ID。
+*   **域名格式**:
+    *   华北2（北京）: `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com`
+    *   新加坡: `https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com`
+*   **认证方式**: 在 Header 中使用 `Authorization: Bearer <API Key>`。
+*   **SDK 调用**:
+    *   **音频理解/打标/生成**: 通常使用标准 HTTP Client 或阿里云 SDK。
+    *   **音视频翻译**: 推荐使用 OpenAI Python/Node.js SDK，配置 `base_url` 为上述兼容模式地址。
 
-### 错误处理
-常见错误包括：
-*   `InvalidParameter`: 输入格式错误、URL/Base64 互斥关系冲突、Prompt 超长等。
-*   `FILE_TOO_LARGE` / `AUDIO_DURATION_TOO_LONG`: 音频文件或时长超出限制。
-*   `DataInspectionFailed`: 内容未通过安全审核。
-*   `Throttling.RateQuota`: 请求频率过高，需降低并发。
+## 限制与注意事项
 
-> **注意**：在音视频翻译接口中，为了保障翻译准确性，官方不建议修改 `temperature`、`top_p`、`presence_penalty` 和 `repetition_penalty` 等采样参数，应保持默认值。
+1.  **文件大小与时长限制**:
+    *   **音频理解**: 若音频过大或时长超限，会返回 `FILE_TOO_LARGE` 或 `AUDIO_DURATION_TOO_LONG` 错误。具体上限取决于模型版本。
+    *   **音频生成**: 播客场景单次最多生成 240 秒，其他场景最多 120 秒。Prompt 长度上限通常为 3000 字符。
+    *   **参考音频**: 音频生成中的参考音频单条不得超过 10 MB 且时长不超过 30 秒。
+
+2.  **格式兼容性**:
+    *   **音频生成**: 输入参考音频支持 OGG Opus，但输出格式不支持 Opus。
+    *   **PCM 处理**: 在音频理解中，若输入 PCM 格式，必须显式设置 `sample_rate` 参数，否则默认 16000 Hz 可能导致解码错误。
+
+3.  **异步任务管理**:
+    *   音频打标是异步接口，提交任务后需自行实现轮询逻辑查询 `task_status`。结果文件 URL 有效期仅为 24 小时，请及时下载并持久化存储。
+
+4.  **内容安全**:
+    *   所有接口均经过内容安全审核。若输入或输出违规，将返回 `DataInspectionFailed` 错误。
+
+5.  **Token 计费**:
+    *   响应中的 `usage` 字段提供了详细的 Token 消耗统计（包括音频 Token 和文本 Token），用于成本核算。注意音频生成接口的 `usage.duration` 仅表示时长，不直接等同于 Token 费用计算依据，具体计费请参照模型定价页面。
 
 ## 来源文档
 

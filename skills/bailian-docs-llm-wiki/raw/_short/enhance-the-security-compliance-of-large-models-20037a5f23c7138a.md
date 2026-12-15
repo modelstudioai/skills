@@ -58,7 +58,7 @@ source_url: https://help.aliyun.com/zh/model-studio/enhance-the-security-complia
 
 ## 准备数据集
 
-训练数据采用百炼 SFT 标准的 messages 数组格式，每条样本包含 system（系统设定）、user（用户提问）与 assistant（模型回答）三部分。高质量的对话样本能为微调过程提供充足的输入-输出示例，使模型学习如何正确识别风险、拒绝不当请求并引导正面价值观。
+训练数据采用百炼 SFT 标准的 messages 数组格式，每条样本包含 system（系统设定）、user（用户提问）与 assistant（模型回答）三部分。格式规格与样例详见[调优数据格式与上传规则](../model-user-guide/model-training/model-data-overview/text-generation-tuning-data-upload-rules.md#i6j5k410vt000)。高质量的对话样本能为微调过程提供充足的输入-输出示例，使模型学习如何正确识别风险、拒绝不当请求并引导正面价值观。
 
 <a id="fig-code-group"></a>
 

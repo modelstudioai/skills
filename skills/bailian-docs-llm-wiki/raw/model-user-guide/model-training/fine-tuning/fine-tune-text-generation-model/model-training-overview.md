@@ -872,7 +872,7 @@ if __name__ == "__main__":
 
 ## 调优数据格式
 
-SFT/DPO/CPT 各训练方式的数据格式规格、打包规则、大小与数量限制、API 上传配额详见[调优数据上传规则](../../../../_short/text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#w80m77fe66000)。各训练方式支持的文件格式概览：
+SFT/DPO/CPT 各训练方式的数据格式规格、打包规则、大小与数量限制、API 上传配额详见[调优数据格式与上传规则](../../model-data-overview/text-generation-tuning-data-upload-rules.md#w80m77fe66000)。各训练方式支持的文件格式概览：
 
 | 训练方式 | 文件格式 |
 | --- | --- |
@@ -880,7 +880,7 @@ SFT/DPO/CPT 各训练方式的数据格式规格、打包规则、大小与数�
 | SFT 多模态（图片/视频） | zip（data.jsonl + 图片/视频文件） |
 | DPO | jsonl（chosen/rejected 偏好对比） |
 | CPT | jsonl（纯文本 {text}） |
-| 评测集 | xlsx（prompt&completion）/ jsonl、xls、xlsx（ChatML-messages）/ zip（多模态：视觉理解、文生图片、图生图片、图生视频） |
+| 评测集 | xls、xlsx（prompt&completion）/ jsonl、xls、xlsx（ChatML-messages）/ zip（多模态：视觉理解、文生图片、图生图片、图生视频） |
 
 <a id="数据集构建技巧"></a>
 

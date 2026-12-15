@@ -1,69 +1,93 @@
 # agent development light application best practices
 
-全妙轻应用系列提供了视频理解、一键成片及 VOC 挖掘等场景化能力，开发者可通过函数计算（FC）或百炼工作流集成这些 API，实现从非结构化数据到结构化洞察的自动化处理。本文档梳理了核心应用场景的技术实现路径、关键参数配置及常见限制，旨在帮助开发者快速构建基于大模型的业务闭环。
+本文档汇总了阿里云百炼平台中全妙系列轻应用（视频理解、一键成片、VOC挖掘）在 Agent 开发中的集成最佳实践。内容涵盖通过函数计算（FC）与工作流引擎对接轻应用 API 的标准流程，以及针对长短视频处理、非结构化数据打标等典型场景的代码实现与配置指南。开发者可参考以下方案快速构建具备多模态分析与数据处理能力的智能体应用。
 
-## 核心应用场景与实现方式
+## 核心应用场景与架构
 
 ### 1. 视频理解与一键成片
-该场景主要解决长视频剪辑短视频及视频模仿需求。整体架构依赖阿里云百炼的“影视传媒视频理解”轻应用进行内容分析，并结合“全妙-一键成片”功能生成最终视频。
+该场景旨在实现“长视频剪短视频”或“视频模仿”。整体架构采用 **云工作流 + 函数计算** 的模式，串联两个独立的轻应用能力：
+1.  **影视传媒视频理解**：分析长视频并生成短视频脚本。
+2.  **全妙-一键成片**：基于生成的脚本和原始视频素材，合成最终短视频。
 
-*   **技术链路**：
-    1.  **视频分析**：调用 `RunVideoAnalysis` 接口，传入视频 URL 及自定义 Prompt，获取视频脚本或结构化描述。
-    2.  **视频生成**：将上一步生成的脚本作为输入，调用 `SubmitSmartClipTask` 接口提交剪辑任务。
-    3.  **结果轮询**：通过 `GetSmartClipTask` 接口轮询任务状态，直至返回 `SUCCESSED` 并获取输出 URL。
+> **注意**：此方案需要开通阿里云百炼的“影视传媒视频理解”轻应用，以及全妙团队标准版以上的“一键成片”功能。同时依赖云工作流和函数计算服务。
 
-*   **关键实现细节**：
-    *   需创建两个独立的函数计算（FC）事件函数分别处理分析和生成逻辑。
-    *   视频理解函数建议使用 Python 3.10，超时时间配置为 600s，SDK 依赖为 `alibabacloud-tea-openapi-sse`。
-    *   一键成片函数同样建议 Python 3.10，超时 600s，SDK 依赖为 `alibabacloud-tea-openapi`。
-    *   在代码中需替换实际的 `AccessKey`、`SecretKey` 和 `WorkspaceId`。具体接入规范可参考 [最佳实践](../../raw/_short/light-application-best-practices-348bcb465de2d10f.md) 中的详细指引。
+### 2. VOC 信息挖掘与数据分析
+针对海量非结构化客服工单或评论数据，利用 **全妙-泛企业VOC挖掘** 进行标签提取，并结合 **析言GBI** 进行实时 ChatBI 分析。该流程将非结构化文本转化为结构化标签数据，支持多维度情感倾向、痛点及竞品对比分析。
 
-### 2. 百炼工作流集成视频理解
-对于希望降低代码维护成本的用户，可将视频理解能力封装为百炼工作流组件。
+### 3. 工作流集成视频理解
+在百炼工作流（Workflow）中直接引用视频理解能力。通过创建自定义 FC 函数封装 API 调用逻辑，在工作流节点中关联这些函数，实现拖拽式的复杂任务编排。
 
-*   **实施步骤**：
-    1.  **FC 函数准备**：创建 `SubmitVideoAnalysisTask` 和 `GetVideoAnalysisTask` 两个 FC 函数，运行环境推荐 Python 3.12。
-    2.  **工作流配置**：在百炼控制台创建工作流，导入官方提供的“全妙-视频理解-工作流模板”。
-    3.  **节点关联**：在工作流编辑器中，将异步提交和查询节点分别关联至上述创建的 FC 函数。
-    4.  **组件发布**：可将配置好的工作流发布为组件，支持在其他智能体中以串行或并行方式调用。
+## 关键参数与 SDK 配置
 
-> **注意**：根据 [阿里云百炼工作流集成视频理解最佳实践](../../raw/_short/best-practices-for-workflow-integration-video-un-80b790f267a1f67e.md) 的最新说明，当前方案处理的视频时长上限为 **3分钟**。若业务涉及更长视频，需关注后续版本更新或自行拆分视频片段处理。
+不同场景下需安装特定的 SDK 并配置相应的 Endpoint 和鉴权信息。所有示例代码均需替换实际的 `AccessKey ID`、`AccessKey Secret` 和 `WorkspaceId`。
 
-### 3. VOC 挖掘与数据分析
-针对海量非结构化客服对话或工单数据，利用“全妙-泛企业VOC挖掘”提取标签，并结合“析言GBI”进行自然语言查询分析。
+| 场景 | 推荐语言/环境 | 关键 SDK 包 | Endpoint 示例 | 备注 |
+| :--- | :--- | :--- | :--- | :--- |
+| **视频理解 (Python)** | Python 3.10+ | `alibabacloud-tea-openapi-sse==1.0.2` | `quanmiaolightapp.cn-beijing.aliyuncs.com` | 使用 SSE 异步接收结果 |
+| **一键成片 (Python)** | Python 3.10+ | `alibabacloud-tea-openapi` | `aimiaobi.cn-beijing.aliyuncs.com` | 提交任务后需轮询状态 |
+| **VOC 挖掘 (Java)** | Java 8+ | `alibabacloud-aimiaobi20230801`<br>`alibabacloud-dataanalysisgbi20240823` | `aimiaobi.cn-beijing.aliyuncs.com` | 需添加 RAM 权限策略 |
+| **工作流集成 (Python)** | Python 3.12 | `alibabacloud_quanmiaolightapp20240801` | - | 建议通过 ZIP 包上传代码 |
 
-*   **技术链路**：
-    1.  **标签提取**：调用 `SubmitEnterpriseVocAnalysisTask` 接口，传入对话文本及预定义的标签体系（如产品优缺点、情感倾向、竞品提及等）。
-    2.  **结果获取**：轮询任务状态，成功后调用 `ListAnalysisTagDetailByTaskId` 获取结构化标签数据。
-    3.  **BI 分析**：将结构化数据导入析言GBI，通过 ChatBI 方式进行实时多维分析。
+*   **模型选择**：在视频理解场景中，示例代码使用了 `qwen3-vl-plus` 作为视觉模型 ID。开发者可根据 [支持的模型列表](../../raw/_short/best-practices-for-applying-video-understanding--bb9cc3a7e4d46e3e.md) 调整 `videoModelId`。
+*   **超时设置**：由于视频处理耗时较长，函数计算的运行时超时时间建议配置为 **600s** 或更高。
 
-*   **开发依赖**：
-    *   推荐使用 Java SDK (`alibabacloud-aimiaobi20230801`)。
-    *   需在 Maven 项目中引入 Lombok、Fastjson2 等辅助库。
-    *   RAM 用户必须拥有 `AliyunDataAnalysisGBIFullAccess` 权限策略才能正常调用相关服务。更多权限配置细节请参见 [挖掘VOC信息和数据分析的最佳实践](../../raw/_short/best-practices-for-mining-voc-information-and-da-59f6b0b268f73474.md)。
+## 使用方式与实施步骤
 
-## 关键参数与配置指南
+### 方案一：基于函数计算的视频处理流水线
+适用于需要高度定制化处理逻辑的场景。具体步骤如下：
 
-| 参数/配置项 | 说明 | 注意事项 |
-| :--- | :--- | :--- |
-| **WorkspaceId** | 业务空间 ID | 所有轻应用 API 调用均必需，需确保与开通产品的空间一致。 |
-| **ModelId** | 模型选择 | 视频理解示例中默认使用 `qwen3-vl-plus`；VOC 挖掘示例中使用 `qwen-max`。可根据实际需求调整。 |
-| **Prompt Template** | 提示词模板 | `videoModelCustomPromptTemplate` 和 `modelCustomPromptTemplate` 直接影响输出质量，建议根据业务场景微调。 |
-| **Timeout** | 函数超时时间 | 视频处理耗时较长，FC 函数超时建议设置为 600s 以上，避免请求中断。 |
-| **Poll Interval** | 轮询间隔 | 异步任务建议每 15-30 秒轮询一次状态，最大等待时间建议不超过 1800 秒。 |
+1.  **创建视频理解函数**：
+    *   在 FC 控制台创建事件函数，安装 SSE SDK。
+    *   编写代码调用 `RunVideoAnalysis` 接口，解析返回的 `task-finished` 事件获取文本脚本。
+    *   详细代码实现请参考 [应用视频理解和一键成片的最佳实践](../../raw/_short/best-practices-for-applying-video-understanding--bb9cc3a7e4d46e3e.md)。
+
+2.  **创建一键成片函数**：
+    *   创建另一个 FC 函数，安装标准 OpenAPI SDK。
+    *   调用 `SubmitSmartClipTask` 提交任务，并通过 `GetSmartClipTask` 轮询直至状态变为 `SUCCESSED`。
+    *   最大等待时间建议设置为 1800 秒，轮询间隔 15 秒。
+
+3.  **编排工作流**：
+    *   使用云工作流串联上述两个函数，将第一个函数的输出（脚本）作为第二个函数的输入。
+
+### 方案二：百炼工作流原生集成
+适用于希望降低运维成本、直接使用可视化编排的场景。
+
+1.  **部署 FC 函数**：
+    *   下载官方提供的 `FCVideoAnalysisTask.zip` 模板。
+    *   修改代码中的 AK/SK 和 WorkspaceID。
+    *   分别创建“提交任务”和“查询结果”两个入口函数。
+
+2.  **配置工作流节点**：
+    *   在百炼控制台创建工作流应用。
+    *   导入“全妙-视频理解-工作流模板”。
+    *   将模板中的节点关联至已创建的 FC 函数。
+    *   支持串行或并行组件模式，详见 [阿里云百炼工作流集成视频理解最佳实践](../../raw/_short/best-practices-for-workflow-integration-video-un-80b790f267a1f67e.md)。
+
+### 方案三：VOC 数据挖掘与分析
+适用于企业级客户之声分析。
+
+1.  **准备环境**：
+    *   开通全妙-VOC挖掘和析言GBI。
+    *   确保 RAM 用户拥有 `AliyunDataAnalysisGBIFullAccess` 权限。
+
+2.  **执行挖掘任务**：
+    *   使用 Java SDK 调用 `SubmitEnterpriseVocAnalysisTask`。
+    *   定义详细的 `ContentTags` JSON 结构，包括产品反馈、服务评价、用户需求等维度。
+    *   轮询任务状态，成功后调用 `ListAnalysisTagDetailByTaskId` 获取结构化标签数据。
+    *   完整标签定义示例及代码参见 [挖掘VOC信息和数据分析的最佳实践](../../raw/_short/best-practices-for-mining-voc-information-and-da-59f6b0b268f73474.md)。
 
 ## 限制与注意事项
 
-1.  **鉴权安全**：示例代码中直接硬编码 AK/SK 仅用于演示。生产环境强烈建议使用 STS 临时凭证或通过环境变量注入密钥，防止泄露。
-2.  **SDK 安装路径**：在函数计算终端安装 SDK 时，命令末尾的 `-t .` 表示安装到当前目录，遗漏此参数可能导致运行时找不到模块。
-3.  **视频时长限制**：目前工作流集成的视频理解方案对输入视频有严格时长限制（≤3分钟），超出部分可能无法处理或报错。
-4.  **数据格式**：VOC 挖掘接口对输入的 `ContentTags` JSON 结构要求严格，标签定义（`TagDefinePrompt`）和取值范围（`TagValueDefinePrompt`）需预先规划清晰，否则影响打标准确率。
+*   **视频时长限制**：目前工作流集成的视频理解方案仅支持处理时长不超过 **3分钟** 的视频。若需处理更长视频，请评估是否采用分片处理或其他专用工具。
+*   **安全性**：示例代码中直接硬编码 AK/SK 仅用于演示。生产环境强烈建议使用 STS 临时凭证或通过环境变量注入敏感信息，避免密钥泄露。
+*   **SDK 版本**：部分文档提到的 SDK 版本号可能随时间更新，建议在 Maven 仓库或 PyPI 中查询最新稳定版本。例如，VOC 挖掘场景中 `alibabacloud-aimiaobi20230801` 的版本号应取最新可用版本。
+*   **地域一致性**：Endpoint 通常指定为 `cn-beijing` 或 `cn-hangzhou`，请确保你的 Workspace 所在区域与 API Endpoint 匹配，否则可能导致调用失败。
 
 ## 来源文档
 
 - [最佳实践](../../raw/_short/light-application-best-practices-348bcb465de2d10f.md) · [官网](https://help.aliyun.com/zh/model-studio/light-application-best-practices)
 - [应用视频理解和一键成片的最佳实践](../../raw/_short/best-practices-for-applying-video-understanding--bb9cc3a7e4d46e3e.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-applying-video-understanding-and-one-click-film)
-- [阿里云百炼工作流集成视频理解最佳实践](../../raw/_short/best-practices-for-workflow-integration-video-un-80b790f267a1f67e.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-workflow-integration-video-understanding)
 - [挖掘VOC信息和数据分析的最佳实践](../../raw/_short/best-practices-for-mining-voc-information-and-da-59f6b0b268f73474.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-mining-voc-information-and-data-analysis)
+- [阿里云百炼工作流集成视频理解最佳实践](../../raw/_short/best-practices-for-workflow-integration-video-un-80b790f267a1f67e.md) · [官网](https://help.aliyun.com/zh/model-studio/best-practices-for-workflow-integration-video-understanding)
 
 

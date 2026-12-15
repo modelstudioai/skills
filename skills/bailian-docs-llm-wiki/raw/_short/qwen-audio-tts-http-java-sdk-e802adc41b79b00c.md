@@ -291,7 +291,7 @@ HttpSpeechSynthesisParam param = HttpSpeechSynthesisParam.builder()
     .voice(&quot;longanhuan_v3.6&quot;)
     .parameters(Collections.singletonMap(&quot;hot_fix&quot;, hotFix))
     .build();
-</code></pre></div></div></td></tr><tr><td><p><code>enable_markdown_filter</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>是否启用 Markdown 过滤。启用后，服务会在合成前将 Markdown 转换成适合朗读的文本。</p><p>默认值：<code>false</code>。设为 <code>true</code> 启用。</p><p>通过 <code>parameter(&quot;enable_markdown_filter&quot;, true)</code> 启用。</p></td></tr></tbody></table>
+</code></pre></div></div></td></tr><tr><td><p><code>enable_llm_tn</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>是否在语音合成前使用大模型进行文本正则化。默认值为 <code>true</code>。</p><p>设为 <code>false</code> 时，关闭大模型文本正则化。</p><p>通过 <code>parameter(&quot;enable_llm_tn&quot;, false)</code> 关闭。</p></td></tr><tr><td><p><code>enable_markdown_filter</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>是否启用 Markdown 过滤。启用后，服务会在合成前将 Markdown 转换成适合朗读的文本。</p><p>默认值：<code>false</code>。设为 <code>true</code> 启用。</p><p>通过 <code>parameter(&quot;enable_markdown_filter&quot;, true)</code> 启用。</p></td></tr></tbody></table>
 
 <a id="示例代码"></a>
 

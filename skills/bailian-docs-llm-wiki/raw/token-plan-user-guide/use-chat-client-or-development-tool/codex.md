@@ -608,6 +608,42 @@ source_url: https://help.aliyun.com/zh/model-studio/codex
       }
     },
     {
+      "slug": "deepseek-v4.1-flash-1214",
+      "display_name": "deepseek-v4.1-flash-1214",
+      "description": "DashScope model: deepseek-v4.1-flash-1214",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "high",
+          "description": "Greater reasoning depth for complex problems"
+        },
+        {
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
+        }
+      ],
+      "context_window": 1000000,
+      "effective_context_window_percent": 95,
+      "supports_parallel_tool_calls": false,
+      "supports_image_detail_original": true,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "shell_type": "default",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 11,
+      "base_instructions": "",
+      "support_verbosity": false,
+      "supports_reasoning_summaries": false,
+      "experimental_supported_tools": [],
+      "truncation_policy": {
+        "mode": "bytes",
+        "limit": 10000
+      }
+    },
+    {
       "slug": "deepseek-v4-pro",
       "display_name": "deepseek-v4-pro",
       "description": "DashScope model: deepseek-v4-pro",
@@ -1211,6 +1247,42 @@ model_catalog_json = "~/.codex/model-catalog.local.json"
       "slug": "deepseek-v4.1-flash-1017",
       "display_name": "deepseek-v4.1-flash-1017",
       "description": "DashScope model: deepseek-v4.1-flash-1017",
+      "default_reasoning_level": "high",
+      "supported_reasoning_levels": [
+        {
+          "effort": "high",
+          "description": "Greater reasoning depth for complex problems"
+        },
+        {
+          "effort": "max",
+          "description": "Maximum reasoning depth for complex problems"
+        }
+      ],
+      "context_window": 1000000,
+      "effective_context_window_percent": 95,
+      "supports_parallel_tool_calls": false,
+      "supports_image_detail_original": true,
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "shell_type": "default",
+      "visibility": "list",
+      "supported_in_api": true,
+      "priority": 11,
+      "base_instructions": "",
+      "support_verbosity": false,
+      "supports_reasoning_summaries": false,
+      "experimental_supported_tools": [],
+      "truncation_policy": {
+        "mode": "bytes",
+        "limit": 10000
+      }
+    },
+    {
+      "slug": "deepseek-v4.1-flash-1214",
+      "display_name": "deepseek-v4.1-flash-1214",
+      "description": "DashScope model: deepseek-v4.1-flash-1214",
       "default_reasoning_level": "high",
       "supported_reasoning_levels": [
         {

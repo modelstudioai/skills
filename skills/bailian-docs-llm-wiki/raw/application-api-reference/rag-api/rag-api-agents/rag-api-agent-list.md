@@ -190,7 +190,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/app/list" \
 | `data.total_count` | integer | 总记录数。 |
 | `data.rows` | array<object> | Agent 列表。元素字段见下表。 |
 
-**data.rows\[\] 元素**
+**`data.rows[]` 元素**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -203,7 +203,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/app/list" \
 | `modify_time` | string | 修改时间（ISO 8601 格式）。 |
 | `pipeline_list` | array<object> | 关联的知识库列表。元素字段见下表。 |
 
-**data.rows\[\].pipeline\_list\[\] 元素**
+**`data.rows[].pipeline_list[]` 元素**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |

@@ -193,6 +193,7 @@ source_url: https://help.aliyun.com/zh/model-studio/deep-thinking
 -   阿里云百炼部署
     
     -   `deepseek-v4.1-flash-1017` 支持深度思考。
+    -   `deepseek-v4.1-flash-1214` 支持深度思考。
     -   混合思考模式，默认开启思考模式：deepseek-v4.1-flash、deepseek-v4-pro
     -   仅思考模式：deepseek-r1蒸馏模型
 -   硅基流动部署

@@ -12,7 +12,9 @@ source_url: https://help.aliyun.com/zh/model-studio/vision
 
 ## 快速开始
 
-您需要先[获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)。若通过OpenAI SDK进行调用，需要[安装SDK](../../../model-api-reference/preparations/install-sdk.md)。
+您需要先[获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)。使用 SDK 调用时，请先[安装 SDK](../../../model-api-reference/preparations/install-sdk.md)。
+
+本文的 DashScope Java 示例使用 2.x 版 SDK。要直接运行示例，请将 `com.alibaba:dashscope-sdk-java` 的版本设为 `2.23.8`。如果使用 3.0.0，请将示例中所有 `com.alibaba.dashscope.` 导入前缀替换为 `com.alibaba.dashscope.legacy_2x.`，包括多模态、`common`、`exception` 和 `utils` 包。
 
 以下示例演示了如何调用模型描述图像内容。关于本地文件和图像限制的说明，请参见[如何传入本地文件](vision.md#d987f8de5395x)、[图像限制](vision.md)章节。
 
@@ -181,7 +183,10 @@ public class Main {
         // 所有代码示例均采用流式输出，以清晰和直观地展示模型输出过程。如果您希望查看非流式输出的案例，请参见https://help.aliyun.com/zh/model-studio/text-generation
         try (StreamResponse<ChatCompletionChunk> streamResponse = client.chat().completions().createStreaming(chatParams)) {
             streamResponse.stream().forEach(chunk -> {
-                System.out.println(chunk);
+                // 仅包含用量信息的分片没有回复内容。
+                if (chunk.choices().isEmpty()) {
+                    return;
+                }
                 String content = chunk.choices().get(0).delta().content().orElse("");
                 if (!content.isEmpty()) {
                     fullResponse.append(content);
@@ -332,6 +337,7 @@ print(response.output_text)
 <a id="code-block-11"></a>
 
 ```java
+// DashScope Java SDK 2.x，示例使用 2.23.8
 import java.util.Arrays;
 import java.util.Collections;
 import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
@@ -459,13 +465,15 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
 
 #### dashscope CLI
 
+以下命令适用于 DashScope Python SDK 2.1.5。使用 2.0.2 时，请将命令开头的 `dashscope1` 换为 `dashscope`。
+
 <a id="code-block-15"></a>
 
 ```bash
 export DASHSCOPE_API_KEY="your-api-key"
 # 将 {WorkspaceId} 替换为业务空间ID，cn-beijing 替换为对应地域（新加坡: ap-southeast-1, 美东: us-east-1）
 export DASHSCOPE_HTTP_BASE_URL="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1"
-dashscope multimodal-conversation create -m qwen3-vl-plus -t "你好"
+dashscope1 multimodal-conversation create -m qwen3-vl-plus -t "你好"
 ```
 
 > **重要**
@@ -907,7 +915,7 @@ java
 <a id="code-code-group-2-java"></a>
 
 ```java
-// dashscope SDK的版本 >= 2.21.10
+// DashScope Java SDK 2.x（不低于 2.21.10），示例使用 2.23.8
 import java.util.*;
 
 import org.slf4j.Logger;
@@ -938,6 +946,10 @@ public class Main {
     private static boolean isFirstPrint = true;
 
     private static void handleGenerationResult(MultiModalConversationResult message) {
+        if (message.getOutput() == null || message.getOutput().getChoices() == null
+                || message.getOutput().getChoices().isEmpty()) {
+            return;
+        }
         String re = message.getOutput().getChoices().get(0).getMessage().getReasoningContent();
         String reasoning = Objects.isNull(re)?"":re; // 默认值
 
@@ -1901,7 +1913,7 @@ Java
 <a id="code-code-group-6-java"></a>
 
 ```java
-// DashScope SDK版本需要不低于2.21.10
+// DashScope Java SDK 2.x（不低于 2.21.10），示例使用 2.23.8
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -2946,7 +2958,7 @@ Java
 <a id="code-code-group-9-java"></a>
 
 ```java
-// DashScope SDK版本需要不低于2.21.10
+// DashScope Java SDK 2.x（不低于 2.21.10），示例使用 2.23.8
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Collections;
@@ -3356,9 +3368,11 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
 
 <table><tbody><tr><td><p><strong>模型</strong></p></td><td><p><strong>每Token 对应像素</strong></p></td><td><p><strong>vl_high_resolution_images</strong></p></td><td><p><strong>max_pixels</strong></p></td><td><p><strong>Token 上限</strong></p></td><td><p><strong>像素上限</strong></p></td></tr><tr><td rowspan="2"><p><code>Qwen3.8</code>、<code>Qwen3.7</code>、<code>Qwen3.6</code>、<code>Qwen3.5</code>、<code>Qwen3-VL</code>系列模型</p></td><td rowspan="2"><p><code>32*32</code></p></td><td><p><code>true</code></p></td><td><p><code>max_pixels</code> 无效</p></td><td><p><code>16384 Token</code></p></td><td><p><code>16777216</code>（即<code>16384*32*32</code>）</p></td></tr><tr><td><p><code>false</code>（默认）</p></td><td><p>可自定义，默认为 <code>2621440</code>，最大值是<code>16777216</code></p></td><td><p>由 <code>max_pixels</code> 决定，即<code>max_pixels/32/32</code></p></td><td><p><code>max_pixels</code></p></td></tr></tbody></table>
 
--   当`vl_high_resolution_images=true`时，API 使用固定分辨率策略，忽略`max_pixels`设置。适合用于识别图像中的精细文本、微小物体或丰富细节。
+-   对于 `qwen4-max`，显式传入的 `max_pixels` 始终生效，即使设置了 `vl_high_resolution_images=true`。未传入 `max_pixels` 时，模型按 `detail` 处理图像。
     
--   当`vl_high_resolution_images=false`时，最终的像素上限取决于 `max_pixels` 参数值。
+-   对于上表中的模型，设置 `vl_high_resolution_images=true` 时，API 使用固定分辨率策略，忽略 `max_pixels`。此模式适合识别精细文本、微小物体或丰富细节。
+    
+-   对于上表中的模型，设置 `vl_high_resolution_images=false` 时，可通过 `max_pixels` 调整像素上限。
     
     -   对成本敏感（希望减少视觉 Token 消耗）：使用`max_pixels`的默认值或设置为更小的值。
     -   需要关注一定的细节，可接受较低的处理速度：适当提高`max_pixels`的值
@@ -3400,7 +3414,7 @@ completion = client.chat.completions.create(
     messages=[
         {"role": "user","content": [
             {"type": "image_url","image_url": {"url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250212/earbrt/vcg_VCG211286867973_RF.jpg"},
-            # max_pixels表示输入图像的最大像素阈值，在vl_high_resolution_images=True，无效，vl_high_resolution_images=False，支持自定义，不同模型最大值不同
+            # qwen4-max 在高分辨率模式下仍使用显式传入的 max_pixels。
             # "max_pixels": 16384 * 32 * 32
             },
            {"type": "text", "text": "这张图表现的是哪个节日的氛围？"},
@@ -3438,7 +3452,7 @@ const openai = new OpenAI(
         {role: "user",content: [
             {type: "image_url",
             image_url: {"url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250212/earbrt/vcg_VCG211286867973_RF.jpg"},
-            // max_pixels表示输入图像的最大像素阈值，在vl_high_resolution_images=True，不生效，vl_high_resolution_images=False，支持自定义，不同模型最大值不同
+            // qwen4-max 在高分辨率模式下仍使用显式传入的 max_pixels。
             // "max_pixels": 2560 * 32 * 32
             },
             {type: "text", text: "这张图表现的是哪个节日的氛围？" },
@@ -3520,7 +3534,7 @@ messages = [
         "role": "user",
         "content": [
             {"image": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250212/earbrt/vcg_VCG211286867973_RF.jpg",
-            # max_pixels表示输入图像的最大像素阈值，在vl_high_resolution_images=True，无效，vl_high_resolution_images=False，支持自定义，不同模型最大值不同
+            # qwen3.7-plus 在高分辨率模式下忽略 max_pixels。要自定义像素上限，请关闭高分辨率模式。
             # "max_pixels": 16384 * 32 * 32
             },
             {"text": "这张图表现的是哪个节日的氛围？"}
@@ -3569,7 +3583,7 @@ public class Main {
         MultiModalConversation conv = new MultiModalConversation();
         Map<String, Object> map = new HashMap<>();
         map.put("image", "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250212/earbrt/vcg_VCG211286867973_RF.jpg");
-        // max_pixels表示输入图像的最大像素阈值，在vl_high_resolution_images=True，无效，vl_high_resolution_images=False，支持自定义，不同模型最大值不同
+        // qwen4-max 在高分辨率模式下仍使用显式传入的 max_pixels。
         // map.put("max_pixels", 2621440);
         MultiModalMessage userMessage = MultiModalMessage.builder().role(Role.USER.getValue())
                 .content(Arrays.asList(

@@ -277,7 +277,7 @@ OAuth 登录后可以查看您有权访问的业务空间；查询训练参数�
 
 **Q: 训练数据用什么格式？**
 
-文本微调用 ChatML 对话格式：每条数据为一条 JSON 记录，`messages` 数组按 system、user、assistant 顺序组织。完整格式参见[调优数据格式](fine-tune-text-generation-model/model-training-overview.md#2f5553c6d832d)：
+文本微调用 ChatML 对话格式：每条数据为一条 JSON 记录，`messages` 数组按 system、user、assistant 顺序组织。完整格式参见[调优数据格式](../model-data-overview/text-generation-tuning-data-upload-rules.md#i6j5k410vt000)：
 
 <a id="code-block-11"></a>
 

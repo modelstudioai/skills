@@ -52,7 +52,7 @@ source_url: https://help.aliyun.com/zh/model-studio/create-custom-evaluation-tas
 
 数据来源支持两种方式：
 
--   **评测数据集**：支持**文本生成（prompt&completion）**单轮格式（Prompt 与 Completion）与**文本生成（ChatML-messages）**多轮对话格式（参考答案为最后一条 assistant 消息）。系统调用被评测模型推理生成 Output 后再评分，会产生推理费用；多轮对话数据以完整对话送评，默认以最后一轮 user 消息作为当前问题。须为评测集（EvaluationSet）类型且已发布版本，在数据管理模块提前上传。任务类型为多模态时，须上传对应场景的多模态评测集（Zip 压缩包），字段结构见[评测集格式](text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#sec-eval-set)，上传方式请参见[训练集与评测集](../model-user-guide/model-training/model-data-overview/training-set-and-evaluation-set.md)。
+-   **评测数据集**：支持**文本生成（prompt&completion）**单轮格式（Prompt 与 Completion）与**文本生成（ChatML-messages）**多轮对话格式（参考答案为最后一条 assistant 消息）。系统调用被评测模型推理生成 Output 后再评分，会产生推理费用；多轮对话数据以完整对话送评，默认以最后一轮 user 消息作为当前问题。须为评测集（EvaluationSet）类型且已发布版本，在数据管理模块提前上传。任务类型为多模态时，须上传对应场景的多模态评测集（Zip 压缩包），字段结构见[评测集格式](../model-user-guide/model-training/model-data-overview/text-generation-tuning-data-upload-rules.md#sec-eval-set)，上传方式请参见[训练集与评测集](../model-user-guide/model-training/model-data-overview/training-set-and-evaluation-set.md)。
 -   **推理结果集**：已包含模型 Output，系统直接评分不调用模型推理，不产生推理费用。适用于已有模型输出想降低成本的场景。
 
 | 对比项 | 评测数据集 | 推理结果集 |

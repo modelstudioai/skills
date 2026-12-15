@@ -762,6 +762,7 @@ SpeechSynthesisParam param = SpeechSynthesisParam.builder()
 | 参数名 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `bit_rate` | `integer` | 否 | 音频码率（kbps）。音频格式为mp3或opus时，支持通过`bit_rate`参数调整码率。<br><br>默认值：32。<br><br>取值范围：\[6, 510\]。 |
+| `enable_llm_tn` | `boolean` | 否 | 是否在语音合成前使用大模型进行文本正则化。默认值为 `true`。<br><br>设为 `false` 时，关闭大模型文本正则化。<br><br>通过 `parameter("enable_llm_tn", false)` 关闭。 |
 | `enable_markdown_filter` | `boolean` | 否 | 是否启用 Markdown 过滤。启用后，服务会在合成前将 Markdown 转换成适合朗读的文本。<br><br>默认值：`false`。设为 `true` 启用。<br><br>通过 `parameter("enable_markdown_filter", true)` 启用。 |
 | `enable_aigc_tag` | `boolean` | 否 | 是否在生成的音频中添加AIGC隐性标识。设置为true时，会将隐性标识嵌入到支持格式（wav/mp3/opus）的音频中。<br><br>默认值：false。 |
 | `aigc_propagator` | `String` | 否 | 设置AIGC隐性标识中的 `ContentPropagator` 字段，用于标识内容的传播者。仅在 `enable_aigc_tag` 为 `true` 时生效。<br><br>默认值：阿里云UID。 |

@@ -1,96 +1,89 @@
 # model management
 
-百炼平台提供了一套完整的模型管理 API，允许开发者通过程序化方式查询可用模型列表、获取模型的详细元数据（如定价、上下文长度、能力标签），以及管理业务空间内的模型限流配额和访问授权。这些接口支持多地域部署，并提供了灵活的筛选参数以适配不同的开发场景。
+百炼平台提供了一套完整的模型管理 API，允许开发者通过程序化方式查询可用模型列表、获取模型的详细元数据（如定价、上下文长度、能力标签），以及管理和配置业务空间级别的限流配额与模型授权权限。这些接口支持多地域部署，并提供了灵活的筛选条件以适配不同的开发场景。
 
-## 核心功能与接口概览
+## 核心功能概览
 
-模型管理主要包含以下三类操作：
-1. **信息查询**：获取模型列表、限流配置及授权状态。
-2. **配置更新**：修改模型的 QPM/TPM 限流值。
-3. **权限控制**：调整模型在特定业务空间下的推理、微调或部署权限。
+模型管理主要包含以下三个维度的操作：
+1.  **模型发现**：查询平台上可用的模型及其属性。
+2.  **流量控制**：查看和更新账号或业务空间对特定模型的请求频率及用量限制。
+3.  **权限管理**：查询和设置业务空间内各模型的推理、微调及部署权限。
 
-所有接口均使用 `Authorization: Bearer <API Key>` 进行身份验证，且需根据所选地域替换 Endpoint 中的 `{WorkspaceId}`。
+详细的接口列表可参考 [模型管理](../../raw/model-api-reference/model-management.md)。
 
-## 查询模型列表
+## 1. 查询模型列表
 
-通过 [查询模型列表](../../raw/model-api-reference/model-management/list-models.md) 接口，开发者可以检索平台上可用的模型及其详细信息。该接口支持丰富的筛选条件，包括按模型作者 (`providers`)、模态类型 (`capabilities`)、特性 (`features`) 以及部署模式 (`service_site`) 进行过滤。
+该接口用于获取百炼平台上可用的模型信息，支持按作者、模态、能力、特性等多维度筛选。
 
-### 关键返回字段
-*   **model_info**：包含 `context_window`（上下文窗口总长）、`max_input_tokens` 和 `max_output_tokens` 等关键限制信息。
-*   **prices**：分段计费详情，包含输入/输出 Token 单价及计费区间名称。
-*   **inference_metadata**：定义支持的输入输出模态（如 Text, Image, Audio）。
+### 关键参数
+*   **筛选条件**：
+    *   `providers`：按模型作者筛选（如 `qwen`, `deepseek`）。注意 DashScope Python SDK 2.x 中此参数仅在客户端筛选当前页。
+    *   `capabilities`：按能力筛选（如 `TG` 文本生成, `Reasoning` 深度思考, `VU` 视觉理解）。需通过 HTTP API 使用。
+    *   `features`：按特性筛选（如 `function-calling`, `structured-outputs`, `web-search`）。
+    *   `service_site`：按部署模式筛选（如 `global`, `international`, `cn-hongkong`）。
+*   **分页**：默认每页 20 条，最大支持较大数量，通过 `page_no` 和 `page_size` 控制。
 
-> **注意**：在使用 DashScope Python SDK 2.x 时，`provider` 参数仅在客户端对当前页数据进行筛选，返回对象中的 `total_count` 仍为服务端筛选前的总数，需注意分页逻辑的一致性。
+### 返回信息
+响应中包含模型的 ID、名称、描述、定价区间（`prices`）、输入输出模态（`inference_metadata`）以及上下文窗口限制（`model_info`）。例如，`context_window` 表示总上下文长度，`max_input_tokens` 表示最大输入 Token 数。
 
-## 模型限流管理
+更多细节请参见 [查询模型列表](../../raw/model-api-reference/model-management/list-models.md)。
 
-限流管理涉及查询当前配额和更新配额两个部分。
+## 2. 限流管理 (Rate Limits)
 
-### 查询限流配额
-调用 [查询模型限额](../../raw/model-api-reference/model-management/list-quotas.md) 接口可获取账号级和业务空间级的限流配置。返回数据包含请求频率限制（QPM/RPS）和用量限制（TPM），以及异步任务的排队数和并发数上限。若 `model_limit` 为 `null`，表示未设置账号级限制，具体额度需参考控制台文档。
+限流分为**账号级**（`model_limit`）和**业务空间级**（`workspace_limit`）。所有业务空间的总限流不能超过账号级上限。
 
-### 更新限流配置
-通过 [更新模型限流](../../raw/model-api-reference/model-management/update-model-rate-limits.md) 接口，可以使用 `POST /api/v1/models/limits` 批量更新最多 200 个模型的限流值。
+### 查询限流
+通过 GET `/api/v1/models/limits` 查询。返回字段包括：
+*   `request_limit` / `request_limit_period`：请求频率限制（QPS/RPM）。
+*   `usage_limit` / `usage_limit_field` / `usage_limit_period`：Token 用量限制（TPM）。
+*   `async_user_queue_limit` / `async_user_concurrency_limit`：异步任务的排队数和并发数限制。
 
-*   **操作类型**：
-    *   `OVERLAY`（默认）：合并覆盖，仅更新传入的字段，未传字段保持原值。
-    *   `DELETE`：删除指定模型的所有限流配置。
-*   **TPM 豁免场景**：若需“只限制 RPM、豁免 TPM”，建议采用两步法：先调用 `DELETE` 清除所有历史限流，再调用 `OVERLAY` 仅设置 `request_limit`。此过程非原子操作，中间存在短暂无限制窗口。
+> **注意**：若 `model_limit` 为 `null`，表示本接口未返回该模型的账号级限流配置，具体额度需参见控制台文档中的“限流”章节。
 
-## 模型授权管理
+### 更新限流
+通过 POST `/api/v1/models/limits` 更新。支持两种操作类型：
+*   `OVERLAY`（默认）：合并覆盖。只更新传入的字段，未传字段保持原值。
+*   `DELETE`：删除限流。此时限流值字段必须为空。
 
-授权管理用于控制业务空间内哪些模型可以被调用、微调或部署。
+**特殊场景：TPM 豁免**
+若需“只限制 RPM、豁免 TPM”，由于接口不支持直接单独删除 TPM 而保留 RPM，推荐采用两步法：
+1.  调用 `DELETE` 操作清空该模型的所有限流。
+2.  调用 `OVERLAY` 操作仅设置 `request_limit` 和 `request_limit_period`。
+*风险提示：这两步操作非原子执行，中间存在短暂的无限制窗口期。*
 
-### 查询授权状态
-[查询模型授权](../../raw/model-api-reference/model-management/list-model-permissions.md) 接口允许查询当前空间下可授权或已授权的模型列表。可通过 `authorization_scope` 参数筛选 `AUTHORIZABLE`（可授权）或 `AUTHORIZED`（已授权）状态的模型，并查看具体的 `inference`、`fine_tune` 和 `deploy` 布尔值权限。
+相关文档：[查询模型限额](../../raw/model-api-reference/model-management/list-quotas.md) 和 [更新模型限流](../../raw/model-api-reference/model-management/update-model-rate-limits.md)。
 
-### 更新授权配置
-使用 [更新模型授权](../../raw/model-api-reference/model-management/update-model-permissions.md) 接口 (`POST /api/v1/models/permissions`) 可逐模型设置权限，或使用 `access_all_entities` 参数实现一键授权。
+## 3. 授权管理 (Permissions)
 
-*   **逐模型授权**：在 `models` 数组中指定模型 ID 及对应的权限布尔值（`true` 授权，`false` 取消，不传则保持不变）。单次请求最多处理 20 个模型。
-*   **一键授权**：
-    *   `OPEN`：自动授权当前空间全部推理模型（含后续新增）。
-    *   `CLOSE`：取消一键授权并清空历史推理授权。
-    *   `KEEP`：保持原有的逐模型授权行为（默认）。
+授权决定了业务空间内的 API Key 是否有权调用、微调或部署特定模型。
 
-## 使用示例
+### 查询授权
+通过 GET `/api/v1/models/permissions` 查询。
+*   `authorization_scope`：可选 `AUTHORIZABLE`（可授权但未授权）或 `AUTHORIZED`（已授权）。
+*   返回结果包含每个模型的 `inference`、`fine_tune`、`deploy` 布尔值状态。
 
-以下是使用 cURL 查询特定模型限流配置的示例：
+### 更新授权
+通过 POST `/api/v1/models/permissions` 更新。支持两种模式：
+1.  **逐模型授权**：在 `models` 数组中指定模型 ID 及对应的权限开关（`true`/`false`/不传）。
+2.  **一键授权**：设置 `access_all_entities` 为 `OPEN`（授权当前及后续新增的所有推理模型）或 `CLOSE`（取消一键授权并清空历史推理授权）。
 
-```bash
-curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/models/limits?model=qwen-plus" \
-    --header "Authorization: Bearer $DASHSCOPE_API_KEY" \
-    --header "Content-Type: application/json"
-```
+> **注意**：当 `access_all_entities` 设为 `OPEN` 或 `CLOSE` 时，`models` 参数可为空；若设为 `KEEP` 或不传，则 `models` 必填且数量需在 1~20 之间。
 
-以下是更新模型限流的请求体结构示例：
+相关文档：[查询模型授权](../../raw/model-api-reference/model-management/list-model-permissions.md) 和 [更新模型授权](../../raw/model-api-reference/model-management/update-model-permissions.md)。
 
-```json
-{
-    "models": [
-        {
-            "model": "qwen-plus",
-            "operation_type": "OVERLAY",
-            "request_limit": 60,
-            "usage_limit": 100000
-        }
-    ]
-}
-```
+## 通用注意事项
 
-## 注意事项与限制
-
-1.  **地域差异**：不同地域（北京、新加坡、美国等）的 Endpoint 域名不同，请确保 API Key 与 Endpoint 地域匹配。
-2.  **SDK 兼容性**：部分高级筛选参数（如 `capabilities`, `features`）在 HTTP API 中完全支持，但在某些旧版 SDK 中可能存在客户端筛选与服务端统计不一致的问题，建议优先使用 HTTP API 或最新 SDK。
-3.  **原子性**：批量更新限流或授权时，虽然接口支持数组输入，但内部处理可能并非全局事务。对于关键生产环境变更，建议分步执行并验证结果。
+1.  **认证方式**：所有接口均需在 Header 中携带 `Authorization: Bearer <API_KEY>`。API Key 需在百炼控制台对应地域的业务空间中获取。
+2.  **Endpoint 差异**：不同地域（北京、新加坡、美国等）的 Endpoint 域名不同，部分地域（如美国弗吉尼亚）可能不使用 WorkspaceId 作为子域名前缀，而是直接使用 `dashscope-us.aliyuncs.com`。请根据实际部署地域选择正确的 URL。
+3.  **SDK 行为差异**：在使用 DashScope Python SDK 2.x 时，部分服务端筛选参数（如 `providers`）可能在客户端生效，导致分页总数 (`total_count`) 与实际返回条目数不一致，建议在生产环境中优先使用 HTTP API 进行精确筛选。
 
 ## 来源文档
 
 - [模型管理](../../raw/model-api-reference/model-management.md) · [官网](https://help.aliyun.com/zh/model-studio/model-management)
 - [查询模型列表](../../raw/model-api-reference/model-management/list-models.md) · [官网](https://help.aliyun.com/zh/model-studio/list-models)
-- [更新模型限流](../../raw/model-api-reference/model-management/update-model-rate-limits.md) · [官网](https://help.aliyun.com/zh/model-studio/update-model-rate-limits)
-- [更新模型授权](../../raw/model-api-reference/model-management/update-model-permissions.md) · [官网](https://help.aliyun.com/zh/model-studio/update-model-permissions)
 - [查询模型限额](../../raw/model-api-reference/model-management/list-quotas.md) · [官网](https://help.aliyun.com/zh/model-studio/list-quotas)
+- [更新模型限流](../../raw/model-api-reference/model-management/update-model-rate-limits.md) · [官网](https://help.aliyun.com/zh/model-studio/update-model-rate-limits)
 - [查询模型授权](../../raw/model-api-reference/model-management/list-model-permissions.md) · [官网](https://help.aliyun.com/zh/model-studio/list-model-permissions)
+- [更新模型授权](../../raw/model-api-reference/model-management/update-model-permissions.md) · [官网](https://help.aliyun.com/zh/model-studio/update-model-permissions)
 
 

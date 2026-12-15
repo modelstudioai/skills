@@ -184,7 +184,7 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/pages/update" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 更新后的页面。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 
 **`data` 子字段**
 

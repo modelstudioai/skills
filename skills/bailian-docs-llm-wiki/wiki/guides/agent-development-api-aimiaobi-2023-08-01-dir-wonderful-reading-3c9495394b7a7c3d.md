@@ -1,72 +1,68 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful reading 3c9495394b7a7c3d
 
-本文档汇总了百炼平台“妙读”（AiMiaoBi）解决方案中关于问答类 Agent 的核心 API 接口，主要涵盖文档/多模态文件问答以及智能问题推荐功能。开发者可通过这些接口实现基于指定知识库、互联网搜索或参考内容的精准问答，并获取包含溯源信息、多媒体资源及 Token 用量的结构化响应。
+本页面汇总了百炼平台“妙读”（Wonderful Reading）解决方案中问答类 API 的核心接口，主要包含基于文档生成推荐问题的 `RunGenerateQuestions` 和针对文章或多模态文件进行深度问答的 `RunDocQa`。这两个接口旨在帮助开发者构建具备智能检索、内容溯源及多模态理解能力的对话式应用，支持从指定文档库、互联网或用户提供的参考内容中提取信息并生成回答。
 
 ## 核心功能与接口概览
 
-该模块提供两个主要的流式处理接口，分别用于解决内容检索问答和交互式引导需求：
+根据 [妙读-问答类](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-qu-5a0fe2aea1cf7b7f.md) 的分类指引，该模块主要提供以下两个关键能力：
 
-1.  **RunDocQa**：支持文章问答和多模态文件问答。针对自然语言 Query，在指定范围内生成文字答案，自动配图（如有），并返回详细的溯源信息（References）、多模态资源（MediaUrlList）及推荐内容。
-2.  **RunGenerateQuestions**：“猜你想问”功能。输入一个初始 Query 或文档 ID，返回几个相关的后续问题建议，用于增强用户交互体验。
-
-详细的功能定义和接口列表可参考 [妙读-问答类](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-qu-5a0fe2aea1cf7b7f.md)。
+1.  **猜你想问 (RunGenerateQuestions)**：输入一个查询词（Query），返回若干相关的推荐问题。适用于引导用户进一步探索内容的场景。
+2.  **文档问答 (RunDocQa)**：支持文章问答和多模态文件问答。针对自然语言 Query，在指定范围内给出文字答案，并附带图片、视频片段等多模态资源及详细的溯源信息。
 
 ## 关键参数说明
 
-### RunDocQa (文档问答)
+### RunGenerateQuestions - 猜你想问
 
-*   **WorkspaceId** (必填): 阿里云百炼业务空间 ID。
-*   **Query** (必填): 用户提出的自然语言问题。
-*   **SessionId** (必填): 对话 ID，用于维持上下文会话状态。
-*   **SearchSource** (必填): 搜索源策略，决定回答的数据来源范围。
-    *   `fromIndexLib`: 基于整个文档库进行问答。
-    *   `fromWeb`: 基于互联网实时搜索进行问答。
-    *   `fromRefContent`: 仅基于请求中提供的 `ReferenceContent` 字段进行问答。
-    *   `fromDoc`: 基于指定的 `DocIds` 数组进行文档内问答。
-*   **DocIds** (可选): 当 `SearchSource` 为 `fromDoc` 时，需传入具体的文档 ID 数组。
-*   **CategoryIds** (可选): 仅在 `SearchSource` 为 `fromIndexLib` 时有效，用于过滤特定目录下的文档。
-*   **ModelName** (可选): 自定义模型名称，如 `quanmiao-max` 或 `quanmiao-plus`。
+该接口通过 POST 请求 `/miaodu/stream/runGenerateQuestions` 调用。核心参数如下：
 
-### RunGenerateQuestions (猜你想问)
+*   **WorkspaceId** (必填): 阿里云百炼业务空间唯一标识。
+*   **SessionId** (可选): 对话 ID，用于维持会话上下文。
+*   **DocId** (可选): 文档 ID。若未提供 `ReferenceContent`，系统将基于此 ID 提取内容。
+*   **ReferenceContent** (可选): 直接传入的文本内容。若不为空，优先级高于 `DocId`。
+*   **ModelName** (可选): 自定义模型名称，如 `quanmiao-max`、`quanmiao-plus`。
+
+详细参数定义及返回结构请参考 [RunGenerateQuestions - 猜你想问](../../raw/_short/api-aimiaobi-2023-08-01-rungeneratequestions-7cf400348adb2544.md)。
+
+### RunDocQa - 文档问答
+
+该接口通过 POST 请求 `/miaodu/stream/runDocQA` 调用，支持更复杂的搜索源配置。核心参数包括：
 
 *   **WorkspaceId** (必填): 业务空间 ID。
-*   **DocId** / **ReferenceContent**: 二者至少提供一个作为生成问题的依据。若 `ReferenceContent` 非空，则优先以此文本为准；否则以 `DocId` 对应的文档内容为准。
-*   **SessionId** (可选): 对话 ID。
+*   **SearchSource** (必填): 搜索源类型，枚举值包括：
+    *   `fromIndexLib`: 基于整个文档库问答。
+    *   `fromWeb`: 基于互联网搜索问答。
+    *   `fromRefContent`: 基于 `ReferenceContent` 字段问答。
+    *   `fromDoc`: 基于指定的 `DocIds` 问答。
+*   **Query** (必填): 用户提出的问题。
+*   **SessionId** (必填): 对话 ID。
+*   **DocIds** (可选): 当 `SearchSource` 为 `fromDoc` 时使用的文档 ID 数组。
+*   **CategoryIds** (可选): 过滤目录 ID，仅在 `SearchSource` 为 `fromIndexLib` 时有效。
+*   **ConversationContexts** (可选): 历史上下文数组，包含角色（user/assistant）和内容。
 
-> **注意**：在 [RunDocQa - 文档问答（文章问答/多模态文件问答）](../../raw/_short/api-aimiaobi-2023-08-01-rundocqa-45115fa76b5c8329.md) 中，`SessionId` 被标记为**必填**，而在 [RunGenerateQuestions - 猜你想问](../../raw/_short/api-aimiaobi-2023-08-01-rungeneratequestions-7cf400348adb2544.md) 中，`SessionId` 被标记为**可选**。请根据具体接口的最新文档要求传参，建议在需要保持多轮对话上下文时始终传递 `SessionId`。
+更多细节及多模态返回字段解析请参见 [RunDocQa - 文档问答（文章问答/多模态文件问答）](../../raw/_short/api-aimiaobi-2023-08-01-rundocqa-45115fa76b5c8329.md)。
 
 ## 使用方式与响应结构
 
-### 请求语法
+两个接口均采用流式响应机制，返回数据包含 `Header`（状态信息）、`Payload`（业务数据）和 `RequestId`。
 
-所有接口均通过 HTTP POST 方法调用，路径如下：
-*   RunDocQa: `POST /miaodu/stream/runDocQA HTTP/1.1`
-*   RunGenerateQuestions: `POST /miaodu/stream/runGenerateQuestions HTTP/1.1`
-
-### 响应解析
-
-接口返回 JSON 格式数据，主要包含以下部分：
-
-1.  **Header**: 包含 `ErrorCode`、`Event`（如 `task-started`, `finished`）、`SessionId`、`TaskId` 和 `TraceId`。
-2.  **Payload.Output**:
-    *   **Content**: 生成的回答文本或推荐的问题列表（换行符分隔）。
-    *   **IsReject**: 布尔值，标识是否因安全或合规原因拒识。
-    *   **References**: 回答的来源列表，包含标题、URL、发布时间 (`PubTime`) 和来源文档 ID (`SourceDocId`)，用于前端展示溯源链接。
-    *   **MediaUrlList**: 多模态资源列表，包含图片 URL (`FileUrl`)、媒体类型 (`MediaType`) 以及视频片段的时间戳 (`ClipInfos`)。
-    *   **Recommends**: 额外的推荐内容链接。
-3.  **Usage**: 记录本次调用的 Token 消耗情况，包括 `InputTokens`、`OutputTokens` 和 `TotalTokens`。
+*   **RunGenerateQuestions 响应**: `Payload.Output.Content` 字段包含生成的推荐问题列表，通常以换行符分隔。同时返回 `Usage` 对象统计 Token 消耗。
+*   **RunDocQa 响应**: `Payload.Output` 结构更为丰富，除了 `Content`（回答文本）外，还包含：
+    *   `InterveneContent`: 干预后的回答内容。
+    *   `IsReject`: 布尔值，标识是否触发拒识策略。
+    *   `MediaUrlList`: 多模态资源列表，包含视频片段时间戳 (`ClipInfos`) 和媒体 URL。
+    *   `References`: 溯源信息数组，包含来源标题、URL、发布时间等，确保答案的可验证性。
 
 ## 限制与注意事项
 
-*   **权限配置**：调用前需在 RAM 控制台授予相应的 Action 权限（`aimiaobi:RunDocQa` 或 `aimiaobi:RunGenerateQuestions`）。若出现 `403 NoPermission` 错误，请检查 `WorkspaceId` 是否正确以及 RAM 用户是否具备对应权限。
-*   **[流式输出](../concepts/streaming-output.md)**：这两个接口均为流式（Stream）接口，客户端需支持 SSE (Server-Sent Events) 或分块传输编码来逐步接收 `Event` 和 `Payload` 数据。
-*   **模型选择**：虽然支持 `ModelName` 参数，但默认行为取决于业务空间配置。如需切换至 `quanmiao-max` 等高性能模型，请显式指定该参数。
-*   **错误处理**：除了标准的 HTTP 状态码外，需重点关注响应体中 `Header.ErrorCode` 字段。例如 `RateLimit` 表示触发限流，需实施退避重试策略。
+> **注意**：关于 `SessionId` 参数的必填性存在差异。在 [RunGenerateQuestions - 猜你想问](../../raw/_short/api-aimiaobi-2023-08-01-rungeneratequestions-7cf400348adb2544.md) 中，`SessionId` 标记为“否”（可选）；而在 [RunDocQa - 文档问答（文章问答/多模态文件问答）](../../raw/_short/api-aimiaobi-2023-08-01-rundocqa-45115fa76b5c8329.md) 中，`SessionId` 标记为“是”（必填）。建议开发者在集成时统一传递 `SessionId` 以确保会话管理的稳定性，并严格遵循各接口最新文档的参数要求。
+
+*   **权限控制**: 调用前需确保 RAM 用户或角色拥有 `aimiaobi:RunGenerateQuestions` 或 `aimiaobi:RunDocQa` 的操作权限。若遇到 HTTP 403 `NoPermission` 错误，请优先检查 `WorkspaceId` 是否正确以及权限策略是否生效。
+*   **调试工具**: 推荐使用 OpenAPI Explorer 进行在线调试，可自动生成 SDK 代码示例并处理签名计算。
 
 ## 来源文档
 
+- [RunGenerateQuestions - 猜你想问](../../raw/_short/api-aimiaobi-2023-08-01-rungeneratequestions-7cf400348adb2544.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rungeneratequestions)
 - [妙读-问答类](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-reading-qu-5a0fe2aea1cf7b7f.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-dir-wonderful-reading-question-and-answer-class)
 - [RunDocQa - 文档问答（文章问答/多模态文件问答）](../../raw/_short/api-aimiaobi-2023-08-01-rundocqa-45115fa76b5c8329.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rundocqa)
-- [RunGenerateQuestions - 猜你想问](../../raw/_short/api-aimiaobi-2023-08-01-rungeneratequestions-7cf400348adb2544.md) · [官网](https://help.aliyun.com/zh/model-studio/api-aimiaobi-2023-08-01-rungeneratequestions)
 
 

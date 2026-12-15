@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-api
 
 不同地域的服务接入地址不同，请根据您选择的地域配置对应的 Base URL（调用时请将`{WorkspaceId}`替换为真实的[业务空间ID](../../get-started-with-models/regions.md#h2_migrate_domain)）。各地域可调用的模型及限流不同，请参见[限流](../../get-started-with-models/rate-limit.md)文档。
 
-中国香港地域支持以下 DeepSeek 模型：`deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017`、`deepseek-v4-pro-0813` 和 `deepseek-v4-flash-0731`。这四款模型在中国香港地域均支持 Chat Completions、Responses API 和 Anthropic Messages API 调用。
+中国香港地域支持以下 DeepSeek 模型：`deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017`、`deepseek-v4.1-flash-1214`、`deepseek-v4-pro-0813` 和 `deepseek-v4-flash-0731`。这五款模型在中国香港地域均支持 Chat Completions、Responses API 和 Anthropic Messages API 调用。
 
 <a id="sec-tabs"></a>
 
@@ -94,9 +94,9 @@ HTTP 请求地址：`POST https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/co
 
 > **说明**
 >
-> 以下 DeepSeek 模型均支持 Responses API：`deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017`、`deepseek-v4-pro`、`deepseek-v4-pro-0813`、`deepseek-v4-flash-0731`。各地域实际可调用的模型以该地域的上架情况为准，请参见[限流](../../get-started-with-models/rate-limit.md)。
+> 以下 DeepSeek 模型均支持 Responses API：`deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017`、`deepseek-v4.1-flash-1214`、`deepseek-v4-pro`、`deepseek-v4-pro-0813`、`deepseek-v4-flash-0731`。各地域实际可调用的模型以该地域的上架情况为准，请参见[限流](../../get-started-with-models/rate-limit.md)。
 >
-> `deepseek-v4.1-flash-1017` 支持在华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港六个地域通过 Responses API 调用，并支持 `web_search`、`web_extractor` 和 `code_interpreter` 三种内置工具。六个地域的 SDK `base_url` 和 `POST` 请求地址见 [Responses API 端点配置](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。
+> `deepseek-v4.1-flash-1017` 支持在华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港六个地域通过 Responses API 调用，并支持 `web_search`、`web_extractor` 和 `code_interpreter` 三种内置工具。六个地域的 SDK `base_url` 和 `POST` 请求地址见 [Responses API 端点配置](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。 `deepseek-v4.1-flash-1214` 支持在华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港六个地域通过 Responses API 调用，并支持 `web_search`、`web_extractor` 和 `code_interpreter` 三种内置工具。六个地域的 SDK `base_url` 和 `POST` 请求地址见 [Responses API 端点配置](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。
 
 <a id="sec-tabs-3"></a>
 
@@ -149,7 +149,7 @@ HTTP 请求地址：`POST https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/co
 HTTP 请求地址：
 
 -   纯文本模型（如deepseek-v4-pro）：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation`
--   多模态模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017）：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+-   多模态模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214）：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
 
 SDK 调用配置的`region`：`dashscope.Client(workspace="{WorkspaceId}", region="cn-beijing")`
 
@@ -162,7 +162,7 @@ SDK 调用配置的`region`：`dashscope.Client(workspace="{WorkspaceId}", regio
 HTTP 请求地址：
 
 -   纯文本模型（如deepseek-v4-pro）：`POST https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation`
--   多模态模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017）：`POST https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+-   多模态模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214）：`POST https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
 
 SDK 调用配置的`region`：`dashscope.Client(workspace="{WorkspaceId}", region="us-east-1")`
 
@@ -175,7 +175,7 @@ SDK 调用配置的`region`：`dashscope.Client(workspace="{WorkspaceId}", regio
 HTTP 请求地址：
 
 -   纯文本模型（如deepseek-v4-pro）：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation`
--   多模态模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017）：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+-   多模态模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214）：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
 
 SDK 调用配置的`region`：`dashscope.Client(workspace="{WorkspaceId}", region="ap-southeast-1")`
 
@@ -188,7 +188,7 @@ SDK 调用配置的`region`：`dashscope.Client(workspace="{WorkspaceId}", regio
 HTTP 请求地址：
 
 -   纯文本模型（如deepseek-v4-pro）：`POST https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation`
--   多模态模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017）：`POST https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+-   多模态模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214）：`POST https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
 
 SDK 调用配置的`region`：`dashscope.Client(workspace="{WorkspaceId}", region="eu-central-1")`
 
@@ -201,7 +201,7 @@ SDK 调用配置的`region`：`dashscope.Client(workspace="{WorkspaceId}", regio
 HTTP 请求地址：
 
 -   纯文本模型（如deepseek-v4-pro）：`POST https://{WorkspaceId}.ap-northeast-1.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation`
--   多模态模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017）：`POST https://{WorkspaceId}.ap-northeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+-   多模态模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214）：`POST https://{WorkspaceId}.ap-northeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
 
 SDK 调用配置的`region`：`dashscope.Client(workspace="{WorkspaceId}", region="ap-northeast-1")`
 
@@ -214,7 +214,7 @@ SDK 调用配置的`region`：`dashscope.Client(workspace="{WorkspaceId}", regio
 HTTP 请求地址：
 
 -   纯文本模型（如deepseek-v4-pro）：`POST https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation`
--   多模态模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017）：`POST https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+-   多模态模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214）：`POST https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
 
 SDK 调用配置的`region`：`dashscope.Client(workspace="{WorkspaceId}", region="cn-hongkong")`
 
@@ -947,9 +947,9 @@ print(response.choices[0].message.content)
 
 ## Responses API
 
-`deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017`、`deepseek-v4-pro`、`deepseek-v4-pro-0813`、`deepseek-v4-flash-0731` 均支持通过 OpenAI 兼容的 Responses API 调用，各地域实际可调用的模型以该地域的上架情况为准，服务接入地址参见[服务接入地址](deepseek-api.md#ds_bu_h2)。
+`deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017`、`deepseek-v4.1-flash-1214`、`deepseek-v4-pro`、`deepseek-v4-pro-0813`、`deepseek-v4-flash-0731` 均支持通过 OpenAI 兼容的 Responses API 调用，各地域实际可调用的模型以该地域的上架情况为准，服务接入地址参见[服务接入地址](deepseek-api.md#ds_bu_h2)。
 
-`deepseek-v4.1-flash-1017` 支持在华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港六个地域通过 Responses API 调用，并支持 `web_search`、`web_extractor` 和 `code_interpreter` 三种内置工具。六个地域的 SDK `base_url` 和 `POST` 请求地址见 [Responses API 端点配置](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。
+`deepseek-v4.1-flash-1017` 支持在华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港六个地域通过 Responses API 调用，并支持 `web_search`、`web_extractor` 和 `code_interpreter` 三种内置工具。六个地域的 SDK `base_url` 和 `POST` 请求地址见 [Responses API 端点配置](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。 `deepseek-v4.1-flash-1214` 支持在华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港六个地域通过 Responses API 调用，并支持 `web_search`、`web_extractor` 和 `code_interpreter` 三种内置工具。六个地域的 SDK `base_url` 和 `POST` 请求地址见 [Responses API 端点配置](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。
 
 通过 Responses API 调用时，可在`tools`参数中添加`web_search`（[联网搜索](../../model-experience/text-generation-model/tool-calls/web-search.md)）、`web_extractor`（[网页抓取](../../model-experience/text-generation-model/tool-calls/web-extractor.md)）与`code_interpreter`（[代码解释器](../../model-experience/text-generation-model/tool-calls/qwen-code-interpreter.md)）工具。
 
@@ -962,12 +962,13 @@ print(response.choices[0].message.content)
 | 模型 | [多轮对话](../../model-experience/text-generation-model/multi-round-conversation.md) | [Function Calling](../../model-experience/text-generation-model/tool-calls/qwen-function-calling.md#dd5a3dca390k9) | [联网搜索](../../model-experience/text-generation-model/tool-calls/web-search.md) | [上下文缓存](../../model-experience/text-generation-model/context-cache.md) | [结构化输出](../../model-experience/text-generation-model/qwen-structured-output.md) | [前缀续写](../../model-experience/text-generation-model/partial-mode.md) |
 | --- | --- | --- | --- | --- | --- | --- |
 | deepseek-v4.1-flash-1017 | 支持 | 支持 | 支持 | 支持（隐式缓存） | 支持 | 不支持 |
+| deepseek-v4.1-flash-1214 | 支持 | 支持 | 支持 | 支持（隐式缓存） | 支持 | 支持 |
 | deepseek-v4.1-flash | 支持 | 支持 | 支持 | 支持 | 支持 | 不支持 |
 | deepseek-v4-pro | 支持 | 支持 | 支持 | 支持 | 支持 | 不支持 |
 | deepseek-v4-flash-0731 | 支持 | 支持 | 支持 | 支持 | 支持 JSON Object，不支持 JSON Schema | 不支持 |
-| 蒸馏模型 | 支持 | 不支持 | 不支持 | 不支持 | 不支持 | 不支持 |
+| 蒸馏模型 | 支持 | 不支持 | 不支持 | 不支持 | 不支持 | 支持 |
 
-`deepseek-v4.1-flash-1017` 支持 OpenAI 兼容的 Chat Completions API、Anthropic Messages API 和思考；不支持 Batch 调用或微调。
+`deepseek-v4.1-flash-1017` 支持 OpenAI 兼容的 Chat Completions API、Anthropic Messages API 和思考；不支持 Batch 调用或微调。 `deepseek-v4.1-flash-1214` 支持 OpenAI 兼容的 Chat Completions API、Anthropic Messages API 和思考；不支持 Batch 调用或微调。
 
 <a id="参数默认值"></a>
 
@@ -975,7 +976,7 @@ print(response.choices[0].message.content)
 
 ## 参数默认值
 
-<table><thead><tr><th><p><strong>模型</strong></p></th><th><p><strong>temperature</strong></p></th><th><p><strong>top_p</strong></p></th><th><p><strong>repetition_penalty</strong></p></th><th><p><strong>presence_penalty</strong></p></th><th><p><strong>max_tokens</strong></p></th><th><p><strong>thinking_budget</strong></p></th></tr></thead><tbody><tr><td><p>deepseek-v4.1-flash-1017</p></td><td><p>1.0</p></td><td><p>1.0</p></td><td><p>-</p></td><td><p>-</p></td><td><p>393,216</p></td><td><p>-</p></td></tr><tr><td><p>deepseek-v4.1-flash</p></td><td><p>1.0</p></td><td><p>1.0</p></td><td><p>-</p></td><td><p>-</p></td><td><p>393,216</p></td><td><p>-</p></td></tr><tr><td><p>deepseek-v4-pro</p></td><td><p>1.0</p></td><td><p>1.0</p></td><td><p>-</p></td><td><p>-</p></td><td colspan="2"><p>共393,216</p></td></tr><tr><td><p>deepseek-v4-flash-0731</p></td><td><p>1.0</p></td><td><p>1.0</p></td><td><p>-</p></td><td><p>-</p></td><td colspan="2"><p>共393,216</p></td></tr><tr><td><p>蒸馏版</p></td><td><p>0.6</p></td><td><p>0.95</p></td><td><p>-</p></td><td><p>1</p></td><td><p>16,384</p></td><td><p>16,384</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型</strong></p></th><th><p><strong>temperature</strong></p></th><th><p><strong>top_p</strong></p></th><th><p><strong>repetition_penalty</strong></p></th><th><p><strong>presence_penalty</strong></p></th><th><p><strong>max_tokens</strong></p></th><th><p><strong>thinking_budget</strong></p></th></tr></thead><tbody><tr><td><p>deepseek-v4.1-flash-1017</p></td><td><p>1.0</p></td><td><p>1.0</p></td><td><p>-</p></td><td><p>-</p></td><td><p>393,216</p></td><td><p>-</p></td></tr><tr><td><p>deepseek-v4.1-flash-1214</p></td><td><p>1.0</p></td><td><p>1.0</p></td><td><p>-</p></td><td><p>-</p></td><td><p>393,216</p></td><td><p>-</p></td></tr><tr><td><p>deepseek-v4.1-flash</p></td><td><p>1.0</p></td><td><p>1.0</p></td><td><p>-</p></td><td><p>-</p></td><td><p>393,216</p></td><td><p>-</p></td></tr><tr><td><p>deepseek-v4-pro</p></td><td><p>1.0</p></td><td><p>1.0</p></td><td><p>-</p></td><td><p>-</p></td><td colspan="2"><p>共393,216</p></td></tr><tr><td><p>deepseek-v4-flash-0731</p></td><td><p>1.0</p></td><td><p>1.0</p></td><td><p>-</p></td><td><p>-</p></td><td colspan="2"><p>共393,216</p></td></tr><tr><td><p>蒸馏版</p></td><td><p>0.6</p></td><td><p>0.95</p></td><td><p>-</p></td><td><p>1</p></td><td><p>16,384</p></td><td><p>16,384</p></td></tr></tbody></table>
 
 -   “-” 表示没有默认值，也不支持设置。
 -   蒸馏版模型不支持设置以上参数值。
@@ -1047,7 +1048,7 @@ deepseek-v4-pro 在编程、数学和通用任务方面表现出色，deepseek-v
 
 ### 可以上传图片或文档进行提问吗？
 
-`deepseek-v4.1-flash` 与 `deepseek-v4.1-flash-1017` 支持文本和图片输入，输出文本。其他模型的输入模态以对应模型信息页为准。图片输入也可使用[千问VL](../../model-experience/text-generation-model/vision.md)模型；文档输入可使用[Qwen-Long](../../model-experience/text-generation-model/specialized-models/long-context-qwen-long.md)模型。
+`deepseek-v4.1-flash`、`deepseek-v4.1-flash-1214` 与 `deepseek-v4.1-flash-1017` 支持文本和图片输入，输出文本。其他模型的输入模态以对应模型信息页为准。图片输入也可使用[千问VL](../../model-experience/text-generation-model/vision.md)模型；文档输入可使用[Qwen-Long](../../model-experience/text-generation-model/specialized-models/long-context-qwen-long.md)模型。
 
 <a id="如何查看token消耗量及调用次数"></a>
 

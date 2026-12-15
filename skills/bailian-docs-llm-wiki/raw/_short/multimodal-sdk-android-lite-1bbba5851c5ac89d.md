@@ -24,6 +24,10 @@ MultiModalDialog SDK是阿里云通义团队提供的支持音视频端到端多
 
 -   开通阿里云百炼实时多模交互应用，获取[Workspace ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)、[APP ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#2612f896detsz)和[API Key](../model-api-reference/preparations/get-api-key.md)。
 
+> **警告**
+>
+> 移动端集成请勿在客户端代码中硬编码或存储永久 API Key。优先使用[服务端代理接入](multimodal-sdk-server-proxy-7ad09992ba103abf.md)，由自建服务端代理转发请求，真实 API Key 全程不出服务器；不便自建代理时，可将永久 API Key 保存在应用服务端，由服务端[生成临时 API Key](../model-api-reference/more-about-models/generate-temporary-api-key.md)并下发给客户端，降低密钥泄漏风险。
+
 <a id="sdk接入"></a>
 
 <a id="08beccbec49rz"></a>
@@ -311,7 +315,6 @@ fun sendResponseEnded()
  * 发送语音回复开始
  */
 fun sendResponseStarted()
-
 ```
 
 <a id="c81c93c0e11xc"></a>

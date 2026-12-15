@@ -232,6 +232,14 @@ source_url: https://help.aliyun.com/zh/model-studio/qwenpaw
           "generate_kwargs": {}
         },
         {
+          "id": "deepseek-v4.1-flash-1214",
+          "name": "DeepSeek V4.1 Flash 1214",
+          "supports_image": true,
+          "max_tokens": 65536,
+          "max_input_length": 1000000,
+          "generate_kwargs": {}
+        },
+        {
           "id": "deepseek-v4-pro",
           "name": "DeepSeek V4 Pro",
           "supports_image": false,
@@ -375,6 +383,14 @@ source_url: https://help.aliyun.com/zh/model-studio/qwenpaw
         {
           "id": "deepseek-v4.1-flash-1017",
           "name": "DeepSeek V4.1 Flash 1017",
+          "supports_image": true,
+          "max_tokens": 65536,
+          "max_input_length": 1000000,
+          "generate_kwargs": {}
+        },
+        {
+          "id": "deepseek-v4.1-flash-1214",
+          "name": "DeepSeek V4.1 Flash 1214",
           "supports_image": true,
           "max_tokens": 65536,
           "max_input_length": 1000000,

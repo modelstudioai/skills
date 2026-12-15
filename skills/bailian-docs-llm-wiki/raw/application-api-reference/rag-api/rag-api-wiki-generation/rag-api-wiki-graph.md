@@ -185,17 +185,17 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/graph" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 本次返回的节点、连边与规模信息。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 
 **`data` 子字段**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `nodes` | array<object> | 图谱节点，无节点时为 `[]`。 子字段见下表。 |
-| `edges` | array<object> | 图谱连边，方向为 `source` 链向 `target`。只返回两端都在 `nodes` 中的连边，无连边时为 `[]`。 子字段见下表。 |
-| `meta` | object | 本次返回的规模信息。 子字段见下表。 |
+| `nodes` | array<object> | 图谱节点，无节点时为 `[]`。元素字段见下表。 |
+| `edges` | array<object> | 图谱连边，方向为 `source` 链向 `target`。只返回两端都在 `nodes` 中的连边，无连边时为 `[]`。元素字段见下表。 |
+| `meta` | object | 子字段见下表。 |
 
-**`data.nodes` 子字段**
+**`data.nodes[]` 元素**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -204,7 +204,7 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/graph" \
 | `page_type` | string | 页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX` |
 | `link_count` | integer | 该页面链入与链出数之和，可能大于本次返回的连边数 |
 
-**`data.edges` 子字段**
+**`data.edges[]` 元素**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -218,22 +218,6 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/graph" \
 | `total` | integer | 知识库中符合 `page_types` 筛选的页面总数，不是本次子图的节点数 |
 | `returned` | integer | 本次实际返回的节点数 |
 | `truncated` | boolean | 为 `true` 表示本次返回未覆盖完整图谱，可调大 `limit` 或改用 `CENTERED` 模式缩小范围 |
-
-**`data.nodes[]` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `slug` | string | 页面的路径标识，可用于[查询 Wiki 页面详情](../rag-api-wiki-pages/rag-api-wiki-get-page.md) |
-| `title` | string | 页面标题 |
-| `page_type` | string | 页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX` |
-| `link_count` | integer | 该页面链入与链出数之和，可能大于本次返回的连边数 |
-
-**`data.edges[]` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `source` | string | 链出页面的路径标识 |
-| `target` | string | 被链入页面的路径标识 |
 
 <a id="错误码"></a>
 

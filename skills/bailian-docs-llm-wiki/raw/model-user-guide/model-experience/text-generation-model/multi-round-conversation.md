@@ -786,14 +786,19 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
 
 ## 思考模型的多轮对话
 
-思考模型返回`reasoning_content`（思考过程）与`content`（回复内容）两个字段。更新 messages 数组时，仅保留`content`字段，忽略`reasoning_content`字段。
+将模型回复加入 `messages` 时，把回复正文放在 `assistant` 消息的 `content` 字段中。是否回传思考过程取决于模型和使用场景。
+
+-   本节示例使用 `qwen4-max`。该模型默认会读取回传的历史思考过程。要保留思考过程，请将每轮返回的 `reasoning_content` 原样放在该轮的 `assistant` 消息中。历史思考会计入输入 Token。
+-   如果只需保留回复正文，可以像下例一样省略 `reasoning_content`。不要将思考过程拼接到 `content` 中。
+
+使用其他模型时，请先确认模型是否支持 `preserve_thinking` 及其默认值。详情请参见[传递思考过程](deep-thinking.md#jln7docdq5et5)。
 
 <a id="code-block-10"></a>
 
 ```json
 [
     {"role": "user", "content": "推荐一部关于太空探索的科幻电影。"},
-    {"role": "assistant", "content": "我推荐《xxx》，这是一部经典的科幻作品。"}, # 添加上下文时请勿添加reasoning_content字段
+    {"role": "assistant", "content": "我推荐《星际穿越》。"},
     {"role": "user", "content": "这部电影的导演是谁？"}
 ]
 ```
@@ -871,20 +876,22 @@ while True:
             print(chunk.usage)
         else:
             delta = chunk.choices[0].delta
-            # 打印思考过程
-            if hasattr(delta, 'reasoning_content') and delta.reasoning_content != None:
-                print(delta.reasoning_content, end='', flush=True)
-                reasoning_content += delta.reasoning_content
-            else:
-                # 开始回复
-                if delta.content != "" and is_answering is False:
+            # 分别处理思考和正文，同一分片可能同时包含两者。
+            reasoning = getattr(delta, "reasoning_content", None)
+            if reasoning:
+                print(reasoning, end="", flush=True)
+                reasoning_content += reasoning
+            if delta.content:
+                if not is_answering:
                     print("\n" + "=" * 20 + "完整回复" + "=" * 20 + "\n")
                     is_answering = True
-                # 打印回复过程
-                print(delta.content, end='', flush=True)
+                print(delta.content, end="", flush=True)
                 answer_content += delta.content
-    # 将模型回复的content添加到上下文中
-    messages.append({"role": "assistant", "content": answer_content, "reasoning_content": reasoning_content})
+    # 回传本轮回复和模型返回的思考过程。
+    assistant_msg = {"role": "assistant", "content": answer_content}
+    if reasoning_content:
+        assistant_msg["reasoning_content"] = reasoning_content
+    messages.append(assistant_msg)
     print("\n")
 ```
 
@@ -985,8 +992,12 @@ async function main() {
                 }
             }
 
-            // 将完整回复加入消息历史
-            messages.push({ role: 'assistant', content: answerContent, reasoning_content: reasoningContent });
+            // 回传本轮回复和模型返回的思考过程。
+            const assistantMsg = { role: 'assistant', content: answerContent };
+            if (reasoningContent) {
+                assistantMsg.reasoning_content = reasoningContent;
+            }
+            messages.push(assistantMsg);
             console.log("\n");
 
         } catch (error) {
@@ -1110,26 +1121,23 @@ while True:
     is_answering = False
     print("=" * 20 + "思考过程" + "=" * 20)
     for chunk in stream:
-        # 获取当前chunk的内容（流式输出默认为增量模式）
-        content_text = chunk.choices[0].delta.content or ""
-        reasoning_text = chunk.choices[0].delta.reasoning_content or ""
-        # 如果思考过程与回复皆为空，则忽略
-        if content_text == "" and reasoning_text == "":
-            pass
-        else:
-            # 如果当前为思考过程
-            if reasoning_text != "" and content_text == "":
-                print(reasoning_text, end="",flush=True)
-                reasoning_content += reasoning_text
-            # 如果当前为回复
-            elif content_text != "":
-                if not is_answering:
-                    print("\n" + "=" * 20 + "完整回复" + "=" * 20)
-                    is_answering = True
-                print(content_text, end="",flush=True)
-                answer_content += content_text
-    # 将模型回复的content添加到上下文中
-    messages.append({"role": "assistant", "content": [{"text": answer_content}], "reasoning_content": reasoning_content})
+        if not chunk.choices:
+            continue
+        delta = chunk.choices[0].delta
+        if delta.reasoning_content:
+            print(delta.reasoning_content, end="", flush=True)
+            reasoning_content += delta.reasoning_content
+        if delta.content:
+            if not is_answering:
+                print("\n" + "=" * 20 + "完整回复" + "=" * 20 + "\n")
+                is_answering = True
+            print(delta.content, end="", flush=True)
+            answer_content += delta.content
+    # 回传本轮回复和模型返回的思考过程。
+    assistant_msg = {"role": "assistant", "content": [{"text": answer_content}]}
+    if reasoning_content:
+        assistant_msg["reasoning_content"] = reasoning_content
+    messages.append(assistant_msg)
     print("\n")
     # 如果您需要打印完整思考过程与完整回复，请将以下代码解除注释后运行
     # print("=" * 20 + "完整思考过程" + "=" * 20 + "\n")

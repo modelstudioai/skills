@@ -163,28 +163,16 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/folders/list" \
 | `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
 | `message` | string | 响应消息，成功时为 `success`。 |
 | `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 本次查询的子目录列表。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 
 **`data` 子字段**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `parent_id` | string | 本次查询的上级目录 ID，查询根目录时为空串 |
-| `folders` | array<object> | 直接子目录列表，不含更深层级，无子目录时为 `[]`。 子字段见下表。 |
+| `folders` | array<object> | 直接子目录列表，不含更深层级，无子目录时为 `[]`。元素字段见下表。 |
 
-**`data.folders` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `folder_id` | string | 目录 ID。作为不透明标识使用，按原样回传给查询接口的目录参数 |
-| `parent_id` | string | 上级目录 ID，根目录的直接子目录为空串 |
-| `name` | string | 目录名 |
-| `path` | string | 目录完整路径，各级目录名以 `/` 连接，如 `技术/检索` |
-| `depth` | integer | 目录层级，根目录的直接子目录为 1 |
-| `page_count` | integer | 该目录及其全部下级目录中、符合 `page_types` 筛选的页面总数 |
-| `has_children` | boolean | 当前筛选条件下是否还有可展示的下级目录 |
-
-**`data.folders[]` 子字段**
+**`data.folders[]` 元素**
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |

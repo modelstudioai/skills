@@ -1,47 +1,62 @@
 # managed agents api vault api
 
-密钥库（Vault）API 用于集中存储和管理 Credential，支持保险箱容器的全生命周期操作。开发者可通过该 API 创建、查询、更新、归档及删除 Vault，实现敏感信息的安全隔离与高效管理。所有接口均基于 RESTful 风格设计，需配合 Endpoint 与鉴权配置使用。
+密钥库（Vault）API 用于集中存储和管理 Credential，支持保险箱容器的全生命周期管理。开发者可通过该 API 执行 Vault 的创建、查询、更新、归档及删除操作，实现敏感信息的隔离与安全管控。所有接口均基于 RESTful 风格设计，需配合有效的 Endpoint 与鉴权配置使用。
 
 ## 核心功能与接口概览
 
 Vault API 提供以下标准操作，详细参数定义请参考 [Vault](../../raw/application-api-reference/managed-agents-api/vault-api.md)：
 
-| 操作 | HTTP 方法 | 路径 | 说明 |
-| :--- | :--- | :--- | :--- |
-| 创建 | `POST` | `/vaults` | 新建一个 Vault 容器 |
-| 获取 | `GET` | `/vaults/{vault_id}` | 根据 ID 获取单个 Vault 详情 |
-| 列出 | `GET` | `/vaults` | 分页列出工作空间下的 Vault |
-| 更新 | `POST` | `/vaults/{vault_id}` | 补丁语义更新名称或元数据 |
-| 归档 | `POST` | `/vaults/{vault_id}/archive` | 软归档，默认不出现在列表中 |
-| 删除 | `DELETE` | `/vaults/{vault_id}` | 软删除，操作不可恢复 |
-
-> **注意**：更新 Vault 使用的是 `POST` 方法而非标准的 `PUT` 或 `PATCH`，请开发者在集成时特别注意请求方法的匹配。
+*   **创建 Vault**：初始化一个新的密钥容器。
+*   **获取 Vault**：根据 ID 检索单个 Vault 详情。
+*   **列出 Vault**：分页查询工作空间下的 Vault 列表。
+*   **更新 Vault**：修改 Vault 的名称或元数据。
+*   **归档 Vault**：软归档指定 Vault，使其默认不出现在列表中。
+*   **删除 Vault**：软删除指定 Vault，操作不可恢复。
 
 ## 关键参数说明
 
-### 通用字段
-所有 Vault 对象包含以下基础字段：
--   `id`: Vault 唯一标识，格式为 `vlt_xxx`。
--   `type`: 固定值 `vault`（删除响应中为 `vault_deleted`）。
--   `display_name`: 可读名称，1-255 字符。
--   `metadata`: 业务自定义键值对，用于标记环境、用途等。
--   `archived_at`: 归档时间（ISO 8601），未归档时为 `null`。
--   `created_at` / `updated_at`: 创建与最近更新时间。
+### 通用响应字段
+所有涉及 Vault 对象的操作（创建、获取、列出、更新、归档）返回的 JSON 结构包含以下核心字段：
 
-### 列表查询参数
-调用 [列出 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-list.md) 时，支持以下查询参数：
--   `include_archived` (boolean): 是否包含已归档项，默认 `false`。
--   `limit` (integer): 每页数量，默认 20，最大 100。
--   `page` (string): 分页游标，取自上一页响应的 `next_page` 字段。
+| 字段名 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `id` | string | Vault 唯一标识符，格式为 `vlt_xxx` |
+| `type` | string | 固定值 `vault`（删除操作除外，见下文） |
+| `display_name` | string | Vault 的可读名称，1-255 字符 |
+| `metadata` | object | 业务自定义键值对，用于标记环境、用途等 |
+| `archived_at` | string \| null | 归档时间（ISO 8601），未归档时为 `null` |
+| `created_at` | string | 创建时间（ISO 8601） |
+| `updated_at` | string | 最近更新时间（ISO 8601） |
 
-### 更新逻辑细节
-执行 [更新 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-update.md) 时，`display_name` 和 `metadata` 至少提供一个。`metadata` 采用补丁语义：
--   设为字符串：追加或覆盖对应键。
--   设为 `null`：删除该键。
+### 特定操作参数
+
+#### 创建 Vault (`POST /vaults`)
+*   **必填项**：`display_name` (string)。
+*   **可选项**：`metadata` (object)。
+*   参考文档：[创建 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-create.md)
+
+#### 列出 Vault (`GET /vaults`)
+支持通过查询参数控制返回结果：
+*   `include_archived` (boolean, 可选)：是否包含已归档的 Vault，默认为 `false`。
+*   `limit` (integer, 可选)：每页返回数量，默认 20，最大 100。
+*   `page` (string, 可选)：分页游标，取自上一页响应的 `next_page` 值。
+*   参考文档：[列出 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-list.md)
+
+#### 更新 Vault (`POST /vaults/{vault_id}`)
+采用补丁语义（Patch Semantics）：
+*   `display_name` (string, 可选)：新的可读名称。
+*   `metadata` (object, 可选)：
+    *   若键设为字符串，则追加或覆盖该键值。
+    *   若键设为 `null`，则删除该键。
+*   **注意**：`display_name` 和 `metadata` 至少需要提供一个。
+*   参考文档：[更新 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-update.md)
 
 ## 使用方式示例
 
-### 创建 Vault
+以下示例展示如何使用 cURL 调用 API。请确保环境变量 `$AGENTSTUDIO_URL` 和 `$DASHSCOPE_API_KEY` 已正确配置。
+
+### 1. 创建 Vault
+
 ```bash
 curl -X POST "$AGENTSTUDIO_URL/vaults" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
@@ -54,37 +69,41 @@ curl -X POST "$AGENTSTUDIO_URL/vaults" \
   }'
 ```
 
-### 归档 Vault
-归档后，已绑定会话仍可使用其 Credential，但新列表查询默认不返回该项。参考 [归档 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-archive.md)。
+### 2. 归档 Vault
+
+归档后，Vault 默认不会出现在 `GET /vaults` 的列表中（除非设置 `include_archived=true`），但已绑定会话仍可使用其 Credential。
+
 ```bash
 curl -X POST "$AGENTSTUDIO_URL/vaults/vlt_xxx/archive" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
-### 删除 Vault
-删除为软删除且不可恢复，响应体仅包含 ID 和类型标识。
+### 3. 删除 Vault
+
+删除操作为软删除，且**不可恢复**。响应中的 `type` 字段将变为 `vault_deleted`，与其他操作的 `vault` 不同。
+
 ```bash
 curl -X DELETE "$AGENTSTUDIO_URL/vaults/vlt_xxx" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
+> **注意**：在 [删除 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-delete.md) 中，成功响应的 `type` 字段值为 `vault_deleted`，而在其他 CRUD 操作中通常为 `vault`。请在解析响应时注意区分此差异。
+
 ## 限制与注意事项
 
-1.  **鉴权前提**：所有接口调用前必须完成 Endpoint 配置及 API Key 鉴权，否则将返回 `401 InvalidApiKey`。
-2.  **错误处理**：常见错误码包括 `400 InvalidParameter`（参数缺失或非法）和 `401 InvalidApiKey`。建议在生产环境中对非 2xx 状态码进行统一捕获与日志记录。
-3.  **归档与删除的区别**：
-    -   **归档**：软隐藏，历史会话凭证依然有效，适合临时停用或迁移场景。
-    -   **删除**：软删除，操作不可逆，适合彻底废弃不再使用的密钥库。
-4.  **分页机制**：列表接口采用游标分页（Cursor-based Pagination），通过 `next_page` 字段判断是否有后续数据，若为 `null` 则代表遍历结束。
+1.  **鉴权要求**：所有请求必须携带有效的 Bearer Token (`Authorization: Bearer $DASHSCOPE_API_KEY`)。无效 Key 将返回 `401 InvalidApiKey`。
+2.  **参数校验**：缺失必填参数或参数格式错误将返回 `400 InvalidParameter`。
+3.  **归档行为**：归档是软状态变更，旨在隐藏列表视图但不立即销毁数据；删除则是最终态操作，虽为软删除但业务上视为不可逆。
+4.  **Metadata 更新逻辑**：更新 Vault 时，`metadata` 遵循补丁语义。如需清空某个键，必须显式将其值设为 `null`，直接省略该键不会导致删除。
 
 ## 来源文档
 
 - [Vault](../../raw/application-api-reference/managed-agents-api/vault-api.md) · [官网](https://help.aliyun.com/zh/model-studio/vault-api)
 - [创建 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-create.md) · [官网](https://help.aliyun.com/zh/model-studio/vault-create)
-- [列出 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-list.md) · [官网](https://help.aliyun.com/zh/model-studio/vault-list)
 - [获取 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-get.md) · [官网](https://help.aliyun.com/zh/model-studio/vault-get)
-- [归档 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-archive.md) · [官网](https://help.aliyun.com/zh/model-studio/vault-archive)
+- [列出 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-list.md) · [官网](https://help.aliyun.com/zh/model-studio/vault-list)
 - [更新 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-update.md) · [官网](https://help.aliyun.com/zh/model-studio/vault-update)
 - [删除 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-delete.md) · [官网](https://help.aliyun.com/zh/model-studio/vault-delete)
+- [归档 Vault](../../raw/application-api-reference/managed-agents-api/vault-api/vault-archive.md) · [官网](https://help.aliyun.com/zh/model-studio/vault-archive)
 
 

@@ -1,26 +1,23 @@
 # agent development ai quan miao development document
 
-AI 全妙（Quan Miao）是百炼平台提供的一套面向智能体开发的解决方案，旨在通过标准化的 API 接口和最佳实践指导开发者快速构建基于大模型的 Agent 应用。该文档体系涵盖了从基础 API 调用到复杂场景落地的完整开发链路，重点支持妙笔（Miaobi）与妙策（Miaoce）等核心组件的集成与应用。
+AI 全妙（Quan Miao）是百炼平台提供的一套面向智能体开发的解决方案，旨在通过标准化的 API 和最佳实践简化复杂业务场景下的 Agent 构建流程。该文档体系涵盖了从底层接口调用到上层应用落地的完整链路，帮助开发者快速集成模型能力并优化推理效果。
 
-### 核心功能与支持模块
+### 核心功能与模块
 
 根据 [开发文档](../../raw/_short/ai-quan-miao-development-document-47071b171a91b488.md) 的结构划分，AI 全妙主要包含以下三个关键部分：
 
-1.  **API 参考**：提供详细的接口定义、请求参数及响应格式说明，是开发者进行底层集成的基础依据。
-2.  **最佳实践**：针对“妙笔”和“妙策”等具体子产品，提供了典型场景下的代码示例和工作流配置建议，帮助开发者规避常见陷阱。
-3.  **更多资源**：包含扩展功能、高级配置或相关生态工具的补充说明。
+1.  **API 参考**：提供详细的接口定义、请求参数及响应格式说明，是开发者进行代码集成的基础依据。
+2.  **最佳实践**：针对“秒笔”（Miaobi）和“秒策”（Miaoce）等具体子产品或场景，给出经过验证的开发模式和优化建议。
+3.  **更多资源**：包含扩展功能、高级配置或其他辅助工具的使用指南。
 
-### 使用方式与关键参数
+### 使用方式
 
-开发者在接入 AI 全妙时，应首先查阅 [API参考](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/ai-quan-miao-development-document.md/amb-api-reference.md) 以获取准确的 Endpoint 地址和鉴权方式。在实际业务逻辑中，需重点关注模型选择、温度系数（Temperature）、最大 Token 数等关键参数的配置，以确保生成内容的质量与成本平衡。
-
-对于希望快速验证想法的团队，建议直接参考 [最佳实践](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/ai-quan-miao-development-document.md/miaobi-and-miaoce-best-practices.md) 中的案例。这些案例通常已经封装好了复杂的 Prompt 工程和上下文管理逻辑，开发者只需替换具体的业务数据即可运行。
+开发者应首先查阅 [开发文档](../../raw/_short/ai-quan-miao-development-document-47071b171a91b488.md) 中的 API 参考章节，明确所需调用的具体接口及其鉴权方式。随后，结合业务场景参考最佳实践部分，特别是关于 Miaobi 和 Miaoce 的实现细节，以确保智能体的逻辑符合预期。对于非标准需求，可进一步探索“更多”板块中的扩展能力。
 
 ### 限制与注意事项
 
-> **注意**：原始文档仅列出了目录结构，未包含具体的技术参数值或版本兼容性矩阵。开发者在实施前务必访问链接中的最新在线文档，因为 API 字段和推荐参数可能会随模型迭代而频繁变更。此外，“更多”板块可能包含非标准接口的实验性功能，生产环境使用前需评估稳定性。
-
-请确保您的应用符合百炼平台的安全合规要求，特别是在处理用户隐私数据时，需遵循 [更多](../../raw/application-user-guide/agent-development/application-gallery/quanmiao-solution-products/ai-quan-miao-development-document.md/quanmiao-more.md) 中提及的数据脱敏与权限管理规范。
+*   **版本依赖**：由于 AI 全妙涉及多个子模块（如 Miaobi/Miaoce），不同模块的 API 版本可能独立演进，建议在集成前确认当前使用的 SDK 或 API 端点是否与最新文档一致。
+*   **文档时效性**：原始文档结构较为简洁，若在实际开发中发现 API 参数与文档描述存在细微差异，请以控制台实时生成的 API 调试信息为准，并反馈至文档团队更新 [开发文档](../../raw/_short/ai-quan-miao-development-document-47071b171a91b488.md)。
 
 ## 来源文档
 

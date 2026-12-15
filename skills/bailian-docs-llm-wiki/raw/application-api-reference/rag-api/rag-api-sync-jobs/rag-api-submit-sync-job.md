@@ -107,7 +107,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/job/create" \
 | `success` | boolean | 请求是否成功 |
 | `message` | string | 提示信息，成功时为 `success` |
 | `status` | string | 请求状态：`SUCCESS` 或 `FAILED` |
-| `data` | object | 响应数据。 子字段见下表。 |
+| `data` | object | 子字段见下表。 |
 
 **`data` 子字段**
 

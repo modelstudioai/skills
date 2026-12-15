@@ -1,53 +1,56 @@
 # agent development api aimiaobi 2023 08 01 dir wonderful pen video review
 
-妙笔视频审校 API 提供异步处理机制，支持开发者提交视频文件进行内容安全与合规性检测。该功能通过“提交任务”和“查询结果”两个核心接口实现，能够返回详细的分镜信息、抽帧图片及风险等级判定。
+妙笔（AiMiaoBi）视频审校 API 提供了一套异步处理流程，用于对视频内容进行自动化审核。开发者需先通过 `SubmitVideoAudit` 接口提交视频任务获取 TaskId，随后轮询调用 `QueryVideoAuditResult` 接口查询审校进度及详细的风险检测结果。该功能主要服务于需要合规性检查或内容过滤的视频应用场景。
 
-## 核心功能与流程
+## 核心工作流与接口
 
-视频审校采用异步调用模式，主要包含以下两个步骤：
+视频审校采用“提交-查询”的异步模式，具体包含以下两个关键接口：
 
-1.  **提交审校任务**：调用 `SubmitVideoAudit` 接口上传视频或指定视频 URL，系统生成唯一的 `TaskId`。
-2.  **查询审校结果**：使用上一步获取的 `TaskId` 调用 `QueryVideoAuditResult` 接口，轮询获取审校状态及详细检测结果。
+### 1. 提交视频审校任务 (SubmitVideoAudit)
 
-具体接口定义请参考 [妙笔-视频审校](../../raw/_short/api-aimiaobi-2023-08-01-dir-wonderful-pen-video--9c6830cd5258dccb.md)。
+该接口用于发起视频审核请求。支持通过 URL 或内部 FileKey 指定视频源。
 
-## 关键参数说明
+*   **请求路径**：`POST /quanmiao/aimiaobi/pop/videoAudit/submitVideoAudit`
+*   **关键参数**：
+    *   `WorkspaceId` (必填): 业务空间 ID。
+    *   `Url` / `FileKey`: 二选一。`Url` 为公网可访问的视频地址；`FileKey` 为妙笔系统内部文件标识。
+    *   `SnapshotInterval` (可选): 抽帧间隔，默认值为 1.0。
+*   **返回结果**：成功时返回 `TaskId`，后续查询需依赖此 ID。
 
-### 1. SubmitVideoAudit (提交任务)
+详细参数定义及示例请参见 [SubmitVideoAudit](../../raw/_short/api-aimiaobi-2023-08-01-submitvideoaudit-b7445c8adb8a8d2a.md)。
 
-*   **WorkspaceId** (必填): 业务空间 ID，格式如 `llm-xxxxx`。
-*   **FileKey / Url** (二选一):
-    *   `FileKey`: 妙笔系统内部文件唯一标识（例如 OSS 路径）。
-    *   `Url`: 公网可访问的视频链接。
-*   **SnapshotInterval**: 抽帧间隔（秒），用于控制审核密度。
+### 2. 查询视频审校结果 (QueryVideoAuditResult)
 
-更多请求语法与授权细节请参见 [SubmitVideoAudit](../../raw/_short/api-aimiaobi-2023-08-01-submitvideoaudit-b7445c8adb8a8d2a.md)。
+使用上一步获取的 `TaskId` 查询审核状态和结果。
 
-### 2. QueryVideoAuditResult (查询结果)
+*   **请求路径**：`POST /quanmiao/aimiaobi/pop/videoAudit/queryVideoAuditResult`
+*   **关键参数**：
+    *   `WorkspaceId` (必填): 业务空间 ID。
+    *   `TaskId` (必填): 提交任务时返回的任务 ID。
+*   **返回结构**：
+    *   `Status`: 任务状态，包括 `PENDING`（排队中）、`RUNNING`（执行中）、`SUCCESSED`（成功）、`FAILED`（失败）、`CANCELED`（取消）。
+    *   `ImageUrls`: 抽帧图片列表，包含图片 URL、ID 和时间戳。
+    *   `Results`: 审核结果列表，通过 `DataId` 与 `ImageUrls` 中的 `Id` 关联，包含风险等级 (`RiskLevel`) 和具体检测标签 (`Label`)。
 
-*   **WorkspaceId** (必填): 业务空间 ID。
-*   **TaskId** (必填): 由提交接口返回的任务 ID。
+完整的响应字段说明及 JSON 示例请参考 [QueryVideoAuditResult](../../raw/_short/api-aimiaobi-2023-08-01-queryvideoauditresult-3b8b4811530192fa.md)。
 
-返回数据包含视频基础信息（时长、分辨率、帧率）、分镜统计以及具体的审核结果列表。详细字段定义请参见 [QueryVideoAuditResult](../../raw/_short/api-aimiaobi-2023-08-01-queryvideoauditresult-3b8b4811530192fa.md)。
+## 权限与安全配置
 
-## 返回数据结构解析
+调用上述 API 需要具备相应的 RAM 权限。在创建自定义权限策略时，需在 `Action` 元素中添加对应的操作点：
 
-查询结果中的 `Data` 对象包含以下关键部分：
+| 接口 | Action 名称 | 访问级别 | 资源类型 |
+| :--- | :--- | :--- | :--- |
+| SubmitVideoAudit | `aimiaobi:SubmitVideoAudit` | create | \*全部资源 |
+| QueryVideoAuditResult | `aimiaobi:QueryVideoAuditResult` | get | \*全部资源 |
 
-*   **Status**: 任务状态枚举值包括 `PENDING`（排队中）、`RUNNING`（执行中）、`SUCCESSED`（成功）、`FAILED`（失败）、`CANCELED`（取消）。
-*   **ImageUrls**: 抽帧图片列表，每个元素包含 `Url`、`Id` 和 `Timestamp`。
-*   **Results**: 审核结果数组，通过 `DataId` 与 `ImageUrls` 中的 `Id` 关联。
-    *   **RiskLevel**: 风险等级，分为 `high`、`medium`、`low`、`none`。
-    *   **Result**: 具体检测标签数组，包含 `Label`（如 `nonLabel`）、`Confidence`（置信度 0-100）和 `Description`。
+> **注意**：文档中提到全妙产品支持 iframe 嵌入方案，若前端集成涉及跨域或特定 UI 需求，建议同时参考官方提供的 [客户对接\_全妙公有云 iframe 定制方案](https://alidocs.dingtalk.com/i/nodes/m9bN7RYPWdyrPBREcyM6jDQ2VZd1wyK0?cid=116617178%3A898142682&utm_source=im&utm_scene=team_space&iframeQuery=utm_medium%3Dim_card%26utm_source=im&utm_medium=im_card&corpId=dingd8e1123006514592) 以确保兼容性。
 
-> **注意**：在 `QueryVideoAuditResult` 的文档示例中，任务成功状态的枚举值拼写为 `SUCCESSED`（双 S），而非标准的 `SUCCESS`。开发者在代码中进行状态判断时，请务必严格匹配此拼写，否则可能导致逻辑错误。
+## 开发注意事项
 
-## 权限与调试
-
-*   **RAM 权限**：
-    *   提交任务需授予 `aimiaobi:SubmitVideoAudit` 权限（Create 级别）。
-    *   查询结果需授予 `aimiaobi:QueryVideoAuditResult` 权限（Get 级别）。
-*   **调试方式**：建议直接使用阿里云 OpenAPI Explorer 进行在线调试，可自动生成 SDK 代码并免去签名计算过程。
+1.  **异步轮询机制**：由于视频处理耗时较长，`SubmitVideoAudit` 仅返回任务 ID。开发者必须实现轮询逻辑调用 `QueryVideoAuditResult`，直到 `Status` 变为 `SUCCESSED` 或 `FAILED`。建议设置合理的轮询间隔（如 2-5 秒）以避免触发限流。
+2.  **数据关联**：在解析 `QueryVideoAuditResult` 返回的 `Results` 数组时，务必通过 `DataId` 字段去匹配 `ImageUrls` 数组中的 `Id`，从而将具体的风险检测结果定位到特定的视频帧或时间点。
+3.  **错误处理**：当 `Status` 为 `FAILED` 时，请检查 `ErrorMessage` 字段以排查原因。常见错误可能包括视频格式不支持、URL 无法访问或超时等。更多错误码详情可查阅阿里云 OpenAPI 错误中心。
+4.  **调试工具**：推荐使用阿里云 OpenAPI Explorer 进行接口调试，它可以自动生成 SDK 代码并处理签名计算，简化开发初期的联调过程。
 
 ## 来源文档
 

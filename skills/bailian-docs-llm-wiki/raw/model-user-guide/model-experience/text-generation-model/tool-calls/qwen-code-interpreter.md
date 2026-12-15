@@ -135,7 +135,7 @@ response = client.multimodal.chat.create(
 
 支持 Qwen3.5 及后续版本中的 Max、Plus、Flash 和开源模型（qwen3.6-27b 除外）。
 
--   DeepSeek：deepseek-v4.1-flash-1017、deepseek-v4-flash-0731
+-   DeepSeek：deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-flash-0731
 -   Kimi：kimi-k3.1-pro
 
 <a id="快速开始"></a>

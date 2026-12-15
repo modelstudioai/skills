@@ -91,6 +91,7 @@ try {
 | `parameters.bit_rate` | `number` | 否 | MP3/Opus 码率（kbps），参数范围 `[6,510]`，默认 `32`。 |
 | `parameters.seed` | `number` | 否 | 随机种子，范围 `[0,65535]`。 |
 | `parameters.hot_fix` | `Record<string, unknown>` | 否 | 热修复配置，通过 `parameters.hot_fix` 传入；结构见[客户端事件](qwen-audio-tts-client-events-26c1ffacfaed1e62.md)。 |
+| `parameters.enable_llm_tn` | `boolean` | 否 | 是否在语音合成前使用大模型进行文本正则化。默认值为 `true`。<br><br>设为 `false` 时，关闭大模型文本正则化。 |
 | `parameters.enable_markdown_filter` | `boolean` | 否 | 是否启用 Markdown 过滤。启用后，服务会在合成前将 Markdown 转换成适合朗读的文本。<br><br>默认值：`false`。设为 `true` 启用。 |
 
 <a id="接口参考"></a>

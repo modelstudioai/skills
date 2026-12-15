@@ -32,7 +32,7 @@ source_url: https://help.aliyun.com/zh/model-studio/fine-tuning-api-guide
 
 ### 准备调优文件
 
-SFT/DPO/CPT 各训练方式的数据格式规格、打包规则、大小与数量限制、API 上传配额详见[调优数据上传规则](../../../../_short/text-generation-tuning-data-upload-rules-28b04d7fad3dfa13.md#w80m77fe66000)。各训练方式支持的文件格式概览：
+SFT/DPO/CPT 各训练方式的数据格式规格、打包规则、大小与数量限制、API 上传配额详见[调优数据格式与上传规则](../../model-data-overview/text-generation-tuning-data-upload-rules.md#w80m77fe66000)。各训练方式支持的文件格式概览：
 
 | 训练方式 | 文件格式 |
 | --- | --- |
@@ -40,7 +40,7 @@ SFT/DPO/CPT 各训练方式的数据格式规格、打包规则、大小与数�
 | SFT 多模态（图片/视频） | zip（data.jsonl + 图片/视频文件） |
 | DPO | jsonl（chosen/rejected 偏好对比） |
 | CPT | jsonl（纯文本 {text}） |
-| 评测集 | xlsx（prompt&completion）/ jsonl、xls、xlsx（ChatML-messages） |
+| 评测集 | xls、xlsx（prompt&completion）/ jsonl、xls、xlsx（ChatML-messages）/ zip（多模态：视觉理解、文生图片、图生图片、图生视频） |
 
 |  |  |
 | --- | --- |
@@ -75,12 +75,7 @@ curl --request POST \
 
 > **说明**
 >
-> 使用限制：
->
-> -   单个文件大小最大为300MB
-> -   所有的有效文件（未删除）总使用空间配额为100GB
-> -   所有的有效文件（未删除）总数量配额为10000个
-> -   文件存储没有时间限制
+> 使用限制（单文件 300 MB、有效文件总空间 100 GB、总数量 10000 个、存储无时间限制）详见[调优数据格式与上传规则-API 上传配额](../../model-data-overview/text-generation-tuning-data-upload-rules.md#3tf7rrvbtr100)。
 >
 > 通过 API 上传的调优文件，在百炼控制台模型调优页面与 API 调用中均可见可用。
 >
