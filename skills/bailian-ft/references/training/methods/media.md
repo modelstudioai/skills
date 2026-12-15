@@ -15,7 +15,7 @@
 
 ## 图像生成
 
-若 `bl finetune capability --base-model` 正常退出但 JSON 含 `error`，记录公共基模目录未命中。对官方图像微调指南列出的精确型号，用同空间的 `bl finetune params --base-model "$base_model" --training-type sft-lora` 核对生成类型和训练参数，再用本行实际训练、验证文件预演。授权覆盖且预演保留原方案时，按唯一名称对账并提交一次，以平台返回的任务 ID 确认受理。若精确参数接口也拒绝本型号或生成类型，保留请求号并停在该步。开发图像调用成功只计入推理验证。[官方图像微调型号与流程](https://help.aliyun.com/zh/model-studio/wan-image-generation-finetune-guide)
+若 `bl finetune capability --config "$profile" --base-model "$base_model" --output json` 正常退出但 JSON 含 `error`，记录公共基模目录未命中。对官方图像微调指南列出的精确型号，用同空间的 `bl finetune params --config "$profile" --workspace-id "$workspace_id" --base-model "$base_model" --training-type sft-lora` 核对生成类型和训练参数，再用本行实际训练、验证文件预演。授权覆盖且预演保留原方案时，按唯一名称对账并提交一次，以平台返回的任务 ID 确认受理。若精确参数接口也拒绝本型号或生成类型，保留请求号并停在该步。开发图像调用成功只计入推理验证。[官方图像微调型号与流程](https://help.aliyun.com/zh/model-studio/wan-image-generation-finetune-guide)
 
 在北京地域用万相生成指定风格或主体的图片，先核对[图像训练数据](../../data/image.md)。文生图用 `generation_type=t2i`，带参考图用 `i2i`。显式验证包若被本地训练图片数检查拒绝，按[验证包的角色检查与上传](../../data/image.md)保留该分组。保留参考图的张数、顺序和独立验证包；用 Files ID、使用多图或预演时显式指定生成类型。
 

@@ -11,7 +11,7 @@
 
 ## 确定本次超参
 
-1. 沿用[已经核对的 profile 和工作空间](../setup/authentication.md#核对所选-profile)、精确基模和训练方式。文本入口支持 SFT、SFT-LoRA、DPO、DPO-LoRA 和 CPT。查询原组合可用的参数：
+1. 按[站点配置与自动路由](../setup/site-routing.md#按命令选路)核对能力目录和模型请求的实际地域，再沿用[原 profile 和工作空间](../setup/authentication.md#核对所选-profile)、精确基模和训练方式。文本入口支持 SFT、SFT-LoRA、DPO、DPO-LoRA 和 CPT。查询原组合可用的参数：
 
    ```bash
    bl finetune params --config "$profile" --workspace-id "$workspace_id" \

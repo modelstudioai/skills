@@ -10,6 +10,8 @@
 
 ## 部署前询价
 
+国际站先[核对站点与地域](../setup/site-routing.md)。服务部署范围和账号站点分别取证。核实[共享部署计价](https://www.alibabacloud.com/help/en/model-studio/model-deployment-token)和报价原始币种，缺价或仅有默认 CNY 不代表免费或本单使用人民币。
+
 先在[原空间的模型目录](overview.md#查精确产物和模板)确认发布产物、方案和模板。需要新报价时，用 `bl deploy price --help` 核对本机支持的方案和参数，再用该命令查控制台价格。沿用[已认证的控制台 profile](../setup/authentication.md)、站点、地域和工作空间。计价目录未找到原产物时，先核对该空间中两个目录的模型 ID 对应关系。同名模型、另一个地域或另一个模板的金额只适用于其原对象。
 
 以下 Bash 数组供同一终端复用，`model_name` 是已经核实的目标模型 ID。
