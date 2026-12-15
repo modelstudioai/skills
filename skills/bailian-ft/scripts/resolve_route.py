@@ -103,7 +103,9 @@ def verify(cfg, name, fields, env, auth, path, argv):
     if auth == "console":
         oauth = cfg.get("aliyun_oauth") or {}
         if oauth.get("console_enabled"):
-            require(all(oauth.get(k) == fields[k] for k in ("console_site", "console_region")),
+            # bl profileSite treats OAuth records saved before international support as domestic.
+            require(oauth.get("console_site", "domestic") == fields["console_site"]
+                    and oauth.get("console_region") == fields["console_region"],
                     "OAuth 会话的站点或地域与目标不一致，请在该站点重新授权")
         return None
     active = cfg.get("active") or {}
