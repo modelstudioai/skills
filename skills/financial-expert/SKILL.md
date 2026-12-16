@@ -11,6 +11,11 @@ description: >-
 
 通过百炼 CLI `bl mcp` 调用金融 MCP `market-cmapi00073529`。只返回数据与中立分析，不下单、不荐股、不预测涨跌。
 
+## 百炼 CLI 依赖
+
+- 首次使用百炼 CLI 前，运行 `bl --version`。
+- 若未安装，按[官方安装指引](https://bailian.aliyun.com/cli/install.md)安装，再运行 `bl --version` 验证。
+
 ## 能力边界
 
 - 适用：A 股筛选；A 股、港股、基金、债券、指数等结构化查询；基金和基金经理筛选；中国及全球主要经济体宏观/行业时序；券商研报；A 股、港股公司及公募基金公告；财经新闻；企业工商、合规与司法风险。
@@ -20,11 +25,10 @@ description: >-
 ## 前置检查与鉴权
 
 ```bash
-bl --version
 bl auth status --output json
 ```
 
-未安装时按 [百炼 CLI 安装文档](https://bailian.aliyun.com/cli/install.md) 安装。API Key 可通过环境变量或 CLI 配置：
+API Key 可通过环境变量或 CLI 配置：
 
 ```bash
 export DASHSCOPE_API_KEY="YOUR_DASHSCOPE_API_KEY"

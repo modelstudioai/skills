@@ -26,6 +26,13 @@ The look is the modern editorial paper-collage popularized by Vox explainers and
 like Stav Zilber / rom1trs: hand-cut paper cut-outs, torn edges, tape, halftone dots,
 newspaper clippings, bold flat color per beat, big cut-out headlines.
 
+## Bailian CLI
+
+Automated production requires Bailian CLI 1.14.3 or later. Use the guide below to upgrade. Skip setup for manual prompt packs.
+
+- Run `bl --version` before using Bailian CLI for the first time.
+- If the CLI is missing, follow the [official installation guide](https://bailian.aliyun.com/cli/install.md), then run `bl --version` again to verify the installation.
+
 ## The core idea (read this first)
 
 The Vox collage look and the collage motion are **two different steps**:
@@ -44,7 +51,6 @@ between "a real Vox collage" and "a moving PowerPoint".
 
 ## Prerequisites (check, don't skip)
 
-- `bl --version` — requires Bailian CLI 1.14.3 or newer.
 - `bl auth status` — if unauthenticated, run `bl auth login --api-key <key>` and stop until login succeeds.
 - `command -v ffmpeg ffprobe` — required for assembly (`brew install ffmpeg` on macOS).
 - `python3 -c "import PIL"` — Pillow, for captions/watermark overlays.
