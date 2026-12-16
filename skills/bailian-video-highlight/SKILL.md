@@ -7,6 +7,13 @@ description: 长视频高光剪辑工作流（阿里云百炼 ASR 版）。把�
 
 输入一条长视频，输出几条**带硬字幕的核心片段** + 一份字幕稿 + 一份修正报告。判片靠字幕，切片靠 ffmpeg，转写靠百炼 `bl speech recognize`。
 
+## 百炼 CLI 依赖
+
+下文的 `doctor` 自检已包含版本检查。安装后重新自检即可。
+
+- 首次使用百炼 CLI 前，运行 `bl --version`。
+- 若未安装，按[官方安装指引](https://bailian.aliyun.com/cli/install.md)安装，再运行 `bl --version` 验证。
+
 ## 产物
 
 ```
@@ -39,7 +46,6 @@ python <skill_dir>/scripts/highlight_clip.py doctor
 
 会报：ffmpeg 路径与是否有 `subtitles`(libass) / `drawtext` 滤镜、ffprobe 是否存在（可选）、`bl` 版本与鉴权状态。
 
-- 若未安装百炼 CLI，按[官方指引](https://bailian.aliyun.com/cli/install.md)安装，运行 `bl --version` 验证后重试自检。
 - 没有 ffmpeg → 先装。脚本会兜底用 `imageio-ffmpeg` 自带的静态版，但它**不含 ffprobe**（脚本能用 `ffmpeg -i` 解析时长，所以能跑）。
 - 调 `bl` 前按 `bailian-protocol` 走一遍：确认用户同意用百炼、检查版本预检、命令加调用归因（`BAILIAN_SKILL_NAME`）。ASR 要花钱，长视频先估算。
 

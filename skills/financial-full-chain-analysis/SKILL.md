@@ -8,6 +8,13 @@ version: 1.0.0
 
 # Financial Full-Chain Analysis
 
+## 百炼 CLI 依赖
+
+通过 `finance_api.py` 或 `bl mcp call` 取数时需要百炼 CLI。
+
+- 首次使用百炼 CLI 前，运行 `bl --version`。
+- 若未安装，按[官方安装指引](https://bailian.aliyun.com/cli/install.md)安装，再运行 `bl --version` 验证。
+
 ## 场景路由
 
 收到用户请求后，先识别意图并路由到对应场景。每个场景的完整工作流、约束和输出规范在对应的参考文件中，**进入场景后必须先读取该场景的 skill.md 参考文件**。
@@ -44,8 +51,6 @@ version: 1.0.0
 - 拿不准时，最多问 1 个澄清问题，不要反复确认。
 
 ## MCP 服务配置
-
-首次通过 `finance_api.py` 或 `bl mcp call` 取数前，运行 `bl --version`。若未安装百炼 CLI，按[官方指引](https://bailian.aliyun.com/cli/install.md)安装后复查。
 
 | 服务代码 | 服务名称 | 必需 | 用途 |
 |---------|---------|------|------|

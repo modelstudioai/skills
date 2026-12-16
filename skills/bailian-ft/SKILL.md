@@ -5,6 +5,15 @@ description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费�
 
 # 百炼模型微调
 
+## 百炼 CLI 依赖
+
+按[首跑说明](references/setup/overview.md)查找已有 CLI。仅检查环境时只执行第一步，报告缺项即可。
+
+- 首次使用百炼 CLI 前，运行 `bl --version`。
+- 若未安装，按[官方安装指引](https://bailian.aliyun.com/cli/install.md)安装，再运行 `bl --version` 验证。
+
+## 任务入口
+
 **用户要检查新版、更新或升级 `bailian-ft` 本身时**，先读[更新已安装的 Skill](references/setup/update.md)。核对当前入口、原安装渠道和范围。问方法或只检查时不写入，明确要求更新时只更新目标副本，再从原入口验证。更新训练任务或升级 `bl` 时不触发本流程。
 
 **“我现在用哪个账号”“换个中国站账号”“加个账号”“切回原账号”**，先读[同一站点切换账号](references/setup/site-routing.md#同一站点切换账号)。换账号时先确定目标身份，再选配置。同站同地域也不能沿用当前账号代办。默认只对本次任务生效，明确要求才更改默认项。“切回去”按上次操作恢复账号或站点，缺少原记录时先确认。
@@ -77,7 +86,7 @@ Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用
 
 | 用户目标 | 按需阅读 |
 | --- | --- |
-| 首次使用、缺少 bl 或只检查本机运行条件 | 按[首跑](references/setup/overview.md)运行 `bl --version`。仅检查时报告缺项即可，需要安装时参照[官方指引](https://bailian.aliyun.com/cli/install.md)并复查 |
+| 首次使用、缺少 bl 或只检查本机运行条件 | [首跑](references/setup/overview.md) |
 | 选择生产站点和地域、按站查文档或排查能力查询串区 | [站点配置与自动路由](references/setup/site-routing.md) |
 | 检查身份、工作空间或处理鉴权阻塞 | [认证](references/setup/authentication.md) |
 | 想查当前是预发还是生产、切换环境，或在预发训练、部署、查 RL/OPD 任务 | 先[识别控制面并给每条命令指定环境](references/setup/pre-release.md)，再核对该命令的实际网关。 |

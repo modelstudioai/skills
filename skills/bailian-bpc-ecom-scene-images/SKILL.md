@@ -13,6 +13,13 @@ metadata:
 > 地域与计价：源案例实测于中国大陆站，价格取官方价目镜像（2026-11-16）；其他站点价格与模型可用性以控制台计价页、下单时服务端提示为准。
 > **复核档位**：源案例端到端（2026-11-16，2.9.0）；本包于 2026-11-30（bailian-cli 2.13.0，config `default`，region cn-beijing，鉴权 API Key）完成 help 存在性 + `--dry-run` 参数面探活 + 两个脚本本地实跑；**生成与审计的真实计费链路本轮未复跑**。
 
+## 百炼 CLI 依赖
+
+需要百炼 CLI 2.9.0 或更高版本。版本过低时按下方指引升级并复查。
+
+- 首次使用百炼 CLI 前，运行 `bl --version`。
+- 若未安装，按[官方安装指引](https://bailian.aliyun.com/cli/install.md)安装，再运行 `bl --version` 验证。
+
 ## 一、场景与结果
 
 **为谁**：手里有白底商品图、要出主图/详情页/种草/海报等多张场景营销图的电商运营与设计同学。不想为每个场景重拍或外包设计，希望一条链路让模型换场景（含模特穿搭），但**商品主体一个细节都不许变**，并且每张图过验收才交付。
@@ -102,16 +109,11 @@ audit.md（固定八列：场景/主体锚逐项/大字逐字/小字/水印/人�
 
 **包内资源**：[references/prompt-templates.md](references/prompt-templates.md)（锚模板、四场景清单、约束块三件套、审计与裁剪复核模板、品类实例化映射）、[references/error-catalog.md](references/error-catalog.md)（实测报错与坑位库、改参与停手分界）、[references/params-and-costs.md](references/params-and-costs.md)（参数取值来源、计价口径、证据边界）、[scripts/whitespace_gate.py](scripts/whitespace_gate.py)（留白 gate 像素复核，**需要执行**）、[scripts/compose_crops.py](scripts/compose_crops.py)（多图核对前本地拼成单图，**需要执行**）、[scripts/requirements.txt](scripts/requirements.txt)（两个脚本共用的可选依赖清单）。
 
-## 百炼 CLI 依赖
-
-- 起步先确认命令面：`bl --version`。
-- 找不到 `bl`：请阅读官方安装指引 https://bailian.aliyun.com/cli/install.md ，按当前操作系统与 Node.js 环境安装阿里云百炼 CLI，装完重新运行 `bl --version` 确认后再继续。
-- 本案例要求 bailian-cli ≥ 2.9.0（源案例 2.9.0 端到端实测；本包引用 flag 于 2.13.0 复核 help）。已安装且版本满足就继续；不满足先升级再执行；升级后主流程未复测的，如实写进文件头复核档位。
-- 鉴权：生成与审计命令（`bl image edit`、`bl vision describe`）走 **API Key**，`bl auth status` 本身无需鉴权；**`bl usage` 全系走 Console**（纯 API Key 环境实测 `exit 3`，见⑦）。未安装或鉴权失败时**停手**把原文回传给用户，不要改用其他生图服务兜底。
-
 ## 三、前置准备
 
-- **CLI 与鉴权**：起步检查、安装路径与鉴权分面见上「百炼 CLI 依赖」节；当前 config 与鉴权状态用 `bl auth status` 确认。
+- **版本复核**：升级后若未复测主流程，在文件头注明。
+- **登录状态**：用 `bl auth status` 确认当前 config 与鉴权状态。
+- 鉴权：生成与审计命令（`bl image edit`、`bl vision describe`）走 **API Key**，`bl auth status` 本身无需鉴权；**`bl usage` 全系走 Console**（纯 API Key 环境实测 `exit 3`，见⑦）。未安装或鉴权失败时**停手**把原文回传给用户，不要改用其他生图服务兜底。
 - **多 config / 站点预检**：`bl auth status --output json` 不止看 `authenticated`，还要看 `config`（用哪个 profile）、`api_key.base_url`（决定 region 与计价口径）、`console` 是否存在。多 profile 环境下先确认目标 config 的额度与计费模式——本案例曾在 intl profile 上因免费额度耗尽而整轮 403 停摆；`bl usage freetier --off --model <名>`（或 `--all --yes`，改的是"额度用尽即停"的保护）一类改状态操作**必须经用户确认**，agent 不得自行加 `--yes`。
 - **命令面检查**：`bl image edit --help`，确认 `--watermark`、`--prompt-extend`、`--size`、`--negative-prompt`、`--image`（可重复）存在。缺任一 flag 说明 CLI 版本偏旧，先升级再往下走。
 - **输入材料**：一张商品图（png / jpg / webp 实测均可直接传 `--image`，无需预转码；主体清晰、光照均匀），可选一张模特参考图（要系列图同一张脸时用）。**源图小字清晰度是保真上限**：源图里糊的字，模型不会变清晰（实测维持源图水平）。源图带水印可以——约束块里的去水印句实测有效，但要先观察、并在审计里逐处核对；模特参考图的水印与叠加字须逐处列明进约束块。

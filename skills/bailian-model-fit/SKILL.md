@@ -11,6 +11,13 @@ metadata:
 
 基于账号真实调用数据，评估当前模型档位与业务任务的匹配程度。先分析近 7 天调用量最高的非 embedding 模型及其平均耗时，再在推理日志可用时结合任务内容和 token 结构，输出“档位可能偏重”“调用过度集中”的诊断与更轻档位、任务拆分建议。脚本完全自包含（`SKILL.md` + `scripts/advisor.mjs`），不依赖宿主应用代码；`bl advisor recommend` 仅作为可选参考，默认不调用。
 
+## 百炼 CLI 依赖
+
+仅在运行本地脚本时检查。若宿主已提供 CLI，按「前置条件」中的实际路径执行以下命令。
+
+- 首次使用百炼 CLI 前，运行 `bl --version`。
+- 若未安装，按[官方安装指引](https://bailian.aliyun.com/cli/install.md)安装，再运行 `bl --version` 验证。
+
 ## 与其他技能的分工（硬边界）
 
 | 技能 | 回答的问题 | 负责的内容 |
@@ -35,8 +42,6 @@ metadata:
 以下意图**不要**用本 Skill：费用为什么涨、账单多少、余额还能用几天、怎么降低账单（用 `bailian-cost-check`）；接口报错、429 限流、失败率升高（用 `bailian-api-health`）。
 
 ## 前置条件
-
-使用本地脚本时，按下表定位百炼 CLI，用实际入口检查版本（如 `bl --version`）。若未安装，按[官方指引](https://bailian.aliyun.com/cli/install.md)安装后复查。
 
 | 依赖 | 要求 |
 | --- | --- |

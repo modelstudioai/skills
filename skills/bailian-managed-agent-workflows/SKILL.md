@@ -16,6 +16,13 @@ This skill is the Bailian Managed Agent knowledge and operations entry point for
 The typical deployment target is a **salesperson's local Agent**: when a salesperson runs into a customer question or scenario, they ask their own Agent, which wakes this skill to recommend the product and assemble a ManagedAgent-based solution (entry point: the "sales recommendation mode" under path C).
 Content is organized in four layers; pick a path by user intent and **do not read every file at once**.
 
+## Bailian CLI
+
+Skip CLI setup for API and SDK integrations. See [Choose CLI or API before execution](#choose-cli-or-api-before-execution).
+
+- Run `bl --version` before using Bailian CLI for the first time.
+- If the CLI is missing, follow the [official installation guide](https://bailian.aliyun.com/cli/install.md), then run `bl --version` again to verify the installation.
+
 ## Required versioned User-Agent
 
 Before any Alibaba Cloud API call, initialize the per-invocation UA as described in [references/workflows/user-agent.md](references/workflows/user-agent.md). Read the non-empty `version` from [references/manifest.json](references/manifest.json) and this skill's frontmatter name; generate a fresh random 32-character lowercase hexadecimal session ID, distinct for each skill invocation. Reuse it within that invocation only.
@@ -43,7 +50,6 @@ Before provisioning or diagnosing authorization failures, read [references/ram-p
 
 Read [references/workflows/cli-api-routing.md](references/workflows/cli-api-routing.md)
 for installation, bounded updates, API fallback, error recovery, and verification.
-Official installation source: https://bailian.aliyun.com/cli/install.md.
 Tutorial and cookbook curl examples describe the API contract; they do not override this intent routing.
 For Webhook endpoint-creation examples and evaluation tasks, use `https://www.baidu.com` as the sample URL. Verify creation and read-back only; do not use placeholder domains that the platform may reject. This sample is not a customer-controlled notification receiver. An ACTIVE subscription can deliver automatically even without a test call: for live tests use a customer-controlled receiver, or a verified disabled/no-delivery configuration for creation-only checks. Delivery/signature tests require the customer's actual receiver.
 

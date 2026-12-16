@@ -18,6 +18,13 @@ description: >-
 把「arxiv_paper MCP（论文获取）+ 百炼知识库 RAG（检索 grounding）」双件套的运行时脚本随技能挂载，
 会话开箱即用。**脚本环境无关：不需要按会话修改任何代码。**
 
+## 百炼 CLI 依赖
+
+优先使用原生知识库工具。仅在选择 CLI 路径时执行下列步骤。缺少 CLI 时默认使用检索脚本，除非用户指定使用 CLI。
+
+- 首次使用百炼 CLI 前，运行 `bl --version`。
+- 若未安装，按[官方安装指引](https://bailian.aliyun.com/cli/install.md)安装，再运行 `bl --version` 验证。
+
 ## 工作空间与知识库配置
 
 * 使用你有权限的百炼工作空间。设定 `WORKSPACE_ID` 或 `BAILIAN_WORKSPACE_ID`，并通过智能体环境变量或密钥库配置 `DASHSCOPE_API_KEY`。
@@ -38,7 +45,7 @@ find /mnt /root -maxdepth 6 -type d -name "paper-rag-tools" 2>/dev/null | head -
 ## 知识库检索：三层兜底（上层缺失不算阻塞）
 
 1. **原生 KB 检索工具**：会话发现平台绑定工具（如 `search_knowledgebases`）时优先用，来源字段同样写入 sources.json。
-2. **百炼 CLI（可选）**：先运行 `bl --version`。未安装时默认进入第 3 层。若用户指定使用 CLI，按[官方指引](https://bailian.aliyun.com/cli/install.md)安装后复查。已安装时运行 `bl knowledge search --workspace-id "${WORKSPACE_ID:-$BAILIAN_WORKSPACE_ID}" --agent-id "$RAG_AGENT_ID" --query "<检索词>" --output json`。CLI 或检索服务不可用时，进入第 3 层。
+2. **百炼 CLI（可选）**：已安装时运行 `bl knowledge search --workspace-id "${WORKSPACE_ID:-$BAILIAN_WORKSPACE_ID}" --agent-id "$RAG_AGENT_ID" --query "<检索词>" --output json`。CLI 或检索服务不可用时，进入第 3 层。
 3. **本技能脚本**：
 
 ```bash
