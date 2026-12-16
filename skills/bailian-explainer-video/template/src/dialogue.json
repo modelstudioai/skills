@@ -1,0 +1,11 @@
+{
+  "s1": {
+    "question": "问句占位？",
+    "answer": "答句占位。",
+    "questionRole": "提问者",
+    "answerRole": "讲解者",
+    "questionSeconds": 2,
+    "answerSeconds": 3,
+    "answerScale": 1
+  }
+}

@@ -1,23 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""compose_crops.py — 把多张裁剪图本地拼成单图（需要执行，不是阅读材料）
+# 历史背景（非永久限制）：2026-11-30 在 bailian-cli 2.13.0 实测 bl vision describe 的 --image
+# 不接受重复指定（exit 2），而 bl image edit 的 --image 可重复，两者语义不通用。因此多图核对
+# 改为本地拼成一张有序单图，再用单个 --image 送 vision，并在 prompt 开头按左右顺序声明角色。
+"""compose_crops.py — 本地把多张裁剪图拼成有序单图（需执行，不是阅读材料）。
 
-为什么需要：`bl vision describe` 的 --image **不支持重复**（实测 exit 2：参数 --image 不能重复指定。
-2026-11-30，bailian-cli 2.13.0；对照 `bl image edit --image` 可重复，两命令语义不通用）。
-多图核对（面部三方比对、脚部/胸口多区并列）改为本地拼成一张有序单图，再用单个 --image 送
-vision，并在 prompt 开头按左右顺序声明每张图的角色。全程本地，无网络、无计费。
-
-用法:
-    python3 scripts/compose_crops.py crops/face-ref.png crops/face-m2.png crops/face-m3.png \
-        --box 30,10,70,55 --out crops/face-montage.png
-    python3 scripts/compose_crops.py a.png b.png --height 512 --gap 16 --out crops/m.png
-    python3 scripts/compose_crops.py a.png b.png --guide-only     # 只要左右顺序说明
-
---box ＝ 统一裁剪框 左,上,右,下（单位＝各自图的百分比 0-100），对每张输入图同框；不传用整图。
-拼接顺序＝命令行参数顺序（从左到右）。
-
-退出码: 0 = 已写出拼接图（或 --guide-only 成功）；2 = 参数错误；3 = 依赖缺失或图片读写失败。
-依赖: python3 >= 3.8 与 Pillow（见同目录 requirements.txt）。
+全程本地，无网络、无计费。参数与裁剪框格式见 --help；拼接顺序＝参数顺序（从左到右）。
+退出码：0 已写出或 --guide-only 成功；2 参数错误；3 依赖缺失或图片读写失败。
+依赖与环境分层见同目录 requirements.txt 及 SKILL.md「运行环境分层」。
 """
 import argparse
 import sys
@@ -68,6 +58,16 @@ def main(argv=None):
     if not ns.out:
         print("需要 --out 指定输出路径（或改用 --guide-only）", file=sys.stderr)
         return 2
+
+    # 环境分层：--guide-only 只用标准库（Python>=3.8）；真实读图路径需要 requirements.txt
+    # 固定的 Pillow 候选，而该候选要求 Python>=3.11。不满足就阻断像素路径并给出降级口径，
+    # 不静默跳过依赖后声称功能可用，也不自动安装。
+    if sys.version_info < (3, 11):
+        print("图像拼接路径需要 Python >= 3.11（requirements.txt 固定的 Pillow 候选要求），当前 %d.%d。"
+              % sys.version_info[:2], file=sys.stderr)
+        print("可选：用 --guide-only 取左右顺序说明后逐图核对；或在满足版本的环境里安装依赖；"
+              "或改为主观逐图核对并在 audit.md 注明降级。", file=sys.stderr)
+        return 3
 
     try:
         from PIL import Image, ImageOps

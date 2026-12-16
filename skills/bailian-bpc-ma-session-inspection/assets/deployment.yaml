@@ -1,0 +1,20 @@
+# 用于对照更新已有部署。在实际键下合并字段，保留无关配置。不要重复创建部署。
+# 下列键、资源名均为示例。agent_version 的占位符需替换为不带引号的正整数。
+deployments:
+  session-inspection:
+    name: session-inspection
+    agent: session-inspector
+    agent_version: <巡检 Agent 的实际版本号>
+    environment: bailian-cli-default
+    vaults: [session-inspection-vault]
+    environment_variables:
+      TARGET_AGENT_ID: "<业务 Agent 远端 ID>"
+      MONITOR_AGENT_ID: "<巡检 Agent 远端 ID>"
+      BAILIAN_BASE_URL: "https://<工作空间主机>/api/v1/agentstudio"
+      INSPECTION_DEPLOYMENT_NAME: session-inspection
+    initial_events:
+      - type: user.message
+        content: "执行本轮会话巡检并生成报告。"
+    schedule:
+      expression: "0 2 * * *"
+      timezone: Asia/Shanghai

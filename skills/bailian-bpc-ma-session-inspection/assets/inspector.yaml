@@ -1,0 +1,24 @@
+# 合并到 agents.yaml 的同名映射。已有环境时复用实际逻辑名，保留现有网络限制。
+# 本片段引用项目已有的 Vault，发布前替换 Vault 名和官方 Skill 的两个占位符。
+environments:
+  bailian-cli-default:
+    name: bailian-cli-default
+    config:
+      type: cloud
+      networking:
+        type: unrestricted  # 先确认允许沙箱出网。Vault 必须单独限制凭证可用的主机。
+      packages:
+        npm: ["bailian-cli"]
+
+agents:
+  session-inspector:
+    model: auto
+    instructions: ./inspection-prompt.md
+    environment: bailian-cli-default
+    vault: session-inspection-vault
+    tools:
+      builtin: [bash]
+    skills:
+      - type: official
+        skill_id: "<官方 bailian-cli 的 id>"
+        version: "<同一条目的 latest_version>"
