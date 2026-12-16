@@ -42,7 +42,7 @@
 | 生产授权方式与适用场景 | Console 和阿里云 OpenAPI 如何鉴权、续期 | 登录时如何处理普通模型 API Key |
 | --- | --- | --- |
 | [OAuth 委托](#oauth-委托登录) · `bl auth login --oauth`。本人首次授权，之后定时执行 | 授权码换 OAuth access token 和 refresh token，再换临时 STS。STS 用于 OpenAPI 签名，也用于调用 `GenerateCLIAccessToken` 取得 Console 令牌。CLI 在请求需要时续期，委托失效后由本人重新授权。 | 保留已有模型 Key。OAuth 登录不校验或创建模型 Key。训练、上传或推理需要 Key 时，先复用目标空间的有效 Key，缺少时单独配置。 |
-| [RAM 机器身份](#用-ram-aksk-无人值守访问生产控制台) · `bl auth login --open-api` 打开配置指引。适合无人值守作业 | 用已授权 AK/SK 签名调用 OpenAPI，换取并校验 Console 令牌。后续请求可复用令牌，缺失或会话过期时按需再换。长期 AK 由持有方轮换，外部提供的 STS 由上游续供。 | 使用 AK/SK 的 CLI 登录步骤只换控制台令牌，不会签发或轮换模型 Key。已有模型 Key 可继续用，缺少时与 OAuth 一样单独配置。 |
+| [RAM 机器身份](#用-ram-aksk-无人值守访问生产控制台) · `bl auth login --open-api` 打开配置指引。适合无人值守作业 | 用已授权 AK/SK 签名调用 OpenAPI，换取并校验 Console 令牌。后续请求可复用令牌，缺失或会话过期时按需再换。长期 AK 由持有方轮换，外部提供的 STS 由上游续供。 | 使用 AK/SK 的 CLI 登录步骤只换控制台令牌，不会签发或轮换模型 Key。只有已核实属于目标账号和空间的模型 Key 才可继续用，缺少时与 OAuth 一样单独配置。 |
 | [控制台网页登录](#控制台网页登录) · `bl auth login --console`。适合本人临时操作 | 浏览器回传 Console 令牌。单独使用网页登录时，按 24 小时会话使用，到期由本人重新登录。需要直接签名调用 OpenAPI 时另用 RAM 或 OAuth。 | 生产环境下，当前 profile 尚未保存模型 Key 时，CLI 会请求登录页一并提供普通 Key（`needapikey=true`）。页面可按权限引导创建，回调带回 Key 才保存。若只带回令牌，训练仍需补 Key。有已存 Key 时，CLI 不再主动请求创建。 |
 
 只查控制台工作空间，匹配到原 `workspaceId` 即可。既要查空间又要跑训练，使用同一目标空间分别验证 `bl workspace list` 和 `bl finetune params`。前者成功、后者缺 Key 时，保留原登录方式，[补模型 Key 并重试超参查询](#为训练配置模型-api-key)。管理面令牌续期不会轮换普通模型 Key。[OAuth 换取 STS 和 Console 令牌](https://github.com/modelstudioai/cli/blob/457544bf/packages/commands/src/commands/auth/aliyun.ts#L741-L779) · [RAM 换取令牌](https://github.com/modelstudioai/cli/blob/457544bf/packages/commands/src/commands/auth/login.ts#L558-L585) · [网页登录回调](https://github.com/modelstudioai/cli/blob/457544bf/packages/commands/src/commands/auth/login-console.ts#L578-L609)
@@ -76,6 +76,8 @@ bl auth login --oauth --config "$profile" --console-site "$console_site" --conso
 **以原查询验收。** 登录成功后[列出工作空间](#查询目标工作空间)并精确核对原 `workspaceId`，再重试原只读操作。空间不可见或权限不足时核对成员与业务授权。仅查工作空间时，到这里即可交付。若原任务是上传、训练或模型调用，接着按下节核对模型 Key。 [CLI 认证命令](https://github.com/modelstudioai/cli/blob/main/skills/bailian-cli/reference/auth.md)
 
 ### 为训练配置模型 API Key
+
+**切换 OAuth 或 RAM 身份时主动提醒用户同步核对模型 API Key。** 重新授权、临时换号和切回时都按[切换时的 API Key 提醒](site-routing.md#切换时的-api-key-提醒)交付。检查当前进程的 `DASHSCOPE_API_KEY` 和配置中的 Key 是否属于目标账号、地域和空间。仍指向旧账号时改用目标凭证，不要求用户把 Key 发到会话里。
 
 同一 profile 的 `bl workspace list` 成功只验证了控制台访问。OAuth 登录保留已有的模型 Key；首次登录时若没有 Key，OAuth 不会签发。看到 `API key (model): not configured` 或 `No API key found` 时，复用目标空间已有的管理面身份，直接补训练凭证。
 
