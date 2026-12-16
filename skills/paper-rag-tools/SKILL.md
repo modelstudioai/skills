@@ -38,7 +38,7 @@ find /mnt /root -maxdepth 6 -type d -name "paper-rag-tools" 2>/dev/null | head -
 ## 知识库检索：三层兜底（上层缺失不算阻塞）
 
 1. **原生 KB 检索工具**：会话发现平台绑定工具（如 `search_knowledgebases`）时优先用，来源字段同样写入 sources.json。
-2. **百炼 CLI（仅当已安装）**：运行 `bl knowledge search --workspace-id "${WORKSPACE_ID:-$BAILIAN_WORKSPACE_ID}" --agent-id "$RAG_AGENT_ID" --query "<检索词>" --output json`。CLI 或检索服务不可用时，进入第 3 层。
+2. **百炼 CLI（可选）**：先运行 `bl --version`。未安装时默认进入第 3 层。若用户指定使用 CLI，按[官方指引](https://bailian.aliyun.com/cli/install.md)安装后复查。已安装时运行 `bl knowledge search --workspace-id "${WORKSPACE_ID:-$BAILIAN_WORKSPACE_ID}" --agent-id "$RAG_AGENT_ID" --query "<检索词>" --output json`。CLI 或检索服务不可用时，进入第 3 层。
 3. **本技能脚本**：
 
 ```bash

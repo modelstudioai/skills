@@ -363,7 +363,7 @@ This mode is especially useful for:
 
 ## CLI Quick-Start (for users who want to run it immediately)
 
-If the user has `bailian-cli` installed, they can run the prompt directly:
+Writing prompts requires no CLI. To generate a video with Bailian CLI, run `bl --version` first. If the CLI is missing, follow the [installation guide](https://bailian.aliyun.com/cli/install.md) and check again.
 
 ```bash
 # Text-to-video (no input image)

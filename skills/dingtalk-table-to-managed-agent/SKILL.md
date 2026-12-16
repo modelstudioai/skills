@@ -32,7 +32,7 @@ metadata:
 | Node.js ≥ 18.17 | — |
 | mcporter | `npm install -g mcporter` |
 | 钉钉 AI 表格 MCP | `mcporter config add dingtalk-ai-table --url "<Streamable HTTP URL>"`，URL 从 <https://mcp.dingtalk.com/#/detail?mcpId=9555&detailType=marketMcpDetail> 复制 |
-| bailian-cli | `npm install -g bailian-cli` 然后 `bl skill init` |
+| bailian-cli | 先运行 `bl --version`。若未安装，按[官方指引](https://bailian.aliyun.com/cli/install.md)安装后复查。缺少配套 Skills 时执行 `bl skill init` |
 | 百炼鉴权 | `bl auth login --api-key <key>` |
 
 检查：`node scripts/check_env.js`，加 `--install` 自动装 CLI。

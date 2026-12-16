@@ -77,7 +77,7 @@ Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用
 
 | 用户目标 | 按需阅读 |
 | --- | --- |
-| 首次使用、缺少 bl 或只检查本机运行条件 | [首跑](references/setup/overview.md) |
+| 首次使用、缺少 bl 或只检查本机运行条件 | 按[首跑](references/setup/overview.md)运行 `bl --version`。仅检查时报告缺项即可，需要安装时参照[官方指引](https://bailian.aliyun.com/cli/install.md)并复查 |
 | 选择生产站点和地域、按站查文档或排查能力查询串区 | [站点配置与自动路由](references/setup/site-routing.md) |
 | 检查身份、工作空间或处理鉴权阻塞 | [认证](references/setup/authentication.md) |
 | 想查当前是预发还是生产、切换环境，或在预发训练、部署、查 RL/OPD 任务 | 先[识别控制面并给每条命令指定环境](references/setup/pre-release.md)，再核对该命令的实际网关。 |

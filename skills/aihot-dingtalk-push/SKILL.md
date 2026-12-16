@@ -29,6 +29,8 @@ description: "部署「AIHOT 钉钉精选推送」机器人：使用钉钉 MCP �
 
 ## 阶段 0　收集前置值
 
+首次调用百炼 CLI 前运行 `bl --version`。若未安装，按[官方指引](https://bailian.aliyun.com/cli/install.md)安装后复查。
+
 以下取值无法自行获取，须向用户索取或指示用户在对应控制台操作。
 
 | 取值 | 获取方式 |

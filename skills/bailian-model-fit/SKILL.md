@@ -36,6 +36,8 @@ metadata:
 
 ## 前置条件
 
+使用本地脚本时，按下表定位百炼 CLI，用实际入口检查版本（如 `bl --version`）。若未安装，按[官方指引](https://bailian.aliyun.com/cli/install.md)安装后复查。
+
 | 依赖 | 要求 |
 | --- | --- |
 | `bl`（bailian-cli） | 优先用 `BAILIAN_BIN`（宿主注入的随包 `bailian.mjs`，用 `BAILIAN_NODE` 或本机 `node` 启动）；该路径无效时回退 `PATH`、`/opt/homebrew/bin`、`/usr/local/bin`、`~/.npm-global/bin`、`~/.nvm/versions/node/*/bin` |

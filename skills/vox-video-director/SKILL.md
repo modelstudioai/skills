@@ -44,7 +44,7 @@ between "a real Vox collage" and "a moving PowerPoint".
 
 ## Prerequisites (check, don't skip)
 
-- `bl --version` — requires Bailian CLI 1.14.3 or newer.
+- `bl --version` — requires Bailian CLI 1.14.3 or newer. If missing or older, follow the [installation guide](https://bailian.aliyun.com/cli/install.md) and check again.
 - `bl auth status` — if unauthenticated, run `bl auth login --api-key <key>` and stop until login succeeds.
 - `command -v ffmpeg ffprobe` — required for assembly (`brew install ffmpeg` on macOS).
 - `python3 -c "import PIL"` — Pillow, for captions/watermark overlays.

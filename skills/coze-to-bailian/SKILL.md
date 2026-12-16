@@ -37,7 +37,7 @@ metadata:
 
 1. 接续任务先读取已有 manifest、迁移状态、用户已选类型和已授予的建库/计费授权，查询已创建资源后继续。操作结果不明时先查状态，避免重复上传、建表或建库；不自动删除旧资源。
 2. 如环境提供 `bailian-cli` / `bailian-protocol`，按其共享版本、鉴权和调用归因协议执行。未提供时，下载和表格修复仍可独立运行；执行 `bl` 前用当前 `--help` 核实命令及鉴权，不猜不存在的参数。已有 CLI 不因迁移而自动升级。
-3. 需要安装 CLI 时使用 Node.js ≥18.17.0 和 `npm install -g bailian-cli`。`bl --version`、`bl auth status`、目标空间的 `bl knowledge list --biz-from coze --output json` 正常返回后继续。Console 登录用 `bl auth login --console`，国际站加 `--console-site international`；已有 API Key 用 CLI 支持的环境变量或本地鉴权，避免把 Key 写进命令、日志和技能包。Token Plan 等订阅制 Key 不能替代知识库所需的普通 API Key。
+3. 首次使用百炼 CLI 前运行 `bl --version`。若未安装，按[官方指引](https://bailian.aliyun.com/cli/install.md)安装后复查。确认 `bl auth status` 和目标空间的 `bl knowledge list --biz-from coze --output json` 正常返回后继续。Console 登录用 `bl auth login --console`，国际站加 `--console-site international`；已有 API Key 用 CLI 支持的环境变量或本地鉴权，避免把 Key 写进命令、日志和技能包。Token Plan 等订阅制 Key 不能替代知识库所需的普通 API Key。
 4. 明确目标 workspace 与站点/地域。Console 登录可用 `bl workspace list --biz-from coze` 获取；仅 API Key 登录时从业务空间页面获取。命令支持 `--workspace-id` 时显式指定，控制台也核对同一业务空间；不要仅凭账号名或默认配置判断位置。
 5. 从 `https://www.coze.cn/space/{space_id}/knowledge/{dataset_id}` 提取两个字符串 ID。需要 Coze PAT 时，引导到 https://code.coze.cn/playground → 授权 → 个人访问令牌，权限 `listDocument`、空间选择源知识库所属空间。复用已有令牌；通过环境变量 `COZE_PAT` 或用户指定的本机令牌文件传入，不回显令牌。
 

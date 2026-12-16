@@ -45,6 +45,8 @@ version: 1.0.0
 
 ## MCP 服务配置
 
+首次通过 `finance_api.py` 或 `bl mcp call` 取数前，运行 `bl --version`。若未安装百炼 CLI，按[官方指引](https://bailian.aliyun.com/cli/install.md)安装后复查。
+
 | 服务代码 | 服务名称 | 必需 | 用途 |
 |---------|---------|------|------|
 | `market-cmapi00073529` | 金融综合问数 | ✅ | 个股/指数/ETF行情、估值、技术指标、财务、一致预期、公告、研报、资讯、选股、宏观数据、基金数据 |

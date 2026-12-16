@@ -27,6 +27,8 @@ metadata:
 
 ## 前置条件
 
+使用本地脚本时，按下表定位百炼 CLI，用实际入口检查版本（如 `bl --version`）。若未安装，按[官方指引](https://bailian.aliyun.com/cli/install.md)安装后复查。
+
 | 依赖 | 要求 |
 | --- | --- |
 | Node | 22.13 及以上，脚本仅用内置模块，无需 `npm install`（宿主自带 Node 直接运行） |

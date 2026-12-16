@@ -122,6 +122,9 @@ re-show, ask again.
 ## Step-by-step procedure
 
 ### Step 0 — preflight
+
+If `./scripts/doctor.sh` reports that Bailian CLI is missing, follow the [installation guide](https://bailian.aliyun.com/cli/install.md) and verify with `./scripts/bl --version`.
+
 ```bash
 ./scripts/doctor.sh                           # bl + ffmpeg + uv present
 uv run scripts/scaffold.py episode --init     # mkdir scaffold if not exists
