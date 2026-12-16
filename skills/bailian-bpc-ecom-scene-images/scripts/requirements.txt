@@ -1,4 +1,5 @@
-# whitespace_gate.py 的可选依赖：留白 gate 像素复核需要 Pillow。
+# compose_crops.py 与 whitespace_gate.py 的像素路径依赖（guide-only / 标准库路径不需要）。
+# 固定到经独立补审未发现已知公告的唯一版本；升级须重新审计，不自动放宽范围。
+# 该版本要求 Python >= 3.11；低版本环境会阻断像素路径并按 SKILL.md 降级为人工目验。
 # 安装：python3 -m pip install -r scripts/requirements.txt
-# 环境不允许安装时，按 SKILL.md 步骤 4 降级为人工目验，并在 audit.md 注明「目验估计」。
-Pillow>=10.0.0,<14.0.0
+Pillow==13.0.0
