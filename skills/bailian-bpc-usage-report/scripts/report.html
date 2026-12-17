@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>模型用量与费用分析 · 百炼</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f2f6f7;color:#102f42;font:15px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1190px;margin:auto;padding:32px 26px}
+header,.row,nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}header{margin-bottom:20px}h1{font-size:29px;letter-spacing:-.5px;margin:5px 0}h2{font-size:18px;margin:0}small,.note,footer{font-size:13px;color:#577080}.tag{letter-spacing:2px;font-weight:700;color:#06776d;font-size:12px}
+section,.card{padding:21px;background:white;border:1px solid #dce5e8;border-radius:15px;min-width:0}section{margin-bottom:15px}.cards,.cols{display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));margin-bottom:15px}.cols{grid-template-columns:1.3fr 1fr;margin-bottom:0}.card b{display:block;font-size:29px;line-height:1.4;overflow-wrap:anywhere;margin:6px 0}.card:first-child{background:#103c4a;color:white}.card:first-child small{color:#c2e8e3}
+button,input,select{font:inherit;color:inherit;border-radius:8px;border:1px solid #d4e0e3;background:white;padding:7px 12px;font-size:13px;max-width:100%}button{cursor:pointer}button:hover,button[aria-pressed=true]{color:#fff;background:#066961;border-color:#066961}nav{gap:5px}.legend{font-size:12px;color:#335568;display:flex;gap:18px;margin:8px 0}.legend span:before{content:"";display:inline-block;width:9px;height:9px;background:#0a9385;border-radius:2px;margin-right:6px}.legend span+span:before{background:#c2d2de}
+#bars{display:flex;gap:3px;align-items:stretch;height:210px;overflow-x:auto;background:repeating-linear-gradient(0deg,transparent 0px,transparent 41px,#e8eff2 41px,#e8eff2 42px)}
+#bars button{flex:1;min-width:22px;position:relative;color:#50697c;border:none;padding:0;display:flex;gap:3px;justify-content:center;align-items:end;border-radius:4px;background:transparent;padding-bottom:25px}
+#bars button:hover,#bars button:focus,#bars button.active{background:#ebf5f4;outline-color:#05766f}#bars i{width:32%;max-width:37px;border-radius:4px 4px 0 0;background:#0a9385}#bars i+i{background:#c2d2de}#bars small{position:absolute;bottom:0;white-space:nowrap;font-size:11px}
+#focus{padding-top:9px;font-size:13px;min-height:30px;color:#38566b}.scroll{overflow:auto;max-height:390px}table{border-collapse:collapse;font-size:13px;width:100%;white-space:nowrap}td,th{padding:10px 9px;border-bottom:1px solid #e5edef;text-align:right}td:first-child,th:first-child{text-align:left;padding-left:2px}th{position:sticky;top:0;background:white;color:#587184;font-weight:500}tr:last-child td{border-bottom:none}.track{background:#edf3f5;height:6px;border-radius:4px;overflow:hidden;margin:5px 0 10px}.track i{display:block;height:100%;background:#159b8f;border-radius:4px}#split{margin-top:16px;max-height:270px;overflow:auto;font-size:13px}#takeaway{border-left:3px solid #229c90;padding:10px 16px;background:#e2f1ef;margin:0 0 14px;border-radius:0 8px 8px 0}.note{margin:8px 0 0}footer{padding:5px 2px 18px}
+@media(max-width:780px){main{padding:18px 12px}h1{font-size:23px}.cols{grid-template-columns:1fr}section,.card{padding:14px}.cards{gap:8px;grid-template-columns:1fr 1fr}.card b{font-size:21px}.card:first-child{grid-column:1/-1}#bars button{min-width:35px}}
+@media print{body{background:white}header button,input{display:none}.scroll,#split{max-height:none;overflow:visible}section,.card{break-inside:avoid}*{print-color-adjust:exact}}
+.coverage{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:13px;color:#3d5d6a;margin:-5px 0 14px}.coverage b{color:#04655f;margin-right:6px}#costs td:nth-child(4){font-weight:600}#takeaway div+div{margin-top:4px}#takeaway strong{color:#04655f}.cols{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}@media(max-width:860px){.cols{grid-template-columns:1fr}}@media(max-width:600px){#costs td,#costs th{padding:8px 5px;font-size:12px}#costs td:first-child{white-space:normal;overflow-wrap:anywhere;min-width:80px}#costs td:last-child,#costs th:last-child{display:none}}
+</style></head>
+<body><main>
+<header><div><div class="tag" id="badge">百炼 CLI　/　用量与费用</div><h1>模型用量与费用分析</h1><div id="range" class="note"></div></div><button onclick="window.print()">打印当前视图</button></header>
+<div class="coverage"><span><b>费用</b> 后付费账单，包含在线与离线批量推理</span><span><b>用量</b> 仅在线推理，不含离线批量任务</span></div>
+<div id="cards" class="cards"></div><div id="takeaway"></div>
+<section><div class="row"><h2>每日趋势</h2><nav id="tabs" aria-label="指标切换"></nav></div>
+<div class="legend"><span>本期</span><span>上期对应日</span></div><div id="bars"></div><div id="focus" aria-live="polite"></div></section>
+<div class="cols"><section><h2>基础模型费用对比</h2><div id="costs" class="scroll"></div>
+<p class="note">合并两期列出的基础模型。只出现一期时单独复查另一期，确认无费用才显示 0。未核实的金额显示 —。“其他”可能包含已补查的模型，故不列入对比。</p></section>
+<section><div class="row"><h2>费用归属</h2><select id="dimension" aria-label="费用归属维度"></select></div><div id="split"></div><p class="note">按金额排名匿名编号，仅在本报告当前维度内有效。两种视角不能相加。</p></section></div>
+<section><div class="row"><h2 id="models">模型用量</h2><input id="filter" type="search" placeholder="搜索模型名称" aria-label="搜索模型名称"></div><div class="scroll" id="usage"></div><p class="note">按模型原始单位列出。空缺用 — 表示。用量模型和账单基础模型的统计范围可能不同。</p></section>
+<footer>费用口径为后付费账单金额，实际扣款以支付记录为准。调用次数仅包含产生实际用量的在线推理调用。环比按紧邻的等长自然日计算，上期非正值时不计算涨幅。缺失日不补零。分组可能受服务端返回数量限制。</footer>
+</main>
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+(()=>{
+const el=id=>document.getElementById(id), data=JSON.parse(el("payload").textContent);
+const make=(tag,parent,content)=>{const node=document.createElement(tag);if(content!==undefined)node.textContent=content;parent.append(node);return node};
+const fmt=(value,digits=4)=>value==null?"—":value.toLocaleString("zh-CN",{maximumFractionDigits:digits});
+const signed=value=>value==null?"—":(value>0?"+":"")+fmt(value,8);
+const range=days=>days[0]+" 至 "+days[days.length-1];
+if(data.demo) el("badge").textContent+="　·　模拟示例";
+el("range").textContent=range(data.days)+"　 /　对比 "+range(data.previous)+"　 /　"+data.scope;
+const cost=data.charts["账单金额"], names=Object.keys(data.charts);
+const money=amount=>fmt(amount,8)+(cost.unit==="币种未返回"?"":" "+cost.unit);
+for(const [index,name] of names.entries()){
+ const metric=data.charts[name], card=make("div",el("cards"));card.className="card";
+ make("small",card,name+" · "+metric.unit);
+ make("b",card,fmt(metric.total,index===0?4:2));
+ make("small",card,"上期 "+fmt(metric.prior)+"　"+(metric.delta==null?"不计算涨幅":signed(metric.delta)+"%"));
+ const button=make("button",el("tabs"),name);button.onclick=()=>draw(index);
+}
+const leading=data.groups.find(row=>row[1]!=null);
+let sentence="本期账单较上期"+(cost.total===cost.prior?"持平":(cost.total>cost.prior?"增加 ":"减少 ")+money(Math.abs(cost.total-cost.prior)))+"。";
+if(leading && leading[1]>0 && cost.total>0) sentence+=" 已列出的基础模型中，"+leading[0]+" 金额最高，占账单 "+fmt(100*leading[1]/cost.total,2)+"%。";
+const comparable=data.groups.filter(row=>row[1]!=null && row[2]!=null);
+const differences=comparable.map(([label,now,prior])=>[label,now-prior]).sort((left,right)=>right[1]-left[1]);
+const growth=differences[0], drop=differences[differences.length-1];
+const summary=el("takeaway");
+make("div",summary,sentence);
+const changes=[];
+if(growth && growth[1]>0)changes.push(growth[0]+" 增加 "+money(growth[1]));
+if(drop && drop[1]<0)changes.push(drop[0]+" 减少 "+money(-drop[1]));
+if(changes.length)make("strong",summary,"已核实的最大变动　"+changes.join("，")+"。");
+if(comparable.length!==data.groups.length)make("div",summary,"部分模型缺少可比金额，未纳入变动排名。");
+if(cost.unit==="币种未返回")make("div",summary,"两期账单金额均为 0，接口未返回币种。");
+function draw(index){
+ const metric=data.charts[names[index]], bars=el("bars"); bars.replaceChildren();
+ Array.from(el("tabs").children).forEach((button,pos)=>button.setAttribute("aria-pressed",String(pos===index)));
+ const max=Math.max(...metric.daily.map(Math.abs),...metric.priorDays.map(Math.abs),1e-10);
+ const pair=(offset)=>data.days[offset]+"　"+fmt(metric.daily[offset],6)+"　 /　"+data.previous[offset]+"　"+fmt(metric.priorDays[offset],6)+"　"+metric.unit;
+ const highlight=pos=>{el("focus").textContent=pair(pos);Array.from(bars.children).forEach((item,idx)=>item.classList.toggle("active",idx===pos))};
+ data.days.forEach((day,pos)=>{
+  const column=make("button",bars);column.title=pair(pos);column.setAttribute("aria-label",column.title);
+  column.onclick=column.onfocus=column.onmouseenter=()=>highlight(pos);
+  for (const value of [metric.daily[pos],metric.priorDays[pos]]){
+   const bar=make("i",column);bar.style.height=value==null?"0":Math.max(1,174*Math.abs(value)/max)+"px";
+   if(value<0)bar.style.background="#bf583e";
+  }
+  if(pos%Math.ceil(data.days.length/12)===0)make("small",column,day.slice(5));
+ });
+ highlight(0);
+ if([...metric.daily,...metric.priorDays].some(value=>value<0)) el("focus").append("　红色为负值，柱高表示绝对值");
+}
+function table(id,headers,rows){
+ const box=el(id);box.replaceChildren();
+ if(!rows.length){make("p",box,"没有符合条件的记录");return}
+ const grid=make("table",box),head=make("tr",make("thead",grid));
+ headers.forEach(label=>make("th",head,label));const body=make("tbody",grid);
+ for(const cells of rows){const line=make("tr",body);cells.forEach(value=>make("td",line,value))}
+}
+const diff=([label,amount,prior])=>amount==null||prior==null?null:amount-prior;
+const byChange=[...data.groups].sort((left,right)=>Math.abs(diff(right)??0)-Math.abs(diff(left)??0));
+table("costs",["基础模型","上期","本期","增减","本期占比"],byChange.map(row=>[row[0],fmt(row[2],8),fmt(row[1],8),signed(diff(row)),cost.total>0&&row[1]!=null?fmt(100*row[1]/cost.total,2)+"%":"—"]));
+if(data.residual?.some(amount=>amount!=null && amount!==0)){
+ const note=make("div",el("costs").parentElement);
+ note.className="note";
+ note.textContent="账单合计扣除表中已核实模型后的差额　上期 "+fmt(data.residual[1],10)+" · 本期 "+fmt(data.residual[0],10)+" "+cost.unit+"。差额可能含其余模型或账单调整，不参与排名。";
+}
+for(const name of Object.keys(data.splits))make("option",el("dimension"),name);
+function split(){
+ const box=el("split"),groups=data.splits[el("dimension").value]||[];box.replaceChildren();
+ const max=Math.max(...groups.map(row=>Math.abs(row[1])),1e-10);
+ for(const [key,amount] of groups){const line=make("div",box);line.className="row";make("span",line,key);make("b",line,money(amount));const track=make("div",box);track.className="track";const bar=make("i",track);bar.style.width=100*Math.abs(amount)/max+"%";if(amount<0)bar.style.background="#bf583e"}
+ if(!groups.length)box.textContent="没有可展示的分组";
+}
+const fields=[...new Set(data.items.flatMap(row=>Object.keys(row[1])))];
+function filter(){
+ const term=el("filter").value.trim().toLowerCase(), rows=data.items.filter(row=>row[0].toLowerCase().includes(term));
+ el("models").textContent="在线模型用量 · "+rows.length+" / "+data.items.length;
+ table("usage",["模型",...fields],rows.map(([label,metrics])=>[label,...fields.map(field=>fmt(metrics[field]))]));
+}
+el("filter").oninput=filter;el("dimension").onchange=split;
+draw(0);split();filter();
+})();
+</script></body></html>

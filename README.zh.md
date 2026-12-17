@@ -66,6 +66,11 @@ npx skills add modelstudioai/skills
 | Skill | 用途 |
 | --- | --- |
 | [`bailian-cost-check`](./skills/bailian-cost-check/SKILL.md) | 排查账单变化和费用归属，定位相关模型、API Key 和任务。 |
+| [`bailian-bpc-usage-report`](./skills/bailian-bpc-usage-report/SKILL.md) | 对比两期在线模型用量和后付费账单，找出费用增减最多的模型，生成离线交互式 HTML 报告。 |
+| [`bailian-bpc-free-tier`](./skills/bailian-bpc-free-tier/SKILL.md) | 检查免费额度余额、到期日和用完即停状态，识别可能产生费用或中断调用的模型。 |
+| [`bailian-bpc-cost-allocation`](./skills/bailian-bpc-cost-allocation/SKILL.md) | 按工作空间或 API Key ID 将后付费账单分摊到团队和项目，生成 Excel 对账表。 |
+
+以上三个 `bailian-bpc-*` Skill 需要 Python 3.10 及以上版本，分账还需安装 `openpyxl`。运行前请按各自的说明检查本机 CLI 是否包含所需命令。
 
 ### 模型精调与部署
 

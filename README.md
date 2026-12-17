@@ -66,6 +66,11 @@ Select your Skills when prompted. Use this method while the public registry sync
 | Skill | What it does |
 | --- | --- |
 | [`bailian-cost-check`](./skills/bailian-cost-check/SKILL.md) | Investigate billing changes and trace charges to the models, API keys, and tasks involved. |
+| [`bailian-bpc-usage-report`](./skills/bailian-bpc-usage-report/SKILL.md) | Compare online model usage and postpaid charges across two periods and export an interactive offline HTML report. |
+| [`bailian-bpc-free-tier`](./skills/bailian-bpc-free-tier/SKILL.md) | Check remaining free quotas, expiration dates, and which models will stop when their quota runs out. |
+| [`bailian-bpc-cost-allocation`](./skills/bailian-bpc-cost-allocation/SKILL.md) | Allocate postpaid charges to teams and projects by workspace or API key ID and reconcile the bill in Excel. |
+
+The three `bailian-bpc-*` Skills in this section require Python 3.10+ and a CLI build with the commands listed in each Skill. Cost allocation also requires `openpyxl`.
 
 ### Model fine-tuning and deployment
 
