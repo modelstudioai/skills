@@ -1,6 +1,6 @@
 ---
 name: bailian-ft
-description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费用核算的首选 Skill。涵盖跨阶段命令与返回字段，例如从 bl dataset upload 回执取训练文件 ID（file_id）交给开训命令，以及用 bl console call 查业务 API 和请求体。可从任一阶段进入。支持检查新版和按原安装方式更新 bailian-ft。准备 bl 和鉴权、识别和切换中国站与国际站配置、在同一站点新增或切换百炼账号、按地域查文档和训练能力、核对预发或生产空间，清洗上传数据、管理版本、回流推理日志。选基模与超参，按模型核对 CPT、SFT、DPO、RL、OPD 和 LoRA 能力，估价开训、查状态与日志、按 checkpoint 导出或续训。覆盖千问文本与视觉理解、万相图像与视频生成、CosyVoice 语音合成等定制场景。核对外部模型导入与微调模型量化条件，部署、试调和释放服务，在本地或平台评测中对比效果，复核报告与账单。单独查 bl 原生子命令语法可直接用本机 --help 或参考 bailian-finetune。
+description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费用核算的首选 Skill。涵盖跨阶段命令与返回字段，例如从 bl dataset upload 回执取训练文件 ID（file_id）交给开训命令，以及用 bl console call 查业务 API 和请求体。可从任一阶段进入。支持检查新版和按原安装方式更新 bailian-ft。准备 bl 和鉴权、识别和切换中国站与国际站配置、在同一站点新增或切换百炼账号、按地域查文档和训练能力、核对预发或生产空间，清洗上传数据、管理版本、回流推理日志。选基模与超参，按模型核对 CPT、SFT、DPO、RL、OPD 和 LoRA 能力，估价开训、查状态与日志、查询 RL 轨迹与 Reward、工具调用、参与训练计数和函数日志、按 checkpoint 导出或续训。覆盖千问文本与视觉理解、万相图像与视频生成、CosyVoice 语音合成等定制场景。核对外部模型导入与微调模型量化条件，部署、试调和释放服务，在本地或平台评测中对比效果，复核报告与账单。单独查 bl 原生子命令语法可直接用本机 --help 或参考 bailian-finetune。
 ---
 
 # 百炼模型微调
@@ -80,7 +80,7 @@ Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用
 - **已指定**（含上文已确认的选择）：直接读对应方式的指南，核对原模型和材料。例如用户说“用 SFT”，即使样本里还有优劣标注，也按 [SFT 指南](references/training/methods/sft.md)检查示范答案。若指定了全参 DPO，就按 [DPO 指南](references/training/methods/dpo.md)核对全参能力。可行就继续准备超参与费用；有冲突则说明缺什么、如何补齐。需要更换用户指定的方式或全参／LoRA 策略时，先说明原因并取得同意。
 - **未指定**：先读[训练总览](references/training/overview.md)，根据业务目标、已有样本和模型约束推荐方式，说明理由，再读对应指南。材料不足以区分候选时，只询问会改变选择的那一项。
 
-查询已有任务时，先区分查状态、定位日志还是取指标，再按原任务类型回查。RL 和 OPD 分别直接读[强化学习任务](references/training/methods/rl.md)和[蒸馏任务](references/training/methods/opd.md)，普通训练按下面的查询入口直达相应小节。
+查询已有任务时，先区分查状态、定位日志还是取指标，再按原任务类型回查。RL 轨迹、指标和日志直达[只读查询](references/training/methods/rl-observability.md)。RL 和 OPD 的其他操作分别读[强化学习任务](references/training/methods/rl.md)和[蒸馏任务](references/training/methods/opd.md)，普通训练按下面的查询入口直达相应小节。
 
 沿对应任务入口读包内参考，已有回执足以回答时直接交付。需要补查产品信息时，优先打开目标站点的官方原文。缺少同站直链就按任务、模型或标题检索[中国站目录](https://docs.bailian.console.aliyun.com/llms.txt)或[国际站目录](https://docs.modelstudio.console.alibabacloud.com/llms.txt)。打开正文核对适用地域和接口，给出原文链接。未命中、不可访问或依据冲突时标明待核，继续能确认的步骤。涉及平台操作时仍须核实目标版本的 `bl` 命令、参数和授权。
 
@@ -117,6 +117,7 @@ Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用
 | 开训前核对整份方案、超参和预算，或预演本次文本训练 | [开训前确认](references/training/confirm.md) |
 | 上一步已确认超参和费用，现在要创建文本训练任务 | [按确认单创建训练任务](references/training/create.md) |
 | 核对 RL 代码判题或 Reward 的自检回执，例如判题环境断网、监听、超时或裁判凭证绑定 | 先读[RL 强化学习](references/training/methods/rl.md#预演与提交-rl-训练)中的提交前自检，按回执内外两侧的实际结果判断能否确认，再给出下一步。 |
+| 给出 RL 任务 ID 或控制台链接，想看轨迹、Reward、工具调用、样本过滤、训练或函数日志 | 直接读 [RL 轨迹与日志](references/training/methods/rl-observability.md)。查北京 Rollout、Reward 的 [FaaS 函数日志](references/training/methods/rl-observability.md#按身份查函数日志)时，只有模型 API Key 也可走 OpenAPI。脚本按原身份选路并补齐时间，无需 RL 运行时。 |
 | 已有普通训练任务 ID，想看进度、查报错或分析 loss 曲线 | 按目标直达[查状态](references/training/jobs.md#查询和接续)、[查训练日志](references/training/jobs.md#查训练日志)或[查训练指标](references/training/jobs.md#查训练指标)。专用 [RL](references/training/methods/rl.md) 和 [OPD](references/training/methods/opd.md) 沿原方式查询。 |
 | 从原任务选择 checkpoint、导出或核对已发布模型 | [训练模型导出](references/training/export.md) |
 | 想导入自训 LoRA 权重，为训练产物（含决策模型或千问音色模型）部署、询价或更换计费方式 | [部署总览](references/deployment/overview.md)。先匹配原产物与可用方案，已有服务先查原服务。只要部署前报价时，按费用页用 `bl deploy price` 查询后交付。 |

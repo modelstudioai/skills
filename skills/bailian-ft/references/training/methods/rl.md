@@ -1,5 +1,7 @@
 # RL：用可重复评分的结果优化模型
 
+**已有 RL 任务或控制台链接**，直接查[轨迹、Reward、工具调用与日志](rl-observability.md)。只读排查无需重新开训。
+
 预发任务先核对[RL 命令的实际网关](../../setup/pre-release.md)。沙箱中的提交、取消、详情、列表和日志使用 SDK 内置的生产网关；这些操作有预发需求时联系客户经理。
 
 模型要自己尝试解题、选工具或完成多步任务，并且每次尝试都能按规则评分时，可用强化学习（RL）。例如，一道算术题可由答案校验器返回成功或失败。用户已指定 RL、手上只有离线偏好对时，先核对新生成的回答将如何评分；若用户未指定方式，可评估这些偏好对是否适合 [DPO](dpo.md)。[强化学习概述](https://help.aliyun.com/zh/model-studio/rl-training-overview/)
@@ -71,7 +73,7 @@ bl finetune rl run --config "$profile" --model "$base_model" \
 
 ## 查训练日志
 
-先用 `bl finetune rl logs --help` 核对本机支持 `--offset` 和 `--lines`。在已就绪的 RL 运行时中，用原任务 ID 和原 profile 读取日志。`offset` 是起始行号。从 `offset=1`、`lines=100` 开始；实际读到第 100 行时，下次从 101 开始。回执给出任务 ID 和日志内容，总行数需另行核实。缺少运行时时，可用上面的 `rl watch` 回报状态，日志仍待在可用运行时中读取。[运行时日志行号](https://github.com/dashscope/dashscope-sdk-python/blob/v1.25.23/dashscope/cli/agentic_rl.py)
+先用 `bl finetune rl logs --help` 核对本机支持 `--offset` 和 `--lines`。在已就绪的 RL 运行时中，用原任务 ID 和原 profile 读取日志。`offset` 是起始行号。从 `offset=1`、`lines=100` 开始；实际读到第 100 行时，下次从 101 开始。回执给出任务 ID 和日志内容，总行数需另行核实。缺少运行时或返回 `RUNTIME_UNAVAILABLE` 时，用[普通训练日志或控制台分页](rl-observability.md#查哪种日志)读取原任务。只查状态可用 `rl watch`。查函数启动、工具执行或判分错误时，按原任务的 Rollout 或 Reward 实例查函数日志。[运行时日志行号](https://github.com/dashscope/dashscope-sdk-python/blob/v1.25.23/dashscope/cli/agentic_rl.py)
 
 ```bash
 bl finetune rl logs --config "$profile" --job-id "$job_id" --offset "$offset" --lines "$lines" --output json
@@ -79,7 +81,7 @@ bl finetune rl logs --config "$profile" --job-id "$job_id" --offset "$offset" --
 
 ## 训练后选哪个快照，还要不要训
 
-在原任务详情的**指标**页签按步数读训练奖励 `critic/rewards/mean` 和验证首答奖励 `validation/data/reward/mean@1`。两者口径不同，各自与自己的历史趋势比较。需要定位高分或失败样例时，到同一步的轨迹里看生成回复、工具结果与各奖励分项。留出任务成功率、错误操作率用基线与候选在同一批题、同一推理设置下计算，保留完整分母。没有验证曲线或业务预测时，先补同口径评测；仅有任务终态时只交付运行结果。[RL 可观测指标与轨迹](https://help.aliyun.com/zh/model-studio/observable-configuration-for-reinforcement-learning) · [业务评测](../../evaluation/overview.md)
+在原任务详情的**指标**页签按步数读训练奖励 `critic/rewards/mean` 和验证首答奖励 `validation/data/reward/mean@1`。两者口径不同，各自与自己的历史趋势比较。需要定位高分或失败样例时，从[同一步的轨迹](rl-observability.md#从一步定位到一次调用)查生成回复、工具结果与各奖励分项。留出任务成功率、错误操作率用基线与候选在同一批题、同一推理设置下计算，保留完整分母。没有验证曲线或业务预测时，先补同口径评测；仅有任务终态时只交付运行结果。[RL 可观测指标与轨迹](https://help.aliyun.com/zh/model-studio/observable-configuration-for-reinforcement-learning) · [业务评测](../../evaluation/overview.md)
 
 | 这一轮看到了什么 | 交付或下一步 |
 | --- | --- |
