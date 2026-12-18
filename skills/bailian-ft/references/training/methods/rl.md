@@ -1,5 +1,7 @@
 # RL：用可重复评分的结果优化模型
 
+编写或检查 Rollout、Reward 时，先按[函数开发与真实预检](rl-functions.md)走通实际生成和评分。排查失败或 401 时先[按失败方诊断](rl-diagnostics.md)。检查训练是否学到、学习率异常或怀疑轨迹污染，先[分项核验](rl-acceptance.md)。
+
 **已有 RL 任务或控制台链接**，直接查[轨迹、Reward、工具调用与日志](rl-observability.md)。只读排查无需重新开训。
 
 预发任务先核对[RL 命令的实际网关](../../setup/pre-release.md)。沙箱中的提交、取消、详情、列表和日志使用 SDK 内置的生产网关；这些操作有预发需求时联系客户经理。
@@ -37,6 +39,10 @@
 
 ## 预演与提交 RL 训练
 
+已有任务要重现时，先[按原任务比较输入](rl-replay.md)，保留超参的 JSON 类型，核实原函数包和模型访问权限。
+
+先对照[逐级验证](rl-functions.md#提交前逐级验证)确认受测函数与最终提交一致。提交前若约定截止时间、硬预算或立即取消，先[核实止损条件](rl-operations.md#按原任务止损和清理)。
+
 **只要求提交前自检时**，用已标好预期的满分、零分和边界输入回放 Reward；自定义 Rollout 还要核对轨迹是否能交给同一评分器。本地测试通过后，若需在函数计算容器重验，先核对注册与运行授权，再用同样的输入核对返回值。运行一个 epoch 的冒烟训练会创建真实任务并占用 MTU，需单独核费及取得授权。仅做预演时交付已测函数、环境和仍待验证的项。[强化学习提交前自检](https://docs.bailian.console.aliyun.com/zh/model-studio/rl-pre-submission-checklist)
 
 **代码题先验证判题环境断网。** 从隔离外连接一个无敏数据的本机测试服务，再从无凭证的判题进程连接同一地址。只有隔离外实际连接成功、隔离内出现权限拒绝或隔离策略有阻断记录，才能确认断网。隔离外也连接失败时，把探针记为不可用、断网记为待验；恢复监听后重测。回执分别记录内外的连接结果及实际错误。 [Python 系统异常](https://docs.python.org/3.12/library/exceptions.html#PermissionError)
@@ -73,10 +79,10 @@ bl finetune rl run --config "$profile" --model "$base_model" \
 
 ## 查训练日志
 
-先用 `bl finetune rl logs --help` 核对本机支持 `--offset` 和 `--lines`。在已就绪的 RL 运行时中，用原任务 ID 和原 profile 读取日志。`offset` 是起始行号。从 `offset=1`、`lines=100` 开始；实际读到第 100 行时，下次从 101 开始。回执给出任务 ID 和日志内容，总行数需另行核实。缺少运行时或返回 `RUNTIME_UNAVAILABLE` 时，用[普通训练日志或控制台分页](rl-observability.md#查哪种日志)读取原任务。只查状态可用 `rl watch`。查函数启动、工具执行或判分错误时，按原任务的 Rollout 或 Reward 实例查函数日志。[运行时日志行号](https://github.com/dashscope/dashscope-sdk-python/blob/v1.25.23/dashscope/cli/agentic_rl.py)
+先用 `bl finetune rl logs --help` 核对本机支持 `--offset` 和 `--lines`。在已就绪的 RL 运行时中，用原任务 ID 和原 profile 读取日志。`offset` 是已跳过的行数。显式从 `offset=0`、`lines=100` 开始。读到 100 行，下一页从 100 开始。在同一原任务上按实际返回条数累加偏移量，空页或达到可核实的总数时结束。不要按日志文本去重。对已结束的任务，用普通训练日志的分页结果核对首尾、顺序与总数，出现缺页或重叠时先排查再定位首个错误。回执给出任务 ID 和日志内容，总行数需另行核实。缺少运行时或返回 `RUNTIME_UNAVAILABLE` 时，用[普通训练日志或控制台分页](rl-observability.md#查哪种日志)读取原任务。只查状态可用 `rl watch`。查函数启动、工具执行或判分错误时，按原任务的 Rollout 或 Reward 实例查函数日志。[运行时日志行号](https://github.com/dashscope/dashscope-sdk-python/blob/v1.25.23/dashscope/cli/agentic_rl.py)
 
 ```bash
-bl finetune rl logs --config "$profile" --job-id "$job_id" --offset "$offset" --lines "$lines" --output json
+bl finetune rl logs --config "$profile" --job-id "$job_id" --offset 0 --lines 100 --output json
 ```
 
 ## 训练后选哪个快照，还要不要训
