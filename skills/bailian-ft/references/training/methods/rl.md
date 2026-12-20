@@ -75,6 +75,8 @@ bl finetune rl run --config "$profile" --model "$base_model" \
 
 预演返回 `action=finetune.rl.run`、`training_type=reinforcement`。逐项核对 `spec.datasets` 中的文件角色、`spec.functions` 中的代码目录和类路径，以及 `spec.training` 下的超参与资源。在这条 Agentic RL 路径中，确认有一项 `type=rollout`，其 `fcmodel.classpath` 与实际通过试跑的 Rollout 一致。只有 Reward 的请求也可能通过预演并取得训练 ID，随后在生成训练脚本时因缺少 Rollout 地址而失败。遇到这种预演，先补齐轨迹生成组件，再核对同一份数据、采样数和奖励类。预演只组装配置。正式运行前用 `bl finetune runtime doctor --output json` 检查沙箱；缺运行时时，在允许安装本地依赖的范围内执行 `bl finetune runtime prepare` 后再检查。必需项未通过时，交付该项及诊断结果。
 
+**正式提交前**，逐个核对目标 Rollout 的[鉴权失败处理](rl-functions.md#验证目标-rollout-的-401-处理)和真实生成、评分回执。必要检查失败或缺失时停在预演。
+
 获准按确认单注册所列组件、使用所列数据和付费开训，且预算覆盖本次费用时，用同一条已核对命令将 `--dry-run` 换为 `--yes` 提交一次。记录返回的任务 ID，在原 profile 用 `bl finetune rl get --config "$profile" --job-id "$job_id" --output json` 核实任务。换到缺少沙箱的终端时，`get` 会报 `RUNTIME_UNAVAILABLE`，可用 `bl finetune rl watch --config "$profile" --job-id "$job_id" --output json` 直接查询一次原任务状态。受理结果不明时先在原空间对账。
 
 ## 查训练日志
