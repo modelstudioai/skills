@@ -30,6 +30,8 @@ description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费�
 
 **复跑已有 RL 任务。** 用原任务恢复配置、核查空代码目录或参数类型时，先读[原任务复跑](references/training/methods/rl-replay.md)。分段读完整训练日志时，选择首个偏移量前必须先打开 [rl.md 的查训练日志](references/training/methods/rl.md#查训练日志)。若还要判断单步训练能否更新权重，接着打开[训练有效性](references/training/methods/rl-acceptance.md)。两页分别核对分页和更新证据。原模型拒绝访问但其他模型可用，按[模型访问诊断](references/training/methods/rl-diagnostics.md#目标模型拒绝访问)处理。
 
+**提交自定义 RL 前**，按[目标 Rollout 的 401 检查](references/training/methods/rl-functions.md#验证目标-rollout-的-401-处理)核对待提交的实际函数包。静态预演和其他示例的成功都不能替代这项检查。
+
 **RL 函数与任务异常。** 编写、审查或预检 Rollout、Reward 先读[函数开发与真实预检](references/training/methods/rl-functions.md)。出现 401、异常零分、样本漏损或任务失败，先读[RL 异常诊断](references/training/methods/rl-diagnostics.md)确定哪次调用失败。查询成功、日志正文里的 401 优先追函数内部调用，只有查询自身鉴权失败才按下方登录流程恢复。核对学习率为零、权重变化、数据污染或效果，读[训练有效性](references/training/methods/rl-acceptance.md)。断线或预算止损优先[按原任务恢复](references/training/methods/rl-operations.md#按原任务止损和清理)。
 
 预检包含无凭证请求、调用被拒或其他鉴权问题时，依次读取[函数预检](references/training/methods/rl-functions.md)和[异常诊断](references/training/methods/rl-diagnostics.md#看到-401-或-403)，分开检查组件返回和拒绝方。同一问题同时涉及 RL 函数报错和梯度、loss 或训练污染时，依次读取[异常诊断](references/training/methods/rl-diagnostics.md)和[异常轨迹核验](references/training/methods/rl-acceptance.md#异常回复是否进入训练)，分别回答哪次调用失败、错误回复走到了哪一步。

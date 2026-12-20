@@ -26,4 +26,23 @@
 4. **核验失败分支。** 用获准的无凭证请求或既有真实失败记录，核对错误归属、状态、尝试数以及是否产生伪回复。按业务覆盖真实超时、必要工具和判题设施故障。不要修改生产凭证或人为破坏服务。只有历史证据时注明未重跑。
 5. **报告。** 每项列实际输入类型、组件、执行位置、尝试数、结果与缺项。真实推理失败、测试类不符、假成功或误判评分时，修正后重跑原例和相邻正确例。仅要求预检就停在这里。注册、上传和开训按[原授权及预算](rl.md#算清本轮费用)单独核对。
 
+## 验证目标 Rollout 的 401 处理
+
+对调用学生模型的自定义 Rollout，付费提交前验证**本次代码包**的失败路径。先从最终预演核对 ZIP 摘要、依赖和完整类路径。按上文启动可信的目标包，服务仅监听回环地址，隔离本机凭证，确认代码不会回退读取默认 Key。检查有无按模型、地址、样例标识或字段缺失把异常改写成成功的分支。发现这种特判就停止，修正后重验。普通请求可能走不到这个分支。
+
+**在获准对原站点测试端点发送无凭证请求时**，用公开、无敏的单条 JSON 输入。下例适用于接受算术题的函数，其他任务按真实输入结构替换。只传 `messages`、可选的 `rollout_extra` 和 `request_metadata`。不要带凭证或模型资源。端口来自本地 SDK，模型和 HTTPS 基址来自获准的测试端点。使用[检查脚本](../../../scripts/check_rl_401.py)执行一次。
+
+```bash
+python3 -IB "${skill_dir:?}/scripts/check_rl_401.py" \
+  --port "${rollout_port:?}" --processor "${rollout_class:?}" \
+  --model "${test_model:?}" --base-url "${test_base_url:?}" <<'JSON'
+{"messages":[{"role":"user","content":"1+2 等于几？"}],"rollout_extra":{"answer":"3"}}
+JSON
+```
+
+脚本先查 `/health` 的函数类型和类名，再由本地 `/api/v1` 使用空模型 Key 发起调用。它只看这次组件响应。另核对同一请求的脱敏日志，确认学生端确实返回 401、尝试一次、没有回显凭证或异常原文。客户端在本地拦截、无调用证据或其他故障均不能充当 401。无法主动测试时可核验同一包、入口、配置的已有真实回执，注明未重跑。两种证据都没有就停在预演。
+
+- **通过这一项**需要组件 HTTP 200、`status=failed`、`agent_output.messages=[]`、未预置奖励，并有脱敏的模型拒绝原因。脚本接受 `model_http_401` 或 `Rollout failed: AuthenticationError HTTP 401` 等短码，返回 `expected_denial_handled`。只说明函数能正确报告失败，另须验证正常推理与评分。
+- **停止提交**。HTTP 500 时让组件在 `process()` 内把已知调用异常转成结构化失败。状态成功、伪回复或预置零分时去掉特判。若返回 `model_401_unverified`，核实拒绝方与原始状态，其他错误格式按同一判据逐项核验。缺证据不能放行。真实训练中的 401 按[失败方和阶段](rl-diagnostics.md#看到-401-或-403)处理，不能当成预期的拒绝测试。
+
 [强化学习开发指南](https://help.aliyun.com/zh/model-studio/rl-function-development-guide) · [提交前自检](https://help.aliyun.com/zh/model-studio/rl-pre-submission-checklist)
