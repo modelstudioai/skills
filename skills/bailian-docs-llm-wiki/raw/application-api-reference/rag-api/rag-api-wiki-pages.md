@@ -6,7 +6,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-pages
 
 使用 Wiki 页面和版本接口浏览、编辑、恢复或删除页面。
 
-先按页面 ID 查看内容。回滚前比较目标版本和当前版本。
+[查询页面](rag-api-wiki-pages/rag-api-wiki-list-pages.md) · [更新正文](rag-api-wiki-pages/rag-api-wiki-update-page.md) · [比较版本](rag-api-wiki-pages/rag-api-wiki-list-revisions.md) · [回滚](rag-api-wiki-pages/rag-api-wiki-revert-page.md)
+
+按 `slug` 查询正文，保存返回的 `wiki_page_id` 和 `version`。回滚前比较目标版本和当前版本。
 
 | 要完成的任务 | 从这里开始 |
 | --- | --- |

@@ -192,7 +192,7 @@ ASR 类模型需在百炼控制台业务空间逐一开通权限后方可调用�
 
 ## 已下架的免费额度
 
-有关下架后的额度使用规则和受影响的模型，请参见[已下架的免费额度](https://help.aliyun.com/zh/model-studio/removed-free-quotas)。
+有关下架后的额度使用规则和受影响的模型，请参见[已下架的免费额度](../../product-updates/release-notes/removed-free-quotas.md)。
 
 <a id="常见问题"></a>
 

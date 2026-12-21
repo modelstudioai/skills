@@ -40,6 +40,8 @@ export DASHSCOPE_API_KEY="YOUR_API_KEY"
 
 请只选一种方式。Python 需安装 requests（`python3 -m pip install requests`）。cURL 示例使用 Bash，Node.js 示例使用内置 `fetch`，请保存为 `.mjs` 文件并用 `node` 运行。
 
+`rerank_top_n` 限制最终返回的切片数。下面的请求最多返回 2 条。要确认参数生效，可先用能命中多条切片的问题检索，再将该值改为 1，对比 `data.nodes` 的长度。
+
 <a id="fig-code-group"></a>
 
 <a id="fig-code-group-python-tab"></a>
@@ -54,7 +56,7 @@ import requests
 
 url = f"https://{os.environ['WORKSPACE_ID']}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/retrieve"
 r = requests.post(url, headers={"Authorization": "Bearer " + os.environ["DASHSCOPE_API_KEY"]},
-                  json={"index_id": "YOUR_INDEX_ID", "query": "星野A17手机的价格是多少？", "top_k": 5},
+                  json={"index_id": "YOUR_INDEX_ID", "query": "星野A17手机的价格是多少？", "rerank_top_n": 2},
                   timeout=45, allow_redirects=False)
 r.raise_for_status()
 print(r.json())
@@ -70,7 +72,7 @@ cURL
 printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
   curl -q -fsS --max-time 45 -H @- -H "Content-Type: application/json" \
     "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/retrieve" \
-    --data '{"index_id":"YOUR_INDEX_ID","query":"星野A17手机的价格是多少？","top_k":5}'
+    --data '{"index_id":"YOUR_INDEX_ID","query":"星野A17手机的价格是多少？","rerank_top_n":2}'
 ```
 
 <a id="fig-code-group-node-js-tab"></a>
@@ -85,7 +87,7 @@ const url = "https://" + WORKSPACE_ID + ".cn-beijing.maas.aliyuncs.com/api/v1/in
 const r = await fetch(url, {
   method: "POST", redirect: "error", signal: AbortSignal.timeout(45000),
   headers: { Authorization: "Bearer " + DASHSCOPE_API_KEY, "Content-Type": "application/json" },
-  body: JSON.stringify({ index_id: "YOUR_INDEX_ID", query: "星野A17手机的价格是多少？", top_k: 5 })
+  body: JSON.stringify({ index_id: "YOUR_INDEX_ID", query: "星野A17手机的价格是多少？", rerank_top_n: 2 })
 });
 if (!r.ok) throw Error("HTTP " + r.status);
 console.log(JSON.stringify(await r.json()));
@@ -217,7 +219,7 @@ def finished(index_id, job_id, fid):
     return True
 
 def retrieve(index_id, query):
-    return api(KB + "retrieve", {"index_id": index_id, "query": query, "top_k": 5})["nodes"]
+    return api(KB + "retrieve", {"index_id": index_id, "query": query, "rerank_top_n": 2})["nodes"]
 
 def answer(nodes):
     context = "\n".join(n["text"] for n in nodes)
@@ -405,7 +407,7 @@ imported() {
 
 retrieve() {
   post "${kb}retrieve" "$(jq -nc --arg i "$index_id" --arg q "$QUESTION" \
-    '{index_id:$i,query:$q,top_k:5}')" |
+    '{index_id:$i,query:$q,rerank_top_n:2}')" |
     jq -r --arg f "$1" --arg price "$2" \
     '[.nodes[] | select(.metadata.doc_id==$f and (.text | contains($price))) | .text] | join("\n")'
 }
@@ -634,7 +636,7 @@ async function waitForJob(jobId, fileId) {
 
 async function search(fileId, price) {
   const hits = await waitFor(async () => {
-    const { nodes } = await api(kb + "retrieve", { index_id: indexId, query: QUESTION, top_k: 5 });
+    const { nodes } = await api(kb + "retrieve", { index_id: indexId, query: QUESTION, rerank_top_n: 2 });
     const found = nodes.filter(n => n.metadata.doc_id === fileId && n.text.includes(price));
     return found.length && found;
   });
@@ -832,6 +834,8 @@ node kb_demo.mjs all
 <a id="4b4a1236aalno"></a>
 
 ### 上传文件
+
+如果使用[自有 OSS 存储](../../../../application-api-reference/rag-api/rag-api-data-import/rag-api-add-connector.md#kb-in-fileConnectorConfig--storeType)，先用数据集的 `connectorId` [创建类目](../../../../application-api-reference/rag-api/rag-api-data-import/rag-api-add-category.md#kb-in-connectorId)。将示例中申请租约和注册文件两处的 `category` 从 `default` 改为返回的 `categoryId`。文件存储在自有 Bucket 中，知识库索引仍可使用内置存储（`sinkType` 为 `BUILT_IN`）。
 
 1.  <a id="30d77d8d0a9n1"></a>
     

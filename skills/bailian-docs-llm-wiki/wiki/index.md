@@ -133,7 +133,7 @@
 - [model high speed inference](guides/model-high-speed-inference.md) — 16 篇源文档
 - [model monitoring](guides/model-monitoring.md) — 5 篇源文档
 - [model training](guides/model-training.md) — 45 篇源文档
-- [release notes](guides/release-notes.md) — 8 篇源文档
+- [release notes](guides/release-notes.md) — 9 篇源文档
 - [security and compliance](guides/security-and-compliance.md) — 17 篇源文档
 - [service announcements](guides/service-announcements.md) — 2 篇源文档
 - [support](guides/support.md) — 4 篇源文档

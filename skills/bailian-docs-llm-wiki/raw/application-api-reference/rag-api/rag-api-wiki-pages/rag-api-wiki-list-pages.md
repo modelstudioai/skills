@@ -6,91 +6,378 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-list-pages
 
 分页查询知识库的 Wiki 页面，支持类型、目录与关键词过滤
 
-<a id="前提"></a>
-
-<a id="h-ragapi-wiki-list-pages-prereq"></a>
-
-## 前提
-
-用业务空间 ID 配置 [Knowledge API 地址](../rag-api-overview.md#h-ragapi-overview-endpoint)，并使用同一空间的[百炼 API Key 鉴权](../rag-api-authentication.md)。知识库需已开启 Wiki，开启方法见[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)与[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)；Wiki 的适用范围见 [Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-wiki.md)。
-
-<a id="接口"></a>
+<a id="请求"></a>
 
 <a id="h-ragapi-wiki-list-pages-endpoint"></a>
 
-## 接口
+## 请求
 
-**POST** `/api/v1/indices/wiki/pages/list`
+POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/wiki/pages/list`
+
+<a id="h-ragapi-wiki-list-pages-prereq"></a>
+
+用业务空间 ID 配置 [Knowledge API 地址](../rag-api-overview.md#h-ragapi-overview-endpoint)，并使用同一空间的[百炼 API Key 鉴权](../rag-api-authentication.md)。知识库需已开启 Wiki，开启方法见[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)与[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)；Wiki 的适用范围见 [Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-wiki.md)。
 
 分页查询指定知识库的 Wiki 页面，支持按页面类型、目录与关键词过滤，并按更新时间、创建时间、标题或页面类型排序。列表不返回正文，正文用[查询页面详情](rag-api-wiki-get-page.md)按 `slug` 获取。
+
+[请求体](#h-ragapi-wiki-list-pages-req) · [请求示例](#h-ragapi-wiki-list-pages-eg) · [返回字段](#h-ragapi-wiki-list-pages-dto) · [响应示例](#h-ragapi-wiki-list-pages-resp) · [错误码](#h-ragapi-wiki-list-pages-errors)
 
 <a id="请求体"></a>
 
 <a id="h-ragapi-wiki-list-pages-req"></a>
 
-## 请求体
+### 请求体
 
-| 字段 | 必填 | 类型 | 说明 | 示例值 |
-| --- | --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
-| `page_types` | 否 | array<string> | 按页面类型过滤，不传或传空数组表示全部类型。<br>四类页面取值：<br>1\. 摘要页 `SUMMARY`<br>2\. 实体页 `ENTITY`<br>3\. 概念页 `CONCEPT`<br>4\. 总览页 `INDEX`<br>取值大小写敏感，重复取值会被去重。 | `["CONCEPT"]` |
-| `folder_id` | 否 | string | 按目录过滤，只返回该目录的直属页面，不含子目录。<br>不传表示全部目录，空串表示只查根目录，两者语义不同。<br>目录 ID 从[查询 Wiki 目录列表](../rag-api-wiki-generation/rag-api-wiki-list-folders.md)获取。 | \`\` |
-| `query` | 否 | string | 关键词，对页面标题、正文与别名做不区分大小写的包含匹配，不匹配摘要。<br>与其他过滤条件为 AND 关系。<br>不传或传空白表示不过滤。<br>最长 1024 字节（UTF-8）。 | `检索` |
-| `sort_by` | 否 | string | 排序字段取值：<br>1\. `UPDATED_AT` 按最后更新时间<br>2\. `CREATED_AT` 按创建时间<br>3\. `TITLE` 按标题<br>4\. `PAGE_TYPE` 按页面类型<br>取值大小写敏感。 | — |
-| `sort_order` | 否 | string | 排序方向取值：<br>1\. `DESC` 降序<br>2\. `ASC` 升序<br>取值大小写敏感。 | — |
-| `page_number` | 否 | integer | 页码。大于总页数时返回空 `rows`，不报错。默认 `1`。取值范围 1-5000。 | `1` |
-| `page_size` | 否 | integer | 每页条数。默认 `20`。取值范围 1-200。 | `10` |
+按字段组查找
+
+-   [`rows[]`](#kb-out-rows)
+
+点按完整路径选中后即可复制。
+
+<a id="kb-in-index_id"></a>
+
+`index_id`string必填
+
+示例值 `x7k2m9q4zt`
+
+知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。
+
+<a id="kb-in-page_types"></a>
+
+`page_types`array<string>可选
+
+示例值 `["CONCEPT"]`
+
+按页面类型过滤，不传或传空数组表示全部类型。  
+四类页面取值：  
+1\. 摘要页 `SUMMARY`  
+2\. 实体页 `ENTITY`  
+3\. 概念页 `CONCEPT`  
+4\. 总览页 `INDEX`  
+取值大小写敏感，重复取值会被去重。
+
+<a id="kb-in-folder_id"></a>
+
+`folder_id`string可选
+
+示例值 \`\`
+
+按目录过滤，只返回该目录的直属页面，不含子目录。  
+不传表示全部目录，空串表示只查根目录，两者语义不同。  
+目录 ID 从[查询 Wiki 目录列表](../rag-api-wiki-generation/rag-api-wiki-list-folders.md)获取。
+
+<a id="kb-in-query"></a>
+
+`query`string可选
+
+示例值 `检索`
+
+关键词，对页面标题、正文与别名做不区分大小写的包含匹配，不匹配摘要。  
+与其他过滤条件为 AND 关系。  
+不传或传空白表示不过滤。  
+最长 1024 字节（UTF-8）。
+
+<a id="kb-in-sort_by"></a>
+
+`sort_by`string可选
+
+默认值为 `UPDATED_AT`。
+
+排序字段取值：  
+1\. `UPDATED_AT` 按最后更新时间  
+2\. `CREATED_AT` 按创建时间  
+3\. `TITLE` 按标题  
+4\. `PAGE_TYPE` 按页面类型  
+取值大小写敏感。
+
+<a id="kb-in-sort_order"></a>
+
+`sort_order`string可选
+
+默认值为 `DESC`。
+
+排序方向取值：  
+1\. `DESC` 降序  
+2\. `ASC` 升序  
+取值大小写敏感。
+
+<a id="kb-in-page_number"></a>
+
+`page_number`integer可选
+
+示例值 `1`
+
+页码。大于总页数时返回空 `rows`，不报错。默认 `1`。取值范围 1-5000。
+
+<a id="kb-in-page_size"></a>
+
+`page_size`integer可选
+
+示例值 `10`
+
+每页 1–200 条，默认 20。超出范围会报错。
 
 <a id="请求示例"></a>
 
 <a id="h-ragapi-wiki-list-pages-eg"></a>
 
-## 请求示例
+### 请求示例
 
-关键词与类型过滤：
+设置同一业务空间的 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY`。将 `YOUR_` 开头的值换成实际 ID。
 
-<a id="code-block"></a>
+<a id="sec-tabs"></a>
 
-```bash
-curl -X POST "$BASE_URL/api/v1/indices/wiki/pages/list" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "index_id": "x7k2m9q4zt",
-    "query": "检索",
-    "page_types": ["CONCEPT"],
-    "page_number": 1,
-    "page_size": 10
-}'
-```
+<a id="关键词与类型"></a>
 
-只查根目录：
+<a id="关键词与类型-h4"></a>
 
-<a id="code-block-2"></a>
+#### 关键词与类型
+
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-请求命令-tab"></a>
+
+请求命令
+
+<a id="code-code-group-请求命令"></a>
 
 ```bash
-curl -X POST "$BASE_URL/api/v1/indices/wiki/pages/list" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "index_id": "x7k2m9q4zt",
-    "folder_id": ""
-}'
+printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+  curl -q -sS --max-time 45 -H @- -H "Content-Type: application/json" \
+    "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indices/wiki/pages/list" \
+    --data '{
+      "index_id": "YOUR_INDEX_ID",
+      "query": "检索",
+      "page_types": [
+        "CONCEPT"
+      ],
+      "page_number": 1,
+      "page_size": 10
+    }'
 ```
 
-其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`（`{workspace_id}` 为业务空间 ID），`BAILIAN_API_KEY` 为阿里云百炼 API Key。
+<a id="fig-code-group-请求体-tab"></a>
+
+请求体
+
+<a id="code-code-group-请求体"></a>
+
+```json
+{
+  "index_id": "YOUR_INDEX_ID",
+  "query": "检索",
+  "page_types": [
+    "CONCEPT"
+  ],
+  "page_number": 1,
+  "page_size": 10
+}
+```
+
+<a id="根目录"></a>
+
+<a id="根目录-h4"></a>
+
+#### 根目录
+
+<a id="fig-code-group-2"></a>
+
+<a id="fig-code-group-2-请求命令-tab"></a>
+
+请求命令
+
+<a id="code-code-group-2-请求命令"></a>
+
+```bash
+printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+  curl -q -sS --max-time 45 -H @- -H "Content-Type: application/json" \
+    "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indices/wiki/pages/list" \
+    --data '{
+      "index_id": "YOUR_INDEX_ID",
+      "folder_id": ""
+    }'
+```
+
+<a id="fig-code-group-2-请求体-tab"></a>
+
+请求体
+
+<a id="code-code-group-2-请求体"></a>
+
+```json
+{
+  "index_id": "YOUR_INDEX_ID",
+  "folder_id": ""
+}
+```
+
+<a id="返回字段"></a>
+
+<a id="h-ragapi-wiki-list-pages-dto"></a>
+
+## 返回字段
+
+列表直接返回顶层 `rows`，分页时用 `total_count` 判断匹配记录总数。
+
+<a id="kb-out-request_id"></a>
+
+`request_id`string
+
+请求唯一标识，排查问题时请提供此 ID。
+
+<a id="kb-out-code"></a>
+
+`code`string
+
+响应码，成功时为 `Success`。
+
+<a id="kb-out-status_code"></a>
+
+`status_code`integer
+
+响应体中的业务状态码，不代表传输层 HTTP 状态码。
+
+<a id="kb-out-success"></a>
+
+`success`boolean
+
+请求是否成功。若错误响应中无此字段，请检查 HTTP 状态码和 `code`。
+
+<a id="kb-out-message"></a>
+
+`message`string
+
+响应消息，成功时为 `success`。
+
+<a id="kb-out-page_number"></a>
+
+`page_number`integer
+
+当前页码。
+
+<a id="kb-out-page_size"></a>
+
+`page_size`integer
+
+当前每页条数。
+
+<a id="kb-out-total_count"></a>
+
+`total_count`integer
+
+符合过滤条件的页面总数，用于计算总页数。
+
+<a id="kb-out-rows"></a>
+
+`rows`array<object>
+
+当前页数据，无数据时为 `[]`。列表不返回正文，正文用[查询页面详情](rag-api-wiki-get-page.md)获取。
+
+子字段（11）
+
+<a id="kb-out-rows-array--wiki_page_id"></a>
+
+`wiki_page_id`string
+
+rows\[\].wiki\_page\_id
+
+页面 ID，页面的稳定标识。更新、删除与回滚页面时与 `slug` 一起回传，两者必须对应同一页面，不匹配时返回 `Index.WikiPageVersionConflict`。
+
+<a id="kb-out-rows-array--slug"></a>
+
+`slug`string
+
+rows\[\].slug
+
+页面路径标识，知识库内唯一，按原样传回即可。
+
+<a id="kb-out-rows-array--title"></a>
+
+`title`string
+
+rows\[\].title
+
+页面标题。
+
+<a id="kb-out-rows-array--page_type"></a>
+
+`page_type`string
+
+rows\[\].page\_type
+
+页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX`。
+
+<a id="kb-out-rows-array--summary"></a>
+
+`summary`string
+
+rows\[\].summary
+
+页面摘要。
+
+<a id="kb-out-rows-array--aliases"></a>
+
+`aliases`array<string>
+
+rows\[\].aliases
+
+页面别名，无别名时为 `[]`。
+
+<a id="kb-out-rows-array--folder_id"></a>
+
+`folder_id`string
+
+rows\[\].folder\_id
+
+所在目录 ID。根目录页面不返回该字段。
+
+<a id="kb-out-rows-array--category_path"></a>
+
+`category_path`array<string>
+
+rows\[\].category\_path
+
+目录名组成的层级路径，如 `["技术", "检索"]`。根目录页面为 `[]`。
+
+<a id="kb-out-rows-array--version"></a>
+
+`version`integer
+
+rows\[\].version
+
+当前版本号，从 1 起。历史版本会被保留策略清理，版本号不保证连续。
+
+<a id="kb-out-rows-array--created_at"></a>
+
+`created_at`integer
+
+rows\[\].created\_at
+
+创建时间，毫秒级 Unix 时间戳。
+
+<a id="kb-out-rows-array--updated_at"></a>
+
+`updated_at`integer
+
+rows\[\].updated\_at
+
+最后更新时间，毫秒级 Unix 时间戳。
 
 <a id="响应示例"></a>
 
 <a id="h-ragapi-wiki-list-pages-resp"></a>
 
-## 响应示例
+### 响应示例
 
 请求成功返回 200。
 
-关键词与类型过滤：
+<a id="fig-code-group-3"></a>
 
-<a id="code-block-3"></a>
+<a id="fig-code-group-3-关键词与类型过滤-tab"></a>
+
+关键词与类型过滤
+
+<a id="code-code-group-3-关键词与类型过滤"></a>
 
 ```json
 {
@@ -141,9 +428,11 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/pages/list" \
 }
 ```
 
-只查根目录：
+<a id="fig-code-group-3-只查根目录-tab"></a>
 
-<a id="code-block-4"></a>
+只查根目录
+
+<a id="code-code-group-3-只查根目录"></a>
 
 ```json
 {
@@ -171,40 +460,6 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/pages/list" \
   ]
 }
 ```
-
-<a id="响应字段"></a>
-
-<a id="h-ragapi-wiki-list-pages-dto"></a>
-
-## 响应字段
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `request_id` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `code` | string | 响应码，成功时为 `Success`。 |
-| `status_code` | integer | 响应体中的业务状态码，不代表传输层 HTTP 状态码。 |
-| `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
-| `message` | string | 响应消息，成功时为 `success`。 |
-| `page_number` | integer | 当前页码。 |
-| `page_size` | integer | 当前每页条数。 |
-| `total_count` | integer | 符合过滤条件的页面总数，用于计算总页数。 |
-| `rows` | array<object> | 当前页数据，无数据时为 `[]`。列表不返回正文，正文用[查询页面详情](rag-api-wiki-get-page.md)获取。元素字段见下表。 |
-
-**`rows` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `wiki_page_id` | string | 页面 ID，页面的稳定标识。更新、删除与回滚页面时与 `slug` 一起回传，两者必须对应同一页面，不匹配时返回 `Index.WikiPageVersionConflict` |
-| `slug` | string | 页面路径标识，知识库内唯一，按原样传回即可 |
-| `title` | string | 页面标题 |
-| `page_type` | string | 页面类型：摘要页 `SUMMARY`、实体页 `ENTITY`、概念页 `CONCEPT`、总览页 `INDEX` |
-| `summary` | string | 页面摘要 |
-| `aliases` | array<string> | 页面别名，无别名时为 `[]` |
-| `folder_id` | string | 所在目录 ID。根目录页面不返回该字段 |
-| `category_path` | array<string> | 目录名组成的层级路径，如 `["技术", "检索"]`。根目录页面为 `[]` |
-| `version` | integer | 当前版本号，从 1 起。历史版本会被保留策略清理，版本号不保证连续 |
-| `created_at` | integer | 创建时间，毫秒级 Unix 时间戳 |
-| `updated_at` | integer | 最后更新时间，毫秒级 Unix 时间戳 |
 
 <a id="错误码"></a>
 

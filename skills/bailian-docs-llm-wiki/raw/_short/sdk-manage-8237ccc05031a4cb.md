@@ -8,6 +8,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag/sdk-manage
 
 要找回知识库 ID，先用 `ListIndices` 查询当前业务空间。获得 ID 后即可[检索文档](sdk-retrieve-07166703b922bb79.md#example-retrieve)或[追加或替换文档](sdk-update-09d63da4265050ed.md#f75fa46eb7r1i)。
 
+要区分文档搜索和图片问答，请[核对建库参数](#check-type)。
+
 <a id="完整示例"></a>
 
 <a id="example-manage"></a>
@@ -1006,6 +1008,16 @@ func main() {
 ```
 
 [查看分步说明](#52dedfee39zza)
+
+<a id="确认知识库类型"></a>
+
+<a id="check-type"></a>
+
+## 确认知识库类型
+
+百炼 OpenAPI `2023-12-29` 使用 [ListIndices](api-bailian-2023-12-29-listindices-c555173be752eaaf.md) 查询知识库列表，没有提供 `DescribeIndex`。响应中的 `StructureType` 表示数据结构。`unstructured` 既可能对应文档搜索，也可能对应从文件导入的图片问答或音视频搜索。
+
+要确认能否检索图片，请核对[创建知识库](api-bailian-2023-12-29-createindex-8bc613c75f8af371.md)时的 `knowledgeType` 和 `knowledgeScene`，并检查是否建立了图片索引。图片问答对应 `image` 和 `image_qa`。列表中没有这两个字段时，不能据此判断创建时是否传过。
 
 <a id="管理知识库"></a>
 

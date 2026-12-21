@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-overview
 
 Knowledge API（原RAG API）的服务地址、协议约定、请求格式、接口清单、限流规则，以及与阿里云 OpenAPI 的区别。
 
+[选择鉴权方式](#h-ragapi-overview-openapi) · [服务地址](#h-ragapi-overview-endpoint) · [响应格式](#h-ragapi-overview-response) · [接口清单](#h-ragapi-overview-list)
+
 Knowledge API（原 RAG API）通过 DashScope 网关提供知识库管理、文档导入、检索和问答接口。初次调用时，[获取 API Key](rag-api-authentication.md)，然后运行[知识库 API 指南](../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md)中的示例。
 
 <a id="与阿里云-openapi-的区别"></a>
@@ -79,7 +81,7 @@ https://llm-xxxxxxxxxxxx.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/r
 | Header | 必填 | 说明 |
 | --- | --- | --- |
 | `Authorization` | 是 | `Bearer <API-Key>`，在[控制台 API Key 页](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)获取。详见[认证方式](rag-api-authentication.md)。 |
-| `Content-Type` | 是 | POST 请求为 `application/json`。 |
+| `Content-Type` | JSON POST 请求必填 | POST 请求为 `application/json`。 |
 
 <a id="通用响应格式"></a>
 

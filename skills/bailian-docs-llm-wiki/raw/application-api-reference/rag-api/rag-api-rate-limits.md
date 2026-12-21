@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-rate-limits
 
 RAG API 各接口的请求频率限制与超限处理建议。
 
+[知识库管理](#h-ragapi-ratelimit-kb) · [数据导入](#h-ragapi-ratelimit-import) · [检索与问答](#h-ragapi-ratelimit-qa) · [超限处理](#h-ragapi-ratelimit-handling)
+
 为保障服务稳定性，各接口设有请求频率限制。知识库管理和数据导入接口按 QPS（每秒请求数）限流；知识检索与问答接口按实例绑定的知识库并发能力限流。超出限制时返回 HTTP `429 Too Many Requests`。
 
 <a id="知识库管理接口"></a>

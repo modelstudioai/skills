@@ -8,68 +8,198 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-submit-document
 
 从[库内文档列表](../rag-api-documents/rag-api-list-documents.md)获取目标 ID。提交后[查看进度](rag-api-wiki-progress.md)并[核对各文档状态](../rag-api-documents/rag-api-list-file-details.md)。
 
-<a id="前提"></a>
-
-<a id="h-ragapi-wiki-submit-documents-prereq"></a>
-
-## 前提
-
-已完成 Endpoint 与鉴权配置，详见 [API 总览](../rag-api-overview.md)和[认证](../rag-api-authentication.md)。知识库需已开启 Wiki，开启方法见[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)与[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)；Wiki 的适用范围见 [Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-wiki.md)。
-
-<a id="接口"></a>
+<a id="请求"></a>
 
 <a id="h-ragapi-wiki-submit-documents-endpoint"></a>
 
-## 接口
+## 请求
 
-**POST** `/api/v1/indices/wiki/documents/submit`
+POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/wiki/documents/submit`
+
+<a id="h-ragapi-wiki-submit-documents-prereq"></a>
+
+已完成 Endpoint 与鉴权配置，详见 [API 总览](../rag-api-overview.md)和[认证](../rag-api-authentication.md)。知识库需已开启 Wiki，开启方法见[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)与[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)；Wiki 的适用范围见 [Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-wiki.md)。
 
 整库提交一轮生成用[按文档状态提交 Wiki 生成](rag-api-wiki-submit.md)。
 
-判据不符的文档只计入 `skipped`，不会让整个请求失败。`success` 只表示提交请求被受理，逐篇结果看 `submitted`、`skipped` 与 `failed`；整批文档都提交失败时请求本身仍返回成功。逐篇失败原因用[查询文档列表](../rag-api-documents/rag-api-list-documents.md)或[查询文件详情列表](../rag-api-documents/rag-api-list-file-details.md)返回的 `wiki_error_message` 查看。
+判据不符的文档只计入 `skipped`，不会让整个请求失败。`success` 只表示提交请求被受理，汇总计数见 `submitted`、`skipped` 与 `failed`；整批文档都提交失败时请求本身仍返回成功。逐篇失败原因用[查询文档列表](../rag-api-documents/rag-api-list-documents.md)或[查询文件详情列表](../rag-api-documents/rag-api-list-file-details.md)返回的 `wiki_error_message` 查看。
+
+[请求体](#h-ragapi-wiki-submit-documents-req) · [请求示例](#h-ragapi-wiki-submit-documents-eg) · [返回字段](#h-ragapi-wiki-submit-documents-dto) · [响应示例](#h-ragapi-wiki-submit-documents-resp) · [错误码](#h-ragapi-wiki-submit-documents-errors)
 
 <a id="请求体"></a>
 
 <a id="h-ragapi-wiki-submit-documents-req"></a>
 
-## 请求体
+### 请求体
 
-| 字段 | 必填 | 类型 | 说明 | 示例值 |
-| --- | --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
-| `doc_ids` | 是 | array<string> | 要提交生成的文档 ID 列表，取自[查询文档列表](../rag-api-documents/rag-api-list-documents.md)。不能为空数组。重复 ID 按出现次数计入 `requested`，同一篇文档只生成一次。 | `["file_abc_123","file_def_456","file_ghi_789"]` |
+按字段组查找
+
+-   [`data`](#kb-out-data)
+
+点按完整路径选中后即可复制。
+
+<a id="kb-in-index_id"></a>
+
+`index_id`string必填
+
+示例值 `x7k2m9q4zt`
+
+知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。
+
+<a id="kb-in-doc_ids"></a>
+
+`doc_ids`array<string>必填
+
+从 `data.rows[].doc_id` 取值，每次提交 1–200 个文档 ID。
+
+示例值 `["file_abc_123","file_def_456","file_ghi_789"]`
+
+从[文档列表](../rag-api-documents/rag-api-list-documents.md)获取文档 ID。数组不能为空，单次最多传 200 项，重复 ID 也占用名额。例如，201 项即使全部相同，也会返回 HTTP 400 和 `Index.InvalidParameter`。每次出现都计入 `requested`，同一篇文档只生成一次。建议先去重再分批提交。
 
 <a id="请求示例"></a>
 
 <a id="h-ragapi-wiki-submit-documents-eg"></a>
 
-## 请求示例
+### 请求示例
 
-<a id="code-block"></a>
+设置同一业务空间的 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY`。将 `YOUR_` 开头的值换成实际 ID。
+
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-请求命令-tab"></a>
+
+请求命令
+
+<a id="code-code-group-请求命令"></a>
 
 ```bash
-curl -X POST "$BASE_URL/api/v1/indices/wiki/documents/submit" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "index_id": "x7k2m9q4zt",
-    "doc_ids": ["file_abc_123", "file_def_456", "file_ghi_789"]
-}'
+printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+  curl -q -sS --max-time 45 -H @- -H "Content-Type: application/json" \
+    "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indices/wiki/documents/submit" \
+    --data '{
+      "index_id": "YOUR_INDEX_ID",
+      "doc_ids": [
+        "YOUR_DOC_ID_1",
+        "YOUR_DOC_ID_2",
+        "YOUR_DOC_ID_3"
+      ]
+    }'
 ```
 
-其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`（`{workspace_id}` 为业务空间 ID），`BAILIAN_API_KEY` 为阿里云百炼 API Key。
+<a id="fig-code-group-请求体-tab"></a>
+
+请求体
+
+<a id="code-code-group-请求体"></a>
+
+```json
+{
+  "index_id": "YOUR_INDEX_ID",
+  "doc_ids": [
+    "YOUR_DOC_ID_1",
+    "YOUR_DOC_ID_2",
+    "YOUR_DOC_ID_3"
+  ]
+}
+```
+
+<a id="返回字段"></a>
+
+<a id="h-ragapi-wiki-submit-documents-dto"></a>
+
+## 返回字段
+
+<a id="kb-out-request_id"></a>
+
+`request_id`string
+
+请求唯一标识，排查问题时请提供此 ID。
+
+<a id="kb-out-code"></a>
+
+`code`string
+
+响应码，成功时为 `Success`。
+
+<a id="kb-out-status_code"></a>
+
+`status_code`integer
+
+响应体中的业务状态码，不代表传输层 HTTP 状态码。
+
+<a id="kb-out-success"></a>
+
+`success`boolean
+
+请求是否成功。若错误响应中无此字段，请检查 HTTP 状态码和 `code`。
+
+<a id="kb-out-message"></a>
+
+`message`string
+
+响应消息，成功时为 `success`。
+
+<a id="kb-out-status"></a>
+
+`status`string
+
+请求状态：成功 `SUCCESS`，失败 `ERROR`。
+
+<a id="kb-out-data"></a>
+
+`data`object
+
+本次请求的返回数据。
+
+子字段（4）
+
+<a id="kb-out-data--requested"></a>
+
+`requested`integer
+
+data.requested
+
+本次请求的文档条数，等于 `submitted`、`skipped` 与 `failed` 之和。
+
+<a id="kb-out-data--submitted"></a>
+
+`submitted`integer
+
+data.submitted
+
+已提交生成的文档条数。生成异步进行，进展用[查询 Wiki 生成进度](rag-api-wiki-progress.md)查看。
+
+<a id="kb-out-data--skipped"></a>
+
+`skipped`integer
+
+data.skipped
+
+未提交的文档条数。导入未完成、已生成成功、正在生成或取消中、以及在本知识库下查不到的文档都计入这一档，不报错。
+
+<a id="kb-out-data--failed"></a>
+
+`failed`integer
+
+data.failed
+
+提交失败的文档条数。这些文档已置为生成失败，可再次提交重投。逐篇失败原因用[查询文档列表](../rag-api-documents/rag-api-list-documents.md)或[查询文件详情列表](../rag-api-documents/rag-api-list-file-details.md)返回的 `wiki_error_message` 查看。
 
 <a id="响应示例"></a>
 
 <a id="h-ragapi-wiki-submit-documents-resp"></a>
 
-## 响应示例
+### 响应示例
 
 请求成功返回 200。
 
-部分文档被跳过：
+<a id="fig-code-group-2"></a>
 
-<a id="code-block-2"></a>
+<a id="fig-code-group-2-部分文档被跳过-tab"></a>
+
+部分文档被跳过
+
+<a id="code-code-group-2-部分文档被跳过"></a>
 
 ```json
 {
@@ -80,17 +210,19 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/documents/submit" \
   "status": "SUCCESS",
   "success": true,
   "data": {
-    "requested": 5,
-    "submitted": 3,
-    "skipped": 2,
+    "requested": 3,
+    "submitted": 2,
+    "skipped": 1,
     "failed": 0
   }
 }
 ```
 
-全部文档失败：
+<a id="fig-code-group-2-全部文档失败-tab"></a>
 
-<a id="code-block-3"></a>
+全部文档失败
+
+<a id="code-code-group-2-全部文档失败"></a>
 
 ```json
 {
@@ -108,31 +240,6 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/documents/submit" \
   }
 }
 ```
-
-<a id="响应字段"></a>
-
-<a id="h-ragapi-wiki-submit-documents-dto"></a>
-
-## 响应字段
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `request_id` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `code` | string | 响应码，成功时为 `Success`。 |
-| `status_code` | integer | 响应体中的业务状态码，不代表传输层 HTTP 状态码。 |
-| `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
-| `message` | string | 响应消息，成功时为 `success`。 |
-| `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 子字段见下表。 |
-
-**`data` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `requested` | integer | 本次请求的文档条数，等于 `submitted`、`skipped` 与 `failed` 之和 |
-| `submitted` | integer | 已提交生成的文档条数。生成异步进行，进展用[查询 Wiki 生成进度](rag-api-wiki-progress.md)查看 |
-| `skipped` | integer | 未提交的文档条数。导入未完成、已生成成功、正在生成或取消中、以及在本知识库下查不到的文档都计入这一档，不报错 |
-| `failed` | integer | 提交失败的文档条数。这些文档已置为生成失败，可再次提交重投。逐篇失败原因用[查询文档列表](../rag-api-documents/rag-api-list-documents.md)或[查询文件详情列表](../rag-api-documents/rag-api-list-file-details.md)返回的 `wiki_error_message` 查看 |
 
 <a id="错误码"></a>
 

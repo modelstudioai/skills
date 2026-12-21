@@ -8,80 +8,265 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-upload-lease
 
 拿到租约后，按返回的请求头向签名地址 PUT 文件原始字节。上传成功后再[注册文件](rag-api-add-file.md)。参见[三语言上传示例](../../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md#example-create)。
 
-<a id="前提"></a>
-
-<a id="h-ragapi-upload-lease-prereq"></a>
-
-## 前提
-
-已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
-
-<a id="接口"></a>
+<a id="请求"></a>
 
 <a id="h-ragapi-upload-lease-endpoint"></a>
 
-## 接口
+## 请求
 
-**POST** `/api/v1/connector/dash/applyFileUploadLease`
+POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/connector/dash/applyFileUploadLease`
 
-完整上传流程为：1) 调用本接口获取租约 → 2) 使用返回的 URL 通过 PUT 上传文件到 OSS → 3) 调用 addFile 注册文件。
+<a id="h-ragapi-upload-lease-prereq"></a>
 
-> **说明**
->
-> 文件上传分为三步：
->
-> 1.  **申请租约**（本接口）— 获取 OSS 预签名 URL 和 `leaseId`
-> 2.  **PUT 上传到 OSS** — 使用返回的 `param.url` 和 `param.headers` 通过 HTTP PUT 上传文件二进制内容
-> 3.  **注册文件**（[`addFile`](rag-api-add-file.md)）— 使用 `leaseId` 将文件注册到数据中心
->
-> 请注意 `sizeBytes` 必须以**字符串格式**传入（如 `"1048576"`），不能传数字。
+使用北京地域同一业务空间的[API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key) 和业务空间 ID。`/api/v1/connector/dash/` 下的接口使用统一的 [Knowledge API 地址](../rag-api-overview.md)和[鉴权方式](../rag-api-authentication.md)。
+
+`sizeBytes` 使用字符串，例如 `"1048576"`。向 OSS 发送文件原始字节时，只使用租约返回的请求头。
+
+[请求体](#h-ragapi-upload-lease-req) · [请求示例](#h-ragapi-upload-lease-eg) · [返回字段](#h-ragapi-upload-lease-dto) · [响应示例](#h-ragapi-upload-lease-resp) · [错误码](#h-ragapi-upload-lease-err)
 
 <a id="请求体"></a>
 
 <a id="h-ragapi-upload-lease-req"></a>
 
-## 请求体
+### 请求体
 
-| 字段 | 必填 | 类型 | 说明 | 示例值 |
-| --- | --- | --- | --- | --- |
-| `category` | 是 | string | 类目 ID（注意：此字段名为 category，不是 categoryId），通过 `listCategory` 获取。 | `cate_abc123` |
-| `fileName` | 是 | string | 文件名称，包含扩展名。 | `product-guide.pdf` |
-| `sizeBytes` | 是 | string | 文件大小（字节），以字符串格式传入。 | `1048576` |
-| `contentMd5` | 是 | string | 文件内容的 MD5 值（Base64 编码），长度 1~64 个字符。 | `d41d8cd98f00b204e9800998ecf8427e` |
-| `categoryType` | 否 | string | 类目类型，默认 `UNSTRUCTURED`。<br>`UNSTRUCTURED`：类目，用于构建知识库；<br>`SESSION_FILE`：用于智能体应用会话交互的文件。<br>使用 `SESSION_FILE` 时，addFile 的 categoryType 也须传 `SESSION_FILE`；<br>此类文件仅当前会话有效，关闭会话后过期（最长 7 天），不支持长期保存。 | — |
-| `useInternalEndpoint` | 否 | boolean | 是否使用安全存储空间的内网 Endpoint 上传，默认 false。 | — |
+按字段组查找
+
+-   [`data`](#kb-out-data)
+-   [`data.param`](#kb-out-data--param)
+-   [`data.param.headers`](#kb-out-data--param--headers)
+
+点按完整路径选中后即可复制。
+
+<a id="kb-in-category"></a>
+
+`category`string必填
+
+示例值 `cate_abc123`
+
+类目 ID（注意：此字段名为 category，不是 categoryId），通过 `listCategory` 获取。
+
+<a id="kb-in-fileName"></a>
+
+`fileName`string必填
+
+示例值 `example.txt`
+
+文件名称，包含扩展名。
+
+<a id="kb-in-sizeBytes"></a>
+
+`sizeBytes`string必填
+
+示例值 `"29"`
+
+文件大小（字节），以字符串格式传入。
+
+<a id="kb-in-contentMd5"></a>
+
+`contentMd5`string必填
+
+示例值 `5Dt7N3EgU4t8BkC7qdN6Bw==`
+
+对文件原始字节计算 MD5，再将 16 字节的摘要编码为 Base64。字段长度为 1–64 个字符。 例如，用 `openssl dgst -md5 -binary example.txt | openssl base64 -A` 计算本地文件的值。
+
+<a id="kb-in-categoryType"></a>
+
+`categoryType`string可选
+
+类目类型，默认 `UNSTRUCTURED`。
+
+`UNSTRUCTURED`：类目，用于构建知识库。
+
+`SESSION_FILE`：用于智能体应用会话交互的文件。
+
+使用 `SESSION_FILE` 时，addFile 的 categoryType 也须传 `SESSION_FILE`。
+
+此类文件仅当前会话有效，关闭会话后过期（最长 7 天），不支持长期保存。
+
+<a id="kb-in-useInternalEndpoint"></a>
+
+`useInternalEndpoint`boolean可选
+
+是否使用安全存储空间的内网 Endpoint 上传，默认 false。
 
 <a id="请求示例"></a>
 
 <a id="h-ragapi-upload-lease-eg"></a>
 
-## 请求示例
+### 请求示例
 
-<a id="code-block"></a>
+设置同一业务空间的 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY`。 将 `YOUR_CATEGORY_ID` 换成[类目 ID](rag-api-list-category.md)。 在安装了 jq 的 Bash 中运行。命令申请租约并上传一段固定文本，上传成功后输出注册文件所需的 `leaseId`。
+
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-申请并上传-tab"></a>
+
+申请并上传
+
+<a id="code-code-group-申请并上传"></a>
 
 ```bash
-curl -X POST "$BASE_URL/api/v1/connector/dash/applyFileUploadLease" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "category": "cate_abc123",
-    "fileName": "product-guide.pdf",
-    "sizeBytes": "1048576",
-    "contentMd5": "d41d8cd98f00b204e9800998ecf8427e"
-  }'
+(
+  set -eo pipefail
+  reply=$(
+    printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+      curl -q -sS --max-time 45 -H @- -H "Content-Type: application/json" \
+        "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/connector/dash/applyFileUploadLease" \
+        --data '{
+          "category": "YOUR_CATEGORY_ID",
+          "fileName": "example.txt",
+          "sizeBytes": "29",
+          "contentMd5": "5Dt7N3EgU4t8BkC7qdN6Bw=="
+        }'
+  )
+  if ! jq -e '.code == "Success"' <<< "$reply" >/dev/null; then
+    jq '{code, message, requestId}' <<< "$reply" >&2
+    exit 1
+  fi
+  url=$(jq -er '.data.param.url' <<< "$reply")
+  headers=$(jq -er '.data.param.headers | to_entries[] | "\(.key): \(.value)"' <<< "$reply")
+  printf '%s\n' "$headers" |
+    curl -q -fsS --max-time 60 -X PUT -H @- \
+      --data-binary 'Knowledge API upload example.' "$url"
+  jq -er '.data.leaseId' <<< "$reply"
+)
 ```
 
-其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`（`{workspace_id}` 为业务空间 ID），`BAILIAN_API_KEY` 为阿里云百炼 API Key。
+<a id="fig-code-group-租约请求体-tab"></a>
+
+租约请求体
+
+<a id="code-code-group-租约请求体"></a>
+
+```json
+{
+  "category": "YOUR_CATEGORY_ID",
+  "fileName": "example.txt",
+  "sizeBytes": "29",
+  "contentMd5": "5Dt7N3EgU4t8BkC7qdN6Bw=="
+}
+```
+
+换用自己的文件时，按实际字节数和内容重算 `sizeBytes`、`contentMd5`，并用 `--upload-file` 上传同一文件。
+
+<a id="返回字段"></a>
+
+<a id="h-ragapi-upload-lease-dto"></a>
+
+## 返回字段
+
+上传时使用 `data.param.url` 和 `data.param.headers`。签名地址及请求头已脱敏，请使用实际返回值。PUT 成功后，将 `data.leaseId` 传给[注册文件](rag-api-add-file.md)的 `leaseId`。
+
+<a id="kb-out-code"></a>
+
+`code`string
+
+响应码，成功时为 `Success`。
+
+<a id="kb-out-message"></a>
+
+`message`string
+
+错误或提示信息，成功时为空字符串。
+
+<a id="kb-out-requestId"></a>
+
+`requestId`string
+
+请求唯一标识，排查问题时请提供此 ID。
+
+<a id="kb-out-data"></a>
+
+`data`object
+
+本次请求的返回数据。
+
+子字段（3）
+
+<a id="kb-out-data--type"></a>
+
+`type`string
+
+data.type
+
+上传类型，固定为 `OSS.PreSignedUrl`。
+
+<a id="kb-out-data--param"></a>
+
+`param`object
+
+data.param
+
+OSS 上传参数。
+
+子字段（3）
+
+<a id="kb-out-data--param--url"></a>
+
+`url`string
+
+data.param.url
+
+OSS 预签名上传 URL。
+
+<a id="kb-out-data--param--method"></a>
+
+`method`string
+
+data.param.method
+
+HTTP 方法，固定为 `PUT`。
+
+<a id="kb-out-data--param--headers"></a>
+
+`headers`object
+
+data.param.headers
+
+上传时需要携带的请求头。
+
+子字段（2）
+
+<a id="kb-out-data--param--headers--x-bailian-extra"></a>
+
+`x-bailian-extra`string
+
+data.param.headers.x-bailian-extra
+
+百炼平台附加信息。
+
+<a id="kb-out-data--param--headers--Content-Type"></a>
+
+`Content-Type`string
+
+data.param.headers.Content-Type
+
+内容类型。
+
+<a id="kb-out-data--leaseId"></a>
+
+`leaseId`string
+
+data.leaseId
+
+上传租约 ID，在注册文件时使用。
+
+<a id="kb-out-status"></a>
+
+`status`integer
+
+业务状态码。成功时为 `200`，参数错误时可为 `400`。即使 HTTP 状态码为 200，也要检查本字段与 `code`。
 
 <a id="响应示例"></a>
 
 <a id="h-ragapi-upload-lease-resp"></a>
 
-## 响应示例
+### 响应示例
 
-成功返回 200。
+请求成功时返回 HTTP 200。
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {
@@ -92,55 +277,18 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/applyFileUploadLease" \
   "data": {
     "type": "OSS.PreSignedUrl",
     "param": {
-      "url": "https://oss-example.aliyuncs.com/...",
+      "url": "https://example-bucket.oss-cn-beijing.aliyuncs.com/example.txt?signature=REDACTED",
       "method": "PUT",
       "headers": {
-        "x-bailian-extra": "MTkxMDA3MzE0NjA0NDgzNA==",
+        "x-bailian-extra": "REDACTED",
         "Content-Type": "text/plain"
       }
     },
-    "leaseId": "82845f78ab0343ada293c9595ed93dbf.1782191906659"
+    "leaseId": "lease_abc123"
   },
   "status": 200
 }
 ```
-
-<a id="响应字段"></a>
-
-<a id="h-ragapi-upload-lease-dto"></a>
-
-### 响应字段
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `code` | string | 响应码，成功时为 `Success`。 |
-| `message` | string | 错误或提示信息，成功时为空字符串。 |
-| `requestId` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `data` | object | 子字段见下表。 |
-| `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 |
-
-**`data` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `type` | string | 上传类型，固定为 `OSS.PreSignedUrl` |
-| `leaseId` | string | 上传租约 ID，在注册文件时使用 |
-| `param` | object | OSS 上传参数。子字段见下表。 |
-
-**`data.param` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `url` | string | OSS 预签名上传 URL |
-| `method` | string | HTTP 方法，固定为 `PUT` |
-| `headers` | object | 上传时需要携带的请求头。子字段见下表。 |
-
-**`data.param.headers` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `x-bailian-extra` | string | 百炼平台附加信息 |
-| `Content-Type` | string | 内容类型 |
 
 <a id="错误码"></a>
 
@@ -148,9 +296,9 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/applyFileUploadLease" \
 
 ## 错误码
 
-| HTTP 状态码 | 错误码 `code` | 说明 |
+| 状态码 | 错误码 `code` | 说明 |
 | --- | --- | --- |
 | 400 | `InvalidParameter` | 请求参数无效。`message` 示例：`Required parameter missing or invalid.` |
 | 401 | `InvalidApiKey` | 鉴权失败，API Key 无效或缺失。`message` 示例：`Invalid API-key provided.` |
 
-业务失败时 HTTP 状态码仍为 200，需根据响应体中的 `status` 与 `code` 判断结果。
+HTTP 200 也可能表示业务失败。先检查 `code` 是否为 `Success`，再读取 `data`。部分响应只含 `status_code`，不含 `status`。

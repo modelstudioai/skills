@@ -6,62 +6,170 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-copy
 
 复制已有 Agent，生成新的草稿。
 
-<a id="前提"></a>
-
-<a id="h-ragapi-copy-prereq"></a>
-
-## 前提
-
-用同一业务空间的 ID 和百炼 API Key [配置 Knowledge API 鉴权](../rag-api-authentication.md)。复制 Agent 需要知识库-创建权限，由[业务空间成员管理](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)中的角色决定，详见[权限要求](rag-api-agent-overview.md)。
-
-<a id="接口"></a>
+<a id="请求"></a>
 
 <a id="h-ragapi-copy-endpoint"></a>
 
-## 接口
+## 请求
 
-**POST** `/api/v1/indices/rag/app/copy`
+POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/app/copy`
+
+<a id="h-ragapi-copy-prereq"></a>
+
+用同一业务空间的 ID 和百炼 API Key [配置 Knowledge API 鉴权](../rag-api-authentication.md)。复制 Agent 需要知识库-创建权限，由[业务空间成员管理](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)中的角色决定，详见[权限要求](rag-api-agent-overview.md)。
 
 复制指定 Agent，创建一个新的草稿 Agent。新 Agent 名称自动添加 `copy_` 前缀，版本号为 `beta`，状态为 `draft`，配置继承自源 Agent。
+
+[请求体](#h-ragapi-copy-req) · [请求示例](#h-ragapi-copy-eg) · [返回字段](#h-ragapi-copy-dto) · [响应示例](#h-ragapi-copy-resp) · [错误码](#h-ragapi-copy-err)
 
 <a id="请求体"></a>
 
 <a id="h-ragapi-copy-req"></a>
 
-## 请求体
+### 请求体
 
-| 字段 | 必填 | 类型 | 说明 | 示例值 |
-| --- | --- | --- | --- | --- |
-| `agent_id` | 是 | string | 源 Agent ID。 | `aid-8f3a1b2c4d5e6f70` |
+按字段组查找
+
+-   [`data`](#kb-out-data)
+
+点按完整路径选中后即可复制。
+
+<a id="kb-in-agent_id"></a>
+
+`agent_id`string必填
+
+示例值 `aid-8f3a1b2c4d5e6f70`
+
+源 Agent ID。
 
 <a id="请求示例"></a>
 
 <a id="h-ragapi-copy-eg"></a>
 
-## 请求示例
+### 请求示例
 
-<a id="code-block"></a>
+设置同一业务空间的 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY`。将 `YOUR_` 开头的值换成实际 ID。
+
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-请求命令-tab"></a>
+
+请求命令
+
+<a id="code-code-group-请求命令"></a>
 
 ```bash
-curl -X POST "$BASE_URL/api/v1/indices/rag/app/copy" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "agent_id": "aid-8f3a1b2c4d5e6f70"
-}'
+printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+  curl -q -sS --max-time 45 -H @- -H "Content-Type: application/json" \
+    "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/app/copy" \
+    --data '{
+      "agent_id": "YOUR_AGENT_ID"
+    }'
 ```
 
-其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`（`{workspace_id}` 为业务空间 ID），`BAILIAN_API_KEY` 为阿里云百炼 API Key。
+<a id="fig-code-group-请求体-tab"></a>
+
+请求体
+
+<a id="code-code-group-请求体"></a>
+
+```json
+{
+  "agent_id": "YOUR_AGENT_ID"
+}
+```
+
+<a id="返回字段"></a>
+
+<a id="h-ragapi-copy-dto"></a>
+
+## 返回字段
+
+<a id="kb-out-request_id"></a>
+
+`request_id`string
+
+请求唯一标识，排查问题时请提供此 ID。
+
+<a id="kb-out-status_code"></a>
+
+`status_code`integer
+
+HTTP 状态码。
+
+<a id="kb-out-code"></a>
+
+`code`string
+
+响应码，成功时为 `Success`。
+
+<a id="kb-out-message"></a>
+
+`message`string
+
+提示信息。
+
+<a id="kb-out-status"></a>
+
+`status`string
+
+请求状态：`SUCCESS` 或 `FAILED`。
+
+<a id="kb-out-success"></a>
+
+`success`boolean
+
+请求是否成功。
+
+<a id="kb-out-data"></a>
+
+`data`object
+
+本次操作的返回数据。
+
+子字段（4）
+
+<a id="kb-out-data--agent_id"></a>
+
+`agent_id`string
+
+data.agent\_id
+
+新创建的 Agent ID。
+
+<a id="kb-out-data--agent_name"></a>
+
+`agent_name`string
+
+data.agent\_name
+
+新 Agent 名称，自动添加 `copy_` 前缀。
+
+<a id="kb-out-data--agent_version"></a>
+
+`agent_version`string
+
+data.agent\_version
+
+Agent 版本号，复制后为 `beta`。
+
+<a id="kb-out-data--agent_status"></a>
+
+`agent_status`string
+
+data.agent\_status
+
+Agent 状态，复制后为 `draft`。
 
 <a id="响应示例"></a>
 
 <a id="h-ragapi-copy-resp"></a>
 
-## 响应示例
+### 响应示例
 
 操作成功返回 200。
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {
@@ -80,25 +188,6 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/app/copy" \
 }
 ```
 
-<a id="响应字段"></a>
-
-<a id="h-ragapi-copy-dto"></a>
-
-## 响应字段
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `request_id` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `status_code` | integer | HTTP 状态码。 |
-| `code` | string | 响应码，成功时为 `Success`。 |
-| `message` | string | 提示信息。 |
-| `status` | string | 请求状态：`SUCCESS` 或 `FAILED`。 |
-| `success` | boolean | 请求是否成功。 |
-| `data.agent_id` | string | 新创建的 Agent ID。 |
-| `data.agent_name` | string | 新 Agent 名称，自动添加 `copy_` 前缀。 |
-| `data.agent_version` | string | Agent 版本号，复制后为 `beta`。 |
-| `data.agent_status` | string | Agent 状态，复制后为 `draft`。 |
-
 <a id="错误码"></a>
 
 <a id="h-ragapi-copy-err"></a>
@@ -111,7 +200,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/app/copy" \
 
 失败响应示例：
 
-<a id="code-block-3"></a>
+<a id="code-block-2"></a>
 
 ```json
 {

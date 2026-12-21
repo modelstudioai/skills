@@ -169,6 +169,24 @@ curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/
   -d '{"agent_id": "aid-xxxx", "query": "报销流程"}'
 ```
 
+<a id="验证检索权限"></a>
+
+<a id="verify-search-acl"></a>
+
+### 验证检索权限
+
+在开启 ACL 的文件数据集中准备两份包含同一关键词的测试文档。文档 A 公开，文档 B 的 `aclScope` 设为 `["u:bailian:10086"]`。将两份文档导入企业版知识库（`enterprise-pro`），等待索引构建和权限回填完成。
+
+用同一个向量检索服务查询该关键词。保持请求体不变，只调整 `X-DashScope-Rag-IdentityTags`。对照 `data.nodes[].metadata.doc_id`，检查结果中有哪些文档。
+
+| 请求头的值 | 预期结果 |
+| --- | --- |
+| `["u:bailian:10086"]` | 确认能检索到 A 和 B，再进行以下两项测试。 |
+| `["u:bailian:10087"]` | 可检索 A，不能返回 B。 |
+| 不传该请求头 | 可检索 A，不能返回 B。 |
+
+如果第一组未命中 B，先检查索引、权限标签和检索条件。只有确认 B 能被有权用户检索到，才能用后两组结果判断过滤是否生效。
+
 <a id="知识问答"></a>
 
 <a id="h-ragacl-chat"></a>
