@@ -275,10 +275,14 @@ def receive_events(rec):
                     'Recognition sentence end, request_id:%s, usage:%s'
                     % (rec.request_id, rec.usage))
 
+SAMPLE_RATE = 16000
+CHUNK_MS = 100
+CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS // 1000 * 2  # 单声道 PCM16
+
 with client.audio.asr.recognize(
         model='paraformer-realtime-v2',
         format='wav',
-        sample_rate=16000,
+        sample_rate=SAMPLE_RATE,
         # “language_hints”只支持paraformer-realtime-v2模型
         parameters={'language_hints': ['zh', 'en']},
 ) as recognition:
@@ -289,12 +293,12 @@ with client.audio.asr.recognize(
             f = open("{YOUR_AUDIO_FILE}", 'rb')
             if os.path.getsize("{YOUR_AUDIO_FILE}"):
                 while True:
-                    audio_data = f.read(3200)
+                    audio_data = f.read(CHUNK_BYTES)
                     if not audio_data:
                         break
                     else:
                         recognition.send_audio_frame(audio_data)
-                    time.sleep(0.1)
+                    time.sleep(CHUNK_MS / 1000)
             else:
                 raise Exception(
                     'The supplied file was empty (zero bytes long)')

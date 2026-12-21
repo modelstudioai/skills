@@ -324,6 +324,10 @@ public class Main {
 }
 
 class RealtimeRecognitionTask implements Runnable {
+    private static final int SAMPLE_RATE = 16000;
+    private static final int CHUNK_MS = 100;
+    private static final int CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS / 1000 * 2; // 单声道 PCM16
+
     private Path filepath;
 
     public RealtimeRecognitionTask(Path filepath) {
@@ -337,7 +341,7 @@ class RealtimeRecognitionTask implements Runnable {
                 // .apiKey("yourApikey")
                 .model("paraformer-realtime-v2")
                 .format("wav")
-                .sampleRate(16000)
+                .sampleRate(SAMPLE_RATE)
                 // “language_hints”只支持paraformer-realtime-v2模型
                 .parameter("language_hints", new String[]{"zh", "en"})
                 .build();
@@ -376,8 +380,7 @@ class RealtimeRecognitionTask implements Runnable {
             System.out.println(TimeUtils.getTimestamp()+" "+"[" + threadName + "] Input file_path is: " + this.filepath);
             // Read file and send audio by chunks
             FileInputStream fis = new FileInputStream(this.filepath.toFile());
-            // chunk size set to 1 seconds for 16KHz sample rate
-            byte[] buffer = new byte[3200];
+            byte[] buffer = new byte[CHUNK_BYTES];
             int bytesRead;
             // Loop to read chunks of the file
             while ((bytesRead = fis.read(buffer)) != -1) {
@@ -391,8 +394,8 @@ class RealtimeRecognitionTask implements Runnable {
                 }
 
                 recognizer.sendAudioFrame(byteBuffer);
-                buffer = new byte[3200];
-                Thread.sleep(100);
+                buffer = new byte[CHUNK_BYTES];
+                Thread.sleep(CHUNK_MS);
             }
             System.out.println(TimeUtils.getTimestamp()+" "+LocalDateTime.now());
             recognizer.stop();

@@ -147,8 +147,8 @@ GET /{WorkspaceId}/index/list_indices HTTP/1.1
       }
     ]
   },
-  "Code": "Index.InvalidParameter",
-  "Message": "Required parameter(%s) missing or invalid, please check the request parameters.",
+  "Code": "Success",
+  "Message": "success",
   "Success": true,
   "Status": "200"
 }

@@ -72,6 +72,8 @@ source_url: https://help.aliyun.com/zh/model-studio/workflow/agent-group-node
 | result\_format | message | 结果返回格式。 |
 | enable\_search | 关闭 | 启用联网搜索功能。 |
 
+未勾选`enable_thinking`时不传递该参数，模型按默认设置执行。默认开启思考模式的模型，未勾选时仍会输出思考过程；如需关闭思考，勾选`enable_thinking`并关闭同一行的开关，即设置`enable_thinking: false`。参数项随所选模型变化，请以界面实际显示为准。
+
 <a id="群组名称"></a>
 
 ### 群组名称

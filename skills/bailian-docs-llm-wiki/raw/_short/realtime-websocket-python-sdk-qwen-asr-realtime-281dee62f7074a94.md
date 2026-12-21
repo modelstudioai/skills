@@ -96,13 +96,17 @@ def receive_events(session):
     for event in session.events():
         handle_event(event)
 
-def read_audio_chunks(file_path, chunk_size=3200):
+SAMPLE_RATE = 16000
+CHUNK_MS = 100
+CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS // 1000 * 2  # 单声道 PCM16
+
+def read_audio_chunks(file_path, chunk_size=CHUNK_BYTES):
     """按块读取音频文件"""
     with open(file_path, 'rb') as f:
         while chunk := f.read(chunk_size):
             yield chunk
 
-def send_audio(session, file_path, delay=0.1):
+def send_audio(session, file_path, delay=CHUNK_MS / 1000):
     """发送音频数据"""
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"Audio file {file_path} does not exist.")
@@ -134,7 +138,7 @@ def main():
             enable_input_audio_transcription=True,
             transcription_params={
                 'language': 'zh',
-                'sample_rate': 16000,
+                'sample_rate': SAMPLE_RATE,
                 'input_audio_format': 'pcm',
             },
         )

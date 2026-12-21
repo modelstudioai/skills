@@ -59,6 +59,10 @@ import { readFile } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { RecognitionClient } from 'dashscope-sdk-nodejs/asr'
 
+const sampleRate = 16000
+const chunkMs = 100
+const chunkBytes = Math.floor(sampleRate * chunkMs / 1000) * 2 // 单声道 PCM16
+
 const pcm = await readFile('input.pcm')
 const asr = new RecognitionClient({
   apiKey: process.env.DASHSCOPE_API_KEY,
@@ -66,16 +70,16 @@ const asr = new RecognitionClient({
   baseUrl: 'dashscope.aliyuncs.com',
   model: 'qwen-audio-3.1-asr-flash-streaming',
   format: 'pcm',
-  sampleRate: 16000,
+  sampleRate,
 })
 asr.on('sentenceEnd', sentence => console.log('Final sentence:', sentence.text))
 asr.on('error', err => console.error(err.code, err.message))
 
 try {
   await asr.start()
-  for (let offset = 0; offset < pcm.length; offset += 3200) {
-    asr.sendAudio(pcm.subarray(offset, offset + 3200))
-    await sleep(100)
+  for (let offset = 0; offset < pcm.length; offset += chunkBytes) {
+    asr.sendAudio(pcm.subarray(offset, offset + chunkBytes))
+    await sleep(chunkMs)
   }
   await asr.finish()
 } finally {

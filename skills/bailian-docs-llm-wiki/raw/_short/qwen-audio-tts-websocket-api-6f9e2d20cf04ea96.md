@@ -49,6 +49,7 @@ WebSocket`wss://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api-ws/v1/inference
 -   [Python SDK](qwen-audio-tts-websocket-sdk-python-74a72caa32997dec.md#model-qwen-audio-tts)
 -   [Java SDK](qwen-audio-tts-websocket-sdk-java-ec88c8d98488df37.md#model-qwen-audio-tts)
 -   [Node.js SDK](qwen-audio-tts-nodejs-sdk-e49b9390f1cc4802.md)
+-   [PHP SDK](qwen-audio-tts-websocket-sdk-php-a7ad8c1417307e55.md)
 -   [Android SDK](qwen-audio-tts-websocket-sdk-android-deab75c7b0d9709a.md#model-qwen-audio-tts)
 -   [iOS SDK](qwen-audio-tts-websocket-sdk-ios-20133baf35bd9806.md#model-qwen-audio-tts)
 -   [HarmonyOS SDK](qwen-audio-tts-websocket-sdk-harmonyos-3937eb409e9f327d.md#model-qwen-audio-tts)

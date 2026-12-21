@@ -80,11 +80,11 @@ Operation 业务对象。
 
 `data.result.template_source`string
 
-仅创建成功：`CREATED` 表示本次创建模板，`REUSED` 表示按 `template_id` 复用。
+仅创建成功：`CREATED` 表示本次创建模板，`REUSED` 表示按 `template_id` 复用，`ADOPTED` 表示按 `sandbox_id` 复用沙箱实例关联的模板。
 
 `data.result.image_name`string
 
-仅创建成功：解析后的官方目录显示名称。
+仅创建成功：镜像名称。按 `sandbox_id` 启动时返回 Harness 类型值（`deepseek-harness` 或 `openclaw`），其他方式返回官方目录显示名称。
 
 `data.result.image_url`string
 

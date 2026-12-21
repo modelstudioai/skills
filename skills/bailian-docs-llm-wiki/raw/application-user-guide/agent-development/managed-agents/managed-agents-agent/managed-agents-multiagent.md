@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-multiagent
 
 ## 多智能体协作
 
-多智能体协作让一个 **coordinator（协调者）** 智能体编排一组成员智能体。不配置 `multiagent` 或编队为空时，智能体按单智能体运行。
+多智能体协作让一个 **coordinator（协调者）** 智能体编排一组成员智能体。不配置 `multiagent` 或编队为空时，智能体按单智能体运行。Advisor 与编队相互独立，可单独启用，也可与编队组合使用。
 
 <a id="编队配置"></a>
 
@@ -34,6 +34,30 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-multiagent
 > **说明**
 >
 > 传空数组 `"agents": []` 表示清空编队，智能体回退为单智能体运行。
+
+<a id="advisor-同步咨询"></a>
+
+## Advisor 同步咨询
+
+Advisor 让主智能体在复杂任务中向指定模型咨询建议，适合规划、遇到卡点或交付前需要二次判断的场景。
+
+**开启 Advisor**
+
+1.  进入智能体的创建或编辑页。
+2.  在 **Multi-agent模式** 区域打开 **Advisor** 开关。
+3.  在 Advisor 卡片中选择模型，然后保存智能体。
+
+**修改或移除**
+
+-   在 Advisor 卡片的 **模型** 下拉框中更换模型。
+-   点击卡片右侧的移除图标删除 Advisor；开关仍开启时可重新添加。
+-   模型不可用时，控制台会提示更换或移除后保存。
+
+> **说明**
+>
+> 最多添加 1 个 Advisor。Advisor 可与 SubAgent 编队、动态工作流同时使用。
+
+完整的配置字段、更新规则、事件与用量说明见[创建 Agent API](../../../../application-api-reference/managed-agents-api/agent-api/agent-create.md)。
 
 <a id="配置示例"></a>
 

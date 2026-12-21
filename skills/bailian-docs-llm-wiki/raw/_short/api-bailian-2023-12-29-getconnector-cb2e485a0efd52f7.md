@@ -2,7 +2,7 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getconnector
 ---
 
-# GetConnector
+# GetConnector - 查询连接器
 
 获取连接器信息。当前接口仅支持获取文件连接器信息。
 

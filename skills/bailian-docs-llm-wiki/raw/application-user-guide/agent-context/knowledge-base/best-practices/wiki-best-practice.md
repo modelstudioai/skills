@@ -2,13 +2,13 @@
 source_url: https://help.aliyun.com/zh/model-studio/rag/wiki-best-practice
 ---
 
-# Wiki 最佳实践：从资料到可复用的知识
+# 评估 Wiki 的问答效果
 
-以百炼公开文档样例为例，端到端演示旗舰版知识库开启 Wiki、生成与阅读、检索与问答接入、效果验证和持续运营
+用同一组问题比较 Wiki 页面和原文切片的检索结果，检查回答引用的来源。
 
-> **说明**
->
-> 本实践用同一份样例文档，从判断场景、创建旗舰版知识库、开启 Wiki、导入生成、阅读核对，到接入检索与问答、验证效果和持续运营，完整走一遍 Wiki 的使用流程。样例仅用于演示操作与判断方法，效果需以自身实际业务资料和问题验证。
+生成前先按[Wiki 手册](rag-wiki.md)核对场景与配置。验收时在 [Playground](../service/playground.md) 保持问题和资料版本一致，记录命中的页面及引用，遇到答非所问时[定位原因](../reference/rag-optimization.md)。
+
+以下示例使用百炼公开文档和旗舰版知识库。评估自己的知识库时，请换成实际业务中的文件和问题。
 
 <a id="wiki-适合什么场景"></a>
 
@@ -311,7 +311,7 @@ Wiki 的价值来自持续使用，而不是一次性抽取。
 
 ## 相关文档
 
--   [Wiki 与本体知识图谱](../data-connection-overview/rag-wiki.md)
+-   [Wiki 与本体知识图谱](rag-wiki.md)
 -   [创建知识库](../data-connection-overview/rag-knowledge-base.md)
 -   [文档管理](../data-connection-overview/documents.md)
 -   [知识检索](../service/rag-knowledge-retrieval.md)

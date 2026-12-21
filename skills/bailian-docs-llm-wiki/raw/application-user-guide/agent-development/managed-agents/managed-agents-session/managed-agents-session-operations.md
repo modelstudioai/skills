@@ -39,15 +39,31 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-session-opera
 
 会话运行期间可通过 API 动态挂载、查询与卸载文件资源，详见[运行时挂载文件 API](../../../../application-api-reference/managed-agents-api/session-api/session-resource-create.md)。Git 仓库和记忆库只能在创建会话时绑定，不能运行时追加或单独卸载。
 
+<a id="运行中消息与引导"></a>
+
+<a id="h-inbox-steering"></a>
+
+## 运行中消息与引导
+
+会话运行中发送的新消息默认进入等待队列，按发送顺序（`next_turn`）在后续轮次依次执行，不打断当前轮；请求顶层设置 `delivery=steer` 的消息进入队首，有 active 轮时立即注入。等待审批（`requires_action`）时除外，按审批状态规则处理。当前轮结束前，可以查询等待队列，并编辑、引导或撤回其中的消息：
+
+-   编辑：替换完整正文，保持原消息 ID、创建时间和队列位置。
+-   引导：把消息注入当前对话；有 active 轮时立即注入当前轮，无 active 轮时放到队首。不打断模型或工具，不新建轮次；引导成功表示已注入，不表示模型已处理。
+-   撤回：消息不再进入模型输入，事件历史仍保留用于追溯。
+
+接口与字段详见[查询等待队列](../../../../application-api-reference/managed-agents-api/session-api/session-inbox-get.md)、[编辑等待消息](../../../../application-api-reference/managed-agents-api/session-api/session-inbox-update.md)、[引导等待消息](../../../../application-api-reference/managed-agents-api/session-api/session-inbox-steer.md)与[撤回等待消息](../../../../application-api-reference/managed-agents-api/session-api/session-inbox-delete.md)。
+
 <a id="会话级配置"></a>
 
 <a id="h-session-config"></a>
 
 ## 会话级配置
 
-会话运行期间可通过[更新 Session API](../../../../application-api-reference/managed-agents-api/session-api/session-update.md) 修改会话级智能体配置（`agent` patch：系统提示词、工具、MCP Server、技能）与会话级 MCP 请求头（`mcp_configs`）。修改只作用于本会话快照，不生成智能体新版本。
+会话运行期间可通过[更新 Session API](../../../../application-api-reference/managed-agents-api/session-api/session-update.md) 修改会话级智能体配置（`agent` patch：系统提示词、工具、MCP Server、技能）与会话级 MCP 请求头（`mcp_configs`）。修改只作用于本会话快照，不生成智能体新版本。按会话传入不同鉴权信息的 `mcp_configs` 用法见[动态传入 MCP 鉴权 Header](../../../../_short/managed-agents-custom-mcp-skills-bb2b03130058d257.md#h-cm-dynamic-header)。
 
 `agent` patch 的子字段语义：省略保留已有覆盖；`null` 删除该字段覆盖并重新继承智能体源配置；空数组明确覆盖为空；空字符串（仅 `system`）明确使用空提示词。
+
+在控制台会话详情页，**智能体配置**区域展示本次会话使用的系统提示词、工具、MCP Server 与技能，点击**编辑配置**可按上述语义调整本会话的覆盖值；调整后点击**确定**生效，提示为“修改仅对当前会话生效，不会同步到智能体本身”。
 
 <a id="沙箱持久化"></a>
 
@@ -55,7 +71,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-session-opera
 
 ## 沙箱持久化
 
-沙箱持久化在会话运行结束后保存沙箱的工作文件和环境修改，保留期内再次运行会话时恢复。默认关闭，在创建会话时开启并设置快照保留时长。
+沙箱持久化用于持久化沙箱环境：在会话运行结束后保存沙箱的工作文件和环境修改，保留期内再次运行会话时恢复。默认关闭，在创建会话时开启并设置快照保留时长，开启后产生额外费用，计费说明见[沙箱持久化费用](../../../agent-billing/managed-agents-billing.md#h-sandbox-persistence-fee)。
 
 适合除最终产物外还有较多中间文件的任务。
 
@@ -67,7 +83,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-session-opera
 
 ### 开启与配置
 
-在智能体详情页点击**新建会话**，在**配置**区域打开**沙箱持久化**，设置**快照保留时长**。默认关闭；保留时长默认 3 天，支持 1–30 天。控制台按天配置，API 使用整数秒配置，`snapshot_persistent_seconds` 的取值范围为 86400～2592000。
+在智能体详情页点击**新建会话**，在**配置**区域打开**沙箱持久化**（提示为“持久化沙箱环境，开启后产生额外费用”），设置**快照保留时长**。默认关闭；保留时长默认 3 天，支持 1–30 天。控制台按天配置，API 使用整数秒配置，`snapshot_persistent_seconds` 的取值范围为 86400～2592000。
 
 通过 API 创建会话时，在请求体传入 `sandbox`：
 

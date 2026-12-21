@@ -9,6 +9,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-web
 -   [Node.js](qwen-audio-asr-streaming-websocket-sdk-nodejs-8175ebf0edea3f44.md)
 -   [C#](qwen-audio-asr-streaming-websocket-sdk-csharp-d4cdd1f28e10e1ee.md)
 -   [Ruby](qwen-audio-asr-streaming-websocket-sdk-ruby-b00af05d84fc3f60.md)
+-   [PHP](qwen-audio-asr-streaming-websocket-sdk-php-3005f02266ed2595.md)
 -   [Android](qwen-audio-asr-streaming-websocket-sdk-android-a883b456b530c951.md)
 -   [iOS](qwen-audio-asr-streaming-websocket-sdk-ios-5a7e89574b8cdbfe.md)
 -   [HarmonyOS](qwen-audio-asr-streaming-websocket-sdk-harmonyos-c35c7ad324ec7afe.md)

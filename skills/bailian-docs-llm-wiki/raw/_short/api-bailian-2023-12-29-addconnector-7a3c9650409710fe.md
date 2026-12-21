@@ -2,9 +2,11 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-addconnector
 ---
 
-# AddConnector
+# AddConnector - 创建连接器
 
 创建连接器，当前接口仅支持创建文件类型连接器。
+
+本接口创建文件连接器，可用 [GetConnector](api-bailian-2023-12-29-getconnector-cb2e485a0efd52f7.md) 查询。若要向表格连接器添加数据表，使用 [AddTable](api-bailian-2023-12-29-addtable-6726351659db288d.md)。
 
 <a id="接口说明"></a>
 

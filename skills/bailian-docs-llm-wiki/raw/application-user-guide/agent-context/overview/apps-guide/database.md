@@ -4,23 +4,29 @@ source_url: https://help.aliyun.com/zh/model-studio/connector/database
 
 # 数据库
 
-连接 MySQL、PostgreSQL、PolarDB-X 2.0，让智能体实时查询业务数据。
+连接 MySQL、PostgreSQL、PolarDB-X 2.0 等数据库，让智能体实时查询业务数据。
 
 数据库连接器让智能体实时查询业务数据。数据保留在原数据库中，不会复制到平台。
 
-Connector 支持三种数据库：
+Connector 支持以下数据库：
 
 | App | 说明 |
 | --- | --- |
 | MySQL | 阿里云 RDS MySQL 或自建 MySQL |
 | PostgreSQL | 阿里云 RDS PostgreSQL 或自建 PostgreSQL |
 | PolarDB-X 2.0 | 阿里云 PolarDB-X 2.0 分布式数据库 |
+| PolarDB MySQL版 | 阿里云 PolarDB MySQL 版 |
+| PolarDB PostgreSQL版 | 阿里云 PolarDB PostgreSQL 版 |
+| SQL Server | SQL Server 数据库 |
+| AnalyticDB MySQL版 | 阿里云 AnalyticDB MySQL 版 |
+| AnalyticDB PostgreSQL版 | 阿里云 AnalyticDB PostgreSQL 版 |
+| MariaDB | MariaDB 数据库 |
 
 <a id="前置条件"></a>
 
 ## 前置条件
 
-三种数据库的公共要求：
+这些数据库的公共要求：
 
 -   已有数据库实例，且网络可达，公网或私网均可。
 -   已在 DMS 中完成该实例的录入。
@@ -32,6 +38,8 @@ Connector 支持三种数据库：
 | MySQL | 无 |
 | PostgreSQL | `wal_level` 参数设置为 `logical` |
 | PolarDB-X 2.0 | 实例所在地域支持私网访问 |
+
+其他数据库类型的额外要求以连接对话框和 DMS 校验提示为准。
 
 > **说明**
 >
@@ -49,8 +57,8 @@ Connector 支持三种数据库：
     
     | 字段 | 是否必填 | 说明 |
     | --- | --- | --- |
-    | 连接器名称 | 是 | 使用易于识别的名称，最多 64 个字符。建议标明环境，例如 `订单库-生产` |
-    | 连接器描述 | 否 | 说明库里有什么数据、适合回答什么问题 |
+    | 数据集名称 | 是 | 使用易于识别的名称，最多 64 个字符。建议标明环境，例如 `订单库-生产` |
+    | 数据集描述 | 否 | 说明库里有什么数据、适合回答什么问题 |
     
 4.  **选择数据来源**：在 **选择数据来源** 中选择 **从 DMS 导入数据源**，然后选中上一步录入的数据源。
     

@@ -1,6 +1,6 @@
 # 百炼模型市场索引
 
-> 自动生成 · 共 134 个模型家族 · 359 个主干模型 · 更新于 2026-12-15
+> 自动生成 · 共 135 个模型家族 · 363 个主干模型 · 更新于 2026-12-21
 
 **机器查询走结构化文件**：
 
@@ -78,7 +78,7 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [StepFun推理模型](groups/stepfun-models-market-place.json) — 由阶跃星辰StepFun提供的Step系列推理模型API服务
   - 模型：`stepfun/step-3.7-flash`, `stepfun/step-5`, `stepfun/step-5-preview`
 - [Vanchin DeepSeek](groups/vanchin-models-market-place.json) — 由快手万擎提供的DeepSeek系列模型API服务。
-  - 模型：`vanchin/deepseek-r1`, `vanchin/deepseek-v3`, `vanchin/deepseek-v4-pro`, `vanchin/deepseek-v4-pro-0813`, `vanchin/deepseek-v4.1-flash`, `vanchin/deepseek-v4.1-flash-1017`
+  - 模型：`vanchin/deepseek-r1`, `vanchin/deepseek-v3`, `vanchin/deepseek-v4-pro`, `vanchin/deepseek-v4-pro-0813`, `vanchin/deepseek-v4.1-flash`, `vanchin/deepseek-v4.1-flash-1017`, `vanchin/deepseek-v4.1-flash-1214`
 - [Xing](groups/xing-models-market-place.json) — 由中国电信天翼AI提供的Xing系列大模型的API服务。
   - 模型：`Xing/Xing4.1-Preview`
 - [云知声文本模型](groups/unisound-models-market-place.json) — 由云知声提供的 Unisound U2 模型 API 服务.
@@ -92,7 +92,7 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [智谱GLM系列文本模型](groups/zhipu-models-market-place.json) — 由智谱提供的GLM系列文本模型API服务
   - 模型：`ZHIPU/GLM-5`, `ZHIPU/GLM-5.1`, `ZHIPU/GLM-5.2`, `ZHIPU/GLM-5.3`, `ZHIPU/GLM-5.3-Flash`, `ZHIPU/GLM-5.3-FlashX`, `ZHIPU/GLM-5.4`
 
-## 视频生成 `VG` — 18 个家族
+## 视频生成 `VG` — 19 个家族
 
 - [HappyHorse-1.0](groups/happyhorse-1.0.json) — 视频生成与编辑系列，支持文生、图生、参考生及自然语言视频编辑，适合常规创作和局部调整。
   - 模型：`happyhorse-1.0-i2v`, `happyhorse-1.0-r2v`, `happyhorse-1.0-t2v`, `happyhorse-1.0-video-edit`
@@ -110,6 +110,8 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
   - 模型：`pixverse/pixverse-v5.6-it2v`, `pixverse/pixverse-v5.6-kf2v`, `pixverse/pixverse-v5.6-r2v`, `pixverse/pixverse-v5.6-t2v`
 - [PixVerse V6](groups/pixverse-v6-market-place.json) — 由爱诗科技提供的PixVerse V系列视频大模型API服务。
   - 模型：`pixverse/pixverse-v6-it2v`, `pixverse/pixverse-v6-kf2v`, `pixverse/pixverse-v6-max-it2v`, `pixverse/pixverse-v6-max-t2v`, `pixverse/pixverse-v6-r2v`, `pixverse/pixverse-v6-r2v-omni`, `pixverse/pixverse-v6-t2v`
+- [PixVerse V7](groups/pixverse-v7-market-place.json) — 由爱诗科技提供的PixVerse V系列视频大模型API服务。
+  - 模型：`pixverse/pixverse-v7-it2v`, `pixverse/pixverse-v7-r2v`, `pixverse/pixverse-v7-t2v`
 - [Vidu AI生视频](groups/vidu-models-market-place.json) — 由生数科技提供Vidu系列视频生成API服务，电影级画质、一致性保持、精准可控。
   - 模型：`vidu/viduq2_reference2video`, `vidu/viduq2_text2video`, `vidu/viduq2-pro_img2video`, `vidu/viduq2-pro_reference2video`, `vidu/viduq2-pro_start-end2video`, `vidu/viduq2-pro-fast_img2video`, `vidu/viduq2-turbo_img2video`, `vidu/viduq2-turbo_start-end2video`, `vidu/viduq3_reference2video`, `vidu/viduq3-ad_reference2video`, `vidu/viduq3-drama_reference2video`, `vidu/viduq3-mix_reference2video`, `vidu/viduq3-pro_img2video`, `vidu/viduq3-pro_start-end2video`, `vidu/viduq3-pro_text2video`, `vidu/viduq3-pro-fast_img2video`, `vidu/viduq3-turbo_img2video`, `vidu/viduq3-turbo_reference2video`, `vidu/viduq3-turbo_start-end2video`, `vidu/viduq3-turbo_text2video`
 - [Vidu AI生视频2.0](groups/vidu-video-2.0-models-market-place.json) — 由生数科技提供Vidu系列视频生成API服务，电影级画质、一致性保持、精准可控。

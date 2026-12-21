@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/multimodal-integration-a2a-i
 
 # Intent扩展
 
-已完成自研Agent与多模态交互开发套件的基础集成后，如果想进一步由多模态交互开发套件根据用户意图对自研Agent的技能进行匹配，可以参考此文档来完成协议扩展。
+已完成自研Agent与多模态交互 Agent 的基础集成后，如果想进一步由多模态交互 Agent 根据用户意图对自研Agent的技能进行匹配，可以参考此文档来完成协议扩展。
 
 <a id="扩展协议声明"></a>
 

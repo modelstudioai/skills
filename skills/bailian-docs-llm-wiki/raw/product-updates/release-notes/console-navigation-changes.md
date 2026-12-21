@@ -91,7 +91,7 @@ source_url: https://help.aliyun.com/zh/model-studio/console-navigation-changes
 | --- | --- | --- |
 | 应用 | 智能体 > Agent Studio 控制台 | 提升为统一入口，统领所有子菜单 |
 | 应用管理 | 智能体 > Flow Agent | 更名为 Flow Agent，原应用管理中的智能体和工作流分别对应「智能体」和「工作流」菜单 |
-| 应用广场 | 智能体 > Agent 生态市场 > 应用广场 | 入口变化，听悟、多模态套件、多模态翻译等已迁入此入口 |
+| 应用广场 | 智能体 > Agent 生态市场 > 应用广场 | 入口变化，听悟、多模态交互 Agent、多模态翻译等已迁入此入口 |
 | MCP 广场 | 智能体 > Agent 生态市场 > MCP 广场 | 入口变化 |
 | Skill 广场 | 智能体 > Agent 生态市场 > Skill 广场 | 入口变化 |
 | UI 设计器 | 智能体 > Flow Agent > UI 设计器 | 直接跳转魔笔编辑界面，不再提供列表功能 |

@@ -80,6 +80,14 @@ Agent ID，格式 `agent_xxx`
 
 要锁定的版本号；不传使用最新版本
 
+`multiagent.advisor`object
+
+当前 Session 生效的 Advisor 快照，仅返回 `type` 与 `model`；未配置或已降级关闭时不返回或为 `null`
+
+`capabilities.advisor`object
+
+Advisor 冻结状态，包含 `configured`（是否配置有效 Advisor）、`enabled`（是否启用）与 `reason`（未启用或降级原因，正常为 `null`，声明不可用时为 `invalid_declared`）
+
 `environment_id`string
 
 绑定的运行环境 ID
@@ -103,6 +111,10 @@ Agent ID，格式 `agent_xxx`
 `predict_release_time`string / null
 
 当前快照预计释放时间，ISO 8601 UTC；没有当前快照时为 `null`
+
+`usage`object
+
+会话 token 用量统计，包含 `input_tokens`、`output_tokens`、`cache_read_input_tokens` 与 `cache_creation_input_tokens`。启用 Advisor 时，Advisor 咨询产生的 Token 计入同一组总用量字段，不新增独立的顶层字段，也不修改 `stats.active_seconds`
 
 `usage.sandbox`object
 
@@ -258,7 +270,22 @@ System.out.println(session.getId() + " " + session.getStatus() + " " + session.g
     "description": null,
     "model": {"id": "qwen3.7-max"},
     "system": "你是数据分析专家，使用 pandas 处理 CSV 文件。",
-    "tools": []
+    "tools": [],
+    "multiagent": {
+      "type": "coordinator",
+      "agents": [],
+      "advisor": {
+        "type": "enabled",
+        "model": "qwen3.8-max"
+      }
+    }
+  },
+  "capabilities": {
+    "advisor": {
+      "configured": true,
+      "enabled": true,
+      "reason": null
+    }
   },
   "environment_id": "env_xxx",
   "title": "Q3 销售数据分析",

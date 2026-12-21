@@ -2,7 +2,7 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-updateconnector
 ---
 
-# UpdateConnector
+# UpdateConnector - 更新连接器
 
 编辑连接器
 

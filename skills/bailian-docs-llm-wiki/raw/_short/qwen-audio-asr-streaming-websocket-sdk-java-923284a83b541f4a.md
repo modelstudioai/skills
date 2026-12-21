@@ -438,6 +438,10 @@ public class Main {
 }
 
 class RealtimeRecognitionTask implements Runnable {
+    private static final int SAMPLE_RATE = 16000;
+    private static final int CHUNK_MS = 100;
+    private static final int CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS / 1000 * 2; // 单声道 PCM16
+
     private Path filepath;
 
     public RealtimeRecognitionTask(Path filepath) {
@@ -452,7 +456,7 @@ class RealtimeRecognitionTask implements Runnable {
                 // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
                 .format("wav")
-                .sampleRate(16000)
+                .sampleRate(SAMPLE_RATE)
                 .build();
         Recognition recognizer = new Recognition();
 
@@ -493,13 +497,12 @@ class RealtimeRecognitionTask implements Runnable {
             int ret = fis.read(allData);
             fis.close();
 
-            int sendFrameLength = 3200;
-            for (int i = 0; i * sendFrameLength < allData.length; i ++) {
-                int start = i * sendFrameLength;
-                int end = Math.min(start + sendFrameLength, allData.length);
+            for (int i = 0; i * CHUNK_BYTES < allData.length; i ++) {
+                int start = i * CHUNK_BYTES;
+                int end = Math.min(start + CHUNK_BYTES, allData.length);
                 ByteBuffer byteBuffer = ByteBuffer.wrap(allData, start, end - start);
                 recognizer.sendAudioFrame(byteBuffer);
-                Thread.sleep(100);
+                Thread.sleep(CHUNK_MS);
             }
 
             System.out.println(TimeUtils.getTimestamp()+" "+LocalDateTime.now());

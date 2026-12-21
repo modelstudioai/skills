@@ -58,7 +58,7 @@ GET`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/profil
 
 `extract_scene`string
 
-提取场景
+画像模板的记忆抽取模式：`efficient` 表示高效指令执行，`intelligent` 表示记忆智能抽取。
 
 `attributes`array
 

@@ -110,11 +110,12 @@ Evolution 为开发者提供全链路执行过程的可视化观测能力，完�
 
 Evolution 为开发者提供系统化的评测能力，能够对应用的输出、Agent 执行轨迹与多模态内容进行评测。可以通过分析实验结果，深入研究异常案例，并进行有针对性的优化。
 
-**最小准备**：准备输入样本与期望结果、对应评测集和评分维度。评测集必须[发布后再使用](../../../../_short/agenteval-evaluation-set-946c810bda606877.md#h-agenteval-set-publish)，草稿不能用于评测。任务中选择评测集的已发布版本与目标应用；为评估器的全部变量配置映射，变量与评测集字段或应用输出的数据类型须一致，详见[评估器映射](../agenteval-evaluation/agenteval-evaluation-task.md#h-agenteval-task-create-grader)。
+**最小准备**：离线评测需要准备输入样本与期望结果、对应评测集和评分维度，评测集必须[发布后再使用](../../../../_short/agenteval-evaluation-set-946c810bda606877.md#h-agenteval-set-publish)，草稿不能用于评测，并为评估器的全部变量配置映射，详见[离线评测评估器映射](../agenteval-evaluation/agenteval-evaluation-task.md#h-agenteval-task-create-grader)；在线评测需要目标应用已开启观测，并按需配置采样规则和评估器，评估器入参映射到 Trace 字段，详见[在线评测评估器配置](../agenteval-evaluation/agenteval-evaluation-task.md#h-agenteval-task-online-create)。创建任务时选择目标应用。
 
 1.  创建和管理评测集，整理输入样本与期望结果。
 2.  创建或选择评估器，配置规则或模型评分维度。
-3.  创建评测任务&查看评测结果，批量运行并生成评分，分析得分分布与回归对比。
+3.  创建离线评测任务并查看结果，批量运行并生成评分，分析得分分布与回归对比。
+4.  创建在线评测任务，按采样规则持续评测线上 Trace，查看通过率变化。
 
 > **说明**
 >

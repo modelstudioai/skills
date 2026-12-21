@@ -412,17 +412,17 @@ rollout_runtime = FunctionComponentRuntime(
 
 ### 训练超参数
 
-RL 训练超参由服务端超参组统一定义：qwen3.5-9b 对应 qwen-rl-v1，35B 系列（qwen3.6-flash-2026-04-16 / qwen3.5-flash-2026-02-23 / qwen3.6-35b-a3b）对应 qwen-rl-m35b-v1；两组绝大部分参数一致，差异集中在 MoE 并行参数（仅 35B 系列提供）。提交时按所选模型自动匹配超参组，无需指定组名。
+RL 训练超参由服务端超参组统一定义：qwen3.5-9b 对应 qwen-rl-v1；35B 系列中 qwen3.6-flash-2026-04-16 与 qwen3.6-35b-a3b 对应 qwen-rl-m35b-v1 完整组，qwen3.5-flash-2026-02-23 使用参数较少的精简超参组（不含 SAPO 温度、重要性采样裁剪、off-policy 控制等参数）。qwen-rl-v1 与完整组绝大部分参数一致，差异集中在 MoE 并行参数（仅完整组提供）。提交时按所选模型自动匹配超参组，无需指定组名。
 
 > **说明**
 >
-> 本节超参清单、默认值与取值范围为编写时的参考快照。服务端超参组会持续演进（参数增删、默认值调整、各模型的参数覆盖范围均可能变化，恕不另行通知），实际请以提交任务时控制台表单展示与服务端校验结果为准。
+> 本节超参清单、默认值与取值范围为编写时的参考快照。服务端超参组会持续演进（参数增删、默认值调整、各模型的参数覆盖范围均可能变化，恕不另行通知），实际请以提交任务时服务端超参组定义与服务端校验结果为准（可通过[查询超参数定义](../../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md#txt-hp-params-h2)接口获取当前口径）。
 
-提交任务时无需传入全部超参：控制台表单中除 `clip_ratio_low`、`tau_pos`、`tau_neg`、`inference_gpu_memory_utilization` 外均为必填项；API 提交时，未传入的参数由服务端自动补全（`clip_ratio_low`、`tau_pos`、`tau_neg` 三项不在任务详情中回显）。qwen3.5-flash-2026-02-23 例外：该模型须显式传入 `nnodes_rollout`（取值见下方推荐训练配置表）。
+提交任务时无需传入全部超参，未传入的参数由服务端自动补全或按训练框架默认值执行；`clip_ratio_low`、`tau_pos`、`tau_neg`、`actor_max_token_len_per_gpu`、`log_prob_max_token_len_per_gpu` 及显存与重计算组的多数参数不在任务详情中回显。qwen3.5-flash-2026-02-23 例外：该模型须显式传入 `nnodes_rollout`（取值见下方推荐训练配置表）。
 
-控制台首屏仅展示基础参数（`n_epochs`、`learning_rate`、`batch_size`，35B 另含 `expert_model_parallel_size`），其余为高级参数，默认折叠且已预填，直接提交即可。
+控制台暂不支持创建强化学习任务，超参配置与任务提交通过 SDK 完成。服务端超参组将 `n_epochs`、`learning_rate`、`batch_size`（35B 完整组另含 `expert_model_parallel_size`）标记为基础参数，其余为高级参数。
 
-参数按功能分为 7 组：算法与优化、批次与采样、序列长度、学习率与调度、评估与保存、分布式并行与资源、Agent 框架行为。
+参数按功能分为 8 组：算法与优化、批次与采样、序列长度、学习率与调度、评估与保存、分布式并行与资源、Agent 框架行为、显存与重计算。
 
 <a id="算法与优化"></a>
 
@@ -494,6 +494,7 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 | save\_strategy | checkpoint 保存策略，当前仅支持按步数保存 |
 | save\_steps | 每隔多少训练步保存一次 checkpoint |
 | save\_total\_limit | 最多保留的 checkpoint 数，超出后删除最旧 |
+| val\_batch\_size | 验证阶段的批次大小，默认 512，未传入时由服务端自动补全 |
 
 <a id="分布式并行与资源"></a>
 
@@ -520,6 +521,7 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 -   `batch_size` 须在 \[8, 2048\] 内且为 8 的倍数；`ppo_mini_batch_size` 须在 \[1, 256\] 内；`max_length` / `max_prompt_length` 须在 \[128, 131072\] 内
 -   `batch_size = N × ppo_mini_batch_size`（N 为正整数）；`batch_size`、`n_rollouts`、`ppo_mini_batch_size` 之间须满足整除关系，保证 mini-batch 均匀切分到各数据并行 worker
 -   `max_length` ≥ `max_prompt_length`，两者增大都会显著增加显存占用
+-   `actor_max_token_len_per_gpu`、`log_prob_max_token_len_per_gpu` 均须满足：该参数 × `sequence_parallel_size` ≥ `max_length`；`optimizer_offload_fraction` 须在 \[0, 1\] 内
 -   训练总卡数（`nnodes_training × n_gpus_training`）须能被 TP × PP × CP 整除，商为数据并行度；MoE 模型还须满足 EP 与总卡数的整除关系
 -   推理总卡数（`nnodes_rollout × n_gpus_rollout`）须与推理侧各并行度的乘积匹配
 
@@ -539,6 +541,28 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 | --- | --- |
 | enable\_last\_assistant\_rollback | Agent 框架 rollout 生成时是否启用最后一条 assistant 消息的回滚，true 表示开启；默认开启 |
 | ignore\_tool\_argument\_key\_order | 是否在比较工具调用参数时忽略 JSON 对象键的顺序，避免因键顺序不同将语义相同的参数判定为不一致；默认关闭 |
+| max\_concurrent\_sessions | 每个 framework worker 的 runner 同时执行的 rollout session 数，默认 128，0 表示不限制，未传入时由服务端自动补全 |
+
+<a id="显存与重计算"></a>
+
+<a id="hp-mem-recompute"></a>
+
+#### 显存与重计算
+
+训练引擎的显存优化参数，GPU 显存不足（OOM）时可调整本组，以速度换显存（批次与并行侧的处置见调参决策表）：
+
+| 参数 | 简介 |
+| --- | --- |
+| actor\_max\_token\_len\_per\_gpu | actor 侧单卡单批次最大 token 数，范围 \[128, 16384\]，默认 16384；未传入时不补全、不在任务详情中回显 |
+| log\_prob\_max\_token\_len\_per\_gpu | log\_prob 计算侧单卡单批次最大 token 数，范围 \[128, 32768\]，默认 32768；回显行为同上 |
+| optimizer\_cpu\_offload | 是否将优化器状态卸载到 CPU 以减少 GPU 显存占用，取值 true / false，默认开启 |
+| optimizer\_offload\_fraction | 卸载到 CPU 的优化器状态比例，范围 \[0, 1\]，默认 1.0 |
+| mcore\_optimizer\_offload | 退出训练阶段时卸载引擎管理的优化器状态、进入训练阶段时再加载，默认开启，未传入时由服务端自动补全 |
+| mcore\_param\_offload | 训练闲置时将模型参数移至 CPU、释放 GPU 梯度缓冲区，默认开启，未传入时由服务端自动补全 |
+| recompute\_granularity | 激活值重计算粒度：full 全层重计算显存占用最低，selective 选择性重计算兼顾速度与显存，默认 full |
+| recompute\_method | 重计算方式：uniform 均匀划分 Transformer 层，block 按流水线阶段指定层数，默认 uniform |
+| recompute\_modules | selective 粒度下需重计算的模块，以 JSON 字符串传入数组（如 '\["core\_attn"\]'），默认 '\["core\_attn"\]' |
+| recompute\_num\_layers | 每个重计算单元参与重计算的 Transformer 层数，默认 1 |
 
 <a id="推荐训练配置"></a>
 

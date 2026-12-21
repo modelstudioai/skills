@@ -146,7 +146,7 @@ POST`https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api/v1/services/audio/
 
 `seed`integer可选
 
-随机种子，取值范围 \[0, 65535\]。模型版本、文本、音色和其他参数相同时，使用相同 seed 可复现相同合成结果。
+生成时使用的随机数种子，用于控制合成结果的随机性。在模型版本、文本、音色及其他参数均相同的前提下，使用相同的 `seed` 有助于获得相近的合成结果，但不保证结果完全一致。由于模型推理具有非确定性，合成音频的时长可能存在差异。 取值范围：\[0, 65535\]。
 
 默认值：`0`
 
@@ -266,9 +266,15 @@ POST`https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api/v1/services/audio/
 
 `enable_llm_tn`boolean可选
 
-是否在语音合成前使用大模型进行文本正则化。默认值为 `true`。
+是否启用智能文本规范化。默认值为 `true`。
 
-设为 `false` 时，关闭大模型文本正则化。
+-   `true`：使用大模型根据上下文判断数字、单位等的含义，选择合适的读法。开启后，首段音频（首包）的返回时间会延长。
+-   `false`：不使用大模型进行文本规范化。
+
+**示例**
+
+-   输入：请把 305 份资料送到 305 号会议室。
+-   读法：请把三百零五份资料送到三零五号会议室。
 
 `enable_markdown_filter`boolean可选
 

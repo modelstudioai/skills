@@ -155,6 +155,14 @@ Agent ID，格式 `agent_xxx`
 
 要锁定的版本号；不传使用最新版本
 
+`multiagent.advisor`object
+
+当前 Session 生效的 Advisor 快照，仅返回 `type` 与 `model`；未配置或已降级关闭时不返回或为 `null`
+
+`capabilities.advisor`object
+
+Advisor 冻结状态，包含 `configured`、`enabled` 与 `reason`
+
 `environment_id`string
 
 绑定的运行环境 ID

@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-create-index
 
 一步完成创建知识库和导入文件（合并了 CreateIndex 和 SubmitIndexJob），可选同时开启 Wiki 生成。创建成功后返回知识库 ID（data.pipelineId）和导入任务 ID（data.ingestionId）。
 
+按文件导入前先[确认解析成功](../rag-api-data-import/rag-api-describe-file.md)。保存返回的知识库和任务 ID，再[检查导入任务和逐文档结果](../rag-api-sync-jobs/rag-api-get-sync-job-status.md)。
+
 <a id="前提"></a>
 
 <a id="h-ragapi-create-index-prereq"></a>
@@ -42,19 +44,19 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-create-index
 | --- | --- | --- | --- | --- |
 | `name` | 是 | string | 知识库名称，1-20 字符，业务空间内唯一 | `your-kb-name` |
 | `description` | 否 | string | 知识库描述，0-500 字符，默认为空 | `your-kb-description` |
-| `structureType` | 是 | string | 结构类型取值：<br>1\. `unstructured`（非结构化）<br>2\. `structured`（结构化）<br>`document`、`image`、`multimedia` 搭配 `unstructured`，`table` 搭配 `structured` | `unstructured` |
-| `knowledgeType` | 否 | string | 知识库类型取值：<br>1\. `document`（文档搜索）<br>2\. `table`（数据查询）<br>3\. `image`（图片问答）<br>4\. `multimedia`（音视频搜索）<br>必须与 `knowledgeScene` 同时提供或同时省略；<br>同时省略时，系统按 `structureType` 采用默认配置。<br>场景约束见下表 | `image` |
+| `structureType` | 是 | string | 结构类型。`document` 和 `multimedia` 使用 `unstructured`，`table` 使用 `structured`。<br>图片问答（`knowledgeType=image`、`knowledgeScene=image_qa`）按 `sourceType` 选择：从文件数据集导入图片文件（`DATA_CENTER_FILE` 或 `DATA_CENTER_CATEGORY`）时传 `unstructured`；从表格数据集导入结构化数据表（`DATA_CENTER_STRUCTURED_TABLE`）时传 `structured`，并提供 `tableIds` 和 `columns`。 | `unstructured` |
+| `knowledgeType` | 否 | string | 知识库类型取值：<br>1\. `document`（文档搜索）<br>2\. `table`（数据查询）<br>3\. `image`（图片问答，结构类型取决于导入的数据源）<br>4\. `multimedia`（音视频搜索）<br>必须与 `knowledgeScene` 同时提供或同时省略；<br>同时省略时，系统按 `structureType` 采用默认配置。<br>场景约束见下表 | `image` |
 | `knowledgeScene` | 否 | string | 使用场景，取值取决于 `knowledgeType`，必须与 `knowledgeType` 同时提供或同时省略。<br>注意：`lite_document_qa` 要求 `sinkType=BUILT_IN`；<br>`visual_perception_qa` 和 `image_qa` 要求通过 `multimodalEmbeddingModelName` 指定多模态向量模型。<br>此外 `document` 还接受 `visual_document_qa`（图文并茂回复），但控制台已不再提供该入口 | `image_qa` |
 | `sinkType` | 是 | string | 向量存储类型。<br>`DEFAULT`、`BUILT_IN` 均表示平台内置向量存储；<br>`ADB` 表示 AnalyticDB for PostgreSQL，需同时传 `sinkInstanceId` 和 `sinkRegion`。<br>`lite_document_qa` 仅支持 `BUILT_IN` | `DEFAULT` |
-| `sourceType` | 是 | string | 导入模式。<br>`DATA_CENTER_FILE`：按指定文件导入，必须传 `docIds`；<br>`DATA_CENTER_CATEGORY`：按类目导入，必须传 `categoryIds`；<br>`DATA_CENTER_STRUCTURED_TABLE`：按结构化数据表导入，必须传 `tableIds` 和 `columns`。<br>顶层 `sourceType` 决定参数校验分支，`dataSources` 中的同名字段不能替代它 | `DATA_CENTER_FILE` |
+| `sourceType` | 是 | string | 导入模式。<br>`DATA_CENTER_FILE`：按指定文件导入，必须传 `docIds`；<br>`DATA_CENTER_CATEGORY`：按类目导入，必须传 `categoryIds`；<br>`DATA_CENTER_STRUCTURED_TABLE`：按结构化数据表导入，适用于数据查询及从表格数据集导入数据的图片问答，必须传 `tableIds` 和 `columns`。<br>顶层 `sourceType` 决定参数校验分支，`dataSources` 中的同名字段不能替代它 | `DATA_CENTER_FILE` |
 | `embeddingModelName` | 否 | string | 向量嵌入模型名称，如 `text-embedding-v3`、`text-embedding-v4`、`qwen3.7-text-embedding`。<br>基础文档问答未传时默认为 `text-embedding-v3` | `text-embedding-v4` |
 | `multimodalEmbeddingModelName` | 条件必填 | string | 多模态向量模型名称，如 `qwen3-vl-embedding`。<br>`knowledgeScene` 为 `visual_perception_qa` 或 `image_qa` 时必填，缺失或取值非法会返回 `invalid multi embedding model`；<br>音视频搜索场景可选传 | `qwen3-vl-embedding` |
 | `docIds` | 条件必填 | `array<string>` | `sourceType=DATA_CENTER_FILE` 时必填的文件 ID 列表；<br>仅传 `categoryIds` 不能替代。<br>值来自 [addFile](../rag-api-data-import/rag-api-add-file.md) 注册文件后返回的 `fileId`，或通过 [listFile](../rag-api-data-import/rag-api-list-file.md) 查询已有文件获取。<br>建议导入不超过 10000 个。<br>注意参数名取值：<br>1\. `docIds`，不是 `file_ids`<br>2\. `fileIds`<br>但校验失败时错误信息中的参数名为 `file_ids` | `["your-file-id-1","your-file-id-2"]` |
 | `categoryIds` | 条件必填 | `array<string>` | `sourceType=DATA_CENTER_CATEGORY` 时必填的类目 ID 列表；<br>仅传 `docIds` 不能替代。<br>通过指定类目 ID，可导入对应类目下的所有文件，建议导入不超过 10000 个。<br>类目 ID 通过 [listCategory](../rag-api-data-import/rag-api-list-category.md) 获取 | `["your-category-id"]` |
 | `dataSources` | 否 | `array<object>` | 数据源配置列表，可不传。<br>子字段 `sourceType` 不能替代顶层 `sourceType` 决定导入模式；<br>如填写，建议与顶层 `sourceType` 保持一致。元素字段见下表。 | `[{"sourceType":"DATA_CENTER_FILE"}]` |
-| `pipelineCommercialType` | 否 | string | 规格类型取值：<br>1\. `standard`（标准版，默认）<br>2\. `enterprise`（旗舰版） | `enterprise` |
-| `pipelineCommercialCu` | 条件必填 | integer | RCU 数量，取值范围 1-200。<br>`pipelineCommercialType=enterprise` 时必填，否则返回 `Required parameter(index_commercial_cu) missing or invalid` | `1` |
-| `pipelineRetrieveRateLimitStrategy` | 否 | string | 知识库依赖链路限流处理策略，仅旗舰版使用。当前支持 `downgrade`（降级为轻量级链路检索），默认为 `downgrade` | — |
+| `pipelineCommercialType` | 否 | string | 规格类型取值：<br>1\. `standard`（标准版，默认）<br>2\. `enterprise`（旗舰版）<br>3\. `enterprise-pro`（企业版，支持文档级 [ACL](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-acl.md)） | `enterprise` |
+| `pipelineCommercialCu` | 条件必填 | integer | RCU 数量，取值范围 1-200。<br>`pipelineCommercialType` 为 `enterprise` 或 `enterprise-pro` 时必填，否则返回 `Required parameter(index_commercial_cu) missing or invalid` | `1` |
+| `pipelineRetrieveRateLimitStrategy` | 否 | string | 知识库依赖链路限流处理策略，仅旗舰版和企业版使用。当前支持 `downgrade`（降级为轻量级链路检索），默认为 `downgrade` | — |
 
 **`dataSources[]` 元素**
 
@@ -102,8 +104,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-create-index
 
 | 字段 | 必填 | 类型 | 说明 | 示例值 |
 | --- | --- | --- | --- | --- |
-| `tableIds` | 条件必填 | `array<string>` | 数据查询类知识库必填的数据表 ID 列表；包含多个 ID 时仅取第一个。ID 在数据连接的表格列表中获取 | — |
-| `columns` | 条件必填 | `array<object>` | 数据查询类知识库必填的列配置。<br>元素取值：<br>1\. `name`（列名）<br>2\. `type`（列类型：`string`<br>3\. `double`<br>4\. `long`<br>5\. `datetime`<br>6\. `image_url`）<br>7\. `isSearch`（是否参<br>8\. 检索，默认 `true`）<br>9\. `isRecall`（是否参<br>10\. 模型回复，默认 `true`） | — |
+| `tableIds` | 条件必填 | `array<string>` | `sourceType=DATA_CENTER_STRUCTURED_TABLE` 时必填的数据表 ID 列表；包含多个 ID 时仅取第一个。ID 在数据连接的表格列表中获取 | — |
+| `columns` | 条件必填 | `array<object>` | `sourceType=DATA_CENTER_STRUCTURED_TABLE` 时必填的列配置。<br>每个元素包含 `name`（列名）、`type`（列类型：`string`、`double`、`long`、`datetime` 或 `image`）、`isSearch`（是否参与检索，默认 `true`）和 `isRecall`（是否参与模型回复，默认 `true`）。 | — |
 | `connectId` | 否 | string | 自定义数据库连接器 ID，替代旧字段 `datasourceCode`，与 `table` 配合使用。<br>通过数据中心已有 `tableIds` 导入时无需传入，且不能用 `connectId + table` 替代本接口要求的 `tableIds` | — |
 | `datasourceCode` | 否 | string | 旧版数据源 Code，建议改用 `connectId`。仅使用自定义数据库来源时需要，与 `database`、`table` 配合使用 | — |
 | `database` | 否 | string | 自定义数据库名称，仅使用自定义数据库来源时需要，与 `datasourceCode` 或 `connectId`、`table` 配合使用 | — |
@@ -125,11 +127,13 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-create-index
 
 ### Wiki 配置参数
 
-旗舰版知识库（`pipelineCommercialType=enterprise`）且知识场景为基础文档问答（`knowledgeScene=basic_document_qa`）时，可在创建知识库的同时开启 Wiki 与本体知识图谱。功能与计费说明见[Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md)。
+旗舰版（`pipelineCommercialType=enterprise`）或企业版（`pipelineCommercialType=enterprise-pro`）知识库且知识场景为基础文档问答（`knowledgeScene=basic_document_qa`）时，可在创建知识库的同时开启 Wiki 与本体知识图谱。功能与计费说明见[Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-wiki.md)。
+
+此处的 `enterprise` 指旗舰版，`enterprise-pro` 指企业版。各版本的能力与价格见[知识库规格费用](../../../application-user-guide/agent-billing/billing-for-knowledge-base.md#c8e0de82bfjdy)。
 
 | 字段 | 必填 | 类型 | 说明 | 示例值 |
 | --- | --- | --- | --- | --- |
-| `wikiEnabled` | 是 | boolean | 是否在创建知识库的同时开启 Wiki。不传或传 `null` 按不开启处理；开启须设为 `true` | `true` |
+| `wikiEnabled` | 否 | boolean | 是否在创建知识库的同时开启 Wiki。不传或传 `null` 按不开启处理；开启须设为 `true` | `true` |
 | `wikiAutoUpdate` | 条件必填 | boolean | Wiki 自动更新开关。<br>`wikiEnabled` 为 `true` 时必填；<br>当前仅支持自动更新模式，只能传 `true`。<br>开启后存量文档自动提交生成，新导入文档完成后自动提交 | `true` |
 | `wikiConfig.extraction.synthesisModelId` | 条件必填 | string | Wiki 抽取模型。<br>开启 Wiki 时必传、不可取值：<br>1\. 空白且区分大小写，可选 `qwen3.8-flash`<br>2\. `qwen3.8-max`<br>3\. `qwen3.7-plus` | — |
 | `wikiConfig.extraction.extractionGranularity` | 条件必填 | string | 提取粒度。开启 Wiki 时必传，无默认值，可选 `focused`（聚焦）、`standard`（标准）、`exhaustive`（详尽） | — |
@@ -154,7 +158,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-create-index
 | --- | --- | --- | --- |
 | `document` | 文档搜索 | `unstructured` | `basic_document_qa`（基础文档问答）<br>`visual_perception_qa`（视觉理解，富文本文档）<br>`lite_document_qa`（极速问答） |
 | `table` | 数据查询 | `structured` | `basic_table_qa`（固定） |
-| `image` | 图片问答 | `unstructured` | `image_qa`（固定） |
+| `image` | 图片问答 | `unstructured`（导入图片文件）或 `structured`（导入结构化数据表） | `image_qa`（固定） |
 | `multimedia` | 音视频搜索 | `unstructured` | `basic_multimedia_qa`（固定） |
 
 > **说明**
@@ -284,7 +288,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/create_v2" \
   }'
 ```
 
-创建旗舰版时，还需在请求体同级传入以下字段；不传 `pipelineCommercialType` 时默认为 `standard`：
+创建旗舰版（`enterprise`）或企业版（`enterprise-pro`）时，还需在请求体同级传入以下字段；不传 `pipelineCommercialType` 时默认为 `standard`：
 
 <a id="code-block-5"></a>
 
@@ -295,7 +299,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/create_v2" \
 }
 ```
 
-图片问答知识库（`knowledgeType=image`、`knowledgeScene=image_qa`，须 `sinkType=BUILT_IN` 并指定多模态向量模型）：
+创建图片问答知识库并导入图片文件（`knowledgeType=image`、`knowledgeScene=image_qa`，须 `sinkType=BUILT_IN` 并指定多模态向量模型）：
 
 <a id="code-block-6"></a>
 
@@ -417,7 +421,7 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/create_v2" \
 | 400 | `Index.InvalidParameter` | 未传顶层 `sourceType`，即使已传 `dataSources` 也会报此错：`Required parameter(data_sources) missing or invalid, please check the request parameters.` |
 | 400 | `Index.FileEmptyError` | `docIds` 中的文件 ID 不存在：`fetch empty file list from data center.` |
 | 401 | `InvalidApiKey` | API Key 无效或缺失：`Invalid API-key provided.` |
-| 400 | `Index.WikiEditionNotSupported` | 开启 Wiki 时知识库不是旗舰版（未指定规格时按标准版处理） |
+| 400 | `Index.WikiEditionNotSupported` | 开启 Wiki 需要旗舰版或企业版。未指定规格时按标准版处理。 |
 | 400 | `Index.WikiSceneNotSupported` | 开启 Wiki 时 `knowledgeScene` 不是 `basic_document_qa` |
 | 400 | `Index.WikiConfigInvalid` | Wiki 配置键非法，如缺少 `extraction` 组、`synthesisModelId` 缺失或不在候选清单、`extractionGranularity` 取值非法、指令超长，按 `message` 里的字段名定位 |
 | 400 | `Index.InvalidParameter` | 开启 Wiki 时 `wikiAutoUpdate` 缺失或不为 `true` |

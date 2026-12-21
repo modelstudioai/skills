@@ -1,63 +1,120 @@
 # get started with models model list text generation
 
-百炼平台提供了丰富的文本生成模型列表，涵盖通义千问系列、第三方主流大模型（如 DeepSeek、Kimi、GLM 等）以及特定场景优化模型。开发者可根据业务需求在性能、成本及功能特性之间进行选择，通过统一的 API 接口调用不同模型实现文本生成任务。本文档汇总了当前支持的所有文本生成模型及其分类索引。
+百炼平台提供了丰富的文本生成模型列表，涵盖通义千问系列、DeepSeek、Kimi、GLM 等多个主流大语言模型。开发者可根据业务场景（如通用对话、代码生成、长文档处理、角色扮演等）选择合适的模型进行调用。本文档汇总了当前支持的所有文本生成模型及其分类索引。
 
-## 支持的模型分类
+## 支持的模型列表
 
-根据 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 文档，平台支持的模型主要分为以下几类：
+根据 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 文档，平台支持的模型按厂商和类型分类如下：
 
-### 1. 通义千问 (Qwen) 系列
-这是平台的核心自研模型系列，包含多个版本和规格，适用于通用对话、代码生成、长文本处理等场景。
-*   **旗舰与高性能版**：`qwen3.8-max`, `qwen3.7-max`, `qwen-max`
-*   **平衡版**：`qwen3.7-plus`, `qwen3.6-plus`, `qwen3.5-plus`, `qwen-plus`
-*   **高速低成本版**：`qwen3.8-flash`, `qwen3.7-flash`, `qwen3.6-flash`, `qwen3.5-flash`, `qwen-flash`
-*   **特定能力增强**：
-    *   角色扮演：`qwen-plus-character`, `qwen-plus-character-ja`, `qwen-flash-character`
-    *   长上下文：`qwen-long`
-    *   代码专用：`qwen3-coder-flash`
-    *   翻译专用：`qwen-mt-uni`, `qwen-mt-plus`, `qwen-mt-flash`, `qwen-mt-lite`
-    *   文档理解：`qwen-doc-turbo`
-    *   深度研究：`qwen-deep-research`
-*   **开源/小参数版本**：包括 `qwen4-35b-a3b`, `qwen3.8-2.4t-a95b`, `qwen3.8-27b` 等多种参数量级的模型，适合对延迟敏感或私有化部署参考的场景。
+### 通义千问 (Qwen) 系列
+| 模型名称 | 适用场景/备注 |
+| :--- | :--- |
+| qwen3.8-max | 旗舰版，最强综合能力 |
+| qwen3.7-max | 高性能版本 |
+| qwen-max | 经典旗舰版本 |
+| qwen3.7-plus / qwen3.6-plus / qwen3.5-plus / qwen-plus | 平衡性能与成本的主力版本 |
+| qwen3.8-flash / qwen3.7-flash / qwen3.6-flash / qwen3.5-flash / qwen-flash | 高速低成本版本，适合高并发场景 |
+| qwen-plus-character / qwen-plus-character-ja / qwen-flash-character | 角色扮演专用模型 |
+| qwen-long | 超长上下文窗口模型 |
+| qwen3-coder-flash | 代码生成专用模型 |
+| qwen-mt-uni / qwen-mt-plus / qwen-mt-flash / qwen-mt-lite | 机器翻译专用模型 |
+| qwen-doc-turbo | 文档理解与分析模型 |
+| qwen-deep-research | 深度研究模型 |
+| tongyi-intent-detect-v3 | 意图识别模型 |
+| tongyi-xiaomi-analysis-flash / pro | 小米生态分析模型 |
+| qwen4-35b-a3b / qwen3.8-2.4t-a95b / qwen3.8-27b / qwen3.6-27b / qwen3.6-35b-a3b / qwen3.5-122b-a10b / qwen3.5-27b / qwen3.5-35b-a3b / qwen3.5-397b-a17b | 特定参数规模或架构的开源/内部版本 |
 
-### 2. 第三方主流大模型
-平台集成了多家头部厂商的模型，提供多样化的选择：
-*   **DeepSeek 系列**：包括官方直连版本（如 `deepseek-v4-pro`, `deepseek-v4.1-flash`）以及通过合作伙伴（Vanchin, SiliconFlow）接入的版本（如 `vanchin/deepseek-r1`, `siliconflow/deepseek-v3.2`）。注意部分模型存在多源接入情况。
-*   **Moonshot Kimi 系列**：涵盖 `kimi-k3.1-pro`, `kimi-k3`, `kimi-k2.7-code` 等，部分模型同时提供直接访问和通过 Moonshot 官方渠道访问的路径（如 `kimi/kimi-k3`）。
-*   **智谱 GLM 系列**：包括 `glm-5.4`, `glm-5.3`, `glm-5.2-fast-preview` 等最新版本，同样存在直接访问和通过 ZHIPU 官方渠道访问的双路径。
-*   **MiniMax 系列**：提供 `MiniMax-M4`, `MiniMax-M3.1-Flash`, `MiniMax-M3` 等模型。
-*   **其他厂商**：包括小米 (`xiaomi/mimo-v2.6-pro-ultraspeed`)、阶跃星辰 (`stepfun/step-5`)、蚂蚁数科 (`antdigital/Ling-3.1-flash`) 等。
+### DeepSeek 系列
+| 模型名称 | 来源/备注 |
+| :--- | :--- |
+| deepseek-v4-pro | 官方直连 |
+| deepseek-v4.1-flash | 官方直连 |
+| vanchin/deepseek-v3.2-think | Vanchin 托管 |
+| siliconflow/deepseek-v3.1-terminus | SiliconFlow 托管 |
+| deepseek-r1-distill-qwen-1.5b | R1 蒸馏小模型 |
+| vanchin/deepseek-ocr | OCR 专用 |
+| siliconflow/deepseek-r1-0528 | SiliconFlow 托管 R1 |
+| vanchin/deepseek-r1 | Vanchin 托管 R1 |
+| vanchin/deepseek-v3.1-terminus | Vanchin 托管 |
+| siliconflow/deepseek-v3.2 | SiliconFlow 托管 |
+| siliconflow/deepseek-v3-0324 | SiliconFlow 托管 |
+| vanchin/deepseek-v3 | Vanchin 托管 |
+| vanchin/deepseek-v4-pro | Vanchin 托管 |
+| vanchin/deepseek-v4.1-flash | Vanchin 托管 |
 
-> **注意**：对于同一模型名称（如 `deepseek-v4-pro`），列表中可能同时存在无前缀的直接调用名和带厂商前缀（如 `vanchin/deepseek-v4-pro`）的调用名。这通常代表不同的服务提供方或路由策略，建议在具体使用前查阅对应模型的详细文档以确认计费和服务等级协议（SLA）的差异。
+### Kimi (Moonshot) 系列
+| 模型名称 | 来源/备注 |
+| :--- | :--- |
+| kimi-k3.1-pro | 官方直连 |
+| kimi-k3 | 官方直连 |
+| kimi-k2.7-code | 代码增强版 |
+| kimi/kimi-k2.7-code-highspeed | Moonshot 托管高速版 |
+| kimi-k2.6 / kimi-k2.5 | 官方直连 |
+| kimi/kimi-k2.6 | Moonshot 托管 |
+| kimi/kimi-k2.7-code | Moonshot 托管 |
+| kimi/kimi-k3 | Moonshot 托管 |
+| kimi/kimi-k3.1-pro | Moonshot 托管 |
+| kimi/kimi-k3.1-pro-highspeed | Moonshot 托管高速版 |
 
-### 3. 垂直领域专用模型
-针对特定业务场景优化的模型：
-*   **意图识别**：`tongyi-intent-detect-v3`
-*   **分析类**：`tongyi-xiaomi-analysis-flash`, `tongyi-xiaomi-analysis-pro`
-*   **语音相关**：`unisound/unisound-u2`（虽归类于文本生成列表，但需确认其具体输入输出模态）
+### GLM (智谱) 系列
+| 模型名称 | 来源/备注 |
+| :--- | :--- |
+| glm-5.4 / glm-5.3 / glm-5.2-fast-preview / glm-5.2 / glm-5.1 / glm-5 | 官方直连 |
+| ZHIPU/GLM-5.3-Flash | Zhipu 托管 |
+| ZHIPU/GLM-5.4 | Zhipu 托管 |
+| ZHIPU/GLM-5.3-FlashX | Zhipu 托管 |
+| ZHIPU/GLM-5.3 | Zhipu 托管 |
+| ZHIPU/GLM-5.1 | Zhipu 托管 |
+| ZHIPU/GLM-5.2 | Zhipu 托管 |
+| ZHIPU/GLM-5 | Zhipu 托管 |
 
-## 使用方式与关键参数
+### MiniMax 及其他厂商
+| 模型名称 | 厂商/备注 |
+| :--- | :--- |
+| MiniMax/MiniMax-M4 / M3.1-Flash / M3 / M2.7 / M2.5 | MiniMax 官方 |
+| xiaomi/mimo-v2.6-pro-ultraspeed / mimo-v2.5-pro | 小米 |
+| stepfun/step-3.7-flash / step-5 / step-5-preview | 阶跃星辰 |
+| unisound/unisound-u2 | Unisound |
+| antdigital/Ling-3.1-flash / ling-3.2-air | 蚂蚁数字科技 |
+| Xing/Xing4.1-Preview | Xing |
 
-所有列出的模型均遵循百炼平台标准的 OpenAI-compatible API 接口规范。开发者在调用时，主要关注以下参数：
+> **注意**：部分模型存在“官方直连”与“第三方托管”（如 `vanchin/`, `siliconflow/`, `ZHIPU/` 前缀）两种接入方式。虽然模型核心能力相似，但不同渠道可能在限流策略、计费单价或响应延迟上存在差异，建议根据实际测试选择最优通道。具体参数请查阅各子模型详情页。
 
-1.  **model**: 必须严格匹配上述列表中的模型 ID。例如，调用 Qwen Max 应设置 `"model": "qwen3.8-max"`。
-2.  **messages**: 标准的多轮对话消息数组，支持 system, user, assistant 角色。
-3.  **temperature/top_p**: 控制生成随机性的参数，不同模型可能有默认推荐值，建议参考各子模型详情页。
-4.  **max_tokens**: 限制输出长度，需注意不同模型的最大上下文窗口差异（如 `qwen-long` 支持更长上下文）。
+## 关键参数与限制
 
-具体的模型能力边界、上下文长度限制及价格信息，请参见 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 中链接的各个子模型文档页面。
+原始文档 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 仅提供了模型名称列表，未包含具体的技术参数细节。以下信息需参考各模型的独立文档页面获取：
 
-## 限制与注意事项
+| 属性 | 说明 | 状态 |
+| :--- | :--- | :--- |
+| 上下文长度 (Context Window) | 输入+输出的最大 Token 数 | **文档未提供**（需查看具体模型页） |
+| 最大输出长度 (Max Output Tokens) | 单次请求允许生成的最大 Token 数 | **文档未提供**（需查看具体模型页） |
+| 温度 (Temperature) | 控制随机性，范围通常为 0-2 | **文档未提供**（需查看具体模型页） |
+| Top P | 核采样参数 | **文档未提供**（需查看具体模型页） |
+| 价格 (Price) | 每千 Token 的输入/输出费用 | **文档未提供**（需查看具体模型页） |
+| QPS/RPM 限制 | 每秒/每分钟请求数限制 | **文档未提供**（需查看具体模型页） |
 
-*   **模型可用性动态变化**：模型列表会随平台迭代更新，新增或下线模型请以控制台实时显示为准。旧版本模型（如 `qwen-max` 早期版本）可能会逐步被新版本（如 `qwen3.8-max`）替代，建议新项目优先选用最新稳定版。
-*   **第三方模型合规性**：调用 DeepSeek、Kimi、GLM 等第三方模型时，需遵守相应厂商的服务条款及内容安全规范。部分模型可能涉及数据出境或特定的隐私保护要求。
-*   **命名空间区分**：带有 `/` 的模型 ID（如 `vanchin/deepseek-r1`）表示该模型由特定合作伙伴托管，其性能指标和稳定性可能与阿里云原生托管的同名模型有所不同。在选型时，若对 SLA 有严格要求，建议对比测试不同来源的同一模型。
-*   **字符集支持**：虽然大多数模型支持中英文混合，但特定模型如 `qwen-plus-character-ja` 明确标注了对日语角色的优化，处理多语言复杂场景时应选择针对性更强的模型。
+## 使用方式
 
-更多详细的模型参数配置示例及最佳实践，请参考 [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) 下的具体模型指南。
+由于本页面为模型索引页，具体的 API 调用步骤需遵循百炼平台通用的文本生成接口规范。一般流程如下：
+
+1.  **选择模型**：从上述列表中确定目标模型 ID（例如 `qwen-plus` 或 `deepseek-v4-pro`）。
+2.  **配置参数**：在 API 请求体中指定 `model` 字段为选定的模型 ID，并设置 `messages` 数组。
+3.  **发送请求**：调用百炼平台的 Chat Completion 接口。
+4.  **解析响应**：处理返回的 JSON 数据，提取 `choices` 中的内容。
+
+*注：详细的代码示例和参数定义请参考各模型对应的子文档链接，如 [qwen3.8-max](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/qwen3-8-max.md)。*
+
+## 注意事项
+
+1.  **模型命名规范**：带有前缀（如 `kimi/`, `ZHIPU/`, `vanchin/`）的模型表示通过第三方服务商接入，无前缀的通常表示阿里云直接集成或官方合作版本。在计费和控制台展示时可能有所区分。
+2.  **版本迭代**：列表中包含多个版本号（如 `qwen3.5`, `qwen3.6`, `qwen3.7`, `qwen3.8`），建议优先使用最新稳定版本以获得更好的性能和功能支持。旧版本可能会逐步下线。
+3.  **特殊用途模型**：
+    *   **代码生成**：推荐使用 `qwen3-coder-flash` 或 `kimi-k2.7-code`。
+    *   **长文档处理**：推荐使用 `qwen-long`。
+    *   **翻译任务**：推荐使用 `qwen-mt-*` 系列。
+    *   **角色扮演**：推荐使用 `qwen-*-character` 系列。
+4.  **信息时效性**：模型列表更新频繁，请以控制台实时显示的可用模型为准。若发现某模型无法调用，请检查其是否已下架或需要单独申请权限。
 
 ## 来源文档
 
 - [文本生成](../../raw/model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation.md) · [官网](https://help.aliyun.com/zh/model-studio/model-list-text-generation)
-
-

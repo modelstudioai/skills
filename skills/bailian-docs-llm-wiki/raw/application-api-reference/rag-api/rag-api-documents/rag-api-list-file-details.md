@@ -2,9 +2,11 @@
 source_url: https://help.aliyun.com/zh/model-studio/rag-api-list-file-details
 ---
 
-# 查询文件详情列表
+# 查询库内文档详情
 
 查询文档的详细信息，包括切片配置和解析状态，以及文档级 Wiki 生成状态与失败原因。
+
+这里查询的是已导入知识库的文档。上传后尚未入库时用[源文件详情](../rag-api-data-import/rag-api-describe-file.md)，需要原文片段时用[切片列表](../rag-api-chunks/rag-api-list-chunks.md)。
 
 <a id="前提"></a>
 

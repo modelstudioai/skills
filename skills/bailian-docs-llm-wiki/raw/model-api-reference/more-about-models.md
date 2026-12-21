@@ -12,4 +12,5 @@ source_url: https://help.aliyun.com/zh/model-studio/more-about-models
 -   [DashScope SDK连接复用配置](more-about-models/connection-multiplexing-configuration.md)
 -   [AOQ SDK](more-about-models/realtime-api-aoq-api.md)
 -   [C# 语音 SDK](more-about-models/csharp-speech-sdk.md)
+-   [PHP 语音 SDK](more-about-models/php-sdk.md)
 -   [移动端语音 SDK 选型与下载](more-about-models/sdk-selection-and-download.md)

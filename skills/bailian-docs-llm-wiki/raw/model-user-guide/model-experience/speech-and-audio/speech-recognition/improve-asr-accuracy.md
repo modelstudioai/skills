@@ -652,9 +652,13 @@ def receive_events(recognition):
         if sentence.get("text") and not sentence.get("heartbeat"):
             print(sentence["text"])
 
+SAMPLE_RATE = 16000
+CHUNK_MS = 100
+CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS // 1000 * 2  # 单声道 PCM16
+
 with client.audio.asr.recognize(
     model="qwen-audio-3.1-asr-flash-streaming",
-    format="wav", sample_rate=16000,
+    format="wav", sample_rate=SAMPLE_RATE,
     input={"context": context},
 ) as recognition:
     with ThreadPoolExecutor(max_workers=1) as pool:
@@ -662,11 +666,11 @@ with client.audio.asr.recognize(
         try:
             with open("asr-accuracy-example.wav", "rb") as audio:
                 while True:
-                    chunk = audio.read(3200)
+                    chunk = audio.read(CHUNK_BYTES)
                     if not chunk:
                         break
                     recognition.send_audio_frame(chunk)
-                    time.sleep(0.1)
+                    time.sleep(CHUNK_MS / 1000)
             recognition.stop()
             receiver.result()
         finally:

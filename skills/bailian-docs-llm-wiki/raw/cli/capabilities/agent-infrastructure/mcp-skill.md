@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/mcp-skill
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl mcp call --help`。本文命令明细以 bl 2.14.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl mcp call --help`。本文命令明细以 bl 2.25.0 为基准核实。
 
 <a id="mcp-编排"></a>
 
@@ -73,6 +73,215 @@ bl mcp get --server <code> [flags]
 bl mcp get --server mcp-example
 ```
 
+<a id="bl-mcp-activate"></a>
+
+### bl mcp activate
+
+激活官方 MCP 服务器，或使用已保存的配置启用自定义 MCP 服务器。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-5"></a>
+
+```bash
+bl mcp activate --server <code,...> [--no-browser] [--dry-run]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：`BAILIAN_WORKSPACE_ID`） |
+| `--server <code,...>` | string | 是 | 以逗号分隔的服务器 Code（最多 30 个不同服务器） |
+| `--no-browser` | switch | 否 | 需要手动设置时打印控制台链接，不自动打开浏览器 |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：预览激活多个 MCP 服务器
+
+<a id="code-block-6"></a>
+
+```bash
+bl mcp activate --server mcp-example,mcp-weather --dry-run
+```
+
+**示例**：激活指定 MCP 服务器
+
+<a id="code-block-7"></a>
+
+```bash
+bl mcp activate --server mcp-example
+```
+
+-   OneKey 激活可能产生订单。状态为 `ACTIVATING` 表示部署仍在进行中；部署完成后使用 `bl mcp list` 查看服务器。
+
+<a id="bl-mcp-deactivate"></a>
+
+### bl mcp deactivate
+
+停用官方 MCP 服务器，或停止自定义 MCP 服务器的部署。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-8"></a>
+
+```bash
+bl mcp deactivate --server <code,...> [--dry-run]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：`BAILIAN_WORKSPACE_ID`） |
+| `--server <code,...>` | string | 是 | 以逗号分隔的服务器 Code（最多 30 个不同服务器） |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：预览停用多个 MCP 服务器
+
+<a id="code-block-9"></a>
+
+```bash
+bl mcp deactivate --server mcp-example,mcp-weather --dry-run
+```
+
+**示例**：停用指定 MCP 服务器
+
+<a id="code-block-10"></a>
+
+```bash
+bl mcp deactivate --server mcp-example
+```
+
+-   停止服务器可能中断正在进行的调用。停止自定义服务器会保留其定义和已保存的配置。OneKey 服务器可能被服务端拒绝停用。
+
+<a id="bl-mcp-create"></a>
+
+### bl mcp create
+
+创建并部署自定义 MCP 服务器。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-11"></a>
+
+```bash
+bl mcp create --name <text> --description <text> --mcp-type <type> --mcp-config <json|path> [flags]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：`BAILIAN_WORKSPACE_ID`） |
+| `--name <text>` | string | 是 | 服务器名称 |
+| `--description <text>` | string | 是 | 服务器描述 |
+| `--mcp-type <stdio\|http\|sse\|openapi>` | string | 是 | MCP 类型（不区分大小写） |
+| `--mcp-config <json\|path>` | string | 是 | 完整 MCP 配置，支持 JSON 对象或 JSON 文件路径 |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：预览创建自定义 MCP 服务器
+
+<a id="code-block-12"></a>
+
+```bash
+bl mcp create --name weather --description "Weather lookup" --mcp-type http --mcp-config '{"url":"https://mcp.example.com/mcp"}' --dry-run
+```
+
+**示例**：从配置文件创建自定义 MCP 服务器
+
+<a id="code-block-13"></a>
+
+```bash
+bl mcp create --name weather --description "Weather lookup" --mcp-type http --mcp-config ./weather.json
+```
+
+-   部署自定义 MCP 服务器可能产生费用，包括 STDIO 类型产生的函数计算资源费用。
+
+<a id="bl-mcp-update"></a>
+
+### bl mcp update
+
+更新自定义 MCP 服务器的元数据，或替换其配置。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-14"></a>
+
+```bash
+bl mcp update --server <code> [--name <text>] [--description <text>] [--mcp-type <type> --mcp-config <json|path>] [flags]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：`BAILIAN_WORKSPACE_ID`） |
+| `--server <code>` | string | 是 | 自定义 MCP 服务器 Code |
+| `--name <text>` | string | 否 | 服务器名称 |
+| `--description <text>` | string | 否 | 服务器描述 |
+| `--mcp-type <stdio\|http\|sse\|openapi>` | string | 否 | MCP 类型（不区分大小写） |
+| `--mcp-config <json\|path>` | string | 否 | 完整 MCP 配置，支持 JSON 对象或 JSON 文件路径 |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：更新自定义 MCP 服务器名称
+
+<a id="code-block-15"></a>
+
+```bash
+bl mcp update --server mcp-example --name weather-v2
+```
+
+**示例**：预览替换自定义 MCP 服务器配置
+
+<a id="code-block-16"></a>
+
+```bash
+bl mcp update --server mcp-example --mcp-type sse --mcp-config ./weather.json --dry-run
+```
+
+-   部署自定义 MCP 服务器可能产生费用，包括 STDIO 类型产生的函数计算资源费用。
+-   修改名称和描述无需重新部署即可生效。替换配置前请先停止实例，再重新部署。
+
+<a id="bl-mcp-delete"></a>
+
+### bl mcp delete
+
+永久删除自定义 MCP 服务器。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-17"></a>
+
+```bash
+bl mcp delete --server <code> [flags]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：`BAILIAN_WORKSPACE_ID`） |
+| `--server <code>` | string | 是 | 自定义 MCP 服务器 Code |
+| `--yes` | switch | 否 | 确认执行此高风险操作 |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+> **警告**
+>
+> 该操作会永久删除自定义 MCP 服务器，且无法撤销。
+
+**示例**：预览删除自定义 MCP 服务器
+
+<a id="code-block-18"></a>
+
+```bash
+bl mcp delete --server mcp-example --dry-run
+```
+
+**示例**：确认后删除自定义 MCP 服务器
+
+<a id="code-block-19"></a>
+
+```bash
+bl mcp delete --server mcp-example --yes
+```
+
+-   删除不可逆。请使用 `bl mcp disconnect` 移除结果中列出的本地 Agent 注册。
+
 <a id="bl-mcp-tools"></a>
 
 ### bl mcp tools
@@ -81,7 +290,7 @@ bl mcp get --server mcp-example
 
 **语法**
 
-<a id="code-block-5"></a>
+<a id="code-block-20"></a>
 
 ```bash
 bl mcp tools --server <code> [--url <url>]
@@ -94,11 +303,90 @@ bl mcp tools --server <code> [--url <url>]
 
 **示例**：列出指定 MCP 服务器提供的工具
 
-<a id="code-block-6"></a>
+<a id="code-block-21"></a>
 
 ```bash
 bl mcp tools --server market-cmapi00073529
 ```
+
+<a id="bl-mcp-tool-list"></a>
+
+### bl mcp tool list
+
+通过 OpenAPI 列出百炼 MCP 服务器的工具及其输入 Schema。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-22"></a>
+
+```bash
+bl mcp tool list --server <code> [--dry-run]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：`BAILIAN_WORKSPACE_ID`） |
+| `--server <code>` | string | 是 | 官方或自定义 MCP 服务器 Code |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：列出指定 MCP 服务器的工具
+
+<a id="code-block-23"></a>
+
+```bash
+bl mcp tool list --server mcp-example
+```
+
+**示例**：预览工具列表请求
+
+<a id="code-block-24"></a>
+
+```bash
+bl mcp tool list --server mcp-example --dry-run
+```
+
+-   获取工具列表可能激活 OneKey 服务。`--dry-run` 仅在本地预览请求。
+
+<a id="bl-mcp-tool-search"></a>
+
+### bl mcp tool search
+
+根据自然语言查询查找推荐的 MCP 工具。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-25"></a>
+
+```bash
+bl mcp tool search --query <text> [--limit <n>] [--dry-run]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：`BAILIAN_WORKSPACE_ID`） |
+| `--query <text>` | string | 是 | 描述希望工具执行的操作 |
+| `--limit <n>` | number | 否 | 最多显示的结果数（默认：10） |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：预览查找订单查询工具
+
+<a id="code-block-26"></a>
+
+```bash
+bl mcp tool search --query "look up an order" --dry-run
+```
+
+**示例**：查找订单查询工具并限制返回数量
+
+<a id="code-block-27"></a>
+
+```bash
+bl mcp tool search --query "look up an order" --limit 5
+```
+
+-   请求推荐可能激活 OneKey 服务并产生订单。
 
 <a id="bl-mcp-call"></a>
 
@@ -108,7 +396,7 @@ bl mcp tools --server market-cmapi00073529
 
 **语法**
 
-<a id="code-block-7"></a>
+<a id="code-block-28"></a>
 
 ```bash
 bl mcp call --target <server.tool> [--arg k=v ...] [--json '{...}'] [--url <url>]
@@ -124,11 +412,54 @@ bl mcp call --target <server.tool> [--arg k=v ...] [--json '{...}'] [--url <url>
 
 **示例**：调用指定 MCP 服务器上的工具并执行查询
 
-<a id="code-block-8"></a>
+<a id="code-block-29"></a>
 
 ```bash
 bl mcp call --target market-cmapi00073529.SmartStockSelection --query "筛选 ROE 大于 15% 的消费股"
 ```
+
+<a id="bl-mcp-tool-call"></a>
+
+### bl mcp tool call
+
+通过 OpenAPI 调用百炼 MCP 工具。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-30"></a>
+
+```bash
+bl mcp tool call --server <code> --tool <name> [--json '{...}'] [--arg k=v ...] [--query <text>] [--dry-run]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：`BAILIAN_WORKSPACE_ID`） |
+| `--server <code>` | string | 是 | 官方或自定义 MCP 服务器 Code |
+| `--tool <name>` | string | 是 | 由 `tool list` 或 `tool search` 返回的工具名称 |
+| `--json <obj>` | string | 否 | 基础工具参数，JSON 对象 |
+| `--arg <k=v>` | array | 否 | 设置工具参数（可重复）。值会优先按 JSON 解析，并覆盖 `--json`。 |
+| `--query <text>` | string | 否 | 应用 `--json` 和 `--arg` 后将 query 参数设为该文本 |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：预览调用 MCP 工具
+
+<a id="code-block-31"></a>
+
+```bash
+bl mcp tool call --server mcp-example --tool getOrder --arg orderId=A123 --dry-run
+```
+
+**示例**：调用指定工作空间的 MCP 工具
+
+<a id="code-block-32"></a>
+
+```bash
+bl mcp tool call --workspace-id ws-example --server mcp-example --tool getOrder --arg orderId=A123
+```
+
+-   `--dry-run` 仅在本地预览参数。调用工具可能激活 OneKey 服务。工具返回错误时会输出其内容并以退出码 1 结束。
 
 <a id="agent-原生注册"></a>
 
@@ -142,7 +473,7 @@ bl mcp call --target market-cmapi00073529.SmartStockSelection --query "筛选 RO
 
 **语法**
 
-<a id="code-block-9"></a>
+<a id="code-block-33"></a>
 
 ```bash
 bl mcp connect --server <code> --transport <streamable-http|sse> --agent <agent|all> [--and-activate[=true|false]] [--dry-run]
@@ -157,7 +488,7 @@ bl mcp connect --server <code> --transport <streamable-http|sse> --agent <agent|
 
 **示例**：将 MCP 服务注册到指定 Agent 的原生配置中
 
-<a id="code-block-10"></a>
+<a id="code-block-34"></a>
 
 ```bash
 bl mcp connect --server TextGenerateImage --transport streamable-http --agent cursor
@@ -176,7 +507,7 @@ bl mcp connect --server TextGenerateImage --transport streamable-http --agent cu
 
 **语法**
 
-<a id="code-block-11"></a>
+<a id="code-block-35"></a>
 
 ```bash
 bl mcp disconnect --server <code> --agent <agent|all>
@@ -189,7 +520,7 @@ bl mcp disconnect --server <code> --agent <agent|all>
 
 **示例**：移除指定 Agent 上注册的 MCP 服务
 
-<a id="code-block-12"></a>
+<a id="code-block-36"></a>
 
 ```bash
 bl mcp disconnect --server TextGenerateImage --agent cursor
@@ -211,7 +542,7 @@ bl mcp disconnect --server TextGenerateImage --agent cursor
 
 **语法**
 
-<a id="code-block-13"></a>
+<a id="code-block-37"></a>
 
 ```bash
 bl skill init
@@ -230,7 +561,7 @@ bl skill init
 
 **语法**
 
-<a id="code-block-14"></a>
+<a id="code-block-38"></a>
 
 ```bash
 bl skill add (--all | --name <name,...> | --code <code,...>) [--agent <agent|all>] [--scope user|project] [--skill-version <version>] [--with-mcp <bool>]
@@ -249,10 +580,49 @@ bl skill add (--all | --name <name,...> | --code <code,...>) [--agent <agent|all
 
 **示例**：安装 Skill Registry 中的全部技能到本地
 
-<a id="code-block-15"></a>
+<a id="code-block-39"></a>
 
 ```bash
 bl skill add --all
+```
+
+<a id="bl-skill-get"></a>
+
+### bl skill get
+
+从公共 Registry 或 OpenAPI 获取 Skill 详情、已安装版本和路径。按来源需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-40"></a>
+
+```bash
+bl skill get (--name <name> | --code <code>) [--with-mcp <bool>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：`BAILIAN_WORKSPACE_ID`） |
+| `--with-mcp <bool>` | boolean | 否 | 从最新版本包中读取声明的 MCP 服务器 Code（默认 true；清单缺失时为 null） |
+| `--name <name>` | string | 否 | 公共 OSS Registry 中的 Skill 名称 |
+| `--code <code>` | string | 否 | 由 `bl skill search` 返回的 OpenAPI skill\_code |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：查看公共 Registry 中的 Skill 详情
+
+<a id="code-block-41"></a>
+
+```bash
+bl skill get --name bailian-cli
+```
+
+**示例**：查看云端 Skill 详情并关闭 MCP 声明读取
+
+<a id="code-block-42"></a>
+
+```bash
+bl skill get --code skill_example --with-mcp false
 ```
 
 <a id="bl-skill-search"></a>
@@ -263,7 +633,7 @@ bl skill add --all
 
 **语法**
 
-<a id="code-block-16"></a>
+<a id="code-block-43"></a>
 
 ```bash
 bl skill search [--keyword <text>] [--type official|private] [--page <n>] [--page-size <n>] [--limit <n>]
@@ -279,7 +649,7 @@ bl skill search [--keyword <text>] [--type official|private] [--page <n>] [--pag
 
 **示例**：搜索官方 Skill
 
-<a id="code-block-17"></a>
+<a id="code-block-44"></a>
 
 ```bash
 bl skill search --keyword pdf --type official
@@ -293,7 +663,7 @@ bl skill search --keyword pdf --type official
 
 **语法**
 
-<a id="code-block-18"></a>
+<a id="code-block-45"></a>
 
 ```bash
 bl skill list [--source oss|cloud] [--name <name,...>] [--code <code,...>] [--agent <agent|all>] [--scope user|project] [--status <s,...>]
@@ -310,7 +680,7 @@ bl skill list [--source oss|cloud] [--name <name,...>] [--code <code,...>] [--ag
 
 **示例**：输出 JSON 格式的技能列表信息
 
-<a id="code-block-19"></a>
+<a id="code-block-46"></a>
 
 ```bash
 bl skill list --output json
@@ -327,7 +697,7 @@ bl skill list --output json
 
 **语法**
 
-<a id="code-block-20"></a>
+<a id="code-block-47"></a>
 
 ```bash
 bl skill update [--all] [--name <name,...>] [--code <code,...>] [--agent <agent|all>] [--scope user|project] [--diff]
@@ -345,7 +715,7 @@ bl skill update [--all] [--name <name,...>] [--code <code,...>] [--agent <agent|
 
 **示例**：更新全部已安装的技能至最新版本
 
-<a id="code-block-21"></a>
+<a id="code-block-48"></a>
 
 ```bash
 bl skill update --all
@@ -361,7 +731,7 @@ bl skill update --all
 
 **语法**
 
-<a id="code-block-22"></a>
+<a id="code-block-49"></a>
 
 ```bash
 bl skill remove --name <all|name,...>
@@ -373,7 +743,7 @@ bl skill remove --name <all|name,...>
 
 **示例**：移除本地指定名称的技能
 
-<a id="code-block-23"></a>
+<a id="code-block-50"></a>
 
 ```bash
 bl skill remove --name spark-video

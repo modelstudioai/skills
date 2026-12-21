@@ -10,11 +10,11 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/video
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl video generate --help`。标注为 `<url-or-path>` 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。本文命令明细中，原有命令以 bl 2.8.0 为基准核实，`bl video retalk` 和 `bl video style` 以 bl 2.12.0 为基准核实，视频默认模型与时长行为以 bl 2.21.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl video generate --help`。标注为 `<url-or-path>` 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。本文命令明细中，原有命令以 bl 2.8.0 为基准核实，`bl video retalk` 和 `bl video style` 以 bl 2.12.0 为基准核实，视频默认模型与时长行为以 bl 2.21.0 为基准核实，旧参数选模与 Token Plan 登录预设以 bl 2.24.0 为基准核实。
 
 > **说明**
 >
-> 使用 HappyWan 时需要与 API Key 地域一致的工作空间 Endpoint：通过 `--base-url` 指定新业务空间域名；北京地域未配置 base URL 时，可设置 `BAILIAN_WORKSPACE_ID`。旧版 DashScope 公共域名不支持 HappyWan，CLI 会在上传或提交前报用法错误。Token Plan 允许显式使用标准 happywan。使用 HappyWan 或 Prime 执行 `--async` 时，CLI 会随任务 ID 返回 `base_url` 和 `config`，查询或下载时分别传给 `--base-url` 和 `--config`。
+> 使用 HappyWan 时需要与 API Key 地域一致的工作空间 Endpoint：通过 `--base-url` 指定新业务空间域名；北京地域未配置 base URL 时，可设置 `BAILIAN_WORKSPACE_ID`。旧版 DashScope 公共域名不支持 HappyWan，CLI 会在上传或提交前报用法错误。Token Plan 允许显式使用标准 happywan。使用 Token Plan Key 重新登录会把视频默认模型预设为 `happywan`（原 `happyhorse-1.1` 系列）；已保存的 Profile 不重新登录则保持不变。使用 HappyWan 或 Prime 执行 `--async` 时，CLI 会随任务 ID 返回 `base_url` 和 `config`，查询或下载时分别传给 `--base-url` 和 `--config`。
 
 <a id="命令速查"></a>
 
@@ -63,12 +63,10 @@ bl video generate --prompt <text> [--image <url>] [flags]
 bl video generate --prompt "一个人正在读书，固定镜头"
 ```
 
--   `--model auto`（或在配置中把默认模型设为 `auto`）通过百炼自研 MCP 自动路由 AIGC 模型，只使用 MCP 工具支持的参数。不兼容的参数（如 `--seed`、`--watermark`、`--prime`、`--async`）直接返回用法错误，不会回退到 REST 调用。
-    
+-   显式传入 `--model auto` 时，通过百炼自研 MCP 自动路由 AIGC 模型，只使用 MCP 工具支持的参数。不兼容的参数（如 `--seed`、`--file`、`--negative-prompt`、`--prompt-extend`）直接返回用法错误，不会回退到 REST 调用。
+-   未显式指定 `--model` 时，`--file`、`--negative-prompt`、`--prompt-extend`、`--seed` 在 Profile 默认模型未配置、为空白、HappyWan 或 auto 时选用 `wan3.0-video`；其他已配置的 Profile 默认模型保持不变。Profile 默认为 auto 时，这些旧参数会回退到 `wan3.0-video`，不会进入 MCP。
 -   Prime 模式必须显式指定模型。
-    
 -   Prime Endpoint：已配置的 --base-url、DASHSCOPE\_BASE\_URL 或 Profile base\_url 优先；否则按 --workspace-id、BAILIAN\_WORKSPACE\_ID、配置项 workspace\_id 解析工作空间。
-    
 
 <a id="bl-video-ref"></a>
 
@@ -110,6 +108,8 @@ bl video ref --prompt <text> --image <url>... [--ref-video <url>...] [flags]
 ```bash
 bl video ref --prompt "图片 1 中的人物在草地上奔跑" --image person.jpg
 ```
+
+-   未显式指定 `--model` 时，`--prompt-extend` 和 `--seed` 在 Profile 默认模型未配置、为空白、HappyWan 或 auto 时选用 `wan3.0-video`；其他已配置的 Profile 默认模型保持不变。
 
 <a id="bl-video-edit"></a>
 

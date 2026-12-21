@@ -74,6 +74,10 @@ import java.nio.file.Paths;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class Main {
+    private static final int SAMPLE_RATE = 16000;
+    private static final int CHUNK_MS = 100;
+    private static final int CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS / 1000 * 2; // 单声道 PCM16
+
     public static void main(String[] args) throws Exception {
         Constants.baseWebsocketApiUrl =
             "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
@@ -81,7 +85,7 @@ public class Main {
             .apiKey(System.getenv("DASHSCOPE_API_KEY"))
             .model("qwen-audio-3.1-asr-flash-streaming")
             .format("wav")
-            .sampleRate(16000)
+            .sampleRate(SAMPLE_RATE)
             .build();
         Recognition recognition = new Recognition();
         AtomicReference<Exception> failure = new AtomicReference<>();
@@ -103,11 +107,11 @@ public class Main {
         try {
             recognition.call(param, callback);
             try (InputStream audio = Files.newInputStream(Paths.get("asr_example.wav"))) {
-                byte[] buffer = new byte[3200];
+                byte[] buffer = new byte[CHUNK_BYTES];
                 int size;
                 while ((size = audio.read(buffer)) != -1) {
                     recognition.sendAudioFrame(ByteBuffer.wrap(buffer, 0, size));
-                    Thread.sleep(100);
+                    Thread.sleep(CHUNK_MS);
                 }
             }
             recognition.stop();
@@ -146,19 +150,23 @@ def receive_results(recognition):
         if sentence.get("text") and not sentence.get("heartbeat"):
             print(sentence)
 
+SAMPLE_RATE = 16000
+CHUNK_MS = 100
+CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS // 1000 * 2  # 单声道 PCM16
+
 with client.audio.asr.recognize(
     ws_url="wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference",
     model="qwen-audio-3.1-asr-flash-streaming",
     format="wav",
-    sample_rate=16000,
+    sample_rate=SAMPLE_RATE,
 ) as recognition:
     with ThreadPoolExecutor(max_workers=1) as pool:
         receiver = pool.submit(receive_results, recognition)
         try:
             with open("asr_example.wav", "rb") as audio:
-                while chunk := audio.read(3200):
+                while chunk := audio.read(CHUNK_BYTES):
                     recognition.send_audio_frame(chunk)
-                    time.sleep(0.1)
+                    time.sleep(CHUNK_MS / 1000)
             recognition.stop()
             receiver.result()
         finally:
@@ -195,6 +203,10 @@ import java.nio.file.Paths;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class Main {
+    private static final int SAMPLE_RATE = 16000;
+    private static final int CHUNK_MS = 100;
+    private static final int CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS / 1000 * 2; // 单声道 PCM16
+
     public static void main(String[] args) throws Exception {
         Constants.baseWebsocketApiUrl =
             "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
@@ -202,7 +214,7 @@ public class Main {
             .apiKey(System.getenv("DASHSCOPE_API_KEY"))
             .model("qwen-audio-3.1-asr-flash-message")
             .format("wav")
-            .sampleRate(16000)
+            .sampleRate(SAMPLE_RATE)
             .build();
         Recognition recognition = new Recognition();
         AtomicReference<Exception> failure = new AtomicReference<>();
@@ -224,11 +236,11 @@ public class Main {
         try {
             recognition.call(param, callback);
             try (InputStream audio = Files.newInputStream(Paths.get("asr_example.wav"))) {
-                byte[] buffer = new byte[3200];
+                byte[] buffer = new byte[CHUNK_BYTES];
                 int size;
                 while ((size = audio.read(buffer)) != -1) {
                     recognition.sendAudioFrame(ByteBuffer.wrap(buffer, 0, size));
-                    Thread.sleep(100);
+                    Thread.sleep(CHUNK_MS);
                 }
             }
             recognition.stop();
@@ -267,19 +279,23 @@ def receive_results(recognition):
         if sentence.get("text") and not sentence.get("heartbeat"):
             print(sentence)
 
+SAMPLE_RATE = 16000
+CHUNK_MS = 100
+CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS // 1000 * 2  # 单声道 PCM16
+
 with client.audio.asr.recognize(
     ws_url="wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference",
     model="qwen-audio-3.1-asr-flash-message",
     format="wav",
-    sample_rate=16000,
+    sample_rate=SAMPLE_RATE,
 ) as recognition:
     with ThreadPoolExecutor(max_workers=1) as pool:
         receiver = pool.submit(receive_results, recognition)
         try:
             with open("asr_example.wav", "rb") as audio:
-                while chunk := audio.read(3200):
+                while chunk := audio.read(CHUNK_BYTES):
                     recognition.send_audio_frame(chunk)
-                    time.sleep(0.1)
+                    time.sleep(CHUNK_MS / 1000)
             recognition.stop()
             receiver.result()
         finally:

@@ -218,6 +218,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.*;
 
 public class QwenASRRealtimeClient {
+    private static final int SAMPLE_RATE = 16000;
+    private static final int CHUNK_MS = 100;
+    private static final int CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS / 1000 * 2; // 单声道 PCM16
+
 
     private static final Logger logger = Logger.getLogger(QwenASRRealtimeClient.class.getName());
     private static final String API_KEY = System.getenv("DASHSCOPE_API_KEY");
@@ -307,7 +311,7 @@ public class QwenASRRealtimeClient {
                 .put("session", new JSONObject()
                         .put("modalities", new String[]{"text"})
                         .put("input_audio_format", "pcm")
-                        .put("sample_rate", 16000)
+                        .put("sample_rate", SAMPLE_RATE)
                         // .put("input_audio_transcription", new JSONObject()
                         //         .put("language", "zh"))
                         .put("turn_detection", JSONObject.NULL) // 手动模式
@@ -319,7 +323,7 @@ public class QwenASRRealtimeClient {
                 .put("session", new JSONObject()
                         .put("modalities", new String[]{"text"})
                         .put("input_audio_format", "pcm")
-                        .put("sample_rate", 16000)
+                        .put("sample_rate", SAMPLE_RATE)
                         // .put("input_audio_transcription", new JSONObject()
                         //         .put("language", "zh"))
                         .put("turn_detection", new JSONObject()
@@ -345,7 +349,7 @@ public class QwenASRRealtimeClient {
 
         int offset = 0;
         while (isRunning.get() && offset < allBytes.length) {
-            int chunkSize = Math.min(3200, allBytes.length - offset);
+            int chunkSize = Math.min(CHUNK_BYTES, allBytes.length - offset);
             byte[] chunk = new byte[chunkSize];
             System.arraycopy(allBytes, offset, chunk, 0, chunkSize);
             offset += chunkSize;
@@ -363,7 +367,7 @@ public class QwenASRRealtimeClient {
                 break; // 避免在断开后继续发送
             }
 
-            Thread.sleep(100); // 模拟实时发送
+            Thread.sleep(CHUNK_MS); // 模拟实时发送
         }
 
         logger.info("文件读取完毕");
@@ -439,6 +443,10 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
 API_KEY = os.environ["DASHSCOPE_API_KEY"]
+SAMPLE_RATE = 16000
+CHUNK_MS = 100
+CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS // 1000 * 2  # 单声道 PCM16
+
 QWEN_MODEL = "qwen3-asr-flash-realtime"
 baseUrl = f"wss://{urlsplit(os.environ['DASHSCOPE_BASE_URL']).netloc}/api-ws/v1/realtime"
 url = f"{baseUrl}?model={QWEN_MODEL}"
@@ -478,7 +486,7 @@ def on_open(ws):
         "session": {
             "modalities": ["text"],
             "input_audio_format": "pcm",
-            "sample_rate": 16000,
+            "sample_rate": SAMPLE_RATE,
             # "input_audio_transcription": {
             #     # 语种标识，可选，如果有明确的语种信息，建议设置
             #     "language": "zh"
@@ -492,7 +500,7 @@ def on_open(ws):
         "session": {
             "modalities": ["text"],
             "input_audio_format": "pcm",
-            "sample_rate": 16000,
+            "sample_rate": SAMPLE_RATE,
             # "input_audio_transcription": {
             #     "language": "zh"
             # },
@@ -537,7 +545,7 @@ def send_audio(ws, local_audio_path):
     with open(local_audio_path, 'rb') as audio_file:
         logger.info(f"文件读取开始: {datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]}")
         while is_running:
-            audio_data = audio_file.read(3200)  # ~0.1s PCM16/16kHz
+            audio_data = audio_file.read(CHUNK_BYTES)
             if not audio_data:
                 logger.info(f"文件读取完毕: {datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')[:-3]}")
                 if ws.sock and ws.sock.connected:
@@ -566,7 +574,7 @@ def send_audio(ws, local_audio_path):
             }
             ws.send(json.dumps(eventd))
             logger.info(f"Sending audio event: {eventd['event_id']}")
-            time.sleep(0.1)  # 模拟实时采集
+            time.sleep(CHUNK_MS / 1000)  # 模拟实时采集
 
 # 初始化日志
 init_logger()
@@ -624,6 +632,10 @@ import (
 )
 
 const (
+	sampleRate = 16000
+	chunkMs    = 100
+	chunkBytes = sampleRate * chunkMs / 1000 * 2 // 单声道 PCM16
+
 	model           = "qwen3-asr-flash-realtime"
 	audioFile       = "asr_example.pcm" // 替换为您的PCM音频文件路径
 	enableServerVad = true                  // 控制是否使用 VAD 模式
@@ -687,7 +699,7 @@ func sendSessionUpdate(conn *websocket.Conn) error {
 	session := map[string]interface{}{
 		"modalities":         []string{"text"},
 		"input_audio_format": "pcm",
-		"sample_rate":        16000,
+		"sample_rate":        sampleRate,
 		// "input_audio_transcription": map[string]interface{}{
 		// 	"language": "zh",
 		// },
@@ -719,7 +731,7 @@ func sendAudioStream(conn *websocket.Conn) error {
 	}
 	defer f.Close()
 
-	chunk := make([]byte, 3200) // 100ms @ 16kHz 16bit 单声道
+	chunk := make([]byte, chunkBytes)
 	for {
 		n, err := f.Read(chunk)
 		if n > 0 {
@@ -732,7 +744,7 @@ func sendAudioStream(conn *websocket.Conn) error {
 			if err := conn.WriteMessage(websocket.TextMessage, payload); err != nil {
 				return err
 			}
-			time.Sleep(100 * time.Millisecond)
+			time.Sleep(chunkMs * time.Millisecond)
 		}
 		if err == io.EOF {
 			break
@@ -822,6 +834,10 @@ import fs from 'fs';
 const API_KEY = process.env.DASHSCOPE_API_KEY;
 const MODEL = 'qwen3-asr-flash-realtime';
 const enableServerVad = true; // true为VAD模式，false为Manual模式
+const sampleRate = 16000;
+const chunkMs = 100;
+const chunkBytes = Math.floor(sampleRate * chunkMs / 1000) * 2; // 单声道 PCM16
+
 const localAudioPath = 'asr_example.pcm'; // PCM16、16kHz音频文件路径
 
 const baseUrl = `wss://${new URL(process.env.DASHSCOPE_BASE_URL).host}/api-ws/v1/realtime`;
@@ -887,7 +903,7 @@ function sendSessionUpdate() {
         session: {
             modalities: ['text'],
             input_audio_format: 'pcm',
-            sample_rate: 16000,
+            sample_rate: sampleRate,
             // input_audio_transcription: {
             //     language: 'zh'
             // },
@@ -901,7 +917,7 @@ function sendSessionUpdate() {
         session: {
             modalities: ['text'],
             input_audio_format: 'pcm',
-            sample_rate: 16000,
+            sample_rate: sampleRate,
             // input_audio_transcription: {
             //     language: 'zh'
             // },
@@ -929,7 +945,6 @@ function sendAudio(audioPath) {
         const buffer = fs.readFileSync(audioPath);
 
         let offset = 0;
-        const chunkSize = 3200; // 约0.1s的PCM16音频
 
         function sendChunk() {
             if (!isRunning) return;
@@ -962,8 +977,8 @@ function sendAudio(audioPath) {
                 return;
             }
 
-            const chunk = buffer.slice(offset, offset + chunkSize);
-            offset += chunkSize;
+            const chunk = buffer.slice(offset, offset + chunkBytes);
+            offset += chunkBytes;
 
             const encoded = chunk.toString('base64');
             const appendEvent = {
@@ -975,7 +990,7 @@ function sendAudio(audioPath) {
             ws.send(JSON.stringify(appendEvent));
             console.log(`[Send Audio Event] ${appendEvent.event_id}`);
 
-            setTimeout(sendChunk, 100); // 模拟实时发送
+            setTimeout(sendChunk, chunkMs); // 模拟实时发送
         }
 
         sendChunk();
@@ -1003,6 +1018,10 @@ using System.Text;
 using System.Text.Json.Nodes;
 
 class Program {
+    private const int AudioSampleRate = 16000;
+    private const int ChunkMs = 100;
+    private const int ChunkBytes = AudioSampleRate * ChunkMs / 1000 * 2; // 单声道 PCM16
+
     private static ClientWebSocket _webSocket = new ClientWebSocket();
     private static CancellationTokenSource _cts = new CancellationTokenSource();
     private static bool _sessionFinished = false;
@@ -1056,7 +1075,7 @@ class Program {
         var session = new JsonObject {
             ["modalities"] = new JsonArray { "text" },
             ["input_audio_format"] = "pcm",
-            ["sample_rate"] = 16000,
+            ["sample_rate"] = AudioSampleRate,
             // ["input_audio_transcription"] = new JsonObject { ["language"] = "zh" }
         };
         if (EnableServerVad) {
@@ -1080,11 +1099,10 @@ class Program {
     // 发送音频流（每100ms发送一个PCM chunk）
     private static async Task SendAudioStreamAsync() {
         await Task.Delay(3000); // 等待会话配置完成
-        const int chunkSize = 3200; // 100ms @ 16kHz 16bit 单声道
         using var fs = new FileStream(AudioFilePath, FileMode.Open, FileAccess.Read);
-        var buffer = new byte[chunkSize];
+        var buffer = new byte[ChunkBytes];
         int read;
-        while (_isRunning && (read = await fs.ReadAsync(buffer, 0, chunkSize)) > 0) {
+        while (_isRunning && (read = await fs.ReadAsync(buffer, 0, ChunkBytes)) > 0) {
             if (_webSocket.State != WebSocketState.Open) break;
             string b64 = Convert.ToBase64String(buffer, 0, read);
             var append = new JsonObject {
@@ -1093,7 +1111,7 @@ class Program {
                 ["audio"] = b64
             };
             await SendAsync(append.ToJsonString());
-            await Task.Delay(100);
+            await Task.Delay(ChunkMs);
         }
         Console.WriteLine("File read end.");
         if (_webSocket.State == WebSocketState.Open) {
@@ -1192,6 +1210,10 @@ use Ratchet\Client\Connector;
 use React\EventLoop\Loop;
 use React\Socket\Connector as SocketConnector;
 
+const SAMPLE_RATE = 16000;
+const CHUNK_MS = 100;
+const CHUNK_BYTES = (int) (SAMPLE_RATE * CHUNK_MS / 1000) * 2; // 单声道 PCM16
+
 $api_key = getenv("DASHSCOPE_API_KEY");
 $model = 'qwen3-asr-flash-realtime';
 $base_url = 'wss://' . parse_url(getenv('DASHSCOPE_BASE_URL'), PHP_URL_HOST) . '/api-ws/v1/realtime';
@@ -1254,7 +1276,7 @@ function sendSessionUpdate($conn, $enable_server_vad) {
     $session = [
         'modalities' => ['text'],
         'input_audio_format' => 'pcm',
-        'sample_rate' => 16000,
+        'sample_rate' => SAMPLE_RATE,
         // 'input_audio_transcription' => ['language' => 'zh'],
         'turn_detection' => $enable_server_vad ? [
             'type' => 'server_vad',
@@ -1283,7 +1305,7 @@ function sendAudioStream($conn, $audio_file_path, $enable_server_vad, $loop, &$i
             fclose($fp);
             return;
         }
-        $chunk = fread($fp, 3200); // 100ms @ 16kHz 16bit 单声道
+        $chunk = fread($fp, CHUNK_BYTES);
         if ($chunk === false || strlen($chunk) === 0) {
             fclose($fp);
             echo "音频流结束\n";
@@ -1305,7 +1327,7 @@ function sendAudioStream($conn, $audio_file_path, $enable_server_vad, $loop, &$i
             'audio' => base64_encode($chunk),
         ];
         $conn->send(json_encode($append));
-        $loop->addTimer(0.1, $send_chunk);
+        $loop->addTimer(CHUNK_MS / 1000, $send_chunk);
     };
     $send_chunk();
 }

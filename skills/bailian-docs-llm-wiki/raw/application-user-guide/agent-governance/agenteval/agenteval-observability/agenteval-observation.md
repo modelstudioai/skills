@@ -159,3 +159,11 @@ Managed Agent 页签的观测对象是 Agent，不是 Flow Agent 页签中的应
 > 将 Trace 的轨迹数据回流为评测样本后，可结合轨迹评估器发起轨迹评测，参考[添加轨迹评测数据](../../../../_short/agenteval-evaluation-set-trajectory-data-7bbfb9904b121823.md)。
 
 > 字段映射支持从 Span 的完整参数中选择。每个评测集最多支持 50 个字段映射。
+
+<a id="在线评测"></a>
+
+<a id="h-agenteval-obs-online-evaluation"></a>
+
+### 在线评测
+
+应用观测页面右上角提供**在线评测**入口，用于对已开启观测的应用发起在线评测。在线评测按采样规则持续抽取线上 Trace，并送入评估器自动评测。使用前需在应用观测中为应用开启观测；创建方法和配置说明参考[评测任务](../agenteval-evaluation/agenteval-evaluation-task.md#h-agenteval-task-online)。

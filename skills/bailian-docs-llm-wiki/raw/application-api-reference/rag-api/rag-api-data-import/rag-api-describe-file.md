@@ -2,9 +2,11 @@
 source_url: https://help.aliyun.com/zh/model-studio/rag-api-describe-file
 ---
 
-# 查询文件详情
+# 查询源文件和解析状态
 
 查询指定文件的详细信息，包括文件大小、MD5、标签、创建和更新时间等。
+
+先检查返回的业务状态，再检查文件解析状态。解析完成后可[创建知识库](../rag-api-knowledge-base/rag-api-create-index.md)或[追加文档](../rag-api-sync-jobs/rag-api-submit-sync-job.md)。已导入的文档用[查询库内文档详情](../rag-api-documents/rag-api-list-file-details.md)查询。
 
 <a id="前提"></a>
 
@@ -12,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-describe-file
 
 ## 前提
 
-已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/?tab=model#/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
+已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
 
 <a id="接口"></a>
 
@@ -99,7 +101,7 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/describeFile" \
 | `message` | string | 错误或提示信息，成功时为空字符串。 |
 | `requestId` | string | 请求唯一标识，排查问题时请提供此 ID。 |
 | `data` | object | 子字段见下表。 |
-| `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 |
+| `status` | integer | 业务状态码。成功为 `200`，参数错误等失败场景为 `400`。注意失败时 HTTP 状态码仍为 200，需根据本字段与 `code` 判断结果。 见[错误处理示例](../rag-api-errors.md#parse-error)。 |
 
 **`data` 子字段**
 

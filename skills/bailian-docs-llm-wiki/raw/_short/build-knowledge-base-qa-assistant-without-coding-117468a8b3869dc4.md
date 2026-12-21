@@ -127,7 +127,7 @@ source_url: https://help.aliyun.com/zh/model-studio/build-knowledge-base-qa-assi
 
 ## 后续步骤
 
--   **优化 RAG 效果**：了解如何在查询、检索、召回、重排等阶段优化效果，参见[知识库效果优化](../application-user-guide/agent-context/knowledge-base/best-practices/rag-optimization.md)。
+-   **优化 RAG 效果**：了解如何在查询、检索、召回、重排等阶段优化效果，参见[知识库效果优化](../application-user-guide/agent-context/knowledge-base/reference/rag-optimization.md)。
 -   **配置更多工具**：为智能体配置插件、MCP 等外部工具，进一步扩展大模型能力，参见[新版智能体应用（Agent 2.0）](../application-user-guide/agent-development/llm-application/new-single-agent-application.md)。
 -   **探索更强大的应用**：使用[工作流应用](../application-user-guide/agent-development/llm-application/workflow-application.md)实现复杂流程编排，通过条件分支、循环、并行等控制逻辑处理多步骤业务场景。
 -   **外部调用与集成**：通过 DashScope SDK 或 HTTP 请求将应用集成至业务系统，参见[调用智能体应用](call-single-agent-application-7bb88312c0915edf.md)、[调用工作流应用](../application-user-guide/agent-development/llm-application/bailian-application-calling/invoke-workflow-application.md)。

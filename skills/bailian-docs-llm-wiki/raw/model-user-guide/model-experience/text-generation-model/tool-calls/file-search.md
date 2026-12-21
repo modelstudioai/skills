@@ -18,7 +18,7 @@ source_url: https://help.aliyun.com/zh/model-studio/file-search
     
     -   **控制台创建**：在[百炼控制台](https://bailian.console.aliyun.com/rag/knowledge)的知识库页面创建知识库。详细步骤请参考[创建和使用知识库](../../../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)。
         
-    -   **API 创建**：通过阿里云百炼 SDK 调用 API 创建知识库。详细步骤请参考[知识库API指南](../../../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md)。
+    -   **API 创建**：通过阿里云百炼 SDK 调用 API 创建知识库。详细步骤请参考[知识库 OpenAPI SDK 示例](../../../../_short/rag-knowledge-base-openapi-sdk-9fd2b17f7fd77878.md#example-create)。
         
         > 通过 API 创建知识库前，需先获取业务空间 ID（workspace\_id），获取方法请参考[获取APP ID和Workspace ID](../../../../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h)。仅支持两类知识库：文档搜索和数据查询；适用于基础文档问答，不支持图文并茂回复。
         

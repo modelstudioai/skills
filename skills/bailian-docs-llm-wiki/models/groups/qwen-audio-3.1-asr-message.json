@@ -42,7 +42,8 @@
         "model-default-actual": {
           "count_limit_period": 1,
           "count_limit": 20,
-          "type": "model-default"
+          "type": "model-default",
+          "ws_concurrency_limit": 100
         }
       },
       "priceTimeBands": [

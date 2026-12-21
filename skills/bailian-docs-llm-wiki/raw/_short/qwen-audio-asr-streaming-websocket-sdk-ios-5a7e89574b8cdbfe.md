@@ -117,7 +117,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-web
 {
     "service_type": 4,
     "nls_config": {
-        "model": "qwen-audio-3.0-asr-flash-streaming",
+        "model": "qwen-audio-3.1-asr-flash-streaming",
         "sr_format": "pcm",
         "sample_rate": "16000"
     }

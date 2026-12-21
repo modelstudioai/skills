@@ -60,7 +60,7 @@
           "timeBand": "standard",
           "ntmAmountType": "omni_audio_output_token",
           "type": "omni_audio_output_token",
-          "priceName": "输出：文本+音频（输出的文本不计费）"
+          "priceName": "输出：文本+音频（文本按照文本输出单价计费）"
         },
         {
           "priceUnit": "每百万tokens",

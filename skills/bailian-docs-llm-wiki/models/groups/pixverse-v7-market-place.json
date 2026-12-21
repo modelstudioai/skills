@@ -1,0 +1,217 @@
+{
+  "name": "PixVerse V7",
+  "description": "由爱诗科技提供的PixVerse V系列视频大模型API服务。",
+  "items": [
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Video"
+        ],
+        "request_modality": [
+          "Text"
+        ]
+      },
+      "description": "PixVerse V7 是基于 PixVerse-Omni 统一多模态架构打造的新一代生产级视频生成模型，兼具第一梯队画质、精准指令遵循、极速生成与高性价比。文生视频（T2V）：一段文字 prompt 即可直出带原生音效与对白的完整视频，适合广告、MV、创意短片、微短剧等从 0 到 1 的内容生产；支持一条 prompt 直出最长 60s 连续长镜头，具备 100ms 级时间轴，可对动作、运镜、对白、特效进行精准编排，并支持 2K 原生音画与 3–60s 灵活时长。",
+      "features": [],
+      "provider": "pixverse",
+      "model": "pixverse/pixverse-v7-t2v",
+      "prices": [
+        {
+          "priceUnit": "每秒",
+          "price": "0.235",
+          "type": "video_ratio_480p",
+          "priceName": "视频生成（480P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "0.469",
+          "type": "video_ratio_720p",
+          "priceName": "视频生成（720P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "0.939",
+          "type": "video_ratio_1080p",
+          "priceName": "视频生成（1080P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "1.76",
+          "type": "video_ratio_2k",
+          "priceName": "视频生成（2K）"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 1,
+          "async_user_queue_limit": 500,
+          "count_limit": 5,
+          "async_task_timeout": 180,
+          "type": "model-default",
+          "async_user_concurrency_limit": 5
+        }
+      },
+      "priceTimeBands": [],
+      "capabilities": [
+        "VG"
+      ],
+      "modelAlias": "",
+      "versionTag": "MAJOR",
+      "latestOnlineAt": "2026-12-15T06:51:15.000+00:00",
+      "inferenceProvider": "pixverse",
+      "name": "PixVerse-V7-t2v",
+      "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/pixverse-text-to-video-api-reference",
+      "category": "Third-party",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "curl": "curl --location 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis' \\\n    -H 'X-DashScope-Async: enable' \\\n    -H \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n    -H 'Content-Type: application/json' \\\n    -d '{\n    \"model\": \"pixverse/pixverse-v7-t2v\",\n    \"input\": {\n        \"prompt\": \"一幅史诗级可爱的场景。一只小巧可爱的卡通小猫将军，身穿细节精致的金色盔甲，勇敢地站在悬崖上。悬崖下方，一支由老鼠组成的、数量庞大的军队正带着临时制作的武器向前冲锋。这是一个戏剧性的、大规模的战斗场景。\"\n    },\n    \"parameters\": {\n        \"resolution\": \"720P\",\n        \"aspect_ratio\": \"16:9\",\n        \"duration\": 5,\n        \"audio\": true,\n        \"watermark\": true\n    }\n}'",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/pixverse-text-to-video-api-reference"
+          }
+        }
+      }
+    },
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Video"
+        ],
+        "request_modality": [
+          "Text",
+          "Image"
+        ]
+      },
+      "description": "PixVerse V7 是基于 PixVerse-Omni 统一多模态架构打造的新一代生产级视频生成模型，兼具第一梯队画质、精准指令遵循、极速生成与高性价比。图生视频（IT2V）：以一张图片作为首帧，在保持主体、构图与风格一致的前提下让画面自然动起来，适合角色动画、商品展示、海报动态化等场景；可高度还原首帧主体与风格，动作、表情、运镜自然连贯，并可叠加 prompt，按 100ms 级时间轴控制动作、运镜、对白与特效，支持 2K 原生音画与 3–60s 时长。",
+      "features": [],
+      "provider": "pixverse",
+      "model": "pixverse/pixverse-v7-it2v",
+      "prices": [
+        {
+          "priceUnit": "每秒",
+          "price": "0.235",
+          "type": "video_ratio_480p",
+          "priceName": "视频生成（480P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "0.469",
+          "type": "video_ratio_720p",
+          "priceName": "视频生成（720P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "0.939",
+          "type": "video_ratio_1080p",
+          "priceName": "视频生成（1080P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "1.76",
+          "type": "video_ratio_2k",
+          "priceName": "视频生成（2K）"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 1,
+          "async_user_queue_limit": 500,
+          "count_limit": 5,
+          "async_task_timeout": 180,
+          "type": "model-default",
+          "async_user_concurrency_limit": 5
+        }
+      },
+      "priceTimeBands": [],
+      "capabilities": [
+        "VG"
+      ],
+      "modelAlias": "",
+      "versionTag": "MAJOR",
+      "latestOnlineAt": "2026-12-15T06:51:22.000+00:00",
+      "inferenceProvider": "pixverse",
+      "name": "PixVerse-V7-it2v",
+      "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/pixverse-image-to-video-api-reference",
+      "category": "Third-party",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "curl": "curl --location 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis' \\\n    -H 'X-DashScope-Async: enable' \\\n    -H \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n    -H 'Content-Type: application/json' \\\n    -d '{\n    \"model\": \"pixverse/pixverse-v7-it2v\",\n    \"input\": {\n        \"media\": [\n            {\n                \"type\": \"image_url\",\n                \"url\": \"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260121/zlpocv/wan-i2v-haigui.webp\"\n            }\n        ],\n        \"prompt\": \"镜头从海龟下方缓缓上移，海龟悠然游动，腹部细节清晰可见。\"\n    },\n    \"parameters\": {\n        \"resolution\": \"720P\",\n        \"duration\": 5,\n        \"audio\": false,\n        \"watermark\": true\n    }\n}'",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/pixverse-image-to-video-api-reference"
+          }
+        }
+      }
+    },
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Video"
+        ],
+        "request_modality": [
+          "Text",
+          "Image",
+          "Audio",
+          "Video"
+        ]
+      },
+      "description": "PixVerse V7 是基于 PixVerse-Omni 统一多模态架构打造的新一代生产级视频生成模型，兼具第一梯队画质、精准指令遵循、极速生成与高性价比。参考生视频（R2V）：上传参考图或参考视频，锁定角色外观、动作、场景与运镜风格，再结合 prompt 生成全新视频，适合 IP 角色、品牌/商品一致性和系列化内容；参考图与参考视频可分别控制主体外观、动作、场景与运镜，跨视频保持角色与主体一致，适合连续剧情与多集内容，并支持 100ms 级时间轴编排对白、动作与特效，以及 2K 原生音画与 3–60s 时长。",
+      "features": [],
+      "provider": "pixverse",
+      "model": "pixverse/pixverse-v7-r2v",
+      "prices": [
+        {
+          "priceUnit": "每秒",
+          "price": "0.235",
+          "type": "video_ratio_480p",
+          "priceName": "视频生成（480P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "0.469",
+          "type": "video_ratio_720p",
+          "priceName": "视频生成（720P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "0.939",
+          "type": "video_ratio_1080p",
+          "priceName": "视频生成（1080P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "1.76",
+          "type": "video_ratio_2k",
+          "priceName": "视频生成（2K）"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 1,
+          "async_user_queue_limit": 500,
+          "count_limit": 5,
+          "async_task_timeout": 180,
+          "type": "model-default",
+          "async_user_concurrency_limit": 5
+        }
+      },
+      "priceTimeBands": [],
+      "capabilities": [
+        "VG"
+      ],
+      "modelAlias": "",
+      "versionTag": "MAJOR",
+      "latestOnlineAt": "2026-12-15T06:51:30.000+00:00",
+      "inferenceProvider": "pixverse",
+      "name": "PixVerse-V7-r2v",
+      "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/pixverse-reference-to-video-api-reference",
+      "category": "Third-party",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "curl": "curl --location 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis' \\\n    -H 'X-DashScope-Async: enable' \\\n    -H \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n    -H 'Content-Type: application/json' \\\n    -d '{\n    \"model\": \"pixverse/pixverse-v7-r2v\",\n    \"input\": {\n        \"media\": [\n            {\n                \"type\": \"image_url\",\n                \"url\": \"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260320/knsple/wan-r2v-role-frame.jpg\",\n                \"ref_name\": \"男人\"\n            },\n            {\n                \"type\": \"image_url\",\n                \"url\": \"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260129/wfjikw/wan-r2v-backgroud5.png\",\n                \"ref_name\": \"咖啡厅\"\n            },\n            {\n                \"type\": \"video_url\",\n                \"url\": \"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260129/qigswt/wan-r2v-role2.mp4\",\n                \"ref_name\": \"参考视频\"\n            },\n            {\n                \"type\": \"audio_url\",\n                \"url\": \"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260408/isllrq/wan-r2v-boy-voice.mp3\",\n                \"ref_name\": \"男孩声音\"\n            }\n        ],\n        \"prompt\": \"@男人 在@咖啡厅 中弹吉他，动作参考@参考视频 ，音色使用@男孩声音 \"\n    },\n    \"parameters\": {\n        \"resolution\": \"720P\",\n        \"aspect_ratio\": \"16:9\",\n        \"duration\": 5,\n        \"audio\": true,\n        \"watermark\": true\n    }\n}'",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/pixverse-reference-to-video-api-reference"
+          }
+        }
+      }
+    }
+  ]
+}

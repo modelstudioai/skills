@@ -7,7 +7,7 @@ source_url: https://help.aliyun.com/zh/model-studio/application-gallery
 -   [官方应用-通义拍照解题辅导](application-gallery/edu-tutor.md)
 -   [官方应用-通义听悟Agent](application-gallery/official-application-tingwu-agent.md)
 -   [官方应用-通义音频播客生成](application-gallery/official-application-aipodcast.md)
--   [官方应用-多模态交互开发套件](application-gallery/multimodal-products.md)
+-   [官方应用-多模态交互 Agent](application-gallery/multimodal-products.md)
 -   [官方应用-析言GBI](application-gallery/xiyan-gbi.md)
 -   [通义法睿](application-gallery/tongyi-farui.md)
 -   [官方应用-全妙解决方案类产品](application-gallery/quanmiao-solution-products.md)

@@ -66,39 +66,63 @@ POST`/agents`
 
 `tools`array<object>可选
 
-工具包列表，按类型分组。每项含以下字段：
-
--   `type`：`builtin_toolkit` / `mcp_toolkit`
--   `default_config`：该工具包下全部内置工具的默认开关与审批策略。`enabled: true` 时，未在 `configs` 中单独配置的内置工具默认启用；`false` 时，仅启用 `configs` 中显式设为 `enabled: true` 的工具
--   `configs`：逐工具配置，覆盖 `default_config`；单个工具配置支持 `params` 传工具专属参数
--   `mcp_server_name`：MCP 类还需提供
-
-`builtin_toolkit` 至多一项，`mcp_toolkit` 可多项
-
-内置工具包括 `bash`、`write`、`read`、`edit`、`glob`、`grep`、`web_search`、`web_fetch`、`todo_write`、`mark_artifacts`；`search_knowledgebases` 需在 `configs[].params.knowledge_application_id` 单独配置。
+工具包列表，按类型分组。
 
 `type`string
 
-`builtin_toolkit` 或 `mcp_toolkit`
+`builtin_toolkit` 或 `mcp_toolkit`；`builtin_toolkit` 至多一项，`mcp_toolkit` 可多项
 
 `default_config`object
 
-该工具包下全部内置工具的默认配置，包含 `enabled` 与 `permission_policy`；`configs` 按工具覆盖
+该工具包下全部内置工具的默认配置，包含以下字段：
+
+`enabled`boolean
+
+是否默认启用该工具包下的工具。`enabled: true` 时，未在 `configs` 中单独配置的内置工具默认启用；`false` 时，仅启用 `configs` 中显式设为 `enabled: true` 的工具
+
+`permission_policy`object
+
+该工具包的默认审批策略，包含 `type` 子字段。工具审批仅支持主智能体，不支持在子智能体中使用。
+
+`type`string
+
+`always_allow`（直接执行）或 `always_ask`（每次调用前暂停等待人工确认）
 
 `configs`array<object>
 
-逐工具配置，覆盖 `default_config`；支持 `params`
+逐工具配置，覆盖 `default_config`。每项包含以下字段：
+
+`name`string
+
+工具名称。内置工具包括 `bash`、`write`、`read`、`edit`、`glob`、`grep`、`web_search`、`web_fetch`、`todo_write`、`mark_artifacts`；`search_knowledgebases` 未配置时不启用检索
+
+`enabled`boolean
+
+是否启用该工具
+
+`permission_policy`object
+
+该工具的审批策略，覆盖 `default_config.permission_policy`，包含 `type` 子字段。工具审批仅支持主智能体，不支持在子智能体中使用。
+
+`type`string
+
+`always_allow`（直接执行）或 `always_ask`（每次调用前暂停等待人工确认）
+
+`params`object
+
+工具专属参数。`search_knowledgebases` 需包含以下字段：
+
+`knowledge_application_id`string
+
+知识检索服务 ID（形如 `aid-...`，不是单个知识库 ID）；缺少或为空时创建 Agent 返回 400。一个智能体最多配置一个 `search_knowledgebases` 工具
 
 `mcp_server_name`string
 
-MCP 类工具需指定
+MCP 类工具需指定。MCP 工具的审批策略配置在本工具项的 `default_config` / `configs` 中，不在 `mcp_servers[]` 中设置
 
 `mcp_servers`array<object>可选
 
-MCP Server 引用列表。每项含以下字段：
-
--   `type`：`official` / `customer`
--   `name`：可在百炼控制台 **MCP 管理**菜单的服务卡片上查看（自定义服务在创建时指定）
+MCP Server 引用列表。
 
 `type`string
 
@@ -106,15 +130,11 @@ MCP Server 引用列表。每项含以下字段：
 
 `name`string
 
-MCP Server 名称
+MCP Server 名称，可在百炼控制台 **MCP 管理**菜单的服务卡片上查看（自定义服务在创建时指定）
 
 `skills`array<object>可选
 
-挂载的技能列表。每项含以下字段：
-
--   `type`：`official` / `customer`
--   `skill_id`：在百炼控制台 **技能管理**菜单的技能详情页查看
--   `version`：必须锁定到具体版本号
+挂载的技能列表。
 
 `type`string
 
@@ -122,7 +142,7 @@ MCP Server 名称
 
 `skill_id`string
 
-Skill ID
+Skill ID，在百炼控制台 **技能管理**菜单的技能详情页查看
 
 `version`string
 
@@ -130,7 +150,7 @@ Skill ID
 
 `multiagent`object可选
 
-多智能体协作配置。不传或为空表示单智能体；配置后该智能体作为 coordinator 编排编队成员。含 `type`（当前仅 `coordinator`）、`agents`（编队条目列表，1-20 个，传空数组表示清空编队）、`workflows`（内联脚本配置）与 `reuse_workflows`（已发布动态工作流复用配置）。`agents` 每项含 `type`（`agent` 引用另一个 Agent / `self` coordinator 自身，编队中最多一个）、`id`（`type=agent` 时必填，最长 64 字符；`type=self` 时不可传）、`version`（`type=agent` 时可选，>=1 不传取最新；`type=self` 时不可传）。`workflows` 含 `type`（`enabled` / `disabled`，提供该对象时必填）、`inline_agents`（`type` 为 `enabled` / `disabled`，缺省 `disabled`）与 `predefined_agents`（固定 Agent 版本列表，最多 20 项，同一列表中的 `id` 不能重复）；`reuse_workflows` 含 `type`（缺省 `disabled`）与 `workflows`（固定发布版本引用列表，最多 20 项，同一工作流 ID 不能重复，每项含 `id` 与 `version`）。详见 [动态工作流](../../../application-user-guide/agent-development/managed-agents/managed-agents-agent/managed-agents-dynamic-workflow.md)。
+多智能体协作配置。不传或为空表示单智能体。
 
 `type`string
 
@@ -138,34 +158,75 @@ Skill ID
 
 `agents`array<object>
 
-编队条目，1-20 个；每项含 `type`、`id`、`version`
+编队条目列表，1-20 个；传空数组表示清空编队。每项包含以下字段：
+
+`type`string
+
+`agent`（引用另一个 Agent）或 `self`（coordinator 自身，编队中最多一个）
+
+`id`string
+
+被引用的 Agent ID。`type=agent` 时必填，最长 64 字符；`type=self` 时不可传
+
+`version`integer
+
+被引用的 Agent 版本号。`type=agent` 时可选，>=1，不传取最新；`type=self` 时不可传
+
+`advisor`object / null
+
+Advisor 同步咨询配置。不传或为 `null` 表示不启用；启用时 `type` 与 `model` 均必填。详见 [多智能体协作](../../../application-user-guide/agent-development/managed-agents/managed-agents-agent/managed-agents-multiagent.md)。
+
+`type`string
+
+当前仅 `enabled`；关闭 Advisor 时传 `null`，不支持 `disabled`
+
+`model`string
+
+精确固定模型 ID，须为平台允许的 Advisor 模型且当前账号可用
+
+`workflows`object
+
+内联脚本配置。不传表示关闭；与 `reuse_workflows` 可以独立开启，只复用时可以省略。配置后主 Agent 可生成并提交 JavaScript 脚本。包含以下字段：
+
+`type`string
+
+`enabled` 或 `disabled`；提供该对象时必填
+
+`inline_agents`object
+
+内联脚本调用 Agent 的权限配置，包含 `type` 子字段。`type=disabled` 时禁止内联脚本使用 Session 默认 Agent，只能调用 `predefined_agents` 中的固定 Agent；`type=enabled` 时允许使用默认 Agent，`predefined_agents` 可以为空。
+
+`type`string
+
+`enabled` 或 `disabled`，缺省 `disabled`
+
+`predefined_agents`array<object>
+
+内联脚本可调用的固定 Agent 版本列表，最多 20 项，同一列表中的 `id` 不能重复；每项含 `id` 与 `version`
+
+`reuse_workflows`object
+
+已发布动态工作流复用配置。包含以下字段：
+
+`type`string
+
+`enabled` 或 `disabled`，缺省 `disabled`
+
+`workflows`array<object>
+
+固定发布版本引用列表，最多 20 项，同一工作流 ID 不能重复；`id` 需替换为已绑定的工作流 ID，不能原样运行。每项含 `id` 与 `version`
 
 `metadata`object可选
 
 业务自定义键值，不影响模型行为
-
-`permission_policy.type` 取值：
-
--   `always_allow`：直接执行
--   `always_ask`：每次调用前暂停等待人工确认
-
-工具审批仅支持主智能体，不支持在子智能体中使用。MCP 工具的审批策略配置在 `tools[].type=mcp_toolkit` 项的 `default_config` / `configs` 中，不在 `mcp_servers[]` 中设置。
-
-`configs[].params` 与 `name`、`enabled`、`permission_policy` 同级，用于传入工具专属参数。
-
-启用 `search_knowledgebases` 时：
-
--   必须提供非空的 `params.knowledge_application_id`
--   值为知识检索服务 ID，不是单个知识库 ID
--   缺少或为空时创建 Agent 返回 400
-
-一个智能体最多配置一个该工具。
 
 <a id="请求示例"></a>
 
 <a id="h-create-eg"></a>
 
 ## 请求示例
+
+以下示例包含可选字段，实际使用时按需保留；`agent_researcher`、`wf_xxxxxxxx`、`aid-xxxxxxxx`、`skill_xxx` 需替换为真实值。
 
 <a id="fig-code-group"></a>
 
@@ -182,7 +243,7 @@ curl -X POST "$AGENTSTUDIO_URL/agents" \
   -d '{
     "name": "data-analyst",
     "description": "数据分析助手",
-    "model": {"id": "qwen3.7-max"},
+    "model": {"id": "qwen3.8-max"},
     "system": "你是数据分析专家，使用 pandas 处理 CSV 文件。",
     "tools": [
       {
@@ -191,7 +252,8 @@ curl -X POST "$AGENTSTUDIO_URL/agents" \
         "configs": [
           {"name": "bash", "enabled": true, "permission_policy": {"type": "always_ask"}},
           {"name": "read", "enabled": true},
-          {"name": "write", "enabled": true}
+          {"name": "write", "enabled": true},
+          {"name": "search_knowledgebases", "enabled": true, "params": {"knowledge_application_id": "aid-xxxxxxxx"}}
         ]
       }
     ],
@@ -204,7 +266,22 @@ curl -X POST "$AGENTSTUDIO_URL/agents" \
       "agents": [
         {"type": "self"},
         {"type": "agent", "id": "agent_researcher", "version": 3}
-      ]
+      ],
+      "advisor": {
+        "type": "enabled",
+        "model": "qwen3.8-max"
+      },
+      "workflows": {
+        "type": "enabled",
+        "inline_agents": {"type": "enabled"},
+        "predefined_agents": []
+      },
+      "reuse_workflows": {
+        "type": "enabled",
+        "workflows": [
+          {"id": "wf_xxxxxxxx", "version": 1}
+        ]
+      }
     },
     "metadata": {"team": "data"}
   }'
@@ -229,10 +306,29 @@ agent = client.agents.create(
              {"name": "bash", "enabled": True},
              {"name": "read", "enabled": True},
              {"name": "write", "enabled": True},
+             {"name": "search_knowledgebases", "enabled": True,
+              "params": {"knowledge_application_id": "aid-xxxxxxxx"}},
          ]}
     ],
     mcp_servers=[],
     skills=[{"type": "customer", "skill_id": "skill_xxx", "version": "1.0"}],
+    multiagent={
+        "type": "coordinator",
+        "agents": [
+            {"type": "self"},
+            {"type": "agent", "id": "agent_researcher", "version": 3},
+        ],
+        "advisor": {"type": "enabled", "model": "qwen3.8-max"},
+        "workflows": {
+            "type": "enabled",
+            "inline_agents": {"type": "enabled"},
+            "predefined_agents": [],
+        },
+        "reuse_workflows": {
+            "type": "enabled",
+            "workflows": [{"id": "wf_xxxxxxxx", "version": 1}],
+        },
+    },
     metadata={"team": "data"},
 )
 print(agent.id)       # "agent_xxx"
@@ -241,85 +337,91 @@ print(agent.version)  # 1
 
 <a id="fig-code-group-java-tab"></a>
 
-Java
+java
 
 <a id="code-code-group-java"></a>
 
 ```java
+RosterEntry self = new RosterEntry();
+self.setType("self");
+
+RosterEntry researcher = new RosterEntry();
+researcher.setType("agent");
+researcher.setId("agent_researcher");
+researcher.setVersion(3);
+
+WorkflowInlineAgentsConfig inlineAgents = new WorkflowInlineAgentsConfig();
+inlineAgents.setType(WorkflowPermissionType.ENABLED);
+
+WorkflowConfig workflows = new WorkflowConfig();
+workflows.setType(WorkflowPermissionType.ENABLED);
+workflows.setInlineAgents(inlineAgents);
+workflows.setPredefinedAgents(List.of());
+
+WorkflowResourceReference workflow = new WorkflowResourceReference();
+workflow.setId("wf_xxxxxxxx");
+workflow.setVersion(1);
+
+ReuseWorkflowsConfig reuseWorkflows = new ReuseWorkflowsConfig();
+reuseWorkflows.setType(WorkflowPermissionType.ENABLED);
+reuseWorkflows.setWorkflows(List.of(workflow));
+
+MultiAgentConfig multiagent = new MultiAgentConfig();
+multiagent.setType("coordinator");
+multiagent.setAgents(List.of(self, researcher));
+multiagent.setWorkflows(workflows);
+multiagent.setReuseWorkflows(reuseWorkflows);
+
+PermissionPolicy defaultPolicy = new PermissionPolicy();
+defaultPolicy.setType("always_allow");
+
+DefaultConfig defaultConfig = new DefaultConfig();
+defaultConfig.setEnabled(false);
+defaultConfig.setPermissionPolicy(defaultPolicy);
+
+PerToolConfig bash = new PerToolConfig();
+bash.setName("bash");
+bash.setEnabled(true);
+PermissionPolicy ask = new PermissionPolicy();
+ask.setType("always_ask");
+bash.setPermissionPolicy(ask);
+
+PerToolConfig read = new PerToolConfig();
+read.setName("read");
+read.setEnabled(true);
+
+PerToolConfig write = new PerToolConfig();
+write.setName("write");
+write.setEnabled(true);
+
+PerToolConfig knowledge = new PerToolConfig();
+knowledge.setName("search_knowledgebases");
+knowledge.setEnabled(true);
+knowledge.setParams(Map.of("knowledge_application_id", "aid-xxxxxxxx"));
+
+ToolConfig toolkit = new ToolConfig();
+toolkit.setType("builtin_toolkit");
+toolkit.setDefaultConfig(defaultConfig);
+toolkit.setConfigs(List.of(bash, read, write, knowledge));
+
+SkillConfig skill = new SkillConfig();
+skill.setType("customer");
+skill.setSkillId("skill_xxx");
+skill.setVersion("1.0");
+
 Agent agent = client.agents().create(AgentCreateParam.builder()
     .name("data-analyst")
-    .model("qwen3.7-max")
+    .model("qwen3.8-max")
     .description("数据分析助手")
-    .instructions("你是数据分析专家，使用 pandas 处理 CSV 文件。")
+    .systemPrompt("你是数据分析专家，使用 pandas 处理 CSV 文件。")
+    .tools(List.of(toolkit))
+    .mcpServers(List.of())
+    .skills(List.of(skill))
+    .multiagent(multiagent)
     .metadata(Map.of("team", "data"))
     .build());
-System.out.println(agent.getId());       // "agent_xxx"
-System.out.println(agent.getVersion());  // 1
+System.out.println(agent.getId());
 ```
-
-<a id="动态工作流配置示例"></a>
-
-<a id="h-create-dynamic-workflow"></a>
-
-### 动态工作流配置示例
-
-在 `multiagent` 中开启内联脚本与已发布动态工作流复用。`workflows` 与 `reuse_workflows` 可以独立开启；只复用时可以省略 `workflows`。如需限制内联脚本只能调用固定 Agent，先将 `workflows.inline_agents.type` 设为 `disabled`（禁止内联脚本使用 Session 默认 Agent），再在 `predefined_agents` 中填入当前工作空间可用的 Agent `id` 与 `version`；允许使用默认 Agent 时保持 `inline_agents.type=enabled`，`predefined_agents` 可以为空。`reuse_workflows.workflows[].id` 需替换为已绑定的工作流 ID，不能原样运行。以上片段只展示 `workflows` 与 `reuse_workflows` 字段；`agents` 为空表示不配置编队。
-
-<a id="code-block"></a>
-
-```json
-{
-  "multiagent": {
-    "type": "coordinator",
-    "agents": [],
-    "workflows": {
-      "type": "enabled",
-      "inline_agents": {"type": "enabled"},
-      "predefined_agents": []
-    },
-    "reuse_workflows": {
-      "type": "enabled",
-      "workflows": [
-        {"id": "wf_01M7RMD9PRNVEPY2QKW1MA36TE", "version": 1}
-      ]
-    }
-  }
-}
-```
-
-<a id="知识检索配置示例"></a>
-
-<a id="h-create-knowledge"></a>
-
-### 知识检索配置示例
-
-在 `builtin_toolkit.configs[]` 中启用 `search_knowledgebases`，并通过 `params.knowledge_application_id` 指定知识检索服务（ID 形如 `aid-...`）：
-
-<a id="code-block-2"></a>
-
-```json
-{
-  "tools": [
-    {
-      "type": "builtin_toolkit",
-      "configs": [
-        {
-          "name": "search_knowledgebases",
-          "enabled": true,
-          "params": {
-            "knowledge_application_id": "aid-xxxxxxxx"
-          }
-        }
-      ]
-    }
-  ]
-}
-```
-
--   `search_knowledgebases` 未配置时不启用检索。
--   模型按需调用，并结合多轮对话生成检索问题。
--   使用前需先创建知识检索服务，详见[知识检索](../../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-retrieval.md)。
--   更新已有智能体时，保留其他仍在使用的工具配置。使用方式详见 [Agent 工具配置](../../../application-user-guide/agent-development/managed-agents/managed-agents-agent/managed-agents-builtin-tools.md#h-bt-knowledge)。
 
 <a id="响应字段"></a>
 
@@ -435,6 +537,10 @@ Skill ID
 
 编队条目，1-20 个；每项含 `type`、`id`、`version`
 
+`advisor`object / null
+
+Advisor 同步咨询配置；仅返回 `type` 与 `model`。未配置或已关闭时不返回该字段；若 `multiagent` 下无其他协作配置，则整个 `multiagent` 为 `null`
+
 `metadata`object
 
 业务自定义键值，不影响模型行为
@@ -465,7 +571,7 @@ Skill ID
 
 ## 响应示例
 
-<a id="code-block-3"></a>
+<a id="code-block"></a>
 
 ```json
 {
@@ -481,15 +587,32 @@ Skill ID
   },
   "system": "你是数据分析专家。",
   "description": "数据分析助手",
-  "tools": null,
-  "mcp_servers": null,
-  "skills": null,
+  "tools": [
+    {
+      "type": "builtin_toolkit",
+      "default_config": {"enabled": false, "permission_policy": {"type": "always_allow"}},
+      "configs": [
+        {"name": "bash", "enabled": true, "permission_policy": {"type": "always_ask"}},
+        {"name": "read", "enabled": true},
+        {"name": "write", "enabled": true},
+        {"name": "search_knowledgebases", "enabled": true, "params": {"knowledge_application_id": "aid-xxxxxxxx"}}
+      ]
+    }
+  ],
+  "mcp_servers": [],
+  "skills": [
+    {"type": "customer", "skill_id": "skill_xxx", "version": "1.0"}
+  ],
   "multiagent": {
     "type": "coordinator",
     "agents": [
       {"type": "self"},
       {"type": "agent", "id": "agent_researcher", "version": 3}
     ],
+    "advisor": {
+      "type": "enabled",
+      "model": "qwen3.8-max"
+    },
     "workflows": {
       "type": "enabled",
       "inline_agents": {"type": "enabled"},
@@ -498,11 +621,11 @@ Skill ID
     "reuse_workflows": {
       "type": "enabled",
       "workflows": [
-        {"id": "wf_01M7RMD9PRNVEPY2QKW1MA36TE", "version": 1}
+        {"id": "wf_xxxxxxxx", "version": 1}
       ]
     }
   },
-  "metadata": null,
+  "metadata": {"team": "data"},
   "version": 1,
   "created_at": "2026-05-28T16:23:11.456+08:00",
   "updated_at": "2026-05-28T16:30:00.000+08:00",

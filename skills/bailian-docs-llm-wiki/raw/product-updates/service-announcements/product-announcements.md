@@ -10,6 +10,56 @@ source_url: https://help.aliyun.com/zh/model-studio/product-announcements
 
 ## 2026年
 
+<a id="announcement-119022"></a>
+
+<a id="2026-12-18"></a>
+
+### 2026-12-18
+
+升级
+
+**[【升级】大模型服务平台百炼](https://www.aliyun.com/notice/119022)**
+
+<a id="announcement-118997"></a>
+
+<a id="2026-12-16"></a>
+
+### 2026-12-16
+
+升级
+
+**[【大模型服务平台百炼】DeepSeek-V4.1-Flash升级通知](https://www.aliyun.com/notice/118997)**
+
+<a id="announcement-118983"></a>
+
+<a id="2026-12-14"></a>
+
+### 2026-12-14
+
+其他
+
+**[DeepSeek 模型闲时策略调整](https://www.aliyun.com/notice/118983)**
+
+<a id="announcement-118970"></a>
+
+<a id="2026-12-11"></a>
+
+### 2026-12-11
+
+其他
+
+**[百炼智能体服务平台Security服务高级防护功能限时免费转商业化通知](https://www.aliyun.com/notice/118970)**
+
+<a id="announcement-118965"></a>
+
+<a id="2026-12-10"></a>
+
+### 2026-12-10
+
+其他
+
+**[智能体服务平台-ParseX离线能力上线通知](https://www.aliyun.com/notice/118965)**
+
 <a id="announcement-118928"></a>
 
 <a id="2026-12-04"></a>

@@ -47,6 +47,9 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-long-input
 | qwen3.7-max-2026-05-20 | 256K | 0.1 | 无阶梯（1.0） |
 | qwen3.7-plus-2026-05-26 | 256K | 0.2 | 无阶梯（1.0） |
 | qwen3.6-flash-2026-04-16 | 256K | 1 | 无阶梯（1.0） |
+| qwen3.6-plus-2026-04-02 | 1M | 1 | (0,256K\] 输入 1x / 输出 1x<br>(256K,1M\] 输入 4x / 输出 4x |
+| qwen3.5-plus-2026-04-20 | 1M | 0.1 | (0,128K\] 输入 1x / 输出 1x<br>(128K,256K\] 输入 2.5x / 输出 2.5x<br>(256K,1M\] 输入 5x / 输出 5x |
+| qwen3-vl-plus-2025-09-23 | 256K | 1 | (0,32K\] 输入 1x / 输出 1x<br>(32K,128K\] 输入 1.5x / 输出 1.5x<br>(128K,256K\] 输入 3x / 输出 3x |
 | glm-5.4 | 1M | 0.25 | 无阶梯（1.0） |
 | glm-5.3 | 1M | 0.25 | 无阶梯（1.0） |
 | glm-5.2 | 1M | 0.25 | 无阶梯（1.0） |
@@ -55,7 +58,10 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-long-input
 | deepseek-v4-flash-0731 | 1M | 0.1 | 无阶梯（1.0） |
 | deepseek-v4-pro | 256K | 0.08 | 无阶梯（1.0） |
 | deepseek-v4-pro-0813 | 1M | 0.1 | 无阶梯（1.0） |
+| deepseek-v3.2 |  | 0.2 | 无阶梯（1.0） |
 | kimi-k2.6 | 256K | 0.2 | 无阶梯（1.0） |
+| qwen-flash-2025-07-28 | 1M | 1 | (0,128K\] 输入 1x / 输出 1x<br>(128K,256K\] 输入 4x / 输出 4x<br>(256K,1M\] 输入 8x / 输出 8x |
+| qwen-plus-2025-12-01 | 1M | 1 | (0,128K\] 输入 1x / 输出 1x<br>(128K,256K\] 输入 3x / 输出 10x<br>(256K,1M\] 输入 6x / 输出 24x |
 | glm-5.1 | 200K | 0.2 | (0,32K\] 输入 1x / 输出 1x<br>(32K,200K\] 输入 1.33x / 输出 1.17x |
 
 三个典型模型看系数如何落到具体数字（均为单次请求的容量消耗，单位 kTPM）：

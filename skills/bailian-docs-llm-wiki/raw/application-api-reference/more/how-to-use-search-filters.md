@@ -2270,6 +2270,16 @@ public class WildcardQueryExample {
 
 ### 标签（Tag）查询示例
 
+使用 OpenAPI SDK 调用 `Retrieve` 时，`SearchFilters` 是由字符串值 Map 组成的列表。只将标签数组序列化为 JSON 字符串，再赋给 `tags`：Python 使用 `json.dumps(tags)`，Java 使用 Gson 的 `JsonArray.toString()`。不要直接传入标签数组，也不要手动序列化整个列表。SDK 会将列表序列化后写入 URL 查询参数，而不是请求体。例如，查询参数 `SearchFilters` 经 URL 解码后的值为：
+
+<a id="code-block-49"></a>
+
+```json
+[{"tags":"[\"A大学\",\"学生会主席\"]"}]
+```
+
+直接调用[知识检索 API](../rag-api/knowledge/knowledgesearch.md) 时，在 JSON 请求体的 `search_filters` 中使用原生数组，例如 `{"search_filters":[{"tags":["A大学","学生会主席"]}]}`。以下请求示例展示传给 OpenAPI SDK 的参数，不是该 API 的请求体。
+
 检索文档搜索、音视频搜索类知识库时，可通过[标签](../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)筛选文件，提高检索效率与准确性。
 
 **示例：**创建一个文档搜索类知识库，其中包含张三、李四和王五三人的信息。
@@ -2286,13 +2296,13 @@ public class WildcardQueryExample {
 
 > 多个标签之间是逻辑或（OR）的关系，不是逻辑与（AND）的关系。[可通过子分组查询实现“逻辑与”](how-to-use-search-filters.md)。
 
-<a id="code-block-49"></a>
+<a id="code-block-50"></a>
 
 ```json
 {
-  "searchFilters": [
+  "SearchFilters": [
     {
-      "tags": ["A大学","学生会主席"]
+      "tags": "[\"A大学\",\"学生会主席\"]"
     }
   ]
 }
@@ -2312,7 +2322,7 @@ public class WildcardQueryExample {
 
 TagQueryExample.py
 
-<a id="code-block-50"></a>
+<a id="code-block-51"></a>
 
 ```python
 # 示例代码仅供参考，请勿在生产环境中直接使用
@@ -2379,14 +2389,14 @@ if __name__ == '__main__':
 
 [请求参数说明](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md#api-detail-36)
 
-<a id="code-block-51"></a>
+<a id="code-block-52"></a>
 
 ```json
 {
   "IndexId": "8mbtdxxxxx",
   "WorkspaceId": "llm-4u5xpd1xdjxxxxxx",
   "Query": "请提供一些候选人",
-  "SearchFilters": [{"tags":["A大学", "学生会主席"]}]
+  "SearchFilters": [{"tags":"[\"A大学\",\"学生会主席\"]"}]
 }
 ```
 
@@ -2396,7 +2406,7 @@ if __name__ == '__main__':
 
 [返回参数说明](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md#api-detail-41)
 
-<a id="code-block-52"></a>
+<a id="code-block-53"></a>
 
 ```json
 {
@@ -2474,7 +2484,7 @@ if __name__ == '__main__':
 
 TagQueryExample.java
 
-<a id="code-block-53"></a>
+<a id="code-block-54"></a>
 
 ```java
 // 示例代码仅供参考，请勿在生产环境中直接使用
@@ -2542,14 +2552,14 @@ public class TagQueryExample {
 
 [请求参数说明](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md#api-detail-36)
 
-<a id="code-block-54"></a>
+<a id="code-block-55"></a>
 
 ```json
 {
   "IndexId": "8mbtdxxxxx",
   "WorkspaceId": "llm-4u5xpd1xdjxxxxxx",
   "Query": "请提供一些候选人",
-  "SearchFilters": "[{\"tags\":[\\\"A大学\\\", \\\"学生会主席\\\"]}]"
+  "SearchFilters": [{"tags":"[\"A大学\",\"学生会主席\"]"}]
 }
 ```
 
@@ -2559,7 +2569,7 @@ public class TagQueryExample {
 
 [返回参数说明](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md#api-detail-41)
 
-<a id="code-block-55"></a>
+<a id="code-block-56"></a>
 
 ```json
 {
@@ -2629,16 +2639,16 @@ public class TagQueryExample {
 
 **示例：**使用SearchFilters查询人才知识库，要求返回文档标签含**A大学**与**体育特长生**的相关文本切片（逻辑与）：
 
-<a id="code-block-56"></a>
+<a id="code-block-57"></a>
 
 ```json
 {
-  "searchFilters": [
+  "SearchFilters": [
     {
-      "tags": ["A大学"]
+      "tags": "[\"A大学\"]"
     },
     {
-      "tags": ["体育特长生"]
+      "tags": "[\"体育特长生\"]"
     }
   ]
 }
@@ -2658,7 +2668,7 @@ public class TagQueryExample {
 
 TagQueryExample2.py
 
-<a id="code-block-57"></a>
+<a id="code-block-58"></a>
 
 ```python
 import json
@@ -2726,14 +2736,14 @@ if __name__ == '__main__':
 
 [请求参数说明](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md#api-detail-36)
 
-<a id="code-block-58"></a>
+<a id="code-block-59"></a>
 
 ```json
 {
   "IndexId": "8mbtdxxxxx",
   "WorkspaceId": "llm-4u5xpd1xdjxxxxxx",
   "Query": "请提供一些候选人",
-  "SearchFilters": [{"tags":["A大学"]},{"tags":["体育特长生"]}]
+  "SearchFilters": [{"tags":"[\"A大学\"]"},{"tags":"[\"体育特长生\"]"}]
 }
 ```
 
@@ -2743,7 +2753,7 @@ if __name__ == '__main__':
 
 [返回参数说明](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md#api-detail-41)
 
-<a id="code-block-59"></a>
+<a id="code-block-60"></a>
 
 ```json
 {
@@ -2795,7 +2805,7 @@ if __name__ == '__main__':
 
 TagQueryExample2.java
 
-<a id="code-block-60"></a>
+<a id="code-block-61"></a>
 
 ```java
 import com.aliyun.bailian20231229.models.RetrieveRequest;
@@ -2866,14 +2876,14 @@ public class TagQueryExample2 {
 
 [请求参数说明](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md#api-detail-36)
 
-<a id="code-block-61"></a>
+<a id="code-block-62"></a>
 
 ```json
 {
   "IndexId": "8mbtdxxxxx",
   "WorkspaceId": "llm-4u5xpd1xdjxxxxxx",
   "Query": "请提供一些候选人",
-  "SearchFilters": [{"tags":["A大学"]},{"tags":["体育特长生"]}]
+  "SearchFilters": [{"tags":"[\"A大学\"]"},{"tags":"[\"体育特长生\"]"}]
 }
 ```
 
@@ -2883,7 +2893,7 @@ public class TagQueryExample2 {
 
 [返回参数说明](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md#api-detail-41)
 
-<a id="code-block-62"></a>
+<a id="code-block-63"></a>
 
 ```json
 {

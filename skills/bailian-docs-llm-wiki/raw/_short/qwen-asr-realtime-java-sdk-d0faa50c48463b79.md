@@ -61,9 +61,11 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class Qwen3AsrRealtimeUsage {
+    private static final int SAMPLE_RATE = 16000;
+    private static final int CHUNK_MS = 100;
+    private static final int CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS / 1000 * 2; // 单声道 PCM16
+
     private static final Logger log = LoggerFactory.getLogger(Qwen3AsrRealtimeUsage.class);
-    private static final int AUDIO_CHUNK_SIZE = 1024; // Audio chunk size in bytes
-    private static final int SLEEP_INTERVAL_MS = 30;  // Sleep interval in milliseconds
 
     public static void main(String[] args) throws InterruptedException, LineUnavailableException {
         CountDownLatch finishLatch = new CountDownLatch(1);
@@ -123,7 +125,7 @@ public class Qwen3AsrRealtimeUsage {
         OmniRealtimeTranscriptionParam transcriptionParam = new OmniRealtimeTranscriptionParam();
         transcriptionParam.setLanguage("zh");
         transcriptionParam.setInputAudioFormat("pcm");
-        transcriptionParam.setInputSampleRate(16000);
+        transcriptionParam.setInputSampleRate(SAMPLE_RATE);
 
         OmniRealtimeConfig config = OmniRealtimeConfig.builder()
                 .modalities(Collections.singletonList(OmniRealtimeModality.TEXT))
@@ -139,7 +141,7 @@ public class Qwen3AsrRealtimeUsage {
         }
 
         try (FileInputStream audioInputStream = new FileInputStream(audioFile)) {
-            byte[] audioBuffer = new byte[AUDIO_CHUNK_SIZE];
+            byte[] audioBuffer = new byte[CHUNK_BYTES];
             int bytesRead;
             int totalBytesRead = 0;
 
@@ -155,7 +157,7 @@ public class Qwen3AsrRealtimeUsage {
                 conversation.appendAudio(audioB64);
 
                 // Add small delay to simulate real-time audio streaming
-                Thread.sleep(SLEEP_INTERVAL_MS);
+                Thread.sleep(CHUNK_MS);
             }
 
             log.info("Finished sending audio data. Total bytes sent: {}", totalBytesRead);

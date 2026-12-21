@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-get
 
 ## 前提
 
-已获取阿里云百炼 API Key 与业务空间 ID，鉴权方式见[API 认证](../rag-api-authentication.md)。本接口为读操作，仅需 API Key。
+用同一业务空间的 ID 和百炼 API Key [配置 Knowledge API 鉴权](../rag-api-authentication.md)。本接口为读操作，仅需 API Key。
 
 <a id="接口"></a>
 

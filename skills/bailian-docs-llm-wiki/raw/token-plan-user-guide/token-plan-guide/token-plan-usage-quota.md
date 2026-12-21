@@ -179,11 +179,11 @@ Credits 消耗主要受上下文长度、模型单价、思考模式、工具调
 
 视频生成等多模态模型的单次消耗高于文本对话，且随时长、分辨率上升。异步任务在完成后统一结算，集中提交可能快速触顶；首次使用建议先用较短时长、较低分辨率试跑。
 
-<a id="夜间折扣"></a>
+<a id="时段折扣"></a>
 
-### 夜间折扣
+### 时段折扣
 
-个人版和团队版在每晚 22:00 - 次日 08:00 对部分模型提供 Credits 折扣，具体模型、折扣和活动有效期见[个人版支持的模型](../token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版支持的模型](../token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)。
+个人版和团队版对部分模型提供夜间折扣和空闲时段折扣：qwen3.8-max、qwen3.8-flash 的夜间折扣时段为每晚 22:00 - 次日 08:00；deepseek 模型的空闲时段折扣中，高峰时段为 UTC+8 周一至周五 9:00–12:00、14:00–18:00，其余时段为空闲时段，周末（含调休补班的周末）及中国法定节假日全天为空闲时段。具体模型、折扣和活动有效期见[个人版支持的模型](../token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版支持的模型](../token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)。
 
 <a id="用量监控"></a>
 

@@ -6,13 +6,15 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-list-file
 
 查询当前业务空间下的文件列表，支持按类目、文件名和文件 ID 过滤。
 
+本接口列出数据集内的文件。用[查询源文件和解析状态](rag-api-describe-file.md)查看解析结果，用[查询文档列表](../rag-api-documents/rag-api-list-documents.md)确认哪些文件已进入知识库。
+
 <a id="前提"></a>
 
 <a id="h-ragapi-list-file-prereq"></a>
 
 ## 前提
 
-已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/?tab=model#/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
+已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
 
 <a id="接口"></a>
 

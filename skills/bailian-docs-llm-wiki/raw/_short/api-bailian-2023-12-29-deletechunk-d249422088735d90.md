@@ -81,7 +81,7 @@ POST /{WorkspaceId}/chunk/delete HTTP/1.1
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
 | PipelineId | string | 是 | 知识库 ID，即 **CreateIndex** 接口返回的`Data.Id`。 | 79c0alxxxx |
-| WorkspaceId | string | 是 | 知识库所属的业务空间 ID。获取方式请参见[如何使用业务空间](https://help.aliyun.com/zh/model-studio/use-workspace)。 | llm-3z7uw7fwz0vexxxx |
+| WorkspaceId | string | 是 | 知识库所属的业务空间 ID。获取方式请参见[如何使用业务空间](../model-user-guide/security-and-compliance/permission-management-overview.md)。 | llm-3z7uw7fwz0vexxxx |
 | ChunkIds | array | 是 | 需要删除的文本切片列表（单次最多传入 10 个文本切片 ID）。 |  |
 |  | string | 是 | 文本切片 ID，即 **ListChunks** 接口返回的 Node 对象里`Metadata`中的`_id`字段。 | llm-5ip55o1zrzxx\_09fe52x\_xxxxx\_033b551e10024029992e79767b151fxx\_10024xx\_0 |
 

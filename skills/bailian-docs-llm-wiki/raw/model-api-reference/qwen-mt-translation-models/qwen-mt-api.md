@@ -687,7 +687,7 @@ public class Main {
     }
 }
 </code></pre></section><a id="curl-5"></a><section><a id="curl-5-h4"></a><h4>curl</h4><p>各地域的<a href="qwen-mt-api.md">请求地址</a>和API Key不同，以下是北京地域的请求地址。</p><a id="code-block-22"></a><pre class="language-bash"><code>curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation \
--H &quot;Authorization: $DASHSCOPE_API_KEY&quot; \
+-H &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
 -H &quot;Content-Type: application/json&quot; \
 -d '{
   &quot;model&quot;: &quot;qwen-mt-plus&quot;,
@@ -811,7 +811,7 @@ public class Main {
     }
 }
 </code></pre></section><a id="curl-6"></a><section><a id="curl-6-h4"></a><h4>curl</h4><p>各地域的<a href="qwen-mt-api.md">请求地址</a>和API Key不同，以下是北京地域的请求地址。</p><a id="code-block-25"></a><pre class="language-bash"><code>curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation \
--H &quot;Authorization: $DASHSCOPE_API_KEY&quot; \
+-H &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
 -H 'Content-Type: application/json' \
 -d '{
   &quot;model&quot;: &quot;qwen-mt-plus&quot;,
@@ -837,6 +837,7 @@ public class Main {
           &quot;target&quot;: &quot;health status of the body&quot;
         }
       ]
+      }
   }
 }'
 </code></pre></section></section></section><a id="翻译记忆-2"></a><section><a id="翻译记忆-2-h4"></a><h4>翻译记忆</h4><a id="sec-tabs-13"></a><section><a id="python-7"></a><section><a id="python-7-h4"></a><h4>Python</h4><a id="code-block-26"></a><pre class="language-python"><code>import os
@@ -943,7 +944,7 @@ public class Main {
     }
 }
 </code></pre></section><a id="curl-7"></a><section><a id="curl-7-h4"></a><h4>curl</h4><p>各地域的<a href="qwen-mt-api.md">请求地址</a>和API Key不同，以下是北京地域的请求地址。</p><a id="code-block-28"></a><pre class="language-bash"><code>curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation \
--H &quot;Authorization: $DASHSCOPE_API_KEY&quot; \
+-H &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
 -H 'Content-Type: application/json' \
 -d '{
   &quot;model&quot;: &quot;qwen-mt-plus&quot;,
@@ -964,6 +965,7 @@ public class Main {
           {&quot;source&quot;: &quot;我们云HBase的thrift环境是0.9.0,所以建议客户端的版本也为 0.9.0,可以从这里下载thrift的0.9.0 版本,下载的源码包我们后面会用到,这里需要先安装thrift编译环境,对于源码安装可以参考thrift官网;&quot;, &quot;target&quot;: &quot;The version of Thrift used by ApsaraDB for HBase is 0.9.0. Therefore, we recommend that you use Thrift 0.9.0 to create a client. Click here to download Thrift 0.9.0. The downloaded source code package will be used later. You must install the Thrift compiling environment first. For more information, see Thrift official website.&quot;},
           {&quot;source&quot;: &quot;您可以通过PyPI来安装SDK,安装命令如下:&quot;, &quot;target&quot;: &quot;You can run the following command in Python Package Index (PyPI) to install Elastic Container Instance SDK for Python:&quot;}
       ]
+      }
   }
 }'
 </code></pre></section></section></section><a id="领域提示-2"></a><section><a id="领域提示-2-h4"></a><h4>领域提示</h4><a id="sec-tabs-14"></a><section><a id="python-8"></a><section><a id="python-8-h4"></a><h4>Python</h4><a id="code-block-29"></a><pre class="language-python"><code>import os
@@ -1045,7 +1047,7 @@ public class Main {
     }
 }
 </code></pre></section><a id="curl-8"></a><section><a id="curl-8-h4"></a><h4>curl</h4><p>各地域的<a href="qwen-mt-api.md">请求地址</a>和API Key不同，以下是北京地域的请求地址。</p><a id="code-block-31"></a><pre class="language-bash"><code>curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation \
--H &quot;Authorization: $DASHSCOPE_API_KEY&quot; \
+-H &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
 -H 'Content-Type: application/json' \
 -d '{
   &quot;model&quot;: &quot;qwen-mt-plus&quot;,

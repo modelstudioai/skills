@@ -45,6 +45,15 @@ source_url: https://help.aliyun.com/zh/model-studio/regions
 
 <table><thead><tr><th><strong>对比项</strong></th><th><strong>业务空间专属域名（推荐）</strong></th><th><strong>DashScope 域名（现有域名）</strong></th><th><strong>试用域名</strong></th></tr></thead><tbody><tr><td><strong>域名格式</strong></td><td><p><code>{WorkspaceId}.{region}.maas.aliyuncs.com</code></p></td><td><p><code>dashscope.aliyuncs.com</code></p><blockquote><p>以华北2（北京）地域为例</p></blockquote></td><td><p><code>trial.{region}.maas.aliyuncs.com</code></p></td></tr><tr><td><strong>适用场景</strong></td><td><p>推荐在生产环境中使用，具备更高并发承载能力与网络隔离性，保障大流量场景下的稳定、低延迟访问体验。</p></td><td><p>存量业务兼容，建议<a href="regions.md#h2_migrate_domain">迁移至业务空间专属域名</a>。DashScope 域名（dashscope.aliyuncs.com）自2026年9月30日起不再支持新特性。</p></td><td><p>快速体验、功能验证，不建议用于生产环境。</p></td></tr><tr><td><strong>鉴权方式</strong></td><td><p>仅访问当前业务空间</p></td><td><p>可访问所有业务空间</p></td><td><p>可访问所有业务空间</p></td></tr><tr><td><strong>限流额度</strong></td><td><p>RPM、TPM 按模型区分，主账号维度合并计算</p></td><td><p>RPM、TPM 按模型区分，主账号维度合并计算</p></td><td><p>RPM 为1000（主账号维度），TPM 按模型区分</p></td></tr><tr><td><strong>请求超时</strong></td><td><p>3600 秒</p></td><td><p>600 秒</p></td><td><p>600 秒</p></td></tr><tr><td><strong>协议支持</strong></td><td><p>HTTP、SSE、WebSocket、WebRTC、AOQ（AI over QUIC）</p></td><td><p>HTTP、SSE、WebSocket</p></td><td><p>HTTP、SSE</p></td></tr><tr><td><strong>SLA</strong></td><td><p>99.9%</p></td><td><p>99.9%</p></td><td><p>不提供</p></td></tr></tbody></table>
 
+<a id="请求体大小限制"></a>
+
+<a id="request-body-size"></a>
+
+### 请求体大小限制
+
+-   **业务空间专属域名**：OpenAI 兼容接口（Chat Completions 和 Responses）和 DashScope 多模态生成接口的请求体不超过 `128 MiB`，Anthropic 兼容接口（Messages）不超过 `64 MiB`。
+-   **DashScope 域名**：上述接口的请求体均不超过 `16 MiB`。
+
 <a id="各地域接入信息"></a>
 
 <a id="h2_cc92e61c"></a>

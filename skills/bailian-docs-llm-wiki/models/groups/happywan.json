@@ -36,24 +36,6 @@
         },
         {
           "priceUnit": "每秒",
-          "price": "0.6",
-          "ntmItemCode": "sfm_inferenceHH_public_cn",
-          "timeBand": "standard",
-          "ntmAmountType": "720P_input",
-          "type": "720P_input",
-          "priceName": "视频输入（输出分辨率720P）"
-        },
-        {
-          "priceUnit": "每秒",
-          "price": "1.2",
-          "ntmItemCode": "sfm_inferenceHH_public_cn",
-          "timeBand": "standard",
-          "ntmAmountType": "1080P_input",
-          "type": "1080P_input",
-          "priceName": "视频输入（输出分辨率1080P）"
-        },
-        {
-          "priceUnit": "每秒",
           "price": "0.3",
           "ntmItemCode": "sfm_inferenceHH_public_cn",
           "timeBand": "standard",
@@ -66,9 +48,27 @@
           "price": "0.6",
           "ntmItemCode": "sfm_inferenceHH_public_cn",
           "timeBand": "standard",
+          "ntmAmountType": "720P_input",
+          "type": "720P_input",
+          "priceName": "视频输入（输出分辨率720P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "0.6",
+          "ntmItemCode": "sfm_inferenceHH_public_cn",
+          "timeBand": "standard",
           "ntmAmountType": "720P_output",
           "type": "720P_output",
           "priceName": "视频生成（输出分辨率720P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "1.2",
+          "ntmItemCode": "sfm_inferenceHH_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "1080P_input",
+          "type": "1080P_input",
+          "priceName": "视频输入（输出分辨率1080P）"
         },
         {
           "priceUnit": "每秒",
@@ -146,30 +146,21 @@
         },
         {
           "priceUnit": "每秒",
-          "price": "0.54",
-          "ntmItemCode": "sfm_inferenceHH_public_cn",
-          "timeBand": "standard",
-          "ntmAmountType": "720P_input",
-          "type": "720P_input",
-          "priceName": "视频输入（输出分辨率720P）"
-        },
-        {
-          "priceUnit": "每秒",
-          "price": "1.08",
-          "ntmItemCode": "sfm_inferenceHH_public_cn",
-          "timeBand": "standard",
-          "ntmAmountType": "1080P_input",
-          "type": "1080P_input",
-          "priceName": "视频输入（输出分辨率1080P）"
-        },
-        {
-          "priceUnit": "每秒",
           "price": "0.45",
           "ntmItemCode": "sfm_inferenceHH_public_cn",
           "timeBand": "standard",
           "ntmAmountType": "480P_output",
           "type": "480P_output",
           "priceName": "视频生成（输出分辨率480P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "0.54",
+          "ntmItemCode": "sfm_inferenceHH_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "720P_input",
+          "type": "720P_input",
+          "priceName": "视频输入（输出分辨率720P）"
         },
         {
           "priceUnit": "每秒",
@@ -182,12 +173,57 @@
         },
         {
           "priceUnit": "每秒",
+          "price": "1.08",
+          "ntmItemCode": "sfm_inferenceHH_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "1080P_input",
+          "type": "1080P_input",
+          "priceName": "视频输入（输出分辨率1080P）"
+        },
+        {
+          "priceUnit": "每秒",
           "price": "1.8",
           "ntmItemCode": "sfm_inferenceHH_public_cn",
           "timeBand": "standard",
           "ntmAmountType": "1080P_output",
           "type": "1080P_output",
           "priceName": "视频生成（输出分辨率1080P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "1.98",
+          "ntmItemCode": "sfm_inferenceHH_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "4K_SDR_input",
+          "type": "4K_SDR_input",
+          "priceName": "视频输入（输出分辨率4K SDR）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "3.3",
+          "ntmItemCode": "sfm_inferenceHH_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "4K_SDR_output",
+          "type": "4K_SDR_output",
+          "priceName": "视频生成（输出分辨率4K SDR）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "1.98",
+          "ntmItemCode": "sfm_inferenceHH_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "4K_HDR_input",
+          "type": "4K_HDR_input",
+          "priceName": "视频输入（输出分辨率4K HDR）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "3.8",
+          "ntmItemCode": "sfm_inferenceHH_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "4K_HDR_output",
+          "type": "4K_HDR_output",
+          "priceName": "视频生成（输出分辨率4K HDR）"
         }
       ],
       "qpmInfo": {

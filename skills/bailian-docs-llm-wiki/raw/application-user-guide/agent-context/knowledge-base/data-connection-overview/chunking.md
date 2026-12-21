@@ -73,3 +73,5 @@ source_url: https://help.aliyun.com/zh/model-studio/rag/chunking
 > **重要**
 >
 > 切片与向量化配置好后，创建[知识检索服务](../service/rag-knowledge-retrieval.md)开始联合检索。
+
+选一组包含跨段答案的问题，在调整前后[比较原文命中情况](../service/playground.md)。只想修正一个切片时，可在[文档详情](documents.md#h-ragdoc-chunks)中操作或使用[切片接口](../../../../application-api-reference/rag-api/rag-api-chunks.md)。

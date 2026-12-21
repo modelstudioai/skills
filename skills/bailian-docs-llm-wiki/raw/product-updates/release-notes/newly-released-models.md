@@ -18,9 +18,43 @@ source_url: https://help.aliyun.com/zh/model-studio/newly-released-models
 
 ## 2026 年
 
+<a id="region-0-2026-12-16-vanchin-deepseek-v4-1-flash-1214"></a>
+
+### 2026-12-16
+
+#### vanchin/deepseek-v4.1-flash-1214
+
+文本生成、视觉理解、深度思考
+
+快手万擎直供的 DeepSeek-V4.1-Flash-1214 模型，重点增强了智能体执行长程复杂任务的能力。相比上一版本，在总输出长度相近的情况下，通过并行工具调用显著减少等待时间，缩短端到端任务耗时；自动电脑操作（Computer Use）能力进一步提升，借助智能体框架可自主完成多步电脑操作，同时增强了从零构建完整项目、3D 建模及视频动态场景重建等能力。支持原生多模态视觉理解、1M 上下文与 384K 最大输出。
+
 <a id="region-0-2026-12-15"></a>
 
 ### 2026-12-15
+
+#### pixverse/pixverse-v7-t2v
+
+视频生成
+
+V7 是 PixVerse 推出的视频生成模型，其中文生视频（t2v）模型可通过提示词生成视频，支持 3～60 秒视频、有声视频以及 480P～2K 多种分辨率。
+
+* * *
+
+#### pixverse/pixverse-v7-it2v
+
+视频生成
+
+V7 是 PixVerse 推出的视频生成模型，其中图生视频（it2v）模型可在输入图片的基础上结合提示词生成视频，支持 3～60 秒视频、有声视频以及 480P～2K 多种分辨率。
+
+* * *
+
+#### pixverse/pixverse-v7-r2v
+
+视频生成
+
+V7 是 PixVerse 推出的视频生成模型，其中参考生视频（r2v）模型可在输入参考图片、参考视频与参考音频的基础上结合提示词生成视频，支持 3～60 秒视频、有声视频以及 480P～2K 多种分辨率。
+
+* * *
 
 #### deepseek-v4.1-flash-1214
 
@@ -4655,6 +4689,16 @@ Wan3.0-Video-Prime 在新加坡地域新增全球部署模式，能力与国际�
 Wan3.0-Video 在新加坡地域新增全球部署模式，能力与国际部署范围一致：支持文本、图像、视频、音频等多模态输入，统一实现文生视频、图生视频（首帧/首尾帧）和参考生视频等能力，支持 480P、720P 和 1080P 分辨率输出，最长可生成 30 秒视频。
 
 [wan3.0-video](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-video-generation/wan3-0-video.md)
+
+* * *
+
+#### deepseek-v4.1-flash-1017
+
+服务部署范围：全球文本生成、深度思考、视觉理解
+
+DeepSeek-V4.1-Flash-1017 是 V4.1-Flash 的迭代版本，通过基于自反馈的强化学习（RL）训练，在 Terminal-Bench 4.0、DeepSWE v1.1、ProgramBench 等多项基准上较上版显著提升，同时缩短任务运行时间与输出长度，在多个 Harness 下达到新的性能–费用帕累托最优。模型从零构建完整项目的能力进一步增强，可支持游戏开发、3D 建模等“许愿式”编程任务，延续上一版的 552B 总参数 MoE、原生多模态视觉理解、1M 上下文与 384K 最大输出。
+
+[deepseek-v4.1-flash-1017](../../model-user-guide/get-started-with-models/model-studio-model-list/model-list-text-generation/deepseek-v4-1-flash.md)
 
 <a id="region-1-2026-12-04-qwen4-35b-a3b"></a>
 

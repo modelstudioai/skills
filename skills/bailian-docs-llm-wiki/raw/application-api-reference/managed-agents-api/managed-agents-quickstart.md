@@ -66,7 +66,7 @@ Maven
 
 ## 端到端示例
 
-创建一个代码生成 Agent，开启 Session，然后要求它编写一个接收整数列表、返回去重后有序列表的 Python 函数。选择 curl 或一种 SDK 执行，不必运行所有版本重复创建资源。
+创建一个代码生成 Agent，开启 Session，然后要求它编写一个接收整数列表、返回去重后有序列表的 Python 函数。选择 curl 或一种 SDK 执行，不必运行全部版本重复创建资源。
 
 <a id="1-创建-agent"></a>
 
@@ -110,7 +110,7 @@ Python SDK 1.27.7 在 `stream()` 返回前同步打开 HTTP 流，可以先进�
 
 ### 5\. 发送 Event 并读取结果
 
-向 `POST /sessions/{id}/events` 提交 `input`，其中包含用户 `message` 和 `text` 内容块。HTTP 200 表示输入已入队，执行会异步进入 `running`；结果通过已建立的 SSE 连接接收，不在 POST 响应中返回。
+向 `POST /sessions/{id}/events` 提交 `input`，其中包含角色为 `user` 的 `message` 和 `text` 内容块。HTTP 200 表示输入已入队，执行会异步进入 `running`；结果通过已建立的 SSE 连接接收，不在 POST 响应中返回。
 
 根据 `session_status` 事件的 `content[].data.session_status` 和 `content[].data.stop_reason` 判断结果。Python 分别提供可空字符串 `event.session_status` 和可空字典 `event.stop_reason`。Message 顶层的 `status=completed` 表示消息完整性，不是 Session 状态。
 

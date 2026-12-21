@@ -40,6 +40,7 @@ WebSocket`wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inferen
 
 -   [Python SDK](cosyvoice-websocket-sdk-python-47e109e34183e539.md#model-cosyvoice)
 -   [Java SDK](cosyvoice-websocket-sdk-java-a4920147be4869ef.md#model-cosyvoice)
+-   [PHP SDK](cosyvoice-websocket-sdk-php-1877f8d98d086d2b.md)
 -   [Android SDK](cosyvoice-websocket-sdk-android-a3c227256eefa5f2.md#model-cosyvoice)
 -   [iOS SDK](cosyvoice-websocket-sdk-ios-906cc4f70118010a.md#model-cosyvoice)
 -   [HarmonyOS SDK](cosyvoice-websocket-sdk-harmonyos-340ad797fa66e3f1.md#model-cosyvoice)

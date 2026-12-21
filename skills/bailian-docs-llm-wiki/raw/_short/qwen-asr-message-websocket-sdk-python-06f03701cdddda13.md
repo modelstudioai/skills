@@ -331,10 +331,14 @@ def receive_events(rec):
                   'Recognition sentence end, request_id:%s, usage:%s'
                   % (rec.request_id, rec.usage))
 
+SAMPLE_RATE = 16000
+CHUNK_MS = 100
+CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS // 1000 * 2  # 单声道 PCM16
+
 with client.audio.asr.recognize(
         model='qwen-audio-3.1-asr-flash-streaming',
         format='wav',
-        sample_rate=16000,
+        sample_rate=SAMPLE_RATE,
 ) as recognition:
     with ThreadPoolExecutor(max_workers=1) as pool:
         receiver = pool.submit(receive_events, recognition)
@@ -347,15 +351,13 @@ with client.audio.asr.recognize(
                 f.close()
                 print("Start Recognition")
 
-                # 从buffer中间隔3200字节发送一次
                 buffer_size = len(file_buffer)
                 offset = 0
-                chunk_size = 3200
 
                 while offset < buffer_size:
                     # 计算本次要发送的数据块大小
                     remaining_bytes = buffer_size - offset
-                    current_chunk_size = min(chunk_size, remaining_bytes)
+                    current_chunk_size = min(CHUNK_BYTES, remaining_bytes)
 
                     # 从buffer中提取当前数据块
                     audio_data = file_buffer[offset:offset + current_chunk_size]
@@ -366,7 +368,7 @@ with client.audio.asr.recognize(
                     offset += current_chunk_size
 
                     # 添加延迟模拟实时传输
-                    time.sleep(0.1)
+                    time.sleep(CHUNK_MS / 1000)
 
                 recognition.stop()
                 receiver.result()

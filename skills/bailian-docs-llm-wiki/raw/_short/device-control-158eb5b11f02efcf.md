@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/device-control
 
 # 实现硬件设备控制能力
 
-本文档用于指导开发者如何加载并使用多模态交互套件中的 技能-指令 模块，用以控制设备。
+本文档用于指导开发者如何加载并使用多模态交互 Agent 中的 技能-指令 模块，用以控制设备。
 
 <a id="1-开发准备"></a>
 
@@ -20,7 +20,7 @@ source_url: https://help.aliyun.com/zh/model-studio/device-control
 
 ### 1.1. 多模态应用创建和配置
 
-根据[应用配置](multimodal-app-configuration-8919f99b339e17da.md)的文档完成应用的配置，指令模块配置见下：
+根据[项目配置](multimodal-app-configuration-8919f99b339e17da.md)的文档完成应用的配置，指令模块配置见下：
 
 -   **指令模块应用配置**
 
@@ -264,7 +264,7 @@ c_mm_volume_param_t param =
 
 ## 3.使用官方Android/iOS SDK 实现设备控制能力
 
-在 Android 和 iOS SDK 中，服务端下发的结果会透传给客户端，客户端解析下发结果`payload.output.extra_info.commands`中的指令名称，执行对应的指令操作。系统指令和对应的说明请参考：[应用配置](multimodal-app-configuration-8919f99b339e17da.md)。
+在 Android 和 iOS SDK 中，服务端下发的结果会透传给客户端，客户端解析下发结果`payload.output.extra_info.commands`中的指令名称，执行对应的指令操作。系统指令和对应的说明请参考：[项目配置](multimodal-app-configuration-8919f99b339e17da.md)。
 
 服务端下发指令格式示例：
 

@@ -4,15 +4,13 @@ source_url: https://help.aliyun.com/zh/model-studio/agent-template
 
 # 百炼应用推荐模板
 
-多模态交互开发套件支持接入百炼应用（Agent、工作流），百炼应用广场提供了丰富的应用模板，旨在帮助开发者通过预设模板快速构建符合业务需求的新应用。
+多模态交互 Agent 支持接入百炼应用（Agent、工作流），百炼应用广场提供了丰富的应用模板，旨在帮助开发者通过预设模板快速构建符合业务需求的新应用。
 
-本文档将指引您通过模板搭建百炼应用并在多模态交互开发套件控制台完成配置和运行体验，同时推荐了部分适合学习机、穿戴设备等场景的典型应用。
+本文档介绍如何通过模板搭建百炼应用，并在多模态交互 Agent 控制台完成配置和运行体验，同时推荐适合学习机、穿戴设备等场景的典型应用。
 
 完整的开发集成说明请参考：[接入百炼智能体应用](multimodal-call-app-d2c20dc3e66f7d6c.md)。
 
-> **说明**
->
-> 多模态交互开发套件的计费不包含您在百炼上自主搭建业务应用产生的费用，该部分费用由您与阿里云百炼平台另行结算，若涉及第三方服务，相关费用由第三方决定。
+> **Note**多模态交互 Agent 的计费不包含在百炼上自主搭建业务应用产生的费用，该部分费用由阿里云百炼平台另行结算，若涉及第三方服务，相关费用由第三方决定。
 
 <a id="配置应用"></a>
 
@@ -22,7 +20,7 @@ source_url: https://help.aliyun.com/zh/model-studio/agent-template
 
 1.  在控制台应用配置页中，您可以通过“百炼应用”-“添加应用”-“应用模板”前往阿里云百炼应用广场选择需要的应用模板。
 
-![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/3208379671/p1050122.png)2\. 在[阿里云百炼](https://bailian.console.aliyun.com/cn-beijing/?tab=app#/app-market/all)的“应用开发”—“全部应用”列表中找到需要的应用模板，或者通过搜索框搜索相应的应用模板。更推荐在[AI硬件方案专区](https://bailian.console.aliyun.com/cn-beijing/?tab=app#/app-market/app-template-recommendation/share/AIHardwareSolutions)找到需要的应用模板，该专区提供视觉、语音等多模态套件模板，开箱即用，轻松适配各类智能硬件。
+![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/3208379671/p1050122.png)2\. 在[阿里云百炼](https://bailian.console.aliyun.com/cn-beijing/?tab=app#/app-market/all)的“应用开发”—“全部应用”列表中找到需要的应用模板，或者通过搜索框搜索相应的应用模板。更推荐在[AI硬件方案专区](https://bailian.console.aliyun.com/cn-beijing/?tab=app#/app-market/app-template-recommendation/share/AIHardwareSolutions)找到需要的应用模板，该专区提供视觉、语音等多模态交互 Agent 模板，开箱即用，轻松适配各类智能硬件。
 
 ![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/3208379671/p1050126.png) ![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/3208379671/p1050119.png) ![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/3208379671/p1050123.png)
 
@@ -30,7 +28,7 @@ source_url: https://help.aliyun.com/zh/model-studio/agent-template
 
 ![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/3208379671/p1050125.png) ![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/3208379671/p1050132.png)
 
-1.  应用复制完成后，回到多模态交互套件控制台配置页，通过“百炼应用”-“添加应用”-“我的应用”查看之前已复制的应用模板并勾选，然后点击“确定”即可添加该应用。
+1.  应用复制完成后，回到多模态交互 Agent 控制台配置页，通过“百炼应用”-“添加应用”-“我的应用”查看之前已复制的应用模板并勾选，然后点击“确定”即可添加该应用。
 
 ![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/3208379671/p1050121.png)
 

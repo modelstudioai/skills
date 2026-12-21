@@ -64,7 +64,7 @@ Harness 类型：`deepseek-harness` 或 `openclaw`。
 
 `data.image_name`string
 
-解析后的官方目录显示名称。
+镜像名称。按 `sandbox_id` 启动的实例返回 Harness 类型值（`deepseek-harness` 或 `openclaw`），其他方式返回官方目录显示名称。
 
 `data.image_url`string
 
@@ -72,7 +72,7 @@ Harness 类型：`deepseek-harness` 或 `openclaw`。
 
 `data.template_source`string
 
-`CREATED` 表示本次创建模板，`REUSED` 表示按 `template_id` 复用。
+`CREATED` 表示本次创建模板，`REUSED` 表示按 `template_id` 复用，`ADOPTED` 表示按 `sandbox_id` 复用沙箱实例关联的模板。
 
 `data.template_id`string
 

@@ -253,8 +253,12 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
         "completion_tokens": 19,
         "total_tokens": 67,
         "prompt_tokens_details": {
-            "cache_type": "implicit",
-            "cached_tokens": 0
+            "cached_tokens": 0,
+            "text_tokens": 48
+        },
+        "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "text_tokens": 19
         }
     },
     "created": 1756800231,
@@ -346,7 +350,7 @@ curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services
 -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
 -H "Content-Type: application/json" \
 -d '{
-    "model": "qwen4-max",
+    "model": "qwen-max",
     "input":{
         "messages":[
             {
@@ -386,14 +390,14 @@ curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services
         ]
     },
     "usage": {
-        "total_tokens": 67,
+        "total_tokens": 62,
         "output_tokens": 19,
-        "input_tokens": 48,
+        "input_tokens": 43,
         "prompt_tokens_details": {
             "cached_tokens": 0
         }
     },
-    "request_id": "c61c62e5-cf97-90bc-a4ee-50e5e117b93f"
+    "request_id": "9bcaa365-95f7-945b-8857-ea530fc45620"
 }
 ```
 

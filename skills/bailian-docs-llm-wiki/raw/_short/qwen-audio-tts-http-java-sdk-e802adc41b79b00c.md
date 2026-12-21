@@ -160,7 +160,7 @@ public void streamCall(HttpSpeechSynthesisParam param, ResultCallback<HttpSpeech
     .voice(&quot;longanhuan_v3.6&quot;)
     .parameters(Collections.singletonMap(&quot;word_timestamp_enabled&quot;, true))
     .build();
-</code></pre></div></div></td></tr><tr><td><code>seed</code></td><td><code>int</code></td><td>否</td><td>生成时使用的随机数种子，使合成的效果产生变化。在模型版本、文本、音色及其他参数均相同的前提下，使用相同的seed可复现相同的合成结果。<p>默认值0。</p><p>取值范围：[0, 65535]。</p><p><code>seed</code>需要通过<code>HttpSpeechSynthesisParam</code>实例的<code>parameter</code>方法或者<code>parameters</code>方法进行设置：</p><a id="fig-code-group-3"></a><div><a id="fig-code-group-3-通过parameter设置-tab"></a>通过parameter设置<div><a id="code-code-group-3-通过parameter设置"></a><pre class="language-java"><code>HttpSpeechSynthesisParam param = HttpSpeechSynthesisParam.builder()
+</code></pre></div></div></td></tr><tr><td><code>seed</code></td><td><code>int</code></td><td>否</td><td>生成时使用的随机数种子，用于控制合成结果的随机性。在模型版本、文本、音色及其他参数均相同的前提下，使用相同的 <code>seed</code> 有助于获得相近的合成结果，但不保证结果完全一致。由于模型推理具有非确定性，合成音频的时长可能存在差异。<p>默认值0。</p><p>取值范围：[0, 65535]。</p><p><code>seed</code>需要通过<code>HttpSpeechSynthesisParam</code>实例的<code>parameter</code>方法或者<code>parameters</code>方法进行设置：</p><a id="fig-code-group-3"></a><div><a id="fig-code-group-3-通过parameter设置-tab"></a>通过parameter设置<div><a id="code-code-group-3-通过parameter设置"></a><pre class="language-java"><code>HttpSpeechSynthesisParam param = HttpSpeechSynthesisParam.builder()
     .model(&quot;qwen-audio-3.0-tts-flash&quot;)
     .text(&quot;我家的后面有一个很大的花园。&quot;)
     .voice(&quot;longanhuan_v3.6&quot;)
@@ -291,7 +291,7 @@ HttpSpeechSynthesisParam param = HttpSpeechSynthesisParam.builder()
     .voice(&quot;longanhuan_v3.6&quot;)
     .parameters(Collections.singletonMap(&quot;hot_fix&quot;, hotFix))
     .build();
-</code></pre></div></div></td></tr><tr><td><p><code>enable_llm_tn</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>是否在语音合成前使用大模型进行文本正则化。默认值为 <code>true</code>。</p><p>设为 <code>false</code> 时，关闭大模型文本正则化。</p><p>通过 <code>parameter(&quot;enable_llm_tn&quot;, false)</code> 关闭。</p></td></tr><tr><td><p><code>enable_markdown_filter</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>是否启用 Markdown 过滤。启用后，服务会在合成前将 Markdown 转换成适合朗读的文本。</p><p>默认值：<code>false</code>。设为 <code>true</code> 启用。</p><p>通过 <code>parameter(&quot;enable_markdown_filter&quot;, true)</code> 启用。</p></td></tr></tbody></table>
+</code></pre></div></div></td></tr><tr><td><p><code>enable_llm_tn</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>是否启用智能文本规范化。默认值为 <code>true</code>。</p><ul><li><code>true</code>：使用大模型根据上下文判断数字、单位等的含义，选择合适的读法。开启后，首段音频（首包）的返回时间会延长。</li><li><code>false</code>：不使用大模型进行文本规范化。</li></ul><p>通过 <code>parameter(&quot;enable_llm_tn&quot;, false)</code> 关闭。</p><p><strong>示例</strong></p><ul><li>输入：请把 305 份资料送到 305 号会议室。</li><li>读法：请把三百零五份资料送到三零五号会议室。</li></ul></td></tr><tr><td><p><code>enable_markdown_filter</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>是否启用 Markdown 过滤。启用后，服务会在合成前将 Markdown 转换成适合朗读的文本。</p><p>默认值：<code>false</code>。设为 <code>true</code> 启用。</p><p>通过 <code>parameter(&quot;enable_markdown_filter&quot;, true)</code> 启用。</p></td></tr></tbody></table>
 
 <a id="示例代码"></a>
 

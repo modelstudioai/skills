@@ -16,7 +16,7 @@ source_url: https://help.aliyun.com/zh/model-studio/custom-directive
 
 指令由多模态交互云端下发给终端，用于将用户的交互意图转化为具体的业务动作。开发者可以通过指令扩展功能，实现对设备硬件控制（如开关、调节、动作）、媒体播放（如进度、音效）及应用程序（如跳转）的灵活控制，具有良好的扩展性，我们提供了一系列常见预置指令，也支持开发者根据业务需求自定义。
 
-管控台的配置方式可以参考[应用配置](multimodal-app-configuration-8919f99b339e17da.md)。
+管控台的配置方式可以参考[项目配置](multimodal-app-configuration-8919f99b339e17da.md)。
 
 <a id="指令配置技巧"></a>
 

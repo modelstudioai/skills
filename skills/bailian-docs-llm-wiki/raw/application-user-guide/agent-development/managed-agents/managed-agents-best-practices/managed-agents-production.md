@@ -33,17 +33,17 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-production
 | 遇到重大负面舆情，先停下等人确认 | **HITL**（`requires_action` + 轮询） |
 | 换季改 prompt、季度末停用、清理资源 | **版本管理 + 资源生命周期** |
 
-端到端流程：建 vault、存一枚 GitHub token 密钥、建一个挂 WebSearch 工具集的 Agent → 先手动建 Session 试点验证（工具调用真的发生、密钥链路真的通）→ 再上 Deployment 把“定时 + 触发即跑”交给平台 → 验证版本锁定与运维动词（pause / archive）→ 最后按依赖顺序清理。
+端到端流程：建 vault、存一枚 GitHub token 密钥、建一个挂 WebSearch 工具集的 Agent；先手动建 Session 试点验证（工具调用真的发生、密钥链路真的通）；再上 Deployment 把“定时 + 触发即跑”交给平台；验证版本锁定与运维动词（pause / archive）；最后按依赖顺序清理。
 
 > **说明**
 >
 > 为什么定时链路用 Vault 而不是会话环境变量？因为 **Deployment 不支持 `environment_variables`**（传了被静默忽略，触发的 Session 里无此变量）——无人值守链路的凭证注入只有 `vault_ids` 一条路。应用侧自建 Session 的场景优先用环境变量（见 步骤 4）。
 
-<a id="前置"></a>
+<a id="前提条件"></a>
 
 <a id="h-pr-prereq"></a>
 
-## 前置
+## 前提条件
 
 -   一个阿里云百炼工作空间，及其工作空间 ID；
 -   一把 DashScope API Key（一把 Key 覆盖工作空间内全部资源）；
@@ -76,7 +76,7 @@ export GITHUB_TOKEN="ghp_DUMMY_TOKEN_FOR_SMOKE_TEST"
     -   **会话环境变量**（`environment_variables`，主推）：建会话时传键值对，**明文直通**沙箱进程，Agent 在 bash / python 里 `os.environ` 拿到真实值。适合非敏感配置与交互式会话——最简单，不用预建任何资源。限制：Deployment 不支持。
     -   **Vault 密钥库**：密钥预先存进 vault，会话只带 `vault_ids`。沙箱内拿到的是**占位符**（`BMA_SECRET_PLACEHOLDER_*`），真实值仅在出网网关命中该密钥的 `allowed_hosts` 白名单时替换请求头中的占位符。适合高敏密钥与无人值守链路。完整安全模型见[进阶：密钥库安全注入与出网网关](../../../../_short/managed-agents-credential-security-b5df5e4f8be278e5.md)。
 
-两者的组合才是完整形态：平台级外部能力走 MCP，用户级私密凭证走 Vault（密钥）或环境变量（配置）。
+两者的组合才是完整形态：平台级外部能力走 MCP，调用方级私密凭证走 Vault（密钥）或环境变量（配置）。
 
 此外还有第三种模式，[入门篇](../../../../_short/managed-agents-data-analysis-2249e7a887786f0b.md)没展开：**自定义工具**——自己的服务。Agent 以 `function_call` 事件把调用抛回应用，应用算完再用 `function_call_output` 回填。服务只在内部网络可达时用这条。
 
@@ -92,7 +92,7 @@ export GITHUB_TOKEN="ghp_DUMMY_TOKEN_FOR_SMOKE_TEST"
 
 ## 步骤 1 · 建 Vault
 
-Vault 有两个关键字段：`display_name`（控制台展示用）和 `metadata`（存内部用户 ID 等）。
+Vault 有两个关键字段：`display_name`（控制台展示用）和 `metadata`（存内部使用者 ID 等）。
 
 <a id="code-block-2"></a>
 
@@ -125,7 +125,7 @@ export VAULT_ID="vlt_xxx"
 
 凭证挂在 vault 之下，端点是**嵌套**的 `/vaults/{vault_id}/credentials`（没有顶级 `/credentials` 端点，调用返回 404）。
 
-每条凭证 = 变量名 + 值 + **出口白名单**。`auth.type` 支持 `environment_variable`（静态密钥）和 `env_oauth`（OAuth Token）；其他值（如 `static_bearer` / `mcp_oauth`）返回 `CREDENTIAL_AUTH_TYPE_ERROR`。OAuth 凭据的 Token、刷新配置和浏览器授权字段见[密钥库认证](../managed-agents-session/managed-agents-credential.md)。`allowed_hosts` **必填**且必须嵌在 `auth.networking` 里（漏传 → 409 `CREDENTIAL_AUTH_NETWORKING_ERROR`“出口网络地址不能为空”）：
+每条凭证 = 变量名 + 值 + **出口白名单**。`auth.type` 支持 `environment_variable`（静态密钥）和 `env_oauth`（OAuth Token）；其他值（如 `static_bearer` / `mcp_oauth`）返回 `CREDENTIAL_AUTH_TYPE_ERROR`。OAuth 凭据的 Token、刷新配置和浏览器授权字段见[密钥库认证](../managed-agents-session/managed-agents-credential.md)。`allowed_hosts` **必填**且必须嵌在 `auth.networking` 里（漏传时返回 409 `CREDENTIAL_AUTH_NETWORKING_ERROR`“出口网络地址不能为空”）：
 
 <a id="code-block-4"></a>
 
@@ -246,9 +246,9 @@ curl -X POST "$AGENTSTUDIO_URL/sessions" \
   }'
 ```
 
-验证：让 Agent 执行 `printenv BRIEF_MAX_ITEMS` → 输出 `5`（**真实值**）。创建响应与 GET 均回显该字段，注意只放非敏感内容。
+验证：让 Agent 执行 `printenv BRIEF_MAX_ITEMS`，输出 `5`（**真实值**）。创建响应与 GET 均回显该字段，注意只放非敏感内容。
 
-交互式会话 + 非敏感配置 → 环境变量即可满足。**需要密钥级安全（沙箱内不见明文）或通过 Deployment 运行无人值守链路** → 使用下面的 vault 配置。
+交互式会话配合非敏感配置时，环境变量即可满足。**需要密钥级安全（沙箱内不见明文）或通过 Deployment 运行无人值守链路**时，使用下面的 vault 配置。
 
 <a id="定时链路必需-vault-ids-配置"></a>
 
@@ -554,7 +554,7 @@ curl -X POST "$AGENTSTUDIO_URL/deployments" \
 | --- | --- |
 | 定时任务还活着吗、下次几点跑 | `GET /deployments/{id}` 的 `status` + `schedule.next_run_at` |
 | 某次触发跑完了吗 | `GET /deployments/{id}/runs` 的 `status` / `finished_at` |
-| 某次触发干了什么 | run 的 `session_id` → `GET /sessions/{id}/events`（或 SSE） |
+| 某次触发干了什么 | 根据 run 的 `session_id` 调用 `GET /sessions/{id}/events`（或 SSE） |
 | 运行是否失败 | run 的 `error` 字段 + session 事件流的 `session_status` |
 
 对“跑完了要通知我”这类需求，本篇的做法是**主动查询**（轮询 runs / 查 deployment 对象）；平台侧的事件推送（Webhook）见[进阶：Webhook 事件通知](../../../../_short/managed-agents-webhook-notifications-508b7232092b6608.md)——订阅 `session.status_idled` 等事件，让平台主动 POST 接收端。

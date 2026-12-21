@@ -12,13 +12,13 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-data-analysis
 
 ## 概述
 
-本教程用 curl 走通 Managed Agents 的 REST API：创建 Agent 与 Environment、上传并挂载一份掺了脏数据的订单流水、开启 Session 让 Agent 自主完成“体检 → 清洗 → 算指标 → 写报告”，最后取回产物并归档资源。
+本教程用 curl 走通 Managed Agents 的 REST API：创建 Agent 与 Environment、上传并挂载一份掺了脏数据的订单流水、开启 Session 让 Agent 自主完成“体检、清洗、算指标、写报告”，最后取回产物并归档资源。
 
-选数据分析场景，是因为它天然带一个反馈闭环：Agent 必须先自己发现数据有什么问题，才能算对指标；算完还得回头验证数字自不自洽。这个例子覆盖了后续所有教程都会用到的 API 形态：Agent / Environment / Session、文件挂载、事件流、产物取回、归档。
+选数据分析场景，是因为它天然带一个反馈闭环：Agent 必须先自己发现数据有什么问题，才能算对指标；算完还得回头验证数字自不自洽。这个例子覆盖了后续全部教程都会用到的 API 形态：Agent / Environment / Session、文件挂载、事件流、产物取回、归档。
 
 本篇聚焦 API 机制本身，用最少的依赖把链路跑通，产物是 Markdown + CSV；输出质量向的进阶主题（叙事式 HTML 报告、交互图表、更精细的 system prompt）可在此链路之上自行扩展。
 
-开始前先约定环境变量，后续所有 curl 示例都会用到：
+开始前先约定环境变量，后续全部 curl 示例都会用到：
 
 <a id="code-block"></a>
 
@@ -217,7 +217,7 @@ order_id,order_date,region,category,unit_price,quantity,amount
 
 | # | 问题 | 位置 | 正确处理 |
 | --- | --- | --- | --- |
-| 1 | 整行重复 | `1014` 出现两次 | 删掉副本，26 行 → 25 行 |
+| 1 | 整行重复 | `1014` 出现两次 | 删掉副本，26 行变为 25 行 |
 | 2 | `amount` 缺失 | `1006`、`1019` | 用 `unit_price × quantity` 回填（160、480） |
 | 3 | `region` 写法不一致 | `east`、`north`、`East`（带前导空格） | `strip` + 统一大小写，6 种写法归并为 3 个区 |
 | 4 | **陷阱**：极端值 | `1025`（1200 × 20 = 24000） | **保留**。金额与单价×数量自洽，是真实的大宗订单 |
@@ -279,7 +279,7 @@ Session 绑定 Agent 和 Environment，挂载文件，并起一个新容器。`r
 关于挂载路径，有两条硬约束：
 
 -   `resources[ ].mount_path` **必须以 `/uploads/` 开头**。
--   文件在沙箱内的实际路径是 `/mnt/session` + `mount_path`，即 `mount_path: "/uploads/orders.csv"` → 实际路径 `/mnt/session/uploads/orders.csv`，**只读**。
+-   文件在沙箱内的实际路径是 `/mnt/session` + `mount_path`，即 `mount_path: "/uploads/orders.csv"` 对应的实际路径为 `/mnt/session/uploads/orders.csv`，**只读**。
 
 `mount_path` 决定沙箱里的文件名，与上传时的文件名无关。因为挂载点只读，Agent 必须先把文件拷到可写目录（如 `/mnt/user` 或 `/tmp`）再处理；需要取回的产物要写到 `/mnt/session/outputs/`。
 
@@ -358,7 +358,7 @@ data:{"object":"message","status":"completed","id":"sevt_...","type":"session_st
 
 真正的载荷只在 `data:` 那一行，是一个 JSON 的 Message 对象。`event:` 这一行**恒为** `message`（它是 SSE 帧类型，不是事件类型），真正的事件类型在 `data` 的 `type` 字段里。
 
-除了 `:connected`，流里还会穿插两种注释行：每个事件前的 `:HTTP_STATUS/200`，以及空闲时每 30 秒一条 `:keepalive`。解析时直接跳过所有以 `:` 开头的行。
+除了 `:connected`，流里还会穿插两种注释行：每个事件前的 `:HTTP_STATUS/200`，以及空闲时每 30 秒一条 `:keepalive`。解析时直接跳过全部以 `:` 开头的行。
 
 > **说明**
 >
@@ -427,9 +427,9 @@ curl -X POST "$AGENTSTUDIO_URL/sessions/$SESSION_ID/events" \
 `session_status` 的载荷在 `content[0].data`：
 
 -   开始跑：`{ "session_status": "running" }`
--   回合结束：`{ "session_status": "idle", "stop_reason": { "type": "end_turn" } }` → **break**
--   会话终止：`{ "session_status": "terminated" }` → **break**
--   需要回填工具结果：`{ "session_status": "idle", "stop_reason": { "type": "requires_action" } }` → 发 `tool_approval_response` 或 `function_call_output`，**不要退出**
+-   回合结束：`{ "session_status": "idle", "stop_reason": { "type": "end_turn" } }` 时执行 **break**
+-   会话终止：`{ "session_status": "terminated" }` 时执行 **break**
+-   需要回填工具结果：`{ "session_status": "idle", "stop_reason": { "type": "requires_action" } }` 时发 `tool_approval_response` 或 `function_call_output`，**不要退出**
 
 所以退出判断是：
 
@@ -454,16 +454,16 @@ if d["type"] == "session_status":
 
 1.  `bash` 打印版本，确认 pandas 已预装；
 2.  `bash` `mkdir -p /mnt/user /mnt/session/outputs` 后把 csv 从只读挂载点拷进 `/mnt/user`；
-3.  `write` 一个体检脚本 → `bash` 跑它；
+3.  `write` 一个体检脚本，再用 `bash` 跑它；
 4.  **遇到问题自行恢复**：脚本被命名为 `inspect.py`，和标准库同名，导致 `import pandas` 时 numpy 内部 `import inspect` 拿到了这个脚本，抛出 traceback。Agent 读完报错，`mv` 成 `health_check.py` 后重跑成功；
 5.  体检输出：`(26, 7)`、1 行完全重复、2 个 `amount` 缺失、region 有 6 种写法；
-6.  `write` 清洗+分析脚本 → `bash` 跑它。脚本里自带一条校验：全表 `amount == unit_price × quantity` 的不一致行数为 `0`；
+6.  `write` 清洗+分析脚本，再用 `bash` 跑它。脚本里自带一条校验：全表 `amount == unit_price × quantity` 的不一致行数为 `0`；
 7.  `write` 写 `findings.md`；
 8.  **自己复核**：起一个 `bash python3 - <<EOF` 回读产物 CSV 复算一遍；
 9.  `mark_artifacts` **一次调用登记两个产物**，返回各自的 `file_id`；
-10.  assistant 总结 → `end_turn`。
+10.  assistant 总结后本轮结束（`end_turn`）。
 
-第 4 步和第 8 步集中体现了 Agent 的自主迭代：两次都没有提示 `inspect.py` 会与标准库同名、也没有提示 pandas API 的用法，是 Agent 自己从报错中发现问题、修改后重新运行。这两处正是“迭代”发生的位置。具体问题每次不同，但“运行 → 查看结果 → 修改后重跑”的循环是稳定的，最终数字多次运行完全一致。
+第 4 步和第 8 步集中体现了 Agent 的自主迭代：两次都没有提示 `inspect.py` 会与标准库同名、也没有提示 pandas API 的用法，是 Agent 自己从报错中发现问题、修改后重新运行。这两处正是“迭代”发生的位置。具体问题每次不同，但“运行、查看结果、修改后重跑”的循环是稳定的，最终数字多次运行完全一致。
 
 > **说明**
 >
@@ -568,7 +568,7 @@ curl -X GET "$AGENTSTUDIO_URL/sessions/$SESSION_ID" \
 
 ## 步骤 7：清理（归档）
 
-用 archive 标记 Session / Environment / Agent 结束——它会拆掉容器、停止计量、并从默认列表里隐藏，但保留记录、配置和事件历史供审计。按 Session → Environment → Agent 的顺序归档：
+用 archive 标记 Session / Environment / Agent 结束——它会拆掉容器、停止计量、并从默认列表里隐藏，但保留记录、配置和事件历史供审计。按 Session、Environment、Agent 的顺序归档：
 
 <a id="code-block-22"></a>
 
@@ -636,7 +636,7 @@ curl -X GET "$AGENTSTUDIO_URL/sessions/$SESSION_ID/events?order=desc&limit=1" \
 }
 ```
 
-`session_status` 为 `terminated`、或 `idle` 且 `stop_reason.type == end_turn` → 结束。
+`session_status` 为 `terminated`、或 `idle` 且 `stop_reason.type == end_turn` 时结束。
 
 历史事件里 `sequence_number` 常为 `null`；可用 `order`（asc/desc）与 `created_at[gt|gte|lt|lte]` 组合做时间过滤，用 `next_page` 翻页。
 

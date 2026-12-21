@@ -48,7 +48,7 @@ source_url: https://help.aliyun.com/zh/model-studio/audio-to-generateimgagent
 
 ## 管控台配置
 
-1.  在[多模态开发套件](https://bailian.console.aliyun.com/?spm=a2c4g.11186623.0.0.394f1b92MoDMrb&tab=app#/app/app-market/multi-modal-app)中创建多模态交互应用，选择全能版（不要选择视觉版），打开语音识别，关闭语音合成。
+1.  在[多模态交互 Agent](https://bailian.console.aliyun.com/?spm=a2c4g.11186623.0.0.394f1b92MoDMrb&tab=app#/app/app-market/multi-modal-app)中创建多模态交互应用，选择全能版（不要选择视觉版），打开语音识别，关闭语音合成。
     
     ![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/3487352771/p1056324.png)
 2.  保持意图识别、文本模型开启。

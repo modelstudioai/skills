@@ -95,17 +95,15 @@ GET /{WorkspaceId}/index/list_index_documents HTTP/1.1
 
 ## 示例
 
-正常返回示例
-
-`JSON`格式
+本例中查询成功（`Success` 为 `true`），但文件导入失败（`Data.Documents[0].Status` 为 `INSERT_ERROR`）。请查看该文件的 `Code` 和 `Message`。
 
 <a id="code-block-2"></a>
 
 ```json
 {
   "RequestId": "35A267BF-xxxx-54DB-8394-AA3B0742D833",
-  "Code": "InvalidParameter",
-  "Message": "Required parameter(%s) missing or invalid, please check the request parameters.",
+  "Code": "Success",
+  "Message": "success",
   "Success": true,
   "Data": {
     "Documents": [
@@ -115,7 +113,7 @@ GET /{WorkspaceId}/index/list_index_documents HTTP/1.1
         "Name": "product-overview",
         "Size": 996765,
         "DocumentType": "pdf",
-        "Status": "RUNNING",
+        "Status": "INSERT_ERROR",
         "Code": "110002",
         "Message": "check fileUrlKey[file_path] / fileNameKey[null] / fileExtensionKey[file_extension] is invalid",
         "GmtModified": 1744856423000

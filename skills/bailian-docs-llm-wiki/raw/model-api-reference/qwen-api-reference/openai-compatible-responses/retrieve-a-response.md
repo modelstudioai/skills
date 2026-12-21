@@ -72,7 +72,7 @@ HTTP 请求地址：`GET https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/com
 
 查询返回 JSON。传入 `stream=true` 或 `starting_after` 恢复事件流会返回 HTTP 400。
 
-<table><tbody><tr><td><a id="retrieve-req-h2"></a><h2>路径参数</h2><p><strong>response_id</strong> <code>string</code>（必选）</p><p>响应 ID，格式为 <code>resp_xxx</code>，从<a href="qwen-api-via-openai-responses.md">创建响应</a>的返回结果获取。仅可查询已存储的响应。<code>store</code> 默认为 <code>true</code>。</p></td><td><div><a id="fig-code-group"></a><div><a id="fig-code-group-python-tab"></a>Python<div><a id="code-code-group-python"></a><pre class="language-python"><code>import os
+<table><tbody><tr><td><a id="retrieve-req-h2"></a><h2>路径参数</h2><p><strong>response_id</strong> <code>string</code> <strong>（必选）</strong></p><p>填写<a href="qwen-api-via-openai-responses.md">创建响应</a>返回的响应 ID（例如 <code>resp_xxx</code>）。非流式调用取顶层 <code>id</code>，流式调用取 <code>response.created</code> 事件中的 <code>response.id</code>。</p><p>只能获取已保存的响应。创建响应时，<code>store</code> 默认为 <code>true</code>。</p></td><td><div><a id="fig-code-group"></a><div><a id="fig-code-group-python-tab"></a>Python<div><a id="code-code-group-python"></a><pre class="language-python"><code>import os
 from openai import OpenAI
 
 client = OpenAI(

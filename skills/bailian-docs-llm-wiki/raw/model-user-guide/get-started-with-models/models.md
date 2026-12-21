@@ -20,7 +20,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 [
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen4-max**
 
@@ -30,9 +30,9 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](qwen4-max.md)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen4-max)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen3.7-plus**
 
@@ -44,7 +44,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.7-plus)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen3.8-flash**
 
@@ -56,7 +56,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.8-flash)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/deepseek-color.svg)
 
 **deepseek-v4-pro-0813**
 
@@ -68,7 +68,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/deepseek-v4-pro-0813)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/deepseek-color.svg)
 
 **deepseek-v4.1-flash-1214**
 
@@ -80,7 +80,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/deepseek-v4.1-flash-1214)[
 
-![](https://img.alicdn.com/imgextra/i4/O1CN01KzHLBW1LISVEUaotl_!!6000000001276-2-tps-56-56.png)
+![](https://img.alicdn.com/imgextra/i1/O1CN01odQyLr1kyTGwe0817_!!6000000004752-55-tps-40-40.svg)
 
 **kimi/kimi-k3.1-pro**
 
@@ -92,7 +92,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/kimi%2Fkimi-k3.1-pro)[
 
-![](https://img.alicdn.com/imgextra/i4/O1CN01KzHLBW1LISVEUaotl_!!6000000001276-2-tps-56-56.png)
+![](https://img.alicdn.com/imgextra/i1/O1CN01odQyLr1kyTGwe0817_!!6000000004752-55-tps-40-40.svg)
 
 **kimi-k3.1-pro**
 
@@ -104,7 +104,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/kimi-k3.1-pro)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
+![](https://img.alicdn.com/imgextra/i4/O1CN012V44kD1yGPnKyL0Wl_!!6000000006551-55-tps-40-40.svg)
 
 **glm-5.4**
 
@@ -116,7 +116,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/glm-5.4)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
+![](https://img.alicdn.com/imgextra/i4/O1CN012V44kD1yGPnKyL0Wl_!!6000000006551-55-tps-40-40.svg)
 
 **ZHIPU/GLM-5.4**
 
@@ -128,7 +128,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/ZHIPU%2FGLM-5.4)[
 
-![](https://img.alicdn.com/imgextra/i1/O1CN01EFGi131NqT95FPDqc_!!6000000001621-2-tps-56-56.png)
+![](https://img.alicdn.com/imgextra/i3/O1CN01JwtYmm1ujws5W0pi3_!!6000000006074-55-tps-40-40.svg)
 
 **MiniMax/MiniMax-M4**
 
@@ -138,11 +138,11 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](model-studio-model-list/model-list-text-generation/minimax-m4.md)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/MiniMax%2FMiniMax-M4)[
 
-![](https://img.alicdn.com/imgextra/i1/O1CN01EFGi131NqT95FPDqc_!!6000000001621-2-tps-56-56.png)
+![](https://img.alicdn.com/imgextra/i3/O1CN01JwtYmm1ujws5W0pi3_!!6000000006074-55-tps-40-40.svg)
 
-**MiniMax-M3.1-Flash**
+**MiniMax/MiniMax-M3.1-Flash**
 
 文本生成
 
@@ -150,9 +150,9 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](model-studio-model-list/model-list-text-generation/minimax-m3-1-flash.md)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/MiniMax%2FMiniMax-M3.1-Flash)[
 
-![](https://img.alicdn.com/imgextra/i4/O1CN017XFdJt1jNXh3pAxhJ_!!6000000004536-2-tps-168-168.png)
+![](https://img.alicdn.com/imgextra/i4/O1CN010d1NAx1MDFeyk8ZYN_!!6000000001400-55-tps-40-40.svg)
 
 **mimo-v2.6-pro-ultraspeed**
 
@@ -164,7 +164,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/xiaomi%2Fmimo-v2.6-pro-ultraspeed)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
+![](https://img.alicdn.com/imgextra/i1/O1CN01B647JE1mzVOlIIJbt_!!6000000005025-55-tps-40-40.svg)
 
 **stepfun/step-5**
 
@@ -176,7 +176,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/stepfun%2Fstep-5)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
+![](https://img.alicdn.com/imgextra/i4/O1CN01zrSM4C1PXLtYdLSpw_!!6000000001850-55-tps-40-40.svg)
 
 **antdigital/Ling-3.1-flash**
 
@@ -188,7 +188,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/antdigital%2FLing-3.1-flash)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01z34PDh1p053HKpLoW_!!6000000005297-55-tps-28-28.svg)
+![](https://img.alicdn.com/imgextra/i3/O1CN01ed0t4N245mJ0pTrMc_!!6000000007340-55-tps-40-40.svg)
 
 **Xing/Xing4.1-Preview**
 
@@ -212,7 +212,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 [
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen4-max**
 
@@ -222,9 +222,9 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](qwen4-max.md)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen4-max)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen3.7-plus**
 
@@ -236,7 +236,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.7-plus)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen3.8-omni-flash**
 
@@ -246,9 +246,9 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](model-studio-model-list/model-list-omni/qwen3-8-omni-flash.md)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.8-omni-flash)[
 
-![](https://img.alicdn.com/imgextra/i4/O1CN01KzHLBW1LISVEUaotl_!!6000000001276-2-tps-56-56.png)
+![](https://img.alicdn.com/imgextra/i1/O1CN01odQyLr1kyTGwe0817_!!6000000004752-55-tps-40-40.svg)
 
 **kimi/kimi-k3.1-pro**
 
@@ -272,7 +272,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 [
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://img.alicdn.com/imgextra/i4/O1CN01jUX90V26sRbiy5V5L_!!6000000007717-55-tps-40-40.svg)
 
 **decision-model**
 
@@ -302,7 +302,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 [
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen-image-3.0-pro**
 
@@ -314,7 +314,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-image-3.0-pro)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://img.alicdn.com/imgextra/i4/O1CN01jUX90V26sRbiy5V5L_!!6000000007717-55-tps-40-40.svg)
 
 **wan2.7-image-pro**
 
@@ -362,7 +362,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 [
 
-![](https://img.alicdn.com/imgextra/i2/O1CN019lvk1h1xXWwsSsKes_!!6000000006453-2-tps-300-300.png)
+![](https://img.alicdn.com/imgextra/i3/O1CN01hfeAeq23WVnG4XBHP_!!6000000007263-55-tps-40-40.svg)
 
 **Tripo/Tripo-H3.1**
 
@@ -374,7 +374,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/Tripo%2FTripo-H3.1)[
 
-![](https://img.alicdn.com/imgextra/i2/O1CN019lvk1h1xXWwsSsKes_!!6000000006453-2-tps-300-300.png)
+![](https://img.alicdn.com/imgextra/i3/O1CN01hfeAeq23WVnG4XBHP_!!6000000007263-55-tps-40-40.svg)
 
 **Tripo/Tripo-P1.0**
 
@@ -396,11 +396,9 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 实时交互的开放式世界模型，覆盖世界探索、实时导演、角色演绎三种模式
 
-<a id="models-world-cards"></a>
-
 [
 
-![](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f939b.png)
+![](https://img.alicdn.com/imgextra/i1/O1CN01HZudrR1udXKIq7X3a_!!6000000006060-55-tps-40-40.svg)
 
 **happyoyster-1.0-adventure**
 
@@ -410,9 +408,9 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/?tab=model#/model-market/detail/happyoyster-1.0-adventure)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happyoyster-1.0-adventure)[
 
-![](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f939b.png)
+![](https://img.alicdn.com/imgextra/i1/O1CN01HZudrR1udXKIq7X3a_!!6000000006060-55-tps-40-40.svg)
 
 **happyoyster-1.0-directing**
 
@@ -422,13 +420,19 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/ap-southeast-1/?tab=model#/model-market/detail/happyoyster-1.0-directing)
+](https://bailian.console.aliyun.com/ap-southeast-1/model/market/detail/happyoyster-1.0-directing)[
 
-![](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f939b.png)
+![](https://img.alicdn.com/imgextra/i1/O1CN01HZudrR1udXKIq7X3a_!!6000000006060-55-tps-40-40.svg)
 
 **happyoyster-1.0-acting**
 
 角色演绎 邀测
+
+
+
+
+
+](model-studio-model-list/model-list-world-model/happyoyster-1-0-acting.md)
 
 [查看更多](../../model-api-reference/world-model-api-reference/happyoyster/happyoyster-overview.md)
 
@@ -448,7 +452,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 [
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen-audio-3.1-asr-flash-message**
 
@@ -460,7 +464,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash-message)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen-audio-3.1-asr-flash-streaming**
 
@@ -472,7 +476,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash-streaming)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen-audio-3.1-asr-flash**
 
@@ -484,7 +488,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen-audio-3.1-asr-flash-filetrans**
 
@@ -508,7 +512,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 [
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen-audio-3.1-tts-plus**
 
@@ -520,7 +524,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-tts-plus)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen-audio-3.1-tts-flash**
 
@@ -544,7 +548,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 [
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen-audio-3.1-understanding**
 
@@ -568,7 +572,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 [
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen-audio-3.1-captioner**
 
@@ -592,7 +596,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 [
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen-audio-3.1-tts-next**
 
@@ -616,6 +620,8 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 [
 
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
+
 **qwen-audio-3.1-live**
 
 实时双工语音对话，支持委派后台任务
@@ -624,9 +630,9 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](model-studio-model-list/model-list-speech-to-speech/qwen-audio-3-1-live.md)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-live)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen-audio-3.1-realtime-plus**
 
@@ -638,7 +644,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-realtime-plus)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen3.5-omni-plus**
 
@@ -650,7 +656,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.5-omni-plus)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen3.8-omni-flash-realtime**
 
@@ -660,7 +666,9 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](model-studio-model-list/model-list-omni/qwen3-8-omni-flash-realtime.md)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.8-omni-flash-realtime)[
+
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen-audio-3.1-realtime-flash**
 
@@ -670,7 +678,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](../../_short/qwen-audio-3-1-realtime-flash-5b9fe71827656bd5.md)
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-realtime-flash)
 
 [查看更多](../model-experience/speech-and-audio/speech-to-speech/s2s-model.md)
 
@@ -690,7 +698,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 [
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen3.7-text-embedding-flash**
 
@@ -702,7 +710,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.7-text-embedding-flash)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen3.7-text-embedding**
 
@@ -714,7 +722,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.7-text-embedding)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen3-vl-embedding**
 
@@ -726,7 +734,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3-vl-embedding)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen3.7-text-rerank**
 
@@ -746,15 +754,15 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ## 全模态
 
-融合文本、图像、音频、视频等多种模态的理解与生成能力。音视频分析与文本生成选择 [qwen3.8-omni-flash](../model-experience/omni-modal/qwen-omni.md#qwen38-offline)，通过 Chat Completions 或 Responses 调用；实时音视频对话选择 [qwen3.8-omni-flash-realtime](../model-experience/omni-modal/realtime.md#qwen38-realtime)。
+融合文本、图像、音频、视频等多种模态的理解与生成能力。音视频分析与文本生成选择 [qwen3.8-omni-flash](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.8-omni-flash)，通过 Chat Completions 或 Responses 调用；实时音视频对话选择 [qwen3.8-omni-flash-realtime](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.8-omni-flash-realtime)。
 
 > **说明**
 >
-> 如需离线语音输出，请使用 [qwen3.5-omni-plus](model-studio-model-list/model-list-omni/qwen3-5-omni-plus.md)。
+> 如需离线语音输出，请使用 [qwen3.5-omni-plus](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.5-omni-plus)。
 
 [
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen3.8-omni-flash-realtime**
 
@@ -764,9 +772,9 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](model-studio-model-list/model-list-omni/qwen3-8-omni-flash-realtime.md)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.8-omni-flash-realtime)[
 
-![](https://img.alicdn.com/imgextra/i3/O1CN01Kmx9dR1wcHOaMMXAk_!!6000000006328-55-tps-28-28.svg)
+![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
 **qwen3.8-omni-flash**
 
@@ -776,7 +784,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](model-studio-model-list/model-list-omni/qwen3-8-omni-flash.md)
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen3.8-omni-flash)
 
 [查看更多](../model-experience/omni-modal/omni.md)
 

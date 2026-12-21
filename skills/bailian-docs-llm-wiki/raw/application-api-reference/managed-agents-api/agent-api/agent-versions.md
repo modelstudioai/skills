@@ -151,6 +151,10 @@ MCP Server 快照
 
 技能快照
 
+`multiagent`object / null
+
+该版本的多智能体协作配置摘要；启用 Advisor 时包含 `advisor` 对象，仅返回 `type` 与 `model`。未配置时为 `null`
+
 `metadata`object
 
 业务元数据
@@ -215,6 +219,14 @@ MCP Server 快照
         "tools": [],
         "mcpServers": [],
         "skills": [],
+        "multiagent": {
+          "type": "coordinator",
+          "agents": [],
+          "advisor": {
+            "type": "enabled",
+            "model": "qwen3.8-max"
+          }
+        },
         "metadata": {},
         "version": 2,
         "gmtCreate": "2026-05-28T16:23:11+08:00",

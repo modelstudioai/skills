@@ -28,11 +28,11 @@ source_url: https://help.aliyun.com/zh/model-studio/add-an-ai-assistant-to-your-
 
 ### 1.1 创建应用
 
-1.  在[**创建旧版智能体**](https://bailian-legacy.console.aliyun.com/cn-beijing/?tab=app#/app-center?appType=Agent&create=true)表单中输入**应用名称**，保留其他默认设置，然后单击**立即创建**。
+1.  访问阿里云百炼控制台的[**智能体**](https://bailian.console.aliyun.com/flow-agent/app-center)页面，单击**创建智能体**。在**创建智能体应用**对话框中输入**应用名称**，保留其他默认设置，然后单击**立即创建**。
     
-    ![image](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/1601275771/p1066018.png)
+    > 默认创建新版智能体应用（Agent 2.0）。对话框底部的旧版 Agent 创建入口即将下线，请勿使用。
     
-2.  在**应用设置**页面，模型选择千问-Plus。该模型能力均衡，推理效果、成本和速度介于千问Max和千问Flash之间，适合本场景中的任务需求。其他参数保持默认。
+2.  创建完成后自动进入应用配置页。在**规划**区域的模型选择器中单击**更多模型**，选择 Qwen3.7-Plus。其他参数保持默认。
     
     > 您也可以选择输入一些 Prompt，比如设置一些人设以引导大模型更好的应对客户咨询。
     
@@ -44,9 +44,7 @@ source_url: https://help.aliyun.com/zh/model-studio/add-an-ai-assistant-to-your-
 请总是给出简短的回答，不要讲太多。
 ```
 
-![image](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/9805168571/p944468.png)
-
-3.  在页面右侧可以提问验证模型效果。不过您会发现，目前它还无法准确回答你们公司的商品信息。点击右上角的**发布**，我们将在后面的步骤中去解决这一问题。 ![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/8936289171/p816045.png)
+3.  单击**体验**页签，在对话窗口中提问验证模型效果。不过您会发现，目前它还无法准确回答你们公司的商品信息。单击右上角的**发布**，我们将在后面的步骤中去解决这一问题。
 
 <a id="1-2-获取调用-api-所需的应用id和api-key"></a>
 
@@ -56,11 +54,8 @@ source_url: https://help.aliyun.com/zh/model-studio/add-an-ai-assistant-to-your-
 
 为了在后续通过 API 调用大模型应用的能力，需要获取阿里云百炼API Key和应用 ID。
 
-1.  在[应用管理](https://bailian.console.aliyun.com/?tab=app#/app-center)中可以查看所有百炼应用 ID。保存应用 ID 到本地用于后续配置。
-    
-    ![image](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/2115805571/p959107.png)
-2.  前往[密钥管理](https://bailian.console.aliyun.com/?tab=app#/api-key)页面，点击**创建API Key**，在弹出窗口中创建一个新 API-Key。保存 API-Key 到本地用于后续配置。
-    
+1.  在[**智能体**](https://bailian.console.aliyun.com/flow-agent/app-center)页面找到刚才创建的应用，复制应用卡片上的**ID**，即应用 ID。保存应用 ID 到本地用于后续配置。
+2.  前往[**API Key**](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)页面，单击**创建API-KEY**，在弹出的对话框中填写**描述**后单击**确定**。新建的 API Key 仅在创建后显示一次，请立即复制并保存到本地用于后续配置。
 
 <a id="2-创建微信公众号连接流"></a>
 
@@ -157,25 +152,21 @@ AppFlow 可以让您在不写代码的情况下，通过界面配置就可以将
 
 接下来，我们可以尝试让大模型在面对客户问题时参考这份文档，以产出一个更准确的回答和建议。
 
-1.  **数据连接：**进入阿里云百炼控制台的[数据连接](https://bailian.console.aliyun.com/cn-beijing?tab=app#/connector/list)页签，点击**默认文件连接器**的**详情**按钮。
+1.  **创建数据集：**进入阿里云百炼控制台的[**数据集**](https://bailian.console.aliyun.com/cn-beijing/rag/connector/list)页面，单击**创建**。在**创建数据集**页面，**数据集类型**选择**文件**，填写**数据集名称**和**描述**，其余设置保持默认，然后单击**创建**。
     
-    ![image](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/9501275771/p1066004.png)
-2.  **上传文件：**在连接器详情的右上角点击**导入数据**，根据引导上传我们虚构的阿里云百炼系列手机产品介绍：
+2.  **上传文件：**在数据集详情页面的**文件**页签下单击**导入数据**，根据引导上传我们虚构的阿里云百炼系列手机产品介绍：
     
     > 根据您上传的文档大小，阿里云百炼需要一定时间解析，通常占用1~6分钟，请您耐心等待。
     
-    ![image](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/0601275771/p1066012.png)
+3.  **创建知识库：**前往[**知识管理**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)页面，单击**创建**并选择**标准版**。首次使用时，请按页面提示开通知识库服务后再创建。
     
-3.  首次使用时，在[**知识库**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)页面单击**立即开通并创建**。
-    
-    已开通服务的用户可直接[**创建标准版知识库**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/create?pipelineCommercialType=standard)。填写**知识库名称**及**知识库描述**，其余设置可保持默认，点击**下一步**，选择刚才上传的文档，其他参数及**索引设置**保持默认即可。后续大模型回答时可以检索参考知识库中的文档。
+    在[**创建知识库**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/create?pipelineCommercialType=standard)页面填写**知识库名称**及**知识库描述**，**知识库类型**选择**文档搜索**，**使用场景**选择**基础文档问答**。在**选择数据**区域选择刚才创建的数据集，**数据来源**选择**选择文件**并勾选刚才上传的文档，其他参数保持默认，然后单击**创建知识库**。后续大模型回答时可以检索参考知识库中的文档。
     
     > 选择向量存储类型时，如果您希望集中存储、灵活管理多个应用的向量数据，可选择**ADB-PG**。
     
-    ![image](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5301724671/p944483.png)
-4.  **引用知识：**完成知识库的创建后，访问[应用管理](https://bailian.console.aliyun.com/?&tab=app#/app-center)页面，选择之前创建的应用。**文档**中添加目标知识库，调用方式选择**必定调用**。测试验证符合预期后点击**发布**。
+    > 也可以在**创建知识库**页面直接上传文件，上传的文件会自动存储在数据集，无需提前创建数据集。
     
-    ![image](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/0601275771/p1066026.png)
+4.  **引用知识：**完成知识库的创建后，在[**智能体**](https://bailian.console.aliyun.com/flow-agent/app-center)页面找到之前创建的应用，单击**配置**。在左侧**知识库**区域的**检索策略**中单击**立即配置**，在**配置检索服务**抽屉中找到以知识库名称开头的检索服务，单击**关联**；列表中没有时，单击**创建知识检索服务**新建。关联后将**调用方式**设为**必定调用**，在**体验**页签测试验证符合预期后，单击右上角的**发布**。
     
 
 <a id="4-2-检验效果"></a>
@@ -290,11 +281,11 @@ curl "https://api.weixin.qq.com/cgi-bin/menu/create?access_token=ACCESS_TOKEN" \
 
 常见的原因有：
 
--   百炼应用 Id 配置错误，应用 Id 未正确配置百炼应用 Id 或配置时存在前后空格。应用 Id 可在[阿里云百炼控制台我的应用](https://bailian.console.aliyun.com/#/app-center)查看并和配置比对。
+-   百炼应用 Id 配置错误，应用 Id 未正确配置百炼应用 Id 或配置时存在前后空格。应用 Id 可在[阿里云百炼控制台智能体](https://bailian.console.aliyun.com/flow-agent/app-center)页面查看并和配置比对。
 -   微信公众号未完成认证，但采用了已完成认证的工作流。需要重新配置工作流，选择没有认证的公众号对应的工作流。
 -   微信公众号凭证配置错误，可在[AppFlow控制台连接凭证](https://appflow.console.aliyun.com/vendor/cn-hangzhou/connector/user/auth/manage)页面，查看微信公众号配置，与[微信公众号后台](https://mp.weixin.qq.com/)进行比对。
 -   微信公众号未配置白名单 IP。可在[AppFlow控制台连接凭证](https://appflow.console.aliyun.com/vendor/cn-hangzhou/connector/user/auth/manage)页面，查看微信公众号配置，获取白名单 IP。
--   微信公众号未完成认证，阿里云百炼应用回答超过 5 秒，导致触发微信限制，未能成功回复。建议完成微信认证，使用已经完成认证的工作流。如果无法完成认证，可以在阿里云百炼应用 prompt 中添加“请总是给出简短的回答，不要讲太多。”或将阿里云百炼应用的模型选择千问-Turbo来提升模型回复速度，但此方法会降低模型回答效果。
+-   微信公众号未完成认证，阿里云百炼应用回答超过 5 秒，导致触发微信限制，未能成功回复。建议完成微信认证，使用已经完成认证的工作流。如果无法完成认证，可以在阿里云百炼应用 prompt 中添加“请总是给出简短的回答，不要讲太多。”或将阿里云百炼应用的模型切换为响应速度更快的 Qwen3.8-Flash。
 
 <a id="记录-ai-助理对话日志"></a>
 
@@ -302,24 +293,16 @@ curl "https://api.weixin.qq.com/cgi-bin/menu/create?access_token=ACCESS_TOKEN" \
 
 ### 记录 AI 助理对话日志
 
-如果您想要记录 AI 助理对话日志并进行分析，您可以参考如下内容在 Appflow 中添加日志节点，将对话内容记录在阿里云日志服务中。
+在 AppFlow 连接流中添加日志节点，可将用户消息和 AI 助理的回复写入同一条日志，便于在日志服务（SLS）中查询和分析。
 
-1.  访问[AppFlow控制台](https://appflow.console.aliyun.com/vendor/cn-hangzhou/flow/manage)，在表格操作列点击**详情**，在详情页面右上角点击**创建新版本**。
-    
-2.  在编辑页面阿里云百炼步骤之后，点击**+**添加新的步骤。**行业类型**选择**阿里云**，**公共连接器**选择**SLS日志云服务**。
-    
-3.  选择执行动作**写入日志**，点击**保存，进入下一步**。
-    
-4.  点击**添加新凭证**。在创建凭证对话框，根据表单填入信息，完成角色创建和授权。创建完成后，选择凭证，并点击**保存，进入下一步**。
-    
-5.  选择地域、Project 和 Logstore。填入所需的日志信息，左侧输入框是日志Key，直接输入，右侧是日志Value，通过插入变量获取上下文中信息。
-    
-    1.  如果您已经创建过用于存储 AI 助手日志的阿里云日志服务的Project和Logstore，则可以直接使用，如果没有创建过，可以参考[创建Project和Logstore](https://help.aliyun.com/zh/sls/getting-started#section-2l7-ol2-zro)创建。创建完成后无需接入日志，进入Logstore详情页面，在页面右上角点击开启索引，使用默认的全文索引即可。开启索引后才可以在日志服务进行在线日志查询和分析。
-    2.  选择地域、Project 和 Logstore。填入所需的日志信息，左侧输入框是日志Key，直接输入，右侧是日志Value，通过插入变量获取上下文中信息。
-6.  保存并发布连接流版本。
-    
-7.  进行对话测试，并查看日志。
-    
+1.  在 SLS 中使用已有的 Project 和 Logstore，或[创建 Project 和 Logstore](https://help.aliyun.com/zh/sls/getting-started#section-2l7-ol2-zro)。在 Logstore 详情页开启全文索引，以便按消息内容查询日志。使用默认索引配置即可，无需另行配置日志采集。
+2.  在 [AppFlow 控制台](https://appflow.console.aliyun.com/vendor/cn-hangzhou/flow/manage)的**连接流**页面，找到已发布的微信公众号连接流，单击**详情**。在只读的详情页单击**编辑**。
+3.  在百炼应用节点后单击 **+**，将**行业类型**设为**阿里云**，将**公共连接器**设为 **SLS日志云服务**。选择**写入日志**，单击**保存，进入下一步**。
+4.  选择有权写入日志的凭证。如果没有可用凭证，单击**添加新凭证**，按提示创建角色并授权，然后选择新凭证。单击**保存，进入下一步**。
+5.  选择步骤 1 中的 Project 所在地域、Project 和 Logstore。为每个日志字段在左侧输入字段名（Key），在右侧插入变量作为字段值（Value）。例如：
+    -   `user_message`：插入微信公众号触发节点收到的用户消息正文。
+    -   `assistant_reply`：插入百炼应用节点返回的回复正文。
+6.  保存并发布连接流，向微信公众号发送一条测试消息。收到回复后，在 SLS 的目标 Logstore 中搜索测试消息，确认同一条日志中的两个字段分别记录了消息和回复。
 
 <a id="微信报错-当前填写的url存在严重安全风险-无法设置-如何解决"></a>
 

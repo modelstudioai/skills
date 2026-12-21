@@ -14,5 +14,5 @@ source_url: https://help.aliyun.com/zh/model-studio/multimodal-api-references
 -   [调用插件](../../../../_short/call-plugins-14618bf7fd2d95ca.md)
 -   [管理热词](../../../../_short/management-hot-words-6959c66e49ef4b42.md)
 -   [多模态对话结果 extra\_info 说明](../../../../_short/extra-info-description-4c92bdeb30ee1ef8.md)
--   [多模态交互套件-错误码](../../../../_short/multimodal-error-code-27e8073eb3267722.md)
+-   [多模态交互 Agent-错误码](../../../../_short/multimodal-error-code-27e8073eb3267722.md)
 -   [长期记忆开放接口](../../../../_short/long-term-memory-api-d931e1e652900b01.md)

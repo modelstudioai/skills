@@ -47,7 +47,11 @@ source_url: https://help.aliyun.com/zh/model-studio/memory/configure-rules
     
 2.  **填写画像规则名称**：输入当前画像规则的唯一标识。
     
-3.  **添加画像字段**：点击**添加用户画像字段**，填写以下信息后点击**保存**：
+3.  **选择记忆抽取模式**：根据业务需求选择画像模板的 `extract_scene`：
+    
+    -   **高效指令执行**（Efficient Instruction Execution，`efficient`）：更严格地遵循抽取指令，响应延迟较低，适合抽取要求明确、需要快速响应的场景。
+    -   **记忆智能抽取**（Intelligent Memory Extraction，`intelligent`）：适合需要从对话中主动识别用户信息，并在信息变化时智能更新画像的场景。
+4.  **添加画像字段**：点击**添加用户画像字段**，填写以下信息后点击**保存**：
     
     | 字段 | 说明 |
     | --- | --- |
@@ -56,10 +60,10 @@ source_url: https://help.aliyun.com/zh/model-studio/memory/configure-rules
     | **初始值** | 用户尚未提供信息时的默认值 |
     | **记忆抽取策略版本** | 选 **Pro**（推荐，¥0.03/次）或 **Lite**（¥0.025/次）。不传默认 Pro |
     
-4.  **确认**：点击**确认**完成配置。
+5.  **确认**：点击**确认**完成配置。
     
 
-配置后，调用 `AddMemory` 时传入画像模板 ID，系统会自动从对话中提取属性。提取结果可在**记忆详情**标签页查看。
+配置后，调用 `AddMemory` 时传入画像模板 ID，系统会自动从对话中提取属性。提取结果可在**记忆详情**标签页查看。若只需抽取画像，可将[同步添加记忆](../../../../application-api-reference/long-term-memory-new/fragments-overview/add-memory.md)的 `extract_mode` 设为 `profile_only`。该参数不用于选择上述两种模式。
 
 > **重要**
 >

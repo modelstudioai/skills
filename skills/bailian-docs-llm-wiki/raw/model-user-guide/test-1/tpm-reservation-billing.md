@@ -96,8 +96,6 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | Qwen3.7-Max-2026-05-20 | ¥12.1 | ¥36.29 |
 | Qwen3.7-Plus-2026-05-26 | ¥2.02 | ¥8.06 |
 | Qwen3.6-Flash-2026-04-16 | ¥1.21 | ¥7.26 |
-| Qwen3.6-Plus-2026-04-02 | ¥2.02 | ¥12.1 |
-| Qwen3.5-Plus-2026-04-20 | ¥0.81 | ¥4.84 |
 | GLM-5.4 | ¥8.06 | ¥28.22 |
 | GLM-5.3 | ¥8.06 | ¥28.22 |
 | GLM-5.2 | ¥8.06 | ¥28.22 |
@@ -117,7 +115,6 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | 模型名称 | 输入（kTPM·8h） | 输出（kTPM·8h） |
 | --- | --- | --- |
 | Qwen4-Max | ¥4.32 | ¥12.96 |
-| Qwen3.8-Flash | ¥0.35 | ¥1.17 |
 | Qwen3.8-Max | ¥5.19 | ¥15.55 |
 | Qwen3.7-Plus-2026-05-26 | ¥0.87 | ¥3.45 |
 | GLM-5.3 | ¥3.45 | ¥12.09 |
@@ -131,7 +128,6 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 
 | 模型名称 | 输入（kTPM·天） | 输出（kTPM·天） |
 | --- | --- | --- |
-| Qwen4-Max | — | — |
 | Qwen3.8-Flash | ¥3.456 | ¥11.66 |
 | Qwen3.8-Max | ¥34.56 | ¥103.68 |
 | Qwen3.7-Flash-2026-07-15 | ¥0.576 | ¥2.3 |
@@ -141,16 +137,11 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | Qwen3.6-Plus-2026-04-02 | ¥5.76 | ¥34.56 |
 | Qwen3.5-Plus-2026-04-20 | ¥2.304 | ¥13.82 |
 | Qwen3-VL-Plus-2025-09-23 | ¥2.88 | ¥28.8 |
-| GLM-5.4 | — | — |
-| GLM-5.3 | — | — |
 | GLM-5.2 | ¥34.56 | ¥120.96 |
-| DeepSeek-v4.1-Flash | — | — |
 | DeepSeek-v4-Flash | ¥4.32 | ¥8.64 |
 | DeepSeek-v4-Flash-0731 | ¥8.64 | ¥17.28 |
 | DeepSeek-v4-Pro | ¥51.84 | ¥103.68 |
-| DeepSeek-v4-Pro-0813 | — | — |
 | DeepSeek-v3.2 | ¥8.64 | ¥12.96 |
-| Kimi-K2.6 | — | — |
 | Qwen-Flash-2025-07-28 | ¥0.432 | ¥4.32 |
 | Qwen-Plus-2025-12-01 | ¥2.304 | ¥5.76 |
 
@@ -162,7 +153,6 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 
 | 模型名称 | 输入（kTPM·小时） | 输出（kTPM·小时） |
 | --- | --- | --- |
-| Qwen4-Max | — | — |
 | Qwen3.8-Flash | ¥0.288 | ¥0.97 |
 | Qwen3.8-Max | ¥2.88 | ¥8.64 |
 | Qwen3.7-Flash-2026-07-15 | ¥0.048 | ¥0.19 |
@@ -172,16 +162,11 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | Qwen3.6-Plus-2026-04-02 | ¥0.48 | ¥2.88 |
 | Qwen3.5-Plus-2026-04-20 | ¥0.192 | ¥1.15 |
 | Qwen3-VL-Plus-2025-09-23 | ¥0.24 | ¥2.4 |
-| GLM-5.4 | — | — |
-| GLM-5.3 | — | — |
 | GLM-5.2 | ¥2.88 | ¥10.08 |
-| DeepSeek-v4.1-Flash | — | — |
 | DeepSeek-v4-Flash | ¥0.36 | ¥0.72 |
 | DeepSeek-v4-Flash-0731 | ¥0.72 | ¥1.44 |
 | DeepSeek-v4-Pro | ¥4.32 | ¥8.64 |
-| DeepSeek-v4-Pro-0813 | — | — |
 | DeepSeek-v3.2 | ¥0.72 | ¥1.08 |
-| Kimi-K2.6 | — | — |
 | Qwen-Flash-2025-07-28 | ¥0.036 | ¥0.36 |
 | Qwen-Plus-2025-12-01 | ¥0.192 | ¥0.48 |
 
@@ -234,17 +219,10 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 
 | 模型名称 | 输入（kTPM·天） | 输出（kTPM·天） |
 | --- | --- | --- |
-| Qwen4-Max | — | — |
 | Qwen3.8-Max | ¥43.17 | ¥129.5 |
-| Qwen3.7-Flash-2026-07-15 | ¥0.647 | ¥2.81 |
 | Qwen3.7-Max-2026-05-20 | ¥53.96 | ¥161.87 |
 | Qwen3.7-Plus-2026-05-26 | ¥8.63 | ¥34.53 |
-| Qwen3.6-Flash-2026-04-16 | — | — |
-| GLM-5.4 | — | — |
-| GLM-5.3 | — | — |
-| DeepSeek-v4.1-Flash | — | — |
 | DeepSeek-v4-Flash | ¥6.48 | ¥12.95 |
-| DeepSeek-v4-Flash-0731 | ¥12.95 | ¥25.9 |
 | DeepSeek-v4-Pro | ¥77.7 | ¥155.4 |
 
 <a id="高速模式-按小时-后付费-2"></a>
@@ -255,17 +233,10 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 
 | 模型名称 | 输入（kTPM·小时） | 输出（kTPM·小时） |
 | --- | --- | --- |
-| Qwen4-Max | — | — |
 | Qwen3.8-Max | ¥3.597 | ¥10.79 |
-| Qwen3.7-Flash-2026-07-15 | ¥0.054 | ¥0.23 |
 | Qwen3.7-Max-2026-05-20 | ¥4.497 | ¥13.49 |
 | Qwen3.7-Plus-2026-05-26 | ¥0.719 | ¥2.88 |
-| Qwen3.6-Flash-2026-04-16 | — | — |
-| GLM-5.4 | — | — |
-| GLM-5.3 | — | — |
-| DeepSeek-v4.1-Flash | — | — |
 | DeepSeek-v4-Flash | ¥0.54 | ¥1.08 |
-| DeepSeek-v4-Flash-0731 | ¥1.079 | ¥2.16 |
 | DeepSeek-v4-Pro | ¥6.475 | ¥12.95 |
 
 <a id="容量换算规则"></a>
@@ -285,6 +256,9 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | qwen3.7-max-2026-05-20 | 256K | 0.1 | 无阶梯（1.0） |
 | qwen3.7-plus-2026-05-26 | 256K | 0.2 | 无阶梯（1.0） |
 | qwen3.6-flash-2026-04-16 | 256K | 1 | 无阶梯（1.0） |
+| qwen3.6-plus-2026-04-02 | 1M | 1 | (0,256K\] 输入 1x / 输出 1x<br>(256K,1M\] 输入 4x / 输出 4x |
+| qwen3.5-plus-2026-04-20 | 1M | 0.1 | (0,128K\] 输入 1x / 输出 1x<br>(128K,256K\] 输入 2.5x / 输出 2.5x<br>(256K,1M\] 输入 5x / 输出 5x |
+| qwen3-vl-plus-2025-09-23 | 256K | 1 | (0,32K\] 输入 1x / 输出 1x<br>(32K,128K\] 输入 1.5x / 输出 1.5x<br>(128K,256K\] 输入 3x / 输出 3x |
 | glm-5.4 | 1M | 0.25 | 无阶梯（1.0） |
 | glm-5.3 | 1M | 0.25 | 无阶梯（1.0） |
 | glm-5.2 | 1M | 0.25 | 无阶梯（1.0） |
@@ -293,7 +267,10 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | deepseek-v4-flash-0731 | 1M | 0.1 | 无阶梯（1.0） |
 | deepseek-v4-pro | 256K | 0.08 | 无阶梯（1.0） |
 | deepseek-v4-pro-0813 | 1M | 0.1 | 无阶梯（1.0） |
+| deepseek-v3.2 |  | 0.2 | 无阶梯（1.0） |
 | kimi-k2.6 | 256K | 0.2 | 无阶梯（1.0） |
+| qwen-flash-2025-07-28 | 1M | 1 | (0,128K\] 输入 1x / 输出 1x<br>(128K,256K\] 输入 4x / 输出 4x<br>(256K,1M\] 输入 8x / 输出 8x |
+| qwen-plus-2025-12-01 | 1M | 1 | (0,128K\] 输入 1x / 输出 1x<br>(128K,256K\] 输入 3x / 输出 10x<br>(256K,1M\] 输入 6x / 输出 24x |
 | glm-5.1 | 200K | 0.2 | (0,32K\] 输入 1x / 输出 1x<br>(32K,200K\] 输入 1.33x / 输出 1.17x |
 
 容量换算示例如下。
@@ -393,7 +370,6 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 | 模型名称 | 输入（kTPM·8h） | 输出（kTPM·8h） |
 | --- | --- | --- |
 | Qwen4-Max | ¥4.32 | ¥12.96 |
-| Qwen3.8-Flash | ¥0.35 | ¥1.17 |
 | Qwen3.8-Max | ¥5.19 | ¥15.55 |
 | Qwen3.7-Plus-2026-05-26 | ¥0.87 | ¥3.45 |
 | GLM-5.3 | ¥3.45 | ¥12.09 |
@@ -552,12 +528,13 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 
 -   预付费购买粒度为天，计费精度为小时。
 -   已结算金额按下方完整公式计算：已使用不超过 30 天按 1.2 倍惩罚系数、超过 30 天按 1.0 倍。
+-   缩容按一退一订执行：退订原规格并按新规格重新订购，新订购按剩余小时数计费（按小时向上取整，如剩余 240 小时 30 分钟按 241 小时计）。
 
 `退款 = max(原规格剩余费用 - 新规格购买费用, 0)`
 
 -   原规格剩余费用 = 实付金额 - 已结算金额
 -   已结算金额 = `(输入日单价 × 原输入容量(kTPM) + 输出日单价 × 原输出容量(kTPM)) × 向上取整(已使用小时数) ÷ 24 × 惩罚系数`
--   新规格购买费用 = `向上取整(剩余小时数 ÷ 24) × (输入日单价 × 新输入容量(kTPM) + 输出日单价 × 新输出容量(kTPM))`
+-   新规格购买费用 = `向上取整(剩余小时数) ÷ 24 × (输入日单价 × 新输入容量(kTPM) + 输出日单价 × 新输出容量(kTPM))`
 
 <a id="sec-tabs-10"></a>
 
@@ -571,7 +548,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 
 1.  已结算金额 = `(12.1 × 100 + 36.29 × 20) × 480 ÷ 24 × 1.2` = 46459.2 元。
 2.  原规格剩余费用 = `58074 - 46459.2` = 11614.8 元。
-3.  新规格购买费用 = `向上取整(240 ÷ 24) × (12.1 × 50 + 36.29 × 10)` = `10 × 967.9` = 9679 元。
+3.  新规格购买费用 = `240 ÷ 24 × (12.1 × 50 + 36.29 × 10)` = `10 × 967.9` = 9679 元。
 4.  退款 = `max(11614.8 - 9679, 0)` = 1935.8 元。
 
 <a id="购买60天-已用40天-超过30天-1-0倍"></a>
@@ -584,7 +561,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-billing
 
 1.  已结算金额 = `(12.1 × 100 + 36.29 × 20) × 960 ÷ 24 × 1.0` = 77432 元。
 2.  原规格剩余费用 = `116148 - 77432` = 38716 元。
-3.  新规格购买费用 = `向上取整(480 ÷ 24) × (12.1 × 50 + 36.29 × 10)` = `20 × 967.9` = 19358 元。
+3.  新规格购买费用 = `480 ÷ 24 × (12.1 × 50 + 36.29 × 10)` = `20 × 967.9` = 19358 元。
 4.  退款 = `max(38716 - 19358, 0)` = 19358 元。
 
 <a id="归零-容量调整为0"></a>

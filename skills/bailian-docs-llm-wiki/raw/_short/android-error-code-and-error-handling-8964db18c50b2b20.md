@@ -30,7 +30,7 @@ TYError(key=0, message={"header":{"local_task_id":"951786d3b94141969374402653cc4
 
 ### 云端报错
 
-错误码列表参考[多模态交互套件-错误码](multimodal-error-code-27e8073eb3267722.md)
+错误码列表参考[多模态交互 Agent-错误码](multimodal-error-code-27e8073eb3267722.md)
 
 常见主要原因是服务端错误或者是端侧错误调用导致的服务端报错。常见报错如：
 

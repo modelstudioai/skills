@@ -508,7 +508,7 @@ int onNuiNeedAudioData(byte[] buffer, int len);
 <a id="code-block-19"></a>
 
 ```java
-void onNuiAssistEventCallback_(int event, byte[] info, int info_len,
+void onNuiAssistEventCallback(NuiEvent event, String info, int info_len,
                                byte[] data);
 ```
 
@@ -516,7 +516,7 @@ void onNuiAssistEventCallback_(int event, byte[] info, int info_len,
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
-| `event` | `int` | `NuiEvent`事件 |
+| `event` | `NuiEvent` | `NuiEvent`事件 |
 | `info` | `String` | 无需关注该参数。 |
 | `info_len` | `int` | 无需关注该参数。 |
 | `data` | `byte[]` | 辅助数据，比如AEC回声消除后的音频数据。 |

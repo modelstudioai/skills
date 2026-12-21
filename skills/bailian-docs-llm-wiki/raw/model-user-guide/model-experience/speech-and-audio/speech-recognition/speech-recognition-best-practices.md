@@ -287,6 +287,10 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class RecognitionPoolExample {
+    private static final int SAMPLE_RATE = 16000;
+    private static final int CHUNK_MS = 100;
+    private static final int CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS / 1000 * 2; // 单声道 PCM16
+
     private static final int WORKERS = 3;
     private static final int TASKS = 9;
     private static final int COMPLETION_TIMEOUT_SECONDS = 60;
@@ -373,7 +377,7 @@ public class RecognitionPoolExample {
         try (InputStream input = Files.newInputStream(audio)) {
             RecognitionParam param = RecognitionParam.builder()
                     .model("qwen-audio-3.1-asr-flash-streaming")
-                    .apiKey(apiKey).format("pcm").sampleRate(16000).build();
+                    .apiKey(apiKey).format("pcm").sampleRate(SAMPLE_RATE).build();
             ResultCallback<RecognitionResult> callback = new ResultCallback<RecognitionResult>() {
                 @Override
                 public void onEvent(RecognitionResult result) {
@@ -394,16 +398,15 @@ public class RecognitionPoolExample {
                 }
             };
             recognizer.call(param, callback);
-            // 100 ms of PCM16 mono audio at 16 kHz is 3,200 bytes.
-            byte[] buffer = new byte[3200];
+            byte[] buffer = new byte[CHUNK_BYTES];
             int count;
             while ((count = input.read(buffer)) != -1) {
                 if (failure.get() != null) {
                     throw failure.get();
                 }
                 recognizer.sendAudioFrame(ByteBuffer.wrap(buffer, 0, count));
-                Thread.sleep(100);
-                buffer = new byte[3200];
+                Thread.sleep(CHUNK_MS);
+                buffer = new byte[CHUNK_BYTES];
             }
             // stop() blocks in the SDK, so apply the deadline to the stop call itself.
             long deadline = System.nanoTime()

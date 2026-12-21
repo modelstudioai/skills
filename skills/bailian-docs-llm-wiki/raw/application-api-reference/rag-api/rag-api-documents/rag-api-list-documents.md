@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-list-documents
 
 查询指定知识库中的文档列表，含文档级 Wiki 生成状态与失败原因。
 
+从列表获取文档 ID 后，可[检查库内详情](rag-api-list-file-details.md)或[为这些文档生成 Wiki](../rag-api-wiki-generation/rag-api-wiki-submit-documents.md)。查询数据集中的源文件用[查询文件列表](../rag-api-data-import/rag-api-list-file.md)。
+
 <a id="前提"></a>
 
 <a id="h-ragapi-list-documents-prereq"></a>

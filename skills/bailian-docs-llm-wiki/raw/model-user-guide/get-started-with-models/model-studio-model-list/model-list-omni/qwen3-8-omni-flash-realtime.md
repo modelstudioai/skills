@@ -46,7 +46,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen3-8-omni-flash-realtime
 
 模型调用价格请参见[模型价格](../../../test-1/model-pricing.md)。
 
-输出语音时，`qwen3.8-omni-flash-realtime` 的音频及对应文本分别按音频输出和文本输出单价计费；Qwen3.5-Omni-Realtime 系列仅对音频计费，对应文本不计费。
+输出语音时，`qwen3.8-omni-flash-realtime` 的音频及对应文本分别按音频输出和文本输出单价计费。
 
 免费额度：100 万 Token，仅适用于华北2（北京）地域。有效期为自开通百炼、模型发布或申请通过之日起 90 天内（以较晚者为准），详见[免费额度](../../../test-1/new-free-quota.md#977b13081ab56)。
 

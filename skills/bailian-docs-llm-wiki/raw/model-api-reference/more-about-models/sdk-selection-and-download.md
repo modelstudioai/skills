@@ -26,9 +26,9 @@ source_url: https://help.aliyun.com/zh/model-studio/sdk-selection-and-download
 -   Qwen-Audio-TTS/CosyVoice 语音合成
 -   Sambert 语音合成
 -   Qwen-Audio-ASR/Fun-ASR 语音识别/录音文件识别
--   Gummy 语音识别/翻译
 -   Qwen-Livetranslate-Realtime 实时音频翻译
 -   Qwen-Audio-Realtime 实时语音对话
+-   Qwen-Audio-Live 实时语音对话与任务委派（V2.7.7）
 
 各版本应用号的端侧能力如下。
 
@@ -58,7 +58,7 @@ source_url: https://help.aliyun.com/zh/model-studio/sdk-selection-and-download
 
 #### Android
 
-平台更新时间：2026-10-27。
+平台更新时间：2026-12-17。
 
 包名：`com.alibaba.idst.nui`。支持 Android 5.0 及以上版本（API Level 21），架构为 `armeabi-v7a`、`arm64-v8a`、`x86_64`。
 
@@ -72,11 +72,11 @@ source_url: https://help.aliyun.com/zh/model-studio/sdk-selection-and-download
 
 | 版本应用号 | 版本 | 下载 | MD5 |
 | --- | --- | --- | --- |
-| `039` | 2.7.6 | [V2.7.6-039-20261027\_Android\_TLS.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261027/iiskgd/V2.7.6-039-20261027_Android_TLS.tar.gz) | `e4267e1e2e159a58bf0253abe4c057da` |
-| `038` | 2.7.6 | [V2.7.6-038-20261027\_Android\_TLS.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261027/lvtdjr/V2.7.6-038-20261027_Android_TLS.tar.gz) | `f1cfea702d60dec1dd9d704386643838` |
-| `037` | 2.7.6 | [V2.7.6-037-20261027\_Android\_TLS.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261027/izmhvf/V2.7.6-037-20261027_Android_TLS.tar.gz) | `4aa0469122d0656d6ffea299d52e0ff7` |
-| `049` | 2.7.6 | [V2.7.6-049-20261027\_Android\_TLS.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261027/xrefej/V2.7.6-049-20261027_Android_TLS.tar.gz) | `31490f3e3cf230ec14a3c1ae5b01a08c` |
-| `047` | 2.7.6 | [V2.7.6-047-20261027\_Android\_TLS.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261027/yudoni/V2.7.6-047-20261027_Android_TLS.tar.gz) | `c1191f473ca119a32a8f5078b9b4fc28` |
+| `039` | 2.7.7 | [V2.7.7-039-20261217\_Android\_TLS.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94eb.gz) | `0d5018c6287892466a02c8cf57d1df5d` |
+| `038` | 2.7.7 | [V2.7.7-038-20261217\_Android\_TLS.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94d7.gz) | `d239eab71446b5825ad8c4a07b73f337` |
+| `037` | 2.7.7 | [V2.7.7-037-20261217\_Android\_TLS.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94c7.gz) | `b29e48b786731d80ab168ec6d9512002` |
+| `049` | 2.7.7 | [V2.7.7-049-20261217\_Android\_TLS.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94ef.gz) | `81942201ab9617928f6c192ab239903b` |
+| `047` | 2.7.7 | [V2.7.7-047-20261217\_Android\_TLS.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94d3.gz) | `a7e5ed00c279ab6bd6517fd2e5b334ba` |
 
 <a id="改名整合包"></a>
 
@@ -96,7 +96,7 @@ source_url: https://help.aliyun.com/zh/model-studio/sdk-selection-and-download
 
 #### iOS
 
-平台更新时间：2026-10-26。
+平台更新时间：2026-12-17。
 
 最低支持 iOS 12，架构为 `arm64-device`、`arm64-simulator`、`x86_64-simulator`。
 
@@ -110,11 +110,11 @@ source_url: https://help.aliyun.com/zh/model-studio/sdk-selection-and-download
 
 | 版本应用号 | 版本 | 下载 | MD5 |
 | --- | --- | --- | --- |
-| `039` | 2.7.6 | [V2.7.6-039-20261026\_iOS\_TLS.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261027/dtvkml/V2.7.6-039-20261026_iOS_TLS.tar.gz) | `89853d24a05bbc60d488cfc38fcd097f` |
-| `038` | 2.7.6 | [V2.7.6-038-20261026\_iOS\_TLS.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261027/vzecoc/V2.7.6-038-20261026_iOS_TLS.tar.gz) | `fb45f51aa78b907c641c3b7b1c78ae1c` |
-| `037` | 2.7.6 | [V2.7.6-037-20261026\_iOS\_TLS.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261027/rjhipo/V2.7.6-037-20261026_iOS_TLS.tar.gz) | `a4a73c7c87be781d450a73865fe0fe7f` |
-| `049` | 2.7.6 | [V2.7.6-049-20261026\_iOS\_TLS.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261027/spcfhl/V2.7.6-049-20261026_iOS_TLS.tar.gz) | `bb751b35b2d211385072affa2b97d9ab` |
-| `047` | 2.7.6 | [V2.7.6-047-20261026\_iOS\_TLS.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261027/dbnffx/V2.7.6-047-20261026_iOS_TLS.tar.gz) | `98b5e7354edd95b2249efe2e37dc5c0f` |
+| `039` | 2.7.7 | [V2.7.7-039-20261217\_iOS\_TLS.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94e9.gz) | `36cf4f74ee5e2a8339180ad3ce62054b` |
+| `038` | 2.7.7 | [V2.7.7-038-20261217\_iOS\_TLS.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94d5.gz) | `7a5766ec35bca3e94b5369d19a798080` |
+| `037` | 2.7.7 | [V2.7.7-037-20261217\_iOS\_TLS.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94dd.gz) | `12cb91f66bb92d23915a30a143010a0a` |
+| `049` | 2.7.7 | [V2.7.7-049-20261217\_iOS\_TLS.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94ed.gz) | `2b6140b733d6758f39f86e1537b16363` |
+| `047` | 2.7.7 | [V2.7.7-047-20261217\_iOS\_TLS.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94d1.gz) | `e288b9cf25da84b566854c5bd8ff32aa` |
 
 <a id="改名整合包-2"></a>
 
@@ -134,7 +134,7 @@ source_url: https://help.aliyun.com/zh/model-studio/sdk-selection-and-download
 
 #### HarmonyOS
 
-平台更新时间：2026-10-15。
+平台更新时间：2026-12-17。
 
 <a id="sec-tabs-4"></a>
 
@@ -146,9 +146,9 @@ source_url: https://help.aliyun.com/zh/model-studio/sdk-selection-and-download
 
 | 版本应用号 | 版本 | 下载 | MD5 |
 | --- | --- | --- | --- |
-| `037` | 2.7.5 | [2.7.5-037-20261015\_Harmony.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261016/eogmyr/2.7.5-037-20261015_Harmony.tar.gz) | `39871fc03d544097e70c8348f24a16e4` |
-| `047` | 2.7.5 | [2.7.5-047-20261015\_Harmony.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261015/hizley/2.7.5-047-20261015_Harmony.tar.gz) | `ed8809877ada63dbddde7adc8e414d4c` |
-| `049` | 2.7.5 | [2.7.5-049-20261015\_Harmony.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261015/wgnamq/2.7.5-049-20261015_Harmony.tar.gz) | `495f678e3b33ec1ef1b5d091703d8e33` |
+| `037` | 2.7.7 | [2.7.7-037-20261217\_Harmony.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94c5.gz) | `10d9ffe1e29c4c1a3520e9ed4f62093b` |
+| `047` | 2.7.7 | [2.7.7-047-20261217\_Harmony.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94c6.gz) | `dfab8d0a7b2a7a8ac2fb63e8f125d59e` |
+| `049` | 2.7.7 | [2.7.7-049-20261217\_Harmony.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94d8.gz) | `a2b3ef231e3a82283332bb795a8c102f` |
 
 <a id="改名整合包-3"></a>
 
@@ -164,59 +164,50 @@ source_url: https://help.aliyun.com/zh/model-studio/sdk-selection-and-download
 
 #### Flutter
 
-平台更新时间：2026-10-23。
+平台更新时间：2026-10-27。
 
 | 版本应用号 | 版本 | 下载 | MD5 |
 | --- | --- | --- | --- |
-| `037` | 2.7.5 | [flutter\_neonui\_sdk\_V2.7.5\_20261023.tar.gz](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20261023/ceocie/flutter_neonui_sdk_V2.7.5_20261023.tar.gz) | `917e80c3cb5bc8ab7d95ca2d9522643b` |
+| `037` | 2.7.6 | [flutter\_neonui\_sdk\_V2.7.5\_20261027.tar.gz](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f94da.gz) | `c8f39356a6ec0dd3a3095ac3676b3e68` |
 
 <a id="更新说明"></a>
 
 ## 更新说明
 
-<a id="v2-7-6"></a>
+V2.7.7
 
-### V2.7.6
+-   新增对 Qwen-Audio-Live 实时语音对话与任务委派的支持。
+-   增强 SDK 安全性，改善回声消除效果。
+
+V2.7.6
 
 -   非实时识别支持 Qwen-Audio-ASR 新模型。
 
-<a id="v2-7-5"></a>
-
-### V2.7.5
+V2.7.5
 
 -   优化实时识别断网续传功能。
 -   支持 Qwen-Audio-ASR 新模型。
 -   修复万能参数设置接口失效的问题。
 
-<a id="v2-7-4"></a>
-
-### V2.7.4
+V2.7.4
 
 -   新增 Qwen-Audio-Realtime 实时语音对话。
 -   支持百炼新版工作空间域名。
 
-<a id="v2-7-3"></a>
-
-### V2.7.3
+V2.7.3
 
 -   新增实时音频翻译功能。
 -   新增断网续传功能和断网报错。
 
-<a id="v2-7-2"></a>
-
-### V2.7.2
+V2.7.2
 
 -   修复缺陷。
 
-<a id="v2-7-1"></a>
-
-### V2.7.1
+V2.7.1
 
 -   修复缺陷。
 
-<a id="v2-7-0"></a>
-
-### V2.7.0
+V2.7.0
 
 -   新增百炼语音识别与语音合成支持。
 -   语音合成新增将 Opus 和 MP3 解码为 PCM 的能力。

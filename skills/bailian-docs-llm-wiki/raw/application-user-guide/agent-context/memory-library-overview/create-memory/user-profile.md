@@ -24,6 +24,8 @@ source_url: https://help.aliyun.com/zh/model-studio/memory/user-profile
 
 创建画像模板 → 添加对话并提取 → 获取用户画像。
 
+以下 cURL 示例在[创建画像模板](../../../../application-api-reference/long-term-memory-new/profiles-overview/create-schema.md)时将 `extract_scene` 设为 `efficient`（高效指令执行），优先遵循抽取指令并降低响应延迟。如果希望模型主动识别用户信息并智能更新画像，可选择 `intelligent`（记忆智能抽取）。这两个值都不应传给 `AddMemory` 的 `extract_mode`。
+
 <a id="fig-code-group"></a>
 
 <a id="fig-code-group-curl-tab"></a>

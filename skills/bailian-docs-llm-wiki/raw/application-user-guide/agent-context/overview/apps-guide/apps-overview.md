@@ -72,6 +72,12 @@ Connector 支持的全部 App、各自的接入方式与准备条件。
 | [MySQL](database.md) | 连接 MySQL 数据库并执行 SQL 查询 | MySQL 实例与 DMS 录入 |
 | [PostgreSQL](database.md) | 连接 PostgreSQL 数据库并执行 SQL 查询 | PostgreSQL 实例与 DMS 录入 |
 | [PolarDB-X 2.0](database.md) | 连接 PolarDB-X 2.0 分布式数据库 | PolarDB-X 2.0 实例与 DMS 录入 |
+| [PolarDB MySQL版](database.md) | 连接 PolarDB MySQL 版数据库并执行 SQL 查询 | PolarDB MySQL 版实例与 DMS 录入 |
+| [PolarDB PostgreSQL版](database.md) | 连接 PolarDB PostgreSQL 版数据库并执行 SQL 查询 | PolarDB PostgreSQL 版实例与 DMS 录入 |
+| [SQL Server](database.md) | 连接 SQL Server 数据库并执行 SQL 查询 | SQL Server 实例与 DMS 录入 |
+| [AnalyticDB MySQL版](database.md) | 连接 AnalyticDB MySQL 版数据库并执行 SQL 查询 | AnalyticDB MySQL 版实例与 DMS 录入 |
+| [AnalyticDB PostgreSQL版](database.md) | 连接 AnalyticDB PostgreSQL 版数据库并执行 SQL 查询 | AnalyticDB PostgreSQL 版实例与 DMS 录入 |
+| [MariaDB](database.md) | 连接 MariaDB 数据库并执行 SQL 查询 | MariaDB 实例与 DMS 录入 |
 
 连接对话框的 **选择数据来源** 提供从 DMS 导入数据源，说明是快速导入 DMS 中已经创建的数据源，通过 DMS 统一管理各类数据源。
 
@@ -110,6 +116,9 @@ Connector 支持的全部 App、各自的接入方式与准备条件。
 | --- | --- | --- |
 | [云效](yunxiao.md) | 访问 Codeup 代码库、分支、提交与合并请求 | 浏览器已登录云效，账号在目标组织内 |
 | [腾讯文档](tencent-docs.md) | 读取、创建和编辑腾讯文档 | 浏览器能访问腾讯文档，授权时登录腾讯文档账号 |
+| [Flomo](flomo.md) | 访问 flomo 笔记 | 浏览器能访问 flomo，授权时登录 flomo 账号 |
+| [GitHub](github.md) | 访问 GitHub 代码仓库与协作内容 | 浏览器能访问 GitHub，授权时登录 GitHub 账号 |
+| [Notion](notion.md) | 访问 Notion 工作区内容 | 浏览器能访问 Notion，授权时登录 Notion 账号 |
 
 > **说明**
 >

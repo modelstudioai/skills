@@ -82,3 +82,44 @@ Managed Agents 的费用由四部分组成，分别独立计费。
 ## 查看用量
 
 在控制台 [用量](https://bailian.console.aliyun.com/managed-agent/usage) 页面查看运行时长、交互轮数、Token 用量、模型用量和工具调用明细。也可调用 [Usage API](../../application-api-reference/managed-agents-api/usage-api.md) 获取相同口径的数据：`POST /usage/summary` 获取工作空间、Agent 或 Session 的汇总，`POST /usage/trend` 按小时、UTC+8 自然日或自然月查看变化。实际费用以控制台账单为准。
+
+<a id="账单出账与对账"></a>
+
+<a id="h-billing-reconciliation"></a>
+
+## 账单出账与对账
+
+Managed Agents 的四类费用分别出账到不同的商品。在[费用与成本](https://billing-cost.console.aliyun.com/home)的[账单详情](https://billing-cost.console.aliyun.com/finance/expense-report/expense-detail)中按以下口径筛选和对账。
+
+| 计费项 | 商品名称（商品 Code） | 计费项名称 | 在账单中识别归属 |
+| --- | --- | --- | --- |
+| 会话运行时费 | **Agent运行时**（`agent_managedagent_public_cn`） | 会话运行时费 | 实例 ID（出账粒度）以英文分号 `;` 分隔，格式如 `llm-xxx;sesn_xxx;duration;managed agent`（历史会话末段为 `agent`） |
+| 沙箱持久化 | **Agent运行时**（`agent_managedagent_public_cn`） | 快照保存时长 | 按商品名称 **Agent运行时** 和计费项名称 **快照保存时长** 筛选，并结合业务空间 ID 核对归属 |
+| 模型调用费 | **百炼大模型推理**（`sfm_inference_public_cn`） | 大模型文本消耗量 | 实例 ID（出账粒度）第 5 段调用渠道为 `managed agent`，字段规则见[解读关键字段（模型推理账单）](../../model-user-guide/test-1/bill-query-and-cost-management.md#cedcb54e55m2y) |
+| 工具及 MCP 调用费 | **阿里云百炼自研工具**（`sfm_plugin_public_cn`） | 调用次数 | 实例 ID 以英文分号 `;` 分隔，例如 `;llm-xxx;tool_search_pro_count;agent_mcp_count;managed_agent-sesn_xxx`，实例配置包含 `调用次数模式:增强联网搜索`；内置工具 `web_search` 按 MCP 服务「联网搜索增强版」（`EnhancedSearch`）出账，与 MCP 服务共享免费额度；`web_fetch` 限时免费，暂不产生单独账单项 |
+
+> **说明**
+>
+> 账单中的实例 ID 以英文分号分隔的各段取值核对归属；同一工作空间的费用可结合实例 ID 中的业务空间 ID（`llm-xxx`）和账单的实例标签分账核对。实际出账字段以阿里云账单详情展示为准。
+
+<a id="免费额度抵扣"></a>
+
+<a id="h-billing-free-quota"></a>
+
+### 免费额度抵扣
+
+在[账单详情](https://billing-cost.console.aliyun.com/finance/expense-report/expense-detail)页面点击账单列表右上角的设置图标，在**用量信息**中勾选**用量**；筛选商品名称 **Agent运行时** 后，**费用类型**为**免费额度**的记录即 10 小时运行时额度的抵扣记录，**用量**为已抵扣的运行时长（单位小时）。免费额度仅抵扣会话运行时费；用尽后，同一计费项按 0.5 元/小时正常出账。
+
+<a id="对账示例"></a>
+
+<a id="h-billing-reconcile-example"></a>
+
+### 对账示例
+
+例如某月账单筛选商品名称 **Agent运行时** 后包含以下记录：
+
+-   费用类型为**免费额度**、计费项名称为**会话运行时费**：用量 2 小时，应付金额 0 元。
+-   费用类型为**按量付费**、计费项名称为**会话运行时费**：用量 4 小时，应付金额 2 元。
+-   计费项名称为**快照保存时长**：用量 72 小时，应付金额 72 × 0.003 = 0.216 元。
+
+核对结果：运行时长共 6 小时，其中 2 小时由免费额度抵扣，会话运行时费应付 2 元；沙箱持久化费应付 0.216 元。模型调用费在商品名称 **百炼大模型推理** 下核对实例 ID 第 5 段为 `managed agent` 的记录，工具调用费在商品名称 **阿里云百炼自研工具** 下核对内置 `web_search` 的**增强联网搜索**调用次数记录。

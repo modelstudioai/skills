@@ -29,7 +29,7 @@ DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，�
 | 输入模态 | **Text** **Image** | 输出模态 | **Text** |
 | Function Calling | 支持 | 结构化输出 | 支持 |
 | 联网搜索 | 支持 | 前缀续写 | 不支持 |
-| cache缓存 | 支持 | 批量推理 | 不支持 |
+| cache缓存 | 仅隐式缓存 | 批量推理 | 不支持 |
 
 <a id="新加坡"></a>
 
@@ -44,7 +44,7 @@ DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，�
 | 输入模态 | **Text** **Image** | 输出模态 | **Text** |
 | Function Calling | 支持 | 结构化输出 | 支持 |
 | 联网搜索 | 支持 | 前缀续写 | 不支持 |
-| cache缓存 | 支持 | 批量推理 | 不支持 |
+| cache缓存 | 仅隐式缓存 | 批量推理 | 不支持 |
 
 <a id="德国-法兰克福"></a>
 
@@ -59,7 +59,7 @@ DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，�
 | 输入模态 | **Text** **Image** | 输出模态 | **Text** |
 | Function Calling | 支持 | 结构化输出 | 支持 |
 | 联网搜索 | 支持 | 前缀续写 | 不支持 |
-| cache缓存 | 支持 | 批量推理 | 不支持 |
+| cache缓存 | 仅隐式缓存 | 批量推理 | 不支持 |
 
 <a id="美国-弗吉尼亚"></a>
 
@@ -74,7 +74,7 @@ DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，�
 | 输入模态 | **Text** **Image** | 输出模态 | **Text** |
 | Function Calling | 支持 | 结构化输出 | 支持 |
 | 联网搜索 | 支持 | 前缀续写 | 不支持 |
-| cache缓存 | 支持 | 批量推理 | 不支持 |
+| cache缓存 | 仅隐式缓存 | 批量推理 | 不支持 |
 
 <a id="日本-东京"></a>
 
@@ -89,7 +89,7 @@ DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，�
 | 输入模态 | **Text** **Image** | 输出模态 | **Text** |
 | Function Calling | 支持 | 结构化输出 | 支持 |
 | 联网搜索 | 支持 | 前缀续写 | 不支持 |
-| cache缓存 | 支持 | 批量推理 | 不支持 |
+| cache缓存 | 仅隐式缓存 | 批量推理 | 不支持 |
 
 <a id="中国香港"></a>
 
@@ -102,7 +102,17 @@ DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，�
 | 输入模态 | **Text** **Image** | 输出模态 | **Text** |
 | Function Calling | 支持 | 结构化输出 | 支持 |
 | 联网搜索 | 支持 | 前缀续写 | 不支持 |
-| cache缓存 | 支持 | 批量推理 | 不支持 |
+| cache缓存 | 仅隐式缓存 | 批量推理 | 不支持 |
+
+<a id="图片输入"></a>
+
+<a id="deepseek-image-input"></a>
+
+## 图片输入
+
+`deepseek-v4.1-flash` 和 `deepseek-v4.1-flash-1017` 支持通过 OpenAI 兼容接口和 DashScope 原生接口传入图片。`detail` 支持 `auto`、`low`、`high` 和 `original`，其中 `original` 与 `high` 使用相同的图像处理策略，与 DeepSeek 官方兼容，迁移时无需修改该参数。省略 `detail` 或使用 `auto`、`low`、`high` 的既有行为保持不变。
+
+参数位置和请求示例请参见[DeepSeek V4.1 图片处理精度](../../../model-experience/text-generation-model/vision.md#deepseek-image-detail)。
 
 <a id="上下文限制"></a>
 
@@ -120,7 +130,7 @@ DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，�
 
 本文仅展示模型调用原价，不包含限时优惠等活动信息，请前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)查看活动优惠。
 
-错峰时段为东八区 22:00 至次日 8:00，其余时段为忙时。
+忙时为 UTC+8 周一至周五 9:00–12:00、14:00–18:00，其余时段为闲时。周末（含调休补班的周末）及中国法定节假日全天为闲时。
 
 <a id="sec-tabs-2"></a>
 
@@ -306,6 +316,8 @@ DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，�
 
 ## 快照版本
 
+不带日期后缀的 `deepseek-v4.1-flash` 当前对应的快照模型为 `deepseek-v4.1-flash-1017`，预计将于 2026 年 12 月 22 日切换为 `deepseek-v4.1-flash-1214`。
+
 <a id="deepseek-v4-1-flash-1017"></a>
 
 <a id="deepseek-v41-flash-1017"></a>
@@ -434,7 +446,7 @@ DeepSeek-V4.1-Flash-1017 是 V4.1-Flash 的最新迭代版本，通过基于自�
 
 本文仅展示模型调用原价，不包含限时优惠等活动信息，请前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)查看活动优惠。
 
-错峰时段（闲时）为 UTC+8 22:00 至次日 08:00，其余时段为忙时。
+忙时为 UTC+8 周一至周五 9:00–12:00、14:00–18:00，其余时段为闲时。周末（含调休补班的周末）及中国法定节假日全天为闲时。
 
 <a id="sec-tabs-5"></a>
 
@@ -563,10 +575,7 @@ DeepSeek-V4.1-Flash-1017 是 V4.1-Flash 的最新迭代版本，通过基于自�
 
 #### 华北2（北京）
 
-| 参数 | 值 |
-| --- | --- |
-| RPM（每分钟请求数） | 15000 |
-| TPM（每分钟tokens） | 1200000 |
+本地域采用动态限流机制，TPM 限流值按百炼平台月消费额度分档，RPM 限额较高、正常使用不会触发限流。各档位数值请参见[动态限流](../../rate-limit.md)。
 
 <a id="新加坡-6"></a>
 
@@ -774,7 +783,7 @@ DeepSeek-V4.1-Flash-1214 是 V4.1-Flash 系列的最新迭代版本，重点增�
 
 本文仅展示模型调用原价，不包含限时优惠等活动信息，请前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)查看活动优惠。
 
-错峰时段（闲时）为 UTC+8 22:00 至次日 08:00，其余时段为忙时。
+忙时为 UTC+8 周一至周五 9:00–12:00、14:00–18:00，其余时段为闲时。周末（含调休补班的周末）及中国法定节假日全天为闲时。
 
 <a id="sec-tabs-8"></a>
 

@@ -560,3 +560,18 @@ Qwen-Audio-TTS、Qwen-Audio-Realtime 和 CosyVoice 使用相同的音色查询�
 -   **Qwen-Audio-TTS / Qwen-Audio-Realtime / CosyVoice**：创建音色免费。使用复刻音色合成语音或进行实时语音对话时，按目标模型计费。具体费用请参见[模型计费](../../../../test-1/model-pricing.md)。
     
 -   **MiniMax**：音色复刻本身不计费。复刻请求生成的试听音频按同步语音合成单价计费；首次使用复刻音色进行语音合成时，扣除 9.9 元音色解锁费用，且无免费额度。
+    
+
+<a id="常见问题"></a>
+
+## 常见问题
+
+<a id="音色复刻支持直接录制声音吗"></a>
+
+<a id="faq-console-voice-cloning-input"></a>
+
+### 音色复刻支持直接录制声音吗？
+
+支持。在[百炼音色复刻控制台](https://bailian.console.aliyun.com/cn-beijing/model/experience/voice/sound-cloning)，您可以选择**上传声音**或**录制声音**进行音色复刻。
+
+本文介绍的上传音频方式适用于通过 API 进行音色复刻的场景。

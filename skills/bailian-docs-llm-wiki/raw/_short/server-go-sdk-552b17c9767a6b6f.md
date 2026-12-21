@@ -333,8 +333,8 @@ func (d *MultiModalDialog) RequestToRespond(
 | 字段 | 类型 | 必选 | 描述 |
 | --- | --- | --- | --- |
 | `UserDefinedParams` | map | 否 | 设置需要透传给agent的参数，各类agent传递的参数参考[调用官方Agent](official-agent-297b22931e69e622.md)文档说明。可以在extra\_config子节点中设置对话扩展参数，目前支持enable\_web\_search，表示是否开启联网搜索。这里的设置优先级更高，会覆盖管控台配置。 |
-| `UserPromptParams` | map | 否 | 用于设置用户自定义prompt变量，由用户自定义设置json中的key和value。管控台上配置自定义prompt变量的方法参考[应用配置-提示词](multimodal-app-configuration-8919f99b339e17da.md#cbbc5f73caixw) |
-| `UserQueryParams` | map | 否 | 用于设置用户自定义对话变量，由用户自定义设置json中的key和value。管控台上配置自定义对话变量的方法参考[应用配置-对话变量](multimodal-app-configuration-8919f99b339e17da.md#6abc9330e2yx9) |
+| `UserPromptParams` | map | 否 | 用于设置用户自定义prompt变量，由用户自定义设置json中的key和value。管控台上配置自定义prompt变量的方法参考[项目配置-提示词](multimodal-app-configuration-8919f99b339e17da.md#cbbc5f73caixw) |
+| `UserQueryParams` | map | 否 | 用于设置用户自定义对话变量，由用户自定义设置json中的key和value。管控台上配置自定义对话变量的方法参考[项目配置-对话变量](multimodal-app-configuration-8919f99b339e17da.md#6abc9330e2yx9) |
 | `PassThroughParams` | map | 否 | 其他参数通过透传方式传递 |
 
 <a id="构建参数示例"></a>

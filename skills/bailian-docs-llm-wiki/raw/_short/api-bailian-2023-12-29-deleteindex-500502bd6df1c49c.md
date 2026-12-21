@@ -99,8 +99,8 @@ POST /{WorkspaceId}/index/delete HTTP/1.1
 
 ```text
 {
-  "Code": "Index.InvalidParameter",
-  "Message": "Required parameter(%s) missing or invalid, please check the request parameters.",
+  "Code": "Success",
+  "Message": "success",
   "RequestId": "17204B98-xxxx-4F9A-8464-2446A84821CA",
   "Status": 200,
   "Success": true

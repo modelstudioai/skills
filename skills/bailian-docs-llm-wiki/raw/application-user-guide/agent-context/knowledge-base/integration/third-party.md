@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag/third-party
 
 将 RAG 知识库接入 Dify、Coze、n8n、LangChain 等平台
 
+先用[知识库 ID 直检](../../../../application-api-reference/rag-api/knowledge/rag-api-retrieve.md)或[检索服务 ID](../../../../application-api-reference/rag-api/knowledge/knowledgesearch.md)取得一条已知结果。接入第三方后使用同一问题，核对来源文档和切片。使用 MCP 时请准备[服务地址和认证信息](channels.md#h-ragchannels-mcp)。AgentScope 接入见[中间件示例](knowledge-as-memory.md)。
+
 <a id="dify"></a>
 
 <a id="h-ragthird-dify"></a>
@@ -50,7 +52,7 @@ Coze 支持通过 MCP 或自定义 API 插件接入。
 
 1.  在 Coze 中创建自定义插件
 2.  配置 HTTP 请求指向 DashScope 检索接口
-3.  映射输入参数（`query`、`top_k`）和输出参数（切片列表）
+3.  直检时传入 `index_id`、`query` 和 `top_k`，将 `data.nodes` 映射为切片列表。调用检索服务时改用 `agent_id` 与 `query`。
 
 <a id="n8n"></a>
 
@@ -100,7 +102,9 @@ class DashScopeRetriever:
                 "query": query,
                 "top_k": 5,
             },
+            timeout=45,
         )
+        resp.raise_for_status()
         nodes = resp.json().get("data", {}).get("nodes", [])
         return [{"page_content": n["text"], "metadata": n.get("metadata", {})} for n in nodes]
 ```

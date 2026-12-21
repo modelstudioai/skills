@@ -88,8 +88,8 @@ POST /{WorkspaceId}/chunk/create HTTP/1.1
 ```json
 {
   "RequestId": "35A267BF-xxxx-54DB-8394-AA3B0742D833",
-  "Code": "Index.InvalidParameter",
-  "Message": "Required parameter(%s) missing or invalid, please check the request parameters.",
+  "Code": "Success",
+  "Message": "success",
   "Success": true,
   "Data": true,
   "Status": "200"

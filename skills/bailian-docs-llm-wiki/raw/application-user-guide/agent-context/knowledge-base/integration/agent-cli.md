@@ -2,9 +2,9 @@
 source_url: https://help.aliyun.com/zh/model-studio/rag/agent-cli
 ---
 
-# 快速配置到 Agent
+# 安装知识库 Skill
 
-面向 AI agent。读完本文即可自主完成 Knowledge Studio Skill 的安装、凭证配置与可用性验证，装完重启即可在对话中检索与问答知识库。
+为 Qoder 或 Claude Code 安装知识库 Skill，配置凭据并测试调用。
 
 <a id="前置要求"></a>
 
@@ -12,11 +12,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag/agent-cli
 
 ## 前置要求
 
-以下三项全部就绪后，Skill 才能真正调通：
-
 1.  **Node.js ≥18** —— [下载安装](https://nodejs.org/)
-2.  **已开通阿里云百炼知识库服务** —— 访问[知识库页面](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)，点击 **立即开通**，等待 1–2 分钟生效。未开通时调用会返回 `403 Forbidden`
-3.  **DashScope API Key** —— 在 [API Key 页](https://bailian.console.aliyun.com/?tab=model#/api-key)创建，格式 `sk-xxx`。注意：`sk-sp-xxx` 是 Coding Plan Key，**不支持**知识库服务
+2.  **知识库服务**。访问[知识库页面](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)。如果页面显示**立即开通**，单击该按钮并等待 1–2 分钟生效。未开通时调用会返回 `403 Forbidden`
+3.  **DashScope API Key** —— 在 [API Key 页](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)创建，格式 `sk-xxx`。注意：`sk-sp-xxx` 是 Coding Plan Key，**不支持**知识库服务
 
 <a id="安装-skill"></a>
 
@@ -117,7 +115,7 @@ npx skills ls -g       # 全局
 
 > **重要**
 >
-> Skill 装好后必须重启 Agent 客户端才会加载。Agent 无法自行重启，请提示读者手动重启 Claude Code / Grok Build / Qoder 等。
+> 安装后重启 Claude Code、Grok Build 或 Qoder，使客户端加载 Skill。
 
 <a id="装好后怎么用"></a>
 
@@ -131,6 +129,8 @@ npx skills ls -g       # 全局
 -   “检索『产品文档』知识库，问：支持哪些认证方式？”
 
 Skill 会先列出知识库（返回 `id` 与 `name`），再按问题检索相关切片并组织答案，末尾标注来源（库名；文档名；章节名）。
+
+先用一个能从源文件直接回答的问题测试。确认返回了预期的库名和文档名。若找不到 Skill，先查安装目录和客户端重启状态。若能调用但看不到目标库，核对[凭证与业务空间](../../../../application-api-reference/rag-api/rag-api-authentication.md)，再查[文档状态](../data-connection-overview/documents.md#h-ragdoc-status)。
 
 <a id="排错"></a>
 

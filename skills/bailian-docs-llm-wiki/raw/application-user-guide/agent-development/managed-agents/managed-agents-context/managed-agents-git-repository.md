@@ -67,6 +67,8 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-git-repositor
 
 控制台自动生成挂载路径，通常在 `/workspace/<仓库名>`；指定非默认分支时可能带分支后缀。实际路径以会话返回的资源信息为准。
 
+Git 仓库在创建会话时检出到沙箱，每个会话使用独立检出。
+
 智能体在工具调用中按实际路径访问。可以在系统提示词中直接告知路径，例如：仓库位于 `/workspace/project`。
 
 <a id="通过-api-挂载"></a>

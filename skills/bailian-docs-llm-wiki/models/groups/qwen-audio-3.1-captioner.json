@@ -39,8 +39,12 @@
       "qpmInfo": {
         "model-default-actual": {
           "count_limit_period": 1,
+          "async_user_queue_limit": 500,
+          "async_task_pending_timeout": 180,
           "count_limit": 10,
-          "type": "model-default"
+          "async_task_timeout": 120,
+          "type": "model-default",
+          "async_user_concurrency_limit": 100
         }
       },
       "priceTimeBands": [

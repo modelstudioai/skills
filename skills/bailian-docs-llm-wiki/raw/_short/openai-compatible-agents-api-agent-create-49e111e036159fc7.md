@@ -349,6 +349,7 @@ Web Search 工具配置，返回 `type` 和已保存的配置
 | 千问 | qwen3.7-max | 推理模型、文本生成 |
 | 千问 | qwen3.7-plus | 推理模型、视觉理解、文本生成 |
 | 千问 | qwen3.6-plus | 推理模型、视觉理解、文本生成 |
+| DeepSeek | deepseek-v4.1-flash-1214 | 推理模型、视觉理解、文本生成 |
 | DeepSeek | deepseek-v4-pro | 推理模型、文本生成 |
 | 智谱 AI | glm-5.3 | 推理模型、文本生成 |
 | 智谱 AI | glm-5.2 | 推理模型、文本生成 |

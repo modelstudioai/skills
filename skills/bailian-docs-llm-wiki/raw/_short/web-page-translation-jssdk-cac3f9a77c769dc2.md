@@ -219,7 +219,7 @@ SDK 提供两种翻译模式：
 | `lazyload` | `boolean` | 否 | 是否启用懒加载翻译 |
 | `lazyOffset` | `number` | 否 | 懒加载视口偏移（px） |
 | `lazySelectors` | `string \| string[]` | 否 | 懒翻译选择器（当前版本为预留字段，建议优先使用 `targetSelectors`） |
-| `dynamic` | `boolean` | 否 | 是否监听 DOM 变化并自动翻译 |
+| `dynamic` | `boolean` | 否 | 是否监听 DOM 变化并自动翻译，默认开启；传入 `false` 关闭 |
 | `translateDelay` | `number` | 否 | 初始化等待/动态翻译节流延迟（ms） |
 | `rules` | `Array<{ selector; style?; className? }>` | 否 | 页面翻译规则（作用于原文容器） |
 | `onBeforeInsertTrans` | `(ctx) => void \| HTMLElement \| Promise<...>` | 否 | 插入译文前回调 |
@@ -244,7 +244,7 @@ SDK 提供两种翻译模式：
 | `lazyload` | `boolean` | 否 | 是否启用懒加载翻译 |
 | `lazyOffset` | `number` | 否 | 懒加载视口偏移（px） |
 | `lazySelectors` | `string \| string[]` | 否 | 懒翻译选择器（当前版本为预留字段，建议优先使用 `targetSelectors`） |
-| `dynamic` | `boolean` | 否 | 是否监听 DOM 变化并自动翻译 |
+| `dynamic` | `boolean` | 否 | 是否监听 DOM 变化并自动翻译，默认开启；传入 `false` 关闭 |
 | `translateDelay` | `number` | 否 | 初始化等待/动态翻译节流延迟（ms） |
 | `extraBlockSelectors` | `string \| string[]` | 否 | 强制按 block 方式插入译文（独占一行） |
 | `extraInlineSelectors` | `string \| string[]` | 否 | 强制按 inline 方式插入译文（同行展示） |
@@ -1088,7 +1088,7 @@ public class NodeSignature {
 -   **目标与排除选择器要收敛**：`targetSelectors` 建议限定业务容器，`excludeSelectors` 排除导航、代码块、编辑区等。
 -   **避免翻译敏感区域**：如输入框、编辑器、业务脚本节点、模板容器。
 -   **Hook 里避免重逻辑**：`onTranslatingStart/End` 触发频率高，避免耗时操作阻塞主线程。
--   **动态内容场景建议开启**`dynamic`：适配懒渲染和流式加载页面。
+-   **动态内容自动翻译默认开启**：`dynamic` 适配懒渲染和流式加载页面；如需关闭动态监听，传入 `false`。
 
 <a id="常见问题"></a>
 
@@ -1106,6 +1106,16 @@ public class NodeSignature {
 -   检查 `targetSelectors` 是否命中。
 -   检查 `excludeSelectors` 是否误伤目标区域。
 -   检查签名接口是否返回合法请求结构。
+-   检查目标区域是否通过 `display: none` 隐藏：隐藏节点在切换为可见后自动翻译。
+
+<a id="隐藏区域和切换选项卡时如何翻译"></a>
+
+<a id="hidden-tab-translation"></a>
+
+### 隐藏区域和切换选项卡时如何翻译？
+
+-   初始加载时翻译页面中未通过 `display: none` 隐藏的内容。通过 `display: none` 隐藏的节点（如未激活的选项卡面板）在切换显示后自动翻译，无需重新调用。
+-   脚本动态插入的 DOM 节点由 `dynamic` 自动翻译（默认开启）。如需关闭动态监听，传入 `dynamic: false`。
 
 <a id="rules-hooks-未生效"></a>
 

@@ -66,7 +66,7 @@ bl --version
 which bl   # Windows 可用 where bl
 ```
 
-后续可随时执行 `bl update` 检查并更新 CLI 到最新版本。
+后续可随时执行 `bl update` 检查并更新 CLI 到最新版本。普通命令仅在交互式终端中自动更新；CI、管道和 Agent 等非交互运行会保留已安装版本并只提示，需要升级时显式运行 `bl update`。
 
 > **说明**
 >
@@ -233,7 +233,7 @@ npx skills@1.5.18 add modelstudioai/cli --skill '*' -g
     bl auth login --config token-plan --api-key <你的_API_Key>
     ```
     
-    登录命令会先测试 Key 可用性，通过后才保存。`token-plan` Profile 已内置默认 Base URL，无需额外配置接入地址。
+    登录命令会先测试 Key 可用性，通过后才保存。`token-plan` Profile 已内置默认 Base URL，无需额外配置接入地址。通过 Token Plan Key 重新登录会把 Profile 预设重写为默认文本模型 `qwen4-max` 和视频默认模型 `happywan`（原 `qwen3.8-max` 与 `happyhorse-1.1` 系列）；已保存的 Profile 不重新登录则保持不变。沿用旧模型请在登录后显式设置。
     
 
 <a id="open-api"></a>
@@ -350,7 +350,7 @@ npx skills@1.5.18 add modelstudioai/cli --skill '*' -g
     bl auth login --console
     ```
     
-    此方式同时打通 `app list`、`usage free` 等控制台能力，并自动配置 API Key 调用所需的鉴权信息。
+    此方式同时打通 `app list`、`usage free` 等控制台能力。登录时不创建 API Key；首次模型调用会自动创建一个普通模型 API Key，并为 HappyWan、Prime 等模型解析业务空间地址。显式传入 `--api-key`、`--base-url` 或凭据参数时不会自动创建。需要立即拿到 Key 的脚本，可先运行一次模型命令，或用 `bl auth login --api-key` 导入。
     
 2.  2
     
@@ -481,7 +481,7 @@ CLI 命令按所需凭证分四类：模型调用类（模型对话、生图／�
 | OAuth（推荐） | 控制台类、OpenAPI 管控类；不含模型 API Key，模型调用类需另行配置 API Key | 一次授权后可连续多天保持有效，过期自动续期，期间无需手动重登；有效期结束后重新授权一次 | 可打开浏览器、无法打开浏览器均适合：有浏览器时同意一次即完成登录；无浏览器时加 `--no-browser`，把授权后完整 URL 粘回 CLI；权限与授权时所用账号一致 |
 | API Key（普通 / Token Plan） | 模型调用类；不覆盖控制台类与 OpenAPI 管控类 | Key 长期有效、不自动过期；轮转与吊销需在控制台手动操作 | 可打开浏览器、无法打开浏览器均适合，尤其适合 CI 等手里已有 Key 的场景；含普通与 Token Plan 两种 Key，命令覆盖相同；可用环境变量提供 Key，不存到本地文件 |
 | OpenAPI（AK/SK 引导页 / AK/SK 临时令牌） | OpenAPI 管控类；存在有效 AK/SK 时 CLI 可自动获取控制台登录凭证，连带覆盖控制台类 | AK/SK 长期有效、需手动轮转；临时令牌短期有效，过期后重新执行生成命令 | 引导页仅支持可打开浏览器的环境，引导创建专用子账号、只授予最小必要权限；临时令牌支持无法打开浏览器的环境，适合 CI 等自动运行场景 |
-| 控制台登录 | 控制台类、模型调用类（每次登录自动创建一个普通模型 API Key）；不覆盖 OpenAPI 管控类 | 登录状态仅 1 天有效，过期需重新登录；登录时自动创建的模型 API Key 长期有效 | 适合可打开浏览器的环境临时调试；无法打开浏览器时可用 `--no-browser` 或 `--token-stdin` 登录 |
+| 控制台登录 | 控制台类、模型调用类（首次模型调用时自动创建一个普通模型 API Key）；不覆盖 OpenAPI 管控类 | 登录状态仅 1 天有效，过期需重新登录；自动创建的模型 API Key 长期有效 | 适合可打开浏览器的环境临时调试；无法打开浏览器时可用 `--no-browser` 或 `--token-stdin` 登录 |
 
 多种凭证可以共存。执行 `bl auth status --output json` 查看当前各凭证来源，执行 `bl config use --name <profile>` 切换 Profile。
 

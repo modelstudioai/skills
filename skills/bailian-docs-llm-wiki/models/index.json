@@ -1,16 +1,16 @@
 {
-  "updatedAt": "2026-12-15",
-  "totalFamilies": 134,
-  "totalModels": 359,
+  "updatedAt": "2026-12-21",
+  "totalFamilies": 135,
+  "totalModels": 363,
   "profileCoverage": {
-    "full": 357,
+    "full": 0,
     "partial": 0,
-    "structured-only": 2,
-    "none": 0
+    "structured-only": 0,
+    "none": 363
   },
   "capabilityDistribution": {
     "TG": 36,
-    "VG": 18,
+    "VG": 19,
     "IG": 18,
     "ASR": 12,
     "Reasoning": 9,
@@ -32,9 +32,9 @@
     "qwen": 67,
     "qwen-domain-model": 26,
     "wan": 13,
+    "pixverse": 5,
     "mini-max": 4,
     "zhipu-ai": 4,
-    "pixverse": 4,
     "deepseek": 3,
     "vidu": 3,
     "moonshot-ai": 2,
@@ -636,6 +636,23 @@
         "pixverse/pixverse-v6-r2v",
         "pixverse/pixverse-v6-r2v-omni",
         "pixverse/pixverse-v6-t2v"
+      ]
+    },
+    {
+      "slug": "pixverse-v7-market-place",
+      "name": "PixVerse V7",
+      "primaryCapability": "VG",
+      "capabilities": [
+        "VG"
+      ],
+      "providers": [
+        "pixverse"
+      ],
+      "itemCount": 3,
+      "items": [
+        "pixverse/pixverse-v7-it2v",
+        "pixverse/pixverse-v7-r2v",
+        "pixverse/pixverse-v7-t2v"
       ]
     },
     {
@@ -1969,14 +1986,15 @@
       "providers": [
         "deepseek"
       ],
-      "itemCount": 6,
+      "itemCount": 7,
       "items": [
         "vanchin/deepseek-r1",
         "vanchin/deepseek-v3",
         "vanchin/deepseek-v4-pro",
         "vanchin/deepseek-v4-pro-0813",
         "vanchin/deepseek-v4.1-flash",
-        "vanchin/deepseek-v4.1-flash-1017"
+        "vanchin/deepseek-v4.1-flash-1017",
+        "vanchin/deepseek-v4.1-flash-1214"
       ],
       "maxContextWindow": 1048576
     },

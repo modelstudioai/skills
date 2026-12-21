@@ -2,9 +2,11 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-changeparsesetting
 ---
 
-# ChangeParseSetting
+# ChangeParseSetting - 修改解析设置
 
 配置特定文件类型的解析方式。例如，为 .pdf 文件指定使用大模型文档解析，为 .jpg 文件指定使用Qwen VL解析。
+
+先用 [GetParseSettings](api-bailian-2023-12-29-getparsesettings-522514560c54f49f.md) 查看当前设置，并通过 [GetAvailableParserTypes](api-bailian-2023-12-29-getavailableparsertypes-09561c4e0fb505d5.md) 确认目标文件支持的解析方式。
 
 <a id="接口说明"></a>
 
@@ -70,7 +72,7 @@ PUT /{WorkspaceId}/datacenter/parser/settings HTTP/1.1
 
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
-| WorkspaceId | string | 是 | 类目所属的业务空间 ID。获取方式请参见[如何使用业务空间](https://help.aliyun.com/zh/model-studio/use-workspace)。 | llm-3z7uw7fwz0vxxxx |
+| WorkspaceId | string | 是 | 类目所属的业务空间 ID。获取方式请参见[如何使用业务空间](../model-user-guide/security-and-compliance/permission-management-overview.md)。 | llm-3z7uw7fwz0vxxxx |
 
 <a id="请求参数"></a>
 

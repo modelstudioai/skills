@@ -18,6 +18,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-best-practice
 -   [进阶：Webhook 事件通知](../../../_short/managed-agents-webhook-notifications-508b7232092b6608.md)：接收端工程与投递语义
 -   [进阶：自定义 MCP 与 Skills](../../../_short/managed-agents-custom-mcp-skills-bb2b03130058d257.md)：注册自有 MCP Server 与上传技能包
 -   [进阶：密钥库安全注入与出网网关](../../../_short/managed-agents-credential-security-b5df5e4f8be278e5.md)：占位符模型与出口白名单
+-   [进阶：钉钉与标准第三方 OAuth 密钥使用指南](../../../_short/managed-agents-oauth-credentials-ab61cc5534ecece2.md)：钉钉与标准第三方 OAuth 的账号授权托管
 -   [进阶：跨会话工作记忆交接](../../../_short/managed-agents-memory-handoff-090f3657c5cd11c0.md)：记忆库读写、只读交接与版本冲突
 -   [进阶：多模态输入与图片问答](../../../_short/managed-agents-multimodal-image-f8a5567fd5beea47.md)：图片 file\_id 链路与模型限制
 -   [进阶：构建对话客户端](../../../_short/managed-agents-client-streaming-8369920f0c45ea8c.md)：SSE 增量、断线恢复与附件管理

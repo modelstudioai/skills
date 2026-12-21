@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/sandbox-api-agent-launch
 
 POST`/instances`
 
-创建或复用个人模板，启动独立 Sandbox 和默认会话，返回 Agent 实例 ID 与启动 Operation ID。
+创建或复用个人模板以启动独立 Sandbox，或复用已有沙箱实例，创建默认会话，返回 Agent 实例 ID 与启动 Operation ID。
 
 <a id="请求体"></a>
 
@@ -30,9 +30,13 @@ POST`/instances`
 
 ## 请求体
 
-`harness_type`string必填
+`harness_type`string未指定 sandbox\_id 时必填
 
-Harness 类型，取值 `deepseek-harness` 或 `openclaw`。
+Harness 类型，取值 `deepseek-harness` 或 `openclaw`。与 `sandbox_id` 互斥。
+
+`sandbox_id`string可选
+
+复用由兼容的 Harness 模板创建的沙箱实例启动 Agent。沙箱实例须未关联其他 Agent 实例。与 `harness_type`、`template_id`、`image_name`、`image_url`、`template_name`、`compute` 互斥。
 
 `template_id`string可选
 

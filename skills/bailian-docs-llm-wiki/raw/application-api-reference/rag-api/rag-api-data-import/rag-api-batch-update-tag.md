@@ -6,13 +6,15 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-batch-update-tag
 
 批量更新多个文件的标签，支持覆盖和追加两种模式。
 
+业务标签用于[检索过滤](../../../application-user-guide/agent-context/knowledge-base/data-connection-overview/auto-tag.md)。按用户限制访问时，另用[文件 ACL](rag-api-batch-update-file-acl.md)。
+
 <a id="前提"></a>
 
 <a id="h-ragapi-batch-update-tag-prereq"></a>
 
 ## 前提
 
-已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/?tab=model#/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
+已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
 
 <a id="接口"></a>
 

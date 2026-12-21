@@ -171,7 +171,7 @@ python live_quickstart.py input.pcm
 
 两种接入方式都先建立 WebSocket 主连接。您可以用这条连接直接收发音频，也可以另外建立一条 WebRTC 或 AOQ 媒体连接来收发音频。
 
--   **[仅用 WebSocket](../../../../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)**。适合用录音验证接入，或由服务端直接处理音频。音频、字幕和任务事件都走同一条连接。 可使用 [C# SDK](../../../../_short/qwen-audio-live-csharp-sdk-8a1102e0ca7de642.md) 或 [Ruby SDK](../../../../_short/qwen-audio-live-ruby-sdk-7edb169c22ea1171.md) 建立这条连接。
+-   **[仅用 WebSocket](../../../../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)**。适合用录音验证接入，或由服务端直接处理音频。音频、字幕和任务事件都走同一条连接。 可使用 [C# SDK](../../../../_short/qwen-audio-live-csharp-sdk-8a1102e0ca7de642.md)、[Ruby SDK](../../../../_short/qwen-audio-live-ruby-sdk-7edb169c22ea1171.md) 或 [PHP SDK](../../../../_short/qwen-audio-live-php-sdk-c8d228b31760bfee.md) 建立这条连接。
     
     ![应用与百炼共用一条 WebSocket 连接收发音频和事件。](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f901d.png)
 -   **WebSocket + WebRTC 或 AOQ**。保留 WebSocket 主连接，用它配置会话、协商媒体连接和发送任务请求。媒体连接就绪后，用它收发音频，同时可从 WebSocket 主连接或媒体连接接收服务端事件。

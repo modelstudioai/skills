@@ -118,7 +118,7 @@ Vault ID 列表。将指定 Vault 中的 Credential 注入会话运行环境，�
 
 `mcp_configs`array可选
 
-会话级 MCP 请求头，独立于 `agent`，见[会话级 MCP 请求头](#h-sc-mcp)。省略时为空数组
+会话级 MCP 请求头，独立于 `agent`，见[会话级 MCP 请求头](#h-sc-mcp)。配合注册 MCP 时声明的 `${Header名称}` 动态占位符，可按会话传入不同鉴权信息，步骤见[动态传入 MCP 鉴权 Header](../../../_short/managed-agents-custom-mcp-skills-bb2b03130058d257.md#h-cm-dynamic-header)。省略时为空数组
 
 -   `provider`：只接受 `default` 或 `agentstudio_memory`，显式传 `null`、空串或其他值会返回参数错误。
 -   `entity_id`：仅用于百炼记忆，是挂载绑定的实体 ID，不是云账号 UID，也不是 Session 顶层字段。
@@ -455,6 +455,14 @@ Agent ID，格式 `agent_xxx`
 
 要锁定的版本号；不传使用最新版本
 
+`multiagent.advisor`object
+
+当前 Session 生效的 Advisor 快照，仅返回 `type` 与 `model`；未配置或已降级关闭时不返回或为 `null`
+
+`capabilities.advisor`object
+
+Advisor 冻结状态，包含 `configured`（是否配置有效 Advisor）、`enabled`（是否启用）与 `reason`（未启用或降级原因，正常为 `null`，声明不可用时为 `invalid_declared`）
+
 `environment_id`string
 
 绑定的运行环境 ID
@@ -553,6 +561,10 @@ Git 仓库项
 
 会话运行时注入的环境变量，字符串键值对，沙箱代码中可直接按名读取
 
+`usage`object
+
+会话用量统计，包含 `input_tokens`、`output_tokens`、`cache_read_input_tokens` 与 `cache_creation_input_tokens`。启用 Advisor 时，Advisor 咨询产生的 Token 计入同一组总用量字段，不新增独立的顶层字段
+
 百炼记忆挂载只返回创建时选择的规则和画像模板 ID，不补入默认规则或模板；不返回记忆正文、画像值或完整规则定义。
 
 本响应不含 `mcp_configs`；通过[获取 Session](session-get.md)查询。
@@ -580,7 +592,22 @@ Git 仓库项
     "description": null,
     "model": {"id": "qwen3.7-max"},
     "system": "你是数据分析专家，使用 pandas 处理 CSV 文件。",
-    "tools": []
+    "tools": [],
+    "multiagent": {
+      "type": "coordinator",
+      "agents": [],
+      "advisor": {
+        "type": "enabled",
+        "model": "qwen3.8-max"
+      }
+    }
+  },
+  "capabilities": {
+    "advisor": {
+      "configured": true,
+      "enabled": true,
+      "reason": null
+    }
   },
   "environment_id": "env_xxx",
   "title": "Q3 销售数据分析",
@@ -599,7 +626,13 @@ Git 仓库项
   "created_at": "2026-05-28T08:23:11Z",
   "updated_at": "2026-05-28T08:23:11Z",
   "request_id": "xxx",
-  "environment_variables": {"API_BASE_URL": "https://api.example.com", "LOG_LEVEL": "info"}
+  "environment_variables": {"API_BASE_URL": "https://api.example.com", "LOG_LEVEL": "info"},
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0
+  }
 }
 ```
 

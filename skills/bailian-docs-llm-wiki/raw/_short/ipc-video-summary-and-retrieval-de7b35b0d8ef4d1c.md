@@ -34,7 +34,7 @@ source_url: https://help.aliyun.com/zh/model-studio/ipc-video-summary-and-retrie
 
 ### 第一步：创建应用
 
-1.  打开[多模态交互开发套件](https://bailian.console.aliyun.com/?tab=app#/app/app-market/multi-modal-app)并登录。点击右上角**免费开通**，完成[服务开通](https://common-buy.aliyun.com/?commodityCode=sfm_MultimodalByQuery_public_cn)。
+1.  打开[多模态交互 Agent](https://bailian.console.aliyun.com/?tab=app#/app/app-market/multi-modal-app)并登录。点击右上角**免费开通**，完成[服务开通](https://common-buy.aliyun.com/?commodityCode=sfm_MultimodalByQuery_public_cn)。
 
 ![开通多模态交互服务](https://alidocs.oss-cn-zhangjiakou.aliyuncs.com/res/8K4nyeZJ4xQ3onLb/img/cb232b98-d722-425e-99fb-cbb479a4264f.png)
 
@@ -92,7 +92,7 @@ source_url: https://help.aliyun.com/zh/model-studio/ipc-video-summary-and-retrie
 | --- | --- | --- | --- |
 | `model` | string | 是 | 百炼模型名称，固定为 `multimodal-dialog`。 |
 | `input.directive` | string | 是 | 指令名称，固定为 `Request`。 |
-| `input.app_id` | string | 是 | 控制台创建的应用 ID，可在**多模态交互开发套件**控制台的**我的应用**页面查看。参见[获取 App ID 和 Workspace ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#2612f896detsz)。 |
+| `input.app_id` | string | 是 | 控制台创建的应用 ID，可在**多模态交互 Agent**控制台的**我的应用**页面查看。参见[获取 App ID 和 Workspace ID](../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#2612f896detsz)。 |
 | `input.text` | string | 是 | 要处理的文本。本实践中固定为空字符串 `""`。 |
 | `parameters.client_info` | object | 是 | 终端信息，见下文。 |
 | `parameters.biz_params` | object | 是 | 业务参数，见下文。 |

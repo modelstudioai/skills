@@ -2,9 +2,11 @@
 source_url: https://help.aliyun.com/zh/model-studio/rag-api-submit-sync-job
 ---
 
-# 提交导入任务
+# 向已有知识库追加文档
 
 向已创建的知识库追加导入文档，返回导入任务 ID（ingestionId），可通过查询任务状态接口跟踪执行进度。
+
+仅向已有库追加文档。记录任务 ID 并[逐文档核对结果](rag-api-get-sync-job-status.md)。替换旧版本时，先验证新内容，再[移除旧文档](../rag-api-documents/rag-api-delete-document.md)。见[完整示例](../../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md)。
 
 <a id="前提"></a>
 

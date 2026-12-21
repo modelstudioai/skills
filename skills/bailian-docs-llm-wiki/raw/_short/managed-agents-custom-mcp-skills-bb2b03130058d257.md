@@ -51,7 +51,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-custom-mcp-sk
 
 本篇的重点场景是：**MCP Server 已经在跑了**（鹿鸣的知识库 RAG 端点），只差“在阿里云百炼登记一笔”。这种情况选**脚本部署**里的 **HTTP 部署**（安装方式选 `http`）——注意，这一步只是**注册**（把端点地址、鉴权方式告诉阿里云百炼），不会真正部署任何东西，**不产生部署费用**。
 
-进入控制台“Managed Agent → MCP”的**自定义**标签页，点击右上角**创建MCP服务**，在弹出的类型选择里选**脚本部署**。
+进入控制台 **Managed Agent** 的 **MCP** 页面，切换到**自定义**标签页，点击右上角**创建MCP服务**，在弹出的类型选择里选**脚本部署**。
 
 > **说明**
 >
@@ -361,9 +361,9 @@ curl -s -X POST "$AGENTSTUDIO_URL/skills" \
 13:01:00  审核通过              → status: active   ← 耗时 3 分 59 秒
 ```
 
-状态机：`checking` → `active`（可挂载）/ `rejected`（不可挂载，版本详情里有按文件路径列出的问题）→ `deleted`。
+状态机：`checking` 审核后变为 `active`（可挂载）或 `rejected`（不可挂载，版本详情里有按文件路径列出的问题），删除后变为 `deleted`。
 
-**审核不是秒级的**——脚本化上传时不要假设“传完立刻可挂载”，要么轮询 `GET /skills/{skill_id}` 等 `active`，要么把上传做成异步流水线（上传 → 通知 → 挂载）。
+**审核不是秒级的**——脚本化上传时不要假设“传完立刻可挂载”，要么轮询 `GET /skills/{skill_id}` 等 `active`，要么把上传做成异步流水线（依次完成上传、通知、挂载）。
 
 **第四步：挂载到 Agent**：
 
@@ -386,8 +386,8 @@ curl -s -X POST "$AGENTSTUDIO_URL/agents" \
 
 `skills[ ]` 每项三个字段：`type`（customer）、`skill_id`、**`version`（必须精确锁定一个存在的版本，不支持 latest）**。挂载校验的错误样本：
 
--   挂 `checking` 状态的技能 → `400 AGENT_010 "Skill 不存在或正在接受安全扫描: skill_xxx@1.0"`
--   挂 active 技能但版本号写 `9.9` → 同样的 400（错误信息把 `skill_id@version` 拼在一起，方便定位是哪一对没对上）
+-   挂载 `checking` 状态的技能时返回 `400 AGENT_010 "Skill 不存在或正在接受安全扫描: skill_xxx@1.0"`
+-   挂载 active 技能但版本号写 `9.9` 时，返回同样的 400（错误信息把 `skill_id@version` 拼在一起，方便定位是哪一对没对上）
 
 <a id="运行时-技能是怎么被-用-起来的"></a>
 
@@ -440,10 +440,10 @@ curl -s -X POST "$AGENTSTUDIO_URL/skills/skill_MWY3ZTY5ZDE3MGIzNDFkZWI2Zj/versio
 
 行为要点：
 
--   **版本号 0.1 步进自动分配**：`1.0` → `1.1` → `1.2`……（创建响应里 `version` 是 null，但版本列表立即出现新版本）；
--   新版本同样要过安全扫描（checking → active，耗时与首发同量级）；
+-   **版本号按 0.1 步进自动分配**：从 `1.0` 依次递增为 `1.1`、`1.2`……（创建响应里 `version` 是 null，但版本列表立即出现新版本）；
+-   新版本同样要过安全扫描（从 `checking` 变为 `active`，耗时与首发同量级）；
 -   **挂载锁定**：新版本 `1.1` 变为 active 后，已挂载 `1.0` 的 Agent 配置纹丝不动（GET /agents 复核 `skills[0].version == "1.0"`）。要让 Agent 用新版，必须显式更新 Agent 配置——与 Agent 版本锁定（[入门篇](managed-agents-data-analysis-2249e7a887786f0b.md)、[进阶：提示词版本管理与回滚](managed-agents-prompt-versioning-b2a756840e400199.md)）同一哲学：**运行中的东西不被后台变更波及**；
--   **当前升级窗口的两个实际行为**（新版本审核期间，实测约数分钟）：`latest_version` 在新版本**进入 checking 时即推进**到 `1.1`，而非审核通过后；且该窗口内**新建 Agent 挂载旧的 active 版本 `1.0` 会被拒**（400“Skill 不存在或正在接受安全扫描: ...@1.0”），已挂载的 Agent 运行也可能报错。窗口结束后不改动任何配置即可恢复。计划升级时避开这个窗口建新 Agent，或等新版本 active 后再操作；
+-   **当前升级窗口的两个实际行为**（新版本审核期间，实测约数分钟）：`latest_version` 在新版本**进入 checking 时即推进**到 `1.1`，而非审核通过后；且该窗口内**新建 Agent 挂载旧的 active 版本 `1.0` 会被拒**（400，错误信息为 `Skill 不存在或正在接受安全扫描: ...@1.0`），已挂载的 Agent 运行也可能报错。窗口结束后不改动任何配置即可恢复。计划升级时避开这个窗口建新 Agent，或等新版本 active 后再操作；
 -   版本列表 `GET /skills/{id}/versions` 按新到旧排列；
 -   `GET /skills/{id}/versions/{version}/content` 返回 **OSS 预签名下载 URL**——可以把当年上传的包原样拿回来（审计利器：技能内容可追溯）。
 
@@ -480,13 +480,13 @@ curl -s -X DELETE "$AGENTSTUDIO_URL/skills/skill_xxx" -H "Authorization: Bearer 
 | --- | --- | --- |
 | 平台内置的执行能力（bash/读写文件/联网） | `builtin_toolkit` | [入门篇](managed-agents-data-analysis-2249e7a887786f0b.md) |
 | 公网通用服务（搜索、文档处理…） | 市场 MCP（`type: official`） | [生产化篇](../application-user-guide/agent-development/managed-agents/managed-agents-best-practices/managed-agents-production.md) |
-| **自己的 MCP Server（知识库、业务系统）** | **自定义 MCP（`type: customer`）** | **控制台注册（脚本部署 → http 安装方式，仅注册免费）→ API 挂载** |
-| 同一个 MCP 按会话传入不同鉴权信息 | 动态 MCP Header | 注册时配置 `${Header名称}` 占位符 → 创建会话的 `mcp_configs` 传入真实值 |
-| **团队的作业流程（清单、脚本、模板）** | **自定义 Skill** | **打包 zip → API 上传 → 过审（分钟级）→ 挂载锁定版本** |
+| **自己的 MCP Server（知识库、业务系统）** | **自定义 MCP（`type: customer`）** | **先控制台注册（脚本部署，选 http 安装方式，仅注册免费），再通过 API 挂载** |
+| 同一个 MCP 按会话传入不同鉴权信息 | 动态 MCP Header | 注册时配置 `${Header名称}` 占位符，创建会话时在 `mcp_configs` 传入真实值 |
+| **团队的作业流程（清单、脚本、模板）** | **自定义 Skill** | **打包 zip，通过 API 上传，过审（分钟级）后挂载锁定版本** |
 
 MCP 与 Skills 的分工：**MCP 决定 Agent 能调用什么服务，Skill 决定 Agent 按什么流程执行**。鹿鸣的审读助手两者都挂载：RAG MCP 让它能查编辑规范，manuscript-check 技能让它按稿件体检流程完成检查。
 
-工程清单（按优先级）：SKILL.md 的 description 写清“何时用”（模型靠它路由）→ 上传流水线预留审核等待（分钟级）→ 挂载锁定具体版本（不追随 latest）→ 说明书里脚本路径写相对用法 → 删除前评估已挂载引用。
+工程清单（按优先级）：SKILL.md 的 description 写清“何时用”（模型靠它路由）；上传流水线预留审核等待（分钟级）；挂载锁定具体版本（不追随 latest）；说明书里脚本路径写相对用法；删除前评估已挂载引用。
 
 <a id="下一步"></a>
 

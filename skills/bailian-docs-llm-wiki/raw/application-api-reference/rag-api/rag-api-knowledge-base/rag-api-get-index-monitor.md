@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-get-index-monitor
 
 查询指定知识库在给定时间范围内的存储用量和 QPS 监控数据。
 
+排查指标异常时，按同一时间范围查看[检索日志](../../../application-user-guide/agent-context/knowledge-base/reference/rag-knowledge-base-log-monitoring.md)。估算成本时另查[计费项](../../../application-user-guide/agent-billing/billing-for-knowledge-base.md)。
+
 <a id="前提"></a>
 
 <a id="h-ragapi-get-index-monitor-prereq"></a>

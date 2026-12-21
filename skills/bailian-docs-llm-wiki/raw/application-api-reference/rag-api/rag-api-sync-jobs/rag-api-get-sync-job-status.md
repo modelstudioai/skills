@@ -2,9 +2,11 @@
 source_url: https://help.aliyun.com/zh/model-studio/rag-api-get-sync-job-status
 ---
 
-# 查询任务状态
+# 查询导入任务和文档状态
 
 查询指定导入任务的执行状态和文档处理详情。index\_id 和 job\_id 必须同时传入。
+
+任务 ID 来自[建库导入](../rag-api-knowledge-base/rag-api-create-index.md)或[追加文档](rag-api-submit-sync-job.md)。检查任务状态后，再核对每条记录和[库内文档详情](../rag-api-documents/rag-api-list-file-details.md)。
 
 <a id="前提"></a>
 

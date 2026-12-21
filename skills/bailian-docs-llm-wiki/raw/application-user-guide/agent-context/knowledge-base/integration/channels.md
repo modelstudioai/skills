@@ -2,9 +2,9 @@
 source_url: https://help.aliyun.com/zh/model-studio/rag/channels
 ---
 
-# 服务渠道
+# 通过 MCP 或百炼应用访问知识库
 
-API / MCP / CLI / Skill 等多种接入方式
+将知识库接入 MCP 客户端、智能体或工作流，并区分文件工具与正文检索。
 
 知识检索和问答服务发布后，可以通过多种渠道接入到你的应用中。在控制台 [**应用集成 → 服务渠道**](https://bailian.console.aliyun.com/cn-beijing/rag/channel) 页面，可以查看各渠道的接入信息和示例代码。
 
@@ -14,13 +14,7 @@ API / MCP / CLI / Skill 等多种接入方式
 
 ## 接入方式对比
 
-| 渠道 | 类型 | 适用场景 | 说明 |
-| --- | --- | --- | --- |
-| **REST API** | REST / SSE | 自有后端服务 | DashScope HTTP 接口，配套多语言 SDK（Python / Java） |
-| **MCP Server** | MCP 协议 | AI Agent 框架 | 支持 Qoder / Claude Code / Codex 等客户端 |
-| **CLI** | 命令行 | 本地调试 / 脚本 | `bailian-cli`，终端中直接检索和问答 |
-| **Agent Skill** | 技能包 | Qoder / Claude Code | 以技能包形式接入，AI 编码工具自动加载 |
-| **阿里云百炼 Agent** | Web | 快速验证 / 低代码 | 阿里云百炼智能体应用，支持 Agent 绑定和 Workflow 绑定 |
+[选择集成方式](../integration.md)。使用 MCP 客户端时，先[配置 MCP Server](#h-ragchannels-mcp)。百炼应用可[绑定知识库](#h-ragchannels-agent)或[调用文件工具](#h3-file-tools)。
 
 <a id="rest-api"></a>
 
@@ -28,62 +22,7 @@ API / MCP / CLI / Skill 等多种接入方式
 
 ## REST API
 
-所有检索与问答能力通过 DashScope API 提供，服务地址为 `https://{workspaceId}.cn-beijing.maas.aliyuncs.com`。
-
-**鉴权方式：**
-
-<a id="code-block"></a>
-
-```text
-Authorization: Bearer <API-Key>
-```
-
-API Key 在[控制台 API Key 页](https://bailian.console.aliyun.com/?tab=model#/api-key)创建，系统根据 API Key 自动路由到对应业务空间。
-
-**主要接口：**
-
-| 接口 | 方法 | 路径 | 说明 |
-| --- | --- | --- | --- |
-| 知识搜索 | POST | `/api/v1/indices/knowledge/search` | 应用级联合检索，由知识检索服务配置驱动，调用方仅需传入 `query` 和 `agent_id` |
-| 知识问答 | POST | `/api/v2/apps/knowledge/chat` | 流式问答，返回 SSE 事件 |
-| 底层检索 | POST | `/api/v1/indices/rag/index/retrieve` | 单知识库底层检索，直接返回向量 + 关键词召回结果，不在此层做重排 |
-
-**知识搜索接口示例**（控制台服务渠道页面提供的示例）：
-
-<a id="code-block-2"></a>
-
-```bash
-curl -X POST 'https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/knowledge/search' \
-  -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer $DASHSCOPE_API_KEY' \
-  -d '{
-    "query": "${YOUR_QUERY}",
-    "agent_id": "${YOUR_APP_ID}"
-  }'
-```
-
-检索范围和策略（多库权重、路由、混排等）由 `agent_id` 对应的知识检索服务配置驱动，调用方无需在请求中重复传入检索参数。
-
-**底层检索接口示例**（直接指定知识库 ID）：
-
-<a id="code-block-3"></a>
-
-```bash
-curl -X POST https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/retrieve \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "index_id": "<知识库ID>",
-    "query": "如何配置切片策略？",
-    "top_k": 5
-  }'
-```
-
-> **说明**
->
-> 单知识库底层检索接口直接返回向量 + 关键词召回结果，不在此层做重排。如需 Rerank 精排，在创建检索服务时配置混排模型，通过知识搜索接口（`agent_id`）调用。
-
-完整接口列表见 [API 参考](../../../../application-api-reference/rag-api/rag-api-overview.md)。
+用同一业务空间的 ID 构造请求域名，用 API Key 鉴权。[运行完整示例](rag-knowledge-base-api-guide.md)，或按调用目标选择[单库直检](../../../../application-api-reference/rag-api/knowledge/rag-api-retrieve.md)、[检索服务](../../../../application-api-reference/rag-api/knowledge/knowledgesearch.md)和[问答服务](../../../../application-api-reference/rag-api/knowledge/knowledgechat.md)。
 
 <a id="mcp-server"></a>
 
@@ -111,9 +50,9 @@ MCP（Model Context Protocol）是一种开放协议，让 AI 编码助手和 Ag
 
 1.  **获取 API Key**
     
-    在[控制台 API Key 页](https://bailian.console.aliyun.com/?tab=model#/api-key)创建 API Key。建议将 API Key 存为环境变量：
+    在[控制台 API Key 页](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)创建 API Key。建议将 API Key 存为环境变量：
     
-    <a id="code-block-4"></a>
+    <a id="code-block"></a>
     
     ```bash
     export DASHSCOPE_API_KEY="sk-xxxxxxxxxxxxxxxx"
@@ -133,7 +72,7 @@ MCP（Model Context Protocol）是一种开放协议，让 AI 编码助手和 Ag
     
     打开 MCP 配置文件，添加以下内容：
     
-    <a id="code-block-5"></a>
+    <a id="code-block-2"></a>
     
     ```json
     {
@@ -157,7 +96,7 @@ MCP（Model Context Protocol）是一种开放协议，让 AI 编码助手和 Ag
     
     在终端中执行：
     
-    <a id="code-block-6"></a>
+    <a id="code-block-3"></a>
     
     ```bash
     claude mcp add --transport http rag-mcp-server \
@@ -173,7 +112,7 @@ MCP（Model Context Protocol）是一种开放协议，让 AI 编码助手和 Ag
     
     在 Codex 配置文件中添加：
     
-    <a id="code-block-7"></a>
+    <a id="code-block-4"></a>
     
     ```toml
     [mcp_servers.rag_mcp_server]
@@ -258,104 +197,20 @@ MCP（Model Context Protocol）是一种开放协议，让 AI 编码助手和 Ag
 
 ## CLI
 
-`bailian-cli` 是知识库的命令行工具。无需编写代码，在终端中一条命令即可检索知识库，适合本地调试、脚本集成和 CI/CD 流程。控制台 [**服务渠道**](https://bailian.console.aliyun.com/cn-beijing/rag/channel) 页面提供安装命令和使用示例。
+已发布服务可通过 [百炼 CLI](cli.md) 调用。请准备对应的服务 ID 和业务空间 ID。
 
-> **重要**
->
-> `bailian-cli` 除知识库检索外，还封装了图像 / 视频生成、语音、视觉理解、长期记忆等 10+ 项能力。完整能力与安装说明见 [使用 CLI](cli.md)。
-
-<a id="前置条件-2"></a>
-
-<a id="h-ragchannels-cli-prereq"></a>
-
-### 前置条件
-
--   已安装 [Node.js](https://nodejs.org/)（14 及以上版本）
--   已创建至少一个知识库，且包含已解析完成的文档
--   已获取 [API Key](../../../../application-api-reference/rag-api/rag-api-authentication.md)
-
-<a id="上手步骤"></a>
-
-<a id="h-ragchannels-cli-steps"></a>
-
-### 上手步骤
-
-1.  **设置 API Key**
+-   <a id="h-ragchannels-cli-prereq"></a>
     
-    将 API Key 存为环境变量，后续命令会自动读取：
+    [准备环境](cli.md#h-ragchannels-cli-prereq)
+-   <a id="h-ragchannels-cli-steps"></a>
     
-    <a id="code-block-8"></a>
+    [首次检索](cli.md#h-ragchannels-cli-steps)
+-   <a id="h-ragchannels-cli-rerank"></a>
     
-    ```bash
-    export DASHSCOPE_API_KEY="sk-xxxxxxxxxxxxxxxx"
-    ```
+    [按标签过滤](cli.md#h-ragchannels-cli-rerank)
+-   <a id="h-ragchannels-cli-params"></a>
     
-2.  **获取知识库 ID**
-    
-    在控制台 [**Agent → Knowledge → 知识管理**](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list) 页面，点击目标知识库，复制页面上的知识库 ID（如 `r0t4r2c4ig`）。
-    
-3.  **运行第一次检索**
-    
-    无需安装，通过 `npx` 直接运行：
-    
-    <a id="code-block-9"></a>
-    
-    ```bash
-    npx bailian-cli knowledge retrieve \
-      --api-key "$DASHSCOPE_API_KEY" \
-      --index-id "你的知识库ID" \
-      --query "你的问题"
-    ```
-    
-    命令会输出检索到的文档切片及相关性分数。
-    
-
-<a id="启用重排序"></a>
-
-<a id="h-ragchannels-cli-rerank"></a>
-
-### 启用重排序
-
-添加 `--rerank` 参数可以对检索结果二次排序，提高结果相关性：
-
-<a id="code-block-10"></a>
-
-```bash
-npx bailian-cli knowledge retrieve \
-  --api-key "$DASHSCOPE_API_KEY" \
-  --index-id "r0t4r2c4ig" \
-  --query "阿里云百炼" \
-  --rerank true \
-  --dense-similarity-top-k 80 \
-  --sparse-similarity-top-k 20 \
-  --rerank-top-n 4 \
-  --rerank-model "qwen3-rerank-hybrid" \
-  --rerank-mode "similar"
-```
-
-<a id="参数参考"></a>
-
-<a id="h-ragchannels-cli-params"></a>
-
-### 参数参考
-
-| 参数 | 必填 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `--api-key` | 是 | — | DashScope API Key |
-| `--index-id` | 是 | — | 知识库索引 ID |
-| `--query` | 是 | — | 查询文本 |
-| `--dense-similarity-top-k` | 否 | 100 | 语义检索召回数量，范围 0–100 |
-| `--sparse-similarity-top-k` | 否 | 100 | 关键词检索召回数量，范围 0–100 |
-| `--rerank` | 否 | — | 启用重排序 |
-| `--rerank-top-n` | 否 | 5 | 重排序后返回的结果数 |
-| `--rerank-model` | 否 | qwen3-rerank | 排序模型，可选 `qwen3-rerank-hybrid` |
-| `--rerank-mode` | 否 | qa | 排序模式，可选 `similar`、`custom` |
-
-运行 `npx bailian-cli knowledge retrieve --help` 可查看全部参数说明。
-
-> **说明**
->
-> CLI 也支持旧的 AK/SK 认证方式（`--access-key-id` + `--access-key-secret` + `--workspace-id`），但推荐使用 `--api-key`。当两种方式同时传入时，`--api-key` 优先。
+    [核对命令参数](cli.md#h-ragchannels-cli-params)
 
 <a id="agent-skill"></a>
 
@@ -365,7 +220,7 @@ npx bailian-cli knowledge retrieve \
 
 在 Qoder / Claude Code 等 AI 编码工具中，把知识库作为技能包接入。安装地址为 `https://skills.aliyun.com/skills/alibabacloud-bailian-rag-knowledgebase`，可在控制台 [**服务渠道 → Agent Skill**](https://bailian.console.aliyun.com/cn-beijing/rag/channel) 页面获取。
 
-安装后 AI 编码工具自动识别并加载知识库检索能力，无需手动编写配置。
+按[安装与验证步骤](agent-cli.md)配置凭证，重启客户端后试问一个问题，核对结果中的库名和文档名。
 
 <a id="阿里云百炼-agent"></a>
 
@@ -413,3 +268,61 @@ KnowledgeStudio 知识库可作为外部能力接入阿里云百炼智能体应�
 > **重要**
 >
 > 如果你的应用使用 Dify / Coze 等第三方平台构建，参考[第三方平台接入](third-party.md)获取详细的配置指南。
+
+<a id="使用文件数据集工具"></a>
+
+<a id="h3-file-tools"></a>
+
+## 使用文件数据集工具
+
+这两个工具按标题或 ID 查找文件并返回下载链接。若应用需要根据正文生成带引用的回答，请改用[知识问答服务](../service/rag-knowledge-qa.md)。
+
+文件数据集创建成功后,系统自动生成以下2个工具：
+
+<table><thead><tr><th><p>工具名称</p></th><th><p>功能说明</p></th><th><p>参数</p></th></tr></thead><tbody><tr><td><p><code>searchFile</code></p></td><td><p>根据文件标题的关键词,查询文件列表,返回文件的下载链接。</p></td><td><ul><li><p><code>keyWord</code>（string,必填）:文件标题的关键词。</p></li><li><p><code>maxCount</code>（int,可选）:返回文件数量,默认值为5,最大值为10。</p></li></ul></td></tr><tr><td><p><code>getFile</code></p></td><td><p>根据文件ID,获取文件,返回文件的下载链接。</p></td><td><ul><li><p><code>fileId</code>（string,必填）:文件ID。</p></li></ul></td></tr></tbody></table>
+
+<a id="在智能体中使用数据集"></a>
+
+<a id="h2-use-in-agent"></a>
+
+## 在智能体中使用数据集
+
+智能体可以调用工具查询和引用外部数据。请根据智能体配置页面显示的入口进行操作。
+
+-   如果**工具**区域显示 **Connector**，请参见[Connector 概览](../../overview.md)。
+-   如果**技能**区域显示**数据连接器**，请按以下步骤添加工具。
+
+1.  在智能体配置页面左侧，单击**技能**，找到**数据连接器**区域。
+    
+2.  单击**数据连接器**区域的**+**按钮，在弹出的**选择数据连接器**对话框中：
+    
+    1.  浏览或搜索目标数据集，支持按数据集类型筛选。
+    2.  单击目标数据集的**添加**按钮。
+
+-   添加后，数据集的工具会自动显示在配置列表中。您可以单击工具右侧的设置按钮调整参数。
+-   **发布**智能体，即可在对话中自动调用这些工具。
+
+<a id="在工作流中使用数据集"></a>
+
+<a id="h2-use-in-workflow"></a>
+
+## 在工作流中使用数据集
+
+如果工作流的**工具**分类下显示**数据连接器**，您可以添加该节点来查询外部数据，并将结果传递给下游节点。
+
+1.  在工作流画布配置页面，展开左侧**节点库**，在**工具**分类下找到**数据连接器**，将其拖拽到画布中。
+    
+2.  在弹出的**选择数据连接器**对话框中：
+    
+    -   浏览或搜索目标数据集，支持按数据集类型（文件、表格、MySQL、PostgreSQL、语雀、OSS）筛选。
+    -   展开数据集，选择要使用的工具（如 `searchFile`、`getFile`），然后单击**确定**。
+3.  配置节点输入：在节点配置面板的**输入**区域，为工具参数设置引用方式，将上游节点的输出或内置变量映射到工具所需的参数（如 `fileId`）。
+    
+4.  连接节点：将数据连接器节点与上下游节点通过连线连接，确保数据流向正确。
+    
+5.  节点输出为 `result` 对象，包含 `content`（`Array<Object>`，返回内容）和 `isError`（`Boolean`，是否发生错误）两个字段，供下游节点引用。
+    
+
+> **说明**
+>
+> 工作流中每个数据连接器节点只能关联一个工具。如需使用同一数据集的多个工具，请添加多个数据连接器节点。

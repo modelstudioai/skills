@@ -56,6 +56,8 @@ source_url: https://help.aliyun.com/zh/model-studio/workflow/parameter-extractio
 | result\_format | message | 结果返回格式。 |
 | enable\_search | 关闭 | 启用联网搜索功能。 |
 
+未勾选`enable_thinking`时不传递该参数，模型按默认设置执行。默认开启思考模式的模型，未勾选时仍会输出思考过程；如需关闭思考，勾选`enable_thinking`并关闭同一行的开关，即设置`enable_thinking: false`。参数项随所选模型变化，请以界面实际显示为准。
+
 选择 VL 系列模型（如 Qwen-VL-Plus-Latest、Qwen-VL-Max-Latest）时，配置面板会新增**视觉理解类型**和**模型入参**两个配置项，支持从图片和视频中提取结构化参数。
 
 **视觉理解类型**

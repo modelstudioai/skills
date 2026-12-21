@@ -42,7 +42,7 @@ source_url: https://help.aliyun.com/zh/model-studio/vqa-agent-via-websocket-prot
 
 ### 管控台开通拍照问答直通链路
 
-1.  在[多模态开发套件](https://bailian.console.aliyun.com/?spm=a2c4g.11186623.0.0.394f1b92MoDMrb&tab=app#/app/app-market/multi-modal-app)中创建多模态交互应用，模板选择全能版本（不要选择视觉版），关闭语音识别，打开语音合成。
+1.  在[多模态交互 Agent](https://bailian.console.aliyun.com/?spm=a2c4g.11186623.0.0.394f1b92MoDMrb&tab=app#/app/app-market/multi-modal-app)中创建多模态交互应用，模板选择全能版本（不要选择视觉版），关闭语音识别，打开语音合成。
 
 ![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5088379671/p1049995.png)
 

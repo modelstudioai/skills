@@ -4,7 +4,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-base-specifica
 
 # 容量与限制
 
-阿里云百炼知识库在业务空间、文件上传、切片、知识检索与问答服务、数据集及 API 调用等环节的容量上限与使用限制。
+查询业务空间、知识库、数据集、文件、切片、服务和 API 的使用限制。
+
+按对象查看限制。文件接入步骤见[选择数据集并接入文件](../data-connection-overview/data-connection.md)，接口频率限制见[限流与退避](../../../../application-api-reference/rag-api/rag-api-rate-limits.md)，规格和存储费用见[Knowledge（原RAG） 计费](../../../agent-billing/billing-for-knowledge-base.md)。
 
 <a id="空间与知识库"></a>
 
@@ -73,6 +75,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-base-specifica
 | 单次导入数量 | 50 个（音频与视频数量合计） |
 | 音视频知识库文件总数 | 标准版最多 10 个（音频与视频合计）；旗舰版无限制 |
 
+文件总数一行仅列出标准版与旗舰版的限制，不适用于判断企业版的音视频容量。各版本的检索并发和存储计费见[知识库规格费用](../../../agent-billing/billing-for-knowledge-base.md#c8e0de82bfjdy)。
+
 <a id="通用上传限制"></a>
 
 <a id="h-rag-limits-upload-general"></a>
@@ -114,12 +118,12 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-base-specifica
 | 单服务绑定知识库数 | 15 | — |
 | 服务名称 | 最多 40 字符 | 必填 |
 | 服务描述 | 最多 200 字符 | 可选 |
-| 问答提示词 | 最多 500 字符 | 可选 |
-| 初步向量检索 TopK | 1–200 | 100 |
-| 初步关键词检索 TopK | 1–200 | 100 |
+| 问答提示词 | 最多 50,000 字符 | 可选 |
+| 初步向量检索 TopK | 10–100 | 50（控制台基础文档问答） |
+| 初步关键词检索 TopK | 10–100 | 50（控制台基础文档问答） |
 | 相似度阈值 | 0.01–1.0 | — |
 | 最大召回数量 | 1–20 | 5 |
-| 标签长度 | 每个最多 32 字符 | 输入后回车确认 |
+| 标签长度（创建服务时） | 每个最多 32 字符 | 输入后回车确认 |
 
 <a id="数据集"></a>
 

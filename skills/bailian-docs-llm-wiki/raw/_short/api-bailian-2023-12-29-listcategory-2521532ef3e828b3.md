@@ -2,7 +2,7 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-listcategory
 ---
 
-# ListCategory
+# ListCategory - 查询类目列表
 
 获取指定业务空间下一个或多个类目的详细信息。
 

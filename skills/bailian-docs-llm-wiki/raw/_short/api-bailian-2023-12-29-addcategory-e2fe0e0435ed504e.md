@@ -2,7 +2,7 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-addcategory
 ---
 
-# AddCategory
+# AddCategory - 创建类目
 
 在指定的业务空间中创建一个类目，用于分类和管理文件。每个业务空间最多创建500个类目。
 

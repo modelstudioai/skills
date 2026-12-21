@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/config
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl config show --help`。全部接受文件 URL 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。全局参数可放在完整命令路径之前，例如 `bl --config token-plan auth status`；命令专属参数和凭证参数仍需放在命令路径之后。本文命令明细以 bl 2.16.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl config show --help`。全部接受文件 URL 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。全局参数可放在完整命令路径之前，例如 `bl --config token-plan auth status`；命令专属参数和凭证参数仍需放在命令路径之后。本文命令明细以 bl 2.16.0 为基准核实；`bl update` 行为以 bl 2.24.0 为基准核实；`bl workspace init` 行为以 bl 2.25.0 为基准核实；`bl file url` 以 bl 2.25.0 为基准核实。
 
 <a id="鉴权管理"></a>
 
@@ -80,7 +80,7 @@ bl auth login --api-key <key> | --console [--no-browser | --token-stdin --consol
 | --- | --- | --- | --- |
 | `--api-key <key>` | string | 否 | 要校验并保存的模型 API Key |
 | `--base-url <url>` | string | 否 | 与 --api-key 一并校验并保存的模型 API Base URL |
-| `--console` | switch | 否 | 通过浏览器登录。需要时使用 --console-site international。需要时会创建普通 API Key；订阅计划必须使用 --api-key 登录 |
+| `--console` | switch | 否 | 通过浏览器登录。需要时使用 --console-site international。登录时不创建 API Key；首次模型调用会自动创建普通 API Key 并解析业务空间地址，显式传入 --api-key、--base-url 或凭据参数时不会自动创建。订阅计划必须使用 --api-key 登录 |
 | `--no-browser` | switch | 否 | 与 --console、--open-api 或 --oauth 同用，只打印地址和提示信息，不自动打开浏览器；配合 --oauth 时把完整回调 URL 粘回当前 CLI 会话 |
 | `--token-stdin` | switch | 否 | 与 --console 同用，从标准输入读取并校验一个控制台访问令牌；需要 --console-region，不拉起浏览器或本地服务 |
 | `--console-region <region>` | string | 否 | 控制台网关地域，例如 cn-beijing、ap-southeast-1 |
@@ -90,7 +90,7 @@ bl auth login --api-key <key> | --console [--no-browser | --token-stdin --consol
 | `--access-key-id <id>` | string | 否 | 要保存的阿里云 Access Key ID |
 | `--access-key-secret <secret>` | string | 否 | 要保存的阿里云 Access Key Secret |
 
-**示例**：通过浏览器登录并创建 API Key
+**示例**：通过浏览器登录
 
 <a id="code-block-5"></a>
 
@@ -119,6 +119,7 @@ bl auth login --open-api --access-key-id LTAI5txxxxxxxxxxxxxxxx --access-key-sec
 -   无法打开浏览器时，加 `--no-browser` 只打印引导地址和后续命令；国际站加 `--console-site international`。
 -   `bl auth status` 和需要 OpenAPI 凭据的命令在凭据缺失时会提示 `bl auth login --open-api`。
 -   无法拉起浏览器时，可使用 `bl auth login --console --no-browser` 打印登录链接，或通过 `--token-stdin` 从标准输入导入访问令牌。
+-   自 CLI 2.23.0 起，`bl auth login --console` 不再在登录时创建 API Key。保存控制台登录后，首次模型调用会自动创建一个普通 API Key 并存入当前 Profile，同时为 HappyWan、Prime 等模型解析业务空间地址；显式传入 `--api-key`、`--base-url` 或凭据参数时不会自动创建。需要立即拿到 Key 的脚本，可先运行一次模型命令，或用 `bl auth login --api-key` 导入。
 -   OpenAPI AK/SK 按“命令参数 → `BAILIAN_ACCESS_KEY_ID` / `BAILIAN_ACCESS_KEY_SECRET` → 百炼配置 → `ALIBABA_CLOUD_ACCESS_KEY_ID` / `ALIBABA_CLOUD_ACCESS_KEY_SECRET`”的顺序整组解析，不跨来源拼接字段。STS 令牌使用同一来源的 `BAILIAN_SECURITY_TOKEN`、配置项 `security_token` 或 `ALIBABA_CLOUD_SECURITY_TOKEN`。
 -   控制台业务命令不接受临时 AK/SK 参数。控制台令牌缺失或过期时，CLI 会用可用的 AK/SK 自动获取令牌；每个请求最多换取一次。
 
@@ -434,6 +435,50 @@ bl file upload --file photo.jpg --model qwen3-vl-plus
 -   显式指定自定义上传代理时，不再按 Key 类型提前拒绝。
 -   本地文件上传到临时 OSS 时遵循 `--timeout`。
 
+<a id="bl-file-url"></a>
+
+### bl file url
+
+将控制台业务文件 Key 解析为文件 URL。需要 Console 鉴权。
+
+**语法**
+
+<a id="code-block-30"></a>
+
+```bash
+bl file url --file-key <key>
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--file-key <key>` | string | 是 | 控制台业务文件 Key，不是已有的 URL 或 oss:// URI |
+| `--console-region <region>` | string | 否 | 控制台网关地域（例如 cn-beijing、ap-southeast-1） |
+| `--console-site <site>` | string | 否 | 控制台站点：domestic、international |
+| `--console-switch-agent <uid>` | number | 否 | 切换代理访问的 Agent UID |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：BAILIAN\_WORKSPACE\_ID） |
+
+**示例**：解析控制台业务文件 Key
+
+<a id="code-block-31"></a>
+
+```bash
+bl file url --file-key example-file-key
+```
+
+**示例**：预览解析请求
+
+<a id="code-block-32"></a>
+
+```bash
+bl file url --file-key example-file-key --dry-run
+```
+
+-   使用控制台域鉴权和选定的控制台范围。
+-   业务文件 Key 不是 `bl file upload` 返回的 DashScope 临时 `oss://` URI。
+-   如果已经有文件 URL，直接使用即可，无需运行此命令。
+-   仅解析地址并返回服务字段，不下载文件、不写本地文件，也不计算固定过期时间。
+-   选定的工作空间会在业务请求前解析为控制台身份，覆盖本次调用的 `--console-switch-agent`。解析失败会中止查询；dry-run 仅预览此步骤。
+
 <a id="bl-model-list"></a>
 
 ### bl model list
@@ -442,7 +487,7 @@ bl file upload --file photo.jpg --model qwen3-vl-plus
 
 **语法**
 
-<a id="code-block-30"></a>
+<a id="code-block-33"></a>
 
 ```bash
 bl model list [--model <model>] [--page <n>] [--page-size <n>] [--provider <p>] [--capability <c>] [--feature <f>] [--input-modality <m>] [--output-modality <m>] [--include-deprecated] [--enrich]
@@ -464,7 +509,7 @@ bl model list [--model <model>] [--page <n>] [--page-size <n>] [--provider <p>] 
 
 **示例**：筛选阿里云提供的模型
 
-<a id="code-block-31"></a>
+<a id="code-block-34"></a>
 
 ```bash
 bl model list --provider alibaba
@@ -481,7 +526,7 @@ bl model list --provider alibaba
 
 **语法**
 
-<a id="code-block-32"></a>
+<a id="code-block-35"></a>
 
 ```bash
 bl model search --keyword <kw> [--limit <n>] [--provider <p>...] [--capability <c>...] [--feature <f>...] [--context-window <w>...] [--input-modality <m>...] [--output-modality <m>...] [--include-deprecated]
@@ -501,7 +546,7 @@ bl model search --keyword <kw> [--limit <n>] [--provider <p>...] [--capability <
 
 **示例**：搜索名称包含 qwen 的模型
 
-<a id="code-block-33"></a>
+<a id="code-block-36"></a>
 
 ```bash
 bl model search --keyword qwen
@@ -518,7 +563,7 @@ bl model search --keyword qwen
 
 **语法**
 
-<a id="code-block-34"></a>
+<a id="code-block-37"></a>
 
 ```bash
 bl model code --model <model> [--sdk <sdk>] [--api <style>] [--lang <lang>]
@@ -533,7 +578,7 @@ bl model code --model <model> [--sdk <sdk>] [--api <style>] [--lang <lang>]
 
 **示例**：生成 qwen-max 的 Python 示例
 
-<a id="code-block-35"></a>
+<a id="code-block-38"></a>
 
 ```bash
 bl model code --model qwen-max
@@ -541,7 +586,7 @@ bl model code --model qwen-max
 
 **示例**：生成 qwen-max 的 curl 示例
 
-<a id="code-block-36"></a>
+<a id="code-block-39"></a>
 
 ```bash
 bl model code --model qwen-max --lang curl
@@ -559,7 +604,7 @@ bl model code --model qwen-max --lang curl
 
 **语法**
 
-<a id="code-block-37"></a>
+<a id="code-block-40"></a>
 
 ```bash
 bl advisor recommend --message <text> [flags]
@@ -577,7 +622,7 @@ bl advisor recommend --message <text> [flags]
 
 **示例**：根据需求预览模型推荐结果
 
-<a id="code-block-38"></a>
+<a id="code-block-41"></a>
 
 ```bash
 bl advisor recommend --message "我需要一个能够理解图片的聊天机器人"
@@ -585,7 +630,7 @@ bl advisor recommend --message "我需要一个能够理解图片的聊天机器
 
 **示例**：跳过 Agent 澄清，直接运行推荐引擎
 
-<a id="code-block-39"></a>
+<a id="code-block-42"></a>
 
 ```bash
 bl advisor recommend --message "搭建数字人直播" --no-agent
@@ -602,7 +647,7 @@ bl advisor recommend --message "搭建数字人直播" --no-agent
 
 **语法**
 
-<a id="code-block-40"></a>
+<a id="code-block-43"></a>
 
 ```bash
 bl pipeline run --file <path> [flags]
@@ -619,7 +664,7 @@ bl pipeline run --file <path> [flags]
 
 **示例**：运行指定工作流定义并传入输入参数
 
-<a id="code-block-41"></a>
+<a id="code-block-44"></a>
 
 ```bash
 bl pipeline run --file workflow.yaml --input '{"brief":"你好"}'
@@ -635,7 +680,7 @@ bl pipeline run --file workflow.yaml --input '{"brief":"你好"}'
 
 **语法**
 
-<a id="code-block-42"></a>
+<a id="code-block-45"></a>
 
 ```bash
 bl pipeline validate --file <path>
@@ -647,7 +692,7 @@ bl pipeline validate --file <path>
 
 **示例**：预览工作流定义验证结果
 
-<a id="code-block-43"></a>
+<a id="code-block-46"></a>
 
 ```bash
 bl pipeline validate --file workflow.yaml
@@ -661,7 +706,7 @@ bl pipeline validate --file workflow.yaml
 
 **语法**
 
-<a id="code-block-44"></a>
+<a id="code-block-47"></a>
 
 ```bash
 bl plugin install --package <name[@version]>
@@ -673,7 +718,7 @@ bl plugin install --package <name[@version]>
 
 **示例**：安装指定 Command Pack 包
 
-<a id="code-block-45"></a>
+<a id="code-block-48"></a>
 
 ```bash
 bl plugin install --package @ali/bailian-plugin-agent
@@ -687,7 +732,7 @@ bl plugin install --package @ali/bailian-plugin-agent
 
 **语法**
 
-<a id="code-block-46"></a>
+<a id="code-block-49"></a>
 
 ```bash
 bl plugin list
@@ -697,7 +742,7 @@ bl plugin list
 
 **示例**：输出已安装插件的 JSON 列表
 
-<a id="code-block-47"></a>
+<a id="code-block-50"></a>
 
 ```bash
 bl plugin list --output json
@@ -711,7 +756,7 @@ bl plugin list --output json
 
 **语法**
 
-<a id="code-block-48"></a>
+<a id="code-block-51"></a>
 
 ```bash
 bl plugin remove --name <package>
@@ -723,7 +768,7 @@ bl plugin remove --name <package>
 
 **示例**：移除指定 Command Pack 插件
 
-<a id="code-block-49"></a>
+<a id="code-block-52"></a>
 
 ```bash
 bl plugin remove --name @ali/bailian-plugin-agent
@@ -737,7 +782,7 @@ bl plugin remove --name @ali/bailian-plugin-agent
 
 **语法**
 
-<a id="code-block-50"></a>
+<a id="code-block-53"></a>
 
 ```bash
 bl plugin link --path <directory>
@@ -749,7 +794,7 @@ bl plugin link --path <directory>
 
 **示例**：链接本地 Command Pack 用于开发
 
-<a id="code-block-51"></a>
+<a id="code-block-54"></a>
 
 ```bash
 bl plugin link --path ../bailian-plugin-agent
@@ -759,29 +804,50 @@ bl plugin link --path ../bailian-plugin-agent
 
 ### bl workspace init
 
-初始化百炼 Workspace 并开通后付费服务。无需鉴权。
+初始化百炼 Workspace 并开通后付费服务。需要 OpenAPI 凭证（AK/SK 或阿里云 OAuth），属于高风险操作。
 
 **语法**
 
-<a id="code-block-52"></a>
+<a id="code-block-55"></a>
 
 ```bash
-bl workspace init --access-key-id <id> --access-key-secret <secret> [--security-token <token>]
+bl workspace init [flags]
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--access-key-id <id>` | string | 否 | 阿里云 Access Key ID |
-| `--access-key-secret <secret>` | string | 否 | 阿里云 Access Key Secret |
-| `--security-token <token>` | string | 否 | 阿里云 STS Security Token（可选） |
+| `--yes` | switch | 否 | 确认执行此高风险操作；未指定时阻断执行（退出码 7） |
+| `--access-key-id <key>` | string | 否 | 阿里云 Access Key ID（环境变量：`ALIBABA_CLOUD_ACCESS_KEY_ID`） |
+| `--access-key-secret <key>` | string | 否 | 阿里云 Access Key Secret（环境变量：`ALIBABA_CLOUD_ACCESS_KEY_SECRET`） |
+| `--security-token <token>` | string | 否 | 阿里云 STS Security Token（环境变量：`ALIBABA_CLOUD_SECURITY_TOKEN`） |
 
-**示例**：使用密钥初始化百炼 Workspace
+**示例**：预览初始化影响
 
-<a id="code-block-53"></a>
+<a id="code-block-56"></a>
 
 ```bash
-bl workspace init --access-key-id LTAIxxxxx --access-key-secret xxxxx
+bl workspace init --dry-run
 ```
+
+**示例**：确认后初始化百炼 Workspace
+
+<a id="code-block-57"></a>
+
+```bash
+bl workspace init --yes
+```
+
+**示例**：使用显式密钥初始化百炼 Workspace
+
+<a id="code-block-58"></a>
+
+```bash
+bl workspace init --access-key-id <id> --access-key-secret <secret> --yes
+```
+
+-   此操作将初始化工作空间、配置权限，并可能开通后付费服务。使用 `--dry-run` 预览，执行时须加 `--yes`；脚本未加 `--yes` 时阻断执行（退出码 7）。
+-   默认使用当前已保存的 OpenAPI 凭证（AK/SK 或阿里云 OAuth）；传入 `--access-key-id` 和 `--access-key-secret` 时使用显式密钥。
+-   使用线上 OAuth 时，登录时需配置 `--bailiancontrol-host`。若尚未登录控制台，CLI 会使用已保存的 OpenAPI 凭证换取令牌并登录控制台。
 
 <a id="bl-workspace-list"></a>
 
@@ -791,7 +857,7 @@ bl workspace init --access-key-id LTAIxxxxx --access-key-secret xxxxx
 
 **语法**
 
-<a id="code-block-54"></a>
+<a id="code-block-59"></a>
 
 ```bash
 bl workspace list [flags]
@@ -803,7 +869,7 @@ bl workspace list [flags]
 
 **示例**：预览前 5 个 Workspace 列表
 
-<a id="code-block-55"></a>
+<a id="code-block-60"></a>
 
 ```bash
 bl workspace list --list 5
@@ -817,7 +883,7 @@ bl workspace list --list 5
 
 **语法**
 
-<a id="code-block-56"></a>
+<a id="code-block-61"></a>
 
 ```bash
 bl console call --api <api> --data <json> [flags]
@@ -830,7 +896,7 @@ bl console call --api <api> --data <json> [flags]
 
 **示例**：调用百炼控制台 API 并传入请求数据
 
-<a id="code-block-57"></a>
+<a id="code-block-62"></a>
 
 ```bash
 bl console call --api zeldaEasy.bailian-commerce.freeTrial.queryFreeTierQuota --data '{"queryFreeTierQuotaRequest":{"models":["qwen3-max"]}}'
@@ -844,7 +910,7 @@ bl console call --api zeldaEasy.bailian-commerce.freeTrial.queryFreeTierQuota --
 
 **语法**
 
-<a id="code-block-58"></a>
+<a id="code-block-63"></a>
 
 ```bash
 bl update [--to <version>]
@@ -852,17 +918,33 @@ bl update [--to <version>]
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--to <version>` | string | 否 | 安装指定版本，而不是最新版本 |
+| `--to <version>` | string | 否 | 安装指定版本而不是最新版本，并持续固定该版本，直到下次不带 `--to` 的更新 |
 
-**示例**：确认执行 CLI 版本更新到 0.1.14
+**示例**：更新到最新版本
 
-<a id="code-block-59"></a>
+<a id="code-block-64"></a>
+
+```bash
+bl update
+```
+
+**示例**：安装并固定指定版本
+
+<a id="code-block-65"></a>
 
 ```bash
 bl update --to 0.1.14
 ```
 
+-   自 CLI 2.23.0 起，`bl update --to <version>` 会持续固定所选版本，后续普通命令不会自动升级该版本；运行不带 `--to` 的 `bl update` 可解除固定并恢复自动更新。
+-   普通命令仅在交互式终端中自动更新；CI、管道和 Agent 等非交互运行会保留已安装版本并只提示，需要升级时显式运行 `bl update`。
 -   升级失败或无法获取最新版本时返回非零退出码，便于脚本和 Agent 检测失败。
+-   查看 JSON 输出中的 `status` 确认更新结果：`updated` 表示已更新，`up-to-date` 表示已是最新，`restored` 表示已恢复旧版本（版本见 `version`），`unchanged` 表示未改动（原因见 `reason`）。命令成功退出不代表已升级到目标版本。
+-   不带 `--to` 更新时，若当前版本已被撤回，会替换为仍在发布的最新正式版；若已安装版本更新且仍在发布，则保持不变（`status: unchanged`，`reason: ahead`）。
+-   npm 安装更新使用当前配置的 npm registry（`npm_config_registry`、个人级或全局 npmrc，未配置时使用官方源）；版本检查与手动恢复命令同样使用该 registry。二进制安装的版本发现仍走 CDN，未命中时回退官方 npm。
+-   撤回版本仅由官方 npm 版本表确认，镜像同步滞后不会触发降级；安装目标须同时存在于当前镜像与官方 npm。
+-   镜像发现新版本但官方 npm 不可达时，普通命令只提示、不自动安装，提示 details 带 `official_confirm_required: true`；`bl update` 不安装未确认目标，返回 `status: unchanged`。
+-   Windows 的 PowerShell（`.ps1`）入口通过 PowerShell 启动，更新失败时会恢复全部已发布的二进制文件。
 
 运行 `bl --help` 可查看全部命令分组。
 
@@ -878,7 +960,7 @@ bl update --to 0.1.14
 
 **示例**：在预发环境中执行文本对话
 
-<a id="code-block-60"></a>
+<a id="code-block-66"></a>
 
 ```bash
 BAILIAN_PRE=1 bl text chat --message "测试预发环境"

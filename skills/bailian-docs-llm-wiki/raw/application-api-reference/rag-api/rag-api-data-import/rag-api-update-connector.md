@@ -2,9 +2,11 @@
 source_url: https://help.aliyun.com/zh/model-studio/rag-api-update-connector
 ---
 
-# 更新数据集 ACL
+# 开启或关闭数据集 ACL
 
 开启或关闭文件数据集的 ACL 权限。关闭成功后清空数据集内文件的当前权限。
+
+启用后按来源检查权限。手动上传或 OSS 文件可[批量设置文件 ACL](rag-api-batch-update-file-acl.md)，钉钉文档按[权限同步步骤](../../../application-user-guide/agent-context/knowledge-base/best-practices/acl-best-practice.md)验证。
 
 <a id="前提"></a>
 
@@ -12,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-update-connector
 
 ## 前提
 
-已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/?tab=model#/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
+已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
 
 <a id="接口"></a>
 

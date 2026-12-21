@@ -2,9 +2,11 @@
 source_url: https://help.aliyun.com/zh/model-studio/rag-api-delete-document
 ---
 
-# 删除文档
+# 从知识库移除文档
 
 从知识库中删除文档及其所有关联切片。
+
+用[库内文档列表](rag-api-list-documents.md)确认目标后再移除。若还要删除数据集中的源文件，须另行核对引用并调用[删除数据集文件](../rag-api-data-import/rag-api-delete-file.md)。
 
 <a id="前提"></a>
 
