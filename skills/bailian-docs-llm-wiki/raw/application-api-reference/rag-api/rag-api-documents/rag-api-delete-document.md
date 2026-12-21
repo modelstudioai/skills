@@ -8,21 +8,17 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-delete-document
 
 用[库内文档列表](rag-api-list-documents.md)确认目标后再移除。若还要删除数据集中的源文件，须另行核对引用并调用[删除数据集文件](../rag-api-data-import/rag-api-delete-file.md)。
 
-<a id="前提"></a>
-
-<a id="h-ragapi-delete-document-prereq"></a>
-
-## 前提
-
-已完成 Endpoint 与鉴权配置，详见 [API 总览](../rag-api-overview.md)和[认证](../rag-api-authentication.md)。
-
-<a id="接口"></a>
+<a id="请求"></a>
 
 <a id="h-ragapi-delete-document-endpoint"></a>
 
-## 接口
+## 请求
 
-**POST** `/api/v1/indices/rag/index/delete_file`
+POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/delete_file`
+
+<a id="h-ragapi-delete-document-prereq"></a>
+
+已完成 Endpoint 与鉴权配置，详见 [API 总览](../rag-api-overview.md)和[认证](../rag-api-authentication.md)。
 
 > **警告**
 >
@@ -30,53 +26,157 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-delete-document
 >
 > 参数缺失时服务端返回的 `Required parameter(IndexId) missing or invalid`，其中 `IndexId` 是服务端内部字段名，**不是**请求参数名，请仍按 `index_id` 传参。
 
+[请求体](#h-ragapi-delete-document-req) · [请求示例](#h-ragapi-delete-document-eg) · [返回字段](#h-ragapi-delete-document-dto) · [响应示例](#h-ragapi-delete-document-resp) · [错误码](#h-ragapi-delete-document-errors)
+
 <a id="请求体"></a>
 
 <a id="h-ragapi-delete-document-req"></a>
 
-## 请求体
+### 请求体
 
-| 字段 | 必填 | 类型 | 说明 | 示例值 |
-| --- | --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID | `your_index_id` |
-| `doc_ids` | 是 | array<string> | 要删除的文档 ID 列表 | `["file_xxx"]` |
+按字段组查找
+
+-   [`data`](#kb-out-data)
+
+点按完整路径选中后即可复制。
+
+<a id="kb-in-index_id"></a>
+
+`index_id`string必填
+
+示例值 `your_index_id`
+
+知识库 ID。
+
+<a id="kb-in-doc_ids"></a>
+
+`doc_ids`array<string>必填
+
+从文档列表的 `data.rows[].doc_id` 获取。
+
+示例值 `["file_xxx"]`
+
+要删除的文档 ID 列表。
 
 <a id="请求示例"></a>
 
 <a id="h-ragapi-delete-document-eg"></a>
 
-## 请求示例
+### 请求示例
 
-<a id="code-block"></a>
+设置同一业务空间的 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY`。将 `YOUR_` 开头的值换成实际 ID。
+
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-请求命令-tab"></a>
+
+请求命令
+
+<a id="code-code-group-请求命令"></a>
 
 ```bash
-curl -X POST "$BASE_URL/api/v1/indices/rag/index/delete_file" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "index_id": "your_index_id",
-    "doc_ids": ["file_xxx"]
-  }'
+printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+  curl -q -sS --max-time 45 -H @- -H "Content-Type: application/json" \
+    "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/delete_file" \
+    --data '{
+      "index_id": "YOUR_INDEX_ID",
+      "doc_ids": [
+        "YOUR_FILE_ID_1"
+      ]
+    }'
 ```
 
-其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`（`{workspace_id}` 为业务空间 ID），`BAILIAN_API_KEY` 为阿里云百炼 API Key。
+<a id="fig-code-group-请求体-tab"></a>
+
+请求体
+
+<a id="code-code-group-请求体"></a>
+
+```json
+{
+  "index_id": "YOUR_INDEX_ID",
+  "doc_ids": [
+    "YOUR_FILE_ID_1"
+  ]
+}
+```
+
+<a id="返回字段"></a>
+
+<a id="h-ragapi-delete-document-dto"></a>
+
+## 返回字段
+
+<a id="kb-out-code"></a>
+
+`code`string
+
+响应码，成功时为 `Success`。
+
+<a id="kb-out-status_code"></a>
+
+`status_code`integer
+
+HTTP 状态码。
+
+<a id="kb-out-request_id"></a>
+
+`request_id`string
+
+请求唯一标识，排查问题时请提供此 ID。
+
+<a id="kb-out-success"></a>
+
+`success`boolean
+
+操作是否成功。
+
+<a id="kb-out-message"></a>
+
+`message`string
+
+响应消息，成功时为 `success`。
+
+<a id="kb-out-status"></a>
+
+`status`string
+
+请求状态：`SUCCESS` 或 `FAILED`。
+
+<a id="kb-out-data"></a>
+
+`data`object
+
+本次请求的返回数据。
+
+子字段（1）
+
+<a id="kb-out-data--deleted"></a>
+
+`deleted`array<string>
+
+data.deleted
+
+已删除的文档 ID 列表。
 
 <a id="响应示例"></a>
 
 <a id="h-ragapi-delete-document-resp"></a>
 
-## 响应示例
+### 响应示例
 
 删除成功返回 200。
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```json
 {
   "code": "Success",
   "status_code": 200,
   "data": {
-    "deleted": []
+    "deleted": [
+      "YOUR_FILE_ID_1"
+    ]
   },
   "success": true,
   "message": "success",
@@ -84,28 +184,6 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/delete_file" \
   "status": "SUCCESS"
 }
 ```
-
-<a id="响应字段"></a>
-
-<a id="h-ragapi-delete-document-dto"></a>
-
-### 响应字段
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `code` | string | 响应码，成功时为 `Success` |
-| `status_code` | integer | HTTP 状态码 |
-| `request_id` | string | 请求唯一标识，排查问题时请提供此 ID |
-| `data` | object | 子字段见下表。 |
-| `success` | boolean | 操作是否成功 |
-| `message` | string | 响应消息，成功时为 `success` |
-| `status` | string | 请求状态：`SUCCESS` 或 `FAILED` |
-
-**`data` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `deleted` | array<string> | 已删除的文档 ID 列表 |
 
 <a id="错误码"></a>
 

@@ -6,85 +6,298 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-list-folders
 
 逐层查询 Wiki 目录，返回页面数与下级目录标记
 
-<a id="前提"></a>
-
-<a id="h-ragapi-wiki-list-folders-prereq"></a>
-
-## 前提
-
-用业务空间 ID 配置 [Knowledge API 地址](../rag-api-overview.md#h-ragapi-overview-endpoint)，并使用同一空间的[百炼 API Key 鉴权](../rag-api-authentication.md)。知识库需已开启 Wiki，开启方法见[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)与[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)；Wiki 的适用范围见 [Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-wiki.md)。
-
-<a id="接口"></a>
+<a id="请求"></a>
 
 <a id="h-ragapi-wiki-list-folders-endpoint"></a>
 
-## 接口
+## 请求
 
-**POST** `/api/v1/indices/wiki/folders/list`
+POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/wiki/folders/list`
+
+<a id="h-ragapi-wiki-list-folders-prereq"></a>
+
+用业务空间 ID 配置 [Knowledge API 地址](../rag-api-overview.md#h-ragapi-overview-endpoint)，并使用同一空间的[百炼 API Key 鉴权](../rag-api-authentication.md)。知识库需已开启 Wiki，开启方法见[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)与[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)；Wiki 的适用范围见 [Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-wiki.md)。
 
 查询指定上级目录下的直接子目录，返回每个目录的页面总数与是否还有下级目录。不传 `parent_id` 时从根目录开始，把返回的 `folder_id` 作为下一次请求的 `parent_id` 即可逐层展开。
 
 拿到 `folder_id` 后，用[查询 Wiki 页面列表](../rag-api-wiki-pages/rag-api-wiki-list-pages.md)按目录读取页面。
 
+[请求体](#h-ragapi-wiki-list-folders-req) · [请求示例](#h-ragapi-wiki-list-folders-eg) · [返回字段](#h-ragapi-wiki-list-folders-dto) · [响应示例](#h-ragapi-wiki-list-folders-resp) · [错误码](#h-ragapi-wiki-list-folders-errors)
+
 <a id="请求体"></a>
 
 <a id="h-ragapi-wiki-list-folders-req"></a>
 
-## 请求体
+### 请求体
 
-| 字段 | 必填 | 类型 | 说明 | 示例值 |
-| --- | --- | --- | --- | --- |
-| `index_id` | 是 | string | 知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。 | `x7k2m9q4zt` |
-| `parent_id` | 否 | string | 上级目录 ID，取自本接口返回的 `folder_id`。不传或传空串表示查询根目录下的子目录。 | `cbb27b51-5a37-4fc9-9959-17276307a8f9` |
-| `page_types` | 否 | array<string> | 按这些页面类型统计 `page_count` 并过滤目录，没有匹配页面的非空目录不返回。<br>不传或传 `[]` 表示全部类型，重复取值自动去重。<br>页面类型取值：<br>1\. 摘要页 `SUMMARY`<br>2\. 实体页 `ENTITY`<br>3\. 概念页 `CONCEPT`<br>4\. 总览页 `INDEX` | `["CONCEPT","ENTITY"]` |
+按字段组查找
+
+-   [`data`](#kb-out-data)
+-   [`data.folders[]`](#kb-out-data--folders)
+
+点按完整路径选中后即可复制。
+
+<a id="kb-in-index_id"></a>
+
+`index_id`string必填
+
+示例值 `x7k2m9q4zt`
+
+知识库 ID，即[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)返回的 `data.pipelineId`。
+
+<a id="kb-in-parent_id"></a>
+
+`parent_id`string可选
+
+示例值 `cbb27b51-5a37-4fc9-9959-17276307a8f9`
+
+上级目录 ID，取自本接口返回的 `folder_id`。不传或传空串表示查询根目录下的子目录。
+
+<a id="kb-in-page_types"></a>
+
+`page_types`array<string>可选
+
+示例值 `["CONCEPT","ENTITY"]`
+
+按这些页面类型统计 `page_count` 并过滤目录，没有匹配页面的非空目录不返回。  
+不传或传 `[]` 表示全部类型，重复取值自动去重。  
+页面类型取值：  
+1\. 摘要页 `SUMMARY`  
+2\. 实体页 `ENTITY`  
+3\. 概念页 `CONCEPT`  
+4\. 总览页 `INDEX`。
 
 <a id="请求示例"></a>
 
 <a id="h-ragapi-wiki-list-folders-eg"></a>
 
-## 请求示例
+### 请求示例
 
-查询根目录下的子目录：
+查询子目录时，将上次响应中的 `data.folders[].folder_id` 填入 `parent_id`。
 
-<a id="code-block"></a>
+设置同一业务空间的 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY`。将 `YOUR_` 开头的值换成实际 ID。
+
+<a id="sec-tabs"></a>
+
+<a id="根目录"></a>
+
+<a id="根目录-h4"></a>
+
+#### 根目录
+
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-请求命令-tab"></a>
+
+请求命令
+
+<a id="code-code-group-请求命令"></a>
 
 ```bash
-curl -X POST "$BASE_URL/api/v1/indices/wiki/folders/list" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "index_id": "x7k2m9q4zt"
-}'
+printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+  curl -q -sS --max-time 45 -H @- -H "Content-Type: application/json" \
+    "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indices/wiki/folders/list" \
+    --data '{
+      "index_id": "YOUR_INDEX_ID"
+    }'
 ```
 
-按页面类型统计子目录：
+<a id="fig-code-group-请求体-tab"></a>
 
-<a id="code-block-2"></a>
+请求体
+
+<a id="code-code-group-请求体"></a>
+
+```json
+{
+  "index_id": "YOUR_INDEX_ID"
+}
+```
+
+<a id="按类型"></a>
+
+<a id="按类型-h4"></a>
+
+#### 按类型
+
+<a id="fig-code-group-2"></a>
+
+<a id="fig-code-group-2-请求命令-tab"></a>
+
+请求命令
+
+<a id="code-code-group-2-请求命令"></a>
 
 ```bash
-curl -X POST "$BASE_URL/api/v1/indices/wiki/folders/list" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "index_id": "x7k2m9q4zt",
-    "parent_id": "cbb27b51-5a37-4fc9-9959-17276307a8f9",
-    "page_types": ["CONCEPT", "ENTITY"]
-}'
+printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+  curl -q -sS --max-time 45 -H @- -H "Content-Type: application/json" \
+    "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indices/wiki/folders/list" \
+    --data '{
+      "index_id": "YOUR_INDEX_ID",
+      "parent_id": "YOUR_FOLDER_ID",
+      "page_types": [
+        "CONCEPT",
+        "ENTITY"
+      ]
+    }'
 ```
 
-其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`（`{workspace_id}` 为业务空间 ID），`BAILIAN_API_KEY` 为阿里云百炼 API Key。
+<a id="fig-code-group-2-请求体-tab"></a>
+
+请求体
+
+<a id="code-code-group-2-请求体"></a>
+
+```json
+{
+  "index_id": "YOUR_INDEX_ID",
+  "parent_id": "YOUR_FOLDER_ID",
+  "page_types": [
+    "CONCEPT",
+    "ENTITY"
+  ]
+}
+```
+
+<a id="返回字段"></a>
+
+<a id="h-ragapi-wiki-list-folders-dto"></a>
+
+## 返回字段
+
+<a id="kb-out-request_id"></a>
+
+`request_id`string
+
+请求唯一标识，排查问题时请提供此 ID。
+
+<a id="kb-out-code"></a>
+
+`code`string
+
+响应码，成功时为 `Success`。
+
+<a id="kb-out-status_code"></a>
+
+`status_code`integer
+
+响应体中的业务状态码，不代表传输层 HTTP 状态码。
+
+<a id="kb-out-success"></a>
+
+`success`boolean
+
+请求是否成功。若错误响应中无此字段，请检查 HTTP 状态码和 `code`。
+
+<a id="kb-out-message"></a>
+
+`message`string
+
+响应消息，成功时为 `success`。
+
+<a id="kb-out-status"></a>
+
+`status`string
+
+请求状态：成功 `SUCCESS`，失败 `ERROR`。
+
+<a id="kb-out-data"></a>
+
+`data`object
+
+本次请求的返回数据。
+
+子字段（2）
+
+<a id="kb-out-data--parent_id"></a>
+
+`parent_id`string
+
+data.parent\_id
+
+本次查询的上级目录 ID，查询根目录时为空串。
+
+<a id="kb-out-data--folders"></a>
+
+`folders`array<object>
+
+data.folders
+
+直接子目录列表，不含更深层级，无子目录时为 `[]`。
+
+子字段（7）
+
+<a id="kb-out-data--folders-array--folder_id"></a>
+
+`folder_id`string
+
+data.folders\[\].folder\_id
+
+目录 ID。作为不透明标识使用，按原样回传给查询接口的目录参数。
+
+<a id="kb-out-data--folders-array--parent_id"></a>
+
+`parent_id`string
+
+data.folders\[\].parent\_id
+
+上级目录 ID，根目录的直接子目录为空串。
+
+<a id="kb-out-data--folders-array--name"></a>
+
+`name`string
+
+data.folders\[\].name
+
+目录名。
+
+<a id="kb-out-data--folders-array--path"></a>
+
+`path`string
+
+data.folders\[\].path
+
+目录完整路径，各级目录名以 `/` 连接，如 `技术/检索`。
+
+<a id="kb-out-data--folders-array--depth"></a>
+
+`depth`integer
+
+data.folders\[\].depth
+
+目录层级，根目录的直接子目录为 1。
+
+<a id="kb-out-data--folders-array--page_count"></a>
+
+`page_count`integer
+
+data.folders\[\].page\_count
+
+该目录及其全部下级目录中、符合 `page_types` 筛选的页面总数。
+
+<a id="kb-out-data--folders-array--has_children"></a>
+
+`has_children`boolean
+
+data.folders\[\].has\_children
+
+当前筛选条件下是否还有可展示的下级目录。
 
 <a id="响应示例"></a>
 
 <a id="h-ragapi-wiki-list-folders-resp"></a>
 
-## 响应示例
+### 响应示例
 
 请求成功返回 200。
 
-查询根目录下的子目录：
+<a id="fig-code-group-3"></a>
 
-<a id="code-block-3"></a>
+<a id="fig-code-group-3-查询根目录下的子目录-tab"></a>
+
+查询根目录下的子目录
+
+<a id="code-code-group-3-查询根目录下的子目录"></a>
 
 ```json
 {
@@ -120,9 +333,11 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/folders/list" \
 }
 ```
 
-按页面类型统计子目录：
+<a id="fig-code-group-3-按页面类型统计子目录-tab"></a>
 
-<a id="code-block-4"></a>
+按页面类型统计子目录
+
+<a id="code-code-group-3-按页面类型统计子目录"></a>
 
 ```json
 {
@@ -148,41 +363,6 @@ curl -X POST "$BASE_URL/api/v1/indices/wiki/folders/list" \
   }
 }
 ```
-
-<a id="响应字段"></a>
-
-<a id="h-ragapi-wiki-list-folders-dto"></a>
-
-## 响应字段
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `request_id` | string | 请求唯一标识，排查问题时请提供此 ID。 |
-| `code` | string | 响应码，成功时为 `Success`。 |
-| `status_code` | integer | 响应体中的业务状态码，不代表传输层 HTTP 状态码。 |
-| `success` | boolean | 请求是否成功，判定调用结果以此字段为准。 |
-| `message` | string | 响应消息，成功时为 `success`。 |
-| `status` | string | 请求状态：成功 `SUCCESS`，失败 `ERROR`。 |
-| `data` | object | 子字段见下表。 |
-
-**`data` 子字段**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `parent_id` | string | 本次查询的上级目录 ID，查询根目录时为空串 |
-| `folders` | array<object> | 直接子目录列表，不含更深层级，无子目录时为 `[]`。元素字段见下表。 |
-
-**`data.folders[]` 元素**
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `folder_id` | string | 目录 ID。作为不透明标识使用，按原样回传给查询接口的目录参数 |
-| `parent_id` | string | 上级目录 ID，根目录的直接子目录为空串 |
-| `name` | string | 目录名 |
-| `path` | string | 目录完整路径，各级目录名以 `/` 连接，如 `技术/检索` |
-| `depth` | integer | 目录层级，根目录的直接子目录为 1 |
-| `page_count` | integer | 该目录及其全部下级目录中、符合 `page_types` 筛选的页面总数 |
-| `has_children` | boolean | 当前筛选条件下是否还有可展示的下级目录 |
 
 <a id="错误码"></a>
 

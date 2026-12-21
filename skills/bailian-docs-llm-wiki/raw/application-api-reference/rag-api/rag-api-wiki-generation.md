@@ -6,7 +6,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-generation
 
 按文档提交 Wiki 任务，查看进度、目录、链接图谱和统计信息。
 
-在支持 Wiki 的知识库中提交生成任务，再检查进度、目录和页面质量。
+[提交生成](rag-api-wiki-generation/rag-api-wiki-submit.md) · [查询进度](rag-api-wiki-generation/rag-api-wiki-progress.md) · [取消](rag-api-wiki-generation/rag-api-wiki-cancel.md) · [页面统计](rag-api-wiki-generation/rag-api-wiki-stats.md)
+
+要批量生成，请按文档状态提交。只处理部分文档时，直接提交文档 ID。提交后再检查进度、目录和页面质量。
 
 | 要完成的任务 | 从这里开始 |
 | --- | --- |

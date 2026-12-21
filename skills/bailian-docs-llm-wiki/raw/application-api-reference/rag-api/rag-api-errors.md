@@ -6,6 +6,10 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-errors
 
 RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略。
 
+[判断成功](#parse-error) · [HTTP 状态](#h-ragapi-errors-http) · [业务错误](#h-ragapi-errors-codes) · [Wiki 冲突](#h-ragapi-errors-wiki-pages) · [重试](#h-ragapi-errors-retry)
+
+遇到 `Index.WikiPageVersionConflict` 时，先[查询最新正文](rag-api-wiki-pages/rag-api-wiki-get-page.md)，合并修改后再提交。
+
 <a id="判断请求是否成功"></a>
 
 <a id="parse-error"></a>
@@ -13,7 +17,7 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 ## 判断请求是否成功
 
 1.  先检查 HTTP 状态和响应类型。[单库检索](knowledge/rag-api-retrieve.md)等接口失败时可直接从 JSON 顶层读取 `code` 和 `message`。
-2.  即使 HTTP 状态为 200，也要按接口说明检查 `success` 或 `status`。例如[文件详情](rag-api-data-import/rag-api-describe-file.md)返回 `status: 400` 时，记录 `code` 和 `requestId`。
+2.  即使 HTTP 状态为 200，也要检查 `code` 和接口返回的 `success` 或 `status`。例如[文件详情](rag-api-data-import/rag-api-describe-file.md)返回 `status: 400` 时，记录 `code` 和 `requestId`。
 3.  [流式问答](knowledge/knowledgechat.md)需逐帧检查 `data:` 中的错误信息。保留请求标识（`request_id` 或 `requestId`），供排查时使用。
 
 单库检索的错误响应示例
@@ -56,7 +60,7 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 | 401 | 鉴权失败 | 检查 API Key |
 | 403 | 无权限 | 申请对应权限范围 |
 | 404 | 资源不存在 | 校对 ID |
-| 409 | 资源冲突 | 通常为名称重复 |
+| 409 | 资源冲突 | 检查是否重名或 Wiki 页面版本已变化 |
 | 413 | 请求体过大 | 拆分请求 |
 | 429 | 限流 | 退避重试 |
 | 500 | 服务内部错误 | 重试,持续失败联系支持 |
@@ -70,6 +74,7 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 
 | code | HTTP | 说明 |
 | --- | --- | --- |
+| `Index.InvalidParameter` | 400 | [单库检索](knowledge/rag-api-retrieve.md#candidate-limits)的候选数超限时，`message` 会给出该路允许的范围。若两路均未超限，请检查候选数之和是否小于 `rerank_top_n`。 |
 | INVALID\_PARAMETER | 400 | 参数缺失或格式错误 |
 | `AclNotEnabled` | 400 | 对非企业版知识库传入了身份标签。详见[企业版知识库 ACL](../../application-user-guide/agent-context/knowledge-base/best-practices/rag-acl.md)。 |
 | UNAUTHORIZED | 401 | API Key 缺失或无效 |
@@ -81,10 +86,11 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 | QUOTA\_EXCEEDED | 429 | 超出租户配额 |
 | RATE\_LIMITED | 429 | 接口限流 |
 | EMBEDDING\_FAILED | 500 | 嵌入服务异常 |
-| RETRIEVAL\_TIMEOUT | 504 | 检索超时,建议降低 top\_k 或启用更小的重排模型 |
+| `Index.GetAbdInstanceError` | 500 | [创建知识库](rag-api-knowledge-base/rag-api-create-index.md#adb-pg)时获取或初始化 ADB-PG 实例失败。请检查实例 ID、地域、访问权限和实例状态。仅凭该错误码无法判断具体原因。 |
+| RETRIEVAL\_TIMEOUT | 504 | 检索超时。单库检索可尝试调小 `rerank_top_n`，或检查重排模型的响应时间。 |
 | SYNC\_SOURCE\_UNREACHABLE | 502 | 数据源连接失败 |
-| `PreCheckError.RateLimitExceeded` | 429 | 同一业务空间内发起请求的用户过多，超出按用户维度的请求频率限制 |
-| `BadRequest.IdentityTags` | 400 | 知识检索的 `identity_tags` 与知识库索引中声明的身份标签字段不匹配 |
+| `PreCheckError.RateLimitExceeded` | 429 | 同一业务空间内的调用用户过多，超出按用户维度的请求频率限制。请稍后重试。 |
+| `BadRequest.IdentityTags` | 400 | 知识检索请求中的 `identity_tags` 与知识库索引声明的身份标签字段不匹配。请核对字段名。 |
 
 <a id="在线参数干预错误码"></a>
 
@@ -109,16 +115,17 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 
 ## Wiki 相关错误码
 
-旗舰版和企业版知识库开启 Wiki 与 Wiki 检索相关错误码如下。实际响应中 `code` 可能带服务名前缀（如 `Index.WikiConfigInvalid`）。Wiki 配置的请求字段使用 camelCase（如 `wikiAutoUpdate`、`synthesisModelId`），但校验失败时 `message` 中的字段名为 snake\_case（如 `wiki_auto_update`、`synthesis_model_id`），需注意映射。
+[创建知识库](rag-api-knowledge-base/rag-api-create-index.md#h-ragapi-create-index-err)（`create_v2`）时，Wiki 配置错误码带 `Index.` 前缀，如 `Index.WikiConfigInvalid`。请求字段用 camelCase（`wikiAutoUpdate`、`synthesisModelId`），校验失败时 `message` 中的字段名用 snake\_case（`wiki_auto_update`、`synthesis_model_id`）。[Wiki 检索](knowledge/knowledgesearch.md#section-wiki-retrieval)使用独立的错误码，如 `WikiNotEnabled`。
 
 | code | HTTP | 说明 |
 | --- | --- | --- |
 | `WikiNotEnabled` | 400 | Wiki 检索时服务绑定的知识库未全部开启 Wiki |
 | `WikiPreconditionNotMet` | 400 | 知识库不存在、不属于当前账号、已被删除，或知识库服务尚未就绪 |
-| `WikiEditionNotSupported` | 400 | 开启 Wiki 需要旗舰版或企业版。降配至标准版时不能同时开启 Wiki。 |
-| `WikiSceneNotSupported` | 400 | 开启 Wiki 时知识场景不是 `basic_document_qa` |
+| `Index.WikiEditionNotSupported` | 400 | 开启 Wiki 需要旗舰版或企业版。降配至标准版时不能同时开启 Wiki。 |
+| `Index.WikiSceneNotSupported` | 400 | 开启 Wiki 时知识场景不是 `basic_document_qa` |
 | `WikiOperationConflict` | 409 | 开启中要求关闭、关闭中要求开启，或有其他 Wiki 操作进行中 |
-| `WikiConfigInvalid` | 400 | Wiki 配置键非法，如缺少 `extraction` 组、`synthesisModelId` 缺失或不在候选清单、`extractionGranularity` 取值非法、指令超长，按 `message` 里的字段名定位 |
+| `Index.WikiConfigInvalid` | 400 | Wiki 配置键非法，如缺少 `extraction` 组、`synthesisModelId` 缺失或不在候选清单、`extractionGranularity` 取值非法、指令超长，按 `message` 里的字段名定位 |
+| `Index.WikiAutoUpdateInvalid` | 400 | 调用 `create_v2` 开启 Wiki 时，`wikiAutoUpdate` 缺失或未设为 `true`。 |
 
 <a id="wiki-生成与页面管理错误码"></a>
 
@@ -160,9 +167,10 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 | --- | --- | --- |
 | 4xx(限流除外) | 否 | — |
 | 429 限流 | 是 | `Retry-After` 头给出,或 1s/2s/4s 指数退避 |
-| 5xx | 是 | 1s/2s/4s,最多 3 次 |
+| 其他 5xx | 是 | 1s/2s/4s,最多 3 次 |
+| 504 超时 | 是 | 直接重试,最多 2 次 |
 
-`status_code` 为 5xx 的错误（如 `SystemError`）均为服务端异常，处理口径相同：可稍后重试（建议退避间隔），持续失败时携带 `request_id` 联系支持。 | 504 超时 | 是 | 直接重试,最多 2 次 |
+对于写入请求，重试前先检查任务状态，避免重复导入。
 
 <a id="排错"></a>
 
@@ -170,8 +178,6 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 
 ## 排错
 
-每个响应都带 `request_id`。联系支持时附上该 ID，可快速定位日志。
+模型调用成功，但检索失败时，先确认出错的请求。单库检索需要知识库 ID，知识检索需要已发布的检索服务 ID。可以[查询知识库列表](rag-api-knowledge-base/rag-api-list-indices.md)核对知识库 ID。核对服务与 API Key 是否属于同一地域和业务空间。
 
-> **重要**
->
-> 看看具体接口，从[查询知识库列表](rag-api-knowledge-base/rag-api-list-indices.md)开始。
+记录 HTTP 状态码、响应中的 `code`、`message`、`request_id` 和请求时间。仅凭一串数字无法判断错误来自客户端、网关还是检索服务。提交工单前请移除 API Key 和文档内容。

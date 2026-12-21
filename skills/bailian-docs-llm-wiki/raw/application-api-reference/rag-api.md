@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api
 
 查找 Knowledge API 的鉴权、检索、问答、文档导入和服务管理接口。
 
+[鉴权](rag-api/rag-api-authentication.md) · [按接口查找](rag-api/rag-api-overview.md#h-ragapi-overview-list) · [错误码](rag-api/rag-api-errors.md) · [限流](rag-api/rag-api-rate-limits.md)
+
 本目录使用百炼 API Key 和业务空间 ID。如果已有 AccessKey 签名代码，请查看[两套接口的区别](rag-api/rag-api-overview.md#h-ragapi-overview-openapi)，或直接进入[知识库 OpenAPI](../_short/api-bailian-2023-12-29-dir-knowledge-base-f6f202ad9694348f.md)。
 
 | 任务 | 相关文档 |

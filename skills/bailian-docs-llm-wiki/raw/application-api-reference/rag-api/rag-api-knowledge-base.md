@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-knowledge-base
 
 查找知识库创建、更新、监控和删除操作，并跟踪导入任务。
 
+[创建](rag-api-knowledge-base/rag-api-create-index.md) · [查询](rag-api-knowledge-base/rag-api-list-indices.md) · [更新](rag-api-knowledge-base/rag-api-update-index.md) · [监控](rag-api-knowledge-base/rag-api-get-index-monitor.md) · [删除](rag-api-knowledge-base/rag-api-delete-index.md)
+
 创建知识库时可以同时导入文件。已有库只需追加文档。
 
 | 要完成的任务 | 从这里开始 |

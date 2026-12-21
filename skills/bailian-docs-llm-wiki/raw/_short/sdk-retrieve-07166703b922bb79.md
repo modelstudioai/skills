@@ -14,6 +14,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag/sdk-retrieve
 | [跨库检索](#fa1aa9ede9zck) | 百炼 API Key | 已发布的检索服务 ID |
 | [从检索结果提取 JSON](#h2-structured-output) | AccessKey 用于检索，百炼 API Key 用于调用模型 | 知识库 ID |
 
+需要限制检索范围时，参见[按标签和切片标记过滤](#sdk-filters)。
+
 <a id="完整示例"></a>
 
 <a id="example-retrieve"></a>
@@ -706,6 +708,40 @@ func main() {
 
 [查看分步说明](#fa1aa9ede9zck)
 
+<a id="按标签和切片标记过滤"></a>
+
+<a id="sdk-filters"></a>
+
+## 按标签和切片标记过滤
+
+Python SDK 将 `SearchFilters` 编码为查询参数。给 `RetrieveRequest` 传入 `search_filters` 即可，无需手动拼接 URL 或再次编码。标签数组要用 `json.dumps` 转成字符串。通过 [API Key 直接检索](../application-api-reference/rag-api/knowledge/rag-api-retrieve.md#filters)时，`tags` 在 JSON 请求体中直接使用数组。
+
+下面的代码复用完整示例中的客户端和 ID，只检索标签为 `manual_v2` 且标记为参与检索的切片。先将标签和问题换成文档中的实际值。
+
+<a id="code-block"></a>
+
+```python
+import json
+from alibabacloud_bailian20231229 import models
+
+request = models.RetrieveRequest(
+    index_id=index_id,
+    query="星野 A17 的价格是多少？",
+    rerank_top_n=2,
+    search_filters=[
+        {"tags": json.dumps(["manual_v2"])},
+        {"is_displayed_chunk_content": "true"},
+    ],
+)
+response = client.retrieve(workspace_id, request)
+if not response.body.success:
+    raise RuntimeError(response.body.code)
+for node in response.body.data.nodes or []:
+    print(node.metadata.get("doc_id"), node.text)
+```
+
+`is_displayed_chunk_content` 放在 `search_filters` 的条件对象中，值为字符串 `"true"`。省略此条件时，标记为 `false` 的切片仍可能命中。可对比过滤前后的 `doc_id`，再用不存在的标签验证结果为空。
+
 <a id="多库检索和应用问答"></a>
 
 <a id="fa1aa9ede9zck"></a>
@@ -782,7 +818,7 @@ print(resp.json())
 
 请求示例
 
-<a id="code-block"></a>
+<a id="code-block-2"></a>
 
 ```json
 {
@@ -796,7 +832,7 @@ print(resp.json())
 
 响应示例
 
-<a id="code-block-2"></a>
+<a id="code-block-3"></a>
 
 ```json
 {
@@ -852,7 +888,7 @@ Agent API 的 `instructions` 字段可通过提示词指定 JSON 输出格式，
 
 **可选，需两种凭证。** 本示例使用北京地域的文档搜索类知识库。先按[前置步骤](rag-knowledge-base-openapi-sdk-9fd2b17f7fd77878.md#71fcfbd434agq)配置 AccessKey 和 `WORKSPACE_ID`，用于调用 `Retrieve`。再运行 `python -m pip install -U openai`，并将同一业务空间的 [API Key](../model-api-reference/preparations/get-api-key.md) 配置为 `DASHSCOPE_API_KEY`，用于调用模型。将 `YOUR_INDEX_ID` 替换为知识库 ID。模型仅提取本次召回的切片中的信息。
 
-<a id="code-block-3"></a>
+<a id="code-block-4"></a>
 
 ```python
 import json

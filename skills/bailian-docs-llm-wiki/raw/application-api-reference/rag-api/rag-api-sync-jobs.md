@@ -6,7 +6,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-sync-jobs
 
 将文档追加到已有知识库，检查任务及文件处理状态，并复查检索。
 
-已有知识库时，提交导入任务并保存任务 ID。任务提交成功后还需检查每份文档的处理结果。
+[提交任务](rag-api-sync-jobs/rag-api-submit-sync-job.md) · [查询进度](rag-api-sync-jobs/rag-api-get-sync-job-status.md) · [核对文档](rag-api-documents/rag-api-list-documents.md)
+
+已有知识库时，提交导入任务并保存任务 ID。任务提交成功后还需检查每份文档的处理结果。 将 `data.ingestionId` 作为 `job_id`，用 `data.pipelineId` 作为 `index_id`。
 
 | 要完成的任务 | 从这里开始 |
 | --- | --- |

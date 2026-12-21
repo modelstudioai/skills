@@ -842,7 +842,7 @@ func listChunks(client *bailian20231229.Client, workspaceId, indexId, fileId str
 -   **data\_id：**文档ID（切片所属文档，可从ListChunks响应的`metadata.doc_id`获取）。
 -   **chunk\_id：**切片的完整\_id值（可从ListChunks响应的`metadata._id`获取）。
 -   **content：**新的切片内容（10-6000字符）。
--   **is\_displayed\_chunk\_content：**指定此文本切片是否参与知识库检索（必填；`true`：参与，`false`：不参与）。
+-   **is\_displayed\_chunk\_content：**切片的检索标记（必填，布尔值）。要排除标记为 `false` 的切片，请在 [Retrieve 的过滤条件](sdk-retrieve-07166703b922bb79.md#sdk-filters)中显式指定字符串 `"true"`。
 
 <a id="fig-code-group-3"></a>
 

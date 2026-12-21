@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agents
 
 发布检索或问答服务后，使用对应的服务 ID 调用 Search 或 Chat。单库直检可直接用知识库 ID。
 
+[生命周期](#h-ragapi-overview-lifecycle) · [接口清单](#h-ragapi-overview-apis) · [场景](#h-ragapi-overview-scene) · [权限](#h-ragapi-overview-permission)
+
 Knowledge（原RAG） Agent 是[知识检索](../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-retrieval.md)（[`knowledge/search`](knowledge/knowledgesearch.md)）和[知识问答](../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-qa.md)（[`knowledge/chat`](knowledge/knowledgechat.md)）服务的运行主体，`agent_config` 承载检索策略。Agent 管理 API 支持通过代码完成 Agent 的创建、配置、发布、查询和删除，无需前往控制台手动操作。
 
 只需[检索单个知识库](knowledge/rag-api-retrieve.md)时，无需创建 Agent。已有服务时，先[查服务 ID](rag-api-agents/rag-api-agent-list.md)，再[核对版本和配置](rag-api-agents/rag-api-agent-get.md)。
@@ -16,18 +18,12 @@ Knowledge（原RAG） Agent 是[知识检索](../../application-user-guide/agent
 
 ## 和运行时 API 的关系
 
-<a id="code-block"></a>
+创建服务后保存 `data.agent_id`。已有服务可从列表的 `data.rows[].agent_id` 取值。发布后按场景调用。
 
-```text
-管理 API（本组）                              运行时 API
-┌───────────────────────────┐
-│ create / update / deploy  │── 产出 agent_id ─▶ knowledge/search
-│ list / get                │── 产出 agent_id ─▶ knowledge/chat
-│ copy / delete             │
-└───────────────────────────┘
-```
-
-先用管理 API 创建并发布 Agent，获取 `agent_id` 后，再用运行时 API 发起检索或问答。
+| 场景 | 请求中的服务 ID |
+| --- | --- |
+| Search | `agent_id` |
+| Chat | `parameters.agent_options.agent_id` |
 
 <a id="生命周期"></a>
 
@@ -35,7 +31,7 @@ Knowledge（原RAG） Agent 是[知识检索](../../application-user-guide/agent
 
 ## 生命周期
 
-<a id="code-block-2"></a>
+<a id="code-block"></a>
 
 ```text
 create
@@ -88,7 +84,7 @@ Agent 分为两种场景（`agent_scene`）：
 
 > **说明**
 >
-> 对外使用 `chat`（内部映射为 `general`）；`search` 内外一致。
+> 问答服务使用 `chat`，检索服务使用 `search`。
 
 <a id="权限要求"></a>
 

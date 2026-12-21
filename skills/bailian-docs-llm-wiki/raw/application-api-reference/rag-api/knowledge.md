@@ -4,7 +4,9 @@ source_url: https://help.aliyun.com/zh/model-studio/knowledge
 
 # 知识检索与问答
 
-知识检索与问答相关 API 概览，含知识检索与知识问答两个接口。
+按知识库 ID 或服务 ID 选择单库检索、检索服务或问答服务。
+
+[单库检索](knowledge/rag-api-retrieve.md) · [检索服务](knowledge/knowledgesearch.md) · [问答服务](knowledge/knowledgechat.md)
 
 使用百炼 API Key 调用 DashScope 的 HTTP 接口。北京地域的服务地址为 `https://{workspaceId}.cn-beijing.maas.aliyuncs.com`，其中 `{workspaceId}` 是业务空间 ID。使用 AccessKey 签名的应用请参见[OpenAPI Retrieve](../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md)。
 

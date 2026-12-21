@@ -120,7 +120,7 @@ source_url: https://help.aliyun.com/zh/model-studio/data-connection
             
             > **说明**
             >
-            > -   首次使用需按界面提示完成授权。
+            > -   首次使用时，单击**立即授权**，按提示创建服务关联角色 [`AliyunServiceRoleForAccessCusOss`](../../../../application-api-reference/more/bailian-service-linked-role.md#21281ba873vnj)。从 OSS 导入文件时授予的读取权限不能用于写入数据集文件。
             > -   目标 Bucket 需要添加`bailian-connector-access`标签（值为`ReadAndWrite`）以供阿里云百炼访问。[添加标签](https://oss.console.aliyun.com/bucket)
             
     

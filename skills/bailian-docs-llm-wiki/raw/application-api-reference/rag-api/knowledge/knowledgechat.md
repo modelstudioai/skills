@@ -4,29 +4,19 @@ source_url: https://help.aliyun.com/zh/model-studio/knowledgechat
 
 # 知识问答
 
-基于知识库的智能问答接口，通过 SSE 流式输出，依次返回规划、工具调用、生成三个阶段。
-
-先[发布问答服务](../../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-qa.md)。连续提问时[保留工具历史](../../../application-user-guide/agent-context/knowledge-base/service/multi-turn-chat.md)，读取流时[逐帧检查错误](../rag-api-errors.md#parse-error)。
-
-<a id="接口说明"></a>
-
-<a id="section-interface-description-title"></a>
-
-## 接口说明
-
--   **权限要求**：调用本接口需提供阿里云百炼 API Key及业务空间。在控制台 [API Key 页面](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)及[业务空间管理](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)获取。
--   **调用方式**：HTTP REST，`POST` + `application/json`。Base URL 为 `https://{workspaceId}.cn-beijing.maas.aliyuncs.com`，其中 `{workspaceId}` 为业务空间 ID。
--   **前置条件**：调用前须在百炼控制台 [知识问答服务页面](https://bailian.console.aliyun.com/cn-beijing/rag/qa/list) 创建并发布知识问答服务，获取应用 ID（`agent_id`），否则报 Agent 未发布。
--   **多轮上下文**：平台不保存对话状态，每次请求需传入完整 `messages` 历史。建议限制历史长度（如最近 10 轮），避免超出模型上下文窗口。响应不返回 `session_id`。
--   **流式要求**：`stream` 必须为 `true`，当前版本仅支持流式响应；若为 `false` 或为空将导致请求失败。
--   **临时文件**：在控制台开启文件预解析，或在本次请求中设置 `enable_session_file: true` 后，可通过 `parameters.agent_options.session_files` 临时传入最多 10 个文件。若本次请求未启用文件预解析，`session_files` 不生效。文件 ID 通过[添加文件](../../../_short/api-bailian-2023-12-29-addfile-8c254b3500bc50bc.md)接口获取。
--   **限流**：按实例绑定的知识库（pipeline）维度限流；绑定多个知识库时，取其中最低并发能力。标准版固定为 1 QPS（每 10 秒最多 10 次请求）；旗舰版和企业版均可配置 1–200 RCU，1 RCU = 50 QPS。触发限流返回 HTTP 429，错误码 `THROTTLING.pipelineQPSLimit`，请稍后重试。完整规则见[限流](../rag-api-rate-limits.md)。
+向知识库问答服务提问，通过 SSE 依次接收规划、工具调用和生成事件。
 
 <a id="请求语法"></a>
 
 <a id="section-request-syntax-title"></a>
 
 ## 请求语法
+
+POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/knowledge/chat`
+
+先[发布问答服务](../../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-qa.md)。将 `{workspaceId}` 替换为北京地域的[业务空间 ID](../rag-api-authentication.md)，使用同一空间的 API Key。
+
+HTTP 请求头
 
 <a id="code-block"></a>
 
@@ -37,6 +27,933 @@ Authorization: Bearer <API-Key>
 Content-Type: application/json
 Accept: text/event-stream
 ```
+
+[请求参数](#section-request-parameters-title) · [示例](#section-examples-title) · [响应参数](#section-response-parameters-title) · [文档权限](#h-ragapi-knowledge-chat-acl) · [错误码](#section-error-codes-title) · [调用限制](#section-interface-description-title)
+
+<a id="请求参数"></a>
+
+<a id="section-request-parameters-title"></a>
+
+### 请求参数
+
+按参数组查找
+
+选择参数组，展开子字段。点按字段下方的完整路径可选中路径，再使用复制命令。
+
+**请求体**
+
+-   [`input`](#kb-in-input)
+-   [`input.messages`](#kb-in-input--messages)
+-   [`input.messages[].content`](#kb-in-input--messages-array--content)
+-   [`input.messages[].content[].image_url`](#kb-in-input--messages-array--content-array--image_url)
+-   [`parameters`](#kb-in-parameters)
+-   [`parameters.agent_options`](#kb-in-parameters--agent_options)
+-   [`parameters.agent_options.session_file_search_config`](#kb-in-parameters--agent_options--session_file_search_config)
+-   [`parameters.agent_options.session_file_search_config.rerank`](#kb-in-parameters--agent_options--session_file_search_config--rerank)
+-   [`parameters.agent_options.hybrid_rerank`](#kb-in-parameters--agent_options--hybrid_rerank)
+-   [`parameters.agent_options.kb_search_configs`](#kb-in-parameters--agent_options--kb_search_configs)
+-   [`parameters.agent_options.kb_search_configs[].search_filters`](#kb-in-parameters--agent_options--kb_search_configs-array--search_filters)
+-   [`parameters.agent_options.kb_search_configs[].rerank`](#kb-in-parameters--agent_options--kb_search_configs-array--rerank)
+
+**响应**
+
+-   [`output`](#kb-out-output)
+-   [`output.choices`](#kb-out-output--choices)
+-   [`output.choices[].message`](#kb-out-output--choices-array--message)
+-   [`output.choices[].message.tool_calls`](#kb-out-output--choices-array--message--tool_calls)
+-   [`output.choices[].message.tool_calls[].function`](#kb-out-output--choices-array--message--tool_calls-array--function)
+-   [`output.choices[].message.extra`](#kb-out-output--choices-array--message--extra)
+-   [`usage`](#kb-out-usage)
+
+<a id="kb-in-input"></a>
+
+`input`object必填
+
+传入本轮消息。多轮对话需包含此前的消息和工具调用记录。
+
+示例：`{"messages":[{"role":"user","content":"什么是百炼知识库？"}]}`
+
+子字段（2）
+
+<a id="kb-in-input--messages"></a>
+
+`messages`array<object>必填
+
+input.messages
+
+对话消息列表，DashScope 标准格式。
+
+示例：`[{"role":"user","content":"什么是百炼知识库？"}]`
+
+子字段（2）
+
+<a id="kb-in-input--messages-array--role"></a>
+
+`role`string必填
+
+input.messages\[\].role
+
+消息角色：`user` 或 `assistant`。
+
+示例：user
+
+<a id="kb-in-input--messages-array--content"></a>
+
+`content`string | array必填
+
+input.messages\[\].content
+
+消息内容，支持纯文本或多模态数组。纯文本传字符串；多模态传数组，元素为 ContentPart（如 `[{"type":"text","text":"..."},{"type":"image_url","image_url":{"url":"..."}}]`）。
+
+示例：`[{"type":"text","text":"什么是百炼知识库？"}]`
+
+子字段（3）
+
+<a id="kb-in-input--messages-array--content-array--type"></a>
+
+`type`string必填
+
+input.messages\[\].content\[\].type
+
+多模态数组中每个元素的类型。文本用 `text`，图片用 `image_url`。
+
+<a id="kb-in-input--messages-array--content-array--text"></a>
+
+`text`string条件必填
+
+input.messages\[\].content\[\].text
+
+`type` 为 `text` 时传入的文本。
+
+<a id="kb-in-input--messages-array--content-array--image_url"></a>
+
+`image_url`object条件必填
+
+input.messages\[\].content\[\].image\_url
+
+`type` 为 `image_url` 时传入的图片信息。
+
+子字段（1）
+
+<a id="kb-in-input--messages-array--content-array--image_url--url"></a>
+
+`url`string条件必填
+
+input.messages\[\].content\[\].image\_url.url
+
+图片的公网 URL 或 Base64 数据地址，例如 `data:image/png;base64,...`。
+
+<a id="kb-in-input--request_id"></a>
+
+`request_id`string可选
+
+input.request\_id
+
+业务侧自定义请求 ID。
+
+<a id="kb-in-parameters"></a>
+
+`parameters`object必填
+
+问答服务和本次请求的生成、检索设置。
+
+子字段（1）
+
+<a id="kb-in-parameters--agent_options"></a>
+
+`agent_options`object必填
+
+parameters.agent\_options
+
+传入问答服务 ID。需要调整本次请求时，再指定要覆盖的配置。参见[智能体参数](#section-agent-options)。
+
+示例：`{"agent_id":"aid-xxxxxxxxxxxxxxxx"}`
+
+子字段（29）
+
+**服务与推理参数**
+
+<a id="kb-in-parameters--agent_options--agent_id"></a>
+
+`agent_id`string必填
+
+parameters.agent\_options.agent\_id
+
+问答服务（agent）应用 ID，在控制台知识问答页面创建并发布后获取。
+
+示例：`aid-xxxxxxxxxxxxxxxx`
+
+其他配置（28）
+
+<a id="kb-in-parameters--agent_options--agent_model"></a>
+
+`agent_model`string可选
+
+parameters.agent\_options.agent\_model
+
+动态切换本次问答使用的**模型**（如 `qwen3.8-max`、`qwen3.8-flash`、`qwen4-max`、`qwen3.7-plus`、`qwen3.6-plus` 等，以控制台模型列表为准）；不在支持列表内返回 HTTP 400 / `ParamValue.Error`。
+
+示例：`qwen3.8-flash`
+
+<a id="kb-in-parameters--agent_options--enable_thinking"></a>
+
+`enable_thinking`boolean可选
+
+parameters.agent\_options.enable\_thinking
+
+是否开启**深度思考**（`enable_thinking`，思维链推理）。关闭可显著降低首包与总耗时。
+
+示例：`false`
+
+<a id="kb-in-parameters--agent_options--enable_temperature"></a>
+
+`enable_temperature`boolean可选
+
+parameters.agent\_options.enable\_temperature
+
+是否启用自定义**采样温度**。**覆盖 `temperature` 时须同时设为 `true`**。
+
+示例：`true`
+
+<a id="kb-in-parameters--agent_options--temperature"></a>
+
+`temperature`number可选
+
+parameters.agent\_options.temperature
+
+模型**采样温度**（`temperature`），范围 `[0.0, 2.0]`。仅在 `enable_temperature: true` 时生效；越界返回 HTTP 400 / `ParamField.Error`。
+
+示例：`0.2`
+
+<a id="kb-in-parameters--agent_options--enable_max_completion_tokens"></a>
+
+`enable_max_completion_tokens`boolean可选
+
+parameters.agent\_options.enable\_max\_completion\_tokens
+
+是否启用最大输出 Token 限制。**覆盖 `max_completion_tokens` 时须同时设为 `true`**。
+
+示例：`true`
+
+<a id="kb-in-parameters--agent_options--max_completion_tokens"></a>
+
+`max_completion_tokens`integer可选
+
+parameters.agent\_options.max\_completion\_tokens
+
+限制本次响应最大输出 Token 数（含思维链），须 `> 0`。仅在 `enable_max_completion_tokens: true` 时生效；`<= 0` 返回 HTTP 400 / `ParamField.Error`。
+
+示例：`1024`
+
+<a id="kb-in-parameters--agent_options--max_chat_token"></a>
+
+`max_chat_token`integer可选
+
+parameters.agent\_options.max\_chat\_token
+
+本次对话上下文最大 Token 预算（正整数，受当前模型上下文上限约束；非正或超上限时自动回退至模型上限）。
+
+示例：`30000`
+
+<a id="kb-in-parameters--agent_options--max_num_llm_calls"></a>
+
+`max_num_llm_calls`integer可选
+
+parameters.agent\_options.max\_num\_llm\_calls
+
+单次问答中 Agent 最多执行的模型调用轮次（正整数，上限 `30`；非正或超上限时自动按上限约束）。
+
+示例：`10`
+
+**生成控制开关与提示词**
+
+<a id="kb-in-parameters--agent_options--user_system_prompt"></a>
+
+`user_system_prompt`string可选
+
+parameters.agent\_options.user\_system\_prompt
+
+自定义**提示词**（角色设定、回答格式与约束等），覆盖服务提示词。
+
+示例：`请用条目化方式简洁作答。`
+
+<a id="kb-in-parameters--agent_options--enable_citation"></a>
+
+`enable_citation`boolean可选
+
+parameters.agent\_options.enable\_citation
+
+是否开启**引用**（在回答中标注引用来源角标）。
+
+示例：`true`
+
+<a id="kb-in-parameters--agent_options--citation_format"></a>
+
+`citation_format`string可选
+
+parameters.agent\_options.citation\_format
+
+自定义引用角标格式说明（如 `[<number>]`、`[ref_<number>]`）。
+
+示例：`[<number>]`
+
+<a id="kb-in-parameters--agent_options--enable_doc_url"></a>
+
+`enable_doc_url`boolean可选
+
+parameters.agent\_options.enable\_doc\_url
+
+是否在回答/引用中输出来源文档链接。
+
+示例：`false`
+
+<a id="kb-in-parameters--agent_options--enable_rich_text"></a>
+
+`enable_rich_text`boolean可选
+
+parameters.agent\_options.enable\_rich\_text
+
+是否开启**多模态回复**（回答中包含知识库图片等多模态内容）。
+
+示例：`false`
+
+<a id="kb-in-parameters--agent_options--enable_refusal"></a>
+
+`enable_refusal`boolean可选
+
+parameters.agent\_options.enable\_refusal
+
+是否开启**拒答**（检索结果不足以回答问题时拒绝作答）。
+
+示例：`true`
+
+<a id="kb-in-parameters--agent_options--refusal_prompt"></a>
+
+`refusal_prompt`string可选
+
+parameters.agent\_options.refusal\_prompt
+
+开启**拒答**时的自定义拒答话术。
+
+<a id="kb-in-parameters--agent_options--enable_anti_leak"></a>
+
+`enable_anti_leak`boolean可选
+
+parameters.agent\_options.enable\_anti\_leak
+
+是否开启**防泄漏**（防止知识库原文/内部信息被直接泄漏）。
+
+示例：`false`
+
+<a id="kb-in-parameters--agent_options--anti_leak_prompt"></a>
+
+`anti_leak_prompt`string可选
+
+parameters.agent\_options.anti\_leak\_prompt
+
+开启**防泄漏**时的自定义防护回复。
+
+<a id="kb-in-parameters--agent_options--enable_credibility"></a>
+
+`enable_credibility`boolean可选
+
+parameters.agent\_options.enable\_credibility
+
+是否开启知识库**优先级**（可信度策略）。
+
+示例：`false`
+
+<a id="kb-in-parameters--agent_options--credibility_prompt"></a>
+
+`credibility_prompt`string可选
+
+parameters.agent\_options.credibility\_prompt
+
+开启知识库**优先级**（可信度策略）时的自定义提示词。
+
+**文件预解析配置**
+
+<a id="kb-in-parameters--agent_options--enable_session_file"></a>
+
+`enable_session_file`boolean可选
+
+parameters.agent\_options.enable\_session\_file
+
+是否开启**文件预解析**（启用临时会话文件问答能力）。
+
+示例：`true`
+
+<a id="kb-in-parameters--agent_options--session_files"></a>
+
+`session_files`array<string>可选
+
+parameters.agent\_options.session\_files
+
+会话文件 ID 列表，最多 10 个。须在控制台开启**文件预解析**或在线传 `enable_session_file: true` 后生效；文件 ID 通过 [addFile（注册文件）](../../../_short/api-bailian-2023-12-29-addfile-8c254b3500bc50bc.md) 接口获取。
+
+<a id="kb-in-parameters--agent_options--session_file_parse_mode"></a>
+
+`session_file_parse_mode`string可选
+
+parameters.agent\_options.session\_file\_parse\_mode
+
+**文件预解析**模式：`full_text_reference`（全文引用）或 `chunk_search`（切片检索）。
+
+示例：`chunk_search`
+
+<a id="kb-in-parameters--agent_options--session_file_max_parse_length"></a>
+
+`session_file_max_parse_length`integer可选
+
+parameters.agent\_options.session\_file\_max\_parse\_length
+
+临时会话文件最大解析长度，须 `> 0`；`<= 0` 返回 HTTP 400 / `ParamField.Error`。
+
+示例：`20000`
+
+<a id="kb-in-parameters--agent_options--session_file_search_config"></a>
+
+`session_file_search_config`object可选
+
+parameters.agent\_options.session\_file\_search\_config
+
+临时会话文件在**切片检索**模式下的检索配置对象。字段说明见[session\_file\_search\_config 子字段](knowledgechat.md#section-session-file-search-config)。
+
+示例：`{"dense_similarity_top_k":50,"rerank_top_n":5}`
+
+子字段（6）
+
+<a id="kb-in-parameters--agent_options--session_file_search_config--weight"></a>
+
+`weight`number可选
+
+parameters.agent\_options.session\_file\_search\_config.weight
+
+会话文件融合**权重**。
+
+示例：`1.0`
+
+<a id="kb-in-parameters--agent_options--session_file_search_config--dense_similarity_top_k"></a>
+
+`dense_similarity_top_k`integer可选
+
+parameters.agent\_options.session\_file\_search\_config.dense\_similarity\_top\_k
+
+会话文件**初步向量检索 TopK**。须为非负整数。
+
+示例：`50`
+
+<a id="kb-in-parameters--agent_options--session_file_search_config--sparse_similarity_top_k"></a>
+
+`sparse_similarity_top_k`integer可选
+
+parameters.agent\_options.session\_file\_search\_config.sparse\_similarity\_top\_k
+
+会话文件**初步关键词检索 TopK**。须为非负整数。
+
+示例：`0`
+
+<a id="kb-in-parameters--agent_options--session_file_search_config--rerank"></a>
+
+`rerank`object可选
+
+parameters.agent\_options.session\_file\_search\_config.rerank
+
+会话文件**排序模型**配置（子字段同 `kb_search_configs[].rerank`）。字段说明见[重排模型配置](knowledgechat.md#section-rerank-settings)。
+
+示例：`{"model_name":"qwen3-rerank","rerank_mode":"qa"}`
+
+子字段（3）
+
+<a id="kb-in-parameters--agent_options--session_file_search_config--rerank--model_name"></a>
+
+`model_name`string可选
+
+parameters.agent\_options.session\_file\_search\_config.rerank.model\_name
+
+**排序模型**名称（如 `qwen3.7-text-rerank`、`qwen3-rerank`、`qwen3-vl-rerank` 等）。
+
+示例：`qwen3.7-text-rerank`
+
+<a id="kb-in-parameters--agent_options--session_file_search_config--rerank--rerank_mode"></a>
+
+`rerank_mode`string可选
+
+parameters.agent\_options.session\_file\_search\_config.rerank.rerank\_mode
+
+**排序模型模式**：`qa`（问答模式）/ `similar`（相似模式）/ `custom`（自定义高级模式）。
+
+示例：`qa`
+
+<a id="kb-in-parameters--agent_options--session_file_search_config--rerank--rerank_instruct"></a>
+
+`rerank_instruct`string可选
+
+parameters.agent\_options.session\_file\_search\_config.rerank.rerank\_instruct
+
+自定义排序指令，仅在 `rerank_mode` 为 `custom`（自定义高级模式）时生效。
+
+<a id="kb-in-parameters--agent_options--session_file_search_config--rerank_min_score"></a>
+
+`rerank_min_score`number可选
+
+parameters.agent\_options.session\_file\_search\_config.rerank\_min\_score
+
+会话文件**相似度阈值**，范围 `[0, 1]`。
+
+示例：`0.2`
+
+<a id="kb-in-parameters--agent_options--session_file_search_config--rerank_top_n"></a>
+
+`rerank_top_n`integer可选
+
+parameters.agent\_options.session\_file\_search\_config.rerank\_top\_n
+
+会话文件**最大召回数量**（排序后保留的切片数量）。须为正整数。
+
+示例：`5`
+
+**混排、单库调优与缓存**
+
+<a id="kb-in-parameters--agent_options--hybrid_rerank"></a>
+
+`hybrid_rerank`object可选
+
+parameters.agent\_options.hybrid\_rerank
+
+全局多知识库**混排模型**配置对象。字段说明见[重排模型配置](knowledgechat.md#section-rerank-settings)。
+
+示例：`{"model_name":"qwen3-rerank","rerank_mode":"qa"}`
+
+子字段（3）
+
+<a id="kb-in-parameters--agent_options--hybrid_rerank--model_name"></a>
+
+`model_name`string可选
+
+parameters.agent\_options.hybrid\_rerank.model\_name
+
+**混排模型**名称（如 `qwen3.7-text-rerank`、`qwen3-rerank`、`qwen3-vl-rerank` 等）。
+
+示例：`qwen3-rerank`
+
+<a id="kb-in-parameters--agent_options--hybrid_rerank--rerank_mode"></a>
+
+`rerank_mode`string可选
+
+parameters.agent\_options.hybrid\_rerank.rerank\_mode
+
+**混排模型模式**：`qa`（问答模式）/ `similar`（相似模式）/ `custom`（自定义高级模式）。
+
+示例：`qa`
+
+<a id="kb-in-parameters--agent_options--hybrid_rerank--rerank_instruct"></a>
+
+`rerank_instruct`string可选
+
+parameters.agent\_options.hybrid\_rerank.rerank\_instruct
+
+自定义混排指令，仅在 `rerank_mode` 为 `custom`（自定义高级模式）时生效。
+
+<a id="kb-in-parameters--agent_options--rerank_top_n"></a>
+
+`rerank_top_n`integer可选
+
+parameters.agent\_options.rerank\_top\_n
+
+全局**最大召回数量**（多知识库混排后最多返回的切片总数量，正整数）。
+
+示例：`5`
+
+<a id="kb-in-parameters--agent_options--kb_search_configs"></a>
+
+`kb_search_configs`array<object>可选
+
+parameters.agent\_options.kb\_search\_configs
+
+知识库独立配置（单库级过滤条件与检索调优配置数组），每个元素对应一个已绑定到当前问答服务的知识库。  
+`search_filters` 追加收窄（AND 合并），其余开放调优字段按字段覆盖。  
+字段说明见[kb\_search\_configs\[\]](knowledgechat.md#section-kb-search-configs)。
+
+示例：`[{"id":"kb_xxxxxxxx","rerank_top_n":3,"search_filters":[{"tags":["标签A"]}]}]`
+
+子字段（9）
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--id"></a>
+
+`id`string必填
+
+parameters.agent\_options.kb\_search\_configs\[\].id
+
+当前问答服务已绑定的知识库 ID。每个元素必须传入且不可重复；未绑定或重复时返回 HTTP 400 / `ParamValue.Error`。
+
+示例：`kb_xxxxxxxx`
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--search_filters"></a>
+
+`search_filters`array<object>可选
+
+parameters.agent\_options.kb\_search\_configs\[\].search\_filters
+
+按自定义元数据过滤时，直接使用已写入索引的字段名。例如，按字符串字段 `department` 过滤可传 `[{"department":"support"}]`。不要在外层添加 `meta`。
+
+请求时检索过滤条件（对应控制台「标签过滤」，非结构化知识库支持 `tags`、`doc_id` 及已写入索引的自定义元数据顶层字段），每个知识库最多 20 个，超出返回 HTTP 400 / `ParamValue.Error`。  
+多个条件为 AND，并与服务预设条件按 AND 合并（只能进一步收窄范围）；  
+传 `[]` 或 `null` 不追加条件，也不清除服务预设条件。  
+标签过滤用法见[按文档标签过滤](knowledgechat.md#section-tag-filtering)，完整过滤语法见[知识检索 API](knowledgesearch.md#section-kb-search-configs)。
+
+示例：`[{"tags":["标签A","标签B"]}]`
+
+子字段（4）
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--search_filters-array--tags"></a>
+
+`tags`array<string>可选
+
+parameters.agent\_options.kb\_search\_configs\[\].search\_filters\[\].tags
+
+按文档标签过滤。用字符串数组传入标签，同一数组内命中任一标签即可。
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--search_filters-array--doc_id"></a>
+
+`doc_id`string | array<string>可选
+
+parameters.agent\_options.kb\_search\_configs\[\].search\_filters\[\].doc\_id
+
+按文档 ID 限定检索范围。传入单个 ID 或一组 ID。
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--search_filters-array--_operator"></a>
+
+`_operator`string可选
+
+parameters.agent\_options.kb\_search\_configs\[\].search\_filters\[\].\_operator
+
+指定组内的逻辑关系。`AND` 要求同时满足，`OR` 要求至少满足一个条件。不同分组之间仍按 `AND` 组合。
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--search_filters-array--_conditions"></a>
+
+`_conditions`array<object>可选
+
+parameters.agent\_options.kb\_search\_configs\[\].search\_filters\[\].\_conditions
+
+组内的条件列表。要为同一个字段设置多个备选值，可将条件写在不同对象中，并在同组设置 `_operator` 为 `OR`。
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--dense_similarity_top_k"></a>
+
+`dense_similarity_top_k`integer可选
+
+parameters.agent\_options.kb\_search\_configs\[\].dense\_similarity\_top\_k
+
+**初步向量检索 TopK**。须为非负整数。
+
+示例：`50`
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--sparse_similarity_top_k"></a>
+
+`sparse_similarity_top_k`integer可选
+
+parameters.agent\_options.kb\_search\_configs\[\].sparse\_similarity\_top\_k
+
+**初步关键词检索 TopK**。须为非负整数。
+
+示例：`30`
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--rerank"></a>
+
+`rerank`object可选
+
+parameters.agent\_options.kb\_search\_configs\[\].rerank
+
+单库**排序模型**配置（对应控制台单库「排序模型」与「排序模型模式」）。字段说明见[重排模型配置](knowledgechat.md#section-rerank-settings)。
+
+示例：`{"model_name":"qwen3.7-text-rerank","rerank_mode":"qa"}`
+
+子字段（3）
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--rerank--model_name"></a>
+
+`model_name`string可选
+
+parameters.agent\_options.kb\_search\_configs\[\].rerank.model\_name
+
+**排序模型**名称（如 `qwen3.7-text-rerank`、`qwen3-rerank`、`qwen3-vl-rerank` 等）。
+
+示例：`qwen3.7-text-rerank`
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--rerank--rerank_mode"></a>
+
+`rerank_mode`string可选
+
+parameters.agent\_options.kb\_search\_configs\[\].rerank.rerank\_mode
+
+**排序模型模式**：`qa`（问答模式）/ `similar`（相似模式）/ `custom`（自定义高级模式）。
+
+示例：`qa`
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--rerank--rerank_instruct"></a>
+
+`rerank_instruct`string可选
+
+parameters.agent\_options.kb\_search\_configs\[\].rerank.rerank\_instruct
+
+自定义排序指令，仅在 `rerank_mode` 为 `custom`（自定义高级模式）时生效。
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--rerank_min_score"></a>
+
+`rerank_min_score`number可选
+
+parameters.agent\_options.kb\_search\_configs\[\].rerank\_min\_score
+
+**相似度阈值**，范围 `[0, 1]`，低于该阈值的切片将被过滤。
+
+示例：`0.3`
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--rerank_top_n"></a>
+
+`rerank_top_n`integer可选
+
+parameters.agent\_options.kb\_search\_configs\[\].rerank\_top\_n
+
+单库**最大召回数量**（该知识库排序后最多保留的切片数量）。须为正整数。
+
+示例：`5`
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--weight"></a>
+
+`weight`number可选
+
+parameters.agent\_options.kb\_search\_configs\[\].weight
+
+多库融合时该知识库的**权重**。须大于 `0`。
+
+示例：`1.0`
+
+<a id="kb-in-parameters--agent_options--kb_search_configs-array--credibility_level"></a>
+
+`credibility_level`string可选
+
+parameters.agent\_options.kb\_search\_configs\[\].credibility\_level
+
+知识库**优先级**（可信度等级），取值 `high`（高）/ `medium`（中）/ `low`（低）。
+
+示例：`high`
+
+<a id="kb-in-parameters--agent_options--enable_cache_control"></a>
+
+`enable_cache_control`boolean可选
+
+parameters.agent\_options.enable\_cache\_control
+
+是否开启显式上下文缓存（KV Cache）。  
+`true` 时请求打下缓存断点，前缀一致且缓存有效时确定性命中，命中部分的输入 Token 按折扣计费且首包延迟降低；  
+`false`（默认）时不打断点，是否命中取决于模型侧的隐式缓存能力。  
+同一请求只生效一种缓存模式。  
+qwen3.8-max（当前默认）、qwen3.8-flash、qwen4-max、qwen3.7-plus、qwen3.6-plus 均支持显式缓存，其中仅 qwen3.6-plus 不支持隐式缓存。  
+详见[上下文缓存](knowledgechat.md#section-context-cache-title)。
+
+示例：`false`
+
+<a id="kb-in-stream"></a>
+
+`stream`boolean必填
+
+是否开启流式输出。必须填 `true`，当前版本仅支持流式响应；填 `false` 或不填请求将失败。
+
+示例：true
+
+连续提问时[保留工具历史](../../../application-user-guide/agent-context/knowledge-base/service/multi-turn-chat.md)，读取流时[逐帧检查错误](../rag-api-errors.md#parse-error)。
+
+<a id="示例"></a>
+
+<a id="section-examples-title"></a>
+
+### 示例
+
+<a id="section-examples-curl"></a>
+
+运行 cURL 命令前，设置环境变量 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY`。将 `aid-xxxxxxxxxxxxxxxx` 换成问答服务 ID。响应示意仅展示一帧 SSE 事件。
+
+命令将 SSE 事件写入标准输出。传输结束后，`--write-out` 将 HTTP 状态码和 `Content-Type` 写入标准错误。若使用的 curl 不支持 `%{stderr}`，请删除 `--write-out` 所在行。
+
+<a id="sec-tabs"></a>
+
+<a id="纯文本"></a>
+
+<a id="纯文本-h4"></a>
+
+#### 纯文本
+
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-请求命令-tab"></a>
+
+请求命令
+
+<a id="code-code-group-请求命令"></a>
+
+```bash
+printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+  curl -q -sS -N -H @- \
+    --write-out '%{stderr}\nHTTP %{http_code}\nContent-Type: %{content_type}\n' \
+    -H "Content-Type: application/json" \
+    -H "Accept: text/event-stream" \
+    "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v2/apps/knowledge/chat" \
+    --data '{
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "什么是百炼知识库？"
+      }
+    ]
+  },
+  "parameters": {
+    "agent_options": {
+      "agent_id": "aid-xxxxxxxxxxxxxxxx"
+    }
+  },
+  "stream": true
+}'
+```
+
+<a id="fig-code-group-请求体-tab"></a>
+
+请求体
+
+<a id="code-code-group-请求体"></a>
+
+```json
+{
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "什么是百炼知识库？"
+      }
+    ]
+  },
+  "parameters": {
+    "agent_options": {
+      "agent_id": "aid-xxxxxxxxxxxxxxxx"
+    }
+  },
+  "stream": true
+}
+```
+
+<a id="fig-code-group-响应示意-tab"></a>
+
+响应示意
+
+<a id="code-code-group-响应示意"></a>
+
+```text
+data: {"output": {"choices": [{"message": {"role": "assistant", "content": "知识库", "extra": {"group": "generating", "step": "generating"}}}]}}
+```
+
+查看 [`agent_id`](#kb-in-parameters--agent_options--agent_id) · [逐帧检查错误](#section-error-codes-title) · [Python 示例](#section-examples-python)
+
+<a id="内容数组"></a>
+
+<a id="内容数组-h4"></a>
+
+#### 内容数组
+
+<a id="fig-code-group-2"></a>
+
+<a id="fig-code-group-2-请求命令-tab"></a>
+
+请求命令
+
+<a id="code-code-group-2-请求命令"></a>
+
+```bash
+printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+  curl -q -sS -N -H @- \
+    --write-out '%{stderr}\nHTTP %{http_code}\nContent-Type: %{content_type}\n' \
+    -H "Content-Type: application/json" \
+    -H "Accept: text/event-stream" \
+    "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v2/apps/knowledge/chat" \
+    --data '{
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "什么是百炼知识库？"
+          }
+        ]
+      }
+    ]
+  },
+  "parameters": {
+    "agent_options": {
+      "agent_id": "aid-xxxxxxxxxxxxxxxx"
+    }
+  },
+  "stream": true
+}'
+```
+
+<a id="fig-code-group-2-请求体-tab"></a>
+
+请求体
+
+<a id="code-code-group-2-请求体"></a>
+
+```json
+{
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "什么是百炼知识库？"
+          }
+        ]
+      }
+    ]
+  },
+  "parameters": {
+    "agent_options": {
+      "agent_id": "aid-xxxxxxxxxxxxxxxx"
+    }
+  },
+  "stream": true
+}
+```
+
+<a id="fig-code-group-2-响应示意-tab"></a>
+
+响应示意
+
+<a id="code-code-group-2-响应示意"></a>
+
+```text
+data: {"output": {"choices": [{"message": {"role": "assistant", "content": "知识库", "extra": {"group": "generating", "step": "generating"}}}]}}
+```
+
+查看 [`messages[].content`](#kb-in-input--messages-array--content) · [逐帧检查错误](#section-error-codes-title) · [Python 示例](#section-examples-python)
+
+请求体包含 `input`、`parameters` 和 `stream`。将问答服务 ID 填入 `parameters.agent_options.agent_id`。
+
+<a id="接口说明"></a>
+
+<a id="section-interface-description-title"></a>
+
+## 接口说明
+
+-   **权限要求**：调用本接口需提供阿里云百炼 API Key 及业务空间。在控制台 [API Key 页面](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)及[业务空间管理](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)获取。
+-   **调用方式**：HTTP REST，`POST` + `application/json`。Base URL 为 `https://{workspaceId}.cn-beijing.maas.aliyuncs.com`，其中 `{workspaceId}` 为业务空间 ID。
+-   **前置条件**：调用前须在百炼控制台 [知识问答服务页面](https://bailian.console.aliyun.com/cn-beijing/rag/qa/list) 创建并发布知识问答服务，获取应用 ID（`agent_id`），否则报 Agent 未发布。
+-   **多轮上下文**：平台不保存对话状态，每次请求需传入完整 `messages` 历史。建议限制历史长度（如最近 10 轮），避免超出模型上下文窗口。响应不返回 `session_id`。
+-   **流式要求**：`stream` 必须为 `true`，当前版本仅支持流式响应；若为 `false` 或为空将导致请求失败。
+-   **临时文件**：在控制台开启文件预解析，或在本次请求中设置 `enable_session_file: true` 后，可通过 `parameters.agent_options.session_files` 临时传入最多 10 个文件。若本次请求未启用文件预解析，`session_files` 不生效。文件 ID 通过[添加文件](../../../_short/api-bailian-2023-12-29-addfile-8c254b3500bc50bc.md)接口获取。
+-   **限流**：按实例绑定的知识库（pipeline）维度限流；绑定多个知识库时，取其中最低并发能力。标准版固定为 1 QPS（每 10 秒最多 10 次请求）；旗舰版和企业版均可配置 1–200 RCU，1 RCU = 50 QPS。触发限流返回 HTTP 429，错误码 `THROTTLING.pipelineQPSLimit`，请稍后重试。完整规则见[限流](../rag-api-rate-limits.md)。
 
 <a id="在线参数干预"></a>
 
@@ -60,85 +977,63 @@ Accept: text/event-stream
 
 支持在线干预的完整字段清单与约束见下方[智能体参数](#section-agent-options)中的 `parameters.agent_options` 参数表。
 
-<a id="请求参数"></a>
-
-<a id="section-request-parameters-title"></a>
-
-## 请求参数
-
-请求体为 `input` / `parameters` / `stream` 三部分。嵌套字段在下表中以缩进表示层级。
-
-| 名称 | 类型 | 必填 | 描述 | 示例 |
-| --- | --- | --- | --- | --- |
-| input | object | 是 | 输入参数。 | `{"messages":[{"role":"user","content":"什么是百炼知识库？"}]}` |
-| input.messages | array<object> | 是 | 对话消息列表，DashScope 标准格式。 | `[{"role":"user","content":"什么是百炼知识库？"}]` |
-| messages\[\].role | string | 是 | 消息角色：`user` 或 `assistant`。 | user |
-| messages\[\].content | string\\\|array | 是 | 消息内容，支持纯文本或多模态数组。纯文本传字符串；多模态传数组，元素为 ContentPart（如 `[{"type":"text","text":"..."},{"type":"image_url","image_url":{"url":"..."}}]`）。 | `[{"type":"text","text":"什么是百炼知识库？"}]` |
-| input.request\_id | string | 否 | 业务侧自定义请求 ID。 |  |
-| parameters | object | 是 | 配置参数字段。 |  |
-| `parameters.agent_options` | `object` | 是 | 问答服务配置。详见[智能体参数](knowledgechat.md#section-agent-options)。 | `{"agent_id":"aid-xxxxxxxxxxxxxxxx"}` |
-| stream | boolean | 是 | 是否开启流式输出。必须填 `true`，当前版本仅支持流式响应；填 `false` 或不填请求将失败。 | true |
-
 <a id="智能体参数"></a>
 
 <a id="section-agent-options"></a>
 
 ### 智能体参数
 
-在 `parameters.agent_options` 中传入以下字段。
+在 [agent\_options](#kb-in-parameters--agent_options) 中指定 `agent_id`。以下示例只覆盖本次请求使用的配置。
 
 > **说明**
 >
 > 以下可选字段未传时均默认沿用已发布服务配置。**如需沿用服务配置，请直接省略对应字段，不要传 `null`**（布尔开关、提示词字符串及 `max_chat_token` / `max_num_llm_calls` 传 `null` 会触发 HTTP 400 / `ParamField.Error`）。
 
-**服务与推理参数**
+<a id="在线干预模型-推理参数与单库检索调优"></a>
 
-| 名称 | 类型 | 必填 | 描述 | 示例 |
-| --- | --- | --- | --- | --- |
-| `agent_id` | `string` | 是 | 问答服务（agent）应用 ID，在控制台知识问答页面创建并发布后获取。 | `aid-xxxxxxxxxxxxxxxx` |
-| `agent_model` | `string` | 否 | 动态切换本次问答使用的**模型**（如 `qwen3.8-max`、`qwen3.8-flash`、`qwen4-max`、`qwen3.7-plus`、`qwen3.6-plus` 等，以控制台模型列表为准）；不在支持列表内返回 HTTP 400 / `ParamValue.Error`。 | `qwen3.8-flash` |
-| `enable_thinking` | `boolean` | 否 | 是否开启**深度思考**（`enable_thinking`，思维链推理）。关闭可显著降低首包与总耗时。 | `false` |
-| `enable_temperature` | `boolean` | 否 | 是否启用自定义**采样温度**。**覆盖 `temperature` 时须同时设为 `true`**。 | `true` |
-| `temperature` | `number` | 否 | 模型**采样温度**（`temperature`），范围 `[0.0, 2.0]`。仅在 `enable_temperature: true` 时生效；越界返回 HTTP 400 / `ParamField.Error`。 | `0.2` |
-| `enable_max_completion_tokens` | `boolean` | 否 | 是否启用最大输出 Token 限制。**覆盖 `max_completion_tokens` 时须同时设为 `true`**。 | `true` |
-| `max_completion_tokens` | `integer` | 否 | 限制本次响应最大输出 Token 数（含思维链），须 `> 0`。仅在 `enable_max_completion_tokens: true` 时生效；`<= 0` 返回 HTTP 400 / `ParamField.Error`。 | `1024` |
-| `max_chat_token` | `integer` | 否 | 本次对话上下文最大 Token 预算（正整数，受当前模型上下文上限约束；非正或超上限时自动回退至模型上限）。 | `30000` |
-| `max_num_llm_calls` | `integer` | 否 | 单次问答中 Agent 最多执行的模型调用轮次（正整数，上限 `30`；非正或超上限时自动按上限约束）。 | `10` |
+### 在线干预模型、推理参数与单库检索调优
 
-**生成控制开关与提示词**
+<a id="code-block-2"></a>
 
-| 名称 | 类型 | 必填 | 描述 | 示例 |
-| --- | --- | --- | --- | --- |
-| `user_system_prompt` | `string` | 否 | 自定义**提示词**（角色设定、回答格式与约束等），覆盖服务提示词。 | `请用条目化方式简洁作答。` |
-| `enable_citation` | `boolean` | 否 | 是否开启**引用**（在回答中标注引用来源角标）。 | `true` |
-| `citation_format` | `string` | 否 | 自定义引用角标格式说明（如 `[<number>]`、`[ref_<number>]`）。 | `[<number>]` |
-| `enable_doc_url` | `boolean` | 否 | 是否在回答/引用中输出来源文档链接。 | `false` |
-| `enable_rich_text` | `boolean` | 否 | 是否开启**多模态回复**（回答中包含知识库图片等多模态内容）。 | `false` |
-| `enable_refusal` | `boolean` | 否 | 是否开启**拒答**（检索结果不足以回答问题时拒绝作答）。 | `true` |
-| `refusal_prompt` | `string` | 否 | 开启**拒答**时的自定义拒答话术。 | — |
-| `enable_anti_leak` | `boolean` | 否 | 是否开启**防泄漏**（防止知识库原文/内部信息被直接泄漏）。 | `false` |
-| `anti_leak_prompt` | `string` | 否 | 开启**防泄漏**时的自定义防护回复。 | — |
-| `enable_credibility` | `boolean` | 否 | 是否开启知识库**优先级**（可信度策略）。 | `false` |
-| `credibility_prompt` | `string` | 否 | 开启知识库**优先级**（可信度策略）时的自定义提示词。 | — |
-
-**文件预解析配置**
-
-| 名称 | 类型 | 必填 | 描述 | 示例 |
-| --- | --- | --- | --- | --- |
-| `enable_session_file` | `boolean` | 否 | 是否开启**文件预解析**（启用临时会话文件问答能力）。 | `true` |
-| `session_files` | `array<string>` | 否 | 会话文件 ID 列表，最多 10 个。须在控制台开启**文件预解析**或在线传 `enable_session_file: true` 后生效；文件 ID 通过 [addFile（注册文件）](../../../_short/api-bailian-2023-12-29-addfile-8c254b3500bc50bc.md) 接口获取。 | — |
-| `session_file_parse_mode` | `string` | 否 | **文件预解析**模式：`full_text_reference`（全文引用）或 `chunk_search`（切片检索）。 | `chunk_search` |
-| `session_file_max_parse_length` | `integer` | 否 | 临时会话文件最大解析长度，须 `> 0`；`<= 0` 返回 HTTP 400 / `ParamField.Error`。 | `20000` |
-| `session_file_search_config` | `object` | 否 | 临时会话文件在**切片检索**模式下的检索配置对象。字段说明见[session\_file\_search\_config 子字段](knowledgechat.md#section-session-file-search-config)。 | `{"dense_similarity_top_k":50,"rerank_top_n":5}` |
-
-**混排、单库调优与缓存**
-
-| 名称 | 类型 | 必填 | 描述 | 示例 |
-| --- | --- | --- | --- | --- |
-| `hybrid_rerank` | `object` | 否 | 全局多知识库**混排模型**配置对象。字段说明见[重排模型配置](knowledgechat.md#section-rerank-settings)。 | `{"model_name":"qwen3-rerank","rerank_mode":"qa"}` |
-| `rerank_top_n` | `integer` | 否 | 全局**最大召回数量**（多知识库混排后最多返回的切片总数量，正整数）。 | `5` |
-| `kb_search_configs` | `array<object>` | 否 | 知识库独立配置（单库级过滤条件与检索调优配置数组），每个元素对应一个已绑定到当前问答服务的知识库。<br>`search_filters` 追加收窄（AND 合并），其余开放调优字段按字段覆盖。<br>字段说明见[kb\_search\_configs\[\]](knowledgechat.md#section-kb-search-configs)。 | `[{"id":"kb_xxxxxxxx","rerank_top_n":3,"search_filters":[{"tags":["标签A"]}]}]` |
-| `enable_cache_control` | `boolean` | 否 | 是否开启显式上下文缓存（KV Cache）。<br>`true` 时请求打下缓存断点，前缀一致且缓存有效时确定性命中，命中部分的输入 Token 按折扣计费且首包延迟降低；<br>`false`（默认）时不打断点，是否命中取决于模型侧的隐式缓存能力。<br>同一请求只生效一种缓存模式。<br>qwen3.8-max（当前默认）、qwen3.8-flash、qwen4-max、qwen3.7-plus、qwen3.6-plus 均支持显式缓存，其中仅 qwen3.6-plus 不支持隐式缓存。<br>详见[上下文缓存](knowledgechat.md#section-context-cache-title)。 | `false` |
+```bash
+curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/knowledge/chat" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Accept: text/event-stream" \
+  -d '{
+    "input": {
+      "messages": [
+        {"role": "user", "content": "总结 2026 年差旅报销标准"}
+      ]
+    },
+    "parameters": {
+      "agent_options": {
+        "agent_id": "aid-xxxxxxxxxxxxxxxx",
+        "agent_model": "qwen3.8-flash",
+        "enable_thinking": false,
+        "enable_temperature": true,
+        "temperature": 0.1,
+        "enable_max_completion_tokens": true,
+        "max_completion_tokens": 512,
+        "user_system_prompt": "请使用简洁的条目化 Markdown 回复。",
+        "enable_citation": true,
+        "rerank_top_n": 5,
+        "kb_search_configs": [
+          {
+            "id": "kb_xxxxxxxx",
+            "dense_similarity_top_k": 30,
+            "rerank_min_score": 0.3,
+            "rerank_top_n": 3,
+            "search_filters": [
+              {"tags": ["2026版", "财务制度"]}
+            ]
+          }
+        ]
+      }
+    },
+    "stream": true
+  }'
+```
 
 <a id="session-file-search-config-子字段"></a>
 
@@ -146,14 +1041,7 @@ Accept: text/event-stream
 
 ### `session_file_search_config` 子字段
 
-| 名称 | 类型 | 必填 | 描述 | 示例 |
-| --- | --- | --- | --- | --- |
-| `weight` | `number` | 否 | 会话文件融合**权重**。 | `1.0` |
-| `dense_similarity_top_k` | `integer` | 否 | 会话文件**初步向量检索 TopK**。须为非负整数。 | `50` |
-| `sparse_similarity_top_k` | `integer` | 否 | 会话文件**初步关键词检索 TopK**。须为非负整数。 | `0` |
-| `rerank` | `object` | 否 | 会话文件**排序模型**配置（子字段同 `kb_search_configs[].rerank`）。字段说明见[重排模型配置](knowledgechat.md#section-rerank-settings)。 | `{"model_name":"qwen3-rerank","rerank_mode":"qa"}` |
-| `rerank_min_score` | `number` | 否 | 会话文件**相似度阈值**，范围 `[0, 1]`。 | `0.2` |
-| `rerank_top_n` | `integer` | 否 | 会话文件**最大召回数量**（排序后保留的切片数量）。须为正整数。 | `5` |
+针对本次会话上传的文件，使用[会话文件检索配置](#kb-in-parameters--agent_options--session_file_search_config)设置召回数量、重排模型和权重。仅在切片检索模式下生效。
 
 <a id="kb-search-configs-元素-知识库独立配置"></a>
 
@@ -161,17 +1049,7 @@ Accept: text/event-stream
 
 ### `kb_search_configs[]` 元素（知识库独立配置）
 
-| 名称 | 类型 | 必填 | 描述 | 示例 |
-| --- | --- | --- | --- | --- |
-| `id` | `string` | 是 | 当前问答服务已绑定的知识库 ID。每个元素必须传入且不可重复；未绑定或重复时返回 HTTP 400 / `ParamValue.Error`。 | `kb_xxxxxxxx` |
-| `search_filters` | `array<object>` | 否 | 请求时检索过滤条件（对应控制台「标签过滤」，非结构化知识库支持 `tags`、`doc_id` 及已写入索引的自定义元数据顶层字段），每个知识库最多 20 个，超出返回 HTTP 400 / `ParamValue.Error`。<br>多个条件为 AND，并与服务预设条件按 AND 合并（只能进一步收窄范围）；<br>传 `[]` 或 `null` 不追加条件，也不清除服务预设条件。<br>标签过滤用法见[按文档标签过滤](knowledgechat.md#section-tag-filtering)，完整过滤语法见[知识检索 API](knowledgesearch.md#section-kb-search-configs)。 | `[{"tags":["标签A","标签B"]}]` |
-| `dense_similarity_top_k` | `integer` | 否 | **初步向量检索 TopK**。须为非负整数。 | `50` |
-| `sparse_similarity_top_k` | `integer` | 否 | **初步关键词检索 TopK**。须为非负整数。 | `30` |
-| `rerank` | `object` | 否 | 单库**排序模型**配置（对应控制台单库「排序模型」与「排序模型模式」）。字段说明见[重排模型配置](knowledgechat.md#section-rerank-settings)。 | `{"model_name":"qwen3.7-text-rerank","rerank_mode":"qa"}` |
-| `rerank_min_score` | `number` | 否 | **相似度阈值**，范围 `[0, 1]`，低于该阈值的切片将被过滤。 | `0.3` |
-| `rerank_top_n` | `integer` | 否 | 单库**最大召回数量**（该知识库排序后最多保留的切片数量）。须为正整数。 | `5` |
-| `weight` | `number` | 否 | 多库融合时该知识库的**权重**。须大于 `0`。 | `1.0` |
-| `credibility_level` | `string` | 否 | 知识库**优先级**（可信度等级），取值 `high`（高）/ `medium`（中）/ `low`（低）。 | `high` |
+每个[知识库配置](#kb-in-parameters--agent_options--kb_search_configs)都要指定服务已绑定的知识库 ID。要按标签缩小范围，传入该库的 [search\_filters](#kb-in-parameters--agent_options--kb_search_configs-array--search_filters)。
 
 <a id="重排模型配置"></a>
 
@@ -179,21 +1057,7 @@ Accept: text/event-stream
 
 ### 重排模型配置
 
-**`parameters.agent_options.hybrid_rerank` 子字段（全局多库「混排模型」）**
-
-| 名称 | 类型 | 必填 | 描述 | 示例 |
-| --- | --- | --- | --- | --- |
-| `model_name` | `string` | 否 | **混排模型**名称（如 `qwen3.7-text-rerank`、`qwen3-rerank`、`qwen3-vl-rerank` 等）。 | `qwen3-rerank` |
-| `rerank_mode` | `string` | 否 | **混排模型模式**：`qa`（问答模式）/ `similar`（相似模式）/ `custom`（自定义高级模式）。 | `qa` |
-| `rerank_instruct` | `string` | 否 | 自定义混排指令，仅在 `rerank_mode` 为 `custom`（自定义高级模式）时生效。 | — |
-
-**`parameters.agent_options.kb_search_configs[].rerank` 子字段（单库「排序模型」，`session_file_search_config.rerank` 同构）**
-
-| 名称 | 类型 | 必填 | 描述 | 示例 |
-| --- | --- | --- | --- | --- |
-| `model_name` | `string` | 否 | **排序模型**名称（如 `qwen3.7-text-rerank`、`qwen3-rerank`、`qwen3-vl-rerank` 等）。 | `qwen3.7-text-rerank` |
-| `rerank_mode` | `string` | 否 | **排序模型模式**：`qa`（问答模式）/ `similar`（相似模式）/ `custom`（自定义高级模式）。 | `qa` |
-| `rerank_instruct` | `string` | 否 | 自定义排序指令，仅在 `rerank_mode` 为 `custom`（自定义高级模式）时生效。 | — |
+同时检索多个库时，可用 [hybrid\_rerank](#kb-in-parameters--agent_options--hybrid_rerank) 混排结果。单独设置某个库的排序模型时，展开对应知识库的 [rerank](#kb-in-parameters--agent_options--kb_search_configs-array--rerank)。
 
 <a id="按文档标签过滤"></a>
 
@@ -207,7 +1071,7 @@ Accept: text/event-stream
 
 以下仅展示 `parameters` 片段，`input` 和 `stream` 按完整示例传入。将 `agent_id` 替换为问答服务 ID，`id` 替换为该服务已绑定的知识库 ID：
 
-<a id="code-block-2"></a>
+<a id="code-block-3"></a>
 
 ```json
 {
@@ -242,39 +1106,308 @@ Accept: text/event-stream
 
 **顶层字段**
 
-| 名称 | 类型 | 描述 |
-| --- | --- | --- |
-| output | object | 模型输出。 |
-| output.request\_id | string | 业务侧自定义请求 ID（与请求 `input.request_id` 对应）。 |
-| output.choices | array<object> | 模型输出信息，长度恒为 1。结构见下表。 |
-| code | string | 状态码，成功为 `200`。 |
-| message | string | 状态信息，成功为 `Success`。 |
-| request\_id | string | 请求 ID（DashScope 平台级，全流不变）。 |
-| usage | object | 用量统计（`input_tokens` / `output_tokens` / `total_tokens` / `cached_tokens`）。仅出现在 `tool_calling` 与 `generation_end` 等结算帧，普通流式片段不携带。`cached_tokens` 为本次请求命中上下文缓存的输入 tokens，是多轮模型调用的累计值，开启方式见[上下文缓存](knowledgechat.md#section-context-cache-title)。 |
+<a id="kb-out-output"></a>
 
-**output.choices\[\] 结构**
+`output`object
 
-| 名称 | 类型 | 描述 |
-| --- | --- | --- |
-| message | object | 一条消息，包含模型回复的内容、工具调用信息和当前所处阶段。 |
-| message.role | string | 角色：`user`、`assistant`、`tool`。 |
-| message.content | string\\\|array | 生成内容/工具返回内容。`planning` 阶段为规划文本流，`generating` 阶段为回答文本流，边界帧可为空字符串。也可是多模态数组。 |
-| message.id | string | 本次 run 的唯一 ID（如 `run--xxxx`），同一轮内不变。 |
-| message.type | string | 消息类型：`ai`（assistant 帧，含思考/planning/生成）、`tool`（工具返回帧）。 |
-| message.tool\_calls | array<object> | 工具调用信息。仅 `tool_calling` 帧携带，其余为 `[]`。每个元素含 `index` / `id` / `type`(固定 `function`) / `function.name` / `function.arguments`（JSON 字符串，需二次解析）。 |
-| message.tool\_call\_id | string | 工具返回帧：对应 `tool_calls[].id`，用于关联触发帧与返回帧。 |
-| message.additional\_kwargs | object | 附加参数。assistant 帧为 `{}`；tool 帧携带 `extra_json`，为工具返回的结构化结果（检索类工具为 `docs` 切片数组）。 |
-| message.extra | object | 步骤状态信息。见下表。 |
-| message.response\_metadata | object | 请求模型调用详细信息。边界帧携带 `agent_name`、`request_id`，有时含 `model_name`、`finish_reason`；普通片段为 `{}`。 |
-| finish\_reason | string | 生成结束原因，仅尾包输出 `stop`；流式片段为 `""`。 |
+模型输出。
 
-**message.extra 结构**
+子字段（2）
 
-| 名称 | 类型 | 描述 |
-| --- | --- | --- |
-| group | string | 大阶段：`planning`（规划阶段，包含开始和结束事件）、`generating`（生成阶段，包含开始和结束事件）。工具调用时大阶段还是 `planning`，只是细分步骤变成 `tool_calling`。 |
-| step | string | 当前步骤：`planning`、`tool_calling`、`generating`。`step_change` 有时可能不返回，建议以 `step` 为准。 |
-| step\_change | string | 步骤变化事件：`plan_start` / `plan_end` / `tool_calling` / `tool_return` / `generation_start` / `generation_end`，或空（进行中）。空包时可能不存在。 |
+<a id="kb-out-output--request_id"></a>
+
+`request_id`string
+
+output.request\_id
+
+业务侧自定义请求 ID（与请求 `input.request_id` 对应）。
+
+<a id="kb-out-output--choices"></a>
+
+`choices`array<object>
+
+output.choices
+
+模型输出信息，长度恒为 1。结构见下文。
+
+子字段（2）
+
+<a id="kb-out-output--choices-array--message"></a>
+
+`message`object
+
+output.choices\[\].message
+
+一条消息，包含模型回复的内容、工具调用信息和当前所处阶段。
+
+子字段（9）
+
+<a id="kb-out-output--choices-array--message--role"></a>
+
+`role`string
+
+output.choices\[\].message.role
+
+角色：`user`、`assistant`、`tool`。
+
+<a id="kb-out-output--choices-array--message--content"></a>
+
+`content`string | array
+
+output.choices\[\].message.content
+
+生成内容/工具返回内容。`planning` 阶段为规划文本流，`generating` 阶段为回答文本流，边界帧可为空字符串。也可是多模态数组。
+
+<a id="kb-out-output--choices-array--message--id"></a>
+
+`id`string
+
+output.choices\[\].message.id
+
+本次 run 的唯一 ID（如 `run--xxxx`），同一轮内不变。
+
+<a id="kb-out-output--choices-array--message--type"></a>
+
+`type`string
+
+output.choices\[\].message.type
+
+消息类型：`ai`（assistant 帧，含思考/planning/生成）、`tool`（工具返回帧）。
+
+<a id="kb-out-output--choices-array--message--tool_calls"></a>
+
+`tool_calls`array<object>
+
+output.choices\[\].message.tool\_calls
+
+本次消息中的工具调用。通过 `id` 与工具返回的消息关联。
+
+子字段（4）
+
+<a id="kb-out-output--choices-array--message--tool_calls-array--index"></a>
+
+`index`integer
+
+output.choices\[\].message.tool\_calls\[\].index
+
+工具调用序号，从 0 开始。并行调用时用它区分同一帧中的工具。
+
+<a id="kb-out-output--choices-array--message--tool_calls-array--id"></a>
+
+`id`string
+
+output.choices\[\].message.tool\_calls\[\].id
+
+调用 ID，对应后续工具消息的 `tool_call_id`。
+
+<a id="kb-out-output--choices-array--message--tool_calls-array--type"></a>
+
+`type`string
+
+output.choices\[\].message.tool\_calls\[\].type
+
+工具类型，取值为 `function`。
+
+<a id="kb-out-output--choices-array--message--tool_calls-array--function"></a>
+
+`function`object
+
+output.choices\[\].message.tool\_calls\[\].function
+
+被调用的函数及其参数。
+
+子字段（2）
+
+<a id="kb-out-output--choices-array--message--tool_calls-array--function--name"></a>
+
+`name`string
+
+output.choices\[\].message.tool\_calls\[\].function.name
+
+函数名称。
+
+<a id="kb-out-output--choices-array--message--tool_calls-array--function--arguments"></a>
+
+`arguments`string
+
+output.choices\[\].message.tool\_calls\[\].function.arguments
+
+函数参数，以 JSON 字符串返回。解析外层响应后，再解析此字符串获取参数对象。
+
+<a id="kb-out-output--choices-array--message--tool_call_id"></a>
+
+`tool_call_id`string
+
+output.choices\[\].message.tool\_call\_id
+
+工具返回帧：对应 `tool_calls[].id`，用于关联触发帧与返回帧。
+
+<a id="kb-out-output--choices-array--message--additional_kwargs"></a>
+
+`additional_kwargs`object
+
+output.choices\[\].message.additional\_kwargs
+
+附加参数。assistant 帧为 `{}`；tool 帧携带 `extra_json`，为工具返回的结构化结果（检索类工具为 `docs` 切片数组）。
+
+<a id="kb-out-output--choices-array--message--extra"></a>
+
+`extra`object
+
+output.choices\[\].message.extra
+
+当前事件的执行阶段、步骤和状态变化。
+
+子字段（3）
+
+<a id="kb-out-output--choices-array--message--extra--group"></a>
+
+`group`string
+
+output.choices\[\].message.extra.group
+
+大阶段：`planning`（规划阶段，包含开始和结束事件）、`generating`（生成阶段，包含开始和结束事件）。工具调用时大阶段还是 `planning`，只是细分步骤变成 `tool_calling`。
+
+<a id="kb-out-output--choices-array--message--extra--step"></a>
+
+`step`string
+
+output.choices\[\].message.extra.step
+
+当前步骤：`planning`、`tool_calling`、`generating`。`step_change` 有时可能不返回，建议以 `step` 为准。
+
+<a id="kb-out-output--choices-array--message--extra--step_change"></a>
+
+`step_change`string
+
+output.choices\[\].message.extra.step\_change
+
+步骤变化事件：`plan_start` / `plan_end` / `tool_calling` / `tool_return` / `generation_start` / `generation_end`，或空（进行中）。空包时可能不存在。
+
+<a id="kb-out-output--choices-array--message--response_metadata"></a>
+
+`response_metadata`object
+
+output.choices\[\].message.response\_metadata
+
+请求模型调用详细信息。边界帧携带 `agent_name`、`request_id`，有时含 `model_name`、`finish_reason`；普通片段为 `{}`。
+
+<a id="kb-out-output--choices-array--finish_reason"></a>
+
+`finish_reason`string
+
+output.choices\[\].finish\_reason
+
+生成结束原因，仅尾包输出 `stop`；流式片段为 `""`。
+
+<a id="kb-out-code"></a>
+
+`code`string
+
+状态码，成功为 `200`。
+
+<a id="kb-out-message"></a>
+
+`message`string
+
+状态信息，成功为 `Success`。
+
+<a id="kb-out-request_id"></a>
+
+`request_id`string
+
+请求 ID（DashScope 平台级，全流不变）。
+
+<a id="kb-out-usage"></a>
+
+`usage`object
+
+用量统计（`input_tokens` / `output_tokens` / `total_tokens` / `cached_tokens`）。仅出现在 `tool_calling` 与 `generation_end` 等结算帧，普通流式片段不携带。`cached_tokens` 为本次请求命中上下文缓存的输入 tokens，是多轮模型调用的累计值，开启方式见[上下文缓存](knowledgechat.md#section-context-cache-title)。
+
+子字段（4）
+
+<a id="kb-out-usage--input_tokens"></a>
+
+`input_tokens`integer
+
+usage.input\_tokens
+
+输入 Token 数。
+
+<a id="kb-out-usage--output_tokens"></a>
+
+`output_tokens`integer
+
+usage.output\_tokens
+
+输出 Token 数。
+
+<a id="kb-out-usage--total_tokens"></a>
+
+`total_tokens`integer
+
+usage.total\_tokens
+
+总 Token 数。
+
+<a id="kb-out-usage--cached_tokens"></a>
+
+`cached_tokens`integer
+
+usage.cached\_tokens
+
+命中上下文缓存的输入 Token 数，按本次请求中的多次模型调用累计。以终结帧为准。
+
+SSE 生成阶段（单帧结构示意）
+
+<a id="code-block-4"></a>
+
+```text
+data: {"output": {"choices": [{"message": {"role": "assistant", "content": "知识库", "extra": {"group": "generating", "step": "generating"}}}]}}
+```
+
+按事件边界读取数据。即使 HTTP 状态为 200，也要[检查流中的错误](#section-error-codes-title)。
+
+<a id="python"></a>
+
+<a id="section-examples-python"></a>
+
+### Python
+
+将 `{workspaceId}` 替换为业务空间 ID，将 `aid-xxxxxxxxxxxxxxxx` 替换为已发布的问答服务 ID。示例打印非空响应行。
+
+<a id="code-block-5"></a>
+
+```python
+import os
+import requests
+
+resp = requests.post(
+    "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/knowledge/chat",
+    headers={
+        "Authorization": f"Bearer {os.getenv('DASHSCOPE_API_KEY')}",
+        "Content-Type": "application/json",
+        "Accept": "text/event-stream",
+    },
+    json={
+        "input": {
+            "messages": [
+                {"role": "user", "content": [{"type": "text", "text": "什么是百炼知识库？"}]}
+            ]
+        },
+        "parameters": {
+            "agent_options": {
+                "agent_id": "aid-xxxxxxxxxxxxxxxx"
+            }
+        },
+        "stream": True,
+    },
+    stream=True,
+)
+for line in resp.iter_lines():
+    if line:
+        print(line.decode())
+```
 
 **执行阶段（group）**
 
@@ -349,7 +1482,9 @@ Accept: text/event-stream
 
 在 `parameters.agent_options` 中增加 `enable_cache_control` 即可，默认 `false`，其余参数保持不变：
 
-<a id="code-block-3"></a>
+启用缓存
+
+<a id="code-block-6"></a>
 
 ```bash
 curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/knowledge/chat" \
@@ -434,7 +1569,7 @@ curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/kno
 
 响应终结帧 `usage` 中的 `cached_tokens` 即本次请求命中缓存的输入 Token 数：
 
-<a id="code-block-4"></a>
+<a id="code-block-7"></a>
 
 ```json
 {
@@ -492,7 +1627,11 @@ curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/kno
 
 将 `{workspaceId}` 替换为业务空间 ID，`parameters.agent_options.agent_id` 替换为已发布的问答服务 ID。以下示例以钉钉用户 `10086` 和所属部门 `4521` 的身份发起问答，使用 `-N` 逐帧查看 SSE 响应：
 
-<a id="code-block-5"></a>
+详见[企业版知识库 ACL](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-acl.md)和[ACL 端到端实践](../../../application-user-guide/agent-context/knowledge-base/best-practices/acl-best-practice.md)。
+
+传入身份标签
+
+<a id="code-block-8"></a>
 
 ```bash
 curl -N -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/knowledge/chat" \
@@ -511,140 +1650,27 @@ curl -N -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/
   }'
 ```
 
-详见[企业版知识库 ACL](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-acl.md)和[ACL 端到端实践](../../../application-user-guide/agent-context/knowledge-base/best-practices/acl-best-practice.md)。
-
 <a id="错误码"></a>
 
 <a id="section-error-codes-title"></a>
 
 ## 错误码
 
-先检查 HTTP 状态和响应类型，鉴权等错误可能在 HTTP 层返回。收到 SSE 流后，同时检查 `event: error` 和 `data:` 中的错误 JSON（`code`、`message`、`request_id`）。例如，服务不存在时，HTTP 400 的 `data:` 中可能包含 `AgentApp.NotFound`。详细处理方式见[错误判断](../rag-api-errors.md#parse-error)。
+先检查 HTTP 状态和响应类型，鉴权等错误可能在 HTTP 层返回。收到 SSE 流后，同时检查 `event: error` 和 `data:` 中的错误 JSON（`code`、`message`、`request_id`）。即使 HTTP 状态码为 400，也要读取 SSE 的 `data:`，才能区分服务不存在和服务尚未发布。详细处理方式见[错误判断](../rag-api-errors.md#parse-error)。
+
+以下是服务尚未发布时的 SSE 错误节选。即使没有 `event: error`，也要检查 `data:` 中的 `code`。
+
+<a id="code-block-9"></a>
+
+```text
+data: {"code":"AgentApp.NotPublished"}
+```
 
 | HTTP 状态码 | 错误码 | 说明 |
 | --- | --- | --- |
 | 400 | `ParamField.Error` | 字段类型不匹配或超出范围，例如 `temperature` 不在 `[0.0, 2.0]`、`max_completion_tokens <= 0`、`session_file_max_parse_length <= 0`，或向布尔开关、提示词等非空字段传入了 `null`。 |
 | 400 | `ParamValue.Error` | 请求参数业务校验失败，例如 `agent_model` 不在支持列表、知识库未绑定到当前问答服务、`kb_search_configs[].id` 重复、单库调优字段值非法，或单个知识库的 `search_filters` 超过 20 个过滤条件。 |
 | 401 | InvalidApiKey | 鉴权失败，API Key 无效或缺失。 |
-| 500 | AgentApp.NotFound | Agent 不存在或未发布等服务端错误，以 SSE error 帧返回。 |
-
-<a id="示例"></a>
-
-<a id="section-examples-title"></a>
-
-## 示例
-
-以下示例向已发布的知识问答服务提问“什么是百炼知识库？”，`agent_id` 替换为实际问答服务 ID。
-
-<a id="curl"></a>
-
-<a id="section-examples-curl"></a>
-
-### cURL
-
-<a id="code-block-6"></a>
-
-```bash
-curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/knowledge/chat" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -H "Accept: text/event-stream" \
-  -d '{
-    "input": {
-      "messages": [
-        {"role": "user", "content": [{"type": "text", "text": "什么是百炼知识库？"}]}
-      ]
-    },
-    "parameters": {
-      "agent_options": {
-        "agent_id": "aid-xxxxxxxxxxxxxxxx"
-      }
-    },
-    "stream": true
-  }'
-```
-
-<a id="在线干预模型-推理参数与单库检索调优"></a>
-
-### 在线干预模型、推理参数与单库检索调优
-
-<a id="code-block-7"></a>
-
-```bash
-curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/knowledge/chat" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -H "Accept: text/event-stream" \
-  -d '{
-    "input": {
-      "messages": [
-        {"role": "user", "content": "总结 2026 年差旅报销标准"}
-      ]
-    },
-    "parameters": {
-      "agent_options": {
-        "agent_id": "aid-xxxxxxxxxxxxxxxx",
-        "agent_model": "qwen3.8-flash",
-        "enable_thinking": false,
-        "enable_temperature": true,
-        "temperature": 0.1,
-        "enable_max_completion_tokens": true,
-        "max_completion_tokens": 512,
-        "user_system_prompt": "请使用简洁的条目化 Markdown 回复。",
-        "enable_citation": true,
-        "rerank_top_n": 5,
-        "kb_search_configs": [
-          {
-            "id": "kb_xxxxxxxx",
-            "dense_similarity_top_k": 30,
-            "rerank_min_score": 0.3,
-            "rerank_top_n": 3,
-            "search_filters": [
-              {"tags": ["2026版", "财务制度"]}
-            ]
-          }
-        ]
-      }
-    },
-    "stream": true
-  }'
-```
-
-<a id="python"></a>
-
-<a id="section-examples-python"></a>
-
-### Python
-
-<a id="code-block-8"></a>
-
-```python
-import os
-import requests
-
-resp = requests.post(
-    "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/knowledge/chat",
-    headers={
-        "Authorization": f"Bearer {os.getenv('DASHSCOPE_API_KEY')}",
-        "Content-Type": "application/json",
-        "Accept": "text/event-stream",
-    },
-    json={
-        "input": {
-            "messages": [
-                {"role": "user", "content": [{"type": "text", "text": "什么是百炼知识库？"}]}
-            ]
-        },
-        "parameters": {
-            "agent_options": {
-                "agent_id": "aid-xxxxxxxxxxxxxxxx"
-            }
-        },
-        "stream": True,
-    },
-    stream=True,
-)
-for line in resp.iter_lines():
-    if line:
-        print(line.decode())
-```
+| 400 | AgentApp.NotFound | 找不到问答服务。核对 agent\_id 和业务空间。 |
+| 400 | AgentApp.NotPublished | 问答服务尚未发布。先发布服务，再使用该服务的 agent\_id 调用。 |
+| 500 | AgentApp.NotFound | 服务端也可能在 HTTP 500 的 SSE 错误帧中返回此码。请核对服务 ID 和发布状态。 |

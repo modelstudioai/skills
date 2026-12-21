@@ -84,7 +84,7 @@ export DASHSCOPE_API_KEY="YOUR_API_KEY"
 printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
   curl -q -fsS --max-time 45 -H @- -H "Content-Type: application/json" \
     "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/retrieve" \
-    --data '{"index_id":"YOUR_INDEX_ID","query":"星野A17手机的价格是多少？","top_k":5}'
+    --data '{"index_id":"YOUR_INDEX_ID","query":"星野A17手机的价格是多少？","rerank_top_n":2}'
 ```
 
 查看响应中的 `data.nodes`。返回的切片按相关性分数从高到低排列，其中应有一段包含“2399 元”的原文。要获取带有引用的流式回答，请[创建问答服务](service/rag-knowledge-qa.md)。

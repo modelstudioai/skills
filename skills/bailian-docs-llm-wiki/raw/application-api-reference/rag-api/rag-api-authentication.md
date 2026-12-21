@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-authentication
 
 RAG API 的 API Key 获取、使用方式与安全建议。
 
+[获取 API Key](#h-ragapi-auth-get) · [验证连接](#h-ragapi-auth-use) · [权限](#h-ragapi-auth-permission) · [安全建议](#h-ragapi-auth-security)
+
 用同一业务空间的 API Key 和域名[试查一个已知知识库](../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md#fa1aa9ede9zck)。如果代码要求提供 AccessKey ID 和 AccessKey Secret，请先[核对请求路径和鉴权方式](rag-api-overview.md#h-ragapi-overview-openapi)。其他错误请[检查状态和错误码](rag-api-errors.md#parse-error)。
 
 Knowledge API 采用 **API Key** 鉴权。请求通过 `Authorization` Header 携带 API Key，业务空间由 Endpoint 中的 `{workspace_id}` 标识，格式为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/`。
@@ -42,13 +44,14 @@ Authorization: Bearer <API-Key>
 <a id="code-block-2"></a>
 
 ```bash
-curl "$BASE_URL/api/v1/indices/rag/index/list?page_number=1&page_size=10" \
-  -H "Authorization: Bearer $BAILIAN_API_KEY"
+printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+  curl -q -sS --max-time 45 -H @- \
+    "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/list?page_number=1&page_size=10"
 ```
 
-其中 `$BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`，`$BAILIAN_API_KEY` 为您的 API Key。
+请使用[知识库 API 指南](../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md#71fcfbd434agq)中的 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY`。请求成功后，检查 `data.rows`。业务空间中没有知识库时，列表可以为空。
 
-如果已按[知识库 API 指南](../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md#71fcfbd434agq)配置环境变量，先确认 API Key 属于 `WORKSPACE_ID` 指定的业务空间，然后在当前终端执行以下命令，即可运行上面的示例。
+旧示例中的 `BASE_URL` 是业务空间的服务地址，`BAILIAN_API_KEY` 是同一空间的 API Key。要运行旧示例，在当前终端设置以下别名。
 
 <a id="code-block-3"></a>
 

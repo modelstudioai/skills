@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-documents
 
 定位已导入的文档，检查处理结果，区分移除库内文档和删除源文件。
 
+[查询库内文档](rag-api-documents/rag-api-list-documents.md) · [查看导入详情](rag-api-documents/rag-api-list-file-details.md) · [移除文档](rag-api-documents/rag-api-delete-document.md)
+
 用知识库 ID 定位库内文档。要查询上传到数据集的源文件，请使用文件接口。
 
 | 要完成的任务 | 从这里开始 |

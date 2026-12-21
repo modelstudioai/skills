@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-data-import
 
 查找上传、文件注册、解析状态、数据集、类目和权限管理接口。
 
+[本地上传](rag-api-data-import/rag-api-upload-lease.md) · [OSS 导入](rag-api-data-import/rag-api-oss-import.md) · [自有存储](rag-api-data-import/rag-api-add-connector.md#kb-in-fileConnectorConfig--storeType) · [文件权限](rag-api-data-import/rag-api-batch-update-file-acl.md)
+
 本地文件需先申请上传租约，向签名地址 PUT 原始文件，再注册文件并检查解析状态。
 
 | 要完成的任务 | 从这里开始 |
