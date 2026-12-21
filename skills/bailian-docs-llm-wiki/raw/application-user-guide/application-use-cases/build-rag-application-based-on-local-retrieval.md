@@ -28,6 +28,27 @@ RAG应用能够根据用户提供的文档生成回复，有效缓解大模型�
 
 ![image](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/3766150671/CAEQTxiBgIDQpsfajhkiIDdjMTcxOGI0YjE5MTQ5ZTliMjExM2ZkMTc2MmM3ZDNk4654209_20240908222357.501.svg)
 
+<a id="向量存储与向量数据库选型"></a>
+
+<a id="vector-storage-selection"></a>
+
+## 向量存储与向量数据库选型
+
+如果由百炼管理索引和检索，请在[创建知识库](../agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md#bf7674169eho8)时选择平台存储或自购 ADB-PG。**知识库创建后不能切换向量存储类型**。如果需要自行控制索引和检索流程，可像本文示例一样，由应用直接对接向量库。
+
+| 方案（托管知识库的 `sinkType`） | 适用场景 | 配置与运维 |
+| --- | --- | --- |
+| 百炼平台内置存储（`BUILT_IN`） | 希望快速上线，无需自行运维存储。可用于极速问答，也支持图片问答等多模态知识库 | 存储费用已包含在知识库规格费用中。创建前请核对[各规格的存储上限](../agent-billing/billing-for-knowledge-base.md#h-ragbilling-cost)。极速问答必须使用 `BUILT_IN` |
+| 自购 AnalyticDB for PostgreSQL（ADB-PG，`ADB`） | 需要独立管理数据库、进行安全审计和监控，或数据量超出平台存储容量 | 选择与知识库同地域的实例，开启向量检索优化引擎并授权百炼访问。实例由 ADB-PG 单独计费。普通 RDS PostgreSQL 实例不能作为 ADB-PG 实例选择 |
+| 应用自行编排检索 | 需要自定义索引、在私有环境中管理数据，或复用已有向量库 | 选用阿里云向量检索服务 DashVector 可减少数据库运维；也可自行部署 Milvus，或为 PostgreSQL 安装 pgvector 扩展。您负责检索服务的高可用，自建数据库还需自行运维 |
+
+**DashVector、Milvus 和安装了 pgvector 的 PostgreSQL 不能在百炼控制台中直接选作知识库的向量存储**。应用可通过 API 自行编排检索流程：
+
+1.  **构建索引**：调用百炼 [Embedding API](../../model-api-reference/vector-and-sort/general-text-vector/text-embedding-synchronous-api.md) 将文档切片向量化，再将向量写入向量库并构建索引。
+2.  **检索与重排**：使用同一模型将问题向量化，按元数据过滤或结合关键词进行混合检索。按需调用百炼 [Rerank API](../../model-api-reference/vector-and-sort/rerank-model/text-rerank-api.md) 对候选切片重新排序，再将最相关的切片和问题一起提交给大模型。
+
+选型前，建议按预计的数据量和增量写入频率，用同一组业务问题比较各方案的检索延迟、召回率以及存储、模型调用和运维的总成本。
+
 <a id="搭建示例应用"></a>
 
 <a id="49e77d74548ym"></a>

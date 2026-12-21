@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/multimodal-aoq-access
 
 ## 接入指引
 
-使用 AOQ SDK 建立连接后，音视频通过媒体轨传输，会话指令和事件通过 Data 轨收发。其他接入方式参见[套件 API 参考](../application-user-guide/agent-development/application-gallery/multimodal-products/multimodal-api-references.md)。
+使用 AOQ SDK 建立连接后，音视频通过媒体轨传输，会话指令和事件通过 Data 轨收发。其他接入方式参见[多模态交互 Agent API 参考](../application-user-guide/agent-development/application-gallery/multimodal-products/multimodal-api-references.md)。
 
 <a id="aoq-接入"></a>
 

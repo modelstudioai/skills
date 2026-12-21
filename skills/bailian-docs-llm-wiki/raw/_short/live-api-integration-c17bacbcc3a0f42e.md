@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/live-api-integration
 
 # 接入视频通话Agent
 
-视频通话能力可以赋予AI感知周围环境、用户行为和状态的视觉理解能力，打造更丰富生动的实时多模态互动体验，例如：文物讲解、景点导览、烹饪指导、模拟面试等。本文介绍如何通过多模交互套件接入视频通话能力。
+视频通话能力可以赋予AI感知周围环境、用户行为和状态的视觉理解能力，打造更丰富生动的实时多模态互动体验，例如：文物讲解、景点导览、烹饪指导、模拟面试等。本文介绍如何通过多模态交互 Agent 接入视频通话能力。
 
 <a id="开通视频通话agent"></a>
 
@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/live-api-integration
 
 ## 开通视频通话Agent
 
-在[多模态开发套件](https://bailian.console.aliyun.com/?tab=app#/app/app-market/multi-modal-app)中创建**多模态应用**（语音应用不支持视频通话）。
+在[多模态交互 Agent](https://bailian.console.aliyun.com/?tab=app#/app/app-market/multi-modal-app)中创建**多模态应用**（语音应用不支持视频通话）。
 
 在应用配置-Agent - 添加 - 推荐应用中添加【视频通话】，并保存应用。
 

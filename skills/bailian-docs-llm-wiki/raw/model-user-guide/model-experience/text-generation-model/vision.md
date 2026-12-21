@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/vision
 
 您需要先[获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)。使用 SDK 调用时，请先[安装 SDK](../../../model-api-reference/preparations/install-sdk.md)。
 
-本文的 DashScope Java 示例使用 2.x 版 SDK。要直接运行示例，请将 `com.alibaba:dashscope-sdk-java` 的版本设为 `2.23.8`。如果使用 3.0.0，请将示例中所有 `com.alibaba.dashscope.` 导入前缀替换为 `com.alibaba.dashscope.legacy_2x.`，包括多模态、`common`、`exception` 和 `utils` 包。
+本文的 DashScope Java 示例使用 2.x 版 SDK，以 `com.alibaba:dashscope-sdk-java:2.23.8` 为例。使用 3.0.0 时，请将示例中所有 `import com.alibaba.dashscope.` 前缀替换为 `import com.alibaba.dashscope.legacy_2x.`。
 
 以下示例演示了如何调用模型描述图像内容。关于本地文件和图像限制的说明，请参见[如何传入本地文件](vision.md#d987f8de5395x)、[图像限制](vision.md)章节。
 
@@ -337,7 +337,6 @@ print(response.output_text)
 <a id="code-block-11"></a>
 
 ```java
-// DashScope Java SDK 2.x，示例使用 2.23.8
 import java.util.Arrays;
 import java.util.Collections;
 import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
@@ -464,8 +463,6 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
 <a id="dashscope-cli-h4"></a>
 
 #### dashscope CLI
-
-以下命令适用于 DashScope Python SDK 2.1.5。使用 2.0.2 时，请将命令开头的 `dashscope1` 换为 `dashscope`。
 
 <a id="code-block-15"></a>
 
@@ -915,7 +912,7 @@ java
 <a id="code-code-group-2-java"></a>
 
 ```java
-// DashScope Java SDK 2.x（不低于 2.21.10），示例使用 2.23.8
+// DashScope Java SDK 2.x（不低于 2.21.10）
 import java.util.*;
 
 import org.slf4j.Logger;
@@ -1913,7 +1910,7 @@ Java
 <a id="code-code-group-6-java"></a>
 
 ```java
-// DashScope Java SDK 2.x（不低于 2.21.10），示例使用 2.23.8
+// DashScope Java SDK 2.x（不低于 2.21.10）
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -2958,7 +2955,7 @@ Java
 <a id="code-code-group-9-java"></a>
 
 ```java
-// DashScope Java SDK 2.x（不低于 2.21.10），示例使用 2.23.8
+// DashScope Java SDK 2.x（不低于 2.21.10）
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Collections;
@@ -3350,6 +3347,87 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
 }'
 ```
 
+<a id="deepseek-v4-1-图片处理精度"></a>
+
+<a id="deepseek-image-detail"></a>
+
+### DeepSeek V4.1 图片处理精度
+
+`deepseek-v4.1-flash` 和 `deepseek-v4.1-flash-1017` 的图片输入支持 `detail="original"`，适用于 OpenAI 兼容接口和 DashScope 原生接口的流式与非流式请求。`original` 与 `high` 使用相同的图像处理策略，与 DeepSeek 官方兼容，迁移时无需修改该参数。PNG URL、WebP URL 和 Base64 PNG 均可使用 `original`。
+
+省略 `detail` 或使用 `auto`、`low`、`high` 的既有行为保持不变，`low` 的缩放策略也保持不变。空串、未知值或错误类型返回参数错误。此兼容说明针对上述 DeepSeek V4.1 模型；其他模型仍遵循各自的 `detail` 取值范围、默认值和错误行为，文本、音频等非图片输入的校验不受影响。
+
+以下为请求体示例。按[快速开始](#239ad42477toq)配置 API Key 和对应地域的服务接入地址，将请求体替换为对应协议的示例。
+
+<a id="sec-tabs-25"></a>
+
+<a id="openai兼容-8"></a>
+
+<a id="openai兼容-8-h4"></a>
+
+#### OpenAI兼容
+
+将 `detail` 放在 `image_url` 对象中。
+
+<a id="code-block-47"></a>
+
+```json
+{
+  "model": "deepseek-v4.1-flash-1017",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {"type": "text", "text": "图片里有什么？"},
+        {
+          "type": "image_url",
+          "image_url": {
+            "url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241022/emyrja/dog_and_girl.jpeg",
+            "detail": "original"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+流式调用时，在请求体中添加 `"stream": true`。
+
+<a id="dashscope-9"></a>
+
+<a id="dashscope-9-h4"></a>
+
+#### DashScope
+
+将 `detail` 与 `image` 放在同一个图片内容对象中；HTTP 请求的 `messages` 位于 `input` 对象中。
+
+<a id="code-block-48"></a>
+
+```json
+{
+  "model": "deepseek-v4.1-flash-1017",
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {"text": "图片里有什么？"},
+          {
+            "image": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241022/emyrja/dog_and_girl.jpeg",
+            "detail": "original"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+流式调用方式请参见[流式输出](stream.md#e98db795e87q9)。
+
+Base64 PNG 的传入方式请参见[传入本地文件](#d987f8de5395x)，将上述图片地址替换为完整的 `data:image/png;base64,<data>`，并保留 `detail="original"`。图片大小等限制仍需满足[输入文件限制](#8211ccbe85avh)。
+
 <a id="处理高分辨率图像"></a>
 
 <a id="dc43c93a03vv6"></a>
@@ -3368,16 +3446,14 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
 
 <table><tbody><tr><td><p><strong>模型</strong></p></td><td><p><strong>每Token 对应像素</strong></p></td><td><p><strong>vl_high_resolution_images</strong></p></td><td><p><strong>max_pixels</strong></p></td><td><p><strong>Token 上限</strong></p></td><td><p><strong>像素上限</strong></p></td></tr><tr><td rowspan="2"><p><code>Qwen3.8</code>、<code>Qwen3.7</code>、<code>Qwen3.6</code>、<code>Qwen3.5</code>、<code>Qwen3-VL</code>系列模型</p></td><td rowspan="2"><p><code>32*32</code></p></td><td><p><code>true</code></p></td><td><p><code>max_pixels</code> 无效</p></td><td><p><code>16384 Token</code></p></td><td><p><code>16777216</code>（即<code>16384*32*32</code>）</p></td></tr><tr><td><p><code>false</code>（默认）</p></td><td><p>可自定义，默认为 <code>2621440</code>，最大值是<code>16777216</code></p></td><td><p>由 <code>max_pixels</code> 决定，即<code>max_pixels/32/32</code></p></td><td><p><code>max_pixels</code></p></td></tr></tbody></table>
 
--   对于 `qwen4-max`，显式传入的 `max_pixels` 始终生效，即使设置了 `vl_high_resolution_images=true`。未传入 `max_pixels` 时，模型按 `detail` 处理图像。
-    
--   对于上表中的模型，设置 `vl_high_resolution_images=true` 时，API 使用固定分辨率策略，忽略 `max_pixels`。此模式适合识别精细文本、微小物体或丰富细节。
-    
--   对于上表中的模型，设置 `vl_high_resolution_images=false` 时，可通过 `max_pixels` 调整像素上限。
-    
-    -   对成本敏感（希望减少视觉 Token 消耗）：使用`max_pixels`的默认值或设置为更小的值。
-    -   需要关注一定的细节，可接受较低的处理速度：适当提高`max_pixels`的值
+使用上表中的模型时，可根据识别需求和成本选择分辨率。
 
-<a id="sec-tabs-25"></a>
+-   如需识别精细文本或微小物体，可设置 `vl_high_resolution_images=true`。此时 API 使用固定分辨率策略，忽略 `max_pixels`。
+-   如需自定义像素上限，请设置 `vl_high_resolution_images=false`。调低 `max_pixels` 可减少视觉 Token 消耗，调高则可保留更多细节，但可能增加处理时间。
+
+`qwen4-max` 的参数优先级不同。即使设置了 `vl_high_resolution_images=true`，显式传入的 `max_pixels` 仍生效。未传入 `max_pixels` 时，模型按 `detail` 处理图像。
+
+<a id="sec-tabs-26"></a>
 
 <a id="openai-兼容-2"></a>
 
@@ -3414,7 +3490,6 @@ completion = client.chat.completions.create(
     messages=[
         {"role": "user","content": [
             {"type": "image_url","image_url": {"url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250212/earbrt/vcg_VCG211286867973_RF.jpg"},
-            # qwen4-max 在高分辨率模式下仍使用显式传入的 max_pixels。
             # "max_pixels": 16384 * 32 * 32
             },
            {"type": "text", "text": "这张图表现的是哪个节日的氛围？"},
@@ -3452,7 +3527,6 @@ const openai = new OpenAI(
         {role: "user",content: [
             {type: "image_url",
             image_url: {"url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250212/earbrt/vcg_VCG211286867973_RF.jpg"},
-            // qwen4-max 在高分辨率模式下仍使用显式传入的 max_pixels。
             // "max_pixels": 2560 * 32 * 32
             },
             {type: "text", text: "这张图表现的是哪个节日的氛围？" },
@@ -3502,9 +3576,9 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 }'
 ```
 
-<a id="dashscope-9"></a>
+<a id="dashscope-10"></a>
 
-<a id="dashscope-9-h4"></a>
+<a id="dashscope-10-h4"></a>
 
 #### DashScope
 
@@ -3534,7 +3608,7 @@ messages = [
         "role": "user",
         "content": [
             {"image": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250212/earbrt/vcg_VCG211286867973_RF.jpg",
-            # qwen3.7-plus 在高分辨率模式下忽略 max_pixels。要自定义像素上限，请关闭高分辨率模式。
+            # 如需自定义 max_pixels，请将下方的 vl_high_resolution_images 设为 False。
             # "max_pixels": 16384 * 32 * 32
             },
             {"text": "这张图表现的是哪个节日的氛围？"}
@@ -3583,7 +3657,6 @@ public class Main {
         MultiModalConversation conv = new MultiModalConversation();
         Map<String, Object> map = new HashMap<>();
         map.put("image", "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250212/earbrt/vcg_VCG211286867973_RF.jpg");
-        // qwen4-max 在高分辨率模式下仍使用显式传入的 max_pixels。
         // map.put("max_pixels", 2621440);
         MultiModalMessage userMessage = MultiModalMessage.builder().role(Role.USER.getValue())
                 .content(Arrays.asList(
@@ -3668,7 +3741,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
 
 ### 输入文件限制
 
-<a id="sec-tabs-26"></a>
+<a id="sec-tabs-27"></a>
 
 <a id="图像限制"></a>
 
@@ -3706,9 +3779,9 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
     -   以公网 URL 传入时：Qwen4 系列、Qwen3.8 系列、Qwen3.7 系列、Qwen3.6 系列、Qwen3.5 系列、Qwen3-VL 系列单张图像不超过 `200 MiB`。
     -   以 Base64 编码传入时：上述系列编码后的字符串，在 OpenAI 兼容接口与 DashScope 中不超过 `50 MiB`（包含 Data URI 前缀），在 Anthropic 兼容接口中小于 `32 MiB`。
     
-    请求体整体大小按接口分别限制，所有图像及其他请求字段共享此额度：OpenAI 兼容接口与 DashScope 不超过 `128 MiB`；Anthropic 兼容接口不超过 `64 MiB`。DashScope 域名的请求体上限为 `16 MiB`，建议改用 `{WorkspaceId}.{region}.maas.aliyuncs.com` 工作空间域名。
-    
     上述限制取决于所选模型，不支持通过购买高级套餐或升级模型版本提升。
+    
+    所有图像及其他请求字段的总大小还需满足[请求体大小限制](../../get-started-with-models/regions.md#request-body-size)。
     
     > 如需压缩文件体积请参见 [如何将图像或视频压缩到满足要求的大小](vision.md) 。
     
@@ -3808,7 +3881,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
     -   超时处理：非流式调用的最大超时时间不少于300秒，实际时长因部署区域与选用模型存在差异。为了提升用户体验，超时后响应体中会将已生成的内容返回。如果响应头包含`x-dashscope-partialresponse：true`，表示本次响应触发了超时。您可以使用[前缀续写](partial-mode.md)功能（支持部分模型），将已生成的内容添加到 messages 数组并再次发出请求，使大模型继续生成内容。详情请参见：[基于不完整输出进行续写](partial-mode.md#8cc28acfd7a91)。
     -   客户端超时配置：上文的超时是**服务端**限制，SDK 客户端本身也有默认超时时间。处理大尺寸图片（如 4000x4000 像素）时，请求耗时可能超过客户端默认超时时间，从而抛出 `APITimeoutError`。客户端超时与服务端超时是两个独立的限制，需要分别处理。使用 OpenAI Python SDK 时，可通过 `with_options` 延长客户端超时时间：
 
-<a id="code-block-47"></a>
+<a id="code-block-49"></a>
 
 ```python
 client = client.with_options(timeout=1800.0)
@@ -3820,7 +3893,7 @@ response = client.chat.completions.create(
 
 -   使用流式输出：将 `stream` 参数设置为 `True` 后，内容会逐步返回，避免长时间等待单个完整响应而触发客户端超时：
 
-<a id="code-block-48"></a>
+<a id="code-block-50"></a>
 
 ```python
 stream = client.chat.completions.create(
@@ -3850,7 +3923,7 @@ for chunk in stream:
         
         计算图像与视频的Token
         
-        <a id="sec-tabs-27"></a>
+        <a id="sec-tabs-28"></a>
         
         <a id="图像-2"></a>
         
@@ -3871,7 +3944,7 @@ for chunk in stream:
         
         以下代码以 `qwen4-max` 为例估算图像 Token。`detail`、像素限制及参数优先级请参见 [OpenAI Chat Completions](../../../model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md)、[DashScope](../../../model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md)。
         
-        <a id="code-block-49"></a>
+        <a id="code-block-51"></a>
         
         ```python
         import math
@@ -3933,7 +4006,7 @@ for chunk in stream:
         
         以下视频 Token 估算示例使用 Qwen3-VL-Plus 的参数配置。
         
-        <a id="code-block-50"></a>
+        <a id="code-block-52"></a>
         
         ```python
         # 使用前安装：pip install opencv-python
@@ -4096,7 +4169,7 @@ for chunk in stream:
         
         以下视频 Token 估算示例使用 Qwen3-VL-Plus 的参数配置。
         
-        <a id="code-block-51"></a>
+        <a id="code-block-53"></a>
         
         ```python
         # 使用前安装：pip install Pillow
@@ -4288,7 +4361,7 @@ for chunk in stream:
 -   本地软件：使用 Photoshop 等软件，在导出时调整质量。
 -   代码实现：
 
-<a id="code-block-52"></a>
+<a id="code-block-54"></a>
 
 ```python
 # pip install pillow
@@ -4329,7 +4402,7 @@ batch_compress("/xxx/input_dir", "/xxx/output_dir")
 -   本地软件：使用 [HandBrake](https://handbrake.fr/) 等软件。
 -   代码实现：使用FFmpeg工具，更多用法请参见[FFmpeg官网](https://ffmpeg.org/download.html)。
 
-<a id="code-block-53"></a>
+<a id="code-block-55"></a>
 
 ```bash
 # 基础转换命令

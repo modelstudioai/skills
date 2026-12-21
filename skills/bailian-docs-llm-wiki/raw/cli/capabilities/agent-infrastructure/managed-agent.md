@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/managed-agent
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl managed-agent apply --help`。本文命令明细中，原有命令以 bl 2.5.1 为基准核实；用量查询、知识检索服务绑定和记忆库挂载按 bl 2.20.0 补充。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl managed-agent apply --help`。本文命令明细中，原有命令以 bl 2.5.1 为基准核实；用量查询、知识检索服务绑定和记忆库挂载按 bl 2.20.0 补充，`bl managed-agent init` 模板默认模型以 bl 2.24.0 为基准核实。
 
 在各功能页也可查看对应用法，见 [Managed Agent 快速开始](../../../application-user-guide/agent-development/managed-agents/managed-agents-start-using/managed-agents-quick-start.md)。
 
@@ -73,6 +73,8 @@ bl managed-agent init [--agent-name <name>] [--file <path>] [--force]
 ```bash
 bl managed-agent init --agent-name assistant
 ```
+
+-   生成的模板中，第一个 Agent 使用模型 `qwen4-max`。
 
 <a id="bl-managed-agent-validate"></a>
 
@@ -822,7 +824,7 @@ bl managed-agent agent create --name <name> --model <model> --instructions <text
 <a id="code-block-51"></a>
 
 ```bash
-bl managed-agent agent create --name assistant --model qwen3.8-max --instructions "You are helpful."
+bl managed-agent agent create --name assistant --model qwen4-max --instructions "You are helpful."
 ```
 
 **示例**：绑定知识检索服务并预览创建计划
@@ -830,7 +832,7 @@ bl managed-agent agent create --name assistant --model qwen3.8-max --instruction
 <a id="code-block-52"></a>
 
 ```bash
-bl managed-agent agent create --name support --model qwen3.8-max --instructions ./prompts/support.md --knowledge-application-id aid-example --dry-run
+bl managed-agent agent create --name support --model qwen4-max --instructions ./prompts/support.md --knowledge-application-id aid-example --dry-run
 ```
 
 -   不带 --yes 时预览自动生成的 YAML key 和定向计划；--dry-run 完全离线。无关资源不会刷新或检测 Drift。

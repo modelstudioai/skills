@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getin
 
 调用GetIndexMonitor接口，查询指定知识库在特定时间范围内的监控数据。这些数据对于性能分析、容量规划和成本管理至关重要。 监控数据主要包含两大维度： 存储监控：获取知识库的索引存储限额和当前使用量。 检索（QPS）监控：获取查询时间段内总的及按时间窗口细分的检索性能指标，包括QPS峰值、总请求数、平均QPS，并细分为成功、失败和被限流的请求。
 
+使用 [ListIndices](api-bailian-2023-12-29-listindices-c555173be752eaaf.md) 确认目标知识库。需要追踪单次请求时，查看[检索日志](../application-user-guide/agent-context/knowledge-base/reference/rag-knowledge-base-log-monitoring.md)。
+
 <a id="接口说明"></a>
 
 <a id="api-detail-51"></a>

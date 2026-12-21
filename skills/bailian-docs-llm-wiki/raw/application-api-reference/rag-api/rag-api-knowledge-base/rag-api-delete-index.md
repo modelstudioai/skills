@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-delete-index
 
 ## 前提
 
-已获取 API Key 和业务空间 ID，并完成鉴权配置，详见[API 总览](../rag-api-overview.md)与[鉴权说明](../rag-api-authentication.md)。
+用业务空间 ID 配置 [Knowledge API 地址](../rag-api-overview.md#h-ragapi-overview-endpoint)，并使用同一空间的[百炼 API Key 鉴权](../rag-api-authentication.md)。
 
 <a id="接口"></a>
 
@@ -60,6 +60,8 @@ curl -X POST "$BASE_URL/api/v1/indices/rag/index/delete" \
 <a id="h-ragapi-delete-index-resp"></a>
 
 ## 响应示例
+
+建库后如果删除请求返回 HTTP 400 和 `Index.IndexStatusError`，请稍后再查库名和 ID。确认仍是要删除的库后再重试。可参考[测试资源清理示例](../../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md#3fb0970bd7enw)。
 
 删除成功返回 200。
 

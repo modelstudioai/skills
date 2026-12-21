@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-submi
 
 提交指定的 CreateIndex 任务以完成知识库创建。
 
+此处提交新库的构建任务。保存任务 ID，用 [GetIndexJobStatus](api-bailian-2023-12-29-getindexjobstatus-1e88b6ccfffe0fe4.md) 跟踪结果。已有库追加请用 [SubmitIndexAddDocumentsJob](api-bailian-2023-12-29-submitindexadddocumentsjo-ec4f5cf285e2c447.md)。
+
 <a id="接口说明"></a>
 
 <a id="api-detail-51"></a>
@@ -73,7 +75,7 @@ POST /{WorkspaceId}/index/submit_index_job HTTP/1.1
 
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
-| WorkspaceId | string | 是 | 知识库所属的业务空间 ID。获取方式请参见[如何使用业务空间](https://help.aliyun.com/zh/model-studio/use-workspace)。 | llm-3shx2gu255oqxxxx |
+| WorkspaceId | string | 是 | 知识库所属的业务空间 ID。获取方式请参见[如何使用业务空间](../model-user-guide/security-and-compliance/permission-management-overview.md)。 | llm-3shx2gu255oqxxxx |
 | IndexId | string | 是 | 知识库 ID，即 **CreateIndex** 接口返回的`Data.Id`。 | 79c0alxxxx |
 
 <a id="返回参数"></a>
@@ -98,12 +100,12 @@ POST /{WorkspaceId}/index/submit_index_job HTTP/1.1
 
 ```text
 {
-  "Code": "Index.InvalidParameter",
+  "Code": "Success",
   "Data": {
     "Id": "eFDr2fGRzP9gdDZWAdo3xxxx",
     "IndexId": "79c0alxxxx"
   },
-  "Message": "Required parameter(%s) missing or invalid, please check the request parameters.",
+  "Message": "success",
   "RequestId": "17204B98-xxxx-4F9A-8464-2446A84821CA",
   "Status": 200,
   "Success": true

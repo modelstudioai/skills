@@ -2,7 +2,7 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-deletefile
 ---
 
-# DeleteFile
+# DeleteFile - 删除文件
 
 永久删除应用数据中的指定文件。不支持通过API删除数据表，详见下方接口说明。
 

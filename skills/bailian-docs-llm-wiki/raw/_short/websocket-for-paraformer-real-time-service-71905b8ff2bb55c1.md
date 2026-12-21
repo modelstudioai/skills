@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/websocket-for-paraformer-rea
 
 **用户指南：**关于模型介绍和选型建议请参见[语音识别](../model-user-guide/model-experience/speech-and-audio/speech-recognition/asr-model.md)，示例代码请参见[实时语音识别](../model-user-guide/model-experience/speech-and-audio/speech-recognition/real-time-speech-recognition-user-guide.md)。
 
-DashScope SDK 目前仅支持 Java 和 Python。使用其他编程语言时，可通过 WebSocket 连接与服务进行通信。
+您可以使用下方列出的 SDK，也可以通过 WebSocket 直接连接服务。
 
 <a id="接口地址"></a>
 
@@ -76,6 +76,7 @@ WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference`
 
 -   [Python SDK](realtime-websocket-python-sdk-paraformer-48f2eb5035b28f23.md)
 -   [Java SDK](paraformer-real-time-speech-recognition-java-sdk-7a1a7974a8aacc5d.md)
+-   [PHP SDK](paraformer-realtime-php-sdk-b862c566486192a3.md)
 -   [Android SDK](android-sdk-for-paraformer-real-time-service-9e7815d0b3adcb41.md)
 -   [iOS SDK](ios-sdk-for-paraformer-real-time-service-28718b821c8d6e25.md)
 -   [HarmonyOS SDK](harmonyos-sdk-for-paraformer-real-time-service-642577184b92b90f.md)

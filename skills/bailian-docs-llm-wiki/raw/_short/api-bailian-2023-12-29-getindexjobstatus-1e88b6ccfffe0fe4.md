@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-getin
 
 查询指定的知识库创建任务或知识库追加任务的当前状态。
 
+创建与追加任务都用此方法查询状态。任务完成后，调用 [Retrieve](api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md) 核对命中结果。
+
 <a id="接口说明"></a>
 
 <a id="api-detail-51"></a>
@@ -99,30 +101,28 @@ GET /{WorkspaceId}/index/job/status HTTP/1.1
 
 ## 示例
 
-正常返回示例
-
-`JSON`格式
+`Success` 为 `true` 表示查询成功。请看 `Data.Status` 判断任务是否完成，再看 `Data.Documents[].Status` 核对每个文件的导入结果。
 
 <a id="code-block-2"></a>
 
 ```json
 {
-  "Code": "Index.Forbidden",
+  "Code": "Success",
   "Data": {
     "Documents": [
       {
-        "Code": "Index.Document.ChunkError",
+        "Code": "FINISH",
         "DocId": "file_9a65732555b54d5ea10796ca5742ba22_xxxxxxxx",
         "DocName": "XXX产品介绍",
-        "Message": "document parse error",
-        "Status": "RUNNING",
+        "Message": "导入成功",
+        "Status": "FINISH",
         "GmtModified": 0
       }
     ],
     "JobId": "66122af12a4e45ddae6bd6c84555xxxx",
-    "Status": "PENDING"
+    "Status": "COMPLETED"
   },
-  "Message": "User not authorized to operate on the specified resource.",
+  "Message": "success",
   "RequestId": "17204B98-xxxx-4F9A-8464-2446A84821CA",
   "Status": "200",
   "Success": true

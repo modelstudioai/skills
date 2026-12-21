@@ -77,11 +77,11 @@ Vault 凭证的安全模型是“**密钥永不进沙箱，用时在网关替换
 
 选型原则：**安全要求不高的配置用环境变量，高敏密钥用密钥库**。定时/无人值守链路（Deployment）目前只能用密钥库。
 
-<a id="前置"></a>
+<a id="前提条件"></a>
 
 <a id="h-cs-prereq"></a>
 
-## 前置
+## 前提条件
 
 -   一个阿里云百炼工作空间及其 ID、一把 DashScope API Key；
 -   一个带 bash 工具的 Agent（内置工具集的 `configs[]` 里逐个启用了 bash，见[入门篇](managed-agents-data-analysis-2249e7a887786f0b.md)的建 Agent 步骤）；
@@ -163,7 +163,7 @@ curl -X POST "$AGENTSTUDIO_URL/vaults/$VAULT_ID/credentials" \
 
 > **警告**
 >
-> **漏传 `allowed_hosts`** → 409 `CREDENTIAL_AUTH_NETWORKING_ERROR`“出口网络地址不能为空”。旧结构（只有 `networking: {type: "unrestricted"}`、顶层 `allowed_hosts`、或不带 networking）全部被拒。
+> **漏传 `allowed_hosts`** 时返回 409 `CREDENTIAL_AUTH_NETWORKING_ERROR`“出口网络地址不能为空”。旧结构（只有 `networking: {type: "unrestricted"}`、顶层 `allowed_hosts`、或不带 networking）全部被拒。
 
 > **警告**
 >
@@ -299,8 +299,8 @@ stdout（httpbin 把收到的请求头原样回显）：
 
 网关做的是透明 MITM：沙箱内看不到 proxy 环境变量，出站 HTTPS 在网关完成 TLS 终结。**当前沙箱已预置网关 CA**（`SSL_CERT_FILE`、`CURL_CA_BUNDLE`、`REQUESTS_CA_BUNDLE` 均指向它），因此：
 
--   `curl` 默认校验 → 正常退出 0；
--   Python `requests`（默认 `verify=True`）→ 正常返回 200；
+-   `curl` 默认校验，正常退出 0；
+-   Python `requests`（默认 `verify=True`），正常返回 200；
 
 **直接使用默认校验即可，不要预先关闭它**。仅当个别环境出现证书错误（curl 退出码 60、`SSLError`）时，再检查上述 CA 环境变量是否指向网关证书；`-k` / `verify=False` 是排查手段，不是常规步骤。这一条对全部会话成立（不绑 Vault 的也一样）。
 
@@ -331,7 +331,7 @@ curl -X POST "$AGENTSTUDIO_URL/sessions" \
 
 行为：
 
--   沙箱内 `printenv API_BASE_URL` → `https://new.example.com`（**真实值**，Agent 的 bash / python 直接可用）；
+-   沙箱内执行 `printenv API_BASE_URL` 返回 `https://new.example.com`（**真实值**，Agent 的 bash / python 直接可用）；
 -   创建响应与 `GET /sessions/{id}` 均**原样回显**该字段（和 `metadata` 同级）——注意这意味着它对有会话读权限的人可见，只放非敏感内容；
 -   **Deployment 不支持**：`POST /deployments` 传 `environment_variables` 不报错但被静默忽略，触发生成的 session 里没有这些变量。定时链路的注入只能走 `vault_ids`。
 

@@ -31,7 +31,7 @@ export AGENTSTUDIO_URL="https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/
 export DASHSCOPE_API_KEY="<你的 DashScope API Key>"
 ```
 
-所有请求带 `Authorization: Bearer $DASHSCOPE_API_KEY`。多智能体的 `multiagent` 配置与 Session 事件流属于 Managed Agents 能力，当前仅 `cn-beijing`。
+全部请求带 `Authorization: Bearer $DASHSCOPE_API_KEY`。多智能体的 `multiagent` 配置与 Session 事件流属于 Managed Agents 能力，当前仅 `cn-beijing`。
 
 模型 ID 用 `qwen3.8-max` / `qwen3.7-max` / `qwen3.7-plus`。roster 里每个成员都是完整 Agent，**可按角色混用不同模型**——高价值的写作/协调用旗舰模型，机械的读文件、套规则可换更廉价的模型档位，用不同模型 ID 区分成本即可。本例统一用 `qwen3.7-plus` 演示。
 
@@ -188,18 +188,18 @@ curl -X POST "$AGENTSTUDIO_URL/agents" \
 
 **7 个短案例**（覆盖医疗/制造/物流/零售/金融/公共部门），能看到挑选器挑出适配潜客的两个。每个案例含 title/industry/employees/summary：
 
--   **St. Clair Health**：区域医院网 6200 人，凭证与预授权流程分散在 11 个系统 → 合并成 3 个自动化流程，预授权周转降 58%，年省 190 万。
--   **BlueRidge Health Plan**：区域支付方 2800 人，理赔异常排队邮件 19% 需返工 → 异常路由端到端自动化，返工率降到 6%，理赔平均快 11 天。
--   **Calder Manufacturing**：工业 3100 人，采购单审批平均 9 天 → PO 周期降到 2.1 天，冒进支出降 14%。
--   **Northwind Logistics**：3PL 4400 人，承运商入驻每家 3 周 → 降到 4 天，Q1 多激活 22% 承运商。
--   **Harborview Retail Group**：专业零售 5600 人，门店库存异常靠 Slack+表格 → 140 店异常分诊自动化，缺货降 31%。
--   **Aperture Payments**：金融 1900 人，KYC 与商户入驻平均 6 个工作日 → SLA 降到 36 小时，同人力吞吐 2.4 倍。
--   **Summit County Government**：公共部门 3700 人，建筑许可纸质包过五部门 → 单一数字入口并行评审，中位许可时长 41 → 17 天。
+-   **St. Clair Health**：区域医院网 6200 人，凭证与预授权流程分散在 11 个系统，合并成 3 个自动化流程，预授权周转降 58%，年省 190 万。
+-   **BlueRidge Health Plan**：区域支付方 2800 人，理赔异常排队邮件 19% 需返工，改为异常路由端到端自动化，返工率降到 6%，理赔平均快 11 天。
+-   **Calder Manufacturing**：工业 3100 人，采购单审批平均 9 天，PO 周期降到 2.1 天，冒进支出降 14%。
+-   **Northwind Logistics**：3PL 4400 人，承运商入驻每家 3 周，降到 4 天，Q1 多激活 22% 承运商。
+-   **Harborview Retail Group**：专业零售 5600 人，门店库存异常靠 Slack+表格，改为 140 店异常分诊自动化，缺货降 31%。
+-   **Aperture Payments**：金融 1900 人，KYC 与商户入驻平均 6 个工作日，SLA 降到 36 小时，同人力吞吐 2.4 倍。
+-   **Summit County Government**：公共部门 3700 人，建筑许可纸质包过五部门，改为单一数字入口并行评审，中位许可时长从 41 天降到 17 天。
 
 **产品与定价素材**：
 
 -   **PRODUCT one-pager**：Northstar 是给中端运营团队的工作流自动化平台，核心能力——可视化流程构建、200+ SaaS 连接器、基于角色审批、SOC 2 Type II；典型效果 40–60% 人工工单下降、3 周首个工作流上线。
--   **PRICING rules**：每席位 65/月，或年付 52/月；用量档 light 1.0x / standard 1.15x / heavy 1.30x 乘在单价上；企业档（>500 席位）加 48000/年平台费、年付单价降到 44/月；所有选项含 onboarding，企业档含专属 CSM。
+-   **PRICING rules**：每席位 65/月，或年付 52/月；用量档 light 1.0x / standard 1.15x / heavy 1.30x 乘在单价上；企业档（>500 席位）加 48000/年平台费、年付单价降到 44/月；全部选项含 onboarding，企业档含专属 CSM。
 
 <a id="上传-9-个文件"></a>
 

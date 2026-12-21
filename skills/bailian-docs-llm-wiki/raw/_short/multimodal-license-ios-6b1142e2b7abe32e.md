@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/multimodal-license-ios
 
 ## 1\. 模式说明
 
-使用 License 计费模式访问多模态交互开发套件需要集成 License SDK，请参考本文第 4 节集成 SDK。
+使用 License 计费模式访问多模态交互 Agent 需要集成 License SDK，请参考本文第 4 节集成 SDK。
 
 <a id="1-1-半托管模式"></a>
 

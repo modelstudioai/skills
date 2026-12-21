@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-base-log-monit
 
 知识库的所有检索调用都会以日志形式投递到日志服务（SLS），您可以基于这些日志做调用审计、问题排查、用量统计与告警监控。本文介绍开通方式、日志字段含义、常见使用场景。
 
+检索日志只记录开启后的请求。关闭投递后，历史日志仍按日志服务（SLS）的保留设置计费。要排查刚才的请求，请先检查日志是否已开启。
+
 <a id="开通与查看"></a>
 
 <a id="log-mon-enable-h2"></a>
@@ -32,11 +34,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-base-log-monit
     
     使用用户日志服务 LogStore 收集和存储百炼知识库日志，支持实时查看和自定义日志分析功能。
     
-3.  **创建日志服务Logstore**
-    
-    刷新页面，点击创建Logstore，默认打开**检索日志**开关。可点击**查看详情**访问日志库。
-    
-    > **检索日志**开关显示**已开启**后，所有检索调用都会实时投递到上述 LogStore，投递延迟通常为秒级。
+3.  刷新面板，单击**创建并开启检索日志**。确认**检索日志**已开启。此后，每次检索的日志都会投递到 LogStore，通常需要几秒钟。
     
 
 <a id="查看与分析日志"></a>
@@ -45,7 +43,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-base-log-monit
 
 ### 查看与分析日志
 
-在[知识库列表页](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)右上方单击**监控配置**，然后在监控配置面板的**存储到日志服务**区域单击**查看详情**，即可跳转到 SLS 控制台对应的[LogStore](https://sls.console.aliyun.com/lognext/project/aliyun-product-data-1673024660412530-cn-hangzhou/logsearch/bailian-rag-retrieve-log)页面，使用 SLS 的查询分析、仪表盘、告警等能力。
+在[知识库列表页](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)单击**监控配置**，在**检索日志**下单击**查看详情**，进入当前业务空间的 SLS LogStore。
+
+复现一次问题，记下请求时间、目标库、服务和请求标识。对照[监控数据](../../../../application-api-reference/rag-api/rag-api-knowledge-base/rag-api-get-index-monitor.md)定位异常时段，再[分析召回和回答质量](rag-optimization.md)。
 
 > **说明**
 >

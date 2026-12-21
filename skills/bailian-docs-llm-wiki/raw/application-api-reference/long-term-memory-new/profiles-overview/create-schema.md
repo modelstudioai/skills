@@ -40,7 +40,12 @@ POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/profi
 
 `extract_scene`string可选
 
-提取场景：`efficient` 或 `intelligent`，默认 `efficient`
+画像模板的记忆抽取模式：
+
+-   `efficient`（默认）：高效指令执行（Efficient Instruction Execution）。适合需要严格遵循抽取指令、降低响应延迟的场景。
+-   `intelligent`：记忆智能抽取（Intelligent Memory Extraction）。适合需要主动从对话中提取用户信息、智能更新画像的场景。
+
+这两个值用于画像模板的 `extract_scene`，不适用于[同步添加记忆](../fragments-overview/add-memory.md)的 `extract_mode`。后者用于指定本次请求的抽取范围，例如 `profile_only` 表示仅抽取画像。
 
 位置：`Body`
 

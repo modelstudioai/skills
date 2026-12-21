@@ -2,9 +2,11 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-updatetablefromauthorizedoss
 ---
 
-# UpdateTableFromAuthorizedOss
+# UpdateTableFromAuthorizedOss - 从已授权的 OSS 更新数据表
 
 使用已授权OSS Bucket中的文件更新阿里云百炼数据连接中表格连接器中的表格。
+
+首次添加表时使用 [AddTable](api-bailian-2023-12-29-addtable-6726351659db288d.md)。已有表更新后，在关联的[数据查询知识库](../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)核对更新结果。
 
 <a id="接口说明"></a>
 

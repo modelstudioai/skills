@@ -33,7 +33,7 @@ MultiModalDialog SDK是阿里云千问团队提供的支持音视频端到端多
 >
 > 移动端集成请勿在客户端代码中硬编码或存储永久 API Key。优先使用[服务端代理接入](multimodal-sdk-server-proxy-7ad09992ba103abf.md)，由自建服务端代理转发请求，真实 API Key 全程不出服务器；不便自建代理时，可将永久 API Key 保存在应用服务端，由服务端[生成临时 API Key](../model-api-reference/more-about-models/generate-temporary-api-key.md)并下发给客户端，降低密钥泄漏风险。
 
-<table><tbody><tr><td><p>Package</p></td><td><p>Version</p></td></tr><tr><td><p><a href="https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/files/6a4b3c2d1e0f976b.zip">bailian-multimodal-android-sdk-1.0.6.10.zip</a></p></td><td><p>1.0.6.10</p></td></tr><tr><td colspan="2"><p>更新时间：2026-12-09</p></td></tr></tbody></table>
+<table><tbody><tr><td><p>Package</p></td><td><p>Version</p></td></tr><tr><td><p><a href="https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/files/6a4b3c2d1e0f94f3.zip">bailian-multimodal-android-sdk-1.0.6.11.zip</a></p></td><td><p>1.0.6.11</p></td></tr><tr><td colspan="2"><p>更新时间：2026-12-21</p></td></tr></tbody></table>
 
 <a id="sdk接入"></a>
 
@@ -369,7 +369,7 @@ fun stopSpeech()
 
 请求开始会话消息。服务收到Start消息后，向客户端发送**Started**消息。
 
-<table><thead><tr><th><p><strong>一级参数</strong></p></th><th><p><strong>二级参数</strong></p></th><th><p><strong>类型</strong></p></th><th><p><strong>是否必选</strong></p></th><th><p><strong>说明</strong></p></th></tr></thead><tbody><tr><td><p>task_group</p></td><td></td><td><p>string</p></td><td><p>是</p></td><td><p>任务组名称，固定为&quot;aigc&quot;，请直接复制使用</p></td></tr><tr><td><p>task</p></td><td></td><td><p>string</p></td><td><p>是</p></td><td><p>任务名称，固定为&quot;multimodal-generation&quot;，请直接复制使用</p></td></tr><tr><td><p>function</p></td><td></td><td><p>string</p></td><td><p>是</p></td><td><p>调用功能，固定为&quot;generation&quot;，请直接复制使用</p></td></tr><tr><td><p>model</p></td><td></td><td><p>string</p></td><td><p>是</p></td><td><p>阿里云百炼模型名称，固定为&quot;multimodal-dialog&quot;，请直接复制使用</p></td></tr><tr><td rowspan="4"><p>input</p></td><td><p>directive</p></td><td><p>string</p></td><td><p>是</p></td><td><p>指令名称：Start</p></td></tr><tr><td><p>workspace_id</p></td><td><p>string</p></td><td><p>是</p></td><td><p>客户在阿里云百炼业务空间ID（<a href="../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h">Workspace ID</a>），可在<strong>多模态交互开发套件控制台</strong>，点击左下角业务空间名称，&quot;业务空间详情&quot;中查看，目前仅支持主账号默认业务空间。</p></td></tr><tr><td><p>app_id</p></td><td><p>string</p></td><td><p>是</p></td><td><p>客户创建的应用ID（<a href="../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#2612f896detsz">APP ID</a>），可在<strong>多模态交互开发套件</strong>控制台的&quot;我的应用&quot;页面查看。</p></td></tr><tr><td><p>dialog_id</p></td><td><p>string</p></td><td><p>否</p></td><td><p>对话ID，默认不填时是开启新会话，服务端会自动生成并在事件中下发，格式示例：&quot;12345678-1234-1234-1234-1234567890ab&quot;，共36个字符。当希望继续之前的对话时，把当时服务端下发的dialog_id在这里传入</p></td></tr><tr><td rowspan="4"><p>parameters</p></td><td><p>upstream</p></td><td><p>object</p></td><td><p>是</p></td><td><p>参数说明参考下方 <a href="multimodal-sdk-android-5c6fac2dfb609de2.md">parameters.upstream的参数说明</a>表格</p></td></tr><tr><td><p>downstream</p></td><td><p>object</p></td><td><p>否</p></td><td><p>参数说明参考下方 <a href="multimodal-sdk-android-5c6fac2dfb609de2.md">parameters.downstream的参数说明</a>表格</p></td></tr><tr><td><p>client_info</p></td><td><p>object</p></td><td><p>是</p></td><td><p>参数说明参考下方 <a href="multimodal-sdk-android-5c6fac2dfb609de2.md">parameters.client_info的参数说明</a>表格</p></td></tr><tr><td><p>biz_params</p></td><td><p>object</p></td><td><p>否</p></td><td><p>参数说明参考下方 <a href="multimodal-sdk-android-5c6fac2dfb609de2.md">parameters.biz_params的参数说明</a>表格</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>一级参数</strong></p></th><th><p><strong>二级参数</strong></p></th><th><p><strong>类型</strong></p></th><th><p><strong>是否必选</strong></p></th><th><p><strong>说明</strong></p></th></tr></thead><tbody><tr><td><p>task_group</p></td><td></td><td><p>string</p></td><td><p>是</p></td><td><p>任务组名称，固定为&quot;aigc&quot;，请直接复制使用</p></td></tr><tr><td><p>task</p></td><td></td><td><p>string</p></td><td><p>是</p></td><td><p>任务名称，固定为&quot;multimodal-generation&quot;，请直接复制使用</p></td></tr><tr><td><p>function</p></td><td></td><td><p>string</p></td><td><p>是</p></td><td><p>调用功能，固定为&quot;generation&quot;，请直接复制使用</p></td></tr><tr><td><p>model</p></td><td></td><td><p>string</p></td><td><p>是</p></td><td><p>阿里云百炼模型名称，固定为&quot;multimodal-dialog&quot;，请直接复制使用</p></td></tr><tr><td rowspan="4"><p>input</p></td><td><p>directive</p></td><td><p>string</p></td><td><p>是</p></td><td><p>指令名称：Start</p></td></tr><tr><td><p>workspace_id</p></td><td><p>string</p></td><td><p>是</p></td><td><p>客户在阿里云百炼业务空间ID（<a href="../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#732535cfc959h">Workspace ID</a>），可在<strong>多模态交互 Agent 控制台</strong>，点击左下角业务空间名称，&quot;业务空间详情&quot;中查看，目前仅支持主账号默认业务空间。</p></td></tr><tr><td><p>app_id</p></td><td><p>string</p></td><td><p>是</p></td><td><p>客户创建的应用ID（<a href="../application-api-reference/flow-agent-api/application-call/obtain-the-app-id-and-workspace-id.md#2612f896detsz">APP ID</a>），可在<strong>多模态交互 Agent</strong>控制台的&quot;我的应用&quot;页面查看。</p></td></tr><tr><td><p>dialog_id</p></td><td><p>string</p></td><td><p>否</p></td><td><p>对话ID，默认不填时是开启新会话，服务端会自动生成并在事件中下发，格式示例：&quot;12345678-1234-1234-1234-1234567890ab&quot;，共36个字符。当希望继续之前的对话时，把当时服务端下发的dialog_id在这里传入</p></td></tr><tr><td rowspan="4"><p>parameters</p></td><td><p>upstream</p></td><td><p>object</p></td><td><p>是</p></td><td><p>参数说明参考下方 <a href="multimodal-sdk-android-5c6fac2dfb609de2.md">parameters.upstream的参数说明</a>表格</p></td></tr><tr><td><p>downstream</p></td><td><p>object</p></td><td><p>否</p></td><td><p>参数说明参考下方 <a href="multimodal-sdk-android-5c6fac2dfb609de2.md">parameters.downstream的参数说明</a>表格</p></td></tr><tr><td><p>client_info</p></td><td><p>object</p></td><td><p>是</p></td><td><p>参数说明参考下方 <a href="multimodal-sdk-android-5c6fac2dfb609de2.md">parameters.client_info的参数说明</a>表格</p></td></tr><tr><td><p>biz_params</p></td><td><p>object</p></td><td><p>否</p></td><td><p>参数说明参考下方 <a href="multimodal-sdk-android-5c6fac2dfb609de2.md">parameters.biz_params的参数说明</a>表格</p></td></tr></tbody></table>
 
 **parameters.upstream**的参数说明如下**：**
 
@@ -388,8 +388,8 @@ fun stopSpeech()
 | 一级参数 | 类型 | 是否必选 | 说明 |
 | --- | --- | --- | --- |
 | user\_defined\_params | json object | 否 | 设置需要透传给agent 和 mcp 服务的参数，各类agent传递的参数参考[调用官方Agent](official-agent-297b22931e69e622.md)文档说明， mcp 传递参数依照 mcp 服务本身所需的参数。可以在extra\_config子节点中设置对话扩展参数，目前支持：1. enable\_web\_search，表示是否开启联网搜索。这里的设置优先级更高，会覆盖管控台配置；2. agent\_timeout，表示agent连接超时的时间，传值范围是10秒到120秒。如果不传，则默认为10秒。 |
-| user\_prompt\_params | json object | 否 | 用于设置用户自定义prompt变量，由用户自定义设置json中的key和value。管控台上配置自定义prompt变量的方法参考[应用配置-提示词](multimodal-app-configuration-8919f99b339e17da.md) |
-| user\_query\_params | json object | 否 | 用于设置用户自定义对话变量，由用户自定义设置json中的key和value。管控台上配置自定义对话变量的方法参考[应用配置-对话变量](multimodal-app-configuration-8919f99b339e17da.md) |
+| user\_prompt\_params | json object | 否 | 用于设置用户自定义prompt变量，由用户自定义设置json中的key和value。管控台上配置自定义prompt变量的方法参考[项目配置-提示词](multimodal-app-configuration-8919f99b339e17da.md) |
+| user\_query\_params | json object | 否 | 用于设置用户自定义对话变量，由用户自定义设置json中的key和value。管控台上配置自定义对话变量的方法参考[项目配置-对话变量](multimodal-app-configuration-8919f99b339e17da.md) |
 
 **客户端使用的三种模式对比：**
 
@@ -658,7 +658,7 @@ fun stopSpeech()
 
 #### 通用错误码
 
-如遇报错问题，请参见[多模态交互套件-错误码](multimodal-error-code-27e8073eb3267722.md)进行排查。
+如遇报错问题，请参见[多模态交互 Agent-错误码](multimodal-error-code-27e8073eb3267722.md)进行排查。
 
 若问题仍未解决，请联系技术支持，反馈遇到的问题，并提供完整的request\_id和dialog\_id，以便进一步排查问题。
 
@@ -798,7 +798,7 @@ LiveAI（视频通话）是百炼多模交互提供的官方Agent。通过Androi
 #### 快速体验
 
 1.  在百炼多模态应用中启用 LiveAI，准备该应用的 API Key、Workspace ID 和 App ID。License 模式还需 AppSecret。
-2.  安装 SDK 压缩包根目录的体验 APK `BailianDemo-v1.0.6.10.apk`，或在 Android Studio 中打开项目并运行 `app`。
+2.  安装 SDK 压缩包根目录的体验 APK `BailianDemo-v1.0.6.10.apk`，或在 Android Studio 中打开项目并运行 `app`。体验 APK 为 1.0.6.10 构建，内置 License 鉴权 SDK 1.0.8；从 Android Studio 运行 `app` 使用压缩包中的 License 鉴权 SDK 1.0.9。
 3.  填好配置，点击「LiveAI 图片序列」，授予麦克风权限。页面会显示内置示例图片 `app/src/main/assets/liveai.jpg`；看到「已提交 LiveAI 切换请求」后，稍等片刻再问「画面里有什么？」。
 
 此入口固定使用 WebSocket 全双工。如需替换示例图片，请使用小于 180 × 1024 字节的 JPEG 覆盖 `liveai.jpg`；预览和上传使用同一文件。

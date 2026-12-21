@@ -16,7 +16,7 @@ source_url: https://help.aliyun.com/zh/model-studio/web-search
 
 | 调用方式 | 启用方式 |
 | --- | --- |
-| DashScope、OpenAI 兼容 Chat Completions | 设置 `enable_search: true`，通过 `search_options` 配置 turbo、max、agent 或 agent\_max 策略。 |
+| DashScope、OpenAI 兼容 Chat Completions | 设置 `enable_search: true`，通过 `search_options.search_strategy` 配置 `turbo`、`max`、`agent` 或 `agent_max` 策略。 |
 | OpenAI 兼容 Responses、Anthropic 兼容 | 在 `tools` 中添加 `web_search` 工具。 |
 
 <a id="支持的模型"></a>
@@ -37,7 +37,7 @@ source_url: https://help.aliyun.com/zh/model-studio/web-search
 
 第三方模型
 
-<table><thead><tr><th rowspan="2">模型</th><th colspan="2">DashScope/OpenAI 兼容 Chat Completions</th><th>Responses</th><th>Anthropic</th></tr><tr><th>enable_search（turbo / max）</th><th>enable_search（agent / agent_max）</th><th>web_search</th><th>web_search</th></tr></thead><tbody><tr><td><p>DeepSeek V4 / V4.1 系列</p></td><td>支持</td><td>支持</td><td>支持</td><td>支持</td></tr><tr><td><p>GLM 系列</p></td><td>不支持</td><td>不支持</td><td>glm-5.2、glm-5.3 支持</td><td>glm-5.2、glm-5.3 支持</td></tr><tr><td><p>Kimi 系列</p></td><td>不支持</td><td>不支持</td><td>kimi-k3、kimi-k3.1-pro 支持</td><td>kimi-k3、kimi-k3.1-pro 支持</td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型</th><th colspan="2">DashScope/OpenAI 兼容 Chat Completions</th><th>Responses</th><th>Anthropic</th></tr><tr><th>enable_search（turbo / max）</th><th>enable_search（agent / agent_max）</th><th>web_search</th><th>web_search</th></tr></thead><tbody><tr><td><p>DeepSeek V4 / V4.1 系列（含 deepseek-v4.1-flash-1017）</p></td><td>支持</td><td>支持</td><td>支持</td><td>支持</td></tr><tr><td><p>GLM 系列</p></td><td>不支持</td><td>不支持</td><td>glm-5.2、glm-5.3 支持</td><td>glm-5.2、glm-5.3 支持</td></tr><tr><td><p>Kimi 系列</p></td><td>不支持</td><td>不支持</td><td>kimi-k3、kimi-k3.1-pro 支持</td><td>kimi-k3、kimi-k3.1-pro 支持</td></tr></tbody></table>
 
 <a id="accordion-qwen3-6-及更早版本"></a>
 

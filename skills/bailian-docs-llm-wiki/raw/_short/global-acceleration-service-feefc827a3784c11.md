@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/global-acceleration-service
 
 # 全球加速服务使用说明
 
-通过全球加速域名接入多模态交互开发套件，可降低网络延迟和模型 API 调用失败率，提升用户体验。
+通过全球加速域名接入多模态交互 Agent，可降低网络延迟和模型 API 调用失败率，提升用户体验。
 
 计费详情请参见[产品计费](../application-user-guide/agent-development/application-gallery/multimodal-products/product-billing.md)。
 

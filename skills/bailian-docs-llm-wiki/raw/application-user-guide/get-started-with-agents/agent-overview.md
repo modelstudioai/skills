@@ -60,7 +60,7 @@ source_url: https://help.aliyun.com/zh/model-studio/agent-overview
 
 
 
-](../agent-context/knowledge-base/rag-start-using/quickstart.md)[
+](../agent-context/knowledge-base/quickstart.md)[
 
 **Memory**
 

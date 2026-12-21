@@ -2,9 +2,11 @@
 source_url: https://help.aliyun.com/zh/model-studio/rag-api-delete-file
 ---
 
-# 删除文件
+# 删除数据集文件
 
 永久删除指定的文件。删除后文件数据将无法恢复。
+
+删除前用[数据集文件列表](rag-api-list-file.md)确认源文件。若仅要解除某个知识库的引用，请[移除库内文档](../rag-api-documents/rag-api-delete-document.md)。
 
 <a id="前提"></a>
 
@@ -12,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-delete-file
 
 ## 前提
 
-已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/?tab=model#/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
+已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
 
 <a id="接口"></a>
 

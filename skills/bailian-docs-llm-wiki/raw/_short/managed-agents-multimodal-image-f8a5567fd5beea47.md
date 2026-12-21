@@ -121,7 +121,7 @@ curl -s "$AGENTSTUDIO_URL/files/$FILE_ID" \
 
 ## 小结
 
--   **图片链路只有四步**：multipart 上传 → 轮询到 `available` → 发图文混合消息 → 验证答案；
+-   **图片链路只有四步**：依次完成 multipart 上传、轮询到 `available`、发图文混合消息和验证答案；
 -   **验证用可控图片**：已知答案的图片才能区分“真的识别了”和“回合正常结束”；
 -   **模型有限制**：`performance` 不支持多模态输入；换模型后新建会话；
 -   **输入格式用 `file_id`**：Base64 `image_data` 当前不支持。

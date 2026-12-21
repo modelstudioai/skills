@@ -65,7 +65,6 @@ source_url: https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-reco
 ```java
 import com.alibaba.dashscope.audio.asr.transcription.*;
 import com.alibaba.dashscope.utils.Constants;
-import com.google.gson.*;
 
 import java.util.Arrays;
 
@@ -92,8 +91,8 @@ public class Main {
             // 阻塞等待任务完成并获取结果
             result = transcription.wait(
                     TranscriptionQueryParam.FromTranscriptionParam(param, result.getTaskId()));
-            // 打印结果
-            System.out.println(new GsonBuilder().setPrettyPrinting().create().toJson(result.getOutput()));
+            // 打印识别结果链接
+            System.out.println(result.getResults().get(0).getTranscriptionUrl());
         } catch (Exception e) {
             System.out.println("error: " + e);
         }
@@ -136,7 +135,6 @@ public class Main {
 import com.alibaba.dashscope.audio.asr.transcription.*;
 import com.alibaba.dashscope.common.TaskStatus;
 import com.alibaba.dashscope.utils.Constants;
-import com.google.gson.*;
 
 import java.util.Arrays;
 
@@ -168,8 +166,8 @@ public class Main {
                 }
                 Thread.sleep(1000);
             }
-            // 打印结果
-            System.out.println(new GsonBuilder().setPrettyPrinting().create().toJson(result.getOutput()));
+            // 打印识别结果链接
+            System.out.println(result.getResults().get(0).getTranscriptionUrl());
         } catch (Exception e) {
             System.out.println("error: " + e);
         }

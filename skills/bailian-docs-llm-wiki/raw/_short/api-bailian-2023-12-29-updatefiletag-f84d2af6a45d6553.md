@@ -2,7 +2,7 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-updatefiletag
 ---
 
-# UpdateFileTag
+# UpdateFileTag - 更新文件标签
 
 更新指定文件标签。
 

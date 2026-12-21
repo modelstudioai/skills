@@ -2,9 +2,11 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-describefile
 ---
 
-# DescribeFile
+# DescribeFile - 查询文件详情
 
 查询应用数据中文件的基本信息，包括文件名称、类型、状态等。
+
+源文件解析完成后，可[创建知识库](api-bailian-2023-12-29-createindex-8bc613c75f8af371.md)或[追加文档](api-bailian-2023-12-29-submitindexadddocumentsjo-ec4f5cf285e2c447.md)。库内文档状态请查 [ListIndexFileDetails](api-bailian-2023-12-29-listindexfiledetails-0e2036d0ef0d8fe8.md)。
 
 <a id="接口说明"></a>
 

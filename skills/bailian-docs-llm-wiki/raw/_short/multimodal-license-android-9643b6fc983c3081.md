@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/multimodal-license-android
 
 ## 1\. 模式说明
 
-使用 License 计费模式需要在多模态交互开发套件基础上集成 License SDK，请参考本文第 4 节集成 SDK。
+使用 License 计费模式需要在多模态交互 Agent 基础上集成 License SDK，请参考本文第 4 节集成 SDK。
 
 **环境要求**：SDK 最低支持 Android 7.0（API 24），请在工程中配置 minSdkVersion 24 及以上。
 

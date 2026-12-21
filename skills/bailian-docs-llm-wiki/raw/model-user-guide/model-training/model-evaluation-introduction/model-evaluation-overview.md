@@ -79,7 +79,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-evaluation-overview
 **前提条件**
 
 -   已开通阿里云百炼账号，可通过[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/evaluate/task/creation)访问模型评测功能。
--   已准备评测数据集：在数据管理模块上传评测集（EvaluationSet）类型的数据。样本格式可选**文本生成（prompt&completion）**（单轮，Prompt 与 Completion 两列）或**文本生成（ChatML-messages）**（多轮对话），快速入门使用任一格式均可。评测多模态模型时需上传对应场景（视觉理解、文生图片、图生图片、图生视频）的多模态评测集，为 Zip 压缩包，字段结构见[调优数据上传规则-评测集格式](../model-data-overview/text-generation-tuning-data-upload-rules.md#sec-eval-set)。
+-   已准备评测数据集：在数据管理模块上传评测集（EvaluationSet）类型的数据。样本格式可选**文本生成（prompt&completion）**（单轮，Prompt 与 Completion 两列）或**文本生成（ChatML-messages）**（多轮对话），快速入门使用任一格式均可。评测多模态模型时需上传对应场景（视觉理解、文生图片、图生图片、图生视频）的多模态评测集，为 Zip 压缩包，字段结构见[调优数据格式与上传规则-评测集格式](../model-data-overview/text-generation-tuning-data-upload-rules.md#sec-eval-set)。
 
 **操作步骤**
 

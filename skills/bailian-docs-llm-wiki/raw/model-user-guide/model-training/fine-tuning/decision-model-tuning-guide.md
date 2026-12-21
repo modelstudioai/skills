@@ -123,7 +123,7 @@ curl --request POST 'https://dashscope.aliyuncs.com/api/v1/files' \
   --form 'descriptions="decision model training dataset"'
 ```
 
-返回 `file_id`（如 `976bd01a-...`），填入下方微调请求。详见[训练集与评估集](../model-data-overview/training-set-and-evaluation-set.md)与[调优数据上传规则](../model-data-overview/text-generation-tuning-data-upload-rules.md)。
+返回 `file_id`（如 `976bd01a-...`），填入下方微调请求。详见[训练集与评估集](../model-data-overview/training-set-and-evaluation-set.md)与[调优数据格式与上传规则](../model-data-overview/text-generation-tuning-data-upload-rules.md)。
 
 > 数据集上传与微调请求走百炼 OpenAPI，鉴权用 `Authorization: Bearer <API-Key>`。
 
@@ -452,4 +452,4 @@ MU5×1。后付费 21 元/小时（最小计费分钟），预付费 10139 元/�
 -   [模型部署](../../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)：部署方式与规格
 -   [模型调优计费](../../test-1/model-training-and-deployment-billing.md)：微调与部署计费
 -   [在控制台进行模型调优](fine-tune-text-generation-model/model-training-on-console.md)：控制台查看产出与发布
--   [调优数据上传规则](../model-data-overview/text-generation-tuning-data-upload-rules.md)：打包规则、大小与数量限制
+-   [调优数据格式与上传规则](../model-data-overview/text-generation-tuning-data-upload-rules.md)：打包规则、大小与数量限制

@@ -402,6 +402,8 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 
 本文仅展示模型调用原价，不包含限时优惠等活动信息，请前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)查看活动优惠。
 
+忙时为 UTC+8 周一至周五 9:00–12:00、14:00–18:00，其余时段为闲时。周末（含调休补班的周末）及中国法定节假日全天为闲时。
+
 <a id="sec-tabs-5"></a>
 
 <a id="华北2-北京-5"></a>

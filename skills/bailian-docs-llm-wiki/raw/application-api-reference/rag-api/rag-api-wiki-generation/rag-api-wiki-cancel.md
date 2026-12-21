@@ -6,13 +6,15 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-cancel
 
 中断知识库当前正在进行的 Wiki 生成
 
+取消当前生成任务后，[复查进度](rag-api-wiki-progress.md)。要修改后续生成配置，请[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)。
+
 <a id="前提"></a>
 
 <a id="h-ragapi-wiki-cancel-prereq"></a>
 
 ## 前提
 
-已完成 Endpoint 与鉴权配置，详见 [API 总览](../rag-api-overview.md)和[认证](../rag-api-authentication.md)。知识库需已开启 Wiki，开启方法见[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)与[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)；Wiki 的适用范围见 [Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md)。
+已完成 Endpoint 与鉴权配置，详见 [API 总览](../rag-api-overview.md)和[认证](../rag-api-authentication.md)。知识库需已开启 Wiki，开启方法见[创建知识库并导入](../rag-api-knowledge-base/rag-api-create-index.md)与[更新知识库](../rag-api-knowledge-base/rag-api-update-index.md)；Wiki 的适用范围见 [Wiki 与本体知识图谱](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-wiki.md)。
 
 <a id="接口"></a>
 
@@ -26,7 +28,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-wiki-cancel
 
 返回只代表已受理：撤销是异步过程，期间文档处于取消中，最终落回待提交、生成成功或生成失败，用[查询生成进度](rag-api-wiki-progress.md)观察。
 
-重复调用同样返回受理，不会重复撤销同一篇文档。取消尚未结束时，[按文档状态提交 Wiki 生成](../rag-api-documents/rag-api-wiki-submit.md)与[指定文档提交 Wiki 生成](../rag-api-documents/rag-api-wiki-submit-documents.md)会返回 `Index.WikiCancelInProgress`。
+重复调用同样返回受理，不会重复撤销同一篇文档。取消尚未结束时，[按文档状态提交 Wiki 生成](rag-api-wiki-submit.md)与[指定文档提交 Wiki 生成](rag-api-wiki-submit-documents.md)会返回 `Index.WikiCancelInProgress`。
 
 <a id="请求体"></a>
 

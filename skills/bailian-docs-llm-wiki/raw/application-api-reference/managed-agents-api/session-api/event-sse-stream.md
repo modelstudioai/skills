@@ -98,6 +98,9 @@ ContentBlock 数组，结构同发送侧
 | `mcp_call_output` | MCP 工具执行结果 |
 | `session_status` | 会话状态变更（含 `stop_reason` 与本轮用量 `turn_usage`，见下文） |
 | `error` | 运行期错误事件。错误详情位于 Message 顶层的 `error` 对象（`error.code` / `error.message`），不在 `content[].data` 中 |
+| `thread_message_sent` / `thread_message_received` | 多智能体或 Advisor 子线程消息事件；Advisor 场景下子线程 `agent.name` 固定为 `bailian.advisor`，线程标识与消息字段见[会话事件流](../../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-event-stream.md#h-server-events) |
+
+Advisor 调用产生的 `model_request_start` / `model_request_end` 仅持久化，不通过 SSE 或 Webhook 推送；可通过[列出 Event](event-list.md)查询。通用模型请求事件以现有事件口径为准。
 
 <a id="session-status-与-stop-reason"></a>
 

@@ -102,10 +102,10 @@ System.out.println(file.getId());
 
 填写的挂载路径会被加上 `/mnt/session/uploads` 前缀。例如：
 
-| 填写路径 |  | 实际路径（智能体看到的） |
-| --- | --- | --- |
-| `/workspace/data.csv` | → | `/mnt/session/uploads/workspace/data.csv` |
-| `/data/sales.xlsx` | → | `/mnt/session/uploads/data/sales.xlsx` |
+| 填写路径 | 实际路径（智能体看到的） |
+| --- | --- |
+| `/workspace/data.csv` | `/mnt/session/uploads/workspace/data.csv` |
+| `/data/sales.xlsx` | `/mnt/session/uploads/data/sales.xlsx` |
 
 智能体在工具调用中应使用**实际路径**访问。在系统提示词中可直接告知完整路径，例如：数据文件位于 `/mnt/session/uploads/workspace/data.csv`。
 

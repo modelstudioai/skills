@@ -36,7 +36,7 @@ auth = {"Authorization": "Bearer " + os.environ["DASHSCOPE_API_KEY"]}
 body = {
     "model": "qwen-audio-3.1-captioner",
     "input": {"file_url": "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav"},
-    "parameters": {"channel_id": [0]},
+    "parameters": {"channel_id": [0], "captioner_enabled": True},
 }
 request = Request(
     base_url + "/services/audio/asr/transcription",

@@ -6,7 +6,7 @@ source_url: https://help.aliyun.com/zh/model-studio/memory/add-memory
 
 将对话或自定义内容同步写入记忆，自动提取关键信息
 
-将对话记录或自定义内容同步保存为记忆，并在响应中直接返回提取结果。当前主推[异步添加记忆](add-memory-async.md)；同步接口适合在 `efficient` 模式下对实时性要求较高的场景，在 `intelligent` 模式下可能超时。
+将对话记录或自定义内容同步保存为记忆，并在响应中直接返回提取结果。推荐使用[异步添加记忆](add-memory-async.md)。对于实时性要求较高的场景，若记忆规则使用高效指令执行（`efficient`），可使用同步接口；若使用记忆智能抽取（`intelligent`），同步请求可能超时。
 
 > **说明**
 >
@@ -102,7 +102,7 @@ POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/add`
 
 `extract_mode`string可选
 
-抽取模式。`profile_only` 表示仅抽取画像，此时必须同时传入 `profile_schema` 和 `messages`
+本次请求的抽取范围。`profile_only` 表示仅抽取画像，此时必须同时传入 `profile_schema` 和 `messages`。要选择高效指令执行或记忆智能抽取，请设置[画像模板](../profiles-overview/create-schema.md)的 `extract_scene`，不要将 `efficient` 或 `intelligent` 传给 `extract_mode`。
 
 `meta_data`object可选
 

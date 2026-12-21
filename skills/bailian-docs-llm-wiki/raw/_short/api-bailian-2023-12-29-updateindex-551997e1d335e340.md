@@ -108,7 +108,7 @@ POST /{WorkspaceId}/index/update HTTP/1.1
   },
   "Status": 200,
   "Success": true,
-  "Message": "Required parameter(%s) missing or invalid, please check the request parameters.",
+  "Message": "success",
   "Code": "Success"
 }
 ```

@@ -33,7 +33,11 @@ One Key MCP 服务无需手动开通，首次调用自动生效。以使用 **�
 
 ## 需开通的广场 MCP
 
-对于未标识为 One Key 的广场 MCP 服务，需手动开通后使用。以开通 Amap Maps 高德地图 MCP 服务为例：
+未标识为 One Key 的广场 MCP 服务需手动开通后才能使用。
+
+**DataWorks**：在[百炼 MCP 广场](https://bailian.console.aliyun.com/?tab=mcp#/mcp-market)搜索 `aliyun-DataWorks`，打开服务详情页，单击**立即开通**。按提示完成角色授权，并将工作空间地域设置为目标 DataWorks 工作空间所在的地域。权限要求和配置示例请参见 [DataWorks 开放生态](https://help.aliyun.com/zh/dataworks/user-guide/open-ecosystem-mcp-server-and-agent-skills)。
+
+**Amap Maps 高德地图**：按以下步骤开通 MCP 服务。
 
 > **说明**
 >

@@ -92,7 +92,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-web
 
 | 模型 | 示例中的模型 ID |
 | --- | --- |
-| Qwen-Audio-ASR-Streaming | `qwen-audio-3.0-asr-flash-streaming` |
+| Qwen-Audio-ASR-Streaming | `qwen-audio-3.1-asr-flash-streaming` |
 | Qwen-Audio-ASR-Message | `qwen-audio-3.1-asr-flash-message` |
 | Fun-ASR-Realtime | `fun-asr-realtime` |
 
@@ -143,7 +143,7 @@ const initResult = nuiInstance.initialize(
 
 if (initResult == Constants.NuiResultCode.SUCCESS) {
   const nlsConfig: Record<string, Object> = {
-    'model': 'qwen-audio-3.0-asr-flash-streaming',
+    'model': 'qwen-audio-3.1-asr-flash-streaming',
     'sr_format': 'opus',
     'sample_rate': 16000
   };
@@ -214,7 +214,7 @@ await capturer.start();
 {
   "service_type": 4,
   "nls_config": {
-    "model": "qwen-audio-3.0-asr-flash-streaming",
+    "model": "qwen-audio-3.1-asr-flash-streaming",
     "sr_format": "opus",
     "sample_rate": 16000
   }

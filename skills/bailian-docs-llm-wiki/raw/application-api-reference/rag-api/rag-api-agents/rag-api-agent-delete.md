@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-delete
 
 ## 前提
 
-已获取阿里云百炼 API Key 与业务空间 ID，鉴权方式见[API 认证](../rag-api-authentication.md)。删除 Agent 需要知识库-删除权限，由[业务空间成员管理](https://bailian.console.aliyun.com/?tab=globalset#/efm/business_management)中的角色决定，详见[权限要求](rag-api-agent-overview.md)。
+用同一业务空间的 ID 和百炼 API Key [配置 Knowledge API 鉴权](../rag-api-authentication.md)。删除 Agent 需要知识库-删除权限，由[业务空间成员管理](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)中的角色决定，详见[权限要求](rag-api-agent-overview.md)。
 
 <a id="接口"></a>
 
@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-delete
 
 **POST** `/api/v1/indices/rag/app/delete`
 
-无法再用于问答或检索。重复删除不会返回错误。
+删除指定的 Agent 后，状态变为 `deleted`，该 Agent 无法再用于问答或检索。重复删除不会返回错误。
 
 > **警告**
 >

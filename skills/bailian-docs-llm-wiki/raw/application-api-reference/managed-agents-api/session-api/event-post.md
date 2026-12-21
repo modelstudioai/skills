@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/event-post
 
 # 发送 Event
 
-向会话写入事件：用户消息、中断、工具审批、回填函数结果。请求体顶层只有 input，为事件数组（长度 1-50），事件对象可携带自定义 metadata。
+向会话写入事件：用户消息、中断、工具审批、回填函数结果。请求体顶层字段为 input（事件数组，长度 1-50）和可选 delivery，事件对象可携带自定义 metadata。
 
 <a id="前提"></a>
 
@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/event-post
 
 POST`/sessions/{session_id}/events`
 
-请求体顶层只有一个字段 `input`，为事件数组（长度 1-50）。每个事件至少含 `role` 与 `type`。
+请求体顶层字段为 `input`（事件数组，长度 1-50）和可选 `delivery`。每个事件至少含 `role` 与 `type`。
 
 <a id="路径参数"></a>
 
@@ -34,26 +34,43 @@ POST`/sessions/{session_id}/events`
 
 Session ID，格式 `sesn_<ULID>`
 
-<a id="请求体结构"></a>
+<a id="请求体字段"></a>
 
-<a id="h-ep-shape"></a>
+<a id="h-ep-body"></a>
 
-## 请求体结构
+## 请求体字段
 
-<a id="code-block"></a>
+`delivery`string可选
 
-```json
-{
-  "input": [
-    {
-      "role": "user",
-      "type": "message",
-      "content": [...],
-      "metadata": {"render_type": "travel_card"}
-    }
-  ]
-}
-```
+消息投递方式：`next_turn`（默认，队尾）或 `steer`（队首，有 active 轮立即注入）。
+
+`input`array<object>必填
+
+事件数组，长度 1-50；每个事件按 `type` 取对应结构
+
+`role`string必填
+
+`user` 或 `tool`
+
+`type`string必填
+
+`message`、`interrupt`、`tool_approval_response`、`function_call_output`、`tool_call_output`
+
+`content`array<object>条件必填
+
+结构由 `type` 决定，详见[客户端事件类型](#h-ep-types)；ContentBlock 类型见 [ContentBlock](#h-ep-cb)
+
+`session_thread_id`string可选
+
+多 agent 时定向中断子线程（`interrupt`），或把工具回填路由到子 agent 线程（`function_call_output` / `tool_call_output`）
+
+`is_error`boolean可选
+
+工具执行失败或被中断时为 `true`（`function_call_output` / `tool_call_output`）
+
+`metadata`object可选
+
+自由格式对象，键由调用方自定义，值支持字符串、数字、布尔、对象和数组；原样透传到响应回显、SSE 事件流和 `GET /events`，不参与模型输入；详见 [metadata](#h-ep-metadata)
 
 <a id="客户端事件类型"></a>
 
@@ -61,13 +78,53 @@ Session ID，格式 `sesn_<ULID>`
 
 ## 客户端事件类型
 
-| type | role | 用途与关键字段 |
-| --- | --- | --- |
-| `message` | `user` | 发送用户消息，触发智能体进入 `running`。必填 `content`（数组） |
-| `interrupt` | `user` | 中断当前轮处理，会话回到 `idle`。可选顶层 `session_thread_id`（多 agent 时定向中断子线程） |
-| `tool_approval_response` | `user` | 回应工具审批。`content` 为单个 `data` 块，`data` 内必填 `batch_id`、`call_id`、`result`（`allow` / `deny`），可选 `deny_message`（仅 `deny` 时作为工具输出回传给模型）。同一次请求内的多条 `tool_approval_response` 必须属于同一个 `batch_id` |
-| `function_call_output` | `tool` | 回填自托管函数执行结果。`content` 为单个 `data` 块，`data` 内必填 `call_id` 与 `output`（字符串）；可选顶层 `is_error`、`session_thread_id` |
-| `tool_call_output` | `tool` | 回填自托管平台内置工具的执行结果，结构同 `function_call_output`（`content` 含 `call_id` + `output`，顶层可选 `is_error`、`session_thread_id`） |
+`message`object
+
+发送消息，`role=user`，必填 `content`（ContentBlock 数组）。会话空闲时触发智能体进入 `running`；当前轮运行中发送时默认进入等待队列。投递方式由请求顶层 `delivery` 控制：`next_turn`（默认，队尾）或 `steer`（队首，有 active 轮立即注入）。
+
+`interrupt`object
+
+中断当前轮，`role=user`，会话回到 `idle`；可选 `session_thread_id` 定向中断子线程。
+
+`tool_approval_response`object
+
+回应工具审批，`role=user`。`content` 为单个 `data` 块，`content[].data` 包含：
+
+`batch_id`string必填
+
+审批批次 ID
+
+`call_id`string必填
+
+待裁决的工具调用 ID
+
+`result`string必填
+
+`allow` 或 `deny`
+
+`deny_message`string可选
+
+仅 `deny` 时作为工具输出回传给模型
+
+同一请求内的多条响应必须属于同一个 `batch_id`。
+
+`function_call_output`object
+
+回填自托管函数结果，`role=tool`。`content` 为单个 `data` 块，`content[].data` 包含：
+
+`call_id`string必填
+
+工具调用 ID
+
+`output`string必填
+
+工具执行结果
+
+事件顶层可选 `is_error`、`session_thread_id`。
+
+`tool_call_output`object
+
+回填平台内置工具结果，结构同 `function_call_output`。
 
 `interrupt` 与普通 `message` 可在同一请求混发，语义为：先结束当前审批批次，再开始聊天。
 
@@ -75,34 +132,23 @@ Session ID，格式 `sesn_<ULID>`
 >
 > `tool_approval_response` 的 `batch_id` 与 `call_id` 共同标识一次审批（复合身份，且均非空），不能只按 `call_id` 匹配，也不得按 `call_id` 做会话级去重。工具审批仅支持主智能体，不支持在子智能体中使用。
 
+等待队列中的消息默认按 `next_turn` 在后续轮次依次执行；请求顶层设置 `delivery=steer` 时消息进入队首，有 active 轮时立即注入。当前轮运行中可通过[查询等待队列](session-inbox-get.md)查询，并[编辑](session-inbox-update.md)、[引导](session-inbox-steer.md)或[撤回](session-inbox-delete.md)等待消息。
+
 <a id="metadata-事件元数据"></a>
 
 <a id="h-ep-metadata"></a>
 
 ## metadata：事件元数据
 
-事件对象支持可选顶层字段 `metadata`（object），用于携带自定义键值对，值支持字符串、数字、布尔、对象和数组。`metadata` 会随事件原样透传到 POST 响应回显、SSE 事件流和 GET `/events` 查询结果；不参与模型输入，模型只读取事件的 `content`。
+`metadata`object
 
-<a id="code-block-2"></a>
+事件对象可选顶层字段 `metadata`（object），用于携带自由格式的自定义键值对；没有固定子字段，键为字符串，键名由调用方自定义，值支持字符串、数字、布尔、对象和数组。`metadata` 会随事件原样透传到 POST 响应回显、SSE 事件流和 GET `/events` 查询结果，供调用方或前端读取；不参与模型输入，模型只读取事件的 `content`。在 `GET /events` 查询中，未携带 `metadata` 的事件该字段为 `null`。
 
-```bash
-curl -X POST "$AGENTSTUDIO_URL/sessions/sesn_01K8ZQX3/events" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "input": [
-      {
-        "role": "user",
-        "type": "message",
-        "content": [{"type": "text", "text": "帮我规划北京三日游"}],
-        "metadata": {
-          "render_type": "travel_card",
-          "biz_ticket_id": "1234"
-        }
-      }
-    ]
-  }'
-```
+> **说明**
+>
+> Java SDK 的
+>
+> `metadata` 参数为 `Map<String, String>`，只能传字符串值。示例使用 Python SDK 1.27.7、Java SDK 2.23.2，Java 的 `Map.of` 需要 JDK 9 及以上。
 
 <a id="contentblock-消息内容"></a>
 
@@ -112,15 +158,33 @@ curl -X POST "$AGENTSTUDIO_URL/sessions/sesn_01K8ZQX3/events" \
 
 `content` 是 ContentBlock 数组。每个块按 `type` 区分，必须严格选其中一种载体。
 
-| type | 互斥字段 | 说明 |
-| --- | --- | --- |
-| `text` | `text` | 纯文本 |
-| `image` | `image_url` / `file_id`（二选一） | 图片，进入模型视觉通道：公网 URL 或已上传文件 ID（解引用为临时 URL，仅本轮渲染、不持久化） |
-| `video` | `video_url` / `file_id`（二选一） | 视频，进入模型视觉通道：公网 URL 或已上传文件 ID |
-| `audio` | `data` + `format` / `file_id`（二选一） | 音频：仅出现在服务端推送/响应中（作为工具输出附件），不能作为客户端输入发送 |
-| `file` | `file_id` + `filename` | 文件：已上传文件 ID，需携带 `filename`（用于沙箱路径与文件清单）。**不支持 base64 输入**。文件由平台物化到会话沙箱，模型按需读取。`file_id` 为持久化真相源 |
-| `data` | `data`（object） | 结构化数据（JSON）。服务端状态事件也用此承载 |
-| `refusal` | `refusal` | 模型拒绝信息，仅出现在服务端推送中 |
+`text`object
+
+纯文本，使用 `text` 字段。
+
+`image`object
+
+图片，使用 `image_url` 或 `file_id`（二选一）。图片进入模型视觉通道：公网 URL 或已上传文件 ID（解引用为临时 URL，仅本轮渲染、不持久化）。
+
+`video`object
+
+视频，使用 `video_url` 或 `file_id`（二选一）。视频进入模型视觉通道：公网 URL 或已上传文件 ID。
+
+`audio`object
+
+音频，使用 `data` + `format` 或 `file_id`（二选一）。仅出现在服务端推送/响应中（作为工具输出附件），不能作为客户端输入发送。
+
+`file`object
+
+文件，使用 `file_id` + `filename`。已上传文件 ID，需携带 `filename`（用于沙箱路径与文件清单）。不支持 base64 输入。文件由平台物化到会话沙箱，模型按需读取；`file_id` 为持久化真相源。
+
+`data`object
+
+结构化数据（JSON），使用 `data` 字段。服务端状态事件也用此承载。
+
+`refusal`object
+
+模型拒绝信息，仅出现在服务端推送中。
 
 <a id="响应字段"></a>
 
@@ -132,37 +196,37 @@ curl -X POST "$AGENTSTUDIO_URL/sessions/sesn_01K8ZQX3/events" \
 
 已受理事件的回显数组，与请求 `input` 顺序对齐；回显仅表示入队成功，不代表已被处理或裁决已生效
 
-`data[].object`string
+`object`string
 
 对象类型，固定为 `message`
 
-`data[].id`string
+`id`string
 
 服务端分配的消息 ID，格式 `msg_&lt;ULID&gt;`
 
-`data[].created_at`string
+`created_at`string
 
 服务端写入时间，ISO 8601
 
-`data[].role`string
+`role`string
 
-事件角色，回显请求中的 `user`
+事件角色，回显请求中的 `role`（`user` / `tool`）
 
-`data[].type`string
+`type`string
 
 事件类型，回显请求中所发事件的 `type`（如发送 `message` 则回显 `message`，发送 `tool_approval_response` 则回显 `tool_approval_response`），并非固定为 `message`
 
-`data[].status`string
+`status`string
 
 写入状态，固定为 `completed`
 
-`data[].content`array<object>
+`content`array<object>
 
 ContentBlock 数组，结构同请求
 
-`data[].metadata`object
+`metadata`object
 
-请求事件携带的 `metadata`，原样回显；仅当请求包含 `metadata` 时返回，不参与模型输入
+请求事件携带的 `metadata`，结构由请求决定，原样回显；仅当请求包含 `metadata` 时返回，不参与模型输入
 
 `request_id`string
 
@@ -209,7 +273,12 @@ Python
 ```python
 client.sessions.events.send(
     "sesn_01K8ZQX3",
-    events=[user_message("分析 /mnt/session/uploads/sales.csv 中 Q3 的销售趋势")],
+    events=[
+        user_message(
+            "分析 /mnt/session/uploads/sales.csv 中 Q3 的销售趋势",
+            metadata={"source": "sales-report", "trace_id": "1234"},
+        )
+    ],
 )
 ```
 
@@ -222,7 +291,10 @@ Java
 ```java
 client.sessions().events().send("sesn_01K8ZQX3",
     Collections.singletonList(
-        ClientEvents.userMessage("分析 /mnt/session/uploads/sales.csv 中 Q3 的销售趋势")));
+        ClientEvents.userMessage(
+            "分析 /mnt/session/uploads/sales.csv 中 Q3 的销售趋势",
+            null, // session_thread_id
+            Map.of("source", "sales-report", "trace_id", "1234"))));
 ```
 
 <a id="响应示例"></a>
@@ -233,7 +305,7 @@ client.sessions().events().send("sesn_01K8ZQX3",
 
 `200 OK` 返回写入成功的事件回显与请求 ID：
 
-<a id="code-block-3"></a>
+<a id="code-block"></a>
 
 ```json
 {

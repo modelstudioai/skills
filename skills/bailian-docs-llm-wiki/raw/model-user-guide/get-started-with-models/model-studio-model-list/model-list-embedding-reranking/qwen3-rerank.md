@@ -25,6 +25,14 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen3-rerank
 | 最大输入长度 | 30000 | 最大输出长度 | 0 |
 | 上下文长度 | 30000 |  |  |
 
+上表中的最大输入长度和上下文长度（均为 30,000 Token）是模型目录规格。调用 API 时适用以下输入限制。
+
+-   单条查询（`query`）或 `documents` 中的每篇文档最多 **4,000 Token**。
+-   单次请求最多包含 **500 篇文档**。
+-   单次请求的输入总量最多为 **120,000 Token**，按 `查询的 Token 数 × 文档数 + 所有文档的 Token 数之和` 计算。
+
+更多调用详情，请参见[文本排序 API](../../../../model-api-reference/vector-and-sort/rerank-model/text-rerank-api.md)。
+
 <a id="模型价格"></a>
 
 <a id="h-2d8300ccf8"></a>

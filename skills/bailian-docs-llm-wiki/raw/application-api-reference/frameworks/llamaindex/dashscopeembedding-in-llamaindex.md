@@ -31,6 +31,8 @@ pip install docx2txt
 
 ## 支持的模型
 
+除下表中的模型外，`DashScopeEmbedding` 还支持 text-embedding-v4。请直接传入字符串 `model_name="text-embedding-v4"`，并设置 `embed_batch_size=10`。`llama-index-embeddings-dashscope` 的默认批大小为 25，而 text-embedding-v4 每次请求最多接收 10 条文本，每条最多 8,192 个 Token。
+
 > **MTEB、CMTEB**是 Embedding模型的通用评估指标，数值越大，模型效果越好。
 
 | 模型 | MTEB | MTEB（Retrieval task） | CMTEB | CMTEB (Retrieval task) |
@@ -63,7 +65,21 @@ Settings.embed_model = DashScopeEmbedding(
 
 ## 模型调用示例
 
+使用 text-embedding-v4 批量生成文档向量和单条查询向量。构建索引和查询时，使用相同的向量模型和向量维度。
+
 <a id="code-block-3"></a>
+
+```python
+from llama_index.embeddings.dashscope import DashScopeEmbedding
+
+embedder = DashScopeEmbedding(model_name="text-embedding-v4", embed_batch_size=10)
+document_vectors = embedder.get_text_embedding_batch(["春天百花盛开。", "秋天树叶变黄。"])
+query_vector = embedder.get_query_embedding("树叶在哪个季节变黄？")
+```
+
+以下示例使用 text-embedding-v2，输出每个向量的维度和前 5 个分量。
+
+<a id="code-block-4"></a>
 
 ```python
 from llama_index.embeddings.dashscope import DashScopeEmbedding
@@ -86,7 +102,7 @@ for index, embedding in enumerate(result_embeddings):
 
 **示例代码输出**
 
-<a id="code-block-4"></a>
+<a id="code-block-5"></a>
 
 ```text
 Dimension of embeddings: 1536
@@ -107,7 +123,7 @@ Input: 不尽长江滚滚来, embedding is: [0.003449439128962428, 0.02667092110
 
 示例中使用的被解析文件：[百炼系列产品介绍（虚构）.zip](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241129/idkzqh/%E7%99%BE%E7%82%BC%E7%B3%BB%E5%88%97%E4%BA%A7%E5%93%81%E4%BB%8B%E7%BB%8D%EF%BC%88%E8%99%9A%E6%9E%84%EF%BC%89.zip)
 
-<a id="code-block-5"></a>
+<a id="code-block-6"></a>
 
 ```python
 # 导入依赖
@@ -144,7 +160,7 @@ for i, uuid in enumerate(index.vector_store.data.metadata_dict.keys()):
 
 > 在构建向量化索引的过程中，原始文件会被拆分成多个部分，每个部分随后被转换成一个向量。
 
-<a id="code-block-6"></a>
+<a id="code-block-7"></a>
 
 ```text
 已读取文件目录的文件

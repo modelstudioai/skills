@@ -13,4 +13,5 @@ Agents API 的接口索引：概览、认证、快速开始和各资源接口。
 -   [Sessions](openai-compatible-agents-api/openai-compatible-agents-api-session.md)
 -   [Environments](openai-compatible-agents-api/openai-compatible-agents-api-environment.md)
 -   [Vaults](openai-compatible-agents-api/openai-compatible-agents-api-vault.md)
+-   [Webhook](openai-compatible-agents-api/openai-compatible-agents-api-webhook.md)
 -   [错误码](openai-compatible-agents-api/openai-compatible-agents-api-errors.md)

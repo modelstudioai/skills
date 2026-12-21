@@ -104,7 +104,7 @@ System.out.println(session.getId() + " " + session.getStatus());
 
 ### 会话级配置与 MCP 请求头
 
-创建会话时通过 `agent` 对象可覆盖本会话的系统提示词、工具、MCP Server 与技能，只传 `id` 则仅引用智能体；`mcp_configs` 为指定 MCP Server 的全部请求注入自定义 Header（如租户 ID、鉴权 token）。覆盖只作用于本会话，不改动智能体本身。
+创建会话时通过 `agent` 对象可覆盖本会话的系统提示词、工具、MCP Server 与技能，只传 `id` 则仅引用智能体；`mcp_configs` 为指定 MCP Server 的全部请求注入自定义 Header（如租户 ID、鉴权 token）。按会话传入不同鉴权信息时，先在注册 MCP 时用 `${Header名称}` 声明动态占位符，再在创建会话时通过 `mcp_configs` 传入当前会话的真实值，完整步骤与示例见[动态传入 MCP 鉴权 Header](../../../../_short/managed-agents-custom-mcp-skills-bb2b03130058d257.md#h-cm-dynamic-header)。覆盖只作用于本会话，不改动智能体本身。
 
 > **说明**
 >
@@ -133,7 +133,7 @@ System.out.println(session.getId() + " " + session.getStatus());
 
 记忆库在创建会话时于**资源**区点击 **+** 挂载。可以选择内置记忆或百炼记忆库（需先开通百炼记忆服务），并配置记忆库、实体 ID（百炼记忆）、权限与挂载信息（说明或描述）；创建后不可新增、卸载或修改。具体配置与限制详见[记忆库](../managed-agents-context/managed-agents-memory-store.md)。
 
-Git 仓库在创建会话时于**资源**区点击 **+** → **Git 仓库**挂载，填写仓库地址、密码或访问令牌，并选择检出模式（分支或提交）；使用密码或访问令牌时，仓库地址需要包含用户名。添加后沙箱持久化自动开启并锁定。Git 仓库只能在创建时绑定，创建后不能改绑或单独卸载。详见[挂载 Git 仓库](../managed-agents-context/managed-agents-git-repository.md)。
+Git 仓库在创建会话时于**资源**区点击 **+** 后选择 **Git 仓库**挂载，填写仓库地址、密码或访问令牌，并选择检出模式（分支或提交）；使用密码或访问令牌时，仓库地址需要包含用户名。添加后沙箱持久化自动开启并锁定。Git 仓库只能在创建时绑定，创建后不能改绑或单独卸载。详见[挂载 Git 仓库](../managed-agents-context/managed-agents-git-repository.md)。
 
 <a id="归档与删除"></a>
 

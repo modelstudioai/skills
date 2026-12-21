@@ -27,7 +27,7 @@ source_url: https://help.aliyun.com/zh/model-studio/agent-direct-call
 
 ## 通过管控台集成百炼Agent和三方Agent
 
-当前您可以在多模态应用中使用该方式。套件提供两种方式接入您的业务Agent。
+可以在多模态应用中使用该方式。多模态交互 Agent 提供两种方式接入业务 Agent。
 
 1.  百炼Agent：参见[接入百炼智能体应用](multimodal-call-app-d2c20dc3e66f7d6c.md)创建和配置说明。
 2.  三方Agent：您完成 A2A 服务部署后在管控台集成，参见 [AgentCard](multimodal-integration-a2a-9862d72fb0298480.md#854b8c0b10ozm)。

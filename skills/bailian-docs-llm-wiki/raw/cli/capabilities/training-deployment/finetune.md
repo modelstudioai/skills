@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/finetune
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl finetune list --help`。本文命令明细以 bl 2.16.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl finetune list --help`。本文命令明细以 bl 2.16.0 为基准核实；Qwen-Audio-TTS 训练参数以 bl 2.23.0 为基准核实；RL 地域校验与训练能力预检地域跟随以 bl 2.25.0 为基准核实；`bl finetune decision create` 与 `bl finetune train-options` 以 bl 2.25.0 为基准核实。
 
 <a id="按模态选择命令"></a>
 
@@ -94,25 +94,27 @@ bl finetune text create --base-model qwen3-8b --datasets file-xxx
 
 ### bl finetune audio create
 
-创建音频 TTS 模型微调任务（sft-lora）。需要 API Key 鉴权。
+创建音频 TTS 模型微调任务（CosyVoice sft-lora；qwen-audio-3.0-tts-flash sft 全参）。需要 API Key 鉴权。
 
 **语法**
 
 <a id="code-block-3"></a>
 
 ```bash
-bl finetune audio create
+bl finetune audio create --base-model <model> --datasets <id|path|oss://...> [--validations <id|path|oss://...>] [--oss-region <region>] [--lm-epoch <n>] [--model-name <name>] [--suffix <text>]
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--base-model <model>` | string | 是 | 要微调的基础模型（例如 qwen3-8b；不是输出模型名称） |
-| `--datasets <ids\|paths>` | string | 是 | 数据集文件 ID 或本地路径，以逗号分隔（文本使用 .jsonl，音频、图片和视频使用 .zip）。本地路径会先验证并上传，再使用对应的 file-id。 |
-| `--validations <ids\|paths>` | string | 否 | 验证数据集文件 ID 或本地路径，以逗号分隔（与 --datasets 一样自动上传）。 |
+| `--base-model <model>` | string | 是 | 要微调的基础模型（例如 cosyvoice-v3-flash、qwen-audio-3.0-tts-flash；不是输出模型名称） |
+| `--datasets <id\|path\|oss://...>` | string | 是 | 训练数据集。CosyVoice 使用单个文件 ID 或本地 .zip；qwen-audio-3.0-tts-flash 接受单个文件 ID、本地 .zip 或单个 `oss://` 挂载（地域 `cn-wulanchabu`）。本地路径会先验证并上传，再使用对应的 file-id。 |
+| `--validations <id\|path\|oss://...>` | string | 否 | 验证或评估数据集。CosyVoice 接受文件 ID 或本地路径，作为 validation\_file\_ids 提交；qwen-audio-3.0-tts-flash 仅接受 OSS 挂载（`oss://<bucket>/<object key>`），作为 evaluation\_datasets 提交，记录格式为 `{"text": "...", "language": "..."}`，最多 100 条。 |
+| `--oss-region <region>` | string | 否 | `--datasets` 中 `oss://` 条目所在 Bucket 的地域 ID；qwen-audio-3.0-tts-flash 仅支持 `cn-wulanchabu`（默认），CosyVoice 模型不支持 OSS 挂载。 |
+| `--lm-epoch <n>` | number | 否 | 仅 qwen-audio-3.0-tts-flash 可用：整数 5–15，默认 5。fm\_epoch 固定为 50，不可修改；CosyVoice 模型会拒绝该参数。 |
 | `--model-name <name>` | string | 否 | 训练完成后的输出模型名称 |
 | `--suffix <text>` | string | 否 | 平台追加的输出后缀（finetuned\_output\_suffix） |
 
-**示例**：创建音频 TTS 模型微调任务
+**示例**：创建 CosyVoice 音频 TTS 模型微调任务
 
 <a id="code-block-4"></a>
 
@@ -120,7 +122,25 @@ bl finetune audio create
 bl finetune audio create --base-model cosyvoice-v3-flash --datasets ./audio.zip
 ```
 
+**示例**：使用 OSS 挂载训练 Qwen-Audio-TTS 模型
+
+<a id="code-block-5"></a>
+
+```bash
+bl finetune audio create --base-model qwen-audio-3.0-tts-flash --datasets oss://my-bucket/tts/train/data.jsonl --validations oss://my-bucket/tts/eval/data.jsonl
+```
+
+**示例**：预览 Qwen-Audio-TTS 训练费用
+
+<a id="code-block-6"></a>
+
+```bash
+bl finetune audio create --base-model qwen-audio-3.0-tts-flash --datasets ./train.zip --lm-epoch 5 --dry-run
+```
+
 -   音频 TTS 训练使用 sft-lora（efficient\_sft）和固定的 CosyVoice 超参数默认值；没有可设置的训练类型或超参数选项。
+-   qwen-audio-3.0-tts-flash 为邀测模型，使用 sft 全参训练：唯一可调超参数为 `--lm-epoch`（5–15，默认 5；`fm_epoch` 固定为 50，不会发送）。训练数据为 `.zip`（`zip -r train.zip user_data/` 打包，包含 `user_data/data.jsonl` 与 `train/*.wav`，可选 `speakers.jsonl`、`speaker/`）；服务端要求单个说话人的录音总时长超过 30 分钟，`speaker` 字段须在全部记录中统一出现或统一不出现。返回 403（Feature unavailable）表示模型尚未对当前账号开放。
+-   qwen-audio-3.0-tts-flash 按训练 Token 计费；`--dry-run` 会给出费用估算，最终以实际账单为准。
 
 <a id="图像微调"></a>
 
@@ -134,7 +154,7 @@ bl finetune audio create --base-model cosyvoice-v3-flash --datasets ./audio.zip
 
 **语法**
 
-<a id="code-block-5"></a>
+<a id="code-block-7"></a>
 
 ```bash
 bl finetune image create
@@ -152,7 +172,7 @@ bl finetune image create
 
 **示例**：创建图片生成模型微调任务
 
-<a id="code-block-6"></a>
+<a id="code-block-8"></a>
 
 ```bash
 bl finetune image create --base-model wan2.7-image-pro --datasets ./images.zip
@@ -172,7 +192,7 @@ bl finetune image create --base-model wan2.7-image-pro --datasets ./images.zip
 
 **语法**
 
-<a id="code-block-7"></a>
+<a id="code-block-9"></a>
 
 ```bash
 bl finetune video create
@@ -191,7 +211,7 @@ bl finetune video create
 
 **示例**：创建视频生成模型微调任务
 
-<a id="code-block-8"></a>
+<a id="code-block-10"></a>
 
 ```bash
 bl finetune video create --base-model wan2.7-i2v --datasets file-xxx
@@ -200,6 +220,80 @@ bl finetune video create --base-model wan2.7-i2v --datasets file-xxx
 -   视频生成训练（Wan i2v/kf2v）使用 efficient\_sft 和模型专属默认值：wan2.7（batch\_size=1、max\_pixels=102400），wan2.5/2.2（batch\_size=4，max\_pixels 因模型而异）。可通过 --batch-size/--n-epochs 覆盖。
 -   数据集为包含 data.jsonl、帧图片和视频的 .zip 归档。
 -   建议至少准备 10 个训练样本；20–100 个样本可获得更稳定的效果。
+
+<a id="决策模型微调"></a>
+
+## 决策模型微调
+
+<a id="bl-finetune-decision-create"></a>
+
+### bl finetune decision create
+
+创建决策模型微调任务（efficient\_sft；choice/noul/score 训练数据）。需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-11"></a>
+
+```bash
+bl finetune decision create --base-model <model> --datasets <id|path,...> [--validations <id|path,...>] [--job-name <name>] [--model-name <name>] [--suffix <text>] [--n-epochs <n>] [--batch-size <n>] [--learning-rate <str>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--base-model <model>` | string | 是 | 要微调的基础模型（例如 qwen3-8b；不是输出模型名称） |
+| `--datasets <ids\|paths>` | string | 是 | 以逗号分隔的数据集文件 ID 或本地路径（文本使用 .jsonl，音频、图片和视频使用 .zip）。本地路径会先验证并上传，再使用对应的 file-id。 |
+| `--validations <ids\|paths>` | string | 否 | 以逗号分隔的验证数据集文件 ID 或本地路径（与 --datasets 一样自动上传）。 |
+| `--model-name <name>` | string | 否 | 训练完成后的输出模型名称 |
+| `--suffix <text>` | string | 否 | 平台追加的输出后缀（finetuned\_output\_suffix） |
+| `--job-name <value>` | string | 否 | 训练任务显示名称（job\_name） |
+| `--n-epochs <n>` | number | 否 | 训练轮数（默认：2） |
+| `--batch-size <n>` | number | 否 | 每个训练批次的样本数（默认：1） |
+| `--learning-rate <str>` | string | 否 | 以字符串形式指定学习率以保留精度（默认："2e-5"） |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+
+**示例**：使用训练集和验证集创建决策模型微调任务
+
+<a id="code-block-12"></a>
+
+```bash
+bl finetune decision create --base-model decision-model-preview-2026-09-24 --datasets ./tickets.train.jsonl --validations ./tickets.development.jsonl
+```
+
+**示例**：使用数据集文件 ID 创建决策模型微调任务
+
+<a id="code-block-13"></a>
+
+```bash
+bl finetune decision create --base-model decision-model-preview-2026-09-24 --datasets file-xxx
+```
+
+**示例**：指定训练超参数和后缀
+
+<a id="code-block-14"></a>
+
+```bash
+bl finetune decision create --base-model decision-model-preview-2026-09-24 --datasets ./tickets.train.jsonl --n-epochs 3 --batch-size 4 --learning-rate "2e-5" --suffix mytune
+```
+
+**示例**：预览决策模型微调任务
+
+<a id="code-block-15"></a>
+
+```bash
+bl finetune decision create --base-model decision-model-preview-2026-09-24 --datasets ./tickets.train.jsonl --dry-run
+```
+
+-   创建任务会上传本地数据集并消耗训练额度。
+-   使用 `--dry-run` 可预览请求体，不提交任务。
+-   `--datasets` / `--validations` 接受文件 ID（来自 `dataset upload`）或本地路径。本地路径会先验证并上传，再提交对应的 file-id，实现一步上传并训练。
+-   训练可用性因地域而异。新加坡（ap-southeast-1，dashscope-intl.aliyuncs.com）支持所选文本、图片和视频模型的 SFT-LoRA（高效训练）；全参 SFT、DPO、CPT、RL、OPD 和 OSS 数据集挂载仅在北京地域提供。提交前的能力检查跟随 Endpoint 地域；可通过 `finetune capability` 查询当前 Endpoint 支持的模型和训练类型。
+-   训练数据为 JSONL：每条记录包含输入状态和问题表。每个问题需要一个硬标签（choice：选项名称；noul：true/false；score：从 0 开始的等级索引），还可以包含覆盖全部选项的目标软标签分布，概率在 \[0, 1\] 范围内且总和为 1。
+-   决策微调始终使用 efficient\_sft（LoRA 高效训练），不提供全参训练。仅 `n_epochs` / `batch_size` / `learning_rate` 可覆盖；省略值时按文档默认值（2 / 1 / "2e-5"）发送，因为接口要求请求体中包含这些字段。
+-   样本数规则：使用独立验证集时，训练集和验证集样本数均至少为 `batch_size`；仅使用训练数据时，样本数至少为 `batch_size × 10`。建议使用数百条样本。
+-   训练、评测和在线请求中保持问题定义（ID、类型、instructions、criteria）一致；修改定义会改变分布，需要重新生成数据并重新训练。CLI 会对跨记录以及训练/验证集之间的定义漂移给出警告。
+-   `--suffix` 最多 8 个字符。训练完成后部署输出模型，并使用 decision 命令（`--model <finetuned_output>`）调用；将训练样本复用为请求文件时，训练专用字段 `label`/`target` 会自动剔除。
 
 <a id="微调任务管理"></a>
 
@@ -213,7 +307,7 @@ bl finetune video create --base-model wan2.7-i2v --datasets file-xxx
 
 **语法**
 
-<a id="code-block-9"></a>
+<a id="code-block-16"></a>
 
 ```bash
 bl finetune list [--page <n>] [--page-size <n>] [--status <s>] [--base-model <model>]
@@ -228,7 +322,7 @@ bl finetune list [--page <n>] [--page-size <n>] [--status <s>] [--base-model <mo
 
 **示例**：列出运行中的微调任务
 
-<a id="code-block-10"></a>
+<a id="code-block-17"></a>
 
 ```bash
 bl finetune list --status RUNNING
@@ -242,7 +336,7 @@ bl finetune list --status RUNNING
 
 **语法**
 
-<a id="code-block-11"></a>
+<a id="code-block-18"></a>
 
 ```bash
 bl finetune get --job-id <id>
@@ -254,7 +348,7 @@ bl finetune get --job-id <id>
 
 **示例**：获取单个微调任务详情
 
-<a id="code-block-12"></a>
+<a id="code-block-19"></a>
 
 ```bash
 bl finetune get --job-id ft-xxx
@@ -270,7 +364,7 @@ bl finetune get --job-id ft-xxx
 
 **语法**
 
-<a id="code-block-13"></a>
+<a id="code-block-20"></a>
 
 ```bash
 bl finetune watch --job-id <id> [--follow] [--interval <sec>] [--poll-timeout <sec>]
@@ -285,7 +379,7 @@ bl finetune watch --job-id <id> [--follow] [--interval <sec>] [--poll-timeout <s
 
 **示例**：查询微调任务状态
 
-<a id="code-block-14"></a>
+<a id="code-block-21"></a>
 
 ```bash
 bl finetune watch --job-id ft-xxx                       # 单次查询，立即返回
@@ -305,7 +399,7 @@ bl finetune watch --job-id ft-xxx                       # 单次查询，立即�
 
 **语法**
 
-<a id="code-block-15"></a>
+<a id="code-block-22"></a>
 
 ```bash
 bl finetune logs --job-id <id> [--page <n>] [--page-size <n>] [--search <keyword>] [--tail <n>]
@@ -321,7 +415,7 @@ bl finetune logs --job-id <id> [--page <n>] [--page-size <n>] [--search <keyword
 
 **示例**：获取微调任务训练日志
 
-<a id="code-block-16"></a>
+<a id="code-block-23"></a>
 
 ```bash
 bl finetune logs --job-id ft-xxx
@@ -335,7 +429,7 @@ bl finetune logs --job-id ft-xxx
 
 **语法**
 
-<a id="code-block-17"></a>
+<a id="code-block-24"></a>
 
 ```bash
 bl finetune metrics --job-id <id> [--page <n>] [--page-size <n>] [--workspace-id <id>]
@@ -350,7 +444,7 @@ bl finetune metrics --job-id <id> [--page <n>] [--page-size <n>] [--workspace-id
 
 **示例**：查询微调任务的训练指标
 
-<a id="code-block-18"></a>
+<a id="code-block-25"></a>
 
 ```bash
 bl finetune metrics --job-id ft-xxx
@@ -367,7 +461,7 @@ bl finetune metrics --job-id ft-xxx
 
 **语法**
 
-<a id="code-block-19"></a>
+<a id="code-block-26"></a>
 
 ```bash
 bl finetune checkpoints --job-id <id>
@@ -379,7 +473,7 @@ bl finetune checkpoints --job-id <id>
 
 **示例**：列出微调任务生成的 Checkpoint
 
-<a id="code-block-20"></a>
+<a id="code-block-27"></a>
 
 ```bash
 bl finetune checkpoints --job-id ft-xxx
@@ -396,7 +490,7 @@ bl finetune checkpoints --job-id ft-xxx
 
 **语法**
 
-<a id="code-block-21"></a>
+<a id="code-block-28"></a>
 
 ```bash
 bl finetune export --job-id <id> --checkpoint <name> --model-name <name>
@@ -410,7 +504,7 @@ bl finetune export --job-id <id> --checkpoint <name> --model-name <name>
 
 **示例**：将 Checkpoint 发布为可部署模型
 
-<a id="code-block-22"></a>
+<a id="code-block-29"></a>
 
 ```bash
 bl finetune export --job-id ft-xxx --checkpoint ckpt-3 --model-name my-qwen-sft
@@ -426,7 +520,7 @@ bl finetune export --job-id ft-xxx --checkpoint ckpt-3 --model-name my-qwen-sft
 
 **语法**
 
-<a id="code-block-23"></a>
+<a id="code-block-30"></a>
 
 ```bash
 bl finetune cancel --job-id <id>
@@ -438,7 +532,7 @@ bl finetune cancel --job-id <id>
 
 **示例**：取消正在运行的微调任务
 
-<a id="code-block-24"></a>
+<a id="code-block-31"></a>
 
 ```bash
 bl finetune cancel --job-id ft-xxx
@@ -454,7 +548,7 @@ bl finetune cancel --job-id ft-xxx
 
 **语法**
 
-<a id="code-block-25"></a>
+<a id="code-block-32"></a>
 
 ```bash
 bl finetune delete --job-id <id>
@@ -471,7 +565,7 @@ bl finetune delete --job-id <id>
 
 **示例**：删除微调任务记录
 
-<a id="code-block-26"></a>
+<a id="code-block-33"></a>
 
 ```bash
 bl finetune delete --job-id ft-xxx
@@ -488,7 +582,7 @@ bl finetune delete --job-id ft-xxx
 
 **语法**
 
-<a id="code-block-27"></a>
+<a id="code-block-34"></a>
 
 ```bash
 bl finetune capability --base-model <m> | --training-type <t>
@@ -501,7 +595,7 @@ bl finetune capability --base-model <m> | --training-type <t>
 
 **示例**：查询 qwen3-8b 模型支持的训练类型
 
-<a id="code-block-28"></a>
+<a id="code-block-35"></a>
 
 ```bash
 bl finetune capability --base-model qwen3-8b
@@ -510,6 +604,7 @@ bl finetune capability --base-model qwen3-8b
 -   \--base-model 和 --training-type 必须且只能指定一个。
 -   训练类型遵循 `<method>` / `<method>-lora` 命名约定：sft | sft-lora | dpo | dpo-lora | cpt。（服务端没有 cpt-lora 变体。）
 -   查询公开 API listFoundationModels，无需登录控制台。
+-   未显式设置控制台地域时，训练能力查询与提交前训练能力预检跟随 Profile 端点的地域。
 
 <a id="bl-finetune-params"></a>
 
@@ -519,7 +614,7 @@ bl finetune capability --base-model qwen3-8b
 
 **语法**
 
-<a id="code-block-29"></a>
+<a id="code-block-36"></a>
 
 ```bash
 bl finetune params --base-model <model> [--training-type <t>] [--param-type <hyper|resource>] [--mtu-spec-code <code>] [--modality <text|vision>] [--reasoning-mode <instruct|thinking>] [--lang <locale>] [--workspace-id <id>]
@@ -538,7 +633,7 @@ bl finetune params --base-model <model> [--training-type <t>] [--param-type <hyp
 
 **示例**：查询基础模型的训练超参
 
-<a id="code-block-30"></a>
+<a id="code-block-37"></a>
 
 ```bash
 bl finetune params --base-model qwen3-8b
@@ -546,7 +641,7 @@ bl finetune params --base-model qwen3-8b
 
 **示例**：查询动态训练选项
 
-<a id="code-block-31"></a>
+<a id="code-block-38"></a>
 
 ```bash
 bl finetune params --base-model qwen3.7-plus-2026-05-26 --modality vision --reasoning-mode thinking
@@ -556,6 +651,65 @@ bl finetune params --base-model qwen3.7-plus-2026-05-26 --modality vision --reas
 -   \--modality / --reasoning-mode 合并为一个 hyper\_parameters JSON 查询参数。支持的值和组合因模型而异；无效组合由服务端拒绝并原样返回。不支持动态训练选项的模型会忽略这两个参数。
 -   输出中的 resume\_from\_checkpoint 表示该训练类型是否支持恢复训练。
 
+<a id="bl-finetune-train-options"></a>
+
+### bl finetune train-options
+
+查询基础模型的动态训练选项（modality / reasoning-mode 组合）。需要 Console 鉴权。
+
+**语法**
+
+<a id="code-block-39"></a>
+
+```bash
+bl finetune train-options --base-model <model> [--training-type <t>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--base-model <model>` | string | 是 | 要查询动态训练选项的基础模型（例如 qwen3.6-plus-base-2026-04-02） |
+| `--training-type <t>` | string | 否 | 训练类型：sft \| sft-lora \| dpo \| dpo-lora \| cpt（默认：sft）。映射为服务端 training\_type（例如 sft-lora -> efficient\_sft）。 |
+| `--console-region <region>` | string | 否 | 控制台网关地域（例如 cn-beijing、ap-southeast-1） |
+| `--console-site <site>` | string | 否 | 控制台站点：domestic、international |
+| `--console-switch-agent <uid>` | number | 否 | 切换代理访问的 Agent UID |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：BAILIAN\_WORKSPACE\_ID） |
+
+**示例**：查询指定基础模型的动态训练选项
+
+<a id="code-block-40"></a>
+
+```bash
+bl finetune train-options --base-model qwen3.6-plus-base-2026-04-02
+```
+
+**示例**：查询 CPT 训练类型的动态训练选项
+
+<a id="code-block-41"></a>
+
+```bash
+bl finetune train-options --base-model qwen3.6-plus-base-2026-04-02 --training-type cpt
+```
+
+**示例**：查询无动态训练选项的基础模型
+
+<a id="code-block-42"></a>
+
+```bash
+bl finetune train-options --base-model qwen3-8b
+```
+
+**示例**：预览动态训练选项查询
+
+<a id="code-block-43"></a>
+
+```bash
+bl finetune train-options --base-model qwen3-8b --dry-run
+```
+
+-   调用控制台网关的 model-train-options API，需要控制台登录会话。结果保留服务端字段名（optionKeys、optionDefinitions、defaults、supportedCombinations），并携带 status：configured（返回了选项）、not\_configured（模型确认在可训练目录中且没有动态选项，因此 training\_options 为 null）或 unverified（未返回选项且目录查询失败）。不是可训练基础模型的模型 ID 会直接报错，而不是返回 null。
+-   supportedCombinations 是有效选项组合的权威依据。存在控制台会话时，`finetune params`、`finetune preset-datasets` 和 `finetune text create` 会尽力调用此 API 做一次预检：从默认值补齐省略的选项，并拒绝无效组合；没有会话时跳过检查并给出警告。
+-   将选定的选项通过 `--modality` / `--reasoning-mode` 传给 `finetune params` / `finetune preset-datasets` / `finetune text create`；它们会作为 `hyper_parameters` 传给训练 API。
+
 <a id="bl-finetune-price"></a>
 
 ### bl finetune price
@@ -564,7 +718,7 @@ bl finetune params --base-model qwen3.7-plus-2026-05-26 --modality vision --reas
 
 **语法**
 
-<a id="code-block-32"></a>
+<a id="code-block-44"></a>
 
 ```bash
 bl finetune price (--base-model <model> --datasets <ids> [--training-type <type>] [--n-epochs <n>] [--batch-size <n>] [--max-length <n>] [--max-pixels <n>] [--max-steps <n>] [--max-token-length <n>] [--mixed-strategy <code:ratio,...>]) | (--base-model <model> --mtu-spec-code <spec> [--unit-count <n>] [--duration-hours <n>])
@@ -592,7 +746,7 @@ bl finetune price (--base-model <model> --datasets <ids> [--training-type <type>
 
 **示例**：估算 qwen3-8b 使用 file-ft-xxx 数据集的微调费用
 
-<a id="code-block-33"></a>
+<a id="code-block-45"></a>
 
 ```bash
 bl finetune price --base-model qwen3-8b --datasets file-ft-xxx
@@ -600,7 +754,7 @@ bl finetune price --base-model qwen3-8b --datasets file-ft-xxx
 
 **示例**：指定批次大小和最大序列长度估价
 
-<a id="code-block-34"></a>
+<a id="code-block-46"></a>
 
 ```bash
 bl finetune price --base-model qwen3-8b --datasets file-ft-xxx,file-ft-yyy --n-epochs 2 --batch-size 32 --max-length 4096
@@ -608,7 +762,7 @@ bl finetune price --base-model qwen3-8b --datasets file-ft-xxx,file-ft-yyy --n-e
 
 **示例**：估算 CPT 训练费用
 
-<a id="code-block-35"></a>
+<a id="code-block-47"></a>
 
 ```bash
 bl finetune price --base-model qwen3-8b --datasets file-ft-xxx --training-type cpt --batch-size 16 --max-length 16384
@@ -616,7 +770,7 @@ bl finetune price --base-model qwen3-8b --datasets file-ft-xxx --training-type c
 
 **示例**：估算混训费用
 
-<a id="code-block-36"></a>
+<a id="code-block-48"></a>
 
 ```bash
 bl finetune price --base-model qwen3-8b --datasets file-ft-xxx --training-type sft-lora --mixed-strategy mix_v2:2
@@ -624,7 +778,7 @@ bl finetune price --base-model qwen3-8b --datasets file-ft-xxx --training-type s
 
 **示例**：按 MTU 计费估算训练费用
 
-<a id="code-block-37"></a>
+<a id="code-block-49"></a>
 
 ```bash
 bl finetune price --base-model qwen3-14b --mtu-spec-code MTU1 --unit-count 1 --duration-hours 24
@@ -648,7 +802,7 @@ bl finetune price --base-model qwen3-14b --mtu-spec-code MTU1 --unit-count 1 --d
 
 **语法**
 
-<a id="code-block-38"></a>
+<a id="code-block-50"></a>
 
 ```bash
 bl finetune compress templates [--model <model>]
@@ -660,7 +814,7 @@ bl finetune compress templates [--model <model>]
 
 **示例**：查看支持压缩的模型和模板
 
-<a id="code-block-39"></a>
+<a id="code-block-51"></a>
 
 ```bash
 bl finetune compress templates
@@ -678,7 +832,7 @@ bl finetune compress templates
 
 **语法**
 
-<a id="code-block-40"></a>
+<a id="code-block-52"></a>
 
 ```bash
 bl finetune compress create --model <model> --template-id <id> [flags]
@@ -696,7 +850,7 @@ bl finetune compress create --model <model> --template-id <id> [flags]
 
 **示例**：使用指定模板创建压缩任务
 
-<a id="code-block-41"></a>
+<a id="code-block-53"></a>
 
 ```bash
 bl finetune compress create --model qwen3.5-flash-2026-02-23-ft-xxx --template-id quant-flash-nvfp4-mlp-nomtp
@@ -710,7 +864,7 @@ bl finetune compress create --model qwen3.5-flash-2026-02-23-ft-xxx --template-i
 
 **语法**
 
-<a id="code-block-42"></a>
+<a id="code-block-54"></a>
 
 ```bash
 bl finetune compress list [filters] [--page <n>] [--page-size <n>]
@@ -733,7 +887,7 @@ bl finetune compress list [filters] [--page <n>] [--page-size <n>]
 
 **示例**：列出最近成功的压缩任务
 
-<a id="code-block-43"></a>
+<a id="code-block-55"></a>
 
 ```bash
 bl finetune compress list --status SUCCEEDED --page-size 20
@@ -747,7 +901,7 @@ bl finetune compress list --status SUCCEEDED --page-size 20
 
 **语法**
 
-<a id="code-block-44"></a>
+<a id="code-block-56"></a>
 
 ```bash
 bl finetune compress get --job-id <id>
@@ -759,7 +913,7 @@ bl finetune compress get --job-id <id>
 
 **示例**：查看指定压缩任务详情
 
-<a id="code-block-45"></a>
+<a id="code-block-57"></a>
 
 ```bash
 bl finetune compress get --job-id quant-xxx
@@ -773,7 +927,7 @@ bl finetune compress get --job-id quant-xxx
 
 **语法**
 
-<a id="code-block-46"></a>
+<a id="code-block-58"></a>
 
 ```bash
 bl finetune compress watch --job-id <id> [--follow] [--interval <sec>] [--poll-timeout <sec>]
@@ -788,7 +942,7 @@ bl finetune compress watch --job-id <id> [--follow] [--interval <sec>] [--poll-t
 
 **示例**：持续跟踪压缩任务直到结束
 
-<a id="code-block-47"></a>
+<a id="code-block-59"></a>
 
 ```bash
 bl finetune compress watch --job-id quant-xxx --follow
@@ -805,7 +959,7 @@ bl finetune compress watch --job-id quant-xxx --follow
 
 **语法**
 
-<a id="code-block-48"></a>
+<a id="code-block-60"></a>
 
 ```bash
 bl finetune compress logs --job-id <id> [--offset <n>] [--lines <n> | --tail <n>]
@@ -820,7 +974,7 @@ bl finetune compress logs --job-id <id> [--offset <n>] [--lines <n> | --tail <n>
 
 **示例**：读取最后 20 行压缩日志
 
-<a id="code-block-49"></a>
+<a id="code-block-61"></a>
 
 ```bash
 bl finetune compress logs --job-id quant-xxx --tail 20
@@ -834,7 +988,7 @@ bl finetune compress logs --job-id quant-xxx --tail 20
 
 **语法**
 
-<a id="code-block-50"></a>
+<a id="code-block-62"></a>
 
 ```bash
 bl finetune compress cancel --job-id <id>
@@ -846,7 +1000,7 @@ bl finetune compress cancel --job-id <id>
 
 **示例**：取消指定压缩任务
 
-<a id="code-block-51"></a>
+<a id="code-block-63"></a>
 
 ```bash
 bl finetune compress cancel --job-id quant-xxx
@@ -862,7 +1016,7 @@ bl finetune compress cancel --job-id quant-xxx
 
 **语法**
 
-<a id="code-block-52"></a>
+<a id="code-block-64"></a>
 
 ```bash
 bl finetune compress delete --job-id <id>
@@ -879,7 +1033,7 @@ bl finetune compress delete --job-id <id>
 
 **示例**：预览删除指定压缩任务记录
 
-<a id="code-block-53"></a>
+<a id="code-block-65"></a>
 
 ```bash
 bl finetune compress delete --job-id quant-xxx --dry-run
@@ -891,6 +1045,8 @@ bl finetune compress delete --job-id quant-xxx --dry-run
 
 ## 强化学习训练
 
+RL 训练仅在华北2（北京）开放。当前 Profile 指向非北京官方端点时，`bl finetune rl` 命令直接报错并提示改用华北2（北京）Profile（`dashscope.aliyuncs.com`），不会提交任务。
+
 <a id="bl-finetune-rl-authorize"></a>
 
 ### bl finetune rl authorize
@@ -899,7 +1055,7 @@ bl finetune compress delete --job-id quant-xxx --dry-run
 
 **语法**
 
-<a id="code-block-54"></a>
+<a id="code-block-66"></a>
 
 ```bash
 bl finetune rl authorize [--authorize]
@@ -919,7 +1075,7 @@ bl finetune rl authorize [--authorize]
 
 **示例**：只读探测 RL 准入状态
 
-<a id="code-block-55"></a>
+<a id="code-block-67"></a>
 
 ```bash
 bl finetune rl authorize
@@ -927,7 +1083,7 @@ bl finetune rl authorize
 
 **示例**：仅在明确确认后启用 RL
 
-<a id="code-block-56"></a>
+<a id="code-block-68"></a>
 
 ```bash
 bl finetune rl authorize --authorize --yes
@@ -944,7 +1100,7 @@ bl finetune rl authorize --authorize --yes
 
 **语法**
 
-<a id="code-block-57"></a>
+<a id="code-block-69"></a>
 
 ```bash
 bl finetune rl run --model <id> [flags]
@@ -978,7 +1134,7 @@ bl finetune rl run --model <id> [flags]
 
 **示例**：提交 RL 训练任务并等待完成
 
-<a id="code-block-58"></a>
+<a id="code-block-70"></a>
 
 ```bash
 bl finetune rl run --model qwen3.5-9b --train-file ./data/train.jsonl --code-dir . --rollout functions.rollout.MyRollout --charge-type mtu_postpaid --mtu-spec MTU4 --mtu-count 24 --watch
@@ -986,7 +1142,7 @@ bl finetune rl run --model qwen3.5-9b --train-file ./data/train.jsonl --code-dir
 
 **示例**：通过 YAML 配置提交任务
 
-<a id="code-block-59"></a>
+<a id="code-block-71"></a>
 
 ```bash
 bl finetune rl run --config-file job.yaml --watch
@@ -994,7 +1150,7 @@ bl finetune rl run --config-file job.yaml --watch
 
 **示例**：预览任务规格（不提交）
 
-<a id="code-block-60"></a>
+<a id="code-block-72"></a>
 
 ```bash
 bl finetune rl run --model qwen3.5-9b --train-file ./data/train.jsonl --dry-run
@@ -1010,7 +1166,7 @@ bl finetune rl run --model qwen3.5-9b --train-file ./data/train.jsonl --dry-run
 
 **语法**
 
-<a id="code-block-61"></a>
+<a id="code-block-73"></a>
 
 ```bash
 bl finetune rl get --job-id <id>
@@ -1028,7 +1184,7 @@ bl finetune rl get --job-id <id>
 
 **语法**
 
-<a id="code-block-62"></a>
+<a id="code-block-74"></a>
 
 ```bash
 bl finetune rl list
@@ -1042,7 +1198,7 @@ bl finetune rl list
 
 **语法**
 
-<a id="code-block-63"></a>
+<a id="code-block-75"></a>
 
 ```bash
 bl finetune rl watch --job-id <id> [--follow] [--interval <sec>] [--poll-timeout <sec>]
@@ -1057,7 +1213,7 @@ bl finetune rl watch --job-id <id> [--follow] [--interval <sec>] [--poll-timeout
 
 **示例**：单次状态探测
 
-<a id="code-block-64"></a>
+<a id="code-block-76"></a>
 
 ```bash
 bl finetune rl watch --job-id ft-xxx
@@ -1065,7 +1221,7 @@ bl finetune rl watch --job-id ft-xxx
 
 **示例**：持续轮询直至终态
 
-<a id="code-block-65"></a>
+<a id="code-block-77"></a>
 
 ```bash
 bl finetune rl watch --job-id ft-xxx --follow
@@ -1082,7 +1238,7 @@ bl finetune rl watch --job-id ft-xxx --follow
 
 **语法**
 
-<a id="code-block-66"></a>
+<a id="code-block-78"></a>
 
 ```bash
 bl finetune rl logs --job-id <id>
@@ -1100,7 +1256,7 @@ bl finetune rl logs --job-id <id>
 
 **语法**
 
-<a id="code-block-67"></a>
+<a id="code-block-79"></a>
 
 ```bash
 bl finetune rl cancel --job-id <id>
@@ -1121,7 +1277,7 @@ bl finetune rl cancel --job-id <id>
 
 **语法**
 
-<a id="code-block-68"></a>
+<a id="code-block-80"></a>
 
 ```bash
 bl finetune rl delete --job-id <id>
@@ -1150,7 +1306,7 @@ bl finetune rl delete --job-id <id>
 
 **语法**
 
-<a id="code-block-69"></a>
+<a id="code-block-81"></a>
 
 ```bash
 bl finetune opd authorize [--authorize]
@@ -1174,7 +1330,7 @@ bl finetune opd authorize [--authorize]
 
 **语法**
 
-<a id="code-block-70"></a>
+<a id="code-block-82"></a>
 
 ```bash
 bl finetune opd run --base-model <id> --teacher-model <id> --datasets <ids|paths> [flags]
@@ -1204,7 +1360,7 @@ bl finetune opd run --base-model <id> --teacher-model <id> --datasets <ids|paths
 
 **示例**：预览任务规格（不提交）
 
-<a id="code-block-71"></a>
+<a id="code-block-83"></a>
 
 ```bash
 bl finetune opd run --base-model qwen3.5-9b --teacher-model qwen3.8-flash --datasets file-xxx --hyper-parameters-file ./hp.json --resource-config-file ./resource.json --dry-run
@@ -1212,7 +1368,7 @@ bl finetune opd run --base-model qwen3.5-9b --teacher-model qwen3.8-flash --data
 
 **示例**：提交 OPD 训练任务并等待完成
 
-<a id="code-block-72"></a>
+<a id="code-block-84"></a>
 
 ```bash
 bl finetune opd run --base-model qwen3.5-9b --teacher-model qwen3.5-397b-a17b --datasets ./train.jsonl --hp n_epochs=1 --hp batch_size=64 --charge-type mtu_postpaid --mtu-spec MTU4 --mtu-count 24 --watch
@@ -1230,7 +1386,7 @@ bl finetune opd run --base-model qwen3.5-9b --teacher-model qwen3.5-397b-a17b --
 
 **语法**
 
-<a id="code-block-73"></a>
+<a id="code-block-85"></a>
 
 ```bash
 bl finetune opd params --base-model <id>
@@ -1248,7 +1404,7 @@ bl finetune opd params --base-model <id>
 
 **语法**
 
-<a id="code-block-74"></a>
+<a id="code-block-86"></a>
 
 ```bash
 bl finetune opd get --job-id <id>
@@ -1266,7 +1422,7 @@ bl finetune opd get --job-id <id>
 
 **语法**
 
-<a id="code-block-75"></a>
+<a id="code-block-87"></a>
 
 ```bash
 bl finetune opd watch --job-id <id> [--follow] [--interval <sec>] [--poll-timeout <sec>]
@@ -1287,7 +1443,7 @@ bl finetune opd watch --job-id <id> [--follow] [--interval <sec>] [--poll-timeou
 
 **语法**
 
-<a id="code-block-76"></a>
+<a id="code-block-88"></a>
 
 ```bash
 bl finetune opd logs --job-id <id>
@@ -1305,7 +1461,7 @@ bl finetune opd logs --job-id <id>
 
 **语法**
 
-<a id="code-block-77"></a>
+<a id="code-block-89"></a>
 
 ```bash
 bl finetune opd cancel --job-id <id>
@@ -1326,7 +1482,7 @@ bl finetune opd cancel --job-id <id>
 
 **语法**
 
-<a id="code-block-78"></a>
+<a id="code-block-90"></a>
 
 ```bash
 bl finetune opd delete --job-id <id>
@@ -1355,7 +1511,7 @@ bl finetune opd delete --job-id <id>
 
 **语法**
 
-<a id="code-block-79"></a>
+<a id="code-block-91"></a>
 
 ```bash
 bl finetune runtime prepare [--manifest <path>]
@@ -1367,7 +1523,7 @@ bl finetune runtime prepare [--manifest <path>]
 
 **示例**：准备运行时
 
-<a id="code-block-80"></a>
+<a id="code-block-92"></a>
 
 ```bash
 bl finetune runtime prepare
@@ -1375,7 +1531,7 @@ bl finetune runtime prepare
 
 **示例**：使用自定义清单
 
-<a id="code-block-81"></a>
+<a id="code-block-93"></a>
 
 ```bash
 bl finetune runtime prepare --manifest ./runtime-manifest.json
@@ -1394,7 +1550,7 @@ bl finetune runtime prepare --manifest ./runtime-manifest.json
 
 **语法**
 
-<a id="code-block-82"></a>
+<a id="code-block-94"></a>
 
 ```bash
 bl finetune runtime doctor
@@ -1402,7 +1558,7 @@ bl finetune runtime doctor
 
 **示例**：检查运行时状态
 
-<a id="code-block-83"></a>
+<a id="code-block-95"></a>
 
 ```bash
 bl finetune runtime doctor
@@ -1420,7 +1576,7 @@ bl finetune runtime doctor
 
 **语法**
 
-<a id="code-block-84"></a>
+<a id="code-block-96"></a>
 
 ```bash
 bl finetune runtime clean [--ttl-hours <hours>] [--dry-run]
@@ -1437,7 +1593,7 @@ bl finetune runtime clean [--ttl-hours <hours>] [--dry-run]
 
 **示例**：预览清理计划
 
-<a id="code-block-85"></a>
+<a id="code-block-97"></a>
 
 ```bash
 bl finetune runtime clean --dry-run
@@ -1445,7 +1601,7 @@ bl finetune runtime clean --dry-run
 
 **示例**：回收超过 48 小时的孤儿目录
 
-<a id="code-block-86"></a>
+<a id="code-block-98"></a>
 
 ```bash
 bl finetune runtime clean --ttl-hours 48
@@ -1472,7 +1628,7 @@ bl finetune runtime clean --ttl-hours 48
 
 **语法**
 
-<a id="code-block-87"></a>
+<a id="code-block-99"></a>
 
 ```bash
 bl finetune mtu specs
@@ -1488,7 +1644,7 @@ bl finetune mtu specs
 
 **示例**：查询全部规格
 
-<a id="code-block-88"></a>
+<a id="code-block-100"></a>
 
 ```bash
 bl finetune mtu specs
@@ -1496,7 +1652,7 @@ bl finetune mtu specs
 
 **示例**：JSON 输出
 
-<a id="code-block-89"></a>
+<a id="code-block-101"></a>
 
 ```bash
 bl finetune mtu specs --output json
@@ -1510,7 +1666,7 @@ bl finetune mtu specs --output json
 
 **语法**
 
-<a id="code-block-90"></a>
+<a id="code-block-102"></a>
 
 ```bash
 bl finetune mtu instances list [--status <status>] [--spec-code <spec>] [--scope <all|current|history>]
@@ -1528,7 +1684,7 @@ bl finetune mtu instances list [--status <status>] [--spec-code <spec>] [--scope
 
 **示例**：列出全部实例
 
-<a id="code-block-91"></a>
+<a id="code-block-103"></a>
 
 ```bash
 bl finetune mtu instances list
@@ -1536,7 +1692,7 @@ bl finetune mtu instances list
 
 **示例**：仅列出当前有效实例
 
-<a id="code-block-92"></a>
+<a id="code-block-104"></a>
 
 ```bash
 bl finetune mtu instances list --scope current
@@ -1544,7 +1700,7 @@ bl finetune mtu instances list --scope current
 
 **示例**：按状态和规格筛选
 
-<a id="code-block-93"></a>
+<a id="code-block-105"></a>
 
 ```bash
 bl finetune mtu instances list --status active --spec-code MTU1
@@ -1558,7 +1714,7 @@ bl finetune mtu instances list --status active --spec-code MTU1
 
 **语法**
 
-<a id="code-block-94"></a>
+<a id="code-block-106"></a>
 
 ```bash
 bl finetune mtu instances get --instance-id <id>
@@ -1572,7 +1728,7 @@ bl finetune mtu instances get --instance-id <id>
 
 **示例**：获取实例详情
 
-<a id="code-block-95"></a>
+<a id="code-block-107"></a>
 
 ```bash
 bl finetune mtu instances get --instance-id mtu-abc123def456
@@ -1586,7 +1742,7 @@ bl finetune mtu instances get --instance-id mtu-abc123def456
 
 **语法**
 
-<a id="code-block-96"></a>
+<a id="code-block-108"></a>
 
 ```bash
 bl finetune mtu instances purchase --spec-code <spec> --capacity <n> --duration <n> [--billing-cycle <week|month>] [--auto-renewal] [--follow] [--interval <sec>] [--poll-timeout <sec>]
@@ -1616,7 +1772,7 @@ bl finetune mtu instances purchase --spec-code <spec> --capacity <n> --duration 
 
 **示例**：购买 8 个容量单位，1 个周期
 
-<a id="code-block-97"></a>
+<a id="code-block-109"></a>
 
 ```bash
 bl finetune mtu instances purchase --spec-code MTU1 --capacity 8 --duration 1
@@ -1624,7 +1780,7 @@ bl finetune mtu instances purchase --spec-code MTU1 --capacity 8 --duration 1
 
 **示例**：购买 3 个月并启用自动续费
 
-<a id="code-block-98"></a>
+<a id="code-block-110"></a>
 
 ```bash
 bl finetune mtu instances purchase --spec-code MTU1 --capacity 8 --duration 3 --billing-cycle month --auto-renewal
@@ -1632,7 +1788,7 @@ bl finetune mtu instances purchase --spec-code MTU1 --capacity 8 --duration 3 --
 
 **示例**：购买并等待生效
 
-<a id="code-block-99"></a>
+<a id="code-block-111"></a>
 
 ```bash
 bl finetune mtu instances purchase --spec-code MTU1 --capacity 8 --duration 1 --follow
@@ -1646,7 +1802,7 @@ bl finetune mtu instances purchase --spec-code MTU1 --capacity 8 --duration 1 --
 
 **语法**
 
-<a id="code-block-100"></a>
+<a id="code-block-112"></a>
 
 ```bash
 bl finetune mtu instances scale --instance-id <id> --target-capacity <n>
@@ -1668,7 +1824,7 @@ bl finetune mtu instances scale --instance-id <id> --target-capacity <n>
 
 **示例**：将容量调整为 16
 
-<a id="code-block-101"></a>
+<a id="code-block-113"></a>
 
 ```bash
 bl finetune mtu instances scale --instance-id mtu-abc123def456 --target-capacity 16
@@ -1682,7 +1838,7 @@ bl finetune mtu instances scale --instance-id mtu-abc123def456 --target-capacity
 
 **语法**
 
-<a id="code-block-102"></a>
+<a id="code-block-114"></a>
 
 ```bash
 bl finetune mtu instances renew --instance-id <id> --duration <n> [--billing-cycle <week|month>]
@@ -1705,7 +1861,7 @@ bl finetune mtu instances renew --instance-id <id> --duration <n> [--billing-cyc
 
 **示例**：续费 1 个周期
 
-<a id="code-block-103"></a>
+<a id="code-block-115"></a>
 
 ```bash
 bl finetune mtu instances renew --instance-id mtu-abc123def456 --duration 1
@@ -1713,7 +1869,7 @@ bl finetune mtu instances renew --instance-id mtu-abc123def456 --duration 1
 
 **示例**：续费 3 个月
 
-<a id="code-block-104"></a>
+<a id="code-block-116"></a>
 
 ```bash
 bl finetune mtu instances renew --instance-id mtu-abc123def456 --duration 3 --billing-cycle month
@@ -1727,7 +1883,7 @@ bl finetune mtu instances renew --instance-id mtu-abc123def456 --duration 3 --bi
 
 **语法**
 
-<a id="code-block-105"></a>
+<a id="code-block-117"></a>
 
 ```bash
 bl finetune mtu instances unsubscribe --instance-id <id>
@@ -1749,7 +1905,7 @@ bl finetune mtu instances unsubscribe --instance-id <id>
 
 **示例**：退订实例
 
-<a id="code-block-106"></a>
+<a id="code-block-118"></a>
 
 ```bash
 bl finetune mtu instances unsubscribe --instance-id mtu-abc123def456
@@ -1763,7 +1919,7 @@ bl finetune mtu instances unsubscribe --instance-id mtu-abc123def456
 
 **语法**
 
-<a id="code-block-107"></a>
+<a id="code-block-119"></a>
 
 ```bash
 bl finetune mtu usage records [--job-id <id>] [--instance-id <id>] [--spec-code <spec>] [--charge-type <type>] [--status <running|completed>] [--start-time <iso>] [--end-time <iso>] [--page <n>] [--page-size <n>]
@@ -1785,7 +1941,7 @@ bl finetune mtu usage records [--job-id <id>] [--instance-id <id>] [--spec-code 
 
 **示例**：列出全部用量记录
 
-<a id="code-block-108"></a>
+<a id="code-block-120"></a>
 
 ```bash
 bl finetune mtu usage records
@@ -1793,7 +1949,7 @@ bl finetune mtu usage records
 
 **示例**：按规格和状态筛选
 
-<a id="code-block-109"></a>
+<a id="code-block-121"></a>
 
 ```bash
 bl finetune mtu usage records --spec-code MTU1 --status completed
@@ -1801,7 +1957,7 @@ bl finetune mtu usage records --spec-code MTU1 --status completed
 
 **示例**：按作业 ID 筛选并限制每页条数
 
-<a id="code-block-110"></a>
+<a id="code-block-122"></a>
 
 ```bash
 bl finetune mtu usage records --job-id ft-xxx --page-size 10
@@ -1815,7 +1971,7 @@ bl finetune mtu usage records --job-id ft-xxx --page-size 10
 
 **语法**
 
-<a id="code-block-111"></a>
+<a id="code-block-123"></a>
 
 ```bash
 bl finetune mtu usage total --spec-code <spec> [--job-id <id>] [--instance-id <id>] [--charge-type <type>] [--start-time <iso>] [--end-time <iso>]
@@ -1834,7 +1990,7 @@ bl finetune mtu usage total --spec-code <spec> [--job-id <id>] [--instance-id <i
 
 **示例**：查询 MTU1 的累计用量
 
-<a id="code-block-112"></a>
+<a id="code-block-124"></a>
 
 ```bash
 bl finetune mtu usage total --spec-code MTU1
@@ -1842,7 +1998,7 @@ bl finetune mtu usage total --spec-code MTU1
 
 **示例**：指定时间范围
 
-<a id="code-block-113"></a>
+<a id="code-block-125"></a>
 
 ```bash
 bl finetune mtu usage total --spec-code MTU1 --start-time 2026-03-01T00:00:00
@@ -1856,7 +2012,7 @@ bl finetune mtu usage total --spec-code MTU1 --start-time 2026-03-01T00:00:00
 
 **语法**
 
-<a id="code-block-114"></a>
+<a id="code-block-126"></a>
 
 ```bash
 bl finetune mtu usage summary [--job-id <id>] [--instance-id <id>] [--spec-code <spec>] [--charge-type <type>] [--start-time <iso>] [--end-time <iso>]
@@ -1875,7 +2031,7 @@ bl finetune mtu usage summary [--job-id <id>] [--instance-id <id>] [--spec-code 
 
 **示例**：汇总全部用量
 
-<a id="code-block-115"></a>
+<a id="code-block-127"></a>
 
 ```bash
 bl finetune mtu usage summary
@@ -1883,7 +2039,7 @@ bl finetune mtu usage summary
 
 **示例**：按规格汇总
 
-<a id="code-block-116"></a>
+<a id="code-block-128"></a>
 
 ```bash
 bl finetune mtu usage summary --spec-code MTU1
@@ -1891,7 +2047,7 @@ bl finetune mtu usage summary --spec-code MTU1
 
 **示例**：指定时间范围
 
-<a id="code-block-117"></a>
+<a id="code-block-129"></a>
 
 ```bash
 bl finetune mtu usage summary --start-time 2026-03-01T00:00:00 --end-time 2026-03-31T23:59:59

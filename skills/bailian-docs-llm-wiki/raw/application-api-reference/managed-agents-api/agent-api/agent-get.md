@@ -208,6 +208,10 @@ Skill ID
 
 编队条目，1-20 个；每项含 `type`、`id`、`version`
 
+`advisor`object / null
+
+Advisor 同步咨询配置；仅返回 `type` 与 `model`。未配置或已关闭时不返回该字段；若 `multiagent` 下无其他协作配置，则整个 `multiagent` 为 `null`
+
 `metadata`object
 
 业务自定义键值，不影响模型行为
@@ -263,6 +267,10 @@ Skill ID
       {"type": "self"},
       {"type": "agent", "id": "agent_researcher", "version": 3}
     ],
+    "advisor": {
+      "type": "enabled",
+      "model": "qwen3.8-max"
+    },
     "workflows": {
       "type": "enabled",
       "inline_agents": {"type": "enabled"},

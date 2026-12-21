@@ -18,7 +18,7 @@ Token Plan 的功能上线、模型支持、工具接入和计费权益调整记
 
 #### DeepSeek-V4.1-Flash-1214 上线
 
-`deepseek-v4.1-flash-1214` 已上线 Token Plan 个人版和团队版，模型能力为推理、视觉理解、文本生成，限时夜间五折。详见[个人版支持的模型](../../token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版支持的模型](../../token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)。
+`deepseek-v4.1-flash-1214` 已上线 Token Plan 个人版和团队版，模型能力为推理、视觉理解、文本生成，限时空闲时段五折。详见[个人版支持的模型](../../token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版支持的模型](../../token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)。
 
 <a id="release-2026-12-08-kimi-k3-1-pro"></a>
 
@@ -172,7 +172,7 @@ Qwen4-Max 正式上线，个人版和团队版均支持该模型。详见[个人
 
 #### 新增 DeepSeek-V4.1-Flash
 
-`deepseek-v4.1-flash-1017` 加入支持的模型，限时夜间五折。详见[个人版支持的模型](../../token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md#tppo-h-models)。
+`deepseek-v4.1-flash-1017` 加入支持的模型，限时空闲时段五折。详见[个人版支持的模型](../../token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md#tppo-h-models)。
 
 <a id="release-2026-10-10"></a>
 

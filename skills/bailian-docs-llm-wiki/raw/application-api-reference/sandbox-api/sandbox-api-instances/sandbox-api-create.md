@@ -38,6 +38,8 @@ POST`/sandboxes`
 
 实例生命周期时间，单位秒，取值范围 \[300,604800\]
 
+仅 `imageType` 为 `BASE` 时生效。
+
 `allow_internet_access`boolean可选
 
 是否允许实例访问公网

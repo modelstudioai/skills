@@ -6,9 +6,32 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-errors
 
 RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略。
 
-所有错误响应使用统一结构：
+<a id="判断请求是否成功"></a>
+
+<a id="parse-error"></a>
+
+## 判断请求是否成功
+
+1.  先检查 HTTP 状态和响应类型。[单库检索](knowledge/rag-api-retrieve.md)等接口失败时可直接从 JSON 顶层读取 `code` 和 `message`。
+2.  即使 HTTP 状态为 200，也要按接口说明检查 `success` 或 `status`。例如[文件详情](rag-api-data-import/rag-api-describe-file.md)返回 `status: 400` 时，记录 `code` 和 `requestId`。
+3.  [流式问答](knowledge/knowledgechat.md)需逐帧检查 `data:` 中的错误信息。保留请求标识（`request_id` 或 `requestId`），供排查时使用。
+
+单库检索的错误响应示例
 
 <a id="code-block"></a>
+
+```json
+{
+  "code": "Index.IndexNotExist",
+  "status_code": 400,
+  "message": "Index does not exist.",
+  "request_id": "req_xxx"
+}
+```
+
+如果响应包含嵌套的 `error` 对象，则读取 `error.code`、`error.message` 和可选的 `error.param`。例如
+
+<a id="code-block-2"></a>
 
 ```json
 {
@@ -48,6 +71,7 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 | code | HTTP | 说明 |
 | --- | --- | --- |
 | INVALID\_PARAMETER | 400 | 参数缺失或格式错误 |
+| `AclNotEnabled` | 400 | 对非企业版知识库传入了身份标签。详见[企业版知识库 ACL](../../application-user-guide/agent-context/knowledge-base/best-practices/rag-acl.md)。 |
 | UNAUTHORIZED | 401 | API Key 缺失或无效 |
 | FORBIDDEN | 403 | 无操作权限 |
 | KB\_NOT\_FOUND | 404 | 知识库不存在 |
@@ -59,6 +83,25 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 | EMBEDDING\_FAILED | 500 | 嵌入服务异常 |
 | RETRIEVAL\_TIMEOUT | 504 | 检索超时,建议降低 top\_k 或启用更小的重排模型 |
 | SYNC\_SOURCE\_UNREACHABLE | 502 | 数据源连接失败 |
+| `PreCheckError.RateLimitExceeded` | 429 | 同一业务空间内发起请求的用户过多，超出按用户维度的请求频率限制 |
+| `BadRequest.IdentityTags` | 400 | 知识检索的 `identity_tags` 与知识库索引中声明的身份标签字段不匹配 |
+
+<a id="在线参数干预错误码"></a>
+
+<a id="h-ragapi-errors-runtime-overrides"></a>
+
+## 在线参数干预错误码
+
+| code | HTTP | 典型场景 | `message` 示例 |
+| --- | --- | --- | --- |
+| `InvalidParameter` | 400 | 知识检索 `query_history` 非数组或元素结构非法 | `query_history must be an array` / `... Each element in query_history must be a JSON object.` |
+| `InvalidParameter` | 400 | 知识检索 `query_history` 超条数上限 | `Parameter(query_history.size) exceeds the limit of (60)` |
+| `InvalidParameter` | 400 | 知识检索在线 `enable_kb_router` 非布尔值 | `enable_kb_router must be a boolean` |
+| `InvalidParameter` | 400 | 知识检索在线 `kb_router_model` 为空或不在平台白名单 | `kb_router_model must be a non-blank string` / `kb_router_model is not supported: <model>` |
+| `InvalidParameter` | 400 | 知识检索在线 `hybrid_rerank` 非 JSON 对象 | `hybrid_rerank must be an object` |
+| `InvalidParameter` | 400 | 知识检索在线顶层 `rerank_top_n` 非整数或越界 | `rerank_top_n must be an integer` / `rerank_top_n must in [1, 20]` |
+| `ParamField.Error` | 400 | 知识问答在线参数类型不匹配、越界或向非空字段传 `null` | `temperature must be in [0.0, 2.0]` / `max_completion_tokens must be > 0` / `session_file_max_parse_length must be > 0` |
+| `ParamValue.Error` | 400 | 知识问答在线参数业务校验失败（模型不在白名单、知识库未绑定/重复、单库调优非法或过滤条件超 20 条） | `Requested agent_model '<model>' is not supported` / `kb not bound to agent: kb_xxx` / `duplicate kb id in kb_search_configs: kb_xxx` |
 
 <a id="wiki-相关错误码"></a>
 
@@ -66,13 +109,13 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 
 ## Wiki 相关错误码
 
-旗舰版知识库开启 Wiki 与 Wiki 检索相关错误码如下。实际响应中 `code` 可能带服务名前缀（如 `Index.WikiConfigInvalid`）。Wiki 配置的请求字段使用 camelCase（如 `wikiAutoUpdate`、`synthesisModelId`），但校验失败时 `message` 中的字段名为 snake\_case（如 `wiki_auto_update`、`synthesis_model_id`），需注意映射。
+旗舰版和企业版知识库开启 Wiki 与 Wiki 检索相关错误码如下。实际响应中 `code` 可能带服务名前缀（如 `Index.WikiConfigInvalid`）。Wiki 配置的请求字段使用 camelCase（如 `wikiAutoUpdate`、`synthesisModelId`），但校验失败时 `message` 中的字段名为 snake\_case（如 `wiki_auto_update`、`synthesis_model_id`），需注意映射。
 
 | code | HTTP | 说明 |
 | --- | --- | --- |
 | `WikiNotEnabled` | 400 | Wiki 检索时服务绑定的知识库未全部开启 Wiki |
 | `WikiPreconditionNotMet` | 400 | 知识库不存在、不属于当前账号、已被删除，或知识库服务尚未就绪 |
-| `WikiEditionNotSupported` | 400 | 开启 Wiki 时知识库不是旗舰版；或降配为标准版的同时要求开启 |
+| `WikiEditionNotSupported` | 400 | 开启 Wiki 需要旗舰版或企业版。降配至标准版时不能同时开启 Wiki。 |
 | `WikiSceneNotSupported` | 400 | 开启 Wiki 时知识场景不是 `basic_document_qa` |
 | `WikiOperationConflict` | 409 | 开启中要求关闭、关闭中要求开启，或有其他 Wiki 操作进行中 |
 | `WikiConfigInvalid` | 400 | Wiki 配置键非法，如缺少 `extraction` 组、`synthesisModelId` 缺失或不在候选清单、`extractionGranularity` 取值非法、指令超长，按 `message` 里的字段名定位 |

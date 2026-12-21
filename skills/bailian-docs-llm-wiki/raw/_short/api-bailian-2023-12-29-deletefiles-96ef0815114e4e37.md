@@ -2,7 +2,7 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-deletefiles
 ---
 
-# DeleteFiles
+# DeleteFiles - 批量删除文件
 
 批量删除文件
 

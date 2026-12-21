@@ -21,9 +21,22 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-event-stream
 | `tool_call` / `tool_call_output` | 内置工具调用请求与执行结果 |
 | `mcp_call` / `mcp_call_output` | MCP 工具调用请求与执行结果 |
 | `tool_approval_request` | 工具审批请求。当工具需要审批时单独发送一次，`data` 携带 `batch_id`、`call_id`、`name`、`arguments`、`tool_type`（`builtin` 或 `mcp`，MCP 额外含 `server_label`）。是否需要审批以本事件为准 |
-| `tool_approval_response` | **该事件是双向的**：既可由客户端上行提交裁决，也可由服务端下行补发。当会话处于 `requires_action` 时若发送纯 `interrupt`，服务端会为当前批次内所有尚未执行的调用（含已裁决但因批次未收齐而未执行的调用）补发一条 `role=user`、`type=tool_approval_response`、`result=deny` 的下行事件，并伴随对应的 `tool_call_output` / `mcp_call_output`（`is_error=true`），用于把审批卡片置为终态 |
+| `tool_approval_response` | **该事件是双向的**：既可由客户端上行提交裁决，也可由服务端下行补发。当会话处于 `requires_action` 时若发送纯 `interrupt`，服务端会为当前批次内全部尚未执行的调用（含已裁决但因批次未收齐而未执行的调用）补发一条 `role=user`、`type=tool_approval_response`、`result=deny` 的下行事件，并伴随对应的 `tool_call_output` / `mcp_call_output`（`is_error=true`），用于把审批卡片置为终态 |
 | `session_status` | 会话状态变更，携带 `stop_reason` 与本轮用量 `turn_usage`（详见 [管理会话](managed-agents-session-operations.md) 和 [订阅 Event SSE 事件流](../../../../application-api-reference/managed-agents-api/session-api/event-sse-stream.md#h-es-turn-usage)） |
 | `error` | 运行期错误。错误详情位于 Message 顶层的 `error` 对象中，通过 `error.code` 和 `error.message` 读取；不在 `content[].data` 中。例如 `pending_tool_approval_unresolved`、`invalid_tool_approval`。此类错误不是 `POST /sessions/{session_id}/events` 的同步 4xx 响应，需要通过事件流或 `GET /events?types=error` 获取 |
+
+<a id="advisor-线程事件"></a>
+
+### Advisor 线程事件
+
+启用 Advisor 后，Advisor 在 Session 内以独立子线程运行，线程的 `agent.id` 与 `agent.name` 固定为 `bailian.advisor`，`parent_thread_id` 指向主线程。
+
+| type | 说明 |
+| --- | --- |
+| `thread_message_sent` | 归属 Advisor 线程，`role` 为 `assistant`，`content` 为建议文本；`metadata` 包含 `advisor_call_id`、`to_session_thread_id`、`to_agent_name`（固定为 `Coordinator`） |
+| `thread_message_received` | 归属主线程，`role` 为 `assistant`，`content` 为建议文本；`metadata` 包含 `advisor_call_id`、`from_session_thread_id`、`from_agent_name`（固定为 `bailian.advisor`）、`result_event_id` |
+
+`model_request_start` / `model_request_end` 记录 Advisor 模型调用，仅持久化，不通过 SSE 或 Webhook 推送；可通过[列出 Event](../../../../application-api-reference/managed-agents-api/session-api/event-list.md)查询。会话配置更新产生的 `session_updated` 事件中，`data.agent.multiagent.advisor` 同样仅暴露 `type` 与 `model`。
 
 <a id="客户端发送事件"></a>
 
@@ -102,7 +115,7 @@ client.sessions().events().send("sesn_xxx",
 这个顺序会直接影响审批链路：`tool_call` 的审批请求只在产生时发送一次。若先 `POST` 消息、再建立事件流，快速任务可能在订阅建立前就已挂起，客户端会错过该请求。推荐时序为：
 
 1.  先用一条连接通过 `GET /events/stream` 建立 SSE 事件流。
-2.  再用另一条连接 `POST` 用户事件。
+2.  再用另一条连接 `POST` 该事件。
 3.  若断线或错过事件，先 `GET /sessions/{session_id}` 读取 `stop_reason.pending_batch_id` 与 `pending_call_ids`，再以 `GET /events?types=tool_approval_request&order=desc` **倒序**拉取事件；客户端按 `batch_id` 过滤并以 `call_id` 对齐，凑齐 `pending_call_ids` 后即可停止，据此还原审批卡片。第一页未凑齐时，读取响应中的 `next_page`；其非空时，将该值按不透明字符串进行 URL 编码，并作为下一次请求的 `page=<next_page>` 参数，同时保持相同的 `types=tool_approval_request`、`order=desc` 和 `limit`——Event List 默认 `order=asc`、每页 20 条，不倒序、不翻页时历史较长会永远读不到当前批次。是否需要审批以 `stop_reason` 为准：只要 Session 仍返回 `requires_action`，就表示存在待裁决调用。刚发生状态变化时，若 Session 快照或过滤后的事件列表仍未反映最新状态（刚产生的事件可能有短暂延迟），应在有限窗口内重试拉取，**不要**把一次空结果当作"无需审批"。
 
 **恢复示例（历史超过一页）**：会话历史已有 30 条 `tool_approval_request`，Session 返回 `pending_batch_id=response_xxx:9f2c...`、`pending_call_ids=["call_3"]`。倒序拉取：
@@ -168,7 +181,7 @@ data: {"type":"session_status","content":[{"type":"data","data":{"session_status
 >
 > 同一请求内的多条 `tool_approval_response` 必须属于同一个 `batch_id`。因此看到 `requires_action` 后，请先完成当前批次审批（`tool_approval_response`），或单独发送 `interrupt` 结束整批（不要与 `tool_approval_response` 同发），再继续聊天。
 
-**契约用例一（`message` + `tool_approval_response` → `pending_tool_approval_unresolved`）**——在 `pending_call_ids` 为 `["call_xxx"]` 时混在同一次 POST：
+**契约用例一（`message` + `tool_approval_response` 触发 `pending_tool_approval_unresolved`）**——在 `pending_call_ids` 为 `["call_xxx"]` 时混在同一次 POST：
 
 <a id="code-block-5"></a>
 
@@ -187,7 +200,7 @@ data: {"type":"session_status","content":[{"type":"data","data":{"session_status
 
 裁决不消费，随后本次运行以 `pending_tool_approval_unresolved` 反馈，`GET /sessions/{session_id}` 仍返回 `requires_action` 且 `pending_call_ids` 仍为 `["call_xxx"]`（与提交前一致）。
 
-**契约用例二（`interrupt` + `tool_approval_response` → `invalid_tool_approval`）**——在 `pending_call_ids` 为 `["call_xxx"]` 时混在同一次 POST：
+**契约用例二（`interrupt` + `tool_approval_response` 触发 `invalid_tool_approval`）**——在 `pending_call_ids` 为 `["call_xxx"]` 时混在同一次 POST：
 
 <a id="code-block-6"></a>
 
@@ -365,11 +378,11 @@ curl -X POST "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentst
 
 ### interrupt 后的服务端下行事件
 
-在 `requires_action` 下发送纯 `interrupt` 时，服务端会为当前批次内所有尚未执行的调用补发中断终态，包括此前已经裁决、但因批次尚未收齐而未执行的调用；每个调用都会收到一条下行 `tool_approval_response`（`role=user`、`result=deny`）及对应的 `tool_call_output` / `mcp_call_output`（`is_error=true`）。客户端据此把对应审批卡片置为终态。严格解析器应识别下行 `tool_approval_response`，否则会丢事件、卡片可能一直显示待确认。
+在 `requires_action` 下发送纯 `interrupt` 时，服务端会为当前批次内全部尚未执行的调用补发中断终态，包括此前已经裁决、但因批次尚未收齐而未执行的调用；每个调用都会收到一条下行 `tool_approval_response`（`role=user`、`result=deny`）及对应的 `tool_call_output` / `mcp_call_output`（`is_error=true`）。客户端据此把对应审批卡片置为终态。严格解析器应识别下行 `tool_approval_response`，否则会丢事件、卡片可能一直显示待确认。
 
 **契约用例（部分裁决后中断）**：同批有 `call_1`、`call_2` 两个待审批调用，先提交 `call_1` 的 `allow`（`call_2` 仍待裁决），再发送纯 `interrupt`。由于批次尚未收齐，`call_1` 虽已裁决但尚未执行；服务端会为 `call_1`、`call_2` **两者**补发中断终态——各自收到一条下行 `tool_approval_response`（`result=deny`）与配对工具输出（`is_error=true`）。客户端应把 `call_1` 的审批卡片也置为终态，不得保留为"已批准将执行"。
 
-下行 `tool_approval_response` 的 `data` 含 `deny_message`，工具输出事件的 `is_error` 写在 **Message 顶层**（不是 `content[].data` 里）、`data` 为 `ToolCallOutput` / `McpCallOutput`（至少含 `call_id` 与 `output`）。用户中断时，服务端用固定文案 `The tool call has been interrupted by the user.` **同时**写入下行审批响应的 `deny_message` 与配对工具输出的 `output`。据此还原时应读取顶层 `is_error` 判断成败、读取 `data.output` 取中断输出。
+下行 `tool_approval_response` 的 `data` 含 `deny_message`，工具输出事件的 `is_error` 写在 **Message 顶层**（不是 `content[].data` 里）、`data` 为 `ToolCallOutput` / `McpCallOutput`（至少含 `call_id` 与 `output`）。调用方中断时，服务端用固定文案 `The tool call has been interrupted by the user.` **同时**写入下行审批响应的 `deny_message` 与配对工具输出的 `output`。据此还原时应读取顶层 `is_error` 判断成败、读取 `data.output` 取中断输出。
 
 假设 `pending_call_ids` 为 `["call_xxx"]`（内置工具），发送 `{"input":[{"role":"user","type":"interrupt"}]}` 后，流中出现（真实中断序列）：
 

@@ -109,7 +109,7 @@
       ],
       "versionTag": "MAJOR",
       "maxOutputTokens": 1048576,
-      "latestOnlineAt": "2026-11-19T14:00:05.918+00:00",
+      "latestOnlineAt": "2026-11-19T14:00:05.000+00:00",
       "contextWindow": 1048576,
       "maxInputTokens": 1048576,
       "inferenceProvider": "aliyun-bailian",

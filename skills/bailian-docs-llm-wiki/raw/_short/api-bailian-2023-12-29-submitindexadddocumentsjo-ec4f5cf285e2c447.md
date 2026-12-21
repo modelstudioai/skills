@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-submi
 
 向指定知识库中追加导入已解析的文件。
 
+先使用 [DescribeFile](api-bailian-2023-12-29-describefile-020886c28a208bf2.md) 核对源文件，再提交追加任务。使用 [GetIndexJobStatus](api-bailian-2023-12-29-getindexjobstatus-1e88b6ccfffe0fe4.md) 和 [ListIndexDocuments](api-bailian-2023-12-29-listindexdocuments-9f0db0388c421903.md) 验证导入结果。
+
 <a id="接口说明"></a>
 
 <a id="api-detail-51"></a>
@@ -112,8 +114,8 @@ POST /{WorkspaceId}/index/add_documents_to_index HTTP/1.1
   },
   "Status": "200",
   "Success": true,
-  "Message": "Required parameter(%s) missing or invalid, please check the request parameters.",
-  "Code": "Index.InvalidParameter"
+  "Message": "success",
+  "Code": "Success"
 }
 ```
 

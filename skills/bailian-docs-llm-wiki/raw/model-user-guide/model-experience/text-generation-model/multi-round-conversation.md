@@ -786,12 +786,12 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
 
 ## 思考模型的多轮对话
 
-将模型回复加入 `messages` 时，把回复正文放在 `assistant` 消息的 `content` 字段中。是否回传思考过程取决于模型和使用场景。
+将模型回复加入 `messages` 时，把回复正文放在 `assistant` 消息的 `content` 字段中。不要将思考过程拼接到 `content` 中。
 
--   本节示例使用 `qwen4-max`。该模型默认会读取回传的历史思考过程。要保留思考过程，请将每轮返回的 `reasoning_content` 原样放在该轮的 `assistant` 消息中。历史思考会计入输入 Token。
--   如果只需保留回复正文，可以像下例一样省略 `reasoning_content`。不要将思考过程拼接到 `content` 中。
+-   如需模型参考历史思考过程，请将每轮返回的 `reasoning_content` 原样放在该轮的 `assistant` 消息中，并确保已开启 `preserve_thinking`。模型读取的历史思考会计入输入 Token。
+-   如果只需保留回复正文，可以像下例一样省略 `reasoning_content`。
 
-使用其他模型时，请先确认模型是否支持 `preserve_thinking` 及其默认值。详情请参见[传递思考过程](deep-thinking.md#jln7docdq5et5)。
+本节示例使用的模型默认开启 `preserve_thinking`。如需更换模型，请参见[传递思考过程](deep-thinking.md#jln7docdq5et5)，确认模型是否支持该参数及其默认值。
 
 <a id="code-block-10"></a>
 

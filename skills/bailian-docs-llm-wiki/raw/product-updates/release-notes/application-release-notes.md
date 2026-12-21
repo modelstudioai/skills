@@ -44,6 +44,44 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 <a id="变更"></a>
 
+<a id="release-2026-12-17"></a>
+
+<a id="2026-12-17"></a>
+
+<a id="h-agent-updates-2026-12-17"></a>
+
+### 2026-12-17
+
+新增
+
+<a id="知识检索与知识问答-统一支持在线参数干预"></a>
+
+<a id="h-rag-online-param-override-2026-12-17"></a>
+
+#### 知识检索与知识问答：统一支持在线参数干预
+
+知识检索（`/api/v1/indices/knowledge/search`）与知识问答（`/api/v2/apps/knowledge/chat`）统一支持单次请求级在线参数干预，无需重新修改和发布服务配置即可动态调优：
+
+-   **统一合并语义**：`kb_search_configs[].search_filters` 走 AND-merge（在服务预设过滤基础上追加收窄，传 `[]` 不清空），其余开放调优参数均走 Replace（在线优先覆盖，未传沿用已发布服务配置）。
+-   **知识检索**：新增多轮对话历史 `query_history` 辅助改写，支持在线覆盖顶层路由与混排参数（`enable_kb_router`、`kb_router_model`、`intent_prompt`、`hybrid_rerank`、`rerank_top_n`）及单库召回、重排与权重配置。
+-   **知识问答**：`parameters.agent_options` 支持在线切换主模型（`agent_model`）、动态开关深度思考（`enable_thinking`）、调节采样温度与最大输出长度、自定义提示词与生成开关、会话文件解析配置以及单库检索调优。
+
+相关文档：[知识检索 API](../../application-api-reference/rag-api/knowledge/knowledgesearch.md#section-online-param-override)、[知识问答 API](../../application-api-reference/rag-api/knowledge/knowledgechat.md#section-online-param-override)
+
+<a id="evolution-在线评测上线"></a>
+
+<a id="h-agenteval-log-1217"></a>
+
+<a id="h-agent-update-2026-12-17-1"></a>
+
+#### Evolution：在线评测上线
+
+##### 新功能
+
+-   评测 - 在线评测功能上线，支持以应用观测采集的线上 Trace 为数据源送入评估器评测，持续监控应用上线后的输出质量，适合运行态质量监控与线上回归发现
+
+详见[评测任务](../../application-user-guide/agent-governance/agenteval/agenteval-evaluation/agenteval-evaluation-task.md#h-agenteval-task-online)和[应用观测](../../application-user-guide/agent-governance/agenteval/agenteval-observability/agenteval-observation.md#h-agenteval-obs-online-evaluation)。
+
 <a id="release-2026-12-09"></a>
 
 <a id="2026-12-09"></a>
@@ -113,6 +151,30 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 详见[订阅 Event SSE 事件流](../../application-api-reference/managed-agents-api/session-api/event-sse-stream.md#h-es-turn-usage)。
 
+<a id="release-2026-12-03"></a>
+
+<a id="2026-12-03"></a>
+
+<a id="h-agent-updates-2026-12-03"></a>
+
+### 2026-12-03
+
+新增
+
+<a id="evolution-应用观测支持-managed-agent"></a>
+
+<a id="h-agenteval-log-1203"></a>
+
+<a id="h-agent-update-2026-12-03-1"></a>
+
+#### Evolution：应用观测支持 Managed Agent
+
+##### 新功能
+
+-   应用观测支持 Managed Agent，支持查看 Agent 指标、会话和 Trace 的监控与观测
+
+详见[应用观测](../../application-user-guide/agent-governance/agenteval/agenteval-observability/agenteval-observation.md#h-agenteval-obs-managed-agent)。
+
 <a id="release-2026-12-02"></a>
 
 <a id="2026-12-02"></a>
@@ -135,6 +197,20 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 -   在线调用知识检索工具时，可通过 `kb_search_configs` 按知识库和文档标签过滤本次检索结果。
 
 详见[新版智能体](../../application-user-guide/agent-development/llm-application/new-single-agent-application.md#h-agent2-memory-add)和[在线调用时按知识库标签过滤](../../application-user-guide/agent-development/llm-application/new-single-agent-application.md#h-agent2-kb-filter)。
+
+<a id="evolution-自进化上线"></a>
+
+<a id="h-agenteval-log-1202"></a>
+
+<a id="h-agent-update-2026-12-02-evolution"></a>
+
+#### Evolution：自进化上线
+
+##### 新功能
+
+-   自进化功能上线，支持从预设场景体验或关联百炼智能体，按周期分析调用记录和业务反馈，生成并验证 Prompt 或 Skill 的改进方案
+
+详见[自进化](../../application-user-guide/agent-governance/agenteval/agenteval-self-evolution.md)。
 
 <a id="release-2026-11-30"></a>
 
@@ -184,7 +260,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 -   知识检索新增 Wiki 检索服务，与 Chunk 检索并列；知识问答可同时使用普通知识检索与 Wiki 检索。
 -   Wiki 抽取模型按实际输入/输出 Token 独立计费，不包含在知识库规格费用或知识库免费额度内。
 
-详见[Wiki 与本体知识图谱](../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md)和[计费说明](../../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-wiki.md#h-ragwiki-billing)。
+详见[Wiki 与本体知识图谱](../../application-user-guide/agent-context/knowledge-base/best-practices/rag-wiki.md)和[计费说明](../../application-user-guide/agent-billing/billing-for-knowledge-base.md#h-ragbilling-model-wiki)。
 
 <a id="release-2026-11-23"></a>
 
@@ -348,6 +424,30 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 ##### 新功能
 
 -   会话级 Agent 配置覆盖与 MCP 请求头：创建会话时可通过 `agent` 对象覆盖系统提示词、工具、MCP Server 与技能，并通过 `mcp_configs` 为指定 MCP Server 注入自定义请求头。详见[发起会话](../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-session-event.md)。
+
+<a id="release-2026-10-12"></a>
+
+<a id="2026-10-12"></a>
+
+<a id="h-agent-updates-2026-10-12"></a>
+
+### 2026-10-12
+
+新增
+
+<a id="evolution-prompt-优化智能优化上线"></a>
+
+<a id="h-agenteval-log-1012"></a>
+
+<a id="h-agent-update-2026-10-12-1"></a>
+
+#### Evolution：Prompt 优化智能优化上线
+
+##### 新功能
+
+-   应用优化 - Prompt 优化 - 智能优化功能上线，支持基于评测集或评测任务结果优化 Prompt
+
+详见[应用优化](../../application-user-guide/agent-governance/agenteval/agenteval-optimization.md)。
 
 <a id="release-2026-10-08"></a>
 
@@ -625,7 +725,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 ##### 新功能
 
--   百炼 CLI 支持 Managed Agent：可通过 `bl managed-agent` 管理 Agent、环境、会话等资源。详见[使用 CLI](https://help.aliyun.com/zh/model-studio/managed-agents-cli)。
+-   百炼 CLI 支持 Managed Agent：可通过 `bl managed-agent` 管理 Agent、环境、会话等资源。详见[使用 CLI](../../application-user-guide/agent-development/managed-agents/managed-agents-start-using/managed-agents-ai-native.md#cli)。
 
 <a id="release-2026-08-18"></a>
 
@@ -716,7 +816,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 -   RAG 知识库文档上线
 
-详见[RAG 快速开始](../../application-user-guide/agent-context/knowledge-base/rag-start-using/quickstart.md)。
+详见[RAG 快速开始](../../application-user-guide/agent-context/knowledge-base/quickstart.md)。
 
 <a id="release-2026-07-21"></a>
 
@@ -918,11 +1018,11 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 新增
 
-<a id="应用-多模态交互开发套件-多模态交互开发套件服务端-java-sdk-上线"></a>
+<a id="应用-多模态交互-agent-多模态交互-agent-服务端-java-sdk-上线"></a>
 
 <a id="h-agent-update-2026-04-28-model-43"></a>
 
-#### 应用 - 多模态交互开发套件：多模态交互开发套件服务端 Java SDK 上线
+#### 应用 - 多模态交互 Agent：多模态交互 Agent 服务端 Java SDK 上线
 
 新增服务端 Java SDK，含下载安装、关键接口与代码示例，[了解详情](../../_short/multimodal-sdk-java-717ff851b1334deb.md#8017a962a1ysj)
 
@@ -954,11 +1054,11 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 新增
 
-<a id="应用-多模态交互开发套件-多模态交互开发套件移动端-android-sdk-上线"></a>
+<a id="应用-多模态交互-agent-多模态交互-agent-移动端-android-sdk-上线"></a>
 
 <a id="h-agent-update-2026-04-14-model-46"></a>
 
-#### 应用 - 多模态交互开发套件：多模态交互开发套件移动端 Android SDK 上线
+#### 应用 - 多模态交互 Agent：多模态交互 Agent 移动端 Android SDK 上线
 
 新增移动端 Android SDK，含下载安装、关键接口与代码示例，[了解详情](../../_short/multimodal-sdk-android-5c6fac2dfb609de2.md)
 
@@ -972,13 +1072,13 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 新增
 
-<a id="多模态交互-sdk-rtos-c-sdk-新增-license-模式"></a>
+<a id="多模态交互-agent-rtos-c-sdk-新增-license-模式"></a>
 
 <a id="h-agent-update-2026-04-09-model-47"></a>
 
-#### 多模态交互 SDK：RTOS C SDK 新增 License 模式
+#### 多模态交互 Agent：RTOS C SDK 新增 License 模式
 
-多模态交互开发套件 RTOS C SDK 新增 License 模式，覆盖嵌入式硬件半托管/全托管接入，[了解详情](../../_short/mmi-rtos-sdk-dbfd414713bc31c9.md)
+多模态交互 Agent RTOS C SDK 新增 License 模式，覆盖嵌入式硬件半托管/全托管接入，[了解详情](../../_short/mmi-rtos-sdk-dbfd414713bc31c9.md)
 
 <a id="release-2026-04-07"></a>
 
@@ -1070,13 +1170,13 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 新增
 
-<a id="多模态交互开发套件-多模态交互开发套件新增-linux-c-sdk"></a>
+<a id="多模态交互-agent-多模态交互-agent-新增-linux-c-sdk"></a>
 
 <a id="h-agent-update-2026-02-28-model-53"></a>
 
-#### 多模态交互开发套件：多模态交互开发套件新增 Linux C++ SDK
+#### 多模态交互 Agent：多模态交互 Agent 新增 Linux C++ SDK
 
-多模态交互开发套件新增 Linux C++ SDK 文档，含下载安装与关键接口示例，[了解详情](../../_short/multimodal-sdk-linux-01023efc79c79f6c.md#985cb1a0a4zdz)
+多模态交互 Agent 新增 Linux C++ SDK 文档，含下载安装与关键接口示例，[了解详情](../../_short/multimodal-sdk-linux-01023efc79c79f6c.md#985cb1a0a4zdz)
 
 <a id="release-2026-02-10"></a>
 
@@ -1138,13 +1238,13 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 上线官方 MCP 服务，支持平台内集成与外部第三方接入（如 Amap Maps），[了解详情](../../application-user-guide/agent-store/model-context-protocol/official-and-third-party-mcp.md)
 
-<a id="多模态交互开发套件-多模态交互开发套件新增-android-ios-lite-sdk"></a>
+<a id="多模态交互-agent-多模态交互-agent-新增-android-ios-lite-sdk"></a>
 
 <a id="h-agent-update-2026-02-06-model-58"></a>
 
-#### 多模态交互开发套件：多模态交互开发套件新增 Android/iOS Lite SDK
+#### 多模态交互 Agent：多模态交互 Agent 新增 Android/iOS Lite SDK
 
-新增多模态交互开发套件 Android/iOS Lite SDK 与音色列表，[了解详情](../../_short/multimodal-sdk-android-lite-1bbba5851c5ac89d.md#d2dba24286nyf)
+新增多模态交互 Agent Android/iOS Lite SDK 与音色列表，[了解详情](../../_short/multimodal-sdk-android-lite-1bbba5851c5ac89d.md#d2dba24286nyf)
 
 <a id="release-2026-02-05"></a>
 
@@ -1239,11 +1339,11 @@ Retrieve 接口新增排序模型选项与指令干预模式，平台检索能�
 
 新增
 
-<a id="应用-多模态交互开发套件-多模态交互开发套件应用配置上线"></a>
+<a id="应用-多模态交互-agent-多模态交互-agent-应用配置上线"></a>
 
 <a id="h-agent-update-2026-01-21-model-63"></a>
 
-#### 应用 - 多模态交互开发套件：多模态交互开发套件应用配置上线
+#### 应用 - 多模态交互 Agent：多模态交互 Agent 应用配置上线
 
 应用配置页面支持语音交互、理解与生成、技能、Agent 四大模块配置，[了解详情](../../_short/multimodal-app-configuration-8919f99b339e17da.md#a45151c0cfuyw)
 

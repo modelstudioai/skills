@@ -126,5 +126,23 @@ WebSocket`wss://WorkspaceId.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/realtime?
 -   [Python SDK](realtime-websocket-python-sdk-qwen-livetranslate-8af00207378f749b.md)
 -   [Java SDK](qwen-livetranslate-java-sdk-7300d52ae3d2839e.md)
 -   [C# SDK](qwen-livetranslate-csharp-sdk-7dc0bd18d993e44e.md)
+-   [PHP SDK](qwen-livetranslate-php-sdk-a7094d961ce2bfc8.md)
+
+<a id="常见问题"></a>
+
+## 常见问题
+
+<a id="调用-qwen3-8-livetranslate-flash-realtime-时-发送-session-update-后断连并报-1006-如何排查"></a>
+
+<a id="faq-session-update-close-1006"></a>
+
+### 调用 qwen3.8-livetranslate-flash-realtime 时，发送 session.update 后断连并报 1006，如何排查？
+
+如果还没收到 `session.updated` 就报 `1006`，说明客户端未收到关闭帧。请核对发出的 JSON 和 WebSocket 帧类型，记录 `error` 事件，再直连百炼对比，检查代理或网关是否提前断开连接或未转发消息。例如，`output_modalities` 取值无效时，服务端先发送 `error`，再以 `1007` 关闭连接。
+
+请求有效时，以下两种配置都能收到 `session.updated`。
+
+-   **语音检测**`session.audio.input.turn_detection.type` 支持 `speaker_detection`（默认）和 `server_vad`。如果 `server_vad` 没生效，请检查是否沿用了 3.5 的 `session.turn_detection`。3.8 会忽略该字段并使用默认值。
+-   **纯文本模式**将 `session.output_modalities` 设为 `["text"]` 时，也可以在 `session.audio.output` 中指定有效的 `voice`。
 
 ![](data:image/png;base64,)

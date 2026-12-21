@@ -6,13 +6,15 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-add-file
 
 上传文件的最后一步。在通过 OSS 上传文件内容后，调用此接口将文件注册到数据中心。
 
+先[申请租约](rag-api-upload-lease.md)并完成上传。注册成功后，使用返回的文件 ID [检查解析状态](rag-api-describe-file.md)。
+
 <a id="前提"></a>
 
 <a id="h-ragapi-add-file-prereq"></a>
 
 ## 前提
 
-已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/?tab=model#/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
+已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
 
 <a id="接口"></a>
 

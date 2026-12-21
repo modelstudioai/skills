@@ -6,13 +6,15 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-list-chunks
 
 分页查询知识库中的切片。
 
+切片列表是管理视图，不按访问者身份执行 ACL 过滤。受限内容的业务查询应按[身份规则](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-acl.md)调用 [Search](../knowledge/knowledgesearch.md) 或 [Chat](../knowledge/knowledgechat.md)。
+
 <a id="前提"></a>
 
 <a id="h-ragapi-list-chunks-prereq"></a>
 
 ## 前提
 
-已完成 Endpoint 与鉴权配置，详见 [API 总览](../rag-api-overview.md)和[认证](../rag-api-authentication.md)。
+用业务空间 ID 配置 [Knowledge API 地址](../rag-api-overview.md#h-ragapi-overview-endpoint)，并使用同一空间的[百炼 API Key 鉴权](../rag-api-authentication.md)。
 
 <a id="接口"></a>
 

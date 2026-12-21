@@ -376,9 +376,9 @@ for line in open("/root/webhook_hits.jsonl"):
 
 > **警告**
 >
-> **当前行为：`deployment_run.*` 事件暂不投递**。创建接口接受 `deployment_run.started / succeeded / failed` 订阅名，但触发 deployment run 后这些事件本身不会投递；其产生的 session 事件（`session.status_run_started` / `session.status_idled`）正常投递。
+> `deployment_run.*` 事件仅在定时触发时投递。手动触发（`POST /deployments/{deployment_id}/run`）不投递这 3 个事件，只投递该次运行产生的 Session 事件。`deployment_run.succeeded` 在该次运行创建 Session 成功时即投递，不代表运行完成；`deployment_run.failed` 在未创建 Session 时投递。3 个事件的 `data.id` 都是 Deployment Run ID。
 >
-> 对“任务跑完通知我”这个场景的落地建议：**用 `session.status_idled`（`data.id` 为该 run 创建的 session）作为完成信号，再按需反查 runs 接口拿状态**，是当前可靠的路径；任何事件类型在成为生产依赖前，先用自己的接收端验证一遍。
+> 对「任务跑完通知我」这个场景：用 `session.status_idled`（`data.id` 为该 run 创建的 session）作为完成信号，再按需反查[运行记录](../application-api-reference/managed-agents-api/deployment-api/deployment-list-runs.md)拿状态；需要 `session_id` 时，按 `deployment_run.succeeded` 的 `data.id` 调用[获取 Deployment Run](../application-api-reference/managed-agents-api/deployment-api/deployment-get-run.md)。
 
 <a id="日常运维"></a>
 
@@ -406,7 +406,7 @@ curl -s "$AGENTSTUDIO_URL/webhook_endpoints" -H "Authorization: Bearer $DASHSCOP
 > **当前 `last_success_at` / `last_failure_at` 存在约 8 小时偏差**（时区序列化问题）：真实失败发生在 15:39 UTC 时，`last_failure_at` 记为 07:39 UTC，而同一响应的 `updated_at` 是正确的 15:39 UTC。计算健康延迟时以 `updated_at` 为准，不要直接用这两个时间戳；字段修复前先做 8 小时校正再比较。
 
 -   `consecutive_fail` **是连续失败计数**，成功一次即归零；逼近 20 就是禁用前兆，值得接告警。
--   **轮换密钥**：`POST /webhook_endpoints/{id}/reset_secret` → 响应返回新 secret（旧 secret 立即失效，接收端要能热切换，或选择业务低峰做）。
+-   **轮换密钥**：调用 `POST /webhook_endpoints/{id}/reset_secret`，响应返回新 secret（旧 secret 立即失效，接收端要能热切换，或选择业务低峰做）。
 -   **删除**：`DELETE /webhook_endpoints/{id}`（200，真删除；对比：Agent/Deployment 只能 archive 不能删）。
 -   **改 url / 改订阅事件用** `PUT /webhook_endpoints/{id}`（body 传 `description` / `url` / `events`，缺省字段不变；不会轮换 secret）。另有 `POST /{id}/enable` / `POST /{id}/disable` 启停、`GET /{id}/events` 查最近 7 天投递历史。
 -   订阅变更不补发历史事件——新订阅只对之后发生的事件生效。
@@ -424,7 +424,7 @@ curl -s "$AGENTSTUDIO_URL/webhook_endpoints" -H "Authorization: Bearer $DASHSCOP
 | 跑完了/挂了通知服务器 | **Webhook（本篇）** |
 | 通知里带业务结果 | Webhook 给信号（`data.id`），反查接口拿内容 |
 
-接收端工程清单（按优先级）：验签（剥前缀解码 key + 原始字节 + 时间窗 + 恒定时间比较）→ 幂等去重（按 event id）→ 按需反查（`data.id`）→ 5 秒内响应、重活异步 → systemd 常驻（不要依赖 nohup）→ 监控 `consecutive_fail`。
+接收端工程清单（按优先级）：验签（剥前缀解码 key + 原始字节 + 时间窗 + 恒定时间比较）；幂等去重（按 event id）；按需反查（`data.id`）；5 秒内响应、重活异步；systemd 常驻（不要依赖 nohup）；监控 `consecutive_fail`。
 
 Webhook 是各资源状态变更的统一出口：session、agent、deployment、environment、vault 的管控面动作都有对应事件。把本篇的接收端骨架加上路由分发，就能长成一个轻量的“资源变更总线”。
 

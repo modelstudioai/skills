@@ -2,13 +2,13 @@
 source_url: https://help.aliyun.com/zh/model-studio/best-practice-webrtc-multimodal-dialog
 ---
 
-# 通过WebRTC使用多模态交互套件实现实时通话
+# 通过WebRTC使用多模态交互 Agent 实现实时通话
 
-本文档说明如何在浏览器端通过 WebRTC + JavaScript 接入通义多模态交互套件（multimodal-dialog），实现与多模态 AI 应用的实时音视频交互。
+本文档说明如何在浏览器端通过 WebRTC + JavaScript 接入通义多模态交互 Agent（multimodal-dialog），实现与多模态 AI 应用的实时音视频交互。
 
 > **说明**
 >
-> 多模态交互套件面向 **AI/AR 眼镜、学习机、智能机器人**等硬件场景，提供可视化应用配置、预置 Agent/插件、音色管理等完整业务能力。WebRTC 模式下音频通过 UDP 直接传输，内置回声消除和降噪，适合浏览器端低延迟交互场景。
+> 多模态交互 Agent 面向 **AI/AR 眼镜、学习机、智能机器人**等硬件场景，提供可视化应用配置、预置 Agent/插件、音色管理等完整业务能力。WebRTC 模式下音频通过 UDP 直接传输，内置回声消除和降噪，适合浏览器端低延迟交互场景。
 
 <a id="前提条件及注意事项"></a>
 
@@ -19,8 +19,8 @@ source_url: https://help.aliyun.com/zh/model-studio/best-practice-webrtc-multimo
 1.  已在百炼控制台完成以下准备：
     
     -   已[配置 API Key](../../../model-api-reference/preparations/get-api-key.md)并将其[设置到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。
-    -   创建多模态交互应用，获取 **Workspace ID** 和 **App ID**（详情请参见[应用创建](../../../_short/multimodal-app-creation-ef194a004f7549d5.md)）。
-    -   在应用中完成模型、音色、提示词、Agent/插件等配置（详情请参见[应用配置](../../../_short/multimodal-app-configuration-8919f99b339e17da.md)）。
+    -   创建多模态交互项目，获取 **Workspace ID** 和 **App ID**（详情请参见[项目创建](../../../_short/multimodal-app-creation-ef194a004f7549d5.md)）。
+    -   在应用中完成模型、音色、提示词、Agent/插件等配置（详情请参见[项目配置](../../../_short/multimodal-app-configuration-8919f99b339e17da.md)）。
 2.  使用支持 WebRTC 的现代浏览器（Chrome、Edge、Firefox、Safari 等）。
     
 3.  浏览器需要麦克风权限；如需视频交互，还需摄像头权限。
@@ -36,7 +36,7 @@ source_url: https://help.aliyun.com/zh/model-studio/best-practice-webrtc-multimo
 
 以下时序图展示了整个 WebRTC 实时通话的完整流程：
 
-WebRTC 多模态交互套件实时通话流程时序图
+WebRTC 多模态交互 Agent 实时通话流程时序图
 
 ![1111](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/6265914871/p1088078.svg)
 
@@ -476,7 +476,7 @@ function endSession() {
 1.  **API Key 安全**：切勿将 API Key 硬编码在前端代码中。生产环境应通过后端服务代理 SDP 交换请求，API Key 仅存放在服务端。
 2.  **CORS 限制**：浏览器端无法直接调用百炼 API 进行 SDP 交换，正式产品中需要通过后端代理转发请求。
 3.  **HTTPS 要求**：`getUserMedia` 在非 localhost 环境下要求页面必须通过 HTTPS 提供服务。
-4.  **交互模式选择**：多模态套件支持三种交互模式——`duplex`（全双工，用户可随时打断）、`push2talk`（按住说话）、`tap2talk`（点击说话）。根据硬件形态选择合适的模式。
+4.  **交互模式选择**：多模态交互 Agent 支持三种交互模式——`duplex`（全双工，可随时打断）、`push2talk`（按住说话）、`tap2talk`（点击说话）。根据硬件形态选择合适的模式。
 5.  **视频帧率**：视频理解场景建议 15-30 fps；如果仅需偶尔拍照识别，可降低帧率节省带宽。
 6.  **浏览器兼容性**：推荐使用 Chrome 90+、Edge 90+、Firefox 85+、Safari 15+。
 7.  **单实例限制**：同一页面同时只应维护一个 `RTCPeerConnection` 实例，创建新会话前需先关闭旧连接。
@@ -507,8 +507,8 @@ function endSession() {
 
 ## 相关文档
 
--   [通义多模态交互开发套件产品概述](../../../application-user-guide/agent-development/application-gallery/multimodal-products/multimodal-products-overview.md)
--   [多模态交互套件使用指南](../../../application-user-guide/agent-development/application-gallery/multimodal-products/multimodal-guidelines.md)
+-   [通义多模态交互 Agent 产品概述](../../../application-user-guide/agent-development/application-gallery/multimodal-products/multimodal-products-overview.md)
+-   [多模态交互 Agent 使用指南](../../../application-user-guide/agent-development/application-gallery/multimodal-products/multimodal-guidelines.md)
 -   [多模态交互 SDK（Python/Java）GitHub 示例代码](https://github.com/aliyun/alibabacloud-bailian-speech-demo/tree/master/samples/conversation/multimodal_dialog)
 -   [WebRTC API (MDN)](https://developer.mozilla.org/zh-CN/docs/Web/API/WebRTC_API)
 -   [WebRTC 接入模型/应用](../../../model-api-reference/realtime-api-directory/realtime-api-overview.md#conn-rtc-title)

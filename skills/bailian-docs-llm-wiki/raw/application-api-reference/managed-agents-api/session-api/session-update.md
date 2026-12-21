@@ -70,7 +70,7 @@ Agent ID，格式 `agent_xxx`
 
 `mcp_configs`array可选
 
-整体替换会话级 MCP 请求头，结构与[创建 Session](session-create.md)一致；空数组清空，省略保持原值，`null` 非法
+整体替换会话级 MCP 请求头，结构与[创建 Session](session-create.md)一致；空数组清空，省略保持原值，`null` 非法。按会话动态传值的接入方法见[动态传入 MCP 鉴权 Header](../../../_short/managed-agents-custom-mcp-skills-bb2b03130058d257.md#h-cm-dynamic-header)
 
 `provider`string
 

@@ -10,11 +10,11 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/parsex
 
 > **说明**
 >
-> ParseX 使用业务空间专属 API 和普通 API Key。通过 `--workspace-id`、`BAILIAN_WORKSPACE_ID` 或配置项 `workspace_id` 指定业务空间。服务可用性取决于业务空间和开通状态。
+> ParseX 使用业务空间专属 API 和普通 API Key。通过 `--workspace-id`、`BAILIAN_WORKSPACE_ID` 或 Profile 中的 `workspace_id` 指定业务空间。服务可用性取决于业务空间和开通状态。
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl parsex parse submit --help`。提交类命令立即返回 `data.biz_id`，不会等待任务完成；使用对应的 `result --follow` 等待结果。本文命令明细以 bl 2.8.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl parsex parse submit --help`。提交类命令立即返回 `data.biz_id`，不会等待任务完成；使用对应的 `result --follow` 等待结果。本文命令以 `bl 2.8.5` 为基准。
 
 在各功能页也可查看对应用法，见 [使用 CLI](../../../application-user-guide/agent-context/getting-started-overview/integration-overview/cli.md)。
 
@@ -51,24 +51,24 @@ bl parsex parse submit --file-url <url> [--workspace-id <id>] [flags]
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--file-url <url>` | string | 是 | 可访问的源文件 URL |
-| `--file-name <name>` | string | 否 | 文件名，与 --file-name-extension 二选一 |
+| `--file-url <url>` | string | 是 | 可访问的源文件 HTTP(S) URL |
+| `--file-name <name>` | string | 否 | 文件名，与 `--file-name-extension` 二选一 |
 | `--file-name-extension <extension>` | string | 否 | 文件扩展名，例如 pdf |
 | `--config-id <id>` | string | 否 | 已保存的 ParseX 配置 ID |
-| `--processing-file <path>` | string | 否 | API processing 字段的 JSON 对象文件 |
-| `--oss-config-file <path>` | string | 否 | OSS 凭证 JSON 文件；文件中还需包含 bucket 和 endpoint |
+| `--processing-file <path>` | string | 否 | API `processing` 字段的 JSON 对象文件 |
+| `--oss-config-file <path>` | string | 否 | OSS 凭证 JSON 文件；提交时文件中还需包含 `bucket` 和 `endpoint` |
 | `--output-file-format <markdown>` | array | 否 | 结果文件格式（markdown） |
 | `--layout-table-format <markdown\|html>` | string | 否 | Markdown 结果中的表格格式 |
 | `--workspace-id <id>` | string | 否 | API Endpoint URL 使用的 Workspace ID（也可设置 BAILIAN\_WORKSPACE\_ID） |
 | `--api-key <key>` | string | 否 | API Key |
 | `--base-url <url>` | string | 否 | API Base URL |
 
-**示例**：提交文档解析
+**示例**：提交文档解析并输出 JSON
 
 <a id="code-block-3"></a>
 
 ```bash
-bl parsex parse submit --file-url "https://example.com/document.pdf" --file-name document.pdf --workspace-id ws-example
+bl parsex parse submit --file-url "https://example.com/document.pdf" --file-name document.pdf --workspace-id ws-example --output json
 ```
 
 **示例**：使用处理配置并指定 Markdown 输出
@@ -76,21 +76,28 @@ bl parsex parse submit --file-url "https://example.com/document.pdf" --file-name
 <a id="code-block-4"></a>
 
 ```bash
-bl parsex parse submit --file-url "https://example.com/document.pdf" --processing-file processing.json --output-file-format markdown --output json
+bl parsex parse submit --file-url "https://example.com/document.pdf" --processing-file processing.json --output-file-format markdown --workspace-id ws-example
+```
+
+`processing.json` 示例：
+
+<a id="code-block-5"></a>
+
+```json
+{"doc_processing_config":{"page_index":"1-10","layout_position":true}}
 ```
 
 **示例**：预览提交参数
 
-<a id="code-block-5"></a>
+<a id="code-block-6"></a>
 
 ```bash
 bl parsex parse submit --file-url "https://example.com/video.mp4" --config-id config-example --dry-run
 ```
 
 -   输入必须是可访问的 HTTP(S) URL，包括带签名的 OSS URL。本接口不支持上传本地文件。
--   内联的处理配置优先于 `--config-id`。
--   处理配置示例：`{"doc_processing_config":{"page_index":"1-10","layout_position":true}}`。媒体使用 `media_processing_config`，支持说话人分离、摘要和抽帧。
--   dry-run 不发送业务请求，并脱敏 OSS 凭证和 URL 查询参数。
+-   内联 `processing` 配置优先于 `--config-id`。解析音视频时，可通过 `media_processing_config` 配置说话人分离、摘要和抽帧。
+-   `--dry-run` 不发送业务请求，并脱敏 OSS 凭证和 URL 查询参数。
 
 <a id="bl-parsex-parse-result"></a>
 
@@ -100,7 +107,7 @@ bl parsex parse submit --file-url "https://example.com/video.mp4" --config-id co
 
 **语法**
 
-<a id="code-block-6"></a>
+<a id="code-block-7"></a>
 
 ```bash
 bl parsex parse result --biz-id <id> [--follow] [flags]
@@ -108,10 +115,10 @@ bl parsex parse result --biz-id <id> [--follow] [flags]
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--biz-id <id>` | string | 是 | 提交命令返回的 biz\_id |
+| `--biz-id <id>` | string | 是 | 对应提交命令返回的 `biz_id` |
 | `--follow` | switch | 否 | 轮询直到成功或失败（Ctrl-C 只停止本地轮询） |
-| `--interval <seconds>` | number | 否 | 轮询间隔，1–3600 秒（默认：2；仅 --follow） |
-| `--poll-timeout <seconds>` | number | 否 | 总轮询截止时间，1–86400 秒（默认：600；仅 --follow） |
+| `--interval <seconds>` | number | 否 | 轮询间隔，1–3600 秒（默认：2；仅 `--follow`） |
+| `--poll-timeout <seconds>` | number | 否 | 总轮询时限，1–86400 秒（默认：600；仅 `--follow`） |
 | `--step-start <n>` | number | 否 | 版式或媒体分片的起始偏移（服务端默认：0） |
 | `--step-size <n>` | number | 否 | 分片大小（服务端默认：0） |
 | `--oss-config-file <path>` | string | 否 | OSS 凭证 JSON 文件 |
@@ -119,7 +126,7 @@ bl parsex parse result --biz-id <id> [--follow] [flags]
 
 **示例**：查询解析结果
 
-<a id="code-block-7"></a>
+<a id="code-block-8"></a>
 
 ```bash
 bl parsex parse result --biz-id biz-example --workspace-id ws-example
@@ -127,7 +134,7 @@ bl parsex parse result --biz-id biz-example --workspace-id ws-example
 
 **示例**：等待解析完成并输出 JSON
 
-<a id="code-block-8"></a>
+<a id="code-block-9"></a>
 
 ```bash
 bl parsex parse result --biz-id biz-example --follow --poll-timeout 600 --output json
@@ -153,7 +160,7 @@ bl parsex parse result --biz-id biz-example --follow --poll-timeout 600 --output
 
 **语法**
 
-<a id="code-block-9"></a>
+<a id="code-block-10"></a>
 
 ```bash
 bl parsex extract submit (--file-url <url> | --parsed-file-biz-id <id>) (--schema-file <path> | --processing-file <path> | --config-id <id>) [flags]
@@ -161,47 +168,56 @@ bl parsex extract submit (--file-url <url> | --parsed-file-biz-id <id>) (--schem
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--file-url <url>` | string | 否 | 可访问的源文件 URL |
-| `--file-name <name>` | string | 否 | 文件名，与 --file-name-extension 二选一 |
+| `--file-url <url>` | string | 否 | 可访问的源文件 HTTP(S) URL，与 `--parsed-file-biz-id` 二选一 |
+| `--file-name <name>` | string | 否 | 文件名，与 `--file-name-extension` 二选一 |
 | `--file-name-extension <extension>` | string | 否 | 文件扩展名，例如 pdf |
 | `--config-id <id>` | string | 否 | 已保存的 ParseX 配置 ID |
-| `--processing-file <path>` | string | 否 | API processing 字段的 JSON 对象文件 |
-| `--parsed-file-biz-id <id>` | string | 否 | 复用已完成的解析任务，替代 --file-url |
-| `--schema-file <path>` | string | 否 | JSON Schema 对象文件，替代 --processing-file |
-| `--user-prompt <text>` | string | 否 | 抽取指令，与 --schema-file 配合使用 |
-| `--citation-required <boolean>` | boolean | 否 | 是否返回原文引用（与 --schema-file 配合；服务端默认：true） |
-| `--allow-inference <boolean>` | boolean | 否 | 是否允许推理（与 --schema-file 配合；服务端默认：false） |
-| `--oss-config-file <path>` | string | 否 | OSS 凭证 JSON 文件；文件中还需包含 bucket 和 endpoint |
+| `--processing-file <path>` | string | 否 | API `processing` 字段的 JSON 对象文件 |
+| `--parsed-file-biz-id <id>` | string | 否 | 要复用的已完成解析任务的 `biz_id`，与 `--file-url` 二选一 |
+| `--schema-file <path>` | string | 否 | JSON Schema 对象文件，替代 `--processing-file` |
+| `--user-prompt <text>` | string | 否 | 抽取指令，与 `--schema-file` 配合使用 |
+| `--citation-required <boolean>` | boolean | 否 | 是否返回原文引用（与 `--schema-file` 配合；服务端默认：`true`） |
+| `--allow-inference <boolean>` | boolean | 否 | 是否允许推断（与 `--schema-file` 配合；服务端默认：`false`） |
+| `--oss-config-file <path>` | string | 否 | OSS 凭证 JSON 文件；提交时文件中还需包含 `bucket` 和 `endpoint` |
 | `--workspace-id <id>` | string | 否 | API Endpoint URL 使用的 Workspace ID（也可设置 BAILIAN\_WORKSPACE\_ID） |
 
 **示例**：从文档抽取字段
 
-<a id="code-block-10"></a>
+<a id="code-block-11"></a>
 
 ```bash
 bl parsex extract submit --file-url "https://example.com/contract.pdf" --schema-file schema.json --workspace-id ws-example
 ```
 
-**示例**：复用解析结果并返回引用
+`schema.json` 示例：
 
-<a id="code-block-11"></a>
+<a id="code-block-12"></a>
+
+```json
+{"type":"object","properties":{"title":{"type":"string"}}}
+```
+
+**示例**：复用解析结果，返回原文引用并关闭推断
+
+<a id="code-block-13"></a>
 
 ```bash
-bl parsex extract submit --parsed-file-biz-id parse-example --schema-file schema.json --citation-required true --allow-inference false
+bl parsex extract submit --parsed-file-biz-id parse-example --schema-file schema.json --citation-required true --allow-inference false --workspace-id ws-example
 ```
 
 **示例**：使用已保存的配置
 
-<a id="code-block-12"></a>
+<a id="code-block-14"></a>
 
 ```bash
 bl parsex extract submit --file-url "https://example.com/contract.pdf" --config-id config-example --output json
 ```
 
 -   提交后返回 `data.biz_id`，不等待抽取完成。使用 `extract result --follow` 查询。
--   Schema 作为对象发送，不要写成 JSON 字符串。示例：`{"type":"object","properties":{"title":{"type":"string"}}}`。
+-   使用 `--file-url` 时，传入可访问的 HTTP(S) URL（包括带签名的 OSS URL），不支持上传本地文件。
+-   内联 `processing` 配置优先于 `--config-id`。Schema 以 JSON 对象发送，不要写成 JSON 字符串。
 -   抽取不支持音视频。复用的解析结果仍需在服务端保留期内。
--   与解析命令相同，输入必须是可访问的 HTTP(S) URL，dry-run 不发送业务请求。
+-   `--dry-run` 不发送业务请求。
 
 <a id="bl-parsex-extract-result"></a>
 
@@ -211,17 +227,24 @@ bl parsex extract submit --file-url "https://example.com/contract.pdf" --config-
 
 **语法**
 
-<a id="code-block-13"></a>
+<a id="code-block-15"></a>
 
 ```bash
 bl parsex extract result --biz-id <id> [--follow] [flags]
 ```
 
-参数、轮询行为和退出码与 `bl parsex parse result` 相同（`--step-start` 和 `--step-size` 除外）。
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--biz-id <id>` | string | 是 | 对应提交命令返回的 `biz_id` |
+| `--follow` | switch | 否 | 轮询直到成功或失败（Ctrl-C 只停止本地轮询） |
+| `--interval <seconds>` | number | 否 | 轮询间隔，1–3600 秒（默认：2；仅 `--follow`） |
+| `--poll-timeout <seconds>` | number | 否 | 总轮询时限，1–86400 秒（默认：600；仅 `--follow`） |
+| `--oss-config-file <path>` | string | 否 | OSS 凭证 JSON 文件 |
+| `--workspace-id <id>` | string | 否 | API Endpoint URL 使用的 Workspace ID（也可设置 BAILIAN\_WORKSPACE\_ID） |
 
 **示例**：查询抽取结果
 
-<a id="code-block-14"></a>
+<a id="code-block-16"></a>
 
 ```bash
 bl parsex extract result --biz-id biz-example --workspace-id ws-example
@@ -229,14 +252,15 @@ bl parsex extract result --biz-id biz-example --workspace-id ws-example
 
 **示例**：等待抽取完成并输出 JSON
 
-<a id="code-block-15"></a>
+<a id="code-block-17"></a>
 
 ```bash
 bl parsex extract result --biz-id biz-example --follow --poll-timeout 600 --output json
 ```
 
 -   单次查询保留完整 API 响应，任务失败也返回退出码 0。
--   `--follow` 等待终态；失败退出码 1，超时 5，Ctrl-C 130。
+-   `--follow` 在 stdout 输出一次终态响应，进度写入 stderr；失败退出码 1，超时 5，Ctrl-C 130。
+-   使用同一个 `biz_id` 可以恢复查询；本地停止不会取消远端任务。
 
 <a id="相关说明"></a>
 

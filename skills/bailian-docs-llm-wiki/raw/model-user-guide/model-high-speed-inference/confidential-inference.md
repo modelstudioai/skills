@@ -94,7 +94,7 @@ SDK 调用（model 参数 = 部署列表的「模型Code」）
 
 <table><thead><tr><th><p><strong>模型 code</strong></p></th><th><p><strong>输入</strong></p><p><strong>元/百万 token</strong></p></th><th><p><strong>输出</strong></p><p><strong>元/百万 token</strong></p></th><th><p><strong>缓存命中</strong></p><p><strong>元/百万 token</strong></p></th></tr></thead><tbody><tr><td><p><code>cmaas-deepseek-v4.1-flash</code></p></td><td><p>4</p></td><td><p>16</p></td><td><p>0.08</p></td></tr><tr><td rowspan="2"><p><code>cmaas-deepseek-v4-flash-0731</code></p></td><td><p>6（忙时）</p></td><td><p>18（忙时）</p></td><td><p>0.6（忙时）</p></td></tr><tr><td><p>3（闲时）</p></td><td><p>9（闲时）</p></td><td><p>0.3（闲时）</p></td></tr><tr><td><p><code>cmaas-deepseek-v4-pro-0813</code></p></td><td><p>27</p></td><td><p>54</p></td><td><p>2.7</p></td></tr></tbody></table>
 
-> 忙时：北京时间 8:00 - 22:00，闲时：北京时间 22:00 - 次日 8:00。
+> 忙时：UTC+8 周一至周五 9:00–12:00、14:00–18:00，其余时段为闲时。周末（含调休补班的周末）及中国法定节假日全天为闲时。
 
 计费公式：
 

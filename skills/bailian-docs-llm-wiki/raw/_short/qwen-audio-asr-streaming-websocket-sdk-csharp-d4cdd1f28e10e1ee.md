@@ -27,24 +27,28 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-web
 ```csharp
 using DashScope.Speech;
 
+const int AudioSampleRate = 16000;
+const int ChunkMs = 100;
+const int ChunkBytes = AudioSampleRate * ChunkMs / 1000 * 2; // 单声道 PCM16
+
 await using var client = new FunAsrSpeechTranscriber(new FunAsrTranscriberOptions
 {
     Model = "qwen-audio-3.1-asr-flash-streaming",
     Url = "wss://WorkspaceId.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference",
     Format = "wav",
-    SampleRate = 16000,
+    SampleRate = AudioSampleRate,
 });
 client.PartialResult += (_, e) => Console.WriteLine($"中间结果: {e.Sentence.Text}");
 client.SentenceEnd += (_, e) => Console.WriteLine($"定稿: {e.Sentence.Text}");
 
 using var audio = File.OpenRead("asr_example.wav");
-byte[] buffer = new byte[3200];
+byte[] buffer = new byte[ChunkBytes];
 await client.StartAsync();
 int count;
 while ((count = await audio.ReadAsync(buffer)) > 0)
 {
     await client.SendAudioAsync(buffer.AsMemory(0, count));
-    await Task.Delay(100);
+    await Task.Delay(ChunkMs);
 }
 await client.StopAsync();
 ```

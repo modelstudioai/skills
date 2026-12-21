@@ -112,6 +112,8 @@ HTTP 请求地址：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com
 
 #### DashScope
 
+调用 glm-5.4 时，即使只输入文本，也须使用多模态端点 `/api/v1/services/aigc/multimodal-generation/generation`。在 DashScope SDK 中，请使用 `MultiModalConversation`，而非 `Generation`。使用下方的文本端点调用 glm-5.4 会返回 `HTTP 400 InvalidParameter: url error`。
+
 <a id="sec-tabs-4"></a>
 
 <a id="华北2-北京-3"></a>
@@ -1326,11 +1328,11 @@ curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services
 
 ## 推理强度（reasoning\_effort）
 
-glm-5.3、glm-5.2、glm-5.2-fast-preview 和 glm-5.1 默认开启思考模式，模型会先输出思考过程（`reasoning_content`），再给出最终回答。通过 `reasoning_effort` 参数可以调整推理强度，取值越高思考越充分。**不同模型支持的可选取值不同**，传入不支持的取值会返回 `invalid_parameter_error` 错误，请按下表选择。
+glm-5.3、glm-5.3-prime、glm-5.2、glm-5.2-fast-preview 和 glm-5.1 默认开启思考模式，模型会先输出思考过程（`reasoning_content`），再给出最终回答。通过 `reasoning_effort` 参数可以调整推理强度，取值越高思考越充分。**不同模型支持的可选取值不同**，传入不支持的取值会返回 `invalid_parameter_error` 错误，请按下表选择。
 
 | 模型 | reasoning\_effort 可选取值 |
 | --- | --- |
-| glm-5.3 | `low`、`high`、`max`（最高） |
+| glm-5.4、glm-5.3、glm-5.3-prime | `low`、`high`、`max`（最高） |
 | glm-5.2 | `none`（不进行推理，`reasoning_tokens`\=`0`）、`minimal`、`low`、`medium`、`high`、`xhigh`、`max`（最高） |
 | glm-5.2-fast-preview | `none`（不进行推理，`reasoning_tokens`\=`0`）、`minimal`、`low`、`medium`、`high`、`xhigh`、`max`（最高） |
 | glm-5.1 | `none`、`minimal`、`low`、`medium`、`high`、`xhigh`（最高，不支持 max） |
@@ -1338,7 +1340,7 @@ glm-5.3、glm-5.2、glm-5.2-fast-preview 和 glm-5.1 默认开启思考模式，
 
 > **说明**
 >
-> 如需关闭思考，可在 OpenAI 兼容与 DashScope 方式中传入 `enable_thinking`\=`false`，该参数优先级高于 `reasoning_effort`。glm-5.3 不支持关闭思考，传入 `enable_thinking`\=`false` 不会生效。
+> 如需关闭思考，可在 OpenAI 兼容与 DashScope 方式中传入 `enable_thinking`\=`false`，该参数优先级高于 `reasoning_effort`。glm-5.3 和 glm-5.3-prime 不支持关闭思考，传入 `enable_thinking`\=`false` 不会生效。
 
 > **说明**
 >
@@ -1562,6 +1564,87 @@ response = client.chat.completions.create(
 print(response.usage.input_tokens)
 ```
 
+<a id="视频理解"></a>
+
+<a id="glm_video_understanding_h2"></a>
+
+## 视频理解
+
+glm-5.4 支持视频理解，可通过 OpenAI 兼容的 Chat Completions API，在 `messages[].content` 中使用 `video_url` 传入视频。
+
+> **说明**
+>
+> 视频输入仅支持 OpenAI 兼容的 Chat Completions API，不支持 DashScope、Anthropic 兼容或 Responses API。
+
+请将 `{WorkspaceId}` 替换为您的业务空间 ID，并根据所在地域调整 URL。
+
+<a id="fig-code-group-3"></a>
+
+<a id="fig-code-group-3-python-tab"></a>
+
+Python
+
+<a id="code-code-group-3-python"></a>
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+completion = client.chat.completions.create(
+    model="glm-5.4",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {"type": "video_url", "video_url": {"url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241115/cqqkru/1.mp4"}},
+                {"type": "text", "text": "请描述这段视频。"},
+            ],
+        }
+    ],
+)
+print(completion.choices[0].message.content)
+```
+
+<a id="fig-code-group-3-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-3-curl"></a>
+
+```bash
+curl -X POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions' \
+-H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+-H "Content-Type: application/json" \
+-d '{
+    "model": "glm-5.4",
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {"type": "video_url", "video_url": {"url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241115/cqqkru/1.mp4"}},
+                {"type": "text", "text": "请描述这段视频。"}
+            ]
+        }
+    ]
+}'
+```
+
+<a id="视频限制"></a>
+
+<a id="glm_video_limits_h3"></a>
+
+### 视频限制
+
+-   协议：OpenAI 兼容的 Chat Completions API
+-   视频大小：单视频不超过 2 GB
+-   视频时长：0.5 秒至 2 小时
+-   视频数量：无特定限制，受模型最大输入 Token 上限约束
+-   视频格式：MP4、AVI、MKV、MOV、FLV、WMV 等
+
 <a id="其它功能"></a>
 
 <a id="d062ed0e4d5fe"></a>
@@ -1594,7 +1677,9 @@ print(response.usage.input_tokens)
 
 > **警告**
 >
-> 云上部署的三方开源模型（如 glm-5.2）与模型官方对超参数的处理逻辑不同：模型官方会对超参数进行阈值校验，超出阈值时回退为默认值；云上部署的处理逻辑是直接透传用户传入的参数值，不做阈值校验。因此，不当设置超参数（如将 `repetition_penalty` 设为 `0.1`）可能导致非预期输出（如循环打印）。建议三方开源模型使用默认超参数值（请参见上方参数默认值表），不建议自定义传入。
+> glm-5.4 的 `temperature` 取值范围为 `[0.0, 2.0)`，支持传入 `0`，不支持 `2.0`。
+>
+> 部分云上部署的三方开源模型（如 glm-5.2）与模型官方对超参数的处理逻辑不同：模型官方会对超参数进行阈值校验，超出阈值时回退为默认值；云上部署的处理逻辑是直接透传用户传入的参数值，不做阈值校验。因此，不当设置超参数（如将 `repetition_penalty` 设为 `0.1`）可能导致非预期输出（如循环打印）。建议三方开源模型使用默认超参数值（请参见上方参数默认值表），不建议自定义传入。
 
 调用时，请遵循对应 API 的参数类型与必填字段要求，尤其注意：
 

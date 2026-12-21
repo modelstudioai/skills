@@ -6,13 +6,15 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agent-deploy
 
 将 beta 草稿发布为新版本，版本号自增。
 
+发布后[核对版本](rag-api-agent-get.md)。按服务类型使用同一个服务 ID 调用 [Search](../knowledge/knowledgesearch.md) 或 [Chat](../knowledge/knowledgechat.md)。
+
 <a id="前提"></a>
 
 <a id="h-ragapi-deploy-prereq"></a>
 
 ## 前提
 
-已获取阿里云百炼 API Key 与业务空间 ID，鉴权方式见[API 认证](../rag-api-authentication.md)。发布 Agent 需要知识库-修改权限，由[业务空间成员管理](https://bailian.console.aliyun.com/?tab=globalset#/efm/business_management)中的角色决定，详见[权限要求](rag-api-agent-overview.md)。
+已获取阿里云百炼 API Key 与业务空间 ID，鉴权方式见[API 认证](../rag-api-authentication.md)。发布 Agent 需要知识库-修改权限，由[业务空间成员管理](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)中的角色决定，详见[权限要求](rag-api-agent-overview.md)。
 
 <a id="接口"></a>
 

@@ -2,9 +2,11 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-applyfileuploadlease
 ---
 
-# ApplyFileUploadLease
+# ApplyFileUploadLease - 申请文件上传租约
 
 请求一个上传租约用于上传知识库文件，或智能体应用会话交互的文件。
+
+使用租约将文件上传到签名地址后，调用 [AddFile](api-bailian-2023-12-29-addfile-8c254b3500bc50bc.md) 注册。见[SDK 上传示例](sdk-upload-41fd1d2aa87aeab1.md#b02222f5a73qq)。
 
 <a id="接口说明"></a>
 

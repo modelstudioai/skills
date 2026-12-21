@@ -10,11 +10,11 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/cmodel
 
 > **说明**
 >
-> 模型导入 API 目前仅在北京地域开放。导入命令固定调用北京地域的公共 DashScope Endpoint，不使用 Profile 的 Base URL；业务空间 API Key 仍可用于鉴权。
+> 模型导入 API 在华北2（北京）与新加坡（ap-southeast-1）开放。导入命令使用对应地域的公共 DashScope Endpoint，主机跟随 Profile 端点的地域；业务空间 API Key 仍可用于鉴权。
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl cmodel import --help`。删除已导入模型是高危操作，未追加 `--yes` 时会阻断执行（退出码 7）。本文命令明细以 bl 2.8.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl cmodel import --help`。删除已导入模型是高危操作，未追加 `--yes` 时会阻断执行（退出码 7）。本文命令明细以 bl 2.8.0 为基准核实；新加坡地域导入以 bl 2.25.0 为基准核实。
 
 <a id="快速开始"></a>
 
@@ -58,7 +58,7 @@ bl cmodel base-models --console-region cn-beijing
 ```
 
 -   列表由控制台 API 动态返回，可能随版本变化。
--   导入目前仅在北京地域开放。
+-   导入 API 在华北2（北京）与新加坡（ap-southeast-1）开放；其他地域未开放导入 API，请使用控制台操作。
 
 <a id="bl-cmodel-import"></a>
 
@@ -99,6 +99,7 @@ bl cmodel import --base-model qwen3-32b --weight-type lora --bucket my-model-buc
 ```
 
 -   提交后使用 `cmodel watch --job-id` 跟踪任务，使用 `cmodel get` 或 `cmodel list` 查看详情。
+-   导入 API 在华北2（北京）与新加坡（ap-southeast-1）开放；请求主机跟随 Profile 端点的地域。
 -   Bucket 需要带有 `bailian-datahub-access=read` 标签，不能使用归档、冷归档、深度冷归档存储或 SSE-KMS。目录中需要包含平台要求的模型文件，例如 `adapter_model.safetensors`、`adapter_config.json`、`config.json`。
 -   当前产品版本支持导入 LoRA 模型，提交 `full` 可能被服务端拒绝。API 契约保留 `lora` 和 `full` 两个值，CLI 不会隐藏 `full`。
 -   有可用的控制台会话时，提交前会用控制台支持的基础模型列表校验：把模型 ID 归一为目录中的 `model` 值，并按模型的 `supportTrainTypes` 校验权重类型（lora 需要 efficient\_sft，full 需要 sft）。不支持的组合直接返回用法错误。控制台会话缺失或过期时跳过校验并给出警告，以导入 API 的最终结果为准。

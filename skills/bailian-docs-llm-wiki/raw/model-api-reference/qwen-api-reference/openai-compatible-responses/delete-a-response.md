@@ -20,7 +20,7 @@ HTTP 请求地址：`DELETE https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/c
 
 调用时请将`{WorkspaceId}`替换为真实的[业务空间ID](../../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
 
-<table><tbody><tr><td><a id="delete-req-h2"></a><h2>路径参数</h2><p><strong>response_id</strong><code>string</code>（必选）</p><p>要删除的 Response ID，格式为 <code>resp_xxx</code>。仅当原创建请求中 <code>store=true</code> 时返回的 Response ID 可被删除。</p></td><td><div><a id="fig-code-group"></a><div><a id="fig-code-group-python-tab"></a>Python<div><a id="code-code-group-python"></a><pre class="language-python"><code>import os
+<table><tbody><tr><td><a id="delete-req-h2"></a><h2>路径参数</h2><p><strong>response_id</strong> <code>string</code> <strong>（必选）</strong></p><p>填写<a href="qwen-api-via-openai-responses.md">创建响应</a>返回的响应 ID（例如 <code>resp_xxx</code>）。非流式调用取顶层 <code>id</code>，流式调用取 <code>response.created</code> 事件中的 <code>response.id</code>。</p><p>只能删除已保存的响应。创建响应时，<code>store</code> 默认为 <code>true</code>。</p></td><td><div><a id="fig-code-group"></a><div><a id="fig-code-group-python-tab"></a>Python<div><a id="code-code-group-python"></a><pre class="language-python"><code>import os
 from openai import OpenAI
 
 client = OpenAI(

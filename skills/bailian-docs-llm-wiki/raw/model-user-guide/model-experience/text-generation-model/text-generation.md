@@ -1282,8 +1282,6 @@ curl --location "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/servi
 
 #### dashscope CLI
 
-以下命令适用于 DashScope Python SDK 2.1.5。使用 2.0.2 时，请将命令开头的 `dashscope1` 换为 `dashscope`。
-
 <a id="code-block-37"></a>
 
 ```bash

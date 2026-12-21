@@ -45,11 +45,14 @@ source_url: https://help.aliyun.com/zh/model-studio/custom-mcp
         },
         &quot;远程 MCP 服务&quot;: {
           &quot;type&quot;: &quot;sse/streamableHttp&quot;,
-          &quot;url&quot;: &quot;https://your-mcp-server/sse&quot;
+          &quot;url&quot;: &quot;https://your-mcp-server/sse&quot;,
+          &quot;headers&quot;: {
+            &quot;Authorization&quot;: &quot;Bearer YOUR_API_KEY&quot;
+          }
         }
       }
     }
-    </code></pre></td><td><p>直接使用以下配置代码:</p><a id="code-block-2"></a><pre class="language-json"><code>{
+    </code></pre><div><div><p><strong>说明</strong>远程 MCP 服务需要鉴权时，在 <code>headers</code> 中传入请求头，例如 <code>Authorization</code>。<code>headers</code> 对 <code>sse</code> 和 <code>streamableHttp</code> 类型的远程服务生效；示例中的 <code>YOUR_API_KEY</code> 需替换为实际凭证。</p></div></div></td><td><p>直接使用以下配置代码:</p><a id="code-block-2"></a><pre class="language-json"><code>{
       &quot;mcpServers&quot;: {
         &quot;memory&quot;: {
           &quot;command&quot;: &quot;npx&quot;,

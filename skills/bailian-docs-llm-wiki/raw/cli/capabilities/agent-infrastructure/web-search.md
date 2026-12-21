@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/web-search
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl search web --help`。本文命令明细以 bl 2.8.4 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl search web --help`。本文命令明细以 bl 2.8.4 为基准核实；默认模型以 bl 2.24.0 为基准核实。
 
 <a id="命令速查"></a>
 
@@ -36,7 +36,7 @@ bl search web --query <text> [flags]
 | `--count <n>` | number | 否 | 搜索结果数量（默认：10，仅 MCP 模式） |
 | `--list-tools` | switch | 否 | 列出可用的 MCP 工具并退出（仅 MCP 模式） |
 | `--mode <mcp\|model>` | string | 否 | 搜索模式：model 通过 Chat Completions（enable\_search）由模型联网作答，mcp 调用 WebSearch MCP 服务（默认：model） |
-| `--model <model>` | string | 否 | `--mode model` 使用的模型 ID（默认：qwen3.8-max） |
+| `--model <model>` | string | 否 | `--mode model` 使用的模型 ID（默认：qwen4-max） |
 
 **示例**：搜索阿里云百炼最新功能
 
@@ -64,5 +64,5 @@ bl search web --list-tools
 
 -   默认 `--mode model`：发送单次非流式 Chat Completions 请求（`enable_search: true`），模型回答以单个 `content[].text` 块返回，不返回网页列表。`--mode mcp` 返回 pages 列表。
 -   `--count` 和 `--list-tools` 仅支持 MCP 模式。
--   模型按 `--model`、`default_text_model`、`qwen3.8-max` 依次解析。
+-   模型按 `--model`、`default_text_model`、`qwen4-max` 依次解析。
 -   Token Plan 订阅 Key 无法授权 MCP 模式，请使用默认的 model 模式。

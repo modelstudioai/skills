@@ -51,7 +51,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-filing-information-pub
 | UniDiffuser多模态大模型 | Beijing-UniDiffuser-20240226 |
 | Tripo3D | Beijing-Tripo3D-202412100054 |
 | 爱诗多模态 | Beijing-AiShiDuoMoTai-202507250115 |
-| 上海视界不眠科技有限公司 | Shanghai-XingQiu-202606040156 |
+| 星球 | Shanghai-XingQiu-202606040156 |
 | 视界 | Beijing-ShiJie-202607200265 |
 | 云知声山海认知大模型 | Beijing-ShanHai-20231205 |
 | AntGLM | Zhejiang-AntGLM-20231019 |

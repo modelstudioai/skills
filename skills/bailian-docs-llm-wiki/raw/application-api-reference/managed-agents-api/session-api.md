@@ -20,3 +20,7 @@ Session 是智能体的一次运行实例，绑定智能体与环境快照，由
 -   [发送 Event](session-api/event-post.md)
 -   [列出 Event](session-api/event-list.md)
 -   [订阅 Event SSE 事件流](session-api/event-sse-stream.md)
+-   [查询等待队列](session-api/session-inbox-get.md)
+-   [编辑等待消息](session-api/session-inbox-update.md)
+-   [引导等待消息](session-api/session-inbox-steer.md)
+-   [撤回等待消息](session-api/session-inbox-delete.md)

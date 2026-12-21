@@ -6,6 +6,8 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 
 阿里云百炼知识库服务自 2026 年 1 月 4 日起正式开始计费。本文介绍知识库的计费方式、费用构成、计费示例与账单管理。
 
+建库前先[对照规格和存储选项](../agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)。已有库要估算持续更新的开销，可先[检查同步与索引更新方式](../agent-context/knowledge-base/data-connection-overview/data-sync-guide.md#check-update)，再核对下方计费项。
+
 > **警告**
 >
 > 2026 年 1 月 4 日前创建但未开通服务的知识库数据将保留至 2026 年 6 月 30 日。逾期未开通服务，数据将被永久删除。请及时开通[知识库服务](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)。
@@ -18,12 +20,12 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 
 ## 计费方式
 
-知识库提供**后付费**（按量付费）和预付费资源包两种计费方式。开通知识库服务后，默认采用后付费计费方式。资源包可前往控制台购买[标准版资源包](https://common-buy.aliyun.com/?commodityCode=sfm_ragservicestandard_dp_cn)或[旗舰版资源包](https://common-buy.aliyun.com/?commodityCode=sfm_ragserviceenterprise_dp_cn)。
+知识库默认按小时后付费。标准版和旗舰版可分别购买[标准版资源包](https://common-buy.aliyun.com/?commodityCode=sfm_ragservicestandard_dp_cn)和[旗舰版资源包](https://common-buy.aliyun.com/?commodityCode=sfm_ragserviceenterprise_dp_cn)。企业版仅按小时后付费。
 
 -   **开通服务**：免费。
 -   **计费起点**：从成功创建知识库开始。
 -   **扣费逻辑**：
-    -   **扣费顺序**：**免费额度 > 资源包 > 按量付费**。多个知识库将会按数量扣减免费额度或资源包。
+    -   **扣费顺序**：标准版按**免费额度 > 资源包 > 按量付费**的顺序扣费；旗舰版先抵扣适用的资源包，再按量付费；企业版直接按量付费。
     -   **超出部分处理**：当您的免费额度和资源包消耗完成后自动转入后付费进行计费。
 -   **扣费模式**：
     -   **免费额度**：自知识库开通时，开始计算免费额度（标准版知识库）的有效期。
@@ -43,7 +45,13 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 
 ## 费用构成
 
-知识库的总费用由两部分构成：**规格费用**和**模型调用费用**。
+阿里云百炼收取的知识库费用包括**规格费用**和**模型调用费用**；使用企业版平台向量存储时，还会产生独立的**存储费用**。规格费用按知识库运行时长计算（标准版和旗舰版已包含索引的平台存储费用）。创建或更新索引、检索知识库等操作产生的模型调用费用另计。
+
+使用以下云服务时，相关费用由相应服务单独收取：
+
+-   **自购 ADB-PG**：如果使用自购的 [ADB-PG](https://www.aliyun.com/product/apsaradb/gpdb) 实例存储向量，需额外支付实例费用。
+-   **MySQL 数据同步**：创建知识库并从 RDS MySQL 或自建 MySQL 同步数据时，系统会自动创建 **EventBridge** 事件流。数据源连通性检测免费，运行事件流可能产生额外费用，由 EventBridge 单独计费。详情请参见[事件流计费说明](https://help.aliyun.com/zh/eventbridge/product-overview/billing-of-event-streams)。
+-   **检索日志**。开启[检索日志](../agent-context/knowledge-base/reference/rag-knowledge-base-log-monitoring.md#log-mon-enable-h2)后，日志服务（SLS）按实际存储和流量单独计费。关闭投递后，已存储的日志仍按保留设置计费。
 
 <a id="规格费用"></a>
 
@@ -51,17 +59,17 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 
 ### 规格费用
 
-规格费用指知识库的运行时长费用。阿里云百炼提供两种知识库规格：**标准版**和**旗舰版**。
+规格费用按知识库的运行时长计算。阿里云百炼提供三种知识库规格：**标准版**、**旗舰版**和**企业版**。
 
-> 若选择使用自购的 [ADB-PG](https://www.aliyun.com/product/apsaradb/gpdb) 作为向量存储，则需额外支付其费用。
-
--   **标准版**：适用于个人 / 小规模、PoC 环境。
--   **旗舰版**：适用于高并发、生产级环境。
+-   **标准版**：适用于个人、小规模或概念验证场景。不支持文档级 ACL、Wiki 或本体知识图谱。
+-   **旗舰版**：适用于高并发生产环境。支持在适用场景中开启 Wiki 与本体知识图谱，不支持文档级 ACL。
+-   **企业版**：适用于跨部门知识共享、多用户个性化服务等企业级应用。支持文档级访问控制（ACL），可按用户、群组或部门限定文档读取范围；也支持在适用场景中开启 Wiki 与本体知识图谱。在百炼控制台选择**知识管理** > **创建** > **企业版**即可创建。
 
 | 规格 | 最高并发（检索知识库） | 存储空间 | 价格 |
 | --- | --- | --- | --- |
 | **标准版** | 1 QPS（固定值，不支持调整） | 平台存储 ≤ 100 GB | **0.03** 元 / 知识库 / 小时 |
-| **旗舰版** | 50–10,000 QPS（可调，对应 1–200 RCU） | 平台存储 ≤ 9,999 GB（如需更大存储空间，可在创建知识库时选择并配置自购的 ADB-PG 实例） | **0.2** 元 / RCU / 小时 |
+| **旗舰版** | 50–10,000 QPS（可调，对应 1–200 RCU） | 平台存储 ≤ 9,999 GB。如需更大存储空间，建议[使用企业版知识库](#h-ragbilling-faq-storage-full) | **0.2** 元 / RCU / 小时 |
+| **企业版** HOT | 50–10,000 QPS（可调，对应 1–200 RCU） | 平台向量存储按索引实际占用（含 ACL 索引）另收 **0.0015 元 / GB / 小时**；也可使用自购 ADB-PG | **10 元 / 知识库 / 小时**起（含 1 RCU），每增加 1 RCU 加 **5 元 / 小时** |
 
 > **说明**
 >
@@ -71,7 +79,8 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 >     
 >     > 检索知识库（旗舰版）时，如遇极端情况下模型依赖链路限流（如 Embedding、Rerank 模型等），我们将以最快速度帮您扩容相关服务，但中途可能存在少量检索请求降级，效果会有短暂的下降。
 >     
-> -   **存储空间费用**：以上规格对应价格已含平台存储的费用；若您选择使用自购的 [ADB-PG](https://www.aliyun.com/product/apsaradb/gpdb)，则需额外支付其费用，价格以 [ADB-PG 产品定价](https://help.aliyun.com/zh/analyticdb/analyticdb-for-postgresql/product-overview/billable-items)页为准。
+> -   **企业版 RCU 计费**：单库规格费 = `10 + (RCU - 1) × 5` 元/小时。例如，1、2、3、4 和 10 RCU 分别为 10、15、20、25 和 55 元/小时。
+> -   **存储空间费用**：标准版和旗舰版的规格费已含平台存储费用。企业版的平台向量存储按索引实际占用（含 ACL 索引）另收 0.0015 元/GB/小时，不能用源文件大小代替索引占用量。自购 ADB-PG 按 [ADB-PG 产品定价](https://help.aliyun.com/zh/analyticdb/analyticdb-for-postgresql/product-overview/billable-items)另行计费。
 > -   **变配**：按变配发生时间分段计费。变配操作本身不收费。同一知识库 1 个自然日内最多允许变配 1 次。
 
 <a id="免费额度"></a>
@@ -93,7 +102,7 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 
 **使用规则**
 
--   **适用范围**：仅用于抵扣**标准版知识库**的规格费用，不适用于旗舰版。
+-   **适用范围**：仅用于抵扣**标准版知识库**的规格费用，不适用于旗舰版和企业版。
 -   **扣除方式**：按**实际运行时长累计**扣除。多个知识库将会按数量扣减免费额度。
     
     > 例如，同时运行 4 个标准版知识库，每小时扣除 4 小时额度。
@@ -111,7 +120,7 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 
 #### 资源包
 
-资源包购买后一年内有效，一年内若资源包时长未使用完，则过期作废。
+目前仅提供标准版资源包和旗舰版资源包。企业版按小时后付费，不适用免费额度或资源包抵扣。资源包自购买之日起一年内有效，未用完的时长到期作废。
 
 **[标准版资源包](https://common-buy.aliyun.com/?commodityCode=sfm_ragservicestandard_dp_cn)规格及价格**
 
@@ -155,25 +164,26 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 
 ### 模型调用费用
 
-在创建、更新、检索知识库以及使用知识问答服务时，会调用以下模型，这些调用会产生独立于规格费用之外的模型调用费用：
+在创建、更新、检索知识库以及使用知识问答服务时，模型调用独立计费，不包含在规格费或存储费中：
 
 | 模型类别 | 模型名称 | 用途 |
 | --- | --- | --- |
-| **向量模型** | [text-embedding-v4](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/text-embedding-v4) 等 | 文档类知识库的文本向量化 |
-|  | [qwen3-vl-embedding](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-embedding) | 图片问答类、音视频搜索类知识库的多模态向量化 |
+| **向量模型** | qwen3.7-text-embedding（默认）、[text-embedding-v4](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/text-embedding-v4) 等 | 文档类、音视频搜索类知识库的文本向量化 |
+|  | [qwen3-vl-embedding](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-embedding) | 图片问答类知识库的多模态向量化 |
 | **排序模型** | [qwen3-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-rerank) | 文档类知识库检索结果的二次排序（可选） |
 |  | [qwen3-vl-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-rerank) | 图片问答类、音视频搜索类知识库检索结果的二次排序（可选） |
 | **路由模型** | [qwen-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen-plus-latest) | 开启知识库路由时，系统调用 qwen-plus 判断查询应路由至哪些知识库 |
-| **问答模型** | [qwen3.7-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.7-plus?serviceSite=asia-pacific-china) 等 | 知识问答服务中生成回答的大语言模型，由用户在应用中自行选择 |
+| **问答模型** | [qwen3.8-max](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-max)（默认）、[qwen3.7-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.7-plus?serviceSite=asia-pacific-china) 等 | 知识问答服务中生成回答的大语言模型，由用户在服务或应用中自行选择 |
 | **Metadata 抽取模型** | [qwen3.8-flash](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-flash) | 开启 Metadata 抽取且字段取值方法为**大模型**时，在文件入库时抽取 Meta 信息 |
+| **Wiki 抽取模型** | [qwen3.8-max](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-max)（默认）、[qwen3.8-flash](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-flash)、[qwen3.7-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.7-plus?serviceSite=asia-pacific-china) | 旗舰版或企业版文档知识库开启 Wiki 与本体知识图谱后，提取并生成 Wiki Page 的大语言模型 |
 
 > **警告**
 >
-> 模型调用费用是独立计费项，根据实际使用的**输入 Token 量**计算。其价格和免费额度策略遵循模型广场中对应模型的调用计费标准，不包含在知识库的规格费用中。
+> 模型调用费用是独立计费项：向量与排序模型按实际使用的**输入 Token 量**计算；Metadata 抽取、Wiki 抽取、知识库路由及问答生成模型按实际**输入与输出 Token 量**计算。各模型的单价、阶梯计费与免费额度遵循[模型调用价格](../../model-user-guide/test-1/model-pricing.md)，不包含在知识库的规格费用或知识库免费额度中。
 
-**计费公式**：模型费用 = (输入 Token 总数 / 1000) × 模型单价（元 / 千 Token）
+**向量与排序模型计费公式**：模型费用 = (输入 Token 总数 / 1000) × 模型单价（元 / 千 Token）
 
-**多个知识库计费规则**：阿里云百炼应用挂载了多个知识库时，会在多个知识库内执行检索，Token 消耗量（Query 向量化和 Rerank 排序）**按知识库数量倍数增加**（N 个知识库则消耗量 × N）。
+**多个知识库计费规则**：检索或问答服务挂载多个知识库且未命中单库路由时，会在多个知识库内执行检索，Token 消耗量（Query 向量化和 Rerank 排序）**按实际检索的知识库数量倍数增加**（检索 N 个知识库则消耗量 × N）。
 
 <a id="知识管理-创建与更新知识库"></a>
 
@@ -184,8 +194,8 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 -   **调用场景**：上传新文件或增量更新时，调用向量模型对文本内容进行向量化处理。
 -   **计费说明**：按新增内容的 Token 数量计费。删除文件不产生模型调用费用。
 -   **调用的模型**：
-    -   文档搜索类知识库：[text-embedding-v4](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/text-embedding-v4) 或 [text-embedding-v3](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/text-embedding-v3)（文本向量模型）。
-    -   图片问答类、音视频搜索类知识库：[qwen3-vl-embedding](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-embedding)（多模态向量模型）。
+    -   文档搜索类、音视频搜索类知识库：默认 qwen3.7-text-embedding，另可选 [text-embedding-v4](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/text-embedding-v4) 或 [text-embedding-v3](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/text-embedding-v3)（文本向量模型）。
+    -   图片问答类知识库：[qwen3-vl-embedding](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-embedding)（多模态向量模型）。
 
 <a id="metadata-抽取"></a>
 
@@ -193,7 +203,7 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 
 #### Metadata 抽取
 
--   **调用场景**：创建知识库时在索引设置中开启 **Metadata 抽取**，单击**设置**配置 Meta 信息模板（最多 5 个字段），并将字段的取值方法设为**大模型**。文件上传入库时，系统调用 [qwen3.8-flash](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-flash) 从文档中抽取关键信息并补充进入切片。取值方法为常量、变量、正则或关键词搜索的字段不调用该模型。
+-   **调用场景**：创建知识库时在**向量检索**区块开启 **Meta信息抽取**，单击**设置**配置抽取模板（最多 5 个字段），并将字段的取值方法设为**大模型**。文件入库时，系统调用 [qwen3.8-flash](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-flash) 从文档中抽取关键信息并补充进入切片。取值方法为常量、变量、正则或关键词搜索的字段不调用该模型。
 -   **计费说明**：自 2026 年 12 月 12 日 10:00（北京时间）起，Metadata 抽取由免费转为计费。费用按抽取实际产生的 qwen3.8-flash 输入 Token 与输出 Token 量计算，单价与单独调用 qwen3.8-flash 一致，不包含在知识库的规格费用中。
 
 | 模型 | 单次请求的输入 Token 数 | 输入单价（每百万 Token） | 输出单价（每百万 Token） |
@@ -210,6 +220,36 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 
 详见[知识库 Metadata 抽取功能计费方式调整通知](https://www.aliyun.com/notice/118787)。
 
+<a id="wiki-与本体知识图谱"></a>
+
+<a id="h-ragbilling-model-wiki"></a>
+
+#### Wiki 与本体知识图谱
+
+-   **适用范围与计费方式**：支持**旗舰版**和**企业版**文档搜索知识库（基础文档问答场景）。开启后，除知识库规格费用（以及企业版适用的平台向量存储费用）和常规向量化/检索模型费用外，系统在提取并生成 Wiki Page 阶段会调用所选抽取模型（默认 qwen3.8-max，可选 qwen3.8-flash、qwen3.7-plus），按实际消耗的**输入 Token 与输出 Token** 独立计费：
+    
+    <a id="code-block"></a>
+    
+    ```text
+    Wiki 抽取模型费用 = 输入 Token × 输入单价 + 输出 Token × 输出单价
+    ```
+    
+    该费用不包含在知识库规格费用或知识库免费额度内。各模型最新单价、阶梯计费规则与活动折扣见[模型调用价格](../../model-user-guide/test-1/model-pricing.md)，创建或编辑知识库时也可在右侧**费用**面板实时查看当前所选抽取模型的参考单价。实际消耗受文档长度、提取粒度、模型输出及任务重试影响，最终费用以账单为准。
+    
+-   **触发计费的操作**：
+    
+    | 操作 | 计费影响 | 说明 |
+    | --- | --- | --- |
+    | 开启 Wiki 后首次导入文档 | 触发抽取模型计费 | 按导入文档实际抽取与生成消耗的输入/输出 Token 计费 |
+    | 自动更新状态下新增或修改文档 | 触发增量重新生成计费 | 生成期间既有 Page 可继续检索；频繁更新文档会持续产生 Token 消耗 |
+    | 修改生成要求、提取重点或提取粒度后重新解析 | 触发重解析与生成计费 | 仅保存配置不会立即重写历史 Page，重新解析文档时才会重新生成并计费 |
+    | 关闭 Wiki 后再次开启 | 触发全量文档重新生成计费 | 关闭会永久删除全部既有 Page（含人工编辑内容与版本历史）及图谱；再次开启需全量重算并再次计费 |
+    
+-   **查看用量与成本控制**：
+    
+    -   **查看用量**：抽取费用归入对应抽取模型的推理用量，可在百炼控制台[费用用量](https://bailian.console.aliyun.com/cn-beijing/costing-balance/usage-statistics)→**模型用量**或阿里云[账单详情](https://usercenter2.aliyun.com/finance/expense-report/expense-detail)中按模型查看。
+    -   **成本控制建议**：历史文档迁移或大规模上线前，建议先采用默认**标准**提取粒度导入少量代表性文档，评估生成质量、耗时与单篇 Token 消耗；正式导入时分批提交控制并发，避免因反复修改配置全量重解析或“关闭再开启 Wiki”造成重复计费。
+
 <a id="知识检索"></a>
 
 <a id="h-ragbilling-model-retrieval"></a>
@@ -219,16 +259,16 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 -   **调用场景**：
     
     1.  **向量化**：调用向量模型，对用户的查询（Query）进行向量化。
-    2.  **知识库路由（可选）**：若应用关联了多个知识库并开启了知识库路由功能，系统会调用 [qwen-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen-plus-latest) 判断用户查询应路由至哪些知识库，该调用按 qwen-plus 的 Token 用量计费。
-    3.  **排序（可选）**：调用排序模型对初步检索到的结果进行重新排序，以提升最终答案的精准度。文档搜索类知识库使用 [qwen3-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-rerank)，图片问答类和音视频搜索类知识库使用 [qwen3-vl-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-rerank)。
+    2.  **知识库路由（可选）**：若检索服务关联了多个知识库并开启了知识库路由功能，系统会调用 [qwen-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen-plus-latest) 判断用户查询应路由至哪些知识库，该调用按 qwen-plus 的 Token 用量计费。
+    3.  **排序（可选）**：调用排序模型对初步检索到的结果（切片或 Wiki Page）进行重新排序，以提升相关性。文档搜索类知识库使用 [qwen3-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-rerank)，图片问答类和音视频搜索类知识库使用 [qwen3-vl-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-rerank)。
 -   **计费说明**：
     
     -   **Query 向量化费用**：按用户**输入内容**的 Token 数计费。
-    -   **Rerank 排序费用（可配置关闭）**：这是检索费用的主要部分。**费用取决于初步召回的切片总量**。
+    -   **Rerank 排序费用（可配置关闭）**：这是检索费用的主要部分。**费用取决于初步召回的结果总 Token 量**。
 
 **检索流程与计费关系详解**
 
-<a id="code-block"></a>
+<a id="code-block-2"></a>
 
 ```text
 用户输入 Query
@@ -243,13 +283,13 @@ Query 向量化（向量模型，按输入 Token 计费）
 重排序（Rerank 模型，按初步召回总切片的 Token 计费）
     │
     ▼
-最终召回（按最终召回数量参数返回结果）
+最终召回（按最大召回数量参数返回结果）
 ```
 
 1.  **初步召回**：系统根据以下参数从知识库中召回文本切片：
     
-    -   **初步向量检索 TopK**：控制基于**语义相似性**召回的相关切片数量（默认 50）
-    -   **初步关键词检索 TopK**：控制基于**文本精确匹配**召回的相关切片数量（默认 50）
+    -   **初步向量检索 TopK**：控制基于**语义相似性**召回的相关切片数量（控制台取值范围 10–100，新建基础文档问答知识库时默认为 50）
+    -   **初步关键词检索 TopK**：控制基于**文本精确匹配**召回的相关切片数量（控制台取值范围 10–100，新建基础文档问答知识库时默认为 50）
 2.  **重排序**：
     
     1.  所有初步召回的切片，都会被送入 Rerank 模型进行排序。
@@ -259,12 +299,12 @@ Query 向量化（向量模型，按输入 Token 计费）
     >
     > 排序模型费用取决于**初步召回的总切片数**，而非最终返回召回的切片数量。
     
-3.  **最终召回**：Rerank 模型排序后，系统会根据**最终召回数量**参数（例如 5）返回相应数量的切片。
+3.  **最终召回**：Rerank 模型排序后，系统会根据**最大召回数量**参数（例如 `5`）返回相应数量的结果。
     
 
 > **说明**
 >
-> 点击知识库卡片上的**命中测试**，进入配置调试页面进行测试，会产生相应的模型（向量模型、排序模型）调用计费。
+> 在控制台 **Playground**、**知识检索**或**知识问答**服务的调试窗口中发起测试查询时，同样会产生相应的模型（向量模型、排序模型、问答生成模型等）调用计费。
 
 <a id="知识问答"></a>
 
@@ -272,15 +312,15 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 #### 知识问答
 
-通过阿里云百炼应用（智能体应用、工作流应用）使用知识库进行问答时，除了检索阶段的模型费用外，还会产生以下模型调用费用：
+通过**知识问答**服务或阿里云百炼应用（智能体应用、工作流应用）使用知识库进行问答时，除了检索阶段的模型费用外，还会产生以下模型调用费用：
 
--   **问答生成模型**：系统根据您在应用中选择的问答模型（如 qwen-plus 等）生成回答，按该模型的 Token 用量计费。
--   **预文件解析（可选）**：当用户在对话中上传文件并开启预文件解析功能时，系统会调用 [qwen3-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-rerank) 对文件内容进行排序处理，按排序模型的 Token 用量计费。
--   **知识库路由（可选）**：若应用关联了多个知识库并开启了路由功能，系统会调用 [qwen-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen-plus-latest) 进行路由判断。
+-   **问答生成模型**：系统根据您在问答服务或应用中选择的生成模型（如 qwen3.8-max、qwen3.7-plus 等）生成回答，按该模型的输入与输出 Token 用量计费。
+-   **文件预解析（可选）**：当用户在对话中上传文件并开启文件预解析功能时，切片检索模式下系统会调用排序模型对文件内容进行排序处理，按排序模型的 Token 用量计费。
+-   **知识库路由 / 多轮规划（可选）**：若关联多个知识库开启路由或采用多轮智能检索模式，规划与路由判断阶段的模型调用按对应模型 Token 用量计费。
 
 > **警告**
 >
-> 知识问答服务的完整费用 = **规格费用**（知识库运行时长）+ **检索阶段的模型费用**（向量化 + 排序 + 路由）+ **问答阶段的模型费用**（问答生成 + 预文件解析）。各模型费用按实际 Token 消耗量独立计算。
+> 知识问答服务的完整费用 = **规格费用**（知识库运行时长）+ 适用的**独立存储费用**（企业版平台向量存储）+ **入库阶段可选抽取费用**（Metadata 抽取 / Wiki 抽取）+ **检索阶段的模型费用**（向量化 + 排序 + 路由，开启 Wiki 时可能同时检索切片与 Wiki 索引）+ **问答阶段的模型费用**（问答生成 + 文件预解析）。各模型费用按实际 Token 消耗量独立计算。
 
 <a id="费用优化建议"></a>
 
@@ -290,15 +330,9 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 | 关闭排序 | 调整初步召回参数 |
 | --- | --- |
-| 如果您的应用场景对搜索精度要求不高，可关闭排序功能以消除排序模型费用。 | 通过降低**初步向量检索 TopK**和**初步关键词检索 TopK**的数值，可减少送入排序模型的 Token 量，从而显著降低成本。 |
-| **影响**：此操作会降低搜索结果的相关性排序。 | **影响**：此操作可能影响最终检索效果，可自行调试，在成本与性能间取得平衡。 |
-| **操作**： | **操作**： |
-| \- 旧版智能体、工作流应用：点击应用内的知识库右侧**调试**按钮，进入页面，关闭**重排策略**开关。 | 在知识库的**编辑**或**命中测试**页面即可调整，点击保存即可。 |
-| \- 新版智能体应用：在知识库卡片上点击**命中测试**，选择**不使用模型**，点击保存即可。 | 例如，将**初步向量检索 TopK**和**初步关键词检索 TopK**的值均调整为 `50`（取值范围 10–100），然后点击保存。 |
-
-> **说明**
->
-> 点击知识库卡片上的**命中测试**，进入配置调试页面进行测试，会产生相应的模型（向量模型、排序模型）调用计费。
+| 如果您的应用场景对搜索精度要求不高，可关闭排序功能以消除排序模型费用。 | 通过降低**初步向量检索 TopK** 和**初步关键词检索 TopK** 的数值，可减少送入排序模型的 Token 量，从而显著降低成本。 |
+| **影响**：此操作会降低搜索结果的相关性排序。 | **影响**：此操作可能影响最终检索效果，建议在调试窗口平衡成本与召回质量。 |
+| **操作**：进入控制台 [**知识服务 → 知识检索**](https://bailian.console.aliyun.com/cn-beijing/rag/retrieval/list) 或 [**知识问答**](https://bailian.console.aliyun.com/cn-beijing/rag/qa/list) 配置页，将全局**混排模型**及单个知识库独立配置中的**排序模型**设为**不使用模型**，保存并点击**发布**。（旧版智能体或工作流应用可在应用内知识库右侧点击**调试**，关闭**重排策略**开关。） | **操作**：在**知识检索**或**知识问答**服务配置页展开目标知识库的独立配置，调低**初步向量检索 TopK** 和**初步关键词检索 TopK**（取值范围 10–100），保存并点击**发布**。 |
 
 <a id="节省计划抵扣说明"></a>
 
@@ -333,6 +367,21 @@ Query 向量化（向量模型，按输入 Token 计费）
 | --- | --- | --- | --- |
 | **标准版** | 使用平台存储 | 1 | 24 小时 × 0.03 元 / 小时 = 0.72 元 |
 | **旗舰版** | 使用平台存储，1 RCU | 1 | 24 小时 × 1 RCU × 0.2 元 / RCU / 小时 = 4.80 元 |
+| **企业版** | 使用平台向量存储，1 RCU | 1 | 24 小时 × 10 元 / 小时 = 240 元；另按索引实际占用计收存储费 |
+
+<a id="企业版费用测算-连续运行-30-天-720-小时"></a>
+
+<a id="h-ragbilling-example-enterprise-month"></a>
+
+### 企业版费用测算（连续运行 30 天 / 720 小时）
+
+以中国内地单个企业版知识库为例，假设连续运行 720 小时，平台向量索引占用始终为 100 GB（含 ACL 索引）。存储费另计，为 100 GB × 0.0015 元/GB/小时 × 720 小时 = 108 元。下表小计不含模型调用费。
+
+| 核心检索并发 | 规格费（元/小时） | 720 小时规格费（元） | 存储费（元） | 小计（元） |
+| --- | --- | --- | --- | --- |
+| 约 50 QPS（1 RCU） | 10 | 7,200 | 108 | 7,308 |
+| 约 100 QPS（2 RCU） | 15 | 10,800 | 108 | 10,908 |
+| 约 200 QPS（4 RCU） | 25 | 18,000 | 108 | 18,108 |
 
 <a id="创建-更新与检索知识库"></a>
 
@@ -435,6 +484,14 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 在**账单详情**页面，将**产品名称**筛选为**大模型服务平台阿里云百炼**，**商品名称**筛选为**阿里云百炼大模型推理**。账单明细表格中**计费项名称**为"文本向量用量"，可查看各时段的用量（单位：千 tokens）及对应目录总价。
 
+<a id="查询-mysql-同步产生的-eventbridge-费用"></a>
+
+<a id="h-ragbilling-view-eventbridge"></a>
+
+#### 查询 MySQL 同步产生的 EventBridge 费用
+
+在费用与成本控制台的[账单详情](https://usercenter2.aliyun.com/finance/expense-report/expense-detail)页面，选择同步任务运行的时间段，按**产品名称**筛选事件总线 EventBridge，查看事件流费用。这些费用不计入阿里云百炼的账单。
+
 <a id="分账管理"></a>
 
 <a id="60dc157f979as"></a>
@@ -521,7 +578,7 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 ### 标准版和旗舰版的"存储免费"具体指什么？
 
-仅指平台存储免费。自购 ADB-PG 由 ADB-PG 服务计费，不包含在知识库账单内。
+仅指标准版和旗舰版在各自规格内的平台存储不另收费。企业版的内置向量存储按索引实际占用（含 ACL 索引）另收 0.0015 元/GB/小时。自购 ADB-PG 由 ADB-PG 服务计费，不包含在知识库账单内。
 
 <a id="知识库数据量很大-旗舰版的平台存储不够用怎么办"></a>
 
@@ -529,7 +586,9 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 ### 知识库数据量很大，旗舰版的平台存储不够用怎么办？
 
-您可以在创建知识库时，选择使用您自购的 ADB-PG 实例作为向量存储。具体配置方法请参见[创建知识库](../agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md)章节。
+建议使用**企业版知识库**。企业版的平台向量存储按索引实际占用量单独计费，详见[企业版费用测算](#h-ragbilling-example-enterprise-month)。
+
+如果需要继续使用旗舰版，可以在[新建知识库](../agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md#bf7674169eho8)时选择自购的 ADB-PG 实例作为向量存储。实例费用由 ADB-PG 另行收取。
 
 <a id="配置变更跨小时如何计费"></a>
 
@@ -547,20 +606,22 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 排序（Rerank）模型的费用与您最终返回的结果数量无关，而是由**初步召回**的文本切片总数决定的。降低模型调用费用详见上方[费用优化建议](#h-ragbilling-cost-optimization)内容。
 
-<a id="如何彻底停止知识库的计费-删除库内文件可以吗"></a>
+<a id="删除文件后为什么还会扣费-如何停止计费"></a>
 
 <a id="h-ragbilling-faq-stop-billing"></a>
 
-### 如何彻底停止知识库的计费？删除库内文件可以吗？
+### 删除文件后为什么还会扣费？如何停止计费？
 
-不可以。停止计费的唯一方法是删除整个知识库实例。
-
--   错误操作：仅删除知识库内的文件，只是清除了数据，但知识库实例（作为计费主体）仍在运行，因此规格费用会持续产生。
--   正确操作：在控制台找到对应的知识库实例，并执行删除操作。
+只删除文件，知识库仍在运行，规格费用会继续产生。要停止收取规格费用，请先核对知识库 ID，确认应用和服务已停止使用该库，并备份需要保留的数据，然后在控制台删除该知识库。
 
 > **警告**
 >
 > 删除操作会**永久清除**知识库内的数据**且无法恢复**，请**谨慎操作**。
+
+如果使用过以下服务，请单独核对费用。
+
+-   **MySQL 同步**。在 [EventBridge 控制台](https://eventbridge.console.aliyun.com/)核对该数据源对应的事件流是否仍在运行。按停用后的时间段[查询事件流费用](#h-ragbilling-view-eventbridge)。如果事件流仍在运行，请先与管理员确认是否还有其他任务依赖它。
+-   **检索日志**。关闭日志投递后，SLS 仍可能对已保留的日志收费。请[核对 LogStore 和日志保留设置](../agent-context/knowledge-base/reference/rag-knowledge-base-log-monitoring.md#log-mon-enable-step3-h)。
 
 <a id="为什么排序模型调用次数会多于应用调用次数"></a>
 

@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/official-agent
 
 # 调用官方Agent
 
-多模态交互开发套件提供一系列Agent，可应用于生活、学习、工作等不同场景。
+多模态交互 Agent 提供一系列Agent，可应用于生活、学习、工作等不同场景。
 
 <a id="新闻电台"></a>
 
@@ -381,7 +381,7 @@ source_url: https://help.aliyun.com/zh/model-studio/official-agent
 
 智能纪要Agent能够对用户提供的实时或离线录音进行智能总结分析。
 
-本Agent可在多模态交互开发套件和通义听悟Agent中的[智能纪要](../application-user-guide/agent-development/application-gallery/official-application-tingwu-agent/tingwu-meeting.md)中使用。
+本Agent可在多模态交互 Agent 和通义听悟Agent中的[智能纪要](../application-user-guide/agent-development/application-gallery/official-application-tingwu-agent/tingwu-meeting.md)中使用。
 
 <a id="设置方式-7"></a>
 

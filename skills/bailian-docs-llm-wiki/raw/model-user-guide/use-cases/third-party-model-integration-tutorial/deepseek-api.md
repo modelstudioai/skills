@@ -963,12 +963,14 @@ print(response.choices[0].message.content)
 | --- | --- | --- | --- | --- | --- | --- |
 | deepseek-v4.1-flash-1017 | 支持 | 支持 | 支持 | 支持（隐式缓存） | 支持 | 不支持 |
 | deepseek-v4.1-flash-1214 | 支持 | 支持 | 支持 | 支持（隐式缓存） | 支持 | 支持 |
-| deepseek-v4.1-flash | 支持 | 支持 | 支持 | 支持 | 支持 | 不支持 |
+| deepseek-v4.1-flash | 支持 | 支持 | 支持 | 支持（隐式缓存） | 支持 | 不支持 |
 | deepseek-v4-pro | 支持 | 支持 | 支持 | 支持 | 支持 | 不支持 |
 | deepseek-v4-flash-0731 | 支持 | 支持 | 支持 | 支持 | 支持 JSON Object，不支持 JSON Schema | 不支持 |
 | 蒸馏模型 | 支持 | 不支持 | 不支持 | 不支持 | 不支持 | 支持 |
 
 `deepseek-v4.1-flash-1017` 支持 OpenAI 兼容的 Chat Completions API、Anthropic Messages API 和思考；不支持 Batch 调用或微调。 `deepseek-v4.1-flash-1214` 支持 OpenAI 兼容的 Chat Completions API、Anthropic Messages API 和思考；不支持 Batch 调用或微调。
+
+通过 DashScope 或 Chat Completions 调用 deepseek-v4.1-flash-1017 时，将 `enable_search` 设为 `true`，并将 [`search_options.search_strategy`](../../model-experience/text-generation-model/tool-calls/web-search.md) 设为 `turbo`、`max`、`agent` 或 `agent_max`。
 
 <a id="参数默认值"></a>
 

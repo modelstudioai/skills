@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/product-billing
 
 ## 计费概览
 
-多模态交互开发套件支持**后付费（按量付费、节省计划）和预付费（设备订阅）**计费模式。如采用后付费方式计费，请保持账户[余额](https://usercenter2.aliyun.com/home?spm=a2c4g.11186623.0.0.64f95630Rm8qwP)充足，避免欠费影响业务。设备订阅（License 模式）当前适用于RTOS SDK、Linux SDK、Android SDK 以及 iOS SDK。
+多模态交互 Agent 支持**后付费（按量付费、节省计划）和预付费（设备订阅）**计费模式。如采用后付费方式计费，请保持账户[余额](https://usercenter2.aliyun.com/home?spm=a2c4g.11186623.0.0.64f95630Rm8qwP)充足，避免欠费影响业务。设备订阅（License 模式）当前适用于RTOS SDK、Linux SDK、Android SDK 以及 iOS SDK。
 
 | 计费模式 | 说明 |
 | --- | --- |
@@ -84,7 +84,7 @@ source_url: https://help.aliyun.com/zh/model-studio/product-billing
 
 | 费用项 | 费用内容 | 收费原因 | 结算方 |
 | --- | --- | --- | --- |
-| 大模型推理费 | 3.7元/千次 | 知识库片段拼接到 Prompt 中，增加了大模型处理的 Token 数量 | 多模态交互开发套件 |
+| 大模型推理费 | 3.7元/千次 | 知识库片段拼接到 Prompt 中，增加了大模型处理的 Token 数量 | 多模态交互 Agent |
 | 知识库服务费 | 单独计费 | 知识库运行、向量化、检索等服务成本 | 知识库服务（详情请参见[知识库计费说明](../../../agent-billing/billing-for-knowledge-base.md)） |
 
 关键区别：
@@ -116,7 +116,7 @@ source_url: https://help.aliyun.com/zh/model-studio/product-billing
 
 ## 预付费（设备订阅）
 
-多模态交互开发套件提供了设备订阅的预付费模式，按每台/每年订阅 AI 交互资源包。选择档位后可获得统一的资源池，覆盖语音识别、大模型对话、语音合成等全链路能力及所有扩展功能。
+多模态交互 Agent 提供了设备订阅的预付费模式，按每台/每年订阅 AI 交互资源包。选择档位后可获得统一的资源池，覆盖语音识别、大模型对话、语音合成等全链路能力及全部扩展功能。
 
 <a id="规格档位"></a>
 

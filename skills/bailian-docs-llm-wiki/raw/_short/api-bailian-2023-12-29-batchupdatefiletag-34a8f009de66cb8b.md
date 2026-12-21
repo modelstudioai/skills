@@ -2,7 +2,7 @@
 source_url: https://help.aliyun.com/zh/model-studio/api-bailian-2023-12-29-batchupdatefiletag
 ---
 
-# BatchUpdateFileTag
+# BatchUpdateFileTag - 批量更新文件标签
 
 该接口用于批量更新数据连接中的文档标签。
 

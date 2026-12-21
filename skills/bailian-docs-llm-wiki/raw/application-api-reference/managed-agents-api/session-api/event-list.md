@@ -42,7 +42,7 @@ Session ID，格式 `sesn_<ULID>`
 
 `types`string
 
-按事件类型过滤，可重复传入。如 `?types=message&types=tool_approval_request`。用 `types=error` 补拉运行期错误
+按事件类型过滤，可重复传入。如 `?types=message&types=tool_approval_request`。用 `types=error` 补拉运行期错误。Advisor 调用产生的 `model_request_start` / `model_request_end` 仅持久化，可通过本接口查询，不通过 SSE 或 Webhook 推送
 
 `order`string
 

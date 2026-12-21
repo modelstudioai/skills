@@ -66,7 +66,7 @@ import 'package:aliyun_neonui/neonui.dart';
 
 完整示例见整合包中的 `example/lib/pages/dashscope/dash_cosy_voice_stream_tts_page.dart`。
 
-在示例中使用模型 `qwen-audio-3.0-tts-flash`。
+在示例中使用模型 `qwen-audio-3.1-tts-flash`。
 
 <a id="包内示例提供的模型"></a>
 

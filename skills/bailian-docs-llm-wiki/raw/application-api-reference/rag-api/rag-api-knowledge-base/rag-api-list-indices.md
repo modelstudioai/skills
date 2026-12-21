@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-list-indices
 
 ## 前提
 
-已获取 API Key 和业务空间 ID，并完成鉴权配置，详见[API 总览](../rag-api-overview.md)与[鉴权说明](../rag-api-authentication.md)。
+用业务空间 ID 配置 [Knowledge API 地址](../rag-api-overview.md#h-ragapi-overview-endpoint)，并使用同一空间的[百炼 API Key 鉴权](../rag-api-authentication.md)。
 
 <a id="接口"></a>
 

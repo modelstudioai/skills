@@ -9,7 +9,8 @@
         ],
         "request_modality": [
           "Text",
-          "Image"
+          "Image",
+          "Video"
         ]
       },
       "builtInToolMultiPrices": [

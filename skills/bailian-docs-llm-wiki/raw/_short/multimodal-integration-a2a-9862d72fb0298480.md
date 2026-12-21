@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/multimodal-integration-a2a
 
 # 三方Agent接入
 
-如果多模态交互开发套件里内置的技能或Agent不满足需求，可以参考本文调用三方Agent的能力。
+如果多模态交互 Agent 里内置的技能或Agent不满足需求，可以参考本文调用三方Agent的能力。
 
 <a id="协议标准"></a>
 
@@ -521,7 +521,7 @@ source_url: https://help.aliyun.com/zh/model-studio/multimodal-integration-a2a
 
 ## 进一步集成
 
-至此，您已经完成了自研Agent与多模态交互套件的基础集成，如需进一步集成，请参见：
+至此，已完成自研 Agent 与多模态交互 Agent 的基础集成，如需进一步集成，请参见：
 
 -   [Protocol扩展](multimodal-integration-a2a-protocol-cc7032270d8398c9.md)
 -   [Intent扩展](multimodal-integration-a2a-intent-c31b4ac77d266ee3.md)

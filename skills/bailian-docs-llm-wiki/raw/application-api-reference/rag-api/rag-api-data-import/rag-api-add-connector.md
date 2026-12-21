@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-add-connector
 
 ## 前提
 
-已获取阿里云百炼 API Key（[控制台 API Key 页面](https://bailian.console.aliyun.com/?tab=model#/api-key)）并完成鉴权配置，详见 [Knowledge（原RAG） API 概览](../rag-api-overview.md)与[鉴权](../rag-api-authentication.md)。数据导入接口与其他 Knowledge API（原RAG API） 使用相同的 Base URL 与鉴权方式，路径前缀为 `/api/v1/connector/dash/`。
+在目标业务空间[获取百炼 API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)，按[鉴权说明](../rag-api-authentication.md)配置请求头。数据导入接口使用 [Knowledge API 地址](../rag-api-overview.md#h-ragapi-overview-endpoint)，路径以 `/api/v1/connector/dash/` 开头。
 
 <a id="接口"></a>
 
@@ -54,6 +54,10 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-add-connector
 
 ## 请求示例
 
+<a id="创建普通文件连接器"></a>
+
+### 创建普通文件连接器
+
 <a id="code-block"></a>
 
 ```bash
@@ -72,6 +76,27 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/addConnector" \
 
 其中 `BASE_URL` 为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com`（`{workspace_id}` 为业务空间 ID），`BAILIAN_API_KEY` 为阿里云百炼 API Key。
 
+<a id="创建开启-acl-的文件连接器"></a>
+
+### 创建开启 ACL 的文件连接器
+
+将 `aclEnabled` 设为布尔值 `true`。已有文件连接器可调用[更新数据集 ACL](rag-api-update-connector.md)，无需重新创建。
+
+<a id="code-block-2"></a>
+
+```bash
+curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/connector/dash/addConnector" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "connectorType": "FILE",
+    "connectorName": "DingTalk-ACL",
+    "description": "同步钉钉财务文档及源端权限",
+    "fileConnectorConfig": {"storeType": "PLATFORM"},
+    "aclEnabled": true
+  }'
+```
+
 <a id="响应示例"></a>
 
 <a id="h-ragapi-add-connector-resp"></a>
@@ -80,7 +105,7 @@ curl -X POST "$BASE_URL/api/v1/connector/dash/addConnector" \
 
 成功返回 200。
 
-<a id="code-block-2"></a>
+<a id="code-block-3"></a>
 
 ```json
 {

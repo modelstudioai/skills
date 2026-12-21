@@ -8,7 +8,7 @@ source_url: https://help.aliyun.com/zh/model-studio/sambert-websocket-api
 
 使用 Python 调用模型时，请参见 [Sambert Python SDK](realtime-websocket-python-sdk-sambert-74c648d694dcfd04.md)。
 
-DashScope SDK目前仅支持Java和Python。使用其他编程语言时，可通过WebSocket连接与服务进行通信。
+您可以使用下方列出的 SDK，也可以通过 WebSocket 直接连接服务。
 
 **用户指南：**关于模型介绍和选型建议请参见[语音合成](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-model.md)。
 
@@ -848,6 +848,7 @@ main().catch(console.error);
 
 -   [Python SDK](realtime-websocket-python-sdk-sambert-74c648d694dcfd04.md)
 -   [Java SDK](sambert-java-sdk-79ed7a3fed2f3f90.md)
+-   [PHP SDK](sambert-php-sdk-e34e0eccf54182b7.md)
 -   [Android SDK](sambert-android-sdk-8827dfd4fba2386d.md)
 -   [iOS SDK](sambert-ios-sdk-3a58fd71fde42af6.md)
 -   [HarmonyOS SDK](sambert-harmonyos-sdk-6ffde1be395ffb11.md)

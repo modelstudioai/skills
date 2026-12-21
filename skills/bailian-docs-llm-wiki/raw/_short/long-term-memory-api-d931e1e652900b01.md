@@ -64,7 +64,7 @@ Region: cn-beijing
 
         QueryMemoryConfigRequest request = new QueryMemoryConfigRequest();
         request.setWorkspaceId("llm-*"); //百炼的工作空间ID
-        request.setAppId("*");  //百炼多模态交互套件APPID
+        request.setAppId("*");  //百炼多模态交互 Agent APPID
         request.setUserDefinedId("*");
 
         QueryMemoryConfigResponse queryProfileResponse = client.queryMemoryConfig(request);
@@ -141,7 +141,7 @@ if __name__ == '__main__':
 
 **前置条件**
 
-1.  需要首先登录阿里云，进入访问控制，为请求的ram账号分配权限：AliyunSFMMultiModalAppFullAcces，管理阿里云多模态交互开发套件（sfmmultimodalapp）的权限。
+1.  需要首先登录阿里云，进入访问控制，为请求的ram账号分配权限：AliyunSFMMultiModalAppFullAcces，管理阿里云多模态交互 Agent（sfmmultimodalapp）的权限。
 2.  ram账号同时必须在百炼有该工作空间id的权限。
 
 <a id="接口列表"></a>
@@ -175,7 +175,7 @@ if __name__ == '__main__':
 
 用户画像用于设定具体的记忆挖掘策略，例如个人信息、兴趣爱好、行为偏好等。
 
-多模态交互开发套件提供默认的用户画像挖掘规则，基本覆盖个人用户的生活和工作场景。如需自定义，可参考以下接口。支持进行用户级别、应用级别的用户画像配置。
+多模态交互 Agent 提供默认的用户画像挖掘规则，基本覆盖个人生活和工作场景。如需自定义，可参考以下接口。支持按账号级别和应用级别配置用户画像。
 
 通过接口完成配置后，将覆盖默认的用户画像配置。
 

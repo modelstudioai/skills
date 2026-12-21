@@ -74,8 +74,8 @@ const ticket: Record<string, Object> = {
   'device_id': 'my_device_id'
 };
 const parameters: Record<string, Object> = {
-  'model': 'qwen-audio-3.0-tts-flash',
-  'voice': 'longanlingxi',
+  'model': 'qwen-audio-3.1-tts-flash',
+  'voice': 'longanhuan_v3.1',
   'format': 'mp3',
   'sample_rate': 24000,
   'enable_audio_decoder': true

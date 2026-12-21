@@ -12,11 +12,11 @@ source_url: https://help.aliyun.com/zh/model-studio/call-plugins
 
 ## 插件简介
 
-多模态交互开发套件支持三种插件：
+多模态交互 Agent 支持三种插件：
 
 1.  **推荐插件**
     
-    -   多模态交互套件预置的实用插件
+    -   多模态交互 Agent 预置的实用插件
     -   支持天气查询、万年历、股价查询等常见场景
     -   开箱即用，无需额外配置
     

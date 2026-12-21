@@ -211,8 +211,14 @@ source_url: https://help.aliyun.com/zh/model-studio/deep-thinking
 
 #### GLM
 
--   仅思考模式：glm-5.3
+-   仅思考模式：glm-5.4、glm-5.3
+    
+    > **说明**
+    >
+    > glm-5.4 始终开启思考，不支持关闭。传入 `enable_thinking`\=`false` 会返回 `invalid_parameter_error` 错误。可通过 `reasoning_effort` 参数设置 `low`、`high` 或 `max` 调整思考深度。
+    
 -   混合思考模式，默认开启思考模式：glm-5.2、glm-5.2-fast-preview、glm-5.1、glm-5
+    
 
 <a id="minimax"></a>
 
@@ -2105,7 +2111,7 @@ Q：怎么关闭思考模式？
 是否能关闭思考模式取决于所用模型：
 
 -   混合思考模式模型（如 qwen3.6-plus、deepseek-v4-pro）：将 `enable_thinking` 设为 `false` 即可关闭；
--   仅思考模式模型（如 glm-5.3、kimi-k2.7-code）：无法关闭。
+-   仅思考模式模型（如 glm-5.4、glm-5.3、kimi-k2.7-code）：无法关闭。
 -   kimi-k3.1-pro 和 kimi-k3 默认开启思考，可通过 `enable_thinking=false` 关闭，但建议保持开启。kimi-k3.1-pro 关闭思考会显著影响输出效果，强烈建议保持开启。
 
 `enable_thinking` 是百炼的扩展参数，不属于 OpenAI 标准字段。使用 OpenAI Java SDK 时，`ChatCompletionCreateParams` 不原生支持该字段，需通过 `extraBody` 方法传入：

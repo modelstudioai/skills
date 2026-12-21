@@ -16,7 +16,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-captioner-htt
 
 ## 提交任务
 
-提交一个音频或视频文件，创建异步标注任务。
+提交一个音频或视频文件，创建异步任务，进行音频标注或音轨分离。
 
 <a id="sec-tabs"></a>
 
@@ -68,13 +68,17 @@ POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/as
 >
 > 音轨分离仅支持单声道输入，声道编号为 `0`。
 
+`captioner_enabled`boolean可选
+
+是否启用音频标注。默认为 `true`。设为 `false` 时关闭音频标注。
+
 `audio_separation_enabled`boolean可选
 
-是否开启音轨分离。默认为 `false`，仅返回标注。设为 `true` 时，可将说话人或歌唱人声与背景音分离。
+是否开启音轨分离。默认为 `false`。设为 `true` 时，可将说话人或歌唱人声与背景音分离。
 
 `audio_separation_max_spk`integer可选
 
-启用音轨分离时允许的最大说话人数。可按预计说话人数设置或适当调高，例如 `3`。检测到的人数超过此值时，服务跳过分离，仍返回标注结果。
+启用音轨分离时允许的最大说话人数。可按预计说话人数设置或适当调高，例如 `3`。检测到的人数超过此值时，服务跳过分离；开启音频标注时仍返回标注结果。
 
 <a id="返回参数"></a>
 
@@ -116,7 +120,7 @@ curl --request POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/s
     "input": {
       "file_url": "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav"
     },
-    "parameters": {"channel_id": [0]}
+    "parameters": {"channel_id": [0], "captioner_enabled": true}
   }'
 ```
 
@@ -156,6 +160,7 @@ curl --request POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/s
     },
     "parameters": {
       "channel_id": [0],
+      "captioner_enabled": true,
       "audio_separation_enabled": true,
       "audio_separation_max_spk": 3
     }
@@ -182,7 +187,7 @@ curl --request POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/s
 
 ## 查询任务
 
-根据任务 ID 查询处理状态。任务成功后，响应中包含标注结果的下载地址。
+根据任务 ID 查询处理状态。任务成功后，响应中包含结果文件的下载地址。
 
 <a id="sec-tabs-3"></a>
 
@@ -244,7 +249,7 @@ GET`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
 
 `subtask_status`string
 
-文件处理状态。`SUCCEEDED` 表示该文件已生成标注结果。
+文件处理状态。`SUCCEEDED` 表示该文件已处理成功。
 
 `transcription_url`string
 
@@ -285,7 +290,7 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/${TASK_ID}
 
 ## 下载并解析结果
 
-将 `TRANSCRIPTION_URL` 设为任务成功后返回的 `output.transcription_url`。以下命令将标注结果保存为 `annotation.json`，其中包含原始音频属性、各声道的标注及 Token 用量。
+将 `TRANSCRIPTION_URL` 设为任务成功后返回的 `output.transcription_url`。以下以启用音频标注的结果为例，将结果保存为 `annotation.json`，其中包含原始音频属性、各声道的标注及 Token 用量。
 
 <a id="code-block-7"></a>
 
@@ -385,7 +390,7 @@ curl --fail "$TRANSCRIPTION_URL" -o annotation.json
 
 ### 标注内容
 
-解析结果文件中的 `transcripts[].text` 后，可读取以下字段。
+启用音频标注时，解析结果文件中的 `transcripts[].text` 后，可读取以下字段。
 
 `sound_segments`array\[object\]
 

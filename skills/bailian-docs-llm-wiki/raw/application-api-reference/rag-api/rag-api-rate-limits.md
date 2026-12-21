@@ -14,9 +14,11 @@ RAG API 各接口的请求频率限制与超限处理建议。
 
 ## 知识库管理接口
 
+下表使用相对于 `/api/v1/indices` 的路径。例如，查询切片使用 `POST /api/v1/indices/rag/index/chunklist`。
+
 | 接口 | 端点 | QPS 上限 |
 | --- | --- | --- |
-| 检索 | `/rag/index/retrieve` | 2,000 |
+| [单库检索（Retrieve）](knowledge/rag-api-retrieve.md) | `/rag/index/retrieve` | 2,000 |
 | [查询任务状态](rag-api-sync-jobs/rag-api-get-sync-job-status.md) | `/rag/index_job/status` | 20 |
 | [查询文档列表](rag-api-documents/rag-api-list-documents.md) | `/rag/index/files` | 15 |
 | [查询文件详情](rag-api-documents/rag-api-list-file-details.md) | `/rag/list/index/file/details` | 10 |
@@ -26,7 +28,7 @@ RAG API 各接口的请求频率限制与超限处理建议。
 | [更新知识库](rag-api-knowledge-base/rag-api-update-index.md) | `/rag/index/update` | 10 |
 | [删除知识库](rag-api-knowledge-base/rag-api-delete-index.md) | `/rag/index/delete` | 10 |
 | [删除文档](rag-api-documents/rag-api-delete-document.md) | `/rag/index/delete_file` | 10 |
-| [查询切片列表](rag-api-chunks/rag-api-list-chunks.md) | `/pipeline/{id}/chunklist` | 10 |
+| [查询切片列表](rag-api-chunks/rag-api-list-chunks.md) | `/rag/index/chunklist` | 10 |
 | [更新切片](rag-api-chunks/rag-api-update-chunk.md) | `/rag/index/chunk/update` | 10 |
 | [删除切片](rag-api-chunks/rag-api-delete-chunk.md) | `/rag/index/chunk/delete` | 10 |
 | [获取监控数据](rag-api-knowledge-base/rag-api-get-index-monitor.md) | `/rag/index/monitor` | 1 |
@@ -60,6 +62,8 @@ RAG API 各接口的请求频率限制与超限处理建议。
 
 知识检索与问答接口按实例绑定的知识库（pipeline）维度限流。实例绑定多个知识库时，取绑定知识库中最低的并发能力。触发限流时返回 HTTP 429，错误码 `THROTTLING.pipelineQPSLimit`，报错信息会指向触发限流的知识库 ID。
 
+除知识库维度的限流外，知识检索与问答接口还会按用户维度限流：同一业务空间内，发起请求的用户数量超过上限时同样返回 HTTP 429，错误码 `PreCheckError.RateLimitExceeded`，需要稍后重试。该限制用于避免单个业务空间内过多用户同时调用影响限流统计口径（社区版实例不适用此限制）。
+
 | 接口 | 端点 | 限流规则 |
 | --- | --- | --- |
 | [知识检索](knowledge/knowledgesearch.md) | `/knowledge/search` | 按实例绑定知识库的最低并发能力限流 |
@@ -70,13 +74,14 @@ RAG API 各接口的请求频率限制与超限处理建议。
 | 知识库规格 | 并发能力 | 说明 |
 | --- | --- | --- |
 | 标准版 | 1 QPS（固定值） | 接口表现为每 10 秒最多 10 次请求 |
-| 旗舰版 | 1 RCU = 50 QPS | 按知识库配置的 RCU 计算；RCU 越多，并发越高 |
+| 旗舰版 | 1 RCU = 50 QPS | 按知识库配置的 RCU 计算，可配置 1–200 RCU |
+| 企业版 | 1 RCU = 50 QPS | 按知识库配置的 RCU 计算，可配置 1–200 RCU |
 
 示例：
 
 -   实例仅绑定标准版知识库：每 10 秒最多 10 次请求。
--   实例绑定标准版和旗舰版知识库：按标准版限流，即每 10 秒最多 10 次请求。
--   实例绑定 1 RCU 和 2 RCU 的旗舰版知识库：按 1 RCU 限流，即 50 QPS。
+-   实例同时绑定标准版和旗舰版或企业版知识库：按标准版限流，即每 10 秒最多 10 次请求。
+-   实例绑定 1 RCU 的旗舰版知识库和 2 RCU 的企业版知识库：按 1 RCU 限流，即 50 QPS。
 
 <a id="超限处理"></a>
 

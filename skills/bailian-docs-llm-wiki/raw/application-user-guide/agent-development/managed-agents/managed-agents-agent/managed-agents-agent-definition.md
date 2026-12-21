@@ -30,7 +30,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-agent-definit
 
 > **重要**
 >
-> 也可通过阿里云百炼 CLI 以基础设施即代码方式管理智能体：`bl managed-agent init` 生成配置模板，`bl managed-agent plan` 预览变更，`bl managed-agent apply` 一键创建。详见[使用 CLI](https://help.aliyun.com/zh/model-studio/managed-agents-cli)。
+> 也可通过阿里云百炼 CLI 以基础设施即代码方式管理智能体：`bl managed-agent init` 生成配置模板，`bl managed-agent plan` 预览变更，`bl managed-agent apply` 一键创建。详见[使用 CLI](../managed-agents-start-using/managed-agents-ai-native.md#cli)。
 
 <a id="fig-code-group"></a>
 
@@ -122,12 +122,14 @@ System.out.println(agent.getVersion());  // 1
 
 | 品牌 | 模型 ID（Model ID） | 模型能力 |
 | --- | --- | --- |
+| 千问 | qwen4-max | 推理模型、视觉理解、文本生成 |
 | 千问 | qwen3.8-max | 推理模型、视觉理解、文本生成 |
 | 千问 | qwen3.8-flash | 推理模型、视觉理解、文本生成 |
 | 千问 | qwen3.7-max | 推理模型、文本生成 |
 | 千问 | qwen3.7-plus | 推理模型、视觉理解、文本生成 |
 | 千问 | qwen3.6-plus | 推理模型、视觉理解、文本生成 |
 | 千问 | qwen3.6-flash | 推理模型、视觉理解、文本生成 |
+| DeepSeek | deepseek-v4.1-flash-1214 | 推理模型、视觉理解、文本生成 |
 | DeepSeek | deepseek-v4.1-flash | 推理模型、视觉理解、文本生成 |
 | DeepSeek | deepseek-v4.1-flash-1017 | 推理模型、视觉理解、文本生成 |
 | DeepSeek | deepseek-v4-pro | 推理模型、文本生成 |

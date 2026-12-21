@@ -83,6 +83,8 @@ source_url: https://help.aliyun.com/zh/model-studio/workflow/llm-node
 | result\_format | message | 结果返回格式。 |
 | enable\_search | 关闭 | 开启搜索，启用后允许大模型在互联网上搜索相关信息。如果没有看到该参数，则代表当前模型不支持开启搜索开关。 |
 
+未勾选`enable_thinking`时不传递该参数，模型按默认设置执行。默认开启思考模式的模型，未勾选时仍会输出思考过程；如需关闭思考，勾选`enable_thinking`并关闭同一行的开关，即设置`enable_thinking: false`。参数项随所选模型变化，请以界面实际显示为准。
+
 <a id="提示词"></a>
 
 ### 提示词
