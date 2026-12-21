@@ -13,15 +13,12 @@ description: >-
 
 ---
 
-## 前置依赖
+## 百炼 CLI 依赖
 
-本技能依赖阿里云百炼 CLI（`bl`）进行 AI 素材生成（视频/图片/语音）。使用前请检查：
+仅在生成 AI 视频、图片或语音素材时需要百炼 CLI。
 
-```bash
-bl --version
-```
-
-如果未安装，请参考安装文档：https://bailian.aliyun.com/cli/install.md
+- 首次使用百炼 CLI 前，运行 `bl --version`。
+- 若未安装，按[官方安装指引](https://bailian.aliyun.com/cli/install.md)安装，再运行 `bl --version` 验证。
 
 ---
 

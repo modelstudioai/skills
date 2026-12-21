@@ -11,7 +11,7 @@
 
 ## 沿用最后一次预演
 
-沿用确认单中的 profile、站点、地域、工作空间和数据版本。文本 SFT、SFT-LoRA、DPO、DPO-LoRA 和 CPT 均使用目标空间的训练 API Key。创建与查询使用该 Key 和生效的端点，仅修改 profile 的工作空间 ID 不会切换它们的身份。报价使用的 Console 身份不能证明开训权限。若换过终端、profile 或环境覆盖项，先[核对当前生效的身份和端点](../setup/authentication.md#核对所选-profile)。以目标地域已核实的训练能力为准。[CLI 文本创建](https://help.aliyun.com/zh/model-studio/cli/finetune)
+沿用确认单中的 profile、站点、地域、工作空间和数据版本。文本 SFT、SFT-LoRA、DPO、DPO-LoRA 和 CPT 均使用目标空间的训练 API Key。创建与查询使用该 Key 和生效的端点，仅修改 profile 的工作空间 ID 不会切换它们的身份。报价使用的 Console 身份不能证明开训权限。若换过终端、profile 或环境覆盖项，先[核对当前生效的身份和端点](../setup/authentication.md#核对所选-profile)。提交前按[站点配置与自动路由](../setup/site-routing.md#按命令选路)确认目录和模型端点仍指向目标地域。预演成功不能代替能力核验。[CLI 文本创建](https://help.aliyun.com/zh/model-studio/cli/finetune)
 
 已有同一方案的预演命令和结果时直接复用。下面是 Bash 示例，适用于已明确任务名、有训练和显式验证 Files ID、覆盖了轮数和批大小的确认单。变量均取自该单；实际方案有其他覆盖项时原样带入，沿用平台默认的项保持省略。采用自动切分时保留原切分配置，省略 `--validations`。独立评测集留给训练后评分。
 

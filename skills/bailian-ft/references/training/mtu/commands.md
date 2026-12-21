@@ -33,7 +33,7 @@ mtu_scoped_read() {
 }
 ```
 
-**先核实模型 Key 的原空间。** `bl 2.18.2` 的 `mtu instances get` 和 `mtu usage records` 不发送工作空间请求头。按[认证与工作空间](../../setup/authentication.md#为训练配置模型-api-key)核对实际生效的模型 Key 来源、端点和所属空间。有可信证据证明当前具名 profile 的配置 Key 属于原空间时，可记录本次绑定；下面的命令只记录非密配置元数据，归属取自刚核过的凭据记录。客户指定的目标、`BAILIAN_WORKSPACE_ID` 或可见空间列表均不足以证明归属。环境注入的 Key 在 2.18.2 没有可查询的不可变版本；这类来源或缺少凭据归属证据时，省略 `mtu_key_scope_file`，直接用原 Console。把 `skill_dir` 指向已加载的 `SKILL.md` 所在目录。
+**先核实模型 Key 的原空间。** 先核对本机 `mtu instances get` 和 `mtu usage records` 是否发送工作空间请求头。已实测的 2.18.2 均不发送该头。按[认证与工作空间](../../setup/authentication.md#为训练配置模型-api-key)核对实际生效的模型 Key 来源、端点和所属空间。有可信证据证明当前具名 profile 的配置 Key 属于原空间时，可记录本次绑定；下面的命令只记录非密配置元数据，归属取自刚核过的凭据记录。客户指定的目标、`BAILIAN_WORKSPACE_ID` 或可见空间列表均不足以证明归属。环境注入的 Key 在 2.18.2 没有可查询的不可变版本；这类来源或缺少凭据归属证据时，省略 `mtu_key_scope_file`，直接用原 Console。把 `skill_dir` 指向已加载的 `SKILL.md` 所在目录。
 
 ```bash
 # 已独立核实该配置 Key 的所属空间后，在私有运行目录记录当前文件版本。
@@ -118,13 +118,13 @@ done
 
 1. RL 从业务对象 `hyperParams[]`、OPD 从 `output.hyper_params[]` 按 `name` 取每项。核对类型、可编辑性、枚举、范围和步长；区分默认值与推荐值（如 `defaultValue`、`recommendValue` 或 `recommend_value`）。记录原配置、显式覆盖及其依据。任何一组调用失败，先修正原错误，避免把缺失的一组当成已验证。
 2. 返回空数组表示本次查询没有给出该组约束。保留原组合，按官方方式页核对该精确模型的布局与已公布的超参。只有示例或仍无法验证的必需覆盖项，交付预演并标明缺项，暂停付费提交。RL 重点核对批大小、每题采样数、学习率、轮数、输入及生成长度；加长输出或增加采样时重新估时。OPD 另查教师最大长度、师生布局和保存快照所需参数。[RL 参数和约束](https://help.aliyun.com/zh/model-studio/rl-training-config-monitoring) · [OPD 参数和约束](https://help.aliyun.com/zh/model-studio/opd-training-config)
-3. 将已选覆盖逐个传入 `--hp "参数名=值"`。例如本轮选定两轮训练和学习率，分别传 `--hp "n_epochs=$n_epochs" --hp "learning_rate=$learning_rate"`。需指定 RL 布局时，训练节点数 × 每节点训练卡数，加上采样节点数 × 每节点采样卡数，须等于 `--mtu-count`。布局的四个参数名为 `nnodes_training`、`n_gpus_training`、`nnodes_rollout`、`n_gpus_rollout`。显式选中的每项都应出现在预演中。纯模型 OPD 可用 `--hyper-parameters-file` 读取本地 JSON 对象，同名 `--hp` 优先；`--resource-config-file` 是独立的资源对象。[训练单元容量](https://help.aliyun.com/zh/model-studio/rl-training-overview/)
+3. 复跑 RL 旧任务时按[原任务回显](../methods/rl-replay.md)核对参数类型。新选的标量覆盖确认类型后，再将已选覆盖逐个传入 `--hp "参数名=值"`。例如本轮选定两轮训练和学习率，分别传 `--hp "n_epochs=$n_epochs" --hp "learning_rate=$learning_rate"`。需指定 RL 布局时，训练节点数 × 每节点训练卡数，加上采样节点数 × 每节点采样卡数，须等于 `--mtu-count`。布局的四个参数名为 `nnodes_training`、`n_gpus_training`、`nnodes_rollout`、`n_gpus_rollout`。显式选中的每项都应出现在预演中。纯模型 OPD 可用 `--hyper-parameters-file` 读取本地 JSON 对象，同名 `--hp` 优先；`--resource-config-file` 是独立的资源对象。[训练单元容量](https://help.aliyun.com/zh/model-studio/rl-training-overview/)
 
 ## 预演、提交与回读
 
 | 本轮方式 | 完整调用与输入 | 核对预演的交付条件 |
 | --- | --- | --- |
-| RL，可用预付或后付 | 使用[RL 完整预演命令](../methods/rl.md#预演与提交-rl-训练)。沿用原空间认证的 profile，传原训练和验证 Files ID、函数目录与入口、每项 `--hp`、计费方式、规格和数量。预付还要传 `--instance-id "$instance_id"`。 | `spec.training.hyper_parameters` 与原覆盖逐项核对，`spec.training.resources` 核对类型、数量、规格和预付实例 ID。漏传实例 ID 时 CLI 预演仍可成功，停在预演直到能核实原订单。 |
+| RL，可用预付或后付 | 使用[RL 完整预演命令](../methods/rl.md#预演与提交-rl-训练)。沿用原空间认证的 profile，传原训练和验证 Files ID、函数目录与入口、已核实类型的参数、计费方式、规格和数量。预付还要传 `--instance-id "$instance_id"`。 | `spec.training.hyper_parameters` 与原覆盖逐项核对，`spec.training.resources` 核对类型、数量、规格和预付实例 ID。漏传实例 ID 时 CLI 预演仍可成功，停在预演直到能核实原订单。 |
 | 纯模型 OPD，后付 | 使用[OPD 完整预演命令](../methods/opd.md#预演与提交纯模型蒸馏)。传学生、教师、原空间、数据集、验证集、超参与后付资源。带自定义 Reward 或 Rollout 的需求见该页的组件分支。 | `body.hyper_parameters` 和 `body.resource_config` 均须与确认单一致，同时核对 `model`、`teacher_model`、文件角色及教师长度约束。 |
 
 下面两份预演使用**本轮已选且已核实**的覆盖值。共同变量 `train_file_id`、`validation_file_id` 分别来自两份已验证的文件回执。`n_epochs`、`batch_size`、`learning_rate`、`n_rollouts` 取本轮方案。`mtu_count` 是本轮使用的 MTU 数量。尚未选择的可选覆盖项从命令中省略，保留服务端默认；若使用配置文件，逐项比对文件与预演。以下均停在预演。
@@ -168,7 +168,7 @@ bl finetune opd run --config "${profile:?}" --workspace-id "${workspace_id:?}" \
 
 | 状态与意图 | 实际命令或下一步 |
 | --- | --- |
-| 原 RL 任务或日志 | `bl finetune rl get --config "$profile" --job-id "$job_id" --output json`；日志用 `bl finetune rl logs --config "$profile" --job-id "$job_id" --offset 1 --lines 100 --output json`。所需 SDK 运行时缺失时，先用 `bl finetune rl watch --config "$profile" --job-id "$job_id" --output json` 取一次状态。 |
+| 原 RL 任务或日志 | `bl finetune rl get --config "$profile" --job-id "$job_id" --output json`；日志用 `bl finetune rl logs --config "$profile" --job-id "$job_id" --offset 0 --lines 100 --output json`。所需 SDK 运行时缺失时，先用 `bl finetune rl watch --config "$profile" --job-id "$job_id" --output json` 取一次状态。 |
 | 原 OPD 任务或日志 | `bl finetune opd get --config "$profile" --workspace-id "$workspace_id" --job-id "$job_id" --output json`；日志用 `bl finetune opd logs --config "$profile" --workspace-id "$workspace_id" --job-id "$job_id" --page 1 --page-size 100 --output json`。 |
 | 运行中、失败或结束 | 运行中在原任务查增量日志和对应方式的指标。失败时保留第一处业务错误、作业 ID 和可恢复快照；需重跑时重核预算与授权。成功后从原任务[取已发布模型或选快照导出](../export.md)，再按同一留出集评测。任务终态和账单结算分别回读。[任务管理 API](https://help.aliyun.com/zh/model-studio/get-fine-tuning-job-api) |
 

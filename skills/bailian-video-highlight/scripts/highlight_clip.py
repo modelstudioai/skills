@@ -1913,7 +1913,7 @@ def cmd_doctor(args) -> None:
             pass
     else:
         ok = False
-        log(f"[!!] 找不到 {bl}，先 `npm i -g @agegr/bailian-cli` 或按 bailian-cli skill 安装")
+        log(f"[!!] 找不到 {bl}。请检查 CLI 路径。若未安装，请按 https://bailian.aliyun.com/cli/install.md 安装百炼 CLI，再运行 `bl --version` 验证。")
     log("依赖检查完成" if ok else "依赖不完整，先补齐再跑流水线")
 
 

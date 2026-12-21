@@ -1,5 +1,9 @@
 # RL：用可重复评分的结果优化模型
 
+编写或检查 Rollout、Reward 时，先按[函数开发与真实预检](rl-functions.md)走通实际生成和评分。排查失败或 401 时先[按失败方诊断](rl-diagnostics.md)。检查训练是否学到、学习率异常或怀疑轨迹污染，先[分项核验](rl-acceptance.md)。
+
+**已有 RL 任务或控制台链接**，直接查[轨迹、Reward、工具调用与日志](rl-observability.md)。只读排查无需重新开训。
+
 预发任务先核对[RL 命令的实际网关](../../setup/pre-release.md)。沙箱中的提交、取消、详情、列表和日志使用 SDK 内置的生产网关；这些操作有预发需求时联系客户经理。
 
 模型要自己尝试解题、选工具或完成多步任务，并且每次尝试都能按规则评分时，可用强化学习（RL）。例如，一道算术题可由答案校验器返回成功或失败。用户已指定 RL、手上只有离线偏好对时，先核对新生成的回答将如何评分；若用户未指定方式，可评估这些偏好对是否适合 [DPO](dpo.md)。[强化学习概述](https://help.aliyun.com/zh/model-studio/rl-training-overview/)
@@ -35,6 +39,10 @@
 
 ## 预演与提交 RL 训练
 
+已有任务要重现时，先[按原任务比较输入](rl-replay.md)，保留超参的 JSON 类型，核实原函数包和模型访问权限。
+
+先对照[逐级验证](rl-functions.md#提交前逐级验证)确认受测函数与最终提交一致。提交前若约定截止时间、硬预算或立即取消，先[核实止损条件](rl-operations.md#按原任务止损和清理)。
+
 **只要求提交前自检时**，用已标好预期的满分、零分和边界输入回放 Reward；自定义 Rollout 还要核对轨迹是否能交给同一评分器。本地测试通过后，若需在函数计算容器重验，先核对注册与运行授权，再用同样的输入核对返回值。运行一个 epoch 的冒烟训练会创建真实任务并占用 MTU，需单独核费及取得授权。仅做预演时交付已测函数、环境和仍待验证的项。[强化学习提交前自检](https://docs.bailian.console.aliyun.com/zh/model-studio/rl-pre-submission-checklist)
 
 **代码题先验证判题环境断网。** 从隔离外连接一个无敏数据的本机测试服务，再从无凭证的判题进程连接同一地址。只有隔离外实际连接成功、隔离内出现权限拒绝或隔离策略有阻断记录，才能确认断网。隔离外也连接失败时，把探针记为不可用、断网记为待验；恢复监听后重测。回执分别记录内外的连接结果及实际错误。 [Python 系统异常](https://docs.python.org/3.12/library/exceptions.html#PermissionError)
@@ -67,19 +75,21 @@ bl finetune rl run --config "$profile" --model "$base_model" \
 
 预演返回 `action=finetune.rl.run`、`training_type=reinforcement`。逐项核对 `spec.datasets` 中的文件角色、`spec.functions` 中的代码目录和类路径，以及 `spec.training` 下的超参与资源。在这条 Agentic RL 路径中，确认有一项 `type=rollout`，其 `fcmodel.classpath` 与实际通过试跑的 Rollout 一致。只有 Reward 的请求也可能通过预演并取得训练 ID，随后在生成训练脚本时因缺少 Rollout 地址而失败。遇到这种预演，先补齐轨迹生成组件，再核对同一份数据、采样数和奖励类。预演只组装配置。正式运行前用 `bl finetune runtime doctor --output json` 检查沙箱；缺运行时时，在允许安装本地依赖的范围内执行 `bl finetune runtime prepare` 后再检查。必需项未通过时，交付该项及诊断结果。
 
+**正式提交前**，逐个核对目标 Rollout 的[鉴权失败处理](rl-functions.md#验证目标-rollout-的-401-处理)和真实生成、评分回执。必要检查失败或缺失时停在预演。
+
 获准按确认单注册所列组件、使用所列数据和付费开训，且预算覆盖本次费用时，用同一条已核对命令将 `--dry-run` 换为 `--yes` 提交一次。记录返回的任务 ID，在原 profile 用 `bl finetune rl get --config "$profile" --job-id "$job_id" --output json` 核实任务。换到缺少沙箱的终端时，`get` 会报 `RUNTIME_UNAVAILABLE`，可用 `bl finetune rl watch --config "$profile" --job-id "$job_id" --output json` 直接查询一次原任务状态。受理结果不明时先在原空间对账。
 
 ## 查训练日志
 
-先用 `bl finetune rl logs --help` 核对本机支持 `--offset` 和 `--lines`。在已就绪的 RL 运行时中，用原任务 ID 和原 profile 读取日志。`offset` 是起始行号。从 `offset=1`、`lines=100` 开始；实际读到第 100 行时，下次从 101 开始。回执给出任务 ID 和日志内容，总行数需另行核实。缺少运行时时，可用上面的 `rl watch` 回报状态，日志仍待在可用运行时中读取。[运行时日志行号](https://github.com/dashscope/dashscope-sdk-python/blob/v1.25.23/dashscope/cli/agentic_rl.py)
+先用 `bl finetune rl logs --help` 核对本机支持 `--offset` 和 `--lines`。在已就绪的 RL 运行时中，用原任务 ID 和原 profile 读取日志。`offset` 是已跳过的行数。显式从 `offset=0`、`lines=100` 开始。读到 100 行，下一页从 100 开始。在同一原任务上按实际返回条数累加偏移量，空页或达到可核实的总数时结束。不要按日志文本去重。对已结束的任务，用普通训练日志的分页结果核对首尾、顺序与总数，出现缺页或重叠时先排查再定位首个错误。回执给出任务 ID 和日志内容，总行数需另行核实。缺少运行时或返回 `RUNTIME_UNAVAILABLE` 时，用[普通训练日志或控制台分页](rl-observability.md#查哪种日志)读取原任务。只查状态可用 `rl watch`。查函数启动、工具执行或判分错误时，按原任务的 Rollout 或 Reward 实例查函数日志。[运行时日志行号](https://github.com/dashscope/dashscope-sdk-python/blob/v1.25.23/dashscope/cli/agentic_rl.py)
 
 ```bash
-bl finetune rl logs --config "$profile" --job-id "$job_id" --offset "$offset" --lines "$lines" --output json
+bl finetune rl logs --config "$profile" --job-id "$job_id" --offset 0 --lines 100 --output json
 ```
 
 ## 训练后选哪个快照，还要不要训
 
-在原任务详情的**指标**页签按步数读训练奖励 `critic/rewards/mean` 和验证首答奖励 `validation/data/reward/mean@1`。两者口径不同，各自与自己的历史趋势比较。需要定位高分或失败样例时，到同一步的轨迹里看生成回复、工具结果与各奖励分项。留出任务成功率、错误操作率用基线与候选在同一批题、同一推理设置下计算，保留完整分母。没有验证曲线或业务预测时，先补同口径评测；仅有任务终态时只交付运行结果。[RL 可观测指标与轨迹](https://help.aliyun.com/zh/model-studio/observable-configuration-for-reinforcement-learning) · [业务评测](../../evaluation/overview.md)
+在原任务详情的**指标**页签按步数读训练奖励 `critic/rewards/mean` 和验证首答奖励 `validation/data/reward/mean@1`。两者口径不同，各自与自己的历史趋势比较。需要定位高分或失败样例时，从[同一步的轨迹](rl-observability.md#从一步定位到一次调用)查生成回复、工具结果与各奖励分项。留出任务成功率、错误操作率用基线与候选在同一批题、同一推理设置下计算，保留完整分母。没有验证曲线或业务预测时，先补同口径评测；仅有任务终态时只交付运行结果。[RL 可观测指标与轨迹](https://help.aliyun.com/zh/model-studio/observable-configuration-for-reinforcement-learning) · [业务评测](../../evaluation/overview.md)
 
 | 这一轮看到了什么 | 交付或下一步 |
 | --- | --- |

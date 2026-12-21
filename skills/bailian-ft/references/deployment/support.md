@@ -21,7 +21,7 @@
 
 向客户交付**可直接粘贴的标题和正文**。用已有回执填入对象、已查方案、阻塞和请求平台确认的事项。按实际情况附业务影响、预算及窗口；缺请求号或时间时省略该项，仍可交付草稿。只保留诊断必需的信息，移除密钥、令牌、Cookie、原始客户样本和未脱敏日志。
 
-一份工单只写这位客户的空间、目标产物和请求。若完整目录里有其他模型的后付模板，可以写「后付模板属于另一模型，不能用于本产物」。若同规格、同付费方式的剩余额度是 8 MU，本次只需 2 MU，就写明这两个数，把需要平台核实的问题指向实际受阻的模板或库存。
+一份工单只写这位客户的空间、目标产物和请求。若基模或其他产物有后付模板，明确写「该模板不能用于本产物，请核实当前模型的适配模板」。工单只列目标产物的标识，省略其他模型和模板的 ID。若同规格、同付费方式的剩余额度是 8 MU，本次只需 2 MU，就写明这两个数，把需要平台核实的问题指向实际受阻的模板或库存。
 
 **工单示例（以下为合成信息）**
 
@@ -31,7 +31,7 @@
 >
 > 请核实共享资源能否恢复，或能否为此空间的同一产物提供后付 MU 模板，并告知可复验的条件。
 
-中国站由客户登录「提交工单」，选择百炼及相应问题，粘贴正文并按表单填写联系方式。已有工单号时打开「我的工单」，保留该编号，按支持方最近一次请求提供可直接回复的补充正文。其他站点使用该账号所属站点的支持入口。Agent 交付草稿；仅凭正式提交回执记录平台工单号。当前没有已核实可用的 `bl` 提单命令。[提交工单](https://smartservice.console.aliyun.com/service/create-ticket) · [我的工单](https://smartservice.console.aliyun.com/service/list) · [百炼售后服务范围](https://help.aliyun.com/zh/model-studio/application-after-sales-service-scope)
+中国站由客户登录「提交工单」，选择百炼及相应问题，粘贴正文并按表单填写联系方式。已有工单号时打开「我的工单」，保留该编号，按支持方最近一次请求提供可直接回复的补充正文。国际站在控制台右上角选择 [Tickets → Submit Ticket](https://www.alibabacloud.com/help/en/after-sales-support/latest/how-do-i-request-support-from-alibaba-cloud)，请百炼模型部署支持人员核实目标产物的适配模板。Agent 交付草稿；仅凭正式提交回执记录平台工单号。当前没有已核实可用的 `bl` 提单命令。[提交工单](https://smartservice.console.aliyun.com/service/create-ticket) · [我的工单](https://smartservice.console.aliyun.com/service/list) · [百炼售后服务范围](https://help.aliyun.com/zh/model-studio/application-after-sales-service-scope)
 
 ## 根据工单回复复验
 

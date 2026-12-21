@@ -66,6 +66,11 @@ npx skills add modelstudioai/skills
 | Skill | 用途 |
 | --- | --- |
 | [`bailian-cost-check`](./skills/bailian-cost-check/SKILL.md) | 排查账单变化和费用归属，定位相关模型、API Key 和任务。 |
+| [`bailian-bpc-usage-report`](./skills/bailian-bpc-usage-report/SKILL.md) | 对比两期在线模型用量和后付费账单，找出费用增减最多的模型，生成离线交互式 HTML 报告。 |
+| [`bailian-bpc-free-tier`](./skills/bailian-bpc-free-tier/SKILL.md) | 检查免费额度余额、到期日和用完即停状态，识别可能产生费用或中断调用的模型。 |
+| [`bailian-bpc-cost-allocation`](./skills/bailian-bpc-cost-allocation/SKILL.md) | 按工作空间或 API Key ID 将后付费账单分摊到团队和项目，生成 Excel 对账表。 |
+
+以上三个 `bailian-bpc-*` Skill 需要 Python 3.10 及以上版本，分账还需安装 `openpyxl`。运行前请按各自的说明检查本机 CLI 是否包含所需命令。
 
 ### 模型精调与部署
 
@@ -79,7 +84,7 @@ npx skills add modelstudioai/skills
 
 | Skill | 用途 |
 | --- | --- |
-| [`bailian-bpc-ecom-scene-images`](./skills/bailian-bpc-ecom-scene-images/SKILL.md) | 从商品图批量制作营销场景图，支持模特参考和逐图审核。 |
+| [`bailian-bpc-ecom-scene-images`](./skills/bailian-bpc-ecom-scene-images/SKILL.md) | 用配饰、服装、鞋包参考图制作电商营销图，支持模特参考和逐图审核。 |
 | [`bailian-ecommerce-images`](./skills/bailian-ecommerce-images/SKILL.md) | 按商品和品牌要求制作主图、卖点图和详情页套图。 |
 | [`bailian-poster-design`](./skills/bailian-poster-design/SKILL.md) | 规划活动海报的主视觉、构图、文字层级和多尺寸版本。 |
 | [`bailian-poster-light`](./skills/bailian-poster-light/SKILL.md) | 按活动主题和视觉要求生成一张海报。 |
@@ -96,12 +101,14 @@ npx skills add modelstudioai/skills
 | [`novel-game`](./skills/novel-game/SKILL.md) | 把小说改编成可存档的互动网页游戏，生成角色立绘和过场素材。 |
 | [`bailian-character-storyboard`](./skills/bailian-character-storyboard/SKILL.md) | 根据故事和角色要求制作人物设定表与连续镜头分镜。 |
 | [`bailian-video-highlight`](./skills/bailian-video-highlight/SKILL.md) | 转写长视频，从字幕中定位高光并剪成带字幕的片段。 |
+| [`bailian-explainer-video`](./skills/bailian-explainer-video/SKILL.md) | 将产品文档、更新记录或截图制作成带中文配音的功能讲解视频。 |
 
 ### RAG / 知识库
 
 | Skill | 用途 |
 | --- | --- |
 | [`paper-rag-tools`](./skills/paper-rag-tools/SKILL.md) | 检索论文，将全文导入百炼知识库并检索相关内容。 |
+| [`bailian-bpc-knowledge-rag`](./skills/bailian-bpc-knowledge-rag/SKILL.md) | 用本地文件夹建问答知识库，验证跨文件问答和拒答效果。 |
 
 ### 应用与工作流
 
@@ -116,6 +123,8 @@ npx skills add modelstudioai/skills
 | [`bailian-managed-agent-workflows`](./skills/bailian-managed-agent-workflows/SKILL.md) | 按场景选择托管 Agent 方案、搭建 PoC，并接入业务流程。 |
 | [`dingtalk-table-to-managed-agent`](./skills/dingtalk-table-to-managed-agent/SKILL.md) | 从钉钉多维表批量创建托管 Agent，并回填结果。 |
 | [`aihot-dingtalk-push`](./skills/aihot-dingtalk-push/SKILL.md) | 用托管 Agent 筛选和去重 AI 资讯，定时推送到钉钉。 |
+| [`bailian-bpc-ma-usage`](./skills/bailian-bpc-ma-usage/SKILL.md) | 按工作空间、Agent、版本或会话分析用量，生成离线 HTML 报告。 |
+| [`bailian-bpc-ma-session-inspection`](./skills/bailian-bpc-ma-session-inspection/SKILL.md) | 定时巡检托管 Agent 会话，汇总过去 24 小时的异常和当前待处理事项。 |
 
 ### 行业应用与通用办公
 

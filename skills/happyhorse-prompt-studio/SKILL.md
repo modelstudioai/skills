@@ -7,6 +7,13 @@ description: Interactive prompt studio for HappyHorse 1.0 video generation. Guid
 
 A 4-phase guided skill that turns "I want to make a video" into a production-ready HappyHorse prompt — starting from inspiration, not from a blank page.
 
+## Bailian CLI
+
+Skip this setup for prompt writing. It applies only to video generation with Bailian CLI.
+
+- Run `bl --version` before using Bailian CLI for the first time.
+- If the CLI is missing, follow the [official installation guide](https://bailian.aliyun.com/cli/install.md), then run `bl --version` again to verify the installation.
+
 ## Overview
 
 This skill guides the Agent through a structured conversation:
@@ -362,8 +369,6 @@ This mode is especially useful for:
 ---
 
 ## CLI Quick-Start (for users who want to run it immediately)
-
-If the user has `bailian-cli` installed, they can run the prompt directly:
 
 ```bash
 # Text-to-video (no input image)

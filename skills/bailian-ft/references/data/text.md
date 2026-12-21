@@ -1,6 +1,6 @@
 # 准备文本生成、视觉理解和决策微调数据
 
-先看模型要学的输出。标准答复用 SFT，同一问题的两个候选答复有明确优劣时用 DPO，只有领域原文时用 CPT。看图或看视频后**回答文字**属于视觉理解 SFT；输出封闭选项、布尔值或等级时，还要区分普通对话模型与专用决策模型。已有目标模型和训练方式时，沿用原约定。常规文本调优可用 `bl finetune capability --base-model "$base_model" --output json` 查询目标组合。[模型与训练方式](https://help.aliyun.com/zh/model-studio/model-training-overview)
+先看模型要学的输出。标准答复用 SFT，同一问题的两个候选答复有明确优劣时用 DPO，只有领域原文时用 CPT。看图或看视频后**回答文字**属于视觉理解 SFT；输出封闭选项、布尔值或等级时，还要区分普通对话模型与专用决策模型。已有目标模型和训练方式时，沿用原约定。常规文本调优可用 `bl finetune capability --config "$profile" --base-model "$base_model" --output json` 查询目标组合。[模型与训练方式](https://help.aliyun.com/zh/model-studio/model-training-overview)
 
 ## 文本 SFT
 

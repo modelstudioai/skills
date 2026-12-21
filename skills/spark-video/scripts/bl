@@ -29,9 +29,8 @@ for _dir in "${_path_arr[@]}"; do
   fi
 done
 if [ -z "$real_bl" ]; then
-  echo "scripts/bl: real 'bl' CLI not found in PATH. Install via:" >&2
-  echo "  # Follow https://bailian.aliyun.com/cli/install.md, or:" >&2
-  echo "  npm install -g bailian-cli && npx skills add modelstudioai/skills --all -g" >&2
+  echo "scripts/bl: Bailian CLI not found in PATH. See https://bailian.aliyun.com/cli/install.md" >&2
+  echo "  Then verify with ./scripts/bl --version" >&2
   exit 127
 fi
 

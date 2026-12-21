@@ -7,6 +7,11 @@ description: "部署「AIHOT 钉钉精选推送」机器人：使用钉钉 MCP �
 
 本 Skill 用于把该机器人部署到目标百炼工作空间与钉钉群。执行者为 Agent，须按阶段顺序操作，不得跳过阶段 5 的验证。
 
+## 百炼 CLI 依赖
+
+- 首次使用百炼 CLI 前，运行 `bl --version`。
+- 若未安装，按[官方安装指引](https://bailian.aliyun.com/cli/install.md)安装，再运行 `bl --version` 验证。
+
 ## 部署结果
 
 完成后目标环境应存在三项定时部署，共用同一 Agent：

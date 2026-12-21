@@ -1,23 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""whitespace_gate.py — 营销图留白/纯净区 gate 像素复核（需要执行，不是阅读材料）
+# 阈值口径来自源案例 2026-11-16 实测（天空 B-R>30 且 B-G>15，抗天空渐变），不是通用常数。
+"""whitespace_gate.py — 营销图留白/纯净区的像素采样复核（需要执行，不是阅读材料）。
 
-用法:
-    python3 scripts/whitespace_gate.py scenes/m3-social.png --classifier sky \
-        --x0 0 --y0 0 --x1 0.30 --y1 0.45
-    python3 scripts/whitespace_gate.py scenes/s4-poster.png --classifier dark \
-        --x0 0 --y0 0.75 --x1 1 --y1 1
-    python3 scripts/whitespace_gate.py scenes/m3-social.png --probe
-
-退出码:
-    0 = gate 矩形内 0 个非纯净采样点（判定通过）
-    1 = 存在非纯净采样点（gate 不达标，按护栏回传审计原文后定向重渲）
-    2 = 参数错误（矩形比例越界、宽高为 0、分类器未知）
-    3 = 依赖缺失或图片读取失败（降级人工目验，并在 audit.md 注明"目验估计"）
-
-依赖: python3 >= 3.8 与 Pillow（见同目录 requirements.txt）。
-阈值口径来自源案例 2026-11-16 实测（天空 B-R>30 且 B-G>15，抗天空渐变）；
-换背景色必须先用 --probe 采样定阈值，不要沿用蓝天阈值。
+参数见 --help。退出码：0 该颜色分类器下 0 个非纯净采样点；1 存在非纯净采样点；
+2 参数错误；3 依赖缺失或图片读取失败（按 SKILL.md 降级人工目验并在 audit.md 注明）。
+本脚本只做像素采样，不是 OCR、未知异常检测或整图合格判定。
 """
 
 import argparse
@@ -66,6 +54,14 @@ def parse_args(argv):
 def main(argv=None):
     ns = parse_args(sys.argv[1:] if argv is None else argv)
 
+    # 环境分层：像素采样依赖 requirements.txt 固定的 Pillow 候选，该候选要求 Python>=3.11。
+    # 不满足时阻断并给出降级口径，不静默跳过依赖后声称功能可用。
+    if sys.version_info < (3, 11):
+        print("像素采样路径需要 Python >= 3.11（requirements.txt 固定的 Pillow 候选要求），当前 %d.%d。"
+              % sys.version_info[:2], file=sys.stderr)
+        print("请在满足版本的环境安装依赖，或降级人工目验并在 audit.md 注明「目验估计」。", file=sys.stderr)
+        return 3
+
     try:
         from PIL import Image
     except ImportError:
@@ -112,7 +108,8 @@ def main(argv=None):
         print("  角点取样：左上%s 右上%s 左下%s 右下%s" % (
             pixels[xs[0], ys[0]], pixels[xs[-1], ys[0]],
             pixels[xs[0], ys[-1]], pixels[xs[-1], ys[-1]]))
-        print("按分布选定或调整分类器阈值后，去掉 --probe 重跑判定。")
+        print("从既有分类器（%s）中选与实际背景色相符的一个，去掉 --probe 重跑。" % "、".join(CLASSIFIERS))
+        print("三者都不适配时不要改阈值放宽判定，转人工目验并在 audit.md 注明方法与限制。")
         return 0
 
     ok, rule = build_classifier(ns.classifier)
@@ -135,10 +132,13 @@ def main(argv=None):
         first_y = min(y for _, y in bad)
         print("首个非纯净行：%d（图高 %.1f%%）" % (first_y, 100.0 * first_y / height))
         print("示例坐标（最多 5 个）：%s" % bad[:5])
-        print("判定：不达标 → 回传审计原文，经用户确认后改构图行定向重渲（单图 ≤2 次）")
+        print("颜色采样不通过：矩形内存在不符合该分类器的采样点 → 回传审计原文，"
+              "经用户确认后改构图行定向重渲（单图 ≤2 次）")
         return 1
 
-    print("判定：通过（0 个非纯净采样点）→ 写入 audit.md「构图与留白（实测）」列并注明「像素」")
+    print("颜色采样通过：当前矩形、分类器与步长下未发现不符合的采样点。"
+          "这不等于整图合格——商品锚、品类项与开放式审查仍须各自完成。")
+    print("→ 写入 audit.md「构图与留白（注明方法）」列，方法记「像素」，并记录矩形、分类器、步长与采样点数")
     return 0
 
 

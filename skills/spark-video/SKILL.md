@@ -39,6 +39,13 @@ export SPARK_VIDEO_PHASE=producer
 # SPARK_VIDEO_PROVIDER defaults to "bl"; only set if user opted for wan27
 ```
 
+## Bailian CLI
+
+Use the project wrapper for all Bailian CLI commands. The preflight script `./scripts/doctor.sh` checks the CLI version.
+
+- Run `./scripts/bl --version` before using Bailian CLI for the first time.
+- If the CLI is missing, follow the [official installation guide](https://bailian.aliyun.com/cli/install.md), then run `./scripts/bl --version` again to verify the installation.
+
 ## Inputs from the user
 
 When invoked, the user gives you:
@@ -122,6 +129,7 @@ re-show, ask again.
 ## Step-by-step procedure
 
 ### Step 0 — preflight
+
 ```bash
 ./scripts/doctor.sh                           # bl + ffmpeg + uv present
 uv run scripts/scaffold.py episode --init     # mkdir scaffold if not exists

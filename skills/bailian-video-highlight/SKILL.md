@@ -7,6 +7,13 @@ description: 长视频高光剪辑工作流（阿里云百炼 ASR 版）。把�
 
 输入一条长视频，输出几条**带硬字幕的核心片段** + 一份字幕稿 + 一份修正报告。判片靠字幕，切片靠 ffmpeg，转写靠百炼 `bl speech recognize`。
 
+## 百炼 CLI 依赖
+
+下文的 `doctor` 自检已包含版本检查。安装后重新自检即可。
+
+- 首次使用百炼 CLI 前，运行 `bl --version`。
+- 若未安装，按[官方安装指引](https://bailian.aliyun.com/cli/install.md)安装，再运行 `bl --version` 验证。
+
 ## 产物
 
 ```

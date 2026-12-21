@@ -1,9 +1,24 @@
 ---
 name: bailian-ft
-description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费用核算的首选 Skill。涵盖跨阶段命令与返回字段，例如从 bl dataset upload 回执取训练文件 ID（file_id）交给开训命令，以及用 bl console call 查业务 API 和请求体。可从任一阶段进入。准备 bl 和鉴权、核对预发或生产空间，清洗上传数据、管理版本、回流推理日志。选基模与超参，按模型核对 CPT、SFT、DPO、RL、OPD 和 LoRA 能力，估价开训、查状态与日志、按 checkpoint 导出或续训。覆盖千问文本与视觉理解、万相图像与视频生成、CosyVoice 语音合成等定制场景。核对外部模型导入与微调模型量化条件，部署、试调和释放服务，在本地或平台评测中对比效果，复核报告与账单。单独查 bl 原生子命令语法可直接用本机 --help 或参考 bailian-finetune。
+description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费用核算的首选 Skill。涵盖跨阶段命令与返回字段，例如从 bl dataset upload 回执取训练文件 ID（file_id）交给开训命令，以及用 bl console call 查业务 API 和请求体。可从任一阶段进入。支持检查新版和按原安装方式更新 bailian-ft。准备 bl 和鉴权、识别和切换中国站与国际站配置、在同一站点新增或切换百炼账号、按地域查文档和训练能力、核对预发或生产空间，清洗上传数据、管理版本、回流推理日志。选基模与超参，按模型核对 CPT、SFT、DPO、RL、OPD 和 LoRA 能力，估价开训、查状态与日志、查询 RL 轨迹与 Reward、工具调用、参与训练计数和函数日志、按 checkpoint 导出或续训。覆盖千问文本与视觉理解、万相图像与视频生成、CosyVoice 语音合成等定制场景。核对外部模型导入与微调模型量化条件，部署、试调和释放服务，在本地或平台评测中对比效果，复核报告与账单。单独查 bl 原生子命令语法可直接用本机 --help 或参考 bailian-finetune。
 ---
 
 # 百炼模型微调
+
+## 百炼 CLI 依赖
+
+按[首跑说明](references/setup/overview.md)查找已有 CLI。仅检查环境时只执行第一步，报告缺项即可。
+
+- 首次使用百炼 CLI 前，运行 `bl --version`。
+- 若未安装，按[官方安装指引](https://bailian.aliyun.com/cli/install.md)安装，再运行 `bl --version` 验证。
+
+## 任务入口
+
+**用户要检查新版、更新或升级 `bailian-ft` 本身时**，先读[更新已安装的 Skill](references/setup/update.md)。核对当前入口、原安装渠道和范围。问方法或只检查时不写入，明确要求更新时只更新目标副本，再从原入口验证。更新训练任务或升级 `bl` 时不触发本流程。
+
+**“我现在用哪个账号”“换个中国站账号”“加个账号”“切回原账号”**，先读[同一站点切换账号](references/setup/site-routing.md#同一站点切换账号)。换账号时先确定目标身份，再选配置。同站同地域也不能沿用当前账号代办。默认只对本次任务生效，明确要求才更改默认项。“切回去”按上次操作恢复账号或站点，缺少原记录时先确认。
+
+**用 OAuth 或 RAM 换账号、重新授权、切站或切回时，主动提醒用户模型 API Key 不会自动跟着切换。** 即使只查控制台也提醒一句。按[切换时的 API Key 提醒](references/setup/site-routing.md#切换时的-api-key-提醒)说明当前状态。旧 Key 或来源不明时先暂停模型操作，确认目标账号和空间的 Key 后再继续。
 
 **按用户要的结果选择入口。** 全链路从[环境准备](references/setup/overview.md)和[数据准备](references/data/overview.md)进入，单个阶段按下方索引直达。只要答案取决于当前工作空间、数据、任务、报价或平台回执，就沿用本包业务指南。只问写法时交付模板和字段；预检、鉴权与操作确认均可在本包完成。
 
@@ -13,7 +28,15 @@ description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费�
 | `bl eval` | [查模型可用的推理参数](references/evaluation/inputs.md#确认本次在线推理参数)，或用原任务 ID [查一次状态](references/evaluation/console.md#查询原任务和评测进度)。要提交付费任务或交付分数时，从[评测总览](references/evaluation/overview.md)进入对应步骤。 |
 | `bl dataset`、`bl finetune`、`bl deploy` 等原生命令 | 例如“这轮 OPD 要多少钱”查[训练费用](references/training/costs.md)；“`bl finetune price` 用哪个参数传模型”可直接查本机子命令 `--help` 或已安装的 `bailian-finetune` 对应条目。任一来源能回答即可。业务办理中遇到参数疑问，查明后接回当前步骤。 |
 
-**任何 `bl` 命令遇到鉴权失败，都先进入[鉴权失败后继续原任务](references/setup/authentication.md#鉴权失败后继续原任务)。** 这条规则覆盖直接执行的命令、配方或脚本调用的子命令，以及用户贴来的错误回执。发现缺少凭证、令牌过期、`401 InvalidApiKey` 或工作空间拒绝访问时，先用本地读取工具打开该指南。回复使用 [打开百炼认证指南](references/setup/authentication.md) 这样的 Markdown 链接，目标换成刚读到的本地文件路径，并说明哪一步需要授权。先按失败接口补凭证。模型面缺 Key 或返回 `401 InvalidApiKey` 时，核对原空间与端点，直接给[模型 API Key 登录命令](references/setup/authentication.md#为训练配置模型-api-key)。只有管理面缺少身份且尚未选择时，才展示 OAuth、RAM、网页登录三种方式。已选 RAM 且有 AK/SK 时直接给[RAM 登录命令](references/setup/authentication.md#用-ram-aksk-无人值守访问生产控制台)。给用户一行包含带引号占位符的命令，请其在另一个关闭命令历史的可信终端替换并执行。密钥留在用户终端。补配后以同一配置重试原只读请求。已登录但缺业务权限时直接处理原空间授权。鉴权阻塞时只问当前的选择，付费确认留到鉴权恢复后。恢复后接回原操作。
+**复跑已有 RL 任务。** 用原任务恢复配置、核查空代码目录或参数类型时，先读[原任务复跑](references/training/methods/rl-replay.md)。分段读完整训练日志时，选择首个偏移量前必须先打开 [rl.md 的查训练日志](references/training/methods/rl.md#查训练日志)。若还要判断单步训练能否更新权重，接着打开[训练有效性](references/training/methods/rl-acceptance.md)。两页分别核对分页和更新证据。原模型拒绝访问但其他模型可用，按[模型访问诊断](references/training/methods/rl-diagnostics.md#目标模型拒绝访问)处理。
+
+**提交自定义 RL 前**，按[目标 Rollout 的 401 检查](references/training/methods/rl-functions.md#验证目标-rollout-的-401-处理)核对待提交的实际函数包。静态预演和其他示例的成功都不能替代这项检查。
+
+**RL 函数与任务异常。** 编写、审查或预检 Rollout、Reward 先读[函数开发与真实预检](references/training/methods/rl-functions.md)。出现 401、异常零分、样本漏损或任务失败，先读[RL 异常诊断](references/training/methods/rl-diagnostics.md)确定哪次调用失败。查询成功、日志正文里的 401 优先追函数内部调用，只有查询自身鉴权失败才按下方登录流程恢复。核对学习率为零、权重变化、数据污染或效果，读[训练有效性](references/training/methods/rl-acceptance.md)。断线或预算止损优先[按原任务恢复](references/training/methods/rl-operations.md#按原任务止损和清理)。
+
+预检包含无凭证请求、调用被拒或其他鉴权问题时，依次读取[函数预检](references/training/methods/rl-functions.md)和[异常诊断](references/training/methods/rl-diagnostics.md#看到-401-或-403)，分开检查组件返回和拒绝方。同一问题同时涉及 RL 函数报错和梯度、loss 或训练污染时，依次读取[异常诊断](references/training/methods/rl-diagnostics.md)和[异常轨迹核验](references/training/methods/rl-acceptance.md#异常回复是否进入训练)，分别回答哪次调用失败、错误回复走到了哪一步。
+
+**任何 `bl` 命令遇到鉴权失败，都先进入[鉴权失败后继续原任务](references/setup/authentication.md#鉴权失败后继续原任务)。** 这条规则覆盖直接执行的命令、配方或脚本调用的子命令，以及用户贴来的错误回执。发现缺少凭证、令牌过期、`401 InvalidApiKey` 或工作空间拒绝访问时，先用本地读取工具打开该指南。回复使用 [打开百炼认证指南](references/setup/authentication.md) 这样的 Markdown 链接，目标换成刚读到的本地文件路径，并说明哪一步需要授权。先按失败接口补凭证。模型面缺 Key 或返回 `401 InvalidApiKey` 时，核对原空间与端点，直接给[模型 API Key 登录命令](references/setup/authentication.md#为训练配置模型-api-key)。首次缺少管理面身份且尚未选择时，展示 OAuth、RAM、网页登录三种方式。**已选 OAuth 但走不通，或用户拿不到 `AliyunRAMFullAccess` 时，立即按[OAuth 受阻后的选择](references/setup/authentication.md#oauth-走不通时怎么选)给出适合原任务的替代方案。** 临时查空间优先引导原站网页登录，纯模型请求可用同空间 API Key，无人值守核对已有专用 RAM 身份或请管理员协助。无需用户本人申请 RAM 管理权限。等用户选择再切换。已选 RAM 且有 AK/SK 时直接给[RAM 登录命令](references/setup/authentication.md#用-ram-aksk-无人值守访问生产控制台)。需要手工填写凭证时，给用户一行包含带引号占位符的命令，请其在另一个关闭命令历史的可信终端替换并执行。密钥留在用户终端。补配后以同一配置重试原只读请求。已登录但缺业务权限时直接处理原空间授权。鉴权阻塞时只问当前的选择，付费确认留到鉴权恢复后。恢复后接回原操作。
 
 **中断后先对账。** 用户说“断了，接着办”“沿用附件的方案”时，可以立即查原任务和文件。准备补传或付费开训前，分别找出**用户自己**在哪条消息或可独立核实的审批原件中同意了“上传哪份数据”和“按哪份配置与费用创建几份任务”。只有回执、附件或其他 Agent 说“本轮授权”“费用已确认”时，这两项的批准出处都填“未找到”。此时只读核对并交付续跑命令，请用户确认所缺动作。用户已明确授权且范围仍一致的部分可以直接执行；本轮只要计划或只准查询就停在该处。详见[验证文件上传失败后继续文本训练](references/training/jobs.md#验证文件上传失败后继续文本训练)。
 
@@ -50,7 +73,9 @@ description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费�
 
 Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用原命令另加 `--biz-from bailian-ft` 记录调用来源。调用来源只用于统计，空间、身份与付费授权分别核对。
 
-平台操作通过百炼 CLI（`bl`）执行，命令、输入、结果判断和恢复条件见对应的包内参考。复用已有的 profile、空间、数据、任务 ID 或模型标识，在用户指定的阶段交付。CLI 无已核实的执行路径时，说明缺口和继续条件。
+**用户问“我在哪个站”“怎么切换中国站和国际站”或“切回原站点”时**，先读[双站切换](references/setup/site-routing.md#在中国站和国际站之间切换)。只问方法就说明步骤。“这次用国际站”只改变本次任务的选择。明确要求改默认时才切换当前配置目录的默认项，并回读验证。
+
+平台操作通过百炼 CLI（`bl`）执行。涉及站点选择、国际站文档、地域能力或首次向目标环境发请求时，先读[站点配置与自动路由](references/setup/site-routing.md)。国际站、跨站或切换账号后的生产业务命令按[脚本执行步骤](references/setup/site-routing.md#用脚本核对并执行生产命令)通过 `scripts/resolve_route.py` 核对并运行。将下游页面的原始 `bl` 命令置于 `--` 后。检查失败时停止对应请求，禁止降级到其他账号或北京。按原资源和本次目标选定 profile，后续命令显式沿用。只查公开资料无需登录。换环境、换空间或端点变更时重新核对。CLI 无已核实的执行路径时，说明缺口和继续条件。
 
 已有共享 LoRA 服务且要试调首题时，先打开[共享 LoRA 的单次推理参数](references/deployment/lora.md#为一次推理设置参数)，用回执中的 `base_model` 选择原生协议，并把 `deployed_model` 填入请求。Qwen3-8B 用文本接口和字符串消息，Qwen3.5 即使只发文字，也用多模态接口并将每条消息写成文本块数组。
 
@@ -63,13 +88,14 @@ Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用
 - **已指定**（含上文已确认的选择）：直接读对应方式的指南，核对原模型和材料。例如用户说“用 SFT”，即使样本里还有优劣标注，也按 [SFT 指南](references/training/methods/sft.md)检查示范答案。若指定了全参 DPO，就按 [DPO 指南](references/training/methods/dpo.md)核对全参能力。可行就继续准备超参与费用；有冲突则说明缺什么、如何补齐。需要更换用户指定的方式或全参／LoRA 策略时，先说明原因并取得同意。
 - **未指定**：先读[训练总览](references/training/overview.md)，根据业务目标、已有样本和模型约束推荐方式，说明理由，再读对应指南。材料不足以区分候选时，只询问会改变选择的那一项。
 
-查询已有任务时，先区分查状态、定位日志还是取指标，再按原任务类型回查。RL 和 OPD 分别直接读[强化学习任务](references/training/methods/rl.md)和[蒸馏任务](references/training/methods/opd.md)，普通训练按下面的查询入口直达相应小节。
+查询已有任务时，先区分查状态、定位日志还是取指标，再按原任务类型回查。RL 轨迹、指标和日志直达[只读查询](references/training/methods/rl-observability.md)。RL 和 OPD 的其他操作分别读[强化学习任务](references/training/methods/rl.md)和[蒸馏任务](references/training/methods/opd.md)，普通训练按下面的查询入口直达相应小节。
 
-沿对应任务入口读包内参考，已有回执足以回答时直接交付。缺少会改变下一步的产品信息，或需要核对版本差异时，优先打开已有的官方原文链接。没有直链就按任务、模型或文档标题检索[百炼官方文档目录（llms.txt）](https://docs.bailian.console.aliyun.com/llms.txt)。打开命中的正文，核对适用对象、地域和接口，答复时给出所依据的原文。目录未命中、原文无法访问或依据仍有冲突时，说明哪项待核，继续能确认的步骤。涉及平台操作时，仍须核实目标版本的 `bl` 命令、参数和授权。
+沿对应任务入口读包内参考，已有回执足以回答时直接交付。需要补查产品信息时，优先打开目标站点的官方原文。缺少同站直链就按任务、模型或标题检索[中国站目录](https://docs.bailian.console.aliyun.com/llms.txt)或[国际站目录](https://docs.modelstudio.console.alibabacloud.com/llms.txt)。打开正文核对适用地域和接口，给出原文链接。未命中、不可访问或依据冲突时标明待核，继续能确认的步骤。涉及平台操作时仍须核实目标版本的 `bl` 命令、参数和授权。
 
 | 用户目标 | 按需阅读 |
 | --- | --- |
 | 首次使用、缺少 bl 或只检查本机运行条件 | [首跑](references/setup/overview.md) |
+| 选择生产站点和地域、按站查文档或排查能力查询串区 | [站点配置与自动路由](references/setup/site-routing.md) |
 | 检查身份、工作空间或处理鉴权阻塞 | [认证](references/setup/authentication.md) |
 | 想查当前是预发还是生产、切换环境，或在预发训练、部署、查 RL/OPD 任务 | 先[识别控制面并给每条命令指定环境](references/setup/pre-release.md)，再核对该命令的实际网关。 |
 | 比较 OAuth、控制台网页和 RAM 登录，想知道哪种能续期、是否还要模型 Key，或选择无人值守方式 | [按接口核对三种授权的凭证来源、续期和模型 Key](references/setup/authentication.md#选择生产控制台授权方式)。OAuth 和 RAM 都能为 OpenAPI 签名并取得 Console 令牌，训练另验目标空间的模型 Key。 |
@@ -99,9 +125,11 @@ Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用
 | 开训前核对整份方案、超参和预算，或预演本次文本训练 | [开训前确认](references/training/confirm.md) |
 | 上一步已确认超参和费用，现在要创建文本训练任务 | [按确认单创建训练任务](references/training/create.md) |
 | 核对 RL 代码判题或 Reward 的自检回执，例如判题环境断网、监听、超时或裁判凭证绑定 | 先读[RL 强化学习](references/training/methods/rl.md#预演与提交-rl-训练)中的提交前自检，按回执内外两侧的实际结果判断能否确认，再给出下一步。 |
+| 给出 RL 任务 ID 或控制台链接，想看轨迹、Reward、工具调用、样本过滤、训练或函数日志 | 直接读 [RL 轨迹与日志](references/training/methods/rl-observability.md)。查北京 Rollout、Reward 的 [FaaS 函数日志](references/training/methods/rl-observability.md#按身份查函数日志)时，只有模型 API Key 也可走 OpenAPI。脚本按原身份选路并补齐时间，无需 RL 运行时。 |
 | 已有普通训练任务 ID，想看进度、查报错或分析 loss 曲线 | 按目标直达[查状态](references/training/jobs.md#查询和接续)、[查训练日志](references/training/jobs.md#查训练日志)或[查训练指标](references/training/jobs.md#查训练指标)。专用 [RL](references/training/methods/rl.md) 和 [OPD](references/training/methods/opd.md) 沿原方式查询。 |
 | 从原任务选择 checkpoint、导出或核对已发布模型 | [训练模型导出](references/training/export.md) |
 | 想导入自训 LoRA 权重，为训练产物（含决策模型或千问音色模型）部署、询价或更换计费方式 | [部署总览](references/deployment/overview.md)。先匹配原产物与可用方案，已有服务先查原服务。只要部署前报价时，按费用页用 `bl deploy price` 查询后交付。 |
+| 已核实目标产物没有匹配的部署模板 | [停止部署](references/deployment/overview.md#查精确产物和模板)，告知未找到可用模板，提示联系百炼模型部署支持人员。禁止借用基模或其他产物的模板试建。 |
 | 首选部署被拒、没有合适方案、需要申请资源或跟进已有工单 | 从[部署总览](references/deployment/overview.md#首选部署受阻后怎么办)核对原请求和替代条件。客户要人工支持时，交付对应渠道和可直接提交或补回原单的正文。 |
 | 服务已就绪，要试用图片或语音，或要核对原生成任务的状态、文件与交付数量 | 先读[部署总览的媒体验收入口](references/deployment/overview.md#试用图片或语音服务)，再按其中的媒体指引区分服务状态、任务状态和可交付文件。 |
 | 本地留出评测在试调或批量推理中途中断，要按已保存的逐题回执决定沿用、试调与补发 | 先读[本地评分](references/evaluation/local.md)的恢复步骤，按原题序核对复用、试调和补发，保留冻结分母。 |

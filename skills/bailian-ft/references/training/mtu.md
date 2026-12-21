@@ -59,7 +59,7 @@ bl finetune mtu usage summary --config "$profile" --output json
 
 沿用方式页的完整命令做 `--dry-run`。RL 核对 `spec.training.resources`，纯模型 OPD 核对 `body.resource_config`，逐项比对 `charge_type`、`mtu_spec_code`、`mtu_capacity`。**预付 RL 必须同时带原实例的 `--instance-id`，并核对回显的 `instance_id`。漏填时预演仍可能成功；缺原 ID、有效期或可用容量证据时停在预演。** 用户批准同一配置、预算和任务数后，才按对应方式页提交一次，记录任务 ID。使用直接受理该方式的训练 OpenAPI 时，对照预演的原始请求体。`POST /api/v1/fine-tunes` 的 `resource_config` 使用 `charge_type`、`mtu_spec_code`、`mtu_capacity` 和预付时的 `instance_id`；RL 按其专用 SDK 的 `resources` 配置提交，各自沿用该方式的其他必需输入。普通文本 CLI 无法表达 MTU 时，同样需要该组合的开放依据。受理不明时[先查原任务](jobs.md#创建请求超时后核对原任务)。额度或库存不足时交付所缺规格和数量；改规格、缩容或换计费方式前重算预算并确认。
 
-已有一笔作业时按原 ID 回读。按收费方式查列表时，`POST /mtu/list` 是只读查询，正文示例为 `{"charge_type":"mtu_postpaid","job_ids":["<原任务 ID>"],"page_no":1,"page_size":20}`。分页看 `output.items` 和 `total_pages`。事件查 `/{job_id}/event`，日志查 `/{job_id}/logs?offset=1&line=100`。空事件列表或暂无日志时，保留原任务状态。
+已有一笔作业时按原 ID 回读。按收费方式查列表时，`POST /mtu/list` 是只读查询，正文示例为 `{"charge_type":"mtu_postpaid","job_ids":["<原任务 ID>"],"page_no":1,"page_size":20}`。分页看 `output.items` 和 `total_pages`。事件查 `/{job_id}/event`，RL 日志优先按[原任务从零偏移读取](methods/rl.md#查训练日志)。空事件列表或暂无日志时，保留原任务状态。
 
 ## 估算本轮费用与时间
 

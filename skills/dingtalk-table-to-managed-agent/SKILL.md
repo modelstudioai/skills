@@ -13,6 +13,11 @@ metadata:
 
 把钉钉 AI 表格里的 Skill 任务批量变成百炼上可用的 Managed Agent，跑通测试后把真实结果回填上架表。
 
+## 百炼 CLI 依赖
+
+- 首次使用百炼 CLI 前，运行 `bl --version`。
+- 若未安装，按[官方安装指引](https://bailian.aliyun.com/cli/install.md)安装，再运行 `bl --version` 验证。
+
 ## 核心原则
 
 1. **不编造**：uid、workspace、agent_id、成本只能来自平台真实数据或表内已有行。
@@ -32,12 +37,12 @@ metadata:
 | Node.js ≥ 18.17 | — |
 | mcporter | `npm install -g mcporter` |
 | 钉钉 AI 表格 MCP | `mcporter config add dingtalk-ai-table --url "<Streamable HTTP URL>"`，URL 从 <https://mcp.dingtalk.com/#/detail?mcpId=9555&detailType=marketMcpDetail> 复制 |
-| bailian-cli | `npm install -g bailian-cli` 然后 `bl skill init` |
+| 配套 Skills | 缺少时执行 `bl skill init` |
 | 百炼鉴权 | `bl auth login --api-key <key>` |
 
 检查：`node scripts/check_env.js`，加 `--install` 自动装 CLI。
 
-开工前比对 `bl --version` 与 `npm view bailian-cli version`；本地旧则**问用户**是否 `bl update`。
+开工前比对上面查到的 CLI 版本与 `npm view bailian-cli version`；本地旧则**问用户**是否 `bl update`。
 
 安装与排错见 [references/dingtalk-mcp-setup.md](references/dingtalk-mcp-setup.md)、[references/bailian-cli-setup.md](references/bailian-cli-setup.md)。
 

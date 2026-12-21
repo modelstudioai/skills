@@ -66,6 +66,11 @@ Select your Skills when prompted. Use this method while the public registry sync
 | Skill | What it does |
 | --- | --- |
 | [`bailian-cost-check`](./skills/bailian-cost-check/SKILL.md) | Investigate billing changes and trace charges to the models, API keys, and tasks involved. |
+| [`bailian-bpc-usage-report`](./skills/bailian-bpc-usage-report/SKILL.md) | Compare online model usage and postpaid charges across two periods and export an interactive offline HTML report. |
+| [`bailian-bpc-free-tier`](./skills/bailian-bpc-free-tier/SKILL.md) | Check remaining free quotas, expiration dates, and which models will stop when their quota runs out. |
+| [`bailian-bpc-cost-allocation`](./skills/bailian-bpc-cost-allocation/SKILL.md) | Allocate postpaid charges to teams and projects by workspace or API key ID and reconcile the bill in Excel. |
+
+The three `bailian-bpc-*` Skills in this section require Python 3.10+ and a CLI build with the commands listed in each Skill. Cost allocation also requires `openpyxl`.
 
 ### Model fine-tuning and deployment
 
@@ -79,7 +84,7 @@ Select your Skills when prompted. Use this method while the public registry sync
 
 | Skill | What it does |
 | --- | --- |
-| [`bailian-bpc-ecom-scene-images`](./skills/bailian-bpc-ecom-scene-images/SKILL.md) | Turn product photos into a batch of marketing images with optional model references and review each result. |
+| [`bailian-bpc-ecom-scene-images`](./skills/bailian-bpc-ecom-scene-images/SKILL.md) | Create and review marketing images for accessories, clothing, shoes, and bags with optional model references. |
 | [`bailian-ecommerce-images`](./skills/bailian-ecommerce-images/SKILL.md) | Design product listing images, selling-point graphics, and detail-page image sets. |
 | [`bailian-poster-design`](./skills/bailian-poster-design/SKILL.md) | Plan a campaign poster's visual direction, layout, text hierarchy, and size variants. |
 | [`bailian-poster-light`](./skills/bailian-poster-light/SKILL.md) | Generate one poster from an event brief and visual requirements. |
@@ -96,12 +101,14 @@ Select your Skills when prompted. Use this method while the public registry sync
 | [`novel-game`](./skills/novel-game/SKILL.md) | Turn a novel into a browser game with branching choices, save slots, and generated characters and cutscenes. |
 | [`bailian-character-storyboard`](./skills/bailian-character-storyboard/SKILL.md) | Turn a story and character brief into character sheets and a shot-by-shot storyboard. |
 | [`bailian-video-highlight`](./skills/bailian-video-highlight/SKILL.md) | Transcribe a long video, select highlights from the transcript, and produce captioned clips. |
+| [`bailian-explainer-video`](./skills/bailian-explainer-video/SKILL.md) | Turn product docs, changelogs, or screenshots into a feature walkthrough with Mandarin narration. |
 
 ### RAG and knowledge bases
 
 | Skill | What it does |
 | --- | --- |
 | [`paper-rag-tools`](./skills/paper-rag-tools/SKILL.md) | Find papers, ingest full texts into a Model Studio knowledge base, and retrieve relevant passages. |
+| [`bailian-bpc-knowledge-rag`](./skills/bailian-bpc-knowledge-rag/SKILL.md) | Build a knowledge base from a local folder and test cross-file answers and refusals. |
 
 ### Applications and workflows
 
@@ -116,6 +123,8 @@ Select your Skills when prompted. Use this method while the public registry sync
 | [`bailian-managed-agent-workflows`](./skills/bailian-managed-agent-workflows/SKILL.md) | Choose a Managed Agent approach for a scenario, build a proof of concept, and integrate it into a workflow. |
 | [`dingtalk-table-to-managed-agent`](./skills/dingtalk-table-to-managed-agent/SKILL.md) | Create Managed Agents from DingTalk AI Table records in bulk and write back the results. |
 | [`aihot-dingtalk-push`](./skills/aihot-dingtalk-push/SKILL.md) | Use a Managed Agent to curate and deduplicate AI news, then send a scheduled DingTalk digest. |
+| [`bailian-bpc-ma-usage`](./skills/bailian-bpc-ma-usage/SKILL.md) | Analyze usage by workspace, agent, version, or session and generate an offline HTML report. |
+| [`bailian-bpc-ma-session-inspection`](./skills/bailian-bpc-ma-session-inspection/SKILL.md) | Schedule Managed Agent session checks and report errors from the past 24 hours and unresolved issues. |
 
 ### Industry and productivity
 

@@ -125,7 +125,7 @@ bl finetune logs --config "$profile" --job-id "$job_id" --page-size "$page_size"
 
 先用 `bl finetune logs --help` 核对本机支持的筛选参数。`--search` 忽略大小写。使用 `--search` 或 `--tail` 时，CLI 从第 1 页开始扫描，忽略 `--page`。自动扫描有页数上限，已验证的实现最多取 200 页。筛选结果在顶层 `logs`，`scanned` 表示已扫行数，搜索时另有 `matched`。服务器未给出总数时，CLI 会用已扫行数填 `total`。若 `scanned < total` 或无法确认已扫到末页，只对已扫范围作结论；需要完整结果时按单页命令核对并续查。排错交付原任务、页码或过滤条件、可见时间和脱敏错误摘要。
 
-专用任务沿用[RL 日志](methods/rl.md#查训练日志)或[OPD 日志](methods/opd.md#查训练日志)的参数。
+RL 任务先区分[训练日志、函数日志与逐条轨迹](methods/rl-observability.md)，缺少 RL 运行时仍可用上面的普通分页查询。OPD 沿用[专用日志](methods/opd.md#查训练日志)的参数。
 
 ### 失败节点返回 137
 
@@ -153,4 +153,4 @@ bl finetune metrics --config "$profile" --job-id "$job_id" --workspace-id "$work
 
 `train_acc`、`eval_acc` 等保留原字段、step、训练或验证侧和已核实的统计单位。令牌级准确率只衡量相应 Token 的命中；缺少单位说明时标注口径待核。要回答“有多少条路由判对”，用[独立评测](../evaluation/overview.md)逐条对照预测与标签，交付完全匹配的条数和分母。仅有训练指标时，独立样本级准确率待测。
 
-看完整趋势时，在同一任务、空间及每页大小下递增 `page`。核对 `output.page_no`、`page_size` 和 `total`；例如总计 101 条、每页 100 条，应读第 1、2 页。中途报错、出现缺页或总数变化时，列出已读页、已有步数范围和待核部分。需要从指标选择快照时，把同一步的验证值交给[模型导出](export.md)。RL 奖励、轨迹与 OPD 教师评分等专用指标，按 [RL](methods/rl.md#训练后选哪个快照还要不要训) 或 [OPD](methods/opd.md) 核对该任务实际提供的指标。
+看完整趋势时，在同一任务、空间及每页大小下递增 `page`。核对 `output.page_no`、`page_size` 和 `total`；例如总计 101 条、每页 100 条，应读第 1、2 页。中途报错、出现缺页或总数变化时，列出已读页、已有步数范围和待核部分。需要从指标选择快照时，把同一步的验证值交给[模型导出](export.md)。RL 奖励、轨迹与 OPD 教师评分等专用指标，按 [RL 指标与轨迹](methods/rl-observability.md#核对奖励与参与训练的数量) 或 [OPD](methods/opd.md) 核对该任务实际提供的指标。
