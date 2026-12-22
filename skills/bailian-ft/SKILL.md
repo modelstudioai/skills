@@ -1,6 +1,6 @@
 ---
 name: bailian-ft
-description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费用核算的首选 Skill。涵盖跨阶段命令与返回字段，例如从 bl dataset upload 回执取训练文件 ID（file_id）交给开训命令，以及用 bl console call 查业务 API 和请求体。可从任一阶段进入。支持检查新版和按原安装方式更新 bailian-ft。准备 bl 和鉴权、识别和切换中国站与国际站配置、在同一站点新增或切换百炼账号、按地域查文档和训练能力、核对预发或生产空间，清洗上传数据、管理版本、回流推理日志。选基模与超参，按模型核对 CPT、SFT、DPO、RL、OPD 和 LoRA 能力，估价开训、查状态与日志、查询 RL 轨迹与 Reward、工具调用、参与训练计数和函数日志、按 checkpoint 导出或续训。覆盖千问文本与视觉理解、万相图像与视频生成、CosyVoice 语音合成等定制场景。核对外部模型导入与微调模型量化条件，部署、试调和释放服务，在本地或平台评测中对比效果，复核报告与账单。单独查 bl 原生子命令语法可直接用本机 --help 或参考 bailian-finetune。
+description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费用核算的首选 Skill。涵盖跨阶段命令与返回字段，例如从 bl dataset upload 回执取训练文件 ID（file_id）交给开训命令，以及用 bl console call 查业务 API 和请求体。可从任一阶段进入。支持检查新版和按原安装方式更新 bailian-ft。准备 bl 和鉴权、识别和切换中国站与国际站配置、在同一站点新增或切换百炼账号、按地域查文档和训练能力、核对预发或生产空间，清洗上传数据、管理版本、回流推理日志。选基模与超参，按模型核对 CPT、SFT、DPO、RL、OPD 全参和 LoRA 蒸馏（`pg_opd_lora`）能力，估价开训、查状态与日志、查询 RL 轨迹与 Reward、工具调用、参与训练计数和函数日志、按 checkpoint 导出或续训。覆盖千问文本与视觉理解、万相图像与视频生成、CosyVoice 语音合成等定制场景。核对外部模型导入与微调模型量化条件，部署、试调和释放服务，在本地或平台评测中对比效果，复核报告与账单。单独查 bl 原生子命令语法可直接用本机 --help 或参考 bailian-finetune。
 ---
 
 # 百炼模型微调
@@ -69,7 +69,7 @@ description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费�
 
 正式创建被训练数据格式错误拒绝时，先按[创建回执](references/training/create.md#创建一次并记录任务-id)在原空间对账，再依据错误字段检查已有文件。
 
-纯模型 OPD 的预检、容量判断或付费提交先读[七阶段预检](references/training/methods/opd-preflight.md)。Agentic OPD 官方工具意图示例先[只读核对原始 ZIP](references/training/methods/agentic-opd-preview.md)。RL 取消止损从[强化学习](references/training/methods/rl.md)进入；基模 PTU 创建预演及首尾帧视频首次调用从[部署总览](references/deployment/overview.md)进入。要一直等训练或部署、或恢复超时的 OPD 提交，读[原对象等待与对账](references/training/job-recovery.md)。
+纯模型 OPD 的预检、容量判断或付费提交先读[七阶段预检](references/training/methods/opd-preflight.md)。**OPD 高效训练、LoRA 蒸馏**在预检脚本显式传 `--training-type pg_opd_lora`，由脚本直连北京生产 OpenAPI。全参沿用 `pg_opd`。部署高效蒸馏产物时按[共享 LoRA](references/deployment/lora.md)核对所选 checkpoint。Agentic OPD 官方工具意图示例先[只读核对原始 ZIP](references/training/methods/agentic-opd-preview.md)。RL 取消止损从[强化学习](references/training/methods/rl.md)进入；基模 PTU 创建预演及首尾帧视频首次调用从[部署总览](references/deployment/overview.md)进入。要一直等训练或部署、或恢复超时的 OPD 提交，读[原对象等待与对账](references/training/job-recovery.md)。
 
 Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用原命令另加 `--biz-from bailian-ft` 记录调用来源。调用来源只用于统计，空间、身份与付费授权分别核对。
 

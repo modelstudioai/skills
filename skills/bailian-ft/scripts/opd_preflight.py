@@ -13,6 +13,8 @@ import subprocess
 import sys
 import tempfile
 
+from opd_openapi import LORA, LoraAPI, OpenAPIError, add_training_type, lora_body
+
 
 def digest(value):
     data = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -88,7 +90,14 @@ def read_inputs(a):
         if not sep or not name or not value:
             problems.append("--hp 需要 name=value")
         else:
+            if a.training_type == LORA:
+                try:
+                    value = json.loads(value)
+                except json.JSONDecodeError:
+                    pass  # Unquoted enum or module name.
             hp[name] = value
+    if "training_type" in hp or (a.training_type != LORA and any(k.startswith("lora_") for k in hp)):
+        problems.append("训练类型须单独指定，LoRA 超参需要 --training-type pg_opd_lora")
     resource = dict(supplied["resource"])
     if a.mtu_spec:
         resource["mtu_spec_code"] = a.mtu_spec
@@ -98,6 +107,10 @@ def read_inputs(a):
         problems.append("纯模型 OPD 需要 mtu_postpaid")
     scope = {"profile": a.config, "workspace_id": a.workspace_id, "student": a.base_model,
              "teacher": a.teacher_model, "mtu_spec": resource.get("mtu_spec_code")}
+    if a.training_type == LORA:
+        scope["training_type"] = LORA
+        if not positive(resource.get("mtu_capacity")) or type(resource.get("mtu_capacity")) is not int:
+            problems.append("LoRA 需要明确的正整数 mtu_capacity")
     evidence = supplied["evidence"]
     if evidence and (evidence.get("scope") != scope or not isinstance(evidence.get("source"), str)
                      or not evidence["source"].strip() or not isinstance(evidence.get("defaults", {}), dict)):
@@ -117,6 +130,9 @@ def data_check(a):
             value = raw.strip()
             path = Path(value)
             if value and path.is_file():
+                if a.training_type == LORA:
+                    issues.append(f"{role} 请先校验并上传本地文件，使用原空间的 Files ID")
+                    continue
                 checksum = file_digest(path)
                 report, cli_warnings, error = call(a, "dataset", "validate", "--file", value,
                                                    "--schema", "chatml", "--full-validate")
@@ -243,7 +259,7 @@ def run_args(a):
     return args
 
 
-def preflight(a):
+def preflight(a, api=None):
     hp, resource, evidence, scope, inputs = read_inputs(a)
     data, local_count, warnings = data_check(a)
     checks = [inputs, data]
@@ -256,7 +272,12 @@ def preflight(a):
     spec = scope["mtu_spec"]
     groups, issues, rows = {}, [], []
     for group in ("hyper", "resource"):
-        if spec:
+        if spec and a.training_type == LORA:
+            try:
+                descriptors, err = api.parameters(a.base_model, spec, group), None
+            except OpenAPIError as exc:
+                descriptors, err = None, str(exc)
+        elif spec:
             result, _, err = call(a, "finetune", "opd", "params", "--workspace-id", a.workspace_id,
                                   "--base-model", a.base_model, "--mtu-spec-code", spec, "--param-type", group)
             descriptors = result.get("output", {}).get("hyper_params")
@@ -269,7 +290,13 @@ def preflight(a):
             rows.extend(descriptors)
     if all(groups.values()):
         issues.extend(validate_overrides(rows, hp))
-    checks.append(stage("parameters", issues, groups=groups))
+    parameters = stage("parameters", issues, groups=groups)
+    if a.training_type == LORA:
+        # Keep the reviewed constraints visible without applying recommendations as overrides.
+        fields = ("type", "editable", "support_values", "data_range", "left_range", "right_range",
+                  "step", "defaultValue", "recommend_value")
+        parameters["constraints"] = {row["name"]: {k: row[k] for k in fields if k in row} for row in rows}
+    checks.append(parameters)
     resolved = {**evidence.get("defaults", {}), **hp}
     checks.append(capacity_check(resolved, resource, evidence.get("teacher_mode")))
     evidence_ids = [r.get("file_id", r.get("sha256")) for r in data["inputs"] if r["role"] == "datasets"]
@@ -278,16 +305,21 @@ def preflight(a):
         data["status"] = "blocked"
         data["issues"].append("实收条数的训练 Files ID 或本地摘要与本次输入不符")
     checks.append(batch_check(resolved, local_count, verified))
-    preview, cli_warnings, err = call(a, *run_args(a), "--dry-run")
-    warnings.extend(cli_warnings)
-    body = preview.get("body") or {}
+    if a.training_type == LORA:
+        body = lora_body(a, data["inputs"], hp, resource)
+        preview, err = {}, None
+        valid_route = bool(body.get("training_datasets")) and api.workspace == a.workspace_id
+    else:
+        preview, cli_warnings, err = call(a, *run_args(a), "--dry-run")
+        warnings.extend(cli_warnings)
+        body = preview.get("body") or {}
+        valid_route = preview.get("action") == "finetune.opd.run" and preview.get("workspace_id") == a.workspace_id
     preview_issues = []
     limit = positive(resolved.get("opd_teacher_max_model_len"))
     if limit and any((positive(resolved.get(k)) or 0) > limit for k in ("max_length", "max_prompt_length")):
         preview_issues.append("学生长度超过已核实的教师上限，修正后重验")
-    valid = (preview.get("action") == "finetune.opd.run" and body.get("training_type") == "pg_opd"
+    valid = (valid_route and body.get("training_type") == a.training_type
              and body.get("model") == a.base_model and body.get("teacher_model") == a.teacher_model
-             and preview.get("workspace_id") == a.workspace_id
              and body.get("job_name") == a.job_name and body.get("resource_config", {}).get("charge_type") == "mtu_postpaid")
     if not valid or err:
         preview_issues.append(err or "预演参数与原请求不符")
@@ -317,7 +349,10 @@ def execute(a):
             raise ValueError("付费提交须提供已审阅的摘要和可追溯的本轮用户授权")
         if attempt.exists():
             raise ValueError("此运行目录已有提交记录；先按原 ID 或原空间对账")
-    report = preflight(a)
+    api = LoraAPI(a) if a.training_type == LORA else None
+    report = preflight(a, api)
+    if api:
+        report["endpoint"] = api.endpoint
     fingerprint = digest(report)
     if a.action == "preflight":
         report["digest"] = fingerprint
@@ -328,6 +363,9 @@ def execute(a):
     if (not report["ok"] or approved.pop("digest", None) != a.approved_digest
             or digest(approved) != a.approved_digest or fingerprint != a.approved_digest):
         raise ValueError("预检受阻或当前输入、告警或配置与获准报告不同；重新预检并确认")
+    if api:
+        # Only Files IDs are accepted here. Submit the verified in-memory body unchanged.
+        return submit_once(a, None, attempt, fingerprint, report, api)
     with tempfile.TemporaryDirectory(prefix="opd-inputs-", dir=a.run_dir) as folder:
         frozen = freeze_submission(a, report, Path(folder))
         return submit_once(a, frozen, attempt, fingerprint, report)
@@ -380,8 +418,8 @@ def freeze_submission(a, report, folder):
     return frozen
 
 
-def submit_once(a, frozen, attempt, fingerprint, report):
-    # Reserve the only submission slot before invoking bl, including after a crash or timeout.
+def submit_once(a, frozen, attempt, fingerprint, report, api=None):
+    # Reserve the only submission slot before invoking bl or OpenAPI, including after a crash or timeout.
     record = {"state": "acceptance_unknown", "started_at": datetime.now(timezone.utc).isoformat(), "scope": report["scope"], "job_name": a.job_name,
               "approved_digest": fingerprint, "approval_ref": a.approval_ref}
     try:
@@ -391,9 +429,15 @@ def submit_once(a, frozen, attempt, fingerprint, report):
             os.fsync(out.fileno())
     except FileExistsError:
         raise ValueError("同一运行的提交已经启动，沿原记录对账") from None
-    result, _, err = call(a, *run_args(frozen), "--yes")
-    job_id = (result.get("output") or result.get("data") or {}).get("job_id")
-    if job_id and not err:
+    if a.training_type == LORA:
+        try:
+            job_id, err = api.request(body=report["body_preview"]).get("job_id"), None
+        except OpenAPIError as exc:
+            job_id, err = None, str(exc)
+    else:
+        result, _, err = call(a, *run_args(frozen), "--yes")
+        job_id = (result.get("output") or result.get("data") or {}).get("job_id")
+    if isinstance(job_id, str) and job_id.strip() and not err:
         record.update(state="accepted", job_id=job_id)
     else:
         record.update(next="reconcile_opd.py", error=err or "MISSING_JOB_ID")
@@ -405,6 +449,7 @@ def submit_once(a, frozen, attempt, fingerprint, report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["preflight", "submit"])
+    add_training_type(parser)
     for name in ("config", "workspace-id", "base-model", "teacher-model", "datasets", "job-name"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--run-dir", type=Path, required=True)

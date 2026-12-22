@@ -3,7 +3,9 @@
 import argparse
 import json
 import sys
+from urllib.parse import quote
 
+from opd_openapi import LORA, LoraAPI, add_training_type
 from wait_job import ReadError, read_cli
 
 
@@ -33,7 +35,7 @@ def detail_match(detail, job, args):
     if "workspace_id" in detail and detail["workspace_id"] != args.workspace_id:
         return None
     fields = [(detail.get("job_name"), args.job_name), (detail.get("model") or detail.get("base_model"), args.base_model),
-              (detail.get("teacher_model"), args.teacher_model), (detail.get("training_type"), "pg_opd")]
+              (detail.get("teacher_model"), args.teacher_model), (detail.get("training_type"), args.training_type)]
     if any(value and value != expected for value, expected in fields):
         return False
     checks = [same_files(detail, "training", args.train_file_id),
@@ -52,10 +54,15 @@ def reconcile(args):
     result = {"duplicate_check": "unknown", "workspace_id": args.workspace_id, "candidates": candidates,
               "pages_read": 0, "scanned": 0, "resubmit": False}
     try:
+        api = LoraAPI(args) if args.training_type == LORA else None
         while True:
-            listing = read_cli(args.config, ["finetune", "list", "--base-model", args.base_model,
-                                              "--page", str(page), "--page-size", "100"])
-            rows, count = listing.get("items"), listing.get("total")
+            if api:
+                listing = api.request(query={"model": args.base_model, "page_no": page, "page_size": 100})
+                rows, count = listing.get("jobs"), listing.get("total")
+            else:
+                listing = read_cli(args.config, ["finetune", "list", "--base-model", args.base_model,
+                                                  "--page", str(page), "--page-size", "100"])
+                rows, count = listing.get("items"), listing.get("total")
             if not isinstance(rows, list) or type(count) is not int or count < 0:
                 raise ReadError("invalid_page")
             if total is not None and total != count:
@@ -70,12 +77,16 @@ def reconcile(args):
                 result["scanned"] = len(seen)
                 if len(seen) > total:
                     raise ReadError("total_changed")
-                if row.get("base_model") not in (None, "", args.base_model):
+                model = row.get("model" if api else "base_model")
+                if model not in (None, "", args.base_model):
                     raise ReadError("filter_mismatch")
-                if row.get("training_type") not in (None, "", "pg_opd"):
+                if row.get("training_type") not in (None, "", args.training_type):
                     continue
-                detail = read_cli(args.config, ["finetune", "opd", "get", "--job-id", job,
-                                                "--workspace-id", args.workspace_id]).get("output")
+                if api:
+                    detail = api.request("/" + quote(job, safe=""))
+                else:
+                    detail = read_cli(args.config, ["finetune", "opd", "get", "--job-id", job,
+                                                    "--workspace-id", args.workspace_id]).get("output")
                 matched = detail_match(detail, job, args)
                 if matched:
                     candidates.append(job)
@@ -86,7 +97,7 @@ def reconcile(args):
             if not rows:
                 raise ReadError("early_empty_page")
             page += 1
-    except ReadError as err:
+    except (ReadError, ValueError) as err:
         return {**result, "reason": str(err)}, 1
     if incomplete or len(candidates) != 1:
         reason = "missing_detail" if incomplete else "multiple_candidates" if candidates else "no_exact_match"
@@ -96,6 +107,7 @@ def reconcile(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    add_training_type(parser)
     for field in ("config", "workspace-id", "base-model", "teacher-model", "job-name"):
         parser.add_argument("--" + field, required=True)
     parser.add_argument("--train-file-id", action="append", required=True)
