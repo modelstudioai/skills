@@ -43,4 +43,4 @@ SFT、DPO 和纯模型 OPD 还要选择更新全部参数还是训练 LoRA 适�
 
 同样是客服训练，用户指定 SFT，就用已审核的工单答复作示范；用户希望学会在两种答复中选更好的一份且已有人工偏好标注，可以用 DPO。两者都要核对基模、超参、费用和授权，但 DPO 还要检查同一问题的优劣回答与偏好方向，按有效对数核对批大小。用户指定全参 DPO 而模型仅支持 DPO-LoRA 时，先交付具体冲突，保留原选择。
 
-用户指定 OPD 时，先核对师生方向、采样提示与资源。纯模型全参走[专用 CLI 预演](methods/opd.md#预演与提交纯模型蒸馏)，LoRA 蒸馏走[OpenAPI 预检](methods/opd-preflight.md#lora-蒸馏)；带工具或自定义 Rollout 的官方工具意图示例先[只读核对原包](methods/agentic-opd-preview.md)，其他自定义组件走[SDK 指南](methods/opd.md)。已有 OPD 任务 ID、只要进度时，直接回查原任务。
+用户指定 OPD 时，先核对师生方向、采样提示与资源。纯模型全参走[专用 CLI 预演](methods/opd.md#预演与提交纯模型蒸馏)，LoRA 蒸馏走[OpenAPI 预检](methods/opd-preflight.md#lora-蒸馏)；带自定义 Rollout 的 LoRA 蒸馏用 [Agentic OPD LoRA 入口](methods/agentic-opd-preview.md#agentic-opd-lora)，官方工具意图示例先[只读核对原包](methods/agentic-opd-preview.md)，其他自定义组件走[SDK 指南](methods/opd.md)。已有 OPD 任务 ID、只要进度时，直接回查原任务。

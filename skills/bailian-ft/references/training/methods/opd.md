@@ -7,7 +7,7 @@
 1. **核对师生组合。** 记录原空间、地域以及教师和学生两个精确的百炼模型 ID。在官方师生组合表与目标空间中核对开通状态、词表对齐和资源要求，确认教师对目标任务更强。用户只给了模型大小时，先交付候选组合和还缺的模型或权限依据。[师生约束与超参数](https://help.aliyun.com/zh/model-studio/opd-training-config)
 2. **选择蒸馏信号。** 纯蒸馏由平台生成和教师监督，无须自定义评分函数。还要优化任务得分时加入 Reward；任务需要工具或自定义多轮交互时准备自定义 Rollout。训练和验证都保留 `messages`，需要透传的任务字段按[OPD 数据](../../data/text.md#强化学习与在线蒸馏)编排。记录所选分支和组件版本。
 3. **确认能产生更新并有预算。** 核对采样批大小、每题采样数、最大提示长度和总长度、学习率、轮数及保存策略。计数用独立训练问题数：一轮需 64 条凑一个批次，现有 12 条时还差 52 条，增加每题采样数不能增加独立问题。按师生组合核对合计容量、计费实例和时长；用下文的[费用算例](#核算这轮蒸馏费用)填[费用确认](../costs.md#按训练方式确定费用)。
-4. **核对执行入口。** 纯模型 LoRA 蒸馏用[预检脚本的 OpenAPI 入口](opd-preflight.md#lora-蒸馏)。用户要求 LoRA 且带自定义 Reward 或 Rollout 时，保留需求并单独核实 SDK 实际请求，禁止改成全参。纯模型全参蒸馏先查看 `bl finetune opd run --help`。核实它能表达本次师生模型、训练与验证输入、后付费资源及 `--dry-run`，再按下节预演。命令不存在或所需参数缺失时，交付原方案、预算依据和具体缺项。若当前帮助只提供纯蒸馏参数，含组件的任务按下列官方 SDK 路径准备。[OPD 命令说明](https://help.aliyun.com/zh/model-studio/cli/finetune)
+4. **核对执行入口。** 纯模型 LoRA 蒸馏用[预检脚本的 OpenAPI 入口](opd-preflight.md#lora-蒸馏)。带自定义 Rollout 的 LoRA 蒸馏按 [Agentic OPD LoRA](agentic-opd-preview.md#agentic-opd-lora) 通过 Python SDK 执行，可带 Reward。仅有自定义 Reward、使用平台原生 Rollout 时保留需求并单独核实 SDK 请求，禁止改成全参。纯模型全参蒸馏先查看 `bl finetune opd run --help`。核实它能表达本次师生模型、训练与验证输入、后付费资源及 `--dry-run`，再按下节预演。命令不存在或所需参数缺失时，交付原方案、预算依据和具体缺项。若当前帮助只提供纯蒸馏参数，含组件的任务按下列官方 SDK 路径准备。[OPD 命令说明](https://help.aliyun.com/zh/model-studio/cli/finetune)
 
 在北京控制台，蒸馏卡片提供开通和开发说明。纯模型蒸馏从下面的专用入口提交，需自定义组件时沿原分支核实。已有 OPD 任务时，直接按原任务 ID 查询，可跳过师生选型与开通检查。[蒸馏训练流程](https://help.aliyun.com/zh/model-studio/opd-training-overview)
 
@@ -20,7 +20,7 @@
 
 **自建学生推理客户端时保留原端点的回执。** 从每次 Rollout 的 `model_resource` 获取模型、地址和凭证。对固定推理地址发送 POST 时关闭自动重定向（Requests 的 `allow_redirects=False`），按本次响应的 HTTP 状态核验成功。3xx 或 4xx 出现时记录状态、异常类型和原响应中可核实的请求号及来源。原响应缺少请求号时写明缺失。日志和回执只保留这些字段，省略原始响应体、完整 URL 和凭证。用不含业务凭证的本地端点模拟错误响应和跳转，核对跳转目标收到的请求数为零。[Agentic OPD 组件](https://help.aliyun.com/zh/model-studio/opd-agentic-development-guide) · [Requests 重定向说明](https://requests.readthedocs.io/en/latest/user/quickstart/#redirection-and-history)
 
-**先验送出的 SDK 请求。** 先用本机 `bl finetune opd run --help` 核对能否传入所需组件，并核对训练运行时的 DashScope SDK 版本。带教师和组件的方案可以在独立 Python 环境核对官方 `dashscope==2.1.1`，保留 CLI 原环境。在无业务凭证的本地录制中运行本次正式脚本，把网络请求接到本地替身，检查最终请求同时含 `training_type=pg_opd`、学生 `model`、`teacher_model`、原训练及验证 Files ID、选定的 `rollout` 或 `rewards` 和资源。正式 SDK 会给任务名追加后缀，创建回执不明时按原前缀、空间、时间和 Files 对账。[官方 Python SDK 2.1.1](https://pypi.org/project/dashscope/2.1.1/) · [OPD 参数](https://help.aliyun.com/zh/model-studio/opd-training-config)
+**先验送出的 SDK 请求。** 先用本机 `bl finetune opd run --help` 核对能否传入所需组件，并核对训练运行时的 DashScope SDK 版本。带教师和组件的方案可以在独立 Python 环境核对官方 `dashscope==2.1.1`，保留 CLI 原环境。在无业务凭证的本地录制中运行本次正式脚本，把网络请求接到本地替身，检查最终请求同时含选定的训练类型（全参 `pg_opd`，LoRA `pg_opd_lora`）、学生 `model`、`teacher_model`、原训练及验证 Files ID、选定的 `rollout` 或 `rewards` 和资源。正式 SDK 会给任务名追加后缀，创建回执不明时按原前缀、空间、时间和 Files 对账。[官方 Python SDK 2.1.1](https://pypi.org/project/dashscope/2.1.1/) · [OPD 参数](https://help.aliyun.com/zh/model-studio/opd-training-config)
 
 组件运行在独立的云端 Python 环境。检查两项实际输入：SDK 最终打入 ZIP 的启动模块，以及 `requirements.txt` 传给函数层的依赖集合。在只安装这组依赖的干净环境导入启动模块并运行代表性组件用例。如果启动脚本引用 `dashscope.applications.finetune.reinforcement.component.server.server`，而环境缺这个模块，将已核版本 `dashscope==2.1.1` 写入对应组件依赖并重新验证打包结果。分别记录训练与函数的费用；已受理的组件或任务按原 ID 接续。[Agentic OPD 开发](https://help.aliyun.com/zh/model-studio/opd-agentic-development-guide.md)
 

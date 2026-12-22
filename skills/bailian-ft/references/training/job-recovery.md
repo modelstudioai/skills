@@ -17,7 +17,7 @@ OPD 返回 FAILED 或 CANCELED 时，查询退出 1 仍可能附带可核对的�
 
 ## OPD 创建超时或回执丢失
 
-已有训练任务 ID 时直接用原 ID。**按原预检的 `body_preview.training_type` 传 `--training-type`**。`pg_opd_lora` 用原空间的 OpenAPI 分页对账，`pg_opd` 沿用 CLI。两者的同名任务不能互认。未取得 ID 时保留原授权、提交窗口和已确认发送的请求。取逐次预演里显式给定的精确任务名、学生、教师和两组 Files ID。多文件按原顺序逐个重复相应选项。确实没有验证文件时省略 `--validation-file-id`。若原输入是本地路径，先按[上传对账](../data/files.md)找出上传所产生的 Files ID。没有确切任务名或 Files ID 时，按[创建请求超时](jobs.md#创建请求超时后核对原任务)手动对账，保留未知项。
+已有训练任务 ID 时直接用原 ID。**按原预检的 `body_preview.training_type` 传 `--training-type`**。`pg_opd_lora` 用原空间的 OpenAPI 分页对账，`pg_opd` 沿用 CLI。两者的同名任务不能互认。使用 Python SDK 的 Agentic OPD LoRA 另加 `--agentic`，传原 YAML 的任务名前缀和 `opd-attempt.json` 的两组文件 ID。脚本仅匹配 SDK 追加八位十六进制后缀的名称和带 Rollout 的任务。候选仍须核对组件 ID、创建时间和配置。未取得 ID 时保留原授权、提交窗口和已确认发送的请求。取逐次预演里显式给定的精确任务名、学生、教师和两组 Files ID。多文件按原顺序逐个重复相应选项。确实没有验证文件时省略 `--validation-file-id`。若原输入是本地路径，先按[上传对账](../data/files.md)找出上传所产生的 Files ID。没有确切任务名或 Files ID 时，按[创建请求超时](jobs.md#创建请求超时后核对原任务)手动对账，保留未知项。
 
 ```bash
 python3 "$skill_dir/scripts/reconcile_opd.py" --training-type "${training_type:?}" --config "$profile" --workspace-id "$workspace_id" \

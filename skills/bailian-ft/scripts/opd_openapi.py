@@ -22,7 +22,7 @@ class OpenAPIError(ValueError):
 
 
 class LoraAPI:
-    def __init__(self, args):
+    def __init__(self, args, *, sdk_workspace=False):
         env = os.environ
         require(env.get("BAILIAN_PRE", "").strip().lower() in ("", "0", "false"),
                 "OPD LoRA 仅支持已核实的北京生产环境")
@@ -36,6 +36,17 @@ class LoraAPI:
             raise OpenAPIError("无法核对本机 bl profile") from None
         require(cfg.get("config") == args.config and (cfg.get("active") or {}).get("api_key") == "env",
                 "请核对 bl profile 和环境变量身份")
+        if sdk_workspace:
+            # SDK registration and upload don't take a workspace header. Bind every call
+            # to the same workspace host. bl only probes Console with explicit --workspace-id.
+            require(cfg.get("workspace_id") in (None, "", args.workspace_id)
+                    and env.get("BAILIAN_WORKSPACE_ID") in (None, "", args.workspace_id),
+                    "Console 身份与目标工作空间不符")
+            verify(cfg, args.config, profile_fields("domestic", "cn-beijing"), env, "console",
+                   ["finetune", "opd", "authorize"], [])
+            self.endpoint = f"https://{args.workspace_id}.cn-beijing.maas.aliyuncs.com"
+            self.workspace = args.workspace_id
+            return
         verify(cfg, args.config, fields, env, "console", ["finetune", "opd", "authorize"], [])
         self.endpoint = verify(cfg, args.config, fields, env, "apiKey", ["finetune", "opd"], [])
         self.workspace = args.workspace_id

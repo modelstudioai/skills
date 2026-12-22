@@ -69,7 +69,7 @@ description: 阿里云百炼数据集、训练与蒸馏、部署、评测和费�
 
 正式创建被训练数据格式错误拒绝时，先按[创建回执](references/training/create.md#创建一次并记录任务-id)在原空间对账，再依据错误字段检查已有文件。
 
-纯模型 OPD 的预检、容量判断或付费提交先读[七阶段预检](references/training/methods/opd-preflight.md)。**OPD 高效训练、LoRA 蒸馏**在预检脚本显式传 `--training-type pg_opd_lora`，由脚本直连北京生产 OpenAPI。全参沿用 `pg_opd`。部署高效蒸馏产物时按[共享 LoRA](references/deployment/lora.md)核对所选 checkpoint。Agentic OPD 官方工具意图示例先[只读核对原始 ZIP](references/training/methods/agentic-opd-preview.md)。RL 取消止损从[强化学习](references/training/methods/rl.md)进入；基模 PTU 创建预演及首尾帧视频首次调用从[部署总览](references/deployment/overview.md)进入。要一直等训练或部署、或恢复超时的 OPD 提交，读[原对象等待与对账](references/training/job-recovery.md)。
+纯模型 OPD 的预检、容量判断或付费提交先读[七阶段预检](references/training/methods/opd-preflight.md)。**OPD 高效训练、LoRA 蒸馏**在预检脚本显式传 `--training-type pg_opd_lora`，由脚本直连北京生产 OpenAPI。全参沿用 `pg_opd`。部署高效蒸馏产物时按[共享 LoRA](references/deployment/lora.md)核对所选 checkpoint。**带自定义 Rollout 的 Agentic OPD LoRA** 走 [Python SDK 组件流程](references/training/methods/agentic-opd-preview.md#agentic-opd-lora)，可附带 Reward。官方工具意图示例先[只读核对原始 ZIP](references/training/methods/agentic-opd-preview.md)。RL 取消止损从[强化学习](references/training/methods/rl.md)进入；基模 PTU 创建预演及首尾帧视频首次调用从[部署总览](references/deployment/overview.md)进入。要一直等训练或部署、或恢复超时的 OPD 提交，读[原对象等待与对账](references/training/job-recovery.md)。
 
 Agent 发起百炼命令时，若本机 `bl --help` 列出 `--biz-from`，沿用原命令另加 `--biz-from bailian-ft` 记录调用来源。调用来源只用于统计，空间、身份与付费授权分别核对。
 

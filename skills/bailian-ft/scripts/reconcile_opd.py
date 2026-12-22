@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sys
 from urllib.parse import quote
 
@@ -34,7 +35,14 @@ def detail_match(detail, job, args):
         return None
     if "workspace_id" in detail and detail["workspace_id"] != args.workspace_id:
         return None
-    fields = [(detail.get("job_name"), args.job_name), (detail.get("model") or detail.get("base_model"), args.base_model),
+    name = detail.get("job_name")
+    if args.agentic and name:
+        # AgenticRL appends the first eight hex digits of a UUID on submit.
+        if not re.fullmatch(re.escape(args.job_name) + r"-[0-9a-f]{8}", name):
+            return False
+        name = name[:-9]
+    fields = [(name, args.job_name),
+              (detail.get("model") or detail.get("base_model"), args.base_model),
               (detail.get("teacher_model"), args.teacher_model), (detail.get("training_type"), args.training_type)]
     if any(value and value != expected for value, expected in fields):
         return False
@@ -42,7 +50,7 @@ def detail_match(detail, job, args):
               same_files(detail, "validation", args.validation_file_id)]
     if False in checks:
         return False
-    if any(not value for value, _ in fields) or None in checks:
+    if any(not value for value, _ in fields) or None in checks or (args.agentic and not detail.get("rollout")):
         return None
     return True
 
@@ -54,7 +62,7 @@ def reconcile(args):
     result = {"duplicate_check": "unknown", "workspace_id": args.workspace_id, "candidates": candidates,
               "pages_read": 0, "scanned": 0, "resubmit": False}
     try:
-        api = LoraAPI(args) if args.training_type == LORA else None
+        api = LoraAPI(args, sdk_workspace=args.agentic) if args.training_type == LORA else None
         while True:
             if api:
                 listing = api.request(query={"model": args.base_model, "page_no": page, "page_size": 100})
@@ -112,7 +120,11 @@ def main():
         parser.add_argument("--" + field, required=True)
     parser.add_argument("--train-file-id", action="append", required=True)
     parser.add_argument("--validation-file-id", action="append", default=[])
-    result, code = reconcile(parser.parse_args())
+    parser.add_argument("--agentic", action="store_true", help="按 AgenticRL 追加随机后缀前的名称对账")
+    args = parser.parse_args()
+    if args.agentic and args.training_type != LORA:
+        parser.error("--agentic 需要 --training-type pg_opd_lora")
+    result, code = reconcile(args)
     print(json.dumps(result, ensure_ascii=False))
     return code
 

@@ -259,16 +259,19 @@ def run_args(a):
     return args
 
 
+def authorization(a):
+    auth, _, err = call(a, "finetune", "opd", "authorize", "--yes", "--workspace-id", a.workspace_id)
+    required = [r for r in auth.get("checks", []) if r.get("required")]
+    ready = not err and auth.get("ok") is True and required and all(r.get("status") == "READY" for r in required)
+    return stage("authorize", [] if ready else [err or "在原空间完成所缺准入或角色授权后重查"],
+                 checks=[{k: r.get(k) for k in ("name", "status", "required")} for r in auth.get("checks", [])])
+
+
 def preflight(a, api=None):
     hp, resource, evidence, scope, inputs = read_inputs(a)
     data, local_count, warnings = data_check(a)
     checks = [inputs, data]
-    auth, _, err = call(a, "finetune", "opd", "authorize", "--yes", "--workspace-id", a.workspace_id)
-    required = [r for r in auth.get("checks", []) if r.get("required")]
-    checks.append(stage("authorize", [] if not err and auth.get("ok") is True and required and
-                        all(r.get("status") == "READY" for r in required) else
-                        [err or "在原空间完成所缺准入或角色授权后重查"],
-                        checks=[{k: r.get(k) for k in ("name", "status", "required")} for r in auth.get("checks", [])]))
+    checks.append(authorization(a))
     spec = scope["mtu_spec"]
     groups, issues, rows = {}, [], []
     for group in ("hyper", "resource"):
@@ -418,7 +421,7 @@ def freeze_submission(a, report, folder):
     return frozen
 
 
-def submit_once(a, frozen, attempt, fingerprint, report, api=None):
+def reserve_attempt(a, attempt, fingerprint, report):
     # Reserve the only submission slot before invoking bl or OpenAPI, including after a crash or timeout.
     record = {"state": "acceptance_unknown", "started_at": datetime.now(timezone.utc).isoformat(), "scope": report["scope"], "job_name": a.job_name,
               "approved_digest": fingerprint, "approval_ref": a.approval_ref}
@@ -429,6 +432,11 @@ def submit_once(a, frozen, attempt, fingerprint, report, api=None):
             os.fsync(out.fileno())
     except FileExistsError:
         raise ValueError("同一运行的提交已经启动，沿原记录对账") from None
+    return record
+
+
+def submit_once(a, frozen, attempt, fingerprint, report, api=None):
+    record = reserve_attempt(a, attempt, fingerprint, report)
     if a.training_type == LORA:
         try:
             job_id, err = api.request(body=report["body_preview"]).get("job_id"), None
