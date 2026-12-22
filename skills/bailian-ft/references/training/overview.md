@@ -37,10 +37,10 @@
 | 学生在自身采样轨迹上学习教师反馈；有学生、教师及采样提示 | OPD 核对师生方向、可用组合与双方资源。纯模型蒸馏走专用入口；另有 Reward 或自定义 Rollout 时还须核对能否表达这些组件。 | [OPD 在线蒸馏](methods/opd.md) |
 | 生成图片、视频或目标声音；有与输出对应的训练素材 | 按输出核对生成类型、条件帧或录音时长。指定语音模型时保留原模型，分别核对全参训练或 LoRA 的参数与开通条件。 | [图像、视频与 CosyVoice](methods/media.md) · [千问语音合成](methods/media.md#千问语音合成) |
 
-SFT 和 DPO 还要选择更新全部参数还是训练 LoRA 适配器。同一基模对两种策略的支持、可调参数及报价可能不同。模型或策略已定时保留原组合。北京地域的模型支持表按精确模型分别列出能力；其他地域须核对当地可用性。 [模型支持表](https://help.aliyun.com/zh/model-studio/model-training-overview) · [控制台训练方式](https://help.aliyun.com/zh/model-studio/model-training-on-console)
+SFT、DPO 和纯模型 OPD 还要选择更新全部参数还是训练 LoRA 适配器。同一基模对两种策略的支持、可调参数及报价可能不同。模型或策略已定时保留原组合。北京地域的模型支持表按精确模型分别列出能力；其他地域须核对当地可用性。 [模型支持表](https://help.aliyun.com/zh/model-studio/model-training-overview) · [控制台训练方式](https://help.aliyun.com/zh/model-studio/model-training-on-console)
 
 ## 从方式走到任务
 
 同样是客服训练，用户指定 SFT，就用已审核的工单答复作示范；用户希望学会在两种答复中选更好的一份且已有人工偏好标注，可以用 DPO。两者都要核对基模、超参、费用和授权，但 DPO 还要检查同一问题的优劣回答与偏好方向，按有效对数核对批大小。用户指定全参 DPO 而模型仅支持 DPO-LoRA 时，先交付具体冲突，保留原选择。
 
-用户指定 OPD 时，先核对师生方向、采样提示与资源。纯模型走[专用 CLI 预演](methods/opd.md#预演与提交纯模型蒸馏)；带工具或自定义 Rollout 的官方工具意图示例先[只读核对原包](methods/agentic-opd-preview.md)，其他自定义组件走[SDK 指南](methods/opd.md)。已有 OPD 任务 ID、只要进度时，直接回查原任务。
+用户指定 OPD 时，先核对师生方向、采样提示与资源。纯模型全参走[专用 CLI 预演](methods/opd.md#预演与提交纯模型蒸馏)，LoRA 蒸馏走[OpenAPI 预检](methods/opd-preflight.md#lora-蒸馏)；带自定义 Rollout 的 LoRA 蒸馏用 [Agentic OPD LoRA 入口](methods/agentic-opd-preview.md#agentic-opd-lora)，官方工具意图示例先[只读核对原包](methods/agentic-opd-preview.md)，其他自定义组件走[SDK 指南](methods/opd.md)。已有 OPD 任务 ID、只要进度时，直接回查原任务。

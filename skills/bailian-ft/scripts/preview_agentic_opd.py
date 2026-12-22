@@ -88,6 +88,11 @@ def inspect_package(args):
             readme = (member_bytes(package, "README.md", MIB).decode("utf-8")
                       if DEMO + "README.md" in names else "")
     hashes = re.findall(r"\bwheel\s+sha-?256\b(?:\s+is)?\s*[:=]?\s*`?([0-9a-f]{64})\b", readme, re.I)
+    # The customer demo identifies the SDK commit and checksum on consecutive lines.
+    hashes += re.findall(
+        r"The bundled wheel was built from dashscope/dashscope-sdk-python at `[0-9a-f]{7,40}`\.\s+"
+        r"Its SHA256 is `([0-9a-f]{64})`", readme, re.I,
+    )
     expected = hashes[0].lower() if len(hashes) == 1 else None
     blockers = []
     if expected is None:
