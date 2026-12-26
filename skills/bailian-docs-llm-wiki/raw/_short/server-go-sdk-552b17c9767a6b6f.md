@@ -32,7 +32,7 @@ source_url: https://help.aliyun.com/zh/model-studio/server-go-sdk
 
 **运行环境要求**：Go 1.18 及以上版本。
 
-**依赖安装方式**：本SDK提供源码集成，请下载[multimodal-go-sdk](https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260528/qibgux/multimodal-go-sdk-f4af148c1313d8aa88f87f43357544107ff0891e.zip) 并按照说明集成。完整示例可参考压缩包中examples。
+**依赖安装方式**：执行 `go get github.com/dashscope/dashscope-sdk-audio-go/dashscope` 安装 SDK，安装步骤与 API Key 配置参见 [Go SDK 安装说明](../model-api-reference/more-about-models/audio-go-sdk.md)。完整示例可参考开源仓库 [dashscope-sdk-audio-go](https://github.com/dashscope/dashscope-sdk-audio-go) 中的 examples。
 
 <a id="音频格式说明"></a>
 

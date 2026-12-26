@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-happywan-style-edit
 ---
 
-# 时段换画风 · 不重生成，运镜照旧
+# 视频时段换画风与运镜保留
 
 交给 happywan 一条参考视频，只按时间窗改写画风；运镜、动作与节奏保留，成片比源片短约 0.1–0.2 秒（实测 0.14 秒）。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 > **说明**
 >

@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/create-fine-tuning-job-api
 
 # 文本生成-创建调优任务
 
-创建一个文本生成的模型微调训练任务。数据集支持通过API上传数据集或OSS挂载。
+创建一个文本生成的模型微调训练任务，或从已有任务的 Checkpoint 继续训练。数据集支持通过API上传数据集或OSS挂载。
 
 <a id="适用范围"></a>
 
@@ -12,11 +12,11 @@ source_url: https://help.aliyun.com/zh/model-studio/create-fine-tuning-job-api
 
 ## 适用范围
 
--   **适用地域**：本文描述的功能支持**华北2（北京）与新加坡地域**，且必须使用对应地域的[API Key](https://bailian.console.aliyun.com/model/settings/api-key)。新加坡地域支持的微调模型范围请参见[模型调优简介](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)。
+-   **适用地域**：创建微调任务支持**华北2（北京）与新加坡地域**，从 Checkpoint 继续训练仅支持**华北2（北京）**。必须使用对应地域的[API Key](https://bailian.console.aliyun.com/model/settings/api-key)。新加坡地域支持的微调模型范围请参见[模型调优简介](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-overview.md)。
 -   **开通账号权限**：若使用[阿里云子账号](../model-user-guide/security-and-compliance/permission-management-overview.md)（[RAM用户](https://help.aliyun.com/zh/ram/user-guide/overview-of-ram-users)），需要为子账号授予模型调用、训练和部署[权限](../model-user-guide/security-and-compliance/permission-management-overview.md#3572aec7e24te)。
 -   **配置环境变量**：已成功[获取 API Key](../model-api-reference/preparations/get-api-key.md)，并[配置到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。
 -   **准备工作**：已阅读[千问模型调优](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model.md)，了解支持微调的模型、微调步骤、数据格式以及计费说明。
--   **RL/OPD 训练**：本接口适用于 SFT/CPT/DPO 微调。强化学习（RL）与 OPD 蒸馏训练通过 DashScope SDK/CLI 提交（`dashscope rl run` 或 `AgenticRL().run()`），非 REST API，详见 [强化学习训练配置](../model-user-guide/model-training/fine-tuning/rl-overview/rl-training-config-monitoring.md) 与 [OPD 蒸馏训练配置](../model-user-guide/model-training/fine-tuning/opd-overview/opd-training-config.md)。
+-   **RL/OPD 训练**：本接口适用于 SFT/CPT/DPO 微调。强化学习（RL）与 OPD 蒸馏训练通过 DashScope SDK/CLI 提交（`dashscope rl jobs create` 或 `AgenticRL().run()`），非 REST API，详见 [强化学习训练配置](../model-user-guide/model-training/fine-tuning/rl-overview/rl-training-config-monitoring.md) 与 [OPD 蒸馏训练配置](../model-user-guide/model-training/fine-tuning/opd-overview/opd-training-config.md)。
 
 <a id="创建微调任务"></a>
 
@@ -24,138 +24,370 @@ source_url: https://help.aliyun.com/zh/model-studio/create-fine-tuning-job-api
 
 ## 创建微调任务
 
-<a id="sec-tabs"></a>
+创建微调（SFT / DPO / CPT）训练任务。请求头需携带 `Content-Type: application/json` 与 API Key 鉴权（`Authorization: Bearer sk-xxxx`）。
 
-<a id="华北2-北京"></a>
+<a id="地址"></a>
 
-<a id="华北2-北京-h4"></a>
+<a id="txt-crt-h3-addr"></a>
 
-#### 华北2（北京）
+### 地址
 
-`POST https://dashscope.aliyuncs.com/api/v1/fine-tunes`
+<a id="code-block"></a>
 
-<a id="新加坡"></a>
+```http
+POST https://dashscope.aliyuncs.com/api/v1/fine-tunes
+```
 
-<a id="新加坡-h4"></a>
+新加坡地域请将域名替换为 `dashscope-intl.aliyuncs.com`。
 
-#### 新加坡
+<a id="请求示例"></a>
 
-`POST https://dashscope-intl.aliyuncs.com/api/v1/fine-tunes`
+<a id="txt-crt-h3-req"></a>
 
-> Windows CMD 请将`$DASHSCOPE_API_KEY`替换为`%DASHSCOPE_API_KEY%`，PowerShell请替换为 `$env:DASHSCOPE_API_KEY`
+### 请求示例
 
-<table><tbody><tr><td><a id="txt-req-header-h4"></a><h3>请求参数</h3><a id="txt-req-headers-h5"></a><h5>请求头（Headers）</h5><p><strong>Content-Type</strong> <code>string</code> <strong>（必选）</strong></p><p>固定值：<code>application/json</code></p><p><strong>Authorization</strong> <code>string</code> <strong>（必选）</strong></p><p>API Key鉴权，格式为<code>Bearer sk-xxxx</code>。</p><a id="txt-req-body-h5"></a><h5>请求体（Request Body）</h5><p><strong>model</strong> <code>string</code> <strong>（必选）</strong></p><p>用于调优的<a href="../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/fine-tuning-api-guide.md">基础模型ID</a>或其他调优任务产出的模型ID（对已经调优了的模型进行再次调优）。</p><p><strong>training_type</strong> <code>string</code> （可选）</p><p>调优方法，可选值：</p><ul><li><code>cpt</code></li><li><code>sft</code></li><li><code>efficient_sft</code></li><li><code>dpo_full</code></li><li><code>dpo_lora</code></li></ul><p><strong>hyper_parameters</strong> <code>object</code> （可选）</p><p><strong>超参数设置</strong>。不同模型支持的参数集合及其默认值不同，可通过<a href="#txt-hp-params-h2">查询超参数定义</a>接口获取，或前往<a href="https://bailian.console.aliyun.com/model/tuning/create">控制台</a>选择相同的模型和调优方式查看实际默认值。其中 <code>n_epochs</code>、<code>batch_size</code>、<code>max_length</code> 影响调优费用，<strong>必须填写</strong>。</p><a id="accordion-超参数属性"></a><section><p>超参数属性</p><div><p><strong>n_epochs</strong> <code>int</code> <strong>（必选）</strong></p><p>训练循环次数。模型遍历训练的次数，请根据模型调优实际使用经验进行调整。</p><ul><li>数据量 &lt; 10,000：推荐 3~5 次。</li><li>数据量 &gt; 10,000：推荐 1~2 次。</li></ul><div><div><p><strong>重要</strong>该参数影响<a href="../model-user-guide/test-1/model-training-and-deployment-billing.md">训练计费</a>，循环次数越多，训练时间越长，费用越高。</p></div></div><p><strong>batch_size</strong> <code>int</code> <strong>（必选）</strong></p><p>批次大小。一次性送入模型进行训练的数据条数，参数过小会显著延长训练时间。不同模型的默认值不同，请前往控制台查看。</p><p><strong>max_length</strong> <code>int</code> <strong>（必选）</strong></p><p>序列长度。取值范围因模型与训练方式而异（以控制台显示为准）。单条训练数据 token 支持的最大长度。如果单条数据 token 长度超过设定值，调优会直接丢弃该条数据，不进行训练。</p><p>字符与 token 之间的关系请参考<a href="https://help.aliyun.com/zh/model-studio/billing-for-model-studio">Token和字符串之间怎么换算</a>。</p><p><strong>learning_rate</strong> <code>float</code> （可选）</p><p>学习率。推荐使用百炼默认值。控制模型修正权重的强度。</p><ul><li>学习率过高，模型参数会剧烈变化，可能导致模型表现变差。</li><li>学习率过低，模型表现不会有太大变化。</li></ul><p><strong>lr_scheduler_type</strong> <code>string</code> （可选）</p><p>学习率调整策略。推荐 <code>linear</code> 或 <code>inverse_sqrt</code>。在模型训练中动态调整学习率的策略。各策略详情请参考<a href="../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-on-console.md">学习率调整策略说明</a>。</p><p><strong>split</strong> <code>float</code> （可选）</p><p>训练集在训练文件中的占比。推荐使用百炼默认值。</p><p>未设置 <code>validation_datasets</code> 时，百炼会自动把训练文件中的 80% 作为训练集、20% 作为验证集。设置了 <code>validation_datasets</code> 时该参数无效。</p><p><strong>max_split_val_dataset_sample</strong> <code>int</code> （可选）</p><p>验证集数据最大数量。推荐使用百炼默认值。</p><p>未设置 <code>validation_datasets</code> 时，自动分割的验证集最多 1000 条。设置了 <code>validation_datasets</code> 时该参数无效。</p><p><strong>eval_steps</strong> <code>int</code> （可选）</p><p>验证步数。训练阶段针对模型的验证间隔步长，用于阶段性评估模型训练准确率、训练损失。</p><p>该参数影响模型调优进行时的 Validation Loss 和 Validation Token Accuracy 的显示频率。</p><p><strong>logging_steps</strong> <code>int</code> （可选）</p><p>日志显示步数。调优日志打印的间隔步数。</p><p><strong>warmup_ratio</strong> <code>float</code> （可选）</p><p>学习率预热比例。推荐使用百炼默认值。学习率预热占用总的训练过程的比例。学习率预热是指学习率在训练开始后由一个较小值线性递增至学习率设定值，帮助模型更稳定地训练。</p><ul><li>比例过大：效果与过低的学习率相同，会导致调优后的模型表现不会有太大变化。</li><li>比例过小：效果与过高的学习率相同，可能导致调优后的模型表现不一定更好，甚至变差。</li></ul><blockquote><p>该参数仅对学习率调整策略 <code>Constant</code> 无效。</p></blockquote><p><strong>weight_decay</strong> <code>float</code> （可选）</p><p>权重衰减（L2 正则化强度）。推荐使用百炼默认值。能在一定程度上保持模型的通用能力，数值过大会导致调优效果不明显。</p><p><strong>freeze_vit</strong> <code>boolean</code> （可选）</p><p>是否冻结视觉主干网络。用于冻结视觉主干网络的参数，使其在训练过程中不更新权重。该参数并非仅适用于视觉理解模型。</p><blockquote><p>只有 <code>freeze_vit</code> 设置为 <code>true</code> 时，模型才能进行按 <a href="../model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-introduction.md">Token 用量</a>计费。</p></blockquote><p><strong>lora_rank</strong> <code>int</code> （可选）</p><p>LoRA 秩值。推荐值：64。LoRA 训练中的低秩矩阵的秩大小。秩越大调优效果越好，但训练会略慢。</p><p>仅在 <code>training_type</code> 为 <code>efficient_sft</code> 或 <code>dpo_lora</code> 时生效。</p><blockquote><p>当对一个已经高效微调后的模型进行二次高效微调时，<code>lora_rank</code>、<code>lora_alpha</code>、<code>lora_dropout</code> 三个参数必须保持一致。</p></blockquote><p><strong>lora_alpha</strong> <code>int</code> （可选）</p><p>LoRA 缩放系数。推荐使用百炼默认值。用于控制原模型权重与 LoRA 的低秩修正项之间的结合缩放系数。</p><ul><li>较大的 Alpha 值会给予 LoRA 修正项更多权重，使得模型更加依赖于微调任务的特定信息。</li><li>较小的 Alpha 值则会让模型更倾向于保留原始预训练模型的知识。</li></ul><p>仅在 <code>training_type</code> 为 <code>efficient_sft</code> 或 <code>dpo_lora</code> 时生效。</p><p><strong>lora_dropout</strong> <code>float</code> （可选）</p><p>LoRA 丢弃率。推荐使用百炼默认值。LoRA 训练中的低秩矩阵值的丢弃率。使用推荐数值能增强模型通用化能力，数值过大会导致模型微调效果不明显。</p><p>仅在 <code>training_type</code> 为 <code>efficient_sft</code> 或 <code>dpo_lora</code> 时生效。</p><p><strong>data_augmentation</strong> <code>boolean</code> （可选）</p><p>是否开启混合训练。开启后训练数据将与百炼提供的通用数据集混合，提升训练效果，避免模型能力退化。混合数据计入总训练 Token，按标准计费。</p><p>仅在 <code>training_type</code> 为 <code>efficient_sft</code> 或 <code>sft</code> 时生效。</p><p><strong>augmentation_types</strong> <code>string</code> （可选）</p><p>预置数据类型。开启混合训练时，选择预置数据类型，多个类型以逗号分隔。需与 <code>augmentation_ratio</code> 配合使用。示例：<code>&quot;dialogue_cn,general_purpose_cn,nlp&quot;</code>。</p><p>可选值：</p><table><tbody><tr><td><p>取值</p></td><td><p>数据集名称</p></td><td><p>适用模型</p></td></tr><tr><td><p><code>dialogue_cn</code></p></td><td><p>中文-对话</p></td><td><p>千问 2 系列</p></td></tr><tr><td><p><code>math_cn</code></p></td><td><p>中文-数学</p></td><td><p>千问 2 系列</p></td></tr><tr><td><p><code>general_coding_cn</code></p></td><td><p>中文-代码</p></td><td><p>千问 2 系列</p></td></tr><tr><td><p><code>general_purpose_cn</code></p></td><td><p>中文-通用</p></td><td><p>千问 2 系列</p></td></tr><tr><td><p><code>nlp</code></p></td><td><p>NLP 理解</p></td><td><p>千问 2 系列</p></td></tr><tr><td><p><code>dialogue_en</code></p></td><td><p>英文-对话</p></td><td><p>千问 2 系列</p></td></tr><tr><td><p><code>math_en</code></p></td><td><p>英文-数学</p></td><td><p>千问 2 系列</p></td></tr><tr><td><p><code>general_coding_en</code></p></td><td><p>英文-代码</p></td><td><p>千问 2 系列</p></td></tr><tr><td><p><code>general_purpose_en</code></p></td><td><p>英文-通用</p></td><td><p>千问 2 系列</p></td></tr><tr><td><p><code>mix_v2</code></p></td><td><p>通用-V2</p></td><td><p>千问 3 系列</p></td></tr><tr><td><p><code>vl_mix</code></p></td><td><p>通用</p></td><td><p>千问 3 VL 系列</p></td></tr></tbody></table><p>仅在 <code>training_type</code> 为 <code>efficient_sft</code> 或 <code>sft</code> 时生效。</p><p><strong>augmentation_ratio</strong> <code>string</code> （可选）</p><p>混合倍率。需与 <code>augmentation_types</code> 完全对应，按训练数据量的比例随机抽取混合。取值范围：0.0~2.0。示例：<code>&quot;0.1,0.05,0.15&quot;</code>。</p><p>仅在 <code>training_type</code> 为 <code>efficient_sft</code> 或 <code>sft</code> 时生效。</p><p><strong>save_strategy</strong> <code>string</code> （可选）</p><p>快照存储策略。可设置为 <code>epoch</code> 或 <code>steps</code>。设置为 <code>steps</code> 时，可通过 <code>save_steps</code> 参数调整保存间隔。</p><p>仅在 <code>training_type</code> 为 <code>efficient_sft</code> 或 <code>sft</code> 时生效。</p><p><strong>save_steps</strong> <code>int</code> （可选）</p><p>存储步数。设置每训练多少步保存一次模型参数快照（Checkpoint）。建议设置为 <code>eval_steps</code> 的整数倍。</p><p>仅在 <code>training_type</code> 为 <code>efficient_sft</code> 或 <code>sft</code> 时生效。</p><p><strong>save_total_limit</strong> <code>int</code> （可选）</p><p>快照存储数量上限。推荐值：10。限制最多保存多少个模型参数快照（Checkpoint）用于发布。</p><p>仅在 <code>training_type</code> 为 <code>efficient_sft</code> 或 <code>sft</code> 时生效。</p></div></section><p><strong>training_datasets</strong> <code>Array of Dataset</code> <strong>（必选）</strong></p><p>训练集文件列表。</p><a id="accordion-dataset-结构"></a><section><p>Dataset 结构</p><div><p><strong>data_source_type</strong> <code>string</code> <strong>（必选）</strong></p><p>数据源类型，可选值：</p><ul><li><code>oss_mount</code>（挂载 OSS 文件）</li><li><code>file_id</code>（由文件管理服务 API 上传的文件）</li></ul><p><strong>mount_storage</strong> <code>object</code> （条件必选）</p><p>数据源类型为 <code>oss_mount</code> 时必填。OSS 挂载信息。</p><a id="accordion-属性"></a><section><p>属性</p><div><p><strong>region</strong> <code>string</code> <strong>（必选）</strong></p><p>要挂载的 OSS Bucket 所属地域。支持北京（cn-beijing）和新加坡（ap-southeast-1）。</p><p><strong>bucket</strong> <code>string</code> <strong>（必选）</strong></p><p>要挂载的 OSS Bucket 名称。</p><p><strong>file_path</strong> <code>string</code> <strong>（必选）</strong></p><p>要挂载的 OSS 文件路径（object key）。对包含多个文件的数据集，使用其 data.jsonl 的文件路径。与使用 file_id 的方式不同，需要将未经压缩的数据集文件夹整体上传到 OSS，不支持 zip 文件。</p></div></section><p><strong>file_id</strong> <code>string</code> （条件必选）</p><p>数据源类型为 <code>file_id</code> 时必填。文件 ID，由<a href="../model-api-reference/file-management-api/upload-file-api.md">上传文件 API</a> 产生。</p></div></section><p><strong>validation_datasets</strong> <code>Array of Dataset</code> （可选）</p><p>测试集文件列表。结构同<code>training_datasets</code>。</p><p><strong>job_name</strong> <code>string</code> （可选）</p><p>调优任务名称。</p><p><strong>model_name</strong> <code>string</code> （可选）</p><p>调优完成后的模型名称。</p></td><td><a id="fig-code-group"></a><div><a id="fig-code-group-使用-file-id-数据集-tab"></a>使用 file_id 数据集<div><a id="code-code-group-使用-file-id-数据集"></a><pre class="language-bash"><code>curl --location --request POST &quot;https://dashscope.aliyuncs.com/api/v1/fine-tunes&quot; \
---header &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
+使用 file\_id 数据集：
+
+<a id="code-block-2"></a>
+
+```bash
+curl --location --request POST "https://dashscope.aliyuncs.com/api/v1/fine-tunes" \
+--header "Authorization: Bearer $DASHSCOPE_API_KEY" \
 --header 'Content-Type: application/json' \
 --data '{
-    &quot;model&quot;:&quot;qwen3-14b&quot;,
-    &quot;training_datasets&quot;:[
+    "model":"qwen3-14b",
+    "training_datasets":[
         {
-            &quot;data_source_type&quot;:&quot;file_id&quot;,
-            &quot;file_id&quot;:&quot;&lt;替换为训练数据集的文件id&gt;&quot;
+            "data_source_type":"file_id",
+            "file_id":"<替换为训练数据集的文件id>"
         }
     ],
-    &quot;validation_datasets&quot;:[
+    "validation_datasets":[
         {
-            &quot;data_source_type&quot;:&quot;file_id&quot;,
-            &quot;file_id&quot;:&quot;&lt;替换为验证数据集的文件id&gt;&quot;
+            "data_source_type":"file_id",
+            "file_id":"<替换为验证数据集的文件id>"
         }
     ],
-    &quot;hyper_parameters&quot;:{
-        &quot;n_epochs&quot;:1,
-        &quot;learning_rate&quot;:&quot;1.6e-5&quot;,
-        &quot;batch_size&quot;:32,
-        &quot;max_length&quot;:8192,
-        &quot;split&quot;:0.8
+    "hyper_parameters":{
+        "n_epochs":1,
+        "learning_rate":"1.6e-5",
+        "batch_size":32,
+        "max_length":8192,
+        "split":0.8
     },
-    &quot;training_type&quot;:&quot;sft&quot;,
-    &quot;finetuned_output_suffix&quot;:&quot;suffix&quot;
+    "training_type":"sft",
+    "finetuned_output_suffix":"suffix"
 }'
-</code></pre></div><a id="fig-code-group-使用-oss-挂载数据集-tab"></a>使用 OSS 挂载数据集<div><a id="code-code-group-使用-oss-挂载数据集"></a><pre class="language-bash"><code>curl --location --request POST &quot;https://dashscope.aliyuncs.com/api/v1/fine-tunes&quot; \
---header &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
+```
+
+使用 OSS 挂载数据集：
+
+<a id="code-block-3"></a>
+
+```bash
+curl --location --request POST "https://dashscope.aliyuncs.com/api/v1/fine-tunes" \
+--header "Authorization: Bearer $DASHSCOPE_API_KEY" \
 --header 'Content-Type: application/json' \
 --data '{
-    &quot;model&quot;:&quot;qwen3-14b&quot;,
-    &quot;training_datasets&quot;:[
+    "model":"qwen3-14b",
+    "training_datasets":[
         {
-            &quot;data_source_type&quot;:&quot;oss_mount&quot;,
-            &quot;mount_storage&quot;:{
-                &quot;region&quot;:&quot;cn-beijing&quot;,
-                &quot;bucket&quot;:&quot;example_bucket&quot;,
-                &quot;file_path&quot;:&quot;dataset/data.jsonl&quot;
+            "data_source_type":"oss_mount",
+            "mount_storage":{
+                "region":"cn-wulanchabu",
+                "bucket":"example_bucket",
+                "file_path":"dataset/data.jsonl"
             }
         }
     ],
-    &quot;validation_datasets&quot;:[
+    "validation_datasets":[
         {
-            &quot;data_source_type&quot;:&quot;oss_mount&quot;,
-            &quot;mount_storage&quot;:{
-                &quot;region&quot;:&quot;cn-beijing&quot;,
-                &quot;bucket&quot;:&quot;example_bucket&quot;,
-                &quot;file_path&quot;:&quot;dataset/val.jsonl&quot;
+            "data_source_type":"oss_mount",
+            "mount_storage":{
+                "region":"cn-wulanchabu",
+                "bucket":"example_bucket",
+                "file_path":"dataset/val.jsonl"
             }
         }
     ],
-    &quot;hyper_parameters&quot;:{
-        &quot;n_epochs&quot;:1,
-        &quot;learning_rate&quot;:&quot;1.6e-5&quot;,
-        &quot;batch_size&quot;:32,
-        &quot;max_length&quot;:8192,
-        &quot;split&quot;:0.8
+    "hyper_parameters":{
+        "n_epochs":1,
+        "learning_rate":"1.6e-5",
+        "batch_size":32,
+        "max_length":8192,
+        "split":0.8
     },
-    &quot;training_type&quot;:&quot;sft&quot;,
-    &quot;finetuned_output_suffix&quot;:&quot;suffix&quot;
+    "training_type":"sft",
+    "finetuned_output_suffix":"suffix"
 }'
-</code></pre></div><a id="fig-code-group-dashscope-cli-tab"></a>dashscope CLI<div><a id="code-code-group-dashscope-cli"></a><pre class="language-bash"><code>export DASHSCOPE_API_KEY=&quot;your-api-key&quot;
+```
+
+使用 dashscope CLI：
+
+<a id="code-block-4"></a>
+
+```bash
+export DASHSCOPE_API_KEY="your-api-key"
 # 将 {WorkspaceId} 替换为业务空间ID，cn-beijing 替换为对应地域（新加坡: ap-southeast-1, 美东: us-east-1）
-export DASHSCOPE_HTTP_BASE_URL=&quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1&quot;
+export DASHSCOPE_HTTP_BASE_URL="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1"
 # 列出微调任务
 dashscope ft list
 
 # 创建微调任务
-dashscope ft create -t &lt;file-id&gt; -m qwen3-4b-instruct-2507 -e 1 -b 8
-</code></pre></div></div><div><div><p><strong>重要</strong>SDK Expert 交互式助手可按自然语言完成同样的开发与排障，见</p><a href="../model-api-reference/preparations/dashscope-sdk-expert.md">DashScope SDK Expert</a>。</div></div></td></tr></tbody></table>
+dashscope ft create -t <file-id> -m qwen3-4b-instruct-2507 -e 1 -b 8
+```
 
-<table><tbody><tr><td><a id="txt-resp-header-h4"></a><h3>返回参数</h3><p><strong>request_id</strong> <code>string</code></p><p>本次请求的ID。</p><p><strong>output</strong> <code>object</code></p><p>任务详情。</p><a id="accordion-属性-2"></a><section><p>属性</p><div><p><strong>job_id</strong> <code>string</code></p><p>模型微调任务唯一标识，用于查询任务详情、日志、取消或删除任务。生成规则：<code>ft-{yyyyMMddHHmm}-{4位uuid}</code>。</p><p><strong>job_name</strong> <code>string</code></p><p>模型微调任务名称。</p><p><strong>status</strong> <code>string</code></p><p>微调训练任务的状态：</p><ul><li><code>PENDING</code>：训练待开始。</li><li><code>QUEUING</code>：训练正在排队（同一时间只能运行一个微调任务）。</li><li><code>RUNNING</code>：训练正在进行中。</li><li><code>SUCCEEDED</code>：训练成功。</li><li><code>FAILED</code>：训练失败。</li><li><code>CANCELED</code>：训练已取消。</li><li><code>CANCELING</code>：训练正在取消中。</li></ul><p><strong>finetuned_output</strong> <code>string</code></p><p>微调后产出的新模型ID。任务状态为 SUCCEEDED 时返回。</p><p><strong>model</strong> <code>string</code></p><p>使用的基准模型。</p><p><strong>base_model</strong> <code>string</code></p><p>使用的基准模型。</p><p><strong>training_file_ids</strong> <code>array</code></p><p>兼容旧版字段，新任务始终返回空数组，请使用 <code>training_datasets</code>。</p><p><strong>training_datasets</strong> <code>Array of Dataset</code></p><p>训练数据集列表。</p><p><strong>validation_file_ids</strong> <code>array</code></p><p>兼容旧版字段，新任务始终返回空数组，请使用 <code>validation_datasets</code>。</p><p><strong>validation_datasets</strong> <code>Array of Dataset</code></p><p>验证数据集列表。若未指定验证集，为空数组。</p><p><strong>hyper_parameters</strong> <code>object</code></p><p>实际使用的超参数。</p><p><strong>training_type</strong> <code>string</code></p><p>模型微调的训练方式。</p><p><strong>create_time</strong> <code>string</code></p><p>任务创建时间。</p><p><strong>end_time</strong> <code>string</code></p><p>任务结束时间。任务状态为 SUCCEEDED、FAILED 或 CANCELED 时返回。</p><p><strong>usage</strong> <code>integer</code></p><p>微调任务消耗的 Token 数。扣费计算公式请参考：<a href="https://help.aliyun.com/zh/model-studio/billing-for-model-studio">计费说明</a>。任务状态为 SUCCEEDED 或 CANCELED 时返回。</p><p><strong>workspace_id</strong> <code>string</code></p><p>调优任务所属的业务空间ID。</p><p><strong>user_identity</strong> <code>string</code></p><p>用户标识，阿里云账号ID。</p><p><strong>creator</strong> <code>string</code></p><p>创建人的阿里云账号ID。</p><p><strong>modifier</strong> <code>string</code></p><p>修改人的阿里云账号ID。</p><p><strong>group</strong> <code>string</code></p><p>模型微调任务分组。</p></div></section><p><strong>code</strong> <code>string</code></p><p>错误码。调用失败时返回。请参见下方错误码表。</p><p><strong>message</strong> <code>string</code></p><p>错误详情描述。调用失败时返回。</p></td><td><a id="fig-code-group-2"></a><div><a id="fig-code-group-2-成功响应示例-tab"></a>成功响应示例<div><a id="code-code-group-2-成功响应示例"></a><pre class="language-json"><code>{
-    &quot;request_id&quot;: &quot;9654e55a-d74b-4113-aee1-fa19c9384fcc&quot;,
-    &quot;output&quot;: {
-        &quot;job_id&quot;: &quot;ft-202410291653-1c7f&quot;,
-        &quot;job_name&quot;: &quot;ft-202410291653-1c7f&quot;,
-        &quot;status&quot;: &quot;PENDING&quot;,
-        &quot;model&quot;: &quot;qwen3-14b&quot;,
-        &quot;base_model&quot;: &quot;qwen3-14b&quot;,
-        &quot;training_file_ids&quot;: [],
-        &quot;training_datasets&quot;: [
+> Windows CMD 请将`$DASHSCOPE_API_KEY`替换为`%DASHSCOPE_API_KEY%`，PowerShell请替换为 `$env:DASHSCOPE_API_KEY`
+
+> **重要**
+>
+> SDK Expert 交互式助手可按自然语言完成同样的开发与排障，见
+>
+> [DashScope SDK Expert](../model-api-reference/preparations/dashscope-sdk-expert.md)。
+
+<a id="请求参数"></a>
+
+<a id="txt-crt-h3-params"></a>
+
+### 请求参数
+
+| 参数 | 类型 | 传参方式 | 必选 | 说明 |
+| --- | --- | --- | --- | --- |
+| model | String | body | 是 | 用于调优的[基础模型ID](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/fine-tuning-api-guide.md)或其他调优任务产出的模型ID（对已经调优了的模型进行再次调优）。 |
+| training\_type | String | body | 否 | 调优方法，可选值：`cpt` / `sft` / `efficient_sft` / `dpo_full` / `dpo_lora`。 |
+| hyper\_parameters | Object | body | 否 | 超参数设置。不同模型支持的参数集合及其默认值不同，可通过[查询超参数定义](#txt-hp-params-h2)接口按模型与训练方式（含训练模态）查询实际值。其中 `n_epochs`、`batch_size`、`max_length` 影响调优费用，必须填写。 |
+| hyper\_parameters.n\_epochs | Int | body | 是 | 训练循环次数。模型遍历训练数据的次数，请根据实际使用经验调整。数据量 < 10,000 推荐 3~5 次，数据量 > 10,000 推荐 1~2 次。该参数影响[训练计费](../model-user-guide/test-1/model-training-and-deployment-billing.md)，循环次数越多，训练时间越长，费用越高。 |
+| hyper\_parameters.batch\_size | Int | body | 是 | 批次大小。一次性送入模型进行训练的数据条数，参数过小会显著延长训练时间。不同模型的默认值不同，可通过[查询超参数定义](#txt-hp-params-h2)接口获取。 |
+| hyper\_parameters.max\_length | Int | body | 是 | 序列长度。单条训练数据 token 支持的最大长度。如果单条数据 token 长度超过设定值，调优会直接丢弃该条数据，不进行训练。取值范围因模型与训练方式而异（如 \[500, 16384\]、\[500, 32768\]、\[500, 65536\]、\[500, 131072\]），可通过[查询超参数定义](#txt-hp-params-h2)接口获取实际范围。字符与 token 之间的关系请参考[Token和字符串之间怎么换算](https://help.aliyun.com/zh/model-studio/billing-for-model-studio)。 |
+| hyper\_parameters.learning\_rate | Float | body | 否 | 学习率。控制模型修正权重的强度，推荐使用百炼默认值。学习率过高，模型参数会剧烈变化，可能导致模型表现变差；学习率过低，模型表现不会有太大变化。 |
+| hyper\_parameters.lr\_scheduler\_type | String | body | 否 | 学习率调整策略。在模型训练中动态调整学习率的策略，推荐 `linear` 或 `inverse_sqrt`。各策略详情请参考[如何选择学习率调整策略](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/model-training-on-console.md#a02ce123d5qc1)。 |
+| hyper\_parameters.split | Float | body | 否 | 训练集在训练文件中的占比，推荐使用百炼默认值。未设置 `validation_datasets` 时，百炼会自动把训练文件中的 80% 作为训练集、20% 作为验证集；设置了 `validation_datasets` 时该参数无效。 |
+| hyper\_parameters.max\_split\_val\_dataset\_sample | Int | body | 否 | 验证集数据最大数量，推荐使用百炼默认值。未设置 `validation_datasets` 时，自动分割的验证集最多 1000 条；设置了 `validation_datasets` 时该参数无效。 |
+| hyper\_parameters.eval\_steps | Int | body | 否 | 验证步数。训练阶段针对模型的验证间隔步长，用于阶段性评估模型训练准确率、训练损失，影响 Validation Loss 和 Validation Token Accuracy 的显示频率。 |
+| hyper\_parameters.logging\_steps | Int | body | 否 | 日志显示步数。调优日志打印的间隔步数。 |
+| hyper\_parameters.warmup\_ratio | Float | body | 否 | 学习率预热比例。学习率在训练开始后由较小值线性递增至设定值，帮助模型更稳定地训练，推荐使用百炼默认值。比例过大效果与过低的学习率相同，比例过小效果与过高的学习率相同。该参数仅对学习率调整策略 `Constant` 无效。 |
+| hyper\_parameters.weight\_decay | Float | body | 否 | 权重衰减（L2 正则化强度）。能在一定程度上保持模型的通用能力，数值过大会导致调优效果不明显，推荐使用百炼默认值。 |
+| hyper\_parameters.freeze\_vit | Boolean | body | 否 | 是否冻结视觉主干网络。冻结视觉主干网络的参数，使其在训练过程中不更新权重。并非仅适用于视觉理解模型，但仅部分模型（视觉理解模型及部分新一代模型）支持该参数，以[查询超参数定义](#txt-hp-params-h2)接口返回为准。只有 `freeze_vit` 设置为 `true` 时，模型才能进行按[Token 用量](../model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)计费。 |
+| hyper\_parameters.lora\_rank | Int | body | 否 | LoRA 秩值。LoRA 训练中低秩矩阵的秩大小，推荐值 8。秩越大调优效果越好，但训练会略慢。仅在 `training_type` 为 `efficient_sft` 或 `dpo_lora` 时生效。当对一个已经高效微调后的模型进行二次高效微调时，`lora_rank`、`lora_alpha`、`lora_dropout` 三个参数必须保持一致。 |
+| hyper\_parameters.lora\_alpha | Int | body | 否 | LoRA 缩放系数。控制原模型权重与 LoRA 低秩修正项之间的结合缩放，推荐使用百炼默认值。较大的 Alpha 值会给予 LoRA 修正项更多权重，使模型更依赖微调任务的特定信息；较小的值则更倾向保留原始预训练模型的知识。仅在 `training_type` 为 `efficient_sft` 或 `dpo_lora` 时生效。 |
+| hyper\_parameters.lora\_dropout | Float | body | 否 | LoRA 丢弃率。LoRA 训练中低秩矩阵值的丢弃率，推荐使用百炼默认值。使用推荐数值能增强模型通用化能力，数值过大会导致模型微调效果不明显。仅在 `training_type` 为 `efficient_sft` 或 `dpo_lora` 时生效。 |
+| hyper\_parameters.beta | Float | body | 否 | DPO 偏好约束强度。beta 值越高，调优后模型与参考模型的偏差越小。默认值 0.1，取值范围 \[0.001, 1.0\]。仅在 `training_type` 为 `dpo_full` 或 `dpo_lora` 时生效，且仅部分模型（如 Qwen3-8B）支持该参数，以[查询超参数定义](#txt-hp-params-h2)接口返回为准。 |
+| hyper\_parameters.rpo\_alpha | Float | body | 否 | DPO 训练中 SFT 损失项的权重，总损失 = DPO 损失 + rpo\_alpha × SFT 损失。默认值 1.0，取值范围因模型而异。仅在 `training_type` 为 `dpo_full` 或 `dpo_lora` 时生效，且仅部分模型支持该参数，以[查询超参数定义](#txt-hp-params-h2)接口返回为准。 |
+| hyper\_parameters.useQwenMixedStrategy | Boolean | body | 否 | 是否开启混合训练。开启后训练数据将与百炼提供的通用数据集混合，提升训练效果，避免模型能力退化。混合数据计入总训练 Token，按标准计费。默认值 false。仅在 `training_type` 为 `efficient_sft` 或 `sft` 时出现，以[查询超参数定义](#txt-hp-params-h2)接口返回为准。 |
+| hyper\_parameters.save\_strategy | String | body | 否 | 快照存储策略。可设置为 `epoch` 或 `steps`。设置为 `steps` 时，可通过 `save_steps` 参数调整保存间隔。生效的训练方式与模型组合以[查询超参数定义](#txt-hp-params-h2)接口返回为准（除 SFT 系外，部分模型在 DPO 与 CPT 下同样支持）。 |
+| hyper\_parameters.save\_steps | Int | body | 否 | 存储步数。设置每训练多少步保存一次模型参数快照（Checkpoint），建议设置为 `eval_steps` 的整数倍。仅部分模型支持该参数，以[查询超参数定义](#txt-hp-params-h2)接口返回为准。 |
+| hyper\_parameters.save\_total\_limit | Int | body | 否 | 快照存储数量上限。限制最多保存多少个模型参数快照（Checkpoint）用于发布，推荐值 3。生效的训练方式与模型组合以[查询超参数定义](#txt-hp-params-h2)接口返回为准（除 SFT 系外，部分模型在 DPO 与 CPT 下同样支持）。 |
+| training\_datasets | Array of Object | body | 是 | 训练集文件列表，元素结构见下方各行。 |
+| training\_datasets.data\_source\_type | String | body | 是 | 数据源类型：`oss_mount`（挂载 OSS 文件）或 `file_id`（由文件管理服务 API 上传的文件）。 |
+| training\_datasets.mount\_storage | Object | body | 条件必选 | 数据源类型为 `oss_mount` 时必填。OSS 挂载信息，属性见下方三行。 |
+| training\_datasets.mount\_storage.region | String | body | 是 | 要挂载的 OSS Bucket 所属地域。默认仅支持乌兰察布（cn-wulanchabu）；如需使用其他地域的 OSS Bucket，请联系商务经理。新加坡地域（国际站）仅支持挂载新加坡地域的 OSS Bucket。 |
+| training\_datasets.mount\_storage.bucket | String | body | 是 | 要挂载的 OSS Bucket 名称。 |
+| training\_datasets.mount\_storage.file\_path | String | body | 是 | 要挂载的 OSS 文件路径（object key）。对包含多个文件的数据集，使用其 data.jsonl 的文件路径。需要将未经压缩的数据集文件夹整体上传到 OSS，不支持 zip 文件。 |
+| training\_datasets.file\_id | String | body | 条件必选 | 数据源类型为 `file_id` 时必填。文件 ID，由[上传文件 API](../model-api-reference/file-management-api/upload-file-api.md) 产生。 |
+| validation\_datasets | Array of Object | body | 否 | 验证集文件列表。结构同 `training_datasets`。 |
+| job\_name | String | body | 否 | 调优任务名称。 |
+| model\_name | String | body | 否 | 调优完成后的模型名称。 |
+
+<a id="响应示例"></a>
+
+<a id="txt-crt-h3-resp"></a>
+
+### 响应示例
+
+<a id="code-block-5"></a>
+
+```json
+{
+    "request_id": "9654e55a-d74b-4113-aee1-fa19c9384fcc",
+    "output": {
+        "job_id": "ft-202410291653-1c7f",
+        "job_name": "ft-202410291653-1c7f",
+        "status": "PENDING",
+        "model": "qwen3-14b",
+        "base_model": "qwen3-14b",
+        "training_file_ids": [],
+        "training_datasets": [
             {
-                &quot;data_source_type&quot;: &quot;file_id&quot;,
-                &quot;file_id&quot;: &quot;976bd01a-f30b-4414-86fd-50c54486e3ef&quot;
+                "data_source_type": "file_id",
+                "file_id": "976bd01a-f30b-4414-86fd-50c54486e3ef"
             }
         ],
-        &quot;validation_file_ids&quot;: [],
-        &quot;validation_datasets&quot;: [],
-        &quot;hyper_parameters&quot;: {
-            &quot;n_epochs&quot;: 3,
-            &quot;batch_size&quot;: 32,
-            &quot;max_length&quot;: 8192,
-            &quot;learning_rate&quot;: &quot;1.6e-5&quot;,
-            &quot;lr_scheduler_type&quot;: &quot;linear&quot;,
-            &quot;split&quot;: 0.9
+        "validation_file_ids": [],
+        "validation_datasets": [],
+        "hyper_parameters": {
+            "n_epochs": 3,
+            "batch_size": 32,
+            "max_length": 8192,
+            "learning_rate": "1.6e-5",
+            "lr_scheduler_type": "linear",
+            "split": 0.9
         },
-        &quot;training_type&quot;: &quot;sft&quot;,
-        &quot;create_time&quot;: &quot;2024-10-29 16:53:53&quot;,
-        &quot;workspace_id&quot;:&quot;llm-v71tlv***&quot;,
-        &quot;user_identity&quot;: &quot;1396993924585947&quot;,
-        &quot;modifier&quot;: &quot;1396993924585947&quot;,
-        &quot;creator&quot;: &quot;1396993924585947&quot;,
-        &quot;group&quot;: &quot;llm&quot;
+        "training_type": "sft",
+        "create_time": "2024-10-29 16:53:53",
+        "workspace_id":"llm-v71tlv***",
+        "user_identity": "1396993924585947",
+        "modifier": "1396993924585947",
+        "creator": "1396993924585947",
+        "group": "llm"
     }
 }
-</code></pre></div><a id="fig-code-group-2-错误响应示例-tab"></a>错误响应示例<div><a id="code-code-group-2-错误响应示例"></a><pre class="language-json"><code>{
-    &quot;code&quot;: &quot;InvalidParameter&quot;,
-    &quot;request_id&quot;: &quot;BE213CDD-8A5C-59EE-9A67-055EAB0CB59B&quot;,
-    &quot;message&quot;: &quot;Missing training files&quot;
+```
+
+调用失败时返回错误响应：
+
+<a id="code-block-6"></a>
+
+```json
+{
+    "code": "InvalidParameter",
+    "request_id": "BE213CDD-8A5C-59EE-9A67-055EAB0CB59B",
+    "message": "Missing training files"
 }
-</code></pre></div></div></td></tr></tbody></table>
+```
+
+<a id="响应参数"></a>
+
+<a id="txt-crt-h3-resp-params"></a>
+
+### 响应参数
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| request\_id | String | 本次请求的ID。 |
+| output | Object | 任务详情，属性见下方各行。 |
+| output.job\_id | String | 模型微调任务唯一标识，用于查询任务详情、日志、取消或删除任务。生成规则：`ft-{yyyyMMddHHmm}-{4位uuid}`。 |
+| output.job\_name | String | 模型微调任务名称。 |
+| output.status | String | 微调训练任务的状态：`PENDING` 训练待开始；`QUEUING` 训练正在排队（同一时间只能运行一个微调任务）；`RUNNING` 训练正在进行中；`SUCCEEDED` 训练成功；`FAILED` 训练失败；`CANCELED` 训练已取消；`CANCELING` 训练正在取消中。 |
+| output.finetuned\_output | String | 微调后产出的新模型ID。任务状态为 SUCCEEDED 时返回。 |
+| output.model | String | 使用的基准模型。 |
+| output.base\_model | String | 使用的基准模型。 |
+| output.training\_file\_ids | Array | 兼容旧版字段，新任务始终返回空数组，请使用 `training_datasets`。 |
+| output.training\_datasets | Array of Object | 训练数据集列表，元素结构同请求参数 `training_datasets`。 |
+| output.validation\_file\_ids | Array | 兼容旧版字段，新任务始终返回空数组，请使用 `validation_datasets`。 |
+| output.validation\_datasets | Array of Object | 验证数据集列表。若未指定验证集，为空数组。 |
+| output.hyper\_parameters | Object | 实际使用的超参数。 |
+| output.training\_type | String | 模型微调的训练方式。 |
+| output.create\_time | String | 任务创建时间。 |
+| output.end\_time | String | 任务结束时间。任务状态为 SUCCEEDED、FAILED 或 CANCELED 时返回。 |
+| output.usage | Integer | 微调任务消耗的 Token 数。扣费计算公式请参考[计费说明](https://help.aliyun.com/zh/model-studio/billing-for-model-studio)。任务状态为 SUCCEEDED 或 CANCELED 时返回。 |
+| output.workspace\_id | String | 调优任务所属的业务空间ID。 |
+| output.user\_identity | String | 用户标识，阿里云账号ID。 |
+| output.creator | String | 创建人的阿里云账号ID。 |
+| output.modifier | String | 修改人的阿里云账号ID。 |
+| output.group | String | 模型微调任务分组。 |
+| code | String | 错误码。调用失败时返回。请参见下方错误码表。 |
+| message | String | 错误详情描述。调用失败时返回。 |
+
+<a id="从-checkpoint-继续训练"></a>
+
+<a id="txt-resume-checkpoint-h2"></a>
+
+## 从 Checkpoint 继续训练
+
+适用于 SFT（全参、高效）、CPT（全参）和 DPO（全参、高效），从原任务的指定 Checkpoint 创建新任务。新任务沿用原训练配置，暂不支持修改超参。
+
+<a id="地址-2"></a>
+
+<a id="txt-resume-h3-addr"></a>
+
+### 地址
+
+完整请求前缀为 `https://dashscope.aliyuncs.com`。
+
+<a id="code-block-7"></a>
+
+```http
+POST /api/v1/fine-tunes/{jobId}/resume/{checkpoint}
+```
+
+<a id="请求示例-2"></a>
+
+<a id="txt-resume-h3-req"></a>
+
+### 请求示例
+
+将 `{jobId}` 替换为原任务 ID，将 `{checkpoint}` 替换为[列举 Checkpoint](../model-api-reference/model-production/fine-tuning-jobs-api/list-checkpoints-api.md#51ryvkmpq074r)返回项中的 `checkpoint` 短名称，不使用 `checkpoint_id` 或 `full_name`。
+
+<a id="code-block-8"></a>
+
+```bash
+curl --location --request POST \
+"https://dashscope.aliyuncs.com/api/v1/fine-tunes/"\
+"{jobId}/resume/{checkpoint}" \
+--header "Authorization: Bearer $DASHSCOPE_API_KEY" \
+--header 'Content-Type: application/json' \
+--data '{
+    "model_name":"my-resumed-model"
+}'
+```
+
+<a id="请求参数-2"></a>
+
+<a id="txt-resume-h3-params"></a>
+
+### 请求参数
+
+| 参数 | 类型 | 传参方式 | 必选 | 说明 |
+| --- | --- | --- | --- | --- |
+| jobId | String | path | 是 | 原调优任务 ID。 |
+| checkpoint | String | path | 是 | 续训起点的 Checkpoint 短名称，通过[列举 Checkpoint](../model-api-reference/model-production/fine-tuning-jobs-api/list-checkpoints-api.md#51ryvkmpq074r)获取。 |
+| model\_name | String | body | 是 | 续训产物的名称。 |
+
+<a id="响应示例-2"></a>
+
+<a id="txt-resume-h3-resp"></a>
+
+### 响应示例
+
+<a id="code-block-9"></a>
+
+```json
+{
+    "request_id": "xx",
+    "output": {
+        "job_id": "ft-2026xxxxxxxx-xxxx",
+        "job_name": "my-resumed-model",
+        "status": "PENDING",
+        "model": "qwen3.5-9b",
+        "base_model": "qwen3.5-9b",
+        "training_type": "sft",
+        "model_name": "my-resumed-model"
+    }
+}
+```
+
+原任务不存在时返回：
+
+<a id="code-block-10"></a>
+
+```json
+{
+    "code": "NotFound",
+    "request_id": "xx",
+    "message": "job ft-xxx not found."
+}
+```
+
+<a id="响应参数-2"></a>
+
+<a id="txt-resume-h3-resp-params"></a>
+
+### 响应参数
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| request\_id | String | 本次请求的 ID。 |
+| output | Object | 续训任务详情。 |
+| output.job\_id | String | 新续训任务的唯一标识，用于[查询任务详情](../model-api-reference/model-production/fine-tuning-jobs-api/get-fine-tuning-job-api.md#faa99e295ckyg)和[日志](../model-api-reference/model-production/fine-tuning-jobs-api/get-fine-tuning-job-api.md#e76df8eaa2vbs)。 |
+| output.job\_name | String | 新续训任务的名称。 |
+| output.status | String | 新任务状态，创建后通常为 `PENDING`。 |
+| output.finetuned\_output | String | 续训产出的新模型 ID，用于部署，不同于请求中的 `model_name` 名称。任务状态为 `SUCCEEDED` 时返回。 |
+| output.model | String | 原任务使用的模型。 |
+| output.base\_model | String | 原任务使用的基础模型。 |
+| output.training\_type | String | 原任务的训练方式。 |
+| output.model\_name | String | 请求中指定的续训产物名称。 |
+
+调用失败时返回 `code`、`message` 和 `request_id`，请参见[错误码](#txt-err-h2)。完整操作流程见[使用 API 或命令行进行模型调优-从 Checkpoint 继续训练](../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/fine-tuning-api-guide.md#resume-training-from-checkpoint)。
 
 <a id="查询超参数定义"></a>
 
@@ -163,61 +395,31 @@ dashscope ft create -t &lt;file-id&gt; -m qwen3-4b-instruct-2507 -e 1 -b 8
 
 ## 查询超参数定义
 
-查询指定模型在指定训练方式下支持的超参数集合（含默认值、取值范围、枚举值），用于在创建微调任务前确认 `hyper_parameters` 的可用参数与实际默认值。
+查询指定模型在指定训练方式（及训练模态）下支持的超参数集合（含默认值、取值范围、枚举值），用于在创建微调任务前确认 `hyper_parameters` 的可用参数与实际默认值。调用时需在请求头中携带 API Key 鉴权，格式为 `Authorization: Bearer sk-xxxx`。
 
-<a id="sec-tabs-2"></a>
+<a id="地址-3"></a>
 
-<a id="华北2-北京-2"></a>
+<a id="txt-hp-params-addr"></a>
 
-<a id="华北2-北京-2-h4"></a>
+### 地址
 
-#### 华北2（北京）
+<a id="code-block-11"></a>
 
-`GET https://dashscope.aliyuncs.com/api/v1/fine-tunes/fine-tunes-params`
+```http
+GET https://dashscope.aliyuncs.com/api/v1/fine-tunes/fine-tunes-params
+```
 
-<a id="新加坡-2"></a>
+新加坡地域请将域名替换为 `dashscope-intl.aliyuncs.com`。
 
-<a id="新加坡-2-h4"></a>
-
-#### 新加坡
-
-`GET https://dashscope-intl.aliyuncs.com/api/v1/fine-tunes/fine-tunes-params`
-
-<a id="请求参数"></a>
+<a id="请求示例-3"></a>
 
 <a id="txt-hp-params-req"></a>
 
-### 请求参数
-
-<a id="txt-hp-params-headers"></a>
-
-##### 请求头（Headers）
-
-**Authorization** `string` **（必选）**
-
-API Key鉴权，格式为`Bearer sk-xxxx`。
-
-<a id="txt-hp-params-query"></a>
-
-##### 查询参数（Query String）
-
-**input\_model** `string` **（必选）**
-
-用于调优的基础模型 ID，同创建微调任务的 `model` 参数。
-
-**training\_type** `string` **（必选）**
-
-训练方式。微调类取值与创建微调任务接口一致：`cpt` / `sft` / `efficient_sft` / `dpo_full` / `dpo_lora`；查询强化学习超参传 `reinforcement`、OPD 蒸馏传 `pg_opd`。注意：`reinforcement` 与 `pg_opd` 仅用于本查询接口，创建微调任务接口不支持这两种训练方式——强化学习请使用 DashScope SDK 的 `AgenticRL` 提交（见[强化学习训练概述](../model-user-guide/model-training/fine-tuning/rl-overview/rl-training-overview.md)），OPD 蒸馏请在 `AgenticRL.run()` 中传入 `teacher_model` 触发（见[OPD 训练配置](../model-user-guide/model-training/fine-tuning/opd-overview/opd-training-config.md)）。
-
-**param\_type** `string` （可选）
-
-参数类别，当前支持 `hyper`（默认）。
-
-> 查询参数接口按「模型 + 训练方式」组合返回该组合实际支持的超参集合；模型不支持所选训练方式时返回空列表。
+### 请求示例
 
 示例（以 qwen2.5-7b-instruct + SFT 为例）：
 
-<a id="code-block"></a>
+<a id="code-block-12"></a>
 
 ```bash
 curl -G 'https://dashscope.aliyuncs.com/api/v1/fine-tunes/fine-tunes-params' \
@@ -227,83 +429,53 @@ curl -G 'https://dashscope.aliyuncs.com/api/v1/fine-tunes/fine-tunes-params' \
   --data-urlencode 'param_type=hyper'
 ```
 
-> Windows CMD 请将`$DASHSCOPE_API_KEY`替换为`%DASHSCOPE_API_KEY%`，PowerShell请替换为 `$env:DASHSCOPE_API_KEY`。
+查询双态模型在视觉模态加思考模式下的参数集合（以 Qwen3.7-Plus + SFT 为例）：
+
+<a id="code-block-13"></a>
+
+```bash
+curl -G 'https://dashscope.aliyuncs.com/api/v1/fine-tunes/fine-tunes-params' \
+  -H 'Authorization: Bearer $DASHSCOPE_API_KEY' \
+  --data-urlencode 'input_model=qwen3.7-plus-2026-05-26' \
+  --data-urlencode 'training_type=sft' \
+  --data-urlencode 'hyper_parameters={"modality":"vision","reasoning_mode":"thinking"}'
+```
+
+通过百炼 CLI 查询（与以上 REST 调用等价）：
+
+<a id="code-block-14"></a>
+
+```bash
+bl finetune params --base-model qwen2.5-7b-instruct --training-type sft
+```
+
+CLI 的 `--training-type` 取值为 `sft` / `sft-lora` / `dpo` / `dpo-lora` / `cpt`（自动映射服务端的 `efficient_sft`、`dpo_full` 等取值）；双态模型可加 `--modality` 与 `--reasoning-mode`。
+
+> Windows CMD 请将`$DASHSCOPE_API_KEY`替换为`%DASHSCOPE_API_KEY%`，PowerShell请替换为 `$env:DASHSCOPE_API_KEY`
 
 > 调用失败时返回 `code`（错误码）、`message`（错误详情）和 `request_id`，错误码请参见本文档[错误码](#txt-err-h2)。注意：缺少必选参数 `input_model` 或 `training_type` 时，本接口返回 `500 InternalError` 而非 `400 InvalidParameter`，请先检查查询参数是否完整。
 
-<a id="返回参数"></a>
+<a id="请求参数-3"></a>
+
+<a id="txt-hp-params-query"></a>
+
+### 请求参数
+
+| 参数 | 类型 | 传参方式 | 必选 | 说明 |
+| --- | --- | --- | --- | --- |
+| input\_model | String | query | 是 | 用于调优的基础模型 ID，同创建微调任务的 `model` 参数。 |
+| training\_type | String | query | 是 | 训练方式。微调类取值同创建微调任务接口：`cpt` / `sft` / `efficient_sft` / `dpo_full` / `dpo_lora`；查询强化学习超参传 `reinforcement`，查询 OPD 蒸馏超参传 `pg_opd`（全参）或 `pg_opd_lora`（高效训练）。注意 `reinforcement`、`pg_opd` 与 `pg_opd_lora` 仅用于本查询接口，创建微调任务接口不支持这三种训练方式——强化学习请使用 DashScope SDK 的 `AgenticRL` 提交（见[强化学习训练概述](../model-user-guide/model-training/fine-tuning/rl-overview/rl-training-overview.md)），OPD 蒸馏请在 `AgenticRL.run()` 中传入 `teacher_model` 触发、训练方式经 YAML `training.type` 指定（见[OPD 训练配置](../model-user-guide/model-training/fine-tuning/opd-overview/opd-training-config.md)）。模型不支持所选训练方式时返回空列表。 |
+| param\_type | String | query | 否 | 参数类别。默认 `hyper` 返回超参定义；`resource` 返回训练资源参数（微调与强化学习模型返回与 hyper 一致或为空；OPD 需配合 `mtu_spec_code` 参数，返回独立的资源参数列表）。 |
+| hyper\_parameters | Object | query | 否 | 训练选项，JSON 格式，用于支持动态训练选项的模型（如 Qwen3.7-Plus）：`{"modality": "text或vision", "reasoning_mode": "instruct或thinking"}`。不同组合返回的参数集合不同（如视觉模态下会额外包含 freeze 系参数）；不支持动态训练选项的模型会忽略该参数。 |
+| mtu\_spec\_code | String | query | 否 | MTU 规格编码（如 MTU4）。`param_type=resource` 时需同时传入，否则返回空列表：OPD 使用 MTU4，强化学习使用 MTU1 或 MTU2。 |
+
+<a id="响应示例-3"></a>
 
 <a id="txt-hp-params-resp"></a>
 
-### 返回参数
+### 响应示例
 
-**request\_id** `string`
-
-本次请求的ID。
-
-**output** `object`
-
-查询结果。
-
-**hyper\_params** `array of object`
-
-超参数数组，每个元素包含以下属性。
-
-<a id="accordion-属性-3"></a>
-
-属性
-
-**name** `string`
-
-超参名，提交任务时 `hyper_parameters` 中的 key。
-
-**recommend\_value** `string`
-
-推荐值，未显式传参时使用。
-
-**defaultValue** `string`
-
-默认值，未显式传参时使用。
-
-**data\_range** `array`
-
-数值型参数的取值区间（闭区间）。
-
-**support\_values** `array`
-
-枚举型参数的可选值列表。
-
-**type** `string`
-
-参数类型：`number` / `select` / `string`。
-
-**is\_advanced\_parameter** `boolean`
-
-是否高级参数。
-
-**editable** `boolean`
-
-是否可编辑。
-
-**group** `string`
-
-参数类别，当前为 `hyper`。
-
-**display\_name** `string`
-
-参数展示名。
-
-**description** `string`
-
-参数说明。
-
-**resume\_from\_checkpoint** `boolean`
-
-是否为续训任务标记。
-
-返回示例（节选）：
-
-<a id="code-block-2"></a>
+<a id="code-block-15"></a>
 
 ```json
 {
@@ -328,6 +500,35 @@ curl -G 'https://dashscope.aliyuncs.com/api/v1/fine-tunes/fine-tunes-params' \
   }
 }
 ```
+
+<a id="响应参数-3"></a>
+
+<a id="txt-hp-params-resp-params"></a>
+
+### 响应参数
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| request\_id | String | 请求 ID。 |
+| output | Object | 查询结果。 |
+| output.hyper\_params | Array of Object | 超参数数组，每个元素的各字段见下方各行。 |
+| hyper\_params.name | String | 超参名，提交任务时 `hyper_parameters` 中的 key。 |
+| hyper\_params.recommend\_value | String | 推荐值，未显式传参时使用。 |
+| hyper\_params.defaultValue | String | 默认值，未显式传参时使用。 |
+| hyper\_params.data\_range | Array | 数值型参数的取值区间，区间端点的开闭由 left\_range 与 right\_range 决定（部分参数如 warmup\_ratio 为开区间，不含端点）。 |
+| hyper\_params.left\_range | String | 区间左端点开闭：`include`（含端点）/ `exclude`（不含端点）。 |
+| hyper\_params.right\_range | String | 区间右端点开闭：`include`（含端点）/ `exclude`（不含端点）。 |
+| hyper\_params.step | String | 数值型参数的取值步长（如 batch\_size 步长为 8）。 |
+| hyper\_params.support\_values | Array | 枚举型参数的可选值列表。 |
+| hyper\_params.type | String | 参数类型：`number` / `select` / `input` / `intInputNumber` / `floatInputNumber`。 |
+| hyper\_params.is\_advanced\_parameter | Boolean | 是否高级参数。 |
+| hyper\_params.visibility | String | 参数可见性标记（服务端控制字段，取值以实际返回为准）。 |
+| hyper\_params.advancedParameter | Boolean | is\_advanced\_parameter 的同义字段，取值与之一致（以 is\_advanced\_parameter 为准）。 |
+| hyper\_params.editable | Boolean | 是否可编辑。 |
+| hyper\_params.group | String | 参数类别，当前为 `hyper`。 |
+| hyper\_params.display\_name | String | 参数展示名。 |
+| hyper\_params.description | String | 参数说明。 |
+| output.resume\_from\_checkpoint | Boolean | 是否为续训任务标记。 |
 
 <a id="错误码"></a>
 

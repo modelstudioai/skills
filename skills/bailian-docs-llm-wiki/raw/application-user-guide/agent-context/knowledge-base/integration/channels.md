@@ -30,7 +30,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag/channels
 
 ## MCP Server
 
-MCP（Model Context Protocol）是一种开放协议，让 AI 编码助手和 Agent 框架直接调用外部工具。接入 Knowledge（原RAG） MCP Server 后，你的 AI 助手可以在对话中检索知识库内容。
+MCP（Model Context Protocol）是一种开放协议，让 AI 编码助手和 Agent 框架直接调用外部工具。接入 Knowledge（原 RAG） MCP Server 后，你的 AI 助手可以在对话中检索知识库内容。
 
 <a id="前置条件"></a>
 
@@ -277,7 +277,7 @@ KnowledgeStudio 知识库可作为外部能力接入阿里云百炼智能体应�
 
 这两个工具按标题或 ID 查找文件并返回下载链接。若应用需要根据正文生成带引用的回答，请改用[知识问答服务](../service/rag-knowledge-qa.md)。
 
-文件数据集创建成功后,系统自动生成以下2个工具：
+文件数据集创建成功后，系统自动生成以下 2 个工具：
 
 <table><thead><tr><th><p>工具名称</p></th><th><p>功能说明</p></th><th><p>参数</p></th></tr></thead><tbody><tr><td><p><code>searchFile</code></p></td><td><p>根据文件标题的关键词,查询文件列表,返回文件的下载链接。</p></td><td><ul><li><p><code>keyWord</code>（string,必填）:文件标题的关键词。</p></li><li><p><code>maxCount</code>（int,可选）:返回文件数量,默认值为5,最大值为10。</p></li></ul></td></tr><tr><td><p><code>getFile</code></p></td><td><p>根据文件ID,获取文件,返回文件的下载链接。</p></td><td><ul><li><p><code>fileId</code>（string,必填）:文件ID。</p></li></ul></td></tr></tbody></table>
 

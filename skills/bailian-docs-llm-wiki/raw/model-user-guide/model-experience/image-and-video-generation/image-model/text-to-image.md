@@ -595,6 +595,9 @@ dashscope image-synthesis create -m qwen-image-3.0-pro -p "一只可爱的猫" -
     -   **异步任务轮询**：轮询查询异步任务结果时，建议采用合理的轮询策略（如前30秒每3秒一次，之后拉长间隔），避免因过于频繁的请求而触发限流。为任务设置一个最终超时时间（如 2 分钟），超时后标记为失败。
 -   **风险防范**
     -   **结果持久化**：API 返回的图片 URL 有 24 小时有效期。生产系统必须在获取 URL 后立即下载图片，并转存至您自己的持久化存储服务中（如阿里云对象存储 OSS）。
+    -   <a id="image-download-domains"></a>
+        
+        **下载域名白名单**：临时图片 URL 中的 OSS 域名可能变化。如果防火墙限制出站访问，请联系客户经理获取最新的下载域名列表。常见域名格式为 `dashscope-{标识}.oss-accelerate.aliyuncs.com` 或 `dashscope-{标识}.oss-cn-{地域}.aliyuncs.com`。
     -   **内容安全审核**：所有 `prompt` 和 `negative_prompt` 都会经过内容安全审核。若输入内容不合规，请求将被拦截并返回 `DataInspectionFailed` 错误。
     -   **生成内容的版权与合规风险**：请确保您的提示词内容符合相关法律法规。生成包含品牌商标、名人肖像、受版权保护的 IP 形象等内容可能涉及侵权风险，请您自行评估并承担相应责任。
 
@@ -636,19 +639,9 @@ dashscope image-synthesis create -m qwen-image-3.0-pro -p "一只可爱的猫" -
 
 ## 常见问题
 
-**Q: 图片 URL 多久会失效？我应该如何永久保存图片？**
-
-A: 图片 URL 的有效期为 24 小时。您必须在获取到 URL 后，立即通过程序下载图片，并将其保存到您自己的持久化存储中，例如本地服务器或阿里云对象存储 OSS。
-
 **Q: 调用API返回DataInspectionFailed错误，如何处理？**
 
 A: 该错误表示输入文本触发了内容安全审核。请检查并修改prompt或negative\_prompt中的文本，移除可能违规的内容后重试。
-
-**Q: prompt\_extend参数应该开启还是关闭？**
-
-A: 当输入的prompt比较简洁或希望模型发挥更多创意时，建议保持开启（默认）。当prompt已经非常详细、专业，或对API响应延迟有严格要求时，建议显式设置为false。
-
-注意：wan2.7-image-pro、wan2.7-image不支持`prompt_extend`参数，可通过开启`thinking_mode`提升出图质量。
 
 **Q: [体验中心](https://bailian.console.aliyun.com/model/experience/vision/imageGenerate)如何清空会话的内容？**
 

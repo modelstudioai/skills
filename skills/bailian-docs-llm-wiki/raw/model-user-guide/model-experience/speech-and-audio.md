@@ -10,3 +10,4 @@ source_url: https://help.aliyun.com/zh/model-studio/speech-and-audio
 -   [音频打标](speech-and-audio/audio-tagging.md)
 -   [音频生成](speech-and-audio/audio-generation.md)
 -   [语音转语音](speech-and-audio/speech-to-speech.md)
+-   [音乐生成](speech-and-audio/music-generation.md)

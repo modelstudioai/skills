@@ -19,6 +19,8 @@ Agentic OPD 与 Model OPD 的关键区别在是否涉及工具调用、多轮或
 1.  **Model OPD** 用于纯文本任务，学生模型直接生成文本输出。
 2.  **Agentic OPD** 用于需工具调用或多轮交互的任务，通过传入 `tools` 参数由框架把工具信息直接传给模型，模型返回结构化的 `tool_calls` 字段（原生工具调用）。
 
+Model 与 Agentic 区分生成与交互方式。全参（`pg_opd`）与高效训练（`pg_opd_lora`，LoRA）区分权重更新范围，两个维度相互独立。高效训练已验证组合见[模型与训练单元](opd-training-overview.md#opd-models)，Agentic OPD 使用高效训练前，请先确认目标师生组合与训练方式已开放。
+
 不启用 Reward 时 functions 列表只含 `RolloutFunctionComponent`，训练信号以教师模型蒸馏为主。
 
 两种模式差异如下。

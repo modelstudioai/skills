@@ -108,7 +108,7 @@ System.out.println(skill.getId());
 
 在技能详情页可上传新版本。挂载到智能体时必须指定具体版本号，后续上传新版本不影响已挂载的智能体。
 
-通过 API 上传新版本时，同样需要先获得 `file_id`。版本号由服务端自动生成。完整参数与响应字段详见[上传 Skill 新版本](../../../../application-api-reference/managed-agents-api/skills-api/skill-version-create.md)。
+通过 API 上传新版本时，同样需要先获得 `file_id`。版本号由服务端自动生成。完整参数与响应字段详见[上传 Skill 新版本](../../../../application-api-reference/managed-agents-api/skills-api/skill-version-api/skill-version-create.md)。
 
 <a id="fig-code-group-2"></a>
 

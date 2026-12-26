@@ -10,6 +10,26 @@ source_url: https://help.aliyun.com/zh/model-studio/product-announcements
 
 ## 2026年
 
+<a id="announcement-119001"></a>
+
+<a id="2026-12-22"></a>
+
+### 2026-12-22
+
+产品调整
+
+**[通义深度搜索、通义数据挖掘、通义播客音频生成轻应用组件下线通知](https://www.aliyun.com/notice/119001)**
+
+<a id="announcement-118915"></a>
+
+<a id="2026-12-22-2"></a>
+
+### 2026-12-22
+
+其他
+
+**[智能体服务平台AgentStudio Evolution 应用评测变更通知](https://www.aliyun.com/notice/118915)**
+
 <a id="announcement-119022"></a>
 
 <a id="2026-12-18"></a>

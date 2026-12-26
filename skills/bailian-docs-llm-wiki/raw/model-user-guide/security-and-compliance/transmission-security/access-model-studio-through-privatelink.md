@@ -418,3 +418,7 @@ VPC 互联后两个 VPC 的网络是双向连通的，任一账号都可以在�
     在**网络配置**页面展开存量私网连接，**Endpoint** 列展示 `vpc-{地域ID}.dashscope.aliyuncs.com`（例如 `vpc-cn-beijing.dashscope.aliyuncs.com`），**关联业务空间**列显示**所有业务空间**；这与新流程按业务空间逐条展示 `{WorkspaceId}-{VpcId}.{地域ID}.maas.aliyuncs.com` 不同。
     
     旧方式已不再支持创建新的私网连接。如需新增，请按步骤一在百炼控制台创建，并按步骤二关联需要私网访问的业务空间。
+    
+4.  **私网连接支持批量推理吗？**
+    
+    [Batch Chat](../../../model-api-reference/toolkits-and-frameworks/openai-compatible-batch-chat.md) 和 [Batch File](../../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md) 均不支持私网连接。

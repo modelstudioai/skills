@@ -176,6 +176,14 @@ source_url: https://help.aliyun.com/zh/model-studio/qwenpaw
           "generate_kwargs": {}
         },
         {
+          "id": "qwen4-35b-a3b",
+          "name": "Qwen4 35B A3B",
+          "supports_image": true,
+          "max_tokens": 262144,
+          "max_input_length": 983616,
+          "generate_kwargs": {}
+        },
+        {
           "id": "qwen3.8-max",
           "name": "Qwen3.8 Max",
           "supports_image": true,
@@ -319,6 +327,14 @@ source_url: https://help.aliyun.com/zh/model-studio/qwenpaw
         {
           "id": "qwen4-max",
           "name": "Qwen4 Max",
+          "supports_image": true,
+          "max_tokens": 262144,
+          "max_input_length": 983616,
+          "generate_kwargs": {}
+        },
+        {
+          "id": "qwen4-35b-a3b",
+          "name": "Qwen4 35B A3B",
           "supports_image": true,
           "max_tokens": 262144,
           "max_input_length": 983616,

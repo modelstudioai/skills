@@ -320,7 +320,13 @@ public class ImageDownloader {
 
 <a id="96633cdad4avs"></a>
 
+<a id="fe491e0f39tfz"></a>
+
 ## 输入说明
+
+<a id="e70c6f863ecyc"></a>
+
+提示词支持简体中文和英文。使用其他语言时，生成效果可能不稳定。
 
 <a id="输入图像-messages"></a>
 
@@ -523,6 +529,13 @@ public class ImageDownloader {
 
 API的输入输出参数，请参见[千问-图像编辑](../../../../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)。
 
+-   <a id="ae11776b04p4u"></a>
+    
+    [查看模型调用次数和成功率](../../../../model-monitoring/model-telemetry.md#h2-sec-overview)
+-   <a id="5fb153423ct8z"></a>
+    
+    [配置图像下载域名白名单](../text-to-image.md#image-download-domains)
+
 <a id="错误码"></a>
 
 <a id="OajFO"></a>
@@ -530,35 +543,3 @@ API的输入输出参数，请参见[千问-图像编辑](../../../../../model-a
 ## 错误码
 
 如果模型调用失败并返回报错信息，请参见[错误码](../../../../../model-api-reference/preparations/error-code.md)进行解决。
-
-<a id="常见问题"></a>
-
-<a id="fe491e0f39tfz"></a>
-
-## 常见问题
-
-<a id="q-千问图像编辑模型支持哪些语言"></a>
-
-<a id="e70c6f863ecyc"></a>
-
-#### Q：千问图像编辑模型支持哪些语言？
-
-A：目前正式支持**简体中文和英文**；其他语言可自行尝试，但效果存在不确定性。
-
-<a id="q-如何查看模型调用量"></a>
-
-<a id="ae11776b04p4u"></a>
-
-#### Q：如何查看模型调用量？
-
-A：模型调用完一小时后，请在[**模型监控**（北京）](https://bailian.console.aliyun.com/cn-beijing/model/telemetry)或[**模型监控**（新加坡）](https://bailian.console.aliyun.com/ap-southeast-1/model/telemetry) 页面，查看模型的调用次数、成功率等指标。详情请参见[账单查询与成本管理](../../../../test-1/bill-query-and-cost-management.md)。
-
-<a id="q-如何获取图像存储的访问域名白名单"></a>
-
-<a id="5fb153423ct8z"></a>
-
-#### Q：如何获取图像存储的访问域名白名单？
-
-A： 模型生成的图像存储于阿里云OSS，API将返回一个临时的公网URL（链接有效期为 24 小时，请及时下载保存）。图片URL的域名格式为`dashscope-{标识}.oss-accelerate.aliyuncs.com`或`dashscope-{标识}.oss-cn-{地域}.aliyuncs.com`。**若需要对该下载地址进行防火墙白名单配置**，请注意：由于底层存储会动态变更，以下bucket名称仅供参考，可能随时更新：dashscope-a717、dashscope-66f3、dashscope-7c2c、dashscope-2522、dashscope-c72b、dashscope-0484、dashscope-7e0f、dashscope-5859、dashscope-5496、dashscope-35f9、dashscope-31d9、dashscope-7f1f、dashscope-cc75、dashscope-64e9。为避免过期信息影响访问，文档不提供固定的OSS域名白名单。如有安全管控需求，请联系客户经理获取最新OSS域名列表。API当前仅支持返回URL格式，不支持base64格式输出。
-
-更多问题请参见[图像生成常见问题](https://help.aliyun.com/zh/model-studio/image-faq)。

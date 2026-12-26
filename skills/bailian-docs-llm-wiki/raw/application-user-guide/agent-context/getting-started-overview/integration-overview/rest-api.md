@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/parse/rest-api
 
 # REST API 接入
 
-按已定稿的 REST 字段协议准备 Parse 或 Extract 异步任务集成，并了解生产入口发布边界。
+通过正式生产 Base URL 和 REST 字段协议集成 Parse 或 Extract 异步任务。
 
 REST API 规划用于后端服务、跨语言系统和工作流编排。公开字段协议已经定稿，定义了 Bearer API Key、`config_id`、`biz_id`、业务路径和异步结果查询语义，可用于准备集成代码。
 
@@ -15,7 +15,7 @@ REST API 规划用于后端服务、跨语言系统和工作流编排。公开�
 -   已获得 ParseX 控制台访问权限，并从正式授权入口进入目标 Workspace；未获得入口时先联系服务提供方或管理员，不生成或猜测控制台 URL。
 -   已用真实样本验证并保存 Parse 或 Extract 配置，取得 `config_id`。
 -   已准备符合要求的输入文件 URL；Extract 复用解析结果时，还需准备有效的 `parsed_file_biz_id`。
--   已规划在生产 Base URL 和正式认证方式发布后，由服务端安全保存 REST 返回的 `biz_id` 并执行异步结果查询。
+-   已规划由服务端安全保存 REST 返回的 `biz_id` 并执行异步结果查询。
 
 详细限制见[支持的文件与限制](../settings-configurations/supported-files-and-limits.md)，配置规则见[保存与复用配置](../settings-configurations.md)。
 
@@ -47,7 +47,7 @@ Content-Type: application/json
 
 ## 使用已保存配置
 
-已定稿协议要求在 `config_id` 与内联能力参数之间二选一。正式生产入口发布后，建议引用已验证的配置，以避免不同服务分别维护解析或抽取规则。
+可以引用已保存的 `config_id`、传入内联能力参数，或同时传入两者。内联参数优先于 `config_id` 对应的模板配置。建议引用已验证的配置，以避免不同服务分别维护解析或抽取规则。
 
 <a id="sec-tabs"></a>
 
@@ -81,27 +81,27 @@ Content-Type: application/json
 
 ```text
 - 直接处理图文文件时使用 `file_url`。
-- 复用解析结果时使用 `parsed_file_biz_id`，不能传 `request_id` 或从控制台界面推断的标识。对应 ParseResult 必须已完成、为可复用的图文类型，且未超过 30 天保留期。
+- 复用解析结果时使用 `parsed_file_biz_id`，不能传 `request_id` 或从控制台界面推断的标识。对应 ParseResult 必须已完成、为可复用的图文类型，且未超过 7 天复用期。
 - 使用已保存的 Extract 配置 ID 作为 `config_id`。
 
-`config_id` 与内联 `processing` 是二选一的处理定义；使用已保存配置时不要同时传递内联参数。字段定义和两种请求示例见[信息抽取 API](/zh/model-studio/parse/extract-submit)。
+`config_id` 与内联 `processing` 可以同时传入，内联参数优先生效。字段定义和两种请求示例见[信息抽取 API](/zh/model-studio/parse/extract-submit)。
 ```
 
-> **警告**
+> **说明**
 >
-> 不要在同一次调用中同时传入 `config_id` 与对应的内联处理参数，否则会产生 `ConfigInlineConflict`。需要调整规则时，请创建新配置并切换 ID。
+> 同一次调用中可以同时传入 `config_id` 与内联处理参数。内联参数会覆盖模板中对应的配置。
 
 <a id="调用流程"></a>
 
 ## 调用流程
 
-1.  **等待正式 Base URL 发布**
+1.  **配置正式 Base URL**
     
-    生产 Base URL 尚未公开确认。在正式生产端点发布前，不要把 `{BASE_URL}` 占位符当作真实地址，也不要用预发或内部地址替代。
+    生产 Base URL 已正式公开：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/parse-x`。将 `{WorkspaceId}` 替换为实际业务空间 ID。不要使用预发或内部地址替代。
     
 2.  **提交任务**
     
-    正式端点可用后，调用对应的 `submit` 端点，传入文件来源、能力匹配的 `config_id` 和协议允许的单次运行参数。单次运行参数不应改变已保存配置的处理定义。
+    调用对应的 `submit` 端点，传入文件来源及处理配置。任务提交后进入 `init` 状态。
     
 3.  **保存请求与任务标识**
     
@@ -109,7 +109,7 @@ Content-Type: application/json
     
 4.  **查询任务状态**
     
-    使用原 `biz_id` 调用对应的 `result` 端点。`data.status` 为 `processing` 时继续轮询；为 `success` 或 `failed` 时停止。
+    使用原 `biz_id` 调用对应的 `result` 端点。`data.status` 为 `init` 或 `processing` 时继续轮询；为 `success` 或 `failed` 时停止。
     
 5.  **处理结果或错误**
     
@@ -124,11 +124,21 @@ Content-Type: application/json
 | --- | --- | --- |
 | `request_id` | 一次 API 请求的定位标识 | 每次提交和查询都记录，排错时与错误码一起提供 |
 | `biz_id` | 一次异步业务任务的标识 | 提交后持久化，并用于对应结果端点 |
+| `init` | 任务已提交，等待处理 | 继续轮询原任务 |
 | `processing` | 任务仍在处理 | 使用退避策略继续查询原任务，避免因等待而重复提交 |
 | `success` | 正式结果可读取 | 校验结果结构，并关联 `config_id`、输入与业务记录 |
 | `failed` | 任务失败 | 根据错误码决定修正输入、停止或重试 |
 
 在结果尚未就绪时，接口可能返回 HTTP `409` 和 `ResultNotReady`。客户端应继续查询原 `biz_id`，而不是创建一个无法关联的新任务。
+
+<a id="数据保留与有效期"></a>
+
+## 数据保留与有效期
+
+-   任务记录保存期：30 天。
+-   API 可查询解析结果保留期：7 天。
+-   `parsed_file_biz_id` 复用期：7 天。
+-   结果下载链接有效期：36 小时。
 
 <a id="重试与重复提交"></a>
 
@@ -147,6 +157,6 @@ Content-Type: application/json
 
 ## 相关参考
 
--   [API 概览](../../../../application-api-reference/api-overview.md)：查看认证、Base URL 占位约定、公开业务路径和异步调用流程。
+-   [API 概览](../../../../application-api-reference/api-overview.md)：查看认证、生产 Base URL、公开业务路径和异步调用流程。
 -   [错误码](../../../../application-api-reference/api-overview/errors.md)：根据 HTTP 状态和错误码决定处理方式。
 -   [任务与用量](../settings-configurations/usage.md)：了解公开 REST 任务状态，以及控制台“任务记录”和用量界面。

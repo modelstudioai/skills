@@ -21,7 +21,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag/cli
 | 语义检索 | `bl knowledge search` | 调用检索服务进行语义检索 | `--query` 查询内容、`--agent-id` 检索服务 ID |
 | RAG 问答 | `bl knowledge chat` | 调用问答服务进行 RAG 问答，支持流式输出 | `--message` 消息内容、`--agent-id` 问答服务 ID |
 
-需要初始化知识库或同步本地目录时，使用 `bl knowledge init`、`bl knowledge doc sync` 或 `bl knowledge doc import`；完整参数见 [Knowledge（原RAG） 命令参考](../../../../cli/capabilities/agent-infrastructure/rag.md)。
+需要初始化知识库或同步本地目录时，使用 `bl knowledge init`、`bl knowledge doc sync` 或 `bl knowledge doc import`；完整参数见 [Knowledge（原 RAG） 命令参考](../../../../cli/capabilities/agent-infrastructure/rag.md)。
 
 <a id="示例"></a>
 

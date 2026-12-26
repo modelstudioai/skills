@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-invoice-ocr
 ---
 
-# 票据 / 文档识别归档
+# 票据与文档识别归档
 
 视觉理解读图，OCR 提取字段成 JSON 并给出归档文件名。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 > **说明**
 >

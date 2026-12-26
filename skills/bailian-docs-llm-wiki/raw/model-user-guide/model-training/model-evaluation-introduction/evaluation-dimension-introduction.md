@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/evaluation-dimension-introdu
 
 # 评测维度
 
-模型评测维度定义评分标准，支持大模型评估、规则评估与人工评估三大类，提供 47 个预置模版。
+模型评测维度定义评分标准，支持大模型评估、规则评估与人工评估三大类，提供 47 个预置模板。
 
 -   [评测维度](../../../_short/evaluation-metrics-e2db7de73abf0cc7.md)
 -   [大模型评估](../../../_short/evaluation-dimension-llm-0e79ce833f170957.md)

@@ -133,7 +133,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><strong>模型 ID（Model ID）</strong></th><th rowspan="2"><strong>单次请求的输入Token范围</strong></th><th rowspan="2"><strong>输入单价（每百万Token）</strong></th><th colspan="2"><strong>输出单价（每百万Token）</strong></th><th rowspan="2"><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr><tr><th><strong>非思考模式</strong></th><th><strong>思考模式（思维链+回答）</strong></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen3.7-plus</p><blockquote><p>当前能力等同于qwen3.7-plus-2026-05-26</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>0&lt;Token≤256K</p></td><td><p>原价2元<strong>（限时8折）</strong></p></td><td><p>原价8元<strong>（限时8折）</strong></p></td><td><p>原价8元<strong>（限时8折）</strong></p></td><td rowspan="2"><p>100万Token</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>原价6元<strong>（限时8折）</strong></p></td><td><p>原价24元<strong>（限时8折）</strong></p></td><td><p>原价24元<strong>（限时8折）</strong></p></td></tr><tr><td rowspan="2"><p>qwen3.7-plus-2026-05-26</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>0&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>8元</p></td><td><p>8元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>6元</p></td><td><p>24元</p></td><td><p>24元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-plus</p><blockquote><p>当前能力等同于qwen3.6-plus-2026-04-02</p></blockquote></td><td><p>0&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>12元</p></td><td><p>12元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>8元</p></td><td><p>48元</p></td><td><p>48元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-plus-2026-04-02</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>12元</p></td><td><p>12元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>8元</p></td><td><p>48元</p></td><td><p>48元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-plus</p><blockquote><p>当前能力等同于qwen3.5-plus-2026-02-15</p></blockquote></td><td><p>0&lt;Token≤128K</p></td><td><p>0.8元</p></td><td><p>4.8元</p></td><td><p>4.8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>12元</p></td><td><p>12元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4元</p></td><td><p>24元</p></td><td><p>24元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-plus-2026-04-20</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.8元</p></td><td><p>4.8元</p></td><td><p>4.8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>12元</p></td><td><p>12元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4元</p></td><td><p>24元</p></td><td><p>24元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-plus-2026-02-15</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.8元</p></td><td><p>4.8元</p></td><td><p>4.8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>12元</p></td><td><p>12元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4元</p></td><td><p>24元</p></td><td><p>24元</p></td></tr><tr><td rowspan="3"><p>qwen-plus</p><blockquote><p>当前能力等同于qwen-plus-2025-12-01</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0&lt;Token≤128K</p></td><td><p>0.8元</p></td><td><p>2元</p></td><td><p>8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>2.4元</p></td><td><p>20元</p></td><td><p>24元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>48元</p></td><td><p>64元</p></td></tr><tr><td rowspan="3"><p>qwen-plus-latest</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0&lt;Token≤128K</p></td><td><p>0.8元</p></td><td><p>2元</p></td><td><p>8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>2.4元</p></td><td><p>20元</p></td><td><p>24元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>48元</p></td><td><p>64元</p></td></tr><tr><td rowspan="3"><p>qwen-plus-2025-12-01</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.8元</p></td><td><p>2元</p></td><td><p>8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>2.4元</p></td><td><p>20元</p></td><td><p>24元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>48元</p></td><td><p>64元</p></td></tr><tr><td><p>qwen-plus-2025-07-14</p></td><td><p>无阶梯计价</p></td><td><p>0.8元</p></td><td><p>2元</p></td><td><p>8元</p></td><td><p>无</p></td></tr><tr><td><p>qwen-plus-2025-04-28</p></td><td><p>无阶梯计价</p></td><td><p>0.8元</p></td><td><p>2元</p></td><td><p>8元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><strong>模型 ID（Model ID）</strong></th><th rowspan="2"><strong>单次请求的输入Token范围</strong></th><th rowspan="2"><strong>输入单价（每百万Token）</strong></th><th colspan="2"><strong>输出单价（每百万Token）</strong></th><th rowspan="2"><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr><tr><th><strong>非思考模式</strong></th><th><strong>思考模式（思维链+回答）</strong></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen3.7-plus</p><blockquote><p>当前能力等同于qwen3.7-plus-2026-05-26</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>0&lt;Token≤256K</p></td><td><p>原价2元<strong>（限时8折）</strong></p></td><td><p>原价8元<strong>（限时8折）</strong></p></td><td><p>原价8元<strong>（限时8折）</strong></p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>原价6元<strong>（限时8折）</strong></p></td><td><p>原价24元<strong>（限时8折）</strong></p></td><td><p>原价24元<strong>（限时8折）</strong></p></td></tr><tr><td rowspan="2"><p>qwen3.7-plus-2026-05-26</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>0&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>8元</p></td><td><p>8元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>6元</p></td><td><p>24元</p></td><td><p>24元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-plus</p><blockquote><p>当前能力等同于qwen3.6-plus-2026-04-02</p></blockquote></td><td><p>0&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>12元</p></td><td><p>12元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>8元</p></td><td><p>48元</p></td><td><p>48元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-plus-2026-04-02</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>12元</p></td><td><p>12元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>8元</p></td><td><p>48元</p></td><td><p>48元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-plus</p><blockquote><p>当前能力等同于qwen3.5-plus-2026-02-15</p></blockquote></td><td><p>0&lt;Token≤128K</p></td><td><p>0.8元</p></td><td><p>4.8元</p></td><td><p>4.8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>12元</p></td><td><p>12元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4元</p></td><td><p>24元</p></td><td><p>24元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-plus-2026-04-20</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.8元</p></td><td><p>4.8元</p></td><td><p>4.8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>12元</p></td><td><p>12元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4元</p></td><td><p>24元</p></td><td><p>24元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-plus-2026-02-15</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.8元</p></td><td><p>4.8元</p></td><td><p>4.8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>12元</p></td><td><p>12元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4元</p></td><td><p>24元</p></td><td><p>24元</p></td></tr><tr><td rowspan="3"><p>qwen-plus</p><blockquote><p>当前能力等同于qwen-plus-2025-12-01</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0&lt;Token≤128K</p></td><td><p>0.8元</p></td><td><p>2元</p></td><td><p>8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>2.4元</p></td><td><p>20元</p></td><td><p>24元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>48元</p></td><td><p>64元</p></td></tr><tr><td rowspan="3"><p>qwen-plus-latest</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0&lt;Token≤128K</p></td><td><p>0.8元</p></td><td><p>2元</p></td><td><p>8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>2.4元</p></td><td><p>20元</p></td><td><p>24元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>48元</p></td><td><p>64元</p></td></tr><tr><td rowspan="3"><p>qwen-plus-2025-12-01</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.8元</p></td><td><p>2元</p></td><td><p>8元</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>2.4元</p></td><td><p>20元</p></td><td><p>24元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>48元</p></td><td><p>64元</p></td></tr><tr><td><p>qwen-plus-2025-07-14</p></td><td><p>无阶梯计价</p></td><td><p>0.8元</p></td><td><p>2元</p></td><td><p>8元</p></td><td><p>无</p></td></tr><tr><td><p>qwen-plus-2025-04-28</p></td><td><p>无阶梯计价</p></td><td><p>0.8元</p></td><td><p>2元</p></td><td><p>8元</p></td><td><p>无</p></td></tr></tbody></table>
 
 <a id="da994de49eky6"></a>
 
@@ -159,7 +159,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 新加坡
 
-<table><thead><tr><th rowspan="2"><strong>模型 ID（Model ID）</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th rowspan="2"><strong>单次请求的输入Token范围</strong></th><th rowspan="2"><strong>输入单价 （每百万Token）</strong></th><th colspan="2"><strong>输出单价 （每百万Token）</strong></th></tr><tr><th><strong>非思考模式</strong></th><th><strong>思考模式（思维链+回答）</strong></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen3.7-plus</p><blockquote><p>当前能力等同于qwen3.7-plus-2026-05-26</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>原价2.998元<strong>（限时8折）</strong></p></td><td><p>原价11.991元<strong>（限时8折）</strong></p></td><td><p>原价11.991元<strong>（限时8折）</strong></p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>原价8.993元<strong>（限时8折）</strong></p></td><td><p>原价35.972元<strong>（限时8折）</strong></p></td><td><p>原价35.972元<strong>（限时8折）</strong></p></td></tr><tr><td rowspan="2"><p>qwen3.7-plus</p><blockquote><p>当前能力等同于qwen3.7-plus-2026-05-26</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>全球</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>8元</p></td><td><p>8元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>6元</p></td><td><p>24元</p></td><td><p>24元</p></td></tr><tr><td rowspan="2"><p>qwen3.7-plus-2026-05-26</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.998元</p></td><td><p>11.991元</p></td><td><p>11.991元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>8.993元</p></td><td><p>35.972元</p></td><td><p>35.972元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-plus</p><blockquote><p>当前能力等同于qwen3.6-plus-2026-04-02</p></blockquote></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>3.7471元</p></td><td><p>22.4826元</p></td><td><p>22.4826元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>14.9884元</p></td><td><p>44.965元</p></td><td><p>44.965元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-plus-2026-04-02</p></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>3.7471元</p></td><td><p>22.4826元</p></td><td><p>22.4826元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>14.9884元</p></td><td><p>44.965元</p></td><td><p>44.965元</p></td></tr><tr><td rowspan="2"><p>qwen3.5-plus</p><blockquote><p>当前能力等同于qwen3.5-plus-2026-02-15</p></blockquote></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>17.614元</p></td><td><p>17.614元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>3.67元</p></td><td><p>22.018元</p></td><td><p>22.018元</p></td></tr><tr><td rowspan="2"><p>qwen3.5-plus-2026-04-20</p></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>17.614元</p></td><td><p>17.614元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>3.67元</p></td><td><p>22.018元</p></td><td><p>22.018元</p></td></tr><tr><td rowspan="2"><p>qwen3.5-plus-2026-02-15</p></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>17.614元</p></td><td><p>17.614元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>3.67元</p></td><td><p>22.018元</p></td><td><p>22.018元</p></td></tr><tr><td rowspan="2"><p>qwen-plus</p><blockquote><p>当前能力等同于qwen-plus-2025-12-01</p></blockquote></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>8.807元</p></td><td><p>29.357元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>8.807元</p></td><td><p>26.421元</p></td><td><p>88.071元</p></td></tr><tr><td rowspan="2"><p>qwen-plus-latest</p></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>8.807元</p></td><td><p>29.357元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>8.807元</p></td><td><p>26.421元</p></td><td><p>88.071元</p></td></tr><tr><td rowspan="2"><p>qwen-plus-2025-12-01</p></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>8.807元</p></td><td><p>29.357元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>8.807元</p></td><td><p>26.421元</p></td><td><p>88.071元</p></td></tr><tr><td><p>qwen-plus-2025-07-14</p></td><td><p>国际</p></td><td><p>无阶梯计价</p></td><td><p>2.936元</p></td><td><p>8.807元</p></td><td><p>29.357元</p></td></tr><tr><td><p>qwen-plus-2025-04-28</p></td><td><p>国际</p></td><td><p>无阶梯计价</p></td><td><p>2.936元</p></td><td><p>8.807元</p></td><td><p>29.357元</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><strong>模型 ID（Model ID）</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th rowspan="2"><strong>单次请求的输入Token范围</strong></th><th rowspan="2"><strong>输入单价 （每百万Token）</strong></th><th colspan="2"><strong>输出单价 （每百万Token）</strong></th></tr><tr><th><strong>非思考模式</strong></th><th><strong>思考模式（思维链+回答）</strong></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen3.7-plus</p><blockquote><p>当前能力等同于qwen3.7-plus-2026-05-26</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>原价2.998元<strong>（限时8折）</strong></p></td><td><p>原价11.991元<strong>（限时8折）</strong></p></td><td><p>原价11.991元<strong>（限时8折）</strong></p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>原价8.993元<strong>（限时8折）</strong></p></td><td><p>原价35.972元<strong>（限时8折）</strong></p></td><td><p>原价35.972元<strong>（限时8折）</strong></p></td></tr><tr><td rowspan="2"><p>qwen3.7-plus</p><blockquote><p>当前能力等同于qwen3.7-plus-2026-05-26</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>全球</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2元</p></td><td><p>8元</p></td><td><p>8元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>6元</p></td><td><p>24元</p></td><td><p>24元</p></td></tr><tr><td rowspan="2"><p>qwen3.7-plus-2026-05-26</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.998元</p></td><td><p>11.991元</p></td><td><p>11.991元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>8.993元</p></td><td><p>35.972元</p></td><td><p>35.972元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-plus</p><blockquote><p>当前能力等同于qwen3.6-plus-2026-04-02</p></blockquote></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>3.747元</p></td><td><p>22.483元</p></td><td><p>22.483元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>14.988元</p></td><td><p>44.965元</p></td><td><p>44.965元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-plus-2026-04-02</p></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>3.747元</p></td><td><p>22.483元</p></td><td><p>22.483元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>14.988元</p></td><td><p>44.965元</p></td><td><p>44.965元</p></td></tr><tr><td rowspan="2"><p>qwen3.5-plus</p><blockquote><p>当前能力等同于qwen3.5-plus-2026-02-15</p></blockquote></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>17.614元</p></td><td><p>17.614元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>3.67元</p></td><td><p>22.018元</p></td><td><p>22.018元</p></td></tr><tr><td rowspan="2"><p>qwen3.5-plus-2026-04-20</p></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>17.614元</p></td><td><p>17.614元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>3.67元</p></td><td><p>22.018元</p></td><td><p>22.018元</p></td></tr><tr><td rowspan="2"><p>qwen3.5-plus-2026-02-15</p></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>17.614元</p></td><td><p>17.614元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>3.67元</p></td><td><p>22.018元</p></td><td><p>22.018元</p></td></tr><tr><td rowspan="2"><p>qwen-plus</p><blockquote><p>当前能力等同于qwen-plus-2025-12-01</p></blockquote></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>8.807元</p></td><td><p>29.357元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>8.807元</p></td><td><p>26.421元</p></td><td><p>88.071元</p></td></tr><tr><td rowspan="2"><p>qwen-plus-latest</p></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>8.807元</p></td><td><p>29.357元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>8.807元</p></td><td><p>26.421元</p></td><td><p>88.071元</p></td></tr><tr><td rowspan="2"><p>qwen-plus-2025-12-01</p></td><td rowspan="2"><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>8.807元</p></td><td><p>29.357元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>8.807元</p></td><td><p>26.421元</p></td><td><p>88.071元</p></td></tr><tr><td><p>qwen-plus-2025-07-14</p></td><td><p>国际</p></td><td><p>无阶梯计价</p></td><td><p>2.936元</p></td><td><p>8.807元</p></td><td><p>29.357元</p></td></tr><tr><td><p>qwen-plus-2025-04-28</p></td><td><p>国际</p></td><td><p>无阶梯计价</p></td><td><p>2.936元</p></td><td><p>8.807元</p></td><td><p>29.357元</p></td></tr></tbody></table>
 
 <a id="062fa750c1rwu"></a>
 
@@ -223,7 +223,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 美国（弗吉尼亚）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen3.8-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.8元</p></td><td><p>2.7元</p></td></tr><tr><td><p>qwen3.8-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>美国</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>1.094元</p></td><td><p>3.427元</p></td></tr><tr><td rowspan="3"><p>qwen3.7-flash</p><blockquote><p>当前能力等同于qwen3.7-flash-2026-07-15</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>全球</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>0.2元</p></td><td><p>0.8元</p></td></tr><tr><td><p>32K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>2.4元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>4.8元</p></td></tr><tr><td rowspan="3"><p>qwen3.7-flash</p><blockquote><p>当前能力等同于qwen3.7-flash-2026-07-15</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>美国</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>0.225元</p></td><td><p>0.974元</p></td></tr><tr><td><p>32K&lt;Token≤256K</p></td><td><p>0.749元</p></td><td><p>2.998元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.499元</p></td><td><p>5.995元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash</p><blockquote><p>当前能力等同于qwen3.6-flash-2026-04-16</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.2元</p></td><td><p>7.2元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>28.8元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash-2026-04-16</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.2元</p></td><td><p>7.2元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>28.8元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash</p></td><td rowspan="2"><p>美国</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.87355元</p></td><td><p>11.2413元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>7.4942元</p></td><td><p>29.9758元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-flash</p><blockquote><p>当前能力等同于qwen3.5-flash-2026-02-23</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>全球</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.2元</p></td><td><p>2元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.8元</p></td><td><p>8元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-flash-2026-02-23</p></td><td rowspan="3"><p>全球</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.2元</p></td><td><p>2元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.8元</p></td><td><p>8元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="3"><p>qwen-flash</p><blockquote><p>当前能力等同于qwen-flash-2025-07-28</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>全球</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.15元</p></td><td><p>1.5元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>6元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="2"><p>qwen-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>美国</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>0.367元</p></td><td><p>2.936元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.835元</p></td><td><p>14.678元</p></td></tr><tr><td rowspan="3"><p>qwen-flash-2025-07-28</p></td><td rowspan="3"><p>全球</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.15元</p></td><td><p>1.5元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>6元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="2"><p>qwen-flash-2025-07-28</p></td><td rowspan="2"><p>美国</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>0.367元</p></td><td><p>2.936元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.835元</p></td><td><p>14.678元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen3.8-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.8元</p></td><td><p>2.7元</p></td></tr><tr><td><p>qwen3.8-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>美国</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>1.094元</p></td><td><p>3.427元</p></td></tr><tr><td rowspan="3"><p>qwen3.7-flash</p><blockquote><p>当前能力等同于qwen3.7-flash-2026-07-15</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>全球</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>0.2元</p></td><td><p>0.8元</p></td></tr><tr><td><p>32K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>2.4元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>4.8元</p></td></tr><tr><td rowspan="3"><p>qwen3.7-flash</p><blockquote><p>当前能力等同于qwen3.7-flash-2026-07-15</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>美国</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>0.225元</p></td><td><p>0.974元</p></td></tr><tr><td><p>32K&lt;Token≤256K</p></td><td><p>0.749元</p></td><td><p>2.998元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.499元</p></td><td><p>5.995元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash</p><blockquote><p>当前能力等同于qwen3.6-flash-2026-04-16</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.2元</p></td><td><p>7.2元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>28.8元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash-2026-04-16</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.2元</p></td><td><p>7.2元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>4.8元</p></td><td><p>28.8元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash</p></td><td rowspan="2"><p>美国</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.874元</p></td><td><p>11.241元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>7.494元</p></td><td><p>29.977元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-flash</p><blockquote><p>当前能力等同于qwen3.5-flash-2026-02-23</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>全球</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.2元</p></td><td><p>2元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.8元</p></td><td><p>8元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="3"><p>qwen3.5-flash-2026-02-23</p></td><td rowspan="3"><p>全球</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.2元</p></td><td><p>2元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.8元</p></td><td><p>8元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="3"><p>qwen-flash</p><blockquote><p>当前能力等同于qwen-flash-2025-07-28</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>全球</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.15元</p></td><td><p>1.5元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>6元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="2"><p>qwen-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>美国</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>0.367元</p></td><td><p>2.936元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.835元</p></td><td><p>14.678元</p></td></tr><tr><td rowspan="3"><p>qwen-flash-2025-07-28</p></td><td rowspan="3"><p>全球</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤128K</p></td><td><p>0.15元</p></td><td><p>1.5元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>0.6元</p></td><td><p>6元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.2元</p></td><td><p>12元</p></td></tr><tr><td rowspan="2"><p>qwen-flash-2025-07-28</p></td><td rowspan="2"><p>美国</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>0.367元</p></td><td><p>2.936元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.835元</p></td><td><p>14.678元</p></td></tr></tbody></table>
 
 <a id="新加坡-3"></a>
 
@@ -231,7 +231,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 新加坡
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen3.8-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>1.094元</p></td><td><p>3.427元</p></td></tr><tr><td><p>qwen3.8-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.8元</p></td><td><p>2.7元</p></td></tr><tr><td rowspan="3"><p>qwen3.7-flash</p><blockquote><p>当前能力等同于qwen3.7-flash-2026-07-15</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>国际</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>0.225元</p></td><td><p>0.974元</p></td></tr><tr><td><p>32K&lt;Token≤256K</p></td><td><p>0.749元</p></td><td><p>2.998元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.499元</p></td><td><p>5.995元</p></td></tr><tr><td rowspan="3"><p>qwen3.7-flash-2026-07-15</p></td><td rowspan="3"><p>国际</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>0.225元</p></td><td><p>0.974元</p></td></tr><tr><td><p>32K&lt;Token≤256K</p></td><td><p>0.749元</p></td><td><p>2.998元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.499元</p></td><td><p>5.995元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash</p><blockquote><p>当前能力等同于qwen3.6-flash-2026-04-16</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.87355元</p></td><td><p>11.2413元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>7.4942元</p></td><td><p>29.9758元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash-2026-04-16</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.87355元</p></td><td><p>11.2413元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>7.4942元</p></td><td><p>29.9758元</p></td></tr><tr><td><p>qwen3.5-flash</p><blockquote><p>当前能力等同于qwen3.5-flash-2026-02-23</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.734元</p></td><td><p>2.936元</p></td></tr><tr><td><p>qwen3.5-flash-2026-02-23</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.734元</p></td><td><p>2.936元</p></td></tr><tr><td rowspan="2"><p>qwen-flash</p><blockquote><p>当前能力等同于qwen-flash-2025-07-28</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>0.367元</p></td><td><p>2.936元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.835元</p></td><td><p>14.678元</p></td></tr><tr><td rowspan="2"><p>qwen-flash-2025-07-28</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>0.367元</p></td><td><p>2.936元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.835元</p></td><td><p>14.678元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen3.8-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>1.094元</p></td><td><p>3.427元</p></td></tr><tr><td><p>qwen3.8-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.8元</p></td><td><p>2.7元</p></td></tr><tr><td rowspan="3"><p>qwen3.7-flash</p><blockquote><p>当前能力等同于qwen3.7-flash-2026-07-15</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>国际</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>0.225元</p></td><td><p>0.974元</p></td></tr><tr><td><p>32K&lt;Token≤256K</p></td><td><p>0.749元</p></td><td><p>2.998元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.499元</p></td><td><p>5.995元</p></td></tr><tr><td rowspan="3"><p>qwen3.7-flash-2026-07-15</p></td><td rowspan="3"><p>国际</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>0.225元</p></td><td><p>0.974元</p></td></tr><tr><td><p>32K&lt;Token≤256K</p></td><td><p>0.749元</p></td><td><p>2.998元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.499元</p></td><td><p>5.995元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash</p><blockquote><p>当前能力等同于qwen3.6-flash-2026-04-16</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.87355元</p></td><td><p>7.2元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>7.4942元</p></td><td><p>29.9768元</p></td></tr><tr><td rowspan="2"><p>qwen3.6-flash-2026-04-16</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.87355元</p></td><td><p>11.2413元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>7.4942元</p></td><td><p>29.9768元</p></td></tr><tr><td><p>qwen3.5-flash</p><blockquote><p>当前能力等同于qwen3.5-flash-2026-02-23</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.734元</p></td><td><p>2.936元</p></td></tr><tr><td><p>qwen3.5-flash-2026-02-23</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.734元</p></td><td><p>2.936元</p></td></tr><tr><td rowspan="2"><p>qwen-flash</p><blockquote><p>当前能力等同于qwen-flash-2025-07-28</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>0.367元</p></td><td><p>2.936元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.835元</p></td><td><p>14.678元</p></td></tr><tr><td rowspan="2"><p>qwen-flash-2025-07-28</p></td><td rowspan="2"><p>国际</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤256K</p></td><td><p>0.367元</p></td><td><p>2.936元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>1.835元</p></td><td><p>14.678元</p></td></tr></tbody></table>
 
 <a id="德国-法兰克福-3"></a>
 
@@ -502,7 +502,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen3.5-ocr</p></td><td><p>0.5元</p></td><td><p>2元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen-vl-ocr</p><blockquote><p>当前能力等同于qwen-vl-ocr-2025-11-20</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0.3元</p></td><td><p>0.5元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen-vl-ocr-2025-11-20</p></td><td><p>0.3元</p></td><td><p>0.5元</p></td><td><p>无</p></td></tr><tr><td><p>qwen-vl-ocr-2024-10-28</p></td><td><p>5元</p></td><td><p>5元</p></td><td><p>100万Token</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen3.5-ocr</p></td><td><p>0.5元</p></td><td><p>2元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen-vl-ocr</p><blockquote><p>当前能力等同于qwen-vl-ocr-2025-11-20</p></blockquote><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0.3元</p></td><td><p>0.5元</p></td><td><p>无</p></td></tr><tr><td><p>qwen-vl-ocr-2025-11-20</p></td><td><p>0.3元</p></td><td><p>0.5元</p></td><td><p>无</p></td></tr><tr><td><p>qwen-vl-ocr-2024-10-28</p></td><td><p>5元</p></td><td><p>5元</p></td><td><p>100万Token</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-6"></a>
 
@@ -1091,7 +1091,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 | --- | --- | --- | --- | --- |
 | kimi-k3.1-pro | 思考与非思考（默认开启思考） | 13元<br><br>缓存命中输入：1.3元 | 68元 | 100万Token |
 | kimi-k3.1-pro-prime | 思考与非思考（默认开启思考） | 26元<br><br>缓存命中输入：1.3元 | 136元 | 无 |
-| kimi-k3 | 仅思考模式 | 20元 | 100元 | 无 |
+| kimi-k3 | 非思考和思考模式 | 20元 | 100元 | 无 |
 | kimi-k2.7-code | 仅思考模式 | 6.5元 | 27元 | 100万Token |
 | kimi-k2.6 | 非思考和思考模式 | 6.5元 | 27元 | 无 |
 | kimi-k2.5 | 非思考和思考模式 | 4元 | 21元 | 无 |
@@ -1105,10 +1105,10 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 | 模型 ID（Model ID） | 服务部署范围 | 模式 | 输入单价（每百万Token） | 输出单价（每百万Token） |
 | --- | --- | --- | --- | --- |
 | kimi-k3.1-pro | 全球 | 思考与非思考（默认开启思考） | 13元<br><br>缓存命中输入：1.3元 | 68元 |
-| kimi-k3 | 全球 | 仅思考模式 | 20元 | 100元 |
-| kimi-k3 | 美国 | 21.875元 | 109.376元 |  |
+| kimi-k3 | 全球 | 非思考和思考模式 | 20元 | 100元 |
+| kimi-k3 | 美国 | 思考与非思考（默认开启思考） | 21.875元 | 109.376元 |
 | kimi-k3.1-pro | 美国 | 思考与非思考（默认开启思考） | 14.583元<br><br>缓存命中输入：1.458元 | 72.917元 |
-| kimi-k3 | 国际 | 仅思考模式 | 21.875元 | 109.376元 |
+| kimi-k3 | 国际 | 非思考和思考模式 | 21.875元 | 109.376元 |
 | kimi-k2.7-code | 全球 | 仅思考模式 | 6.5元 | 27元 |
 | kimi-k2.5 | 全球 | 非思考和思考模式 | 4元 | 21元 |
 
@@ -1121,7 +1121,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 | 模型 ID（Model ID） | 服务部署范围 | 模式 | 输入单价（每百万Token） | 输出单价（每百万Token） |
 | --- | --- | --- | --- | --- |
 | kimi-k3.1-pro | 全球 | 思考与非思考（默认开启思考） | 13元<br><br>缓存命中输入：1.3元 | 68元 |
-| kimi-k3 | 全球 | 仅思考模式 | 20元 | 100元 |
+| kimi-k3 | 全球 | 非思考和思考模式 | 20元 | 100元 |
 | kimi-k2.7-code | 全球 | 仅思考模式 | 6.5元 | 27元 |
 | kimi-k2.5 | 全球 | 非思考和思考模式 | 4元 | 21元 |
 
@@ -1131,7 +1131,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 日本（东京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>模式</strong></p></th><th><p><strong>输入单价（每百万Token）</strong></p></th><th><p><strong>输出单价（每百万Token）</strong></p></th></tr></thead><tbody><tr><td><p>kimi-k3.1-pro</p></td><td><p>全球</p></td><td><p>思考与非思考（默认开启思考）</p></td><td><p>13元</p><p>缓存命中输入：1.3元</p></td><td><p>68元</p></td></tr><tr><td><p>kimi-k3</p><blockquote><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</blockquote></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>20元</p></td><td><p>100元</p></td></tr><tr><td><p>kimi-k2.7-code</p><blockquote><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</blockquote></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>6.5元</p></td><td><p>27元</p></td></tr><tr><td><p>kimi-k2.5</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>4元</p></td><td><p>21元</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>模式</strong></p></th><th><p><strong>输入单价（每百万Token）</strong></p></th><th><p><strong>输出单价（每百万Token）</strong></p></th></tr></thead><tbody><tr><td><p>kimi-k3.1-pro</p></td><td><p>全球</p></td><td><p>思考与非思考（默认开启思考）</p></td><td><p>13元</p><p>缓存命中输入：1.3元</p></td><td><p>68元</p></td></tr><tr><td><p>kimi-k3</p><blockquote><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</blockquote></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>20元</p></td><td><p>100元</p></td></tr><tr><td><p>kimi-k2.7-code</p><blockquote><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</blockquote></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>6.5元</p></td><td><p>27元</p></td></tr><tr><td><p>kimi-k2.5</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>4元</p></td><td><p>21元</p></td></tr></tbody></table>
 
 <a id="新加坡-15"></a>
 
@@ -1144,7 +1144,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 | kimi-k3.1-pro | 国际 | 思考与非思考（默认开启思考） | 14.583元<br><br>缓存命中输入：1.458元 | 72.917元 |
 | kimi-k3.1-pro | 全球 | 思考与非思考（默认开启思考） | 13元<br><br>缓存命中输入：1.3元 | 68元 |
 | kimi-k3.1-pro-prime | 国际 | 思考与非思考（默认开启思考） | 29.167元<br><br>缓存命中输入：1.458元 | 145.833元 |
-| kimi-k3 | 国际 | 仅思考模式 | 21.875元 | 109.376元 |
+| kimi-k3 | 国际 | 非思考和思考模式 | 21.875元 | 109.376元 |
 | kimi-k2.7-code | 国际 | 仅思考模式 | 7.119元 | 29.977元 |
 
 <a id="中国香港-8"></a>
@@ -1196,7 +1196,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td><td><p>100万Token</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td><td><p>100万Token</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>16元</p></td><td><p>56元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3-prime</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>16元</p></td><td><p>56元</p></td><td><p>无</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td rowspan="2"><p>glm-5</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>4元</p></td><td><p>18元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>32K&lt;Token≤198K</p></td><td><p>6元</p></td><td><p>22元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td><td><p>100万Token</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>16元</p></td><td><p>56元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3-prime</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>16元</p></td><td><p>56元</p></td><td><p>无</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td rowspan="2"><p>glm-5</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>4元</p></td><td><p>18元</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>32K&lt;Token≤198K</p></td><td><p>6元</p></td><td><p>22元</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-14"></a>
 
@@ -1204,7 +1204,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 美国（弗吉尼亚）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>美国</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>美国</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>美国</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>美国</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
 
 <a id="新加坡-16"></a>
 
@@ -1212,7 +1212,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 新加坡
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>100万Token</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>20.98元</p></td><td><p>65.95元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3-prime</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>20.42元</p></td><td><p>64.17元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.1</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤200K</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>国际</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>国际</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>20.98元</p></td><td><p>65.95元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3-prime</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>20.42元</p></td><td><p>64.17元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.1</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤200K</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr></tbody></table>
 
 <a id="德国-法兰克福-14"></a>
 
@@ -1220,7 +1220,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 德国（法兰克福）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
 
 <a id="日本-东京-8"></a>
 
@@ -1228,7 +1228,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 日本（东京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td rowspan="2"><p>glm-5.1</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="2"><p>全球</p></td><td rowspan="2"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>6元</p></td><td><p>24元</p></td></tr><tr><td><p>32K&lt;Token≤200K</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
 
 <a id="中国香港-9"></a>
 
@@ -1236,7 +1236,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 中国香港
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>全球</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>全球</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>8元</p></td><td><p>28元</p></td></tr></tbody></table>
 
 <a id="glm-智谱"></a>
 
@@ -1272,7 +1272,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>MiniMax-M2.5</p></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td rowspan="2"><p>100万Token</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>MiniMax-M2.5</p></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td rowspan="2"><p>无</p></td></tr></tbody></table>
 
 <a id="minimax-稀宇科技"></a>
 
@@ -1290,7 +1290,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p></th></tr></thead><tbody><tr><td><p>MiniMax/MiniMax-M4</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>5元</p></td><td><p>20元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M3.1-Flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>1元</p></td><td><p>4元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M3</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>输入不超过 512k Token：2.1元</p><p>输入超过 512k Token：4.2元</p></td><td><p>输入不超过 512k Token：8.4元</p><p>输入超过 512k Token：16.8元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.7</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.5</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.1</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>模式</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p></th></tr></thead><tbody><tr><td><p>MiniMax/MiniMax-M4</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>5元</p></td><td><p>20元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M3.1-Flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>1元</p></td><td><p>4元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M3</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>非思考和思考模式</p></td><td><p>4.2元</p></td><td><p>16.8元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.7</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.5</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td><p>无</p></td></tr><tr><td><p>MiniMax/MiniMax-M2.1</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>仅思考模式</p></td><td><p>2.1元</p></td><td><p>8.4元</p></td><td><p>无</p></td></tr></tbody></table>
 
 <a id="mimo-小米"></a>
 
@@ -1562,7 +1562,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 | 模型 ID（Model ID） | 输出单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- |
 | qwen-mt-image-2.0 | 0.004元/张 | 100张 |
-| qwen-mt-image | 0.003元/张 | 100张 |
+| qwen-mt-image | 0.003元/张 | 无 |
 
 <a id="新加坡-19"></a>
 
@@ -1584,7 +1584,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > **说明**
 >
-> 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
+> 以下模型所有地域均无免费额度。
 
 <a id="sec-tabs-38"></a>
 
@@ -1596,7 +1596,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 输出单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- |
-| z-image-turbo | 关闭提示词改写（`prompt_extend=false`）：0.1元/张<br><br>开启提示词改写（`prompt_extend=true`）：0.2元/张 | 100张 |
+| z-image-turbo | 关闭提示词改写（`prompt_extend=false`）：0.1元/张<br><br>开启提示词改写（`prompt_extend=true`）：0.2元/张 | 无 |
 
 <a id="新加坡-20"></a>
 
@@ -1719,7 +1719,6 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 | 模型 ID（Model ID） | 服务部署范围 | 输出单价 |
 | --- | --- | --- |
 | wan2.7-image-pro | 国际 | 0.562065元/张 |
-| wan2.7-image | 全球 | 0.2元/张 |
 | wan2.7-image | 国际 | 0.224826元/张 |
 | wan2.6-image | 国际 | 0.220177元/张 |
 
@@ -1732,6 +1731,16 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 | 模型 ID（Model ID） | 服务部署范围 | 输出单价 |
 | --- | --- | --- |
 | wan2.6-image | 全球 | 0.20元/张 |
+
+<a id="日本-东京-11"></a>
+
+<a id="日本-东京-11-h4"></a>
+
+#### 日本（东京）
+
+| 模型 ID（Model ID） | 服务部署范围 | 输出单价 |
+| --- | --- | --- |
+| wan2.7-image | 全球 | 0.2元/张 |
 
 <a id="万相通用图像编辑"></a>
 
@@ -1786,7 +1795,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 输出单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- |
-| wanx-sketch-to-image-lite | 0.06元/张 | 500张 |
+| wanx-sketch-to-image-lite | 0.06元/张 | 无 |
 
 <a id="万相图像局部重绘"></a>
 
@@ -1824,7 +1833,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 输出单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- |
-| wanx-style-repaint-v1 | 0.12元/张 | 500张 |
+| wanx-style-repaint-v1 | 0.12元/张 | 无 |
 
 <a id="人物实例分割"></a>
 
@@ -2208,7 +2217,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > **说明**
 >
-> 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
+> 以下模型所有地域均无免费额度。
 
 <a id="sec-tabs-59"></a>
 
@@ -2222,8 +2231,8 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 输入单价 | 输出单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- | --- |
-| qwen3-asr-flash-filetrans | 0.00022元/秒 | 不计费 | 36,000秒（10小时） |
-| qwen3-asr-flash | 0.00022元/秒 | 不计费 | 36,000秒（10小时） |
+| qwen3-asr-flash-filetrans | 0.00022元/秒 | 不计费 | 无 |
+| qwen3-asr-flash | 0.00022元/秒 | 不计费 | 无 |
 
 <a id="美国-弗吉尼亚-19"></a>
 
@@ -2233,7 +2242,9 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 计费规则：按输入音频的秒数计费，输出不计费。
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td><p>qwen3-asr-flash</p></td><td><p>美国</p></td><td><p>0.000035元/秒</p></td><td rowspan="2"><p>不计费</p></td></tr></tbody></table>
+| 模型 ID（Model ID） | 服务部署范围 | 输入单价 | 输出单价 |
+| --- | --- | --- | --- |
+| qwen3-asr-flash | 美国 | 0.000035元/秒 | 不计费 |
 
 <a id="新加坡-28"></a>
 
@@ -2258,7 +2269,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > **说明**
 >
-> 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
+> 以下模型所有地域均无免费额度。
 
 <a id="sec-tabs-60"></a>
 
@@ -2268,7 +2279,9 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen3-asr-flash-realtime</p></td><td rowspan="3"><p>0.00033元/秒</p></td><td><p>36,000秒（10小时）</p></td></tr></tbody></table>
+| 模型 ID（Model ID） | 输入单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
+| --- | --- | --- |
+| qwen3-asr-flash-realtime | 0.00033元/秒 | 无 |
 
 <a id="新加坡-29"></a>
 
@@ -2276,7 +2289,9 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 新加坡
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>输入单价</strong></th></tr></thead><tbody><tr><td><p>qwen3-asr-flash-realtime</p></td><td><p>国际</p></td><td rowspan="3"><p>0.00066元/秒</p></td></tr></tbody></table>
+| 模型 ID（Model ID） | 服务部署范围 | 输入单价 |
+| --- | --- | --- |
+| qwen3-asr-flash-realtime | 国际 | 0.00066元/秒 |
 
 <a id="fun-asr"></a>
 
@@ -2306,7 +2321,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 输入单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- |
-| fun-asr | 0.00022元/秒 | 36,000秒（10小时） |
+| fun-asr | 0.00022元/秒 | 无 |
 | fun-asr-flash-2026-06-15 | 0.00022元/秒 | 36,000秒（10小时） |
 
 <a id="新加坡-30"></a>
@@ -2336,7 +2351,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>fun-asr-realtime</p></td><td><p>0.00033元/秒</p></td><td><p>36,000秒（10小时）</p></td></tr><tr><td><p>fun-asr-realtime-2026-02-28</p></td><td><p>0.00033元/秒</p></td><td><p>无</p></td></tr><tr><td><p>fun-asr-mtl-realtime-2025-12-10</p></td><td><p>0.00033元/秒</p></td><td><p>无</p></td></tr><tr><td><p>fun-asr-flash-8k-realtime</p><blockquote><p>当前能力等同于fun-asr-flash-8k-realtime-2026-01-28</p></blockquote></td><td><p>0.00022元/秒</p></td><td><p>36,000秒（10小时）</p></td></tr><tr><td><p>fun-asr-flash-8k-realtime-2026-01-28</p></td><td><p>0.00022元/秒</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th>模型 ID（Model ID）</th><th>输入单价</th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td>fun-asr-realtime</td><td>0.00033元/秒</td><td>36,000秒（10小时）</td></tr><tr><td>fun-asr-realtime-2026-02-28</td><td>0.00033元/秒</td><td>无</td></tr><tr><td>fun-asr-mtl-realtime-2025-12-10</td><td>0.00033元/秒</td><td>无</td></tr><tr><td><p>fun-asr-flash-8k-realtime</p><blockquote><p>当前能力等同于fun-asr-flash-8k-realtime-2026-01-28</p></blockquote></td><td>0.00022元/秒</td><td>36,000秒（10小时）</td></tr><tr><td>fun-asr-flash-8k-realtime-2026-01-28</td><td>0.00022元/秒</td><td>无</td></tr></tbody></table>
 
 <a id="新加坡-31"></a>
 
@@ -2344,7 +2359,9 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 新加坡
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输入单价</strong></p></th></tr></thead><tbody><tr><td><p>fun-asr-realtime</p></td><td><p>国际</p></td><td rowspan="2"><p>0.00066元/秒</p></td></tr></tbody></table>
+| 模型 ID（Model ID） | 服务部署范围 | 输入单价 |
+| --- | --- | --- |
+| fun-asr-realtime | 国际 | 0.00066元/秒 |
 
 <a id="paraformer"></a>
 
@@ -2370,8 +2387,8 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 输入单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56) |
 | --- | --- | --- |
-| paraformer-v2 | 0.00008元/秒 | 36,000秒（10小时）<br><br>每月1日0点自动发放<br><br>有效期1个月 |
-| paraformer-8k-v2 | 0.00008元/秒 | 36,000秒（10小时）<br><br>每月1日0点自动发放<br><br>有效期1个月 |
+| paraformer-v2 | 0.00008元/秒 | 无 |
+| paraformer-8k-v2 | 0.00008元/秒 | 无 |
 
 <a id="实时语音识别-2"></a>
 
@@ -2391,8 +2408,8 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 输入单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56) |
 | --- | --- | --- |
-| paraformer-realtime-v2 | 0.00024元/秒 | 36,000秒（10小时）<br><br>每月1日0点自动发放<br><br>有效期1个月 |
-| paraformer-realtime-8k-v2 | 0.00024元/秒 | 36,000秒（10小时）<br><br>每月1日0点自动发放<br><br>有效期1个月 |
+| paraformer-realtime-v2 | 0.00024元/秒 | 无 |
+| paraformer-realtime-8k-v2 | 0.00024元/秒 | 无 |
 
 <a id="语音合成"></a>
 
@@ -2566,7 +2583,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 输入单价（每万字符） | 输出单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- | --- |
-| qwen3-tts-flash | 0.8元 | 不计费 | 1万字符 |
+| qwen3-tts-flash | 0.8元 | 不计费 | 无 |
 
 <a id="千问-tts"></a>
 
@@ -2608,7 +2625,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 > **说明**
 >
-> 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
+> 以下模型所有地域均无免费额度。
 
 <a id="sec-tabs-71"></a>
 
@@ -2630,7 +2647,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 输入单价（每万字符） | 输出单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- | --- |
-| qwen3-tts-flash-realtime | 1元 | 不计费 | 2025年11月13日0点后开通阿里云百炼：1万字符 |
+| qwen3-tts-flash-realtime | 1元 | 不计费 | 无 |
 
 <a id="新加坡-35"></a>
 
@@ -2670,7 +2687,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 输入单价（每万字符） | **免费额度**[（注）](new-free-quota.md#977b13081ab56) |
 | --- | --- | --- |
-| 参见[模型列表](../../_short/sambert-java-sdk-79ed7a3fed2f3f90.md#57d33631f7doi) | 1元 | 每主账号每模型每月3万字符。 |
+| 参见[模型列表](../../_short/sambert-java-sdk-79ed7a3fed2f3f90.md#57d33631f7doi) | 1元 | 无 |
 
 <a id="音频理解"></a>
 
@@ -2809,7 +2826,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><p><strong>模型 ID（Model ID）</strong></p></th><th colspan="2"><p><strong>输入单价（每百万Token）</strong></p></th><th colspan="2"><p><strong>输出单价（每百万Token）</strong></p></th><th rowspan="2"><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr><tr><th><p><strong>文本</strong></p></th><th><p><strong>音频</strong></p></th><th><p><strong>文本</strong></p></th><th><p><strong>音频</strong></p></th></tr></thead><tbody><tr><td><p>qwen-audio-3.1-realtime-plus</p></td><td><p>5元</p></td><td><p>40元</p></td><td><p>40元</p></td><td><p>150元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen-audio-3.1-realtime-flash</p></td><td><p>1.5元</p></td><td><p>6元</p></td><td><p>4.5元</p></td><td><p>12元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen-audio-3.0-realtime-plus</p></td><td><p>5元</p></td><td><p>40元</p></td><td><p>40元</p></td><td><p>150元</p></td><td><p>无</p></td></tr><tr><td><p>qwen-audio-3.0-realtime-flash</p></td><td><p>1.5元</p></td><td><p>6元</p></td><td><p>4.5元</p></td><td><p>12元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型 ID（Model ID）</th><th colspan="2">输入单价（每百万Token）</th><th colspan="2">输出单价（每百万Token）</th><th rowspan="2"><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr><tr><th>文本</th><th>音频</th><th>文本</th><th>音频</th></tr></thead><tbody><tr><td>qwen-audio-3.1-realtime-plus</td><td>5元</td><td>40元</td><td>40元</td><td>150元</td><td>100万Token</td></tr><tr><td>qwen-audio-3.1-realtime-flash</td><td>1.5元</td><td>6元</td><td>4.5元</td><td>12元</td><td>100万Token</td></tr><tr><td>qwen-audio-3.0-realtime-plus</td><td>5元</td><td>40元</td><td>40元</td><td>150元</td><td>无</td></tr><tr><td>qwen-audio-3.0-realtime-flash</td><td>1.5元</td><td>6元</td><td>4.5元</td><td>12元</td><td>无</td></tr></tbody></table>
 
 <a id="新加坡-38"></a>
 
@@ -2817,7 +2834,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 新加坡
 
-<table><thead><tr><th rowspan="2"><p><strong>模型 ID（Model ID）</strong></p></th><th rowspan="2"><p><strong>服务部署范围</strong></p></th><th colspan="2"><p><strong>输入单价（每百万Token）</strong></p></th><th colspan="2"><p><strong>输出单价（每百万Token）</strong></p></th></tr><tr><th><p><strong>文本</strong></p></th><th><p><strong>音频</strong></p></th><th><p><strong>文本</strong></p></th><th><p><strong>音频</strong></p></th></tr></thead><tbody><tr><td><p>qwen-audio-3.1-realtime-plus</p></td><td><p>国际</p></td><td><p>5.833元</p></td><td><p>46.667元</p></td><td><p>46.667元</p></td><td><p>175.002元</p></td></tr><tr><td><p>qwen-audio-3.1-realtime-flash</p></td><td><p>国际</p></td><td><p>1.677元</p></td><td><p>6.781元</p></td><td><p>5.104元</p></td><td><p>13.636元</p></td></tr><tr><td><p>qwen-audio-3.0-realtime-plus</p></td><td><p>国际</p></td><td><p>5.995元</p></td><td><p>47.963元</p></td><td><p>47.963元</p></td><td><p>179.861元</p></td></tr><tr><td><p>qwen-audio-3.0-realtime-flash</p></td><td><p>国际</p></td><td><p>1.677元</p></td><td><p>6.781元</p></td><td><p>5.104元</p></td><td><p>13.636元</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型 ID（Model ID）</th><th rowspan="2">服务部署范围</th><th colspan="2">输入单价（每百万Token）</th><th colspan="2">输出单价（每百万Token）</th></tr><tr><th>文本</th><th>音频</th><th>文本</th><th>音频</th></tr></thead><tbody><tr><td>qwen-audio-3.1-realtime-plus</td><td>国际</td><td>5.833元</td><td>46.667元</td><td>46.667元</td><td>175.002元</td></tr><tr><td>qwen-audio-3.1-realtime-flash</td><td>国际</td><td>1.677元</td><td>6.781元</td><td>5.104元</td><td>13.636元</td></tr><tr><td>qwen-audio-3.0-realtime-plus</td><td>国际</td><td>5.995元</td><td>47.963元</td><td>47.963元</td><td>179.861元</td></tr><tr><td>qwen-audio-3.0-realtime-flash</td><td>国际</td><td>1.677元</td><td>6.781元</td><td>5.104元</td><td>13.636元</td></tr></tbody></table>
 
 <a id="qwen-audio-live"></a>
 
@@ -2865,10 +2882,6 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则：按输入Token和输出Token计费。不同模态的Token计算规则请参见[计费说明](../model-experience/omni-modal/qwen3-5-livetranslate-flash-realtime.md#e02a82e668y2c)。
 
-> **说明**
->
-> 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
-
 <a id="sec-tabs-80"></a>
 
 <a id="华北2-北京-76"></a>
@@ -2877,7 +2890,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><strong>模型 ID（Model ID）</strong></th><th colspan="2"><strong>输入单价（每百万Token）</strong></th><th colspan="2"><strong>输出单价（每百万Token）</strong></th><th rowspan="2"><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr><tr><th><strong>输入：音频</strong></th><th><strong>输入：图片</strong></th><th><strong>输出：文本</strong></th><th><strong>输出：音频</strong></th></tr></thead><tbody><tr><td><p>qwen3.8-livetranslate-flash-realtime</p></td><td><p>40元</p></td><td><p>3.3元</p></td><td><p>100元</p></td><td><p>160元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen3.5-livetranslate-flash-realtime</p></td><td><p>40元</p></td><td><p>3.3元</p></td><td><p>100元</p></td><td><p>160元</p></td><td><p>无</p></td></tr><tr><td><p>qwen3.5-livetranslate-flash-realtime-2026-05-19</p></td><td><p>40元</p></td><td><p>3.3元</p></td><td><p>100元</p></td><td><p>160元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型 ID（Model ID）</th><th colspan="2">输入单价（每百万Token）</th><th colspan="2">输出单价（每百万Token）</th><th rowspan="2"><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr><tr><th>输入：音频</th><th>输入：图片</th><th>输出：文本</th><th>输出：音频</th></tr></thead><tbody><tr><td>qwen3.8-livetranslate-flash-realtime</td><td>40元</td><td>3.3元</td><td>100元</td><td>160元</td><td>100万Token</td></tr><tr><td>qwen3.5-livetranslate-flash-realtime</td><td>40元</td><td>3.3元</td><td>100元</td><td>160元</td><td>无</td></tr><tr><td>qwen3.5-livetranslate-flash-realtime-2026-05-19</td><td>40元</td><td>3.3元</td><td>100元</td><td>160元</td><td>无</td></tr></tbody></table>
 
 <a id="新加坡-40"></a>
 
@@ -2885,7 +2898,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 #### 新加坡
 
-<table><thead><tr><th rowspan="2"><strong>模型 ID（Model ID）</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th colspan="2"><strong>输入单价 (每百万 Token)</strong></th><th colspan="2"><strong>输出单价 (每百万 Token)</strong></th></tr><tr><th><strong>输入：音频</strong></th><th><strong>输入：图片</strong></th><th><strong>输出：文本</strong></th><th><strong>输出：音频</strong></th></tr></thead><tbody><tr><td><p>qwen3.8-livetranslate-flash-realtime</p></td><td><p>国际</p></td><td><p>54.688元</p></td><td><p>4.01元</p></td><td><p>145.835元</p></td><td><p>218.752元</p></td></tr><tr><td><p>qwen3.5-livetranslate-flash-realtime</p></td><td><p>国际</p></td><td><p>56.207元</p></td><td><p>4.122元</p></td><td><p>149.884元</p></td><td><p>224.826元</p></td></tr><tr><td><p>qwen3.5-livetranslate-flash-realtime-2026-05-19</p></td><td><p>国际</p></td><td><p>56.207元</p></td><td><p>4.122元</p></td><td><p>149.884元</p></td><td><p>224.826元</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型 ID（Model ID）</th><th rowspan="2">服务部署范围</th><th colspan="2">输入单价 (每百万 Token)</th><th colspan="2">输出单价 (每百万 Token)</th></tr><tr><th>输入：音频</th><th>输入：图片</th><th>输出：文本</th><th>输出：音频</th></tr></thead><tbody><tr><td>qwen3.8-livetranslate-flash-realtime</td><td>国际</td><td>54.688元</td><td>4.01元</td><td>145.835元</td><td>218.752元</td></tr><tr><td>qwen3.5-livetranslate-flash-realtime</td><td>国际</td><td>56.207元</td><td>4.122元</td><td>149.884元</td><td>224.826元</td></tr><tr><td>qwen3.5-livetranslate-flash-realtime-2026-05-19</td><td>国际</td><td>56.207元</td><td>4.122元</td><td>149.884元</td><td>224.826元</td></tr></tbody></table>
 
 <a id="千问-livetranslate-flash"></a>
 
@@ -2897,7 +2910,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 > **说明**
 >
-> 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
+> 以下模型所有地域均无免费额度。
 
 <a id="sec-tabs-81"></a>
 
@@ -2907,7 +2920,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><p><strong>模型 ID（Model ID）</strong></p></th><th colspan="2"><p><strong>输入单价（每百万Token）</strong></p></th><th colspan="2"><p><strong>输出单价（每百万Token）</strong></p></th><th rowspan="2"><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr><tr><th><p><strong>输入：音频</strong></p></th><th><p><strong>输入：图片</strong></p></th><th><p><strong>输出：文本</strong></p></th><th><p><strong>输出：音频</strong></p></th></tr></thead><tbody><tr><td><p>qwen3-livetranslate-flash</p></td><td><p>10元</p></td><td><p>4元</p></td><td><p>10元</p></td><td><p>40元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen3-livetranslate-flash-2025-12-01</p></td><td><p>10元</p></td><td><p>4元</p></td><td><p>10元</p></td><td><p>40元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型 ID（Model ID）</th><th colspan="2">输入单价（每百万Token）</th><th colspan="2">输出单价（每百万Token）</th><th rowspan="2"><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr><tr><th>输入：音频</th><th>输入：图片</th><th>输出：文本</th><th>输出：音频</th></tr></thead><tbody><tr><td>qwen3-livetranslate-flash</td><td>10元</td><td>4元</td><td>10元</td><td>40元</td><td>无</td></tr><tr><td>qwen3-livetranslate-flash-2025-12-01</td><td>10元</td><td>4元</td><td>10元</td><td>40元</td><td>无</td></tr></tbody></table>
 
 <a id="新加坡-41"></a>
 
@@ -2915,7 +2928,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 #### 新加坡
 
-<table><thead><tr><th rowspan="2"><p><strong>模型 ID（Model ID）</strong></p></th><th rowspan="2"><p><strong>服务部署范围</strong></p></th><th colspan="2"><p><strong>输入单价 (每百万 Token)</strong></p></th><th colspan="2"><p><strong>输出单价 (每百万 Token)</strong></p></th></tr><tr><th><p><strong>输入：音频</strong></p></th><th><p><strong>输入：图片</strong></p></th><th><p><strong>输出：文本</strong></p></th><th><p><strong>输出：音频</strong></p></th></tr></thead><tbody><tr><td><p>qwen3-livetranslate-flash</p></td><td><p>国际</p></td><td><p>11.573元</p></td><td><p>4.629元</p></td><td><p>11.573元</p></td><td><p>46.292元</p></td></tr><tr><td><p>qwen3-livetranslate-flash-2025-12-01</p></td><td><p>国际</p></td><td><p>11.573元</p></td><td><p>4.629元</p></td><td><p>11.573元</p></td><td><p>46.292元</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型 ID（Model ID）</th><th rowspan="2">服务部署范围</th><th colspan="2">输入单价 (每百万 Token)</th><th colspan="2">输出单价 (每百万 Token)</th></tr><tr><th>输入：音频</th><th>输入：图片</th><th>输出：文本</th><th>输出：音频</th></tr></thead><tbody><tr><td>qwen3-livetranslate-flash</td><td>国际</td><td>11.573元</td><td>4.629元</td><td>11.573元</td><td>46.292元</td></tr><tr><td>qwen3-livetranslate-flash-2025-12-01</td><td>国际</td><td>11.573元</td><td>4.629元</td><td>11.573元</td><td>46.292元</td></tr></tbody></table>
 
 <a id="音色复刻-设计"></a>
 
@@ -2967,6 +2980,28 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 ## 音乐生成
 
+<a id="happyshrimp"></a>
+
+<a id="happyshrimp-pricing"></a>
+
+### HappyShrimp
+
+计费规则：输入不计费，按输出音乐的首数计费，与音乐时长无关。输出单价取决于是否传入参考音频。传入参考音频后，增加参考音频条数不加价。任务成功后，API 返回同一首音乐的 MP3 和 WAV 两种格式的下载链接，仅按 1 首计费。
+
+例如，传入 2 条参考音频生成 1 首音乐，费用为 **0.4 元**。
+
+该模型不提供免费额度。
+
+<a id="sec-tabs-83"></a>
+
+<a id="华北2-北京-79"></a>
+
+<a id="华北2-北京-79-h4"></a>
+
+#### 华北2（北京）
+
+<table><thead><tr><th>模型 ID</th><th>参考音频输入</th><th>输出单价（元/首）</th></tr></thead><tbody><tr><td rowspan="2">happyshrimp-2.0</td><td>未传入参考音频</td><td>0.2</td></tr><tr><td>传入参考音频</td><td>0.4</td></tr></tbody></table>
+
 <a id="fun-music"></a>
 
 <a id="fun-music-pricing"></a>
@@ -2979,11 +3014,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则：按输出音频的秒数计费，输入不计费。
 
-<a id="sec-tabs-83"></a>
+<a id="sec-tabs-84"></a>
 
-<a id="华北2-北京-79"></a>
+<a id="华北2-北京-80"></a>
 
-<a id="华北2-北京-79-h4"></a>
+<a id="华北2-北京-80-h4"></a>
 
 #### 华北2（北京）
 
@@ -3017,11 +3052,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-84"></a>
+<a id="sec-tabs-85"></a>
 
-<a id="华北2-北京-80"></a>
+<a id="华北2-北京-81"></a>
 
-<a id="华北2-北京-80-h4"></a>
+<a id="华北2-北京-81-h4"></a>
 
 #### 华北2（北京）
 
@@ -3035,9 +3070,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频规格</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="5"><p>happywan-prime</p></td><td rowspan="5"><p>国际</p></td><td><p>480P</p></td><td><p>0.297503元/秒</p></td><td><p>0.495838元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.612506元/秒</p></td><td><p>1.020844元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.225012元/秒</p></td><td><p>2.041687元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>2.260439元/秒</p></td><td><p>3.718787元/秒</p></td></tr><tr><td><p>4K HDR</p></td><td><p>2.260439元/秒</p></td><td><p>4.302127元/秒</p></td></tr><tr><td rowspan="3"><p>happywan</p></td><td rowspan="3"><p>国际</p></td><td><p>480P</p></td><td><p>0.37471元/秒</p></td><td><p>0.37471元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.74942元/秒</p></td><td><p>0.74942元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.49884元/秒</p></td><td><p>1.49884元/秒</p></td></tr></tbody></table>
 
-<a id="日本-东京-11"></a>
+<a id="日本-东京-12"></a>
 
-<a id="日本-东京-11-h4"></a>
+<a id="日本-东京-12-h4"></a>
 
 #### 日本（东京）
 
@@ -3057,7 +3092,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 #### 美国（弗吉尼亚）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频规格</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happywan-prime-us</p></td><td rowspan="3"><p>美国</p></td><td><p>480P</p></td><td><p>0.297503元/秒</p></td><td><p>0.495838元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.612506元/秒</p></td><td><p>1.020844元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.225012元/秒</p></td><td><p>2.041687元/秒</p></td></tr><tr><td rowspan="5"><p>happywan-prime</p></td><td rowspan="5"><p>全球</p></td><td><p>480P</p></td><td><p>0.27元/秒</p></td><td><p>0.45元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.54元/秒</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.08元/秒</p></td><td><p>1.8元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>1.98元/秒</p></td><td><p>3.3元/秒</p></td></tr><tr><td><p>4K HDR</p></td><td><p>1.98元/秒</p></td><td><p>3.8元/秒</p></td></tr><tr><td rowspan="3"><p>happywan</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.3元/秒</p></td><td><p>0.3元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.6元/秒</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td><td><p>1.2元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频规格</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="5"><p>happywan-prime-us</p></td><td rowspan="5"><p>美国</p></td><td><p>480P</p></td><td><p>0.297503元/秒</p></td><td><p>0.495838元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.612506元/秒</p></td><td><p>1.020844元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.225012元/秒</p></td><td><p>2.041687元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>2.260439元/秒</p></td><td><p>3.718787元/秒</p></td></tr><tr><td><p>4K HDR</p></td><td><p>2.260439元/秒</p></td><td><p>4.302127元/秒</p></td></tr><tr><td rowspan="5"><p>happywan-prime</p></td><td rowspan="5"><p>全球</p></td><td><p>480P</p></td><td><p>0.27元/秒</p></td><td><p>0.45元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.54元/秒</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.08元/秒</p></td><td><p>1.8元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>1.98元/秒</p></td><td><p>3.3元/秒</p></td></tr><tr><td><p>4K HDR</p></td><td><p>1.98元/秒</p></td><td><p>3.8元/秒</p></td></tr><tr><td rowspan="3"><p>happywan</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.3元/秒</p></td><td><p>0.3元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.6元/秒</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td><td><p>1.2元/秒</p></td></tr></tbody></table>
 
 <a id="中国香港-12"></a>
 
@@ -3079,17 +3114,17 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 > **说明**
 >
-> 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
+> 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-85"></a>
+<a id="sec-tabs-86"></a>
 
-<a id="华北2-北京-81"></a>
+<a id="华北2-北京-82"></a>
 
-<a id="华北2-北京-81-h4"></a>
+<a id="华北2-北京-82-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-t2v</p></td><td><p>480P</p></td><td><p>0.45元/秒</p></td><td rowspan="3"><p>10秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-t2v</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.6元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-t2v</p></td><td><p>480P</p></td><td><p>0.45元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-t2v</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.6元/秒</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-21"></a>
 
@@ -3115,9 +3150,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-t2v</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.45元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-t2v</p></td><td rowspan="2"><p>全球</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.6元/秒</p></td></tr></tbody></table>
 
-<a id="日本-东京-12"></a>
+<a id="日本-东京-13"></a>
 
-<a id="日本-东京-12-h4"></a>
+<a id="日本-东京-13-h4"></a>
 
 #### 日本（东京）
 
@@ -3135,17 +3170,17 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 > **说明**
 >
-> 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
+> 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-86"></a>
+<a id="sec-tabs-87"></a>
 
-<a id="华北2-北京-82"></a>
+<a id="华北2-北京-83"></a>
 
-<a id="华北2-北京-82-h4"></a>
+<a id="华北2-北京-83-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-i2v</p></td><td><p>480P</p></td><td><p>0.45元/秒</p></td><td rowspan="3"><p>10秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-i2v</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.6元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-i2v</p></td><td><p>480P</p></td><td><p>0.45元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-i2v</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.6元/秒</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-22"></a>
 
@@ -3171,9 +3206,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-i2v</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.45元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-i2v</p></td><td rowspan="2"><p>全球</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.6元/秒</p></td></tr></tbody></table>
 
-<a id="日本-东京-13"></a>
+<a id="日本-东京-14"></a>
 
-<a id="日本-东京-13-h4"></a>
+<a id="日本-东京-14-h4"></a>
 
 #### 日本（东京）
 
@@ -3191,17 +3226,17 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 > **说明**
 >
-> 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
+> 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-87"></a>
+<a id="sec-tabs-88"></a>
 
-<a id="华北2-北京-83"></a>
+<a id="华北2-北京-84"></a>
 
-<a id="华北2-北京-83-h4"></a>
+<a id="华北2-北京-84-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-r2v</p></td><td><p>480P</p></td><td><p>0.45元/秒</p></td><td rowspan="3"><p>10秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-r2v</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.6元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-r2v</p></td><td><p>480P</p></td><td><p>0.45元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-r2v</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.6元/秒</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-23"></a>
 
@@ -3227,9 +3262,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyhorse-1.1-r2v</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.45元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td rowspan="2"><p>happyhorse-1.0-r2v</p></td><td rowspan="2"><p>全球</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.6元/秒</p></td></tr></tbody></table>
 
-<a id="日本-东京-14"></a>
+<a id="日本-东京-15"></a>
 
-<a id="日本-东京-14-h4"></a>
+<a id="日本-东京-15-h4"></a>
 
 #### 日本（东京）
 
@@ -3243,21 +3278,21 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 > **说明**
 >
-> 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
+> 以下模型所有地域均无免费额度。
 
 计费规则：输入视频和输出视频均按**视频秒数**计费。
 
 请求失败不产生费用，也不占用免费额度。
 
-<a id="sec-tabs-88"></a>
+<a id="sec-tabs-89"></a>
 
-<a id="华北2-北京-84"></a>
+<a id="华北2-北京-85"></a>
 
-<a id="华北2-北京-84-h4"></a>
+<a id="华北2-北京-85-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输入和输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr></thead><tbody><tr><td rowspan="2"><p>happyhorse-1.0-video-edit</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td><td rowspan="2"><p>10秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.6元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输入和输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr></thead><tbody><tr><td rowspan="2"><p>happyhorse-1.0-video-edit</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.6元/秒</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-24"></a>
 
@@ -3283,9 +3318,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输入和输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>happyhorse-1.0-video-edit</p></td><td rowspan="2"><p>全球</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.6元/秒</p></td></tr></tbody></table>
 
-<a id="日本-东京-15"></a>
+<a id="日本-东京-16"></a>
 
-<a id="日本-东京-15-h4"></a>
+<a id="日本-东京-16-h4"></a>
 
 #### 日本（东京）
 
@@ -3312,11 +3347,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-89"></a>
+<a id="sec-tabs-90"></a>
 
-<a id="华北2-北京-85"></a>
+<a id="华北2-北京-86"></a>
 
-<a id="华北2-北京-85-h4"></a>
+<a id="华北2-北京-86-h4"></a>
 
 #### 华北2（北京）
 
@@ -3330,9 +3365,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输入和输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>wan3.0-video-prime</p></td><td rowspan="3"><p>国际</p></td><td><p>480P</p></td><td><p>0.495838元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>1.020844元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>2.041687元/秒</p></td></tr><tr><td rowspan="3"><p>wan3.0-video</p></td><td rowspan="3"><p>国际</p></td><td><p>480P</p></td><td><p>0.37471元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.74942元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.49884元/秒</p></td></tr><tr><td rowspan="3"><p>wan3.0-video-prime</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.45元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.8元/秒</p></td></tr><tr><td rowspan="3"><p>wan3.0-video</p></td><td rowspan="3"><p>全球</p></td><td><p>480P</p></td><td><p>0.3元/秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr></tbody></table>
 
-<a id="日本-东京-16"></a>
+<a id="日本-东京-17"></a>
 
-<a id="日本-东京-16-h4"></a>
+<a id="日本-东京-17-h4"></a>
 
 #### 日本（东京）
 
@@ -3376,11 +3411,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-90"></a>
+<a id="sec-tabs-91"></a>
 
-<a id="华北2-北京-86"></a>
+<a id="华北2-北京-87"></a>
 
-<a id="华北2-北京-86-h4"></a>
+<a id="华北2-北京-87-h4"></a>
 
 #### 华北2（北京）
 
@@ -3424,11 +3459,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-91"></a>
+<a id="sec-tabs-92"></a>
 
-<a id="华北2-北京-87"></a>
+<a id="华北2-北京-88"></a>
 
-<a id="华北2-北京-87-h4"></a>
+<a id="华北2-北京-88-h4"></a>
 
 #### 华北2（北京）
 
@@ -3456,11 +3491,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-92"></a>
+<a id="sec-tabs-93"></a>
 
-<a id="华北2-北京-88"></a>
+<a id="华北2-北京-89"></a>
 
-<a id="华北2-北京-88-h4"></a>
+<a id="华北2-北京-89-h4"></a>
 
 #### 华北2（北京）
 
@@ -3504,11 +3539,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-93"></a>
+<a id="sec-tabs-94"></a>
 
-<a id="华北2-北京-89"></a>
+<a id="华北2-北京-90"></a>
 
-<a id="华北2-北京-89-h4"></a>
+<a id="华北2-北京-90-h4"></a>
 
 #### 华北2（北京）
 
@@ -3542,11 +3577,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 -   输入视频的计费时长不超过 **5 秒**，计算规则参见[计费与限流](../../_short/video-to-video-guide-f63917cdae4414ac.md#6f5774ce5fqie)。
 -   输出视频的计费时长为**成功生成的视频秒数**。
 
-<a id="sec-tabs-94"></a>
+<a id="sec-tabs-95"></a>
 
-<a id="华北2-北京-90"></a>
+<a id="华北2-北京-91"></a>
 
-<a id="华北2-北京-90-h4"></a>
+<a id="华北2-北京-91-h4"></a>
 
 #### 华北2（北京）
 
@@ -3590,11 +3625,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 请求失败不产生费用，也不占用免费额度。
 
-<a id="sec-tabs-95"></a>
+<a id="sec-tabs-96"></a>
 
-<a id="华北2-北京-91"></a>
+<a id="华北2-北京-92"></a>
 
-<a id="华北2-北京-91-h4"></a>
+<a id="华北2-北京-92-h4"></a>
 
 #### 华北2（北京）
 
@@ -3625,11 +3660,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 -   wan2.2-s2v-detect：输入计费，输出不计费。输入按检测的图像张数计费，只要请求成功（无论检测结果通过与否），每张输入图像均计费一次。
 -   wan2.2-s2v：输入不计费，输出按成功生成的视频秒数计费。不同输出视频分辨率（480P/720P）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-96"></a>
+<a id="sec-tabs-97"></a>
 
-<a id="华北2-北京-92"></a>
+<a id="华北2-北京-93"></a>
 
-<a id="华北2-北京-92-h4"></a>
+<a id="华北2-北京-93-h4"></a>
 
 #### 华北2（北京）
 
@@ -3649,11 +3684,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-97"></a>
+<a id="sec-tabs-98"></a>
 
-<a id="华北2-北京-93"></a>
+<a id="华北2-北京-94"></a>
 
-<a id="华北2-北京-93-h4"></a>
+<a id="华北2-北京-94-h4"></a>
 
 #### 华北2（北京）
 
@@ -3681,11 +3716,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-98"></a>
+<a id="sec-tabs-99"></a>
 
-<a id="华北2-北京-94"></a>
+<a id="华北2-北京-95"></a>
 
-<a id="华北2-北京-94-h4"></a>
+<a id="华北2-北京-95-h4"></a>
 
 #### 华北2（北京）
 
@@ -3709,17 +3744,17 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 采用统一定价；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-99"></a>
+<a id="sec-tabs-100"></a>
 
-<a id="华北2-北京-95"></a>
+<a id="华北2-北京-96"></a>
 
-<a id="华北2-北京-95-h4"></a>
+<a id="华北2-北京-96-h4"></a>
 
 #### 华北2（北京）
 
 | 模型 ID（Model ID） | 输出单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- |
-| videoretalk | 0.08元/秒 | 1800秒（30分钟） |
+| videoretalk | 0.08元/秒 | 无 |
 
 <a id="视频风格重绘"></a>
 
@@ -3731,15 +3766,15 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率（540P/720P）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-100"></a>
+<a id="sec-tabs-101"></a>
 
-<a id="华北2-北京-96"></a>
+<a id="华北2-北京-97"></a>
 
-<a id="华北2-北京-96-h4"></a>
+<a id="华北2-北京-97-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr></thead><tbody><tr><td rowspan="2"><p>video-style-transform</p></td><td><p>540P</p></td><td><p>0.2元/秒</p></td><td rowspan="2"><p>600秒</p></td></tr><tr><td><p>720P</p></td><td><p>0.5元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr></thead><tbody><tr><td rowspan="2"><p>video-style-transform</p></td><td><p>540P</p></td><td><p>0.2元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.5元/秒</p></td></tr></tbody></table>
 
 <a id="视频生成-第三方模型"></a>
 
@@ -3757,11 +3792,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率和视频类型（有声/无声）单价不同，V7系列有声与无声视频单价相同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-101"></a>
+<a id="sec-tabs-102"></a>
 
-<a id="华北2-北京-97"></a>
+<a id="华北2-北京-98"></a>
 
-<a id="华北2-北京-97-h4"></a>
+<a id="华北2-北京-98-h4"></a>
 
 #### 华北2（北京）
 
@@ -3777,11 +3812,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率和视频类型（有声/无声）单价不同，V7系列有声与无声视频单价相同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-102"></a>
+<a id="sec-tabs-103"></a>
 
-<a id="华北2-北京-98"></a>
+<a id="华北2-北京-99"></a>
 
-<a id="华北2-北京-98-h4"></a>
+<a id="华北2-北京-99-h4"></a>
 
 #### 华北2（北京）
 
@@ -3797,11 +3832,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率和视频类型（有声/无声）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-103"></a>
+<a id="sec-tabs-104"></a>
 
-<a id="华北2-北京-99"></a>
+<a id="华北2-北京-100"></a>
 
-<a id="华北2-北京-99-h4"></a>
+<a id="华北2-北京-100-h4"></a>
 
 #### 华北2（北京）
 
@@ -3821,11 +3856,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 -   输出视频的计费时长为**成功生成的视频秒数**。
 -   单价按输出视频分辨率确定，参考视频和输出视频按同一单价计费。
 
-<a id="sec-tabs-104"></a>
+<a id="sec-tabs-105"></a>
 
-<a id="华北2-北京-100"></a>
+<a id="华北2-北京-101"></a>
 
-<a id="华北2-北京-100-h4"></a>
+<a id="华北2-北京-101-h4"></a>
 
 #### 华北2（北京）
 
@@ -3835,11 +3870,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则（V6及更早系列）：输入不计费，输出按成功生成的**视频秒数**计费。不同输入参考类型、输出视频分辨率和视频类型（有声/无声）单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-105"></a>
+<a id="sec-tabs-106"></a>
 
-<a id="华北2-北京-101"></a>
+<a id="华北2-北京-102"></a>
 
-<a id="华北2-北京-101-h4"></a>
+<a id="华北2-北京-102-h4"></a>
 
 #### 华北2（北京）
 
@@ -3857,11 +3892,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 采用统一定价；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-106"></a>
+<a id="sec-tabs-107"></a>
 
-<a id="华北2-北京-102"></a>
+<a id="华北2-北京-103"></a>
 
-<a id="华北2-北京-102-h4"></a>
+<a id="华北2-北京-103-h4"></a>
 
 #### 华北2（北京）
 
@@ -3879,11 +3914,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-107"></a>
+<a id="sec-tabs-108"></a>
 
-<a id="华北2-北京-103"></a>
+<a id="华北2-北京-104"></a>
 
-<a id="华北2-北京-103-h4"></a>
+<a id="华北2-北京-104-h4"></a>
 
 #### 华北2（北京）
 
@@ -3899,11 +3934,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 采用统一定价；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-108"></a>
+<a id="sec-tabs-109"></a>
 
-<a id="华北2-北京-104"></a>
+<a id="华北2-北京-105"></a>
 
-<a id="华北2-北京-104-h4"></a>
+<a id="华北2-北京-105-h4"></a>
 
 #### 华北2（北京）
 
@@ -3917,25 +3952,23 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 ### 可灵-视频生成
 
-计费规则：无视频输入时，按成功生成的**视频秒数**计费。4.0 全能参考模型有视频输入时，计费时长为 max（输入视频总时长，生成视频时长）+ 生成视频时长。
+**计费规则**
 
-不同模型、输出视频分辨率和参考视频使用情况的单价不同；请求失败不产生费用，也不消耗免费额度。
+费用 = 计费时长（秒）× 输出单价。单价取决于模型、输出分辨率、是否有声及是否有视频输入。请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-109"></a>
+-   **4.5 Preview**：按输出视频时长计费。生成 480P 样片和每次转为 1080P 正片分别计费。直接生成正片和样片转正片均按 1080P 单价计费。
+-   **4.0 Flash 和 4.0**：无视频输入时，按输出视频时长计费。全能参考模型有视频输入时，计费时长为 max（输入视频总时长，输出视频时长）+ 输出视频时长。
+-   **3.0 系列**：按输出视频时长计费。使用 3.0 Omni 编辑视频（`type=base`）时，按输入视频时长四舍五入取整计费。
 
-<a id="华北2-北京-105"></a>
+<a id="sec-tabs-110"></a>
 
-<a id="华北2-北京-105-h4"></a>
+<a id="华北2-北京-106"></a>
+
+<a id="华北2-北京-106-h4"></a>
 
 #### 华北2（北京）
 
-**4.0 模型**
-
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频类型</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56"><strong>（注）</strong></a></p></th></tr></thead><tbody><tr><td rowspan="3"><p>kling/kling-v4-video-generation</p></td><td rowspan="3"><p>有声视频</p></td><td><p>720P</p></td><td><p>1.0元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.5元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.5元/秒</p></td></tr><tr><td rowspan="6"><p>kling/kling-v4-omni-reference-video-generation</p></td><td rowspan="3"><p>有声视频（无参考视频）</p></td><td><p>720P</p></td><td><p>1.0元/秒</p></td><td rowspan="6"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.5元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.5元/秒</p></td></tr><tr><td rowspan="3"><p>有声视频（有参考视频）</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>2.1元/秒</p></td></tr></tbody></table>
-
-**3.0 模型**
-
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频类型</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56"><strong>（注）</strong></a></p></th></tr></thead><tbody><tr><td rowspan="2"><p>kling/kling-v3-turbo-video-generation</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.8元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.0元/秒</p></td></tr><tr><td rowspan="6"><p>kling/kling-v3-video-generation</p></td><td rowspan="3"><p>无声视频</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td><td rowspan="6"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.8元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.0元/秒</p></td></tr><tr><td rowspan="3"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.0元/秒</p></td></tr><tr><td rowspan="9"><p>kling/kling-v3-omni-video-generation</p></td><td rowspan="3"><p>无声视频（无参考视频）</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td><td rowspan="9"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.8元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.0元/秒</p></td></tr><tr><td rowspan="3"><p>无声视频（有参考视频）</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.0元/秒</p></td></tr><tr><td rowspan="3"><p>有声视频（无参考视频）</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.0元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频类型</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56"><strong>（注）</strong></a></p></th></tr></thead><tbody><tr><td rowspan="2"><p>kling/kling-v4.5-preview-video-generation</p></td><td rowspan="2"><p>有声视频</p></td><td><p>480P</p></td><td><p>0.4元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.5元/秒</p></td></tr><tr><td><p>kling/kling-v4-flash-video-generation</p></td><td><p>有声视频</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td><td><p>无</p></td></tr><tr><td rowspan="2"><p>kling/kling-v4-flash-omni-reference-video-generation</p></td><td><p>有声视频（无参考视频）</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>有声视频（有参考视频）</p></td><td><p>720P</p></td><td><p>0.4元/秒</p></td></tr><tr><td rowspan="3"><p>kling/kling-v4-video-generation</p></td><td rowspan="3"><p>有声视频</p></td><td><p>720P</p></td><td><p>1.0元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.5元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.5元/秒</p></td></tr><tr><td rowspan="6"><p>kling/kling-v4-omni-reference-video-generation</p></td><td rowspan="3"><p>有声视频（无参考视频）</p></td><td><p>720P</p></td><td><p>1.0元/秒</p></td><td rowspan="6"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.5元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.5元/秒</p></td></tr><tr><td rowspan="3"><p>有声视频（有参考视频）</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>2.1元/秒</p></td></tr><tr><td rowspan="2"><p>kling/kling-v3-turbo-video-generation</p></td><td rowspan="2"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.8元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>1.0元/秒</p></td></tr><tr><td rowspan="6"><p>kling/kling-v3-video-generation</p></td><td rowspan="3"><p>无声视频</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td><td rowspan="6"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.8元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.0元/秒</p></td></tr><tr><td rowspan="3"><p>有声视频</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.0元/秒</p></td></tr><tr><td rowspan="9"><p>kling/kling-v3-omni-video-generation</p></td><td rowspan="3"><p>无声视频（无参考视频）</p></td><td><p>720P</p></td><td><p>0.6元/秒</p></td><td rowspan="9"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.8元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.0元/秒</p></td></tr><tr><td rowspan="3"><p>无声视频（有参考视频）</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.0元/秒</p></td></tr><tr><td rowspan="3"><p>有声视频（无参考视频）</p></td><td><p>720P</p></td><td><p>0.9元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>1.2元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>3.0元/秒</p></td></tr></tbody></table>
 
 <a id="vidu-文生视频"></a>
 
@@ -3947,11 +3980,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-110"></a>
+<a id="sec-tabs-111"></a>
 
-<a id="华北2-北京-106"></a>
+<a id="华北2-北京-107"></a>
 
-<a id="华北2-北京-106-h4"></a>
+<a id="华北2-北京-107-h4"></a>
 
 #### 华北2（北京）
 
@@ -3967,15 +4000,15 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-111"></a>
+<a id="sec-tabs-112"></a>
 
-<a id="华北2-北京-107"></a>
+<a id="华北2-北京-108"></a>
 
-<a id="华北2-北京-107-h4"></a>
+<a id="华北2-北京-108-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56"><strong>（注）</strong></a></p></th></tr></thead><tbody><tr><td rowspan="5"><p>vidu/viduq4-preview_img2video</p></td><td><p>540P</p></td><td><p>0.28125元/秒</p></td><td rowspan="5"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.59375元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.75元/秒</p></td></tr><tr><td><p>2K</p></td><td><p>1.1875元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>2.4375元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq3-pro-fast_img2video</p></td><td><p>720P</p></td><td><p>0.375元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.46875元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-pro_img2video</p></td><td><p>540P</p></td><td><p>0.3125元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.9375元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-turbo_img2video</p></td><td><p>540P</p></td><td><p>0.25元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.375元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.4375元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2-pro_img2video</p></td><td><p>540P</p></td><td><p>0.15625元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.34375元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.71875元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2-turbo_img2video</p></td><td><p>540P</p></td><td><p>0.0875元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.25元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.46875元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq2-pro-fast_img2video</p></td><td><p>720P</p></td><td><p>0.1元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.2元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56"><strong>（注）</strong></a></p></th></tr></thead><tbody><tr><td rowspan="5"><p>vidu/viduq4-preview_img2video</p></td><td><p>540P</p></td><td><p>0.28125元/秒</p></td><td rowspan="5"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.5元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.5元/秒</p></td></tr><tr><td><p>2K</p></td><td><p>1元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>2元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq3-pro-fast_img2video</p></td><td><p>720P</p></td><td><p>0.375元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.46875元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-pro_img2video</p></td><td><p>540P</p></td><td><p>0.3125元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.9375元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-turbo_img2video</p></td><td><p>540P</p></td><td><p>0.25元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.375元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.4375元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2-pro_img2video</p></td><td><p>540P</p></td><td><p>0.15625元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.34375元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.71875元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2-turbo_img2video</p></td><td><p>540P</p></td><td><p>0.0875元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.25元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.46875元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq2-pro-fast_img2video</p></td><td><p>720P</p></td><td><p>0.1元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.2元/秒</p></td></tr></tbody></table>
 
 <a id="vidu-图生视频-基于首尾帧"></a>
 
@@ -3987,11 +4020,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-112"></a>
+<a id="sec-tabs-113"></a>
 
-<a id="华北2-北京-108"></a>
+<a id="华北2-北京-109"></a>
 
-<a id="华北2-北京-108-h4"></a>
+<a id="华北2-北京-109-h4"></a>
 
 #### 华北2（北京）
 
@@ -4007,15 +4040,15 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 不同输出视频分辨率单价不同；请求失败不产生费用，也不消耗免费额度。
 
-<a id="sec-tabs-113"></a>
+<a id="sec-tabs-114"></a>
 
-<a id="华北2-北京-109"></a>
+<a id="华北2-北京-110"></a>
 
-<a id="华北2-北京-109-h4"></a>
+<a id="华北2-北京-110-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56"><strong>（注）</strong></a></p></th></tr></thead><tbody><tr><td rowspan="5"><p>vidu/viduq4-preview_reference2video</p></td><td><p>540P</p></td><td><p>0.28125元/秒</p></td><td rowspan="5"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.59375元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.75元/秒</p></td></tr><tr><td><p>2K</p></td><td><p>1.1875元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>2.4375元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq3-ad_reference2video</p></td><td><p>720P</p></td><td><p>0.75元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.90625元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq3-drama_reference2video</p></td><td><p>720P</p></td><td><p>0.875元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.875元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-mix_reference2video</p></td><td><p>540P</p></td><td><p>0.46875元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.9375元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3_reference2video</p></td><td><p>540P</p></td><td><p>0.3125元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.625元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-turbo_reference2video</p></td><td><p>540P</p></td><td><p>0.15625元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.3125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.40625元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2-pro_reference2video</p></td><td><p>540P</p></td><td><p>0.25元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.3125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2_reference2video</p></td><td><p>540P</p></td><td><p>0.21875元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.28125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.71875元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出视频分辨率</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56"><strong>（注）</strong></a></p></th></tr></thead><tbody><tr><td rowspan="5"><p>vidu/viduq4-preview_reference2video</p></td><td><p>540P</p></td><td><p>0.28125元/秒</p></td><td rowspan="5"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.5元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.5元/秒</p></td></tr><tr><td><p>2K</p></td><td><p>1元/秒</p></td></tr><tr><td><p>4K</p></td><td><p>2元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq3-ad_reference2video</p></td><td><p>720P</p></td><td><p>0.75元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.90625元/秒</p></td></tr><tr><td rowspan="2"><p>vidu/viduq3-drama_reference2video</p></td><td><p>720P</p></td><td><p>0.875元/秒</p></td><td rowspan="2"><p>无</p></td></tr><tr><td><p>1080P</p></td><td><p>0.875元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-mix_reference2video</p></td><td><p>540P</p></td><td><p>0.46875元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.9375元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3_reference2video</p></td><td><p>540P</p></td><td><p>0.3125元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.625元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq3-turbo_reference2video</p></td><td><p>540P</p></td><td><p>0.15625元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.3125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.40625元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2-pro_reference2video</p></td><td><p>540P</p></td><td><p>0.25元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.3125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.78125元/秒</p></td></tr><tr><td rowspan="3"><p>vidu/viduq2_reference2video</p></td><td><p>540P</p></td><td><p>0.21875元/秒</p></td><td rowspan="3"><p>无</p></td></tr><tr><td><p>720P</p></td><td><p>0.28125元/秒</p></td></tr><tr><td><p>1080P</p></td><td><p>0.71875元/秒</p></td></tr></tbody></table>
 
 <a id="minimax-视频生成"></a>
 
@@ -4027,11 +4060,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 其中，`计费视频秒数=输入视频秒数+输出视频秒数`，价格由输出视频分辨率决定。
 
-<a id="sec-tabs-114"></a>
+<a id="sec-tabs-115"></a>
 
-<a id="华北2-北京-110"></a>
+<a id="华北2-北京-111"></a>
 
-<a id="华北2-北京-110-h4"></a>
+<a id="华北2-北京-111-h4"></a>
 
 #### 华北2（北京）
 
@@ -4056,22 +4089,22 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 计费规则：
 
 -   世界创建：按世界创建次数计费，`费用 = 世界创建次数 × 单价`。
--   世界体验：按输出视频时长（秒）计费，`费用 = 视频时长 × 单价`，仅支持 480P。
--   请求失败不产生任何费用。
+-   世界体验：`费用 = 输出视频时长（秒） × 单价`。Adventure 1.5 支持 480p 和 720p，Adventure 1.0 仅支持 480p。不同分辨率的单价不同。
+-   请求失败不产生费用。
 
 > **说明**
 >
-> 以下模型所有地域均无免费额度。
+> Adventure 1.5 和 1.0 在以下地域均无免费额度。
 
-<a id="sec-tabs-115"></a>
+<a id="sec-tabs-116"></a>
 
-<a id="华北2-北京-111"></a>
+<a id="华北2-北京-112"></a>
 
-<a id="华北2-北京-111-h4"></a>
+<a id="华北2-北京-112-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>计费项</strong></p></th><th><p><strong>单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>happyoyster-1.0-adventure</p></td><td><p>世界创建</p></td><td><p>0.05元/次</p></td></tr><tr><td><p>世界体验（480P）</p></td><td><p>0.2元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>计费项</strong></p></th><th><p><strong>单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyoyster-1.5-adventure</p></td><td><p>世界创建</p></td><td><p>0.05元/次</p></td></tr><tr><td><p>世界体验（480p）</p></td><td><p>0.2元/秒</p></td></tr><tr><td><p>世界体验（720p）</p></td><td><p>0.3元/秒</p></td></tr><tr><td rowspan="2"><p>happyoyster-1.0-adventure</p></td><td><p>世界创建</p></td><td><p>0.05元/次</p></td></tr><tr><td><p>世界体验（480P）</p></td><td><p>0.2元/秒</p></td></tr></tbody></table>
 
 <a id="新加坡-57"></a>
 
@@ -4079,7 +4112,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 #### 新加坡
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>计费项</strong></p></th><th><p><strong>单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>happyoyster-1.0-adventure</p></td><td rowspan="2"><p>国际</p></td><td><p>世界创建</p></td><td><p>0.056146398元/次</p></td></tr><tr><td><p>世界体验（480P）</p></td><td><p>0.224586元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>计费项</strong></p></th><th><p><strong>单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyoyster-1.5-adventure</p></td><td rowspan="3"><p>国际</p></td><td><p>世界创建</p></td><td><p>0.056146元/次</p></td></tr><tr><td><p>世界体验（480p）</p></td><td><p>0.224586元/秒</p></td></tr><tr><td><p>世界体验（720p）</p></td><td><p>0.336878元/秒</p></td></tr><tr><td rowspan="2"><p>happyoyster-1.0-adventure</p></td><td rowspan="2"><p>国际</p></td><td><p>世界创建</p></td><td><p>0.056146398元/次</p></td></tr><tr><td><p>世界体验（480P）</p></td><td><p>0.224586元/秒</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-29"></a>
 
@@ -4087,7 +4120,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 #### 美国（弗吉尼亚）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>计费项</strong></p></th><th><p><strong>单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>happyoyster-1.0-adventure</p></td><td rowspan="2"><p>全球</p></td><td><p>世界创建</p></td><td><p>0.05元/次</p></td></tr><tr><td><p>世界体验（480P）</p></td><td><p>0.2元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>计费项</strong></p></th><th><p><strong>单价</strong></p></th></tr></thead><tbody><tr><td rowspan="3"><p>happyoyster-1.5-adventure</p></td><td rowspan="3"><p>全球</p></td><td><p>世界创建</p></td><td><p>0.05元/次</p></td></tr><tr><td><p>世界体验（480p）</p></td><td><p>0.2元/秒</p></td></tr><tr><td><p>世界体验（720p）</p></td><td><p>0.3元/秒</p></td></tr><tr><td rowspan="2"><p>happyoyster-1.0-adventure</p></td><td rowspan="2"><p>全球</p></td><td><p>世界创建</p></td><td><p>0.05元/次</p></td></tr><tr><td><p>世界体验（480P）</p></td><td><p>0.2元/秒</p></td></tr></tbody></table>
 
 <a id="happyoyster-实时导演-directing"></a>
 
@@ -4099,14 +4132,14 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 -   世界创建：按世界创建次数计费，`费用 = 世界创建次数 × 单价`。是否使用参考图影响单价：无参考图与有参考图分别计价。
 -   指令注入：按注入的指令次数计费，`费用 = 指令次数 × 单价`。
--   世界体验：按输出视频时长（秒）计费，`费用 = 视频时长 × 单价`，不同分辨率（480P/720P）单价有差异。
--   请求失败不产生任何费用。
+-   世界体验：`费用 = 输出视频时长（秒） × 单价`。480p 和 720p 的单价不同。
+-   请求失败不产生费用。
 
 > **说明**
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-116"></a>
+<a id="sec-tabs-117"></a>
 
 <a id="新加坡-58"></a>
 
@@ -4134,14 +4167,14 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 -   世界创建：按世界创建次数计费，`费用 = 世界创建次数 × 单价`。
 -   指令注入：按注入的指令次数计费，`费用 = 指令次数 × 单价`。
--   世界体验：按输出视频时长（秒）计费，`费用 = 视频时长 × 单价`，不同分辨率（480P/720P）单价有差异。
--   请求失败不产生任何费用。
+-   世界体验：`费用 = 输出视频时长（秒） × 单价`。480p 和 720p 的单价不同。
+-   请求失败不产生费用。
 
 > **说明**
 >
 > 以下模型所有地域均无免费额度。
 
-<a id="sec-tabs-117"></a>
+<a id="sec-tabs-118"></a>
 
 <a id="新加坡-59"></a>
 
@@ -4179,11 +4212,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 -   仅基础项：使用Tripo-H3.1文生3D生成白模，费用 = 10 × 0.07元 = 0.7元。
 -   基础项+附加项：使用Tripo-H3.1单图生3D，带高清贴图（4K）和四边面网格，费用 = （20 + 20 + 5）× 0.07元 = 3.15元。
 
-<a id="sec-tabs-118"></a>
+<a id="sec-tabs-119"></a>
 
-<a id="华北2-北京-112"></a>
+<a id="华北2-北京-113"></a>
 
-<a id="华北2-北京-112-h4"></a>
+<a id="华北2-北京-113-h4"></a>
 
 #### 华北2（北京）
 
@@ -4199,15 +4232,15 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 影响计费的因素：若模型支持[Batch调用](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)，其输入和输出Token单价均按实时推理价格的50%计费。
 
-<a id="sec-tabs-119"></a>
+<a id="sec-tabs-120"></a>
 
-<a id="华北2-北京-113"></a>
+<a id="华北2-北京-114"></a>
 
-<a id="华北2-北京-113-h4"></a>
+<a id="华北2-北京-114-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen3.7-text-embedding</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0.5元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen3.7-text-embedding-flash</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0.125元</p></td><td><p>100万Token</p></td></tr><tr><td><p>text-embedding-v4</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0.5元</p></td><td><p>100万Token</p></td></tr><tr><td><p>text-embedding-v3</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p>免费额度用完后不可调用，推荐使用 text-embedding-v4 作为替代模型，免费额度提升至 100 万 Token</p></blockquote></td><td><p>0.5元</p></td><td><p>无</p></td></tr><tr><td><p>text-embedding-v2</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0.7元</p></td><td><p>无</p></td></tr><tr><td><p>text-embedding-v1</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0.7元</p></td><td><p>无</p></td></tr><tr><td><p>text-embedding-async-v2</p></td><td><p>0.7元</p></td><td><p>2000万Token</p></td></tr><tr><td><p>text-embedding-async-v1</p></td><td><p>0.7元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen3.7-text-embedding</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0.5元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen3.7-text-embedding-flash</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p>Batch调用：0.063元/百万Token（按0.000063元/千Token计费）</p></blockquote></td><td><p>0.125元</p></td><td><p>100万Token</p></td></tr><tr><td><p>text-embedding-v4</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0.5元</p></td><td><p>无</p></td></tr><tr><td><p>text-embedding-v3</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote><blockquote><p>免费额度用完后不可调用，推荐使用 text-embedding-v4 作为替代模型，免费额度提升至 100 万 Token</p></blockquote></td><td><p>0.5元</p></td><td><p>无</p></td></tr><tr><td><p>text-embedding-v2</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0.7元</p></td><td><p>无</p></td></tr><tr><td><p>text-embedding-v1</p><blockquote><p><a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch调用</a>半价</p></blockquote></td><td><p>0.7元</p></td><td><p>无</p></td></tr><tr><td><p>text-embedding-async-v2</p></td><td><p>0.7元</p></td><td><p>无</p></td></tr><tr><td><p>text-embedding-async-v1</p></td><td><p>0.7元</p></td><td><p>无</p></td></tr></tbody></table>
 
 <a id="新加坡-60"></a>
 
@@ -4240,11 +4273,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则：按输入Token计费，输出不计费。
 
-<a id="sec-tabs-120"></a>
+<a id="sec-tabs-121"></a>
 
-<a id="华北2-北京-114"></a>
+<a id="华北2-北京-115"></a>
 
-<a id="华北2-北京-114-h4"></a>
+<a id="华北2-北京-115-h4"></a>
 
 #### 华北2（北京）
 
@@ -4268,11 +4301,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-121"></a>
+<a id="sec-tabs-122"></a>
 
-<a id="华北2-北京-115"></a>
+<a id="华北2-北京-116"></a>
 
-<a id="华北2-北京-115-h4"></a>
+<a id="华北2-北京-116-h4"></a>
 
 #### 华北2（北京）
 
@@ -4280,7 +4313,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | --- | --- | --- |
 | qwen3.7-text-rerank | 文本输入：0.5元 | 100万Token |
 | qwen3-vl-rerank | 文本输入：0.5元<br><br>图片输入：0.5元 | 100万Token |
-| qwen3-rerank | 文本输入：0.5元 | 100万Token |
+| qwen3-rerank | 文本输入：0.5元 | 无 |
 | gte-rerank-v2 | 文本输入：0.8元 | 无 |
 
 <a id="新加坡-61"></a>
@@ -4307,17 +4340,17 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则：按输入Token和输出Token计费。
 
-<a id="sec-tabs-122"></a>
+<a id="sec-tabs-123"></a>
 
-<a id="华北2-北京-116"></a>
+<a id="华北2-北京-117"></a>
 
-<a id="华北2-北京-116-h4"></a>
+<a id="华北2-北京-117-h4"></a>
 
 #### 华北2（北京）
 
 | 模型 ID（Model ID） | 输入单价（每百万Token） | 输出单价（每百万Token） | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- | --- |
-| tongyi-intent-detect-v3 | 0.4元 | 1元 | 100万Token |
+| tongyi-intent-detect-v3 | 0.4元 | 1元 | 无 |
 
 <a id="角色扮演"></a>
 
@@ -4331,15 +4364,15 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 >
 > 以下模型仅在华北2（北京）地域下有免费额度，其他地域均无免费额度。
 
-<a id="sec-tabs-123"></a>
+<a id="sec-tabs-124"></a>
 
-<a id="华北2-北京-117"></a>
+<a id="华北2-北京-118"></a>
 
-<a id="华北2-北京-117-h4"></a>
+<a id="华北2-北京-118-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen-plus-character</p><blockquote><p><a href="../model-experience/text-generation-model/specialized-models/role-play.md#6034f997cde74">Session Cache</a>享有折扣</p></blockquote></td><td><p>0.8元</p></td><td><p>2元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen-flash-character</p><blockquote><p><a href="../model-experience/text-generation-model/specialized-models/role-play.md#6034f997cde74">Session Cache</a>享有折扣</p></blockquote></td><td><p>0.25元</p></td><td><p>1.5元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen-flash-character-2026-02-26</p><blockquote><p><a href="../model-experience/text-generation-model/specialized-models/role-play.md#6034f997cde74">Session Cache</a>享有折扣</p></blockquote></td><td><p>0.18元</p></td><td><p>1.5元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>qwen-plus-character</p><blockquote><p><a href="../model-experience/text-generation-model/specialized-models/role-play.md#6034f997cde74">Session Cache</a>享有折扣</p></blockquote></td><td><p>0.8元</p></td><td><p>2元</p></td><td><p>无</p></td></tr><tr><td><p>qwen-flash-character</p><blockquote><p><a href="../model-experience/text-generation-model/specialized-models/role-play.md#6034f997cde74">Session Cache</a>享有折扣</p></blockquote></td><td><p>0.25元</p></td><td><p>1.5元</p></td><td><p>100万Token</p></td></tr><tr><td><p>qwen-flash-character-2026-02-26</p><blockquote><p><a href="../model-experience/text-generation-model/specialized-models/role-play.md#6034f997cde74">Session Cache</a>享有折扣</p></blockquote></td><td><p>0.18元</p></td><td><p>1.5元</p></td><td><p>无</p></td></tr></tbody></table>
 
 <a id="新加坡-62"></a>
 
@@ -4370,9 +4403,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | --- | --- | --- | --- |
 | qwen-plus-character | 全球 | 0.8元 | 2元 |
 
-<a id="日本-东京-17"></a>
+<a id="日本-东京-18"></a>
 
-<a id="日本-东京-17-h4"></a>
+<a id="日本-东京-18-h4"></a>
 
 #### 日本（东京）
 
@@ -4398,11 +4431,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 计费规则：按输入Token和输出Token计费。
 
-<a id="sec-tabs-124"></a>
+<a id="sec-tabs-125"></a>
 
-<a id="华北2-北京-118"></a>
+<a id="华北2-北京-119"></a>
 
-<a id="华北2-北京-118-h4"></a>
+<a id="华北2-北京-119-h4"></a>
 
 #### 华北2（北京）
 
@@ -4421,11 +4454,11 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 免费额度有效期：自开通百炼、模型发布或申请通过之日起 90 天内（以较晚者为准）。
 
-<a id="sec-tabs-125"></a>
+<a id="sec-tabs-126"></a>
 
-<a id="华北2-北京-119"></a>
+<a id="华北2-北京-120"></a>
 
-<a id="华北2-北京-119-h4"></a>
+<a id="华北2-北京-120-h4"></a>
 
 #### 华北2（北京）
 
@@ -4463,9 +4496,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | --- | --- | --- |
 | decision-model | 0.3元 | 无免费额度 |
 
-<a id="日本-东京-18"></a>
+<a id="日本-东京-19"></a>
 
-<a id="日本-东京-18-h4"></a>
+<a id="日本-东京-19-h4"></a>
 
 #### 日本（东京）
 

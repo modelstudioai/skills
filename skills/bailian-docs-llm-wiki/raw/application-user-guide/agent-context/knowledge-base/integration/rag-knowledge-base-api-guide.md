@@ -974,7 +974,7 @@ node kb_demo.mjs update
 
 <a id="ca254fff3dtxo"></a>
 
-[提交导入任务](../../../../application-api-reference/rag-api/rag-api-sync-jobs/rag-api-submit-sync-job.md)时，显式指定 `sourceType` 为 `DATA_CENTER_FILE`，用 `docIds` 指定新文件。省略 `sourceType` 可能导入整个数据中心的文件。
+[提交导入任务](../../../../application-api-reference/rag-api/rag-api-sync-jobs/rag-api-submit-sync-job.md)时，显式指定 `sourceType` 为 `DATA_CENTER_FILE`，用 `docIds` 指定新文件。省略 `sourceType` 时，系统会按建库时的数据源配置重新导入。
 
 <a id="92c470208d1dy"></a>
 

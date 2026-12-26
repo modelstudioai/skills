@@ -124,7 +124,7 @@ public class Main {
 }
 ```
 
-<a id="qwen-audio-tts-cosyvoice"></a>
+<a id="cosyvoice"></a>
 
 <a id="model-qwen-audio-tts-6bc2d05715bdk"></a>
 
@@ -134,9 +134,7 @@ public class Main {
 
 <a id="示例代码-2"></a>
 
-### Qwen-Audio-TTS / CosyVoice
-
-以下示例使用 Qwen-Audio-TTS。调用 CosyVoice 时，将 `model` 改为 `cosyvoice-v3-plus`，将 `voice` 改为 `longanyang`。
+### CosyVoice
 
 SDK提供了语音合成的关键接口，支持以下几种调用方式：
 
@@ -180,9 +178,9 @@ import java.nio.ByteBuffer;
 
 public class Main {
     // 模型
-    private static String model = "qwen-audio-3.0-tts-flash";
+    private static String model = "cosyvoice-v3-plus";
     // 音色
-    private static String voice = "longanhuan_v3.6";
+    private static String voice = "longanyang";
 
     public static void streamAudioDataToSpeaker() {
         // 请求参数
@@ -275,9 +273,9 @@ class TimeUtils {
 
 public class Main {
     // 模型
-    private static String model = "qwen-audio-3.0-tts-flash";
+    private static String model = "cosyvoice-v3-plus";
     // 音色
-    private static String voice = "longanhuan_v3.6";
+    private static String voice = "longanyang";
 
     public static void streamAudioDataToSpeaker() {
         CountDownLatch latch = new CountDownLatch(1);
@@ -411,8 +409,8 @@ public class Main {
             "可以听到接近同步的语音输出，", "极大地提升了交互体验，",
             "减少了用户等待时间。", "适用于调用大规模", "语言模型（LLM），以",
             "流式输入文本的方式", "进行语音合成的场景。"};
-    private static String model = "qwen-audio-3.0-tts-flash"; // 模型
-    private static String voice = "longanhuan_v3.6"; // 音色
+    private static String model = "cosyvoice-v3-plus"; // 模型
+    private static String voice = "longanyang"; // 音色
 
     public static void streamAudioDataToSpeaker() {
         // 配置回调函数
@@ -528,8 +526,8 @@ class TimeUtils {
 }
 
 public class Main {
-    private static String model = "qwen-audio-3.0-tts-flash"; // 模型
-    private static String voice = "longanhuan_v3.6"; // 音色
+    private static String model = "cosyvoice-v3-plus"; // 模型
+    private static String voice = "longanyang"; // 音色
 
     public static void streamAudioDataToSpeaker() throws NoApiKeyException {
         // 请求参数
@@ -609,8 +607,8 @@ public class Main {
             "可以听到接近同步的语音输出，", "极大地提升了交互体验，",
             "减少了用户等待时间。", "适用于调用大规模", "语言模型（LLM），以",
             "流式输入文本的方式", "进行语音合成的场景。"};
-    private static String model = "qwen-audio-3.0-tts-flash";
-    private static String voice = "longanhuan_v3.6";
+    private static String model = "cosyvoice-v3-plus";
+    private static String voice = "longanyang";
 
     public static void streamAudioDataToSpeaker() throws NoApiKeyException {
         // 模拟流式输入
@@ -687,7 +685,7 @@ public class Main {
 
 ## 请求参数
 
-<a id="cosyvoice"></a>
+<a id="cosyvoice-2"></a>
 
 ### CosyVoice
 
@@ -750,7 +748,19 @@ SpeechSynthesisParam param = SpeechSynthesisParam.builder()
 
 <a id="sdk-reference"></a>
 
+<a id="model-cosyvoice"></a>
+
 ## 接口参考
+
+<a id="speechsynthesizer"></a>
+
+<a id="model-qwen-audio-tts-h3-3k1w9m6p"></a>
+
+<a id="model-cosyvoice-h3-3k1w9m6p"></a>
+
+### SpeechSynthesizer
+
+**包路径**：`com.alibaba.dashscope.audio.ttsv2.SpeechSynthesizer`
 
 <a id="构造方法"></a>
 
@@ -758,7 +768,7 @@ SpeechSynthesisParam param = SpeechSynthesisParam.builder()
 
 <a id="shared-3"></a>
 
-### 构造方法
+#### 构造方法
 
 <a id="model-cosyvoice-h4-7k2m9p5r"></a>
 
@@ -779,7 +789,7 @@ public SpeechSynthesizer(SpeechSynthesisParam param, ResultCallback<SpeechSynthe
 
 <a id="shared-5"></a>
 
-### call() - 非流式/单向流式合成
+#### call() - 非流式/单向流式合成
 
 <a id="model-cosyvoice-h4-cv-call"></a>
 
@@ -805,7 +815,7 @@ public ByteBuffer call(String text)
 
 <a id="shared-7"></a>
 
-### streamingCall() - 双向流式合成
+#### streamingCall() - 双向流式合成
 
 <a id="model-cosyvoice-h4-cv-streaming"></a>
 
@@ -829,7 +839,7 @@ public void streamingCall(String text)
 
 <a id="shared-9"></a>
 
-### streamingComplete() - 结束双向流式调用
+#### streamingComplete() - 结束双向流式调用
 
 <a id="model-cosyvoice-h4-cv-sc-complete"></a>
 
@@ -849,7 +859,7 @@ public void streamingComplete()
 
 <a id="shared-11"></a>
 
-### callAsFlowable() - 单向流式合成（响应式）
+#### callAsFlowable() - 单向流式合成（响应式）
 
 <a id="model-cosyvoice-h4-cv-flowable"></a>
 
@@ -875,7 +885,7 @@ public Flowable<SpeechSynthesisResult> callAsFlowable(String text)
 
 <a id="shared-13"></a>
 
-### streamingCallAsFlowable() - 双向流式合成（响应式）
+#### streamingCallAsFlowable() - 双向流式合成（响应式）
 
 <a id="model-cosyvoice-h4-cv-sc-flowable"></a>
 
@@ -901,7 +911,7 @@ public Flowable<SpeechSynthesisResult> streamingCallAsFlowable(Flowable<String> 
 
 <a id="shared-15"></a>
 
-### getDuplexApi().close() - 关闭WebSocket连接
+#### getDuplexApi().close() - 关闭WebSocket连接
 
 <a id="model-cosyvoice-h4-cv-close"></a>
 
@@ -928,7 +938,7 @@ public boolean getDuplexApi().close(int code, String reason)
 
 <a id="shared-17"></a>
 
-### getLastRequestId() - 获取请求ID
+#### getLastRequestId() - 获取请求ID
 
 <a id="model-cosyvoice-h4-cv-reqid"></a>
 
@@ -948,7 +958,7 @@ public String getLastRequestId()
 
 <a id="shared-19"></a>
 
-### getFirstPackageDelay() - 获取首包延迟
+#### getFirstPackageDelay() - 获取首包延迟
 
 <a id="model-cosyvoice-h4-cv-delay"></a>
 
@@ -962,398 +972,17 @@ public long getFirstPackageDelay()
 
 **返回值**：`long`，首包延迟（ms），从发送第一包到收到首包结果。
 
-<a id="onevent-接收音频数据"></a>
-
-<a id="model-qwen-audio-tts-h4-cb-onevent"></a>
-
-<a id="shared-21"></a>
-
-### onEvent() - 接收音频数据
-
-<a id="model-cosyvoice-h4-cb-onevent"></a>
-
-**方法签名**：
-
-<a id="code-block-18"></a>
-
-```java
-public void onEvent(SpeechSynthesisResult result)
-```
-
-**参数说明**：
-
-| 参数 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `result` | [SpeechSynthesisResult](#tts-h3-8k2m9p5r) | 是 | 接收到合成事件时触发，包含音频帧、时间戳信息和输出信息（事件类型、原始文本等）。 |
-
-<a id="oncomplete-合成完成"></a>
-
-<a id="model-qwen-audio-tts-h4-cb-oncomplete"></a>
-
-<a id="shared-23"></a>
-
-### onComplete() - 合成完成
-
-<a id="model-cosyvoice-h4-cb-oncomplete"></a>
-
-**方法签名**：
-
-<a id="code-block-19"></a>
-
-```java
-public void onComplete()
-```
-
-语音合成完成时触发。
-
-<a id="onerror-错误处理"></a>
-
-<a id="model-qwen-audio-tts-h4-cb-onerror"></a>
-
-<a id="shared-25"></a>
-
-### onError() - 错误处理
-
-<a id="model-cosyvoice-h4-cb-onerror"></a>
-
-**方法签名**：
-
-<a id="code-block-20"></a>
-
-```java
-public void onError(Exception e)
-```
-
-**参数说明**：
-
-| 参数 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `e` | `Exception` | 是 | 发生错误时触发，包含异常信息。 |
-
-<a id="getaudioframe-获取音频数据帧"></a>
-
-<a id="model-qwen-audio-tts-h4-result-getframe"></a>
-
-<a id="shared-27"></a>
-
-### getAudioFrame() - 获取音频数据帧
-
-<a id="model-cosyvoice-h4-result-getframe"></a>
-
-**方法签名**：
-
-<a id="code-block-21"></a>
-
-```java
-public ByteBuffer getAudioFrame()
-```
-
-**返回值**：`ByteBuffer`，音频数据帧。
-
-<a id="gettimestamp-获取时间戳信息"></a>
-
-<a id="model-qwen-audio-tts-h4-result-getts"></a>
-
-<a id="shared-29"></a>
-
-### getTimestamp() - 获取时间戳信息
-
-<a id="model-cosyvoice-h4-result-getts"></a>
-
-**方法签名**：
-
-<a id="code-block-22"></a>
-
-```java
-public Sentence getTimestamp()
-```
-
-**返回值**：`Sentence`，时间戳信息。
-
-<a id="getoutput-获取输出信息"></a>
-
-<a id="model-qwen-audio-tts-h4-result-getoutput"></a>
-
-<a id="shared-31"></a>
-
-### getOutput() - 获取输出信息
-
-<a id="model-cosyvoice-h4-result-getoutput"></a>
-
-**方法签名**：
-
-<a id="code-block-23"></a>
-
-```java
-public JsonObject getOutput()
-```
-
-**返回值**：`com.google.gson.JsonObject`，合成事件的[输出信息](#model-qwen-audio-tts-h4-output-info)，包含事件类型和文本内容。需要SDK版本 >= 2.22.0。
-
-<a id="getbegintime-获取句子开始时间"></a>
-
-<a id="model-qwen-audio-tts-h5-sent-begin"></a>
-
-<a id="shared-33"></a>
-
-### getBeginTime() - 获取句子开始时间
-
-<a id="model-cosyvoice-h5-sent-begin"></a>
-
-**方法签名**：
-
-<a id="code-block-24"></a>
-
-```java
-public int getBeginTime()
-```
-
-**返回值**：句子开始时间，单位为ms。
-
-<a id="getendtime-获取句子结束时间"></a>
-
-<a id="model-qwen-audio-tts-h5-sent-end"></a>
-
-<a id="shared-35"></a>
-
-### getEndTime() - 获取句子结束时间
-
-<a id="model-cosyvoice-h5-sent-end"></a>
-
-**方法签名**：
-
-<a id="code-block-25"></a>
-
-```java
-public int getEndTime()
-```
-
-**返回值**：句子结束时间，单位为ms。
-
-<a id="getwords-获取字级别时间戳"></a>
-
-<a id="model-qwen-audio-tts-h5-sent-words"></a>
-
-<a id="shared-37"></a>
-
-### getWords() - 获取字级别时间戳
-
-<a id="model-cosyvoice-h5-sent-words"></a>
-
-**方法签名**：
-
-<a id="code-block-26"></a>
-
-```java
-public List<Word> getWords()
-```
-
-**返回值**：[Word](#tts-h4-word-ts)的`List`集合，批量获取字级别时间戳信息，可能为空。
-
-<a id="getbegintime-获取词开始时间"></a>
-
-<a id="model-qwen-audio-tts-h5-word-begin"></a>
-
-<a id="shared-39"></a>
-
-### getBeginTime() - 获取词开始时间
-
-<a id="model-cosyvoice-h5-word-begin"></a>
-
-**方法签名**：
-
-<a id="code-block-27"></a>
-
-```java
-public int getBeginTime()
-```
-
-**返回值**：词开始时间，单位为ms。
-
-<a id="getendtime-获取词结束时间"></a>
-
-<a id="model-qwen-audio-tts-h5-word-end"></a>
-
-<a id="shared-41"></a>
-
-### getEndTime() - 获取词结束时间
-
-<a id="model-cosyvoice-h5-word-end"></a>
-
-**方法签名**：
-
-<a id="code-block-28"></a>
-
-```java
-public int getEndTime()
-```
-
-**返回值**：词结束时间，单位为ms。
-
-<a id="gettext-获取文本信息"></a>
-
-<a id="model-qwen-audio-tts-h5-word-text"></a>
-
-<a id="shared-43"></a>
-
-### getText() - 获取文本信息
-
-<a id="model-cosyvoice-h5-word-text"></a>
-
-**方法签名**：
-
-<a id="code-block-29"></a>
-
-```java
-public String getText()
-```
-
-**返回值**：`String`，文本信息。
-
-<a id="getphonemes-获取音素级别时间戳"></a>
-
-<a id="model-qwen-audio-tts-h5-word-phonemes"></a>
-
-<a id="shared-45"></a>
-
-### getPhonemes() - 获取音素级别时间戳
-
-<a id="model-cosyvoice-h5-word-phonemes"></a>
-
-**方法签名**：
-
-<a id="code-block-30"></a>
-
-```java
-public List<Phoneme> getPhonemes()
-```
-
-**返回值**：[Phoneme](#tts-h4-phoneme-ts)的`List`集合，批量获取音素级别时间戳信息，可能为空。
-
-<a id="getbegintime-获取音素开始时间"></a>
-
-<a id="model-qwen-audio-tts-h5-ph-begin"></a>
-
-<a id="shared-47"></a>
-
-### getBeginTime() - 获取音素开始时间
-
-<a id="model-cosyvoice-h5-ph-begin"></a>
-
-**方法签名**：
-
-<a id="code-block-31"></a>
-
-```java
-public int getBeginTime()
-```
-
-**返回值**：音素开始时间，单位为ms。
-
-<a id="getendtime-获取音素结束时间"></a>
-
-<a id="model-qwen-audio-tts-h5-ph-end"></a>
-
-<a id="shared-49"></a>
-
-### getEndTime() - 获取音素结束时间
-
-<a id="model-cosyvoice-h5-ph-end"></a>
-
-**方法签名**：
-
-<a id="code-block-32"></a>
-
-```java
-public int getEndTime()
-```
-
-**返回值**：音素结束时间，单位为ms。
-
-<a id="gettext-获取文本信息-2"></a>
-
-<a id="model-qwen-audio-tts-h5-ph-text"></a>
-
-<a id="shared-51"></a>
-
-### getText() - 获取文本信息
-
-<a id="model-cosyvoice-h5-ph-text"></a>
-
-**方法签名**：
-
-<a id="code-block-33"></a>
-
-```java
-public String getText()
-```
-
-**返回值**：`String`，文本信息。
-
-<a id="gettone-获取音调"></a>
-
-<a id="model-qwen-audio-tts-h5-ph-tone"></a>
-
-<a id="shared-53"></a>
-
-### getTone() - 获取音调
-
-<a id="model-cosyvoice-h5-ph-tone"></a>
-
-**方法签名**：
-
-<a id="code-block-34"></a>
-
-```java
-public int getTone()
-```
-
-**返回值**：音调。
-
--   英文中，0、1、2分别代表轻音、重音和次重音。
--   拼音中，1、2、3、4、5分别代表一声、二声、三声、四声和轻声。
-
-<a id="输出信息-output"></a>
-
-<a id="model-qwen-audio-tts-h4-output-info"></a>
-
-<a id="shared-55"></a>
-
-### 输出信息（`output`）
-
-<a id="model-cosyvoice-h4-output-info"></a>
-
-`getOutput()`返回`JsonObject`，封装了合成事件的输出信息。在`onEvent`回调或Flowable流中获取。包含以下字段：
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `type` | `String` | 事件类型。取值：`sentence-begin`（句子开始，返回待合成的文本内容）、`sentence-synthesis`（标识音频数据块，表示当前正在合成音频）、`sentence-end`（句子结束，返回文本内容和字级别时间戳）。 |
-| `original_text` | `String` | 当前句子的原始文本内容。在`sentence-begin`和`sentence-end`事件中返回。 |
-| `sentence` | `JsonObject` | 句子信息，包含句子编号（`index`）和字级别时间戳（`words`）。在`sentence-end`事件中包含完整的字级别时间戳信息。 |
-
-<a id="cosyvoice-2"></a>
-
-<a id="model-cosyvoice"></a>
-
-### CosyVoice
-
-<a id="speechsynthesizer"></a>
-
-<a id="model-cosyvoice-h3-3k1w9m6p"></a>
-
-#### SpeechSynthesizer
-
-**包路径**：`com.alibaba.dashscope.audio.ttsv2.SpeechSynthesizer`
+<a id="streamingcancel-取消双向流式调用"></a>
 
 <a id="streamingcancel-取消双向流式调用-2"></a>
 
 <a id="model-cosyvoice-h4-cv-sc-cancel"></a>
 
-##### streamingCancel() - 取消双向流式调用
+#### streamingCancel() - 取消双向流式调用
 
 **方法签名**：
 
-<a id="code-block-35"></a>
+<a id="code-block-18"></a>
 
 ```java
 public void streamingCancel()
@@ -1374,46 +1003,415 @@ public void streamingCancel()
 
 <a id="resultcallback"></a>
 
+<a id="model-qwen-audio-tts-h3-8m9k5p2r"></a>
+
 <a id="model-cosyvoice-h3-8m9k5p2r"></a>
 
-#### ResultCallback
+### ResultCallback
 
 **包路径**：`com.alibaba.dashscope.common.ResultCallback`
 
+<a id="onevent-接收音频数据"></a>
+
+<a id="model-qwen-audio-tts-h4-cb-onevent"></a>
+
+<a id="shared-21"></a>
+
+#### onEvent() - 接收音频数据
+
+<a id="model-cosyvoice-h4-cb-onevent"></a>
+
+**方法签名**：
+
+<a id="code-block-19"></a>
+
+```java
+public void onEvent(SpeechSynthesisResult result)
+```
+
+**参数说明**：
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `result` | [SpeechSynthesisResult](#tts-h3-8k2m9p5r) | 是 | 接收到合成事件时触发，包含音频帧、时间戳信息和输出信息（事件类型、原始文本等）。 |
+
+<a id="oncomplete-合成完成"></a>
+
+<a id="model-qwen-audio-tts-h4-cb-oncomplete"></a>
+
+<a id="shared-23"></a>
+
+#### onComplete() - 合成完成
+
+<a id="model-cosyvoice-h4-cb-oncomplete"></a>
+
+**方法签名**：
+
+<a id="code-block-20"></a>
+
+```java
+public void onComplete()
+```
+
+语音合成完成时触发。
+
+<a id="onerror-错误处理"></a>
+
+<a id="model-qwen-audio-tts-h4-cb-onerror"></a>
+
+<a id="shared-25"></a>
+
+#### onError() - 错误处理
+
+<a id="model-cosyvoice-h4-cb-onerror"></a>
+
+**方法签名**：
+
+<a id="code-block-21"></a>
+
+```java
+public void onError(Exception e)
+```
+
+**参数说明**：
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `e` | `Exception` | 是 | 发生错误时触发，包含异常信息。 |
+
 <a id="speechsynthesisresult"></a>
 
-<a id="model-cosyvoice-h3-8k2m9p5r"></a>
+<a id="model-qwen-audio-tts-h3-8k2m9p5r"></a>
 
 <a id="tts-h3-8k2m9p5r"></a>
 
-#### SpeechSynthesisResult
+<a id="model-cosyvoice-h3-8k2m9p5r"></a>
+
+### SpeechSynthesisResult
 
 **包路径**：`com.alibaba.dashscope.audio.tts.SpeechSynthesisResult`
 
+<a id="getaudioframe-获取音频数据帧"></a>
+
+<a id="model-qwen-audio-tts-h4-result-getframe"></a>
+
+<a id="shared-27"></a>
+
+#### getAudioFrame() - 获取音频数据帧
+
+<a id="model-cosyvoice-h4-result-getframe"></a>
+
+**方法签名**：
+
+<a id="code-block-22"></a>
+
+```java
+public ByteBuffer getAudioFrame()
+```
+
+**返回值**：`ByteBuffer`，音频数据帧。
+
+<a id="gettimestamp-获取时间戳信息"></a>
+
+<a id="model-qwen-audio-tts-h4-result-getts"></a>
+
+<a id="shared-29"></a>
+
+#### getTimestamp() - 获取时间戳信息
+
+<a id="model-cosyvoice-h4-result-getts"></a>
+
+**方法签名**：
+
+<a id="code-block-23"></a>
+
+```java
+public Sentence getTimestamp()
+```
+
+**返回值**：`Sentence`，时间戳信息。
+
+<a id="getoutput-获取输出信息"></a>
+
+<a id="model-qwen-audio-tts-h4-result-getoutput"></a>
+
+<a id="shared-31"></a>
+
+#### getOutput() - 获取输出信息
+
+<a id="model-cosyvoice-h4-result-getoutput"></a>
+
+**方法签名**：
+
+<a id="code-block-24"></a>
+
+```java
+public JsonObject getOutput()
+```
+
+**返回值**：`com.google.gson.JsonObject`，合成事件的[输出信息](#model-qwen-audio-tts-h4-output-info)，包含事件类型和文本内容。需要SDK版本 >= 2.22.0。
+
+<a id="句子级别时间戳信息-sentence"></a>
+
 <a id="句子级别时间戳信息-sentence-2"></a>
+
+<a id="model-qwen-audio-tts-h4-sentence-ts"></a>
 
 <a id="model-cosyvoice-h4-sentence-ts"></a>
 
-##### 句子级别时间戳信息（`Sentence`）
+<a id="句子级别时间戳信息-sentence-2-2"></a>
+
+#### 句子级别时间戳信息（`Sentence`）
 
 `Sentence`封装了句子级别时间戳信息。
 
+<a id="model-qwen-audio-tts-h5-sent-begin"></a>
+
+<a id="shared-33"></a>
+
+##### getBeginTime() - 获取句子开始时间
+
+<a id="model-cosyvoice-h5-sent-begin"></a>
+
+**方法签名**：
+
+<a id="code-block-25"></a>
+
+```java
+public int getBeginTime()
+```
+
+**返回值**：句子开始时间，单位为ms。
+
+<a id="model-qwen-audio-tts-h5-sent-end"></a>
+
+<a id="shared-35"></a>
+
+##### getEndTime() - 获取句子结束时间
+
+<a id="model-cosyvoice-h5-sent-end"></a>
+
+**方法签名**：
+
+<a id="code-block-26"></a>
+
+```java
+public int getEndTime()
+```
+
+**返回值**：句子结束时间，单位为ms。
+
+<a id="model-qwen-audio-tts-h5-sent-words"></a>
+
+<a id="shared-37"></a>
+
+##### getWords() - 获取字级别时间戳
+
+<a id="model-cosyvoice-h5-sent-words"></a>
+
+**方法签名**：
+
+<a id="code-block-27"></a>
+
+```java
+public List<Word> getWords()
+```
+
+**返回值**：[Word](#tts-h4-word-ts)的`List`集合，批量获取字级别时间戳信息，可能为空。
+
+<a id="字级别时间戳信息-word"></a>
+
 <a id="字级别时间戳信息-word-2"></a>
 
-<a id="model-cosyvoice-h4-word-ts"></a>
+<a id="model-qwen-audio-tts-h4-word-ts"></a>
 
 <a id="tts-h4-word-ts"></a>
 
-##### 字级别时间戳信息（`Word`）
+<a id="model-cosyvoice-h4-word-ts"></a>
+
+<a id="字级别时间戳信息-word-2-2"></a>
+
+#### 字级别时间戳信息（`Word`）
 
 `Word`封装了字级别时间戳信息。
 
+<a id="model-qwen-audio-tts-h5-word-begin"></a>
+
+<a id="shared-39"></a>
+
+##### getBeginTime() - 获取词开始时间
+
+<a id="model-cosyvoice-h5-word-begin"></a>
+
+**方法签名**：
+
+<a id="code-block-28"></a>
+
+```java
+public int getBeginTime()
+```
+
+**返回值**：词开始时间，单位为ms。
+
+<a id="model-qwen-audio-tts-h5-word-end"></a>
+
+<a id="shared-41"></a>
+
+##### getEndTime() - 获取词结束时间
+
+<a id="model-cosyvoice-h5-word-end"></a>
+
+**方法签名**：
+
+<a id="code-block-29"></a>
+
+```java
+public int getEndTime()
+```
+
+**返回值**：词结束时间，单位为ms。
+
+<a id="model-qwen-audio-tts-h5-word-text"></a>
+
+<a id="shared-43"></a>
+
+##### getText() - 获取文本信息
+
+<a id="model-cosyvoice-h5-word-text"></a>
+
+**方法签名**：
+
+<a id="code-block-30"></a>
+
+```java
+public String getText()
+```
+
+**返回值**：`String`，文本信息。
+
+<a id="model-qwen-audio-tts-h5-word-phonemes"></a>
+
+<a id="shared-45"></a>
+
+##### getPhonemes() - 获取音素级别时间戳
+
+<a id="model-cosyvoice-h5-word-phonemes"></a>
+
+**方法签名**：
+
+<a id="code-block-31"></a>
+
+```java
+public List<Phoneme> getPhonemes()
+```
+
+**返回值**：[Phoneme](#tts-h4-phoneme-ts)的`List`集合，批量获取音素级别时间戳信息，可能为空。
+
+<a id="音素级别时间戳信息-phoneme"></a>
+
 <a id="音素级别时间戳信息-phoneme-2"></a>
 
-<a id="model-cosyvoice-h4-phoneme-ts"></a>
+<a id="model-qwen-audio-tts-h4-phoneme-ts"></a>
 
 <a id="tts-h4-phoneme-ts"></a>
 
-##### 音素级别时间戳信息（`Phoneme`）
+<a id="model-cosyvoice-h4-phoneme-ts"></a>
+
+<a id="音素级别时间戳信息-phoneme-2-2"></a>
+
+#### 音素级别时间戳信息（`Phoneme`）
 
 `Phoneme`封装了音素级别时间戳信息。
+
+<a id="model-qwen-audio-tts-h5-ph-begin"></a>
+
+<a id="shared-47"></a>
+
+##### getBeginTime() - 获取音素开始时间
+
+<a id="model-cosyvoice-h5-ph-begin"></a>
+
+**方法签名**：
+
+<a id="code-block-32"></a>
+
+```java
+public int getBeginTime()
+```
+
+**返回值**：音素开始时间，单位为ms。
+
+<a id="model-qwen-audio-tts-h5-ph-end"></a>
+
+<a id="shared-49"></a>
+
+##### getEndTime() - 获取音素结束时间
+
+<a id="model-cosyvoice-h5-ph-end"></a>
+
+**方法签名**：
+
+<a id="code-block-33"></a>
+
+```java
+public int getEndTime()
+```
+
+**返回值**：音素结束时间，单位为ms。
+
+<a id="model-qwen-audio-tts-h5-ph-text"></a>
+
+<a id="shared-51"></a>
+
+##### getText() - 获取文本信息
+
+<a id="model-cosyvoice-h5-ph-text"></a>
+
+**方法签名**：
+
+<a id="code-block-34"></a>
+
+```java
+public String getText()
+```
+
+**返回值**：`String`，文本信息。
+
+<a id="model-qwen-audio-tts-h5-ph-tone"></a>
+
+<a id="shared-53"></a>
+
+##### getTone() - 获取音调
+
+<a id="model-cosyvoice-h5-ph-tone"></a>
+
+**方法签名**：
+
+<a id="code-block-35"></a>
+
+```java
+public int getTone()
+```
+
+**返回值**：音调。
+
+-   英文中，0、1、2分别代表轻音、重音和次重音。
+-   拼音中，1、2、3、4、5分别代表一声、二声、三声、四声和轻声。
+
+<a id="输出信息-output"></a>
+
+<a id="model-qwen-audio-tts-h4-output-info"></a>
+
+<a id="shared-55"></a>
+
+#### 输出信息（`output`）
+
+<a id="model-cosyvoice-h4-output-info"></a>
+
+`getOutput()`返回`JsonObject`，封装了合成事件的输出信息。在`onEvent`回调或Flowable流中获取。包含以下字段：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `type` | `String` | 事件类型。取值：`sentence-begin`（句子开始，返回待合成的文本内容）、`sentence-synthesis`（标识音频数据块，表示当前正在合成音频）、`sentence-end`（句子结束，返回文本内容和字级别时间戳）。 |
+| `original_text` | `String` | 当前句子的原始文本内容。在`sentence-begin`和`sentence-end`事件中返回。 |
+| `sentence` | `JsonObject` | 句子信息，包含句子编号（`index`）和字级别时间戳（`words`）。在`sentence-end`事件中包含完整的字级别时间戳信息。 |

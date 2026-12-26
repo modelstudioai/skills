@@ -78,7 +78,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 
 **parameters 参数说明**
 
-<table><thead><tr><th><strong>参数</strong></th><th><strong>类型</strong></th><th><strong>是否必须</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>model</code></td><td><code>string</code></td><td>是</td><td>模型名称。</td></tr><tr><td><code>voice</code></td><td><code>string</code></td><td>是</td><td>语音合成所使用的音色。<ul><li><strong>系统音色</strong>：参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS音色列表</a></li><li><strong>复刻音色</strong>：通过声音复刻功能定制</li><li><strong>声音设计音色</strong>：通过声音设计功能定制</li></ul></td></tr><tr><td><code>format</code></td><td><code>string</code></td><td>否</td><td>音频编码格式。<p>取值范围：</p><ul><li>pcm</li><li>wav</li><li>mp3（默认）</li><li>opus</li></ul></td></tr><tr><td><code>enable_audio_decoder</code></td><td><code>BOOL</code></td><td>否</td><td>是否启用 SDK 内部解码器。默认值：<code>NO</code>。<p>仅在音频编码格式为 opus 或 mp3 时生效。启用后，SDK 将 opus 或 mp3 音频数据解码为 PCM 数据后返回。</p></td></tr><tr><td><code>volume</code></td><td><code>int</code></td><td>否</td><td>音量。<p>默认值：50。</p><p>取值范围：[0, 100]。</p></td></tr><tr><td><code>sample_rate</code></td><td><code>int</code></td><td>否</td><td>音频采样率（Hz）。<p>取值范围：8000, 16000, 22050（默认）, 24000, 44100, 48000。</p></td></tr><tr><td><code>rate</code></td><td><code>float</code></td><td>否</td><td>语速。<p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></td></tr><tr><td><code>pitch</code></td><td><code>float</code></td><td>否</td><td>音调。<p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></td></tr><tr><td><code>bit_rate</code></td><td><code>int</code></td><td>否</td><td>音频码率（kbps）。音频格式为mp3或opus时，支持通过<code>bit_rate</code>参数调整码率。<p>默认值：32。</p><p>取值范围：[6, 510]。</p></td></tr><tr><td><code>enable_ssml</code></td><td><code>boolean</code></td><td>否</td><td>是否开启SSML功能。<p>默认值：false。</p><ul><li>true：开启。</li><li>false：关闭。</li></ul><p>SSML 的使用限制（支持的模型、音色和接口），请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md#sl01_constraint_h3">使用限制</a>。</p></td></tr><tr><td><code>word_timestamp_enabled</code></td><td><code>boolean</code></td><td>否</td><td>是否开启字级别时间戳。<p>默认值：false。</p><p>仅在流式输出模式下可用。支持复刻音色；支持的系统音色请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS音色列表</a>。</p><blockquote><p>时间戳结果在<code>onStreamInputTtsEventCallback</code>的all_response中。</p></blockquote></td></tr><tr><td><code>seed</code></td><td><code>int</code></td><td>否</td><td>生成时使用的随机数种子，用于控制合成结果的随机性。在模型版本、文本、音色及其他参数均相同的前提下，使用相同的 <code>seed</code> 有助于获得相近的合成结果，但不保证结果完全一致。由于模型推理具有非确定性，合成音频的时长可能存在差异。<p>默认值0。</p><p>取值范围：[0, 65535]。</p></td></tr><tr><td><code>language_hints</code></td><td><code>array[string]</code></td><td>否</td><td><div><div><p><strong>说明</strong>使用 qwen-audio-3.1-tts-flash 的多语种与方言音色时，可通过此参数指定语种或方言。具体用法请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-language-hints">多语种与方言音色的设置方法</a>。</p></div></div><p>指定语音合成的目标语言，提升合成效果。</p><p>当数字、缩写、符号等朗读方式或者小语种合成效果不符合预期时使用，例如：</p><ul><li>数字朗读方式不符合预期，“hello, this is 110”读成“hello, this is one one zero”而非“hello, this is 幺幺零”</li><li>符号朗读不准确，“@”读成“艾特”而非“at”</li><li>小语种合成效果差，合成不自然</li></ul><a id="accordion-取值范围"></a><section><p>取值范围</p><div><ul><li><p>zh：中文</p></li><li><p>en：英语</p></li><li><p>fr：法语</p></li><li><p>de：德语</p></li><li><p>ja：日语</p></li><li><p>ko：韩语</p></li><li><p>ru：俄语</p></li><li><p>pt：葡萄牙语</p></li><li><p>th：泰语</p></li><li><p>id：印尼语</p></li><li><p>vi：越南语</p></li><li><p>es：西班牙语</p></li><li><p>it：意大利语</p></li><li><p>ms：马来西亚语</p></li><li><p>fil：菲律宾语</p></li><li><p>ar：阿拉伯语</p></li><li><p>other：其他语种（适用于 <code>qwen-audio-3.1-tts-flash</code>）</p><p>保加利亚语、荷兰语、匈牙利语、罗马尼亚语、丹麦语、克罗地亚语、希腊语、捷克语、挪威语、瑞典语、印地语、斯洛伐克语、芬兰语、乌尔都语、塞尔维亚语、墨西哥西班牙语、立陶宛语、拉脱维亚语、土耳其语、波斯语、希伯来语、蒙古语、斯洛文尼亚语、阿塞拜疆语、波兰语、加泰罗尼亚语、高棉语、巴西葡萄牙语、老挝语、格鲁吉亚语、南非荷兰语、尼泊尔语、白俄罗斯语、马拉雅拉姆语、卢森堡语、阿尔巴尼亚语、泰米尔语、僧伽罗语、泰卢固语、爱沙尼亚语、宿务语、波斯尼亚语、缅甸语、亚美尼亚语、拉丁语、冰岛语、马耳他语、斯瓦希里语、哈萨克语、塞舌尔克里奥尔语、乌克兰语。</p></li></ul></div></section><div><div><p><strong>说明</strong></p><ul><li>此参数为数组，但当前版本仅处理第一个元素，因此建议只传入一个值。</li><li>此参数用于指定语音合成的目标语言，该设置与声音复刻时的样本音频的语种无关。如需设置复刻任务的源语言，请参见<a href="voice-clone-design-http-api-b6a5abbe2d5d2730.md#h2-create">声音复刻API参考</a>。</li></ul></div></div></td></tr><tr><td><code>instruction</code></td><td><code>string</code></td><td>否</td><td>设置指令，用于控制方言、情感或角色等合成效果。<p>使用说明请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#12884a10929p9">指令控制</a>。</p></td></tr><tr><td><code>enable_aigc_tag</code></td><td><code>boolean</code></td><td>否</td><td>是否在生成的音频中添加AIGC隐性标识。设置为true时，会将隐性标识嵌入到支持格式（wav/mp3/opus）的音频中。<p>默认值：false。</p></td></tr><tr><td><code>aigc_propagator</code></td><td><code>string</code></td><td>否</td><td>设置AIGC隐性标识中的 <code>ContentPropagator</code> 字段，用于标识内容的传播者。仅在 <code>enable_aigc_tag</code> 为 <code>true</code> 时生效。<p>默认值：阿里云UID。</p></td></tr><tr><td><code>aigc_propagate_id</code></td><td><code>string</code></td><td>否</td><td>设置AIGC隐性标识中的 <code>PropagateID</code> 字段，用于唯一标识一次具体的传播行为。仅在 <code>enable_aigc_tag</code> 为 <code>true</code> 时生效。<p>默认值：本次语音合成请求Request ID。</p></td></tr><tr><td><code>hot_fix</code></td><td><code>object</code></td><td>否</td><td>文本热修复配置，用于自定义指定词语的发音或对待合成文本进行替换。<p>参数介绍：</p><ul><li>pronunciation：自定义发音。指定词语的拼音标注，用于纠正默认发音不准确的情况。</li><li>replace：文本替换。在语音合成前将指定词语替换为目标文本，替换后的文本将作为实际合成内容。</li></ul><p>示例：</p><a id="code-block-2"></a><pre class="language-json"><code>&quot;hot_fix&quot;: {
+<table><thead><tr><th><strong>参数</strong></th><th><strong>类型</strong></th><th><strong>是否必须</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>model</code></td><td><code>string</code></td><td>是</td><td>模型名称。</td></tr><tr><td><code>voice</code></td><td><code>string</code></td><td>是</td><td>语音合成所使用的音色。<ul><li><strong>系统音色</strong>：参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS音色列表</a></li><li><strong>复刻音色</strong>：通过声音复刻功能定制</li><li><strong>声音设计音色</strong>：通过声音设计功能定制</li></ul></td></tr><tr><td><code>format</code></td><td><code>string</code></td><td>否</td><td>音频编码格式。<p>取值范围：</p><ul><li>pcm</li><li>wav</li><li>mp3（默认）</li><li>opus</li></ul></td></tr><tr><td><code>enable_audio_decoder</code></td><td><code>BOOL</code></td><td>否</td><td>是否启用 SDK 内部解码器。默认值：<code>NO</code>。<p>仅在音频编码格式为 opus 或 mp3 时生效。启用后，SDK 将 opus 或 mp3 音频数据解码为 PCM 数据后返回。</p></td></tr><tr><td><code>volume</code></td><td><code>int</code></td><td>否</td><td>音量。<p>默认值：50。</p><p>取值范围：[0, 100]。</p></td></tr><tr><td><code>sample_rate</code></td><td><code>int</code></td><td>否</td><td>音频采样率（Hz）。<p>取值范围：8000, 16000, 22050（默认）, 24000, 44100, 48000。</p></td></tr><tr><td><code>rate</code></td><td><code>float</code></td><td>否</td><td>语速。<p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></td></tr><tr><td><code>pitch</code></td><td><code>float</code></td><td>否</td><td>音调。<p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></td></tr><tr><td><code>bit_rate</code></td><td><code>int</code></td><td>否</td><td>音频码率（kbps）。音频格式为mp3或opus时，支持通过<code>bit_rate</code>参数调整码率。<p>默认值：32。</p><p>取值范围：[6, 510]。</p></td></tr><tr><td><code>enable_ssml</code></td><td><code>boolean</code></td><td>否</td><td>是否开启SSML功能。<p>默认值：false。</p><ul><li>true：开启。</li><li>false：关闭。</li></ul><p>SSML 的使用限制（支持的模型、音色和接口），请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md#sl01_constraint_h3">使用限制</a>。</p></td></tr><tr><td><code>word_timestamp_enabled</code></td><td><code>boolean</code></td><td>否</td><td>是否开启字级别时间戳。<p>默认值：false。</p><p>仅在流式输出模式下可用。支持复刻音色；支持的系统音色请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS音色列表</a>。</p><blockquote><p>时间戳结果在<code>onStreamInputTtsEventCallback</code>的all_response中。</p></blockquote></td></tr><tr><td><code>seed</code></td><td><code>int</code></td><td>否</td><td>生成时使用的随机数种子，用于控制合成结果的随机性。在模型版本、文本、音色及其他参数均相同的前提下，使用相同的 <code>seed</code> 有助于获得相近的合成结果，但不保证结果完全一致。由于模型推理具有非确定性，合成音频的时长可能存在差异。<p>默认值0。</p><p>取值范围：[0, 65535]。</p></td></tr><tr><td><code>language_hints</code></td><td><code>array[string]</code></td><td>否</td><td><p>指定语音合成的目标语言或方言。</p><p>每次传入一个语种或方言代号，数组中只有第一个元素生效。</p><p>当数字、缩写、符号等朗读方式或者小语种合成效果不符合预期时使用，例如：</p><ul><li>数字朗读方式不符合预期，“hello, this is 110”读成“hello, this is one one zero”而非“hello, this is 幺幺零”</li><li>符号朗读不准确，“@”读成“艾特”而非“at”</li><li>小语种合成效果差，合成不自然</li></ul><a id="accordion-语种取值范围"></a><section><p>语种取值范围</p><div><ul><li><p>zh：中文</p></li><li><p>en：英语</p></li><li><p>fr：法语</p></li><li><p>de：德语</p></li><li><p>ja：日语</p></li><li><p>ko：韩语</p></li><li><p>ru：俄语</p></li><li><p>pt：葡萄牙语</p></li><li><p>th：泰语</p></li><li><p>id：印尼语</p></li><li><p>vi：越南语</p></li><li><p>es：西班牙语</p></li><li><p>it：意大利语</p></li><li><p>ms：马来西亚语</p></li><li><p>fil：菲律宾语</p></li><li><p>ar：阿拉伯语</p></li><li><p>other：其他语种（适用于 <code>qwen-audio-3.1-tts-flash</code>）</p><p>保加利亚语、荷兰语、匈牙利语、罗马尼亚语、丹麦语、克罗地亚语、希腊语、捷克语、挪威语、瑞典语、印地语、斯洛伐克语、芬兰语、乌尔都语、塞尔维亚语、墨西哥西班牙语、立陶宛语、拉脱维亚语、土耳其语、波斯语、希伯来语、蒙古语、斯洛文尼亚语、阿塞拜疆语、波兰语、加泰罗尼亚语、高棉语、巴西葡萄牙语、老挝语、格鲁吉亚语、南非荷兰语、尼泊尔语、白俄罗斯语、马拉雅拉姆语、卢森堡语、阿尔巴尼亚语、泰米尔语、僧伽罗语、泰卢固语、爱沙尼亚语、宿务语、波斯尼亚语、缅甸语、亚美尼亚语、拉丁语、冰岛语、马耳他语、斯瓦希里语、哈萨克语、塞舌尔克里奥尔语、乌克兰语。</p></li></ul></div></section><a id="accordion-方言取值范围"></a><section><p>方言取值范围</p><div><p>适用于 qwen-audio-3.1-tts-flash 的<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-multilingual">多语种与方言音色</a>。具体支持的方言以所选音色为准。</p><ul><li>广东话：<code>zh-yue</code></li><li>东北话：<code>zh-ne</code></li><li>甘肃话：<code>zh-gs</code></li><li>贵州话：<code>zh-gz</code></li><li>河南话：<code>zh-ha</code></li><li>河北话：<code>zh-he</code></li><li>湖北话：<code>zh-hb</code></li><li>湖南话：<code>zh-hn</code></li><li>宁夏话：<code>zh-nx</code></li><li>陕西话：<code>zh-sx</code></li><li>山西话：<code>zh-shan</code></li><li>山东话：<code>zh-sd</code></li><li>青岛话：<code>zh-qd</code></li><li>四川话：<code>zh-sc</code></li><li>重庆话：<code>zh-cq</code></li><li>云南话：<code>zh-yn</code></li><li>江西话：<code>zh-jx</code></li><li>浙江话：<code>zh-zj</code></li><li>宁波话：<code>zh-nb</code></li><li>上海话：<code>zh-sh</code></li></ul><p>例如，合成上海话时，传入 <code>[&quot;zh-sh&quot;]</code>。</p><p>同时使用 <code>instruction</code> 时，可用它控制语气或情感，不要再指定语种或方言。</p></div></section><div><div><p><strong>说明</strong>此参数用于指定语音合成的目标语言，该设置与声音复刻时的样本音频的语种无关。如需设置复刻任务的源语言，请参见<a href="voice-clone-design-http-api-b6a5abbe2d5d2730.md#h2-create">声音复刻API参考</a>。</p></div></div></td></tr><tr><td><code>instruction</code></td><td><code>string</code></td><td>否</td><td>设置指令，用于控制方言、情感或角色等合成效果。<p>使用说明请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#12884a10929p9">指令控制</a>。</p></td></tr><tr><td><code>enable_aigc_tag</code></td><td><code>boolean</code></td><td>否</td><td>是否在生成的音频中添加AIGC隐性标识。设置为true时，会将隐性标识嵌入到支持格式（wav/mp3/opus）的音频中。<p>默认值：false。</p></td></tr><tr><td><code>aigc_propagator</code></td><td><code>string</code></td><td>否</td><td>设置AIGC隐性标识中的 <code>ContentPropagator</code> 字段，用于标识内容的传播者。仅在 <code>enable_aigc_tag</code> 为 <code>true</code> 时生效。<p>默认值：阿里云UID。</p></td></tr><tr><td><code>aigc_propagate_id</code></td><td><code>string</code></td><td>否</td><td>设置AIGC隐性标识中的 <code>PropagateID</code> 字段，用于唯一标识一次具体的传播行为。仅在 <code>enable_aigc_tag</code> 为 <code>true</code> 时生效。<p>默认值：本次语音合成请求Request ID。</p></td></tr><tr><td><code>hot_fix</code></td><td><code>object</code></td><td>否</td><td>文本热修复配置，用于自定义指定词语的发音或对待合成文本进行替换。<p>参数介绍：</p><ul><li>pronunciation：自定义发音。指定词语的拼音标注，用于纠正默认发音不准确的情况。</li><li>replace：文本替换。在语音合成前将指定词语替换为目标文本，替换后的文本将作为实际合成内容。</li></ul><p>示例：</p><a id="code-block-2"></a><pre class="language-json"><code>&quot;hot_fix&quot;: {
   &quot;pronunciation&quot;: [
     {&quot;天气&quot;: &quot;tian1 qi4&quot;}
   ],
@@ -94,7 +94,31 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 
 <a id="sdk-reference"></a>
 
+<a id="model-qwen-audio-tts"></a>
+
 ## 接口参考
+
+<a id="使用流程"></a>
+
+<a id="model-qwen-audio-tts-h3flowios"></a>
+
+### 使用流程
+
+Qwen-Audio-TTS 支持一次性输入和流式输入两种调用方式。
+
+**一次性输入**：适用于短文本合成、需要使用 [SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md) 标记语言的场景。
+
+1.  `playStreamInputTts()` 或 `asyncPlayStreamInputTts()` - 发送一段完整的待合成文本并开始语音合成。前者为同步请求，合成完成后返回；后者为异步请求，发起合成后立即返回
+2.  `onStreamInputTtsDataCallback()` - 接收音频数据
+3.  `TTS_EVENT_SYNTHESIS_COMPLETE` - 语音合成结束
+
+**流式输入**：适用于实时对话、长文本"边说边合"的场景。此方式不支持 [SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md) 标记语言。
+
+1.  `startStreamInputTts()` - 初始化SDK，设置回调接口和连接参数
+2.  `sendStreamInputTts()` - 持续发送待合成文本
+3.  `onStreamInputTtsDataCallback()` - 接收音频数据
+4.  `stopStreamInputTts()` 或 `asyncStopStreamInputTts()` - 发送合成结束请求。前者为同步请求，等待合成完成后返回；后者为异步请求，发起请求后立即返回
+5.  `TTS_EVENT_SYNTHESIS_COMPLETE` - 语音合成结束
 
 <a id="neonui"></a>
 
@@ -112,13 +136,57 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 -   回调驱动：通过 `StreamInputTtsDelegate` 协议接收事件和数据
 -   JSON 配置：参数通过 JSON 字符串传递
 
+<a id="startstreaminputtts"></a>
+
+<a id="model-qwen-audio-tts-8c10225a80wsk"></a>
+
+#### startStreamInputTts
+
+启动流式语音合成任务，与服务端建立连接。
+
+**方法签名**
+
+<a id="code-block-3"></a>
+
+```text
+- (int) startStreamInputTts:(const char *)ticket parameters:(const char *)parameters sessionId:(const char *)sessionId logLevel:(NuiSdkLogLevel)logLevel saveLog:(BOOL)saveLog;
+```
+
+**参数说明**
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `ticket` | `char*` | JSON字符串，包含鉴权、连接和调试参数。 |
+| `parameters` | `char*` | JSON字符串，包含语音合成的具体效果参数。 |
+| `sessionId` | `char*` | 客户端指定的会话ID。若不传入，服务端将自动生成。 |
+| `logLevel` | [NuiSdkLogLevel](#model-qwen-audio-tts-h2nuisdkloglevel) | 控制SDK自身日志的打印级别。 |
+| `saveLog` | `BOOL` | 是否保存本地日志。若为`YES`，须通过`debug_path`指定路径，并可通过`max_log_file_size`设置文件大小。 |
+
+**ticket JSON示例：**以下为 JSON 字符串示例，参数未完整列出。请按实际需求在编码时补充：
+
+<a id="code-block-4"></a>
+
+```json
+{
+  "url": "wss://dashscope.aliyuncs.com/api-ws/v1/inference",
+  "apikey": "st-****",
+  "device_id": "my_device_id"
+}
+```
+
+**ticket 参数说明**
+
+<table><thead><tr><th><strong>参数</strong></th><th><strong>类型</strong></th><th><strong>是否必须</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>url</code></td><td><code>string</code></td><td>是</td><td>服务地址：<ul><li><code>wss://dashscope.aliyuncs.com/api-ws/v1/inference</code></li><li>华北2（北京）：<code>wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference</code></li><li>新加坡：<code>wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inference</code></li></ul><p>调用时，请将 <code>{WorkspaceId}</code> 替换为真实的 <a href="../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain">Workspace ID</a>。</p></td></tr><tr><td><code>apikey</code></td><td><code>string</code></td><td>是</td><td>API Key。建议使用时效性短、安全性更高的<a href="../model-api-reference/more-about-models/generate-temporary-api-key.md">临时API Key</a>，以降低长期有效Key泄露的风险。</td></tr><tr><td><code>device_id</code></td><td><code>string</code></td><td>是</td><td>用于标识终端用户的唯一字符串，可设为应用内用户ID或客户端生成的设备唯一标识符。此ID主要用于日志追踪和问题排查。</td></tr><tr><td><code>complete_waiting_ms</code></td><td><code>int</code></td><td>否</td><td>调用<code>stopStreamInputTts</code>接口后，等待合成完成事件（<code>TTS_EVENT_SYNTHESIS_COMPLETE</code>）的超时时间（毫秒）。<p>默认值：10000。</p></td></tr><tr><td><code>debug_path</code></td><td><code>string</code></td><td>否</td><td>日志文件的存储路径。<p>此参数仅在调用<code>startStreamInputTts</code>、<code>playStreamInputTts</code>或<code>asyncPlayStreamInputTts</code>接口时将<code>saveLog</code>设为YES时生效。此时必须设置日志文件路径，否则将报错。</p><p>本地最多保留两个日志文件。</p></td></tr><tr><td><code>max_log_file_size</code></td><td><code>int</code></td><td>否</td><td>设定日志文件的最大字节数。<p>此参数仅在调用<code>startStreamInputTts</code>、<code>playStreamInputTts</code>或<code>asyncPlayStreamInputTts</code>接口时将<code>saveLog</code>设为YES时生效。</p><p>默认值：104857600（100 * 1024 * 1024 字节，即 100MiB）。</p></td></tr><tr><td><code>log_track_level</code></td><td><code>int</code></td><td>否</td><td>控制通过日志回调（<code>onStreamInputTtsLogTrackCallback</code>）对外发送的日志内容的过滤级别。<p>默认值：2。</p><p>取值范围：</p><ul><li>0：LOG_LEVEL_VERBOSE</li><li>1：LOG_LEVEL_DEBUG</li><li>2：LOG_LEVEL_INFO</li><li>3：LOG_LEVEL_WARNING</li><li>4：LOG_LEVEL_ERROR</li><li>5：LOG_LEVEL_NONE（表示关闭此功能）</li></ul><p>注意：<code>log_track_level</code>与<code>logLevel</code>（通过<code>startStreamInputTts</code>、<code>playStreamInputTts</code>或<code>asyncPlayStreamInputTts</code>接口设置）共同决定最终回调的日志。一条日志的级别数值必须同时大于或等于<code>log_track_level</code>和<code>logLevel</code>的值，才会被回调。例如，<code>log_track_level</code>设为2 (INFO)，<code>logLevel</code>设为3 (WARNING)，则只有WARNING及以上级别（数值&gt;=3）的日志才会被回调。</p></td></tr></tbody></table>
+
+请求参数见 [本模型的参数说明](#tts-params-qwen-audio-tts)。
+
 <a id="sendstreaminputtts"></a>
 
 <a id="model-qwen-audio-tts-9e9bf0b955cit"></a>
 
 <a id="shared-3"></a>
 
-### sendStreamInputTts
+#### sendStreamInputTts
 
 <a id="model-cosyvoice-9e9bf0b955cit"></a>
 
@@ -130,7 +198,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 
 **方法签名**
 
-<a id="code-block-3"></a>
+<a id="code-block-5"></a>
 
 ```text
 - (int) sendStreamInputTts:(const char *)text;
@@ -148,7 +216,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 
 <a id="shared-5"></a>
 
-### stopStreamInputTts
+#### stopStreamInputTts
 
 <a id="model-cosyvoice-eec84caadcq73"></a>
 
@@ -158,7 +226,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 
 **方法签名**
 
-<a id="code-block-4"></a>
+<a id="code-block-6"></a>
 
 ```text
 - (int) stopStreamInputTts;
@@ -170,7 +238,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 
 <a id="shared-7"></a>
 
-### asyncStopStreamInputTts
+#### asyncStopStreamInputTts
 
 <a id="model-cosyvoice-20ff030ae9j4f"></a>
 
@@ -180,7 +248,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 
 **方法签名**
 
-<a id="code-block-5"></a>
+<a id="code-block-7"></a>
 
 ```text
 - (int) asyncStopStreamInputTts;
@@ -192,7 +260,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 
 <a id="shared-9"></a>
 
-### cancelStreamInputTts
+#### cancelStreamInputTts
 
 <a id="model-cosyvoice-20bb6c23b6ngx"></a>
 
@@ -200,7 +268,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 
 **方法签名**
 
-<a id="code-block-6"></a>
+<a id="code-block-8"></a>
 
 ```text
 - (int) cancelStreamInputTts;
@@ -212,7 +280,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 
 <a id="shared-11"></a>
 
-### playStreamInputTts
+#### playStreamInputTts
 
 <a id="model-cosyvoice-be00eb5c18hnz"></a>
 
@@ -222,7 +290,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 
 **方法签名**
 
-<a id="code-block-7"></a>
+<a id="code-block-9"></a>
 
 ```text
 - (int) playStreamInputTts:(const char *)ticket parameters:(const char *)parameters text:(const char *)text sessionId:(const char *)sessionId logLevel:(NuiSdkLogLevel)logLevel saveLog:(BOOL)saveLog;
@@ -242,7 +310,7 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 
 <a id="shared-13"></a>
 
-### asyncPlayStreamInputTts
+#### asyncPlayStreamInputTts
 
 <a id="model-cosyvoice-2d43b13c45u3g"></a>
 
@@ -252,7 +320,7 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 
 **方法签名**
 
-<a id="code-block-8"></a>
+<a id="code-block-10"></a>
 
 ```text
 - (int) asyncPlayStreamInputTts:(const char *)ticket parameters:(const char *)parameters text:(const char *)text sessionId:(const char *)sessionId logLevel:(NuiSdkLogLevel)logLevel saveLog:(BOOL)saveLog;
@@ -266,19 +334,27 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 | --- | --- | --- |
 | `text` | `char*` | 待合成文本。支持[SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md)。 |
 
+<a id="streaminputttsdelegate"></a>
+
+<a id="model-qwen-audio-tts-h2streamdel"></a>
+
+### StreamInputTtsDelegate
+
+Qwen-Audio-TTS 流式语音合成回调协议，用于接收合成事件、音频数据和日志。
+
 <a id="onstreaminputttseventcallback-监听事件"></a>
 
 <a id="model-qwen-audio-tts-bea29bbafcosq"></a>
 
 <a id="shared-15"></a>
 
-### onStreamInputTtsEventCallback：监听事件
+#### onStreamInputTtsEventCallback：监听事件
 
 <a id="model-cosyvoice-bea29bbafcosq"></a>
 
 **方法签名**
 
-<a id="code-block-9"></a>
+<a id="code-block-11"></a>
 
 ```text
 - (void)onStreamInputTtsEventCallback:(StreamInputTtsCallbackEvent)event taskId:(char*)taskid sessionId:(char*)sessionId ret_code:(int)ret_code error_msg:(char*)error_msg timestamp:(char*)timestamp all_response:(char*)all_response;
@@ -302,7 +378,7 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 
 <a id="shared-17"></a>
 
-### onStreamInputTtsDataCallback：监听音频数据
+#### onStreamInputTtsDataCallback：监听音频数据
 
 <a id="model-cosyvoice-3e08f471e8fo7"></a>
 
@@ -310,7 +386,7 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 
 **方法签名**
 
-<a id="code-block-10"></a>
+<a id="code-block-12"></a>
 
 ```text
 - (void)onStreamInputTtsDataCallback:(char*)buffer len:(int)len;
@@ -326,7 +402,7 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 
 <a id="shared-19"></a>
 
-### onStreamInputTtsLogTrackCallback：监听追踪日志
+#### onStreamInputTtsLogTrackCallback：监听追踪日志
 
 <a id="model-cosyvoice-957865bad0qy7"></a>
 
@@ -334,7 +410,7 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 
 **方法签名**
 
-<a id="code-block-11"></a>
+<a id="code-block-13"></a>
 
 ```text
 - (void)onStreamInputTtsLogTrackCallback:(NuiSdkLogLevel)level
@@ -347,6 +423,28 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 | --- | --- | --- |
 | `level` | `NuiSdkLogLevel` | 日志级别。 |
 | `log` | `char*` | 日志内容。 |
+
+<a id="streaminputttscallbackevent"></a>
+
+<a id="model-qwen-audio-tts-h2streamevent"></a>
+
+<a id="tts-h2streamevent"></a>
+
+### StreamInputTtsCallbackEvent
+
+Qwen-Audio-TTS 流式语音合成事件类型枚举。
+
+<table><thead><tr><th><strong>事件</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>TTS_EVENT_SYNTHESIS_STARTED</code></td><td>表示服务端已成功接收请求并开始处理。通常在此事件后，<code>onStreamInputTtsDataCallback</code>将很快开始返回第一批音频数据。</td></tr><tr><td><code>TTS_EVENT_SENTENCE_SYNTHESIS</code></td><td>语音合成运行过程中的信息，包括计费信息等。</td></tr><tr><td><code>TTS_EVENT_SYNTHESIS_COMPLETE</code></td><td>表示服务端已发送完全部音频数据，此后 <code>onStreamInputTtsDataCallback</code>将不会再被调用。收到此事件是数据流结束的明确信号。</td></tr><tr><td><code>TTS_EVENT_TASK_FAILED</code></td><td>表示任务失败。此时可从<code>onStreamInputTtsEventCallback</code>的all_response获得task_id、error_code、error_message用于判断具体错误。<a id="code-block-14"></a><pre class="language-json"><code>{
+  &quot;header&quot;: {
+      &quot;task_id&quot;: &quot;2bf83b9a-baeb-4fda-8d9a-xxxxxxxxxxxx&quot;,
+      &quot;event&quot;: &quot;task-failed&quot;,
+      &quot;error_code&quot;: &quot;InvalidParameter&quot;,
+      &quot;error_message&quot;: &quot;[tts:]Engine return error code: 418&quot;,
+      &quot;attributes&quot;: {}
+  },
+  &quot;payload&quot;: {}
+}
+</code></pre></td></tr></tbody></table>
 
 <a id="nuisdkloglevel"></a>
 
@@ -369,13 +467,19 @@ SDK 日志级别枚举，用于控制日志输出。
 | 4：LOG\_LEVEL\_ERROR | 错误级别日志。 |
 | 5：LOG\_LEVEL\_NONE | 关闭日志输出。 |
 
+<a id="高级功能"></a>
+
+<a id="model-qwen-audio-tts-c628a837529t1"></a>
+
+### 高级功能
+
 <a id="ssml-标记语言"></a>
 
 <a id="model-qwen-audio-tts-f01a7c4dcfw2d"></a>
 
 <a id="shared-27"></a>
 
-### SSML 标记语言
+#### SSML 标记语言
 
 <a id="model-cosyvoice-f01a7c4dcfw2d"></a>
 
@@ -393,121 +497,10 @@ SDK 日志级别枚举，用于控制日志输出。
 
 <a id="shared-29"></a>
 
-### 数学表达式
+#### 数学表达式
 
 <a id="model-cosyvoice-d0191ed1a3uhf"></a>
 
 **目的**：使模型能够正确朗读常见的数学公式和表达式。
 
 **使用方法**：直接在 `text` 参数中传入包含 LaTeX 格式的数学表达式的文本即可。更多说明请参见 [LaTeX 公式转语音](https://help.aliyun.com/zh/model-studio/latex-capability-support-description)。
-
-<a id="qwen-audio-tts-2"></a>
-
-<a id="model-qwen-audio-tts"></a>
-
-### Qwen-Audio-TTS
-
-<a id="使用流程"></a>
-
-<a id="model-qwen-audio-tts-h3flowios"></a>
-
-#### 使用流程
-
-Qwen-Audio-TTS 支持一次性输入和流式输入两种调用方式。
-
-**一次性输入**：适用于短文本合成、需要使用 [SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md) 标记语言的场景。
-
-1.  `playStreamInputTts()` 或 `asyncPlayStreamInputTts()` - 发送一段完整的待合成文本并开始语音合成。前者为同步请求，合成完成后返回；后者为异步请求，发起合成后立即返回
-2.  `onStreamInputTtsDataCallback()` - 接收音频数据
-3.  `TTS_EVENT_SYNTHESIS_COMPLETE` - 语音合成结束
-
-**流式输入**：适用于实时对话、长文本"边说边合"的场景。此方式不支持 [SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md) 标记语言。
-
-1.  `startStreamInputTts()` - 初始化SDK，设置回调接口和连接参数
-2.  `sendStreamInputTts()` - 持续发送待合成文本
-3.  `onStreamInputTtsDataCallback()` - 接收音频数据
-4.  `stopStreamInputTts()` 或 `asyncStopStreamInputTts()` - 发送合成结束请求。前者为同步请求，等待合成完成后返回；后者为异步请求，发起请求后立即返回
-5.  `TTS_EVENT_SYNTHESIS_COMPLETE` - 语音合成结束
-
-<a id="startstreaminputtts"></a>
-
-<a id="model-qwen-audio-tts-8c10225a80wsk"></a>
-
-#### startStreamInputTts
-
-启动流式语音合成任务，与服务端建立连接。
-
-**方法签名**
-
-<a id="code-block-12"></a>
-
-```text
-- (int) startStreamInputTts:(const char *)ticket parameters:(const char *)parameters sessionId:(const char *)sessionId logLevel:(NuiSdkLogLevel)logLevel saveLog:(BOOL)saveLog;
-```
-
-**参数说明**
-
-| 参数 | 类型 | 说明 |
-| --- | --- | --- |
-| `ticket` | `char*` | JSON字符串，包含鉴权、连接和调试参数。 |
-| `parameters` | `char*` | JSON字符串，包含语音合成的具体效果参数。 |
-| `sessionId` | `char*` | 客户端指定的会话ID。若不传入，服务端将自动生成。 |
-| `logLevel` | [NuiSdkLogLevel](#model-qwen-audio-tts-h2nuisdkloglevel) | 控制SDK自身日志的打印级别。 |
-| `saveLog` | `BOOL` | 是否保存本地日志。若为`YES`，须通过`debug_path`指定路径，并可通过`max_log_file_size`设置文件大小。 |
-
-**ticket JSON示例：**以下为 JSON 字符串示例，参数未完整列出。请按实际需求在编码时补充：
-
-<a id="code-block-13"></a>
-
-```json
-{
-  "url": "wss://dashscope.aliyuncs.com/api-ws/v1/inference",
-  "apikey": "st-****",
-  "device_id": "my_device_id"
-}
-```
-
-**ticket 参数说明**
-
-<table><thead><tr><th><strong>参数</strong></th><th><strong>类型</strong></th><th><strong>是否必须</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>url</code></td><td><code>string</code></td><td>是</td><td>服务地址：<ul><li><code>wss://dashscope.aliyuncs.com/api-ws/v1/inference</code></li><li>华北2（北京）：<code>wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference</code></li><li>新加坡：<code>wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inference</code></li></ul><p>调用时，请将 <code>{WorkspaceId}</code> 替换为真实的 <a href="../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain">Workspace ID</a>。</p></td></tr><tr><td><code>apikey</code></td><td><code>string</code></td><td>是</td><td>API Key。建议使用时效性短、安全性更高的<a href="../model-api-reference/more-about-models/generate-temporary-api-key.md">临时API Key</a>，以降低长期有效Key泄露的风险。</td></tr><tr><td><code>device_id</code></td><td><code>string</code></td><td>是</td><td>用于标识终端用户的唯一字符串，可设为应用内用户ID或客户端生成的设备唯一标识符。此ID主要用于日志追踪和问题排查。</td></tr><tr><td><code>complete_waiting_ms</code></td><td><code>int</code></td><td>否</td><td>调用<code>stopStreamInputTts</code>接口后，等待合成完成事件（<code>TTS_EVENT_SYNTHESIS_COMPLETE</code>）的超时时间（毫秒）。<p>默认值：10000。</p></td></tr><tr><td><code>debug_path</code></td><td><code>string</code></td><td>否</td><td>日志文件的存储路径。<p>此参数仅在调用<code>startStreamInputTts</code>、<code>playStreamInputTts</code>或<code>asyncPlayStreamInputTts</code>接口时将<code>saveLog</code>设为YES时生效。此时必须设置日志文件路径，否则将报错。</p><p>本地最多保留两个日志文件。</p></td></tr><tr><td><code>max_log_file_size</code></td><td><code>int</code></td><td>否</td><td>设定日志文件的最大字节数。<p>此参数仅在调用<code>startStreamInputTts</code>、<code>playStreamInputTts</code>或<code>asyncPlayStreamInputTts</code>接口时将<code>saveLog</code>设为YES时生效。</p><p>默认值：104857600（100 * 1024 * 1024 字节，即 100MiB）。</p></td></tr><tr><td><code>log_track_level</code></td><td><code>int</code></td><td>否</td><td>控制通过日志回调（<code>onStreamInputTtsLogTrackCallback</code>）对外发送的日志内容的过滤级别。<p>默认值：2。</p><p>取值范围：</p><ul><li>0：LOG_LEVEL_VERBOSE</li><li>1：LOG_LEVEL_DEBUG</li><li>2：LOG_LEVEL_INFO</li><li>3：LOG_LEVEL_WARNING</li><li>4：LOG_LEVEL_ERROR</li><li>5：LOG_LEVEL_NONE（表示关闭此功能）</li></ul><p>注意：<code>log_track_level</code>与<code>logLevel</code>（通过<code>startStreamInputTts</code>、<code>playStreamInputTts</code>或<code>asyncPlayStreamInputTts</code>接口设置）共同决定最终回调的日志。一条日志的级别数值必须同时大于或等于<code>log_track_level</code>和<code>logLevel</code>的值，才会被回调。例如，<code>log_track_level</code>设为2 (INFO)，<code>logLevel</code>设为3 (WARNING)，则只有WARNING及以上级别（数值&gt;=3）的日志才会被回调。</p></td></tr></tbody></table>
-
-请求参数见 [本模型的参数说明](#tts-params-qwen-audio-tts)。
-
-<a id="streaminputttsdelegate"></a>
-
-<a id="model-qwen-audio-tts-h2streamdel"></a>
-
-#### StreamInputTtsDelegate
-
-Qwen-Audio-TTS 流式语音合成回调协议，用于接收合成事件、音频数据和日志。
-
-<a id="streaminputttscallbackevent"></a>
-
-<a id="model-qwen-audio-tts-h2streamevent"></a>
-
-<a id="tts-h2streamevent"></a>
-
-#### StreamInputTtsCallbackEvent
-
-Qwen-Audio-TTS 流式语音合成事件类型枚举。
-
-<table><thead><tr><th><strong>事件</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>TTS_EVENT_SYNTHESIS_STARTED</code></td><td>表示服务端已成功接收请求并开始处理。通常在此事件后，<code>onStreamInputTtsDataCallback</code>将很快开始返回第一批音频数据。</td></tr><tr><td><code>TTS_EVENT_SENTENCE_SYNTHESIS</code></td><td>语音合成运行过程中的信息，包括计费信息等。</td></tr><tr><td><code>TTS_EVENT_SYNTHESIS_COMPLETE</code></td><td>表示服务端已发送完全部音频数据，此后 <code>onStreamInputTtsDataCallback</code>将不会再被调用。收到此事件是数据流结束的明确信号。</td></tr><tr><td><code>TTS_EVENT_TASK_FAILED</code></td><td>表示任务失败。此时可从<code>onStreamInputTtsEventCallback</code>的all_response获得task_id、error_code、error_message用于判断具体错误。<a id="code-block-14"></a><pre class="language-json"><code>{
-  &quot;header&quot;: {
-      &quot;task_id&quot;: &quot;2bf83b9a-baeb-4fda-8d9a-xxxxxxxxxxxx&quot;,
-      &quot;event&quot;: &quot;task-failed&quot;,
-      &quot;error_code&quot;: &quot;InvalidParameter&quot;,
-      &quot;error_message&quot;: &quot;[tts:]Engine return error code: 418&quot;,
-      &quot;attributes&quot;: {}
-  },
-  &quot;payload&quot;: {}
-}
-</code></pre></td></tr></tbody></table>
-
-<a id="高级功能"></a>
-
-<a id="model-qwen-audio-tts-c628a837529t1"></a>
-
-#### 高级功能
-
--   [SSML 标记语言](#shared-27)
--   [数学表达式](#shared-29)

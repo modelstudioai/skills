@@ -60,7 +60,7 @@
       "contextWindow": 131072,
       "maxInputTokens": 131072,
       "inferenceProvider": "aliyun-bailian",
-      "name": "Qwen3.7-通用文本向量",
+      "name": "Qwen3.7-Text-Embedding",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/embedding",
       "category": "Embeddings",
       "samples": {

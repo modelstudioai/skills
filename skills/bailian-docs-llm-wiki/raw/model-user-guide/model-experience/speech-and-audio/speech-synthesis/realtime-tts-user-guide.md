@@ -279,6 +279,8 @@ with open("output.mp3", "wb") as audio:
 
 通过 `instruction` 参数，用自然语言说明要合成的语种，描述语速、情感或说话方式，控制合成语音的表现。
 
+`instruction` 长度上限为 100 个字符，超出部分会被截断。计数时，汉字（包括简体、繁体汉字、日文汉字和韩文汉字）按 2 个字符计算，其他字符（包括标点符号、字母、数字、假名和谚文）按 1 个字符计算。
+
 > **说明**
 >
 > 如需创建具有特定性别、年龄或音色特质的新音色，或参考声音描述的编写建议与示例，请参见[音色设计](voice-customization/voice-design-user-guide.md)。
@@ -306,10 +308,6 @@ qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、q
 <a id="cosyvoice-2-h4"></a>
 
 #### CosyVoice
-
-> **说明**
->
-> CosyVoice 的 `instruction` 长度不能超过 100 个字符。计数时，汉字（包括简体、繁体汉字、日文汉字和韩文汉字）按 2 个字符计算，其他字符（包括标点符号、字母、数字、假名和谚文）按 1 个字符计算。
 
 <table><thead><tr><th><strong>模型</strong></th><th><strong>可使用的音色</strong></th><th><strong>指令要求</strong></th><th><strong>指令文本语言</strong></th></tr></thead><tbody><tr><td><p>cosyvoice-v3.5-plus、cosyvoice-v3.5-flash</p></td><td><p>复刻音色、设计音色</p><p>无系统音色。</p></td><td><p>自然语言指令。</p></td><td><p>中文、英文、法语、德语、日语、韩语、俄语、葡萄牙语、泰语、印尼语、越南语。</p></td></tr><tr><td><p>cosyvoice-v3-plus</p></td><td><p>系统音色</p></td><td><p>按<a href="tts-voice-list/cosyvoice-voice-list.md">音色列表</a>中的固定格式和内容填写。</p><p>复刻音色、设计音色不支持指令控制。</p></td><td><p>按<a href="tts-voice-list/cosyvoice-voice-list.md">音色列表</a>指定的语言填写。</p></td></tr><tr><td rowspan="2"><p>cosyvoice-v3-flash</p></td><td><p>系统音色</p></td><td><p>按<a href="tts-voice-list/cosyvoice-voice-list.md">音色列表</a>中的固定格式和内容填写。</p></td><td><p>中文。</p></td></tr><tr><td><p>复刻音色、设计音色</p></td><td><p>自然语言指令。</p></td><td><p>中文、英文、法语、德语、日语、韩语、俄语。</p></td></tr></tbody></table>
 

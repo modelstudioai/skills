@@ -481,6 +481,7 @@ bl finetune checkpoints --job-id ft-xxx
 
 -   SUCCEEDED Checkpoint 中显示的 `model_name` 可直接作为 `deploy create --model-name` 的输入。
 -   Checkpoint 创建后约 15 天过期，`expire_time` 显示截止时间。请在过期前导出或部署。
+-   从指定 Checkpoint 创建新任务的操作见[模型调优续训](../../../model-user-guide/model-training/fine-tuning/fine-tune-text-generation-model/fine-tuning-api-guide.md#resume-training-from-checkpoint)、[强化学习续训](../../../model-user-guide/model-training/fine-tuning/rl-overview/rl-training-config-monitoring.md#rl-checkpoint-resume)和[OPD 续训](../../../model-user-guide/model-training/fine-tuning/opd-overview/opd-training-config.md#opd-checkpoint-resume)。
 
 <a id="bl-finetune-export"></a>
 
@@ -650,6 +651,7 @@ bl finetune params --base-model qwen3.7-plus-2026-05-26 --modality vision --reas
 -   查询 GET /api/v1/fine-tunes/fine-tunes-params。每个 hyper\_params 条目保留服务端字段名（recommend\_value、defaultValue、is\_advanced\_parameter 等）。
 -   \--modality / --reasoning-mode 合并为一个 hyper\_parameters JSON 查询参数。支持的值和组合因模型而异；无效组合由服务端拒绝并原样返回。不支持动态训练选项的模型会忽略这两个参数。
 -   输出中的 resume\_from\_checkpoint 表示该训练类型是否支持恢复训练。
+-   接口文档：[查询超参数定义](../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md#txt-hp-params-h2)。
 
 <a id="bl-finetune-train-options"></a>
 

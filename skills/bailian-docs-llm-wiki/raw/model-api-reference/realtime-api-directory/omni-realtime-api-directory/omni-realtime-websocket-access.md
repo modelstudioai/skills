@@ -262,5 +262,6 @@ Qwen-Omni-Realtime 通过 WebSocket 返回的 PCM 音频没有逐词时间戳，
 -   [Python SDK](../../../_short/realtime-websocket-python-sdk-qwen-omni-realtime-e50924065f85dda8.md)
 -   [Java SDK](../../../_short/omni-realtime-java-sdk-13dfd16f685872d7.md)
 -   [C# SDK](../../../_short/omni-realtime-csharp-sdk-f5e5dc6601296458.md)
+-   [Go SDK](../../../_short/omni-realtime-go-sdk-896a6ed1b7a3ec49.md)
 
 ![](data:image/png;base64,)

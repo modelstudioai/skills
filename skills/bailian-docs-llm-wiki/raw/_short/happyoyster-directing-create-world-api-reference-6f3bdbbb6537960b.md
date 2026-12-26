@@ -24,6 +24,8 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-directing-create
 -   **接口限制**：本接口只能创建 Directing World，无需传 `mode`（服务端按 `2` 写入，传入非 `2` 返回 `400000`）。`creationModel` 支持 `simple`（普通模式，默认）和 `scriptlist`（剧本模式），进房版本固定为 `storyV2`，`aspectRatio` 和 `maxExperienceTimeSec` 固定为 `null`。
     
 
+创建 World 时不支持传入 `requestUniqueId`。请使用服务端返回的 `encryptedWorldId` 轮询构建状态。
+
 <a id="http调用"></a>
 
 <a id="ho-dir-cw-http-title"></a>

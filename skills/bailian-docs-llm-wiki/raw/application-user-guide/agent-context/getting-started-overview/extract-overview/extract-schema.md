@@ -251,6 +251,10 @@ python3 validate_extract_schema.py --json '{"type":"object","properties":{"a":{"
 
 [schema校验工具](https://prism-data.oss-cn-hangzhou.aliyuncs.com/tools/doc-extract/validate_extract_schema.py)返回错误码为下表之一时，说明 schema 未通过校验：
 
+> **说明**
+>
+> 下表错误码（`9004`、`4011`、`4012`、`4013`）由离线 schema 校验工具输出。在线调用 REST API 时，网关层会对错误码进行转义，线上返回格式与错误码可能与离线工具不同，请以[错误码](../../../../application-api-reference/api-overview/errors.md)为准。
+
 |  |  |  |  |
 | --- | --- | --- | --- |
 | 错误码 | 错误名 | 含义 | 常见原因与修复 |
@@ -266,7 +270,7 @@ python3 validate_extract_schema.py --json '{"type":"object","properties":{"a":{"
 | 报错信息 | 原因 | 修复 |
 | type 为 object 但 properties 缺失或为空 | object 字段未声明子字段 | 补充非空 `properties`，或将该字段改为 `string` |
 | type 为 array 但 items 缺失或为空 | array 字段未声明元素结构 | 补充 `items`，如 `"items": {"type": "string"}` |
-| 字段数超过上限 | 叶子字段数超 100（生产 1500） | 拆分为多次抽取再合并 |
+| 字段数超过上限 | 叶子字段数超 100 | 拆分为多次抽取再合并 |
 | properties 为空 | 未声明任何字段 | 至少声明一个字段 |
 | 字段描述必须是字符串或对象 | 旧格式叶子值不是字符串/对象（如数字、数组） | 叶子值改为描述字符串，或改用 JSON Schema 格式 |
 | 字段路径异常（如出现 `a.description`、`a.type` 成为抽取字段） | schema 缺少顶层 `type: "object"` 且不满足三字段判定，被当作旧格式解析 | 顶层补充 `"type": "object"` |

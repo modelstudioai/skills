@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-cmd-guard
 ---
 
-# 命令预检 · 执行前先过一道风险检查
+# 命令风险预检与放行拦截
 
 输入待执行的命令清单，Qwen3.8-flash 逐条判风险等级、给放行或拦截建议与更安全的替代写法，输出固定 5 字段 JSON。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 AI 编码工具自动执行 shell 命令前，先让模型逐条判定风险等级与放行、确认或拦截。
 

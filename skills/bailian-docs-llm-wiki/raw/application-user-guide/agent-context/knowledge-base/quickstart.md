@@ -60,8 +60,8 @@ source_url: https://help.aliyun.com/zh/model-studio/rag/quickstart
 
 如果价格不对或缺少引用，在 [Playground](service/playground.md) 切换到**知识检索**，输入同一个问题。
 
--   **没有检索到售价**时，检查当前选择的知识库和[文档解析状态](data-connection-overview/documents.md)。
--   **切片中有售价，回答却有误**。切回**知识问答**，保持问题不变，换一个可用模型（如 qwen3.6-plus 或 qwen3.7-plus）再试。对照引用原文检查回答中的价格。
+-   **没有检索到售价**：检查当前选择的知识库及[文档解析状态](data-connection-overview/documents.md)。
+-   **切片中有售价但回答有误**：切回**知识问答**，保持问题不变，更换可用模型（如 qwen3.6-plus 或 qwen3.7-plus）重试，并对照引用原文核对价格。
 
 <a id="在应用中检索原文-可选"></a>
 
@@ -95,7 +95,7 @@ printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
 
 ## 试用结束后
 
-如果只想试用一次，请核对库名和 ID，仅删除本次创建的测试库。[仅删除库内文件无法停止知识库计费](../../agent-billing/billing-for-knowledge-base.md#h-ragbilling-faq-stop-billing)。 如需核对模型费用，请查看[账单中的 Token 用量和金额](../../agent-billing/billing-for-knowledge-base.md#h-ragbilling-view-token)。
+如果只想试用一次，请核对库名和 ID，仅删除本次创建的测试库。[仅删除库内文件无法停止知识库计费](../../agent-billing/billing-for-knowledge-base.md#h-ragbilling-faq-stop-billing)。如需核对模型费用，请查看[账单中的 Token 用量和金额](../../agent-billing/billing-for-knowledge-base.md#h-ragbilling-view-token)。
 
 <a id="继续使用知识库"></a>
 

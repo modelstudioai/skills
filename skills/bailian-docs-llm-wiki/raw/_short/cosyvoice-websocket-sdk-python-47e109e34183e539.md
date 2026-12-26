@@ -253,6 +253,8 @@ dashscope speech-synthesis create -m cosyvoice-v2 -t "你好世界" --voice long
 
 <a id="sdk-reference"></a>
 
+<a id="model-cosyvoice"></a>
+
 ## 接口参考
 
 <a id="核心资源-client-audio-tts"></a>
@@ -275,16 +277,14 @@ dashscope speech-synthesis create -m cosyvoice-v2 -t "你好世界" --voice long
 
 #### 调用入口
 
-下方示例使用 Qwen-Audio-TTS。使用 CosyVoice 时，可将 `model` 改为 `cosyvoice-v3-plus`，将 `voice` 改为 `longanyang`。
-
 <a id="code-block-7"></a>
 
 ```python
 # 一次性合成：返回完整音频 bytes
 audio = client.audio.tts.synthesize(
     text,                      # text 必填（位置参数）
-    model="qwen-audio-3.0-tts-flash", # 音色所属模型
-    voice="longanhuan_v3.6",   # 音色
+    model="cosyvoice-v3-plus", # 音色所属模型
+    voice="longanyang",   # 音色
     format="mp3",              # 音频编码格式，默认 "mp3"
     sample_rate=22050,         # 采样率，默认 22050
 )
@@ -309,15 +309,13 @@ with client.audio.tts.connect(model=..., voice=...) as session:
 
 #### synthesize() - 非流式调用
 
-以下签名展示 Qwen-Audio-TTS 的参数。CosyVoice 的 `synthesize()` 签名中，`model` 默认值为 `cosyvoice-v1`，`voice` 默认值为 `longxiaochun`。
-
 **方法签名**：
 
 <a id="code-block-8"></a>
 
 ```python
-def synthesize(self, text: str, *, model: str,
-               voice: str, format: str = "mp3",
+def synthesize(self, text: str, *, model: str = "cosyvoice-v1",
+               voice: str = "longxiaochun", format: str = "mp3",
                sample_rate: int = 22050, volume: int = None,
                rate: float = None, pitch: float = None,
                language_hints: list = None, enable_ssml: bool = None,
@@ -595,11 +593,3 @@ def handle_event(event):
     if event_type:
         print(f'事件类型: {event_type}, 原始文本: {original_text}')
 ```
-
-<a id="cosyvoice-3"></a>
-
-<a id="model-cosyvoice"></a>
-
-### CosyVoice
-
-调用方法见本组的[核心资源](#model-qwen-audio-tts-h2-cosyvoice-synth)。

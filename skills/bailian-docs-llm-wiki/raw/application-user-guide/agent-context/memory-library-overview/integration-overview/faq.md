@@ -70,4 +70,9 @@ Add 和 Search 的免费额度自商业化生效日起 3 个月内有效，逾�
 
 创建规则后可以切换 Pro/Lite 策略版本吗？
 
-可以。在控制台编辑记忆规则时可修改策略版本，也可通过 API 的 UpdateProfileSchema / UpdateProfileSchema 接口修改 `plan_version` 字段。修改后新写入的记忆遵循新策略版本规则，已写入的记忆不受影响。
+可以。在控制台编辑记忆规则时可修改策略版本，也可通过以下 API 修改 `plan_version` 字段：
+
+-   事实记忆：`UpdateMemoryProject`（`PATCH /memory_projects/{project_id}`）。
+-   用户画像：[UpdateProfileSchema](../../../../application-api-reference/long-term-memory-new/profiles-overview/update-schema.md)（`PATCH /profile_schemas/{profile_schema_id}`）。
+
+修改后仅对后续抽取生效，已有记忆不受影响。智能抽取规则不支持切换到 Lite。

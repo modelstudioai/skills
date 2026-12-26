@@ -24,6 +24,8 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-image-api
 
 <a id="4a3e46b825d2k"></a>
 
+<a id="8c22963d65qr5"></a>
+
 ## 模型概览
 
 <table><thead><tr><th><strong>模型名称</strong></th><th><strong>模型简介</strong></th><th><strong>输出图像规格</strong></th></tr></thead><tbody><tr><td><p>qwen-image-2.0-pro <code>推荐</code></p><blockquote><p>当前与qwen-image-2.0-pro-2026-04-22能力相同</p></blockquote></td><td rowspan="4"><p>千问图像生成与编辑模型Pro系列。文字渲染、真实质感、语义遵循能力更强。</p><blockquote><p>图像编辑请参考<a href="qwen-image-edit-api.md">千问-图像编辑</a>。</p></blockquote></td><td rowspan="6"><p>图像分辨率：支持自由设置宽高，输出图像总像素需在512<em>512至2048</em>2048之间。默认分辨率为2048*2048。</p><p>图像格式：png</p><p>图像张数：1-6张</p></td></tr><tr><td><p>qwen-image-2.0-pro-2026-06-22 <code>推荐</code></p></td></tr><tr><td><p>qwen-image-2.0-pro-2026-04-22</p></td></tr><tr><td><p>qwen-image-2.0-pro-2026-03-03</p></td></tr><tr><td><p>qwen-image-2.0 <code>推荐</code></p><blockquote><p>当前与qwen-image-2.0-2026-03-03能力相同</p></blockquote></td><td rowspan="2"><p>千问图像生成与编辑模型加速版，兼顾效果与响应速度。</p><blockquote><p>图像编辑请参考<a href="qwen-image-edit-api.md">千问-图像编辑</a>。</p></blockquote></td></tr><tr><td><p>qwen-image-2.0-2026-03-03 <code>推荐</code></p></td></tr></tbody></table>
@@ -55,6 +57,8 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-image-api
 
 <a id="39337f0fd0wzt"></a>
 
+<a id="2000000003510"></a>
+
 ## 同步接口
 
 <a id="http调用"></a>
@@ -63,7 +67,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-image-api
 
 ### HTTP调用
 
-千问图像模型支持同步接口，一次请求即可获得结果，调用流程简单，推荐用于多数场景。
+qwen-image-2.0、qwen-image-2.0-2026-03-03、qwen-image-2.0-pro 和 qwen-image-2.0-pro-2026-04-22 仅支持同步调用，一次请求即可获得结果。
 
 **北京地域**：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
 
@@ -71,7 +75,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-image-api
 
 调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../../../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
 
-<table><tbody><tr><td><a id="576ce84612n7u"></a><h4>请求参数</h4><a id="bb0a157056fbk"></a><h5>请求头（Headers）</h5><p><strong>Content-Type</strong><code>string</code><strong>（必选）</strong></p><p>请求内容类型。此参数必须设置为<code>application/json</code>。</p><p><strong>Authorization</strong><code>string</code><strong>（必选）</strong></p><p>请求身份认证。接口使用阿里云百炼API Key进行身份认证。示例值：Bearer sk-xxxx。</p><a id="45d1fa2260zn6"></a><h5>请求体（Request Body）</h5><p><strong>model</strong> <code>string</code> <strong>（必选）</strong></p><p>模型名称。示例值：<code>qwen-image-2.0-pro</code>。</p><p><strong>input</strong> <code>object</code> <strong>（必选）</strong></p><p>输入的基本信息。</p><a id="accordion-属性"></a><section><p>属性</p><div><p><strong>messages</strong> <code>array</code> <strong>（必选）</strong></p><p>请求内容数组。<strong>当前仅支持单轮对话</strong>，数组内<strong>有且只有一个元素</strong>。</p><a id="accordion-属性-2"></a><section><p>属性</p><div><p><strong>role</strong><code>string</code> <strong>（必选）</strong></p><p>消息的角色。此参数必须设置为<code>user</code>。</p><p><strong>content</strong><code>array</code> <strong>（必选）</strong></p><p>消息内容数组。</p><a id="accordion-属性-3"></a><section><p>属性</p><div><p><strong>text</strong><code>string</code><strong>（必选）</strong></p><p>正向提示词用于描述您期望生成的图像内容、风格和构图。</p><p>支持中英文，qwen-image-2.0系列模型长度上限为 1300 Token，其他模型为 800 Token，超出部分将自动截断。</p><p><strong>注意</strong>：仅支持传入一个text，不传或传入多个将报错。</p></div></section></div></section></div></section><p><strong>parameters</strong> <code>object</code> （可选）</p><p>图像处理参数。</p><a id="accordion-属性-4"></a><section><p>属性</p><div><p><strong>negative_prompt</strong> <code>string</code> （可选）</p><p>反向提示词，用于描述不希望在图像中出现的内容，对画面进行限制。</p><p>支持中英文，长度不超过500个字符，超出部分将自动截断。</p><p>示例值：低分辨率，低画质，肢体畸形，手指畸形，画面过饱和，蜡像感，人脸无细节，过度光滑，画面具有AI感。构图混乱。文字模糊，扭曲。</p><p><strong>size</strong> <code>string</code> （可选）</p><p>输出图像的分辨率，格式为<code>宽*高</code>。</p><p><strong>qwen-image-2.0系列模型</strong>：输出图像总像素需在<code>512*512</code>至<code>2048*2048</code>之间，默认分辨率为<code>2048*2048</code>。推荐分辨率：</p><ul><li><code>2688*1536</code> ：16:9</li><li><code>1536*2688</code> ：9:16</li><li><code>2048*2048</code>（<strong>默认值）</strong>：1:1</li><li><code>2368*1728</code> ：4:3</li><li><code>1728*2368</code> ：3:4</li></ul><p><strong>n</strong> <code>integer</code> （可选）</p><p>输出图像的数量，默认值为1。</p><p>对于qwen-image-2.0系列模型，可选择输出1-6张图片。</p><p><strong>prompt_extend</strong> <code>bool</code> （可选）</p><p>是否开启 Prompt（提示词）智能改写功能。开启后模型将对正向提示词进行优化与润色。此功能不会修改反向提示词。</p><ul><li><code>true</code>：<strong>默认值</strong>，开启智能改写。如果希望图像内容更多样化，由模型补充细节，建议开启此选项。</li><li><code>false</code>：关闭智能改写。如果图像细节更可控，建议关闭此选项，并参考<a href="../../../../model-user-guide/use-cases/text-to-image-prompt.md">文生图Prompt指南</a>进行优化，</li></ul><a id="accordion-点击查看改写示例"></a><section><p>点击查看改写示例</p><div><p><strong>原始提示词（orig_prompt）</strong>：一只坐着的橘黄色的猫，表情愉悦，活泼可爱，逼真准确。</p><p><strong>实际提示词（actual_prompt）</strong>：一只坐着的橘黄色猫咪，毛发蓬松柔软，阳光透过窗户洒在它身上，呈现出温暖的光泽。猫咪体型匀称，四肢自然弯曲，稳稳地坐在木质地板上，尾巴轻轻卷曲在身侧，显得格外放松而优雅。它的大眼睛圆润明亮，瞳孔微微收缩，流露出愉悦而灵动的神情，嘴角微扬，仿佛正享受着美好的时光。耳朵微微向前倾斜，透露出活泼与好奇。背景是一间温馨的现代家居客厅，浅色木地板、一扇半开的窗户透进柔和的自然光，窗外可见绿意盎然的庭院，窗台上摆放着几盆绿植。画面采用真实摄影风格，细节逼真，光影层次丰富，突出猫咪的毛发质感、眼神神态与整体姿态的生动自然，整体氛围轻松愉快，充满生活气息。</p></div></section><p><strong>watermark</strong> <code>bool</code> （可选）</p><p>是否在图像右下角添加 &quot;Qwen-Image&quot; 水印。默认值为 <code>false</code>。水印样式：<img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/8972029571/p1012089.jpg" alt="1"></p><p><strong>seed</strong> <code>integer</code> （可选）</p><p>随机数种子，取值范围<code>[0,2147483647]</code>。</p><p>使用相同的<code>seed</code>参数值可使生成内容保持相对稳定。若不提供，算法将自动使用随机数种子。</p><p><strong>注意</strong>：模型生成过程具有概率性，即使使用相同的<code>seed</code>，也不能保证每次生成结果完全一致。</p></div></section></td><td><a id="sec-tabs"></a><section><a id="文生图"></a><section><a id="文生图-h4"></a><h4>文生图</h4><a id="code-block"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation' \
+<table><tbody><tr><td><a id="576ce84612n7u"></a><h4>请求参数</h4><a id="bb0a157056fbk"></a><h5>请求头（Headers）</h5><p><strong>Content-Type</strong><code>string</code><strong>（必选）</strong></p><p>请求内容类型。此参数必须设置为<code>application/json</code>。</p><p><strong>Authorization</strong><code>string</code><strong>（必选）</strong></p><p>请求身份认证。接口使用阿里云百炼API Key进行身份认证。示例值：Bearer sk-xxxx。</p><a id="45d1fa2260zn6"></a><h5>请求体（Request Body）</h5><p><strong>model</strong> <code>string</code> <strong>（必选）</strong></p><p>模型名称。示例值：<code>qwen-image-2.0-pro</code>。</p><p><strong>input</strong> <code>object</code> <strong>（必选）</strong></p><p>输入的基本信息。</p><a id="accordion-属性"></a><section><p>属性</p><div><p><strong>messages</strong> <code>array</code> <strong>（必选）</strong></p><p>请求内容数组。<strong>当前仅支持单轮对话</strong>，数组内<strong>有且只有一个元素</strong>。</p><a id="accordion-属性-2"></a><section><p>属性</p><div><p><strong>role</strong><code>string</code> <strong>（必选）</strong></p><p>消息的角色。此参数必须设置为<code>user</code>。</p><p><strong>content</strong><code>array</code> <strong>（必选）</strong></p><p>消息内容数组。</p><a id="accordion-属性-3"></a><section><p>属性</p><div><p><strong>text</strong><code>string</code><strong>（必选）</strong></p><p>正向提示词用于描述您期望生成的图像内容、风格和构图。</p><p>支持中英文，qwen-image-2.0系列模型长度上限为 1300 Token，其他模型为 800 Token，超出部分将自动截断。</p><p><strong>注意</strong>：仅支持传入一个text，不传或传入多个将报错。</p></div></section></div></section></div></section><p><strong>parameters</strong> <code>object</code> （可选）</p><p>图像处理参数。</p><a id="accordion-属性-4"></a><section><p>属性</p><div><p><strong>negative_prompt</strong> <code>string</code> （可选）</p><p>反向提示词，用于描述不希望在图像中出现的内容，对画面进行限制。</p><p>支持中英文，长度不超过500个字符，超出部分将自动截断。</p><p>示例值：低分辨率，低画质，肢体畸形，手指畸形，画面过饱和，蜡像感，人脸无细节，过度光滑，画面具有AI感。构图混乱。文字模糊，扭曲。</p><p><strong>size</strong> <code>string</code> （可选）</p><p>输出图像的分辨率，格式为<code>宽*高</code>。</p><p><strong>qwen-image-2.0系列模型</strong>：输出图像总像素需在<code>512*512</code>至<code>2048*2048</code>之间，默认分辨率为<code>2048*2048</code>。推荐分辨率：</p><ul><li><code>2688*1536</code> ：16:9</li><li><code>1536*2688</code> ：9:16</li><li><code>2048*2048</code>（<strong>默认值）</strong>：1:1</li><li><code>2368*1728</code> ：4:3</li><li><code>1728*2368</code> ：3:4</li></ul><p><strong>n</strong> <code>integer</code> （可选）</p><p>输出图像的数量，默认值为1。</p><p>对于qwen-image-2.0系列模型，可选择输出1-6张图片。</p><p><a id="2000000000135"></a><strong>prompt_extend</strong> <code>bool</code> （可选）</p><p>是否开启 Prompt（提示词）智能改写功能。开启后模型将对正向提示词进行优化与润色。此功能不会修改反向提示词。</p><ul><li><code>true</code>：<strong>默认值</strong>，开启智能改写。如果希望图像内容更多样化，由模型补充细节，建议开启此选项。</li><li><code>false</code>：关闭智能改写。需要精确控制图像细节时，建议关闭此选项，并参考<a href="../../../../model-user-guide/use-cases/text-to-image-prompt.md">文生图 Prompt 指南</a>优化提示词。</li></ul><a id="accordion-点击查看改写示例"></a><section><p>点击查看改写示例</p><div><p><strong>原始提示词（orig_prompt）</strong>：一只坐着的橘黄色的猫，表情愉悦，活泼可爱，逼真准确。</p><p><strong>实际提示词（actual_prompt）</strong>：一只坐着的橘黄色猫咪，毛发蓬松柔软，阳光透过窗户洒在它身上，呈现出温暖的光泽。猫咪体型匀称，四肢自然弯曲，稳稳地坐在木质地板上，尾巴轻轻卷曲在身侧，显得格外放松而优雅。它的大眼睛圆润明亮，瞳孔微微收缩，流露出愉悦而灵动的神情，嘴角微扬，仿佛正享受着美好的时光。耳朵微微向前倾斜，透露出活泼与好奇。背景是一间温馨的现代家居客厅，浅色木地板、一扇半开的窗户透进柔和的自然光，窗外可见绿意盎然的庭院，窗台上摆放着几盆绿植。画面采用真实摄影风格，细节逼真，光影层次丰富，突出猫咪的毛发质感、眼神神态与整体姿态的生动自然，整体氛围轻松愉快，充满生活气息。</p></div></section><p><strong>watermark</strong> <code>bool</code> （可选）</p><p>是否在图像右下角添加 &quot;Qwen-Image&quot; 水印。默认值为 <code>false</code>。水印样式：<img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/8972029571/p1012089.jpg" alt="1"></p><p><strong>seed</strong> <code>integer</code> （可选）</p><p>随机数种子，取值范围<code>[0,2147483647]</code>。</p><p>使用相同的<code>seed</code>参数值可使生成内容保持相对稳定。若不提供，算法将自动使用随机数种子。</p><p><strong>注意</strong>：模型生成过程具有概率性，即使使用相同的<code>seed</code>，也不能保证每次生成结果完全一致。</p></div></section></td><td><a id="sec-tabs"></a><section><a id="文生图"></a><section><a id="文生图-h4"></a><h4>文生图</h4><a id="code-block"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation' \
 --header 'Content-Type: application/json' \
 --header &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
 --data '{
@@ -97,7 +101,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-image-api
 }'
 </code></pre></section></section></td></tr></tbody></table>
 
-<table><tbody><tr><td><a id="b7e833ee1f962"></a><h4>响应参数</h4><p><strong>output</strong> <code>object</code></p><p>任务输出信息。</p><a id="accordion-属性-5"></a><section><p>属性</p><div><p><strong>choices</strong> <code>array</code></p><p>模型生成的输出内容。此数组仅包含一个元素。</p><a id="accordion-属性-6"></a><section><p>属性</p><div><p><strong>finish_reason</strong> <code>string</code></p><p>任务停止原因，自然停止时为<code>stop</code>。</p><p><strong>message</strong> <code>object</code></p><p>模型返回的消息。</p><a id="accordion-属性-7"></a><section><p>属性</p><div><p><strong>role</strong><code>string</code></p><p>消息的角色，固定为<code>assistant</code>。</p><p><strong>content</strong><code>array</code></p><a id="accordion-属性-8"></a><section><p>属性</p><div><p><strong>image</strong> <code>string</code></p><p>生成图像的 URL，图像格式为PNG。<strong>链接有效期为24小时</strong>，请及时下载并保存图像。</p></div></section></div></section></div></section><p><strong>task_metric</strong> <code>object</code></p><p>任务结果统计。使用qwen-image-2.0系列时无此返回值。</p><a id="accordion-属性-9"></a><section><p>属性</p><div><p><strong>TOTAL</strong> <code>integer</code></p><p>总的任务数。</p><p><strong>SUCCEEDED</strong> <code>integer</code></p><p>任务状态为成功的任务数。</p><p><strong>FAILED</strong> <code>integer</code></p><p>任务状态为失败的任务数。</p></div></section></div></section><p><strong>usage</strong> <code>object</code></p><p>输出信息统计。只对成功的结果计数。</p><a id="accordion-属性-10"></a><section><p>属性</p><div><p><strong>image_count</strong> <code>integer</code></p><p>模型生成图像的数量，当前固定为1。</p><p><strong>width</strong> <code>integer</code></p><p>模型生成图像的宽度（像素）。</p><p><strong>height</strong> <code>integer</code></p><p>模型生成图像的高度（像素）。</p></div></section><p><strong>request_id</strong><code>string</code></p><p>请求唯一标识。可用于请求明细溯源和问题排查。</p><p><strong>code</strong><code>string</code></p><p>请求失败的错误码。请求成功时不会返回此参数，详情请参见<a href="../../../preparations/error-code.md">错误码</a>。</p><p><strong>message</strong><code>string</code></p><p>请求失败的详细信息。请求成功时不会返回此参数，详情请参见<a href="../../../preparations/error-code.md">错误码</a>。</p></td><td><a id="sec-tabs-2"></a><section><a id="任务执行成功"></a><section><a id="任务执行成功-h4"></a><h4>任务执行成功</h4><p>图像URL仅保留24小时，超时后会被自动清除，请及时保存生成的图像。</p><a id="code-block-2"></a><pre class="language-json"><code>{
+<table><tbody><tr><td><a id="b7e833ee1f962"></a><h4>响应参数</h4><p><strong>output</strong> <code>object</code></p><p>任务输出信息。</p><a id="accordion-属性-5"></a><section><p>属性</p><div><p><strong>choices</strong> <code>array</code></p><p>模型生成的输出内容。此数组仅包含一个元素。</p><a id="accordion-属性-6"></a><section><p>属性</p><div><p><strong>finish_reason</strong> <code>string</code></p><p>任务停止原因，自然停止时为<code>stop</code>。</p><p><strong>message</strong> <code>object</code></p><p>模型返回的消息。</p><a id="accordion-属性-7"></a><section><p>属性</p><div><p><strong>role</strong><code>string</code></p><p>消息的角色，固定为<code>assistant</code>。</p><p><strong>content</strong><code>array</code></p><a id="accordion-属性-8"></a><section><p>属性</p><div><p><strong>image</strong> <code>string</code></p><p>生成图像的 URL，图像格式为PNG。<strong>链接有效期为24小时</strong>，请及时下载并保存图像。</p><p><a id="5fb153423ct8z"></a>此接口仅返回图像 URL，不支持 Base64 输出。<a href="../../../../model-user-guide/model-experience/image-and-video-generation/image-model/text-to-image.md#image-download-domains">配置图像下载域名白名单</a></p></div></section></div></section></div></section><p><strong>task_metric</strong> <code>object</code></p><p>任务结果统计。使用qwen-image-2.0系列时无此返回值。</p><a id="accordion-属性-9"></a><section><p>属性</p><div><p><strong>TOTAL</strong> <code>integer</code></p><p>总的任务数。</p><p><strong>SUCCEEDED</strong> <code>integer</code></p><p>任务状态为成功的任务数。</p><p><strong>FAILED</strong> <code>integer</code></p><p>任务状态为失败的任务数。</p></div></section></div></section><p><strong>usage</strong> <code>object</code></p><p>输出信息统计。只对成功的结果计数。</p><a id="accordion-属性-10"></a><section><p>属性</p><div><p><strong>image_count</strong> <code>integer</code></p><p>模型生成图像的数量，当前固定为1。</p><p><strong>width</strong> <code>integer</code></p><p>模型生成图像的宽度（像素）。</p><p><strong>height</strong> <code>integer</code></p><p>模型生成图像的高度（像素）。</p></div></section><p><strong>request_id</strong><code>string</code></p><p>请求唯一标识。可用于请求明细溯源和问题排查。</p><p><strong>code</strong><code>string</code></p><p>请求失败的错误码。请求成功时不会返回此参数，详情请参见<a href="../../../preparations/error-code.md">错误码</a>。</p><p><strong>message</strong><code>string</code></p><p>请求失败的详细信息。请求成功时不会返回此参数，详情请参见<a href="../../../preparations/error-code.md">错误码</a>。</p></td><td><a id="sec-tabs-2"></a><section><a id="任务执行成功"></a><section><a id="任务执行成功-h4"></a><h4>任务执行成功</h4><p>图像URL仅保留24小时，超时后会被自动清除，请及时保存生成的图像。</p><a id="code-block-2"></a><pre class="language-json"><code>{
     &quot;output&quot;: {
         &quot;choices&quot;: [
             {
@@ -436,38 +440,3 @@ if __name__ == "__main__":
 ## 错误码
 
 如果模型调用失败并返回报错信息，请参见[错误码](../../../preparations/error-code.md)进行解决。
-
-<a id="常见问题"></a>
-
-<a id="2000000003510"></a>
-
-## 常见问题
-
-<a id="q-prompt-extend参数应该开启还是关闭"></a>
-
-<a id="2000000000135"></a>
-
-#### Q：prompt\_extend参数应该开启还是关闭？
-
-A：如果希望图像内容更多样化，由模型补充细节，建议开启此选项（默认）。如果图像细节更可控，建议关闭此选项，并参考[文生图Prompt指南](../../../../model-user-guide/use-cases/text-to-image-prompt.md)进行优化，
-
-<a id="q-qwen-image-2-0系列模型有什么区别"></a>
-
-<a id="8c22963d65qr5"></a>
-
-#### Q：qwen-image-2.0系列模型有什么区别？
-
-A：
-
--   **图像生成与编辑融合模型：**同时支持文生图和图像编辑。
-    
-    -   `qwen-image-2.0-pro`、`qwen-image-2.0-pro-2026-04-22`：当前两者能力相同，Pro系列具备更专业的文字渲染能力、更细腻的真实质感，细腻刻画写实场景，以及更强的语义遵循能力。仅支持同步接口。
-    -   `qwen-image-2.0`、`qwen-image-2.0-2026-03-03`：当前两者能力相同，加速版有效实现了模型效果和性能的最佳平衡。仅支持同步接口。
-
-<a id="q-如何获取图像存储的访问域名白名单"></a>
-
-<a id="5fb153423ct8z"></a>
-
-### Q：如何获取图像存储的访问域名白名单？
-
-A： 模型生成的图像存储于阿里云OSS，API将返回一个临时的公网URL（链接有效期为 24 小时，请及时下载保存）。图片URL的域名格式为`dashscope-{标识}.oss-accelerate.aliyuncs.com`或`dashscope-{标识}.oss-cn-{地域}.aliyuncs.com`。**若需要对该下载地址进行防火墙白名单配置**，请注意：由于底层存储会动态变更，以下bucket名称仅供参考，可能随时更新：dashscope-a717、dashscope-66f3、dashscope-7c2c、dashscope-2522、dashscope-c72b、dashscope-0484、dashscope-7e0f、dashscope-5859、dashscope-5496、dashscope-35f9、dashscope-31d9、dashscope-7f1f、dashscope-cc75、dashscope-64e9。为避免过期信息影响访问，文档不提供固定的OSS域名白名单。如有安全管控需求，请联系客户经理获取最新OSS域名列表。API当前仅支持返回URL格式，不支持base64格式输出。

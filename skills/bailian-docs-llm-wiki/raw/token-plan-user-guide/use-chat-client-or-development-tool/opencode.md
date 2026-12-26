@@ -144,6 +144,22 @@ source_url: https://help.aliyun.com/zh/model-studio/opencode
                 "output": 262144
               }
             },
+            "qwen4-35b-a3b": {
+              "name": "Qwen4 35B A3B",
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "limit": {
+                "context": 1000000,
+                "output": 262144
+              }
+            },
             "qwen3.8-max": {
               "name": "Qwen3.8 Max",
               "modalities": {
@@ -407,6 +423,22 @@ source_url: https://help.aliyun.com/zh/model-studio/opencode
             },
             "qwen4-max": {
               "name": "Qwen4 Max",
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              },
+              "limit": {
+                "context": 1000000,
+                "output": 262144
+              }
+            },
+            "qwen4-35b-a3b": {
+              "name": "Qwen4 35B A3B",
               "modalities": {
                 "input": [
                   "text",

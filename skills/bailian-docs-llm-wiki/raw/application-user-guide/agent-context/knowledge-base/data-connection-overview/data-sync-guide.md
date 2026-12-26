@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/data-sync-guide
 
 ## 概述
 
-定时同步将 OSS、飞书、钉钉、SharePoint 或语雀中的文件导入文件数据集。数据库表通过 [MySQL 数据源](mysql-connection.md)同步，改密后请[检查数据库连接](mysql-connection.md#mysql-password-change)。
+定时同步将 OSS、飞书、钉钉、SharePoint 或语雀中的文件导入文件数据集。数据库表通过 [MySQL 数据源](mysql-connection.md)同步，修改密码后请[检查数据库连接](mysql-connection.md#mysql-password-change)。
 
 创建规则时需要指定以下内容。
 

@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-production-line-qc
 ---
 
-# 产线质检 · 视频看一遍逐件判定
+# 产线视频逐件质检
 
 每个零件一张合格参照图加一段白话标准，qwen4-max 看视频逐件比对，输出固定格式质检判定。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 机加工零件的外观缺陷（划痕、油污、毛刺）传统上靠训练视觉模型或人工目检：训练要按品类采集并标注样本，换一类零件就要重来一轮；人工目检又难保各班次判定标准一致。本玩法把顺序倒过来——每个零件准备一张合格参照图、一段文字质检标准，让 qwen4-max 看一遍产线视频、对照参照图逐件比对，直接输出带出现时间与严重等级的固定格式质检判定。本篇以一条虚构机加工零件产线跑通，方法同样适用于 3C、汽车零部件、五金冲压的外观复检工位。
 

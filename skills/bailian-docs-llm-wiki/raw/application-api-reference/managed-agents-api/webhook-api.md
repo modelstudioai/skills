@@ -15,5 +15,4 @@ Webhook API 提供 Webhook 端点的创建、查询、更新、删除，以及�
 -   [停用 Webhook](webhook-api/webhook-disable.md)
 -   [测试 Webhook](webhook-api/webhook-test.md)
 -   [重置密钥](webhook-api/webhook-reset-secret.md)
--   [查询事件](webhook-api/webhook-list-events.md)
--   [Webhook 回调](webhook-api/webhook-callback.md)
+-   [回调与事件](webhook-api/webhook-delivery-api.md)

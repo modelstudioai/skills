@@ -70,11 +70,11 @@ POST`/agents`
 
 `type`string
 
-`builtin_toolkit` 或 `mcp_toolkit`；`builtin_toolkit` 至多一项，`mcp_toolkit` 可多项
+`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`；`builtin_toolkit`、`multimodal_toolkit` 至多一项，`mcp_toolkit` 可多项
 
 `default_config`object
 
-该工具包下全部内置工具的默认配置，包含以下字段：
+该工具包下工具的默认配置，包含以下字段。`multimodal_toolkit` 默认关闭（`enabled` 为 `false`），审批策略默认 `always_allow`；单项启用状态和审批策略分别继承默认值，可单独覆盖。仅在 `configs[]` 中设置 `params.model` 不会启用工具：
 
 `enabled`boolean
 
@@ -94,7 +94,7 @@ POST`/agents`
 
 `name`string
 
-工具名称。内置工具包括 `bash`、`write`、`read`、`edit`、`glob`、`grep`、`web_search`、`web_fetch`、`todo_write`、`mark_artifacts`；`search_knowledgebases` 未配置时不启用检索
+工具名称。`builtin_toolkit` 的内置工具包括 `bash`、`write`、`read`、`edit`、`glob`、`grep`、`web_search`、`web_fetch`、`todo_write`、`mark_artifacts`；`search_knowledgebases` 未配置时不启用检索。`multimodal_toolkit` 的工具名包括 `video_generate`、`image_generate`、`speech_recognition`、`speech_synthesis`，同组内名称不可重复
 
 `enabled`boolean
 
@@ -110,11 +110,15 @@ POST`/agents`
 
 `params`object
 
-工具专属参数。`search_knowledgebases` 需包含以下字段：
+工具专属参数。不同工具使用以下字段：
 
 `knowledge_application_id`string
 
 知识检索服务 ID（形如 `aid-...`，不是单个知识库 ID）；缺少或为空时创建 Agent 返回 400。一个智能体最多配置一个 `search_knowledgebases` 工具
+
+`model`string
+
+多模态工具使用的模型 ID，可选。省略时使用工具默认模型；实际可选型号以所在地域的工具配置页为准
 
 `mcp_server_name`string
 
@@ -483,11 +487,11 @@ System.out.println(agent.getId());
 
 `type`string
 
-`builtin_toolkit` 或 `mcp_toolkit`
+`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`
 
 `default_config`object
 
-该工具包下全部内置工具的默认配置，包含 `enabled` 与 `permission_policy`；`configs` 按工具覆盖
+该工具包下工具的默认配置，包含 `enabled` 与 `permission_policy`；`configs` 按工具覆盖
 
 `configs`array<object>
 

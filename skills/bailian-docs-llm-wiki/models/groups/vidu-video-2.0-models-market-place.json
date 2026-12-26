@@ -26,25 +26,25 @@
         },
         {
           "priceUnit": "每秒",
-          "price": "0.59375",
+          "price": "0.5",
           "type": "video_ratio_720p",
           "priceName": "视频生成（720P）"
         },
         {
           "priceUnit": "每秒",
-          "price": "0.75",
+          "price": "0.5",
           "type": "video_ratio_1080p",
           "priceName": "视频生成（1080P）"
         },
         {
           "priceUnit": "每秒",
-          "price": "1.1875",
+          "price": "1",
           "type": "video_ratio_2k",
           "priceName": "视频生成（2K）"
         },
         {
           "priceUnit": "每秒",
-          "price": "2.4375",
+          "price": "2",
           "type": "video_ratio_4k",
           "priceName": "视频生成（4K）"
         }
@@ -100,25 +100,25 @@
         },
         {
           "priceUnit": "每秒",
-          "price": "0.59375",
+          "price": "0.5",
           "type": "video_ratio_720p",
           "priceName": "视频生成（720P）"
         },
         {
           "priceUnit": "每秒",
-          "price": "0.75",
+          "price": "0.5",
           "type": "video_ratio_1080p",
           "priceName": "视频生成（1080P）"
         },
         {
           "priceUnit": "每秒",
-          "price": "1.1875",
+          "price": "1",
           "type": "video_ratio_2k",
           "priceName": "视频生成（2K）"
         },
         {
           "priceUnit": "每秒",
-          "price": "2.4375",
+          "price": "2",
           "type": "video_ratio_4k",
           "priceName": "视频生成（4K）"
         }

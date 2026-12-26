@@ -159,7 +159,7 @@ data.processing
 
 data.cancelling
 
-取消中的文档数。取消受理后文档先进入这一档，再落到待提交、生成成功或生成失败。
+正在取消生成的文档数。取消后请轮询至 `processing` 和 `cancelling` 均为 0。此时可重新提交 `pending` 或 `failed` 的文档，已生成成功的文档为 `ready`。
 
 <a id="kb-out-data--ready"></a>
 

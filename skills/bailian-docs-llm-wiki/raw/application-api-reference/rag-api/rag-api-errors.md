@@ -2,7 +2,7 @@
 source_url: https://help.aliyun.com/zh/model-studio/rag-api-errors
 ---
 
-# Knowledge（原RAG） API 错误码
+# Knowledge（原 RAG） API 错误码
 
 RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略。
 
@@ -18,7 +18,7 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 
 1.  先检查 HTTP 状态和响应类型。[单库检索](knowledge/rag-api-retrieve.md)等接口失败时可直接从 JSON 顶层读取 `code` 和 `message`。
 2.  即使 HTTP 状态为 200，也要检查 `code` 和接口返回的 `success` 或 `status`。例如[文件详情](rag-api-data-import/rag-api-describe-file.md)返回 `status: 400` 时，记录 `code` 和 `requestId`。
-3.  [流式问答](knowledge/knowledgechat.md)需逐帧检查 `data:` 中的错误信息。保留请求标识（`request_id` 或 `requestId`），供排查时使用。
+3.  [流式问答](knowledge/knowledgechat.md#section-error-codes-title)返回 `text/event-stream` 时，从 `event: error` 帧的 `data:` 中读取 `code`。网关提前拦截时可能返回 `application/json`。保留请求标识（`request_id` 或 `requestId`）供排查。
 
 单库检索的错误响应示例
 
@@ -63,7 +63,7 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 | 409 | 资源冲突 | 检查是否重名或 Wiki 页面版本已变化 |
 | 413 | 请求体过大 | 拆分请求 |
 | 429 | 限流 | 退避重试 |
-| 500 | 服务内部错误 | 重试,持续失败联系支持 |
+| 500 | 服务内部错误 | 重试，持续失败联系支持 |
 | 503 | 服务不可用 | 退避重试 |
 
 <a id="业务错误码"></a>
@@ -103,11 +103,11 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 | `InvalidParameter` | 400 | 知识检索 `query_history` 非数组或元素结构非法 | `query_history must be an array` / `... Each element in query_history must be a JSON object.` |
 | `InvalidParameter` | 400 | 知识检索 `query_history` 超条数上限 | `Parameter(query_history.size) exceeds the limit of (60)` |
 | `InvalidParameter` | 400 | 知识检索在线 `enable_kb_router` 非布尔值 | `enable_kb_router must be a boolean` |
-| `InvalidParameter` | 400 | 知识检索在线 `kb_router_model` 为空或不在平台白名单 | `kb_router_model must be a non-blank string` / `kb_router_model is not supported: <model>` |
+| `InvalidParameter` | 400 | 知识检索在线 `kb_router_model` 为空或使用了不支持的路由模型 | `kb_router_model must be a non-blank string` / `kb_router_model is not supported: <model>` |
 | `InvalidParameter` | 400 | 知识检索在线 `hybrid_rerank` 非 JSON 对象 | `hybrid_rerank must be an object` |
 | `InvalidParameter` | 400 | 知识检索在线顶层 `rerank_top_n` 非整数或越界 | `rerank_top_n must be an integer` / `rerank_top_n must in [1, 20]` |
 | `ParamField.Error` | 400 | 知识问答在线参数类型不匹配、越界或向非空字段传 `null` | `temperature must be in [0.0, 2.0]` / `max_completion_tokens must be > 0` / `session_file_max_parse_length must be > 0` |
-| `ParamValue.Error` | 400 | 知识问答在线参数业务校验失败（模型不在白名单、知识库未绑定/重复、单库调优非法或过滤条件超 20 条） | `Requested agent_model '<model>' is not supported` / `kb not bound to agent: kb_xxx` / `duplicate kb id in kb_search_configs: kb_xxx` |
+| `ParamValue.Error` | 400 | 知识问答在线参数业务校验失败（使用了不支持的模型、知识库未绑定/重复、单库调优非法或过滤条件超 20 条） | `Requested agent_model '<model>' is not supported` / `kb not bound to agent: kb_xxx` / `duplicate kb id in kb_search_configs: kb_xxx` |
 
 <a id="wiki-相关错误码"></a>
 
@@ -115,7 +115,9 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 
 ## Wiki 相关错误码
 
-[创建知识库](rag-api-knowledge-base/rag-api-create-index.md#h-ragapi-create-index-err)（`create_v2`）时，Wiki 配置错误码带 `Index.` 前缀，如 `Index.WikiConfigInvalid`。请求字段用 camelCase（`wikiAutoUpdate`、`synthesisModelId`），校验失败时 `message` 中的字段名用 snake\_case（`wiki_auto_update`、`synthesis_model_id`）。[Wiki 检索](knowledge/knowledgesearch.md#section-wiki-retrieval)使用独立的错误码，如 `WikiNotEnabled`。
+[创建知识库](rag-api-knowledge-base/rag-api-create-index.md#h-ragapi-create-index-err)（`create_v2`）时，Wiki 配置错误码带 `Index.` 前缀，如 `Index.WikiConfigInvalid`。请求字段用 camelCase（`wikiAutoUpdate`、`synthesisModelId`），校验失败时 `message` 中的字段名用 snake\_case（`wiki_auto_update`、`synthesis_model_id`）。
+
+修改已有知识库的 Wiki 配置时，请参见[更新知识库的错误码](rag-api-knowledge-base/rag-api-update-index.md#h-ragapi-update-index-err)。[Wiki 检索](knowledge/knowledgesearch.md#section-wiki-retrieval)使用独立的错误码，如 `WikiNotEnabled`。
 
 | code | HTTP | 说明 |
 | --- | --- | --- |
@@ -142,7 +144,7 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 | `Index.IndexFrozen` | 400 | 知识库已冻结或正在解冻 |
 | `Index.WikiNotEnabled` | 400 | 知识库未开启 Wiki |
 | `Index.WikiPreconditionNotMet` | 400 | 知识库刚创建、尚未就绪，稍后重试 |
-| `Index.WikiCancelInProgress` | 409 | 本知识库的取消尚未结束，等取消完成后再提交 |
+| `Index.WikiCancelInProgress` | 409 | 撤销扫描尚未完成。退避重试，重新提交前[确认生成和取消均已结束](rag-api-wiki-generation/rag-api-wiki-progress.md#kb-out-data--cancelling)。 |
 | `Index.WikiGenerationInProgress` | 409 | 知识库正在生成 Wiki，生成完成后再编辑、删除或回滚页面 |
 | `Index.WikiFolderNotFound` | 400 | `folder_id` 或 `parent_id` 指定的目录不存在 |
 | `Index.WikiPageNotFound` | 400 | `slug`、`wiki_page_id` 或 `center_slug` 对应的页面不存在 |
@@ -163,12 +165,13 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 
 ## 重试策略
 
-| 错误类型 | 是否重试 | 间隔 |
+| 错误类型 | 是否重试 | 处理方式 |
 | --- | --- | --- |
-| 4xx(限流除外) | 否 | — |
-| 429 限流 | 是 | `Retry-After` 头给出,或 1s/2s/4s 指数退避 |
-| 其他 5xx | 是 | 1s/2s/4s,最多 3 次 |
-| 504 超时 | 是 | 直接重试,最多 2 次 |
+| 409 `Index.WikiCancelInProgress` | 是 | 先退避，再[查询进度](rag-api-wiki-generation/rag-api-wiki-progress.md)。等 `processing` 和 `cancelling` 均为 0 后，只重新提交 `pending` 或 `failed` 的文档。 |
+| 其他 4xx（限流除外） | 不自动重试原请求 | 根据错误码修正参数或等待资源就绪。遇到版本冲突时，重新读取当前版本再提交。 |
+| 429 限流 | 是 | 按 `Retry-After` 响应头等待，或采用 1s/2s/4s 指数退避 |
+| 其他 5xx | 是 | 1s/2s/4s 指数退避，最多 3 次 |
+| 504 超时 | 是 | 直接重试，最多 2 次 |
 
 对于写入请求，重试前先检查任务状态，避免重复导入。
 

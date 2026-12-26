@@ -1459,7 +1459,7 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 -   **长度超限**：`instruction` 不可超过 100 字符（汉字按 2 个字符计算，其余字符按 1 个字符计算）
     
--   **格式有误**或**语言有误**：仅以下模型支持 `instruction`，且规则各不相同：
+-   **格式有误**或**语言有误**：仅以下 CosyVoice 模型支持 `instruction`，且规则各不相同：
     
     -   cosyvoice-v3.5-flash、cosyvoice-v3.5-plus：可自由输入任意指令（如情感、语速等）
         

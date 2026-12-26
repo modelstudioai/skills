@@ -19,6 +19,8 @@ source_url: https://help.aliyun.com/zh/model-studio/minimax-api-by-minimax
 1.  前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)，搜索 MiniMax，找到 MiniMax 模型卡片，单击立即开通；
 2.  在弹窗内确认开通及授权。
 
+第三方推理服务由对应云市场服务商提供，使用前请查阅[云市场服务协议](https://help.aliyun.com/zh/marketplace/alibaba-cloud-marketplace-service-agreement)及对应商品页面展示的用户协议。
+
 完成以上步骤即可调用MiniMax提供的 MiniMax 模型服务。
 
 <a id="快速开始"></a>
@@ -282,7 +284,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 | 上下文窗口 | 1M Token | 1M Token |
 | 图片和视频输入 | 支持 | 支持 |
 | Prompt 缓存 | 支持 | 支持 |
-| 默认限流 | 200 RPM、10,000,000 TPM | 500 RPM、20,000,000 TPM |
+| 默认限流 | 500 RPM、20,000,000 TPM | 500 RPM、20,000,000 TPM |
 
 实际服务可能同时按 RPS（RPM/60）与 TPS（TPM/60）执行每秒限流，具体规则请参见[限流](../../get-started-with-models/rate-limit.md)。
 
@@ -339,7 +341,7 @@ print(response.choices[0].message.content)
 | 图片和视频输入 | 支持 | 支持 |
 | Prompt 缓存 | 支持，命中缓存的输入 Token 折扣为 6% | 支持，命中缓存的输入 Token 折扣为 10% |
 | 模型价格（每百万 Token） | 输入 5 元；输出 20 元；缓存读取 0.3 元 | 输入 1 元；输出 4 元；缓存读取 0.1 元 |
-| 默认限流 | 500 RPM、20,000,000 TPM | 200 RPM、10,000,000 TPM |
+| 默认限流 | 500 RPM、20,000,000 TPM | 500 RPM、20,000,000 TPM |
 
 实际服务可能同时按 RPS（RPM/60）与 TPS（TPM/60）执行每秒限流，具体规则请参见[限流](../../get-started-with-models/rate-limit.md)。
 

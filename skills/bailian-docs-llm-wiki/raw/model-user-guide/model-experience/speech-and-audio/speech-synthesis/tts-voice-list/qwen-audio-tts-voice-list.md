@@ -78,9 +78,9 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
 
 使用下表中的音色合成方言或部分小语种时，可通过 `language_hints` 指定目标语种或方言。
 
-<a id="accordion-点击查看语种和方言的设置方法"></a>
+<a id="accordion-语种和方言设置方法"></a>
 
-点击查看语种和方言的设置方法
+语种和方言设置方法
 
 将语种或方言代号作为数组传给 `language_hints`，每次只传一个代号。待合成文本应与指定的语种或方言一致。合成普通话或英语时，无需设置此参数。
 
@@ -104,7 +104,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
 
 > **说明**
 >
-> 未列出的语种或方言可传 `["other"]`，但不保证所选音色支持。
+> 以下为 `language_hints` 可设置的语种和方言代号，实际支持范围以所选音色为准。未列出的语种或方言可传 `["other"]`。
 
 <a id="sec-tabs-7"></a>
 

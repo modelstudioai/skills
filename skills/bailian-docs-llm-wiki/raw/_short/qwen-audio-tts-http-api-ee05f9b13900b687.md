@@ -152,17 +152,17 @@ POST`https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api/v1/services/audio/
 
 `language_hints`array\[string\]可选
 
-指定本次合成使用的目标语言。当数字、缩写、符号的读法不符合预期，或小语种文本读得不自然时，可用此参数提示模型按哪种语言朗读。
+指定语音合成的目标语言或方言。
 
-例如，英文文本中的 `@` 需要读作“at”时，可传 `["en"]`。每次传入一个语言代码即可，数组中只有第一个值生效。
+每次传入一个语种或方言代号，数组中只有第一个元素生效。
 
-> **说明**
->
-> 使用 qwen-audio-3.1-tts-flash 的多语种与方言音色时，可通过此参数指定语种或方言。具体用法请参见[多语种与方言音色的设置方法](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-language-hints)。
+当数字、缩写、符号的读法不符合预期，或小语种文本读得不自然时，可用此参数提示模型按哪种语言朗读。
 
-<a id="accordion-支持的语言代码"></a>
+例如，英文文本中的 `@` 需要读作“at”时，可传 `["en"]`。
 
-支持的语言代码
+<a id="accordion-语种取值范围"></a>
+
+语种取值范围
 
 -   `zh`：中文
     
@@ -200,6 +200,37 @@ POST`https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api/v1/services/audio/
     
     保加利亚语、荷兰语、匈牙利语、罗马尼亚语、丹麦语、克罗地亚语、希腊语、捷克语、挪威语、瑞典语、印地语、斯洛伐克语、芬兰语、乌尔都语、塞尔维亚语、墨西哥西班牙语、立陶宛语、拉脱维亚语、土耳其语、波斯语、希伯来语、蒙古语、斯洛文尼亚语、阿塞拜疆语、波兰语、加泰罗尼亚语、高棉语、巴西葡萄牙语、老挝语、格鲁吉亚语、南非荷兰语、尼泊尔语、白俄罗斯语、马拉雅拉姆语、卢森堡语、阿尔巴尼亚语、泰米尔语、僧伽罗语、泰卢固语、爱沙尼亚语、宿务语、波斯尼亚语、缅甸语、亚美尼亚语、拉丁语、冰岛语、马耳他语、斯瓦希里语、哈萨克语、塞舌尔克里奥尔语、乌克兰语。
     
+
+<a id="accordion-方言取值范围"></a>
+
+方言取值范围
+
+适用于 qwen-audio-3.1-tts-flash 的[多语种与方言音色](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-multilingual)。具体支持的方言以所选音色为准。
+
+-   广东话：`zh-yue`
+-   东北话：`zh-ne`
+-   甘肃话：`zh-gs`
+-   贵州话：`zh-gz`
+-   河南话：`zh-ha`
+-   河北话：`zh-he`
+-   湖北话：`zh-hb`
+-   湖南话：`zh-hn`
+-   宁夏话：`zh-nx`
+-   陕西话：`zh-sx`
+-   山西话：`zh-shan`
+-   山东话：`zh-sd`
+-   青岛话：`zh-qd`
+-   四川话：`zh-sc`
+-   重庆话：`zh-cq`
+-   云南话：`zh-yn`
+-   江西话：`zh-jx`
+-   浙江话：`zh-zj`
+-   宁波话：`zh-nb`
+-   上海话：`zh-sh`
+
+例如，合成上海话时，设置 `"language_hints": ["zh-sh"]`。
+
+同时使用 `instruction` 时，可用它控制语气或情感，不要再指定语种或方言。
 
 使用复刻音色时，仍应按待合成文本选择目标语言。若需设置复刻样本音频的语言，请在[创建复刻音色](voice-clone-design-http-api-b6a5abbe2d5d2730.md#h2-create)时指定。
 

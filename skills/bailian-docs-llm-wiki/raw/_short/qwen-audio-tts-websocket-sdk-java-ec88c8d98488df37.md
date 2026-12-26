@@ -126,7 +126,7 @@ public class Main {
 }
 ```
 
-<a id="qwen-audio-tts-cosyvoice"></a>
+<a id="qwen-audio-tts"></a>
 
 <a id="model-qwen-audio-tts-6bc2d05715bdk"></a>
 
@@ -136,9 +136,7 @@ public class Main {
 
 <a id="示例代码-2"></a>
 
-### Qwen-Audio-TTS / CosyVoice
-
-以下示例使用 Qwen-Audio-TTS。调用 CosyVoice 时，将 `model` 改为 `cosyvoice-v3-plus`，将 `voice` 改为 `longanyang`。
+### Qwen-Audio-TTS
 
 SDK提供了语音合成的关键接口，支持以下几种调用方式：
 
@@ -689,7 +687,7 @@ public class Main {
 
 ## 请求参数
 
-<a id="qwen-audio-tts"></a>
+<a id="qwen-audio-tts-2"></a>
 
 ### Qwen-Audio-TTS
 
@@ -722,7 +720,7 @@ SpeechSynthesisParam param = SpeechSynthesisParam.builder()
 
 ##### Builder 方法
 
-<table><thead><tr><th><strong>方法</strong></th><th><strong>参数类型</strong></th><th><strong>必填</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>model(String)</code></td><td><code>String</code></td><td>是</td><td>模型名称。</td></tr><tr><td><code>voice(String)</code></td><td><code>String</code></td><td>是</td><td>语音合成所使用的音色。<ul><li><strong>系统音色</strong>：参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS音色列表</a></li><li><strong>复刻音色</strong>：通过声音复刻功能定制</li><li><strong>声音设计音色</strong>：通过声音设计功能定制</li></ul></td></tr><tr><td><code>format(SpeechSynthesisAudioFormat)</code></td><td><code>enum</code></td><td>否</td><td>音频编码格式及采样率。<p>默认值：SpeechSynthesisAudioFormat.MP3_22050HZ_MONO_256KBPS。</p><p>SpeechSynthesisAudioFormat包路径：<code>com.alibaba.dashscope.audio.ttsv2.SpeechSynthesisAudioFormat</code>。</p></td></tr><tr><td><code>volume(int)</code></td><td><code>int</code></td><td>否</td><td>音量。<p>默认值：50。</p><p>取值范围：[0, 100]。</p></td></tr><tr><td><code>speechRate(float)</code></td><td><code>float</code></td><td>否</td><td>语速。<p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></td></tr><tr><td><code>pitchRate(float)</code></td><td><code>float</code></td><td>否</td><td>音调。<p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></td></tr><tr><td><code>enableWordTimestamp(boolean)</code></td><td><code>boolean</code></td><td>否</td><td>是否开启字级别时间戳。<p>默认值：false。</p><p>仅在流式输出模式下可用。支持复刻音色；支持的系统音色请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS音色列表</a>。</p></td></tr><tr><td><code>seed(int)</code></td><td><code>int</code></td><td>否</td><td>生成时使用的随机数种子，用于控制合成结果的随机性。在模型版本、文本、音色及其他参数均相同的前提下，使用相同的 <code>seed</code> 有助于获得相近的合成结果，但不保证结果完全一致。由于模型推理具有非确定性，合成音频的时长可能存在差异。<p>默认值0。</p><p>取值范围：[0, 65535]。</p><p>SDK版本低于2.21.7时，<code>seed</code>需要通过扩展参数进行设置。</p></td></tr><tr><td><code>languageHints(List&lt;String&gt;)</code></td><td><code>List&lt;String&gt;</code></td><td>否</td><td><div><div><p><strong>说明</strong>使用 qwen-audio-3.1-tts-flash 的多语种与方言音色时，可通过此参数指定语种或方言。具体用法请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-language-hints">多语种与方言音色的设置方法</a>。</p></div></div><p>指定语音合成的目标语言，提升合成效果。</p><p>当数字、缩写、符号等朗读方式或者小语种合成效果不符合预期时使用，例如：</p><ul><li>数字朗读方式不符合预期，“hello, this is 110”读成“hello, this is one one zero”而非“hello, this is 幺幺零”</li><li>符号朗读不准确，“@”读成“艾特”而非“at”</li><li>小语种合成效果差，合成不自然</li></ul><a id="accordion-取值范围"></a><section><p>取值范围</p><div><ul><li><p>zh：中文</p></li><li><p>en：英语</p></li><li><p>fr：法语</p></li><li><p>de：德语</p></li><li><p>ja：日语</p></li><li><p>ko：韩语</p></li><li><p>ru：俄语</p></li><li><p>pt：葡萄牙语</p></li><li><p>th：泰语</p></li><li><p>id：印尼语</p></li><li><p>vi：越南语</p></li><li><p>es：西班牙语</p></li><li><p>it：意大利语</p></li><li><p>ms：马来西亚语</p></li><li><p>fil：菲律宾语</p></li><li><p>ar：阿拉伯语</p></li><li><p>other：其他语种（适用于 <code>qwen-audio-3.1-tts-flash</code>）</p><p>保加利亚语、荷兰语、匈牙利语、罗马尼亚语、丹麦语、克罗地亚语、希腊语、捷克语、挪威语、瑞典语、印地语、斯洛伐克语、芬兰语、乌尔都语、塞尔维亚语、墨西哥西班牙语、立陶宛语、拉脱维亚语、土耳其语、波斯语、希伯来语、蒙古语、斯洛文尼亚语、阿塞拜疆语、波兰语、加泰罗尼亚语、高棉语、巴西葡萄牙语、老挝语、格鲁吉亚语、南非荷兰语、尼泊尔语、白俄罗斯语、马拉雅拉姆语、卢森堡语、阿尔巴尼亚语、泰米尔语、僧伽罗语、泰卢固语、爱沙尼亚语、宿务语、波斯尼亚语、缅甸语、亚美尼亚语、拉丁语、冰岛语、马耳他语、斯瓦希里语、哈萨克语、塞舌尔克里奥尔语、乌克兰语。</p></li></ul></div></section><div><div><p><strong>说明</strong></p><ul><li>此参数为数组，但当前版本仅处理第一个元素，因此建议只传入一个值。</li><li>此参数用于指定语音合成的目标语言，该设置与声音复刻时的样本音频的语种无关。如需设置复刻任务的源语言，请参见<a href="voice-clone-design-http-api-b6a5abbe2d5d2730.md#h2-create">声音复刻API参考</a>。</li></ul></div></div></td></tr><tr><td><code>instruction(String)</code></td><td><code>String</code></td><td>否</td><td>设置指令，用于控制方言、情感或角色等合成效果。<p>使用说明请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#12884a10929p9">指令控制</a>。</p></td></tr><tr><td><code>hotFix(ParamHotFix)</code></td><td><code>ParamHotFix</code></td><td>否</td><td>文本热修复配置，用于自定义指定词语的发音或对待合成文本进行替换。<p>参数介绍：</p><ul><li>pronunciation：自定义发音。指定词语的拼音标注，用于纠正默认发音不准确的情况。</li><li>replace：文本替换。在语音合成前将指定词语替换为目标文本，替换后的文本将作为实际合成内容。</li></ul><p>示例：</p><a id="code-block-8"></a><pre class="language-java"><code>List&lt;ParamHotFix.PronunciationItem&gt; pronunciationItems = new ArrayList&lt;&gt;();
+<table><thead><tr><th><strong>方法</strong></th><th><strong>参数类型</strong></th><th><strong>必填</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>model(String)</code></td><td><code>String</code></td><td>是</td><td>模型名称。</td></tr><tr><td><code>voice(String)</code></td><td><code>String</code></td><td>是</td><td>语音合成所使用的音色。<ul><li><strong>系统音色</strong>：参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS音色列表</a></li><li><strong>复刻音色</strong>：通过声音复刻功能定制</li><li><strong>声音设计音色</strong>：通过声音设计功能定制</li></ul></td></tr><tr><td><code>format(SpeechSynthesisAudioFormat)</code></td><td><code>enum</code></td><td>否</td><td>音频编码格式及采样率。<p>默认值：SpeechSynthesisAudioFormat.MP3_22050HZ_MONO_256KBPS。</p><p>SpeechSynthesisAudioFormat包路径：<code>com.alibaba.dashscope.audio.ttsv2.SpeechSynthesisAudioFormat</code>。</p></td></tr><tr><td><code>volume(int)</code></td><td><code>int</code></td><td>否</td><td>音量。<p>默认值：50。</p><p>取值范围：[0, 100]。</p></td></tr><tr><td><code>speechRate(float)</code></td><td><code>float</code></td><td>否</td><td>语速。<p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></td></tr><tr><td><code>pitchRate(float)</code></td><td><code>float</code></td><td>否</td><td>音调。<p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></td></tr><tr><td><code>enableWordTimestamp(boolean)</code></td><td><code>boolean</code></td><td>否</td><td>是否开启字级别时间戳。<p>默认值：false。</p><p>仅在流式输出模式下可用。支持复刻音色；支持的系统音色请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS音色列表</a>。</p></td></tr><tr><td><code>seed(int)</code></td><td><code>int</code></td><td>否</td><td>生成时使用的随机数种子，用于控制合成结果的随机性。在模型版本、文本、音色及其他参数均相同的前提下，使用相同的 <code>seed</code> 有助于获得相近的合成结果，但不保证结果完全一致。由于模型推理具有非确定性，合成音频的时长可能存在差异。<p>默认值0。</p><p>取值范围：[0, 65535]。</p><p>SDK版本低于2.21.7时，<code>seed</code>需要通过扩展参数进行设置。</p></td></tr><tr><td><code>languageHints(List&lt;String&gt;)</code></td><td><code>List&lt;String&gt;</code></td><td>否</td><td><p>指定语音合成的目标语言或方言。</p><p>每次传入一个语种或方言代号，数组中只有第一个元素生效。</p><p>当数字、缩写、符号等朗读方式或者小语种合成效果不符合预期时使用，例如：</p><ul><li>数字朗读方式不符合预期，“hello, this is 110”读成“hello, this is one one zero”而非“hello, this is 幺幺零”</li><li>符号朗读不准确，“@”读成“艾特”而非“at”</li><li>小语种合成效果差，合成不自然</li></ul><a id="accordion-语种取值范围"></a><section><p>语种取值范围</p><div><ul><li><p>zh：中文</p></li><li><p>en：英语</p></li><li><p>fr：法语</p></li><li><p>de：德语</p></li><li><p>ja：日语</p></li><li><p>ko：韩语</p></li><li><p>ru：俄语</p></li><li><p>pt：葡萄牙语</p></li><li><p>th：泰语</p></li><li><p>id：印尼语</p></li><li><p>vi：越南语</p></li><li><p>es：西班牙语</p></li><li><p>it：意大利语</p></li><li><p>ms：马来西亚语</p></li><li><p>fil：菲律宾语</p></li><li><p>ar：阿拉伯语</p></li><li><p>other：其他语种（适用于 <code>qwen-audio-3.1-tts-flash</code>）</p><p>保加利亚语、荷兰语、匈牙利语、罗马尼亚语、丹麦语、克罗地亚语、希腊语、捷克语、挪威语、瑞典语、印地语、斯洛伐克语、芬兰语、乌尔都语、塞尔维亚语、墨西哥西班牙语、立陶宛语、拉脱维亚语、土耳其语、波斯语、希伯来语、蒙古语、斯洛文尼亚语、阿塞拜疆语、波兰语、加泰罗尼亚语、高棉语、巴西葡萄牙语、老挝语、格鲁吉亚语、南非荷兰语、尼泊尔语、白俄罗斯语、马拉雅拉姆语、卢森堡语、阿尔巴尼亚语、泰米尔语、僧伽罗语、泰卢固语、爱沙尼亚语、宿务语、波斯尼亚语、缅甸语、亚美尼亚语、拉丁语、冰岛语、马耳他语、斯瓦希里语、哈萨克语、塞舌尔克里奥尔语、乌克兰语。</p></li></ul></div></section><a id="accordion-方言取值范围"></a><section><p>方言取值范围</p><div><p>适用于 qwen-audio-3.1-tts-flash 的<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-multilingual">多语种与方言音色</a>。具体支持的方言以所选音色为准。</p><ul><li>广东话：<code>zh-yue</code></li><li>东北话：<code>zh-ne</code></li><li>甘肃话：<code>zh-gs</code></li><li>贵州话：<code>zh-gz</code></li><li>河南话：<code>zh-ha</code></li><li>河北话：<code>zh-he</code></li><li>湖北话：<code>zh-hb</code></li><li>湖南话：<code>zh-hn</code></li><li>宁夏话：<code>zh-nx</code></li><li>陕西话：<code>zh-sx</code></li><li>山西话：<code>zh-shan</code></li><li>山东话：<code>zh-sd</code></li><li>青岛话：<code>zh-qd</code></li><li>四川话：<code>zh-sc</code></li><li>重庆话：<code>zh-cq</code></li><li>云南话：<code>zh-yn</code></li><li>江西话：<code>zh-jx</code></li><li>浙江话：<code>zh-zj</code></li><li>宁波话：<code>zh-nb</code></li><li>上海话：<code>zh-sh</code></li></ul><p>例如，合成上海话时，传入 <code>Arrays.asList(&quot;zh-sh&quot;)</code>。</p><p>同时使用 <code>instruction</code> 时，可用它控制语气或情感，不要再指定语种或方言。</p></div></section><div><div><p><strong>说明</strong>此参数用于指定语音合成的目标语言，该设置与声音复刻时的样本音频的语种无关。如需设置复刻任务的源语言，请参见<a href="voice-clone-design-http-api-b6a5abbe2d5d2730.md#h2-create">声音复刻API参考</a>。</p></div></div></td></tr><tr><td><code>instruction(String)</code></td><td><code>String</code></td><td>否</td><td>设置指令，用于控制方言、情感或角色等合成效果。<p>使用说明请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#12884a10929p9">指令控制</a>。</p></td></tr><tr><td><code>hotFix(ParamHotFix)</code></td><td><code>ParamHotFix</code></td><td>否</td><td>文本热修复配置，用于自定义指定词语的发音或对待合成文本进行替换。<p>参数介绍：</p><ul><li>pronunciation：自定义发音。指定词语的拼音标注，用于纠正默认发音不准确的情况。</li><li>replace：文本替换。在语音合成前将指定词语替换为目标文本，替换后的文本将作为实际合成内容。</li></ul><p>示例：</p><a id="code-block-8"></a><pre class="language-java"><code>List&lt;ParamHotFix.PronunciationItem&gt; pronunciationItems = new ArrayList&lt;&gt;();
 pronunciationItems.add(new ParamHotFix.PronunciationItem(&quot;天气&quot;, &quot;tian1 qi4&quot;));
 
 List&lt;ParamHotFix.ReplaceItem&gt; replaceItems = new ArrayList&lt;&gt;();
@@ -767,7 +765,19 @@ SpeechSynthesisParam param = SpeechSynthesisParam.builder()
 
 <a id="sdk-reference"></a>
 
+<a id="model-qwen-audio-tts"></a>
+
 ## 接口参考
+
+<a id="speechsynthesizer"></a>
+
+<a id="model-qwen-audio-tts-h3-3k1w9m6p"></a>
+
+<a id="model-cosyvoice-h3-3k1w9m6p"></a>
+
+### SpeechSynthesizer
+
+**包路径**：`com.alibaba.dashscope.audio.ttsv2.SpeechSynthesizer`
 
 <a id="构造方法"></a>
 
@@ -775,7 +785,7 @@ SpeechSynthesisParam param = SpeechSynthesisParam.builder()
 
 <a id="shared-3"></a>
 
-### 构造方法
+#### 构造方法
 
 <a id="model-cosyvoice-h4-7k2m9p5r"></a>
 
@@ -796,7 +806,7 @@ public SpeechSynthesizer(SpeechSynthesisParam param, ResultCallback<SpeechSynthe
 
 <a id="shared-5"></a>
 
-### call() - 非流式/单向流式合成
+#### call() - 非流式/单向流式合成
 
 <a id="model-cosyvoice-h4-cv-call"></a>
 
@@ -822,7 +832,7 @@ public ByteBuffer call(String text)
 
 <a id="shared-7"></a>
 
-### streamingCall() - 双向流式合成
+#### streamingCall() - 双向流式合成
 
 <a id="model-cosyvoice-h4-cv-streaming"></a>
 
@@ -846,7 +856,7 @@ public void streamingCall(String text)
 
 <a id="shared-9"></a>
 
-### streamingComplete() - 结束双向流式调用
+#### streamingComplete() - 结束双向流式调用
 
 <a id="model-cosyvoice-h4-cv-sc-complete"></a>
 
@@ -866,7 +876,7 @@ public void streamingComplete()
 
 <a id="shared-11"></a>
 
-### callAsFlowable() - 单向流式合成（响应式）
+#### callAsFlowable() - 单向流式合成（响应式）
 
 <a id="model-cosyvoice-h4-cv-flowable"></a>
 
@@ -892,7 +902,7 @@ public Flowable<SpeechSynthesisResult> callAsFlowable(String text)
 
 <a id="shared-13"></a>
 
-### streamingCallAsFlowable() - 双向流式合成（响应式）
+#### streamingCallAsFlowable() - 双向流式合成（响应式）
 
 <a id="model-cosyvoice-h4-cv-sc-flowable"></a>
 
@@ -918,7 +928,7 @@ public Flowable<SpeechSynthesisResult> streamingCallAsFlowable(Flowable<String> 
 
 <a id="shared-15"></a>
 
-### getDuplexApi().close() - 关闭WebSocket连接
+#### getDuplexApi().close() - 关闭WebSocket连接
 
 <a id="model-cosyvoice-h4-cv-close"></a>
 
@@ -945,7 +955,7 @@ public boolean getDuplexApi().close(int code, String reason)
 
 <a id="shared-17"></a>
 
-### getLastRequestId() - 获取请求ID
+#### getLastRequestId() - 获取请求ID
 
 <a id="model-cosyvoice-h4-cv-reqid"></a>
 
@@ -965,7 +975,7 @@ public String getLastRequestId()
 
 <a id="shared-19"></a>
 
-### getFirstPackageDelay() - 获取首包延迟
+#### getFirstPackageDelay() - 获取首包延迟
 
 <a id="model-cosyvoice-h4-cv-delay"></a>
 
@@ -979,19 +989,51 @@ public long getFirstPackageDelay()
 
 **返回值**：`long`，首包延迟（ms），从发送第一包到收到首包结果。
 
+<a id="streamingcancel-取消双向流式调用"></a>
+
+<a id="streamingcancel-取消双向流式调用-2"></a>
+
+<a id="model-qwen-audio-tts-h4-cv-sc-cancel"></a>
+
+#### streamingCancel() - 取消双向流式调用
+
+**方法签名**：
+
+<a id="code-block-19"></a>
+
+```java
+public void streamingCancel()
+```
+
+**说明**：取消当前轮次的双向流式语音合成任务。调用后，SDK 会立即结束当前任务。取消后可在当前连接上继续发起新的合成任务，无需重新初始化 `SpeechSynthesizer` 实例。
+
+> **重要**
+>
+> **版本要求**：使用该功能需要 Java SDK 版本不低于 2.22.26。
+
+<a id="resultcallback"></a>
+
+<a id="model-qwen-audio-tts-h3-8m9k5p2r"></a>
+
+<a id="model-cosyvoice-h3-8m9k5p2r"></a>
+
+### ResultCallback
+
+**包路径**：`com.alibaba.dashscope.common.ResultCallback`
+
 <a id="onevent-接收音频数据"></a>
 
 <a id="model-qwen-audio-tts-h4-cb-onevent"></a>
 
 <a id="shared-21"></a>
 
-### onEvent() - 接收音频数据
+#### onEvent() - 接收音频数据
 
 <a id="model-cosyvoice-h4-cb-onevent"></a>
 
 **方法签名**：
 
-<a id="code-block-19"></a>
+<a id="code-block-20"></a>
 
 ```java
 public void onEvent(SpeechSynthesisResult result)
@@ -1009,13 +1051,13 @@ public void onEvent(SpeechSynthesisResult result)
 
 <a id="shared-23"></a>
 
-### onComplete() - 合成完成
+#### onComplete() - 合成完成
 
 <a id="model-cosyvoice-h4-cb-oncomplete"></a>
 
 **方法签名**：
 
-<a id="code-block-20"></a>
+<a id="code-block-21"></a>
 
 ```java
 public void onComplete()
@@ -1029,13 +1071,13 @@ public void onComplete()
 
 <a id="shared-25"></a>
 
-### onError() - 错误处理
+#### onError() - 错误处理
 
 <a id="model-cosyvoice-h4-cb-onerror"></a>
 
 **方法签名**：
 
-<a id="code-block-21"></a>
+<a id="code-block-22"></a>
 
 ```java
 public void onError(Exception e)
@@ -1047,19 +1089,31 @@ public void onError(Exception e)
 | --- | --- | --- | --- |
 | `e` | `Exception` | 是 | 发生错误时触发，包含异常信息。 |
 
+<a id="speechsynthesisresult"></a>
+
+<a id="model-qwen-audio-tts-h3-8k2m9p5r"></a>
+
+<a id="tts-h3-8k2m9p5r"></a>
+
+<a id="model-cosyvoice-h3-8k2m9p5r"></a>
+
+### SpeechSynthesisResult
+
+**包路径**：`com.alibaba.dashscope.audio.tts.SpeechSynthesisResult`
+
 <a id="getaudioframe-获取音频数据帧"></a>
 
 <a id="model-qwen-audio-tts-h4-result-getframe"></a>
 
 <a id="shared-27"></a>
 
-### getAudioFrame() - 获取音频数据帧
+#### getAudioFrame() - 获取音频数据帧
 
 <a id="model-cosyvoice-h4-result-getframe"></a>
 
 **方法签名**：
 
-<a id="code-block-22"></a>
+<a id="code-block-23"></a>
 
 ```java
 public ByteBuffer getAudioFrame()
@@ -1073,13 +1127,13 @@ public ByteBuffer getAudioFrame()
 
 <a id="shared-29"></a>
 
-### getTimestamp() - 获取时间戳信息
+#### getTimestamp() - 获取时间戳信息
 
 <a id="model-cosyvoice-h4-result-getts"></a>
 
 **方法签名**：
 
-<a id="code-block-23"></a>
+<a id="code-block-24"></a>
 
 ```java
 public Sentence getTimestamp()
@@ -1093,13 +1147,13 @@ public Sentence getTimestamp()
 
 <a id="shared-31"></a>
 
-### getOutput() - 获取输出信息
+#### getOutput() - 获取输出信息
 
 <a id="model-cosyvoice-h4-result-getoutput"></a>
 
 **方法签名**：
 
-<a id="code-block-24"></a>
+<a id="code-block-25"></a>
 
 ```java
 public JsonObject getOutput()
@@ -1107,19 +1161,31 @@ public JsonObject getOutput()
 
 **返回值**：`com.google.gson.JsonObject`，合成事件的[输出信息](#model-qwen-audio-tts-h4-output-info)，包含事件类型和文本内容。需要SDK版本 >= 2.22.0。
 
-<a id="getbegintime-获取句子开始时间"></a>
+<a id="句子级别时间戳信息-sentence"></a>
+
+<a id="句子级别时间戳信息-sentence-2"></a>
+
+<a id="model-qwen-audio-tts-h4-sentence-ts"></a>
+
+<a id="model-cosyvoice-h4-sentence-ts"></a>
+
+<a id="句子级别时间戳信息-sentence-2-2"></a>
+
+#### 句子级别时间戳信息（`Sentence`）
+
+`Sentence`封装了句子级别时间戳信息。
 
 <a id="model-qwen-audio-tts-h5-sent-begin"></a>
 
 <a id="shared-33"></a>
 
-### getBeginTime() - 获取句子开始时间
+##### getBeginTime() - 获取句子开始时间
 
 <a id="model-cosyvoice-h5-sent-begin"></a>
 
 **方法签名**：
 
-<a id="code-block-25"></a>
+<a id="code-block-26"></a>
 
 ```java
 public int getBeginTime()
@@ -1127,19 +1193,17 @@ public int getBeginTime()
 
 **返回值**：句子开始时间，单位为ms。
 
-<a id="getendtime-获取句子结束时间"></a>
-
 <a id="model-qwen-audio-tts-h5-sent-end"></a>
 
 <a id="shared-35"></a>
 
-### getEndTime() - 获取句子结束时间
+##### getEndTime() - 获取句子结束时间
 
 <a id="model-cosyvoice-h5-sent-end"></a>
 
 **方法签名**：
 
-<a id="code-block-26"></a>
+<a id="code-block-27"></a>
 
 ```java
 public int getEndTime()
@@ -1147,19 +1211,17 @@ public int getEndTime()
 
 **返回值**：句子结束时间，单位为ms。
 
-<a id="getwords-获取字级别时间戳"></a>
-
 <a id="model-qwen-audio-tts-h5-sent-words"></a>
 
 <a id="shared-37"></a>
 
-### getWords() - 获取字级别时间戳
+##### getWords() - 获取字级别时间戳
 
 <a id="model-cosyvoice-h5-sent-words"></a>
 
 **方法签名**：
 
-<a id="code-block-27"></a>
+<a id="code-block-28"></a>
 
 ```java
 public List<Word> getWords()
@@ -1167,19 +1229,33 @@ public List<Word> getWords()
 
 **返回值**：[Word](#tts-h4-word-ts)的`List`集合，批量获取字级别时间戳信息，可能为空。
 
-<a id="getbegintime-获取词开始时间"></a>
+<a id="字级别时间戳信息-word"></a>
+
+<a id="字级别时间戳信息-word-2"></a>
+
+<a id="model-qwen-audio-tts-h4-word-ts"></a>
+
+<a id="tts-h4-word-ts"></a>
+
+<a id="model-cosyvoice-h4-word-ts"></a>
+
+<a id="字级别时间戳信息-word-2-2"></a>
+
+#### 字级别时间戳信息（`Word`）
+
+`Word`封装了字级别时间戳信息。
 
 <a id="model-qwen-audio-tts-h5-word-begin"></a>
 
 <a id="shared-39"></a>
 
-### getBeginTime() - 获取词开始时间
+##### getBeginTime() - 获取词开始时间
 
 <a id="model-cosyvoice-h5-word-begin"></a>
 
 **方法签名**：
 
-<a id="code-block-28"></a>
+<a id="code-block-29"></a>
 
 ```java
 public int getBeginTime()
@@ -1187,19 +1263,17 @@ public int getBeginTime()
 
 **返回值**：词开始时间，单位为ms。
 
-<a id="getendtime-获取词结束时间"></a>
-
 <a id="model-qwen-audio-tts-h5-word-end"></a>
 
 <a id="shared-41"></a>
 
-### getEndTime() - 获取词结束时间
+##### getEndTime() - 获取词结束时间
 
 <a id="model-cosyvoice-h5-word-end"></a>
 
 **方法签名**：
 
-<a id="code-block-29"></a>
+<a id="code-block-30"></a>
 
 ```java
 public int getEndTime()
@@ -1207,19 +1281,17 @@ public int getEndTime()
 
 **返回值**：词结束时间，单位为ms。
 
-<a id="gettext-获取文本信息"></a>
-
 <a id="model-qwen-audio-tts-h5-word-text"></a>
 
 <a id="shared-43"></a>
 
-### getText() - 获取文本信息
+##### getText() - 获取文本信息
 
 <a id="model-cosyvoice-h5-word-text"></a>
 
 **方法签名**：
 
-<a id="code-block-30"></a>
+<a id="code-block-31"></a>
 
 ```java
 public String getText()
@@ -1227,19 +1299,17 @@ public String getText()
 
 **返回值**：`String`，文本信息。
 
-<a id="getphonemes-获取音素级别时间戳"></a>
-
 <a id="model-qwen-audio-tts-h5-word-phonemes"></a>
 
 <a id="shared-45"></a>
 
-### getPhonemes() - 获取音素级别时间戳
+##### getPhonemes() - 获取音素级别时间戳
 
 <a id="model-cosyvoice-h5-word-phonemes"></a>
 
 **方法签名**：
 
-<a id="code-block-31"></a>
+<a id="code-block-32"></a>
 
 ```java
 public List<Phoneme> getPhonemes()
@@ -1247,19 +1317,33 @@ public List<Phoneme> getPhonemes()
 
 **返回值**：[Phoneme](#tts-h4-phoneme-ts)的`List`集合，批量获取音素级别时间戳信息，可能为空。
 
-<a id="getbegintime-获取音素开始时间"></a>
+<a id="音素级别时间戳信息-phoneme"></a>
+
+<a id="音素级别时间戳信息-phoneme-2"></a>
+
+<a id="model-qwen-audio-tts-h4-phoneme-ts"></a>
+
+<a id="tts-h4-phoneme-ts"></a>
+
+<a id="model-cosyvoice-h4-phoneme-ts"></a>
+
+<a id="音素级别时间戳信息-phoneme-2-2"></a>
+
+#### 音素级别时间戳信息（`Phoneme`）
+
+`Phoneme`封装了音素级别时间戳信息。
 
 <a id="model-qwen-audio-tts-h5-ph-begin"></a>
 
 <a id="shared-47"></a>
 
-### getBeginTime() - 获取音素开始时间
+##### getBeginTime() - 获取音素开始时间
 
 <a id="model-cosyvoice-h5-ph-begin"></a>
 
 **方法签名**：
 
-<a id="code-block-32"></a>
+<a id="code-block-33"></a>
 
 ```java
 public int getBeginTime()
@@ -1267,19 +1351,17 @@ public int getBeginTime()
 
 **返回值**：音素开始时间，单位为ms。
 
-<a id="getendtime-获取音素结束时间"></a>
-
 <a id="model-qwen-audio-tts-h5-ph-end"></a>
 
 <a id="shared-49"></a>
 
-### getEndTime() - 获取音素结束时间
+##### getEndTime() - 获取音素结束时间
 
 <a id="model-cosyvoice-h5-ph-end"></a>
 
 **方法签名**：
 
-<a id="code-block-33"></a>
+<a id="code-block-34"></a>
 
 ```java
 public int getEndTime()
@@ -1287,19 +1369,17 @@ public int getEndTime()
 
 **返回值**：音素结束时间，单位为ms。
 
-<a id="gettext-获取文本信息-2"></a>
-
 <a id="model-qwen-audio-tts-h5-ph-text"></a>
 
 <a id="shared-51"></a>
 
-### getText() - 获取文本信息
+##### getText() - 获取文本信息
 
 <a id="model-cosyvoice-h5-ph-text"></a>
 
 **方法签名**：
 
-<a id="code-block-34"></a>
+<a id="code-block-35"></a>
 
 ```java
 public String getText()
@@ -1307,19 +1387,17 @@ public String getText()
 
 **返回值**：`String`，文本信息。
 
-<a id="gettone-获取音调"></a>
-
 <a id="model-qwen-audio-tts-h5-ph-tone"></a>
 
 <a id="shared-53"></a>
 
-### getTone() - 获取音调
+##### getTone() - 获取音调
 
 <a id="model-cosyvoice-h5-ph-tone"></a>
 
 **方法签名**：
 
-<a id="code-block-35"></a>
+<a id="code-block-36"></a>
 
 ```java
 public int getTone()
@@ -1336,7 +1414,7 @@ public int getTone()
 
 <a id="shared-55"></a>
 
-### 输出信息（`output`）
+#### 输出信息（`output`）
 
 <a id="model-cosyvoice-h4-output-info"></a>
 
@@ -1347,83 +1425,3 @@ public int getTone()
 | `type` | `String` | 事件类型。取值：`sentence-begin`（句子开始，返回待合成的文本内容）、`sentence-synthesis`（标识音频数据块，表示当前正在合成音频）、`sentence-end`（句子结束，返回文本内容和字级别时间戳）。 |
 | `original_text` | `String` | 当前句子的原始文本内容。在`sentence-begin`和`sentence-end`事件中返回。 |
 | `sentence` | `JsonObject` | 句子信息，包含句子编号（`index`）和字级别时间戳（`words`）。在`sentence-end`事件中包含完整的字级别时间戳信息。 |
-
-<a id="qwen-audio-tts-2"></a>
-
-<a id="model-qwen-audio-tts"></a>
-
-### Qwen-Audio-TTS
-
-<a id="speechsynthesizer"></a>
-
-<a id="model-qwen-audio-tts-h3-3k1w9m6p"></a>
-
-#### SpeechSynthesizer
-
-**包路径**：`com.alibaba.dashscope.audio.ttsv2.SpeechSynthesizer`
-
-<a id="streamingcancel-取消双向流式调用"></a>
-
-<a id="model-qwen-audio-tts-h4-cv-sc-cancel"></a>
-
-##### streamingCancel() - 取消双向流式调用
-
-**方法签名**：
-
-<a id="code-block-36"></a>
-
-```java
-public void streamingCancel()
-```
-
-**说明**：取消当前轮次的双向流式语音合成任务。调用后，SDK 会立即结束当前任务。取消后可在当前连接上继续发起新的合成任务，无需重新初始化 `SpeechSynthesizer` 实例。
-
-> **重要**
->
-> **版本要求**：使用该功能需要 Java SDK 版本不低于 2.22.26。
-
-<a id="resultcallback"></a>
-
-<a id="model-qwen-audio-tts-h3-8m9k5p2r"></a>
-
-#### ResultCallback
-
-**包路径**：`com.alibaba.dashscope.common.ResultCallback`
-
-<a id="speechsynthesisresult"></a>
-
-<a id="model-qwen-audio-tts-h3-8k2m9p5r"></a>
-
-<a id="tts-h3-8k2m9p5r"></a>
-
-#### SpeechSynthesisResult
-
-**包路径**：`com.alibaba.dashscope.audio.tts.SpeechSynthesisResult`
-
-<a id="句子级别时间戳信息-sentence"></a>
-
-<a id="model-qwen-audio-tts-h4-sentence-ts"></a>
-
-##### 句子级别时间戳信息（`Sentence`）
-
-`Sentence`封装了句子级别时间戳信息。
-
-<a id="字级别时间戳信息-word"></a>
-
-<a id="model-qwen-audio-tts-h4-word-ts"></a>
-
-<a id="tts-h4-word-ts"></a>
-
-##### 字级别时间戳信息（`Word`）
-
-`Word`封装了字级别时间戳信息。
-
-<a id="音素级别时间戳信息-phoneme"></a>
-
-<a id="model-qwen-audio-tts-h4-phoneme-ts"></a>
-
-<a id="tts-h4-phoneme-ts"></a>
-
-##### 音素级别时间戳信息（`Phoneme`）
-
-`Phoneme`封装了音素级别时间戳信息。

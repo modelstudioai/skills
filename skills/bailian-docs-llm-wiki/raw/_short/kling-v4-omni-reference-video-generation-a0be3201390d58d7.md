@@ -57,7 +57,7 @@ source_url: https://help.aliyun.com/zh/model-studio/kling-v4-omni-reference-vide
 
 | 参数 | 值 |
 | --- | --- |
-| 每秒钟调用次数（RPS） | 5 |
-| 同时处理中任务数量（并发数） | 10（共享） |
+| RPS（每秒请求数） | 5 |
+| 并发数 | 10 |
 
-同一阿里云百炼 API Key 下，可灵系列的 9 个图像及视频模型共享 10 个并发数，详见[模型限流](../model-user-guide/get-started-with-models/rate-limit.md#kling-third-party-title)。
+同一百炼 API Key 下，可灵图像和视频模型共享并发额度，合计最多可同时运行 10 个任务。适用模型请参见[模型限流](../model-user-guide/get-started-with-models/rate-limit.md#kling-third-party-title)。

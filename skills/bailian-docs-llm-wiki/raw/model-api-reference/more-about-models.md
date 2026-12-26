@@ -13,4 +13,5 @@ source_url: https://help.aliyun.com/zh/model-studio/more-about-models
 -   [AOQ SDK](more-about-models/realtime-api-aoq-api.md)
 -   [C# 语音 SDK](more-about-models/csharp-speech-sdk.md)
 -   [PHP 语音 SDK](more-about-models/php-sdk.md)
+-   [Go 语音 SDK](more-about-models/audio-go-sdk.md)
 -   [移动端语音 SDK 选型与下载](more-about-models/sdk-selection-and-download.md)

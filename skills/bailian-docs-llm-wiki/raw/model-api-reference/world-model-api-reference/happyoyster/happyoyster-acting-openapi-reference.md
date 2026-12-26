@@ -4,6 +4,19 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-acting-openapi-r
 
 # HappyOyster Acting Open API参考
 
+通过百炼公网网关调用时，业务响应封装在 `output` 中。服务端应先检查是否有 `output` 对象，再从该对象或原始响应中读取 `code`、`message` 和 `data`。HTTP 200 不代表业务成功，请检查 `code` 是否为 `0`。官方 SDK 自动解包。
+
+<a id="code-block"></a>
+
+```json
+{
+  "request_id": "8f8ce1d4-...",
+  "output": { "code": 0, "message": null, "data": {} }
+}
+```
+
+各接口的响应示例省略了网关外层的 `request_id` 和 `output`。
+
 -   [创建World](../../../_short/happyoyster-acting-create-world-api-reference-47f1f4ec26522c7d.md)
 -   [查询World构建状态](../../../_short/happyoyster-acting-query-world-build-status-api--5436f98af63bbe85.md)
 -   [获取体验凭证](../../../_short/happyoyster-acting-get-travel-credential-api-ref-dfc7dc5832959ca8.md)

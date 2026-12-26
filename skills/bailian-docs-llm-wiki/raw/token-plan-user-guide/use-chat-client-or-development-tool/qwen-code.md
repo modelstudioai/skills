@@ -197,6 +197,12 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-code
             "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
           },
           {
+            "id": "qwen4-35b-a3b",
+            "name": "Qwen4 35B A3B",
+            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+            "envKey": "BAILIAN_TOKEN_PLAN_API_KEY"
+          },
+          {
             "id": "qwen3.8-max",
             "name": "Qwen3.8 Max",
             "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
@@ -322,6 +328,12 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-code
           {
             "id": "qwen4-max",
             "name": "Qwen4 Max",
+            "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+            "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
+          },
+          {
+            "id": "qwen4-35b-a3b",
+            "name": "Qwen4 35B A3B",
             "baseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
             "envKey": "BAILIAN_TOKEN_PLAN_TEAM_API_KEY"
           },

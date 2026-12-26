@@ -6,7 +6,7 @@ source_url: https://help.aliyun.com/zh/model-studio/parse/extract-result
 
 查询抽取任务状态和结构化结果
 
-调用本接口查询抽取任务状态和结构化结果。`data.status` 为 `processing` 时继续轮询，为 `success` 或 `failed` 时停止。
+调用本接口查询抽取任务状态和结构化结果。`data.status` 为 `init` 或 `processing` 时继续轮询，为 `success` 或 `failed` 时停止。
 
 > **说明**
 >
@@ -37,7 +37,7 @@ source_url: https://help.aliyun.com/zh/model-studio/parse/extract-result
 | `data.fields` | array | 字段级抽取结果 |
 | `data.fields[].path` | string | 字段路径 |
 | `data.fields[].schema_type` | string | Schema 字段类型 |
-| `data.fields[].status` | string | 字段状态；公开示例包含 `found` 、`miss`和 `inferred` |
+| `data.fields[].status` | string | 字段状态；取值包括 `found`、`inferred`、`missing` 和 `conflict`。 |
 | `data.fields[].value` | any | 字段值，可以是 Schema 所定义的任意 JSON value |
 | `data.fields[].citations` | array | 引用列表 |
 | `data.fields[].citations[].citation_id` | string | 引用 ID |
@@ -50,7 +50,7 @@ source_url: https://help.aliyun.com/zh/model-studio/parse/extract-result
 
 > **说明**
 >
-> 当状态为 `processing` 时继续查询本接口；当状态为 `failed` 时，结合[错误码](../errors.md)处理失败原因。
+> 当状态为 `init` 或 `processing` 时继续查询本接口；当状态为 `failed` 时，结合[错误码](../errors.md)处理失败原因。
 
 <a id="代码示例"></a>
 

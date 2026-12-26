@@ -340,7 +340,7 @@ curl -X POST "$AGENTSTUDIO_URL/sessions" \
 -   Credential 状态为 `REAUTH_REQUIRED`；
 -   DWS CLI 返回 `TOKEN_VERIFIED_FAILED`。
 
-业务后端调用[更新 Credential API](../application-api-reference/managed-agents-api/credential-api/credential-update.md)，提交与原 Credential 相同的 `provider=dingtalk`、`mode=INIT_BY_CLIENT_ID_SECRET_ID` 和 `authorization` 配置。更新响应返回 `authorization_url` 时，打开链接完成扫码；未返回时按更新 API 的配置和状态条件排查。员工重新扫码成功并回调后，同一个 Credential 恢复为 `active`。控制台场景按控制台提示删除并重新创建；API 场景使用更新 Credential。
+业务后端调用[更新 Credential API](../application-api-reference/managed-agents-api/vault-api/credential-api/credential-update.md)，提交与原 Credential 相同的 `provider=dingtalk`、`mode=INIT_BY_CLIENT_ID_SECRET_ID` 和 `authorization` 配置。更新响应返回 `authorization_url` 时，打开链接完成扫码；未返回时按更新 API 的配置和状态条件排查。员工重新扫码成功并回调后，同一个 Credential 恢复为 `active`。控制台场景按控制台提示删除并重新创建；API 场景使用更新 Credential。
 
 不要用相同的 `secret_name` 直接新建 Credential，否则会与 Vault 内的原 Credential 冲突。未完成扫码、取消授权或链接过期都不会替换原令牌。
 
@@ -433,7 +433,7 @@ curl -X POST "$AGENTSTUDIO_URL/vaults/$VAULT_ID/credentials" \
 ### 步骤 11 · 令牌刷新与重新授权
 
 -   提供 `refresh` 时，百炼在 Access Token 到期前使用 Refresh Token 自动刷新；第三方轮转 Refresh Token 时，由百炼保存新值；
--   未提供 `refresh` 时，Access Token 到期后业务系统重新走 OAuth 登录，并调用[更新 Credential API](../application-api-reference/managed-agents-api/credential-api/credential-update.md)提交新的 `access_token` 和 `expires_at`；
+-   未提供 `refresh` 时，Access Token 到期后业务系统重新走 OAuth 登录，并调用[更新 Credential API](../application-api-reference/managed-agents-api/vault-api/credential-api/credential-update.md)提交新的 `access_token` 和 `expires_at`；
 -   连续刷新失败或 Refresh Token 过期时，Credential 状态变为 `REAUTH_REQUIRED`。业务系统重新登录后，用 `INIT_BY_ACCESS_TOKEN` 更新同一 Credential 的令牌；不要用相同的 `secret_name` 新建 Credential。
 
 <a id="验收-双账号隔离"></a>

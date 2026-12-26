@@ -110,7 +110,7 @@ DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，�
 
 ## 图片输入
 
-`deepseek-v4.1-flash` 和 `deepseek-v4.1-flash-1017` 支持通过 OpenAI 兼容接口和 DashScope 原生接口传入图片。`detail` 支持 `auto`、`low`、`high` 和 `original`，其中 `original` 与 `high` 使用相同的图像处理策略，与 DeepSeek 官方兼容，迁移时无需修改该参数。省略 `detail` 或使用 `auto`、`low`、`high` 的既有行为保持不变。
+`deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017` 和 `deepseek-v4.1-flash-1214` 支持通过 OpenAI 兼容接口和 DashScope 原生接口传入图片。`detail` 支持 `auto`、`low`、`high` 和 `original`，其中 `original` 与 `high` 使用相同的图像处理策略，与 DeepSeek 官方兼容，迁移时无需修改该参数。省略 `detail` 或使用 `auto`、`low`、`high` 的既有行为保持不变。
 
 参数位置和请求示例请参见[DeepSeek V4.1 图片处理精度](../../../model-experience/text-generation-model/vision.md#deepseek-image-detail)。
 
@@ -316,7 +316,7 @@ DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，�
 
 ## 快照版本
 
-不带日期后缀的 `deepseek-v4.1-flash` 当前对应的快照模型为 `deepseek-v4.1-flash-1017`，预计将于 2026 年 12 月 22 日切换为 `deepseek-v4.1-flash-1214`。
+不带日期后缀的 `deepseek-v4.1-flash` 当前对应的快照模型为 `deepseek-v4.1-flash-1214`。
 
 <a id="deepseek-v4-1-flash-1017"></a>
 
@@ -324,7 +324,7 @@ DeepSeek-V4.1-Flash 是 DeepSeek 全新架构系列中的轻量旗舰模型，�
 
 ### `deepseek-v4.1-flash-1017`
 
-DeepSeek-V4.1-Flash-1017 是 V4.1-Flash 的最新迭代版本，通过基于自反馈的强化学习（RL）训练，在 Terminal-Bench 4.0、DeepSWE v1.1、ProgramBench 等多项基准上较上版显著提升，同时缩短任务运行时间与输出长度，在多个 Harness 下达到新的性能–费用帕累托最优。模型从零构建完整项目的能力进一步增强，可支持游戏开发、3D 建模等“许愿式”编程任务，延续上一版的 552B 总参数 MoE、原生多模态视觉理解、1M 上下文与 384K 最大输出。
+DeepSeek-V4.1-Flash-1017 是 V4.1-Flash 的历史快照版本，通过基于自反馈的强化学习（RL）训练，在 Terminal-Bench 4.0、DeepSWE v1.1、ProgramBench 等多项基准上较上版显著提升，同时缩短任务运行时间与输出长度，在多个 Harness 下达到新的性能–费用帕累托最优。模型从零构建完整项目的能力进一步增强，可支持游戏开发、3D 建模等“许愿式”编程任务，延续上一版的 552B 总参数 MoE、原生多模态视觉理解、1M 上下文与 384K 最大输出。
 
 <a id="推理服务供应商-2"></a>
 

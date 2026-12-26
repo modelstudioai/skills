@@ -271,6 +271,8 @@ source_url: https://help.aliyun.com/zh/model-studio/model-training-best-practice
         
         如果您是第一次训练模型，建议选择预置模型；如果您调整了训练策略，希望基于已训练的模型进行再次训练，则可选择自定义模型。
         
+        如需从原任务的指定 Checkpoint 创建新任务，可通过 API 使用[从 Checkpoint 继续训练](../model-training/fine-tuning/fine-tune-text-generation-model/fine-tuning-api-guide.md#resume-training-from-checkpoint)功能。该方式沿用原训练配置，暂不支持修改超参，与选择已训练产物模型再次训练不同。
+        
         阿里云百炼提供了多种可调优的预置模型，各模型特性请参阅[模型调用](../get-started-with-models/models.md)。
         
     3.  **训练方式**：阿里云百炼支持**全参训练**和**高效训练**两种方式，以下是选择建议：
@@ -310,7 +312,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-training-best-practice
 >
 > -   优化学习率：
 >     
->     -   简单理解：学习率决定模型每次调整的步伐大小。开始训练时，建议从平台推荐的默认值开始（高效训练为 1e-4 量级，全参/CPT 训练为 1e-5 量级），再根据训练效果调整。
+>     -   简单理解：学习率决定模型每次调整的步伐大小。开始训练时，建议从平台推荐的默认值开始（高效训练为 1e-4 量级，全参/CPT 训练为 1e-5 量级，各模型实际默认值可经[查询超参数定义](../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md#txt-hp-params-h2)接口查询），再根据训练效果调整。
 >     -   如何调整：如果验证集性能没有提升，可以尝试调整学习率，通常缩小10倍或增加10倍是一个好的做法。
 > -   选择合适的批次大小：
 >     

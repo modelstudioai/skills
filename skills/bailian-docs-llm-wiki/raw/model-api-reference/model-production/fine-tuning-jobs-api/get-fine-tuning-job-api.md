@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/get-fine-tuning-job-api
 
 -   **适用地域**：本文描述的功能在华北2（北京）与新加坡地域可用，且必须使用对应地域的[API Key](https://bailian.console.aliyun.com/model/settings/api-key)。华北2（北京）地域使用 `dashscope.aliyuncs.com`，新加坡地域使用 `dashscope-intl.aliyuncs.com`，各地域完整域名信息请参见[各地域接入信息](../../../model-user-guide/get-started-with-models/regions.md)。
 -   已成功[获取 API Key](../../preparations/get-api-key.md)并[配置到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。
--   已通过[创建调优任务](../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md)接口创建了调优任务。
+-   已通过[创建调优任务](../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md)或[从 Checkpoint 继续训练](../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md#txt-resume-checkpoint-h2)获得任务 ID。
 
 <a id="查询调优任务状态"></a>
 
@@ -58,7 +58,7 @@ curl --location --request GET "https://dashscope.aliyuncs.com/api/v1/fine-tunes/
 
 | 字段 | 类型 | 传参方式 | 必选 | 描述 |
 | --- | --- | --- | --- | --- |
-| job\_id | String | Url Path | 是 | 要查询的调优任务的ID。即[创建调优任务返回参数](../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md)中的job\_id。 |
+| job\_id | String | Url Path | 是 | 要查询的调优任务的ID。即[创建调优任务](../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md#txt-crt-h3-resp-params)或[从 Checkpoint 继续训练](../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md#txt-resume-h3-resp-params)返回参数中的job\_id。 |
 
 <a id="响应示例"></a>
 

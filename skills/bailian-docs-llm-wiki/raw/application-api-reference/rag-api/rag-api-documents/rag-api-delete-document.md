@@ -24,7 +24,7 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index
 >
 > 此操作不可逆。此接口使用 snake\_case 参数名 `index_id`、`doc_ids`，与其他接口的 camelCase（`indexId`）不同。传 `IndexId` 或 `indexId` 都会返回 `Index.InvalidParameter`。
 >
-> 参数缺失时服务端返回的 `Required parameter(IndexId) missing or invalid`，其中 `IndexId` 是服务端内部字段名，**不是**请求参数名，请仍按 `index_id` 传参。
+> 参数缺失时服务端返回的 `Required parameter(IndexId) missing or invalid` 中，`IndexId` 为错误提示中的校验字段名，**不是**请求参数名，调用时请仍按 `index_id` 传参。
 
 [请求体](#h-ragapi-delete-document-req) · [请求示例](#h-ragapi-delete-document-eg) · [返回字段](#h-ragapi-delete-document-dto) · [响应示例](#h-ragapi-delete-document-resp) · [错误码](#h-ragapi-delete-document-errors)
 

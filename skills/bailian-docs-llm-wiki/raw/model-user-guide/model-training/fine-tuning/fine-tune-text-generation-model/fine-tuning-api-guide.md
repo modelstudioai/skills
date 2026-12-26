@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/fine-tuning-api-guide
 
 # 使用 API 或命令行进行模型调优
 
-本文档以千问模型的调优操作为例进行说明，通过 API （HTTP）和 命令行（Shell）两种方式，使用阿里云百炼提供的模型调优功能。本页覆盖模型微调（SFT）、继续预训练（CPT）、模型偏好训练（DPO）三种训练方式的 API 调优操作。
+本文档以千问模型的调优操作为例进行说明，通过 API （HTTP）和 命令行（Shell）两种方式，使用阿里云百炼提供的模型调优功能。本页覆盖模型微调（SFT）、继续预训练（CPT）、模型偏好训练（DPO）三种训练方式的 API 调优操作，以及从 Checkpoint 继续训练。
 
 <a id="前提条件"></a>
 
@@ -112,7 +112,7 @@ curl --request POST \
 
 ### 创建调优任务
 
-调用[创建调优任务](../../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md)接口（`POST /api/v1/fine-tunes`）发起训练，请求体（model / training\_datasets / hyper\_parameters / training\_type 等）与响应示例见该接口页。
+调用[创建调优任务](../../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md)接口（`POST /api/v1/fine-tunes`）发起训练，请求体（model / training\_datasets / hyper\_parameters / training\_type 等）与响应示例见该接口页；`hyper_parameters` 的默认值与取值范围可经[查询超参数定义](../../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md#txt-hp-params-h2)接口查询。
 
 <a id="accordion-支持的基础模型id-model-列表与训练类型-training-type-支持情况"></a>
 
@@ -169,6 +169,10 @@ curl --request POST \
 | **适用场景** | • 需要模型学习新能力<br><br>• 追求全局效果最优 | • 优化模型特定场景下的效果<br><br>• 对训练时间和成本敏感的场景 |
 | **训练时间** | 较长，收敛速度较慢。 | 较短，收敛速度快。 |
 
+> **说明**
+>
+> 模型与训练方式的支持情况可能随服务更新调整，可通过 `bl finetune capability` 命令实时查询（无需鉴权）。
+
 <a id="查询调优任务详情"></a>
 
 <a id="adc8279ab58l2"></a>
@@ -195,6 +199,50 @@ curl --request POST \
 
 -   列举快照见[列举 Checkpoint](../../../../model-api-reference/model-production/fine-tuning-jobs-api/list-checkpoints-api.md#51ryvkmpq074r)（`GET /api/v1/fine-tunes/{job_id}/checkpoints`）。
 -   导出（发布）指定快照见[导出 Checkpoint](../../../../model-api-reference/model-production/fine-tuning-jobs-api/list-checkpoints-api.md#a7k3m9x2q8r4t)（`GET /api/v1/fine-tunes/{job_id}/export/{checkpoint}?model_name=...`），异步执行，用列举接口轮询状态。
+
+<a id="从-checkpoint-继续训练"></a>
+
+<a id="resume-training-from-checkpoint"></a>
+
+### 从 Checkpoint 继续训练
+
+适用于 SFT（全参、高效）、CPT（全参）和 DPO（全参、高效），仅支持华北2（北京），使用前需联系商务经理开通。该功能从原任务的指定 Checkpoint 创建新任务，新任务沿用原训练配置，续训期间不支持修改超参。它不同于将已发布的调优产物作为 `model` 再创建任务。
+
+1.  调用[列举 Checkpoint](../../../../model-api-reference/model-production/fine-tuning-jobs-api/list-checkpoints-api.md#51ryvkmpq074r)接口，从原任务中选择 `status` 为 `SUCCEEDED` 的 Checkpoint 作为续训起点，记录原任务 ID 和返回项中的 `checkpoint` 短名称。路径参数原样使用该短名称，不使用 `checkpoint_id` 或 `full_name`。
+    
+2.  调用[从 Checkpoint 继续训练](../../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md#txt-resume-checkpoint-h2)接口，将原任务 ID 和 Checkpoint 短名称分别填入 `jobId`、`checkpoint`，并在请求体中通过 `model_name` 命名续训产物。
+    
+    <a id="code-block-3"></a>
+    
+    ```bash
+    curl --location --request POST \
+    "https://dashscope.aliyuncs.com/api/v1/fine-tunes/"\
+    "{jobId}/resume/{checkpoint}" \
+    --header "Authorization: Bearer $DASHSCOPE_API_KEY" \
+    --header 'Content-Type: application/json' \
+    --data '{
+        "model_name":"my-resumed-model"
+    }'
+    ```
+    
+3.  保存响应中的 `output.job_id`，通过[查询调优任务状态](#adc8279ab58l2)确认新任务进度，通过[获取调优任务日志](#9a8d124d54k0x)排查运行问题，并通过[查询训练指标](../../../../cli/capabilities/training-deployment/finetune.md#bl-finetune-metrics)观察训练过程。
+    
+    <a id="code-block-4"></a>
+    
+    ```json
+    {
+        "request_id": "xx",
+        "output": {
+            "job_id": "ft-2026xxxxxxxx-xxxx",
+            "job_name": "my-resumed-model",
+            "status": "PENDING",
+            "model_name": "my-resumed-model"
+        }
+    }
+    ```
+    
+
+任务完成后，可按[查询与发布模型参数快照](#d090cf56cfm0z)发布新的 Checkpoint。部署续训产物时，使用任务详情中的 `output.finetuned_output`（新模型 ID），而不是请求中的 `model_name` 名称，详见[模型部署](#4de363737e2pg)。
 
 <a id="模型调优的更多操作"></a>
 
@@ -279,7 +327,7 @@ curl "https://dashscope.aliyuncs.com/api/v1/deployments" \
 
 当部署状态为`RUNNING`时，表示该模型当前可供调用。
 
-<a id="code-block-3"></a>
+<a id="code-block-5"></a>
 
 ```http
 curl 'https://dashscope.aliyuncs.com/api/v1/deployments/<替换为部署任务成功后的模型实例 ID>' \
@@ -301,7 +349,7 @@ curl 'https://dashscope.aliyuncs.com/api/v1/deployments/<替换为部署任务�
 
 更多使用方法和参数设置请前往[DashScope API 参考](../../../../model-api-reference/qwen-api-reference.md)。
 
-<a id="code-block-4"></a>
+<a id="code-block-6"></a>
 
 ```http
 curl 'https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation' \

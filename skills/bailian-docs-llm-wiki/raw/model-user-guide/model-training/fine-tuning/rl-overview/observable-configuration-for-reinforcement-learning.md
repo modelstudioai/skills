@@ -499,7 +499,7 @@ result = await client.run(
 2.  等待发布完成（状态从"待发布"变为"已发布"）
 3.  发布后即可通过模型名称在 API 中调用
 
-训练完成不等于训练成功——必须看 `validation/data/reward/mean@1` 选最佳 Checkpoint，不一定是最后一个。Checkpoint 保留策略 / 续训 / SFT→DPO→RL 衔接路径见《强化学习训练配置 — 提交与配置》§续训、Checkpoint 与渐进式训练。
+训练完成不等于训练成功——必须看 `validation/data/reward/mean@1` 选最佳 Checkpoint，不一定是最后一个。Checkpoint 保留策略与选点见[Checkpoint 保留与选择](rl-training-config-monitoring.md#pwsw4eolrpy2h)；从指定 Checkpoint 创建新任务见[从 Checkpoint 继续训练](rl-training-config-monitoring.md#rl-checkpoint-resume)；SFT→DPO→RL 的产物模型衔接路径见[以产物模型新建训练任务](rl-training-config-monitoring.md#eedur2ygyugrc)。
 
 <a id="日志页签"></a>
 

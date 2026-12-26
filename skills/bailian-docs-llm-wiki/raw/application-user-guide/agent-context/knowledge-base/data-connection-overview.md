@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/data-connection-overview
 
 | 任务 | 相关文档 |
 | --- | --- |
-| 选择知识库规格，估算费用 | [创建知识库](data-connection-overview/rag-knowledge-base.md) → [Knowledge（原RAG） 计费](../../agent-billing/billing-for-knowledge-base.md) |
+| 选择知识库规格，估算费用 | [创建知识库](data-connection-overview/rag-knowledge-base.md) → [Knowledge（原 RAG） 计费](../../agent-billing/billing-for-knowledge-base.md) |
 | 导入本地文件或复制 OSS 对象 | [文件数据集](data-connection-overview/data-connection.md) → [文档管理](data-connection-overview/documents.md) |
 | 覆盖或追加表格数据 | [表格数据集](data-connection-overview/table-data.md) |
 | 从 RDS 或自建 MySQL 读取数据 | [MySQL 数据源](data-connection-overview/mysql-connection.md) |

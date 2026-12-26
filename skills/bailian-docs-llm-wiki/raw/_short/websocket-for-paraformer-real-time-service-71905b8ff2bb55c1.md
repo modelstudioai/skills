@@ -77,6 +77,7 @@ WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference`
 -   [Python SDK](realtime-websocket-python-sdk-paraformer-48f2eb5035b28f23.md)
 -   [Java SDK](paraformer-real-time-speech-recognition-java-sdk-7a1a7974a8aacc5d.md)
 -   [PHP SDK](paraformer-realtime-php-sdk-b862c566486192a3.md)
+-   [Go SDK](paraformer-realtime-go-sdk-aedcb77fbddba290.md)
 -   [Android SDK](android-sdk-for-paraformer-real-time-service-9e7815d0b3adcb41.md)
 -   [iOS SDK](ios-sdk-for-paraformer-real-time-service-28718b821c8d6e25.md)
 -   [HarmonyOS SDK](harmonyos-sdk-for-paraformer-real-time-service-642577184b92b90f.md)

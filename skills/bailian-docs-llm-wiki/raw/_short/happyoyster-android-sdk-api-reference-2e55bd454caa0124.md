@@ -68,7 +68,7 @@ HappyOyster Android SDK 入口为单例对象 HappyOyster ，除 initialize 、 
 | `pauseTravel()` | 异步暂停体验（实时导演与角色演绎，且体验支持暂停）；受理后真正暂停以 `onStatusChanged(Paused)` 为准。 |
 | `resumeTravel()` | 恢复已暂停的体验（实时导演与角色演绎）；内部含 3× 重试退避。 |
 | `rewindTravel(rewindToSec)` | 回溯到指定秒数（**仅实时导演**、状态为 paused）。秒数取 4 的整数倍。角色演绎 **不支持**回溯。 |
-| `sendInstruct(content)` | 发送文本指令驱动剧情（实时导演与角色演绎，running 或 paused）。 |
+| `sendInstruct(content)` | 发送文本指令（Adventure 1.5 仅 `Running`；实时导演的 `Simple` 世界及角色演绎支持 `Running` 和 `Paused`）。 |
 | `sendCommand(command)` | 发送方向/视角/动作控制指令（世界探索模式，仅 running；主线程调用）。角色演绎不可用。 |
 | `attachVideo()` | 返回播放用 `SurfaceView`，挂入布局即可渲染（主线程调用）。 |
 | `endTravel()` | 结束体验，自动断开实时连接并释放全部会话资源。 |
@@ -107,13 +107,15 @@ HappyOyster Android SDK 入口为单例对象 HappyOyster ，除 initialize 、 
 
 ## HappyOyster.initialize
 
-初始化 SDK，应在调用其他 API 前完成（建议在 `Application.onCreate`）。`config` 为必填参数，须携带你账号的百炼 `apiHost`，并通过 `model` 指定拆分后的模型名（`happyoyster-1.0-directing` / `happyoyster-1.0-acting` / `happyoyster-1.0-adventure`，与所用 Open API 入口一致）。SDK 按以下规则拼接请求地址：
+初始化 SDK，应在调用其他 API 前完成（建议在 `Application.onCreate`）。`config` 为必填参数，须携带你账号的百炼 `apiHost`，并通过 `model` 指定拆分后的模型名（`happyoyster-1.5-adventure` / `happyoyster-1.0-adventure` / `happyoyster-1.0-directing` / `happyoyster-1.0-acting`，与所用 Open API 入口一致）。SDK 按以下规则拼接请求地址：
 
 <a id="code-block"></a>
 
 ```text
 https://{apiHost}/api/v2/apps/{model}/openapi/v1/{endpoint}
 ```
+
+如果 `apiHost` 为空或仅包含空白字符，构造 `SDKConfig` 时会立即抛出 `IllegalArgumentException`。
 
 `model` 没有默认值：构造 `SDKConfig` 时遗漏该参数会编译失败；传入空白值则 `initialize` 同步抛出 `SDKError(100002)`，且不会创建或替换 runtime，也不会发起网络请求。SDK 只持有 application context，不持有 Activity。仅当上一个 runtime 为 idle 时允许重新初始化；切换模型时须在 idle 状态使用新 `model` 重新初始化。若 Travel 正在 starting、active 或 ending，须先等待 `endTravel()` 完成。
 
@@ -222,7 +224,7 @@ fun updateToken(token: String)
 
 用一次性 `ticket` 开始一次体验。成功后 SDK **自动建立实时视频连接并开始内部状态轮询**，状态通过 `onStatusChanged` 透出。
 
--   `ticket` 为一次性凭证，调用后即视为已消费。
+-   `ticket` 为一次性凭证，必须与 `SDKConfig.model` 对应到同一模型和版本。Adventure 1.0 和 1.5 虽然使用同一个 `mode`，但不共用凭证。SDK 本地校验失败时不发送请求，也不消耗 `ticket`。
 -   同一 App 同一时刻只允许一个并发 Travel；已有体验进行中时再次调用会抛出 `SDKError(103004)`，`SDKError.raw` 中仅包含当前活跃 ticket 的脱敏摘要供诊断，不包含完整 ticket。
 -   可选传入 `maxExperienceTimeSec` 限制本次体验最大时长（**仅世界探索 / adventure 模式生效**），详见参数。
 
@@ -254,7 +256,7 @@ suspend fun startTravel(ticket: String, maxExperienceTimeSec: Int?): StartTravel
 | 字段 | 类型 | 是否必填 | 描述 |
 | --- | --- | --- | --- |
 | ticket | String | 是 | 一次性体验凭证，由你的服务端下发。 |
-| maxExperienceTimeSec | Int? | 否 | 本次体验的最大时长（秒），到时后世界侧自动结束会话。**仅世界探索（adventure）模式生效**，实时导演与角色演绎 忽略此值。合法取值由服务端配置，当前为 `60` / `90` / `120`；传 `null` 或使用不带该参数的重载时，采用服务端默认值（当前为 `60`）。传入不支持的值将由**服务端拒绝** `startTravel` 并返回 `400000`，此时抛出 `SDKError(400000)` 且不会建立活跃体验。SDK 不在本地校验取值，允许档位以服务端为准。 |
+| maxExperienceTimeSec | Int? | 否 | 请求的最大体验时长（秒）。Adventure 1.0 支持 60、90、120 秒；Adventure 1.5 支持 60–600 秒的任意整数（含端点）。传 `null` 或调用单参重载时均默认为 60 秒。到时后服务端自动结束体验。实时导演与角色演绎忽略此参数并返回 `null`。 |
 
 <a id="返回值-3"></a>
 
@@ -262,7 +264,9 @@ suspend fun startTravel(ticket: String, maxExperienceTimeSec: Int?): StartTravel
 
 ### 返回值
 
-返回 `StartTravelData`，含体验元数据（`mode`、`version`、`creationModel`、`aspectRatio` 等）。先检视返回的元数据再决定如何互动（如 `travel.mode`、`travel.creationModel`、`travel.version`），角色演绎还需按 `travel.aspectRatio` 定播放容器方向。
+返回 `StartTravelData`，包含 `mode`、`model`、`version`、`creationModel`、`aspectRatio` 和 `maxExperienceTimeSec` 等体验元数据。用 `model` 区分 Adventure 1.0 和 1.5；服务端未返回时为 `null`，SDK 不以 `SDKConfig.model` 回填。用 `maxExperienceTimeSec` 显示实际获准时长。角色演绎仍需按 `aspectRatio` 确定播放器方向。
+
+正常进房时，状态依次为 `Init` → `Pending` → `Running`。
 
 <a id="错误-3"></a>
 
@@ -274,7 +278,8 @@ suspend fun startTravel(ticket: String, maxExperienceTimeSec: Int?): StartTravel
 | --- | --- |
 | `401010` | `ticket` 无效或已过期 |
 | `401011` | `ticket` 已被使用 |
-| `400000` | 入参非法（如 `maxExperienceTimeSec` 取值不在服务端允许档位内），本次 `startTravel` 启动失败 |
+| `400000` | 参数非法。时长小于或等于 0 时，SDK 在本地拒绝，不发请求、不消耗凭证；Adventure 1.0 传入不受支持的正整数时由服务端返回。 `SDKError.raw`: `maxExperienceTimeSec must be a positive integer`. |
+| `400004` | Adventure 1.5 请求的时长为正整数，但不在 60–600 秒内。 |
 | `403002` | 世界状态非就绪 |
 | `500001` | 资源分配/服务内部失败 |
 | `103004` | 已有 Travel 正在 starting、active 或 ending，或并发调用 `startTravel`（同一时刻只允许一个 Travel；`SDKError.raw` 仅含当前活跃 ticket 的脱敏摘要） |
@@ -379,7 +384,7 @@ suspend fun rewindTravel(rewindToSec: Double): RewindTravelData
 
 | 字段 | 类型 | 是否必填 | 描述 |
 | --- | --- | --- | --- |
-| rewindToSec | Double | 是 | 回溯到的目标秒数，应为 **4 的整数倍**（如 4、8、12）。非 4 的整数倍由服务端向下取整到最近的较小 4 的倍数（如传 7 取 4）。 |
+| rewindToSec | Double | 是 | 目标时间（秒）。建议传 4 的整数倍。服务端四舍五入到最近的 4 秒边界，例如 6 秒和 7 秒均取 8 秒。 `Math.round(rewindToSec / 4.0) * 4` |
 
 <a id="返回值-5"></a>
 
@@ -387,7 +392,7 @@ suspend fun rewindTravel(rewindToSec: Double): RewindTravelData
 
 ### 返回值
 
-返回 `RewindTravelData`（含 `encryptedTravelId`、`status`、`resumedAtSec`）。其中 `resumedAtSec` 为服务端实际回溯到的秒数（已按 4 的整数倍向下取整）。
+`RewindTravelData` (`encryptedTravelId`, `status`, `resumedAtSec`): 实际回溯位置以 `RewindTravelData.resumedAtSec` 为准。
 
 <a id="错误-5"></a>
 
@@ -407,9 +412,10 @@ suspend fun rewindTravel(rewindToSec: Double): RewindTravelData
 
 ## HappyOyster.sendInstruct
 
-发送文本指令驱动剧情，仅在**实时导演（directing）或角色演绎（acting）**且体验状态为 `running` 或 `paused` 时有效。`encryptedTravelId` 由 SDK 内部自动取得。
+发送文本指令。`encryptedTravelId` 由 SDK 自动取得。
 
-**paused 态行为**：SDK **不会**在 paused 时自动 resume，instruct 直接发送。由宿主决定是否先调用 `resumeTravel` 再发 instruct。
+-   Adventure 1.0 和 1.5 均支持 `sendCommand`。仅当 `StartTravelData.model` 为 `happyoyster-1.5-adventure` 且状态为 `Running` 时，才启用文本输入并调用 `sendInstruct`。1.0 不支持文本指令，但在 `Running` 状态下 SDK 仍会转发请求。`accepted=true` 仅表示已受理，不代表模型支持或指令已执行。
+-   **实时导演与角色演绎**：在 `Running` 或 `Paused` 状态可用。在 `Paused` 状态发送会立即提交，不会自动恢复播放。实时导演的 `ScriptList` 世界不支持，SDK 返回 `103002`。
 
 <a id="签名-6"></a>
 
@@ -441,6 +447,8 @@ suspend fun sendInstruct(content: String): SendInstructData
 
 返回 `SendInstructData`（含 `encryptedTravelId`、`content`、`accepted`）。
 
+`accepted=true` 表示已受理，不表示已执行。Adventure 1.5 的执行结果见[查询 Travel 状态](happyoyster-adventure-query-travel-status-api-re-c8c769da81dc5895.md)返回的 `userInstructions`。
+
 <a id="错误-6"></a>
 
 <a id="ho-ref-sendinstruct-errors-h"></a>
@@ -450,9 +458,10 @@ suspend fun sendInstruct(content: String): SendInstructData
 | code | 说明 |
 | --- | --- |
 | `103001` | 无活跃体验（未调用 `startTravel` 或已结束） |
-| `103003` | 当前模式非实时导演或角色演绎（在世界探索模式下调用） |
-| `103002` | 体验状态既不是 `running` 也不是 `paused`（如尚在 `init`/`pending` 阶段）；或当前世界处于 ScriptList 模式（`StartTravelData.creationModel == CreationModelValue.ScriptList`）——ScriptList 模式下不允许发送 instruct，剧本由百炼平台 API 管理 |
+| `103002` | 世界探索不在 `Running`；实时导演或角色演绎不在 `Running` 或 `Paused`；或当前世界为 `ScriptList`。 |
+| `103003` | 未知体验模式。 |
 | `403004` | 内容安审拦截 |
+| `403006` | 服务端拒绝剧本模式下的文本指令。 |
 | `404000` | Travel 不存在 |
 
 <a id="happyoyster-sendcommand"></a>
@@ -505,51 +514,26 @@ fun sendCommand(command: AdventureCommand)
 
 ##### `translation` — 移动
 
-前/左/后/右/斜向/静止。
-
-| 值 | 方向 |
-| --- | --- |
-| `W` | 前 |
-| `A` | 左 |
-| `S` | 后 |
-| `D` | 右 |
-| `W_A` | 左前 |
-| `W_D` | 右前 |
-| `S_A` | 左后 |
-| `S_D` | 右后 |
-| `None` | 静止 |
+各方向的取值见 [Adventure 控制指令](../model-api-reference/world-model-api-reference/happyoyster/client-sdk/happyoyster-adventure-control-commands.md#ho-adventure-movement-and-view)。Android 还会原样转发 `Up`、`Down` 和 `None`。
 
 <a id="ho-ref-sendcommand-rotation-h"></a>
 
 ##### `rotation` — 视角
 
-上/下/左/右/斜向/无。
-
-| 值 | 方向 |
-| --- | --- |
-| `Mouse_Up` | 上 |
-| `Mouse_Down` | 下 |
-| `Mouse_Left` | 左 |
-| `Mouse_Right` | 右 |
-| `Mouse_Up_Left` | 左上 |
-| `Mouse_Up_Right` | 右上 |
-| `Mouse_Down_Left` | 左下 |
-| `Mouse_Down_Right` | 右下 |
-| `None` | 无 |
+各方向的取值见 [Adventure 控制指令](../model-api-reference/world-model-api-reference/happyoyster/client-sdk/happyoyster-adventure-control-commands.md#ho-adventure-movement-and-view)。没有视角输入时传 `None`。
 
 <a id="ho-ref-sendcommand-interaction-h"></a>
 
 ##### `interaction` — 交互
 
-跳跃/攻击/蹲下/冲刺/无。
+按 `StartTravelData.model` 选择[对应版本的动作键](../model-api-reference/world-model-api-reference/happyoyster/client-sdk/happyoyster-adventure-control-commands.md#ho-adventure-actions)。除下表的兼容别名外，SDK 原样转发交互字符串（包括 `None` 和空字符串），不裁剪、不校验。服务端会忽略当前体验不支持的指令。
 
-| 值 | 动作 |
+| 兼容别名 | 实际发送值 |
 | --- | --- |
-| `Jump` | 跳跃 |
-| `Attack` | 攻击 |
-| `Squat` | 蹲下 |
-| `Sprint` | 冲刺 |
-| `None` | 无 |
+| `Jump` | `Space` |
+| `Attack` | `J` |
+| `Squat` | `K` |
+| `Sprint` | `L` |
 
 三字段彼此独立，各自对应一组互斥指令；斜向移动/视角使用**单个**组合值（如同时前+左发 `W_A`，而非同字段并发 `W` 与 `A`）。每次调用传入当前完整状态即可。
 
@@ -566,8 +550,8 @@ fun sendCommand(command: AdventureCommand)
 <a id="code-block-9"></a>
 
 ```kotlin
-// 跳一下
-HappyOyster.sendCommand(AdventureCommand("None", "None", "Jump"))
+// Adventure 1.5：挥手一次
+HappyOyster.sendCommand(AdventureCommand("None", "None", "WAVE"))
 ```
 
 **持续动作**（如按住持续移动、持续转视角）：**按住期间按帧持续调用**，SDK 每约 42 ms 上链一次，持续输出该指令，角色即持续动作；**松手时显式发送一次带 `None` 的指令**复位停止。SDK 不会自动代发 `None`——不持续调用就没有后续上链、动作会停下，但不发 `None` 就不会主动复位。
@@ -597,6 +581,7 @@ HappyOyster.sendCommand(AdventureCommand("None", "None", "None"))
 
 | code | 说明 |
 | --- | --- |
+| `100001` | SDK 未初始化，先于主线程检查。 |
 | `103001` | 无活跃体验 |
 | `103002` | 状态不允许 |
 | `103003` | 在非世界探索模式（实时导演 / 角色演绎）下调用 |
@@ -607,6 +592,8 @@ HappyOyster.sendCommand(AdventureCommand("None", "None", "None"))
 <a id="ho-ref-attachvideo-h"></a>
 
 ## HappyOyster.attachVideo
+
+建议在 `startTravel()` 成功后调用。没有活跃体验时，调用会提前初始化 RTC 引擎，不会抛出 `103001`。重建容器时，先移除旧视图，再调用 `attachVideo()` 并将新的 `SurfaceView` 加入新容器。SDK 会自动重新绑定视频流。
 
 返回一个用于播放的 `SurfaceView`，由你加入布局；SDK 内部完成与远端流的渲染绑定。
 
@@ -844,19 +831,20 @@ data class StartTravelData(
     val encryptedWorldId: String,
     val mode: ModeValue,           // adventure / directing / acting
     val creationModel: CreationModelValue = CreationModelValue.Simple, // 世界创建模型；Simple（默认）为 instruct 驱动，ScriptList 不支持 sendInstruct
-    val playUrl: String?,
-    val firstFrame: String?,       // 首帧图地址，可能异步产生
-    val bgmUrl: String?,
-    val version: String,           // 世界版本标识；角色演绎的 version 为 actingV2
+    val playUrl: String? = null,
+    val firstFrame: String? = null,       // 首帧图地址，可能异步产生
+    val bgmUrl: String? = null,
+    val version: String = "",           // 世界版本标识；角色演绎的 version 为 actingV2
     val aspectRatio: String? = null, // 仅角色演绎返回 9:16 / 16:9；其余模式 null。用于定播放器方向
     val maxExperienceTimeSec: Int? = null, // 服务端回显的本次最大体验时长（秒）；仅 adventure 非 null，directing / acting 为 null
+    val model: String? = null,     // 服务端返回的实际模型名；未返回时为 null
 )
 
 // 控制接口参数与返回
 data class AdventureCommand(
     val translation: String, // 移动：前/左/后/右/斜向（W_A 等）/静止
     val rotation: String,    // 视角：上/下/左/右/斜向（Mouse_Up_Left 等）/无
-    val interaction: String, // 交互：跳跃/攻击/蹲下/冲刺/无
+    val interaction: String, // 交互：动作键、兼容别名或 None
 )
 data class TravelStateData(val encryptedTravelId: String, val status: TravelStatusValue)
 data class RewindTravelData(val encryptedTravelId: String, val status: TravelStatusValue, val resumedAtSec: Double)
@@ -874,6 +862,8 @@ class SDKError(val code: Int, val raw: Any? = null) : Exception("Happy Oyster SD
 
 ## 错误码
 
+业务错误的 `SDKError.raw` 以 `JsonObject` 保留原始响应，可能含 `request_id` 和 `output`。请勿直接记录未脱敏的 `raw`。轮询返回 `failed` 时，仅可解析为 `Int` 的 JSON 数字会保留为 `code`，其他值（包括数字字符串）均映射为 `500001`。若 `errorCode` 为非空白字符串，`raw` 包含 `encryptedTravelId`、`status`、`errorCode` 和 `errorMessage`；否则取 `errorMessage`，缺失时取 `metadata`（默认为空对象）。
+
 错误以数字 `code` 标识。SDK 会透传可由调用方处理的业务错误码（常见为 `4xxxxx` / `5xxxxx`），本地 SDK 错误码为 `1xxxxx`。
 
 <a id="业务错误码-常见"></a>
@@ -884,12 +874,14 @@ class SDKError(val code: Int, val raw: Any? = null) : Exception("Happy Oyster SD
 
 | code | 含义 | 建议处理 |
 | --- | --- | --- |
-| `400000` | 参数非法（枚举非法等） | 检查请求参数或 SDK 版本 |
+| `400000` | 参数非法。时长小于或等于 0 时，SDK 在本地拒绝，不发请求、不消耗凭证；Adventure 1.0 传入不受支持的正整数时由服务端返回。 | 检查参数和模型支持的时长。 |
+| `400004` | Adventure 1.5 请求时长不在 60–600 秒范围内。 | 传入支持的时长，或传 `null` 使用默认值。 |
 | `401010` | `ticket` 无效或已过期 | 让服务端重新下发凭证 |
 | `401011` | `ticket` 已被使用 | 凭证一次性，重新下发 |
 | `403001` | World 不存在、已删除或不属于当前开发者（含 `startTravel` 凭证内世界已删除） | 重新选择有效 World |
 | `403002` | 世界状态非就绪 | 等世界就绪后再开始 |
 | `403004` | 输入内容违规（内容安审）；适用于 `sendInstruct` 文本指令 | 修改输入内容后重试 |
+| `403006` | 服务端拒绝剧本模式下的文本指令。 | 不要向 `ScriptList` 会话发送文本指令。 |
 | `403007` | 当前规格未开通 | **不可按容量满重试**；换已开通规格或联系开通 |
 | `403008` | 容量配置暂不可用 | 稍后重试 |
 | `404000` | Travel 资源不存在或 ID 不归属当前账号 | 重新开始 Travel |
@@ -919,8 +911,8 @@ class SDKError(val code: Int, val raw: Any? = null) : Exception("Happy Oyster SD
 | `101001` | 未注入百炼网关 API Key | 否 | `updateToken` 后重试 |
 | `101002` | 百炼网关 Bearer API Key 已过期或被拒绝。**注意**：这是网关 Bearer Key，不是一次性 ticket；ticket 级别的凭证错误由六位服务端 code 标识（如 `401010`/`401011`） | 否 | 重新获取 Bearer Key 后 `updateToken`，无需重新换取 ticket |
 | `103001` | 当前无活跃体验 | 调用拒绝 | 先 `startTravel` |
-| `103002` | 当前状态不允许该操作（含：状态不符、`pauseTravel`/`resumeTravel`/`rewindTravel` 的体验不支持暂停 / 恢复 / 回溯（`version` 不是本模式要求的 v2 标识）、`rewindTravel` 时状态非 `paused`、`sendInstruct` 时 `creationModel == ScriptList`） | 调用拒绝 | 检查体验状态与模式；ScriptList 模式（`creationModel == CreationModelValue.ScriptList`）下不可用 `sendInstruct`，剧本内容不通过本 SDK 管理 |
-| `103003` | 模式不匹配：实时导演或角色演绎 下调用了 `sendCommand`，或世界探索模式下调用了 `pauseTravel` / `resumeTravel` / `rewindTravel` / `sendInstruct`，或角色演绎下调用了 `rewindTravel` | 调用拒绝 | 检查当前模式是否匹配接口要求 |
+| `103002` | 当前状态不允许该操作（含：状态不符、`pauseTravel`/`resumeTravel`/`rewindTravel` 的体验不支持暂停 / 恢复 / 回溯（`version` 不是本模式要求的 v2 标识）、`rewindTravel` 时状态非 `paused`、`sendInstruct` 时 `creationModel == ScriptList`） 世界探索不在 `Running`，实时导演或角色演绎不在 `Running` 或 `Paused`，或当前世界为 `ScriptList`。 | 调用拒绝 | 检查体验状态与模式；ScriptList 模式（`creationModel == CreationModelValue.ScriptList`）下不可用 `sendInstruct`，剧本内容不通过本 SDK 管理 |
+| `103003` | 未知体验模式，或调用的接口不支持当前模式。 | 调用拒绝 | 检查当前模式是否匹配接口要求 |
 | `103004` | 并发调用 `startTravel`，或 Travel 正在 starting、active、ending 时重新初始化（同一时刻只允许一个 Travel；并发 start 的 `SDKError.raw` 仅含 ticket 脱敏摘要） | 调用拒绝 | 等待 `endTravel()` 后重试 |
 | `105001` | 实时连接失败 | 是 | 结束并重新开始 |
 | `105002` | 实时入会超时 | 是 | 结束并重新开始 |

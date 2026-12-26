@@ -56,11 +56,9 @@ GET`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/
 
 `pipeline_name`string可选
 
-输入完整的知识库名称，例如 `my-knowledge-base`。建议保留原名称的大小写。只输入前缀 `my-knowledge` 或其中的 `knowledge` 可能查不到该知识库。
+按完整的知识库名称筛选，例如 `my-knowledge-base`。建议沿用原名称的大小写。只输入前缀 `my-knowledge` 或片段 `knowledge` 可能查不到该知识库。
 
-不传时返回业务空间下所有知识库。
-
-长度 1–20 字符，支持 Unicode letter 分类字符（含英文、中文、数字等），可含半角冒号(:)、下划线(\_)、半角句号(.)或短划线(-)。
+省略此参数或传入空字符串时，不按名称筛选。
 
 <a id="请求示例"></a>
 

@@ -16,4 +16,4 @@ source_url: https://help.aliyun.com/zh/model-studio/rag/reference
 | 出现鉴权失败或接口报错 | [身份认证](../../../application-api-reference/rag-api/rag-api-authentication.md) → [错误码](../../../application-api-reference/rag-api/rag-api-errors.md) |
 | 请求被限流或导入超出上限 | [限流](../../../application-api-reference/rag-api/rag-api-rate-limits.md) → [容量与限制](reference/rag-knowledge-base-specifications.md) |
 | 排查权限变更后的可见范围 | [钉钉权限同步](best-practices/acl-best-practice.md) |
-| 了解存储、模型调用或规格费用 | [Knowledge（原RAG） 计费](../../agent-billing/billing-for-knowledge-base.md) |
+| 了解存储、模型调用或规格费用 | [Knowledge（原 RAG） 计费](../../agent-billing/billing-for-knowledge-base.md) |

@@ -48,7 +48,7 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-team-management
 
 ### 添加成员
 
--   **手动添加**（不能登录管理平台，仅供 API 调用）：在**成员管理**页面点**添加成员**，在弹窗中填用户名（仅支持英文字母、数字、下划线）和角色，可选择同时分配席位。在该成员的操作列点**分配席位**选择席位版本，分配后系统自动生成 API Key，连同 Base URL 发给成员即可调用模型。
+-   **手动添加**（不能登录管理平台，仅供 API 调用）：在**成员管理**页面点**添加成员**，在弹窗中填用户名（仅支持英文字母、数字、下划线）和角色，可选择同时分配席位。在该成员的操作列点**分配席位**选择席位版本，分配后系统自动生成主 API Key，连同 Base URL 发给成员即可调用模型。
 -   **SSO 或钉钉登录**（成员可登录管理平台，自管席位和 API Key）：完成 SAML 或钉钉接入配置后，成员从登录页对应入口登录即自动加入。
 
 <a id="修改成员角色"></a>
@@ -59,13 +59,23 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-team-management
 
 在**成员管理**页面，找到目标成员，点击操作列的**修改角色**，在弹窗中选择新角色（管理员或成员）后保存。所有者角色不可修改。
 
-<a id="重置-api-key"></a>
+<a id="管理-api-key"></a>
+
+<a id="tpt03-h-api-key"></a>
 
 <a id="tpt03-h-reset-key"></a>
 
-### 重置 API Key
+### 管理 API Key
 
-在**成员管理**页面，找到目标成员，点击操作列的**重置**。重置后原 API Key 立即失效，新 API Key 需重新发给成员。
+每个席位最多创建 5 个 API Key，包括 1 个主 API Key 和最多 4 个副 API Key。全部 API Key 共享该席位的 Credits 额度。
+
+-   **查看和管理**：在**成员管理**页面的**API Key**列查看主 API Key。点击**重置**重置主 API Key；点击**更多**（按钮显示当前 API Key 数量，例如 `更多(1/5)`）进入[API Key 管理页](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)的团队版页签，展开成员后管理该席位的全部 API Key。
+-   **创建**：在 API Key 管理页的团队版页签点击**创建API-KEY**，选择成员，填写名称（必填，最长 128 个字符）和描述（可选），点击**确定**。创建后的 API Key 只在成功弹窗中完整显示一次，请先复制保存。只有已分配席位的成员可以创建 API Key。
+-   **编辑**：点击 API Key 行的**编辑**，修改名称和描述。
+-   **重置**：在**成员管理**页面或 API Key 管理页点击目标 API Key 的**重置**。重置后旧 Key 立即失效，新 Key 只显示一次，需要重新发给成员；重置主 API Key 不影响副 API Key。
+-   **删除**：主 API Key 不可删除；副 API Key 可点击**删除**移除。删除后该 API Key 立即失效且无法找回，使用该 Key 的应用将无法访问。
+
+席位回收、修改角色、移出组织等操作作用于该席位下的全部 API Key。成员未分配席位时，其 API Key 处于不可用状态，创建和重置操作不可用；重新分配席位后恢复可用。
 
 <a id="设置共享用量包额度"></a>
 
@@ -90,7 +100,7 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-team-management
 
 ### 移出成员
 
-在**成员管理**页面，找到目标成员，点击操作列的**移出组织**。移出后 API Key 立即失效；席位是否回到资源池取决于该成员是否已使用 Credits。
+在**成员管理**页面，找到目标成员，点击操作列的**移出组织**。移出后该席位下的全部 API Key 立即失效；席位是否回到资源池取决于该成员是否已使用 Credits。
 
 > **重要**
 >
@@ -188,7 +198,7 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-team-management
 1.  在**成员管理**页面，找到目标成员，点击操作列的**分配席位**。
 2.  在弹窗中选择席位版本，点击**确定**。
 
-分配后系统自动生成 API Key，连同 Base URL 发给成员即可调用模型。
+分配后系统自动生成主 API Key，连同 Base URL 发给成员即可调用模型。
 
 <a id="回收席位"></a>
 
@@ -196,7 +206,7 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-team-management
 
 ### 回收席位
 
-在**成员管理**页面，找到目标成员，点击操作列的**回收席位**，在确认弹窗中点**确定**。回收后席位转为未分配，原成员将无法使用席位的 Credits；重新分配后原 API Key 仍可继续使用，如需更换可[重置 API Key](#tpt03-h-reset-key)。
+在**成员管理**页面，找到目标成员，点击操作列的**回收席位**，在确认弹窗中点**确定**。回收后席位转为未分配，原成员将无法使用席位的 Credits，该席位下的全部 API Key 变为不可用但不会被删除；重新分配席位后恢复可用，如需更换可[重置主 API Key](#tpt03-h-reset-key)。
 
 加购和升级席位属于订阅操作，入口、费用与 Credits 折算见[团队版·订阅管理](token-plan-team-overview.md#tpt01-h-sub-mgmt)。
 

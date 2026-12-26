@@ -65,7 +65,7 @@ POST`/{WorkspaceId}/datacenter`HTTP/1.1
 
 百炼业务空间 id
 
-示例值：`llm-xxxxxxxxxxxx`
+示例值：`YOUR_WORKSPACE_ID`
 
 <a id="请求体"></a>
 
@@ -109,7 +109,7 @@ Schema of Response
 
 租约唯一 ID，后续应用内获取上传的文件时，需要使用该参数。
 
-示例值：`1e6a159107384782be5e45ac4759b247.1719325231035`
+示例值：`YOUR_LEASE_ID`
 
 `Param`object
 
@@ -131,7 +131,7 @@ HTTP 调用方法，可能值为： PUT POST
 
 文件上传的授权 URL 地址。
 
-示例值：`https://bailian-datahub-data-origin-prod.oss-cn-hangzhou.aliyuncs.com/1005426495169178/10024405/68abd1dea7b6404d8f7d7b9f7fbd332d.1716698936847.pdf?Expires=1716699536&OSSAccessKeyId=YOUR_ACCESS_KEY_ID&Signature=YOUR_SIGNATURE`
+示例值：`https://example-bucket.oss-cn-hangzhou.aliyuncs.com/YOUR_ACCOUNT_ID/YOUR_WORKSPACE_ID/example-file.pdf?Expires=1716699536&OSSAccessKeyId=YOUR_ACCESS_KEY_ID&Signature=YOUR_SIGNATURE`
 
 `Message`string
 
@@ -143,7 +143,7 @@ HTTP 调用方法，可能值为： PUT POST
 
 请求 ID。
 
-示例值：`778C0B3B-xxxx-5FC1-A947-36EDD13606AB`
+示例值：`YOUR_REQUEST_ID`
 
 `Status`string
 
@@ -165,21 +165,23 @@ HTTP 调用方法，可能值为： PUT POST
 
 `JSON`格式
 
+以下为成功响应结构示意，上传地址、租约、请求 ID、签名和请求头值均为占位符，实际上传时请使用本次调用返回的完整 URL 和请求头。`Code` 的占位值仅用于展示字段类型，请根据实际返回的 `Success` 和错误信息判断请求结果。
+
 <a id="code-block"></a>
 
-```text
+```json
 {
-  "Code": "DataCenter.FileTooLarge",
+  "Code": "YOUR_RESPONSE_CODE",
   "Data": {
-    "TempStorageLeaseId": "1e6a159107384782be5e45ac4759b247.1719325231035",
+    "TempStorageLeaseId": "YOUR_LEASE_ID",
     "Param": {
       "Headers": "Content-Type: application/json",
       "Method": "PUT",
-      "Url": "https://bailian-datahub-data-origin-prod.oss-cn-hangzhou.aliyuncs.com/1005426495169178/10024405/68abd1dea7b6404d8f7d7b9f7fbd332d.1716698936847.pdf?Expires=1716699536&OSSAccessKeyId=YOUR_ACCESS_KEY_ID&Signature=YOUR_SIGNATURE"
+      "Url": "https://example-bucket.oss-cn-hangzhou.aliyuncs.com/YOUR_ACCOUNT_ID/YOUR_WORKSPACE_ID/example-file.pdf?Expires=1716699536&OSSAccessKeyId=YOUR_ACCESS_KEY_ID&Signature=YOUR_SIGNATURE"
     }
   },
-  "Message": "User not authorized to operate on the specified resource",
-  "RequestId": "778C0B3B-xxxx-5FC1-A947-36EDD13606AB",
+  "Message": "",
+  "RequestId": "YOUR_REQUEST_ID",
   "Status": 200,
   "Success": true
 }

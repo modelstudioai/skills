@@ -33,7 +33,8 @@
         "model-default-actual": {
           "count_limit_period": 1,
           "count_limit": 3,
-          "type": "model-default"
+          "type": "model-default",
+          "ws_concurrency_limit": 30
         }
       },
       "priceTimeBands": [
@@ -97,7 +98,8 @@
         "model-default-actual": {
           "count_limit_period": 1,
           "count_limit": 3,
-          "type": "model-default"
+          "type": "model-default",
+          "ws_concurrency_limit": 100
         }
       },
       "priceTimeBands": [

@@ -46,7 +46,7 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/connector/dash/up
 
 示例值 `conn_abc123`
 
-当前工作空间内目标 FILE 数据集的 ID。
+当前业务空间内目标 FILE 数据集的 ID。
 
 <a id="kb-in-aclEnabled"></a>
 

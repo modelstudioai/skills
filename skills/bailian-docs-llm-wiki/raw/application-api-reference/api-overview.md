@@ -76,16 +76,18 @@ https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/parse-x
 
 ## 异步调用流程
 
-正式入口发布后，提交接口返回 `biz_id`，调用方使用该 ID 调用对应的结果接口，直到 `data.status` 为 `success` 或 `failed`。
+提交任务后进入 `init` 状态，提交接口返回 `biz_id`。调用方使用该 ID 调用对应的结果接口，`data.status` 为 `init` 或 `processing` 时继续轮询，直到 `success` 或 `failed`。
 
 <a id="code-block-4"></a>
 
 ```text
 graph LR
   A[提交任务] --> B[获得 biz_id]
-  B --> C[调用结果接口]
+  B --> I[init]
+  I --> C[调用结果接口]
   C --> D{data.status}
   D -->|processing| C
+  D -->|init| C
   D -->|success| E[读取结果]
   D -->|failed| F[按错误信息处理]
 ```

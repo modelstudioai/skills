@@ -24,6 +24,8 @@ HappyOyster 是开放式世界模型系列，输入文本或图像即可实时�
 
 基于文本 + 首帧图输入，生成支持任意风格、多项互动的开放世界场景。支持第一人称与第三人称视角的实时位移与镜头控制。一张图配上一句描述，就能进入一个可移动、可战斗、可互动的世界，例如骑马、飞行、驾驶、探索不同风格的世界，创建时定义你想玩什么，世界就会回应什么。
 
+如果需要在探索过程中用文字改变场景，或体验超过 120 秒，请选择 Adventure 1.5（[happyoyster-1.5-adventure](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happyoyster-1.5-adventure)）。两个版本的动作取值见 [Adventure 控制指令](../../../../model-api-reference/world-model-api-reference/happyoyster/client-sdk/happyoyster-adventure-control-commands.md)，接入步骤见 [接入流程](../../../../model-api-reference/world-model-api-reference/happyoyster/happyoyster-quick-start/happyoyster-integration-flow.md)。
+
 <a id="效果展示"></a>
 
 ### 效果展示

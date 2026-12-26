@@ -10,6 +10,77 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/changelog
 
 遇到问题或有新想法，欢迎去 [GitHub](https://github.com/modelstudioai/cli/issues) 提交 Issue。阿里云百炼 CLI 的功能更新、优化和问题修复完整记录见 [**CHANGELOG.zh.md**](https://github.com/modelstudioai/cli/blob/main/CHANGELOG.zh.md)。
 
+<a id="release-2-27-1"></a>
+
+<a id="2-27-1"></a>
+
+### 2.27.1
+
+2026-12-24
+
+##### 用量与配额
+
+-   修复 **分析保留已核验结果**：个别解读未过核验时，`bl usage analyze`／`bl billing analyze` 不再整份失败，仅省略未核验语句，数据与图表保留。脚本检查 JSON `status`：`partial` 表示有省略，原因见 `issues`。详见[用量与配额 · bl usage analyze](../capabilities/platform-management/usage-quota.md#bl-usage-analyze)。
+-   修复 **用量查询日期与分段提示**：早于 2026-09-01 的区间，重试建议现按粒度给出可执行的 `--start`/`--end`；超限改提示按原粒度分段（首尾均含，上限不变）；跨夏令时的时/分区间不再误算。详见[用量与配额 · bl usage overview](../capabilities/platform-management/usage-quota.md#bl-usage-overview)。
+
+##### 配置与工具
+
+-   修复 **OAuth 会话中断恢复**：OAuth 刷新被中断后不再一律要求重新登录：下次命令重读会话，优先采用其他进程已续期的凭证，仅剩旧令牌时再试一次；仅当服务端拒绝令牌时才需重登。详见[配置与工具 · bl auth login](../capabilities/platform-management/config.md#bl-auth-login)。
+-   修复 **控制台只读查询重试**：控制台 Token 在请求中被拒时，只读查询（工作空间列表、免费额度、模型列表、套餐用量）用同一 OAuth 身份续期并重试一次；写操作不自动重试。详见[配置与工具 · bl console call](../capabilities/platform-management/config.md#bl-console-call)。
+
+<a id="release-2-27-0"></a>
+
+<a id="2-27-0"></a>
+
+### 2.27.0
+
+2026-12-23
+
+##### 配置与工具
+
+-   新增 **诊断与支持命令**：`bl doctor ask` 从一条消息完成百炼咨询与报错诊断：未配置 API Key 且命中错误码时基于 `bailian-docs-llm-wiki` 完全离线；配置 API Key 时由 qwen4-max 在 1–30 天窗口内自动取证（付费调用），回答附带文档引用。详见[配置与工具 · bl doctor ask](../capabilities/platform-management/config.md#bl-doctor-ask)。
+-   新增 **脱敏支持包**：`bl doctor export` 导出脱敏支持包：仅含错误码、请求 ID 与检查摘要，不含请求/响应体和鉴权头，可预览后导出。详见[配置与工具 · bl doctor export](../capabilities/platform-management/config.md#bl-doctor-export)。
+-   新增 **阿里云工单管理**：新增 `bl ticket` 工单命令族：查询产品与问题分类、创建/查询/查看详情/沟通记录、回复、重新打开、关闭与评价工单；使用阿里云 OpenAPI 凭证，端点跟随 `--console-site`，国内站与国际站工单不互通。详见[配置与工具 · bl ticket create](../capabilities/platform-management/config.md#bl-ticket-create)。
+-   新增 **高风险确认与预览**：创建、回复、重新打开、关闭与评价工单为高风险操作，需显式 `--yes` 才会提交，支持 `--dry-run` 预览；创建工单每分钟最多 5 次且暂不支持附件。详见[配置与工具 · bl ticket create](../capabilities/platform-management/config.md#bl-ticket-create)。
+-   新增 **诊断到工单衔接**：`bl doctor ask` 的每条回答末尾附带按问题预填的工单命令，仅在回答不满意时提交并会要求确认。详见[配置与工具 · bl doctor ask](../capabilities/platform-management/config.md#bl-doctor-ask)。
+-   新增 **Skill 分发开关 skill\_fanout**：新增配置项 `skill_fanout`：设为 `false` 后 `bl skill init`、`bl skill add` 和 `bl skill update` 只安装到 `~/.bailian/skills` 而不链接编程 Agent；显式指定 `--agent` 时仍安装到该 Agent。详见[配置与工具 · bl config set](../capabilities/platform-management/config.md#bl-config-set)。
+
+##### 监控、日志与告警
+
+-   变更 **日志查询默认回溯窗口**：`bl log audit get` 与 `bl log inference get` 未传 `--hours`、`--start-time` 时默认回溯窗口由 24 小时调整为 15 天；显式传入时间参数时行为不变。详见[监控、日志与告警 · bl log audit get](../capabilities/platform-management/monitor-log-alert.md#bl-log-audit-get)。
+
+##### MCP & Skill
+
+-   变更 **Skill 默认分发方式**：Skill 默认安装到 `~/.bailian/skills` 并链接到检测到的每个编程 Agent，可通过 `skill_fanout` 关闭 Agent 链接；显式 `--agent` 不受该开关影响。详见[MCP & Skill · bl skill add](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-add)。
+-   变更 **文档 wiki 同步不再自动链接 Agent**：advisor 文档 wiki 静默同步只更新 `~/.bailian/skills` 副本，不再自动链接 Agent；需要链接时显式运行 `bl skill add --name bailian-docs-llm-wiki`。详见[MCP & Skill · bl skill add](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-add)。
+-   修复 **Skill 描述长度精简**：Skill 注册表中的 `SKILL.md` 描述精简到不超过 1024 字符。详见[MCP & Skill · bl skill init](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-init)。
+
+<a id="release-2-26-0"></a>
+
+<a id="2-26-0"></a>
+
+### 2.26.0
+
+2026-12-23
+
+##### 用量与配额
+
+-   新增 **AI 用量与费用分析**：`bl usage analyze`、`bl billing analyze` 调用一次付费 Chat，对比近 1–31 天（默认 7 天，UTC+8）与上一周期；默认分析模型为 qwen4-max，独立于默认文本模型，可用 `--analysis-model` 更换。详见[用量与配额 · bl usage analyze](../capabilities/platform-management/usage-quota.md#bl-usage-analyze)。
+-   新增 **分析报告与离线复用**：`--report file.html|pdf` 生成图文报告，PDF 需本机 Chrome 或 Chromium（Windows 支持 Edge），不会覆盖已有文件；实时查询需 OpenAPI 凭证，`--input` 可离线复用查询 JSON。详见[用量与配额 · bl usage analyze](../capabilities/platform-management/usage-quota.md#bl-usage-analyze)。
+
+##### 监控、日志与告警
+
+-   新增 **稳定性研判**：`bl monitor summary` 只读汇总近 30 天（上限 31 天）的模型调用：调用总量、失败模型、根因分类、证据与分级待办；`--depth quick|standard|deep` 控制分析深度，缺失数据标记为 unknown，时间按本机时区。详见[监控、日志与告警 · bl monitor summary](../capabilities/platform-management/monitor-log-alert.md#bl-monitor-summary)。
+-   新增 **脚本判定与归档**：`--fail-on warning|alert` 在输出报告后以非零退出码结束；`--out` 将 JSON 报告归档到文件，不覆盖已有文件；`--sample` 未指定 `--depth` 时自动按 deep 执行。详见[监控、日志与告警 · bl monitor summary](../capabilities/platform-management/monitor-log-alert.md#bl-monitor-summary)。
+
+##### MCP & Skill
+
+-   变更 **按区域路由与前置校验**：国际站下 MCP 管理与 `bl mcp tool` 命令直接报错并提示改用北京工作空间，不再发起请求；`bl mcp tools`、`bl mcp call` 在国际站需显式传入可信 `--url`（该端点会收到 API Key）；北京默认路由与显式 `--base-url` 不变。详见[MCP & Skill · bl mcp tools](../capabilities/agent-infrastructure/mcp-skill.md#bl-mcp-tools)。
+-   新增 **公开目录免凭证检索**：`bl skill search --source oss` 无需工作空间或 API Key 即可搜索公开 OSS 目录，国际站默认使用 OSS；`bl skill list` 默认合并 store 与 OSS，同名 Skill 分行展示，未跟踪目录标记为 `local`。详见[MCP & Skill · bl skill search](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-search)。
+-   变更 **更新默认覆盖双目录（不兼容变更）**：`bl skill update` 默认与 `--all` 同时更新 store 与 OSS 安装，存在 store 安装时需要 API Key；仅更新 OSS 用 `--source oss` 或 `--name all`，仅更新 store 用 `--source store`；国际站仍仅更新 OSS。详见[MCP & Skill · bl skill update](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-update)。
+-   变更 **来源值 cloud 更名 store（不兼容变更）**：`skill list`、`skill get` 的 JSON 输出中 `source` 值由 `cloud` 改为 `store`，`skill update` 结果行新增 `source`（store/oss），`skill list` 合并时新增 `registries.store/oss`；`--source cloud` 仍可用，脚本判断来源需改用 `store`。详见[MCP & Skill · bl skill list](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-list)。
+-   修复 **SkillLocation 类型导出**：`bailian-cli-core` 现导出 `SkillLocation` 类型，修复 Skill 目录声明的类型引用。详见[MCP & Skill · bl skill list](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-list)。
+
 <a id="release-2-25-0"></a>
 
 <a id="2-25-0"></a>

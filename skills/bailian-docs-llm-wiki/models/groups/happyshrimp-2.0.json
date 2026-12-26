@@ -1,0 +1,75 @@
+{
+  "name": "HappyShrimp-2.0",
+  "description": "HappyShrimp-2.0 是新一代音乐生成模型，支持文生音乐和参考生音乐，可融合最多 3 条参考音频中的旋律、声线与曲风，一次生成最长 10 分钟的音乐，并支持对指定片段的歌词和旋律进行秒级编辑。适用于哼唱成歌、歌曲改编和短视频卡点配乐等场景。",
+  "items": [
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Audio",
+          "Text"
+        ],
+        "request_modality": [
+          "Text",
+          "Audio"
+        ]
+      },
+      "description": "HappyShrimp-2.0 是新一代音乐生成模型，支持文生音乐和参考生音乐，可融合最多 3 条参考音频中的旋律、声线与曲风，一次生成最长 10 分钟的音乐，并支持对指定片段的歌词和旋律进行秒级编辑。适用于哼唱成歌、歌曲改编和短视频卡点配乐等场景。",
+      "collectionTag": "happyshrimp-2.0",
+      "features": [],
+      "provider": "happyshrimp",
+      "model": "happyshrimp-2.0",
+      "prices": [
+        {
+          "priceUnit": "每首",
+          "price": "0.2",
+          "ntmItemCode": "sfm_inferenceHappyShrimp_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "music_without_ref_audio",
+          "type": "music_without_ref_audio",
+          "priceName": "音乐生成（无参考音频输入）"
+        },
+        {
+          "priceUnit": "每首",
+          "price": "0.4",
+          "ntmItemCode": "sfm_inferenceHappyShrimp_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "music_with_ref_audio",
+          "type": "music_with_ref_audio",
+          "priceName": "音乐生成（有参考音频输入）"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 60,
+          "async_user_queue_limit": 500,
+          "async_task_pending_timeout": 180,
+          "count_limit": 200,
+          "async_task_timeout": 30,
+          "type": "model-default",
+          "async_user_concurrency_limit": 5
+        }
+      },
+      "priceTimeBands": [
+        "standard"
+      ],
+      "capabilities": [
+        "MG"
+      ],
+      "versionTag": "MAJOR",
+      "equivalentSnapshot": "",
+      "latestOnlineAt": "2026-12-25T04:00:00.000+00:00",
+      "inferenceProvider": "aliyun-bailian",
+      "name": "HappyShrimp-2.0",
+      "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/happyshrimp-music-generation-api-reference",
+      "category": "Audio",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "curl": "curl --request POST 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/music-generation/music-synthesis' \\\n    -H 'X-DashScope-Async: enable' \\\n    -H \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n    -H 'Content-Type: application/json' \\\n    -d '{\n    \"model\": \"happyshrimp-2.0\",\n    \"input\": {\n        \"prompt\": \"中文民谣流行，女声轻唱，木吉他开场，副歌加入钢琴与轻鼓。\",\n        \"lyrics\": \"[Verse]\\n校门口的树叶落满了台阶\\n你笑着问我明天还来不来\\n[Chorus]\\n等下次见面，我们还唱这首歌\",\n        \"title\": \"下次见面\"\n    },\n    \"parameters\": {\n        \"enable_aigc_watermark\": false\n    }\n}'",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/happyshrimp-music-generation-api-reference"
+          }
+        }
+      }
+    }
+  ]
+}

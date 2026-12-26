@@ -10,6 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-r
 -   [C# SDK](paraformer-recorded-speech-recognition-csharp-sd-4a208eebaece4f38.md)
 -   [Ruby SDK](paraformer-recorded-speech-recognition-ruby-sdk-f09c28d0bd99d986.md)
 -   [PHP SDK](paraformer-recorded-speech-recognition-php-sdk-900f35fce9e1714e.md)
+-   [Go SDK](paraformer-recorded-speech-recognition-go-sdk-c09b45ef4d325f9c.md)
 -   [Android SDK](paraformer-recorded-speech-recognition-android-s-13e83d144d148a4f.md)
 -   [iOS SDK](paraformer-recorded-speech-recognition-ios-sdk-137ff6eb176e867a.md)
 -   [HarmonyOS SDK](paraformer-recorded-speech-recognition-harmonyos-71907f3ccc6c91c4.md)

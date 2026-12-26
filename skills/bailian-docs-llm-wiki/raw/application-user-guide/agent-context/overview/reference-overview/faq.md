@@ -22,6 +22,18 @@ RAM 用户需要主账号先授权。由主账号在 RAM 控制台为该用户�
 
 当前账号缺少对应模块的操作权限。RAM 用户请联系主账号补齐授权；主账号出现该提示时，确认是否已开通相关服务。
 
+<a id="ram-用户已授予权限-但连接阿里云-app-时仍报错或授权失败"></a>
+
+### RAM 用户已授予权限，但连接阿里云 App 时仍报错或授权失败
+
+此流程仅适用于通过阿里云官方 OpenAPI MCP（OAuth 2.0）接入的阿里云产品 App（例如阿里云SLS、阿里云MSE Nacos、阿里云RocketMQ 5.0管理、阿里云PolarDB-X 2.0管理、阿里云SchedulerX任务调度）。这类 App 共用阿里云官方 OAuth 应用 `alibabacloud-api-mcp-server`，其默认分配类型为 **按需分配**。仅授予相关 RAM 权限策略还不够，主账号或具备 RAM 管理权限的管理员还需为目标 RAM 用户或角色分配该官方应用的访问权限。
+
+1.  登录 [RAM 访问控制控制台](https://ram.console.aliyun.com/applications?activeTab=ThirdParty)，在 **集成管理** > **OAuth 应用（公测）** 的 **第三方应用** 页签中找到应用 `alibabacloud-api-mcp-server`。
+2.  进入应用详情页，在 **允许访问的身份** 页签单击 **添加用户或角色**，选择目标 RAM 用户或角色并确认。也可在 **基本信息** 中将 **分配类型** 改为 **允许所有身份访问**。
+3.  返回 Connector 控制台重新连接阿里云产品 App，完成 OAuth 授权确认。
+
+官方应用分配仅需执行一次，对所有通过阿里云官方 OAuth 接入的阿里云产品 App 均生效。主账号无需此操作。详见[阿里云产品 App（RAM 官方 OAuth 应用分配）](../auth-guide/oauth.md#aliyun-official-oauth)。
+
 <a id="oss-bucket-不出现在下拉列表中"></a>
 
 ### OSS Bucket 不出现在下拉列表中

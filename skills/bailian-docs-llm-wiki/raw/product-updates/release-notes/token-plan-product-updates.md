@@ -6,6 +6,34 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-product-updates
 
 Token Plan 的功能上线、模型支持、工具接入和计费权益调整记录。
 
+<a id="release-2026-12-23-multi-api-key"></a>
+
+<a id="2026-12-23"></a>
+
+### 2026-12-23
+
+新增
+
+<a id="token-plan-个人版和团队版支持多-api-key"></a>
+
+#### Token Plan 个人版和团队版支持多 API Key
+
+个人版每个账号、团队版每个席位最多可创建 5 个 API Key，支持创建、编辑名称和描述、重置；主 API Key 不可删除，副 API Key 支持删除。详见[个人版·API Key 管理](../../token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md#tpp01-h-api-key)和[团队管理·管理 API Key](../../token-plan-user-guide/token-plan-team-edition/token-plan-team-management.md#tpt03-h-api-key)。
+
+<a id="release-2026-12-17-qwen4-35b-a3b"></a>
+
+<a id="2026-12-17"></a>
+
+### 2026-12-17
+
+新增
+
+<a id="qwen4-35b-a3b-上线"></a>
+
+#### Qwen4-35B-A3B 上线
+
+`qwen4-35b-a3b` 已上线 Token Plan 个人版和团队版，模型能力为推理、视觉理解、文本生成。详见[个人版支持的模型](../../token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版支持的模型](../../token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)。
+
 <a id="release-2026-12-15-deepseek-v4-1-flash-1214"></a>
 
 <a id="2026-12-15"></a>

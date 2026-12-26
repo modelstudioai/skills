@@ -14,5 +14,4 @@ source_url: https://help.aliyun.com/zh/model-studio/deployment-api
 -   [触发 Deployment Run](deployment-api/deployment-run.md)
 -   [暂停 Deployment](deployment-api/deployment-pause.md)
 -   [恢复 Deployment](deployment-api/deployment-unpause.md)
--   [获取 Deployment Run](deployment-api/deployment-get-run.md)
--   [列出 Deployment Runs](deployment-api/deployment-list-runs.md)
+-   [Runs](deployment-api/deployment-run-api.md)

@@ -21,7 +21,7 @@ source_url: https://help.aliyun.com/zh/model-studio/intent-detect-capability
 
 ## 支持的模型
 
-<table><thead><tr><th rowspan="2"><p><strong>模型名称</strong></p></th><th><p><strong>上下文长度</strong></p></th><th><p><strong>最大输入</strong></p></th><th><p><strong>最大输出</strong></p></th><th><p><strong>输入成本</strong></p></th><th><p><strong>输出成本</strong></p></th><th rowspan="2"><p><strong>免费额度</strong></p><p><a href="../../model-user-guide/test-1/new-free-quota.md#977b13081ab56">（注）</a></p></th></tr><tr><th colspan="3"><p><strong>（Token数）</strong></p></th><th colspan="2"><p><strong>（每百万Token）</strong></p></th></tr></thead><tbody><tr><td><p>tongyi-intent-detect-v3</p></td><td><p>8,192</p></td><td><p>8,192</p></td><td><p>1,024</p></td><td><p>0.4元</p></td><td><p>1元</p></td><td><p>100万Token</p><p>有效期：百炼开通后90天内</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><p><strong>模型名称</strong></p></th><th><p><strong>上下文长度</strong></p></th><th><p><strong>最大输入</strong></p></th><th><p><strong>最大输出</strong></p></th><th><p><strong>输入成本</strong></p></th><th><p><strong>输出成本</strong></p></th><th rowspan="2"><p><strong>免费额度</strong></p><p><a href="../../model-user-guide/test-1/new-free-quota.md#977b13081ab56">（注）</a></p></th></tr><tr><th colspan="3"><p><strong>（Token数）</strong></p></th><th colspan="2"><p><strong>（每百万Token）</strong></p></th></tr></thead><tbody><tr><td><p>tongyi-intent-detect-v3</p></td><td><p>8,192</p></td><td><p>8,192</p></td><td><p>1,024</p></td><td><p>0.4元</p></td><td><p>1元</p></td><td><p>无免费额度</p></td></tr></tbody></table>
 
 <a id="使用方法"></a>
 

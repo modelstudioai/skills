@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-commit-writer
 ---
 
-# 提交信息 · 一上午的改动自动拆 commit
+# 提交拆分与 commit 信息生成
 
 输入未提交的 git diff，Qwen3.8-flash 自动拆成多条 commit，写出符合 Conventional Commits 的标题正文并标注破坏性改动。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 把未提交的多文件 diff 交给模型，让它判断该拆几条 commit、每条带哪些文件、有没有破坏调用方。
 

@@ -8,7 +8,7 @@ source_url: https://help.aliyun.com/zh/model-studio/memory/billing
 
 > **警告**
 >
-> 记忆库将于 **2026 年 8 月 20 日 10:00**（北京时间）正式开始商业化计费。
+> 记忆库已于 **2026 年 8 月 20 日 10:00**（北京时间）正式商业化计费。
 
 <a id="免费额度"></a>
 

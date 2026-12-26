@@ -171,8 +171,7 @@
       "features": [
         "function-calling",
         "structured-outputs",
-        "cache",
-        "batch"
+        "cache"
       ],
       "provider": "stepfun",
       "model": "stepfun/step-3.7-flash",

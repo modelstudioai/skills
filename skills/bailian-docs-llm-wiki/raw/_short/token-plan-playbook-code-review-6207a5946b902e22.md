@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-code-review
 ---
 
-# 代码评审 · PR 合并前先过一遍 diff
+# PR Diff 代码评审与合并结论
 
 输入本次 PR diff，Qwen3.8-flash 给出能不能合的结论与 blocking / suggestion / nit 三级意见，每条附具体后果与改法。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 把本次 diff 交给模型，给出能不能合的结论与 blocking / suggestion / nit 三级意见。
 

@@ -309,7 +309,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-training-and-deploymen
 
 -   预付费订单支付后实时生效，有效期 N 天至第 N 天 23:59 结束。
 -   预付费订单到期后立即停止服务（不可调用，仍可续费），停机 2 小时后资源释放。
--   预付费订单支持提前终止服务，已使用部分按 1.2 倍系数结算退费。详见[降配退款规则说明](https://help.aliyun.com/zh/user-center/description-of-downgrade-refund-rules)。
+-   预付费订单支持提前终止服务，已使用部分按小时结算：订单周期未完成按 1.2 倍系数结算退费，仅当单次购买超过 30 天且已使用超过 30 天时免罚；未生效订单退订无罚则、全额退款。详见[吞吐预留计费·退订](tpm-reservation-billing.md#tpm-billing-unsubscribe-h3)与[降配退款规则说明](https://help.aliyun.com/zh/user-center/description-of-downgrade-refund-rules)。
 -   后付费时，如果账户欠费，部署的资源将不再可用且不计费，欠费缴清后服务恢复。
 
 当模型输入超过最长输入 Token 时，相关调用将自动切换为当前模型的按量付费模式；超出购买的 TPM 量时，按创建时选择的溢出策略处理（“自动溢出”切换为按量付费，“仅使用预留容量”返回 429）。此时，推理性能可能下降，将受业务空间中当前快照模型的公共流量的管控，[费用](model-pricing.md)按模型调用（按量付费）标准计收。

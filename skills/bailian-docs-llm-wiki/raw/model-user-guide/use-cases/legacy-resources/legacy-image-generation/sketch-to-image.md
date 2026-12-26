@@ -47,7 +47,7 @@ source_url: https://help.aliyun.com/zh/model-studio/sketch-to-image
 
 ### 模型概览
 
-<table><tbody><tr><td rowspan="2"><p><strong>模型名</strong></p></td><td rowspan="2"><p><strong>模型简介</strong></p></td><td rowspan="2"><p><strong>免费额度</strong><a href="../../../test-1/new-free-quota.md">（查看）</a></p></td><td rowspan="2"><p><strong>计费单价</strong></p></td><td colspan="2"><p><strong>限流（含主账号与RAM子账号）</strong></p></td></tr><tr><td><p><strong>任务下发接口QPS限制</strong></p></td><td><p><strong>同时处理中任务数量</strong></p></td></tr><tr><td><p>wanx-sketch-to-image-lite</p></td><td><p>万相-涂鸦作画通过手绘任意内容加文字描述，即可生成精美的涂鸦绘画作品。作品中的内容在参考手绘线条的同时，兼顾创意性和趣味性。</p></td><td><p>500张</p></td><td><p>0.06元/张</p></td><td><p>2</p></td><td><p>1</p></td></tr></tbody></table>
+<table><tbody><tr><td rowspan="2"><p><strong>模型名</strong></p></td><td rowspan="2"><p><strong>模型简介</strong></p></td><td rowspan="2"><p><strong>免费额度</strong><a href="../../../test-1/new-free-quota.md">（查看）</a></p></td><td rowspan="2"><p><strong>计费单价</strong></p></td><td colspan="2"><p><strong>限流（含主账号与RAM子账号）</strong></p></td></tr><tr><td><p><strong>任务下发接口QPS限制</strong></p></td><td><p><strong>同时处理中任务数量</strong></p></td></tr><tr><td><p>wanx-sketch-to-image-lite</p></td><td><p>万相-涂鸦作画通过手绘任意内容加文字描述，即可生成精美的涂鸦绘画作品。作品中的内容在参考手绘线条的同时，兼顾创意性和趣味性。</p></td><td><p>无免费额度</p></td><td><p>0.06元/张</p></td><td><p>2</p></td><td><p>1</p></td></tr></tbody></table>
 
 <a id="快速开始"></a>
 

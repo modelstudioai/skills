@@ -8,6 +8,16 @@ source_url: https://help.aliyun.com/zh/model-studio/memory/get-event
 
 查询[异步添加记忆](add-memory-async.md)生成的事件，获取执行状态和抽取结果。
 
+> **警告**
+>
+> 遇到 `UNRECORDED` 状态时，请按以下步骤处理：
+>
+> 1.  不要直接重新提交，避免重复抽取。
+> 2.  稍后通过[列出记忆](list-memory.md)或[获取用户画像](../profiles-overview/get-user-profile.md)查询实际生成的数据，确认写入结果。
+> 3.  如果无法确认结果，保留 `request_id`、`event_id`，联系技术支持排查。
+>
+> 提交超时后重试同一批消息，存在重复抽取和重复计费的风险。
+
 <a id="接口"></a>
 
 ## 接口
@@ -65,6 +75,8 @@ GET`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/memory/events
 `events[].status`string
 
 事件状态：`PENDING`、`RUNNING`、`SUCCEEDED`、`FAILED` 或 `UNRECORDED`
+
+`UNRECORDED` 表示异步任务的状态记录未成功保存，但抽取任务仍可能正常执行。
 
 `events[].updated_at`integer
 

@@ -20,7 +20,7 @@ source_url: https://help.aliyun.com/zh/model-studio/memory-library
 
 > **警告**
 >
-> 记忆库将于 **2026 年 8 月 20 日 10:00**（北京时间）正式开始商业化计费，Add 和 Search 调用区分 **Pro** 和 **Lite** 策略版本。详见[计费说明](../../agent-billing/billing-f23f20af1adb6c6b.md)。
+> 记忆库已于 **2026 年 8 月 20 日 10:00**（北京时间）正式商业化计费，Add 和 Search 调用区分 **Pro** 和 **Lite** 策略版本。详见[计费说明](../../agent-billing/billing-f23f20af1adb6c6b.md)。
 
 <a id="控制台功能入口"></a>
 

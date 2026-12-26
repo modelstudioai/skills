@@ -30,6 +30,8 @@ source_url: https://help.aliyun.com/zh/model-studio/wanx-image-edit-api-referenc
 
 <a id="2c8b6e330fjan"></a>
 
+<a id="17fdffba319en"></a>
+
 ## 模型效果
 
 | 模型功能 | 输入图像 | 输入提示词 | 输出图像 |
@@ -1074,11 +1076,3 @@ public class ImageEditAsync {
 
 -   HTTP调用不支持本地文件路径，仅Python SDK和Java SDK支持。
 -   关于本地文件路径的传入规则，请参见[Python SDK调用](wanx-image-edit-api-reference.md#a3ad9a3b6d9if)和[Java SDK调用](wanx-image-edit-api-reference.md#589b80853e6rn)。
-
-<a id="常见问题"></a>
-
-<a id="17fdffba319en"></a>
-
-## 常见问题
-
-图像模型的通用问题请参见[常见问题](https://help.aliyun.com/zh/model-studio/image-faq)文档，包括以下内容：模型计费与限流规则、接口高频报错解决方法等。

@@ -1,6 +1,6 @@
 # 百炼模型市场索引
 
-> 自动生成 · 共 135 个模型家族 · 363 个主干模型 · 更新于 2026-12-22
+> 自动生成 · 共 137 个模型家族 · 368 个主干模型 · 更新于 2026-12-27
 
 **机器查询走结构化文件**：
 
@@ -92,7 +92,7 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [智谱GLM系列文本模型](groups/zhipu-models-market-place.json) — 由智谱提供的GLM系列文本模型API服务
   - 模型：`ZHIPU/GLM-5`, `ZHIPU/GLM-5.1`, `ZHIPU/GLM-5.2`, `ZHIPU/GLM-5.3`, `ZHIPU/GLM-5.3-Flash`, `ZHIPU/GLM-5.3-FlashX`, `ZHIPU/GLM-5.4`
 
-## 视频生成 `VG` — 19 个家族
+## 视频生成 `VG` — 20 个家族
 
 - [HappyHorse-1.0](groups/happyhorse-1.0.json) — 视频生成与编辑系列，支持文生、图生、参考生及自然语言视频编辑，适合常规创作和局部调整。
   - 模型：`happyhorse-1.0-i2v`, `happyhorse-1.0-r2v`, `happyhorse-1.0-t2v`, `happyhorse-1.0-video-edit`
@@ -128,12 +128,14 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
   - 模型：`wanx2.1-vace-plus`
 - [Wan3.0-Video](groups/wan-video.json) — 多模态全能参考，灵活可控生成视频内容，轻松实现故事创作、创意表达、营销物料制作等
   - 模型：`wan3.0-video`, `wan3.0-video-prime`
+- [可灵AI](groups/kling-models-market-place.json) — 由可灵AI提供的高质量视频与图像生成及编辑模型。
+  - 模型：`kling/kling-v3-image-generation`, `kling/kling-v3-omni-image-generation`, `kling/kling-v3-omni-video-generation`, `kling/kling-v3-turbo-video-generation`, `kling/kling-v3-video-generation`, `kling/kling-v4-flash-omni-reference-video-generation`, `kling/kling-v4-flash-video-generation`, `kling/kling-v4-image-generation`, `kling/kling-v4-long-image-generation`, `kling/kling-v4-omni-reference-video-generation`, `kling/kling-v4-video-generation`, `kling/kling-v4.5-preview-video-generation`
 - [声动人像VideoRetalk](groups/videoretalk.json) — VideoRetalk是一个人物视频生成模型，可基于人物视频和人声音频，生成人物讲话口型与输入音频相匹配的新视频。
   - 模型：`videoretalk`
 - [视频风格重绘](groups/video-style-transform.json) — 视频风格重绘可以将输入的视频帧序列进行多种风格化的重绘/生成，使新视频画面在兼顾原始人物和物体相貌的同时，带来不同风格的绘画效果。当前支持预置重绘风格包括日式漫画、美式漫画、清新漫画、3D卡通、国风卡…
   - 模型：`video-style-transform`
 
-## 图像生成 `IG` — 18 个家族
+## 图像生成 `IG` — 17 个家族
 
 - [Qwen-Image-2.0](groups/qwen-image-2.0.json) — Qwen-Image-2.0系列加速版模型，实现了图片生成和图片编辑的融合；具备更专业的文字渲染1k token指令支持能力、更细腻的真实质感，细腻刻画写实场景、更强的语义遵循能力。加速版有效实现了模…
   - 模型：`qwen-image-2.0`, `qwen-image-2.0-pro`
@@ -161,8 +163,6 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
   - 模型：`image-instance-segmentation`
 - [创意海报生成](groups/wanx-poster-generation-v1.json) — 创意海报生成，您的创意海报魔法工厂！它能够根据你的要求自动生成海报的背景和文字排版，支持多种海报风格，从宣传到祝福，让每一张海报都成为你的个性宣言。无需设计基础，轻松制作出彩作品，让创意触手可及。
   - 模型：`wanx-poster-generation-v1`
-- [可灵AI](groups/kling-models-market-place.json) — 由可灵AI提供的高质量视频与图像生成及编辑模型。
-  - 模型：`kling/kling-v3-image-generation`, `kling/kling-v3-omni-image-generation`, `kling/kling-v3-omni-video-generation`, `kling/kling-v3-turbo-video-generation`, `kling/kling-v3-video-generation`, `kling/kling-v4-image-generation`, `kling/kling-v4-long-image-generation`, `kling/kling-v4-omni-reference-video-generation`, `kling/kling-v4-video-generation`
 - [图像擦除补全](groups/image-erase-completion.json) — 图像擦除补全通过指定图像mask中要删除的人体、宠物、物品、文字、水印等图像区域，在保留背景的同时移除图像中的一个或多个人物、物体、文字等元素，此功能不支持输入prompt的消除。擦除补全技术结合了计…
   - 模型：`image-erase-completion`
 - [虚拟模特](groups/wanx-virtualmodel.json) — 虚拟模特可以对上传的真人或者人台实拍商品展示图进行智能生成，将其中的模特和背景替换为心仪的内容，在保持人物姿态不变的情况下，使用虚拟模特对商品进行更加精美、多样的展示。支持各种与模特产生互动的商品，如…
@@ -307,6 +307,13 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [通义多模态向量](groups/embedding.json) — 基于LLM底座的通用多模态表征模型，支持文本、图像、视频3种模态，具有以视觉为中心、全场景性能优异、高性价比的特点，适用于以图搜图、以文搜图、以文搜视频、以视频搜视频、以文搜文等下游多样化任务场景。
   - 模型：`multimodal-embedding-v1`, `tongyi-embedding-vision-flash`, `tongyi-embedding-vision-plus`
 
+## World-Model `World-Model` — 2 个家族
+
+- [HappyOyster-1.0](groups/happyoyster-1.0.json) — Happyoyster 系列首个实时交互的开放式世界模型。只需输入一句话，即可生成一个完整、可演绎、可探索、可互动的数字世界。
+  - 模型：`happyoyster-1.0-adventure`
+- [HappyOyster-1.5](groups/happyoyster-1.5.json) — HappyOyster 系列新一代实时交互的开放式世界模型。输入一句话即可生成可演绎、可探索的数字世界，输入一条指令即可实时改写场景与角色，长程画质与空间一致性同步升级。
+  - 模型：`happyoyster-1.5-adventure`
+
 ## 翻译 `TR` — 2 个家族
 
 - [Qwen-Embedding](groups/qwen-embedding.json) — 基于Qwen模型基座训练的多语言文本统一向量模型，文本检索、聚类、分类性能大幅提升，多语言支持，适用于向量检索、向量化等等场景，可搭配检索增强、文档处理场景使用，支持64~2560维用户自定义向量维度…
@@ -321,10 +328,10 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [Qwen3.8-LiveTranslate-Flash-Realtime](groups/qwen3.8-livetranslate-flash-realtime.json) — Qwen3.8-LiveTranslate-Flash的实时版本，一款高精度、高响应、高鲁棒性的多语言实时音视频同传大模型。依托Qwen-Omni强大的基座能力、海量多模态数据、跨语言跨模态对齐和视觉…
   - 模型：`qwen3.8-livetranslate-flash-realtime`
 
-## World-Model `World-Model` — 1 个家族
+## MG `MG` — 1 个家族
 
-- [HappyOyster-1.0](groups/happyoyster-1.0.json) — Happyoyster 系列首个实时交互的开放式世界模型。只需输入一句话，即可生成一个完整、可演绎、可探索、可互动的数字世界。
-  - 模型：`happyoyster-1.0-adventure`
+- [HappyShrimp-2.0](groups/happyshrimp-2.0.json) — HappyShrimp-2.0 是新一代音乐生成模型，支持文生音乐和参考生音乐，可融合最多 3 条参考音频中的旋律、声线与曲风，一次生成最长 10 分钟的音乐，并支持对指定片段的歌词和旋律进行秒级编辑…
+  - 模型：`happyshrimp-2.0`
 
 ## 实时语音合成 `Realtime-Text-to-Speech` — 1 个家族
 

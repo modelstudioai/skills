@@ -407,6 +407,8 @@ asyncio.run(main())
 
 发布后的模型可在**我的模型**页面进行部署。部署完成后即可通过 API 调用模型。详见[模型部署](../../../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)。
 
+如需从原任务的指定 Checkpoint 创建新任务，请参见[从 Checkpoint 继续训练](rl-training-config-monitoring.md#rl-checkpoint-resume)。
+
 <a id="后续步骤"></a>
 
 <a id="jpmck89e5e5sb"></a>

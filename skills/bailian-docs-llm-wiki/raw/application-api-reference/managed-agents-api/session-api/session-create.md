@@ -102,7 +102,7 @@ Git 仓库项
 
 > **说明**
 >
-> 挂载 Git 仓库的会话必须同时设置 `sandbox.enable_snapshot=true` 和整数 `snapshot_persistent_seconds`（86400～2592000 秒），API 不会自动补齐。Git 仓库只能在创建会话时绑定，创建后不能新增、删除或改绑 URL、`mount_path`、`checkout`；单个会话最多 10 个 Git 仓库。凭据可通过[更新 Git 仓库凭据](session-resource-update.md)轮换。
+> 挂载 Git 仓库的会话必须同时设置 `sandbox.enable_snapshot=true` 和整数 `snapshot_persistent_seconds`（86400～2592000 秒），API 不会自动补齐。Git 仓库只能在创建会话时绑定，创建后不能新增、删除或改绑 URL、`mount_path`、`checkout`；单个会话最多 10 个 Git 仓库。凭据可通过[更新 Git 仓库凭据](session-resources-api/session-resource-update.md)轮换。
 
 `vault_ids`array of string可选
 

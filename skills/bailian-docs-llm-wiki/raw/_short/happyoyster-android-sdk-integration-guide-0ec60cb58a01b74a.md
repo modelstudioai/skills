@@ -19,9 +19,9 @@ HappyOyster 是一个 AI 世界探索产品。通过集成 HappyOyster Android S
 -   **开始一次体验（Travel）**：用一次性凭证进入一个已就绪的世界，SDK 自动建立实时视频连接。
 -   **实时播放**：SDK 返回一个视频 View，你挂载到布局即可播放 AI 实时生成的画面。
 -   **实时互动**：
-    -   实时导演模式（directing）：发送文本指令驱动剧情。
+    -   实时导演模式（directing）：`Simple` 世界支持发送文本指令驱动剧情，`ScriptList` 世界不支持。
     -   角色演绎（acting）：同样发送文本指令；暂停 / 恢复可用；**不要**回溯，**不要** `sendCommand`。用进房回包的 `aspectRatio` 定播放器方向（详见[模式适配](#ho-android-bp-s13h)）。
-    -   世界探索模式（adventure）：发送方向 / 视角 / 动作控制指令与世界交互。
+    -   世界探索模式（adventure）：1.0 和 1.5 均支持方向、视角和动作控制；仅 1.5 支持自由文本指令。
 -   **过程控制**：暂停 / 恢复（实时导演与角色演绎）、回溯（仅实时导演）、结束（三种模式均可）。
 -   **状态与错误回调**：通过事件监听实时感知体验状态与异常。
 
@@ -47,10 +47,12 @@ HappyOyster SDK（`cn.happyoyster:opensdk`）发布在 **Maven Central**；其�
 | --- | --- |
 | minSdk | 24（Android 7.0）及以上 |
 | compileSdk | 36 |
-| JDK | 11 字节码目标（宿主工具链建议 JDK 11 及以上） |
+| JDK | Kotlin 2.0.21, JVM 11. 构建 JDK 版本取决于宿主项目的 Android Gradle Plugin 要求。 |
 | 语言 | Kotlin（协程 `suspend` API） |
 | ABI | `arm64-v8a` / `armeabi-v7a`（实时通信引擎含 native 库） |
 | 网络 | 需要可访问公网 |
+
+`AliVCSDK_ARTC` 7.11.0 的 `arm64-v8a` 原生库已通过 16 KB ELF 加载段对齐检查。请检查最终应用中所有原生库的 ELF 加载段对齐和 APK 内的 ZIP 对齐，并在[使用 16 KB 内存页的环境](https://developer.android.com/guide/practices/page-sizes)中测试应用。
 
 在工程根 `settings.gradle.kts` 中加入仓库：
 
@@ -66,15 +68,17 @@ dependencyResolutionManagement {
 }
 ```
 
-在 [Maven Central](https://central.sonatype.com/artifact/cn.happyoyster/opensdk) 查看最新正式发布的 Release，将下方 `<version>` 替换为该具体版本号，在模块 `build.gradle.kts` 中添加依赖：
+在模块 `build.gradle.kts` 中添加以下依赖。示例使用 `0.3.3`，可在 [Maven Central](https://central.sonatype.com/artifact/cn.happyoyster/opensdk) 查看发布版本。
 
 <a id="code-block-2"></a>
 
 ```kotlin
 dependencies {
-    implementation("cn.happyoyster:opensdk:<version>")
+    implementation("cn.happyoyster:opensdk:0.3.3")
 }
 ```
+
+Android SDK 0.3.3 兼容 0.2.4 中 `StartTravelData` 的构造函数和 `copy()` 方法的调用方式。
 
 使用具体版本号锁定依赖；升级前请阅读发布说明，升级后重新编译宿主代码。
 
@@ -90,7 +94,14 @@ dependencies {
 
 SDK 库自身仅声明 `INTERNET`。实时通信引擎会自动合并少量网络 / 蓝牙 / 音频设置类权限，库 manifest **不包含**录音与摄像头权限。视频画面为纯订阅播放，SDK 不向远端发送真实音频。
 
-**宿主必须自行声明**：当你的 `targetSdk` 为 33 及以上时，需在宿主 `AndroidManifest.xml` 声明通知权限（实时通信引擎包含前台服务）：
+ARTC 合并的权限: `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `BLUETOOTH`, `BLUETOOTH_CONNECT`, `MODIFY_AUDIO_SETTINGS`.
+
+从 `0.3.3` 起，SDK 默认移除以下 ARTC 录屏组件。仅使用 HappyOyster 时无需操作。若应用还使用 ARTC 屏幕共享，请在宿主清单中为两个组件分别指定 `tools:node="replace"`，完整声明所用版本的属性（包括服务的 `android:foregroundServiceType` 和 `android:exported`）。升级后检查合并清单并测试录屏。
+
+-   `com.alivc.rtc.share.ForegroundService`
+-   `com.alivc.rtc.share.ScreenCaptureAssistantActivity`
+
+播放视频无需通知授权。若 `targetSdk` 不低于 33，Android Gradle Plugin 8.13.2 的 Lint 仍可能因 ARTC 7.11.0 报告 `NotificationPermission`。此时可在宿主清单中添加以下声明。仅在需要展示通知时申请运行时权限。
 
 <a id="code-block-3"></a>
 
@@ -108,7 +119,13 @@ SDK 库自身仅声明 `INTERNET`。实时通信引擎会自动合并少量网�
 
 **关于错误码 `105004`**：`105004` 表示实时通道未就绪 / 发送失败（如 DataChannel 连接中断或实时通道异常），**并非缺少权限的必然结果**——它不由未授予 `RECORD_AUDIO` 直接触发。实时导演模式（`sendInstruct`）与视频播放不受影响。若你的 App 不使用世界探索模式，则无需该权限。
 
-如需裁剪合并进来的权限，可用 `tools:node="remove"`。
+如需裁剪合并进来的权限，可用 `tools:node="remove"`。 移除 `BLUETOOTH_CONNECT` 可能影响 Android 12 及以上版本的蓝牙音频路由。
+
+<a id="code-block-5"></a>
+
+```xml
+<uses-permission xmlns:tools="http://schemas.android.com/tools" android:name="android.permission.BLUETOOTH_CONNECT" tools:node="remove" />
+```
 
 <a id="鉴权模型"></a>
 
@@ -121,7 +138,9 @@ SDK **不获取、不刷新** token，保持轻量。鉴权分两层：
 1.  **百炼网关 API Key**：由你的 App 通过 `updateToken(token)` 注入为 Bearer token。SDK 只保存最新一个，不持久化、不刷新；Key 变化后由你再次注入。网关要求包括 `startTravel` 在内的 SDK 请求均使用此 Bearer。Bearer Key 过期或无效时，SDK 抛出 `SDKError(101002)`；此时应重新获取并注入 Bearer Key（`updateToken`），而非重新换取 ticket。**验证 / Demo 阶段**可直接用主百炼 API Key 作为 Bearer（`updateToken`）跑通流程。**生产环境**务必改用你的服务端签发的**短期 token**，切勿把长期 API Key 打包进 App 分发。
 2.  **一次性体验凭证 `ticket`**：由你的服务端调用开放平台换取并下发给客户端，仅用于一次 `startTravel`；体验结束（正常或异常）后即失效，不可复用。ticket 级别的凭证错误由六位服务端 code 标识（如 `401010` = ticket 无效 / 过期，`401011` = ticket 已使用），SDK 原样透传。
 
-你的服务端负责创建 / 管理 World、换取 Travel ticket 并下发给客户端；Android SDK 只消费 token 与 ticket，不提供 World 管理接口。初始化时必须通过 `SDKConfig.apiHost` 传入你账号的百炼 **API Host**（形如 `llm-xxxx.cn-beijing.maas.aliyuncs.com`，在百炼控制台 API Key 页的“API Host”处复制），并通过无默认值的必填参数 `SDKConfig.model` 传入拆分后的模型名（`happyoyster-1.0-directing` / `happyoyster-1.0-acting` / `happyoyster-1.0-adventure`，与所用 Open API 入口一致）。SDK 将请求地址补全为 `https://{apiHost}/api/v2/apps/{model}/openapi/v1/{endpoint}`，你无需自行拼接。
+你的服务端负责创建和管理 World、换取 Travel `ticket` 并下发给客户端。Android SDK 只消费 token 和 `ticket`。初始化时，通过 `SDKConfig.apiHost` 传入账号的百炼 API Host（形如 `llm-xxxx.cn-beijing.maas.aliyuncs.com`，可在百炼控制台的 API Key 页面复制），并通过必填参数 `SDKConfig.model` 传入完整模型名：happyoyster-1.5-adventure、happyoyster-1.0-adventure、happyoyster-1.0-directing 或 happyoyster-1.0-acting。`model` 必须与 World 和 `ticket` 所用的模型及版本一致。SDK 会补全请求地址 `https://{apiHost}/api/v2/apps/{model}/openapi/v1/{endpoint}`。
+
+如果 `apiHost` 为空或仅包含空白字符，构造 `SDKConfig` 时会立即抛出 `IllegalArgumentException`。
 
 构造 `SDKConfig` 时遗漏 `model` 会编译失败；传入空白 `model` 时，`initialize` 同步抛出 `SDKError(100002)`（`raw = "SDKConfig.model must not be blank"`），不会创建或替换 runtime，也不会发起网络请求。**API Host、model 与注入的 API Key 必须匹配所需的账号、区域和模型授权**，否则网关通常返回 AccessDenied（运行期以 `SDKError(106003)` 抛出，`AccessDenied` 原文见 `SDKError.raw`；排查清单见 API Reference 错误码表 `106003` 行）。出于安全，强烈建议客户端注入**服务端签发的短期 token**作为 Bearer，而非把长期 API Key 打包进 App 或写入代码仓库。
 
@@ -138,7 +157,9 @@ SDK **不获取、不刷新** token，保持轻量。鉴权分两层：
 
 ## 快速开始
 
-<a id="code-block-5"></a>
+示例使用 Adventure 1.5 的 World 和凭证。收到 `Running` 状态后，在文本发送按钮的回调中发送指令。
+
+<a id="code-block-6"></a>
 
 ```kotlin
 import cn.happyoyster.opensdk.*   // 入口类均在此包下：HappyOyster、SDKConfig、TravelStatusValue、ModeValue、SDKError 等
@@ -154,7 +175,7 @@ HappyOyster.initialize(
     applicationContext,
     SDKConfig(
         apiHost = "llm-xxxx.cn-beijing.maas.aliyuncs.com",
-        model = "happyoyster-1.0",
+        model = "happyoyster-1.5-adventure",
     ),
 )
 
@@ -166,12 +187,14 @@ HappyOyster.addListener(object : HappyOysterListener {
     override fun onStatusChanged(status: TravelStatusValue) {
         currentStatus = status
         when (status) {
-            // running 才允许互动；世界探索模式的 sendCommand 仅在 running 有效。
             TravelStatusValue.Running -> markInteractionAllowed()
             // paused 是 pauseTravel 真正生效的信号（异步，见下）；此时仍可 sendInstruct。
             TravelStatusValue.Paused -> markTravelPaused()
             // 终态：SDK 已自行结束并释放资源，清理宿主侧本次体验状态。
-            TravelStatusValue.Completed, TravelStatusValue.Failed -> clearActiveTravel()
+            TravelStatusValue.Completed, TravelStatusValue.Failed -> {
+                currentTravel = null
+                clearActiveTravel()
+            }
             // init / pending：尚未就绪，互动不可用。
             else -> markInteractionBlocked()
         }
@@ -192,26 +215,31 @@ lifecycleScope.launch {
 
         // 先检视返回的 Travel 元数据再决定如何互动：
         //   travel.mode          —— directing / adventure / acting
+        //   travel.model         —— 服务端实际返回的模型名，可能为 null
         //   travel.creationModel —— Simple / ScriptList
         //   travel.aspectRatio   —— 仅 acting 有值，用于定播放器方向
-        val canSendInstruct = (travel.mode == ModeValue.Directing || travel.mode == ModeValue.Acting) &&
-            travel.creationModel != CreationModelValue.ScriptList
-        // 注意：ScriptList 模式下调用 sendInstruct 会抛 SDKError(103002)，剧本内容不通过本 SDK 管理。
 
         // 5) 挂载视频 View（SDK 返回 view，你加入布局）
         //    角色演绎：先按 travel.aspectRatio 定好容器方向，再 attachVideo() 挂载（见「模式适配」）——
         //    远端视图以裁剪填充绑定，容器方向与 aspectRatio 不符会裁掉画面。
         val videoView = HappyOyster.attachVideo()
         binding.videoContainer.addView(videoView)
-
-        // 6) 运行中互动——必须先等到 running 再发送：
-        //    - sendCommand（世界探索）：仅 running 有效；init/pending/paused 调用返回 103002。
-        //    - sendInstruct（实时导演 / 角色演绎）：running 或 paused 均可；init/pending 调用返回 103002。
-        if (canSendInstruct && currentStatus == TravelStatusValue.Running) {
-            HappyOyster.sendInstruct("突然下起了大雨")
-        }
     } catch (e: SDKError) {
         // 处理开始失败（例如 103004：已有体验在播放）
+    }
+}
+
+fun sendInstruction(instructionText: String) = lifecycleScope.launch {
+    val travel = currentTravel ?: return@launch
+    if (travel.mode == ModeValue.Adventure &&
+        travel.model == "happyoyster-1.5-adventure" &&
+        currentStatus == TravelStatusValue.Running
+    ) {
+        try {
+            HappyOyster.sendInstruct(instructionText)
+        } catch (error: SDKError) {
+            android.util.Log.w("HappyOyster", "sendInstruct: ${error.code}")
+        }
     }
 }
 
@@ -264,13 +292,14 @@ lifecycleScope.launch { HappyOyster.endTravel() }
 
 ## 指令发送：sendInstruct 与 sendCommand
 
-<a id="sendinstruct-实时导演-角色演绎"></a>
+<a id="sendinstruct-文本指令"></a>
 
 <a id="ho-android-bp-s6ah"></a>
 
-### sendInstruct（实时导演 / 角色演绎）
+### sendInstruct（文本指令）
 
-`sendInstruct` 用于实时导演（directing）与角色演绎下发送文本指令驱动画面，在 `running` 或 `paused` 状态均可调用。paused 态下 SDK 不会自动 resume——由宿主决定是否先调用 `resumeTravel` 再发 instruct（节流、状态校验等契约细节见 [API Reference](happyoyster-android-sdk-api-reference-2e55bd454caa0124.md)）。角色演绎世界的 `creationModel` 恒为 `Simple`，因此 ScriptList 限制只作用于实时导演。
+-   **世界探索**：Adventure 1.0 和 1.5 均支持 `sendCommand`。仅当 `StartTravelData.model` 为 `happyoyster-1.5-adventure` 且状态为 `Running` 时，才启用文本输入并调用 `sendInstruct`。1.0 不支持文本指令，但在 `Running` 状态下 SDK 仍会转发请求。`accepted=true` 仅表示已受理，不代表模型支持或指令已执行。执行结果见[查询 Travel 状态](happyoyster-adventure-query-travel-status-api-re-c8c769da81dc5895.md)返回的 `userInstructions`。
+-   **实时导演与角色演绎**：支持 `Running` 和 `Paused`。在 `Paused` 状态发送会立即提交，不会自动恢复播放。实时导演的 `ScriptList` 世界不支持该接口。错误码和接口约定见 [API 参考](happyoyster-android-sdk-api-reference-2e55bd454caa0124.md#ho-ref-sendinstruct-h)。
 
 <a id="sendcommand-世界探索模式"></a>
 
@@ -281,6 +310,8 @@ lifecycleScope.launch { HappyOyster.endTravel() }
 `sendCommand` 用于世界探索模式（adventure）下发送方向 / 视角 / 动作控制指令，仅 `running` 有效。SDK 内置 42 ms（24fps）latest-wins 节流，宿主可按游戏帧率高频调用，SDK 自动合并；无需宿主手动限速。**单次动作调用一次即可；持续动作需按帧续调、松手时显式发一次 `None` 复位**（单次 / 持续最佳实践、节流 / 失败透出等契约细节见 [API Reference](happyoyster-android-sdk-api-reference-2e55bd454caa0124.md)）。
 
 推荐做法：在宿主的世界探索模式互动界面提供三组独立指令入口（移动方向 + 视角方向 + 动作交互），维护三组当前按下状态，并在每次调用时发送完整的三字段快照。未按下的维度填 `"None"`；如果不同维度同时按下，必须保留并发送各维度当前值，不能因为更新一个维度就把其他维度重置为 `"None"`。
+
+按 `StartTravelData.model` 显示对应版本的动作控件；`model` 为空或无法识别时，隐藏 1.5 专属入口。各字段取值见 [Adventure 控制指令](../model-api-reference/world-model-api-reference/happyoyster/client-sdk/happyoyster-adventure-control-commands.md)。
 
 <a id="暂停-恢复-回溯"></a>
 
@@ -296,7 +327,7 @@ lifecycleScope.launch { HappyOyster.endTravel() }
 
 **宿主侧调用冷却（建议）**：建议宿主在 `resumeTravel` 返回成功后的 3 s 内暂缓再次发起 `pauseTravel`，避免过于频繁的切换。SDK 本身不强制这个冷却。
 
-**回溯**：`rewindTravel` 仅在 `paused` 状态可用；回溯后服务端自动 resume，SDK 自动重连 RTC，无需宿主干预。典型序列：`pause` → `wait:paused` → `rewindTravel(sec)`。回溯秒数 `rewindToSec` 应取 4 的整数倍（如 4、8、12），非整数倍由服务端向下取整（如 7→4），实际生效秒数以返回的 `resumedAtSec` 为准。**仅实时导演支持回溯**：在角色演绎与世界探索模式下调用 `rewindTravel`，会被 SDK **在本地**以 `103003` 拒绝，不会发出任何 HTTP 请求；宿主应**隐藏**回溯入口，而不是只把按钮置灰。
+**回溯**：`rewindTravel` 仅在 `paused` 状态可用；回溯后服务端自动 resume，SDK 自动重连 RTC，无需宿主干预。典型序列：`pause` → `wait:paused` → `rewindTravel(sec)`。建议将 `rewindToSec` 设为 4 的整数倍。服务端四舍五入到最近的 4 秒边界，例如 6 秒和 7 秒均取 8 秒。计算公式为 `Math.round(rewindToSec / 4.0) * 4`。实际回溯位置以 `RewindTravelData.resumedAtSec` 为准。 **仅实时导演支持回溯**：在角色演绎与世界探索模式下调用 `rewindTravel`，会被 SDK **在本地**以 `103003` 拒绝，不会发出任何 HTTP 请求；宿主应**隐藏**回溯入口，而不是只把按钮置灰。
 
 异步语义、3× 重试退避（resumeTravel 退避 1 s / 2 s / 3 s）等契约细节见 [HappyOyster Android SDK API Reference](happyoyster-android-sdk-api-reference-2e55bd454caa0124.md)。
 
@@ -311,14 +342,14 @@ SDK Logcat tag：`HappyOysterSDK`。SDK 提供两路互不影响的日志输出�
 -   **内置 Logcat（默认关闭）**：仅当 `SDKConfig.logcatEnabled = true` 时 SDK 才写 Logcat（默认 `false`，完全静默）。`SDKConfig.logLevel` 过滤其最低等级，默认 `INFO` 已含重建会话所需的生命周期锚点（初始化、Travel 起止 / 状态迁移、RTC 入会 / 首帧）；仅看报错可降为 `WARN`，深入排障可升到 `DEBUG` / `VERBOSE`。`logLevel` 不影响 `logHandler`。
 -   **宿主回调 `logHandler`（推荐）**：接收 SDK 每一条 `LogRecord`（全量 firehose），与 `logLevel` / `logcatEnabled` 完全独立，可转发到宿主自有日志系统（Logcat、文件、崩溃平台等）。回调须**快速、非阻塞**且禁止在回调内回调 SDK；回调抛出的异常被静默捕获；`LogRecord.message` 已脱敏，不含 Bearer token、`ticket`、RTC token 等明文。
 
-<a id="code-block-6"></a>
+<a id="code-block-7"></a>
 
 ```kotlin
 HappyOyster.initialize(
     context,
     SDKConfig(
         apiHost = "llm-xxxx.cn-beijing.maas.aliyuncs.com",  // 必填：你账号的百炼 API Host
-        model = "happyoyster-1.0",                          // 必填且无默认值：完整模型名称及版本
+        model = "happyoyster-1.5-adventure",                // 必填且无默认值：完整模型名称及版本
         logcatEnabled = true,        // 开启内置 Logcat（默认 false）
         logLevel = LogLevel.DEBUG,   // 仅影响内置 Logcat
         logHandler = { record ->     // 可选：转发到宿主自有 Logcat tag
@@ -328,7 +359,7 @@ HappyOyster.initialize(
 )
 ```
 
-<a id="code-block-7"></a>
+<a id="code-block-8"></a>
 
 ```bash
 adb logcat -s HappyOysterSDK          # 仅内置 Logcat 开启时有输出
@@ -345,7 +376,7 @@ adb logcat -s HappyOysterSDK MyApp    # 同时查看宿主 App 日志（MyApp �
 
 -   在 `Application.onCreate` 调用 `initialize`，全局一次。
 -   **idle 状态下再次调用 `initialize`**（例如切换 API 区域或 `model`）会关闭上一个 idle runtime 并重置已注册监听器、Feature Gate 状态；返回后请重新 `addListener`。Travel 正在 starting、active 或 ending 时再次初始化会以 **`103004` 拒绝**；务必先等待 `endTravel()` 完成。`initialize` 不会再丢弃进行中的 Travel。
--   体验与宿主生命周期绑定：在 `Activity/Fragment` 的 `onDestroy`（或 ViewModel `onCleared`）中调用 `endTravel`，确保实时连接与资源释放。
+-   在 `onDestroy` 或 `onCleared` 中，通过应用级协程作用域调用 `endTravel`，此时 Activity 或 ViewModel 的作用域可能已经取消。同时移除监听器和视频 View。
 -   `attachVideo()` 返回的 View 在结束时从布局移除（`container.removeAllViews()`），并 `removeListener`。
 -   SDK 只持有 application context，你也不要把 Activity 传给 SDK。
 
@@ -385,8 +416,8 @@ adb logcat -s HappyOysterSDK MyApp    # 同时查看宿主 App 日志（MyApp �
 
 ## 模式适配
 
--   用 `startTravel` 返回的 `mode` 决定可开放的交互能力：实时导演与角色演绎使用文本指令 `sendInstruct`（角色演绎额外用 `aspectRatio` 定播放器方向，隐藏回溯），世界探索模式使用控制指令 `sendCommand`。
--   世界探索模式（adventure）可选用重载 `startTravel(ticket, maxExperienceTimeSec)` 限制本次体验最大时长（秒，到时自动结束）；合法档位由服务端配置（当前 `60` / `90` / `120`，默认 `60`），实时导演与角色演绎 忽略该值（服务端忽略并回显 `null`）。传入不支持的值时服务端返回 `400000` 且本次启动失败。参数细节见 [API Reference](happyoyster-android-sdk-api-reference-2e55bd454caa0124.md)。
+-   用 `startTravel` 返回的 `mode`、`model` 和 `creationModel` 决定交互入口。世界探索两个版本均使用 `sendCommand`，仅 1.5 支持 `sendInstruct`。实时导演的 `Simple` 世界和角色演绎支持 `sendInstruct`。角色演绎还需用 `aspectRatio` 确定播放器方向，并隐藏回溯入口。
+-   世界探索可用 `startTravel(ticket, maxExperienceTimeSec)` 请求体验时长。1.0 支持 60、90、120 秒；1.5 支持 60–600 秒的任意整数（含端点）。两者默认均为 60 秒。实时导演和角色演绎忽略此参数并返回 `null`。时长错误见 [API 参考](happyoyster-android-sdk-api-reference-2e55bd454caa0124.md#ho-ref-starttravel-errors-h)。
 
 <a id="角色演绎-按-aspectratio-定播放器方向"></a>
 
@@ -400,20 +431,20 @@ adb logcat -s HappyOysterSDK MyApp    # 同时查看宿主 App 日志（MyApp �
 
 **后果**：远端视图以**裁剪填充（clip-to-fill）**方式绑定——容器方向与 `aspectRatio` 不一致会**裁掉画面**（例如把 `9:16` 竖屏流放进 16:9 容器，上下会被切掉大半），而不是留黑边。
 
-<a id="code-block-8"></a>
+使用 `ConstraintLayout` 时，至少将容器的宽或高设为 `0dp`，并设置对应方向的约束。
+
+<a id="code-block-9"></a>
 
 ```kotlin
 // startTravel() 返回之后、attachVideo() 之前：先按 aspectRatio 定好容器方向
-val ratio: Float = when (travel.aspectRatio) {   // 宽 / 高
-    "9:16" -> 9f / 16f                           // 竖屏（角色演绎的服务端默认值）
-    "16:9" -> 16f / 9f                           // 横屏
-    else -> HOST_DEFAULT_RATIO                   // null 或未识别取值：回退宿主自己的默认方向
+val ratio = when (travel.aspectRatio) {
+    "9:16" -> "9:16"
+    "16:9" -> "16:9"
+    else -> "16:9"
 }
-// 用 ratio 定容器方向，例如：
-//   - Compose：Modifier.fillMaxWidth().aspectRatio(ratio)
-//   - View 体系：容器放在 ConstraintLayout 里，宽度撑满、高度由宽高比决定（XML 中 height=0dp）
+// Compose: Modifier.fillMaxWidth().aspectRatio(if (ratio == "9:16") 9f / 16f else 16f / 9f)
 binding.videoContainer.updateLayoutParams<ConstraintLayout.LayoutParams> {
-    dimensionRatio = ratio.toString()
+    dimensionRatio = ratio
 }
 
 // 容器方向确定后，再挂载 SDK 返回的视频 View
@@ -431,17 +462,42 @@ binding.videoContainer.addView(videoView)
 
 ## 完整示例（ViewModel + Activity 片段）
 
-<a id="code-block-9"></a>
+示例假设已初始化 SDK 并注入 API Key。传入应用级 `CoroutineScope` 作为 `appScope`，用于 ViewModel 清理后的收尾操作。
+
+<a id="code-block-10"></a>
 
 ```kotlin
-class TravelViewModel : ViewModel() {
+import cn.happyoyster.opensdk.*
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+class TravelViewModel(
+    private val appScope: CoroutineScope,
+) : ViewModel() {
+
+    private val _travel = MutableStateFlow<StartTravelData?>(null)
+    val travel: StateFlow<StartTravelData?> = _travel.asStateFlow()
+
+    private val _status = MutableStateFlow<TravelStatusValue?>(null)
+    val status: StateFlow<TravelStatusValue?> = _status.asStateFlow()
+
+    private val _error = MutableStateFlow<SDKError?>(null)
+    val error: StateFlow<SDKError?> = _error.asStateFlow()
+
+    private val fatalCodes = setOf(105001, 105002, 105003, 105006, 108001)
 
     private val listener = object : HappyOysterListener {
         override fun onStatusChanged(status: TravelStatusValue) {
             _status.value = status
+            if (status == TravelStatusValue.Completed || status == TravelStatusValue.Failed) _travel.value = null
         }
         override fun onError(error: SDKError) {
             _error.value = error
+            if (error.code in fatalCodes) _travel.value = null
         }
     }
 
@@ -449,22 +505,46 @@ class TravelViewModel : ViewModel() {
 
     fun start(ticket: String) = viewModelScope.launch {
         try {
-            val travel = HappyOyster.startTravel(ticket)
-            _travel.value = travel
+            _travel.value = HappyOyster.startTravel(ticket)
         } catch (e: SDKError) {
             _error.value = e
         }
     }
 
     fun send(text: String) = viewModelScope.launch {
-        runCatching { HappyOyster.sendInstruct(text) }
+        val currentTravel = _travel.value ?: return@launch
+        if (currentTravel.creationModel == CreationModelValue.ScriptList) return@launch
+        val currentStatus = _status.value
+        val allowed = when (currentTravel.mode) {
+            ModeValue.Adventure ->
+                currentTravel.model == "happyoyster-1.5-adventure" && currentStatus == TravelStatusValue.Running
+            ModeValue.Directing, ModeValue.Acting ->
+                currentStatus == TravelStatusValue.Running || currentStatus == TravelStatusValue.Paused
+            else -> false
+        }
+        if (!allowed) return@launch
+        try {
+            HappyOyster.sendInstruct(text)
+        } catch (e: SDKError) {
+            _error.value = e
+        }
     }
 
-    fun stop() = viewModelScope.launch { runCatching { HappyOyster.endTravel() } }
+    fun stop() = viewModelScope.launch {
+        try {
+            HappyOyster.endTravel()
+            _travel.value = null
+        } catch (e: SDKError) {
+            _error.value = e
+        }
+    }
 
     override fun onCleared() {
+        super.onCleared()
         HappyOyster.removeListener(listener)
-        viewModelScope.launch { runCatching { HappyOyster.endTravel() } }
+        appScope.launch {
+            try { HappyOyster.endTravel() } catch (_: SDKError) {}
+        }
     }
 }
 
@@ -507,7 +587,7 @@ SDK 日志中的 `travelId`（即 `StartTravelData.encryptedTravelId`）以**全
 
 复现问题时，把 SDK 日志落盘：
 
-<a id="code-block-10"></a>
+<a id="code-block-11"></a>
 
 ```bash
 # 清空历史，复现问题，然后抓取 SDK 日志到文件
@@ -541,4 +621,4 @@ adb logcat -s HappyOysterSDK MyApp > happyoyster-sdk.log
 
 ### 关于脱敏与日志可分享性
 
-SDK 日志在设计上即为**可安全分享**：凭据类信息（Bearer token、Travel ticket、RTC token）、RTC 内部标识与媒体地址在写入日志前已脱敏，不会出现明文；`travelId` 属会话标识（非凭据），保留全值仅用于对账。即便如此，仍建议通过可信渠道传输日志文件，不要公开粘贴到不受控的平台。
+SDK 日志会对凭据、用户指令、错误消息和媒体地址脱敏，部分字段会保留末尾字符。可使用 `encryptedTravelId` 和 `request_id` 对账。`SDKError.raw` 可能包含未脱敏的完整响应，请勿直接写入日志。仅通过可信渠道分享日志。

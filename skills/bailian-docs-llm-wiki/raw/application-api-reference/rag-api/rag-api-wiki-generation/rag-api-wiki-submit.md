@@ -24,6 +24,8 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/wiki/subm
 
 重复提交是安全的：同一篇文档不会被重复生成，已在生成中或已生成成功的文档会被跳过。
 
+取消生成后，仅在撤销扫描完成前会返回 HTTP 409（`Index.WikiCancelInProgress`）。扫描完成后，即使仍有文档处于 `cancelling`，提交也会返回 HTTP 200 并跳过这些文档。请[查询进度](rag-api-wiki-progress.md)，等 `processing` 和 `cancelling` 均为 0 后，再提交 `pending` 或 `failed` 的文档。
+
 [请求体](#h-ragapi-wiki-submit-req) · [请求示例](#h-ragapi-wiki-submit-eg) · [返回字段](#h-ragapi-wiki-submit-dto) · [响应示例](#h-ragapi-wiki-submit-resp) · [错误码](#h-ragapi-wiki-submit-errors)
 
 <a id="请求体"></a>
@@ -258,8 +260,8 @@ data.accepted
 
 | HTTP 状态码 | 错误码 | 说明 |
 | --- | --- | --- |
-| 400 | `Index.InvalidParameter` | 参数缺失、非法或取值不在白名单内，按 `message` 定位字段 |
+| 400 | `Index.InvalidParameter` | 参数缺失、非法或取值不受支持，按 `message` 定位字段 |
 | 400 | `Index.IndexNotExist` | 知识库不存在或不在当前业务空间 |
 | 400 | `Index.WikiPreconditionNotMet` | 知识库刚创建、尚未就绪，稍后重试 |
 | 400 | `Index.WikiNotEnabled` | 知识库未开启 Wiki |
-| 409 | `Index.WikiCancelInProgress` | 本知识库的取消尚未结束，等取消完成后再提交 |
+| 409 | `Index.WikiCancelInProgress` | 取消请求已受理，撤销扫描尚未完成。请退避后[轮询进度](rag-api-wiki-progress.md)，等 `processing` 和 `cancelling` 均为 0 后，再将 `doc_status` 设为 `PENDING` 或 `FAILED` 重新提交。 |

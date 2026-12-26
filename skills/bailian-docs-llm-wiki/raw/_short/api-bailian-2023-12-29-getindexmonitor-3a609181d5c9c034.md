@@ -73,7 +73,7 @@ GET /{WorkspaceId}/rag/index/monitor HTTP/1.1
 
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
-| WorkspaceId | string | 是 | 知识库所在工作空间 ID | llm-3shx2gu255oqxxxx |
+| WorkspaceId | string | 是 | 知识库所在业务空间 ID | llm-3shx2gu255oqxxxx |
 | IndexId | string | 是 | 目标知识库的唯一 ID | kb-123456xxxx |
 | StartTimestamp | long | 是 | 查询起始时间，秒级 Unix 时间戳 | 1767604500 |
 | EndTimestamp | long | 是 | 查询结束时间，最大支持起始时间+30d，秒级 Unix 时间戳 | 1767604500 |

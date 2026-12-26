@@ -64,11 +64,11 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index
 
 <a id="kb-in-title"></a>
 
-`title`string可选
+`title`string | null可选
 
 示例值 `更新后的标题`
 
-切片标题，长度为 0–50 个字符。修改时传入新标题，保留原标题时省略此字段。传入空字符串或 `null` 后，原标题可能仍然保留。
+传入新标题可替换原标题。省略 `title` 或传入空字符串、纯空白字符串、`null` 均保留原标题。此接口不支持清空标题。标题超过长度上限时，返回 HTTP 400（`Index.InvalidParameter`）。
 
 <a id="kb-in-isDisplayedChunkContent"></a>
 
@@ -76,7 +76,7 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index
 
 示例值 `true`
 
-切片的检索标记。要只返回标记为 `true` 的切片，请在[单库检索](../knowledge/rag-api-retrieve.md#filters)时显式过滤。
+切片是否参与语义检索。将此标记更新为 `false` 后，[Search](../knowledge/knowledgesearch.md) 和 [Chat](../knowledge/knowledgechat.md) 的语义检索会自动排除该切片，无需调整服务配置。[单库检索](../knowledge/rag-api-retrieve.md#filters)仍可能命中标记为 `false` 的切片。要排除这些切片，请在 `search_filters` 中将 `is_displayed_chunk_content` 设为字符串 `"true"`。Chat 的翻页和章节精读也可能读取此类切片。
 
 <a id="请求示例"></a>
 

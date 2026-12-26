@@ -468,7 +468,7 @@ export SESSION_ID="sesn_xxx"
 
 **发送分析任务前**，先上传 `sales.csv`，待审核状态为 `available` 后挂载到此 Session。挂载路径填写 `/sales.csv`，服务端自动加上 `/mnt/session/uploads` 前缀，智能体实际访问 `/mnt/session/uploads/sales.csv`。可使用控制台**上传文件**，或按[文件上传与挂载](../managed-agents-context/managed-agents-file.md)操作。上方创建 Session 的代码不会上传或挂载本地文件，添加文件时保持同一 Session ID。
 
-先订阅 [SSE 事件流](../../../../application-api-reference/managed-agents-api/session-api/event-sse-stream.md)，再[发送 Event](../../../../application-api-reference/managed-agents-api/session-api/event-post.md)。SSE 不回放历史，断线恢复见[客户端流式接收与恢复](../../../../_short/managed-agents-client-streaming-8369920f0c45ea8c.md)。
+先订阅 [SSE 事件流](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-sse-stream.md)，再[发送 Event](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-post.md)。SSE 不回放历史，断线恢复见[客户端流式接收与恢复](../../../../_short/managed-agents-client-streaming-8369920f0c45ea8c.md)。
 
 curl：在**终端 A** 执行以下订阅。在此新终端中设置相同的 API Key、Endpoint，并复制第 3 节打印的实际 `SESSION_ID`。保持连接运行，确认 2xx 响应与 `Content-Type: text/event-stream` 后，再在**终端 B** 提交任务，不使用固定延时判断连接就绪。
 

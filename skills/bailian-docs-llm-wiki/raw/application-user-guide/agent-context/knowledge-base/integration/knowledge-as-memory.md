@@ -41,7 +41,7 @@ AgentScope 内置了 `RAGMiddleware`，它接收一组 `KnowledgeBase` 对象（
 
 > **说明**
 >
-> AgentScope 中间件有 6 个 hook 位置。本实践用到两个：`on_system_prompt`（Transformer 型，串行接力修改系统提示）和 `list_tools`（Tool source 型，声明中间件提供的工具）。详见 [AgentScope 中间件文档](https://docs.agentscope.io/versions/2.0.5dev/zh/building-blocks/middleware)。
+> AgentScope 中间件有 6 个 hook 位置。本实践用到两个：`on_system_prompt`（Transformer 型，串行接力修改系统提示）和 `list_tools`（Tool source 型，声明中间件提供的工具）。详见 [AgentScope 中间件文档](https://docs.agentscope.io/zh/versions/2.0.13/building-blocks/middleware)。
 
 <a id="环境准备"></a>
 
@@ -63,7 +63,7 @@ uv pip install "agentscope[full]" aiohttp requests
 
 > **重要**
 >
-> AgentScope 2.0 需要 Python 3.11 及以上。推荐使用 [uv](https://github.com/astral-sh/uv) 安装。详见 [AgentScope 快速开始](https://docs.agentscope.io/versions/2.0.5dev/zh/getting-started/quick-start)。
+> AgentScope 2.0 需要 Python 3.11 及以上。推荐使用 [uv](https://github.com/astral-sh/uv) 安装。详见 [AgentScope 快速开始](https://docs.agentscope.io/zh/versions/2.0.13/quickstart)。
 
 <a id="准备参数"></a>
 
@@ -164,7 +164,7 @@ class KnowledgeStudioRetriever:
 
 ## 第三步：实现 KnowledgeStudioRAGMiddleware
 
-这是本实践的核心，一个自定义 `MiddlewareBase` 子类，同时实现 static 和 agentic 两种模式。参考 AgentScope 内置 [RAGMiddleware](https://docs.agentscope.io/versions/2.0.5dev/zh/building-blocks/rag#%E9%9B%86%E6%88%90%E5%88%B0%E6%99%BA%E8%83%BD%E4%BD%93) 的设计，但检索后端改为 Knowledge Studio API。
+这是本实践的核心，一个自定义 `MiddlewareBase` 子类，同时实现 static 和 agentic 两种模式。参考 AgentScope 内置 [RAGMiddleware](https://docs.agentscope.io/zh/versions/2.0.13/building-blocks/rag#%E9%9B%86%E6%88%90%E5%88%B0%E6%99%BA%E8%83%BD%E4%BD%93) 的设计，但检索后端改为 Knowledge Studio API。
 
 <a id="code-block-5"></a>
 

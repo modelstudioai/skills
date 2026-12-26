@@ -148,6 +148,18 @@ source_url: https://help.aliyun.com/zh/model-studio/kilo-cli
                 ]
               }
             },
+            "qwen4-35b-a3b": {
+              "name": "Qwen4 35B A3B",
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              }
+            },
             "qwen3.8-max": {
               "name": "Qwen3.8 Max",
               "modalities": {
@@ -351,6 +363,18 @@ source_url: https://help.aliyun.com/zh/model-studio/kilo-cli
             },
             "qwen4-max": {
               "name": "Qwen4 Max",
+              "modalities": {
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "output": [
+                  "text"
+                ]
+              }
+            },
+            "qwen4-35b-a3b": {
+              "name": "Qwen4 35B A3B",
               "modalities": {
                 "input": [
                   "text",

@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/session-update
 
 POST`/sessions/{session_id}`
 
-支持修改 `title`、`metadata`、`environment_variables`、`vault_ids`、会话级智能体配置（`agent`）与会话级 MCP 请求头（`mcp_configs`）。数组与对象字段整体替换，空值清空。`resources` 不能在更新接口中修改；Git 仓库凭据使用[更新 Git 仓库凭据](session-resource-update.md)接口。**会话更新是唯一会触发**`session.updated`**事件的操作**。
+支持修改 `title`、`metadata`、`environment_variables`、`vault_ids`、会话级智能体配置（`agent`）与会话级 MCP 请求头（`mcp_configs`）。数组与对象字段整体替换，空值清空。`resources` 不能在更新接口中修改；Git 仓库凭据使用[更新 Git 仓库凭据](session-resources-api/session-resource-update.md)接口。**会话更新是唯一会触发**`session.updated`**事件的操作**。
 
 <a id="路径参数"></a>
 

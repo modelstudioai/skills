@@ -72,7 +72,7 @@ POST /{WorkspaceId}/datacenter/connector HTTP/1.1
 
 | 名称 | 类型 | 必填 | 描述 | 示例值 |
 | --- | --- | --- | --- | --- |
-| WorkspaceId | string | 是 | 知识库所在工作空间 ID | llm-3shx2gu255oxxxx |
+| WorkspaceId | string | 是 | 知识库所在业务空间 ID | llm-3shx2gu255oxxxx |
 
 <a id="请求参数"></a>
 

@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-happywan-45s
 ---
 
-# 45s 一次性直出 · 四季短片连转场带配乐一次出
+# 45 秒四季短片生成
 
 用 happywan 一次生成 45 秒、1080P 的四季短片，原生配乐与环境音随画面同步，主角跨镜头保持一致。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 > **说明**
 >

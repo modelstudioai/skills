@@ -76,7 +76,7 @@ bl parsex parse result --workspace-id <workspace-id> --biz-id <parse-biz-id> --f
 <a id="code-block-4"></a>
 
 ```text
-npx skills add "https://agenthub.aliyun-inc.com/api/skill-sources/alibabacloud-parse-x" --yes 
+npx skills add https://github.com/aliyun/alibabacloud-aiops-skills --skill alibabacloud-parse-x
 ```
 
 全局安装：
@@ -84,8 +84,10 @@ npx skills add "https://agenthub.aliyun-inc.com/api/skill-sources/alibabacloud-p
 <a id="code-block-5"></a>
 
 ```text
-npx skills add "https://agenthub.aliyun-inc.com/api/skill-sources/alibabacloud-parse-x" --yes -g
+npx skills add https://github.com/aliyun/alibabacloud-aiops-skills --skill alibabacloud-parse-x -g
 ```
+
+详情见 [ParseX Skill](https://www.skills.sh/aliyun/alibabacloud-aiops-skills/alibabacloud-parse-x)。
 
 <a id="mcp-server"></a>
 

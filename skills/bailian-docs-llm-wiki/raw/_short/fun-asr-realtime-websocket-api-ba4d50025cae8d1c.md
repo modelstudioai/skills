@@ -1345,6 +1345,7 @@ function handleEvent($conn, $response, $loop, $audio_file_path, $taskId) {
 -   [Python SDK](fun-asr-realtime-websocket-sdk-python-56ba4399a24fcf69.md#model-fun-asr-realtime)
 -   [Java SDK](fun-asr-realtime-websocket-sdk-java-ec987af1c2fd19d4.md#model-fun-asr-realtime)
 -   [PHP SDK](fun-asr-realtime-php-sdk-6150ade11c73a217.md)
+-   [Go SDK](fun-asr-realtime-go-sdk-14140c0d800b7914.md)
 -   [Android SDK](fun-asr-realtime-websocket-sdk-android-263995507ca5b758.md#model-fun-asr-realtime)
 -   [iOS SDK](fun-asr-realtime-websocket-sdk-ios-1698818bdb0dee85.md#model-fun-asr-realtime)
 -   [HarmonyOS SDK](fun-asr-realtime-websocket-sdk-harmonyos-4bd03211debbdd3f.md#model-fun-asr-realtime)

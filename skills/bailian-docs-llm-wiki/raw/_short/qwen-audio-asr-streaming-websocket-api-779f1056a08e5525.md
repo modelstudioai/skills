@@ -1354,6 +1354,7 @@ function handleEvent($conn, $response, $loop, $audio_file_path, $taskId) {
 -   [Java SDK](qwen-audio-asr-streaming-websocket-sdk-java-923284a83b541f4a.md#model-qwen-audio-asr-streaming)
 -   [Node.js SDK](qwen-audio-asr-streaming-websocket-sdk-nodejs-8175ebf0edea3f44.md#model-qwen-audio-asr-streaming)
 -   [PHP SDK](qwen-audio-asr-streaming-websocket-sdk-php-3005f02266ed2595.md)
+-   [Go SDK](qwen-audio-asr-streaming-websocket-sdk-go-b51a5849aa44013b.md)
 -   [Android SDK](qwen-audio-asr-streaming-websocket-sdk-android-a883b456b530c951.md#model-qwen-audio-asr-streaming)
 -   [iOS SDK](qwen-audio-asr-streaming-websocket-sdk-ios-5a7e89574b8cdbfe.md#model-qwen-audio-asr-streaming)
 -   [HarmonyOS SDK](qwen-audio-asr-streaming-websocket-sdk-harmonyos-c35c7ad324ec7afe.md#model-qwen-audio-asr-streaming)

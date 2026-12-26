@@ -379,7 +379,7 @@ print(resp)
 
 > **重要**
 >
-> gte-rerank模型将于2026年05月30日下线，推荐使用qwen3-rerank模型替代。详情请参见[官网公告](https://www.aliyun.com/notice/118217)。
+> gte-rerank 模型已于 2026 年 05 月 30 日下线，推荐使用 qwen3-rerank 模型替代。详情请参见[官网公告](https://www.aliyun.com/notice/118217)。
 
 | 模型 | 最大文档数 | 单条最大 Token 数 | 单次请求最大 Token 数 | 支持语言 | 适用场景 |
 | --- | --- | --- | --- | --- | --- |

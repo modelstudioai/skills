@@ -18,6 +18,63 @@ source_url: https://help.aliyun.com/zh/model-studio/newly-released-models
 
 ## 2026 年
 
+<a id="region-0-2026-12-25-happyshrimp-2-0"></a>
+
+### 2026-12-25
+
+#### happyshrimp-2.0
+
+音乐生成
+
+HappyShrimp 2.0 音乐生成模型，支持文生音乐、参考生音乐和音乐编辑，参考生音乐和音乐编辑最多可输入 3 条参考素材。通过提示词描述曲风、情绪、乐器、演唱方式及歌曲结构生成音乐，可选自定义歌词；也可引入参考音频指定需要参考的曲风、旋律、和声或音色，用于参考创作、改编或对作品做精细化编辑。生成音频时长为 10 秒至 10 分钟，输出采样率 44.1 kHz 的 MP3 与 WAV 音频。
+
+[模型详情](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happyshrimp-2.0)
+
+<a id="region-0-2026-12-25-kling-v4-flash"></a>
+
+### 2026-12-25
+
+#### kling/kling-v4.5-preview-video-generation
+
+视频生成
+
+支持文生视频、首帧生视频和首尾帧生视频，可直接生成 1080P 正片，也可先生成 480P 样片。视频时长为 3～45 秒，固定有声。
+
+[模型详情](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/kling%2Fkling-v4.5-preview-video-generation)
+
+#### kling/kling-v4-flash-video-generation
+
+视频生成
+
+支持文生视频和首帧生视频，生成 3～20 秒的 720P 有声视频。
+
+[模型详情](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/kling%2Fkling-v4-flash-video-generation)
+
+#### kling/kling-v4-flash-omni-reference-video-generation
+
+视频生成
+
+支持文生视频、首帧或尾帧生视频、参考生视频和视频编辑。输出 3～20 秒的 720P 视频，支持保留输入视频原声。
+
+[模型详情](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/kling%2Fkling-v4-flash-omni-reference-video-generation)
+
+<a id="region-0-2026-12-22-happyoyster-1-5-adventure"></a>
+
+### 2026-12-22
+
+#### happyoyster-1.5-adventure
+
+世界模型
+
+与 1.0 相比，HappyOyster 1.5 Adventure 有以下更新：
+
+1.  创建世界时可选择 480p 或 720p 分辨率。
+2.  新增挥手、拍手、拾取物品等预设交互动作。
+3.  支持输入自然语言指令，实时控制场景变化和角色行为。
+4.  单次体验时长上限从 2 分钟延长至 10 分钟。
+
+[模型详情](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happyoyster-1.5-adventure)
+
 <a id="region-0-2026-12-16-vanchin-deepseek-v4-1-flash-1214"></a>
 
 ### 2026-12-16
@@ -1714,7 +1771,7 @@ Qwen3.5-Omni是Qwen全模态大模型，支持文本，图片，音频，音视�
 
 全模态
 
-Qwen3.5-Omni是Qwen全模态大模型，支持文本，图片，音频，音视频理解与交互。作为 Qwen3-Omni 的全面进化版本， 支持超过 10 小时的音频理解及超过 400 秒的 720P（1 FPS）音视频理解与对话，并进一步拓展语言范围，支持60+种语言音频输入，30+语言语音输出，并且具备强大的结构化音视频理解能力，广泛应用于文本创作、语音助手、多媒体分析等场景，提供自然流畅的多模态理解与交互体验。
+Qwen3.5-Omni是Qwen全模态大模型，支持文本，图片，音频，音视频理解与交互。作为 Qwen3-Omni 的全面进化版本， 支持最长 3 小时的音频理解及超过 400 秒的 720P（1 FPS）音视频理解与对话，并进一步拓展语言范围，支持60+种语言音频输入，30+语言语音输出，并且具备强大的结构化音视频理解能力，广泛应用于文本创作、语音助手、多媒体分析等场景，提供自然流畅的多模态理解与交互体验。
 
 * * *
 
@@ -1734,7 +1791,7 @@ Qwen3.5-Omni是Qwen全模态大模型，支持文本，图片，音频，音视�
 
 全模态
 
-Qwen3.5-Omni是Qwen全模态大模型，支持文本，图片，音频，音视频理解与交互。作为 Qwen3-Omni 的全面进化版本， 支持超过 10 小时的音频理解及超过 400 秒的 720P（1 FPS）音视频理解与对话，并进一步拓展语言范围，支持60+种语言音频输入，30+语言语音输出，并且具备强大的结构化音视频理解能力，广泛应用于文本创作、语音助手、多媒体分析等场景，提供自然流畅的多模态理解与交互体验。
+Qwen3.5-Omni是Qwen全模态大模型，支持文本，图片，音频，音视频理解与交互。作为 Qwen3-Omni 的全面进化版本， 支持最长 3 小时的音频理解及超过 400 秒的 720P（1 FPS）音视频理解与对话，并进一步拓展语言范围，支持60+种语言音频输入，30+语言语音输出，并且具备强大的结构化音视频理解能力，广泛应用于文本创作、语音助手、多媒体分析等场景，提供自然流畅的多模态理解与交互体验。
 
 <a id="region-0-2026-03-26"></a>
 
@@ -4530,6 +4587,23 @@ Paraformer语音识别提供的文件转写API，能够对常见的音频或音�
 
 ## 2026 年
 
+<a id="region-1-2026-12-22-happyoyster-1-5-adventure"></a>
+
+### 2026-12-22
+
+#### happyoyster-1.5-adventure
+
+服务部署范围：国际世界模型
+
+与 1.0 相比，HappyOyster 1.5 Adventure 有以下更新：
+
+1.  创建世界时可选择 480p 或 720p 分辨率。
+2.  新增挥手、拍手、拾取物品等预设交互动作。
+3.  支持输入自然语言指令，实时控制场景变化和角色行为。
+4.  单次体验时长上限从 2 分钟延长至 10 分钟。
+
+[模型详情](https://bailian.console.aliyun.com/ap-southeast-1/model/market/detail/happyoyster-1.5-adventure)
+
 <a id="region-1-2026-12-15"></a>
 
 ### 2026-12-15
@@ -5534,7 +5608,7 @@ Qwen3.5-Omni是Qwen全模态大模型，支持文本，图片，音频，音视�
 
 服务部署范围：国际全模态
 
-Qwen3.5-Omni是Qwen全模态大模型，支持文本，图片，音频，音视频理解与交互。作为 Qwen3-Omni 的全面进化版本， 支持超过 10 小时的音频理解及超过 400 秒的 720P（1 FPS）音视频理解与对话，并进一步拓展语言范围，支持60+种语言音频输入，30+语言语音输出，并且具备强大的结构化音视频理解能力，广泛应用于文本创作、语音助手、多媒体分析等场景，提供自然流畅的多模态理解与交互体验。
+Qwen3.5-Omni是Qwen全模态大模型，支持文本，图片，音频，音视频理解与交互。作为 Qwen3-Omni 的全面进化版本， 支持最长 3 小时的音频理解及超过 400 秒的 720P（1 FPS）音视频理解与对话，并进一步拓展语言范围，支持60+种语言音频输入，30+语言语音输出，并且具备强大的结构化音视频理解能力，广泛应用于文本创作、语音助手、多媒体分析等场景，提供自然流畅的多模态理解与交互体验。
 
 * * *
 
@@ -5554,7 +5628,7 @@ Qwen3.5-Omni是Qwen全模态大模型，支持文本，图片，音频，音视�
 
 服务部署范围：国际全模态
 
-Qwen3.5-Omni是Qwen全模态大模型，支持文本，图片，音频，音视频理解与交互。作为 Qwen3-Omni 的全面进化版本， 支持超过 10 小时的音频理解及超过 400 秒的 720P（1 FPS）音视频理解与对话，并进一步拓展语言范围，支持60+种语言音频输入，30+语言语音输出，并且具备强大的结构化音视频理解能力，广泛应用于文本创作、语音助手、多媒体分析等场景，提供自然流畅的多模态理解与交互体验。
+Qwen3.5-Omni是Qwen全模态大模型，支持文本，图片，音频，音视频理解与交互。作为 Qwen3-Omni 的全面进化版本， 支持最长 3 小时的音频理解及超过 400 秒的 720P（1 FPS）音视频理解与对话，并进一步拓展语言范围，支持60+种语言音频输入，30+语言语音输出，并且具备强大的结构化音视频理解能力，广泛应用于文本创作、语音助手、多媒体分析等场景，提供自然流畅的多模态理解与交互体验。
 
 <a id="region-1-2026-03-25"></a>
 
@@ -6937,6 +7011,23 @@ Qwen3系列Turbo模型，实现思考模式和非思考模式的有效融合，�
 <a id="region-2-2026"></a>
 
 ## 2026 年
+
+<a id="region-2-2026-12-22-happyoyster-1-5-adventure"></a>
+
+### 2026-12-22
+
+#### happyoyster-1.5-adventure
+
+服务部署范围：全球世界模型
+
+与 1.0 相比，HappyOyster 1.5 Adventure 有以下更新：
+
+1.  创建世界时可选择 480p 或 720p 分辨率。
+2.  新增挥手、拍手、拾取物品等预设交互动作。
+3.  支持输入自然语言指令，实时控制场景变化和角色行为。
+4.  单次体验时长上限从 2 分钟延长至 10 分钟。
+
+[模型详情](https://bailian.console.aliyun.com/us-east-1/model/market/detail/happyoyster-1.5-adventure)
 
 <a id="region-2-2026-12-15"></a>
 

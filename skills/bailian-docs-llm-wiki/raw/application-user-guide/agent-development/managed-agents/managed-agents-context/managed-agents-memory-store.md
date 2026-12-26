@@ -94,7 +94,7 @@ curl -X POST "$AGENTSTUDIO_URL/memory_stores" \
 
 记忆文件通过 API 管理，路径以 `/` 开头，例如 `/notes/project.md`。
 
-写入一条记忆，返回 `mem_` 前缀的 ID。完整参数与响应字段详见[创建 Memory API](../../../../application-api-reference/managed-agents-api/memory-store-api/memory-create.md)。
+写入一条记忆，返回 `mem_` 前缀的 ID。完整参数与响应字段详见[创建 Memory API](../../../../application-api-reference/managed-agents-api/memory-store-api/memory-api/memory-create.md)。
 
 <a id="fig-code-group-2"></a>
 
@@ -122,7 +122,7 @@ curl -X POST "$AGENTSTUDIO_URL/memory_stores/memstore_xxx/memories" \
 -   **列表**：`GET /memory_stores/{memory_store_id}/memories`，支持 `path_prefix` 前缀过滤、`depth`（0 递归 / 1 当前层）、`view`（basic 不含正文 / full 含正文）。按路径排序，不支持按正文关键词搜索。
 -   **删除**：`DELETE /memory_stores/{memory_store_id}/memories/{memory_id}` 删除当前文件，历史版本保留，可通过版本接口查询。
 
-写入操作要求记忆库未归档。完整参数与响应字段详见 [Memory API](../../../../application-api-reference/managed-agents-api/memory-store-api/memory-create.md)。
+写入操作要求记忆库未归档。完整参数与响应字段详见 [Memory API](../../../../application-api-reference/managed-agents-api/memory-store-api/memory-api/memory-create.md)。
 
 <a id="挂载到会话"></a>
 
@@ -207,7 +207,7 @@ curl -X POST "$AGENTSTUDIO_URL/sessions" \
 -   **查看版本**：`GET /memory_stores/{memory_store_id}/memory_versions/{memory_version_id}` 返回该版本正文，用于回看旧内容，不回滚当前记忆。
 -   **擦除正文**：`POST /memory_stores/{memory_store_id}/memory_versions/{memory_version_id}/redact` 将指定版本的正文擦除，不可逆且不影响当前记忆。
 
-完整参数与响应字段详见 [Memory Version API](../../../../application-api-reference/managed-agents-api/memory-store-api/memory-version-list.md)。
+完整参数与响应字段详见 [Memory Version API](../../../../application-api-reference/managed-agents-api/memory-store-api/memory-version-api/memory-version-list.md)。
 
 <a id="归档"></a>
 

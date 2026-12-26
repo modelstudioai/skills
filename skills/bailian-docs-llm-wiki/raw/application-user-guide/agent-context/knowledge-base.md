@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/knowledge-base
 
 ## 快速入口
 
--   [快速开始](knowledge-base/quickstart.md)提供了一份商品说明。上传后，询问手机价格，在引用中查看标价。
+-   通过[快速开始](knowledge-base/quickstart.md)上传示例商品说明，提问查询手机价格并在引用中核对原文标价，快速体验建库与问答全流程。
 -   如果**已有文档搜索类知识库**，等索引就绪后，用同一业务空间的 API Key 和知识库 ID [直接检索](knowledge-base/integration/rag-knowledge-base-api-guide.md#fa1aa9ede9zck)。只有本地文件时，可以[用 Python、cURL 或 Node.js 建库](knowledge-base/integration/rag-knowledge-base-api-guide.md#complete-examples)。
 -   如果**回答不符合预期**，先[查看原文切片](knowledge-base/service/playground.md)。如果命中的是旧内容，[逐步检查同步状态](knowledge-base/data-connection-overview/data-sync-guide.md#check-update)。如果切片正确但回答有误，[检查回答和生成参数](knowledge-base/reference/rag-optimization.md#h-ragopt-diagnose)。
 
@@ -31,7 +31,7 @@ source_url: https://help.aliyun.com/zh/model-studio/knowledge-base
 | 检查命中结果、调试引用并发布服务 | [检索与问答](knowledge-base/service.md) |
 | 从自建应用、终端或智能体发起调用 | [应用集成](knowledge-base/integration.md) → [Knowledge API（原 RAG API）](../../application-api-reference/rag-api.md) |
 | 整理主题页面，或按员工身份限制可见文档 | [Wiki 与文档权限](knowledge-base/best-practices.md) |
-| 检查日志、容量、费用和服务异常 | [监控与排障](knowledge-base/reference.md) → [Knowledge（原RAG） 计费](../agent-billing/billing-for-knowledge-base.md) |
+| 检查日志、容量、费用和服务异常 | [监控与排障](knowledge-base/reference.md) → [Knowledge（原 RAG）计费](../agent-billing/billing-for-knowledge-base.md) |
 
 <a id="需要主题页面或文档权限时"></a>
 

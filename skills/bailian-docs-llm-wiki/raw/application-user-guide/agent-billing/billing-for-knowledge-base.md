@@ -173,9 +173,9 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 | **排序模型** | [qwen3-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-rerank) | 文档类知识库检索结果的二次排序（可选） |
 |  | [qwen3-vl-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-rerank) | 图片问答类、音视频搜索类知识库检索结果的二次排序（可选） |
 | **路由模型** | [qwen-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen-plus-latest) | 开启知识库路由时，系统调用 qwen-plus 判断查询应路由至哪些知识库 |
-| **问答模型** | [qwen3.8-max](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-max)（默认）、[qwen3.7-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.7-plus?serviceSite=asia-pacific-china) 等 | 知识问答服务中生成回答的大语言模型，由用户在服务或应用中自行选择 |
+| **问答模型** | [qwen3.8-max](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-max)（默认）、[qwen3.7-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.7-plus) 等 | 知识问答服务中生成回答的大语言模型，由用户在服务或应用中自行选择 |
 | **Metadata 抽取模型** | [qwen3.8-flash](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-flash) | 开启 Metadata 抽取且字段取值方法为**大模型**时，在文件入库时抽取 Meta 信息 |
-| **Wiki 抽取模型** | [qwen3.8-max](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-max)（默认）、[qwen3.8-flash](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-flash)、[qwen3.7-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.7-plus?serviceSite=asia-pacific-china) | 旗舰版或企业版文档知识库开启 Wiki 与本体知识图谱后，提取并生成 Wiki Page 的大语言模型 |
+| **Wiki 抽取模型** | [qwen3.8-max](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-max)（默认）、[qwen3.8-flash](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-flash)、[qwen3.7-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.7-plus) | 旗舰版或企业版文档知识库开启 Wiki 与本体知识图谱后，提取并生成 Wiki Page 的大语言模型 |
 
 > **警告**
 >
@@ -477,7 +477,7 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 在[账单详情](https://usercenter2.aliyun.com/finance/expense-report/expense-detail)页面中导出，可在账单（按**小时**聚合）中查看指定知识库在对应时段的规格费用（**目录总价**列）。
 
-> 图中实例 ID 即知识库 ID。
+> 导出账单中的**实例 ID** 即对应的知识库 ID。
 
 筛选**产品名称**为**大模型服务平台阿里云百炼**，**商品名称**为**阿里云百炼知识库（RAG）- 后付费**，即可查看各知识库实例的计费项（如**标准版 - 计算资源**）及对应目录价（如 ¥0.03 元 / (个 × 小时)）。
 
@@ -519,7 +519,7 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 **步骤一：获取业务空间信息**
 
-在[业务空间管理](https://bailian.console.aliyun.com/?tab=globalset#/efm/business_management)确定标签绑定的业务空间 **Workspace ID**（示例：llm-xxx）。
+在[业务空间管理](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)确定标签绑定的业务空间 **Workspace ID**（示例：llm-xxx）。
 
 **步骤二：绑定标签**
 

@@ -44,6 +44,46 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 <a id="变更"></a>
 
+<a id="release-2026-12-24"></a>
+
+<a id="2026-12-24"></a>
+
+<a id="h-agent-updates-2026-12-24"></a>
+
+### 2026-12-24
+
+新增
+
+<a id="managed-agent-接入管理与接入模板-api-上线"></a>
+
+<a id="h-managed-agent-integrations-2026-12-24"></a>
+
+#### Managed Agent：接入管理与接入模板 API 上线
+
+##### 新功能
+
+-   接入管理支持将发起会话所需的智能体、环境、环境变量、密钥库、资源和沙箱持久化配置保存为可复用的接入模板，支持在控制台调试，以及通过接入模板 API 启动会话、多轮对话、流式输出和多模态输入。详见[接入管理](../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-integration.md)和[调用接入模板 API](../../application-api-reference/managed-agents-api/integration-api/integration-complete.md)。
+
+<a id="release-2026-12-23"></a>
+
+<a id="2026-12-23"></a>
+
+<a id="h-agent-updates-2026-12-23"></a>
+
+### 2026-12-23
+
+新增
+
+<a id="managed-agent-多模态创作工具上线"></a>
+
+<a id="h-managed-agent-multimodal-toolkit-2026-12-23"></a>
+
+#### Managed Agent：多模态创作工具上线
+
+##### 新功能
+
+-   内置多模态创作工具集，提供视频生成、图像生成、语音识别和语音合成四项工具。可以在智能体创建或编辑页的**工具**区为每个工具选择模型、设置启用状态和审批策略，也可以调用 Agent API 通过 `multimodal_toolkit` 配置。详见[Agent 工具配置](../../application-user-guide/agent-development/managed-agents/managed-agents-agent/managed-agents-builtin-tools.md)和[创建 Agent](../../application-api-reference/managed-agents-api/agent-api/agent-create.md)。
+
 <a id="release-2026-12-17"></a>
 
 <a id="2026-12-17"></a>
@@ -127,7 +167,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 -   Credential 新增 `env_oauth` 类型，支持托管已有 Access Token、配置自动刷新，或通过浏览器授权获取 Token；钉钉 DWS 为预置 OAuth 服务方。
 -   `auth.expires_at` 和 `auth.refresh.expires_at` 在对应模式下为必填项；Access Token、Client Secret、Refresh Token 等敏感值仅在写入时传入，响应中不返回明文。
 
-详见[密钥库认证](../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-credential.md#h-cred-type)和[创建 Credential](../../application-api-reference/managed-agents-api/credential-api/credential-create.md)。
+详见[密钥库认证](../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-credential.md#h-cred-type)和[创建 Credential](../../application-api-reference/managed-agents-api/vault-api/credential-api/credential-create.md)。
 
 <a id="release-2026-12-04"></a>
 
@@ -149,7 +189,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 -   `session_status` 事件新增可选字段 `turn_usage`，包含本轮运行起止时间、运行时长、步骤数，以及按模型和工具类型分组的用量。
 
-详见[订阅 Event SSE 事件流](../../application-api-reference/managed-agents-api/session-api/event-sse-stream.md#h-es-turn-usage)。
+详见[订阅 Event SSE 事件流](../../application-api-reference/managed-agents-api/session-api/session-events-api/event-sse-stream.md#h-es-turn-usage)。
 
 <a id="release-2026-12-03"></a>
 
@@ -233,7 +273,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 -   创建会话时支持挂载 Git 仓库，智能体可在沙箱中读取指定分支或提交的代码。支持同时挂载多个仓库，挂载 Git 仓库的会话需开启沙箱持久化。
 -   新增更新 Git 仓库凭据接口，支持轮换访问令牌。
 
-详见[挂载 Git 仓库](../../application-user-guide/agent-development/managed-agents/managed-agents-context/managed-agents-git-repository.md)和[更新 Git 仓库凭据](../../application-api-reference/managed-agents-api/session-api/session-resource-update.md)。
+详见[挂载 Git 仓库](../../application-user-guide/agent-development/managed-agents/managed-agents-context/managed-agents-git-repository.md)和[更新 Git 仓库凭据](../../application-api-reference/managed-agents-api/session-api/session-resources-api/session-resource-update.md)。
 
 <a id="release-2026-11-24"></a>
 
@@ -636,7 +676,7 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 ##### 新功能
 
--   发送 Event 接口（`POST /sessions/{session_id}/events`）的用户消息 `content` 新增多模态内容块：`image`（`image_url` / `file_id`）、`video`（`video_url` / `file_id`）、`file`（`file_id` + `filename`）。图片与视频进入模型多模态视觉通道；文件由平台物化到会话沙箱文件系统，模型通过工具按需读取。详见[发送 Event](../../application-api-reference/managed-agents-api/session-api/event-post.md)。
+-   发送 Event 接口（`POST /sessions/{session_id}/events`）的用户消息 `content` 新增多模态内容块：`image`（`image_url` / `file_id`）、`video`（`video_url` / `file_id`）、`file`（`file_id` + `filename`）。图片与视频进入模型多模态视觉通道；文件由平台物化到会话沙箱文件系统，模型通过工具按需读取。详见[发送 Event](../../application-api-reference/managed-agents-api/session-api/session-events-api/event-post.md)。
 
 <a id="managed-agent-功能更新-7"></a>
 

@@ -59,11 +59,9 @@
       "qpmInfo": {
         "model-default-actual": {
           "count_limit_period": 6,
-          "usage_limit": 10000,
-          "usage_limit_field": "total_tokens",
           "count_limit": 6,
-          "usage_limit_period": 6,
-          "type": "model-default"
+          "type": "model-default",
+          "ws_concurrency_limit": 100
         }
       },
       "priceTimeBands": [],
@@ -150,11 +148,9 @@
       "qpmInfo": {
         "model-default-actual": {
           "count_limit_period": 6,
-          "usage_limit": 10000,
-          "usage_limit_field": "total_tokens",
           "count_limit": 6,
-          "usage_limit_period": 6,
-          "type": "model-default"
+          "type": "model-default",
+          "ws_concurrency_limit": 100
         }
       },
       "priceTimeBands": [

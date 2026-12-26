@@ -12,3 +12,4 @@ source_url: https://help.aliyun.com/zh/model-studio/vault-api
 -   [更新 Vault](vault-api/vault-update.md)
 -   [归档 Vault](vault-api/vault-archive.md)
 -   [删除 Vault](vault-api/vault-delete.md)
+-   [Credential](vault-api/credential-api.md)

@@ -64,7 +64,7 @@ source_url: https://help.aliyun.com/zh/model-studio/parse/parse-submit
 >     -   `file_url`：子任务文件 URL。
 >     -   `file_name`：子任务文件名称。
 >     -   `file_id`：自定义子任务 ID。
-> -   处理定义使用 `config_id` 或内联 `processing`。离线业务的所有子任务共用一个配置，不支持单次请求内各子任务单独配置。
+> -   处理定义使用 `config_id`、内联 `processing` 或两者同时传入。两者同时传入时，内联参数优先。离线业务的所有子任务共用一个配置，不支持单次请求内各子任务单独配置。
 
 <a id="返回结果"></a>
 

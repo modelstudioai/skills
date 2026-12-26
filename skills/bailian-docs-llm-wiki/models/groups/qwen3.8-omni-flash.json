@@ -36,7 +36,8 @@
         "function-calling",
         "prefix-completion",
         "structured-outputs",
-        "web-search"
+        "web-search",
+        "streaming-output"
       ],
       "provider": "qwen",
       "model": "qwen3.8-omni-flash",

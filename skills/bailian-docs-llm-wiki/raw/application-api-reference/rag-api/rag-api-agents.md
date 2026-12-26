@@ -8,7 +8,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-agents
 
 [生命周期](#h-ragapi-overview-lifecycle) · [接口清单](#h-ragapi-overview-apis) · [场景](#h-ragapi-overview-scene) · [权限](#h-ragapi-overview-permission)
 
-Knowledge（原RAG） Agent 是[知识检索](../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-retrieval.md)（[`knowledge/search`](knowledge/knowledgesearch.md)）和[知识问答](../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-qa.md)（[`knowledge/chat`](knowledge/knowledgechat.md)）服务的运行主体，`agent_config` 承载检索策略。Agent 管理 API 支持通过代码完成 Agent 的创建、配置、发布、查询和删除，无需前往控制台手动操作。
+Knowledge（原 RAG） Agent 是[知识检索](../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-retrieval.md)（[`knowledge/search`](knowledge/knowledgesearch.md)）和[知识问答](../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-qa.md)（[`knowledge/chat`](knowledge/knowledgechat.md)）服务的运行主体，`agent_config` 承载检索策略。Agent 管理 API 支持通过代码完成 Agent 的创建、配置、发布、查询和删除，无需前往控制台手动操作。
 
 只需[检索单个知识库](knowledge/rag-api-retrieve.md)时，无需创建 Agent。已有服务时，先[查服务 ID](rag-api-agents/rag-api-agent-list.md)，再[核对版本和配置](rag-api-agents/rag-api-agent-get.md)。
 

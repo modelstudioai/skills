@@ -25,6 +25,8 @@ source_url: https://help.aliyun.com/zh/model-studio/glm-zhipu
 1.  前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)，搜索 ZHIPU/GLM，找到智谱GLM系列文本模型卡片，单击立即开通；
 2.  在弹窗内确认开通及授权。
 
+第三方推理服务由对应云市场服务商提供，使用前请查阅[云市场服务协议](https://help.aliyun.com/zh/marketplace/alibaba-cloud-marketplace-service-agreement)及对应商品页面展示的用户协议。
+
 完成以上步骤即可调用智谱提供的 GLM 模型服务。
 
 <a id="快速开始"></a>
@@ -636,7 +638,15 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 
 ## 多模态理解
 
-ZHIPU/GLM-5.4、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 原生支持图像、视频与文件输入，文本参数与 ZHIPU/GLM-5.3 一致。传入图片时，在 `messages[].content` 数组中添加 `type` 为 `image_url` 的内容块，通过 `image_url.url` 传入图片 URL（推荐）或 Base64 Data URL；传入多张图片时添加多个 `image_url` 内容块。
+ZHIPU/GLM-5.4、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 原生支持图像、视频与文件输入，文本参数与 ZHIPU/GLM-5.3 一致。
+
+<a id="图片输入"></a>
+
+### 图片输入
+
+传入图片时，在 `messages[].content` 数组中添加 `type` 为 `image_url` 的内容块，通过 `image_url.url` 传入公网图片 URL（推荐）或 Base64 Data URL；传入多张图片时添加多个 `image_url` 内容块。
+
+输入限制：支持 `jpg`、`jpeg`、`png` 格式，单张图片小于 5 MB，分辨率不超过 6000 × 6000 像素，最多支持 50 张图片。
 
 <a id="sec-tabs-7"></a>
 
@@ -718,19 +728,11 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 }'
 ```
 
-<a id="结构化输出"></a>
+<a id="视频输入"></a>
 
-<a id="glm_so_title"></a>
+### 视频输入
 
-## 结构化输出
-
-结构化输出（JSON 模式）确保模型返回标准格式的 JSON 字符串，便于程序直接解析，适用于信息抽取、结构化数据生成等场景。
-
-ZHIPU/GLM-5.4、ZHIPU/GLM-5.3、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 支持结构化输出；ZHIPU/GLM-5.2、ZHIPU/GLM-5.1 与 ZHIPU/GLM-5 仅在非思考模式下支持，调用时需设置 `enable_thinking` 为 `false`。
-
-ZHIPU/GLM 系列仅支持 JSON Object 模式：将 `response_format` 设置为 `{"type": "json_object"}` 后，模型保证输出合法 JSON，但不保证严格符合指定结构，不支持 JSON Schema 模式（`json_schema`）。两种模式的差异请参见[结构化输出](../../model-experience/text-generation-model/qwen-structured-output.md)。
-
-以下示例以情感分析为例，在 System Message 中定义期望的 JSON 结构，并通过 `response_format` 开启 JSON 模式。未说明结构时，仅保证输出为合法 JSON。
+在 `messages[].content` 数组中添加 `type` 为 `video_url` 的内容块，通过 `video_url.url` 传入公网视频 URL。支持 `mp4`、`mkv`、`mov` 格式，单个视频不超过 200 MB。
 
 <a id="sec-tabs-8"></a>
 
@@ -747,6 +749,191 @@ ZHIPU/GLM 系列仅支持 JSON Object 模式：将 `response_format` 设置为 `
 Python
 
 <a id="code-code-group-3-python"></a>
+
+```python
+from openai import OpenAI
+import os
+
+client = OpenAI(
+    # 如果没有配置环境变量，请用阿里云百炼API Key替换：api_key="sk-xxx"
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    # 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+completion = client.chat.completions.create(
+    model="ZHIPU/GLM-5.4",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {
+                    "type": "video_url",
+                    "video_url": {
+                        "url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241115/cqqkru/1.mp4"
+                    },
+                },
+                {"type": "text", "text": "请描述视频中的内容。"},
+            ],
+        }
+    ],
+)
+print(completion.choices[0].message.content)
+```
+
+<a id="fig-code-group-3-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-3-curl"></a>
+
+```bash
+# 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
+curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions \
+-H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+-H "Content-Type: application/json" \
+-d '{
+    "model": "ZHIPU/GLM-5.4",
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {
+                    "type": "video_url",
+                    "video_url": {
+                        "url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241115/cqqkru/1.mp4"
+                    }
+                },
+                {
+                    "type": "text",
+                    "text": "请描述视频中的内容。"
+                }
+            ]
+        }
+    ]
+}'
+```
+
+<a id="文件输入"></a>
+
+### 文件输入
+
+推荐在 `messages[].content` 数组中添加 `type` 为 `file` 的内容块，在 `file` 对象中通过以下任一字段传入文件：
+
+-   `file_url`：公网文件 URL。
+-   `file_data`：Base64 编码的文件内容，格式为 `data:<MIME>;base64,<BASE64_DATA>`。
+
+兼容历史 `type: "file_url"` 写法，新接入场景建议使用 `type: "file"`。支持 `pdf`、`txt`、`word`、`jsonl`、`xlsx`、`pptx` 等格式，单个文件不超过 50 MB，最多支持 50 个文件。
+
+<a id="sec-tabs-9"></a>
+
+<a id="openai兼容-6"></a>
+
+<a id="openai兼容-6-h4"></a>
+
+#### OpenAI兼容
+
+<a id="fig-code-group-4"></a>
+
+<a id="fig-code-group-4-python-tab"></a>
+
+Python
+
+<a id="code-code-group-4-python"></a>
+
+```python
+from openai import OpenAI
+import os
+
+client = OpenAI(
+    # 如果没有配置环境变量，请用阿里云百炼API Key替换：api_key="sk-xxx"
+    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    # 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+completion = client.chat.completions.create(
+    model="ZHIPU/GLM-5.4",
+    messages=[
+        {
+            "role": "user",
+            "content": [
+                {
+                    "type": "file",
+                    "file": {
+                        "file_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260616/qmycjl/1506.02640v5.pdf"
+                    },
+                },
+                {"type": "text", "text": "请总结文件的主要内容。"},
+            ],
+        }
+    ],
+)
+print(completion.choices[0].message.content)
+```
+
+<a id="fig-code-group-4-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-4-curl"></a>
+
+```bash
+# 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。
+curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions \
+-H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+-H "Content-Type: application/json" \
+-d '{
+    "model": "ZHIPU/GLM-5.4",
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {
+                    "type": "file",
+                    "file": {
+                        "file_url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260616/qmycjl/1506.02640v5.pdf"
+                    }
+                },
+                {
+                    "type": "text",
+                    "text": "请总结文件的主要内容。"
+                }
+            ]
+        }
+    ]
+}'
+```
+
+<a id="结构化输出"></a>
+
+<a id="glm_so_title"></a>
+
+## 结构化输出
+
+结构化输出（JSON 模式）确保模型返回标准格式的 JSON 字符串，便于程序直接解析，适用于信息抽取、结构化数据生成等场景。
+
+ZHIPU/GLM-5.4、ZHIPU/GLM-5.3、ZHIPU/GLM-5.3-Flash 与 ZHIPU/GLM-5.3-FlashX 支持结构化输出；ZHIPU/GLM-5.2、ZHIPU/GLM-5.1 与 ZHIPU/GLM-5 仅在非思考模式下支持，调用时需设置 `enable_thinking` 为 `false`。
+
+ZHIPU/GLM 系列仅支持 JSON Object 模式：将 `response_format` 设置为 `{"type": "json_object"}` 后，模型保证输出合法 JSON，但不保证严格符合指定结构，不支持 JSON Schema 模式（`json_schema`）。两种模式的差异请参见[结构化输出](../../model-experience/text-generation-model/qwen-structured-output.md)。
+
+以下示例以情感分析为例，在 System Message 中定义期望的 JSON 结构，并通过 `response_format` 开启 JSON 模式。未说明结构时，仅保证输出为合法 JSON。
+
+<a id="sec-tabs-10"></a>
+
+<a id="openai兼容-7"></a>
+
+<a id="openai兼容-7-h4"></a>
+
+#### OpenAI兼容
+
+<a id="fig-code-group-5"></a>
+
+<a id="fig-code-group-5-python-tab"></a>
+
+Python
+
+<a id="code-code-group-5-python"></a>
 
 ```python
 from openai import OpenAI
@@ -788,11 +975,11 @@ print(f"置信度: {result['confidence']}")
 print(f"情绪: {result['emotions']}")
 ```
 
-<a id="fig-code-group-3-curl-tab"></a>
+<a id="fig-code-group-5-curl-tab"></a>
 
 curl
 
-<a id="code-code-group-3-curl"></a>
+<a id="code-code-group-5-curl"></a>
 
 ```bash
 # 以下为华北2（北京）地域的URL。请将 {WorkspaceId} 替换为您的百炼业务空间ID，各地域的URL不同。

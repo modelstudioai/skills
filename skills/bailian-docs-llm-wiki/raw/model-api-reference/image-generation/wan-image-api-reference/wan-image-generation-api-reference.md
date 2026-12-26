@@ -431,6 +431,8 @@ dashscope image-generation create -m wan2.6-t2i -t &quot;一只可爱的猫&quot
 
 <a id="1751252d8bf7c"></a>
 
+<a id="ed3bed65cdp1s"></a>
+
 ## DashScope Python SDK调用
 
 SDK 的参数命名与HTTP接口基本一致，参数结构根据语言特性进行封装。
@@ -1626,13 +1628,3 @@ public class Main {
 ## 错误码
 
 如果模型调用失败并返回报错信息，请参见[错误码](../../preparations/error-code.md)进行解决。
-
-<a id="常见问题"></a>
-
-<a id="ed3bed65cdp1s"></a>
-
-## 常见问题
-
-**Q：为什么代码示例无法调用？**
-
-A：请升级您的SDK版本到最新版，更新请参考[安装SDK](../../preparations/install-sdk.md)。

@@ -22,9 +22,9 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/wiki/canc
 
 把生成中的文档从本轮撤下。已生成成功的页面原样保留，本接口不改变知识库的 Wiki 开启状态。
 
-返回只代表已受理：撤销是异步过程，期间文档处于取消中，最终落回待提交、生成成功或生成失败，用[查询生成进度](rag-api-wiki-progress.md)观察。
+取消操作是异步的，服务会尽力撤销生成任务。请求成功仅表示已受理。请轮询[生成进度](rag-api-wiki-progress.md)，等 `processing` 和 `cancelling` 均为 0 后再提交。文档最终可能处于 `pending`、`ready` 或 `failed`，其中 `pending` 和 `failed` 可以重新提交。
 
-重复调用同样返回受理，不会重复撤销同一篇文档。取消尚未结束时，[按文档状态提交 Wiki 生成](rag-api-wiki-submit.md)与[指定文档提交 Wiki 生成](rag-api-wiki-submit-documents.md)会返回 `Index.WikiCancelInProgress`。
+重复调用不会重复撤销同一篇文档。从受理取消请求到后台扫描将生成中的文档标记为 `cancelling` 这段时间内，[按状态提交](rag-api-wiki-submit.md)和[按文档提交](rag-api-wiki-submit-documents.md)均返回 HTTP 409（`Index.WikiCancelInProgress`），请退避后轮询生成进度，等上述两项计数归零再重试。扫描完成后，两种提交都会跳过仍在取消中的文档并返回 HTTP 200。
 
 [请求体](#h-ragapi-wiki-cancel-req) · [请求示例](#h-ragapi-wiki-cancel-eg) · [返回字段](#h-ragapi-wiki-cancel-dto) · [响应示例](#h-ragapi-wiki-cancel-resp) · [错误码](#h-ragapi-wiki-cancel-errors)
 

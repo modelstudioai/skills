@@ -75,7 +75,7 @@ ENV OAuth 类型还需填写以下字段：
 
 > **说明**
 >
-> 控制台的自定义 OAuth 服务方只支持托管已有 Token。如需通过浏览器授权接入标准 OAuth 服务方，使用[创建 Credential API](../../../../application-api-reference/managed-agents-api/credential-api/credential-create.md)的 `INIT_BY_CLIENT_ID_SECRET_ID` 模式。
+> 控制台的自定义 OAuth 服务方只支持托管已有 Token。如需通过浏览器授权接入标准 OAuth 服务方，使用[创建 Credential API](../../../../application-api-reference/managed-agents-api/vault-api/credential-api/credential-create.md)的 `INIT_BY_CLIENT_ID_SECRET_ID` 模式。
 
 通过 API 创建时，`auth.expires_at` 在 `mode=INIT_BY_ACCESS_TOKEN` 时必填，`auth.refresh.expires_at` 在提交 `refresh` 对象时必填；填写时必须为 RFC 3339，格式不符会返回校验错误。钉钉 DWS 选择**无 Access Token** 的首次浏览器授权不需要填写过期时间。
 
@@ -89,7 +89,7 @@ ENV OAuth 类型还需填写以下字段：
 
 `authorization_url` 只在创建响应（或钉钉 DWS 更新响应）中返回，获取接口不返回该字段。授权窗口约 10 分钟，超时或丢失链接后需重新发起授权。
 
-标准 OAuth 服务方的[更新 Credential](../../../../application-api-reference/managed-agents-api/credential-api/credential-update.md)接口不接受 `INIT_BY_CLIENT_ID_SECRET_ID` 和 `authorization`；浏览器授权链接过期后，需删除并重新创建凭据，或更新 Access Token。
+标准 OAuth 服务方的[更新 Credential](../../../../application-api-reference/managed-agents-api/vault-api/credential-api/credential-update.md)接口不接受 `INIT_BY_CLIENT_ID_SECRET_ID` 和 `authorization`；浏览器授权链接过期后，需删除并重新创建凭据，或更新 Access Token。
 
 > **说明**
 >
@@ -181,7 +181,7 @@ requests.get("https://api.example.com/v1/data",
 
 > **说明**
 >
-> Git 仓库的访问令牌随 Git 资源提交，不使用密钥库。轮换令牌使用[更新 Git 仓库凭据](../../../../application-api-reference/managed-agents-api/session-api/session-resource-update.md)。
+> Git 仓库的访问令牌随 Git 资源提交，不使用密钥库。轮换令牌使用[更新 Git 仓库凭据](../../../../application-api-reference/managed-agents-api/session-api/session-resources-api/session-resource-update.md)。
 
 <a id="下一步"></a>
 

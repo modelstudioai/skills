@@ -90,7 +90,7 @@ export MEMORY_SERVICE_ENDPOINT="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.c
 
 > **说明**
 >
-> 记忆库将于 **2026 年 8 月 20 日** 正式商业化计费。Add 和 Search 调用区分 **Pro** 和 **Lite** 两个策略版本。详见[计费说明](../../application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md)。
+> 记忆库已于 **2026 年 8 月 20 日** 正式商业化计费。Add 和 Search 调用区分 **Pro** 和 **Lite** 两个策略版本。详见[计费说明](../../application-user-guide/agent-billing/billing-f23f20af1adb6c6b.md)。
 
 > **重要**
 >
