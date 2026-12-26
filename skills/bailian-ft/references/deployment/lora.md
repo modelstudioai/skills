@@ -13,6 +13,10 @@
 
 从已选 checkpoint 的发布回执找到同一空间的源任务。已有原任务详情时直接读取；需要补查时用原 `job_id`。用[模型导出](../training/export.md)中的 checkpoint 列表核对所选行的 `model_name`。同一任务的最后一次导出与用户选定的中间 checkpoint 可能不同。
 
+**OPD 高效训练**用 `bl finetune opd get --config "$profile" --workspace-id "$workspace_id" --job-id "$job_id" --output json`。核对 `output.training_type=pg_opd_lora`、师生模型及 `output.hyper_parameters`，同时记录 `lora_target_modules`。训练成功或到达保存步数后，仍需确认指定 checkpoint 已发布、未删除且有 `model_name`。用 `bl deploy models --config "$profile" --source custom --output json` 逐页精确匹配这份产物，确认支持 `lora`。保留源训练类型，禁止改写为 `efficient_sft` 或自动改用 MU。
+
+其他普通文本任务用以下命令。
+
 ```bash
 bl finetune get --config "$profile" --job-id "$job_id" --output json
 ```

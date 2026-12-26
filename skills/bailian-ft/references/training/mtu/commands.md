@@ -105,7 +105,7 @@ done
 )
 ```
 
-**纯模型 OPD** 使用专用 OpenAPI 命令。模型传学生，CLI 会发送 `training_type=pg_opd`。教师在创建时另传，参数查询不能验证师生兼容性。
+**纯模型 OPD 高效训练**用[LoRA 蒸馏预检](../methods/opd-preflight.md#lora-蒸馏)读取 `pg_opd_lora` 的两组约束。下方 CLI 示例仅供**全参 OPD** 使用。模型传学生，CLI 会发送 `training_type=pg_opd`。教师在创建时另传，参数查询不能验证师生兼容性。
 
 ```bash
 (
@@ -148,7 +148,7 @@ RL 示例显式设置训练和采样布局。四个布局变量来自目标模�
 )
 ```
 
-纯模型 OPD 示例使用已有文件、平台登记的 `student_model` 和 `teacher_model`，并显式配置单副本独立教师。分别按学生训练、学生采样和教师的节点数与每节点 GPU 数核算容量。例如三个部分各占 8 卡，共 24 MTU。教师张量并行数 `opd_teacher_infer_tp` 应与教师每节点卡数相等。沿用对应师生组合的取值，其他布局重新核算。已确定教师长度或保存间隔时，也将已核实的覆盖带入同一次预演。[OPD 师生设置和快照](../methods/opd.md#按师生差距选参)
+全参 OPD 示例使用已有文件、平台登记的 `student_model` 和 `teacher_model`，并显式配置单副本独立教师。分别按学生训练、学生采样和教师的节点数与每节点 GPU 数核算容量。例如三个部分各占 8 卡，共 24 MTU。教师张量并行数 `opd_teacher_infer_tp` 应与教师每节点卡数相等。沿用对应师生组合的取值，其他布局重新核算。已确定教师长度或保存间隔时，也将已核实的覆盖带入同一次预演。[OPD 师生设置和快照](../methods/opd.md#按师生差距选参)
 
 ```bash
 bl finetune opd run --config "${profile:?}" --workspace-id "${workspace_id:?}" \
@@ -162,7 +162,7 @@ bl finetune opd run --config "${profile:?}" --workspace-id "${workspace_id:?}" \
   --charge-type mtu_postpaid --mtu-spec "${mtu_spec:?}" --mtu-count "${mtu_count:?}" --dry-run --output json
 ```
 
-读取预演时注意学习率的回显类型。同一个数值 `1e-6` 在 RL 的 `spec.training.hyper_parameters.learning_rate` 为 JSON 数值，在纯模型 OPD 的 `body.hyper_parameters.learning_rate` 为字符串 `"0.000001"`。按本次方式核对数值和字段类型，保留原请求。
+读取预演时注意学习率的回显类型。同一个数值 `1e-6` 在 RL 的 `spec.training.hyper_parameters.learning_rate` 为 JSON 数值，在全参 OPD CLI 的 `body.hyper_parameters.learning_rate` 为字符串 `"0.000001"`。LoRA 脚本的 `--hp learning_rate=1e-6` 则会在 `body_preview.hyper_parameters` 中保留为 JSON 数值。按本次方式核对数值和字段类型，保留原请求。
 
 复核预算上界和用户对本轮数据、配置、计费及任务数的授权后，RL 在相同命令中将 `--dry-run` 换成 `--yes`，仅提交一次；纯模型 OPD 用[七阶段预检和已批准报告](../methods/opd-preflight.md)提交。取得作业 ID 后用原 profile 回读，比较平台返回的模型、计费和实收参数；缺字段标明“未回显”。网络中断或已受理但响应未知，先[对账原提交](../jobs.md#创建请求超时后核对原任务)。
 

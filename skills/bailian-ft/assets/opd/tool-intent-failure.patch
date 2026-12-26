@@ -1,0 +1,28 @@
+--- a/functions/rollout/tool_call_rollout.py
++++ b/functions/rollout/tool_call_rollout.py
+@@ -5,6 +5,7 @@
+
+ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+ from langchain_openai import ChatOpenAI
++from openai import AuthenticationError
+
+ from dashscope.finetune.reinforcement import RolloutInput, RolloutOutput, logger
+ from dashscope.finetune.reinforcement.component.data.base_data_model import (
+@@ -107,14 +108,11 @@
+             logger.error("tool-intent rollout failed: %s", type(exc).__name__)
+             return RolloutOutput(
+                 agent_output=AgentOutput(
+-                    messages=[
+-                        *input.messages,
+-                        {"role": "assistant", "content": "NO_TOOL: rollout failed"},
+-                    ],
++                    messages=[],
+                     rollout_extra=input.rollout_extra,
+                     rollout_metrics={"latency": latency, "tool_call_count": 0.0},
+-                    reward_score=0.0,
++                    reward_score=None,
+                 ),
+                 status=TaskStatus.FAILED,
+-                error=type(exc).__name__,
++                error="model_http_401" if isinstance(exc, AuthenticationError) else type(exc).__name__,
+             )

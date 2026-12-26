@@ -1,0 +1,68 @@
+# 在已核验的 tool_intent_agentic_opd 示例目录上使用。资源仅适用于本例的师生组合。
+name: tool-intent-agentic-lora
+model:
+  name: qwen3.5-27b
+teacher_model: qwen3.8-flash
+datasets:
+  - type: training
+    file_name: data/train.jsonl
+  - type: validation
+    file_name: data/validation.jsonl
+functions:
+  - type: rollout
+    name: tool-intent-rollout
+    timeout: 120
+    fcmodel:
+      classpath: functions.rollout.tool_call_rollout.ToolIntentRolloutProcessor
+    runtime: &runtime
+      cpu: 2
+      memory_size: 4096
+      disk_size: 512
+      concurrency: 20
+      capacity: 10
+      min_capacity: 10
+      max_capacity: 30
+      memory_scale_threshold: 0.6
+      concurrency_scale_threshold: 0.6
+  - type: reward
+    name: tool-intent-reward
+    weight: 1.0
+    timeout: 30
+    fcmodel:
+      classpath: functions.reward.tool_call_reward.ToolIntentRewardProcessor
+    runtime: *runtime
+training:
+  type: pg_opd_lora
+  resources:
+    charge_type: mtu_postpaid
+    mtu_spec_code: MTU4
+    mtu_capacity: 24
+  hyper_parameters:
+    lora_rank: 64
+    lora_alpha: 64
+    lora_dropout: 0
+    lora_target_modules: all-linear
+    rollout_is: token
+    opd_rollout_enable_thinking: false
+    algorithm: gspo
+    batch_size: 128
+    n_rollouts: 2
+    n_epochs: 1
+    ppo_mini_batch_size: 8
+    learning_rate: 5.0e-6
+    kl_loss_coef: 0.002
+    lr_warmup_steps: 0
+    max_prompt_length: 4096
+    max_length: 5120
+    eval_steps: 4
+    save_strategy: steps
+    save_steps: 4
+    save_total_limit: 1
+    nnodes_training: 1
+    nnodes_rollout: 1
+    n_gpus_training: 8
+    n_gpus_rollout: 8
+    opd_teacher_nnodes: 1
+    opd_teacher_n_gpus_per_node: 8
+    opd_teacher_num_replicas: 1
+    opd_teacher_infer_tp: 8

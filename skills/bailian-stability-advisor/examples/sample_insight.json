@@ -1,0 +1,266 @@
+{
+  "headline": "近 30 天失败集中在 example-model-a（失败率 95.00%，集中在 09-15~09-16，峰值时段 09-15 11:00），定性 = 额度或 TPM 用尽（限流）（429 族占 99.37%，其中额度/token 族 217,000 次 > 超频族 65,000 次），不是欠费；该模型不在任何告警规则覆盖内。",
+  "summary": "总调用 3,200,000，失败 481,500，失败率 15.05%；下钻模型 4 个；待办 7 条。",
+  "recommendations": [
+    {
+      "level": "alert",
+      "title": "example-model-a（95.00%）→ 额度或 TPM 用尽（限流）",
+      "problem": "近 30 天该模型失败 475,000 次，定性：额度或 TPM 用尽（限流）。失败集中在一两天，属事件型（批量任务、重试风暴或当日额度触顶），不是慢性问题。",
+      "tags": [
+        "429",
+        "no-error-code",
+        "quota_exhausted"
+      ],
+      "caution": "提额或 PTU 是写操作，只写进建议由人执行；429 不是欠费。",
+      "evidence": [
+        "失败率 95.00%（475,000/500,000 次）；全部 4xx，5xx 为 0，基本可排除平台侧异常",
+        "峰值日 09-15（日级合并约 473,000 次），峰值时段 09-15 11:00（3,200 次 429；小时级序列欠采样，仅用于相对峰值定位）",
+        "最高频错误码 429（平台未返回错误码）（190,000 次，占失败 40.00%）",
+        "429 族合计 472,000 次（占失败 99.37%）：额度/token 族 217,000 次（UserOutputToken 120,000 + UserInputToken 85,000 + insufficient_quota 12,000）> 超频族 limit_requests 65,000 次 → 定性取额度或 TPM 用尽",
+        "quota history：失败模型无配额下调记录；alert list：现有规则均未覆盖该模型",
+        "失败发生在 09-15~09-16，超出审计日志 168 小时保留期，来源 Key 需抓客户端请求日志补证"
+      ],
+      "links": [
+        "https://help.aliyun.com/zh/model-studio/rate-limit"
+      ],
+      "process": [
+        "monitor models --days 30",
+        "monitor metrics --metric model_call_failed_count --step 86400",
+        "monitor metrics --metric model_call_429_count --step 3600（显式窗口）",
+        "monitor errors --model example-model-a --days 30",
+        "quota check / quota history / alert list / monitor delivery status"
+      ],
+      "actionSteps": [
+        "排查范围：近 30 天失败集中在 example-model-a（失败率 95.00%），峰值日 09-15、峰值时段 09-15 11:00。",
+        "调用方：失败超出日志保留期或采样为空，来源 Key 需抓客户端请求日志补证；请找 09-15 11:00 峰值时段的调用业务与 Key 负责人确认。",
+        "具体问题：失败率 95.00%（475,000/500,000 次）；429 族占 99.37%，额度/token 族 217,000 次 > 超频族 65,000 次，定性 = 额度或 TPM 用尽（限流），不是欠费。",
+        "改法：确认是批量任务还是重试风暴——批量任务错峰或改批量推理；确认额度触顶后评估提额或 PTU（写操作，由人执行）。",
+        "验证：处理后重跑同窗口研判，失败率回落到 1% 以下算修好。",
+        "参考文档：https://help.aliyun.com/zh/model-studio/rate-limit"
+      ],
+      "diagnostics": []
+    },
+    {
+      "level": "warning",
+      "title": "example-model-c（3.50%）→ 请求参数不符",
+      "problem": "近 30 天该模型失败 4,200 次（4,200/120,000），定性：请求参数不符（InvalidParameter 主导，报错原文为 URL 端点不匹配语义）。",
+      "tags": [
+        "400",
+        "InvalidParameter",
+        "url_endpoint"
+      ],
+      "caution": "url error, please check url 是模型类型与端点不匹配，不是文件地址错。",
+      "evidence": [
+        "失败率 3.50%（4,200/120,000 次）",
+        "最高频错误码 InvalidParameter（3,900 次，占失败 92.86%），报错原文含 url error, please check url",
+        "requestId demo-c-0001（采样行 supportedInferenceLog=false，无请求正文）"
+      ],
+      "links": [
+        "https://help.aliyun.com/zh/model-studio/error-code"
+      ],
+      "process": [
+        "monitor errors --model example-model-c --days 30",
+        "log audit/inference list --status-code CLIENT_ERROR"
+      ],
+      "actionSteps": [
+        "排查范围：近 30 天 example-model-c 失败 4,200 次（3.50%），失败均匀分布，属慢性问题。",
+        "调用方：来源 API Key sk-demo-****c1；请找对应业务负责人确认调用代码。",
+        "具体问题：InvalidParameter 占失败 92.86%，报错原文 url error, please check url = 模型类型与调用端点不匹配。",
+        "改法：多模态模型改用 multimodal-generation 端点（纯文本模型用 text-generation），并核对 DashScope SDK 版本。",
+        "验证：处理后重跑同窗口研判，失败率回落到 1% 以下算修好。",
+        "参考文档：https://help.aliyun.com/zh/model-studio/error-code"
+      ],
+      "diagnostics": [
+        {
+          "model": "example-model-c",
+          "requestId": "demo-c-0001",
+          "httpStatus": 400,
+          "errorCode": "InvalidParameter",
+          "errorMessage": "url error, please check url",
+          "contentAvailable": false,
+          "request": null,
+          "response": null,
+          "parameter": "base_url",
+          "value": null,
+          "issue": "模型类型与调用端点不匹配",
+          "fix": "多模态走 multimodal-generation，纯文本走 text-generation"
+        }
+      ]
+    },
+    {
+      "level": "warning",
+      "title": "example-model-d（3.00%）→ 音频内容不合格（无人声/空音频）",
+      "problem": "近 30 天该模型失败 900 次（900/30,000），定性：音频内容不合格（ASR_RESPONSE_HAVE_NO_WORDS 主导），是素材问题，不是调用参数问题。",
+      "tags": [
+        "400",
+        "ASR_RESPONSE_HAVE_NO_WORDS",
+        "audio_content"
+      ],
+      "caution": "素材问题，不要建议改请求参数。",
+      "evidence": [
+        "失败率 3.00%（900/30,000 次）",
+        "最高频错误码 ASR_RESPONSE_HAVE_NO_WORDS（860 次，占失败 95.56%）",
+        "requestId demo-d-0001（采样行 supportedInferenceLog=false，无请求正文）"
+      ],
+      "links": [
+        "https://help.aliyun.com/zh/model-studio/error-code"
+      ],
+      "process": [
+        "monitor errors --model example-model-d --days 30",
+        "log audit list --status-code CLIENT_ERROR"
+      ],
+      "actionSteps": [
+        "排查范围：近 30 天 example-model-d 失败 900 次（3.00%）。",
+        "调用方：来源 API Key sk-demo-****d1；请找上传音频的业务方。",
+        "具体问题：ASR_RESPONSE_HAVE_NO_WORDS 占失败 95.56%，音频无人声或为空。",
+        "改法：在上传前校验音频时长与有效人声，过滤空音频/纯噪声素材；不要改调用参数。",
+        "验证：处理后重跑同窗口研判，失败率回落到 1% 以下算修好。",
+        "参考文档：https://help.aliyun.com/zh/model-studio/error-code"
+      ],
+      "diagnostics": [
+        {
+          "model": "example-model-d",
+          "requestId": "demo-d-0001",
+          "httpStatus": 400,
+          "errorCode": "ASR_RESPONSE_HAVE_NO_WORDS",
+          "errorMessage": "have no audio words in response",
+          "contentAvailable": false,
+          "request": null,
+          "response": null,
+          "parameter": null,
+          "value": null,
+          "issue": null,
+          "fix": null
+        }
+      ]
+    },
+    {
+      "level": "warning",
+      "title": "example-model-b（0.09%）→ 请求参数不符（4xx 主导，失败率极低）",
+      "problem": "近 30 天该模型失败 900 次（900/1,000,000，893 次 4xx / 7 次 5xx）。失败率极低，但失败次数 ≥100，按口径记 warning；4xx 主导、无单一主导错误码，定性取请求参数不符，处理优先级低于 a/c/d。",
+      "tags": [
+        "400",
+        "mixed",
+        "param_mismatch"
+      ],
+      "caution": "失败率极低（0.09%），不建议提额；先观察错误码构成是否出现主导族。",
+      "evidence": [
+        "失败率 0.09%（900/1,000,000 次）；893 次 4xx / 7 次 5xx，无单一主导错误码",
+        "失败次数 900 ≥100，按等级口径记 warning（失败率 ≥1% 或失败次数 ≥100）"
+      ],
+      "links": [
+        "https://help.aliyun.com/zh/model-studio/error-code"
+      ],
+      "process": [
+        "monitor models --days 30",
+        "monitor errors --model example-model-b --days 30"
+      ],
+      "actionSteps": [
+        "排查范围：example-model-b 近 30 天失败 900 次（0.09%），4xx 主导、无单一主导错误码。",
+        "调用方：从 log audit list 采样来源 Key，找对应业务负责人核对请求参数。",
+        "改法：按错误码总览核对 4xx 请求参数；失败率极低，暂不提额、不改容量。",
+        "验证：处理后重跑同窗口研判，失败率维持 1% 以下且无新增主导错误码。",
+        "参考文档：https://help.aliyun.com/zh/model-studio/error-code"
+      ],
+      "diagnostics": []
+    }
+  ],
+  "todos": [
+    {
+      "priority": "P0",
+      "title": "定位 example-model-a 09-15 峰值调用方并确认业务性质",
+      "action": "核对峰值时段来源 Key/客户端，确认批量任务或重试风暴后错峰/改批量推理",
+      "owner": "业务研发",
+      "evidence": "峰值时段 09-15 11:00，3,200 次 429",
+      "links": []
+    },
+    {
+      "priority": "P1",
+      "title": "评估 example-model-a 提额或 PTU",
+      "action": "提额/PTU 为写操作，由人执行；先核对 quota history 有无下调记录（本例无）",
+      "owner": "平台运维",
+      "evidence": "失败率 95.00%（475,000/500,000 次）",
+      "links": [
+        "https://help.aliyun.com/zh/model-studio/rate-limit"
+      ]
+    },
+    {
+      "priority": "P1",
+      "title": "为 example-model-a、example-model-c、example-model-d 补建 429/5xx/失败率告警",
+      "action": "补建告警规则为写操作，由人执行",
+      "owner": "平台运维",
+      "evidence": "现有 6 条规则均未覆盖上述失败模型",
+      "links": [
+        "https://help.aliyun.com/zh/model-studio/model-telemetry"
+      ]
+    },
+    {
+      "priority": "P1",
+      "title": "修正 example-model-c 的调用端点",
+      "action": "多模态模型改用 multimodal-generation；核对 SDK 版本",
+      "owner": "业务研发",
+      "evidence": "InvalidParameter 占失败 92.86%，报错原文 url error, please check url",
+      "links": [
+        "https://help.aliyun.com/zh/model-studio/error-code"
+      ]
+    },
+    {
+      "priority": "P1",
+      "title": "过滤 example-model-d 的空音频/无人声素材",
+      "action": "上传前校验音频有效性；素材问题不改调用参数",
+      "owner": "业务研发",
+      "evidence": "ASR_RESPONSE_HAVE_NO_WORDS 占失败 95.56%",
+      "links": [
+        "https://help.aliyun.com/zh/model-studio/error-code"
+      ]
+    },
+    {
+      "priority": "P2",
+      "title": "开启监控投递并接入云监控",
+      "action": "开启投递为写操作，由人执行",
+      "owner": "平台运维",
+      "evidence": "monitor delivery status: Delivery Switch Off",
+      "links": [
+        "https://help.aliyun.com/zh/cms/cloudmonitor-2-0/integrate-the-model-studio-metrics-and-logs-with-cloud-monitor"
+      ]
+    },
+    {
+      "priority": "P2",
+      "title": "example-model-e 免费额度剩余 12.00%",
+      "action": "提醒使用方额度将尽，评估充值或切换",
+      "owner": "采购财务",
+      "evidence": "usage free：剩余 120,000 / 1,000,000",
+      "links": [
+        "https://help.aliyun.com/zh/model-studio/new-free-quota"
+      ]
+    }
+  ],
+  "coverage": {
+    "workspaces": [
+      "默认空间"
+    ],
+    "alert_rules": 6,
+    "log_switches": {
+      "audit": "On",
+      "inference": "On"
+    },
+    "delivery_switch": "Off",
+    "audit_sampling": "默认 20 行 / 最多 168 小时，非全量"
+  },
+  "analysis": {
+    "days": 30,
+    "fast_mode": false,
+    "models_drilled": [
+      "example-model-a",
+      "example-model-b",
+      "example-model-c",
+      "example-model-d"
+    ],
+    "deepDiveMissing": [
+      "example-model-a：失败发生在 09-15~09-16，超出审计日志 168 小时保留期，报错原文与来源 Key 无法回捞，证据只到错误码粒度；补证动作是抓客户端请求日志，或开启推理日志后在下次失败时重跑",
+      "example-model-c / example-model-d：采样行 supportedInferenceLog=false，平台未保留请求正文，参数级结论由错误码与报错原文推得"
+    ],
+    "fetch_errors": {},
+    "validation": []
+  }
+}
