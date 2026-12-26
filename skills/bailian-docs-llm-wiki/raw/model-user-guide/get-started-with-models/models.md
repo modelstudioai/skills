@@ -400,15 +400,15 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ![](https://img.alicdn.com/imgextra/i1/O1CN01HZudrR1udXKIq7X3a_!!6000000006060-55-tps-40-40.svg)
 
-**happyoyster-1.0-adventure**
+**happyoyster-1.5-adventure**
 
-世界探索
-
-
+实时探索世界，通过文本指令控制场景和角色
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happyoyster-1.0-adventure)[
+
+
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happyoyster-1.5-adventure)[
 
 ![](https://img.alicdn.com/imgextra/i1/O1CN01HZudrR1udXKIq7X3a_!!6000000006060-55-tps-40-40.svg)
 
@@ -681,6 +681,30 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 ](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-realtime-flash)
 
 [查看更多](../model-experience/speech-and-audio/speech-to-speech/s2s-model.md)
+
+<a id="音乐生成"></a>
+
+<a id="music-generation-h2"></a>
+
+### 音乐生成
+
+通过提示词描述情绪、故事或曲风生成完整歌曲，支持文生音乐、参考生音乐和音乐编辑
+
+[
+
+![](https://img.alicdn.com/imgextra/i2/O1CN01GH2Yqx1R2mhnLT9TB_!!6000000002054-55-tps-40-40.svg)
+
+**happyshrimp-2.0**
+
+音乐生成
+
+
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/happyshrimp-2.0)
+
+[查看更多](model-studio-model-list/model-list-music-generation.md)
 
 <a id="向量"></a>
 

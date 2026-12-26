@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-product-video
 ---
 
-# 商品图变展示视频 · 静图秒变主图短视频
+# 商品图展示短视频生成
 
 一张商品图，让产品不动、只有光影流转，生成主图展示短视频。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 > **说明**
 >

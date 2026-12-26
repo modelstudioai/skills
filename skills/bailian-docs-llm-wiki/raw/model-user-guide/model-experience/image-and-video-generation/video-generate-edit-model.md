@@ -25,7 +25,7 @@ source_url: https://help.aliyun.com/zh/model-studio/video-generate-edit-model
 
 ## 文生视频
 
-通过文本提示词生成有声视频，优先推荐使用`happywan`，支持480P、720P、1080P分辨率，最长可生成45秒视频；`happywan-prime`任务完成速度更快，能力与标准版对齐。
+通过文本提示词生成有声视频，优先推荐使用 `happywan`，支持 480P、720P、1080P 分辨率，最长可生成 45 秒视频。如需更快生成视频或输出 4K 视频，可使用 `happywan-prime` 或 `happywan-prime-us`。其中，`happywan-prime-us` 仅在美国（弗吉尼亚）地域提供。
 
 以下模型也支持文生视频：`happyhorse-1.1-t2v`支持1080P分辨率，单片段最长15秒；`wan3.0-video`支持更长视频（最长30秒）、自适应长宽比、智能时长、声音开关、参考音频等能力，支持480P/720P/1080P分辨率；`wan3.0-video-prime`支持相同的视频生成能力。资源紧张时，个别任务可能以标准速率完成推理；系统将自动识别此类任务，并按标准速率的模型计费。
 
@@ -138,7 +138,7 @@ source_url: https://help.aliyun.com/zh/model-studio/video-generate-edit-model
 
 | 模型 ID | 服务部署范围 | 类型 | 特性 | 输出规格 |
 | --- | --- | --- | --- | --- |
-| happywan-prime-us | 美国 | 全能参考（All-in-One）优速版 | 文生视频、首帧/尾帧/首尾帧、参考生视频、视频编辑、视频延长 | 480P, 720P, 1080P。最长45秒 |
+| happywan-prime-us | 美国 | 全能参考（All-in-One）优速版 | 文生视频、首帧/尾帧/首尾帧、参考生视频、视频编辑、视频延长 | 480P、720P、1080P、4K（支持 HDR）。最长 45 秒 |
 
 <a id="happyhorse-1-1"></a>
 

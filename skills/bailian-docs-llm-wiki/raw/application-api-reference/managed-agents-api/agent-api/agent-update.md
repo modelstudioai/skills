@@ -88,11 +88,11 @@ Agent ID，格式 `agent_<ULID>`
 
 `tools`array<object>可选
 
-工具包列表，按类型分组。`builtin_toolkit` 至多一项，`mcp_toolkit` 可多项，缺省视为清空
+工具包列表，按类型分组。`builtin_toolkit`、`multimodal_toolkit` 至多一项，`mcp_toolkit` 可多项，缺省视为清空
 
 `type`string
 
-`builtin_toolkit` 或 `mcp_toolkit`
+`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`
 
 `default_config`object
 
@@ -441,7 +441,7 @@ System.out.println(updated.getVersion());
 
 `type`string
 
-`builtin_toolkit` 或 `mcp_toolkit`
+`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`
 
 `default_config`object
 

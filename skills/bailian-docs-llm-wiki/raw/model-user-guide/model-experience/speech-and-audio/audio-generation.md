@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/audio-generation
 
 # 音频生成
 
-通过文本描述和参考音频，一次生成语音、音效与环境音，构建多人对话、播客等完整声音场景。本文介绍效果示例及提示词写法。
+通过文本描述、参考音频和参考视频，一次生成语音、音效与环境音，构建多人对话、播客等完整声音场景。本文介绍效果示例及提示词写法。
 
 <a id="适用场景"></a>
 
@@ -14,6 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/audio-generation
 
 -   **语音与对话**：单人旁白、多人对话、播客、有声书和广播剧。
 -   **综合声音场景**：为台词搭配雨声、海浪声或游戏场景音效。
+-   **视频配音**：根据画面和动作的时间生成旁白、对白和音效。
 
 只需将固定文本转换为人声时，也可以使用[语音合成](speech-synthesis/tts-model.md)。需要围绕一个场景同时描述人物和其他声音时，可以使用音频生成。
 
@@ -56,7 +57,7 @@ source_url: https://help.aliyun.com/zh/model-studio/audio-generation
 
 ## 使用参考音频
 
-需要提供声音参考时，上传可公开访问的音频 URL，或使用音频的 Base64 数据。在提示词中通过 `@voice1`、`@voice2`、`@voice3` 引用按顺序提供的音频。
+提供参考音频的公网 URL 或 Base64 数据。在提示词中通过 `@voice1`、`@voice2`、`@voice3` 引用按顺序提供的音频。
 
 例如，提供两条参考音频后，可以使用：
 
@@ -66,21 +67,57 @@ source_url: https://help.aliyun.com/zh/model-studio/audio-generation
 @voice1 用开心的语气说：“今天天气真好。”@voice2 在旁边笑。
 ```
 
-`qwen-audio-3.1-tts-next` 最多接收 3 条参考音频，每条不超过 30 秒和 10 MB，支持 WAV、MP3、OGG Opus，不支持裸 PCM。参考音频 URL 与 Base64 二选一；使用 URL 时，服务端必须能访问该地址。
+<a id="使用参考视频"></a>
+
+## 使用参考视频
+
+通过公网可访问的 HTTPS URL 或 Base64 数据提供参考视频。分辨率、宽高比和帧率等要求，请参见[参考视频规格](#reference-video-specs)。
+
+在提示词中描述哪些画面需要配上什么声音。例如，为雨天进店的画面配音：
+
+<a id="code-block-12"></a>
+
+```text
+门外传来雨声。人物推门时，门铃响了一声。门关上后，雨声变小，店员轻声说：“欢迎光临。”
+```
+
+默认返回音频，方便单独剪辑。也可以同时获取配音后的 MP4 视频，生成的音频会替换原视频的音轨。
+
+参考音频与参考视频可以一起使用。需要指定说话人的音色时，按音频的顺序在提示词中引用 `@voice1` 等标记。
 
 <a id="支持的模型"></a>
 
 ## 支持的模型
 
-| 模型 | 语种 | 输入长度上限 | 单次输出时长上限 |
-| --- | --- | --- | --- |
-| [qwen-audio-3.1-tts-next](../../../_short/qwen-audio-3-1-tts-next-220dc00c73f15617.md) | 中文、英文 | 3000 字符 | 播客：240 秒（4 分钟）；其他场景：120 秒 |
+<a id="sec-tabs"></a>
 
-模型价格和限制请参见对应模型详情。
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
+
+-   **Qwen-Audio-TTS-Next：**qwen-audio-3.1-tts-next
+
+<a id="新加坡"></a>
+
+<a id="新加坡-h4"></a>
+
+#### 新加坡
+
+-   **Qwen-Audio-TTS-Next：**qwen-audio-3.1-tts-next
+
+<a id="使用限制"></a>
+
+<a id="audio-generation-limits"></a>
+
+## 使用限制
+
+<table><thead><tr><th>项目</th><th>限制</th></tr></thead><tbody><tr><td>支持语种</td><td>中文、英文</td></tr><tr><td>输入提示词长度上限</td><td>10000 字符</td></tr><tr><td>单次生成音频时长上限</td><td>播客：240 秒（4 分钟）；其他场景：120 秒</td></tr><tr><td>参考音频数量</td><td>最多 3 条</td></tr><tr><td>单条参考音频时长</td><td>最长 30 秒</td></tr><tr><td>单条参考音频大小</td><td>不超过 10 MB</td></tr><tr><td>参考音频格式</td><td>WAV、MP3、OGG Opus；不支持裸 PCM</td></tr><tr><td><a id="reference-video-specs"></a>参考视频</td><td><ul><li>数量：单次最多 1 个</li><li>格式：MP4、MOV</li><li>时长：4–120 秒</li><li>文件大小：≤ 100 MB</li><li>分辨率：360p、480p、720p、1080p</li><li>宽高比（宽/高）：0.4–2.5</li><li>宽度和高度：300–6000 px</li><li>总像素数（宽 × 高）：172800–2086876</li><li>帧率：12–60 FPS</li></ul></td></tr></tbody></table>
 
 <a id="接入与费用"></a>
 
 ## 接入与费用
 
--   接口参数、鉴权、参考音频提交方式，请参见[音频生成 API参考](../../../model-api-reference/audio-api-directory/audio-generation-api.md)。
--   按生成音频原始时长计费，调整语速不改变计费时长。价格请参见[模型调用计费](../../test-1/model-pricing.md#audio-generation-pricing)。
+-   接口参数、鉴权及参考音视频的提交方式，请参见[音频生成 API 参考](../../../model-api-reference/audio-api-directory/audio-generation-api.md)。
+-   按输入和输出 Token 数分别计费。详情请参见[模型调用计费](../../test-1/model-pricing.md#qwen-audio-tts-next-pricing)。

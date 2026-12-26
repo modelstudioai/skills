@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/evaluation-dimension-rule
 
 ## 规则评估概述
 
-规则评估使用算法直接计算评分，无需裁判模型，不产生评分费用，是成本最低、速度最快的评测方式：
+规则评估通过 Python 代码实现的匹配规则或相似度算法直接计算评分，无需裁判模型，不产生评分费用，是成本最低、速度最快的评测方式：
 
 -   **规则评估-字符串匹配**：程序化判定模型输出与参考文本的精确匹配关系（相等/不相等/包含），适合有确定性标准答案的场景，如 Function Calling、NL2SQL。
 -   **规则评估-文本相似度**：使用算法计算模型输出与参考文本的相似度（BLEU/ROUGE/余弦等），适合开放式回答的相似度量化，如翻译、摘要、改写。
@@ -25,34 +25,57 @@ source_url: https://help.aliyun.com/zh/model-studio/evaluation-dimension-rule
 
 ## 创建规则评估维度
 
-登录[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/evaluate/dimension_template)，选择左侧导航栏的**模型评测**，切换到**评测维度** Tab，单击**创建评测维度**打开选择弹窗：可在**预置模版**列表中按类型和标签（文本匹配、文本相似度）筛选（共 28 个，清单见下文），单击模板卡片的**使用模版**一键套用；或单击**\+ 创建自定义评测维度**进入自定义配置页面。
+控制台入口与公共字段（维度名称、描述、类型）的填写参见[创建评测维度](evaluation-metrics-e2db7de73abf0cc7.md#h2-sec-create)。公共字段填写后，规则评估通过**代码配置**定义评分规则，按以下步骤完成配置：
 
-公共字段（维度名称不超过 20 字符、描述不超过 100 字符、类型创建后不可更改）填写后，按以下步骤完成配置：
+1.  选择**评分器模板**（可选）：单击**选择预置模版**选用平台预置的算法模板（如 BLEU、ROUGE、余弦相似度等，模板内置对应 Python 实现），或直接在代码编辑器中基于默认模板修改。
+2.  编写**代码配置**（Python）：实现评分函数，从评测数据中读取参考答案与模型输出并计算评分。函数签名、可用变量与返回值约定参见[代码配置接口](#h2-rule-code)。
+3.  设置**评分范围**与**通过阈值**：评分达到阈值及以上判定为 Pass。取值约束以控制台为准（相似度类算法的得分通常落在 0~1 区间）。
+4.  在试运行区使用**样例数据**验证评分效果（样例数据支持手动编辑，也可单击**从评测集选择样本**引用，操作与大模型评估一致，参见[大模型评估](evaluation-dimension-llm-0e79ce833f170957.md#h3-llm-run)）。验证通过后单击**确认**，维度即创建并发布（版本机制参见[维度版本管理](evaluation-metrics-e2db7de73abf0cc7.md#h3-mg-version)）。
 
-<a id="sec-tabs"></a>
+<a id="代码配置接口"></a>
 
-<a id="字符串匹配"></a>
+<a id="h2-rule-code"></a>
 
-<a id="字符串匹配-h4"></a>
+## 代码配置接口
 
-#### 字符串匹配
+平台对每条待评测数据调用一次评分函数，函数从入参中读取该条数据的可用内容并返回评分。最小可运行示例：
 
-1.  配置**评测输入**（左侧）：输入参考文本，可使用变量引用评测数据。
-2.  选择**比较操作符**：相等（输出与参考完全一致时通过）、不相等（不一致时通过）、包含（输出包含参考文本时通过）。
-3.  配置**模型输出**（右侧）：输入待匹配的文本，可使用变量。评测输入和模型输出至少一侧包含变量。
-4.  单击**保存**。
+<a id="code-block"></a>
 
-<a id="文本相似度"></a>
+```python
+from typing import Any, Dict
 
-<a id="文本相似度-h4"></a>
+def evaluate(params: Dict[str, Any]) -> Dict[str, Any]:
+    inputs = dict(params or {})
+    prompt: str = inputs.get("prompt", "")          # 评测输入
+    completion: str = inputs.get("completion", "")  # 参考回复
+    output: Any = inputs.get("output", "")          # 被评测模型的实际输出
+    extra: Dict[str, Any] = inputs.get("extra", {}) # 用户自定义字段
 
-#### 文本相似度
+    # TODO: 按业务逻辑计算评分，如比较 output 与 completion
+    score: float = 0.0
+    return {"score": score}
+```
 
-1.  配置**评测输入**：输入参考文本，可使用变量。
-2.  选择**评估指标**：支持 7 种算法——模糊匹配、BLEU、余弦相似度、ROUGE-1、ROUGE-2、ROUGE-L、Accuracy。
-3.  配置**模型输出**：输入待评估的文本，可使用变量。评测输入和模型输出至少一侧包含变量。
-4.  设置**通过阈值**：范围 0~1，步长 0.01，相似度达到该值及以上判定为 Pass。
-5.  单击**保存**。
+入参中的平台内置变量（无需配置，按数据格式自动映射）：
+
+-   **prompt**（str）：评测输入。prompt&completion 数据直接使用原始 prompt；ChatML 数据在运行时映射为最后一条 user 消息的 content，不会改变原始评测数据。
+-   **completion**（str）：参考回复。prompt&completion 数据直接使用原始 completion；ChatML 数据在运行时映射为最后一条 assistant 消息的 content，不存在时为空字符串。
+-   **output**（Any）：被评测模型本次推理的实际输出，通常为字符串。
+-   **messages**（List\[Dict\[str, Any\]\]）：ChatML 原始消息数组，每个元素通常包含 role 与 content。
+-   **extra**（Dict\[str, Any\]）：ChatML 样本顶层的 extra 自定义字段，是用户自定义字段的唯一入口（例如 **inputs.get("extra", {}).get("risk\_level")**）；prompt&completion 数据不支持 extra，不存在时为空对象。
+
+返回值约定：
+
+-   **score**（int/float，必填）：本条数据的量化得分，须处于评分范围内。
+-   **reason**（str，选填）：评分说明。
+-   **metrics**（Dict\[str, float\]，选填）：细分数值指标。
+
+运行环境与依赖：
+
+-   Python 3.10；支持 Python 标准库（re、json、math、collections、datetime 等）。
+-   平台指定的第三方库：numpy、sacrebleu、rouge-score、python-Levenshtein、scikit-learn、loguru、pandas、json\_repair、pydantic、tenacity、math-verify、tqdm、fire、jieba。导入上述范围外的第三方库可能导致执行失败。
+-   执行环境不能访问公网，请勿在评分代码中发起网络请求或依赖外部在线资源。
 
 <a id="规则评估预置模板"></a>
 
@@ -60,7 +83,7 @@ source_url: https://help.aliyun.com/zh/model-studio/evaluation-dimension-rule
 
 ## 规则评估预置模板
 
-规则评估提供 28 个预置模板，按标签分为文本相似度（14 个）与文本匹配（14 个）两类，在创建评测维度弹窗中按标签筛选后单击**使用模版**套用，列表从系统配置动态获取。
+规则评估提供 28 个预置模板，按标签分为文本相似度（14 个）与文本匹配（14 个）两类，在预置模板库中按标签筛选后单击**使用模板创建**套用，列表从系统配置动态获取。
 
 文本相似度预置模板（14 个）：
 

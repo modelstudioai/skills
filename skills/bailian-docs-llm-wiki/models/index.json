@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-22",
-  "totalFamilies": 135,
-  "totalModels": 363,
+  "updatedAt": "2026-12-27",
+  "totalFamilies": 137,
+  "totalModels": 368,
   "profileCoverage": {
     "full": 0,
     "partial": 0,
     "structured-only": 0,
-    "none": 363
+    "none": 368
   },
   "capabilityDistribution": {
     "TG": 36,
-    "VG": 19,
-    "IG": 18,
+    "VG": 20,
+    "IG": 17,
     "ASR": 12,
     "Reasoning": 9,
     "TTS": 9,
@@ -21,9 +21,10 @@
     "Realtime-Omni": 4,
     "Realtime-Chatting": 3,
     "ME": 2,
+    "World-Model": 2,
     "TR": 2,
     "Realtime-Audio-Translate": 2,
-    "World-Model": 1,
+    "MG": 1,
     "Realtime-Text-to-Speech": 1,
     "AU": 1,
     "3D-generation": 1
@@ -39,8 +40,9 @@
     "vidu": 3,
     "moonshot-ai": 2,
     "happyhorse": 2,
+    "happyoyster": 2,
     "antdigital": 1,
-    "happyoyster": 1,
+    "happyshrimp": 1,
     "happywan": 1,
     "kling": 1,
     "stepfun": 1,
@@ -388,6 +390,36 @@
       ]
     },
     {
+      "slug": "happyoyster-1.5",
+      "name": "HappyOyster-1.5",
+      "primaryCapability": "World-Model",
+      "capabilities": [
+        "World-Model"
+      ],
+      "providers": [
+        "happyoyster"
+      ],
+      "itemCount": 1,
+      "items": [
+        "happyoyster-1.5-adventure"
+      ]
+    },
+    {
+      "slug": "happyshrimp-2.0",
+      "name": "HappyShrimp-2.0",
+      "primaryCapability": "MG",
+      "capabilities": [
+        "MG"
+      ],
+      "providers": [
+        "happyshrimp"
+      ],
+      "itemCount": 1,
+      "items": [
+        "happyshrimp-2.0"
+      ]
+    },
+    {
       "slug": "happywan",
       "name": "HappyWan",
       "primaryCapability": "VG",
@@ -460,25 +492,28 @@
     {
       "slug": "kling-models-market-place",
       "name": "可灵AI",
-      "primaryCapability": "IG",
+      "primaryCapability": "VG",
       "capabilities": [
-        "IG",
-        "VG"
+        "VG",
+        "IG"
       ],
       "providers": [
         "kling"
       ],
-      "itemCount": 9,
+      "itemCount": 12,
       "items": [
         "kling/kling-v3-image-generation",
         "kling/kling-v3-omni-image-generation",
         "kling/kling-v3-omni-video-generation",
         "kling/kling-v3-turbo-video-generation",
         "kling/kling-v3-video-generation",
+        "kling/kling-v4-flash-omni-reference-video-generation",
+        "kling/kling-v4-flash-video-generation",
         "kling/kling-v4-image-generation",
         "kling/kling-v4-long-image-generation",
         "kling/kling-v4-omni-reference-video-generation",
-        "kling/kling-v4-video-generation"
+        "kling/kling-v4-video-generation",
+        "kling/kling-v4.5-preview-video-generation"
       ]
     },
     {

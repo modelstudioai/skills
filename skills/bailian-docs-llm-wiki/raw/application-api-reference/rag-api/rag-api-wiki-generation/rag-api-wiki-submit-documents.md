@@ -22,7 +22,9 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/wiki/docu
 
 整库提交一轮生成用[按文档状态提交 Wiki 生成](rag-api-wiki-submit.md)。
 
-判据不符的文档只计入 `skipped`，不会让整个请求失败。`success` 只表示提交请求被受理，汇总计数见 `submitted`、`skipped` 与 `failed`；整批文档都提交失败时请求本身仍返回成功。逐篇失败原因用[查询文档列表](../rag-api-documents/rag-api-list-documents.md)或[查询文件详情列表](../rag-api-documents/rag-api-list-file-details.md)返回的 `wiki_error_message` 查看。
+不符合条件的文档仅计入 `skipped`，不会导致整个请求失败。`success` 仅表示提交请求已受理，汇总计数见 `submitted`、`skipped` 与 `failed`；整批文档均提交失败时，请求本身仍返回成功。逐篇失败原因可通过[查询文档列表](../rag-api-documents/rag-api-list-documents.md)或[查询文件详情列表](../rag-api-documents/rag-api-list-file-details.md)返回的 `wiki_error_message` 查看。
+
+取消生成后，仅在撤销扫描完成前会返回 HTTP 409（`Index.WikiCancelInProgress`）。扫描完成后，即使仍有文档处于 `cancelling`，提交也会返回 HTTP 200 并跳过这些文档。如果指定的文档都在取消中，`submitted` 为 0。请[查询进度](rag-api-wiki-progress.md)，等 `processing` 和 `cancelling` 均为 0 后，再提交 `pending` 或 `failed` 的文档。
 
 [请求体](#h-ragapi-wiki-submit-documents-req) · [请求示例](#h-ragapi-wiki-submit-documents-eg) · [返回字段](#h-ragapi-wiki-submit-documents-dto) · [响应示例](#h-ragapi-wiki-submit-documents-resp) · [错误码](#h-ragapi-wiki-submit-documents-errors)
 
@@ -255,4 +257,4 @@ data.failed
 | 400 | `Index.IndexNotExist` | 知识库不存在或不在当前业务空间 |
 | 400 | `Index.WikiPreconditionNotMet` | 知识库刚创建、尚未就绪，稍后重试 |
 | 400 | `Index.WikiNotEnabled` | 知识库未开启 Wiki |
-| 409 | `Index.WikiCancelInProgress` | 本知识库的取消尚未结束，等取消完成后再提交 |
+| 409 | `Index.WikiCancelInProgress` | 取消请求已受理，撤销扫描尚未完成。请退避后[轮询进度](rag-api-wiki-progress.md)，等 `processing` 和 `cancelling` 均为 0 后，只重新提交 `pending` 或 `failed` 的文档。 |

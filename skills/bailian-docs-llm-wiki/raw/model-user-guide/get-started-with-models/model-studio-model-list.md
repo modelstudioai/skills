@@ -14,6 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-studio-model-list
 -   [音频理解](model-studio-model-list/model-list-audio-understanding.md)
 -   [音频打标](model-studio-model-list/model-list-audio-tagging.md)
 -   [音频生成](model-studio-model-list/model-list-audio-generation.md)
+-   [音乐生成](model-studio-model-list/model-list-music-generation.md)
 -   [语音转语音](model-studio-model-list/model-list-speech-to-speech.md)
 -   [世界模型](model-studio-model-list/model-list-world-model.md)
 -   [3D模型生成](model-studio-model-list/model-list-3d-generation.md)

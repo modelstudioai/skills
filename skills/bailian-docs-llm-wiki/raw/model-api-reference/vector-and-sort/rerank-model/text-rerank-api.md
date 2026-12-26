@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/text-rerank-api
 
 > **重要**
 >
-> gte-rerank模型将于2026年05月30日下线，推荐使用qwen3-rerank模型替代。详情请参见[官网公告](https://www.aliyun.com/notice/118217)。
+> gte-rerank 模型已于 2026 年 05 月 30 日下线，推荐使用 qwen3-rerank 模型替代。详情请参见[官网公告](https://www.aliyun.com/notice/118217)。
 
 <table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>最大文档数</strong></p></th><th><p><strong>单条最大输入Token</strong></p></th><th><p><strong>请求最大输入Token</strong></p></th><th><p><strong>语种支持</strong></p></th><th><p><strong>应用场景</strong></p></th></tr></thead><tbody><tr><td><p>qwen3.7-text-rerank</p></td><td><p>500</p></td><td><p>30,000</p></td><td><p>120,000（建议）</p></td><td><p>中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等201种主流语种与方言</p></td><td><ul><li><p>文本语义检索</p></li><li><p>RAG应用</p></li></ul></td></tr><tr><td><p>qwen3-vl-rerank</p></td><td><p>文本：100</p><p>图片：40</p><p>视频：4</p></td><td><p>8,000</p></td><td rowspan="2"><p>120,000</p></td><td><p>中、英、日、韩、法、德等33种主流语言</p></td><td><ul><li><p>图像聚类</p></li><li><p>跨模态搜索</p></li><li><p>图片检索</p></li></ul></td></tr><tr><td><p>qwen3-rerank</p></td><td rowspan="2"><p>500</p></td><td rowspan="2"><p>4,000</p></td><td><p>中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等100+主流语种</p></td><td rowspan="2"><ul><li><p>文本语义检索</p></li><li><p>RAG应用</p></li></ul></td></tr><tr><td><p>gte-rerank-v2</p></td><td><p>30,000</p></td><td><p>中、英、日、韩、泰语、西、法、葡、德、印尼语、阿拉伯语等50余语种</p></td></tr></tbody></table>
 

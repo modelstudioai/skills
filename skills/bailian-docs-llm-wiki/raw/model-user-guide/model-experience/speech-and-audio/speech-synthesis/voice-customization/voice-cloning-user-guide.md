@@ -380,7 +380,7 @@ curl -X POST "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-gen
 }'
 ```
 
-更多音色复刻参数与示例请参见 [HTTP API](../../../../../_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md)、[Python SDK](../../../../../_short/voice-clone-python-sdk-e1dda5eb4e730d8e.md)和 [Java SDK](../../../../../_short/voice-clone-java-sdk-d83b31cde2e2050b.md)。
+更多音色复刻参数与示例请参见 [HTTP API](../../../../../_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md)、[Python SDK](../../../../../_short/voice-clone-python-sdk-e1dda5eb4e730d8e.md)、[Go SDK](../../../../../_short/voice-clone-go-sdk-b9a710411d4428d0.md)和 [Java SDK](../../../../../_short/voice-clone-java-sdk-d83b31cde2e2050b.md)。
 
 使用复刻音色进行语音合成或实时语音对话的调用方式，请参见：
 

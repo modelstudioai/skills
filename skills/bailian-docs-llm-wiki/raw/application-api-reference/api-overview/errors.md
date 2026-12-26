@@ -48,7 +48,7 @@ source_url: https://help.aliyun.com/zh/model-studio/parse/errors
 | `FileFormatNotSupported` | 400 | `Unsupported file formats` | 不支持的文件格式 |
 | `FileSizeExceeded` | 400 | `File size exceeds limit` | 文件大小超过限制 |
 | `InvalidFileUrl` | 400 | `URL is invalid or inaccessible` | URL 不合法或不可访问 |
-| `ParseResultExpired` | 400 | `The ParseResult has exceeded the 30-day retention period.` | 解析结果已过期，超过 30 天保留期 |
+| `ParseResultExpired` | 400 | `The ParseResult has exceeded the 7-day retention period.` | 解析结果已超过 7 天复用期 |
 | `PageCountExceeded` | 400 | `The page count exceeds the limit.` | 页数超过限制 |
 | `PageRangeInvalid` | 400 | `The page range is invalid.` | 页码范围无效 |
 
@@ -104,6 +104,6 @@ source_url: https://help.aliyun.com/zh/model-studio/parse/errors
 
 抽取任务无法复用解析结果
 
-检查解析结果是否超过 7 天保留期，以及输入是否为抽取不支持的音视频或不匹配类型。
+检查 `parsed_file_biz_id` 是否超过 7 天复用期，以及输入是否为抽取不支持的音视频或不匹配类型。任务记录保存 30 天、API 可查询解析结果保留 7 天、结果下载链接有效期为 36 小时。
 
 返回到[API 概览](../api-overview.md)查看异步调用流程。

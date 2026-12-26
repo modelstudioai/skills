@@ -282,6 +282,52 @@ curl -X GET https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/86ec
 }
 </code></pre></section></section></td></tr></tbody></table>
 
+<a id="处理翻译结果"></a>
+
+<a id="c928ee689aw6l"></a>
+
+## 处理翻译结果
+
+<a id="fde7e2e421sy9h4"></a>
+
+如果人物、商品或 Logo 上的文字未翻译，请检查 `ext.config.imageSegment`。将其设为 `false` 可翻译图中所有文字。
+
+如果翻译后的文字与原文错位，可按栏或字号将复杂排版的图片拆分为多个区域，再分别翻译。
+
+<a id="c8e2ec8554vqhh4"></a>
+
+临时 URL 无法直接转为永久链接。请在 24 小时内通过后端服务下载图像。如需长期访问，可将图像上传至自己的对象存储（如阿里云 OSS）并使用新链接。
+
+<a id="5fb153423ct8z"></a>
+
+[配置图像下载域名白名单](../../model-user-guide/model-experience/image-and-video-generation/image-model/text-to-image.md#image-download-domains)
+
+<a id="accordion-示例代码-下载图像到本地"></a>
+
+示例代码：下载图像到本地
+
+<a id="code-block-15"></a>
+
+```python
+import requests
+
+def download_and_save_image(image_url, save_path):
+  try:
+    response = requests.get(image_url, stream=True, timeout=300)
+    response.raise_for_status()
+    with open(save_path, 'wb') as f:
+      for chunk in response.iter_content(chunk_size=8192):
+        f.write(chunk)
+    print(f"图像已成功下载到: {save_path}")
+  except requests.exceptions.RequestException as e:
+    print(f"图像下载失败: {e}")
+
+if __name__ == '__main__':
+  image_url = "http://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/xxx?Expires=xxx"
+  save_path = "image-translation.jpg"
+  download_and_save_image(image_url, save_path)
+```
+
 <a id="支持的语种"></a>
 
 <a id="d2aa4b03d2kco"></a>
@@ -388,6 +434,9 @@ curl -X GET https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/86ec
 -   模型限流请参见[限流](../../model-user-guide/get-started-with-models/rate-limit.md#f812e7c63axvx)。
 -   计费说明：按成功生成的**图像张数**计费。模型调用失败或处理错误不产生任何费用，也不消耗[新人免费额度](../../model-user-guide/test-1/new-free-quota.md)。
 -   **注意**：如果图像中无可翻译文本，或在启用主体识别功能后，非主体部分无文字时，**任务仍记为成功**并**正常计费**，此时接口会返回`No text detected for translation`的提示。
+-   <a id="ae11776b04p4u"></a>
+    
+    [查看模型调用次数和成功率](../../model-user-guide/model-monitoring/model-telemetry.md#h2-sec-overview)
 
 <a id="错误码"></a>
 
@@ -396,73 +445,3 @@ curl -X GET https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/86ec
 ## 错误码
 
 如果模型调用失败并返回报错信息，请参见[错误码](../preparations/error-code.md)进行解决。
-
-<a id="常见问题"></a>
-
-<a id="c928ee689aw6l"></a>
-
-## 常见问题
-
-<a id="q-为什么图中的内容没有被翻译"></a>
-
-<a id="fde7e2e421sy9h4"></a>
-
-#### Q：为什么图中的内容没有被翻译？
-
-A：因为启用了[主体分割](qwen-mt-image-api.md)功能，模型不会翻译图片中人物、商品、Logo等主体上的文字。若需翻译所有文字，请将`ext.config.imgSegment`参数设置为`false`。
-
-<a id="q-如何将临时的图像链接转为永久链接"></a>
-
-<a id="c8e2ec8554vqhh4"></a>
-
-#### Q：如何将临时的图像链接转为永久链接？
-
-A：临时链接无法直接转为永久链接。需通过后端服务下载图像，再上传至对象存储服务（如阿里云 OSS）以生成新的永久链接。
-
-<a id="accordion-示例代码-下载图像到本地"></a>
-
-示例代码：下载图像到本地
-
-<a id="code-block-15"></a>
-
-```python
-import requests
-
-def download_and_save_image(image_url, save_path):
-  try:
-    response = requests.get(image_url, stream=True, timeout=300)
-    response.raise_for_status()
-    with open(save_path, 'wb') as f:
-      for chunk in response.iter_content(chunk_size=8192):
-        f.write(chunk)
-    print(f"图像已成功下载到: {save_path}")
-  except requests.exceptions.RequestException as e:
-    print(f"图像下载失败: {e}")
-
-if __name__ == '__main__':
-  image_url = "http://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/xxx?Expires=xxx"
-  save_path = "image-translation.jpg"
-  download_and_save_image(image_url, save_path)
-```
-
-<a id="q-如何查看模型调用量"></a>
-
-<a id="ae11776b04p4u"></a>
-
-### Q: 如何查看模型调用量？
-
-A: 模型调用完一小时后，请在[**模型监控**（北京）](https://bailian.console.aliyun.com/cn-beijing/model/telemetry)或[**模型监控**（新加坡）](https://bailian.console.aliyun.com/ap-southeast-1/model/telemetry) 页面，查看模型的调用次数、成功率等指标。详情请参见[账单查询与成本管理](../../model-user-guide/test-1/bill-query-and-cost-management.md)。
-
-<a id="q-如何获取图像存储的访问域名白名单"></a>
-
-<a id="5fb153423ct8z"></a>
-
-### Q：如何获取图像存储的访问域名白名单？
-
-A： 模型生成的图像存储于阿里云OSS，API将返回一个临时的公网URL。**若需要对该下载地址进行防火墙白名单配置**，请注意：由于底层存储会根据业务情况进行动态变更，为避免过期信息影响访问，文档不提供固定的OSS域名白名单。如有安全管控需求，请联系客户经理获取最新OSS域名列表。
-
-<a id="q-翻译后的文字没有覆盖原内容-出现格式错位怎么办"></a>
-
-#### Q：翻译后的文字没有覆盖原内容，出现格式错位怎么办？
-
-A：复杂排版（如多列文本、混合字体大小）的图片在翻译后容易出现文字错位，属于已知的模型限制。建议将复杂排版的图片分割为简单区域后分别翻译，即可规避此问题。

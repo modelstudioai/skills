@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag/multi-turn-chat
 
 ## 原理：为什么会丢失上下文
 
-Knowledge（原RAG） Agent 是无状态服务，每次请求独立，服务端不保存对话上下文。一轮响应通常包含多个阶段：
+Knowledge（原 RAG） Agent 是无状态服务，每次请求独立，服务端不保存对话上下文。一轮响应通常包含多个阶段：
 
 <a id="code-block"></a>
 
@@ -99,7 +99,7 @@ Knowledge（原RAG） Agent 是无状态服务，每次请求独立，服务端�
 
 ### 4\. 第一轮调用
 
-将工作空间 ID 和 API Key 分别设置为环境变量 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY`。把 `aid-xxxxxxxx` 替换为问答服务 ID。
+将业务空间 ID 和 API Key 分别设置为环境变量 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY`。把 `aid-xxxxxxxx` 替换为问答服务 ID。
 
 <a id="code-block-2"></a>
 

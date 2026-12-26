@@ -31,19 +31,13 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-harm
 
 在示例中使用模型 `cosyvoice-v3-plus`。
 
-<a id="qwen-audio-tts-cosyvoice"></a>
+<a id="cosyvoice"></a>
 
 <a id="示例代码"></a>
 
 <a id="示例代码-2"></a>
 
-### Qwen-Audio-TTS / CosyVoice
-
-使用DevEco Studio打开整合包中的示例工程。示例页面位于 `entry/src/main/ets/pages/dashscope/DashCosyVoiceStreamTtsPage.ets`。配置API Key后即可运行。
-
-以下示例展示流式输入的核心流程。音频播放、参数选择和任务状态管理的完整实现，请参考整合包中的 `DashCosyVoiceStreamTtsPage.ets`。
-
-使用当前示例调用 CosyVoice 时，将 `model` 改为 `cosyvoice-v3-plus`，将 `voice` 改为 `longanyang`。
+### CosyVoice
 
 <a id="code-block-2"></a>
 
@@ -74,8 +68,8 @@ const ticket: Record<string, Object> = {
   'device_id': 'my_device_id'
 };
 const parameters: Record<string, Object> = {
-  'model': 'qwen-audio-3.1-tts-flash',
-  'voice': 'longanhuan_v3.1',
+  'model': 'cosyvoice-v3-plus',
+  'voice': 'longanyang',
   'format': 'mp3',
   'sample_rate': 24000,
   'enable_audio_decoder': true
@@ -149,7 +143,7 @@ oneShotInstance.asyncPlayStreamInputTts(
 | `max_log_file_size` | `number` | 否 | 单个日志文件的最大字节数。默认值为 `104857600`（100 MiB），仅当 `save_log` 为 `true` 时生效。 |
 | `log_track_level` | `number` | 否 | SDK内部追踪日志过滤级别，默认值为 `2`。取值与 `log_level` 相同。HarmonyOS回调接口当前未开放流式TTS日志回调，过滤后的日志仅在SDK内部输出。 |
 
-<a id="cosyvoice"></a>
+<a id="cosyvoice-2"></a>
 
 ### CosyVoice
 
@@ -194,7 +188,33 @@ oneShotInstance.asyncPlayStreamInputTts(
 
 <a id="sdk-reference"></a>
 
+<a id="model-cosyvoice"></a>
+
 ## 接口参考
+
+<a id="调用流程"></a>
+
+### 调用流程
+
+CosyVoice支持一次性输入和流式输入两种调用方式。
+
+**一次性输入**：适用于短文本合成或需要使用[SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md)的场景。
+
+1.  调用 `playStreamInputTts` 或 `asyncPlayStreamInputTts`，直接传入完整文本并开始合成。前者同步阻塞，后者立即返回并在后台合成。无需先调用 `startStreamInputTts`，也无需再调用停止接口。
+2.  在 `onStreamInputTtsDataCallback` 中接收音频数据。
+3.  收到 `STREAM_INPUT_TTS_EVENT_SYNTHESIS_COMPLETE` 后，合成结束。
+
+**流式输入**：适用于实时对话或长文本边输入边合成的场景。该方式不支持SSML。
+
+1.  调用 `startStreamInputTts` 建立连接并设置回调和参数。
+2.  调用 `sendStreamInputTts` 持续发送文本片段。
+3.  在 `onStreamInputTtsDataCallback` 中接收音频数据。
+4.  文本发送完毕后，调用 `stopStreamInputTts` 结束发送。
+5.  收到 `STREAM_INPUT_TTS_EVENT_SYNTHESIS_COMPLETE` 后，合成结束。
+
+不再使用语音合成功能时，调用 `releaseStreamInputTts` 释放资源。
+
+单次文本长度和多次累计文本长度均有限制，参见[CosyVoice WebSocket API](cosyvoice-websocket-api-5929268331632771.md)。
 
 <a id="nativenui"></a>
 
@@ -223,7 +243,7 @@ const nuiInstance = new NativeNui(Constants.ModeType.MODE_STREAM_INPUT_TTS);
 
 <a id="shared-3"></a>
 
-### startStreamInputTts
+#### startStreamInputTts
 
 <a id="model-cosyvoice-startstreaminputtts"></a>
 
@@ -257,7 +277,7 @@ startStreamInputTts(
 
 <a id="shared-7"></a>
 
-### sendStreamInputTts
+#### sendStreamInputTts
 
 <a id="code-block-8"></a>
 
@@ -275,7 +295,7 @@ sendStreamInputTts(text: string): number
 
 <a id="shared-9"></a>
 
-### stopStreamInputTts
+#### stopStreamInputTts
 
 <a id="code-block-9"></a>
 
@@ -298,7 +318,7 @@ stopStreamInputTts(flag_async: boolean = true): number
 
 <a id="shared-11"></a>
 
-### cancelStreamInputTts
+#### cancelStreamInputTts
 
 <a id="code-block-10"></a>
 
@@ -312,7 +332,7 @@ cancelStreamInputTts(): number
 
 <a id="shared-13"></a>
 
-### cancelStreamInputTtsKeepConnection
+#### cancelStreamInputTtsKeepConnection
 
 <a id="code-block-11"></a>
 
@@ -326,7 +346,7 @@ cancelStreamInputTtsKeepConnection(): number
 
 <a id="shared-15"></a>
 
-### playStreamInputTts
+#### playStreamInputTts
 
 <a id="code-block-12"></a>
 
@@ -350,7 +370,7 @@ playStreamInputTts(
 
 <a id="shared-17"></a>
 
-### asyncPlayStreamInputTts
+#### asyncPlayStreamInputTts
 
 <a id="code-block-13"></a>
 
@@ -374,7 +394,7 @@ asyncPlayStreamInputTts(
 
 <a id="shared-19"></a>
 
-### releaseStreamInputTts
+#### releaseStreamInputTts
 
 <a id="code-block-14"></a>
 
@@ -412,7 +432,7 @@ export interface INativeStreamInputTtsCallback {
 
 <a id="shared-23"></a>
 
-### onStreamInputTtsEventCallback
+#### onStreamInputTtsEventCallback
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
@@ -428,7 +448,7 @@ export interface INativeStreamInputTtsCallback {
 
 <a id="shared-25"></a>
 
-### onStreamInputTtsDataCallback
+#### onStreamInputTtsDataCallback
 
 <a id="code-block-16"></a>
 
@@ -474,11 +494,15 @@ onStreamInputTtsDataCallback(data: ArrayBuffer | null): void;
 }
 ```
 
+<a id="高级功能"></a>
+
+### 高级功能
+
 <a id="ssml标记语言"></a>
 
 <a id="shared-29"></a>
 
-### SSML标记语言
+#### SSML标记语言
 
 **目的**：通过在文本中嵌入XML标签，控制发音、语速和停顿等合成细节。
 
@@ -490,45 +514,8 @@ onStreamInputTtsDataCallback(data: ArrayBuffer | null): void;
 
 <a id="shared-31"></a>
 
-### 数学表达式
+#### 数学表达式
 
 **目的**：使模型能够正确朗读常见的数学公式和表达式。
 
 **使用方法**：在 `text` 中传入包含LaTeX格式数学表达式的文本。支持范围和写法，请参见[LaTeX公式转语音](https://help.aliyun.com/zh/model-studio/latex-capability-support-description)。
-
-<a id="cosyvoice-2"></a>
-
-<a id="model-cosyvoice"></a>
-
-### CosyVoice
-
-<a id="调用流程"></a>
-
-#### 调用流程
-
-CosyVoice支持一次性输入和流式输入两种调用方式。
-
-**一次性输入**：适用于短文本合成或需要使用[SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md)的场景。
-
-1.  调用 `playStreamInputTts` 或 `asyncPlayStreamInputTts`，直接传入完整文本并开始合成。前者同步阻塞，后者立即返回并在后台合成。无需先调用 `startStreamInputTts`，也无需再调用停止接口。
-2.  在 `onStreamInputTtsDataCallback` 中接收音频数据。
-3.  收到 `STREAM_INPUT_TTS_EVENT_SYNTHESIS_COMPLETE` 后，合成结束。
-
-**流式输入**：适用于实时对话或长文本边输入边合成的场景。该方式不支持SSML。
-
-1.  调用 `startStreamInputTts` 建立连接并设置回调和参数。
-2.  调用 `sendStreamInputTts` 持续发送文本片段。
-3.  在 `onStreamInputTtsDataCallback` 中接收音频数据。
-4.  文本发送完毕后，调用 `stopStreamInputTts` 结束发送。
-5.  收到 `STREAM_INPUT_TTS_EVENT_SYNTHESIS_COMPLETE` 后，合成结束。
-
-不再使用语音合成功能时，调用 `releaseStreamInputTts` 释放资源。
-
-单次文本长度和多次累计文本长度均有限制，参见[CosyVoice WebSocket API](cosyvoice-websocket-api-5929268331632771.md)。
-
-<a id="高级功能"></a>
-
-#### 高级功能
-
--   [SSML标记语言](#shared-29)
--   [数学表达式](#shared-31)

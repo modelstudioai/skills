@@ -146,7 +146,7 @@ curl --location --request POST 'https://dashscope.aliyuncs.com/api/v1/fine-tunes
     "hyper_parameters": {
       "n_epochs": 2,
       "learning_rate": "2e-5",
-      "batch_size": 1,
+      "batch_size": 8,
       "save_strategy": "epoch",
       "save_total_limit": 1
     },
@@ -172,7 +172,9 @@ curl --location --request POST 'https://dashscope.aliyuncs.com/api/v1/fine-tunes
 | --- | --- | --- | --- |
 | `n_epochs` | 2 | Integer | 正整数，完整训练轮数 |
 | `learning_rate` | 2e-5 | Float | 正数，学习率 |
-| `batch_size` | 1 | Integer | 正整数，每个训练批次的样本数 |
+| `batch_size` | 8 | Integer | 正整数，每个训练批次的样本数 |
+| `save_strategy` | epoch | String | 保存策略，epoch（每轮保存）或 steps（按步保存）。以服务端校验为准。 |
+| `save_total_limit` | 1 | Integer | 最多保存的快照数量，范围 \[1, 10\]。以服务端校验为准。 |
 
 返回示例（节选）：
 

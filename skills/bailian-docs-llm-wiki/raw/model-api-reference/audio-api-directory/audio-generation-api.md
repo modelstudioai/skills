@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/audio-generation-api
 
 # 音频生成 API参考
 
-使用 HTTPS 接口提交文本提示词和参考音频，获取生成的音频文件。本文说明请求参数、响应结构和错误处理。
+通过 HTTPS API 提交提示词，可同时提供参考音频和参考视频。默认返回音频，也可同时返回配音后的视频。
 
 <a id="接入前准备"></a>
 
@@ -12,7 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/audio-generation-api
 
 > **说明**
 >
-> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。 各模型支持地域请参见[音频生成](../../model-user-guide/model-experience/speech-and-audio/audio-generation.md#%E6%94%AF%E6%8C%81%E7%9A%84%E6%A8%A1%E5%9E%8B)。
+> 将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。各模型支持地域请参见[音频生成](../../model-user-guide/model-experience/speech-and-audio/audio-generation.md#%E6%94%AF%E6%8C%81%E7%9A%84%E6%A8%A1%E5%9E%8B)。
 
 <a id="sec-tabs"></a>
 
@@ -45,6 +45,8 @@ POST`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audi
 
 ## 调用示例
 
+以下示例使用北京地域。
+
 <a id="code-block"></a>
 
 ```bash
@@ -72,17 +74,20 @@ curl --request POST \
 {
   "request_id": "example-request-id",
   "output": {
-    "finish_reason": "stop",
     "audio": {
       "data": "",
-      "url": "https://example.com/generated.wav",
       "id": "audio_example-request-id",
-      "expires_at": 1789616932,
-      "duration": 1.12
-    }
+      "expires_at": 1798190542,
+      "url": "https://example.com/generated.wav",
+      "duration": 1.997
+    },
+    "finish_reason": "stop"
   },
   "usage": {
-    "duration": 1
+    "input_tokens": 148,
+    "output_tokens": 86,
+    "total_tokens": 234,
+    "duration": 2
   }
 }
 ```
@@ -97,13 +102,16 @@ curl --request POST \
 
 | 字段 | 类型 | 必填 | 默认值 | 说明 |
 | --- | --- | --- | --- | --- |
-| model | string | 是 | — | 模型 ID，见支持的模型。 |
+| model | string | 是 | — | 模型 ID，见[支持的模型](../../model-user-guide/model-experience/speech-and-audio/audio-generation.md#%E6%94%AF%E6%8C%81%E7%9A%84%E6%A8%A1%E5%9E%8B)。 |
 | input | object | 是 | — | 音频生成输入。 |
-| input.text\_prompt | string | 是 | — | 音频描述或待合成文本。参考音频按顺序使用 `@voice1`、`@voice2`、`@voice3` 引用。长度上限见模型表。 |
-| input.references | array | 否 | — | 参考音频列表。不传时仅使用文本生成。当前模型最多支持 3 条，每条最长 30 秒、不超过 10 MB。 |
-| input.references\[\].audio\_url | string | 条件必填 | — | 服务端可访问的公网音频 URL，与 `audio_data` 二选一。 |
-| input.references\[\].audio\_data | string | 条件必填 | — | 音频 data URI：`data:{mime_type};base64,{base64_encoded_data}`。与 `audio_url` 二选一。 |
-| input.format | string | 否 | wav | 输出格式：`wav`、`mp3`、`pcm`。不支持 Opus 输出。 |
+| input.text\_prompt | string | 是 | — | 音频描述或待合成文本。参考音频按顺序使用 `@voice1`、`@voice2`、`@voice3` 引用。提示词长度上限请参见[使用限制](../../model-user-guide/model-experience/speech-and-audio/audio-generation.md#audio-generation-limits)。 |
+| input.references | array | 否 | — | 参考素材列表，每项只填一个字段。可同时提供最多 3 条音频和 1 个视频。每条音频最长 30 秒，不超过 10 MB。只有音频按出现顺序从 `@voice1` 开始编号。 |
+| input.references\[\].audio | string | 否 | — | 参考音频的公网 HTTPS URL 或 Base64 data URI。每条音频只填 `audio`、`audio_url`、`audio_data` 中的一个。 |
+| input.references\[\].audio\_url | string | 否 | — | 参考音频的公网 URL。 |
+| input.references\[\].audio\_data | string | 否 | — | 参考音频的 Base64 data URI：`data:audio/wav;base64,...`。 |
+| input.references\[\].video | string | 否 | — | 参考视频的公网 HTTPS URL 或 Base64 data URI，例如`data:video/mp4;base64,...`。详情请参见[参考视频规格](../../model-user-guide/model-experience/speech-and-audio/audio-generation.md#reference-video-specs)。 |
+| input.additional\_outputs | array | 否 | `[]` | 提供参考视频时，设为 `["video"]` 可同时返回配音后的 MP4 视频。默认只返回音频。 |
+| input.format | string | 否 | wav | 音频输出格式：`wav`、`mp3`、`pcm`。不支持 Opus 输出。 |
 | input.sample\_rate | integer | 否 | 48000 | 输出采样率，单位 Hz：8000、16000、24000、44100、48000。 |
 | input.channels | integer | 否 | 2 | 声道数：1（单声道）、2（双声道）。 |
 | input.volume | integer | 否 | 50 | 音量，取值范围 \[0, 100\]。 |
@@ -164,8 +172,8 @@ response = requests.post(
         "input": {
             "text_prompt": "@voice1 说：“今天阳光很好，一起去散步吧。”@voice2 回答：“好啊，我们去公园。”",
             "references": [
-                {"audio_data": f"data:audio/wav;base64,{reference1}"},
-                {"audio_data": f"data:audio/wav;base64,{reference2}"}
+                {"audio": f"data:audio/wav;base64,{reference1}"},
+                {"audio": f"data:audio/wav;base64,{reference2}"}
             ],
             "format": "wav",
         },
@@ -179,7 +187,71 @@ audio_response.raise_for_status()
 Path("output.wav").write_bytes(audio_response.content)
 ```
 
-使用 URL 时，将列表元素替换为 `{"audio_url": "可公开访问的音频URL"}`，不要同时填写 `audio_data`。多人参考按列表顺序编号，不能引用不存在的编号。
+使用公网 HTTPS URL 时，将对应的列表元素替换为 `{"audio": "https://example.com/reference.wav"}`。也可用 `audio_url` 传 URL，或用 `audio_data` 传 Base64 data URI。
+
+<a id="提交参考视频"></a>
+
+<a id="reference-video"></a>
+
+## 提交参考视频
+
+以下示例为视频添加旁白，并通过 `additional_outputs` 同时获取音频和配音后的视频。
+
+<a id="code-block-4"></a>
+
+```bash
+curl --request POST \
+  "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer" \
+  --max-time 300 \
+  --header "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "model": "qwen-audio-3.1-tts-next",
+    "input": {
+      "text_prompt": "配合画面，加入微风吹过草地的沙沙声。女声轻快地旁白：“看，女孩身后还有两头小毛驴。”",
+      "additional_outputs": ["video"],
+      "references": [
+        {
+          "video": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260331/vpefhu/wan-t2v-no-audio-video.mp4"
+        }
+      ]
+    }
+  }'
+```
+
+响应示例（ID 和下载地址已替换为示意值）：
+
+<a id="code-block-5"></a>
+
+```json
+{
+  "request_id": "example-request-id",
+  "output": {
+    "audio": {
+      "data": "",
+      "id": "audio_example-request-id",
+      "expires_at": 1798190590,
+      "url": "https://example.com/generated.wav",
+      "duration": 5.364
+    },
+    "video": {
+      "url": "https://example.com/generated.mp4",
+      "id": "video_example-request-id",
+      "expires_at": 1798190590,
+      "duration": 5.367
+    },
+    "finish_reason": "stop"
+  },
+  "usage": {
+    "input_tokens": 336,
+    "output_tokens": 231,
+    "total_tokens": 567,
+    "duration": 5
+  }
+}
+```
+
+通过响应中的 `output.audio.url` 下载音频，通过 `output.video.url` 下载配音后的视频。
 
 <a id="响应参数"></a>
 
@@ -188,25 +260,23 @@ Path("output.wav").write_bytes(audio_response.content)
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | request\_id | string | 请求 ID，用于问题排查。 |
-| output.finish\_reason | string | 正常结束时为 "stop"。 |
 | output.audio.data | string | 此调用方式下为空字符串；通过 output.audio.url 下载完整音频。 |
-| output.audio.url | string | 完整音频文件的下载 URL，有效期 24 小时。 |
 | output.audio.id | string | 生成音频的 ID。 |
 | output.audio.expires\_at | integer | 下载 URL 的过期时间戳。 |
+| output.audio.url | string | 完整音频文件的下载 URL，有效期 24 小时。 |
 | output.audio.duration | float | 生成音频的时长，单位秒。 |
+| output.video | object | 仅在提供参考视频并将 `input.additional_outputs` 设为 `["video"]` 时返回。 |
+| output.video.url | string | 合成视频的下载 URL，有效期 24 小时。生成的音频会替换原视频的音轨。 |
+| output.video.id | string | 合成视频 ID。 |
+| output.video.expires\_at | integer | 下载 URL 过期的 Unix 时间戳，单位为秒。 |
+| output.video.duration | float | 合成视频的时长，单位为秒。 |
+| output.finish\_reason | string | 正常结束时为 "stop"。 |
+| usage.input\_tokens | integer | 输入 Token 数。 |
+| usage.output\_tokens | integer | 输出 Token 数。 |
+| usage.total\_tokens | integer | 输入和输出 Token 总数。 |
 | usage.duration | integer | 本次生成音频的时长，按秒四舍五入。此字段不用于计算 Token 费用。 |
 
-播客场景单次最多生成 240 秒（4 分钟）音频，其他场景单次最多生成 120 秒。单价请参见[模型调用计费](../../model-user-guide/test-1/model-pricing.md#audio-generation-pricing)。
-
-<a id="支持的模型"></a>
-
-## 支持的模型
-
-| 模型 ID | Prompt 上限 | 单次生成时长上限 |
-| --- | --- | --- |
-| [qwen-audio-3.1-tts-next](../../_short/qwen-audio-3-1-tts-next-220dc00c73f15617.md) | 3000 字符 | 播客：240 秒（4 分钟）；其他场景：120 秒 |
-
-场景、试听与提示词写法请参见[音频生成](../../model-user-guide/model-experience/speech-and-audio/audio-generation.md)。本文示例使用表中的模型。
+单价请参见[模型调用计费](../../model-user-guide/test-1/model-pricing.md#qwen-audio-tts-next-pricing)。
 
 <a id="错误处理"></a>
 
@@ -214,22 +284,23 @@ Path("output.wav").write_bytes(audio_response.content)
 
 错误响应示例：
 
-<a id="code-block-4"></a>
+<a id="code-block-6"></a>
 
 ```json
 {
   "request_id": "example-request-id",
-  "code": "CLIENT_ERROR",
-  "message": "text_prompt exceeds the maximum length of 3000 characters."
+  "code": "InvalidParameter",
+  "message": "text_prompt exceeds the maximum length of 10000 characters."
 }
 ```
 
 | HTTP 状态码 | code | 处理方式 |
 | --- | --- | --- |
-| 400 | CLIENT\_ERROR | 检查 Prompt 长度、参考音频数量与时长、URL/Base64 互斥关系、引用编号，以及是否使用了不支持的 voice 字段。 |
+| 400 | InvalidParameter | 检查提示词长度、参考素材规格和音频引用编号，每个素材对象只填写一个来源字段。 |
+| 400 | CLIENT\_ERROR | 检查提示词长度、参考素材的数量和时长，以及音频引用编号。每项只指定一个来源，不支持 `voice` 字段。 |
 | 404 | InvalidParameter | 若 message 为 "Model not exist."，核对模型 ID、地域及当前账号可用范围。 |
 | 401 | InvalidApiKey | 核对 API Key 是否有效。 |
 | 403 | AccessDenied | 检查模型调用权限。 |
 | 429 | Throttling.RateQuota | 降低请求频率。 |
-| 400 | DataInspectionFailed | 检查文本或参考音频是否符合内容安全要求。 |
+| 400 | DataInspectionFailed | 检查文本、参考音频和参考视频是否符合内容安全要求。 |
 | 500 | InternalError | 保留 request\_id，稍后重试或联系技术支持。 |

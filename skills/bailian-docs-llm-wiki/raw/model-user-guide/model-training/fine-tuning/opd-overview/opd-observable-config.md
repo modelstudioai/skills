@@ -381,7 +381,7 @@ rollout_runtime = FunctionComponentRuntime(
 **日志页签：**在**日志**页签查看训练运行日志，也可通过 SDK / CLI 获取：
 
 -   SDK：`AgenticRL.logs(job_id="ft-xxx", lines=100)`
--   CLI：`dashscope rl logs "ft-xxx" --lines 100`
+-   CLI：`dashscope rl jobs logs "ft-xxx" --lines 100`
 
 FAILED 任务排查步骤见 §常见问题 → FAILED 排查。
 
@@ -748,7 +748,7 @@ OPD 特有故障速查：
 
 1.  **Step 1 任务列表**确认状态与失败时间点
     
-2.  **Step 2 日志页签**末尾 100-500 行（SDK `AgenticRL.logs(job_id, lines=100)` / CLI `dashscope rl logs --lines 100`）
+2.  **Step 2 日志页签**末尾 100-500 行（SDK `AgenticRL.logs(job_id, lines=100)` / CLI `dashscope rl jobs logs --lines 100`）
     
 3.  **Step 3 区分错误层**：
     

@@ -10,13 +10,15 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/mcp-skill
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl mcp call --help`。本文命令明细以 bl 2.25.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl mcp call --help`。本文命令明细以 bl 2.27.0 为基准核实。
 
 <a id="mcp-编排"></a>
 
 ## MCP 编排
 
 在各功能页也可查看对应用法，见 [MCP 服务](../../../application-user-guide/agent-store/model-context-protocol/mcp-introduction.md)。
+
+MCP 路由取决于模型地址和 Profile：若使用国际站官方模型地址，或未配置模型地址且 Profile 属于国际站，MCP 管理命令和 `bl mcp tool` 子命令会在发送请求前报错并提示改用北京工作空间。在这两种情况下，`bl mcp tools` 和 `bl mcp call` 须通过 `--url <endpoint>` 指定可信的 MCP 会话端点（该端点会收到 API Key）。国内站这两个命令默认使用模型 Base URL，北京默认路由与显式 `--base-url` 不变。
 
 <a id="bl-mcp-list"></a>
 
@@ -46,6 +48,8 @@ bl mcp list [flags]
 ```bash
 bl mcp list --name finance
 ```
+
+-   MCP OpenAPI 需要北京工作空间，可通过 `--workspace-id` 指定；国际站不支持该接口。
 
 <a id="bl-mcp-get"></a>
 
@@ -299,7 +303,7 @@ bl mcp tools --server <code> [--url <url>]
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `--server <code>` | string | 是 | 来自 `mcp list` 的 Server Code（例如 market-cmapi00073529） |
-| `--url <url>` | string | 否 | 覆盖 MCP Endpoint URL（非百炼）。先尝试 Streamable HTTP，再在同一 URL 上回退到传统 SSE。 |
+| `--url <url>` | string | 否 | 可信的 MCP 会话端点，会收到 API Key。国际站必填。先尝试 Streamable HTTP，初始化返回 HTTP 404 或 405 时在同一 URL 上回退到传统 SSE。 |
 
 **示例**：列出指定 MCP 服务器提供的工具
 
@@ -408,7 +412,7 @@ bl mcp call --target <server.tool> [--arg k=v ...] [--json '{...}'] [--url <url>
 | `--arg <kv>` | array | 否 | 工具参数（可重复）。值会优先按 JSON 解析，否则作为字符串。 |
 | `--json <obj>` | string | 否 | 完整的 JSON 参数对象；与 --arg 合并（--arg 优先）。 |
 | `--query <text>` | string | 否 | \--arg query=<text> 的快捷方式（与许多 DashScope MCP 工具一致）。 |
-| `--url <url>` | string | 否 | 覆盖 MCP Endpoint URL（非百炼）。先尝试 Streamable HTTP，再在同一 URL 上回退到传统 SSE。 |
+| `--url <url>` | string | 否 | 可信的 MCP 会话端点，会收到 API Key。国际站必填。先尝试 Streamable HTTP，初始化返回 HTTP 404 或 405 时在同一 URL 上回退到传统 SSE。 |
 
 **示例**：调用指定 MCP 服务器上的工具并执行查询
 
@@ -534,6 +538,9 @@ bl mcp disconnect --server TextGenerateImage --agent cursor
 
 在各功能页也可查看对应用法，见 [Skill](../../../application-user-guide/agent-store/skill/introduction-to-skill.md)。
 
+-   默认情况下，`bl skill init`、`bl skill add` 和 `bl skill update` 会把 Skill 安装到 `~/.bailian/skills`，并链接到检测到的每个编程 Agent；执行 `bl config set --key skill_fanout --value false` 后只安装到 `~/.bailian/skills`，不链接 Agent。显式指定 `--agent <id>` 时仍会安装到该 Agent。
+-   advisor 的文档 wiki 静默同步只更新 `~/.bailian/skills` 副本；需要链接到 Agent 时显式运行 `bl skill add --name bailian-docs-llm-wiki`。
+
 <a id="bl-skill-init"></a>
 
 ### bl skill init
@@ -550,8 +557,9 @@ bl skill init
 
 该命令仅支持全局参数。
 
--   获取 Registry 索引并安装名称以 `bailian-` 开头的所有 Skill。
+-   获取 Registry 索引并安装名称以 `bailian-` 开头的全部 Skill。
 -   等价于：`bl skill add --all`（筛选为 `bailian-*` Skill）。
+-   默认安装到 `~/.bailian/skills` 并链接到检测到的每个编程 Agent；`skill_fanout` 为 `false` 时只保留在 `~/.bailian/skills`。
 
 <a id="bl-skill-add"></a>
 
@@ -571,8 +579,8 @@ bl skill add (--all | --name <name,...> | --code <code,...>) [--agent <agent|all
 | --- | --- | --- | --- |
 | `--all` | switch | 否 | 安装公共 OSS Registry 中的全部 Skill |
 | `--name <name,...>` | string | 否 | 公共 OSS Registry 中的 Skill 名称，以逗号分隔 |
-| `--code <code,...>` | string | 否 | 云端 OpenAPI Skill Code（由 `bl skill search` 返回），以逗号分隔 |
-| `--source <oss\|cloud>` | string | 否 | Skill 目录来源：oss 为公共注册表，cloud 为工作空间 OpenAPI |
+| `--code <code,...>` | string | 否 | 由 `bl skill search --source store` 返回的 Skill Code，以逗号分隔 |
+| `--source <oss\|store>` | string | 否 | Skill 目录来源：store 为北京工作空间端点的 Skill OpenAPI，oss 为公共注册表；国际站仅支持 oss |
 | `--agent <agent>` | string | 否 | 目标 Agent ID，或 all |
 | `--scope <user\|project>` | string | 否 | 安装范围（默认 user） |
 | `--skill-version <version>` | string | 否 | 安装并固定此版本 |
@@ -585,6 +593,10 @@ bl skill add (--all | --name <name,...> | --code <code,...>) [--agent <agent|all
 ```bash
 bl skill add --all
 ```
+
+-   国际站执行 `--name` 或 `--all` 时仅安装公共 OSS Skill，不检查或开通 MCP 依赖；可用 `--with-mcp false` 抑制警告。
+-   使用 `--dry-run` 可预览所选版本与开通的 MCP 服务。安装会开通未启用的依赖并可能产生费用；公共 OSS 包无需 API Key 即可安装，检查其声明的 MCP 服务需要百炼 API Key。
+-   显式指定 `--agent <agent>` 时始终安装到该 Agent，不受 `skill_fanout` 开关影响。
 
 <a id="bl-skill-get"></a>
 
@@ -629,20 +641,21 @@ bl skill get --code skill_example --with-mcp false
 
 ### bl skill search
 
-搜索云端 Skill 并显示其本地安装状态。需要 API Key 鉴权。
+搜索工作空间或公共 OSS Registry 中的 Skill 并显示本地安装状态。按来源需要 API Key 鉴权。
 
 **语法**
 
 <a id="code-block-43"></a>
 
 ```bash
-bl skill search [--keyword <text>] [--type official|private] [--page <n>] [--page-size <n>] [--limit <n>]
+bl skill search [--source oss|store] [--keyword <text>] [--type official|private] [--page <n>] [--page-size <n>] [--limit <n>]
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `--source <oss\|store>` | string | 否 | Skill 目录来源：store 为北京工作空间端点的 Skill OpenAPI，oss 为公共注册表；国际站仅支持 oss |
 | `--keyword <text>` | string | 否 | 按 Skill 名称和描述搜索 |
-| `--type <type>` | string | 否 | 按来源筛选：official、private（默认两者） |
+| `--type <type>` | string | 否 | 按 Skill 类型筛选（不区分大小写）；私有 Skill 仅来自 store |
 | `--page <n>` | number | 否 | 起始页码（默认：1） |
 | `--page-size <n>` | number | 否 | 每页结果数（1–100，默认：30） |
 | `--limit <n>` | number | 否 | 跨页最大结果数（默认一页） |
@@ -655,73 +668,114 @@ bl skill search [--keyword <text>] [--type official|private] [--page <n>] [--pag
 bl skill search --keyword pdf --type official
 ```
 
-<a id="bl-skill-list"></a>
-
-### bl skill list
-
-列出 Registry Skill，并与本地安装结果比较。默认使用云端目录。
-
-**语法**
+**示例**：搜索公共 OSS Registry 中的 Skill
 
 <a id="code-block-45"></a>
 
 ```bash
-bl skill list [--source oss|cloud] [--name <name,...>] [--code <code,...>] [--agent <agent|all>] [--scope user|project] [--status <s,...>]
+bl skill search --source oss --keyword bailian
+```
+
+-   使用 `--source store` 搜索时，需使用工作空间端点和百炼 API Key；国际站默认使用公共 OSS Registry。OSS 结果请用 `skill_name` 配合 `--name` 获取或安装。
+-   `page_start` 和 `page_end` 标识 10000 条记录窗口内请求的页；`installations` 列出已管理、缺失和未跟踪的位置。
+
+<a id="bl-skill-list"></a>
+
+### bl skill list
+
+列出 Registry Skill，并与本地安装结果比较。北京默认合并 store 与 OSS 结果，国际站默认使用公共 OSS Registry。
+
+**语法**
+
+<a id="code-block-46"></a>
+
+```bash
+bl skill list [--source oss|store] [--name <name,...> | --code <code,...>] [--agent <agent|all>] [--scope user|project] [--status <s,...>]
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--source <oss\|cloud>` | string | 否 | Skill 目录来源：oss 为公共注册表，cloud 为工作空间 OpenAPI（默认 cloud） |
+| `--source <oss\|store>` | string | 否 | Skill 目录来源：store 为北京工作空间端点的 Skill OpenAPI，oss 为公共注册表；国际站仅支持 oss |
 | `--name <name,...>` | string | 否 | 公共 OSS Registry 中的 Skill 名称，以逗号分隔 |
-| `--code <code,...>` | string | 否 | 云端 OpenAPI Skill Code，以逗号分隔 |
+| `--code <code,...>` | string | 否 | 由 `bl skill search --source store` 返回的 Skill Code，以逗号分隔 |
 | `--agent <agent>` | string | 否 | 目标 Agent ID，或 all |
 | `--scope <user\|project>` | string | 否 | 安装范围（默认 user） |
 | `--status <s,...>` | string | 否 | 按安装状态筛选，以逗号分隔 |
 
 **示例**：输出 JSON 格式的技能列表信息
 
-<a id="code-block-46"></a>
+<a id="code-block-47"></a>
 
 ```bash
 bl skill list --output json
 ```
 
--   STATUS：installed | outdated | not-installed | missing（Lock 中存在但目录已删除）| untracked（目录存在但未被管理）
+**示例**：以文本表格查看已安装和有更新的 Skill
+
+<a id="code-block-48"></a>
+
+```bash
+bl skill list --status installed,outdated --output text
+```
+
+**示例**：仅列出 Skill OpenAPI 中的 Skill
+
+<a id="code-block-49"></a>
+
+```bash
+bl skill list --source store
+```
+
+-   北京默认合并 store 与 OSS 结果：同名 Skill 保留独立行和安装状态，未跟踪路径只显示一次并标记为 `local`；仅查 OpenAPI 用 `--source store` 或 `--code`，仅查 OSS 用 `--source oss` 或 `--name`。
+-   北京下 `--workspace-id` 选择 Skill API 使用的工作空间，即使配置了公共 DashScope 地址；国际站默认使用公共 OSS Registry。
+-   JSON 输出中 `source` 值为 `store` 或 `oss`（原 `cloud`）；合并时 `registries.store` 与 `registries.oss` 分别给出两个目录的地址；`--status installed,outdated --output text` 的 `SOURCE` 列显示来源。
+-   STATUS：installed | outdated | not-installed | missing（Lock 中存在但目录已删除）| untracked（本地文件但无 Lock 记录）
 -   原有 OSS 脚本请改用 `bl skill list --source oss`。
 
 <a id="bl-skill-update"></a>
 
 ### bl skill update
 
-将已安装的 Skill 更新到 Registry 最新版本。默认使用云端目录。
+将已安装的 Skill 从其原始来源更新到最新版本。按来源需要 API Key 鉴权。
 
 **语法**
 
-<a id="code-block-47"></a>
+<a id="code-block-50"></a>
 
 ```bash
-bl skill update [--all] [--name <name,...>] [--code <code,...>] [--agent <agent|all>] [--scope user|project] [--diff]
+bl skill update [--name <name,...> | --code <code,...> | --all] [--source oss|store] [--agent <agent|all>] [--scope user|project] [--diff]
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--all` | switch | 否 | 更新当前范围内全部已安装的公共 OSS Skill |
+| `--all` | switch | 否 | 更新当前范围内全部已安装的 Skill（默认） |
 | `--name <name,...>` | string | 否 | 要更新的公共 OSS Skill 名称，以逗号分隔 |
-| `--code <code,...>` | string | 否 | 要更新的云端 Skill Code，以逗号分隔 |
-| `--source <oss\|cloud>` | string | 否 | Skill 目录来源：oss 为公共注册表，cloud 为工作空间 OpenAPI |
+| `--code <code,...>` | string | 否 | 要更新的 Skill Code（由 `bl skill search --source store` 返回），以逗号分隔 |
+| `--source <oss\|store>` | string | 否 | Skill 目录来源：store 为北京工作空间端点的 Skill OpenAPI，oss 为公共注册表；国际站仅支持 oss |
 | `--agent <agent>` | string | 否 | 目标 Agent ID，或 all |
 | `--scope <user\|project>` | string | 否 | 安装范围（默认 user） |
 | `--diff` | switch | 否 | 显示变更文件，或在预览中显示待下载内容 |
 
 **示例**：更新全部已安装的技能至最新版本
 
-<a id="code-block-48"></a>
+<a id="code-block-51"></a>
 
 ```bash
 bl skill update --all
 ```
 
--   未指定选择器时，更新当前范围内已安装的云端 Skill。原有 OSS 脚本请改用 `bl skill update --all`。
+**示例**：仅更新已安装的 OSS Skill
+
+<a id="code-block-52"></a>
+
+```bash
+bl skill update --name all
+```
+
+-   文本输出列出每个上报 Agent 的状态、原因和安装路径；完整结构化报告请用 `--output json`。
+-   默认与 `--all` 在北京同时更新 store 与 OSS Skill，存在 store 安装时需要 API Key；国际站仅更新 OSS Skill。仅更新 OSS 用 `--name all` 或 `--source oss`，仅更新 store 用 `--source store`。
+-   其他 Skill 命令会从所选来源检查未固定版本的安装是否有更新，并在 stderr 提示可用更新；移除命令离线使用缓存的检查结果。
+-   遵循 `skill_fanout` 开关：设为 `false` 时只更新 `~/.bailian/skills` 副本，不链接编程 Agent。
 
 <a id="bl-skill-remove"></a>
 
@@ -731,20 +785,32 @@ bl skill update --all
 
 **语法**
 
-<a id="code-block-49"></a>
+<a id="code-block-53"></a>
 
 ```bash
-bl skill remove --name <all|name,...>
+bl skill remove (--name <all|name,...> | --code <code,...>) [--source oss|store] [--agent <agent|all>] [--scope user|project]
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `--name <all\|name,...>` | string | 是 | 要移除的 Skill：all 或以逗号分隔的 Skill 名称 |
+| `--name <all\|name,...>` | string | 否 | 要移除的 Skill：all 或以逗号分隔的 Skill 名称 |
+| `--code <code,...>` | string | 否 | 要移除的 Skill Code（由 `bl skill search --source store` 返回），以逗号分隔 |
+| `--source <oss\|store>` | string | 否 | Skill 目录来源：store 为北京工作空间端点的 Skill OpenAPI，oss 为公共注册表；国际站仅支持 oss |
+| `--agent <agent>` | string | 否 | 目标 Agent ID，或 all |
+| `--scope <user\|project>` | string | 否 | 安装范围（默认 user） |
 
 **示例**：移除本地指定名称的技能
 
-<a id="code-block-50"></a>
+<a id="code-block-54"></a>
 
 ```bash
 bl skill remove --name spark-video
+```
+
+**示例**：移除本地全部技能
+
+<a id="code-block-55"></a>
+
+```bash
+bl skill remove --name all
 ```

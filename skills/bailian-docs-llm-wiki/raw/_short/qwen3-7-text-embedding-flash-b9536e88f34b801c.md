@@ -44,6 +44,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen3-7-text-embedding-flash
 | 计费项 | 价格（元） | 单位 |
 | --- | --- | --- |
 | 文本输入 | 0.125 | 每百万tokens |
+| Batch调用（OpenAI兼容） | 0.063 | 每百万tokens |
 
 <a id="限流"></a>
 

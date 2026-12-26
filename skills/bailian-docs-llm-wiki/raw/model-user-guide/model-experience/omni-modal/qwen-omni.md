@@ -2792,7 +2792,7 @@ curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode
 
 在语音客服场景中，先通过 ASR 转写、再调用文本模型识别意图，需要串行等待两次模型处理，且仅凭文字难以识别语气中的情绪。Omni 可直接分析音频，一次返回转写、意图和情绪，供下游业务处理。
 
-以下示例使用 `qwen3.8-omni-flash` 的 JSON Mode，并关闭思考。提示词定义三个字段：`asr` 为转写文本，`intent` 为意图，`emotion` 为情绪。
+`qwen3.8-omni-flash` 支持 JSON Mode，无需关闭思考，目前不支持 JSON Schema。以下示例演示关闭思考时的调用方式；JSON Mode 同样支持在开启思考时使用。提示词定义三个字段：`asr` 为转写文本，`intent` 为意图，`emotion` 为情绪。
 
 > **说明**
 >

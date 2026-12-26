@@ -1092,6 +1092,6 @@ for item in result["output"]["results"]:
 
 -   热词列表的创建、查询、更新和删除等操作，参见[热词管理 API](../../../../model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-http-api.md)。
     
--   热词管理 SDK：[Java SDK](../../../../model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-java-sdk.md)、[Python SDK](../../../../model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-python-sdk.md)。
+-   热词管理 SDK：[Java SDK](../../../../model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-java-sdk.md)、[Go SDK](../../../../model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-go-sdk.md)、[Python SDK](../../../../model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-python-sdk.md)。
     
 -   模型调用 API：[Qwen-Audio-ASR-Message 客户端事件](../../../../_short/qwen-asr-message-client-events-1721a061cc8750e6.md)、[Qwen-Audio-ASR-Streaming 客户端事件](../../../../_short/qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md)、[Qwen-Audio-ASR-Filetrans HTTP API](../../../../_short/qwen-audio-asr-filetrans-http-api-e0184f38f9d98459.md)、[Qwen-Audio-ASR HTTP API](../../../../_short/qwen-audio-asr-http-api-90b9d62787e911f4.md)。

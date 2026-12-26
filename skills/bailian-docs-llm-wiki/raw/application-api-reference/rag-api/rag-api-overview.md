@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-overview
 
 # 服务地址、协议与接口清单
 
-Knowledge API（原RAG API）的服务地址、协议约定、请求格式、接口清单、限流规则，以及与阿里云 OpenAPI 的区别。
+Knowledge API（原 RAG API）的服务地址、协议约定、请求格式、接口清单、限流规则，以及与阿里云 OpenAPI 的区别。
 
 [选择鉴权方式](#h-ragapi-overview-openapi) · [服务地址](#h-ragapi-overview-endpoint) · [响应格式](#h-ragapi-overview-response) · [接口清单](#h-ragapi-overview-list)
 
@@ -273,8 +273,8 @@ https://llm-xxxxxxxxxxxx.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/r
 
 | 接口 | 说明 |
 | --- | --- |
-| [Agent 管理概述](rag-api-agents.md) | Knowledge（原RAG） Agent 实例的全生命周期管理 API |
-| [创建 Agent](rag-api-agents/rag-api-agent-create.md) | 创建一个新的 Knowledge（原RAG） Agent，初始状态为 draft |
+| [Agent 管理概述](rag-api-agents.md) | Knowledge（原 RAG） Agent 实例的全生命周期管理 API |
+| [创建 Agent](rag-api-agents/rag-api-agent-create.md) | 创建一个新的 Knowledge（原 RAG） Agent，初始状态为 draft |
 | [更新 Agent](rag-api-agents/rag-api-agent-update.md) | 更新 Agent 的名称、描述或草稿配置 |
 | [发布 Agent](rag-api-agents/rag-api-agent-deploy.md) | 将 beta 草稿发布为新版本 |
 | [删除 Agent](rag-api-agents/rag-api-agent-delete.md) | 软删除 Agent，标记状态为 deleted |

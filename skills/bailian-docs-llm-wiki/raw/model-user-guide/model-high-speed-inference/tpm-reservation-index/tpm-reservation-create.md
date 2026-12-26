@@ -371,7 +371,7 @@ curl -X POST https://dashscope.aliyuncs.com/compatible-mode/v1/responses \
 
 > **说明**
 >
-> 输入与输出 TPM 均可调整为 **0**（归零）：归零后停止产生容量费用，专属模型 code 保留，可通过扩容恢复调用。缩容与归零按减配结算退费，惩罚系数为已使用不超过 30 天 **1.2**、超过 30 天 **1.0**，详见[缩容](../../test-1/tpm-reservation-billing.md#tpm-billing-scaledown-h3)。惩罚系数仅预付费实例适用；后付费实例删除即停止计费，不产生退款。
+> 输入与输出 TPM 均可调整为 **0**（归零）：归零后停止产生容量费用，专属模型 code 保留，可通过扩容恢复调用。缩容与归零按减配结算退费，已使用部分按小时结算：订单周期未完成按 **1.2**，仅当单次购买超过 30 天且已使用超过 30 天时免罚（**1.0**），详见[缩容](../../test-1/tpm-reservation-billing.md#tpm-billing-scaledown-h3)。惩罚系数仅预付费实例适用；后付费实例删除即停止计费，不产生退款。
 
 <a id="续订"></a>
 
@@ -402,7 +402,7 @@ curl -X POST https://dashscope.aliyuncs.com/compatible-mode/v1/responses \
 
 > **警告**
 >
-> **退订不可恢复**：退订后专属模型 code 失效，已有请求回退至公共资源。退费按惩罚系数结算（已使用不超过 30 天 **1.2**、超过 30 天 **1.0**），详见[退订](../../test-1/tpm-reservation-billing.md#tpm-billing-unsubscribe-h3)。
+> **退订不可恢复**：退订后专属模型 code 失效，已有请求回退至公共资源。退费按惩罚系数结算（订单周期未完成按 **1.2**；仅当单次购买超过 30 天且已使用超过 30 天时免罚；未生效订单退订无罚则、全额退款），详见[退订](../../test-1/tpm-reservation-billing.md#tpm-billing-unsubscribe-h3)。
 
 <a id="修改溢出策略"></a>
 

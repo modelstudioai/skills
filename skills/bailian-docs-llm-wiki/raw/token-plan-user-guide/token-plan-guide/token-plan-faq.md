@@ -221,13 +221,23 @@ Token Plan 套餐本身不提供试用额度，也不包含免费赠送的 Token
 -   个人版：登录[百炼控制台 Token Plan](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan) 页面，在订阅管理中关闭自动续费。
 -   团队版：登录[费用中心 > 续费管理](https://usercenter2.aliyun.com/finance/renew-manage)，找到 Token Plan 团队版订单，关闭自动续费。
 
+<a id="token-plan-续费后-为什么月额度没有立即恢复"></a>
+
+<a id="tpf-h-renew-quota"></a>
+
+### Token Plan 续费后，为什么月额度没有立即恢复？
+
+如果当前订阅月还没结束，手动续费或自动续费只会延长订阅有效期，月额度不会立即重置。即使本月额度已经用完，也要等到下一个订阅月开始时，套餐月额度才会恢复。
+
+重置日期取决于订阅日期。您可以[查看套餐生效时间](#tpf-h-effect-time)，确认下一个订阅月何时开始。
+
 <a id="续费后需要重新配置-api-key-吗"></a>
 
 <a id="tpf-h-renew-apikey"></a>
 
 ### 续费后需要重新配置 API Key 吗？
 
-不需要。续费、订阅到期后重新购买、退订坐席后重新购买均不会变更已分配坐席的 API Key；订阅到期或退订期间 API Key 暂时不可用，续费或重新购买成功后即恢复可用。
+不需要。续费、订阅到期后重新购买、退订坐席后重新购买均不会变更已创建的 API Key；订阅到期或退订期间全部 API Key 暂时不可用，续费或重新购买成功后即恢复可用。
 
 <a id="如何查看套餐的生效时间和剩余天数"></a>
 
@@ -329,13 +339,53 @@ Token Plan 仅限在编程工具和智能体工具（如 Claude Code、Grok Buil
 
 不可以。Token Plan 个人版限单人使用，不允许多人共用同一账号或 API Key。如需多人协作，请使用 Token Plan 团队版。
 
+<a id="个人版和团队版最多可以创建多少个-api-key"></a>
+
+<a id="tpf-h-multi-key-limit"></a>
+
+### 个人版和团队版最多可以创建多少个 API Key？
+
+个人版每个阿里云账号最多创建 5 个 API Key，团队版每个席位最多创建 5 个 API Key。第一个 API Key 为主 API Key，后续创建的为副 API Key。
+
+<a id="主-api-key-和副-api-key-有什么区别"></a>
+
+<a id="tpf-h-main-derived-key"></a>
+
+### 主 API Key 和副 API Key 有什么区别？
+
+全部 API Key 共享同一订阅或席位的 Credits 额度，调用模型时功能相同。主 API Key 支持编辑名称、修改描述和重置，不可删除；副 API Key 支持编辑名称、修改描述、重置和删除。
+
+<a id="重置主-api-key-会影响副-api-key-吗"></a>
+
+<a id="tpf-h-reset-main-key"></a>
+
+### 重置主 API Key 会影响副 API Key 吗？
+
+不会。每个 API Key 可以单独重置，重置后仅当前 API Key 的旧值立即失效，不影响同一订阅或席位下的其他 API Key。新 API Key 只在重置后完整显示一次。
+
+<a id="在哪里管理多个-api-key"></a>
+
+<a id="tpf-h-manage-multi-key"></a>
+
+### 在哪里管理多个 API Key？
+
+个人版在控制台**我的订阅**页面的**套餐专属 API Key**区域点击**全部API Key**，进入[API Key 管理页](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。团队版在**成员管理**页面的**API Key**列点击**更多**，进入同一页面的团队版页签。创建按钮显示当前已创建数量，达到 5 个后置灰并提示 `最多可创建5个Key`。
+
+<a id="删除-api-key-后有什么影响"></a>
+
+<a id="tpf-h-delete-key"></a>
+
+### 删除 API Key 后有什么影响？
+
+主 API Key 不可删除。副 API Key 删除后立即失效且无法找回，使用该 API Key 的应用将无法访问；同一订阅或席位下的其他 API Key 不受影响。
+
 <a id="可以在多台设备上使用同一个-api-key-吗"></a>
 
 <a id="tpf-h-multi-device"></a>
 
 ### 可以在多台设备上使用同一个 API Key 吗？
 
-可以。同一个 API Key 可以配置到本人的多台设备上使用，但仅限本人使用。重置 API Key 会使旧 Key 立即失效，届时需在全部设备上更新为新 Key；建议仅在 Key 泄露时重置。
+可以。同一个 API Key 可以配置到本人的多台设备上使用，但仅限本人使用。重置 API Key 会使该 Key 的旧值立即失效，届时需在全部设备上更新为新 Key；同一订阅或席位下的其他 API Key 不受影响。也可以为不同设备或工具创建不同的 API Key，单独重置或删除。
 
 <a id="最多支持多少个-agent-并发"></a>
 

@@ -16,7 +16,7 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index
 
 无需发布检索服务。在北京地域使用[同一业务空间的 API Key 和空间 ID](../rag-api-authentication.md)。使用 AccessKey 签名的 SDK 请参见 [OpenAPI Retrieve](../../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md)。
 
-[请求体](#body) · [请求示例](#examples) · [过滤条件](#filters) · [返回结果](#result)
+[请求体](#body) · [请求示例](#examples) · [过滤条件](#filters) · [返回结果](#result) · [文档权限](#h-ragapi-retrieve-acl)
 
 <a id="请求体"></a>
 
@@ -695,8 +695,40 @@ data.isDowngrade
 }
 ```
 
-需要按员工身份隔离文档时，请参见[企业版知识检索服务的 ACL 配置](knowledgesearch.md#h-ragapi-knowledge-search-acl)。本页的单库检索示例没有传入员工身份，不能用来验证文档访问权限。
+<a id="企业版知识库-acl"></a>
 
-通过检索服务配置多库路由或重排序时，请[发布检索服务](../../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-retrieval.md)并调用 [Search](knowledgesearch.md)。已有 AccessKey 签名客户端时，也可以在 [OpenAPI Retrieve](../../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md#api-detail-36) 中设置 `EnableReranking` 开启单库重排序。这个字段属于签名接口。
+<a id="h-ragapi-retrieve-acl"></a>
+
+## 企业版知识库 ACL
+
+单库检索（`POST /api/v1/indices/rag/index/retrieve`）支持对企业版知识库（`enterprise-pro`）执行文档级权限过滤。通过可选请求头 `X-DashScope-Rag-IdentityTags` 传入用户身份标签，值为 JSON 数组字符串，例如 `["u:dtalk:10086","d:dtalk:4521"]`。
+
+-   单次请求最多传入 100 个身份标签，单个标签最长 512 个字符。
+-   身份标签必须由业务服务端构造并注入，禁止由终端拼接。
+-   省略该请求头时按公开身份处理，只能命中公开文档。
+-   对标准版或旗舰版等非企业版知识库传入身份标签会返回 `AclNotEnabled`。
+
+设置 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY`，将 `YOUR_INDEX_ID` 换成[企业版知识库 ID](../rag-api-knowledge-base/rag-api-list-indices.md)。
+
+需要按员工身份隔离文档时，可保持请求体不变，分别使用匹配、不匹配的身份标签以及省略请求头进行[权限验证](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-acl.md#verify-search-acl)。详见[企业版知识库 ACL](../../../application-user-guide/agent-context/knowledge-base/best-practices/rag-acl.md)和[ACL 端到端实践](../../../application-user-guide/agent-context/knowledge-base/best-practices/acl-best-practice.md)。
+
+传入身份标签
+
+<a id="code-block-7"></a>
+
+```bash
+printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+  curl -q -sS --max-time 45 -H @- \
+    -H "Content-Type: application/json" \
+    -H 'X-DashScope-Rag-IdentityTags: ["u:dtalk:10086","d:dtalk:4521"]' \
+    "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/retrieve" \
+    --data '{
+  "index_id": "YOUR_INDEX_ID",
+  "query": "星野A17手机的价格是多少？",
+  "rerank_top_n": 2
+}'
+```
+
+通过检索服务配置多库路由或重排序时，请[发布检索服务](../../../application-user-guide/agent-context/knowledge-base/service/rag-knowledge-retrieval.md)并调用 [Search](knowledgesearch.md)。已有 AccessKey 签名客户端时，也可以在 [OpenAPI Retrieve](../../../_short/api-bailian-2023-12-29-retrieve-c8e6b8d718a30a84.md#api-detail-36) 中设置 `EnableReranking` 开启单库重排序（该字段仅适用于 OpenAPI AccessKey 签名接口）。
 
 需要生成回答时使用 [Chat](knowledgechat.md)。完整代码见[Python、cURL 和 Node.js 示例](../../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md#fa1aa9ede9zck)。

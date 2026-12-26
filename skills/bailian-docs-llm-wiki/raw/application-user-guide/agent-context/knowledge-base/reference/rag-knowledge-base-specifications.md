@@ -6,7 +6,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-base-specifica
 
 查询业务空间、知识库、数据集、文件、切片、服务和 API 的使用限制。
 
-按对象查看限制。文件接入步骤见[选择数据集并接入文件](../data-connection-overview/data-connection.md)，接口频率限制见[限流与退避](../../../../application-api-reference/rag-api/rag-api-rate-limits.md)，规格和存储费用见[Knowledge（原RAG） 计费](../../../agent-billing/billing-for-knowledge-base.md)。
+按对象查看限制。文件接入步骤见[选择数据集并接入文件](../data-connection-overview/data-connection.md)，接口频率限制见[限流与退避](../../../../application-api-reference/rag-api/rag-api-rate-limits.md)，规格和存储费用见[Knowledge（原 RAG） 计费](../../../agent-billing/billing-for-knowledge-base.md)。
 
 <a id="空间与知识库"></a>
 

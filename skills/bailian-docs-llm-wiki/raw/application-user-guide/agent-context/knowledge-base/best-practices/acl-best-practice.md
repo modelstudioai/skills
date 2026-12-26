@@ -145,6 +145,10 @@ curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/connecto
 
 在**Agent → Knowledge** 下分别创建[知识检索](../service/rag-knowledge-retrieval.md)和[知识问答](../service/rag-knowledge-qa.md)服务，绑定步骤 3 的知识库，完成配置并点击**发布**。分别保存两个服务的 `agent_id`，不要用知识库 ID 替代。
 
+> **警告**
+>
+> 如需全范围严格按员工身份隔离，请勿在同一检索服务（Search）或问答服务（Chat）中混绑企业版与标准版或旗舰版知识库。混绑时仅企业版知识库执行 ACL 过滤，标准版或旗舰版知识库不执行过滤，其资料仍可能返回。
+
 在检索调试面板输入标签前缀（仅支持前缀匹配），搜索并多选 `u:dtalk:10086`、`d:dtalk:4521` 等实际身份标签。用同一问题测试财务员工和非财务员工。切换员工时清空上次选择，再选新员工的完整标签集。确认财务员工能命中《付款复核单》，非财务员工不能命中。如果财务员工也未能检索到《付款复核单》，请先确认索引构建和权限回填已完成，再判断 ACL 过滤是否生效。
 
 <a id="步骤-5-在业务服务端接入检索与问答"></a>
@@ -213,6 +217,8 @@ def request_headers(employee):
 
 ### 调用知识检索
 
+直接检索企业版知识库时，也可调用[单库检索（Retrieve）](../../../../application-api-reference/rag-api/knowledge/rag-api-retrieve.md#h-ragapi-retrieve-acl)，无需发布检索服务。复用 `request_headers(employee)` 注入 `X-DashScope-Rag-IdentityTags` 请求头，并按接口要求传入知识库 ID。省略身份请求头时按公开身份处理，只能命中公开文档。
+
 [知识检索](../../../../application-api-reference/rag-api/knowledge/knowledgesearch.md)使用检索服务 ID。HTTP 成功不等于业务成功，同时检查 `success` 和 `code`，避免把接口失败当成零召回。
 
 <a id="code-block-5"></a>
@@ -237,7 +243,7 @@ def search(employee, question):
 
 ### 调用流式知识问答
 
-[知识问答](../../../../application-api-reference/rag-api/knowledge/knowledgechat.md)使用问答服务 ID。下面按空行拆分 SSE 事件，检查错误帧，只输出 `generating` 阶段的回答文本，不把规划内容或工具返回直接发给客户端。问答服务内部每次召回都使用本次请求的身份。
+[知识问答](../../../../application-api-reference/rag-api/knowledge/knowledgechat.md)使用问答服务 ID，支持单库与多库绑定。下面按空行拆分 SSE 事件，检查错误帧，只输出 `generating` 阶段的回答文本，不把规划内容或工具返回直接发给客户端。对企业版知识库，问答服务内部每次召回都使用本次请求的身份，检索召回、引用（citations）、工具输出（tool outputs）与生成内容（generated content）均在 ACL 过滤保障范围内，无权文档不会进入模型上下文或泄露到上述任一环节。
 
 <a id="code-block-6"></a>
 
@@ -315,7 +321,7 @@ def chat(employee, question):
 | 必测场景 | 操作 | 通过标准 |
 | --- | --- | --- |
 | 授权员工 | 用财务员工的完整标签请求检索和问答 | 命中《付款复核单》，回答包含 `FIN-4827`，来源正确。 |
-| 未授权员工 | 换成不具备任何匹配授权的员工 | 受限文档零召回，回答不含复核码，引用中没有该文档。 |
+| 未授权员工 | 换成不具备任何匹配授权的员工 | 受限文档零召回，回答不含复核码，引用和工具输出中没有该文档。 |
 | 不传请求头 | 在受控测试中省略 `X-DashScope-Rag-IdentityTags`，保留 API Key | 仅命中公开文档，能查《报销指南》，不能查复核码。 |
 | 钉钉源端撤权 | 把《付款复核单》改为仅授权另一部门，移除 `4521`，保留非空受限权限。同步后用原员工复测 | `describeFile` 和索引权限详情均不再包含原授权；原员工不能召回、引用该文档或获得复核码。 |
 
@@ -323,7 +329,7 @@ def chat(employee, question):
 
 再用原员工的[旧会话](../service/multi-turn-chat.md)追问同一复核码，并新建会话对照。两次都不应返回该值、受限切片或引用。
 
--   **检索入口**：`chunklist` 是管理视图，不执行 ACL 过滤，不能用于业务检索。标准版或旗舰版传入身份标签会报 `AclNotEnabled`，不要移除请求头重试受限查询。
+-   **检索入口**：`chunklist` 是管理视图，不执行 ACL 过滤，不能用于业务检索。单库直接调用标准版或旗舰版，或检索、问答服务仅绑定非企业版知识库时，传入身份标签会报 `AclNotEnabled`，不要移除请求头重试受限查询。
 -   **存量升级**：标准版或旗舰版升级为企业版后不可降回原规格。升级可能导致短暂服务中断，权限回填期间部分文档暂不可见。生产业务不能中断时，新建企业版库并行导入，完成上述验收后再切换服务流量。
 
 <a id="清理测试资源"></a>

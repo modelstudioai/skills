@@ -575,6 +575,8 @@ parameters.agent\_options.kb\_search\_configs
 `search_filters` 追加收窄（AND 合并），其余开放调优字段按字段覆盖。  
 字段说明见[kb\_search\_configs\[\]](knowledgechat.md#section-kb-search-configs)。
 
+在知识库中将[切片检索标记](../rag-api-chunks/rag-api-update-chunk.md#kb-in-isDisplayedChunkContent)更新为 `false` 后，语义检索会自动排除该切片，无需修改问答服务配置。翻页和章节精读仍可能读取该切片，请勿用此标记控制访问权限。
+
 示例：`[{"id":"kb_xxxxxxxx","rerank_top_n":3,"search_filters":[{"tags":["标签A"]}]}]`
 
 子字段（9）
@@ -1472,7 +1474,7 @@ for line in resp.iter_lines():
 
 > **说明**
 >
-> 计费比例与有效期以百炼官方文档[上下文缓存](../../../model-user-guide/model-experience/text-generation-model/context-cache.md)、[显式缓存最佳实践](../../../model-user-guide/use-cases/explicit-cache-guide.md)及控制台账单为准。内部实测隐式缓存命中率约为显式缓存的 75%，仅供参考，非官方指标。
+> 计费比例与有效期以百炼官方文档[上下文缓存](../../../model-user-guide/model-experience/text-generation-model/context-cache.md)、[显式缓存最佳实践](../../../model-user-guide/use-cases/explicit-cache-guide.md)及控制台账单为准。
 
 <a id="开启显式缓存"></a>
 
@@ -1551,15 +1553,15 @@ curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/kno
 
 | 场景 | 原因 |
 | --- | --- |
-| 一次性单轮短问答 | 只创建、不命中，白付 25% 创建溢价 |
+| 一次性单轮短问答 | 仅触发缓存创建而无法命中，缓存创建按输入单价的 125% 计费，且未获得后续命中优惠 |
 | 前缀不足 1024 Token | 达不到最小缓存长度，不会产生缓存 |
 | 请求间隔超过 5 分钟的低频调用 | 显式缓存 5 分钟过期，下次请求必然重新创建 |
-| 多模态文档场景的跨请求复用 | 图片内容块参与前缀计算，跨请求容易因图片块变化而缓存失效；此类场景建议只指望单请求内的收益 |
+| 多模态文档场景的跨请求复用 | 图片内容块参与前缀计算，跨请求容易因图片块变化而缓存失效；此类场景建议仅关注单次请求内的缓存收益 |
 | 每次会话都换知识库 / 换问答服务配置 | 前缀（含表结构、知识库信息）不同，无法复用 |
 
 > **说明**
 >
-> 上述“不建议”仅指显式缓存收益不划算。若服务运行在 qwen3.6-plus 上（不支持隐式缓存），不开启 `enable_cache_control` 并不会退化成隐式缓存兜底，而是完全没有缓存。若这些场景仍希望有一定缓存收益，可评估后照常开启。
+> 上述“不建议”仅指显式缓存的投入产出比不理想。若服务运行在 qwen3.6-plus 上（不支持隐式缓存），不开启 `enable_cache_control` 不会回退到隐式缓存，而是完全不启用缓存。若这些场景仍希望获得缓存收益，可在评估成本后按需开启。
 
 <a id="查看缓存命中"></a>
 
@@ -1593,7 +1595,7 @@ curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/kno
 
 ### 注意事项
 
-1.  **两种缓存互斥**：传了 `enable_cache_control: true` 即走显式缓存，不再走隐式缓存。qwen3.6-plus 上不存在隐式缓存，服务运行在该模型上时不开启就是无缓存，而非“退化成隐式”。
+1.  **两种缓存互斥**：设置 `enable_cache_control: true` 后，服务仅使用显式缓存。qwen3.6-plus 不支持隐式缓存。如果使用该模型且未开启显式缓存，服务不会使用缓存。
 2.  **首轮无命中是正常的**：任何缓存首次都需要先创建，`cached_tokens=0` 不代表功能异常。
 3.  **显式缓存 5 分钟有效期**：每次命中会重置为 5 分钟；用户长时间不发问，下一次请求会重新创建缓存。
 4.  **工具定义变化会导致缓存失效**：工具定义作为 system prompt 的一部分参与缓存计算。结构化知识库携带 `search_filters` 时会屏蔽 `execute_sql` 工具——同一会话中 filter 时有时无会改变工具列表，进而导致 system 前缀无法命中。建议同一会话内保持 `kb_search_configs` 稳定。
@@ -1611,7 +1613,7 @@ curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/kno
 
 1.  在请求中加上 `enable_cache_control: true`，用一个会触发多轮检索的复杂问题跑一次，观察终结帧 `cached_tokens` 是否大于 0；
 2.  再用同一会话连续追问 2-3 轮（间隔控制在 5 分钟内），观察 `cached_tokens` 是否随历史增长而增大，并对比首包延迟；
-3.  与不传该参数的同样请求做 A/B 对比，记录两组实际 `cached_tokens`、首包延迟和账单。当前默认模型 qwen3.8-max 支持隐式缓存，不传该参数的基线也可能命中，不应预设为 0。按「适用场景」的判据决定是否常态开启。
+3.  与不传该参数的同样请求做 A/B 对比，记录两组实际 `cached_tokens`、首包延迟和账单。当前默认模型 qwen3.8-max 支持隐式缓存，不传该参数的基线也可能命中，不应预设为 0。结合「适用场景」中的判断条件决定是否常态开启。
 
 <a id="企业版知识库-acl"></a>
 
@@ -1619,11 +1621,13 @@ curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/kno
 
 ## 企业版知识库 ACL
 
-企业版知识库（`enterprise-pro`）支持文档级权限过滤。通过请求头 `X-DashScope-Rag-IdentityTags` 传入用户身份标签，值为 JSON 数组字符串，例如 `["u:dtalk:10086","d:dtalk:4521"]`。Agent 在问答过程中每次检索都按同一身份过滤，无权文档不会进入模型上下文。
+企业版知识库（`enterprise-pro`）支持文档级权限过滤，适用于绑定企业版知识库的单库或多库问答服务。通过可选请求头 `X-DashScope-Rag-IdentityTags` 传入用户身份标签，值为 JSON 数组字符串，例如 `["u:dtalk:10086","d:dtalk:4521"]`。对企业版知识库，Agent 在问答过程中每次检索都按同一身份过滤。检索召回、引用（citations）、工具输出（tool outputs）与生成内容（generated content）均在 ACL 过滤保障范围内，无权文档不会进入模型上下文或泄露到上述任一环节。
 
 -   身份标签必须由业务服务端构造并注入，不能由终端拼接。
--   不传身份标签时按公开身份处理，只能命中公开文档。
--   对非企业版知识库传入身份标签会返回 `AclNotEnabled`。
+-   单次请求最多传入 100 个身份标签，单个标签最长 512 个字符。
+-   对企业版知识库，不传身份标签时按公开身份处理，只能命中公开文档。
+-   问答服务仅绑定非企业版知识库时，传入身份标签会返回 `AclNotEnabled`。
+-   **多规格混绑**：同一问答服务同时绑定企业版与标准版或旗舰版知识库时，系统按知识库规格区分处理。仅企业版知识库执行 ACL 过滤，标准版或旗舰版知识库不执行过滤，其资料仍可能返回。如需全范围严格按身份隔离，请勿混绑非企业版知识库。
 
 将 `{workspaceId}` 替换为业务空间 ID，`parameters.agent_options.agent_id` 替换为已发布的问答服务 ID。以下示例以钉钉用户 `10086` 和所属部门 `4521` 的身份发起问答，使用 `-N` 逐帧查看 SSE 响应：
 
@@ -1656,13 +1660,17 @@ curl -N -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/
 
 ## 错误码
 
-先检查 HTTP 状态和响应类型，鉴权等错误可能在 HTTP 层返回。收到 SSE 流后，同时检查 `event: error` 和 `data:` 中的错误 JSON（`code`、`message`、`request_id`）。即使 HTTP 状态码为 400，也要读取 SSE 的 `data:`，才能区分服务不存在和服务尚未发布。详细处理方式见[错误判断](../rag-api-errors.md#parse-error)。
+设置 `stream=true` 时，先检查 HTTP 状态和 `Content-Type`。即使收到 HTTP 400，也要读取响应体以区分服务不存在和服务尚未发布。
 
-以下是服务尚未发布时的 SSE 错误节选。即使没有 `event: error`，也要检查 `data:` 中的 `code`。
+-   `text/event-stream`：应用层错误帧包含 `event: error`。解析 `data:` 后的 JSON，读取 `code`，并保留返回的 `message` 和 `request_id`。
+-   `application/json`：网关可能在建立事件流前拒绝请求。按[错误判断](../rag-api-errors.md#parse-error)解析 JSON 响应体。
+
+每个 SSE 事件以空行结束（使用 LF 时，最后一行以 `\n\n` 结尾）。以下是问答服务尚未发布时的错误帧节选。
 
 <a id="code-block-9"></a>
 
 ```text
+event: error
 data: {"code":"AgentApp.NotPublished"}
 ```
 
@@ -1673,4 +1681,4 @@ data: {"code":"AgentApp.NotPublished"}
 | 401 | InvalidApiKey | 鉴权失败，API Key 无效或缺失。 |
 | 400 | AgentApp.NotFound | 找不到问答服务。核对 agent\_id 和业务空间。 |
 | 400 | AgentApp.NotPublished | 问答服务尚未发布。先发布服务，再使用该服务的 agent\_id 调用。 |
-| 500 | AgentApp.NotFound | 服务端也可能在 HTTP 500 的 SSE 错误帧中返回此码。请核对服务 ID 和发布状态。 |
+| 500 | InternalError | 服务内部错误。请稍后重试。 |

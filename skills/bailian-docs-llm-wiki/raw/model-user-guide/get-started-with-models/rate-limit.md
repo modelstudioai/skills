@@ -181,7 +181,7 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 未纳入同步动态限流的模型采用静态限流，规则如下：
 
--   **固定限流值**：每个模型有固定的 RPM 与 TPM 限流值，各模型相互独立。
+-   **固定限流值**：各模型的限流值固定且相互独立。部分语音模型还限制同时处理的请求数（并发数）。
 -   **秒级执行**：限流除按分钟级 RPM/TPM 外，还可能按秒级 RPS（RPM/60）与 TPS（TPM/60）执行，短时间内的请求爆发即使未超出分钟级上限也可能触发限流。
 -   **触发与恢复**：超出限制时请求被拒绝并返回 429 错误，通常在一分钟内自动恢复，具体错误信息分类参见[为什么触发限流？](#08b8421697cff)与[错误码](../../model-api-reference/preparations/error-code.md)。
 
@@ -793,7 +793,7 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>5,000</p></td><td><p><a href="#sec-tier-h2">动态限流</a></p></td></tr><tr><td><p>glm-5.3</p></td><td><p>15,000</p></td><td><p><a href="#sec-tier-h2">动态限流</a></p></td></tr><tr><td><p>glm-5.2</p></td><td><p>500</p></td><td><p>2,000,000</p></td></tr><tr><td><p>glm-5.1</p></td><td><p>500</p></td><td><p>1,000,000</p></td></tr><tr><td><p>glm-5</p></td><td><p>500</p></td><td><p>1,000,000</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>5,000</p></td><td><p><a href="#sec-tier-h2">动态限流</a></p></td></tr><tr><td><p>glm-5.3</p></td><td><p>15,000</p></td><td><p><a href="#sec-tier-h2">动态限流</a></p></td></tr><tr><td><p>glm-5.2</p></td><td><p>500</p></td><td><p>2,000,000</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>5,000</p></td><td><p>1,000,000</p></td></tr><tr><td><p>glm-5.1</p></td><td><p>500</p></td><td><p>1,000,000</p></td></tr><tr><td><p>glm-5</p></td><td><p>500</p></td><td><p>1,000,000</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-10"></a>
 
@@ -825,7 +825,7 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 新加坡
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>国际</p></td><td><p>5,000</p></td><td><p><a href="#sec-tier-h2">动态限流</a></p></td></tr><tr><td><p>glm-5.3</p></td><td><p>国际</p></td><td><p>15,000</p></td><td><p><a href="#sec-tier-h2">动态限流</a></p></td></tr><tr><td><p>glm-5.2</p></td><td><p>国际</p></td><td><p>500</p></td><td><p>1,000,000</p></td></tr><tr><td><p>glm-5.1</p></td><td><p>国际</p></td><td><p>500</p></td><td><p>1,000,000</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>国际</p></td><td><p>5,000</p></td><td><p><a href="#sec-tier-h2">动态限流</a></p></td></tr><tr><td><p>glm-5.3</p></td><td><p>国际</p></td><td><p>15,000</p></td><td><p><a href="#sec-tier-h2">动态限流</a></p></td></tr><tr><td><p>glm-5.2</p></td><td><p>国际</p></td><td><p>500</p></td><td><p>1,000,000</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>国际</p></td><td><p>5,000</p></td><td><p>1,000,000</p></td></tr><tr><td><p>glm-5.1</p></td><td><p>国际</p></td><td><p>500</p></td><td><p>1,000,000</p></td></tr></tbody></table>
 
 <a id="中国香港-6"></a>
 
@@ -1129,7 +1129,7 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong></th></tr><tr><th><strong>每分钟请求数（RPM）限制</strong></th><th><strong>同时处理中任务数量（并发数）</strong></th></tr></thead><tbody><tr><td><p>kling/kling-v4-image-generation</p></td><td rowspan="4"><p>300</p></td><td rowspan="4"><p>10</p><blockquote><p>同一阿里云百炼 API Key 下，可灵系列的 9 个模型（<a href="rate-limit.md#fdd6e348d2md4">图像</a>及<a href="rate-limit.md#kling-third-party-title">视频</a>）共享 10 个并发数。这 9 个模型处于运行状态的任务总数不能超过 10 个，不按模型或图像、视频类别分别计算。</p></blockquote></td></tr><tr><td><p>kling/kling-v4-long-image-generation</p></td></tr><tr><td><p>kling/kling-v3-omni-image-generation</p></td></tr><tr><td><p>kling/kling-v3-image-generation</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong></th></tr><tr><th><strong>每分钟请求数（RPM）限制</strong></th><th><strong>同时处理中任务数量（并发数）</strong></th></tr></thead><tbody><tr><td><p>kling/kling-v4-image-generation</p></td><td rowspan="4"><p>300</p></td><td rowspan="4"><p>10</p><blockquote><p>同一百炼 API Key 下，表中列出的可灵<a href="rate-limit.md#fdd6e348d2md4">图像模型</a>和<a href="rate-limit.md#kling-third-party-title">视频模型</a>合计最多可同时运行 10 个任务。并发数不按模型或类别单独计算。</p></blockquote></td></tr><tr><td><p>kling/kling-v4-long-image-generation</p></td></tr><tr><td><p>kling/kling-v3-omni-image-generation</p></td></tr><tr><td><p>kling/kling-v3-image-generation</p></td></tr></tbody></table>
 
 <a id="vidu系列"></a>
 
@@ -1201,7 +1201,7 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>每分钟调用次数（RPM）</strong></p></th></tr></thead><tbody><tr><td><p>qwen-audio-3.1-asr-flash-streaming</p></td><td rowspan="2"><p>1200</p></td></tr><tr><td><p>qwen-audio-3.0-asr-flash-streaming</p></td></tr></tbody></table>
+<table><thead><tr><th>模型名称</th><th>每分钟调用次数（RPM）</th><th>默认并发数</th></tr></thead><tbody><tr><td>qwen-audio-3.1-asr-flash-streaming</td><td rowspan="2">1200</td><td>200</td></tr><tr><td>qwen-audio-3.0-asr-flash-streaming</td><td>200</td></tr></tbody></table>
 
 <a id="新加坡-17"></a>
 
@@ -1209,7 +1209,7 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 新加坡
 
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>每分钟调用次数（RPM）</strong></p></th></tr></thead><tbody><tr><td><p>qwen-audio-3.1-asr-flash-streaming</p></td><td><p>国际</p></td><td rowspan="2"><p>1200</p></td></tr><tr><td><p>qwen-audio-3.0-asr-flash-streaming</p></td><td><p>国际</p></td></tr></tbody></table>
+<table><thead><tr><th>模型名称</th><th>服务部署范围</th><th>每分钟调用次数（RPM）</th><th>默认并发数</th></tr></thead><tbody><tr><td>qwen-audio-3.1-asr-flash-streaming</td><td>国际</td><td rowspan="2">1200</td><td>200</td></tr><tr><td>qwen-audio-3.0-asr-flash-streaming</td><td>国际</td><td>200</td></tr></tbody></table>
 
 <a id="德国-法兰克福-13"></a>
 
@@ -1267,9 +1267,9 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 华北2（北京）
 
-| 模型名称 | 每分钟调用次数（RPM） |
-| --- | --- |
-| qwen-audio-3.1-asr-flash-message | 1200 |
+| 模型名称 | 每分钟调用次数（RPM） | 默认并发数 |
+| --- | --- | --- |
+| qwen-audio-3.1-asr-flash-message | 1200 | 100 |
 
 <a id="新加坡-19"></a>
 
@@ -1277,13 +1277,15 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 新加坡
 
-| 模型名称 | 服务部署范围 | 每分钟调用次数（RPM） |
-| --- | --- | --- |
-| qwen-audio-3.1-asr-flash-message | 国际 | 1200 |
+| 模型名称 | 服务部署范围 | 每分钟调用次数（RPM） | 默认并发数 |
+| --- | --- | --- | --- |
+| qwen-audio-3.1-asr-flash-message | 国际 | 1200 | 100 |
 
 <a id="qwen3-asr"></a>
 
 <a id="7d2f0509a3n03"></a>
+
+<a id="9f21be56e82vj"></a>
 
 #### Qwen3-ASR
 
@@ -1295,23 +1297,11 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 华北2（北京）
 
-<a id="sec-tabs-41"></a>
-
-<a id="qwen3-asr-flash-filetrans"></a>
-
-<a id="qwen3-asr-flash-filetrans-h4"></a>
-
-#### Qwen3-ASR-Flash-Filetrans
-
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>每分钟调用次数（RPM）</strong></p></th></tr></thead><tbody><tr><td><p>qwen3-asr-flash-filetrans</p></td><td rowspan="2"><p>100</p></td></tr></tbody></table>
-
-<a id="qwen3-asr-flash"></a>
-
-<a id="qwen3-asr-flash-h4"></a>
-
-#### Qwen3-ASR-Flash
-
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>每分钟调用次数（RPM）</strong></p></th></tr></thead><tbody><tr><td><p>qwen3-asr-flash</p></td><td rowspan="3"><p>100</p></td></tr></tbody></table>
+| 模型名称 | 每分钟调用次数（RPM） |
+| --- | --- |
+| qwen3-asr-flash-filetrans | 100 |
+| qwen3-asr-flash | 100 |
+| qwen3-asr-flash-realtime | 1200 |
 
 <a id="新加坡-20"></a>
 
@@ -1319,23 +1309,11 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 新加坡
 
-<a id="sec-tabs-42"></a>
-
-<a id="qwen3-asr-flash-filetrans-2"></a>
-
-<a id="qwen3-asr-flash-filetrans-2-h4"></a>
-
-#### Qwen3-ASR-Flash-Filetrans
-
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>每分钟调用次数（RPM）</strong></p></th></tr></thead><tbody><tr><td><p>qwen3-asr-flash-filetrans</p></td><td><p>国际</p></td><td rowspan="2"><p>100</p></td></tr></tbody></table>
-
-<a id="qwen3-asr-flash-2"></a>
-
-<a id="qwen3-asr-flash-2-h4"></a>
-
-#### Qwen3-ASR-Flash
-
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>每分钟调用次数（RPM）</strong></p></th></tr></thead><tbody><tr><td><p>qwen3-asr-flash</p></td><td><p>国际</p></td><td rowspan="3"><p>100</p></td></tr></tbody></table>
+| 模型名称 | 服务部署范围 | 每分钟调用次数（RPM） |
+| --- | --- | --- |
+| qwen3-asr-flash-filetrans | 国际 | 100 |
+| qwen3-asr-flash | 国际 | 100 |
+| qwen3-asr-flash-realtime | 国际 | 1200 |
 
 <a id="美国-弗吉尼亚-13"></a>
 
@@ -1343,31 +1321,9 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### 美国（弗吉尼亚）
 
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>每分钟调用次数（RPM）</strong></p></th></tr></thead><tbody><tr><td><p>qwen3-asr-flash</p></td><td><p>美国</p></td><td rowspan="2"><p>100</p></td></tr></tbody></table>
-
-<a id="qwen3-asr-realtime"></a>
-
-<a id="9f21be56e82vj"></a>
-
-#### Qwen3-ASR-Realtime
-
-<a id="sec-tabs-43"></a>
-
-<a id="华北2-北京-41"></a>
-
-<a id="华北2-北京-41-h4"></a>
-
-#### 华北2（北京）
-
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>每秒钟调用次数（RPS）</strong></p></th></tr></thead><tbody><tr><td><p>qwen3-asr-flash-realtime</p></td><td rowspan="3"><p>20</p></td></tr></tbody></table>
-
-<a id="新加坡-21"></a>
-
-<a id="新加坡-21-h4"></a>
-
-#### 新加坡
-
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>每秒钟调用次数（RPS）</strong></p></th></tr></thead><tbody><tr><td><p>qwen3-asr-flash-realtime</p></td><td><p>国际</p></td><td rowspan="3"><p>20</p></td></tr></tbody></table>
+| 模型名称 | 服务部署范围 | 每分钟调用次数（RPM） |
+| --- | --- | --- |
+| qwen3-asr-flash | 美国 | 100 |
 
 <a id="fun-asr"></a>
 
@@ -1375,19 +1331,19 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### Fun-ASR
 
-<a id="sec-tabs-44"></a>
+<a id="sec-tabs-41"></a>
 
-<a id="华北2-北京-42"></a>
+<a id="华北2-北京-41"></a>
 
-<a id="华北2-北京-42-h4"></a>
+<a id="华北2-北京-41-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>每分钟调用次数（RPM）</strong></p></th></tr></thead><tbody><tr><td><p>fun-asr</p></td><td rowspan="6"><p>600</p></td></tr><tr><td><p>fun-asr-flash-2026-06-15</p></td></tr></tbody></table>
+<table><thead><tr><th>模型名称</th><th>每分钟调用次数（RPM）</th></tr></thead><tbody><tr><td>fun-asr</td><td rowspan="2">600</td></tr><tr><td>fun-asr-flash-2026-06-15</td></tr></tbody></table>
 
-<a id="新加坡-22"></a>
+<a id="新加坡-21"></a>
 
-<a id="新加坡-22-h4"></a>
+<a id="新加坡-21-h4"></a>
 
 #### 新加坡
 
@@ -1402,23 +1358,25 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### Fun-ASR-Realtime
 
-<a id="sec-tabs-45"></a>
+<a id="sec-tabs-42"></a>
 
-<a id="华北2-北京-43"></a>
+<a id="华北2-北京-42"></a>
 
-<a id="华北2-北京-43-h4"></a>
+<a id="华北2-北京-42-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>每秒钟调用次数（RPS）</strong></p></th></tr></thead><tbody><tr><td><p>fun-asr-realtime</p></td><td rowspan="6"><p>20</p></td></tr><tr><td><p>fun-asr-realtime-2026-02-28</p></td></tr><tr><td><p>fun-asr-flash-8k-realtime</p></td></tr><tr><td><p>fun-asr-flash-8k-realtime-2026-01-28</p></td></tr></tbody></table>
+<table><thead><tr><th>模型名称</th><th>每分钟调用次数（RPM）</th><th>默认并发数</th></tr></thead><tbody><tr><td>fun-asr-realtime</td><td rowspan="4">1200</td><td>200</td></tr><tr><td>fun-asr-realtime-2026-02-28</td><td>200</td></tr><tr><td>fun-asr-flash-8k-realtime</td><td>1500</td></tr><tr><td>fun-asr-flash-8k-realtime-2026-01-28</td><td>1500</td></tr></tbody></table>
 
-<a id="新加坡-23"></a>
+<a id="新加坡-22"></a>
 
-<a id="新加坡-23-h4"></a>
+<a id="新加坡-22-h4"></a>
 
 #### 新加坡
 
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>每秒钟调用次数（RPS）</strong></p></th></tr></thead><tbody><tr><td><p>fun-asr-realtime</p></td><td><p>国际</p></td><td rowspan="2"><p>20</p></td></tr></tbody></table>
+| 模型名称 | 服务部署范围 | 每分钟调用次数（RPM） | 默认并发数 |
+| --- | --- | --- | --- |
+| fun-asr-realtime | 国际 | 1200 | 200 |
 
 <a id="paraformer"></a>
 
@@ -1426,23 +1384,15 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### Paraformer
 
-<a id="sec-tabs-46"></a>
+<a id="sec-tabs-43"></a>
 
-<a id="华北2-北京-44"></a>
+<a id="华北2-北京-43"></a>
 
-<a id="华北2-北京-44-h4"></a>
+<a id="华北2-北京-43-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>每秒钟调用次数（RPS）</strong></p></th></tr></thead><tbody><tr><td><p>paraformer-realtime-v2</p></td><td rowspan="4"><p>20</p></td></tr><tr><td><p>paraformer-realtime-8k-v2</p></td></tr></tbody></table>
-
-| 模型名称 | 每分钟调用次数（RPM） |
-| --- | --- |
-| paraformer-v2 | 1,200 |
-
-| 模型名称 | 每秒钟调用次数（RPS） | 同时处理中任务数量（并发数） |
-| --- | --- | --- |
-| paraformer-8k-v2 | 20 | 100 |
+<table><thead><tr><th>模型名称</th><th>每分钟调用次数（RPM）</th><th>默认并发数</th></tr></thead><tbody><tr><td>paraformer-realtime-v2</td><td rowspan="4">1200</td><td>100</td></tr><tr><td>paraformer-realtime-8k-v2</td><td>1500</td></tr><tr><td>paraformer-v2</td><td>—</td></tr><tr><td>paraformer-8k-v2</td><td>100</td></tr></tbody></table>
 
 <a id="语音合成"></a>
 
@@ -1456,33 +1406,33 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### Qwen-Audio-TTS
 
-<a id="sec-tabs-47"></a>
+<a id="sec-tabs-44"></a>
 
-<a id="华北2-北京-45"></a>
+<a id="华北2-北京-44"></a>
 
-<a id="华北2-北京-45-h4"></a>
+<a id="华北2-北京-44-h4"></a>
 
 #### 华北2（北京）
 
-| 模型名称 | 每分钟调用次数（RPM） |
-| --- | --- |
-| qwen-audio-3.1-tts-plus | 180 |
-| qwen-audio-3.1-tts-flash | 180 |
-| qwen-audio-3.0-tts-plus | 180 |
-| qwen-audio-3.0-tts-flash | 180 |
+| 模型名称 | 每分钟调用次数（RPM） | 默认并发数 |
+| --- | --- | --- |
+| qwen-audio-3.1-tts-plus | 180 | 30 |
+| qwen-audio-3.1-tts-flash | 180 | 100 |
+| qwen-audio-3.0-tts-plus | 180 | 30 |
+| qwen-audio-3.0-tts-flash | 180 | 100 |
 
-<a id="新加坡-24"></a>
+<a id="新加坡-23"></a>
 
-<a id="新加坡-24-h4"></a>
+<a id="新加坡-23-h4"></a>
 
 #### 新加坡
 
-| 模型名称 | 服务部署范围 | 每分钟调用次数（RPM） |
-| --- | --- | --- |
-| qwen-audio-3.1-tts-plus | 国际 | 180 |
-| qwen-audio-3.1-tts-flash | 国际 | 180 |
-| qwen-audio-3.0-tts-plus | 国际 | 180 |
-| qwen-audio-3.0-tts-flash | 国际 | 180 |
+| 模型名称 | 服务部署范围 | 每分钟调用次数（RPM） | 默认并发数 |
+| --- | --- | --- | --- |
+| qwen-audio-3.1-tts-plus | 国际 | 180 | 30 |
+| qwen-audio-3.1-tts-flash | 国际 | 180 | 100 |
+| qwen-audio-3.0-tts-plus | 国际 | 180 | 30 |
+| qwen-audio-3.0-tts-flash | 国际 | 180 | 100 |
 
 <a id="德国-法兰克福-14"></a>
 
@@ -1500,23 +1450,23 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### CosyVoice
 
-<a id="sec-tabs-48"></a>
+<a id="sec-tabs-45"></a>
 
-<a id="华北2-北京-46"></a>
+<a id="华北2-北京-45"></a>
 
-<a id="华北2-北京-46-h4"></a>
+<a id="华北2-北京-45-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>每秒钟调用次数（RPS）</strong></p></th></tr></thead><tbody><tr><td><p>cosyvoice-v3.5-plus</p></td><td rowspan="6"><p>3</p></td></tr><tr><td><p>cosyvoice-v3.5-flash</p></td></tr><tr><td><p>cosyvoice-v3-plus</p></td></tr><tr><td><p>cosyvoice-v3-flash</p></td></tr><tr><td><p>cosyvoice-v2</p></td></tr></tbody></table>
+<table><thead><tr><th>模型名称</th><th>每分钟调用次数（RPM）</th><th>默认并发数</th></tr></thead><tbody><tr><td>cosyvoice-v3.5-plus</td><td rowspan="5">180</td><td>50</td></tr><tr><td>cosyvoice-v3.5-flash</td><td>100</td></tr><tr><td>cosyvoice-v3-plus</td><td>50</td></tr><tr><td>cosyvoice-v3-flash</td><td>100</td></tr><tr><td>cosyvoice-v2</td><td>100</td></tr></tbody></table>
 
-<a id="新加坡-25"></a>
+<a id="新加坡-24"></a>
 
-<a id="新加坡-25-h4"></a>
+<a id="新加坡-24-h4"></a>
 
 #### 新加坡
 
-<table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>每秒钟调用次数（RPS）</strong></p></th></tr></thead><tbody><tr><td><p>cosyvoice-v3-plus</p></td><td><p>国际</p></td><td rowspan="2"><p>3</p></td></tr><tr><td><p>cosyvoice-v3-flash</p></td><td><p>国际</p></td></tr></tbody></table>
+<table><thead><tr><th>模型名称</th><th>服务部署范围</th><th>每分钟调用次数（RPM）</th><th>默认并发数</th></tr></thead><tbody><tr><td>cosyvoice-v3-plus</td><td>国际</td><td rowspan="2">180</td><td>50</td></tr><tr><td>cosyvoice-v3-flash</td><td>国际</td><td>100</td></tr></tbody></table>
 
 <a id="minimax-稀宇科技直供-2"></a>
 
@@ -1524,15 +1474,15 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### MiniMax-稀宇科技直供
 
-<a id="sec-tabs-49"></a>
+<a id="sec-tabs-46"></a>
 
-<a id="华北2-北京-47"></a>
+<a id="华北2-北京-46"></a>
 
-<a id="华北2-北京-47-h4"></a>
+<a id="华北2-北京-46-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗字符数</strong><blockquote><strong>仅含输入字符数</strong></blockquote></th></tr></thead><tbody><tr><td><p>MiniMax/speech-2.8-hd</p></td><td><p>20</p></td><td><p>20,000</p></td></tr><tr><td><p>MiniMax/speech-02-hd</p></td><td><p>20</p></td><td><p>20,000</p></td></tr><tr><td><p>MiniMax/speech-2.8-turbo</p></td><td><p>20</p></td><td><p>20,000</p></td></tr><tr><td><p>MiniMax/speech-02-turbo</p></td><td><p>20</p></td><td><p>20,000</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型名称</th><th colspan="2">限流条件（超出任一数值时触发限流）</th></tr><tr><th>每分钟调用次数（RPM）</th><th><p>每分钟消耗字符数</p><blockquote><p>仅含输入字符数</p></blockquote></th></tr></thead><tbody><tr><td>MiniMax/speech-2.8-hd</td><td>20</td><td>20,000</td></tr><tr><td>MiniMax/speech-02-hd</td><td>20</td><td>20,000</td></tr><tr><td>MiniMax/speech-2.8-turbo</td><td>20</td><td>20,000</td></tr><tr><td>MiniMax/speech-02-turbo</td><td>20</td><td>20,000</td></tr></tbody></table>
 
 <a id="qwen3-tts"></a>
 
@@ -1540,15 +1490,15 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### Qwen3-TTS
 
-<a id="sec-tabs-50"></a>
+<a id="sec-tabs-47"></a>
 
-<a id="华北2-北京-48"></a>
+<a id="华北2-北京-47"></a>
 
-<a id="华北2-北京-48-h4"></a>
+<a id="华北2-北京-47-h4"></a>
 
 #### 华北2（北京）
 
-<a id="sec-tabs-51"></a>
+<a id="sec-tabs-48"></a>
 
 <a id="qwen3-tts-flash"></a>
 
@@ -1560,13 +1510,13 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 | --- | --- |
 | qwen3-tts-flash | 180 |
 
-<a id="新加坡-26"></a>
+<a id="新加坡-25"></a>
 
-<a id="新加坡-26-h4"></a>
+<a id="新加坡-25-h4"></a>
 
 #### 新加坡
 
-<a id="sec-tabs-52"></a>
+<a id="sec-tabs-49"></a>
 
 <a id="qwen3-tts-flash-2"></a>
 
@@ -1584,15 +1534,15 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### Qwen3-TTS-Realtime
 
-<a id="sec-tabs-53"></a>
+<a id="sec-tabs-50"></a>
 
-<a id="华北2-北京-49"></a>
+<a id="华北2-北京-48"></a>
 
-<a id="华北2-北京-49-h4"></a>
+<a id="华北2-北京-48-h4"></a>
 
 #### 华北2（北京）
 
-<a id="sec-tabs-54"></a>
+<a id="sec-tabs-51"></a>
 
 <a id="qwen3-tts-flash-realtime"></a>
 
@@ -1604,13 +1554,13 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 | --- | --- |
 | qwen3-tts-flash-realtime | 180 |
 
-<a id="新加坡-27"></a>
+<a id="新加坡-26"></a>
 
-<a id="新加坡-27-h4"></a>
+<a id="新加坡-26-h4"></a>
 
 #### 新加坡
 
-<a id="sec-tabs-55"></a>
+<a id="sec-tabs-52"></a>
 
 <a id="qwen3-tts-flash-realtime-2"></a>
 
@@ -1628,11 +1578,11 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### Sambert
 
-<a id="sec-tabs-56"></a>
+<a id="sec-tabs-53"></a>
 
-<a id="华北2-北京-50"></a>
+<a id="华北2-北京-49"></a>
 
-<a id="华北2-北京-50-h4"></a>
+<a id="华北2-北京-49-h4"></a>
 
 #### 华北2（北京）
 
@@ -1652,11 +1602,11 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### Qwen-Audio-Understanding
 
-<a id="sec-tabs-57"></a>
+<a id="sec-tabs-54"></a>
 
-<a id="华北2-北京-51"></a>
+<a id="华北2-北京-50"></a>
 
-<a id="华北2-北京-51-h4"></a>
+<a id="华北2-北京-50-h4"></a>
 
 #### 华北2（北京）
 
@@ -1664,9 +1614,9 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 | --- | --- | --- |
 | qwen-audio-3.1-understanding | 1200 | 1000000 |
 
-<a id="新加坡-28"></a>
+<a id="新加坡-27"></a>
 
-<a id="新加坡-28-h4"></a>
+<a id="新加坡-27-h4"></a>
 
 #### 新加坡
 
@@ -1686,11 +1636,11 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### Qwen-Audio-Captioner
 
-<a id="sec-tabs-58"></a>
+<a id="sec-tabs-55"></a>
 
-<a id="华北2-北京-52"></a>
+<a id="华北2-北京-51"></a>
 
-<a id="华北2-北京-52-h4"></a>
+<a id="华北2-北京-51-h4"></a>
 
 #### 华北2（北京）
 
@@ -1712,11 +1662,11 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### Qwen-Audio-TTS-Next
 
-<a id="sec-tabs-59"></a>
+<a id="sec-tabs-56"></a>
 
-<a id="华北2-北京-53"></a>
+<a id="华北2-北京-52"></a>
 
-<a id="华北2-北京-53-h4"></a>
+<a id="华北2-北京-52-h4"></a>
 
 #### 华北2（北京）
 
@@ -1724,9 +1674,9 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 | --- | --- |
 | qwen-audio-3.1-tts-next | 180 |
 
-<a id="新加坡-29"></a>
+<a id="新加坡-28"></a>
 
-<a id="新加坡-29-h4"></a>
+<a id="新加坡-28-h4"></a>
 
 #### 新加坡
 
@@ -1746,7 +1696,27 @@ TPM 限流值按**百炼平台月消费金额**分档，支持的模型在不同
 
 #### Qwen-Audio-Live
 
-WebSocket 最多同时保持 5 条连接。
+<a id="sec-tabs-57"></a>
+
+<a id="华北2-北京-53"></a>
+
+<a id="华北2-北京-53-h4"></a>
+
+#### 华北2（北京）
+
+| 模型名称 | 默认并发数（WebSocket 连接数） |
+| --- | --- |
+| qwen-audio-3.1-live | 5 |
+
+<a id="新加坡-29"></a>
+
+<a id="新加坡-29-h4"></a>
+
+#### 新加坡
+
+| 模型名称 | 默认并发数（WebSocket 连接数） |
+| --- | --- |
+| qwen-audio-3.1-live | 5 |
 
 <a id="qwen-audio-realtime"></a>
 
@@ -1758,7 +1728,7 @@ WebSocket 最多同时保持 5 条连接。
 
 通过 WebSocket 接入时，RPM 限制每分钟的建连请求次数。同一连接内的多轮响应不重复计数；重连计为新请求。目前没有单独限制同时保持的连接总数，但仍受 TPM 限制。各型号限额见下方表格。
 
-<a id="sec-tabs-60"></a>
+<a id="sec-tabs-58"></a>
 
 <a id="华北2-北京-54"></a>
 
@@ -1766,7 +1736,7 @@ WebSocket 最多同时保持 5 条连接。
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen-audio-3.1-realtime-plus</p></td><td><p>60</p></td><td><p>100,000</p></td></tr><tr><td><p>qwen-audio-3.1-realtime-flash</p></td><td><p>60</p></td><td><p>100,000</p></td></tr><tr><td><p>qwen-audio-3.0-realtime-plus</p></td><td><p>60</p></td><td><p>100,000</p></td></tr><tr><td><p>qwen-audio-3.0-realtime-flash</p></td><td><p>60</p></td><td><p>100,000</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型名称</th><th colspan="2"><p>限流条件（超出任一数值时触发限流）</p><blockquote><p>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</p></blockquote></th><th rowspan="2">默认并发数</th></tr><tr><th>每分钟调用次数（RPM）</th><th><p>每分钟消耗Token数（TPM）</p><blockquote><p>含输入与输出Token</p></blockquote></th></tr></thead><tbody><tr><td>qwen-audio-3.1-realtime-plus</td><td>60</td><td>100,000</td><td>100</td></tr><tr><td>qwen-audio-3.1-realtime-flash</td><td>60</td><td>100,000</td><td>100</td></tr><tr><td>qwen-audio-3.0-realtime-plus</td><td>60</td><td>100,000</td><td>100</td></tr><tr><td>qwen-audio-3.0-realtime-flash</td><td>60</td><td>100,000</td><td>100</td></tr></tbody></table>
 
 <a id="新加坡-30"></a>
 
@@ -1774,7 +1744,7 @@ WebSocket 最多同时保持 5 条连接。
 
 #### 新加坡
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen-audio-3.1-realtime-plus</p></td><td><p>国际</p></td><td><p>60</p></td><td><p>100,000</p></td></tr><tr><td><p>qwen-audio-3.1-realtime-flash</p></td><td><p>国际</p></td><td><p>60</p></td><td><p>100,000</p></td></tr><tr><td><p>qwen-audio-3.0-realtime-plus</p></td><td><p>国际</p></td><td><p>60</p></td><td><p>100,000</p></td></tr><tr><td><p>qwen-audio-3.0-realtime-flash</p></td><td><p>国际</p></td><td><p>60</p></td><td><p>100,000</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型名称</th><th rowspan="2">服务部署范围</th><th colspan="2"><p>限流条件（超出任一数值时触发限流）</p><blockquote><p>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</p></blockquote></th><th rowspan="2">默认并发数</th></tr><tr><th>每分钟调用次数（RPM）</th><th><p>每分钟消耗Token数（TPM）</p><blockquote><p>含输入与输出Token</p></blockquote></th></tr></thead><tbody><tr><td>qwen-audio-3.1-realtime-plus</td><td>国际</td><td>60</td><td>100,000</td><td>100</td></tr><tr><td>qwen-audio-3.1-realtime-flash</td><td>国际</td><td>60</td><td>100,000</td><td>100</td></tr><tr><td>qwen-audio-3.0-realtime-plus</td><td>国际</td><td>60</td><td>100,000</td><td>100</td></tr><tr><td>qwen-audio-3.0-realtime-flash</td><td>国际</td><td>60</td><td>100,000</td><td>100</td></tr></tbody></table>
 
 <a id="音视频翻译"></a>
 
@@ -1788,7 +1758,7 @@ WebSocket 最多同时保持 5 条连接。
 
 #### Qwen3-LiveTranslate-Flash
 
-<a id="sec-tabs-61"></a>
+<a id="sec-tabs-59"></a>
 
 <a id="华北2-北京-55"></a>
 
@@ -1796,7 +1766,7 @@ WebSocket 最多同时保持 5 条连接。
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen3-livetranslate-flash</p></td><td rowspan="2"><p>100</p></td><td rowspan="2"><p>100,000</p></td></tr><tr><td><p>qwen3-livetranslate-flash-2025-12-01</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型名称</th><th colspan="2"><p>限流条件（超出任一数值时触发限流）</p><blockquote><p>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</p></blockquote></th></tr><tr><th>每分钟调用次数（RPM）</th><th><p>每分钟消耗Token数（TPM）</p><blockquote><p>含输入与输出Token</p></blockquote></th></tr></thead><tbody><tr><td>qwen3-livetranslate-flash</td><td rowspan="2">100</td><td rowspan="2">100,000</td></tr><tr><td>qwen3-livetranslate-flash-2025-12-01</td></tr></tbody></table>
 
 <a id="新加坡-31"></a>
 
@@ -1804,7 +1774,7 @@ WebSocket 最多同时保持 5 条连接。
 
 #### 新加坡
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen3-livetranslate-flash</p></td><td><p>国际</p></td><td rowspan="2"><p>100</p></td><td rowspan="2"><p>100,000</p></td></tr><tr><td><p>qwen3-livetranslate-flash-2025-12-01</p></td><td><p>国际</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型名称</th><th rowspan="2">服务部署范围</th><th colspan="2"><p>限流条件（超出任一数值时触发限流）</p><blockquote><p>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</p></blockquote></th></tr><tr><th>每分钟调用次数（RPM）</th><th><p>每分钟消耗Token数（TPM）</p><blockquote><p>含输入与输出Token</p></blockquote></th></tr></thead><tbody><tr><td>qwen3-livetranslate-flash</td><td>国际</td><td rowspan="2">100</td><td rowspan="2">100,000</td></tr><tr><td>qwen3-livetranslate-flash-2025-12-01</td><td>国际</td></tr></tbody></table>
 
 <a id="qwen-livetranslate-flash-realtime"></a>
 
@@ -1814,7 +1784,7 @@ WebSocket 最多同时保持 5 条连接。
 
 通过 WebSocket 接入时，RPM 限制每分钟的建连请求次数。同一连接内的多轮响应不重复计数；重连计为新请求。目前没有单独限制同时保持的连接总数，但仍受 TPM 限制。各型号限额见下方表格。
 
-<a id="sec-tabs-62"></a>
+<a id="sec-tabs-60"></a>
 
 <a id="华北2-北京-56"></a>
 
@@ -1822,7 +1792,7 @@ WebSocket 最多同时保持 5 条连接。
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen3.8-livetranslate-flash-realtime</p></td><td rowspan="5"><p>10</p></td><td rowspan="5"><p>100,000</p></td></tr><tr><td><p>qwen3.5-livetranslate-flash-realtime</p></td></tr><tr><td><p>qwen3.5-livetranslate-flash-realtime-2026-05-19</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型名称</th><th colspan="2"><p>限流条件（超出任一数值时触发限流）</p><blockquote><p>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</p></blockquote></th></tr><tr><th>每分钟调用次数（RPM）</th><th><p>每分钟消耗Token数（TPM）</p><blockquote><p>含输入与输出Token</p></blockquote></th></tr></thead><tbody><tr><td>qwen3.8-livetranslate-flash-realtime</td><td rowspan="3">10</td><td rowspan="3">100,000</td></tr><tr><td>qwen3.5-livetranslate-flash-realtime</td></tr><tr><td>qwen3.5-livetranslate-flash-realtime-2026-05-19</td></tr></tbody></table>
 
 <a id="新加坡-32"></a>
 
@@ -1830,7 +1800,7 @@ WebSocket 最多同时保持 5 条连接。
 
 #### 新加坡
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen3.8-livetranslate-flash-realtime</p></td><td><p>国际</p></td><td rowspan="5"><p>10</p></td><td rowspan="5"><p>100,000</p></td></tr><tr><td><p>qwen3.5-livetranslate-flash-realtime</p></td><td><p>国际</p></td></tr><tr><td><p>qwen3.5-livetranslate-flash-realtime-2026-05-19</p></td><td><p>国际</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2">模型名称</th><th rowspan="2">服务部署范围</th><th colspan="2"><p>限流条件（超出任一数值时触发限流）</p><blockquote><p>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</p></blockquote></th></tr><tr><th>每分钟调用次数（RPM）</th><th><p>每分钟消耗Token数（TPM）</p><blockquote><p>含输入与输出Token</p></blockquote></th></tr></thead><tbody><tr><td>qwen3.8-livetranslate-flash-realtime</td><td>国际</td><td rowspan="3">10</td><td rowspan="3">100,000</td></tr><tr><td>qwen3.5-livetranslate-flash-realtime</td><td>国际</td></tr><tr><td>qwen3.5-livetranslate-flash-realtime-2026-05-19</td><td>国际</td></tr></tbody></table>
 
 <a id="音色复刻-设计"></a>
 
@@ -1846,7 +1816,7 @@ WebSocket 最多同时保持 5 条连接。
 
 Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额度。
 
-<a id="sec-tabs-63"></a>
+<a id="sec-tabs-61"></a>
 
 <a id="华北2-北京-57"></a>
 
@@ -1854,9 +1824,9 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 #### 华北2（北京）
 
-| 模型名称 | 每秒钟调用次数（RPS） |
+| 模型名称 | 每分钟调用次数（RPM） |
 | --- | --- |
-| voice-enrollment | 10 |
+| voice-enrollment | 600 |
 
 <a id="新加坡-33"></a>
 
@@ -1864,9 +1834,9 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 #### 新加坡
 
-| 模型名称 | 服务部署范围 | 每秒钟调用次数（RPS） |
+| 模型名称 | 服务部署范围 | 每分钟调用次数（RPM） |
 | --- | --- | --- |
-| voice-enrollment | 国际 | 10 |
+| voice-enrollment | 国际 | 600 |
 
 <a id="qwen3-tts声音复刻"></a>
 
@@ -1874,7 +1844,7 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 #### Qwen3-TTS声音复刻
 
-<a id="sec-tabs-64"></a>
+<a id="sec-tabs-62"></a>
 
 <a id="华北2-北京-58"></a>
 
@@ -1902,6 +1872,26 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 ### 音乐生成
 
+<a id="happyshrimp"></a>
+
+<a id="happyshrimp-rate-limit"></a>
+
+#### HappyShrimp
+
+`happyshrimp-2.0` 采用静态限流，不支持动态限流。
+
+<a id="sec-tabs-63"></a>
+
+<a id="华北2-北京-59"></a>
+
+<a id="华北2-北京-59-h4"></a>
+
+#### 华北2（北京）
+
+| 模型名称 | 每分钟调用次数（RPM） | 最大并发任务数 |
+| --- | --- | --- |
+| happyshrimp-2.0 | 200 | 5 |
+
 <a id="fun-music"></a>
 
 <a id="fun-music-rate-limit"></a>
@@ -1912,11 +1902,11 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 >
 > 该模型即将下线，详情请参见[下线公告](https://www.aliyun.com/notice/118917)。
 
-<a id="sec-tabs-65"></a>
+<a id="sec-tabs-64"></a>
 
-<a id="华北2-北京-59"></a>
+<a id="华北2-北京-60"></a>
 
-<a id="华北2-北京-59-h4"></a>
+<a id="华北2-北京-60-h4"></a>
 
 #### 华北2（北京）
 
@@ -1947,11 +1937,11 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 #### HappyHorse系列
 
-<a id="sec-tabs-66"></a>
+<a id="sec-tabs-65"></a>
 
-<a id="华北2-北京-60"></a>
+<a id="华北2-北京-61"></a>
 
-<a id="华北2-北京-60-h4"></a>
+<a id="华北2-北京-61-h4"></a>
 
 #### 华北2（北京）
 
@@ -1999,11 +1989,11 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 >
 > `wan3.0-video` 和 `wan3.0-video-prime` 的限流值请前往[百炼控制台模型广场](https://bailian.console.aliyun.com/cn-beijing/model/market)，切换至实际调用地域并查看对应模型详情。
 
-<a id="sec-tabs-67"></a>
+<a id="sec-tabs-66"></a>
 
-<a id="华北2-北京-61"></a>
+<a id="华北2-北京-62"></a>
 
-<a id="华北2-北京-61-h4"></a>
+<a id="华北2-北京-62-h4"></a>
 
 #### 华北2（北京）
 
@@ -2039,11 +2029,11 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 #### 声动人像VideoRetalk
 
-<a id="sec-tabs-68"></a>
+<a id="sec-tabs-67"></a>
 
-<a id="华北2-北京-62"></a>
+<a id="华北2-北京-63"></a>
 
-<a id="华北2-北京-62-h4"></a>
+<a id="华北2-北京-63-h4"></a>
 
 #### 华北2（北京）
 
@@ -2057,11 +2047,11 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 #### 视频风格重绘
 
-<a id="sec-tabs-69"></a>
+<a id="sec-tabs-68"></a>
 
-<a id="华北2-北京-63"></a>
+<a id="华北2-北京-64"></a>
 
-<a id="华北2-北京-63-h4"></a>
+<a id="华北2-北京-64-h4"></a>
 
 #### 华北2（北京）
 
@@ -2075,11 +2065,11 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 #### 爱诗系列
 
-<a id="sec-tabs-70"></a>
+<a id="sec-tabs-69"></a>
 
-<a id="华北2-北京-64"></a>
+<a id="华北2-北京-65"></a>
 
-<a id="华北2-北京-64-h4"></a>
+<a id="华北2-北京-65-h4"></a>
 
 #### 华北2（北京）
 
@@ -2093,15 +2083,15 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 #### 可灵系列
 
-<a id="sec-tabs-71"></a>
+<a id="sec-tabs-70"></a>
 
-<a id="华北2-北京-65"></a>
+<a id="华北2-北京-66"></a>
 
-<a id="华北2-北京-65-h4"></a>
+<a id="华北2-北京-66-h4"></a>
 
 #### 华北2（北京）
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong></th></tr><tr><th><strong>每秒钟调用次数（RPS）</strong></th><th><strong>同时处理中任务数量（并发数）</strong></th></tr></thead><tbody><tr><td><p>kling/kling-v3-omni-video-generation</p></td><td rowspan="5"><p>5</p></td><td rowspan="5"><p>10</p><blockquote><p>同一阿里云百炼 API Key 下，可灵系列的 9 个模型（<a href="rate-limit.md#fdd6e348d2md4">图像</a>及<a href="rate-limit.md#kling-third-party-title">视频</a>）共享 10 个并发数。这 9 个模型处于运行状态的任务总数不能超过 10 个，不按模型或图像、视频类别分别计算。</p></blockquote></td></tr><tr><td><p>kling/kling-v3-turbo-video-generation</p></td></tr><tr><td><p>kling/kling-v3-video-generation</p></td></tr><tr><td><p>kling/kling-v4-video-generation</p></td></tr><tr><td><p>kling/kling-v4-omni-reference-video-generation</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong></th></tr><tr><th><strong>每秒钟调用次数（RPS）</strong></th><th><strong>同时处理中任务数量（并发数）</strong></th></tr></thead><tbody><tr><td><p>kling/kling-v4.5-preview-video-generation</p></td><td rowspan="8"><p>5</p></td><td rowspan="8"><p>10</p><blockquote><p>同一百炼 API Key 下，表中列出的可灵<a href="rate-limit.md#fdd6e348d2md4">图像模型</a>和<a href="rate-limit.md#kling-third-party-title">视频模型</a>合计最多可同时运行 10 个任务。并发数不按模型或类别单独计算。</p></blockquote></td></tr><tr><td><p>kling/kling-v4-flash-video-generation</p></td></tr><tr><td><p>kling/kling-v4-flash-omni-reference-video-generation</p></td></tr><tr><td><p>kling/kling-v4-video-generation</p></td></tr><tr><td><p>kling/kling-v4-omni-reference-video-generation</p></td></tr><tr><td><p>kling/kling-v3-turbo-video-generation</p></td></tr><tr><td><p>kling/kling-v3-video-generation</p></td></tr><tr><td><p>kling/kling-v3-omni-video-generation</p></td></tr></tbody></table>
 
 <a id="vidu系列-2"></a>
 
@@ -2109,11 +2099,11 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 #### Vidu系列
 
-<a id="sec-tabs-72"></a>
+<a id="sec-tabs-71"></a>
 
-<a id="华北2-北京-66"></a>
+<a id="华北2-北京-67"></a>
 
-<a id="华北2-北京-66-h4"></a>
+<a id="华北2-北京-67-h4"></a>
 
 #### 华北2（北京）
 
@@ -2125,11 +2115,11 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 #### MiniMax系列
 
-<a id="sec-tabs-73"></a>
+<a id="sec-tabs-72"></a>
 
-<a id="华北2-北京-67"></a>
+<a id="华北2-北京-68"></a>
 
-<a id="华北2-北京-67-h4"></a>
+<a id="华北2-北京-68-h4"></a>
 
 #### 华北2（北京）
 
@@ -2147,15 +2137,57 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 #### Tripo系列
 
-<a id="sec-tabs-74"></a>
+<a id="sec-tabs-73"></a>
 
-<a id="华北2-北京-68"></a>
+<a id="华北2-北京-69"></a>
 
-<a id="华北2-北京-68-h4"></a>
+<a id="华北2-北京-69-h4"></a>
 
 #### 华北2（北京）
 
 <table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong></th></tr><tr><th><strong>每分钟任务下发接口RPM限制</strong></th><th><strong>同时处理中任务数量（并发数）</strong></th></tr></thead><tbody><tr><td><p>Tripo/Tripo-H3.1</p></td><td><p>300</p></td><td><p>10</p></td></tr><tr><td><p>Tripo/Tripo-P1.0</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>Tripo/Tripo-ImageToSplat</p></td><td><p>300</p></td><td><p>5</p></td></tr><tr><td><p>Tripo/Tripo-AutoRig</p></td><td><p>300</p></td><td rowspan="3"><p>10</p><blockquote><p>自动绑骨、绑骨前检查、动画重定向共享同一并发额度，三个模型处于运行状态的任务总数不能超过 10 个。</p></blockquote></td></tr><tr><td><p>Tripo/Tripo-RigCheck</p></td><td><p>300</p></td></tr><tr><td><p>Tripo/Tripo-AnimationRetarget</p></td><td><p>300</p></td></tr><tr><td><p>Tripo/Tripo-Texture</p></td><td><p>300</p></td><td rowspan="2"><p>5</p><blockquote><p>贴图、格式转换共享同一并发额度，两个模型处于运行状态的任务总数不能超过 5 个。</p></blockquote></td></tr><tr><td><p>Tripo/Tripo-ConvertFormat</p></td><td><p>300</p></td></tr><tr><td><p>Tripo/Tripo-Segmentation</p></td><td><p>300</p></td><td rowspan="4"><p>10</p><blockquote><p>分割、智能分割、网格补全、重拓扑共享同一并发额度，四个模型处于运行状态的任务总数不能超过 10 个。</p></blockquote></td></tr><tr><td><p>Tripo/Tripo-SmartSegmentation</p></td><td><p>300</p></td></tr><tr><td><p>Tripo/Tripo-MeshCompletion</p></td><td><p>300</p></td></tr><tr><td><p>Tripo/Tripo-Retopology</p></td><td><p>300</p></td></tr></tbody></table>
+
+<a id="happyoyster-世界探索-adventure"></a>
+
+<a id="happyoyster-adventure-rate-limit"></a>
+
+### HappyOyster-世界探索（Adventure）
+
+<a id="sec-tabs-74"></a>
+
+<a id="华北2-北京-70"></a>
+
+<a id="华北2-北京-70-h4"></a>
+
+#### 华北2（北京）
+
+| 模型名称 | RPM（每分钟请求数） |
+| --- | --- |
+| happyoyster-1.5-adventure | 18000 |
+
+<a id="新加坡-37"></a>
+
+<a id="新加坡-37-h4"></a>
+
+#### 新加坡
+
+部署范围：国际
+
+| 模型名称 | RPM（每分钟请求数） |
+| --- | --- |
+| happyoyster-1.5-adventure | 6000 |
+
+<a id="美国-弗吉尼亚-16"></a>
+
+<a id="美国-弗吉尼亚-16-h4"></a>
+
+#### 美国（弗吉尼亚）
+
+部署范围：全球
+
+| 模型名称 | RPM（每分钟请求数） |
+| --- | --- |
+| happyoyster-1.5-adventure | 6000 |
 
 <a id="向量与排序模型"></a>
 
@@ -2171,17 +2203,17 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 <a id="sec-tabs-75"></a>
 
-<a id="华北2-北京-69"></a>
+<a id="华北2-北京-71"></a>
 
-<a id="华北2-北京-69-h4"></a>
+<a id="华北2-北京-71-h4"></a>
 
 #### 华北2（北京）
 
 <table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）/作业数</strong><blockquote><strong>仅输入Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen3.7-text-embedding</p></td><td><p>24,000</p></td><td><p>1,000,000</p></td></tr><tr><td><p>qwen3.7-text-embedding-flash</p></td><td><p>24,000</p></td><td><p>1,000,000</p></td></tr><tr><td><p>text-embedding-v1</p><blockquote><p>用<a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch API</a>调用服务时，不受限流限制。</p></blockquote></td><td><p>1,800</p></td><td><p>1,200,000</p></td></tr><tr><td><p>text-embedding-v2</p><blockquote><p>用<a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch API</a>调用服务时，不受限流限制。</p></blockquote></td><td><p>1,800</p></td><td><p>1,200,000</p></td></tr><tr><td><p>text-embedding-v3</p><blockquote><p>用<a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch API</a>调用服务时，不受限流限制。</p></blockquote></td><td><p>1,800</p></td><td><p>1,200,000</p></td></tr><tr><td><p>text-embedding-v4</p><blockquote><p>用<a href="../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md">Batch API</a>调用服务时，不受限流限制。</p></blockquote></td><td><p>1,800</p></td><td><p>1,200,000</p></td></tr><tr><td><p>text-embedding-async-v1</p></td><td><p>60</p></td><td><p>当前用户在系统通用文本向量异步作业排队中和运行中的作业数量不超过50个。</p><p>另外，为了避免大量突发的作业占据太多资源，限制并发的作业数为3个，即任意时间，单个用户最多只有3个通用文本向量的异步作业在并发运行，其他的作业只能在队列中等待。</p></td></tr><tr><td><p>text-embedding-async-v2</p></td><td><p>60</p></td><td><p>当前用户在系统通用文本向量异步作业排队中和运行中的作业数量不超过50个。</p><p>另外，为了避免大量突发的作业占据太多资源，限制并发的作业数为3个，即任意时间，单个用户最多只有3个通用文本向量的异步作业在并发运行，其他的作业只能在队列中等待。</p></td></tr></tbody></table>
 
-<a id="新加坡-37"></a>
+<a id="新加坡-38"></a>
 
-<a id="新加坡-37-h4"></a>
+<a id="新加坡-38-h4"></a>
 
 #### 新加坡
 
@@ -2203,9 +2235,9 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 <a id="sec-tabs-76"></a>
 
-<a id="华北2-北京-70"></a>
+<a id="华北2-北京-72"></a>
 
-<a id="华北2-北京-70-h4"></a>
+<a id="华北2-北京-72-h4"></a>
 
 #### 华北2（北京）
 
@@ -2219,17 +2251,17 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 <a id="sec-tabs-77"></a>
 
-<a id="华北2-北京-71"></a>
+<a id="华北2-北京-73"></a>
 
-<a id="华北2-北京-71-h4"></a>
+<a id="华北2-北京-73-h4"></a>
 
 #### 华北2（北京）
 
 <table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen3.7-text-rerank</p></td><td><p>3,000</p></td><td><p>9,000,000</p></td></tr><tr><td><p>qwen3-rerank</p></td><td><p>5,400</p></td><td><p>5,000,000,000</p></td></tr><tr><td><p>qwen3-vl-rerank</p></td><td><p>600</p></td><td><p>9,000,000</p></td></tr><tr><td><p>gte-rerank-v2</p></td><td><p>5,040</p></td><td><p>4,980,000,000</p></td></tr></tbody></table>
 
-<a id="新加坡-38"></a>
+<a id="新加坡-39"></a>
 
-<a id="新加坡-38-h4"></a>
+<a id="新加坡-39-h4"></a>
 
 #### 新加坡
 
@@ -2249,9 +2281,9 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 <a id="sec-tabs-78"></a>
 
-<a id="华北2-北京-72"></a>
+<a id="华北2-北京-74"></a>
 
-<a id="华北2-北京-72-h4"></a>
+<a id="华北2-北京-74-h4"></a>
 
 #### 华北2（北京）
 
@@ -2265,25 +2297,25 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 <a id="sec-tabs-79"></a>
 
-<a id="华北2-北京-73"></a>
+<a id="华北2-北京-75"></a>
 
-<a id="华北2-北京-73-h4"></a>
+<a id="华北2-北京-75-h4"></a>
 
 #### 华北2（北京）
 
 <table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen-plus-character</p></td><td><p>120</p></td><td><p>500,000</p></td></tr><tr><td><p>qwen-flash-character</p></td><td><p>120</p></td><td><p>500,000</p></td></tr><tr><td><p>qwen-flash-character-2026-02-26</p></td><td><p>120</p></td><td><p>500,000</p></td></tr></tbody></table>
 
-<a id="新加坡-39"></a>
+<a id="新加坡-40"></a>
 
-<a id="新加坡-39-h4"></a>
+<a id="新加坡-40-h4"></a>
 
 #### 新加坡
 
 <table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>服务部署范围</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen-plus-character</p></td><td><p>国际</p></td><td><p>120</p></td><td><p>500,000</p></td></tr><tr><td><p>qwen-flash-character</p></td><td><p>国际</p></td><td><p>120</p></td><td><p>500,000</p></td></tr><tr><td><p>qwen-plus-character-ja</p></td><td><p>国际</p></td><td><p>120</p></td><td><p>500,000</p></td></tr></tbody></table>
 
-<a id="美国-弗吉尼亚-16"></a>
+<a id="美国-弗吉尼亚-17"></a>
 
-<a id="美国-弗吉尼亚-16-h4"></a>
+<a id="美国-弗吉尼亚-17-h4"></a>
 
 #### 美国（弗吉尼亚）
 
@@ -2313,9 +2345,9 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 <a id="sec-tabs-80"></a>
 
-<a id="华北2-北京-74"></a>
+<a id="华北2-北京-76"></a>
 
-<a id="华北2-北京-74-h4"></a>
+<a id="华北2-北京-76-h4"></a>
 
 #### 华北2（北京）
 
@@ -2329,25 +2361,25 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 <a id="sec-tabs-81"></a>
 
-<a id="华北2-北京-75"></a>
+<a id="华北2-北京-77"></a>
 
-<a id="华北2-北京-75-h4"></a>
+<a id="华北2-北京-77-h4"></a>
 
 #### 华北2（北京）
 
 <table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>decision-model</p></td><td><p>5,000</p></td><td><p>5,000,000</p></td></tr></tbody></table>
 
-<a id="新加坡-40"></a>
+<a id="新加坡-41"></a>
 
-<a id="新加坡-40-h4"></a>
+<a id="新加坡-41-h4"></a>
 
 #### 新加坡
 
 <table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th colspan="2"><strong>限流条件（超出任一数值时触发限流）</strong><blockquote><strong>以下为每分钟限流条件，服务可能按 RPS（RPM/60）与 TPS（TPM/60）限制</strong></blockquote></th></tr><tr><th><strong>每分钟调用次数（RPM）</strong></th><th><strong>每分钟消耗Token数（TPM）</strong><blockquote><strong>含输入与输出Token</strong></blockquote></th></tr></thead><tbody><tr><td><p>decision-model</p></td><td><p>5,000</p></td><td><p>5,000,000</p></td></tr></tbody></table>
 
-<a id="美国-弗吉尼亚-17"></a>
+<a id="美国-弗吉尼亚-18"></a>
 
-<a id="美国-弗吉尼亚-17-h4"></a>
+<a id="美国-弗吉尼亚-18-h4"></a>
 
 #### 美国（弗吉尼亚）
 

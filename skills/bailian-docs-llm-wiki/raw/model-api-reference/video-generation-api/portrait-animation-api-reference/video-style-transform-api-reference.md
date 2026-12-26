@@ -231,9 +231,7 @@ print(task_response.json())
 
 **计费公式**：`总费用 = 输出视频时长 (秒) × 对应分辨率的单价`（**最终费用将严格按照任务成功后返回的**`usage`**对象中的**`duration`**和**`SR`**字段进行结算**）
 
-免费额度按输出视频时长进行抵扣，不区分视频分辨率。
-
-<table><thead><tr><th rowspan="2"><p><strong>模型名</strong></p></th><th rowspan="2"><p><strong>免费额度</strong><a href="../../../model-user-guide/test-1/new-free-quota.md">（查看）</a></p></th><th rowspan="2" colspan="2"><p><strong>计费单价</strong></p></th><th colspan="2"><p><strong>限流（主账号与RAM子账号共用）</strong></p></th></tr><tr><th><p><strong>任务下发接口QPS限制</strong></p></th><th><p><strong>同时处理中任务数量</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>video-style-transform</p></td><td rowspan="2"><p>600秒</p></td><td><p>720P</p></td><td><p>0.5元/秒</p></td><td rowspan="2"><p>2</p></td><td rowspan="2"><p>1</p></td></tr><tr><td><p>540P</p></td><td><p>0.2元/秒</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><p><strong>模型名</strong></p></th><th rowspan="2"><p><strong>免费额度</strong><a href="../../../model-user-guide/test-1/new-free-quota.md">（查看）</a></p></th><th rowspan="2" colspan="2"><p><strong>计费单价</strong></p></th><th colspan="2"><p><strong>限流（主账号与RAM子账号共用）</strong></p></th></tr><tr><th><p><strong>任务下发接口QPS限制</strong></p></th><th><p><strong>同时处理中任务数量</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>video-style-transform</p></td><td rowspan="2"><p>无免费额度</p></td><td><p>720P</p></td><td><p>0.5元/秒</p></td><td rowspan="2"><p>2</p></td><td rowspan="2"><p>1</p></td></tr><tr><td><p>540P</p></td><td><p>0.2元/秒</p></td></tr></tbody></table>
 
 **计费示例**
 

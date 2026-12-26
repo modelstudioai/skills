@@ -10,6 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/use-cases
 -   [文生文Prompt指南](use-cases/prompt-engineering-guide.md)
 -   [文生图Prompt指南](use-cases/text-to-image-prompt.md)
 -   [HappyWan 视频生成Prompt指南](use-cases/happywan-video-generation-prompt-guide.md)
+-   [HappyShrimp 音乐生成Prompt指南](use-cases/happyshrimp-music-generation-prompt-guide.md)
 -   [万相3.0视频生成Prompt指南](use-cases/wan3-video-generation-prompt-guide.md)
 -   [视频生成Prompt指南](use-cases/text-to-video-prompt.md)
 -   [基于LlamaIndex构建RAG应用](use-cases/build-rag-applications-based-on-llamaindex.md)

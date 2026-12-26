@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-med-reminder
 ---
 
-# 父母用药管家 · 服药 / 开药双提醒
+# 服药与开药提醒网页生成
 
 把真实困境连同界面要求一起写进提示词，模型产出一个能长期用的用药管家网页。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 > **说明**
 >

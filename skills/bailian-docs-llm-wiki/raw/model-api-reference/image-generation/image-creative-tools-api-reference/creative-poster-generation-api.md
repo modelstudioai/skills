@@ -48,7 +48,7 @@ source_url: https://help.aliyun.com/zh/model-studio/creative-poster-generation-a
 
 `POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis`
 
-<table><tbody><tr><td><a id="afcd41d2b57zf"></a><h4>请求头（Headers）</h4><p><strong>Authorization</strong><em>string</em><strong>必选</strong></p><p>推荐您使用阿里云百炼API-Key，也可填DashScope API-Key。例如：Bearer d1xxx2a。</p><p><strong>X-DashScope-Async</strong><em>string</em><strong>必选</strong></p><p>是否使用DashScope异步调用。HTTP只支持异步调用，设置为<code>enable</code>。</p><p><strong>Content-Type</strong><em>string</em><strong>必选</strong></p><p>请求内容类型。固定为<code>application/json</code>。</p><a id="66a778d4fbfub"></a><h4>请求体（Request Body）</h4><p><strong>model</strong><em>string</em><strong>必选</strong></p><p>调用模型。创意海报生成模型为<code>wanx-poster-generation-v1</code>。</p><p><strong>parameters</strong> <em>object</em><strong>必选</strong></p><p>其他模型调用参数，只需要输入一个空对象即可。示例：<code>{}</code></p><p><strong>input</strong><em>object</em><strong>必选</strong></p><p>输入图像的基本信息，比如图像URL地址。</p><a id="accordion-属性"></a><section><p>属性</p><div><p><strong>generate_mode</strong> <em>string</em><strong>必选</strong></p><p>海报生成模式。</p><ul><li>generate：默认模式。</li><li>sr：高分辨率模式。</li><li>hrf：高清修复模式。</li><li>只能从[&quot;generate&quot;,&quot;sr&quot;,&quot;hrf&quot;]中选择。海报生成的基础模式为&quot;generate&quot;，选择此模式会返回海报图片的url（render_urls）和与其一一对应的辅助参数（auxiliary_parameters）。用户可从返回的结果中，选择需要进行分辨率提升（或者高清修复）的海报，通过二次调用，输入选中的海报对应的辅助参数，将generate_mode设置为&quot;sr&quot;（或者&quot;hrf&quot;），得到对应的高分辨率（高清修复）结果。</li></ul><p><strong>generate_num</strong> <em>Int</em>可选</p><p>生成的海报数。该参数只在<code>generate_mode=generate</code>时有效。</p><p>取值范围：[1,4]，默认为1。如果设置的值大于4，则默认生成4张图。</p><p><strong>auxiliary_parameters</strong> <em>string</em>可选</p><p>当generate_mode为&quot;sr&quot;或&quot;hrf&quot;时为必选项。需要提升分辨率或者高清修复的海报图片对应的辅助参数，数量限制为1。</p><a id="accordion-注"></a><section><p>注</p><div><p>该字段必须为海报生成服务的&quot;generate&quot;模式所返回的辅助参数。</p></div></section><p><strong>title</strong> <em>string</em><strong>必选</strong></p><p>主标题。最多30个字符。例如，&quot;春节快乐&quot;。</p><p><strong>sub_title</strong> <em>string</em>可选</p><p>副标题。最多30个字符。例如，“家庭团聚，共享天伦之乐&quot;。</p><p><strong>body_text</strong> <em>string</em>可选</p><p>正文。最多50个字符。例如：&quot;春节是中国最重要的传统节日之一，它象征着新的开始和希望&quot;</p><p><strong>prompt_text_zh</strong> <em>string</em>可选</p><p>中文提示词。例如，“小朋友画的可爱的龙，白色背景&quot;</p><blockquote><p>中文和英文提示词至少二选一设置，支持两个参数同时设置。两个字段字符数加起来最多50个字/单词。</p></blockquote><p><strong>prompt_text_en</strong> <em>string</em>可选</p><p>的英文提示词。例如：&quot;Children draw a lovely dragon, white background&quot;。</p><blockquote><p>中文和英文提示词至少二选一设置，支持两个参数同时设置。两个字段字符数加起来最多50个字/单词。</p></blockquote><p><strong>wh_ratios</strong> <em>string</em>可选</p><p>生成海报的版式。</p><ul><li>横版：默认值。</li><li>竖版</li></ul><p><strong>lora_name</strong> <em>string</em>可选</p><p>海报风格名称。默认值为&quot;&quot;。</p><a id="accordion-海报风格枚举值及图示"></a><section><p>海报风格枚举值及图示</p><div><ul><li>2D插画1</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817373.jpeg" alt="image.jpeg"><ul><li>2D插画2</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817371.jpeg" alt="image.jpeg"><ul><li>浩瀚星云</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817370.jpeg" alt="image.jpeg"><ul><li>浓郁色彩</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817378.jpeg" alt="image.jpeg"><ul><li>光线粒子</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817368.jpeg" alt="image.jpeg"><ul><li>透明玻璃</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817374.jpeg" alt="image.jpeg"><ul><li>剪纸工艺</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817376.jpeg" alt="image.jpeg"><ul><li>折纸工艺</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817380.jpeg" alt="image.jpeg"><ul><li>中国水墨</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817377.jpeg" alt="image.jpeg"><ul><li>中国刺绣</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817372.jpeg" alt="image.jpeg"><ul><li>真实场景</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817382.jpeg" alt="image.jpeg"><ul><li>2D卡通</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817384.png" alt="image.png"><ul><li>儿童水彩</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817383.jpeg" alt="image.jpeg"><ul><li>赛博背景</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817375.jpeg" alt="image.jpeg"><ul><li>浅蓝抽象</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817381.jpeg" alt="image.jpeg"><ul><li>深蓝抽象</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817379.jpeg" alt="image.jpeg"><ul><li>抽象点线</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817385.jpeg" alt="image.jpeg"><ul><li>童话油画</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817369.jpeg" alt="image.jpeg"></div></section><p><strong>lora_weight</strong> <em>float</em>可选</p><p>海报风格权重，需要与lora_name参数配合使用。</p><p>取值范围：[0, 1]，默认值为0.8。取值越接近1，海报风格越明显。</p><p><strong>ctrl_ratio</strong> <em>float</em>可选</p><p>留白效果权重，用于控制海报留白效果。</p><p>取值范围：[0, 1]，默认值为0.7。取值越接近1，留白效果越好，但海报背景生成效果可能会受到负面影响。</p><p><strong>ctrl_step</strong> <em>float</em>可选</p><p>留白步数比例，用于控制海报留白效果。</p><p>取值范围：(0, 1]，默认值为0.7。取值越接近1，留白效果越好，但是海报背景生成效果可能会受到负面影响。</p><p><strong>creative_title_layout</strong> <em>bool</em>可选</p><p>标题是否启用创意排版。默认值为false。</p></div></section></td><td><a id="sec-tabs"></a><section><a id="春节快乐海报"></a><section><a id="春节快乐海报-h4"></a><h4>春节快乐海报</h4><p>调用时请将<code>{WorkspaceId}</code>替换为真实的<a href="../../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain">业务空间ID</a>。</p><a id="code-block"></a><pre class="language-bash"><code>curl --location --request POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis' \
+<table><tbody><tr><td><a id="afcd41d2b57zf"></a><h4>请求头（Headers）</h4><p><strong>Authorization</strong><em>string</em><strong>必选</strong></p><p>推荐您使用阿里云百炼API-Key，也可填DashScope API-Key。例如：Bearer d1xxx2a。</p><p><strong>X-DashScope-Async</strong><em>string</em><strong>必选</strong></p><p>是否使用DashScope异步调用。HTTP只支持异步调用，设置为<code>enable</code>。</p><p><strong>Content-Type</strong><em>string</em><strong>必选</strong></p><p>请求内容类型。固定为<code>application/json</code>。</p><a id="66a778d4fbfub"></a><h4>请求体（Request Body）</h4><p><strong>model</strong><em>string</em><strong>必选</strong></p><p>调用模型。创意海报生成模型为<code>wanx-poster-generation-v1</code>。</p><p><strong>parameters</strong> <em>object</em><strong>必选</strong></p><p>其他模型调用参数，只需要输入一个空对象即可。示例：<code>{}</code></p><p><strong>input</strong><em>object</em><strong>必选</strong></p><p>输入图像的基本信息，比如图像URL地址。</p><a id="accordion-属性"></a><section><p>属性</p><div><p><strong>generate_mode</strong> <em>string</em><strong>必选</strong></p><p>海报生成模式。</p><ul><li>generate：默认模式。</li><li>sr：高分辨率模式。</li><li>hrf：高清修复模式。</li></ul><p>使用 <code>generate</code> 时，返回的 <code>render_urls</code> 与 <code>auxiliary_parameters</code> 一一对应。再次调用的示例请参见<a href="#aa98e673c3avi">提升海报分辨率或修复画质</a>。</p><p><strong>generate_num</strong> <em>Int</em>可选</p><p>生成的海报数。该参数只在<code>generate_mode=generate</code>时有效。</p><p>取值范围：[1,4]，默认为1。如果设置的值大于4，则默认生成4张图。</p><p><strong>auxiliary_parameters</strong> <em>string</em>可选</p><p>当generate_mode为&quot;sr&quot;或&quot;hrf&quot;时为必选项。需要提升分辨率或者高清修复的海报图片对应的辅助参数，数量限制为1。</p><a id="accordion-注"></a><section><p>注</p><div><p>该字段必须为海报生成服务的&quot;generate&quot;模式所返回的辅助参数。</p></div></section><p><strong>title</strong> <em>string</em><strong>必选</strong></p><p>主标题。最多30个字符。例如，&quot;春节快乐&quot;。</p><p><strong>sub_title</strong> <em>string</em>可选</p><p>副标题。最多30个字符。例如，“家庭团聚，共享天伦之乐&quot;。</p><p><strong>body_text</strong> <em>string</em>可选</p><p>正文。最多50个字符。例如：&quot;春节是中国最重要的传统节日之一，它象征着新的开始和希望&quot;</p><p><strong>prompt_text_zh</strong> <em>string</em>可选</p><p>中文提示词。例如，“小朋友画的可爱的龙，白色背景&quot;</p><blockquote><p>中文和英文提示词至少二选一设置，支持两个参数同时设置。两个字段字符数加起来最多50个字/单词。</p></blockquote><p><strong>prompt_text_en</strong> <em>string</em>可选</p><p>的英文提示词。例如：&quot;Children draw a lovely dragon, white background&quot;。</p><blockquote><p>中文和英文提示词至少二选一设置，支持两个参数同时设置。两个字段字符数加起来最多50个字/单词。</p></blockquote><p><strong>wh_ratios</strong> <em>string</em>可选</p><p>生成海报的版式。</p><ul><li>横版：默认值。</li><li>竖版</li></ul><p><strong>lora_name</strong> <em>string</em>可选</p><p>海报风格名称。默认值为&quot;&quot;。</p><a id="accordion-海报风格枚举值及图示"></a><section><p>海报风格枚举值及图示</p><div><ul><li>2D插画1</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817373.jpeg" alt="image.jpeg"><ul><li>2D插画2</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817371.jpeg" alt="image.jpeg"><ul><li>浩瀚星云</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817370.jpeg" alt="image.jpeg"><ul><li>浓郁色彩</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817378.jpeg" alt="image.jpeg"><ul><li>光线粒子</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817368.jpeg" alt="image.jpeg"><ul><li>透明玻璃</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817374.jpeg" alt="image.jpeg"><ul><li>剪纸工艺</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817376.jpeg" alt="image.jpeg"><ul><li>折纸工艺</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817380.jpeg" alt="image.jpeg"><ul><li>中国水墨</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817377.jpeg" alt="image.jpeg"><ul><li>中国刺绣</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817372.jpeg" alt="image.jpeg"><ul><li>真实场景</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817382.jpeg" alt="image.jpeg"><ul><li>2D卡通</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817384.png" alt="image.png"><ul><li>儿童水彩</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817383.jpeg" alt="image.jpeg"><ul><li>赛博背景</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817375.jpeg" alt="image.jpeg"><ul><li>浅蓝抽象</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817381.jpeg" alt="image.jpeg"><ul><li>深蓝抽象</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817379.jpeg" alt="image.jpeg"><ul><li>抽象点线</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817385.jpeg" alt="image.jpeg"><ul><li>童话油画</li></ul><img src="https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/5391000271/p817369.jpeg" alt="image.jpeg"></div></section><p><strong>lora_weight</strong> <em>float</em>可选</p><p>海报风格权重，需要与lora_name参数配合使用。</p><p>取值范围：[0, 1]，默认值为0.8。取值越接近1，海报风格越明显。</p><p><strong>ctrl_ratio</strong> <em>float</em>可选</p><p>留白效果权重，用于控制海报留白效果。</p><p>取值范围：[0, 1]，默认值为0.7。取值越接近1，留白效果越好，但海报背景生成效果可能会受到负面影响。</p><p><strong>ctrl_step</strong> <em>float</em>可选</p><p>留白步数比例，用于控制海报留白效果。</p><p>取值范围：(0, 1]，默认值为0.7。取值越接近1，留白效果越好，但是海报背景生成效果可能会受到负面影响。</p><p><strong>creative_title_layout</strong> <em>bool</em>可选</p><p>标题是否启用创意排版。默认值为false。</p></div></section></td><td><a id="sec-tabs"></a><section><a id="春节快乐海报"></a><section><a id="春节快乐海报-h4"></a><h4>春节快乐海报</h4><p>调用时请将<code>{WorkspaceId}</code>替换为真实的<a href="../../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain">业务空间ID</a>。</p><a id="code-block"></a><pre class="language-bash"><code>curl --location --request POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/text2image/image-synthesis' \
 --header 'X-DashScope-Async: enable' \
 --header 'Content-Type: application/json' \
 --header &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
@@ -90,6 +90,8 @@ source_url: https://help.aliyun.com/zh/model-studio/creative-poster-generation-a
 <a id="481754a27e8sb"></a>
 
 ### 步骤2：根据任务ID查询结果
+
+如需查看已提交的所有任务，请参见[管理异步任务](../../more-about-models/manage-asynchronous-tasks.md)。
 
 `GET https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
 
@@ -139,39 +141,17 @@ source_url: https://help.aliyun.com/zh/model-studio/creative-poster-generation-a
 }
 </code></pre></div></div></td></tr></tbody></table>
 
-<a id="错误码"></a>
-
-<a id="Tk99S"></a>
-
-## 错误码
-
-如果模型调用失败并返回报错信息，请参见[错误码](../../preparations/error-code.md)进行解决。
-
-同时本模型还有如下特定错误码：
-
-| HTTP状态码 | 接口错误码（code） | 接口错误信息（message） | 含义说明 |
-| --- | --- | --- | --- |
-| 400 | InvalidParameter | check input data style | 输入参数不满足入参要求 |
-| 500 | InternalError | inference error | 算法内部错误 |
-
-<a id="常见问题"></a>
+<a id="提升海报分辨率或修复画质"></a>
 
 <a id="aa98e673c3avi"></a>
 
-## 常见问题
+### 提升海报分辨率或修复画质
 
--   **如何查询已经提交的所有异步任务？**
-    
-    具体操作请参见[管理异步任务](../../more-about-models/manage-asynchronous-tasks.md)。
-    
--   **创意海报生成API是否支持对已经生成的海报进行二次编辑？**
-    
-    不支持对已生成海报的内容（如标题、正文、风格等）进行二次编辑。仅能通过再次调用本API来提升已生成海报的分辨率。如需调整海报的内容，请重新设计并生成新的海报。
-    
-    提升已生成海报分辨率的方法为：将上次生成海报时的输入参数`"generate_mode"`的值修改为`sr`或`hrf`，并在输入参数中新增`"auxiliary_parameters"`，其值为上次生成海报时返回的完整参数集，其它参数保持不变。
-    
-    调用时请将`{WorkspaceId}`替换为真实的[业务空间ID](../../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
-    
+如需修改标题、正文或风格，请重新生成海报。对已生成的海报，只能提升分辨率（`sr`）或进行高清修复（`hrf`）。
+
+再次调用时，将 `generate_mode` 设为 `sr` 或 `hrf`。从上次返回的 `auxiliary_parameters` 列表中取出与目标海报对应的字符串，在 24 小时内将其作为 `input.auxiliary_parameters` 传入。其他参数保持不变。
+
+将 `{WorkspaceId}` 替换为实际的[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，将 `WMq4SC4......` 替换为上次返回的辅助参数。
 
 <a id="code-block-3"></a>
 
@@ -199,3 +179,18 @@ curl --location --request POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.c
     "parameters":{}
 }'
 ```
+
+<a id="错误码"></a>
+
+<a id="Tk99S"></a>
+
+## 错误码
+
+如果模型调用失败并返回报错信息，请参见[错误码](../../preparations/error-code.md)进行解决。
+
+同时本模型还有如下特定错误码：
+
+| HTTP状态码 | 接口错误码（code） | 接口错误信息（message） | 含义说明 |
+| --- | --- | --- | --- |
+| 400 | InvalidParameter | check input data style | 输入参数不满足入参要求 |
+| 500 | InternalError | inference error | 算法内部错误 |

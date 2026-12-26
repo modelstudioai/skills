@@ -6,6 +6,10 @@ source_url: https://help.aliyun.com/zh/model-studio/long-term-memory-api
 
 本文档介绍长期记忆的开放接口，用户可以通过接口干预记忆挖掘策略，管理记忆结果。
 
+> **警告**
+>
+> 旧版多模态交互长期记忆接口即将下架。新业务请直接使用新版[记忆库](../application-user-guide/agent-context/memory-library-overview/overview.md)。
+
 <a id="使用说明"></a>
 
 <a id="d1a5290122apk"></a>

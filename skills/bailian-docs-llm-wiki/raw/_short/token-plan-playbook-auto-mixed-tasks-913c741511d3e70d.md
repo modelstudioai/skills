@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-auto-mixed-tasks
 ---
 
-# 异构任务台账 · 一个入口全收
+# 多类型任务批量处理台账
 
 翻译、验算、转 JSON、看图、查网页，20 个小任务全程只用一个 model=auto 入口，不换模型不配参数。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 翻译、验算、转 JSON、看图、查网页——20 个完全异构的小任务，不换模型、不配参数，全程只用一个 `model=auto` 入口：20/20 全部完成，15 项有标准答案的任务程序化复核全对。`auto` 为 Token Plan 个人版提供的智能模型：按请求内容自动匹配底层能力，兼顾效果与成本。
 

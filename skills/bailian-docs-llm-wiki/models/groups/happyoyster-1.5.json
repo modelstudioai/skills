@@ -1,0 +1,86 @@
+{
+  "name": "HappyOyster-1.5",
+  "description": "HappyOyster 系列新一代实时交互的开放式世界模型。输入一句话即可生成可演绎、可探索的数字世界，输入一条指令即可实时改写场景与角色，长程画质与空间一致性同步升级。",
+  "items": [
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Video"
+        ],
+        "inference_mode": "app",
+        "request_modality": [
+          "Text",
+          "Image"
+        ]
+      },
+      "description": "HappyOyster 1.5 长程画质与动态表现全面提升，增强了空间记忆与物理交互表现，并在已有的移动与视角控制基础上，新增文本指令控制，实时驱动场景变化与角色行为，让视频从单向观看走向沉浸式互动。",
+      "collectionTag": "happyoyster-1.5",
+      "features": [
+        "real-time-interaction",
+        "derived-world"
+      ],
+      "provider": "happyoyster",
+      "model": "happyoyster-1.5-adventure",
+      "prices": [
+        {
+          "priceUnit": "每次",
+          "price": "0.05",
+          "ntmItemCode": "sfm_inferenceHH_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "ct_wld_adven_user_frame",
+          "type": "ct_wld_adven_user_frame",
+          "priceName": "世界创建"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "0.2",
+          "ntmItemCode": "sfm_inferenceHH_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "HO_adventure_480P",
+          "type": "HO_adventure_480P",
+          "priceName": "世界体验（480P）"
+        },
+        {
+          "priceUnit": "每秒",
+          "price": "0.3",
+          "ntmItemCode": "sfm_inferenceHH_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "HO_adventure_720P",
+          "type": "HO_adventure_720P",
+          "priceName": "世界体验（720P）"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 1,
+          "usage_limit": 10000000,
+          "usage_limit_field": "total_tokens",
+          "count_limit": 300,
+          "usage_limit_period": 1,
+          "type": "model-default"
+        }
+      },
+      "priceTimeBands": [
+        "standard"
+      ],
+      "capabilities": [
+        "World-Model"
+      ],
+      "versionTag": "MAJOR",
+      "equivalentSnapshot": "",
+      "latestOnlineAt": "2026-12-22T14:14:09.845+00:00",
+      "inferenceProvider": "aliyun-bailian",
+      "name": "HappyOyster-1.5-Adventure",
+      "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/happyoyster-adventure-create-world-api-reference",
+      "category": "World Model",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "curl": "curl --location 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/worlds' \\\n    -H \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n    -H 'Content-Type: application/json' \\\n    -d '{\n    \"model\": \"happyoyster-1.5-adventure\",\n    \"async\": true,\n    \"perspective\": \"third_person\",\n    \"resolution\": \"720p\",\n    \"prompt\": \"第三人称跟拍：一名身穿黑色防寒服、头戴黑色头盔的骑手骑着黑色雪地摩托驶向远方，履带扬起细雪。前方是积雪覆盖的针叶林，更远处是日照岩壁的陡峭雪山与蓝天白云。冬日晴空，雪地高光强烈，开阔冷冽。\",\n    \"firstFrameImage\": {\n        \"url\": \"https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f9fc6.png\"\n    }\n}'",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/happyoyster-adventure-create-world-api-reference"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -145,6 +145,10 @@ source_url: https://help.aliyun.com/zh/model-studio/model-training-overview
 | **适用场景** | • 需要模型学习新能力<br><br>• 追求全局效果最优 | • 优化模型特定场景下的效果<br><br>• 对训练时间和成本敏感的场景 |
 | **训练时间** | 较长，收敛速度较慢。 | 较短，收敛速度快。 |
 
+> **说明**
+>
+> 模型与训练方式的支持情况可能随服务更新调整，可通过 `bl finetune capability` 命令实时查询（无需鉴权）。
+
 <a id="计费说明"></a>
 
 <a id="50a3ce690er7h"></a>

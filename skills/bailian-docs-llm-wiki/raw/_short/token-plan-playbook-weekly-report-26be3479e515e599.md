@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-weekly-report
 ---
 
-# 周报汇总 · 五封邮件汇成四列进度表
+# 邮件周报汇总为进度表
 
 输入五封成员汇报邮件，Qwen3.8-flash 按成员、任务、进度、风险四列汇总成一张进度表，并挑出原文没明说的阻塞。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 把组员的邮件汇报整段丢给模型，按成员、任务、进度、风险四列汇总成一张进度表。
 

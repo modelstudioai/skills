@@ -33,7 +33,7 @@ Step 3.7 Flash 是阶跃星辰生产级 Agent 高效率 Flash 模型，专为 Ag
 | 输入模态 | **Text** **Image** **Video** | 输出模态 | **Text** |
 | Function Calling | 支持 | 结构化输出 | 支持 |
 | 联网搜索 | 不支持 | 前缀续写 | 不支持 |
-| cache缓存 | 支持 | 批量推理 | 支持 |
+| cache缓存 | 支持 | 批量推理 | 不支持 |
 
 <a id="上下文限制"></a>
 

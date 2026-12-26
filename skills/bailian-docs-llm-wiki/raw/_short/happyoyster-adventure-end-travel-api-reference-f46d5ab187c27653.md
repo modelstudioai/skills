@@ -32,6 +32,12 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-end-tr
 
 #### 华北2（北京）
 
+**Adventure 1.5**
+
+`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/travels/end`
+
+**Adventure 1.0**
+
 `POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/travels/end`
 
 调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
@@ -41,6 +47,12 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-end-tr
 <a id="新加坡-h4"></a>
 
 #### 新加坡
+
+**Adventure 1.5**
+
+`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/travels/end`
+
+**Adventure 1.0**
 
 `POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/travels/end`
 
@@ -52,18 +64,24 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-end-tr
 
 #### 美国（弗吉尼亚）
 
+**Adventure 1.5**
+
+`POST https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/travels/end`
+
+**Adventure 1.0**
+
 `POST https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/travels/end`
 
 调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
 
-<table><tbody><tr><td><a id="ho-adv-en-req-title"></a><h4>请求参数</h4></td><td rowspan="7"><a id="sec-tabs-2"></a><section><a id="正常结束"></a><section><a id="正常结束-h4"></a><h4>正常结束</h4><a id="code-block"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/travels/end' \
+<table><tbody><tr><td><a id="ho-adv-en-req-title"></a><h4>请求参数</h4></td><td rowspan="7"><a id="sec-tabs-2"></a><section><a id="正常结束"></a><section><a id="正常结束-h4"></a><h4>正常结束</h4><a id="code-block"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/travels/end' \
     -H &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
     -H 'Content-Type: application/json' \
     -d '{
     &quot;encryptedTravelId&quot;: &quot;{encryptedTravelId}&quot;,
     &quot;userAgent&quot;: &quot;HappyOyster-Web/0.1.0&quot;
 }'
-</code></pre></section><a id="无推流超时结束"></a><section><a id="无推流超时结束-h4"></a><h4>无推流超时结束</h4><a id="code-block-2"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/travels/end' \
+</code></pre></section><a id="无推流超时结束"></a><section><a id="无推流超时结束-h4"></a><h4>无推流超时结束</h4><a id="code-block-2"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/travels/end' \
     -H &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
     -H 'Content-Type: application/json' \
     -d '{
@@ -71,9 +89,9 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-end-tr
     &quot;failCode&quot;: &quot;TRAVEL_NO_STREAM_AUTO_END&quot;,
     &quot;userAgent&quot;: &quot;HappyOyster-Web/0.1.0&quot;
 }'
-</code></pre></section></section></td></tr><tr><td><p><strong>Content-Type</strong><code>string</code><strong>（必选）</strong></p><p>请求内容类型。此参数必须设置为<code>application/json</code>。</p></td></tr><tr><td><p><strong>Authorization</strong> <code>string</code> <strong>（必选）</strong></p><p>API Key 鉴权。不强制主 API Key，主 API Key 或临时 API Key 均可调用。</p><ul><li><strong>主 API Key</strong>：以 <code>sk-</code> 开头，如 <code>sk-xxx</code>。</li><li><strong>临时 API Key</strong>：以 <code>st-</code> 开头，如 <code>st-xxx</code>。</li></ul></td></tr><tr><td><a id="ho-adv-en-req-body-h5"></a><h5>请求体（Request Body）</h5></td></tr><tr><td><p><strong>encryptedTravelId</strong> <code>string</code> <strong>（必选）</strong></p><p>要结束的 Adventure 加密 Travel ID。由<a href="happyoyster-adventure-enter-travel-api-reference-3eb107188008bbaf.md">客户端进入房间</a>接口返回。</p></td></tr><tr><td><p><strong>failCode</strong> <code>string</code> <strong>（可选）</strong></p><p>无推流超时的失败结束原因。省略时按正常结束处理。当前仅支持：</p><ul><li><code>TRAVEL_NO_STREAM_AUTO_END</code>：用于<a href="happyoyster-adventure-enter-travel-api-reference-3eb107188008bbaf.md">进入房间</a>后超过 <code>noStreamAutoEndTimeoutSec</code> 仍未收到推流的场景，该结束方式不生成回放产物</li></ul><p>传入未支持的值返回 <code>400000</code>。</p></td></tr><tr><td><p><strong>userAgent</strong> <code>string</code> <strong>（可选）</strong></p><p>SDK 或客户端版本标识。非空字符串，优先于 HTTP <code>User-Agent</code>。</p></td></tr></tbody></table>
+</code></pre></section></section></td></tr><tr><td><p><strong>Content-Type</strong><code>string</code><strong>（必选）</strong></p><p>请求内容类型。此参数必须设置为<code>application/json</code>。</p></td></tr><tr><td><p><strong>Authorization</strong> <code>string</code> <strong>（必选）</strong></p><p>API Key 鉴权。不强制主 API Key，主 API Key 或临时 API Key 均可调用。</p><ul><li><strong>主 API Key</strong>：以 <code>sk-</code> 开头，如 <code>sk-xxx</code>。</li><li><strong>临时 API Key</strong>：以 <code>st-</code> 开头，如 <code>st-xxx</code>。</li></ul></td></tr><tr><td><a id="ho-adv-en-req-body-h5"></a><h5>请求体（Request Body）</h5></td></tr><tr><td><p><strong>encryptedTravelId</strong> <code>string</code> <strong>（必选）</strong></p><p>要结束的 Adventure 加密 Travel ID。由<a href="happyoyster-adventure-enter-travel-api-reference-3eb107188008bbaf.md">客户端进入房间</a>接口返回。请使用与进房时相同版本的请求地址，跨版本调用返回 <code>404000</code>。</p></td></tr><tr><td><p><strong>failCode</strong> <code>string</code> <strong>（可选）</strong></p><p>无推流超时的失败结束原因。省略时按正常结束处理。当前仅支持：</p><ul><li><code>TRAVEL_NO_STREAM_AUTO_END</code>：用于<a href="happyoyster-adventure-enter-travel-api-reference-3eb107188008bbaf.md">进入房间</a>后超过 <code>noStreamAutoEndTimeoutSec</code> 仍未收到推流的场景，该结束方式不生成回放产物</li></ul><p>传入未支持的值返回 <code>400000</code>。</p></td></tr><tr><td><p><strong>userAgent</strong> <code>string</code> <strong>（可选）</strong></p><p>SDK 或客户端版本标识。非空字符串，优先于 HTTP <code>User-Agent</code>。</p></td></tr></tbody></table>
 
-<table><tbody><tr><td><a id="ho-adv-en-resp-header-h4"></a><h4>响应参数</h4></td><td rowspan="4"><a id="sec-tabs-3"></a><section><a id="正常结束-2"></a><section><a id="正常结束-2-h4"></a><h4>正常结束</h4><a id="code-block-3"></a><pre class="language-json"><code>{
+<table><tbody><tr><td><a id="ho-adv-en-resp-header-h4"></a><h4>响应参数</h4><p>示例省略了百炼网关外层的 <code>request_id</code> 和 <code>output</code>。如果响应包含 <code>output</code> 对象，请从中读取 <code>code</code>、<code>message</code> 和 <code>data</code>。</p></td><td rowspan="4"><a id="sec-tabs-3"></a><section><a id="正常结束-2"></a><section><a id="正常结束-2-h4"></a><h4>正常结束</h4><a id="code-block-3"></a><pre class="language-json"><code>{
     &quot;code&quot;: 0,
     &quot;message&quot;: null,
     &quot;data&quot;: {

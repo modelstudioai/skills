@@ -18,7 +18,7 @@ source_url: https://help.aliyun.com/zh/model-studio/confidential-inference
 -   **安全加固与度量**：依托芯片级硬件隔离与软件加固双重机制，对启动链路及运行时环境实施全链路度量；块存储层面，根分区基于 Merkle Tree 机制保障完整性，数据分区采用一次性密钥加密保障机密性。
 -   **软硬件透明度**：客户端直接访问 TEE 厂商验证硬件生成的远程证明报告真实性，并检查透明日志服务以确认服务端软件制品的完整性。
 
-支持的模型及价格详见[计费说明](confidential-inference.md#h2sec5billing)。
+支持的模型及价格详见[机密推理计费](confidential-inference-billing.md)。
 
 适用对象：对数据安全有较高要求的企业级场景，典型行业见[应用场景](confidential-inference.md#h2sec7scenario)。
 
@@ -51,9 +51,26 @@ SDK 调用（model 参数 = 部署列表的「模型Code」）
 
 ## 3 计费说明
 
-机密推理部署按 Token 目录价计费，分输入、输出、上下文缓存（隐式）命中三项。
+机密推理支持后付费（按 Token 计费）与预付费（按吞吐预留计费），两种方式的部署均通过模型 Code 调用。
 
-支持的模型：`cmaas-qwen3.8-flash`、`cmaas-glm-5.3`、`cmaas-glm-5.2`（即将下线）、`cmaas-deepseek-v4.1-flash`、`cmaas-deepseek-v4-flash-0731`、`cmaas-deepseek-v4-pro-0813`。
+| 计费方式 | 支持模型 | 费用与容量 | 适用场景 |
+| --- | --- | --- | --- |
+| 后付费（按 Token 计费） | [Token 价表中的模型](confidential-inference-billing.md#cmaas-token-billing-h3) | 按实际 Token 用量计费，无需预购容量 | 调用量波动较大，或需要使用其他机密推理模型 |
+| [预付费（按吞吐预留计费）](confidential-inference-billing.md#cmaas-reserved-rules-h2) | 当前仅 `cmaas-glm-5.3` | 按容量与时长预付；容量内调用不另收 Token 费用，超出容量的请求返回 429 | 调用量较稳定，需要专属资源保障与可预期的容量成本 |
+
+<a id="后付费-按-token-计费"></a>
+
+<a id="cmaas-token-billing-h3"></a>
+
+### 后付费（按 Token 计费）
+
+后付费部署按 Token 目录价收费，分输入、输出、上下文缓存（隐式）命中三项。
+
+<a id="支持模型与价格"></a>
+
+<a id="cmaas-token-price-h3"></a>
+
+#### 支持模型与价格
 
 <a id="sec-tabs"></a>
 
@@ -96,13 +113,31 @@ SDK 调用（model 参数 = 部署列表的「模型Code」）
 
 > 忙时：UTC+8 周一至周五 9:00–12:00、14:00–18:00，其余时段为闲时。周末（含调休补班的周末）及中国法定节假日全天为闲时。
 
-计费公式：
+<a id="费用公式"></a>
 
-<a id="code-block-2"></a>
+<a id="cmaas-token-formula-h3"></a>
 
-```text
-总费用 = ((输入 token - 隐式缓存命中 token) × 输入单价 + 缓存命中 token × 缓存命中单价 + 输出 token × 输出单价) ÷ 1,000,000
-```
+#### 费用公式
+
+后付费的费用由以下三项组成：
+
+-   非缓存输入费用 = `(输入 token - 隐式缓存命中 token) × 输入单价 ÷ 1,000,000`。
+-   缓存命中费用 = `缓存命中 token × 缓存命中单价 ÷ 1,000,000`。
+-   输出费用 = `输出 token × 输出单价 ÷ 1,000,000`。
+
+`总费用 = 非缓存输入费用 + 缓存命中费用 + 输出费用`。
+
+<a id="预付费价格"></a>
+
+### 预付费价格
+
+预付费当前仅支持 `cmaas-glm-5.3`，价格如下：
+
+| 模型 | 输入单价（元/kTPM·天） | 输出单价（元/kTPM·天） |
+| --- | --- | --- |
+| `cmaas-glm-5.3` | 19.58 | 68.54 |
+
+例如，购买输入 200 kTPM、输出 20 kTPM、时长 1 天，预估费用为 5,286.8 元。续费、扩缩容、退订退费等完整规则见[机密推理计费](confidential-inference-billing.md#cmaas-reserved-rules-h2)。
 
 <a id="4-开通与部署"></a>
 
@@ -128,21 +163,32 @@ SDK 调用（model 参数 = 部署列表的「模型Code」）
 
 专属部署不能叠加机密推理。专属部署和机密推理是百炼平台两种独立的部署形态，彼此互斥，不支持在专属部署基础上叠加或组合使用机密推理能力。
 
-部署前需确认业务侧使用机密推理支持的模型（见计费说明）。
+部署前，请确认所用模型在机密推理支持范围内，模型范围详见[机密推理计费](confidential-inference-billing.md)。
 
-部署步骤：
+根据计费方式选择创建路径：
 
-1.  登录[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/confidential-inference)，在左侧导航栏选择**模型推理** > **机密推理**，进入机密推理页面（页面展示已有部署列表，包含模型 Code、计费方式、限流详情、创建时间与操作等信息），单击**创建机密推理**。
-2.  在弹窗中配置部署参数：在**选择模型**下拉中选择模型（已创建部署的模型会显示“已部署”标记）；**计费方式**固定为“按Token计费”；**限流配置**中 TPM/RPM 会在选定模型后自动按上限值填充，无需编辑。
+**预付费（按吞吐预留计费）**
+
+1.  登录[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/confidential-inference?tab=reserved)，在左侧导航栏选择**模型推理** > **机密推理**，单击**创建机密推理** > **按吞吐预留计费**。
+2.  配置**预留名称**、**选择模型**、**购买时长**、**输入TPM**和**输出TPM**。若开启**到期自动续费**，设置**单次续费时长**。容量、时长与费用规则详见[机密推理计费](confidential-inference-billing.md#cmaas-reserved-rules-h2)。
+3.  单击**立即购买**，核对费用明细并完成支付。
+4.  购买成功后返回机密推理列表，在对应记录的**模型Code**列复制调用标识，再按[部署后调用](confidential-inference.md#h2sec6call)接入 SDK。
+
+**后付费（按 Token 计费）**
+
+1.  登录[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/confidential-inference)，在左侧导航栏选择**模型推理** > **机密推理**，单击**创建机密推理** > **按Token计费**。
+2.  在弹窗中选择模型（已创建部署的模型会显示“已部署”标记）；**限流配置**中 TPM/RPM 会在选定模型后自动按上限值填充，无需编辑。
 3.  单击**确定创建**，部署完成后列表新增对应记录。
+
+后付费创建参数如下。费用按 Token 目录价计算，详见[后付费（按 Token 计费）](confidential-inference-billing.md#cmaas-token-billing-h3)。
+
+<table><thead><tr><th><strong>参数</strong></th><th><strong>说明与取值</strong></th></tr></thead><tbody><tr><td><p>选择模型</p></td><td><p>支持的模型见<a href="confidential-inference.md#h2sec5billing">计费说明</a></p></td></tr><tr><td><p>计费方式</p></td><td><p>按 Token 目录价计费（输入/输出/缓存命中三项）</p></td></tr><tr><td><p>TPM 每分钟 Token 数</p></td><td><p>每分钟 Token 限流上限，默认按上限值配置（未申请提升时默认 500000）；接近上限会被限流；</p></td></tr><tr><td><p>RPM 每分钟请求数</p><blockquote><p>当前密钥协商请求也计入 RPM 限额，因此实际可用的推理 RPM 可能略低于配置值。</p></blockquote></td><td><p>每分钟请求限流上限，默认按上限值配置（未申请提升时默认 300）；</p></td></tr></tbody></table>
 
 > **说明**
 >
-> 每个模型需创建一个独立的部署才能调用；调用时使用的模型 Code 即部署列表中的“模型Code”列。
-
-部署参数说明见下表。计费按 Token 目录价（详见[计费说明](confidential-inference.md#h2sec5billing)）；TPM/RPM 默认按上限值配置，无需编辑。
-
-<table><thead><tr><th><strong>参数</strong></th><th><strong>说明与取值</strong></th></tr></thead><tbody><tr><td><p>选择模型</p></td><td><p>支持的模型见<a href="confidential-inference.md#h2sec5billing">计费说明</a></p></td></tr><tr><td><p>计费方式</p></td><td><p>按 Token 目录价计费（输入/输出/缓存命中三项）</p></td></tr><tr><td><p>TPM 每分钟 Token 数</p></td><td><p>每分钟 Token 限流上限，默认按上限值配置（未申请提升时默认 500000）；接近上限会被限流；</p></td></tr><tr><td><p>RPM 每分钟请求数</p><blockquote><p>当前密钥协商请求也计入 RPM 限额，因此实际可用的推理 RPM 可能略低于配置值。</p></blockquote></td><td><p>每分钟请求限流上限，默认按上限值配置（未申请提升时默认 300）；</p></td></tr></tbody></table>
+> 部署完成后，请在对应记录的
+>
+> **模型Code**列复制调用标识，不要直接填写价格表中的基础模型标识。
 
 <a id="5-部署后调用"></a>
 
@@ -150,7 +196,9 @@ SDK 调用（model 参数 = 部署列表的「模型Code」）
 
 ## 5 部署后调用
 
-模型部署成功后，支持通过机密推理 SDK 调用。
+两种计费方式的部署均通过机密推理 SDK 调用，调用前需获取 WorkspaceId、调用域名和 API Key。
+
+预付费容量耗尽后，超出容量的请求返回 429，不产生额外 Token 费用。请降低请求压力，或按[扩容与叠加容量包](confidential-inference-billing.md#cmaas-reserved-scaleup-h3)增加容量。
 
 调用示例中的 `{WorkspaceId}` 为业务空间 ID：在控制台顶栏单击当前业务空间（如“默认业务空间”）展开下拉，单击“管理业务空间”，在业务空间管理页面的“业务空间ID”列查看（形如 `ws-xxxxxxxxxxxxxxx`）；“API Host”列的公网地址即调用域名。
 
@@ -175,7 +223,7 @@ SDK 调用（model 参数 = 部署列表的「模型Code」）
 
 #### 使用机密推理命令行工具 cmaas-client
 
-<a id="code-block-3"></a>
+<a id="code-block-2"></a>
 
 ```bash
 # MacOS/Linux
@@ -199,7 +247,7 @@ $env:DASHSCOPE_API_KEY = "sk-xxx"
 
 1.  本地启动 `openai-proxy` 代理工具
 
-<a id="code-block-4"></a>
+<a id="code-block-3"></a>
 
 ```bash
 # MacOS/Linux
@@ -225,7 +273,7 @@ $env:DASHSCOPE_API_KEY = "sk-xxx"
 
 文本输入示例：
 
-<a id="code-block-5"></a>
+<a id="code-block-4"></a>
 
 ```python
 import os
@@ -251,7 +299,7 @@ print(completion.choices[0].message.content)
 
 图片输入示例（Base64 编码）：
 
-<a id="code-block-6"></a>
+<a id="code-block-5"></a>
 
 ```python
 import os
@@ -303,7 +351,7 @@ print(completion.choices[0].message.content)
 
 文本输入示例：
 
-<a id="code-block-7"></a>
+<a id="code-block-6"></a>
 
 ```python
 import os
@@ -325,7 +373,7 @@ print(response.output_text)
 
 图片输入示例（Base64 编码）：
 
-<a id="code-block-8"></a>
+<a id="code-block-7"></a>
 
 ```python
 import os
@@ -386,7 +434,7 @@ print(response.output_text)
 
 1.  本地启动 `anthropic-proxy` 代理工具
 
-<a id="code-block-9"></a>
+<a id="code-block-8"></a>
 
 ```bash
 # MacOS/Linux
@@ -404,7 +452,7 @@ $env:DASHSCOPE_API_KEY = "sk-xxx"
 
 文本输入示例：
 
-<a id="code-block-10"></a>
+<a id="code-block-9"></a>
 
 ```python
 import os
@@ -434,7 +482,7 @@ print(message.content[0].text)
 
 图片输入示例（Base64 编码）：
 
-<a id="code-block-11"></a>
+<a id="code-block-10"></a>
 
 ```python
 import os
@@ -559,6 +607,6 @@ SDK 中还额外提供了 cmaas-audit 命令行工具，用于对本地透明度
 -   数据出域受限（金融、医疗、政企、车载典型）
 -   数据/模型双盲（金融、法律典型）
 
-机密推理部署基于独立资源池与 Token 目录价计费，面向高安全机密推理场景。概念详见[机密推理简介](confidential-inference.md#h2sec1overview)与[计费说明](confidential-inference.md#h2sec5billing)。
+机密推理部署基于独立资源池，支持后付费（按 Token 计费）与预付费（按吞吐预留计费），适用于高安全场景。概念详见[机密推理简介](confidential-inference.md#h2sec1overview)与[计费说明](confidential-inference.md#h2sec5billing)。
 
 保险（核保/理赔反欺诈）、HR（简历筛选/面试纪要）、跨境业务（需符合 GDPR 的多语言客服）等同样具备上述特征。选型时按数据受保护场景与独占容量需求，评估是否适用机密推理。

@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-doc-driven-dev
 ---
 
-# 文档驱动开发 · 一份文档换一个系统
+# 文档驱动开发与系统交付
 
 写一份《技术文档》讲清功能与验收标准，模型一次性交付可运行系统，门槛从会写代码变成会写需求。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 > **说明**
 >

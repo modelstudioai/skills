@@ -63,3 +63,6 @@ source_url: https://help.aliyun.com/zh/model-studio/kling-v3-image-generation
 | 参数 | 值 |
 | --- | --- |
 | RPM（每分钟请求数） | 300 |
+| 并发数 | 10 |
+
+同一百炼 API Key 下，可灵图像和视频模型共享并发额度，合计最多可同时运行 10 个任务。适用模型请参见[模型限流](../model-user-guide/get-started-with-models/rate-limit.md#fdd6e348d2md4)。

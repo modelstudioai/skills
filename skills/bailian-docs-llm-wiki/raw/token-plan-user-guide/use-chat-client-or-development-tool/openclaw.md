@@ -203,6 +203,23 @@ source_url: https://help.aliyun.com/zh/model-studio/openclaw
                 }
               },
               {
+                "id": "qwen4-35b-a3b",
+                "name": "qwen4-35b-a3b",
+                "reasoning": true,
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "contextWindow": 1000000,
+                "maxTokens": 262144,
+                "cost": {
+                  "input": 0,
+                  "output": 0,
+                  "cacheRead": 0,
+                  "cacheWrite": 0
+                }
+              },
+              {
                 "id": "qwen3.8-max",
                 "name": "qwen3.8-max",
                 "reasoning": true,
@@ -493,6 +510,23 @@ source_url: https://help.aliyun.com/zh/model-studio/openclaw
               {
                 "id": "qwen4-max",
                 "name": "qwen4-max",
+                "reasoning": true,
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "contextWindow": 1000000,
+                "maxTokens": 262144,
+                "cost": {
+                  "input": 0,
+                  "output": 0,
+                  "cacheRead": 0,
+                  "cacheWrite": 0
+                }
+              },
+              {
+                "id": "qwen4-35b-a3b",
+                "name": "qwen4-35b-a3b",
                 "reasoning": true,
                 "input": [
                   "text",

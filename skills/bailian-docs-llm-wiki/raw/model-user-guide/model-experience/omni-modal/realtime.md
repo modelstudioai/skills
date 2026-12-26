@@ -4115,6 +4115,14 @@ if __name__ == "__main__":
 
 音频输入 Token 数记录在 [response.done](../../../model-api-reference/realtime-api-directory/omni-realtime-api-directory/server-events.md) 事件中，字段位置为 `response` → `usage` → `input_tokens_details` → `audio_tokens`。模型按输入、输出 Token 计费，详细规则见[计费规则](#cfba3898e4d0h)。
 
+<a id="连接中途断开-未完成的响应会计费吗"></a>
+
+<a id="faq-disconnect-billing"></a>
+
+### 连接中途断开，未完成的响应会计费吗？
+
+取决于服务端是否已输出首包：若已输出首包，连接断开前已产生的部分会正常计费；若尚未输出首包，则不计费。
+
 <a id="rpm-限制什么-是否限制同时保持的连接总数"></a>
 
 <a id="faq-realtime-rate-limits"></a>

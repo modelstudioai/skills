@@ -115,8 +115,6 @@ source_url: https://help.aliyun.com/zh/model-studio/context-cache
 
 千问 Coder：qwen3-coder-flash
 
-千问 VL：qwen3-vl-plus
-
 千问 Character：qwen-plus-character
 
 千问 Doc：qwen-doc-turbo
@@ -150,8 +148,6 @@ GLM：glm-5.1
     
     千问 Coder：qwen3-coder-flash
     
-    千问 VL：qwen3-vl-plus
-    
     Kimi：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
     
     GLM：glm-5.1
@@ -175,8 +171,6 @@ GLM：glm-5.1
 
 千问 Coder：qwen3-coder-flash
 
-千问 VL：qwen3-vl-plus
-
 Kimi：kimi-k3.1-pro、kimi-k3
 
 <a id="德国-法兰克福"></a>
@@ -197,8 +191,6 @@ Kimi：kimi-k3.1-pro、kimi-k3
     
     千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen3.6-flash、qwen3.5-flash、qwen-flash
     
-    千问 VL：qwen3-vl-plus
-    
     千问 Coder：qwen3-coder-flash
     
     Kimi：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
@@ -210,8 +202,6 @@ Kimi：kimi-k3.1-pro、kimi-k3
     千问 Plus：qwen-plus
     
     千问 Flash：qwen3.8-flash、qwen3.5-flash
-    
-    千问 VL：qwen3-vl-plus
     
 
 <a id="日本-东京"></a>
@@ -266,8 +256,6 @@ Kimi：kimi-k3.1-pro、kimi-k3
     千问 Plus：qwen-plus
     
     千问 Flash：qwen3.8-flash、qwen3.5-flash
-    
-    千问 VL：qwen3-vl-plus
     
 
 <a id="快速开始"></a>
@@ -642,7 +630,7 @@ print(f"第二次请求命中缓存 Token：{second_completion.usage.cache_read_
     
 -   用户消息（User Message）
     
-    > 使用`qwen3-vl-plus`模型创建缓存时，`cache_control`标记可放置在多模态内容或文本之后，其位置不影响缓存整个用户消息的效果。
+    > 例如，通过 OpenAI 兼容接口调用 qwen3.8-flash，对同一张图片多次提问时，可在 `image_url` 内容块中添加 `cache_control`，将每次变化的问题放在图片之后。
     
 -   助手消息（Assistant Message）
     
@@ -1116,8 +1104,6 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
     -   Unisound（云知声部署）：unisound/unisound-u2
     -   Ling（蚂蚁数科部署）：antdigital/Ling-3.1-flash、antdigital/ling-3.2-air
     -   Xing（星辰大模型部署）：Xing/Xing4.1-Preview
--   **视觉理解模型**
-    -   千问 VL：qwen3-vl-plus
 -   **行业模型**
     -   [数据挖掘](specialized-models/data-mining-qwen-doc.md)：qwen-doc-turbo
     -   [对话分析](../../../_short/tongyi-xiaomi-analysis-pro-972391ee7b0391a7.md)：tongyi-xiaomi-analysis-pro、tongyi-xiaomi-analysis-flash
@@ -1142,8 +1128,6 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
     -   DeepSeek：deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731
     -   GLM（阿里云百炼部署）：glm-5.4、glm-5.3、glm-5.3-prime、glm-5.2、glm-5.2-fast-preview、glm-5.1
     -   Kimi（阿里云百炼部署）：kimi-k3.1-pro、kimi-k3.1-pro-prime、kimi-k3、kimi-k2.7-code
--   **视觉理解模型**
-    -   千问 VL：qwen3-vl-plus
 
 <a id="美国-弗吉尼亚-2"></a>
 
@@ -1168,9 +1152,6 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
         -   DeepSeek（阿里云百炼部署）：deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731
         -   Kimi（阿里云百炼部署）：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
         -   GLM（阿里云百炼部署）：glm-5.4、glm-5.3、glm-5.2、glm-5.1
-    -   视觉理解模型
-        
-        -   千问 VL：qwen3-vl-plus
 -   **美国服务部署范围：**
     -   文本生成模型
         
@@ -1203,17 +1184,11 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
         -   DeepSeek（阿里云百炼部署）：deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731
         -   Kimi（阿里云百炼部署）：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
         -   GLM（阿里云百炼部署）：glm-5.4、glm-5.3、glm-5.2、glm-5.1
-    -   视觉理解模型
-        
-        -   千问 VL：qwen3-vl-plus
 -   **欧盟服务部署范围：**
     -   文本生成模型
         
         -   千问 Plus：qwen-plus
         -   千问 Flash：qwen3.8-flash
-    -   视觉理解模型
-        
-        -   千问 VL：qwen3-vl-plus
 
 <a id="日本-东京-2"></a>
 
@@ -1275,9 +1250,6 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
         
         -   千问 Plus：qwen-plus
         -   千问 Flash：qwen3.8-flash
-    -   视觉理解模型
-        
-        -   千问 VL：qwen3-vl-plus
 
 <a id="工作方式"></a>
 
@@ -1486,6 +1458,8 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
 
 #### 视觉理解模型
 
+以下示例多次调用 qwen3.8-flash，将同一张图片放在问题之前，让模型用一个英文单词回答图中有什么动物。三个接口的 HTTP 响应均显示有 2,304 个输入 Token 命中隐式缓存。
+
 <a id="sec-tabs-6"></a>
 
 <a id="openai兼容-2"></a>
@@ -1494,41 +1468,38 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
 
 #### OpenAI兼容
 
-当您使用 OpenAI 兼容的方式调用模型并触发了隐式缓存后，可以得到如下的返回结果，在`usage.prompt_tokens_details['cached_tokens']`可以查看命中缓存的 Token 数（该 Token 数是`usage.prompt_tokens`的一部分）。
+`usage.prompt_tokens_details.cached_tokens` 表示命中缓存的 Token 数，已计入 `usage.prompt_tokens`。
 
 <a id="code-block-18"></a>
 
 ```json
 {
-  "id": "chatcmpl-3f3bf7d0-b168-9637-a245-dd0f946c700f",
+  "id": "chatcmpl-...",
+  "object": "chat.completion",
+  "created": 1798169888,
+  "model": "qwen3.8-flash",
   "choices": [
     {
-      "finish_reason": "stop",
       "index": 0,
-      "logprobs": null,
       "message": {
-        "content": "这张图像展示了一位女性和一只狗在海滩上互动的温馨场景。女性穿着格子衬衫，坐在沙滩上，面带微笑地与狗进行互动。狗是一只大型的浅色犬种，戴着彩色的项圈，前爪抬起，似乎在与女性握手或击掌。背景是广阔的海洋和天空，阳光从画面的右侧照射过来，给整个场景增添了一种温暖而宁静的氛围。",
-        "refusal": null,
         "role": "assistant",
-        "audio": null,
-        "function_call": null,
-        "tool_calls": null
-      }
+        "content": "dog"
+      },
+      "finish_reason": "stop",
+      "logprobs": null
     }
   ],
-  "created": 1744956927,
-  "model": "qwen3-vl-plus",
-  "object": "chat.completion",
-  "service_tier": null,
-  "system_fingerprint": null,
   "usage": {
-    "completion_tokens": 93,
-    "prompt_tokens": 1316,
-    "total_tokens": 1409,
-    "completion_tokens_details": null,
+    "prompt_tokens": 2539,
+    "total_tokens": 2541,
+    "completion_tokens": 2,
     "prompt_tokens_details": {
-      "audio_tokens": null,
-      "cached_tokens": 1152
+      "cached_tokens": 2304,
+      "image_tokens": 2503,
+      "text_tokens": 36
+    },
+    "completion_tokens_details": {
+      "text_tokens": 2
     }
   }
 }
@@ -1540,24 +1511,14 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
 
 #### DashScope
 
-当您通过 HTTP 方式调用视觉理解模型并触发了隐式缓存后，命中缓存的Token数包含在总输入Token（usage.input\_tokens）中，具体查看位置因地域和模型而异（DashScope Python SDK 2.0 返回扁平化后的响应对象，查看位置相同，如 `response.usage.prompt_tokens_details['cached_tokens']`）：
-
--   北京地域：
-    
-    -   `qwen3-vl-plus`：在 `usage.prompt_tokens_details['cached_tokens']`查看
--   新加坡地域：所有模型均查看 `usage.cached_tokens`
-    
-
-> 目前使用`usage.cached_tokens`的模型，后续将升级至`usage.prompt_tokens_details['cached_tokens']`。
+本例中，`usage.prompt_tokens_details.cached_tokens` 表示命中缓存的 Token 数，已计入 `usage.input_tokens`。使用 DashScope Python SDK 2.0 时，可通过 `response.usage.prompt_tokens_details['cached_tokens']` 查看。
 
 <a id="code-block-19"></a>
 
 ```json
 {
-  "request_id": "06a8f3bb-d871-9db4-857d-2c6eeac819bc",
+  "request_id": "...",
   "output": {
-    "text": null,
-    "finish_reason": null,
     "choices": [
       {
         "finish_reason": "stop",
@@ -1565,27 +1526,28 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
           "role": "assistant",
           "content": [
             {
-              "text": "这张图像展示了一位女性和一只狗在海滩上互动的温馨场景。女性穿着格子衬衫，坐在沙滩上，面带微笑地与狗进行互动。狗是一只大型犬，戴着彩色项圈，前爪抬起，似乎在与女性握手或击掌。背景是广阔的海洋和天空，阳光从画面右侧照射过来，给整个场景增添了一种温暖而宁静的氛围。"
+              "text": "Dog"
             }
           ]
-        }
+        },
+        "index": 0
       }
     ]
   },
   "usage": {
-    "input_tokens": 1292,
-    "output_tokens": 87,
+    "input_tokens": 2539,
+    "output_tokens": 2,
+    "total_tokens": 2541,
     "input_tokens_details": {
-      "text_tokens": 43,
-      "image_tokens": 1249
+      "text_tokens": 36,
+      "image_tokens": 2503
     },
-    "total_tokens": 1379,
     "output_tokens_details": {
-      "text_tokens": 87
+      "text_tokens": 2
     },
-    "image_tokens": 1249,
+    "image_tokens": 2503,
     "prompt_tokens_details": {
-      "cached_tokens": 1152
+      "cached_tokens": 2304
     }
   }
 }
@@ -1597,28 +1559,32 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
 
 #### Anthropic 兼容
 
-当您使用 Anthropic兼容的方式调用视觉理解模型并触发了隐式缓存后，命中缓存的 Token 数会体现在 `usage.cache_read_input_tokens` 字段中（与文本生成模型一致）。
+`usage.cache_read_input_tokens` 单独统计命中缓存的 Token 数。本例中，`usage.input_tokens` 仅包含未命中缓存的 235 个输入 Token。
 
 <a id="code-block-20"></a>
 
 ```json
 {
-  "id": "msg_01XFDUDYJgAACzvnptvVoYEL",
+  "id": "msg_...",
   "type": "message",
   "role": "assistant",
+  "model": "qwen3.8-flash",
   "content": [
     {
       "type": "text",
-      "text": "这张图片展示了一位女性和一只狗在海滩上互动的温馨场景。"
+      "text": "Dog"
     }
   ],
-  "model": "qwen3-vl-plus",
   "stop_reason": "end_turn",
+  "stop_sequence": null,
   "usage": {
-    "input_tokens": 369,
+    "input_tokens": 235,
+    "output_tokens": 2,
     "cache_creation_input_tokens": 0,
-    "cache_read_input_tokens": 896,
-    "output_tokens": 28
+    "cache_read_input_tokens": 2304,
+    "prompt_tokens_details": {
+      "cached_tokens": 2304
+    }
   }
 }
 ```

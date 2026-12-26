@@ -260,7 +260,7 @@ source_url: https://help.aliyun.com/zh/model-studio/bill-query-and-cost-manageme
     -   **按 Token 调用计费（后付费）**：账单商品名称为**百炼大模型推理**。删除部署后不再产生该部署的调用费用；也可删除[API Key](https://bailian.console.aliyun.com/model/settings/api-key)防止意外调用。
     -   **按算力单元或模型单元计费（后付费）**：账单商品名称为**百炼模型单元（按量付费）**。下线部署后停止按时长计费。
     -   **按预置吞吐单元计费（后付费，按小时）**：账单商品名称为**百炼容量预留（后付费）**。下线部署后停止按小时计费。
-    -   **按预置吞吐单元计费（预付费，按天）**：账单商品名称为**百炼容量预留（预付费）**。下线部署后，还需在[退订管理](https://billing-cost.console.aliyun.com/refund/refund)页面退订实例。退订时已使用部分按 1.2 倍系数结算（详见[退订说明](../model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)），退回剩余金额。
+    -   **按预置吞吐单元计费（预付费，按天）**：账单商品名称为**百炼容量预留（预付费）**。下线部署后，还需在[退订管理](https://billing-cost.console.aliyun.com/refund/refund)页面退订实例。退订时已使用部分按小时结算：订单周期未完成按 1.2 倍系数结算、仅当单次购买超过 30 天且已使用超过 30 天时免罚，退回剩余金额（详见[吞吐预留计费·退订](tpm-reservation-billing.md#tpm-billing-unsubscribe-h3)）。
 
 <a id="常见问题"></a>
 

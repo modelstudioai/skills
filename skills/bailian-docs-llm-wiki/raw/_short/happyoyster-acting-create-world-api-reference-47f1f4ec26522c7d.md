@@ -24,6 +24,8 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-acting-create-wo
 -   **接口限制**：本接口只能创建 Acting World，无需传 `mode`（服务端按 `3` 写入，传入非 `3` 返回 `400000`）。`creationModel` 恒为 `simple`，`uploadMode` 固定为 `first_frame`，进房版本固定为 `actingV2`。
     
 
+创建 World 时不支持传入 `requestUniqueId`。请使用服务端返回的 `encryptedWorldId` 轮询构建状态。
+
 <a id="http调用"></a>
 
 <a id="ho-act-cw-http-title"></a>

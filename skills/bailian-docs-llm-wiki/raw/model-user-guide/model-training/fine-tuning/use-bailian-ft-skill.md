@@ -174,7 +174,7 @@ API 调用部署服务批量推理 → 上传推理结果集（XLSX，免费） 
 -   **用独立留出集下结论**：自动切分的验证集可能只有个位数样本，其准确率不能作为效果结论；以与训练数据零交集的独立留出集结果为准（本示例为 92%）。提交训练时可用 `--validations` 参数显式指定验证集。
 -   **训练文件可复用**：同一数据再次训练无需重新上传；数据支持本地路径、已上传文件 ID 与 OSS 挂载三种传入方式。
 
-评测得分不理想时，可以让 Skill 把评测错例回流到训练数据再训一轮，或从 checkpoint 续训。部署成本偏高时，可以让 Skill 比较模型压缩（量化）方案，参见[模型压缩](../model-compression-introduction.md)。
+评测得分不理想时，可以让 Skill 把评测错例回流到训练数据再训一轮；如需从 Checkpoint 续训，请按照[API 流程](fine-tune-text-generation-model/fine-tuning-api-guide.md#resume-training-from-checkpoint)操作。部署成本偏高时，可以让 Skill 比较模型压缩（量化）方案，参见[模型压缩](../model-compression-introduction.md)。
 
 <a id="查询任务与管理部署"></a>
 

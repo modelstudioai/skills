@@ -104,7 +104,7 @@ curl -X POST "$AGENTSTUDIO_URL/deployments" \
 -   **会话**：本次运行创建的会话 ID，可按会话方式查询事件历史与输出。
 -   **开始 / 结束时间**。
 
-完整字段与分页参数详见[列出 Deployment Runs API](../../../../application-api-reference/managed-agents-api/deployment-api/deployment-list-runs.md)、[获取 Deployment Run API](../../../../application-api-reference/managed-agents-api/deployment-api/deployment-get-run.md)。
+完整字段与分页参数详见[列出 Deployment Runs API](../../../../application-api-reference/managed-agents-api/deployment-api/deployment-run-api/deployment-list-runs.md)、[获取 Deployment Run API](../../../../application-api-reference/managed-agents-api/deployment-api/deployment-run-api/deployment-get-run.md)。
 
 <a id="暂停与归档"></a>
 

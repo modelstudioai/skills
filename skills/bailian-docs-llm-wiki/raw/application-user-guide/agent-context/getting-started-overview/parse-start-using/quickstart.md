@@ -103,11 +103,11 @@ source_url: https://help.aliyun.com/zh/model-studio/parse/quickstart
 
 ## 步骤 4：按定好的配置或者参数调用
 
-接口可复用同一 `config_id` 进行调用，也可以直接传入解析/抽取的配置参数进行任务调用。保存配置与内联处理参数二选一，不在同一次调用中同时传入。
+接口可复用同一 `config_id` 进行调用，也可以直接传入解析/抽取的配置参数进行任务调用。两者同时传入时，内联参数优先于模板配置。
 
 > **说明**
 >
-> 生产 Base URL 尚未公开确认。先根据 [REST API 接入](../integration-overview/rest-api.md)准备集成；正式生产入口发布后再发起 REST 调用。
+> 生产 Base URL 已正式公开：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/parse-x`。将 `{WorkspaceId}` 替换为实际业务空间 ID，参照 [REST API 接入](../integration-overview/rest-api.md)发起调用。不要使用预发或内部地址。
 
 -   Parse：[提交解析任务](../../../../application-api-reference/api-overview/document-parsing/parse-submit.md) → [查询解析结果](../../../../application-api-reference/api-overview/document-parsing/parse-result.md)。
 -   Extract：[提交抽取任务](../../../../application-api-reference/api-overview/field-extraction/extract-submit.md) → [查询抽取结果](../../../../application-api-reference/api-overview/field-extraction/extract-result.md)。

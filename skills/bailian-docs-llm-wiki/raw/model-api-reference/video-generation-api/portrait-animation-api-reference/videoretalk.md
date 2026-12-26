@@ -34,7 +34,7 @@ source_url: https://help.aliyun.com/zh/model-studio/videoretalk
 
 | 模型名称 | 单价 | **免费额度**[（查看）](../../../model-user-guide/test-1/new-free-quota.md) | 任务下发接口RPS限制 | 同时处理中任务数量 |
 | --- | --- | --- | --- | --- |
-| videoretalk | 后付费，按生成视频的时长计费：0.08元/秒 | 1800秒 | 1 | 1<br><br>（在同一时刻，只有1个作业实际处于运行状态，其他队列中的作业处于排队状态） |
+| videoretalk | 后付费，按生成视频的时长计费：0.08元/秒 | 无免费额度 | 1 | 1<br><br>（在同一时刻，只有1个作业实际处于运行状态，其他队列中的作业处于排队状态） |
 
 <a id="模型调用"></a>
 

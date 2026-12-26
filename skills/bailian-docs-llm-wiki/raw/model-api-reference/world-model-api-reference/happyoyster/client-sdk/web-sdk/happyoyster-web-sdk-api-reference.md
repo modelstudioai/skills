@@ -55,7 +55,7 @@ HappyOysterEngine 负责配置 Open Platform host 与模型、更新百炼临时
 | `can(action)` | 判断当前是否可以调用指定动作。 |
 | `getInfo()` | 获取已返回的会话元信息；尚未返回时为 `null`。 |
 | `sendCommand(params)` | 发送实时操控指令。 |
-| `sendInstruct(params)` | 发送实时导演或提示词内容。 |
+| `sendInstruct(params)` | 自然语言提示词 (Adventure 1.5, Directing, Acting) |
 | `pause()` | 暂停当前会话。 |
 | `resume()` | 恢复已暂停的会话。 |
 | `rewind(params)` | 将 Directing 会话回退到指定秒数。 |
@@ -79,6 +79,8 @@ HappyOysterEngine 负责配置 Open Platform host 与模型、更新百炼临时
 
 ## 示例
 
+本例使用 Adventure 1.5。请从业务服务端获取百炼临时 API Key 的 `token` 和体验凭证 `ticket`。`ticket` 对应的世界必须使用同一模型创建。
+
 <a id="code-block"></a>
 
 ```typescript
@@ -86,7 +88,7 @@ import { HappyOysterEngine, isSdkError } from '@happy-oyster/js-sdk'
 
 const engine = new HappyOysterEngine({
   APIHost: 'open-platform.example.com',
-  model: 'happyoyster-1.0-adventure', // 必填；此处以 Adventure 模型为例
+  model: 'happyoyster-1.5-adventure',
   token: 'bailian-temporary-api-key-token',
   logLevel: 'warn',
   streamReadyTimeout: 15_000,
@@ -116,20 +118,24 @@ const unsubscribeError = travel.onError((error) => {
 })
 
 try {
-  const { encryptedTravelId, mode, creationModel, firstFrame, maxExperienceTimeSec, aspectRatio } = await travel.start()
+  const { encryptedTravelId, mode, model, creationModel, firstFrame, maxExperienceTimeSec, aspectRatio } = await travel.start()
 
-  // Adventure（模式 1）
-  await travel.sendCommand({
-    translation: 'Front',
-    rotation: 'Mouse_Left',
-    interaction: 'Jump',
-  })
+  if (travel.can('sendCommand')) {
+    await travel.sendCommand({
+      translation: 'Front',
+      rotation: 'Mouse_Left',
+      interaction: 'Jump',
+    })
+  }
 
-  // Directing（模式 2）或角色演绎（模式 3；非 scriptlist）
-  await travel.sendInstruct({ content: '镜头转向城堡，主角开始奔跑' })
+  if (travel.can('sendInstruct')) {
+    await travel.sendInstruct({ content: '镜头转向城堡，主角开始奔跑' })
+  }
 
-  await travel.pause()
-  await travel.resume()
+  if (travel.can('pause')) {
+    await travel.pause()
+    if (travel.can('resume')) await travel.resume()
+  }
 } catch (err) {
   if (isSdkError(err)) {
     console.error('SDK error:', err.code, err.message)
@@ -207,7 +213,7 @@ new HappyOysterEngine(config: SDKConfig)
 | logLevel | LogLevel | 否 | SDK 日志等级，默认 `none`。 |
 | streamReadyTimeout | number | 否 | 等待 `<video>` 可播放、停止或恢复的超时时间，单位毫秒，默认 `15000`。 |
 
-`model` 应填写模型标识，例如 Adventure 模型 `happyoyster-1.0-adventure`；实际值应与目标服务环境一致。SDK 不会根据体验 `mode` 自动选择模型，也不会解析 ticket 推断模型。
+`model` 应填写模型标识，例如 Adventure 模型 `happyoyster-1.5-adventure`；实际值应与目标服务环境一致。SDK 不会根据体验 `mode` 自动选择模型，也不会解析 ticket 推断模型。
 
 一个 Engine 固定对应 `APIHost + model`，可复用于同一服务和模型的多次 Travel。切换任一配置前，先结束当前 Travel，再使用目标配置的 Engine；世界创建和 ticket 签发也应指向同一服务目标。
 
@@ -311,7 +317,7 @@ createTravel(config: CreateTravelConfig): Travel
 | --- | --- | --- | --- |
 | ticket | string | 是 | 用于之后启动 Travel 的 ticket。 |
 | videoElement | HTMLVideoElement | 是 | 用于渲染会话视频的 `<video>` 元素。须在创建 Travel 时传入。 |
-| maxExperienceTimeSec | 60 \| 90 \| 120 | 否 | Adventure 最大体验时间，单位秒；Directing 和角色演绎会忽略该字段，省略时由服务端使用默认值。 |
+| maxExperienceTimeSec | `number` | 否 | 请求的最大体验时长（秒）。SDK 接受不小于 1 的有限数字，舍去小数后提交。省略时使用服务端默认值，仅 Adventure 生效。Adventure 1.0 仅支持 60、90、120 秒；1.5 支持 60 至 600 秒之间的任意整数（含两端）。 以 `start()` 返回的实际时长（正整数秒）为准，可能与请求值不同。服务端未返回有效时长时为 `null`。 |
 
 <a id="返回值-3"></a>
 
@@ -364,7 +370,7 @@ Travel 提供会话启动、暂停、恢复、回退、结束、实时操控指�
 | `can(action)` | 判断当前是否可以调用指定动作。 |
 | `getInfo()` | 获取已返回的会话元信息；尚未返回时为 `null`。 |
 | `sendCommand(params)` | 发送实时操控指令。 |
-| `sendInstruct(params)` | 发送实时导演或提示词内容。 |
+| `sendInstruct(params)` | 自然语言提示词 (Adventure 1.5, Directing, Acting) |
 | `pause()` | 暂停当前会话。 |
 | `resume()` | 恢复已暂停的会话。 |
 | `rewind(params)` | 将当前会话回退到指定秒数。 |
@@ -447,7 +453,7 @@ can(action: TravelAction): boolean
 | --- | --- |
 | `start` | Travel 仍为 `idle`，未关闭，且尚未启动过。 |
 | `sendCommand` | `running` 且 Travel mode 为 Adventure（`1`）。 |
-| `sendInstruct` | `running` 或 `paused`，且 mode 为 Directing（`2`）或角色演绎（`3`），并且不是 `scriptlist`。 |
+| `sendInstruct` | Adventure 1.5、实时导演和角色演绎支持发送提示词。会话须处于 `running` 或 `paused` 状态，且不能为 `scriptlist`。调用前请检查 `travel.can("sendInstruct")`。 |
 | `pause` | `running`，且当前会话支持暂停。 |
 | `resume` | `paused`，且当前会话支持恢复。 |
 | `rewind` | `paused`，且为支持回退的 Directing 会话；角色演绎不支持。 |
@@ -509,9 +515,10 @@ enter-travel 返回后，SDK 会在连接 RTC 前触发 `travelInfoReady`。晚�
 | --- | --- | --- |
 | encryptedTravelId | string | 当前 Travel 会话 ID。 |
 | mode | number | 会话模式：`1` = Adventure（漫游），`2` = Directing（剧情），`3` = 角色演绎。 |
+| `model` | `string \| null` | 会话模型标识。可从 `start()` 的返回值、`travelInfoReady` 事件或 `travel.getInfo()` 读取。服务端未返回时为 `null`。 |
 | creationModel | string | 世界创建模型，常见值为 `simple` 或 `scriptlist`。 |
 | firstFrame | string \| null | 首帧图片 URL；服务端未返回时为 `null`。 |
-| maxExperienceTimeSec | 60 \| 90 \| 120 \| null | Adventure 最大体验时间（秒）；Directing、角色演绎或服务端未返回该字段时为 `null`。 |
+| maxExperienceTimeSec | `number \| null` | 以 `start()` 返回的实际时长（正整数秒）为准，可能与请求值不同。服务端未返回有效时长时为 `null`。 |
 | aspectRatio | "9:16" \| "16:9" \| null | 角色演绎画幅；其他模式或服务端未返回该字段时为 `null`。 |
 
 <a id="错误-5"></a>
@@ -762,6 +769,8 @@ sendCommand(params: AdventureCommand): Promise<void>
 
 ##### `interaction` — 交互动作
 
+`interaction` 接受非空字符串。下列值仅为示例，请按模型版本选择[支持的动作](../happyoyster-adventure-control-commands.md#ho-adventure-actions)。
+
 | 值 | 动作 |
 | --- | --- |
 | `"Jump"` | 跳跃 |
@@ -797,7 +806,9 @@ sendCommand(params: AdventureCommand): Promise<void>
 
 ## Travel.sendInstruct
 
-发送实时导演或提示词内容。
+Adventure 1.5、实时导演和角色演绎支持发送提示词。
+
+会话须处于 `running` 或 `paused` 状态，且不能为 `scriptlist`。调用前请检查 `travel.can("sendInstruct")`。
 
 <a id="签名-10"></a>
 
@@ -825,7 +836,7 @@ sendInstruct(params: InstructData): Promise<void>
 
 | 字段 | 类型 | 是否必填 | 描述 |
 | --- | --- | --- | --- |
-| content | string | 是 | 要发送的提示词内容。 |
+| content | string | 是 | 提示词不能为空。SDK 会去除首尾空白。 |
 
 <a id="返回值-10"></a>
 
@@ -833,7 +844,7 @@ sendInstruct(params: InstructData): Promise<void>
 
 ### 返回值
 
-返回 `Promise<void>`。Open Platform 接收并处理完成后 resolve。
+`sendInstruct()` 返回 `Promise<void>`。请求成功时 Promise 状态变为 `fulfilled`，失败时变为 `rejected`。
 
 <a id="错误-10"></a>
 
@@ -841,12 +852,12 @@ sendInstruct(params: InstructData): Promise<void>
 
 ### 错误
 
-`sendInstruct()` 会在以下情况 reject，并触发 `error` 事件：
+以下情况会导致请求被拒绝。Open Platform 请求失败时，SDK 还会触发 `error` 事件。
 
 | ErrorCode | 描述 |
 | --- | --- |
-| `10020101` | 会话尚未启动 |
-| `10020601` | 发送实时导演指令失败 |
+| `10010001` | `params` 无效，或 `content` 不是字符串或去除首尾空白后为空。 |
+| `10020601` | 当前会话不允许发送提示词，或请求失败。 |
 | `10000001`–`10000012` | Open Platform 参数、资源或服务端错误 |
 
 <a id="travel-pause"></a>
@@ -983,7 +994,7 @@ rewind(params: RewindTravelParams): Promise<RewindTravelResult>
 
 | 字段 | 类型 | 是否必填 | 描述 |
 | --- | --- | --- | --- |
-| rewindToSec | number | 是 | 要回退到的秒数，仅支持 4 的整数倍（如 `4`、`8`、`12`）。非整数倍由服务端向下取整（如传 `7` 取 `4`）。 |
+| rewindToSec | number | 是 | 目标时间（秒）。建议传 4 的整数倍。服务端四舍五入到最近的 4 秒边界，例如 6 秒和 7 秒均取 8 秒。 `Math.round(rewindToSec / 4.0) * 4` |
 
 <a id="返回值-13"></a>
 
@@ -1114,7 +1125,7 @@ Open Platform 返回的可识别错误会映射到 `10000001`–`10000012` 区�
 | `10020401` | `REWIND_REQUEST_FAILED` | 回退请求失败 |
 | `10020402` | `REWIND_STREAM_TIMEOUT` | 回退后等待视频恢复超时 |
 | `10020501` | `SEND_COMMAND_FAILED` | 发送实时操控指令失败 |
-| `10020601` | `INSTRUCT_REQUEST_FAILED` | 发送实时导演指令失败 |
+| `10020601` | `INSTRUCT_REQUEST_FAILED` | 当前会话不允许发送提示词，或请求失败。 |
 | `10020701` | `END_REQUEST_FAILED` | 结束会话请求失败 |
 
 <a id="其他导出-2"></a>

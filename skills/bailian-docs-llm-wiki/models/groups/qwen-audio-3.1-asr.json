@@ -172,8 +172,10 @@
       "qpmInfo": {
         "model-default-actual": {
           "count_limit_period": 1,
+          "async_user_queue_limit": 100,
           "count_limit": 10,
-          "type": "model-default"
+          "type": "model-default",
+          "async_user_concurrency_limit": 500
         }
       },
       "priceTimeBands": [

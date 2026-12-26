@@ -17,8 +17,9 @@ source_url: https://help.aliyun.com/zh/model-studio/model-filing-information-pub
 | 千问 | 达摩院交互式多能型合成算法 | 网信算备330110507206401230035号 |
 | 万相 | 达摩院图像合成算法 | 网信算备330110507206401230027号 |
 | 万相 | 通义万相视频生成算法 | 网信算备330106003156001240091号 |
-| HappyHorse | HappyHorse视频生成合成类算法 | 网信算备310104602905501260017号 |
+| HappyHorse、HappyWan | HappyHorse视频生成合成类算法 | 网信算备310104602905501260017号 |
 | HappyOyster | HappyOyster 视频生成合成类算法 | 网信算备110105885493401260013号 |
+| HappyShrimp | HappyShrimp音频生成合成类算法 | 网信算备310104602905501260025号 |
 | 智谱 AI | 智谱交互式内容生成算法 | 网信算备110108105858001230027号 |
 | DeepSeek | DeepSeek 大语言模型算法 | 网信算备110108970550101240011号 |
 | Moonshot | 月之暗面 Moonshot 语言模型算法-2 | 网信算备110108896786101240023号 |

@@ -82,7 +82,7 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index
 
 > **说明**
 >
-> 开启 Wiki 时 `wikiConfig` 必填且必须提供 `extraction` 组。已开启状态下的修改只改带来的键，未带的键保留原值，不会重复开启，配置修改立即生效。以下组合易踩（均已实测）：**关闭后重新开启**须重新提供完整 `wikiConfig.extraction`（关闭不保留原配置），否则报 `WikiConfigInvalid`；**未开启状态下只传 `wikiConfig` 不传 `wikiEnabled`** 返回成功但 Wiki 不开启（静默无效）；**`wikiConfig` 传空对象 `{}`** 报 `BadRequest.EmptyInput`，都不传或全为 `null` 才表示不修改。
+> 开启 Wiki 时，`wikiConfig` 为必填项，且必须包含 `extraction` 配置组。已开启状态下修改配置时，仅更新本次传入的字段，未传入的字段保持原值，不会重复触发开启，修改立即生效。使用中需注意以下边界情况：**关闭后重新开启**必须重新提供完整的 `wikiConfig.extraction`（关闭后不保留原有配置），否则会返回 `WikiConfigInvalid`；**未开启状态下仅传入 `wikiConfig` 而不传 `wikiEnabled`** 时，接口返回成功但不会开启 Wiki（静默不生效）；**`wikiConfig` 传入空对象 `{}`** 会返回 `BadRequest.EmptyInput`，如需保持 Wiki 配置不变，可省略 `wikiEnabled`、`wikiAutoUpdate` 和 `wikiConfig` 三个请求字段，或将这三个字段均传为 `null`。
 
 <a id="kb-in-wikiEnabled"></a>
 
@@ -405,11 +405,11 @@ data.created\_at
 | --- | --- | --- |
 | 400 | `Index.WikiEditionNotSupported` | 开启 Wiki 需要旗舰版或企业版。降配至标准版时不能同时开启 Wiki。 |
 | 400 | `Index.WikiSceneNotSupported` | 开启时知识场景不是 `basic_document_qa` |
-| 400 | `Index.WikiConfigInvalid` | Wiki 配置键非法，按 `message` 里的字段名定位 |
+| 400 | `WikiConfigInvalid` | Wiki 配置键非法，按 `message` 里的字段名定位 |
 | 409 | `Index.WikiOperationConflict` | 开启中要求关闭、关闭中要求开启，或降配时 Wiki 正在开启中 |
 | 400 | `Index.IndexNotExist` | 核对 `id` 是否为当前业务空间中已有的知识库 ID。 |
 | 400 | `Index.InvalidParameter` | 检查参数范围。例如，`rerankMinScore` 取值为 0–1。开启 Wiki 时检查是否传入 `wikiAutoUpdate` 并设为 `true`。 |
-| 400 | `Index.BadRequest.EmptyInput` | `wikiConfig` 传了空对象 `{}` |
+| 400 | `BadRequest.EmptyInput` | `wikiConfig` 传了空对象 `{}` |
 | 401 | `InvalidApiKey` | API Key 缺失或无效。 |
 
 > **警告**

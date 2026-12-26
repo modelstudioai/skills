@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/usage-quota
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl usage overview --help`。用量、费用与免费额度命令以 bl 2.25.0 为基准核实；限流、模型权限与 Token Plan 命令以 bl 2.8.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl usage overview --help`。用量、费用与免费额度命令以 bl 2.27.1 为基准核实；限流、模型权限与 Token Plan 命令以 bl 2.8.0 为基准核实。
 
 <a id="用量统计"></a>
 
@@ -25,9 +25,9 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/usage-quota
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `--days <n>` | string | 否 | 含今天的自然日数（分钟默认 1 天，小时和天默认 7 天）。不能与 `--start`、`--end` 或月粒度同时使用 |
-| `--start <time>` | string | 否 | 起始时间（格式与 `--granularity` 一致） |
-| `--end <time>` | string | 否 | 结束时间（格式与 `--granularity` 一致） |
-| `--granularity <minute\|hour\|day\|month>` | string | 否 | 时间粒度（默认：day） |
+| `--start <time>` | string | 否 | 起点（含，格式与 `--granularity` 一致）。模型用量最早可查 2026-09-01 |
+| `--end <time>` | string | 否 | 终点（含）。分段时从下一个时间点续查。起止时间按粒度使用 `YYYY-MM`、`YYYY-MM-DD`、`YYYY-MM-DD HH` 或 `YYYY-MM-DD HH:mm` |
+| `--granularity <minute\|hour\|day\|month>` | string | 否 | 时间粒度（默认：day）。单次最多 1440 分钟、168 小时、31 天或 12 个月 |
 | `--api-key-id <id,...>` | string | 否 | 按 API Key ID 筛选，逗号分隔。候选值通过 `bl usage dimensions --dimension api-key-id` 查询，账单命令使用 `bl billing dimensions` |
 | `--inference-type <online\|batch>` | string | 否 | 推理类型：online（在线推理）或 batch（离线批量推理）。用量查询默认 online，账单查询默认包含全部类型 |
 | `--business-region <code,...>` | string | 否 | 业务地域筛选，逗号分隔。候选值通过 `bl usage dimensions --dimension business-region` 查询 |
@@ -64,7 +64,8 @@ bl usage overview [--model <code,...>] [query flags]
 bl usage overview --days 7 --model qwen-plus
 ```
 
--   模型用量数据从 2026-09-01 起提供；早于该日期的查询区间会自动调整并在输出中提示。
+-   模型用量从 2026-09-01 起可查。显式传入更早的 `--start` 时命令报错，并按粒度给出可执行的 `--start`/`--end` 重试建议；`--days` 跨过该日期时自动调整起止范围并在输出中提示；区间完全早于该日期时返回错误，可在费用与成本的账单明细中筛选百炼查看更早的计费用量和金额。
+-   起止时间均包含在内，分段时下一段从上一段终点的下一个时间点开始。分钟、小时、天、月的单次上限分别为 1440 分钟、168 小时、31 天和 12 个月；超过上限时按原粒度分段查询。按小时或分钟分段时，跨夏令时切换的区间不会误算。
 
 <a id="bl-usage-models"></a>
 
@@ -274,6 +275,78 @@ bl token-plan harness-quota [flags]
 bl token-plan harness-quota --type official_tool
 ```
 
+<a id="bl-usage-analyze"></a>
+
+### bl usage analyze
+
+用一次付费 Chat 请求分析在线模型用量。需要 API Key；实时查询还需 OpenAPI 凭证。本命令使用独立查询参数，不适用上方通用查询参数。
+
+**语法**
+
+<a id="code-block-19"></a>
+
+```bash
+bl usage analyze [--days <n> | --start <date> --end <date> | --input <file|->] [--question <text>] [--analysis-model <model>] [--report <file.html|file.pdf>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--days <n>` | string | 否 | 近 1–31 个完整自然日（UTC+8，默认 7），与上一周期对比 |
+| `--start <YYYY-MM-DD>` | string | 否 | 起始日期（含当日） |
+| `--end <YYYY-MM-DD>` | string | 否 | 结束日期（含当日） |
+| `--model <code,...>` | string | 否 | 筛选查询的模型，逗号分隔 |
+| `--workspace-id <id>` | string | 否 | 显式业务空间筛选；省略时查询全部可见业务空间 |
+| `--api-key-id <id,...>` | string | 否 | 按 API Key ID 筛选，逗号分隔。候选值通过 `bl usage dimensions --dimension api-key-id` 查询 |
+| `--region-id <cn-beijing\|ap-southeast-1\|us-east-1>` | string | 否 | ModelStudio OpenAPI 地域（环境变量：`BAILIAN_MODELSTUDIO_REGION`）。使用 OAuth 时需与 Profile 地域一致；预发请设置 `BAILIAN_PRE=1`，不要使用 `cn-hangzhou` |
+| `--group-by <workspace\|api-key-id>` | string | 否 | 按匿名化的工作空间或 API Key 细分趋势 |
+| `--analysis-model <model>` | string | 否 | 用于分析的 Chat 模型（默认：qwen4-max，独立于文本模型） |
+| `--question <text>` | string | 否 | 发送给 Chat 的问题，不要包含敏感信息 |
+| `--input <file\|->` | string | 否 | 复用查询 JSON（文件或标准输入），不发起 OpenAPI 读取 |
+| `--report <file.html\|file.pdf>` | string | 否 | 将可视化报告保存为新文件，不覆盖已有文件；生成 PDF 需本机 Chrome 或 Chromium（Windows 支持 Edge） |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API 基础地址 |
+| `--access-key-id <key>` | string | 否 | 阿里云 AccessKey ID（环境变量：`ALIBABA_CLOUD_ACCESS_KEY_ID`） |
+| `--access-key-secret <key>` | string | 否 | 阿里云 AccessKey Secret（环境变量：`ALIBABA_CLOUD_ACCESS_KEY_SECRET`） |
+| `--security-token <token>` | string | 否 | 阿里云 STS Security Token（环境变量：`ALIBABA_CLOUD_SECURITY_TOKEN`） |
+
+**示例**：预览近 7 天的分析计划
+
+<a id="code-block-20"></a>
+
+```bash
+bl usage analyze --days 7 --dry-run
+```
+
+**示例**：询问近 7 天变化最大的因素
+
+<a id="code-block-21"></a>
+
+```bash
+bl usage analyze --days 7 --question "What changed the most?"
+```
+
+**示例**：离线复用查询 JSON 并输出 JSON 结果
+
+<a id="code-block-22"></a>
+
+```bash
+bl usage analyze --input - --output json
+```
+
+**示例**：生成 HTML 报告
+
+<a id="code-block-23"></a>
+
+```bash
+bl usage analyze --days 7 --report analysis.html
+```
+
+-   一次 Chat 请求会将聚合统计（标签已脱敏）和问题发送到配置的模型端点，可能产生推理费用。
+-   使用 `--report` 时 qwen4-max 使用思考模式，输出为文件回执和本地模型别名键，请对照查询结果核对模型结论。
+-   分析默认模型独立于 `default_text_model`；JSON 结论会引用证据，建议的检查项不会自动执行。
+-   部分解读未通过核验时不再整份失败：仅省略未核验语句，其余结论、数据与图表保留；JSON 的 `status` 为 `partial`（全部通过时为 `ok`），使用 `--report` 时 `issues` 列出省略原因。
+-   实时查询需要 OpenAPI 凭证；`--input` 接受按日用量 overview/models/trend JSON，或同时包含 `usage`、`billing`、`previousUsage`、`previousBilling` 的组合；请传入完整模型列表。
+
 <a id="费用账单"></a>
 
 ## 费用账单
@@ -299,7 +372,7 @@ bl token-plan harness-quota --type official_tool
 
 **语法**
 
-<a id="code-block-19"></a>
+<a id="code-block-24"></a>
 
 ```bash
 bl billing overview [--group-by <dimension>] [--top-num <n>] [--bill-month <YYYY-MM>] [--zero-filter <true|false>] [query flags]
@@ -314,7 +387,7 @@ bl billing overview [--group-by <dimension>] [--top-num <n>] [--bill-month <YYYY
 
 **示例**：按费用类型查看最近 7 天的费用概览
 
-<a id="code-block-20"></a>
+<a id="code-block-25"></a>
 
 ```bash
 bl billing overview --days 7 --group-by fee-type
@@ -322,7 +395,7 @@ bl billing overview --days 7 --group-by fee-type
 
 **示例**：按账期月份查看基础模型费用分组
 
-<a id="code-block-21"></a>
+<a id="code-block-26"></a>
 
 ```bash
 bl billing overview --bill-month 2026-09 --group-by base-model --top-num 10
@@ -336,7 +409,7 @@ bl billing overview --bill-month 2026-09 --group-by base-model --top-num 10
 
 **语法**
 
-<a id="code-block-22"></a>
+<a id="code-block-27"></a>
 
 ```bash
 bl billing trend [--group-by <dimension>] [--top-num <n>] [--no-history] [--zero-filter <true|false>] [query flags]
@@ -351,7 +424,7 @@ bl billing trend [--group-by <dimension>] [--top-num <n>] [--no-history] [--zero
 
 **示例**：查看最近 7 天后付费按量费用趋势
 
-<a id="code-block-23"></a>
+<a id="code-block-28"></a>
 
 ```bash
 bl billing trend --days 7 --group-by base-model --fee-type billing --charge-type postpaid
@@ -359,7 +432,7 @@ bl billing trend --days 7 --group-by base-model --fee-type billing --charge-type
 
 **示例**：查看最近 30 天按费用类型的费用趋势
 
-<a id="code-block-24"></a>
+<a id="code-block-29"></a>
 
 ```bash
 bl billing trend --days 30 --group-by fee-type --no-history
@@ -375,7 +448,7 @@ bl billing trend --days 30 --group-by fee-type --no-history
 
 **语法**
 
-<a id="code-block-25"></a>
+<a id="code-block-30"></a>
 
 ```bash
 bl billing details [--page <n>] [--page-size <n>] [--sort <period:asc|period:desc>] [--zero-filter <true|false>] [query flags]
@@ -390,7 +463,7 @@ bl billing details [--page <n>] [--page-size <n>] [--sort <period:asc|period:des
 
 **示例**：分页查询最近 7 天的账单明细
 
-<a id="code-block-26"></a>
+<a id="code-block-31"></a>
 
 ```bash
 bl billing details --days 7 --page-size 20 --output json
@@ -398,7 +471,7 @@ bl billing details --days 7 --page-size 20 --output json
 
 **示例**：查询指定推理模型的账单明细
 
-<a id="code-block-27"></a>
+<a id="code-block-32"></a>
 
 ```bash
 bl billing details --maas-type inference --model qwen-plus --days 7
@@ -412,7 +485,7 @@ bl billing details --maas-type inference --model qwen-plus --days 7
 
 **语法**
 
-<a id="code-block-28"></a>
+<a id="code-block-33"></a>
 
 ```bash
 bl billing breakdown --model <code> [--currency <code>] [query flags]
@@ -425,7 +498,7 @@ bl billing breakdown --model <code> [--currency <code>] [query flags]
 
 **示例**：查看指定模型最近 7 天的费用构成
 
-<a id="code-block-29"></a>
+<a id="code-block-34"></a>
 
 ```bash
 bl billing breakdown --model qwen-plus --days 7 --output json
@@ -439,7 +512,7 @@ bl billing breakdown --model qwen-plus --days 7 --output json
 
 **语法**
 
-<a id="code-block-30"></a>
+<a id="code-block-35"></a>
 
 ```bash
 bl billing dimensions --dimension <dimension> [query flags]
@@ -451,7 +524,7 @@ bl billing dimensions --dimension <dimension> [query flags]
 
 **示例**：列出可用的基础模型
 
-<a id="code-block-31"></a>
+<a id="code-block-36"></a>
 
 ```bash
 bl billing dimensions --dimension base-model --days 7
@@ -459,7 +532,7 @@ bl billing dimensions --dimension base-model --days 7
 
 **示例**：列出可用的费用类型
 
-<a id="code-block-32"></a>
+<a id="code-block-37"></a>
 
 ```bash
 bl billing dimensions --dimension fee-type --days 30
@@ -475,7 +548,7 @@ bl billing dimensions --dimension fee-type --days 30
 
 **语法**
 
-<a id="code-block-33"></a>
+<a id="code-block-38"></a>
 
 ```bash
 bl billing export [--output-file <path> | --async] [query flags]
@@ -490,7 +563,7 @@ bl billing export [--output-file <path> | --async] [query flags]
 
 **示例**：导出最近 7 天的账单明细到文件
 
-<a id="code-block-34"></a>
+<a id="code-block-39"></a>
 
 ```bash
 bl billing export --days 7 --output-file ./billing.xlsx
@@ -498,7 +571,7 @@ bl billing export --days 7 --output-file ./billing.xlsx
 
 **示例**：异步提交指定模型的账单导出任务
 
-<a id="code-block-35"></a>
+<a id="code-block-40"></a>
 
 ```bash
 bl billing export --model qwen-plus --days 30 --async --output json
@@ -515,7 +588,7 @@ bl billing export --model qwen-plus --days 30 --async --output json
 
 **语法**
 
-<a id="code-block-36"></a>
+<a id="code-block-41"></a>
 
 ```bash
 bl billing export get --task-id <id> [--output-file <path>]
@@ -528,7 +601,7 @@ bl billing export get --task-id <id> [--output-file <path>]
 
 **示例**：查询导出任务状态
 
-<a id="code-block-37"></a>
+<a id="code-block-42"></a>
 
 ```bash
 bl billing export get --task-id <id>
@@ -536,7 +609,7 @@ bl billing export get --task-id <id>
 
 **示例**：等待并下载导出文件
 
-<a id="code-block-38"></a>
+<a id="code-block-43"></a>
 
 ```bash
 bl billing export get --task-id <id> --output-file ./billing.xlsx
@@ -550,7 +623,7 @@ bl billing export get --task-id <id> --output-file ./billing.xlsx
 
 **语法**
 
-<a id="code-block-39"></a>
+<a id="code-block-44"></a>
 
 ```bash
 bl billing export list [--max-results <n>]
@@ -562,11 +635,84 @@ bl billing export list [--max-results <n>]
 
 **示例**：查看最近 10 条导出记录
 
-<a id="code-block-40"></a>
+<a id="code-block-45"></a>
 
 ```bash
 bl billing export list --max-results 10 --output json
 ```
+
+<a id="bl-billing-analyze"></a>
+
+### bl billing analyze
+
+结合在线用量，用一次付费 Chat 请求分析后付费账单。需要 API Key；实时查询还需 OpenAPI 凭证。本命令使用独立查询参数，不适用上方通用查询参数与账单筛选参数。
+
+**语法**
+
+<a id="code-block-46"></a>
+
+```bash
+bl billing analyze [--days <n> | --start <date> --end <date> | --input <file|->] [--question <text>] [--analysis-model <model>] [--report <file.html|file.pdf>]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--days <n>` | string | 否 | 近 1–31 个完整自然日（UTC+8，默认 7），与上一周期对比 |
+| `--start <YYYY-MM-DD>` | string | 否 | 起始日期（含当日） |
+| `--end <YYYY-MM-DD>` | string | 否 | 结束日期（含当日） |
+| `--model <code,...>` | string | 否 | 筛选查询的模型，逗号分隔 |
+| `--workspace-id <id>` | string | 否 | 显式业务空间筛选；省略时查询全部可见业务空间 |
+| `--api-key-id <id,...>` | string | 否 | 按 API Key ID 筛选，逗号分隔。候选值通过 `bl usage dimensions --dimension api-key-id` 查询 |
+| `--region-id <cn-beijing\|ap-southeast-1\|us-east-1>` | string | 否 | ModelStudio OpenAPI 地域（环境变量：`BAILIAN_MODELSTUDIO_REGION`）。使用 OAuth 时需与 Profile 地域一致；预发请设置 `BAILIAN_PRE=1`，不要使用 `cn-hangzhou` |
+| `--group-by <workspace\|api-key-id>` | string | 否 | 按匿名化的工作空间或 API Key 细分趋势 |
+| `--analysis-model <model>` | string | 否 | 用于分析的 Chat 模型（默认：qwen4-max，独立于文本模型） |
+| `--question <text>` | string | 否 | 发送给 Chat 的问题，不要包含敏感信息 |
+| `--input <file\|->` | string | 否 | 复用查询 JSON（文件或标准输入），不发起 OpenAPI 读取 |
+| `--budget <amount>` | number | 否 | 本周期账单币种下的预算 |
+| `--report <file.html\|file.pdf>` | string | 否 | 将可视化报告保存为新文件，不覆盖已有文件；生成 PDF 需本机 Chrome 或 Chromium（Windows 支持 Edge） |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API 基础地址 |
+| `--access-key-id <key>` | string | 否 | 阿里云 AccessKey ID（环境变量：`ALIBABA_CLOUD_ACCESS_KEY_ID`） |
+| `--access-key-secret <key>` | string | 否 | 阿里云 AccessKey Secret（环境变量：`ALIBABA_CLOUD_ACCESS_KEY_SECRET`） |
+| `--security-token <token>` | string | 否 | 阿里云 STS Security Token（环境变量：`ALIBABA_CLOUD_SECURITY_TOKEN`） |
+
+**示例**：预览近 7 天的分析计划
+
+<a id="code-block-47"></a>
+
+```bash
+bl billing analyze --days 7 --dry-run
+```
+
+**示例**：询问近 7 天变化最大的因素
+
+<a id="code-block-48"></a>
+
+```bash
+bl billing analyze --days 7 --question "What changed the most?"
+```
+
+**示例**：离线复用查询 JSON 并输出 JSON 结果
+
+<a id="code-block-49"></a>
+
+```bash
+bl billing analyze --input - --output json
+```
+
+**示例**：生成 HTML 报告
+
+<a id="code-block-50"></a>
+
+```bash
+bl billing analyze --days 7 --report analysis.html
+```
+
+-   一次 Chat 请求会将聚合统计（标签已脱敏）和问题发送到配置的模型端点，可能产生推理费用。
+-   使用 `--report` 时 qwen4-max 使用思考模式，输出为文件回执和本地模型别名键，请对照查询结果核对模型结论。
+-   分析默认模型独立于 `default_text_model`；JSON 结论会引用证据，建议的检查项不会自动执行。
+-   部分解读未通过核验时不再整份失败：仅省略未核验语句，其余结论、数据与图表保留；JSON 的 `status` 为 `partial`（全部通过时为 `ok`），使用 `--report` 时 `issues` 列出省略原因。
+-   实时查询需要 OpenAPI 凭证；`--input` 接受按日账单 overview/trend JSON，或同时包含 `usage`、`billing`、`previousUsage`、`previousBilling` 的组合；请传入完整模型列表。
 
 <a id="免费额度"></a>
 
@@ -582,7 +728,7 @@ bl billing export list --max-results 10 --output json
 
 **语法**
 
-<a id="code-block-41"></a>
+<a id="code-block-51"></a>
 
 ```bash
 bl benefit free-tier [--model <model,...>] [--model-type <type,...>] [--quota-status <status>] [--free-quota-only <state>] [--expiring <days>] [--sort <field>] [--page <n>] [--page-size <n>] [--all]
@@ -602,7 +748,7 @@ bl benefit free-tier [--model <model,...>] [--model-type <type,...>] [--quota-st
 
 **示例**：查看有余额的免费额度
 
-<a id="code-block-42"></a>
+<a id="code-block-52"></a>
 
 ```bash
 bl benefit free-tier
@@ -610,7 +756,7 @@ bl benefit free-tier
 
 **示例**：查看全部已用尽或已过期的模型
 
-<a id="code-block-43"></a>
+<a id="code-block-53"></a>
 
 ```bash
 bl benefit free-tier --quota-status exhausted-or-expired --all
@@ -618,7 +764,7 @@ bl benefit free-tier --quota-status exhausted-or-expired --all
 
 **示例**：按模型类型和用完即停状态筛选并输出 JSON
 
-<a id="code-block-44"></a>
+<a id="code-block-54"></a>
 
 ```bash
 bl benefit free-tier --model-type text,audio --free-quota-only off --output json
@@ -637,7 +783,7 @@ bl benefit free-tier --model-type text,audio --free-quota-only off --output json
 
 **语法**
 
-<a id="code-block-45"></a>
+<a id="code-block-55"></a>
 
 ```bash
 bl benefit free-tier free-quota-only (--model <model,...> | --all) (--on | --off) [--yes]
@@ -657,7 +803,7 @@ bl benefit free-tier free-quota-only (--model <model,...> | --all) (--on | --off
 
 **示例**：预览指定模型开启用完即停的影响
 
-<a id="code-block-46"></a>
+<a id="code-block-56"></a>
 
 ```bash
 bl benefit free-tier free-quota-only --model qwen-plus --on --dry-run
@@ -665,7 +811,7 @@ bl benefit free-tier free-quota-only --model qwen-plus --on --dry-run
 
 **示例**：确认后为指定模型开启用完即停
 
-<a id="code-block-47"></a>
+<a id="code-block-57"></a>
 
 ```bash
 bl benefit free-tier free-quota-only --model qwen-plus --on --yes
@@ -688,7 +834,7 @@ bl benefit free-tier free-quota-only --model qwen-plus --on --yes
 
 **语法**
 
-<a id="code-block-48"></a>
+<a id="code-block-58"></a>
 
 ```bash
 bl usage free [--model <model>[,model2,...]] [flags]
@@ -703,7 +849,7 @@ bl usage free [--model <model>[,model2,...]] [flags]
 
 **示例**：查询指定模型的免费额度
 
-<a id="code-block-49"></a>
+<a id="code-block-59"></a>
 
 ```bash
 bl usage free --model qwen3-max
@@ -717,7 +863,7 @@ bl usage free --model qwen3-max
 
 **语法**
 
-<a id="code-block-50"></a>
+<a id="code-block-60"></a>
 
 ```bash
 bl usage stats [--model <model>] [--days <days>] [flags]
@@ -731,7 +877,7 @@ bl usage stats [--model <model>] [--days <days>] [flags]
 
 **示例**：查询指定天数的模型用量统计
 
-<a id="code-block-51"></a>
+<a id="code-block-61"></a>
 
 ```bash
 bl usage stats --days 30
@@ -745,7 +891,7 @@ bl usage stats --days 30
 
 **语法**
 
-<a id="code-block-52"></a>
+<a id="code-block-62"></a>
 
 ```bash
 bl usage summary [--days <days>] [flags]
@@ -757,7 +903,7 @@ bl usage summary [--days <days>] [flags]
 
 **示例**：预览最近指定天数的用量摘要
 
-<a id="code-block-53"></a>
+<a id="code-block-63"></a>
 
 ```bash
 bl usage summary --days 30
@@ -771,7 +917,7 @@ bl usage summary --days 30
 
 **语法**
 
-<a id="code-block-54"></a>
+<a id="code-block-64"></a>
 
 ```bash
 bl usage freetier <--model <model>[,model2,...] | --all> [--off] [--yes] [flags]
@@ -787,7 +933,7 @@ bl usage freetier <--model <model>[,model2,...] | --all> [--off] [--yes] [flags]
 
 **示例**：确认后停用指定模型的免费额度自动停止
 
-<a id="code-block-55"></a>
+<a id="code-block-65"></a>
 
 ```bash
 bl usage freetier --model qwen3-max --off --yes
@@ -805,7 +951,7 @@ bl usage freetier --model qwen3-max --off --yes
 
 **语法**
 
-<a id="code-block-56"></a>
+<a id="code-block-66"></a>
 
 ```bash
 bl quota list [--model <model>] [--name <name>] [--page <n>] [--page-size <n>]
@@ -820,7 +966,7 @@ bl quota list [--model <model>] [--name <name>] [--page <n>] [--page-size <n>]
 
 **示例**：查看指定模型的限流配置
 
-<a id="code-block-57"></a>
+<a id="code-block-67"></a>
 
 ```bash
 bl quota list --model qwen3-max
@@ -836,7 +982,7 @@ bl quota list --model qwen3-max
 
 **语法**
 
-<a id="code-block-58"></a>
+<a id="code-block-68"></a>
 
 ```bash
 bl quota check [--model <model>] [flags]
@@ -849,7 +995,7 @@ bl quota check [--model <model>] [flags]
 
 **示例**：检查指定模型的当前用量是否超出限流额度
 
-<a id="code-block-59"></a>
+<a id="code-block-69"></a>
 
 ```bash
 bl quota check --model qwen3.6-plus
@@ -863,7 +1009,7 @@ bl quota check --model qwen3.6-plus
 
 **语法**
 
-<a id="code-block-60"></a>
+<a id="code-block-70"></a>
 
 ```bash
 bl quota update --model <model> [--rpm <n>] [--tpm <n>]
@@ -877,7 +1023,7 @@ bl quota update --model <model> [--rpm <n>] [--tpm <n>]
 
 **示例**：确认执行指定模型的限流配置更新
 
-<a id="code-block-61"></a>
+<a id="code-block-71"></a>
 
 ```bash
 bl quota update --model qwen-plus --rpm 60 --tpm 100000
@@ -895,7 +1041,7 @@ bl quota update --model qwen-plus --rpm 60 --tpm 100000
 
 **语法**
 
-<a id="code-block-62"></a>
+<a id="code-block-72"></a>
 
 ```bash
 bl quota delete --model <model>
@@ -912,7 +1058,7 @@ bl quota delete --model <model>
 
 **示例**：确认执行指定模型的限流配置清除
 
-<a id="code-block-63"></a>
+<a id="code-block-73"></a>
 
 ```bash
 bl quota delete --model qwen-plus
@@ -926,7 +1072,7 @@ bl quota delete --model qwen-plus
 
 **语法**
 
-<a id="code-block-64"></a>
+<a id="code-block-74"></a>
 
 ```bash
 bl quota history [flags]
@@ -940,7 +1086,7 @@ bl quota history [flags]
 
 **示例**：预览第 2 页的额度变更历史
 
-<a id="code-block-65"></a>
+<a id="code-block-75"></a>
 
 ```bash
 bl quota history --page 2
@@ -958,7 +1104,7 @@ bl quota history --page 2
 
 **语法**
 
-<a id="code-block-66"></a>
+<a id="code-block-76"></a>
 
 ```bash
 bl permission grant --model <models> [--action <actions>] | --all
@@ -972,7 +1118,7 @@ bl permission grant --model <models> [--action <actions>] | --all
 
 **示例**：授予指定模型的权限
 
-<a id="code-block-67"></a>
+<a id="code-block-77"></a>
 
 ```bash
 bl permission grant --model qwen-plus
@@ -990,7 +1136,7 @@ bl permission grant --model qwen-plus
 
 **语法**
 
-<a id="code-block-68"></a>
+<a id="code-block-78"></a>
 
 ```bash
 bl permission list [--scope <scope>] [--model <model>] [--name <name>] [--page <n>] [--page-size <n>]
@@ -1006,7 +1152,7 @@ bl permission list [--scope <scope>] [--model <model>] [--name <name>] [--page <
 
 **示例**：列出指定模型的权限信息
 
-<a id="code-block-69"></a>
+<a id="code-block-79"></a>
 
 ```bash
 bl permission list --model qwen-plus
@@ -1024,7 +1170,7 @@ bl permission list --model qwen-plus
 
 **语法**
 
-<a id="code-block-70"></a>
+<a id="code-block-80"></a>
 
 ```bash
 bl permission revoke --model <models> [--action <actions>] | --all [flags]
@@ -1043,7 +1189,7 @@ bl permission revoke --model <models> [--action <actions>] | --all [flags]
 
 **示例**：确认执行撤销模型权限
 
-<a id="code-block-71"></a>
+<a id="code-block-81"></a>
 
 ```bash
 bl permission revoke --model qwen-plus --yes
@@ -1066,7 +1212,7 @@ bl permission revoke --model qwen-plus --yes
 
 **语法**
 
-<a id="code-block-72"></a>
+<a id="code-block-82"></a>
 
 ```bash
 bl token-plan list-seats [flags]
@@ -1086,7 +1232,7 @@ bl token-plan list-seats [flags]
 
 **示例**：列出 Token Plan 席位详情
 
-<a id="code-block-73"></a>
+<a id="code-block-83"></a>
 
 ```bash
 bl token-plan list-seats --page-size 20 --status NORMAL
@@ -1100,7 +1246,7 @@ bl token-plan list-seats --page-size 20 --status NORMAL
 
 **语法**
 
-<a id="code-block-74"></a>
+<a id="code-block-84"></a>
 
 ```bash
 bl token-plan add-member --account-name <name> --org-id <id> [flags]
@@ -1117,7 +1263,7 @@ bl token-plan add-member --account-name <name> --org-id <id> [flags]
 
 **示例**：向组织添加成员
 
-<a id="code-block-75"></a>
+<a id="code-block-85"></a>
 
 ```bash
 bl token-plan add-member --account-name dev_user --org-id org_123
@@ -1131,7 +1277,7 @@ bl token-plan add-member --account-name dev_user --org-id org_123
 
 **语法**
 
-<a id="code-block-76"></a>
+<a id="code-block-86"></a>
 
 ```bash
 bl token-plan assign-seats --workspace-id <id> --seat-type <type> --account-id <id> [flags]
@@ -1148,7 +1294,7 @@ bl token-plan assign-seats --workspace-id <id> --seat-type <type> --account-id <
 
 **示例**：批量分配席位给成员
 
-<a id="code-block-77"></a>
+<a id="code-block-87"></a>
 
 ```bash
 bl token-plan assign-seats --workspace-id ws_456 --seat-type standard --account-id acc_123
@@ -1162,7 +1308,7 @@ bl token-plan assign-seats --workspace-id ws_456 --seat-type standard --account-
 
 **语法**
 
-<a id="code-block-78"></a>
+<a id="code-block-88"></a>
 
 ```bash
 bl token-plan create-key --account-id <id> --workspace-id <id> [flags]
@@ -1178,7 +1324,7 @@ bl token-plan create-key --account-id <id> --workspace-id <id> [flags]
 
 **示例**：为席位创建 API Key
 
-<a id="code-block-79"></a>
+<a id="code-block-89"></a>
 
 ```bash
 bl token-plan create-key --account-id acc_123 --workspace-id ws_456

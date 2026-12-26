@@ -60,15 +60,15 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index
 
 示例值 `10`
 
-每页返回的切片数量，默认为 20，最大 100。
+每页返回的切片数，取值范围为 1–100，默认为 10。
 
 <a id="kb-in-docId"></a>
 
-`docId`string条件必填
+`docId`string可选
 
-从[文档列表](../rag-api-documents/rag-api-list-documents.md)获取文档 ID。对于文档搜索类和音视频搜索类知识库，接口将此字段列为必填。数据查询类和图片问答类无需传入。
+文档搜索类和音视频搜索类知识库默认查询全库。要查询单篇文档的切片，请传入从[文档列表](../rag-api-documents/rag-api-list-documents.md)获取的文档 ID。
 
-查询单个文档时，请同时核对返回的 `data.nodes[].metadata.doc_id`。文档搜索类知识库在省略 `docId` 时可能返回多个文档的切片。
+数据查询类（表格）和图片问答类知识库忽略此字段。
 
 <a id="请求示例"></a>
 
@@ -80,13 +80,13 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index
 
 <a id="sec-tabs"></a>
 
-<a id="文档或音视频搜索"></a>
+<a id="查询全库"></a>
 
-<a id="文档或音视频搜索-h4"></a>
+<a id="查询全库-h4"></a>
 
-#### 文档或音视频搜索
+#### 查询全库
 
-将 `YOUR_DOC_ID` 换成[文档列表](../rag-api-documents/rag-api-list-documents.md)中的 `data.rows[].doc_id`。
+所有类型的知识库都可以省略 `docId`，按页查询全库切片。
 
 <a id="fig-code-group"></a>
 
@@ -103,8 +103,7 @@ printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
     --data '{
       "indexId": "YOUR_INDEX_ID",
       "pageNum": 1,
-      "pageSize": 10,
-      "docId": "YOUR_DOC_ID"
+      "pageSize": 10
     }'
 ```
 
@@ -118,18 +117,17 @@ printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
 {
   "indexId": "YOUR_INDEX_ID",
   "pageNum": 1,
-  "pageSize": 10,
-  "docId": "YOUR_DOC_ID"
+  "pageSize": 10
 }
 ```
 
-<a id="数据查询或图片问答"></a>
+<a id="查询单篇文档"></a>
 
-<a id="数据查询或图片问答-h4"></a>
+<a id="查询单篇文档-h4"></a>
 
-#### 数据查询或图片问答
+#### 查询单篇文档
 
-无需传 `docId`。
+适用于文档搜索和音视频搜索。将 `YOUR_DOC_ID` 换成[文档列表](../rag-api-documents/rag-api-list-documents.md)中的 `data.rows[].doc_id`，并核对返回的 `data.nodes[].metadata.doc_id`。
 
 <a id="fig-code-group-2"></a>
 
@@ -146,7 +144,8 @@ printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
     --data '{
       "indexId": "YOUR_INDEX_ID",
       "pageNum": 1,
-      "pageSize": 10
+      "pageSize": 10,
+      "docId": "YOUR_DOC_ID"
     }'
 ```
 
@@ -160,7 +159,8 @@ printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
 {
   "indexId": "YOUR_INDEX_ID",
   "pageNum": 1,
-  "pageSize": 10
+  "pageSize": 10,
+  "docId": "YOUR_DOC_ID"
 }
 ```
 
@@ -470,5 +470,5 @@ data.isDowngrade
 | HTTP | 错误码 | 处理建议 |
 | --- | --- | --- |
 | 400 | `Index.IndexNotExist` | 检查请求体是否包含 `indexId`，并确认该 ID 对应的知识库位于当前业务空间。 |
-| 400 | `Index.InvalidParameter` | 检查请求参数。文档搜索和音视频搜索需传 `docId`。分页参数使用 `pageNum` 和 `pageSize`。 |
+| 400 | `Index.InvalidParameter` | 检查分页参数。`pageNum` 从 1 开始，`pageSize` 取值为 1–100。 |
 | 401 | `InvalidApiKey` | 检查是否提供了有效的 [API Key](../rag-api-authentication.md)，并确认它与知识库属于同一业务空间。 |

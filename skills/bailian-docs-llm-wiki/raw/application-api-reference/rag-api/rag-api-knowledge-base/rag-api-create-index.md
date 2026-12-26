@@ -245,7 +245,7 @@ RCU 数量，取值范围 1-200。
 `overlapSize`integer可选
 
 相邻切片重叠长度（字符数），默认为 100，取值范围 0-1024，且必须小于 `chunkSize`。  
-控制台报文中的 `chunkOverlap` 与该字段等价，二者均可使用
+兼容字段名 `chunkOverlap`，二者等价，任选其一即可。
 
 <a id="kb-in-separator"></a>
 
@@ -715,9 +715,8 @@ curl -X POST "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indice
 >
 > -   通过数据中心已有数据表创建数据查询知识库时，最小参数组合为 `sourceType=DATA_CENTER_STRUCTURED_TABLE`、`tableIds` 和 `columns`。`connectId`、`datasourceCode`、`database`、`table` 仅用于自定义数据库来源，不是该路径的必填项。
 > -   `createIndexType`、`channelType` 暂不开放，请勿传入。
-> -   控制台浏览器中的网络请求使用控制台内部网关和专用参数，与公开 API 的鉴权、端点和参数契约不同。请以本页为准，不要直接照抄控制台报文调用公开 API。
+> -   调用公开 API 时请以本页的鉴权方式、端点和参数定义为准，切勿直接复用控制台页面请求参数。
 > -   本接口不支持通过 `dataSync` 开启控制台的“自动同步知识索引”，额外传入 `dataSync:true` 不生效。类目新增文件后，需调用[提交导入任务](../rag-api-sync-jobs/rag-api-submit-sync-job.md)按类目追加导入；在数据集中同名重新上传可能生成新的文件 ID，不会自动替换知识库中的旧文档；该操作也不会删除知识库中已从数据集移除的文档，删除文件需在数据集和知识库中分别进行。
-> -   控制台报文中的 `dataType` 对应 `structureType`，`cornerstoneParam` 为控制台内部字段，均不属于本接口的独立公开参数。
 
 <a id="wiki-配置参数"></a>
 

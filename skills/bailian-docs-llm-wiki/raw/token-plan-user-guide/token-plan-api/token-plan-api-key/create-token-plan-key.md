@@ -38,6 +38,10 @@ POST`/tokenplan/api-keys`
 
 当前工作空间内的账号 ID。
 
+`Name`string可选
+
+API Key 名称，最长 128 个字符。省略或留空时使用默认名称 `默认API KEY`。
+
 `Description`string可选
 
 Key 描述
@@ -88,6 +92,18 @@ Key 描述
 
 Key 创建时间
 
+`KeyType`string
+
+Key 类型。`MAIN` 为主 API Key，`DERIVED` 为副 API Key。
+
+`ParentApiKeyId`string
+
+副 API Key 对应的主 API Key ID。主 API Key 为空。
+
+`Name`string
+
+API Key 名称。
+
 <a id="请求示例"></a>
 
 <a id="tpf4db855648"></a>
@@ -103,7 +119,7 @@ curl
 <a id="code-code-group-curl"></a>
 
 ```bash
-curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/api-keys?AccountId=acc_123456789&Description=APIKEY描述" \
+curl -X POST "https://modelstudio.cn-beijing.aliyuncs.com/tokenplan/api-keys?AccountId=acc_123456789&Name=APIKEY名称&Description=APIKEY描述" \
     --header "x-acs-action: CreateTokenPlanKey" \
     --header "x-acs-version: 2026-02-10" \
     --header "x-acs-date: 2026-01-01T12:00:00Z" \
@@ -193,7 +209,10 @@ public class CreateTokenPlanKey {
     "PlainApiKey": "sk-ws.abc123456",
     "MaskedApiKey": "sk_***6",
     "Description": "APIKEY描述",
-    "CreatedAt": "2025-07-18T03:19:17Z"
+    "CreatedAt": "2025-07-18T03:19:17Z",
+    "KeyType": "DERIVED",
+    "ParentApiKeyId": "ak-000000",
+    "Name": "APIKEY名称"
   }
 }
 ```

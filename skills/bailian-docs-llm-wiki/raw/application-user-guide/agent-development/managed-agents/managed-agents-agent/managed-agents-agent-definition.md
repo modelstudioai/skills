@@ -109,14 +109,7 @@ System.out.println(agent.getVersion());  // 1
 
 ## 可选模型
 
-`model.id` 支持智能模式，由平台按档位路由：
-
-| 模式 ID | 说明 |
-| --- | --- |
-| `auto` | 按任务复杂度自动路由到合适的档位 |
-| `performance` | 性能档，高质量模型，速度质量兼顾 |
-| `balanced` | 均衡档，高级推理能力，高质量输出 |
-| `economy` | 经济档，标准推理能力，高性价比 |
+`model.id` 支持智能模式（auto、performance、balanced、economy），各档位的定位、路由规则和计费见 [Auto 模型计费](../../../agent-billing/auto-model-billing.md)。
 
 同时支持的模型如下：
 
@@ -139,7 +132,7 @@ System.out.println(agent.getVersion());  // 1
 | 智谱 AI | glm-5.1 | 推理模型、文本生成 |
 | 月之暗面 | kimi-k3 | 推理模型、视觉理解、文本生成 |
 
-具备视觉理解能力的模型可处理会话中投递的图片与视频，详见[发送 Event](../../../../application-api-reference/managed-agents-api/session-api/event-post.md)。
+具备视觉理解能力的模型可处理会话中投递的图片与视频，详见[发送 Event](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-post.md)。
 
 > **说明**
 >

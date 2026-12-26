@@ -130,7 +130,7 @@ query\_history\[\].content
 
 `kb_router_model`string可选
 
-知识库路由模型名称。须为非空字符串且在平台路由模型白名单内，否则返回 `InvalidParameter`。
+知识库路由模型名称。须为非空字符串且属于平台支持的路由模型，否则返回 `InvalidParameter`。
 
 示例：`qwen3.7-plus`
 
@@ -763,7 +763,7 @@ print(resp.json())
 > -   **适用范围**：Wiki 检索以 `search_filters`（`page_type` / `folder_id` / `category_path`）过滤为主，向量切片调优参数不适用于 Wiki 检索。
 > -   **安全边界**：`kb_search_configs[].id` 必须属于服务已绑定的知识库，不可在线新增未绑定知识库，且同一请求中不可重复；`name`、`desc` 等元信息字段传入会被忽略。
 > -   **全局 `hybrid_rerank` 联动**：当生效的 `hybrid_rerank` 包含非空 `model_name` 时，全局混排模型会统一覆盖各单库的排序模型（`rerank`）配置（单库传入的 `rerank` 不生效），且各知识库的单库最大召回数量（`rerank_top_n`）自动不超过全局最大召回数量（顶层 `rerank_top_n`，取二者较小值）。
-> -   **`kb_router_model` 校验**：在线指定 `kb_router_model` 须为非空字符串且在平台路由模型白名单内，否则返回 `InvalidParameter`。
+> -   **`kb_router_model` 校验**：在线指定 `kb_router_model` 须为非空字符串且属于平台支持的路由模型，否则返回 `InvalidParameter`。
 > -   **`null` 值约定**：上述在线覆盖字段显式传 `null` 均视为未传，沿用服务已发布配置，不会清空服务预设配置。
 
 <a id="kb-search-configs"></a>
@@ -1175,7 +1175,7 @@ data.nodes\[\].metadata.\_rank\_weight
 
 data.nodes\[\].metadata.is\_displayed\_chunk\_content
 
-该切片内容是否用于展示。
+切片的检索标记。在知识库中[更新切片](../rag-api-chunks/rag-api-update-chunk.md#kb-in-isDisplayedChunkContent)后，语义检索会自动排除标记为 `false` 的切片，无需修改检索服务配置。
 
 Wiki 页面字段
 
@@ -1329,8 +1329,9 @@ data.cost\_time
 企业版知识库（`enterprise-pro`）支持文档级权限过滤。通过请求头 `X-DashScope-Rag-IdentityTags` 传入用户身份标签，值为 JSON 数组字符串，例如 `["u:dtalk:10086","d:dtalk:4521"]`。
 
 -   身份标签必须由业务服务端构造并注入，不能由终端拼接。
--   不传身份标签时按公开身份处理，只能命中公开文档。
--   对非企业版知识库传入身份标签会返回 `AclNotEnabled`。
+-   对企业版知识库，不传身份标签时按公开身份处理，只能命中公开文档。
+-   检索服务仅绑定非企业版知识库时，传入身份标签会返回 `AclNotEnabled`。
+-   **多规格混绑**：同一检索服务同时绑定企业版与标准版或旗舰版知识库时，系统按知识库规格区分处理。仅企业版知识库执行 ACL 过滤，标准版或旗舰版知识库不执行过滤，其资料仍可能返回。如需全范围严格按身份隔离，请勿混绑非企业版知识库。
 
 设置业务空间 ID（`WORKSPACE_ID`），将 `agent_id` 替换为已发布的检索服务 ID。以下示例模拟钉钉用户 `10086`，该用户属于部门 `4521` 和群组 `cidABC`：
 
@@ -1458,6 +1459,6 @@ print(resp.json())
 | `query_history` 非数组或元素结构非法 | `InvalidParameter` | `query_history must be an array` / `... Each element in query_history must be a JSON object.` |
 | `query_history` 超条数上限 | `InvalidParameter` | `Parameter(query_history.size) exceeds the limit of (60)` |
 | `enable_kb_router` 非布尔值 | `InvalidParameter` | `enable_kb_router must be a boolean` |
-| `kb_router_model` 为空或不在平台白名单 | `InvalidParameter` | `kb_router_model must be a non-blank string` / `kb_router_model is not supported: <model>` |
+| `kb_router_model` 为空或使用了不支持的路由模型 | `InvalidParameter` | `kb_router_model must be a non-blank string` / `kb_router_model is not supported: <model>` |
 | `hybrid_rerank` 非 JSON 对象 | `InvalidParameter` | `hybrid_rerank must be an object` |
 | 顶层 `rerank_top_n` 非整数或越界 | `InvalidParameter` | `rerank_top_n must be an integer` / `rerank_top_n must in [1, 20]` |

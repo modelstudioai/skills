@@ -24,8 +24,8 @@ HappyOyster iOS SDK 入口为进程级单例 HappyOysterEngine.shared ，业务�
 | **ticket** | **一次性体验凭证**。由你的服务端调用开放平台 `get-travel-credential` 换取（前缀 `tk_`，有效期 **30 分钟**，一次性），作为 `createTravel(ticket:)` 入参；体验结束或过期后即失效，不可复用。 |
 | **World** | AI 世界，含角色、场景。由你的服务端创建与管理，SDK 不涉及。 |
 | **Travel** | 一次实时体验，对应一个 `OysterTravel` 句柄。**单次使用**，到达终态后失效，需经 engine 重新 `createTravel`。 |
-| **会话状态** | `OysterTravelStatus`：`idle → prepare → running → pausing → paused`（paused 经重连回 `prepare → running`），外加两终态 `ended` / `failed`（详见"事件与状态"章节）。 |
-| **模式** | `adventure`（世界探索，方向/视角/动作指令）、`directing`（实时导演，文本驱动剧情）或 `acting`（角色演绎，文本驱动人物演绎）。`start()` 返回的 `mode` 据此决定 UI，各模式可用的接口见"概览"章节。 |
+| **会话状态** | `OysterTravelStatus`：`idle → prepare → running → paused`（`paused` 经重连回到 `prepare → running`），另有两个终态 `ended` 和 `failed`。详见「事件与状态」。 |
+| **模式** | `adventure`（世界探索）、`directing`（实时导演）或 `acting`（角色演绎）。结合 `start()` 返回的 `mode` 和 `model` 决定交互界面。详见「概览」。 |
 
 <a id="概览"></a>
 
@@ -35,12 +35,12 @@ HappyOyster iOS SDK 入口为进程级单例 HappyOysterEngine.shared ，业务�
 
 集成本 SDK 后，你的 App 可进入由 AI 实时生成的“世界”，以**世界探索模式（adventure）**、**实时导演模式（directing）**或**角色演绎模式（acting）**进行实时互动视频体验：开始体验 → 实时播放 → 实时互动 → 过程控制（暂停/恢复/回溯/结束）→ 状态与错误回调。
 
-各模式可用的能力不同，请按 `start()` 返回的 `mode` 决定 UI：
+以下能力适用于 iOS SDK `0.3.1`。根据 `start()` 返回的 `mode` 和 `model` 决定交互界面；Adventure 1.0 和 1.5 的 `mode` 都是 `adventure`，需要用模型名区分版本。
 
 | 能力 | adventure | directing | acting |
 | --- | --- | --- | --- |
 | `sendCommand`（方向/视角/动作） | 支持 | 不支持 | 不支持 |
-| `sendInstruct`（文本指令） | 不支持 | 支持 | **支持** |
+| `sendInstruct`（文本指令） | 仅 1.5 支持（`running`） | 仅 `simple` 支持 | 支持 |
 | `pause()` / `resume()` | 不支持 | 支持 | **支持** |
 | `rewind(toSec:)` | 不支持 | 支持 | **不支持，请隐藏入口** |
 | `end()` | 支持 | 支持 | 支持 |
@@ -69,10 +69,10 @@ HappyOyster iOS SDK 入口为进程级单例 HappyOysterEngine.shared ，业务�
 | `videoView` / `OysterVideoView(travel:)` | 播放视图（UIKit / SwiftUI） |
 | `events` / `status` | 状态变更 + 错误推送流 / 可观察的当前状态 |
 | `start()` / `start(maxExperienceTimeSec:)` | 建连播放（可选请求世界探索模式体验的最大时长） |
-| `sendInstruct(content:)` | 实时导演模式文本指令 |
+| `sendInstruct(content:)` | 发送文本指令（Adventure 1.5、`directing` 的 `simple` 模式及 `acting` 支持） |
 | `sendCommand(_:)` / `flushCommands()` | 世界探索模式操控 |
 | `pause()` / `resume()` | 暂停 / 恢复（`directing` 与 `acting` 支持） |
-| `rewind(toSec:)` | 回溯（仅 paused） |
+| `rewind(toSec:)` | 回溯（仅 `directing` 的 `paused` 状态支持） |
 | `end()` | 结束（幂等，务必调用） |
 | `pauseLocalAudioCapture()` / `resumeLocalAudioCapture()` | 临时让出 / 恢复麦克风 |
 
@@ -86,7 +86,7 @@ HappyOyster iOS SDK 入口为进程级单例 HappyOysterEngine.shared ，业务�
 
 ## 快速上手
 
-一段从初始化到结束的完整流程，分步注释。各 API 的细节见"API 参考"章节。
+以下片段演示使用 Adventure 1.5 创建会话、等待体验就绪并发送一次操控指令。`temporaryApiKey` 和 `ticket` 由你的服务端下发，`ticket` 必须对应 Adventure 1.5 World。
 
 <a id="code-block"></a>
 
@@ -97,7 +97,7 @@ import HappyOysterSDK
 let engine = HappyOysterEngine.shared
 engine.initialize(config: OysterConfig(
     apiHost: "[workspace-id].[region].maas.aliyuncs.com",// 网关地址获取参考百炼文档
-    model: "happyoyster-1.0-adventure"                  // 已开通的模型名（含版本），必填；取值见 HappyOyster 系列模型文档
+    model: "happyoyster-1.5-adventure"
 ))
 
 // 2)（可选）接管日志：设置等级 + 自定义打印
@@ -112,40 +112,40 @@ engine.updateToken(temporaryApiKey)
 // 4) 用一次性 ticket 创建会话句柄（尚未建连）
 let travel = try engine.createTravel(ticket: ticket)
 
-Task { @MainActor in
+let sessionTask = Task { @MainActor in  // 离开页面时调用 sessionTask.cancel()
     // 5) 挂载视频（UIKit；SwiftUI 用 OysterVideoView(travel:)）
     containerView.addSubview(travel.videoView)
 
     // 6) start 前就订阅事件，避免漏掉早期状态
-    let eventTask = Task {
-        for await event in travel.events {
-            switch event {
-            case .statusChanged(let status): render(status)   // 见"事件与状态"章节
-            case .error(let error):          handle(error)     // 见"错误码"章节 error.code / error.kind
-            }
-        }
-    }
-
+    let events = travel.events
     do {
-        // 7) 建连播放
-        let data = try await travel.start()
-
-        // 8) 按模式互动：adventure 走操控指令，directing / acting 走文本指令
-        if data.mode == .adventure {
-            travel.sendCommand(OysterAdventureCommand(translation: .front))
-        } else {
-            _ = try await travel.sendInstruct(content: "突然下起了大雨")
+        // 7) 发起建连，等到 running 再发送指令。
+        _ = try await travel.start()
+        var sent = false
+        playback: for await event in events {
+            switch event {
+            case .statusChanged(let status):
+                render(status)
+                if status == .ended || status == .failed { break playback }
+                guard status == .running, !sent, !travel.isEnded else { continue }
+                sent = true
+                // 8) 示例只发送一次。实际应用由用户操作触发。
+                travel.sendCommand(OysterAdventureCommand(translation: .front))
+            case .error(let error): handle(error)
+            @unknown default: break
+            }
         }
     } catch let error as OysterSDKError {
         handle(error)
+    } catch {
+        print(error)
     }
 
     // 9) 任意退出路径都收口到一次 end()
     _ = try? await travel.end()
-    eventTask.cancel()
 }
 
-// 退出 SDK / 切换网关：await engine.cleanup()
+// 彻底退出 SDK 并清除 token 时调用 await engine.cleanup()
 ```
 
 > **说明**
@@ -180,15 +180,15 @@ Task { @MainActor in
 
 ### 引入与依赖
 
-代码层面 `import HappyOysterSDK` 即可。SDK 以预编译二进制（xcframework）按 CocoaPods subspec 分发，已发布到 CocoaPods 公开 Trunk——在 `Podfile` 中声明依赖：
+在 Swift 中使用 `import HappyOysterSDK`。以下示例在 `Podfile` 中将 SDK 和各个 subspec 固定在 Git 的 `0.3.1` 标签，`AliVCSDK_ARTC` 仍从 CocoaPods 公开源解析。完整的 Podfile 和 Swift Package Manager 安装步骤见[接入指南](../../../../../_short/happyoyster-ios-sdk-integration-guide-41ea7eabc2facd22.md#ho-ios-bp-s1ah)。
 
 <a id="code-block-2"></a>
 
 ```ruby
-# HappyOysterSDK / AliVCSDK_ARTC 均发布在 CocoaPods 公开源。
-pod 'HappyOysterSDK', '1.0.3'              # 聚合入口（Core + World）
-pod 'HappyOysterSDK/UI', '1.0.3'           # 可选：默认 UI 组件（视频视图、操控 HUD）
-pod 'HappyOysterSDK/StreamAliRTC', '1.0.3' # 视频流 + AliRTC 引擎适配器（已依赖 Stream）
+sdk_source = { :git => 'https://github.com/Future-Living-Lab/happy-oyster-sdk-ios.git', :tag => '0.3.1' }
+pod 'HappyOysterSDK', sdk_source              # 聚合入口（Core + World）
+pod 'HappyOysterSDK/UI', sdk_source           # 可选：默认 UI 组件（视频视图、操控 HUD）
+pod 'HappyOysterSDK/StreamAliRTC', sdk_source # 视频流 + AliRTC 引擎适配器（已依赖 Stream）
 
 # RTC 厂商二进制：SDK 弱引用、不随 SDK 分发，由集成方自行引入。
 pod 'AliVCSDK_ARTC', '7.11.0'
@@ -299,7 +299,7 @@ public func initialize(config: OysterConfig) -> Bool
 
 > **说明**
 >
-> **模型与 `mode` 一一对应**：按模式拆分后，每个模型是一条独立的网关路由，**一次 `initialize` 只服务一种 `mode` 的世界**。若你的 App 同时提供多种模式的世界，在进入不同模式的世界前用对应模型再 `initialize()` 一次即可——空闲时以最新 config 为准，不需要 `cleanup()`，已注入的 token 也保留；有进行中的 Travel 时该调用被忽略，需先 `end()`。模型与世界 `mode` 不匹配时，网关以 `AccessDenied` 拒绝并归一为 `106003`。
+> **每个模型版本对应独立的网关路由**：Adventure 1.0 和 1.5 的 `mode` 都是 `adventure`，但需要使用各自的模型。进入不同模型或版本的世界前，用目标 `model` 重新调用 `initialize()`。空闲时以最新配置为准，不需要 `cleanup()`，已注入的 token 保留；有进行中的 Travel 时该调用被忽略，需先 `end()`。模型与世界 `mode` 不匹配时，网关以 `AccessDenied` 拒绝并归一为 `106003`。
 
 <a id="oysterlog"></a>
 
@@ -349,7 +349,7 @@ public func updateToken(_ token: String)
 
 **使用时机**：每次开始新体验前调用；返回的句柄**尚未建连**，需再调 `travel.start()`。视频从返回句柄取（见"OysterTravel"章节）。
 
-**注意**（同步 `throws`）：未 `initialize` 抛 `100001`；上一个 Travel 未 `end()` 前再次调用抛 `103004`（每个 engine 同时只允许一个 active Travel）。
+**注意**（同步 `throws`）：未 `initialize` 抛 `100001`；已知 SDK 被远程禁用时抛 `108001`；上一个 Travel 未 `end()` 前再次调用抛 `103004`（每个 engine 同时只允许一个 active Travel）。
 
 <a id="ho-ios-createtravel-signature-h"></a>
 
@@ -383,6 +383,7 @@ public func createTravel(ticket: String) throws -> OysterTravel
 | --- | --- |
 | `100001` | 未 `initialize` |
 | `103004` | 上一个 Travel 未 `end()` 前再次调用（每个 engine 同时只允许一个 active Travel） |
+| `108001` | 已知 SDK 被远程禁用 |
 
 <a id="cleanup"></a>
 
@@ -428,12 +429,12 @@ public final class OysterTravel: ObservableObject {
     @discardableResult public func start(maxExperienceTimeSec: Int?) async throws -> OysterStartTravelData  // 建连播放 + 请求最大体验时长（仅世界探索模式）
     @discardableResult public func pause() async throws -> OysterTravelStateData   // 暂停（directing / acting）
     @discardableResult public func resume() async throws -> OysterTravelStateData  // 恢复
-    @discardableResult public func rewind(toSec: TimeInterval) async throws -> OysterRewindTravelData  // 回溯（仅 paused）
+    @discardableResult public func rewind(toSec: TimeInterval) async throws -> OysterRewindTravelData  // 仅 directing 的 paused 状态
     @discardableResult public func end() async throws -> OysterEndTravelData       // 结束（幂等，务必调用）
-    @discardableResult public func sendInstruct(content: String) async throws -> OysterSendInstructData  // 实时导演模式文本指令
+    @discardableResult public func sendInstruct(content: String) async throws -> OysterSendInstructData  // 文本指令
 
     public func sendCommand(_ command: OysterAdventureCommand)      // 世界探索模式操控（fire-and-forget）
-    public func flushCommands()                                     // 松键时补发最后一帧
+    public func flushCommands()                                     // 可选：立即发送待发指令
     public func pauseLocalAudioCapture() async                      // 临时让出麦克风
     public func resumeLocalAudioCapture() async                     // 恢复麦克风占用
 }
@@ -512,19 +513,19 @@ public var events: AsyncStream<OysterTravelEvent> { get }
 
 | 字段 | 类型 | 是否必填 | 描述 |
 | --- | --- | --- | --- |
-| `maxExperienceTimeSec` | `Int?` | 否 | （可选）——请求本次**世界探索（adventure）体验的最大持续时长（秒）**。参数原样发给服务端，**允许值、实际生效时长与到期自动结束时机均由服务端决定**，SDK 不做本地校验；传 `nil`（或调用无参 `start()`）时使用服务端默认时长。**实时导演（directing）模式忽略该参数**。到期后由服务端结束体验，宿主经 `events` 收到 `ended` 终态（同服务端主动结束，见"事件与状态"章节）。 |
+| `maxExperienceTimeSec` | `Int?` | 否 | Adventure 单次体验的请求时长（秒）。SDK 原样提交正整数，零或负数在本地抛出 `400000`。1.0 支持 60、90、120 秒；1.5 支持 60–600 秒的任意整数（含端点），超出范围时服务端返回 `400004`。传 `nil` 或调用无参 `start()` 时，两个版本默认均为 60 秒。Directing 和 Acting 忽略此参数。到期后服务端结束体验，应用经 `events` 收到 `ended` 终态。 |
 
 <a id="ho-ios-start-returns-h"></a>
 
 ##### 返回值
 
-`OysterStartTravelData`（`mode` / `version` / `encryptedTravelId` 等，见"数据模型"章节），据此决定互动 UI。
+返回 `OysterStartTravelData`。`model` 是服务端为本次体验选定的模型，`maxExperienceTimeSec` 是实际获准时长（秒）；服务端未提供这两个字段时，对应属性为 `nil`。用 `mode` 和 `model` 决定交互界面，用获准时长显示倒计时。
 
 > **说明**
 >
-> **`ticket` 的世界 `mode` 必须与 `initialize` 传入的 `model` 匹配（调用方保证）**：模型按 mode 拆分后，每个模型是一条独立的网关路由，`start()` 是把 `ticket` 发往**当前模型**那条路由。SDK **不会也无法**在调用前替你校验这一点——`mode` 由本次 `start()` 的响应下发（即 `OysterStartTravelData.mode`），调用前 SDK 手里只有不透明的 `ticket` 和模型名，没有可比对的 mode；而从模型名反推 mode 属于对服务端命名的猜测，SDK 不做。
+> **`ticket` 对应的 World 必须与 `initialize` 传入的 `model` 属于同一模型和版本。** `start()` 会把 `ticket` 发往当前模型的网关路由，不会预先验证两者是否匹配。Adventure 1.0 和 1.5 的 `mode` 相同，但 `ticket` 不可混用。
 >
-> 因此：**换一种 mode 的世界之前，用对应模型再 `initialize()` 一次**（空闲时以最新 config 为准，无需 `cleanup()`，token 保留；有进行中的 Travel 时该调用被忽略，需先 `end()`）。不匹配时本次 `start()` 会在网关侧失败，排查时请优先核对"当前 `model` 与本次 `ticket` 所属世界的 `mode` 是否成套"，再看下表的凭证类错误码。
+> 切换模型或版本前，用目标 `model` 重新 `initialize()`。空闲时以最新配置为准，无须 `cleanup()`，已注入的 token 保留；有进行中的 Travel 时，先调用 `end()`。进房失败时，先核对模型与凭证是否匹配。
 
 <a id="ho-ios-start-errors-h"></a>
 
@@ -532,7 +533,9 @@ public var events: AsyncStream<OysterTravelEvent> { get }
 
 | code | 说明 |
 | --- | --- |
-| `401010` | 凭证无效（也包括：凭证有效，但所属世界的 `mode` 与当前 `model` 不是同一条网关路由） |
+| `400000` | Adventure 的请求时长为零或负数时，SDK 在本地拒绝；1.0 的请求时长为正整数但不等于 60、90 或 120 秒时，由服务端返回。 |
+| `400004` | Adventure 1.5 的请求时长为正整数但不在 60–600 秒内，由服务端返回。 |
+| `401010` | 凭证无效，或凭证绑定的模型和版本与当前配置不匹配。 |
 | `401011` | 凭证已用 |
 | `403002` | 世界未就绪 |
 | `403007` | 当前规格未开通（如角色演绎（acting）规格） |
@@ -546,7 +549,7 @@ public var events: AsyncStream<OysterTravelEvent> { get }
 
 #### pause() / resume()
 
-暂停 / 恢复体验（幂等）。
+暂停或恢复体验，等待服务端确认后返回。暂停确认期间，对外状态仍为 `running`；重复或并发操作可能返回 `103002`。
 
 **使用时机**：**`directing`（实时导演）与 `acting`（角色演绎）世界支持**，`adventure` 不支持。可用 `start()` 返回的 `mode` 提前决定是否展示暂停按钮。`pause` 要求当前 `running`；`resume` 要求 `paused`。
 
@@ -574,8 +577,8 @@ public var events: AsyncStream<OysterTravelEvent> { get }
 | code | 说明 |
 | --- | --- |
 | `103001` | 无活跃体验 |
-| `103002` | 状态/版本不允许 |
-| `103003` | 模式不匹配 |
+| `103002` | 状态或版本不匹配，或已有暂停、恢复、回溯操作尚未完成 |
+| `103003` | 当前模式为 `adventure` |
 
 <a id="rewind-tosec"></a>
 
@@ -618,7 +621,8 @@ public var events: AsyncStream<OysterTravelEvent> { get }
 | code | 说明 |
 | --- | --- |
 | `103001` | 无活跃体验 |
-| `103002` | 状态不允许 |
+| `103002` | 尚未确认暂停、版本不匹配，或已有暂停、恢复、回溯操作尚未完成 |
+| `103003` | 当前模式为 `adventure` 或 `acting` |
 
 <a id="end"></a>
 
@@ -646,15 +650,15 @@ public var events: AsyncStream<OysterTravelEvent> { get }
 
 返回 `OysterEndTravelData`（字段见"数据模型"章节）。
 
-<a id="sendinstruct-content-实时导演模式"></a>
+<a id="sendinstruct-content-文本指令"></a>
 
 <a id="ho-ios-sendinstruct-h"></a>
 
-#### sendInstruct(content:)（实时导演模式）
+#### sendInstruct(content:)（文本指令）
 
-发送文本指令驱动剧情。
+发送文本指令与当前体验互动。
 
-**使用时机**：实时导演模式；`running` 时直发，`paused` 时缓存、待 resume 重连进 `running` 后随首帧补发。
+Adventure 1.5、实时导演的 `simple` 模式及角色演绎在 `running` 时可发送。Adventure 1.0 和实时导演的 `scriptlist` 模式不支持文本指令。实时导演的 `simple` 模式和角色演绎在暂停确认期间或 `paused` 时只缓存最新一条指令，立即返回 `accepted=false`，不会自动恢复。恢复或回溯到 `running` 后，SDK 尝试补发。
 
 <a id="ho-ios-sendinstruct-signature-h"></a>
 
@@ -678,7 +682,7 @@ public var events: AsyncStream<OysterTravelEvent> { get }
 
 ##### 返回值
 
-返回 `OysterSendInstructData`（字段见"数据模型"章节）。
+返回 `OysterSendInstructData`。`accepted=true` 表示指令已受理，不能据此判断指令生效的帧。Adventure 1.5 可通过[查询 Travel 状态](../../../../../_short/happyoyster-adventure-query-travel-status-api-re-c8c769da81dc5895.md)的 `userInstructions` 查看执行结果。
 
 <a id="ho-ios-sendinstruct-errors-h"></a>
 
@@ -687,9 +691,9 @@ public var events: AsyncStream<OysterTravelEvent> { get }
 | code | 说明 |
 | --- | --- |
 | `103001` | 无活跃体验 |
-| `103002` | 状态不允许 |
-| `103003` | 在世界探索模式下调用 |
-| `403004` | 输入内容违规（内容安审） |
+| `103002` | 当前状态或版本不支持此操作 |
+| `403004` | 输入内容未通过内容安全审核 |
+| `403006` | 剧本模式不支持文本指令 |
 | `404000` | Travel 不存在 |
 
 <a id="sendcommand-flushcommands-世界探索模式"></a>
@@ -699,7 +703,10 @@ public var events: AsyncStream<OysterTravelEvent> { get }
 #### sendCommand(\_:) / flushCommands()（世界探索模式）
 
 -   `sendCommand`：发送方向/视角/动作控制指令（见"数据模型"章节 `OysterAdventureCommand`，fire-and-forget，无返回、不 throws）。仅**世界探索模式**、`running` 时有效。**外部可每帧高频持续输入，SDK 内部做节流**（latest-wins 采样、按 RTC 线速合帧），宿主无需自行节流。注意服务端对指令的响应本身有延迟，实际生效时间不固定。
--   `flushCommands`：“松键 / 输入释放”瞬间调用，立即补发队列里**已等待的最后一条**指令；无待发指令时为纯 no-op，不生成新指令。
+-   `flushCommands()` 可选，仅立即发送已有的待发指令，无待发指令时不执行操作。松键时停止调用 `sendCommand` 即可，无须调用 `flushCommands()` 或发送 `.none`。
+-   使用 `OysterAdventureCommand(interactionKey: actionKey)` 发送原始动作键，例如 Adventure 1.5 的 `WAVE`。SDK 原样发送，服务端按本局模型支持的动作决定是否执行。
+-   各版本的动作键、移动方向和视角取值见 [Adventure 控制指令](../happyoyster-adventure-control-commands.md)。
+-   `WorldTravelControlsView` 仅在初始化模型为 Adventure 1.0 时显示四个动作按钮。此时 `showsActionButtons` 为 `true`、`nil` 或省略时显示按钮，传 `false` 时隐藏。Adventure 1.5 的动作控件由应用提供。
 
 <a id="ho-ios-sendcommand-signature-h"></a>
 
@@ -719,8 +726,9 @@ public func flushCommands()
 | code | 说明 |
 | --- | --- |
 | `103001` | 无活跃体验 |
-| `103003` | 在实时导演模式下调用 |
-| `105004` | 实时通道未就绪/发送失败 |
+| `103002` | 当前状态不是 `running` |
+| `103003` | 当前模式不是 `adventure` |
+| `105004` | 实时通道未就绪或发送失败 |
 
 （均经 `events` 的 `.error` 透出，非 `throws`。）
 
@@ -785,14 +793,13 @@ let task = Task {
 // 结束时：task.cancel()
 ```
 
-`OysterTravelStatus`（5 个过程态 + 2 个终态）：
+`OysterTravelStatus` 包含 4 个过程态和 2 个终态。
 
 | 状态 | 说明 | 典型处理 |
 | --- | --- | --- |
 | `idle` | create 后、start 前 | — |
 | `prepare` | 建连 / 重连中（内部 connecting / reconnecting） | 展示连接 / 重连提示 |
 | `running` | 流已就绪、可交互（内部 playing） | 显示画面与操控 |
-| `pausing` | 暂停已受理、等待服务端确认 | 展示“暂停中…” |
 | `paused` | 已暂停（确认） | 展示暂停态（仅 `directing` 展示回溯入口） |
 | `ended` | 已结束（主动 end 或服务端结束）。终态 | 收尾并关闭页面 |
 | `failed` | 失败。终态 | 展示错误并收尾 |
@@ -836,7 +843,6 @@ public enum OysterTravelStatus: String, Equatable, Sendable, CustomStringConvert
     case idle      // create 后、start 前
     case prepare   // 建连 / 重连中
     case running   // 流已就绪、可交互
-    case pausing   // 暂停已受理、等待服务端确认
     case paused    // 已暂停（确认）
     case ended     // 终态：主动 end 或服务端结束
     case failed    // 终态：失败
@@ -861,8 +867,10 @@ public struct OysterStartTravelData: Equatable, Sendable {
     public let mode: OysterModeValue       // adventure / directing / acting
     public let playUrl: String?            // 当前服务端固定返回 null
     public let firstFrame: String?         // 首帧图地址，可能为 null（异步产生）
-    public let version: String             // 世界版本标识（诊断用；互动 UI 请按 mode 决策）
+    public let version: String             // 世界版本标识（诊断用）
     public let aspectRatio: String?        // 画幅（"9:16" / "16:9"）；仅 acting 有值，其余模式为 nil
+    public let model: String?              // 服务端为本次体验选定的模型，缺省时为 nil
+    public let maxExperienceTimeSec: Int?  // 服务端实际获准时长（秒），缺省时为 nil
 }
 
 // 控制接口返回（SDK 出参，非 Codable；status 为对外枚举 OysterTravelStatus）
@@ -871,7 +879,7 @@ public struct OysterRewindTravelData: Equatable, Sendable { public let encrypted
 public struct OysterEndTravelData: Equatable, Sendable { public let encryptedTravelId: String; public let status: OysterTravelStatus; public let endedAt: Date; public let duration: TimeInterval }
 public struct OysterSendInstructData: Equatable, Sendable { public let encryptedTravelId: String; public let content: String; public let accepted: Bool }
 
-// 世界探索模式操控指令（强类型枚举；取值与内部 WorldControlParams 对齐）
+// 世界探索模式操控指令（预设枚举与 WorldControlParams 对齐，原始动作键使用 interactionKey）
 public struct OysterAdventureCommand: Equatable, Sendable {
     public enum Translation: String { case none, front, back, left, right, frontLeft, frontRight, backLeft, backRight }
     public enum Rotation: String { case none, mouseUp, mouseDown, mouseLeft, mouseRight, mouseUpLeft, mouseUpRight, mouseDownLeft, mouseDownRight }
@@ -879,7 +887,9 @@ public struct OysterAdventureCommand: Equatable, Sendable {
     public let translation: Translation   // 本条指令的移动方向；持续移动时按帧提交，松开后停止提交
     public let rotation: Rotation          // 本条指令的视角方向；持续转动时按帧提交，松开后停止提交
     public let interaction: Interaction    // 本条指令的单次动作；调用一次即可
+    public let interactionKey: String?      // 原始动作键，按原样透传
     public init(translation: Translation = .none, rotation: Rotation = .none, interaction: Interaction = .none)
+    public init(translation: Translation = .none, rotation: Rotation = .none, interactionKey: String)
     public init(_ params: WorldControlParams)   // 由默认控件 WorldControlParams 便捷桥接（rawValue 一致）
 }
 
@@ -916,7 +926,7 @@ public enum OysterErrorKind: Equatable, Sendable {
 
 SDK **统一以** `OysterSDKError` 报错，类型一律通过 `code` 区分，**不要依据“从哪条路径拿到的错误”判断类型**——同一个 `code` 既可能从业务方法（`async throws`）抛出、也可能经 `events` 的 `.error` 透出。需要类型化匹配时用 `error.kind`（见"数据模型"章节 `OysterErrorKind`）。
 
-错误码：**服务端**`4xxxxx`/`5xxxxx`，**客户端本地**`1xxxxx`。
+服务端错误码为 `4xxxxx` 或 `5xxxxx`，SDK 本地错误码通常为 `1xxxxx`。例外：`start(maxExperienceTimeSec:)` 在本地拒绝 Adventure 的零或负数时长时，也会抛出 `400000`。
 
 <a id="服务端错误码-常见"></a>
 
@@ -933,6 +943,7 @@ SDK **统一以** `OysterSDKError` 报错，类型一律通过 `code` 区分，*
 | `403002` | 世界状态非就绪 | 等世界就绪后再开始 |
 | `403003` | 当前接口仅允许主 API Key | 临时 Key 不可用于该接口 |
 | `403004` | 输入内容违规（内容安审）；适用于 `sendInstruct` 文本指令 | 修改输入内容后重试 |
+| `403006` | 剧本模式不支持文本指令 | 隐藏文本输入入口 |
 | `403007` | 当前规格未开通 | **不可按容量满重试**；换已开通规格或联系开通（典型：账号未开通角色演绎（acting）规格） |
 | `403008` | 容量配置暂不可用 | 稍后重试 |
 | `404000` | 资源不存在（世界 / Travel 归属或无产物） | 核对 ID / 状态 |
@@ -953,14 +964,14 @@ SDK **统一以** `OysterSDKError` 报错，类型一律通过 `code` 区分，*
 | `100001` | SDK 未初始化即调用；也包括 `initialize` 因 `apiHost`/`model` 为空或非法而未生效的情况 | 否（同步抛出，拒绝该次调用） | 先 `initialize`，并确认 `apiHost` 与 `model` 都已正确填写 |
 | `101001` | 未注入 HTTP 鉴权 token | 否 | `updateToken` 后重试 |
 | `101002` | HTTP 鉴权 token 无效 / 被拒 | 否 | 重新换取 token 后 `updateToken` 重试 |
-| `103001` | 当前无活跃体验 | 否（拒绝该次调用） | 先 `createTravel` + `start` |
-| `103002` | 当前状态/版本不允许该操作 | 否（拒绝该次调用） | 检查体验状态 / `version` |
+| `103001` | 尚未取得体验 ID，或体验已结束或失败 | 否（拒绝该次调用） | 先 `createTravel` + `start` |
+| `103002` | 当前状态或体验版本不支持该操作，或有操作尚未完成 | 否（拒绝该次调用） | 检查体验状态，等待进行中的操作完成 |
 | `103003` | 模式不匹配（如非 `adventure` 世界调用 `sendCommand`） | 否（拒绝该次调用） | 按 `mode` 选对应接口，见"概览"章节能力表 |
 | `103004` | 并发创建/开始体验 | 否（同步抛出） | 串行化调用，先 `end` 旧会话 |
 | `105001` | 实时连接失败 | **是** | 结束并重新开始 |
 | `105002` | 实时入会超时 | **是** | 结束并重新开始 |
 | `105003` | 等待视频首帧超时 | **是** | 结束并重新开始 |
-| `105004` | 实时通道未就绪/发送失败 | 按场景（主动发送失败；心跳仅上报） | 待 `running` 后再发送 |
+| `105004` | 实时通道未就绪或发送失败 | 否（通过 `events` 上报） | 确认实时通道可用后再发送 |
 | `105005` | 回调超时（默认 30s） | 否 | 重试，必要时调大 `callbackTimeoutMs` |
 | `105006` | 入会后无推流，SDK 自动结束体验 | **是** | 结束并重新开始 |
 | `106001` | 本地网络错误 | 否 | 可重试 |
@@ -972,7 +983,7 @@ SDK **统一以** `OysterSDKError` 报错，类型一律通过 `code` 区分，*
 
 -   **会自动终止会话的错误**（如 `105001/105002/105003/105006/108001`）：宿主从**状态机终态**感知（`status → failed`，经 `events` 的 `.statusChanged` 透出），据此回到“开始体验”前的界面即可，无需自行判定致命性。
 -   **调用拒绝类错误**（`100001/103001/103002/103003/103004`）：在你主动调用时同步抛出 / 拒绝该次调用，**不**终止会话。
--   **其余非致命错误**（如 `101001/101002/105005/106001/106003`）：不终止会话，按建议重试或重新注入 token 后继续。
+-   **其余非致命错误**（如 `101001/101002/105004/105005/106001/106003`）：不终止会话，按建议重试或重新注入 token 后继续。
 
 > **说明**
 >

@@ -154,7 +154,7 @@ Agent agentV2 = client.agents().retrieve("agent_xxx", 2);
 
 `type`string
 
-`builtin_toolkit` 或 `mcp_toolkit`
+`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`
 
 `default_config`object
 

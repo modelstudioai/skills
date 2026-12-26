@@ -20,7 +20,7 @@ Connector 把这些系统收敛成一个统一的连接层：在控制台完成�
 
 -   **连接 20 类系统**：钉钉、语雀、Salesforce on Alibaba Cloud、数据库、OSS 等，开箱可连，见[Apps 目录](overview/apps-guide/apps-overview.md)。
 -   **自动生成工具**：连接完成后自动生成可调用的工具，不需要自己写接口封装，见[核心概念](overview/connector-start-using/concepts.md)。
--   **凭证配置一次复用**：同一个 App 下的所有连接共用一套身份验证配置，轮转凭证只改一处，见[身份验证概览](overview/auth-guide/auth-overview.md)。
+-   **凭证配置按需复用**：同一个 App 下可创建一套或多套身份验证配置，多个连接可复用同一套配置（轮转凭证只改一处），也可按账号或业务分别绑定独立配置，见[身份验证概览](overview/auth-guide/auth-overview.md)。
 -   **托管文件与表格**：上传的文档与表格由平台托管解析，供智能体检索引用，见[文件连接器](overview/apps-guide/file.md)。
 
 <a id="从这里开始"></a>
@@ -30,7 +30,7 @@ Connector 把这些系统收敛成一个统一的连接层：在控制台完成�
 -   [快速开始](overview/connector-start-using/quickstart.md)：连接第一个 App，并在你的智能体里调用它的工具，全程约 10 分钟。
 -   [核心概念](overview/connector-start-using/concepts.md)：弄清 App、连接器、工具与 MCP 之间的关系。
 -   [Apps 目录](overview/apps-guide/apps-overview.md)：查看全部可连接的 App 以及各自的准备条件。
--   [身份验证](overview/auth-guide/auth-overview.md)：配置一次凭证，同一个 App 下的所有连接复用。
+-   [身份验证](overview/auth-guide/auth-overview.md)：按需在同一个 App 下创建一套或多套凭证配置，由不同连接复用或各自绑定。
 
 <a id="旧版数据连接迁移"></a>
 

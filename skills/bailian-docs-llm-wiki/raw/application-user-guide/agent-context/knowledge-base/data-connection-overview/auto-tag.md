@@ -182,7 +182,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag/auto-tag
 
 ### 6\. 标签写入及检索
 
-先核对命中文档，再调用 [batchUpdateFileTag](../../../../application-api-reference/rag-api/rag-api-data-import/rag-api-batch-update-tag.md) 写回。`OVERWRITE` 会替换原标签，请将要保留的已有标签一并写入。把工作空间 ID 和 API Key 配置为 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY` 环境变量，并替换文件 ID 和标签。
+先核对命中文档，再调用 [batchUpdateFileTag](../../../../application-api-reference/rag-api/rag-api-data-import/rag-api-batch-update-tag.md) 写回。`OVERWRITE` 会替换原标签，请将要保留的已有标签一并写入。把业务空间 ID 和 API Key 配置为 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY` 环境变量，并替换文件 ID 和标签。
 
 <a id="code-block-2"></a>
 

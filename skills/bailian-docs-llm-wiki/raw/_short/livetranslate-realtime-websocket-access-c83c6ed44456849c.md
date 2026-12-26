@@ -127,6 +127,7 @@ WebSocket`wss://WorkspaceId.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/realtime?
 -   [Java SDK](qwen-livetranslate-java-sdk-7300d52ae3d2839e.md)
 -   [C# SDK](qwen-livetranslate-csharp-sdk-7dc0bd18d993e44e.md)
 -   [PHP SDK](qwen-livetranslate-php-sdk-a7094d961ce2bfc8.md)
+-   [Go SDK](qwen-livetranslate-go-sdk-fcb7824d54c96d7b.md)
 
 <a id="常见问题"></a>
 

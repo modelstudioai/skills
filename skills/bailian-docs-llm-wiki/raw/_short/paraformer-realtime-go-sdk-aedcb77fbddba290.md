@@ -1,0 +1,243 @@
+---
+source_url: https://help.aliyun.com/zh/model-studio/paraformer-realtime-go-sdk
+---
+
+# Paraformer 实时语音识别 Go SDK
+
+使用 Go SDK 调用 Paraformer 实时语音识别，边发送音频边接收识别结果。
+
+<a id="前提条件"></a>
+
+## 前提条件
+
+按[安装说明](../model-api-reference/more-about-models/audio-go-sdk.md)安装 Go SDK，设置 `DASHSCOPE_API_KEY` 和 `DASHSCOPE_WORKSPACE_ID`。
+
+将[示例音频](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav)保存至本地（如项目目录下的 `sample.wav`）。
+
+<a id="接口地址"></a>
+
+<a id="endpoints"></a>
+
+## 接口地址
+
+> **说明**
+>
+> 将 `{WorkspaceId}` 替换为所选地域的[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。各模型支持地域请参见[实时语音识别](../model-user-guide/model-experience/speech-and-audio/speech-recognition/real-time-speech-recognition-user-guide.md#4a43cc1bb7kxg)。
+
+<a id="sec-tabs"></a>
+
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
+
+WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference`
+
+<a id="快速开始"></a>
+
+## 快速开始
+
+以下示例使用华北2（北京）地域的[接口地址](#endpoints)。
+
+将以下示例保存为 `main.go`，执行 `go run .`。示例每 100 毫秒读取并发送 3200 字节的 WAV 音频，任务完成后打印定稿文本。
+
+<a id="code-block"></a>
+
+```go
+package main
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/dashscope/dashscope-sdk-audio-go/dashscope"
+)
+
+type callback struct {
+	text strings.Builder
+}
+
+func (c *callback) OnStarted(string)             {}
+func (c *callback) OnCompleted(*dashscope.Usage) {}
+func (c *callback) OnError(error)                {}
+func (c *callback) OnClosed()                    {}
+
+func (c *callback) OnSentence(s *dashscope.Sentence) {
+	if s != nil && s.SentenceEnd && s.Raw["heartbeat"] != true {
+		c.text.WriteString(s.Text)
+	}
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	f, err := os.Open("sample.wav")
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	workspace := os.Getenv("DASHSCOPE_WORKSPACE_ID")
+	cb := &callback{}
+	params := &dashscope.RecognitionParams{
+		Format:     "wav",
+		SampleRate: 16000,
+		Extra:      map[string]interface{}{"disfluency_removal_enabled": true},
+	}
+	r, err := dashscope.NewRecognition(os.Getenv("DASHSCOPE_API_KEY"), "paraformer-realtime-v2", params, cb,
+		dashscope.WithURL("wss://"+workspace+".cn-beijing.maas.aliyuncs.com/api-ws/v1/inference"),
+		dashscope.WithWorkspaceID(workspace))
+	if err != nil {
+		return err
+	}
+	defer r.Close()
+	if err := r.Start(); err != nil {
+		return err
+	}
+
+	buf := make([]byte, 3200)
+	for {
+		n, err := f.Read(buf)
+		if n > 0 {
+			if sendErr := r.SendAudioData(buf[:n]); sendErr != nil {
+				return sendErr
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return err
+		}
+	}
+	if err := r.Stop(); err != nil {
+		return err
+	}
+	fmt.Println(cb.text.String())
+	return nil
+}
+```
+
+<a id="请求参数"></a>
+
+## 请求参数
+
+<a id="newrecognition"></a>
+
+### NewRecognition
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `apiKey` | `string` | — | 所选地域的 API Key。 |
+| `WithURL` | `string` | — | 完整的 [WebSocket 地址](#endpoints)。 |
+| `WithWorkspaceID` | `string` | `""` | 业务空间 ID（`X-DashScope-WorkSpace` 请求头）。 |
+| `WithWaitTimeout` | `time.Duration` | `30 * time.Second` | `Start` 和 `Stop` 的等待超时。 |
+| `model` | `string` | qwen-audio-3.1-asr-flash-streaming | 模型 ID。调用本系列时须显式设为 paraformer-realtime-v2 或 paraformer-realtime-8k-v2。 |
+| `params` | `*RecognitionParams` | `nil` | 识别参数。通过 `Format` 和 `SampleRate` 指定音频格式和采样率。 |
+| `cb` | `RecognitionCallback` | — | 识别结果回调。 |
+
+<a id="recognitionparams"></a>
+
+### RecognitionParams
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `Format` | `string` | `"pcm"` | 音频格式，需与实际输入一致。支持 `pcm`、`wav`（须为 PCM 编码）、`mp3`、`opus`（须为 Ogg 封装）、`speex`（须为 Ogg 封装）、`aac`、`amr`（仅支持 AMR-NB）。 |
+| `SampleRate` | `int` | `16000` | 音频采样率，单位为 Hz，需与实际音频一致。paraformer-realtime-v2 支持任意采样率；paraformer-realtime-8k-v2 仅支持 `8000` Hz。 |
+| `LanguageHints` | `[]string` | `nil` | 识别语种代码列表，如 `[]string{"zh", "en"}`，仅适用于 paraformer-realtime-v2。省略时自动识别语种。 |
+| `VocabularyID` | `string` | `""` | 与 Paraformer v2 系列匹配的预编译[热词表](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md) ID，可跨请求复用。创建和维护词表的方法见[热词管理](../model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words/vocabulary-go-sdk.md)。 |
+| `MaxSentenceSilence` | `*int` | `nil` | VAD 断句静音时长阈值，单位为毫秒，取值范围 200～6000（关闭语义断句时生效）。 |
+| `Heartbeat` | `*bool` | `nil` | 持续发送静音音频时是否保持连接。开启后服务端可能返回心跳帧，用 `s.Raw["heartbeat"]` 判断并跳过。 |
+| `SemanticPunctuationEnabled` | `*bool` | `nil` | 是否启用语义断句。设为 `false` 时切换为 VAD 静音断句。 |
+| `Extra` | `map[string]interface{}` | `nil` | 附加参数，覆盖 `parameters` 中的同名字段。 |
+| `Extra["disfluency_removal_enabled"]` | `bool` | — | 是否过滤识别结果中的语气词。 |
+| `Extra["multi_threshold_mode_enabled"]` | `bool` | — | 是否启用多阈值 VAD 断句（关闭语义断句时生效）。 |
+| `Extra["punctuation_prediction_enabled"]` | `bool` | — | 是否预测标点，默认开启。 |
+| `Extra["inverse_text_normalization_enabled"]` | `bool` | — | 是否启用逆文本正则化（ITN）。 |
+
+模型的参数取值和限制见[接口参考](websocket-for-paraformer-real-time-service-71905b8ff2bb55c1.md)。
+
+<a id="关键接口"></a>
+
+## 关键接口
+
+| 方法 | 返回类型 | 说明 |
+| --- | --- | --- |
+| `NewRecognition(apiKey, model, params, cb, opts...)` | `*Recognition, error` | 创建识别客户端。 |
+| `Start()` | `error` | 启动任务并等待 `task-started`。 |
+| `SendAudioData(data []byte)` | `error` | 发送一帧音频，识别结果通过回调返回。 |
+| `Stop()` | `error` | 发送 `finish-task`，等待最终结果和 `task-finished`。 |
+| `Close()` | — | 释放连接。 |
+
+<a id="回调"></a>
+
+## 回调
+
+`OnSentence` 同时包含中间结果和最终结果，以 `SentenceEnd` 区分。回调串行执行且须快速返回，I/O 放在业务协程；会话为一次性生命周期，任务结束或关闭后需新建实例。
+
+示例在调用 `Start`、`SendAudioData` 和 `Stop` 后检查返回的错误。如需异步接收任务失败通知，请在 `OnError` 中处理。
+
+<a id="recognitioncallback"></a>
+
+### RecognitionCallback
+
+| 回调方法 | 触发时机 |
+| --- | --- |
+| `OnStarted(taskID string)` | 服务端返回 `task-started` 确认任务已启动。 |
+| `OnSentence(s *dashscope.Sentence)` | 当前句的识别结果。`SentenceEnd` 为 `true` 时是定稿。 |
+| `OnCompleted(usage *dashscope.Usage)` | 收到 `task-finished` 时触发。`Usage.Duration` 为处理的音频时长（秒），`Usage.Raw` 保存用量明细。 |
+| `OnError(err error)` | 任务失败或连接异常中断。 |
+| `OnClosed()` | 连接已关闭。 |
+
+如需读取完整识别帧，可额外实现 `RecognitionResultCallback` (`OnRecognitionResult(result *dashscope.RecognitionResult)`)。
+
+<a id="结果对象"></a>
+
+## 结果对象
+
+<a id="recognitionresult"></a>
+
+### RecognitionResult
+
+| 属性 | 类型 | 说明 |
+| --- | --- | --- |
+| `Sentence` | `*Sentence` | 当前句的识别结果。`SentenceEnd` 为 `true` 时是定稿。 |
+| `RequestID` | `string` | 请求 ID。 |
+| `Usage` | `*Usage` | `Usage.Duration` 为处理的音频时长（秒），`Usage.Raw` 保存用量明细。 |
+| `Raw` | `map[string]interface{}` | 服务端返回的原始 `payload` 对象。 |
+
+<a id="sentence"></a>
+
+### Sentence
+
+| 属性 | 类型 | 说明 |
+| --- | --- | --- |
+| `Text` | `string` | 当前句的文本会随识别进度更新。 |
+| `SentenceEnd` | `bool` | 是否为句末定稿。 |
+| `BeginTime` | `int64` | 起始时间，单位为毫秒。 |
+| `EndTime` | `int64` | 结束时间，单位为毫秒。 |
+| `Words` | `[]Word` | `Word` 数组，包含字词及其时间戳。 |
+| `Stash` | `*Sentence` | 下一句的暂存结果。 |
+| `Raw` | `map[string]interface{}` | 服务端返回的原始 `output.sentence` 对象。 |
+
+<a id="word"></a>
+
+### Word
+
+| 属性 | 类型 | 说明 |
+| --- | --- | --- |
+| `Text` | `string` | 字词文本。 |
+| `Punctuation` | `string` | 字词后的标点符号。 |
+| `BeginTime` | `int64` | 起始时间，单位为毫秒。 |
+| `EndTime` | `int64` | 结束时间，单位为毫秒。 |
+| `Raw` | `map[string]interface{}` | 原始数据，包含 `fixed`。 |

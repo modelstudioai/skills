@@ -154,10 +154,10 @@ curl -X POST "$AGENTSTUDIO_URL/sessions" \
 创建会话后，可以通过以下接口查询 Git 资源：
 
 -   [获取 Session](../../../../application-api-reference/managed-agents-api/session-api/session-get.md)：响应的 `resources` 包含 Git 仓库的地址、挂载路径和检出目标。
--   [列出会话资源](../../../../application-api-reference/managed-agents-api/session-api/session-resource-list.md)：分页列出全部资源。
--   [查询会话资源详情](../../../../application-api-reference/managed-agents-api/session-api/session-resource-get.md)：查询单条资源。
+-   [列出会话资源](../../../../application-api-reference/managed-agents-api/session-api/session-resources-api/session-resource-list.md)：分页列出全部资源。
+-   [查询会话资源详情](../../../../application-api-reference/managed-agents-api/session-api/session-resources-api/session-resource-get.md)：查询单条资源。
 
-需要轮换访问令牌时，使用[更新 Git 仓库凭据](../../../../application-api-reference/managed-agents-api/session-api/session-resource-update.md)：
+需要轮换访问令牌时，使用[更新 Git 仓库凭据](../../../../application-api-reference/managed-agents-api/session-api/session-resources-api/session-resource-update.md)：
 
 <a id="code-block-4"></a>
 
@@ -190,7 +190,7 @@ curl -X POST "$AGENTSTUDIO_URL/sessions/sesn_xxx/resources/sesrsc_xxx" \
 
 -   只为令牌授予完成任务所需的最小权限。只读取代码时使用只读权限；需要推送时再授予写入权限。
 -   使用密码或访问令牌时，仓库地址需要包含用户名；不要把密码或 Token 写进地址，密码或 Token 使用 `authorization_token` 单独提交。
--   定期轮换令牌，使用[更新 Git 仓库凭据](../../../../application-api-reference/managed-agents-api/session-api/session-resource-update.md)替换。
+-   定期轮换令牌，使用[更新 Git 仓库凭据](../../../../application-api-reference/managed-agents-api/session-api/session-resources-api/session-resource-update.md)替换。
 -   查询接口不返回令牌，但仍需妥善保管创建时使用的令牌。
 
 <a id="相关文档"></a>
@@ -202,4 +202,4 @@ curl -X POST "$AGENTSTUDIO_URL/sessions/sesn_xxx/resources/sesrsc_xxx" \
 -   [文件上传与挂载](managed-agents-file.md)：上传文件并挂载到会话。
 -   [记忆库](managed-agents-memory-store.md)：跨会话保留智能体的工作笔记。
 -   [发起会话](../managed-agents-session/managed-agents-session-event.md)：创建会话时指定挂载资源。
--   [更新 Git 仓库凭据](../../../../application-api-reference/managed-agents-api/session-api/session-resource-update.md)：轮换访问令牌。
+-   [更新 Git 仓库凭据](../../../../application-api-reference/managed-agents-api/session-api/session-resources-api/session-resource-update.md)：轮换访问令牌。

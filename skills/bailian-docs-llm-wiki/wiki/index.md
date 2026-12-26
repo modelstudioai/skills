@@ -4,12 +4,12 @@
 
 ## 使用指南
 
-- [agent billing](guides/agent-billing.md) — 8 篇源文档
+- [agent billing](guides/agent-billing.md) — 9 篇源文档
 - [agent context](guides/agent-context.md) — 1 篇源文档
 - [agent context getting started overview](guides/agent-context-getting-started-overview.md) — 22 篇源文档
 - [agent context knowledge base](guides/agent-context-knowledge-base.md) — 34 篇源文档
 - [agent context memory library overview](guides/agent-context-memory-library-overview.md) — 19 篇源文档
-- [agent context overview](guides/agent-context-overview.md) — 31 篇源文档
+- [agent context overview](guides/agent-context-overview.md) — 38 篇源文档
 - [agent development](guides/agent-development.md) — 1 篇源文档
 - [agent development ai quan miao development document](guides/agent-development-ai-quan-miao-development-document.md) — 1 篇源文档
 - [agent development amb api reference](guides/agent-development-amb-api-reference.md) — 6 篇源文档
@@ -71,7 +71,7 @@
 - [agent development light application guidelines for use](guides/agent-development-light-application-guidelines-for-use.md) — 10 篇源文档
 - [agent development light application update announcement](guides/agent-development-light-application-update-announcement.md) — 19 篇源文档
 - [agent development llm application](guides/agent-development-llm-application.md) — 58 篇源文档
-- [agent development managed agents](guides/agent-development-managed-agents.md) — 38 篇源文档
+- [agent development managed agents](guides/agent-development-managed-agents.md) — 40 篇源文档
 - [agent development miaobi and miaoce best practices](guides/agent-development-miaobi-and-miaoce-best-practices.md) — 9 篇源文档
 - [agent development miaobi miaoce shenjiao](guides/agent-development-miaobi-miaoce-shenjiao.md) — 40 篇源文档
 - [agent development miaosou and miaodu](guides/agent-development-miaosou-and-miaodu.md) — 4 篇源文档
@@ -122,15 +122,15 @@
 - [get started with models model list text generation](guides/get-started-with-models-model-list-text-generation.md) — 1 篇源文档
 - [get started with models model list video generation](guides/get-started-with-models-model-list-video-generation.md) — 1 篇源文档
 - [get started with models model list visual understanding](guides/get-started-with-models-model-list-visual-understanding.md) — 5 篇源文档
-- [get started with models model list world model](guides/get-started-with-models-model-list-world-model.md) — 4 篇源文档
+- [get started with models model list world model](guides/get-started-with-models-model-list-world-model.md) — 5 篇源文档
 - [get started with models model studio model list](guides/get-started-with-models-model-studio-model-list.md) — 1 篇源文档
-- [model experience](guides/model-experience.md) — 1 篇源文档
+- [model experience](guides/model-experience.md) — 2 篇源文档
 - [model experience embedding rerank model](guides/model-experience-embedding-rerank-model.md) — 3 篇源文档
-- [model experience image and video generation](guides/model-experience-image-and-video-generation.md) — 20 篇源文档
+- [model experience image and video generation](guides/model-experience-image-and-video-generation.md) — 19 篇源文档
 - [model experience omni modal](guides/model-experience-omni-modal.md) — 8 篇源文档
-- [model experience speech and audio](guides/model-experience-speech-and-audio.md) — 28 篇源文档
+- [model experience speech and audio](guides/model-experience-speech-and-audio.md) — 30 篇源文档
 - [model experience text generation model](guides/model-experience-text-generation-model.md) — 31 篇源文档
-- [model high speed inference](guides/model-high-speed-inference.md) — 16 篇源文档
+- [model high speed inference](guides/model-high-speed-inference.md) — 17 篇源文档
 - [model monitoring](guides/model-monitoring.md) — 5 篇源文档
 - [model training](guides/model-training.md) — 45 篇源文档
 - [release notes](guides/release-notes.md) — 9 篇源文档
@@ -144,7 +144,7 @@
 - [token plan personal](guides/token-plan-personal.md) — 3 篇源文档
 - [token plan playbook overview root](guides/token-plan-playbook-overview-root.md) — 56 篇源文档
 - [token plan team edition](guides/token-plan-team-edition.md) — 3 篇源文档
-- [use cases](guides/use-cases.md) — 53 篇源文档
+- [use cases](guides/use-cases.md) — 54 篇源文档
 - [use chat client or development tool](guides/use-chat-client-or-development-tool.md) — 22 篇源文档
 
 ## API 参考
@@ -152,8 +152,8 @@
 - [3d generation](api/3d-generation.md) — 16 篇源文档
 - [application component api reference](api/application-component-api-reference.md) — 51 篇源文档
 - [audio api directory](api/audio-api-directory.md) — 6 篇源文档
-- [audio api directory speech recognition api reference](api/audio-api-directory-speech-recognition-api-reference.md) — 56 篇源文档
-- [audio api directory speech synthesis api reference](api/audio-api-directory-speech-synthesis-api-reference.md) — 14 篇源文档
+- [audio api directory speech recognition api reference](api/audio-api-directory-speech-recognition-api-reference.md) — 1 篇源文档
+- [audio api directory speech synthesis api reference](api/audio-api-directory-speech-synthesis-api-reference.md) — 16 篇源文档
 - [billing api](api/billing-api.md) — 3 篇源文档
 - [decision model](api/decision-model.md) — 2 篇源文档
 - [file management api](api/file-management-api.md) — 3 篇源文档
@@ -163,22 +163,21 @@
 - [long term memory new](api/long-term-memory-new.md) — 21 篇源文档
 - [managed agents api](api/managed-agents-api.md) — 5 篇源文档
 - [managed agents api agent api](api/managed-agents-api-agent-api.md) — 7 篇源文档
-- [managed agents api credential api](api/managed-agents-api-credential-api.md) — 7 篇源文档
-- [managed agents api deployment api](api/managed-agents-api-deployment-api.md) — 11 篇源文档
+- [managed agents api deployment api](api/managed-agents-api-deployment-api.md) — 12 篇源文档
 - [managed agents api dynamic workflow api](api/managed-agents-api-dynamic-workflow-api.md) — 8 篇源文档
 - [managed agents api environment api](api/managed-agents-api-environment-api.md) — 7 篇源文档
 - [managed agents api files api](api/managed-agents-api-files-api.md) — 6 篇源文档
-- [managed agents api memory store api](api/managed-agents-api-memory-store-api.md) — 14 篇源文档
-- [managed agents api session api](api/managed-agents-api-session-api.md) — 19 篇源文档
-- [managed agents api skills api](api/managed-agents-api-skills-api.md) — 9 篇源文档
+- [managed agents api memory store api](api/managed-agents-api-memory-store-api.md) — 16 篇源文档
+- [managed agents api session api](api/managed-agents-api-session-api.md) — 22 篇源文档
+- [managed agents api skills api](api/managed-agents-api-skills-api.md) — 10 篇源文档
 - [managed agents api usage api](api/managed-agents-api-usage-api.md) — 4 篇源文档
-- [managed agents api vault api](api/managed-agents-api-vault-api.md) — 7 篇源文档
-- [managed agents api webhook api](api/managed-agents-api-webhook-api.md) — 12 篇源文档
+- [managed agents api vault api](api/managed-agents-api-vault-api.md) — 14 篇源文档
+- [managed agents api webhook api](api/managed-agents-api-webhook-api.md) — 13 篇源文档
 - [mcp api overview](api/mcp-api-overview.md) — 18 篇源文档
 - [model management](api/model-management.md) — 6 篇源文档
 - [model production](api/model-production.md) — 27 篇源文档
 - [more](api/more.md) — 4 篇源文档
-- [more about models](api/more-about-models.md) — 32 篇源文档
+- [more about models](api/more-about-models.md) — 33 篇源文档
 - [more models](api/more-models.md) — 5 篇源文档
 - [openai compatible agents api](api/openai-compatible-agents-api.md) — 5 篇源文档
 - [openai compatible agents api openai compatible agents api agent](api/openai-compatible-agents-api-openai-compatible-agents-api-agent.md) — 6 篇源文档
@@ -201,27 +200,27 @@
 - [rag api rag api wiki generation](api/rag-api-rag-api-wiki-generation.md) — 9 篇源文档
 - [rag api rag api wiki pages](api/rag-api-rag-api-wiki-pages.md) — 9 篇源文档
 - [realtime api directory](api/realtime-api-directory.md) — 2 篇源文档
-- [realtime api directory audio realtime api directory](api/realtime-api-directory-audio-realtime-api-directory.md) — 17 篇源文档
-- [realtime api directory livetranslate realtime api directory](api/realtime-api-directory-livetranslate-realtime-api-directory.md) — 15 篇源文档
-- [realtime api directory omni realtime api directory](api/realtime-api-directory-omni-realtime-api-directory.md) — 11 篇源文档
-- [realtime api directory qwen asr message api](api/realtime-api-directory-qwen-asr-message-api.md) — 16 篇源文档
-- [realtime api directory qwen audio asr streaming api](api/realtime-api-directory-qwen-audio-asr-streaming-api.md) — 16 篇源文档
-- [realtime api directory qwen audio live api directory](api/realtime-api-directory-qwen-audio-live-api-directory.md) — 12 篇源文档
+- [realtime api directory audio realtime api directory](api/realtime-api-directory-audio-realtime-api-directory.md) — 19 篇源文档
+- [realtime api directory livetranslate realtime api directory](api/realtime-api-directory-livetranslate-realtime-api-directory.md) — 16 篇源文档
+- [realtime api directory omni realtime api directory](api/realtime-api-directory-omni-realtime-api-directory.md) — 12 篇源文档
+- [realtime api directory qwen asr message api](api/realtime-api-directory-qwen-asr-message-api.md) — 17 篇源文档
+- [realtime api directory qwen audio asr streaming api](api/realtime-api-directory-qwen-audio-asr-streaming-api.md) — 17 篇源文档
+- [realtime api directory qwen audio live api directory](api/realtime-api-directory-qwen-audio-live-api-directory.md) — 14 篇源文档
 - [realtime api directory realtime asr model apis](api/realtime-api-directory-realtime-asr-model-apis.md) — 1 篇源文档
-- [realtime api directory realtime asr other models](api/realtime-api-directory-realtime-asr-other-models.md) — 37 篇源文档
-- [realtime api directory realtime tts model apis](api/realtime-api-directory-realtime-tts-model-apis.md) — 54 篇源文档
+- [realtime api directory realtime asr other models](api/realtime-api-directory-realtime-asr-other-models.md) — 39 篇源文档
+- [realtime api directory realtime tts model apis](api/realtime-api-directory-realtime-tts-model-apis.md) — 56 篇源文档
 - [sandbox api](api/sandbox-api.md) — 46 篇源文档
 - [security api guide](api/security-api-guide.md) — 11 篇源文档
 - [skill api overview](api/skill-api-overview.md) — 13 篇源文档
 - [toolkits and frameworks](api/toolkits-and-frameworks.md) — 10 篇源文档
 - [vector and sort](api/vector-and-sort.md) — 8 篇源文档
 - [video generation api](api/video-generation-api.md) — 48 篇源文档
-- [voice customization api directory](api/voice-customization-api-directory.md) — 7 篇源文档
+- [voice customization api directory](api/voice-customization-api-directory.md) — 8 篇源文档
 - [world model api reference](api/world-model-api-reference.md) — 1 篇源文档
-- [world model api reference client sdk](api/world-model-api-reference-client-sdk.md) — 11 篇源文档
+- [world model api reference client sdk](api/world-model-api-reference-client-sdk.md) — 12 篇源文档
 - [world model api reference happyoyster](api/world-model-api-reference-happyoyster.md) — 3 篇源文档
 - [world model api reference happyoyster acting openapi reference](api/world-model-api-reference-happyoyster-acting-openapi-reference.md) — 15 篇源文档
-- [world model api reference happyoyster adventure openapi reference](api/world-model-api-reference-happyoyster-adventure-openapi-reference.md) — 12 篇源文档
+- [world model api reference happyoyster adventure openapi reference](api/world-model-api-reference-happyoyster-adventure-openapi-reference.md) — 13 篇源文档
 - [world model api reference happyoyster directing openapi reference](api/world-model-api-reference-happyoyster-directing-openapi-reference.md) — 17 篇源文档
 - [world model api reference happyoyster quick start](api/world-model-api-reference-happyoyster-quick-start.md) — 4 篇源文档
 

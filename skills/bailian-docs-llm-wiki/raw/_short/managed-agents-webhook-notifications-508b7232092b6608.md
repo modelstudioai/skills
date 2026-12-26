@@ -378,7 +378,7 @@ for line in open("/root/webhook_hits.jsonl"):
 >
 > `deployment_run.*` 事件仅在定时触发时投递。手动触发（`POST /deployments/{deployment_id}/run`）不投递这 3 个事件，只投递该次运行产生的 Session 事件。`deployment_run.succeeded` 在该次运行创建 Session 成功时即投递，不代表运行完成；`deployment_run.failed` 在未创建 Session 时投递。3 个事件的 `data.id` 都是 Deployment Run ID。
 >
-> 对「任务跑完通知我」这个场景：用 `session.status_idled`（`data.id` 为该 run 创建的 session）作为完成信号，再按需反查[运行记录](../application-api-reference/managed-agents-api/deployment-api/deployment-list-runs.md)拿状态；需要 `session_id` 时，按 `deployment_run.succeeded` 的 `data.id` 调用[获取 Deployment Run](../application-api-reference/managed-agents-api/deployment-api/deployment-get-run.md)。
+> 对「任务跑完通知我」这个场景：用 `session.status_idled`（`data.id` 为该 run 创建的 session）作为完成信号，再按需反查[运行记录](../application-api-reference/managed-agents-api/deployment-api/deployment-run-api/deployment-list-runs.md)拿状态；需要 `session_id` 时，按 `deployment_run.succeeded` 的 `data.id` 调用[获取 Deployment Run](../application-api-reference/managed-agents-api/deployment-api/deployment-run-api/deployment-get-run.md)。
 
 <a id="日常运维"></a>
 

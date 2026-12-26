@@ -25,11 +25,13 @@ source_url: https://help.aliyun.com/zh/model-studio/evaluation-dimension-manual
 
 ## 创建人工评估维度
 
-登录[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/evaluate/dimension_template)，选择左侧导航栏的**模型评测**，切换到**评测维度** Tab，单击**创建评测维度**，在弹窗中单击**\+ 创建自定义评测维度**进入自定义配置页面。公共字段（维度名称不超过 20 字符、描述不超过 100 字符、类型创建后不可更改）填写后，按以下步骤完成配置：
+控制台入口与公共字段（维度名称、描述、类型）的填写参见[创建评测维度](evaluation-metrics-e2db7de73abf0cc7.md#h2-sec-create)。选择**人工评估**后，按以下步骤完成配置：
 
-1.  配置**Pass 标签**：定义通过判定的标签含义。
-2.  配置**Fail 标签**：定义未通过的判定标签含义。Pass 和 Fail 标签不可重复。
-3.  单击**保存**。
+1.  配置**Pass 标签**：定义通过判定的标签及其含义。
+2.  配置**Fail 标签**：定义未通过的判定标签及其含义。每个标签不超过 20 个字符（与大模型评估-分类型一致，以控制台提示为准），Pass 和 Fail 两组标签不可重复。
+3.  单击**确认**，维度即创建并发布（版本机制参见[维度版本管理](evaluation-metrics-e2db7de73abf0cc7.md#h3-mg-version)）。
+
+人工评估不提供预置模板，也不涉及裁判模型与试运行（无评分费用，但需要人力投入）。
 
 <a id="标签设计建议"></a>
 
@@ -40,3 +42,21 @@ source_url: https://help.aliyun.com/zh/model-studio/evaluation-dimension-manual
 Pass 和 Fail 标签应互斥且穷尽，即所有可能的输出都能归入其中一类。简单场景使用二分类即可；复杂场景需要多标签时，控制标签数量以降低评判歧义。标签设计应简洁明确，覆盖所有可能的评判结果。
 
 使用人工评估维度的评测任务须全部数据标注完成后才变为评测完成状态，标注操作请参见[人工标注评测](evaluation-manual-annotation-d9499dc8f91f52e8.md)。
+
+<a id="常见问题"></a>
+
+<a id="h2-manual-faq"></a>
+
+## 常见问题
+
+<a id="accordion-问题-人工评估类型的评测任务为什么一直不变为评测完成"></a>
+
+问题：人工评估类型的评测任务为什么一直不变为评测完成。
+
+人工评估任务不会自动完成：须全部数据标注完成后，任务才变为评测完成状态。请在 Case 分析页逐条标注（参见[人工标注评测](evaluation-manual-annotation-d9499dc8f91f52e8.md)），标注进度可查看任务列表的评测进度列。
+
+<a id="accordion-问题-人工评估的标注量太大-能否缩短时间"></a>
+
+问题：人工评估的标注量太大，能否缩短时间。
+
+可先以逐次采样视图快速标注清晰样本，再用普通模式集中处理存疑样本（切换方式见[查看评测结果](view-evaluation-results-57262b43138e3408.md)）。若评测维度允许，也可以改用大模型评估由裁判模型自动评判，人工抽查校准。

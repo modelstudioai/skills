@@ -37,7 +37,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-session-opera
 >
 > 按状态驱动界面时，请以 `stop_reason` 而非仅 `idle` 判断可交互性：只有 `requires_action` 禁用普通消息、启用审批/中断；其余可交互 `idle`（`null` / `end_turn` / `retries_exhausted`）均放行新一轮消息。切勿把 `retries_exhausted` 当作永久禁聊。
 
-会话运行期间可通过 API 动态挂载、查询与卸载文件资源，详见[运行时挂载文件 API](../../../../application-api-reference/managed-agents-api/session-api/session-resource-create.md)。Git 仓库和记忆库只能在创建会话时绑定，不能运行时追加或单独卸载。
+会话运行期间可通过 API 动态挂载、查询与卸载文件资源，详见[运行时挂载文件 API](../../../../application-api-reference/managed-agents-api/session-api/session-resources-api/session-resource-create.md)。Git 仓库和记忆库只能在创建会话时绑定，不能运行时追加或单独卸载。
 
 <a id="运行中消息与引导"></a>
 
@@ -51,7 +51,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-session-opera
 -   引导：把消息注入当前对话；有 active 轮时立即注入当前轮，无 active 轮时放到队首。不打断模型或工具，不新建轮次；引导成功表示已注入，不表示模型已处理。
 -   撤回：消息不再进入模型输入，事件历史仍保留用于追溯。
 
-接口与字段详见[查询等待队列](../../../../application-api-reference/managed-agents-api/session-api/session-inbox-get.md)、[编辑等待消息](../../../../application-api-reference/managed-agents-api/session-api/session-inbox-update.md)、[引导等待消息](../../../../application-api-reference/managed-agents-api/session-api/session-inbox-steer.md)与[撤回等待消息](../../../../application-api-reference/managed-agents-api/session-api/session-inbox-delete.md)。
+接口与字段详见[查询等待队列](../../../../application-api-reference/managed-agents-api/session-api/session-inbox-api/session-inbox-get.md)、[编辑等待消息](../../../../application-api-reference/managed-agents-api/session-api/session-inbox-api/session-inbox-update.md)、[引导等待消息](../../../../application-api-reference/managed-agents-api/session-api/session-inbox-api/session-inbox-steer.md)与[撤回等待消息](../../../../application-api-reference/managed-agents-api/session-api/session-inbox-api/session-inbox-delete.md)。
 
 <a id="会话级配置"></a>
 

@@ -11,6 +11,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-api
 -   [C# SDK](../../../_short/qwen-audio-asr-filetrans-csharp-sdk-d2fbeeb054bb2c07.md)
 -   [Ruby SDK](../../../_short/qwen-audio-asr-filetrans-ruby-sdk-73b2b99e9b742db3.md)
 -   [PHP SDK](../../../_short/qwen-audio-asr-filetrans-php-sdk-89618346d488d10f.md)
+-   [Go SDK](../../../_short/qwen-audio-asr-filetrans-go-sdk-3c1e0e99333eaf9a.md)
 -   [Android SDK](../../../_short/qwen-audio-asr-filetrans-android-sdk-a3c0fbd842a710b1.md)
 -   [iOS SDK](../../../_short/qwen-audio-asr-filetrans-ios-sdk-ac5cc79341721cdd.md)
 -   [HarmonyOS SDK](../../../_short/qwen-audio-asr-filetrans-harmonyos-sdk-bca7ed5502ce3fcf.md)

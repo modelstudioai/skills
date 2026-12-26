@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-builtin-tools
 
 # Agent 工具配置
 
-Managed Agents 提供内置工具，覆盖任务规划、命令执行、文件操作、网络访问、知识检索与产出物标记。除知识检索调用平台服务外，其余工具在会话绑定的运行环境中执行。
+Managed Agents 提供内置工具与多模态创作工具，覆盖任务规划、命令执行、文件操作、网络访问、知识检索、多模态内容生成与产出物标记。知识检索与多模态模型由平台调用，其余工具在会话绑定的运行环境中执行。
 
 <a id="工具列表"></a>
 
@@ -41,9 +41,49 @@ Managed Agents 提供内置工具，覆盖任务规划、命令执行、文件�
 
 ## 执行机制
 
-`search_knowledgebases` 调用平台知识检索服务，其余内置工具在会话绑定的[运行环境](../managed-agents-environment.md)中执行。工具产生的文件、安装的依赖在该会话生命周期内持久保留。
+`search_knowledgebases` 调用平台知识检索服务，多模态创作工具由平台调用多模态模型，会话沙箱用于读取素材和保存产物；其余内置工具在会话绑定的[运行环境](../managed-agents-environment.md)中执行。工具产生的文件、安装的依赖在该会话生命周期内持久保留。
 
 智能体根据系统提示词和当前消息自主决定调用哪个工具，调用过程通过事件面板实时可见。
+
+<a id="多模态创作工具"></a>
+
+<a id="h-bt-multimodal"></a>
+
+## 多模态创作工具
+
+在智能体创建或编辑页的**工具**区，切换到**多模态创作工具**页签，按需启用工具。可以为每个工具选择模型，设置是否启用和调用前是否需要审批。保存后，新建会话即可使用。
+
+| 工具 | 能力 | 模型 ID 示例 |
+| --- | --- | --- |
+| 视频生成 `video_generate` | 生成视频，按模型能力支持编辑和续拍 | `happywan` |
+| 图像生成 `image_generate` | 生成图片、编辑或合成参考图 | `qwen-image-3.0` |
+| 语音识别 `speech_recognition` | 将录音转为文字 | `qwen-audio-3.1-asr-flash` |
+| 语音合成 `speech_synthesis` | 将文本朗读为语音 | `qwen-audio-3.1-tts-flash` |
+
+四项工具共用一个 `multimodal_toolkit` 工具包，每个智能体最多配置一个。单个工具的启用状态和审批策略可单独覆盖默认值，审批规则见[审批策略](#h-bt-approval)。通过 API 配置时，在 `tools` 数组中添加 `multimodal_toolkit`。以下配置仅启用视频生成，并要求主智能体每次调用前询问：
+
+<a id="code-block"></a>
+
+```json
+{
+  "tools": [
+    {
+      "type": "multimodal_toolkit",
+      "default_config": {"enabled": false},
+      "configs": [
+        {
+          "name": "video_generate",
+          "enabled": true,
+          "permission_policy": {"type": "always_ask"},
+          "params": {"model": "happywan"}
+        }
+      ]
+    }
+  ]
+}
+```
+
+多模态创作工具默认关闭，审批策略默认 `always_allow`。`configs[].params.model` 指定工具使用的模型 ID；省略时使用工具默认模型，实际可选型号以所在地域的工具配置页为准。
 
 <a id="知识检索"></a>
 
@@ -55,7 +95,7 @@ Managed Agents 提供内置工具，覆盖任务规划、命令执行、文件�
 
 在智能体编辑页的**知识库-检索策略**区域点击**配置**或**立即配置**，在**配置检索服务**面板中选择检索服务并点击**关联**，然后保存智能体。通过 API 配置时，在 `builtin_toolkit.configs[]` 中启用 `search_knowledgebases`，并通过 `params.knowledge_application_id` 指定知识检索服务：
 
-<a id="code-block"></a>
+<a id="code-block-2"></a>
 
 ```json
 {
@@ -115,7 +155,7 @@ Managed Agents 提供内置工具，覆盖任务规划、命令执行、文件�
 
 除控制台外，审批策略也可在创建 / 更新 Agent 时通过 `tools` 字段声明。在 `builtin_toolkit` 项的 `default_config` 中设置工具包默认策略，并可在 `configs[]` 中对单个工具单独覆盖：
 
-<a id="code-block-2"></a>
+<a id="code-block-3"></a>
 
 ```json
 {

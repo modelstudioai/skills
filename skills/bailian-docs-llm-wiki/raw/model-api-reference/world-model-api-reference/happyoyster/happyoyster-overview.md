@@ -18,9 +18,11 @@ HappyOyster 提供三种体验模式，各自独立部署，覆盖不同业务�
 
 | 模式 | 输入 | 交互方式 |
 | --- | --- | --- |
-| 世界探索（Adventure） | Prompt + 首帧图（横屏） | 方向 / 视角 / 动作指令 |
+| 世界探索（Adventure） | Prompt + 首帧图（横屏） | 方向 / 视角 / 动作指令；1.5 还支持自由文本指令 |
 | 实时导演（Directing） | Prompt 或结构化剧本 + 首帧图（横屏），可选参考图（用于剧本生成与角色参考） | 文本指令 / 剧本列表；支持暂停、回溯、恢复 |
 | 角色演绎（Acting） | Prompt + 首帧图（默认竖屏 9:16，也支持 16:9） | 文本指令；支持暂停、恢复；**不支持回溯** |
+
+Adventure 1.5 支持创建 480p 或 720p 的世界，最大体验时长可设为 60 至 600 秒之间的任意整数。Adventure 1.0 仅支持 60、90 或 120 秒。模型选择和接口差异见 [Adventure Open API 参考](happyoyster-adventure-openapi-reference.md)。
 
 <a id="整体架构"></a>
 
@@ -73,7 +75,8 @@ HappyOyster 采用**服务端 + 客户端**分离的集成方式：
 | 实时视频播放 | 不支持 | 支持（挂载 SDK 提供的视频视图；Acting 按回包 `aspectRatio` 定竖 / 横屏） |
 | 状态轮询 | 支持（SDK 内部调用） | 支持（状态回调透出） |
 | 实时导演 / 角色演绎文本指令 | 支持（`instruct`） | 支持（`sendInstruct`） |
-| 世界探索操控指令 | 不支持 | 支持（`sendCommand`；Acting 不可用） |
+| 世界探索文本指令 | 仅 1.5 支持（[`instruct`](../../../_short/happyoyster-adventure-instruct-travel-api-refere-ccf96f037fe5f95d.md)） | Adventure 1.5 可通过 [Android](../../../_short/happyoyster-android-sdk-integration-guide-0ec60cb58a01b74a.md#ho-android-bp-s6ah)、[Web](../../../_short/happyoyster-web-sdk-integration-guide-b01827224f96aa20.md#ho-bp-cmd-instruct-h) 或 [iOS](../../../_short/happyoyster-ios-sdk-integration-guide-41ea7eabc2facd22.md) 发送（`sendInstruct`） |
+| 世界探索操控指令 | 不支持 | 支持（`sendCommand`；取值见 [Adventure 控制指令](client-sdk/happyoyster-adventure-control-commands.md)） |
 | 暂停 / 恢复 | 支持 | 支持（Directing 与 Acting；Adventure 调用被 SDK 以 `103003` 拒绝） |
 | 回溯 | 支持（`rewind`；仅 Directing） | 支持（仅 Directing；其他模式以 `103003` 拒绝） |
 | 结束体验 | 支持 | 支持（Travel 结束，SDK 内部封装） |

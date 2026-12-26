@@ -36,7 +36,7 @@ Model OPD 开发只需准备数据与提交配置即可开训（纯蒸馏，无�
 
 ## 无 Reward 开发参考（纯蒸馏）
 
-纯蒸馏不写任何函数，开发工作仅为准备数据与提交配置。
+纯蒸馏不写任何函数，开发工作仅为准备数据与提交配置。全参与高效训练（LoRA）均支持纯蒸馏，数据格式相同。LoRA 纯蒸馏示例见[下载 LoRA 纯蒸馏示例](https://g-adoc.alcasset.com/media/maas_docs/sfm/zh/files/6a4b3c2d1e0f941c.zip)（服务意图分类，600 条训练、200 条验证）。
 
 <a id="提交代码"></a>
 
@@ -45,6 +45,14 @@ Model OPD 开发只需准备数据与提交配置即可开训（纯蒸馏，无�
 ### 提交代码
 
 `functions=None` 使控制面（调度层）执行原生 Rollout（百炼内置的采样生成，学生模型直接生成输出、不传 tools 参数；相对 Agentic OPD 的多轮/自定义交互与自定义 Rollout）。教师模型蒸馏为唯一监督信号。纯蒸馏须传 `None` 而非空列表 `[]`（控制面对两者处理不保证相同）。
+
+<a id="sec-tabs"></a>
+
+<a id="全参训练-默认"></a>
+
+<a id="全参训练-默认-h4"></a>
+
+#### 全参训练（默认）
 
 <a id="code-block-2"></a>
 
@@ -76,6 +84,36 @@ result = await client.run(
 )
 ```
 
+<a id="高效训练-lora"></a>
+
+<a id="高效训练-lora-h4"></a>
+
+#### 高效训练（LoRA）
+
+LoRA 经 YAML 配置提交，无需设置 `FC_PYPI_LIB`。在解压后的示例目录中安装依赖并预检（不创建训练任务）：
+
+<a id="code-block-3"></a>
+
+```text
+cd extra_demos/service_intent_model_opd
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-lora.txt
+python -c 'from dashscope.finetune.reinforcement import TrainingType; print(TrainingType.PG_OPD_LORA.value)'
+```
+
+预期输出 `pg_opd_lora`。确认资源额度与费用后提交（示例默认 Flash 教师，Max 教师换用 `pg_opd_lora_max.yaml`）：
+
+<a id="code-block-4"></a>
+
+```text
+CONFIG=pg_opd_lora.yaml
+export DASHSCOPE_HTTP_BASE_URL=https://dashscope.aliyuncs.com/api/v1
+dashscope --region cn-beijing -o json rl jobs create --config "$CONFIG"
+```
+
+提交后保存返回的 `job_id`；请求超时时先在控制台任务列表确认任务是否已创建，避免重复提交。
+
 <a id="叠加-reward-进阶用法"></a>
 
 <a id="reward-dev"></a>
@@ -96,7 +134,7 @@ result = await client.run(
 -   **输入字段**：`RewardInput` 含 `ground_truth` 与 `agent_output`（原生 Rollout 产出，只读）
 -   **输出字段**：`RewardOutput` 含 `Reward(reward_score, reward_metrics)` 与 `TaskStatus`
 
-<a id="code-block-3"></a>
+<a id="code-block-5"></a>
 
 ```text
 from dashscope.finetune.reinforcement import (
@@ -149,7 +187,7 @@ class MyRewardProcessor(AbstractRewardProcessor):
 1.  剥离思考链 thinking
 2.  剔除工具调用文本
 
-<a id="code-block-4"></a>
+<a id="code-block-6"></a>
 
 ```text
 import re
@@ -178,7 +216,7 @@ def strip_reasoning(content):
 
 下面是最小可跑实现：content 含 ground\_truth 即得 1.0，否则 0.0，便于先跑通链路再扩展维度。
 
-<a id="code-block-5"></a>
+<a id="code-block-7"></a>
 
 ```text
 def your_scoring_function(content, ground_truth):
@@ -200,7 +238,7 @@ def your_scoring_function(content, ground_truth):
 
 写好 `MyRewardProcessor` 后，用 `RewardFunctionComponent` 把它注册到 `functions` 列表即可。`run()` 一步完成注册 → 上传数据 → 提交任务。
 
-<a id="code-block-6"></a>
+<a id="code-block-8"></a>
 
 ```text
 from dashscope.finetune.agentic_rl import AgenticRL
@@ -245,7 +283,7 @@ result = await client.run(
 
 提交训练前先本地验证 Reward 评分逻辑，避免到训练任务里才发现评分错误（浪费算力）。对 `your_scoring_function` 输入样例 content 与 ground\_truth，断言各维度值符合预期。把以下测试与 `your_scoring_function`、`strip_reasoning` 放进同一文件（如 `test_reward.py`），本地即可跑通。
 
-<a id="code-block-7"></a>
+<a id="code-block-9"></a>
 
 ```text
 def test_hit():
@@ -269,7 +307,7 @@ def test_miss():
 
 运行测试：
 
-<a id="code-block-8"></a>
+<a id="code-block-10"></a>
 
 ```text
 python -m pytest test_reward.py -v

@@ -16,9 +16,11 @@ SDK 封装了 RTC 连接与 Travel 控制，开箱即用。请根据您的目标
 
 | 平台 | 接入指南 | API 参考 | SDK 包 | Demo |
 | --- | --- | --- | --- | --- |
-| Android | [接入指南](../../../../_short/happyoyster-android-sdk-integration-guide-0ec60cb58a01b74a.md) | [API 参考](../../../../_short/happyoyster-android-sdk-api-reference-2e55bd454caa0124.md) | [Maven：cn.happyoyster:opensdk](https://central.sonatype.com/artifact/cn.happyoyster/opensdk)（最新稳定版） | [源码](https://github.com/Future-Living-Lab/happyoyster-sdk-demo-android/blob/main/README.zh-CN.md) ｜ [Playground体验](../../../../_short/happyoyster-android-playground-guide-9f72e5f97e240161.md) |
-| iOS | [接入指南](../../../../_short/happyoyster-ios-sdk-integration-guide-41ea7eabc2facd22.md) | [API 参考](../client-sdk/ios-sdk-2/happyoyster-ios-sdk-api-reference.md) | [CocoaPods：HappyOysterSDK](https://cocoapods.org/pods/HappyOysterSDK)（1.0.3，公开 Trunk） | [源码](https://github.com/Future-Living-Lab/happyoyster-sdk-demo-ios) |
+| Android | [接入指南](../../../../_short/happyoyster-android-sdk-integration-guide-0ec60cb58a01b74a.md) | [API 参考](../../../../_short/happyoyster-android-sdk-api-reference-2e55bd454caa0124.md) | [Maven：cn.happyoyster:opensdk](https://central.sonatype.com/artifact/cn.happyoyster/opensdk) (`cn.happyoyster:opensdk:0.3.3`) | [源码](https://github.com/Future-Living-Lab/happyoyster-sdk-demo-android/blob/main/README.zh-CN.md) ｜ [Playground体验](../../../../_short/happyoyster-android-playground-guide-9f72e5f97e240161.md) |
+| iOS | [接入指南](../../../../_short/happyoyster-ios-sdk-integration-guide-41ea7eabc2facd22.md) | [API 参考](../client-sdk/ios-sdk-2/happyoyster-ios-sdk-api-reference.md) | [HappyOysterSDK 0.3.1](https://github.com/Future-Living-Lab/happy-oyster-sdk-ios/tree/0.3.1)（CocoaPods 从 Git 引入，或使用 Swift Package Manager） | [源码](https://github.com/Future-Living-Lab/happyoyster-sdk-demo-ios) |
 | Web | [接入指南](../../../../_short/happyoyster-web-sdk-integration-guide-b01827224f96aa20.md) | [API 参考](../client-sdk/web-sdk/happyoyster-web-sdk-api-reference.md) | [npm包：@happy-oyster/js-sdk](https://www.npmjs.com/package/@happy-oyster/js-sdk) | [开箱即用的前端Demo（附带Node服务）](https://github.com/Future-Living-Lab/happyoyster-sdk-demo-web/blob/main/README.zh-CN.md) |
+
+Web 接入指南以 Adventure 1.5 为例。使用 Adventure 1.5 时，通过 `sendCommand` 的 `interaction` 字段发送[预设动作](../client-sdk/happyoyster-adventure-control-commands.md)。如需发送自由文本指令，请使用 Android、Web 或 iOS SDK 的 `sendInstruct`，或调用[发送自由文本指令 API](../../../../_short/happyoyster-adventure-instruct-travel-api-refere-ccf96f037fe5f95d.md)。
 
 <a id="服务端-demo"></a>
 

@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/memory/overview
 
 > **说明**
 >
-> 记忆库将于 **2026 年 8 月 20 日 10:00**（北京时间）正式开始商业化计费。详见[计费说明](../../agent-billing/billing-f23f20af1adb6c6b.md)。
+> 记忆库已于 **2026 年 8 月 20 日 10:00**（北京时间）正式商业化计费。详见[计费说明](../../agent-billing/billing-f23f20af1adb6c6b.md)。
 
 -   [快速开始](overview/quickstart.md)：3 步体验记忆的写入、查看和检索
 -   [核心概念](overview/concepts.md)：事实记忆、用户画像与工作原理

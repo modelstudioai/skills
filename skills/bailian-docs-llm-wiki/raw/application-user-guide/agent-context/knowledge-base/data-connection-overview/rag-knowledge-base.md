@@ -8,7 +8,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-base
 
 手头只有一份本地文件时，可以在创建页直接上传。使用已有数据集时，先确认需要导入单个文件还是整个类目。已有知识库只需[导入文档](documents.md#h-ragdoc-import)。
 
-知识库是 Knowledge（原RAG）的核心实体，将一组文档、切片、向量索引以及可选的 Wiki 页面组织在一起，对外提供检索与问答能力。
+知识库是 Knowledge（原 RAG）的核心实体，将一组文档、切片、向量索引以及可选的 Wiki 页面组织在一起，对外提供检索与问答能力。
 
 <a id="知识库类型"></a>
 

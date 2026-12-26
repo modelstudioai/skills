@@ -215,7 +215,7 @@ agent\_config.hybrid\_rerank.rerank\_instruct
 
 agent\_config.kb\_router\_model
 
-路由模型名称，`enable_kb_router` 为 `true` 时必填，须在平台白名单内。
+路由模型名称，`enable_kb_router` 为 `true` 时必填，须使用平台支持的路由模型。
 
 <a id="kb-in-agent_config--kb_search_configs"></a>
 

@@ -102,7 +102,7 @@ Agent ID，格式 `agent_<ULID>`
 
 `type`string
 
-`builtin_toolkit` 或 `mcp_toolkit`
+`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`
 
 `default_config`object
 

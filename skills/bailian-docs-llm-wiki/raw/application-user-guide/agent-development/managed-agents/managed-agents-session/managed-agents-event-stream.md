@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-event-stream
 | `mcp_call` / `mcp_call_output` | MCP 工具调用请求与执行结果 |
 | `tool_approval_request` | 工具审批请求。当工具需要审批时单独发送一次，`data` 携带 `batch_id`、`call_id`、`name`、`arguments`、`tool_type`（`builtin` 或 `mcp`，MCP 额外含 `server_label`）。是否需要审批以本事件为准 |
 | `tool_approval_response` | **该事件是双向的**：既可由客户端上行提交裁决，也可由服务端下行补发。当会话处于 `requires_action` 时若发送纯 `interrupt`，服务端会为当前批次内全部尚未执行的调用（含已裁决但因批次未收齐而未执行的调用）补发一条 `role=user`、`type=tool_approval_response`、`result=deny` 的下行事件，并伴随对应的 `tool_call_output` / `mcp_call_output`（`is_error=true`），用于把审批卡片置为终态 |
-| `session_status` | 会话状态变更，携带 `stop_reason` 与本轮用量 `turn_usage`（详见 [管理会话](managed-agents-session-operations.md) 和 [订阅 Event SSE 事件流](../../../../application-api-reference/managed-agents-api/session-api/event-sse-stream.md#h-es-turn-usage)） |
+| `session_status` | 会话状态变更，携带 `stop_reason` 与本轮用量 `turn_usage`（详见 [管理会话](managed-agents-session-operations.md) 和 [订阅 Event SSE 事件流](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-sse-stream.md#h-es-turn-usage)） |
 | `error` | 运行期错误。错误详情位于 Message 顶层的 `error` 对象中，通过 `error.code` 和 `error.message` 读取；不在 `content[].data` 中。例如 `pending_tool_approval_unresolved`、`invalid_tool_approval`。此类错误不是 `POST /sessions/{session_id}/events` 的同步 4xx 响应，需要通过事件流或 `GET /events?types=error` 获取 |
 
 <a id="advisor-线程事件"></a>
@@ -36,7 +36,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-event-stream
 | `thread_message_sent` | 归属 Advisor 线程，`role` 为 `assistant`，`content` 为建议文本；`metadata` 包含 `advisor_call_id`、`to_session_thread_id`、`to_agent_name`（固定为 `Coordinator`） |
 | `thread_message_received` | 归属主线程，`role` 为 `assistant`，`content` 为建议文本；`metadata` 包含 `advisor_call_id`、`from_session_thread_id`、`from_agent_name`（固定为 `bailian.advisor`）、`result_event_id` |
 
-`model_request_start` / `model_request_end` 记录 Advisor 模型调用，仅持久化，不通过 SSE 或 Webhook 推送；可通过[列出 Event](../../../../application-api-reference/managed-agents-api/session-api/event-list.md)查询。会话配置更新产生的 `session_updated` 事件中，`data.agent.multiagent.advisor` 同样仅暴露 `type` 与 `model`。
+`model_request_start` / `model_request_end` 记录 Advisor 模型调用，仅持久化，不通过 SSE 或 Webhook 推送；可通过[列出 Event](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-list.md)查询。会话配置更新产生的 `session_updated` 事件中，`data.agent.multiagent.advisor` 同样仅暴露 `type` 与 `model`。
 
 <a id="客户端发送事件"></a>
 
@@ -52,7 +52,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-event-stream
 | `tool_approval_response` | 回应审批：收到 `tool_approval_request` 后，用 `batch_id` + `call_id` 引用该次调用并给出裁决（`allow` / `deny`）。该类型同时也是服务端下行事件（见上表） |
 | `interrupt` | 中断当前处理；用于结束当前整批待审批调用。在 `requires_action` 下发送纯 `interrupt` 会触发服务端为批次内尚未执行的调用（含已裁决未执行项）补发 `deny`（见 工具审批） |
 
-发送 `message` 事件触发智能体处理。完整参数详见[发送 Event API](../../../../application-api-reference/managed-agents-api/session-api/event-post.md)。
+发送 `message` 事件触发智能体处理。完整参数详见[发送 Event API](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-post.md)。
 
 <a id="fig-code-group"></a>
 
@@ -136,7 +136,7 @@ curl "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio/ses
   -H "Authorization: Bearer $DASHSCOPE_API_KEY"
 ```
 
-详见 [Event List API](../../../../application-api-reference/managed-agents-api/session-api/event-list.md)。
+详见 [Event List API](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-list.md)。
 
 建立事件流：
 
@@ -235,7 +235,7 @@ curl -N --no-buffer --get \
   --data-urlencode 'event_deltas[]=reasoning'
 ```
 
-开启后，被声明类型的事件先下发一帧 `type=event_start`（`event.id` 即最终完整 Message 的 `id`），随后按生成顺序下发若干 `type=event_delta` 增量帧（`message` 的新增片段在 `delta.content`，`reasoning` 的新增思考文本在 `delta.reasoning`），最后下发聚合后的完整 Message（`status: "completed"`）。客户端按 `event_id` + `delta.index` 顺序累加各增量片段，完整 Message 可用于校验。未声明的事件类型仍按单帧完整 Message 下发。完整帧结构与示例流见 [会话事件流（SSE）API](../../../../application-api-reference/managed-agents-api/session-api/event-sse-stream.md)。
+开启后，被声明类型的事件先下发一帧 `type=event_start`（`event.id` 即最终完整 Message 的 `id`），随后按生成顺序下发若干 `type=event_delta` 增量帧（`message` 的新增片段在 `delta.content`，`reasoning` 的新增思考文本在 `delta.reasoning`），最后下发聚合后的完整 Message（`status: "completed"`）。客户端按 `event_id` + `delta.index` 顺序累加各增量片段，完整 Message 可用于校验。未声明的事件类型仍按单帧完整 Message 下发。完整帧结构与示例流见 [会话事件流（SSE）API](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-sse-stream.md)。
 
 <a id="工具审批"></a>
 
@@ -435,4 +435,4 @@ data: {"type":"session_status","content":[{"type":"data","data":{"session_status
 ## 下一步
 
 -   [管理会话](managed-agents-session-operations.md)：了解状态机与工具调用流程。
--   [事件流 (SSE) API](../../../../application-api-reference/managed-agents-api/session-api/event-sse-stream.md)：SSE 事件流 API 详细说明。
+-   [事件流 (SSE) API](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-sse-stream.md)：SSE 事件流 API 详细说明。

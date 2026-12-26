@@ -36,6 +36,12 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-get-tr
 
 #### 华北2（北京）
 
+**Adventure 1.5**
+
+`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/worlds/get-travel-credential`
+
+**Adventure 1.0**
+
 `POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/worlds/get-travel-credential`
 
 调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
@@ -45,6 +51,12 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-get-tr
 <a id="新加坡-h4"></a>
 
 #### 新加坡
+
+**Adventure 1.5**
+
+`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/worlds/get-travel-credential`
+
+**Adventure 1.0**
 
 `POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/worlds/get-travel-credential`
 
@@ -56,19 +68,25 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-get-tr
 
 #### 美国（弗吉尼亚）
 
+**Adventure 1.5**
+
+`POST https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/worlds/get-travel-credential`
+
+**Adventure 1.0**
+
 `POST https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/worlds/get-travel-credential`
 
 调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
 
-<table><tbody><tr><td><a id="ho-adv-gtc-req-title"></a><h4>请求参数</h4></td><td rowspan="5"><a id="sec-tabs-2"></a><section><a id="获取体验凭证"></a><section><a id="获取体验凭证-h4"></a><h4>获取体验凭证</h4><a id="code-block"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/worlds/get-travel-credential' \
+<table><tbody><tr><td><a id="ho-adv-gtc-req-title"></a><h4>请求参数</h4></td><td rowspan="5"><a id="sec-tabs-2"></a><section><a id="获取体验凭证"></a><section><a id="获取体验凭证-h4"></a><h4>获取体验凭证</h4><a id="code-block"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/worlds/get-travel-credential' \
     -H &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
     -H 'Content-Type: application/json' \
     -d '{
     &quot;encryptedWorldId&quot;: &quot;{encryptedWorldId}&quot;
 }'
-</code></pre></section></section></td></tr><tr><td><p><strong>Content-Type</strong><code>string</code><strong>（必选）</strong></p><p>请求内容类型。此参数必须设置为<code>application/json</code>。</p></td></tr><tr><td><p><strong>Authorization</strong> <code>string</code> <strong>（必选）</strong></p><p>API Key 鉴权。仅支持<strong>主 API Key</strong>，以 <code>sk-</code> 开头，如 <code>sk-xxx</code>。通常配置为环境变量 <code>$DASHSCOPE_API_KEY</code>。临时 API Key（<code>st-</code> 开头）调用返回 <code>403003</code>。</p></td></tr><tr><td><a id="ho-adv-gtc-req-body-h5"></a><h5>请求体（Request Body）</h5></td></tr><tr><td><p><strong>encryptedWorldId</strong> <code>string</code> <strong>（必选）</strong></p><p>当前主账号名下、状态为 <code>ready</code> 的 Adventure World ID。由<a href="happyoyster-adventure-create-world-api-reference-b764ec539142394b.md">创建World</a>接口返回。</p></td></tr></tbody></table>
+</code></pre></section></section></td></tr><tr><td><p><strong>Content-Type</strong><code>string</code><strong>（必选）</strong></p><p>请求内容类型。此参数必须设置为<code>application/json</code>。</p></td></tr><tr><td><p><strong>Authorization</strong> <code>string</code> <strong>（必选）</strong></p><p>API Key 鉴权。仅支持<strong>主 API Key</strong>，以 <code>sk-</code> 开头，如 <code>sk-xxx</code>。通常配置为环境变量 <code>$DASHSCOPE_API_KEY</code>。临时 API Key（<code>st-</code> 开头）调用返回 <code>403003</code>。</p></td></tr><tr><td><a id="ho-adv-gtc-req-body-h5"></a><h5>请求体（Request Body）</h5></td></tr><tr><td><p><strong>encryptedWorldId</strong> <code>string</code> <strong>（必选）</strong></p><p>当前主账号名下、状态为 <code>ready</code> 的 Adventure World ID。由<a href="happyoyster-adventure-create-world-api-reference-b764ec539142394b.md">创建World</a>接口返回。请使用与创建 World 时相同版本的请求地址，跨版本调用返回 <code>403001</code>。</p></td></tr></tbody></table>
 
-<table><tbody><tr><td><a id="ho-adv-gtc-resp-header-h4"></a><h4>响应参数</h4></td><td rowspan="4"><a id="sec-tabs-3"></a><section><a id="换取成功"></a><section><a id="换取成功-h4"></a><h4>换取成功</h4><a id="code-block-2"></a><pre class="language-json"><code>{
+<table><tbody><tr><td><a id="ho-adv-gtc-resp-header-h4"></a><h4>响应参数</h4><p>示例省略了百炼网关外层的 <code>request_id</code> 和 <code>output</code>。如果响应包含 <code>output</code> 对象，请从中读取 <code>code</code>、<code>message</code> 和 <code>data</code>。</p></td><td rowspan="4"><a id="sec-tabs-3"></a><section><a id="换取成功"></a><section><a id="换取成功-h4"></a><h4>换取成功</h4><a id="code-block-2"></a><pre class="language-json"><code>{
     &quot;code&quot;: 0,
     &quot;message&quot;: null,
     &quot;data&quot;: {

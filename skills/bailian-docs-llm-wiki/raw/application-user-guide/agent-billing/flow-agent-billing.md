@@ -27,10 +27,10 @@ Flow Agent 的编排能力本身不单独收费，费用来自应用实际调用
 
 ### 智能体应用
 
--   **模型调用**：按所选模型的输入和输出 Token 计费，标准见[选择模型](../../model-user-guide/get-started-with-models/models.md)。选用智能模式时，AUTO 按统一刊例价计费，与实际路由到的模型无关；直接选择性能 / 均衡 / 经济档时按所选档位计费，各档位价目及缓存价格见[智能模式计费明细](../agent-development/llm-application/new-single-agent-application.md#66b7273195ors)。
+-   **模型调用**：按所选模型的输入和输出 Token 计费，标准见[选择模型](../../model-user-guide/get-started-with-models/models.md)。选用智能模式时，AUTO（模型 ID `auto`）按统一刊例价计费，与实际路由到的档位无关；直接选择性能 / 均衡 / 经济档时按所选档位计费。各档位价目及缓存价格见 [Auto 模型计费](auto-model-billing.md)。
 -   **知识库**：按量付费，详见[知识库计费说明](billing-for-knowledge-base.md)。从知识库召回的文本切片会增加模型输入 Token 数量，可能导致模型调用费用上升。
 -   **MCP**：部分官方 MCP 按模型调用计费，如文生图、文生视频、语音合成等。部分 MCP 涉及第三方 API 调用，该部分费用由第三方收取，阿里云百炼不收取费用。
--   **上下文缓存**：调用支持隐式缓存的模型时自动生效，无需配置且无法关闭；智能体应用暂不支持配置显式缓存。智能模式各档位的缓存费用按[智能模式计费明细](../agent-development/llm-application/new-single-agent-application.md#66b7273195ors)中的对应价格计算。直接选择模型时，适用模型和缓存计费规则见[上下文缓存](../../model-user-guide/model-experience/text-generation-model/context-cache.md)。
+-   **上下文缓存**：调用支持隐式缓存的模型时自动生效，无需配置且无法关闭；智能体应用暂不支持配置显式缓存。智能模式各档位的缓存费用按 [Auto 模型计费](auto-model-billing.md) 中的对应价格计算。直接选择模型时，适用模型和缓存计费规则见[上下文缓存](../../model-user-guide/model-experience/text-generation-model/context-cache.md)。
 
 <a id="工作流应用"></a>
 

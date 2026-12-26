@@ -53,8 +53,8 @@ source_url: https://help.aliyun.com/zh/model-studio/parse/extract-submit
 >     -   `parsed_file_biz_id`：已完成解析的在线或离线任务 ID。与 `file_url` 二选一。
 >     -   `file_name`：子任务文件名称。
 >     -   `file_id`：自定义子任务 ID。
-> -   处理定义使用 `config_id` 或内联 `processing`。离线业务的所有子任务共用一个配置，不支持单次请求内各子任务单独配置。
-> -   复用解析结果时，该结果需要仍在 7 天保留期内，并且输入类型必须支持复用。
+> -   处理定义使用 `config_id`、内联 `processing` 或两者同时传入。两者同时传入时，内联参数优先。离线业务的所有子任务共用一个配置，不支持单次请求内各子任务单独配置。
+> -   复用解析结果时，`parsed_file_biz_id` 需要仍在 7 天复用期内，并且输入类型必须支持复用。
 
 <a id="返回结果"></a>
 
@@ -234,7 +234,7 @@ curl -X POST 'https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/par
 >
 > 重要提示
 >
-> -   复用的解析结果若已超过 7 天保留期或类型不匹配，接口会返回对应错误；详见[错误码](../errors.md)。
+> -   若 `parsed_file_biz_id` 已超过 7 天复用期或类型不匹配，接口会返回对应错误；详见[错误码](../errors.md)。
 > -   Schema 规模和长文档页数仅按工程设计边界规划，公开配额以正式页面为准，见[支持的文件与限制](../../../application-user-guide/agent-context/getting-started-overview/settings-configurations/supported-files-and-limits.md)。
 > -   抽取接口不支持音视频输入。
 

@@ -9,6 +9,7 @@ source_url: https://help.aliyun.com/zh/model-studio/paraformer-realtime-websocke
 -   [C#](paraformer-realtime-csharp-sdk-0af0d0018568b776.md)
 -   [Ruby](paraformer-realtime-ruby-sdk-5efba875275209ce.md)
 -   [PHP](paraformer-realtime-php-sdk-b862c566486192a3.md)
+-   [Go](paraformer-realtime-go-sdk-aedcb77fbddba290.md)
 -   [Android](android-sdk-for-paraformer-real-time-service-9e7815d0b3adcb41.md)
 -   [iOS](ios-sdk-for-paraformer-real-time-service-28718b821c8d6e25.md)
 -   [HarmonyOS](harmonyos-sdk-for-paraformer-real-time-service-642577184b92b90f.md)

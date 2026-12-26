@@ -36,6 +36,12 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-delete
 
 #### 华北2（北京）
 
+**Adventure 1.5**
+
+`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/worlds/delete`
+
+**Adventure 1.0**
+
 `POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/worlds/delete`
 
 调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
@@ -45,6 +51,12 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-delete
 <a id="新加坡-h4"></a>
 
 #### 新加坡
+
+**Adventure 1.5**
+
+`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/worlds/delete`
+
+**Adventure 1.0**
 
 `POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/worlds/delete`
 
@@ -56,11 +68,17 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-delete
 
 #### 美国（弗吉尼亚）
 
+**Adventure 1.5**
+
+`POST https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/worlds/delete`
+
+**Adventure 1.0**
+
 `POST https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/worlds/delete`
 
 调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
 
-<table><tbody><tr><td><a id="ho-adv-dw-req-title"></a><h4>请求参数</h4></td><td rowspan="5"><a id="sec-tabs-2"></a><section><a id="删除world"></a><section><a id="删除world-h4"></a><h4>删除World</h4><a id="code-block"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.0-adventure/openapi/v1/worlds/delete' \
+<table><tbody><tr><td><a id="ho-adv-dw-req-title"></a><h4>请求参数</h4></td><td rowspan="5"><a id="sec-tabs-2"></a><section><a id="删除world"></a><section><a id="删除world-h4"></a><h4>删除World</h4><a id="code-block"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/happyoyster-1.5-adventure/openapi/v1/worlds/delete' \
     -H &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
     -H 'Content-Type: application/json' \
     -d '{
@@ -68,7 +86,7 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-delete
 }'
 </code></pre></section></section></td></tr><tr><td><p><strong>Content-Type</strong><code>string</code><strong>（必选）</strong></p><p>请求内容类型。此参数必须设置为<code>application/json</code>。</p></td></tr><tr><td><p><strong>Authorization</strong> <code>string</code> <strong>（必选）</strong></p><p>API Key 鉴权。仅支持<strong>主 API Key</strong>，以 <code>sk-</code> 开头，如 <code>sk-xxx</code>。通常配置为环境变量 <code>$DASHSCOPE_API_KEY</code>。临时 API Key（<code>st-</code> 开头）调用返回 <code>403003</code>。</p></td></tr><tr><td><a id="ho-adv-dw-req-body-h5"></a><h5>请求体（Request Body）</h5></td></tr><tr><td><p><strong>encryptedWorldId</strong> <code>string</code> <strong>（必选）</strong></p><p>要删除的 Adventure 加密 World ID。由<a href="happyoyster-adventure-create-world-api-reference-b764ec539142394b.md">创建World</a>接口返回。</p></td></tr></tbody></table>
 
-<table><tbody><tr><td><a id="ho-adv-dw-resp-header-h4"></a><h4>响应参数</h4></td><td rowspan="4"><a id="sec-tabs-3"></a><section><a id="删除成功"></a><section><a id="删除成功-h4"></a><h4>删除成功</h4><a id="code-block-2"></a><pre class="language-json"><code>{
+<table><tbody><tr><td><a id="ho-adv-dw-resp-header-h4"></a><h4>响应参数</h4><p>示例省略了百炼网关外层的 <code>request_id</code> 和 <code>output</code>。如果响应包含 <code>output</code> 对象，请从中读取 <code>code</code>、<code>message</code> 和 <code>data</code>。</p></td><td rowspan="4"><a id="sec-tabs-3"></a><section><a id="删除成功"></a><section><a id="删除成功-h4"></a><h4>删除成功</h4><a id="code-block-2"></a><pre class="language-json"><code>{
     &quot;code&quot;: 0,
     &quot;message&quot;: null,
     &quot;data&quot;: {
@@ -93,7 +111,7 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-adventure-delete
 ## 前置状态与调用注意事项
 
 -   同账号下 World 已不存在时返回 `code=0` 且 `deleted=false`，不返回 `403001`。
--   ID 可解析但跨账号、workspace 不匹配或资源不是 Adventure World 时，返回 `403001`。
+-   ID 可解析，但账号、业务空间、模式或版本与请求不匹配时，返回 `403001`。
 -   删除后继续调用详情、构建状态或换凭证会按资源不存在处理。
 
 <a id="错误码"></a>

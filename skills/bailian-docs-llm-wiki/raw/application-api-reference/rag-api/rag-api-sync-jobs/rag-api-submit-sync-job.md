@@ -8,7 +8,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-api-submit-sync-job
 
 仅向已有库追加文档。记录任务 ID 并[逐文档核对结果](rag-api-get-sync-job-status.md)。替换旧版本时，先验证新内容，再[移除旧文档](../rag-api-documents/rag-api-delete-document.md)。见[完整示例](../../../application-user-guide/agent-context/knowledge-base/integration/rag-knowledge-base-api-guide.md)。
 
-请明确指定 `sourceType`。省略时会导入整个数据中心的文件。
+按类目或文件导入时必须指定 `sourceType`。仅传入类目 ID 无法限定导入范围。
 
 <a id="请求"></a>
 
@@ -46,15 +46,13 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index
 
 <a id="kb-in-sourceType"></a>
 
-`sourceType`string可选
+`sourceType`string条件必填
 
 示例值 `DATA_CENTER_CATEGORY`
 
-数据来源类型。
+按类目导入时，设为 `DATA_CENTER_CATEGORY` 并传入 `categoryIds`。按文件导入时，设为 `DATA_CENTER_FILE` 并传入 `docIds`。
 
-`DATA_CENTER_CATEGORY` 表示按类目导入（需指定 categoryIds），`DATA_CENTER_FILE` 表示按文件导入（需指定 docIds）。
-
-不传此参数时，默认导入整个数据中心的全部文件，请谨慎使用。
+省略 `sourceType` 时，系统会忽略 `categoryIds`，按建库时的数据源配置重新导入。如果创建的是空库，调用会返回 HTTP 400（`Index.InvalidParameter`）。
 
 <a id="kb-in-categoryIds"></a>
 

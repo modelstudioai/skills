@@ -85,7 +85,7 @@ Z-Image 是一款轻量级文生图模型，可快速生成图像，支持中英
 }'
 </code></pre></section></section></td></tr></tbody></table>
 
-<table><tbody><tr><td><a id="b7e833ee1f962"></a><h4>响应参数</h4><p><strong>output</strong> <code>object</code></p><p>任务输出信息。</p><a id="accordion-属性-5"></a><section><p>属性</p><div><p><strong>choices</strong> <code>array</code></p><p>模型生成的输出内容。此数组仅包含1个元素。</p><a id="accordion-属性-6"></a><section><p>属性</p><div><p><strong>finish_reason</strong> <code>string</code></p><p>任务停止原因，正常完成时为 <code>stop</code>。</p><p><strong>message</strong> <code>object</code></p><p>模型返回的消息。</p><a id="accordion-属性-7"></a><section><p>属性</p><div><p><strong>role</strong><code>string</code></p><p>消息的角色，固定为<code>assistant</code>。</p><p><strong>content</strong><code>array</code></p><a id="accordion-属性-8"></a><section><p>属性</p><div><p><strong>image</strong> <code>string</code></p><p>生成图像的 URL，图像格式为PNG。<strong>链接有效期为24小时</strong>，请及时下载并保存图像。</p><p><strong>text</strong> <code>string</code></p><ul><li>当prompt_extend=false时，为输入的提示词。</li><li>当prompt_extend=true时，为改写后的提示词。</li></ul></div></section><p><strong>reasoning_content</strong> <code>string</code></p><p>模型的思考过程，仅在prompt_extend=true时返回思考文本。</p></div></section></div></section></div></section><p><strong>usage</strong> <code>object</code></p><p>输出信息统计。只对成功的结果计数。</p><a id="accordion-属性-9"></a><section><p>属性</p><div><p><strong>width</strong> <code>integer</code></p><p>生成图像的宽度（像素）。</p><p><strong>height</strong> <code>integer</code></p><p>生成图像的高度（像素）。</p><p><strong>image_count</strong> <code>integer</code></p><p>生成图像的数量，固定为1。</p><p><strong>input_tokens</strong> <code>integer</code></p><p>输入token数量，prompt_extend=false时固定为0。</p><p><strong>output_tokens</strong> <code>integer</code></p><p>输出token数量，prompt_extend=false时固定为0。</p><p><strong>output_tokens_details</strong><code>object</code></p><p>输出 token 详情，仅当prompt_extend=true时返回。</p><a id="accordion-属性-10"></a><section><p>属性</p><div><p><strong>reasoning_tokens</strong><code>integer</code></p><p>推理思考使用的 token 数量。</p></div></section><p><strong>total_tokens</strong><code>integer</code></p><p>总token数量，prompt_extend=false时固定为0。</p></div></section><p><strong>request_id</strong><code>string</code></p><p>请求唯一标识。可用于请求明细溯源和问题排查。</p><p><strong>code</strong><code>string</code></p><p>请求失败的错误码。请求成功时不会返回此参数，详情请参见<a href="../../preparations/error-code.md">错误码</a>。</p><p><strong>message</strong><code>string</code></p><p>请求失败的详细信息。请求成功时不会返回此参数，详情请参见<a href="../../preparations/error-code.md">错误码</a>。</p></td><td><a id="sec-tabs-2"></a><section><a id="任务执行成功"></a><section><a id="任务执行成功-h4"></a><h4>任务执行成功</h4><p>任务数据（如任务状态、图像URL等）仅保留24小时，超时后会被自动清除。请您务必及时保存生成的图像。</p><a id="code-block-2"></a><pre class="language-json"><code>{
+<table><tbody><tr><td><a id="b7e833ee1f962"></a><h4>响应参数</h4><p><strong>output</strong> <code>object</code></p><p>任务输出信息。</p><a id="accordion-属性-5"></a><section><p>属性</p><div><p><strong>choices</strong> <code>array</code></p><p>模型生成的输出内容。此数组仅包含1个元素。</p><a id="accordion-属性-6"></a><section><p>属性</p><div><p><strong>finish_reason</strong> <code>string</code></p><p>任务停止原因，正常完成时为 <code>stop</code>。</p><p><strong>message</strong> <code>object</code></p><p>模型返回的消息。</p><a id="accordion-属性-7"></a><section><p>属性</p><div><p><strong>role</strong><code>string</code></p><p>消息的角色，固定为<code>assistant</code>。</p><p><strong>content</strong><code>array</code></p><a id="accordion-属性-8"></a><section><p>属性</p><div><p><strong>image</strong> <code>string</code></p><p>生成图像的 URL，图像格式为PNG。<strong>链接有效期为24小时</strong>，请及时下载并保存图像。</p><p><a id="5fb153423ct8z"></a>此接口仅返回图像 URL，不支持 Base64 输出。<a href="../../../model-user-guide/model-experience/image-and-video-generation/image-model/text-to-image.md#image-download-domains">配置图像下载域名白名单</a></p><p><strong>text</strong> <code>string</code></p><ul><li>当prompt_extend=false时，为输入的提示词。</li><li>当prompt_extend=true时，为改写后的提示词。</li></ul></div></section><p><strong>reasoning_content</strong> <code>string</code></p><p>模型的思考过程，仅在prompt_extend=true时返回思考文本。</p></div></section></div></section></div></section><p><strong>usage</strong> <code>object</code></p><p>输出信息统计。只对成功的结果计数。</p><a id="accordion-属性-9"></a><section><p>属性</p><div><p><strong>width</strong> <code>integer</code></p><p>生成图像的宽度（像素）。</p><p><strong>height</strong> <code>integer</code></p><p>生成图像的高度（像素）。</p><p><strong>image_count</strong> <code>integer</code></p><p>生成图像的数量，固定为1。</p><p><strong>input_tokens</strong> <code>integer</code></p><p>输入token数量，prompt_extend=false时固定为0。</p><p><strong>output_tokens</strong> <code>integer</code></p><p>输出token数量，prompt_extend=false时固定为0。</p><p><strong>output_tokens_details</strong><code>object</code></p><p>输出 token 详情，仅当prompt_extend=true时返回。</p><a id="accordion-属性-10"></a><section><p>属性</p><div><p><strong>reasoning_tokens</strong><code>integer</code></p><p>推理思考使用的 token 数量。</p></div></section><p><strong>total_tokens</strong><code>integer</code></p><p>总token数量，prompt_extend=false时固定为0。</p></div></section><p><strong>request_id</strong><code>string</code></p><p>请求唯一标识。可用于请求明细溯源和问题排查。</p><p><strong>code</strong><code>string</code></p><p>请求失败的错误码。请求成功时不会返回此参数，详情请参见<a href="../../preparations/error-code.md">错误码</a>。</p><p><strong>message</strong><code>string</code></p><p>请求失败的详细信息。请求成功时不会返回此参数，详情请参见<a href="../../preparations/error-code.md">错误码</a>。</p></td><td><a id="sec-tabs-2"></a><section><a id="任务执行成功"></a><section><a id="任务执行成功-h4"></a><h4>任务执行成功</h4><p>任务数据（如任务状态、图像URL等）仅保留24小时，超时后会被自动清除。请您务必及时保存生成的图像。</p><a id="code-block-2"></a><pre class="language-json"><code>{
     &quot;output&quot;: {
         &quot;choices&quot;: [
             {
@@ -126,6 +126,8 @@ Z-Image 是一款轻量级文生图模型，可快速生成图像，支持中英
 
 <a id="63a009e43a1iy"></a>
 
+<a id="c928ee689aw6l"></a>
+
 ## 使用限制
 
 -   图像`url`均只保留 24 小时，请及时下载。
@@ -140,6 +142,9 @@ Z-Image 是一款轻量级文生图模型，可快速生成图像，支持中英
 -   模型免费额度和计费单价请参见[模型价格](../../../model-user-guide/test-1/model-pricing.md#6713612f55h4l)。
 -   模型限流请参见[Z-Image](../../../model-user-guide/get-started-with-models/rate-limit.md#e17ad85fd8wwl)。
 -   根据是否开启智能按成功生成的 **图像张数** 计费。模型调用失败或处理错误不产生任何费用，也不消耗[免费额度](../../../model-user-guide/test-1/new-free-quota.md)。
+-   <a id="ae11776b04p4u"></a>
+    
+    [查看模型调用次数和成功率](../../../model-user-guide/model-monitoring/model-telemetry.md#h2-sec-overview)
 
 <a id="错误码"></a>
 
@@ -148,25 +153,3 @@ Z-Image 是一款轻量级文生图模型，可快速生成图像，支持中英
 ## 错误码
 
 如果模型调用失败并返回报错信息，请参见[错误码](../../preparations/error-code.md)进行解决。
-
-<a id="常见问题"></a>
-
-<a id="c928ee689aw6l"></a>
-
-## 常见问题
-
-<a id="q-如何查看模型调用量"></a>
-
-<a id="ae11776b04p4u"></a>
-
-### Q: 如何查看模型调用量？
-
-A: 模型调用完一小时后，请在[**模型监控**（北京）](https://bailian.console.aliyun.com/cn-beijing/model/telemetry)或[**模型监控**（新加坡）](https://bailian.console.aliyun.com/ap-southeast-1/model/telemetry) 页面，查看模型的调用次数、成功率等指标。详情请参见[账单查询与成本管理](../../../model-user-guide/test-1/bill-query-and-cost-management.md)。
-
-<a id="q-如何获取图像存储的访问域名白名单"></a>
-
-<a id="5fb153423ct8z"></a>
-
-### Q：如何获取图像存储的访问域名白名单？
-
-A： 模型生成的图像存储于阿里云OSS，API将返回一个临时的公网URL（链接有效期为 24 小时，请及时下载保存）。图片URL的域名格式为`dashscope-{标识}.oss-accelerate.aliyuncs.com`或`dashscope-{标识}.oss-cn-{地域}.aliyuncs.com`。**若需要对该下载地址进行防火墙白名单配置**，请注意：由于底层存储会动态变更，以下bucket名称仅供参考，可能随时更新：dashscope-a717、dashscope-66f3、dashscope-7c2c、dashscope-2522、dashscope-c72b、dashscope-0484、dashscope-7e0f、dashscope-5859、dashscope-5496、dashscope-35f9、dashscope-31d9、dashscope-7f1f、dashscope-cc75、dashscope-64e9。为避免过期信息影响访问，文档不提供固定的OSS域名白名单。如有安全管控需求，请联系客户经理获取最新OSS域名列表。API当前仅支持返回URL格式，不支持base64格式输出。

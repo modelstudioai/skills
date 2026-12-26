@@ -50,8 +50,11 @@ Token Plan **仅限在编程工具和智能体工具**（如 Claude Code、Grok 
 
 ## API Key 使用规范
 
--   **Token Plan 套餐 API Key**：以 `sk-sp-` 开头，仅用于 Token Plan 模型调用，只在生成时完整显示一次。
--   **个人版设备**：同一个 API Key 可配置到本人的多台设备（如家庭电脑和公司电脑），但仅限本人使用。
+-   **Token Plan 套餐 API Key**：以 `sk-sp-` 开头，仅用于 Token Plan 模型调用。每个 API Key 只在创建或重置时完整显示一次，请及时复制保存。
+-   **多 API Key 上限**：个人版每个阿里云账号最多创建 5 个 API Key，团队版每个席位最多创建 5 个 API Key。第一个 API Key 为主 API Key，后续创建的为副 API Key。同一订阅或席位下的全部 API Key 共享 Credits 额度。
+-   **独立重置**：每个 API Key 可以单独重置，重置只影响当前 API Key，不影响同一订阅或席位下的其他 API Key。
+-   **删除规则**：主 API Key 不可删除；副 API Key 支持删除，删除后立即失效且无法找回。
+-   **个人版设备**：同一个 API Key 可配置到本人的多台设备（如家庭电脑和公司电脑），但仅限本人使用。也可以为不同设备或工具创建不同的 API Key，便于单独重置或删除。
 -   **不可共享**：API Key 仅限订阅人本人使用，不可共享或公开泄露。将 API Key 共享给他人使用可能被判定为违规并导致封禁。
 
 <a id="数据使用政策"></a>

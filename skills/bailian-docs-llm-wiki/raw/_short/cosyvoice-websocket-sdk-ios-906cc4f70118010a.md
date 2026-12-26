@@ -84,7 +84,31 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ios
 
 <a id="sdk-reference"></a>
 
+<a id="model-cosyvoice"></a>
+
 ## 接口参考
+
+<a id="使用流程"></a>
+
+<a id="model-cosyvoice-h3flowios"></a>
+
+### 使用流程
+
+CosyVoice 支持一次性输入和流式输入两种调用方式。
+
+**一次性输入**：适用于短文本合成、需要使用 [SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md) 标记语言的场景。
+
+1.  `playStreamInputTts()` 或 `asyncPlayStreamInputTts()` - 发送一段完整的待合成文本并开始语音合成。前者为同步请求，合成完成后返回；后者为异步请求，发起合成后立即返回
+2.  `onStreamInputTtsDataCallback()` - 接收音频数据
+3.  `TTS_EVENT_SYNTHESIS_COMPLETE` - 语音合成结束
+
+**流式输入**：适用于实时对话、长文本"边说边合"的场景。此方式不支持 [SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md) 标记语言。
+
+1.  `startStreamInputTts()` - 初始化SDK，设置回调接口和连接参数
+2.  `sendStreamInputTts()` - 持续发送待合成文本
+3.  `onStreamInputTtsDataCallback()` - 接收音频数据
+4.  `stopStreamInputTts()` 或 `asyncStopStreamInputTts()` - 发送合成结束请求。前者为同步请求，等待合成完成后返回；后者为异步请求，发起请求后立即返回
+5.  `TTS_EVENT_SYNTHESIS_COMPLETE` - 语音合成结束
 
 <a id="neonui"></a>
 
@@ -102,13 +126,57 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ios
 -   回调驱动：通过 `StreamInputTtsDelegate` 协议接收事件和数据
 -   JSON 配置：参数通过 JSON 字符串传递
 
+<a id="startstreaminputtts"></a>
+
+<a id="model-cosyvoice-8c10225a80wsk"></a>
+
+#### startStreamInputTts
+
+启动流式语音合成任务，与服务端建立连接。
+
+**方法签名**
+
+<a id="code-block-2"></a>
+
+```text
+- (int) startStreamInputTts:(const char *)ticket parameters:(const char *)parameters sessionId:(const char *)sessionId logLevel:(NuiSdkLogLevel)logLevel saveLog:(BOOL)saveLog;
+```
+
+**参数说明**
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `ticket` | `char*` | JSON字符串，包含鉴权、连接和调试参数。 |
+| `parameters` | `char*` | JSON字符串，包含语音合成的具体效果参数。 |
+| `sessionId` | `char*` | 客户端指定的会话ID。若不传入，服务端将自动生成。 |
+| `logLevel` | [NuiSdkLogLevel](#model-cosyvoice-h2nuisdkloglevel) | 控制SDK自身日志的打印级别。 |
+| `saveLog` | `BOOL` | 是否保存本地日志。若为`YES`，须通过`debug_path`指定路径，并可通过`max_log_file_size`设置文件大小。 |
+
+**ticket JSON示例：**以下为 JSON 字符串示例，参数未完整列出。请按实际需求在编码时补充：
+
+<a id="code-block-3"></a>
+
+```json
+{
+  "url": "wss://dashscope.aliyuncs.com/api-ws/v1/inference",
+  "apikey": "st-****",
+  "device_id": "my_device_id"
+}
+```
+
+**ticket 参数说明**
+
+<table><thead><tr><th><strong>参数</strong></th><th><strong>类型</strong></th><th><strong>是否必须</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>url</code></td><td><code>string</code></td><td>是</td><td>服务地址：<ul><li><code>wss://dashscope.aliyuncs.com/api-ws/v1/inference</code></li><li>华北2（北京）：<code>wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference</code></li><li>新加坡：<code>wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inference</code></li></ul><p>调用时，请将 <code>{WorkspaceId}</code> 替换为真实的 <a href="../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain">Workspace ID</a>。</p></td></tr><tr><td><code>apikey</code></td><td><code>string</code></td><td>是</td><td>API Key。建议使用时效性短、安全性更高的<a href="../model-api-reference/more-about-models/generate-temporary-api-key.md">临时API Key</a>，以降低长期有效Key泄露的风险。</td></tr><tr><td><code>device_id</code></td><td><code>string</code></td><td>是</td><td>用于标识终端用户的唯一字符串，可设为应用内用户ID或客户端生成的设备唯一标识符。此ID主要用于日志追踪和问题排查。</td></tr><tr><td><code>complete_waiting_ms</code></td><td><code>int</code></td><td>否</td><td>调用<code>stopStreamInputTts</code>接口后，等待合成完成事件（<code>TTS_EVENT_SYNTHESIS_COMPLETE</code>）的超时时间（毫秒）。<p>默认值：10000。</p></td></tr><tr><td><code>debug_path</code></td><td><code>string</code></td><td>否</td><td>日志文件的存储路径。<p>此参数仅在调用<code>startStreamInputTts</code>、<code>playStreamInputTts</code>或<code>asyncPlayStreamInputTts</code>接口时将<code>saveLog</code>设为YES时生效。此时必须设置日志文件路径，否则将报错。</p><p>本地最多保留两个日志文件。</p></td></tr><tr><td><code>max_log_file_size</code></td><td><code>int</code></td><td>否</td><td>设定日志文件的最大字节数。<p>此参数仅在调用<code>startStreamInputTts</code>、<code>playStreamInputTts</code>或<code>asyncPlayStreamInputTts</code>接口时将<code>saveLog</code>设为YES时生效。</p><p>默认值：104857600（100 * 1024 * 1024 字节，即 100MiB）。</p></td></tr><tr><td><code>log_track_level</code></td><td><code>int</code></td><td>否</td><td>控制通过日志回调（<code>onStreamInputTtsLogTrackCallback</code>）对外发送的日志内容的过滤级别。<p>默认值：2。</p><p>取值范围：</p><ul><li>0：LOG_LEVEL_VERBOSE</li><li>1：LOG_LEVEL_DEBUG</li><li>2：LOG_LEVEL_INFO</li><li>3：LOG_LEVEL_WARNING</li><li>4：LOG_LEVEL_ERROR</li><li>5：LOG_LEVEL_NONE（表示关闭此功能）</li></ul><p>注意：<code>log_track_level</code>与<code>logLevel</code>（通过<code>startStreamInputTts</code>、<code>playStreamInputTts</code>或<code>asyncPlayStreamInputTts</code>接口设置）共同决定最终回调的日志。一条日志的级别数值必须同时大于或等于<code>log_track_level</code>和<code>logLevel</code>的值，才会被回调。例如，<code>log_track_level</code>设为2 (INFO)，<code>logLevel</code>设为3 (WARNING)，则只有WARNING及以上级别（数值&gt;=3）的日志才会被回调。</p></td></tr></tbody></table>
+
+请求参数见 [本模型的参数说明](#tts-params-cosyvoice)。
+
 <a id="sendstreaminputtts"></a>
 
 <a id="model-qwen-audio-tts-9e9bf0b955cit"></a>
 
 <a id="shared-3"></a>
 
-### sendStreamInputTts
+#### sendStreamInputTts
 
 <a id="model-cosyvoice-9e9bf0b955cit"></a>
 
@@ -120,7 +188,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ios
 
 **方法签名**
 
-<a id="code-block-2"></a>
+<a id="code-block-4"></a>
 
 ```text
 - (int) sendStreamInputTts:(const char *)text;
@@ -138,7 +206,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ios
 
 <a id="shared-5"></a>
 
-### stopStreamInputTts
+#### stopStreamInputTts
 
 <a id="model-cosyvoice-eec84caadcq73"></a>
 
@@ -148,7 +216,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ios
 
 **方法签名**
 
-<a id="code-block-3"></a>
+<a id="code-block-5"></a>
 
 ```text
 - (int) stopStreamInputTts;
@@ -160,7 +228,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ios
 
 <a id="shared-7"></a>
 
-### asyncStopStreamInputTts
+#### asyncStopStreamInputTts
 
 <a id="model-cosyvoice-20ff030ae9j4f"></a>
 
@@ -170,7 +238,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ios
 
 **方法签名**
 
-<a id="code-block-4"></a>
+<a id="code-block-6"></a>
 
 ```text
 - (int) asyncStopStreamInputTts;
@@ -182,7 +250,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ios
 
 <a id="shared-9"></a>
 
-### cancelStreamInputTts
+#### cancelStreamInputTts
 
 <a id="model-cosyvoice-20bb6c23b6ngx"></a>
 
@@ -190,7 +258,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ios
 
 **方法签名**
 
-<a id="code-block-5"></a>
+<a id="code-block-7"></a>
 
 ```text
 - (int) cancelStreamInputTts;
@@ -202,7 +270,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ios
 
 <a id="shared-11"></a>
 
-### playStreamInputTts
+#### playStreamInputTts
 
 <a id="model-cosyvoice-be00eb5c18hnz"></a>
 
@@ -212,7 +280,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-websocket-sdk-ios
 
 **方法签名**
 
-<a id="code-block-6"></a>
+<a id="code-block-8"></a>
 
 ```text
 - (int) playStreamInputTts:(const char *)ticket parameters:(const char *)parameters text:(const char *)text sessionId:(const char *)sessionId logLevel:(NuiSdkLogLevel)logLevel saveLog:(BOOL)saveLog;
@@ -232,7 +300,7 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 
 <a id="shared-13"></a>
 
-### asyncPlayStreamInputTts
+#### asyncPlayStreamInputTts
 
 <a id="model-cosyvoice-2d43b13c45u3g"></a>
 
@@ -242,7 +310,7 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 
 **方法签名**
 
-<a id="code-block-7"></a>
+<a id="code-block-9"></a>
 
 ```text
 - (int) asyncPlayStreamInputTts:(const char *)ticket parameters:(const char *)parameters text:(const char *)text sessionId:(const char *)sessionId logLevel:(NuiSdkLogLevel)logLevel saveLog:(BOOL)saveLog;
@@ -256,19 +324,27 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 | --- | --- | --- |
 | `text` | `char*` | 待合成文本。支持[SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md)。 |
 
+<a id="streaminputttsdelegate"></a>
+
+<a id="model-cosyvoice-h2streamdel"></a>
+
+### StreamInputTtsDelegate
+
+CosyVoice 流式语音合成回调协议，用于接收合成事件、音频数据和日志。
+
 <a id="onstreaminputttseventcallback-监听事件"></a>
 
 <a id="model-qwen-audio-tts-bea29bbafcosq"></a>
 
 <a id="shared-15"></a>
 
-### onStreamInputTtsEventCallback：监听事件
+#### onStreamInputTtsEventCallback：监听事件
 
 <a id="model-cosyvoice-bea29bbafcosq"></a>
 
 **方法签名**
 
-<a id="code-block-8"></a>
+<a id="code-block-10"></a>
 
 ```text
 - (void)onStreamInputTtsEventCallback:(StreamInputTtsCallbackEvent)event taskId:(char*)taskid sessionId:(char*)sessionId ret_code:(int)ret_code error_msg:(char*)error_msg timestamp:(char*)timestamp all_response:(char*)all_response;
@@ -292,7 +368,7 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 
 <a id="shared-17"></a>
 
-### onStreamInputTtsDataCallback：监听音频数据
+#### onStreamInputTtsDataCallback：监听音频数据
 
 <a id="model-cosyvoice-3e08f471e8fo7"></a>
 
@@ -300,7 +376,7 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 
 **方法签名**
 
-<a id="code-block-9"></a>
+<a id="code-block-11"></a>
 
 ```text
 - (void)onStreamInputTtsDataCallback:(char*)buffer len:(int)len;
@@ -316,7 +392,7 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 
 <a id="shared-19"></a>
 
-### onStreamInputTtsLogTrackCallback：监听追踪日志
+#### onStreamInputTtsLogTrackCallback：监听追踪日志
 
 <a id="model-cosyvoice-957865bad0qy7"></a>
 
@@ -324,7 +400,7 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 
 **方法签名**
 
-<a id="code-block-10"></a>
+<a id="code-block-12"></a>
 
 ```text
 - (void)onStreamInputTtsLogTrackCallback:(NuiSdkLogLevel)level
@@ -337,6 +413,28 @@ ticket、parameters等参数与`startStreamInputTts`接口中的定义相同。
 | --- | --- | --- |
 | `level` | `NuiSdkLogLevel` | 日志级别。 |
 | `log` | `char*` | 日志内容。 |
+
+<a id="streaminputttscallbackevent"></a>
+
+<a id="model-cosyvoice-h2streamevent"></a>
+
+<a id="tts-h2streamevent"></a>
+
+### StreamInputTtsCallbackEvent
+
+CosyVoice 流式语音合成事件类型枚举。
+
+<table><thead><tr><th><strong>事件</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>TTS_EVENT_SYNTHESIS_STARTED</code></td><td>表示服务端已成功接收请求并开始处理。通常在此事件后，<code>onStreamInputTtsDataCallback</code>将很快开始返回第一批音频数据。</td></tr><tr><td><code>TTS_EVENT_SENTENCE_SYNTHESIS</code></td><td>语音合成运行过程中的信息，包括计费信息等。</td></tr><tr><td><code>TTS_EVENT_SYNTHESIS_COMPLETE</code></td><td>表示服务端已发送完全部音频数据，此后 <code>onStreamInputTtsDataCallback</code>将不会再被调用。收到此事件是数据流结束的明确信号。</td></tr><tr><td><code>TTS_EVENT_TASK_FAILED</code></td><td>表示任务失败。此时可从<code>onStreamInputTtsEventCallback</code>的all_response获得task_id、error_code、error_message用于判断具体错误。<a id="code-block-13"></a><pre class="language-json"><code>{
+  &quot;header&quot;: {
+      &quot;task_id&quot;: &quot;2bf83b9a-baeb-4fda-8d9a-xxxxxxxxxxxx&quot;,
+      &quot;event&quot;: &quot;task-failed&quot;,
+      &quot;error_code&quot;: &quot;InvalidParameter&quot;,
+      &quot;error_message&quot;: &quot;[tts:]Engine return error code: 418&quot;,
+      &quot;attributes&quot;: {}
+  },
+  &quot;payload&quot;: {}
+}
+</code></pre></td></tr></tbody></table>
 
 <a id="nuisdkloglevel"></a>
 
@@ -359,13 +457,19 @@ SDK 日志级别枚举，用于控制日志输出。
 | 4：LOG\_LEVEL\_ERROR | 错误级别日志。 |
 | 5：LOG\_LEVEL\_NONE | 关闭日志输出。 |
 
+<a id="高级功能"></a>
+
+<a id="model-cosyvoice-c628a837529t1"></a>
+
+### 高级功能
+
 <a id="ssml-标记语言"></a>
 
 <a id="model-qwen-audio-tts-f01a7c4dcfw2d"></a>
 
 <a id="shared-27"></a>
 
-### SSML 标记语言
+#### SSML 标记语言
 
 <a id="model-cosyvoice-f01a7c4dcfw2d"></a>
 
@@ -383,121 +487,10 @@ SDK 日志级别枚举，用于控制日志输出。
 
 <a id="shared-29"></a>
 
-### 数学表达式
+#### 数学表达式
 
 <a id="model-cosyvoice-d0191ed1a3uhf"></a>
 
 **目的**：使模型能够正确朗读常见的数学公式和表达式。
 
 **使用方法**：直接在 `text` 参数中传入包含 LaTeX 格式的数学表达式的文本即可。更多说明请参见 [LaTeX 公式转语音](https://help.aliyun.com/zh/model-studio/latex-capability-support-description)。
-
-<a id="cosyvoice-2"></a>
-
-<a id="model-cosyvoice"></a>
-
-### CosyVoice
-
-<a id="使用流程"></a>
-
-<a id="model-cosyvoice-h3flowios"></a>
-
-#### 使用流程
-
-CosyVoice 支持一次性输入和流式输入两种调用方式。
-
-**一次性输入**：适用于短文本合成、需要使用 [SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md) 标记语言的场景。
-
-1.  `playStreamInputTts()` 或 `asyncPlayStreamInputTts()` - 发送一段完整的待合成文本并开始语音合成。前者为同步请求，合成完成后返回；后者为异步请求，发起合成后立即返回
-2.  `onStreamInputTtsDataCallback()` - 接收音频数据
-3.  `TTS_EVENT_SYNTHESIS_COMPLETE` - 语音合成结束
-
-**流式输入**：适用于实时对话、长文本"边说边合"的场景。此方式不支持 [SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md) 标记语言。
-
-1.  `startStreamInputTts()` - 初始化SDK，设置回调接口和连接参数
-2.  `sendStreamInputTts()` - 持续发送待合成文本
-3.  `onStreamInputTtsDataCallback()` - 接收音频数据
-4.  `stopStreamInputTts()` 或 `asyncStopStreamInputTts()` - 发送合成结束请求。前者为同步请求，等待合成完成后返回；后者为异步请求，发起请求后立即返回
-5.  `TTS_EVENT_SYNTHESIS_COMPLETE` - 语音合成结束
-
-<a id="startstreaminputtts"></a>
-
-<a id="model-cosyvoice-8c10225a80wsk"></a>
-
-#### startStreamInputTts
-
-启动流式语音合成任务，与服务端建立连接。
-
-**方法签名**
-
-<a id="code-block-11"></a>
-
-```text
-- (int) startStreamInputTts:(const char *)ticket parameters:(const char *)parameters sessionId:(const char *)sessionId logLevel:(NuiSdkLogLevel)logLevel saveLog:(BOOL)saveLog;
-```
-
-**参数说明**
-
-| 参数 | 类型 | 说明 |
-| --- | --- | --- |
-| `ticket` | `char*` | JSON字符串，包含鉴权、连接和调试参数。 |
-| `parameters` | `char*` | JSON字符串，包含语音合成的具体效果参数。 |
-| `sessionId` | `char*` | 客户端指定的会话ID。若不传入，服务端将自动生成。 |
-| `logLevel` | [NuiSdkLogLevel](#model-cosyvoice-h2nuisdkloglevel) | 控制SDK自身日志的打印级别。 |
-| `saveLog` | `BOOL` | 是否保存本地日志。若为`YES`，须通过`debug_path`指定路径，并可通过`max_log_file_size`设置文件大小。 |
-
-**ticket JSON示例：**以下为 JSON 字符串示例，参数未完整列出。请按实际需求在编码时补充：
-
-<a id="code-block-12"></a>
-
-```json
-{
-  "url": "wss://dashscope.aliyuncs.com/api-ws/v1/inference",
-  "apikey": "st-****",
-  "device_id": "my_device_id"
-}
-```
-
-**ticket 参数说明**
-
-<table><thead><tr><th><strong>参数</strong></th><th><strong>类型</strong></th><th><strong>是否必须</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>url</code></td><td><code>string</code></td><td>是</td><td>服务地址：<ul><li><code>wss://dashscope.aliyuncs.com/api-ws/v1/inference</code></li><li>华北2（北京）：<code>wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference</code></li><li>新加坡：<code>wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inference</code></li></ul><p>调用时，请将 <code>{WorkspaceId}</code> 替换为真实的 <a href="../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain">Workspace ID</a>。</p></td></tr><tr><td><code>apikey</code></td><td><code>string</code></td><td>是</td><td>API Key。建议使用时效性短、安全性更高的<a href="../model-api-reference/more-about-models/generate-temporary-api-key.md">临时API Key</a>，以降低长期有效Key泄露的风险。</td></tr><tr><td><code>device_id</code></td><td><code>string</code></td><td>是</td><td>用于标识终端用户的唯一字符串，可设为应用内用户ID或客户端生成的设备唯一标识符。此ID主要用于日志追踪和问题排查。</td></tr><tr><td><code>complete_waiting_ms</code></td><td><code>int</code></td><td>否</td><td>调用<code>stopStreamInputTts</code>接口后，等待合成完成事件（<code>TTS_EVENT_SYNTHESIS_COMPLETE</code>）的超时时间（毫秒）。<p>默认值：10000。</p></td></tr><tr><td><code>debug_path</code></td><td><code>string</code></td><td>否</td><td>日志文件的存储路径。<p>此参数仅在调用<code>startStreamInputTts</code>、<code>playStreamInputTts</code>或<code>asyncPlayStreamInputTts</code>接口时将<code>saveLog</code>设为YES时生效。此时必须设置日志文件路径，否则将报错。</p><p>本地最多保留两个日志文件。</p></td></tr><tr><td><code>max_log_file_size</code></td><td><code>int</code></td><td>否</td><td>设定日志文件的最大字节数。<p>此参数仅在调用<code>startStreamInputTts</code>、<code>playStreamInputTts</code>或<code>asyncPlayStreamInputTts</code>接口时将<code>saveLog</code>设为YES时生效。</p><p>默认值：104857600（100 * 1024 * 1024 字节，即 100MiB）。</p></td></tr><tr><td><code>log_track_level</code></td><td><code>int</code></td><td>否</td><td>控制通过日志回调（<code>onStreamInputTtsLogTrackCallback</code>）对外发送的日志内容的过滤级别。<p>默认值：2。</p><p>取值范围：</p><ul><li>0：LOG_LEVEL_VERBOSE</li><li>1：LOG_LEVEL_DEBUG</li><li>2：LOG_LEVEL_INFO</li><li>3：LOG_LEVEL_WARNING</li><li>4：LOG_LEVEL_ERROR</li><li>5：LOG_LEVEL_NONE（表示关闭此功能）</li></ul><p>注意：<code>log_track_level</code>与<code>logLevel</code>（通过<code>startStreamInputTts</code>、<code>playStreamInputTts</code>或<code>asyncPlayStreamInputTts</code>接口设置）共同决定最终回调的日志。一条日志的级别数值必须同时大于或等于<code>log_track_level</code>和<code>logLevel</code>的值，才会被回调。例如，<code>log_track_level</code>设为2 (INFO)，<code>logLevel</code>设为3 (WARNING)，则只有WARNING及以上级别（数值&gt;=3）的日志才会被回调。</p></td></tr></tbody></table>
-
-请求参数见 [本模型的参数说明](#tts-params-cosyvoice)。
-
-<a id="streaminputttsdelegate"></a>
-
-<a id="model-cosyvoice-h2streamdel"></a>
-
-#### StreamInputTtsDelegate
-
-CosyVoice 流式语音合成回调协议，用于接收合成事件、音频数据和日志。
-
-<a id="streaminputttscallbackevent"></a>
-
-<a id="model-cosyvoice-h2streamevent"></a>
-
-<a id="tts-h2streamevent"></a>
-
-#### StreamInputTtsCallbackEvent
-
-CosyVoice 流式语音合成事件类型枚举。
-
-<table><thead><tr><th><strong>事件</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>TTS_EVENT_SYNTHESIS_STARTED</code></td><td>表示服务端已成功接收请求并开始处理。通常在此事件后，<code>onStreamInputTtsDataCallback</code>将很快开始返回第一批音频数据。</td></tr><tr><td><code>TTS_EVENT_SENTENCE_SYNTHESIS</code></td><td>语音合成运行过程中的信息，包括计费信息等。</td></tr><tr><td><code>TTS_EVENT_SYNTHESIS_COMPLETE</code></td><td>表示服务端已发送完全部音频数据，此后 <code>onStreamInputTtsDataCallback</code>将不会再被调用。收到此事件是数据流结束的明确信号。</td></tr><tr><td><code>TTS_EVENT_TASK_FAILED</code></td><td>表示任务失败。此时可从<code>onStreamInputTtsEventCallback</code>的all_response获得task_id、error_code、error_message用于判断具体错误。<a id="code-block-13"></a><pre class="language-json"><code>{
-  &quot;header&quot;: {
-      &quot;task_id&quot;: &quot;2bf83b9a-baeb-4fda-8d9a-xxxxxxxxxxxx&quot;,
-      &quot;event&quot;: &quot;task-failed&quot;,
-      &quot;error_code&quot;: &quot;InvalidParameter&quot;,
-      &quot;error_message&quot;: &quot;[tts:]Engine return error code: 418&quot;,
-      &quot;attributes&quot;: {}
-  },
-  &quot;payload&quot;: {}
-}
-</code></pre></td></tr></tbody></table>
-
-<a id="高级功能"></a>
-
-<a id="model-cosyvoice-c628a837529t1"></a>
-
-#### 高级功能
-
--   [SSML 标记语言](#shared-27)
--   [数学表达式](#shared-29)

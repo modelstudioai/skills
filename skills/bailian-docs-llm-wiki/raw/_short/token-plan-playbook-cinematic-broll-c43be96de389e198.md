@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-cinematic-broll
 ---
 
-# 电影级空镜短片 · 一条提示词出 30 秒 1080P 素材
+# 电影级空镜短片生成
 
 输入一句场景创意，wan3.0-video 一次生成 30 秒、1080P、16:9 的电影级空镜，运镜、光影与配乐原生同步生成。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 > **说明**
 >

@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/create-custom-evaluation-tas
 
 自定义评测基于业务效果，使用您的数据集和自定义维度评测模型。创建任务前，请确认已创建至少一个评测维度（参见[评测维度](evaluation-metrics-e2db7de73abf0cc7.md)），并已在数据管理模块上传评测数据集（参见[训练集与评测集](../model-user-guide/model-training/model-data-overview/training-set-and-evaluation-set.md)）。
 
-在[百炼控制台的模型评测页面](https://bailian.console.aliyun.com/cn-beijing/model/evaluate/task/creation)，选择**评测任务**页签，单击**创建评测任务**，选择自定义评测。
+在[百炼控制台的模型评测页面](https://bailian.console.aliyun.com/cn-beijing/model/evaluate/task)，选择**评测任务**页签，单击**创建评测任务**，选择自定义评测。
 
 <a id="选择评测模型"></a>
 
@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/create-custom-evaluation-tas
 
 ## 选择评测模型
 
-从控制台模型列表中选择要评测的目标模型。支持预置模型和调优后的模型，具体支持的模型请参见[预置模型列表](../model-user-guide/model-high-speed-inference/model-deployment-index/model-deployment-introduction.md)。模型选择弹层支持按官方模型/我的模型切换，并按能力（Function Calling、结构化输出等）筛选；灰色显示的模型表示当前不支持评测。
+从控制台模型列表中选择要评测的目标模型。支持预置模型和调优后的模型，具体支持的模型请参见[模型列表](../model-user-guide/get-started-with-models/model-studio-model-list.md)。模型选择弹层支持按官方模型/我的模型切换，并按能力（Function Calling、结构化输出等）筛选；暂不支持评测的模型不可选择，以弹层实际可选项为准。
 
 <a id="选择任务类型"></a>
 
@@ -42,7 +42,7 @@ source_url: https://help.aliyun.com/zh/model-studio/create-custom-evaluation-tas
 任务类型为多模态（视觉理解、文生图、图生图、图生视频（首帧/首尾帧））时，有两项限制：
 
 -   数据来源仅支持**评测数据集**，推理结果集不可用。
--   评测维度仅支持**人工评估**类型的自定义维度，大模型评估与规则评估维度（无论自定义创建还是出自预置模板）均不可选，预置模板整体呈禁用状态。创建维度请参见[人工评估维度](evaluation-dimension-manual-f3bd8ee18da624b1.md)。
+-   评测维度仅支持**人工评估**类型的自定义维度，大模型评估与规则评估维度（无论自定义创建还是出自预置模板）均不可选，预置模板整体呈禁用状态。创建维度请参见[人工评估](evaluation-dimension-manual-f3bd8ee18da624b1.md#h2-manual-create)。
 
 <a id="配置数据来源"></a>
 
@@ -52,8 +52,11 @@ source_url: https://help.aliyun.com/zh/model-studio/create-custom-evaluation-tas
 
 数据来源支持两种方式：
 
--   **评测数据集**：支持**文本生成（prompt&completion）**单轮格式（Prompt 与 Completion）与**文本生成（ChatML-messages）**多轮对话格式（参考答案为最后一条 assistant 消息）。系统调用被评测模型推理生成 Output 后再评分，会产生推理费用；多轮对话数据以完整对话送评，默认以最后一轮 user 消息作为当前问题。须为评测集（EvaluationSet）类型且已发布版本，在数据管理模块提前上传。任务类型为多模态时，须上传对应场景的多模态评测集（Zip 压缩包），字段结构见[评测集格式](../model-user-guide/model-training/model-data-overview/text-generation-tuning-data-upload-rules.md#sec-eval-set)，上传方式请参见[训练集与评测集](../model-user-guide/model-training/model-data-overview/training-set-and-evaluation-set.md)。
--   **推理结果集**：已包含模型 Output，系统直接评分不调用模型推理，不产生推理费用。适用于已有模型输出想降低成本的场景。
+-   **评测数据集**：系统调用被评测模型推理生成 Output 后再评分，会产生推理费用。数据要求与格式：
+    -   须为评测集（EvaluationSet）类型且已发布版本，在数据管理模块提前上传（参见[训练集与评测集](../model-user-guide/model-training/model-data-overview/training-set-and-evaluation-set.md)）。
+    -   支持**文本生成（prompt&completion）**单轮格式（Prompt 与 Completion）与**文本生成（ChatML-messages）**多轮对话格式；多轮对话以完整对话送评，默认以最后一轮 user 消息作为当前问题，参考答案为最后一条 assistant 消息。
+    -   任务类型为多模态时，须上传对应场景的多模态评测集（Zip 压缩包），字段结构见[评测集格式](../model-user-guide/model-training/model-data-overview/text-generation-tuning-data-upload-rules.md#sec-eval-set)。
+-   **推理结果集**：已包含模型 Output，系统直接评分不调用模型推理，不产生推理费用。适用于已有模型输出想降低成本的场景，在数据管理模块按平台提供的模板上传文件（参见[训练集与评测集](../model-user-guide/model-training/model-data-overview/training-set-and-evaluation-set.md)）。
 
 | 对比项 | 评测数据集 | 推理结果集 |
 | --- | --- | --- |
@@ -71,17 +74,23 @@ source_url: https://help.aliyun.com/zh/model-studio/create-custom-evaluation-tas
 
 ## 关联维度与任务配置
 
-从已创建的评测维度中多选要关联的维度，可混用自定义评测维度与预置模板，须提前在评测维度页面创建。
+在**评测规则**区域单击**添加评测维度**逐行添加要关联的评测维度，每单击一次新增一行。每行先选择**维度来源**（自定义评测维度或预置模板，区别于评测维度页的 5 种评分器类型），再完成该行的维度选择：
 
-推理参数按所选模型动态加载，可配置项包括 System Prompt（不超过 5000 字符，为被评测模型设定角色定位，大多数场景可留空）、推理模式（enable\_thinking）、核采样（top\_p）、温度（temperature）、停止词（stop）、联网搜索（enable\_search）与思维链长度（thinking\_budget）。
+-   **自定义评测维度**：在**选择评测维度**下拉中选择已创建的自定义维度，并在**选择版本**中指定关联的维度版本——维度后续发布新版本不影响已提交的任务（版本机制参见[维度版本管理](evaluation-metrics-e2db7de73abf0cc7.md#h3-mg-version)）。自定义维度须提前在评测维度页面创建（参见[评测维度](evaluation-metrics-e2db7de73abf0cc7.md)）。
+-   **预置模板**：在**选择预置模板**下拉中选用平台预置模板（预置模板无需选择版本），选择后在下方查看模板详情（Prompt、评分范围、通过阈值，均为只读）。
 
-**并发数**默认为 8，可设置 1~20，影响评测任务的执行速度，不改变评测结果。
+两种维度来源可跨行混用。
 
-**单样本推理次数**默认为 1。设置为大于 1 时，每条样本推理多次并基于多次采样结果计算 Pass@K 等聚合指标，用于判断样本难度与模型表现稳定性（推理与评分费用随推理次数相应增加）。
+其余任务级配置项：
 
-是否参与排行开关默认关闭。开启后须选择一个排行榜，评测结果将加入排行参与排名。排行榜绑定维度为空时系统将阻止提交并显示错误提示。
+-   **System Prompt**：不超过 5000 字符，为被评测模型设定角色定位，大多数场景可留空。
+-   **推理参数**：按所选模型动态加载（支持展开配置与恢复默认配置），可配置项包括推理模式（enable\_thinking）、核采样（top\_p）、温度（temperature）、停止词（stop）等，以控制台实际展示为准。
+-   **并发数**：默认 8，可设置 1~20，影响评测任务的执行速度，不改变评测结果。
+-   **单样本推理次数**：默认 1。大于 1 时，每条样本推理多次并基于多次采样结果计算 Pass@K 等聚合指标，用于判断样本难度与模型表现稳定性（推理与评分费用随推理次数相应增加）。
+-   **是否参与排行**：默认关闭。开启后须选择一个排行榜，评测结果将加入排行参与排名。排行榜绑定维度为空时系统将阻止提交并显示错误提示；清空全部评测维度时系统会自动清空排行榜选择。
+-   **任务名称**：最长 50 字符（默认自动填充为“评测\_日期时间”）。
 
-清空评测维度时系统会自动清空排行榜选择。任务名称最长 50 字符（默认自动填充为“评测\_日期时间”）。配置完成后，单击**开始评测**提交任务，费用以实际发生为准（详见[计费说明](../model-user-guide/model-training/model-evaluation-introduction/model-evaluation-overview.md#ta12pj4r2re00)），提交前可查看计算详情。
+配置完成后，单击**开始评测**提交任务，费用以实际发生为准（详见[计费说明](../model-user-guide/model-training/model-evaluation-introduction/model-evaluation-overview.md#ta12pj4r2re00)），提交前可在计算详情中查看费用构成预估。
 
 任务提交后进入执行流程，状态流转与结果查看请参见[查看评测结果](view-evaluation-results-57262b43138e3408.md)。
 

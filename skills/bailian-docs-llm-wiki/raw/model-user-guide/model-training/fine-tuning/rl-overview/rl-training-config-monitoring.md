@@ -883,15 +883,72 @@ SAPO / CISPO 的裁剪机制（平滑门控 / IS 权重截断）与上表三个�
 -   **选哪个 Checkpoint**：必须看 `validation/data/reward/mean@1` 选最佳点，**不一定是最后一个**
 -   保留 3~5 个权衡空间与回滚需求
 
-<a id="基于已发布-checkpoint-续训"></a>
+<a id="从-checkpoint-继续训练"></a>
+
+<a id="rl-checkpoint-resume"></a>
+
+#### 从 Checkpoint 继续训练
+
+从已声明支持续训的原任务中选择 Checkpoint，创建新的 RL 任务。使用前需联系商务经理开通。新任务沿用原训练配置，暂不支持修改超参。
+
+1.  初次训练时，在原训练的 `hyper_parameters` 中声明 `support_continue_training="true"`：
+    
+    <a id="code-block-10"></a>
+    
+    ```text
+    training:
+      type: "reinforcement"
+      hyper_parameters:
+        support_continue_training: "true"
+    ```
+    
+2.  调用[列举 Checkpoint](../../../../model-api-reference/model-production/fine-tuning-jobs-api/list-checkpoints-api.md#51ryvkmpq074r)，仅选择 `status=SUCCEEDED` 的返回项作为续训起点，记录原任务 ID 和其中的 `checkpoint` 短名称（如 `global_step_3`），分别作为 `origin_job_id` 和 `start_checkpoint`。
+    
+3.  在续训配置中保留原任务的模型、数据集、函数与资源配置，仅将 `training.hyper_parameters` 设置为以下四项：
+    
+    | 参数 | 设置要求 | 说明 |
+    | --- | --- | --- |
+    | `support_continue_training` | `"true"` | 声明新任务继续支持后续续训 |
+    | `continue_training` | `"true"` | 指定本次任务为 checkpoint 续训 |
+    | `origin_job_id` | 原任务 ID | 指定续训来源任务 |
+    | `start_checkpoint` | Checkpoint 短名称 | 指定续训起点，原样使用列表返回值 |
+    
+    <a id="code-block-11"></a>
+    
+    ```text
+    training:
+      type: "reinforcement"
+      hyper_parameters:
+        support_continue_training: "true"
+        continue_training: "true"
+        origin_job_id: "ft-2026xxxxxxxx-xxxx"
+        start_checkpoint: "global_step_3"
+    ```
+    
+4.  通过原提交方式创建任务，保存响应中的 `output.job_id`，后续状态与日志查询均针对该新任务 ID。通过 `AgenticRL.get(job_id="ft-yyy")` 查询状态，通过 `AgenticRL.logs(job_id="ft-yyy", lines=100)` 查看日志；后续 Checkpoint 的发布与部署流程不变。
+    
+    <a id="code-block-12"></a>
+    
+    ```json
+    {
+        "request_id": "xx",
+        "output": {
+            "job_id": "ft-2026yyyyyyyy-yyyy",
+            "status": "PENDING"
+        }
+    }
+    ```
+    
+
+<a id="以产物模型新建训练任务"></a>
 
 <a id="eedur2ygyugrc"></a>
 
-#### 基于已发布 Checkpoint 续训
+#### 以产物模型新建训练任务
 
--   续训 = 把上次产出的模型作为 `model` 入参再次提交，超参可微调（lr 通常调小）
+-   将已发布的调优产物模型作为 `model` 入参再次提交，可调整训练超参（lr 通常调小）
 -   适用：数据增量 / Reward 调整 / 长链路逐步收敛
--   注意：基础模型版本须一致，跨基座模型不可直接续训
+-   注意：基础模型版本须一致，跨基座模型不可直接作为 `model` 再次提交训练
 -   在多阶段训练流水线中，每阶段产出可作为下一阶段的 `model` 入参逐级递进（CPT/SFT/DPO/RL 概念见[强化学习训练概述](rl-training-overview.md)）
 
 <a id="常见问题"></a>

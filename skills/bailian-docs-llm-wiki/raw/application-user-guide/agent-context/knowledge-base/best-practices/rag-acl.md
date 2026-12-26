@@ -13,7 +13,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-acl
 ## ACL 与普通检索的区别
 
 -   **普通知识库检索**：任何持有 API Key 的调用方，检索或问答时会返回知识库内全部命中文档。
--   **企业版知识库 ACL 检索**：文档导入时携带权限标签（支持从钉钉、飞书、SharePoint 源端采集并归一化，或对本地上传/OSS 文件通过 API 手动设置 `bailian` 标签），检索时按调用方传入的用户身份标签做行级过滤，只返回该用户有权查看的文档。无权文档在引擎侧即被过滤，不进入召回结果，也不进入问答 Prompt。
+-   **企业版知识库 ACL 检索**：文档导入时携带权限标签（支持从钉钉、飞书、SharePoint 源端采集并归一化，或对本地上传/OSS 文件通过 API 手动设置 `bailian` 标签），检索时按调用方传入的用户身份标签做行级过滤，只返回该用户有权查看的文档。对企业版知识库，问答链路中的检索召回、引用（citations）、工具输出（tool outputs）与生成内容（generated content）均在 ACL 过滤保障范围内，无权文档不会进入模型上下文或泄露到上述任一环节。
 
 <a id="使用场景"></a>
 
@@ -35,12 +35,16 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-acl
 | --- | --- |
 | 企业版知识库 | 知识库规格为 enterprise-pro（企业版）。创建或升级为企业版后，ACL 能力自动启用，无需额外开启。 |
 | 文档来自已启用 ACL 的数据集 | 权限标签由数据集侧采集。数据集需在数据中心侧启用 ACL；未启用 ACL 的数据集文档按公开处理，全员可检索。 |
-| 身份标签（可选） | 检索或问答请求可通过请求头传入用户身份标签，由业务服务端从自身身份体系构造并注入。不传时按公开身份处理，只能命中公开文档。 |
-| 标准版或旗舰版知识库 | 不支持 ACL。对非企业版知识库传入身份标签会报错，返回 `AclNotEnabled`。 |
+| 身份标签（可选） | 检索或问答请求可通过请求头传入用户身份标签，由业务服务端从自身身份体系构造并注入。对企业版知识库，不传时按公开身份处理，只能命中公开文档。 |
+| 标准版或旗舰版知识库 | 不支持 ACL。单库直接调用非企业版知识库，或服务仅绑定非企业版知识库时，传入身份标签会报错，返回 `AclNotEnabled`。 |
 
 > **说明**
 >
 > 仅企业版知识库可使用已开启 ACL 的数据集。
+
+> **警告**
+>
+> **多规格知识库混绑**：同一检索服务（Search）或问答服务（Chat）同时绑定企业版与标准版或旗舰版知识库时，系统按知识库规格区分处理。仅企业版知识库执行 ACL 权限过滤，标准版或旗舰版知识库不执行过滤，其资料仍可能返回。如需全范围严格按身份隔离，请勿在同一服务中混绑非企业版知识库。
 
 <a id="企业版规格与计费"></a>
 
@@ -133,7 +137,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-acl
 
 | Header | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `X-DashScope-Rag-IdentityTags` | JSON 数组字符串 | 否 | 用户身份标签，例如 `["u:dtalk:10086","d:dtalk:4521"]`。不传时按公开身份处理，只能命中公开文档。 |
+| `X-DashScope-Rag-IdentityTags` | JSON 数组字符串 | 否 | 用户身份标签，例如 `["u:dtalk:10086","d:dtalk:4521"]`。对企业版知识库，不传时按公开身份处理，只能命中公开文档。 |
 
 > **说明**
 >
@@ -149,7 +153,30 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-acl
 
 ## 检索与问答接入
 
-知识检索与知识问答均通过请求头 `X-DashScope-Rag-IdentityTags` 传递身份，请求体保持原有参数不变。
+单库检索（Retrieve）、知识检索（Search）与知识问答（Chat）均通过可选请求头 `X-DashScope-Rag-IdentityTags` 传递用户身份，请求体保持原有参数不变。对企业版知识库，省略该请求头时按公开身份处理，仅返回公开文档。
+
+<a id="单库检索-retrieve"></a>
+
+<a id="h-ragacl-retrieve"></a>
+
+### 单库检索（Retrieve）
+
+`POST /api/v1/indices/rag/index/retrieve`，详见[单库检索](../../../../application-api-reference/rag-api/knowledge/rag-api-retrieve.md)。无需发布检索服务。设置 `WORKSPACE_ID` 和 `DASHSCOPE_API_KEY`，将 `YOUR_INDEX_ID` 换成企业版知识库 ID。
+
+<a id="code-block"></a>
+
+```bash
+printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
+  curl -q -sS --max-time 45 -H @- \
+    -H "Content-Type: application/json" \
+    -H 'X-DashScope-Rag-IdentityTags: ["u:dtalk:10086","d:dtalk:4521"]' \
+    "https://${WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index/retrieve" \
+    --data '{
+  "index_id": "YOUR_INDEX_ID",
+  "query": "星野A17手机的价格是多少？",
+  "rerank_top_n": 2
+}'
+```
 
 <a id="知识检索"></a>
 
@@ -159,7 +186,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-acl
 
 `POST /api/v1/indices/knowledge/search`，详见[知识检索](../../../../application-api-reference/rag-api/knowledge/knowledgesearch.md)。
 
-<a id="code-block"></a>
+<a id="code-block-2"></a>
 
 ```bash
 curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/knowledge/search" \
@@ -177,7 +204,7 @@ curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/
 
 在开启 ACL 的文件数据集中准备两份包含同一关键词的测试文档。文档 A 公开，文档 B 的 `aclScope` 设为 `["u:bailian:10086"]`。将两份文档导入企业版知识库（`enterprise-pro`），等待索引构建和权限回填完成。
 
-用同一个向量检索服务查询该关键词。保持请求体不变，只调整 `X-DashScope-Rag-IdentityTags`。对照 `data.nodes[].metadata.doc_id`，检查结果中有哪些文档。
+使用单库检索（Retrieve）查询该关键词，或用同一个向量检索服务（Search）查询。保持请求体不变，只调整 `X-DashScope-Rag-IdentityTags`。对照 `data.nodes[].metadata.doc_id`，检查结果中有哪些文档。
 
 | 请求头的值 | 预期结果 |
 | --- | --- |
@@ -193,9 +220,9 @@ curl -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/
 
 ### 知识问答
 
-`POST /api/v2/apps/knowledge/chat`，详见[知识问答](../../../../application-api-reference/rag-api/knowledge/knowledgechat.md)。问答链路中，Agent 的每次知识召回都按同一身份过滤，无权文档不会进入模型上下文。
+`POST /api/v2/apps/knowledge/chat`，详见[知识问答](../../../../application-api-reference/rag-api/knowledge/knowledgechat.md)。支持绑定企业版知识库的单库和多库问答服务。对企业版知识库，Agent 的每次知识召回都按同一身份过滤，引用（citations）、工具输出（tool outputs）与生成内容（generated content）也在 ACL 过滤保障范围内，无权文档不会进入模型上下文或泄露到上述任一环节。
 
-<a id="code-block-2"></a>
+<a id="code-block-3"></a>
 
 ```bash
 curl -N -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/knowledge/chat" \
@@ -237,7 +264,7 @@ curl -N -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/
 
 ### 分片查看
 
-控制台的文档分片列表与 OpenAPI 的 chunklist、chunk\_info 接口是文档管理视图，不执行 ACL 过滤，管理侧可以查看知识库的全部内容与分片，无论权限标签如何。请勿将 chunklist 用作业务检索入口，业务检索请调用 search 或 chat 接口。
+控制台的文档分片列表与 OpenAPI 的 chunklist、chunk\_info 接口是文档管理视图，不执行 ACL 过滤，管理侧可以查看知识库的全部内容与分片，无论权限标签如何。请勿将 chunklist 用作业务检索入口，业务检索请调用 Retrieve、Search 或 Chat 接口。
 
 <a id="错误码"></a>
 
@@ -247,7 +274,7 @@ curl -N -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/
 
 | 错误码 | HTTP | 触发场景 | 处理建议 |
 | --- | --- | --- | --- |
-| `AclNotEnabled` | 400 | 对标准版或旗舰版等非企业版知识库传入了身份标签 | 需要按身份限制访问时，停止本次请求并核对企业版配置和身份来源。仅当资料可对所有调用者公开时，才可省略身份标签。 |
+| `AclNotEnabled` | 400 | 单库直接调用标准版或旗舰版等非企业版知识库，或检索、问答服务仅绑定非企业版知识库时，传入了身份标签 | 需要按身份限制访问时，停止本次请求并核对企业版配置和身份来源。仅当资料可对所有调用者公开时，才可省略身份标签。 |
 | `InvalidParameter` | 400 | 标签格式非法，包括含 `x:` 前缀、`s:` 非 `public`、未知前缀、通配符、超出数量或长度限制 | 按权限标签规范修正 |
 
 <a id="使用建议"></a>
@@ -260,7 +287,7 @@ curl -N -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/
 2.  **标签宁多勿漏**：判定是任一命中即可见，请把用户所属的部门与群组标签传全，避免漏传导致召回缺失。
 3.  **公开文档用源端全员可见表达**：不要试图用伪造标签放行，源端设置为公开的文档会自动物化为 `s:public`。
 4.  **验证撤权**。源端撤权后立即使用原身份检索。若仍可见，先暂停该用户访问受影响的内容，核查身份映射和同步状态，在对账周期（不超过 24 小时）后复测，必要时联系平台。详见[钉钉权限同步实践](acl-best-practice.md)。
-5.  **chunklist 不是检索**：管理视图无权限过滤，业务检索一律调用 search 或 chat。
+5.  **chunklist 不是检索**：管理视图无权限过滤，业务检索一律调用 Retrieve、Search 或 Chat。
 6.  **升级前评估**：升级企业版后立即启用权限过滤，回填窗口内部分文档暂不可见。请在业务低峰期升级，并提前完成身份标签接入。
 
 <a id="faq"></a>
@@ -279,7 +306,7 @@ curl -N -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/
 
 **分片列表会返回无权限的文档吗？**
 
-分片列表是文档管理视图，不执行 ACL 过滤，会返回知识库内的全部内容与分片；业务检索请调用 search 或 chat 接口。
+分片列表是文档管理视图，不执行 ACL 过滤，会返回知识库内的全部内容与分片；业务检索请调用 Retrieve、Search 或 Chat 接口。
 
 **请求或响应里含中文怎么处理？**
 
@@ -287,7 +314,11 @@ curl -N -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/
 
 **标准版或旗舰版知识库传入身份标签会怎样？**
 
-非企业版知识库不支持 ACL，传入身份标签会返回 `AclNotEnabled`。需要按身份限制访问时，停止本次请求并核对企业版配置和身份来源。仅当资料可对所有调用者公开时，才可省略身份标签。
+非企业版知识库不支持 ACL。单库直接调用非企业版知识库或服务仅绑定非企业版知识库时，传入身份标签会返回 `AclNotEnabled`。需要按身份限制访问时，停止本次请求并核对企业版配置和身份来源。仅当资料可对所有调用者公开时，才可省略身份标签。
+
+**检索或问答服务混绑不同规格的知识库时如何过滤？**
+
+同一 Search 或 Chat 服务同时绑定企业版与标准版或旗舰版知识库时，仅企业版知识库执行 ACL 权限过滤，标准版或旗舰版知识库不执行过滤，其资料仍可能返回。如需全范围严格按身份隔离，请勿在同一服务中混绑非企业版知识库。
 
 **混合导入（部分数据集启用 ACL、部分未启用）如何表现？**
 
@@ -304,6 +335,7 @@ curl -N -X POST "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v2/apps/
 ## 相关文档
 
 -   [ACL 端到端实践](acl-best-practice.md)
+-   [单库检索（Retrieve）](../../../../application-api-reference/rag-api/knowledge/rag-api-retrieve.md)
 -   [知识检索](../../../../application-api-reference/rag-api/knowledge/knowledgesearch.md)
 -   [知识问答](../../../../application-api-reference/rag-api/knowledge/knowledgechat.md)
 -   [查询切片列表](../../../../application-api-reference/rag-api/rag-api-chunks/rag-api-list-chunks.md)、[API 错误码](../../../../application-api-reference/rag-api/rag-api-errors.md)

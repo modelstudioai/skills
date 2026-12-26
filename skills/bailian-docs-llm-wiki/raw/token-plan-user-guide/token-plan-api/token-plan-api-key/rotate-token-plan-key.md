@@ -84,6 +84,14 @@ BaiLian 返回的新 masked\_api\_key（如 sk\_\*\*\*cdef）
 
 重置时间
 
+`KeyType`string
+
+Key 类型。`MAIN` 为主 API Key，`DERIVED` 为副 API Key。
+
+`ParentApiKeyId`string
+
+副 API Key 对应的主 API Key ID。主 API Key 为空。
+
 <a id="请求示例"></a>
 
 <a id="tp02502b4f6f"></a>
@@ -186,7 +194,9 @@ public class RotateTokenPlanKey {
     "SourceId": "123456",
     "PlainApiKey": "sk-ws.abc123456",
     "MaskedApiKey": "sk_***6",
-    "ResetAt": "2025-07-18T03:19:17Z"
+    "ResetAt": "2025-07-18T03:19:17Z",
+    "KeyType": "MAIN",
+    "ParentApiKeyId": ""
   }
 }
 ```

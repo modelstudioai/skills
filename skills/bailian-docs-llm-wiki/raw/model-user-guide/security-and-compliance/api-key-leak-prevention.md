@@ -216,6 +216,16 @@ export DASHSCOPE_API_KEY
 
 不小。临时 API Key 继承签发它的长期 API Key 的全部权限，仅有效期更短。需要更小权限时，应先收窄用于签发的长期 API Key。
 
+<a id="accordion-如何查看-api-key-的调用来源-ip"></a>
+
+如何查看 API Key 的调用来源 IP？
+
+1.  打开百炼控制台的[审计日志](https://bailian.console.aliyun.com/cn-beijing/model/logs/auditLog)（默认北京地域），确认地域和业务空间与发起调用时一致。
+2.  选择包含目标请求的时间范围，在**全部API Key**下拉列表中选择要查询的 API Key，单击**搜索**。如果已知 Request ID，也可以直接搜索该请求。
+3.  在目标记录中单击**详情**，切换到 **JSON**。查看 `client_ip` 获取本次请求的来源 IP，查看 `apikey_id` 确认本次调用使用的 API Key ID。
+
+如果请求经过 NAT、代理或网关，请将该地址与业务的公网出口 IP 比对。仅凭陌生 IP 无法确认 API Key 已泄漏。
+
 <a id="accordion-配置了-ip-白名单-还需要担心-key-泄漏吗"></a>
 
 配置了 IP 白名单，还需要担心 Key 泄漏吗？

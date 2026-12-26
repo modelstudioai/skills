@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-code-survey
 ---
 
-# 代码调研 · 摸清陌生项目架构
+# 陌生项目架构调研与调用链分析
 
 两轮法读懂大型仓库：先喂骨架出架构地图，再按点名文件补全文出调用链。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 > **说明**
 >

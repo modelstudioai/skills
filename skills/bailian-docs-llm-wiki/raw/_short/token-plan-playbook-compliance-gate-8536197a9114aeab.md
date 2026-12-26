@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-compliance-gate
 ---
 
-# 合规闸门 · 改前改后各截一张图
+# 页面合规检查与截图比对
 
 像素比对找出变化区域，qwen4-max 对照合规清单逐区判断并定级，汇总为一份放行判定。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 一次普通的样式改版，可能让风险提示“隐身”、让业绩基准的小数点右移、让协议文字缩到不可读。这类问题在代码评审中不容易发现，人工走查又难以逐页覆盖。本玩法给改前、改后的页面各截一张图：先用像素比对找出全部变化区域，再让 qwen4-max 对照合规清单逐区判断变化是否违规、给出严重等级，最后汇总成一份放行判定。本篇以一个虚构理财产品手机页面跑通，方法同样适用于银行、保险、证券类 App 页面与电商活动页的发布前视觉检查。
 

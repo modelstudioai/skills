@@ -23,13 +23,15 @@ source_url: https://help.aliyun.com/zh/model-studio/text-to-image-api-reference
 
 <a id="4a3e46b825d2k"></a>
 
+<a id="6d3e655950tcy"></a>
+
+<a id="b8457b7223zhp"></a>
+
 ## 模型概览
 
 **模型简介**
 
 <table><thead><tr><th><p><strong>模型名称</strong></p></th><th><p><strong>模型简介</strong></p></th></tr></thead><tbody><tr><td><p>wanx-v1</p></td><td><p>万相-文本生成图像大模型，主要功能包括：</p><ul><li><p>支持中英文双语输入。</p></li><li><p>支持多种图像风格。</p></li><li><p>支持输入参考图片，进行内容或风格迁移，实现更加丰富的风格、主题及派别。</p></li></ul></td></tr></tbody></table>
-
-更多说明请参见[模型计费及限流](text-to-image-api-reference.md#b8457b7223zhp)。
 
 <a id="前提条件"></a>
 
@@ -1049,39 +1051,3 @@ public class Main {
 ## 错误码
 
 如果模型调用失败并返回报错信息，请参见[错误码](../../preparations/error-code.md)进行解决。
-
-<a id="常见问题"></a>
-
-<a id="6d3e655950tcy"></a>
-
-## 常见问题
-
-<a id="模型计费及限流"></a>
-
-<a id="b8457b7223zhp"></a>
-
-### 模型计费及限流
-
-**免费额度**
-
--   额度说明：免费额度是指模型成功生成的输出图片数量。输入图片及模型处理失败的情况不占用免费额度。
--   领取方式：开通阿里云百炼大模型服务后自动发放，有效期90天。
--   使用账号：阿里云主账号与其RAM子账号共享免费额度。
--   更多详情请参见[新人免费额度](../../../model-user-guide/test-1/new-free-quota.md)。
-
-**限时免费**
-
--   当计费为限时免费时，表示该模型处于公测阶段，免费额度用尽后不可使用。
-
-**计费说明**
-
--   当计费有明确单价时，如0.2元/秒，表示该模型已商业化，免费额度用尽或过期后需付费使用。
--   计费项：只对模型成功生成的输出图片进行收费，其余情况暂不计费。
--   付费方式：由阿里云主账号统一付费。RAM子账号不能独立计量计费，必须由所属的主账号付费。如果您需要查询账单信息，请前往阿里云控制台[账单概览](https://billing-cost.console.aliyun.com/finance/month-bill/account)。
--   充值途径：您可以在阿里云控制台[费用与成本](https://billing-cost.console.aliyun.com/home?spm=a2c4g.11186623.0.0.2d543048F4KRQP)页面进行充值。
--   模型调用情况：您可以前往阿里云百炼的[模型监控](https://bailian.console.aliyun.com/cn-beijing/model/telemetry)查看模型调用量及调用次数。
--   更多计费问题请参见[计费项](https://help.aliyun.com/zh/model-studio/billing-for-model-studio)。
-
-**限流**
-
--   限流说明：阿里云主账号与其RAM子账号共享限流限制。

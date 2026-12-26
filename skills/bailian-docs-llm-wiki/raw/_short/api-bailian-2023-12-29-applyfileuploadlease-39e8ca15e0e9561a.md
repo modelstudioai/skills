@@ -70,7 +70,7 @@ POST /{WorkspaceId}/datacenter/category/{CategoryId} HTTP/1.1
 
 ## 路径参数
 
-<table><thead><tr><th><p><strong>名称</strong></p></th><th><p><strong>类型</strong></p></th><th><p><strong>必填</strong></p></th><th><p><strong>描述</strong></p></th><th><p><strong>示例值</strong></p></th></tr></thead><tbody><tr><td>CategoryId</td><td><p>string</p></td><td><p>是</p></td><td><div><p>上传用于构建<a href="../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md">知识库</a>的文件时：</p><ul><li><p>该字段代表上传文件所属类目 ID，即 <strong>AddCategory</strong> 接口返回的<code>CategoryId</code>。<br>1. 打开<a href="https://bailian.console.aliyun.com/cn-beijing/rag/connector/list"><strong>数据集</strong></a>，在目标文件数据集上单击<strong>详情</strong>。<br>2. 单击目标类目的 <strong>ID</strong> 图标，再单击提示中的复制图标，复制类目 ID。此处允许传入 default，即使用系统创建的“默认类目”。</p></li></ul><div><p>如需新增数据表并上传数据，请使用阿里云百炼控制台，API 不支持。</p></div><ul><li><p>用于智能体应用<a href="https://help.aliyun.com/zh/model-studio/user-guide/file-interaction">会话交互</a>的文件时：</p></li><li><p>此处传入 default 即可，系统会自动创建或者匹配默认类目，后续会开放动态文件类目接口及控制台管理页面。</p></li></ul></div></td><td><p>cate_cdd11b1b79a74e8bbd675c356a91ee35xxxxxxxx</p></td></tr><tr><td>WorkspaceId</td><td><p>string</p></td><td><p>是</p></td><td><div><p>上传文件所属的业务空间 ID。获取方式请参见<a href="https://help.aliyun.com/zh/model-studio/use-workspace">如何使用业务空间</a>。</p></div></td><td><p>llm-3z7uw7fwz0vexxxx</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>名称</strong></p></th><th><p><strong>类型</strong></p></th><th><p><strong>必填</strong></p></th><th><p><strong>描述</strong></p></th><th><p><strong>示例值</strong></p></th></tr></thead><tbody><tr><td>CategoryId</td><td><p>string</p></td><td><p>是</p></td><td><div><p>上传用于构建<a href="../application-user-guide/agent-context/knowledge-base/data-connection-overview/rag-knowledge-base.md">知识库</a>的文件时：</p><ul><li><p>该字段代表上传文件所属类目 ID，即 <strong>AddCategory</strong> 接口返回的<code>CategoryId</code>。<br>1. 打开<a href="https://bailian.console.aliyun.com/cn-beijing/rag/connector/list"><strong>数据集</strong></a>，在目标文件数据集上单击<strong>详情</strong>。<br>2. 单击目标类目的 <strong>ID</strong> 图标，再单击提示中的复制图标，复制类目 ID。此处允许传入 default，即使用系统创建的“默认类目”。</p></li></ul><div><p>如需新增数据表并上传数据，请使用阿里云百炼控制台，API 不支持。</p></div><ul><li><p>用于智能体应用<a href="https://help.aliyun.com/zh/model-studio/user-guide/file-interaction">会话交互</a>的文件时：</p></li><li><p>此处传入 default 即可，系统会自动创建或者匹配默认类目，后续会开放动态文件类目接口及控制台管理页面。</p></li></ul></div></td><td><p>cate_cdd11b1b79a74e8bbd675c356a91ee35xxxxxxxx</p></td></tr><tr><td>WorkspaceId</td><td><p>string</p></td><td><p>是</p></td><td><div><p>上传文件所属的业务空间 ID。获取方式请参见<a href="https://help.aliyun.com/zh/model-studio/use-workspace">如何使用业务空间</a>。</p></div></td><td><p>YOUR_WORKSPACE_ID</p></td></tr></tbody></table>
 
 <a id="请求参数"></a>
 
@@ -86,7 +86,7 @@ POST /{WorkspaceId}/datacenter/category/{CategoryId} HTTP/1.1
 
 ## 返回参数
 
-<table><thead><tr><th><p><strong>名称</strong></p></th><th><p><strong>类型</strong></p></th><th><p><strong>描述</strong></p></th><th><p><strong>示例值</strong></p></th></tr></thead><tbody><tr><td></td><td><p>object</p></td><td><div><p>Schema of Response</p></div></td><td></td></tr><tr><td>Code</td><td><p>string</p></td><td><div><p>错误状态码。</p></div></td><td><p>DataCenter.FileTooLarge</p></td></tr><tr><td>Data</td><td><p>object</p></td><td><div><p>接口业务数据字段。</p></div></td><td></td></tr><tr><td>FileUploadLeaseId</td><td><p>string</p></td><td><div><p>租约唯一 ID，后续调用 <strong>AddFile</strong> 接口时，需要使用该参数。</p></div></td><td><p>1e6a159107384782be5e45ac4759b247.1719325231035</p></td></tr><tr><td>Param</td><td><p>object</p></td><td><div><p>用于上传文件的 HTTP 请求参数。</p></div></td><td></td></tr><tr><td>Headers</td><td><p>any</p></td><td><div><p>需要放到 Header 中的 K-V 字段，K 和 V 均为字符串。</p><div><p>返回的 Content-Type 可能为空值，后续按照空值上传即可。</p></div></div></td><td><p>&quot;X-bailian-extra&quot;:&quot;MTAwNTQyNjQ5NTE2OTE3OA==&quot;, &quot;Content-Type&quot;:&quot;application/pdf&quot;</p></td></tr><tr><td>Method</td><td><p>string</p></td><td><div><p>HTTP 调用方法，可能值为：</p><ul><li><p>PUT</p></li><li><p>POST</p></li></ul></div></td><td><p>PUT</p></td></tr><tr><td>Url</td><td><p>string</p></td><td><div><p>文件的上传 URL 地址。</p><div><p>该 URL 为预签名 URL，不支持 FormData 方式上传，需使用二进制方式上传。</p></div></div></td><td><p><a href="https://bailian-datahub-data-origin-prod.oss-cn-hangzhou.aliyuncs.com/1005426495169178/10024405/68abd1dea7b6404d8f7d7b9f7fbd332d.1716698936847.pdf?Expires=1716699536&amp;OSSAccessKeyId=YOUR_ACCESS_KEY_ID&amp;Signature=YOUR_SIGNATURE">https://bailian-datahub-data-origin-prod.oss-cn-hangzhou.aliyuncs.com/1005426495169178/10024405/68abd1dea7b6404d8f7d7b9f7fbd332d.1716698936847.pdf?Expires=1716699536&amp;OSSAccessKeyId=YOUR_ACCESS_KEY_ID&amp;Signature=YOUR_SIGNATURE</a></p></td></tr><tr><td>Type</td><td><p>string</p></td><td><div><p>文件的上传方式，可能值为：</p><ul><li><p>OSS.PreSignedURL</p></li><li><p>HTTP</p></li></ul></div></td><td><p>HTTP</p></td></tr><tr><td>Message</td><td><p>string</p></td><td><div><p>错误信息。</p></div></td><td><p>User not authorized to operate on the specified resource</p></td></tr><tr><td>RequestId</td><td><p>string</p></td><td><div><p>请求 ID。</p></div></td><td><p>778C0B3B-xxxx-5FC1-A947-36EDD13606AB</p></td></tr><tr><td>Status</td><td><p>string</p></td><td><div><p>接口返回的状态码。</p></div></td><td><p>200</p></td></tr><tr><td>Success</td><td><p>boolean</p></td><td><div><p>接口调用是否成功，可能值为：</p><ul><li><p>true：成功。</p></li><li><p>false：失败。</p></li></ul></div></td><td><p>true</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>名称</strong></p></th><th><p><strong>类型</strong></p></th><th><p><strong>描述</strong></p></th><th><p><strong>示例值</strong></p></th></tr></thead><tbody><tr><td></td><td><p>object</p></td><td><div><p>Schema of Response</p></div></td><td></td></tr><tr><td>Code</td><td><p>string</p></td><td><div><p>错误状态码。</p></div></td><td><p>DataCenter.FileTooLarge</p></td></tr><tr><td>Data</td><td><p>object</p></td><td><div><p>接口业务数据字段。</p></div></td><td></td></tr><tr><td>FileUploadLeaseId</td><td><p>string</p></td><td><div><p>租约唯一 ID，后续调用 <strong>AddFile</strong> 接口时，需要使用该参数。</p></div></td><td><p>YOUR_LEASE_ID</p></td></tr><tr><td>Param</td><td><p>object</p></td><td><div><p>用于上传文件的 HTTP 请求参数。</p></div></td><td></td></tr><tr><td>Headers</td><td><p>any</p></td><td><div><p>需要放到 Header 中的 K-V 字段，K 和 V 均为字符串。</p><div><p>返回的 Content-Type 可能为空值，后续按照空值上传即可。</p></div></div></td><td><p>&quot;X-bailian-extra&quot;:&quot;YOUR_BAILIAN_EXTRA&quot;, &quot;Content-Type&quot;:&quot;application/pdf&quot;</p></td></tr><tr><td>Method</td><td><p>string</p></td><td><div><p>HTTP 调用方法，可能值为：</p><ul><li><p>PUT</p></li><li><p>POST</p></li></ul></div></td><td><p>PUT</p></td></tr><tr><td>Url</td><td><p>string</p></td><td><div><p>文件的上传 URL 地址。</p><div><p>该 URL 为预签名 URL，不支持 FormData 方式上传，需使用二进制方式上传。</p></div></div></td><td><p><a href="https://example-bucket.oss-cn-hangzhou.aliyuncs.com/YOUR_ACCOUNT_ID/YOUR_WORKSPACE_ID/example-file.pdf?Expires=1716699536&amp;OSSAccessKeyId=YOUR_ACCESS_KEY_ID&amp;Signature=YOUR_SIGNATURE">https://example-bucket.oss-cn-hangzhou.aliyuncs.com/YOUR_ACCOUNT_ID/YOUR_WORKSPACE_ID/example-file.pdf?Expires=1716699536&amp;OSSAccessKeyId=YOUR_ACCESS_KEY_ID&amp;Signature=YOUR_SIGNATURE</a></p></td></tr><tr><td>Type</td><td><p>string</p></td><td><div><p>文件的上传方式，可能值为：</p><ul><li><p>OSS.PreSignedURL</p></li><li><p>HTTP</p></li></ul></div></td><td><p>HTTP</p></td></tr><tr><td>Message</td><td><p>string</p></td><td><div><p>错误信息。</p></div></td><td><p>User not authorized to operate on the specified resource</p></td></tr><tr><td>RequestId</td><td><p>string</p></td><td><div><p>请求 ID。</p></div></td><td><p>YOUR_REQUEST_ID</p></td></tr><tr><td>Status</td><td><p>string</p></td><td><div><p>接口返回的状态码。</p></div></td><td><p>200</p></td></tr><tr><td>Success</td><td><p>boolean</p></td><td><div><p>接口调用是否成功，可能值为：</p><ul><li><p>true：成功。</p></li><li><p>false：失败。</p></li></ul></div></td><td><p>true</p></td></tr></tbody></table>
 
 <a id="示例"></a>
 
@@ -98,22 +98,24 @@ POST /{WorkspaceId}/datacenter/category/{CategoryId} HTTP/1.1
 
 `JSON`格式
 
+以下为成功响应结构示意，上传地址、租约、请求 ID、签名和请求头值均为占位符，实际上传时请使用本次调用返回的完整 URL 和请求头。`Code` 为响应字段占位符，请核对实际返回的 `Success` 和错误信息。
+
 <a id="code-block-2"></a>
 
 ```json
 {
-  "Code": "DataCenter.FileTooLarge",
+  "Code": "YOUR_RESPONSE_CODE",
   "Data": {
-    "FileUploadLeaseId": "1e6a159107384782be5e45ac4759b247.1719325231035",
+    "FileUploadLeaseId": "YOUR_LEASE_ID",
     "Param": {
-      "Headers": "\"X-bailian-extra\":\"MTAwNTQyNjQ5NTE2OTE3OA==\",\n\"Content-Type\":\"application/pdf\"",
+      "Headers": "\"X-bailian-extra\":\"YOUR_BAILIAN_EXTRA\",\n\"Content-Type\":\"application/pdf\"",
       "Method": "PUT",
-      "Url": "https://bailian-datahub-data-origin-prod.oss-cn-hangzhou.aliyuncs.com/1005426495169178/10024405/68abd1dea7b6404d8f7d7b9f7fbd332d.1716698936847.pdf?Expires=1716699536&OSSAccessKeyId=YOUR_ACCESS_KEY_ID&Signature=YOUR_SIGNATURE"
+      "Url": "https://example-bucket.oss-cn-hangzhou.aliyuncs.com/YOUR_ACCOUNT_ID/YOUR_WORKSPACE_ID/example-file.pdf?Expires=1716699536&OSSAccessKeyId=YOUR_ACCESS_KEY_ID&Signature=YOUR_SIGNATURE"
     },
     "Type": "HTTP"
   },
-  "Message": "User not authorized to operate on the specified resource",
-  "RequestId": "778C0B3B-xxxx-5FC1-A947-36EDD13606AB",
+  "Message": "",
+  "RequestId": "YOUR_REQUEST_ID",
   "Status": "200",
   "Success": true
 }

@@ -16,7 +16,7 @@ source_url: https://help.aliyun.com/zh/model-studio/style-repaint
 
 ## 模型概览
 
-<table><thead><tr><th rowspan="2"><p><strong>模型名称</strong></p></th><th rowspan="2"><p><strong>计费单价</strong></p></th><th colspan="2"><p><strong>限流（主账号与RAM子账号共享）</strong></p></th><th rowspan="2"><p><strong>免费额度</strong><a href="../../../test-1/new-free-quota.md">（查看）</a></p></th></tr><tr><th><p><strong>任务下发接口QPS限制</strong></p></th><th><p><strong>同时处理中任务数量</strong></p></th></tr></thead><tbody><tr><td><p>wanx-style-repaint-v1</p></td><td><p>0.12元/张</p></td><td><p>2</p></td><td><p>1</p></td><td><p>500张</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><p><strong>模型名称</strong></p></th><th rowspan="2"><p><strong>计费单价</strong></p></th><th colspan="2"><p><strong>限流（主账号与RAM子账号共享）</strong></p></th><th rowspan="2"><p><strong>免费额度</strong><a href="../../../test-1/new-free-quota.md">（查看）</a></p></th></tr><tr><th><p><strong>任务下发接口QPS限制</strong></p></th><th><p><strong>同时处理中任务数量</strong></p></th></tr></thead><tbody><tr><td><p>wanx-style-repaint-v1</p></td><td><p>0.12元/张</p></td><td><p>2</p></td><td><p>1</p></td><td><p>无免费额度</p></td></tr></tbody></table>
 
 <a id="快速开始"></a>
 
@@ -409,18 +409,8 @@ if __name__ == "__main__":
 **计费规则**
 
 -   计费项：按成功生成的 **图像张数** 计费，采用按量后付费模式。
-    
 -   计费公式：**费用 = 计费单价 × 图像张数**。
-    
--   抵扣顺序：优先消耗免费额度。额度用尽后，默认转为按量付费。
-    
-    -   您可开启“免费额度用完即停”功能，以避免免费额度耗尽后产生额外费用。详情请参见[免费额度](../../../test-1/new-free-quota.md)。
--   失败不计费：模型调用失败或处理错误不产生任何费用，也不消耗免费额度。
-    
-
-**免费额度**
-
-关于免费额度的领取、查询、使用方法等详情，请参见[免费额度](../../../test-1/new-free-quota.md)。
+-   失败不计费：模型调用失败或处理错误不产生任何费用。
 
 **调用量查询**
 
@@ -473,8 +463,3 @@ A：不可以，两者互斥，需选择其中一种模式：
 -   使用自定义风格：请提供风格参考图 URL（style\_ref\_url），并将 style\_index设置为 -1。
     
     > 若同时传入且未将 style\_index 设为 -1，系统可能默认采用预置风格，导致自定义风格不生效。
-    
-
-**Q：输出图像的尺寸是否与输入图像一致？**
-
-A：**不一致。** 输出图像会保持输入图像的宽高比，但会将短边固定为 1536 像素，长边按比例缩放。

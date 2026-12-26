@@ -80,17 +80,28 @@ WebSocket SDK 用法参见 [Python SDK](../../../_short/realtime-websocket-pytho
 
 语音检测配置。
 
+> **说明**
+>
+> 配置 qwen3.8-livetranslate-flash-realtime 的语音检测时，必须将参数放在 `session.audio.input.turn_detection` 下，请勿沿用 qwen3.5-livetranslate-flash-realtime 的顶层 `session.turn_detection` 写法。在 3.8 模型中传入顶层 `session.turn_detection` 时，服务端不会报错，`session.updated` 也会正常回显传入值，但该配置实际不生效，仍按 `session.audio.input.turn_detection` 的默认配置（`speaker_detection`）执行。从 3.5 迁移时，请将原 `session.turn_detection` 中的配置项移至 `session.audio.input.turn_detection` 对象内（不要再嵌套一层 `turn_detection`）。
+
 <a id="accordion-属性-5"></a>
 
 属性
 
 `type`string（可选）
 
-可选值：`speaker_detection`（默认，开启实时说话人分离）、`server_vad`（语音活动检测）。
+可选值：`speaker_detection`（默认，开启实时说话人分离）、`server_vad`（语音活动检测）。如需通过 `silence_duration_ms` 调整断句所需的静音时长，请将 `type` 设为 `server_vad`。
 
 `threshold`number（可选）
 
 检测阈值。使用 `speaker_detection` 时，用于区分静音和有效人声，低于阈值的声音会被过滤，不输入模型；取值固定为 `0.5`。
+
+`silence_duration_ms`integer（可选）
+
+语音结束后判定断句所需保持静音的最短时长，单位为毫秒（ms）。不同 `type` 模式下的行为不同：
+
+-   `server_vad` 模式：实际有效范围为 `200`～`2000`，不设置时默认按 `1000` 断句。设置大于 `2000`（如 `3000`、`6000`）时服务端不报错，实际按 `2000` 生效；设置小于 `200` 时服务端也不校验报错，仍建议按 `200`～`2000` 范围设置。
+-   `speaker_detection` 模式（默认）：请勿设置小于 `3000` 的值。设为 `2900` 及以下时，服务端可能不再响应（无回显、无报错且不处理音频）；设为 `3000` 或省略该参数可正常使用。如需精细控制断句时长，建议改用 `server_vad` 模式。
 
 `output`object（可选）
 
@@ -210,7 +221,7 @@ WebSocket SDK 用法参见 [Python SDK](../../../_short/realtime-websocket-pytho
 
 `turn_detection`object|null（可选）
 
-适用于 `qwen3.5-livetranslate-flash-realtime`。
+仅适用于 qwen3.5-livetranslate-flash-realtime。使用 qwen3.8-livetranslate-flash-realtime 时请改用 `session.audio.input.turn_detection`；在 3.8 模型中传入顶层 `session.turn_detection` 不会报错（`session.updated` 会正常回显），但配置不会生效。
 
 语音活动检测（VAD，Voice Activity Detection）配置，用于控制语音起止的检测方式：
 
@@ -289,6 +300,8 @@ VAD 检测灵敏度。值越低，越容易将微弱声音（包括背景噪音�
 
 #### qwen3.8-livetranslate-flash-realtime
 
+**默认模式（`speaker_detection`）**
+
 <a id="code-block"></a>
 
 ```json
@@ -335,13 +348,33 @@ VAD 检测灵敏度。值越低，越容易将微弱声音（包括背景噪音�
 }
 ```
 
+**自定义断句静音时长（`server_vad`）**
+
+<a id="code-block-2"></a>
+
+```json
+{
+  "type": "session.update",
+  "session": {
+    "audio": {
+      "input": {
+        "turn_detection": {
+          "type": "server_vad",
+          "silence_duration_ms": 1000
+        }
+      }
+    }
+  }
+}
+```
+
 <a id="qwen3-5-livetranslate-flash-realtime"></a>
 
 <a id="qwen3-5-livetranslate-flash-realtime-h4"></a>
 
 #### qwen3.5-livetranslate-flash-realtime
 
-<a id="code-block-2"></a>
+<a id="code-block-3"></a>
 
 ```json
 {
@@ -402,7 +435,7 @@ WebSocket 接入时，向输入音频缓冲区追加音频字节。服务端使�
 
 Base64 编码的音频数据。
 
-<a id="code-block-3"></a>
+<a id="code-block-4"></a>
 
 ```json
 {
@@ -426,7 +459,7 @@ Base64 编码的音频数据。
 
 事件类型，固定为`input_audio_buffer.commit`。
 
-<a id="code-block-4"></a>
+<a id="code-block-5"></a>
 
 ```json
 {
@@ -447,7 +480,7 @@ Base64 编码的音频数据。
 
 事件类型，固定为`input_audio_buffer.clear`。
 
-<a id="code-block-5"></a>
+<a id="code-block-6"></a>
 
 ```json
 {
@@ -482,7 +515,7 @@ WebSocket 接入时，将图像数据添加到图像缓冲区。图像可来自�
 
 Base64 编码的图像数据。
 
-<a id="code-block-6"></a>
+<a id="code-block-7"></a>
 
 ```json
 {
@@ -509,7 +542,7 @@ Base64 编码的图像数据。
 
 事件类型，固定为`session.finish`。
 
-<a id="code-block-7"></a>
+<a id="code-block-8"></a>
 
 ```json
 {

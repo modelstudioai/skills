@@ -64,6 +64,7 @@ Grok Build 原名为 Cursor，Grok Build 与 Cursor 指同一个工具。
 | --- | --- |
 | auto | 推理模型、文本生成<br><br>平台提供的智能模型，按请求内容自动匹配底层模型，兼顾效果与成本。 |
 | qwen4-max | 推理模型、视觉理解、文本生成 |
+| qwen4-35b-a3b | 推理模型、视觉理解、文本生成 |
 | qwen3.8-max | 推理模型、视觉理解、文本生成 |
 | qwen3.8-flash | 推理模型、视觉理解、文本生成 |
 | qwen3.7-max | 推理模型、文本生成 |
@@ -163,6 +164,23 @@ Grok Build 原名为 Cursor，Grok Build 与 Cursor 指同一个工具。
 | 网页抓取 | web\_extractor |
 | 代码解释器 | code\_interpreter |
 
+<a id="api-key-管理"></a>
+
+<a id="tpp01-h-api-key"></a>
+
+## API Key 管理
+
+个人版每个阿里云账号最多创建 5 个 API Key。第一个 API Key 为主 API Key，后续创建的为副 API Key，全部 API Key 共享当前订阅的 Credits 额度。
+
+-   **入口**：登录控制台，在**我的订阅**页面的**套餐专属 API Key**区域查看主 API Key，点击**全部API Key**进入[API Key 管理页](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。API Key 管理页的 Token Plan 个人版页签展示全部 API Key。
+-   **创建**：点击**创建API-KEY**，填写名称（必填，最长 128 个字符）和描述（可选），点击**确定**。创建后的 API Key 只在成功弹窗中完整显示一次，请先复制保存。按钮显示当前已创建数量，达到 5 个后置灰并提示 `最多可创建5个Key`。
+-   **编辑**：点击 API Key 行的**编辑**，修改名称和描述。
+-   **重置**：点击**重置**重置当前 API Key。重置后旧 Key 立即失效，新 Key 只显示一次；重置主 API Key 不影响副 API Key。
+-   **删除**：副 API Key 支持删除，删除后无法找回，使用该 API Key 的应用将无法访问；主 API Key 不可删除。
+-   **用量**：API Key 用量按订阅维度统计，不区分单个 API Key。
+
+重置或删除 API Key 前，请确认仍在使用该 API Key 的工具，并在操作后更新工具中的配置。
+
 <a id="订阅管理"></a>
 
 <a id="tpp01-h-sub-mgmt"></a>
@@ -202,4 +220,4 @@ Grok Build 原名为 Cursor，Grok Build 与 Cursor 指同一个工具。
 
 -   个人版暂不支持退订。
 -   个人版不支持降配，如需更换为更低档位，可在订阅到期后重新购买。
--   订阅到期后 API Key 变为不可用；重新购买成功后，原 API Key 恢复可用，无需在工具中重新配置。
+-   订阅到期后全部 API Key 变为不可用；重新购买成功后，全部 API Key 恢复可用，无需在工具中重新配置。

@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/happyoyster-web-sdk-integrat
 
 ## 最小接入示例
 
-如果你已经从服务端拿到了百炼临时 api-key `token` 和 Travel `ticket`，前端接入 SDK 的最小链路大致如下：
+本例使用 Adventure 1.5。请从业务服务端获取百炼临时 API Key 的 `token` 和体验凭证 `ticket`。`ticket` 对应的世界必须使用同一模型创建。
 
 <a id="code-block"></a>
 
@@ -23,7 +23,7 @@ import { HappyOysterEngine, isSdkError } from "@happy-oyster/js-sdk";
 
 const engine = new HappyOysterEngine({
   APIHost: "open-platform.example.com",
-  model: "happyoyster-1.0-adventure", // 必填；此处以 Adventure 模型为例
+  model: "happyoyster-1.5-adventure",
   logLevel: "warn",
 });
 
@@ -33,7 +33,7 @@ const videoElement = document.querySelector("video") as HTMLVideoElement;
 const travel = engine.createTravel({
   ticket,
   videoElement,
-  maxExperienceTimeSec: 90, // 可选，仅 Adventure 生效：60 / 90 / 120
+  maxExperienceTimeSec: 90,
 });
 
 const offStatus = travel.on("statusChanged", (status) => {
@@ -47,7 +47,9 @@ const offError = travel.onError((error) => {
 
 try {
   await travel.start();
-  // running 后再通过 travel.can(action) 开放操控或 Directing 输入。
+  if (travel.can("sendInstruct")) {
+    await travel.sendInstruct({ content: "镜头转向前方的城堡" });
+  }
 } finally {
   offStatus();
   offError();
@@ -137,7 +139,7 @@ Adventure、Directing 和角色演绎可以先按下表理解：
 
 | 模式 | 主要能力 | 常见场景 | 注意点 |
 | --- | --- | --- | --- |
-| Adventure（`1`） | `sendCommand()` | 键盘、摇杆、按钮等实时操控 | 只在 `running` 后发送；`maxExperienceTimeSec` 仅对该模式生效 |
+| Adventure（`1`） | `sendCommand()`、`sendInstruct()` | 键盘、摇杆、按钮等实时操控、自然语言提示词 (Adventure 1.5) | 仅在 `running` 时调用 `sendCommand()`。发送提示词前请检查 `travel.can("sendInstruct")`。 |
 | Directing（`2`） | `sendInstruct()`、`pause()`、`resume()`、`rewind()` | 用自然语言推进剧情、控制播放节奏 | 暂停、恢复和回退由会话能力决定；先用 `travel.can(action)` 判断 |
 | 角色演绎（`3`） | `sendInstruct()`、`pause()`、`resume()` | 演出型体验与画幅配置 | 暂停、恢复由会话能力决定；不支持 `rewind()`，且 `scriptlist` 不支持 `sendInstruct()` |
 
@@ -261,6 +263,8 @@ idle ──start()──► prepare ──video 可播放──► running ⇄ p
 
 -   `createTravel({ ticket, videoElement })` — `ticket` 为单次 Travel 凭证，`videoElement` 在此时传入
 -   先注册 `statusChanged` / `onError`，再 `await travel.start()`，保证错误和状态感知
+-   `maxExperienceTimeSec`：Adventure 1.0 仅支持 60、90、120 秒；1.5 支持 60 至 600 秒之间的任意整数（含两端）。以 `start()` 返回的实际时长（正整数秒）为准，可能与请求值不同。服务端未返回有效时长时为 `null`。
+-   `model`：会话模型标识。可从 `start()` 的返回值、`travelInfoReady` 事件或 `travel.getInfo()` 读取。服务端未返回时为 `null`。
 
 **推荐**
 
@@ -347,7 +351,7 @@ idle ──start()──► prepare ──video 可播放──► running ⇄ p
 | 事件 | 用途 |
 | --- | --- |
 | `statusChanged` | 状态展示、画面就绪判断（`running`）、按钮 enable/disable |
-| `travelInfoReady` | RTC 连接前获取 `encryptedTravelId`、模式、首帧、体验时长与 角色演绎画幅；也可用 `travel.getInfo()` 读取 |
+| `travelInfoReady` | RTC 连接前获取 `encryptedTravelId`、`model`、模式、首帧、体验时长与 角色演绎画幅；也可用 `travel.getInfo()` 读取 |
 | `firstFrameGenerated` | 有非空首帧时，在 `travelInfoReady` 后触发；可用于在 `prepare` 阶段展示占位图 |
 | `error`（via `onError`） | 日志、toast、触发 token 刷新 |
 
@@ -392,6 +396,8 @@ SDK 最多约每 42ms（约 24FPS）发送一次指令：距上次发送已超�
 await travel.sendCommand({ interaction: "Jump" });
 ```
 
+请按模型版本选择[支持的动作](../model-api-reference/world-model-api-reference/happyoyster/client-sdk/happyoyster-adventure-control-commands.md#ho-adventure-actions)。
+
 **持续动作**
 
 移动、持续转动视角等动作，按住期间应持续调用。前端应用无需自行按 42ms 节流，SDK 会将高频调用合并为约 24FPS 的发送频率；松开时应显式发送一次 `None` 复位：
@@ -411,20 +417,21 @@ void travel.sendCommand({ translation: "None" });
 -   `prepare` 阶段大量发送
 -   用 sendCommand 发送自然语言实时导演内容
 
-<a id="sendinstruct-实时导演指令"></a>
+<a id="sendinstruct-自然语言提示词"></a>
 
 <a id="ho-bp-cmd-instruct-h"></a>
 
-### sendInstruct（实时导演指令）
+### sendInstruct（自然语言提示词）
 
 **必须**
 
--   Directing（模式 `2`）或 角色演绎（模式 `3`，非 `scriptlist`）会话；`await travel.sendInstruct({ content })`
+-   Adventure 1.5、实时导演和角色演绎支持发送提示词。
+-   会话须处于 `running` 或 `paused` 状态，且不能为 `scriptlist`。调用前请检查 `travel.can("sendInstruct")`。 `await travel.sendInstruct({ content })`
 
 **推荐**
 
 -   发送前检查 content 非空，防止重复提交
--   根据返回的 `accepted` 等字段反馈用户
+-   `sendInstruct()` 返回 `Promise<void>`。请求成功时 Promise 状态变为 `fulfilled`，失败时变为 `rejected`。
 
 <a id="常见问题与排障"></a>
 

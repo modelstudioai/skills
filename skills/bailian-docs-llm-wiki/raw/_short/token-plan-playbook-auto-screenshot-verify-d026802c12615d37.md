@@ -2,9 +2,27 @@
 source_url: https://help.aliyun.com/zh/model-studio/token-plan-playbook-auto-screenshot-verify
 ---
 
-# 截图查证 · 看图联网下结论一次跑完
+# 截图事实核查与联网查证
 
 一个 model=auto 请求自动完成图片观察、联网查证与综合结论，夸大说法当场被揪出。
+
+[
+
+**购买套餐**
+
+选择适合的 Token Plan 套餐。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/overview)[
+
+**获取 API Key**
+
+购买后在控制台获取 API Key。
+
+
+
+](https://bailian.console.aliyun.com/cn-beijing/subscription/token-plan/personal)
 
 活动海报靠不靠谱、社区通知是不是真的——过去需要拼接两步（看图模型不联网、联网模型不看图），现在一个 `model=auto` 请求即可自动完成“图片观察 → 联网查证 → 综合结论”。本篇以两张虚构海报跑通，方法同样适用于通知、公告、截图类信息的真实性核查。
 

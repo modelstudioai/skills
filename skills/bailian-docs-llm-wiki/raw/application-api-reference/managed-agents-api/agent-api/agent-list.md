@@ -152,7 +152,7 @@ data\[\] Agent 对象字段
 
 `type`string
 
-`builtin_toolkit` 或 `mcp_toolkit`
+`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`
 
 `default_config`object
 
@@ -252,7 +252,7 @@ Advisor 同步咨询配置；仅返回 `type` 与 `model`。未配置或已关�
 
 `type`string
 
-`builtin_toolkit` 或 `mcp_toolkit`
+`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`
 
 `default_config`object
 

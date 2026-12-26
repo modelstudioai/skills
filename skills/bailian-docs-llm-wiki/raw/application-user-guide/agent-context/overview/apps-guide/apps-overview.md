@@ -110,7 +110,7 @@ Connector 支持的全部 App、各自的接入方式与准备条件。
 
 ## 通过授权窗口连接的 App
 
-这类 App 不弹对话框，而是新开一个独立窗口，在对方系统里完成授权。
+以下第三方 App 新开一个独立窗口，在对方系统里完成授权，无需填写连接对话框。
 
 | App | 用途 | 需要准备 |
 | --- | --- | --- |
@@ -119,6 +119,24 @@ Connector 支持的全部 App、各自的接入方式与准备条件。
 | [Flomo](flomo.md) | 访问 flomo 笔记 | 浏览器能访问 flomo，授权时登录 flomo 账号 |
 | [GitHub](github.md) | 访问 GitHub 代码仓库与协作内容 | 浏览器能访问 GitHub，授权时登录 GitHub 账号 |
 | [Notion](notion.md) | 访问 Notion 工作区内容 | 浏览器能访问 Notion，授权时登录 Notion 账号 |
+
+<a id="阿里云产品-app-阿里云官方-oauth"></a>
+
+### 阿里云产品 App（阿里云官方 OAuth）
+
+这类管理和运维 App 无需创建身份验证配置。首次连接时，通过阿里云官方 OAuth 应用 `official-api-mcp-server`（应用名称为 `alibabacloud-api-mcp-server`）完成一次账号授权，选择目标地域和实例 ID 即可创建实例。后续连接其他同类 App 时会自动复用已授权账号，无需再次弹窗授权。
+
+| App | 用途 | 需要准备 |
+| --- | --- | --- |
+| 阿里云SLS | 查询日志项目、日志库、索引配置及日志检索分析等 | 目标地域及 SLS 实例 ID |
+| 阿里云MSE Nacos | 查询集群状态、Nacos 配置列表、变更历史、灰度配置及监听者等 | 目标地域及 MSE Nacos 实例 ID |
+| 阿里云RocketMQ 5.0管理 | 管理和查询 RocketMQ 5.0 实例及资源信息等 | 目标地域及 RocketMQ 5.0 实例 ID |
+| 阿里云PolarDB-X 2.0管理 | 管理和查询 PolarDB-X 2.0 实例运维信息等 | 目标地域及 PolarDB-X 2.0 实例 ID |
+| 阿里云SchedulerX任务调度 | 管理和查询 SchedulerX 调度任务及执行状态等 | 目标地域及 SchedulerX 实例 ID |
+
+> **说明**
+>
+> **阿里云账号（主账号）** 可直接授权。**RAM 用户** 首次连接任意此类 App 前，除已授予相关 RAM 权限策略外，还需由主账号或 RAM 管理员在 RAM 控制台为该用户分配一次官方 OAuth 应用 `alibabacloud-api-mcp-server`。此分配对所有通过阿里云官方 OAuth 接入的阿里云产品 App 均生效，详见[阿里云产品 App（RAM 官方 OAuth 应用分配）](../auth-guide/oauth.md#aliyun-official-oauth)。
 
 > **说明**
 >

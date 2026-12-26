@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/voice-clone-design-http-api
 
 先[获取 API Key](../model-api-reference/preparations/get-api-key.md)并[配置环境变量](../model-api-reference/preparations/get-api-key.md#20b17d4430qvt)。请求示例读取 `DASHSCOPE_API_KEY`。使用不同 API 管理同一音色时，请使用同一账号。
 
-SDK 定义另见 [Java SDK](voice-clone-java-sdk-d83b31cde2e2050b.md) 和 [Python SDK](voice-clone-python-sdk-e1dda5eb4e730d8e.md)。
+SDK 定义另见 [Java SDK](voice-clone-java-sdk-d83b31cde2e2050b.md)、[Go SDK](voice-clone-go-sdk-b9a710411d4428d0.md) 和 [Python SDK](voice-clone-python-sdk-e1dda5eb4e730d8e.md)。
 
 <a id="接口地址"></a>
 

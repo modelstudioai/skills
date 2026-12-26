@@ -40,19 +40,19 @@ Extract 可以处理音频或视频吗？
 
 提交任务后为什么没有立即返回结果？
 
-Parse 和 Extract 都是异步任务。已定稿 REST 协议规定提交响应返回 `biz_id`，结果响应返回 `processing`、`success` 或 `failed` 状态；正式生产入口发布后，只有状态为 `success` 才能获取最终结果。
+Parse 和 Extract 都是异步任务。提交任务后进入 `init` 状态，并返回 `biz_id`。`init` 和 `processing` 状态均需继续轮询，直到 `success` 或 `failed`。只有状态为 `success` 才能获取最终结果。
 
 <a id="accordion-如何排查失败任务"></a>
 
 如何排查失败任务？
 
-正式 REST 入口发布后，调用方应使用原 `biz_id` 查询结果，并记录 `request_id`、错误码和 `config_id`。参数、格式或 Schema 错误应先修正请求。控制台任务则从“任务记录”界面查看页面提供的信息。
+调用方应使用原 `biz_id` 查询结果，并记录 `request_id`、错误码和 `config_id`。参数、格式或 Schema 错误应先修正请求。控制台任务则从“任务记录”界面查看页面提供的信息。
 
 <a id="accordion-parseresult-可以复用多久"></a>
 
 ParseResult 可以复用多久？
 
-当前可复用的图文 ParseResult 保留 7天。结果下载地址可能更早过期，请以接口返回的过期时间为准。
+任务记录保存 30 天，API 可查询的解析结果保留 7 天，使用 `parsed_file_biz_id` 复用图文解析结果的期限为 7 天，结果下载链接有效期为 36 小时。
 
 <a id="accordion-extract-返回-missing-或-conflict-是否代表任务失败"></a>
 

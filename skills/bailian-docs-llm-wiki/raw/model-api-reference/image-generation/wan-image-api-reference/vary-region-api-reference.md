@@ -23,6 +23,10 @@ source_url: https://help.aliyun.com/zh/model-studio/vary-region-api-reference
 
 <a id="0594943e081vt"></a>
 
+<a id="45b31d4f7bk24"></a>
+
+<a id="b8457b7223zhp"></a>
+
 ## 模型概览
 
 **模型效果示意**
@@ -37,9 +41,7 @@ source_url: https://help.aliyun.com/zh/model-studio/vary-region-api-reference
 
 **模型说明**
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>计费单价</strong></th><th colspan="2"><strong>限流（主账号与RAM子账号共用）</strong></th><th rowspan="2"><p><strong>免费额度</strong><a href="../../../model-user-guide/test-1/new-free-quota.md">（查看）</a></p></th></tr><tr><th><strong>任务下发接口QPS限制</strong></th><th><strong>同时处理中任务数量</strong></th></tr></thead><tbody><tr><td><p>wanx-x-painting</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../../../model-user-guide/model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../../../model-user-guide/use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>2</p></td><td><p>1</p></td><td><p>500张</p></td></tr></tbody></table>
-
-更多说明请参见[模型计费及限流说明](vary-region-api-reference.md#b8457b7223zhp)。
+<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>计费单价</strong></th><th colspan="2"><strong>限流（主账号与RAM子账号共用）</strong></th><th rowspan="2"><strong>免费额度</strong></th></tr><tr><th><strong>任务下发接口QPS限制</strong></th><th><strong>同时处理中任务数量</strong></th></tr></thead><tbody><tr><td><p>wanx-x-painting</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../../../model-user-guide/model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../../../model-user-guide/use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>2</p></td><td><p>1</p></td><td><p>500 张。主账号与 RAM 用户共享额度，仅成功生成的图片消耗额度。</p></td></tr></tbody></table>
 
 <a id="前提条件"></a>
 
@@ -76,7 +78,7 @@ source_url: https://help.aliyun.com/zh/model-studio/vary-region-api-reference
 
 `POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/image2image/image-synthesis`
 
-<table><tbody><tr><td><a id="afcd41d2b57zf"></a><h4>请求参数</h4><a id="040b1c0e468bz"></a><h5>请求头（Headers）</h5><p><strong>Content-Type</strong><code>string</code><strong>（必选）</strong></p><p>请求内容类型。此参数必须设置为<code>application/json</code>。</p><p><strong>Authorization</strong><code>string</code><strong>（必选）</strong></p><p>请求身份认证。接口使用阿里云百炼API Key进行身份认证。示例值：Bearer sk-xxxx。</p><p><strong>X-DashScope-Async</strong><code>string</code><strong>（必选）</strong></p><p>异步处理配置参数。HTTP请求只支持异步，<strong>必须设置为</strong><code>enable</code>。</p><div><div><p><strong>重要</strong>缺少此请求头将报错：“current user api does not support synchronous calls”。</p></div></div><a id="66a778d4fbfub"></a><h5>请求体（Request Body）</h5><p><strong>model</strong><code>string</code><strong>（必选）</strong></p><p>模型名称。示例值：wanx-x-painting。</p><p><strong>input</strong><code>object</code><strong>（必选）</strong></p><p>输入的基本信息，如提示词、图像URL等。</p><a id="accordion-属性"></a><section><p>属性</p><div><p><strong>prompt</strong><code>string</code><strong>（必选）</strong></p><p>正向提示词，用来描述生成图像中期望包含的元素和视觉特点。</p><p>支持中英文，长度不超过75个字符，超过部分会自动截断。</p><p><strong>base_image_url</strong><code>string</code><strong>（必选）</strong></p><p>输入图像URL地址，不支持填写图像Base64数据。</p><p>URL 需为公网可访问的地址，并支持 HTTP 或 HTTPS 协议。您也可在此<a href="../../more-about-models/get-temporary-file-url.md">获取临时公网URL</a>。</p><p>图像限制：</p><ul><li>图像格式：JPG、JPEG、PNG、BMP。</li><li>图像分辨率：大于256×256像素，小于4096×4096像素。</li><li>图像大小：不超过10MB。</li><li>URL地址中不能包含中文字符。</li></ul><p><strong>mask_image_url</strong><code>string</code><strong>（必选）</strong></p><p>用户标记涂抹区域的图像URL地址，需要和base_image_url图像分辨率保持一致。不支持填写图像Base64数据。</p><p>URL 需为公网可访问的地址，并支持 HTTP 或 HTTPS 协议。您也可在此<a href="../../more-about-models/get-temporary-file-url.md">获取临时公网URL</a>。</p><p>图像限制：</p><ul><li>图像格式：JPG、JPEG、PNG、BMP。</li><li>图像分辨率：大于256×256像素，小于4096×4096像素。</li><li>图像大小：不超过10MB。</li><li>URL地址中不能包含中文字符。</li></ul><p>您可以使用PS或者其他图像编辑工具在原图上涂抹获得掩码图像。</p></div></section><p><strong>parameters</strong><code>object</code>（可选）</p><p>图像处理参数。</p><a id="accordion-属性-2"></a><section><p>属性</p><div><p><strong>style</strong><code>string</code>（可选）</p><p>输出图像的风格。目前支持以下风格取值：</p><ul><li>&lt;auto&gt;： 默认。</li><li>&lt;3d cartoon&gt;：3D卡通。</li><li>&lt;anime&gt;：动画。</li><li>&lt;oil painting&gt;： 油画。</li><li>&lt;watercolor&gt;：水彩。</li><li>&lt;sketch&gt;：素描。</li><li>&lt;chinese painting&gt;：中国画。</li><li>&lt;flat illustration&gt;：扁平插画。</li></ul><p><strong>size</strong><code>string</code>（可选）</p><p>输出图像的分辨率。目前支持3种图像分辨率：</p><ul><li>1024*1024：默认值。</li><li>720*1280</li><li>1280*720</li></ul><p><strong>n</strong><code>integer</code>（可选）</p><p>生成图片的数量。取值范围为1~4张，默认为1。</p><p><strong>mask_color</strong><code>array</code>（可选）</p><p>RGB颜色数值列表，用于指定掩码图片中表示涂改区域的颜色。默认值为[]。</p><p>当该字段为空，默认对掩码图片进行二值化处理（处理后白色代表涂抹区域）。当该字段非空时，表示RGB颜色数值列表，代表一种或多种颜色。这些RGB颜色所描绘的区域即为涂改区域，如[0,0,0]和[134,134,134]，而未被指定的颜色则视为背景色。</p><p>示例值：[[0, 0, 0], [134, 134, 134]]。</p></div></section></td><td><a id="sec-tabs"></a><section><a id="图像局部重绘"></a><section><a id="图像局部重绘-h4"></a><h4>图像局部重绘</h4><a id="code-block"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/image2image/image-synthesis' \
+<table><tbody><tr><td><a id="afcd41d2b57zf"></a><h4>请求参数</h4><a id="040b1c0e468bz"></a><h5>请求头（Headers）</h5><p><strong>Content-Type</strong><code>string</code><strong>（必选）</strong></p><p>请求内容类型。此参数必须设置为<code>application/json</code>。</p><p><strong>Authorization</strong><code>string</code><strong>（必选）</strong></p><p>请求身份认证。接口使用阿里云百炼API Key进行身份认证。示例值：Bearer sk-xxxx。</p><p><strong>X-DashScope-Async</strong><code>string</code><strong>（必选）</strong></p><p>异步处理配置参数。HTTP请求只支持异步，<strong>必须设置为</strong><code>enable</code>。</p><div><div><p><strong>重要</strong>缺少此请求头将报错：“current user api does not support synchronous calls”。</p></div></div><a id="66a778d4fbfub"></a><h5>请求体（Request Body）</h5><p><strong>model</strong><code>string</code><strong>（必选）</strong></p><p>模型名称。示例值：wanx-x-painting。</p><p><strong>input</strong><code>object</code><strong>（必选）</strong></p><p>输入的基本信息，如提示词、图像URL等。</p><a id="accordion-属性"></a><section><p>属性</p><div><p><strong>prompt</strong><code>string</code><strong>（必选）</strong></p><p>正向提示词，用来描述生成图像中期望包含的元素和视觉特点。</p><p>支持中英文，长度不超过75个字符，超过部分会自动截断。</p><p><strong>base_image_url</strong><code>string</code><strong>（必选）</strong></p><p>输入图像URL地址，不支持填写图像Base64数据。</p><p>URL 需为公网可访问的地址，并支持 HTTP 或 HTTPS 协议。您也可在此<a href="../../more-about-models/get-temporary-file-url.md">获取临时公网URL</a>。</p><p>图像限制：</p><ul><li>图像格式：JPG、JPEG、PNG、BMP。</li><li>图像分辨率：大于256×256像素，小于4096×4096像素。</li><li>图像大小：不超过10MB。</li><li>URL地址中不能包含中文字符。</li></ul><p><strong>mask_image_url</strong><code>string</code><strong>（必选）</strong></p><p>标记涂抹区域的掩码图 URL。掩码图的分辨率必须与 <code>base_image_url</code> 指定的原图一致，不支持传入 Base64 数据。掩码图的背景不必为白色，可通过 <code>mask_color</code> 指定涂抹区域的颜色。</p><p>URL 需为公网可访问的地址，并支持 HTTP 或 HTTPS 协议。您也可在此<a href="../../more-about-models/get-temporary-file-url.md">获取临时公网URL</a>。</p><p>图像限制：</p><ul><li>图像格式：JPG、JPEG、PNG、BMP。</li><li>图像分辨率：大于256×256像素，小于4096×4096像素。</li><li>图像大小：不超过10MB。</li><li>URL地址中不能包含中文字符。</li></ul><p>您可以使用PS或者其他图像编辑工具在原图上涂抹获得掩码图像。</p></div></section><p><strong>parameters</strong><code>object</code>（可选）</p><p>图像处理参数。</p><a id="accordion-属性-2"></a><section><p>属性</p><div><p><strong>style</strong><code>string</code>（可选）</p><p>输出图像的风格。目前支持以下风格取值：</p><ul><li>&lt;auto&gt;： 默认。</li><li>&lt;3d cartoon&gt;：3D卡通。</li><li>&lt;anime&gt;：动画。</li><li>&lt;oil painting&gt;： 油画。</li><li>&lt;watercolor&gt;：水彩。</li><li>&lt;sketch&gt;：素描。</li><li>&lt;chinese painting&gt;：中国画。</li><li>&lt;flat illustration&gt;：扁平插画。</li></ul><p><strong>size</strong><code>string</code>（可选）</p><p>输出图像的分辨率。目前支持3种图像分辨率：</p><ul><li>1024*1024：默认值。</li><li>720*1280</li><li>1280*720</li></ul><p><strong>n</strong><code>integer</code>（可选）</p><p>生成图片的数量。取值范围为1~4张，默认为1。</p><p><strong>mask_color</strong><code>array</code>（可选）</p><p>RGB颜色数值列表，用于指定掩码图片中表示涂改区域的颜色。默认值为[]。</p><p>当该字段为空，默认对掩码图片进行二值化处理（处理后白色代表涂抹区域）。当该字段非空时，表示RGB颜色数值列表，代表一种或多种颜色。这些RGB颜色所描绘的区域即为涂改区域，如[0,0,0]和[134,134,134]，而未被指定的颜色则视为背景色。</p><p>示例值：[[0, 0, 0], [134, 134, 134]]。</p></div></section></td><td><a id="sec-tabs"></a><section><a id="图像局部重绘"></a><section><a id="图像局部重绘-h4"></a><h4>图像局部重绘</h4><a id="code-block"></a><pre class="language-bash"><code>curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/image2image/image-synthesis' \
 --header 'X-DashScope-Async: enable' \
 --header &quot;Authorization: Bearer $DASHSCOPE_API_KEY&quot; \
 --header 'Content-Type: application/json' \
@@ -651,6 +653,10 @@ public class Main {
 }
 ```
 
+<a id="6af451b0a1ykp"></a>
+
+如果涂抹区域外的画面也发生了变化，可改用[通用图像编辑](wanx-image-edit-api-reference.md)的局部重绘功能（`function=description_edit_with_mask`）。
+
 <a id="错误码"></a>
 
 <a id="OajFO"></a>
@@ -658,57 +664,3 @@ public class Main {
 ## 错误码
 
 如果模型调用失败并返回报错信息，请参见[错误码](../../preparations/error-code.md)进行解决。
-
-<a id="常见问题"></a>
-
-<a id="45b31d4f7bk24"></a>
-
-## 常见问题
-
-<a id="模型计费及限流说明"></a>
-
-<a id="b8457b7223zhp"></a>
-
-### 模型计费及限流说明
-
-**免费额度**
-
--   额度说明：免费额度是指模型成功生成的输出图片数量。输入图片及模型处理失败的情况不占用免费额度。
--   领取方式：开通阿里云百炼大模型服务后自动发放，有效期90天。
--   使用账号：阿里云主账号与其RAM子账号共享免费额度。
--   更多详情请参见[新人免费额度](../../../model-user-guide/test-1/new-free-quota.md)。
-
-**限时免费**
-
--   当计费为限时免费时，表示该模型处于公测阶段，免费额度用尽后不可使用。
-
-**计费说明**
-
--   当计费有明确单价时，如0.2元/秒，表示该模型已商业化，免费额度用尽或过期后需付费使用。
--   计费项：只对模型成功生成的输出图片进行收费，其余情况暂不计费。
--   付费方式：由阿里云主账号统一付费。RAM子账号不能独立计量计费，必须由所属的主账号付费。如果您需要查询账单信息，请前往阿里云控制台[账单概览](https://billing-cost.console.aliyun.com/finance/month-bill/account)。
--   充值途径：您可以在阿里云控制台[费用与成本](https://billing-cost.console.aliyun.com/home?spm=a2c4g.11186623.0.0.2d543048F4KRQP)页面进行充值。
--   模型调用情况：您可以前往阿里云百炼的[模型监控](https://bailian.console.aliyun.com/cn-beijing/model/telemetry)查看模型调用量及调用次数。
--   更多计费问题请参见[计费项](https://help.aliyun.com/zh/model-studio/billing-for-model-studio)。
-
-**限流**
-
--   限流说明：阿里云主账号与其RAM子账号共享限流限制。
-
-<a id="图像局部重绘api通用问题"></a>
-
-<a id="6af451b0a1ykp"></a>
-
-### 图像局部重绘API通用问题
-
-1.  **输入图像的掩码图像（mask\_image）有什么限制？**
-    -   只能使用图像URL地址，暂不支持填写图像Base64数据。
-    -   需要和输入图像的分辨率保持一致。
-    -   文档中的示例掩码图像为白色背景，实际上，掩码图像并不要求必须为白色背景，可以通过`mask_color`字段指定其他颜色。
-2.  **如何获得输入图像的掩码图像？**
-    
-    您可以使用PS或者其他图像编辑工具在原图上涂抹获得掩码图像。
-    
-3.  **使用图像局部重绘功能时，若涂抹区域外的图片输出效果不理想，应如何处理？**
-    
-    建议您使用[通用图像编辑](wanx-image-edit-api-reference.md)的局部重绘功能重新生成。

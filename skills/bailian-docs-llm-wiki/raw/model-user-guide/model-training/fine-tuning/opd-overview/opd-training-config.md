@@ -14,7 +14,7 @@ OPD 训练提交时需配置教师模型与超参。本文给出三种提交方�
 
 ## 提交训练任务
 
-三种提交方式，灵活度递增。配置优先级：`__init__()`（SDK 初始化函数）默认值 < YAML < `run()` 运行时参数（后者覆盖前者）。传入 `teacher_model` 触发蒸馏。
+三种提交方式，灵活度递增。配置优先级：`__init__()`（SDK 初始化函数）默认值 < YAML < `run()` 运行时参数（后者覆盖前者）。传入 `teacher_model` 触发蒸馏；训练方式（全参 `pg_opd` / 高效 `pg_opd_lora`）的选择规则见[配置教师模型](#opd-teacher)。
 
 <a id="推荐-一步完成-run"></a>
 
@@ -38,7 +38,7 @@ client = AgenticRL()                                        # 初始化训练客
 result = await client.run(                                  # 异步提交：注册函数→上传数据→提交任务
     job_name="my-opd-job",
     model="qwen3.5-9b",                        # 学生模型（训练对象，被蒸馏的学生）
-    teacher_model="qwen3.5-397b-a17b",         # 教师模型，OPD 唯一新增参数；传入即触发蒸馏
+    teacher_model="qwen3.5-397b-a17b",         # 教师模型，传入即触发蒸馏；默认全参，高效训练经 YAML 指定 training.type
     training_datasets=[TrainingDataset(        # 训练集：FILE_ID 方式由 SDK 自动上传并换 file_id
         data_source_type=DataSourceType.FILE_ID,
         file_name="./data/train.jsonl")],
@@ -82,7 +82,15 @@ result = await client.run(                                  # 异步提交：注
 
 ### YAML 配置
 
-适合多次实验或管理多组参数，通过 `teacher_model` 字段指定教师模型。
+适合多次实验或管理多组参数，通过 `teacher_model` 字段指定教师模型、`training.type` 指定训练方式（省略时默认全参）。
+
+<a id="sec-tabs"></a>
+
+<a id="全参训练-pg-opd"></a>
+
+<a id="全参训练-pg-opd-h4"></a>
+
+#### 全参训练（pg\_opd）
 
 <a id="code-block-2"></a>
 
@@ -117,7 +125,7 @@ functions:                                     # 不传 Rollout 组件即 Model 
       max_capacity: 30                         # 最大实例数（弹性上限）
 
 training:
-  type: "pg_opd"                               # OPD 训练类型；传 teacher_model 后自动置此值，无需手填
+  type: "pg_opd"                               # 全参训练；可省略（省略时默认 pg_opd）
   hyper_parameters:
     algorithm: "gspo"                          # 训练算法
     learning_rate: 1e-6                         # 学习率，OPD 起点低于 SFT
@@ -130,15 +138,55 @@ training:
     mtu_capacity: 24                           # 容量
 ```
 
-加载并执行：
+<a id="高效训练-pg-opd-lora"></a>
+
+<a id="高效训练-pg-opd-lora-h4"></a>
+
+#### 高效训练（pg\_opd\_lora）
 
 <a id="code-block-3"></a>
 
 ```text
+## pg_opd_lora.yaml（LoRA 纯蒸馏示例，随示例包附带；切换教师时换用 pg_opd_lora_max.yaml 并同步切换资源）
+name: "service-intent-opd-lora"
+model:
+  name: "qwen3.5-27b"                          # 学生模型
+teacher_model: "qwen3.8-flash"                 # 教师模型；Max 教师为 qwen3.8-max
+datasets:
+  - type: "training"
+    data_source_type: "file_id"
+    file_name: "./data/train.jsonl"
+  - type: "validation"
+    data_source_type: "file_id"
+    file_name: "./data/validation.jsonl"
+training:
+  type: "pg_opd_lora"                          # 高效训练（LoRA）；必须显式指定
+  resources:
+    charge_type: "mtu_postpaid"                # 后付费计费
+    mtu_spec_code: "MTU4"                       # 算力规格
+    mtu_capacity: 24                           # 容量；Max 教师示例为 80
+  hyper_parameters:
+    lora_rank: 64                              # 四个 LoRA 超参见「LoRA 超参数」节
+    lora_alpha: 64
+    lora_dropout: 0
+    lora_target_modules: all-linear
+    # learning_rate: 5.0e-6                     # 峰值学习率（注释项：省略时由平台提供默认值，需覆盖时取消注释）
+    # n_epochs: 2                               # 训练轮数（注释项，同上）
+    # rollout_is: token                         # 逐 token 采样概率校正（注释项，同上）
+    # opd_rollout_enable_thinking: false        # 训练采样关闭思考（注释项，同上）
+```
+
+加载并执行（LoRA 配置将 `config_path` 换为 `pg_opd_lora.yaml`）：
+
+<a id="code-block-4"></a>
+
+```text
 client = AgenticRL()                                            # 初始化训练客户端
-client.init(config_path="config.yaml", name="my-opd-from-yaml") # 加载 YAML 配置，name 覆盖 YAML 中的 job_name
+client.init(config_path="config.yaml", name="my-opd-from-yaml") # 加载 YAML 配置，name 覆盖 YAML 中的 name（任务名）
 result = await client.run()                                     # 异步提交任务；run() 参数覆盖 init() 与 YAML 默认值
 ```
+
+载入 LoRA YAML 后，初始化（`init()`）仅覆盖部分训练参数时会保留未覆盖的 LoRA 配置与资源配置；`run()` 传入 `hyper_parameters` 或 `resources` 时为整体替换，需包含全部 LoRA 超参。
 
 <a id="cli-命令"></a>
 
@@ -146,24 +194,21 @@ result = await client.run()                                     # 异步提交�
 
 ### CLI 命令
 
-通过 `dashscope rl run` 提交，`--teacher-model` 覆盖 YAML 中的 `teacher_model`。
+通过 `dashscope rl jobs create` 提交，教师模型与训练方式均在 YAML 中指定；可用 `--set key=value` 覆盖任意配置键：
 
-<a id="code-block-4"></a>
+<a id="code-block-5"></a>
 
 ```text
-dashscope rl run -c config.yaml --teacher-model qwen3.5-397b-a17b
-# -c 指定 YAML 配置文件路径
-# --teacher-model 指定教师模型，覆盖 YAML 中的 teacher_model 字段；传入即启用 OPD
+dashscope --region cn-beijing -o json rl jobs create --config config.yaml
+# --config 指定 YAML 配置文件路径；teacher_model 与 training.type 均在 YAML 中指定
 ```
-
-`--teacher-model` help 文案（原文）：Enable OPD with this teacher model (overrides YAML); Rollout and Reward are optional. 含义：启用 OPD 并指定教师模型（覆盖 YAML）；Rollout 与 Reward 可选。
 
 常用 CLI 命令：
 
 | 操作 | 命令 | 说明 |
 | --- | --- | --- |
-| 提交训练 | `dashscope rl run -c config.yaml --teacher-model "教师模型" [--verbose\|-o json]` | 读 YAML 配置提交；--verbose 人类可读，-o json 机器可读 |
-| 上传数据 | `dashscope rl upload_data --training-files "文件路径" --validation-files "文件路径" -o json` | 仅上传数据，返回 File ID |
+| 提交训练 | `dashscope --region cn-beijing -o json rl jobs create --config "配置文件"` | 读 YAML 配置提交；训练数据在 YAML 的 `datasets` 中指定，由 SDK 自动上传 |
+| 查询状态 | `dashscope rl jobs get "ft-xxx" -o json` | 返回任务详情，含训练类型与状态 |
 
 <a id="accordion-示例提交脚本-submit-job-py-参考实现-classpath-为示例类名"></a>
 
@@ -171,7 +216,7 @@ dashscope rl run -c config.yaml --teacher-model qwen3.5-397b-a17b
 
 示例目录附带的 `submit_job.py` 把超参挂成命令行参数，可按需调整。`--no-reward` 是示例侧便利开关（非 SDK 参数），等价于 SDK 层 `functions=None`。`zipdir` 推荐显式指定以避免入口类定位失败。关键片段如下：
 
-<a id="code-block-5"></a>
+<a id="code-block-6"></a>
 
 ```text
 import asyncio
@@ -213,12 +258,16 @@ async def submit(args):
 
 ## 配置教师模型
 
-`teacher_model` 是触发蒸馏的提交参数。传入即触发蒸馏，不传则不触发。传入后 SDK 内部字段 `training_type` 自动置为 `pg_opd`（策略蒸馏训练类型标识，对应 YAML 中的 `training.type`），无需也不能手动指定训练类型。
+`teacher_model` 是触发蒸馏的提交参数。传入即触发蒸馏，不传则不触发。训练方式由 YAML 的 `training.type` 指定：全参训练 `pg_opd`（更新学生模型全部可训练参数）、高效训练 `pg_opd_lora`（LoRA，冻结基座仅训练适配器）。
+
+-   YAML 字段 `training.type` 写在配置文件中；SDK 请求字段 `training_type` 是提交请求体字段，两者取值相同。
 
 **行为结论**：
 
--   传 `teacher_model` 即强制 `training_type=pg_opd`，无需也不能手动指定训练类型
--   YAML 中写 `training.type: pg_opd` 但未传 `teacher_model` 时，控制面报错 `error 3006`（教师模型缺失）
+-   仅传 `teacher_model`、省略训练类型：默认全参训练（`pg_opd`）
+-   `teacher_model` + `training.type: pg_opd` 或 `training.type: pg_opd_lora`：分别走全参、高效训练
+-   显式指定任一 OPD 训练类型但缺少 `teacher_model`：SDK 提交校验失败，错误码 `3006`（教师模型缺失），请补充教师模型
+-   只设置 `lora_rank` 等 LoRA 参数**不会**自动切换训练类型，高效训练必须显式设置 `training.type: pg_opd_lora`
 -   `hyper_parameters` 中未声明的键不会被识别，不会报错也不会生效
 
 <a id="三条硬约束"></a>
@@ -241,7 +290,7 @@ async def submit(args):
 
 ## 训练超参数
 
-`hyper_parameters` 字段名与取值范围一致，按 4 组分类：**算法**（algorithm；kl\_loss\_coef OPD 未启用）/ **优化**（learning\_rate, lr\_scheduler\_type, lr\_warmup\_steps, n\_epochs）/ **数据吞吐**（batch\_size, n\_rollouts, ppo\_mini\_batch\_size, max\_length, max\_prompt\_length）/ **评估保存**（eval\_steps, save\_steps, save\_strategy, save\_total\_limit）。
+`hyper_parameters` 字段名与取值范围一致，按 4 组分类：**算法**（algorithm；kl\_loss\_coef OPD 未启用）/ **优化**（learning\_rate, lr\_scheduler\_type, lr\_warmup\_steps, n\_epochs）/ **数据吞吐**（batch\_size, n\_rollouts, ppo\_mini\_batch\_size, max\_length, max\_prompt\_length）/ **评估保存**（eval\_steps, save\_steps, save\_strategy, save\_total\_limit）。高效训练（`pg_opd_lora`）另有 4 个 LoRA 专属参数，见 [LoRA 超参数](#opd-lora-params)。
 
 <a id="必填参数综合表"></a>
 
@@ -281,13 +330,35 @@ async def submit(args):
 -   **mini-batch 上限**：`ppo_mini_batch_size ≤ batch_size × n_rollouts`
 -   `learning_rate` 决定蒸馏收敛速度——OPD 无 `kl_loss_coef` 约束模型偏离初始策略（防止输出风格漂移），学习率是唯一控制收敛速度的参数
 
+<a id="lora-超参数"></a>
+
+<a id="opd-lora-params"></a>
+
+### LoRA 超参数
+
+以下四项写在 YAML 的 `training.hyper_parameters` 下，仅高效训练（`pg_opd_lora`）生效；本表取值适用于当前北京地域的 Qwen3.5-27B 配置，其他模型的取值范围与推荐值请通过[查询超参数定义](../../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md#txt-hp-params-h2)接口获取。
+
+| 参数 | 示例显式值 | 说明 |
+| --- | --- | --- |
+| `lora_rank` | `64` | 低秩矩阵的秩，可选 8、16、32、64 |
+| `lora_alpha` | `64` | LoRA 更新的缩放参数，可选 16、32、64、128 |
+| `lora_dropout` | `0` | LoRA 分支的丢弃率，大于等于 0 且小于 0.2 |
+| `lora_target_modules` | `all-linear` | 目标模块，由平台按模型配置解析 |
+
+示例 YAML 中另提供四个注释项，注释行不会随请求提交，省略时由平台提供默认值，仅在需要覆盖时取消对应行的注释：
+
+-   `learning_rate: 5.0e-6`：峰值学习率（当前 27B LoRA 推荐配置，高于全参起点）
+-   `n_epochs: 2`：训练轮数
+-   `rollout_is: token`：逐 token 采样概率校正
+-   `opd_rollout_enable_thinking: false`：训练采样关闭思考模式
+
 <a id="选填参数"></a>
 
 <a id="opd-optional-params"></a>
 
 ### 选填参数
 
-以下参数用于控制分布式训练资源配置，一般使用默认值即可。表中默认值为未传时的取值，实际取值以提交时传入为准。
+以下参数用于控制分布式训练资源配置，一般使用默认值即可。表中默认值为未传时的取值，实际取值以提交时传入为准，指定模型实际支持的参数可通过 `bl finetune opd params --base-model <模型>` 命令或[查询超参数定义](../../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md#txt-hp-params-h2)接口查询。
 
 | 参数 | 说明 | 默认值 | 取值范围 |
 | --- | --- | --- | --- |
@@ -391,15 +462,18 @@ async def submit(args):
 
 ### SDK / CLI 命令对照
 
-任务管理命令（查询、取消、删除、日志）如下，提交时多传 `teacher_model`：
+任务管理命令（查询、等待、取消、删除、日志）如下：
 
 | 操作 | SDK | CLI |
 | --- | --- | --- |
-| 查询状态 | `AgenticRL.get(job_id="ft-xxx")` | `dashscope rl get "ft-xxx" -o json` |
-| 列举任务 | `AgenticRL.list()` | `dashscope rl list --page 1 --size 10 -o json` |
-| 取消任务 | `AgenticRL.cancel(job_id="ft-xxx")` | `dashscope rl cancel "ft-xxx"` |
-| 删除任务 | `AgenticRL.delete(job_id="ft-xxx")` | 暂不支持 CLI，用 SDK |
-| 查看日志 | `AgenticRL.logs(job_id="ft-xxx", lines=100)` | `dashscope rl logs "ft-xxx" --offset 1 --lines 100` |
+| 查询状态 | `AgenticRL.get(job_id="ft-xxx")` | `dashscope rl jobs get "ft-xxx" -o json` |
+| 等待任务结束 | `AgenticRL.get` 轮询 | `dashscope rl jobs wait "ft-xxx" --timeout 14400` |
+| 列举任务 | `AgenticRL.list()` | `dashscope rl jobs list --page 1 --size 10 -o json` |
+| 取消任务 | `AgenticRL.cancel(job_id="ft-xxx")` | `dashscope rl jobs cancel "ft-xxx"` |
+| 删除任务 | `AgenticRL.delete(job_id="ft-xxx")` | `dashscope rl jobs delete "ft-xxx"` |
+| 查看日志 | `AgenticRL.logs(job_id="ft-xxx", lines=100)` | `dashscope rl jobs logs "ft-xxx" --offset 1 --lines 100` |
+
+取消与删除为破坏性操作，CLI 执行前会要求确认（加 `--yes` 可跳过）。
 
 <a id="实验管理"></a>
 
@@ -409,7 +483,7 @@ async def submit(args):
 -   配置优先级：`__init__()` < YAML < `run()` 运行时参数——做对照实验只改最外层
 -   扫参 / CI 场景（进阶用法，一般用户可跳过）：函数已稳定只换超参时，可在 `functions` 组件级传入 `entity_id`（如 `RewardFunctionComponent(..., entity_id="rw-xxx")`）复用已注册组件，省去重复注册与上传。Entity ID（`ro-` 表示 Rollout、`rw-` 表示 Reward）从首次注册返回值中取，字段名 `entity_id`，可入 CI 配置长期复用：
 
-<a id="code-block-6"></a>
+<a id="code-block-7"></a>
 
 ```text
 result = await client.run(...)                    # 首次提交：注册函数组件并上传代码/数据
@@ -427,11 +501,72 @@ entity_id = result.output.entity_id              # 从首次注册返回值取 e
 -   选哪个 Checkpoint：启用 reward 时看 `validation/data/reward/mean@1` 选最佳点（纯蒸馏不启用 reward 时该指标不上报，依据 `actor/distillation/loss` 趋稳点选择），不一定是最后一个
 -   保留 3~5 个权衡空间与回滚需求
 
-**基于已发布 Checkpoint 续训**：
+<a id="从-checkpoint-继续训练"></a>
 
--   续训 = 把上次产出的模型作为 `model` 入参再次提交，超参可微调（lr 通常调小）
+<a id="opd-checkpoint-resume"></a>
+
+#### 从 Checkpoint 继续训练
+
+从已声明支持续训的 `pg_opd` 或 `pg_opd_lora` 原任务中选择 Checkpoint，创建新的 OPD 任务。使用前需联系商务经理开通。新任务沿用原训练配置，暂不支持修改超参。
+
+1.  初次训练时，在原训练的 `hyper_parameters` 中追加 `support_continue_training="true"`，不要替换其他训练参数：
+    
+    <a id="code-block-8"></a>
+    
+    ```text
+    training:
+      type: "pg_opd"  # 或 pg_opd_lora，与原任务一致
+      hyper_parameters:
+        support_continue_training: "true"
+    ```
+    
+2.  调用[列举 Checkpoint](../../../../model-api-reference/model-production/fine-tuning-jobs-api/list-checkpoints-api.md#51ryvkmpq074r)，仅选择 `status=SUCCEEDED` 的返回项作为续训起点，记录原任务 ID 和其中的 `checkpoint` 短名称（如 `global_step_3`），分别作为 `origin_job_id` 和 `start_checkpoint`。不要使用 `checkpoint_id`、`full_name` 或已发布模型 ID。
+    
+3.  在续训配置中保留原任务的学生模型、`teacher_model`、数据集、函数、`training.type` 和 `training.resources` 中的训练资源配置，仅将 `training.hyper_parameters` 设置为以下四项。`pg_opd` 与 `pg_opd_lora` 不得互相切换；纯蒸馏的函数配置保持 `null`，不要改为 `[]`。以下仅展示 `training` 片段。
+    
+    | 参数 | 设置要求 | 说明 |
+    | --- | --- | --- |
+    | `support_continue_training` | `"true"` | 声明新任务继续支持后续续训 |
+    | `continue_training` | `"true"` | 指定本次任务为 Checkpoint 续训 |
+    | `origin_job_id` | 原任务 ID | 指定续训来源任务 |
+    | `start_checkpoint` | Checkpoint 短名称 | 指定续训起点，原样使用列表返回值 |
+    
+    <a id="code-block-9"></a>
+    
+    ```text
+    training:
+      type: "pg_opd"  # 或 pg_opd_lora，与原任务一致
+      hyper_parameters:
+        support_continue_training: "true"
+        continue_training: "true"
+        origin_job_id: "ft-2026xxxxxxxx-xxxx"
+        start_checkpoint: "global_step_3"
+    ```
+    
+4.  按[提交训练任务](#opd-submit)中的原方式提交上述配置，保存响应中的 `output.job_id`。使用返回的新 `output.job_id` 查询状态和日志：`AgenticRL.get(job_id="ft-2026yyyyyyyy-yyyy")`、`AgenticRL.logs(job_id="ft-2026yyyyyyyy-yyyy", lines=100)`。在模型调优控制台打开新任务详情的[指标页签](opd-observable-config.md#opd-console-metrics)查看训练指标；后续 Checkpoint 的发布与部署流程不变。
+    
+    <a id="code-block-10"></a>
+    
+    ```json
+    {
+        "request_id": "xx",
+        "output": {
+            "job_id": "ft-2026yyyyyyyy-yyyy",
+            "status": "PENDING"
+        }
+    }
+    ```
+    
+
+<a id="以产物模型新建训练任务"></a>
+
+<a id="opd-model-retrain"></a>
+
+#### 以产物模型新建训练任务
+
+-   将已发布的调优产物模型作为 `model` 入参再次提交，可调整训练超参（lr 通常调小）
 -   适用：数据增量 / Reward 调整 / 长链路逐步收敛
--   注意：基础模型版本须一致，跨基座模型不可直接续训
+-   注意：基础模型版本须一致，跨基座模型不可直接作为 `model` 再次提交训练
 -   多阶段训练流水线中，每阶段产出可作为下一阶段的 `model` 入参逐级递进
 
 <a id="后续步骤"></a>
@@ -461,12 +596,15 @@ teacher\_model 报错 400 InvalidParameter
 
 SDK 版本与环境变量
 
-安装以示例目录附带的 wheel 为准（当前 1.27.5），不依赖 PyPI 版本号判断是否支持 OPD。
+安装以示例包附带的 wheel 为准（当前 2.1.7+g81f0f8d），不依赖 PyPI 版本号判断是否支持 OPD——PyPI 同名基础版本 2.1.7 不含 LoRA 蒸馏支持。
 
-旧版 SDK 有两个拦截点（按出现时机区分）：
+排查 SDK 是否支持高效训练时，校验训练类型枚举（`TrainingType.PG_OPD_LORA.value` 输出 `pg_opd_lora` 即支持）；仅检查 `AgenticRL.run` 是否接受 `teacher_model` 参数不足以判断 LoRA 支持。
+
+旧版 SDK 的历史拦截点（按出现时机区分）：
 
 -   提交前拦截：示例 `submit_job.py` 在调用 `AgenticRL.run(...)` 前校验其签名是否接受 `teacher_model` 参数——旧版 SDK 签名不含该参数，提交前即报错
--   提交时拦截（旧版 SDK 排查）：更早版本会把 `training_type` 写成 `pg-opd`（连字符），而控制面只接受 `pg_opd`（下划线），提交时被拒收
+-   提交时拦截：更早版本会把 `training_type` 写成 `pg-opd`（连字符），而控制面只接受 `pg_opd`（下划线），提交时被拒收
+-   训练类型不支持：提交被拒并提示 `training_type` 不支持时，核对 SDK 版本与所选训练类型，并确认目标业务空间是否已开放该模型的训练类型
 
 `FC_LAYER_USED` 仅识别 `true`/`1`/`yes`，`on` 会被当作 `false`。建议只写小写 `true` / `false`，避免 `on` 等取值歧义。
 
