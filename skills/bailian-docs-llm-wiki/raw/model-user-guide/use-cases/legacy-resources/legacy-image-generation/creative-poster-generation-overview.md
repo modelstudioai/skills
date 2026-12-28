@@ -9,7 +9,7 @@ source_url: https://help.aliyun.com/zh/model-studio/creative-poster-generation-o
 > **重要**
 >
 > -   本文档仅适用于华北2（北京）地域，且必须使用该地域的[API Key](https://bailian.console.aliyun.com/model/settings/api-key)。
-> -   wanx-poster-generation-v1 模型当前仅提供**免费体验**，免费额度用完后不可调用且不支持付费，推荐参考[文本生成图像](../../../model-experience/image-and-video-generation/image-model/text-to-image.md)获取替代方案。
+> -   wanx-poster-generation-v1 模型当前仅提供**免费体验**，免费额度用完后不可调用且不支持付费，推荐参考[文本生成图像](https://help.aliyun.com/zh/model-studio/text-to-image)获取替代方案。
 
 <a id="基本介绍"></a>
 
@@ -45,7 +45,7 @@ source_url: https://help.aliyun.com/zh/model-studio/creative-poster-generation-o
 
 ### 模型概览
 
-<table><tbody><tr><td rowspan="2"><strong>模型名</strong></td><td rowspan="2"><p><strong>免费额度</strong><a href="../../../test-1/new-free-quota.md">（查看）</a></p></td><td rowspan="2"><strong>计费单价</strong></td><td colspan="2"><strong>限流（含主账号与RAM子账号）</strong></td></tr><tr><td><strong>任务下发接口QPS限制</strong></td><td><strong>同时处理中任务数量</strong></td></tr><tr><td><p>wanx-poster-generation-v1</p></td><td><p>500张</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../../../model-experience/image-and-video-generation/image-model/text-to-image.md">文本生成图像</a>获取替代方案。</p></blockquote></td><td><p>2</p></td><td><p>1</p></td></tr></tbody></table>
+<table><tbody><tr><td rowspan="2"><strong>模型名</strong></td><td rowspan="2"><p><strong>免费额度</strong><a href="../../../test-1/new-free-quota.md">（查看）</a></p></td><td rowspan="2"><strong>计费单价</strong></td><td colspan="2"><strong>限流（含主账号与RAM子账号）</strong></td></tr><tr><td><strong>任务下发接口QPS限制</strong></td><td><strong>同时处理中任务数量</strong></td></tr><tr><td><p>wanx-poster-generation-v1</p></td><td><p>500张</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="https://help.aliyun.com/zh/model-studio/text-to-image">文本生成图像</a>获取替代方案。</p></blockquote></td><td><p>2</p></td><td><p>1</p></td></tr></tbody></table>
 
 <a id="快速开始"></a>
 

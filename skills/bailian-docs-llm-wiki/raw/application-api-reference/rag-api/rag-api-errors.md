@@ -105,7 +105,7 @@ RAG API 的错误响应结构、HTTP 状态码、业务错误码与重试策略�
 | `InvalidParameter` | 400 | 知识检索在线 `enable_kb_router` 非布尔值 | `enable_kb_router must be a boolean` |
 | `InvalidParameter` | 400 | 知识检索在线 `kb_router_model` 为空或使用了不支持的路由模型 | `kb_router_model must be a non-blank string` / `kb_router_model is not supported: <model>` |
 | `InvalidParameter` | 400 | 知识检索在线 `hybrid_rerank` 非 JSON 对象 | `hybrid_rerank must be an object` |
-| `InvalidParameter` | 400 | 知识检索在线顶层 `rerank_top_n` 非整数或越界 | `rerank_top_n must be an integer` / `rerank_top_n must in [1, 20]` |
+| `InvalidParameter` | 400 | 知识检索在线顶层 `rerank_top_n` 非整数或越界 | `rerank_top_n must be an integer` / `rerank_top_n must in [1, 200]` |
 | `ParamField.Error` | 400 | 知识问答在线参数类型不匹配、越界或向非空字段传 `null` | `temperature must be in [0.0, 2.0]` / `max_completion_tokens must be > 0` / `session_file_max_parse_length must be > 0` |
 | `ParamValue.Error` | 400 | 知识问答在线参数业务校验失败（使用了不支持的模型、知识库未绑定/重复、单库调优非法或过滤条件超 20 条） | `Requested agent_model '<model>' is not supported` / `kb not bound to agent: kb_xxx` / `duplicate kb id in kb_search_configs: kb_xxx` |
 

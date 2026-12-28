@@ -148,6 +148,10 @@ Qwen3.8-Flash 是通义千问多模态大模型，兼具强大的理解与生成
 | 输入（缓存命中） | 0.1 | 每百万tokens |
 | 显式缓存创建 | 1.25 | 每百万tokens |
 | 显式缓存命中 | 0.1 | 每百万tokens |
+| 输入（Batch File） | 0.4 | 每百万tokens |
+| 输出（Batch File） | 1.35 | 每百万tokens |
+| 输入（Batch Chat） | 0.8 | 每百万tokens |
+| 输出（Batch Chat） | 2.7 | 每百万tokens |
 
 <a id="新加坡-2"></a>
 

@@ -198,6 +198,8 @@ Input<=256k
 | 输入（缓存命中） | 0.6 | 每百万tokens |
 | 显式缓存创建 | 3.747 | 每百万tokens |
 | 显式缓存命中 | 0.3 | 每百万tokens |
+| 输入（Batch File） | 1.499 | 每百万tokens |
+| 输出（Batch File） | 5.996 | 每百万tokens |
 
 <a id="accordion-256k-input-1m"></a>
 
@@ -210,6 +212,8 @@ Input<=256k
 | 输入（缓存命中） | 1.799 | 每百万tokens |
 | 显式缓存创建 | 11.241 | 每百万tokens |
 | 显式缓存命中 | 0.899 | 每百万tokens |
+| 输入（Batch File） | 4.497 | 每百万tokens |
+| 输出（Batch File） | 17.986 | 每百万tokens |
 
 部署范围：全球
 

@@ -90,12 +90,12 @@ source_url: https://help.aliyun.com/zh/model-studio/codex
     
     <a id="cdx-cp-config-h"></a>
     
-    将 `OPENAI_API_KEY` 替换为 [Coding Plan API Key](https://bailian.console.aliyun.com/cn-beijing/subscription/coding-plan)。Coding Plan 使用 Chat Completions API，需安装 Codex 0.93.0 或更早版本：
+    将 `OPENAI_API_KEY` 替换为 [Coding Plan API Key](https://bailian.console.aliyun.com/cn-beijing/subscription/coding-plan)。Coding Plan 使用 Chat Completions API，需安装 Codex 0.94.0 或更早版本：
     
     <a id="code-block-3"></a>
     
     ```bash
-    npm install -g @openai/codex@0.93.0
+    npm install -g @openai/codex@0.94.0
     ```
     
     <a id="code-block-4"></a>
@@ -2065,7 +2065,7 @@ model_catalog_json = "~/.codex/model-catalog.local.json"
 
 ## Chat Completions 配置
 
-Codex 0.94.0 起只支持 Responses API。如果使用 Codex 0.93.0 或更早版本，或所用模型只支持 Chat Completions，请按以下方式配置。
+Codex 0.95.0 起只支持 Responses API。如果使用 Codex 0.94.0 或更早版本，或所用模型只支持 Chat Completions，请按以下方式配置。
 
 1.  1
     
@@ -2250,7 +2250,7 @@ Codex 0.94.0 起只支持 Responses API。如果使用 Codex 0.93.0 或更早版
 
 报错 wire\_api 配置问题怎么办？
 
-**原因**：Codex 0.94.0 起不再支持 `wire_api = "chat"` 配置。根据版本不同，可能出现以下报错：
+**原因**：Codex 0.95.0 起不再支持 `wire_api = "chat"` 配置。根据版本不同，可能出现以下报错：
 
 -   `wire_api = "chat" is no longer supported`
 -   `unknown configuration field wire_api`
@@ -2259,7 +2259,7 @@ Codex 0.94.0 起只支持 Responses API。如果使用 Codex 0.93.0 或更早版
 
 -   报错 `wire_api = "chat" is no longer supported`：将 `wire_api` 改为 `responses`，并确认 `base_url` 配置正确。
 -   报错 `unknown configuration field wire_api`：从 `~/.codex/config.toml` 的对应 provider 节中删除 `wire_api` 字段。
--   需要继续使用 Chat Completions 时，安装 Codex 0.93.0 或更早版本（如 0.80.0）。
+-   需要继续使用 Chat Completions 时，安装 Codex 0.94.0 或更早版本（如 0.80.0）。
     
     <a id="cdx-faq-wire-api-h"></a>
     

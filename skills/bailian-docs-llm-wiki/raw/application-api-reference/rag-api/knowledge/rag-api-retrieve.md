@@ -78,27 +78,27 @@ POST`https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/rag/index
 
 `dense_similarity_top_k`integer可选
 
-最小值 0 · 默认上限 100
+取值范围 0–200
 
-向量检索的候选切片数。传 `0` 关闭本次向量检索。省略或传 `null` 时沿用建库配置。账号提额后，上限可高于 `100`。参见[候选数上限](#candidate-limits)。只需限制最终返回条数时，设置 [`rerank_top_n`](#kb-in-rerank_top_n) 即可。
+向量检索的候选切片数，取值范围为 0–200。传 `0` 关闭本次向量检索。省略或传 `null` 时沿用建库配置。向量检索和关键词检索的候选数之和必须不小于 `rerank_top_n`，且最多为 400。参见[候选数上限](#candidate-limits)。只需限制最终返回条数时，设置 [`rerank_top_n`](#kb-in-rerank_top_n) 即可。
 
 <a id="kb-in-sparse_similarity_top_k"></a>
 
 `sparse_similarity_top_k`integer可选
 
-最小值 0 · 默认上限 100
+取值范围 0–200
 
-关键词检索的候选切片数。传 `0` 关闭本次关键词检索。省略或传 `null` 时沿用建库配置。
+关键词检索的候选切片数，取值范围为 0–200。传 `0` 关闭本次关键词检索。省略或传 `null` 时沿用建库配置。
 
-向量检索和关键词检索的候选数不能同时为 `0`。用建库配置补齐未指定的值后，两者之和必须大于或等于 `rerank_top_n`，否则返回 HTTP 400（`Index.InvalidParameter`）。例如，`rerank_top_n` 为 `5` 且关闭向量检索时，请将 `sparse_similarity_top_k` 设为至少 `5`。
+向量检索和关键词检索的候选数不能同时为 `0`。用建库配置补齐未指定的值后，两者之和必须不小于 `rerank_top_n`，且最多为 400。例如，`rerank_top_n` 为 `5` 且关闭向量检索时，请将 `sparse_similarity_top_k` 设为至少 `5`。
 
 <a id="candidate-limits"></a>
 
 **候选数上限**
 
-每路默认最多召回 `100` 个候选切片。账号提额后可使用更高的上限，例如 `200`。目前无法通过控制台或 API 查询上限。如需提额，请提交工单。
+每路候选切片数的取值范围为 0–200。两路之和必须不小于 `rerank_top_n`，且最多为 400。
 
-单路超限和两路合计不足都会返回 HTTP 400（`Index.InvalidParameter`）。先查看 `message`。单路超限时，消息会列出参数名和当前允许的范围，例如 `dense_similarity_top_k not in [0, 100]`。如果两路都在允许范围内，请检查候选数之和是否小于 `rerank_top_n`。
+候选数不符合上述限制时，接口返回 HTTP 400（`Index.InvalidParameter`）。单路超限时，`message` 会列出参数名和允许的范围，例如 `dense_similarity_top_k not in [0, 200]`。如果两路都在允许范围内，请检查候选数之和是否小于 `rerank_top_n`。
 
 <a id="kb-in-search_filters"></a>
 

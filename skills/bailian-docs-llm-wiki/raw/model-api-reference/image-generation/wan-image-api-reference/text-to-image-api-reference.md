@@ -6,7 +6,7 @@ source_url: https://help.aliyun.com/zh/model-studio/text-to-image-api-reference
 
 本文介绍万相-文生图V1版模型的输入输出参数。
 
-**相关指南**：[文本生成图像](../../../model-user-guide/model-experience/image-and-video-generation/image-model/text-to-image.md)
+**相关指南**：[文本生成图像](https://help.aliyun.com/zh/model-studio/text-to-image)
 
 > **重要**
 >

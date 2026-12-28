@@ -241,7 +241,7 @@ data.rows\[\].multimodalEmbeddingModelName
 
 data.rows\[\].rerankModelName
 
-重排序模型，如 `qwen3-rerank`。为空表示未启用。
+重排序模型，如 `qwen3.7-text-rerank` 或 `qwen3-rerank`。为空表示未启用重排序。
 
 <a id="kb-out-data--rows-array--rerankMinScore"></a>
 
@@ -249,7 +249,7 @@ data.rows\[\].rerankModelName
 
 data.rows\[\].rerankMinScore
 
-重排序最低分数阈值。
+重排序最低分数阈值，取值范围为 0–1。
 
 <a id="kb-out-data--rows-array--rerankTopN"></a>
 
@@ -257,7 +257,7 @@ data.rows\[\].rerankMinScore
 
 data.rows\[\].rerankTopN
 
-重排序返回数量。
+重排序返回数量，已配置时取值范围为 1–200。
 
 <a id="kb-out-data--rows-array--rerankMode"></a>
 
@@ -363,7 +363,7 @@ data.rows\[\].connectorId
 
 data.rows\[\].sparseSimilarityTopK
 
-稀疏检索 TopK。
+稀疏检索 TopK，已配置时取值范围为 0–200。
 
 <a id="kb-out-data--rows-array--denseSimilarityTopK"></a>
 
@@ -371,7 +371,7 @@ data.rows\[\].sparseSimilarityTopK
 
 data.rows\[\].denseSimilarityTopK
 
-稠密检索 TopK。
+稠密检索 TopK，已配置时取值范围为 0–200。
 
 <a id="kb-out-data--rows-array--structuredIndexConfig"></a>
 
@@ -593,7 +593,7 @@ data.page\_size
         "embeddingModelName": "text-embedding-v4",
         "embeddingDimension": null,
         "multimodalEmbeddingModelName": null,
-        "rerankModelName": "qwen3-rerank",
+        "rerankModelName": "qwen3.7-text-rerank",
         "rerankMinScore": 0.2,
         "rerankTopN": null,
         "rerankMode": null,

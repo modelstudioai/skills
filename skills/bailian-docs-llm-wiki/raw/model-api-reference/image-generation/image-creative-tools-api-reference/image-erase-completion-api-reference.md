@@ -11,7 +11,7 @@ source_url: https://help.aliyun.com/zh/model-studio/image-erase-completion-api-r
 > **重要**
 >
 > -   本文档仅适用于华北2（北京）地域，且必须使用该地域的[API Key](https://bailian.console.aliyun.com/model/settings/api-key)。
-> -   image-erase-completion 模型当前仅提供**免费体验**，免费额度用完后不可调用且不支持付费，推荐参考[图像编辑-千问](../../../model-user-guide/model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md)或[图像编辑-万相2.1](../../../model-user-guide/use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md)获取替代方案。
+> -   image-erase-completion 模型当前仅提供**免费体验**，免费额度用完后不可调用且不支持付费，推荐参考[图像编辑-千问](../../../model-user-guide/model-experience/image-and-video-generation/image-model/qwen-image-edit-guide.md)或[图像编辑-万相2.1](../../../model-user-guide/use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md)获取替代方案。
 
 <a id="模型概览"></a>
 
@@ -19,7 +19,7 @@ source_url: https://help.aliyun.com/zh/model-studio/image-erase-completion-api-r
 
 ## 模型概览
 
-<table><tbody><tr><td rowspan="2"><strong>模型名</strong></td><td rowspan="2"><p><strong>免费额度</strong><a href="../../../model-user-guide/test-1/new-free-quota.md">（查看）</a></p></td><td rowspan="2"><strong>计费单价</strong></td><td colspan="2"><strong>限流（含主账号与RAM子账号）</strong></td></tr><tr><td><strong>任务下发接口QPS限制</strong></td><td><strong>同时处理中任务数量</strong></td></tr><tr><td><p>image-erase-completion</p></td><td><p>500张</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../../../model-user-guide/model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../../../model-user-guide/use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>2</p></td><td><p>1</p></td></tr></tbody></table>
+<table><tbody><tr><td rowspan="2"><strong>模型名</strong></td><td rowspan="2"><p><strong>免费额度</strong><a href="../../../model-user-guide/test-1/new-free-quota.md">（查看）</a></p></td><td rowspan="2"><strong>计费单价</strong></td><td colspan="2"><strong>限流（含主账号与RAM子账号）</strong></td></tr><tr><td><strong>任务下发接口QPS限制</strong></td><td><strong>同时处理中任务数量</strong></td></tr><tr><td><p>image-erase-completion</p></td><td><p>500张</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../../../model-user-guide/model-experience/image-and-video-generation/image-model/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../../../model-user-guide/use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>2</p></td><td><p>1</p></td></tr></tbody></table>
 
 <a id="前提条件"></a>
 
@@ -148,7 +148,7 @@ DashScope阿里云百炼模型服务通用状态码请查阅：[错误码](../..
 | 400 | InvalidParameter.FileDownload | oss download error | 输入图像下载失败 |
 | 400 | InvalidParameter.ImageFormat | read image error | 读取图像失败 |
 | 400 | InvalidParameter.ImageContent | The image content does not comply with green network verification | 图像内容不合规 |
-| 400 | InvalidParameter | the parameters must conform to the specification: xxx | 输入参数值超出范围 |
+| 400 | InvalidParameter | the parameters must conform to the specification: xxx | 请根据报错信息检查参数格式和取值范围。 |
 | 400 | InvalidParameter.ImageResolution | the size of input image is too small or too large | 输入图像的尺寸过小或者过大 |
 | 500 | InternalError.Algo | algorithm process error | 算法错误 |
 | 500 | InternalError.FileUpload | oss upload error | 文件上传失败 |

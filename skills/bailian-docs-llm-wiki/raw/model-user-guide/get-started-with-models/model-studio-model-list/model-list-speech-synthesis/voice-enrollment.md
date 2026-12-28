@@ -12,32 +12,11 @@ source_url: https://help.aliyun.com/zh/model-studio/voice-enrollment
 
 ## 推理服务供应商
 
-`voice-enrollment`模型的推理服务供应商为阿里云百炼。
+voice-enrollment 模型的推理服务供应商为阿里云百炼。
 
-<a id="上下文限制"></a>
+<a id="模型能力"></a>
 
-<a id="h-705e09ab60"></a>
-
-## 上下文限制
-
-| 参数 | 值 | 参数 | 值 |
-| --- | --- | --- | --- |
-| 最大输入长度 | — | 最大输出长度 | — |
-| 上下文长度 | — |  |  |
-
-<a id="模型价格"></a>
-
-<a id="h-a17429cc79"></a>
-
-## 模型价格
-
-暂无公开定价信息。
-
-<a id="限流"></a>
-
-<a id="h-ca08e2e8cb"></a>
-
-## 限流
+## 模型能力
 
 <a id="sec-tabs"></a>
 
@@ -47,9 +26,9 @@ source_url: https://help.aliyun.com/zh/model-studio/voice-enrollment
 
 #### 华北2（北京）
 
-| 参数 | 值 |
-| --- | --- |
-| RPM（每分钟请求数） | 600 |
+| 能力项 | 支持情况 | 能力项 | 支持情况 |
+| --- | --- | --- | --- |
+| 输入模态 | 音频 | 输出模态 | 音频 |
 
 <a id="新加坡"></a>
 
@@ -57,11 +36,36 @@ source_url: https://help.aliyun.com/zh/model-studio/voice-enrollment
 
 #### 新加坡
 
-部署范围：国际
+| 能力项 | 支持情况 | 能力项 | 支持情况 |
+| --- | --- | --- | --- |
+| 输入模态 | 音频 | 输出模态 | 音频 |
 
-| 参数 | 值 |
-| --- | --- |
-| RPM（每分钟请求数） | 600 |
+<a id="上下文限制"></a>
+
+<a id="h-705e09ab60"></a>
+
+## 上下文限制
+
+| 参数 | 值 | 参数 | 值 |
+| --- | --- | --- | --- |
+| 最大输入长度 | \- | 最大输出长度 | \- |
+| 上下文长度 | \- |  |  |
+
+<a id="模型价格"></a>
+
+<a id="h-a17429cc79"></a>
+
+## 模型价格
+
+创建音色免费。使用音色时，按[目标模型的价格](../../../test-1/model-pricing.md)计费。
+
+<a id="限流"></a>
+
+<a id="h-ca08e2e8cb"></a>
+
+## 限流
+
+各地域的调用限制请参见[限流](../../rate-limit.md#86517f838d10u)。
 
 <a id="调用方式"></a>
 
@@ -69,4 +73,4 @@ source_url: https://help.aliyun.com/zh/model-studio/voice-enrollment
 
 ## 调用方式
 
--   [音色复刻 HTTP API 参考](../../../../_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md)
+-   [声音复刻与声音设计 HTTP API](../../../../_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md)

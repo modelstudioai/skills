@@ -13,3 +13,4 @@ source_url: https://help.aliyun.com/zh/model-studio/realtime-audio-video-integra
 -   [使用 AOQ 接入 qwen-audio-3.1-realtime-plus 实现实时语音对话](../../_short/real-time-voice-conversation-using-aoq-access-qw-7e2ab540f9ffd31d.md)
 -   [使用 AOQ 接入 qwen-audio-3.1-tts-flash 实现语音合成](../../_short/speech-synthesis-using-aoq-access-qwen-audio-3-0-43022e91dedcb0c1.md)
 -   [使用 AOQ 接入 fun-asr-realtime 实现实时语音识别](../../_short/real-time-speech-recognition-using-aoq-access-fu-1f528aaba4a8fd1b.md)
+-   [Qwen-Audio-Live 语音唤醒与任务委派（Android）](realtime-audio-video-integration/qwen-audio-live-android-wake-word.md)

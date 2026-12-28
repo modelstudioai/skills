@@ -1212,7 +1212,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 新加坡
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>国际</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>国际</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>20.98元</p></td><td><p>65.95元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3-prime</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>20.42元</p></td><td><p>64.17元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.1</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤200K</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>国际</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>国际</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>20.984元</p></td><td><p>65.948元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3-prime</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>20.42元</p></td><td><p>64.17元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.1</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤200K</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr></tbody></table>
 
 <a id="德国-法兰克福-14"></a>
 
@@ -1356,7 +1356,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 >
 > 表中标注的限时折扣仅供参考，实际折扣以账单为准。
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p></th></tr></thead><tbody><tr><td><p>antdigital/Ling-3.1-flash</p></td><td><p>原价2元<strong>（限时2.5折）</strong></p></td><td><p>原价6元<strong>（限时2.5折）</strong></p></td><td><p>无</p></td></tr><tr><td><p>antdigital/ling-3.2-air</p></td><td><p>2元</p></td><td><p>6元</p></td><td><p>无</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p></th></tr></thead><tbody><tr><td><p>antdigital/Ling-3.1-flash</p></td><td><p>原价2元<strong>（限时2.5折）</strong></p></td><td><p>原价6元<strong>（限时2.5折）</strong></p></td><td><p>无</p></td></tr><tr><td><p>antdigital/ling-3.2-air</p></td><td><p>0.5元</p></td><td><p>1.5元</p></td><td><p>无</p></td></tr></tbody></table>
 
 <a id="xing"></a>
 
@@ -1813,7 +1813,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输出单价</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>wanx-x-painting</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>500张</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输出单价</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>wanx-x-painting</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../model-experience/image-and-video-generation/image-model/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>500张</p></td></tr></tbody></table>
 
 <a id="人像风格重绘"></a>
 
@@ -1869,7 +1869,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输出单价</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>image-erase-completion</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>500张</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输出单价</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>image-erase-completion</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../model-experience/image-and-video-generation/image-model/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>500张</p></td></tr></tbody></table>
 
 <a id="虚拟模特"></a>
 
@@ -1887,7 +1887,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输出单价</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>wanx-virtualmodel</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>500张</p></td></tr><tr><td><p>virtualmodel-v2</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>500张</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输出单价</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>wanx-virtualmodel</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../model-experience/image-and-video-generation/image-model/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>500张</p></td></tr><tr><td><p>virtualmodel-v2</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../model-experience/image-and-video-generation/image-model/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>500张</p></td></tr></tbody></table>
 
 <a id="鞋靴模特"></a>
 
@@ -1923,7 +1923,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 华北2（北京）
 
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输出单价</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>wanx-poster-generation-v1</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>500张</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>输出单价</strong></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>wanx-poster-generation-v1</p></td><td><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../model-experience/image-and-video-generation/image-model/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="../use-cases/legacy-resources/legacy-image-generation/wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td><p>500张</p></td></tr></tbody></table>
 
 <a id="人物写真生成-facechain"></a>
 
@@ -2990,7 +2990,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 例如，传入 2 条参考音频生成 1 首音乐，费用为 **0.4 元**。
 
-该模型不提供免费额度。
+> **说明**
+>
+> 以下模型所有地域均无免费额度。
 
 <a id="sec-tabs-83"></a>
 
@@ -3000,7 +3002,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 #### 华北2（北京）
 
-<table><thead><tr><th>模型 ID</th><th>参考音频输入</th><th>输出单价（元/首）</th></tr></thead><tbody><tr><td rowspan="2">happyshrimp-2.0</td><td>未传入参考音频</td><td>0.2</td></tr><tr><td>传入参考音频</td><td>0.4</td></tr></tbody></table>
+<table><thead><tr><th>模型 ID</th><th>输入素材</th><th>输出单价（元/首）</th></tr></thead><tbody><tr><td rowspan="2">happyshrimp-2.0</td><td>未传入参考音频</td><td>0.2</td></tr><tr><td>传入参考音频</td><td>0.4</td></tr></tbody></table>
 
 <a id="fun-music"></a>
 
@@ -4324,7 +4326,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 | 模型 ID（Model ID） | 服务部署范围 | 输入单价（每百万Token） |
 | --- | --- | --- |
-| qwen3-rerank | 国际 | 0.74942元 |
+| qwen3-rerank | 国际 | 0.749元 |
 
 <a id="行业模型"></a>
 

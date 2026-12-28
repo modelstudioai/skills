@@ -374,6 +374,11 @@
       "latestOnlineAt": "2026-09-16T02:07:02.000+00:00",
       "contextWindow": 1048576,
       "maxInputTokens": 1048576,
+      "offlineInfo": {
+        "inference": {
+          "offlineTime": "2026-12-31 23:59:59"
+        }
+      },
       "inferenceProvider": "moonshot-ai",
       "name": "kimi/kimi-k2.8-preview",
       "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kimi-api-by-moonshot-ai",

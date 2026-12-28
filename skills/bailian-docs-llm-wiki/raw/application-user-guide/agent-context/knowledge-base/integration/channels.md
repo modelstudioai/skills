@@ -163,18 +163,18 @@ MCP（Model Context Protocol）是一种开放协议，让 AI 编码助手和 Ag
 | --- | --- | --- | --- | --- |
 | `IndexId` | string | 是 | — | 知识库索引 ID |
 | `Query` | string | 是 | — | 查询文本，不能为空 |
-| `DenseSimilarityTopK` | integer | 否 | 100 | 语义检索召回数量，范围 0–100 |
-| `SparseSimilarityTopK` | integer | 否 | 100 | 关键词检索召回数量，范围 0–100 |
+| `DenseSimilarityTopK` | integer | 否 | 100 | 语义检索召回数量，范围 0–200 |
+| `SparseSimilarityTopK` | integer | 否 | 100 | 关键词检索召回数量，范围 0–200 |
 | `EnableReranking` | boolean | 否 | true | 是否启用重排序 |
-| `Rerank.ModelName` | string | 否 | qwen3-rerank | 排序模型，可选 `qwen3-rerank` 或 `qwen3-rerank-hybrid` |
+| `Rerank.ModelName` | string | 否 | 沿用知识库配置 | 文档搜索类知识库支持 qwen3.7-text-rerank、qwen3-rerank 或 qwen3-rerank-hybrid |
 
 > **警告**
 >
-> `DenseSimilarityTopK` 与 `SparseSimilarityTopK` 之和必须大于 1，不支持只用其中一种方式检索（例如 Dense=1, Sparse=0 会报错）。
+> `DenseSimilarityTopK` 和 `SparseSimilarityTopK` 之和必须大于或等于该知识库当前生效的最大召回数量（控制台范围 1–20，API 范围 1–200），且不超过 400。例如，知识库的最大召回数量为 5 时，可将 `DenseSimilarityTopK` 设为 5、`SparseSimilarityTopK` 设为 0。
 
 > **说明**
 >
-> Rerank 对象中的 `RerankMode`、`RerankMinScore`、`RerankTopN`、`RerankInstruct` 参数当前版本暂不可用，传入会返回错误。如需控制重排序行为，使用 `EnableReranking` 和 `Rerank.ModelName` 即可。
+> 当 `EnableReranking` 为 `true` 且 `Rerank` 为空或省略时，检索沿用知识库的排序配置（包含排序模型、最大召回数量以及范围 0–1 的相似度阈值）。若知识库设为**不使用模型**，则不会调用排序模型。在 `Rerank` 对象中传入 `RerankMode`、`RerankMinScore`、`RerankTopN` 或 `RerankInstruct` 会返回错误。
 
 `ListIndices` 的参数：
 
@@ -183,6 +183,8 @@ MCP（Model Context Protocol）是一种开放协议，让 AI 编码助手和 Ag
 | `pageNumber` | integer | 否 | 1 | 页码，从 1 开始 |
 | `pageSize` | integer | 否 | 10 | 每页数量 |
 | `indexName` | string | 否 | — | 按知识库名称前缀过滤 |
+
+`ListIndices` 会返回各知识库配置的排序模型名称，例如 qwen3.7-text-rerank。
 
 **支持的客户端：**
 

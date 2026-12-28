@@ -201,6 +201,14 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 | 输出 | 24 | 每百万tokens |
 | 输入（缓存命中） | 1 | 每百万tokens |
 
+部署范围：日本
+
+| 计费项 | 价格（元） | 单位 |
+| --- | --- | --- |
+| 输入 | 17.986 | 每百万tokens |
+| 输出 | 35.972 | 每百万tokens |
+| 输入（缓存命中） | 1.499 | 每百万tokens |
+
 <a id="限流"></a>
 
 <a id="h-ef0959c537"></a>
@@ -511,6 +519,23 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 | 输入（缓存命中，闲时） | 0.45 | 每百万tokens |
 | 输入（缓存命中，忙时） | 0.9 | 每百万tokens |
 
+<a id="中国香港-2"></a>
+
+<a id="中国香港-2-h4"></a>
+
+#### 中国香港
+
+部署范围：全球
+
+| 计费项 | 价格（元） | 单位 |
+| --- | --- | --- |
+| 输入（闲时） | 4.5 | 每百万tokens |
+| 输入（忙时） | 9 | 每百万tokens |
+| 输出（闲时） | 13.5 | 每百万tokens |
+| 输出（忙时） | 27 | 每百万tokens |
+| 输入（缓存命中，闲时） | 0.45 | 每百万tokens |
+| 输入（缓存命中，忙时） | 0.9 | 每百万tokens |
+
 <a id="限流-2"></a>
 
 <a id="h-a5ef34377f"></a>
@@ -590,9 +615,9 @@ source_url: https://help.aliyun.com/zh/model-studio/deepseek-v4-pro
 | RPM（每分钟请求数） | 15000 |
 | TPM（每分钟tokens） | 1,200,000 |
 
-<a id="中国香港-2"></a>
+<a id="中国香港-3"></a>
 
-<a id="中国香港-2-h4"></a>
+<a id="中国香港-3-h4"></a>
 
 #### 中国香港
 

@@ -4,6 +4,10 @@ source_url: https://help.aliyun.com/zh/model-studio/paraformer-best-practices
 
 # 最佳实践
 
+> **重要**
+>
+> Paraformer 文件转写仅支持华北2（北京）地域。调用转写 API 时，请使用该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。
+
 <a id="预处理视频文件以提高文件转写效率-针对录音文件识别场景"></a>
 
 <a id="c5dda0a0cf2x9"></a>

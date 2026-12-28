@@ -93,6 +93,6 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-asr-realtime-client-eve
 
 <table><tbody><tr><td><table><thead><tr><th><p><strong>参数</strong></p></th><th><p><strong>类型</strong></p></th><th><p><strong>是否必须</strong></p></th><th><p><strong>说明</strong></p></th></tr></thead><tbody><tr><td><p>type</p></td><td><p>string</p></td><td><p>是</p></td><td><p>事件类型。固定为<code>session.finish</code>。</p></td></tr><tr><td><p>event_id</p></td><td><p>string</p></td><td><p>是</p></td><td><p>事件ID。</p></td></tr></tbody></table></td><td><div><a id="code-block-4"></a><pre class="language-json"><code>{
   &quot;event_id&quot;: &quot;event_341&quot;,
-  &quot;type&quot;: &quot;session.finish&quot;,
+  &quot;type&quot;: &quot;session.finish&quot;
 }
 </code></pre></div></td></tr></tbody></table>

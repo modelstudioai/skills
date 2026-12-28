@@ -240,6 +240,8 @@ curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-
 
 设置 `stream_options.include_usage=true` 后，最后一个数据块包含用量。此时 `choices` 为空数组，请直接读取 `usage`。使用 curl 时，`data: [DONE]` 表示流结束。详见[响应字段](../../../model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md#e98e6b7aa5nb2)。
 
+如需在多轮对话中[保留思考过程](deep-thinking.md#jln7docdq5et5)，请在支持该功能的模型上设置 `preserve_thinking=true`，并将拼接好的 `reasoning_content` 写回对应的 `assistant` 消息。启用[思维链摘要与加密](cot-summary.md#streaming)后，即使正文为空，也要保存单独返回的 `encrypted_content`，并在下一轮原样回传。
+
 <a id="anthropic-messages"></a>
 
 <a id="anthropic-messages-h4"></a>
@@ -343,7 +345,7 @@ curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthro
 
 #### DashScope
 
-stream=TruestreamCallX-DashScope-SSE: enable
+stream=TruecreateStreamingX-DashScope-SSE: enable
 
 <a id="stream-dash-language"></a>
 
@@ -389,45 +391,49 @@ if usage:
 <a id="code-block-14"></a>
 
 ```java
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.common.MultiModalMessage;
-import com.alibaba.dashscope.common.Role;
-import com.alibaba.dashscope.utils.Constants;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.common.ResponseStream;
+import com.alibaba.dashscope.types.common.Usage;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatChunk;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalChoice;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
+import static java.util.Collections.singletonList;
 
 public class Main {
-    public static void main(String[] args) throws Exception {
-        Constants.baseHttpApiUrl = "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1";
-        MultiModalMessage user = MultiModalMessage.builder()
-                .role(Role.USER.getValue())
-                .content(Collections.singletonList(Collections.singletonMap("text", "用一句话解释彩虹是怎么形成的。")))
-                .build();
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
-                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+    public static void main(String[] args) {
+        MultimodalMessage user = MultimodalMessage.user(
+                singletonList(ContentPart.text("用一句话解释彩虹是怎么形成的。")));
+        MultimodalChatCreateParams params = MultimodalChatCreateParams.builder()
                 .model("qwen4-max")
-                .messages(Collections.singletonList(user))
+                .messages(singletonList(user))
                 .incrementalOutput(true)
                 .build();
 
-        MultiModalConversation client = new MultiModalConversation();
-        client.streamCall(param).blockingForEach(chunk -> {
-            if (chunk.getOutput() == null || chunk.getOutput().getChoices() == null
-                    || chunk.getOutput().getChoices().isEmpty()) return;
-            List<Map<String, Object>> parts =
-                    chunk.getOutput().getChoices().get(0).getMessage().getContent();
-            if (parts == null) return;
-            for (Map<String, Object> part : parts) {
-                if (part.get("text") != null) System.out.print(part.get("text"));
+        try (DashScopeClient client = DashScopeClient.builder()
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .build();
+             ResponseStream<MultimodalChatChunk> stream =
+                     client.multimodal().chat().createStreaming(params)) {
+            Usage usage = null;
+            for (MultimodalChatChunk chunk : stream) {
+                if (chunk.getUsage() != null) usage = chunk.getUsage();
+                MultimodalChoice choice = chunk.firstChoice();
+                if (choice != null && choice.getMessage() != null) {
+                    System.out.print(choice.getMessage().text());
+                    System.out.flush();
+                }
             }
-        });
+            if (usage != null) System.out.println("\nTokens: " + usage.getTotalTokens());
+        }
     }
 }
 ```
 
-[安装 SDK 2.x](../../../model-api-reference/preparations/install-sdk.md)
+Main.java · [安装 SDK 3.x](../../../model-api-reference/preparations/install-sdk.md)
 
 <a id="code-block-15"></a>
 
@@ -471,7 +477,15 @@ curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/serv
 
 <a id="ddd53209dbzc3"></a>
 
-Java SDK 2.x 调用 `streamCall`，HTTP 请求设置 `X-DashScope-SSE: enable`。从 `output.choices[0].message.content` 数组逐项读取 `text`。`usage` 是累计用量，取最后一次即可。详见[响应字段](../../../model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md#0e1c44902ea1e)。
+Java SDK 3.x 调用 `createStreaming`，用 `choice.getMessage().text()` 读取本次新增的正文。使用 2.x 时，调用 `streamCall`。
+
+HTTP 请求设置 `X-DashScope-SSE: enable`。从 `output.choices[0].message.content` 数组逐项读取 `text`。`usage` 是累计用量，取最后一次即可。详见[响应字段](../../../model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md#0e1c44902ea1e)。
+
+<a id="3434f14720siq"></a>
+
+<a id="1e0bfae0c9vk1"></a>
+
+SDK 会自动解析服务器发送事件（SSE）。使用 `curl --no-buffer` 时，可以看到同一 HTTP 连接上逐条返回的原始事件，事件之间以空行分隔。
 
 <a id="e98db795e87q9"></a>
 
@@ -500,122 +514,6 @@ Java SDK 2.x 调用 `streamCall`，HTTP 请求设置 `X-DashScope-SSE: enable`�
     
     **连接中断时**，如果还没收到结束信号，请保留已显示的文字并标记为“回复未完成”。重试时单独显示新回复，以免重复拼接。
 
-<a id="accordion-查看原始-sse-事件示例"></a>
-
-查看原始 SSE 事件示例
-
-服务端通过同一个 HTTP 连接发送一系列服务器发送事件（SSE）。SDK 示例直接显示正文，curl 通过 `--no-buffer` 逐条显示原始事件。
-
-以下为 qwen-plus 的响应节选，省略了重复的中间事件。事件之间用空行分隔。SDK 会解析这些事件。
-
-<a id="3434f14720siq"></a>
-
-**OpenAI Chat Completions**
-
-Chat Completions 先返回角色和正文，再返回结束原因。如果请求包含 `stream_options.include_usage=true`，用量块会出现在 `[DONE]` 之前。
-
-<a id="fig-code-group"></a>
-
-<a id="fig-code-group-普通回复-tab"></a>
-
-普通回复
-
-<a id="code-code-group-普通回复"></a>
-
-```text
-data: {"choices":[{"delta":{"content":"","role":"assistant"},"index":0,"logprobs":null,"finish_reason":null}],"object":"chat.completion.chunk","usage":null,"created":1726132850,"system_fingerprint":null,"model":"qwen-plus","id":"chatcmpl-428b414f-fdd4-94c6-b179-8f576ad653a8"}
-
-data: {"choices":[{"finish_reason":null,"delta":{"content":"我是"},"index":0,"logprobs":null}],"object":"chat.completion.chunk","usage":null,"created":1726132850,"system_fingerprint":null,"model":"qwen-plus","id":"chatcmpl-428b414f-fdd4-94c6-b179-8f576ad653a8"}
-
-...
-
-data: {"choices":[{"finish_reason":"stop","delta":{"content":""},"index":0,"logprobs":null}],"object":"chat.completion.chunk","usage":null,"created":1726132850,"system_fingerprint":null,"model":"qwen-plus","id":"chatcmpl-428b414f-fdd4-94c6-b179-8f576ad653a8"}
-
-data: {"choices":[],"object":"chat.completion.chunk","usage":{"prompt_tokens":22,"completion_tokens":17,"total_tokens":39},"created":1726132850,"system_fingerprint":null,"model":"qwen-plus","id":"chatcmpl-428b414f-fdd4-94c6-b179-8f576ad653a8"}
-
-data: [DONE]
-```
-
-<a id="fig-code-group-思考模式-tab"></a>
-
-思考模式
-
-<a id="code-code-group-思考模式"></a>
-
-```text
-data: {"choices":[{"delta":{"content":null,"role":"assistant","reasoning_content":""},"index":0,"logprobs":null,"finish_reason":null}],"object":"chat.completion.chunk","usage":null,"created":1745485391,"system_fingerprint":null,"model":"qwen-plus","id":"chatcmpl-e2edaf2c-8aaf-9e54-90e2-b21dd5045503"}
-
-...
-
-data: {"choices":[{"finish_reason":"stop","delta":{"content":"","reasoning_content":null},"index":0,"logprobs":null}],"object":"chat.completion.chunk","usage":null,"created":1745485391,"system_fingerprint":null,"model":"qwen-plus","id":"chatcmpl-e2edaf2c-8aaf-9e54-90e2-b21dd5045503"}
-
-data: {"choices":[],"object":"chat.completion.chunk","usage":{"prompt_tokens":10,"completion_tokens":360,"total_tokens":370},"created":1745485391,"system_fingerprint":null,"model":"qwen-plus","id":"chatcmpl-e2edaf2c-8aaf-9e54-90e2-b21dd5045503"}
-
-data: [DONE]
-```
-
-在 Chat Completions 多轮对话中[保留思考过程](deep-thinking.md#jln7docdq5et5)时，将拼接好的 `reasoning_content` 写回对应的 `assistant` 消息。启用[思维链摘要与加密](cot-summary.md#streaming)后，即使正文为空，也要保存单独返回的 `encrypted_content`，下一轮原样回传。
-
-<a id="1e0bfae0c9vk1"></a>
-
-**DashScope**
-
-DashScope 文本生成接口的 `id` 标识事件，`event:result` 表示结果，`:HTTP_STATUS/200` 表示 HTTP 状态，`data` 包含 JSON 数据。思考和正文分别出现在 `reasoning_content` 和 `content` 中。
-
-<a id="fig-code-group-2"></a>
-
-<a id="fig-code-group-2-普通回复-tab"></a>
-
-普通回复
-
-<a id="code-code-group-2-普通回复"></a>
-
-```text
-id:1
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"我是","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":27,"output_tokens":1,"input_tokens":26,"prompt_tokens_details":{"cached_tokens":0}},"request_id":"d30a9914-ac97-9102-b746-ce0cb35e3fa2"}
-
-...
-
-id:14
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"告诉我！","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":92,"output_tokens":66,"input_tokens":26,"prompt_tokens_details":{"cached_tokens":0}},"request_id":"d30a9914-ac97-9102-b746-ce0cb35e3fa2"}
-
-id:15
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","role":"assistant"},"finish_reason":"stop"}]},"usage":{"total_tokens":92,"output_tokens":66,"input_tokens":26,"prompt_tokens_details":{"cached_tokens":0}},"request_id":"d30a9914-ac97-9102-b746-ce0cb35e3fa2"}
-```
-
-<a id="fig-code-group-2-思考模式-tab"></a>
-
-思考模式
-
-<a id="code-code-group-2-思考模式"></a>
-
-```text
-id:1
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"嗯","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":14,"input_tokens":11,"output_tokens":3},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-...
-
-id:358
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"帮助","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":373,"input_tokens":11,"output_tokens":362},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-...
-
-id:364
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"","role":"assistant"},"finish_reason":"stop"}]},"usage":{"total_tokens":378,"input_tokens":11,"output_tokens":367},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-```
-
 <a id="常见问题"></a>
 
 <a id="5a8695c365uu1"></a>
@@ -635,6 +533,8 @@ data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"","role
 ### 收到数据却没有正文？
 
 模型可能正在思考。只需显示答案时，等正文片段到达再更新界面。隐藏思考内容不会关闭[思考模式](deep-thinking.md#bf233b1632s0l)。
+
+如果流已结束仍没有正文，请检查是否达到输出上限，或模型是否请求调用工具。
 
 <a id="ba3b8246a48qv"></a>
 
@@ -668,7 +568,7 @@ DashScope Python SDK 2.x 默认增量返回。Java SDK 使用 `incrementalOutput
 
 如果收到最后一段正文就断开连接，可能会漏掉用量数据。使用 OpenAI Responses 时，收到 `response.completed` 事件后再读取 `event.response.usage`。
 
-OpenAI Chat Completions 默认不返回用量。请在请求中设置 `stream_options={"include_usage": true}`，收到 `finish_reason` 后继续读取，直到拿到 `usage`。
+使用 OpenAI Chat Completions 时，在请求中设置 `stream_options={"include_usage": true}`。收到 `finish_reason` 后继续读取，从最后一个数据块中获取 `usage`，即使 `choices` 为空也不要跳过。
 
 <a id="中途停止生成-如何计费"></a>
 

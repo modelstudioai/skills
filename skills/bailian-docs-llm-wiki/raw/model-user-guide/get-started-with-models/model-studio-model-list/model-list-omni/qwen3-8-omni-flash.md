@@ -31,7 +31,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen3-8-omni-flash
 | 输入模态 | 文本、图片、音频、视频 | 输出模态 | 文本 |
 | Function Calling | 支持 | 结构化输出 | 支持 JSON Mode（暂不支持 JSON Schema） |
 | 联网搜索 | 支持 | cache缓存 | 支持 |
-| 批量推理 | 不支持 | 深度思考 | 支持 |
+| 批量推理 | 支持 | 深度思考 | 支持 |
 | 流式输出 | 支持 |  |  |
 
 <a id="新加坡"></a>
