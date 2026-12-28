@@ -50,6 +50,8 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-video-generation
 
 ## 步骤一：创建 Slash Command
 
+以 Claude Code 为例，通过 Slash Command 接入视频生成模型。其他工具的接入方式类似，区别在于扩展机制和配置文件路径不同。
+
 将套餐 API Key 配置为环境变量 `$ANTHROPIC_AUTH_TOKEN`。
 
 在项目根目录创建 `.claude/commands/text-to-video.md`，写入以下内容：

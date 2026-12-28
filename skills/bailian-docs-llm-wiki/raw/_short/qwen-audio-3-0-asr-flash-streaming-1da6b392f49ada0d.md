@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-asr-flash-str
 
 # qwen-audio-3.0-asr-flash-streaming
 
-qwen-audio-3.0-asr-flash-streaming是通义实验室专为低延迟、高并发实时交互场景打造的旗舰级语音识别模型。它不仅能实现“边说边出字”的极致流畅体验，并深度集成了 Context（上下文增强）能力，还针对垂直行业专业词汇进行了深度强化训练，是构建实时会议同传、智能客服坐席辅助、语音助手等应用的首选。
+Qwen-Audio-3.0-ASR-Flash-Streaming是通义实验室专为低延迟、高并发实时交互场景打造的旗舰级语音识别模型。它不仅能实现“边说边出字”的极致流畅体验，并深度集成了 Context（上下文增强）能力，还针对垂直行业专业词汇进行了深度强化训练，是构建实时会议同传、智能客服坐席辅助、语音助手等应用的首选。
 
 <a id="推理服务供应商"></a>
 
@@ -12,7 +12,7 @@ qwen-audio-3.0-asr-flash-streaming是通义实验室专为低延迟、高并发�
 
 ## 推理服务供应商
 
-`qwen-audio-3.0-asr-flash-streaming`模型的推理服务供应商为阿里云百炼。
+qwen-audio-3.0-asr-flash-streaming 模型的推理服务供应商为阿里云百炼。
 
 <a id="模型能力"></a>
 
@@ -30,7 +30,7 @@ qwen-audio-3.0-asr-flash-streaming是通义实验室专为低延迟、高并发�
 
 | 能力项 | 支持情况 | 能力项 | 支持情况 |
 | --- | --- | --- | --- |
-| 输入模态 | **Audio** | 输出模态 | **Text** |
+| 输入模态 | 音频 | 输出模态 | 文本 |
 | 预编译热词 | 支持 | 即时热词 | 支持 |
 | 说话人分离 | 不支持 |  |  |
 
@@ -42,16 +42,15 @@ qwen-audio-3.0-asr-flash-streaming是通义实验室专为低延迟、高并发�
 
 | 能力项 | 支持情况 | 能力项 | 支持情况 |
 | --- | --- | --- | --- |
-| 输入模态 | **Audio** | 输出模态 | **Text** |
-| 即时热词 | 支持 | 预编译热词 | 支持 |
+| 输入模态 | 音频 | 输出模态 | 文本 |
+| 预编译热词 | 支持 | 即时热词 | 支持 |
+| 说话人分离 | 不支持 |  |  |
 
 <a id="德国-法兰克福"></a>
 
 <a id="德国-法兰克福-h4"></a>
 
 #### 德国（法兰克福）
-
-部署范围：欧盟
 
 | 能力项 | 支持情况 | 能力项 | 支持情况 |
 | --- | --- | --- | --- |
@@ -67,8 +66,8 @@ qwen-audio-3.0-asr-flash-streaming是通义实验室专为低延迟、高并发�
 
 | 参数 | 值 | 参数 | 值 |
 | --- | --- | --- | --- |
-| 最大输入长度 | — | 最大输出长度 | — |
-| 上下文长度 | — |  |  |
+| 最大输入长度 | \- | 最大输出长度 | \- |
+| 上下文长度 | \- |  |  |
 
 <a id="模型价格"></a>
 
@@ -84,7 +83,7 @@ qwen-audio-3.0-asr-flash-streaming是通义实验室专为低延迟、高并发�
 
 ## 限流
 
-限流请参见[限流](../model-user-guide/get-started-with-models/rate-limit.md#6314d076aabhs)。
+各地域的调用限制请参见[限流](../model-user-guide/get-started-with-models/rate-limit.md#6314d076aabhs)。
 
 <a id="调用方式"></a>
 

@@ -12,26 +12,11 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-v3-flash
 
 ## 推理服务供应商
 
-`cosyvoice-v3-flash`模型的推理服务供应商为阿里云百炼。
+cosyvoice-v3-flash 模型的推理服务供应商为阿里云百炼。
 
-<a id="上下文限制"></a>
+<a id="模型能力"></a>
 
-<a id="h-01b911f555"></a>
-
-## 上下文限制
-
-| 参数 | 值 | 参数 | 值 |
-| --- | --- | --- | --- |
-| 最大输入长度 | — | 最大输出长度 | — |
-| 上下文长度 | — |  |  |
-
-<a id="模型价格"></a>
-
-<a id="h-2d8300ccf8"></a>
-
-## 模型价格
-
-本文仅展示模型调用原价，不包含限时优惠等活动信息，请前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)查看活动优惠。
+## 模型能力
 
 <a id="sec-tabs"></a>
 
@@ -41,9 +26,9 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-v3-flash
 
 #### 华北2（北京）
 
-| 计费项 | 价格（元） | 单位 |
-| --- | --- | --- |
-| 语音合成 | 1 | 每万字符 |
+| 能力项 | 支持情况 | 能力项 | 支持情况 |
+| --- | --- | --- | --- |
+| 输入模态 | 文本 | 输出模态 | 音频 |
 
 <a id="新加坡"></a>
 
@@ -51,11 +36,28 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-v3-flash
 
 #### 新加坡
 
-部署范围：国际
+| 能力项 | 支持情况 | 能力项 | 支持情况 |
+| --- | --- | --- | --- |
+| 输入模态 | 文本 | 输出模态 | 音频 |
 
-| 计费项 | 价格（元） | 单位 |
-| --- | --- | --- |
-| 语音合成 | 0.9541 | 每万字符 |
+<a id="上下文限制"></a>
+
+<a id="h-01b911f555"></a>
+
+## 上下文限制
+
+| 参数 | 值 | 参数 | 值 |
+| --- | --- | --- | --- |
+| 最大输入长度 | \- | 最大输出长度 | \- |
+| 上下文长度 | \- |  |  |
+
+<a id="模型价格"></a>
+
+<a id="h-2d8300ccf8"></a>
+
+## 模型价格
+
+模型价格请参见[模型调用计费](../../../test-1/model-pricing.md#7f2d0573f9o7p)。
 
 <a id="限流"></a>
 
@@ -63,29 +65,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-v3-flash
 
 ## 限流
 
-<a id="sec-tabs-2"></a>
-
-<a id="华北2-北京-2"></a>
-
-<a id="华北2-北京-2-h4"></a>
-
-#### 华北2（北京）
-
-| 参数 | 值 |
-| --- | --- |
-| RPM（每分钟请求数） | 180 |
-
-<a id="新加坡-2"></a>
-
-<a id="新加坡-2-h4"></a>
-
-#### 新加坡
-
-部署范围：国际
-
-| 参数 | 值 |
-| --- | --- |
-| RPM（每分钟请求数） | 180 |
+各地域的调用限制请参见[限流](../../rate-limit.md#95cc317401h9u)。
 
 <a id="调用方式"></a>
 
@@ -95,4 +75,4 @@ source_url: https://help.aliyun.com/zh/model-studio/cosyvoice-v3-flash
 -   [WebSocket 接入](../../../../_short/cosyvoice-websocket-api-5929268331632771.md)
 -   [AOQ 接入](../../../../_short/cosyvoice-aoq-access-c0e8e4035486f433.md)
 -   [非实时 HTTP API](../../../../_short/cosyvoice-tts-http-api-63e05680db50f996.md)
--   [CosyVoice音色列表](../../../model-experience/speech-and-audio/speech-synthesis/tts-voice-list/cosyvoice-voice-list.md#39a40bbc5dxp3)
+-   [CosyVoice 音色列表](../../../model-experience/speech-and-audio/speech-synthesis/tts-voice-list/cosyvoice-voice-list.md#39a40bbc5dxp3)

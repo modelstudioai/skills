@@ -300,7 +300,7 @@ curl -X GET https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/86ec
 
 <a id="5fb153423ct8z"></a>
 
-[配置图像下载域名白名单](../../model-user-guide/model-experience/image-and-video-generation/image-model/text-to-image.md#image-download-domains)
+[配置图像下载域名白名单](../../model-user-guide/model-experience/image-and-video-generation/image-model.md#image-download-domains)
 
 <a id="accordion-示例代码-下载图像到本地"></a>
 

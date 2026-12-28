@@ -14,7 +14,7 @@ Qwen-Audio-3.0-TTS-Plus是面向高质量语音生成场景打造的高性能语
 
 ## 推理服务供应商
 
-`qwen-audio-3.0-tts-plus`模型的推理服务供应商为阿里云百炼。
+qwen-audio-3.0-tts-plus 模型的推理服务供应商为阿里云百炼。
 
 <a id="模型能力"></a>
 
@@ -34,8 +34,8 @@ Qwen-Audio-3.0-TTS-Plus是面向高质量语音生成场景打造的高性能语
 
 | 能力项 | 支持情况 | 能力项 | 支持情况 |
 | --- | --- | --- | --- |
-| 输入模态 | **Text** | 输出模态 | **Audio** |
-| 语气标签 | 支持 | 背景设定 | 支持 |
+| 输入模态 | 文本 | 输出模态 | 音频 |
+| 背景设定 | 支持 | 语气标签 | 支持 |
 
 <a id="新加坡"></a>
 
@@ -45,8 +45,8 @@ Qwen-Audio-3.0-TTS-Plus是面向高质量语音生成场景打造的高性能语
 
 | 能力项 | 支持情况 | 能力项 | 支持情况 |
 | --- | --- | --- | --- |
-| 输入模态 | **Text** | 输出模态 | **Audio** |
-| 语气标签 | 支持 | 背景设定 | 支持 |
+| 输入模态 | 文本 | 输出模态 | 音频 |
+| 背景设定 | 支持 | 语气标签 | 支持 |
 
 <a id="上下文限制"></a>
 
@@ -58,8 +58,8 @@ Qwen-Audio-3.0-TTS-Plus是面向高质量语音生成场景打造的高性能语
 
 | 参数 | 值 | 参数 | 值 |
 | --- | --- | --- | --- |
-| 最大输入长度 | — | 最大输出长度 | — |
-| 上下文长度 | — |  |  |
+| 最大输入长度 | \- | 最大输出长度 | \- |
+| 上下文长度 | \- |  |  |
 
 <a id="模型价格"></a>
 
@@ -69,31 +69,7 @@ Qwen-Audio-3.0-TTS-Plus是面向高质量语音生成场景打造的高性能语
 
 ## 模型价格
 
-本文仅展示模型调用原价，不包含限时优惠等活动信息，请前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/all)查看活动优惠。
-
-<a id="sec-tabs-2"></a>
-
-<a id="华北2-北京-2"></a>
-
-<a id="华北2-北京-2-h4"></a>
-
-#### 华北2（北京）
-
-| 计费项 | 价格（元） | 单位 |
-| --- | --- | --- |
-| 语音合成 | 1.4 | 每万字符 |
-
-<a id="新加坡-2"></a>
-
-<a id="新加坡-2-h4"></a>
-
-#### 新加坡
-
-部署范围：国际
-
-| 计费项 | 价格（元） | 单位 |
-| --- | --- | --- |
-| 语音合成 | 1.49884 | 每万字符 |
+模型价格请参见[模型调用计费](../model-user-guide/test-1/model-pricing.md#qattcn002h3)。
 
 <a id="限流"></a>
 
@@ -103,29 +79,7 @@ Qwen-Audio-3.0-TTS-Plus是面向高质量语音生成场景打造的高性能语
 
 ## 限流
 
-<a id="sec-tabs-3"></a>
-
-<a id="华北2-北京-3"></a>
-
-<a id="华北2-北京-3-h4"></a>
-
-#### 华北2（北京）
-
-| 参数 | 值 |
-| --- | --- |
-| RPM（每分钟请求数） | 180 |
-
-<a id="新加坡-3"></a>
-
-<a id="新加坡-3-h4"></a>
-
-#### 新加坡
-
-部署范围：国际
-
-| 参数 | 值 |
-| --- | --- |
-| RPM（每分钟请求数） | 180 |
+各地域的调用限制请参见[限流](../model-user-guide/get-started-with-models/rate-limit.md#79352135767l3)。
 
 <a id="调用方式"></a>
 
@@ -135,4 +89,4 @@ Qwen-Audio-3.0-TTS-Plus是面向高质量语音生成场景打造的高性能语
 -   [WebSocket 接入](qwen-audio-tts-websocket-api-6f9e2d20cf04ea96.md)
 -   [AOQ 接入](../model-api-reference/realtime-api-directory/realtime-tts-model-apis/qwen-audio-tts-api/qwen-audio-tts-aoq-access.md)
 -   [非实时 HTTP API](qwen-audio-tts-http-api-ee05f9b13900b687.md)
--   [Qwen-Audio-TTS音色列表](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#f399ce27bcc8)
+-   [Qwen-Audio-TTS 音色列表](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#f399ce27bcc8)

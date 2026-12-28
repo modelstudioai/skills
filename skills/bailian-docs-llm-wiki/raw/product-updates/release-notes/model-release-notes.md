@@ -1250,7 +1250,7 @@ OpenAI接口兼容
 
 -   新增千问VL模型支持在模型体验中心交互。点击[通义千问](https://help.aliyun.com/zh/model-studio/tongyi-qianwen)查看详情。
     
--   新增千问万象模型，支持在模型体验中心交互。点击[通义万相](../../model-user-guide/model-experience/image-and-video-generation/image-model.md)查看详情。
+-   新增千问万象模型，支持在模型体验中心交互。点击[通义万相](../../model-user-guide/model-experience/image-and-video-generation/image-model/wan-image-edit.md#image-create)查看详情。
     
 -   模型体验中心自动滚动到底部逻辑优化。
     

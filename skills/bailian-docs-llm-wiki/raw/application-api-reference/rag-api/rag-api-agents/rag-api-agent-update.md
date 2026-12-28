@@ -184,7 +184,7 @@ agent\_config.hybrid\_rerank
 
 agent\_config.hybrid\_rerank.model\_name
 
-示例值 `gte-rerank-hybrid`
+示例值 `qwen3.7-text-rerank`
 
 混排模型代码。含 VL 知识库时仅限多模态模型；其他情况支持全部排序模型。
 
@@ -226,7 +226,7 @@ agent\_config.kb\_router\_model
 
 agent\_config.kb\_search\_configs
 
-知识库检索配置列表。
+知识库检索配置列表。每个知识库的 `dense_similarity_top_k` 与 `sparse_similarity_top_k` 之和必须不小于该知识库的 `rerank_top_n`，且最多为 400。
 
 子字段（9）
 
@@ -238,7 +238,7 @@ agent\_config.kb\_search\_configs\[\].rerank\_top\_n
 
 示例值 `5`
 
-单个知识库重排后保留的切片数，取值范围为 1–20。
+单个知识库重排后保留的切片数，取值范围为 1–200。
 
 <a id="kb-in-agent_config--kb_search_configs-array--credibility_level"></a>
 
@@ -260,7 +260,7 @@ agent\_config.kb\_search\_configs\[\].dense\_similarity\_top\_k
 
 示例值 `15`
 
-稠密检索返回的 Top-K 数量，范围 \[1, 100\]。
+向量检索的候选切片数，取值范围为 0–200。与 `sparse_similarity_top_k` 之和必须不小于该知识库的 `rerank_top_n`，且最多为 400。
 
 <a id="kb-in-agent_config--kb_search_configs-array--id"></a>
 
@@ -288,9 +288,9 @@ agent\_config.kb\_search\_configs\[\].rerank
 
 agent\_config.kb\_search\_configs\[\].rerank.model\_name
 
-示例值 `gte-rerank-hybrid`
+示例值 `qwen3.7-text-rerank`
 
-重排序模型名称，如 `gte-rerank-hybrid`。
+重排序模型名称，如 `qwen3.7-text-rerank`。
 
 <a id="kb-in-agent_config--kb_search_configs-array--rerank--rerank_instruct"></a>
 
@@ -338,7 +338,7 @@ agent\_config.kb\_search\_configs\[\].search\_filters
 
 agent\_config.kb\_search\_configs\[\].sparse\_similarity\_top\_k
 
-稀疏检索 Top K，范围 \[0, 100\]。
+关键词检索的候选切片数，取值范围为 0–200。与 `dense_similarity_top_k` 之和必须不小于该知识库的 `rerank_top_n`，且最多为 400。
 
 <a id="kb-in-agent_config--kb_search_configs-array--weight"></a>
 
@@ -406,7 +406,7 @@ agent\_config.rerank\_top\_n
 
 示例值 `5`
 
-检索服务（`search`）对各知识库的结果进行全局混排后保留的切片数，取值范围为 1–20。
+检索服务（`search`）对各知识库的结果进行全局混排后保留的切片数，取值范围为 1–200。
 
 <a id="请求示例"></a>
 
@@ -448,9 +448,10 @@ printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
             "id": "YOUR_INDEX_ID",
             "weight": 1,
             "dense_similarity_top_k": 15,
+            "sparse_similarity_top_k": 15,
             "rerank_top_n": 5,
             "rerank": {
-              "model_name": "gte-rerank-hybrid",
+              "model_name": "qwen3.7-text-rerank",
               "rerank_mode": "custom",
               "rerank_instruct": "根据用户问题的技术领域对文档进行相关性排序"
             }
@@ -485,9 +486,10 @@ printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
         "id": "YOUR_INDEX_ID",
         "weight": 1,
         "dense_similarity_top_k": 15,
+        "sparse_similarity_top_k": 15,
         "rerank_top_n": 5,
         "rerank": {
-          "model_name": "gte-rerank-hybrid",
+          "model_name": "qwen3.7-text-rerank",
           "rerank_mode": "custom",
           "rerank_instruct": "根据用户问题的技术领域对文档进行相关性排序"
         }

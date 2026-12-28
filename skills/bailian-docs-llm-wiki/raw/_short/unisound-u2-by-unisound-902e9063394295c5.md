@@ -67,6 +67,7 @@ source_url: https://help.aliyun.com/zh/model-studio/unisound-u2-by-unisound
 | --- | --- | --- |
 | 输入 | 1 | 每百万tokens |
 | 输出 | 2 | 每百万tokens |
+| 输入（缓存命中） | 0.2 | 每百万tokens |
 
 <a id="限流"></a>
 

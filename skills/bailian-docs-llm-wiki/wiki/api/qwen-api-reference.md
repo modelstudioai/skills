@@ -1,110 +1,75 @@
 # qwen api reference
 
-阿里云百炼平台提供多种兼容接口以调用 Qwen 系列及第三方大模型，包括 OpenAI 兼容的 Chat Completions 和 Responses API、Anthropic 兼容 Messages API 以及原生 DashScope API。开发者可根据现有应用架构选择最合适的接入方式，其中 OpenAI 兼容模式迁移成本最低，DashScope 原生接口功能支持最全。本文档汇总了各接口的核心参数、地域端点、模型支持范围及关键限制。
+阿里云百炼平台提供多种兼容主流生态的 API 接口用于调用 Qwen 系列模型，包括 OpenAI 兼容模式（Chat Completions 与 Responses）、Anthropic 兼容模式以及 DashScope 原生接口。开发者可根据现有应用架构选择最合适的接入方式，以最低迁移成本实现文本生成、多模态理解及工具调用等功能。本文档汇总了各接口的核心参数、地域配置及关键限制。
 
-## 1. 支持的接口与模型
+## 支持的接口类型与适用场景
 
-百炼平台主要提供以下四种接口形式，不同接口对模型的支持范围和特性有所差异：
+百炼平台主要提供以下四种 API 调用方式，具体功能差异如下：
 
 | 接口类型 | 兼容性/特点 | 适用场景 |
 | :--- | :--- | :--- |
-| **OpenAI 兼容 - Chat** | 完全兼容 OpenAI `chat/completions` 格式 | 现有 OpenAI 应用无缝迁移，接入第三方工具 |
-| **OpenAI 兼容 - Responses** | 兼容 OpenAI Responses API，内置联网搜索、代码解释器等工具 | 需要自动管理对话历史、使用内置 Agent 能力的复杂任务 |
-| **Anthropic 兼容 - Messages** | 兼容 Anthropic `messages` 格式，支持思考（Thinking）和工具调用 | 从 Claude 生态迁移，或偏好 Anthropic 消息结构的应用 |
-| **DashScope 原生** | 百炼原生接口，提供最完整的功能集和参数支持 | 需要精细控制多模态输入、显式缓存等高级特性的场景 |
+| **OpenAI Chat Completions** | 完全兼容 OpenAI SDK | 现有基于 OpenAI 的应用迁移，或接入第三方工具 |
+| **OpenAI Responses** | 兼容 OpenAI Responses API | 需要内置联网搜索、代码解释器、自动管理对话历史等高级 Agent 能力 |
+| **Anthropic Messages** | 兼容 Anthropic Messages API | 从 Claude 生态迁移，支持思考过程输出和工具调用 |
+| **DashScope** | 百炼原生接口 | 需要最完整的功能集、特定参数控制或非标准协议集成 |
 
-**模型支持概览：**
-*   **Qwen 系列**：涵盖 Qwen-Max, Plus, Flash, Coder, VL (视觉), Omni (全模态) 等商业版及开源版模型。
-*   **第三方模型**：支持 DeepSeek, Kimi, GLM, MiniMax 等模型的阿里云直供或特定厂商直供版本。
-*   **注意**：三方直供模型通常仅在中国站华北2（北京）地域可用，且需先在控制台开通对应服务 [文本生成模型API参考](../../raw/model-api-reference/qwen-api-reference.md)。
+> **注意**：不同接口对模型的支持范围略有差异。例如，部分三方直供模型（如 SiliconFlow DeepSeek）仅在华北2（北京）地域可用，且需先在控制台开通服务 [原文标题](../../raw/model-api-reference/qwen-api-reference.md)。
 
-## 2. 接入端点与地域配置
+## 关键参数说明
 
-所有接口均支持多地域部署。调用时需将 `{WorkspaceId}` 替换为真实的业务空间 ID。百炼已推出业务空间专属域名以提升稳定性和性能，建议优先使用新域名 [OpenAI兼容-Chat](../../raw/model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md)。
+### 通用请求参数
 
-### 2.1 OpenAI 兼容接口 (Chat & Responses)
+所有接口均需指定 `model` 名称和输入内容。以下是各接口特有的关键参数对比：
 
-| 地域 | Base URL (SDK配置) | HTTP 请求路径示例 |
-| :--- | :--- | :--- |
-| **华北2 (北京)** | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` | `/chat/completions` 或 `/responses` |
-| **新加坡** | `https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1` | `/chat/completions` 或 `/responses` |
-| **美国 (弗吉尼亚)** | `https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/compatible-mode/v1` | `/chat/completions` 或 `/responses` |
-| **德国 (法兰克福)** | `https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/compatible-mode/v1` | `/chat/completions` 或 `/responses` |
-| **日本 (东京)** | `https://{WorkspaceId}.ap-northeast-1.maas.aliyuncs.com/compatible-mode/v1` | `/chat/completions` 或 `/responses` |
-| **中国香港** | `https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/compatible-mode/v1` | `/chat/completions` 或 `/responses` |
+| 参数名 | 所属接口 | 类型 | 必选 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `model` | 全部 | string | 是 | 模型 ID，如 `qwen-max`, `qwen-plus`, `deepseek-v3` 等。具体列表见控制台。 |
+| `messages` / `input` | Chat / Responses | array/string | 是 | 对话上下文。Chat 使用 `messages` 数组；Responses 支持纯字符串或结构化 `input` 数组。 |
+| `max_tokens` | Anthropic / DashScope | integer | 视模型而定 | 生成输出的最大 Token 数。在 Anthropic 接口中，该值可能包含思维链长度，具体行为因模型而异 [原文标题](../../raw/model-api-reference/qwen-api-reference/anthropic-api-messages.md)。 |
+| `temperature` | Anthropic | float | 否 | 采样温度。**注意**：百炼取值范围为 `[0, 2)`，与 Anthropic 官方 `[0.0, 1.0]` 不同，迁移时需调整 [原文标题](../../raw/model-api-reference/qwen-api-reference/anthropic-api-messages.md)。 |
+| `reasoning.effort` | Responses | object | 否 | 控制模型的思考强度，替代旧版 `thinking.budget_tokens` [原文标题](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。 |
+| `previous_response_id` | Responses | string | 否 | 用于串联多轮对话，自动回溯历史上下文，无需手动构建消息数组 [原文标题](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。 |
 
-> **注意**：OpenAI兼容-Responses API 的旧版URL路径 `/api/v2/apps/protocols/compatible-mode/v1/responses` 已停止维护，请尽快迁移至新版路径 `/compatible-mode/v1/responses` [创建响应](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。
+### 多模态输入支持
 
-### 2.2 Anthropic 兼容接口
+在 OpenAI Chat Completions 接口中，`content` 字段支持混合输入。当传入图像、音频或视频时，需使用数组格式并指定 `type`：
 
-| 地域 | Base URL (SDK配置) | HTTP 请求路径 |
-| :--- | :--- | :--- |
-| **华北2 (北京)** | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic` | `/v1/messages` |
-| **新加坡** | `https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/apps/anthropic` | `/v1/messages` |
-| **其他地域** | 同 OpenAI 兼容格式，替换域名部分即可 | `/v1/messages` |
+*   **图片**：`type: "image_url"`，支持 URL 或 Base64 Data URL。Qwen-VL 系列模型支持直接传入视频文件，但需注意像素处理规则（`detail` 参数影响 Token 消耗）[原文标题](../../raw/model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md)。
+*   **音频**：`type: "input_audio"`，需指定 `format` (如 mp3, wav)。
+*   **视频**：`type: "video"` (图片列表) 或 `type: "video_url"` (视频文件)。Qwen-Omni 模型支持同时理解视觉与音频信息。
 
-认证方式支持通过 `x-api-key` 或 `Authorization: Bearer` 请求头传入百炼 API Key [Anthropic兼容-Messages](../../raw/model-api-reference/qwen-api-reference/anthropic-api-messages.md)。
+## 使用方式与操作流程
 
-### 2.3 DashScope 原生接口
+### 前置条件
 
-DashScope 区分纯文本和多模态模型的不同端点：
+1.  **获取 API Key**：登录阿里云百炼控制台，创建并获取 API Key [原文标题](../../raw/model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md)。
+2.  **安装 SDK**：根据选择的接口类型，安装对应的 Python/Node.js SDK（如 `openai` 或 `dashscope`）。
+3.  **确定业务空间 ID (`WorkspaceId`)**：在控制台“业务空间详情”页面查看。
 
-| 模型类型 | 地域示例 (北京) | HTTP 请求路径 |
-| :--- | :--- | :--- |
-| **纯文本模型** | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation` | POST |
-| **多模态模型** | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation` | POST |
+### 步骤 1：配置 Base URL
 
-SDK 配置需指定 `workspace` 和 `region` 参数 [DashScope API 参考](../../raw/model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md)。
+百炼为不同地域提供了专属域名以提升稳定性。请根据部署地域替换 `{WorkspaceId}` 和区域代码。
 
-## 3. 关键参数说明
-
-### 3.1 通用必选参数
-
-| 参数名 | 类型 | 描述 | 备注 |
+| 地域 | OpenAI/Responses Base URL | Anthropic Base URL | DashScope HTTP Endpoint |
 | :--- | :--- | :--- | :--- |
-| `model` | string | 模型名称/ID | 具体模型列表见控制台或各接口文档 |
-| `messages` / `input` | array/string | 对话上下文或输入内容 | Chat/Anthropic/DashScope 用 `messages`；Responses 用 `input` |
-| `max_tokens` | integer | 生成输出的最大 Token 数 | Anthropic 接口中为必选；不同模型对思维链长度的计算规则不同 |
+| **华北2 (北京)** | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1` | `https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic` | `.../api/v1/services/aigc/text-generation/generation` |
+| **新加坡** | `https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1` | `https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/apps/anthropic` | `.../api/v1/services/aigc/text-generation/generation` |
+| **美国 (弗吉尼亚)** | `https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/compatible-mode/v1` | `https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/apps/anthropic` | `.../api/v1/services/aigc/text-generation/generation` |
+| **德国 (法兰克福)** | `https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/compatible-mode/v1` | `https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/apps/anthropic` | `.../api/v1/services/aigc/text-generation/generation` |
+| **日本 (东京)** | `https://{WorkspaceId}.ap-northeast-1.maas.aliyuncs.com/compatible-mode/v1` | `https://{WorkspaceId}.ap-northeast-1.maas.aliyuncs.com/apps/anthropic` | `.../api/v1/services/aigc/text-generation/generation` |
+| **中国香港** | `https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/compatible-mode/v1` | *文档未提供独立路径，参考其他地域结构* | `.../api/v1/services/aigc/text-generation/generation` |
 
-### 3.2 多模态输入参数 (OpenAI Chat / DashScope)
-
-当输入包含图像、音频或视频时，`content` 字段需为数组，元素包含 `type` 及对应数据对象：
-
-| type 值 | 数据对象字段 | 描述 | 限制/默认值 |
-| :--- | :--- | :--- | :--- |
-| `text` | `text` | 文本内容 | - |
-| `image_url` | `url`, `detail` | 图片 URL 或 Base64 | `detail`: high(默认)/low/auto; 像素上限 16777216 (high) |
-| `input_audio` | `data`, `format` | 音频 URL 或 Base64 | `format`: mp3/wav 等 |
-| `video` | `array` of URLs | 图片列表形式的视频 | Qwen4-Max 等支持 4-8000 张公网 URL 图片 |
-| `video_url` | `url`, `fps` | 视频文件 URL | `fps`: 0.1-10, 默认 2.0; Qwen-Omni 支持音频+视觉 |
-
-> **注意**：DeepSeek V4.1 Flash 支持 `detail` 值为 `original`，行为与 `high` 相同但兼容官方定义 [OpenAI兼容-Chat](../../raw/model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md)。
-
-### 3.3 Responses API 特有参数
-
-| 参数名 | 类型 | 描述 | 限制 |
-| :--- | :--- | :--- | :--- |
-| `previous_response_id` | string | 上一轮响应的 ID | 用于串联多轮对话，无需手动构建历史消息 |
-| `store` | boolean | 是否存储响应 | 默认为 `true`；若设为 `false`，后续无法通过 ID 查询或删除 |
-| `reasoning.effort` | string | 思考强度控制 | 替代旧的 `thinking.budget_tokens`，影响推理 Token 消耗 |
-| `input` | string/array | 输入项 | 开启存储时，单次请求主动传入最多 1000 个 item |
-
-Responses API 的最大输入上下文约为模型窗口大小的 80%，超出部分会自动截断而不报错 [创建响应](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。
-
-## 4. 操作流程
-
-### 步骤 1：前置准备
-1.  **获取 API Key**：在百炼控制台获取并配置环境变量 `DASHSCOPE_API_KEY`。
-2.  **确定 WorkspaceId**：在控制台“业务空间详情”页面查看业务空间 ID。
-3.  **安装 SDK**：根据选择的接口安装对应的 Python/Node.js SDK（如 `openai` 或 `dashscope`）。
+> **注意**：旧版全局域名 `https://dashscope.aliyuncs.com` 仍可用，但建议迁移至上述业务空间专属域名以获得更高性能 [原文标题](../../raw/model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md)。此外，OpenAI Responses API 的旧版路径 `/api/v2/apps/protocols/compatible-mode/v1/responses` 已停止维护，请务必使用新版路径 [原文标题](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。
 
 ### 步骤 2：发起请求
-以 OpenAI 兼容 Chat 接口为例：
+
+#### 示例：使用 OpenAI SDK 调用 Chat Completions
+
 ```python
 from openai import OpenAI
 
 client = OpenAI(
-    api_key="sk-xxx", # 或使用 os.getenv("DASHSCOPE_API_KEY")
+    api_key="sk-xxx", # 替换为您的 API Key
     base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
 )
 
@@ -115,35 +80,48 @@ completion = client.chat.completions.create(
 print(completion.choices[0].message.content)
 ```
 
-### 步骤 3：验证与错误处理
-1.  **检查状态码**：HTTP 200 表示成功。
-2.  **解析响应**：
-    *   Chat/Anthropic：读取 `choices` 或 `content` 字段。
-    *   Responses：读取 `output` 数组，遍历 `type` 为 `message` 的元素获取文本。
-3.  **常见错误**：
-    *   `InvalidParameter`：Response ID 不存在或未存储（Responses API）。
-    *   `404 Not Found`：Anthropic 客户端尝试访问 `/v1/models` 接口（百炼不支持该接口，需禁用客户端的模型发现功能） [Anthropic兼容-Messages](../../raw/model-api-reference/qwen-api-reference/anthropic-api-messages.md)。
+#### 示例：使用 OpenAI SDK 调用 Responses API
 
-## 5. 限制与注意事项
+Responses API 支持更灵活的输入和内置工具。若需启用 Session 缓存以降低延迟，可在请求头添加 `x-dashscope-session-cache: enable` [原文标题](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。
 
-1.  **上下文长度限制**：
-    *   **Responses API**：预留约 20% 缓冲区给内置工具和推理，实际可用输入上下文约为模型窗口的 80%。
-    *   **Chat API**：受限于具体模型的 `context_window`，超出会报错或截断（取决于模型配置）。
-2.  **计费相关**：
-    *   **高分辨率图片**：使用 `detail=high` 时，输入 Token 用量通常高于 `low`。
-    *   **推理 Token**：Responses API 中，设置 `reasoning.effort` 产生的推理 Token 会计入 `output_tokens_details.reasoning_tokens` 并单独计费。
-    *   **缓存命中**：启用显式缓存（`cache_control` 或 Session Cache）后，第二次及之后的请求按缓存读取计费，可显著降低成本。
-3.  **功能差异**：
-    *   **Anthropic 兼容**：不提供 `/v1/models` 接口；`temperature` 取值范围为 `[0, 2)`，与官方 `[0.0, 1.0]` 不同。
-    *   **Responses API**：非列表中阿里云百炼直供文本生成模型仅支持基础兼容能力，Agent 能力（如内置工具）受限。
-4.  **域名迁移**：强烈建议从公共域名 (`dashscope.aliyuncs.com`) 迁移至业务空间专属域名 (`{WorkspaceId}.{region}.maas.aliyuncs.com`) 以获得更高稳定性 [文本生成模型API参考](../../raw/model-api-reference/qwen-api-reference.md)。
+```python
+response = client.responses.create(
+    model="qwen-max",
+    input="帮我写一个快速排序算法",
+    tools=[{"type": "code_interpreter"}] # 启用代码解释器
+)
+```
+
+### 步骤 3：验证响应
+
+*   **Chat Completions**：检查 `choices` 数组中的 `message.content`。
+*   **Responses**：检查 `output` 数组。正文位于 `type: "message"` 项的 `content` 中；推理过程位于 `type: "reasoning"` 项；工具调用结果位于对应的 `*_call` 类型项中 [原文标题](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/retrieve-a-response.md)。
+*   **状态码**：HTTP 200 表示成功。若返回 400，常见原因包括参数错误、超出上下文限制或使用了不支持的流式查询参数。
+
+## 限制与注意事项
+
+### 上下文与截断
+
+*   **Responses API 上下文限制**：为预留内置工具调用空间，Responses API 的最大输入上下文约为模型窗口大小的 **80%**。超出部分将自动触发截断，不会报错中断，但可能导致信息丢失 [原文标题](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。
+*   **Input Item 数量限制**：开启存储时，单次请求主动传入的 `input` 最多支持 **1000 个 item**。超出后请求仍会处理，但该响应不会被存储，后续无法通过 `previous_response_id` 引用 [原文标题](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)。
+
+### 计费与 Token 计算
+
+*   **推理 Token**：在 Responses API 中，设置 `reasoning.effort` 或开启思考模式时，生成的推理 Token 会被计入 `output_tokens_details.reasoning_tokens` 并按推理 Token 计费 [原文标题](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/retrieve-a-response.md)。
+*   **高分辨率图片**：在 Chat Completions 中使用 `detail: "high"` 处理图片时，输入 Token 用量通常高于 `low` 模式 [原文标题](../../raw/model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md)。
+
+### 接口差异与兼容性
+
+*   **Anthropic 兼容性**：百炼仅提供 `/v1/messages` 接口，不提供 `/v1/models` 模型列表接口。客户端若尝试发现模型列表将收到 404 错误 [原文标题](../../raw/model-api-reference/qwen-api-reference/anthropic-api-messages.md)。
+*   **时间戳单位不一致**：在 Responses API 中，“创建响应”和“检索响应”接口返回的 `created_at` 单位为**秒**，而“获取输入项列表”接口返回的 `created_at` 单位为**毫秒**，开发时需注意转换 [原文标题](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/list-input-items.md)。
+*   **废弃参数**：Anthropic 接口中的 `thinking.budget_tokens` 即将废弃，新接入建议使用 `output_config.effort` 控制思考强度 [原文标题](../../raw/model-api-reference/qwen-api-reference/anthropic-api-messages.md)。
 
 ## 来源文档
 
 - [文本生成模型API参考](../../raw/model-api-reference/qwen-api-reference.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-api-reference)
 - [OpenAI兼容-Chat](../../raw/model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions)
-- [创建响应](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-responses)
 - [OpenAI兼容-Responses](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses.md) · [官网](https://help.aliyun.com/zh/model-studio/openai-compatible-responses)
+- [创建响应](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md) · [官网](https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-responses)
 - [获取响应](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/retrieve-a-response.md) · [官网](https://help.aliyun.com/zh/model-studio/retrieve-a-response)
 - [删除响应](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/delete-a-response.md) · [官网](https://help.aliyun.com/zh/model-studio/delete-a-response)
 - [获取输入项列表](../../raw/model-api-reference/qwen-api-reference/openai-compatible-responses/list-input-items.md) · [官网](https://help.aliyun.com/zh/model-studio/list-input-items)

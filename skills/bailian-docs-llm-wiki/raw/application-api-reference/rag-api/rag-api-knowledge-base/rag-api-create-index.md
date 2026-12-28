@@ -337,36 +337,33 @@ metaExtractColumns\[\].enableLlm
 `rerankModelName`string可选
 
 排序模型。  
-基础文档问答默认为 `qwen3-rerank`。  
-也支持 `qwen3-rerank-hybrid`、`gte-rerank`、`gte-rerank-hybrid`；  
-后两者后续停止更新，不建议使用
+基础文档问答默认为 `qwen3.7-text-rerank`。  
+也支持 `qwen3-rerank`、`qwen3-rerank-hybrid`、`gte-rerank` 和 `gte-rerank-hybrid`；后两者后续停止更新，不建议使用。
 
 <a id="kb-in-rerankMinScore"></a>
 
 `rerankMinScore`number可选
 
-相似度阈值，基础文档问答默认为 0.01，取值范围 0.01-1.00
+相似度阈值，取值范围为 0–1。基础文档问答默认为 0.01。
 
 <a id="kb-in-rerankTopN"></a>
 
 `rerankTopN`integer可选
 
-重排序后的默认返回条数，默认为 5，取值范围 1-20。  
-创建时设置会作为后续 Retrieve 的默认值，Retrieve 请求中的 `rerank_top_n` 可覆盖它
+重排序后的默认返回条数，默认为 5，取值范围为 1–200。  
+创建时设置的值将作为后续 Retrieve 调用的默认值，可通过 Retrieve 请求中的 `rerank_top_n` 覆盖。
 
 <a id="kb-in-sparseSimilarityTopK"></a>
 
 `sparseSimilarityTopK`integer可选
 
-关键词检索 TopK，默认为 100，取值范围 0-100。与 `denseSimilarityTopK` 之和不超过 200
+关键词检索的候选切片数，默认为 100，取值范围为 0–200。与 `denseSimilarityTopK` 之和必须不小于 `rerankTopN`，且最多为 400。
 
 <a id="kb-in-denseSimilarityTopK"></a>
 
 `denseSimilarityTopK`integer可选
 
-向量检索 TopK，默认为 100，取值范围 0-100。  
-与 `sparseSimilarityTopK` 之和不超过 200；  
-基础文档问答中，两者之和还必须不小于 `rerankTopN`，确保候选数量覆盖返回条数
+向量检索的候选切片数，默认为 100，取值范围为 0–200。与 `sparseSimilarityTopK` 之和必须不小于 `rerankTopN`，且最多为 400。
 
 <a id="kb-in-rerankMode"></a>
 

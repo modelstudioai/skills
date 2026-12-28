@@ -16,6 +16,8 @@ source_url: https://help.aliyun.com/zh/model-studio/error-code-start
 
 搜索
 
+常见问题欠费免费额度400429403
+
 <a id="error-code-search-status"></a>
 
 <a id="error-code-search-results"></a>
@@ -102,256 +104,313 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 详情请参见[模型监控](../model-monitoring/model-telemetry.md)文档。
 
-<a id="200"></a>
+<a id="200-控制台访问受限"></a>
 
 <a id="http-200"></a>
 
-## 200
+<a id="200"></a>
 
-<a id="bailiangateway-workspace-notauthorised"></a>
+## 200 控制台访问受限
+
+<a id="控制台访问受限"></a>
+
+<a id="部分功能使用受限"></a>
 
 <a id="2d753c201eeyp"></a>
 
 <a id="200-bailiangateway-workspace-notauthorised"></a>
 
-### BailianGateway.Workspace.NotAuthorised
+<a id="bailiangateway-workspace-notauthorised"></a>
 
-<a id="部分功能使用受限"></a>
+#### 控制台访问受限
 
-#### 部分功能使用受限
+BailianGateway.Workspace.NotAuthorised部分功能使用受限
 
-**控制台出现错误信息“部分功能使用受限”。**
+**解决方案：**请重新访问百炼控制台首页，再导航到目标页面。
 
-**原因：**此报错可能由以下原因导致：（1）访问 URL 中包含了特殊字符或非标准格式，导致工作空间授权验证失败。（2）RAM 子账号操作没有权限的业务空间。
+-   **如果可以正常使用：** 原链接可能含有特殊字符或格式不规范，导致业务空间授权验证失败。请更新保存的链接。
+-   **如果仍提示受限：** 如果使用 RAM 子账号，请联系主账号或管理员，核对并开通该业务空间的访问权限。
 
-**解决方案：**（1）请重新访问百炼控制台首页，再导航到目标页面。（2）需要主账号或具有管理员权限的 RAM 账号为该子账号开通对应业务空间的权限。
-
-<a id="bailiangateway-team-notauthorised"></a>
+<a id="ram-用户没有访问该团队的权限"></a>
 
 <a id="bailian_team_notauth_h2"></a>
 
 <a id="200-bailiangateway-team-notauthorised"></a>
 
-### BailianGateway.Team.NotAuthorised
+<a id="bailiangateway-team-notauthorised"></a>
+
+#### RAM 用户没有访问该团队的权限
+
+BailianGateway.Team.NotAuthorised
 
 **原因：**当前 RAM 子账号没有所访问团队（组织）的权限。当 RAM 子账号访问其未被授权的团队（组织）资源时，网关的团队级授权校验未通过，返回此报错。
 
 **解决方案：**请主账号或具有管理员权限的 RAM 账号在权限管理中，将该 RAM 子账号添加至对应团队（组织）并授予相应权限。
 
-<a id="400"></a>
+<a id="400-请求有误"></a>
 
 <a id="http-400"></a>
 
-## 400
+<a id="400"></a>
 
-<a id="invalidparameter"></a>
+## 400 请求有误
+
+<a id="使用非流式输出方式调用了思考模式模型"></a>
+
+<a id="enable-thinking-only-for-streaming"></a>
+
+<a id="parameter-enable-thinking-must-be-set-to-false-for-non-streaming-calls-parameter-enable-thinking-only-support-stream-call"></a>
 
 <a id="9270b004a1e1p"></a>
 
 <a id="400-invalidparameter"></a>
 
-### InvalidParameter
+<a id="invalidparameter"></a>
 
-<a id="parameter-enable-thinking-must-be-set-to-false-for-non-streaming-calls-parameter-enable-thinking-only-support-stream-call"></a>
+#### 使用非流式输出方式调用了思考模式模型
 
-<a id="enable-thinking-only-for-streaming"></a>
-
-#### parameter.enable\_thinking must be set to false for non-streaming calls/ parameter.enable\_thinking only support stream call
-
-**原因：** 使用非流式输出方式调用了思考模式模型。
+InvalidParameterparameter.enable\_thinking must be set to false for non-streaming calls/ parameter.enable\_thinking only support stream call
 
 **解决方案：**请将`enable_thinking`参数设置为`false`，或者改用[流式输出](../model-experience/text-generation-model/stream.md)方式调用思考模式模型。
 
-<a id="the-thinking-budget-parameter-must-be-a-positive-integer-and-not-greater-than-xxx"></a>
+<a id="thinking-budget-参数不在可选值范围内"></a>
 
 <a id="8626bba5afbgz"></a>
 
-#### The thinking\_budget parameter must be a positive integer and not greater than xxx
+<a id="the-thinking-budget-parameter-must-be-a-positive-integer-and-not-greater-than-xxx"></a>
 
-**原因：** `thinking_budget` 参数不在可选值范围内。
+#### `thinking_budget` 参数不在可选值范围内
+
+InvalidParameterThe thinking\_budget parameter must be a positive integer and not greater than xxx
 
 **解决方案：** 请参见模型列表中模型的最大思维链长度，指定为大于0且不超过该长度的值。
 
-<a id="this-model-only-support-stream-mode-please-enable-the-stream-parameter-to-access-the-model-current-user-api-does-not-support-http-call"></a>
+<a id="当前模型仅支持流式输出"></a>
 
 <a id="stream-only-model"></a>
 
-#### This model only support stream mode, please enable the stream parameter to access the model. / current user api does not support http call.
+<a id="this-model-only-support-stream-mode-please-enable-the-stream-parameter-to-access-the-model-current-user-api-does-not-support-http-call"></a>
+
+#### 当前模型仅支持流式输出
+
+InvalidParameterThis model only support stream mode, please enable the stream parameter to access the model. / current user api does not support http call.
 
 **原因：** 模型仅支持[流式输出](../model-experience/text-generation-model/stream.md)，但调用时未启用流式输出。
 
 **解决方案：** 请使用[流式输出](../model-experience/text-generation-model/stream.md)方式调用模型。
 
-<a id="this-model-does-not-support-enable-search"></a>
+<a id="当前模型不支持联网搜索"></a>
 
 <a id="d86ef92f928in"></a>
 
-#### This model does not support enable\_search.
+<a id="this-model-does-not-support-enable-search"></a>
+
+#### 当前模型不支持联网搜索
+
+InvalidParameterThis model does not support enable\_search.
 
 **原因：** 当前模型不支持[联网搜索](../model-experience/text-generation-model/tool-calls/web-search.md)能力，但指定了`enable_search`参数为`true`。
 
 **解决方案：** 请调用支持联网搜索能力的模型。
 
-<a id="暂时不支持当前设置的语种"></a>
+<a id="qwen-mt-的源语言或目标语言设置无效"></a>
 
 <a id="fc465a0e45f4a"></a>
 
-#### 暂时不支持当前设置的语种！
+<a id="暂时不支持当前设置的语种"></a>
+
+#### Qwen-MT 的源语言或目标语言设置无效
+
+InvalidParameter暂时不支持当前设置的语种！
 
 **原因：** 使用 Qwen-MT 模型时，传入的 `source_lang` 或 `target_lang` 格式错误，或不在[支持的语言](../model-experience/text-generation-model/specialized-models/machine-translation.md#038d2865bbydc)里。
 
 **解决方案：** 请传入正确格式的英文名或语种编码。
 
-<a id="the-incremental-output-parameter-must-be-true-when-enable-thinking-is-true"></a>
+<a id="思考模式要求增量流式输出-但请求未启用增量输出"></a>
 
 <a id="cabf71f55e154"></a>
 
-#### The incremental\_output parameter must be "true" when enable\_thinking is true
+<a id="the-incremental-output-parameter-must-be-true-when-enable-thinking-is-true"></a>
+
+#### 思考模式要求增量流式输出，但请求未启用增量输出
+
+InvalidParameterThe incremental\_output parameter must be "true" when enable\_thinking is true
 
 **原因：** 模型开启思考模式时仅支持增量流式输出，未将`incremental_output`参数设置为`true`。
 
 **解决方案：** 请将`incremental_output`参数设置为`true`再调用，API将返回增量内容。
 
-<a id="the-incremental-output-parameter-of-this-model-cannot-be-set-to-false"></a>
+<a id="模型仅支持增量流式输出-未将incremental-output参数设置为true"></a>
 
 <a id="bad5900569uaz"></a>
 
-#### The incremental\_output parameter of this model cannot be set to False.
+<a id="the-incremental-output-parameter-of-this-model-cannot-be-set-to-false"></a>
 
-**原因：** 模型仅支持增量流式输出，未将`incremental_output`参数设置为`true`。
+#### 模型仅支持增量流式输出，未将`incremental_output`参数设置为`true`
+
+InvalidParameterThe incremental\_output parameter of this model cannot be set to False.
 
 **解决方案：** 请将`incremental_output`参数设置为`true`再调用，API将返回增量内容。
 
-<a id="range-of-input-length-should-be-1-xxx-internalerror-algo-invalidparameter"></a>
+<a id="调用模型时输入内容长度超过模型上限"></a>
 
 <a id="81221bf732m4b"></a>
 
-#### Range of input length should be \[1, xxx\]（InternalError.Algo.InvalidParameter）
+<a id="range-of-input-length-should-be-1-xxx-internalerror-algo-invalidparameter"></a>
 
-**原因：** 调用模型时输入内容长度超过模型上限。
+#### 调用模型时输入内容长度超过模型上限
+
+InvalidParameterRange of input length should be \[1, xxx\]（InternalError.Algo.InvalidParameter）
 
 **解决方案：**
 
 -   若通过代码调用，请控制 messages 数组中的 Token 数在模型最大输入Token范围内；
 -   使用对话客户端（如Chatbox）或阿里云百炼控制台进行连续对话时，每次请求都会附带历史记录，容易超出模型限制。超出限制后，请开启新对话。
 
-<a id="range-of-max-tokens-should-be-1-xxx"></a>
+<a id="max-tokens-参数设置未在-1-模型最大输出-token-数-的范围内"></a>
 
 <a id="cc5c90b6db061"></a>
 
-#### Range of max\_tokens should be \[1, xxx\]
+<a id="range-of-max-tokens-should-be-1-xxx"></a>
 
-**原因：** `max_tokens` 参数设置未在 \[1, 模型最大输出 Token 数\]的范围内。
+#### `max_tokens` 参数设置未在 \[1, 模型最大输出 Token 数\]的范围内
+
+InvalidParameterRange of max\_tokens should be \[1, xxx\]
 
 **解决方案：** `max_tokens`上限请参考模型列表文档中的"最大输出 Token 数"。
 
-<a id="temperature-should-be-in-0-0-2-0-temperature-must-be-float"></a>
+<a id="temperature参数设置不在-0-0-2-0-范围"></a>
 
 <a id="00b2e620e2k3l"></a>
 
-#### Temperature should be in \[0.0, 2.0)/'temperature' must be Float
+<a id="temperature-should-be-in-0-0-2-0-temperature-must-be-float"></a>
 
-**原因：** temperature参数设置不在\[0.0, 2.0)范围。
+#### temperature参数设置不在\[0.0, 2.0)范围
+
+InvalidParameterTemperature should be in \[0.0, 2.0)/'temperature' must be Float
 
 **解决方案：** 将temperature参数设置为大于等于0，小于2的数字。
 
-<a id="range-of-top-p-should-be-0-0-1-0-top-p-must-be-float"></a>
+<a id="top-p参数设置不在-0-0-1-0-范围"></a>
 
 <a id="6ad42985bchwz"></a>
 
-#### Range of top\_p should be (0.0, 1.0\]/'top\_p' must be Float
+<a id="range-of-top-p-should-be-0-0-1-0-top-p-must-be-float"></a>
 
-**原因：** top\_p参数设置不在`(0.0, 1.0]`范围。
+#### top\_p参数设置不在`(0.0, 1.0]`范围
+
+InvalidParameterRange of top\_p should be (0.0, 1.0\]/'top\_p' must be Float
 
 **解决方案：** 将`top_p`参数设置为大于0，小于等于1的数字。
 
-<a id="parameter-top-k-be-greater-than-or-equal-to-0"></a>
+<a id="top-k参数设置为小于0的数字"></a>
 
 <a id="a7daaec3ee60a"></a>
 
-#### Parameter top\_k be greater than or equal to 0
+<a id="parameter-top-k-be-greater-than-or-equal-to-0"></a>
 
-**原因：** `top_k`参数设置为小于0的数字。
+#### `top_k`参数设置为小于0的数字
+
+InvalidParameterParameter top\_k be greater than or equal to 0
 
 **解决方案：** 将`top_k`参数设置为大于等于0的数字。
 
-<a id="repetition-penalty-should-be-greater-than-0-0"></a>
+<a id="repetition-penalty参数设置为小于等于0的数字"></a>
 
 <a id="19c77b8f69k4j"></a>
 
-#### Repetition\_penalty should be greater than 0.0
+<a id="repetition-penalty-should-be-greater-than-0-0"></a>
 
-**原因：** `repetition_penalty`参数设置为小于等于0的数字。
+#### `repetition_penalty`参数设置为小于等于0的数字
+
+InvalidParameterRepetition\_penalty should be greater than 0.0
 
 **解决方案：** 将`repetition_penalty`参数设置为大于0的数字。
 
-<a id="presence-penalty-should-be-in-2-0-2-0"></a>
+<a id="presence-penalty参数不在-2-0-2-0-区间"></a>
 
 <a id="d2f56c0b9a5hl"></a>
 
-#### Presence\_penalty should be in \[-2.0, 2.0\]
+<a id="presence-penalty-should-be-in-2-0-2-0"></a>
 
-**原因：** `presence_penalty`参数不在`[-2.0,2.0]`区间。
+#### `presence_penalty`参数不在`[-2.0,2.0]`区间
+
+InvalidParameterPresence\_penalty should be in \[-2.0, 2.0\]
 
 **解决方案：** 将`presence_penalty`参数设置在`[-2.0,2.0]`区间。
 
-<a id="range-of-n-should-be-1-4"></a>
+<a id="n-参数设置未在-1-4-的范围内"></a>
 
 <a id="e7b6b3d88dqzg"></a>
 
-#### Range of n should be \[1, 4\]
+<a id="range-of-n-should-be-1-4"></a>
 
-**原因：** n 参数设置未在 \[1, 4\]的范围内。
+#### n 参数设置未在 \[1, 4\]的范围内
+
+InvalidParameterRange of n should be \[1, 4\]
 
 **解决方案：** 将 n 参数设置在\[1, 4\]范围内。
 
-<a id="range-of-seed-should-be-0-9223372036854775807"></a>
+<a id="dashscope-协议的-seed-参数超出-0-9223372036854775807-范围"></a>
 
 <a id="9d2c556870a3n"></a>
 
-#### Range of seed should be \[0, 9223372036854775807\]
+<a id="range-of-seed-should-be-0-9223372036854775807"></a>
 
-**原因：** 使用DashScope协议时，`seed` 参数设置未在 \[0, 9223372036854775807\]的范围内。
+#### DashScope 协议的 `seed` 参数超出 \[0, 9223372036854775807\] 范围
+
+InvalidParameterRange of seed should be \[0, 9223372036854775807\]
 
 **解决方案：** 将`seed`参数设置在 \[0, 9223372036854775807\]的范围内。
 
-<a id="request-method-get-is-not-supported"></a>
+<a id="当前接口不支持-get-请求方法"></a>
 
 <a id="cfc43a9cb3nq4"></a>
 
-#### Request method 'GET' is not supported.
+<a id="request-method-get-is-not-supported"></a>
 
-**原因：** 当前接口不支持 `GET` 请求方法。
+#### 当前接口不支持 `GET` 请求方法
+
+InvalidParameterRequest method 'GET' is not supported.
 
 **解决方案：** 请查阅接口文档，使用该接口支持的请求方法（如 `POST` 等）重新发起请求。
 
-<a id="messages-with-role-tool-must-be-a-response-to-a-preceeding-message-with-tool-calls"></a>
+<a id="在工具调用时没有向-messages-数组添加-assistant-message"></a>
 
 <a id="a938d59de521i"></a>
 
-#### messages with role "tool" must be a response to a preceeding message with "tool\_calls"
+<a id="messages-with-role-tool-must-be-a-response-to-a-preceeding-message-with-tool-calls"></a>
 
-**原因：** 在工具调用时没有向 messages 数组添加 Assistant Message。
+#### 在工具调用时没有向 messages 数组添加 Assistant Message
+
+InvalidParametermessages with role "tool" must be a response to a preceeding message with "tool\_calls"
 
 **解决方案：** 请将模型第一轮响应的 Assistant Message 添加到 messages 数组后再添加 Tool Message。
 
-<a id="an-assistant-message-with-tool-calls-must-be-followed-by-tool-messages-responding-to-each-tool-call-id"></a>
+<a id="工具调用后缺少对应的工具响应消息"></a>
 
 <a id="assistant-tool-calls-followed-by-tool"></a>
 
-#### An assistant message with "tool\_calls" must be followed by tool messages responding to each "tool\_call\_id"
+<a id="an-assistant-message-with-tool-calls-must-be-followed-by-tool-messages-responding-to-each-tool-call-id"></a>
+
+#### 工具调用后缺少对应的工具响应消息
+
+InvalidParameterAn assistant message with "tool\_calls" must be followed by tool messages responding to each "tool\_call\_id"
 
 **原因：** assistant 消息包含 tool\_calls 时，后续必须跟随 tool 角色消息来响应每个 tool\_call\_id。常见于使用工具调用百炼 API 时消息序列格式不正确，例如在带 tool\_calls 的 assistant 消息之后直接追加 user 消息。
 
 **解决方案：** 在带 tool\_calls 的 assistant 消息之后、发送下一个 user 消息之前，插入对应的 tool 角色消息（每条包含匹配的 tool\_call\_id 和该工具的执行结果）。assistant 消息中的每个 tool\_call\_id 都必须有且仅有一条 tool 消息与之对应。
 
-<a id="required-body-invalid-please-check-the-request-body-format"></a>
+<a id="请求体-body-格式不符合接口要求"></a>
 
 <a id="f56634b51dv6e"></a>
 
-#### Required body invalid, please check the request body format.
+<a id="required-body-invalid-please-check-the-request-body-format"></a>
 
-**原因：** 请求体（body）格式不符合接口要求。
+#### 请求体（body）格式不符合接口要求
+
+InvalidParameterRequired body invalid, please check the request body format.
 
 **解决方案：** 请检查请求体，确保为标准的JSON字符串。常见问题有：多了`,`、括号未闭合、引号未闭合等。
 
@@ -373,127 +432,161 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 提交请求前可使用 jsonlint.com 等 JSON 校验工具检查请求体语法。也可借助阿里云AI助理帮助修复请求体格式。
 
-<a id="input-content-must-be-a-string"></a>
+<a id="纯文本模型要求-messages-中的-content-为字符串"></a>
 
 <a id="3117787756d0w"></a>
 
-#### input content must be a string.
+<a id="input-content-must-be-a-string"></a>
 
-**原因：** 纯文本模型不支持将 messages 中的 content 设置为非字符串类型。
+#### 纯文本模型要求 `messages` 中的 `content` 为字符串
+
+InvalidParameterinput content must be a string.
 
 **解决方案：** 请勿将content设置为如`[{"type": "text","text": "你是谁？"}]`的数组类型。
 
-<a id="the-content-field-is-a-required-field"></a>
+<a id="请求中缺少-content-参数"></a>
 
 <a id="0359e401062qi"></a>
 
-#### The content field is a required field.
+<a id="the-content-field-is-a-required-field"></a>
+
+#### 请求中缺少 `content` 参数
+
+InvalidParameterThe content field is a required field.
 
 **原因：** 发起请求时，未指定`content`参数，如`{"role": "user"}`。
 
 **解决方案：** 请指定`content`参数。如`{"role": "user","content": "你是谁"}`。
 
-<a id="either-prompt-or-messages-must-exist-and-cannot-both-be-none"></a>
+<a id="请求中缺少有效的-messages-或-prompt-参数"></a>
 
 <a id="199fba0265wum"></a>
 
-#### Either "prompt" or "messages" must exist and cannot both be none
+<a id="either-prompt-or-messages-must-exist-and-cannot-both-be-none"></a>
+
+#### 请求中缺少有效的 `messages` 或 `prompt` 参数
+
+InvalidParameterEither "prompt" or "messages" must exist and cannot both be none
 
 **原因：** 调用大模型时，既未指定`messages`参数，也未指定`prompt`参数（即将废弃）。如果指定了`messages`参数后报错，可能是因为格式错误，例如通过DashScope-HTTP时，`messages`需放入`input`对象中，而不是与`model`参数并列。
 
 **解决方案：** 请指定`messages`参数。如果已指定但仍报错，请参见[文本生成](../../model-api-reference/qwen-api-reference.md)API文档，检查其位置是否正确。
 
-<a id="messages-must-contain-the-word-json-in-some-form-to-use-response-format-of-type-json-object"></a>
+<a id="使用结构化输出时-提示词中不包含-json-关键词"></a>
 
 <a id="4b2b7bcaefr8i"></a>
 
-#### 'messages' must contain the word 'json' in some form, to use 'response\_format' of type 'json\_object'.
+<a id="messages-must-contain-the-word-json-in-some-form-to-use-response-format-of-type-json-object"></a>
 
-**原因：** 使用[结构化输出](../model-experience/text-generation-model/qwen-structured-output.md)时，提示词中不包含 `json` 关键词。
+#### 使用结构化输出时，提示词中不包含 `json` 关键词
+
+InvalidParameter'messages' must contain the word 'json' in some form, to use 'response\_format' of type 'json\_object'.
 
 **解决方案：** 在提示词中加入`json`（不区分大小写），如：“请以json格式输出”。
 
-<a id="json-mode-response-is-not-supported-when-enable-thinking-is-true"></a>
+**相关文档：** [结构化输出](../model-experience/text-generation-model/qwen-structured-output.md)
+
+<a id="使用结构化输出时开启了模型的思考模式"></a>
 
 <a id="ccffa8d337loe"></a>
 
-#### Json mode response is not supported when enable\_thinking is true
+<a id="json-mode-response-is-not-supported-when-enable-thinking-is-true"></a>
 
-**原因：** 使用[结构化输出](../model-experience/text-generation-model/qwen-structured-output.md)时开启了模型的思考模式。
+#### 使用结构化输出时开启了模型的思考模式
+
+InvalidParameterJson mode response is not supported when enable\_thinking is true
 
 **解决方案：** 请在使用结构化输出时，将`enable_thinking`设为`false`关闭思考模式。哪些模型仅在非思考模式下支持结构化输出，请参见[支持的模型](../model-experience/text-generation-model/qwen-structured-output.md#7a8e438e89xeq)。
 
-<a id="tool-names-are-not-allowed-to-be-search"></a>
+**相关文档：** [结构化输出](../model-experience/text-generation-model/qwen-structured-output.md)
+
+<a id="工具名称无法设置为search"></a>
 
 <a id="04d5652789r0r"></a>
 
-#### Tool names are not allowed to be \[search\]
+<a id="tool-names-are-not-allowed-to-be-search"></a>
 
-**原因：** 工具名称无法设置为`search`。
+#### 工具名称无法设置为`search`
+
+InvalidParameterTool names are not allowed to be \[search\]
 
 **解决方案：** 工具名称请设置为`search`之外的值。
 
-<a id="unknown-format-of-response-format-response-format-should-be-a-dict-includes-type-and-an-optional-key-json-schema-the-response-format-type-from-user-is-xxx"></a>
+<a id="指定的response-format参数不符合规定"></a>
 
 <a id="d08defd0e7kbk"></a>
 
-#### Unknown format of response\_format, response\_format should be a dict, includes 'type' and an optional key 'json\_schema'. The response\_format type from user is xxx.
+<a id="unknown-format-of-response-format-response-format-should-be-a-dict-includes-type-and-an-optional-key-json-schema-the-response-format-type-from-user-is-xxx"></a>
 
-**原因：** 指定的`response_format`参数不符合规定。
+#### 指定的`response_format`参数不符合规定
+
+InvalidParameterUnknown format of response\_format, response\_format should be a dict, includes 'type' and an optional key 'json\_schema'. The response\_format type from user is xxx.
 
 **解决方案：** 如需使用[结构化输出](../model-experience/text-generation-model/qwen-structured-output.md)功能，请将`response_format`参数设置为`{"type": "json_object"}`。
 
-<a id="the-value-of-the-enable-thinking-parameter-is-restricted-to-true"></a>
+<a id="部分模型-如-qwen3-8-2-4t-a95b-不支持将-enable-thinking-设为-false"></a>
 
 <a id="9c16fdf75fnn1"></a>
 
-#### The value of the enable\_thinking parameter is restricted to True.
+<a id="the-value-of-the-enable-thinking-parameter-is-restricted-to-true"></a>
 
-**原因：** 部分模型（如`qwen3.8-2.4t-a95b`）不可将`enable_thinking`参数设为 `false`。
+#### 部分模型（如 `qwen3.8-2.4t-a95b`）不支持将 `enable_thinking` 设为 `false`
+
+InvalidParameterThe value of the enable\_thinking parameter is restricted to True.
 
 **解决方案：**
 
 -   若通过第三方工具调用（如 Cherry Studio），请打开输入框的思考开关。
 -   若通过代码调用，请将`enable_thinking`设为`true`。
 
-<a id="audio-output-only-support-with-stream-true"></a>
+<a id="请求输出音频-但未开启流式输出"></a>
 
 <a id="913e991f8ccxl"></a>
 
-#### 'audio' output only support with stream=true
+<a id="audio-output-only-support-with-stream-true"></a>
 
-**原因：** 请求输出音频，但未开启流式输出。
+#### 请求输出音频，但未开启流式输出
+
+InvalidParameter'audio' output only support with stream=true
 
 **解决方案：** 设置`stream`参数为`true`以启用流式输出。
 
-<a id="tool-choice-is-one-of-the-strings-that-should-be-none-auto"></a>
+<a id="发起-function-calling-时指定的-tool-choice-参数有误"></a>
 
 <a id="5f69577806hre"></a>
 
-#### tool\_choice is one of the strings that should be \["none", "auto"\]
+<a id="tool-choice-is-one-of-the-strings-that-should-be-none-auto"></a>
 
-**原因：** 发起 Function Calling 时指定的 `tool_choice` 参数有误。
+#### 发起 Function Calling 时指定的 `tool_choice` 参数有误
+
+InvalidParametertool\_choice is one of the strings that should be \["none", "auto"\]
 
 **解决方案：** 请指定为 "auto"（由大模型自主选择工具）或 "none"（强制不使用工具）。
 
-<a id="model-not-exist"></a>
+<a id="设置的model参数不存在或格式不正确"></a>
 
 <a id="281b1fd57cuwp"></a>
 
-#### Model not exist.
+<a id="model-not-exist"></a>
 
-**原因：** 设置的`model`参数不存在或格式不正确。
+#### 设置的`model`参数不存在或格式不正确
+
+InvalidParameterModel not exist.
 
 **解决方案：**
 
 -   **检查模型名称格式：**确认`model`参数大小写是否正确，是否存在多余的空格。
 -   **使用正确的模型名称：**请对照[模型列表](models.md)中的模型名称，检查输入的`model`是否正确。请勿混用开源社区的模型名与百炼模型ID，如应该使用`qwen3.7-plus`，而非`Qwen/Qwen3.7-Plus`。
 
-<a id="the-product-is-not-activated-please-confirm-that-you-have-activated-products-and-try-again-after-activation"></a>
+<a id="尚未开通所调用的模型服务"></a>
 
 <a id="product-not-activated-h3"></a>
 
-#### The product is not activated, please confirm that you have activated products and try again after activation.
+<a id="the-product-is-not-activated-please-confirm-that-you-have-activated-products-and-try-again-after-activation"></a>
+
+#### 尚未开通所调用的模型服务
+
+InvalidParameterThe product is not activated, please confirm that you have activated products and try again after activation.
 
 **原因：** 所调用的模型服务未开通（未激活）。通过 OpenAI 兼容接口调用时，若目标模型未在模型市场开通，网关会返回该错误，错误码为 `invalid_parameter_error`。
 
@@ -502,91 +595,113 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 -   在[**模型广场**](https://bailian.console.aliyun.com/cn-beijing/model/market)确认目标模型（如 `kimi-k3`）已开通，再调用模型。
 -   **开通百炼服务：**若尚未开通百炼，请使用阿里云主账号或拥有 `AliyunBailianFullAccess` 权限的 RAM 账号登录[百炼控制台](https://bailian.console.aliyun.com/)，满足使用条件后由系统自动开通，再重试调用。
 
-<a id="the-result-format-parameter-must-be-message-when-enable-thinking-is-true"></a>
+<a id="调用思考模式模型-result-format参数未设置为-message"></a>
 
 <a id="03c89b9446uke"></a>
 
-#### The result\_format parameter must be "message" when enable\_thinking is true
+<a id="the-result-format-parameter-must-be-message-when-enable-thinking-is-true"></a>
 
-**原因：** 调用思考模式模型，`result_format`参数未设置为`"message"`。
+#### 调用思考模式模型，`result_format`参数未设置为`"message"`
+
+InvalidParameterThe result\_format parameter must be "message" when enable\_thinking is true
 
 **解决方案：** 将`result_format`参数设置为`"message"`。
 
-<a id="the-audio-is-empty"></a>
+<a id="输入音频时间过短-导致采样点不足"></a>
 
 <a id="16cccdf4c2hxn"></a>
 
-#### The audio is empty
+<a id="the-audio-is-empty"></a>
 
-**原因：** 输入音频时间过短，导致采样点不足。
+#### 输入音频时间过短，导致采样点不足
+
+InvalidParameterThe audio is empty
 
 **解决方案：** 请增加音频的时间。
 
-<a id="file-parsing-in-progress-please-try-again-later"></a>
+<a id="使用-qwen-long-模型时-文件未完成解析"></a>
 
 <a id="8ebe1b1599e7l"></a>
 
-#### File parsing in progress, please try again later.
+<a id="file-parsing-in-progress-please-try-again-later"></a>
 
-**原因**：使用 Qwen-Long 模型时，文件未完成解析。
+#### 使用 Qwen-Long 模型时，文件未完成解析
 
-**解决方案**：请等待文件解析完成后再重试。
+InvalidParameterFile parsing in progress, please try again later.
 
-<a id="the-stop-parameter-must-be-of-type-str-list-str-list-int-or-list-list-int-and-all-elements-within-the-list-must-be-of-the-same-type"></a>
+**解决方案：**请等待文件解析完成后再重试。
+
+<a id="stop-参数不符合-str-list-str-list-int-或-list-list-int-格式"></a>
 
 <a id="ef8ea2018dmcj"></a>
 
-#### The "stop" parameter must be of type "str", "list\[str\]", "list\[int\]", or "list\[list\[int\]\]", and all elements within the list must be of the same type.
+<a id="the-stop-parameter-must-be-of-type-str-list-str-list-int-or-list-list-int-and-all-elements-within-the-list-must-be-of-the-same-type"></a>
 
-**原因：** `stop` 参数不符合`str`, `list[str]`, `list[int],` 或`list[list[int]]`格式。
+#### `stop` 参数不符合 `str`、`list[str]`、`list[int]` 或 `list[list[int]]` 格式
+
+InvalidParameterThe "stop" parameter must be of type "str", "list\[str\]", "list\[int\]", or "list\[list\[int\]\]", and all elements within the list must be of the same type.
 
 **解决方案：** 参见[文本生成](../../model-api-reference/qwen-api-reference.md)API 文档，设置正确格式的`stop` 参数。
 
-<a id="value-error-batch-size-is-invalid-it-should-not-be-larger-than-xxx"></a>
+<a id="调用-embedding-模型时-文本数量超过模型上限"></a>
 
 <a id="a6c6e3b337tyh"></a>
 
-#### Value error, batch size is invalid, it should not be larger than xxx.
+<a id="value-error-batch-size-is-invalid-it-should-not-be-larger-than-xxx"></a>
 
-**原因：** 调用 Embedding 模型时，文本数量超过模型上限。
+#### 调用 Embedding 模型时，文本数量超过模型上限
+
+InvalidParameterValue error, batch size is invalid, it should not be larger than xxx.
 
 **解决方案：** 参考[Embedding](../model-experience/embedding-rerank-model/embedding.md)文档中模型的**批次大小**信息，控制传入文本的数量。
 
-<a id="invalid-file-id-file-fe"></a>
+<a id="文件-id-无效或不属于当前账号"></a>
 
 <a id="d34b1f4f88ev2"></a>
 
-#### Invalid file \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\].
+<a id="invalid-file-id-file-fe"></a>
 
-**原因**：提供的 file-id 无效。例如输入错误、使用了不属于当前阿里云账号的 file-id。
+#### 文件 ID 无效或不属于当前账号
 
-**解决方案**：通过[OpenAI兼容-File](../../model-api-reference/toolkits-and-frameworks/openai-file-interface.md)确认file-id是否有效，或重新[OpenAI兼容-File](../../model-api-reference/toolkits-and-frameworks/openai-file-interface.md)来获取新的file\_id后进行调用。
+InvalidParameterInvalid file \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\].
 
-<a id="is-too-short"></a>
+**原因：**提供的 file-id 无效。例如输入错误、使用了不属于当前阿里云账号的 file-id。
+
+**解决方案：**通过[OpenAI兼容-File](../../model-api-reference/toolkits-and-frameworks/openai-file-interface.md)确认file-id是否有效，或重新[OpenAI兼容-File](../../model-api-reference/toolkits-and-frameworks/openai-file-interface.md)来获取新的file\_id后进行调用。
+
+<a id="输入的messages为空数组"></a>
 
 <a id="431ed59dd7buy"></a>
 
-#### \[\] is too short
+<a id="is-too-short"></a>
 
-**原因：** 输入的messages为空数组。
+#### 输入的messages为空数组
+
+InvalidParameter\[\] is too short
 
 **解决方案：** 请添加 message 后再发起请求。
 
-<a id="the-tool-call-is-not-supported"></a>
+<a id="使用的模型不支持传入tools参数"></a>
 
 <a id="0a08c660173rp"></a>
 
-#### The tool call is not supported.
+<a id="the-tool-call-is-not-supported"></a>
 
-**原因：** 使用的模型不支持传入tools参数。
+#### 使用的模型不支持传入tools参数
+
+InvalidParameterThe tool call is not supported.
 
 **解决方案：** 请更换为支持Function Calling的Qwen或DeepSeek模型。
 
-<a id="repetitive-tool-calls-detected-in-the-conversation-history-the-same-tool-call-with-identical-name-and-arguments-has-been-repeated-across-multiple-consecutive-rounds-please-modify-your-request-or-adjust-the-tool-call-arguments-to-avoid-infinite-loops"></a>
+<a id="连续多轮重复调用同一工具且参数相同"></a>
 
 <a id="ie-algo-ip-rtc-h3"></a>
 
-#### Repetitive tool calls detected in the conversation history. The same tool call with identical name and arguments has been repeated across multiple consecutive rounds. Please modify your request or adjust the tool call arguments to avoid infinite loops.
+<a id="repetitive-tool-calls-detected-in-the-conversation-history-the-same-tool-call-with-identical-name-and-arguments-has-been-repeated-across-multiple-consecutive-rounds-please-modify-your-request-or-adjust-the-tool-call-arguments-to-avoid-infinite-loops"></a>
+
+#### 连续多轮重复调用同一工具且参数相同
+
+InvalidParameterRepetitive tool calls detected in the conversation history. The same tool call with identical name and arguments has been repeated across multiple consecutive rounds. Please modify your request or adjust the tool call arguments to avoid infinite loops.
 
 **原因：** 在对话历史中检测到重复的工具调用：名称和参数完全相同的工具调用在多个连续轮次中重复出现，模型可能已陷入循环。该错误对应的 HTTP 状态码为 400，错误码为`InternalError.Algo.InvalidParameter`。
 
@@ -596,11 +711,15 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 -   检查工具是否正常返回结果；若工具持续返回相同或无效结果，建议在应用侧增加工具调用次数上限或终止逻辑，避免无限循环。
 -   必要时优化提示词，明确任务完成的条件，避免模型反复发起同一工具调用。
 
-<a id="the-provided-messages-input-is-invalid-the-error-info-is-unexpected-item-type-in-content-input-should-be-a-valid-string-input-should-be-a-valid-dictionary-or-instance-of-input-messages-x-content"></a>
+<a id="消息的-content-包含不支持的元素类型"></a>
 
 <a id="ie-algo-ip-uit-h3"></a>
 
-#### The provided messages input is invalid. The error info is \[Unexpected item type in content\] / Input should be a valid string / Input should be a valid dictionary or instance of ... (input.messages.x.content...)
+<a id="the-provided-messages-input-is-invalid-the-error-info-is-unexpected-item-type-in-content-input-should-be-a-valid-string-input-should-be-a-valid-dictionary-or-instance-of-input-messages-x-content"></a>
+
+#### 消息的 `content` 包含不支持的元素类型
+
+InvalidParameterThe provided messages input is invalid. The error info is \[Unexpected item type in content\] / Input should be a valid string / Input should be a valid dictionary or instance of ... (input.messages.x.content...)
 
 **原因：** `messages` 数组中某条消息的 `content` 字段包含了不受支持的元素类型。当 `content` 为数组时，其中每个元素必须是字符串，或符合规范的对象（如 `{"type": "text", "text": "..."}`、`{"type": "image_url", ...}` 等）；若数组中混入了数字、布尔值、嵌套数组，或 `type` 取值不受支持的对象，则会触发该错误。该错误对应的 HTTP 状态码为 400，错误码为 `InternalError.Algo.InvalidParameter`。
 
@@ -611,33 +730,43 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 -   **纯文本模型：**请将 `content` 设置为字符串，不要传入数组或其他类型。若业务需要图片等多模态输入，请改用多模态模型（如 Qwen-VL、Qwen3-VL 系列）；若需继续使用纯文本模型，请在调用前从 `messages` 及对话历史中移除图片（`image_url`）等多模态元素。
 -   **多模态模型：**`content` 数组中的每个元素都需为合法对象，`type` 仅支持 `text`、`image_url`、`video_url`、`video` 等模型支持的模态类型，请勿混入数字、布尔值、嵌套数组，或缺少 `type`、`type` 取值非法的元素。
 
-<a id="required-parameter-xxx-missing-or-invalid-please-check-the-request-parameters"></a>
+<a id="接口调用参数不合法"></a>
 
 <a id="1ad29d0a9bu04"></a>
 
-#### Required parameter(xxx) missing or invalid, please check the request parameters.
+<a id="required-parameter-xxx-missing-or-invalid-please-check-the-request-parameters"></a>
 
-**原因：** 接口调用参数不合法。
+#### 接口调用参数不合法
+
+InvalidParameterRequired parameter(xxx) missing or invalid, please check the request parameters.
 
 **解决方案：** 请检查请求参数，确保所有必需参数都已提供且格式正确。
 
 当报错信息中参数名称为`data_sources`时，通常是因为调用 CreateIndex 接口时未指定必传参数`SourceType`导致后续 SubmitIndexJob 接口报错。基于给定文档创建知识库时，此参数需传入`DATA_CENTER_FILE`；基于给定类目创建知识库时，此参数需传入`DATA_CENTER_CATEGORY`。详见[CreateIndex](../../_short/api-bailian-2023-12-29-createindex-8bc613c75f8af371.md)文档。
 
-<a id="input-must-contain-file-urls"></a>
+<a id="paraformer-录音文件识别请求未指定-file-urls"></a>
 
 <a id="27d6c2a728jia"></a>
 
-#### input must contain file\_urls
+<a id="input-must-contain-file-urls"></a>
+
+#### Paraformer 录音文件识别请求未指定 `file_urls`
+
+InvalidParameterinput must contain file\_urls
 
 **原因：** 使用语音识别（Paraformer）的录音文件识别时，未对请求参数`file_urls`赋值。
 
 **解决方案：** 请在请求中包含`file_urls`参数并为其赋值。
 
-<a id="the-provided-url-does-not-appear-to-be-valid-ensure-it-is-correctly-formatted"></a>
+<a id="媒体文件的-url-或本地路径无效"></a>
 
 <a id="6136acf455ur2"></a>
 
-#### The provided URL does not appear to be valid. Ensure it is correctly formatted.
+<a id="the-provided-url-does-not-appear-to-be-valid-ensure-it-is-correctly-formatted"></a>
+
+#### 媒体文件的 URL 或本地路径无效
+
+InvalidParameterThe provided URL does not appear to be valid. Ensure it is correctly formatted.
 
 **原因：** 当使用视觉理解、全模态或音频理解模型时，传入数据的 URL 或本地路径无效或不符合要求。
 
@@ -652,31 +781,41 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
     -   通过 HTTP 调用，需确保请求的 Header 中添加了参数 `X-DashScope-OssResourceResolve: enable`。
     -   通过 SDK 调用：仅支持 DashScope SDK调用，请勿使用 OpenAI SDK。
 
-<a id="input-should-be-a-valid-dictionary-or-instance-of-gpt3message"></a>
+<a id="messages-字段结构有误"></a>
 
 <a id="ce18c49a88v5c"></a>
 
-#### Input should be a valid dictionary or instance of GPT3Message
+<a id="input-should-be-a-valid-dictionary-or-instance-of-gpt3message"></a>
+
+#### `messages` 字段结构有误
+
+InvalidParameterInput should be a valid dictionary or instance of GPT3Message
 
 **原因：** messages 字段的构造格式不符合要求，例如括号数量不匹配、缺少必要的键值对等。
 
 **解决方案：** 请检查`messages`字段的JSON结构是否正确。
 
-<a id="value-error-contents-is-neither-str-nor-list-of-str-input-contents"></a>
+<a id="使用-embedding-模型时-输入不是字符串也不是字符串数组"></a>
 
 <a id="7e89870921vrc"></a>
 
-#### Value error, contents is neither str nor list of str. : input.contents
+<a id="value-error-contents-is-neither-str-nor-list-of-str-input-contents"></a>
 
-**原因：** 使用 Embedding 模型时，输入不是字符串也不是字符串数组。
+#### 使用 Embedding 模型时，输入不是字符串也不是字符串数组
+
+InvalidParameterValue error, contents is neither str nor list of str. : input.contents
 
 **解决方案：** 请修改输入格式为字符串或字符串列表。
 
-<a id="no-backend-server-available"></a>
+<a id="后端服务暂时不可用"></a>
 
 <a id="no-backend-server-available-2"></a>
 
-#### No backend server available
+<a id="no-backend-server-available"></a>
+
+#### 后端服务暂时不可用
+
+InvalidParameterNo backend server available
 
 **原因：** 百炼平台后端服务暂时不可用，可能由服务更新、扩容、资源调度或临时故障导致。
 
@@ -687,93 +826,115 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 3.  登录阿里云百炼控制台，查看所调用服务的状态是否正常。
 4.  确认账号与网络均正常后，等待几分钟重新调用 API。
 
-<a id="file-id-file-fe-xxx-format-is-not-supported"></a>
+<a id="qwen-long-不支持图片或扫描文档"></a>
 
 <a id="0ab4677a2fcii"></a>
 
-#### File \[id:file-fe-xxx\] format is not supported.
+<a id="file-id-file-fe-xxx-format-is-not-supported"></a>
+
+#### Qwen-Long 不支持图片或扫描文档
+
+InvalidParameterFile \[id:file-fe-xxx\] format is not supported.
 
 **原因：** Qwen-Long模型仅限于处理纯文本格式文件（TXT、DOCX、PDF、EPUB、MOBI、MD），不支持图片或扫描文档。
 
 **解决方案：** 如需对图片内容进行文本提取、分析和总结，可使用千问VL模型。
 
-<a id="file-id-file-fe-cannot-be-found"></a>
+<a id="qwen-long-对话请求发出后过早删除了文件"></a>
 
 <a id="2903f3bb13wai"></a>
 
-#### File \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] cannot be found.
+<a id="file-id-file-fe-cannot-be-found"></a>
+
+#### Qwen-Long 对话请求发出后过早删除了文件
+
+InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] cannot be found.
 
 **原因：** 仅在Qwen-Long模型的对话场景中，在发起对话请求后的极短时间内调用OpenAI文件兼容接口删除相关文件时才会出现。
 
 **解决方案：** 请等待模型完成对话后再删除相关文件。
 
-<a id="too-many-files-provided"></a>
+<a id="提供的file-id数量超限"></a>
 
 <a id="6dd16086bckk1"></a>
 
-#### Too many files provided.
+<a id="too-many-files-provided"></a>
 
-**原因：** 提供的file-id数量超限。
+#### 提供的file-id数量超限
+
+InvalidParameterToo many files provided.
 
 **解决方案：** 请确保file-id数量小于100。
 
-<a id="file-id-file-fe-exceeds-size-limit"></a>
+<a id="文件大小超出限制"></a>
 
 <a id="02821fafe6pl4"></a>
 
-#### File \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] exceeds size limit.
+<a id="file-id-file-fe-exceeds-size-limit"></a>
 
-**原因：**文件大小超出限制。
+#### 文件大小超出限制
+
+InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] exceeds size limit.
 
 **解决方案：** 确保文件小于150 MB。
 
-<a id="file-id-file-fe-exceeds-page-limits-15000-pages"></a>
+<a id="文件页数超出限制"></a>
 
 <a id="3a432b04d5xbx"></a>
 
-#### File \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] exceeds page limits (15000 pages).
+<a id="file-id-file-fe-exceeds-page-limits-15000-pages"></a>
 
-**原因：** 文件页数超出限制。
+#### 文件页数超出限制
+
+InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] exceeds page limits (15000 pages).
 
 **解决方案：** 确保文件页数少于15000页。
 
-<a id="file-id-file-fe-content-blank"></a>
+<a id="文件内容为空"></a>
 
 <a id="437b8b12bd4n5"></a>
 
-#### File \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] content blank.
+<a id="file-id-file-fe-content-blank"></a>
 
-**原因：** 文件内容为空。
+#### 文件内容为空
+
+InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] content blank.
 
 **解决方案：** 确保文件内容不为空。
 
-<a id="total-message-token-length-exceed-model-limit-10000000-tokens"></a>
+<a id="输入总长度超过了10-000-000-token"></a>
 
 <a id="a81cc451ab2hm"></a>
 
-#### Total message token length exceed model limit (10000000 tokens).
+<a id="total-message-token-length-exceed-model-limit-10000000-tokens"></a>
 
-**原因：** 输入总长度超过了10,000,000 Token。
+#### 输入总长度超过了10,000,000 Token
+
+InvalidParameterTotal message token length exceed model limit (10000000 tokens).
 
 **解决方案：** 请确保message长度符合要求。
 
-<a id="the-video-modality-input-does-not-meet-the-requirements-because-the-range-of-sequence-images-shoule-be-4-512-4-80"></a>
+<a id="使用千问-vl-模型以图像列表方式输入视频时-图像数量不符合要求"></a>
 
 <a id="7b6863668blat"></a>
 
-#### The video modality input does not meet the requirements because: the range of sequence images shoule be (4, 512)./(4,80).
+<a id="the-video-modality-input-does-not-meet-the-requirements-because-the-range-of-sequence-images-shoule-be-4-512-4-80"></a>
 
-**原因：** 使用千问 VL 模型以图像列表方式输入视频时，图像数量不符合要求。
+#### 使用千问 VL 模型以图像列表方式输入视频时，图像数量不符合要求
+
+InvalidParameterThe video modality input does not meet the requirements because: the range of sequence images shoule be (4, 512)./(4,80).
 
 **解决方案：** Qwen3-VL与Qwen2.5-VL系列模型需传入4-512张图片；其他模型需传入4-80张图片。详情可参见[图像与视频理解](../model-experience/text-generation-model/vision.md)。
 
-<a id="exceeded-limit-on-max-bytes-per-data-uri-item-10485760-multimodal-file-size-is-too-large"></a>
+<a id="向多模态模型-qwen-vl-qvq-qwen-omni-传入的本地图像或视频超出大小限制"></a>
 
 <a id="82de1c8dc2mdr"></a>
 
-#### Exceeded limit on max bytes per data-uri item : 10485760'. / Multimodal file size is too large
+<a id="exceeded-limit-on-max-bytes-per-data-uri-item-10485760-multimodal-file-size-is-too-large"></a>
 
-**原因：** 向多模态模型（Qwen-VL、QVQ、Qwen-Omni）传入的本地图像或视频超出大小限制。
+#### 向多模态模型（Qwen-VL、QVQ、Qwen-Omni）传入的本地图像或视频超出大小限制
+
+InvalidParameterExceeded limit on max bytes per data-uri item : 10485760'. / Multimodal file size is too large
 
 **解决方案：**
 
@@ -787,51 +948,63 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 > 压缩文件体积请参见[如何将图像或视频压缩到满足要求的大小？](../model-experience/text-generation-model/vision.md)
 
-<a id="input-should-be-cherry-serena-ethan-or-chelsie-parameters-audio-voice"></a>
+<a id="使用qwen-omni或qwen-tts-时voice参数指定错误"></a>
 
 <a id="b976cdf3760zy"></a>
 
-#### Input should be 'Cherry', 'Serena', 'Ethan' or 'Chelsie': parameters.audio.voice
+<a id="input-should-be-cherry-serena-ethan-or-chelsie-parameters-audio-voice"></a>
 
-**原因：** 使用Qwen-Omni或Qwen-TTS 时`voice`参数指定错误。
+#### 使用Qwen-Omni或Qwen-TTS 时`voice`参数指定错误
+
+InvalidParameterInput should be 'Cherry', 'Serena', 'Ethan' or 'Chelsie': parameters.audio.voice
 
 **解决方案：** 请指定为'Cherry', 'Serena', 'Ethan' 或 'Chelsie'中的一个。
 
-<a id="the-image-length-and-width-do-not-meet-the-model-restrictions"></a>
+<a id="传入千问vl模型的图像尺寸-长度和宽度-不符合模型的要求"></a>
 
 <a id="8f428a371bom3"></a>
 
-#### The image length and width do not meet the model restrictions.
+<a id="the-image-length-and-width-do-not-meet-the-model-restrictions"></a>
 
-**原因：** 传入千问VL模型的图像尺寸（长度和宽度）不符合模型的要求。
+#### 传入千问VL模型的图像尺寸（长度和宽度）不符合模型的要求
+
+InvalidParameterThe image length and width do not meet the model restrictions.
 
 **解决方案：** 图像尺寸需满足以下要求：宽度和高度均不小于10像素，且宽高比不应超过200:1或1:200。
 
-<a id="failed-to-decode-the-image-during-the-data-inspection"></a>
+<a id="图像解码失败"></a>
 
 <a id="1d27ef1d1byyp"></a>
 
-#### Failed to decode the image during the data inspection.
+<a id="failed-to-decode-the-image-during-the-data-inspection"></a>
 
-**原因：** 图像解码失败。
+#### 图像解码失败
+
+InvalidParameterFailed to decode the image during the data inspection.
 
 **解决方案：** 请确认图像是否有损坏，以及图像格式是否符合要求。
 
-<a id="the-file-format-is-illegal-and-cannot-be-opened-the-audio-format-is-illegal-and-cannot-be-opened-the-media-format-is-not-supported-or-incorrect-for-the-data-inspection"></a>
+<a id="无法支持的文件格式或文件无法打开"></a>
 
 <a id="56bec83894di6"></a>
 
-#### The file format is illegal and cannot be opened. / The audio format is illegal and cannot be opened. / The media format is not supported or incorrect for the data inspection.
+<a id="the-file-format-is-illegal-and-cannot-be-opened-the-audio-format-is-illegal-and-cannot-be-opened-the-media-format-is-not-supported-or-incorrect-for-the-data-inspection"></a>
 
-**原因：** 无法支持的文件格式或文件无法打开。
+#### 无法支持的文件格式或文件无法打开
+
+InvalidParameterThe file format is illegal and cannot be opened. / The audio format is illegal and cannot be opened. / The media format is not supported or incorrect for the data inspection.
 
 **解决方案：** 请确认文件是否损坏、文件扩展名和实际格式是否匹配、文件格式是否支持。
 
-<a id="the-input-messages-do-not-contain-elements-with-the-role-of-user"></a>
+<a id="缺少用户消息或工作流起始参数传递有误"></a>
 
 <a id="a7763649f7vn6"></a>
 
-#### The input messages do not contain elements with the role of user.
+<a id="the-input-messages-do-not-contain-elements-with-the-role-of-user"></a>
+
+#### 缺少用户消息或工作流起始参数传递有误
+
+InvalidParameterThe input messages do not contain elements with the role of user.
 
 **原因：**
 
@@ -840,11 +1013,15 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 **解决方案：** 请确保向模型传入User Message，或正确传递自定义参数。
 
-<a id="failed-to-download-multimodal-content-download-the-media-resource-timed-out-during-the-data-inspection-process-unable-to-download-the-media-resource-during-the-data-inspection-process"></a>
+<a id="服务端无法从指定-url-下载媒体文件"></a>
 
 <a id="download_error"></a>
 
-#### Failed to download multimodal content. / Download the media resource timed out during the data inspection process. / Unable to download the media resource during the data inspection process.
+<a id="failed-to-download-multimodal-content-download-the-media-resource-timed-out-during-the-data-inspection-process-unable-to-download-the-media-resource-during-the-data-inspection-process"></a>
+
+#### 服务端无法从指定 URL 下载媒体文件
+
+InvalidParameterFailed to download multimodal content. / Download the media resource timed out during the data inspection process. / Unable to download the media resource during the data inspection process.
 
 **原因：**服务端无法下载公网 URL 指向的媒体文件，可能由以下原因导致。
 
@@ -874,13 +1051,15 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
     若图片托管在您控制的服务器上，请在安全策略中放行 User-Agent 包含 `DashScopeUserBot` 的请求。也可改用[传入本地文件（Base64 编码或文件路径）](../model-experience/text-generation-model/vision.md#d987f8de5395x)的方式，避免服务端下载公网 URL。
     
 
-<a id="failed-to-find-the-requested-media-resource-during-the-data-inspection-process"></a>
+<a id="传入的资源url无效或无法访问"></a>
 
 <a id="6fccfc0574up1"></a>
 
-#### Failed to find the requested media resource during the data inspection process.
+<a id="failed-to-find-the-requested-media-resource-during-the-data-inspection-process"></a>
 
-**原因：**传入的资源URL无效或无法访问。
+#### 传入的资源URL无效或无法访问
+
+InvalidParameterFailed to find the requested media resource during the data inspection process.
 
 **解决方案：**
 
@@ -888,65 +1067,80 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 -   确认资源文件未被删除或移动
 -   确认URL未过期（如使用OSS签名URL，需检查有效期）
 
-<a id="url-error-please-check-url"></a>
+<a id="模型与调用接口不匹配或-sdk-版本过低"></a>
 
 <a id="error_url"></a>
 
-#### url error, please check url！
+<a id="url-error-please-check-url"></a>
 
--   **原因一： 模型名称与API 端点不匹配**：例如调用纯文本模型时使用了多模态接口，或者调用多模态模型时使用了纯文本接口。
+#### 模型与调用接口不匹配或 SDK 版本过低
+
+InvalidParameterurl error, please check url！
+
+**原因一：** 模型名称与API 端点不匹配：例如调用纯文本模型时使用了多模态接口，或者调用多模态模型时使用了纯文本接口。
+
+**解决方案：**
+
+1.  通过DashScope使用qwen3.7-plus、qwen3-vl-plus、qwen3.8-max、qwen3.8-flash等**多模态模型**时：需使用client.multimodal.chat.create() 或multimodal-generation端点，具体参考[图像与视频理解](../model-experience/text-generation-model/vision.md)。从纯文本模型（如qwen3.7-max）切换为多模态模型（如qwen3.8-max）时，需将调用方式从client.chat.completions.create() 改为client.multimodal.chat.create()，否则会返回url error。
     
-    **解决方案：**
-    1.  通过DashScope使用qwen3.7-plus、qwen3-vl-plus、qwen3.8-max、qwen3.8-flash等**多模态模型**时：需使用client.multimodal.chat.create() 或multimodal-generation端点，具体参考[图像与视频理解](../model-experience/text-generation-model/vision.md)。从纯文本模型（如qwen3.7-max）切换为多模态模型（如qwen3.8-max）时，需将调用方式从client.chat.completions.create() 改为client.multimodal.chat.create()，否则会返回url error。
-        
-        > 若使用 spring-ai-alibaba 框架，请确认是否设置多模态参数[withMultiModel](https://github.com/spring-ai-alibaba/examples/blob/c66ffdec789defe4adf86b34bac0084df3b71e92/spring-ai-alibaba-multi-model-example/dashscope-multi-model/src/main/java/com/alibaba/cloud/ai/example/multi/controller/MultiModelController.java#L82)。
-        
-    2.  通过DashScope使用qwen3.7-max、qwen-plus、deepseek-v4-pro等**纯文本模型**时，需使用client.chat.completions.create() 或 text-generation 端点，具体参考[概述](../model-experience/text-generation-model/text-generation.md)。
-        
-    3.  通过DashScope使用CosyVoice**声音复刻**接口时：该接口包含 `model` 与 `target_model` 参数：需将 `model` 设置为 `voice-enrollment`， `target_model` 设置为具体的 CosyVoice 模型，具体参考[CosyVoice声音复刻/设计API](https://help.aliyun.com/zh/model-studio/cosyvoice-clone-design-api)。
-        
--   **原因二：DashScope SDK 版本过低：**调用图像/视频生成模型时，旧版SDK无法识别正确的服务端地址；
+    > 若使用 spring-ai-alibaba 框架，请确认是否设置多模态参数[withMultiModel](https://github.com/spring-ai-alibaba/examples/blob/c66ffdec789defe4adf86b34bac0084df3b71e92/spring-ai-alibaba-multi-model-example/dashscope-multi-model/src/main/java/com/alibaba/cloud/ai/example/multi/controller/MultiModelController.java#L82)。
     
-    **解决方案：**[升级 SDK 版本](../../model-api-reference/preparations/install-sdk.md)
+2.  通过DashScope使用qwen3.7-max、qwen-plus、deepseek-v4-pro等**纯文本模型**时，需使用client.chat.completions.create() 或 text-generation 端点，具体参考[概述](../model-experience/text-generation-model/text-generation.md)。
+    
+3.  通过DashScope使用CosyVoice**声音复刻**接口时：该接口包含 `model` 与 `target_model` 参数：需将 `model` 设置为 `voice-enrollment`， `target_model` 设置为具体的 CosyVoice 模型，具体参考[CosyVoice声音复刻/设计API](https://help.aliyun.com/zh/model-studio/cosyvoice-clone-design-api)。
     
 
-<a id="dont-have-authorization-to-access-the-media-resource-during-the-data-inspection-process"></a>
+**原因二：**DashScope SDK 版本过低：调用图像/视频生成模型时，旧版SDK无法识别正确的服务端地址；
+
+**解决方案：**[升级 SDK 版本](../../model-api-reference/preparations/install-sdk.md)
+
+<a id="调用模型时-传入的oss中带签名的文件url已经过期"></a>
 
 <a id="3ba5afbd70phx"></a>
 
-#### Don't have authorization to access the media resource during the data inspection process.
+<a id="dont-have-authorization-to-access-the-media-resource-during-the-data-inspection-process"></a>
 
-**原因：** 调用模型时，传入的OSS中带签名的文件URL已经过期。
+#### 调用模型时，传入的OSS中带签名的文件URL已经过期
+
+InvalidParameterDon't have authorization to access the media resource during the data inspection process.
 
 **解决方案：** 请确保在文件URL的有效期内访问该文件。
 
-<a id="the-item-of-content-should-be-a-message-of-a-certain-modal"></a>
+<a id="多模态请求的-content-数组包含无效的键"></a>
 
 <a id="2e18d98a0djz7"></a>
 
-#### The item of content should be a message of a certain modal.
+<a id="the-item-of-content-should-be-a-message-of-a-certain-modal"></a>
+
+#### 多模态请求的 `content` 数组包含无效的键
+
+InvalidParameterThe item of content should be a message of a certain modal.
 
 **原因：** 使用DashScope SDK调用多模态模型时，`content` 数组中每个元素的键必须为以下值之一：`image`、`video`、`audio` 或 `text`。
 
-**解决方案：** 请并使用正确的`content`参数。
+**解决方案：** 请使用正确的`content`参数。
 
-<a id="invalid-video-file"></a>
+<a id="传入的视频文件无效"></a>
 
 <a id="43da9d83ef2dz"></a>
 
-#### Invalid video file.
+<a id="invalid-video-file"></a>
 
-**原因：** 传入的视频文件无效。
+#### 传入的视频文件无效
+
+InvalidParameterInvalid video file.
 
 **解决方案：** 请检查视频文件是否损坏或格式是否正确。
 
-<a id="the-video-modality-input-does-not-meet-the-requirements-because-the-video-file-is-too-long"></a>
+<a id="传入千问vl模型或者qwen-omni-模型的视频时长超过限制"></a>
 
 <a id="4789f1ff21nlu"></a>
 
-#### The video modality input does not meet the requirements because: The video file is too long.
+<a id="the-video-modality-input-does-not-meet-the-requirements-because-the-video-file-is-too-long"></a>
 
-**原因：** 传入千问VL模型或者Qwen-Omni 模型的视频时长超过限制。
+#### 传入千问VL模型或者Qwen-Omni 模型的视频时长超过限制
+
+InvalidParameterThe video modality input does not meet the requirements because: The video file is too long.
 
 **解决方案：**
 
@@ -955,311 +1149,381 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 其他 Qwen-Omni 型号的视频限制见[单一模态输入](../model-experience/omni-modal/qwen-omni.md#h2-single-modal-input)。
 
-<a id="field-required-xxx"></a>
+<a id="缺少入参"></a>
 
 <a id="936d0ca16e2wm"></a>
 
-#### Field required: xxx
+<a id="field-required-xxx"></a>
 
-**原因：** 缺少入参。
+#### 缺少入参
+
+InvalidParameterField required: xxx
 
 **解决方案：** 请根据错误提示`xxx`补充对应的参数。
 
-<a id="the-request-is-missing-required-parameters-or-in-a-wrong-format-please-check-the-parameters-that-you-send"></a>
+<a id="缺少入参-或入参格式错误"></a>
 
 <a id="cb2ec4543be2h"></a>
 
-#### The request is missing required parameters or in a wrong format, please check the parameters that you send.
+<a id="the-request-is-missing-required-parameters-or-in-a-wrong-format-please-check-the-parameters-that-you-send"></a>
 
-**原因：** 缺少入参，或入参格式错误。
+#### 缺少入参，或入参格式错误
+
+InvalidParameterThe request is missing required parameters or in a wrong format, please check the parameters that you send.
 
 **解决方案：** 请检查请求参数是否完整且格式正确。
 
-<a id="missing-training-files"></a>
+<a id="参数错误-缺少参数或者参数格式问题等"></a>
 
 <a id="3443400d5aoxp"></a>
 
-#### Missing training files.
+<a id="missing-training-files"></a>
 
-**原因：** 参数错误，缺少参数或者参数格式问题等。
+#### 参数错误，缺少参数或者参数格式问题等
 
-<a id="the-style-is-invalid"></a>
+InvalidParameterMissing training files.
+
+<a id="style不在枚举范围内"></a>
 
 <a id="a92e9d7b84avs"></a>
 
-#### The style is invalid.
+<a id="the-style-is-invalid"></a>
 
-**原因：** style不在枚举范围内。
+#### style不在枚举范围内
+
+InvalidParameterThe style is invalid.
 
 **解决方案：** 请检查`style`参数的取值是否正确。
 
-<a id="the-style-level-is-invalid"></a>
+<a id="style-level不在枚举范围内"></a>
 
 <a id="39a57aedebi9f"></a>
 
-#### The style\_level is invalid.
+<a id="the-style-level-is-invalid"></a>
 
-**原因：** style\_level不在枚举范围内。
+#### style\_level不在枚举范围内
+
+InvalidParameterThe style\_level is invalid.
 
 **解决方案：** 详情参见[EMO 视频生成](https://help.aliyun.com/zh/model-studio/emo-api)。
 
-<a id="parameters-video-ratio-must-be-9-16-or-3-4"></a>
+<a id="video-ratio-入参只能为-9-16-或-3-4"></a>
 
 <a id="d147c86a163yl"></a>
 
-#### parameters.video\_ratio must be 9:16 or 3:4.
+<a id="parameters-video-ratio-must-be-9-16-or-3-4"></a>
 
-**原因：** video\_ratio 入参只能为 9:16 或 3:4。
+#### video\_ratio 入参只能为 9:16 或 3:4
+
+InvalidParameterparameters.video\_ratio must be 9:16 or 3:4.
 
 **解决方案：** 请修改`video_ratio`参数为 "9:16" 或 "3:4"。
 
-<a id="the-xxx-parm-is-invalid"></a>
+<a id="输入参数超出范围"></a>
 
 <a id="f78e96731aa4l"></a>
 
-#### the xxx parm is invalid!
+<a id="the-xxx-parm-is-invalid"></a>
 
-**原因：** 输入参数超出范围。
+#### 输入参数超出范围
+
+InvalidParameterthe xxx parm is invalid!
 
 **解决方案：** 详情参见[视频风格重绘](../../model-api-reference/video-generation-api/portrait-animation-api-reference/video-style-transform-api-reference.md)。
 
-<a id="input-json-error"></a>
+<a id="输入json错误"></a>
 
 <a id="f74242572fvns"></a>
 
-#### input json error.
+<a id="input-json-error"></a>
 
-**原因：** 输入JSON错误。
+#### 输入JSON错误
+
+InvalidParameterinput json error.
 
 **解决方案：** 请检查请求的JSON格式是否正确。
 
-<a id="read-image-error"></a>
+<a id="读取图像失败"></a>
 
 <a id="3aa64fea0bu40"></a>
 
-#### read image error.
+<a id="read-image-error"></a>
 
-**原因：** 读取图像失败。
+#### 读取图像失败
+
+InvalidParameterread image error.
 
 **解决方案：** 请检查图像文件是否损坏或格式是否正确。
 
-<a id="the-parameters-must-conform-to-the-specification-xxx"></a>
+<a id="输入参数值超出范围"></a>
 
 <a id="d2c213820br34"></a>
 
-#### the parameters must conform to the specification: xxx.
+<a id="the-parameters-must-conform-to-the-specification-xxx"></a>
 
-**原因：** 输入参数值超出范围。
+#### 输入参数值超出范围
+
+InvalidParameterthe parameters must conform to the specification: xxx.
 
 **解决方案：** 请根据错误提示`xxx`检查并修正参数值。
 
-<a id="the-size-of-person-image-and-coarse-image-are-not-the-same"></a>
+<a id="coarse-image分辨率和person-image不一致"></a>
 
 <a id="7e3ee4babdgjw"></a>
 
-#### The size of person image and coarse\_image are not the same.
+<a id="the-size-of-person-image-and-coarse-image-are-not-the-same"></a>
 
-**原因：** coarse\_image分辨率和person\_image不一致。
+#### coarse\_image分辨率和person\_image不一致
+
+InvalidParameterThe size of person image and coarse\_image are not the same.
 
 **解决方案：** 请确保`coarse_image`和`person_image`的分辨率一致。
 
-<a id="the-request-is-missing-required-parameters-or-the-parameters-are-out-of-the-specified-range-please-check-the-parameters-that-you-send"></a>
+<a id="缺少必要的接口调用参数或参数越界"></a>
 
 <a id="4801e93aceyx4"></a>
 
-#### The request is missing required parameters or the parameters are out of the specified range, please check the parameters that you send.
+<a id="the-request-is-missing-required-parameters-or-the-parameters-are-out-of-the-specified-range-please-check-the-parameters-that-you-send"></a>
 
-**原因：** 缺少必要的接口调用参数或参数越界。
+#### 缺少必要的接口调用参数或参数越界
+
+InvalidParameterThe request is missing required parameters or the parameters are out of the specified range, please check the parameters that you send.
 
 **解决方案：** 请检查并修正请求参数。
 
-<a id="image-format-error"></a>
+<a id="图片格式错误"></a>
 
 <a id="02fbd65b8914g"></a>
 
-#### image format error
+<a id="image-format-error"></a>
 
-**原因：** 图片格式错误。
+#### 图片格式错误
+
+InvalidParameterimage format error
 
 **解决方案：** 需要是图片url或者Base64字符串。
 
-<a id="no-messages-found-in-input"></a>
+<a id="请求参数中需要有messages字段"></a>
 
 <a id="c44c41e120xr0"></a>
 
-#### No messages found in input
+<a id="no-messages-found-in-input"></a>
 
-**原因：** 请求参数中需要有messages字段。
+#### 请求参数中需要有messages字段
+
+InvalidParameterNo messages found in input
 
 **解决方案：** 详情参见[千问-图像编辑](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)。
 
-<a id="invalid-image-format-or-corrupted-file"></a>
+<a id="输入图片格式错误或文件损坏"></a>
 
 <a id="942bf3bd8bsz2"></a>
 
-#### Invalid image format or corrupted file
+<a id="invalid-image-format-or-corrupted-file"></a>
 
-**原因：** 输入图片格式错误或文件损坏。
+#### 输入图片格式错误或文件损坏
+
+InvalidParameterInvalid image format or corrupted file
 
 **解决方案：** 请检查文件是否可正常打开和下载，确保文件完整且格式符合要求。
 
-<a id="download-image-failed"></a>
+<a id="图片不能下载"></a>
 
 <a id="1356a14c63oq9"></a>
 
-#### download image failed
+<a id="download-image-failed"></a>
 
-**原因：** 图片不能下载。
+#### 图片不能下载
+
+InvalidParameterdownload image failed
 
 **解决方案：** 请检查文件是否可正常下载。
 
-<a id="messages-length-only-support-1"></a>
+<a id="messages数组长度仅支持-1"></a>
 
 <a id="913b3852abn4n"></a>
 
-#### messages length only support 1
+<a id="messages-length-only-support-1"></a>
 
-**原因：** messages数组长度仅支持 1。
+#### messages数组长度仅支持 1
+
+InvalidParametermessages length only support 1
 
 **解决方案：** 即只能传入一条对话消息。详情参见[千问-图像编辑](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)。
 
-<a id="content-length-only-support-2"></a>
+<a id="content数组长度仅支持为2"></a>
 
 <a id="23cf5fcc0dc3m"></a>
 
-#### content length only support 2
+<a id="content-length-only-support-2"></a>
 
-**原因：** content数组长度仅支持为2。
+#### content数组长度仅支持为2
+
+InvalidParametercontent length only support 2
 
 **解决方案：** 即只能传入一组text和image。详情参见[千问-图像编辑](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)。
 
-<a id="lack-of-image-or-text"></a>
+<a id="请求参数缺少image或text字段"></a>
 
 <a id="20bab1af67gld"></a>
 
-#### lack of image or text
+<a id="lack-of-image-or-text"></a>
 
-**原因：** 请求参数缺少image或text字段。
+#### 请求参数缺少image或text字段
+
+InvalidParameterlack of image or text
 
 **解决方案：** 详情参见[千问-图像编辑](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)。
 
-<a id="num-images-per-prompt-must-be-1"></a>
+<a id="请求参数不合法-参数n-生成图片数量-只能设置为1"></a>
 
 <a id="802dc15665v51"></a>
 
-#### num\_images\_per\_prompt must be 1.
+<a id="num-images-per-prompt-must-be-1"></a>
 
-**原因：** 请求参数不合法，参数`n`（生成图片数量）只能设置为1。
+#### 请求参数不合法，参数`n`（生成图片数量）只能设置为1
+
+InvalidParameternum\_images\_per\_prompt must be 1.
 
 **解决方案：** 请将参数`n`的值设置为1。
 
-<a id="input-files-format-not-supported"></a>
+<a id="音频-图片格式不符合要求"></a>
 
 <a id="a5b8a6b1beq55"></a>
 
-#### Input files format not supported.
+<a id="input-files-format-not-supported"></a>
 
-**原因：** 音频、图片格式不符合要求。
+#### 音频、图片格式不符合要求
+
+InvalidParameterInput files format not supported.
 
 **解决方案：** 音频支持格式mp3, wav, aac，图片支持格式jpg, jpeg, png, bmp, webp。详情参见[LivePortrait 视频生成](https://help.aliyun.com/zh/model-studio/liveportrait-api)。
 
-<a id="failed-to-download-input-files"></a>
+<a id="输入文件下载失败"></a>
 
 <a id="27d828761enyc"></a>
 
-#### Failed to download input files.
+<a id="failed-to-download-input-files"></a>
 
-**原因：** 输入文件下载失败。
+#### 输入文件下载失败
+
+InvalidParameterFailed to download input files.
 
 **解决方案：** 请检查文件URL是否可访问，网络是否通畅。
 
-<a id="oss-download-error"></a>
+<a id="输入图像下载失败"></a>
 
 <a id="d3dc2298f58xl"></a>
 
-#### oss download error.
+<a id="oss-download-error"></a>
 
-**原因：** 输入图像下载失败。
+#### 输入图像下载失败
+
+InvalidParameteross download error.
 
 **解决方案：** 请检查图像的OSS链接是否正确且可访问。
 
-<a id="the-image-content-does-not-comply-with-green-network-verification"></a>
+<a id="图像内容不合规"></a>
 
 <a id="2df01b4b59aj3"></a>
 
-#### The image content does not comply with green network verification.
+<a id="the-image-content-does-not-comply-with-green-network-verification"></a>
 
-**原因：** 图像内容不合规。
+#### 图像内容不合规
+
+InvalidParameterThe image content does not comply with green network verification.
 
 **解决方案：** 请更换符合内容安全规范的图像。
 
-<a id="read-video-error"></a>
+<a id="读取视频失败"></a>
 
 <a id="5ee56eeaa09re"></a>
 
-#### read video error.
+<a id="read-video-error"></a>
 
-**原因：** 读取视频失败。
+#### 读取视频失败
+
+InvalidParameterread video error.
 
 **解决方案：** 请检查视频文件是否损坏或格式不受支持。
 
-<a id="the-size-of-input-image-is-too-small-or-too-large"></a>
+<a id="输入图像的尺寸过小或者过大"></a>
 
 <a id="53168a7affchp"></a>
 
-#### the size of input image is too small or too large.
+<a id="the-size-of-input-image-is-too-small-or-too-large"></a>
 
-**原因：** 输入图像的尺寸过小或者过大。
+#### 输入图像的尺寸过小或者过大
+
+InvalidParameterthe size of input image is too small or too large.
 
 **解决方案：** 请调整图像尺寸以符合API要求。
 
-<a id="the-request-parameter-is-invalid-please-check-the-request-parameter"></a>
+<a id="服装类型或画幅参数可能无效"></a>
 
 <a id="b985256a56crq"></a>
 
-#### The request parameter is invalid, please check the request parameter.
+<a id="the-request-parameter-is-invalid-please-check-the-request-parameter"></a>
+
+#### 服装类型或画幅参数可能无效
+
+InvalidParameterThe request parameter is invalid, please check the request parameter.
 
 **原因：** 该报错为多场景通用报错：可能是`clothes_type`入参不合规（AI试衣-图片分割），也可能是画幅入参不合规。
 
 **解决方案：** 详情参见[AI试衣-图片分割](https://help.aliyun.com/zh/model-studio/aitryon-parsing-api)；若为画幅入参问题，可选"1:1"或"3:4"。
 
-<a id="the-type-or-value-of-parameter-is-out-of-definition"></a>
+<a id="参数类型或值不符合要求"></a>
 
 <a id="424c936759loo"></a>
 
-#### The type or value of {parameter} is out of definition.
+<a id="the-type-or-value-of-parameter-is-out-of-definition"></a>
 
-**原因：** 参数类型或值不符合要求。
+#### 参数类型或值不符合要求
+
+InvalidParameterThe type or value of {parameter} is out of definition.
 
 **解决方案：** 详情参见[LivePortrait 视频生成](https://help.aliyun.com/zh/model-studio/liveportrait-api)。
 
-<a id="request-timeout-after-23-seconds"></a>
+<a id="语音服务超过-23-秒未收到数据"></a>
 
 <a id="7b9f15725drh2"></a>
 
-#### request timeout after 23 seconds.
+<a id="request-timeout-after-23-seconds"></a>
+
+#### 语音服务超过 23 秒未收到数据
+
+InvalidParameterrequest timeout after 23 seconds.
 
 **原因：** 超过23秒未向服务发送数据。该报错信息在使用[实时语音合成（Sambert）](../../_short/sambert-speech-synthesis-32c5c56b36543707.md)、[语音识别（Paraformer）](../../_short/paraformer-real-time-speech-recognition-api-refe-fcf57d84158b854c.md)和[实时语音合成（Qwen-Audio-TTS/CosyVoice）](../../model-api-reference/realtime-api-directory/realtime-tts-model-apis/cosyvoice-large-model-for-speech-synthesis.md)时产生。
 
 **解决方案：** 请检查为什么长时间未向服务器发送数据。如果长时间（超过23秒）不向服务端发送消息，请及时结束任务。
 
-<a id="please-ensure-input-text-is-valid"></a>
+<a id="实时语音合成可能未收到待合成文本"></a>
 
 <a id="dc047c34e6lzk"></a>
 
-#### Please ensure input text is valid.
+<a id="please-ensure-input-text-is-valid"></a>
+
+#### 实时语音合成可能未收到待合成文本
+
+InvalidParameterPlease ensure input text is valid.
 
 **原因：** 若您使用[实时语音合成（Qwen-Audio-TTS/CosyVoice）](../../model-api-reference/realtime-api-directory/realtime-tts-model-apis/cosyvoice-large-model-for-speech-synthesis.md)，此错误通常是由于未发送待合成文本引起的。可能原因包括：参数遗漏（未为 `text` 参数赋值）或代码异常（导致对 `text` 参数的赋值失败）。
 
 **解决方案：** 请排查代码，确保 `text` 参数被正确赋值并发送。
 
-<a id="missing-required-parameter-xxx-please-follow-the-protocol"></a>
+<a id="websocket-事件缺少必填参数或调用顺序有误"></a>
 
 <a id="2672a27f04522"></a>
 
-#### Missing required parameter 'xxx'! Please follow the protocol!
+<a id="missing-required-parameter-xxx-please-follow-the-protocol"></a>
 
-**错误示例**：
+#### WebSocket 事件缺少必填参数或调用顺序有误
+
+InvalidParameterMissing required parameter 'xxx'! Please follow the protocol!
+
+**错误示例：**
 
 -   Missing required parameter 'payload.model'! Please follow the protocol!
 -   Missing required parameter 'payload.task\_group'! Please follow the protocol!
@@ -1287,11 +1551,15 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 1.  针对原因1，检查 JSON 格式与参数。
 2.  针对原因2，确保每次调用 `stop()` 之后，下一轮识别前必须重新调用 `call()` 方法。如果使用 DashScope Java SDK，请留意客户端抛出的"状态无效"（Invalid state）异常；如果直接使用 WebSocket 协议，则会收到"Missing required parameter"错误。
 
-<a id="tts-engine-return-error-code-418"></a>
+<a id="实时语音合成的音色无效或与模型不匹配"></a>
 
 <a id="4f506a938a4qe"></a>
 
-#### \[tts:\]Engine return error code: 418
+<a id="tts-engine-return-error-code-418"></a>
+
+#### 实时语音合成的音色无效或与模型不匹配
+
+InvalidParameter\[tts:\]Engine return error code: 418
 
 **原因：** 使用[实时语音合成（Qwen-Audio-TTS/CosyVoice）](../../model-api-reference/realtime-api-directory/realtime-tts-model-apis/cosyvoice-large-model-for-speech-synthesis.md)，请求参数 `voice`（音色）不正确，或 `model`（模型）与 `voice`（音色）版本不匹配。
 
@@ -1304,54 +1572,70 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 2.  **检查版本匹配**：v2模型只能使用v2的音色，v1模型只能使用v1的音色，两者不可混用。
     
 
-<a id="request-voice-is-invalid"></a>
+<a id="实时语音合成可能未指定音色"></a>
 
 <a id="a4600d0262hc3"></a>
 
-#### Request voice is invalid!
+<a id="request-voice-is-invalid"></a>
+
+#### 实时语音合成可能未指定音色
+
+InvalidParameterRequest voice is invalid!
 
 **原因：** 若您使用[实时语音合成（Qwen-Audio-TTS/CosyVoice）](../../model-api-reference/realtime-api-directory/realtime-tts-model-apis/cosyvoice-large-model-for-speech-synthesis.md)，此错误通常是因为未设置音色。
 
 **解决方案：** 请检查是否对`voice`参数赋值。若您使用[WebSocket API参考](../../_short/cosyvoice-websocket-api-5929268331632771.md)，请参照API文档按照正确JSON格式配置参数。
 
-<a id="ref-images-url-and-obj-or-bg-must-be-the-same-length"></a>
+<a id="多图参考的两个参数数组长度不一致"></a>
 
 <a id="237cb9c9eecp3"></a>
 
-#### ref\_images\_url and obj\_or\_bg must be the same length.
+<a id="ref-images-url-and-obj-or-bg-must-be-the-same-length"></a>
+
+#### 多图参考的两个参数数组长度不一致
+
+InvalidParameterref\_images\_url and obj\_or\_bg must be the same length.
 
 **原因：** 使用[万相-视频编辑（2.1）](../../model-api-reference/video-generation-api/wan-api-reference/legacy-video-models/legacy-wanx-vace-api-reference.md)的多图参考功能时，`ref_images_url`和`obj_or_bg`的数组长度不一致。
 
 **解决方案：** 请确保`ref_images_url`和`obj_or_bg`的数组长度一致。
 
-<a id="check-input-data-style"></a>
+<a id="输入参数不满足入参要求"></a>
 
 <a id="1a67cab97bzx3"></a>
 
-#### check input data style.
+<a id="check-input-data-style"></a>
 
-**原因：** 输入参数不满足入参要求。
+#### 输入参数不满足入参要求
+
+InvalidParametercheck input data style.
 
 **解决方案：** 请检查并修正输入参数。
 
-<a id="an-error-during-model-pre-process"></a>
+<a id="传入了错误格式的-content-字段"></a>
 
 <a id="6aea77ceaelrp"></a>
 
-#### An error during model pre-process.
+<a id="an-error-during-model-pre-process"></a>
 
-**原因：** 传入了错误格式的 content 字段。
+#### 传入了错误格式的 content 字段
+
+InvalidParameterAn error during model pre-process.
 
 **解决方案：**
 
 -   若通过代码调用，请勿将content设置为如`[{"type": "text", "text": "你是谁？"}]`的array类型。
 -   若使用 [Cline](../../token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cline.md) ，请在设置界面单击`MODEL CONFIGURATION`，并勾选 **Enable R1 messages format**。
 
-<a id="the-image-size-is-not-supported-for-the-data-inspection"></a>
+<a id="输入图像尺寸或输出图像文件大小超限"></a>
 
 <a id="80fd826206ngp"></a>
 
-#### The image size is not supported for the data inspection.
+<a id="the-image-size-is-not-supported-for-the-data-inspection"></a>
+
+#### 输入图像尺寸或输出图像文件大小超限
+
+InvalidParameterThe image size is not supported for the data inspection.
 
 **原因：**
 
@@ -1367,17 +1651,21 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 -   调整生成图像的参数。
     
 
-<a id="wrong-content-type-of-multimodal-url"></a>
+<a id="图像-url-返回的-content-type-不正确"></a>
 
 <a id="065e89dd58uf2"></a>
 
-#### Wrong Content-Type of multimodal url
+<a id="wrong-content-type-of-multimodal-url"></a>
 
-**原因**：URL请求的响应头信息`Content-Type`字段不正确。
+#### 图像 URL 返回的 `Content-Type` 不正确
+
+InvalidParameterWrong Content-Type of multimodal url
+
+**原因：**URL请求的响应头信息`Content-Type`字段不正确。
 
 > 千问VL模型支持的Content Type为：image/bmp、image/bmp、image/icns、image/x-icon、image/jpeg、image/jp2、image/png、image/sgi、image/tiff、image/webp。详情可参见[千问VL模型支持的图像](../model-experience/text-generation-model/vision.md)。
 
-**解决方案**：
+**解决方案：**
 
 <a id="accordion-查看-content-type-字段"></a>
 
@@ -1389,71 +1677,91 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 4.  将图片的URL输入到地址栏并访问。
 5.  找到对应的请求，查看Headers部分，在“响应头”（Response Headers）部分中查找Content-Type字段。
 
-<a id="field-required-image-url"></a>
+<a id="缺少入参image-url"></a>
 
 <a id="068dee94174u6"></a>
 
-#### Field required: image\_url
+<a id="field-required-image-url"></a>
 
-**原因：** 缺少入参`image_url`。
+#### 缺少入参`image_url`
+
+InvalidParameterField required: image\_url
 
 **解决方案：** 请参考[Emoji 视频生成](https://help.aliyun.com/zh/model-studio/emoji-api)，传入`image_url`参数。
 
-<a id="field-required-driven-id"></a>
+<a id="缺少入参driven-id"></a>
 
 <a id="e204d0079324i"></a>
 
-#### Field required: driven\_id
+<a id="field-required-driven-id"></a>
 
-**原因：** 缺少入参`driven_id`。
+#### 缺少入参`driven_id`
+
+InvalidParameterField required: driven\_id
 
 **解决方案：** 请参考[Emoji 视频生成](https://help.aliyun.com/zh/model-studio/emoji-api)，传入`driven_id`参数。
 
-<a id="invalid-ext-bbox"></a>
+<a id="输入ext-bbox参数无效"></a>
 
 <a id="6b8ba11ceeyae"></a>
 
-#### Invalid ext\_bbox
+<a id="invalid-ext-bbox"></a>
 
-**原因：** 输入`ext_bbox`参数无效。
+#### 输入`ext_bbox`参数无效
+
+InvalidParameterInvalid ext\_bbox
 
 **解决方案：** 请参考[Emoji 视频生成](https://help.aliyun.com/zh/model-studio/emoji-api)，传入正确的`ext_bbox`。
 
-<a id="driven-not-exist-driven-id"></a>
+<a id="输入driven-id不存在"></a>
 
 <a id="ed5667fb76b8l"></a>
 
-#### Driven not exist: driven\_id
+<a id="driven-not-exist-driven-id"></a>
 
-**原因：**输入`driven_id`不存在。
+#### 输入`driven_id`不存在
+
+InvalidParameterDriven not exist: driven\_id
 
 **解决方案：** 请参考[Emoji 视频生成](https://help.aliyun.com/zh/model-studio/emoji-api)，传入正确的`driven_id`。
 
-<a id="text-request-limit-violated-expected-1"></a>
+<a id="启用-ssml-后多次发送了-continue-task-指令"></a>
 
 <a id="fc77e3fcbfax3"></a>
 
-#### Text request limit violated, expected 1.
+<a id="text-request-limit-violated-expected-1"></a>
+
+#### 启用 SSML 后多次发送了 `continue-task` 指令
+
+InvalidParameterText request limit violated, expected 1.
 
 **原因：**在调用CosyVoice语音合成的[WebSocket API参考](../../_short/cosyvoice-websocket-api-5929268331632771.md)时，将`enable_ssml`设为`true`后多次发送continue-task指令。
 
 **解决方案：** `enable_ssml`设为`true`后，只允许发送一次continue-task指令。
 
-<a id="ssml-text-is-not-supported-at-the-moment"></a>
+<a id="cosyvoice-模型或音色不支持-ssml-或未正确启用-ssml"></a>
 
 <a id="01c99b4504lv5"></a>
 
-#### SSML text is not supported at the moment!
+<a id="ssml-text-is-not-supported-at-the-moment"></a>
+
+#### CosyVoice 模型或音色不支持 SSML，或未正确启用 SSML
+
+InvalidParameterSSML text is not supported at the moment!
 
 **原因：**使用CosyVoice语音合成功能时，当前模型或音色不支持 SSML，或未正确启用 SSML 功能。
 
 **解决方案：**请根据[限制与约束](https://help.aliyun.com/zh/model-studio/introduction-to-cosyvoice-ssml-markup-language)进行排查
 
-<a id="tts-engine-return-error-code-428"></a>
+<a id="cosyvoice-语音合成的-instruction-参数无效"></a>
 
 <a id="17aa73b94884d"></a>
 
-#### \[tts:\]Engine return error code: 428
+<a id="tts-engine-return-error-code-428"></a>
+
+#### CosyVoice 语音合成的 `instruction` 参数无效
+
+InvalidParameter\[tts:\]Engine return error code: 428
 
 **原因：**CosyVoice语音合成`instruction` 参数使用有误，具体可能包括以下情况
 
@@ -1475,113 +1783,119 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 -   确认所用模型是否支持 `instruction` 参数
 -   使用 cosyvoice-v3-flash 时，确保 `instruction` 为中文且符合对应音色的固定格式
 
-<a id="at-least-one-of-lyrics-or-prompt-must-be-provided"></a>
+<a id="使用fun-music模型时-请求中未提供lyrics或prompt参数"></a>
 
 <a id="a3b7e2c4f1m8k"></a>
 
-#### At least one of 'lyrics' or 'prompt' must be provided.
+<a id="at-least-one-of-lyrics-or-prompt-must-be-provided"></a>
 
-**原因：** 使用Fun-Music模型时，请求中未提供`lyrics`或`prompt`参数。
+#### 使用Fun-Music模型时，请求中未提供`lyrics`或`prompt`参数
+
+InvalidParameterAt least one of 'lyrics' or 'prompt' must be provided.
 
 **解决方案：** 请在请求中至少提供`lyrics`或`prompt`参数之一。
 
-<a id="lyrics-content-is-illegal-and-cannot-be-used-for-music-generation"></a>
+<a id="使用fun-music模型时-歌词内容检测未通过-可能包含侵权内容"></a>
 
 <a id="b0c4d1e5f2t5r"></a>
 
-#### Lyrics content is illegal and cannot be used for music generation.
+<a id="lyrics-content-is-illegal-and-cannot-be-used-for-music-generation"></a>
 
-**原因：** 使用Fun-Music模型时，歌词内容检测未通过，可能包含侵权内容。
+#### 使用Fun-Music模型时，歌词内容检测未通过，可能包含侵权内容
+
+InvalidParameterLyrics content is illegal and cannot be used for music generation.
 
 **解决方案：** 请修改歌词内容，确保不包含侵权或违规内容后重试。
 
-<a id="invalid-request-error-invalid-value"></a>
+<a id="使用-openai-兼容协议时-seed-参数设置未在-0-2³¹-1-的范围内"></a>
+
+<a id="ac2f420bc14i2"></a>
+
+<a id="1-is-lesser-than-the-minimum-of-0-seed-seed-must-be-integer"></a>
 
 <a id="c79a10f70ad2j"></a>
 
 <a id="400-invalid-request-error-invalid-value"></a>
 
-### invalid\_request\_error-invalid\_value
+<a id="invalid-request-error-invalid-value"></a>
 
-<a id="1-is-lesser-than-the-minimum-of-0-seed-seed-must-be-integer"></a>
+#### 使用 OpenAI 兼容协议时，`seed` 参数设置未在 \[0, 2³¹-1\]的范围内
 
-<a id="ac2f420bc14i2"></a>
-
-#### \-1 is lesser than the minimum of 0 - 'seed'/'seed' must be Integer
-
-**原因：** 使用OpenAI兼容协议时，`seed` 参数设置未在 \[0, 231\-1\]的范围内。
+invalid\_request\_error-invalid\_value\-1 is lesser than the minimum of 0 - 'seed'/'seed' must be Integer
 
 **解决方案：** 将`seed`参数设置在 \[0, 231\-1\]的范围内。
 
-<a id="invalid-request-error"></a>
+<a id="请求时没有提供-model-参数"></a>
+
+<a id="3a92c18ee560a"></a>
+
+<a id="you-must-provide-a-model-parameter"></a>
 
 <a id="43282c028ar0z"></a>
 
 <a id="400-invalid-request-error"></a>
 
-### invalid\_request\_error
+<a id="invalid-request-error"></a>
 
-<a id="you-must-provide-a-model-parameter"></a>
+#### 请求时没有提供 `model` 参数
 
-<a id="3a92c18ee560a"></a>
-
-#### you must provide a model parameter.
-
-**原因：** 请求时没有提供 `model` 参数。
+invalid\_request\_erroryou must provide a model parameter.
 
 **解决方案：** 请在请求中添加`model`参数。
 
-<a id="invalidparameter-notsupportenablethinking"></a>
+<a id="当前使用的模型不支持设定参数-enable-thinking"></a>
+
+<a id="50ea597fd7awl"></a>
+
+<a id="the-model-xxx-does-not-support-enable-thinking"></a>
 
 <a id="8185ed2587vjd"></a>
 
 <a id="400-invalidparameter-notsupportenablethinking"></a>
 
-### InvalidParameter.NotSupportEnableThinking
+<a id="invalidparameter-notsupportenablethinking"></a>
 
-<a id="the-model-xxx-does-not-support-enable-thinking"></a>
+#### 当前使用的模型不支持设定参数 `enable_thinking`
 
-<a id="50ea597fd7awl"></a>
-
-#### The model xxx does not support enable\_thinking.
-
-**原因：** 当前使用的模型不支持设定参数 `enable_thinking`。
+InvalidParameter.NotSupportEnableThinkingThe model xxx does not support enable\_thinking.
 
 **解决方案：** 请求时去掉`enable_thinking`参数，或使用支持思考模式的模型。
 
-<a id="invalid-value"></a>
+<a id="qwen-tts-合成模型与复刻音色使用的模型不一致"></a>
+
+<a id="29219324c410f"></a>
+
+<a id="the-requested-voice-xxx-is-not-supported"></a>
 
 <a id="a49d5136b1e1c"></a>
 
 <a id="400-invalid-value"></a>
 
-### invalid\_value
+<a id="invalid-value"></a>
 
-<a id="the-requested-voice-xxx-is-not-supported"></a>
+#### Qwen-TTS 合成模型与复刻音色使用的模型不一致
 
-<a id="29219324c410f"></a>
-
-#### The requested voice 'xxx' is not supported.
+invalid\_valueThe requested voice 'xxx' is not supported.
 
 **原因：** 在进行Qwen-TTS实时语音合成时，选用的音色是通过Qwen-TTS声音复刻功能生成的，但二者使用的模型不同。
 
 **解决方案：** 请检查声音复刻时的请求参数`target_model`和语音合成时的请求参数`model`是否一致。
 
-<a id="arrearage"></a>
+<a id="api-key-所属的阿里云账号存在欠费-导致访问被拒绝"></a>
+
+<a id="overdue_payment"></a>
+
+<a id="access-denied-please-make-sure-your-account-is-in-good-standing"></a>
 
 <a id="083013fdf2buo"></a>
 
 <a id="400-arrearage"></a>
 
-### Arrearage
+<a id="arrearage"></a>
 
-<a id="access-denied-please-make-sure-your-account-is-in-good-standing"></a>
+#### API Key 所属的阿里云账号存在欠费，导致访问被拒绝
 
-<a id="overdue_payment"></a>
-
-#### Access denied, please make sure your account is in good standing.
-
-**原因：** API Key 所属的阿里云账号存在欠费，导致访问被拒绝。
+ArrearageAccess denied, please make sure your account is in good standing.
 
 **解决方案：**前往[费用与成本](https://usercenter2.aliyun.com/home)查看是否欠费：
 
@@ -1601,1453 +1915,1561 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 > -   单次请求输入在Token>128K阶梯范围产生的费用。
 > -   Batch调用、上下文缓存、模型调优、模型部署产生的费用。
 
-<a id="api-provider-returned-a-billing-error-your-api-key-has-run-out-of-credits-or-has-an-insufficient-balance-check-your-providers-billing-dashboard-and-top-up-or-switch-to-a-different-api-key"></a>
+<a id="账号欠费或余额不足-第三方客户端提示计费错误"></a>
 
 <a id="openclaw-billing-error"></a>
 
-#### API provider returned a billing error — your API key has run out of credits or has an insufficient balance. Check your provider's billing dashboard and top up or switch to a different API key.
+<a id="api-provider-returned-a-billing-error-your-api-key-has-run-out-of-credits-or-has-an-insufficient-balance-check-your-providers-billing-dashboard-and-top-up-or-switch-to-a-different-api-key"></a>
+
+#### 账号欠费或余额不足，第三方客户端提示计费错误
+
+ArrearageAPI provider returned a billing error — your API key has run out of credits or has an insufficient balance. Check your provider's billing dashboard and top up or switch to a different API key.
 
 **原因：** 通过 OpenClaw 等第三方客户端调用百炼时，若底层账号欠费或余额不足，客户端会将服务端返回的计费类错误聚合为此英文提示。其底层对应的百炼服务端错误码为 Arrearage（即上文 **Access denied, please make sure your account is in good standing.**），并非客户端本身的计费问题。
 
 **解决方案：** 前往[费用与成本](https://usercenter2.aliyun.com/home)查看账号是否欠费：欠费请及时充值（充值后系统余额可能存在延迟，请稍候后重试）；未欠费请确认调用所用的 API Key 是否属于当前账号。
 
-<a id="isv-out-of-service"></a>
+<a id="账号余额不足导致服务暂停"></a>
 
 <a id="isv-out-of-service-2"></a>
 
-#### isv.OUT\_OF\_SERVICE
+<a id="isv-out-of-service"></a>
+
+#### 账号余额不足导致服务暂停
+
+Arrearageisv.OUT\_OF\_SERVICE
 
 **原因：** 阿里云账户余额不足，导致服务被暂停。其底层原因与本节的 Arrearage（`Access denied, please make sure your account is in good standing.`）一致，均为账户欠费。
 
 **解决方案：** 前往[费用与成本](https://usercenter2.aliyun.com/home)为阿里云账户充值，余额充足后服务自动恢复。
 
-<a id="contain-forbidden-label-error"></a>
+<a id="阿里云账号被限制下单"></a>
+
+<a id="contain-forbidden-create-order-label-2"></a>
+
+<a id="contain-forbidden-create-order-label"></a>
 
 <a id="forbidden-label-h2"></a>
 
 <a id="400-contain-forbidden-label-error"></a>
 
-### Contain.Forbidden.Label.Error
+<a id="contain-forbidden-label-error"></a>
 
-<a id="contain-forbidden-create-order-label"></a>
+#### 阿里云账号被限制下单
 
-<a id="contain-forbidden-create-order-label-2"></a>
-
-#### contain forbidden create order label
+Contain.Forbidden.Label.Errorcontain forbidden create order label
 
 **原因：** 阿里云账号存在禁止下单的标签，本次下单请求被拦截，无法下单。
 
 **解决方案：** 通过[错误码诊断](https://api.aliyun.com/troubleshoot?q=Contain.Forbidden.Label.Error)查看该错误码的诊断结果；并联系客服确认该标签的添加原因并申请解除，解除后重新下单。
 
-<a id="datainspectionfailed-data-inspection-failed"></a>
+<a id="输入或者输出包含疑似敏感内容被绿网拦截"></a>
+
+<a id="inappropriate_content"></a>
+
+<a id="inappropriate-content"></a>
+
+<a id="input-or-output-data-may-contain-inappropriate-content-input-data-may-contain-inappropriate-content-output-data-may-contain-inappropriate-content"></a>
 
 <a id="f836121381tv2"></a>
 
 <a id="400-datainspectionfailed-data-inspection-failed"></a>
 
-### DataInspectionFailed/data\_inspection\_failed
+<a id="datainspectionfailed-data-inspection-failed"></a>
 
-<a id="input-or-output-data-may-contain-inappropriate-content-input-data-may-contain-inappropriate-content-output-data-may-contain-inappropriate-content"></a>
+#### 输入或者输出包含疑似敏感内容被绿网拦截
 
-<a id="inappropriate_content"></a>
-
-#### Input or output data may contain inappropriate content. / Input data may contain inappropriate content. / Output data may contain inappropriate content.
-
-**原因：** 输入或者输出包含疑似敏感内容被绿网拦截。
+DataInspectionFailed/data\_inspection\_failedInput or output data may contain inappropriate content. / Input data may contain inappropriate content. / Output data may contain inappropriate content.
 
 **解决方案：** 请修改输入内容后重试。如需申请内容加白，请联系客户经理。
 
-<a id="input-xxx-data-may-contain-inappropriate-content"></a>
+<a id="输入数据-如提示词或图像-可能包含敏感内容"></a>
 
 <a id="63fcebbe0960k"></a>
 
-#### Input xxx data may contain inappropriate content.
+<a id="input-xxx-data-may-contain-inappropriate-content"></a>
 
-**原因：** 输入数据（如提示词或图像）可能包含敏感内容。 **解决方案：** 内容合规检查，请修改输入后重试。
+#### 输入数据（如提示词或图像）可能包含敏感内容
 
-<a id="qwen-rejected-the-input-image-before-model-inference-no-actual-ad-porn-ocr-result-was-produced"></a>
+DataInspectionFailed/data\_inspection\_failedInput xxx data may contain inappropriate content.
+
+**解决方案：** 内容合规检查，请修改输入后重试。
+
+<a id="输入图片未通过推理前的内容安全检测"></a>
 
 <a id="qwen_img_prefilter_h3"></a>
 
-#### Qwen rejected the input image before model inference; no actual ad/porn/OCR result was produced.
+<a id="qwen-rejected-the-input-image-before-model-inference-no-actual-ad-porn-ocr-result-was-produced"></a>
+
+#### 输入图片未通过推理前的内容安全检测
+
+DataInspectionFailed/data\_inspection\_failedQwen rejected the input image before model inference; no actual ad/porn/OCR result was produced.
 
 **原因：** 输入图片在进入模型推理前，被内容安全前置检测（绿网）判定为疑似包含敏感或违规内容而拦截。模型未对该图片进行推理，因此不会返回任何识别、OCR 或分析结果。此为对多模态输入图片的安全合规前置校验，与上文输入内容被绿网拦截属同一内容安全机制。
 
 **解决方案：** 请更换或修改输入图片后重试；若确认图片内容合规仍被持续拦截，可提交工单进一步核实。
 
-<a id="invalidfile-downloadfailed"></a>
+<a id="paraformer-无法下载待识别的录音文件"></a>
+
+<a id="9e997f8c55374"></a>
+
+<a id="the-audio-file-cannot-be-downloaded"></a>
 
 <a id="c04b23ec0bugz"></a>
 
 <a id="400-invalidfile-downloadfailed"></a>
 
-### InvalidFile.DownloadFailed
+<a id="invalidfile-downloadfailed"></a>
 
-<a id="the-audio-file-cannot-be-downloaded"></a>
+#### Paraformer 无法下载待识别的录音文件
 
-<a id="9e997f8c55374"></a>
-
-#### The audio file cannot be downloaded.
+InvalidFile.DownloadFailedThe audio file cannot be downloaded.
 
 **原因：** 使用[语音识别（Paraformer）](../../_short/paraformer-real-time-speech-recognition-api-refe-fcf57d84158b854c.md)录音文件识别，待识别文件下载失败。
 
 **解决方案：** 请检查待识别音频文件URL是否可通过公网访问。
 
-<a id="invalidfile-audiolengtherror"></a>
+<a id="音频长度不符合要求"></a>
+
+<a id="76b72eb9880df"></a>
+
+<a id="audio-length-must-be-between-1s-and-300s"></a>
 
 <a id="208735a309uny"></a>
 
 <a id="400-invalidfile-audiolengtherror"></a>
 
-### InvalidFile.AudioLengthError
+<a id="invalidfile-audiolengtherror"></a>
 
-<a id="audio-length-must-be-between-1s-and-300s"></a>
+#### 音频长度不符合要求
 
-<a id="76b72eb9880df"></a>
-
-#### Audio length must be between 1s and 300s.
-
-**原因：** 音频长度不符合要求。
+InvalidFile.AudioLengthErrorAudio length must be between 1s and 300s.
 
 **解决方案：** 请确保音频时长在\[1, 300\]秒范围内
 
-<a id="audio-length-must-be-between-1s-and-180s"></a>
+<a id="音频长度不符合要求-2"></a>
 
 <a id="e507f88361jnq"></a>
 
-#### Audio length must be between 1s and 180s.
+<a id="audio-length-must-be-between-1s-and-180s"></a>
 
-**原因：** 音频长度不符合要求。
+#### 音频长度不符合要求
+
+InvalidFile.AudioLengthErrorAudio length must be between 1s and 180s.
 
 **解决方案：** 请确保音频时长在\[1, 180\]秒范围内。
 
-<a id="invalidfile-nohuman"></a>
+<a id="输入图片中没有人或未检测到人脸"></a>
+
+<a id="7e27bbf8cfu8u"></a>
+
+<a id="the-input-image-has-no-human-body-please-upload-other-image-with-single-person"></a>
 
 <a id="8ef7e181d1yp6"></a>
 
 <a id="400-invalidfile-nohuman"></a>
 
-### InvalidFile.NoHuman
+<a id="invalidfile-nohuman"></a>
 
-<a id="the-input-image-has-no-human-body-please-upload-other-image-with-single-person"></a>
+#### 输入图片中没有人或未检测到人脸
 
-<a id="7e27bbf8cfu8u"></a>
-
-#### The input image has no human body. Please upload other image with single person.
-
-**原因：** 输入图片中没有人或未检测到人脸。
+InvalidFile.NoHumanThe input image has no human body. Please upload other image with single person.
 
 **解决方案：** 请上传单人照。
 
-<a id="invalidfile-bodyproportion"></a>
+<a id="上传图片中人物占比不符合要求"></a>
+
+<a id="87bd5233266g8"></a>
+
+<a id="the-proportion-of-the-detected-person-in-the-picture-is-too-large-or-too-small-please-upload-other-image"></a>
 
 <a id="1c86f01821u2j"></a>
 
 <a id="400-invalidfile-bodyproportion"></a>
 
-### InvalidFile.BodyProportion
+<a id="invalidfile-bodyproportion"></a>
 
-<a id="the-proportion-of-the-detected-person-in-the-picture-is-too-large-or-too-small-please-upload-other-image"></a>
+#### 上传图片中人物占比不符合要求
 
-<a id="87bd5233266g8"></a>
-
-#### The proportion of the detected person in the picture is too large or too small, please upload other image.
-
-**原因：** 上传图片中人物占比不符合要求。
+InvalidFile.BodyProportionThe proportion of the detected person in the picture is too large or too small, please upload other image.
 
 **解决方案：** 请上传符合人物占比要求的图片。
 
-<a id="invalidfile-facepose"></a>
+<a id="上传图片中的面部可见度或朝向不符合要求"></a>
+
+<a id="fb4858cfbfoew"></a>
+
+<a id="the-pose-of-the-detected-face-is-invalid-please-upload-other-image-with-whole-face-and-expected-orientation"></a>
 
 <a id="da7af1d9bezun"></a>
 
 <a id="400-invalidfile-facepose"></a>
 
-### InvalidFile.FacePose
+<a id="invalidfile-facepose"></a>
 
-<a id="the-pose-of-the-detected-face-is-invalid-please-upload-other-image-with-whole-face-and-expected-orientation"></a>
+#### 上传图片中的面部可见度或朝向不符合要求
 
-<a id="fb4858cfbfoew"></a>
-
-#### The pose of the detected face is invalid, please upload other image with whole face and expected orientation.
+InvalidFile.FacePoseThe pose of the detected face is invalid, please upload other image with whole face and expected orientation.
 
 **原因：** 上传图片中人物面部姿态不符合要求（要求面部可见，头部朝向无严重偏移）。
 
 **解决方案：** 请上传符合要求的图片。
 
-<a id="the-pose-of-the-detected-face-is-invalid-please-upload-other-image-with-the-expected-oriention"></a>
+<a id="上传图片中的面部朝向不符合要求"></a>
 
 <a id="3102c08fc7hva"></a>
 
-#### The pose of the detected face is invalid, please upload other image with the expected oriention.
+<a id="the-pose-of-the-detected-face-is-invalid-please-upload-other-image-with-the-expected-oriention"></a>
+
+#### 上传图片中的面部朝向不符合要求
+
+InvalidFile.FacePoseThe pose of the detected face is invalid, please upload other image with the expected oriention.
 
 **原因：** 上传图片中人物面部姿态不符合要求（要求面部朝向无严重偏移）。
 
 **解决方案：** 请确保图片中人脸朝向无偏斜。
 
-<a id="the-pose-of-the-detected-face-is-invalid-please-upload-other-image-with-the-expected-orientation"></a>
+<a id="上传图片中的面部朝向不符合要求-2"></a>
 
 <a id="6fa52f885c6wt"></a>
 
-#### The pose of the detected face is invalid, please upload other image with the expected orientation.
+<a id="the-pose-of-the-detected-face-is-invalid-please-upload-other-image-with-the-expected-orientation"></a>
+
+#### 上传图片中的面部朝向不符合要求
+
+InvalidFile.FacePoseThe pose of the detected face is invalid, please upload other image with the expected orientation.
 
 **原因：** 上传图片中人物面部姿态不符合要求（要求面部朝向无严重偏移）。
 
 **解决方案：** 请确保图片中人脸朝向无偏斜。
 
-<a id="invalidfile-resolution"></a>
+<a id="上传图像大小不符合要求"></a>
+
+<a id="94964bec92mt0"></a>
+
+<a id="the-image-resolution-is-invalid-please-make-sure-that-the-largest-length-of-image-is-smaller-than-7000-and-the-smallest-length-of-image-is-larger-than-400"></a>
 
 <a id="048b4ab769qb4"></a>
 
 <a id="400-invalidfile-resolution"></a>
 
-### InvalidFile.Resolution
+<a id="invalidfile-resolution"></a>
 
-<a id="the-image-resolution-is-invalid-please-make-sure-that-the-largest-length-of-image-is-smaller-than-7000-and-the-smallest-length-of-image-is-larger-than-400"></a>
+#### 上传图像大小不符合要求
 
-<a id="94964bec92mt0"></a>
-
-#### The image resolution is invalid, please make sure that the largest length of image is smaller than 7000, and the smallest length of image is larger than 400.
-
-**原因：** 上传图像大小不符合要求。
+InvalidFile.ResolutionThe image resolution is invalid, please make sure that the largest length of image is smaller than 7000, and the smallest length of image is larger than 400.
 
 **解决方案：** 上传图片的分辨率不得高于7000_7000，且不得低于400_400。
 
-<a id="the-image-resolution-is-invalid-please-make-sure-that-the-largest-length-of-image-is-smaller-than-4096-and-the-smallest-length-of-image-is-larger-than-224"></a>
+<a id="上传图像大小不符合要求-2"></a>
 
 <a id="636ef70d9f1rm"></a>
 
-#### The image resolution is invalid, please make sure that the largest length of image is smaller than 4096, and the smallest length of image is larger than 224.
+<a id="the-image-resolution-is-invalid-please-make-sure-that-the-largest-length-of-image-is-smaller-than-4096-and-the-smallest-length-of-image-is-larger-than-224"></a>
 
-**原因：** 上传图像大小不符合要求。
+#### 上传图像大小不符合要求
 
-解决方案： 上传图片的分辨率最长边小于 4096 像素，且最短边大于 224 像素。
+InvalidFile.ResolutionThe image resolution is invalid, please make sure that the largest length of image is smaller than 4096, and the smallest length of image is larger than 224.
 
-<a id="the-image-resolution-is-invalid-please-make-sure-that-the-largest-length-of-image-is-smaller-than-xxx-and-the-smallest-length-of-image-is-larger-than-yyy"></a>
+**解决方案：** 上传图片的分辨率最长边小于 4096 像素，且最短边大于 224 像素。
+
+<a id="上传图像大小不符合要求-3"></a>
 
 <a id="adbdd0f2c6812"></a>
 
-#### The image resolution is invalid, please make sure that the largest length of image is smaller than xxx, and the smallest length of image is larger than yyy.
+<a id="the-image-resolution-is-invalid-please-make-sure-that-the-largest-length-of-image-is-smaller-than-xxx-and-the-smallest-length-of-image-is-larger-than-yyy"></a>
 
-**原因：** 上传图像大小不符合要求。
+#### 上传图像大小不符合要求
+
+InvalidFile.ResolutionThe image resolution is invalid, please make sure that the largest length of image is smaller than xxx, and the smallest length of image is larger than yyy.
 
 **解决方案：** 上传图片的分辨率不得高于xxx_xxx，且不得低于yyy_yyy。
 
-<a id="the-image-resolution-is-invalid-please-make-sure-that-the-aspect-ratio-is-smaller-than-xxx-and-largest-length-of-image-is-smaller-than-yyy"></a>
+<a id="上传图像大小不符合要求-4"></a>
 
 <a id="b256644e8cyfl"></a>
 
-#### The image resolution is invalid, please make sure that the aspect ratio is smaller than xxx, and largest length of image is smaller than yyy.
+<a id="the-image-resolution-is-invalid-please-make-sure-that-the-aspect-ratio-is-smaller-than-xxx-and-largest-length-of-image-is-smaller-than-yyy"></a>
 
-**原因：** 上传图像大小不符合要求。
+#### 上传图像大小不符合要求
+
+InvalidFile.ResolutionThe image resolution is invalid, please make sure that the aspect ratio is smaller than xxx, and largest length of image is smaller than yyy.
 
 **解决方案：** 上传图片的长宽比必须小于xxx，且分辨率不得高于yyy\*yyy。
 
-<a id="invalid-video-resolution-the-height-or-width-of-video-must-be-xxx-yyy"></a>
+<a id="视频分辨率不符合要求"></a>
 
 <a id="c8f1246b25q5n"></a>
 
-#### Invalid video resolution. The height or width of video must be xxx ~ yyy.
+<a id="invalid-video-resolution-the-height-or-width-of-video-must-be-xxx-yyy"></a>
 
-**原因：** 视频分辨率不符合要求。
+#### 视频分辨率不符合要求
+
+InvalidFile.ResolutionInvalid video resolution. The height or width of video must be xxx ~ yyy.
 
 **解决方案：** 视频边长需介于xxx-yyy之间。
 
-<a id="invalidfile-fps"></a>
+<a id="视频帧率不符合要求"></a>
+
+<a id="cbbafc57a4001"></a>
+
+<a id="invalid-video-fps-the-video-fps-must-be-15-60"></a>
 
 <a id="104e267043a8j"></a>
 
 <a id="400-invalidfile-fps"></a>
 
-### InvalidFile.FPS
+<a id="invalidfile-fps"></a>
 
-<a id="invalid-video-fps-the-video-fps-must-be-15-60"></a>
+#### 视频帧率不符合要求
 
-<a id="cbbafc57a4001"></a>
-
-#### Invalid video FPS. The video FPS must be 15 ~ 60.
-
-**原因：** 视频帧率不符合要求。
+InvalidFile.FPSInvalid video FPS. The video FPS must be 15 ~ 60.
 
 **解决方案：** 视频帧率需介于15-60fps之间。
 
-<a id="invalidfile-value"></a>
+<a id="上传图片过暗不符合要求"></a>
+
+<a id="ebdb21093e7al"></a>
+
+<a id="the-value-of-the-image-is-invalid-please-upload-other-clearer-image"></a>
 
 <a id="6735522da8j2d"></a>
 
 <a id="400-invalidfile-value"></a>
 
-### InvalidFile.Value
+<a id="invalidfile-value"></a>
 
-<a id="the-value-of-the-image-is-invalid-please-upload-other-clearer-image"></a>
+#### 上传图片过暗不符合要求
 
-<a id="ebdb21093e7al"></a>
-
-#### The value of the image is invalid, please upload other clearer image.
-
-**原因：** 上传图片过暗不符合要求。
+InvalidFile.ValueThe value of the image is invalid, please upload other clearer image.
 
 **解决方案：** 请确保图片中人脸清晰。
 
-<a id="invalidfile-frontbody"></a>
+<a id="上传图片中人物背身不符合要求"></a>
+
+<a id="2213529c64gtn"></a>
+
+<a id="the-pose-of-the-detected-person-is-invalid-please-upload-other-image-with-the-front-view"></a>
 
 <a id="d9dd15789e2l9"></a>
 
 <a id="400-invalidfile-frontbody"></a>
 
-### InvalidFile.FrontBody
+<a id="invalidfile-frontbody"></a>
 
-<a id="the-pose-of-the-detected-person-is-invalid-please-upload-other-image-with-the-front-view"></a>
+#### 上传图片中人物背身不符合要求
 
-<a id="2213529c64gtn"></a>
-
-#### The pose of the detected person is invalid, please upload other image with the front view.
-
-**原因：** 上传图片中人物背身不符合要求。
+InvalidFile.FrontBodyThe pose of the detected person is invalid, please upload other image with the front view.
 
 **解决方案：** 请确保图片中人物正面朝向镜头。
 
-<a id="invalidfile-fullface"></a>
+<a id="上传图片中人物面部姿态不符合要求-要求面部可见"></a>
+
+<a id="262d646c5flkd"></a>
+
+<a id="the-pose-of-the-detected-face-is-invalid-please-upload-other-image-with-whole-face"></a>
 
 <a id="5c57e01c37qyg"></a>
 
 <a id="400-invalidfile-fullface"></a>
 
-### InvalidFile.FullFace
+<a id="invalidfile-fullface"></a>
 
-<a id="the-pose-of-the-detected-face-is-invalid-please-upload-other-image-with-whole-face"></a>
+#### 上传图片中人物面部姿态不符合要求（要求面部可见）
 
-<a id="262d646c5flkd"></a>
-
-#### The pose of the detected face is invalid, please upload other image with whole face.
-
-**原因：** 上传图片中人物面部姿态不符合要求（要求面部可见）。
+InvalidFile.FullFaceThe pose of the detected face is invalid, please upload other image with whole face.
 
 **解决方案：** 请确保图片中人脸完整无遮挡。
 
-<a id="invalidfile-facenotmatch"></a>
+<a id="参考图与视频人脸匹配失败"></a>
+
+<a id="765d5ba07a38c"></a>
+
+<a id="there-are-no-matched-face-in-the-video-with-the-provided-reference-image"></a>
 
 <a id="397748d6e8lfa"></a>
 
 <a id="400-invalidfile-facenotmatch"></a>
 
-### InvalidFile.FaceNotMatch
+<a id="invalidfile-facenotmatch"></a>
 
-<a id="there-are-no-matched-face-in-the-video-with-the-provided-reference-image"></a>
+#### 参考图与视频人脸匹配失败
 
-<a id="765d5ba07a38c"></a>
-
-#### There are no matched face in the video with the provided reference image.
-
-**原因：** 参考图与视频人脸匹配失败。
+InvalidFile.FaceNotMatchThere are no matched face in the video with the provided reference image.
 
 **解决方案：** 详情参见[VideoRetalk视频生成](../../model-api-reference/video-generation-api/portrait-animation-api-reference/videoretalk/videoretalk-api.md)。
 
-<a id="invalidfile-content"></a>
+<a id="视频首帧需要有人"></a>
+
+<a id="e97b87da99znx"></a>
+
+<a id="the-first-frame-of-input-video-has-no-human-body-please-choose-another-clip"></a>
 
 <a id="6f331f83624zg"></a>
 
 <a id="400-invalidfile-content"></a>
 
-### InvalidFile.Content
+<a id="invalidfile-content"></a>
 
-<a id="the-first-frame-of-input-video-has-no-human-body-please-choose-another-clip"></a>
+#### 视频首帧需要有人
 
-<a id="e97b87da99znx"></a>
-
-#### The first frame of input video has no human body. Please choose another clip.
-
-**原因：** 视频首帧需要有人。
+InvalidFile.ContentThe first frame of input video has no human body. Please choose another clip.
 
 **解决方案：** 请选择包含人体的视频片段。
 
-<a id="the-human-is-too-small-in-the-first-frame-of-input-video-please-choose-another-clip"></a>
+<a id="视频首帧人物过小"></a>
 
 <a id="37ab82df6b93t"></a>
 
-#### The human is too small in the first frame of input video. Please choose another clip.
+<a id="the-human-is-too-small-in-the-first-frame-of-input-video-please-choose-another-clip"></a>
 
-**原因：** 视频首帧人物过小。
+#### 视频首帧人物过小
+
+InvalidFile.ContentThe human is too small in the first frame of input video. Please choose another clip.
 
 **解决方案：** 请选择首帧人物占比较大的视频。
 
-<a id="the-human-is-not-clear-in-the-first-frame-of-input-video-please-choose-another-clip"></a>
+<a id="视频首帧人物不清晰"></a>
 
 <a id="58d5a3815c80m"></a>
 
-#### The human is not clear in the first frame of input video. Please choose another clip.
+<a id="the-human-is-not-clear-in-the-first-frame-of-input-video-please-choose-another-clip"></a>
 
-**原因：** 视频首帧人物不清晰。
+#### 视频首帧人物不清晰
+
+InvalidFile.ContentThe human is not clear in the first frame of input video. Please choose another clip.
 
 **解决方案：** 请选择首帧人物清晰的视频。
 
-<a id="the-input-image-has-no-human-body-or-multi-human-bodies-please-upload-other-image-with-single-person"></a>
+<a id="输入图片中没有人或有多人"></a>
 
 <a id="a8391a22eeeke"></a>
 
-#### The input image has no human body or multi human bodies. Please upload other image with single person.
+<a id="the-input-image-has-no-human-body-or-multi-human-bodies-please-upload-other-image-with-single-person"></a>
 
-**原因：** 输入图片中没有人或有多人。
+#### 输入图片中没有人或有多人
+
+InvalidFile.ContentThe input image has no human body or multi human bodies. Please upload other image with single person.
 
 **解决方案：** 请上传单人照。
 
-<a id="the-input-image-has-no-human-body-or-has-unclear-human-body-please-upload-other-image"></a>
+<a id="输入图片中人体不完整或者没有人体"></a>
 
 <a id="fdb1b081b9f1o"></a>
 
-#### The input image has no human body or has unclear human body. Please upload other image.
+<a id="the-input-image-has-no-human-body-or-has-unclear-human-body-please-upload-other-image"></a>
 
-**原因：** 输入图片中人体不完整或者没有人体。
+#### 输入图片中人体不完整或者没有人体
+
+InvalidFile.ContentThe input image has no human body or has unclear human body. Please upload other image.
 
 **解决方案：** 请上传包含完整清晰人体的图片。
 
-<a id="the-input-image-has-multi-human-bodies-please-upload-other-image-with-single-person"></a>
+<a id="输入图片中有多人"></a>
 
 <a id="da5ece1a709al"></a>
 
-#### The input image has multi human bodies. Please upload other image with single person.
+<a id="the-input-image-has-multi-human-bodies-please-upload-other-image-with-single-person"></a>
 
-**原因：** 输入图片中有多人。
+#### 输入图片中有多人
+
+InvalidFile.ContentThe input image has multi human bodies. Please upload other image with single person.
 
 **解决方案：** 请上传单人照。
 
-<a id="invalidfile-fullbody"></a>
+<a id="视频首帧人物不完整"></a>
+
+<a id="62189d4fb6k0l"></a>
+
+<a id="the-human-is-not-fullbody-in-the-first-frame-of-input-video-please-choose-another-clip"></a>
 
 <a id="bbfbd885d0p6c"></a>
 
 <a id="400-invalidfile-fullbody"></a>
 
-### InvalidFile.FullBody
+<a id="invalidfile-fullbody"></a>
 
-<a id="the-human-is-not-fullbody-in-the-first-frame-of-input-video-please-choose-another-clip"></a>
+#### 视频首帧人物不完整
 
-<a id="62189d4fb6k0l"></a>
-
-#### The human is not fullbody in the first frame of input video. Please choose another clip.
-
-**原因：** 视频首帧人物不完整。
+InvalidFile.FullBodyThe human is not fullbody in the first frame of input video. Please choose another clip.
 
 **解决方案：** 需露出人物全身。
 
-<a id="the-pose-of-the-detected-person-is-invalid-please-upload-other-image-with-whole-body-or-change-the-ratio-parameter-to-1-1"></a>
+<a id="上传图片中人物姿态不符合要求"></a>
 
 <a id="7503c2a8c0z1t"></a>
 
-#### The pose of the detected person is invalid, please upload other image with whole body, or change the ratio parameter to 1:1。
+<a id="the-pose-of-the-detected-person-is-invalid-please-upload-other-image-with-whole-body-or-change-the-ratio-parameter-to-1-1"></a>
 
-**原因：** 上传图片中人物姿态不符合要求。
+#### 上传图片中人物姿态不符合要求
+
+InvalidFile.FullBodyThe pose of the detected person is invalid, please upload other image with whole body, or change the ratio parameter to 1:1。
 
 **解决方案：** 请上传符合要求的图片，头像照要求头部完整可见，半身照要求髋部以上完整可见，或者调整图像宽高比为1:1。
 
-<a id="invalidfile-bodypose"></a>
+<a id="单人的动作不符合要求"></a>
+
+<a id="3f30131d38q7f"></a>
+
+<a id="the-pose-of-the-detected-person-is-invalid-please-upload-other-image-with-whole-body-and-expected-orientation"></a>
 
 <a id="2ce6e57817o4k"></a>
 
 <a id="400-invalidfile-bodypose"></a>
 
-### InvalidFile.BodyPose
+<a id="invalidfile-bodypose"></a>
 
-<a id="the-pose-of-the-detected-person-is-invalid-please-upload-other-image-with-whole-body-and-expected-orientation"></a>
+#### 单人的动作不符合要求
 
-<a id="3f30131d38q7f"></a>
-
-#### The pose of the detected person is invalid, please upload other image with whole body and expected orientation.
-
-**原因：** 单人的动作不符合要求。
+InvalidFile.BodyPoseThe pose of the detected person is invalid, please upload other image with whole body and expected orientation.
 
 **解决方案：** 请上传符合要求的图片，要求肩膀及踝部可见，非背身，非坐姿，人物朝向无严重偏移。
 
-<a id="invalidfile-size"></a>
+<a id="文件大小不符合要求"></a>
+
+<a id="4b7c2916d83vc"></a>
+
+<a id="invalid-file-size-the-video-file-size-must-be-less-than-200mb-and-the-audio-file-size-must-be-less-than-15mb"></a>
 
 <a id="e53052d41anfw"></a>
 
 <a id="400-invalidfile-size"></a>
 
-### InvalidFile.Size
+<a id="invalidfile-size"></a>
 
-<a id="invalid-file-size-the-video-file-size-must-be-less-than-200mb-and-the-audio-file-size-must-be-less-than-15mb"></a>
+#### 文件大小不符合要求
 
-<a id="4b7c2916d83vc"></a>
-
-#### Invalid file size. The video file size must be less than 200MB, and the audio file size must be less than 15MB.
-
-**原因：** 文件大小不符合要求。
+InvalidFile.SizeInvalid file size. The video file size must be less than 200MB, and the audio file size must be less than 15MB.
 
 **解决方案：** 视频文件必须小于200MB，音频文件必须小于15MB。
 
-<a id="invalid-file-size-the-image-file-size-must-be-smaller-than-5mb"></a>
+<a id="文件大小不符合要求-2"></a>
 
 <a id="5b8149a42b93h"></a>
 
-#### Invalid file size, The image file size must be smaller than 5MB.
+<a id="invalid-file-size-the-image-file-size-must-be-smaller-than-5mb"></a>
 
-**原因：** 文件大小不符合要求。
+#### 文件大小不符合要求
+
+InvalidFile.SizeInvalid file size, The image file size must be smaller than 5MB.
 
 **解决方案：** 图片文件必须小于5MB。
 
-<a id="invalid-file-size-the-video-audio-image-file-size-must-be-less-than-xxxmb"></a>
+<a id="文件大小不符合要求-3"></a>
 
 <a id="a2b831c2b8o2v"></a>
 
-#### Invalid file size. The video/audio/image file size must be less than xxxMB.
+<a id="invalid-file-size-the-video-audio-image-file-size-must-be-less-than-xxxmb"></a>
 
-**原因：** 文件大小不符合要求。
+#### 文件大小不符合要求
+
+InvalidFile.SizeInvalid file size. The video/audio/image file size must be less than xxxMB.
 
 **解决方案：** 视频/音频/图像文件必须小于指定的MB数。
 
-<a id="invalidfile-duration"></a>
+<a id="文件时长不符合要求"></a>
+
+<a id="ebc928f216l5i"></a>
+
+<a id="invalid-file-duration-the-file-duration-must-be-xxx-s-yyy-s"></a>
 
 <a id="df386c98dciny"></a>
 
 <a id="400-invalidfile-duration"></a>
 
-### InvalidFile.Duration
+<a id="invalidfile-duration"></a>
 
-<a id="invalid-file-duration-the-file-duration-must-be-xxx-s-yyy-s"></a>
+#### 文件时长不符合要求
 
-<a id="ebc928f216l5i"></a>
-
-#### Invalid file duration. The file duration must be xxx s ~ yyy s.
-
-**原因：** 文件时长不符合要求。
+InvalidFile.DurationInvalid file duration. The file duration must be xxx s ~ yyy s.
 
 **解决方案：** 视频/音频文件时长需要介于xxx-yyy s之间。
 
-<a id="invalidfile-imagesize"></a>
+<a id="图片大小超出限制"></a>
+
+<a id="98ea2009d8sdg"></a>
+
+<a id="the-size-of-image-is-beyond-limit"></a>
 
 <a id="3ab6be1e3adqm"></a>
 
 <a id="400-invalidfile-imagesize"></a>
 
-### InvalidFile.ImageSize
+<a id="invalidfile-imagesize"></a>
 
-<a id="the-size-of-image-is-beyond-limit"></a>
+#### 图片大小超出限制
 
-<a id="98ea2009d8sdg"></a>
-
-#### The size of image is beyond limit.
-
-**原因：** 图片大小超出限制。
+InvalidFile.ImageSizeThe size of image is beyond limit.
 
 **解决方案：** 要求图片长宽比例不大于2，且最长边不大于4096。
 
-<a id="invalidfile-aspectratio"></a>
+<a id="文件长宽比不符合要求"></a>
+
+<a id="4d0d0408e845g"></a>
+
+<a id="invalid-file-ratio-the-file-aspect-ratio-height-width-must-be-between-3-1-and-1-3"></a>
 
 <a id="181c889a02m9p"></a>
 
 <a id="400-invalidfile-aspectratio"></a>
 
-### InvalidFile.AspectRatio
+<a id="invalidfile-aspectratio"></a>
 
-<a id="invalid-file-ratio-the-file-aspect-ratio-height-width-must-be-between-3-1-and-1-3"></a>
+#### 文件长宽比不符合要求
 
-<a id="4d0d0408e845g"></a>
-
-#### Invalid file ratio. The file aspect ratio (height/width) must be between 3:1 and 1:3.
-
-**原因：** 文件长宽比不符合要求。
+InvalidFile.AspectRatioInvalid file ratio. The file aspect ratio (height/width) must be between 3:1 and 1:3.
 
 **解决方案：** 视频文件长宽比需要介于3:1到1:3之间。
 
-<a id="invalid-file-ratio-the-file-aspect-ratio-height-width-must-be-between-2-0-and-0-5"></a>
+<a id="文件长宽比不符合要求-2"></a>
 
 <a id="b4a6a8102a6wn"></a>
 
-#### Invalid file ratio. The file aspect ratio (height/width) must be between 2.0 and 0.5.
+<a id="invalid-file-ratio-the-file-aspect-ratio-height-width-must-be-between-2-0-and-0-5"></a>
 
-**原因：** 文件长宽比不符合要求。
+#### 文件长宽比不符合要求
+
+InvalidFile.AspectRatioInvalid file ratio. The file aspect ratio (height/width) must be between 2.0 and 0.5.
 
 **解决方案：** 图片文件宽高比必须在2.0到0.5之间。
 
-<a id="invalidfile-openerror"></a>
+<a id="文件无法打开"></a>
+
+<a id="c0d6116868i8o"></a>
+
+<a id="invalid-file-cannot-open-file-as-video-audio-image"></a>
 
 <a id="d6971254e81pc"></a>
 
 <a id="400-invalidfile-openerror"></a>
 
-### InvalidFile.Openerror
+<a id="invalidfile-openerror"></a>
 
-<a id="invalid-file-cannot-open-file-as-video-audio-image"></a>
+#### 文件无法打开
 
-<a id="c0d6116868i8o"></a>
-
-#### Invalid file, cannot open file as video/audio/image.
-
-**原因：** 文件无法打开。
+InvalidFile.OpenerrorInvalid file, cannot open file as video/audio/image.
 
 **解决方案：** 请检查文件是否损坏或格式是否正确。
 
-<a id="invalidfile-template-content"></a>
+<a id="动作模板无权限-或模板内容不符合要求"></a>
+
+<a id="65f25520806kx"></a>
+
+<a id="invalid-template-content"></a>
 
 <a id="62a45cdad8i6s"></a>
 
 <a id="400-invalidfile-template-content"></a>
 
-### InvalidFile.Template.Content
+<a id="invalidfile-template-content"></a>
 
-<a id="invalid-template-content"></a>
+#### 动作模板无权限，或模板内容不符合要求
 
-<a id="65f25520806kx"></a>
-
-#### Invalid template content.
-
-**原因：** 动作模板无权限，或模板内容不符合要求。
+InvalidFile.Template.ContentInvalid template content.
 
 **解决方案：** 请检查模板权限和内容。
 
-<a id="invalidfile-format"></a>
+<a id="文件格式不符合要求"></a>
+
+<a id="fd5eef38d117o"></a>
+
+<a id="invalid-file-format-the-request-file-format-is-one-of-the-following-types-mp4-avi-mov-mp3-wav-aac-jpeg-jpg-png-bmp-and-webp"></a>
 
 <a id="372f5717b4znd"></a>
 
 <a id="400-invalidfile-format"></a>
 
-### InvalidFile.Format
+<a id="invalidfile-format"></a>
 
-<a id="invalid-file-format-the-request-file-format-is-one-of-the-following-types-mp4-avi-mov-mp3-wav-aac-jpeg-jpg-png-bmp-and-webp"></a>
+#### 文件格式不符合要求
 
-<a id="fd5eef38d117o"></a>
-
-#### Invalid file format，the request file format is one of the following types: MP4, AVI, MOV, MP3, WAV, AAC, JPEG, JPG, PNG, BMP, and WEBP.
-
-**原因：** 文件格式不符合要求。
+InvalidFile.FormatInvalid file format，the request file format is one of the following types: MP4, AVI, MOV, MP3, WAV, AAC, JPEG, JPG, PNG, BMP, and WEBP.
 
 **解决方案：** 使用符合要求的文件：视频支持mp4、avi、mov；音频支持mp3, wav, aac；图片支持jpg, jpeg, png, bmp, webp。
 
-<a id="invalidfile-multihuman"></a>
+<a id="输入图片中有多人-2"></a>
+
+<a id="9a8a70f4bcbps"></a>
+
+<a id="the-input-image-has-multi-human-bodies-please-upload-other-image-with-single-person-2"></a>
 
 <a id="a27060735151p"></a>
 
 <a id="400-invalidfile-multihuman"></a>
 
-### InvalidFile.MultiHuman
+<a id="invalidfile-multihuman"></a>
 
-<a id="the-input-image-has-multi-human-bodies-please-upload-other-image-with-single-person-2"></a>
+#### 输入图片中有多人
 
-<a id="9a8a70f4bcbps"></a>
-
-#### The input image has multi human bodies. Please upload other image with single person.
-
-**原因：** 输入图片中有多人。
+InvalidFile.MultiHumanThe input image has multi human bodies. Please upload other image with single person.
 
 **解决方案：** 请上传单人照。
 
-<a id="invalidperson"></a>
+<a id="输入图片中没有人或有多人-2"></a>
+
+<a id="d33020a7ddrt7"></a>
+
+<a id="the-input-image-has-no-human-body-or-multi-human-bodies-please-upload-other-image-with-single-person-2"></a>
 
 <a id="b1ad131e29lnf"></a>
 
 <a id="400-invalidperson"></a>
 
-### InvalidPerson
+<a id="invalidperson"></a>
 
-<a id="the-input-image-has-no-human-body-or-multi-human-bodies-please-upload-other-image-with-single-person-2"></a>
+#### 输入图片中没有人或有多人
 
-<a id="d33020a7ddrt7"></a>
-
-#### The input image has no human body or multi human bodies. Please upload other image with single person.
-
-**原因：** 输入图片中没有人或有多人。
+InvalidPersonThe input image has no human body or multi human bodies. Please upload other image with single person.
 
 **解决方案：** 请上传单人照。
 
-<a id="invalidparameter-datainspection"></a>
+<a id="下载图片或音频文件超时"></a>
+
+<a id="84c05e90a3oca"></a>
+
+<a id="unable-to-download-the-media-resource-during-the-data-inspection-process"></a>
 
 <a id="d4def69268vky"></a>
 
 <a id="400-invalidparameter-datainspection"></a>
 
-### InvalidParameter.DataInspection
+<a id="invalidparameter-datainspection"></a>
 
-<a id="unable-to-download-the-media-resource-during-the-data-inspection-process"></a>
+#### 下载图片或音频文件超时
 
-<a id="84c05e90a3oca"></a>
-
-#### Unable to download the media resource during the data inspection process.
-
-**原因：** 下载图片或音频文件超时。
+InvalidParameter.DataInspectionUnable to download the media resource during the data inspection process.
 
 **解决方案：** 如果从海外发起调用，由于跨境网络不稳定，可能会导致下载资源超时。请将文件存储到国内的 [OSS](https://help.aliyun.com/zh/oss/user-guide/what-is-oss) 中，再发起模型调用。也可以使用[临时存储空间](../../model-api-reference/more-about-models/get-temporary-file-url.md)上传文件。
 
-<a id="flownotpublished"></a>
+<a id="流程未发布"></a>
+
+<a id="fa397bf3bew1f"></a>
+
+<a id="flow-has-not-published-yet-please-publish-flow-and-try-again"></a>
 
 <a id="b4a60a2ce4ijj"></a>
 
 <a id="400-flownotpublished"></a>
 
-### FlowNotPublished
+<a id="flownotpublished"></a>
 
-<a id="flow-has-not-published-yet-please-publish-flow-and-try-again"></a>
+#### 流程未发布
 
-<a id="fa397bf3bew1f"></a>
-
-#### Flow has not published yet, please publish flow and try again.
-
-**原因：** 流程未发布。
+FlowNotPublishedFlow has not published yet, please publish flow and try again.
 
 **解决方案：** 请发布流程后再重试。
 
-<a id="invalidimage-imagesize"></a>
+<a id="图片大小超出限制-2"></a>
+
+<a id="0ffbb8b288vfv"></a>
+
+<a id="the-size-of-image-is-beyond-limit-2"></a>
 
 <a id="75fa690829fh5"></a>
 
 <a id="400-invalidimage-imagesize"></a>
 
-### InvalidImage.ImageSize
+<a id="invalidimage-imagesize"></a>
 
-<a id="the-size-of-image-is-beyond-limit-2"></a>
+#### 图片大小超出限制
 
-<a id="0ffbb8b288vfv"></a>
-
-#### The size of image is beyond limit.
-
-**原因：** 图片大小超出限制。
+InvalidImage.ImageSizeThe size of image is beyond limit.
 
 **解决方案：** 要求图片长宽比例不大于2，且最长边不大于4096。
 
-<a id="invalidimage-nohumanface"></a>
+<a id="未检测到人脸-仅生成任务异步查询接口"></a>
+
+<a id="d63b398504doi"></a>
+
+<a id="no-human-face-detected"></a>
 
 <a id="007e368c9dy6c"></a>
 
 <a id="400-invalidimage-nohumanface"></a>
 
-### InvalidImage.NoHumanFace
+<a id="invalidimage-nohumanface"></a>
 
-<a id="no-human-face-detected"></a>
+#### 未检测到人脸（仅生成任务异步查询接口）
 
-<a id="d63b398504doi"></a>
-
-#### No human face detected.
-
-**原因：** 未检测到人脸（仅生成任务异步查询接口）。
+InvalidImage.NoHumanFaceNo human face detected.
 
 **解决方案：** 请上传包含清晰人脸的图片。
 
-<a id="invalidimageresolution"></a>
+<a id="输入图像分辨率过大或过小"></a>
+
+<a id="f4214add372tj"></a>
+
+<a id="the-input-image-resolution-is-too-large-or-small"></a>
 
 <a id="da01c607ada0h"></a>
 
 <a id="400-invalidimageresolution"></a>
 
-### InvalidImageResolution
+<a id="invalidimageresolution"></a>
 
-<a id="the-input-image-resolution-is-too-large-or-small"></a>
+#### 输入图像分辨率过大或过小
 
-<a id="f4214add372tj"></a>
-
-#### The input image resolution is too large or small.
-
-**原因：** 输入图像分辨率过大或过小。
+InvalidImageResolutionThe input image resolution is too large or small.
 
 **解决方案：** 图像分辨率不低于256×256像素，不超过5760×3240像素。
 
-<a id="invalidimageformat"></a>
+<a id="图片格式不符合要求"></a>
+
+<a id="388af0747dzhh"></a>
+
+<a id="the-input-image-is-in-invalid-format"></a>
 
 <a id="a0b7a16bd8exe"></a>
 
 <a id="400-invalidimageformat"></a>
 
-### InvalidImageFormat
+<a id="invalidimageformat"></a>
 
-<a id="the-input-image-is-in-invalid-format"></a>
+#### 图片格式不符合要求
 
-<a id="388af0747dzhh"></a>
-
-#### The input image is in invalid format.
-
-**原因：** 图片格式不符合要求。
+InvalidImageFormatThe input image is in invalid format.
 
 **解决方案：** 使用JPEG、PNG、JPG、BMP、WEBP格式的图片。
 
-<a id="invalidurl"></a>
+<a id="url-无效"></a>
+
+<a id="8ea4253ce5572"></a>
+
+<a id="invalid-url-provided-in-your-request"></a>
 
 <a id="64d6eb0868hn9"></a>
 
 <a id="400-invalidurl"></a>
 
-### InvalidURL
+<a id="invalidurl"></a>
 
-<a id="invalid-url-provided-in-your-request"></a>
+#### URL 无效
 
-<a id="8ea4253ce5572"></a>
-
-#### Invalid URL provided in your request.
-
-**原因：** URL 无效。
+InvalidURLInvalid URL provided in your request.
 
 **解决方案：** 使用有效的 URL。
 
-<a id="required-url-is-missing-or-invalid-please-check-the-request-url"></a>
+<a id="输入的url无效或缺失"></a>
 
 <a id="59f5db978fluc"></a>
 
-#### Required URL is missing or invalid, please check the request URL.
+<a id="required-url-is-missing-or-invalid-please-check-the-request-url"></a>
 
-**原因：** 输入的URL无效或缺失。
+#### 输入的URL无效或缺失
+
+InvalidURLRequired URL is missing or invalid, please check the request URL.
 
 **解决方案：** 请提供正确的URL。
 
-<a id="the-request-url-is-invalid-make-sure-the-url-is-correct-and-is-an-image"></a>
+<a id="输入的url无效"></a>
 
 <a id="3035971634vfv"></a>
 
-#### The request URL is invalid, make sure the url is correct and is an image.
+<a id="the-request-url-is-invalid-make-sure-the-url-is-correct-and-is-an-image"></a>
 
-**原因：** 输入的URL无效。
+#### 输入的URL无效
+
+InvalidURLThe request URL is invalid, make sure the url is correct and is an image.
 
 **解决方案：** 请确保URL正确且指向一个图像文件。
 
-<a id="the-input-audio-is-longer-than-xxs"></a>
+<a id="输入的音频文件超过最大时长xx秒"></a>
 
 <a id="c8689491ecuie"></a>
 
-#### The input audio is longer than xxs.
+<a id="the-input-audio-is-longer-than-xxs"></a>
 
-**原因：** 输入的音频文件超过最大时长xx秒。
+#### 输入的音频文件超过最大时长xx秒
+
+InvalidURLThe input audio is longer than xxs.
 
 **解决方案：** 请将音频文件裁剪至xx秒以内。
 
-<a id="file-size-is-larger-than-15mb"></a>
+<a id="输入的音频文件超过最大限制15mb"></a>
 
 <a id="1a22d3f4d29ur"></a>
 
-#### File size is larger than 15MB.
+<a id="file-size-is-larger-than-15mb"></a>
 
-**原因：** 输入的音频文件超过最大限制15MB。
+#### 输入的音频文件超过最大限制15MB
+
+InvalidURLFile size is larger than 15MB.
 
 **解决方案：** 请将音频文件压缩至15MB以内。
 
-<a id="file-type-is-not-supported-allowed-types-are-wav-mp3"></a>
+<a id="输入的音频格式不合规"></a>
 
 <a id="c86c120a0frab"></a>
 
-#### File type is not supported. Allowed types are: .wav, .mp3.
+<a id="file-type-is-not-supported-allowed-types-are-wav-mp3"></a>
 
-**原因：** 输入的音频格式不合规。
+#### 输入的音频格式不合规
+
+InvalidURLFile type is not supported. Allowed types are: .wav, .mp3.
 
 **解决方案：** 当前仅支持wav、mp3格式。
 
-<a id="the-request-url-is-invalid-please-check-the-request-url-is-available-and-the-request-image-format-is-one-of-the-following-types-jpeg-jpg-png-bmp-and-webp"></a>
+<a id="图片不可访问或下载的文件格式不支持"></a>
 
 <a id="734be871d520e"></a>
 
-#### The request URL is invalid, please check the request URL is available and the request image format is one of the following types: JPEG, JPG, PNG, BMP, and WEBP.
+<a id="the-request-url-is-invalid-please-check-the-request-url-is-available-and-the-request-image-format-is-one-of-the-following-types-jpeg-jpg-png-bmp-and-webp"></a>
 
-**原因：** 图片不可访问或下载的文件格式不支持。
+#### 图片不可访问或下载的文件格式不支持
+
+InvalidURLThe request URL is invalid, please check the request URL is available and the request image format is one of the following types: JPEG, JPG, PNG, BMP, and WEBP.
 
 **解决方案：** 请确保URL可访问，且图片格式为JPEG, JPG, PNG, BMP或WEBP。
 
-<a id="invalidimage-fileformat"></a>
+<a id="图片文件格式不支持"></a>
+
+<a id="f3dc8c3193wbb"></a>
+
+<a id="invalid-image-type-please-ensure-the-uploaded-file-is-a-valid-image"></a>
 
 <a id="acc5e024f7a00"></a>
 
 <a id="400-invalidimage-fileformat"></a>
 
-### InvalidImage.FileFormat
+<a id="invalidimage-fileformat"></a>
 
-<a id="invalid-image-type-please-ensure-the-uploaded-file-is-a-valid-image"></a>
+#### 图片文件格式不支持
 
-<a id="f3dc8c3193wbb"></a>
-
-#### Invalid image type. Please ensure the uploaded file is a valid image.
-
-**原因：**图片文件格式不支持。
+InvalidImage.FileFormatInvalid image type. Please ensure the uploaded file is a valid image.
 
 **解决方案：**使用JPG、JPEG、PNG、BMP、WEBP格式的图片。
 
-<a id="invalidurl-connectionrefused"></a>
+<a id="下载被拒绝"></a>
+
+<a id="fd88361112wqo"></a>
+
+<a id="connection-to-xxx-refused-please-provide-available-url"></a>
 
 <a id="c40e7ac503gmh"></a>
 
 <a id="400-invalidurl-connectionrefused"></a>
 
-### InvalidURL.ConnectionRefused
+<a id="invalidurl-connectionrefused"></a>
 
-<a id="connection-to-xxx-refused-please-provide-available-url"></a>
+#### 下载被拒绝
 
-<a id="fd88361112wqo"></a>
-
-#### Connection to xxx refused, please provide available URL.
-
-**原因：** 下载被拒绝。
+InvalidURL.ConnectionRefusedConnection to xxx refused, please provide available URL.
 
 **解决方案：** 请提供可用的URL。
 
-<a id="invalidurl-timeout"></a>
+<a id="下载超时"></a>
+
+<a id="75bc34df2dszq"></a>
+
+<a id="download-xxx-timeout-please-check-network-connection"></a>
 
 <a id="8f0e4cd147p0r"></a>
 
 <a id="400-invalidurl-timeout"></a>
 
-### InvalidURL.Timeout
+<a id="invalidurl-timeout"></a>
 
-<a id="download-xxx-timeout-please-check-network-connection"></a>
+#### 下载超时
 
-<a id="75bc34df2dszq"></a>
-
-#### Download xxx timeout, please check network connection.
-
-**原因：** 下载超时。
+InvalidURL.TimeoutDownload xxx timeout, please check network connection.
 
 **解决方案：** 请检查网络连接。
 
-<a id="badrequestexception"></a>
+<a id="qwen-long-不支持上传的文件类型"></a>
+
+<a id="7b97d99dbeuxq"></a>
+
+<a id="invalid-part-type"></a>
 
 <a id="81d08f6decqm0"></a>
 
 <a id="400-badrequestexception"></a>
 
-### BadRequestException
+<a id="badrequestexception"></a>
 
-<a id="invalid-part-type"></a>
+#### Qwen-Long 不支持上传的文件类型
 
-<a id="7b97d99dbeuxq"></a>
-
-#### Invalid part type.
+BadRequestExceptionInvalid part type.
 
 **原因：** 仅在Qwen-Long模型的对话场景中，用户上传了Qwen-Long模型暂不支持的文件类型。
 
 **解决方案：** 请上传Qwen-Long支持的文件类型。
 
-<a id="badrequest-emptyinput"></a>
+<a id="请求时未添加input参数"></a>
+
+<a id="8d5e1083c4nze"></a>
+
+<a id="required-input-parameter-missing-from-request"></a>
 
 <a id="14f7cc8b18l2j"></a>
 
 <a id="400-badrequest-emptyinput"></a>
 
-### BadRequest.EmptyInput
+<a id="badrequest-emptyinput"></a>
 
-<a id="required-input-parameter-missing-from-request"></a>
+#### 请求时未添加`input`参数
 
-<a id="8d5e1083c4nze"></a>
-
-#### Required input parameter missing from request.
-
-**原因：** 请求时未添加`input`参数。
+BadRequest.EmptyInputRequired input parameter missing from request.
 
 **解决方案：** 请在请求中添加`input`参数。
 
-<a id="badrequest-emptyparameters"></a>
+<a id="请求时未添加-parameters参数"></a>
+
+<a id="7a2724f009rnk"></a>
+
+<a id="required-parameter-parameters-missing-from-request"></a>
 
 <a id="0472622e59c9i"></a>
 
 <a id="400-badrequest-emptyparameters"></a>
 
-### BadRequest.EmptyParameters
+<a id="badrequest-emptyparameters"></a>
 
-<a id="required-parameter-parameters-missing-from-request"></a>
+#### 请求时未添加 `parameters`参数
 
-<a id="7a2724f009rnk"></a>
-
-#### Required parameter "parameters" missing from request.
-
-**原因：**请求时未添加 `parameters`参数。
+BadRequest.EmptyParametersRequired parameter "parameters" missing from request.
 
 **解决方案：** 请在请求中添加`parameters`参数。
 
-<a id="badrequest-emptymodel"></a>
+<a id="请求时未提供-model参数"></a>
+
+<a id="3ec94aebe8a2e"></a>
+
+<a id="required-parameter-model-missing-from-request"></a>
 
 <a id="ab1cc34f69650"></a>
 
 <a id="400-badrequest-emptymodel"></a>
 
-### BadRequest.EmptyModel
+<a id="badrequest-emptymodel"></a>
 
-<a id="required-parameter-model-missing-from-request"></a>
+#### 请求时未提供 `model`参数
 
-<a id="3ec94aebe8a2e"></a>
-
-#### Required parameter "model" missing from request.
-
-**原因：** 请求时未提供 `model`参数。
+BadRequest.EmptyModelRequired parameter "model" missing from request.
 
 **解决方案：** 请在请求中添加`model`参数。
 
-<a id="badrequest-illegalinput"></a>
+<a id="入参格式不符合api要求的json格式"></a>
+
+<a id="e201b8e74dvxo"></a>
+
+<a id="the-input-parameter-requires-json-format"></a>
 
 <a id="9f736f4a4bkoq"></a>
 
 <a id="400-badrequest-illegalinput"></a>
 
-### BadRequest.IllegalInput
+<a id="badrequest-illegalinput"></a>
 
-<a id="the-input-parameter-requires-json-format"></a>
+#### 入参格式不符合API要求的JSON格式
 
-<a id="e201b8e74dvxo"></a>
-
-#### The input parameter requires json format.
-
-**原因：** 入参格式不符合API要求的JSON格式。
+BadRequest.IllegalInputThe input parameter requires json format.
 
 **解决方案：** 请检查入参数格式，确保为标准的JSON。
 
-<a id="badrequest-inputdownloadfailed"></a>
+<a id="输入文件下载失败-可能超时或文件过大"></a>
+
+<a id="4748fd9658fsz"></a>
+
+<a id="failed-to-download-the-input-file-xxx"></a>
 
 <a id="28733eb69earp"></a>
 
 <a id="400-badrequest-inputdownloadfailed"></a>
 
-### BadRequest.InputDownloadFailed
+<a id="badrequest-inputdownloadfailed"></a>
 
-<a id="failed-to-download-the-input-file-xxx"></a>
+#### 输入文件下载失败，可能超时或文件过大
 
-<a id="4748fd9658fsz"></a>
-
-#### Failed to download the input file: xxx.
+BadRequest.InputDownloadFailedFailed to download the input file: xxx.
 
 **原因：** 下载输入文件失败，可能是由于下载超时、下载失败或者文件超过限额大小。
 
 **解决方案：** 请根据详细错误信息`xxx`排查。
 
-<a id="failed-to-download-the-input-file"></a>
+<a id="使用qwen-tts声音复刻时-服务器下载待复刻音频失败"></a>
 
 <a id="4c3178c4d5v4c"></a>
 
-#### Failed to download the input file.
+<a id="failed-to-download-the-input-file"></a>
 
-**原因：** 使用Qwen-TTS声音复刻时，服务器下载待复刻音频失败。
+#### 使用Qwen-TTS声音复刻时，服务器下载待复刻音频失败
+
+BadRequest.InputDownloadFailedFailed to download the input file.
 
 **解决方案：** 请检查音频文件是否可以正常下载，若能下载，请检查音频文件大小是否超出限制（超过10MB）。
 
-<a id="badrequest-unsupportedfileformat"></a>
+<a id="cosyvoice声音复刻时-上传的音频格式不符合模型要求"></a>
+
+<a id="db79516063t8d"></a>
+
+<a id="file-format-unsupported"></a>
 
 <a id="4f0a6b6d0670t"></a>
 
 <a id="400-badrequest-unsupportedfileformat"></a>
 
-### BadRequest.UnsupportedFileFormat
+<a id="badrequest-unsupportedfileformat"></a>
 
-<a id="file-format-unsupported"></a>
+#### CosyVoice声音复刻时，上传的音频格式不符合模型要求
 
-<a id="db79516063t8d"></a>
-
-#### File format unsupported.
-
-**原因：**[CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)时，上传的音频格式不符合模型要求。
+BadRequest.UnsupportedFileFormatFile format unsupported.
 
 **解决方案：** 音频格式需为 WAV（16bit）、MP3 或 M4A。需要注意的是，不能仅凭文件后缀名判断格式，例如，后缀名为 `.mp3` 的文件可能是其他格式（如 Opus）。建议通过工具（如ffprobe、mediainfo）或命令（如Linux/macOS的file命令）确认音频文件的实际编码格式，以确保符合要求。
 
-<a id="input-file-format-is-not-supported"></a>
+**相关文档：** [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)
+
+<a id="输入文件的格式不受支持"></a>
 
 <a id="1f26623bb0inl"></a>
 
-#### Input file format is not supported.
+<a id="input-file-format-is-not-supported"></a>
 
-**原因：** 输入文件的格式不受支持。
+#### 输入文件的格式不受支持
+
+BadRequest.UnsupportedFileFormatInput file format is not supported.
 
 **解决方案：** 请使用支持的文件格式。
 
-<a id="badrequest-toolarge"></a>
+<a id="文件大小超出限制-2"></a>
+
+<a id="e12d1bf5aew1s"></a>
+
+<a id="payload-too-large"></a>
 
 <a id="f0a69d648ddl2"></a>
 
 <a id="400-badrequest-toolarge"></a>
 
-### BadRequest.TooLarge
+<a id="badrequest-toolarge"></a>
 
-<a id="payload-too-large"></a>
+#### 文件大小超出限制
 
-<a id="e12d1bf5aew1s"></a>
-
-#### Payload Too Large.
-
-**原因：** 文件大小超出限制。
+BadRequest.TooLargePayload Too Large.
 
 **解决方案：**
 
 -   “purpose”参数为“file-extract”时文档不能超150MB、图片不能超20MB。
 -   “purpose”参数为“batch”时，文件不能超500MB。 请拆分并分批[上传文件](../../model-api-reference/toolkits-and-frameworks/openai-file-interface.md)。
 
-<a id="badrequest-resourcenotexist"></a>
+<a id="指定的复刻音色或定制热词资源不存在"></a>
+
+<a id="03edbbe6e2hwp"></a>
+
+<a id="the-required-resource-not-exist"></a>
 
 <a id="224fcd129860o"></a>
 
 <a id="400-badrequest-resourcenotexist"></a>
 
-### BadRequest.ResourceNotExist
+<a id="badrequest-resourcenotexist"></a>
 
-<a id="the-required-resource-not-exist"></a>
+#### 指定的复刻音色或定制热词资源不存在
 
-<a id="03edbbe6e2hwp"></a>
-
-#### The Required resource not exist.
+BadRequest.ResourceNotExistThe Required resource not exist.
 
 **原因：**
 
 -   [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)更新、查询或删除接口调用时，对应音色不存在。
 -   使用[定制热词（Paraformer）](../../model-api-reference/audio-api-directory/speech-recognition-api-reference/custom-hot-words.md)时，更新、查询或删除接口调用的热词资源不存在。
 
-<a id="throttling-allocationquota"></a>
+<a id="cosyvoice声音复刻音色数量已达限额"></a>
+
+<a id="48615f838ets9"></a>
+
+<a id="您当前的配额为xxx"></a>
 
 <a id="8d3476833aqht"></a>
 
 <a id="400-throttling-allocationquota"></a>
 
-### Throttling.AllocationQuota
+<a id="throttling-allocationquota"></a>
 
-<a id="您当前的配额为xxx"></a>
+#### CosyVoice声音复刻音色数量已达限额
 
-<a id="48615f838ets9"></a>
-
-#### 您当前的配额为xxx
-
-**原因：** [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)音色数量已达限额。
+Throttling.AllocationQuota您当前的配额为xxx
 
 **解决方案：** [删除](https://help.aliyun.com/zh/model-studio/cosyvoice-clone-design-api)部分音色。
 
-<a id="free-allocated-quota-exceeded"></a>
+**相关文档：** [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)
+
+<a id="使用定制热词-paraformer-时-账号下的热词列表数量已达到上限"></a>
 
 <a id="e1ff62776chpa"></a>
 
-#### Free allocated quota exceeded.
+<a id="free-allocated-quota-exceeded"></a>
 
-**原因：** 使用定制热词（Paraformer）时，账号下的热词列表数量已达到上限。
+#### 使用定制热词（Paraformer）时，账号下的热词列表数量已达到上限
+
+Throttling.AllocationQuotaFree allocated quota exceeded.
 
 **解决方案：** 删除不再使用的热词列表。
 
-<a id="maximum-voice-storage-limit-exceeded-please-delete-existing-voices"></a>
+<a id="使用qwen-tts声音复刻时-超过主账号可用的音色数目上限"></a>
 
 <a id="69b7568d28b1h"></a>
 
-#### Maximum voice storage limit exceeded, please delete existing voices.
+<a id="maximum-voice-storage-limit-exceeded-please-delete-existing-voices"></a>
 
-**原因：** 使用Qwen-TTS声音复刻时，超过主账号可用的音色数目上限。
+#### 使用Qwen-TTS声音复刻时，超过主账号可用的音色数目上限
+
+Throttling.AllocationQuotaMaximum voice storage limit exceeded, please delete existing voices.
 
 **解决方案：** 请[删除](https://help.aliyun.com/zh/model-studio/qwen-tts-voice-cloning)一部分音色。
 
-<a id="invalidgarment"></a>
+<a id="缺少服饰图片"></a>
+
+<a id="94b477f7a5l08"></a>
+
+<a id="missing-clothing-image-please-input-at-least-one-top-garment-or-bottom-garment-image"></a>
 
 <a id="27a38648fcg0s"></a>
 
 <a id="400-invalidgarment"></a>
 
-### InvalidGarment
+<a id="invalidgarment"></a>
 
-<a id="missing-clothing-image-please-input-at-least-one-top-garment-or-bottom-garment-image"></a>
+#### 缺少服饰图片
 
-<a id="94b477f7a5l08"></a>
-
-#### Missing clothing image.Please input at least one top garment or bottom garment image.
-
-**原因：** 缺少服饰图片。
+InvalidGarmentMissing clothing image.Please input at least one top garment or bottom garment image.
 
 **解决方案：** 请至少提供一张上装 (top\_garment\_url) 或下装 (bottom\_garment\_url) 的图片。
 
-<a id="invalidschema"></a>
+<a id="未输入数据库schema信息"></a>
+
+<a id="a5cbdd7535fgy"></a>
+
+<a id="database-schema-is-invalid-for-text2sql"></a>
 
 <a id="811b3cc8ccmjl"></a>
 
 <a id="400-invalidschema"></a>
 
-### InvalidSchema
+<a id="invalidschema"></a>
 
-<a id="database-schema-is-invalid-for-text2sql"></a>
+#### 未输入数据库Schema信息
 
-<a id="a5cbdd7535fgy"></a>
-
-#### Database schema is invalid for text2sql.
-
-**原因：** 未输入数据库Schema信息。
+InvalidSchemaDatabase schema is invalid for text2sql.
 
 **解决方案：** 请输入数据库Schema信息。
 
-<a id="the-schema-format-is-invalid"></a>
+<a id="schema-格式无效"></a>
 
 <a id="agent-message-400-invalidschema-parsex"></a>
 
-#### The schema format is invalid.
+<a id="the-schema-format-is-invalid"></a>
+
+#### Schema 格式无效
+
+InvalidSchemaThe schema format is invalid.
 
 **适用范围：** ParseX API
 
-**原因：** Schema 格式无效。
+<a id="输入数据表信息格式异常"></a>
 
-<a id="invalidschemaformat"></a>
+<a id="5c1fb3a453w3m"></a>
+
+<a id="database-schema-format-is-invalid-for-text2sql"></a>
 
 <a id="976b4820377b0"></a>
 
 <a id="400-invalidschemaformat"></a>
 
-### InvalidSchemaFormat
+<a id="invalidschemaformat"></a>
 
-<a id="database-schema-format-is-invalid-for-text2sql"></a>
+#### 输入数据表信息格式异常
 
-<a id="5c1fb3a453w3m"></a>
-
-#### Database schema format is invalid for text2sql.
-
-**原因：** 输入数据表信息格式异常。
+InvalidSchemaFormatDatabase schema format is invalid for text2sql.
 
 **解决方案：** 请检查并修正数据表信息的格式。
 
-<a id="audio-audioshorterror"></a>
+<a id="用于cosyvoice声音复刻的音频有效时长过短"></a>
+
+<a id="3b50830f4bwj4"></a>
+
+<a id="valid-audio-too-short"></a>
 
 <a id="ebfd0b9f8aa9v"></a>
 
 <a id="400-audio-audioshorterror"></a>
 
-### Audio. AudioShortError
+<a id="audio-audioshorterror"></a>
 
-<a id="valid-audio-too-short"></a>
+#### 用于CosyVoice声音复刻的音频有效时长过短
 
-<a id="3b50830f4bwj4"></a>
-
-#### valid audio too short!
-
-**原因：** 用于[CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)的音频有效时长过短。
+Audio. AudioShortErrorvalid audio too short!
 
 **解决方案：**音频时长应尽量控制在 10~15 秒之间。录音时请确保朗读连贯，并包含至少一段超过 5 秒的连续语音。
 
-<a id="audio-audiosilenterror"></a>
+**相关文档：** [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)
+
+<a id="cosyvoice声音复刻音频文件为静音或非静音长度过短"></a>
+
+<a id="c3a2b1a77cg2c"></a>
+
+<a id="silent-audio-error"></a>
 
 <a id="d1d58f394fe4f"></a>
 
 <a id="400-audio-audiosilenterror"></a>
 
-### Audio. AudioSilentError
+<a id="audio-audiosilenterror"></a>
 
-<a id="silent-audio-error"></a>
+#### CosyVoice声音复刻音频文件为静音或非静音长度过短
 
-<a id="c3a2b1a77cg2c"></a>
-
-#### silent audio error.
-
-**原因：** [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)音频文件为静音或非静音长度过短。
+Audio. AudioSilentErrorsilent audio error.
 
 **解决方案：** 用于声音复刻的音频时长应尽量控制在 10~15 秒之间，并包含至少一段超过 5 秒的连续语音。
 
-<a id="invalidinputlength"></a>
+**相关文档：** [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)
+
+<a id="图片尺寸或文件大小不符合要求"></a>
+
+<a id="07b6d245976bc"></a>
+
+<a id="the-image-resolution-is-invalid-please-make-sure-that-the-largest-length-of-image-is-smaller-than-4096-and-the-smallest-length-of-image-is-larger-than-150-and-the-size-of-image-ranges-from-5kb-to-5mb"></a>
 
 <a id="68d090b4b0m6x"></a>
 
 <a id="400-invalidinputlength"></a>
 
-### InvalidInputLength
+<a id="invalidinputlength"></a>
 
-<a id="the-image-resolution-is-invalid-please-make-sure-that-the-largest-length-of-image-is-smaller-than-4096-and-the-smallest-length-of-image-is-larger-than-150-and-the-size-of-image-ranges-from-5kb-to-5mb"></a>
+#### 图片尺寸或文件大小不符合要求
 
-<a id="07b6d245976bc"></a>
-
-#### The image resolution is invalid, please make sure that the largest length of image is smaller than 4096, and the smallest length of image is larger than 150. and the size of image ranges from 5KB to 5MB.
-
-**原因：** 图片尺寸或文件大小不符合要求。
+InvalidInputLengthThe image resolution is invalid, please make sure that the largest length of image is smaller than 4096, and the smallest length of image is larger than 150. and the size of image ranges from 5KB to 5MB.
 
 **解决方案：** 将图片最长边调整为小于 4096 像素、最短边调整为大于 150 像素，文件大小控制在 5 KB 至 5 MB，再重试。
 
-<a id="faqruleblocked"></a>
+<a id="命中faq规则干预模块"></a>
+
+<a id="1874e51c40d5d"></a>
+
+<a id="input-or-output-data-is-blocked-by-faq-rule"></a>
 
 <a id="9075c1fa28p7h"></a>
 
 <a id="400-faqruleblocked"></a>
 
-### FaqRuleBlocked
+<a id="faqruleblocked"></a>
 
-<a id="input-or-output-data-is-blocked-by-faq-rule"></a>
+#### 命中FAQ规则干预模块
 
-<a id="1874e51c40d5d"></a>
+FaqRuleBlockedInput or output data is blocked by faq rule.
 
-#### Input or output data is blocked by faq rule.
+<a id="任务完成前客户端已断开连接"></a>
 
-**原因：** 命中FAQ规则干预模块。
+<a id="client-disconnected"></a>
 
-<a id="clientdisconnect"></a>
+<a id="client-disconnected-before-task-finished"></a>
 
 <a id="a8f7c2a7a4zi6"></a>
 
 <a id="400-clientdisconnect"></a>
 
-### ClientDisconnect
+<a id="clientdisconnect"></a>
 
-<a id="client-disconnected-before-task-finished"></a>
+#### 任务完成前客户端已断开连接
 
-<a id="client-disconnected"></a>
-
-#### Client disconnected before task finished!
+ClientDisconnectClient disconnected before task finished!
 
 **原因：** 任务结束前，客户端主动断开了连接。该报错信息在使用语音合成或识别相关服务时产生。
 
 **解决方案：** 请检查代码，不要在任务结束前断开和服务端的连接。
 
-<a id="serviceunavailableerror"></a>
+<a id="输入内容长度为0或role不正确"></a>
+
+<a id="35c9c8e907hba"></a>
+
+<a id="role-must-be-user-or-assistant-and-content-length-must-be-greater-than-0"></a>
 
 <a id="8ce8a1037fy7j"></a>
 
 <a id="400-serviceunavailableerror"></a>
 
-### ServiceUnavailableError
+<a id="serviceunavailableerror"></a>
 
-<a id="role-must-be-user-or-assistant-and-content-length-must-be-greater-than-0"></a>
+#### 输入内容长度为0或`role`不正确
 
-<a id="35c9c8e907hba"></a>
-
-#### Role must be user or assistant and Content length must be greater than 0.
-
-**原因：** 输入内容长度为0或`role`不正确。
+ServiceUnavailableErrorRole must be user or assistant and Content length must be greater than 0.
 
 **解决方案：** 请检查输入内容长度大于0，并确保参数格式（如`role`）符合API文档的要求。
 
-<a id="ipinfringementsuspect"></a>
+<a id="输入数据-如提示词或图像-涉嫌知识产权侵权"></a>
+
+<a id="b130546d6alnn"></a>
+
+<a id="input-data-is-suspected-of-being-involved-in-ip-infringement"></a>
 
 <a id="b0108ae3a2juf"></a>
 
 <a id="400-ipinfringementsuspect"></a>
 
-### IPInfringementSuspect
+<a id="ipinfringementsuspect"></a>
 
-<a id="input-data-is-suspected-of-being-involved-in-ip-infringement"></a>
+#### 输入数据（如提示词或图像）涉嫌知识产权侵权
 
-<a id="b130546d6alnn"></a>
-
-#### Input data is suspected of being involved in IP infringement.
-
-**原因：** 输入数据（如提示词或图像）涉嫌知识产权侵权。
+IPInfringementSuspectInput data is suspected of being involved in IP infringement.
 
 **解决方案：** 内容合规检查，请检查输入，确保不包含引发侵权风险的内容。
 
-<a id="unsupportedoperation"></a>
+<a id="关联的对象不支持该操作"></a>
+
+<a id="2761c10d0aond"></a>
+
+<a id="the-operation-is-unsupported-on-the-referee-object"></a>
 
 <a id="d91dc0bf42k4t"></a>
 
 <a id="400-unsupportedoperation"></a>
 
-### UnsupportedOperation
+<a id="unsupportedoperation"></a>
 
-<a id="the-operation-is-unsupported-on-the-referee-object"></a>
+#### 关联的对象不支持该操作
 
-<a id="2761c10d0aond"></a>
-
-#### The operation is unsupported on the referee object.
-
-**原因：** 关联的对象不支持该操作。
+UnsupportedOperationThe operation is unsupported on the referee object.
 
 **解决方案：** 请检查操作对象和操作类型是否匹配。
 
-<a id="the-fine-tune-job-can-not-be-deleted-because-it-is-succeeded-failed-or-canceled"></a>
+<a id="无法删除该微调任务-因为其状态已是-成功-失败-或-已取消"></a>
 
 <a id="55b762964bdft"></a>
 
-#### The fine-tune job can not be deleted because it is succeeded,failed or canceled.
+<a id="the-fine-tune-job-can-not-be-deleted-because-it-is-succeeded-failed-or-canceled"></a>
 
-**原因：** 无法删除该微调任务，因为其状态已是“成功”、“失败”或“已取消”。
+#### 无法删除该微调任务，因为其状态已是“成功”、“失败”或“已取消”
+
+UnsupportedOperationThe fine-tune job can not be deleted because it is succeeded,failed or canceled.
 
 **解决方案：** 只有处于特定状态的任务才能被删除，请勿删除已终结状态的任务。
 
-<a id="customroleblocked"></a>
+<a id="请求或响应内容没有通过自定义策略"></a>
+
+<a id="1f1f7f148cjvl"></a>
+
+<a id="input-or-output-data-may-contain-inappropriate-content-with-custom-rule"></a>
 
 <a id="46a93eb6dfugb"></a>
 
 <a id="400-customroleblocked"></a>
 
-### CustomRoleBlocked
+<a id="customroleblocked"></a>
 
-<a id="input-or-output-data-may-contain-inappropriate-content-with-custom-rule"></a>
+#### 请求或响应内容没有通过自定义策略
 
-<a id="1f1f7f148cjvl"></a>
-
-#### Input or output data may contain inappropriate content with custom rule.
-
-**原因：** 请求或响应内容没有通过自定义策略。
+CustomRoleBlockedInput or output data may contain inappropriate content with custom rule.
 
 **解决方案：** 请检查内容或调整自定义策略。
 
-<a id="audio-preprocesserror"></a>
+<a id="qwen-tts-声音复刻的音频预处理失败"></a>
+
+<a id="7b6494d724paq"></a>
+
+<a id="audio-preprocess-error"></a>
 
 <a id="4d74bd62ffoo8"></a>
 
 <a id="400-audio-preprocesserror"></a>
 
-### Audio.PreprocessError
+<a id="audio-preprocesserror"></a>
 
-<a id="audio-preprocess-error"></a>
+#### Qwen-TTS 声音复刻的音频预处理失败
 
-<a id="7b6494d724paq"></a>
-
-#### Audio preprocess error.
+Audio.PreprocessErrorAudio preprocess error.
 
 **原因：** 使用Qwen-TTS声音复刻时，待复刻音频预处理异常，可能的原因为：`text`参数内容与音频文本差别过大、有效人声过短、无声音等。
 
 **解决方案：** 请调整`text`参数的内容，若调整后无效，请参照录音操作指南重新录制音频。
 
-<a id="no-segments-meet-minimum-duration-requirement"></a>
+<a id="使用qwen-tts声音复刻时-待复刻音频有效人声过短"></a>
 
 <a id="7f01f842c1dh3"></a>
 
-#### No segments meet minimum duration requirement
+<a id="no-segments-meet-minimum-duration-requirement"></a>
 
-**原因：** 使用Qwen-TTS声音复刻时，待复刻音频有效人声过短。
+#### 使用Qwen-TTS声音复刻时，待复刻音频有效人声过短
+
+Audio.PreprocessErrorNo segments meet minimum duration requirement
 
 **解决方案：** 请参照录音操作指南重新录制音频。
 
-<a id="badrequest-voicenotfound"></a>
+<a id="使用qwen-tts声音复刻时-调用删除音色接口时-音色已删除或音色不存在"></a>
+
+<a id="989e84042cby0"></a>
+
+<a id="voice-s-not-found"></a>
 
 <a id="aceb2ac118nqs"></a>
 
 <a id="400-badrequest-voicenotfound"></a>
 
-### BadRequest.VoiceNotFound
+<a id="badrequest-voicenotfound"></a>
 
-<a id="voice-s-not-found"></a>
+#### 使用Qwen-TTS声音复刻时，调用删除音色接口时，音色已删除或音色不存在
 
-<a id="989e84042cby0"></a>
-
-#### Voice '%s' not found.
-
-**原因：** 使用Qwen-TTS声音复刻时，调用删除音色接口时，音色已删除或音色不存在。
+BadRequest.VoiceNotFoundVoice '%s' not found.
 
 **解决方案：** 请检查传入的`voice`参数是否正确。
 
-<a id="audio-decodererror"></a>
+<a id="qwen-tts-或-cosyvoice-声音复刻的音频解码失败"></a>
+
+<a id="b4e9f6a4a4ndh"></a>
+
+<a id="decoder-audio-file-failed"></a>
 
 <a id="ae4ceecf7fbuw"></a>
 
 <a id="400-audio-decodererror"></a>
 
-### Audio.DecoderError
+<a id="audio-decodererror"></a>
 
-<a id="decoder-audio-file-failed"></a>
+#### Qwen-TTS 或 CosyVoice 声音复刻的音频解码失败
 
-<a id="b4e9f6a4a4ndh"></a>
-
-#### Decoder audio file failed.
+Audio.DecoderErrorDecoder audio file failed.
 
 **原因：** 使用Qwen-TTS声音复刻时，待复刻音频解码失败。/ CosyVoice声音复刻音频文件解码失败。
 
 **解决方案：** 请检查音频文件是否损坏，并确保音频满足音频文件格式要求（如Qwen-TTS）或为 WAV（16bit）、MP3 或 M4A（如CosyVoice）。
 
-<a id="audio-audiorateerror"></a>
+<a id="qwen-tts-或-cosyvoice-复刻音频的采样率不符合要求"></a>
+
+<a id="925daf562ffvt"></a>
+
+<a id="file-sample-rate-unsupported"></a>
 
 <a id="aea44d3ed5rzi"></a>
 
 <a id="400-audio-audiorateerror"></a>
 
-### Audio.AudioRateError
+<a id="audio-audiorateerror"></a>
 
-<a id="file-sample-rate-unsupported"></a>
+#### Qwen-TTS 或 CosyVoice 复刻音频的采样率不符合要求
 
-<a id="925daf562ffvt"></a>
-
-#### File sample rate unsupported.
+Audio.AudioRateErrorFile sample rate unsupported.
 
 **原因：** 使用Qwen-TTS声音复刻或CosyVoice声音复刻时，待复刻音频采样率不符合要求。
 
 **解决方案：** 采样率需大于等于24000 Hz。
 
-<a id="audio-durationlimiterror"></a>
+<a id="使用qwen-tts声音复刻时-待复刻音频过长"></a>
+
+<a id="118cb1977au4e"></a>
+
+<a id="audio-duration-exceeds-maximum-allowed-limit"></a>
 
 <a id="6b20b432bb15i"></a>
 
 <a id="400-audio-durationlimiterror"></a>
 
-### Audio.DurationLimitError
+<a id="audio-durationlimiterror"></a>
 
-<a id="audio-duration-exceeds-maximum-allowed-limit"></a>
+#### 使用Qwen-TTS声音复刻时，待复刻音频过长
 
-<a id="118cb1977au4e"></a>
-
-#### Audio duration exceeds maximum allowed limit.
-
-**原因：** 使用Qwen-TTS声音复刻时，待复刻音频过长。
+Audio.DurationLimitErrorAudio duration exceeds maximum allowed limit.
 
 **解决方案：** 音频不得超过60秒。
 
-<a id="400-2"></a>
+<a id="参数校验失败-message-给出具体原因"></a>
 
 <a id="agent-error-400-400"></a>
 
@@ -3061,13 +3483,15 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 <a id="agent-message-400-400-security"></a>
 
-### 400
+<a id="400-2"></a>
+
+#### 参数校验失败，`message` 给出具体原因
+
+400
 
 **适用范围：** Managed Agents API、Security API
 
-**原因：** 参数校验失败，`message` 给出具体原因。
-
-<a id="badrequest-illegalendpoint"></a>
+<a id="工作空间路由无效-网关层"></a>
 
 <a id="agent-error-400-badrequest-illegalendpoint"></a>
 
@@ -3077,231 +3501,245 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 <a id="error-400-badrequest-illegalendpoint-security"></a>
 
-### BadRequest.IllegalEndpoint
+<a id="badrequest-illegalendpoint"></a>
+
+#### 工作空间路由无效（网关层）
+
+BadRequest.IllegalEndpoint
 
 **适用范围：** Managed Agents API、Security API
 
-**原因：** 工作空间路由无效（网关层）。
-
-<a id="100005"></a>
+<a id="source-只支持-sandbox-template"></a>
 
 <a id="agent-error-400-100005"></a>
 
-### 100005
+<a id="100005"></a>
+
+#### `source` 只支持 `sandbox_template`
+
+100005
 
 **适用范围：** Sandbox API
 
-**原因：** `source` 只支持 `sandbox_template`。
-
-<a id="11900024"></a>
+<a id="文件不是沙箱模版来源"></a>
 
 <a id="agent-error-400-11900024"></a>
 
-### 11900024
+<a id="11900024"></a>
+
+#### 文件不是沙箱模版来源
+
+11900024
 
 **适用范围：** Sandbox API
 
-**原因：** 文件不是沙箱模版来源。
-
-<a id="invalid-parameter"></a>
+<a id="参数缺失或格式错误"></a>
 
 <a id="agent-error-400-invalid-parameter"></a>
 
 <a id="agent-message-400-invalid-parameter-rag"></a>
 
-### INVALID\_PARAMETER
+<a id="invalid-parameter"></a>
+
+#### 参数缺失或格式错误
+
+INVALID\_PARAMETER
 
 **适用范围：** RAG API
 
-**原因：** 参数缺失或格式错误。
-
-<a id="notexistbizid"></a>
-
-<a id="agent-error-400-notexistbizid"></a>
-
-### NotExistBizId
-
-<a id="the-bizid-not-exist"></a>
+<a id="biz-id-不存在"></a>
 
 <a id="agent-message-400-notexistbizid-parsex"></a>
 
-#### The bizId not exist.
+<a id="the-bizid-not-exist"></a>
+
+<a id="agent-error-400-notexistbizid"></a>
+
+<a id="notexistbizid"></a>
+
+#### biz ID 不存在
+
+NotExistBizIdThe bizId not exist.
 
 **适用范围：** ParseX API
 
-**原因：** biz ID 不存在。
-
-<a id="filedownloadfailed"></a>
-
-<a id="agent-error-400-filedownloadfailed"></a>
-
-### FileDownloadFailed
-
-<a id="file-download-failed"></a>
+<a id="文件下载失败-不可重试"></a>
 
 <a id="agent-message-400-filedownloadfailed-parsex"></a>
 
-#### File download failed.
+<a id="file-download-failed"></a>
+
+<a id="agent-error-400-filedownloadfailed"></a>
+
+<a id="filedownloadfailed"></a>
+
+#### 文件下载失败，不可重试
+
+FileDownloadFailedFile download failed.
 
 **适用范围：** ParseX API
-
-**原因：** 文件下载失败，不可重试。
 
 **处理建议：** `FileDownloadFailed` 标记为不可重试；请先修复文件 URL 或访问条件。`FileDownloadTimeout` 标记为可重试。
 
-<a id="filedownloadtimeout"></a>
-
-<a id="agent-error-400-filedownloadtimeout"></a>
-
-### FileDownloadTimeout
-
-<a id="file-download-timed-out"></a>
+<a id="文件下载超时-可重试"></a>
 
 <a id="agent-message-400-filedownloadtimeout-parsex"></a>
 
-#### File download timed out.
+<a id="file-download-timed-out"></a>
+
+<a id="agent-error-400-filedownloadtimeout"></a>
+
+<a id="filedownloadtimeout"></a>
+
+#### 文件下载超时，可重试
+
+FileDownloadTimeoutFile download timed out.
 
 **适用范围：** ParseX API
 
-**原因：** 文件下载超时，可重试。
-
-<a id="fileformatnotsupported"></a>
-
-<a id="agent-error-400-fileformatnotsupported"></a>
-
-### FileFormatNotSupported
-
-<a id="unsupported-file-formats"></a>
+<a id="不支持的文件格式"></a>
 
 <a id="agent-message-400-fileformatnotsupported-parsex"></a>
 
-#### Unsupported file formats
+<a id="unsupported-file-formats"></a>
+
+<a id="agent-error-400-fileformatnotsupported"></a>
+
+<a id="fileformatnotsupported"></a>
+
+#### 不支持的文件格式
+
+FileFormatNotSupportedUnsupported file formats
 
 **适用范围：** ParseX API
 
-**原因：** 不支持的文件格式。
-
-<a id="filesizeexceeded"></a>
-
-<a id="agent-error-400-filesizeexceeded"></a>
-
-### FileSizeExceeded
-
-<a id="file-size-exceeds-limit"></a>
+<a id="文件大小超过限制"></a>
 
 <a id="agent-message-400-filesizeexceeded-parsex"></a>
 
-#### File size exceeds limit
+<a id="file-size-exceeds-limit"></a>
+
+<a id="agent-error-400-filesizeexceeded"></a>
+
+<a id="filesizeexceeded"></a>
+
+#### 文件大小超过限制
+
+FileSizeExceededFile size exceeds limit
 
 **适用范围：** ParseX API
 
-**原因：** 文件大小超过限制。
-
-<a id="invalidfileurl"></a>
-
-<a id="agent-error-400-invalidfileurl"></a>
-
-### InvalidFileUrl
-
-<a id="url-is-invalid-or-inaccessible"></a>
+<a id="url-不合法或不可访问"></a>
 
 <a id="agent-message-400-invalidfileurl-parsex"></a>
 
-#### URL is invalid or inaccessible
+<a id="url-is-invalid-or-inaccessible"></a>
+
+<a id="agent-error-400-invalidfileurl"></a>
+
+<a id="invalidfileurl"></a>
+
+#### URL 不合法或不可访问
+
+InvalidFileUrlURL is invalid or inaccessible
 
 **适用范围：** ParseX API
 
-**原因：** URL 不合法或不可访问。
-
-<a id="parseresultexpired"></a>
-
-<a id="agent-error-400-parseresultexpired"></a>
-
-### ParseResultExpired
-
-<a id="the-parseresult-has-exceeded-the-30-day-retention-period"></a>
+<a id="解析结果已过期-超过-30-天保留期"></a>
 
 <a id="agent-message-400-parseresultexpired-parsex"></a>
 
-#### The ParseResult has exceeded the 30-day retention period.
+<a id="the-parseresult-has-exceeded-the-30-day-retention-period"></a>
+
+<a id="agent-error-400-parseresultexpired"></a>
+
+<a id="parseresultexpired"></a>
+
+#### 解析结果已过期，超过 30 天保留期
+
+ParseResultExpiredThe ParseResult has exceeded the 30-day retention period.
 
 **适用范围：** ParseX API
 
-**原因：** 解析结果已过期，超过 30 天保留期。
-
-<a id="pagecountexceeded"></a>
-
-<a id="agent-error-400-pagecountexceeded"></a>
-
-### PageCountExceeded
-
-<a id="the-page-count-exceeds-the-limit"></a>
+<a id="页数超过限制"></a>
 
 <a id="agent-message-400-pagecountexceeded-parsex"></a>
 
-#### The page count exceeds the limit.
+<a id="the-page-count-exceeds-the-limit"></a>
+
+<a id="agent-error-400-pagecountexceeded"></a>
+
+<a id="pagecountexceeded"></a>
+
+#### 页数超过限制
+
+PageCountExceededThe page count exceeds the limit.
 
 **适用范围：** ParseX API
 
-**原因：** 页数超过限制。
-
-<a id="pagerangeinvalid"></a>
-
-<a id="agent-error-400-pagerangeinvalid"></a>
-
-### PageRangeInvalid
-
-<a id="the-page-range-is-invalid"></a>
+<a id="页码范围无效"></a>
 
 <a id="agent-message-400-pagerangeinvalid-parsex"></a>
 
-#### The page range is invalid.
+<a id="the-page-range-is-invalid"></a>
+
+<a id="agent-error-400-pagerangeinvalid"></a>
+
+<a id="pagerangeinvalid"></a>
+
+#### 页码范围无效
+
+PageRangeInvalidThe page range is invalid.
 
 **适用范围：** ParseX API
 
-**原因：** 页码范围无效。
-
-<a id="parseresultnotreusable"></a>
-
-<a id="agent-error-400-parseresultnotreusable"></a>
-
-### ParseResultNotReusable
-
-<a id="the-parseresult-is-not-reusable-because-the-input-is-audio-video-or-the-type-does-not-match"></a>
+<a id="解析结果不可复用"></a>
 
 <a id="agent-message-400-parseresultnotreusable-parsex"></a>
 
-#### The ParseResult is not reusable because the input is audio/video or the type does not match.
+<a id="the-parseresult-is-not-reusable-because-the-input-is-audio-video-or-the-type-does-not-match"></a>
+
+<a id="agent-error-400-parseresultnotreusable"></a>
+
+<a id="parseresultnotreusable"></a>
+
+#### 解析结果不可复用
+
+ParseResultNotReusableThe ParseResult is not reusable because the input is audio/video or the type does not match.
 
 **适用范围：** ParseX API
-
-**原因：** 解析结果不可复用。
 
 **处理建议：** 检查解析结果是否超过 7 天保留期，以及输入是否为抽取不支持的音视频或不匹配类型。
 
-<a id="unsupportedfiletype"></a>
-
-<a id="agent-error-400-unsupportedfiletype"></a>
-
-### UnsupportedFileType
-
-<a id="extract-does-not-support-audio-video-input"></a>
+<a id="抽取不支持音视频输入"></a>
 
 <a id="agent-message-400-unsupportedfiletype-parsex"></a>
 
-#### Extract does not support audio/video input.
+<a id="extract-does-not-support-audio-video-input"></a>
+
+<a id="agent-error-400-unsupportedfiletype"></a>
+
+<a id="unsupportedfiletype"></a>
+
+#### 抽取不支持音视频输入
+
+UnsupportedFileTypeExtract does not support audio/video input.
 
 **适用范围：** ParseX API
 
-**原因：** 抽取不支持音视频输入。
-
-<a id="401"></a>
+<a id="401-鉴权失败"></a>
 
 <a id="http-401"></a>
 
-## 401
+<a id="401"></a>
 
-<a id="invalidapikey-invalid-api-key"></a>
+## 401 鉴权失败
+
+<a id="api-key-填写错误"></a>
+
+<a id="apikey_error"></a>
+
+<a id="invalid-api-key-provided-incorrect-api-key-provided"></a>
 
 <a id="f0a70479b3nre"></a>
 
@@ -3309,7 +3747,11 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 <a id="error-modules-401-invalidapikey"></a>
 
-### InvalidApiKey/invalid\_api\_key
+<a id="invalidapikey-invalid-api-key"></a>
+
+#### API Key 填写错误
+
+InvalidApiKey/invalid\_api\_keyInvalid API-key provided. / Incorrect API key provided.
 
 > **说明**
 >
@@ -3320,14 +3762,6 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 > 在 Managed Agents API 和 Security API 中，`InvalidApiKey` 由网关返回，表示未携带 API Key 或 API Key 无效。
 
 <a id="error-401-invalidapikey-model-apis"></a>
-
-<a id="invalid-api-key-provided-incorrect-api-key-provided"></a>
-
-<a id="apikey_error"></a>
-
-#### Invalid API-key provided. / Incorrect API key provided.
-
-**原因：** API Key 填写错误。
 
 **解决方案：** 常见错误原因及修正方式如下：
 
@@ -3369,19 +3803,21 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 若以上均不符合，可能是 API Key 被删除，请重新获取并发起调用。
 
-<a id="not-authorized"></a>
+<a id="业务空间-id-成员权限或接入地址有误"></a>
+
+<a id="45c72b5db8rqa"></a>
+
+<a id="access-denied-either-you-are-not-authorized-to-access-this-workspace-or-the-workspace-does-not-exist-please-nverify-the-workspace-configuration-ncheck-your-api-endpoint-settings-ensure-you-are-targeting-the-correct-environment"></a>
 
 <a id="f9c2421d8953a"></a>
 
 <a id="401-not-authorized"></a>
 
-### NOT AUTHORIZED
+<a id="not-authorized"></a>
 
-<a id="access-denied-either-you-are-not-authorized-to-access-this-workspace-or-the-workspace-does-not-exist-please-nverify-the-workspace-configuration-ncheck-your-api-endpoint-settings-ensure-you-are-targeting-the-correct-environment"></a>
+#### 业务空间 ID、成员权限或接入地址有误
 
-<a id="45c72b5db8rqa"></a>
-
-#### Access denied: Either you are not authorized to access this workspace, or the workspace does not exist. Please:\\nVerify the workspace configuration.\\nCheck your API endpoint settings. Ensure you are targeting the correct environment.
+NOT AUTHORIZEDAccess denied: Either you are not authorized to access this workspace, or the workspace does not exist. Please:\\nVerify the workspace configuration.\\nCheck your API endpoint settings. Ensure you are targeting the correct environment.
 
 **原因：**
 
@@ -3393,106 +3829,128 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 -   请确认{WorkspaceId}值无误且账号已是该业务空间的成员后，再调用接口。
 -   中国站用户请使用**华北2（北京）地域的接入地址；国际站用户请使用新加坡**地域的接入地址。使用[在线调试](https://api.aliyun.com/api/bailian/2023-12-29/CreateIndex)时，确认服务地址正确。
 
-<a id="invalid-access-token-or-token-expired"></a>
-
-<a id="a3f7b2c8d1token"></a>
-
-<a id="401-invalid-access-token-or-token-expired"></a>
-
-### invalid access token or token expired
-
-<a id="invalid-access-token-or-token-expired-2"></a>
+<a id="token-plan-可能误用了-coding-plan-或其他套餐的-base-url"></a>
 
 <a id="b4e8c3d9f2tokenmsg"></a>
 
 <a id="invalid-access-token-or-token-expired-2-2"></a>
 
-#### invalid access token or token expired.
+<a id="invalid-access-token-or-token-expired-2"></a>
 
-**可能原因：** Token Plan 误用了 Coding Plan 或其他套餐的 Base URL。
+<a id="a3f7b2c8d1token"></a>
+
+<a id="401-invalid-access-token-or-token-expired"></a>
+
+<a id="invalid-access-token-or-token-expired"></a>
+
+#### Token Plan 可能误用了 Coding Plan 或其他套餐的 Base URL
+
+invalid access token or token expiredinvalid access token or token expired.
 
 **解决方案：** 请使用 Token Plan 专属的 Base URL：
 
 -   Anthropic 兼容端点：`https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic`
 -   OpenAI 兼容端点：`https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`
 
-<a id="unauthorized"></a>
+<a id="api-key-缺失或无效"></a>
 
 <a id="agent-error-401-unauthorized"></a>
 
-### UNAUTHORIZED
+<a id="unauthorized"></a>
+
+#### API Key 缺失或无效
+
+UNAUTHORIZED
 
 **适用范围：** RAG API
 
-**原因：** API Key 缺失或无效。
-
-<a id="403"></a>
+<a id="403-访问被拒绝"></a>
 
 <a id="http-403"></a>
 
-## 403
+<a id="403"></a>
 
-<a id="accessdenied-access-denied"></a>
+## 403 访问被拒绝
+
+<a id="接口不支持异步调用"></a>
+
+<a id="65b6af3dafigq"></a>
+
+<a id="current-user-api-does-not-support-asynchronous-calls"></a>
 
 <a id="f6436bf1edmmz"></a>
 
 <a id="403-accessdenied-access-denied"></a>
 
-### AccessDenied/access\_denied
+<a id="accessdenied-access-denied"></a>
 
-<a id="current-user-api-does-not-support-asynchronous-calls"></a>
+#### 接口不支持异步调用
 
-<a id="65b6af3dafigq"></a>
-
-#### Current user api does not support asynchronous calls.
-
-**原因：** 接口不支持异步调用。
+AccessDenied/access\_deniedCurrent user api does not support asynchronous calls.
 
 **解决方案：** 请移除请求头中的 `X-DashScope-Async`，或将其值设为 `disable`。
 
-<a id="current-user-api-does-not-support-synchronous-calls"></a>
+<a id="接口不支持同步调用"></a>
 
 <a id="e1b9c181334xz"></a>
 
-#### current user api does not support synchronous calls.
+<a id="current-user-api-does-not-support-synchronous-calls"></a>
 
-**原因：** 接口不支持同步调用。
+#### 接口不支持同步调用
+
+AccessDenied/access\_deniedcurrent user api does not support synchronous calls.
 
 **解决方案：** 请在请求头中设置 `X-DashScope-Async: enable`。
 
-<a id="invalid-according-to-policy-policy-expired"></a>
+<a id="在获取临时公网url时-文件上传凭证已经过期"></a>
 
 <a id="aa6297294cqip"></a>
 
-#### Invalid according to Policy: Policy expired.
+<a id="invalid-according-to-policy-policy-expired"></a>
 
-**原因：** 在获取临时公网URL时，文件上传凭证已经过期。
+#### 在获取临时公网URL时，文件上传凭证已经过期
+
+AccessDenied/access\_deniedInvalid according to Policy: Policy expired.
 
 **解决方案：** 请重新调用[文件上传凭证接口](../../model-api-reference/more-about-models/get-temporary-file-url.md#32db94982cllx)生成新凭证。
 
-<a id="access-denied"></a>
+<a id="无权访问当前模型"></a>
 
 <a id="access_denied"></a>
 
-#### Access denied.
+<a id="access-denied"></a>
 
-**原因：** 无权访问此模型。可能因该模型需申请权限、模型免费额度已耗尽且不支持付费使用（如 `deepseek-r1-distill-llama-70b`），或该模型已下线。
+#### 无权访问当前模型
 
-**解决方案：** 若该模型已下线，请在[模型下线机制说明](../../product-updates/release-notes/model-depreciation.md)中确认其下线状态，并改用该文档推荐的替代模型。
+AccessDenied/access\_deniedAccess denied.
 
-**使用通用 API Key 调用 Token Plan 专属模型**
-
-**原因：** Token Plan 专属模型（如 `qwen3.8-max-preview`）仅限 Token Plan 订阅用户使用专属 API Key（以 `sk-sp-` 开头）配合 Token Plan 专属 Base URL 调用。使用通用 API Key（以 `sk-` 开头）调用这些模型会返回 403 `access_denied` 错误。
-
-**解决方案：** 请前往阿里云百炼控制台，在**我的订阅**的 API Key 区域获取 Token Plan 专属 API Key 与专属 Base URL，并确认同时更新了两者，具体配置方法请参见[快速开始](../../token-plan-user-guide/token-plan-guide/token-plan-overview.md)。若 API Key 与 Base URL 不匹配（例如专属 API Key 搭配通用 Base URL），将返回 401 鉴权错误，请参见本文档 **401-InvalidApiKey/invalid\_api\_key**。
+模型需要申请访问权限
 
 **解决方案：** 请前往阿里云百炼控制台，在[模型广场](https://bailian.console.aliyun.com/model/market)的对应模型卡片下方单击**立即申请**发起测试申请。或改用其他模型，例如千问或万相的文生图模型替代 Flux。
 
-<a id="access-denied-by-api-key-restrictions"></a>
+模型免费额度已耗尽且不支持付费调用（如 `deepseek-r1-distill-llama-70b`）
+
+**解决方案：** 请改用其他可用模型。
+
+模型已下线
+
+**解决方案：** 若该模型已下线，请在[模型下线机制说明](../../product-updates/release-notes/model-depreciation.md)中确认其下线状态，并改用该文档推荐的替代模型。
+
+使用通用 API Key 调用 Token Plan 专属模型
+
+Token Plan 专属模型（如 `qwen3.8-max-preview`）仅限 Token Plan 订阅用户使用专属 API Key（以 `sk-sp-` 开头）配合 Token Plan 专属 Base URL 调用。使用通用 API Key（以 `sk-` 开头）调用这些模型会返回 403 `access_denied` 错误。
+
+**解决方案：** 请前往阿里云百炼控制台，在**我的订阅**的 API Key 区域获取 Token Plan 专属 API Key 与专属 Base URL，并确认同时更新了两者，具体配置方法请参见[快速开始](../../token-plan-user-guide/token-plan-guide/token-plan-overview.md)。若 API Key 与 Base URL 不匹配（例如专属 API Key 搭配通用 Base URL），将返回 401 鉴权错误，请参见本文档 [401 InvalidApiKey/invalid\_api\_key](#apikey_error)。
+
+<a id="请求的模型不在-api-key-的授权范围内"></a>
 
 <a id="apikey-model-scope-denied"></a>
 
-#### Access denied by API-Key restrictions.
+<a id="access-denied-by-api-key-restrictions"></a>
+
+#### 请求的模型不在 API Key 的授权范围内
+
+AccessDenied/access\_deniedAccess denied by API-Key restrictions.
 
 **原因：** 当前 API Key 配置了**访问模型范围**（自定义权限），请求的模型不在该 Key 允许调用的模型列表中，网关直接拒绝请求并返回 HTTP 403 `access_denied`。
 
@@ -3502,19 +3960,21 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 -   也可以新建一个权限为**全部**的 API Key 后重试。
 -   该限制对 OpenAI 兼容接口和 DashScope 原生接口均生效，更换 Base URL 无法绕过；请确认调用时使用的 API Key 具备目标模型的调用权限。
 
-<a id="accessdenied-unpurchased"></a>
+<a id="尚未开通阿里云百炼服务"></a>
+
+<a id="service-not-enabled"></a>
+
+<a id="access-to-model-denied-please-make-sure-you-are-eligible-for-using-the-model"></a>
 
 <a id="d39f809e7ajgg"></a>
 
 <a id="403-accessdenied-unpurchased"></a>
 
-### AccessDenied.Unpurchased
+<a id="accessdenied-unpurchased"></a>
 
-<a id="access-to-model-denied-please-make-sure-you-are-eligible-for-using-the-model"></a>
+#### 尚未开通阿里云百炼服务
 
-<a id="service-not-enabled"></a>
-
-#### Access to model denied. Please make sure you are eligible for using the model.
+AccessDenied.UnpurchasedAccess to model denied. Please make sure you are eligible for using the model.
 
 **原因：**
 
@@ -3529,42 +3989,42 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
     > 如果开通服务时提示“您尚未进行实名认证”，请先进行[实名认证](https://help.aliyun.com/zh/account/verify-your-identity-individual-account)。
     
 
-<a id="model-accessdenied"></a>
+<a id="无权限调用对应的标准模型或自定义模型"></a>
+
+<a id="model-access-denied-2"></a>
+
+<a id="model-access-denied"></a>
 
 <a id="94a2e01649ylu"></a>
 
 <a id="403-model-accessdenied"></a>
 
-### Model.AccessDenied
+<a id="model-accessdenied"></a>
 
-<a id="model-access-denied"></a>
+#### 无权限调用对应的标准模型或自定义模型
 
-<a id="model-access-denied-2"></a>
-
-#### Model access denied.
-
-**原因：** 无权限调用对应的标准模型或自定义模型。
+Model.AccessDeniedModel access denied.
 
 **解决方案：**
 
 -   **调用标准模型**：使用子业务空间的API-KEY调用标准模型（例如`qwen-plus`）时，子业务空间需具备该模型的调用权限。详见[模型调用授权](https://help.aliyun.com/zh/model-studio/use-workspace)。
 -   **调用自定义模型**：自定义模型部署成功后，仅能用其所在业务空间的API-KEY调用，且无需模型调用授权。
 
-<a id="app-accessdenied"></a>
+<a id="无权限访问应用或者模型"></a>
+
+<a id="a276721df6ze0"></a>
+
+<a id="app-access-denied"></a>
 
 <a id="d4270f908657q"></a>
 
 <a id="403-app-accessdenied"></a>
 
-### App.AccessDenied
+<a id="app-accessdenied"></a>
 
-<a id="app-access-denied"></a>
+#### 无权限访问应用或者模型
 
-<a id="a276721df6ze0"></a>
-
-#### App access denied.
-
-**原因：** 无权限访问应用或者模型。
+App.AccessDeniedApp access denied.
 
 **解决方案：**
 
@@ -3574,21 +4034,21 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 -   如果是Claude Code报错，请使用默认业务空间的API Key。
 -   若上述建议都正确，建议刷新数据重新发布再调用，或尝试重新创建智能体。
 
-<a id="workspace-accessdenied"></a>
+<a id="无权限访问业务空间的应用或者模型"></a>
+
+<a id="a9c8f3d338mtf"></a>
+
+<a id="workspace-access-denied"></a>
 
 <a id="526f4a5439j5c"></a>
 
 <a id="403-workspace-accessdenied"></a>
 
-### Workspace.AccessDenied
+<a id="workspace-accessdenied"></a>
 
-<a id="workspace-access-denied"></a>
+#### 无权限访问业务空间的应用或者模型
 
-<a id="a9c8f3d338mtf"></a>
-
-#### Workspace access denied.
-
-**原因：** 无权限访问业务空间的应用或者模型。
+Workspace.AccessDeniedWorkspace access denied.
 
 **解决方案：**
 
@@ -3596,7 +4056,11 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 -   如果调用子业务空间的模型，请参考[子业务空间的模型调用](../../model-api-reference/more-about-models/model-calling-in-sub-workspace.md)。
 -   也可改为使用主账号的API KEY，主账号具有所有业务空间的权限。
 
-<a id="endpoint-accessdenied"></a>
+<a id="调用的模型可能已下线"></a>
+
+<a id="endpoint-access-denied"></a>
+
+<a id="workspace-endpoint-access-denied"></a>
 
 <a id="endpoint-ad-h2"></a>
 
@@ -3604,7 +4068,11 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 <a id="error-modules-403-endpoint-accessdenied"></a>
 
-### Endpoint.AccessDenied
+<a id="endpoint-accessdenied"></a>
+
+#### 调用的模型可能已下线
+
+Endpoint.AccessDeniedWorkspace endpoint access denied.
 
 > **说明**
 >
@@ -3616,12 +4084,6 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 
 <a id="error-403-endpoint-accessdenied-model-apis"></a>
 
-<a id="workspace-endpoint-access-denied"></a>
-
-<a id="endpoint-access-denied"></a>
-
-#### Workspace endpoint access denied.
-
 **原因：** 可能调用了已下线的模型（例如`qwen-max-2025-01-25`等历史快照版本）。模型下线后，对应的调用端点不再提供服务，会返回该报错。
 
 **解决方案：**
@@ -3629,102 +4091,112 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 -   前往[模型下线机制说明](../../product-updates/release-notes/model-depreciation.md)确认所调用的模型是否已下线。
 -   若模型已下线，请改用其推荐的替代模型重新调用。
 
-<a id="allocationquota-freetieronly"></a>
+<a id="免费额度已耗尽-无法继续调用模型"></a>
+
+<a id="free-tier-exhausted"></a>
+
+<a id="the-free-tier-of-the-model-has-been-exhausted-if-you-wish-to-continue-access-the-model-on-a-paid-basis-please-disable-the-use-free-tier-only-mode-in-the-management-console"></a>
 
 <a id="a9d20b11c0obu"></a>
 
 <a id="403-allocationquota-freetieronly"></a>
 
-### AllocationQuota.FreeTierOnly
+<a id="allocationquota-freetieronly"></a>
 
-<a id="the-free-tier-of-the-model-has-been-exhausted-if-you-wish-to-continue-access-the-model-on-a-paid-basis-please-disable-the-use-free-tier-only-mode-in-the-management-console"></a>
+#### 免费额度已耗尽，无法继续调用模型
 
-<a id="free-tier-exhausted"></a>
+AllocationQuota.FreeTierOnlyThe free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.
 
-#### The free tier of the model has been exhausted. If you wish to continue access the model on a paid basis, please disable the "use free tier only" mode in the management console.
+**原因一：**全新未认证用户免费额度用尽后发起请求。
 
-**原因一**：全新未认证用户免费额度用尽后发起请求。
+**解决方案：**[认证](https://myaccount.console.aliyun.com/cert-info)并充值后再进行调用。
 
-**解决方案**：[认证](https://myaccount.console.aliyun.com/cert-info)并充值后再进行调用。
-
-**原因二**：用户开启了[免费额度用完即停](../test-1/new-free-quota.md#d1cb80ac11i92)，且免费额度耗尽后发起请求。
+**原因二：**用户开启了[免费额度用完即停](../test-1/new-free-quota.md#d1cb80ac11i92)，且免费额度耗尽后发起请求。
 
 > 控制台显示的免费额度为分钟级更新（需手动刷新页面）。
 
-**解决方案**：
+**解决方案：**
 
 -   如需继续以付费方式调用，可随时关闭[免费额度用完即停](../test-1/new-free-quota.md#d1cb80ac11i92)开关，无需等到免费额度用完；关闭后即可按量付费继续调用。
 -   若在使用 Coding Plan 时遇到此问题，通常是配置错误所致。Coding Plan 需要配置专属的 Base URL 和 [API Key](https://bailian.console.aliyun.com/cn-beijing/subscription/coding-plan)，详情请参见[Coding Plan快速开始](https://help.aliyun.com/zh/model-studio/coding-plan-quickstart)。
 -   关闭开关后仍报错，或控制台显示已有额度但调用仍被拒绝时，请检查 **API Key** 是否发生变动或失效，建议重置 API Key 或新建 Key 后重新测试。
 -   若控制台的调用记录中没有对应请求，可能是请求未到达服务端，请检查客户端插件配置或本地网络连接是否正常。
 
-<a id="11900007"></a>
+<a id="文件不可下载"></a>
 
 <a id="agent-error-403-11900007"></a>
 
-### 11900007
+<a id="11900007"></a>
+
+#### 文件不可下载
+
+11900007
 
 **适用范围：** Sandbox API
 
-**原因：** 文件不可下载。
-
-<a id="forbidden"></a>
+<a id="无操作权限"></a>
 
 <a id="agent-error-403-forbidden"></a>
 
-### FORBIDDEN
+<a id="forbidden"></a>
+
+#### 无操作权限
+
+FORBIDDEN
 
 **适用范围：** RAG API
 
-**原因：** 无操作权限。
-
-<a id="accountoverdue"></a>
-
-<a id="agent-error-403-accountoverdue"></a>
-
-### AccountOverdue
-
-<a id="service-suspended-due-to-unpaid-fees"></a>
+<a id="欠费停服"></a>
 
 <a id="agent-message-403-accountoverdue-parsex"></a>
 
-#### Service suspended due to unpaid fees
+<a id="service-suspended-due-to-unpaid-fees"></a>
+
+<a id="agent-error-403-accountoverdue"></a>
+
+<a id="accountoverdue"></a>
+
+#### 欠费停服
+
+AccountOverdueService suspended due to unpaid fees
 
 **适用范围：** ParseX API
 
-**原因：** 欠费停服。
-
-<a id="404"></a>
+<a id="404-资源未找到或不支持"></a>
 
 <a id="http-404"></a>
 
-## 404
+<a id="404"></a>
 
-<a id="modelnotfound-model-not-found"></a>
+## 404 资源未找到或不支持
+
+<a id="当前模型暂不支持-batch-调用-或者可能存在模型名称拼写错误"></a>
+
+<a id="6ef4755005yut"></a>
+
+<a id="the-provided-model-xxx-is-not-supported-by-the-batch-api"></a>
 
 <a id="8f3300113cbrz"></a>
 
 <a id="404-modelnotfound-model-not-found"></a>
 
-### ModelNotFound/ model\_not\_found
+<a id="modelnotfound-model-not-found"></a>
 
-<a id="the-provided-model-xxx-is-not-supported-by-the-batch-api"></a>
+#### 当前模型暂不支持 Batch 调用，或者可能存在模型名称拼写错误
 
-<a id="6ef4755005yut"></a>
-
-#### The provided model xxx is not supported by the Batch API.
-
-**原因：** 当前模型暂不支持 Batch 调用，或者可能存在模型名称拼写错误。
+ModelNotFound/ model\_not\_foundThe provided model xxx is not supported by the Batch API.
 
 **解决方案：** 请参考[OpenAI兼容-Batch（文件输入）](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)，确认支持 Batch调用的模型及其正确名称。
 
-<a id="model-can-not-be-found-the-model-xxx-does-not-exist-the-model-xxx-does-not-exist-or-you-do-not-have-access-to-it"></a>
+<a id="当前访问的模型不存在-或您还未开通阿里云百炼服务"></a>
 
 <a id="30d9dfb7f82dh"></a>
 
-#### Model can not be found. / The model xxx does not exist. / The model xxx does not exist or you do not have access to it.
+<a id="model-can-not-be-found-the-model-xxx-does-not-exist-the-model-xxx-does-not-exist-or-you-do-not-have-access-to-it"></a>
 
-**原因：** 当前访问的模型不存在，或您还未开通阿里云百炼服务。
+#### 当前访问的模型不存在，或您还未开通阿里云百炼服务
+
+ModelNotFound/ model\_not\_foundModel can not be found. / The model xxx does not exist. / The model xxx does not exist or you do not have access to it.
 
 **解决方案：**
 
@@ -3739,55 +4211,57 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
     1.  **确认使用部署名称**：专属部署端点的 `model` 参数应填写部署名称（model code），而非模型名称。部署名称可在百炼控制台的**专属部署**页面查看，格式类似 `qwen3.5-flash-2026-02-23-9439a8e1eafa`。使用模型名称调用专属部署端点，或在标准 API 端点上使用部署名称，均会返回 `model_not_found`。
     2.  **区分调用方式**：通用调用使用标准 API 端点和模型名称，专属部署调用使用专属部署端点 URL 和部署名称，两者不可混用。通用调用与专属部署调用的 API-KEY 也可能不同，混用会导致 `invalid_api_key` 认证错误。
 
-<a id="model-not-supported"></a>
+<a id="当前模型不支持以-openai-兼容方式接入"></a>
+
+<a id="fed580e231sl6"></a>
+
+<a id="unsupported-model-xxx-for-openai-compatibility-mode"></a>
 
 <a id="fc28915aee15i"></a>
 
 <a id="404-model-not-supported"></a>
 
-### model\_not\_supported
+<a id="model-not-supported"></a>
 
-<a id="unsupported-model-xxx-for-openai-compatibility-mode"></a>
+#### 当前模型不支持以 OpenAI 兼容方式接入
 
-<a id="fed580e231sl6"></a>
-
-#### Unsupported model xxx for OpenAI compatibility mode.
-
-**原因：** 当前模型不支持以 OpenAI 兼容方式接入。
+model\_not\_supportedUnsupported model xxx for OpenAI compatibility mode.
 
 **解决方案：** 请您使用DashScope原生方式调用。
 
-<a id="workspacenotfound"></a>
+<a id="工作空间不存在"></a>
+
+<a id="e6f1849a80fct"></a>
+
+<a id="workspace-can-not-be-found"></a>
 
 <a id="f90c423862gfc"></a>
 
 <a id="404-workspacenotfound"></a>
 
-### WorkSpaceNotFound
+<a id="workspacenotfound"></a>
 
-<a id="workspace-can-not-be-found"></a>
+#### 工作空间不存在
 
-<a id="e6f1849a80fct"></a>
-
-#### WorkSpace can not be found.
-
-**原因：** 工作空间不存在。
+WorkSpaceNotFoundWorkSpace can not be found.
 
 **解决方案：**请确认 Base URL 中填写的 {WorkspaceId} 正确。{WorkspaceId} 为您的百炼业务空间 ID，可在[业务空间管理](https://bailian.console.aliyun.com/settings/workspace)页面查看。如仍报错，请确认您的账号是该业务空间的成员。
 
-<a id="notfound"></a>
+<a id="要查询或操作的资源不存在"></a>
+
+<a id="8d96fac71dv3x"></a>
+
+<a id="not-found"></a>
 
 <a id="d9beba50faz5m"></a>
 
 <a id="404-notfound"></a>
 
-### NotFound
+<a id="notfound"></a>
 
-<a id="not-found"></a>
+#### 要查询或操作的资源不存在
 
-<a id="8d96fac71dv3x"></a>
-
-#### Not found!
+NotFoundNot found!
 
 **原因：**
 
@@ -3799,251 +4273,295 @@ Request ID 格式为 UUID（例如 `649b2bbc-c541-9e16-9845-db7fe4fe5b2d`），�
 -   请检查要查询/操作的资源ID是否错误。
 -   检查热词ID是否正确并参照API文档按照正确的方式进行调用。
 
-<a id="request-path-not-found"></a>
+<a id="使用fun-music模型时-访问的服务地址不存在"></a>
 
 <a id="e3f7a4b8c5w8u"></a>
 
-#### Request path not found.
+<a id="request-path-not-found"></a>
 
-**原因：** 使用Fun-Music模型时，访问的服务地址不存在。
+#### 使用Fun-Music模型时，访问的服务地址不存在
+
+NotFoundRequest path not found.
 
 **解决方案：** 请检查接口路径是否正确及是否存在异常字符。
 
-<a id="agent-001"></a>
+<a id="智能体不存在"></a>
 
 <a id="agent-error-404-agent-001"></a>
 
 <a id="agent-message-404-agent-001-managed-agents"></a>
 
-### AGENT\_001
+<a id="agent-001"></a>
+
+#### 智能体不存在
+
+AGENT\_001
 
 **适用范围：** Managed Agents API
 
-**原因：** 智能体不存在。
-
-<a id="11900006"></a>
+<a id="文件不存在"></a>
 
 <a id="agent-error-404-11900006"></a>
 
-### 11900006
+<a id="11900006"></a>
+
+#### 文件不存在
+
+11900006
 
 **适用范围：** Sandbox API
 
-**原因：** 文件不存在。
-
-<a id="11900023"></a>
+<a id="文件不存在或正在内容校验-暂不可用"></a>
 
 <a id="agent-error-404-11900023"></a>
 
-### 11900023
+<a id="11900023"></a>
+
+#### 文件不存在或正在内容校验，暂不可用
+
+11900023
 
 **适用范围：** Sandbox API
 
-**原因：** 文件不存在或正在内容校验，暂不可用。
-
-<a id="kb-not-found"></a>
+<a id="知识库不存在"></a>
 
 <a id="agent-error-404-kb-not-found"></a>
 
-### KB\_NOT\_FOUND
+<a id="kb-not-found"></a>
+
+#### 知识库不存在
+
+KB\_NOT\_FOUND
 
 **适用范围：** RAG API
 
-**原因：** 知识库不存在。
-
-<a id="document-not-found"></a>
+<a id="文档不存在"></a>
 
 <a id="agent-error-404-document-not-found"></a>
 
-### DOCUMENT\_NOT\_FOUND
+<a id="document-not-found"></a>
+
+#### 文档不存在
+
+DOCUMENT\_NOT\_FOUND
 
 **适用范围：** RAG API
 
-**原因：** 文档不存在。
-
-<a id="data-source-not-found"></a>
+<a id="数据源不存在"></a>
 
 <a id="agent-error-404-data-source-not-found"></a>
 
-### DATA\_SOURCE\_NOT\_FOUND
+<a id="data-source-not-found"></a>
+
+#### 数据源不存在
+
+DATA\_SOURCE\_NOT\_FOUND
 
 **适用范围：** RAG API
 
-**原因：** 数据源不存在。
-
-<a id="405"></a>
+<a id="405-不支持的请求方法"></a>
 
 <a id="http-405"></a>
 
-## 405
+## 405 不支持的请求方法
 
-<a id="405-2"></a>
+<a id="请求方法不支持"></a>
 
 <a id="agent-error-405-405"></a>
 
 <a id="agent-message-405-405-security"></a>
 
-### 405
+<a id="405-2"></a>
+
+<a id="405"></a>
+
+#### 请求方法不支持
+
+405
 
 **适用范围：** Security API
 
-**原因：** 请求方法不支持。
-
-<a id="409"></a>
+<a id="409-资源冲突或结果未就绪"></a>
 
 <a id="http-409"></a>
 
-## 409
+<a id="409"></a>
 
-<a id="conflict"></a>
+## 409 资源冲突或结果未就绪
+
+<a id="已存在重名的部署实例"></a>
+
+<a id="effbdef3f9p2u"></a>
+
+<a id="model-instance-xxx-already-exists-please-specify-a-suffix"></a>
 
 <a id="eb97278096enw"></a>
 
 <a id="409-conflict"></a>
 
-### Conflict
+<a id="conflict"></a>
 
-<a id="model-instance-xxx-already-exists-please-specify-a-suffix"></a>
+#### 已存在重名的部署实例
 
-<a id="effbdef3f9p2u"></a>
-
-#### Model instance xxx already exists, please specify a suffix.
-
-**原因：** 已存在重名的部署实例。
+ConflictModel instance xxx already exists, please specify a suffix.
 
 **解决方案：**为部署的模型指定不同的后缀名。
 
-<a id="kb-name-conflict"></a>
+<a id="知识库名称已存在"></a>
 
 <a id="agent-error-409-kb-name-conflict"></a>
 
-### KB\_NAME\_CONFLICT
+<a id="kb-name-conflict"></a>
+
+#### 知识库名称已存在
+
+KB\_NAME\_CONFLICT
 
 **适用范围：** RAG API
 
-**原因：** 知识库名称已存在。
-
-<a id="resultnotready"></a>
-
-<a id="agent-error-409-resultnotready"></a>
-
-### ResultNotReady
-
-<a id="retrieve-result-if-job-is-not-completed"></a>
+<a id="任务未完成-结果尚未就绪"></a>
 
 <a id="agent-message-409-resultnotready-parsex"></a>
 
-#### Retrieve result if job is not completed.
+<a id="retrieve-result-if-job-is-not-completed"></a>
+
+<a id="agent-error-409-resultnotready"></a>
+
+<a id="resultnotready"></a>
+
+#### 任务未完成，结果尚未就绪
+
+ResultNotReadyRetrieve result if job is not completed.
 
 **适用范围：** ParseX API
 
-**原因：** 任务未完成，结果尚未就绪。
-
 **处理建议：** 收到 `ResultNotReady` 时，任务尚未完成。继续使用原 `biz_id` 调用对应的结果端点。
 
-<a id="413"></a>
+<a id="413-文件或请求体过大"></a>
 
 <a id="http-413"></a>
 
-## 413
+<a id="413"></a>
 
-<a id="11900008"></a>
+## 413 文件或请求体过大
+
+<a id="文件超过大小上限"></a>
 
 <a id="agent-error-413-11900008"></a>
 
-### 11900008
+<a id="11900008"></a>
+
+#### 文件超过大小上限
+
+11900008
 
 **适用范围：** Sandbox API
 
-**原因：** 文件超过大小上限。
-
-<a id="requestentitytoolarge"></a>
+<a id="multipart-请求体超过-50-mb"></a>
 
 <a id="agent-error-413-requestentitytoolarge"></a>
 
-### RequestEntityTooLarge
+<a id="requestentitytoolarge"></a>
+
+#### multipart 请求体超过 50 MB
+
+RequestEntityTooLarge
 
 **适用范围：** Sandbox API
 
-**原因：** multipart 请求体超过 50 MB。
-
-<a id="415"></a>
+<a id="415-不支持的媒体类型"></a>
 
 <a id="http-415"></a>
 
-## 415
+<a id="415"></a>
+
+## 415 不支持的媒体类型
 
 Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/form-data`。
 
-<a id="11900014"></a>
+<a id="文件类型不被允许"></a>
 
 <a id="agent-error-415-11900014"></a>
 
-### 11900014
+<a id="11900014"></a>
+
+#### 文件类型不被允许
+
+11900014
 
 **适用范围：** Sandbox API
 
-**原因：** 文件类型不被允许。
-
-<a id="11900019"></a>
+<a id="视频格式不支持"></a>
 
 <a id="agent-error-415-11900019"></a>
 
-### 11900019
+<a id="11900019"></a>
+
+#### 视频格式不支持
+
+11900019
 
 **适用范围：** Sandbox API
 
-**原因：** 视频格式不支持。
-
-<a id="429"></a>
+<a id="429-限流-额度或计费限制"></a>
 
 <a id="http-429"></a>
 
-## 429
+<a id="429"></a>
 
-<a id="throttling"></a>
+## 429 限流、额度或计费限制
+
+<a id="接口调用触发限流"></a>
+
+<a id="86886acaa2hce"></a>
+
+<a id="requests-throttling-triggered"></a>
 
 <a id="5ca0afb383zeh"></a>
 
 <a id="429-throttling"></a>
 
-### Throttling
+<a id="throttling"></a>
 
-<a id="requests-throttling-triggered"></a>
+#### 接口调用触发限流
 
-<a id="86886acaa2hce"></a>
-
-#### Requests throttling triggered.
-
-**原因：** 接口调用触发限流。
+ThrottlingRequests throttling triggered.
 
 **解决方案：** 请降低调用频率或稍后重试。
 
-<a id="too-many-fine-tune-job-in-running-please-retry-later-only-20-fine-tune-job-in-running-or-succeeded-allowed-per-user"></a>
+<a id="资源的创建触发平台限制"></a>
 
 <a id="d2b66090a4yee"></a>
 
-#### Too many fine-tune job in running, please retry later. / Only 20 fine-tune job in running or succeeded allowed per user.
+<a id="too-many-fine-tune-job-in-running-please-retry-later-only-20-fine-tune-job-in-running-or-succeeded-allowed-per-user"></a>
 
-**原因：** 资源的创建触发平台限制。
+#### 资源的创建触发平台限制
+
+ThrottlingToo many fine-tune job in running, please retry later. / Only 20 fine-tune job in running or succeeded allowed per user.
 
 **解决方案：** 可以删除不再使用的模型。如需提高并发量或保留更多模型，请联系商务经理进行申请提额。
 
-<a id="too-many-requests-in-route-please-try-again-later"></a>
+<a id="请求过多触发限流"></a>
 
 <a id="f8f289b6f1f7t"></a>
 
-#### Too many requests in route. Please try again later.
+<a id="too-many-requests-in-route-please-try-again-later"></a>
 
-**原因**：请求过多触发限流。
+#### 请求过多触发限流
 
-**解决方案**：请稍后重试。
+ThrottlingToo many requests in route. Please try again later.
 
-<a id="all-models-are-temporarily-rate-limited-please-try-again-in-a-few-minutes"></a>
+**解决方案：**请稍后重试。
+
+<a id="客户端可用的所有模型均触发限流"></a>
 
 <a id="all-models-rate-limited"></a>
 
-#### All models are temporarily rate-limited. Please try again in a few minutes.
+<a id="all-models-are-temporarily-rate-limited-please-try-again-in-a-few-minutes"></a>
+
+#### 客户端可用的所有模型均触发限流
+
+ThrottlingAll models are temporarily rate-limited. Please try again in a few minutes.
 
 **原因：** 当使用 Coding Plan 等通过客户端（如 Claude Code）调用多个模型的场景时，若所有可用模型均触发 429 限流，客户端会聚合返回此提示。底层对应的百炼服务端错误码为 Throttling.RateQuota 或 Throttling.AllocationQuota。
 
@@ -4053,213 +4571,221 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 -   降低请求并发数，避免短时间内发送过多请求。
 -   如需更高调用频率，可参考[限流](rate-limit.md)申请提额。
 
-<a id="throttling-ratequota-limitrequests-limit-requests-resourceexhausted-too-many-requests"></a>
+<a id="调用频率-rps-rpm-触发限流"></a>
+
+<a id="rate_limit"></a>
+
+<a id="you-have-exceeded-your-request-limit-requests-rate-limit-exceeded-please-try-again-later-you-exceeded-your-current-requests-list"></a>
 
 <a id="5ed5532c85ckv"></a>
 
 <a id="429-throttling-ratequota-limitrequests-limit-requests-resourceexhausted-too-many-requests"></a>
 
-### Throttling.RateQuota/LimitRequests/limit\_requests/ResourceExhausted/Too many requests
+<a id="throttling-ratequota-limitrequests-limit-requests-resourceexhausted-too-many-requests"></a>
 
-<a id="you-have-exceeded-your-request-limit-requests-rate-limit-exceeded-please-try-again-later-you-exceeded-your-current-requests-list"></a>
+#### 调用频率（RPS/RPM）触发限流
 
-<a id="rate_limit"></a>
-
-#### You have exceeded your request limit./Requests rate limit exceeded, please try again later. /You exceeded your current requests list.
-
-**原因：** 调用频率（RPS/RPM）触发限流。
+Throttling.RateQuota/LimitRequests/limit\_requests/ResourceExhausted/Too many requestsYou have exceeded your request limit./Requests rate limit exceeded, please try again later. /You exceeded your current requests list.
 
 **解决方案：** 请参考[限流](rate-limit.md)，控制调用频率。如需提升调用频率上限，请联系商务经理申请。
 
-**说明：** 若单次调用即返回 429，请检查请求头是否设置了 `X-DashScope-Async: enable`。部分模型（如 `qwen-image-3.0-pro`）不支持异步调用，设置该请求头时即使单次请求也会返回 429。请移除 `X-DashScope-Async` 请求头，或将其值设为 `disable`，然后使用同步调用重试。详情请参见本文档中“**403-**AccessDenied/access\_denied”下“**Current user api does not support asynchronous calls.**”条目。
+**说明：** 若单次调用即返回 429，请检查请求头是否设置了 `X-DashScope-Async: enable`。部分模型（如 `qwen-image-3.0-pro`）不支持异步调用，设置该请求头时即使单次请求也会返回 429。请移除 `X-DashScope-Async` 请求头，或将其值设为 `disable`，然后使用同步调用重试。详情请参见[不支持异步调用](#65b6af3dafigq)。
 
-<a id="throttling-burstrate-limit-burst-rate"></a>
+<a id="调用频率骤增触发系统稳定性保护"></a>
+
+<a id="ab8a2d94ec57g"></a>
+
+<a id="request-rate-increased-too-quickly-to-ensure-system-stability-please-adjust-your-client-logic-to-scale-requests-more-smoothly-over-time"></a>
 
 <a id="6d23103c75skz"></a>
 
 <a id="429-throttling-burstrate-limit-burst-rate"></a>
 
-### Throttling.BurstRate/limit\_burst\_rate
+<a id="throttling-burstrate-limit-burst-rate"></a>
 
-<a id="request-rate-increased-too-quickly-to-ensure-system-stability-please-adjust-your-client-logic-to-scale-requests-more-smoothly-over-time"></a>
+#### 调用频率骤增触发系统稳定性保护
 
-<a id="ab8a2d94ec57g"></a>
+Throttling.BurstRate/limit\_burst\_rateRequest rate increased too quickly. To ensure system stability, please adjust your client logic to scale requests more smoothly over time.
 
-#### Request rate increased too quickly. To ensure system stability, please adjust your client logic to scale requests more smoothly over time.
+**原因：**在未达到限流条件时，调用频率骤增，触发系统稳定性保护机制。
 
-**原因**：在未达到限流条件时，调用频率骤增，触发系统稳定性保护机制。
+**解决方案：**建议优化客户端调用逻辑，采用平滑请求策略（如匀速调度、指数退避或请求队列缓冲），将请求均匀分散在时间窗口内，避免瞬时高峰。如需提升调用频率上限，请联系商务经理申请。
 
-**解决方案**：建议优化客户端调用逻辑，采用平滑请求策略（如匀速调度、指数退避或请求队列缓冲），将请求均匀分散在时间窗口内，避免瞬时高峰。如需提升调用频率上限，请联系商务经理申请。
+<a id="每秒钟或每分钟消耗token数-tps-tpm-触发限流"></a>
 
-<a id="throttling-allocationquota-insufficient-quota"></a>
+<a id="token_limit"></a>
+
+<a id="allocated-quota-exceeded-please-increase-your-quota-limit-you-exceeded-your-current-quota-please-check-your-plan-and-billing-details"></a>
 
 <a id="02f52a91cb53j"></a>
 
 <a id="429-throttling-allocationquota-insufficient-quota"></a>
 
-### Throttling.AllocationQuota/insufficient\_quota
+<a id="throttling-allocationquota-insufficient-quota"></a>
 
-<a id="allocated-quota-exceeded-please-increase-your-quota-limit-you-exceeded-your-current-quota-please-check-your-plan-and-billing-details"></a>
+#### 每秒钟或每分钟消耗Token数（TPS/TPM）触发限流
 
-<a id="token_limit"></a>
-
-#### Allocated quota exceeded, please increase your quota limit./ You exceeded your current quota, please check your plan and billing details.
-
-**原因：** 每秒钟或每分钟消耗Token数（TPS/TPM）触发限流。
+Throttling.AllocationQuota/insufficient\_quotaAllocated quota exceeded, please increase your quota limit./ You exceeded your current quota, please check your plan and billing details.
 
 **解决方案：** 前往[限流](rate-limit.md)文档查看模型限流条件并调整调用策略；如果默认额度无法满足业务需求，请联系商务经理申请提额。
 
 > 可参考[FAQ](rate-limit.md#d1688da3e3egs)避免触发限流。
 
-<a id="too-many-requests-batch-requests-are-being-throttled-due-to-system-capacity-limits-please-try-again-later"></a>
+<a id="batch请求过多触发限流"></a>
 
 <a id="ad754f35c4dj2"></a>
 
-#### Too many requests. Batch requests are being throttled due to system capacity limits. Please try again later.
+<a id="too-many-requests-batch-requests-are-being-throttled-due-to-system-capacity-limits-please-try-again-later"></a>
 
-**原因：** Batch请求过多触发限流。
+#### Batch请求过多触发限流
+
+Throttling.AllocationQuota/insufficient\_quotaToo many requests. Batch requests are being throttled due to system capacity limits. Please try again later.
 
 **解决方案：** 暂时无法处理您的请求，请稍后再进行重试。
 
-<a id="free-allocated-quota-exceeded-2"></a>
+<a id="免费额度已到期或耗尽-且该模型暂不支持按量计费"></a>
 
 <a id="2c77a3ab9244i"></a>
 
-#### Free allocated quota exceeded.
+<a id="free-allocated-quota-exceeded-2"></a>
 
-**原因：** 免费额度已到期或耗尽，且该模型暂不支持按量计费。
+#### 免费额度已到期或耗尽，且该模型暂不支持按量计费
+
+Throttling.AllocationQuota/insufficient\_quotaFree allocated quota exceeded.
 
 **解决方案：** 使用其它模型替换，例如：千问Audio模型额度耗尽，可使用[非实时（Qwen-Omni）](../model-experience/omni-modal/qwen-omni.md)模型。
 
-<a id="maximum-voice-clone-voice-limit-exceeded"></a>
+<a id="使用qwen-tts声音复刻时-超过主账号可用的音色数目上限-2"></a>
 
 <a id="fef6888787hzq"></a>
 
-#### Maximum voice-clone voice limit exceeded.
+<a id="maximum-voice-clone-voice-limit-exceeded"></a>
 
-**原因：** 使用Qwen-TTS声音复刻时，超过主账号可用的音色数目上限。
+#### 使用Qwen-TTS声音复刻时，超过主账号可用的音色数目上限
+
+Throttling.AllocationQuota/insufficient\_quotaMaximum voice-clone voice limit exceeded.
 
 **解决方案：** 请[删除](https://help.aliyun.com/zh/model-studio/qwen-tts-voice-cloning)一部分音色。
 
-<a id="throttling-concurrency"></a>
+<a id="当前并发请求数超出平台动态分配的上限"></a>
+
+<a id="throttling-concurrency-h3"></a>
+
+<a id="too-many-concurrent-requests"></a>
 
 <a id="throttling-concurrency-h2"></a>
 
 <a id="429-throttling-concurrency"></a>
 
-### Throttling.Concurrency
+<a id="throttling-concurrency"></a>
 
-<a id="too-many-concurrent-requests"></a>
+#### 当前并发请求数超出平台动态分配的上限
 
-<a id="throttling-concurrency-h3"></a>
-
-#### Too many concurrent requests.
-
-**原因：** 当前并发请求数超出平台动态分配的上限。
+Throttling.ConcurrencyToo many concurrent requests.
 
 **解决方案：** 等待片刻后重试即可。平台会根据整体资源负载动态调整并发上限，高峰时段可能触发此限制。如需提升并发请求数上限，请联系商务经理申请。
 
-<a id="throttling-serviceoverloaded"></a>
+<a id="网络资源目前处于过载状态-暂时无法处理您的请求"></a>
+
+<a id="throttling-service-overloaded-msg"></a>
+
+<a id="internalerror-algo-an-error-occurred-in-model-serving-error-message-is-too-many-requests"></a>
 
 <a id="throttling-service-overloaded"></a>
 
 <a id="429-throttling-serviceoverloaded"></a>
 
-### Throttling.ServiceOverloaded
+<a id="throttling-serviceoverloaded"></a>
 
-<a id="internalerror-algo-an-error-occurred-in-model-serving-error-message-is-too-many-requests"></a>
+#### 网络资源目前处于过载状态，暂时无法处理您的请求
 
-<a id="throttling-service-overloaded-msg"></a>
-
-#### InternalError.Algo: An error occurred in model serving, error message is: \[Too many requests.\]
-
-**原因：** 网络资源目前处于过载状态，暂时无法处理您的请求。
+Throttling.ServiceOverloadedInternalError.Algo: An error occurred in model serving, error message is: \[Too many requests.\]
 
 **解决方案：** 请稍后再试。
 
-<a id="throttling-resourceexhausted"></a>
+<a id="网络资源目前处于饱和状态-暂时无法处理您的请求"></a>
+
+<a id="throttling-resource-exhausted-msg"></a>
+
+<a id="internalerror-algo-an-error-occurred-in-model-serving-error-message-is-too-many-requests-2"></a>
 
 <a id="throttling-resource-exhausted"></a>
 
 <a id="429-throttling-resourceexhausted"></a>
 
-### Throttling.ResourceExhausted
+<a id="throttling-resourceexhausted"></a>
 
-<a id="internalerror-algo-an-error-occurred-in-model-serving-error-message-is-too-many-requests-2"></a>
+#### 网络资源目前处于饱和状态，暂时无法处理您的请求
 
-<a id="throttling-resource-exhausted-msg"></a>
-
-#### InternalError.Algo: An error occurred in model serving, error message is: \[Too many requests.\]
-
-**原因：** 网络资源目前处于饱和状态，暂时无法处理您的请求。
+Throttling.ResourceExhaustedInternalError.Algo: An error occurred in model serving, error message is: \[Too many requests.\]
 
 **解决方案：** 请稍后再试。
 
-<a id="commoditynotpurchased"></a>
+<a id="业务空间未订购"></a>
+
+<a id="5b71f88164esm"></a>
+
+<a id="commodity-has-not-purchased-yet"></a>
 
 <a id="21660e7f18lo0"></a>
 
 <a id="429-commoditynotpurchased"></a>
 
-### CommodityNotPurchased
+<a id="commoditynotpurchased"></a>
 
-<a id="commodity-has-not-purchased-yet"></a>
+#### 业务空间未订购
 
-<a id="5b71f88164esm"></a>
-
-#### Commodity has not purchased yet.
-
-**原因：** 业务空间未订购。
+CommodityNotPurchasedCommodity has not purchased yet.
 
 **解决方案：** 请先订购业务空间服务。
 
-<a id="prepaidbilloverdue"></a>
+<a id="业务空间预付费账单到期"></a>
+
+<a id="4884b2a2c3xem"></a>
+
+<a id="the-prepaid-bill-is-overdue"></a>
 
 <a id="a6077d9e71ljf"></a>
 
 <a id="429-prepaidbilloverdue"></a>
 
-### PrepaidBillOverdue
+<a id="prepaidbilloverdue"></a>
 
-<a id="the-prepaid-bill-is-overdue"></a>
+#### 业务空间预付费账单到期
 
-<a id="4884b2a2c3xem"></a>
+PrepaidBillOverdueThe prepaid bill is overdue.
 
-#### The prepaid bill is overdue.
+<a id="模型推理商品已失效"></a>
 
-**原因：** 业务空间预付费账单到期。
+<a id="23bb8a9992qix"></a>
 
-<a id="postpaidbilloverdue"></a>
+<a id="the-postpaid-bill-is-overdue"></a>
 
 <a id="187530dff3ojs"></a>
 
 <a id="429-postpaidbilloverdue"></a>
 
-### PostpaidBillOverdue
+<a id="postpaidbilloverdue"></a>
 
-<a id="the-postpaid-bill-is-overdue"></a>
+#### 模型推理商品已失效
 
-<a id="23bb8a9992qix"></a>
+PostpaidBillOverdueThe postpaid bill is overdue.
 
-#### The postpaid bill is overdue.
+<a id="您在预算管理中设置的预算额度已用尽-且开启了-达预算即停"></a>
 
-**原因：** 模型推理商品已失效。
+<a id="budget-exhausted-msg"></a>
 
-<a id="budgetlimitexceeded"></a>
+<a id="the-budget-configured-in-budget-management-has-been-exhausted-you-will-be-unable-to-make-further-api-calls-until-the-budget-limit-is-increased-or-reset"></a>
 
 <a id="budget-exhausted"></a>
 
 <a id="429-budgetlimitexceeded"></a>
 
-### BudgetLimitExceeded
+<a id="budgetlimitexceeded"></a>
 
-<a id="the-budget-configured-in-budget-management-has-been-exhausted-you-will-be-unable-to-make-further-api-calls-until-the-budget-limit-is-increased-or-reset"></a>
+#### 您在预算管理中设置的预算额度已用尽，且开启了“达预算即停”
 
-<a id="budget-exhausted-msg"></a>
-
-#### The budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset.
-
-**原因：** 您在[预算管理](../test-1/budget-management.md)中设置的预算额度已用尽，且开启了“达预算即停”。
+BudgetLimitExceededThe budget configured in Budget Management has been exhausted. You will be unable to make further API calls until the budget limit is increased or reset.
 
 **解决方案：** 在[预算管理](https://bailian.console.aliyun.com/cn-beijing/costing-balance/budget)页面提高预算额度或关闭“达预算即停”，即可恢复调用。
 
@@ -4267,125 +4793,143 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 >
 > 服务停止存在一定延迟，延迟时段内产生的费仍将正常收取。若已达预算阈值触发停机后，又发放了免费额度，停机不会自动恢复，需手动调整预算阈值。
 
-<a id="quota-exceeded"></a>
+**相关文档：** [预算管理](../test-1/budget-management.md)
+
+<a id="超出租户配额"></a>
 
 <a id="agent-error-429-quota-exceeded"></a>
 
-### QUOTA\_EXCEEDED
+<a id="quota-exceeded"></a>
+
+#### 超出租户配额
+
+QUOTA\_EXCEEDED
 
 **适用范围：** RAG API
 
-**原因：** 超出租户配额。
-
-<a id="rate-limited"></a>
+<a id="接口限流"></a>
 
 <a id="agent-error-429-rate-limited"></a>
 
-### RATE\_LIMITED
+<a id="rate-limited"></a>
+
+#### 接口限流
+
+RATE\_LIMITED
 
 **适用范围：** RAG API
 
-**原因：** 接口限流。
-
-<a id="430"></a>
+<a id="430-音频文件异常"></a>
 
 <a id="http-430"></a>
 
-## 430
+<a id="430"></a>
 
-<a id="audio-decodererror-2"></a>
+## 430 音频文件异常
+
+<a id="cosyvoice声音复刻音频文件解码失败"></a>
+
+<a id="a074390f8decc"></a>
+
+<a id="decoder-audio-file-failed-2"></a>
 
 <a id="af8063ee6cz1q"></a>
 
 <a id="430-audio-decodererror"></a>
 
-### Audio.DecoderError
+<a id="audio-decodererror-2"></a>
 
-<a id="decoder-audio-file-failed-2"></a>
+#### CosyVoice声音复刻音频文件解码失败
 
-<a id="a074390f8decc"></a>
+Audio.DecoderErrorDecoder audio file failed.
 
-#### Decoder audio file failed.
+**解决方案：**建议通过工具（如ffprobe、mediainfo）或命令（如Linux/macOS的file命令）确认音频文件的实际编码格式，以确保符合要求。
 
-**原因**：[CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)音频文件解码失败。
+**相关文档：** [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)
 
-**解决方案**：建议通过工具（如ffprobe、mediainfo）或命令（如Linux/macOS的file命令）确认音频文件的实际编码格式，以确保符合要求。
+<a id="cosyvoice声音复刻音频文件大小超限"></a>
 
-<a id="audio-filesizeexceed"></a>
+<a id="724c82d84eqig"></a>
+
+<a id="file-too-large"></a>
 
 <a id="33fbadd9e3lk0"></a>
 
 <a id="430-audio-filesizeexceed"></a>
 
-### Audio.FileSizeExceed
+<a id="audio-filesizeexceed"></a>
 
-<a id="file-too-large"></a>
+#### CosyVoice声音复刻音频文件大小超限
 
-<a id="724c82d84eqig"></a>
-
-#### File too large
-
-**原因：** [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)音频文件大小超限。
+Audio.FileSizeExceedFile too large
 
 **解决方案：** 用于声音复刻的音频文件需10M以内。
 
-<a id="audio-audiorateerror-2"></a>
+**相关文档：** [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)
+
+<a id="cosyvoice声音复刻音频文件采样率不支持"></a>
+
+<a id="3ebbf2edc9tz5"></a>
+
+<a id="file-sample-rate-unsupported-2"></a>
 
 <a id="077dc8bd08klb"></a>
 
 <a id="430-audio-audiorateerror"></a>
 
-### Audio.AudioRateError
+<a id="audio-audiorateerror-2"></a>
 
-<a id="file-sample-rate-unsupported-2"></a>
+#### CosyVoice声音复刻音频文件采样率不支持
 
-<a id="3ebbf2edc9tz5"></a>
-
-#### File sample rate unsupported
-
-**原因：** [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)音频文件采样率不支持。
+Audio.AudioRateErrorFile sample rate unsupported
 
 **解决方案：** 采样率设置为16KHz及以上。
 
-<a id="audio-audiosilenterror-2"></a>
+**相关文档：** [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)
+
+<a id="cosyvoice声音复刻音频文件为静音或非静音长度过短-2"></a>
+
+<a id="b5f7b12fd0ela"></a>
+
+<a id="silent-file-unsupported"></a>
 
 <a id="723c061282ofd"></a>
 
 <a id="430-audio-audiosilenterror"></a>
 
-### Audio.AudioSilentError
+<a id="audio-audiosilenterror-2"></a>
 
-<a id="silent-file-unsupported"></a>
+#### CosyVoice声音复刻音频文件为静音或非静音长度过短
 
-<a id="b5f7b12fd0ela"></a>
-
-#### Silent file unsupported.
-
-**原因：**[CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)音频文件为静音或非静音长度过短。
+Audio.AudioSilentErrorSilent file unsupported.
 
 **解决方案：** 音频时长应尽量控制在 10~15 秒之间，并包含至少一段超过 5 秒的连续语音。
 
-<a id="500"></a>
+**相关文档：** [CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)
+
+<a id="500-服务处理失败"></a>
 
 <a id="http-500"></a>
 
-## 500
+<a id="500"></a>
 
-<a id="internalerror-internal-error"></a>
+## 500 服务处理失败
+
+<a id="内部错误"></a>
+
+<a id="6a5edac3397ed"></a>
+
+<a id="an-internal-error-has-occured-please-try-again-later-or-contact-service-support"></a>
 
 <a id="bd2637cca0gx8"></a>
 
 <a id="500-internalerror-internal-error"></a>
 
-### InternalError/internal\_error
+<a id="internalerror-internal-error"></a>
 
-<a id="an-internal-error-has-occured-please-try-again-later-or-contact-service-support"></a>
+#### 内部错误
 
-<a id="6a5edac3397ed"></a>
-
-#### An internal error has occured, please try again later or contact service support.
-
-**原因：** 内部错误。
+InternalError/internal\_errorAn internal error has occured, please try again later or contact service support.
 
 **解决方案：**
 
@@ -4397,138 +4941,155 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
     -   录音文件URL无法访问，请按照[CosyVoice声音复刻/设计API](https://help.aliyun.com/zh/model-studio/cosyvoice-clone-design-api)中的说明操作后重试。
     -   录音文件时长过长。尽量选择10~15秒的录音。录音时请确保朗读连贯，并包含至少一段超过 5 秒的连续语音。
 
-<a id="internal-server-error"></a>
+<a id="内部算法错误"></a>
 
 <a id="070f11f6b8g7l"></a>
 
-#### Internal server error!
+<a id="internal-server-error"></a>
 
-**原因：** 内部算法错误。
+#### 内部算法错误
+
+InternalError/internal\_errorInternal server error!
 
 **解决方案：** 请稍后重试。
 
-<a id="audio-preprocess-server-error"></a>
+<a id="cosyvoice-声音复刻的录音文件预处理失败"></a>
 
 <a id="3c38cea088hsh"></a>
 
-#### audio preprocess server error
+<a id="audio-preprocess-server-error"></a>
+
+#### CosyVoice 声音复刻的录音文件预处理失败
+
+InternalError/internal\_erroraudio preprocess server error
 
 使用[CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)：
 
--   **原因：**音频文件不规范，比如声音本身有问题，有杂音或者声音忽高忽低。
-    
-    **解决方案**：请参见[录音操作指南](https://help.aliyun.com/zh/model-studio/recording-guide)录音后重试。
-    
--   **原因**：录音文件URL无法访问，
-    
-    **解决方案**：请按照[CosyVoice声音复刻/设计API](https://help.aliyun.com/zh/model-studio/cosyvoice-clone-design-api)中的说明操作后重试。
-    
--   **原因**：录音文件时长过长。
-    
-    **解决方案**：尽量选择10~15秒的录音。录音时请确保朗读连贯，并包含至少一段超过 5 秒的连续语音。
-    
+**原因：** 音频文件不规范，例如录音有杂音、音量忽高忽低或人声不清晰。
 
-<a id="request-asr-failed"></a>
+**解决方案：**请参见[录音操作指南](https://help.aliyun.com/zh/model-studio/recording-guide)录音后重试。
+
+**原因：** 录音文件的 URL 无法访问。
+
+**解决方案：**请按照[CosyVoice声音复刻/设计API](https://help.aliyun.com/zh/model-studio/cosyvoice-clone-design-api)中的说明操作后重试。
+
+**原因：** 录音时长过长。
+
+**解决方案：**尽量选择10~15秒的录音。录音时请确保朗读连贯，并包含至少一段超过 5 秒的连续语音。
+
+<a id="cosyvoice-复刻录音缺少有效人声或噪声过大"></a>
 
 <a id="febd7a6a526lu"></a>
 
-#### request asr failed
+<a id="request-asr-failed"></a>
+
+#### CosyVoice 复刻录音缺少有效人声或噪声过大
+
+InternalError/internal\_errorrequest asr failed
 
 **原因：**使用[CosyVoice声音复刻](https://help.aliyun.com/zh/model-studio/voice-replica-1)时，音频文件不规范，未包含有效人声或声音不清晰，杂音大。
 
-**解决方案**：请参见[录音操作指南](https://help.aliyun.com/zh/model-studio/recording-guide)录音后重试。
+**解决方案：**请参见[录音操作指南](https://help.aliyun.com/zh/model-studio/recording-guide)录音后重试。
 
-<a id="remote-cancelled-grpc-stream"></a>
+<a id="语音合成中使用的音色不存在"></a>
 
 <a id="b4e2a1c7d9rcs"></a>
 
-#### Remote cancelled grpc stream.
+<a id="remote-cancelled-grpc-stream"></a>
 
-**原因：** 语音合成中使用的音色不存在。
+#### 语音合成中使用的音色不存在
+
+InternalError/internal\_errorRemote cancelled grpc stream.
 
 **解决方案：** 请检查`voice`参数，确保指定了正确的音色名称。可用音色请参见[实时语音合成（Qwen-Audio-TTS/CosyVoice）](../../model-api-reference/realtime-api-directory/realtime-tts-model-apis/cosyvoice-large-model-for-speech-synthesis.md)。
 
-<a id="an-internal-error-has-occurred-please-try-again-later"></a>
+<a id="内部错误-2"></a>
 
 <a id="agent-message-500-internalerror-parsex"></a>
 
-#### An internal error has occurred, please try again later.
+<a id="an-internal-error-has-occurred-please-try-again-later"></a>
+
+#### 内部错误
+
+InternalError/internal\_errorAn internal error has occurred, please try again later.
 
 **适用范围：** ParseX API
 
-**原因：** 内部错误。
+<a id="文件上传失败"></a>
 
-<a id="internalerror-fileupload"></a>
+<a id="db9bd442198tm"></a>
+
+<a id="oss-upload-error"></a>
 
 <a id="138a10424ew8f"></a>
 
 <a id="500-internalerror-fileupload"></a>
 
-### InternalError.FileUpload
+<a id="internalerror-fileupload"></a>
 
-<a id="oss-upload-error"></a>
+#### 文件上传失败
 
-<a id="db9bd442198tm"></a>
-
-#### oss upload error.
-
-**原因：** 文件上传失败。
+InternalError.FileUploadoss upload error.
 
 **解决方案：** 请检查OSS配置和网络。
 
-<a id="internalerror-upload"></a>
+<a id="生成结果上传失败"></a>
+
+<a id="06735d277azf7"></a>
+
+<a id="failed-to-upload-result"></a>
 
 <a id="2121a68cf3myr"></a>
 
 <a id="500-internalerror-upload"></a>
 
-### InternalError.Upload
+<a id="internalerror-upload"></a>
 
-<a id="failed-to-upload-result"></a>
+#### 生成结果上传失败
 
-<a id="06735d277azf7"></a>
-
-#### Failed to upload result.
-
-**原因：** 生成结果上传失败。
+InternalError.UploadFailed to upload result.
 
 **解决方案：** 请检查存储配置或稍后重试。
 
-<a id="internalerror-algo"></a>
+<a id="服务异常"></a>
+
+<a id="6f02ee53cc185"></a>
+
+<a id="inference-internal-error"></a>
 
 <a id="67efd50170pur"></a>
 
 <a id="500-internalerror-algo"></a>
 
-### InternalError.Algo
+<a id="internalerror-algo"></a>
 
-<a id="inference-internal-error"></a>
+#### 服务异常
 
-<a id="6f02ee53cc185"></a>
-
-#### inference internal error.
-
-**原因：** 服务异常。
+InternalError.Algoinference internal error.
 
 **解决方案：** 请先尝试重试，排除偶发情况。
 
-<a id="expecting-delimiter-line-x-column-xxx-char-xxx"></a>
+<a id="模型生成的json数据不合法-无法正常发起工具调用"></a>
 
 <a id="7701da53dex3y"></a>
 
-#### Expecting ',' delimiter: line x column xxx (char xxx)
+<a id="expecting-delimiter-line-x-column-xxx-char-xxx"></a>
 
-**原因：** 模型生成的JSON数据不合法，无法正常发起工具调用。
+#### 模型生成的JSON数据不合法，无法正常发起工具调用
+
+InternalError.AlgoExpecting ',' delimiter: line x column xxx (char xxx)
 
 **解决方案：** 建议更换最新的模型或优化提示词后重试。
 
-<a id="missing-content-length-of-multimodal-url"></a>
+<a id="url请求的响应头信息缺失content-length字段"></a>
 
 <a id="1cdd8405c6l7m"></a>
 
-#### Missing Content-Length of multimodal url.
+<a id="missing-content-length-of-multimodal-url"></a>
 
-**原因：** URL请求的响应头信息缺失`Content-Length`字段。
+#### URL请求的响应头信息缺失`Content-Length`字段
+
+InternalError.AlgoMissing Content-Length of multimodal url.
 
 **解决方案：** 如果问题无法解决，请尝试使用其他图片链接。
 
@@ -4542,227 +5103,249 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 4.  将图片的URL输入到地址栏并访问。
 5.  找到对应的请求，查看Headers部分，在“响应头”（Response Headers）部分中查找Content-Length字段
 
-<a id="an-error-occurred-in-model-serving-error-message-is-request-rejected-by-inference-engine"></a>
+<a id="模型服务底层服务器出现错误"></a>
 
 <a id="954d7ba104zwb"></a>
 
-#### An error occurred in model serving, error message is: \[Request rejected by inference engine!\]
+<a id="an-error-occurred-in-model-serving-error-message-is-request-rejected-by-inference-engine"></a>
 
-**原因：** 模型服务底层服务器出现错误。
+#### 模型服务底层服务器出现错误
+
+InternalError.AlgoAn error occurred in model serving, error message is: \[Request rejected by inference engine!\]
 
 **解决方案：** 请稍后重试。
 
-<a id="an-internal-error-has-occured-during-algorithm-execution"></a>
+<a id="算法运行时发生错误"></a>
 
 <a id="207c14c28c7ws"></a>
 
-#### An internal error has occured during algorithm execution.
+<a id="an-internal-error-has-occured-during-algorithm-execution"></a>
 
-**原因：** 算法运行时发生错误。
+#### 算法运行时发生错误
+
+InternalError.AlgoAn internal error has occured during algorithm execution.
 
 **解决方案：** 请稍后重试。
 
-<a id="inference-error-inference-error"></a>
+<a id="推理发生错误"></a>
 
 <a id="e3af31c4beikv"></a>
 
-#### Inference error: Inference error.
+<a id="inference-error-inference-error"></a>
 
-**原因：** 推理发生错误。
+#### 推理发生错误
+
+InternalError.AlgoInference error: Inference error.
 
 **解决方案：** 请检查输入的图片文件是否有损坏或检查人物图片的质量（需包含完整清晰的人脸）。
 
-<a id="role-must-be-in-user-assistant"></a>
+<a id="在使用qwen-mt模型时-messages数组中包含了非-user角色的消息"></a>
 
 <a id="2f8c7576afnj6"></a>
 
-#### Role must be in \[user, assistant\]
+<a id="role-must-be-in-user-assistant"></a>
 
-**原因：** 在使用Qwen-MT模型时，messages数组中包含了非 `user`角色的消息。
+#### 在使用Qwen-MT模型时，messages数组中包含了非 `user`角色的消息
+
+InternalError.AlgoRole must be in \[user, assistant\]
 
 **解决方案：** 请确保messages数组中仅包含一个元素，且该元素必须是用户消息（User Message）。
 
-<a id="embedding-pipeline-error-xxx"></a>
+<a id="图像或视频预处理出错"></a>
 
 <a id="f8c84e45c65r1"></a>
 
-#### Embedding\_pipeline\_Error: xxx
+<a id="embedding-pipeline-error-xxx"></a>
 
-**原因：** 图像或视频预处理出错。
+#### 图像或视频预处理出错
+
+InternalError.AlgoEmbedding\_pipeline\_Error: xxx
 
 **解决方案：** 请确认上传的图片或视频及请求代码符合要求后重试。
 
-<a id="receive-batching-backend-response-failed"></a>
+<a id="服务内部错误"></a>
 
 <a id="a55b6c2005gf7"></a>
 
-#### Receive batching backend response failed!
+<a id="receive-batching-backend-response-failed"></a>
 
-**原因：** 服务内部错误。
+#### 服务内部错误
+
+InternalError.AlgoReceive batching backend response failed!
 
 **解决方案：** 请稍后重试。
 
-<a id="music-receive-batching-backend-response-failed"></a>
+<a id="使用fun-music模型时-服务超出并发限制"></a>
 
 <a id="f0a4b1c5d2d5b"></a>
 
-#### \[music\]Receive batching backend response failed!
+<a id="music-receive-batching-backend-response-failed"></a>
 
-**原因：** 使用Fun-Music模型时，服务超出并发限制。
+#### 使用Fun-Music模型时，服务超出并发限制
+
+InternalError.Algo\[music\]Receive batching backend response failed!
 
 **解决方案：** 请降低并发请求数量后重试。
 
-<a id="other-kinds-of-server-error"></a>
+<a id="使用fun-music模型时-系统内部未知异常"></a>
 
 <a id="c3d7e4f8a5a8e"></a>
 
-#### Other kinds of server error.
+<a id="other-kinds-of-server-error"></a>
 
-**原因：** 使用Fun-Music模型时，系统内部未知异常。
+#### 使用Fun-Music模型时，系统内部未知异常
+
+InternalError.AlgoOther kinds of server error.
 
 **解决方案：** 建议提供请求ID给技术人员排查。
 
-<a id="an-internal-error-has-occured-during-execution-please-try-again-later-or-contact-service-support-algorithm-process-error-inference-error-an-internal-error-occurs-during-computation-please-try-this-model-later"></a>
+<a id="内部算法错误-2"></a>
 
 <a id="9e36b3761e59v"></a>
 
-#### An internal error has occured during execution, please try again later or contact service support. / algorithm process error. / inference error. / An internal error occurs during computation, please try this model later.
+<a id="an-internal-error-has-occured-during-execution-please-try-again-later-or-contact-service-support-algorithm-process-error-inference-error-an-internal-error-occurs-during-computation-please-try-this-model-later"></a>
 
-**原因：** 内部算法错误。
+#### 内部算法错误
+
+InternalError.AlgoAn internal error has occured during execution, please try again later or contact service support. / algorithm process error. / inference error. / An internal error occurs during computation, please try this model later.
 
 **解决方案：** 请稍后重试。
 
-<a id="list-index-out-of-range"></a>
+<a id="messages-数组最后一位需为-user-message"></a>
 
 <a id="0e6937c788fpv"></a>
 
-#### list index out of range
+<a id="list-index-out-of-range"></a>
 
-**原因：** messages 数组最后一位需为 User Message。
+#### messages 数组最后一位需为 User Message
+
+InternalError.Algolist index out of range
 
 **解决方案：** 请调整`messages`数组的顺序，确保最后一个元素是 `{"role": "user", ...}`。
 
-<a id="internalerror-timeout"></a>
+<a id="异步任务提交后-在3小时内未返回结果-导致超时"></a>
+
+<a id="c5e29fcd28pep"></a>
+
+<a id="an-internal-timeout-error-has-occured-during-execution-please-try-again-later-or-contact-service-support"></a>
 
 <a id="1eb7e256d83v3"></a>
 
 <a id="500-internalerror-timeout"></a>
 
-### InternalError.Timeout
+<a id="internalerror-timeout"></a>
 
-<a id="an-internal-timeout-error-has-occured-during-execution-please-try-again-later-or-contact-service-support"></a>
+#### 异步任务提交后，在3小时内未返回结果，导致超时
 
-<a id="c5e29fcd28pep"></a>
-
-#### An internal timeout error has occured during execution, please try again later or contact service support.
-
-**原因：** 异步任务提交后，在3小时内未返回结果，导致超时。
+InternalError.TimeoutAn internal timeout error has occured during execution, please try again later or contact service support.
 
 **解决方案：** 请检查任务执行情况，或联系技术支持。
 
-<a id="internalerror-configuration"></a>
+<a id="服务端配置异常"></a>
+
+<a id="internal-configuration-h3"></a>
+
+<a id="internal-configuration-error"></a>
 
 <a id="internal-configuration-h2"></a>
 
 <a id="500-internalerror-configuration"></a>
 
-### InternalError.Configuration
+<a id="internalerror-configuration"></a>
 
-<a id="internal-configuration-error"></a>
+#### 服务端配置异常
 
-<a id="internal-configuration-h3"></a>
-
-#### Internal configuration error.
-
-**原因：** 服务端配置异常。
+InternalError.ConfigurationInternal configuration error.
 
 **解决方案：** 请稍后重试，或联系技术支持。
 
-<a id="internalerror-datainspection"></a>
+<a id="内容审核服务暂时不可用"></a>
+
+<a id="internal-data-inspection-h3"></a>
+
+<a id="content-moderation-service-unavailable"></a>
 
 <a id="internal-data-inspection-h2"></a>
 
 <a id="500-internalerror-datainspection"></a>
 
-### InternalError.DataInspection
+<a id="internalerror-datainspection"></a>
 
-<a id="content-moderation-service-unavailable"></a>
+#### 内容审核服务暂时不可用
 
-<a id="internal-data-inspection-h3"></a>
-
-#### Content moderation service unavailable.
-
-**原因：** 内容审核服务暂时不可用。
+InternalError.DataInspectionContent moderation service unavailable.
 
 **解决方案：** 请稍后重试。
 
-<a id="internalerror-translationfailed"></a>
+<a id="翻译处理失败"></a>
+
+<a id="internal-translation-failed-h3"></a>
+
+<a id="translation-failed"></a>
 
 <a id="internal-translation-failed-h2"></a>
 
 <a id="500-internalerror-translationfailed"></a>
 
-### InternalError.TranslationFailed
+<a id="internalerror-translationfailed"></a>
 
-<a id="translation-failed"></a>
+#### 翻译处理失败
 
-<a id="internal-translation-failed-h3"></a>
-
-#### Translation failed.
-
-**原因：** 翻译处理失败。
+InternalError.TranslationFailedTranslation failed.
 
 **解决方案：** 请稍后重试；如仍失败，请检查输入内容或联系技术支持。
 
-<a id="systemerror"></a>
+<a id="系统错误"></a>
+
+<a id="3e50e0f48doim"></a>
+
+<a id="an-system-error-has-occured-please-try-again-later"></a>
 
 <a id="50347c2acaf8t"></a>
 
 <a id="500-systemerror"></a>
 
-### SystemError
+<a id="systemerror"></a>
 
-<a id="an-system-error-has-occured-please-try-again-later"></a>
+#### 系统错误
 
-<a id="3e50e0f48doim"></a>
-
-#### An system error has occured, please try again later.
-
-**原因：** 系统错误。
+SystemErrorAn system error has occured, please try again later.
 
 **解决方案：** 请稍后重试。若您使用[调用百炼应用](../../application-api-reference/frameworks/spring-ai-alibaba/spring-ai-alibaba-integrate-llm-application.md)，请参照示例代码或说明文档，查看是否代码编写有误，若依然无法确定问题，加入[Spring AI Alibaba官网](https://java2ai.com/?spm=4347728f.638c0b20.0.0.23f87982NTcSMy)最下方提供的DING群，联系开发人员进行定位。
 
-<a id="modelservicefailed"></a>
+<a id="模型服务调用失败"></a>
+
+<a id="387f609641g32"></a>
+
+<a id="failed-to-request-model-service"></a>
 
 <a id="2a0b5c68fe7wl"></a>
 
 <a id="500-modelservicefailed"></a>
 
-### ModelServiceFailed
+<a id="modelservicefailed"></a>
 
-<a id="failed-to-request-model-service"></a>
+#### 模型服务调用失败
 
-<a id="387f609641g32"></a>
-
-#### Failed to request model service.
-
-**原因：** 模型服务调用失败。
+ModelServiceFailedFailed to request model service.
 
 **解决方案：** 请稍后重试。
 
-<a id="requesttimeout"></a>
+<a id="请求超时或语音识别长时间未收到有效音频"></a>
+
+<a id="response-time-out"></a>
+
+<a id="request-timed-out-please-try-again-later-response-timeout-i-o-error-on-post-request-for-https-dashscope-aliyuncs-com-compatible-mode-v1-chat-completions-timeout"></a>
 
 <a id="4b8a2c0eddbn6"></a>
 
 <a id="500-requesttimeout"></a>
 
-### RequestTimeOut
+<a id="requesttimeout"></a>
 
-<a id="request-timed-out-please-try-again-later-response-timeout-i-o-error-on-post-request-for-https-dashscope-aliyuncs-com-compatible-mode-v1-chat-completions-timeout"></a>
+#### 请求超时或语音识别长时间未收到有效音频
 
-<a id="response-time-out"></a>
-
-#### Request timed out, please try again later. / Response timeout! / I/O error on POST request for "[](https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions)[https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions](https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions)": timeout
+RequestTimeOutRequest timed out, please try again later. / Response timeout! / I/O error on POST request for "[](https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions)[https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions](https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions)": timeout
 
 **原因：**
 
@@ -4778,181 +5361,189 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 > 调用千问模型时，响应体中会将已生成的内容返回，不再报超时错误。详情请参见[文本生成](../model-experience/text-generation-model/text-generation.md#11241147efwpm)。
 
-<a id="responsetimeout"></a>
+<a id="使用fun-music模型时-内部执行超时"></a>
+
+<a id="c7d1e8f2a9a2y"></a>
+
+<a id="response-stream-timeout"></a>
 
 <a id="b6c0d7e1f8z1x"></a>
 
 <a id="500-responsetimeout"></a>
 
-### ResponseTimeout
+<a id="responsetimeout"></a>
 
-<a id="response-stream-timeout"></a>
+#### 使用Fun-Music模型时，内部执行超时
 
-<a id="c7d1e8f2a9a2y"></a>
-
-#### Response stream timeout
-
-**原因：** 使用Fun-Music模型时，内部执行超时。
+ResponseTimeoutResponse stream timeout
 
 **解决方案：** 建议进行重试调用。
 
-<a id="invokepluginfailed"></a>
+<a id="插件调用失败"></a>
+
+<a id="fd04ab20262zm"></a>
+
+<a id="failed-to-invoke-plugin"></a>
 
 <a id="798a834394yx9"></a>
 
 <a id="500-invokepluginfailed"></a>
 
-### InvokePluginFailed
+<a id="invokepluginfailed"></a>
 
-<a id="failed-to-invoke-plugin"></a>
+#### 插件调用失败
 
-<a id="fd04ab20262zm"></a>
-
-#### Failed to invoke plugin.
-
-**原因：** 插件调用失败。
+InvokePluginFailedFailed to invoke plugin.
 
 **解决方案：** 请检查插件配置和可用性。
 
-<a id="appprocessfailed"></a>
+<a id="应用流程处理失败"></a>
+
+<a id="9fe3b91164ads"></a>
+
+<a id="failed-to-proceed-application-request"></a>
 
 <a id="ec69a32d2bkut"></a>
 
 <a id="500-appprocessfailed"></a>
 
-### AppProcessFailed
+<a id="appprocessfailed"></a>
 
-<a id="failed-to-proceed-application-request"></a>
+#### 应用流程处理失败
 
-<a id="9fe3b91164ads"></a>
-
-#### Failed to proceed application request.
-
-**原因：** 应用流程处理失败。
+AppProcessFailedFailed to proceed application request.
 
 **解决方案：** 请检查应用配置和流程节点。
 
-<a id="rewritefailed"></a>
+<a id="调用改写prompt的大模型失败"></a>
+
+<a id="260bd75c37rnk"></a>
+
+<a id="failed-to-rewrite-content-for-prompt"></a>
 
 <a id="8bd8508b625me"></a>
 
 <a id="500-rewritefailed"></a>
 
-### RewriteFailed
+<a id="rewritefailed"></a>
 
-<a id="failed-to-rewrite-content-for-prompt"></a>
+#### 调用改写prompt的大模型失败
 
-<a id="260bd75c37rnk"></a>
-
-#### Failed to rewrite content for prompt.
-
-**原因：** 调用改写prompt的大模型失败。
+RewriteFailedFailed to rewrite content for prompt.
 
 **解决方案：** 请稍后重试。
 
-<a id="retrivalfailed"></a>
+<a id="文档检索失败"></a>
+
+<a id="51d8b6e392t7f"></a>
+
+<a id="failed-to-retrieve-data-from-documents"></a>
 
 <a id="24da98fcb7uil"></a>
 
 <a id="500-retrivalfailed"></a>
 
-### RetrivalFailed
+<a id="retrivalfailed"></a>
 
-<a id="failed-to-retrieve-data-from-documents"></a>
+#### 文档检索失败
 
-<a id="51d8b6e392t7f"></a>
-
-#### Failed to retrieve data from documents.
-
-**原因：** 文档检索失败。
+RetrivalFailedFailed to retrieve data from documents.
 
 **解决方案：** 请检查文档索引和检索配置。
 
-<a id="11900001"></a>
+<a id="文件上传失败-2"></a>
 
 <a id="agent-error-500-11900001"></a>
 
-### 11900001
+<a id="11900001"></a>
+
+#### 文件上传失败
+
+11900001
 
 **适用范围：** Sandbox API
 
-**原因：** 文件上传失败。
-
-<a id="embedding-failed"></a>
+<a id="嵌入服务异常"></a>
 
 <a id="agent-error-500-embedding-failed"></a>
 
-### EMBEDDING\_FAILED
+<a id="embedding-failed"></a>
+
+#### 嵌入服务异常
+
+EMBEDDING\_FAILED
 
 **适用范围：** RAG API
 
-**原因：** 嵌入服务异常。
-
-<a id="processingfailed"></a>
-
-<a id="agent-error-500-processingfailed"></a>
-
-### ProcessingFailed
-
-<a id="an-internal-error-occurred-in-the-processing-engine"></a>
+<a id="处理引擎内部错误"></a>
 
 <a id="agent-message-500-processingfailed-parsex"></a>
 
-#### An internal error occurred in the processing engine.
+<a id="an-internal-error-occurred-in-the-processing-engine"></a>
+
+<a id="agent-error-500-processingfailed"></a>
+
+<a id="processingfailed"></a>
+
+#### 处理引擎内部错误
+
+ProcessingFailedAn internal error occurred in the processing engine.
 
 **适用范围：** ParseX API
 
-**原因：** 处理引擎内部错误。
-
-<a id="processingtimeout"></a>
-
-<a id="agent-error-500-processingtimeout"></a>
-
-### ProcessingTimeout
-
-<a id="the-processing-timed-out"></a>
+<a id="处理超时"></a>
 
 <a id="agent-message-500-processingtimeout-parsex"></a>
 
-#### The processing timed out.
+<a id="the-processing-timed-out"></a>
+
+<a id="agent-error-500-processingtimeout"></a>
+
+<a id="processingtimeout"></a>
+
+#### 处理超时
+
+ProcessingTimeoutThe processing timed out.
 
 **适用范围：** ParseX API
 
-**原因：** 处理超时。
-
-<a id="batchprocessingfailed"></a>
-
-<a id="agent-error-500-batchprocessingfailed"></a>
-
-### BatchProcessingFailed
-
-<a id="the-batch-processing-failed"></a>
+<a id="批量处理失败"></a>
 
 <a id="agent-message-500-batchprocessingfailed-parsex"></a>
 
-#### The batch processing failed.
+<a id="the-batch-processing-failed"></a>
+
+<a id="agent-error-500-batchprocessingfailed"></a>
+
+<a id="batchprocessingfailed"></a>
+
+#### 批量处理失败
+
+BatchProcessingFailedThe batch processing failed.
 
 **适用范围：** ParseX API
 
-**原因：** 批量处理失败。
-
-<a id="customerosswritefailed"></a>
-
-<a id="agent-error-500-customerosswritefailed"></a>
-
-### CustomerOssWriteFailed
-
-<a id="failed-to-write-to-the-customer-oss"></a>
+<a id="写入客户-oss-失败"></a>
 
 <a id="agent-message-500-customerosswritefailed-parsex"></a>
 
-#### Failed to write to the customer OSS.
+<a id="failed-to-write-to-the-customer-oss"></a>
+
+<a id="agent-error-500-customerosswritefailed"></a>
+
+<a id="customerosswritefailed"></a>
+
+#### 写入客户 OSS 失败
+
+CustomerOssWriteFailedFailed to write to the customer OSS.
 
 **适用范围：** ParseX API
 
-**原因：** 写入客户 OSS 失败。
+<a id="网络资源目前处于饱和状态-暂时无法处理您的请求-2"></a>
 
-<a id="serviceunavailable"></a>
+<a id="system_limit"></a>
+
+<a id="too-many-requests-your-requests-are-being-throttled-due-to-system-capacity-limits-please-try-again-later"></a>
 
 <a id="16863964ceyeb"></a>
 
@@ -4960,147 +5551,159 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 <a id="http-500-503"></a>
 
-### ServiceUnavailable
+<a id="serviceunavailable"></a>
 
-<a id="too-many-requests-your-requests-are-being-throttled-due-to-system-capacity-limits-please-try-again-later"></a>
+#### 网络资源目前处于饱和状态，暂时无法处理您的请求
 
-<a id="system_limit"></a>
-
-#### Too many requests. Your requests are being throttled due to system capacity limits. Please try again later.
-
-**原因：** 网络资源目前处于饱和状态，暂时无法处理您的请求。
+ServiceUnavailableToo many requests. Your requests are being throttled due to system capacity limits. Please try again later.
 
 **解决方案：** 请稍后再进行尝试。
 
-<a id="502"></a>
+<a id="502-上游服务异常"></a>
 
 <a id="http-502"></a>
 
-## 502
+<a id="502"></a>
 
-<a id="sync-source-unreachable"></a>
+## 502 上游服务异常
+
+<a id="数据源连接失败"></a>
 
 <a id="agent-error-502-sync-source-unreachable"></a>
 
-### SYNC\_SOURCE\_UNREACHABLE
+<a id="sync-source-unreachable"></a>
+
+#### 数据源连接失败
+
+SYNC\_SOURCE\_UNREACHABLE
 
 **适用范围：** RAG API
 
-**原因：** 数据源连接失败。
-
-<a id="503"></a>
+<a id="503-服务不可用"></a>
 
 <a id="http-503"></a>
 
-## 503
+<a id="503"></a>
 
-<a id="serviceunavailable-2"></a>
+## 503 服务不可用
 
-<a id="503-serviceunavailable"></a>
-
-### ServiceUnavailable
-
-<a id="too-many-requests-your-requests-are-being-throttled-due-to-system-capacity-limits-please-try-again-later-2"></a>
+<a id="网络资源目前处于饱和状态-暂时无法处理您的请求-3"></a>
 
 <a id="503-system-limit"></a>
 
-#### Too many requests. Your requests are being throttled due to system capacity limits. Please try again later.
+<a id="too-many-requests-your-requests-are-being-throttled-due-to-system-capacity-limits-please-try-again-later-2"></a>
 
-**原因：** 网络资源目前处于饱和状态，暂时无法处理您的请求。
+<a id="503-serviceunavailable"></a>
+
+<a id="serviceunavailable-2"></a>
+
+#### 网络资源目前处于饱和状态，暂时无法处理您的请求
+
+ServiceUnavailableToo many requests. Your requests are being throttled due to system capacity limits. Please try again later.
 
 **解决方案：** 请稍后再进行尝试。
 
-<a id="modelunavailable"></a>
+<a id="模型暂时无法提供服务"></a>
+
+<a id="0f85dfe140sfm"></a>
+
+<a id="model-is-unavailable-please-try-again-later"></a>
 
 <a id="6ed2afd626wdv"></a>
 
 <a id="503-modelunavailable"></a>
 
-### ModelUnavailable
+<a id="modelunavailable"></a>
 
-<a id="model-is-unavailable-please-try-again-later"></a>
+#### 模型暂时无法提供服务
 
-<a id="0f85dfe140sfm"></a>
-
-#### Model is unavailable, please try again later.
-
-**原因：** 模型暂时无法提供服务。
+ModelUnavailableModel is unavailable, please try again later.
 
 **解决方案：** 请稍后重试。
 
-<a id="servicequotaexhausted"></a>
-
-<a id="agent-error-503-servicequotaexhausted"></a>
-
-### ServiceQuotaExhausted
-
-<a id="the-service-quota-is-exhausted"></a>
+<a id="服务配额耗尽"></a>
 
 <a id="agent-message-503-servicequotaexhausted-parsex"></a>
 
-#### The service quota is exhausted.
+<a id="the-service-quota-is-exhausted"></a>
+
+<a id="agent-error-503-servicequotaexhausted"></a>
+
+<a id="servicequotaexhausted"></a>
+
+#### 服务配额耗尽
+
+ServiceQuotaExhaustedThe service quota is exhausted.
 
 **适用范围：** ParseX API
 
-**原因：** 服务配额耗尽。
-
-<a id="12000093"></a>
+<a id="云安全服务异常"></a>
 
 <a id="agent-error-503-12000093"></a>
 
-### 12000093
+<a id="12000093"></a>
+
+#### 云安全服务异常
+
+12000093
 
 **适用范围：** Security API
-
-**原因：** 云安全服务异常。
 
 **处理建议：** 对应能力暂时不可用，稍后重试。
 
-<a id="12000094"></a>
+<a id="告警查询失败"></a>
 
 <a id="agent-error-503-12000094"></a>
 
-### 12000094
+<a id="12000094"></a>
+
+#### 告警查询失败
+
+12000094
 
 **适用范围：** Security API
 
-**原因：** 告警查询失败。
-
 **处理建议：** 稍后重试。
 
-<a id="504"></a>
+<a id="504-网关超时"></a>
 
 <a id="http-504"></a>
 
-## 504
+<a id="504"></a>
 
-<a id="gatewaytimeout-inputdownload"></a>
+## 504 网关超时
+
+<a id="服务端下载-fileurl-指向的输入文件超时"></a>
+
+<a id="gateway-timeout-input-download-h3"></a>
+
+<a id="input-file-download-timed-out"></a>
 
 <a id="gateway-timeout-input-download-h2"></a>
 
 <a id="504-gatewaytimeout-inputdownload"></a>
 
-### GatewayTimeout.InputDownload
+<a id="gatewaytimeout-inputdownload"></a>
 
-<a id="input-file-download-timed-out"></a>
+#### 服务端下载 `fileUrl` 指向的输入文件超时
 
-<a id="gateway-timeout-input-download-h3"></a>
-
-#### Input file download timed out.
-
-**原因：** 服务端下载 `fileUrl` 指向的输入文件超时。
+GatewayTimeout.InputDownloadInput file download timed out.
 
 **解决方案：** 请检查 URL 可访问性、文件大小及所在服务的网络状况，或改用更稳定的下载地址后重试。
 
-<a id="retrieval-timeout"></a>
+<a id="检索超时"></a>
 
 <a id="agent-error-504-retrieval-timeout"></a>
 
-### RETRIEVAL\_TIMEOUT
+<a id="retrieval-timeout"></a>
+
+#### 检索超时
+
+RETRIEVAL\_TIMEOUT
 
 **适用范围：** RAG API
 
-**原因：** 检索超时,建议降低 top\_k 或启用更小的重排模型。
+**处理建议：** 建议降低 `top_k` 或启用更小的重排模型。
 
 <a id="sdk-连接与其他错误"></a>
 
@@ -5110,27 +5713,31 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 以下按 SDK 异常、连接问题及其他调用场景列出错误信息。请匹配完整错误信息，并按对应条目排查；WebSocket 关闭码与 HTTP 状态码是不同的标识。
 
-<a id="apiconnectionerror-客户端网络异常-服务端未返回状态码"></a>
-
-<a id="4fbf7d70ffjab"></a>
-
-### APIConnectionError（客户端网络异常，服务端未返回状态码）
-
-<a id="connection-error"></a>
+<a id="本地网络问题-通常是因为开启了代理"></a>
 
 <a id="5c18c53576jsp"></a>
 
-#### Connection error.
+<a id="connection-error"></a>
 
-**原因：** 本地网络问题，通常是因为开启了代理。
+<a id="4fbf7d70ffjab"></a>
+
+<a id="apiconnectionerror-客户端网络异常-服务端未返回状态码"></a>
+
+#### 本地网络问题，通常是因为开启了代理
+
+APIConnectionError（客户端网络异常，服务端未返回状态码）Connection error.
 
 **解决方案：** 请关闭或者重启代理。
 
-<a id="the-operation-was-canceled-connection-reset"></a>
+<a id="客户端超时设置过短或网络波动可能导致请求中断"></a>
 
 <a id="operation-canceled-connection-reset"></a>
 
-#### The operation was canceled. / Connection reset
+<a id="the-operation-was-canceled-connection-reset"></a>
+
+#### 客户端超时设置过短或网络波动可能导致请求中断
+
+APIConnectionError（客户端网络异常，服务端未返回状态码）The operation was canceled. / Connection reset
 
 **原因：** 客户端设置的超时时间过短或网络波动，可能导致请求被取消（如 `The operation was canceled`）或连接重置（如 `Connection reset`）。
 
@@ -5139,29 +5746,31 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 -   适当放宽客户端超时配置（如调整至 50 秒以上）。
 -   使用 `curl` 命令测试网络连通性，以排除本地网络问题。
 
-<a id="sdk-报错"></a>
-
-<a id="5f63cd02d0ygl"></a>
-
-### SDK 报错
-
-<a id="error-authenticationerror-no-api-key-provided-you-can-set-by-dashscope-api-key-your-api-key-in-code-or-you-can-set-it-via-environment-variable-dashscope-api-key-your-api-key"></a>
+<a id="使用dashscope-sdk-时未提供api-key"></a>
 
 <a id="4b998b64d8vhc"></a>
 
-#### error.AuthenticationError: No api key provided. You can set by dashscope.api\_key = your\_api\_key in code, or you can set it via environment variable DASHSCOPE\_API\_KEY= your\_api\_key.
+<a id="error-authenticationerror-no-api-key-provided-you-can-set-by-dashscope-api-key-your-api-key-in-code-or-you-can-set-it-via-environment-variable-dashscope-api-key-your-api-key"></a>
 
-**原因：** 使用DashScope SDK 时未提供API Key。
+<a id="5f63cd02d0ygl"></a>
+
+<a id="sdk-报错"></a>
+
+#### 使用DashScope SDK 时未提供API Key
+
+SDK 报错error.AuthenticationError: No api key provided. You can set by dashscope.api\_key = your\_api\_key in code, or you can set it via environment variable DASHSCOPE\_API\_KEY= your\_api\_key.
 
 **解决方案：** 具体配置API Key的方法，请参见[配置API Key到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。
 
-<a id="openai-openaierror-the-api-key-client-option-must-be-set-either-by-passing-api-key-to-the-client-or-by-setting-the-openai-api-key-environment-variable"></a>
+<a id="使用-openai-sdk-时未传入-api-key"></a>
 
 <a id="df212e38aaq4v"></a>
 
-#### openai.OpenAIError: The api\_key client option must be set either by passing api\_key to the client or by setting the OPENAI\_API\_KEY environment variable
+<a id="openai-openaierror-the-api-key-client-option-must-be-set-either-by-passing-api-key-to-the-client-or-by-setting-the-openai-api-key-environment-variable"></a>
 
-**原因：** 使用 OpenAI SDK 时未传入 API Key。
+#### 使用 OpenAI SDK 时未传入 API Key
+
+SDK 报错openai.OpenAIError: The api\_key client option must be set either by passing api\_key to the client or by setting the OPENAI\_API\_KEY environment variable
 
 **解决方案：**
 
@@ -5180,383 +5789,473 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
     **注意：**此方法存在安全风险，请勿用于生产环境。
     
 
-<a id="bad-request-for-url-xxx"></a>
+<a id="raise-for-status-针对-http-错误响应抛出-httperror"></a>
 
 <a id="a54eec659cape"></a>
 
-#### Bad Request for url:xxx
+<a id="bad-request-for-url-xxx"></a>
+
+#### `raise_for_status()` 针对 HTTP 错误响应抛出 `HTTPError`
+
+SDK 报错Bad Request for url:xxx
 
 **原因：** 使用 Python Requests 库时，`response.raise_for_status()` 会针对 HTTP 错误响应抛出 `HTTPError`；异常仍保留 `response`，不会丢失服务端响应正文。
 
 **解决方案：** 捕获 `HTTPError` 后，可从原 `response` 或异常的 `response` 读取 `status_code` 和 `text`。确认正文可解析为 JSON 后，再使用 `response.json()` 读取结构化错误信息。连接失败、超时等未取得 HTTP 响应的传输异常应单独处理，不能假定其具有可读取的服务端正文。
 
-<a id="cannot-resolve-symbol-ttsv2"></a>
+<a id="实时语音合成使用的-dashscope-sdk-版本过低"></a>
 
 <a id="edb73511edpg7"></a>
 
-#### Cannot resolve symbol 'ttsv2'
+<a id="cannot-resolve-symbol-ttsv2"></a>
+
+#### 实时语音合成使用的 DashScope SDK 版本过低
+
+SDK 报错Cannot resolve symbol 'ttsv2'
 
 **原因：** 若您使用[实时语音合成（Qwen-Audio-TTS/CosyVoice）](../../model-api-reference/realtime-api-directory/realtime-tts-model-apis/cosyvoice-large-model-for-speech-synthesis.md)，出现该问题的原因是DashScope SDK版本过低。
 
 **解决方案：** 请[安装最新版 DashScope SDK](../../model-api-reference/preparations/install-sdk.md)。
 
-<a id="networkerror"></a>
-
-<a id="198e64a46ffuw"></a>
-
-### NetworkError
-
-<a id="noapikeyexception-can-not-find-api-key"></a>
+<a id="环境变量配置没有生效"></a>
 
 <a id="ab657028da885"></a>
 
-#### NoApiKeyException: Can not find api-key.
+<a id="noapikeyexception-can-not-find-api-key"></a>
 
-**原因：** 环境变量配置没有生效。
+#### 环境变量配置没有生效
+
+SDK 报错NoApiKeyException: Can not find api-key.
 
 **解决方案：** 您可以重启客户端或IDE后重试。更多情况请参考[常见问题](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。
 
-<a id="connectexception-failed-to-connect-to-dashscope-aliyuncs-com"></a>
+<a id="本地网络环境存在异常"></a>
 
 <a id="e986475cfddz0"></a>
 
-#### ConnectException: Failed to connect to dashscope.aliyuncs.com
+<a id="connectexception-failed-to-connect-to-dashscope-aliyuncs-com"></a>
 
-**原因：** 本地网络环境存在异常。
+<a id="198e64a46ffuw"></a>
+
+<a id="networkerror"></a>
+
+#### 本地网络环境存在异常
+
+NetworkErrorConnectException: Failed to connect to dashscope.aliyuncs.com
 
 **解决方案：** 请检查本地网络，例如因证书问题导致无法访问 HTTPS，防火墙设置有误等情况。建议您更换网络环境或服务器进行测试。
 
-<a id="inputrequiredexception-parameter-invalid-text-is-null"></a>
+<a id="实时语音合成未发送待合成文本"></a>
 
 <a id="22f1d818d4oc4"></a>
 
-#### InputRequiredException: Parameter invalid: text is null
+<a id="inputrequiredexception-parameter-invalid-text-is-null"></a>
 
-**原因**：使用[实时语音合成（Qwen-Audio-TTS/CosyVoice）](../../model-api-reference/realtime-api-directory/realtime-tts-model-apis/cosyvoice-large-model-for-speech-synthesis.md)时未发送待合成文本。
+#### 实时语音合成未发送待合成文本
+
+SDK 报错InputRequiredException: Parameter invalid: text is null
+
+**原因：**使用[实时语音合成（Qwen-Audio-TTS/CosyVoice）](../../model-api-reference/realtime-api-directory/realtime-tts-model-apis/cosyvoice-large-model-for-speech-synthesis.md)时未发送待合成文本。
 
 **解决方案：**调用语音合成接口时为 `text` 参数赋值。
 
-<a id="multimodalconversation-call-missing-1-required-positional-argument-messages"></a>
+<a id="当前使用的dashscope-sdk版本过低"></a>
 
 <a id="79e0084c4fvqj"></a>
 
-#### MultiModalConversation.call() missing 1 required positional argument: 'messages'
+<a id="multimodalconversation-call-missing-1-required-positional-argument-messages"></a>
 
-**原因：**当前使用的DashScope SDK版本过低。
+#### 当前使用的DashScope SDK版本过低
+
+SDK 报错MultiModalConversation.call() missing 1 required positional argument: 'messages'
 
 **解决方案：**请[安装最新版 DashScope SDK](../../model-api-reference/preparations/install-sdk.md)。
 
-<a id="mismatched-model"></a>
-
-<a id="9eaf6d38bdirx"></a>
-
-### mismatched\_model
-
-<a id="the-model-xxx-for-this-request-does-not-match-the-rest-of-the-batch-each-batch-must-contain-requests-for-a-single-model"></a>
+<a id="在单个-batch-任务中-所有请求都必须选用同一个模型"></a>
 
 <a id="bbd5cd7d62gts"></a>
 
-#### The model 'xxx' for this request does not match the rest of the batch. Each batch must contain requests for a single model.
+<a id="the-model-xxx-for-this-request-does-not-match-the-rest-of-the-batch-each-batch-must-contain-requests-for-a-single-model"></a>
 
-**原因：** 在单个 Batch 任务中，所有请求都必须选用同一个模型。
+<a id="9eaf6d38bdirx"></a>
+
+<a id="mismatched-model"></a>
+
+#### 在单个 Batch 任务中，所有请求都必须选用同一个模型
+
+mismatched\_modelThe model 'xxx' for this request does not match the rest of the batch. Each batch must contain requests for a single model.
 
 **解决方案：** 请根据[OpenAI兼容-Batch（文件输入）](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)检查您的输入文件。
 
-<a id="duplicate-custom-id"></a>
-
-<a id="2918776353rep"></a>
-
-### duplicate\_custom\_id
-
-<a id="the-custom-id-xxx-for-this-request-is-a-duplicate-of-another-request-the-custom-id-parameter-must-be-unique-for-each-request-in-a-batch"></a>
+<a id="在单个-batch-任务中-每条请求的-id-必须唯一"></a>
 
 <a id="b39aecf7a5lbm"></a>
 
-#### The custom\_id 'xxx' for this request is a duplicate of another request. The custom\_id parameter must be unique for each request in a batch.
+<a id="the-custom-id-xxx-for-this-request-is-a-duplicate-of-another-request-the-custom-id-parameter-must-be-unique-for-each-request-in-a-batch"></a>
 
-**原因：** 在单个 Batch 任务中，每条请求的 ID 必须唯一。
+<a id="2918776353rep"></a>
+
+<a id="duplicate-custom-id"></a>
+
+#### 在单个 Batch 任务中，每条请求的 ID 必须唯一
+
+duplicate\_custom\_idThe custom\_id 'xxx' for this request is a duplicate of another request. The custom\_id parameter must be unique for each request in a batch.
 
 **解决方案：** 请根据[OpenAI兼容-Batch（文件输入）](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)检查您的输入文件，确保所有请求 ID 不重复。
 
-<a id="upload-file-capacity-exceed-limit-upload-file-number-exceed-limit"></a>
+<a id="存储空间已满或接近满额-文件上传失败"></a>
 
 <a id="2cf16e9641hvy"></a>
 
-#### Upload file capacity exceed limit. / Upload file number exceed limit.
+<a id="upload-file-capacity-exceed-limit-upload-file-number-exceed-limit"></a>
+
+#### 存储空间已满或接近满额，文件上传失败
+
+Upload file capacity exceed limit. / Upload file number exceed limit.
 
 **原因：** 上传文件失败，当前阿里云账号下的阿里云百炼存储空间已满或接近满额。
 
 **解决方案：** 可以通过[OpenAI兼容-File](../../model-api-reference/toolkits-and-frameworks/openai-file-interface.md)接口删除不需要的文件以释放空间。当前存储空间支持最大文件数为10000个，总量不超过100 GB。
 
-<a id="websocket-报错"></a>
-
-<a id="48dfed8a3buwo"></a>
-
-### WebSocket 报错
-
-<a id="invalid-payload-data"></a>
+<a id="使用语音识别的websocket-api-发送给服务端的json格式有误"></a>
 
 <a id="443ca522a8yxs"></a>
 
-#### Invalid payload data
+<a id="invalid-payload-data"></a>
 
-**原因：** 使用语音识别的WebSocket API，发送给服务端的JSON格式有误。
+<a id="48dfed8a3buwo"></a>
+
+<a id="websocket-报错"></a>
+
+#### 使用语音识别的WebSocket API，发送给服务端的JSON格式有误
+
+WebSocket 报错Invalid payload data
 
 **解决方案：**
 
 1.  检查发送`run-task`指令时，`payload`中是否有“`"input": {}`”，若无，请添加。
 2.  确认在最终是否发送了完整的`finish-task`指令，且遵循其格式说明。请勿发送自创内容（如`{ "input": { "end_of_stream": true } }`）。
 
-<a id="the-decoded-text-message-was-too-big-for-the-output-buffer-and-the-endpoint-does-not-support-partial-messages"></a>
+<a id="paraformer-流式识别返回的结果过大"></a>
 
 <a id="1692216a0fq74"></a>
 
-#### The decoded text message was too big for the output buffer and the endpoint does not support partial messages
+<a id="the-decoded-text-message-was-too-big-for-the-output-buffer-and-the-endpoint-does-not-support-partial-messages"></a>
+
+#### Paraformer 流式识别返回的结果过大
+
+WebSocket 报错The decoded text message was too big for the output buffer and the endpoint does not support partial messages
 
 **原因：** 使用语音识别（Paraformer）的流式语音识别时，服务返回的识别结果数据量过大。
 
 **解决方案：** 请分段发送待识别音频，建议每次发送的音频时长约为100毫秒，数据大小保持在1KB至16KB之间。
 
-<a id="timeouterror-websocket-connection-could-not-established-within-5s-please-check-your-network-connection-firewall-settings-or-server-status"></a>
+<a id="cosyvoice-语音合成无法在-5-秒内建立-websocket-连接"></a>
 
 <a id="2bbffc7566y0r"></a>
 
-#### TimeoutError: websocket connection could not established within 5s. Please check your network connection, firewall settings, or server status.
+<a id="timeouterror-websocket-connection-could-not-established-within-5s-please-check-your-network-connection-firewall-settings-or-server-status"></a>
 
-**原因：** 若您使用语音合成（CosyVoice），无法在5秒内建立websocket连接。
+#### CosyVoice 语音合成无法在 5 秒内建立 WebSocket 连接
+
+WebSocket 报错TimeoutError: websocket connection could not established within 5s. Please check your network connection, firewall settings, or server status.
 
 **解决方案：** 请检查本地网络、防火墙设置，或更换网络环境或服务器进行测试。
 
-<a id="unsupported-audio-format-xxx"></a>
+<a id="cosyvoice声音复刻时-上传的音频格式不符合模型要求-2"></a>
 
 <a id="08d730e5b0yv5"></a>
 
-#### unsupported audio format:xxx
+<a id="unsupported-audio-format-xxx"></a>
 
-**原因：** CosyVoice声音复刻时，上传的音频格式不符合模型要求。
+#### CosyVoice声音复刻时，上传的音频格式不符合模型要求
+
+WebSocket 报错unsupported audio format:xxx
 
 **解决方案：** 音频格式需为 WAV（16bit）、MP3 或 M4A。请注意，不能仅凭文件后缀名判断格式，建议通过工具（如ffprobe、mediainfo）或命令（如Linux/macOS的file命令）确认音频文件的实际编码格式。
 
-<a id="internal-unknown-error"></a>
+<a id="cosyvoice声音复刻音频文件格式可能不符合要求"></a>
 
 <a id="16acd1c2c222f"></a>
 
-#### internal unknown error
+<a id="internal-unknown-error"></a>
 
-**原因：** CosyVoice声音复刻音频文件格式可能不符合要求。
+#### CosyVoice声音复刻音频文件格式可能不符合要求
+
+WebSocket 报错internal unknown error
 
 **解决方案：** 音频格式需为 WAV（16bit）、MP3 或 M4A。建议通过工具（如ffprobe、mediainfo）或命令确认音频文件的实际编码格式。
 
-<a id="invalid-backend-response-received-missing-status-name"></a>
+<a id="paraformer-录音文件识别请求的参数拼写有误"></a>
 
 <a id="76b1c23355kt1"></a>
 
-#### Invalid backend response received (missing status name)
+<a id="invalid-backend-response-received-missing-status-name"></a>
+
+#### Paraformer 录音文件识别请求的参数拼写有误
+
+WebSocket 报错Invalid backend response received (missing status name)
 
 **原因：** 使用语音识别（Paraformer）的录音文件识别的RESTful API时，请求参数拼写有误。
 
 **解决方案：** 请参照API文档检查代码。
 
-<a id="no-input-audio-error"></a>
+<a id="未检测到有效语音"></a>
 
 <a id="19b94c72fajam"></a>
 
-#### NO\_INPUT\_AUDIO\_ERROR
+<a id="no-input-audio-error"></a>
 
-**原因：** 未检测到有效语音。
+#### 未检测到有效语音
+
+WebSocket 报错NO\_INPUT\_AUDIO\_ERROR
 
 **解决方案：** 若您使用语音识别（Paraformer）实时语音识别，请通过如下方式排查：
 
 1.  检查是否有音频输入。
 2.  检查音频格式是否正确（支持pcm、wav、mp3、opus、speex、aac、amr等）。
 
-<a id="success-with-no-valid-fragment"></a>
+<a id="paraformer-未检测到有效语音"></a>
 
 <a id="6e02fbcd28lzd"></a>
 
-#### SUCCESS\_WITH\_NO\_VALID\_FRAGMENT
+<a id="success-with-no-valid-fragment"></a>
+
+#### Paraformer 未检测到有效语音
+
+WebSocket 报错SUCCESS\_WITH\_NO\_VALID\_FRAGMENT
 
 **原因：** 若您使用语音识别（Paraformer）录音文件识别，识别结果查询接口调用成功，但是VAD模块未检测到有效语音。
 
 **解决方案：** 请排查录音文件是否包含有效语音，如果都是无效语音（例如纯静音），则没有识别结果是正常现象。
 
-<a id="asr-response-have-no-words"></a>
+<a id="paraformer-返回的识别结果为空"></a>
 
 <a id="bd1d8d669ewjz"></a>
 
-#### ASR\_RESPONSE\_HAVE\_NO\_WORDS
+<a id="asr-response-have-no-words"></a>
+
+#### Paraformer 返回的识别结果为空
+
+WebSocket 报错ASR\_RESPONSE\_HAVE\_NO\_WORDS
 
 **原因：** 若您使用语音识别（Paraformer）录音文件识别，识别结果查询接口调用成功，但是最终识别结果为空。
 
 **解决方案：** 请排查录音文件是否包含有效语音，或有效语音是否都是语气词且开启了顺滑参数`disfluency_removal_enabled`，导致语气词被过滤。
 
-<a id="file-download-failed-2"></a>
+<a id="paraformer-录音文件识别时-待识别文件下载失败"></a>
 
 <a id="a96126552cz69"></a>
 
 <a id="file-download-failed-2-2"></a>
 
-#### FILE\_DOWNLOAD\_FAILED
+<a id="file-download-failed-2"></a>
 
-**原因：** 若您使用语音识别（Paraformer）录音文件识别，待识别文件下载失败。
+#### Paraformer 录音文件识别时，待识别文件下载失败
+
+WebSocket 报错FILE\_DOWNLOAD\_FAILED
 
 **解决方案：** 请检查录音文件路径是否正确，以及是否可以通过外网访问和下载。
 
-<a id="file-check-failed"></a>
+<a id="paraformer-录音文件识别时-文件格式错误"></a>
 
 <a id="1e4ec7dd191q9"></a>
 
-#### FILE\_CHECK\_FAILED
+<a id="file-check-failed"></a>
 
-**原因：** 若您使用语音识别（Paraformer）录音文件识别，文件格式错误。
+#### Paraformer 录音文件识别时，文件格式错误
+
+WebSocket 报错FILE\_CHECK\_FAILED
 
 **解决方案：** 请检查录音文件是否是单轨/双轨的WAV格式或MP3格式。
 
-<a id="file-too-large-2"></a>
+<a id="paraformer-录音文件识别时-待识别文件过大"></a>
 
 <a id="072211a7080gh"></a>
 
-#### FILE\_TOO\_LARGE
+<a id="file-too-large-2"></a>
 
-**原因：** 若您使用语音识别（Paraformer）录音文件识别，待识别文件过大。
+#### Paraformer 录音文件识别时，待识别文件过大
+
+WebSocket 报错FILE\_TOO\_LARGE
 
 **解决方案：** 请检查录音文件大小是否超过2GB，超过则需您对录音文件分段。
 
-<a id="file-normalize-failed"></a>
+<a id="paraformer-录音文件识别时-待识别文件归一化失败"></a>
 
 <a id="a4be7d4fb8fwg"></a>
 
-#### FILE\_NORMALIZE\_FAILED
+<a id="file-normalize-failed"></a>
 
-**原因：** 若您使用语音识别（Paraformer）录音文件识别，待识别文件归一化失败。
+#### Paraformer 录音文件识别时，待识别文件归一化失败
+
+WebSocket 报错FILE\_NORMALIZE\_FAILED
 
 **解决方案：** 请检查录音文件是否有损坏，是否可以正常播放。
 
-<a id="file-parse-failed"></a>
+<a id="paraformer-录音文件识别时-文件解析失败"></a>
 
 <a id="25e758c3d5fb7"></a>
 
-#### FILE\_PARSE\_FAILED
+<a id="file-parse-failed"></a>
 
-**原因：** 若您使用语音识别（Paraformer）录音文件识别，文件解析失败。
+#### Paraformer 录音文件识别时，文件解析失败
+
+WebSocket 报错FILE\_PARSE\_FAILED
 
 **解决方案：** 请检查录音文件是否有损坏，是否可以正常播放。
 
-<a id="mkv-parse-failed"></a>
+<a id="paraformer-录音文件识别时-mkv-解析失败"></a>
 
 <a id="287746c3f5l7x"></a>
 
-#### MKV\_PARSE\_FAILED
+<a id="mkv-parse-failed"></a>
 
-**原因：** 若您使用语音识别（Paraformer）录音文件识别，MKV解析失败。
+#### Paraformer 录音文件识别时，MKV 解析失败
+
+WebSocket 报错MKV\_PARSE\_FAILED
 
 **解决方案：** 请检查录音文件是否损坏，是否可以正常播放。
 
-<a id="file-trans-task-expired"></a>
+<a id="paraformer-录音文件识别任务已过期"></a>
 
 <a id="19063d730ebu4"></a>
 
-#### FILE\_TRANS\_TASK\_EXPIRED
+<a id="file-trans-task-expired"></a>
 
-**原因：** 若您使用语音识别（Paraformer）录音文件识别，录音文件识别任务过期。
+#### Paraformer 录音文件识别任务已过期
+
+WebSocket 报错FILE\_TRANS\_TASK\_EXPIRED
 
 **解决方案：** TaskId不存在，或者已过期。请重新提交任务。
 
-<a id="request-invalid-file-url-value"></a>
+<a id="paraformer-录音文件识别时-请求参数-file-link-无效"></a>
 
 <a id="e2e32b45a4mtw"></a>
 
-#### REQUEST\_INVALID\_FILE\_URL\_VALUE
+<a id="request-invalid-file-url-value"></a>
 
-**原因：** 若您使用语音识别（Paraformer）录音文件识别，请求file\_link参数非法。
+#### Paraformer 录音文件识别时，请求参数 `file_link` 无效
+
+WebSocket 报错REQUEST\_INVALID\_FILE\_URL\_VALUE
 
 **解决方案：** 请确认`file_url`参数格式是否正确。
 
-<a id="content-length-check-failed"></a>
+<a id="paraformer-录音文件识别时-content-length检查失败"></a>
 
 <a id="19a3ccaec9rxq"></a>
 
-#### CONTENT\_LENGTH\_CHECK\_FAILED
+<a id="content-length-check-failed"></a>
 
-**原因：** 若您使用语音识别（Paraformer）录音文件识别，`content-length`检查失败。
+#### Paraformer 录音文件识别时，`Content-Length`检查失败
+
+WebSocket 报错CONTENT\_LENGTH\_CHECK\_FAILED
 
 **解决方案：** 请检查下载待识别录音文件时，HTTP response中的`content-length`与文件实际大小是否一致。
 
-<a id="file-404-not-found"></a>
+<a id="paraformer-录音文件识别时-需要下载的文件不存在"></a>
 
 <a id="e574897b87w7i"></a>
 
-#### FILE\_404\_NOT\_FOUND
+<a id="file-404-not-found"></a>
 
-**原因：** 若您使用语音识别（Paraformer）录音文件识别，需要下载的文件不存在。
+#### Paraformer 录音文件识别时，需要下载的文件不存在
+
+WebSocket 报错FILE\_404\_NOT\_FOUND
 
 **解决方案：** 请检查文件URL是否正确。
 
-<a id="file-403-forbidden"></a>
+<a id="paraformer-无权下载待识别的录音"></a>
 
 <a id="d82f1a72f2dok"></a>
 
-#### FILE\_403\_FORBIDDEN
+<a id="file-403-forbidden"></a>
+
+#### Paraformer 无权下载待识别的录音
+
+WebSocket 报错FILE\_403\_FORBIDDEN
 
 **原因：** 若您使用语音识别（Paraformer）录音文件识别，没有权限下载待识别录音。
 
 **解决方案：** 请检查文件访问权限。
 
-<a id="file-server-error"></a>
+<a id="录音文件所在的服务不可用"></a>
 
 <a id="1d050b1f621sg"></a>
 
-#### FILE\_SERVER\_ERROR
+<a id="file-server-error"></a>
+
+#### 录音文件所在的服务不可用
+
+WebSocket 报错FILE\_SERVER\_ERROR
 
 **原因：** 若您使用语音识别（Paraformer）录音文件识别，请求的文件所在的服务不可用。
 
 **解决方案：** 请稍后重试或检查文件服务器状态。
 
-<a id="audio-duration-too-long"></a>
+<a id="paraformer-录音文件时长超过-12-小时"></a>
 
 <a id="7413b323103ja"></a>
 
-#### AUDIO\_DURATION\_TOO\_LONG
+<a id="audio-duration-too-long"></a>
+
+#### Paraformer 录音文件时长超过 12 小时
+
+WebSocket 报错AUDIO\_DURATION\_TOO\_LONG
 
 **原因：** 若您使用语音识别（Paraformer）录音文件识别，请求的文件时长超过12小时。
 
 **解决方案：** 建议将音频进行切分，分多次提交识别任务。可使用FFmpeg等工具切分。
 
-<a id="decode-error"></a>
+<a id="paraformer-无法读取音频文件信息"></a>
 
 <a id="787cf9e8f26pr"></a>
 
-#### DECODE\_ERROR
+<a id="decode-error"></a>
+
+#### Paraformer 无法读取音频文件信息
+
+WebSocket 报错DECODE\_ERROR
 
 **原因：** 若您使用语音识别（Paraformer）录音文件识别，检测音频文件信息失败。
 
 **解决方案：** 请确认文件下载链接中文件为支持的音频格式。
 
-<a id="client-error-qwen-tts-engine-return-error-code-411"></a>
+<a id="qwen-tts-vc-realtime-2025-08-20-不支持默认音色"></a>
 
 <a id="fb8f998860y0r"></a>
 
-#### CLIENT\_ERROR-\[qwen-tts:\]Engine return error code: 411
+<a id="client-error-qwen-tts-engine-return-error-code-411"></a>
+
+#### `qwen-tts-vc-realtime-2025-08-20` 不支持默认音色
+
+WebSocket 报错CLIENT\_ERROR-\[qwen-tts:\]Engine return error code: 411
 
 **原因：** 在进行Qwen-TTS实时语音合成时，选用的模型是`qwen-tts-vc-realtime-2025-08-20`，但音色是默认音色。该模型仅支持复刻音色。
 
 **解决方案：** 请使用通过声音复刻生成的音色，而非默认音色。
 
-<a id="no-valid-audio-error"></a>
+<a id="使用语音识别-paraformer-时-待识别音频无效"></a>
 
 <a id="f0fed5b7b4nue"></a>
 
-#### NO\_VALID\_AUDIO\_ERROR
+<a id="no-valid-audio-error"></a>
 
-**原因：** 使用语音识别（Paraformer）时，待识别音频无效。
+#### 使用语音识别（Paraformer）时，待识别音频无效
+
+WebSocket 报错NO\_VALID\_AUDIO\_ERROR
 
 **解决方案：** 请检查音频格式、采样率等是否满足要求。
 
-<a id="invalidparameter-task-can-not-be-null"></a>
+<a id="cosyvoice-websocket-指令缺少-input-或-input-text"></a>
 
 <a id="c73ad195bbx3a"></a>
 
-#### InvalidParameter: task can not be null
+<a id="invalidparameter-task-can-not-be-null"></a>
+
+#### CosyVoice WebSocket 指令缺少 `input` 或 `input.text`
+
+WebSocket 报错InvalidParameter: task can not be null
 
 **原因：**使用CosyVoice语音合成WebSocket API时，run-task 指令或 finish-task 指令的 payload 中缺少 input 字段，或 continue-task 指令中缺少 input.text 字段。
 
@@ -5566,11 +6265,15 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 2.  检查 continue-task 指令：确保 payload.input 中包含 text 字段，且 text 不为空字符串。
 3.  检查 finish-task 指令：确保 payload 中包含 `"input": {}`。
 
-<a id="close-code-1007-model-not-found"></a>
+<a id="实时模型名称有误或模型服务尚未开通"></a>
 
 <a id="ws-close-1007-model-not-found"></a>
 
-#### close code 1007 Model not found
+<a id="close-code-1007-model-not-found"></a>
+
+#### 实时模型名称有误或模型服务尚未开通
+
+WebSocket 报错close code 1007 Model not found
 
 **原因：**通过 WebSocket 协议调用实时模型（如 Qwen3-Omni-Flash-Realtime）时，请求中的模型名称错误，或该模型服务尚未开通。服务端以 `close code 1007` 关闭连接，reason 为 `Model not found`。
 
@@ -5579,67 +6282,79 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 -   请对照[模型列表](models.md)中的模型名称，检查您输入的模型名称（参数 `model` 的取值）是否正确。实时模型的名称含 `-realtime` 等后缀，不可省略或改写。
 -   请前往[模型广场](https://bailian.console.aliyun.com/model/market)确认该模型服务是否已开通；未开通时请先开通再重试。
 
-<a id="coding-plan"></a>
-
-<a id="e1f2a3b4c5d6t"></a>
-
-### Coding Plan
-
-<a id="connection-error-2"></a>
+<a id="base-url-拼写错误或网络问题"></a>
 
 <a id="f2a3b4c5d6e7u"></a>
 
-#### Connection error
+<a id="connection-error-2"></a>
 
-**原因：** Base URL 拼写错误或网络问题。
+<a id="e1f2a3b4c5d6t"></a>
+
+<a id="coding-plan"></a>
+
+#### Base URL 拼写错误或网络问题
+
+Coding PlanConnection error
 
 **解决方案：** 检查 Base URL 域名拼写及网络连接。
 
-<a id="hour-allocated-quota-exceeded"></a>
+<a id="每-5-小时请求额度已用完"></a>
 
 <a id="c5d6e7f8a9b0x"></a>
 
-#### hour allocated quota exceeded
+<a id="hour-allocated-quota-exceeded"></a>
 
-**原因：** 每 5 小时请求额度已用完。
+#### 每 5 小时请求额度已用完
+
+Coding Planhour allocated quota exceeded
 
 **解决方案：** 等待 5 小时后额度自动恢复。
 
-<a id="week-allocated-quota-exceeded"></a>
+<a id="每周请求额度已用完"></a>
 
 <a id="f8a9b0c1d2e3a"></a>
 
-#### week allocated quota exceeded
+<a id="week-allocated-quota-exceeded"></a>
 
-**原因：** 每周请求额度已用完。
+#### 每周请求额度已用完
+
+Coding Planweek allocated quota exceeded
 
 **解决方案：** 等待至每周一 00:00:00（UTC+8）额度重置。
 
-<a id="month-allocated-quota-exceeded"></a>
+<a id="每月请求额度已用完"></a>
 
 <a id="c1d2e3f4a5b6d"></a>
 
-#### month allocated quota exceeded
+<a id="month-allocated-quota-exceeded"></a>
 
-**原因：** 每月请求额度已用完。
+#### 每月请求额度已用完
+
+Coding Planmonth allocated quota exceeded
 
 **解决方案：** 等待至订阅月对应日 00:00:00（UTC+8）额度重置。
 
-<a id="concurrency-allocated-quota-exceeded"></a>
+<a id="当前并发请求数超出平台动态分配的上限-2"></a>
 
 <a id="f4a5b6c7d8e9g"></a>
 
-#### concurrency allocated quota exceeded
+<a id="concurrency-allocated-quota-exceeded"></a>
 
-**原因：** 当前并发请求数超出平台动态分配的上限。
+#### 当前并发请求数超出平台动态分配的上限
+
+Coding Planconcurrency allocated quota exceeded
 
 **解决方案：** 等待片刻后重试即可。平台会根据整体资源负载动态调整并发上限，高峰时段可能触发此限制。
 
-<a id="usage-allocated-quota-exceeded-please-try-again-later"></a>
+<a id="coding-plan-因短时间内资源消耗较高触发临时限流"></a>
 
 <a id="c7d8e9f0a1b2j"></a>
 
-#### usage allocated quota exceeded. please try again later.
+<a id="usage-allocated-quota-exceeded-please-try-again-later"></a>
+
+#### Coding Plan 因短时间内资源消耗较高触发临时限流
+
+Coding Planusage allocated quota exceeded. please try again later.
 
 **原因：** Coding Plan 除调用次数限制外，还会对短时间内的资源消耗进行综合评估。当系统检测到短时间内资源消耗较高时，会触发临时限流。
 
@@ -5672,7 +6387,7 @@ Sandbox API 中，表示文件类型不支持，或请求体不是 `multipart/fo
 
 <a id="sandbox-error-response-example"></a>
 
-### Sandbox API 响应示例
+#### Sandbox API 响应示例
 
 以下为 Sandbox API 的错误响应示例：
 

@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-understanding
 
 # qwen-audio-3.1-understanding
 
-Qwen-Audio-3.1-Understanding 是集语音识别、分角色转写和通用音频理解于一体的音频语言模型，支持多人录音的分角色转写，以及语音、环境声和音乐的内容理解。
+Qwen-Audio-3.1-Understanding 是集语音识别、分角色转写和通用音频理解于一体的音频语言模型，支持多人录音的分角色转写，以及语音、环境声和音乐的内容理解。核心能力如下：SDR 分角色识别：输出与说话人对应的转写文本和时间信息，保持跨轮次说话人标签一致，并支持短应答与重叠发言；多语言与方言识别：支持多语言、中文方言和语种混用，支持方言原文转写与方言转普通话；复杂场景识别：覆盖噪声、远场及多人声等复杂声学场景下的语音识别；行业实体与热词定制：支持人名、产品名和专业术语等业务实体识别，以及热词定制；上下文辅助识别：利用历史转写内容辅助识别同音词、专业术语与实体名称；原生润色：清理无意义语气词和冗余重复，处理自我纠正，并整理标点与文本格式；音频内容描述：描述语音、环境声和音乐中的声音内容、声学环境、说话方式及音乐特征；音频问答：回答关于音频内容、声学特征及事件时间关系的问题；声音事件识别与定位：识别声音事件，并定位其在录音中出现的时间区间。
 
 <a id="推理服务供应商"></a>
 
@@ -16,14 +16,6 @@ qwen-audio-3.1-understanding 模型的推理服务供应商为阿里云百炼。
 
 ## 模型能力
 
-| 能力项 | 支持情况 | 能力项 | 支持情况 |
-| --- | --- | --- | --- |
-| 输入模态 | 文本、音频 | 输出模态 | 文本 |
-
-<a id="上下文限制"></a>
-
-## 上下文限制
-
 <a id="sec-tabs"></a>
 
 <a id="华北2-北京"></a>
@@ -32,10 +24,9 @@ qwen-audio-3.1-understanding 模型的推理服务供应商为阿里云百炼。
 
 #### 华北2（北京）
 
-| 参数 | 值 | 参数 | 值 |
+| 能力项 | 支持情况 | 能力项 | 支持情况 |
 | --- | --- | --- | --- |
-| 最大输入长度 | 64K | 最大输出长度 | 64K |
-| 上下文长度 | 64K |  |  |
+| 输入模态 | 文本、音频 | 输出模态 | 文本 |
 
 <a id="新加坡"></a>
 
@@ -43,9 +34,17 @@ qwen-audio-3.1-understanding 模型的推理服务供应商为阿里云百炼。
 
 #### 新加坡
 
+| 能力项 | 支持情况 | 能力项 | 支持情况 |
+| --- | --- | --- | --- |
+| 输入模态 | 文本、音频 | 输出模态 | 文本 |
+
+<a id="上下文限制"></a>
+
+## 上下文限制
+
 | 参数 | 值 | 参数 | 值 |
 | --- | --- | --- | --- |
-| 最大输入长度 | 64K | 最大输出长度 | 64K |
+| 最大输入长度（非思考模式下） | 64K | 最大输出长度（非思考模式下） | 64K |
 | 上下文长度 | 64K |  |  |
 
 <a id="模型价格"></a>
@@ -58,10 +57,10 @@ qwen-audio-3.1-understanding 模型的推理服务供应商为阿里云百炼。
 
 ## 限流
 
-限流请参见[限流](../model-user-guide/get-started-with-models/rate-limit.md#qwen-audio-understanding-rate-limit)。
+各地域的调用限制请参见[限流](../model-user-guide/get-started-with-models/rate-limit.md#qwen-audio-understanding-rate-limit)。
 
 <a id="调用方式"></a>
 
 ## 调用方式
 
--   [HTTP API 参考](../model-api-reference/audio-api-directory/qwen-audio-understanding-http-api.md)
+-   [HTTP API](../model-api-reference/audio-api-directory/qwen-audio-understanding-http-api.md)

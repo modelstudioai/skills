@@ -581,7 +581,7 @@ foreach ($response->content as $block) {
 
 
 
-](../model-experience/image-and-video-generation/image-model/text-to-image.md)[
+](../model-experience/image-and-video-generation/image-model.md#e1a2c3d4e5f02)[
 
 **视频生成**
 

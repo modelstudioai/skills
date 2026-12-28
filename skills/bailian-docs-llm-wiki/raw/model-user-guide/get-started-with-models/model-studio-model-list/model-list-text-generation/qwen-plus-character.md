@@ -274,6 +274,20 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-plus-character
 | 输出 | 2 | 每百万tokens |
 | 输入（缓存命中） | 0.16 | 每百万tokens |
 
+<a id="中国香港-3"></a>
+
+<a id="中国香港-3-h4"></a>
+
+#### 中国香港
+
+部署范围：全球
+
+| 计费项 | 价格（元） | 单位 |
+| --- | --- | --- |
+| 输入 | 0.8 | 每百万tokens |
+| 输出 | 2 | 每百万tokens |
+| 输入（缓存命中） | 0.16 | 每百万tokens |
+
 <a id="限流"></a>
 
 <a id="h-8ed0f4e053"></a>
@@ -345,9 +359,9 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-plus-character
 | RPM（每分钟请求数） | 120 |
 | TPM（每分钟tokens） | 5,000,000 |
 
-<a id="中国香港-3"></a>
+<a id="中国香港-4"></a>
 
-<a id="中国香港-3-h4"></a>
+<a id="中国香港-4-h4"></a>
 
 #### 中国香港
 

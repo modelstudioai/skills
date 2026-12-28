@@ -322,7 +322,7 @@ data.agent\_details\[\].agent\_config.hybrid\_rerank
 
 data.agent\_details\[\].agent\_config.hybrid\_rerank.model\_name
 
-混排模型代码。含 VL 知识库时仅限多模态模型；其他情况支持全部排序模型。
+混排模型代码，如 `qwen3.7-text-rerank`。含 VL 知识库时仅限多模态模型；其他情况支持全部排序模型。
 
 <a id="kb-out-data--agent_details-array--agent_config--hybrid_rerank--rerank_mode"></a>
 
@@ -346,7 +346,7 @@ data.agent\_details\[\].agent\_config.hybrid\_rerank.rerank\_instruct
 
 data.agent\_details\[\].agent\_config.kb\_search\_configs
 
-知识库检索配置列表。
+知识库检索配置列表。每个知识库的 `dense_similarity_top_k` 与 `sparse_similarity_top_k` 之和必须不小于该知识库的 `rerank_top_n`，且最多为 400。
 
 子字段（12）
 
@@ -356,7 +356,7 @@ data.agent\_details\[\].agent\_config.kb\_search\_configs
 
 data.agent\_details\[\].agent\_config.kb\_search\_configs\[\].rerank\_top\_n
 
-单个知识库重排后保留的切片数，取值范围为 1–20。
+单个知识库重排后保留的切片数，取值范围为 1–200。
 
 <a id="kb-out-data--agent_details-array--agent_config--kb_search_configs-array--credibility_level"></a>
 
@@ -372,7 +372,7 @@ data.agent\_details\[\].agent\_config.kb\_search\_configs\[\].credibility\_level
 
 data.agent\_details\[\].agent\_config.kb\_search\_configs\[\].dense\_similarity\_top\_k
 
-稠密检索返回的 Top-K 数量，范围 \[1, 100\]。
+向量检索的候选切片数，取值范围为 0–200。与 `sparse_similarity_top_k` 之和必须不小于该知识库的 `rerank_top_n`，且最多为 400。
 
 <a id="kb-out-data--agent_details-array--agent_config--kb_search_configs-array--id"></a>
 
@@ -398,7 +398,7 @@ data.agent\_details\[\].agent\_config.kb\_search\_configs\[\].rerank
 
 data.agent\_details\[\].agent\_config.kb\_search\_configs\[\].rerank.model\_name
 
-重排序模型名称，如 `gte-rerank-hybrid`。
+重排序模型名称，如 `qwen3.7-text-rerank`。
 
 <a id="kb-out-data--agent_details-array--agent_config--kb_search_configs-array--rerank--rerank_instruct"></a>
 
@@ -438,7 +438,7 @@ data.agent\_details\[\].agent\_config.kb\_search\_configs\[\].search\_filters
 
 data.agent\_details\[\].agent\_config.kb\_search\_configs\[\].sparse\_similarity\_top\_k
 
-稀疏检索 Top K，范围 \[0, 100\]。
+关键词检索的候选切片数，取值范围为 0–200。与 `dense_similarity_top_k` 之和必须不小于该知识库的 `rerank_top_n`，且最多为 400。
 
 <a id="kb-out-data--agent_details-array--agent_config--kb_search_configs-array--weight"></a>
 
@@ -582,7 +582,7 @@ data.agent\_details\[\].agent\_config.session\_file\_parse\_mode
 
 data.agent\_details\[\].agent\_config.rerank\_top\_n
 
-检索服务（`search`）对各知识库的结果进行全局混排后保留的切片数，取值范围为 1–20。
+检索服务（`search`）对各知识库的结果进行全局混排后保留的切片数，取值范围为 1–200。
 
 <a id="kb-out-data--agent_details-array--publish_user"></a>
 
@@ -638,10 +638,11 @@ data.agent\_details\[\].publish\_user
               "weight": 1,
               "credibility_level": "high",
               "dense_similarity_top_k": 10,
+              "sparse_similarity_top_k": 10,
               "rerank_top_n": 5,
               "rerank_min_score": 0.3,
               "rerank": {
-                "model_name": "gte-rerank-hybrid",
+                "model_name": "qwen3.7-text-rerank",
                 "rerank_mode": "qa"
               }
             }

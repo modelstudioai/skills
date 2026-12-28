@@ -58,6 +58,18 @@ source_url: https://help.aliyun.com/zh/model-studio/text-embedding-v4
 | --- | --- | --- |
 | 文本输入 | 0.514 | 每百万tokens |
 
+<a id="中国香港"></a>
+
+<a id="中国香港-h4"></a>
+
+#### 中国香港
+
+部署范围：中国香港
+
+| 计费项 | 价格（元） | 单位 |
+| --- | --- | --- |
+| 文本输入 | 0.51 | 每百万tokens |
+
 <a id="限流"></a>
 
 <a id="h-fe52fcb451"></a>
@@ -90,9 +102,9 @@ source_url: https://help.aliyun.com/zh/model-studio/text-embedding-v4
 | RPM（每分钟请求数） | 1800 |
 | TPM（每分钟tokens） | 1,000,000 |
 
-<a id="中国香港"></a>
+<a id="中国香港-2"></a>
 
-<a id="中国香港-h4"></a>
+<a id="中国香港-2-h4"></a>
 
 #### 中国香港
 

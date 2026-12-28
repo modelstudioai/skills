@@ -14,8 +14,6 @@ PDF理解功能使模型能够解析PDF文档中的文字与图片，通过 Chat
 
 qwen4-max、qwen4-35b-a3b、qwen3.8-max、qwen3.8-max-0902、qwen3.8-flash、qwen3.8-27b、kimi-k3.1-pro
 
-qwen3.8-27b 仅支持在北京地域通过 Chat Completions 或 DashScope 调用 PDF 理解。
-
 <a id="快速开始"></a>
 
 <a id="pdf-quickstart-h2"></a>
@@ -306,7 +304,7 @@ curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services
 
 #### Responses API
 
-Responses API 支持通过 `input_file.file_url` 传入 PDF。qwen3.8-27b 不支持此方式。
+使用 Responses API 时，将内容块的 `type` 设为 `input_file`，并在 `file_url` 中传入 PDF 的公网 URL。
 
 以下示例使用北京地域的业务空间专属域名；请替换 `{WorkspaceId}`，并按所选地域及部署范围配置对应的 API Key 和域名，详见[接入信息](../../../get-started-with-models/regions.md)。
 
@@ -382,7 +380,8 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthrop
   --header "x-api-key: $DASHSCOPE_API_KEY" \
   --data '{
     "model": "qwen3.8-max",
-    "max_tokens": 1024,
+    "max_tokens": 4096,
+    "thinking": {"type": "disabled"},
     "messages": [{
       "role": "user",
       "content": [
@@ -399,6 +398,8 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthrop
   }'
 ```
 
+本示例关闭思考模式。若响应的 `stop_reason` 为 `max_tokens`，摘要可能不完整。请调高 `max_tokens` 后重试。
+
 完整参数说明见 [Anthropic兼容-Messages](../../../../model-api-reference/qwen-api-reference/anthropic-api-messages.md)。
 
 <a id="使用base64输入"></a>
@@ -407,7 +408,7 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthrop
 
 ## 使用Base64输入
 
-如果无法提供文件的URL地址，也可以将PDF文件以Base64编码字符串的形式传入。使用 `file_data` 时，`filename` 字段为必填项。
+如果 PDF 没有可访问的 URL，可传入 Base64 编码的文件。使用 Chat Completions 或 DashScope 时，需同时提供 `file_data` 和 `filename`。
 
 > **说明**
 >
@@ -611,11 +612,15 @@ EOF
 
 ## 请求参数
 
-以下参数表适用于 Chat Completions。Responses API 使用 `type: "input_file"` 和 `file_url`；Anthropic 兼容接口使用 `type: "document"`，URL 输入在 `source` 中设置 `type: "url"` 和 `url`，Base64 输入设置 `type: "base64"`、`media_type: "application/pdf"` 和 `data`（不含 Data URI 前缀的 Base64 字符串）。URL 输入支持 qwen3.8-max、qwen3.8-flash 及 qwen4 系列模型。DashScope 使用 `content` 数组中包含 `file_url` 或 `file_data` 的元素传入文件。
+下表说明 Chat Completions 的 `file` 对象。其他接口的文件输入格式如下。
+
+-   **DashScope**：在 `content` 数组的同一个元素中传入 `file_url`，或同时传入 `file_data` 和 `filename`。
+-   **Responses API**：将内容块的 `type` 设为 `input_file`，在 `file_url` 中传入 PDF 的公网 URL。
+-   **Anthropic 兼容的 Messages API**：将内容块的 `type` 设为 `document`，并提供 `source` 对象。使用 URL 时，将 `source.type` 设为 `url`，并提供 `source.url`。使用 Base64 时，将 `source.type` 设为 `base64`，将 `source.media_type` 设为 `application/pdf`，并在 `source.data` 中传入不含 Data URI 前缀的 Base64 字符串。
 
 > **说明**
 >
-> 协议中 URL 部分仅支持字符串输入，不支持 list（数组）形式。
+> 文件 URL 必须是字符串，不支持数组。
 
 **OpenAI兼容协议格式：**
 
@@ -629,8 +634,8 @@ EOF
 
 | 项目 | 限制 |
 | --- | --- |
-| 单文件大小限制 | 150MB |
-| 单文档页数限制 | 256页 |
+| 单文件大小限制 | 150 MB。使用 [Responses API](../../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md) 的 `file_url` 参数时，文件不得超过 100 MB。 |
+| 单份 PDF 的页数 | 页数上限因模型和地域而异。建议每份 PDF 不超过 256 页。如果请求提示页数超限，或[解析页数](pdf-understanding.md#pdf-page-count-h3)少于文件总页数，请拆分后分别提交。 |
 
 > **说明**
 >
@@ -657,9 +662,14 @@ EOF
 
 ### 查看PDF解析页数
 
-`qwen4-max` 的 Responses API 使用响应顶层 `tool_usage`，各工具的 `num_requests` 为计费次数，`pdf_page_parser.num_requests` 为解析页数。Qwen3.8 的 Responses 示例仍使用 `usage.x_tools`。
+按接口查看解析页数，并与文件总页数对比。
 
-Chat Completions 与 Responses API (Qwen3.8) 可在请求体顶层传入 `include_tool_usage: true`，从 `usage.x_tools.pdf_page_parser.count` 查看解析页数；DashScope 从 `usage.plugins.pdf_page_parser.count` 查看。Anthropic 兼容接口返回的解析页数位于响应顶层 `x_tools.pdf_page_parser.count`。解析计数未返回时，不表示本次未产生解析费用。
+-   **Chat Completions**：在请求体顶层设置 `include_tool_usage: true`，读取 `usage.x_tools.pdf_page_parser.count`。
+-   **Responses API**：在请求体顶层设置 `include_tool_usage: true`，读取 `tool_usage.pdf_page_parser.num_requests`。部分响应也会在 `usage.x_tools.pdf_page_parser.count` 中返回页数。
+-   **DashScope**：读取 `usage.plugins.pdf_page_parser.count`，无需额外设置。
+-   **Anthropic 兼容接口**：读取 `x_tools.pdf_page_parser.count`。
+
+响应未返回解析页数时，仍可能产生文档解析费用。
 
 <a id="fig-code-group-4"></a>
 

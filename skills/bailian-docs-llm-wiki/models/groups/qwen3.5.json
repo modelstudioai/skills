@@ -899,6 +899,11 @@
       "latestOnlineAt": "2026-02-23T03:28:11.000+00:00",
       "contextWindow": 262144,
       "maxInputTokens": 260096,
+      "trainingTypes": {
+        "sft": [
+          "lora"
+        ]
+      },
       "offlineInfo": {
         "inference": {
           "announceUrl": "https://www.aliyun.com/notice/118917",

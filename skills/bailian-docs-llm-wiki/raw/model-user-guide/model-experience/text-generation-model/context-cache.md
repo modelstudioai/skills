@@ -1312,6 +1312,7 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
 -   MiniMax（稀宇科技部署）：MiniMax/MiniMax-M4 为 **6%**，MiniMax/MiniMax-M3.1-Flash、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1 为 **10%**，MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7 为 **20%**
 -   GLM（智谱部署）：ZHIPU/GLM-5.4、ZHIPU/GLM-5.3、ZHIPU/GLM-5.2、ZHIPU/GLM-5.1、ZHIPU/GLM-5 均为 **25%**；ZHIPU/GLM-5.3-Flash 为 **28.75%**；ZHIPU/GLM-5.3-FlashX 为 **28.5%**
 -   Stepfun（阶跃星辰部署）：stepfun/step-5 为 **10%**；stepfun/step-5-preview 为 **5%**
+-   Unisound（云知声部署）：unisound/unisound-u2 为 **20%**
 -   Ling（蚂蚁数科部署）：antdigital/Ling-3.1-flash、antdigital/ling-3.2-air 为 **20%**
 -   Xing（星辰大模型部署）：Xing/Xing4.1-Preview 为 **2%**
 

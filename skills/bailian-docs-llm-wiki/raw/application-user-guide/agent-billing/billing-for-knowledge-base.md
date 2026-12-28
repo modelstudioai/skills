@@ -170,7 +170,7 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
 | --- | --- | --- |
 | **向量模型** | qwen3.7-text-embedding（默认）、[text-embedding-v4](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/text-embedding-v4) 等 | 文档类、音视频搜索类知识库的文本向量化 |
 |  | [qwen3-vl-embedding](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-embedding) | 图片问答类知识库的多模态向量化 |
-| **排序模型** | [qwen3-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-rerank) | 文档类知识库检索结果的二次排序（可选） |
+| **排序模型** | qwen3.7-text-rerank（默认）、qwen3-rerank 等 | 文档类知识库检索结果的二次排序（可选） |
 |  | [qwen3-vl-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-rerank) | 图片问答类、音视频搜索类知识库检索结果的二次排序（可选） |
 | **路由模型** | [qwen-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen-plus-latest) | 开启知识库路由时，系统调用 qwen-plus 判断查询应路由至哪些知识库 |
 | **问答模型** | [qwen3.8-max](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.8-max)（默认）、[qwen3.7-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3.7-plus) 等 | 知识问答服务中生成回答的大语言模型，由用户在服务或应用中自行选择 |
@@ -260,11 +260,11 @@ source_url: https://help.aliyun.com/zh/model-studio/billing-for-knowledge-base
     
     1.  **向量化**：调用向量模型，对用户的查询（Query）进行向量化。
     2.  **知识库路由（可选）**：若检索服务关联了多个知识库并开启了知识库路由功能，系统会调用 [qwen-plus](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen-plus-latest) 判断用户查询应路由至哪些知识库，该调用按 qwen-plus 的 Token 用量计费。
-    3.  **排序（可选）**：调用排序模型对初步检索到的结果（切片或 Wiki Page）进行重新排序，以提升相关性。文档搜索类知识库使用 [qwen3-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-rerank)，图片问答类和音视频搜索类知识库使用 [qwen3-vl-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-vl-rerank)。
+    3.  **排序（可选）**：调用排序模型对初步检索到的结果（切片或 Wiki Page）进行重新排序，以提升相关性。文档搜索类知识库默认使用 qwen3.7-text-rerank，另可选 qwen3-rerank 等模型。图片问答类和音视频搜索类知识库使用 qwen3-vl-rerank。
 -   **计费说明**：
     
     -   **Query 向量化费用**：按用户**输入内容**的 Token 数计费。
-    -   **Rerank 排序费用（可配置关闭）**：这是检索费用的主要部分。**费用取决于初步召回的结果总 Token 量**。
+    -   **Rerank 排序费用（可配置关闭）**：这是检索费用的主要部分。**费用取决于初步召回的结果总 Token 量**。在控制台创建或编辑文档搜索类知识库时，可在**费用**面板查看所选排序模型的输入单价。
 
 **检索流程与计费关系详解**
 
@@ -288,8 +288,11 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 1.  **初步召回**：系统根据以下参数从知识库中召回文本切片：
     
-    -   **初步向量检索 TopK**：控制基于**语义相似性**召回的相关切片数量（控制台取值范围 10–100，新建基础文档问答知识库时默认为 50）
-    -   **初步关键词检索 TopK**：控制基于**文本精确匹配**召回的相关切片数量（控制台取值范围 10–100，新建基础文档问答知识库时默认为 50）
+    -   **初步向量检索 TopK**：控制基于**语义相似性**召回的相关切片数量。控制台和 API 的取值范围均为 0–200。控制台新建基础文档问答知识库时默认为 50。
+    -   **初步关键词检索 TopK**：控制基于**文本精确匹配**召回的相关切片数量。控制台和 API 的取值范围均为 0–200。控制台新建基础文档问答知识库时默认为 50。
+    
+    同一知识库的初步向量检索 TopK 与初步关键词检索 TopK 之和必须大于或等于最大召回数量，且不超过 400。例如，最大召回数量为 5、关键词检索 TopK 为 0 时，向量检索 TopK 至少为 5。
+    
 2.  **重排序**：
     
     1.  所有初步召回的切片，都会被送入 Rerank 模型进行排序。
@@ -299,7 +302,7 @@ Query 向量化（向量模型，按输入 Token 计费）
     >
     > 排序模型费用取决于**初步召回的总切片数**，而非最终返回召回的切片数量。
     
-3.  **最终召回**：Rerank 模型排序后，系统会根据**最大召回数量**参数（例如 `5`）返回相应数量的结果。
+3.  **最终召回**：排序后，系统最多返回**最大召回数量**指定的结果数。该参数在控制台的取值范围为 1–20，通过 API 配置时为 1–200，默认值为 5。
     
 
 > **说明**
@@ -406,7 +409,7 @@ Query 向量化（向量模型，按输入 Token 计费）
 
 ### 创建、更新与检索知识库
 
-以下示例基于文档搜索类知识库，使用 [text-embedding-v4](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/text-embedding-v4)（向量模型）与 [qwen3-rerank](https://bailian.console.aliyun.com/cn-beijing?tab=model#/model-market/detail/qwen3-rerank)（排序模型），价格均为 **0.0005 元 / 千 Token**。
+以下示例基于文档搜索类知识库，使用 text-embedding-v4（向量模型）与 qwen3.7-text-rerank（排序模型），输入单价均为 **0.0005 元 / 千 Token**。
 
 **计费逻辑**：费用 = Token 消耗量（以"千 Token"为单位） × 模型单价
 

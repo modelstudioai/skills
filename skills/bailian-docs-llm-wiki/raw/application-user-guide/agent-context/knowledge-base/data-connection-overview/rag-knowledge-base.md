@@ -88,7 +88,9 @@ source_url: https://help.aliyun.com/zh/model-studio/rag-knowledge-base
     
     > **说明**
     >
-    > 在检索服务中配置排序模型、TopK 和相似度阈值等参数。控制台中，初步向量检索 TopK 和初步关键词检索 TopK 各为 10–100。详见[知识检索](../service/rag-knowledge-retrieval.md)。
+    > 在控制台创建或编辑文档搜索类知识库时，可在**向量检索**中选择**排序模型**，并在**费用**面板查看输入单价。新建基础文档问答知识库时，排序模型默认为 qwen3.7-text-rerank。
+    >
+    > 初步向量检索 TopK 和初步关键词检索 TopK 的取值范围均为 0–200，两者之和必须大于或等于最大召回数量，且不超过 400。最大召回数量在控制台的取值范围为 1–20，通过 API 配置时为 1–200。相似度阈值的取值范围为 0–1。使用检索服务时，在[知识检索](../service/rag-knowledge-retrieval.md)中配置服务级检索参数。
     
 4.  **配置 Wiki 与本体知识图谱** 
     

@@ -107,6 +107,9 @@ retriever = index.as_retriever(
     # dense_similarity_top_k = 100,
     # sparse_similarity_top_k = 100,
     # enable_reranking = True,
+    # rerank_model_name = "qwen3.7-text-rerank",
+    # rerank_top_n = 5,
+    # rerank_min_score = 0.2,
     # ...
 )
 print("===========================================================================================================")
@@ -166,6 +169,9 @@ retriever = index.as_retriever(
     # dense_similarity_top_k = 100,
     # sparse_similarity_top_k = 100,
     # enable_reranking = True,
+    # rerank_model_name = "qwen3.7-text-rerank",
+    # rerank_top_n = 5,
+    # rerank_min_score = 0.2,
     # ...
 )
 print("===========================================================================================================")

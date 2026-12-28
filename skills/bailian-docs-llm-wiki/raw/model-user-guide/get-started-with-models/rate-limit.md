@@ -1878,8 +1878,6 @@ Qwen-Audio-TTS/CosyVoice声音复刻/设计共用一个模型，共用限流额�
 
 #### HappyShrimp
 
-`happyshrimp-2.0` 采用静态限流，不支持动态限流。
-
 <a id="sec-tabs-63"></a>
 
 <a id="华北2-北京-59"></a>

@@ -126,7 +126,7 @@
 - [get started with models model studio model list](guides/get-started-with-models-model-studio-model-list.md) — 1 篇源文档
 - [model experience](guides/model-experience.md) — 2 篇源文档
 - [model experience embedding rerank model](guides/model-experience-embedding-rerank-model.md) — 3 篇源文档
-- [model experience image and video generation](guides/model-experience-image-and-video-generation.md) — 19 篇源文档
+- [model experience image and video generation](guides/model-experience-image-and-video-generation.md) — 17 篇源文档
 - [model experience omni modal](guides/model-experience-omni-modal.md) — 8 篇源文档
 - [model experience speech and audio](guides/model-experience-speech-and-audio.md) — 30 篇源文档
 - [model experience text generation model](guides/model-experience-text-generation-model.md) — 31 篇源文档
@@ -144,7 +144,7 @@
 - [token plan personal](guides/token-plan-personal.md) — 3 篇源文档
 - [token plan playbook overview root](guides/token-plan-playbook-overview-root.md) — 56 篇源文档
 - [token plan team edition](guides/token-plan-team-edition.md) — 3 篇源文档
-- [use cases](guides/use-cases.md) — 54 篇源文档
+- [use cases](guides/use-cases.md) — 55 篇源文档
 - [use chat client or development tool](guides/use-chat-client-or-development-tool.md) — 22 篇源文档
 
 ## API 参考

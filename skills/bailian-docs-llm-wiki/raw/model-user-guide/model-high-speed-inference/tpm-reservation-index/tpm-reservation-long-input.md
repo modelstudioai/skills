@@ -63,6 +63,11 @@ source_url: https://help.aliyun.com/zh/model-studio/tpm-reservation-long-input
 | qwen-flash-2025-07-28 | 1M | 1 | (0,128K\] 输入 1x / 输出 1x<br>(128K,256K\] 输入 4x / 输出 4x<br>(256K,1M\] 输入 8x / 输出 8x |
 | qwen-plus-2025-12-01 | 1M | 1 | (0,128K\] 输入 1x / 输出 1x<br>(128K,256K\] 输入 3x / 输出 10x<br>(256K,1M\] 输入 6x / 输出 24x |
 | glm-5.1 | 200K | 0.2 | (0,32K\] 输入 1x / 输出 1x<br>(32K,200K\] 输入 1.33x / 输出 1.17x |
+| kimi-k3-tpm | 1M | 0.1 | 无阶梯（1.0） |
+| kimi-k3 | 1M | 0.1 | 无阶梯（1.0） |
+| kimi-k3.1-pro-prime | 1M | 0.05 | 无阶梯（1.0） |
+| kimi-k3.1-pro | 1M | 0.1 | 无阶梯（1.0） |
+| kimi-k3.2-flash | 1M | 0.02 | 无阶梯（1.0） |
 
 三个典型模型看系数如何落到具体数字（均为单次请求的容量消耗，单位 kTPM）：
 

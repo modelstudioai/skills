@@ -12,26 +12,11 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-voice-enrollment
 
 ## 推理服务供应商
 
-`qwen-voice-enrollment`模型的推理服务供应商为阿里云百炼。
+qwen-voice-enrollment 模型的推理服务供应商为阿里云百炼。
 
-<a id="上下文限制"></a>
+<a id="模型能力"></a>
 
-<a id="h-01b911f555"></a>
-
-## 上下文限制
-
-| 参数 | 值 | 参数 | 值 |
-| --- | --- | --- | --- |
-| 最大输入长度 | — | 最大输出长度 | — |
-| 上下文长度 | — |  |  |
-
-<a id="模型价格"></a>
-
-<a id="h-2d8300ccf8"></a>
-
-## 模型价格
-
-本文仅展示模型调用原价，不包含限时优惠等活动信息，请前往[百炼控制台](https://bailian.console.aliyun.com/cn-beijing/model/market)查看活动优惠。
+## 模型能力
 
 <a id="sec-tabs"></a>
 
@@ -41,9 +26,9 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-voice-enrollment
 
 #### 华北2（北京）
 
-| 计费项 | 价格（元） | 单位 |
-| --- | --- | --- |
-| 声音复刻及声音设计 | 0.01 | 次 |
+| 能力项 | 支持情况 | 能力项 | 支持情况 |
+| --- | --- | --- | --- |
+| 输入模态 | 音频 | 输出模态 | 文本 |
 
 <a id="新加坡"></a>
 
@@ -51,11 +36,28 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-voice-enrollment
 
 #### 新加坡
 
-部署范围：国际
+| 能力项 | 支持情况 | 能力项 | 支持情况 |
+| --- | --- | --- | --- |
+| 输入模态 | 音频 | 输出模态 | 文本 |
 
-| 计费项 | 价格（元） | 单位 |
-| --- | --- | --- |
-| 声音复刻及声音设计 | 0.01 | 次 |
+<a id="上下文限制"></a>
+
+<a id="h-01b911f555"></a>
+
+## 上下文限制
+
+| 参数 | 值 | 参数 | 值 |
+| --- | --- | --- | --- |
+| 最大输入长度 | \- | 最大输出长度 | \- |
+| 上下文长度 | \- |  |  |
+
+<a id="模型价格"></a>
+
+<a id="h-2d8300ccf8"></a>
+
+## 模型价格
+
+模型价格请参见[模型调用计费](../model-user-guide/test-1/model-pricing.md#76d95f2e25s8n)。
 
 <a id="限流"></a>
 
@@ -63,29 +65,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-voice-enrollment
 
 ## 限流
 
-<a id="sec-tabs-2"></a>
-
-<a id="华北2-北京-2"></a>
-
-<a id="华北2-北京-2-h4"></a>
-
-#### 华北2（北京）
-
-| 参数 | 值 |
-| --- | --- |
-| RPM（每分钟请求数） | 180 |
-
-<a id="新加坡-2"></a>
-
-<a id="新加坡-2-h4"></a>
-
-#### 新加坡
-
-部署范围：国际
-
-| 参数 | 值 |
-| --- | --- |
-| RPM（每分钟请求数） | 180 |
+各地域的调用限制请参见[限流](../model-user-guide/get-started-with-models/rate-limit.md#f4de4b96c09v6)。
 
 <a id="调用方式"></a>
 
@@ -93,4 +73,4 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-voice-enrollment
 
 ## 调用方式
 
--   [音色复刻 HTTP API 参考](https://help.aliyun.com/zh/model-studio/qwen-omni-voice-cloning)
+-   [声音复刻 HTTP API](https://help.aliyun.com/zh/model-studio/qwen-omni-voice-cloning)

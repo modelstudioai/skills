@@ -185,7 +185,7 @@ hybrid\_rerank.rerank\_instruct
 
 `rerank_top_n`integer可选
 
-全局**最大召回数量**（混排后最多返回的切片总数量）。默认范围 `[1, 20]`（以平台配额上限为准）。全局 `hybrid_rerank` 生效时，各单库 `rerank_top_n` 同步受此上限约束。
+全局**最大召回数量**（混排后最多返回的切片总数量）。取值范围为 `[1, 200]`。全局 `hybrid_rerank` 生效时，各单库 `rerank_top_n` 同步受此上限约束。
 
 示例：`10`
 
@@ -193,7 +193,7 @@ hybrid\_rerank.rerank\_instruct
 
 `kb_search_configs`array<object>可选
 
-知识库独立配置（单库级过滤条件与检索调优配置）。每个元素对应一个已绑定知识库。
+知识库独立配置（单库级过滤条件与检索调优配置）。每个元素对应一个已绑定知识库。同一知识库的 `dense_similarity_top_k` 与 `sparse_similarity_top_k` 之和必须不小于该知识库的 `rerank_top_n`，且最多为 400。
 
 示例：`[{"id":"kb_product_001","rerank_top_n":5}]`
 
@@ -296,7 +296,7 @@ kb\_search\_configs\[\].enable\_rewrite
 
 kb\_search\_configs\[\].dense\_similarity\_top\_k
 
-**初步向量检索 TopK**，默认范围 `[0, 100]`（上限以平台/账号配置为准）。
+**初步向量检索 TopK**，取值范围为 `[0, 200]`。
 
 示例：`50`
 
@@ -306,7 +306,7 @@ kb\_search\_configs\[\].dense\_similarity\_top\_k
 
 kb\_search\_configs\[\].sparse\_similarity\_top\_k
 
-**初步关键词检索 TopK**，默认范围 `[0, 100]`（上限以平台/账号配置为准）。
+**初步关键词检索 TopK**，取值范围为 `[0, 200]`。
 
 示例：`50`
 
@@ -369,7 +369,7 @@ kb\_search\_configs\[\].rerank\_min\_score
 
 kb\_search\_configs\[\].rerank\_top\_n
 
-单库**最大召回数量**（该知识库排序后最多保留的切片数量），默认范围 `[1, 20]`；全局 `hybrid_rerank` 生效时不超过顶层 `rerank_top_n`。
+单库**最大召回数量**（该知识库排序后最多保留的切片数量），取值范围为 `[1, 200]`；全局 `hybrid_rerank` 生效时不超过顶层 `rerank_top_n`。
 
 示例：`5`
 
@@ -706,7 +706,6 @@ printf 'Authorization: Bearer %s\n' "$DASHSCOPE_API_KEY" |
 ```python
 import os
 import requests
-
 resp = requests.post(
     "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/knowledge/search",
     headers={
@@ -1403,7 +1402,6 @@ Wiki 过滤字段：
 ```python
 import os
 import requests
-
 # agent_id 换成 Wiki 类型的检索应用，即按 Wiki 页面召回
 resp = requests.post(
     "https://{workspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/indices/knowledge/search",
@@ -1461,4 +1459,4 @@ print(resp.json())
 | `enable_kb_router` 非布尔值 | `InvalidParameter` | `enable_kb_router must be a boolean` |
 | `kb_router_model` 为空或使用了不支持的路由模型 | `InvalidParameter` | `kb_router_model must be a non-blank string` / `kb_router_model is not supported: <model>` |
 | `hybrid_rerank` 非 JSON 对象 | `InvalidParameter` | `hybrid_rerank must be an object` |
-| 顶层 `rerank_top_n` 非整数或越界 | `InvalidParameter` | `rerank_top_n must be an integer` / `rerank_top_n must in [1, 20]` |
+| 顶层 `rerank_top_n` 非整数或越界 | `InvalidParameter` | `rerank_top_n must be an integer` / `rerank_top_n must in [1, 200]` |

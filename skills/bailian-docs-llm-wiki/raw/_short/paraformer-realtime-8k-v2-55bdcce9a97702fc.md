@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/paraformer-realtime-8k-v2
 
 # paraformer-realtime-8k-v2
 
-推荐使用 Paraformer实时语音识别模型，支持多个语种自由切换的视频直播、会议等实时场景的语音识别。可以通过language\_hints参数选择语种获得更准确的识别效果。支持8kHz电话客服等场景下的实时语音识别。 支持的语言包括：中文（含粤语等各种方言）、英文、日语、韩语。
+Paraformer 实时语音识别模型，适用于电话客服、语音信箱等场景。仅支持采样率为 8 kHz 的普通话音频。
 
 <a id="推理服务供应商"></a>
 

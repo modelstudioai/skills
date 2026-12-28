@@ -172,6 +172,8 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen3-8-max
 | 输入（缓存命中） | 1.874 | 每百万tokens |
 | 显式缓存创建 | 18.736 | 每百万tokens |
 | 显式缓存命中 | 1.274 | 每百万tokens |
+| 输入（Batch File） | 7.494 | 每百万tokens |
+| 输出（Batch File） | 22.483 | 每百万tokens |
 
 <a id="德国-法兰克福-2"></a>
 

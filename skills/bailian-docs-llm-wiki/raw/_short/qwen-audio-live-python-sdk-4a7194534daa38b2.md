@@ -274,7 +274,7 @@ if __name__ == "__main__":
 ### 处理错误
 
 -   **可恢复错误**（`error.type == "invalid_request_error"`）：连接仍可用。`events()` 返回 `error` 事件，`recv_event()` 则抛出 `DashScopeError`。修正请求后可以继续使用当前连接。
--   **致命错误**：两种读取方式都会抛出异常，不能继续使用当前连接。
+-   **致命错误**：无论使用 `events()` 还是 `recv_event()`，SDK 都会关闭连接并抛出异常。
 -   **意外断开**：未收到 `session.closed` 就断开时，SDK 抛出 `APIConnectionError`。
 
 以下片段演示如何在 `events()` 循环中区分错误事件和异常。

@@ -476,7 +476,7 @@ virtual int pushExternalVideoEncodedFrame(AoqTrackType trackType, const AoqVideo
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
 | config | AoqVideoCodecConfig | 编解码配置，按 `config.trackType` 路由 |
-| trackType | AoqTrackType | 路由目标，取 `AoqTrackTypeVideo` |
+| trackType | AoqTrackType | 路由目标，取 `AoqTrackTypeVideo` 或 `AoqTrackTypeScreen` |
 | frame | AoqVideoFrame / AoqVideoEncodedFrame | 裸帧 / 已编码帧数据 |
 
 > **说明**

@@ -219,7 +219,7 @@ Metadata 抽取与 Metadata 过滤是两个步骤。仅生成 Meta 信息不代�
 
 没有通用的最佳阈值，需要通过调试窗口反复测试，观察不同阈值下的召回结果。建议从 0.2 开始调整。
 
-配置位置：[知识检索](../service/rag-knowledge-retrieval.md)或[知识问答](../service/rag-knowledge-qa.md)的知识库独立配置中的**相似度阈值**（0.01~1.0）。
+配置位置：[知识检索](../service/rag-knowledge-retrieval.md)或[知识问答](../service/rag-knowledge-qa.md)的知识库独立配置中的**相似度阈值**（0–1）。
 
 <a id="accordion-增加最大召回数量"></a>
 
@@ -229,7 +229,7 @@ Metadata 抽取与 Metadata 过滤是两个步骤。仅生成 Meta 信息不代�
 
 但召回数量也非越大越好，过多的切片拼装后可能超出大模型的输入长度限制，导致内容被截断。
 
-配置位置：知识库独立配置中的**最大召回数量**（1~20）。
+在知识库独立配置中设置**最大召回数量**。控制台的取值范围为 1–20，通过 API 配置时为 1–200。初步向量检索 TopK 与初步关键词检索 TopK 之和必须大于或等于最大召回数量，且不超过 400。
 
 <a id="accordion-选择排序模型和模式"></a>
 
@@ -296,7 +296,6 @@ Metadata 抽取与 Metadata 过滤是两个步骤。仅生成 Meta 信息不代�
 ```text
 # 要求
 请从下方文本中提取技术规格，并按示例的字段格式输出 JSON。
-
 # 示例
 ## 输入：星尘S9Pro, 6.9英寸, 512GB存储, 16GB RAM, 6000mAh电池
 ## 输出：{"product":"星尘S9 Pro","screen_size":"6.9inch","ram_size":"16GB","battery":"6000mAh"}

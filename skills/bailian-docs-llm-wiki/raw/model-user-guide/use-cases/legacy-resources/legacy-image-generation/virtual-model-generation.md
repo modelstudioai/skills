@@ -9,7 +9,7 @@ source_url: https://help.aliyun.com/zh/model-studio/virtual-model-generation
 > **重要**
 >
 > -   本文档仅适用于华北2（北京）地域，且必须使用该地域的[API Key](https://bailian.console.aliyun.com/model/settings/api-key)。
-> -   wanx-virtualmodel、virtualmodel-v2 模型当前仅提供**免费体验**，免费额度用完后不可调用且不支持付费，推荐参考[图像编辑-千问](../../../model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md)或[图像编辑-万相2.1](wanx-image-edit.md)获取替代方案。
+> -   wanx-virtualmodel、virtualmodel-v2 模型当前仅提供**免费体验**，免费额度用完后不可调用且不支持付费，推荐参考[图像编辑-千问](../../../model-experience/image-and-video-generation/image-model/qwen-image-edit-guide.md)或[图像编辑-万相2.1](wanx-image-edit.md)获取替代方案。
 
 <a id="基本介绍"></a>
 
@@ -50,7 +50,7 @@ source_url: https://help.aliyun.com/zh/model-studio/virtual-model-generation
 
 <table><thead><tr><th><strong>模型版本</strong></th><th><strong>模型名称</strong></th><th><strong>模型简介</strong></th></tr></thead><tbody><tr><td><p>虚拟模特</p><p>（V1版本）</p></td><td><p>wanx-virtualmodel</p></td><td><ul><li><p>支持真人实拍图上传</p></li></ul><ul><li><p>生成的图片短边：512像素或1024像素</p></li></ul></td></tr><tr><td><p>虚拟模特V2</p><p>（V2版本）</p></td><td><p>virtualmodel-v2</p></td><td><ul><li><p>支持真人、人台实拍图上传</p></li><li><p>生成的图片短边为：1024像素或2048像素</p></li><li><p>支持改变分辨率，生成图片长宽比可选择：比例不变、2:1、16:9、4:3、1:1、3:4、 9:16、1:2。</p></li><li><p>支持背景参考图权重自由控制</p></li><li><p>文本引导效果更准确</p></li></ul></td></tr></tbody></table>
 
-<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>计费单价</strong></th><th colspan="2"><strong>限流（主账号与RAM子账号共用）</strong></th><th rowspan="2"><p><strong>免费额度</strong><a href="../../../test-1/new-free-quota.md">（查看）</a></p></th></tr><tr><th><strong>任务下发接口RPS限制</strong></th><th><strong>同时处理中任务数量</strong></th></tr></thead><tbody><tr><td><p>wanx-virtualmodel</p></td><td rowspan="2"><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../../../model-experience/image-and-video-generation/image-model/image-edit-guide/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td rowspan="2"><p>2</p></td><td rowspan="2"><p>1</p></td><td rowspan="2"><p>500张</p></td></tr><tr><td><p>virtualmodel-v2</p></td></tr></tbody></table>
+<table><thead><tr><th rowspan="2"><strong>模型名称</strong></th><th rowspan="2"><strong>计费单价</strong></th><th colspan="2"><strong>限流（主账号与RAM子账号共用）</strong></th><th rowspan="2"><p><strong>免费额度</strong><a href="../../../test-1/new-free-quota.md">（查看）</a></p></th></tr><tr><th><strong>任务下发接口RPS限制</strong></th><th><strong>同时处理中任务数量</strong></th></tr></thead><tbody><tr><td><p>wanx-virtualmodel</p></td><td rowspan="2"><p>目前仅供免费体验。</p><blockquote><p>免费额度用完后不可调用，推荐参考<a href="../../../model-experience/image-and-video-generation/image-model/qwen-image-edit-guide.md">图像编辑-千问</a>或<a href="wanx-image-edit.md">图像编辑-万相2.1</a>获取替代方案。</p></blockquote></td><td rowspan="2"><p>2</p></td><td rowspan="2"><p>1</p></td><td rowspan="2"><p>500张</p></td></tr><tr><td><p>virtualmodel-v2</p></td></tr></tbody></table>
 
 <a id="快速开始"></a>
 
