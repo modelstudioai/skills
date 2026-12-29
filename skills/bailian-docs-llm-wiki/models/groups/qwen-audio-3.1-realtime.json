@@ -21,6 +21,7 @@
         "web-search"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-audio-3.1-realtime-flash",
       "prices": [
         {
@@ -111,6 +112,7 @@
         "web-search"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-audio-3.1-realtime-plus",
       "prices": [
         {

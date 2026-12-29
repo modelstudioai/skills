@@ -16,6 +16,7 @@
       "collectionTag": "qwen3",
       "features": [],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3-tts-flash-realtime",
       "prices": [
         {

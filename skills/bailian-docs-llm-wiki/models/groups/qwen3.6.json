@@ -115,6 +115,9 @@
         "web-search"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "qwen3.6-35b-a3b",
       "prices": [
         {
@@ -208,6 +211,9 @@
         "web-search"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "qwen3.6-27b",
       "prices": [
         {

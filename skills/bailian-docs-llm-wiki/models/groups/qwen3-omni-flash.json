@@ -22,6 +22,9 @@
         "function-calling"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "qwen3-omni-flash",
       "prices": [
         {

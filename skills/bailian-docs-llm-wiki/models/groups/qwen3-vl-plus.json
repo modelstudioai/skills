@@ -24,6 +24,7 @@
         "batch"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3-vl-plus",
       "qpmInfo": {
         "model-default-actual": {

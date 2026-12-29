@@ -20,6 +20,7 @@
         "prompt-extend"
       ],
       "provider": "wan",
+      "deploymentMethods": {},
       "model": "wan2.7-videoedit",
       "prices": [
         {

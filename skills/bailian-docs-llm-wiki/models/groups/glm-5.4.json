@@ -88,6 +88,13 @@
         "structured-outputs"
       ],
       "provider": "zhipu-ai",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-default"
+          ]
+        }
+      },
       "model": "glm-5.4",
       "prices": [
         {

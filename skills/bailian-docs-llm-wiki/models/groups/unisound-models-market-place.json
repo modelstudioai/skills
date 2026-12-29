@@ -18,6 +18,7 @@
         "cache"
       ],
       "provider": "unisound",
+      "deploymentMethods": {},
       "model": "unisound/unisound-u2",
       "prices": [
         {

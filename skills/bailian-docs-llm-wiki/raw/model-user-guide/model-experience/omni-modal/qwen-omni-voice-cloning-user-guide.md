@@ -116,6 +116,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-omni-voice-cloning-user
 
 -   **关键原则**：声音复刻时，`target_model`（驱动音色的全模态模型）必须与后续调用 Omni 接口时指定的模型一致，否则会合成失败。
 -   示例使用本地音频文件 `voice.mp3` 进行声音复刻，运行代码时，请注意替换。
+-   Java 示例基于 DashScope Java SDK 3.x（版本不低于 3.0.0），实时对话部分通过 `client.audio().realtime()` 接入；当前 3.x SDK 暂未提供 Omni 声音复刻（qwen-voice-enrollment）的音色管理接口，示例中的创建音色步骤按 HTTP 原生协议直接调用。
 
 <a id="sec-tabs"></a>
 
@@ -159,7 +160,7 @@ def create_voice(file_path: str,
                  audio_mime_type: str = DEFAULT_AUDIO_MIME_TYPE) -> str:
     """
     创建音色，并返回 voice 参数。
-    当前 2.0 SDK 尚未提供 Omni 声音复刻（qwen-voice-enrollment）的管理面接口，
+    当前 2.0 SDK 尚未提供 Omni 声音复刻（qwen-voice-enrollment）的音色管理接口，
     此处按 HTTP 原生协议直接调用创建音色接口。
     """
     # 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
@@ -273,9 +274,11 @@ Java
 <a id="code-code-group-java"></a>
 
 ```java
-import com.alibaba.dashscope.audio.omni.*;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.RealtimeSession;
+import com.alibaba.dashscope.types.audio.RealtimeEvent;
+import com.alibaba.dashscope.types.audio.RealtimeParams;
+import com.alibaba.dashscope.types.audio.UpdateSessionParams;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -288,6 +291,7 @@ import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Iterator;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -310,7 +314,9 @@ public class Main {
         return "data:" + AUDIO_MIME_TYPE + ";base64," + encoded;
     }
 
-    // 调用 API 创建 voice
+    // 调用 API 创建 voice。
+    // 当前 3.x SDK 暂未提供 Omni 声音复刻（qwen-voice-enrollment）的音色管理接口，
+    // 此处按 HTTP 原生协议直接调用创建音色接口。
     public static String createVoice() throws Exception {
         // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
         // 若没有配置环境变量，请用百炼API Key将下行替换为：String apiKey = "sk-xxx"
@@ -383,8 +389,8 @@ public class Main {
             playerThread.start();
         }
 
-        public void play(String base64Audio) {
-            audioQueue.add(Base64.getDecoder().decode(base64Audio));
+        public void play(byte[] audio) {
+            audioQueue.add(audio);
         }
 
         public void close() {
@@ -405,62 +411,79 @@ public class Main {
             SimpleAudioPlayer player = new SimpleAudioPlayer();
             AtomicBoolean shouldStop = new AtomicBoolean(false);
 
-            OmniRealtimeParam param = OmniRealtimeParam.builder()
-                    .model(TARGET_MODEL)
-                    // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                    // 若没有配置环境变量，请用百炼API Key将下行替换为：.apikey("sk-xxx")
-                    .apikey(System.getenv("DASHSCOPE_API_KEY"))
-                    .url(BASE_URL.replace("https://", "wss://") + "/api-ws/v1/realtime")
+            // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
+            // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+            // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+            try (DashScopeClient client = DashScopeClient.builder()
+                    .workspace("{WorkspaceId}")
+                    .region("cn-beijing")
+                    .apiKey(System.getenv("DASHSCOPE_API_KEY"))
                     .build();
+                // connect 返回前已完成 WebSocket 握手，会话立即可用
+                RealtimeSession session = client.audio().realtime().connect(
+                        RealtimeParams.builder().model(TARGET_MODEL).build())) {
 
-            OmniRealtimeConversation conversation = new OmniRealtimeConversation(param, new OmniRealtimeCallback() {
-                @Override public void onOpen() { System.out.println("连接已建立"); }
-                @Override public void onClose(int code, String reason) {
-                    System.out.println("连接已关闭 (" + code + "): " + reason);
-                    shouldStop.set(true);
-                }
-                @Override public void onEvent(JsonObject event) {
-                    String type = event.get("type").getAsString();
-                    if ("response.audio.delta".equals(type)) {
-                        player.play(event.get("delta").getAsString());
-                    } else if ("conversation.item.input_audio_transcription.completed".equals(type)) {
-                        System.out.println("[User] " + event.get("transcript").getAsString());
-                    } else if ("response.audio_transcript.done".equals(type)) {
-                        System.out.println("[LLM] " + event.get("transcript").getAsString());
+                // 配置会话：输出模态、使用复刻生成的专属音色、输入输出音频格式与转写
+                session.updateSession(UpdateSessionParams.builder()
+                        .modalities(Arrays.asList("text", "audio"))
+                        .voice(voice)  // 使用复刻生成的专属音色
+                        .inputAudio(UpdateSessionParams.AudioFormat.of("pcm", 16000))
+                        .outputAudio(UpdateSessionParams.AudioFormat.of("pcm", 24000))
+                        .enableInputAudioTranscription(true)
+                        .enableTurnDetection(true)
+                        .build());
+
+                // 接收线程：迭代同一个事件流并按事件类型分发处理
+                Thread receiver = new Thread(() -> {
+                    Iterator<RealtimeEvent> events = session.typedEvents().iterator();
+                    while (events.hasNext()) {
+                        RealtimeEvent event = events.next();
+                        switch (event.getType()) {
+                            case AUDIO_DELTA:
+                                // 增量音频，getAudio() 已解码为原始 PCM 字节（24 kHz）
+                                player.play(event.getAudio());
+                                break;
+                            case INPUT_TRANSCRIPT_COMPLETED:
+                                System.out.println("[User] " + event.getTranscript());
+                                break;
+                            case TRANSCRIPT_DONE:
+                                System.out.println("[LLM] " + event.getTranscript());
+                                break;
+                            case ERROR:
+                                System.err.println(event.getErrorCode() + ": " + event.getErrorMessage());
+                                shouldStop.set(true);
+                                break;
+                            default:
+                                break;
+                        }
                     }
+                }, "EventReceiver");
+                receiver.setDaemon(true);
+                receiver.start();
+
+                System.out.println("对话已开始，对着麦克风说话 (Ctrl+C 退出)...");
+                AudioFormat format = new AudioFormat(16000, 16, 1, true, false);
+                TargetDataLine mic = AudioSystem.getTargetDataLine(format);
+                mic.open(format);
+                mic.start();
+
+                ByteBuffer buffer = ByteBuffer.allocate(3200);
+                try {
+                    while (!shouldStop.get()) {
+                        int bytesRead = mic.read(buffer.array(), 0, buffer.capacity());
+                        if (bytesRead > 0) {
+                            // appendAudio 自动 Base64 编码后发送
+                            session.appendAudio(Arrays.copyOf(buffer.array(), bytesRead));
+                        }
+                        Thread.sleep(20);
+                    }
+                } finally {
+                    mic.close();
+                    player.close();
+                    // try-with-resources 结束时自动关闭会话与客户端，接收线程随之退出
+                    System.out.println("\n对话结束");
                 }
-            });
-
-            conversation.connect();
-            conversation.updateSession(OmniRealtimeConfig.builder()
-                    .modalities(Arrays.asList(OmniRealtimeModality.AUDIO, OmniRealtimeModality.TEXT))
-                    .voice(voice)  // 使用复刻生成的专属音色
-                    .enableTurnDetection(true)
-                    .enableInputAudioTranscription(true)
-                    .build()
-            );
-
-            System.out.println("对话已开始，对着麦克风说话 (Ctrl+C 退出)...");
-            AudioFormat format = new AudioFormat(16000, 16, 1, true, false);
-            TargetDataLine mic = AudioSystem.getTargetDataLine(format);
-            mic.open(format);
-            mic.start();
-
-            ByteBuffer buffer = ByteBuffer.allocate(3200);
-            while (!shouldStop.get()) {
-                int bytesRead = mic.read(buffer.array(), 0, buffer.capacity());
-                if (bytesRead > 0) {
-                    conversation.appendAudio(Base64.getEncoder().encodeToString(buffer.array()));
-                }
-                Thread.sleep(20);
             }
-
-            conversation.close(1000, "正常结束");
-            player.close();
-            mic.close();
-            System.out.println("\n对话结束");
-        } catch (NoApiKeyException e) {
-            System.err.println("未找到API KEY: 请设置环境变量 DASHSCOPE_API_KEY");
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -508,7 +531,7 @@ def create_voice(file_path: str,
                  audio_mime_type: str = DEFAULT_AUDIO_MIME_TYPE) -> str:
     """
     创建音色，并返回 voice 参数。
-    当前 2.0 SDK 尚未提供 Omni 声音复刻（qwen-voice-enrollment）的管理面接口，
+    当前 2.0 SDK 尚未提供 Omni 声音复刻（qwen-voice-enrollment）的音色管理接口，
     此处按 HTTP 原生协议直接调用创建音色接口。
     """
     # 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key

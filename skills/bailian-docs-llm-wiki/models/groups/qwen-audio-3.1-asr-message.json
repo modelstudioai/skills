@@ -17,6 +17,7 @@
         "precompiled-hotwords"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-audio-3.1-asr-flash-message",
       "prices": [
         {

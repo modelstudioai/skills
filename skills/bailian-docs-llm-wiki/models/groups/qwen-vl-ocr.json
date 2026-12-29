@@ -17,6 +17,7 @@
         "batch"
       ],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "qwen-vl-ocr",
       "prices": [
         {

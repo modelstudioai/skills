@@ -61,6 +61,13 @@
         "web-search"
       ],
       "provider": "moonshot-ai",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-default"
+          ]
+        }
+      },
       "model": "kimi-k3.1-pro-prime",
       "prices": [
         {
@@ -267,6 +274,13 @@
         "web-search"
       ],
       "provider": "moonshot-ai",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-default"
+          ]
+        }
+      },
       "model": "kimi-k3.1-pro",
       "prices": [
         {
@@ -463,6 +477,13 @@
         "web-search"
       ],
       "provider": "moonshot-ai",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-default"
+          ]
+        }
+      },
       "model": "kimi-k3",
       "prices": [
         {
@@ -593,6 +614,7 @@
         "prefix-completion"
       ],
       "provider": "moonshot-ai",
+      "deploymentMethods": {},
       "model": "kimi-k2.7-code",
       "prices": [
         {
@@ -713,6 +735,14 @@
         "function-calling"
       ],
       "provider": "moonshot-ai",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-default"
+          ]
+        },
+        "mu": {}
+      },
       "model": "kimi-k2.6",
       "prices": [
         {
@@ -831,6 +861,9 @@
         "cache"
       ],
       "provider": "moonshot-ai",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "kimi-k2.5",
       "iconUrl": "https://img.alicdn.com/imgextra/i4/O1CN01KzHLBW1LISVEUaotl_!!6000000001276-2-tps-56-56.png",
       "prices": [

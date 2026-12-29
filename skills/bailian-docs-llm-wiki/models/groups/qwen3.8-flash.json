@@ -130,6 +130,15 @@
         "batch"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-default",
+            "ptu-fast"
+          ]
+        },
+        "mu": {}
+      },
       "model": "qwen3.8-flash",
       "prices": [
         {

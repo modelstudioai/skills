@@ -110,7 +110,7 @@ API Key 仅在 WebSocket 建连握手时通过 `Authorization` 请求头进行�
 
 #### Java SDK
 
-Java 为不同 API Key 创建独立对象池，同一池始终使用相同的 API Key。Qwen-Audio-TTS/CosyVoice 每次借出对象后都应调用 `updateParamAndCallback`，但该方法不会为已有连接重新鉴权。
+Java 3.x 中，不同 API Key 应创建各自独立的 `DashScopeClient`，同一客户端始终使用构建时设置的 API Key。底层 WebSocket 连接由 SDK 内部连接池复用，复用期间修改 API Key 配置不会改变既有连接的鉴权身份。
 
 <a id="python-sdk"></a>
 
@@ -134,8 +134,8 @@ Python 应在创建池前设置 `dashscope.api_key`。池初始化时建立的�
 
 对象池通过保留合成对象及其 WebSocket 连接，减少反复创建对象、TCP/TLS 握手和协议升级的开销。支持的模型系列和 SDK 如下：
 
--   **Qwen-Audio-TTS、CosyVoice**：Python、Java 对象池。
--   **Sambert**：Java 对象池，Python SDK 未提供对应的对象池封装。
+-   **Qwen-Audio-TTS、CosyVoice**：Python 对象池；Java SDK 3.x 通过共享客户端与 SDK 内部连接池复用连接，无需自建对象池。
+-   **Sambert**：Java SDK 3.x 通过共享客户端复用连接，Python SDK 未提供对应的对象池封装。
 
 根据预期同时运行的任务数和服务器规格配置资源池。模型限流按主账号统计，RAM 用户、业务空间和 API Key 共享主账号的额度；各模型的调用频率和并发限制请参见[限流](../../../get-started-with-models/rate-limit.md)。
 
@@ -155,7 +155,7 @@ Python 应在创建池前设置 `dashscope.api_key`。池初始化时建立的�
 
 以下为仅运行相应语音合成服务时的阿里云服务器参考配置。单机并发数指同一时刻运行的合成任务数，可根据实际负载调整配置。
 
-表中的“连接池配置”同时作为 `DASHSCOPE_CONNECTION_POOL_SIZE`、`DASHSCOPE_MAXIMUM_ASYNC_REQUESTS` 和 `DASHSCOPE_MAXIMUM_ASYNC_REQUESTS_PER_HOST` 的参考值，即三项均设为 2000；对象池容量使用对应示例的环境变量配置。
+表中的“连接池配置”同时作为 `DASHSCOPE_CONNECTION_POOL_SIZE`、`DASHSCOPE_MAXIMUM_ASYNC_REQUESTS` 和 `DASHSCOPE_MAXIMUM_ASYNC_REQUESTS_PER_HOST` 的参考值，即三项均设为 2000；对象池容量（Java 为并发上限）使用对应示例的环境变量配置。
 
 | 系列 | 阿里云服务器规格 | 单机并发数 | 对象池容量 | 连接池配置 |
 | --- | --- | --- | --- | --- |
@@ -181,10 +181,10 @@ SDK 环境变量应在 Java 进程启动前设置。下列前 3 项是 SDK 配�
 | `DASHSCOPE_CONNECTION_POOL_SIZE` | 32 | 底层 OkHttp 空闲连接池的配置。 |
 | `DASHSCOPE_MAXIMUM_ASYNC_REQUESTS` | 32 | 底层异步请求调度的最大请求数。 |
 | `DASHSCOPE_MAXIMUM_ASYNC_REQUESTS_PER_HOST` | 32 | 底层异步请求调度的单主机最大请求数。 |
-| `COSYVOICE_OBJECTPOOL_SIZE` | 500 | 本文 Qwen-Audio-TTS/CosyVoice Java 示例的对象池容量，对应 `maxTotal` 和 `maxIdle`，不是 SDK 内置参数。 |
-| `SAMBERT_OBJECTPOOL_SIZE` | 500 | 本文 Sambert Java 示例的对象池容量，对应 `maxTotal` 和 `maxIdle`，不是 SDK 内置参数。 |
+| `COSYVOICE_OBJECTPOOL_SIZE` | 500 | 本文 Qwen-Audio-TTS/CosyVoice Java 示例的并发上限（线程池大小），不是 SDK 内置参数。 |
+| `SAMBERT_OBJECTPOOL_SIZE` | 500 | 本文 Sambert Java 示例的并发上限（线程池大小），不是 SDK 内置参数。 |
 
-本文 Java 示例将 `maxIdle` 和 `maxTotal` 设为相同值，减少闲置对象被销毁后再次创建的开销。销毁对象时应关闭其连接。达到 `maxTotal` 后，新的借用请求将等待可用对象。
+本文 Java 示例通过固定大小的线程池限制并发；达到上限后，新的合成任务将排队等待。合成任务结束后会话关闭，底层 WebSocket 连接由 SDK 连接池自动回收复用。
 
 <a id="对象生命周期"></a>
 
@@ -198,7 +198,7 @@ SDK 环境变量应在 Java 进程启动前设置。下列前 3 项是 SDK 配�
 
 ### 对象生命周期
 
-配置 API Key 和接入地址后，创建共享对象池，供业务任务借用。
+配置 API Key 和接入地址后，创建共享客户端（Java）或对象池（Python），供业务任务使用。
 
 <a id="object-configuration"></a>
 
@@ -212,12 +212,12 @@ SDK 环境变量应在 Java 进程启动前设置。下列前 3 项是 SDK 配�
 
 #### Java SDK
 
-1.  调用 `borrowObject` 借用对象。对于 Qwen-Audio-TTS/CosyVoice，每次借出后都需调用 `updateParamAndCallback(param, callback)` 设置本次任务的参数和回调。
-2.  Qwen-Audio-TTS/CosyVoice 使用 `call` 或 `streamingCall` 执行合成。Sambert 使用 `call(param, callback)` 执行单向流式合成。
-3.  任务正常完成后，调用 `returnObject` 归还对象；未完成或失败时，使用 `invalidateObject` 废弃对象，并由工厂关闭连接，不得直接归还。
-4.  所有任务结束后，调用对象池的 `close()`，释放对象池资源。
+1.  进程启动时创建共享的 `DashScopeClient`（线程安全），并按并发上限初始化线程池；不同 API Key 使用各自独立的客户端。
+2.  每次合成任务新建 `SynthesisSession`（`createSession`）：`start` 建连后 `sendText` 发送文本，`stop` 结束输入，通过 `audioChunks()` 或监听器接收音频；会话结束后不可复用，底层连接由 SDK 连接池回收。
+3.  任务正常或失败结束时，通过 try-with-resources 关闭会话即可，无需手动归还或废弃对象。
+4.  进程退出前调用 `DashScopeClient` 的 `close()`，释放连接池资源。
 
-Java 中，若 `maxIdle` 小于 `maxTotal`，对象归还时超出空闲容量的对象会被销毁。如果工厂的 `destroyObject` 没有关闭 WebSocket，连接可能在对象销毁后仍保持打开。
+Java 中，会话随任务创建与关闭，连接复用由 SDK 内部连接池完成；空闲连接在超时后自动释放。
 
 <a id="python-sdk-2"></a>
 
@@ -265,10 +265,10 @@ Java 中，若 `maxIdle` 小于 `maxTotal`，对象归还时超出空闲容量�
 
 #### Java SDK
 
--   **Qwen-Audio-TTS、CosyVoice**：DashScope Java SDK 2.16.6 及以上版本。
--   **Sambert**：DashScope Java SDK 2.16.9 及以上版本。
+-   **Qwen-Audio-TTS、CosyVoice**：DashScope Java SDK 3.0.0 及以上版本。
+-   **Sambert**：DashScope Java SDK 3.0.0 及以上版本。
 
-Java 示例还需要 Apache Commons Pool 2，可通过 Maven 或 Gradle 配置依赖：
+Java 示例通过 Maven 或 Gradle 配置依赖（`the-latest-version` 替换为最新版本号）：
 
 <a id="fig-code-group"></a>
 
@@ -283,12 +283,7 @@ Maven
     <dependency>
         <groupId>com.alibaba</groupId>
         <artifactId>dashscope-sdk-java</artifactId>
-        <version>2.23.2</version>
-    </dependency>
-    <dependency>
-        <groupId>org.apache.commons</groupId>
-        <artifactId>commons-pool2</artifactId>
-        <version>2.12.0</version>
+        <version>the-latest-version</version>
     </dependency>
 </dependencies>
 ```
@@ -301,8 +296,7 @@ Gradle
 
 ```groovy
 dependencies {
-    implementation 'com.alibaba:dashscope-sdk-java:2.23.2'
-    implementation 'org.apache.commons:commons-pool2:2.12.0'
+    implementation 'com.alibaba:dashscope-sdk-java:the-latest-version'
 }
 ```
 
@@ -341,86 +335,60 @@ Java
 <a id="code-code-group-2-java"></a>
 
 ```java
-import com.alibaba.dashscope.audio.tts.SpeechSynthesisResult;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesisAudioFormat;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesisParam;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesizer;
-import com.alibaba.dashscope.common.ResultCallback;
-import com.alibaba.dashscope.utils.Constants;
-import org.apache.commons.pool2.BasePooledObjectFactory;
-import org.apache.commons.pool2.PooledObject;
-import org.apache.commons.pool2.impl.DefaultPooledObject;
-import org.apache.commons.pool2.impl.GenericObjectPool;
-import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.SynthesisSession;
+import com.alibaba.dashscope.types.audio.TtsSessionParams;
 import java.io.FileOutputStream;
-import java.nio.ByteBuffer;
-import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicReference;
 
-public class PooledTts {
-    static class Factory extends BasePooledObjectFactory<SpeechSynthesizer> {
-        public SpeechSynthesizer create() { return new SpeechSynthesizer(); }
-        public PooledObject<SpeechSynthesizer> wrap(SpeechSynthesizer value) {
-            return new DefaultPooledObject<>(value);
-        }
-        public void destroyObject(PooledObject<SpeechSynthesizer> value) {
-            value.getObject().getDuplexApi().close(1000, "done");
-        }
-    }
-
-    static void synthesize(GenericObjectPool<SpeechSynthesizer> pool, int index) throws Exception {
-        SpeechSynthesizer synthesizer = pool.borrowObject();
-        boolean successful = false;
-        AtomicReference<Exception> error = new AtomicReference<>();
+public class ConcurrentTts {
+    // 每个任务：新建会话→发送文本→结束输入→拉取音频→写入本地文件
+    static void synthesize(DashScopeClient client, int index) throws Exception {
         try (FileOutputStream audio = new FileOutputStream("output_" + index + ".mp3")) {
-            SpeechSynthesisParam param = SpeechSynthesisParam.builder()
-                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .model("qwen-audio-3.1-tts-flash")
-                .voice("longanhuan_v3.1")
-                .format(SpeechSynthesisAudioFormat.MP3_24000HZ_MONO_256KBPS)
-                .build();
-            synthesizer.updateParamAndCallback(param, new ResultCallback<SpeechSynthesisResult>() {
-                public void onEvent(SpeechSynthesisResult result) {
-                    ByteBuffer buffer = result.getAudioFrame();
-                    if (buffer != null) {
-                        byte[] bytes = new byte[buffer.remaining()];
-                        buffer.get(bytes);
-                        try { audio.write(bytes); }
-                        catch (Exception e) { error.set(e); }
-                    }
+            // 每次合成前新建会话（会话结束后不可复用；底层WebSocket连接由SDK连接池回收复用）
+            try (SynthesisSession session = client.audio().tts().createSession(
+                    TtsSessionParams.builder()
+                            .model("qwen-audio-3.1-tts-flash")
+                            .voice("longanhuan_v3.1")
+                            .format("mp3")
+                            .sampleRate(24000)
+                            .build())) {
+                // 建立WebSocket连接，等待task-started
+                session.start();
+                // 发送文本（阻塞返回，音频数据先在会话内缓冲）
+                session.sendText("你好，欢迎使用阿里云百炼。");
+                // 结束输入并等待剩余音频返回
+                session.stop();
+                // 拉取模式：逐块取出音频数据
+                for (byte[] chunk : session.audioChunks()) {
+                    audio.write(chunk, 0, chunk.length);
                 }
-                public void onComplete() {}
-                public void onError(Exception e) { error.set(e); }
-            });
-            synthesizer.streamingCall("你好，欢迎使用阿里云百炼。");
-            synthesizer.streamingComplete(60000);
-            if (error.get() != null) { throw error.get(); }
-            successful = true;
-        } finally {
-            if (successful) { pool.returnObject(synthesizer); }
-            else { pool.invalidateObject(synthesizer); }
+            }
         }
     }
 
     public static void main(String[] args) throws Exception {
-        Constants.baseWebsocketApiUrl = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
-        GenericObjectPoolConfig<SpeechSynthesizer> config = new GenericObjectPoolConfig<>();
+        // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
         int poolSize = Integer.parseInt(System.getenv().getOrDefault("COSYVOICE_OBJECTPOOL_SIZE", "500"));
-        config.setMaxTotal(poolSize);
-        config.setMaxIdle(poolSize);
-        config.setMaxWait(Duration.ofSeconds(60));
-        ExecutorService executor = Executors.newFixedThreadPool(3);
-        try (GenericObjectPool<SpeechSynthesizer> pool = new GenericObjectPool<>(new Factory(), config)) {
-            java.util.List<Future<?>> futures = new java.util.ArrayList<>();
+        // 示例并发执行3次合成；生产环境将线程池大小设为预期并发上限
+        ExecutorService executor = Executors.newFixedThreadPool(Math.min(3, poolSize));
+        // 共享客户端：线程安全，内部OkHttp连接池复用底层WebSocket连接
+        try (DashScopeClient client = DashScopeClient.builder()
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .build()) {
+            List<Future<?>> futures = new ArrayList<>();
             for (int i = 0; i < 3; i++) {
                 final int index = i;
                 futures.add(executor.submit(() -> {
-                    try { synthesize(pool, index); }
+                    try { synthesize(client, index); }
                     catch (Exception e) { throw new RuntimeException(e); }
                 }));
             }
-            for (Future<?> future : futures) { future.get(); }
+            for (Future<?> future : futures) { future.get(60, TimeUnit.SECONDS); }
         } finally {
             executor.shutdownNow();
         }
@@ -496,113 +464,72 @@ finally:
 
 <a id="sambert-java"></a>
 
-以下示例共享一个对象池，并发执行 3 次单向流式合成，分别保存为 `sambert_0.mp3`、`sambert_1.mp3` 和 `sambert_2.mp3`。
+以下示例共享一个客户端，并发执行 3 次流式合成，分别保存为 `sambert_0.mp3`、`sambert_1.mp3` 和 `sambert_2.mp3`。
 
 <a id="code-block-2"></a>
 
 ```java
-import com.alibaba.dashscope.audio.tts.SpeechSynthesisAudioFormat;
-import com.alibaba.dashscope.audio.tts.SpeechSynthesisParam;
-import com.alibaba.dashscope.audio.tts.SpeechSynthesisResult;
-import com.alibaba.dashscope.audio.tts.SpeechSynthesizer;
-import com.alibaba.dashscope.common.ResultCallback;
-import com.alibaba.dashscope.utils.Constants;
-import org.apache.commons.pool2.BasePooledObjectFactory;
-import org.apache.commons.pool2.PooledObject;
-import org.apache.commons.pool2.impl.DefaultPooledObject;
-import org.apache.commons.pool2.impl.GenericObjectPool;
-import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.audio.TtsSynthesizeParams;
+import com.alibaba.dashscope.types.common.ResponseStream;
 
 import java.io.FileOutputStream;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicReference;
 
-public class PooledSambert {
-    static class Factory extends BasePooledObjectFactory<SpeechSynthesizer> {
-        @Override
-        public SpeechSynthesizer create() { return new SpeechSynthesizer(); }
-
-        @Override
-        public PooledObject<SpeechSynthesizer> wrap(SpeechSynthesizer value) {
-            return new DefaultPooledObject<>(value);
-        }
-
-        @Override
-        public void destroyObject(PooledObject<SpeechSynthesizer> value) {
-            value.getObject().getSyncApi().close(1000, "done");
-        }
-    }
-
-    static void synthesize(GenericObjectPool<SpeechSynthesizer> pool, int index, String text)
-            throws Exception {
-        SpeechSynthesizer synthesizer = pool.borrowObject();
-        boolean successful = false;
-        CountDownLatch finished = new CountDownLatch(1);
-        AtomicReference<Exception> error = new AtomicReference<>();
+public class ConcurrentSambert {
+    // 每个任务：流式合成，逐块写入本地文件
+    static void synthesize(DashScopeClient client, int index, String text) throws Exception {
+        // 时间戳开关通过parameters透传
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("word_timestamp_enabled", true);
+        parameters.put("phoneme_timestamp_enabled", true);
         try (FileOutputStream audio = new FileOutputStream("sambert_" + index + ".mp3")) {
-            SpeechSynthesisParam param = SpeechSynthesisParam.builder()
-                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .model("sambert-zhichu-v1")
-                .text(text)
-                .format(SpeechSynthesisAudioFormat.MP3)
-                .enablePhonemeTimestamp(true)
-                .enableWordTimestamp(true)
-                .build();
-            synthesizer.call(param, new ResultCallback<SpeechSynthesisResult>() {
-                @Override
-                public void onEvent(SpeechSynthesisResult result) {
-                    if (result.getAudioFrame() != null) {
-                        byte[] bytes = result.getAudioFrame().array();
-                        try { audio.write(bytes); }
-                        catch (Exception e) { error.compareAndSet(null, e); }
+            // 流式调用：Sambert走HTTP路径，边生成边返回音频块
+            try (ResponseStream<byte[]> stream = client.audio().tts().stream(
+                    TtsSynthesizeParams.builder()
+                            .model("sambert-zhichu-v1")
+                            .text(text)
+                            .format("mp3")
+                            .parameters(parameters)
+                            .build())) {
+                for (byte[] chunk : stream) {
+                    if (chunk == null || chunk.length == 0) {
+                        continue;
                     }
+                    audio.write(chunk, 0, chunk.length);
                 }
-
-                @Override
-                public void onComplete() { finished.countDown(); }
-
-                @Override
-                public void onError(Exception e) {
-                    error.compareAndSet(null, e);
-                    finished.countDown();
-                }
-            });
-            if (!finished.await(60, TimeUnit.SECONDS)) {
-                throw new TimeoutException("Synthesis timed out");
             }
-            if (error.get() != null) { throw error.get(); }
-            successful = true;
-        } finally {
-            if (successful) { pool.returnObject(synthesizer); }
-            else { pool.invalidateObject(synthesizer); }
         }
     }
 
     public static void main(String[] args) throws Exception {
-        Constants.baseWebsocketApiUrl = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
+        // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
         int poolSize = Integer.parseInt(System.getenv().getOrDefault("SAMBERT_OBJECTPOOL_SIZE", "500"));
-        GenericObjectPoolConfig<SpeechSynthesizer> config = new GenericObjectPoolConfig<>();
-        config.setMaxTotal(poolSize);
-        config.setMaxIdle(poolSize);
-        config.setMaxWait(Duration.ofSeconds(60));
-        ExecutorService executor = Executors.newFixedThreadPool(3);
-        try (GenericObjectPool<SpeechSynthesizer> pool = new GenericObjectPool<>(new Factory(), config)) {
+        // 示例并发执行3次合成；生产环境将线程池大小设为预期并发上限
+        ExecutorService executor = Executors.newFixedThreadPool(Math.min(3, poolSize));
+        // 共享客户端：线程安全，内部连接池复用底层连接
+        try (DashScopeClient client = DashScopeClient.builder()
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .build()) {
             String[] texts = {"床前明月光，疑似地上霜。", "举头望明月，低头思故乡。", "你好，欢迎使用阿里云百炼。"};
             List<Future<?>> futures = new ArrayList<>();
             for (int i = 0; i < texts.length; i++) {
                 final int index = i;
                 futures.add(executor.submit(() -> {
-                    try { synthesize(pool, index, texts[index]); }
+                    try { synthesize(client, index, texts[index]); }
                     catch (Exception e) { throw new RuntimeException(e); }
                 }));
             }
             Exception failure = null;
             for (Future<?> future : futures) {
-                try { future.get(); }
-                catch (ExecutionException e) { failure = e; }
+                try { future.get(60, TimeUnit.SECONDS); }
+                catch (ExecutionException | TimeoutException e) { failure = e; }
             }
             if (failure != null) { throw failure; }
         } finally {
@@ -634,7 +561,7 @@ public class PooledSambert {
 
 <a id="issue-3"></a>
 
-Python 对象池初始化时会建立连接；Java `GenericObjectPool` 按需创建对象，首次合成时才建立连接，因此 Java 连接预热需要实际执行合成请求。
+Python 对象池初始化时会建立连接；Java 3.x 的 `SynthesisSession` 在首次 `start()` 时才建立连接，因此 Java 连接预热需要实际执行合成请求。
 
 服务启动或网络恢复后先执行预热调用，逐步提高并发。性能测试前，可按目标并发持续预热（例如 1～2 分钟），待连接稳定复用后再采集数据。 逐步提高并发可避免同时建立大量 WebSocket 连接造成阻塞。
 
@@ -646,7 +573,7 @@ Python 对象池初始化时会建立连接；Java `GenericObjectPool` 按需创
 
 首次调用包含 WebSocket 建连开销，应与复用连接后的首包延迟和任务总耗时分别统计。也可通过实时率（RTF，合成总耗时 / 音频时长）评估合成速度。
 
-SDK 侧首包延迟包含建连和网络传输等耗时，不等同于纯模型推理耗时。Qwen-Audio-TTS/CosyVoice 的 Python 对象可通过 `get_first_package_delay()` 获取首包延迟，并通过 `get_last_request_id()` 获取请求 ID，用于关联请求日志。Java 对象通过 `getLastRequestId()` 获取请求 ID。
+SDK 侧首包延迟包含建连和网络传输等耗时，不等同于纯模型推理耗时。Qwen-Audio-TTS/CosyVoice 的 Python 对象可通过 `get_first_package_delay()` 获取首包延迟，并通过 `get_last_request_id()` 获取请求 ID，用于关联请求日志。Java 通过 `SynthesisSession` 的 `getRequestId()` 与 `getFirstPackageDelay()` 获取请求 ID 与首包延迟。
 
 <a id="accordion-对象池借用等待与超时"></a>
 
@@ -656,7 +583,7 @@ SDK 侧首包延迟包含建连和网络传输等耗时，不等同于纯模型�
 
 <a id="issue-2"></a>
 
-Java 对象池达到 `maxTotal` 后，借用操作会等待可用对象。检查池容量、对象归还及连接关闭情况，避免任务因等待对象而增加耗时。
+Java 线程池达到大小上限后，新的合成任务会排队等待。检查线程池大小及任务完成情况，避免任务因排队而增加耗时。
 
 <a id="accordion-请求尖峰与限流"></a>
 
@@ -668,7 +595,7 @@ Java 对象池达到 `maxTotal` 后，借用操作会等待可用对象。检查
 
 服务启动、网络中断或大量服务端错误后，集中重连可能使任务积压；连接恢复后，积压任务同时提交又会形成调用尖峰，并可能触发账号限流。
 
-检查尖峰前是否出现网络异常或大量服务端错误，例如 `Requests rate limit exceeded, please try again later.`。 控制启动和恢复阶段的并发量。Java 可通过对象池的 `maxTotal` 限制同一池同时借出的对象数。
+检查尖峰前是否出现网络异常或大量服务端错误，例如 `Requests rate limit exceeded, please try again later.`。 控制启动和恢复阶段的并发量。Java 可通过线程池大小限制同时执行的合成任务数。
 
 核对账号限流额度；需要提额时，按[限流](../../../get-started-with-models/rate-limit.md)中的流程申请。 根据实际负载调整服务器配置或增加机器数。
 

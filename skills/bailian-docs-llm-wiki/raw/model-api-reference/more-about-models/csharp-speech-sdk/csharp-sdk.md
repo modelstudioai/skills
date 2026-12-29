@@ -25,67 +25,65 @@ source_url: https://help.aliyun.com/zh/model-studio/csharp-sdk
 
 <a id="installation"></a>
 
+<a id="install-version-1-2-0"></a>
+
 ### 安装 SDK
 
-下载并解压 [Bailian.DashScope-1.1.1.zip](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/files/6a4b3c2d1e0f9014.zip)。
+选择一种方式引入 SDK。程序集为 `DashScope.dll`，根命名空间为 `DashScope`，无需额外安装原生库或第三方 NuGet 包。
 
-NuGet 包名是 `Bailian.DashScope`，程序集是 `DashScope.dll`，根命名空间为 `DashScope`。无需安装原生库或其他 NuGet 依赖。
+以下示例使用 .NET 8。如使用 .NET 10，将命令和路径中的 `net8.0` 替换为 `net10.0`。
 
 <a id="sec-tabs"></a>
 
-<a id="本地-nuget-源-推荐"></a>
+<a id="github-源码-推荐"></a>
 
-<a id="本地-nuget-源-推荐-h4"></a>
+<a id="github-源码-推荐-h4"></a>
 
-#### 本地 NuGet 源（推荐）
+#### GitHub 源码（推荐）
 
-将解压后的 `packages/` 目录用作本地 NuGet 源。
-
-> **说明**
->
-> 以下示例使用 .NET 8。如使用 .NET 10，将命令和路径中的 `net8.0` 替换为 `net10.0`。
+克隆 [C# SDK 源码仓库](https://github.com/dashscope/dashscope-sdk-audio-cs/tree/v1.2.0) 的 `v1.2.0` 标签，直接引用 SDK 项目。以下命令将应用项目和 SDK 仓库放在同一父目录下。已有项目可跳过第二条命令，将 `SpeechExample` 和项目路径替换为实际值。
 
 <a id="code-block"></a>
 
 ```bash
+git clone --branch v1.2.0 https://github.com/dashscope/dashscope-sdk-audio-cs.git
 dotnet new console --framework net8.0 --name SpeechExample
-cd SpeechExample
-dotnet add package Bailian.DashScope --version 1.1.1 --source "/path/to/Bailian.DashScope-1.1.1/packages"
+dotnet add SpeechExample/SpeechExample.csproj reference dashscope-sdk-audio-cs/src/DashScope/DashScope.csproj
+dotnet build SpeechExample -p:TargetFrameworks=net8.0
 ```
 
-<a id="直接引用-dll"></a>
+`dotnet add reference` 会在应用的 `.csproj` 文件中添加 `ProjectReference`。SDK 源码同时面向 .NET 8 和 .NET 10。仅安装 .NET 8 SDK 时，构建和运行项目需指定 `-p:TargetFrameworks=net8.0`。
 
-<a id="直接引用-dll-h4"></a>
+<a id="从源码打包"></a>
 
-#### 直接引用 DLL
+<a id="从源码打包-h4"></a>
 
-直接引用 DLL 时，按目标框架选择 `sdk/net8.0/DashScope.dll` 或 `sdk/net10.0/DashScope.dll`。将 `DashScope.xml` 放在 DLL 同一目录可在 IDE 中查看接口注释。
+#### 从源码打包
+
+如需在内网或离线环境中安装，在联网机器上从 [GitHub 源码](https://github.com/dashscope/dashscope-sdk-audio-cs/tree/v1.2.0) 构建 `DashScope.Audio` 包。以下命令仅打包 .NET 8 版本。使用 .NET 10 SDK 时，可省略 `-p:TargetFrameworks=net8.0` 以打包两个目标框架。
 
 <a id="code-block-2"></a>
 
-```xml
-<ItemGroup>
-  <Reference Include="DashScope">
-    <HintPath>/path/to/Bailian.DashScope-1.1.1/sdk/net8.0/DashScope.dll</HintPath>
-  </Reference>
-</ItemGroup>
+```bash
+git clone --branch v1.2.0 https://github.com/dashscope/dashscope-sdk-audio-cs.git
+dotnet pack dashscope-sdk-audio-cs/src/DashScope/DashScope.csproj -c Release -o packages -p:TargetFrameworks=net8.0
 ```
 
-在解压后的包目录中执行以下命令可校验文件完整性：
+将 `packages/` 目录复制到目标机器，在应用项目目录中执行以下命令，将示例路径替换为实际路径。从旧离线包迁移时，先移除 `Bailian.DashScope` 引用，原有 `using DashScope;` 无需修改。
 
 <a id="code-block-3"></a>
 
 ```bash
-shasum -a 256 -c SHA256SUMS.txt
+dotnet add package DashScope.Audio --version 1.2.0 --source "/path/to/packages"
 ```
 
-<a id="安装-1-2-0"></a>
+<a id="离线-zip-包"></a>
 
-<a id="install-version-1-2-0"></a>
+<a id="离线-zip-包-h4"></a>
 
-#### 安装 1.2.0
+#### 离线 ZIP 包
 
-[Qwen-Audio-Live](../../../_short/qwen-audio-live-csharp-sdk-8a1102e0ca7de642.md) 需要 1.2.0。下载并解压 [Bailian.DashScope-1.2.0.zip](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f9133.zip)，然后在项目目录运行以下命令。将示例路径替换为实际的 `packages/` 目录。
+下载并解压 [Bailian.DashScope-1.2.0.zip](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/files/6a4b3c2d1e0f9133.zip)。在项目目录中运行以下命令，从解压后的 `packages/` 目录安装 `Bailian.DashScope`。将示例路径替换为实际路径。
 
 <a id="code-block-4"></a>
 
@@ -93,7 +91,25 @@ shasum -a 256 -c SHA256SUMS.txt
 dotnet add package Bailian.DashScope --version 1.2.0 --source "/path/to/Bailian.DashScope-1.2.0/packages"
 ```
 
-如需直接引用 DLL，在 1.2.0 解压目录的 `sdk/net8.0/` 或 `sdk/net10.0/` 中选用与目标框架匹配的 `DashScope.dll`。
+直接引用 DLL 时，按目标框架选择 `sdk/net8.0/DashScope.dll` 或 `sdk/net10.0/DashScope.dll`。将 `DashScope.xml` 放在 DLL 同一目录可在 IDE 中查看接口注释。
+
+<a id="code-block-5"></a>
+
+```xml
+<ItemGroup>
+  <Reference Include="DashScope">
+    <HintPath>/path/to/Bailian.DashScope-1.2.0/sdk/net8.0/DashScope.dll</HintPath>
+  </Reference>
+</ItemGroup>
+```
+
+在解压后的包目录中执行以下命令可校验文件完整性：
+
+<a id="code-block-6"></a>
+
+```bash
+shasum -a 256 -c SHA256SUMS.txt
+```
 
 <a id="配置连接"></a>
 
@@ -134,9 +150,9 @@ dotnet add package Bailian.DashScope --version 1.2.0 --source "/path/to/Bailian.
 
 ### 验证安装与配置
 
-在解压包的 `demo/DashScope.Cli/` 目录运行以下命令。示例将音频转换为 16 kHz 单声道 PCM，再调用实时语音识别。将 `WorkspaceId` 替换为与 API Key 对应的业务空间 ID。
+在 GitHub 源码的 `samples/DashScope.Cli/` 或离线 ZIP 包解压后的 `demo/DashScope.Cli/` 目录中运行以下命令。示例将音频转换为 16 kHz 单声道 PCM，再调用实时语音识别。将 `WorkspaceId` 替换为与 API Key 对应的业务空间 ID。
 
-<a id="code-block-5"></a>
+<a id="code-block-7"></a>
 
 ```bash
 dotnet build -p:TargetFrameworks=net8.0
@@ -159,7 +175,7 @@ dotnet bin/Debug/net8.0/DashScope.Cli.dll asr --audio input.pcm --model qwen-aud
 
 在已编译的示例工程目录中运行以下命令，可查看随包示例程序内置的模型清单。
 
-<a id="code-block-6"></a>
+<a id="code-block-8"></a>
 
 ```bash
 dotnet bin/Debug/net8.0/DashScope.Cli.dll models --names-only

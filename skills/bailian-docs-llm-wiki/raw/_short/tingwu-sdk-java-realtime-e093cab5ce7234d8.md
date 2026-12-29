@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tingwu-sdk-java-realtime
 >
 > 使用方式：在代码中，将原本用于鉴权的 API Key 替换为获取到的临时鉴权 Token 即可。
 
--   [安装最新版DashScope SDK](../model-api-reference/preparations/install-sdk.md)(版本号>=2.21.7)
+-   [安装最新版DashScope SDK](../model-api-reference/preparations/install-sdk.md)(版本号>=3.0.0)
 
 <a id="接口说明"></a>
 
@@ -30,11 +30,11 @@ source_url: https://help.aliyun.com/zh/model-studio/tingwu-sdk-java-realtime
 
 ## 接口说明
 
-<a id="tingwurealtimeparam-java"></a>
+<a id="tingwurealtimeparams"></a>
 
 <a id="9d8aa23203p61"></a>
 
-### TingWuRealtimeParam.java
+### TingWuRealtimeParams
 
 参数配置类。以[工业生产指令转写交互协议（WebSocket）](tingwu-industrial-instruction-api-websocket-9f6de500fdddf831.md)为例，创建任务主要参数如下：
 
@@ -55,122 +55,108 @@ source_url: https://help.aliyun.com/zh/model-studio/tingwu-sdk-java-realtime
 <a id="code-block"></a>
 
 ```java
-TingWuRealtimeParam tingWuRealtimeParam = TingWuRealtimeParam.builder()
+TingWuRealtimeParams params = TingWuRealtimeParams.builder()
     .model("tingwu-industrial-instruction")
     .format("pcm")
     .sampleRate(16000)
     .terminology("terminology")
     .appId("your-app-id")
-    .apiKey("your-api-key")
     .build();
 ```
 
-<a id="tingwurealtime-java"></a>
+3.x 起，API Key 不再通过参数传入，改由 `DashScopeClient.builder().apiKey(...)` 统一配置；builder 未覆盖的个别参数可通过 `.parameters(Map)` 传入。
+
+<a id="tingwurealtimesession"></a>
 
 <a id="a01efde01al2m"></a>
 
-### TingWuRealtime.java
+### TingWuRealtimeSession
 
--   听悟实时客户端接口
+-   听悟实时会话，通过 `DashScopeClient.tingwu().realtime(params)` 创建，实现 `AutoCloseable`，推荐配合 try-with-resources 使用。
 
 <a id="code-block-2"></a>
 
 ```java
 /**
-   * tingwu real-time SDK.
-   *
-   * @param baseUrl Base URL
-   */
-public TingWuRealtime(String baseUrl)
+ * Register the event listener. Must be called before start(), and is
+ * mutually exclusive with events().
+ *
+ * @param listener The listener; server-side events are dispatched through
+ *     onEvent(JsonNode)
+ */
+void setListener(TingWuRealtimeListener listener)
 
-**
-   * Start tingwu real-time via sendAudioFrame API. The correct order of
-   * calls is: first call, then repeatedly sendAudioFrame, and finally stop.
-   *
-   * @param param Configuration for tinwu real-time, including audio format,
-   *     source language, target languages, etc.
-   * @param TingWuRealtimeCallback ResultCallback
+/**
+   * Start the tingwu real-time session. The correct order of calls is: first
+   * start, then repeatedly sendAudioFrame, and finally stop. This method
+   * blocks until the task-started event is received.
    */
-public void call(
-      TingWuRealtimeParam param, TingWuRealtimeCallback callback)
+void start()
 
 /**
    * Send one frame audio
    *
-   * @param audioFrame One frame of binary audio The correct order of calls is: first call, then
-   *     repeatedly sendAudioFrame, and finally stop.
+   * @param audioFrame One frame of binary audio. The correct order of calls is: first
+   *     start, then repeatedly sendAudioFrame, and finally stop.
    */
-public void sendAudioFrame(ByteBuffer audioFrame)
+void sendAudioFrame(byte[] audioFrame)
 
 /**
-   * Stop tingwu real-time call session
+   * Send the finish-input instruction. Does not wait for the task to complete.
    */
-public void stop()
+void stop()
+
+/**
+   * Iterate server-side events. Mutually exclusive with setListener.
+   *
+   * @return Each event as a JsonNode, dispatched by header.event and
+   *     payload.output.action
+   */
+Iterable<JsonNode> events()
+
+/**
+   * Close the session and the underlying WebSocket connection.
+   */
+void close()
 ```
 
-<a id="tingwurealtimecallback"></a>
+<a id="tingwurealtimelistener"></a>
 
 <a id="d510fe2a1dnrg"></a>
 
-### TingWuRealtimeCallback
+### TingWuRealtimeListener
 
--   通过回调返回服务端事件和结果。
+-   通过监听器返回服务端事件和结果。旧版 Callback 的 onStarted/onStopped/onAiResult/onRecognizeResult/onSpeechListen/onClosed 等回调统一为 onEvent，按 `header.event` 与 `payload.output.action` 区分事件类型后处理。
 
 <a id="code-block-3"></a>
 
 ```java
 /**
- * Abstract class representing callbacks for multi-modal conversation events.
- *
- * author songsong.shao
- * date 2025/4/27
+ * Listener for tingwu real-time events.
  */
-public abstract class TingWuRealtimeCallback {
+public interface TingWuRealtimeListener {
 
   /**
-   * Called when a conversation starts with a specific dialog ID.
-   */
-  public abstract void onStarted(String taskId);
-
-  /**
-   * Called when a conversation stops with a specific dialog ID.
-   */
-  public abstract void onStopped(String taskId);
-
-  /**
-   * Called when an error occurs during a conversation.
+   * Called when a server-side event is received. Common actions include:
+   * speech-listen (ready to send audio), recognize-result (incremental
+   * recognition and translation results), ai-result (final corrected
+   * result) and speech-end (business final state).
    *
-   * param errorCode The error code associated with the error.
-   * param errorMsg The error message associated with the error.
+   * @param event The full event as a JsonNode.
    */
-  public abstract void onError(String errorCode, String errorMsg);
+  void onEvent(JsonNode event);
 
   /**
-   * Called when responding content is available in a specific dialog.
-   *
-   * param taskId The unique identifier for the dialog.
-   * param content The content of the response as a JsonObject.
+   * Called when the session finishes normally (task-finished).
    */
-  public abstract void onAiResult(String taskId, JsonObject content);
+  void onComplete();
 
   /**
-   * Called when speech content is available in a specific dialog.
+   * Called when a task-failed event is received in header or payload.
    *
-   * param taskId The unique identifier for the dialog.
-   * param content The content of the speech as a JsonObject.
+   * @param error The error associated with the failure.
    */
-  public abstract void onRecognizeResult(String taskId, JsonObject content);
-
-  /**
-   * Called when a request is accepted in a specific dialog.
-   *
-   * param taskId The unique identifier for the dialog.
-   * param dataId for this task
-   */
-  public abstract void onSpeechListen(String taskId, String dataId);
-
-  /** Called when the conversation closes. */
-  public abstract void onClosed();
+  void onError(Throwable error);
 }
 ```
 
@@ -559,14 +545,14 @@ task-failed事件的示例如下：
 ```java
 package org.alibaba.speech.examples.speech_plus;
 
-import com.alibaba.dashscope.multimodal.tingwu.TingWuRealtime;
-import com.alibaba.dashscope.multimodal.tingwu.TingWuRealtimeCallback;
-import com.alibaba.dashscope.multimodal.tingwu.TingWuRealtimeParam;
-import com.google.gson.JsonObject;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.tingwu.TingWuRealtimeListener;
+import com.alibaba.dashscope.resources.tingwu.TingWuRealtimeSession;
+import com.alibaba.dashscope.types.tingwu.TingWuRealtimeParams;
+import com.fasterxml.jackson.databind.JsonNode;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.FileInputStream;
-import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.concurrent.CountDownLatch;
@@ -577,102 +563,109 @@ public class TingWuRealtimeUsage {
     private static CountDownLatch speechListenLatch = new CountDownLatch(1);
     private static boolean isStopped = false;
 
-    public static TingWuRealtimeCallback tingWuRealtimeCallback = new TingWuRealtimeCallback() {
-
-        @Override
-        public void onStarted(String taskId) {
-            log.debug("onStarted: {}", taskId);
-        }
-
-        @Override
-        public void onStopped(String taskId) {
-            log.debug("onStopped: {}", taskId);
-            isStopped = true;
-        }
-
-        @Override
-        public void onError(String errorCode, String errorMsg) {
-            log.debug("onError: {}, {}", errorCode, errorMsg);
-        }
-
-        @Override
-        public void onAiResult(String taskId, JsonObject content) {
-            log.debug("onAiResult: {}, {}", taskId, content.toString());
-        }
-
-        @Override
-        public void onRecognizeResult(String taskId, JsonObject content) {
-            log.debug("onRecognizeResult: {}, {}", taskId, content.toString());
-        }
-
-        @Override
-        public void onSpeechListen(String taskId, String dataId) {
-            log.debug("onSpeechListen: {}", taskId);
-            speechListenLatch.countDown();
-        }
-
-        @Override
-        public void onClosed() {
-            log.debug("onClosed");
-        }
-    };
-
     public static void main(String[] args) {
-        TingWuRealtimeParam tingWuRealtimeParam = TingWuRealtimeParam.builder()
+        // API Key 改由 DashScopeClient 统一配置，不再写入任务参数
+        TingWuRealtimeParams params = TingWuRealtimeParams.builder()
                 .model("tingwu-industrial-instruction")
                 .format("pcm")
                 .sampleRate(16000)
                 .terminology("your-terminology")
                 .appId("your-app-id")
-                .apiKey("your-api-key")
                 .build();
 
         Path filePath = Paths.get("/path-to-your-file/test.pcm");
-        String baseWebsocketApiUrl = "wss://dashscope.aliyuncs.com/api-ws/v1/inference";
-        TingWuRealtime tingWuRealtime = new TingWuRealtime(baseWebsocketApiUrl);
-        tingWuRealtime.call(tingWuRealtimeParam, tingWuRealtimeCallback);
 
-        try {
-            // 等待 onSpeechListen 回调触发，设置超时时间为5秒
-            if (!speechListenLatch.await(5, java.util.concurrent.TimeUnit.SECONDS)) {
-                log.warn("onSpeechListen callback not received within 5 seconds");
-            }
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+        try (DashScopeClient client = DashScopeClient.builder()
+                .apiKey(System.getenv("DASHSCOPE_API_KEY")).build();
+             TingWuRealtimeSession session = client.tingwu().realtime(params)) {
 
-        log.info("start to send audio....");
+            // 3.x 统一经 TingWuRealtimeListener.onEvent 分发事件，
+            // 按 header.event 与 payload.output.action 区分事件类型处理
+            session.setListener(new TingWuRealtimeListener() {
 
-        // 发送音频
-        try (FileInputStream fis = new FileInputStream(filePath.toFile())) {
-            // chunk size set to 100 ms for 16KHz sample rate
-            byte[] buffer = new byte[3200];
-            int bytesRead;
-            // Loop to read chunks of the file
-            while ((bytesRead = fis.read(buffer)) != -1 && !isStopped) {
-                ByteBuffer byteBuffer;
-                if (bytesRead < buffer.length) {
-                    byteBuffer = ByteBuffer.wrap(buffer, 0, bytesRead);
-                } else {
-                    byteBuffer = ByteBuffer.wrap(buffer);
+                @Override
+                public void onEvent(JsonNode event) {
+                    String action = event.path("payload").path("output").path("action").asText();
+                    switch (action) {
+                        case "speech-listen": // 服务端初始化完成，可以开始发送音频
+                            log.debug("onSpeechListen: {}", event.toString());
+                            speechListenLatch.countDown();
+                            break;
+                        case "recognize-result": // 流式识别与翻译增量结果
+                            log.debug("onRecognizeResult: {}", event.toString());
+                            break;
+                        case "ai-result": // 结合指令集纠正后的最终结果
+                            log.debug("onAiResult: {}", event.toString());
+                            break;
+                        case "speech-end": // 业务终态，之后可结束发送
+                            log.debug("onStopped");
+                            isStopped = true;
+                            break;
+                        default:
+                            log.debug("onEvent: {}", event.toString());
+                    }
                 }
-                // Send the ByteBuffer to the translation and recognition instance
-                tingWuRealtime.sendAudioFrame(byteBuffer);
-                Thread.sleep(100);
-                buffer = new byte[3200];
+
+                @Override
+                public void onComplete() {
+                    log.debug("onClosed");
+                }
+
+                @Override
+                public void onError(Throwable error) {
+                    log.debug("onError: {}", error.getMessage());
+                }
+            });
+
+            session.start(); // 阻塞等待 task-started
+
+            try {
+                // 等待 speech-listen 事件返回，设置超时时间为5秒
+                if (!speechListenLatch.await(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                    log.warn("speech-listen event not received within 5 seconds");
+                }
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
             }
-            if (!isStopped) {
-                tingWuRealtime.stop();
+
+            log.info("start to send audio....");
+
+            // 发送音频
+            try (FileInputStream fis = new FileInputStream(filePath.toFile())) {
+                // chunk size set to 100 ms for 16KHz sample rate
+                byte[] buffer = new byte[3200];
+                int bytesRead;
+                // Loop to read chunks of the file
+                while ((bytesRead = fis.read(buffer)) != -1 && !isStopped) {
+                    // 3.x 的 sendAudioFrame 接收 byte[]，最后一帧按实际字节数截取
+                    byte[] frame;
+                    if (bytesRead < buffer.length) {
+                        frame = new byte[bytesRead];
+                        System.arraycopy(buffer, 0, frame, 0, bytesRead);
+                    } else {
+                        frame = buffer;
+                    }
+                    // Send the audio frame to the session
+                    session.sendAudioFrame(frame);
+                    // 手工节拍可保留，也可改用 3.x 的 AudioPacer.pcmChunks/AudioPacer.pace 自动按音频时长发送
+                    Thread.sleep(100);
+                    buffer = new byte[3200];
+                }
+                if (!isStopped) {
+                    session.stop(); // 发送结束输入指令，不等待任务完成
+                }
+                Thread.sleep(1000); // wait for remaining events
+                log.info("end test.");
             }
-            Thread.sleep(1000 ); // wait for 10 seconds
-            log.info("end test.");
-            tingWuRealtime.getDuplexApi().close(1000, "bye");
         } catch (Exception e) {
             e.printStackTrace();
-            tingWuRealtime.getDuplexApi().close(1000, "bye");
         }
 
         System.exit(0);
     }
 }
 ```
+
+> **说明**
+>
+> 听悟实时 WebSocket 一条连接仅对应一个会话，不可多路复用，并发场景请为每次识别独立创建 `TingWuRealtimeSession`。`recognize-result` 事件为增量结果，需按 `payload.output.transcription.sentenceId` 在本地合并，`sentenceEnd` 为 true 时表示该句已结束。

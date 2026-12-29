@@ -88,6 +88,7 @@
         "web-search"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3.8-2.4t-a95b",
       "prices": [
         {
@@ -312,6 +313,9 @@
         "web-search"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "qwen3.8-27b",
       "prices": [
         {

@@ -13,6 +13,83 @@
           "Video"
         ]
       },
+      "description": "Kimi K3.2 Flash 是 Kimi 首个 Flash 模型，主打速度、成本与性能的平衡，面向日常高频任务和低延迟场景。支持 100 万 token 上下文窗口，原生支持图片和视频输入，在编程、推理与 Agent 任务上均有不错的表现。\n\n在 Kimi 模型家族中，K3.2 Flash 与旗舰模型 K3.1 Pro 分工配合：K3.1 Pro 更适合高难度任务、复杂规划与深度审查；K3.2 Flash 更适合高吞吐、低延迟的日常任务，也适合作为 K3.1 Pro 的并行子代理（subagent），承担代码库探索、代码修改和测试验证。",
+      "features": [
+        "function-calling",
+        "structured-outputs",
+        "prefix-completion",
+        "cache"
+      ],
+      "provider": "moonshot-ai",
+      "deploymentMethods": {},
+      "model": "kimi/kimi-k3.2-flash",
+      "prices": [
+        {
+          "priceUnit": "每百万tokens",
+          "price": "2",
+          "type": "input_token",
+          "priceName": "输入"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "8",
+          "type": "output_token",
+          "priceName": "输出"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "0.04",
+          "type": "input_token_cache",
+          "priceName": "输入（缓存命中）"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 60,
+          "usage_limit": 3000000,
+          "usage_limit_field": "total_tokens",
+          "count_limit": 500,
+          "usage_limit_period": 60,
+          "type": "model-default"
+        }
+      },
+      "priceTimeBands": [],
+      "capabilities": [
+        "TG",
+        "VU",
+        "Reasoning"
+      ],
+      "modelAlias": "",
+      "versionTag": "MAJOR",
+      "maxOutputTokens": 1048576,
+      "latestOnlineAt": "2026-12-28T07:32:28.000+00:00",
+      "contextWindow": 1048576,
+      "maxInputTokens": 1048576,
+      "inferenceProvider": "moonshot-ai",
+      "name": "kimi/kimi-k3.2-flash",
+      "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/kimi-api-by-moonshot-ai",
+      "category": "Third-party",
+      "samples": {
+        "openai": {
+          "default": {
+            "curl": "curl --location 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions' \\\n--header \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n--header 'Content-Type: application/json' \\\n--data '{\n  \"model\": \"kimi/kimi-k3.2-flash\",\n  \"messages\": [\n  {\n    \"role\": \"user\",\n    \"content\": [\n      {\"type\": \"image_url\", \"image_url\": {\"url\": \"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241108/ctdzex/biaozhun.jpg\"}},\n      {\"type\": \"text\", \"text\": \"请仅输出图像中的文本内容。\"}\n    ]\n  }]\n}'",
+            "python": "import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    api_key=os.getenv(\"DASHSCOPE_API_KEY\"),\n    base_url=\"https://[workspace-id].cn-beijing.maas.aliyuncs.com/compatible-mode/v1\",\n)\n\ncompletion = client.chat.completions.create(\n    model=\"kimi/kimi-k3.2-flash\",\n    messages=[\n        {\n            \"role\": \"user\",\n            \"content\": [\n                {\n                    \"type\": \"image_url\",\n                    \"image_url\": {\n                        \"url\": \"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241108/ctdzex/biaozhun.jpg\"\n                    },\n                },\n                {\"type\": \"text\", \"text\": \"请仅输出图像中的文本内容。\"},\n            ],\n        },\n    ],\n)\nprint(completion.choices[0].message.content)",
+            "nodejs": "import OpenAI from \"openai\";\n\nconst openai = new OpenAI({\n  // 若没有配置环境变量，请用百炼API Key将下行替换为：apiKey: \"sk-xxx\"\n  apiKey: process.env.DASHSCOPE_API_KEY,\n  baseURL: \"https://[workspace-id].cn-beijing.maas.aliyuncs.com/compatible-mode/v1\"\n});\n\nasync function main() {\n  const response = await openai.chat.completions.create({\n    model: \"kimi/kimi-k3.2-flash\",\n    messages: [\n      {\n        role: \"user\",\n        content: [{\n            type: \"image_url\",\n            image_url: {\n              \"url\": \"https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241108/ctdzex/biaozhun.jpg\"\n            }\n          },\n          {\n            type: \"text\",\n            text: \"请仅输出图像中的文本内容。\"\n          }\n        ]\n      }\n    ]\n  });\n  console.log(response.choices[0].message.content);\n}\nmain()"
+          }
+        }
+      }
+    },
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Text"
+        ],
+        "request_modality": [
+          "Text",
+          "Image",
+          "Video"
+        ]
+      },
       "description": "高速版模型 Kimi K3.1 Pro Highspeed，同等智能，输出速度约 2~3 倍。",
       "features": [
         "function-calling",
@@ -21,6 +98,7 @@
         "cache"
       ],
       "provider": "moonshot-ai",
+      "deploymentMethods": {},
       "model": "kimi/kimi-k3.1-pro-highspeed",
       "prices": [
         {
@@ -96,6 +174,7 @@
         "cache"
       ],
       "provider": "moonshot-ai",
+      "deploymentMethods": {},
       "model": "kimi/kimi-k3.1-pro",
       "prices": [
         {
@@ -247,6 +326,7 @@
         "cache"
       ],
       "provider": "moonshot-ai",
+      "deploymentMethods": {},
       "model": "kimi/kimi-k2.7-code-highspeed",
       "prices": [
         {
@@ -331,6 +411,7 @@
         "cache"
       ],
       "provider": "moonshot-ai",
+      "deploymentMethods": {},
       "model": "kimi/kimi-k2.8-preview",
       "prices": [
         {
@@ -411,6 +492,7 @@
         "cache"
       ],
       "provider": "moonshot-ai",
+      "deploymentMethods": {},
       "model": "kimi/kimi-k2.7-code",
       "prices": [
         {
@@ -495,6 +577,7 @@
         "cache"
       ],
       "provider": "moonshot-ai",
+      "deploymentMethods": {},
       "model": "kimi/kimi-k2.6",
       "prices": [
         {

@@ -6,7 +6,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/overview
 
 为 AI Agent 打造的命令行工具，在终端调度阿里云百炼全模态 AI 能力，并完成模型、应用、Agent、沙箱等资源管控与运维。
 
-**阿里云百炼 CLI** 是为 AI Agent 打造的命令行工具。它既把文本对话、图像与视频生成、语音合成识别、知识库检索、长期记忆等全模态 AI 能力封装为结构化工具调用，也提供模型训推、应用编排、Agent、沙箱、Knowledge、Memory、MCP/Skill、账号与用量等全套百炼管控运维能力。安装并配置后，只需向 Agent 下发一句自然语言需求，即可在终端完成对应任务，兼容 Claude Code、Qwen Code、OpenCode、Grok Build、Codex 等主流 Agent 框架。
+**阿里云百炼 CLI** 是为 AI Agent 打造的命令行工具。它既把文本对话、图像、视频与音乐生成、语音合成识别、知识库检索、长期记忆等全模态 AI 能力封装为结构化工具调用，也提供模型训推、应用编排、Agent、沙箱、Knowledge、Memory、MCP/Skill、账号与用量等全套百炼管控运维能力。安装并配置后，只需向 Agent 下发一句自然语言需求，即可在终端完成对应任务，兼容 Claude Code、Qwen Code、OpenCode、Grok Build、Codex 等主流 Agent 框架。
 
 > **重要**
 >
@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/overview
 
 > **说明**
 >
-> 为持续改进阿里云百炼 CLI 的稳定性和易用性，使用时会自动采集命令调用信息，包括命令名称、是否成功与耗时、CLI 版本与运行环境、调用来源类型，以及不含业务内容的参数；用于统计命令使用情况和优化产品。**不会采集 prompt、命令输出、API 输入输出内容或凭据，也不会将其用于模型训练。**
+> 为持续改进阿里云百炼 CLI 的稳定性和易用性，使用时会自动采集命令调用信息，包括命令名称、是否成功与耗时、CLI 版本与运行环境、调用来源类型，以及不含业务内容的参数；用于统计命令使用情况和优化产品。其中 `--download` 仅记录下载意图（`true`），不上报本地路径。**不会采集 prompt、命令输出、API 输入输出内容或凭据，也不会将其用于模型训练。**
 >
 > 可随时关闭采集，关闭后不影响命令正常使用：运行 `bl config set telemetry false`，或运行 `bl config ui` 后在配置界面关闭。
 
@@ -29,6 +29,7 @@ CLI 命令按产品线组织：模型调用、模型训练与部署、Agent 基�
 -   [文本对话与全模态](../capabilities/model-invocation/text-chat.md) — 文本生成与 Omni 全模态交互
 -   [图像生成与编辑](../capabilities/model-invocation/image.md) — 图像生成、多图合成编辑
 -   [视频生成与编辑](../capabilities/model-invocation/video.md) — 文生视频、图生视频、参考生视频、视频编辑
+-   [音乐生成与编辑](../capabilities/model-invocation/music.md) — 音乐生成、参考音频创作与音乐编辑
 -   [语音合成与识别](../capabilities/model-invocation/speech.md) — TTS 与 ASR
 -   [视觉理解](../capabilities/model-invocation/vision.md) — 图像、文档、视频解析
 -   [ParseX 文档解析](../capabilities/agent-infrastructure/parsex.md) — 文档与音视频解析、结构化字段抽取

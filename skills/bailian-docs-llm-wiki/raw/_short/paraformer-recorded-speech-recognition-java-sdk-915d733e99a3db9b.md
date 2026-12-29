@@ -38,7 +38,7 @@ source_url: https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-r
 
 ## 快速开始
 
-[核心类（Transcription）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#adcb5e9bddbyq)提供了异步提交任务、同步等待任务结束和异步查询任务执行结果的接口。可通过如下两种调用方式进行非实时语音识别：
+[核心接口（client.audio().asr()）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#adcb5e9bddbyq)提供了异步提交任务、同步等待任务结束和异步查询任务执行结果的接口。可通过如下两种调用方式进行非实时语音识别：
 
 -   异步提交任务+同步等待任务结束：提交任务后，阻塞当前线程直到任务结束并获取识别结果。
 -   异步提交任务+异步查询任务执行结果：提交任务后，在需要的时候通过调用查询任务接口获取任务的执行结果。
@@ -53,20 +53,20 @@ source_url: https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-r
 
 1.  配置[请求参数](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#48ea212b1d08r)。
     
-2.  实例化[核心类（Transcription）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#adcb5e9bddbyq)。
+2.  创建`DashScopeClient`客户端实例。
     
-3.  调用[核心类（Transcription）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#adcb5e9bddbyq)的`asyncCall`方法异步提交任务。
+3.  调用[核心接口（client.audio().asr()）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#adcb5e9bddbyq)的`transcribe`方法提交转写任务，并阻塞当前线程直到任务结束。
     
     > **说明**
     >
     > -   文件转写服务对通过API提交的任务采取尽力服务原则进行处理。任务提交后将进入排队（`PENDING`）状态，排队时间取决于队列长度和文件时长，无法明确给出，通常在数分钟内。任务开始处理后，语音识别将以数百倍加速完成。
     > -   每一个任务完成后，识别结果和URL下载链接有效期为24小时，超时后无法查询任务或通过先前查询结果中的URL下载结果。
     
-4.  调用[核心类（Transcription）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#adcb5e9bddbyq)的`wait`方法同步等待任务结束。
+4.  `transcribe`方法在任务达到终态后返回[任务执行结果（Job）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#11a082e1d9ijq)。
     
-    任务的状态包括`PENDING`、`RUNNING`、`SUCCEEDED`和`FAILED`。当任务处于`PENDING`或`RUNNING`状态时，`wait`接口将被阻塞。当任务处于`SUCCEEDED`或`FAILED`状态时，`wait`接口不再阻塞并返回任务的执行结果。
+    任务的状态包括`PENDING`、`RUNNING`、`SUCCEEDED`和`FAILED`。当任务处于`PENDING`或`RUNNING`状态时，`transcribe`接口将被阻塞（相当于先提交任务，再通过[任务接口（jobs()）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#3639e1cb40mxi)的`wait`方法轮询等待）。当任务处于`SUCCEEDED`或`FAILED`状态时，`transcribe`接口不再阻塞并返回任务的执行结果。
     
-    `wait`返回[任务执行结果（TranscriptionResult）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#11a082e1d9ijq)。
+    每个音频文件对应一个子任务结果，可通过`Job`的`getResults()`获取各文件的转写结果链接。
     
 
 <a id="accordion-点击查看完整示例"></a>
@@ -76,37 +76,48 @@ source_url: https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-r
 <a id="code-block"></a>
 
 ```java
-import com.alibaba.dashscope.audio.asr.transcription.*;
-import com.google.gson.*;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.jobs.Job;
+import com.alibaba.dashscope.resources.jobs.JobResult;
+import com.alibaba.dashscope.types.audio.AsrTranscribeParams;
 
-import java.util.Arrays;
+import java.util.Collections;
+import java.util.Map;
 
 public class Main {
     public static void main(String[] args) {
         // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
-        Constants.baseHttpApiUrl = "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1";
-        // 创建转写请求参数
-        TranscriptionParam param =
-                TranscriptionParam.builder()
-                        // 若没有将API Key配置到环境变量中，需将apiKey替换为自己的API Key
-                        //.apiKey("apikey")
-                        .model("paraformer-v2")
-                        // “language_hints”只支持paraformer-v2模型
-                        .parameter("language_hints", new String[]{"zh", "en"})
-                        .fileUrls(
-                                Arrays.asList(
-                                        "{YOUR_AUDIO_URL}"))
-                        .build();
-        try {
-            Transcription transcription = new Transcription();
-            // 提交转写请求
-            TranscriptionResult result = transcription.asyncCall(param);
-            System.out.println("RequestId: " + result.getRequestId());
-            // 阻塞等待任务完成并获取结果
-            result = transcription.wait(
-                    TranscriptionQueryParam.FromTranscriptionParam(param, result.getTaskId()));
-            // 打印结果
-            System.out.println(result.getOutput());
+        // 若没有将API Key配置到环境变量中，需将apiKey替换为自己的API Key
+        //.apiKey("apikey")
+        try (DashScopeClient client = DashScopeClient.builder()
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .build()) {
+            // 创建转写请求参数
+            AsrTranscribeParams params =
+                    AsrTranscribeParams.builder()
+                            .model("paraformer-v2")
+                            // “language_hints”只支持paraformer-v2模型
+                            .parameters(Collections.singletonMap("language_hints", new String[]{"zh", "en"}))
+                            .fileUrls(
+                                    Collections.singletonList(
+                                            "{YOUR_AUDIO_URL}"))
+                            .build();
+            // 提交转写任务并阻塞等待任务完成并获取结果
+            Job job = client.audio().asr().transcribe(params);
+            System.out.println("RequestId: " + job.getRequestId());
+            if (job.isError() || !job.isSucceeded()) {
+                throw new RuntimeException("task failed, status: " + job.getTaskStatus()
+                        + ", code: " + job.getCode() + ", message: " + job.getMessage());
+            }
+            // 每个音频文件对应一个子任务结果
+            for (JobResult result : job.getResults()) {
+                // 转写结果JSON文件的下载链接，可通过普通HTTP客户端下载，有效期为24小时
+                System.out.println("TranscriptionUrl: " + result.getTranscriptionUrl());
+            }
+            // 打印完整任务结果JSON
+            System.out.println(job.getOutput());
         } catch (Exception e) {
             System.out.println("error: " + e);
         }
@@ -125,20 +136,20 @@ public class Main {
 
 1.  配置[请求参数](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#48ea212b1d08r)。
     
-2.  实例化[核心类（Transcription）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#adcb5e9bddbyq)。
+2.  创建`DashScopeClient`客户端实例。
     
-3.  调用[核心类（Transcription）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#adcb5e9bddbyq)的`asyncCall`方法异步提交任务。
+3.  调用[任务接口（jobs()）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#3639e1cb40mxi)的`create`方法异步提交任务。
     
     > **说明**
     >
     > -   文件转写服务对通过API提交的任务采取尽力服务原则进行处理。任务提交后将进入排队（`PENDING`）状态，排队时间取决于队列长度和文件时长，无法明确给出，通常在数分钟内。任务开始处理后，语音识别将以数百倍加速完成。
     > -   每一个任务完成后，识别结果和URL下载链接有效期为24小时，超时后无法查询任务或通过先前查询结果中的URL下载结果。
     
-4.  循环调用[核心类（Transcription）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#adcb5e9bddbyq)的`fetch`方法直到获取最终的任务结果。
+4.  循环调用[任务接口（jobs()）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#3639e1cb40mxi)的`fetch`方法直到获取最终的任务结果。
     
-    当任务状态为`SUCCEEDED`或`FAILED`时，停止轮询并处理结果。
+    当任务状态为`SUCCEEDED`或`FAILED`等终态时，停止轮询并处理结果。
     
-    `fetch`返回[任务执行结果（TranscriptionResult）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#11a082e1d9ijq)。
+    `fetch`返回[任务执行结果（Job）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#11a082e1d9ijq)。
     
 
 <a id="accordion-点击查看完整示例-2"></a>
@@ -148,37 +159,38 @@ public class Main {
 <a id="code-block-2"></a>
 
 ```java
-import com.alibaba.dashscope.audio.asr.transcription.*;
-import com.alibaba.dashscope.common.TaskStatus;
-import com.google.gson.*;
-
-import java.util.Arrays;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.RequestOptions;
+import com.alibaba.dashscope.resources.jobs.Job;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 public class Main {
     public static void main(String[] args) {
         // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
-        Constants.baseHttpApiUrl = "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1";
-        // 创建转写请求参数
-        TranscriptionParam param =
-                TranscriptionParam.builder()
-                        // 若没有将API Key配置到环境变量中，需将apiKey替换为自己的API Key
-                        //.apiKey("apikey")
-                        .model("paraformer-v2")
-                        // “language_hints”只支持paraformer-v2模型
-                        .parameter("language_hints", new String[]{"zh", "en"})
-                        .fileUrls(
-                                Arrays.asList(
-                                        "{YOUR_AUDIO_URL}"))
-                        .build();
-        try {
-            Transcription transcription = new Transcription();
-            // 提交转写请求
-            TranscriptionResult result = transcription.asyncCall(param);
-            System.out.println("RequestId: " + result.getRequestId());
+        // 若没有将API Key配置到环境变量中，需将apiKey替换为自己的API Key
+        //.apiKey("apikey")
+        try (DashScopeClient client = DashScopeClient.builder()
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .build()) {
+            // 提交转写任务：请求体与服务端RESTful接口一致
+            ObjectNode body = new ObjectMapper().createObjectNode();
+            body.put("model", "paraformer-v2");
+            // “language_hints”只支持paraformer-v2模型
+            body.putObject("parameters").putArray("language_hints").add("zh").add("en");
+            body.putObject("input").putArray("file_urls").add("{YOUR_AUDIO_URL}");
+            Job job = client.audio().asr().jobs()
+                    .create("/services/audio/asr/transcription", body, RequestOptions.NONE);
+            System.out.println("RequestId: " + job.getRequestId());
+            String taskId = job.getTaskId();
             // 循环获取任务执行结果，直到任务结束
+            Job result = job;
             while (true) {
-                result = transcription.fetch(TranscriptionQueryParam.FromTranscriptionParam(param, result.getTaskId()));
-                if (result.getTaskStatus() == TaskStatus.SUCCEEDED || result.getTaskStatus() == TaskStatus.FAILED) {
+                result = client.audio().asr().jobs().fetch(taskId, RequestOptions.NONE);
+                // 任务终态包括SUCCEEDED、FAILED、CANCELED与UNKNOWN
+                if (result.isFinished()) {
                     break;
                 }
                 Thread.sleep(1000);
@@ -199,7 +211,7 @@ public class Main {
 
 ## 请求参数
 
-请求参数通过`TranscriptionParam`的链式方法进行配置。
+请求参数通过`AsrTranscribeParams`的链式方法进行配置，其中`model`、`fileUrls`、`phraseId`有对应的链式方法，其余服务参数（如`language_hints`）通过`parameters`方法透传。
 
 <a id="accordion-点击查看示例"></a>
 
@@ -208,12 +220,12 @@ public class Main {
 <a id="code-block-3"></a>
 
 ```java
-TranscriptionParam param = TranscriptionParam.builder()
+AsrTranscribeParams params = AsrTranscribeParams.builder()
   .model("paraformer-v2")
   // “language_hints”只支持paraformer-v2模型
-  .parameter("language_hints", new String[]{"zh", "en"})
+  .parameters(Collections.singletonMap("language_hints", new String[]{"zh", "en"}))
   .fileUrls(
-          Arrays.asList(
+          Collections.singletonList(
                   "{YOUR_AUDIO_URL}"))
   .build();
 ```
@@ -227,17 +239,12 @@ TranscriptionParam param = TranscriptionParam.builder()
   },
   &quot;system_reserved_filter&quot;: true
 }
-</code></pre><p>JSON字段说明：</p><ul><li><p><code>filter_with_signed</code></p><ul><li><p>类型：对象。</p></li><li><p>是否必填：否。</p></li><li><p>描述：配置需替换为<code>*</code>的敏感词列表。识别结果中匹配的词语将被等长的 <code>*</code> 替代。</p></li><li><p>示例：以上述JSON为例，“帮我测试一下这段代码”的语音识别结果将会是“帮我**一下这段代码”。</p></li><li><p>内部字段：</p><ul><li><code>word_list</code>: 字符串数组，列出需被替换的敏感词。</li></ul></li></ul></li><li><p><code>filter_with_empty</code></p><ul><li><p>类型：对象。</p></li><li><p>是否必填：否。</p></li><li><p>描述：配置需从识别结果中移除（过滤）的敏感词列表。识别结果中匹配的词语将被完全删除。</p></li><li><p>示例：以上述JSON为例，“比赛这就要开始了吗？”的语音识别结果将会是“比赛这就要了吗”。</p></li><li><p>内部字段：</p><ul><li><code>word_list</code>: 字符串数组，列出需被完全移除（过滤）的敏感词。</li></ul></li></ul></li><li><p><code>system_reserved_filter</code></p><ul><li>类型：布尔值。</li><li>是否必填：否。</li><li>默认值：true。</li><li>描述：是否启用系统预置的敏感词规则。设为<code>true</code>时，将同时启用系统内置的敏感词过滤逻辑，识别结果中与<a href="https://dashscope.oss-cn-beijing.aliyuncs.com/samples/audio/paraformer/%E7%99%BE%E7%82%BC%E6%95%8F%E6%84%9F%E8%AF%8D%E5%88%97%E8%A1%A8_20230716.words.txt">阿里云百炼敏感词表</a>匹配的词语将被替换为等长的<code>*</code>。</li></ul></li></ul></td></tr><tr><td><p>language_hints</p></td><td><p>String[]</p></td><td><p>[&quot;zh&quot;, &quot;en&quot;]</p></td><td><p>否</p></td><td><p>指定待识别语音的语言代码。</p><p>该参数仅适用于paraformer-v2模型。</p><p>支持的语言代码：</p><ul><li>zh: 中文</li><li>en: 英文</li><li>ja: 日语</li><li>yue: 粤语</li><li>ko: 韩语</li><li>de：德语</li><li>fr：法语</li><li>ru：俄语</li></ul><div><div><p><strong>说明</strong><code>language_hints</code>需要通过<code>TranscriptionParam</code>实例的<code>parameter</code>方法或者<code>parameters</code>方法进行设置：</p><a id="fig-code-group"></a><div><a id="fig-code-group-通过parameter设置-tab"></a>通过parameter设置<div><a id="code-code-group-通过parameter设置"></a><pre class="language-java"><code>TranscriptionParam param = TranscriptionParam.builder()
-  // “language_hints”只支持paraformer-v2模型
-  .model(&quot;paraformer-v2&quot;)
-  .parameter(&quot;language_hints&quot;, new String[]{&quot;zh&quot;, &quot;en&quot;})
-  .build();
-</code></pre></div><a id="fig-code-group-通过parameters设置-tab"></a>通过parameters设置<div><a id="code-code-group-通过parameters设置"></a><pre class="language-java"><code>TranscriptionParam param = TranscriptionParam.builder()
+</code></pre><p>JSON字段说明：</p><ul><li><p><code>filter_with_signed</code></p><ul><li><p>类型：对象。</p></li><li><p>是否必填：否。</p></li><li><p>描述：配置需替换为<code>*</code>的敏感词列表。识别结果中匹配的词语将被等长的 <code>*</code> 替代。</p></li><li><p>示例：以上述JSON为例，“帮我测试一下这段代码”的语音识别结果将会是“帮我**一下这段代码”。</p></li><li><p>内部字段：</p><ul><li><code>word_list</code>: 字符串数组，列出需被替换的敏感词。</li></ul></li></ul></li><li><p><code>filter_with_empty</code></p><ul><li><p>类型：对象。</p></li><li><p>是否必填：否。</p></li><li><p>描述：配置需从识别结果中移除（过滤）的敏感词列表。识别结果中匹配的词语将被完全删除。</p></li><li><p>示例：以上述JSON为例，“比赛这就要开始了吗？”的语音识别结果将会是“比赛这就要了吗”。</p></li><li><p>内部字段：</p><ul><li><code>word_list</code>: 字符串数组，列出需被完全移除（过滤）的敏感词。</li></ul></li></ul></li><li><p><code>system_reserved_filter</code></p><ul><li>类型：布尔值。</li><li>是否必填：否。</li><li>默认值：true。</li><li>描述：是否启用系统预置的敏感词规则。设为<code>true</code>时，将同时启用系统内置的敏感词过滤逻辑，识别结果中与<a href="https://dashscope.oss-cn-beijing.aliyuncs.com/samples/audio/paraformer/%E7%99%BE%E7%82%BC%E6%95%8F%E6%84%9F%E8%AF%8D%E5%88%97%E8%A1%A8_20230716.words.txt">阿里云百炼敏感词表</a>匹配的词语将被替换为等长的<code>*</code>。</li></ul></li></ul></td></tr><tr><td><p>language_hints</p></td><td><p>String[]</p></td><td><p>[&quot;zh&quot;, &quot;en&quot;]</p></td><td><p>否</p></td><td><p>指定待识别语音的语言代码。</p><p>该参数仅适用于paraformer-v2模型。</p><p>支持的语言代码：</p><ul><li>zh: 中文</li><li>en: 英文</li><li>ja: 日语</li><li>yue: 粤语</li><li>ko: 韩语</li><li>de：德语</li><li>fr：法语</li><li>ru：俄语</li></ul><div><div><p><strong>说明</strong><code>language_hints</code>需要通过<code>AsrTranscribeParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-5"></a><pre class="language-java"><code>AsrTranscribeParams params = AsrTranscribeParams.builder()
   // “language_hints”只支持paraformer-v2模型
   .model(&quot;paraformer-v2&quot;)
   .parameters(Collections.singletonMap(&quot;language_hints&quot;, new String[]{&quot;zh&quot;, &quot;en&quot;}))
   .build();
-</code></pre></div></div></div></div></td></tr><tr><td><p>diarizationEnabled</p></td><td><p>Boolean</p></td><td><p>false</p></td><td><p>否</p></td><td><p>自动说话人分离，默认关闭。</p><p>仅适用于单声道音频，多声道音频不支持说话人分离。</p><p>启用该功能后，识别结果中将显示<code>speaker_id</code>字段，用于区分不同说话人。</p><div><div><p><strong>说明</strong>如果启用说话人分离功能，建议音频时长不超过2小时，否则可能导致识别失败或超时。</p></div></div><p>有关<code>speaker_id</code>的示例，请参见<a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#a9021178ccl7s">识别结果说明</a>。</p></td></tr><tr><td><p>speakerCount</p></td><td><p>Integer</p></td><td><ul><li></li></ul></td><td><p>否</p></td><td><p>说话人数量参考值。取值范围为2至100的整数（包含2和100）。</p><p>开启说话人分离功能后（<code>diarizationEnabled</code>设置为true）生效。</p><p>默认自动判断说话人数量，如果配置此项，只能辅助算法尽量输出指定人数，无法保证一定会输出此人数。</p></td></tr><tr><td><p>apiKey</p></td><td><p>String</p></td><td><ul><li></li></ul></td><td><p>否</p></td><td><p>用户API Key。如已将API Key配置到环境变量，则无须在代码中设置。否则一定要在代码中进行设置。</p></td></tr></tbody></table>
+</code></pre></div></div></td></tr><tr><td><p>diarizationEnabled</p></td><td><p>Boolean</p></td><td><p>false</p></td><td><p>否</p></td><td><p>自动说话人分离，默认关闭。</p><p>仅适用于单声道音频，多声道音频不支持说话人分离。</p><p>启用该功能后，识别结果中将显示<code>speaker_id</code>字段，用于区分不同说话人。</p><div><div><p><strong>说明</strong>如果启用说话人分离功能，建议音频时长不超过2小时，否则可能导致识别失败或超时。</p></div></div><p>有关<code>speaker_id</code>的示例，请参见<a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#a9021178ccl7s">识别结果说明</a>。</p></td></tr><tr><td><p>speakerCount</p></td><td><p>Integer</p></td><td><ul><li></li></ul></td><td><p>否</p></td><td><p>说话人数量参考值。取值范围为2至100的整数（包含2和100）。</p><p>开启说话人分离功能后（<code>diarizationEnabled</code>设置为true）生效。</p><p>默认自动判断说话人数量，如果配置此项，只能辅助算法尽量输出指定人数，无法保证一定会输出此人数。</p></td></tr><tr><td><p>apiKey</p></td><td><p>String</p></td><td><ul><li></li></ul></td><td><p>否</p></td><td><p>用户API Key。如已将API Key配置到环境变量，则无须在代码中设置。否则一定要在代码中进行设置。</p></td></tr></tbody></table>
 
 <a id="响应结果"></a>
 
@@ -245,20 +252,20 @@ TranscriptionParam param = TranscriptionParam.builder()
 
 ## 响应结果
 
-<a id="任务执行结果-transcriptionresult"></a>
+<a id="任务执行结果-job"></a>
 
 <a id="11a082e1d9ijq"></a>
 
-### 任务执行结果（`TranscriptionResult`）
+### 任务执行结果（`Job`）
 
-`TranscriptionResult`封装了当前任务执行结果。
+`Job`封装了当前任务执行结果。`transcribe`与[任务接口（jobs()）](paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#3639e1cb40mxi)的`create`、`fetch`、`wait`方法均返回`Job`。
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-5"></a><pre class="language-java"><code>public String getRequestId()
-</code></pre></td><td><p>无</p></td><td><p>requestId</p></td><td><p>获取requestId。</p></td></tr><tr><td><a id="code-block-6"></a><pre class="language-java"><code>public String getTaskId()
-</code></pre></td><td><p>无</p></td><td><p>taskId</p></td><td><p>获取taskId。</p></td></tr><tr><td><a id="code-block-7"></a><pre class="language-java"><code>public TaskStatus getTaskStatus()
-</code></pre></td><td><p>无</p></td><td><p><code>TaskStatus</code>，任务状态</p></td><td><p>获取任务状态。</p><p><code>TaskStatus</code>为枚举类，只需关注<code>PENDING</code>、<code>RUNNING</code>、<code>SUCCEEDED</code>和<code>FAILED</code>这四个状态即可。</p><div><div><p><strong>说明</strong>当任务包含多个子任务时，只要存在任一子任务成功，整个任务状态将标记为<code>SUCCEEDED</code>，需通过<code>subtask_status</code>字段判断具体子任务结果。</p></div></div></td></tr><tr><td><a id="code-block-8"></a><pre class="language-java"><code>public List&lt;TranscriptionTaskResult&gt; getResults()
-</code></pre></td><td><p>无</p></td><td><p><a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#86b568aa3asuj">子任务执行结果（TranscriptionTaskResult）</a></p></td><td><p>获取<a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#86b568aa3asuj">子任务执行结果（TranscriptionTaskResult）</a>。</p><p>每个任务对一个或多个音频文件进行识别，不同音频文件在不同的子任务中处理，因此每个任务对应一到多个子任务。</p></td></tr><tr><td><a id="code-block-9"></a><pre class="language-java"><code>public JsonObject getOutput()
-</code></pre></td><td><p>无</p></td><td><p>任务执行结果，为JSON格式的数据</p></td><td><p>获取任务执行结果。</p><p>该结果是一个JSON格式的数据，如果您想通过<code>getOutput</code>接口获取任务执行结果，请您在获取结果后自行解析。</p><a id="accordion-点击查看json示例"></a><section><p>点击查看JSON示例</p><div><strong>正常示例</strong><a id="code-block-10"></a><pre class="language-json"><code>{
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-6"></a><pre class="language-java"><code>public String getRequestId()
+</code></pre></td><td><p>无</p></td><td><p>requestId</p></td><td><p>获取requestId。</p></td></tr><tr><td><a id="code-block-7"></a><pre class="language-java"><code>public String getTaskId()
+</code></pre></td><td><p>无</p></td><td><p>taskId</p></td><td><p>获取taskId。</p></td></tr><tr><td><a id="code-block-8"></a><pre class="language-java"><code>public String getTaskStatus()
+</code></pre></td><td><p>无</p></td><td><p>任务状态字符串</p></td><td><p>获取任务状态。</p><p>只需关注<code>PENDING</code>、<code>RUNNING</code>、<code>SUCCEEDED</code>和<code>FAILED</code>这四个状态即可（<code>SUCCEEDED</code>、<code>FAILED</code>等终态可通过<code>isFinished()</code>方法判断）。</p><div><div><p><strong>说明</strong>当任务包含多个子任务时，只要存在任一子任务成功，整个任务状态将标记为<code>SUCCEEDED</code>，需通过<code>subtask_status</code>字段判断具体子任务结果。</p></div></div></td></tr><tr><td><a id="code-block-9"></a><pre class="language-java"><code>public List&lt;JobResult&gt; getResults()
+</code></pre></td><td><p>无</p></td><td><p><a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#86b568aa3asuj">子任务执行结果（JobResult）</a></p></td><td><p>获取<a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#86b568aa3asuj">子任务执行结果（JobResult）</a>。</p><p>每个任务对一个或多个音频文件进行识别，不同音频文件在不同的子任务中处理，因此每个任务对应一到多个子任务。</p></td></tr><tr><td><a id="code-block-10"></a><pre class="language-java"><code>public JsonNode getOutput()
+</code></pre></td><td><p>无</p></td><td><p>任务执行结果，为JSON格式的数据</p></td><td><p>获取任务执行结果。</p><p>该结果是一个JSON格式的数据（Jackson的<code>JsonNode</code>），如果您想通过<code>getOutput</code>接口获取任务执行结果，请您在获取结果后自行解析。</p><a id="accordion-点击查看json示例"></a><section><p>点击查看JSON示例</p><div><strong>正常示例</strong><a id="code-block-11"></a><pre class="language-json"><code>{
     &quot;task_id&quot;:&quot;0795ff8c-b666-4e91-bb8b-xxx&quot;,
     &quot;task_status&quot;:&quot;SUCCEEDED&quot;,
     &quot;submit_time&quot;:&quot;2025-02-13 16:12:09.109&quot;,
@@ -277,7 +284,7 @@ TranscriptionParam param = TranscriptionParam.builder()
         &quot;FAILED&quot;:0
     }
 }
-</code></pre><strong>异常示例</strong><p>“<code>code</code>”为错误码，“<code>message</code>”为错误信息，只有异常情况才有这两个字段，您可以通过这两个字段，对照<a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#a370386972oa4">错误码</a>排查问题。</p><a id="code-block-11"></a><pre class="language-json"><code>{
+</code></pre><strong>异常示例</strong><p>“<code>code</code>”为错误码，“<code>message</code>”为错误信息，只有异常情况才有这两个字段，您可以通过这两个字段，对照<a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#a370386972oa4">错误码</a>排查问题。</p><a id="code-block-12"></a><pre class="language-json"><code>{
     &quot;task_id&quot;: &quot;7bac899c-06ec-4a79-8875-xxxxxxxxxxxx&quot;,
     &quot;task_status&quot;: &quot;SUCCEEDED&quot;,
     &quot;submit_time&quot;: &quot;2024-12-16 16:30:59.170&quot;,
@@ -299,19 +306,17 @@ TranscriptionParam param = TranscriptionParam.builder()
 }
 </code></pre></div></section></td></tr></tbody></table>
 
-<a id="子任务执行结果-transcriptiontaskresult"></a>
+<a id="子任务执行结果-jobresult"></a>
 
 <a id="86b568aa3asuj"></a>
 
-### 子任务执行结果（`TranscriptionTaskResult`）
+### 子任务执行结果（`JobResult`）
 
-`TranscriptionTaskResult`封装了子任务执行结果。子任务对单个音频文件进行识别。
+`JobResult`封装了子任务执行结果。子任务对单个音频文件进行识别。
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-12"></a><pre class="language-java"><code>public String getFileUrl()
-</code></pre></td><td><p>无</p></td><td><p>被识别的音频文件的链接</p></td><td><p>获取被识别音频文件的链接。</p></td></tr><tr><td><a id="code-block-13"></a><pre class="language-java"><code>public String getTranscriptionUrl()
-</code></pre></td><td><p>无</p></td><td><p>识别结果对应的链接</p></td><td><p>获取识别结果对应的链接。该链接有效期为24小时，超时后无法查询任务或通过先前查询结果中的URL下载结果。</p><p>识别结果保存为JSON文件，您可以通过上述链接下载该文件或直接通过HTTP请求读取该文件中的内容。</p><p>JSON数据中各字段含义请参见<a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#a9021178ccl7s">识别结果说明</a>。</p></td></tr><tr><td><a id="code-block-14"></a><pre class="language-java"><code>public TaskStatus getSubTaskStatus()
-</code></pre></td><td><p>无</p></td><td><p><code>TaskStatus</code>，子任务状态</p></td><td><p>获取子任务状态。</p><p><code>TaskStatus</code>为枚举类，只需关注<code>PENDING</code>、<code>RUNNING</code>、<code>SUCCEEDED</code>和<code>FAILED</code>这四个状态即可。</p></td></tr><tr><td><a id="code-block-15"></a><pre class="language-java"><code>public String getMessage()
-</code></pre></td><td><p>无</p></td><td><p>任务执行过程中关键信息，可能为空</p></td><td><p>获取任务执行过程中的关键信息。</p><p>当任务失败时，可查看该内容分析原因。</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-13"></a><pre class="language-java"><code>public String getTranscriptionUrl()
+</code></pre></td><td><p>无</p></td><td><p>识别结果对应的链接</p></td><td><p>获取识别结果对应的链接。该链接有效期为24小时，超时后无法查询任务或通过先前查询结果中的URL下载结果。</p><p>识别结果保存为JSON文件，您可以通过上述链接下载该文件或直接通过HTTP请求读取该文件中的内容。下载该结果时请使用普通HTTP客户端，不要携带DashScope鉴权信息。</p><p>JSON数据中各字段含义请参见<a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#a9021178ccl7s">识别结果说明</a>。</p></td></tr><tr><td><a id="code-block-14"></a><pre class="language-java"><code>public Map&lt;String, Object&gt; getExtra()
+</code></pre></td><td><p>无</p></td><td><p>子任务的其余字段，为<code>Map</code>类型</p></td><td><p>获取子任务中除识别结果链接以外的其余字段：</p><ul><li><code>file_url</code>：被识别的音频文件的链接。</li><li><code>subtask_status</code>：子任务状态，只需关注<code>PENDING</code>、<code>RUNNING</code>、<code>SUCCEEDED</code>和<code>FAILED</code>这四个状态即可。</li><li><code>code</code>/<code>message</code>：任务失败时的错误码与关键信息。当任务失败时，可查看该内容分析原因。</li></ul><p>例如，通过<code>getExtra().get(&quot;file_url&quot;)</code>获取被识别音频文件的链接。</p></td></tr></tbody></table>
 
 <a id="识别结果说明"></a>
 
@@ -325,7 +330,7 @@ TranscriptionParam param = TranscriptionParam.builder()
 
 点击查看识别结果示例
 
-<a id="code-block-16"></a>
+<a id="code-block-15"></a>
 
 ```json
 {
@@ -397,62 +402,61 @@ TranscriptionParam param = TranscriptionParam.builder()
 
 ## 关键接口
 
-<a id="任务查询参数配置类-transcriptionqueryparam"></a>
+<a id="任务接口-jobs"></a>
 
 <a id="3639e1cb40mxi"></a>
 
-### 任务查询参数配置类（`TranscriptionQueryParam`）
+### 任务接口（`jobs()`）
 
-`TranscriptionQueryParam`在等待任务完成（调用`Transcription`的`wait`方法）或查询任务执行结果（调用`Transcription`的`fetch`方法）时用到。
-
-通过静态方法`FromTranscriptionParam`创建`TranscriptionQueryParam`实例。
+`client.audio().asr().jobs()`提供异步提交任务、查询任务执行结果、同步等待任务结束和取消任务的接口。任务提交后通过`taskId`标识，供后续查询与等待使用。
 
 <a id="accordion-点击查看示例-2"></a>
 
 点击查看示例
 
-<a id="code-block-17"></a>
+<a id="code-block-16"></a>
 
 ```java
-// 创建转写请求参数
-TranscriptionParam param =
-        TranscriptionParam.builder()
-                // 若没有将API Key配置到环境变量中，需将apiKey替换为自己的API Key
-                //.apiKey("apikey")
-                .model("paraformer-v2")
-                // “language_hints”只支持paraformer-v2模型
-                .parameter("language_hints", new String[]{"zh", "en"})
-                .fileUrls(
-                        Arrays.asList(
-                                "{YOUR_AUDIO_URL}"))
-                .build();
-try {
-    Transcription transcription = new Transcription();
-    // 提交转写请求
-    TranscriptionResult result = transcription.asyncCall(param);
-    System.out.println("RequestId: " + result.getRequestId());
-    TranscriptionQueryParam queryParam = TranscriptionQueryParam.FromTranscriptionParam(param, result.getTaskId());
-
+// 创建客户端实例后
+try (DashScopeClient client = DashScopeClient.builder()
+        // 若没有将API Key配置到环境变量中，需将apiKey替换为自己的API Key
+        //.apiKey("apikey")
+        .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+        .build()) {
+    // 提交转写任务：请求体与服务端RESTful接口一致
+    ObjectNode body = new ObjectMapper().createObjectNode();
+    body.put("model", "paraformer-v2");
+    body.putObject("input").putArray("file_urls").add("{YOUR_AUDIO_URL}");
+    Job job = client.audio().asr().jobs()
+            .create("/services/audio/asr/transcription", body, RequestOptions.NONE);
+    System.out.println("RequestId: " + job.getRequestId());
+    String taskId = job.getTaskId();
+    // 查询任务执行结果（不等待）
+    Job current = client.audio().asr().jobs().fetch(taskId, RequestOptions.NONE);
+    // 同步等待任务结束（阻塞至终态）
+    Job done = client.audio().asr().jobs().wait(taskId, RequestOptions.NONE);
 } catch (Exception e) {
     System.out.println("error: " + e);
 }
 ```
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-18"></a><pre class="language-java"><code>public static TranscriptionQueryParam FromTranscriptionParam(TranscriptionParam param, String taskId)
-</code></pre></td><td><ul><li><code>param</code>：<code>TranscriptionParam</code>实例</li><li><code>taskId</code>：任务ID</li></ul></td><td><p><code>TranscriptionQueryParam</code>实例</p></td><td><p>创建<code>TranscriptionQueryParam</code>实例。</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-17"></a><pre class="language-java"><code>public Job create(String servicePath, JsonNode body, RequestOptions options)
+</code></pre></td><td><ul><li><code>servicePath</code>：服务路径，非实时语音识别为<code>/services/audio/asr/transcription</code></li><li><code>body</code>：请求体，JSON格式，与服务端RESTful接口一致</li><li><code>options</code>：请求选项，一般为<code>RequestOptions.NONE</code></li></ul></td><td><p><a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#11a082e1d9ijq">任务执行结果（Job）</a></p></td><td><p>异步提交语音识别任务。</p></td></tr><tr><td><a id="code-block-18"></a><pre class="language-java"><code>public Job fetch(String taskId, RequestOptions options)
+</code></pre></td><td><ul><li><code>taskId</code>：任务ID</li><li><code>options</code>：请求选项，一般为<code>RequestOptions.NONE</code></li></ul></td><td><p><a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#11a082e1d9ijq">任务执行结果（Job）</a></p></td><td><p>异步查询当前任务执行结果。</p></td></tr><tr><td><a id="code-block-19"></a><pre class="language-java"><code>public Job wait(String taskId, RequestOptions options)
+</code></pre></td><td><ul><li><code>taskId</code>：任务ID</li><li><code>options</code>：请求选项，一般为<code>RequestOptions.NONE</code></li></ul></td><td><p><a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#11a082e1d9ijq">任务执行结果（Job）</a></p></td><td><p>阻塞当前线程直到异步任务结束（任务状态为<code>SUCCEEDED</code>或<code>FAILED</code>等终态）。内部以1至8秒的间隔逐步轮询，默认最长等待24小时。</p></td></tr><tr><td><a id="code-block-20"></a><pre class="language-java"><code>public Job cancel(String taskId, RequestOptions options)
+</code></pre></td><td><ul><li><code>taskId</code>：任务ID</li><li><code>options</code>：请求选项，一般为<code>RequestOptions.NONE</code></li></ul></td><td><p><a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#11a082e1d9ijq">任务执行结果（Job）</a></p></td><td><p>取消任务。仅支持取消<code>PENDING</code>（排队）状态的任务。</p></td></tr></tbody></table>
 
-<a id="核心类-transcription"></a>
+<a id="核心接口-client-audio-asr"></a>
 
 <a id="adcb5e9bddbyq"></a>
 
-### 核心类（`Transcription`）
+### 核心接口（`client.audio().asr()`）
 
-`Transcription`可以通过“`import com.alibaba.dashscope.audio.asr.transcription.*;`”方式引入。它的关键接口如下：
+非实时语音识别接口通过`DashScopeClient`实例的`client.audio().asr()`访问。它的关键接口如下：
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-19"></a><pre class="language-java"><code>public TranscriptionResult asyncCall(TranscriptionParam param)
-</code></pre></td><td><p><code>param</code>：语音识别相关参数，<code>TranscriptionParam</code>实例</p></td><td><p><a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#11a082e1d9ijq">任务执行结果（TranscriptionResult）</a></p></td><td><p>异步提交语音识别任务。</p></td></tr><tr><td><a id="code-block-20"></a><pre class="language-java"><code>public TranscriptionResult wait(TranscriptionQueryParam queryParam)
-</code></pre></td><td><p><code>queryParam</code>：<code>TranscriptionQueryParam</code>实例</p></td><td><p><a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#11a082e1d9ijq">任务执行结果（TranscriptionResult）</a></p></td><td><p>阻塞当前线程直到异步任务结束（任务状态为<code>SUCCEEDED</code>或<code>FAILED</code>）。</p></td></tr><tr><td><a id="code-block-21"></a><pre class="language-java"><code>public TranscriptionResult fetch(TranscriptionQueryParam queryParam)
-</code></pre></td><td><p><code>queryParam</code>：<code>TranscriptionQueryParam</code>实例</p></td><td><p><a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#11a082e1d9ijq">任务执行结果（TranscriptionResult）</a></p></td><td><p>异步查询当前任务执行结果。</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-21"></a><pre class="language-java"><code>public Job transcribe(AsrTranscribeParams params)
+</code></pre></td><td><p><code>params</code>：语音识别相关参数，<code>AsrTranscribeParams</code>实例</p></td><td><p><a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#11a082e1d9ijq">任务执行结果（Job）</a></p></td><td><p>提交语音识别任务并阻塞当前线程直到任务结束（相当于<a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#3639e1cb40mxi">任务接口（jobs()）</a>的<code>create</code>加<code>wait</code>）。</p></td></tr><tr><td><a id="code-block-22"></a><pre class="language-java"><code>public JobsService jobs()
+</code></pre></td><td><p>无</p></td><td><p><a href="paraformer-recorded-speech-recognition-java-sdk-915d733e99a3db9b.md#3639e1cb40mxi">任务接口（jobs()）</a></p></td><td><p>获取异步任务的提交、查询、等待与取消接口，适合“先提交、再查询”的两段式调用方式。</p></td></tr></tbody></table>
 
 <a id="其他接口-批量查询任务状态-取消任务"></a>
 
@@ -476,7 +480,7 @@ try {
 
 错误返回示例：
 
-<a id="code-block-22"></a>
+<a id="code-block-23"></a>
 
 ```json
 {

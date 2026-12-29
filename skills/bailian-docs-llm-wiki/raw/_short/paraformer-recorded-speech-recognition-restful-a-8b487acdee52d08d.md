@@ -153,7 +153,7 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/servi
 
 #### 华北2（北京）
 
-POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
+GET`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}`
 
 <table><tbody><tr><td><strong>接口描述</strong></td><td><p>查询语音识别任务执行情况和结果。</p></td></tr><tr><td><strong>请求方法</strong></td><td><p>POST</p></td></tr><tr><td><strong>请求头</strong></td><td><div><a id="code-block-6"></a><pre class="language-http"><code>Authorization: Bearer {api-key} // 需替换为您自己的API Key
 </code></pre></div></td></tr><tr><td><strong>消息体</strong></td><td><p>无。</p></td></tr></tbody></table>
@@ -422,7 +422,7 @@ def wait_for_complete(task_id):
     while pending:
         # 查询任务状态服务url
         service_url = f"https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}"
-        response = requests.post(
+        response = requests.get(
             service_url, headers=headers
         )
         if response.status_code == 200:

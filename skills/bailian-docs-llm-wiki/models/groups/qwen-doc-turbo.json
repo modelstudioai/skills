@@ -17,6 +17,7 @@
         "structured-outputs"
       ],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "qwen-doc-turbo",
       "prices": [
         {

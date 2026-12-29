@@ -111,39 +111,30 @@ print(response.output_text)
 ```java
 import java.util.Arrays;
 import java.util.Collections;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.common.MultiModalMessage;
-import com.alibaba.dashscope.common.Role;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.JsonUtils;
+import java.util.List;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCompletion;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
 
 public class Main {
-    public static void simpleMultiModalConversationCall()
-            throws ApiException, NoApiKeyException, UploadFileException {
-        MultiModalConversation conv = new MultiModalConversation();
-        MultiModalMessage userMessage = MultiModalMessage.builder()
-                .role(Role.USER.getValue())
-                .content(Arrays.asList(
-                        Collections.singletonMap("audio", "https://dashscope.oss-cn-beijing.aliyuncs.com/audios/welcome.mp3"),
-                        Collections.singletonMap("text", "这段音频在说什么?")))
-                .build();
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
-                 // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
-                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .model("qwen3.5-omni-plus")
-                .message(userMessage)
-                .build();
-        MultiModalConversationResult result = conv.call(param);
-        System.out.println("输出结果为：\n" + result.getOutput().getChoices().get(0).getMessage().getContent().get(0).get("text"));
-    }
     public static void main(String[] args) {
-        try {
-            simpleMultiModalConversationCall();
-        } catch (ApiException | NoApiKeyException | UploadFileException e) {
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .build()) {
+            List<MultimodalMessage> messages = Collections.singletonList(
+                    MultimodalMessage.user(Arrays.asList(
+                            ContentPart.audio("https://dashscope.oss-cn-beijing.aliyuncs.com/audios/welcome.mp3"),
+                            ContentPart.text("这段音频在说什么?"))));
+            MultimodalChatCompletion response = client.multimodal().chat().create(
+                    MultimodalChatCreateParams.builder()
+                            .model("qwen3.5-omni-plus")
+                            .messages(messages)
+                            .build());
+            System.out.println("输出结果为：\n" + response.outputText());
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
         System.exit(0);
@@ -289,39 +280,30 @@ print(response.output_text)
 <a id="code-block-9"></a>
 
 ```java
-import java.util.Arrays;
 import java.util.Collections;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.common.MultiModalMessage;
-import com.alibaba.dashscope.common.Role;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.JsonUtils;
+import java.util.List;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCompletion;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
 
 public class Main {
-    public static void simpleMultiModalConversationCall()
-            throws ApiException, NoApiKeyException, UploadFileException {
-        MultiModalConversation conv = new MultiModalConversation();
-        MultiModalMessage userMessage = MultiModalMessage.builder()
-                .role(Role.USER.getValue())
-                .content(Arrays.asList(Collections.singletonMap("audio","https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20240916/kvkadk/%E6%8E%A8%E8%8D%90%E4%B9%A6.wav")))
-                .build();
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
-                 // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
-                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .model("qwen3.5-omni-plus")
-                .message(userMessage)
-                .build();
-        MultiModalConversationResult result = conv.call(param);
-        System.out.println("输出结果为：\n" + result.getOutput().getChoices().get(0).getMessage().getContent().get(0).get("text"));
-    }
     public static void main(String[] args) {
-        try {
-            simpleMultiModalConversationCall();
-        } catch (ApiException | NoApiKeyException | UploadFileException e) {
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .build()) {
+            List<MultimodalMessage> messages = Collections.singletonList(
+                    MultimodalMessage.user(Collections.singletonList(
+                            ContentPart.audio("https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20240916/kvkadk/%E6%8E%A8%E8%8D%90%E4%B9%A6.wav"))));
+            MultimodalChatCompletion response = client.multimodal().chat().create(
+                    MultimodalChatCreateParams.builder()
+                            .model("qwen3.5-omni-plus")
+                            .messages(messages)
+                            .build());
+            System.out.println("输出结果为：\n" + response.outputText());
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
         System.exit(0);
@@ -512,44 +494,36 @@ print(response.output_text)
 
 ```java
 import java.util.Arrays;
-import java.util.HashMap;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.common.MultiModalMessage;
-import com.alibaba.dashscope.common.Role;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.JsonUtils;
+import java.util.Collections;
+import java.util.List;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCompletion;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
 
 public class Main {
-    public static void callWithLocalFile()
-            throws ApiException, NoApiKeyException, UploadFileException {
-
+    public static void main(String[] args) {
         // 请将 ABSOLUTE_PATH/welcome.mp3 替换为本地音频文件的绝对路径
         // 本地文件的完整路径必须以 file:// 为前缀，以保证路径的合法性，例如：file:///home/images/test.mp3
         // 当前测试系统为macOS。如果您使用Windows系统，请用"file:///ABSOLUTE_PATH/welcome.mp3"代替
-
         String localFilePath = "file://ABSOLUTE_PATH/welcome.mp3";
-        MultiModalConversation conv = new MultiModalConversation();
-        MultiModalMessage userMessage = MultiModalMessage.builder().role(Role.USER.getValue())
-                .content(Arrays.asList(new HashMap<String, Object>(){{put("audio", localFilePath);}},
-                        new HashMap<String, Object>(){{put("text", "音频里在说什么?");}}))
-                .build();
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
+        try (DashScopeClient client = DashScopeClient.builder()
                 // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .model("qwen3.5-omni-plus")
-                .message(userMessage)
-                .build();
-        MultiModalConversationResult result = conv.call(param);
-        System.out.println("输出结果为：\n" + result.getOutput().getChoices().get(0).getMessage().getContent().get(0).get("text"));
-    }
-    public static void main(String[] args) {
-        try {
-            callWithLocalFile();
-        } catch (ApiException | NoApiKeyException | UploadFileException e) {
+                .build()) {
+            // SDK 会自动将 file:// 本地文件上传并替换为可访问的URL
+            List<MultimodalMessage> messages = Collections.singletonList(
+                    MultimodalMessage.user(Arrays.asList(
+                            ContentPart.audio(localFilePath),
+                            ContentPart.text("音频里在说什么?"))));
+            MultimodalChatCompletion response = client.multimodal().chat().create(
+                    MultimodalChatCreateParams.builder()
+                            .model("qwen3.5-omni-plus")
+                            .messages(messages)
+                            .build());
+            System.out.println("输出结果为：\n" + response.outputText());
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
         System.exit(0);
@@ -647,16 +621,14 @@ import java.nio.file.Paths;
 
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.HashMap;
+import java.util.Collections;
+import java.util.List;
 
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.common.MultiModalMessage;
-import com.alibaba.dashscope.common.Role;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCompletion;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
 
 public class Main {
 
@@ -666,32 +638,27 @@ public class Main {
         return Base64.getEncoder().encodeToString(audioBytes);
     }
 
-    public static void callWithLocalFile()
-            throws ApiException, NoApiKeyException, UploadFileException,IOException{
+    public static void main(String[] args) {
         // 请将 ABSOLUTE_PATH/welcome.mp3 替换为本地文件的实际路径
         String localFilePath = "ABSOLUTE_PATH/welcome.mp3";
         String base64Audio = encodeAudioToBase64(localFilePath);
-
-        MultiModalConversation conv = new MultiModalConversation();
-        MultiModalMessage userMessage = MultiModalMessage.builder().role(Role.USER.getValue())
-                 // 以 Base64 编码方式传入本地文件时，必须要以data:为前缀，以保证文件 URL 的合法性。
-                 // 在 Base64 编码数据（base64_audio）前需要包含"base64"，否则也会报错。
-                .content(Arrays.asList(new HashMap<String, Object>(){{put("audio", "data:;base64," + base64Audio);}},
-                        new HashMap<String, Object>(){{put("text", "音频里在说什么?");}}))
-                .build();
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
-                 // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .model("qwen3.5-omni-plus")
-                .message(userMessage)
-                .build();
-        MultiModalConversationResult result = conv.call(param);
-        System.out.println("输出结果为：\n" + result.getOutput().getChoices().get(0).getMessage().getContent().get(0).get("text"));
-    }
-    public static void main(String[] args) {
-        try {
-            callWithLocalFile();
-        } catch (ApiException | NoApiKeyException | UploadFileException | IOException e) {
+                .build()) {
+            List<MultimodalMessage> messages = Collections.singletonList(
+                    MultimodalMessage.user(Arrays.asList(
+                            // 以 Base64 编码方式传入本地文件时，必须要以data:为前缀，以保证文件 URL 的合法性。
+                            // 在 Base64 编码数据（base64_audio）前需要包含"base64"，否则也会报错。
+                            ContentPart.audio("data:;base64," + base64Audio),
+                            ContentPart.text("音频里在说什么?"))));
+            MultimodalChatCompletion response = client.multimodal().chat().create(
+                    MultimodalChatCreateParams.builder()
+                            .model("qwen3.5-omni-plus")
+                            .messages(messages)
+                            .build());
+            System.out.println("输出结果为：\n" + response.outputText());
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
         System.exit(0);

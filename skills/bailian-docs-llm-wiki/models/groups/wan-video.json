@@ -23,6 +23,7 @@
         "video-extension"
       ],
       "provider": "wan",
+      "deploymentMethods": {},
       "model": "wan3.0-video-prime",
       "prices": [
         {
@@ -110,6 +111,7 @@
         "video-extension"
       ],
       "provider": "wan",
+      "deploymentMethods": {},
       "model": "wan3.0-video",
       "prices": [
         {

@@ -115,6 +115,9 @@
         "prefix-completion"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "qwen3.5-397b-a17b",
       "iconUrl": "",
       "qpmInfo": {
@@ -349,6 +352,9 @@
         "prefix-completion"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "qwen3.5-35b-a3b",
       "qpmInfo": {
         "model-default-actual": {
@@ -582,6 +588,9 @@
         "prefix-completion"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "qwen3.5-27b",
       "qpmInfo": {
         "model-default-actual": {
@@ -822,6 +831,9 @@
         "prefix-completion"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "qwen3.5-122b-a10b",
       "qpmInfo": {
         "model-default-actual": {

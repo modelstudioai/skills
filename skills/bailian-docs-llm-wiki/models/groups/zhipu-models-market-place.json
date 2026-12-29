@@ -21,6 +21,7 @@
         "cache"
       ],
       "provider": "zhipu-ai",
+      "deploymentMethods": {},
       "model": "ZHIPU/GLM-5.4",
       "prices": [
         {
@@ -98,6 +99,7 @@
         "cache"
       ],
       "provider": "zhipu-ai",
+      "deploymentMethods": {},
       "model": "ZHIPU/GLM-5.3-FlashX",
       "prices": [
         {
@@ -173,6 +175,7 @@
         "cache"
       ],
       "provider": "zhipu-ai",
+      "deploymentMethods": {},
       "model": "ZHIPU/GLM-5.3-Flash",
       "prices": [
         {
@@ -246,6 +249,7 @@
         "cache"
       ],
       "provider": "zhipu-ai",
+      "deploymentMethods": {},
       "model": "ZHIPU/GLM-5.3",
       "prices": [
         {

@@ -332,6 +332,8 @@ extension的json字符串反序列化以后会是类似如下json：
 
 ## 完整流程示例代码
 
+以下示例基于 DashScope Java SDK 3.x：2.x 的多模态对话接口（`com.alibaba.dashscope.multimodal` 包）在 3.x 中整体迁入 `legacy_2x` 包，调用方式不变，仅需按示例调整 import 包路径；SDK 4.0 将移除 legacy\_2x 包。升级步骤与包路径对照参见[Java SDK 迁移指南](https://dashscope.github.io/dashscope-sdk-java/zh/migrating/)。
+
 <a id="fig-code-group"></a>
 
 <a id="fig-code-group-xml-tab"></a>
@@ -399,7 +401,7 @@ xml
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>dashscope-sdk-java</artifactId>
-            <version>2.21.16</version>
+            <version>3.0.3</version>
         </dependency>
         <dependency>
             <groupId>io.reactivex.rxjava2</groupId>
@@ -499,12 +501,12 @@ java
 <a id="code-code-group-java"></a>
 
 ```java
-import com.alibaba.dashscope.multimodal.MultiModalDialog;
-import com.alibaba.dashscope.multimodal.MultiModalDialogCallback;
-import com.alibaba.dashscope.multimodal.MultiModalRequestParam;
-import com.alibaba.dashscope.multimodal.State;
-import com.alibaba.dashscope.utils.Constants;
-import com.alibaba.dashscope.utils.JsonUtils;
+import com.alibaba.dashscope.legacy_2x.multimodal.MultiModalDialog;
+import com.alibaba.dashscope.legacy_2x.multimodal.MultiModalDialogCallback;
+import com.alibaba.dashscope.legacy_2x.multimodal.MultiModalRequestParam;
+import com.alibaba.dashscope.legacy_2x.multimodal.State;
+import com.alibaba.dashscope.legacy_2x.utils.Constants;
+import com.alibaba.dashscope.legacy_2x.utils.JsonUtils;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.alibaba.fastjson.annotation.JSONField;

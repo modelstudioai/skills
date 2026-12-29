@@ -115,6 +115,8 @@ Agent ID，格式 `agent_xxx`
 | `[]`（数组字段） | 明确覆盖为空 |
 | `""`（仅 `system`） | 明确使用空提示词 |
 
+自定义工具（`type=function`）在 Agent 版本中声明，`agent` patch 的 `tools` 不用于新增函数。需要新增或修改函数时，请更新 Agent 并创建引用新版本的会话。
+
 <a id="请求示例"></a>
 
 <a id="h-su-eg"></a>

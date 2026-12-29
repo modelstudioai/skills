@@ -117,6 +117,7 @@
         "batch"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3.5-plus",
       "iconUrl": "",
       "qpmInfo": {

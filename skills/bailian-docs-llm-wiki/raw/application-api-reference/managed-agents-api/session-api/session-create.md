@@ -342,6 +342,8 @@ System.out.println(session.getId() + " " + session.getStatus());
 | `mcp_servers` | 否 | array / null | 覆盖挂载的 MCP Server 列表，结构与创建 Agent 的 `mcp_servers` 一致 |
 | `skills` | 否 | array / null | 覆盖挂载的技能列表，结构与创建 Agent 的 `skills` 一致 |
 
+自定义工具（`type=function`）在 Agent 版本中声明。创建使用自定义工具的会话时，将 `agent.version` 锁定到包含该函数的版本；不要在会话的 `agent.tools` 中新增函数。
+
 覆盖字段的取值语义（createSession 与[更新 Session](session-update.md)一致）：
 
 | 取值 | 效果 |

@@ -141,7 +141,7 @@ Agent 名称
 
 `tools`array<object>
 
-工具包快照
+工具快照，包含工具包配置与自定义工具定义，结构与[创建 Agent](agent-create.md)的 `tools` 一致
 
 `mcpServers`array<object>
 

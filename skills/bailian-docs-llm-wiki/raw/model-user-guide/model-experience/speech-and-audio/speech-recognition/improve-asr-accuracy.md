@@ -303,9 +303,9 @@ source_url: https://help.aliyun.com/zh/model-studio/improve-asr-accuracy
 
 > **说明**
 >
-> SDK 示例使用 DashScope Python SDK 2.0.1 及以上版本或 Java SDK 2.22.23 及以上版本，安装方法参见[安装 SDK](../../../../model-api-reference/preparations/install-sdk.md)。
+> SDK 示例使用 DashScope Python SDK 2.0.1 及以上版本或 Java SDK 3.0.0 及以上版本，安装方法参见[安装 SDK](../../../../model-api-reference/preparations/install-sdk.md)。
 
-以下 Java、Python 示例使用 `qwen-audio-3.1-asr-flash-streaming`，完成创建、状态查询、识别和删除。`finally` 中的删除用于清理演示资源；生产环境需要复用时，保留列表及其 ID。
+以下 Java、Python 示例使用 `qwen-audio-3.1-asr-flash-streaming`，完成创建、识别和删除（Python 示例在识别前还包含热词状态查询；Java SDK 3.x 的热词查询接口未返回状态字段，就绪等待可参照 Python 示例实现）。`finally` 中的删除用于清理演示资源；生产环境需要复用时，保留列表及其 ID。
 
 <a id="fig-code-group"></a>
 
@@ -316,47 +316,76 @@ Java
 <a id="code-code-group-java"></a>
 
 ```java
-import com.alibaba.dashscope.audio.asr.recognition.Recognition;
-import com.alibaba.dashscope.audio.asr.recognition.RecognitionParam;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.RecognitionSession;
+import com.alibaba.dashscope.types.audio.AsrResult;
+import com.alibaba.dashscope.types.audio.AsrSessionParams;
+import com.alibaba.dashscope.types.audio.Vocabulary;
+import com.alibaba.dashscope.types.audio.VocabularyCreateParams;
+
 import java.io.File;
+import java.nio.ByteBuffer;
+import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Arrays;
-import com.alibaba.dashscope.audio.asr.vocabulary.Vocabulary;
-import com.alibaba.dashscope.audio.asr.vocabulary.VocabularyService;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        String apiKey = System.getenv("DASHSCOPE_API_KEY");
-        Constants.baseHttpApiUrl = "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1";
-        Constants.baseWebsocketApiUrl = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
         String model = "qwen-audio-3.1-asr-flash-streaming";
-        JsonArray words = new JsonArray();
+        List<Map<String, Object>> words = new ArrayList<>();
         for (String text : Arrays.asList("祺元", "洛柯", "璇枢")) {
-            JsonObject word = new JsonObject();
-            word.addProperty("text", text);
-            word.addProperty("weight", 4);
+            Map<String, Object> word = new HashMap<>();
+            word.put("text", text);
+            word.put("weight", 4);
             words.add(word);
         }
-        VocabularyService service = new VocabularyService(apiKey);
-        // targetModel must match the model used for recognition.
-        Vocabulary vocabulary = service.createVocabulary(model, "testpfx", words);
-        try {
-            if (!"OK".equals(service.queryVocabulary(vocabulary.getVocabularyId()).getStatus())) {
-                throw new IllegalStateException("Vocabulary is not ready");
-            }
-            Recognition recognizer = new Recognition();
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .build()) {
+            // targetModel must match the model used for recognition.
+            Vocabulary vocabulary = client.audio().vocabularies().create(
+                    VocabularyCreateParams.builder()
+                            .targetModel(model)
+                            .prefix("testpfx")
+                            .vocabulary(words)
+                            .build());
             try {
-                RecognitionParam param = RecognitionParam.builder()
-                        .model(model).apiKey(apiKey).format("wav").sampleRate(16000)
-                        .vocabularyId(vocabulary.getVocabularyId()).build();
-                System.out.println(recognizer.call(param, new File("asr-accuracy-example.wav")));
+                try (RecognitionSession session = client.audio().asr().createSession(
+                        AsrSessionParams.builder()
+                                .model(model)
+                                .format("wav")
+                                .sampleRate(16000)
+                                .vocabularyId(vocabulary.getVocabularyId())
+                                .build())) {
+                    session.start();
+                    byte[] audio = Files.readAllBytes(new File("asr-accuracy-example.wav").toPath());
+                    // 16 kHz、单声道、16bit PCM 音频每 100ms 约 3200 字节
+                    int chunkBytes = 16000 * 100 / 1000 * 2;
+                    for (int i = 0; i * chunkBytes < audio.length; i++) {
+                        int start = i * chunkBytes;
+                        int end = Math.min(start + chunkBytes, audio.length);
+                        session.sendAudioFrame(ByteBuffer.wrap(audio, start, end - start));
+                        Thread.sleep(100);
+                    }
+                    session.stop();
+                    StringBuilder text = new StringBuilder();
+                    for (AsrResult result : session.results()) {
+                        AsrResult.Sentence sentence = result.getSentence();
+                        if (sentence != null && Boolean.TRUE.equals(sentence.getSentenceEnd())) {
+                            text.append(sentence.getText());
+                        }
+                    }
+                    System.out.println("识别结果：" + text);
+                }
             } finally {
-                recognizer.getDuplexApi().close(1000, "bye");
+                client.audio().vocabularies().delete(vocabulary.getVocabularyId());
             }
-        } finally {
-            service.deleteVocabulary(vocabulary.getVocabularyId());
         }
         System.exit(0);
     }
@@ -556,7 +585,7 @@ curl --request POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/s
 
 > **说明**
 >
-> SDK 示例使用 DashScope Python SDK 2.0.1 及以上版本或 Java SDK 2.22.23 及以上版本，安装方法参见[安装 SDK](../../../../model-api-reference/preparations/install-sdk.md)。
+> SDK 示例使用 DashScope Python SDK 2.0.1 及以上版本或 Java SDK 3.0.0 及以上版本，安装方法参见[安装 SDK](../../../../model-api-reference/preparations/install-sdk.md)。
 
 <a id="fig-code-group-2"></a>
 
@@ -567,18 +596,20 @@ Java
 <a id="code-code-group-2-java"></a>
 
 ```java
-import com.alibaba.dashscope.audio.asr.recognition.Recognition;
-import com.alibaba.dashscope.audio.asr.recognition.RecognitionParam;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.RecognitionSession;
+import com.alibaba.dashscope.types.audio.AsrResult;
+import com.alibaba.dashscope.types.audio.AsrSessionParams;
+
 import java.io.File;
+import java.nio.ByteBuffer;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        Constants.baseHttpApiUrl = "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1";
-        Constants.baseWebsocketApiUrl = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
         Map<String, Object> userContent = new HashMap<>();
         userContent.put("type", "input_text");
         userContent.put("text", "我在祺元项目工作，负责璇枢系统。我的同事叫洛柯。");
@@ -593,15 +624,41 @@ public class Main {
         assistant.put("content", Arrays.asList(assistantContent));
         Map<String, Object> input = new HashMap<>();
         input.put("context", Arrays.asList(user, assistant));
-        RecognitionParam param = RecognitionParam.builder()
-                .model("qwen-audio-3.1-asr-flash-streaming")
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .format("wav").sampleRate(16000).input(input).build();
-        Recognition recognizer = new Recognition();
-        try {
-            System.out.println(recognizer.call(param, new File("asr-accuracy-example.wav")));
-        } finally {
-            recognizer.getDuplexApi().close(1000, "bye");
+                .build();
+            RecognitionSession session = client.audio().asr().createSession(
+                AsrSessionParams.builder()
+                    .model("qwen-audio-3.1-asr-flash-streaming")
+                    .format("wav")
+                    .sampleRate(16000)
+                    .build())) {
+            // 发送 run-task 并阻塞等待 task-started
+            session.start();
+            // 任务启动后通过 updateContext 传入上下文（须在 start 之后、发送音频之前）
+            session.updateContext(input);
+            byte[] audio = Files.readAllBytes(new File("asr-accuracy-example.wav").toPath());
+            // 16 kHz、单声道、16bit PCM 音频每 100ms 约 3200 字节
+            int chunkBytes = 16000 * 100 / 1000 * 2;
+            for (int i = 0; i * chunkBytes < audio.length; i++) {
+                int start = i * chunkBytes;
+                int end = Math.min(start + chunkBytes, audio.length);
+                session.sendAudioFrame(ByteBuffer.wrap(audio, start, end - start));
+                Thread.sleep(100);
+            }
+            // 结束音频输入：发送 finish-task 并阻塞等待 task-finished
+            session.stop();
+            StringBuilder text = new StringBuilder();
+            for (AsrResult result : session.results()) {
+                AsrResult.Sentence sentence = result.getSentence();
+                if (sentence != null && Boolean.TRUE.equals(sentence.getSentenceEnd())) {
+                    text.append(sentence.getText());
+                }
+            }
+            System.out.println("识别结果：" + text);
         }
         System.exit(0);
     }

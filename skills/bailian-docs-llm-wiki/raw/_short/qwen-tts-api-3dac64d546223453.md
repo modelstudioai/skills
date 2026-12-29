@@ -125,41 +125,38 @@ print(result.audio_url, result.audio_id, result.expires_at)
 <a id="code-block-2"></a>
 
 ```java
-// 请安装 DashScope SDK 的最新版本
-import com.alibaba.dashscope.aigc.multimodalconversation.AudioParameters;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.JsonUtils;
-import com.alibaba.dashscope.utils.Constants;
+// 请安装 DashScope SDK 的最新版本（3.x）
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.audio.TtsSynthesisResult;
+import com.alibaba.dashscope.types.audio.TtsSynthesizeParams;
+
+import java.util.Collections;
 
 public class Main {
     private static final String MODEL = "qwen3-tts-flash";
-    public static void call() throws ApiException, NoApiKeyException, UploadFileException {
-        MultiModalConversation conv = new MultiModalConversation();
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
-                .model(MODEL)
-                // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：apiKey("sk-xxx")
+    public static void call() {
+        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+        // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
+        try (DashScopeClient client = DashScopeClient.builder()
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .text("Today is a wonderful day to build something people love!")
-                .voice(AudioParameters.Voice.CHERRY)
-                .parameter("language_type", "English")
-                .build();
-        MultiModalConversationResult result = conv.call(param);
-        System.out.println(JsonUtils.toJson(result));
-    }
-    public static void main(String[] args) {
-        // 以下为华北2（北京）地域的配置。
-        Constants.baseHttpApiUrl = "https://dashscope.aliyuncs.com/api/v1";
-        try {
-            call();
-        } catch (ApiException | NoApiKeyException | UploadFileException e) {
+                // 默认为华北2（北京）地域，新加坡地域使用 .region("ap-southeast-1")
+                .build()) {
+            TtsSynthesizeParams param = TtsSynthesizeParams.builder()
+                    .model(MODEL)
+                    .text("Today is a wonderful day to build something people love!")
+                    .voice("Cherry")
+                    // 扩展参数通过parameters透传（合并进请求的input）
+                    .parameters(Collections.singletonMap("language_type", "English"))
+                    .build();
+            // 非流式调用：Qwen-TTS家族服务端以JSON形态返回，结果携带完整音频的下载URL
+            TtsSynthesisResult result = client.audio().tts().synthesize(param);
+            System.out.println(result.getUrl());
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
+    }
+    public static void main(String[] args) {
+        call();
         System.exit(0);
     }
 }
@@ -244,43 +241,40 @@ for chunk in client.audio.tts.http.stream(
 <a id="code-block-5"></a>
 
 ```java
-// DashScope SDK 版本需要不低于 2.19.0
-import com.alibaba.dashscope.aigc.multimodalconversation.AudioParameters;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.JsonUtils;
-import com.alibaba.dashscope.utils.Constants;
-import io.reactivex.Flowable;
+// DashScope SDK 版本需要不低于 3.0.0
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.audio.TtsSynthesizeParams;
+import com.alibaba.dashscope.types.common.ResponseStream;
+
+import java.util.Collections;
 
 public class Main {
     private static final String MODEL = "qwen3-tts-flash";
-    public static void streamCall() throws ApiException, NoApiKeyException, UploadFileException {
-        MultiModalConversation conv = new MultiModalConversation();
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
-                .model(MODEL)
-                // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：apiKey("sk-xxx")
+    public static void streamCall() {
+        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+        // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
+        try (DashScopeClient client = DashScopeClient.builder()
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .text("Today is a wonderful day to build something people love!")
-                .voice(AudioParameters.Voice.CHERRY)
-                .parameter("language_type", "English")
+                // 默认为华北2（北京）地域，新加坡地域使用 .region("ap-southeast-1")
                 .build();
-        Flowable<MultiModalConversationResult> result = conv.streamCall(param);
-        result.blockingForEach(r -> {System.out.println(JsonUtils.toJson(r));
-        });
-    }
-    public static void main(String[] args) {
-        // 以下为华北2（北京）地域的配置。
-        Constants.baseHttpApiUrl = "https://dashscope.aliyuncs.com/api/v1";
-        try {
-            streamCall();
-        } catch (ApiException | NoApiKeyException | UploadFileException e) {
+             // 流式调用：基于HTTP SSE边生成边返回，SDK已将Base64音频解码为原始字节
+             ResponseStream<byte[]> stream = client.audio().tts().stream(
+                     TtsSynthesizeParams.builder()
+                             .model(MODEL)
+                             .text("Today is a wonderful day to build something people love!")
+                             .voice("Cherry")
+                             .parameters(Collections.singletonMap("language_type", "English"))
+                             .build())) {
+            for (byte[] chunk : stream) {
+                // chunk为已解码的音频字节（byte[]），可直接写入文件或实时播放
+                System.out.println("收到音频块，大小：" + chunk.length + " 字节");
+            }
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
+    }
+    public static void main(String[] args) {
+        streamCall();
         System.exit(0);
     }
 }
@@ -466,97 +460,56 @@ URL 过期时间的 UNIX 时间戳。
 
 ### 下载音频（Java）
 
-需要导入 Gson 依赖，Maven 或 Gradle 添加方式如下：
-
-<a id="sec-tabs-5"></a>
-
-<a id="maven"></a>
-
-<a id="maven-h4"></a>
-
-#### Maven
-
-在`pom.xml`中添加：
-
 <a id="code-block-7"></a>
 
-```xml
-<!-- https://mvnrepository.com/artifact/com.google.code.gson/gson -->
-<dependency>
-    <groupId>com.google.code.gson</groupId>
-    <artifactId>gson</artifactId>
-    <version>2.13.1</version>
-</dependency>
-```
-
-<a id="gradle"></a>
-
-<a id="gradle-h4"></a>
-
-#### Gradle
-
-在`build.gradle`中添加：
-
-<a id="code-block-8"></a>
-
-```groovy
-// https://mvnrepository.com/artifact/com.google.code.gson/gson
-implementation("com.google.code.gson:gson:2.13.1")
-```
-
-<a id="code-block-9"></a>
-
 ```java
-import com.alibaba.dashscope.aigc.multimodalconversation.AudioParameters;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.audio.TtsSynthesisResult;
+import com.alibaba.dashscope.types.audio.TtsSynthesizeParams;
+
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.URL;
+import java.util.Collections;
 
 public class Main {
     private static final String MODEL = "qwen3-tts-flash";
-    public static void call() throws ApiException, NoApiKeyException, UploadFileException {
-        MultiModalConversation conv = new MultiModalConversation();
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
-                // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
+    public static void call() {
+        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+        // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
+        try (DashScopeClient client = DashScopeClient.builder()
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .model(MODEL)
-                .text("Today is a wonderful day to build something people love!")
-                .voice(AudioParameters.Voice.CHERRY)
-                .parameter("language_type", "English") // 建议与文本语种一致，以获得正确的发音和自然的语调。
-                .build();
-        MultiModalConversationResult result = conv.call(param);
-        String audioUrl = result.getOutput().getAudio().getUrl();
-        System.out.print(audioUrl);
+                // 默认为华北2（北京）地域，新加坡地域使用 .region("ap-southeast-1")
+                .build()) {
+            TtsSynthesizeParams param = TtsSynthesizeParams.builder()
+                    .model(MODEL)
+                    .text("Today is a wonderful day to build something people love!")
+                    .voice("Cherry")
+                    .parameters(Collections.singletonMap("language_type", "English")) // 建议与文本语种一致，以获得正确的发音和自然的语调。
+                    .build();
+            // 非流式调用：结果携带完整音频的下载URL
+            TtsSynthesisResult result = client.audio().tts().synthesize(param);
+            String audioUrl = result.getUrl();
+            System.out.print(audioUrl);
 
-        // 下载音频文件到本地
-        try (InputStream in = new URL(audioUrl).openStream();
-             FileOutputStream out = new FileOutputStream("downloaded_audio.wav")) {
-            byte[] buffer = new byte[1024];
-            int bytesRead;
-            while ((bytesRead = in.read(buffer)) != -1) {
-                out.write(buffer, 0, bytesRead);
+            // 下载音频文件到本地
+            try (InputStream in = new URL(audioUrl).openStream();
+                 FileOutputStream out = new FileOutputStream("downloaded_audio.wav")) {
+                byte[] buffer = new byte[1024];
+                int bytesRead;
+                while ((bytesRead = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, bytesRead);
+                }
+                System.out.println("\n音频文件已下载到本地：downloaded_audio.wav");
+            } catch (Exception e) {
+                System.out.println("\n下载音频文件时出错：" + e.getMessage());
             }
-            System.out.println("\n音频文件已下载到本地：downloaded_audio.wav");
         } catch (Exception e) {
-            System.out.println("\n下载音频文件时出错：" + e.getMessage());
+            System.out.println(e.getMessage());
         }
     }
     public static void main(String[] args) {
-        try {
-            // 以下为华北2（北京）地域的配置。
-            Constants.baseHttpApiUrl = "https://dashscope.aliyuncs.com/api/v1";
-            call();
-        } catch (ApiException | NoApiKeyException | UploadFileException e) {
-            System.out.println(e.getMessage());
-        }
+        call();
         System.exit(0);
     }
 }
@@ -568,7 +521,7 @@ public class Main {
 
 ### 流式播放
 
-<a id="sec-tabs-6"></a>
+<a id="sec-tabs-5"></a>
 
 <a id="python-3"></a>
 
@@ -576,7 +529,7 @@ public class Main {
 
 #### Python
 
-<a id="code-block-10"></a>
+<a id="code-block-8"></a>
 
 ```python
 # coding=utf-8
@@ -641,113 +594,66 @@ p.terminate()
 
 #### Java
 
-需要导入 Gson 依赖，Maven 或 Gradle 添加方式如下：
-
-<a id="sec-tabs-7"></a>
-
-<a id="maven-2"></a>
-
-<a id="maven-2-h4"></a>
-
-#### Maven
-
-在`pom.xml`中添加：
-
-<a id="code-block-11"></a>
-
-```xml
-<!-- https://mvnrepository.com/artifact/com.google.code.gson/gson -->
-<dependency>
-    <groupId>com.google.code.gson</groupId>
-    <artifactId>gson</artifactId>
-    <version>2.13.1</version>
-</dependency>
-```
-
-<a id="gradle-2"></a>
-
-<a id="gradle-2-h4"></a>
-
-#### Gradle
-
-在`build.gradle`中添加：
-
-<a id="code-block-12"></a>
-
-```groovy
-// https://mvnrepository.com/artifact/com.google.code.gson/gson
-implementation("com.google.code.gson:gson:2.13.1")
-```
-
-<a id="code-block-13"></a>
+<a id="code-block-9"></a>
 
 ```java
-import com.alibaba.dashscope.aigc.multimodalconversation.AudioParameters;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.Constants;
-import io.reactivex.Flowable;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.audio.TtsSynthesizeParams;
+import com.alibaba.dashscope.types.common.ResponseStream;
 import javax.sound.sampled.*;
-import java.util.Base64;
+import java.util.Collections;
 
 public class Main {
     private static final String MODEL = "qwen3-tts-flash";
-    public static void streamCall() throws ApiException, NoApiKeyException, UploadFileException {
-        MultiModalConversation conv = new MultiModalConversation();
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
-                // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
+    public static void streamCall() {
+        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+        // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
+        try (DashScopeClient client = DashScopeClient.builder()
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .model(MODEL)
-                .text("Today is a wonderful day to build something people love!")
-                .voice(AudioParameters.Voice.CHERRY)
-                .parameter("language_type", "English") // 建议与文本语种一致，以获得正确的发音和自然的语调。
-                .build();
-        Flowable<MultiModalConversationResult> result = conv.streamCall(param);
-        result.blockingForEach(r -> {
-            try {
-                // 1. 获取Base64编码的音频数据
-                String base64Data = r.getOutput().getAudio().getData();
-                byte[] audioBytes = Base64.getDecoder().decode(base64Data);
+                // 默认为华北2（北京）地域，新加坡地域使用 .region("ap-southeast-1")
+                .build()) {
+            // 1. 配置音频格式（需与请求参数指定的采样率一致）
+            AudioFormat format = new AudioFormat(
+                    AudioFormat.Encoding.PCM_SIGNED,
+                    24000, // 采样率（需与API返回格式一致）
+                    16,    // 采样位数
+                    1,     // 声道数
+                    2,     // 帧大小（字节数）
+                    24000, // 帧率（需与采样率一致）
+                    false  // 大端序
+            );
 
-                // 2. 配置音频格式（根据API返回的音频格式调整）
-                AudioFormat format = new AudioFormat(
-                        AudioFormat.Encoding.PCM_SIGNED,
-                        24000, // 采样率（需与API返回格式一致）
-                        16,    // 采样位数
-                        1,     // 声道数
-                        2,     // 帧大小（字节数）
-                        24000, // 帧率（需与采样率一致）
-                        false  // 大端序
-                );
-
-                // 3. 实时播放音频数据
+            // 2. 流式合成：SDK已将Base64音频解码为原始字节，可直接实时播放
+            try (ResponseStream<byte[]> stream = client.audio().tts().stream(
+                    TtsSynthesizeParams.builder()
+                            .model(MODEL)
+                            .text("Today is a wonderful day to build something people love!")
+                            .voice("Cherry")
+                            .format("pcm")
+                            .sampleRate(24000)
+                            .parameters(Collections.singletonMap("language_type", "English")) // 建议与文本语种一致，以获得正确的发音和自然的语调。
+                            .build())) {
                 DataLine.Info info = new DataLine.Info(SourceDataLine.class, format);
                 try (SourceDataLine line = (SourceDataLine) AudioSystem.getLine(info)) {
                     if (line != null) {
                         line.open(format);
                         line.start();
-                        line.write(audioBytes, 0, audioBytes.length);
+                        for (byte[] chunk : stream) {
+                            // 3. 实时播放音频数据
+                            line.write(chunk, 0, chunk.length);
+                        }
                         line.drain();
                     }
                 }
             } catch (LineUnavailableException e) {
                 e.printStackTrace();
             }
-        });
-    }
-    public static void main(String[] args) {
-        // 以下为华北2（北京）地域的配置。
-        Constants.baseHttpApiUrl = "https://dashscope.aliyuncs.com/api/v1";
-        try {
-            streamCall();
-        } catch (ApiException | NoApiKeyException | UploadFileException e) {
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
+    }
+    public static void main(String[] args) {
+        streamCall();
         System.exit(0);
     }
 }

@@ -16,7 +16,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-livetranslate-csharp-sd
 
 ### 安装 SDK
 
-按 [C# SDK 安装说明](../model-api-reference/more-about-models/csharp-speech-sdk/csharp-sdk.md#installation) 下载并安装 SDK。运行随包示例时，使用该版本压缩包中的 `demo/` 目录。
+按 [C# SDK 安装说明](../model-api-reference/more-about-models/csharp-speech-sdk/csharp-sdk.md#installation) 引入 SDK。
 
 <a id="快速开始"></a>
 
@@ -26,9 +26,9 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-livetranslate-csharp-sd
 
 ### 运行随包示例
 
-运行随包提供的示例需要 .NET 10 SDK。`demo/nuget.config` 已将 `packages/` 配置为本地 NuGet 源。
+以下命令使用 .NET 10 SDK。从 GitHub 克隆源码后，进入仓库的 `samples/` 目录；如果使用离线 ZIP 包，进入解压后的 `demo/` 目录。`demo/nuget.config` 已将 `packages/` 配置为本地 NuGet 源。
 
-在解压目录的 `demo/` 下准备 `input.pcm`，然后运行以下命令。输入必须是 16 kHz、单声道、16 bit 小端裸 PCM。若源文件为 WAV，先转为裸 PCM。
+在当前目录下准备 `input.pcm`，然后运行以下命令。输入必须是 16 kHz、单声道、16 bit 小端裸 PCM。若源文件为 WAV，先转为裸 PCM。
 
 输出译音时，显式传入模型支持的音色。此示例使用 `Serena`。
 
@@ -48,7 +48,7 @@ dotnet run --project DashScope.Cli --framework net10.0 -p:TargetFrameworks=net10
 
 ### 在项目中调用
 
-以下程序将一段裸 PCM 音频按实时节奏发送，等待应答结束，再将音频写到 `output.pcm`。创建 .NET 控制台项目，添加 `Bailian.DashScope` 后，用以下代码替换 `Program.cs`。
+以下程序将一段裸 PCM 音频按实时节奏发送，等待应答结束，再将音频写到 `output.pcm`。创建 .NET 控制台项目，引入 SDK 后，用以下代码替换 `Program.cs`。
 
 <a id="code-block-2"></a>
 

@@ -142,6 +142,7 @@
         "web-search"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen4-35b-a3b",
       "prices": [
         {

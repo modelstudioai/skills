@@ -567,7 +567,7 @@ curl -X POST "$AGENTSTUDIO_URL/deployments" \
 
 生产环境里的人审（HITL）不应该依赖长连接。人工审核的等待窗口可能是几分钟到几小时，如果这段时间一直靠 SSE 长连接挂着，既不好横向扩展（连接与实例绑定，无法自由调度），也扛不住服务重启（一次发布就丢掉全部在途审批）。正确的形态是：**让 Session 停在等待状态，由服务在需要时再去取状态、做决定、回填结果。**
 
-Managed Agents 的 Session 天然支持这种“停下来等”的语义——当 Agent 需要人工确认某次工具调用时，Session 会转为 `idle` 并给出 `requires_action`，然后一直保持这个状态，直到回填确认结果。
+Managed Agents 的 Session 天然支持这种“停下来等”的语义——当 Agent 需要人工确认某次工具调用，或需要应用执行自定义工具时，Session 会转为 `idle` 并给出 `requires_action`，然后一直保持这个状态，直到回填确认结果或函数结果。
 
 <a id="方案-a-轮询历史事件-requires-action"></a>
 
@@ -575,7 +575,7 @@ Managed Agents 的 Session 天然支持这种“停下来等”的语义——�
 
 ### 方案 A：轮询历史事件 + `requires_action`
 
-由服务定时拉取历史事件，判断 Session 是否停在“需要人工/工具介入”的状态。处于该状态时，最后一条事件的 `session_status` 为 `idle`、`stop_reason` 为 `requires_action`，并带上 `pending_batch_id` 与待处理的 `pending_call_ids`。
+由服务定时拉取历史事件，判断 Session 是否停在“需要人工/工具介入”的状态。处于该状态时，最后一条事件的 `session_status` 为 `idle`、`stop_reason` 为 `requires_action`：等待工具审批时带上 `pending_batch_id` 与待处理的 `pending_call_ids`；等待自定义工具结果时带上 `pending_function_call_ids`，两者可以同时存在。
 
 <a id="code-block-24"></a>
 
@@ -594,8 +594,9 @@ curl -X GET "$AGENTSTUDIO_URL/sessions/$SESSION_ID/events?order=desc&limit=1" \
   GET /sessions/{id}/events?order=desc&limit=1
   读取最后一条的 session_status / stop_reason
   若 stop_reason == requires_action:
-      取出待处理的工具调用（batch_id + pending_call_ids）
-      把它升级入人工审核队列
+      取出待处理的工具审批（batch_id + pending_call_ids）
+      取出待回填的自定义工具调用（pending_function_call_ids）
+      把待处理项升级入人工审核或应用处理队列
   若 stop_reason == end_turn:
       本回合完成，结束轮询
 ```
@@ -628,9 +629,9 @@ curl -X POST "$AGENTSTUDIO_URL/sessions/$SESSION_ID/events" \
   }'
 ```
 
-拒绝时把 `result` 改为 `deny`。同一批次有多条待审批调用时，逐条回填（每条一个 `call_id`），全部收齐后工具才会执行。若是自托管函数结果的回填，则用 `function_call_output`（带 `call_id` + `output`）。
+拒绝时把 `result` 改为 `deny`。同一批次有多条待审批调用时，逐条回填（每条一个 `call_id`），全部收齐后工具才会执行。若是自定义工具结果的回填，则用 `function_call_output`（带 `call_id` + `output`），执行失败时将顶层 `is_error` 设为 `true`。
 
-放到晨报场景：晨报 Agent 发现疑似重大负面舆情、要往公司 repo 写“舆情预警”之前，让它调用一个需要确认的动作（自定义工具或写入前确认），Session 停在 `requires_action`，服务轮询发现后推给运营值班群，人点“允许/拒绝”，回填 `tool_approval_response`，Agent 继续。工具审批的配置方式见[内置工具](../managed-agents-agent/managed-agents-builtin-tools.md)。
+放到晨报场景：晨报 Agent 发现疑似重大负面舆情、要往公司 repo 写“舆情预警”之前，让它调用一个设为每次询问的内置工具（例如写入操作），Session 停在 `requires_action`，服务轮询发现后推给运营值班群，人点“允许/拒绝”，回填 `tool_approval_response`，Agent 继续。工具审批的配置方式见[内置工具](../managed-agents-agent/managed-agents-builtin-tools.md)。
 
 > **说明**
 >

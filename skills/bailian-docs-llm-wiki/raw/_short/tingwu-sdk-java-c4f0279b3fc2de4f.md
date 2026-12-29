@@ -22,7 +22,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tingwu-sdk-java
 >
 > 使用方式：在代码中，将原本用于鉴权的 API Key 替换为获取到的临时鉴权 Token 即可。
 
--   [安装最新版DashScope SDK](../model-api-reference/preparations/install-sdk.md)（DashScope版本号须>=2.21.1）
+-   [安装最新版DashScope SDK](../model-api-reference/preparations/install-sdk.md)（DashScope版本号须>=3.0.0）
 
 <a id="接口说明"></a>
 
@@ -30,11 +30,11 @@ source_url: https://help.aliyun.com/zh/model-studio/tingwu-sdk-java
 
 ## 接口说明
 
-<a id="tingwuparam-java"></a>
+<a id="tingwujobparams"></a>
 
 <a id="9d8aa23203p61"></a>
 
-### TingWuParam.java
+### TingWuJobParams
 
 参数配置类。以[汽车销售服务洞察](tingwu-automotive-service-insights-94d0acc8e49a880f.md)为例，创建任务主要参数如下，更多参数说明请参见[汽车销售服务洞察API参考](tingwu-automotive-service-insights-api-86d5370ec77024c9.md)或[购车客户画像API参考](tingwu-automotive-customer-profile-api-9e1f3b05a5915147.md)：
 
@@ -53,7 +53,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tingwu-sdk-java
 ```java
 import java.util.Map;
 import java.util.HashMap;
-import com.alibaba.dashscope.multimodal.tingwu.TingWuParam;
+import com.alibaba.dashscope.types.tingwu.TingWuJobParams;
 
 //构建自定义 Input
 public static Map<String, Object> buildCustomInput(String appId) {
@@ -64,45 +64,70 @@ public static Map<String, Object> buildCustomInput(String appId) {
         //设置其他参数
         return params;
 }
-//构建 TingWuParam
-TingWuParam param = TingWuParam.builder().
+//构建 TingWuJobParams（3.x 起 API Key 不再通过参数传入，改由 DashScopeClient.builder().apiKey(...) 统一配置）
+TingWuJobParams params = TingWuJobParams.builder().
     model("tingwu-automotive-service-insights")
     .input(buildCustomInput("your_app_id"))
     .parameters(new HashMap<>())  //设置parameters参数
-    .apiKey("your_api_key")
     .build();
 ```
 
-<a id="tingwu-java"></a>
+<a id="tingwujobsservice"></a>
 
 <a id="a01efde01al2m"></a>
 
-### TingWu.java
+### TingWuJobsService
 
--   听悟 Http服务接口类。
+-   听悟离线任务接口，通过 `DashScopeClient.tingwu().jobs()` 获取；API Key 与地域在 `DashScopeClient.builder()` 上统一配置。
 
 <a id="code-block-3"></a>
 
 ```java
 /**
- * the tingwu client with baseUrl
- * param protocol : http or websocket, default should http
- * param baseUrl : custom server host
+ * Create an offline TingWu task.
+ * param params: the TingWuJobParams
+ * return Job
  */
-public TingWu(String protocol, String baseUrl)
+public Job create(TingWuJobParams params)
 ```
 
--   发送请求，返回[响应结果](tingwu-sdk-java-c4f0279b3fc2de4f.md#16ca9e9081zuf)。
+-   轮询等待任务完成，返回最终[响应结果](tingwu-sdk-java-c4f0279b3fc2de4f.md#16ca9e9081zuf)。
 
 <a id="code-block-4"></a>
 
 ```java
 /**
- * Call the server to get the whole result, only http protocol
- * param param: the TingWuParam
- * return DashScopeResult
+ * Wait for the task to complete (polling).
+ * param taskId: the task id returned by create
+ * param options: the request options, use RequestOptions.NONE for defaults
+ * return Job
  */
-public DashScopeResult call(TingWuParam param)
+public Job wait(String taskId, RequestOptions options)
+```
+
+完整调用示例：
+
+<a id="code-block-5"></a>
+
+```java
+try (DashScopeClient client = DashScopeClient.builder()
+        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+        .apiKey(System.getenv("DASHSCOPE_API_KEY")).build()) {
+    // 创建离线任务：input 为业务自由参数，原样透传
+    Job created = client.tingwu().jobs()
+        .create(TingWuJobParams.builder()
+            .model("tingwu-automotive-service-insights")
+            .input(buildCustomInput("your_app_id"))
+            .build());
+    // 轮询等待任务完成（RequestOptions.NONE 使用默认配置）
+    Job job = client.tingwu().jobs().wait(created.getTaskId(), RequestOptions.NONE);
+    if (job.isError() || !job.isSucceeded()) {
+        System.out.println("task failed: " + job.getCode());
+    } else {
+        // 任务结果 JSON，字段结构见下方响应结果一节
+        System.out.println(job.getOutput());
+    }
+}
 ```
 
 <a id="响应结果"></a>
@@ -111,13 +136,13 @@ public DashScopeResult call(TingWuParam param)
 
 ## 响应结果
 
-以[汽车销售服务洞察](tingwu-automotive-service-insights-94d0acc8e49a880f.md)为例，主要返回参数如下，更多说明请参见[汽车销售服务洞察API参考](tingwu-automotive-service-insights-api-86d5370ec77024c9.md)或[购车客户画像API参考](tingwu-automotive-customer-profile-api-9e1f3b05a5915147.md)：
+以[汽车销售服务洞察](tingwu-automotive-service-insights-94d0acc8e49a880f.md)为例，主要返回参数如下，更多说明请参见[汽车销售服务洞察API参考](tingwu-automotive-service-insights-api-86d5370ec77024c9.md)或[购车客户画像API参考](tingwu-automotive-customer-profile-api-9e1f3b05a5915147.md)。3.x 中通过 `Job` 对象读取：`getOutput()` 返回结果 JSON（含下表的 output/usage/request\_id 等字段），另有 `getTaskId()`、`getRequestId()`、`getStatusCode()`、`getUsage()`、`isSucceeded()` 等方法：
 
 <table><thead><tr><th><p><strong>名称</strong></p></th><th><p><strong>类型</strong></p></th><th><p><strong>描述</strong></p></th><th><p><strong>示例值</strong></p></th></tr></thead><tbody><tr><td><p>output</p></td><td><p>object</p></td><td></td><td></td></tr><tr><td><p>output.dataId</p></td><td><p>string</p></td><td><p>任务id</p></td><td></td></tr><tr><td><p>output.status</p></td><td><p>string</p></td><td><ul><li><p>0：成功</p></li><li><p>1：进行中</p></li><li><p>2：失败</p></li></ul></td><td><p>0</p></td></tr><tr><td><p>usage</p></td><td><p>object</p></td><td></td><td></td></tr><tr><td><p>code</p></td><td><p>string</p></td><td><p>错误码</p></td><td><p>InvalidParameter</p></td></tr><tr><td><p>message</p></td><td><p>string</p></td><td><p>错误信息</p></td><td><p>Agent Input text format error.</p></td></tr><tr><td><p>request_id</p></td><td><p>string</p></td><td><p>请求id</p></td><td><p>f97ee37d-0f9c-9b93-b6bf-bd263a232bf9</p></td></tr></tbody></table>
 
 响应结果示例：
 
-<a id="code-block-5"></a>
+<a id="code-block-6"></a>
 
 ```json
 {

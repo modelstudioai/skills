@@ -20,6 +20,7 @@
         "real-time-interaction"
       ],
       "provider": "happyoyster",
+      "deploymentMethods": {},
       "model": "happyoyster-1.0-adventure",
       "prices": [
         {

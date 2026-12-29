@@ -23,6 +23,7 @@
         "batch"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-flash",
       "qpmInfo": {
         "model-default-actual": {

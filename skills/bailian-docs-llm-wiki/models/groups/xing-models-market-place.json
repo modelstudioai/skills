@@ -18,6 +18,7 @@
         "cache"
       ],
       "provider": "xing",
+      "deploymentMethods": {},
       "model": "Xing/Xing4.1-Preview",
       "prices": [
         {

@@ -18,6 +18,7 @@
         "structured-outputs"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-flash-character",
       "prices": [
         {

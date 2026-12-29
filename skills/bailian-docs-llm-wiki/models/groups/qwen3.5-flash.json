@@ -118,6 +118,7 @@
         "prefix-completion"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3.5-flash",
       "iconUrl": "",
       "qpmInfo": {

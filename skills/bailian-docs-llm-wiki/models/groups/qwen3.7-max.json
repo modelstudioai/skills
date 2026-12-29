@@ -89,6 +89,7 @@
         "structured-outputs"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3.7-max",
       "prices": [
         {
@@ -288,6 +289,7 @@
         "web-search"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3.7-max-preview",
       "prices": [
         {

@@ -14,29 +14,34 @@
       "description": "PixVerse V7 是基于 PixVerse-Omni 统一多模态架构打造的新一代生产级视频生成模型，兼具第一梯队画质、精准指令遵循、极速生成与高性价比。文生视频（T2V）：一段文字 prompt 即可直出带原生音效与对白的完整视频，适合广告、MV、创意短片、微短剧等从 0 到 1 的内容生产；支持一条 prompt 直出最长 60s 连续长镜头，具备 100ms 级时间轴，可对动作、运镜、对白、特效进行精准编排，并支持 2K 原生音画与 3–60s 灵活时长。",
       "features": [],
       "provider": "pixverse",
+      "deploymentMethods": {},
       "model": "pixverse/pixverse-v7-t2v",
       "prices": [
         {
           "priceUnit": "每秒",
           "price": "0.235",
+          "discount": 0.8,
           "type": "video_ratio_480p",
           "priceName": "视频生成（480P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.469",
+          "discount": 0.8,
           "type": "video_ratio_720p",
           "priceName": "视频生成（720P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.939",
+          "discount": 0.8,
           "type": "video_ratio_1080p",
           "priceName": "视频生成（1080P）"
         },
         {
           "priceUnit": "每秒",
           "price": "1.76",
+          "discount": 0.8,
           "type": "video_ratio_2k",
           "priceName": "视频生成（2K）"
         }
@@ -84,29 +89,34 @@
       "description": "PixVerse V7 是基于 PixVerse-Omni 统一多模态架构打造的新一代生产级视频生成模型，兼具第一梯队画质、精准指令遵循、极速生成与高性价比。图生视频（IT2V）：以一张图片作为首帧，在保持主体、构图与风格一致的前提下让画面自然动起来，适合角色动画、商品展示、海报动态化等场景；可高度还原首帧主体与风格，动作、表情、运镜自然连贯，并可叠加 prompt，按 100ms 级时间轴控制动作、运镜、对白与特效，支持 2K 原生音画与 3–60s 时长。",
       "features": [],
       "provider": "pixverse",
+      "deploymentMethods": {},
       "model": "pixverse/pixverse-v7-it2v",
       "prices": [
         {
           "priceUnit": "每秒",
           "price": "0.235",
+          "discount": 0.8,
           "type": "video_ratio_480p",
           "priceName": "视频生成（480P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.469",
+          "discount": 0.8,
           "type": "video_ratio_720p",
           "priceName": "视频生成（720P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.939",
+          "discount": 0.8,
           "type": "video_ratio_1080p",
           "priceName": "视频生成（1080P）"
         },
         {
           "priceUnit": "每秒",
           "price": "1.76",
+          "discount": 0.8,
           "type": "video_ratio_2k",
           "priceName": "视频生成（2K）"
         }
@@ -156,29 +166,34 @@
       "description": "PixVerse V7 是基于 PixVerse-Omni 统一多模态架构打造的新一代生产级视频生成模型，兼具第一梯队画质、精准指令遵循、极速生成与高性价比。参考生视频（R2V）：上传参考图或参考视频，锁定角色外观、动作、场景与运镜风格，再结合 prompt 生成全新视频，适合 IP 角色、品牌/商品一致性和系列化内容；参考图与参考视频可分别控制主体外观、动作、场景与运镜，跨视频保持角色与主体一致，适合连续剧情与多集内容，并支持 100ms 级时间轴编排对白、动作与特效，以及 2K 原生音画与 3–60s 时长。",
       "features": [],
       "provider": "pixverse",
+      "deploymentMethods": {},
       "model": "pixverse/pixverse-v7-r2v",
       "prices": [
         {
           "priceUnit": "每秒",
           "price": "0.235",
+          "discount": 0.8,
           "type": "video_ratio_480p",
           "priceName": "视频生成（480P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.469",
+          "discount": 0.8,
           "type": "video_ratio_720p",
           "priceName": "视频生成（720P）"
         },
         {
           "priceUnit": "每秒",
           "price": "0.939",
+          "discount": 0.8,
           "type": "video_ratio_1080p",
           "priceName": "视频生成（1080P）"
         },
         {
           "priceUnit": "每秒",
           "price": "1.76",
+          "discount": 0.8,
           "type": "video_ratio_2k",
           "priceName": "视频生成（2K）"
         }

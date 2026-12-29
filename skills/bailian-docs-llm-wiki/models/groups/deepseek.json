@@ -88,6 +88,7 @@
         "web-search"
       ],
       "provider": "deepseek",
+      "deploymentMethods": {},
       "model": "deepseek-v4.1-flash-1214",
       "prices": [
         {
@@ -283,6 +284,7 @@
         "web-search"
       ],
       "provider": "deepseek",
+      "deploymentMethods": {},
       "model": "deepseek-v4.1-flash-1017",
       "prices": [
         {
@@ -477,6 +479,14 @@
         "web-search"
       ],
       "provider": "deepseek",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-default"
+          ]
+        },
+        "mu": {}
+      },
       "model": "deepseek-v4.1-flash",
       "prices": [
         {
@@ -669,6 +679,14 @@
         "web-search"
       ],
       "provider": "deepseek",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-default"
+          ]
+        },
+        "mu": {}
+      },
       "model": "deepseek-v4-pro-0813",
       "prices": [
         {
@@ -862,6 +880,14 @@
         "structured-outputs"
       ],
       "provider": "deepseek",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-fast",
+            "ptu-default"
+          ]
+        }
+      },
       "model": "deepseek-v4-pro",
       "prices": [
         {
@@ -1030,6 +1056,15 @@
         "structured-outputs"
       ],
       "provider": "deepseek",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-fast",
+            "ptu-default"
+          ]
+        },
+        "mu": {}
+      },
       "model": "deepseek-v4-flash-0731",
       "prices": [
         {
@@ -1155,6 +1190,7 @@
       "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "deepseek",
+      "deploymentMethods": {},
       "model": "deepseek-r1-distill-qwen-1.5b",
       "qpmInfo": {
         "model-default-actual": {

@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/speech
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl speech synthesize --help`。全部接受文件 URL 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。本文命令明细中，原有命令以 bl 2.8.0 为基准核实，默认 TTS 模型与音色约束以 bl 2.12.0 为基准核实，非流式超时约束以 bl 2.25.0 为基准核实，语音音色与语音生成命令以 bl 2.25.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl speech synthesize --help`。全部接受文件 URL 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。本文命令明细中，原有命令以 bl 2.8.0 为基准核实，默认 TTS 模型与音色约束以 bl 2.12.0 为基准核实，非流式超时约束以 bl 2.25.0 为基准核实，语音音色与语音生成命令以 bl 2.25.0 为基准核实，语音合成参数用法以 bl 2.29.0 为基准核实。
 
 <a id="语音合成"></a>
 
@@ -27,7 +27,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/speech
 <a id="code-block"></a>
 
 ```bash
-bl speech synthesize --text <text> [flags]
+bl speech synthesize (--list-voices | (--text <text> | --text-file <path>) --voice <voice>) [flags]
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -35,7 +35,7 @@ bl speech synthesize --text <text> [flags]
 | `--text <text>` | string | 否 | 要合成为语音的文本（也可使用 --text-file） |
 | `--text-file <path>` | string | 否 | 从文件读取文本，而非使用 --text |
 | `--model <model>` | string | 否 | 模型 ID（默认：Profile 配置的 TTS 模型，否则为 qwen-audio-3.1-tts-flash）。系统音色因模型而异；使用 CosyVoice 音色时需显式指定 cosyvoice-v3-flash |
-| `--voice <voice>` | string | 否 | 音色 ID。使用 --list-voices 查看所选模型的内置音色（如 qwen-audio-3.1-tts-flash/plus、qwen-audio-3.0-tts-plus/flash、cosyvoice-v3-flash）；使用 v3.5-flash 时需提供复刻/设计音色 ID |
+| `--voice <voice>` | string | 否 | 合成时必填。音色 ID。使用 --list-voices 查看所选模型的内置音色（如 qwen-audio-3.1-tts-flash/plus、qwen-audio-3.0-tts-plus/flash、cosyvoice-v3-flash）；使用 v3.5-flash 时需提供复刻/设计音色 ID |
 | `--list-voices` | switch | 否 | 列出所选模型的内置系统音色并退出（输出中会显示控制台链接） |
 | `--format <format>` | string | 否 | 音频格式：mp3、pcm、wav、opus（默认：mp3；流式模式默认：pcm） |
 | `--sample-rate <rate>` | string | 否 | 音频采样率，单位为 Hz（例如 24000） |

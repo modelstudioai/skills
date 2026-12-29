@@ -16,6 +16,7 @@
       "description": "输入1–15张参考图、0–3段参考音频及文本描述生成视频。Vidu Q4 Preview 是新一代视频生成旗舰模型，专注「传神表现力」，让角色会演、镜头有戏、特效更燃，同等预算下最高可实现5倍出片量，兼具性能与性价比。",
       "features": [],
       "provider": "vidu",
+      "deploymentMethods": {},
       "model": "vidu/viduq4-preview_reference2video",
       "prices": [
         {
@@ -90,6 +91,7 @@
       "description": "输入图片与文本描述，生成视频。Vidu Q4 Preview 是新一代视频生成旗舰模型，专注「传神表现力」，让角色会演、镜头有戏、特效更燃，同等预算下最高可实现5倍出片量，兼具性能与性价比。",
       "features": [],
       "provider": "vidu",
+      "deploymentMethods": {},
       "model": "vidu/viduq4-preview_img2video",
       "prices": [
         {

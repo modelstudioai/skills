@@ -117,6 +117,7 @@
         "structured-outputs"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3.7-plus",
       "qpmInfo": {
         "model-default-actual": {

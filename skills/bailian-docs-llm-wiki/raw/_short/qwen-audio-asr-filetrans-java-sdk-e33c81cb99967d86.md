@@ -25,7 +25,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-jav
 
 ## 快速开始
 
-[核心类（Transcription）](qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#adcb5e9bddbyq)提供了异步提交任务、同步等待任务结束和异步查询任务执行结果的接口。可通过如下两种调用方式进行非实时语音识别：
+[核心接口（client.audio().asr()）](qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#adcb5e9bddbyq)提供了异步提交任务、同步等待任务结束和异步查询任务执行结果的接口。可通过如下两种调用方式进行非实时语音识别：
 
 -   异步提交任务+同步等待任务结束：提交任务后，阻塞当前线程直到任务结束并获取识别结果。
 -   异步提交任务+异步查询任务执行结果：提交任务后，在需要的时候通过调用查询任务接口获取任务的执行结果。
@@ -42,57 +42,67 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-jav
 
 ![提交任务并同步等待](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f93bd.png)
 
-1.  配置请求参数。
+1.  配置[请求参数](qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#48ea212b1d08r)。
     
-2.  实例化核心类（Transcription）。
+2.  创建`DashScopeClient`客户端实例。
     
-3.  调用核心类（Transcription）的`asyncCall`方法异步提交任务。
+3.  调用[核心接口（client.audio().asr()）](qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#adcb5e9bddbyq)的`transcribe`方法提交转写任务，并阻塞当前线程直到任务结束。
     
     > **说明**
     >
     > -   文件转写服务对通过API提交的任务采取尽力服务原则进行处理。任务提交后将进入排队（`PENDING`）状态，排队时间取决于队列长度和文件时长，无法明确给出，通常在数分钟内。任务开始处理后，语音识别将以数百倍加速完成。
     > -   每一个任务完成后，识别结果和URL下载链接有效期为24小时，超时后无法查询任务或通过先前查询结果中的URL下载结果。
     
-4.  调用核心类（Transcription）的`wait`方法同步等待任务结束。
+4.  `transcribe`方法在任务达到终态后返回[任务执行结果（Job）](qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#11a082e1d9ijq)。
     
-    任务的状态包括`PENDING`、`RUNNING`、`SUCCEEDED`和`FAILED`。当任务处于`PENDING`或`RUNNING`状态时，`wait`接口将被阻塞。当任务处于`SUCCEEDED`或`FAILED`状态时，`wait`接口不再阻塞并返回任务的执行结果。
+    任务的状态包括`PENDING`、`RUNNING`、`SUCCEEDED`和`FAILED`。当任务处于`PENDING`或`RUNNING`状态时，`transcribe`接口将被阻塞（相当于先提交任务，再通过[任务接口（jobs()）](qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#3639e1cb40mxi)的`wait`方法轮询等待）。当任务处于`SUCCEEDED`或`FAILED`状态时，`transcribe`接口不再阻塞并返回任务的执行结果。
     
-    `wait`返回任务执行结果（TranscriptionResult）。
+    每个音频文件对应一个子任务结果，可通过`Job`的`getResults()`获取各文件的转写结果链接。
     
 
 <a id="code-block"></a>
 
 ```java
-import com.alibaba.dashscope.audio.asr.transcription.*;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.jobs.Job;
+import com.alibaba.dashscope.resources.jobs.JobResult;
+import com.alibaba.dashscope.types.audio.AsrTranscribeParams;
 
-import java.util.Arrays;
+import java.util.Collections;
 
 public class Main {
     public static void main(String[] args) {
         // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
-        Constants.baseHttpApiUrl = "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1";
-        // 创建转写请求参数
-        TranscriptionParam param =
-                TranscriptionParam.builder()
-                        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                        // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
-                        //.apiKey("apikey")
-                        .model("qwen-audio-3.1-asr-flash-filetrans") // 此处以qwen-audio-3.1-asr-flash-filetrans为例，可按需更换模型名称。模型列表：https://help.aliyun.com/zh/model-studio/models
-                        .fileUrls(
-                                Arrays.asList(
-                                        "{YOUR_AUDIO_URL}"))
-                        .build();
-        try {
-            Transcription transcription = new Transcription();
-            // 提交转写请求
-            TranscriptionResult result = transcription.asyncCall(param);
-            System.out.println("RequestId: " + result.getRequestId());
-            // 阻塞等待任务完成并获取结果
-            result = transcription.wait(
-                    TranscriptionQueryParam.FromTranscriptionParam(param, result.getTaskId()));
-            // 打印识别结果链接
-            System.out.println(result.getResults().get(0).getTranscriptionUrl());
+        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+        // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+        //.apiKey("apikey")
+        try (DashScopeClient client = DashScopeClient.builder()
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .build()) {
+            // 创建转写请求参数
+            AsrTranscribeParams params =
+                    AsrTranscribeParams.builder()
+                            .model("qwen-audio-3.1-asr-flash-filetrans") // 此处以qwen-audio-3.1-asr-flash-filetrans为例，可按需更换模型名称。模型列表：https://help.aliyun.com/zh/model-studio/models
+                            .fileUrls(
+                                    Collections.singletonList(
+                                            "{YOUR_AUDIO_URL}"))
+                            .build();
+            // 提交转写任务并阻塞等待任务完成并获取结果
+            Job job = client.audio().asr().transcribe(params);
+            System.out.println("RequestId: " + job.getRequestId());
+            if (job.isError() || !job.isSucceeded()) {
+                throw new RuntimeException("task failed, status: " + job.getTaskStatus()
+                        + ", code: " + job.getCode() + ", message: " + job.getMessage());
+            }
+            // 每个音频文件对应一个子任务结果
+            for (JobResult result : job.getResults()) {
+                // 转写结果JSON文件的下载链接，可通过普通HTTP客户端下载，有效期为24小时
+                System.out.println("TranscriptionUrl: " + result.getTranscriptionUrl());
+            }
+            // 打印完整任务结果JSON
+            System.out.println(job.getOutput());
         } catch (Exception e) {
             System.out.println("error: " + e);
         }
@@ -111,63 +121,64 @@ public class Main {
 
 ![提交任务并主动轮询](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f93bc.png)
 
-1.  配置请求参数。
+1.  配置[请求参数](qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#48ea212b1d08r)。
     
-2.  实例化核心类（Transcription）。
+2.  创建`DashScopeClient`客户端实例。
     
-3.  调用核心类（Transcription）的`asyncCall`方法异步提交任务。
+3.  调用[任务接口（jobs()）](qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#3639e1cb40mxi)的`create`方法异步提交任务。
     
     > **说明**
     >
     > -   文件转写服务对通过API提交的任务采取尽力服务原则进行处理。任务提交后将进入排队（`PENDING`）状态，排队时间取决于队列长度和文件时长，无法明确给出，通常在数分钟内。任务开始处理后，语音识别将以数百倍加速完成。
     > -   每一个任务完成后，识别结果和URL下载链接有效期为24小时，超时后无法查询任务或通过先前查询结果中的URL下载结果。
     
-4.  循环调用核心类（Transcription）的`fetch`方法直到获取最终的任务结果。
+4.  循环调用[任务接口（jobs()）](qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#3639e1cb40mxi)的`fetch`方法直到获取最终的任务结果。
     
-    当任务状态为`SUCCEEDED`或`FAILED`时，停止轮询并处理结果。
+    当任务状态为`SUCCEEDED`或`FAILED`等终态时，停止轮询并处理结果。
     
-    `fetch`返回任务执行结果（TranscriptionResult）。
+    `fetch`返回[任务执行结果（Job）](qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#11a082e1d9ijq)。
     
 
 <a id="code-block-2"></a>
 
 ```java
-import com.alibaba.dashscope.audio.asr.transcription.*;
-import com.alibaba.dashscope.common.TaskStatus;
-import com.alibaba.dashscope.utils.Constants;
-
-import java.util.Arrays;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.RequestOptions;
+import com.alibaba.dashscope.resources.jobs.Job;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 public class Main {
     public static void main(String[] args) {
         // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
-        Constants.baseHttpApiUrl = "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1";
-        // 创建转写请求参数
-        TranscriptionParam param =
-                TranscriptionParam.builder()
-                        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                        // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
-                        //.apiKey("apikey")
-                        .model("qwen-audio-3.1-asr-flash-filetrans") // 此处以qwen-audio-3.1-asr-flash-filetrans为例，可按需更换模型名称。模型列表：https://help.aliyun.com/zh/model-studio/models
-                        .fileUrls(
-                                Arrays.asList(
-                                        "{YOUR_AUDIO_URL}"))
-                        .build();
-        try {
-            Transcription transcription = new Transcription();
-            // 提交转写请求
-            TranscriptionResult result = transcription.asyncCall(param);
-            System.out.println("RequestId: " + result.getRequestId());
+        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+        // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+        //.apiKey("apikey")
+        try (DashScopeClient client = DashScopeClient.builder()
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .build()) {
+            // 提交转写任务：请求体与服务端RESTful接口一致
+            ObjectNode body = new ObjectMapper().createObjectNode();
+            body.put("model", "qwen-audio-3.1-asr-flash-filetrans"); // 此处以qwen-audio-3.1-asr-flash-filetrans为例，可按需更换模型名称。模型列表：https://help.aliyun.com/zh/model-studio/models
+            body.putObject("input").putArray("file_urls").add("{YOUR_AUDIO_URL}");
+            Job job = client.audio().asr().jobs()
+                    .create("/services/audio/asr/transcription", body, RequestOptions.NONE);
+            System.out.println("RequestId: " + job.getRequestId());
+            String taskId = job.getTaskId();
             // 循环获取任务执行结果，直到任务结束
+            Job result = job;
             while (true) {
-                result = transcription.fetch(TranscriptionQueryParam.FromTranscriptionParam(param, result.getTaskId()));
-                if (result.getTaskStatus() == TaskStatus.SUCCEEDED || result.getTaskStatus() == TaskStatus.FAILED) {
+                result = client.audio().asr().jobs().fetch(taskId, RequestOptions.NONE);
+                // 任务终态包括SUCCEEDED、FAILED、CANCELED与UNKNOWN
+                if (result.isFinished()) {
                     break;
                 }
                 Thread.sleep(1000);
             }
-            // 打印识别结果链接
-            System.out.println(result.getResults().get(0).getTranscriptionUrl());
+            // 打印结果
+            System.out.println(result.getOutput());
         } catch (Exception e) {
             System.out.println("error: " + e);
         }
@@ -182,7 +193,7 @@ public class Main {
 
 ## 接口地址
 
-SDK 默认使用**北京地域**的接口地址。如需切换到其他地域，需在初始化前修改 `Constants.baseHttpApiUrl`。
+SDK 默认使用**北京地域**的接口地址。如需切换到其他地域，需在构建`DashScopeClient`时通过`region`方法指定。
 
 <a id="sec-tabs-2"></a>
 
@@ -192,7 +203,13 @@ SDK 默认使用**北京地域**的接口地址。如需切换到其他地域，
 
 #### 华北2（北京）
 
-`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1`
+<a id="code-block-3"></a>
+
+```java
+DashScopeClient.builder()
+        .workspace("{WorkspaceId}")
+        .region("cn-beijing")
+```
 
 调用时请将`{WorkspaceId}`替换为真实的[Workspace ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
 
@@ -202,7 +219,13 @@ SDK 默认使用**北京地域**的接口地址。如需切换到其他地域，
 
 #### 新加坡
 
-`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1`
+<a id="code-block-4"></a>
+
+```java
+DashScopeClient.builder()
+        .workspace("{WorkspaceId}")
+        .region("ap-southeast-1")
+```
 
 调用时请将`{WorkspaceId}`替换为真实的[业务空间ID](../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
 
@@ -216,7 +239,7 @@ SDK 默认使用**北京地域**的接口地址。如需切换到其他地域，
 **注意**：
 
 -   不同地域的 API Key 不同，请确保使用对应地域的 API Key
--   地域配置为全局设置，影响所有 DashScope SDK 的 API 调用
+-   地域配置作用于`DashScopeClient`实例，仅影响该客户端发起的 API 调用
 
 <a id="请求参数"></a>
 
@@ -224,44 +247,32 @@ SDK 默认使用**北京地域**的接口地址。如需切换到其他地域，
 
 ## 请求参数
 
-请求参数通过`TranscriptionParam`的链式方法进行配置。
+请求参数通过`AsrTranscribeParams`的链式方法进行配置，其中`model`、`fileUrls`、`phraseId`有对应的链式方法，其余服务参数（如`language_hints`、`vocabulary`、`keep_dialect`）通过`parameters`方法透传。
 
-<a id="code-block-3"></a>
+<a id="code-block-5"></a>
 
 ```java
-TranscriptionParam param = TranscriptionParam.builder()
+AsrTranscribeParams params = AsrTranscribeParams.builder()
   .model("qwen-audio-3.1-asr-flash-filetrans")
   .fileUrls(
-          Arrays.asList(
+          Collections.singletonList(
                   "{YOUR_AUDIO_URL}"))
   .build();
 ```
 
-<table><thead><tr><th><strong>参数</strong></th><th><strong>类型</strong></th><th><strong>是否必须</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><p><code>model</code></p></td><td><p><code>String</code></p></td><td><p>是</p></td><td><p>模型名称。</p></td></tr><tr><td><p><code>fileUrls</code></p></td><td><p>List&lt;String&gt;</p></td><td><p>是</p></td><td><p>音视频文件转写的URL列表，支持HTTP / HTTPS协议，单次请求仅支持1个URL。关于支持的音频格式、文件大小限制、时长限制等输入要求，请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/asr-model.md#asr_audio_spec02">音频规格</a>。</p><p>若录音文件存储在阿里云OSS，使用RESTful API方式支持使用以<code>oss://</code>为前缀的临时 URL，使用SDK方式不支持使用以 oss://为前缀的临时 URL。</p><div><div><p><strong>重要</strong></p><ul><li><p>临时 URL 有效期48小时，过期后无法使用，<strong>请勿用于生产环境。</strong></p></li><li><p>文件上传凭证接口限流为 100 QPS 且不支持扩容，<strong>请勿用于生产环境、高并发及压测场景。</strong></p></li><li><p>生产环境建议使用<a href="https://help.aliyun.com/zh/oss/user-guide/what-is-oss">阿里云OSS</a> 等稳定存储，确保文件长期可用并规避限流问题。</p></li><li><p>录音文件URL设置成OSS临时公网访问不通该如何处理？请求头中将<code>X-DashScope-OssResourceResolve</code>设为<code>enable</code>（不推荐该方式）。</p><p>SDK不支持对请求头进行配置。</p></li></ul></div></div></td></tr><tr><td><p><code>keep_dialect</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>仅 <code>qwen-audio-3.1-asr-flash-filetrans</code> 支持。默认 <code>false</code>，将方言转写为普通话；设为 <code>true</code> 时保留方言表达。通过 <code>.parameter(&quot;keep_dialect&quot;, value)</code> 设置。完整参数说明请参见<a href="qwen-audio-asr-filetrans-http-api-e0184f38f9d98459.md">API 参考</a>。</p></td></tr><tr><td><p><code>vocabularyId</code></p></td><td><p><code>String</code></p></td><td><p>否</p></td><td><p>预编译热词列表 ID。</p><p>需预先调用创建热词列表接口生成，识别时传入该 ID 即可使用列表中的热词。</p><p>适用于词汇已知且相对稳定、需要跨请求复用同一词表的场景。</p><p>使用方法请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_precompiled_h3">预编译热词</a>。</p></td></tr><tr><td><p><code>vocabulary</code></p></td><td><p>Map&lt;String, Integer&gt;</p></td><td><p>否</p></td><td><p>即时热词。</p><p>以键值对形式传入，键为热词文本（<code>string</code>），值为热词权重（<code>integer</code>），无需预先创建热词列表。权重取值范围为 [1, 5] 或 50：取 [1, 5] 时值越大模型越倾向输出该词；取 50 时为超级热词，召回率大幅提升，但超级热词数量最多不超过 50 个。</p><p>适用于临时性、会话级别的热词优化。</p><p>与预编译热词同时配置时，系统会合并两类热词；合并后超过 2000 个时，随机选择 2000 个使用。使用方法请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_instant_h3">即时热词</a>。</p><p><code>vocabulary</code>需要通过<code>TranscriptionParam</code>实例的<code>parameter</code>方法或者<code>parameters</code>方法进行设置：</p><a id="fig-code-group"></a><div><a id="fig-code-group-通过parameter设置-tab"></a>通过parameter设置<div><a id="code-code-group-通过parameter设置"></a><pre class="language-java"><code>Map&lt;String, Integer&gt; vocab = new HashMap&lt;&gt;();
+<table><thead><tr><th><strong>参数</strong></th><th><strong>类型</strong></th><th><strong>是否必须</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><p><code>model</code></p></td><td><p><code>String</code></p></td><td><p>是</p></td><td><p>模型名称。</p></td></tr><tr><td><p><code>fileUrls</code></p></td><td><p>List&lt;String&gt;</p></td><td><p>是</p></td><td><p>音视频文件转写的URL列表，支持HTTP / HTTPS协议，单次请求仅支持1个URL。关于支持的音频格式、文件大小限制、时长限制等输入要求，请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/asr-model.md#asr_audio_spec02">音频规格</a>。</p><p>若录音文件存储在阿里云OSS，使用RESTful API方式支持使用以<code>oss://</code>为前缀的临时 URL，使用SDK方式不支持使用以 oss://为前缀的临时 URL。</p><div><div><p><strong>重要</strong></p><ul><li><p>临时 URL 有效期48小时，过期后无法使用，<strong>请勿用于生产环境。</strong></p></li><li><p>文件上传凭证接口限流为 100 QPS 且不支持扩容，<strong>请勿用于生产环境、高并发及压测场景。</strong></p></li><li><p>生产环境建议使用<a href="https://help.aliyun.com/zh/oss/user-guide/what-is-oss">阿里云OSS</a> 等稳定存储，确保文件长期可用并规避限流问题。</p></li><li><p>录音文件URL设置成OSS临时公网访问不通该如何处理？请求头中将<code>X-DashScope-OssResourceResolve</code>设为<code>enable</code>（不推荐该方式）。</p><p>SDK不支持对请求头进行配置。</p></li></ul></div></div></td></tr><tr><td><p><code>keep_dialect</code></p></td><td><p><code>boolean</code></p></td><td><p>否</p></td><td><p>仅 <code>qwen-audio-3.1-asr-flash-filetrans</code> 支持。默认 <code>false</code>，将方言转写为普通话；设为 <code>true</code> 时保留方言表达。通过<code>AsrTranscribeParams</code>实例的<code>parameters</code>方法进行设置。完整参数说明请参见<a href="qwen-audio-asr-filetrans-http-api-e0184f38f9d98459.md">API 参考</a>。</p></td></tr><tr><td><p><code>vocabularyId</code></p></td><td><p><code>String</code></p></td><td><p>否</p></td><td><p>预编译热词列表 ID。</p><p>需预先调用创建热词列表接口生成，识别时传入该 ID 即可使用列表中的热词。</p><p>适用于词汇已知且相对稳定、需要跨请求复用同一词表的场景。</p><p>使用方法请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_precompiled_h3">预编译热词</a>。</p></td></tr><tr><td><p><code>vocabulary</code></p></td><td><p>Map&lt;String, Integer&gt;</p></td><td><p>否</p></td><td><p>即时热词。</p><p>以键值对形式传入，键为热词文本（<code>string</code>），值为热词权重（<code>integer</code>），无需预先创建热词列表。权重取值范围为 [1, 5] 或 50：取 [1, 5] 时值越大模型越倾向输出该词；取 50 时为超级热词，召回率大幅提升，但超级热词数量最多不超过 50 个。</p><p>适用于临时性、会话级别的热词优化。</p><p>与预编译热词同时配置时，系统会合并两类热词；合并后超过 2000 个时，随机选择 2000 个使用。使用方法请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_instant_h3">即时热词</a>。</p><p><code>vocabulary</code>需要通过<code>AsrTranscribeParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-6"></a><pre class="language-java"><code>Map&lt;String, Integer&gt; vocab = new HashMap&lt;&gt;();
 vocab.put(&quot;张三&quot;, 5);
 vocab.put(&quot;李四&quot;, 5);
 
-TranscriptionParam param = TranscriptionParam.builder()
-  .model(&quot;qwen-audio-3.1-asr-flash-filetrans&quot;)
-  .parameter(&quot;vocabulary&quot;, vocab)
-  .build();
-</code></pre></div><a id="fig-code-group-通过parameters设置-tab"></a>通过parameters设置<div><a id="code-code-group-通过parameters设置"></a><pre class="language-java"><code>Map&lt;String, Integer&gt; vocab = new HashMap&lt;&gt;();
-vocab.put(&quot;张三&quot;, 5);
-vocab.put(&quot;李四&quot;, 5);
-
-TranscriptionParam param = TranscriptionParam.builder()
+AsrTranscribeParams params = AsrTranscribeParams.builder()
   .model(&quot;qwen-audio-3.1-asr-flash-filetrans&quot;)
   .parameters(Collections.singletonMap(&quot;vocabulary&quot;, vocab))
   .build();
-</code></pre></div></div></td></tr><tr><td><p><code>channelId</code></p></td><td><p>List&lt;Integer&gt;</p></td><td><p>否</p></td><td><p>指定在多音轨音频文件中需要识别的音轨索引，索引从 0 开始。例如，[0] 表示识别第一个音轨，[0, 1] 表示同时识别第一和第二个音轨。如果省略此参数，则默认处理第一个音轨。</p><div><div><p><strong>重要</strong>指定的每一个音轨都将独立计费。例如，为单个文件请求 [0, 1] 会产生两笔独立的费用。</p></div></div><p>默认值：[0]。</p></td></tr><tr><td><p><code>specialWordFilter</code></p></td><td><p><code>String</code></p></td><td><p>否</p></td><td><p>指定在语音识别过程中需要处理的敏感词，并支持对不同敏感词设置不同的处理方式。详情请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/non-realtime-speech-recognition-user-guide.md#nrt03_sensitive_h3">敏感词过滤</a>。</p></td></tr><tr><td><p><code>diarizationEnabled</code></p></td><td><p><code>Boolean</code></p></td><td><p>否</p></td><td><p>是否启用说话人分离，默认关闭。</p><p>仅适用于单声道音频，多声道音频不支持说话人分离。</p><p>启用该功能后，识别结果中将显示<code>speaker_id</code>字段，用于区分不同说话人。</p><div><div><p><strong>说明</strong>如果启用说话人分离功能，建议音频时长不超过2小时，否则可能导致识别失败或超时。</p></div></div><p>默认值：false。</p><p>有关<code>speaker_id</code>的示例，请参见识别结果说明。</p></td></tr><tr><td><p><code>speakerCount</code></p></td><td><p><code>Integer</code></p></td><td><p>否</p></td><td><div><div><p><strong>重要</strong>仅在开启说话人分离功能（<code>diarization_enabled</code>设置为<code>true</code>）时生效。</p></div></div><p>说话人数量参考值。取值范围为2至100的整数（包含2和100）。</p><p>默认自动判断说话人数量，如果配置此项，只能辅助算法尽量输出指定人数，无法保证一定会输出此人数。</p><p>无默认值。</p></td></tr><tr><td><p><code>language_hints</code></p></td><td><p><code>String[]</code></p></td><td><p>否</p></td><td><p>设置待识别语言代码。如果无法提前确定语种，可不设置，模型会自动识别语种。</p><p>最多支持设置 4 个值，超出时仅前 4 个生效。</p><a id="accordion-点击查看支持的语言代码"></a><section><p>点击查看支持的语言代码</p><div><ul><li>zh: 中文</li><li>en: 英文</li><li>ja: 日语</li><li>ko：韩语</li><li>vi：越南语</li><li>th：泰语</li><li>id：印尼语</li><li>ms：马来语</li><li>tl：菲律宾语</li><li>hi：印地语</li><li>ar：阿拉伯语</li><li>fr：法语</li><li>de：德语</li><li>es：西班牙语</li><li>pt：葡萄牙语</li><li>ru：俄语</li><li>it：意大利语</li><li>nl：荷兰语</li><li>sv：瑞典语</li><li>da：丹麦语</li><li>fi：芬兰语</li><li>no：挪威语</li><li>el：希腊语</li><li>pl：波兰语</li><li>cs：捷克语</li><li>hu：匈牙利语</li><li>ro：罗马尼亚语</li><li>bg：保加利亚语</li><li>hr：克罗地亚语</li><li>sk：斯洛伐克语</li></ul></div></section><p><code>language_hints</code>需要通过<code>TranscriptionParam</code>实例的<code>parameter</code>方法或者<code>parameters</code>方法进行设置：</p><a id="fig-code-group-2"></a><div><a id="fig-code-group-2-通过parameter设置-tab"></a>通过parameter设置<div><a id="code-code-group-2-通过parameter设置"></a><pre class="language-java"><code>TranscriptionParam param = TranscriptionParam.builder()
-  .model(&quot;qwen-audio-3.1-asr-flash-filetrans&quot;)
-  .parameter(&quot;language_hints&quot;, new String[]{&quot;zh&quot;})
-  .build();
-</code></pre></div><a id="fig-code-group-2-通过parameters设置-tab"></a>通过parameters设置<div><a id="code-code-group-2-通过parameters设置"></a><pre class="language-java"><code>TranscriptionParam param = TranscriptionParam.builder()
+</code></pre></td></tr><tr><td><p><code>channelId</code></p></td><td><p>List&lt;Integer&gt;</p></td><td><p>否</p></td><td><p>指定在多音轨音频文件中需要识别的音轨索引，索引从 0 开始。例如，[0] 表示识别第一个音轨，[0, 1] 表示同时识别第一和第二个音轨。如果省略此参数，则默认处理第一个音轨。</p><div><div><p><strong>重要</strong>指定的每一个音轨都将独立计费。例如，为单个文件请求 [0, 1] 会产生两笔独立的费用。</p></div></div><p>默认值：[0]。</p></td></tr><tr><td><p><code>specialWordFilter</code></p></td><td><p><code>String</code></p></td><td><p>否</p></td><td><p>指定在语音识别过程中需要处理的敏感词，并支持对不同敏感词设置不同的处理方式。详情请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/non-realtime-speech-recognition-user-guide.md#nrt03_sensitive_h3">敏感词过滤</a>。</p></td></tr><tr><td><p><code>diarizationEnabled</code></p></td><td><p><code>Boolean</code></p></td><td><p>否</p></td><td><p>是否启用说话人分离，默认关闭。</p><p>仅适用于单声道音频，多声道音频不支持说话人分离。</p><p>启用该功能后，识别结果中将显示<code>speaker_id</code>字段，用于区分不同说话人。</p><div><div><p><strong>说明</strong>如果启用说话人分离功能，建议音频时长不超过2小时，否则可能导致识别失败或超时。</p></div></div><p>默认值：false。</p><p>有关<code>speaker_id</code>的示例，请参见识别结果说明。</p></td></tr><tr><td><p><code>speakerCount</code></p></td><td><p><code>Integer</code></p></td><td><p>否</p></td><td><div><div><p><strong>重要</strong>仅在开启说话人分离功能（<code>diarization_enabled</code>设置为<code>true</code>）时生效。</p></div></div><p>说话人数量参考值。取值范围为2至100的整数（包含2和100）。</p><p>默认自动判断说话人数量，如果配置此项，只能辅助算法尽量输出指定人数，无法保证一定会输出此人数。</p><p>无默认值。</p></td></tr><tr><td><p><code>language_hints</code></p></td><td><p><code>String[]</code></p></td><td><p>否</p></td><td><p>设置待识别语言代码。如果无法提前确定语种，可不设置，模型会自动识别语种。</p><p>最多支持设置 4 个值，超出时仅前 4 个生效。</p><a id="accordion-点击查看支持的语言代码"></a><section><p>点击查看支持的语言代码</p><div><ul><li>zh: 中文</li><li>en: 英文</li><li>ja: 日语</li><li>ko：韩语</li><li>vi：越南语</li><li>th：泰语</li><li>id：印尼语</li><li>ms：马来语</li><li>tl：菲律宾语</li><li>hi：印地语</li><li>ar：阿拉伯语</li><li>fr：法语</li><li>de：德语</li><li>es：西班牙语</li><li>pt：葡萄牙语</li><li>ru：俄语</li><li>it：意大利语</li><li>nl：荷兰语</li><li>sv：瑞典语</li><li>da：丹麦语</li><li>fi：芬兰语</li><li>no：挪威语</li><li>el：希腊语</li><li>pl：波兰语</li><li>cs：捷克语</li><li>hu：匈牙利语</li><li>ro：罗马尼亚语</li><li>bg：保加利亚语</li><li>hr：克罗地亚语</li><li>sk：斯洛伐克语</li></ul></div></section><p><code>language_hints</code>需要通过<code>AsrTranscribeParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-7"></a><pre class="language-java"><code>AsrTranscribeParams params = AsrTranscribeParams.builder()
   .model(&quot;qwen-audio-3.1-asr-flash-filetrans&quot;)
   .parameters(Collections.singletonMap(&quot;language_hints&quot;, new String[]{&quot;zh&quot;}))
   .build();
-</code></pre></div></div></td></tr><tr><td><p><code>apiKey</code></p></td><td><p><code>String</code></p></td><td><p>否</p></td><td><p>用户API Key。如已将API Key配置到环境变量，则无须在代码中设置。否则一定要在代码中进行设置。</p></td></tr></tbody></table>
+</code></pre></td></tr><tr><td><p><code>apiKey</code></p></td><td><p><code>String</code></p></td><td><p>否</p></td><td><p>用户API Key。如已将API Key配置到环境变量，则无须在代码中设置。否则一定要在代码中进行设置。</p></td></tr></tbody></table>
 
 <a id="响应结果"></a>
 
@@ -269,20 +280,20 @@ TranscriptionParam param = TranscriptionParam.builder()
 
 ## 响应结果
 
-<a id="任务执行结果-transcriptionresult"></a>
+<a id="任务执行结果-job"></a>
 
 <a id="11a082e1d9ijq"></a>
 
-### 任务执行结果（`TranscriptionResult`）
+### 任务执行结果（`Job`）
 
-`TranscriptionResult`封装了当前任务执行结果。
+`Job`封装了当前任务执行结果。`transcribe`与[任务接口（jobs()）](qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#3639e1cb40mxi)的`create`、`fetch`、`wait`方法均返回`Job`。
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-4"></a><pre class="language-java"><code>public String getRequestId()
-</code></pre></td><td><p>无</p></td><td><p>requestId</p></td><td><p>获取requestId。</p></td></tr><tr><td><a id="code-block-5"></a><pre class="language-java"><code>public String getTaskId()
-</code></pre></td><td><p>无</p></td><td><p>taskId</p></td><td><p>获取taskId。</p></td></tr><tr><td><a id="code-block-6"></a><pre class="language-java"><code>public TaskStatus getTaskStatus()
-</code></pre></td><td><p>无</p></td><td><p><code>TaskStatus</code>，任务状态</p></td><td><p>获取任务状态。</p><p><code>TaskStatus</code>为枚举类，只需关注<code>PENDING</code>、<code>RUNNING</code>、<code>SUCCEEDED</code>和<code>FAILED</code>这四个状态即可。</p><div><div><p><strong>说明</strong>当任务包含多个子任务时，只要存在任一子任务成功，整个任务状态将标记为<code>SUCCEEDED</code>，需通过<code>subtask_status</code>字段判断具体子任务结果。</p></div></div></td></tr><tr><td><a id="code-block-7"></a><pre class="language-java"><code>public List&lt;TranscriptionTaskResult&gt; getResults()
-</code></pre></td><td><p>无</p></td><td><p>子任务执行结果（TranscriptionTaskResult）</p></td><td><p>获取子任务执行结果（TranscriptionTaskResult）。</p><p>每个任务对一个或多个音频文件进行识别，不同音频文件在不同的子任务中处理，因此每个任务对应一到多个子任务。</p></td></tr><tr><td><a id="code-block-8"></a><pre class="language-java"><code>public JsonObject getOutput()
-</code></pre></td><td><p>无</p></td><td><p>任务执行结果，为JSON格式的数据</p></td><td><p>获取任务执行结果。</p><p>该结果是一个JSON格式的数据，如果您想通过<code>getOutput</code>接口获取任务执行结果，请您在获取结果后自行解析。</p><a id="accordion-点击查看json示例"></a><section><p>点击查看JSON示例</p><div><strong>正常示例</strong><a id="code-block-9"></a><pre class="language-json"><code>{
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-8"></a><pre class="language-java"><code>public String getRequestId()
+</code></pre></td><td><p>无</p></td><td><p>requestId</p></td><td><p>获取requestId。</p></td></tr><tr><td><a id="code-block-9"></a><pre class="language-java"><code>public String getTaskId()
+</code></pre></td><td><p>无</p></td><td><p>taskId</p></td><td><p>获取taskId。</p></td></tr><tr><td><a id="code-block-10"></a><pre class="language-java"><code>public String getTaskStatus()
+</code></pre></td><td><p>无</p></td><td><p>任务状态字符串</p></td><td><p>获取任务状态。</p><p>只需关注<code>PENDING</code>、<code>RUNNING</code>、<code>SUCCEEDED</code>和<code>FAILED</code>这四个状态即可（<code>SUCCEEDED</code>、<code>FAILED</code>等终态可通过<code>isFinished()</code>方法判断）。</p><div><div><p><strong>说明</strong>当任务包含多个子任务时，只要存在任一子任务成功，整个任务状态将标记为<code>SUCCEEDED</code>，需通过<code>subtask_status</code>字段判断具体子任务结果。</p></div></div></td></tr><tr><td><a id="code-block-11"></a><pre class="language-java"><code>public List&lt;JobResult&gt; getResults()
+</code></pre></td><td><p>无</p></td><td><p><a href="qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#86b568aa3asuj">子任务执行结果（JobResult）</a></p></td><td><p>获取<a href="qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#86b568aa3asuj">子任务执行结果（JobResult）</a>。</p><p>每个任务对一个或多个音频文件进行识别，不同音频文件在不同的子任务中处理，因此每个任务对应一到多个子任务。</p></td></tr><tr><td><a id="code-block-12"></a><pre class="language-java"><code>public JsonNode getOutput()
+</code></pre></td><td><p>无</p></td><td><p>任务执行结果，为JSON格式的数据</p></td><td><p>获取任务执行结果。</p><p>该结果是一个JSON格式的数据（Jackson的<code>JsonNode</code>），如果您想通过<code>getOutput</code>接口获取任务执行结果，请您在获取结果后自行解析。</p><a id="accordion-点击查看json示例"></a><section><p>点击查看JSON示例</p><div><strong>正常示例</strong><a id="code-block-13"></a><pre class="language-json"><code>{
     &quot;task_id&quot;:&quot;0795ff8c-b666-4e91-bb8b-xxx&quot;,
     &quot;task_status&quot;:&quot;SUCCEEDED&quot;,
     &quot;submit_time&quot;:&quot;2025-02-13 16:12:09.109&quot;,
@@ -301,7 +312,7 @@ TranscriptionParam param = TranscriptionParam.builder()
         &quot;FAILED&quot;:0
     }
 }
-</code></pre><strong>异常示例</strong><p><code>code</code>为错误码，<code>message</code>为错误信息，只有异常情况才有这两个字段，您可以通过这两个字段，对照错误码排查问题。</p><a id="code-block-10"></a><pre class="language-json"><code>{
+</code></pre><strong>异常示例</strong><p><code>code</code>为错误码，<code>message</code>为错误信息，只有异常情况才有这两个字段，您可以通过这两个字段，对照错误码排查问题。</p><a id="code-block-14"></a><pre class="language-json"><code>{
     &quot;task_id&quot;: &quot;7bac899c-06ec-4a79-8875-xxxxxxxxxxxx&quot;,
     &quot;task_status&quot;: &quot;SUCCEEDED&quot;,
     &quot;submit_time&quot;: &quot;2024-12-16 16:30:59.170&quot;,
@@ -323,19 +334,17 @@ TranscriptionParam param = TranscriptionParam.builder()
 }
 </code></pre></div></section></td></tr></tbody></table>
 
-<a id="子任务执行结果-transcriptiontaskresult"></a>
+<a id="子任务执行结果-jobresult"></a>
 
 <a id="86b568aa3asuj"></a>
 
-### 子任务执行结果（`TranscriptionTaskResult`）
+### 子任务执行结果（`JobResult`）
 
-`TranscriptionTaskResult`封装了子任务执行结果。子任务对单个音频文件进行识别。
+`JobResult`封装了子任务执行结果。子任务对单个音频文件进行识别。
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-11"></a><pre class="language-java"><code>public String getFileUrl()
-</code></pre></td><td><p>无</p></td><td><p>被识别的音频文件的链接</p></td><td><p>获取被识别音频文件的链接。</p></td></tr><tr><td><a id="code-block-12"></a><pre class="language-java"><code>public String getTranscriptionUrl()
-</code></pre></td><td><p>无</p></td><td><p>识别结果对应的链接</p></td><td><p>获取识别结果对应的链接。该链接有效期为24小时，超时后无法查询任务或通过先前查询结果中的URL下载结果。</p><p>识别结果保存为JSON文件，您可以通过上述链接下载该文件或直接通过HTTP请求读取该文件中的内容。</p><p>JSON数据中各字段含义请参见识别结果说明。</p></td></tr><tr><td><a id="code-block-13"></a><pre class="language-java"><code>public TaskStatus getSubTaskStatus()
-</code></pre></td><td><p>无</p></td><td><p><code>TaskStatus</code>，子任务状态</p></td><td><p>获取子任务状态。</p><p><code>TaskStatus</code>为枚举类，只需关注<code>PENDING</code>、<code>RUNNING</code>、<code>SUCCEEDED</code>和<code>FAILED</code>这四个状态即可。</p></td></tr><tr><td><a id="code-block-14"></a><pre class="language-java"><code>public String getMessage()
-</code></pre></td><td><p>无</p></td><td><p>任务执行过程中关键信息，可能为空</p></td><td><p>获取任务执行过程中的关键信息。</p><p>当任务失败时，可查看该内容分析原因。</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-15"></a><pre class="language-java"><code>public String getTranscriptionUrl()
+</code></pre></td><td><p>无</p></td><td><p>识别结果对应的链接</p></td><td><p>获取识别结果对应的链接。该链接有效期为24小时，超时后无法查询任务或通过先前查询结果中的URL下载结果。</p><p>识别结果保存为JSON文件，您可以通过上述链接下载该文件或直接通过HTTP请求读取该文件中的内容。下载该结果时请使用普通HTTP客户端，不要携带DashScope鉴权信息。</p><p>JSON数据中各字段含义请参见<a href="qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#a9021178ccl7s">识别结果说明</a>。</p></td></tr><tr><td><a id="code-block-16"></a><pre class="language-java"><code>public Map&lt;String, Object&gt; getExtra()
+</code></pre></td><td><p>无</p></td><td><p>子任务的其余字段，为<code>Map</code>类型</p></td><td><p>获取子任务中除识别结果链接以外的其余字段：</p><ul><li><code>file_url</code>：被识别的音频文件的链接。</li><li><code>subtask_status</code>：子任务状态，只需关注<code>PENDING</code>、<code>RUNNING</code>、<code>SUCCEEDED</code>和<code>FAILED</code>这四个状态即可。</li><li><code>code</code>/<code>message</code>：任务失败时的错误码与关键信息。当任务失败时，可查看该内容分析原因。</li></ul><p>例如，通过<code>getExtra().get(&quot;file_url&quot;)</code>获取被识别音频文件的链接。</p></td></tr></tbody></table>
 
 <a id="识别结果说明"></a>
 
@@ -345,7 +354,7 @@ TranscriptionParam param = TranscriptionParam.builder()
 
 识别结果保存为JSON文件。
 
-<a id="code-block-15"></a>
+<a id="code-block-17"></a>
 
 ```json
 {
@@ -417,56 +426,61 @@ TranscriptionParam param = TranscriptionParam.builder()
 
 ## 关键接口
 
-<a id="任务查询参数配置类-transcriptionqueryparam"></a>
+<a id="任务接口-jobs"></a>
 
 <a id="3639e1cb40mxi"></a>
 
-### 任务查询参数配置类（`TranscriptionQueryParam`）
+### 任务接口（`jobs()`）
 
-`TranscriptionQueryParam`在等待任务完成（调用`Transcription`的`wait`方法）或查询任务执行结果（调用`Transcription`的`fetch`方法）时用到。
+`client.audio().asr().jobs()`提供异步提交任务、查询任务执行结果、同步等待任务结束和取消任务的接口。任务提交后通过`taskId`标识，供后续查询与等待使用。
 
-通过静态方法`FromTranscriptionParam`创建`TranscriptionQueryParam`实例。
+<a id="accordion-点击查看示例"></a>
 
-<a id="code-block-16"></a>
+点击查看示例
+
+<a id="code-block-18"></a>
 
 ```java
-// 创建转写请求参数
-TranscriptionParam param =
-        TranscriptionParam.builder()
-                // 若没有将API Key配置到环境变量中，需将apiKey替换为自己的API Key
-                //.apiKey("apikey")
-                .model("qwen-audio-3.0-asr-flash-filetrans")
-                .fileUrls(
-                        Arrays.asList(
-                                "{YOUR_AUDIO_URL}"))
-                .build();
-try {
-    Transcription transcription = new Transcription();
-    // 提交转写请求
-    TranscriptionResult result = transcription.asyncCall(param);
-    System.out.println("RequestId: " + result.getRequestId());
-    TranscriptionQueryParam queryParam = TranscriptionQueryParam.FromTranscriptionParam(param, result.getTaskId());
-
+// 创建客户端实例后
+try (DashScopeClient client = DashScopeClient.builder()
+        // 若没有将API Key配置到环境变量中，需将apiKey替换为自己的API Key
+        //.apiKey("apikey")
+        .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+        .build()) {
+    // 提交转写任务：请求体与服务端RESTful接口一致
+    ObjectNode body = new ObjectMapper().createObjectNode();
+    body.put("model", "qwen-audio-3.0-asr-flash-filetrans");
+    body.putObject("input").putArray("file_urls").add("{YOUR_AUDIO_URL}");
+    Job job = client.audio().asr().jobs()
+            .create("/services/audio/asr/transcription", body, RequestOptions.NONE);
+    System.out.println("RequestId: " + job.getRequestId());
+    String taskId = job.getTaskId();
+    // 查询任务执行结果（不等待）
+    Job current = client.audio().asr().jobs().fetch(taskId, RequestOptions.NONE);
+    // 同步等待任务结束（阻塞至终态）
+    Job done = client.audio().asr().jobs().wait(taskId, RequestOptions.NONE);
 } catch (Exception e) {
     System.out.println("error: " + e);
 }
 ```
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-17"></a><pre class="language-java"><code>public static TranscriptionQueryParam FromTranscriptionParam(TranscriptionParam param, String taskId)
-</code></pre></td><td><ul><li><code>param</code>：<code>TranscriptionParam</code>实例</li><li><code>taskId</code>：任务ID</li></ul></td><td><p><code>TranscriptionQueryParam</code>实例</p></td><td><p>创建<code>TranscriptionQueryParam</code>实例。</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-19"></a><pre class="language-java"><code>public Job create(String servicePath, JsonNode body, RequestOptions options)
+</code></pre></td><td><ul><li><code>servicePath</code>：服务路径，非实时语音识别为<code>/services/audio/asr/transcription</code></li><li><code>body</code>：请求体，JSON格式，与服务端RESTful接口一致</li><li><code>options</code>：请求选项，一般为<code>RequestOptions.NONE</code></li></ul></td><td><p><a href="qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#11a082e1d9ijq">任务执行结果（Job）</a></p></td><td><p>异步提交语音识别任务。</p></td></tr><tr><td><a id="code-block-20"></a><pre class="language-java"><code>public Job fetch(String taskId, RequestOptions options)
+</code></pre></td><td><ul><li><code>taskId</code>：任务ID</li><li><code>options</code>：请求选项，一般为<code>RequestOptions.NONE</code></li></ul></td><td><p><a href="qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#11a082e1d9ijq">任务执行结果（Job）</a></p></td><td><p>异步查询当前任务执行结果。</p></td></tr><tr><td><a id="code-block-21"></a><pre class="language-java"><code>public Job wait(String taskId, RequestOptions options)
+</code></pre></td><td><ul><li><code>taskId</code>：任务ID</li><li><code>options</code>：请求选项，一般为<code>RequestOptions.NONE</code></li></ul></td><td><p><a href="qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#11a082e1d9ijq">任务执行结果（Job）</a></p></td><td><p>阻塞当前线程直到异步任务结束（任务状态为<code>SUCCEEDED</code>或<code>FAILED</code>等终态）。内部以1至8秒的间隔逐步轮询，默认最长等待24小时。</p></td></tr><tr><td><a id="code-block-22"></a><pre class="language-java"><code>public Job cancel(String taskId, RequestOptions options)
+</code></pre></td><td><ul><li><code>taskId</code>：任务ID</li><li><code>options</code>：请求选项，一般为<code>RequestOptions.NONE</code></li></ul></td><td><p><a href="qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#11a082e1d9ijq">任务执行结果（Job）</a></p></td><td><p>取消任务。仅支持取消<code>PENDING</code>（排队）状态的任务。</p></td></tr></tbody></table>
 
-<a id="核心类-transcription"></a>
+<a id="核心接口-client-audio-asr"></a>
 
 <a id="adcb5e9bddbyq"></a>
 
-### 核心类（`Transcription`）
+### 核心接口（`client.audio().asr()`）
 
-`Transcription`可以通过`import com.alibaba.dashscope.audio.asr.transcription.*;`方式引入。它的关键接口如下：
+非实时语音识别接口通过`DashScopeClient`实例的`client.audio().asr()`访问。它的关键接口如下：
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-18"></a><pre class="language-java"><code>public TranscriptionResult asyncCall(TranscriptionParam param)
-</code></pre></td><td><p><code>param</code>：语音识别相关参数，<code>TranscriptionParam</code>实例</p></td><td><p>任务执行结果（TranscriptionResult）</p></td><td><p>异步提交语音识别任务。</p></td></tr><tr><td><a id="code-block-19"></a><pre class="language-java"><code>public TranscriptionResult wait(TranscriptionQueryParam queryParam)
-</code></pre></td><td><p><code>queryParam</code>：<code>TranscriptionQueryParam</code>实例</p></td><td><p>任务执行结果（TranscriptionResult）</p></td><td><p>阻塞当前线程直到异步任务结束（任务状态为<code>SUCCEEDED</code>或<code>FAILED</code>）。</p></td></tr><tr><td><a id="code-block-20"></a><pre class="language-java"><code>public TranscriptionResult fetch(TranscriptionQueryParam queryParam)
-</code></pre></td><td><p><code>queryParam</code>：<code>TranscriptionQueryParam</code>实例</p></td><td><p>任务执行结果（TranscriptionResult）</p></td><td><p>异步查询当前任务执行结果。</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-23"></a><pre class="language-java"><code>public Job transcribe(AsrTranscribeParams params)
+</code></pre></td><td><p><code>params</code>：语音识别相关参数，<code>AsrTranscribeParams</code>实例</p></td><td><p><a href="qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#11a082e1d9ijq">任务执行结果（Job）</a></p></td><td><p>提交语音识别任务并阻塞当前线程直到任务结束（相当于<a href="qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#3639e1cb40mxi">任务接口（jobs()）</a>的<code>create</code>加<code>wait</code>）。</p></td></tr><tr><td><a id="code-block-24"></a><pre class="language-java"><code>public JobsService jobs()
+</code></pre></td><td><p>无</p></td><td><p><a href="qwen-audio-asr-filetrans-java-sdk-e33c81cb99967d86.md#3639e1cb40mxi">任务接口（jobs()）</a></p></td><td><p>获取异步任务的提交、查询、等待与取消接口，适合&quot;先提交、再查询&quot;的两段式调用方式。</p></td></tr></tbody></table>
 
 <a id="其他接口-批量查询任务状态-取消任务"></a>
 
@@ -488,7 +502,7 @@ try {
 
 错误返回示例：
 
-<a id="code-block-21"></a>
+<a id="code-block-25"></a>
 
 ```json
 {
@@ -645,7 +659,7 @@ try {
 
 可以使用[ffprobe](https://ffmpeg.org/ffprobe.html)工具获取音频的容器、编码、采样率、声道等信息：
 
-<a id="code-block-22"></a>
+<a id="code-block-26"></a>
 
 ```bash
 ffprobe -v error -show_entries format=format_name -show_entries stream=codec_name,sample_rate,channels -of default=noprint_wrappers=1 input.xxx

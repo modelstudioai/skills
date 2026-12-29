@@ -16,6 +16,7 @@
       "description": "支持文生视频和图生视频，单次最长直出 45 秒。可呈现连贯运镜、细腻角色表演，以及口型同步的多语种对白、音乐和音效。支持样片生正片：先以 480p 低成本试拍，确认镜头与叙事节奏后，在样片有效期内直接基于选定样片生成 1080p 正片。",
       "features": [],
       "provider": "kling",
+      "deploymentMethods": {},
       "model": "kling/kling-v4.5-preview-video-generation",
       "prices": [
         {
@@ -73,6 +74,7 @@
       "description": "Kling生成时长大幅度缩短，性价比极致拉高。面向高频创作场景，Kling 4.0 Flash 兼具高性价比与高效的生成速度，助你轻松完成视频创作。",
       "features": [],
       "provider": "kling",
+      "deploymentMethods": {},
       "model": "kling/kling-v4-flash-video-generation",
       "prices": [
         {
@@ -127,6 +129,7 @@
       "description": "Kling生成时长大幅度缩短，性价比极致拉高。面向高频创作场景，Kling 4.0 Flash 兼具高性价比与高效的生成速度，助你轻松完成视频创作。支持图片、视频、主体组合参考，合计最多15项素材，角色一致性更稳。",
       "features": [],
       "provider": "kling",
+      "deploymentMethods": {},
       "model": "kling/kling-v4-flash-omni-reference-video-generation",
       "prices": [
         {
@@ -185,6 +188,7 @@
       "description": "兼具原生相机真实感与多样化视觉创作能力，支持原生8K、丰富的文字表现与复杂排版，让摄影、海报和品牌视觉更具质感。支持多图素材融合与连贯组图创作，保持角色、商品及视觉风格一致，适用于角色设定、故事分镜和成套营销素材制作。",
       "features": [],
       "provider": "kling",
+      "deploymentMethods": {},
       "model": "kling/kling-v4-image-generation",
       "prices": [
         {
@@ -240,6 +244,7 @@
       "description": "Kling Image 4.0 面向电商详情页与网页视觉设计，将文字需求和参考素材转化为完整的页面级长图，融合商品展示、卖点表达、场景配图与图文排版。支持商品外观保持、风格与主体参考，让页面内容与视觉设计协调统一，适用于电商商品详情、品牌展示及网页视觉方案创作。",
       "features": [],
       "provider": "kling",
+      "deploymentMethods": {},
       "model": "kling/kling-v4-long-image-generation",
       "prices": [
         {
@@ -296,6 +301,7 @@
       "description": "升级“全能参考”，支持图片、视频、主体与音色组合参考，合计最多15项素材，角色一致性更稳。可借鉴参考视频的动作、运镜与叙事节奏，替换角色或商品，快速复刻创意；支持原视频主体与背景的增删替换及风格调整，让成片修改更精准。",
       "features": [],
       "provider": "kling",
+      "deploymentMethods": {},
       "model": "kling/kling-v4-omni-reference-video-generation",
       "prices": [
         {
@@ -378,6 +384,7 @@
       "description": "复杂动作与大幅运镜更稳定流畅，人物表情、光影材质更真实细腻。最长30秒原生直出，让长镜头与连续叙事充分展开；图生视频支持最多10张关键帧，精准编排情节。双通道立体声与口型匹配升级，让对白与表演自然同步。",
       "features": [],
       "provider": "kling",
+      "deploymentMethods": {},
       "model": "kling/kling-v4-video-generation",
       "prices": [
         {
@@ -756,6 +763,7 @@
       "description": "生成更快，成本更低，音画同步精准，批量输出质量稳定可靠。",
       "features": [],
       "provider": "kling",
+      "deploymentMethods": {},
       "model": "kling/kling-v3-turbo-video-generation",
       "prices": [
         {

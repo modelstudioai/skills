@@ -21,6 +21,7 @@
         "translate-speaker-detection"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3.8-livetranslate-flash-realtime",
       "prices": [
         {

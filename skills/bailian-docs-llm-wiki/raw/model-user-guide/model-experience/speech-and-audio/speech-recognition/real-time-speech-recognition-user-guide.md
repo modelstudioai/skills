@@ -61,16 +61,17 @@ Java
 <a id="code-code-group-java"></a>
 
 ```java
-import com.alibaba.dashscope.audio.asr.recognition.Recognition;
-import com.alibaba.dashscope.audio.asr.recognition.RecognitionParam;
-import com.alibaba.dashscope.audio.asr.recognition.RecognitionResult;
-import com.alibaba.dashscope.common.ResultCallback;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.RecognitionListener;
+import com.alibaba.dashscope.resources.audio.RecognitionSession;
+import com.alibaba.dashscope.types.audio.AsrResult;
+import com.alibaba.dashscope.types.audio.AsrSessionParams;
 
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class Main {
@@ -79,48 +80,58 @@ public class Main {
     private static final int CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS / 1000 * 2; // 单声道 PCM16
 
     public static void main(String[] args) throws Exception {
-        Constants.baseWebsocketApiUrl =
-            "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
-        RecognitionParam param = RecognitionParam.builder()
-            .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-            .model("qwen-audio-3.1-asr-flash-streaming")
-            .format("wav")
-            .sampleRate(SAMPLE_RATE)
-            .build();
-        Recognition recognition = new Recognition();
         AtomicReference<Exception> failure = new AtomicReference<>();
-        ResultCallback<RecognitionResult> callback = new ResultCallback<RecognitionResult>() {
-            @Override
-            public void onEvent(RecognitionResult result) {
-                if (result.getSentence() != null && result.getSentence().getText() != null
-                        && !result.getSentence().getText().isEmpty()) {
-                    System.out.println(result.getSentence());
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .build();
+            RecognitionSession session = client.audio().asr().createSession(
+                AsrSessionParams.builder()
+                    .model("qwen-audio-3.1-asr-flash-streaming")
+                    .format("wav")
+                    .sampleRate(SAMPLE_RATE)
+                    .build())) {
+            // 注册回调：同时接收中间结果与最终结果，须在 session.start() 之前设置
+            session.setListener(new RecognitionListener() {
+                @Override
+                public void onResult(AsrResult result) {
+                    AsrResult.Sentence sentence = result.getSentence();
+                    if (sentence == null || sentence.getText() == null
+                            || sentence.getText().isEmpty()) {
+                        return;
+                    }
+                    if (Boolean.TRUE.equals(sentence.getSentenceEnd())) {
+                        System.out.println("最终结果：" + sentence.getText());
+                    } else {
+                        System.out.println("中间结果：" + sentence.getText());
+                    }
                 }
-            }
-            @Override
-            public void onComplete() {}
-            @Override
-            public void onError(Exception error) {
-                failure.set(error);
-            }
-        };
-        try {
-            recognition.call(param, callback);
+                @Override
+                public void onError(Throwable error) {
+                    failure.set(error instanceof Exception
+                            ? (Exception) error : new RuntimeException(error));
+                }
+            });
+            // 发送 run-task 并阻塞等待 task-started
+            session.start();
             try (InputStream audio = Files.newInputStream(Paths.get("asr_example.wav"))) {
                 byte[] buffer = new byte[CHUNK_BYTES];
                 int size;
                 while ((size = audio.read(buffer)) != -1) {
-                    recognition.sendAudioFrame(ByteBuffer.wrap(buffer, 0, size));
+                    session.sendAudioFrame(ByteBuffer.wrap(buffer, 0, size));
                     Thread.sleep(CHUNK_MS);
                 }
             }
-            recognition.stop();
+            // 结束音频输入：发送 finish-task 并阻塞等待 task-finished
+            session.stop();
+            // 等待回调数据排空与连接清理结束
+            session.awaitCompletion(Duration.ofSeconds(30));
             if (failure.get() != null) throw failure.get();
-        } finally {
-            if (recognition.getDuplexApi() != null) {
-                recognition.getDuplexApi().close(1000, "bye");
-            }
         }
+        // try-with-resources 结束时自动关闭 WebSocket 连接
         System.exit(0);
     }
 }
@@ -190,16 +201,17 @@ Java
 <a id="code-code-group-2-java"></a>
 
 ```java
-import com.alibaba.dashscope.audio.asr.recognition.Recognition;
-import com.alibaba.dashscope.audio.asr.recognition.RecognitionParam;
-import com.alibaba.dashscope.audio.asr.recognition.RecognitionResult;
-import com.alibaba.dashscope.common.ResultCallback;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.RecognitionListener;
+import com.alibaba.dashscope.resources.audio.RecognitionSession;
+import com.alibaba.dashscope.types.audio.AsrResult;
+import com.alibaba.dashscope.types.audio.AsrSessionParams;
 
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class Main {
@@ -208,48 +220,53 @@ public class Main {
     private static final int CHUNK_BYTES = SAMPLE_RATE * CHUNK_MS / 1000 * 2; // 单声道 PCM16
 
     public static void main(String[] args) throws Exception {
-        Constants.baseWebsocketApiUrl =
-            "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
-        RecognitionParam param = RecognitionParam.builder()
-            .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-            .model("qwen-audio-3.1-asr-flash-message")
-            .format("wav")
-            .sampleRate(SAMPLE_RATE)
-            .build();
-        Recognition recognition = new Recognition();
         AtomicReference<Exception> failure = new AtomicReference<>();
-        ResultCallback<RecognitionResult> callback = new ResultCallback<RecognitionResult>() {
-            @Override
-            public void onEvent(RecognitionResult result) {
-                if (result.getSentence() != null && result.getSentence().getText() != null
-                        && !result.getSentence().getText().isEmpty()) {
-                    System.out.println(result.getSentence());
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .build();
+            RecognitionSession session = client.audio().asr().createSession(
+                AsrSessionParams.builder()
+                    .model("qwen-audio-3.1-asr-flash-message")
+                    .format("wav")
+                    .sampleRate(SAMPLE_RATE)
+                    .build())) {
+            // 注册回调：默认接收句子的最终结果，须在 session.start() 之前设置
+            session.setListener(new RecognitionListener() {
+                @Override
+                public void onResult(AsrResult result) {
+                    AsrResult.Sentence sentence = result.getSentence();
+                    if (sentence != null && sentence.getText() != null
+                            && !sentence.getText().isEmpty()) {
+                        System.out.println(sentence.getText());
+                    }
                 }
-            }
-            @Override
-            public void onComplete() {}
-            @Override
-            public void onError(Exception error) {
-                failure.set(error);
-            }
-        };
-        try {
-            recognition.call(param, callback);
+                @Override
+                public void onError(Throwable error) {
+                    failure.set(error instanceof Exception
+                            ? (Exception) error : new RuntimeException(error));
+                }
+            });
+            // 发送 run-task 并阻塞等待 task-started
+            session.start();
             try (InputStream audio = Files.newInputStream(Paths.get("asr_example.wav"))) {
                 byte[] buffer = new byte[CHUNK_BYTES];
                 int size;
                 while ((size = audio.read(buffer)) != -1) {
-                    recognition.sendAudioFrame(ByteBuffer.wrap(buffer, 0, size));
+                    session.sendAudioFrame(ByteBuffer.wrap(buffer, 0, size));
                     Thread.sleep(CHUNK_MS);
                 }
             }
-            recognition.stop();
+            // 结束音频输入：发送 finish-task 并阻塞等待 task-finished
+            session.stop();
+            // 等待回调数据排空与连接清理结束
+            session.awaitCompletion(Duration.ofSeconds(30));
             if (failure.get() != null) throw failure.get();
-        } finally {
-            if (recognition.getDuplexApi() != null) {
-                recognition.getDuplexApi().close(1000, "bye");
-            }
         }
+        // try-with-resources 结束时自动关闭 WebSocket 连接
         System.exit(0);
     }
 }

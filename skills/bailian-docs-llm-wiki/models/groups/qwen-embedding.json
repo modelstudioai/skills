@@ -17,6 +17,7 @@
         "batch"
       ],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "qwen3.7-text-embedding",
       "prices": [
         {
@@ -87,6 +88,7 @@
       "collectionTag": "qwen3.7",
       "features": [],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "qwen3.7-text-embedding-flash",
       "prices": [
         {
@@ -155,6 +157,9 @@
       "description": "通用文本向量V4版本，是通义实验室基于Qwen3训练的多语言文本统一向量模型，相较V3版本在文本检索、聚类、分类性能大幅提升；在MTEB多语言、中英、Code检索等评测任务上效果提升15%~40%；支持64~2048维用户自定义向量维度。",
       "features": [],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "text-embedding-v4",
       "prices": [
         {
@@ -421,6 +426,7 @@
       "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "text-embedding-async-v2",
       "prices": [
         {
@@ -461,6 +467,7 @@
       "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "text-embedding-async-v1",
       "prices": [
         {

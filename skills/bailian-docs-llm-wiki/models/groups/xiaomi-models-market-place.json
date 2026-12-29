@@ -21,6 +21,7 @@
         "cache"
       ],
       "provider": "xiaomi",
+      "deploymentMethods": {},
       "model": "xiaomi/mimo-v2.6-pro-ultraspeed",
       "prices": [
         {

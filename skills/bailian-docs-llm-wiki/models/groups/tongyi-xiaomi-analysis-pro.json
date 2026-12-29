@@ -17,6 +17,7 @@
         "cache"
       ],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "tongyi-xiaomi-analysis-pro",
       "prices": [
         {

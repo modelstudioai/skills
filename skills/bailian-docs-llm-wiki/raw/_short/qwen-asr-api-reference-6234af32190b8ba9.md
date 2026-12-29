@@ -512,52 +512,42 @@ data: [DONE]
         }
     }
 }'
-</code></pre></div><a id="fig-code-group-4-code-2-tab"></a>Code 2<div><a id="code-code-group-4-code-2"></a><pre class="language-text"><code>import java.util.Arrays;
-import java.util.Collections;
+</code></pre></div><a id="fig-code-group-4-code-2-tab"></a>Code 2<div><a id="code-code-group-4-code-2"></a><pre class="language-text"><code>import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.common.MultiModalMessage;
-import com.alibaba.dashscope.common.Role;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.Constants;
-import com.alibaba.dashscope.utils.JsonUtils;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCompletion;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
 
 public class Main {
-    public static void simpleMultiModalConversationCall()
-            throws ApiException, NoApiKeyException, UploadFileException {
-        MultiModalConversation conv = new MultiModalConversation();
-        MultiModalMessage userMessage = MultiModalMessage.builder()
-                .role(Role.USER.getValue())
-                .content(Arrays.asList(
-                        Collections.singletonMap(&quot;audio&quot;, &quot;{YOUR_AUDIO_URL}&quot;)))
-                .build();
-
+    public static void main(String[] args) {
         Map&lt;String, Object&gt; asrOptions = new HashMap&lt;&gt;();
         asrOptions.put(&quot;enable_itn&quot;, false);
         // asrOptions.put(&quot;language&quot;, &quot;zh&quot;); // 可选，若已知音频的语种，可通过该参数指定待识别语种，以提升识别准确率
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
+        try (DashScopeClient client = DashScopeClient.builder()
                 // 新加坡/美国地域和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
                 // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey(&quot;sk-xxx&quot;)
                 .apiKey(System.getenv(&quot;DASHSCOPE_API_KEY&quot;))
-                .model(&quot;qwen3-asr-flash&quot;)
-                .message(userMessage)
-                .parameter(&quot;asr_options&quot;, asrOptions)
-                .build();
-        MultiModalConversationResult result = conv.call(param);
-        System.out.println(JsonUtils.toJson(result));
-    }
-    public static void main(String[] args) {
-        try {
-            // 以下为华北2（北京）地域的配置，调用时请将&quot;{WorkspaceId}&quot;替换为真实的业务空间ID，各地域的配置不同。
-            Constants.baseHttpApiUrl = &quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1&quot;;
-            simpleMultiModalConversationCall();
-        } catch (ApiException | NoApiKeyException | UploadFileException e) {
+                // 以下为华北2（北京）地域的配置，调用时请将&quot;{WorkspaceId}&quot;替换为真实的业务空间ID，各地域的配置不同。
+                .workspace(&quot;{WorkspaceId}&quot;)
+                .region(&quot;cn-beijing&quot;)
+                .build()) {
+            List&lt;MultimodalMessage&gt; messages = Collections.singletonList(
+                    MultimodalMessage.user(Collections.singletonList(
+                            ContentPart.audio(&quot;{YOUR_AUDIO_URL}&quot;))));
+            MultimodalChatCompletion response = client.multimodal().chat().create(
+                    MultimodalChatCreateParams.builder()
+                            .model(&quot;qwen3-asr-flash&quot;)
+                            .messages(messages)
+                            // asr_options 无显式入参，通过 parameters 透传
+                            .parameters(Collections.singletonMap(&quot;asr_options&quot;, asrOptions))
+                            .build());
+            System.out.println(response.outputText());
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
         System.exit(0);
@@ -657,18 +647,17 @@ print(response.output_text)
 </code></pre></div><a id="fig-code-group-6-java-sdk-tab"></a>Java SDK<div><a id="code-code-group-6-java-sdk"></a><pre class="language-java"><code>import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.*;
+import java.util.Base64;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.common.MultiModalMessage;
-import com.alibaba.dashscope.common.Role;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.Constants;
-import com.alibaba.dashscope.utils.JsonUtils;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCompletion;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
 
 public class Main {
     // 请替换为实际的音频文件路径
@@ -676,36 +665,30 @@ public class Main {
     // 请替换为实际的音频文件MIME类型
     private static final String AUDIO_MIME_TYPE = &quot;audio/mpeg&quot;;
 
-    public static void simpleMultiModalConversationCall()
-            throws ApiException, NoApiKeyException, UploadFileException, IOException {
-        MultiModalConversation conv = new MultiModalConversation();
-        MultiModalMessage userMessage = MultiModalMessage.builder()
-                .role(Role.USER.getValue())
-                .content(Arrays.asList(
-                        Collections.singletonMap(&quot;audio&quot;, toDataUrl())))
-                .build();
-
+    public static void main(String[] args) {
         Map&lt;String, Object&gt; asrOptions = new HashMap&lt;&gt;();
         asrOptions.put(&quot;enable_itn&quot;, false);
         // asrOptions.put(&quot;language&quot;, &quot;zh&quot;); // 可选，若已知音频的语种，可通过该参数指定待识别语种，以提升识别准确率
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
+        try (DashScopeClient client = DashScopeClient.builder()
                 // 新加坡/美国地域和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
                 // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey(&quot;sk-xxx&quot;)
                 .apiKey(System.getenv(&quot;DASHSCOPE_API_KEY&quot;))
-                .model(&quot;qwen3-asr-flash&quot;)
-                .message(userMessage)
-                .parameter(&quot;asr_options&quot;, asrOptions)
-                .build();
-        MultiModalConversationResult result = conv.call(param);
-        System.out.println(JsonUtils.toJson(result));
-    }
-
-    public static void main(String[] args) {
-        try {
-            // 以下为华北2（北京）地域的配置，调用时请将&quot;{WorkspaceId}&quot;替换为真实的业务空间ID，各地域的配置不同。
-            Constants.baseHttpApiUrl = &quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1&quot;;
-            simpleMultiModalConversationCall();
-        } catch (ApiException | NoApiKeyException | UploadFileException | IOException e) {
+                // 以下为华北2（北京）地域的配置，调用时请将&quot;{WorkspaceId}&quot;替换为真实的业务空间ID，各地域的配置不同。
+                .workspace(&quot;{WorkspaceId}&quot;)
+                .region(&quot;cn-beijing&quot;)
+                .build()) {
+            List&lt;MultimodalMessage&gt; messages = Collections.singletonList(
+                    MultimodalMessage.user(Collections.singletonList(
+                            ContentPart.audio(toDataUrl()))));
+            MultimodalChatCompletion response = client.multimodal().chat().create(
+                    MultimodalChatCreateParams.builder()
+                            .model(&quot;qwen3-asr-flash&quot;)
+                            .messages(messages)
+                            // asr_options 无显式入参，通过 parameters 透传
+                            .parameters(Collections.singletonMap(&quot;asr_options&quot;, asrOptions))
+                            .build());
+            System.out.println(response.outputText());
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
         System.exit(0);
@@ -748,60 +731,51 @@ response = client.multimodal.chat.create(
     }
 )
 print(response.output_text)
-</code></pre></div><a id="fig-code-group-7-java-sdk-tab"></a>Java SDK<div><a id="code-code-group-7-java-sdk"></a><pre class="language-java"><code>import java.util.Arrays;
-import java.util.Collections;
+</code></pre></div><a id="fig-code-group-7-java-sdk-tab"></a>Java SDK<div><a id="code-code-group-7-java-sdk"></a><pre class="language-java"><code>import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.common.MultiModalMessage;
-import com.alibaba.dashscope.common.Role;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.Constants;
-import com.alibaba.dashscope.utils.JsonUtils;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCompletion;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
 
 public class Main {
-    public static void simpleMultiModalConversationCall()
-            throws ApiException, NoApiKeyException, UploadFileException {
+    public static void main(String[] args) {
         // 请用您本地文件的绝对路径替换掉ABSOLUTE_PATH/{YOUR_AUDIO_FILE}
         String localFilePath = &quot;file://ABSOLUTE_PATH/{YOUR_AUDIO_FILE}&quot;;
-        MultiModalConversation conv = new MultiModalConversation();
-        MultiModalMessage userMessage = MultiModalMessage.builder()
-                .role(Role.USER.getValue())
-                .content(Arrays.asList(
-                        Collections.singletonMap(&quot;audio&quot;, localFilePath)))
-                .build();
-
         Map&lt;String, Object&gt; asrOptions = new HashMap&lt;&gt;();
         asrOptions.put(&quot;enable_itn&quot;, false);
         // asrOptions.put(&quot;language&quot;, &quot;zh&quot;); // 可选，若已知音频的语种，可通过该参数指定待识别语种，以提升识别准确率
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
+        try (DashScopeClient client = DashScopeClient.builder()
                 // 新加坡/美国地域和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
                 // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey(&quot;sk-xxx&quot;)
                 .apiKey(System.getenv(&quot;DASHSCOPE_API_KEY&quot;))
-                .model(&quot;qwen3-asr-flash&quot;)
-                .message(userMessage)
-                .parameter(&quot;asr_options&quot;, asrOptions)
-                .build();
-        MultiModalConversationResult result = conv.call(param);
-        System.out.println(JsonUtils.toJson(result));
-    }
-    public static void main(String[] args) {
-        try {
-            // 以下为华北2（北京）地域的配置，调用时请将&quot;{WorkspaceId}&quot;替换为真实的业务空间ID，各地域的配置不同。
-            Constants.baseHttpApiUrl = &quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1&quot;;
-            simpleMultiModalConversationCall();
-        } catch (ApiException | NoApiKeyException | UploadFileException e) {
+                // 以下为华北2（北京）地域的配置，调用时请将&quot;{WorkspaceId}&quot;替换为真实的业务空间ID，各地域的配置不同。
+                .workspace(&quot;{WorkspaceId}&quot;)
+                .region(&quot;cn-beijing&quot;)
+                .build()) {
+            // SDK 会自动将 file:// 本地文件上传并替换为可访问的URL
+            List&lt;MultimodalMessage&gt; messages = Collections.singletonList(
+                    MultimodalMessage.user(Collections.singletonList(
+                            ContentPart.audio(localFilePath))));
+            MultimodalChatCompletion response = client.multimodal().chat().create(
+                    MultimodalChatCreateParams.builder()
+                            .model(&quot;qwen3-asr-flash&quot;)
+                            .messages(messages)
+                            // asr_options 无显式入参，通过 parameters 透传
+                            .parameters(Collections.singletonMap(&quot;asr_options&quot;, asrOptions))
+                            .build());
+            System.out.println(response.outputText());
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
         System.exit(0);
     }
 }
-</code></pre></div></div></section><a id="流式输出"></a><section><a id="流式输出-h4"></a><h4>流式输出</h4><a id="qwen-asr-streaming-examples"></a><p>模型逐步生成中间结果，最终结果由其拼接而成。非流式调用需等待全部结果生成后一次性返回；流式调用边生成边返回，可显著降低首字延迟。根据调用方式选择对应的流式参数：</p><ul><li>DashScope Python SDK方式：设置<code>stream</code>参数为true。</li><li>DashScope Java SDK方式：需要通过<code>streamCall</code>接口调用。</li><li>DashScope HTTP方式：需要在Header中指定<code>X-DashScope-SSE</code>为<code>enable</code>。</li></ul><a id="sec-tabs-6"></a><section><a id="python-sdk-2"></a><section><a id="python-sdk-2-h4"></a><h4>Python SDK</h4><a id="code-block-4"></a><pre class="language-python"><code>import os
+</code></pre></div></div></section><a id="流式输出"></a><section><a id="流式输出-h4"></a><h4>流式输出</h4><a id="qwen-asr-streaming-examples"></a><p>模型逐步生成中间结果，最终结果由其拼接而成。非流式调用需等待全部结果生成后一次性返回；流式调用边生成边返回，可显著降低首字延迟。根据调用方式选择对应的流式参数：</p><ul><li>DashScope Python SDK方式：设置<code>stream</code>参数为true。</li><li>DashScope Java SDK方式：需要通过<code>createStreaming</code>接口调用。</li><li>DashScope HTTP方式：需要在Header中指定<code>X-DashScope-SSE</code>为<code>enable</code>。</li></ul><a id="sec-tabs-6"></a><section><a id="python-sdk-2"></a><section><a id="python-sdk-2-h4"></a><h4>Python SDK</h4><a id="code-block-4"></a><pre class="language-python"><code>import os
 
 import dashscope
 
@@ -834,60 +808,61 @@ for chunk in stream:
         print(chunk.choices[0].delta.content or &quot;&quot;)
     except Exception as e:
         print(f&quot;解析响应失败：{e}&quot;)
-</code></pre></section><a id="java-sdk"></a><section><a id="java-sdk-h4"></a><h4>Java SDK</h4><a id="code-block-5"></a><pre class="language-java"><code>import java.util.Arrays;
-import java.util.Collections;
+</code></pre></section><a id="java-sdk"></a><section><a id="java-sdk-h4"></a><h4>Java SDK</h4><a id="code-block-5"></a><pre class="language-java"><code>import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.common.MultiModalMessage;
-import com.alibaba.dashscope.common.Role;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.Constants;
-import io.reactivex.Flowable;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.common.ResponseStream;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatChunk;
+import com.alibaba.dashscope.types.multimodal.MultimodalChoice;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
 
 public class Main {
-    public static void simpleMultiModalConversationCall()
-            throws ApiException, NoApiKeyException, UploadFileException {
-        MultiModalConversation conv = new MultiModalConversation();
-        MultiModalMessage userMessage = MultiModalMessage.builder()
-                .role(Role.USER.getValue())
-                .content(Arrays.asList(
-                        Collections.singletonMap(&quot;audio&quot;, &quot;{YOUR_AUDIO_URL}&quot;)))
-                .build();
-
+    public static void main(String[] args) {
         Map&lt;String, Object&gt; asrOptions = new HashMap&lt;&gt;();
         asrOptions.put(&quot;enable_itn&quot;, false);
         // asrOptions.put(&quot;language&quot;, &quot;zh&quot;); // 可选，若已知音频的语种，可通过该参数指定待识别语种，以提升识别准确率
-        MultiModalConversationParam param = MultiModalConversationParam.builder()
+        try (DashScopeClient client = DashScopeClient.builder()
                 // 新加坡/美国地域和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
                 // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey(&quot;sk-xxx&quot;)
                 .apiKey(System.getenv(&quot;DASHSCOPE_API_KEY&quot;))
-                .model(&quot;qwen3-asr-flash&quot;)
-                .message(userMessage)
-                .parameter(&quot;asr_options&quot;, asrOptions)
-                .build();
-        Flowable&lt;MultiModalConversationResult&gt; resultFlowable = conv.streamCall(param);
-        resultFlowable.blockingForEach(item -&gt; {
-            try {
-                System.out.println(item.getOutput().getChoices().get(0).getMessage().getContent().get(0).get(&quot;text&quot;));
-            } catch (Exception e){
-                System.out.println(&quot;解析响应失败：&quot; + e.getMessage());
-                System.exit(1);
+                // 以下为华北2（北京）地域的配置，调用时请将&quot;{WorkspaceId}&quot;替换为真实的业务空间ID，各地域的配置不同。
+                .workspace(&quot;{WorkspaceId}&quot;)
+                .region(&quot;cn-beijing&quot;)
+                .build()) {
+            List&lt;MultimodalMessage&gt; messages = Collections.singletonList(
+                    MultimodalMessage.user(Collections.singletonList(
+                            ContentPart.audio(&quot;{YOUR_AUDIO_URL}&quot;))));
+            // 流式输出默认为增量模式：每个数据块仅包含新生成的内容
+            try (ResponseStream&lt;MultimodalChatChunk&gt; responses = client.multimodal().chat().createStreaming(
+                    MultimodalChatCreateParams.builder()
+                            .model(&quot;qwen3-asr-flash&quot;)
+                            .messages(messages)
+                            // asr_options 无显式入参，通过 parameters 透传
+                            .parameters(Collections.singletonMap(&quot;asr_options&quot;, asrOptions))
+                            .build())) {
+                for (MultimodalChatChunk response : responses) {
+                    try {
+                        MultimodalChoice choice = response.firstChoice();
+                        // 判断choice与消息是否存在
+                        if (choice == null || choice.getMessage() == null) {
+                            continue;
+                        }
+                        String text = choice.getMessage().text();
+                        if (!text.isEmpty()) {
+                            System.out.print(text);
+                        }
+                    } catch (Exception e) {
+                        System.out.println(&quot;解析响应失败：&quot; + e.getMessage());
+                        System.exit(1);
+                    }
+                }
             }
-        });
-    }
-
-    public static void main(String[] args) {
-        try {
-            // 以下为华北2（北京）地域的配置，调用时请将&quot;{WorkspaceId}&quot;替换为真实的业务空间ID，各地域的配置不同。
-            Constants.baseHttpApiUrl = &quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1&quot;;
-            simpleMultiModalConversationCall();
-        } catch (ApiException | NoApiKeyException | UploadFileException e) {
+        } catch (Exception e) {
             System.out.println(e.getMessage());
         }
         System.exit(0);
@@ -1252,8 +1227,10 @@ if __name__ == "__main__":
 <a id="code-block-8"></a>
 
 ```java
-import com.alibaba.dashscope.audio.qwen_asr.*;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.jobs.Job;
+import com.alibaba.dashscope.resources.jobs.JobResult;
+import com.alibaba.dashscope.types.audio.AsrTranscribeParams;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -1262,48 +1239,46 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Map;
 
 public class Main {
     public static void main(String[] args) {
-        // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
-        Constants.baseHttpApiUrl = "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1";
-        QwenTranscriptionParam param =
-                QwenTranscriptionParam.builder()
-                        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                        // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
-                        .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                        .model("qwen3-asr-flash-filetrans")
-                        .fileUrl("{YOUR_AUDIO_URL}")
-                        //.parameter("language", "zh")
-                        //.parameter("channel_id", new ArrayList<String>(){{add("0");add("1");}})
-                        .parameter("enable_itn", false)
-                        .parameter("enable_words", true)
-                        .build();
-        try {
-            QwenTranscription transcription = new QwenTranscription();
-            // 提交任务
-            QwenTranscriptionResult result = transcription.asyncCall(param);
-            System.out.println("create task result: " + result);
-            // 检查任务是否提交成功
-            if (result.getTaskId() == null) {
-                System.out.println("Error: " + result.getOutput());
-                return;
+        Map<String, Object> parameters = new HashMap<>();
+        // parameters.put("language", "zh");
+        // parameters.put("channel_id", Arrays.asList("0", "1"));
+        parameters.put("enable_itn", false);
+        parameters.put("enable_words", true);
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+                // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .build()) {
+            // 创建转写请求参数
+            AsrTranscribeParams params =
+                    AsrTranscribeParams.builder()
+                            .model("qwen3-asr-flash-filetrans")
+                            .fileUrls(
+                                    Collections.singletonList(
+                                            "{YOUR_AUDIO_URL}"))
+                            .parameters(parameters)
+                            .build();
+            // 提交转写任务并阻塞等待任务完成并获取结果
+            Job job = client.audio().asr().transcribe(params);
+            System.out.println("RequestId: " + job.getRequestId());
+            if (job.isError() || !job.isSucceeded()) {
+                throw new RuntimeException("task failed, status: " + job.getTaskStatus()
+                        + ", code: " + job.getCode() + ", message: " + job.getMessage());
             }
-            // 查询任务状态
-            result = transcription.fetch(QwenTranscriptionQueryParam.FromTranscriptionParam(param, result.getTaskId()));
-            System.out.println("task status: " + result);
-            // 等待任务完成
-            result =
-                    transcription.wait(
-                            QwenTranscriptionQueryParam.FromTranscriptionParam(param, result.getTaskId()));
-            System.out.println("task result: " + result);
-            // 获取语音识别结果
-            QwenTranscriptionTaskResult taskResult = result.getResult();
-            if (taskResult != null) {
-                // 获取识别结果的url
-                String transcriptionUrl = taskResult.getTranscriptionUrl();
+            // 每个音频文件对应一个子任务结果
+            for (JobResult result : job.getResults()) {
+                // 获取识别结果的url，可通过普通HTTP客户端下载，有效期为24小时
+                String transcriptionUrl = result.getTranscriptionUrl();
                 // 获取url内对应的结果
                 HttpURLConnection connection =
                         (HttpURLConnection) new URL(transcriptionUrl).openConnection();
@@ -1315,9 +1290,12 @@ public class Main {
                 Gson gson = new GsonBuilder().setPrettyPrinting().create();
                 System.out.println(gson.toJson(gson.fromJson(reader, JsonObject.class)));
             }
+            // 打印完整任务结果JSON
+            System.out.println(job.getOutput());
         } catch (Exception e) {
             System.out.println("error: " + e);
         }
+        System.exit(0);
     }
 }
 ```

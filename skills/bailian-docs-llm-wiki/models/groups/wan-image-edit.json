@@ -16,6 +16,9 @@
       "collectionTag": "wan2.7",
       "features": [],
       "provider": "wan",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "wan2.7-image",
       "prices": [
         {
@@ -80,6 +83,7 @@
       "collectionTag": "wan2.7",
       "features": [],
       "provider": "wan",
+      "deploymentMethods": {},
       "model": "wan2.7-image-pro",
       "prices": [
         {
@@ -146,6 +150,7 @@
       "collectionTag": "wan2.6",
       "features": [],
       "provider": "wan",
+      "deploymentMethods": {},
       "model": "wan2.6-image",
       "prices": [
         {

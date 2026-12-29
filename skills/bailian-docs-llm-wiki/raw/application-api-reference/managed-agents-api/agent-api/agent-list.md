@@ -148,11 +148,11 @@ data\[\] Agent 对象字段
 
 `tools`array<object>
 
-工具包列表，按类型分组
+工具列表，按类型分组；`type=function` 项包含函数声明
 
 `type`string
 
-`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`
+`builtin_toolkit`、`mcp_toolkit`、`multimodal_toolkit` 或 `function`
 
 `default_config`object
 
@@ -165,6 +165,18 @@ data\[\] Agent 对象字段
 `mcp_server_name`string
 
 MCP 类工具需指定
+
+`name`string
+
+函数名，`type=function` 项返回
+
+`description`string
+
+函数说明，`type=function` 项返回
+
+`parameters`object
+
+函数入参的 JSON Schema，`type=function` 项返回
 
 `mcp_servers`array<object>
 

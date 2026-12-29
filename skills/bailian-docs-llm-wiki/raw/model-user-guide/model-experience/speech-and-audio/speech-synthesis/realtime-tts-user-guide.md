@@ -56,49 +56,44 @@ Java
 <a id="code-code-group-java"></a>
 
 ```java
-import com.alibaba.dashscope.audio.tts.SpeechSynthesisResult;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesisAudioFormat;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesisParam;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesizer;
-import com.alibaba.dashscope.common.ResultCallback;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.SynthesisSession;
+import com.alibaba.dashscope.types.audio.TtsSessionParams;
 import java.io.FileOutputStream;
-import java.nio.ByteBuffer;
 
 public class Main {
-    public static void main(String[] args) throws Exception {
-        Constants.baseWebsocketApiUrl = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
-        try (FileOutputStream audio = new FileOutputStream("output.mp3")) {
-            SpeechSynthesisParam param = SpeechSynthesisParam.builder()
+    public static void main(String[] args) {
+        // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .model("qwen-audio-3.1-tts-flash")
-                .voice("longanhuan_v3.1")
-                .format(SpeechSynthesisAudioFormat.MP3_24000HZ_MONO_256KBPS)
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
                 .build();
-            ResultCallback<SpeechSynthesisResult> callback = new ResultCallback<>() {
-                @Override
-                public void onEvent(SpeechSynthesisResult result) {
-                    ByteBuffer buffer = result.getAudioFrame();
-                    if (buffer != null) {
-                        byte[] bytes = new byte[buffer.remaining()];
-                        buffer.get(bytes);
-                        try { audio.write(bytes); }
-                        catch (Exception e) { throw new RuntimeException(e); }
-                    }
-                }
-                @Override
-                public void onComplete() {}
-                public void onError(Exception e) { e.printStackTrace(); }
-            };
-            SpeechSynthesizer synthesizer = new SpeechSynthesizer(param, callback);
-            try {
+             // 创建语音合成会话（WebSocket双工；首个start()时才建立连接）
+             SynthesisSession session = client.audio().tts().createSession(
+                     TtsSessionParams.builder()
+                             .model("qwen-audio-3.1-tts-flash")
+                             .voice("longanhuan_v3.1")
+                             .format("mp3") // 音频编码格式
+                             .sampleRate(24000) // 采样率
+                             .build())) {
+            try (FileOutputStream audio = new FileOutputStream("output.mp3")) {
+                // 建立WebSocket连接，等待task-started
+                session.start();
+                // 分段发送文本（阻塞返回，音频数据先在会话内缓冲）
                 for (String text : new String[]{"你好，欢迎使用阿里云百炼。", "文本可以分段发送，音频会逐段返回。"}) {
-                    synthesizer.streamingCall(text);
+                    session.sendText(text);
                 }
-                synthesizer.streamingComplete(60000);
-            } finally {
-                synthesizer.getDuplexApi().close(1000, "done");
+                // 结束输入并等待剩余音频返回
+                session.stop();
+                // 拉取模式：逐块取出音频数据，写入本地文件
+                for (byte[] chunk : session.audioChunks()) {
+                    audio.write(chunk, 0, chunk.length);
+                }
             }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 }
@@ -155,49 +150,44 @@ Java
 <a id="code-code-group-2-java"></a>
 
 ```java
-import com.alibaba.dashscope.audio.tts.SpeechSynthesisResult;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesisAudioFormat;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesisParam;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesizer;
-import com.alibaba.dashscope.common.ResultCallback;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.SynthesisSession;
+import com.alibaba.dashscope.types.audio.TtsSessionParams;
 import java.io.FileOutputStream;
-import java.nio.ByteBuffer;
 
 public class Main {
-    public static void main(String[] args) throws Exception {
-        Constants.baseWebsocketApiUrl = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
-        try (FileOutputStream audio = new FileOutputStream("output.mp3")) {
-            SpeechSynthesisParam param = SpeechSynthesisParam.builder()
+    public static void main(String[] args) {
+        // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .model("cosyvoice-v3-flash")
-                .voice("longanyang")
-                .format(SpeechSynthesisAudioFormat.MP3_24000HZ_MONO_256KBPS)
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
                 .build();
-            ResultCallback<SpeechSynthesisResult> callback = new ResultCallback<>() {
-                @Override
-                public void onEvent(SpeechSynthesisResult result) {
-                    ByteBuffer buffer = result.getAudioFrame();
-                    if (buffer != null) {
-                        byte[] bytes = new byte[buffer.remaining()];
-                        buffer.get(bytes);
-                        try { audio.write(bytes); }
-                        catch (Exception e) { throw new RuntimeException(e); }
-                    }
-                }
-                @Override
-                public void onComplete() {}
-                public void onError(Exception e) { e.printStackTrace(); }
-            };
-            SpeechSynthesizer synthesizer = new SpeechSynthesizer(param, callback);
-            try {
+             // 创建语音合成会话（WebSocket双工；首个start()时才建立连接）
+             SynthesisSession session = client.audio().tts().createSession(
+                     TtsSessionParams.builder()
+                             .model("cosyvoice-v3-flash")
+                             .voice("longanyang")
+                             .format("mp3") // 音频编码格式
+                             .sampleRate(24000) // 采样率
+                             .build())) {
+            try (FileOutputStream audio = new FileOutputStream("output.mp3")) {
+                // 建立WebSocket连接，等待task-started
+                session.start();
+                // 分段发送文本（阻塞返回，音频数据先在会话内缓冲）
                 for (String text : new String[]{"你好，欢迎使用阿里云百炼。", "文本可以分段发送，音频会逐段返回。"}) {
-                    synthesizer.streamingCall(text);
+                    session.sendText(text);
                 }
-                synthesizer.streamingComplete(60000);
-            } finally {
-                synthesizer.getDuplexApi().close(1000, "done");
+                // 结束输入并等待剩余音频返回
+                session.stop();
+                // 拉取模式：逐块取出音频数据，写入本地文件
+                for (byte[] chunk : session.audioChunks()) {
+                    audio.write(chunk, 0, chunk.length);
+                }
             }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 }
@@ -336,7 +326,7 @@ qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、q
 -   **复刻音色**：通过指令控制参数 `instruction` 指定方言。
     
 
-对于支持方言指令的音色，在初始化 `SpeechSynthesizer` 时传入 `instruction="请讲上海话。"`，可将中文文本合成为上海话。
+对于支持方言指令的音色，创建会话时在 `TtsSessionParams` 中传入 `instruction("请讲上海话。")`，可将中文文本合成为上海话。
 
 <a id="cosyvoice-3"></a>
 
@@ -503,7 +493,7 @@ with client.audio.tts.connect(
 | 调用方式 | 版本要求 | 使用方法 |
 | --- | --- | --- |
 | Python SDK | 2.0.1 及以上版本 | 调用会话对象的 `session.cancel()`（`client.audio.tts.connect` 返回的会话）。 |
-| Java SDK | 2.22.26 及以上版本 | 调用 `SpeechSynthesizer.streamingCancel()`。 |
+| Java SDK | 3.0.0 及以上版本 | 调用会话对象的 `session.cancel()`（`client.audio().tts().createSession` 返回的会话）。 |
 | WebSocket 原始协议 | 无需 SDK | 发送 `finish-task` 事件，并在 `input` 中设置 `directive=cancel`。 |
 
 <a id="支持模型"></a>

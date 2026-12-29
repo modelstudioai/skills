@@ -17,6 +17,7 @@
       "description": "MiniMax H3 是一个通用型全模态生成系统。它能够统一理解由文本、图像、视频和音频构成的多模态上下文，并可生成最高 2K 分辨率、最长 15 秒、带有原生立体声音频的视频。得益于以任务泛化为导向的系统设计，H3 在预训练阶段便已具备广泛的多模态上下文理解与生成能力，因此能够出色地遵循复杂的多模态指令。",
       "features": [],
       "provider": "mini-max",
+      "deploymentMethods": {},
       "model": "MiniMax/MiniMax-H3",
       "prices": [
         {

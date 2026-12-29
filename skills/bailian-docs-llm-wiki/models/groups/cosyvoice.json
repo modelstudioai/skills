@@ -15,6 +15,7 @@
       "collectionTag": "",
       "features": [],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "cosyvoice-v3.5-flash",
       "prices": [
         {
@@ -69,6 +70,7 @@
       "description": "CosyVoice-v3.5-Plus是通义实验室CosyVoice系列的超高表现力语音合成大模型。对声音克隆和声音设计的语音合成效果进行全面升级，确保说话人高相似度的前提下，支持free-style指令控制，合成风格丰富多样。较之前版本大幅减少首包延迟，同时提高发音准确率，改善韵律和音质。支持跨多语种（中、英、德、法、俄、日、韩、葡、泰、印尼、越南）超自然听感实时语音合成。",
       "features": [],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "cosyvoice-v3.5-plus",
       "prices": [
         {
@@ -123,6 +125,7 @@
       "description": "合成能力：CosyVoice-v3-Flash是通义实验室CosyVoice系列最新版高性能的语音合成大模型，较之前版本在自然度、音质、韵律、情感表现力上有更好的表现。该模型支持文本至语音的实时流式合成。克隆能力：CosyVoice-v3-Flash也是通义实验室CosyVoice系列最新版的语音克隆大模型，较之前版本提升了发音准确性、音色相似度，并且增加了更多小语种支持（德、西、法、意、俄）。仅需提供5-20s的参考音频，即可迅速生成高度相似且听感自然的定制声音。",
       "features": [],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "cosyvoice-v3-flash",
       "prices": [
         {
@@ -175,6 +178,7 @@
       "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "cosyvoice-v3-plus",
       "prices": [
         {
@@ -233,6 +237,7 @@
       "description": "cosyvoice-V2是通义实验室依托大规模预训练语言模型，在深度融合文本理解和语音生成的新一代生成式语音合成大模型，支持文本至语音的实时流式合成。",
       "features": [],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "cosyvoice-v2",
       "prices": [
         {

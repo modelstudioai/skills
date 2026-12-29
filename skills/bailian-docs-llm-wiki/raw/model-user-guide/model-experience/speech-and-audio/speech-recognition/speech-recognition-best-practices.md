@@ -131,7 +131,7 @@ Qwen3-ASR-Realtime 使用会话协议，会话结束后需主动断开连接；�
 ### 处理空闲与失败连接
 
 -   任务结束后约 60 秒没有新任务，连接会自动断开。长时间空闲后应重新建立连接。
--   任务失败、网络中断或协议异常后，主动关闭旧连接并重新创建识别对象；池化对象应废弃，不归还为可用对象。
+-   任务失败、网络中断或协议异常后，主动关闭旧连接并重新创建识别会话；池化的会话应废弃，不归还为可用对象。
 -   应用退出或停止提供识别服务时，关闭对象池及其持有的连接。
 
 <a id="处理任务中的长时间静音"></a>
@@ -150,7 +150,7 @@ Qwen3-ASR-Realtime 使用会话协议，会话结束后需主动断开连接；�
 
 ## 配置 Java 并发处理
 
-并发识别时，每个正在运行的任务独占一个 `Recognition` 对象，任务成功结束后再归还。以下示例基于 Commons Pool 2 自行管理识别对象，不需要为每次调用重新创建对象池。
+并发识别时，每个正在运行的任务独占一个 `RecognitionSession` 识别会话，任务成功结束后再归还；会话归还后可被下一个任务再次启动，底层 WebSocket 连接串行复用。以下示例基于 Commons Pool 2 自行管理识别会话，不需要为每次调用重新创建对象池。
 
 <a id="添加依赖"></a>
 
@@ -158,7 +158,7 @@ Qwen3-ASR-Realtime 使用会话协议，会话结束后需主动断开连接；�
 
 ### 添加依赖
 
-先完成[获取 API Key](../../../../model-api-reference/preparations/get-api-key.md)和[安装 SDK](../../../../model-api-reference/preparations/install-sdk.md)。本节完整示例要求 DashScope Java SDK 2.18.0 及以上。以下依赖配置使用 DashScope Java SDK 2.23.2、Commons Pool 2.12.0：
+先完成[获取 API Key](../../../../model-api-reference/preparations/get-api-key.md)和[安装 SDK](../../../../model-api-reference/preparations/install-sdk.md)。本节完整示例要求 DashScope Java SDK 3.0.0 及以上。以下依赖配置使用 DashScope Java SDK 3.0.0、Commons Pool 2.12.0：
 
 <a id="sec-tabs-2"></a>
 
@@ -174,7 +174,7 @@ Qwen3-ASR-Realtime 使用会话协议，会话结束后需主动断开连接；�
 <dependency>
     <groupId>com.alibaba</groupId>
     <artifactId>dashscope-sdk-java</artifactId>
-    <version>2.23.2</version>
+    <version>3.0.0</version>
 </dependency>
 <dependency>
     <groupId>org.apache.commons</groupId>
@@ -193,7 +193,7 @@ Qwen3-ASR-Realtime 使用会话协议，会话结束后需主动断开连接；�
 
 ```groovy
 dependencies {
-    implementation 'com.alibaba:dashscope-sdk-java:2.23.2'
+    implementation 'com.alibaba:dashscope-sdk-java:3.0.0'
     implementation 'org.apache.commons:commons-pool2:2.12.0'
 }
 ```
@@ -204,14 +204,15 @@ dependencies {
 
 ### 区分连接、对象和请求容量
 
-以下三个 `DASHSCOPE_` 环境变量由 SDK 读取，需在进程启动前设置；`RECOGNITION_OBJECTPOOL_SIZE` 由本文示例代码读取。
+以下四个 `DASHSCOPE_` 环境变量由 SDK 读取，需在进程启动前设置；`RECOGNITION_OBJECTPOOL_SIZE` 由本文示例代码读取。
 
 | 环境变量 | 默认值 | 作用 |
 | --- | --- | --- |
-| `DASHSCOPE_CONNECTION_POOL_SIZE` | 32 | SDK 共享 OkHttp 客户端保留的空闲 HTTP 连接数。 |
-| `DASHSCOPE_MAXIMUM_ASYNC_REQUESTS` | 32 | SDK 异步请求的并发调度容量，超过容量的请求等待调度。 |
-| `DASHSCOPE_MAXIMUM_ASYNC_REQUESTS_PER_HOST` | 32 | 同一主机的异步请求调度容量。 |
-| `RECOGNITION_OBJECTPOOL_SIZE` | 500 | 本文示例允许同时持有的识别对象总数，由 Commons Pool 的 `maxTotal` 控制。 |
+| `DASHSCOPE_HTTP_MAX_CONNECTIONS` | 100 | SDK 共享 OkHttp 客户端的并发调度容量，超过容量的请求等待调度。 |
+| `DASHSCOPE_HTTP_MAX_REQUESTS_PER_HOST` | 20 | 同一主机的异步请求调度容量。 |
+| `DASHSCOPE_HTTP_MAX_KEEPALIVE_CONNECTIONS` | 20 | SDK 共享 OkHttp 客户端保留的空闲 HTTP 连接数。 |
+| `DASHSCOPE_HTTP_KEEPALIVE_EXPIRY` | 5 | 空闲连接的保活时长（秒）。 |
+| `RECOGNITION_OBJECTPOOL_SIZE` | 500 | 本文示例允许同时持有的识别会话总数。 |
 
 > **说明**
 >
@@ -247,22 +248,21 @@ Paraformer 配置参考
 
 对象池的完整生命周期如下。达到 `maxTotal` 且没有空闲对象时，本例的 `borrowObject` 等待对象归还；对象按需创建，并在发起识别请求时建立 WebSocket 连接。
 
-1.  借用一个 `Recognition` 对象，启动识别并发送音频。
-2.  发送结束指令并等待完成确认；异步调用同时检查错误回调。
-3.  成功完成后调用 `returnObject`，让后续任务复用该对象。
-4.  失败或中断时调用 `invalidateObject`；工厂的 `destroyObject` 主动关闭连接。
-5.  所有任务结束后关闭对象池，释放空闲对象持有的连接。
+1.  借用一个 `RecognitionSession` 会话，启动识别并发送音频。
+2.  发送结束指令并限时等待完成确认；任务失败或协议异常会以异常抛出。
+3.  成功完成后调用 `returnObject`，让后续任务复用该会话。
+4.  失败或中断时调用 `invalidateObject`；工厂的 `destroyObject` 主动关闭会话。
+5.  所有任务结束后关闭对象池，释放空闲会话持有的连接。
 
 将以下代码保存为 `RecognitionPoolExample.java`。准备 16 kHz、16-bit、单声道 PCM 文件 `asr-example.pcm`，配置 `DASHSCOPE_API_KEY`，并将代码中的业务空间和地址替换为对应地域的配置（参见[接入地址](../../../get-started-with-models/regions.md)）。示例启动 3 个工作线程，处理 9 个识别任务。
 
 <a id="code-block-8"></a>
 
 ```java
-import com.alibaba.dashscope.audio.asr.recognition.Recognition;
-import com.alibaba.dashscope.audio.asr.recognition.RecognitionParam;
-import com.alibaba.dashscope.audio.asr.recognition.RecognitionResult;
-import com.alibaba.dashscope.common.ResultCallback;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.RecognitionSession;
+import com.alibaba.dashscope.types.audio.AsrResult;
+import com.alibaba.dashscope.types.audio.AsrSessionParams;
 import org.apache.commons.pool2.BasePooledObjectFactory;
 import org.apache.commons.pool2.PooledObject;
 import org.apache.commons.pool2.impl.DefaultPooledObject;
@@ -278,13 +278,10 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class RecognitionPoolExample {
     private static final int SAMPLE_RATE = 16000;
@@ -293,7 +290,7 @@ public class RecognitionPoolExample {
 
     private static final int WORKERS = 3;
     private static final int TASKS = 9;
-    private static final int COMPLETION_TIMEOUT_SECONDS = 60;
+    private static final Duration COMPLETION_TIMEOUT = Duration.ofSeconds(60);
 
     public static void main(String[] args) {
         int exitCode = 0;
@@ -312,9 +309,6 @@ public class RecognitionPoolExample {
         if (apiKey == null || apiKey.isEmpty()) {
             throw new IllegalArgumentException("Set DASHSCOPE_API_KEY first");
         }
-        // Replace {WorkspaceId} with the workspace ID for the endpoint region.
-        Constants.baseWebsocketApiUrl =
-                "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
         Path audio = Paths.get(args.length == 0 ? "asr-example.pcm" : args[0]);
         if (!Files.isReadable(audio)) {
             throw new IllegalArgumentException("Audio file is not readable: " + audio);
@@ -324,136 +318,116 @@ public class RecognitionPoolExample {
         if (capacity <= 0) {
             throw new IllegalArgumentException("Pool size must be positive");
         }
-        GenericObjectPoolConfig<Recognition> config = new GenericObjectPoolConfig<>();
-        config.setMaxTotal(capacity);
-        config.setMaxIdle(capacity);
-        config.setBlockWhenExhausted(true);
-        config.setMinIdle(0);
+        // Replace {WorkspaceId} with the workspace ID for the endpoint region.
+        try (DashScopeClient client = DashScopeClient.builder()
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .apiKey(apiKey)
+                .build()) {
+            GenericObjectPoolConfig<RecognitionSession> config = new GenericObjectPoolConfig<>();
+            config.setMaxTotal(capacity);
+            config.setMaxIdle(capacity);
+            config.setBlockWhenExhausted(true);
+            config.setMinIdle(0);
 
-        GenericObjectPool<Recognition> pool =
-                new GenericObjectPool<>(new RecognitionFactory(), config);
-        ExecutorService executor = Executors.newFixedThreadPool(WORKERS);
-        ExecutorService completionExecutor = Executors.newFixedThreadPool(WORKERS);
-        try {
-            List<Callable<Void>> tasks = new ArrayList<>();
-            for (int i = 0; i < TASKS; i++) {
-                tasks.add(() -> {
-                    recognize(pool, audio, apiKey, completionExecutor);
-                    return null;
-                });
-            }
-            // Wait for every task, then propagate any task failure.
-            List<Future<Void>> results = executor.invokeAll(tasks);
-            for (Future<Void> result : results) {
-                result.get();
-            }
-        } finally {
-            executor.shutdown();
-            completionExecutor.shutdownNow();
+            GenericObjectPool<RecognitionSession> pool =
+                    new GenericObjectPool<>(new RecognitionSessionFactory(client), config);
+            ExecutorService executor = Executors.newFixedThreadPool(WORKERS);
             try {
-                if (!executor.awaitTermination(1, TimeUnit.MINUTES)) {
-                    executor.shutdownNow();
+                List<Callable<Void>> tasks = new ArrayList<>();
+                for (int i = 0; i < TASKS; i++) {
+                    tasks.add(() -> {
+                        recognize(pool, audio);
+                        return null;
+                    });
                 }
-                if (!completionExecutor.awaitTermination(1, TimeUnit.MINUTES)) {
-                    completionExecutor.shutdownNow();
+                // Wait for every task, then propagate any task failure.
+                List<Future<Void>> results = executor.invokeAll(tasks);
+                for (Future<Void> result : results) {
+                    result.get();
                 }
             } finally {
-                pool.close();
-                System.out.printf("Pool closed: created=%d, destroyed=%d, active=%d, idle=%d%n",
-                        pool.getCreatedCount(), pool.getDestroyedCount(),
-                        pool.getNumActive(), pool.getNumIdle());
+                executor.shutdown();
+                try {
+                    if (!executor.awaitTermination(1, TimeUnit.MINUTES)) {
+                        executor.shutdownNow();
+                    }
+                } finally {
+                    pool.close();
+                    System.out.printf("Pool closed: created=%d, destroyed=%d, active=%d, idle=%d%n",
+                            pool.getCreatedCount(), pool.getDestroyedCount(),
+                            pool.getNumActive(), pool.getNumIdle());
+                }
             }
         }
     }
 
-    private static void recognize(GenericObjectPool<Recognition> pool,
-                                  Path audio, String apiKey,
-                                  ExecutorService completionExecutor) throws Exception {
+    private static void recognize(GenericObjectPool<RecognitionSession> pool,
+                                  Path audio) throws Exception {
         // Example timeout; adjust it to the application's queueing policy.
-        Recognition recognizer = pool.borrowObject(Duration.ofSeconds(30));
+        RecognitionSession session = pool.borrowObject(Duration.ofSeconds(30));
         boolean reusable = false;
-        AtomicReference<Exception> failure = new AtomicReference<>();
-        CountDownLatch completed = new CountDownLatch(1);
         try (InputStream input = Files.newInputStream(audio)) {
-            RecognitionParam param = RecognitionParam.builder()
-                    .model("qwen-audio-3.1-asr-flash-streaming")
-                    .apiKey(apiKey).format("pcm").sampleRate(SAMPLE_RATE).build();
-            ResultCallback<RecognitionResult> callback = new ResultCallback<RecognitionResult>() {
-                @Override
-                public void onEvent(RecognitionResult result) {
-                    if (result.isSentenceEnd() && result.getSentence() != null) {
-                        System.out.println(result.getSentence().getText());
-                    }
-                }
-
-                @Override
-                public void onComplete() {
-                    completed.countDown();
-                }
-
-                @Override
-                public void onError(Exception error) {
-                    failure.set(error);
-                    completed.countDown();
-                }
-            };
-            recognizer.call(param, callback);
+            // 发送 run-task 并阻塞等待 task-started
+            session.start();
             byte[] buffer = new byte[CHUNK_BYTES];
             int count;
             while ((count = input.read(buffer)) != -1) {
-                if (failure.get() != null) {
-                    throw failure.get();
-                }
-                recognizer.sendAudioFrame(ByteBuffer.wrap(buffer, 0, count));
+                session.sendAudioFrame(ByteBuffer.wrap(buffer, 0, count));
                 Thread.sleep(CHUNK_MS);
                 buffer = new byte[CHUNK_BYTES];
             }
-            // stop() blocks in the SDK, so apply the deadline to the stop call itself.
-            long deadline = System.nanoTime()
-                    + TimeUnit.SECONDS.toNanos(COMPLETION_TIMEOUT_SECONDS);
-            Future<?> stopTask = completionExecutor.submit(recognizer::stop);
-            try {
-                stopTask.get(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
-                long remaining = Math.max(0, deadline - System.nanoTime());
-                if (!completed.await(remaining, TimeUnit.NANOSECONDS)) {
-                    throw new TimeoutException("Timed out waiting for task completion");
+            // 结束音频输入：finish-task 并限时等待 task-finished（任务失败时 stop/results 会抛出异常）
+            session.stop(COMPLETION_TIMEOUT);
+            // 拉取识别结果，打印每个完整句子的文本
+            for (AsrResult result : session.results()) {
+                AsrResult.Sentence sentence = result.getSentence();
+                if (sentence != null && Boolean.TRUE.equals(sentence.getSentenceEnd())) {
+                    System.out.println(sentence.getText());
                 }
-            } finally {
-                stopTask.cancel(true);
-            }
-            if (failure.get() != null) {
-                throw failure.get();
             }
             reusable = true;
             System.out.printf("Completed: request_id=%s, first_packet_ms=%d, last_packet_ms=%d%n",
-                    recognizer.getLastRequestId(), recognizer.getFirstPackageDelay(),
-                    recognizer.getLastPackageDelay());
+                    session.getRequestId(),
+                    session.getFirstPackageDelay() == null ? -1 : session.getFirstPackageDelay().toMillis(),
+                    session.getLastPackageDelay() == null ? -1 : session.getLastPackageDelay().toMillis());
         } finally {
             if (reusable) {
-                pool.returnObject(recognizer);
+                // 会话归还后，下一个任务可在其上再次 start()，串行复用底层连接
+                pool.returnObject(session);
             } else {
-                // destroyObject closes the connection before discarding the object.
-                pool.invalidateObject(recognizer);
+                // destroyObject closes the session before discarding the object.
+                pool.invalidateObject(session);
             }
         }
     }
 
-    private static class RecognitionFactory extends BasePooledObjectFactory<Recognition> {
-        @Override
-        public Recognition create() {
-            return new Recognition();
+    private static class RecognitionSessionFactory
+            extends BasePooledObjectFactory<RecognitionSession> {
+        private final DashScopeClient client;
+
+        RecognitionSessionFactory(DashScopeClient client) {
+            this.client = client;
         }
 
         @Override
-        public PooledObject<Recognition> wrap(Recognition recognizer) {
-            return new DefaultPooledObject<>(recognizer);
+        public RecognitionSession create() {
+            return client.audio().asr().createSession(
+                    AsrSessionParams.builder()
+                            .model("qwen-audio-3.1-asr-flash-streaming")
+                            .format("pcm")
+                            .sampleRate(SAMPLE_RATE)
+                            .build());
         }
 
         @Override
-        public void destroyObject(PooledObject<Recognition> object) {
-            if (object.getObject().getDuplexApi() != null) {
-                object.getObject().getDuplexApi().close(1000, "pool cleanup");
-            }
+        public PooledObject<RecognitionSession> wrap(RecognitionSession session) {
+            return new DefaultPooledObject<>(session);
+        }
+
+        @Override
+        public void destroyObject(PooledObject<RecognitionSession> object) {
+            object.getObject().close();
         }
     }
 }

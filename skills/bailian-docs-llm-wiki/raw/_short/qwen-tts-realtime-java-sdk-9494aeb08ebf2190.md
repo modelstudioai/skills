@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-tts-realtime-java-sdk
 
 ## 前提条件
 
-DashScope Java SDK 版本需要不低于2.22.7。
+DashScope Java SDK 版本需要不低于3.0.0。
 
 <a id="快速开始"></a>
 
@@ -22,32 +22,38 @@ DashScope Java SDK 版本需要不低于2.22.7。
 
 ## 快速开始
 
+Java SDK 3.x 中，Qwen-TTS 系列模型统一通过 HTTP 接口调用：`client.audio().tts().stream(...)`（流式合成，边生成边返回音频块）或 `client.audio().tts().synthesize(...)`（一次性合成）。旧版 2.x 基于 WebSocket 双工会话的调用方式（`updateSession`/`appendText`/`commit`接口与`server_commit`/`commit`两种提交模式）已迁入 SDK 的 legacy 包，SDK 4.0 将移除，请按下述示例迁移。
+
+与旧版 2.x 的语义差异：
+
+-   文本输入：3.x 不再支持逐句`appendText`/`commit`（含 server\_commit 模式下的服务端自动断句），整段文本通过`text`参数一次性传入，音频流式返回；若业务必须使用 WebSocket 逐句输入语义，Qwen-TTS 家族在 3.x 暂无等价形态（`tts().createSession` 的 WebSocket 双工会话属于 CosyVoice 家族的任务协议，不能用作 Qwen-TTS 的替代）。
+-   结果获取：3.x 无旧版的事件回调接口（`onEvent`/`onClose`等），流式结果通过`ResponseStream`迭代读取，一次性结果通过`TtsSynthesisResult`获取。
+-   音频数据：`ResponseStream`直接返回原始音频字节，无需再对 Base64 字符串解码。
+
 <a id="fig-code-group"></a>
 
-<a id="fig-code-group-server-commit模式-tab"></a>
+<a id="fig-code-group-流式合成-tab"></a>
 
-server commit模式
+流式合成
 
-<a id="code-code-group-server-commit模式"></a>
+<a id="code-code-group-流式合成"></a>
 
 ```java
-import com.alibaba.dashscope.audio.qwen_tts_realtime.*;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.google.gson.JsonObject;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.audio.TtsSynthesizeParams;
+import com.alibaba.dashscope.types.common.ResponseStream;
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.DataLine;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.DataLine;
-import javax.sound.sampled.AudioSystem;
-import java.io.*;
-import java.util.Base64;
-import java.util.Queue;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 public class Main {
+    // 待合成的多句文本（3.x 中整段提交，SDK 流式返回音频）
     static String[] textToSynthesize = {
             "对吧~我就特别喜欢这种超市",
             "尤其是过年的时候",
@@ -56,475 +62,195 @@ public class Main {
             "超级超级开心！",
             "想买好多好多的东西呢！"
     };
-    public static QwenTtsRealtimeAudioFormat ttsFormat = QwenTtsRealtimeAudioFormat.PCM_24000HZ_MONO_16BIT;
+    static int sampleRate = 24000;
+    static String audioFormat = "pcm";
 
-    // 实时PCM音频播放器类
+    // 实时PCM音频播放器：边接收音频块边播放，并累计音频用于保存完整文件
     public static class RealtimePcmPlayer {
-        private int sampleRate;
-        private SourceDataLine line;
-        private AudioFormat audioFormat;
-        private Thread decoderThread;
-        private Thread playerThread;
-        private AtomicBoolean stopped = new AtomicBoolean(false);
-        private Queue<String> b64AudioBuffer = new ConcurrentLinkedQueue<>();
-        private Queue<byte[]> RawAudioBuffer = new ConcurrentLinkedQueue<>();
-        private ByteArrayOutputStream totalAudioStream = new ByteArrayOutputStream();
+        private final SourceDataLine line;
+        private final ByteArrayOutputStream totalAudioStream = new ByteArrayOutputStream();
 
         // 构造函数初始化音频格式和音频线路
         public RealtimePcmPlayer(int sampleRate) throws LineUnavailableException {
-            this.sampleRate = sampleRate;
-            this.audioFormat = new AudioFormat(this.sampleRate, 16, 1, true, false);
+            AudioFormat audioFormat = new AudioFormat(sampleRate, 16, 1, true, false);
             DataLine.Info info = new DataLine.Info(SourceDataLine.class, audioFormat);
             line = (SourceDataLine) AudioSystem.getLine(info);
             line.open(audioFormat);
             line.start();
-            decoderThread = new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    while (!stopped.get()) {
-                        String b64Audio = b64AudioBuffer.poll();
-                        if (b64Audio != null) {
-                            byte[] rawAudio = Base64.getDecoder().decode(b64Audio);
-                            RawAudioBuffer.add(rawAudio);
-                            // 将音频数据写入 totalAudioStream
-                            try {
-                                totalAudioStream.write(rawAudio);
-                            } catch (IOException e) {
-                                throw new RuntimeException(e);
-                            }
-                        } else {
-                            try {
-                                Thread.sleep(100);
-                            } catch (InterruptedException e) {
-                                throw new RuntimeException(e);
-                            }
-                        }
-                    }
-                }
-            });
-            playerThread = new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    while (!stopped.get()) {
-                        byte[] rawAudio = RawAudioBuffer.poll();
-                        if (rawAudio != null) {
-                            try {
-                                playChunk(rawAudio);
-                            } catch (IOException e) {
-                                throw new RuntimeException(e);
-                            } catch (InterruptedException e) {
-                                throw new RuntimeException(e);
-                            }
-                        } else {
-                            try {
-                                Thread.sleep(100);
-                            } catch (InterruptedException e) {
-                                throw new RuntimeException(e);
-                            }
-                        }
-                    }
-                }
-            });
-            decoderThread.start();
-            playerThread.start();
         }
 
-        // 播放一个音频块并阻塞直到播放完成
-        private void playChunk(byte[] chunk) throws IOException, InterruptedException {
-            if (chunk == null || chunk.length == 0) return;
-
-            int bytesWritten = 0;
-            while (bytesWritten < chunk.length) {
-                bytesWritten += line.write(chunk, bytesWritten, chunk.length - bytesWritten);
+        // 播放一个音频块（stream 返回原始音频字节，无需 Base64 解码）
+        public void write(byte[] chunk) {
+            if (chunk == null || chunk.length == 0) {
+                return;
             }
-            int audioLength = chunk.length / (this.sampleRate*2/1000);
-            // 等待缓冲区中的音频播放完成
-            Thread.sleep(audioLength - 10);
+            line.write(chunk, 0, chunk.length);
+            totalAudioStream.write(chunk, 0, chunk.length);
         }
 
-        public void write(String b64Audio) {
-            b64AudioBuffer.add(b64Audio);
-        }
-
-        public void cancel() {
-            b64AudioBuffer.clear();
-            RawAudioBuffer.clear();
-        }
-
-        public void waitForComplete() throws InterruptedException {
-            while (!b64AudioBuffer.isEmpty() || !RawAudioBuffer.isEmpty()) {
-                Thread.sleep(100);
-            }
+        // 等待缓冲区中的音频播放完成
+        public void waitForComplete() {
             line.drain();
         }
 
-        public void shutdown() throws InterruptedException, IOException {
-            stopped.set(true);
-            decoderThread.join();
-            playerThread.join();
-
-            // 保存完整音频文件
-            File file = new File("TotalAudio_"+ttsFormat.getSampleRate()+"."+ttsFormat.getFormat());
+        // 关闭播放器并保存完整音频文件
+        public void shutdown() throws IOException {
+            line.close();
+            File file = new File("TotalAudio_" + sampleRate + "." + audioFormat);
             try (FileOutputStream fos = new FileOutputStream(file)) {
                 fos.write(totalAudioStream.toByteArray());
-            }
-
-            if (line != null && line.isRunning()) {
-                line.drain();
-                line.close();
             }
         }
     }
 
-    public static void main(String[] args) throws InterruptedException, LineUnavailableException, IOException {
-        QwenTtsRealtimeParam param = QwenTtsRealtimeParam.builder()
-                .model("qwen3-tts-flash-realtime")
-                // 以下为华北2（北京）地域的配置。
-                .url("wss://dashscope.aliyuncs.com/api-ws/v1/realtime")
-                // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                .apikey(System.getenv("DASHSCOPE_API_KEY"))
-                .build();
-        AtomicReference<CountDownLatch> completeLatch = new AtomicReference<>(new CountDownLatch(1));
-        final AtomicReference<QwenTtsRealtime> qwenTtsRef = new AtomicReference<>(null);
-
+    public static void main(String[] args) throws LineUnavailableException, IOException {
         // 创建实时音频播放器实例
-        RealtimePcmPlayer audioPlayer = new RealtimePcmPlayer(24000);
+        RealtimePcmPlayer audioPlayer = new RealtimePcmPlayer(sampleRate);
 
-        QwenTtsRealtime qwenTtsRealtime = new QwenTtsRealtime(param, new QwenTtsRealtimeCallback() {
-            @Override
-            public void onOpen() {
-                // 连接建立时的处理
-            }
-            @Override
-            public void onEvent(JsonObject message) {
-                String type = message.get("type").getAsString();
-                switch(type) {
-                    case "session.created":
-                        // 会话创建时的处理
-                        if (message.has("session")) {
-                            String eventId = message.get("event_id").getAsString();
-                            String sessionId = message.get("session").getAsJsonObject().get("id").getAsString();
-                            System.out.println("[onEvent] session.created, session_id: "
-                                    + sessionId + ", event_id: " + eventId);
-                        }
-                        break;
-                    case "response.audio.delta":
-                        String recvAudioB64 = message.get("delta").getAsString();
-                        // 实时播放音频
-                        audioPlayer.write(recvAudioB64);
-                        break;
-                    case "response.done":
-                        // 响应完成时的处理
-                        break;
-                    case "session.finished":
-                        // 会话结束时的处理
-                        completeLatch.get().countDown();
-                    default:
-                        break;
-                }
-            }
-            @Override
-            public void onClose(int code, String reason) {
-                // 连接关闭时的处理
-            }
-        });
-        qwenTtsRef.set(qwenTtsRealtime);
-        try {
-            qwenTtsRealtime.connect();
-        } catch (NoApiKeyException e) {
-            throw new RuntimeException(e);
-        }
-        QwenTtsRealtimeConfig config = QwenTtsRealtimeConfig.builder()
-                .voice("Cherry")
-                .responseFormat(ttsFormat)
-                .mode("server_commit")
+        // 多句文本拼接为整段输入（3.x 不再逐句 append/commit）
+        String text = String.join("", textToSynthesize);
+
+        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+        try (DashScopeClient client = DashScopeClient.builder()
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                // 默认为华北2（北京）地域，新加坡地域使用 .region("ap-southeast-1")
                 .build();
-        qwenTtsRealtime.updateSession(config);
-        for (String text:textToSynthesize) {
-            qwenTtsRealtime.appendText(text);
-            Thread.sleep(100);
+             // 流式合成：边生成边返回音频块
+             ResponseStream<byte[]> stream = client.audio().tts().stream(
+                     TtsSynthesizeParams.builder()
+                             .model("qwen3-tts-flash-realtime")
+                             .voice("Cherry")
+                             .text(text)
+                             .format(audioFormat)
+                             .sampleRate(sampleRate)
+                             .build())) {
+            for (byte[] chunk : stream) {
+                // 实时播放音频
+                audioPlayer.write(chunk);
+            }
         }
-        qwenTtsRealtime.finish();
-        completeLatch.get().await();
-        qwenTtsRealtime.close();
 
         // 等待音频播放完成并关闭播放器
         audioPlayer.waitForComplete();
         audioPlayer.shutdown();
-        System.exit(0);
     }
 }
 ```
 
-<a id="fig-code-group-commit模式-tab"></a>
+<a id="fig-code-group-交互式合成-tab"></a>
 
-commit模式
+交互式合成
 
-<a id="code-code-group-commit模式"></a>
+<a id="code-code-group-交互式合成"></a>
 
 ```java
-import com.alibaba.dashscope.audio.qwen_tts_realtime.*;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.google.gson.JsonObject;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.audio.TtsSynthesizeParams;
+import com.alibaba.dashscope.types.common.ResponseStream;
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.DataLine;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
-import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.DataLine;
-import javax.sound.sampled.AudioSystem;
-import java.io.*;
-import java.util.Base64;
-import java.util.Queue;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.Scanner;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class Main {
-    public static QwenTtsRealtimeAudioFormat ttsFormat = QwenTtsRealtimeAudioFormat.PCM_24000HZ_MONO_16BIT;
-    // 实时PCM音频播放器类
+    static int sampleRate = 24000;
+    static String audioFormat = "pcm";
+
+    // 实时PCM音频播放器（与“流式合成”示例相同）
     public static class RealtimePcmPlayer {
-        private int sampleRate;
-        private SourceDataLine line;
-        private AudioFormat audioFormat;
-        private Thread decoderThread;
-        private Thread playerThread;
-        private AtomicBoolean stopped = new AtomicBoolean(false);
-        private Queue<String> b64AudioBuffer = new ConcurrentLinkedQueue<>();
-        private Queue<byte[]> RawAudioBuffer = new ConcurrentLinkedQueue<>();
-        private ByteArrayOutputStream totalAudioStream = new ByteArrayOutputStream();
+        private final SourceDataLine line;
+        private final ByteArrayOutputStream totalAudioStream = new ByteArrayOutputStream();
 
         // 构造函数初始化音频格式和音频线路
         public RealtimePcmPlayer(int sampleRate) throws LineUnavailableException {
-            this.sampleRate = sampleRate;
-            this.audioFormat = new AudioFormat(this.sampleRate, 16, 1, true, false);
+            AudioFormat audioFormat = new AudioFormat(sampleRate, 16, 1, true, false);
             DataLine.Info info = new DataLine.Info(SourceDataLine.class, audioFormat);
             line = (SourceDataLine) AudioSystem.getLine(info);
             line.open(audioFormat);
             line.start();
-            decoderThread = new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    while (!stopped.get()) {
-                        String b64Audio = b64AudioBuffer.poll();
-                        if (b64Audio != null) {
-                            byte[] rawAudio = Base64.getDecoder().decode(b64Audio);
-                            RawAudioBuffer.add(rawAudio);
-                            // 将音频数据写入 totalAudioStream
-                            try {
-                                totalAudioStream.write(rawAudio);
-                            } catch (IOException e) {
-                                throw new RuntimeException(e);
-                            }
-                        } else {
-                            try {
-                                Thread.sleep(100);
-                            } catch (InterruptedException e) {
-                                throw new RuntimeException(e);
-                            }
-                        }
-                    }
-                }
-            });
-            playerThread = new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    while (!stopped.get()) {
-                        byte[] rawAudio = RawAudioBuffer.poll();
-                        if (rawAudio != null) {
-                            try {
-                                playChunk(rawAudio);
-                            } catch (IOException e) {
-                                throw new RuntimeException(e);
-                            } catch (InterruptedException e) {
-                                throw new RuntimeException(e);
-                            }
-                        } else {
-                            try {
-                                Thread.sleep(100);
-                            } catch (InterruptedException e) {
-                                throw new RuntimeException(e);
-                            }
-                        }
-                    }
-                }
-            });
-            decoderThread.start();
-            playerThread.start();
         }
 
-        // 播放一个音频块并阻塞直到播放完成
-        private void playChunk(byte[] chunk) throws IOException, InterruptedException {
-            if (chunk == null || chunk.length == 0) return;
-
-            int bytesWritten = 0;
-            while (bytesWritten < chunk.length) {
-                bytesWritten += line.write(chunk, bytesWritten, chunk.length - bytesWritten);
+        // 播放一个音频块（stream 返回原始音频字节，无需 Base64 解码）
+        public void write(byte[] chunk) {
+            if (chunk == null || chunk.length == 0) {
+                return;
             }
-            int audioLength = chunk.length / (this.sampleRate*2/1000);
-            // 等待缓冲区中的音频播放完成
-            Thread.sleep(audioLength - 10);
+            line.write(chunk, 0, chunk.length);
+            totalAudioStream.write(chunk, 0, chunk.length);
         }
 
-        public void write(String b64Audio) {
-            b64AudioBuffer.add(b64Audio);
-        }
-
-        public void cancel() {
-            b64AudioBuffer.clear();
-            RawAudioBuffer.clear();
-        }
-
-        public void waitForComplete() throws InterruptedException {
-            // 等待所有缓冲区中的音频数据播放完成
-            while (!b64AudioBuffer.isEmpty() || !RawAudioBuffer.isEmpty()) {
-                Thread.sleep(100);
-            }
-            // 等待音频线路播放完成
+        // 等待缓冲区中的音频播放完成
+        public void waitForComplete() {
             line.drain();
         }
 
-        public void shutdown() throws InterruptedException {
-            stopped.set(true);
-            decoderThread.join();
-            playerThread.join();
-            // 保存完整音频文件
-            File file = new File("TotalAudio_"+ttsFormat.getSampleRate()+"."+ttsFormat.getFormat());
+        // 关闭播放器并保存完整音频文件
+        public void shutdown() throws IOException {
+            line.close();
+            File file = new File("TotalAudio_" + sampleRate + "." + audioFormat);
             try (FileOutputStream fos = new FileOutputStream(file)) {
                 fos.write(totalAudioStream.toByteArray());
-            } catch (FileNotFoundException e) {
-                throw new RuntimeException(e);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-            if (line != null && line.isRunning()) {
-                line.drain();
-                line.close();
             }
         }
     }
 
-    public static void main(String[] args) throws InterruptedException, LineUnavailableException, FileNotFoundException {
+    public static void main(String[] args) throws LineUnavailableException, IOException {
         Scanner scanner = new Scanner(System.in);
 
-        QwenTtsRealtimeParam param = QwenTtsRealtimeParam.builder()
-                .model("qwen3-tts-flash-realtime")
-                // 以下为华北2（北京）地域的配置。
-                .url("wss://dashscope.aliyuncs.com/api-ws/v1/realtime")
-                // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                .apikey(System.getenv("DASHSCOPE_API_KEY"))
-                .build();
-
-        AtomicReference<CountDownLatch> completeLatch = new AtomicReference<>(new CountDownLatch(1));
-
         // 创建实时播放器实例
-        RealtimePcmPlayer audioPlayer = new RealtimePcmPlayer(24000);
+        RealtimePcmPlayer audioPlayer = new RealtimePcmPlayer(sampleRate);
 
-        final AtomicReference<QwenTtsRealtime> qwenTtsRef = new AtomicReference<>(null);
-        QwenTtsRealtime qwenTtsRealtime = new QwenTtsRealtime(param, new QwenTtsRealtimeCallback() {
-            //            File file = new File("result_24k.pcm");
-//            FileOutputStream fos = new FileOutputStream(file);
-            @Override
-            public void onOpen() {
-                System.out.println("connection opened");
-                System.out.println("输入文本并按Enter发送，输入'quit'退出程序");
-            }
-            @Override
-            public void onEvent(JsonObject message) {
-                String type = message.get("type").getAsString();
-                switch(type) {
-                    case "session.created":
-                        System.out.println("start session: " + message.get("session").getAsJsonObject().get("id").getAsString());
-                        break;
-                    case "response.audio.delta":
-                        String recvAudioB64 = message.get("delta").getAsString();
-                        byte[] rawAudio = Base64.getDecoder().decode(recvAudioB64);
-                        //                            fos.write(rawAudio);
+        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+        try (DashScopeClient client = DashScopeClient.builder()
+                .apiKey(System.getenv("DASHSCOPE_API_KEY")).build()) {
+            System.out.println("输入文本并按Enter发送，输入'quit'退出程序");
+
+            // 循环读取用户输入：每行文本触发一次独立的流式合成
+            // （旧版 commit 模式的逐句提交，在 3.x 中改为按请求整段合成）
+            while (true) {
+                System.out.print("请输入要合成的文本: ");
+                String text = scanner.nextLine();
+
+                // 如果用户输入quit，则退出程序
+                if ("quit".equalsIgnoreCase(text.trim())) {
+                    System.out.println("正在退出程序...");
+                    break;
+                }
+
+                // 如果用户输入为空，跳过
+                if (text.trim().isEmpty()) {
+                    continue;
+                }
+
+                // 发送文本并流式合成
+                try (ResponseStream<byte[]> stream = client.audio().tts().stream(
+                        TtsSynthesizeParams.builder()
+                                .model("qwen3-tts-flash-realtime")
+                                .voice("Cherry")
+                                .text(text)
+                                .format(audioFormat)
+                                .sampleRate(sampleRate)
+                                .build())) {
+                    for (byte[] chunk : stream) {
                         // 实时播放音频
-                        audioPlayer.write(recvAudioB64);
-                        break;
-                    case "response.done":
-                        System.out.println("response done");
-                        // 等待音频播放完成
-                        try {
-                            audioPlayer.waitForComplete();
-                        } catch (InterruptedException e) {
-                            throw new RuntimeException(e);
-                        }
-                        // 为下一次输入做准备
-                        completeLatch.get().countDown();
-                        break;
-                    case "session.finished":
-                        System.out.println("session finished");
-                        if (qwenTtsRef.get() != null) {
-                            System.out.println("[Metric] response: " + qwenTtsRef.get().getResponseId() +
-                                    ", first audio delay: " + qwenTtsRef.get().getFirstAudioDelay() + " ms");
-                        }
-                        completeLatch.get().countDown();
-                    default:
-                        break;
+                        audioPlayer.write(chunk);
+                    }
                 }
+                System.out.println("response done");
+                // 等待本次合成音频播放完成
+                audioPlayer.waitForComplete();
             }
-            @Override
-            public void onClose(int code, String reason) {
-                System.out.println("connection closed code: " + code + ", reason: " + reason);
-                try {
-//                    fos.close();
-                    // 等待播放完成并关闭播放器
-                    audioPlayer.waitForComplete();
-                    audioPlayer.shutdown();
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-        });
-        qwenTtsRef.set(qwenTtsRealtime);
-        try {
-            qwenTtsRealtime.connect();
-        } catch (NoApiKeyException e) {
-            throw new RuntimeException(e);
-        }
-        QwenTtsRealtimeConfig config = QwenTtsRealtimeConfig.builder()
-                .voice("Cherry")
-                .responseFormat(ttsFormat)
-                .mode("commit")
-                .build();
-        qwenTtsRealtime.updateSession(config);
-
-        // 循环读取用户输入
-        while (true) {
-            System.out.print("请输入要合成的文本: ");
-            String text = scanner.nextLine();
-
-            // 如果用户输入quit，则退出程序
-            if ("quit".equalsIgnoreCase(text.trim())) {
-                System.out.println("正在关闭连接...");
-                qwenTtsRealtime.finish();
-                completeLatch.get().await();
-                break;
-            }
-
-            // 如果用户输入为空，跳过
-            if (text.trim().isEmpty()) {
-                continue;
-            }
-
-            // 重新初始化倒计时锁存器
-            completeLatch.set(new CountDownLatch(1));
-
-            // 发送文本
-            qwenTtsRealtime.appendText(text);
-            qwenTtsRealtime.commit();
-
-            // 等待本次合成完成
-            completeLatch.get().await();
         }
 
-        // 清理资源
-        audioPlayer.waitForComplete();
+        // 清理资源并保存完整音频
         audioPlayer.shutdown();
         scanner.close();
-        System.exit(0);
     }
 }
 ```
@@ -537,16 +263,11 @@ public class Main {
 
 ## 请求参数
 
-下述请求参数可以通过`QwenTtsRealtimeParam`对象的链式方法或setter配置、之后作为参数传入QwenTtsRealtime的构造方法完成配置。
+下述请求参数通过`TtsSynthesizeParams`对象的链式方法（builder）配置、之后作为参数传入`client.audio().tts()`的`synthesize`或`stream`接口完成配置。其中`model`和`text`为必填，缺失时`build()`会抛出`IllegalArgumentException`。
 
-| 参数 | 类型 | 是否必须 | 说明 |
-| --- | --- | --- | --- |
-| model | String | 是 | 模型名称。参见[支持的模型](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#4a43cc1bb7kxg)。 |
-| url | String | 是 | 华北2（北京）地域：`wss://dashscope.aliyuncs.com/api-ws/v1/realtime`<br><br>新加坡地域：`wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime` |
+连接相关配置在`DashScopeClient.builder()`上设置：`apiKey(...)`指定API Key；`region(...)`指定地域，默认为`cn-beijing`（华北2/北京地域），新加坡地域使用`ap-southeast-1`。北京与新加坡地域的API Key不同，获取API Key：[https://help.aliyun.com/zh/model-studio/get-api-key](../model-api-reference/preparations/get-api-key.md)
 
-下述请求参数可以通过`QwenTtsRealtimeConfig`对象的链式方法或setter配置、之后作为参数传入updateSession接口完成配置。
-
-<table><thead><tr><th><p><strong>参数</strong></p></th><th><p><strong>类型</strong></p></th><th><p><strong>是否必须</strong></p></th><th><p><strong>说明</strong></p></th></tr></thead><tbody><tr><td><p>voice</p></td><td><p>String</p></td><td><p>是</p></td><td><p>语音合成所使用的音色。参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-tts-voice-list.md">Qwen-TTS音色列表</a>。</p></td></tr><tr><td><p>languageType</p></td><td><p>String</p></td><td><p>否</p></td><td><div><p>指定合成音频的语种，默认为 <code>Auto</code>。</p><ul><li><p><code>Auto</code>：适用无法确定文本的语种或文本包含多种语言的场景，模型会自动为文本中的不同语言片段匹配各自的发音，但无法保证发音完全精准。</p></li><li><p>指定语种：适用于文本为单一语种的场景，此时指定为具体语种，能显著提升合成质量，效果通常优于 <code>Auto</code>。可选值包括：</p><ul><li><p><code>Chinese</code></p></li><li><p><code>English</code></p></li><li><p><code>German</code></p></li><li><p><code>Italian</code></p></li><li><p><code>Portuguese</code></p></li><li><p><code>Spanish</code></p></li><li><p><code>Japanese</code></p></li><li><p><code>Korean</code></p></li><li><p><code>French</code></p></li><li><p><code>Russian</code></p></li></ul></li></ul></div></td></tr><tr><td><p>mode</p></td><td><p>String</p></td><td><p>否</p></td><td><div><p>交互模式，可选值：</p><ul><li><p><code>server_commit</code>（默认）：服务端自动判断合成时机，平衡延迟与质量，推荐大多数场景使用</p></li><li><p><code>commit</code>：客户端手动触发合成，延迟最低，但需自行管理句子完整性</p></li></ul></div></td></tr><tr><td><p>format</p></td><td><p>String</p></td><td><p>否</p></td><td><div><p>模型输出音频的格式。</p><p>支持的格式：</p><ul><li><p><code>pcm</code>（默认）</p></li><li><p><code>wav</code></p></li><li><p><code>mp3</code></p></li><li><p><code>opus</code></p></li></ul></div></td></tr><tr><td><p>sampleRate</p></td><td><p>int</p></td><td><p>否</p></td><td><div><p>模型输出音频的采样率（Hz）。</p><p>支持的采样率：</p><ul><li><p>8000</p></li><li><p>16000</p></li><li><p>24000（默认）</p></li><li><p>48000</p></li></ul></div></td></tr><tr><td><p>speechRate</p></td><td><p>float</p></td><td><p>否</p></td><td><div><p>音频的语速。1.0为正常语速，小于1.0为慢速，大于1.0为快速。</p><p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></div></td></tr><tr><td><p>volume</p></td><td><p>int</p></td><td><p>否</p></td><td><div><p>音频的音量。</p><p>取值范围：[0, 100]。</p></div></td></tr><tr><td><p>pitchRate</p></td><td><p>float</p></td><td><p>否</p></td><td><div><p>合成音频的语调。</p><p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></div></td></tr><tr><td><p>bitRate</p></td><td><p>int</p></td><td><p>否</p></td><td><div><p>指定音频的<a href="https://opus-codec.org/">码率</a>（kbps）。码率越大，音质越好，音频文件体积越大。仅在音频格式（<code>response_format</code>）为<code>opus</code>时可用。</p><p>默认值：128。</p><p>取值范围：[6, 510]。</p></div></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>参数</strong></p></th><th><p><strong>类型</strong></p></th><th><p><strong>是否必须</strong></p></th><th><p><strong>说明</strong></p></th></tr></thead><tbody><tr><td><p>model</p></td><td><p>String</p></td><td><p>是</p></td><td><div><p>模型名称。参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#4a43cc1bb7kxg">支持的模型</a>。</p></div></td></tr><tr><td><p>text</p></td><td><p>String</p></td><td><p>是</p></td><td><div><p>待合成的文本。3.x 中文本整段传入，不支持旧版的逐句追加（appendText）与提交（commit）。</p></div></td></tr><tr><td><p>voice</p></td><td><p>String</p></td><td><p>是</p></td><td><div><p>语音合成所使用的音色。参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-tts-voice-list.md">Qwen-TTS音色列表</a>。</p></div></td></tr><tr><td><p>format</p></td><td><p>String</p></td><td><p>否</p></td><td><div><p>模型输出音频的格式。</p><p>支持的格式：</p><ul><li><p><code>pcm</code>（默认）</p></li><li><p><code>wav</code></p></li><li><p><code>mp3</code></p></li><li><p><code>opus</code></p></li></ul></div></td></tr><tr><td><p>sampleRate</p></td><td><p>int</p></td><td><p>否</p></td><td><div><p>模型输出音频的采样率（Hz）。</p><p>支持的采样率：</p><ul><li><p>8000</p></li><li><p>16000</p></li><li><p>24000（默认）</p></li><li><p>48000</p></li></ul></div></td></tr><tr><td><p>volume</p></td><td><p>int</p></td><td><p>否</p></td><td><div><p>音频的音量。</p><p>取值范围：[0, 100]。</p></div></td></tr><tr><td><p>rate</p></td><td><p>float</p></td><td><p>否</p></td><td><div><p>音频的语速（对应旧版参数speechRate）。1.0为正常语速，小于1.0为慢速，大于1.0为快速。</p><p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></div></td></tr><tr><td><p>pitch</p></td><td><p>float</p></td><td><p>否</p></td><td><div><p>合成音频的语调（对应旧版参数pitchRate）。</p><p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></div></td></tr><tr><td><p>parameters</p></td><td><p>Map&lt;String, Object&gt;</p></td><td><p>否</p></td><td><div><p>服务端扩展参数，键值对会合并进请求的<code>parameters</code>透传（run-task 载荷），可用键以服务端支持为准，例如：</p><ul><li><p><code>language_type</code>：指定合成音频的语种，默认为<code>Auto</code>。文本为单一语种时，指定具体语种能显著提升合成质量，可选值：<code>Chinese</code>、<code>English</code>、<code>German</code>、<code>Italian</code>、<code>Portuguese</code>、<code>Spanish</code>、<code>Japanese</code>、<code>Korean</code>、<code>French</code>、<code>Russian</code></p></li><li><p><code>bit_rate</code>：音频的<a href="https://opus-codec.org/">码率</a>（kbps）。仅在<code>format</code>为<code>opus</code>时可用。默认值：128。取值范围：[6, 510]。</p></li></ul></div></td></tr></tbody></table>
 
 <a id="接口参考"></a>
 
@@ -556,39 +277,117 @@ public class Main {
 
 ## 接口参考
 
-<a id="qwenttsrealtime类"></a>
+<a id="dashscopeclient类"></a>
 
 <a id="37a6cc33a7jk8"></a>
 
-### QwenTtsRealtime类
+### DashScopeClient类
 
 引入方法：
 
 <a id="code-block"></a>
 
 ```java
-import com.alibaba.dashscope.audio.qwen_tts_realtime.QwenTtsRealtime;
+import com.alibaba.dashscope.DashScopeClient;
 ```
 
-<table><thead><tr><th><strong>成员方法</strong></th><th><strong>方法签名</strong></th><th><strong>服务端响应事件（通过回调下发）</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><p>connect</p></td><td><a id="code-block-2"></a><pre class="language-java"><code>public void connect() throws NoApiKeyException, InterruptedException
-</code></pre></td><td><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#05bb97c283l2n">session.created</a></p><blockquote><p>会话已创建</p></blockquote><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#58f078ab61di5">session.updated</a></p><blockquote><p>会话配置已更新</p></blockquote></td><td><p>和服务端创建连接。</p></td></tr><tr><td><p>updateSession</p></td><td><a id="code-block-3"></a><pre class="language-java"><code>public void updateSession(QwenTtsRealtimeConfig config)
-</code></pre></td><td><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#58f078ab61di5">session.updated</a></p><blockquote><p>会话配置已更新</p></blockquote></td><td><p>更新本次会话交互的默认配置。参数配置请参考《请求参数》章节。</p><p>在您建立链接，服务端会及时返回用于此会话的默认输出输入配置。如果您需要更新默认会话配置，我们也推荐您总是在建立链接后即刻调用此接口。</p><p>服务端在收到session.update事件后，会进行参数校验，如果参数不合法则返回错误，否则更新服务端侧的会话配置。</p></td></tr><tr><td><p>appendText</p></td><td><a id="code-block-4"></a><pre class="language-java"><code>public void appendText(String text)
-</code></pre></td><td><p>无</p></td><td><p>将文本片段追加到云端输入文本缓冲区。 缓冲区是你可以写入并稍后提交的临时存储。</p><ul><li>&quot;server_commit&quot;模式下，服务器决定何时提交并合成文本缓冲区中的文本。</li><li>&quot;commit&quot;模式下，客户端需要主动通过commit触发语音合成。</li></ul></td></tr><tr><td><p>clearAppendedText</p></td><td><a id="code-block-5"></a><pre class="language-java"><code>public void clearAppendedText()
-</code></pre></td><td><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#7a04edb8840o7">input_text_buffer.cleared</a></p><blockquote><p>清空服务端收到的文本</p></blockquote></td><td><p>删除当前云端缓冲区的文本。</p></td></tr><tr><td><p>commit</p></td><td><a id="code-block-6"></a><pre class="language-java"><code>public void commit()
-</code></pre></td><td><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#76abc25665qt8">input_text_buffer.committed</a></p><blockquote><p>提交文本并触发语音合成</p></blockquote><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#efd58c096b3bv">response.output_item.added</a></p><blockquote><p>响应时有新的输出内容</p></blockquote><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#141bec9bb11yi">response.content_part.added</a></p><blockquote><p>新的输出内容添加到assistant message 项</p></blockquote><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#a2b95643bdvnl">response.audio.delta</a></p><blockquote><p>模型增量生成的音频</p></blockquote><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#faa3f9bc106tj">response.audio.done</a></p><blockquote><p>完成音频生成</p></blockquote><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#5244e1dbc9vw6">response.content_part.done</a></p><blockquote><p>Assistant message 的音频内容流式输出完成</p></blockquote><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#a922404106vzd">response.output_item.done</a></p><blockquote><p>Assistant message 的整个输出项流式传输完成</p></blockquote><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#91f767e7440pc">response.done</a></p><blockquote><p>响应完成</p></blockquote></td><td><p>提交之前通过append添加到云端缓冲区的文本，并立刻合成所有文本。如果输入的文本缓冲区为空将产生错误。</p><ul><li>&quot;server_commit&quot;模式下，客户端不需要发送此事件，服务器会自动提交文本缓冲区。</li><li>&quot;commit&quot;模式下，客户端必须通过commit触发语音合成。</li></ul></td></tr><tr><td><p>finish</p></td><td><a id="code-block-7"></a><pre class="language-java"><code>public void finish()
-</code></pre></td><td><p><a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md#ac332f7d78oxg">session.finished</a></p><blockquote><p>响应完成</p></blockquote></td><td><p>终止任务。</p></td></tr><tr><td><p>close</p></td><td><a id="code-block-8"></a><pre class="language-java"><code>public void close()
-</code></pre></td><td><p>无</p></td><td><p>关闭连接。</p></td></tr><tr><td><p>getSessionId</p></td><td><a id="code-block-9"></a><pre class="language-java"><code>public String getSessionId()
-</code></pre></td><td><p>无</p></td><td><p>获取当前任务的session_id。</p></td></tr><tr><td><p>getResponseId</p></td><td><a id="code-block-10"></a><pre class="language-java"><code>public String getResponseId()
-</code></pre></td><td><p>无</p></td><td><p>获取最近一次response的response_id。</p></td></tr><tr><td><p>getFirstAudioDelay</p></td><td><a id="code-block-11"></a><pre class="language-java"><code>public long getFirstAudioDelay()
-</code></pre></td><td><p>无</p></td><td><p>获取首包音频延迟。</p></td></tr></tbody></table>
+`DashScopeClient` 是 SDK 3.x 的同步客户端入口，实现了 `AutoCloseable`，建议配合 try-with-resources 使用。常用方法：
 
-<a id="回调接口-qwenttsrealtimecallback"></a>
+| 方法 | 说明 |
+| --- | --- |
+| apiKey(String apiKey) | 设置API Key；也可通过环境变量`DASHSCOPE_API_KEY`提供。 |
+| region(String region) | 设置地域，默认为`cn-beijing`（华北2/北京地域），新加坡地域为`ap-southeast-1`。 |
+| build() | 构建`DashScopeClient`实例。 |
+| audio() | 获取音频能力入口，`audio().tts()`返回TtsService实例。 |
+
+<a id="ttsservice类-通过client-audio-tts-获取"></a>
 
 <a id="7d80f97d4fgc3"></a>
 
-### 回调接口（QwenTtsRealtimeCallback）
+### TtsService类（通过client.audio().tts()获取）
 
-<table><thead><tr><th><p>方法</p></th><th><p>参数</p></th><th><p>返回值</p></th><th><p>描述</p></th></tr></thead><tbody><tr><td><a id="code-block-12"></a><pre class="language-java"><code>public void onOpen()
-</code></pre></td><td><p>无</p></td><td><p>无</p></td><td><p>当和服务端建立连接完成后，该方法立刻被回调。</p></td></tr><tr><td><a id="code-block-13"></a><pre class="language-java"><code>public abstract void onEvent(JsonObject message)
-</code></pre></td><td><p>message：服务端响应事件。</p></td><td><p>无</p></td><td><p>包括对接口调用的回复响应和模型生成的文本和音频。具体可以参考：<a href="qwen-tts-realtime-server-events-a0bed3a00638ceea.md">服务端事件</a></p></td></tr><tr><td><a id="code-block-14"></a><pre class="language-java"><code>public abstract void onClose(int code, String reason)
-</code></pre></td><td><p>code：关闭WebSocket的状态码。</p><p>reason：关闭WebSocket的关闭信息。</p></td><td><p>无</p></td><td><p>当服务已经关闭连接后进行回调。</p></td></tr></tbody></table>
+Qwen-TTS系列模型的HTTP语音合成接口：
+
+| 方法 | 方法签名 | 说明 |
+| --- | --- | --- |
+| synthesize | `public TtsSynthesisResult synthesize(TtsSynthesizeParams params)` | 一次性合成：阻塞至合成完成后整体返回，音频聚合在内存中，适合短文本。 |
+| stream | `public ResponseStream<byte[]> stream(TtsSynthesizeParams params)` | 流式合成：基于HTTP SSE，边生成边返回音频块，适合长文本与边收边播场景。 |
+
+一次性合成的用法示例：
+
+<a id="code-block-2"></a>
+
+```java
+TtsSynthesisResult result = client.audio().tts().synthesize(
+        TtsSynthesizeParams.builder()
+                .model("qwen3-tts-flash-realtime")
+                .voice("Cherry")
+                .text("你好，欢迎使用语音合成。")
+                .format("pcm")
+                .sampleRate(24000)
+                .build());
+byte[] audio = result.getAudioData();
+```
+
+<a id="ttssynthesizeparams类"></a>
+
+<a id="a3f8c2d6e4gh9"></a>
+
+### TtsSynthesizeParams类
+
+引入方法：
+
+<a id="code-block-3"></a>
+
+```java
+import com.alibaba.dashscope.types.audio.TtsSynthesizeParams;
+```
+
+通过`TtsSynthesizeParams.builder()`链式配置，可配置参数与《请求参数》章节一一对应（`model`和`text`为必填）。
+
+<a id="ttssynthesisresult类"></a>
+
+<a id="b6e1d4f8c2gi5"></a>
+
+### TtsSynthesisResult类
+
+引入方法：
+
+<a id="code-block-4"></a>
+
+```java
+import com.alibaba.dashscope.types.audio.TtsSynthesisResult;
+```
+
+`synthesize`接口的返回结果：
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| getAudioData() | byte\[\] | 合成的音频数据。服务端以JSON返回音频下载链接的形态下为空，此时请使用`getUrl()`。 |
+| getRequestId() | String | 请求ID。 |
+| getFinishReason() | String | 结束原因，正常结束为`stop`。 |
+| getUsage() | Usage | 用量统计。 |
+| getUrl() | String | 音频文件的下载URL，仅在服务端以JSON形态返回时非空。 |
+
+<a id="responsestream类"></a>
+
+<a id="c9d2a7f5e3hk6"></a>
+
+### ResponseStream类
+
+引入方法：
+
+<a id="code-block-5"></a>
+
+```java
+import com.alibaba.dashscope.types.common.ResponseStream;
+```
+
+`stream`接口的返回结果，实现了`Iterable`与`AutoCloseable`，音频以`byte[]`块迭代读取：
+
+| 方法 | 返回值 | 说明 |
+| --- | --- | --- |
+| iterator() | Iterator<byte\[\]> | 获取迭代器逐块读取音频。流为单次使用（single-use），重复获取迭代器会抛出`IllegalStateException`。 |
+| close() | void | 关闭并释放底层连接。必须通过try-with-resources或finally确保调用。 |
+
+迭代过程中收到服务端错误帧时，默认抛出对应的异常。

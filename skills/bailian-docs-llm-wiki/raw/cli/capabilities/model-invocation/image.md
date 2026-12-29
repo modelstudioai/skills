@@ -10,7 +10,13 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/image
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl image generate --help`。全部接受文件 URL 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。本文命令明细以 bl 2.8.0 为基准核实；`bl image translate` 以 bl 2.25.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl image generate --help`。全部接受文件 URL 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。本文命令明细以 bl 2.8.0 为基准核实；`bl image translate` 以 bl 2.25.0 为基准核实，模型开通指引以 bl 2.28.0 为基准核实。
+
+<a id="model-activation"></a>
+
+> **说明**
+>
+> 使用 Wan 系列模型前，需前往[模型开通管理](https://bailian.console.aliyun.com/cn-beijing/settings/model-service-manage)单独开通；模型返回 `AccessDenied.Unpurchased` 时，错误提示会附带该链接。
 
 <a id="命令速查"></a>
 
