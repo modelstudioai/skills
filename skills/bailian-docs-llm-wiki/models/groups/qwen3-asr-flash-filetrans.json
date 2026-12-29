@@ -16,6 +16,7 @@
       "collectionTag": "qwen3",
       "features": [],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3-asr-flash-filetrans",
       "prices": [
         {

@@ -112,7 +112,7 @@ ContentBlock 数组，结构同发送侧
 
 `data[].is_error`bool
 
-仅工具输出事件（`tool_call_output` / `mcp_call_output`）出现，写在 Message 顶层：`true` 表示该次工具执行失败或被中断 / 拒绝；此时 `data` 仍为 ToolCallOutput / McpCallOutput，至少含 `call_id` 与 `output`
+仅工具输出事件（`tool_call_output` / `mcp_call_output` / `function_call_output`）出现，写在 Message 顶层：`true` 表示该次工具执行失败或被中断 / 拒绝；此时 `data` 仍为 ToolCallOutput、McpCallOutput 或 FunctionCallOutput，至少含 `call_id` 与 `output`
 
 `data[].metadata`object
 

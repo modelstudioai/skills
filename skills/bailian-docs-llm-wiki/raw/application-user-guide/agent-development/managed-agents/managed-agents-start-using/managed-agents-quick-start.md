@@ -127,7 +127,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-quick-start
 
 > **说明**
 >
-> 看到回答且本轮正常结束（`idle` 且 `stop_reason.type=end_turn`）即完成首次对话。`requires_action` 表示等待工具审批，不是成功；`retries_exhausted` 表示本轮失败。新建会话的 `idle` 且停止原因为空，不代表某轮任务完成；`terminated` 会话不能继续。
+> 看到回答且本轮正常结束（`idle` 且 `stop_reason.type=end_turn`）即完成首次对话。`requires_action` 表示等待工具审批或自定义工具结果回填，不是成功；`retries_exhausted` 表示本轮失败。新建会话的 `idle` 且停止原因为空，不代表某轮任务完成；`terminated` 会话不能继续。
 
 调试完成后，点击**返回智能体列表**进入管理页面。前三步创建的智能体、环境、会话均已保存，可随时在对应菜单中查看和编辑。后续多轮交互可复用同一 Session，`idle` 不代表删除。
 
@@ -537,7 +537,7 @@ with client.sessions.events.stream(session_id, timeout=120.0) as stream:
             ):
                 print({
                     "end_turn": "本轮正常完成。",
-                    "requires_action": "等待工具审批，请处理审批或中断本轮。",
+                    "requires_action": "等待工具审批或自定义工具结果回填，请处理审批、回填或中断本轮。",
                     "retries_exhausted": "本轮失败，请查看错误事件。",
                 }[reason])
                 break

@@ -22,8 +22,10 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-event-stream
 | `mcp_call` / `mcp_call_output` | MCP 工具调用请求与执行结果 |
 | `tool_approval_request` | 工具审批请求。当工具需要审批时单独发送一次，`data` 携带 `batch_id`、`call_id`、`name`、`arguments`、`tool_type`（`builtin` 或 `mcp`，MCP 额外含 `server_label`）。是否需要审批以本事件为准 |
 | `tool_approval_response` | **该事件是双向的**：既可由客户端上行提交裁决，也可由服务端下行补发。当会话处于 `requires_action` 时若发送纯 `interrupt`，服务端会为当前批次内全部尚未执行的调用（含已裁决但因批次未收齐而未执行的调用）补发一条 `role=user`、`type=tool_approval_response`、`result=deny` 的下行事件，并伴随对应的 `tool_call_output` / `mcp_call_output`（`is_error=true`），用于把审批卡片置为终态 |
+| `function_call` | 自定义工具调用请求。`content[0].data` 包含 `name`、`arguments`（JSON 字符串）与 `call_id`。详见[处理自定义工具调用](#h-custom-tools) |
+| `function_call_output` | 自定义工具结果回显。`content[0].data` 包含 `call_id` 与 `output`，顶层可选 `is_error` |
 | `session_status` | 会话状态变更，携带 `stop_reason` 与本轮用量 `turn_usage`（详见 [管理会话](managed-agents-session-operations.md) 和 [订阅 Event SSE 事件流](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-sse-stream.md#h-es-turn-usage)） |
-| `error` | 运行期错误。错误详情位于 Message 顶层的 `error` 对象中，通过 `error.code` 和 `error.message` 读取；不在 `content[].data` 中。例如 `pending_tool_approval_unresolved`、`invalid_tool_approval`。此类错误不是 `POST /sessions/{session_id}/events` 的同步 4xx 响应，需要通过事件流或 `GET /events?types=error` 获取 |
+| `error` | 运行期错误。错误详情位于 Message 顶层的 `error` 对象中，通过 `error.code` 和 `error.message` 读取；不在 `content[].data` 中。例如 `pending_tool_approval_unresolved`、`invalid_tool_approval`、`invalid_tool_output`。此类错误不是 `POST /sessions/{session_id}/events` 的同步 4xx 响应，需要通过事件流或 `GET /events?types=error` 获取 |
 
 <a id="advisor-线程事件"></a>
 
@@ -50,6 +52,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-event-stream
 | --- | --- |
 | `message` | 发送消息，触发智能体进入 `running` |
 | `tool_approval_response` | 回应审批：收到 `tool_approval_request` 后，用 `batch_id` + `call_id` 引用该次调用并给出裁决（`allow` / `deny`）。该类型同时也是服务端下行事件（见上表） |
+| `function_call_output` | 回填自定义工具结果：`role=tool`，`content` 含 `call_id` 与 `output`，可选顶层 `is_error`。详见[处理自定义工具调用](#h-custom-tools) |
 | `interrupt` | 中断当前处理；用于结束当前整批待审批调用。在 `requires_action` 下发送纯 `interrupt` 会触发服务端为批次内尚未执行的调用（含已裁决未执行项）补发 `deny`（见 工具审批） |
 
 发送 `message` 事件触发智能体处理。完整参数详见[发送 Event API](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-post.md)。
@@ -421,6 +424,227 @@ data: {"type":"session_status","content":[{"type":"data","data":{"session_status
 > **说明**
 >
 > 工具审批仅支持主智能体，不支持在子智能体中使用。
+
+<a id="处理自定义工具调用"></a>
+
+<a id="h-custom-tools"></a>
+
+## 处理自定义工具调用
+
+当 Agent 声明了[自定义工具](../managed-agents-agent/managed-agents-builtin-tools.md#h-bt-custom)时，智能体在会话中会发起 `function_call` 事件。应用执行函数后，需要用 `function_call_output` 回填结果。本节和[自定义工具](../managed-agents-agent/managed-agents-builtin-tools.md#h-bt-custom)共用查订单示例。
+
+<a id="创建会话并订阅事件"></a>
+
+<a id="h-ct-step1"></a>
+
+### 创建会话并订阅事件
+
+准备好[运行环境](../managed-agents-environment.md)，将环境 ID 设为 `ENVIRONMENT_ID`。将前一步创建 Agent 时返回的 Agent ID 和版本号分别设为 `AGENT_ID` 和 `AGENT_VERSION`，然后[创建 Session](../../../../application-api-reference/managed-agents-api/session-api/session-create.md)。
+
+<a id="code-block-14"></a>
+
+```bash
+curl -sS -X POST "$AGENTSTUDIO_URL/sessions" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @- <<JSON
+{
+  "agent": {"id": "$AGENT_ID", "version": $AGENT_VERSION},
+  "environment_id": "$ENVIRONMENT_ID"
+}
+JSON
+```
+
+将返回的会话 `id` 设为 `SESSION_ID`。在两个终端中设置好相同的 `AGENTSTUDIO_URL`、`DASHSCOPE_API_KEY` 和 `SESSION_ID`。在终端一[订阅 SSE 事件流](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-sse-stream.md)，看到连接建立提示后保持连接。
+
+<a id="code-block-15"></a>
+
+```bash
+curl -sS -N "$AGENTSTUDIO_URL/sessions/$SESSION_ID/events/stream" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Accept: text/event-stream"
+```
+
+在终端二向同一会话[发送消息](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-post.md)。
+
+<a id="code-block-16"></a>
+
+```bash
+curl -sS -X POST "$AGENTSTUDIO_URL/sessions/$SESSION_ID/events" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input": [{
+      "role": "user",
+      "type": "message",
+      "content": [{"type": "text", "text": "请帮我查一下订单 A123 发货了吗？"}]
+    }]
+  }'
+```
+
+<a id="读取调用并执行函数"></a>
+
+<a id="h-ct-step2"></a>
+
+### 读取调用并执行函数
+
+如果智能体决定查询订单，终端一会收到 `function_call`。下面是 SSE 的 `data:` 行中包含的 JSON，已省略部分公共字段。
+
+<a id="code-block-17"></a>
+
+```json
+{
+  "object": "message",
+  "id": "msg_order_1",
+  "role": "assistant",
+  "type": "function_call",
+  "status": "completed",
+  "content": [{
+    "type": "data",
+    "data": {
+      "name": "get_order_status",
+      "arguments": "{\"order_id\":\"A123\"}",
+      "call_id": "call_order_1"
+    }
+  }]
+}
+```
+
+从 `content[0].data` 读取三个字段。根据 `name` 找到应用中已注册的函数，将 `arguments` 解析为 JSON 对象，校验订单号和当前调用者的查询权限，再调用订单系统。
+
+**保留原始 `call_id`。** 本例回填时用 `call_order_1`。顶层的 `msg_order_1` 标识这条事件，用于合并 SSE 和历史记录时去重，两者用途不同。
+
+如果函数还没有返回结果，会话可能进入 `idle`。下例为 `session_status` 事件的 `content[0].data`。其中 `requires_action` 表示会话正在等待应用处理。收到完整的 `function_call` 后即可回填，无需等待这条状态事件。
+
+<a id="code-block-18"></a>
+
+```json
+{
+  "session_status": "idle",
+  "stop_reason": {
+    "type": "requires_action",
+    "pending_function_call_ids": ["call_order_1"]
+  }
+}
+```
+
+<a id="回填查询结果"></a>
+
+<a id="h-ct-step3"></a>
+
+### 回填查询结果
+
+在终端二将 `CALL_ID` 设为本次调用实际返回的 `content[0].data.call_id`，例如 `CALL_ID=call_order_1`。下例模拟订单系统的返回值。实际接入时，请将 `output` 替换为业务系统的查询结果。
+
+<a id="code-block-19"></a>
+
+```bash
+curl -sS -X POST "$AGENTSTUDIO_URL/sessions/$SESSION_ID/events" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @- <<JSON
+{
+  "input": [{
+    "role": "tool",
+    "type": "function_call_output",
+    "is_error": false,
+    "content": [{
+      "type": "data",
+      "data": {
+        "call_id": "$CALL_ID",
+        "output": "订单 A123 已发货，预计明天送达。"
+      }
+    }]
+  }]
+}
+JSON
+```
+
+**查询失败也要回填。** 如果调用者无权查看订单，请改用下面的请求体，沿用实际的 `call_id`。成功和失败两种结果只需提交一种。将 `is_error` 放在事件对象上，与 `role`、`type` 同级。错误原因写入字符串 `output`。
+
+<a id="code-block-20"></a>
+
+```json
+{
+  "input": [{
+    "role": "tool",
+    "type": "function_call_output",
+    "is_error": true,
+    "content": [{
+      "type": "data",
+      "data": {
+        "call_id": "call_order_1",
+        "output": "当前调用者无权查看订单 A123。"
+      }
+    }]
+  }]
+}
+```
+
+<a id="确认会话继续运行"></a>
+
+<a id="h-ct-step4"></a>
+
+### 确认会话继续运行
+
+HTTP 200 表示请求已受理。请在终端一查看后续事件，或调用[列出 Event](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-list.md)核对结果。以查询成功为例，主要事件如下。
+
+| 事件 | 该示例中的内容 |
+| --- | --- |
+| `function_call_output` | `call_id` 为 `call_order_1`，`output` 包含订单的发货状态。 |
+| `message` | `role=assistant`，例如“订单 A123 已发货，预计明天送达。” |
+| `session_status` | `session_status=idle` 且 `stop_reason.type=end_turn`，本轮正常结束。 |
+
+智能体也可能继续调用其他函数。每次收到新的 `function_call`，按新的 `call_id` 分别处理。仅凭 `idle` 无法判断本轮是否结束，请同时检查 `stop_reason.type`。
+
+<a id="多个函数与工具审批同时出现"></a>
+
+<a id="h-ct-mixed"></a>
+
+### 多个函数与工具审批同时出现
+
+同一轮可以调用多个函数。每次调用对应一条 `function_call_output`。可以分次提交，也可以把多条结果放进同一个 `input` 数组，回填顺序不限。假设先查订单 A123，再查订单 B456，并且另有一个内置工具需要审批。此时 `stop_reason` 可能如下。
+
+<a id="code-block-21"></a>
+
+```json
+{
+  "type": "requires_action",
+  "pending_function_call_ids": ["call_order_1", "call_order_2"],
+  "pending_batch_id": "batch_7",
+  "pending_call_ids": ["call_check"]
+}
+```
+
+1.  B456 先查完。提交 `call_order_2` 的函数结果后，`pending_function_call_ids` 只剩 `call_order_1`，审批仍待处理。
+2.  调用方批准内置工具。按[工具审批](#%E5%B7%A5%E5%85%B7%E5%AE%A1%E6%89%B9)发送 `role=user` 的 `tool_approval_response`，在 `data` 中填写 `batch_id=batch_7`、`call_id=call_check` 和 `result=allow`。同批审批收齐后，平台可执行获批工具。订单 A123 仍需应用回填。
+3.  提交 `call_order_1` 的成功或失败结果。函数结果和审批都已收齐、平台执行完获批工具后，智能体继续生成回复。
+
+函数结果与审批可以分开发送，也可以作为两条事件放入同一 `input`。还有待处理项时，请等全部结果和审批都处理完再发送新的 `message`，也不要将普通消息和回填混在同一个请求中。若要放弃本轮，先发送 `interrupt`。已提交的有效结果保留，未回填的调用按中断处理。中断会话无法撤销业务系统中已执行的操作。
+
+<a id="断线恢复"></a>
+
+<a id="h-ct-resume"></a>
+
+### 断线恢复
+
+先重新订阅 SSE，再读取[会话详情](../../../../application-api-reference/managed-agents-api/session-api/session-get.md)和[历史事件](../../../../application-api-reference/managed-agents-api/session-api/session-events-api/event-list.md)。下面的命令依次查询当前状态、函数调用和结果。
+
+<a id="code-block-22"></a>
+
+```bash
+curl -sS "$AGENTSTUDIO_URL/sessions/$SESSION_ID" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
+
+curl -sS "$AGENTSTUDIO_URL/sessions/$SESSION_ID/events?types=function_call&types=function_call_output&order=asc&limit=100" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY"
+```
+
+-   当 `status=idle` 且 `stop_reason.type=requires_action` 时，取出 `pending_function_call_ids`。从历史中的 `function_call` 按 `call_id` 找回函数名和参数；如有 `pending_batch_id` / `pending_call_ids`，同时按[工具审批](#%E5%B7%A5%E5%85%B7%E5%AE%A1%E6%89%B9)的恢复方式还原审批。有 `next_page` 时用 `page` 继续翻页。
+-   用会话 ID 和 `call_id` 保存执行记录。如果应用已经执行过函数，先核对历史和最新待办。仍需回填时重发已保存的结果，避免重复执行业务操作。
+-   同一次调用以首份有效结果为准。重复提交无法覆盖此前的 `output` 或 `is_error`。合并历史和 SSE 时按事件顶层 `id` 去重。
+
+如果仍在等待函数结果时发送普通消息，会话会返回 `pending_tool_approval_unresolved` 错误；如果回填的 `call_id` 找不到对应的待处理调用，会话会返回 `invalid_tool_output` 错误。请按当前待处理项核对后重试。
 
 <a id="事件筛选"></a>
 

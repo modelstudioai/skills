@@ -586,7 +586,7 @@ InvalidParameterRequest method 'GET' is not supported.
 
 InvalidParametermessages with role "tool" must be a response to a preceeding message with "tool\_calls"
 
-**解决方案：** 请将模型第一轮响应的 Assistant Message 添加到 messages 数组后再添加 Tool Message。
+**解决方案：** 在 `messages` 中保留模型本轮返回的完整 `assistant` 消息（包括 `tool_calls`），再追加 `role` 为 `tool` 的执行结果。每条结果的 `tool_call_id` 必须与对应调用的 `id` 一致。参见[工具调用示例](https://help.aliyun.com/zh/model-studio/function-calling)。
 
 <a id="工具调用后缺少对应的工具响应消息"></a>
 
@@ -710,7 +710,7 @@ InvalidParameterJson mode response is not supported when enable\_thinking is tru
 
 InvalidParameterTool names are not allowed to be \[search\]
 
-**解决方案：** 工具名称请设置为`search`之外的值。
+**解决方案：** 如果收到此报错，请将工具名 `search` 改为其他名称，例如 `search_docs`。如果程序按名称调用工具，请同步更新程序中的工具名。
 
 <a id="指定的response-format参数不符合规定"></a>
 
@@ -749,7 +749,7 @@ InvalidParameterThe value of the enable\_thinking parameter is restricted to Tru
 
 InvalidParameter'audio' output only support with stream=true
 
-**解决方案：** 设置`stream`参数为`true`以启用流式输出。
+**解决方案：** 在请求中设置 `"stream": true`，按顺序接收返回的音频片段。
 
 <a id="发起-function-calling-时指定的-tool-choice-参数有误"></a>
 
@@ -891,7 +891,7 @@ InvalidParameter\[\] is too short
 
 InvalidParameterThe tool call is not supported.
 
-**解决方案：** 请更换为支持Function Calling的Qwen或DeepSeek模型。
+**解决方案：** 本次请求无需调用工具时，移除 `tools` 及相关工具配置。需要调用工具时，请选择[支持工具调用的模型](https://help.aliyun.com/zh/model-studio/function-calling)。
 
 <a id="连续多轮重复调用同一工具且参数相同"></a>
 
@@ -940,7 +940,7 @@ InvalidParameterThe provided messages input is invalid. The error info is \[Unex
 
 InvalidParameterRequired parameter(xxx) missing or invalid, please check the request parameters.
 
-**解决方案：** 请检查请求参数，确保所有必需参数都已提供且格式正确。
+**解决方案：** 如果报错的括号中给出了参数名，先确认实际发出的请求包含该参数，再对照当前接口的请求示例，核对参数所在的层级、数据类型和取值范围。若未给出参数名，请逐项检查必填参数。
 
 当报错信息中参数名称为`data_sources`时，通常是因为调用 CreateIndex 接口时未指定必传参数`SourceType`导致后续 SubmitIndexJob 接口报错。基于给定文档创建知识库时，此参数需传入`DATA_CENTER_FILE`；基于给定类目创建知识库时，此参数需传入`DATA_CENTER_CATEGORY`。详见[CreateIndex](../../_short/api-bailian-2023-12-29-createindex-8bc613c75f8af371.md)文档。
 
@@ -1064,7 +1064,7 @@ InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] cannot be found.
 
 InvalidParameterToo many files provided.
 
-**解决方案：** 请确保file-id数量小于100。
+**解决方案：** 请统计本次 Qwen-Long 请求引用的不同文件 ID 数量。如果达到 100 个，请分批提交，每批引用少于 100 个文件。
 
 <a id="文件大小超出限制"></a>
 
@@ -1076,7 +1076,7 @@ InvalidParameterToo many files provided.
 
 InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] exceeds size limit.
 
-**解决方案：** 确保文件小于150 MB。
+**解决方案：** 请核对 [Qwen-Long 的文件大小限制](../../model-user-guide/model-experience/text-generation-model/specialized-models/long-context-qwen-long.md#4798ba361eox3)。图片最大为 20 MB，其他支持的文件最大为 150 MB。请压缩图片或拆分文档，重新上传后使用新的文件 ID。
 
 <a id="文件页数超出限制"></a>
 
@@ -1100,7 +1100,7 @@ InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] exceeds page limits (15
 
 InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] content blank.
 
-**解决方案：** 确保文件内容不为空。
+**解决方案：** 打开原文件，检查能否选中并复制正文。重新上传含有正文的文件。如果文件中只有扫描图片，可使用[视觉理解](../../model-user-guide/model-experience/text-generation-model/vision.md)提取文字。
 
 <a id="输入总长度超过了10-000-000-token"></a>
 
@@ -1112,7 +1112,7 @@ InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] content blank.
 
 InvalidParameterTotal message token length exceed model limit (10000000 tokens).
 
-**解决方案：** 请确保message长度符合要求。
+**解决方案：** 删去无关的历史消息和引用文件，或拆成多次请求，使每次输入的总量不超过报错中给出的 10,000,000 Token。
 
 <a id="使用千问-vl-模型以图像列表方式输入视频时-图像数量不符合要求"></a>
 
@@ -1158,7 +1158,7 @@ InvalidParameterExceeded limit on max bytes per data-uri item : 10485760'. / Mul
 
 InvalidParameterInput should be 'Cherry', 'Serena', 'Ethan' or 'Chelsie': parameters.audio.voice
 
-**解决方案：** 请指定为'Cherry', 'Serena', 'Ethan' 或 'Chelsie'中的一个。
+**解决方案：** 请从当前模型支持的音色列表中选择 `voice` 的值，注意大小写。
 
 <a id="传入千问vl模型的图像尺寸-长度和宽度-不符合模型的要求"></a>
 
@@ -3093,7 +3093,7 @@ BadRequestExceptionInvalid part type.
 
 **原因：** 仅在Qwen-Long模型的对话场景中，用户上传了Qwen-Long模型暂不支持的文件类型。
 
-**解决方案：** 请上传Qwen-Long支持的文件类型。
+**解决方案：** 按 [Qwen-Long 支持的文件类型](../../model-user-guide/model-experience/text-generation-model/specialized-models/long-context-qwen-long.md)重新导出文件，上传后使用新的文件 ID。如果需要处理扫描图片，可使用[视觉理解](../../model-user-guide/model-experience/text-generation-model/vision.md)。
 
 <a id="请求时未添加input参数"></a>
 
@@ -3364,6 +3364,8 @@ InvalidSchemaDatabase schema is invalid for text2sql.
 InvalidSchemaThe schema format is invalid.
 
 **适用范围：** ParseX API
+
+**处理建议：** 对照[抽取 Schema 示例](../../application-user-guide/agent-context/getting-started-overview/extract-overview/extract-schema.md)核对字段名、类型和嵌套结构。可先保留一个要抽取的字段，验证成功后再逐项添加。
 
 <a id="输入数据表信息格式异常"></a>
 
@@ -3747,6 +3749,8 @@ INVALID\_PARAMETER
 
 **适用范围：** RAG API
 
+**处理建议：** 查看 `message` 中的校验要求。如果响应包含 `error` 对象，请查看 `error.message`。若还返回了 `error.param`，请检查它指出的字段是否缺失、类型是否正确。参见 [RAG API 错误响应](../../application-api-reference/rag-api/rag-api-errors.md#parse-error)。
+
 <a id="biz-id-不存在"></a>
 
 <a id="agent-message-400-notexistbizid-parsex"></a>
@@ -3762,6 +3766,8 @@ INVALID\_PARAMETER
 NotExistBizIdThe bizId not exist.
 
 **适用范围：** ParseX API
+
+**处理建议：** 从提交任务的响应中复制 `biz_id`。在线任务使用 `data.biz_id`。离线批量解析时，使用 `data.biz_id_list` 中对应子任务的 `biz_id`，不要填入自定义的 `file_id`。参见[提交解析任务](../../application-api-reference/api-overview/document-parsing/parse-submit.md)。
 
 <a id="文件下载失败-不可重试"></a>
 
@@ -3797,6 +3803,8 @@ FileDownloadTimeoutFile download timed out.
 
 **适用范围：** ParseX API
 
+**处理建议：** 确认可以从公网下载源文件后，重新提交任务。如果反复超时，请检查下载速度，或改用与服务同地域的文件地址。参见[文件下载处理建议](../../application-api-reference/api-overview/errors.md)。
+
 <a id="不支持的文件格式"></a>
 
 <a id="agent-message-400-fileformatnotsupported-parsex"></a>
@@ -3812,6 +3820,8 @@ FileDownloadTimeoutFile download timed out.
 FileFormatNotSupportedUnsupported file formats
 
 **适用范围：** ParseX API
+
+**处理建议：** 对照 [ParseX 文件要求](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/supported-files-and-limits.md)核对当前任务支持的格式。将原文件重新导出为支持的格式，再提交导出的文件。
 
 <a id="文件大小超过限制"></a>
 
@@ -3829,6 +3839,8 @@ FileSizeExceededFile size exceeds limit
 
 **适用范围：** ParseX API
 
+**处理建议：** 在 [ParseX 文件要求](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/supported-files-and-limits.md)中查看对应文件类型的大小上限。压缩文件，或按章节拆分后分别提交。
+
 <a id="url-不合法或不可访问"></a>
 
 <a id="agent-message-400-invalidfileurl-parsex"></a>
@@ -3845,7 +3857,9 @@ InvalidFileUrlURL is invalid or inaccessible
 
 **适用范围：** ParseX API
 
-<a id="解析结果已过期-超过-30-天保留期"></a>
+**处理建议：** 在无痕窗口中打开文件 URL，确认能直接下载原文件。对于私有文件，可使用签名 URL，并确保任务下载文件时签名仍然有效。
+
+<a id="解析结果已过期"></a>
 
 <a id="agent-message-400-parseresultexpired-parsex"></a>
 
@@ -3855,11 +3869,15 @@ InvalidFileUrlURL is invalid or inaccessible
 
 <a id="parseresultexpired"></a>
 
-#### 解析结果已过期，超过 30 天保留期
+<a id="解析结果已过期-超过-30-天保留期"></a>
 
-ParseResultExpiredThe ParseResult has exceeded the 30-day retention period.
+#### 解析结果已过期
+
+ParseResultExpiredThe ParseResult has exceeded the 7-day retention period. / The ParseResult has exceeded the 30-day retention period.
 
 **适用范围：** ParseX API
+
+**处理建议：** 任务记录保存 30 天，API 可查询的解析结果保留 7 天，图文解析结果可复用 7 天，结果下载链接有效期为 36 小时。解析结果过期后，请[重新提交解析任务](../../application-api-reference/api-overview/document-parsing/parse-submit.md)，使用新的 `biz_id` [查询结果](../../application-api-reference/api-overview/document-parsing/parse-result.md)。参见 [ParseX 常见问题](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/faq.md)。
 
 <a id="页数超过限制"></a>
 
@@ -3877,6 +3895,8 @@ PageCountExceededThe page count exceeds the limit.
 
 **适用范围：** ParseX API
 
+**处理建议：** 对照[提交解析任务的文件要求](../../application-api-reference/api-overview/document-parsing/parse-submit.md)核对单个文档的页数上限。只需部分页面时，可指定目标页码。如果文件本身超过上限，请按页拆分后分别提交。
+
 <a id="页码范围无效"></a>
 
 <a id="agent-message-400-pagerangeinvalid-parsex"></a>
@@ -3892,6 +3912,8 @@ PageCountExceededThe page count exceeds the limit.
 PageRangeInvalidThe page range is invalid.
 
 **适用范围：** ParseX API
+
+**处理建议：** 打开原文件核对总页数。按[解析任务参数](../../application-api-reference/api-overview/document-parsing/parse-submit.md)填写 `processing.doc_processing_config.page_index`，例如 `1-10`。起始页不能晚于结束页，结束页不能超过文档总页数。
 
 <a id="解析结果不可复用"></a>
 
@@ -3909,7 +3931,7 @@ ParseResultNotReusableThe ParseResult is not reusable because the input is audio
 
 **适用范围：** ParseX API
 
-**处理建议：** 检查解析结果是否超过 7 天保留期，以及输入是否为抽取不支持的音视频或不匹配类型。
+**处理建议：** 先确认原文件类型。抽取不支持音视频。对于其他文件，请确认输入类型与原解析任务一致，并检查 `parsed_file_biz_id` 是否仍在 [7 天复用期](../../application-api-reference/api-overview/errors.md)内。超出复用期后，请重新解析文件并使用新的任务 ID。
 
 <a id="抽取不支持音视频输入"></a>
 
@@ -3926,6 +3948,8 @@ ParseResultNotReusableThe ParseResult is not reusable because the input is audio
 UnsupportedFileTypeExtract does not support audio/video input.
 
 **适用范围：** ParseX API
+
+**处理建议：** 请使用[抽取支持的文件类型](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/supported-files-and-limits.md)。如果需要从录音中提取信息，可先将语音转写为文字，再将文字保存为支持的文档格式。
 
 <a id="401-鉴权失败"></a>
 
@@ -4063,6 +4087,8 @@ invalid access token or token expiredinvalid access token or token expired.
 UNAUTHORIZED
 
 **适用范围：** RAG API
+
+**处理建议：** 确认程序运行时能读取百炼 API Key，检查实际请求是否携带 `Authorization: Bearer <API Key>` 鉴权头。若仍报错，请按 [API Key 排查步骤](#apikey_error)核对密钥和接入地域。
 
 <a id="403-访问被拒绝"></a>
 
@@ -4346,6 +4372,8 @@ FORBIDDEN
 
 **适用范围：** RAG API
 
+**处理建议：** 核对本次调用的业务空间、目标知识库和操作类型。如果能查询但不能修改，请管理员检查当前账号对目标资源的写入权限。
+
 <a id="欠费停服"></a>
 
 <a id="agent-message-403-accountoverdue-parsex"></a>
@@ -4361,6 +4389,8 @@ FORBIDDEN
 AccountOverdueService suspended due to unpaid fees
 
 **适用范围：** ParseX API
+
+**处理建议：** 使用本次调用所属的阿里云账号登录[费用与成本](https://usercenter2.aliyun.com/home)，结清欠费。如果账单已结清但仍提示停服，请提供缴费时间和请求 ID，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
 
 <a id="404-资源未找到或不支持"></a>
 
@@ -4535,6 +4565,8 @@ KB\_NOT\_FOUND
 
 **适用范围：** RAG API
 
+**处理建议：** 在当前业务空间[查询知识库列表](../../application-api-reference/rag-api/rag-api-knowledge-base/rag-api-list-indices.md)，复制目标知识库的 ID，替换请求中的值。如果列表中没有该知识库，请先核对业务空间。
+
 <a id="文档不存在"></a>
 
 <a id="agent-error-404-document-not-found"></a>
@@ -4547,6 +4579,8 @@ DOCUMENT\_NOT\_FOUND
 
 **适用范围：** RAG API
 
+**处理建议：** 在目标知识库中[查询文档列表](../../application-api-reference/rag-api/rag-api-documents/rag-api-list-documents.md)，核对请求中的文档 ID 是否属于该知识库。如果刚刚导入文档，请先[查询导入任务状态](../../application-api-reference/rag-api/rag-api-sync-jobs/rag-api-get-sync-job-status.md)。
+
 <a id="数据源不存在"></a>
 
 <a id="agent-error-404-data-source-not-found"></a>
@@ -4558,6 +4592,8 @@ DOCUMENT\_NOT\_FOUND
 DATA\_SOURCE\_NOT\_FOUND
 
 **适用范围：** RAG API
+
+**处理建议：** 在目标知识库中检查数据源是否仍然存在。如果已重新关联数据源，请核对同步任务中保存的 ID，将旧 ID 更新为当前数据源的 ID。
 
 <a id="405-不支持的请求方法"></a>
 
@@ -4618,6 +4654,8 @@ ConflictModel instance xxx already exists, please specify a suffix.
 KB\_NAME\_CONFLICT
 
 **适用范围：** RAG API
+
+**处理建议：** 先[查询知识库列表](../../application-api-reference/rag-api/rag-api-knowledge-base/rag-api-list-indices.md)。如果要使用已有知识库，请直接使用它的 ID。如果要创建另一个知识库，请改用未被占用的名称。
 
 <a id="任务未完成-结果尚未就绪"></a>
 
@@ -5039,6 +5077,8 @@ QUOTA\_EXCEEDED
 
 **适用范围：** RAG API
 
+**处理建议：** 如果错误消息未指出哪项配额已用尽，请提供本次操作、接口名称和响应中的 `request_id`，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)核实具体配额和恢复方式。
+
 <a id="接口限流"></a>
 
 <a id="agent-error-429-rate-limited"></a>
@@ -5050,6 +5090,8 @@ QUOTA\_EXCEEDED
 RATE\_LIMITED
 
 **适用范围：** RAG API
+
+**处理建议：** 对照 [RAG API 限流规则](../../application-api-reference/rag-api/rag-api-rate-limits.md)检查本次调用的接口。管理或导入请求过于集中时，请分批发送。检索与问答并发达到上限时，请等已发出的请求完成后再补发。如果响应带有 `Retry-After`，请按该值等待。否则可依次间隔 1、2、4 秒重试。
 
 <a id="430-音频文件异常"></a>
 
@@ -5291,6 +5333,8 @@ InternalError/internal\_errorAn internal error has occurred, please try again la
 
 **适用范围：** ParseX API
 
+**处理建议：** 如果已获得 `biz_id`，请先用它[查询原任务状态](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/tasks.md)。若任务失败，请记录 `biz_id`、`request_id` 和报错时间，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
+
 <a id="文件上传失败"></a>
 
 <a id="db9bd442198tm"></a>
@@ -5355,7 +5399,7 @@ InternalError.Algoinference internal error.
 
 InternalError.AlgoExpecting ',' delimiter: line x column xxx (char xxx)
 
-**解决方案：** 建议更换最新的模型或优化提示词后重试。
+**解决方案：** 检查工具定义中的参数名、类型和必填项，在提示词中明确每个参数的来源。收到工具调用请求后，先确认参数能解析为 JSON，再执行工具。参见[工具调用示例](https://help.aliyun.com/zh/model-studio/function-calling)。
 
 <a id="url请求的响应头信息缺失content-length字段"></a>
 
@@ -5725,7 +5769,7 @@ RewriteFailedFailed to rewrite content for prompt.
 
 RetrivalFailedFailed to retrieve data from documents.
 
-**解决方案：** 请检查文档索引和检索配置。
+**解决方案：** 在应用关联的知识库中用同一问题测试检索。如果检索失败，请检查文档是否导入成功、索引是否可用。如果能返回结果，请核对应用关联的知识库和检索条件。
 
 <a id="文件上传失败-2"></a>
 
@@ -5751,6 +5795,8 @@ EMBEDDING\_FAILED
 
 **适用范围：** RAG API
 
+**处理建议：** 导入文档时，请先[查看原任务状态](../../application-api-reference/rag-api/rag-api-sync-jobs/rag-api-get-sync-job-status.md)。查询类请求可按 [RAG API 重试策略](../../application-api-reference/rag-api/rag-api-errors.md#h-ragapi-errors-retry)重试。若仍失败，请提供知识库 ID 和 `request_id`，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
+
 <a id="处理引擎内部错误"></a>
 
 <a id="agent-message-500-processingfailed-parsex"></a>
@@ -5766,6 +5812,8 @@ EMBEDDING\_FAILED
 ProcessingFailedAn internal error occurred in the processing engine.
 
 **适用范围：** ParseX API
+
+**处理建议：** 如果已获得 `biz_id`，请先用它[查询原任务状态](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/tasks.md)。若任务失败，请记录 `biz_id`、`request_id` 和报错时间，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
 
 <a id="处理超时"></a>
 
@@ -5783,6 +5831,8 @@ ProcessingTimeoutThe processing timed out.
 
 **适用范围：** ParseX API
 
+**处理建议：** 如果已获得 `biz_id`，请先用它[查询原任务状态](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/tasks.md)。若任务失败，请记录 `biz_id`、`request_id` 和报错时间，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
+
 <a id="批量处理失败"></a>
 
 <a id="agent-message-500-batchprocessingfailed-parsex"></a>
@@ -5799,6 +5849,8 @@ BatchProcessingFailedThe batch processing failed.
 
 **适用范围：** ParseX API
 
+**处理建议：** 核对[批量任务响应](../../application-api-reference/api-overview/document-parsing/parse-submit.md)中的 `data.biz_id_list`。用各子任务的 `biz_id` 查询结果，保留已成功的文件。对于未返回 `biz_id` 的文件，请根据该项的 `code` 和 `message` 排查后再单独提交。
+
 <a id="写入客户-oss-失败"></a>
 
 <a id="agent-message-500-customerosswritefailed-parsex"></a>
@@ -5814,6 +5866,8 @@ BatchProcessingFailedThe batch processing failed.
 CustomerOssWriteFailedFailed to write to the customer OSS.
 
 **适用范围：** ParseX API
+
+**处理建议：** 按 [ParseX 接入 OSS 的要求](../../application-user-guide/agent-context/getting-started-overview/integration-overview/parse-x-oss-integration.md)核对目标 Bucket、存储路径和写入权限。修复后，请保留原任务 ID，联系技术支持确认能否重新写入结果。
 
 <a id="网络资源目前处于饱和状态-暂时无法处理您的请求-2"></a>
 
@@ -5870,6 +5924,8 @@ internal\_error.data\_inspectionOutput inspection service unavailable. / Output 
 SYNC\_SOURCE\_UNREACHABLE
 
 **适用范围：** RAG API
+
+**处理建议：** 检查数据源的连接地址和授权是否仍有效。修复连接后，先[查看原同步任务状态](../../application-api-reference/rag-api/rag-api-sync-jobs/rag-api-get-sync-job-status.md)，确认哪些文档尚未同步，再补交这些文档。
 
 <a id="503-服务不可用"></a>
 
@@ -5940,6 +5996,8 @@ ModelUnavailableModel is unavailable, please try again later.
 ServiceQuotaExhaustedThe service quota is exhausted.
 
 **适用范围：** ParseX API
+
+**处理建议：** 记录使用的 ParseX 接口、报错时间和 `request_id`，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)确认哪项服务配额已用尽。
 
 <a id="云安全服务异常"></a>
 
@@ -6023,7 +6081,7 @@ RETRIEVAL\_TIMEOUT
 
 **适用范围：** RAG API
 
-**处理建议：** 建议降低 `top_k` 或启用更小的重排模型。
+**处理建议：** [单库检索](../../application-api-reference/rag-api/knowledge/rag-api-retrieve.md#kb-in-rerank_top_n)时，可先调小 `rerank_top_n`，并检查重排模型的响应时间。按 [RAG API 重试策略](../../application-api-reference/rag-api/rag-api-errors.md#h-ragapi-errors-retry)，504 超时最多重试 2 次。若仍超时，请提供知识库 ID 和 `request_id`，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
 
 <a id="sdk-连接与其他错误"></a>
 
@@ -6235,7 +6293,7 @@ Upload file capacity exceed limit. / Upload file number exceed limit.
 
 **原因：** 上传文件失败，当前阿里云账号下的阿里云百炼存储空间已满或接近满额。
 
-**解决方案：** 可以通过[OpenAI兼容-File](../toolkits-and-frameworks/openai-file-interface.md)接口删除不需要的文件以释放空间。当前存储空间支持最大文件数为10000个，总量不超过100 GB。
+**解决方案：** 先用 [Files 接口](../toolkits-and-frameworks/openai-file-interface.md)列出已有文件。报错含 `capacity` 时，检查文件总大小是否达到 100 GB。含 `number` 时，检查文件数量是否达到 10000 个。确认文件没有被任务引用且不再需要后，再清理文件。
 
 <a id="使用语音识别的websocket-api-发送给服务端的json格式有误"></a>
 

@@ -18,6 +18,7 @@
         "speaker-diarization"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-audio-3.0-asr-flash-filetrans",
       "prices": [
         {

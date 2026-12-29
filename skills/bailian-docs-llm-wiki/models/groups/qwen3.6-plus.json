@@ -117,6 +117,7 @@
         "web-search"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3.6-plus",
       "qpmInfo": {
         "model-default-actual": {

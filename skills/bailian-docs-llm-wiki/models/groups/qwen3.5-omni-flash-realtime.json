@@ -38,6 +38,7 @@
         "web-search"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3.5-omni-flash-realtime",
       "iconUrl": "",
       "prices": [

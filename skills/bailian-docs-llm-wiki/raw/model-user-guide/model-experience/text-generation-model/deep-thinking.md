@@ -282,7 +282,7 @@ source_url: https://help.aliyun.com/zh/model-studio/deep-thinking
 
 ## 快速开始
 
-API 使用前提：已[获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)并完成[配置API Key到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。如果通过SDK调用，需要[安装 OpenAI 或 DashScope SDK](../../../model-api-reference/preparations/install-sdk.md)（DashScope Java SDK需不低于 2.19.4 版本）。
+API 使用前提：已[获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)并完成[配置API Key到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。如果通过SDK调用，需要[安装 OpenAI 或 DashScope SDK](../../../model-api-reference/preparations/install-sdk.md)（DashScope Java SDK需不低于 3.0.0 版本）。
 
 以下代码以流式调用 qwen4-max 开启思考模式为例。
 
@@ -643,38 +643,35 @@ for chunk in completion:
 <a id="code-block-11"></a>
 
 ```java
-// dashscope SDK的版本 >= 2.19.4
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.common.MultiModalMessage;
+// DashScope Java SDK 3.x（不低于 3.0.0）
 import java.util.Collections;
-import com.alibaba.dashscope.common.Role;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.InputRequiredException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.Constants;
-import io.reactivex.Flowable;
-import java.lang.System;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.errors.DashScopeException;
+import com.alibaba.dashscope.types.common.ResponseStream;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatChunk;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalChoice;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
+import com.alibaba.dashscope.types.multimodal.MultimodalOutputMessage;
 
 public class Main {
-    private static final Logger logger = LoggerFactory.getLogger(Main.class);
     private static StringBuilder reasoningContent = new StringBuilder();
     private static StringBuilder finalContent = new StringBuilder();
     private static boolean isFirstPrint = true;
-    // 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的配置不同。
-    static {Constants.baseHttpApiUrl="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1";}
 
-    private static void handleMultiModalConversationResult(MultiModalConversationResult message) {
-        String reasoning = message.getOutput().getChoices().get(0).getMessage().getReasoningContent();
-        List<Map<String, Object>> contentList = (List<Map<String, Object>>) message.getOutput().getChoices().get(0).getMessage().getContent();
-        String content = (contentList != null && !contentList.isEmpty()) ? (String) contentList.get(0).get("text") : "";
+    private static void handleMultimodalChatChunk(MultimodalChatChunk chunk) {
+        MultimodalChoice choice = chunk.firstChoice();
+        // 判断choice与消息是否存在
+        if (choice == null || choice.getMessage() == null) {
+            return;
+        }
+        MultimodalOutputMessage message = choice.getMessage();
+        // 思考内容（流式输出默认为增量模式：每个数据块仅包含新生成的内容）
+        String reasoning = message.getReasoningContent() == null ? "" : message.getReasoningContent();
+        // 回复内容
+        String content = message.text() == null ? "" : message.text();
 
         if (!reasoning.isEmpty()) {
             reasoningContent.append(reasoning);
@@ -694,36 +691,39 @@ public class Main {
             System.out.print(content);
         }
     }
-    private static MultiModalConversationParam buildMultiModalConversationParam(MultiModalMessage userMsg) {
-        return MultiModalConversationParam.builder()
-                 // 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
-                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .model("qwen4-max")
-                .enableThinking(true)
-                .incrementalOutput(true)
-                .messages(Arrays.asList(userMsg))
-                .build();
-    }
-    public static void streamCallWithMessage(MultiModalConversation conv, MultiModalMessage userMsg)
-            throws NoApiKeyException, ApiException, InputRequiredException, UploadFileException {
-        MultiModalConversationParam param = buildMultiModalConversationParam(userMsg);
-        Flowable<MultiModalConversationResult> result = conv.streamCall(param);
-        result.blockingForEach(message -> handleMultiModalConversationResult(message));
-    }
 
     public static void main(String[] args) {
-        try {
-            MultiModalConversation conv = new MultiModalConversation();
-            MultiModalMessage userMsg = MultiModalMessage.builder().role(Role.USER.getValue()).content(Arrays.asList(Collections.singletonMap("text", "你是谁？"))).build();
-            streamCallWithMessage(conv, userMsg);
+        // 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的region取值不同。
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+                // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .build()) {
+            List<MultimodalMessage> messages = Collections.singletonList(
+                    MultimodalMessage.user(Collections.singletonList(ContentPart.text("你是谁？"))));
+            // 流式输出默认为增量模式：每个数据块仅包含新生成的内容。
+            try (ResponseStream<MultimodalChatChunk> responses = client.multimodal().chat().createStreaming(
+                    MultimodalChatCreateParams.builder()
+                            .model("qwen4-max")
+                            .messages(messages)
+                            .enableThinking(true)
+                            .build())) {
+                for (MultimodalChatChunk chunk : responses) {
+                    handleMultimodalChatChunk(chunk);
+                }
+            }
 //             打印最终结果
 //            if (reasoningContent.length() > 0) {
 //                System.out.println("\n====================完整回复====================");
 //                System.out.println(finalContent.toString());
 //            }
-        } catch (ApiException | NoApiKeyException | InputRequiredException | UploadFileException e) {
-            logger.error("An exception occurred: {}", e.getMessage());
+        } catch (DashScopeException e) {
+            // SDK 3.x 调用失败抛出 DashScopeException，自带错误码、HTTP 状态码与请求 ID，便于排障
+            System.err.println("调用失败: code=" + e.getCode()
+                    + ", HTTP状态码=" + e.getStatusCode()
+                    + ", 请求ID=" + e.getRequestId());
         }
         System.exit(0);
     }
@@ -1245,38 +1245,35 @@ print(chunk.usage)
 <a id="code-block-22"></a>
 
 ```java
-// dashscope SDK的版本 >= 2.19.4
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversation;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationParam;
-import com.alibaba.dashscope.aigc.multimodalconversation.MultiModalConversationResult;
-import com.alibaba.dashscope.common.MultiModalMessage;
+// DashScope Java SDK 3.x（不低于 3.0.0）
 import java.util.Collections;
-import com.alibaba.dashscope.common.Role;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.InputRequiredException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.exception.UploadFileException;
-import com.alibaba.dashscope.utils.Constants;
-import io.reactivex.Flowable;
-import java.lang.System;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.errors.DashScopeException;
+import com.alibaba.dashscope.types.common.ResponseStream;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatChunk;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalChoice;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
+import com.alibaba.dashscope.types.multimodal.MultimodalOutputMessage;
 
 public class Main {
-    private static final Logger logger = LoggerFactory.getLogger(Main.class);
     private static StringBuilder reasoningContent = new StringBuilder();
     private static StringBuilder finalContent = new StringBuilder();
     private static boolean isFirstPrint = true;
-    // 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的配置不同。
-    static {Constants.baseHttpApiUrl="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1";}
 
-    private static void handleMultiModalConversationResult(MultiModalConversationResult message) {
-        String reasoning = message.getOutput().getChoices().get(0).getMessage().getReasoningContent();
-        List<Map<String, Object>> contentList = (List<Map<String, Object>>) message.getOutput().getChoices().get(0).getMessage().getContent();
-        String content = (contentList != null && !contentList.isEmpty()) ? (String) contentList.get(0).get("text") : "";
+    private static void handleMultimodalChatChunk(MultimodalChatChunk chunk) {
+        MultimodalChoice choice = chunk.firstChoice();
+        // 判断choice与消息是否存在
+        if (choice == null || choice.getMessage() == null) {
+            return;
+        }
+        MultimodalOutputMessage message = choice.getMessage();
+        // 思考内容（流式输出默认为增量模式：每个数据块仅包含新生成的内容）
+        String reasoning = message.getReasoningContent() == null ? "" : message.getReasoningContent();
+        // 回复内容
+        String content = message.text() == null ? "" : message.text();
 
         if (!reasoning.isEmpty()) {
             reasoningContent.append(reasoning);
@@ -1296,36 +1293,39 @@ public class Main {
             System.out.print(content);
         }
     }
-    private static MultiModalConversationParam buildMultiModalConversationParam(MultiModalMessage userMsg) {
-        return MultiModalConversationParam.builder()
+
+    public static void main(String[] args) {
+        // 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的region取值不同。
+        try (DashScopeClient client = DashScopeClient.builder()
                 // 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
                 // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
                 .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .model("qwen4-max")
-                .enableThinking(true)
-                .incrementalOutput(true)
-                .messages(Arrays.asList(userMsg))
-                .build();
-    }
-    public static void streamCallWithMessage(MultiModalConversation conv, MultiModalMessage userMsg)
-            throws NoApiKeyException, ApiException, InputRequiredException, UploadFileException {
-        MultiModalConversationParam param = buildMultiModalConversationParam(userMsg);
-        Flowable<MultiModalConversationResult> result = conv.streamCall(param);
-        result.blockingForEach(message -> handleMultiModalConversationResult(message));
-    }
-
-    public static void main(String[] args) {
-        try {
-            MultiModalConversation conv = new MultiModalConversation();
-            MultiModalMessage userMsg = MultiModalMessage.builder().role(Role.USER.getValue()).content(Arrays.asList(Collections.singletonMap("text", "你是谁？"))).build();
-            streamCallWithMessage(conv, userMsg);
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .build()) {
+            List<MultimodalMessage> messages = Collections.singletonList(
+                    MultimodalMessage.user(Collections.singletonList(ContentPart.text("你是谁？"))));
+            // 流式输出默认为增量模式：每个数据块仅包含新生成的内容。
+            try (ResponseStream<MultimodalChatChunk> responses = client.multimodal().chat().createStreaming(
+                    MultimodalChatCreateParams.builder()
+                            .model("qwen4-max")
+                            .messages(messages)
+                            .enableThinking(true)
+                            .build())) {
+                for (MultimodalChatChunk chunk : responses) {
+                    handleMultimodalChatChunk(chunk);
+                }
+            }
 //             打印最终结果
 //            if (reasoningContent.length() > 0) {
 //                System.out.println("\n====================完整回复====================");
 //                System.out.println(finalContent.toString());
 //            }
-        } catch (ApiException | NoApiKeyException | InputRequiredException | UploadFileException e) {
-            logger.error("An exception occurred: {}", e.getMessage());
+        } catch (DashScopeException e) {
+            // SDK 3.x 调用失败抛出 DashScopeException，自带错误码、HTTP 状态码与请求 ID，便于排障
+            System.err.println("调用失败: code=" + e.getCode()
+                    + ", HTTP状态码=" + e.getStatusCode()
+                    + ", 请求ID=" + e.getRequestId());
         }
         System.exit(0);
     }

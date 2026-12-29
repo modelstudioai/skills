@@ -19,6 +19,7 @@
         "cache"
       ],
       "provider": "antdigital",
+      "deploymentMethods": {},
       "model": "antdigital/ling-3.2-air",
       "prices": [
         {
@@ -90,6 +91,7 @@
         "cache"
       ],
       "provider": "antdigital",
+      "deploymentMethods": {},
       "model": "antdigital/Ling-3.1-flash",
       "prices": [
         {

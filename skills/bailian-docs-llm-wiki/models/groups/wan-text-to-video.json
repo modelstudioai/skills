@@ -19,6 +19,7 @@
         "prompt-extend"
       ],
       "provider": "wan",
+      "deploymentMethods": {},
       "model": "wan2.7-t2v",
       "prices": [
         {
@@ -93,6 +94,7 @@
       "collectionTag": "wan2.6",
       "features": [],
       "provider": "wan",
+      "deploymentMethods": {},
       "model": "wan2.6-t2v",
       "prices": [
         {
@@ -165,6 +167,7 @@
       "collectionTag": "wan2.5",
       "features": [],
       "provider": "wan",
+      "deploymentMethods": {},
       "model": "wan2.5-t2v-preview",
       "prices": [
         {
@@ -241,6 +244,7 @@
       "collectionTag": "wan2.2",
       "features": [],
       "provider": "wan",
+      "deploymentMethods": {},
       "model": "wan2.2-t2v-plus",
       "prices": [
         {

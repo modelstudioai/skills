@@ -10,6 +10,84 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/changelog
 
 遇到问题或有新想法，欢迎去 [GitHub](https://github.com/modelstudioai/cli/issues) 提交 Issue。阿里云百炼 CLI 的功能更新、优化和问题修复完整记录见 [**CHANGELOG.zh.md**](https://github.com/modelstudioai/cli/blob/main/CHANGELOG.zh.md)。
 
+<a id="release-2-30-0"></a>
+
+<a id="2-30-0"></a>
+
+### 2.30.0
+
+2026-12-28
+
+##### 诊断
+
+-   新增 **本机体检**：新增 `bl doctor` 离线检查 PATH、版本、兼容性、配置与凭证存在性；`bl doctor agent [--host <id>]` 检查技能软链与托管 MCP 注册。不联网、不写文件。详见[配置与工具 · bl doctor](../capabilities/platform-management/config.md#bl-doctor)。
+-   新增 **凭证核验**：`bl doctor auth [--type api-key|console|openapi]` 用只读、不计费探针在线核验凭证，不刷新令牌、不写配置；OpenAPI 凭证暂标记为未核验。详见[配置与工具 · bl doctor auth](../capabilities/platform-management/config.md#bl-doctor-auth)。
+-   新增 **账号证据**：`bl doctor account [--model <model>]` 只读查看账号身份、工作空间、免费额度、套餐用量与团队席位；控制台字段需已持有会话，单项失败不影响其余字段。详见[配置与工具 · bl doctor account](../capabilities/platform-management/config.md#bl-doctor-account)。
+-   新增 **脚本判读报告**：JSON `findings[]` 提供固定 `id`、`status`、`reasonCode`。仅顶层 `fail` 退出码为 1；退出 0 不代表全部通过，`unknown` 表示未核验。详见[配置与工具 · bl doctor](../capabilities/platform-management/config.md#bl-doctor)。
+
+##### Agent 接入
+
+-   变更 **Codex 凭证隔离（不兼容变更）**：`bl config agent --agent codex` 不再把密钥写入 Codex 全局 `~/.codex/auth.json`，改存 provider 专用凭证文件。重跑该命令完成迁移，旧配置重配前不受影响。详见[配置与工具 · bl config agent](../capabilities/platform-management/config.md#bl-config-agent)。
+-   变更 **Codex 版本要求（不兼容变更）**：默认 responses 协议现要求 Codex ≥ 0.118.0 且 PATH 中有 Node.js，检测到旧版会报错；旧版 Codex ≤ 0.80.0 可改用 `--wire-api chat`。详见[配置与工具 · bl config agent](../capabilities/platform-management/config.md#bl-config-agent)。
+-   修复 **不再执行项目内 Codex**：版本探测不再执行项目目录或相对 PATH 条目中的 `codex`（含符号链接目标），此类安装按版本未知处理。详见[配置与工具 · bl config agent](../capabilities/platform-management/config.md#bl-config-agent)。
+
+<a id="release-2-29-0"></a>
+
+<a id="2-29-0"></a>
+
+### 2.29.0
+
+2026-12-28
+
+##### Skills
+
+-   新增 **评测与运维 Skill**：新增 `bailian-eval` 和 `bailian-ops`，按任务索引命令手册与场景指南；`bl skill init` 会一并安装。详见[MCP & Skill · bl skill init](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-init)。
+-   新增 **QwenWork 安装目标**：Skill 命令识别千问办公（`~/.qwenworkcn`），与 Qwen Code 区分，可用 `--agent qwenwork` 定向安装；其独立安装的 Skill 会被保留并提示 `QWENWORK_SKILL_PRESERVED`。详见[MCP & Skill · bl skill add](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-add)。
+-   变更 **命令手册归属调整**：eval、monitor、log、alert、doctor、ticket、quota 手册移入新 Skill，cmodel 移入 bailian-finetune；运行 `bl skill update --source oss` 刷新已安装 Skill。详见[MCP & Skill · bl skill update](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-update)。
+-   变更 **缺失 Skill 按需补装**：任务缺少领域 Skill 时先询问一次，只安装所需 Skill（`bl skill add --name <skill> --agent <agent-id> --scope <scope>`）；跳过时改用 `--help` 继续。详见[MCP & Skill · bl skill add](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-add)。
+-   变更 **按 Skill 校验版本**：首次使用每个官方 Skill 时单独比对版本；更新前先询问、更新后复核，不再静默刷新。详见[MCP & Skill · bl skill update](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-update)。
+
+##### CLI 更新
+
+-   修复 **workspace-id 配置提示**：缺工作空间时的提示原先是无法执行的 `config set workspace_id <id>`，现改为可用的 `config set --key workspace_id --value <id>`。详见[配置与工具 · bl config set](../capabilities/platform-management/config.md#bl-config-set)。
+-   修复 **帮助与示例对齐实际命令**：提示和示例改用 `flow-agent workflow save`、`deploy text create` 等真实路径；`log trace get --hours` 标明实际默认 24 小时；`speech synthesize` 用法标明 `--voice` 必填。详见[语音合成与识别 · bl speech synthesize](../capabilities/model-invocation/speech.md#bl-speech-synthesize)。
+
+<a id="release-2-28-0"></a>
+
+<a id="2-28-0"></a>
+
+### 2.28.0
+
+2026-12-25
+
+##### 音乐生成
+
+-   新增 **音乐创作命令**：新增 `bl music generate`、`bl music ref`、`bl music edit` 与 `bl music task get`，用 HappyShrimp 2.0 文生音乐、参考音频创作、编辑已有音乐并查询下载任务。详见[音乐生成与编辑 · bl music generate](../capabilities/model-invocation/music.md#bl-music-generate)。
+-   新增 **歌词与参考音频**：`--lyrics`／`--title` 自定义歌词与歌名；`--audio` 最多 3 条 MP3/WAV（320 KB–25 MB、10–600 秒）；`--ref-audios` 支持 tags 与成对起止毫秒。详见[音乐生成与编辑 · bl music ref](../capabilities/model-invocation/music.md#bl-music-ref)。
+-   新增 **保存与异步**：默认等待并保存 MP3 到 `music/`，`--download` 以 `.wav` 结尾保存 WAV；`--async` 仅提交，之后用同一业务空间执行 `music task get`。下载链接 24 小时有效。详见[音乐生成与编辑 · bl music task get](../capabilities/model-invocation/music.md#bl-music-task-get)。
+-   新增 **使用前提**：仅支持北京业务空间专属域名（`--base-url`），且需在模型开通管理单独开通 HappyShrimp。默认水印在音频中可听。详见[音乐生成与编辑 · 使用前提](../capabilities/model-invocation/music.md#model-activation)。
+
+##### 文档解析
+
+-   新增 **本地文件直传**：`bl parsex parse submit`／`extract submit` 的 `--file-url` 现接受本地路径，自动上传到控制台 OSS 后提交；上传需 `bl auth login --oauth`，提交后文件不自动删除。详见[ParseX 文档解析 · bl parsex parse submit](../capabilities/agent-infrastructure/parsex.md#bl-parsex-parse-submit)。
+
+##### 图像与视频生成
+
+-   新增 **开通指引**：Wan／Happy 系列模型报 `AccessDenied.Unpurchased` 时，错误提示附模型开通管理链接；FAILED 任务查询仍退出 0，JSON 新增 `hint` 字段。详见[视频生成与编辑 · 模型开通](../capabilities/model-invocation/video.md#model-activation)。
+-   变更 **分辨率档位说明**：`--resolution` 帮助现按模型列出 480P/720P/1080P 档位（4K 仅 happywan-prime；wan2.7 仅 720P/1080P）；校验不变。详见[视频生成与编辑 · bl video generate](../capabilities/model-invocation/video.md#bl-video-generate)。
+
+##### 鉴权
+
+-   修复 **固定共享域名先报错不建 Key**：配置固定共享域名而模型需业务空间时，现在在自动创建 API Key 前报用法错误；改用 `--base-url` 指定业务空间 API Host 或通过控制台登录指定业务空间。详见[配置与工具 · bl auth login](../capabilities/platform-management/config.md#bl-auth-login)。
+
+##### Skills
+
+-   变更 **开通等待规则**：`bailian-gen` Skill 遇 `AccessDenied.Unpurchased` 时须附模型开通管理链接并等确认开通后再重试，不自行换模型或生成本地替代。详见[MCP & Skill · bl skill init](../capabilities/agent-infrastructure/mcp-skill.md#bl-skill-init)。
+
+##### CLI 更新
+
+-   修复 **埋点不再上传本地路径**：`--download` 参数在遥测中仅记录下载意图（`true`），不再上报本地路径。详见[概览](../getting-started/overview.md)。
+
 <a id="release-2-27-1"></a>
 
 <a id="2-27-1"></a>

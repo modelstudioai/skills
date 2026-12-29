@@ -92,8 +92,8 @@ ContentBlock 数组，结构同发送侧
 | `tool_call_output` | 内置工具执行结果 |
 | `tool_approval_request` | 工具审批请求，当工具需要审批时单独发送一次，`data` 携带 `batch_id`、`call_id`、`name`、`arguments`、`tool_type`。是否需要审批以本事件为准 |
 | `tool_approval_response` | 工具审批裁决。客户端上行提交裁决，服务端也会下行补发 |
-| `function_call` | 自托管函数调用请求，需客户端回填 `function_call_output` |
-| `function_call_output` | 服务端确认收到的函数结果回显 |
+| `function_call` | 自定义工具调用请求，`content[0].data` 含 `name`、`arguments`（JSON 字符串）与 `call_id`，需客户端回填 `function_call_output` |
+| `function_call_output` | 服务端确认收到的函数结果回显，`content[0].data` 含 `call_id` 与 `output`，顶层可选 `is_error` |
 | `mcp_call` | MCP 工具调用请求 |
 | `mcp_call_output` | MCP 工具执行结果 |
 | `session_status` | 会话状态变更（含 `stop_reason` 与本轮用量 `turn_usage`，见下文） |
@@ -128,10 +128,10 @@ Advisor 调用产生的 `model_request_start` / `model_request_end` 仅持久化
 
 -   `session_status`：`running` / `idle` / `terminated`
     
--   `stop_reason` 仅在状态切到 `idle` 时出现，三种取值：
+-   `stop_reason` 仅在状态切到 `idle` 时出现，三种类型：
     
     -   `{"type": "end_turn"}`：本轮正常结束
-    -   `{"type": "requires_action", "pending_batch_id": "...", "pending_call_ids": [...]}`：等待客户端响应（如审批工具调用、回填函数结果），`pending_call_ids` 列出待裁决的工具调用
+    -   `{"type": "requires_action"}`：等待客户端响应。等待工具审批时包含 `pending_batch_id` 与 `pending_call_ids`；等待自定义工具结果回填时包含 `pending_function_call_ids`。两者可以同时出现
     -   `{"type": "retries_exhausted"}`：重试已耗尽，本轮失败
 
 <a id="turn-usage"></a>

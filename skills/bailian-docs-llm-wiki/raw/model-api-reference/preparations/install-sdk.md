@@ -87,6 +87,12 @@ pip install -U "dashscope>=2.0.1"
 
 在项目中添加 [DashScope Java SDK](https://mvnrepository.com/artifact/com.alibaba/dashscope-sdk-java) 依赖，并将 `the-latest-version` 替换为最新的版本号。SDK 源码参见 [GitHub 仓库](https://github.com/dashscope/dashscope-sdk-java)，完整接口说明参见 [DashScope Java SDK 官方文档](https://dashscope.github.io/dashscope-sdk-java/zh/)。
 
+> **警告**
+>
+> Java SDK 3.x 与 2.x 的包结构不兼容：2.x 的类（如 `Generation`、`MultiModalConversation`）已整体迁移至 `legacy_2x` 包，2.x 旧代码升级到 3.x 后 import 路径需增加 `legacy_2x` 前缀，否则编译失败。升级步骤与包路径对照参见 [Java SDK 迁移指南](https://dashscope.github.io/dashscope-sdk-java/zh/migrating/)。
+
+新接入建议直接使用 3.x 新客户端 `DashScopeClient`。
+
 <a id="2a4ae7065aqql"></a>
 
 ### Gradle
@@ -238,5 +244,5 @@ import (
 成功完成 SDK 的安装后，您可以：
 
 -   查阅百炼控制台选择适合您业务场景的模型。
--   使用[文本生成模型](../qwen-api-reference.md)、[图像生成模型](../image-generation/wan-image-api-reference/text-to-image-v2-api-reference.md)、[视频生成模型](../../_short/legacy-image-to-video-api-reference-8b02dd673da405f1.md)、[语音合成模型](../../_short/cosyvoice-websocket-sdk-python-47e109e34183e539.md#model-cosyvoice)、[语音识别模型](../../_short/realtime-websocket-python-sdk-paraformer-48f2eb5035b28f23.md)、[向量模型](../vector-and-sort/general-text-vector/text-embedding-synchronous-api.md)、[排序模型](../vector-and-sort/rerank-model/text-rerank-api.md)开始构建您的应用。
+-   使用 DashScope SDK 直接调用：[DashScope API 参考](../qwen-api-reference/qwen-api-via-dashscope.md)；或使用[文本生成模型](../qwen-api-reference.md)、[图像生成模型](../image-generation/wan-image-api-reference/text-to-image-v2-api-reference.md)、[视频生成模型](../../_short/legacy-image-to-video-api-reference-8b02dd673da405f1.md)、[语音合成模型](../../_short/cosyvoice-websocket-sdk-python-47e109e34183e539.md#model-cosyvoice)、[语音识别模型](../../_short/realtime-websocket-python-sdk-paraformer-48f2eb5035b28f23.md)、[向量模型](../vector-and-sort/general-text-vector/text-embedding-synchronous-api.md)、[排序模型](../vector-and-sort/rerank-model/text-rerank-api.md)开始构建您的应用。
 -   了解 [与 OpenAI API 的兼容性详情](../toolkits-and-frameworks/compatibility-of-openai-with-dashscope.md)。

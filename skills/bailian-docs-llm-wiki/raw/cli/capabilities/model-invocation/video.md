@@ -10,11 +10,17 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/video
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl video generate --help`。标注为 `<url-or-path>` 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。本文命令明细中，原有命令以 bl 2.8.0 为基准核实，`bl video retalk` 和 `bl video style` 以 bl 2.12.0 为基准核实，视频默认模型与时长行为以 bl 2.21.0 为基准核实，旧参数选模与 Token Plan 登录预设以 bl 2.24.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl video generate --help`。标注为 `<url-or-path>` 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。本文命令明细中，原有命令以 bl 2.8.0 为基准核实，`bl video retalk` 和 `bl video style` 以 bl 2.12.0 为基准核实，视频默认模型与时长行为以 bl 2.21.0 为基准核实，旧参数选模与 Token Plan 登录预设以 bl 2.24.0 为基准核实，模型开通指引与分辨率档位说明以 bl 2.28.0 为基准核实。
 
 > **说明**
 >
 > 使用 HappyWan 时需要与 API Key 地域一致的工作空间 Endpoint：通过 `--base-url` 指定新业务空间域名；北京地域未配置 base URL 时，可设置 `BAILIAN_WORKSPACE_ID`。旧版 DashScope 公共域名不支持 HappyWan，CLI 会在上传或提交前报用法错误。Token Plan 允许显式使用标准 happywan。使用 Token Plan Key 重新登录会把视频默认模型预设为 `happywan`（原 `happyhorse-1.1` 系列）；已保存的 Profile 不重新登录则保持不变。使用 HappyWan 或 Prime 执行 `--async` 时，CLI 会随任务 ID 返回 `base_url` 和 `config`，查询或下载时分别传给 `--base-url` 和 `--config`。
+
+<a id="model-activation"></a>
+
+> **说明**
+>
+> Wan 和 Happy 系列模型需分别开通。使用前前往[模型开通管理](https://bailian.console.aliyun.com/cn-beijing/settings/model-service-manage)开通；模型返回 `AccessDenied.Unpurchased` 时，错误提示会附带该链接。
 
 <a id="命令速查"></a>
 
@@ -41,7 +47,7 @@ bl video generate --prompt <text> [--image <url>] [flags]
 | `--image <url>` | string | 否 | 图生视频使用的输入图片 URL |
 | `--last-frame <url>` | string | 否 | 尾帧图片 URL。使用 HappyWan 时可单独传入，与 --image 配合时启用 kf2v 首尾帧模式。 |
 | `--negative-prompt <text>` | string | 否 | 负向提示词，用于排除不需要的内容 |
-| `--resolution <res>` | string | 否 | 分辨率：720P 或 1080P（默认：1080P） |
+| `--resolution <res>` | string | 否 | 分辨率档位：480P / 720P / 1080P（默认：1080P；可选值取决于模型） |
 | `--ratio <ratio>` | string | 否 | 宽高比（例如 16:9、9:16、1:1） |
 | `--duration <seconds>` | number | 否 | 视频时长，单位为秒。不传时使用模型 API 默认值（HappyWan 为智能时长）；HappyWan 的取值必须为整数 -1 或 2–45。 |
 | `--prompt-extend <bool>` | boolean | 否 | 是否启用提示词扩展（true/false）。不传时省略该参数（使用 DashScope 默认值）。 |
@@ -63,6 +69,7 @@ bl video generate --prompt <text> [--image <url>] [flags]
 bl video generate --prompt "一个人正在读书，固定镜头"
 ```
 
+-   分辨率档位取决于模型：happywan、happywan-prime、wan3.0-video 支持 480P / 720P / 1080P（4K 仅 happywan-prime）；happyhorse i2v 支持 480P / 720P / 1080P；wan2.7 系列仅支持 720P / 1080P。
 -   显式传入 `--model auto` 时，通过百炼自研 MCP 自动路由 AIGC 模型，只使用 MCP 工具支持的参数。不兼容的参数（如 `--seed`、`--file`、`--negative-prompt`、`--prompt-extend`）直接返回用法错误，不会回退到 REST 调用。
 -   未显式指定 `--model` 时，`--file`、`--negative-prompt`、`--prompt-extend`、`--seed` 在 Profile 默认模型未配置、为空白、HappyWan 或 auto 时选用 `wan3.0-video`；其他已配置的 Profile 默认模型保持不变。Profile 默认为 auto 时，这些旧参数会回退到 `wan3.0-video`，不会进入 MCP。
 -   Prime 模式必须显式指定模型。
@@ -90,7 +97,7 @@ bl video ref --prompt <text> --image <url>... [--ref-video <url>...] [flags]
 | `--ref-video <url>` | array | 否 | 参考视频 URL 或本地文件（可重复） |
 | `--image-voice <url>` | array | 否 | 对应图片的语音 URL（按位置配对）。在 HappyWan 或 wan3.0-video 上作为 reference\_audio 条目发送（prompt 中用“音频1”“音频2”引用） |
 | `--video-voice <url>` | array | 否 | 对应参考视频的语音 URL（按位置配对）。在 HappyWan 或 wan3.0-video 上作为 reference\_audio 条目发送（prompt 中用“音频1”“音频2”引用） |
-| `--resolution <res>` | string | 否 | 分辨率：720P 或 1080P（默认：1080P） |
+| `--resolution <res>` | string | 否 | 分辨率档位：480P / 720P / 1080P（默认：1080P；可选值取决于模型） |
 | `--ratio <ratio>` | string | 否 | 宽高比（16:9、9:16、1:1） |
 | `--duration <seconds>` | number | 否 | 视频时长，单位为秒。不传时使用模型 API 默认值（HappyWan 为智能时长）；HappyWan 的取值必须为整数 -1 或 2–45。 |
 | `--prompt-extend <bool>` | boolean | 否 | 是否启用提示词扩展（true/false）。不传时省略该参数（使用 DashScope 默认值）。 |
@@ -109,6 +116,7 @@ bl video ref --prompt <text> --image <url>... [--ref-video <url>...] [flags]
 bl video ref --prompt "图片 1 中的人物在草地上奔跑" --image person.jpg
 ```
 
+-   分辨率档位取决于模型：happywan、happywan-prime、wan3.0-video 支持 480P / 720P / 1080P（4K 仅 happywan-prime）；happyhorse r2v 除 happyhorse-1.0-r2v 外支持 480P；wan2.7 系列仅支持 720P / 1080P。
 -   未显式指定 `--model` 时，`--prompt-extend` 和 `--seed` 在 Profile 默认模型未配置、为空白、HappyWan 或 auto 时选用 `wan3.0-video`；其他已配置的 Profile 默认模型保持不变。
 
 <a id="bl-video-edit"></a>
@@ -280,3 +288,5 @@ bl video task get --task-id <id>
 ```bash
 bl video task get --task-id 3b256896-3e70-xxxx-xxxx-xxxxxxxxxxxx
 ```
+
+-   任务状态为 `FAILED` 且失败原因为模型未开通（`AccessDenied.Unpurchased`）时，查询仍以退出码 0 结束，JSON 结果附带 `hint` 字段给出开通指引；使用 `bl video download --task-id` 下载失败任务时，报错同样附带开通指引。

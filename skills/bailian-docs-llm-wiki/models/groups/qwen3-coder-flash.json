@@ -19,6 +19,7 @@
         "cache"
       ],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "qwen3-coder-flash",
       "qpmInfo": {
         "model-default-actual": {

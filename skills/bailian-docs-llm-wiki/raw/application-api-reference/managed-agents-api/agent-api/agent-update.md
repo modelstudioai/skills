@@ -88,11 +88,11 @@ Agent ID，格式 `agent_<ULID>`
 
 `tools`array<object>可选
 
-工具包列表，按类型分组。`builtin_toolkit`、`multimodal_toolkit` 至多一项，`mcp_toolkit` 可多项，缺省视为清空
+工具列表，按类型分组：工具包（`builtin_toolkit`、`mcp_toolkit`、`multimodal_toolkit`）或自定义工具（`function`）。函数对象直接包含 `type`、`name`、`description` 和 `parameters`。`builtin_toolkit`、`multimodal_toolkit` 至多一项，`mcp_toolkit`、`function` 可多项，缺省视为清空
 
 `type`string
 
-`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`
+`builtin_toolkit`、`mcp_toolkit`、`multimodal_toolkit` 或 `function`
 
 `default_config`object
 
@@ -105,6 +105,18 @@ Agent ID，格式 `agent_<ULID>`
 `mcp_server_name`string
 
 MCP 类工具需指定
+
+`name`string
+
+函数名，`type=function` 时必填。不能为空或全为空白字符；同一 Agent 中须唯一，不能与任何内置工具或已启用的 MCP 工具重名
+
+`description`string
+
+函数说明，`type=function` 时必填。描述何时调用函数以及返回什么，不能为空或全为空白字符
+
+`parameters`object
+
+函数入参的 JSON Schema，`type=function` 时必填。根节点 `type` 必须为 `object`；无入参时可传 `{"type":"object"}`。包含 `properties` 与 `required` 等 JSON Schema 字段
 
 `mcp_servers`array<object>可选
 
@@ -437,11 +449,11 @@ System.out.println(updated.getVersion());
 
 `tools`array<object>
 
-工具包列表，按类型分组
+工具列表，按类型分组；`type=function` 项包含函数声明
 
 `type`string
 
-`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`
+`builtin_toolkit`、`mcp_toolkit`、`multimodal_toolkit` 或 `function`
 
 `default_config`object
 
@@ -454,6 +466,18 @@ System.out.println(updated.getVersion());
 `mcp_server_name`string
 
 MCP 类工具需指定
+
+`name`string
+
+函数名，`type=function` 项返回
+
+`description`string
+
+函数说明，`type=function` 项返回
+
+`parameters`object
+
+函数入参的 JSON Schema，`type=function` 项返回
 
 `mcp_servers`array<object>
 

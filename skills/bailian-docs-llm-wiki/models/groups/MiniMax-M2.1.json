@@ -18,6 +18,9 @@
         "cache"
       ],
       "provider": "mini-max",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "MiniMax-M2.5",
       "prices": [
         {

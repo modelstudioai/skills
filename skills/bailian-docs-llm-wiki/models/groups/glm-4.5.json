@@ -46,6 +46,15 @@
         "structured-outputs"
       ],
       "provider": "zhipu-ai",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-default",
+            "ptu-fast"
+          ]
+        },
+        "mu": {}
+      },
       "model": "glm-5.3",
       "prices": [
         {
@@ -210,6 +219,15 @@
         "structured-outputs"
       ],
       "provider": "zhipu-ai",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-default",
+            "ptu-fast"
+          ]
+        },
+        "mu": {}
+      },
       "model": "glm-5.2",
       "prices": [
         {
@@ -311,6 +329,9 @@
         "structured-outputs"
       ],
       "provider": "zhipu-ai",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "glm-5.1",
       "qpmInfo": {
         "model-default-actual": {
@@ -488,6 +509,9 @@
         "cache"
       ],
       "provider": "zhipu-ai",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "glm-5",
       "qpmInfo": {
         "model-default-actual": {
@@ -662,6 +686,7 @@
         "structured-outputs"
       ],
       "provider": "zhipu-ai",
+      "deploymentMethods": {},
       "model": "glm-5.3-prime",
       "prices": [
         {

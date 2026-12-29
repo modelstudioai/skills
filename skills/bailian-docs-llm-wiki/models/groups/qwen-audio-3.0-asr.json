@@ -17,6 +17,7 @@
         "precompiled-hotwords"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-audio-3.0-asr-flash",
       "prices": [
         {
@@ -70,6 +71,7 @@
         "precompiled-hotwords"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-audio-3.0-asr-flash-streaming",
       "prices": [
         {

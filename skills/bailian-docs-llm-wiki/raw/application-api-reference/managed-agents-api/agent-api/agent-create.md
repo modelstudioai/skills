@@ -66,11 +66,11 @@ POST`/agents`
 
 `tools`array<object>可选
 
-工具包列表，按类型分组。
+工具列表，按类型分组：工具包（`builtin_toolkit`、`mcp_toolkit`、`multimodal_toolkit`）或自定义工具（`function`）。函数对象直接包含 `type`、`name`、`description` 和 `parameters`，无需再套一层 `function` 或放入 `configs`。
 
 `type`string
 
-`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`；`builtin_toolkit`、`multimodal_toolkit` 至多一项，`mcp_toolkit` 可多项
+`builtin_toolkit`、`mcp_toolkit`、`multimodal_toolkit` 或 `function`；`builtin_toolkit`、`multimodal_toolkit` 至多一项，`mcp_toolkit` 可多项，`function` 可多项
 
 `default_config`object
 
@@ -123,6 +123,18 @@ POST`/agents`
 `mcp_server_name`string
 
 MCP 类工具需指定。MCP 工具的审批策略配置在本工具项的 `default_config` / `configs` 中，不在 `mcp_servers[]` 中设置
+
+`name`string
+
+函数名，`type=function` 时必填。不能为空或全为空白字符；同一 Agent 中须唯一，不能与任何内置工具或已启用的 MCP 工具重名
+
+`description`string
+
+函数说明，`type=function` 时必填。描述何时调用函数以及返回什么，不能为空或全为空白字符
+
+`parameters`object
+
+函数入参的 JSON Schema，`type=function` 时必填。根节点 `type` 必须为 `object`；无入参时可传 `{"type":"object"}`。包含 `properties`（各参数的名称和定义）与 `required`（必填参数名列表）等 JSON Schema 字段
 
 `mcp_servers`array<object>可选
 
@@ -427,6 +439,41 @@ Agent agent = client.agents().create(AgentCreateParam.builder()
 System.out.println(agent.getId());
 ```
 
+<a id="自定义工具示例"></a>
+
+<a id="h-create-fn-eg"></a>
+
+## 自定义工具示例
+
+在 `tools` 中添加 `type=function` 的对象，以下示例声明查订单函数并创建 Agent：
+
+<a id="code-block"></a>
+
+```bash
+curl -sS -X POST "$AGENTSTUDIO_URL/agents" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "order-assistant",
+    "model": {"id": "qwen3.7-max"},
+    "system": "询问订单状态时，调用 get_order_status，根据查询结果回答。查询失败时说明原因。",
+    "tools": [
+      {
+        "type": "function",
+        "name": "get_order_status",
+        "description": "根据订单号查询发货状态和预计送达日期。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {"type": "string", "description": "订单号，如 A123"}
+          },
+          "required": ["order_id"]
+        }
+      }
+    ]
+  }'
+```
+
 <a id="响应字段"></a>
 
 <a id="h-create-dto"></a>
@@ -483,11 +530,11 @@ System.out.println(agent.getId());
 
 `tools`array<object>
 
-工具包列表，按类型分组
+工具列表，按类型分组；`type=function` 项包含函数声明
 
 `type`string
 
-`builtin_toolkit`、`mcp_toolkit` 或 `multimodal_toolkit`
+`builtin_toolkit`、`mcp_toolkit`、`multimodal_toolkit` 或 `function`
 
 `default_config`object
 
@@ -500,6 +547,18 @@ System.out.println(agent.getId());
 `mcp_server_name`string
 
 MCP 类工具需指定
+
+`name`string
+
+函数名，`type=function` 项返回
+
+`description`string
+
+函数说明，`type=function` 项返回
+
+`parameters`object
+
+函数入参的 JSON Schema，`type=function` 项返回
 
 `mcp_servers`array<object>
 
@@ -575,7 +634,7 @@ Advisor 同步咨询配置；仅返回 `type` 与 `model`。未配置或已关�
 
 ## 响应示例
 
-<a id="code-block"></a>
+<a id="code-block-2"></a>
 
 ```json
 {

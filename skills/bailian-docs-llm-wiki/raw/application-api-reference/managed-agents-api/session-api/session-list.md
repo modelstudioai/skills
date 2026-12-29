@@ -129,7 +129,7 @@ data\[\] Session 对象字段
 
 `stop_reason`object / null
 
-会话回到 `idle` 的原因，判别联合。`null` / `{"type":"end_turn"}` / `{"type":"retries_exhausted"}` / `{"type":"requires_action","pending_batch_id":"...","pending_call_ids":[...]}`。仅在 `status=idle` 时用于判断交互状态
+会话回到 `idle` 的原因，判别联合。`null` / `{"type":"end_turn"}` / `{"type":"retries_exhausted"}` / `{"type":"requires_action",...}`。等待工具审批时包含 `pending_batch_id` 与 `pending_call_ids`；等待自定义工具结果回填时包含 `pending_function_call_ids`，两者可以同时出现。仅在 `status=idle` 时用于判断交互状态
 
 `type`string
 
@@ -137,11 +137,15 @@ data\[\] Session 对象字段
 
 `pending_batch_id`string
 
-待处理的工具审批批次 ID
+待处理的工具审批批次 ID；仅等待工具审批时出现
 
 `pending_call_ids`array<string>
 
-待裁决的工具调用 ID 列表
+待裁决的工具调用 ID 列表；仅等待工具审批时出现
+
+`pending_function_call_ids`array<string>
+
+待回填的自定义工具调用 ID 列表；仅等待自定义工具结果时出现。每个 ID 对应一条 `function_call`
 
 `agent`object
 

@@ -20,6 +20,7 @@
         "cache"
       ],
       "provider": "mini-max",
+      "deploymentMethods": {},
       "model": "MiniMax/MiniMax-M4",
       "prices": [
         {
@@ -93,6 +94,7 @@
         "cache"
       ],
       "provider": "mini-max",
+      "deploymentMethods": {},
       "model": "MiniMax/MiniMax-M3.1-Flash",
       "prices": [
         {
@@ -165,6 +167,7 @@
         "cache"
       ],
       "provider": "mini-max",
+      "deploymentMethods": {},
       "model": "MiniMax/MiniMax-M3",
       "prices": [
         {
@@ -241,6 +244,7 @@
         "cache"
       ],
       "provider": "mini-max",
+      "deploymentMethods": {},
       "model": "MiniMax/MiniMax-M2.7",
       "prices": [
         {
@@ -321,6 +325,7 @@
         "cache"
       ],
       "provider": "mini-max",
+      "deploymentMethods": {},
       "model": "MiniMax/MiniMax-M2.5",
       "iconUrl": "https://img.alicdn.com/imgextra/i1/O1CN01EFGi131NqT95FPDqc_!!6000000001621-2-tps-56-56.png",
       "prices": [
@@ -401,6 +406,7 @@
         "cache"
       ],
       "provider": "mini-max",
+      "deploymentMethods": {},
       "model": "MiniMax/MiniMax-M2.1",
       "iconUrl": "https://img.alicdn.com/imgextra/i1/O1CN01EFGi131NqT95FPDqc_!!6000000001621-2-tps-56-56.png",
       "prices": [

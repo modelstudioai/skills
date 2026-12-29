@@ -19,6 +19,7 @@
         "cache"
       ],
       "provider": "deepseek",
+      "deploymentMethods": {},
       "model": "vanchin/deepseek-v4.1-flash-1214",
       "prices": [
         {
@@ -94,6 +95,7 @@
         "cache"
       ],
       "provider": "deepseek",
+      "deploymentMethods": {},
       "model": "vanchin/deepseek-v4.1-flash-1017",
       "prices": [
         {
@@ -169,6 +171,7 @@
         "cache"
       ],
       "provider": "deepseek",
+      "deploymentMethods": {},
       "model": "vanchin/deepseek-v4.1-flash",
       "prices": [
         {
@@ -243,6 +246,7 @@
         "cache"
       ],
       "provider": "deepseek",
+      "deploymentMethods": {},
       "model": "vanchin/deepseek-v4-pro-0813",
       "prices": [
         {

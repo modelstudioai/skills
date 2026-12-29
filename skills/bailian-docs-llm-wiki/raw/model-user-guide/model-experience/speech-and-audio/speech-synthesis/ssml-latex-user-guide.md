@@ -39,7 +39,7 @@ SSML 是基于 XML 的语音合成标记语言，可设置音色、语速、音�
 -   **音色：** 仅复刻音色，以及[Qwen-Audio-TTS音色列表](tts-voice-list/qwen-audio-tts-voice-list.md)和[CosyVoice音色列表](tts-voice-list/cosyvoice-voice-list.md)中标注为支持 SSML 的系统音色可用。
     
 -   **接口：**
-    -   Java SDK（2.20.3 及以上版本）：支持非流式调用和单向流式调用
+    -   Java SDK（3.0.0 及以上版本）：支持非流式调用和单向流式调用
     -   Python SDK（2.0.1 及以上版本）：支持非流式调用和单向流式调用
     -   WebSocket API：需将参数 `enable_ssml` 设置为 `true`，且只允许发送一次 continue-task 事件
     -   HTTP API：需将参数 `enable_ssml` 设置为 `true`
@@ -87,7 +87,7 @@ SSML 是基于 XML 的语音合成标记语言，可设置音色、语速、音�
 以下示例展示如何使用 SSML 控制语速进行语音合成。运行前，请完成以下准备工作：
 
 1.  [获取与配置 API Key](../../../../model-api-reference/preparations/get-api-key.md)
-2.  安装 DashScope SDK（Python 2.0.1 及以上版本，Java 2.20.3 及以上版本）。详情请参见[安装SDK](../../../../model-api-reference/preparations/install-sdk.md)。
+2.  安装 DashScope SDK（Python 2.0.1 及以上版本，Java 3.0.0 及以上版本）。详情请参见[安装SDK](../../../../model-api-reference/preparations/install-sdk.md)。
 
 > **重要**
 >
@@ -110,18 +110,18 @@ SSML 是基于 XML 的语音合成标记语言，可设置音色、语速、音�
 <a id="code-code-group-非流式调用"></a>
 
 ```java
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesisParam;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesizer;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.SynthesisSession;
+import com.alibaba.dashscope.types.audio.TtsSessionParams;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.ByteBuffer;
 
 /**
  * SSML功能说明：
- *     1. 只有非流式调用和单向流式调用支持SSML功能
+ *     1. 只有非流式调用和单向流式调用支持SSML功能；3.x中通过enableSsml开启
  * 使用支持 SSML 的复刻音色或系统音色（如 cosyvoice-v3-flash 的 longanyang）；适用模型见本页使用限制。
  */
 public class Main {
@@ -129,50 +129,50 @@ public class Main {
     private static String voice = "longanyang";
 
     public static void main(String[] args) {
-        // 以下为华北2（北京）地域的URL，调用时请将WorkspaceId替换为真实的业务空间ID，各地域的URL不同。
-        Constants.baseWebsocketApiUrl = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
-        streamAudioDataToSpeaker();
-        System.exit(0);
-    }
-
-    public static void streamAudioDataToSpeaker() {
-        SpeechSynthesisParam param =
-                SpeechSynthesisParam.builder()
-                        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                        // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
-                        .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                        .model(model)
-                        .voice(voice)
-                        .build();
-
-        SpeechSynthesizer synthesizer = new SpeechSynthesizer(param, null);
-        ByteBuffer audio = null;
-        try {
-            // 非流式调用，阻塞直至音频返回
+        // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
+        try (DashScopeClient client = DashScopeClient.builder()
+                     // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+                     // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+                     .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                     .workspace("{WorkspaceId}")
+                     .region("cn-beijing")
+                     .build();
+             // 创建语音合成会话（WebSocket双工；首个start()时才建立连接）
+             SynthesisSession session = client.audio().tts().createSession(
+                     TtsSessionParams.builder()
+                             .model(model)
+                             .voice(voice)
+                             .enableSsml(true) // 开启SSML支持
+                             .build())) {
+            // 建立WebSocket连接，等待task-started
+            session.start();
+            // 非流式调用：一次发送完整SSML文本，阻塞直至音频返回
             // 特殊字符需要进行转义
-            audio = synthesizer.call("<speak rate=\"2\">我的语速比正常人快。</speak>");
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        } finally {
-            // 任务结束关闭websocket连接
-            synthesizer.getDuplexApi().close(1000, "bye");
-        }
-        if (audio != null) {
+            session.sendText("<speak rate=\"2\">我的语速比正常人快。</speak>");
+            // 发送finish-task并等待task-finished
+            session.stop();
+            // 拉取模式：阻塞式逐块取出音频数据
+            ByteArrayOutputStream audio = new ByteArrayOutputStream();
+            for (byte[] chunk : session.audioChunks()) {
+                audio.write(chunk, 0, chunk.length);
+            }
             // 将音频数据保存到本地文件“output.mp3”中
             File file = new File("output.mp3");
             try (FileOutputStream fos = new FileOutputStream(file)) {
-                fos.write(audio.array());
+                fos.write(audio.toByteArray());
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
+            // 首次发送文本时需建立 WebSocket 连接，因此首包延迟会包含连接建立的耗时
+            System.out.println(
+                    "[Metric] requestId为："
+                            + session.getRequestId()
+                            + "首包延迟（毫秒）为："
+                            + (session.getFirstPackageDelay() == null ? -1 : session.getFirstPackageDelay().toMillis()));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
         }
-
-        // 首次发送文本时需建立 WebSocket 连接，因此首包延迟会包含连接建立的耗时
-        System.out.println(
-                "[Metric] requestId为："
-                        + synthesizer.getLastRequestId()
-                        + "首包延迟（毫秒）为："
-                        + synthesizer.getFirstPackageDelay());
+        // try-with-resources结束时自动关闭会话与WebSocket连接
     }
 }
 ```
@@ -184,12 +184,10 @@ public class Main {
 <a id="code-code-group-单向流式调用"></a>
 
 ```java
-import com.alibaba.dashscope.audio.tts.SpeechSynthesisResult;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesisAudioFormat;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesisParam;
-import com.alibaba.dashscope.audio.ttsv2.SpeechSynthesizer;
-import com.alibaba.dashscope.common.ResultCallback;
-import com.alibaba.dashscope.utils.Constants;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.SynthesisListener;
+import com.alibaba.dashscope.resources.audio.SynthesisSession;
+import com.alibaba.dashscope.types.audio.TtsSessionParams;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -197,7 +195,7 @@ import java.util.concurrent.CountDownLatch;
 
 /**
  * SSML功能说明：
- *     1. 只有非流式调用和单向流式调用支持SSML功能
+ *     1. 只有非流式调用和单向流式调用支持SSML功能；3.x中通过enableSsml开启
  * 使用支持 SSML 的复刻音色或系统音色（如 cosyvoice-v3-flash 的 longanyang）；适用模型见本页使用限制。
  */
 public class Main {
@@ -205,8 +203,6 @@ public class Main {
     private static String voice = "longanyang";
 
     public static void main(String[] args) {
-        // 以下为华北2（北京）地域的URL，调用时请将WorkspaceId替换为真实的业务空间ID，各地域的URL不同。
-        Constants.baseWebsocketApiUrl = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference";
         streamAudioDataToSpeaker();
         System.out.println("音频已保存到 output.mp3 文件中");
         System.exit(0);
@@ -214,94 +210,68 @@ public class Main {
 
     public static void streamAudioDataToSpeaker() {
         CountDownLatch latch = new CountDownLatch(1);
-        final FileOutputStream[] fileOutputStream = new FileOutputStream[1];
 
-        try {
-            fileOutputStream[0] = new FileOutputStream("output.mp3");
-        } catch (IOException e) {
-            System.err.println("无法创建输出文件: " + e.getMessage());
-            return;
-        }
-
-        // 实现回调接口ResultCallback
-        ResultCallback<SpeechSynthesisResult> callback = new ResultCallback<SpeechSynthesisResult>() {
-            @Override
-            public void onEvent(SpeechSynthesisResult result) {
-                if (result.getAudioFrame() != null) {
+        // 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
+        try (DashScopeClient client = DashScopeClient.builder()
+                     // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
+                     // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+                     .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                     .workspace("{WorkspaceId}")
+                     .region("cn-beijing")
+                     .build();
+             // 创建语音合成会话（WebSocket双工）
+             SynthesisSession session = client.audio().tts().createSession(
+                     TtsSessionParams.builder()
+                             .model(model)
+                             .voice(voice)
+                             .enableSsml(true) // 开启SSML支持
+                             .build());
+             FileOutputStream fos = new FileOutputStream("output.mp3")) {
+            // 实现回调接口SynthesisListener，注册监听器后音频与事件通过回调异步传递
+            session.setListener(new SynthesisListener() {
+                @Override
+                public void onAudio(byte[] audio) {
                     // 将音频数据写入本地文件
                     try {
-                        byte[] audioData = result.getAudioFrame().array();
-                        fileOutputStream[0].write(audioData);
-                        fileOutputStream[0].flush();
+                        fos.write(audio);
+                        fos.flush();
                     } catch (IOException e) {
                         System.err.println("写入音频数据失败: " + e.getMessage());
                     }
                 }
-            }
 
-            @Override
-            public void onComplete() {
-                System.out.println("收到Complete，语音合成结束");
-                closeFileOutputStream(fileOutputStream[0]);
-                latch.countDown();
-            }
+                @Override
+                public void onComplete() {
+                    System.out.println("收到Complete，语音合成结束");
+                    latch.countDown();
+                }
 
-            @Override
-            public void onError(Exception e) {
-                System.out.println("出现异常：" + e.toString());
-                closeFileOutputStream(fileOutputStream[0]);
-                latch.countDown();
-            }
-        };
+                @Override
+                public void onError(Throwable error) {
+                    System.out.println("出现异常：" + error.toString());
+                    latch.countDown();
+                }
+            });
 
-        SpeechSynthesisParam param =
-                SpeechSynthesisParam.builder()
-                        // 新加坡和北京地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                        // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
-                        .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                        .model(model)
-                        .voice(voice)
-                        .format(SpeechSynthesisAudioFormat.MP3_22050HZ_MONO_256KBPS)
-                        .build();
-
-        SpeechSynthesizer synthesizer = new SpeechSynthesizer(param, callback);
-
-        try {
-            // 单向流式调用，立即返回null（实际结果通过回调接口异步传递），在回调接口的onEvent方法中实时获取二进制音频
+            // 建立WebSocket连接，等待task-started
+            session.start();
+            // 单向流式调用：一次发送完整SSML文本，二进制音频通过onAudio回调实时返回
             // 特殊字符需要进行转义
-            synthesizer.call("<speak rate=\"2\">我的语速比正常人快。</speak>");
-            // 等待合成完成
+            session.sendText("<speak rate=\"2\">我的语速比正常人快。</speak>");
+            // 发送finish-task并等待task-finished
+            session.stop();
+            // 等待回调全部派发完成
             latch.await();
+            // 首次发送文本时需建立 WebSocket 连接，因此首包延迟会包含连接建立的耗时
+            System.out.println(
+                    "[Metric] requestId为："
+                            + session.getRequestId()
+                            + "，首包延迟（毫秒）为："
+                            + (session.getFirstPackageDelay() == null ? -1 : session.getFirstPackageDelay().toMillis()));
         } catch (Exception e) {
             throw new RuntimeException(e);
-        } finally {
-            // 任务结束后关闭websocket连接
-            try {
-                synthesizer.getDuplexApi().close(1000, "bye");
-            } catch (Exception e) {
-                System.err.println("关闭WebSocket连接失败: " + e.getMessage());
-            }
-
-            // 确保文件流被关闭
-            closeFileOutputStream(fileOutputStream[0]);
         }
-
-        // 首次发送文本时需建立 WebSocket 连接，因此首包延迟会包含连接建立的耗时
-        System.out.println(
-                "[Metric] requestId为："
-                        + synthesizer.getLastRequestId()
-                        + "，首包延迟（毫秒）为："
-                        + synthesizer.getFirstPackageDelay());
-    }
-
-    private static void closeFileOutputStream(FileOutputStream fileOutputStream) {
-        try {
-            if (fileOutputStream != null) {
-                fileOutputStream.close();
-            }
-        } catch (IOException e) {
-            System.err.println("关闭文件流失败: " + e.getMessage());
-        }
+        // try-with-resources结束时自动关闭会话与WebSocket连接
     }
 }
 ```

@@ -17,6 +17,7 @@
         "voice-instructions"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-audio-3.1-tts-plus",
       "prices": [
         {
@@ -73,6 +74,7 @@
         "voice-instructions"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-audio-3.1-tts-flash",
       "prices": [
         {

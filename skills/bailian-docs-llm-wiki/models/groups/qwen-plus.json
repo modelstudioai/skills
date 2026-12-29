@@ -23,6 +23,7 @@
         "batch"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-plus",
       "qpmInfo": {
         "model-default-actual": {
@@ -623,6 +624,7 @@
         "batch"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-plus-latest",
       "qpmInfo": {
         "model-default-actual": {

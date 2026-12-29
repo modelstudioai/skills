@@ -18,6 +18,9 @@
         "prompt-extend"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "qwen-image-2.0-pro",
       "iconUrl": "",
       "prices": [
@@ -83,6 +86,9 @@
         "prompt-extend"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "mu": {}
+      },
       "model": "qwen-image-2.0",
       "iconUrl": "",
       "prices": [

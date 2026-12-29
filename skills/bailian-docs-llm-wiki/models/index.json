@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "totalFamilies": 137,
-  "totalModels": 368,
+  "totalModels": 369,
   "profileCoverage": {
     "full": 0,
     "partial": 0,
     "structured-only": 0,
-    "none": 368
+    "none": 369
   },
   "capabilityDistribution": {
     "TG": 36,
@@ -471,13 +471,13 @@
       "primaryCapability": "TG",
       "capabilities": [
         "TG",
-        "Reasoning",
-        "VU"
+        "VU",
+        "Reasoning"
       ],
       "providers": [
         "moonshot-ai"
       ],
-      "itemCount": 7,
+      "itemCount": 8,
       "items": [
         "kimi/kimi-k2.6",
         "kimi/kimi-k2.7-code",
@@ -485,7 +485,8 @@
         "kimi/kimi-k2.8-preview",
         "kimi/kimi-k3",
         "kimi/kimi-k3.1-pro",
-        "kimi/kimi-k3.1-pro-highspeed"
+        "kimi/kimi-k3.1-pro-highspeed",
+        "kimi/kimi-k3.2-flash"
       ],
       "maxContextWindow": 1048576
     },

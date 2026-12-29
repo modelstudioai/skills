@@ -91,7 +91,7 @@ agent.release().awaitInfo(Duration.ofMinutes(3));
 
 ## Web UI
 
-需要打开 DeepSeek Harness 或 OpenClaw 的原生 Web UI 时，见 [Harness 原生 Web UI](sandbox-web-ui.md)：包含打开预览、获取本机入口、Sandbox/模板 ID、模型配置与 OpenClaw 配对、头像元数据和关闭清理。
+需要打开 DeepSeek Harness 或 OpenClaw 的原生 Web UI 时，见 [Harness 原生 Web UI](sandbox-web-ui.md)：包含打开预览、获取本机入口、Sandbox/模板 ID、模型配置与 OpenClaw 配对和关闭清理。
 
 <a id="更多"></a>
 

@@ -113,7 +113,7 @@ export AGENT_ID="agent_xxxxxxxx"
 
 > **说明**
 >
-> `builtin_toolkit` 有两级开关——`default_config.{enabled, permission_policy}` 与 `configs[ ].{name, enabled, permission_policy}`。`permission_policy` 接受 `{"type": "always_allow"}`（直接执行）或 `{"type": "always_ask"}`（每次调用前等待确认）。如果某次工具调用需要人工批准，SSE 流会出现 `stop_reason.type == "requires_action"`（带 `pending_batch_id` 与 `pending_call_ids`），此时按 `batch_id` + `call_id` 回填一条 `tool_approval_response` 事件即可，详见[会话事件流](../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-event-stream.md)。本例全程 `always_allow`。
+> `builtin_toolkit` 有两级开关——`default_config.{enabled, permission_policy}` 与 `configs[ ].{name, enabled, permission_policy}`。`permission_policy` 接受 `{"type": "always_allow"}`（直接执行）或 `{"type": "always_ask"}`（每次调用前等待确认）。如果某次工具调用需要人工批准，SSE 流会出现 `stop_reason.type == "requires_action"`（带 `pending_batch_id` 与 `pending_call_ids`），此时按 `batch_id` + `call_id` 回填一条 `tool_approval_response` 事件即可；等待自定义工具结果时 `requires_action` 携带 `pending_function_call_ids`，用 `function_call_output` 回填。详见[会话事件流](../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-event-stream.md)。本例全程 `always_allow`。
 
 <a id="改配置要用-post-version"></a>
 

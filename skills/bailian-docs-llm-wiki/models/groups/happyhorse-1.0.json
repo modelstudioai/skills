@@ -15,6 +15,7 @@
       "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "happyhorse",
+      "deploymentMethods": {},
       "model": "happyhorse-1.0-t2v",
       "prices": [
         {
@@ -86,6 +87,7 @@
       "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "happyhorse",
+      "deploymentMethods": {},
       "model": "happyhorse-1.0-i2v",
       "prices": [
         {
@@ -158,6 +160,7 @@
       "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "happyhorse",
+      "deploymentMethods": {},
       "model": "happyhorse-1.0-r2v",
       "prices": [
         {
@@ -231,6 +234,7 @@
       "offlineAt": "2027-03-01T02:00:00.000+00:00",
       "features": [],
       "provider": "happyhorse",
+      "deploymentMethods": {},
       "model": "happyhorse-1.0-video-edit",
       "prices": [
         {

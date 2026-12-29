@@ -102,7 +102,7 @@
 - [application support](guides/application-support.md) — 4 篇源文档
 - [application use cases](guides/application-use-cases.md) — 6 篇源文档
 - [asset center page](guides/asset-center-page.md) — 2 篇源文档
-- [cli capabilities](guides/cli-capabilities.md) — 31 篇源文档
+- [cli capabilities](guides/cli-capabilities.md) — 32 篇源文档
 - [cli changelog group](guides/cli-changelog-group.md) — 2 篇源文档
 - [cli getting started](guides/cli-getting-started.md) — 4 篇源文档
 - [coding plan guide](guides/coding-plan-guide.md) — 3 篇源文档
@@ -209,7 +209,7 @@
 - [realtime api directory realtime asr model apis](api/realtime-api-directory-realtime-asr-model-apis.md) — 1 篇源文档
 - [realtime api directory realtime asr other models](api/realtime-api-directory-realtime-asr-other-models.md) — 39 篇源文档
 - [realtime api directory realtime tts model apis](api/realtime-api-directory-realtime-tts-model-apis.md) — 56 篇源文档
-- [sandbox api](api/sandbox-api.md) — 46 篇源文档
+- [sandbox api](api/sandbox-api.md) — 49 篇源文档
 - [security api guide](api/security-api-guide.md) — 11 篇源文档
 - [skill api overview](api/skill-api-overview.md) — 13 篇源文档
 - [toolkits and frameworks](api/toolkits-and-frameworks.md) — 10 篇源文档

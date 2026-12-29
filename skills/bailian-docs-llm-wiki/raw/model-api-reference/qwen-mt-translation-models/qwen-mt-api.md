@@ -635,7 +635,7 @@ response = client.chat.completions.create(
     parameters={&quot;translation_options&quot;: translation_options}
 )
 print(response.choices[0].message.content)
-</code></pre></section><a id="java"></a><section><a id="java-h4"></a><h4>Java</h4><a id="code-block-21"></a><pre class="language-java"><code>// DashScope Java SDK 2.x (&gt;= 2.20.6, &lt; 3.0.0)
+</code></pre></section><a id="java"></a><section><a id="java-h4"></a><h4>Java</h4><a id="code-block-21"></a><pre class="language-java"><code>// DashScope Java SDK 2.x（&gt;= 2.20.6, &lt; 3.0.0）；3.x 需改为 legacy_2x 包路径
 import java.lang.System;
 import java.util.Collections;
 import com.alibaba.dashscope.aigc.generation.Generation;
@@ -647,12 +647,13 @@ import com.alibaba.dashscope.common.Role;
 import com.alibaba.dashscope.exception.ApiException;
 import com.alibaba.dashscope.exception.InputRequiredException;
 import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.protocol.Protocol;
+import com.alibaba.dashscope.utils.Constants;
 
 public class Main {
+    // 若使用新加坡地域的模型，请将{WorkspaceId}替换为真实的业务空间ID，并释放下列注释
+    // static {Constants.baseHttpApiUrl=&quot;https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1&quot;;}
     public static GenerationResult callWithMessage() throws ApiException, NoApiKeyException, InputRequiredException {
-        // 北京地域示例。请将 {WorkspaceId} 替换为实际的业务空间 ID。其他地域请使用对应的域名和 API Key。
-        Generation gen = new Generation(Protocol.HTTP.getValue(), &quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1&quot;);
+        Generation gen = new Generation();
         Message userMsg = Message.builder()
                 .role(Role.USER.getValue())
                 .content(&quot;我看到这个视频后没有笑&quot;)
@@ -672,6 +673,8 @@ public class Main {
         return gen.call(param);
     }
     public static void main(String[] args) {
+        // 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的配置不同。
+        Constants.baseHttpApiUrl = &quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1&quot;;
         try {
             GenerationResult result = callWithMessage();
             System.out.println(result.getOutput().getChoices().get(0).getMessage().getContent());
@@ -749,7 +752,7 @@ response = client.chat.completions.create(
     parameters={&quot;translation_options&quot;: translation_options}
 )
 print(response.choices[0].message.content)
-</code></pre></section><a id="java-2"></a><section><a id="java-2-h4"></a><h4>Java</h4><a id="code-block-24"></a><pre class="language-java"><code>// DashScope Java SDK 2.x (&gt;= 2.20.6, &lt; 3.0.0)
+</code></pre></section><a id="java-2"></a><section><a id="java-2-h4"></a><h4>Java</h4><a id="code-block-24"></a><pre class="language-java"><code>// DashScope Java SDK 2.x（&gt;= 2.20.6, &lt; 3.0.0）；3.x 需改为 legacy_2x 包路径
 import java.lang.System;
 import java.util.Collections;
 import java.util.Arrays;
@@ -763,12 +766,13 @@ import com.alibaba.dashscope.common.Role;
 import com.alibaba.dashscope.exception.ApiException;
 import com.alibaba.dashscope.exception.InputRequiredException;
 import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.protocol.Protocol;
+import com.alibaba.dashscope.utils.Constants;
 
 public class Main {
+    // 若使用新加坡地域的模型，请将{WorkspaceId}替换为真实的业务空间ID，并释放下列注释
+    // static {Constants.baseHttpApiUrl=&quot;https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1&quot;;}
     public static GenerationResult callWithMessage() throws ApiException, NoApiKeyException, InputRequiredException {
-        // 北京地域示例。请将 {WorkspaceId} 替换为实际的业务空间 ID。其他地域请使用对应的域名和 API Key。
-        Generation gen = new Generation(Protocol.HTTP.getValue(), &quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1&quot;);
+        Generation gen = new Generation();
         Message userMsg = Message.builder()
                 .role(Role.USER.getValue())
                 .content(&quot;而这套生物传感器运用了石墨烯这种新型材料，它的目标物是化学元素，敏锐的“嗅觉”让它能更深度、准确地体现身体健康状况。&quot;)
@@ -796,7 +800,7 @@ public class Main {
                 .build();
         return gen.call(param);
     }
-    public static void main(String[] args) {
+    public static void main() {
         try {
             GenerationResult result = callWithMessage();
             System.out.println(result.getOutput().getChoices().get(0).getMessage().getContent());
@@ -877,7 +881,7 @@ response = client.chat.completions.create(
     parameters={&quot;translation_options&quot;: translation_options}
 )
 print(response.choices[0].message.content)
-</code></pre></section><a id="java-3"></a><section><a id="java-3-h4"></a><h4>Java</h4><a id="code-block-27"></a><pre class="language-java"><code>// DashScope Java SDK 2.x (&gt;= 2.20.6, &lt; 3.0.0)
+</code></pre></section><a id="java-3"></a><section><a id="java-3-h4"></a><h4>Java</h4><a id="code-block-27"></a><pre class="language-java"><code>// DashScope Java SDK 2.x（&gt;= 2.20.6, &lt; 3.0.0）；3.x 需改为 legacy_2x 包路径
 import java.lang.System;
 import java.util.Collections;
 import java.util.Arrays;
@@ -891,12 +895,13 @@ import com.alibaba.dashscope.common.Role;
 import com.alibaba.dashscope.exception.ApiException;
 import com.alibaba.dashscope.exception.InputRequiredException;
 import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.protocol.Protocol;
+import com.alibaba.dashscope.utils.Constants;
 
 public class Main {
+    // 若使用新加坡地域的模型，请将{WorkspaceId}替换为真实的业务空间ID，并释放下列注释
+    // static {Constants.baseHttpApiUrl=&quot;https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1&quot;;}
     public static GenerationResult callWithMessage() throws ApiException, NoApiKeyException, InputRequiredException {
-        // 北京地域示例。请将 {WorkspaceId} 替换为实际的业务空间 ID。其他地域请使用对应的域名和 API Key。
-        Generation gen = new Generation(Protocol.HTTP.getValue(), &quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1&quot;);
+        Generation gen = new Generation();
         Message userMsg = Message.builder()
                 .role(Role.USER.getValue())
                 .content(&quot;通过如下命令可以看出安装thrift的版本信息；&quot;)
@@ -928,7 +933,7 @@ public class Main {
                 .build();
         return gen.call(param);
     }
-    public static void main(String[] args) {
+    public static void main() {
         try {
             GenerationResult result = callWithMessage();
             System.out.println(result.getOutput().getChoices().get(0).getMessage().getContent());
@@ -993,7 +998,7 @@ response = client.chat.completions.create(
     parameters={&quot;translation_options&quot;: translation_options}
 )
 print(response.choices[0].message.content)
-</code></pre></section><a id="java-4"></a><section><a id="java-4-h4"></a><h4>Java</h4><a id="code-block-30"></a><pre class="language-java"><code>// DashScope Java SDK 2.x (&gt;= 2.20.6, &lt; 3.0.0)
+</code></pre></section><a id="java-4"></a><section><a id="java-4-h4"></a><h4>Java</h4><a id="code-block-30"></a><pre class="language-java"><code>// DashScope Java SDK 2.x（&gt;= 2.20.6, &lt; 3.0.0）；3.x 需改为 legacy_2x 包路径
 import java.lang.System;
 import java.util.Collections;
 import com.alibaba.dashscope.aigc.generation.Generation;
@@ -1005,12 +1010,13 @@ import com.alibaba.dashscope.common.Role;
 import com.alibaba.dashscope.exception.ApiException;
 import com.alibaba.dashscope.exception.InputRequiredException;
 import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.alibaba.dashscope.protocol.Protocol;
+import com.alibaba.dashscope.utils.Constants;
 
 public class Main {
+    // 若使用新加坡地域的模型，请将{WorkspaceId}替换为真实的业务空间ID，并释放下列注释
+    // static {Constants.baseHttpApiUrl=&quot;https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1&quot;;}
     public static GenerationResult callWithMessage() throws ApiException, NoApiKeyException, InputRequiredException {
-        // 北京地域示例。请将 {WorkspaceId} 替换为实际的业务空间 ID。其他地域请使用对应的域名和 API Key。
-        Generation gen = new Generation(Protocol.HTTP.getValue(), &quot;https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1&quot;);
+        Generation gen = new Generation();
         Message userMsg = Message.builder()
                 .role(Role.USER.getValue())
                 .content(&quot;第二个SELECT语句返回一个数字，表示在没有LIMIT子句的情况下，第一个SELECT语句返回了多少行。&quot;)
@@ -1030,7 +1036,7 @@ public class Main {
                 .build();
         return gen.call(param);
     }
-    public static void main(String[] args) {
+    public static void main() {
         try {
             GenerationResult result = callWithMessage();
             System.out.println(result.getOutput().getChoices().get(0).getMessage().getContent());

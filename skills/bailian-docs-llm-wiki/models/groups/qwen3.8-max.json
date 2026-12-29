@@ -130,6 +130,14 @@
         "batch"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-fast",
+            "ptu-default"
+          ]
+        }
+      },
       "model": "qwen3.8-max",
       "prices": [
         {
@@ -402,6 +410,7 @@
         "web-search"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3.8-max-0902",
       "prices": [
         {

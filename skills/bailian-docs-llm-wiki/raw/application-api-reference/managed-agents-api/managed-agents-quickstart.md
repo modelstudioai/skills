@@ -119,7 +119,7 @@ Python SDK 1.27.7 在 `stream()` 返回前同步打开 HTTP 流，可以先进�
 | `running` | `null` | 继续接收事件。 |
 | `idle` | `null` | 新建会话可能处于空闲状态，不能据此认定刚提交的任务已完成。 |
 | `idle` | `end_turn` | 本轮正常完成，可复用同一 Session 发起下一轮。 |
-| `idle` | `requires_action` | 等待工具审批，需要处理审批或中断本轮，不是执行成功。 |
+| `idle` | `requires_action` | 等待工具审批或自定义工具结果回填，需要处理审批、回填或中断本轮，不是执行成功。 |
 | `idle` | `retries_exhausted` | 重试耗尽，本轮失败；发起下一轮前先查看错误。 |
 | `terminated` | 不解读 | 会话已终止，不能继续。 |
 
@@ -251,7 +251,7 @@ with Client(
             ):
                 print({
                     "end_turn": "本轮正常完成。",
-                    "requires_action": "等待工具审批，请处理审批或中断本轮。",
+                    "requires_action": "等待工具审批或自定义工具结果回填，请处理审批、回填或中断本轮。",
                     "retries_exhausted": "本轮失败，请查看错误事件。",
                 }[reason])
                 break
@@ -376,7 +376,7 @@ public class ManagedAgentQuickstart {
                             System.out.println("本轮正常完成。");
                             break;
                         } else if ("requires_action".equals(reason)) {
-                            System.out.println("等待工具审批，请处理审批或中断本轮。");
+                            System.out.println("等待工具审批或自定义工具结果回填，请处理审批、回填或中断本轮。");
                             break;
                         } else if ("retries_exhausted".equals(reason)) {
                             System.out.println("本轮失败，请查看错误事件。");
@@ -414,7 +414,7 @@ Java 保留 120000 毫秒的业务事件等待语义：从开始消费时用 `Sy
 
 > **说明**
 >
-> 预期收到生成的 Python 代码，随后出现 `session_status=idle`、`stop_reason.type=end_turn`。`requires_action` 表示等待审批，`retries_exhausted` 表示本轮失败。断线或读取超时本身不能判定任务结果，结果保持 `UNKNOWN`；应先查询 Session 状态（Java `client.sessions().retrieve(sessionId)`）和事件历史，再决定后续动作，不自动重发任务。
+> 预期收到生成的 Python 代码，随后出现 `session_status=idle`、`stop_reason.type=end_turn`。`requires_action` 表示等待工具审批或自定义工具结果回填，`retries_exhausted` 表示本轮失败。断线或读取超时本身不能判定任务结果，结果保持 `UNKNOWN`；应先查询 Session 状态（Java `client.sessions().retrieve(sessionId)`）和事件历史，再决定后续动作，不自动重发任务。
 
 保存返回的 Agent、Environment 和 Session ID。Agent、Environment 可跨会话复用，本轮正常完成后可复用同一 Session 继续交互。下一轮仍先建立订阅再发送消息。审批、中断和终止操作见[会话操作](../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-session-operations.md)；输入文件见[文件上传与挂载](../../application-user-guide/agent-development/managed-agents/managed-agents-context/managed-agents-file.md)，输出产物取回见[数据分析：取回产物](../../_short/managed-agents-data-analysis-2249e7a887786f0b.md#h-da-step6)。
 

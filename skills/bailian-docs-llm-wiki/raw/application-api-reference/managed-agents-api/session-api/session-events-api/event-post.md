@@ -62,11 +62,11 @@ Session ID，格式 `sesn_<ULID>`
 
 `session_thread_id`string可选
 
-多 agent 时定向中断子线程（`interrupt`），或把工具回填路由到子 agent 线程（`function_call_output` / `tool_call_output`）
+多 agent 时定向中断子线程（`interrupt`），或把内置工具回填路由到子 agent 线程（`tool_call_output`）。`function_call_output` 显式指定时只允许当前会话的主线程 ID，建议省略
 
 `is_error`boolean可选
 
-工具执行失败或被中断时为 `true`（`function_call_output` / `tool_call_output`）
+工具执行失败或被中断时为 `true`（`function_call_output` / `tool_call_output`）；失败结果同样会结束该次调用的等待
 
 `metadata`object可选
 
@@ -110,17 +110,17 @@ Session ID，格式 `sesn_<ULID>`
 
 `function_call_output`object
 
-回填自托管函数结果，`role=tool`。`content` 为单个 `data` 块，`content[].data` 包含：
+回填自定义工具结果，`role=tool`。`type` 必填，固定为 `function_call_output`；`content` 必填且仅含一个 `type=data` 的块，`content[].data` 包含：
 
 `call_id`string必填
 
-工具调用 ID
+原样传回本次函数调用的 ID，无需 `batch_id`
 
 `output`string必填
 
-工具执行结果
+执行结果或错误说明。结构化结果请先序列化为字符串
 
-事件顶层可选 `is_error`、`session_thread_id`。
+事件顶层可选 `is_error`（执行失败时设为 `true`）与 `session_thread_id`（建议省略，显式指定时只允许当前会话的主线程 ID）。
 
 `tool_call_output`object
 
@@ -297,6 +297,64 @@ client.sessions().events().send("sesn_01K8ZQX3",
             Map.of("source", "sales-report", "trace_id", "1234"))));
 ```
 
+<a id="示例-回填自定义工具结果"></a>
+
+<a id="h-ep-eg-fn"></a>
+
+## 示例：回填自定义工具结果
+
+将 `CALL_ID` 设为本次调用返回的 `content[0].data.call_id`。成功和失败两种结果只需提交一种。
+
+成功示例：
+
+<a id="code-block"></a>
+
+```bash
+curl -sS -X POST "$AGENTSTUDIO_URL/sessions/sesn_01K8ZQX3/events" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  --data-binary @- <<JSON
+{
+  "input": [{
+    "role": "tool",
+    "type": "function_call_output",
+    "is_error": false,
+    "content": [{
+      "type": "data",
+      "data": {
+        "call_id": "$CALL_ID",
+        "output": "订单 A123 已发货，预计明天送达。"
+      }
+    }]
+  }]
+}
+JSON
+```
+
+失败示例，将 `is_error` 设为 `true`，错误原因写入字符串 `output`：
+
+<a id="code-block-2"></a>
+
+```bash
+curl -sS -X POST "$AGENTSTUDIO_URL/sessions/sesn_01K8ZQX3/events" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input": [{
+      "role": "tool",
+      "type": "function_call_output",
+      "is_error": true,
+      "content": [{
+        "type": "data",
+        "data": {
+          "call_id": "call_order_1",
+          "output": "当前调用者无权查看订单 A123。"
+        }
+      }]
+    }]
+  }'
+```
+
 <a id="响应示例"></a>
 
 <a id="h-ep-resp"></a>
@@ -305,7 +363,7 @@ client.sessions().events().send("sesn_01K8ZQX3",
 
 `200 OK` 返回写入成功的事件回显与请求 ID：
 
-<a id="code-block"></a>
+<a id="code-block-3"></a>
 
 ```json
 {

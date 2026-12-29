@@ -4,7 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/managed-agents-builtin-tools
 
 # Agent 工具配置
 
-Managed Agents 提供内置工具与多模态创作工具，覆盖任务规划、命令执行、文件操作、网络访问、知识检索、多模态内容生成与产出物标记。知识检索与多模态模型由平台调用，其余工具在会话绑定的运行环境中执行。
+Managed Agents 提供内置工具、多模态创作工具与自定义工具，覆盖任务规划、命令执行、文件操作、网络访问、知识检索、多模态内容生成与业务系统集成。内置工具在会话绑定的运行环境中执行，知识检索与多模态模型由平台调用，自定义工具由应用执行。
 
 <a id="工具列表"></a>
 
@@ -122,6 +122,74 @@ Managed Agents 提供内置工具与多模态创作工具，覆盖任务规划�
 
 更新已有智能体时，保留其他仍在使用的工具配置。
 
+<a id="自定义工具"></a>
+
+<a id="h-bt-custom"></a>
+
+## 自定义工具
+
+自定义工具让智能体在对话中调用已有的业务功能，查询实时数据或执行操作。业务系统只能从内网访问，或操作需要以调用者的身份和权限执行时，可以通过自定义工具接入。
+
+在 Agent 中声明函数的用途和参数。智能体根据对话内容选择函数并生成调用参数，应用负责校验参数、执行函数，再将结果发回会话。业务系统的访问凭证由应用保管。
+
+例如，提问“订单 A123 发货了吗？”时，智能体请求调用 `get_order_status`，并传入订单号 A123。应用确认调用者有权查看该订单后，从内网订单系统查询发货状态并回填结果。智能体据此回答“订单 A123 已发货，预计明天送达。”
+
+| 收到的事件 | 谁执行工具 | 应用发送什么 |
+| --- | --- | --- |
+| `function_call`（自定义工具） | 应用校验参数和权限并执行函数 | 用 `function_call_output` 返回执行结果，关联 `call_id` |
+
+自定义工具仅支持 Managed Agent 异步会话的主线程，包括多智能体场景中的协调器主线程。子智能体无法调用该函数。
+
+在控制台的智能体创建或编辑页，**工具**区的**自定义工具**区域可以查看函数声明。点击**添加自定义工具**，填写名称、工具描述和参数定义；名称仅支持 1–64 位字母、数字、下划线和连字符。通过 API 配置时，在 `tools` 数组中为每个函数添加一个对象，详见[在 Agent 中声明函数](#h-bt-custom-declare)。
+
+<a id="在-agent-中声明函数"></a>
+
+<a id="h-bt-custom-declare"></a>
+
+### 在 Agent 中声明函数
+
+调用[创建 Agent](../../../../application-api-reference/managed-agents-api/agent-api/agent-create.md)或[更新 Agent](../../../../application-api-reference/managed-agents-api/agent-api/agent-update.md)接口时，在 `tools` 数组中为每个函数添加一个对象。函数可以和 `builtin_toolkit`、`mcp_toolkit` 并列。将名称、描述和参数直接写在该对象中，无需再套一层 `function` 或放入 `configs`。
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `type` | string | 是 | 固定为 `function`。 |
+| `name` | string | 是 | 函数名，不能为空或全为空白字符。同一 Agent 中须唯一，不能与任何内置工具或已启用的 MCP 工具重名。即使未启用内置工具，也须避开其名称。 |
+| `description` | string | 是 | 描述何时调用函数以及返回什么，便于模型选择函数。不能为空或全为空白字符。 |
+| `parameters` | object | 是 | 描述入参的 JSON Schema。根节点的 `type` 必须为 `object`。无入参时可传 `{"type":"object"}`。 |
+| `parameters.properties` | object | 否 | 各参数的名称和定义。 |
+| `parameters.required` | `string[]` | 否 | 必填参数名列表。 |
+
+按[认证](../../../../application-api-reference/managed-agents-api/managed-agents-api-authentication.md)配置 `DASHSCOPE_API_KEY` 和 `AGENTSTUDIO_URL`。例如，华北 2（北京）的接口基址为 `https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio`，请替换工作空间 ID。以下示例使用 Bash 和 curl，请选用工作空间已开通的模型。
+
+<a id="code-block-3"></a>
+
+```bash
+curl -sS -X POST "$AGENTSTUDIO_URL/agents" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "order-assistant",
+    "model": {"id": "qwen3.7-max"},
+    "system": "询问订单状态时，调用 get_order_status，根据查询结果回答。查询失败时说明原因。",
+    "tools": [
+      {
+        "type": "function",
+        "name": "get_order_status",
+        "description": "根据订单号查询发货状态和预计送达日期。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {"type": "string", "description": "订单号，如 A123"}
+          },
+          "required": ["order_id"]
+        }
+      }
+    ]
+  }'
+```
+
+保存响应中的 `id` 和 `version`。更新已有 Agent 时，请携带当前 `version` 并在 `tools` 中一并传入需保留的工具。传入数组会整体替换工具列表，传入 `[]` 会清空列表。已创建的会话仍使用原来绑定的版本。要使用新函数，请创建绑定新版本的会话。
+
 <a id="审批策略"></a>
 
 <a id="h-bt-approval"></a>
@@ -145,7 +213,7 @@ Managed Agents 提供内置工具与多模态创作工具，覆盖任务规划�
 
 > **警告**
 >
-> **客户端工具**（`function` / `custom` 等）不参与这套审批机制，其执行由客户端自行控制。
+> **自定义工具（`type=function`）**不参与这套审批机制，其执行由应用自行控制。
 
 此外，**会话在创建时锁定当时的 Agent 版本**。修改 Agent 的审批策略不会追溯影响已存在的会话，需**新建会话**才会使用新配置。
 
@@ -155,7 +223,7 @@ Managed Agents 提供内置工具与多模态创作工具，覆盖任务规划�
 
 除控制台外，审批策略也可在创建 / 更新 Agent 时通过 `tools` 字段声明。在 `builtin_toolkit` 项的 `default_config` 中设置工具包默认策略，并可在 `configs[]` 中对单个工具单独覆盖：
 
-<a id="code-block-3"></a>
+<a id="code-block-4"></a>
 
 ```json
 {

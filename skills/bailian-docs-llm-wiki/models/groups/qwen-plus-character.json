@@ -18,6 +18,7 @@
         "structured-outputs"
       ],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "qwen-plus-character",
       "prices": [
         {

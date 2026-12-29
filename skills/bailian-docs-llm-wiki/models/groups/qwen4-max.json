@@ -156,6 +156,13 @@
         "batch"
       ],
       "provider": "qwen",
+      "deploymentMethods": {
+        "ptu": {
+          "service_tier": [
+            "ptu-default"
+          ]
+        }
+      },
       "model": "qwen4-max",
       "prices": [
         {

@@ -64,6 +64,16 @@ Agent 各模块的功能更新、优化、问题修复与计费变更，按日�
 
 -   接入管理支持将发起会话所需的智能体、环境、环境变量、密钥库、资源和沙箱持久化配置保存为可复用的接入模板，支持在控制台调试，以及通过接入模板 API 启动会话、多轮对话、流式输出和多模态输入。详见[接入管理](../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-integration.md)和[调用接入模板 API](../../application-api-reference/managed-agents-api/integration-api/integration-complete.md)。
 
+<a id="managed-agent-自定义工具-function-call-上线"></a>
+
+<a id="h-managed-agent-custom-tools-2026-12-24"></a>
+
+#### Managed Agent：自定义工具（function call）上线
+
+##### 新功能
+
+-   支持在 Agent 中声明自定义工具（`type=function`）。智能体在会话中发起 `function_call` 事件，应用执行函数后通过 `function_call_output` 回填结果。可以在控制台智能体创建或编辑页的**工具**区添加自定义工具，也可以通过 Agent API 配置。详见[Agent 工具配置](../../application-user-guide/agent-development/managed-agents/managed-agents-agent/managed-agents-builtin-tools.md#h-bt-custom)和[处理自定义工具调用](../../application-user-guide/agent-development/managed-agents/managed-agents-session/managed-agents-event-stream.md#h-custom-tools)。
+
 <a id="release-2026-12-23"></a>
 
 <a id="2026-12-23"></a>

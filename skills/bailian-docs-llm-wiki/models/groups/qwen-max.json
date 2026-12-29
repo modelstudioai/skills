@@ -22,6 +22,7 @@
         "batch"
       ],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen-max",
       "prices": [
         {

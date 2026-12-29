@@ -21,6 +21,7 @@
         "hotwords"
       ],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "qwen3.5-livetranslate-flash-realtime",
       "prices": [
         {

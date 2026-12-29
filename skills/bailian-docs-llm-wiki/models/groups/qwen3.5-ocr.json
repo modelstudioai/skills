@@ -15,6 +15,7 @@
       "collectionTag": "qwen3.5",
       "features": [],
       "provider": "qwen",
+      "deploymentMethods": {},
       "model": "qwen3.5-ocr",
       "prices": [
         {

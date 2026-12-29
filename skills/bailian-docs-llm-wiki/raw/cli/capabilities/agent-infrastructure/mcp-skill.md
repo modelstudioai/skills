@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/mcp-skill
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl mcp call --help`。本文命令明细以 bl 2.27.0 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl mcp call --help`。本文命令明细以 bl 2.29.0 为基准核实。
 
 <a id="mcp-编排"></a>
 
@@ -540,6 +540,13 @@ bl mcp disconnect --server TextGenerateImage --agent cursor
 
 -   默认情况下，`bl skill init`、`bl skill add` 和 `bl skill update` 会把 Skill 安装到 `~/.bailian/skills`，并链接到检测到的每个编程 Agent；执行 `bl config set --key skill_fanout --value false` 后只安装到 `~/.bailian/skills`，不链接 Agent。显式指定 `--agent <id>` 时仍会安装到该 Agent。
 -   advisor 的文档 wiki 静默同步只更新 `~/.bailian/skills` 副本；需要链接到 Agent 时显式运行 `bl skill add --name bailian-docs-llm-wiki`。
+-   官方 Skill 按任务索引命令手册与场景指南：`bailian-eval` 覆盖模型评测，`bailian-ops` 覆盖监控、日志、告警、限流、诊断与工单。eval、monitor、log、alert、doctor、ticket、quota 手册归入新 Skill，cmodel 手册归入 `bailian-finetune`；已安装 Skill 用 `bl skill update --source oss` 刷新。
+-   任务缺少领域 Skill 时，Agent 先征得同意，再用 `bl skill add --name <skill> --agent <agent-id> --scope <scope>` 只安装所需 Skill；跳过安装时用 `bl ... --help` 继续。首次使用每个官方 Skill 时单独比对版本，更新前先询问，更新后复核。
+-   千问办公（QwenWork）使用 `~/.qwenworkcn/skills`；用 `bl skill add --name bailian-protocol,bailian-gen --agent qwenwork` 可只安装到千问办公。自动分发时，CLI 保留千问办公独立安装的同名 Skill 并提示 `QWENWORK_SKILL_PRESERVED`。
+
+> **说明**
+>
+> 已安装的 `bailian-gen` Skill 遇到 `AccessDenied.Unpurchased` 时，会在回复中给出[模型开通管理](https://bailian.console.aliyun.com/cn-beijing/settings/model-service-manage)链接，并等待确认模型已开通后再重试，不会自行更换模型或生成替代方案。
 
 <a id="bl-skill-init"></a>
 

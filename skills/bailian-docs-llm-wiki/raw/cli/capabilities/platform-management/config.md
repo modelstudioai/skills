@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/cli/config
 
 > **重要**
 >
-> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl config show --help`。全部接受文件 URL 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。全局参数可放在完整命令路径之前，例如 `bl --config token-plan auth status`；命令专属参数和凭证参数仍需放在命令路径之后。本文命令明细以 bl 2.16.0 为基准核实；`bl update` 行为以 bl 2.24.0 为基准核实；`bl workspace init` 行为以 bl 2.25.0 为基准核实；`bl file url` 以 bl 2.25.0 为基准核实；`bl doctor` 与 `bl ticket` 行为以 bl 2.27.0 为基准核实；`bl auth login --oauth` 会话恢复与只读查询重试以 bl 2.27.1 为基准核实。
+> 任意命令追加 `--help` 可查看完整参数说明，例如 `bl config show --help`。全部接受文件 URL 的参数也接受本地路径——CLI 会自动上传到临时存储（有效期 48 小时），无需手动托管为 URL。全局参数可放在完整命令路径之前，例如 `bl --config token-plan auth status`；命令专属参数和凭证参数仍需放在命令路径之后。本文命令明细以 bl 2.16.0 为基准核实；`bl update` 行为以 bl 2.24.0 为基准核实；`bl workspace init` 行为以 bl 2.25.0 为基准核实；`bl file url` 以 bl 2.25.0 为基准核实；`bl ticket` 行为以 bl 2.27.0 为基准核实；`bl doctor` 行为以 bl 2.30.0 为基准核实；`bl auth login --oauth` 会话恢复与只读查询重试以 bl 2.27.1 为基准核实；固定共享域名时的业务空间地址校验以 bl 2.28.0 为基准核实。
 
 <a id="鉴权管理"></a>
 
@@ -124,6 +124,7 @@ bl auth login --open-api --access-key-id LTAI5txxxxxxxxxxxxxxxx --access-key-sec
 -   OpenAPI AK/SK 按“命令参数 → `BAILIAN_ACCESS_KEY_ID` / `BAILIAN_ACCESS_KEY_SECRET` → 百炼配置 → `ALIBABA_CLOUD_ACCESS_KEY_ID` / `ALIBABA_CLOUD_ACCESS_KEY_SECRET`”的顺序整组解析，不跨来源拼接字段。STS 令牌使用同一来源的 `BAILIAN_SECURITY_TOKEN`、配置项 `security_token` 或 `ALIBABA_CLOUD_SECURITY_TOKEN`。
 -   控制台业务命令不接受临时 AK/SK 参数。控制台令牌缺失或过期时，CLI 会用可用的 AK/SK 自动获取令牌；每个请求最多换取一次。
 -   控制台令牌在请求中被服务端拒绝时，只读查询（工作空间列表、免费额度、模型列表、套餐用量）会用同一 OAuth 身份重新换取令牌并重试一次；写操作和其他请求不会自动重试，下次命令再准备凭证。
+-   当模型需要业务空间专属地址（例如 `bl music`、`bl speech generate`、使用 HappyWan 的 `bl video generate` 或 `bl video ref`，以及 Prime 模式）且 Profile 中固定了共享域名作为 base URL 时，CLI 会在自动创建 API Key 之前报用法错误，不会先创建 Key 再失败。请改用 `--base-url` 指定业务空间的 API Host，或登录控制台并指定业务空间 ID。
 
 <a id="bl-auth-status"></a>
 
@@ -392,6 +393,10 @@ bl config agent --agent <name> (--base-url <url> | --region <region>) (--api-key
 bl config agent --agent claude-code --base-url https://dashscope.aliyuncs.com/apps/anthropic --api-key sk-xxxxx --model qwen3-max
 ```
 
+-   Codex 默认使用 responses 协议，通过 `~/.codex/bailian-cli-provider-auth.mjs` 读取专用凭证文件 `~/.codex/bailian-cli-auth-<id>.json`，不再写入 Codex 全局 `~/.codex/auth.json`。需要 Codex ≥ 0.118.0 且 PATH 中有 Node.js；已配置旧版时重跑 `bl config agent --agent codex` 完成迁移。
+-   `--wire-api chat` 仅用于旧版 Codex ≤ 0.80.0，密钥写入 `config.toml`，请妥善保护该文件。
+-   版本探测不执行项目目录或相对 PATH 条目中的 `codex`（含符号链接目标）；此类安装按版本未知处理。
+
 <a id="输出与诊断"></a>
 
 ## 输出与诊断
@@ -410,6 +415,138 @@ bl config agent --agent claude-code --base-url https://dashscope.aliyuncs.com/ap
 
 以下命令用于问题诊断与阿里云工单管理。`bl ticket` 各命令需要阿里云 OpenAPI 凭证：交互使用优先执行 `bl auth login --oauth`，其 STS 凭证可用；也可传入 `--access-key-id`、`--access-key-secret` 和可选的 `--security-token`，对应环境变量 `ALIBABA_CLOUD_ACCESS_KEY_ID`、`ALIBABA_CLOUD_ACCESS_KEY_SECRET`、`ALIBABA_CLOUD_SECURITY_TOKEN`。`--uid <uid>` 指定工单所属的阿里云账号，默认当前调用账号。工单端点跟随 `--console-site`：国内站使用 `workorder.aliyuncs.com`，国际站使用 `workorder.ap-southeast-1.aliyuncs.com`，两站工单不互通。
 
+<a id="bl-doctor"></a>
+
+### bl doctor
+
+离线执行本机体检。无需鉴权。
+
+**语法**
+
+<a id="code-block-28"></a>
+
+```bash
+bl doctor [flags]
+```
+
+该命令仅支持全局参数。
+
+-   检查 PATH、版本、兼容性、配置与凭证存在性，并读取磁盘上的 Agent 技能链接与托管 MCP 注册。
+-   离线设计：不探测凭证有效性、网络可达性或 MCP 连通性。
+-   JSON 报告的 `findings[]` 使用固定 `id`、`status`、`reasonCode`；`pass`、`warn`、`fail` 的 `reasonCode` 为 null，`unknown` 说明未判断原因。仅顶层 `fail` 令退出码为 1，退出码 0 不代表每项已验证。
+
+**示例**：输出 JSON 格式的本机体检报告
+
+<a id="code-block-29"></a>
+
+```bash
+bl doctor --output json
+```
+
+<a id="bl-doctor-account"></a>
+
+### bl doctor account
+
+以只读查询报告账号侧字段。按来源需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-30"></a>
+
+```bash
+bl doctor account [--model <model>] [flags]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--model <model>` | string | 否 | 检查该精确模型的免费额度、限流与近期样本 |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+| `--console-region <region>` | string | 否 | 控制台网关地域（例如 cn-beijing、ap-southeast-1） |
+| `--console-site <site>` | string | 否 | 控制台站点：domestic、international |
+| `--console-switch-agent <uid>` | number | 否 | 委托访问时切换的 Agent UID |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：`BAILIAN_WORKSPACE_ID`） |
+| `--access-key-id <key>` | string | 否 | 阿里云 Access Key ID（环境变量：`ALIBABA_CLOUD_ACCESS_KEY_ID`） |
+| `--access-key-secret <key>` | string | 否 | 阿里云 Access Key Secret（环境变量：`ALIBABA_CLOUD_ACCESS_KEY_SECRET`） |
+| `--security-token <token>` | string | 否 | 阿里云 STS Security Token（环境变量：`ALIBABA_CLOUD_SECURITY_TOKEN`） |
+
+**示例**：查询账号身份、工作空间与额度
+
+<a id="code-block-31"></a>
+
+```bash
+bl doctor account --output json
+```
+
+-   未指定工作空间时只读取第一页；席位与共享套餐明细受分页影响。账号 ID 来自 Console loginInfo。
+-   控制台字段需要已持有的会话（静态令牌或 OAuth 缓存）；不会换取或刷新 Console 令牌，缺少会话时报告 not\_run。单个字段失败不遮蔽其他字段。
+-   未传 `--model` 时免费额度读取有上限的目录样本，而非全部模型。
+-   近期用量、日志与指标投递等遥测字段仅在支持的控制台地域提供；其他地域显示为不适用。
+
+<a id="bl-doctor-agent"></a>
+
+### bl doctor agent
+
+检查技能安装链接与托管 MCP 注册（离线）。无需鉴权。
+
+**语法**
+
+<a id="code-block-32"></a>
+
+```bash
+bl doctor agent [--host <id>] [flags]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--host <id>` | string | 否 | 按 ID 检查单个 Agent 宿主（取值未知时列出已知 ID） |
+
+**示例**：检查指定 Agent 宿主的技能链接与托管 MCP 注册
+
+<a id="code-block-33"></a>
+
+```bash
+bl doctor agent --host claude-code
+```
+
+-   离线设计：从磁盘读取技能链接与托管 MCP 注册，不启动任何 Agent、不安装或重新链接技能、不探测 MCP 连通性。
+
+<a id="bl-doctor-auth"></a>
+
+### bl doctor auth
+
+在线核对百炼凭证。按来源需要 API Key 鉴权。
+
+**语法**
+
+<a id="code-block-34"></a>
+
+```bash
+bl doctor auth [--type <api-key|console|openapi>] [flags]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `--type <type>` | string | 否 | 要核验的凭证类型：api-key \| console \| openapi（默认：全部） |
+| `--api-key <key>` | string | 否 | API Key |
+| `--base-url <url>` | string | 否 | API Base URL |
+| `--console-region <region>` | string | 否 | 控制台网关地域（例如 cn-beijing、ap-southeast-1） |
+| `--console-site <site>` | string | 否 | 控制台站点：domestic、international |
+| `--console-switch-agent <uid>` | number | 否 | 委托访问时切换的 Agent UID |
+| `--workspace-id <id>` | string | 否 | 工作空间 ID（环境变量：`BAILIAN_WORKSPACE_ID`） |
+
+**示例**：核验 API Key
+
+<a id="code-block-35"></a>
+
+```bash
+bl doctor auth --type api-key
+```
+
+-   会访问网络：探针为只读且不计费（模型列表与单个工作空间页），不刷新令牌，也不写入配置。
+-   缺少、过期、不可读和权限拒绝分别报告；凭证存在性由 `bl doctor` 检查，服务端有效性由本命令核对。
+-   OpenAPI 凭证暂无可用的安全探针，报告为未核验，而非视为有效。
+
 <a id="bl-doctor-ask"></a>
 
 ### bl doctor ask
@@ -418,7 +555,7 @@ bl config agent --agent claude-code --base-url https://dashscope.aliyuncs.com/ap
 
 **语法**
 
-<a id="code-block-28"></a>
+<a id="code-block-36"></a>
 
 ```bash
 bl doctor ask [<question>] [--message <text>] [flags]
@@ -436,7 +573,7 @@ bl doctor ask [<question>] [--message <text>] [flags]
 
 **示例**：诊断限流报错
 
-<a id="code-block-29"></a>
+<a id="code-block-37"></a>
 
 ```bash
 bl doctor ask --message "Why are my calls failing with 429?"
@@ -444,7 +581,7 @@ bl doctor ask --message "Why are my calls failing with 429?"
 
 **示例**：直接输入问题
 
-<a id="code-block-30"></a>
+<a id="code-block-38"></a>
 
 ```bash
 bl doctor ask "Does qwen4-max support prime mode?"
@@ -462,7 +599,7 @@ bl doctor ask "Does qwen4-max support prime mode?"
 
 **语法**
 
-<a id="code-block-31"></a>
+<a id="code-block-39"></a>
 
 ```bash
 bl doctor export [--report <path>] [--out <path>] [flags]
@@ -475,7 +612,7 @@ bl doctor export [--report <path>] [--out <path>] [flags]
 
 **示例**：导出最近一次诊断的支持包
 
-<a id="code-block-32"></a>
+<a id="code-block-40"></a>
 
 ```bash
 bl doctor export
@@ -483,7 +620,7 @@ bl doctor export
 
 **示例**：从指定报告导出支持包
 
-<a id="code-block-33"></a>
+<a id="code-block-41"></a>
 
 ```bash
 bl doctor export --report ./report.json --out ./support-package.json
@@ -499,7 +636,7 @@ bl doctor export --report ./report.json --out ./support-package.json
 
 **语法**
 
-<a id="code-block-34"></a>
+<a id="code-block-42"></a>
 
 ```bash
 bl ticket product [--name <keyword>] [--lang <zh|en|jp>] [flags]
@@ -512,7 +649,7 @@ bl ticket product [--name <keyword>] [--lang <zh|en|jp>] [flags]
 
 **示例**：查询百炼相关产品
 
-<a id="code-block-35"></a>
+<a id="code-block-43"></a>
 
 ```bash
 bl ticket product --name 百炼
@@ -526,7 +663,7 @@ bl ticket product --name 百炼
 
 **语法**
 
-<a id="code-block-36"></a>
+<a id="code-block-44"></a>
 
 ```bash
 bl ticket category [--product <id|name>] [--name <keyword>] [--lang <zh|en|jp>] [flags]
@@ -540,7 +677,7 @@ bl ticket category [--product <id|name>] [--name <keyword>] [--lang <zh|en|jp>] 
 
 **示例**：查询百炼产品的欠费分类
 
-<a id="code-block-37"></a>
+<a id="code-block-45"></a>
 
 ```bash
 bl ticket category --product 百炼 --name 欠费
@@ -554,7 +691,7 @@ bl ticket category --product 百炼 --name 欠费
 
 **语法**
 
-<a id="code-block-38"></a>
+<a id="code-block-46"></a>
 
 ```bash
 bl ticket create --product <id|name> --category <id|name> --title <title> --description <text> [flags]
@@ -574,7 +711,7 @@ bl ticket create --product <id|name> --category <id|name> --title <title> --desc
 
 **示例**：预览创建工单
 
-<a id="code-block-39"></a>
+<a id="code-block-47"></a>
 
 ```bash
 bl ticket create --product 18550 --category 53812 --title "ECS backup failed" --description "Backup failed at 02:00" --dry-run
@@ -582,7 +719,7 @@ bl ticket create --product 18550 --category 53812 --title "ECS backup failed" --
 
 **示例**：确认后创建工单
 
-<a id="code-block-40"></a>
+<a id="code-block-48"></a>
 
 ```bash
 bl ticket create --product 18550 --category 53812 --title "..." --description "..." --severity urgent --yes
@@ -598,7 +735,7 @@ bl ticket create --product 18550 --category 53812 --title "..." --description ".
 
 **语法**
 
-<a id="code-block-41"></a>
+<a id="code-block-49"></a>
 
 ```bash
 bl ticket list [--status <s,...>] [--keyword <keyword>] [--created-from <date> --created-to <date>] [--ticket-id <id,...>] [--page-number <n>] [--page-size <n>] [flags]
@@ -616,7 +753,7 @@ bl ticket list [--status <s,...>] [--keyword <keyword>] [--created-from <date> -
 
 **示例**：查看待反馈工单
 
-<a id="code-block-42"></a>
+<a id="code-block-50"></a>
 
 ```bash
 bl ticket list --status wait_feedback
@@ -630,7 +767,7 @@ bl ticket list --status wait_feedback
 
 **语法**
 
-<a id="code-block-43"></a>
+<a id="code-block-51"></a>
 
 ```bash
 bl ticket get <ticket-id> [flags]
@@ -638,7 +775,7 @@ bl ticket get <ticket-id> [flags]
 
 **示例**：查看指定工单
 
-<a id="code-block-44"></a>
+<a id="code-block-52"></a>
 
 ```bash
 bl ticket get 0005PYGCW
@@ -652,7 +789,7 @@ bl ticket get 0005PYGCW
 
 **语法**
 
-<a id="code-block-45"></a>
+<a id="code-block-53"></a>
 
 ```bash
 bl ticket notes <ticket-id> [flags]
@@ -660,7 +797,7 @@ bl ticket notes <ticket-id> [flags]
 
 **示例**：查看工单沟通记录
 
-<a id="code-block-46"></a>
+<a id="code-block-54"></a>
 
 ```bash
 bl ticket notes 0005PYGCW
@@ -674,7 +811,7 @@ bl ticket notes 0005PYGCW
 
 **语法**
 
-<a id="code-block-47"></a>
+<a id="code-block-55"></a>
 
 ```bash
 bl ticket reply <ticket-id> (--content <text> | --content-file <path>) [--encrypt] [--yes] [flags]
@@ -689,7 +826,7 @@ bl ticket reply <ticket-id> (--content <text> | --content-file <path>) [--encryp
 
 **示例**：预览回复工单
 
-<a id="code-block-48"></a>
+<a id="code-block-56"></a>
 
 ```bash
 bl ticket reply 0005PYGCW --content "The issue is still happening" --dry-run
@@ -703,7 +840,7 @@ bl ticket reply 0005PYGCW --content "The issue is still happening" --dry-run
 
 **语法**
 
-<a id="code-block-49"></a>
+<a id="code-block-57"></a>
 
 ```bash
 bl ticket reopen <ticket-id> (--content <text> | --content-file <path>) [--yes] [flags]
@@ -717,7 +854,7 @@ bl ticket reopen <ticket-id> (--content <text> | --content-file <path>) [--yes] 
 
 **示例**：预览重新打开工单
 
-<a id="code-block-50"></a>
+<a id="code-block-58"></a>
 
 ```bash
 bl ticket reopen 0005PYGCW --content "The problem came back" --dry-run
@@ -733,7 +870,7 @@ bl ticket reopen 0005PYGCW --content "The problem came back" --dry-run
 
 **语法**
 
-<a id="code-block-51"></a>
+<a id="code-block-59"></a>
 
 ```bash
 bl ticket close <ticket-id> [--yes] [flags]
@@ -745,7 +882,7 @@ bl ticket close <ticket-id> [--yes] [flags]
 
 **示例**：预览关闭工单
 
-<a id="code-block-52"></a>
+<a id="code-block-60"></a>
 
 ```bash
 bl ticket close 0005PYGCW --dry-run
@@ -759,7 +896,7 @@ bl ticket close 0005PYGCW --dry-run
 
 **语法**
 
-<a id="code-block-53"></a>
+<a id="code-block-61"></a>
 
 ```bash
 bl ticket evaluate <ticket-id> --solved <true|false> --score <1-5> [--content <text>] [--yes] [flags]
@@ -774,7 +911,7 @@ bl ticket evaluate <ticket-id> --solved <true|false> --score <1-5> [--content <t
 
 **示例**：预览评价工单
 
-<a id="code-block-54"></a>
+<a id="code-block-62"></a>
 
 ```bash
 bl ticket evaluate 0005PYGCW --solved true --score 5 --content "Thanks" --dry-run
@@ -792,7 +929,7 @@ bl ticket evaluate 0005PYGCW --solved true --score 5 --content "Thanks" --dry-ru
 
 **语法**
 
-<a id="code-block-55"></a>
+<a id="code-block-63"></a>
 
 ```bash
 bl file upload --file <path> --model <model>
@@ -805,7 +942,7 @@ bl file upload --file <path> --model <model>
 
 **示例**：上传图片文件并绑定模型
 
-<a id="code-block-56"></a>
+<a id="code-block-64"></a>
 
 ```bash
 bl file upload --file photo.jpg --model qwen3-vl-plus
@@ -823,7 +960,7 @@ bl file upload --file photo.jpg --model qwen3-vl-plus
 
 **语法**
 
-<a id="code-block-57"></a>
+<a id="code-block-65"></a>
 
 ```bash
 bl file url --file-key <key>
@@ -839,7 +976,7 @@ bl file url --file-key <key>
 
 **示例**：解析控制台业务文件 Key
 
-<a id="code-block-58"></a>
+<a id="code-block-66"></a>
 
 ```bash
 bl file url --file-key example-file-key
@@ -847,7 +984,7 @@ bl file url --file-key example-file-key
 
 **示例**：预览解析请求
 
-<a id="code-block-59"></a>
+<a id="code-block-67"></a>
 
 ```bash
 bl file url --file-key example-file-key --dry-run
@@ -867,7 +1004,7 @@ bl file url --file-key example-file-key --dry-run
 
 **语法**
 
-<a id="code-block-60"></a>
+<a id="code-block-68"></a>
 
 ```bash
 bl model list [--model <model>] [--page <n>] [--page-size <n>] [--provider <p>] [--capability <c>] [--feature <f>] [--input-modality <m>] [--output-modality <m>] [--include-deprecated] [--enrich]
@@ -889,7 +1026,7 @@ bl model list [--model <model>] [--page <n>] [--page-size <n>] [--provider <p>] 
 
 **示例**：筛选阿里云提供的模型
 
-<a id="code-block-61"></a>
+<a id="code-block-69"></a>
 
 ```bash
 bl model list --provider alibaba
@@ -906,7 +1043,7 @@ bl model list --provider alibaba
 
 **语法**
 
-<a id="code-block-62"></a>
+<a id="code-block-70"></a>
 
 ```bash
 bl model search --keyword <kw> [--limit <n>] [--provider <p>...] [--capability <c>...] [--feature <f>...] [--context-window <w>...] [--input-modality <m>...] [--output-modality <m>...] [--include-deprecated]
@@ -926,7 +1063,7 @@ bl model search --keyword <kw> [--limit <n>] [--provider <p>...] [--capability <
 
 **示例**：搜索名称包含 qwen 的模型
 
-<a id="code-block-63"></a>
+<a id="code-block-71"></a>
 
 ```bash
 bl model search --keyword qwen
@@ -943,7 +1080,7 @@ bl model search --keyword qwen
 
 **语法**
 
-<a id="code-block-64"></a>
+<a id="code-block-72"></a>
 
 ```bash
 bl model code --model <model> [--sdk <sdk>] [--api <style>] [--lang <lang>]
@@ -958,7 +1095,7 @@ bl model code --model <model> [--sdk <sdk>] [--api <style>] [--lang <lang>]
 
 **示例**：生成 qwen-max 的 Python 示例
 
-<a id="code-block-65"></a>
+<a id="code-block-73"></a>
 
 ```bash
 bl model code --model qwen-max
@@ -966,7 +1103,7 @@ bl model code --model qwen-max
 
 **示例**：生成 qwen-max 的 curl 示例
 
-<a id="code-block-66"></a>
+<a id="code-block-74"></a>
 
 ```bash
 bl model code --model qwen-max --lang curl
@@ -984,7 +1121,7 @@ bl model code --model qwen-max --lang curl
 
 **语法**
 
-<a id="code-block-67"></a>
+<a id="code-block-75"></a>
 
 ```bash
 bl advisor recommend --message <text> [flags]
@@ -1002,7 +1139,7 @@ bl advisor recommend --message <text> [flags]
 
 **示例**：根据需求预览模型推荐结果
 
-<a id="code-block-68"></a>
+<a id="code-block-76"></a>
 
 ```bash
 bl advisor recommend --message "我需要一个能够理解图片的聊天机器人"
@@ -1010,7 +1147,7 @@ bl advisor recommend --message "我需要一个能够理解图片的聊天机器
 
 **示例**：跳过 Agent 澄清，直接运行推荐引擎
 
-<a id="code-block-69"></a>
+<a id="code-block-77"></a>
 
 ```bash
 bl advisor recommend --message "搭建数字人直播" --no-agent
@@ -1027,7 +1164,7 @@ bl advisor recommend --message "搭建数字人直播" --no-agent
 
 **语法**
 
-<a id="code-block-70"></a>
+<a id="code-block-78"></a>
 
 ```bash
 bl pipeline run --file <path> [flags]
@@ -1044,7 +1181,7 @@ bl pipeline run --file <path> [flags]
 
 **示例**：运行指定工作流定义并传入输入参数
 
-<a id="code-block-71"></a>
+<a id="code-block-79"></a>
 
 ```bash
 bl pipeline run --file workflow.yaml --input '{"brief":"你好"}'
@@ -1060,7 +1197,7 @@ bl pipeline run --file workflow.yaml --input '{"brief":"你好"}'
 
 **语法**
 
-<a id="code-block-72"></a>
+<a id="code-block-80"></a>
 
 ```bash
 bl pipeline validate --file <path>
@@ -1072,7 +1209,7 @@ bl pipeline validate --file <path>
 
 **示例**：预览工作流定义验证结果
 
-<a id="code-block-73"></a>
+<a id="code-block-81"></a>
 
 ```bash
 bl pipeline validate --file workflow.yaml
@@ -1086,7 +1223,7 @@ bl pipeline validate --file workflow.yaml
 
 **语法**
 
-<a id="code-block-74"></a>
+<a id="code-block-82"></a>
 
 ```bash
 bl plugin install --package <name[@version]>
@@ -1098,7 +1235,7 @@ bl plugin install --package <name[@version]>
 
 **示例**：安装指定 Command Pack 包
 
-<a id="code-block-75"></a>
+<a id="code-block-83"></a>
 
 ```bash
 bl plugin install --package @ali/bailian-plugin-agent
@@ -1112,7 +1249,7 @@ bl plugin install --package @ali/bailian-plugin-agent
 
 **语法**
 
-<a id="code-block-76"></a>
+<a id="code-block-84"></a>
 
 ```bash
 bl plugin list
@@ -1122,7 +1259,7 @@ bl plugin list
 
 **示例**：输出已安装插件的 JSON 列表
 
-<a id="code-block-77"></a>
+<a id="code-block-85"></a>
 
 ```bash
 bl plugin list --output json
@@ -1136,7 +1273,7 @@ bl plugin list --output json
 
 **语法**
 
-<a id="code-block-78"></a>
+<a id="code-block-86"></a>
 
 ```bash
 bl plugin remove --name <package>
@@ -1148,7 +1285,7 @@ bl plugin remove --name <package>
 
 **示例**：移除指定 Command Pack 插件
 
-<a id="code-block-79"></a>
+<a id="code-block-87"></a>
 
 ```bash
 bl plugin remove --name @ali/bailian-plugin-agent
@@ -1162,7 +1299,7 @@ bl plugin remove --name @ali/bailian-plugin-agent
 
 **语法**
 
-<a id="code-block-80"></a>
+<a id="code-block-88"></a>
 
 ```bash
 bl plugin link --path <directory>
@@ -1174,7 +1311,7 @@ bl plugin link --path <directory>
 
 **示例**：链接本地 Command Pack 用于开发
 
-<a id="code-block-81"></a>
+<a id="code-block-89"></a>
 
 ```bash
 bl plugin link --path ../bailian-plugin-agent
@@ -1188,7 +1325,7 @@ bl plugin link --path ../bailian-plugin-agent
 
 **语法**
 
-<a id="code-block-82"></a>
+<a id="code-block-90"></a>
 
 ```bash
 bl workspace init [flags]
@@ -1203,7 +1340,7 @@ bl workspace init [flags]
 
 **示例**：预览初始化影响
 
-<a id="code-block-83"></a>
+<a id="code-block-91"></a>
 
 ```bash
 bl workspace init --dry-run
@@ -1211,7 +1348,7 @@ bl workspace init --dry-run
 
 **示例**：确认后初始化百炼 Workspace
 
-<a id="code-block-84"></a>
+<a id="code-block-92"></a>
 
 ```bash
 bl workspace init --yes
@@ -1219,7 +1356,7 @@ bl workspace init --yes
 
 **示例**：使用显式密钥初始化百炼 Workspace
 
-<a id="code-block-85"></a>
+<a id="code-block-93"></a>
 
 ```bash
 bl workspace init --access-key-id <id> --access-key-secret <secret> --yes
@@ -1237,7 +1374,7 @@ bl workspace init --access-key-id <id> --access-key-secret <secret> --yes
 
 **语法**
 
-<a id="code-block-86"></a>
+<a id="code-block-94"></a>
 
 ```bash
 bl workspace list [flags]
@@ -1249,7 +1386,7 @@ bl workspace list [flags]
 
 **示例**：预览前 5 个 Workspace 列表
 
-<a id="code-block-87"></a>
+<a id="code-block-95"></a>
 
 ```bash
 bl workspace list --list 5
@@ -1263,7 +1400,7 @@ bl workspace list --list 5
 
 **语法**
 
-<a id="code-block-88"></a>
+<a id="code-block-96"></a>
 
 ```bash
 bl console call --api <api> --data <json> [flags]
@@ -1276,7 +1413,7 @@ bl console call --api <api> --data <json> [flags]
 
 **示例**：调用百炼控制台 API 并传入请求数据
 
-<a id="code-block-89"></a>
+<a id="code-block-97"></a>
 
 ```bash
 bl console call --api zeldaEasy.bailian-commerce.freeTrial.queryFreeTierQuota --data '{"queryFreeTierQuotaRequest":{"models":["qwen3-max"]}}'
@@ -1290,7 +1427,7 @@ bl console call --api zeldaEasy.bailian-commerce.freeTrial.queryFreeTierQuota --
 
 **语法**
 
-<a id="code-block-90"></a>
+<a id="code-block-98"></a>
 
 ```bash
 bl update [--to <version>]
@@ -1302,7 +1439,7 @@ bl update [--to <version>]
 
 **示例**：更新到最新版本
 
-<a id="code-block-91"></a>
+<a id="code-block-99"></a>
 
 ```bash
 bl update
@@ -1310,7 +1447,7 @@ bl update
 
 **示例**：安装并固定指定版本
 
-<a id="code-block-92"></a>
+<a id="code-block-100"></a>
 
 ```bash
 bl update --to 0.1.14
@@ -1340,7 +1477,7 @@ bl update --to 0.1.14
 
 **示例**：在预发环境中执行文本对话
 
-<a id="code-block-93"></a>
+<a id="code-block-101"></a>
 
 ```bash
 BAILIAN_PRE=1 bl text chat --message "测试预发环境"

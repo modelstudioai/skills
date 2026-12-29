@@ -21,6 +21,7 @@
         "cache"
       ],
       "provider": "stepfun",
+      "deploymentMethods": {},
       "model": "stepfun/step-5",
       "prices": [
         {
@@ -98,6 +99,7 @@
         "cache"
       ],
       "provider": "stepfun",
+      "deploymentMethods": {},
       "model": "stepfun/step-5-preview",
       "prices": [
         {
@@ -174,6 +176,7 @@
         "cache"
       ],
       "provider": "stepfun",
+      "deploymentMethods": {},
       "model": "stepfun/step-3.7-flash",
       "prices": [
         {

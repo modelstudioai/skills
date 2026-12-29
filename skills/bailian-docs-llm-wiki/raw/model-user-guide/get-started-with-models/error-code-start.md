@@ -171,7 +171,10 @@ BailianGateway.Team.NotAuthorised
 
 InvalidParameterparameter.enable\_thinking must be set to false for non-streaming calls/ parameter.enable\_thinking only support stream call
 
-**解决方案：**请将`enable_thinking`参数设置为`false`，或者改用[流式输出](../model-experience/text-generation-model/stream.md)方式调用思考模式模型。
+**解决方案：**
+
+-   **保留思考模式**时，请改用[流式输出](#stream-only-model)。若需要一次展示完整回复，可在接收完所有数据块后再显示正文。
+-   **保留非流式调用**时，若模型支持[关闭思考模式](../model-experience/text-generation-model/deep-thinking.md)，请设置 `"enable_thinking": false`。使用 OpenAI Python SDK 时，将该参数放入 `extra_body`。使用 DashScope HTTP 接口时，将该参数放入 `parameters`。若模型仅支持流式调用，请换用支持非流式调用的模型。
 
 <a id="thinking-budget-参数不在可选值范围内"></a>
 
@@ -183,7 +186,7 @@ InvalidParameterparameter.enable\_thinking must be set to false for non-streamin
 
 InvalidParameterThe thinking\_budget parameter must be a positive integer and not greater than xxx
 
-**解决方案：** 请参见模型列表中模型的最大思维链长度，指定为大于0且不超过该长度的值。
+**解决方案：** 将 `thinking_budget` 设为正整数，且不超过报错中 `not greater than` 后的数值。使用 OpenAI Python SDK 时，在 `extra_body` 中设置该参数。使用 DashScope HTTP 接口时，在 `parameters` 中设置。示例请参见[限制思考长度](../model-experience/text-generation-model/deep-thinking.md#e7c0002fe4meu)。
 
 <a id="当前模型仅支持流式输出"></a>
 
@@ -195,9 +198,10 @@ InvalidParameterThe thinking\_budget parameter must be a positive integer and no
 
 InvalidParameterThis model only support stream mode, please enable the stream parameter to access the model. / current user api does not support http call.
 
-**原因：** 模型仅支持[流式输出](../model-experience/text-generation-model/stream.md)，但调用时未启用流式输出。
+**解决方案：** 开启[流式输出](../model-experience/text-generation-model/stream.md)，并将读取完整响应的代码改为逐段读取。
 
-**解决方案：** 请使用[流式输出](../model-experience/text-generation-model/stream.md)方式调用模型。
+-   使用 **OpenAI 兼容的 Chat Completions 接口**时，在请求体中设置 `"stream": true`，仅在 `choices` 非空时读取 `choices[0].delta.content`，按顺序拼接非空正文。若启用了 `stream_options.include_usage`，最后一个数据块的 `choices` 为空数组，请直接读取 `usage`。
+-   使用 **DashScope HTTP 接口**时，添加请求头 `X-DashScope-SSE: enable`，逐个读取 SSE 事件。
 
 <a id="当前模型不支持联网搜索"></a>
 
@@ -223,9 +227,7 @@ InvalidParameterThis model does not support enable\_search.
 
 InvalidParameter暂时不支持当前设置的语种！
 
-**原因：** 使用 Qwen-MT 模型时，传入的 `source_lang` 或 `target_lang` 格式错误，或不在[支持的语言](../model-experience/text-generation-model/specialized-models/machine-translation.md#038d2865bbydc)里。
-
-**解决方案：** 请传入正确格式的英文名或语种编码。
+**解决方案：** 在 `translation_options` 中分别检查原文语言 `source_lang` 和译文语言 `target_lang`。对照[支持的语言](../model-experience/text-generation-model/specialized-models/machine-translation.md#038d2865bbydc)填写英文名称或语种编码。例如，中译英可设置 `"translation_options": {"source_lang": "Chinese", "target_lang": "English"}`。若需自动识别原文语言，将 `source_lang` 设为 `"auto"`。
 
 <a id="思考模式要求增量流式输出-但请求未启用增量输出"></a>
 
@@ -237,9 +239,7 @@ InvalidParameter暂时不支持当前设置的语种！
 
 InvalidParameterThe incremental\_output parameter must be "true" when enable\_thinking is true
 
-**原因：** 模型开启思考模式时仅支持增量流式输出，未将`incremental_output`参数设置为`true`。
-
-**解决方案：** 请将`incremental_output`参数设置为`true`再调用，API将返回增量内容。
+**解决方案：** 保留思考模式时，启用[流式输出](../model-experience/text-generation-model/stream.md)，并将 `incremental_output` 设为 `true`。例如，使用 DashScope HTTP 接口时，添加请求头 `X-DashScope-SSE: enable`，在请求体的 `parameters` 中设置 `"incremental_output": true`。接收时按顺序分别拼接思考内容和回答正文。
 
 <a id="模型仅支持增量流式输出-未将incremental-output参数设置为true"></a>
 
@@ -251,7 +251,7 @@ InvalidParameterThe incremental\_output parameter must be "true" when enable\_th
 
 InvalidParameterThe incremental\_output parameter of this model cannot be set to False.
 
-**解决方案：** 请将`incremental_output`参数设置为`true`再调用，API将返回增量内容。
+**解决方案：** 把 `incremental_output` 从 `false` 改为 `true`。使用 DashScope HTTP 接口时，在请求体的 `parameters` 中修改。每次返回的是新增内容，请将其追加到已接收的文本末尾，避免只显示最后一段。
 
 <a id="调用模型时输入内容长度超过模型上限"></a>
 
@@ -263,10 +263,10 @@ InvalidParameterThe incremental\_output parameter of this model cannot be set to
 
 InvalidParameterRange of input length should be \[1, xxx\]（InternalError.Algo.InvalidParameter）
 
-**解决方案：**
+**解决方案：** 以报错中方括号内的第二个数为本次输入的 Token 上限。
 
--   若通过代码调用，请控制 messages 数组中的 Token 数在模型最大输入Token范围内；
--   使用对话客户端（如Chatbox）或阿里云百炼控制台进行连续对话时，每次请求都会附带历史记录，容易超出模型限制。超出限制后，请开启新对话。
+-   **通过 API 调用时**，检查实际发送的完整 `messages` 数组，包括历史对话。删去无关消息，或把长文分段处理，确保每次输入至少有 1 个 Token 且不超过上限。多轮对话可在发送前按 Token 数裁剪历史记录。
+-   **使用百炼控制台或 Chatbox 等客户端时**，新建对话，只带上本次提问需要的背景信息，再发送问题。
 
 <a id="max-tokens-参数设置未在-1-模型最大输出-token-数-的范围内"></a>
 
@@ -278,7 +278,7 @@ InvalidParameterRange of input length should be \[1, xxx\]（InternalError.Algo.
 
 InvalidParameterRange of max\_tokens should be \[1, xxx\]
 
-**解决方案：** `max_tokens`上限请参考模型列表文档中的"最大输出 Token 数"。
+**解决方案：** 将 `max_tokens` 设为报错中方括号指定范围内的整数。例如，若范围为 `[1, 4096]`，可设置 `"max_tokens": 1024`。更换模型时，请在新模型的详情页核对最大输出长度。
 
 <a id="temperature参数设置不在-0-0-2-0-范围"></a>
 
@@ -350,7 +350,7 @@ InvalidParameterPresence\_penalty should be in \[-2.0, 2.0\]
 
 InvalidParameterRange of n should be \[1, 4\]
 
-**解决方案：** 将 n 参数设置在\[1, 4\]范围内。
+**解决方案：** 只需一条回复时，设置 `"n": 1`。需要多个候选回复时，请先确认当前模型和调用方式支持多条回复，再将 `n` 设为整数 `2`、`3` 或 `4`。使用 OpenAI 兼容的 Chat Completions 接口并传入 `tools` 时，请将 `n` 设为 `1`。
 
 <a id="dashscope-协议的-seed-参数超出-0-9223372036854775807-范围"></a>
 
@@ -386,7 +386,7 @@ InvalidParameterRequest method 'GET' is not supported.
 
 InvalidParametermessages with role "tool" must be a response to a preceeding message with "tool\_calls"
 
-**解决方案：** 请将模型第一轮响应的 Assistant Message 添加到 messages 数组后再添加 Tool Message。
+**解决方案：** 检查下一轮请求的 `messages` 顺序。先追加模型返回的完整 `assistant` 消息，保留其中的 `tool_calls`，再逐一追加 `role` 为 `tool` 的执行结果。每条结果的 `tool_call_id` 要与对应的 `tool_calls` 元素的 `id` 一致。若清理了对话历史，请确认工具调用与结果成对保留。参见[工具调用示例](../model-experience/text-generation-model/tool-calls/qwen-function-calling.md#dd5a3dca390k9)。
 
 <a id="工具调用后缺少对应的工具响应消息"></a>
 
@@ -442,7 +442,12 @@ InvalidParameterRequired body invalid, please check the request body format.
 
 InvalidParameterinput content must be a string.
 
-**解决方案：** 请勿将content设置为如`[{"type": "text","text": "你是谁？"}]`的数组类型。
+**解决方案：** 保留 `messages` 数组和消息的 `role`，只把文本消息中的 `content` 改为字符串。
+
+-   修改前 `"content": [{"type": "text", "text": "你是谁？"}]`
+-   修改后 `"content": "你是谁？"`
+
+若消息还包含需要模型理解的图片，请改用支持[图像输入](../model-experience/text-generation-model/vision.md)的模型。
 
 <a id="请求中缺少-content-参数"></a>
 
@@ -468,9 +473,10 @@ InvalidParameterThe content field is a required field.
 
 InvalidParameterEither "prompt" or "messages" must exist and cannot both be none
 
-**原因：** 调用大模型时，既未指定`messages`参数，也未指定`prompt`参数（即将废弃）。如果指定了`messages`参数后报错，可能是因为格式错误，例如通过DashScope-HTTP时，`messages`需放入`input`对象中，而不是与`model`参数并列。
+**解决方案：** 检查实际发送的请求体中是否有非空的 `messages` 数组。若仍在使用旧参数 `prompt`，建议改用 `messages`。如果已传入 `messages` 但仍报错，请按[文本生成 API](../../model-api-reference/qwen-api-reference.md)核对字段层级。
 
-**解决方案：** 请指定`messages`参数。如果已指定但仍报错，请参见[文本生成](../../model-api-reference/qwen-api-reference.md)API文档，检查其位置是否正确。
+-   使用 **OpenAI 兼容的 Chat Completions 接口**时，将 `messages` 与 `model` 放在请求体的同一层。
+-   使用 **DashScope HTTP 文本生成接口**时，将 `messages` 放在 `input` 对象中，即 `input.messages`。
 
 <a id="使用结构化输出时-提示词中不包含-json-关键词"></a>
 
@@ -510,7 +516,7 @@ InvalidParameterJson mode response is not supported when enable\_thinking is tru
 
 InvalidParameterTool names are not allowed to be \[search\]
 
-**解决方案：** 工具名称请设置为`search`之外的值。
+**解决方案：** 如果收到此报错，请将工具名 `search` 改为其他名称，例如 `search_docs`。如果程序按名称调用工具，请同步更新程序中的工具名。
 
 <a id="指定的response-format参数不符合规定"></a>
 
@@ -522,7 +528,7 @@ InvalidParameterTool names are not allowed to be \[search\]
 
 InvalidParameterUnknown format of response\_format, response\_format should be a dict, includes 'type' and an optional key 'json\_schema'. The response\_format type from user is xxx.
 
-**解决方案：** 如需使用[结构化输出](../model-experience/text-generation-model/qwen-structured-output.md)功能，请将`response_format`参数设置为`{"type": "json_object"}`。
+**解决方案：** 检查 `response_format` 是否为包含 `type` 的对象。若只要求返回 JSON 对象，设置 `"response_format": {"type": "json_object"}`，并在提示词中明确要求以 JSON 格式输出。若还需指定字段和类型，请确认模型支持 [JSON Schema 模式](../model-experience/text-generation-model/qwen-structured-output.md#a4f5d7108anxd)，将 `type` 设为 `"json_schema"`，并按示例填写 `json_schema` 对象。
 
 <a id="部分模型-如-qwen3-8-2-4t-a95b-不支持将-enable-thinking-设为-false"></a>
 
@@ -549,7 +555,7 @@ InvalidParameterThe value of the enable\_thinking parameter is restricted to Tru
 
 InvalidParameter'audio' output only support with stream=true
 
-**解决方案：** 设置`stream`参数为`true`以启用流式输出。
+**解决方案：** 在请求中设置 `"stream": true`，按顺序接收返回的音频片段。
 
 <a id="发起-function-calling-时指定的-tool-choice-参数有误"></a>
 
@@ -641,7 +647,7 @@ InvalidParameterFile parsing in progress, please try again later.
 
 InvalidParameterThe "stop" parameter must be of type "str", "list\[str\]", "list\[int\]", or "list\[list\[int\]\]", and all elements within the list must be of the same type.
 
-**解决方案：** 参见[文本生成](../../model-api-reference/qwen-api-reference.md)API 文档，设置正确格式的`stop` 参数。
+**解决方案：** 指定一个停止词时可传字符串，如 `"stop": "结束"`。指定多个停止词时可传字符串数组，如 `"stop": ["结束", "完毕"]`。使用 Token ID 时，可传入整数数组或由整数数组组成的数组。同一数组中的元素类型必须一致，请勿混用字符串和 Token ID。使用 [DashScope HTTP 文本生成接口](../../model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md)时，在 `parameters` 中设置 `stop`。
 
 <a id="调用-embedding-模型时-文本数量超过模型上限"></a>
 
@@ -679,7 +685,7 @@ InvalidParameterInvalid file \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\].
 
 InvalidParameter\[\] is too short
 
-**解决方案：** 请添加 message 后再发起请求。
+**解决方案：** 把空数组 `"messages": []` 改为至少包含一条消息的数组，例如 `"messages": [{"role": "user", "content": "你好"}]`。如果程序会清空历史记录，请在清空后加入本次提问再发送。
 
 <a id="使用的模型不支持传入tools参数"></a>
 
@@ -691,7 +697,7 @@ InvalidParameter\[\] is too short
 
 InvalidParameterThe tool call is not supported.
 
-**解决方案：** 请更换为支持Function Calling的Qwen或DeepSeek模型。
+**解决方案：** 本次请求无需调用工具时，移除 `tools` 及相关工具配置。需要调用工具时，请选择[支持工具调用的模型](https://help.aliyun.com/zh/model-studio/function-calling)。
 
 <a id="连续多轮重复调用同一工具且参数相同"></a>
 
@@ -721,14 +727,12 @@ InvalidParameterRepetitive tool calls detected in the conversation history. The 
 
 InvalidParameterThe provided messages input is invalid. The error info is \[Unexpected item type in content\] / Input should be a valid string / Input should be a valid dictionary or instance of ... (input.messages.x.content...)
 
-**原因：** `messages` 数组中某条消息的 `content` 字段包含了不受支持的元素类型。当 `content` 为数组时，其中每个元素必须是字符串，或符合规范的对象（如 `{"type": "text", "text": "..."}`、`{"type": "image_url", ...}` 等）；若数组中混入了数字、布尔值、嵌套数组，或 `type` 取值不受支持的对象，则会触发该错误。该错误对应的 HTTP 状态码为 400，错误码为 `InternalError.Algo.InvalidParameter`。
+**原因：** `messages` 中某条消息的 `content` 含有当前模型或接口不支持的元素。此时可能返回 HTTP 400 和 `InternalError.Algo.InvalidParameter`，部分客户端会提示“模型服务商返回空内容”。
 
-**常见场景：**使用纯文本模型（如 Qwen-Max 文本系列，包括 `qwen3.7-max`）时，若 `messages`（尤其是多轮对话历史）中包含图片（`image_url`）等多模态 `content` 元素时，由于纯文本模型不支持图片等模态输入，同样会触发该错误（在部分接入工具/智能体中，该报错可能被转述为“模型服务商返回空内容”等提示）。
+**解决方案：** 检查本轮输入和历史对话。若报错中包含 `input.messages.x.content`，可按其中的下标定位对应消息。移除误传的数字、布尔值或嵌套数组，再按调用方式调整格式。
 
-**解决方案：**
-
--   **纯文本模型：**请将 `content` 设置为字符串，不要传入数组或其他类型。若业务需要图片等多模态输入，请改用多模态模型（如 Qwen-VL、Qwen3-VL 系列）；若需继续使用纯文本模型，请在调用前从 `messages` 及对话历史中移除图片（`image_url`）等多模态元素。
--   **多模态模型：**`content` 数组中的每个元素都需为合法对象，`type` 仅支持 `text`、`image_url`、`video_url`、`video` 等模型支持的模态类型，请勿混入数字、布尔值、嵌套数组，或缺少 `type`、`type` 取值非法的元素。
+-   **使用 qwen3.7-max 等纯文本模型时**，请移除历史消息中的图片等多模态内容，将文本 `content` [改为字符串](#3117787756d0w)。需要保留图片时，请改用支持图像输入的模型，如 Qwen3-VL 系列。
+-   **使用多模态模型时**，请按接口检查 `content` 数组。对于 OpenAI 兼容的 Chat Completions 接口，逐项检查内容对象的 `type` 和对应字段，例如 `{"type": "text", "text": "请描述这张图片"}`。使用 DashScope 多模态接口时，按[对应的消息格式](#2e18d98a0djz7)传入 `text`、`image` 等字段。
 
 <a id="接口调用参数不合法"></a>
 
@@ -740,7 +744,7 @@ InvalidParameterThe provided messages input is invalid. The error info is \[Unex
 
 InvalidParameterRequired parameter(xxx) missing or invalid, please check the request parameters.
 
-**解决方案：** 请检查请求参数，确保所有必需参数都已提供且格式正确。
+**解决方案：** 如果报错的括号中给出了参数名，先确认实际发出的请求包含该参数，再对照当前接口的请求示例，核对参数所在的层级、数据类型和取值范围。若未给出参数名，请逐项检查必填参数。
 
 当报错信息中参数名称为`data_sources`时，通常是因为调用 CreateIndex 接口时未指定必传参数`SourceType`导致后续 SubmitIndexJob 接口报错。基于给定文档创建知识库时，此参数需传入`DATA_CENTER_FILE`；基于给定类目创建知识库时，此参数需传入`DATA_CENTER_CATEGORY`。详见[CreateIndex](../../_short/api-bailian-2023-12-29-createindex-8bc613c75f8af371.md)文档。
 
@@ -791,9 +795,7 @@ InvalidParameterThe provided URL does not appear to be valid. Ensure it is corre
 
 InvalidParameterInput should be a valid dictionary or instance of GPT3Message
 
-**原因：** messages 字段的构造格式不符合要求，例如括号数量不匹配、缺少必要的键值对等。
-
-**解决方案：** 请检查`messages`字段的JSON结构是否正确。
+**解决方案：** 检查 `messages` 的 JSON 结构。外层应为数组，每条消息应为对象。例如，一条用户消息可写为 `"messages": [{"role": "user", "content": "你好"}]`。若由程序拼装请求，请检查序列化后的内容，确保消息对象没有被转成字符串或多套一层数组。
 
 <a id="使用-embedding-模型时-输入不是字符串也不是字符串数组"></a>
 
@@ -864,7 +866,7 @@ InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] cannot be found.
 
 InvalidParameterToo many files provided.
 
-**解决方案：** 请确保file-id数量小于100。
+**解决方案：** 请统计本次 Qwen-Long 请求引用的不同文件 ID 数量。如果达到 100 个，请分批提交，每批引用少于 100 个文件。
 
 <a id="文件大小超出限制"></a>
 
@@ -876,7 +878,7 @@ InvalidParameterToo many files provided.
 
 InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] exceeds size limit.
 
-**解决方案：** 确保文件小于150 MB。
+**解决方案：** 请核对 [Qwen-Long 的文件大小限制](../model-experience/text-generation-model/specialized-models/long-context-qwen-long.md#4798ba361eox3)。图片最大为 20 MB，其他支持的文件最大为 150 MB。请压缩图片或拆分文档，重新上传后使用新的文件 ID。
 
 <a id="文件页数超出限制"></a>
 
@@ -900,7 +902,7 @@ InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] exceeds page limits (15
 
 InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] content blank.
 
-**解决方案：** 确保文件内容不为空。
+**解决方案：** 打开原文件，检查能否选中并复制正文。重新上传含有正文的文件。如果文件中只有扫描图片，可使用[视觉理解](../model-experience/text-generation-model/vision.md)提取文字。
 
 <a id="输入总长度超过了10-000-000-token"></a>
 
@@ -912,7 +914,7 @@ InvalidParameterFile \[id:file-fe-\*\*\*\*\*\*\*\*\*\*\] content blank.
 
 InvalidParameterTotal message token length exceed model limit (10000000 tokens).
 
-**解决方案：** 请确保message长度符合要求。
+**解决方案：** 删去无关的历史消息和引用文件，或拆成多次请求，使每次输入的总量不超过报错中给出的 10,000,000 Token。
 
 <a id="使用千问-vl-模型以图像列表方式输入视频时-图像数量不符合要求"></a>
 
@@ -924,7 +926,10 @@ InvalidParameterTotal message token length exceed model limit (10000000 tokens).
 
 InvalidParameterThe video modality input does not meet the requirements because: the range of sequence images shoule be (4, 512)./(4,80).
 
-**解决方案：** Qwen3-VL与Qwen2.5-VL系列模型需传入4-512张图片；其他模型需传入4-80张图片。详情可参见[图像与视频理解](../model-experience/text-generation-model/vision.md)。
+**解决方案：** 检查视频帧列表中的图片数量。帧数不足时，请从原视频中补取画面。帧数过多时，可增大抽帧间隔，确保抽取的画面仍覆盖整段视频。
+
+-   **使用公网 URL 列表时**，按[视频限制](../model-experience/text-generation-model/vision.md#8211ccbe85avh)核对当前模型的帧数范围。例如，Qwen2.5-VL 系列支持 4 至 512 帧，qwen3-vl-plus 系列支持 4 至 2000 帧。若报错提示 `(4,80)`，请将本次输入调整为 4 至 80 帧。
+-   **使用 Base64 编码列表时**，最多传入 250 帧，同时检查[请求体大小](regions.md#request-body-size)。
 
 <a id="向多模态模型-qwen-vl-qvq-qwen-omni-传入的本地图像或视频超出大小限制"></a>
 
@@ -936,17 +941,11 @@ InvalidParameterThe video modality input does not meet the requirements because:
 
 InvalidParameterExceeded limit on max bytes per data-uri item : 10485760'. / Multimodal file size is too large
 
-**解决方案：**
+**解决方案：** 先确认传入的是 Base64 字符串、本地路径还是公网 URL。三种方式检查的大小不同。
 
--   **本地文件**：Base64 编码后单个文件不得超过 10 MB。
-    
--   **文件 URL**：图像文件不得超过 10 MB；对于视频文件，
-    
-    -   Qwen3-VL、qwen3-vl-max：不超过 2GB；
-    -   qwen3-vl-plus系列：不超过 1GB；
-    -   其他模型不超过 150MB。
-
-> 压缩文件体积请参见[如何将图像或视频压缩到满足要求的大小？](../model-experience/text-generation-model/vision.md)
+-   **传入 Base64 字符串时**，若报错包含 `max bytes per data-uri item : 10485760`，请检查每个文件编码后的 Data URI 长度，压缩原文件再编码，使每项不超过 10485760 字节。多文件请求还要检查[请求体总大小](regions.md#request-body-size)。
+-   **使用 DashScope SDK 传入本地路径时**，检查原始文件大小。例如，使用千问视觉理解模型时，本地视频文件不超过 100 MB。文件较大时，可压缩视频或改用公网 URL。
+-   **传入公网 URL 时**，按模型和文件类型核对[视觉理解输入限制](../model-experience/text-generation-model/vision.md#8211ccbe85avh)或[全模态输入限制](../model-experience/omni-modal/qwen-omni.md#h2-single-modal-input)。例如，Qwen3-VL 系列单张图片不超过 200 MiB，单个视频不超过 2 GB。若超限，请[压缩文件](../model-experience/text-generation-model/vision.md#95d7e9d177vuh)后重新上传并更新 URL。
 
 <a id="使用qwen-omni或qwen-tts-时voice参数指定错误"></a>
 
@@ -958,7 +957,7 @@ InvalidParameterExceeded limit on max bytes per data-uri item : 10485760'. / Mul
 
 InvalidParameterInput should be 'Cherry', 'Serena', 'Ethan' or 'Chelsie': parameters.audio.voice
 
-**解决方案：** 请指定为'Cherry', 'Serena', 'Ethan' 或 'Chelsie'中的一个。
+**解决方案：** 请从当前模型支持的音色列表中选择 `voice` 的值，注意大小写。
 
 <a id="传入千问vl模型的图像尺寸-长度和宽度-不符合模型的要求"></a>
 
@@ -970,7 +969,7 @@ InvalidParameterInput should be 'Cherry', 'Serena', 'Ethan' or 'Chelsie': parame
 
 InvalidParameterThe image length and width do not meet the model restrictions.
 
-**解决方案：** 图像尺寸需满足以下要求：宽度和高度均不小于10像素，且宽高比不应超过200:1或1:200。
+**解决方案：** 在图片属性中查看宽和高（单位为像素）。按[千问视觉模型的输入要求](../model-experience/text-generation-model/vision.md#8211ccbe85avh)，建议选用宽、高均大于 10 像素的原图。将长边除以短边，若结果大于 200，请裁去长边两端的空白或在短边方向补边。若程序会缩放图片，还要检查缩放后的长短边之比是否超过 200:1。
 
 <a id="图像解码失败"></a>
 
@@ -982,7 +981,7 @@ InvalidParameterThe image length and width do not meet the model restrictions.
 
 InvalidParameterFailed to decode the image during the data inspection.
 
-**解决方案：** 请确认图像是否有损坏，以及图像格式是否符合要求。
+**解决方案：** 打开请求实际发送的图片。使用公网 URL 时，下载该地址返回的文件。使用 Base64 时，先将编码内容还原为图片。若无法打开，请用完整的原图重新上传或编码。若能打开，请核对[支持的图像格式](../model-experience/text-generation-model/vision.md#8211ccbe85avh)，必要时重新导出图片。
 
 <a id="无法支持的文件格式或文件无法打开"></a>
 
@@ -994,7 +993,7 @@ InvalidParameterFailed to decode the image during the data inspection.
 
 InvalidParameterThe file format is illegal and cannot be opened. / The audio format is illegal and cannot be opened. / The media format is not supported or incorrect for the data inspection.
 
-**解决方案：** 请确认文件是否损坏、文件扩展名和实际格式是否匹配、文件格式是否支持。
+**解决方案：** 在本地打开或播放请求中的文件。若无法完整读取，请从源文件重新导出并上传。若可以读取，请核对实际格式、扩展名和当前模型支持的格式。格式不受支持时，用图片编辑器或音视频转码工具转换格式，仅修改扩展名不会改变文件编码。
 
 <a id="缺少用户消息或工作流起始参数传递有误"></a>
 
@@ -1006,12 +1005,10 @@ InvalidParameterThe file format is illegal and cannot be opened. / The audio for
 
 InvalidParameterThe input messages do not contain elements with the role of user.
 
-**原因：**
+**解决方案：**
 
--   调用模型时，未向模型传入 User Message；
--   或API调用阿里云百炼工作流应用时，在开始节点中传入的参数，需通过`biz_params`参数传递（而非`user_prompt_params`）。
-
-**解决方案：** 请确保向模型传入User Message，或正确传递自定义参数。
+-   **直接调用模型时**，检查实际发送的 `messages`，确保包含本次用户提问，例如 `{"role": "user", "content": "你好"}`。如果只保留了系统消息或历史回复，请补上用户消息再发送。
+-   **通过 API 调用百炼工作流应用时**，检查开始节点需要的自定义参数，将它们通过 `biz_params` 传递。若原先放在 `user_prompt_params` 中，请移至 `biz_params`。
 
 <a id="服务端无法从指定-url-下载媒体文件"></a>
 
@@ -1023,33 +1020,17 @@ InvalidParameterThe input messages do not contain elements with the role of user
 
 InvalidParameterFailed to download multimodal content. / Download the media resource timed out during the data inspection process. / Unable to download the media resource during the data inspection process.
 
-**原因：**服务端无法下载公网 URL 指向的媒体文件，可能由以下原因导致。
+**解决方案：** 若使用百炼生成的 `oss://` 临时 URL，请[检查临时文件的有效期和调用配置](#d3dc2298f58xl)。若使用 HTTP 或 HTTPS 地址，请在未登录的浏览器窗口中打开该地址，确认能否直接下载完整文件。
 
--   **连通性问题：** 使用了[阿里云对象存储服务](https://www.aliyun.com/product/oss)内网地址。
--   **网络延迟：** 跨地域访问引发超时。
--   **服务不稳定：** 源存储服务响应慢或不可达。
--   **安全策略拦截：** 服务端下载公网 URL 时携带的 User-Agent 包含 `DashScopeUserBot` 标识，第三方服务器的安全策略可能拦截该标识导致下载失败。
+-   **无法下载或需要登录时**，检查文件是否仍存在。使用[阿里云对象存储 OSS](https://www.aliyun.com/product/oss) 时，请将带 `-internal` 的内网地址换成公网地址。私有文件可使用有效的[签名 URL](#3ba5afbd70phx)。
+-   **下载缓慢或时常中断时**，检查源站是否稳定。若存在跨地域传输，可改用与模型服务同地域的 OSS。
+-   **浏览器能下载但模型仍报错时**，检查源站访问日志，确认是否拦截了 User-Agent 中含 `DashScopeUserBot` 的下载请求。若确认被拦截，可改用下方的本地文件传入方式，或请源站管理员核对该文件的访问策略。使用千问视觉模型时，还需检查响应头中的 [Content-Type](#065e89dd58uf2) 和 [Content-Length](#1cdd8405c6l7m)。
 
-**解决方案：**
+若公网 URL 下载不稳定，可参考下表改用[本地路径或 Base64 编码](../model-experience/text-generation-model/vision.md#d987f8de5395x)。表中大小仅用于选择传输方式，具体限制请按[视觉理解](../model-experience/text-generation-model/vision.md#8211ccbe85avh)或[全模态](../model-experience/omni-modal/qwen-omni.md#h2-single-modal-input)的要求核对。
 
--   **更换存储服务**
-    
-    建议使用与模型服务同地域的存储服务。推荐使用[阿里云对象存储服务](https://www.aliyun.com/product/oss)生成公网链接（请勿使用内网地址）。
-    
--   **调整传输方式**
-    
-    若传入公网 URL 方式失败，可参考[传入本地文件（Base64 编码或文件路径）](../model-experience/text-generation-model/vision.md#d987f8de5395x)切换为推荐的传入方式：
-    
-    <table><thead><tr><th><p><strong>文件类型</strong></p></th><th><p><strong>文件规格</strong></p></th><th><p><strong>DashScope SDK（Python、Java）</strong></p></th><th><p><strong>OpenAI 兼容 / DashScope HTTP</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>图像</p></td><td><p>大于 7MB 小于 10MB</p></td><td><p>传入本地路径</p></td><td><p>仅支持公网 URL，建议使用<a href="https://www.aliyun.com/product/oss">阿里云对象存储服务</a></p></td></tr><tr><td><p>小于 7MB</p></td><td><p>传入本地路径</p></td><td><p>Base64 编码</p></td></tr><tr><td rowspan="3"><p>视频</p></td><td><p>大于 100 MB</p></td><td><p>仅支持公网 URL，建议使用<a href="https://www.aliyun.com/product/oss">阿里云对象存储服务</a></p></td><td><p>仅支持公网 URL，建议使用<a href="https://www.aliyun.com/product/oss">阿里云对象存储服务</a></p></td></tr><tr><td><p>大于 7MB 小于 100 MB</p></td><td><p>传入本地路径</p></td><td><p>仅支持公网 URL，建议使用<a href="https://www.aliyun.com/product/oss">阿里云对象存储服务</a></p></td></tr><tr><td><p>小于 7MB</p></td><td><p>传入本地路径</p></td><td><p>Base64 编码</p></td></tr><tr><td rowspan="3"><p>音频</p></td><td><p>大于 10 MB</p></td><td><p>仅支持公网 URL，建议使用<a href="https://www.aliyun.com/product/oss">阿里云对象存储服务</a></p></td><td><p>仅支持公网 URL，建议使用<a href="https://www.aliyun.com/product/oss">阿里云对象存储服务</a></p></td></tr><tr><td><p>大于 7MB 小于 10 MB</p></td><td><p>传入本地路径</p></td><td><p>仅支持公网 URL，建议使用<a href="https://www.aliyun.com/product/oss">阿里云对象存储服务</a></p></td></tr><tr><td><p>小于 7MB</p></td><td><p>传入本地路径</p></td><td><p>Base64 编码</p></td></tr></tbody></table>
-    
-    > Base64 编码会增大数据体积，原始文件大小应小于 7 MB。
-    
-    > 使用 Base64 或本地路径可避免服务端下载超时，提升稳定性。
-    
--   **放行**`DashScopeUserBot`
-    
-    若图片托管在您控制的服务器上，请在安全策略中放行 User-Agent 包含 `DashScopeUserBot` 的请求。也可改用[传入本地文件（Base64 编码或文件路径）](../model-experience/text-generation-model/vision.md#d987f8de5395x)的方式，避免服务端下载公网 URL。
-    
+<table><thead><tr><th><p><strong>文件类型</strong></p></th><th><p><strong>原始文件大小</strong></p></th><th><p><strong>DashScope SDK（Python、Java）</strong></p></th><th><p><strong>OpenAI 兼容 / DashScope HTTP</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>图像</p></td><td><p>不超过 10 MB</p></td><td><p>传入本地路径</p></td><td><p>公网 URL 或 Base64 编码</p></td></tr><tr><td><p>超过 10 MB</p></td><td><p>公网 URL</p></td><td><p>公网 URL 或 Base64 编码，先核对模型限制</p></td></tr><tr><td rowspan="3"><p>视频</p></td><td><p>大于 100 MB</p></td><td><p>公网 URL</p></td><td><p>公网 URL</p></td></tr><tr><td><p>7 MB 至 100 MB</p></td><td><p>传入本地路径</p></td><td><p>公网 URL</p></td></tr><tr><td><p>小于 7 MB</p></td><td><p>传入本地路径</p></td><td><p>Base64 编码</p></td></tr><tr><td rowspan="3"><p>音频</p></td><td><p>大于 10 MB</p></td><td><p>公网 URL</p></td><td><p>公网 URL</p></td></tr><tr><td><p>7 MB 至 10 MB</p></td><td><p>传入本地路径</p></td><td><p>公网 URL</p></td></tr><tr><td><p>小于 7 MB</p></td><td><p>传入本地路径</p></td><td><p>Base64 编码</p></td></tr></tbody></table>
+
+Base64 编码会增加数据体积。发送前请核对编码后的单个文件大小和[整个请求体的大小](regions.md#request-body-size)。
 
 <a id="传入的资源url无效或无法访问"></a>
 
@@ -1104,7 +1085,7 @@ InvalidParameterurl error, please check url！
 
 InvalidParameterDon't have authorization to access the media resource during the data inspection process.
 
-**解决方案：** 请确保在文件URL的有效期内访问该文件。
+**解决方案：** 为同一文件重新生成 OSS 公网签名 URL，完整保留 `?` 后的签名参数。用新链接替换请求中的旧链接，在未登录的浏览器窗口中确认能下载文件后再提交。若请求需要排队，请让签名有效期覆盖排队和文件下载所需的时间。
 
 <a id="多模态请求的-content-数组包含无效的键"></a>
 
@@ -1116,9 +1097,7 @@ InvalidParameterDon't have authorization to access the media resource during the
 
 InvalidParameterThe item of content should be a message of a certain modal.
 
-**原因：** 使用DashScope SDK调用多模态模型时，`content` 数组中每个元素的键必须为以下值之一：`image`、`video`、`audio` 或 `text`。
-
-**解决方案：** 请使用正确的`content`参数。
+**解决方案：** 使用 DashScope 多模态接口时，将 `content` 写成数组，每个对象只包含一种内容。根据模型支持的输入类型，使用 `image`、`video`、`audio` 或 `text`。例如，图文输入可写为 `[{"image": "https://example.com/photo.jpg"}, {"text": "请描述这张图片"}]`。请将示例地址替换为实际图片 URL，避免混用 OpenAI 兼容接口的 `image_url` 写法。
 
 <a id="传入的视频文件无效"></a>
 
@@ -1130,7 +1109,7 @@ InvalidParameterThe item of content should be a message of a certain modal.
 
 InvalidParameterInvalid video file.
 
-**解决方案：** 请检查视频文件是否损坏或格式是否正确。
+**解决方案：** 检查请求中的视频能否完整播放。若使用公网 URL，请先下载该地址返回的文件。若播放中断，请重新导出并上传完整文件。若播放正常，请按所用模型支持的格式重新核对。例如，使用千问视觉模型理解视频时，可在[输入文件限制](../model-experience/text-generation-model/vision.md#8211ccbe85avh)的“视频限制”中核对格式、大小和时长。
 
 <a id="传入千问vl模型或者qwen-omni-模型的视频时长超过限制"></a>
 
@@ -1142,12 +1121,10 @@ InvalidParameterInvalid video file.
 
 InvalidParameterThe video modality input does not meet the requirements because: The video file is too long.
 
-**解决方案：**
+**解决方案：** 先查看实际传入的视频时长。若超出模型上限，请截取需要分析的片段，或将视频分段后分别提交。
 
--   Qwen2.5-VL模型支持的视频时长应在2秒至10分钟之间。
--   其他千问VL或 Qwen-Omni-Turbo 模型支持的视频时长应在2秒至40秒之间。
-
-其他 Qwen-Omni 型号的视频限制见[单一模态输入](../model-experience/omni-modal/qwen-omni.md#h2-single-modal-input)。
+-   **使用千问视觉理解模型时**，在[输入文件限制](../model-experience/text-generation-model/vision.md#8211ccbe85avh)中查看“视频限制”。例如，qwen3-vl-plus 系列支持 2 秒至 1 小时，其他 Qwen3-VL 开源系列支持 2 秒至 20 分钟，Qwen2.5-VL 开源系列支持 2 秒至 10 分钟。
+-   **使用 Qwen-Omni 系列时**，请按具体型号核对[视频时长限制](../model-experience/omni-modal/qwen-omni.md#omni-video-input)。旧版 Qwen-Omni-Turbo 的范围为 2 秒至 40 秒，该型号已[下线](../../product-updates/release-notes/model-depreciation.md#cc9001)。
 
 <a id="缺少入参"></a>
 
@@ -1253,7 +1230,7 @@ InvalidParameterinput json error.
 
 InvalidParameterread image error.
 
-**解决方案：** 请检查图像文件是否损坏或格式是否正确。
+**解决方案：** 先打开原图，确认文件完整、格式受当前模型支持。若使用公网 URL，再下载该地址返回的文件并打开。原图正常但下载结果打不开时，先[检查下载链接](#download_error)。原图也打不开时，请换用完整的原图。
 
 <a id="输入参数值超出范围"></a>
 
@@ -1301,7 +1278,7 @@ InvalidParameterThe request is missing required parameters or the parameters are
 
 InvalidParameterimage format error
 
-**解决方案：** 需要是图片url或者Base64字符串。
+**解决方案：** 检查图片字段的实际值。传入网址时，使用能直接下载图片的 URL。传入 Base64 字符串时，按接口要求填写前缀。例如，[千问图像编辑](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)的 JPEG 图片以 `data:image/jpeg;base64,` 开头，逗号后紧接图片的完整编码。
 
 <a id="请求参数中需要有messages字段"></a>
 
@@ -1313,7 +1290,7 @@ InvalidParameterimage format error
 
 InvalidParameterNo messages found in input
 
-**解决方案：** 详情参见[千问-图像编辑](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)。
+**解决方案：** 调用[千问图像编辑 HTTP 接口](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md#45d1fa2260zn6)时，在请求体的 `input` 对象中添加 `messages` 数组。如果已传入 `messages`，请检查它是否误放在了与 `model` 同级的位置。数组中放一条包含原图和编辑要求的用户消息。
 
 <a id="输入图片格式错误或文件损坏"></a>
 
@@ -1325,7 +1302,7 @@ InvalidParameterNo messages found in input
 
 InvalidParameterInvalid image format or corrupted file
 
-**解决方案：** 请检查文件是否可正常打开和下载，确保文件完整且格式符合要求。
+**解决方案：** 先在本地打开原图。若图片损坏或格式不受支持，请从源文件重新导出为当前模型支持的格式。若使用公网 URL，请确认下载到的是完整图片。若下载到的是网页或登录页，请改用图片直链。
 
 <a id="图片不能下载"></a>
 
@@ -1337,7 +1314,7 @@ InvalidParameterInvalid image format or corrupted file
 
 InvalidParameterdownload image failed
 
-**解决方案：** 请检查文件是否可正常下载。
+**解决方案：** 若使用百炼生成的 `oss://` 临时 URL，请[检查临时文件的有效期和调用配置](#d3dc2298f58xl)。若使用公网 URL，请在未登录的浏览器窗口中打开链接。链接已过期或需要登录时，请换用有效的签名 URL。若能直接下载图片，请继续[排查下载超时和源站拦截](#download_error)。
 
 <a id="messages数组长度仅支持-1"></a>
 
@@ -1349,7 +1326,7 @@ InvalidParameterdownload image failed
 
 InvalidParametermessages length only support 1
 
-**解决方案：** 即只能传入一条对话消息。详情参见[千问-图像编辑](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)。
+**解决方案：** 调用[千问图像编辑 HTTP 接口](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md#45d1fa2260zn6)时，在 `input.messages` 中只传一条 `user` 消息，将原图和本次编辑要求放入这条消息的 `content` 数组。若客户端自动附带了历史消息，请在发送本次请求时排除这些消息。
 
 <a id="content数组长度仅支持为2"></a>
 
@@ -1361,7 +1338,7 @@ InvalidParametermessages length only support 1
 
 InvalidParametercontent length only support 2
 
-**解决方案：** 即只能传入一组text和image。详情参见[千问-图像编辑](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)。
+**解决方案：** 收到此报错时，将 `content` 调整为只包含两个对象的数组，一个对象用 `image` 指定原图，另一个用 `text` 指定编辑要求。若要同时编辑多张图，请先核对[所用模型支持的图片数量](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md#45d1fa2260zn6)。
 
 <a id="请求参数缺少image或text字段"></a>
 
@@ -1373,7 +1350,7 @@ InvalidParametercontent length only support 2
 
 InvalidParameterlack of image or text
 
-**解决方案：** 详情参见[千问-图像编辑](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)。
+**解决方案：** 调用[千问图像编辑 HTTP 接口](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md#45d1fa2260zn6)时，在 `input.messages[0].content` 中同时提供原图和编辑要求。例如，单图编辑可传入 `[{"image": "https://example.com/photo.jpg"}, {"text": "把背景改为白色"}]`。请将示例地址替换为可直接下载原图的 URL。
 
 <a id="请求参数不合法-参数n-生成图片数量-只能设置为1"></a>
 
@@ -1385,7 +1362,7 @@ InvalidParameterlack of image or text
 
 InvalidParameternum\_images\_per\_prompt must be 1.
 
-**解决方案：** 请将参数`n`的值设置为1。
+**解决方案：** 将本次请求的出图数量设为 `1`。例如，使用[千问图像编辑 HTTP 接口](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)时，在 `parameters` 中设置 `"n": 1`。如需多张图，请先核对所用模型支持的出图数量。
 
 <a id="音频-图片格式不符合要求"></a>
 
@@ -1421,7 +1398,10 @@ InvalidParameterFailed to download input files.
 
 InvalidParameteross download error.
 
-**解决方案：** 请检查图像的OSS链接是否正确且可访问。
+**解决方案：**
+
+-   **使用 OSS 公网 URL 时**，核对 Bucket 名称和文件路径。若图片为私有文件，请重新生成[签名 URL](#3ba5afbd70phx)。在未登录的浏览器窗口中确认能直接打开图片后，再替换请求中的原链接。
+-   **使用百炼生成的 `oss://` 临时 URL 时**，确认上传文件和调用模型时指定的模型相同，使用的 API Key 同属一个阿里云主账号。若上传已超过 48 小时，请重新上传并替换临时 URL。[通过 HTTP 调用](../../model-api-reference/more-about-models/get-temporary-file-url.md#d6a1cb0f01h5k)时，还需添加请求头 `X-DashScope-OssResourceResolve: enable`。
 
 <a id="图像内容不合规"></a>
 
@@ -1457,7 +1437,10 @@ InvalidParameterread video error.
 
 InvalidParameterthe size of input image is too small or too large.
 
-**解决方案：** 请调整图像尺寸以符合API要求。
+**解决方案：** 在图片属性中查看宽和高（单位为像素），对照当前模型 API 参考中的**输入图片**要求。例如，`480×1280` 的图片长边为 1280 像素，短边为 480 像素，总像素数为 614400。
+
+-   [图像擦除补全](../../model-api-reference/image-generation/image-creative-tools-api-reference/image-erase-completion-api-reference.md#66a778d4fbfub)要求原图和掩码图尺寸一致，宽、高均为 512 至 4096 像素。上例中图片宽度不足 512 像素，请换用分辨率更高的原图。调整原图尺寸后，请同步调整掩码图。
+-   [万相 2.7 图像编辑](../../model-api-reference/image-generation/wan-image-api-reference/wan-image-generation-and-editing-api-reference.md#wan27-h5-body)要求输入图片的宽、高均为 240 至 8000 像素，宽高比在 1:8 到 8:1 之间。若长边过长，可等比缩小后再检查短边。若宽高比超限，请裁剪或补边。
 
 <a id="服装类型或画幅参数可能无效"></a>
 
@@ -1469,9 +1452,12 @@ InvalidParameterthe size of input image is too small or too large.
 
 InvalidParameterThe request parameter is invalid, please check the request parameter.
 
-**原因：** 该报错为多场景通用报错：可能是`clothes_type`入参不合规（AI试衣-图片分割），也可能是画幅入参不合规。
+**解决方案：** 根据请求中的 `model` 找到对应接口的请求示例，逐项核对参数所在层级、类型和可选值。若刚更换模型，请检查是否沿用了旧模型的参数。
 
-**解决方案：** 详情参见[AI试衣-图片分割](https://help.aliyun.com/zh/model-studio/aitryon-parsing-api)；若为画幅入参问题，可选"1:1"或"3:4"。
+以下两个模型均已[下线](../../product-updates/release-notes/model-depreciation.md#cc9001)。排查旧代码时，请区分服饰类型和画幅。
+
+-   **AI 试衣图片分割**使用 aitryon-parsing-v1，`parameters.clothes_type` 指定要分割的服饰类型，例如 `["upper"]` 表示上装。
+-   **悦动人像检测**使用 emo-detect-v1，`parameters.ratio` 指定检测画幅，头像用 `"1:1"`，半身像用 `"3:4"`。
 
 <a id="参数类型或值不符合要求"></a>
 
@@ -1624,7 +1610,7 @@ InvalidParameterAn error during model pre-process.
 
 **解决方案：**
 
--   若通过代码调用，请勿将content设置为如`[{"type": "text", "text": "你是谁？"}]`的array类型。
+-   **通过代码调用要求字符串输入的纯文本模型时**，检查每条消息的 `content`，包括历史消息。将 `[{"type": "text", "text": "你是谁？"}]` 改为 `"你是谁？"`，保留外层的 `messages` 数组。参见[修改前后对照](#3117787756d0w)。
 -   若使用 [Cline](../../token-plan-user-guide/use-chat-client-or-development-tool/more-tools-guide/cline.md) ，请在设置界面单击`MODEL CONFIGURATION`，并勾选 **Enable R1 messages format**。
 
 <a id="输入图像尺寸或输出图像文件大小超限"></a>
@@ -1637,19 +1623,10 @@ InvalidParameterAn error during model pre-process.
 
 InvalidParameterThe image size is not supported for the data inspection.
 
-**原因：**
+**解决方案：** 按本次调用检查图片的像素尺寸或文件大小。
 
--   传入千问VL模型的图像尺寸（长度和宽度）不符合模型的要求。
--   输出图像大小超出限制（10MB）。
-
-**解决方案：**
-
--   图像尺寸需满足以下要求：
-    
-    -   图像的宽度和高度均不小于10像素。
-    -   宽高比不应超过200:1或1:200
--   调整生成图像的参数。
-    
+-   **使用千问视觉模型识别图片时**，建议选用宽、高均大于 10 像素的图片。按[图像尺寸要求](#8f428a371bom3)检查原图和缩放后的图片，确保长边不超过短边的 200 倍。
+-   **生成的图片超过 10 MB 时**，在当前模型支持的范围内调低输出分辨率。例如，调用[千问图像编辑 HTTP 接口](../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md#45d1fa2260zn6)的 qwen-image-2.0 系列模型时，可将 `parameters.size` 从 `"2048*2048"` 调小为 `"1024*1024"`，重新生成后检查文件大小。
 
 <a id="图像-url-返回的-content-type-不正确"></a>
 
@@ -1661,21 +1638,15 @@ InvalidParameterThe image size is not supported for the data inspection.
 
 InvalidParameterWrong Content-Type of multimodal url
 
-**原因：**URL请求的响应头信息`Content-Type`字段不正确。
-
-> 千问VL模型支持的Content Type为：image/bmp、image/bmp、image/icns、image/x-icon、image/jpeg、image/jp2、image/png、image/sgi、image/tiff、image/webp。详情可参见[千问VL模型支持的图像](../model-experience/text-generation-model/vision.md)。
-
-**解决方案：**
+**解决方案：** 检查图片 URL 返回的 `Content-Type` 是否与文件实际格式一致。例如，JPEG 图片应返回 `image/jpeg`，PNG 图片应返回 `image/png`。若返回 `text/html`，请检查是否下载到了登录页或错误页。若能下载图片但类型错误，请修改源站或 OSS 文件的 `Content-Type`，再次访问确认响应头已更新。图片格式还需符合[当前模型的输入要求](../model-experience/text-generation-model/vision.md#8211ccbe85avh)。
 
 <a id="accordion-查看-content-type-字段"></a>
 
 查看 Content-Type 字段
 
-1.  打开浏览器（如Chrome或Firefox）。
-2.  打开开发者工具（通常按F12或右键选择“检查”）。
-3.  切换到Network标签。
-4.  将图片的URL输入到地址栏并访问。
-5.  找到对应的请求，查看Headers部分，在“响应头”（Response Headers）部分中查找Content-Type字段。
+1.  在 Chrome 浏览器中打开开发者工具，单击**网络**（Network）。
+2.  在浏览器地址栏中输入图片 URL，按回车键。
+3.  在请求列表中单击图片请求，选择**标头**（Headers），在**响应标头**（Response Headers）中查找 `Content-Type`。
 
 <a id="缺少入参image-url"></a>
 
@@ -1823,7 +1794,7 @@ InvalidParameterLyrics content is illegal and cannot be used for music generatio
 
 invalid\_request\_error-invalid\_value\-1 is lesser than the minimum of 0 - 'seed'/'seed' must be Integer
 
-**解决方案：** 将`seed`参数设置在 \[0, 231\-1\]的范围内。
+**解决方案：** 使用 OpenAI 兼容接口时，将 `seed` 设为 0 至 2147483647 之间的整数，包含两个端点。例如，将 `"seed": -1` 改为 `"seed": 42`。检查序列化后的值，确保数字没有加引号。
 
 <a id="请求时没有提供-model-参数"></a>
 
@@ -1841,7 +1812,7 @@ invalid\_request\_error-invalid\_value\-1 is lesser than the minimum of 0 - 'see
 
 invalid\_request\_erroryou must provide a model parameter.
 
-**解决方案：** 请在请求中添加`model`参数。
+**解决方案：** 在请求体中添加 `model` 字段。请在[选择模型](models.md)页面找到目标模型，进入详情页核对适用地域和模型 ID。若已设置 `model`，请检查变量是否为空，以及实际发送的 JSON 中是否包含该字段。
 
 <a id="当前使用的模型不支持设定参数-enable-thinking"></a>
 
@@ -1981,7 +1952,13 @@ Contain.Forbidden.Label.Errorcontain forbidden create order label
 
 DataInspectionFailed/data\_inspection\_failedInput or output data may contain inappropriate content. / Input data may contain inappropriate content. / Output data may contain inappropriate content.
 
-**解决方案：** 请修改输入内容后重试。如需申请内容加白，请联系客户经理。
+**解决方案：** 根据错误消息确定排查范围。
+
+-   `Input data` 表示输入被拦截。检查实际发送的提示词、历史消息和附件，修改或替换不合规的内容。
+-   `Output data` 表示输出被拦截。检查提示词中对生成内容的要求，调整后再提交。
+-   若提示 `Input or output data`，先检查输入内容，再检查生成要求。
+
+如需申请内容加白，请联系客户经理。
 
 <a id="输入数据-如提示词或图像-可能包含敏感内容"></a>
 
@@ -1993,7 +1970,7 @@ DataInspectionFailed/data\_inspection\_failedInput or output data may contain in
 
 DataInspectionFailed/data\_inspection\_failedInput xxx data may contain inappropriate content.
 
-**解决方案：** 内容合规检查，请修改输入后重试。
+**解决方案：** 查看报错中 `Input` 后标明的内容类型。若为文本，请检查提示词和随请求发送的历史消息。若为图片，请打开请求中实际传入的图片。修改或替换不合规的内容后重试。
 
 <a id="输入图片未通过推理前的内容安全检测"></a>
 
@@ -2075,7 +2052,7 @@ InvalidFile.AudioLengthErrorAudio length must be between 1s and 180s.
 
 InvalidFile.NoHumanThe input image has no human body. Please upload other image with single person.
 
-**解决方案：** 请上传单人照。
+**解决方案：** 选择只有一人、面部和身体轮廓清晰可见的照片。若原图中人物过小，可裁去多余背景。若人物被遮挡或身体被截断，请换一张照片再上传。
 
 <a id="上传图片中人物占比不符合要求"></a>
 
@@ -2093,7 +2070,12 @@ InvalidFile.NoHumanThe input image has no human body. Please upload other image 
 
 InvalidFile.BodyProportionThe proportion of the detected person in the picture is too large or too small, please upload other image.
 
-**解决方案：** 请上传符合人物占比要求的图片。
+**解决方案：** 对照模型要求的取景范围，检查人物在原图中的位置。等比缩放整张照片不会改变人物占比。
+
+-   **人物过小**时，可裁去四周多余的背景，保留模型要求显示的身体部位。
+-   **人物过大**时，请换用取景更远的原图。例如，模型要求全身照时，确保画面包含头顶和双脚。
+
+再次提交前，请确认裁剪后的图片仍满足模型的尺寸要求。
 
 <a id="上传图片中的面部可见度或朝向不符合要求"></a>
 
@@ -2111,9 +2093,7 @@ InvalidFile.BodyProportionThe proportion of the detected person in the picture i
 
 InvalidFile.FacePoseThe pose of the detected face is invalid, please upload other image with whole face and expected orientation.
 
-**原因：** 上传图片中人物面部姿态不符合要求（要求面部可见，头部朝向无严重偏移）。
-
-**解决方案：** 请上传符合要求的图片。
+**解决方案：** 检查照片中整张脸是否可见，尤其是眼睛、鼻子和嘴部。若脸部被遮挡或超出画面，请换一张面部完整的照片。若人物明显侧头、仰头或低头，请使用面向镜头的照片。
 
 <a id="上传图片中的面部朝向不符合要求"></a>
 
@@ -2159,7 +2139,7 @@ InvalidFile.FacePoseThe pose of the detected face is invalid, please upload othe
 
 InvalidFile.ResolutionThe image resolution is invalid, please make sure that the largest length of image is smaller than 7000, and the smallest length of image is larger than 400.
 
-**解决方案：** 上传图片的分辨率不得高于7000_7000，且不得低于400_400。
+**解决方案：** 在图片属性中查看像素宽度和高度。按报错提示，将短边调整到大于 400 像素、长边调整到小于 7000 像素。例如，`800×1200` 满足这两个条件。若长边过长，可等比缩小，缩小后再检查短边。
 
 <a id="上传图像大小不符合要求-2"></a>
 
@@ -2171,7 +2151,7 @@ InvalidFile.ResolutionThe image resolution is invalid, please make sure that the
 
 InvalidFile.ResolutionThe image resolution is invalid, please make sure that the largest length of image is smaller than 4096, and the smallest length of image is larger than 224.
 
-**解决方案：** 上传图片的分辨率最长边小于 4096 像素，且最短边大于 224 像素。
+**解决方案：** 检查图片的像素尺寸，短边应大于 224 像素，长边应小于 4096 像素。例如，`3000×4500` 的图片可等比缩小为 `2000×3000` 后再上传。
 
 <a id="上传图像大小不符合要求-3"></a>
 
@@ -2183,7 +2163,7 @@ InvalidFile.ResolutionThe image resolution is invalid, please make sure that the
 
 InvalidFile.ResolutionThe image resolution is invalid, please make sure that the largest length of image is smaller than xxx, and the smallest length of image is larger than yyy.
 
-**解决方案：** 上传图片的分辨率不得高于xxx_xxx，且不得低于yyy_yyy。
+**解决方案：** 从实际报错中读取两个像素值。长边须小于 `smaller than` 后的数值，短边须大于 `larger than` 后的数值。长边过长时可等比缩小，短边过短时请换用分辨率更高的原图。调整后再核对两条边。
 
 <a id="上传图像大小不符合要求-4"></a>
 
@@ -2195,7 +2175,7 @@ InvalidFile.ResolutionThe image resolution is invalid, please make sure that the
 
 InvalidFile.ResolutionThe image resolution is invalid, please make sure that the aspect ratio is smaller than xxx, and largest length of image is smaller than yyy.
 
-**解决方案：** 上传图片的长宽比必须小于xxx，且分辨率不得高于yyy\*yyy。
+**解决方案：** 先检查 `aspect ratio` 后的比例上限。若图片过长或过宽，裁去多余部分或补边，使长宽比小于该上限。再检查 `largest length` 后的像素上限，若长边仍达到或超过该值，等比缩小图片后再上传。
 
 <a id="视频分辨率不符合要求"></a>
 
@@ -2243,7 +2223,7 @@ InvalidFile.FPSInvalid video FPS. The video FPS must be 15 ~ 60.
 
 InvalidFile.ValueThe value of the image is invalid, please upload other clearer image.
 
-**解决方案：** 请确保图片中人脸清晰。
+**解决方案：** 检查原图能否看清人物的面部细节。若人物逆光、脸部处于阴影中，请从正面补光后重新拍摄，或换一张光线充足、人脸清晰的照片。
 
 <a id="上传图片中人物背身不符合要求"></a>
 
@@ -2405,7 +2385,7 @@ InvalidFile.FullBodyThe human is not fullbody in the first frame of input video.
 
 InvalidFile.FullBodyThe pose of the detected person is invalid, please upload other image with whole body, or change the ratio parameter to 1:1。
 
-**解决方案：** 请上传符合要求的图片，头像照要求头部完整可见，半身照要求髋部以上完整可见，或者调整图像宽高比为1:1。
+**解决方案：** 若使用头像照，请确保整个头部都在画面内。若使用半身照，请确保髋部以上完整可见。身体已被裁掉时，换用取景更远的照片。若排查的是旧版悦动人像检测请求，头像对应的[画幅参数](#b985256a56crq)为 `"ratio": "1:1"`。
 
 <a id="单人的动作不符合要求"></a>
 
@@ -2531,7 +2511,7 @@ InvalidFile.AspectRatioInvalid file ratio. The file aspect ratio (height/width) 
 
 InvalidFile.AspectRatioInvalid file ratio. The file aspect ratio (height/width) must be between 2.0 and 0.5.
 
-**解决方案：** 图片文件宽高比必须在2.0到0.5之间。
+**解决方案：** 用图片高度除以宽度，结果应在 0.5 到 2.0 之间。例如，宽 600 像素、高 1800 像素的图片，高宽比为 3。可裁去上下多余的背景，调整为宽 600 像素、高 900 像素，此时高宽比为 1.5。
 
 <a id="文件无法打开"></a>
 
@@ -2639,7 +2619,7 @@ InvalidPersonThe input image has no human body or multi human bodies. Please upl
 
 InvalidParameter.DataInspectionUnable to download the media resource during the data inspection process.
 
-**解决方案：** 如果从海外发起调用，由于跨境网络不稳定，可能会导致下载资源超时。请将文件存储到国内的 [OSS](https://help.aliyun.com/zh/oss/user-guide/what-is-oss) 中，再发起模型调用。也可以使用[临时存储空间](../../model-api-reference/more-about-models/get-temporary-file-url.md)上传文件。
+**解决方案：** 若使用公网 URL，请在未登录的浏览器窗口中确认能直接下载图片或音频。若从境外发起调用，跨境传输不稳定可能导致超时。调用境内地域的模型时，可将文件存放到同地域的 [OSS](https://help.aliyun.com/zh/oss/user-guide/what-is-oss)，再使用新的公网链接调用。测试时，若接口支持，也可[上传到临时存储空间](../../model-api-reference/more-about-models/get-temporary-file-url.md)，在 48 小时有效期内使用临时 URL。若已使用 `oss://` 临时 URL，请[核对上传时指定的模型、账号和调用配置](#d3dc2298f58xl)。
 
 <a id="流程未发布"></a>
 
@@ -2711,7 +2691,12 @@ InvalidImage.NoHumanFaceNo human face detected.
 
 InvalidImageResolutionThe input image resolution is too large or small.
 
-**解决方案：** 图像分辨率不低于256×256像素，不超过5760×3240像素。
+**解决方案：** 先核对所用模型和报错图片对应的字段。即使错误消息相同，不同模型对输入图片的要求也可能不同。
+
+-   [人像风格重绘](../../model-api-reference/image-generation/image-creative-tools-api-reference/portrait-style-redraw-api-reference.md#66a778d4fbfub)的输入图和风格参考图分辨率均应在 256×256 至 5760×3240 像素之间。
+-   [虚拟模特](../../model-api-reference/image-generation/image-creative-tools-api-reference/virtual-model-api-details.md#66a778d4fbfub)的 `base_image_url` 对应图片分辨率为 256×256 至 4096×4096 像素，`mask_image_url` 对应的掩码图尺寸需与原图一致。
+
+若同时传入多张图片，请逐一核对。调整图片后，更新对应的 URL 再提交任务。
 
 <a id="图片格式不符合要求"></a>
 
@@ -2771,7 +2756,7 @@ InvalidURLRequired URL is missing or invalid, please check the request URL.
 
 InvalidURLThe request URL is invalid, make sure the url is correct and is an image.
 
-**解决方案：** 请确保URL正确且指向一个图像文件。
+**解决方案：** 在未登录的浏览器窗口中打开请求里的 URL。若看到的是网页，请复制图片本身的地址。若出现登录页或权限提示，请使用有效的签名 URL。确认新地址能直接打开图片后，替换请求中的 URL。
 
 <a id="输入的音频文件超过最大时长xx秒"></a>
 
@@ -2819,7 +2804,7 @@ InvalidURLFile type is not supported. Allowed types are: .wav, .mp3.
 
 InvalidURLThe request URL is invalid, please check the request URL is available and the request image format is one of the following types: JPEG, JPG, PNG, BMP, and WEBP.
 
-**解决方案：** 请确保URL可访问，且图片格式为JPEG, JPG, PNG, BMP或WEBP。
+**解决方案：** 先用请求中的 URL 下载图片。若下载失败，请[检查公网访问和签名有效期](#download_error)。若能下载，请核对实际文件格式是否为 JPEG、JPG、PNG、BMP 或 WEBP。其他格式请重新导出为支持的格式，上传后用新 URL 重试。
 
 <a id="图片文件格式不支持"></a>
 
@@ -2893,7 +2878,7 @@ BadRequestExceptionInvalid part type.
 
 **原因：** 仅在Qwen-Long模型的对话场景中，用户上传了Qwen-Long模型暂不支持的文件类型。
 
-**解决方案：** 请上传Qwen-Long支持的文件类型。
+**解决方案：** 按 [Qwen-Long 支持的文件类型](../model-experience/text-generation-model/specialized-models/long-context-qwen-long.md)重新导出文件，上传后使用新的文件 ID。如果需要处理扫描图片，可使用[视觉理解](../model-experience/text-generation-model/vision.md)。
 
 <a id="请求时未添加input参数"></a>
 
@@ -3133,7 +3118,7 @@ Throttling.AllocationQuotaMaximum voice storage limit exceeded, please delete ex
 
 InvalidGarmentMissing clothing image.Please input at least one top garment or bottom garment image.
 
-**解决方案：** 请至少提供一张上装 (top\_garment\_url) 或下装 (bottom\_garment\_url) 的图片。
+**解决方案：** 排查旧版 AI 试衣请求时，检查 `input.top_garment_url`（上装）和 `input.bottom_garment_url`（下装）。两者至少需要一个有效的图片 URL。aitryon 和 aitryon-plus 均已[下线](../../product-updates/release-notes/model-depreciation.md#cc9001)，迁移时请按所选模型的图片输入格式修改请求。
 
 <a id="未输入数据库schema信息"></a>
 
@@ -3164,6 +3149,8 @@ InvalidSchemaDatabase schema is invalid for text2sql.
 InvalidSchemaThe schema format is invalid.
 
 **适用范围：** ParseX API
+
+**处理建议：** 对照[抽取 Schema 示例](../../application-user-guide/agent-context/getting-started-overview/extract-overview/extract-schema.md)核对字段名、类型和嵌套结构。可先保留一个要抽取的字段，验证成功后再逐项添加。
 
 <a id="输入数据表信息格式异常"></a>
 
@@ -3293,7 +3280,7 @@ ClientDisconnectClient disconnected before task finished!
 
 ServiceUnavailableErrorRole must be user or assistant and Content length must be greater than 0.
 
-**解决方案：** 请检查输入内容长度大于0，并确保参数格式（如`role`）符合API文档的要求。
+**解决方案：** 逐条检查本次提交的消息，包括从历史记录中读取的消息。将 `role` 设为 `user` 或 `assistant`，并确保 `content` 非空。例如，用户提问可写为 `{"role": "user", "content": "你好"}`。发送前请滤除没有内容的占位消息。
 
 <a id="输入数据-如提示词或图像-涉嫌知识产权侵权"></a>
 
@@ -3311,7 +3298,7 @@ ServiceUnavailableErrorRole must be user or assistant and Content length must be
 
 IPInfringementSuspectInput data is suspected of being involved in IP infringement.
 
-**解决方案：** 内容合规检查，请检查输入，确保不包含引发侵权风险的内容。
+**解决方案：** 检查提示词、参考图片等输入内容，移除可能引发侵权风险的部分，或替换为自己创作或已获使用授权的素材后重试。
 
 <a id="关联的对象不支持该操作"></a>
 
@@ -3359,7 +3346,7 @@ UnsupportedOperationThe fine-tune job can not be deleted because it is succeeded
 
 CustomRoleBlockedInput or output data may contain inappropriate content with custom rule.
 
-**解决方案：** 请检查内容或调整自定义策略。
+**解决方案：** 请与策略管理员核对当前生效的自定义审核规则。若请求内容触发规则，请检查提示词和附件。若生成结果触发规则，请检查提示词中对输出内容的要求。修改后用相同的规则验证。若规则与预期不符，请由管理员核实策略配置。
 
 <a id="qwen-tts-声音复刻的音频预处理失败"></a>
 
@@ -3491,6 +3478,10 @@ Audio.DurationLimitErrorAudio duration exceeds maximum allowed limit.
 
 **适用范围：** Managed Agents API、Security API
 
+**解决方案：** 查看响应中的 `error.message`，找到参数名和校验要求，按所调接口检查该参数的位置、类型和取值。
+
+例如，使用 Security API [查询告警列表](../../application-api-reference/security-api-guide/security-api-policies/security-api-alerts.md#h-secapi-alerts-params)时，若提示 `page_size` 类型错误，请将 URL 中的 `page_size=abc` 改为 `page_size=20`，确保参数值为整数，重新查询并确认返回告警列表。
+
 <a id="工作空间路由无效-网关层"></a>
 
 <a id="agent-error-400-badrequest-illegalendpoint"></a>
@@ -3508,6 +3499,13 @@ Audio.DurationLimitErrorAudio duration exceeds maximum allowed limit.
 BadRequest.IllegalEndpoint
 
 **适用范围：** Managed Agents API、Security API
+
+**解决方案：** 在[业务空间管理](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)中核对北京地域的业务空间 ID，用它替换请求域名开头的 `{workspace_id}`。按调用的接口核对程序实际发出的 URL。
+
+-   **Security API** 的路径以 `/api/v1/agentstudio/security` 开头。例如，[查询告警列表](../../application-api-reference/security-api-guide/security-api-policies/security-api-alerts.md#h-secapi-alerts-eg)使用 `GET https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio/security/agent_logs`。
+-   **Managed Agents API** 的路径以 `/api/v1/agentstudio` 开头。例如，[查询智能体列表](../../application-api-reference/managed-agents-api/agent-api/agent-list.md#h-list-eg)使用 `GET https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/agentstudio/agents`。
+
+修正后重新查询。若返回 `Endpoint.AccessDenied`，请继续[检查业务空间和访问权限](#error-403-endpoint-accessdenied-security)。
 
 <a id="source-只支持-sandbox-template"></a>
 
@@ -3547,6 +3545,8 @@ INVALID\_PARAMETER
 
 **适用范围：** RAG API
 
+**处理建议：** 查看 `message` 中的校验要求。如果响应包含 `error` 对象，请查看 `error.message`。若还返回了 `error.param`，请检查它指出的字段是否缺失、类型是否正确。参见 [RAG API 错误响应](../../application-api-reference/rag-api/rag-api-errors.md#parse-error)。
+
 <a id="biz-id-不存在"></a>
 
 <a id="agent-message-400-notexistbizid-parsex"></a>
@@ -3562,6 +3562,8 @@ INVALID\_PARAMETER
 NotExistBizIdThe bizId not exist.
 
 **适用范围：** ParseX API
+
+**处理建议：** 从提交任务的响应中复制 `biz_id`。在线任务使用 `data.biz_id`。离线批量解析时，使用 `data.biz_id_list` 中对应子任务的 `biz_id`，不要填入自定义的 `file_id`。参见[提交解析任务](../../application-api-reference/api-overview/document-parsing/parse-submit.md)。
 
 <a id="文件下载失败-不可重试"></a>
 
@@ -3597,6 +3599,8 @@ FileDownloadTimeoutFile download timed out.
 
 **适用范围：** ParseX API
 
+**处理建议：** 确认可以从公网下载源文件后，重新提交任务。如果反复超时，请检查下载速度，或改用与服务同地域的文件地址。参见[文件下载处理建议](../../application-api-reference/api-overview/errors.md)。
+
 <a id="不支持的文件格式"></a>
 
 <a id="agent-message-400-fileformatnotsupported-parsex"></a>
@@ -3612,6 +3616,8 @@ FileDownloadTimeoutFile download timed out.
 FileFormatNotSupportedUnsupported file formats
 
 **适用范围：** ParseX API
+
+**处理建议：** 对照 [ParseX 文件要求](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/supported-files-and-limits.md)核对当前任务支持的格式。将原文件重新导出为支持的格式，再提交导出的文件。
 
 <a id="文件大小超过限制"></a>
 
@@ -3629,6 +3635,8 @@ FileSizeExceededFile size exceeds limit
 
 **适用范围：** ParseX API
 
+**处理建议：** 在 [ParseX 文件要求](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/supported-files-and-limits.md)中查看对应文件类型的大小上限。压缩文件，或按章节拆分后分别提交。
+
 <a id="url-不合法或不可访问"></a>
 
 <a id="agent-message-400-invalidfileurl-parsex"></a>
@@ -3645,7 +3653,9 @@ InvalidFileUrlURL is invalid or inaccessible
 
 **适用范围：** ParseX API
 
-<a id="解析结果已过期-超过-30-天保留期"></a>
+**处理建议：** 在无痕窗口中打开文件 URL，确认能直接下载原文件。对于私有文件，可使用签名 URL，并确保任务下载文件时签名仍然有效。
+
+<a id="解析结果已过期"></a>
 
 <a id="agent-message-400-parseresultexpired-parsex"></a>
 
@@ -3655,11 +3665,15 @@ InvalidFileUrlURL is invalid or inaccessible
 
 <a id="parseresultexpired"></a>
 
-#### 解析结果已过期，超过 30 天保留期
+<a id="解析结果已过期-超过-30-天保留期"></a>
 
-ParseResultExpiredThe ParseResult has exceeded the 30-day retention period.
+#### 解析结果已过期
+
+ParseResultExpiredThe ParseResult has exceeded the 7-day retention period. / The ParseResult has exceeded the 30-day retention period.
 
 **适用范围：** ParseX API
+
+**处理建议：** 任务记录保存 30 天，API 可查询的解析结果保留 7 天，图文解析结果可复用 7 天，结果下载链接有效期为 36 小时。解析结果过期后，请[重新提交解析任务](../../application-api-reference/api-overview/document-parsing/parse-submit.md)，使用新的 `biz_id` [查询结果](../../application-api-reference/api-overview/document-parsing/parse-result.md)。参见 [ParseX 常见问题](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/faq.md)。
 
 <a id="页数超过限制"></a>
 
@@ -3677,6 +3691,8 @@ PageCountExceededThe page count exceeds the limit.
 
 **适用范围：** ParseX API
 
+**处理建议：** 对照[提交解析任务的文件要求](../../application-api-reference/api-overview/document-parsing/parse-submit.md)核对单个文档的页数上限。只需部分页面时，可指定目标页码。如果文件本身超过上限，请按页拆分后分别提交。
+
 <a id="页码范围无效"></a>
 
 <a id="agent-message-400-pagerangeinvalid-parsex"></a>
@@ -3692,6 +3708,8 @@ PageCountExceededThe page count exceeds the limit.
 PageRangeInvalidThe page range is invalid.
 
 **适用范围：** ParseX API
+
+**处理建议：** 打开原文件核对总页数。按[解析任务参数](../../application-api-reference/api-overview/document-parsing/parse-submit.md)填写 `processing.doc_processing_config.page_index`，例如 `1-10`。起始页不能晚于结束页，结束页不能超过文档总页数。
 
 <a id="解析结果不可复用"></a>
 
@@ -3709,7 +3727,7 @@ ParseResultNotReusableThe ParseResult is not reusable because the input is audio
 
 **适用范围：** ParseX API
 
-**处理建议：** 检查解析结果是否超过 7 天保留期，以及输入是否为抽取不支持的音视频或不匹配类型。
+**处理建议：** 先确认原文件类型。抽取不支持音视频。对于其他文件，请确认输入类型与原解析任务一致，并检查 `parsed_file_biz_id` 是否仍在 [7 天复用期](../../application-api-reference/api-overview/errors.md)内。超出复用期后，请重新解析文件并使用新的任务 ID。
 
 <a id="抽取不支持音视频输入"></a>
 
@@ -3726,6 +3744,8 @@ ParseResultNotReusableThe ParseResult is not reusable because the input is audio
 UnsupportedFileTypeExtract does not support audio/video input.
 
 **适用范围：** ParseX API
+
+**处理建议：** 请使用[抽取支持的文件类型](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/supported-files-and-limits.md)。如果需要从录音中提取信息，可先将语音转写为文字，再将文字保存为支持的文档格式。
 
 <a id="401-鉴权失败"></a>
 
@@ -3760,6 +3780,8 @@ InvalidApiKey/invalid\_api\_keyInvalid API-key provided. / Incorrect API key pro
 > <a id="error-401-invalidapikey-security"></a>
 >
 > 在 Managed Agents API 和 Security API 中，`InvalidApiKey` 由网关返回，表示未携带 API Key 或 API Key 无效。
+>
+> 调用 [Security API](../../application-api-reference/security-api-guide/security-api-authentication.md) 时，请先确认运行进程已读取北京地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)，并在请求头 `Authorization` 中使用 `Bearer` 加一个空格和实际密钥。若沿用告警查询示例，请检查环境变量 `BAILIAN_API_KEY` 是否已设置。排查时请勿打印密钥或完整请求头。
 
 <a id="error-401-invalidapikey-model-apis"></a>
 
@@ -3863,6 +3885,8 @@ invalid access token or token expiredinvalid access token or token expired.
 UNAUTHORIZED
 
 **适用范围：** RAG API
+
+**处理建议：** 确认程序运行时能读取百炼 API Key，检查实际请求是否携带 `Authorization: Bearer <API Key>` 鉴权头。若仍报错，请按 [API Key 排查步骤](#apikey_error)核对密钥和接入地域。
 
 <a id="403-访问被拒绝"></a>
 
@@ -4081,6 +4105,8 @@ Endpoint.AccessDeniedWorkspace endpoint access denied.
 > <a id="error-403-endpoint-accessdenied-security"></a>
 >
 > 在 Managed Agents API 和 Security API 中，`Endpoint.AccessDenied` 由网关返回，表示工作空间不存在或没有访问权限。
+>
+> 调用 Security API 时，先核对[请求域名中的业务空间 ID](#agent-error-400-badrequest-illegalendpoint)，再确认当前 API Key 所属的业务空间与目标空间一致。若在[业务空间管理](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)中找不到该空间，请联系管理员确认空间是否存在及当前账号的访问权限。
 
 <a id="error-403-endpoint-accessdenied-model-apis"></a>
 
@@ -4146,6 +4172,8 @@ FORBIDDEN
 
 **适用范围：** RAG API
 
+**处理建议：** 核对本次调用的业务空间、目标知识库和操作类型。如果能查询但不能修改，请管理员检查当前账号对目标资源的写入权限。
+
 <a id="欠费停服"></a>
 
 <a id="agent-message-403-accountoverdue-parsex"></a>
@@ -4161,6 +4189,8 @@ FORBIDDEN
 AccountOverdueService suspended due to unpaid fees
 
 **适用范围：** ParseX API
+
+**处理建议：** 使用本次调用所属的阿里云账号登录[费用与成本](https://usercenter2.aliyun.com/home)，结清欠费。如果账单已结清但仍提示停服，请提供缴费时间和请求 ID，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
 
 <a id="404-资源未找到或不支持"></a>
 
@@ -4227,7 +4257,7 @@ ModelNotFound/ model\_not\_foundModel can not be found. / The model xxx does not
 
 model\_not\_supportedUnsupported model xxx for OpenAI compatibility mode.
 
-**解决方案：** 请您使用DashScope原生方式调用。
+**解决方案：** 按报错中的模型 ID 找到对应的 API 参考，使用 DashScope 原生接口的请求地址和请求体重新调用。例如，使用 [DashScope 文本生成接口](../../model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md)时，将 `messages` 放入 `input` 对象。若客户端只支持 OpenAI 兼容接口，请换用支持该接口的模型。
 
 <a id="工作空间不存在"></a>
 
@@ -4335,6 +4365,8 @@ KB\_NOT\_FOUND
 
 **适用范围：** RAG API
 
+**处理建议：** 在当前业务空间[查询知识库列表](../../application-api-reference/rag-api/rag-api-knowledge-base/rag-api-list-indices.md)，复制目标知识库的 ID，替换请求中的值。如果列表中没有该知识库，请先核对业务空间。
+
 <a id="文档不存在"></a>
 
 <a id="agent-error-404-document-not-found"></a>
@@ -4347,6 +4379,8 @@ DOCUMENT\_NOT\_FOUND
 
 **适用范围：** RAG API
 
+**处理建议：** 在目标知识库中[查询文档列表](../../application-api-reference/rag-api/rag-api-documents/rag-api-list-documents.md)，核对请求中的文档 ID 是否属于该知识库。如果刚刚导入文档，请先[查询导入任务状态](../../application-api-reference/rag-api/rag-api-sync-jobs/rag-api-get-sync-job-status.md)。
+
 <a id="数据源不存在"></a>
 
 <a id="agent-error-404-data-source-not-found"></a>
@@ -4358,6 +4392,8 @@ DOCUMENT\_NOT\_FOUND
 DATA\_SOURCE\_NOT\_FOUND
 
 **适用范围：** RAG API
+
+**处理建议：** 在目标知识库中检查数据源是否仍然存在。如果已重新关联数据源，请核对同步任务中保存的 ID，将旧 ID 更新为当前数据源的 ID。
 
 <a id="405-不支持的请求方法"></a>
 
@@ -4380,6 +4416,8 @@ DATA\_SOURCE\_NOT\_FOUND
 405
 
 **适用范围：** Security API
+
+**解决方案：** 对照实际请求检查 HTTP 方法和路径。[查询告警列表](../../application-api-reference/security-api-guide/security-api-policies/security-api-alerts.md#h-secapi-alerts-endpoint)使用 `GET /agent_logs`，[导出告警](../../application-api-reference/security-api-guide/security-api-policies/security-api-export.md)使用 `POST /export_agent_logs`。若在浏览器地址栏直接打开导出地址，发出的是 GET 请求，请按导出接口示例改用 POST，在请求体的 `params` 字段中传入序列化后的查询参数字符串。
 
 <a id="409-资源冲突或结果未就绪"></a>
 
@@ -4418,6 +4456,8 @@ ConflictModel instance xxx already exists, please specify a suffix.
 KB\_NAME\_CONFLICT
 
 **适用范围：** RAG API
+
+**处理建议：** 先[查询知识库列表](../../application-api-reference/rag-api/rag-api-knowledge-base/rag-api-list-indices.md)。如果要使用已有知识库，请直接使用它的 ID。如果要创建另一个知识库，请改用未被占用的名称。
 
 <a id="任务未完成-结果尚未就绪"></a>
 
@@ -4641,7 +4681,10 @@ Throttling.AllocationQuota/insufficient\_quotaAllocated quota exceeded, please i
 
 Throttling.AllocationQuota/insufficient\_quotaToo many requests. Batch requests are being throttled due to system capacity limits. Please try again later.
 
-**解决方案：** 暂时无法处理您的请求，请稍后再进行重试。
+**解决方案：**
+
+-   **使用 Batch Chat 时**，稍后重试一条收到限流报错的请求。若请求成功，再分批重试其余被限流的请求。若仍触发限流，请延长重试间隔。
+-   **使用 Batch File 时**，若已获得任务 ID，请先[查询原任务状态](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md#260688ec05utl)，避免重复提交。若确认任务未受理，请稍后再提交。
 
 <a id="免费额度已到期或耗尽-且该模型暂不支持按量计费"></a>
 
@@ -4807,6 +4850,8 @@ QUOTA\_EXCEEDED
 
 **适用范围：** RAG API
 
+**处理建议：** 如果错误消息未指出哪项配额已用尽，请提供本次操作、接口名称和响应中的 `request_id`，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)核实具体配额和恢复方式。
+
 <a id="接口限流"></a>
 
 <a id="agent-error-429-rate-limited"></a>
@@ -4818,6 +4863,8 @@ QUOTA\_EXCEEDED
 RATE\_LIMITED
 
 **适用范围：** RAG API
+
+**处理建议：** 对照 [RAG API 限流规则](../../application-api-reference/rag-api/rag-api-rate-limits.md)检查本次调用的接口。管理或导入请求过于集中时，请分批发送。检索与问答并发达到上限时，请等已发出的请求完成后再补发。如果响应带有 `Retry-After`，请按该值等待。否则可依次间隔 1、2、4 秒重试。
 
 <a id="430-音频文件异常"></a>
 
@@ -5015,6 +5062,8 @@ InternalError/internal\_errorAn internal error has occurred, please try again la
 
 **适用范围：** ParseX API
 
+**处理建议：** 如果已获得 `biz_id`，请先用它[查询原任务状态](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/tasks.md)。若任务失败，请记录 `biz_id`、`request_id` 和报错时间，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
+
 <a id="文件上传失败"></a>
 
 <a id="db9bd442198tm"></a>
@@ -5079,7 +5128,7 @@ InternalError.Algoinference internal error.
 
 InternalError.AlgoExpecting ',' delimiter: line x column xxx (char xxx)
 
-**解决方案：** 建议更换最新的模型或优化提示词后重试。
+**解决方案：** 检查工具定义中的参数名、类型和必填项，在提示词中明确每个参数的来源。收到工具调用请求后，先确认参数能解析为 JSON，再执行工具。参见[工具调用示例](https://help.aliyun.com/zh/model-studio/function-calling)。
 
 <a id="url请求的响应头信息缺失content-length字段"></a>
 
@@ -5091,17 +5140,15 @@ InternalError.AlgoExpecting ',' delimiter: line x column xxx (char xxx)
 
 InternalError.AlgoMissing Content-Length of multimodal url.
 
-**解决方案：** 如果问题无法解决，请尝试使用其他图片链接。
+**解决方案：** 检查图片下载响应中是否包含 `Content-Length`。若缺失，请在源站配置中让服务器返回文件的实际字节数，或将图片上传到 OSS 后换用新的公网链接。重新访问该链接，确认响应头中已有 `Content-Length` 后再调用模型。
 
 <a id="accordion-查看-content-length-字段"></a>
 
 查看 Content-Length 字段
 
-1.  打开浏览器（如Chrome或Firefox）。
-2.  打开开发者工具（通常按F12或右键选择“检查”）。
-3.  切换到Network标签。
-4.  将图片的URL输入到地址栏并访问。
-5.  找到对应的请求，查看Headers部分，在“响应头”（Response Headers）部分中查找Content-Length字段
+1.  在 Chrome 浏览器中打开开发者工具，单击**网络**（Network）。
+2.  在浏览器地址栏中输入图片 URL，按回车键。
+3.  在请求列表中单击图片请求，选择**标头**（Headers），在**响应标头**（Response Headers）中查找 `Content-Length`。
 
 <a id="模型服务底层服务器出现错误"></a>
 
@@ -5275,7 +5322,7 @@ InternalError.ConfigurationInternal configuration error.
 
 InternalError.DataInspectionContent moderation service unavailable.
 
-**解决方案：** 请稍后重试。
+**解决方案：** 内容审核服务暂时不可用。请稍后重试，避免连续发送相同请求。若仍报错，请记录调用的模型、报错时间和[请求 ID](#request-id-faq-title)，便于定位失败的请求。
 
 <a id="翻译处理失败"></a>
 
@@ -5449,7 +5496,7 @@ RewriteFailedFailed to rewrite content for prompt.
 
 RetrivalFailedFailed to retrieve data from documents.
 
-**解决方案：** 请检查文档索引和检索配置。
+**解决方案：** 在应用关联的知识库中用同一问题测试检索。如果检索失败，请检查文档是否导入成功、索引是否可用。如果能返回结果，请核对应用关联的知识库和检索条件。
 
 <a id="文件上传失败-2"></a>
 
@@ -5475,6 +5522,8 @@ EMBEDDING\_FAILED
 
 **适用范围：** RAG API
 
+**处理建议：** 导入文档时，请先[查看原任务状态](../../application-api-reference/rag-api/rag-api-sync-jobs/rag-api-get-sync-job-status.md)。查询类请求可按 [RAG API 重试策略](../../application-api-reference/rag-api/rag-api-errors.md#h-ragapi-errors-retry)重试。若仍失败，请提供知识库 ID 和 `request_id`，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
+
 <a id="处理引擎内部错误"></a>
 
 <a id="agent-message-500-processingfailed-parsex"></a>
@@ -5490,6 +5539,8 @@ EMBEDDING\_FAILED
 ProcessingFailedAn internal error occurred in the processing engine.
 
 **适用范围：** ParseX API
+
+**处理建议：** 如果已获得 `biz_id`，请先用它[查询原任务状态](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/tasks.md)。若任务失败，请记录 `biz_id`、`request_id` 和报错时间，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
 
 <a id="处理超时"></a>
 
@@ -5507,6 +5558,8 @@ ProcessingTimeoutThe processing timed out.
 
 **适用范围：** ParseX API
 
+**处理建议：** 如果已获得 `biz_id`，请先用它[查询原任务状态](../../application-user-guide/agent-context/getting-started-overview/settings-configurations/tasks.md)。若任务失败，请记录 `biz_id`、`request_id` 和报错时间，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
+
 <a id="批量处理失败"></a>
 
 <a id="agent-message-500-batchprocessingfailed-parsex"></a>
@@ -5523,6 +5576,8 @@ BatchProcessingFailedThe batch processing failed.
 
 **适用范围：** ParseX API
 
+**处理建议：** 核对[批量任务响应](../../application-api-reference/api-overview/document-parsing/parse-submit.md)中的 `data.biz_id_list`。用各子任务的 `biz_id` 查询结果，保留已成功的文件。对于未返回 `biz_id` 的文件，请根据该项的 `code` 和 `message` 排查后再单独提交。
+
 <a id="写入客户-oss-失败"></a>
 
 <a id="agent-message-500-customerosswritefailed-parsex"></a>
@@ -5538,6 +5593,8 @@ BatchProcessingFailedThe batch processing failed.
 CustomerOssWriteFailedFailed to write to the customer OSS.
 
 **适用范围：** ParseX API
+
+**处理建议：** 按 [ParseX 接入 OSS 的要求](../../application-user-guide/agent-context/getting-started-overview/integration-overview/parse-x-oss-integration.md)核对目标 Bucket、存储路径和写入权限。修复后，请保留原任务 ID，联系技术支持确认能否重新写入结果。
 
 <a id="网络资源目前处于饱和状态-暂时无法处理您的请求-2"></a>
 
@@ -5578,6 +5635,8 @@ ServiceUnavailableToo many requests. Your requests are being throttled due to sy
 SYNC\_SOURCE\_UNREACHABLE
 
 **适用范围：** RAG API
+
+**处理建议：** 检查数据源的连接地址和授权是否仍有效。修复连接后，先[查看原同步任务状态](../../application-api-reference/rag-api/rag-api-sync-jobs/rag-api-get-sync-job-status.md)，确认哪些文档尚未同步，再补交这些文档。
 
 <a id="503-服务不可用"></a>
 
@@ -5637,6 +5696,8 @@ ServiceQuotaExhaustedThe service quota is exhausted.
 
 **适用范围：** ParseX API
 
+**处理建议：** 记录使用的 ParseX 接口、报错时间和 `request_id`，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)确认哪项服务配额已用尽。
+
 <a id="云安全服务异常"></a>
 
 <a id="agent-error-503-12000093"></a>
@@ -5649,7 +5710,7 @@ ServiceQuotaExhaustedThe service quota is exhausted.
 
 **适用范围：** Security API
 
-**处理建议：** 对应能力暂时不可用，稍后重试。
+**处理建议：** 云安全服务暂时不可用，请稍后重试。若仍报错，请记录接口路径、报错时间和响应中的 `request_id`。
 
 <a id="告警查询失败"></a>
 
@@ -5663,7 +5724,7 @@ ServiceQuotaExhaustedThe service quota is exhausted.
 
 **适用范围：** Security API
 
-**处理建议：** 稍后重试。
+**处理建议：** 稍后按相同的筛选条件重新查询告警。若仍失败，请记录查询条件和响应中的 `request_id`。
 
 <a id="504-网关超时"></a>
 
@@ -5703,7 +5764,7 @@ RETRIEVAL\_TIMEOUT
 
 **适用范围：** RAG API
 
-**处理建议：** 建议降低 `top_k` 或启用更小的重排模型。
+**处理建议：** [单库检索](../../application-api-reference/rag-api/knowledge/rag-api-retrieve.md#kb-in-rerank_top_n)时，可先调小 `rerank_top_n`，并检查重排模型的响应时间。按 [RAG API 重试策略](../../application-api-reference/rag-api/rag-api-errors.md#h-ragapi-errors-retry)，504 超时最多重试 2 次。若仍超时，请提供知识库 ID 和 `request_id`，[提交工单](https://smartservice.console.aliyun.com/service/create-ticket)。
 
 <a id="sdk-连接与其他错误"></a>
 
@@ -5885,7 +5946,7 @@ SDK 报错MultiModalConversation.call() missing 1 required positional argument: 
 
 mismatched\_modelThe model 'xxx' for this request does not match the rest of the batch. Each batch must contain requests for a single model.
 
-**解决方案：** 请根据[OpenAI兼容-Batch（文件输入）](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)检查您的输入文件。
+**解决方案：** 检查 [JSONL 输入文件](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md#0214fa4f9dxb3)中每一行的 `body.model`。若误填了报错中的模型 ID，请改成与其他行相同的值。若确实需要调用多个模型，请按 `body.model` 拆分文件，每个文件单独创建一个 Batch 任务。提交前确认每个文件中只有一种模型 ID。
 
 <a id="在单个-batch-任务中-每条请求的-id-必须唯一"></a>
 
@@ -5901,7 +5962,7 @@ mismatched\_modelThe model 'xxx' for this request does not match the rest of the
 
 duplicate\_custom\_idThe custom\_id 'xxx' for this request is a duplicate of another request. The custom\_id parameter must be unique for each request in a batch.
 
-**解决方案：** 请根据[OpenAI兼容-Batch（文件输入）](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)检查您的输入文件，确保所有请求 ID 不重复。
+**解决方案：** 在 [JSONL 输入文件](../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md#0214fa4f9dxb3)中搜索报错里的 `custom_id`。保留第一条请求的 ID，给其余重复项分配新的唯一 ID，例如 `"row-002"`、`"row-003"`。重新提交前检查整个文件，确认不同 ID 的数量与请求行数相同，并保留 ID 与原始数据的对应关系。
 
 <a id="存储空间已满或接近满额-文件上传失败"></a>
 
@@ -5915,7 +5976,7 @@ Upload file capacity exceed limit. / Upload file number exceed limit.
 
 **原因：** 上传文件失败，当前阿里云账号下的阿里云百炼存储空间已满或接近满额。
 
-**解决方案：** 可以通过[OpenAI兼容-File](../../model-api-reference/toolkits-and-frameworks/openai-file-interface.md)接口删除不需要的文件以释放空间。当前存储空间支持最大文件数为10000个，总量不超过100 GB。
+**解决方案：** 先用 [Files 接口](../../model-api-reference/toolkits-and-frameworks/openai-file-interface.md)列出已有文件。报错含 `capacity` 时，检查文件总大小是否达到 100 GB。含 `number` 时，检查文件数量是否达到 10000 个。确认文件没有被任务引用且不再需要后，再清理文件。
 
 <a id="使用语音识别的websocket-api-发送给服务端的json格式有误"></a>
 

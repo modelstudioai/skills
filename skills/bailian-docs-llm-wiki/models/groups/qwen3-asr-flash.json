@@ -16,6 +16,7 @@
       "collectionTag": "qwen3",
       "features": [],
       "provider": "qwen-domain-model",
+      "deploymentMethods": {},
       "model": "qwen3-asr-flash",
       "prices": [
         {

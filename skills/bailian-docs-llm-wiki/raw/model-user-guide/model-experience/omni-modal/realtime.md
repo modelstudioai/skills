@@ -620,13 +620,16 @@ OmniServerVad.java
 
 ```java
 // 此示例使用 Qwen3.5-Omni-Plus-Realtime，演示输入转写及会话控制。
-import com.alibaba.dashscope.audio.omni.*;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.google.gson.JsonObject;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.RealtimeListener;
+import com.alibaba.dashscope.resources.audio.RealtimeSession;
+import com.alibaba.dashscope.types.audio.RealtimeEvent;
+import com.alibaba.dashscope.types.audio.RealtimeParams;
+import com.alibaba.dashscope.types.audio.UpdateSessionParams;
+
 import javax.sound.sampled.*;
-import java.nio.ByteBuffer;
+import java.util.Collections;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -658,13 +661,8 @@ public class OmniServerVad {
             playerThread.start();
         }
 
-        public void play(String base64Audio) {
-            try {
-                byte[] audio = Base64.getDecoder().decode(base64Audio);
-                audioQueue.add(audio);
-            } catch (Exception e) {
-                System.err.println("音频解码失败: " + e.getMessage());
-            }
+        public void play(byte[] audio) {
+            audioQueue.add(audio);
         }
 
         public void cancel() {
@@ -680,42 +678,41 @@ public class OmniServerVad {
         }
     }
 
-    public static void main(String[] args) {
-        try {
-            SequentialAudioPlayer player = new SequentialAudioPlayer();
-            AtomicBoolean userIsSpeaking = new AtomicBoolean(false);
-            AtomicBoolean shouldStop = new AtomicBoolean(false);
+    public static void main(String[] args) throws Exception {
+        SequentialAudioPlayer player = new SequentialAudioPlayer();
+        AtomicBoolean userIsSpeaking = new AtomicBoolean(false);
+        AtomicBoolean shouldStop = new AtomicBoolean(false);
 
-            OmniRealtimeParam param = OmniRealtimeParam.builder()
-                    .model("qwen3.5-omni-plus-realtime")
-                    .apikey(System.getenv("DASHSCOPE_API_KEY"))
-                    // 默认示例为华北2（北京），请填写业务空间 ID，并使用同地域的 API Key。
-                    .url("wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime")
-                    .build();
+        // 以下为华北2（北京）地域的配置，请在示例中填写实际的业务空间 ID，各地域的配置不同。
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .build();
+            // 创建会话（此时尚未建连，需先注册监听器再 connect）
+            RealtimeSession session = client.audio().realtime().createSession(
+                RealtimeParams.builder().model("qwen3.8-omni-flash-realtime").build())) {
 
-            OmniRealtimeConversation conversation = new OmniRealtimeConversation(param, new OmniRealtimeCallback() {
-                @Override public void onOpen() {
-                    System.out.println("连接已建立");
+            session.setListener(new RealtimeListener() {
+                @Override public void onEvent(RealtimeEvent event) {
+                    handleEvent(event, player, userIsSpeaking, shouldStop);
                 }
-                @Override public void onClose(int code, String reason) {
-                    System.out.println("连接已关闭 (" + code + "): " + reason);
+                @Override public void onError(Throwable error) {
+                    System.err.println("连接异常: " + error.getMessage());
                     shouldStop.set(true);
                 }
-                @Override public void onEvent(JsonObject event) {
-                    handleEvent(event, player, userIsSpeaking);
-                }
             });
-
-            conversation.connect();
-            conversation.updateSession(OmniRealtimeConfig.builder()
-                    .modalities(Arrays.asList(OmniRealtimeModality.AUDIO, OmniRealtimeModality.TEXT))
+            // 建立连接并完成握手
+            session.connect();
+            session.updateSession(UpdateSessionParams.builder()
+                    .modalities(Arrays.asList("audio", "text"))
                     .voice("Tina")
                     .enableTurnDetection(true)
                     .enableInputAudioTranscription(true)
-                    .parameters(Map.of("instructions",
+                    .parameters(Collections.singletonMap("instructions",
                             "你是五星级酒店的AI客服专员，请准确且友好地解答客户关于房型、设施、价格、预订政策的咨询。请始终以专业和乐于助人的态度回应，杜绝提供未经证实或超出酒店服务范围的信息。"))
-                    .build()
-            );
+                    .build());
 
             System.out.println("请开始说话（自动检测语音开始/结束，按Ctrl+C退出）...");
             AudioFormat format = new AudioFormat(16000, 16, 1, true, false);
@@ -723,67 +720,71 @@ public class OmniServerVad {
             mic.open(format);
             mic.start();
 
-            ByteBuffer buffer = ByteBuffer.allocate(3200);
-            while (!shouldStop.get()) {
-                int bytesRead = mic.read(buffer.array(), 0, buffer.capacity());
-                if (bytesRead > 0) {
-                    byte[] chunk = new byte[bytesRead];
-                    System.arraycopy(buffer.array(), 0, chunk, 0, bytesRead);
-                    try {
-                        conversation.appendAudio(Base64.getEncoder().encodeToString(chunk));
-                    } catch (Exception e) {
-                        if (e.getMessage() != null && e.getMessage().contains("closed")) {
-                            System.out.println("对话已关闭，停止录音");
-                            break;
-                        }
+            byte[] buffer = new byte[3200];
+            try {
+                while (!shouldStop.get()) {
+                    int bytesRead = mic.read(buffer, 0, buffer.length);
+                    if (bytesRead > 0) {
+                        byte[] chunk = new byte[bytesRead];
+                        System.arraycopy(buffer, 0, chunk, 0, bytesRead);
+                        // 直接发送原始 PCM 字节，SDK 内部完成 Base64 编码
+                        session.appendAudio(chunk);
                     }
+                    Thread.sleep(20);
                 }
-                Thread.sleep(20);
+            } finally {
+                mic.close();
+                player.close();
             }
-
-            conversation.close(1000, "正常结束");
-            player.close();
-            mic.close();
+            // try-with-resources 结束时自动关闭会话与 WebSocket 连接
             System.out.println("\n程序已退出");
-
-        } catch (NoApiKeyException e) {
-            System.err.println("未找到API KEY: 请设置环境变量 DASHSCOPE_API_KEY");
-            System.exit(1);
-        } catch (Exception e) {
-            e.printStackTrace();
         }
     }
 
-    private static void handleEvent(JsonObject event, SequentialAudioPlayer player, AtomicBoolean userIsSpeaking) {
-        String type = event.get("type").getAsString();
-        switch (type) {
-            case "input_audio_buffer.speech_started":
-                System.out.println("\n[用户开始说话]");
-                player.cancel();
-                userIsSpeaking.set(true);
-                break;
-            case "input_audio_buffer.speech_stopped":
-                System.out.println("[用户停止说话]");
-                userIsSpeaking.set(false);
-                break;
-            case "response.audio.delta":
+    private static void handleEvent(RealtimeEvent event, SequentialAudioPlayer player,
+                                    AtomicBoolean userIsSpeaking, AtomicBoolean shouldStop) {
+        switch (event.getType()) {
+            case AUDIO_DELTA:
+                // 用户说话期间丢弃旧回复音频，实现语音打断
                 if (!userIsSpeaking.get()) {
-                    player.play(event.get("delta").getAsString());
+                    player.play(event.getAudio());
                 }
                 break;
-            case "conversation.item.input_audio_transcription.delta":
-                // 流式预览：text为已确认前缀，stash为待确认后缀
-                String preview = event.get("text").getAsString() + event.get("stash").getAsString();
-                System.out.print("\r用户: " + preview);
-                break;
-            case "conversation.item.input_audio_transcription.completed":
+            case INPUT_TRANSCRIPT_COMPLETED:
                 System.out.println();
                 break;
-            case "response.audio_transcript.done":
-                System.out.println("助手: " + event.get("transcript").getAsString());
+            case TRANSCRIPT_DONE:
+                System.out.println("助手: " + event.getTranscript());
                 break;
-            case "response.done":
+            case RESPONSE_DONE:
                 System.out.println("回复完成");
+                break;
+            case ERROR:
+                // 服务端错误是普通事件，必须处理
+                System.err.println("服务端错误: " + event.getErrorCode() + ", " + event.getErrorMessage());
+                shouldStop.set(true);
+                break;
+            default:
+                // 未映射为类型化事件的生命周期/转写事件，按 wireType 区分
+                switch (event.getWireType()) {
+                    case "input_audio_buffer.speech_started":
+                        System.out.println("\n[用户开始说话]");
+                        player.cancel();
+                        userIsSpeaking.set(true);
+                        break;
+                    case "input_audio_buffer.speech_stopped":
+                        System.out.println("[用户停止说话]");
+                        userIsSpeaking.set(false);
+                        break;
+                    case "conversation.item.input_audio_transcription.delta":
+                        // 流式预览：text为已确认前缀，stash为待确认后缀
+                        String preview = event.getRaw().path("text").asText("")
+                                + event.getRaw().path("stash").asText("");
+                        System.out.print("\r用户: " + preview);
+                        break;
+                    default:
+                        break;
+                }
                 break;
         }
     }
@@ -806,16 +807,18 @@ OmniWithoutServerVad.java
 
 ```java
 // 此示例使用 Qwen3.5-Omni-Plus-Realtime，演示输入转写及会话控制。
-// DashScope Java SDK 版本不低于2.22.15
+// DashScope Java SDK 版本不低于3.0.0
 
-import com.alibaba.dashscope.audio.omni.*;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.google.gson.JsonObject;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.RealtimeListener;
+import com.alibaba.dashscope.resources.audio.RealtimeSession;
+import com.alibaba.dashscope.types.audio.RealtimeEvent;
+import com.alibaba.dashscope.types.audio.RealtimeParams;
+import com.alibaba.dashscope.types.audio.UpdateSessionParams;
 import javax.sound.sampled.*;
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.Base64;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
@@ -829,11 +832,9 @@ public class OmniWithoutServerVad {
         private int sampleRate;
         private SourceDataLine line;
         private AudioFormat audioFormat;
-        private Thread decoderThread;
         private Thread playerThread;
         private AtomicBoolean stopped = new AtomicBoolean(false);
-        private Queue<String> b64AudioBuffer = new ConcurrentLinkedQueue<>();
-        private Queue<byte[]> RawAudioBuffer = new ConcurrentLinkedQueue<>();
+        private Queue<byte[]> rawAudioBuffer = new ConcurrentLinkedQueue<>();
 
         // 构造函数初始化音频格式和音频线路
         public RealtimePcmPlayer(int sampleRate) throws LineUnavailableException {
@@ -843,53 +844,32 @@ public class OmniWithoutServerVad {
             line = (SourceDataLine) AudioSystem.getLine(info);
             line.open(audioFormat);
             line.start();
-            decoderThread = new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    while (!stopped.get()) {
-                        String b64Audio = b64AudioBuffer.poll();
-                        if (b64Audio != null) {
-                            byte[] rawAudio = Base64.getDecoder().decode(b64Audio);
-                            RawAudioBuffer.add(rawAudio);
-                        } else {
-                            try {
-                                Thread.sleep(100);
-                            } catch (InterruptedException e) {
-                                throw new RuntimeException(e);
-                            }
-                        }
-                    }
-                }
-            });
             playerThread = new Thread(new Runnable() {
                 @Override
                 public void run() {
                     while (!stopped.get()) {
-                        byte[] rawAudio = RawAudioBuffer.poll();
+                        byte[] rawAudio = rawAudioBuffer.poll();
                         if (rawAudio != null) {
                             try {
                                 playChunk(rawAudio);
-                            } catch (IOException e) {
-                                throw new RuntimeException(e);
                             } catch (InterruptedException e) {
-                                throw new RuntimeException(e);
+                                break;
                             }
                         } else {
                             try {
                                 Thread.sleep(100);
                             } catch (InterruptedException e) {
-                                throw new RuntimeException(e);
+                                break;
                             }
                         }
                     }
                 }
             });
-            decoderThread.start();
             playerThread.start();
         }
 
         // 播放一个音频块并阻塞直到播放完成
-        private void playChunk(byte[] chunk) throws IOException, InterruptedException {
+        private void playChunk(byte[] chunk) throws InterruptedException {
             if (chunk == null || chunk.length == 0) return;
 
             int bytesWritten = 0;
@@ -901,17 +881,16 @@ public class OmniWithoutServerVad {
             Thread.sleep(audioLength - 10);
         }
 
-        public void write(String b64Audio) {
-            b64AudioBuffer.add(b64Audio);
+        public void write(byte[] audio) {
+            rawAudioBuffer.add(audio);
         }
 
         public void cancel() {
-            b64AudioBuffer.clear();
-            RawAudioBuffer.clear();
+            rawAudioBuffer.clear();
         }
 
         public void waitForComplete() throws InterruptedException {
-            while (!b64AudioBuffer.isEmpty() || !RawAudioBuffer.isEmpty()) {
+            while (!rawAudioBuffer.isEmpty()) {
                 Thread.sleep(100);
             }
             line.drain();
@@ -919,7 +898,6 @@ public class OmniWithoutServerVad {
 
         public void shutdown() throws InterruptedException {
             stopped.set(true);
-            decoderThread.join();
             playerThread.join();
             if (line != null && line.isRunning()) {
                 line.drain();
@@ -928,7 +906,7 @@ public class OmniWithoutServerVad {
         }
     } // RealtimePcmPlayer 类定义结束
     // 录音并实时发送方法
-    private static void recordAndSend(TargetDataLine line, OmniRealtimeConversation conversation) {
+    private static void recordAndSend(TargetDataLine line, RealtimeSession session) {
         byte[] buffer = new byte[3200];
         AtomicBoolean stopRecording = new AtomicBoolean(false);
 
@@ -949,132 +927,140 @@ public class OmniWithoutServerVad {
             if (count > 0) {
                 byte[] chunk = new byte[count];
                 System.arraycopy(buffer, 0, chunk, 0, count);
-                conversation.appendAudio(Base64.getEncoder().encodeToString(chunk));
+                // 直接发送原始 PCM 字节，SDK 内部完成 Base64 编码
+                session.appendAudio(chunk);
             }
         }
     }
 
-    public static void main(String[] args) throws InterruptedException, LineUnavailableException {
-        OmniRealtimeParam param = OmniRealtimeParam.builder()
-                .model("qwen3.5-omni-plus-realtime")
-                // .apikey("your-dashscope-api-key")
-                // 默认示例为华北2（北京），请填写业务空间 ID，并使用同地域的 API Key。
-                .url("wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime")
-                .build();
-        AtomicReference<CountDownLatch> responseDoneLatch = new AtomicReference<>(null);
-        responseDoneLatch.set(new CountDownLatch(1));
-        AtomicReference<CountDownLatch> transcriptionDoneLatch = new AtomicReference<>(null);
-        transcriptionDoneLatch.set(new CountDownLatch(1));
+    public static void main(String[] args) throws Exception {
+        AtomicReference<CountDownLatch> responseDoneLatch = new AtomicReference<>(new CountDownLatch(1));
+        AtomicReference<CountDownLatch> transcriptionDoneLatch = new AtomicReference<>(new CountDownLatch(1));
 
         RealtimePcmPlayer audioPlayer = new RealtimePcmPlayer(24000);
-        final AtomicReference<OmniRealtimeConversation> conversationRef = new AtomicReference<>(null);
-        OmniRealtimeConversation conversation = new OmniRealtimeConversation(param, new OmniRealtimeCallback() {
-            @Override
-            public void onOpen() {
-                System.out.println("connection opened");
-            }
-            @Override
-            public void onEvent(JsonObject message) {
-                String type = message.get("type").getAsString();
-                switch(type) {
-                    case "session.created":
-                        System.out.println("start session: " + message.get("session").getAsJsonObject().get("id").getAsString());
-                        break;
-                    case "conversation.item.input_audio_transcription.delta":
-                        // 流式预览：text为已确认前缀，stash为待确认后缀
-                        String transcriptPreview = message.get("text").getAsString() + message.get("stash").getAsString();
-                        System.out.print("\rquestion: " + transcriptPreview);
-                        break;
-                    case "conversation.item.input_audio_transcription.completed":
-                        System.out.println();
-                        transcriptionDoneLatch.get().countDown();
-                        break;
-                    case "response.audio_transcript.delta":
-                        System.out.println("got llm response delta: " + message.get("delta").getAsString());
-                        break;
-                    case "response.audio.delta":
-                        String recvAudioB64 = message.get("delta").getAsString();
-                        audioPlayer.write(recvAudioB64);
-                        break;
-                    case "response.done":
-                        System.out.println("======RESPONSE DONE======");
-                        if (conversationRef.get() != null) {
-                            System.out.println("[Metric] response: " + conversationRef.get().getResponseId() +
-                                    ", first text delay: " + conversationRef.get().getFirstTextDelay() +
-                                    " ms, first audio delay: " + conversationRef.get().getFirstAudioDelay() + " ms");
-                        }
-                        responseDoneLatch.get().countDown();
-                        break;
-                    default:
-                        break;
-                }
-            }
-            @Override
-            public void onClose(int code, String reason) {
-                System.out.println("connection closed code: " + code + ", reason: " + reason);
-            }
-        });
-        conversationRef.set(conversation);
-        try {
-            conversation.connect();
-        } catch (NoApiKeyException e) {
-            throw new RuntimeException(e);
-        }
-        OmniRealtimeConfig config = OmniRealtimeConfig.builder()
-                .modalities(Arrays.asList(OmniRealtimeModality.AUDIO, OmniRealtimeModality.TEXT))
-                .voice("Tina")
-                .enableTurnDetection(false)
-                // 设定模型角色
-                .parameters(new HashMap<String, Object>() {{
-                    put("instructions","你是个人助理小云，请你准确且友好地解答用户的问题，始终以乐于助人的态度回应。");
-                }})
+        // 以下为华北2（北京）地域的配置，请在示例中填写实际的业务空间 ID，各地域的配置不同。
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
                 .build();
-        conversation.updateSession(config);
+            // 创建会话（此时尚未建连，需先注册监听器再 connect）
+            RealtimeSession session = client.audio().realtime().createSession(
+                RealtimeParams.builder().model("qwen3.5-omni-plus-realtime").build())) {
 
-        // 新增麦克风录音功能
-        AudioFormat format = new AudioFormat(16000, 16, 1, true, false);
-        DataLine.Info info = new DataLine.Info(TargetDataLine.class, format);
-
-        if (!AudioSystem.isLineSupported(info)) {
-            System.out.println("Line not supported");
-            return;
-        }
-
-        TargetDataLine line = null;
-        try {
-            line = (TargetDataLine) AudioSystem.getLine(info);
-            line.open(format);
-            line.start();
-
-            while (true) {
-                System.out.println("按Enter开始录音...");
-                try {
-                    System.in.read();
-                } catch (IOException e) {
-                    System.err.println("读取输入时发生错误: " + e.getMessage());
-                    break; // 发生错误时退出循环
+            session.setListener(new RealtimeListener() {
+                @Override
+                public void onEvent(RealtimeEvent event) {
+                    switch (event.getType()) {
+                        case SESSION_CREATED:
+                            System.out.println("start session: " + event.getSessionId());
+                            break;
+                        case AUDIO_DELTA:
+                            // SDK 已完成 Base64 解码，直接写入播放队列
+                            audioPlayer.write(event.getAudio());
+                            break;
+                        case TRANSCRIPT_DELTA:
+                            System.out.println("got llm response delta: " + event.getTranscript());
+                            break;
+                        case RESPONSE_DONE:
+                            System.out.println("======RESPONSE DONE======");
+                            System.out.println("[Metric] response: " + session.getLastResponseId()
+                                    + ", first text delay: " + millis(session.getFirstTextDelay())
+                                    + " ms, first audio delay: " + millis(session.getFirstAudioDelay()) + " ms");
+                            responseDoneLatch.get().countDown();
+                            break;
+                        case ERROR:
+                            // 服务端错误是普通事件，必须处理
+                            System.err.println("服务端错误: " + event.getErrorCode() + ", " + event.getErrorMessage());
+                            responseDoneLatch.get().countDown();
+                            break;
+                        default:
+                            // 未映射为类型化事件的转写事件，按 wireType 区分
+                            switch (event.getWireType()) {
+                                case "conversation.item.input_audio_transcription.delta":
+                                    // 流式预览：text为已确认前缀，stash为待确认后缀
+                                    String transcriptPreview = event.getRaw().path("text").asText("")
+                                            + event.getRaw().path("stash").asText("");
+                                    System.out.print("\rquestion: " + transcriptPreview);
+                                    break;
+                                case "conversation.item.input_audio_transcription.completed":
+                                    System.out.println();
+                                    transcriptionDoneLatch.get().countDown();
+                                    break;
+                                default:
+                                    break;
+                            }
+                            break;
+                    }
                 }
-                System.out.println("开始录音，请说话...再次按Enter停止录音并发送");
-                recordAndSend(line, conversation);
-                conversation.commit();
-                // 等待转录完成后再触发模型回复，避免输出交错
-                transcriptionDoneLatch.get().await(10, TimeUnit.SECONDS);
-                System.out.println("等待模型回复...");
-                conversation.createResponse(null, null);
-                responseDoneLatch.get().await();
-                // 重置latch以便下次等待
-                responseDoneLatch.set(new CountDownLatch(1));
-                transcriptionDoneLatch.set(new CountDownLatch(1));
+                @Override
+                public void onError(Throwable error) {
+                    System.err.println("connection error: " + error.getMessage());
+                }
+            });
+            // 建立连接并完成握手
+            session.connect();
+
+            // 会话配置：启用文本+音频输出（禁用服务端VAD，改为手动录音）
+            session.updateSession(UpdateSessionParams.builder()
+                    .modalities(Arrays.asList("audio", "text"))
+                    .voice("Tina")
+                    .enableTurnDetection(false)
+                    // 设定模型角色
+                    .parameters(Collections.singletonMap("instructions",
+                            "你是个人助理小云，请你准确且友好地解答用户的问题，始终以乐于助人的态度回应。"))
+                    .build());
+
+            // 新增麦克风录音功能
+            AudioFormat format = new AudioFormat(16000, 16, 1, true, false);
+            DataLine.Info info = new DataLine.Info(TargetDataLine.class, format);
+
+            if (!AudioSystem.isLineSupported(info)) {
+                System.out.println("Line not supported");
+                return;
             }
-        } catch (LineUnavailableException e) {
-            e.printStackTrace();
-        } finally {
-            if (line != null) {
-                line.stop();
-                line.close();
+
+            TargetDataLine line = null;
+            try {
+                line = (TargetDataLine) AudioSystem.getLine(info);
+                line.open(format);
+                line.start();
+
+                while (true) {
+                    System.out.println("按Enter开始录音...");
+                    try {
+                        System.in.read();
+                    } catch (IOException e) {
+                        System.err.println("读取输入时发生错误: " + e.getMessage());
+                        break; // 发生错误时退出循环
+                    }
+                    System.out.println("开始录音，请说话...再次按Enter停止录音并发送");
+                    recordAndSend(line, session);
+                    session.commit();
+                    // 等待转录完成后再触发模型回复，避免输出交错
+                    transcriptionDoneLatch.get().await(10, TimeUnit.SECONDS);
+                    System.out.println("等待模型回复...");
+                    session.createResponse(null, null);
+                    responseDoneLatch.get().await();
+                    // 重置latch以便下次等待
+                    responseDoneLatch.set(new CountDownLatch(1));
+                    transcriptionDoneLatch.set(new CountDownLatch(1));
+                }
+            } finally {
+                if (line != null) {
+                    line.stop();
+                    line.close();
+                }
+                audioPlayer.shutdown();
             }
         }
-    }}
+    }
+
+    private static long millis(java.time.Duration duration) {
+        return duration == null ? -1 : duration.toMillis();
+    }
+}
 ```
 
 运行`OmniWithoutServerVad.main()`方法，按 Enter 键开始录音，录音过程中再次按 Enter 键停止录音并发送，随后将接收并播放模型响应。
@@ -3058,40 +3044,31 @@ except KeyboardInterrupt:
 <a id="code-block-29"></a>
 
 ```java
-// SDK 版本不低于 2.22.15
-import com.alibaba.dashscope.audio.omni.*;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.google.gson.JsonObject;
-import java.util.concurrent.CountDownLatch;
+// SDK 版本不低于 3.0.0
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.RealtimeSession;
+import com.alibaba.dashscope.types.audio.RealtimeEvent;
+import com.alibaba.dashscope.types.audio.RealtimeParams;
 
 public class Main {
-    public static void main(String[] args) throws InterruptedException, NoApiKeyException {
-        CountDownLatch latch = new CountDownLatch(1);
-        OmniRealtimeParam param = OmniRealtimeParam.builder()
-                .model("qwen3.8-omni-flash-realtime")
-                .apikey(System.getenv("DASHSCOPE_API_KEY"))
-                // 默认示例为华北2（北京），请填写业务空间 ID，并使用同地域的 API Key。
-                .url("wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime")
+    public static void main(String[] args) throws Exception {
+        // 以下为华北2（北京）地域的配置，请在示例中填写实际的业务空间 ID，各地域的配置不同。
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
                 .build();
-
-        OmniRealtimeConversation conversation = new OmniRealtimeConversation(param, new OmniRealtimeCallback() {
-            @Override
-            public void onOpen() {
-                System.out.println("Connected Successfully");
+            // connect 已完成握手，返回的会话可直接使用
+            RealtimeSession session = client.audio().realtime().connect(
+                RealtimeParams.builder().model("qwen3.8-omni-flash-realtime").build())) {
+            System.out.println("Connected Successfully");
+            // 拉取模式：迭代服务端事件，连接结束后循环退出
+            for (RealtimeEvent event : session.typedEvents()) {
+                System.out.println(event.getRaw());
             }
-            @Override
-            public void onEvent(JsonObject message) {
-                System.out.println(message);
-            }
-            @Override
-            public void onClose(int code, String reason) {
-                System.out.println("connection closed code: " + code + ", reason: " + reason);
-                latch.countDown();
-            }
-        });
-        conversation.connect();
-        latch.await();
-        conversation.close(1000, "bye");
+        }
+        // try-with-resources 结束时自动关闭会话与 WebSocket 连接
         System.exit(0);
     }
 }
@@ -3441,7 +3418,7 @@ WebSocket 通过 [input\_audio\_buffer.append](../../../model-api-reference/real
 
 Qwen3.8-Omni-Flash-Realtime 的 `session.video.input.representation_compact` 默认为 `none`；设为 `normal` 可聚合视频表征，降低计算开销，适用于不依赖细粒度视觉信息的场景。需在首段音频前配置，开始输入后不得修改。
 
-以下配置使用 Manual 模式、文本与音频输出、`Tina` 音色，并关闭输入转写。`conversation` 为已连接的 SDK 会话。SDK 会同时发送音色、VAD 等配置，如需调整，在同一次调用中完整设置。
+以下配置使用 Manual 模式、文本与音频输出、`Tina` 音色，并关闭输入转写。`session` 为已连接的 SDK 会话。SDK 会同时发送音色、VAD 等配置，如需调整，在同一次调用中完整设置。
 
 <a id="sec-tabs-14"></a>
 
@@ -3475,35 +3452,26 @@ session.update_session(
 
 #### Java
 
-使用 DashScope Java SDK 2.22.15 及以上版本，在[实时对话示例](#realtime-sdk-mic-examples)中选择“WebSocket → DashScope Java SDK → Manual 模式”：
+使用 DashScope Java SDK 3.0.0 及以上版本，在[实时对话示例](#realtime-sdk-mic-examples)中选择“WebSocket → DashScope Java SDK → Manual 模式”：
 
 1.  在 `OmniWithoutServerVad.java` 中，将模型设为 `qwen3.8-omni-flash-realtime`。
-2.  用下方通过 `OmniRealtimeConfig.builder().parameters(...)` 传入视频参数的配置和 `updateSession` 调用替换原会话配置，在首段音频前调用一次。
+2.  用下方含 `inputVideoRepresentationCompact`（视频聚合配置）的 `UpdateSessionParams` 会话配置和 `updateSession` 调用替换原会话配置，在首段音频前调用一次。
 3.  因本例关闭输入转写，省略提交后的 `transcriptionDoneLatch.get().await(10, TimeUnit.SECONDS)`，继续执行原有提交与发起回复流程。
 
-需导入 `java.util.Arrays`、`java.util.Map`、`java.util.HashMap`、`com.alibaba.dashscope.audio.omni.OmniRealtimeConfig` 和 `com.alibaba.dashscope.audio.omni.OmniRealtimeModality`。
+需导入 `java.util.Arrays` 和 `com.alibaba.dashscope.types.audio.UpdateSessionParams`。
 
 <a id="code-block-33"></a>
 
 ```java
-Map<String, Object> videoInput = new HashMap<>();
-videoInput.put("representation_compact", "normal");
-
-Map<String, Object> video = new HashMap<>();
-video.put("input", videoInput);
-
-Map<String, Object> parameters = new HashMap<>();
-parameters.put("video", video);
-
-OmniRealtimeConfig config =
-    OmniRealtimeConfig.builder()
-        .modalities(Arrays.asList(OmniRealtimeModality.AUDIO, OmniRealtimeModality.TEXT))
-        .voice("Tina")
-        .enableTurnDetection(false)
-        .enableInputAudioTranscription(false)
-        .parameters(parameters)
-        .build();
-conversation.updateSession(config);
+UpdateSessionParams update = UpdateSessionParams.builder()
+    .modalities(Arrays.asList("audio", "text"))
+    .voice("Tina")
+    .enableTurnDetection(false)
+    .enableInputAudioTranscription(false)
+    // 视频聚合配置：设为 normal 聚合视频表征，降低计算开销
+    .inputVideoRepresentationCompact("normal")
+    .build();
+session.updateSession(update);
 ```
 
 配置后按[图片与视频输入](#82b7d6329836b)的步骤发送画面，视频 Token 计量见[计费规则](#cfba3898e4d0h)。
@@ -3715,12 +3683,19 @@ with client.audio.realtime.connect(model=model) as session:
 <a id="code-block-35"></a>
 
 ```java
-import com.alibaba.dashscope.audio.omni.*;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-import com.google.gson.JsonObject;
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.resources.audio.RealtimeListener;
+import com.alibaba.dashscope.resources.audio.RealtimeSession;
+import com.alibaba.dashscope.types.audio.RealtimeEvent;
+import com.alibaba.dashscope.types.audio.RealtimeParams;
+import com.alibaba.dashscope.types.audio.UpdateSessionParams;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.Collections;
+import java.util.HashMap;
 import javax.sound.sampled.*;
-import java.nio.ByteBuffer;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -3749,8 +3724,8 @@ public class OmniSearch {
             playerThread.start();
         }
 
-        public void play(String base64Audio) {
-            audioQueue.add(Base64.getDecoder().decode(base64Audio));
+        public void play(byte[] audio) {
+            audioQueue.add(audio);
         }
         public void close() {
             shouldStop.set(true);
@@ -3760,62 +3735,66 @@ public class OmniSearch {
         }
     }
 
-    public static void main(String[] args) {
-        try {
-            SequentialAudioPlayer player = new SequentialAudioPlayer();
-            AtomicBoolean shouldStop = new AtomicBoolean(false);
+    public static void main(String[] args) throws Exception {
+        SequentialAudioPlayer player = new SequentialAudioPlayer();
+        AtomicBoolean shouldStop = new AtomicBoolean(false);
 
-            OmniRealtimeParam param = OmniRealtimeParam.builder()
-                    .model("qwen3.8-omni-flash-realtime")
-                    .apikey(System.getenv("DASHSCOPE_API_KEY"))
-                    // 默认示例为华北2（北京），请填写业务空间 ID，并使用同地域的 API Key。
-                    .url("wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime")
-                    .build();
+        // 以下为华北2（北京）地域的配置，请在示例中填写实际的业务空间 ID，各地域的配置不同。
+        try (DashScopeClient client = DashScopeClient.builder()
+                // 若没有配置环境变量，请用百炼API Key将下行替换为：.apiKey("sk-xxx")
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .build();
+            // 创建会话（此时尚未建连，需先注册监听器再 connect）
+            RealtimeSession session = client.audio().realtime().createSession(
+                RealtimeParams.builder().model("qwen3.8-omni-flash-realtime").build())) {
 
-            OmniRealtimeConversation conversation = new OmniRealtimeConversation(param, new OmniRealtimeCallback() {
-                @Override public void onOpen() {
-                    System.out.println("连接已建立");
-                }
-                @Override public void onClose(int code, String reason) {
-                    System.out.println("连接已关闭");
-                    shouldStop.set(true);
-                }
-                @Override public void onEvent(JsonObject event) {
-                    String type = event.get("type").getAsString();
-                    if ("response.audio.delta".equals(type)) {
-                        player.play(event.get("delta").getAsString());
-                    } else if ("response.audio_transcript.done".equals(type)) {
-                        System.out.println("[LLM] " + event.get("transcript").getAsString());
-                    } else if ("response.done".equals(type)) {
-                        JsonObject response = event.getAsJsonObject("response");
-                        if (response != null && response.has("usage")) {
-                            JsonObject usage = response.getAsJsonObject("usage");
-                            if (usage.has("plugins")) {
-                                JsonObject plugins = usage.getAsJsonObject("plugins");
-                                if (plugins.has("search")) {
-                                    JsonObject search = plugins.getAsJsonObject("search");
-                                    System.out.println("[Search] count=" + search.get("count").getAsInt()
-                                            + ", strategy=" + search.get("strategy").getAsString());
-                                }
+            session.setListener(new RealtimeListener() {
+                @Override public void onEvent(RealtimeEvent event) {
+                    switch (event.getType()) {
+                        case AUDIO_DELTA:
+                            // SDK 已完成 Base64 解码，直接播放
+                            player.play(event.getAudio());
+                            break;
+                        case TRANSCRIPT_DONE:
+                            System.out.println("[LLM] " + event.getTranscript());
+                            break;
+                        case RESPONSE_DONE:
+                            // 搜索计量位于 response.done 的 usage.plugins.search
+                            JsonNode search = event.getRaw().path("response")
+                                    .path("usage").path("plugins").path("search");
+                            if (search.isObject()) {
+                                System.out.println("[Search] count=" + search.path("count").asInt()
+                                        + ", strategy=" + search.path("strategy").asText());
                             }
-                        }
+                            break;
+                        case ERROR:
+                            // 服务端错误是普通事件，必须处理
+                            System.err.println("服务端错误: " + event.getErrorCode() + ", " + event.getErrorMessage());
+                            shouldStop.set(true);
+                            break;
+                        default:
+                            break;
                     }
                 }
+                @Override public void onError(Throwable error) {
+                    System.err.println("连接异常: " + error.getMessage());
+                    shouldStop.set(true);
+                }
             });
-
-            conversation.connect();
-            conversation.updateSession(OmniRealtimeConfig.builder()
-                    .modalities(Arrays.asList(OmniRealtimeModality.AUDIO, OmniRealtimeModality.TEXT))
+            session.connect();
+            Map<String, Object> parameters = new HashMap<>();
+            parameters.put("instructions", "你是个人助理小云");
+            parameters.put("enable_search", true);
+            parameters.put("search_options", Collections.singletonMap("enable_source", true));
+            session.updateSession(UpdateSessionParams.builder()
+                    .modalities(Arrays.asList("audio", "text"))
                     .voice("Tina")
                     .enableTurnDetection(true)
                     .enableInputAudioTranscription(true)
-                    .parameters(Map.of(
-                            "instructions", "你是个人助理小云",
-                            "enable_search", true,
-                            "search_options", Map.of("enable_source", true)
-                    ))
-                    .build()
-            );
+                    .parameters(parameters)
+                    .build());
 
             System.out.println("联网搜索已启用，请开始说话（按Ctrl+C退出）...");
             AudioFormat format = new AudioFormat(16000, 16, 1, true, false);
@@ -3823,24 +3802,24 @@ public class OmniSearch {
             mic.open(format);
             mic.start();
 
-            ByteBuffer buffer = ByteBuffer.allocate(3200);
-            while (!shouldStop.get()) {
-                int bytesRead = mic.read(buffer.array(), 0, buffer.capacity());
-                if (bytesRead > 0) {
-                    byte[] chunk = new byte[bytesRead];
-                    System.arraycopy(buffer.array(), 0, chunk, 0, bytesRead);
-                    conversation.appendAudio(Base64.getEncoder().encodeToString(chunk));
+            byte[] buffer = new byte[3200];
+            try {
+                while (!shouldStop.get()) {
+                    int bytesRead = mic.read(buffer, 0, buffer.length);
+                    if (bytesRead > 0) {
+                        byte[] chunk = new byte[bytesRead];
+                        System.arraycopy(buffer, 0, chunk, 0, bytesRead);
+                        // 直接发送原始 PCM 字节，SDK 内部完成 Base64 编码
+                        session.appendAudio(chunk);
+                    }
+                    Thread.sleep(20);
                 }
-                Thread.sleep(20);
+            } finally {
+                mic.close();
+                player.close();
             }
-
-            conversation.close(1000, "正常结束");
-            player.close();
-            mic.close();
-        } catch (NoApiKeyException e) {
-            System.err.println("未找到API KEY: 请设置环境变量 DASHSCOPE_API_KEY");
-        } catch (Exception e) {
-            e.printStackTrace();
+            // try-with-resources 结束时自动关闭会话与 WebSocket 连接
+            System.out.println("程序已退出");
         }
     }
 }
