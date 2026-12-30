@@ -44,6 +44,8 @@
    bl dataset validate --file "$path" --schema "$schema" --full-validate --output json
    ```
 
+   **`INVALID_ROLE` 命中 `tool_call` 或 `tool_response`** 时，先[核对 Swift 与百炼的工具调用格式](text.md#swift-工具调用格式转换)。分别核对调用、返回和关联 ID。只把角色改成 `assistant` 会丢失调用关系。
+
    **JSONL 一次可以只报告前一批问题。** 若报 `MALFORMED_LINE` 且 `sampledRecords=0`，本轮只检查了外层结构。先定位这些原始行，再验每条记录的字段。若错误与警告累计达到 30 条，即使 `valid=true`、`sampledRecords=totalRecords`，后面的记录仍可能只被计数。例如前 31 行都触发偏好角色警告，第 32 行的 `chosen` 错写成字符串，整份回执可只列出前 30 条警告。
 
    需要判定整份 JSONL 时，在本地私有临时目录按**连续物理行**切出诊断副本，覆盖全部原始行。沿用同一 schema 和全量校验命令；哪一片仍达到诊断上限，就继续拆小，最小到一行。按“分片起始行 + 片内行号 − 1”还原原文件行号，分别汇总错误和警告。只要求检查时保留原件；获准修正后重新校验修订的完整文件。上传仍使用已核对的完整文件。临时分片仅用于诊断。
