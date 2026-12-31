@@ -4,6 +4,7 @@
 
 | 已选方式 | 怎样完成这张确认单 |
 | --- | --- |
+| 从 Swift 工具调用格式转换的 SFT 包 | 对照[原监督范围](../data/text.md#swift-工具调用格式转换)与参数回执。需要训练全部调用时，确认实际请求中的 `hyper_parameters.loss_scale` 和模型处理规则。保留原始与转换后的计数，无法表达所需策略时暂停提交。 |
 | 文本 SFT、SFT-LoRA、DPO、DPO-LoRA、CPT | 按下文核对文本参数、待发送请求与报价。 |
 | CosyVoice、图像或视频生成 | 从[对应模态的指南](methods/media.md)取得原命令和文件角色，读[模态预演中的超参](params.md#音频图像和视频生成)，按[该模型的训练用量](costs.md#按训练方式确定费用)核算预算，再填下方确认单。 |
 | Qwen-Audio-TTS | 按[千问专篇](methods/media.md#千问语音合成)核对邀测、数据和 SFT 参数，保留本机 CLI 的创建缺口。 |

@@ -27,6 +27,18 @@
 
 例如 `TOOL_CALL_ID_UNMATCHED` 表示返回记录关联不到对应调用。按原始工具轨迹还原该次调用的 ID，再核对返回值确实支持最后的答复。
 
+### Swift 工具调用格式转换
+
+看到 `INVALID_ROLE`，先按回执的行号和 `messages[i].role` 对照原文。若命中 `tool_call` 或 `tool_response`，这是 Swift Agent 数据与百炼 ChatML 的写法差异。百炼支持工具调用 SFT。模型是否支持、文件是否被接收、调用是否参与训练要分别核实。其他非法角色按原始记录排查，不要批量改名。
+
+| 原始消息 | 百炼工具调用格式 |
+| --- | --- |
+| `tool_call` 的正文含 `name` 和 `arguments` | `assistant.tool_calls[]`，每次调用有独立的 `id`，`function.arguments` 为 JSON 字符串 |
+| 紧随的 `tool_response` | `role: "tool"`，用 `tool_call_id` 关联该次调用，结果原文放入 `content` 文本项 |
+| 已有 `assistant.tool_calls` 和 `role: "tool"` | 直接检查原始调用和 ID 对应关系，按目标入口校验，跳过转换 |
+
+**只问原因时**，说明命中的具体字段、所需配对和修法，保留原文件。用户要求迁移时，打开 [Swift SFT 转换和等效性验证](swift-sft-conversion.md)，用[转换脚本](../../scripts/convert_agent_sft.py)生成独立包，再用[对照脚本](../../scripts/verify_agent_sft_conversion.py)检查监督范围。训练、验证分开转换。已有权重、并行调用或未提供原始配置时，先按指南确定能交付到哪一级。
+
 ## 文本 DPO 与 CPT
 
 **DPO** 从同一输入的两个可比答复开始。标注者用同一标准选出较好的答复，记录差别（如事实错误或未遵守输出格式）。两份答案相同或偏好无法确定的样本先留出复核。`messages` 最后一条为 user，`chosen` 和 `rejected` 是分别含 assistant 角色和内容的对象。可包含支持模型的思考格式。图像、视频和工具调用不在 DPO 格式内。官方建议至少上百组。用 `--schema dpo`；回执出现 `DPO_LAST_MSG_NOT_USER` 时，把对应问题留在共同上下文末尾，将该问题的两个候选答复移到各自字段。[训练元素支持矩阵](https://help.aliyun.com/zh/model-studio/text-generation-tuning-data-upload-rules)
