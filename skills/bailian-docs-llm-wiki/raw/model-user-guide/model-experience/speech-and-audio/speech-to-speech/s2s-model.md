@@ -16,7 +16,7 @@ source_url: https://help.aliyun.com/zh/model-studio/s2s-model
 
 |  | 闭源模型代表 | 百炼推荐 |
 | --- | --- | --- |
-| 工具运行期间继续语音对话 | OpenAI GPT-Live 1、Gemini 3.8 Live | `qwen-audio-3.1-live` |
+| 工具运行期间继续语音对话 | OpenAI GPT-Live 1、Gemini 3.8 Live | `qwen-audio-4-live` |
 | 成本敏感对话 | OpenAI GPT-Realtime-2.1 Mini | `qwen-audio-3.1-realtime-flash` |
 | 实时翻译 / 同传 | Gemini 3.5 Live Translate (Preview) | `qwen3.8-livetranslate-flash-realtime` |
 
@@ -72,7 +72,7 @@ source_url: https://help.aliyun.com/zh/model-studio/s2s-model
 | --- | --- | --- |
 | 实时音视频对话 | [qwen3.8-omni-flash-realtime](../../../get-started-with-models/model-studio-model-list/model-list-omni/qwen3-8-omni-flash-realtime.md) | Realtime API |
 | 语音助手 / 客服对话 | `qwen-audio-3.1-realtime-plus` | Realtime API |
-| 实时语音对话与任务委派 | [qwen-audio-3.1-live](../../../get-started-with-models/model-studio-model-list/model-list-speech-to-speech/qwen-audio-3-1-live.md) | Realtime API |
+| 全双工语音对话、双向打断与任务委派 | [qwen-audio-4-live](../../../get-started-with-models/model-studio-model-list/model-list-speech-to-speech/qwen-audio-4-live.md) | Realtime API |
 | 成本敏感的对话 | `qwen-audio-3.1-realtime-flash` | Realtime API |
 | 同声传译 / 直播翻译 | `qwen3.8-livetranslate-flash-realtime` | Realtime API |
 | 视频配音 / 播客翻译 | `qwen3-livetranslate-flash` | Chat Completions |
@@ -227,7 +227,7 @@ Qwen3.8 / 3.5-Livetranslate支持60种语言（29种音频+文本，31种仅文�
 | --- | --- | --- |
 | qwen3.8-omni-flash-realtime | Realtime API | 实时音视频对话 |
 | qwen-audio-3.1-realtime-plus / qwen-audio-3.1-realtime-flash | Realtime API | 实时语音对话 |
-| [qwen-audio-3.1-live](../../../get-started-with-models/model-studio-model-list/model-list-speech-to-speech/qwen-audio-3-1-live.md) | Realtime API | 实时语音对话与任务委派 |
+| qwen-audio-4-live | Realtime API | 全双工语音对话、双向打断、任务委派、[声音复刻](../speech-synthesis/voice-customization/voice-cloning-user-guide.md#qal_vc_h3) |
 | qwen3.5-omni-plus / qwen3.5-omni-flash | Chat Completions | 离线语音输出 |
 | qwen3.8-livetranslate-flash-realtime | Realtime API | 实时翻译 |
 | qwen3-livetranslate-flash | Chat Completions | 音视频文件翻译 |
@@ -246,6 +246,7 @@ Qwen3.8 / 3.5-Livetranslate支持60种语言（29种音频+文本，31种仅文�
 
 | 模型 | API | 输入 | Function Calling | 联网搜索 | 思考模式 | 翻译 |
 | --- | --- | --- | --- | --- | --- | --- |
+| [qwen-audio-4-live](../../../get-started-with-models/model-studio-model-list/model-list-speech-to-speech/qwen-audio-4-live.md) | Realtime API | 音频、文本 | 支持 | \-- | \-- | \-- |
 | [qwen-audio-3.1-live](../../../get-started-with-models/model-studio-model-list/model-list-speech-to-speech/qwen-audio-3-1-live.md) | Realtime API | 音频、文本 | 支持 | \-- | \-- | \-- |
 | `qwen-audio-3.1-realtime-plus` | Realtime API | 音频、文本 | 支持 | 支持 | \-- | \-- |
 | `qwen-audio-3.1-realtime-flash` | Realtime API | 音频、文本 | 支持 | 支持 | 不支持 | \-- |

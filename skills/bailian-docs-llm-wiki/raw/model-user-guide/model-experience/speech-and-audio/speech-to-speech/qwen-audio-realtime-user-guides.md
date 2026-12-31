@@ -683,6 +683,8 @@ Qwen-Audio 支持三种交互模式：`server_vad`（声学 VAD 自动检测语�
 
 `smart_turn_v2`（推荐使用）：在 `smart_turn` 基础上增强对话上下文理解，更好地判断多人场景中的交互意图。减少旁人说话或无关插话造成的误回复、误打断。将 `type` 设为 `smart_turn`，仍可使用原版智能轮次检测。
 
+仅在 `smart_turn_v2` 模式下，可通过 `turn_detection.eagerness` 调整助手的接话时机。日常对话或较长的提问建议保留默认值 `medium`，给用户留出继续说话的时间。对于短指令，可设为 `high` 让助手更快接话，但用户在句中停顿时，助手可能提前回复。
+
 <a id="code-block-5"></a>
 
 ```json
@@ -690,7 +692,8 @@ Qwen-Audio 支持三种交互模式：`server_vad`（声学 VAD 自动检测语�
     "type": "session.update",
     "session": {
         "turn_detection": {
-            "type": "smart_turn_v2"
+            "type": "smart_turn_v2",
+            "eagerness": "high"
         }
     }
 }
@@ -985,6 +988,29 @@ finally:
 }
 ```
 
+<a id="自定义朗读方式"></a>
+
+<a id="audio-realtime-hot-fix"></a>
+
+### 自定义朗读方式
+
+如果助手读错了多音字，或需要将缩写读作全称，可在 `session.update` 中设置 `hot_fix`。以下示例用带声调的拼音指定“重庆”的读音，并将“APP”读作“应用程序”。
+
+<a id="code-block-18"></a>
+
+```json
+{
+    "type": "session.update",
+    "session": {
+        "modalities": ["text", "audio"],
+        "hot_fix": {
+            "pronunciation": [{"重庆": "chong2 qing4"}],
+            "replace": [{"APP": "应用程序"}]
+        }
+    }
+}
+```
+
 <a id="输出模态"></a>
 
 <a id="fc60h312"></a>
@@ -998,7 +1024,7 @@ finally:
 
 **会话级设置**：
 
-<a id="code-block-18"></a>
+<a id="code-block-19"></a>
 
 ```json
 {
@@ -1011,7 +1037,7 @@ finally:
 
 **单次覆盖**：通过 `response.create` 的 `response.modalities` 字段覆盖本轮模态设置。
 
-<a id="code-block-19"></a>
+<a id="code-block-20"></a>
 
 ```json
 {
@@ -1045,7 +1071,7 @@ finally:
 
 通过 `max_history_turns` 参数控制模型推理时参考的历史 QA 轮数。值越大，模型可回顾更多对话历史以理解上下文，但会增加 Token 消耗和推理延迟。
 
-<a id="code-block-20"></a>
+<a id="code-block-21"></a>
 
 ```json
 {
@@ -1081,7 +1107,7 @@ Qwen-Audio 支持 Function Calling 工具调用，模型可根据对话上下文
 
 通过 `session.update` 配置 `tools`：
 
-<a id="code-block-21"></a>
+<a id="code-block-22"></a>
 
 ```json
 {
@@ -1109,7 +1135,7 @@ Qwen-Audio 支持 Function Calling 工具调用，模型可根据对话上下文
 
 当模型决定调用工具时，服务端发送以下事件序列：
 
-<a id="code-block-22"></a>
+<a id="code-block-23"></a>
 
 ```text
 response.created
@@ -1125,7 +1151,7 @@ response.done
 
 收到 `response.function_call_arguments.done` 后，客户端执行工具函数，通过 `conversation.item.create` 写回结果：
 
-<a id="code-block-23"></a>
+<a id="code-block-24"></a>
 
 ```json
 {
@@ -1142,7 +1168,7 @@ response.done
 
 写回工具结果后，发送 `response.create` 触发模型基于工具结果继续生成回复：
 
-<a id="code-block-24"></a>
+<a id="code-block-25"></a>
 
 ```json
 {
@@ -1165,7 +1191,7 @@ response.done
 
 realtime\_fc\_demo.py
 
-<a id="code-block-25"></a>
+<a id="code-block-26"></a>
 
 ```python
 import asyncio
@@ -1563,7 +1589,7 @@ if __name__ == "__main__":
 -   `enable_search`：设为 `true` 开启联网搜索。
 -   `search_options.enable_source`：设为 `true` 返回搜索结果来源。
 
-<a id="code-block-26"></a>
+<a id="code-block-27"></a>
 
 ```json
 {
@@ -1609,7 +1635,7 @@ Qwen-Audio 支持通过客户端事件管理对话上下文中的对话项（Con
     
     -   在指定位置插入用户消息：
 
-<a id="code-block-27"></a>
+<a id="code-block-28"></a>
 
 ```json
 {
@@ -1627,7 +1653,7 @@ Qwen-Audio 支持通过客户端事件管理对话上下文中的对话项（Con
 
 -   写回 Function Calling 执行结果：
 
-<a id="code-block-28"></a>
+<a id="code-block-29"></a>
 
 ```json
 {
@@ -1646,7 +1672,7 @@ Qwen-Audio 支持通过客户端事件管理对话上下文中的对话项（Con
 
 -   **查询对话项**（`conversation.item.retrieve`）：查询服务端存储的某条对话项。音频类型的 content 仅返回转写文本，不返回原始音频数据。
 
-<a id="code-block-29"></a>
+<a id="code-block-30"></a>
 
 ```json
 {
@@ -1657,7 +1683,7 @@ Qwen-Audio 支持通过客户端事件管理对话上下文中的对话项（Con
 
 -   **删除对话项**（`conversation.item.delete`）：从对话上下文中删除指定项。
 
-<a id="code-block-30"></a>
+<a id="code-block-31"></a>
 
 ```json
 {
@@ -1676,7 +1702,7 @@ Qwen-Audio 支持通过客户端事件管理对话上下文中的对话项（Con
 
 Qwen-Audio-Realtime 3.0 和 3.1 的 Plus、Flash 型号均支持即时热词，适用于北京和新加坡地域的 WebSocket、WebRTC 和 AOQ 接入。发送音频前，用以下 [session.update](../../../../model-api-reference/realtime-api-directory/audio-realtime-api-directory/fun-audiochat-client-events.md#fc65a1b2c3d5f) 事件配置热词。
 
-<a id="code-block-31"></a>
+<a id="code-block-32"></a>
 
 ```json
 {
@@ -1703,7 +1729,7 @@ Qwen-Audio-Realtime 3.0 和 3.1 的 Plus、Flash 型号均支持即时热词，�
 
 **仅 smart\_turn / smart\_turn\_v2 模式**。当 VAD 检测到语音活动但语义判定为非有效轮次（如噪声、“嗯”“啊”等无语义内容）时，服务端不会触发对话轮，而是将 ASR 识别结果以 `ambient_audio_transcription` 事件透传给客户端。该转写结果不会写入对话上下文。
 
-<a id="code-block-32"></a>
+<a id="code-block-33"></a>
 
 ```json
 {
@@ -1726,7 +1752,7 @@ Qwen-Audio-Realtime 3.0 和 3.1 的 Plus、Flash 型号均支持即时热词，�
 
 **配置方式**：在第一次 `session.update` 的 `turn_detection.voiceprint_audio_urls` 中传入声纹音频的公网可访问 URL。
 
-<a id="code-block-33"></a>
+<a id="code-block-34"></a>
 
 ```json
 {

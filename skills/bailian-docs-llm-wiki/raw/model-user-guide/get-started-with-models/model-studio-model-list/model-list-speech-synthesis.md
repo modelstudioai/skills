@@ -4,6 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-list-speech-synthesis
 
 # 语音合成
 
+-   [qwen-audio-4-tts](model-list-speech-synthesis/qwen-audio-4-tts.md)
 -   [qwen-audio-3.1-tts-plus](../../../_short/qwen-audio-3-1-tts-plus-897ef4dc179edd29.md)
 -   [qwen-audio-3.1-tts-flash](../../../_short/qwen-audio-3-1-tts-flash-e5865533dd0cb436.md)
 -   [qwen-audio-3.0-tts-plus](../../../_short/qwen-audio-3-0-tts-plus-ce1da4289a9ab28a.md)

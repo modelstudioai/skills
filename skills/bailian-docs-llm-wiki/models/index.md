@@ -1,6 +1,6 @@
 # 百炼模型市场索引
 
-> 自动生成 · 共 137 个模型家族 · 369 个主干模型 · 更新于 2026-12-30
+> 自动生成 · 共 141 个模型家族 · 374 个主干模型 · 更新于 2027-01-01
 
 **机器查询走结构化文件**：
 
@@ -135,7 +135,7 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [视频风格重绘](groups/video-style-transform.json) — 视频风格重绘可以将输入的视频帧序列进行多种风格化的重绘/生成，使新视频画面在兼顾原始人物和物体相貌的同时，带来不同风格的绘画效果。当前支持预置重绘风格包括日式漫画、美式漫画、清新漫画、3D卡通、国风卡…
   - 模型：`video-style-transform`
 
-## 图像生成 `IG` — 17 个家族
+## 图像生成 `IG` — 18 个家族
 
 - [Qwen-Image-2.0](groups/qwen-image-2.0.json) — Qwen-Image-2.0系列加速版模型，实现了图片生成和图片编辑的融合；具备更专业的文字渲染1k token指令支持能力、更细腻的真实质感，细腻刻画写实场景、更强的语义遵循能力。加速版有效实现了模…
   - 模型：`qwen-image-2.0`, `qwen-image-2.0-pro`
@@ -143,6 +143,8 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
   - 模型：`qwen-image-2.1-pro`, `qwen-image-2.1-turbo`
 - [Qwen-Image-3.0](groups/qwen-image-3.0.json) — Qwen-Image-3.0 系列支持最长 4.5K tokens 的复杂图文提示词，可一次生成包含图中图、密集信息排版和清晰文字的复杂画面，支持文生图、图生图及图像编辑。Standard 版兼顾生成…
   - 模型：`qwen-image-3.0`, `qwen-image-3.0-pro`
+- [Qwen-Image-3.5](groups/qwen-image-3.5.json) — Qwen-Image 3.5 系列模型集图像生成与编辑于一体，支持多图参考、多语言文字渲染及高一致性多轮编辑。
+  - 模型：`qwen-image-3.5`
 - [Qwen-MT-Image](groups/qwen-mt-image.json) — 专注做图片翻译的模型服务，能将中、英、日等11个语言的图片翻译到指定的语言，精准还原图片排版和内容信息，支持术语定义、敏感词过滤、商品主体检测等自定义功能，提供灵活、准确、高效的图像本地化服务。
   - 模型：`qwen-mt-image`, `qwen-mt-image-2.0`
 - [Vidu AI生图](groups/vidu-image-models-market-place.json) — 由生数科技提供Vidu系列图片生成API服务，多图参考，精准还原，高速高质。
@@ -172,7 +174,7 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [鞋靴模特](groups/shoemodel-v1.json) — 鞋靴模特支持输入多视角鞋靴系列图片，同时对输入模特模板图的鞋子区域进行鞋靴AI试穿，实现模特鞋靴布局重绘生成，最终生成图片的效果, 布局自然、细节丰富、画面细腻、试穿结果逼真。可用于模特商品图设计、新…
   - 模型：`shoemodel-v1`
 
-## 语音识别 `ASR` — 12 个家族
+## 语音识别 `ASR` — 13 个家族
 
 - [Fun-ASR-Flash](groups/fun-asr-flash.json) — 百聆2026年6月更新的大模型ASR版本，全面支持汉语传统七大方言体系（官话/吴/湘/赣/客/闽/粤），并适配 20+ 地区口音官话。针对中文古诗词的韵律、节奏与文言表达特点进行专项优化，提升对古诗词…
   - 模型：`fun-asr-flash-2026-06-15`
@@ -190,6 +192,8 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
   - 模型：`qwen-audio-3.1-asr-flash-message`
 - [Qwen-Audio-3.1-Captioner](groups/qwen-audio-3.1-captioner.json) — Qwen-Audio-3.1-Captioner 系列音频理解模型可自动识别并标注录音中的语音、环境声、音效和音乐，生成带时间戳的结构化标注。该系列还支持区分不同说话人、分离人声与背景音频，适用于大规…
   - 模型：`qwen-audio-3.1-captioner`
+- [Qwen-Audio-4-ASR](groups/qwen-audio-4-asr.json) — Qwen-Audio-4-ASR系列模型，分别为离线模型和实时模型。离线模型向语音识别和分角色转写的音频语言模型，可将录音转换为文本，并输出与说话人对应的转写内容及时间信息，适用于多语言和复杂声学环境…
+  - 模型：`qwen-audio-4-asr`, `qwen-audio-4-asr-streaming`
 - [Qwen-Audio-ASR-Flash-Filetrans](groups/qwen-audio-asr-flash-filetrans.json) — Qwen-Audio-ASR-Flash-Filetrans是新一代端到端离线语音识别大模型，面向会议转写、内容生产与通话分析等场景，支持多语种与多地区中文方言识别。模型具备高精度转写、热词及上下文增…
   - 模型：`qwen-audio-3.0-asr-flash-filetrans`
 - [Qwen3-ASR-Flash](groups/qwen3-asr-flash.json) — Qwen3-ASR-Flash是一款基于大语言模型的高精度、高智能、高鲁棒性的多语种语音识别模型。依托强大的基座模型、海量的文本与多模态数据、千万小时音频数据，Qwen3-ASR-Flash实现了高精…
@@ -198,6 +202,29 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
   - 模型：`qwen3-asr-flash-filetrans`
 - [语音识别热词](groups/speech-biasing.json) — 热词是指用户可以预先定义的一组特定词汇或短语，这些词汇或短语在识别、翻译过程中会被赋予更高的优先级。针对您的特定业务领域，如果有部分词汇的语音识别、翻译效果不够好，可以将这些关键词或短语添加为热词进行…
   - 模型：`speech-biasing`
+
+## 语音合成 `TTS` — 10 个家族
+
+- [CosyVoice大模型](groups/cosyvoice.json) — 基于新一代生成式语音大模型，CosyVoice将文本理解和语音生成技术深度融合，能够精准解析并诠释各种文本内容，将其转化为如同真人发声般的自然语音，带来高度拟人化的自然语音合成体验。
+  - 模型：`cosyvoice-v2`, `cosyvoice-v3-flash`, `cosyvoice-v3-plus`, `cosyvoice-v3.5-flash`, `cosyvoice-v3.5-plus`
+- [MiniMax-Speech系列语音模型](groups/MiniMax-speech-market-place.json) — 由MiniMax提供的MiniMax-Speech系列语音模型API服务。
+  - 模型：`MiniMax/speech-02-hd`, `MiniMax/speech-02-turbo`, `MiniMax/speech-2.8-hd`, `MiniMax/speech-2.8-turbo`
+- [Qwen-Audio-3.1-TTS](groups/qwen-audio-3.1-tts.json) — Qwen-Audio-3.1-TTS-Flash是面向实时交互场景的高性能语音合成大模型，支持多种语言和方言，支持流式语音合成。该模型具有free-style指令遵循能力和细粒度标签控制能力，可更灵活…
+  - 模型：`qwen-audio-3.1-tts-flash`, `qwen-audio-3.1-tts-plus`
+- [Qwen-Audio-3.1-TTS-Next](groups/qwen-audio-3.1-tts-next.json) — qwen-audio-3.1-tts-next 是一款面向统一音频生成的 Audiogen 模型，不再局限于传统 TTS 的单一语音合成，而是能够围绕文本、时间戳和参考音频等输入，一次生成完整的音频内…
+  - 模型：`qwen-audio-3.1-tts-next`
+- [Qwen-Audio-4-TTS](groups/qwen-audio-4-tts.json) — Qwen-Audio-4.0-TTS 是面向多语言、高自然度语音生成场景打造的语音合成大模型，扩展了语言、中文方言和口音覆盖，并进一步增强了语音表达的可控性。模型支持音色与说话风格解耦，通过灵活组合不…
+  - 模型：`qwen-audio-4-tts`
+- [Qwen-声音复刻](groups/qwen-voice-enrollment.json) — 千问voice-enrollment模型是千问语音模型的声音复刻系列模型，仅需5s以上的音频，即可迅速复刻高相似度声音。结合qwen3-tts-vc-realtime模型使用，可将一个人的声音高保真复…
+  - 模型：`qwen-voice-enrollment`
+- [Qwen3-TTS-Flash](groups/qwen3-tts-flash.json) — Qwen3-TTS-Flash模型是通义实验室最新推出的离线语音合成大模型，不仅拥有17种高表现力的拟人音色，且能低延迟高稳定地合成音频；同时支持多种语言，方言，支持同一音色多语言输出。该模型经过海量…
+  - 模型：`qwen3-tts-flash`
+- [Qwen3-TTS-Flash-Realtime](groups/qwen3-tts-flash-realtime.json) — Qwen3-TTS-Flash-Realtime模型是通义实验室最新的实时语音合成大模型，不仅拥有17种高表现力的拟人音色，且能低延迟高稳定地实时合成音频；同时支持多种语言，方言，支持同一音色多语言输…
+  - 模型：`qwen3-tts-flash-realtime`
+- [Sambert语音合成](groups/sambert.json) — 提供高效的文字转语音服务。该技术具备推理速度快、合成效果卓越、读音精准、韵律自然、声音还原度高以及表现力强等优点。此外，用户可以选择开启字级别和音素级别的时间戳，用于生成字幕或驱动数字人的嘴型。
+  - 模型：`sambert-beth-v1`, `sambert-betty-v1`, `sambert-brian-v1`, `sambert-cally-v1`, `sambert-camila-v1`, `sambert-cindy-v1`, `sambert-clara-v1`, `sambert-donna-v1`, `sambert-eva-v1`, `sambert-hanna-v1`, `sambert-indah-v1`, `sambert-perla-v1`, `sambert-waan-v1`, `sambert-zhichu-v1`, `sambert-zhida-v1`, `sambert-zhide-v1`, `sambert-zhifei-v1`, `sambert-zhigui-v1`, `sambert-zhihao-v1`, `sambert-zhijia-v1`, `sambert-zhijing-v1`, `sambert-zhilun-v1`, `sambert-zhimao-v1`, `sambert-zhimiao-emo-v1`, `sambert-zhiming-v1`, `sambert-zhimo-v1`, `sambert-zhina-v1`, `sambert-zhinan-v1`, `sambert-zhiqi-v1`, `sambert-zhiqian-v1`, `sambert-zhiru-v1`, `sambert-zhishu-v1`, `sambert-zhishuo-v1`, `sambert-zhistella-v1`, `sambert-zhiting-v1`, `sambert-zhiwei-v1`, `sambert-zhixiang-v1`, `sambert-zhixiao-v1`, `sambert-zhiya-v1`, `sambert-zhiye-v1`, `sambert-zhiying-v1`, `sambert-zhiyuan-v1`, `sambert-zhiyue-v1`
+- [大模型声音复刻及声音设计](groups/voice-enrollment.json) — 大模型声音复刻服务依托先进的大模型技术进行特征提取，无需训练过程就可以完成声音的复刻。仅需提供极短的音频，即可迅速生成高度相似且听感自然的定制声音。 大模型声音设计使用FunAudioGen-VD模型…
+  - 模型：`voice-enrollment`
 
 ## 推理 `Reasoning` — 9 个家族
 
@@ -219,27 +246,6 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
   - 模型：`qwen3.7-max`, `qwen3.7-max-preview`
 - [Qwen3.8-Max](groups/qwen3.8-max.json) — Qwen3.8原生视觉语言系列Max模型，是通义千问迄今能力最强的旗舰模型，拥有2.4万亿参数，采用MoE架构，展现出与当前顶尖前沿模型相媲美的卓越性能，模型效果相较3.7系列显著提升。
   - 模型：`qwen3.8-max`, `qwen3.8-max-0902`
-
-## 语音合成 `TTS` — 9 个家族
-
-- [CosyVoice大模型](groups/cosyvoice.json) — 基于新一代生成式语音大模型，CosyVoice将文本理解和语音生成技术深度融合，能够精准解析并诠释各种文本内容，将其转化为如同真人发声般的自然语音，带来高度拟人化的自然语音合成体验。
-  - 模型：`cosyvoice-v2`, `cosyvoice-v3-flash`, `cosyvoice-v3-plus`, `cosyvoice-v3.5-flash`, `cosyvoice-v3.5-plus`
-- [MiniMax-Speech系列语音模型](groups/MiniMax-speech-market-place.json) — 由MiniMax提供的MiniMax-Speech系列语音模型API服务。
-  - 模型：`MiniMax/speech-02-hd`, `MiniMax/speech-02-turbo`, `MiniMax/speech-2.8-hd`, `MiniMax/speech-2.8-turbo`
-- [Qwen-Audio-3.1-TTS](groups/qwen-audio-3.1-tts.json) — Qwen-Audio-3.1-TTS-Flash是面向实时交互场景的高性能语音合成大模型，支持多种语言和方言，支持流式语音合成。该模型具有free-style指令遵循能力和细粒度标签控制能力，可更灵活…
-  - 模型：`qwen-audio-3.1-tts-flash`, `qwen-audio-3.1-tts-plus`
-- [Qwen-Audio-3.1-TTS-Next](groups/qwen-audio-3.1-tts-next.json) — qwen-audio-3.1-tts-next 是一款面向统一音频生成的 Audiogen 模型，不再局限于传统 TTS 的单一语音合成，而是能够围绕文本、时间戳和参考音频等输入，一次生成完整的音频内…
-  - 模型：`qwen-audio-3.1-tts-next`
-- [Qwen-声音复刻](groups/qwen-voice-enrollment.json) — 千问voice-enrollment模型是千问语音模型的声音复刻系列模型，仅需5s以上的音频，即可迅速复刻高相似度声音。结合qwen3-tts-vc-realtime模型使用，可将一个人的声音高保真复…
-  - 模型：`qwen-voice-enrollment`
-- [Qwen3-TTS-Flash](groups/qwen3-tts-flash.json) — Qwen3-TTS-Flash模型是通义实验室最新推出的离线语音合成大模型，不仅拥有17种高表现力的拟人音色，且能低延迟高稳定地合成音频；同时支持多种语言，方言，支持同一音色多语言输出。该模型经过海量…
-  - 模型：`qwen3-tts-flash`
-- [Qwen3-TTS-Flash-Realtime](groups/qwen3-tts-flash-realtime.json) — Qwen3-TTS-Flash-Realtime模型是通义实验室最新的实时语音合成大模型，不仅拥有17种高表现力的拟人音色，且能低延迟高稳定地实时合成音频；同时支持多种语言，方言，支持同一音色多语言输…
-  - 模型：`qwen3-tts-flash-realtime`
-- [Sambert语音合成](groups/sambert.json) — 提供高效的文字转语音服务。该技术具备推理速度快、合成效果卓越、读音精准、韵律自然、声音还原度高以及表现力强等优点。此外，用户可以选择开启字级别和音素级别的时间戳，用于生成字幕或驱动数字人的嘴型。
-  - 模型：`sambert-beth-v1`, `sambert-betty-v1`, `sambert-brian-v1`, `sambert-cally-v1`, `sambert-camila-v1`, `sambert-cindy-v1`, `sambert-clara-v1`, `sambert-donna-v1`, `sambert-eva-v1`, `sambert-hanna-v1`, `sambert-indah-v1`, `sambert-perla-v1`, `sambert-waan-v1`, `sambert-zhichu-v1`, `sambert-zhida-v1`, `sambert-zhide-v1`, `sambert-zhifei-v1`, `sambert-zhigui-v1`, `sambert-zhihao-v1`, `sambert-zhijia-v1`, `sambert-zhijing-v1`, `sambert-zhilun-v1`, `sambert-zhimao-v1`, `sambert-zhimiao-emo-v1`, `sambert-zhiming-v1`, `sambert-zhimo-v1`, `sambert-zhina-v1`, `sambert-zhinan-v1`, `sambert-zhiqi-v1`, `sambert-zhiqian-v1`, `sambert-zhiru-v1`, `sambert-zhishu-v1`, `sambert-zhishuo-v1`, `sambert-zhistella-v1`, `sambert-zhiting-v1`, `sambert-zhiwei-v1`, `sambert-zhixiang-v1`, `sambert-zhixiao-v1`, `sambert-zhiya-v1`, `sambert-zhiye-v1`, `sambert-zhiying-v1`, `sambert-zhiyuan-v1`, `sambert-zhiyue-v1`
-- [大模型声音复刻及声音设计](groups/voice-enrollment.json) — 大模型声音复刻服务依托先进的大模型技术进行特征提取，无需训练过程就可以完成声音的复刻。仅需提供极短的音频，即可迅速生成高度相似且听感自然的定制声音。 大模型声音设计使用FunAudioGen-VD模型…
-  - 模型：`voice-enrollment`
 
 ## 实时语音识别 `Realtime-ASR` — 5 个家族
 
@@ -280,6 +286,17 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
 - [Qwen3.8-Omni-Flash](groups/qwen3.8-omni-flash.json) — Qwen3.8-Omni-Flash 是面向多模态理解与实时交互的新一代全模态模型，支持文本、图像、音频和视频输入。模型具备百万级上下文窗口，支持深度思考、流式输出及 OpenAI 兼容接口。离线模式…
   - 模型：`qwen3.8-omni-flash`
 
+## Realtime-Chatting `Realtime-Chatting` — 4 个家族
+
+- [Qwen-Audio-3.0-Realtime](groups/qwen-audio-3.0-realtime.json) — 实时双工语音对话，兼顾低时延、自然交互与语音推理。Plus 效果优先，Flash 响应更快。
+  - 模型：`qwen-audio-3.0-realtime-flash`, `qwen-audio-3.0-realtime-plus`
+- [Qwen-Audio-3.1-Live](groups/qwen-audio-3.1-live.json) — 千问实时语音模型服务（Qwen-Audio-3.1-Live）是一款面向实时通话的下一代实时双工语音模型服务。服务采用前台语音模型与后台推理模型协同的架构，并支持按业务场景灵活配置前后台模型，兼顾复杂…
+  - 模型：`qwen-audio-3.1-live`
+- [Qwen-Audio-3.1-Realtime](groups/qwen-audio-3.1-realtime.json) — Qwen-Audio-3.1-Realtime 是新一代实时全双工语音大模型，进一步增强口语推理、多轮指令遵循、共情表达与角色扮演能力，兼顾智能应答与自然对话节奏。模型优化噪声拒识、多人对话理解与动态…
+  - 模型：`qwen-audio-3.1-realtime-flash`, `qwen-audio-3.1-realtime-plus`
+- [Qwen-Audio-4-Live](groups/qwen-audio-4-live.json) — 千问实时语音模型服务（Qwen-Audio-4-Live）是新一代原生全双工语音交互模型服务，全面升级模型智能、低时延双工交互与 Agentic 任务执行能力，带来更聪明、更自然、更能办事的“边听边说…
+  - 模型：`qwen-audio-4-live`
+
 ## 实时全模态 `Realtime-Omni` — 4 个家族
 
 - [Qwen3-Omni-Flash-Realtime](groups/qwen3-omni-flash-realtime.json) — Qwen3-Omni-Flash-Realtime多模态大模型的实时版，基于Thinker–Talker混合专家（MoE）架构，支持文本、图像、音频、视频的高效理解与语音生成能力，可进行119种语言文…
@@ -290,15 +307,6 @@ join：`models.jsonl[].family == families.jsonl[].slug == index.json.families[].
   - 模型：`qwen3.5-omni-plus-realtime`
 - [Qwen3.8-Omni-Flash-Realtime](groups/qwen3.8-omni-flash-realtime.json) — Qwen3.8-Omni-Flash-Realtime 通过多种实时协议提供音视频双工交互，面向智能硬件、机器人与实时交互 Agent。支持多通道音频输入与多种通道布局，视频表征可在细粒度与聚合之间按…
   - 模型：`qwen3.8-omni-flash-realtime`
-
-## Realtime-Chatting `Realtime-Chatting` — 3 个家族
-
-- [Qwen-Audio-3.0-Realtime](groups/qwen-audio-3.0-realtime.json) — 实时双工语音对话，兼顾低时延、自然交互与语音推理。Plus 效果优先，Flash 响应更快。
-  - 模型：`qwen-audio-3.0-realtime-flash`, `qwen-audio-3.0-realtime-plus`
-- [Qwen-Audio-3.1-Live](groups/qwen-audio-3.1-live.json) — 千问实时语音模型服务（Qwen-Audio-3.1-Live）是一款面向实时通话的下一代实时双工语音模型服务。服务采用前台语音模型与后台推理模型协同的架构，并支持按业务场景灵活配置前后台模型，兼顾复杂…
-  - 模型：`qwen-audio-3.1-live`
-- [Qwen-Audio-3.1-Realtime](groups/qwen-audio-3.1-realtime.json) — Qwen-Audio-3.1-Realtime 是新一代实时全双工语音大模型，进一步增强口语推理、多轮指令遵循、共情表达与角色扮演能力，兼顾智能应答与自然对话节奏。模型优化噪声拒识、多人对话理解与动态…
-  - 模型：`qwen-audio-3.1-realtime-flash`, `qwen-audio-3.1-realtime-plus`
 
 ## 多模态嵌入 `ME` — 2 个家族
 

@@ -30,6 +30,14 @@ POST`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/mul
 
 POST`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
 
+<a id="德国-法兰克福"></a>
+
+<a id="德国-法兰克福-h4"></a>
+
+#### 德国（法兰克福）
+
+POST`https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+
 <a id="请求头"></a>
 
 <a id="h-fl-hd"></a>
@@ -105,7 +113,7 @@ POST`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc
 待识别的音频数据，支持两种输入方式。
 
 -   **公网 URL**：传入可公开访问的音频文件地址，例如 `https://example.com/audio/sample.wav`。
--   **[Base64 Data URI](https://www.rfc-editor.org/rfc/rfc2397)**：传入与音频格式匹配的 MIME 类型和 Base64 编码的文件内容，例如 `data:audio/wav;base64,{BASE64_ENCODED_DATA}`。MP3 文件可使用 `audio/mpeg`。Base64 编码会增大数据体积，文件大小和时长限制见[音频规格](../model-user-guide/model-experience/speech-and-audio/speech-recognition/asr-model.md#asr_audio_spec02)。
+-   **[Base64 Data URI](https://www.rfc-editor.org/rfc/rfc2397)**：传入与音频格式匹配的 MIME 类型和 Base64 编码的文件内容，例如 `data:audio/wav;base64,{BASE64_ENCODED_DATA}`。MP3 文件可使用 `audio/mpeg`。Base64 编码会增大数据体积，文件大小和时长限制见[音频规格](../model-user-guide/model-experience/speech-and-audio/speech-recognition/non-realtime-speech-recognition-user-guide.md#usage-limits)。
 
 <a id="accordion-如何生成-base64-data-uri"></a>
 
@@ -167,11 +175,30 @@ public class Main {
 
 `format`string必填
 
-填写音频文件的实际格式，例如 `wav`、`mp3` 或 `opus`。支持的格式见[音频规格](../model-user-guide/model-experience/speech-and-audio/speech-recognition/asr-model.md#asr_audio_spec02)。
+填写音频文件的实际格式，例如 `wav`、`mp3` 或 `opus`。支持的格式见[音频规格](../model-user-guide/model-experience/speech-and-audio/speech-recognition/non-realtime-speech-recognition-user-guide.md#usage-limits)。
 
 `sample_rate`string可选
 
-音频采样率（Hz）。例如，16 kHz 音频填写 `16000`。支持的采样率见[音频规格](../model-user-guide/model-experience/speech-and-audio/speech-recognition/asr-model.md#asr_audio_spec02)。
+音频采样率（Hz）。例如，16 kHz 音频填写 `16000`。支持的采样率见[音频规格](../model-user-guide/model-experience/speech-and-audio/speech-recognition/non-realtime-speech-recognition-user-guide.md#usage-limits)。
+
+`acoustic_scene`string可选
+
+> **说明**
+>
+> 仅适用于 qwen-audio-4-asr。
+
+录音的声学场景。
+
+-   `far_field`（默认）：远场录音，例如会议室录音。
+-   `near_field`：近场录音，例如手机通话录音。
+
+`diarization_enabled`boolean可选
+
+> **说明**
+>
+> 仅适用于 qwen-audio-4-asr。
+
+是否开启说话人分离，默认为 `false`。设为 `true` 时，从 `sentences` 读取各句的转写文本和时间戳，通过 `speaker_id` 区分说话人。
 
 `speaker_diarization_enabled`boolean可选
 
@@ -185,7 +212,7 @@ public class Main {
 
 > **说明**
 >
-> 仅适用于 qwen-audio-3.1-asr-flash。
+> 仅适用于 qwen-audio-4-asr 和 qwen-audio-3.1-asr-flash。
 
 是否保留方言表达。
 
@@ -231,7 +258,7 @@ public class Main {
 -   `hr`: 克罗地亚语
 -   `sk`: 斯洛伐克语
 
-qwen-audio-3.1-asr-flash 还支持以下语言代码：
+qwen-audio-4-asr 和 qwen-audio-3.1-asr-flash 还支持以下语言代码：
 
 -   `tr`: 土耳其语
 -   `fa`: 波斯语
@@ -271,7 +298,7 @@ qwen-audio-3.1-asr-flash 还支持以下语言代码：
 
 适用于词汇已知且相对稳定、需要跨请求复用同一词表的场景。
 
-使用方法请参见[预编译热词](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_precompiled_h3)。
+使用方法请参见[预编译热词](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_precompiled_h3)、[支持的模型与地域](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#supported-models)。
 
 `vocabulary`object可选
 
@@ -292,13 +319,18 @@ qwen-audio-3.1-asr-flash 还支持以下语言代码：
 
 ## 响应参数
 
+> **说明**
+>
+> -   qwen-audio-4-asr 在响应顶层返回 `sentence` 和 `text`。开启说话人分离后，顶层还会返回 `sentences`。
+> -   qwen-audio-3.1-asr-flash 和 qwen-audio-3.0-asr-flash 在 `output` 中返回识别结果。
+
 `request_id`string
 
 本次请求的唯一标识。
 
 `output`object
 
-输出结果。
+qwen-audio-3.1-asr-flash 和 qwen-audio-3.0-asr-flash 的识别结果。
 
 `sentence`object
 
@@ -328,7 +360,7 @@ qwen-audio-3.1-asr-flash 还支持以下语言代码：
 
 > **说明**
 >
-> 仅 qwen-audio-3.1-asr-flash 支持说话人分离。
+> 以下返回规则适用于 qwen-audio-3.1-asr-flash。
 
 开启说话人分离时返回说话人编号；关闭时该字段可能缺省或为 `null`。
 
@@ -370,7 +402,7 @@ qwen-audio-3.1-asr-flash 还支持以下语言代码：
 
 > **说明**
 >
-> 仅 qwen-audio-3.1-asr-flash 支持说话人分离。
+> 以下返回规则适用于 qwen-audio-3.1-asr-flash。
 
 词对应的说话人编号。开启说话人分离时返回编号，未开启时为 `null`。
 
@@ -380,11 +412,8 @@ qwen-audio-3.1-asr-flash 还支持以下语言代码：
 
 `sentences`array\[object\]
 
-> **说明**
->
-> 仅适用于 qwen-audio-3.1-asr-flash。
-
-开启说话人分离时返回。包含当前及历史句子的识别结果，每个元素的结构与 `sentence` 相同。
+-   qwen-audio-4-asr 开启说话人分离后，返回各句的转写文本、说话人编号和时间戳。
+-   qwen-audio-3.1-asr-flash：开启说话人分离时返回。包含当前及历史句子的识别结果，每个元素的结构与 `sentence` 相同。
 
 `usage`object
 
@@ -392,6 +421,7 @@ qwen-audio-3.1-asr-flash 还支持以下语言代码：
 
 > **说明**
 >
+> -   qwen-audio-4-asr：按完整音频时长（`duration`，含静音）计费。`input_tokens` 仅统计上下文，`output_tokens` 固定为 0，`total_tokens` 等于 `input_tokens`。热词和上下文不计费。
 > -   qwen-audio-3.0-asr-flash 按音频时长（`duration`）计费。
 > -   qwen-audio-3.1-asr-flash 按输入和输出 Token（`input_tokens`、`output_tokens`）计费，同时返回 `duration` 和 `total_tokens`。
 
@@ -427,7 +457,7 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/mu
   -H "Content-Type: application/json" \
   -H "X-DashScope-SSE: disable" \
   --data '{
-  "model": "qwen-audio-3.1-asr-flash",
+  "model": "qwen-audio-4-asr",
   "input": {
     "messages": [
       {
@@ -452,41 +482,38 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/mu
 
 ```json
 {
-  "output": {
-    "sentence": {
-      "sentence_id": 1,
-      "begin_time": 120,
-      "end_time": 6228,
-      "text": "请把漆园项目的报告发给罗科，下周我们要上线悬枢系统。",
-      "channel_id": 0,
-      "sentence_end": true,
-      "words": [
-        {"begin_time": 120, "end_time": 600, "text": "请把", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 600, "end_time": 840, "text": "漆", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 840, "end_time": 1160, "text": "园", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 1160, "end_time": 1680, "text": "项目的", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 1680, "end_time": 2160, "text": "报告", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 2160, "end_time": 2600, "text": "发给", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 2600, "end_time": 2840, "text": "罗", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 2840, "end_time": 3480, "text": "科", "punctuation": "，", "fixed": true, "speaker_id": null},
-        {"begin_time": 3480, "end_time": 4000, "text": "下周", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 4000, "end_time": 4520, "text": "我们要", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 4520, "end_time": 5160, "text": "上线", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 5160, "end_time": 5360, "text": "悬", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 5360, "end_time": 5680, "text": "枢", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 5680, "end_time": 5880, "text": "系", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 5880, "end_time": 6228, "text": "统", "punctuation": "。", "fixed": true, "speaker_id": null}
-      ]
-    },
-    "text": "请把漆园项目的报告发给罗科，下周我们要上线悬枢系统。"
+  "sentence": {
+    "sentence_id": 1,
+    "begin_time": 360,
+    "end_time": 6228,
+    "text": "请把漆原项目的报告发给罗柯，下周我们要上线玄枢系统。",
+    "channel_id": 0,
+    "sentence_end": true,
+    "words": [
+      {"begin_time": 360, "end_time": 840, "text": "请把", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 840, "end_time": 1120, "text": "漆", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 1120, "end_time": 1440, "text": "原", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 1440, "end_time": 1920, "text": "项目的", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 1920, "end_time": 2320, "text": "报告", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 2320, "end_time": 2680, "text": "发给", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 2680, "end_time": 2920, "text": "罗", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 2920, "end_time": 3520, "text": "柯", "punctuation": "，", "fixed": true, "speaker_id": null},
+      {"begin_time": 3760, "end_time": 4240, "text": "下周", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 4240, "end_time": 4760, "text": "我们要", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 4760, "end_time": 5320, "text": "上线", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 5320, "end_time": 5560, "text": "玄", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 5560, "end_time": 5840, "text": "枢", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 5840, "end_time": 6034, "text": "系", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 6034, "end_time": 6228, "text": "统", "punctuation": "。", "fixed": true, "speaker_id": null}
+    ]
   },
+  "text": "请把漆原项目的报告发给罗柯，下周我们要上线玄枢系统。",
   "usage": {
     "duration": 6,
-    "input_tokens": 78,
-    "output_tokens": 16,
-    "total_tokens": 94
-  },
-  "request_id": "2e7a1ccb-766b-9d21-b2e4-762b52bdabab"
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0
+  }
 }
 ```
 
@@ -504,7 +531,7 @@ curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/serv
   -H "Content-Type: application/json" \
   -H "X-DashScope-SSE: enable" \
   --data '{
-  "model": "qwen-audio-3.1-asr-flash",
+  "model": "qwen-audio-4-asr",
   "input": {
     "messages": [
       {
@@ -528,9 +555,7 @@ curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/serv
 <a id="code-block-4"></a>
 
 ```text
-data:{"output":{"sentence":{"sentence_id":1,"begin_time":120,"end_time":null,"text":"请把漆园项目的报告发给罗科，下周我们要上线玄枢","channel_id":0,"sentence_end":false,"words":[{"begin_time":120,"end_time":600,"text":"请把","punctuation":"","fixed":false,"speaker_id":null},{"begin_time":600,"end_time":840,"text":"漆","punctuation":"","fixed":false,"speaker_id":null},{"begin_time":840,"end_time":1160,"text":"园","punctuation":"","fixed":false,"speaker_id":null},{"begin_time":1160,"end_time":1680,"text":"项目的","punctuation":"","fixed":false,"speaker_id":null},{"begin_time":1680,"end_time":2160,"text":"报告","punctuation":"","fixed":false,"speaker_id":null},{"begin_time":2160,"end_time":2600,"text":"发给","punctuation":"","fixed":false,"speaker_id":null},{"begin_time":2600,"end_time":2840,"text":"罗","punctuation":"","fixed":false,"speaker_id":null},{"begin_time":2840,"end_time":3480,"text":"科","punctuation":"，","fixed":false,"speaker_id":null},{"begin_time":3480,"end_time":4000,"text":"下周","punctuation":"","fixed":false,"speaker_id":null},{"begin_time":4000,"end_time":4520,"text":"我们要","punctuation":"","fixed":false,"speaker_id":null},{"begin_time":4520,"end_time":5160,"text":"上线","punctuation":"","fixed":false,"speaker_id":null},{"begin_time":5160,"end_time":5360,"text":"玄","punctuation":"","fixed":false,"speaker_id":null},{"begin_time":5360,"end_time":5680,"text":"枢","punctuation":"","fixed":false,"speaker_id":null}]},"text":"请把漆园项目的报告发给罗科，下周我们要上线玄枢"},"request_id":"72ab1a19-770d-90bb-87d5-013aa67cdf5d"}
-
-data:{"output":{"sentence":{"sentence_id":1,"begin_time":120,"end_time":6228,"text":"请把漆园项目的报告发给罗科，下周我们要上线玄枢系统。","channel_id":0,"sentence_end":true,"words":[{"begin_time":120,"end_time":600,"text":"请把","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":600,"end_time":840,"text":"漆","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":840,"end_time":1160,"text":"园","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":1160,"end_time":1680,"text":"项目的","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":1680,"end_time":2160,"text":"报告","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":2160,"end_time":2600,"text":"发给","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":2600,"end_time":2840,"text":"罗","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":2840,"end_time":3480,"text":"科","punctuation":"，","fixed":true,"speaker_id":null},{"begin_time":3480,"end_time":4000,"text":"下周","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":4000,"end_time":4520,"text":"我们要","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":4520,"end_time":5160,"text":"上线","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":5160,"end_time":5360,"text":"玄","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":5360,"end_time":5680,"text":"枢","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":5680,"end_time":5880,"text":"系","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":5880,"end_time":6228,"text":"统","punctuation":"。","fixed":true,"speaker_id":null}]},"text":"请把漆园项目的报告发给罗科，下周我们要上线玄枢系统。"},"usage":{"duration":6,"input_tokens":78,"output_tokens":16,"total_tokens":94},"request_id":"72ab1a19-770d-90bb-87d5-013aa67cdf5d"}
+data:{"sentence":{"sentence_id":1,"begin_time":360,"end_time":6228,"text":"请把漆原项目的报告发给罗柯，下周我们要上线玄枢系统。","channel_id":0,"sentence_end":true,"words":[{"begin_time":360,"end_time":840,"text":"请把","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":840,"end_time":1120,"text":"漆","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":1120,"end_time":1440,"text":"原","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":1440,"end_time":1920,"text":"项目的","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":1920,"end_time":2320,"text":"报告","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":2320,"end_time":2680,"text":"发给","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":2680,"end_time":2920,"text":"罗","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":2920,"end_time":3520,"text":"柯","punctuation":"，","fixed":true,"speaker_id":null},{"begin_time":3760,"end_time":4240,"text":"下周","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":4240,"end_time":4760,"text":"我们要","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":4760,"end_time":5320,"text":"上线","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":5320,"end_time":5560,"text":"玄","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":5560,"end_time":5840,"text":"枢","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":5840,"end_time":6034,"text":"系","punctuation":"","fixed":true,"speaker_id":null},{"begin_time":6034,"end_time":6228,"text":"统","punctuation":"。","fixed":true,"speaker_id":null}]},"text":"请把漆原项目的报告发给罗柯，下周我们要上线玄枢系统。","usage":{"duration":6,"input_tokens":0,"output_tokens":0,"total_tokens":0}}
 ```
 
 <a id="携带上下文"></a>
@@ -547,7 +572,7 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/mu
   -H "Content-Type: application/json" \
   -H "X-DashScope-SSE: disable" \
   --data '{
-  "model": "qwen-audio-3.1-asr-flash",
+  "model": "qwen-audio-4-asr",
   "input": {
     "messages": [
       {
@@ -590,51 +615,143 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/mu
 
 ```json
 {
-  "output": {
-    "sentence": {
-      "sentence_id": 1,
-      "begin_time": 120,
-      "end_time": 6228,
-      "text": "请把祺元项目的报告发给洛柯，下周我们要上线璇枢系统。",
-      "channel_id": 0,
-      "sentence_end": true,
-      "words": [
-        {"begin_time": 120, "end_time": 600, "text": "请把", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 600, "end_time": 840, "text": "祺", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 840, "end_time": 1160, "text": "元", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 1160, "end_time": 1680, "text": "项目的", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 1680, "end_time": 2160, "text": "报告", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 2160, "end_time": 2600, "text": "发给", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 2600, "end_time": 2840, "text": "洛", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 2840, "end_time": 3480, "text": "柯", "punctuation": "，", "fixed": true, "speaker_id": null},
-        {"begin_time": 3480, "end_time": 4000, "text": "下周", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 4000, "end_time": 4520, "text": "我们要", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 4520, "end_time": 5160, "text": "上线", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 5160, "end_time": 5360, "text": "璇", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 5360, "end_time": 5680, "text": "枢", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 5680, "end_time": 5880, "text": "系", "punctuation": "", "fixed": true, "speaker_id": null},
-        {"begin_time": 5880, "end_time": 6228, "text": "统", "punctuation": "。", "fixed": true, "speaker_id": null}
-      ]
-    },
-    "text": "请把祺元项目的报告发给洛柯，下周我们要上线璇枢系统。"
+  "sentence": {
+    "sentence_id": 1,
+    "begin_time": 360,
+    "end_time": 6228,
+    "text": "请把祺元项目的报告发给洛柯，下周我们要上线璇枢系统。",
+    "channel_id": 0,
+    "sentence_end": true,
+    "words": [
+      {"begin_time": 360, "end_time": 840, "text": "请把", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 840, "end_time": 1120, "text": "祺", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 1120, "end_time": 1440, "text": "元", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 1440, "end_time": 1920, "text": "项目的", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 1920, "end_time": 2320, "text": "报告", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 2320, "end_time": 2680, "text": "发给", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 2680, "end_time": 2920, "text": "洛", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 2920, "end_time": 3520, "text": "柯", "punctuation": "，", "fixed": true, "speaker_id": null},
+      {"begin_time": 3760, "end_time": 4240, "text": "下周", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 4240, "end_time": 4760, "text": "我们要", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 4760, "end_time": 5320, "text": "上线", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 5320, "end_time": 5560, "text": "璇", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 5560, "end_time": 5840, "text": "枢", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 5840, "end_time": 6034, "text": "系", "punctuation": "", "fixed": true, "speaker_id": null},
+      {"begin_time": 6034, "end_time": 6228, "text": "统", "punctuation": "。", "fixed": true, "speaker_id": null}
+    ]
   },
+  "text": "请把祺元项目的报告发给洛柯，下周我们要上线璇枢系统。",
   "usage": {
     "duration": 6,
-    "input_tokens": 100,
-    "output_tokens": 16,
-    "total_tokens": 116
-  },
-  "request_id": "062cc295-fa5d-92dd-a3ec-5d56d34a4e1e"
+    "input_tokens": 22,
+    "output_tokens": 0,
+    "total_tokens": 22
+  }
 }
 ```
 
-<a id="说话人分离"></a>
+<a id="分角色转写"></a>
 
-<a id="说话人分离-h4"></a>
+<a id="分角色转写-h4"></a>
 
-#### 说话人分离
+#### 分角色转写
+
+<a id="sec-tabs-3"></a>
+
+<a id="qwen-audio-4-asr"></a>
+
+<a id="qwen-audio-4-asr-h4"></a>
+
+#### qwen-audio-4-asr
 
 <a id="code-block-7"></a>
+
+```bash
+curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation" \
+  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "X-DashScope-SSE: disable" \
+  --data '{
+  "model": "qwen-audio-4-asr",
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_audio",
+            "input_audio": {"data": "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav"}
+          }
+        ]
+      }
+    ]
+  },
+  "parameters": {
+    "format": "wav",
+    "diarization_enabled": true,
+    "acoustic_scene": "far_field"
+  }
+}'
+```
+
+<a id="code-block-8"></a>
+
+```json
+{
+  "sentence": {
+    "sentence_id": 1,
+    "begin_time": 0,
+    "end_time": 6000,
+    "text": "请把漆原项目的报告发给罗柯，下周我们要上线玄枢系统。",
+    "channel_id": 0,
+    "speaker_id": 0,
+    "sentence_end": true,
+    "words": [
+      {"begin_time": 0, "end_time": 461, "text": "请把", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 461, "end_time": 692, "text": "漆", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 692, "end_time": 923, "text": "原", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 923, "end_time": 1615, "text": "项目的", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 1615, "end_time": 2076, "text": "报告", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 2076, "end_time": 2538, "text": "发给", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 2538, "end_time": 2769, "text": "罗", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 2769, "end_time": 3230, "text": "柯", "punctuation": "，", "fixed": true, "speaker_id": 0},
+      {"begin_time": 3230, "end_time": 3692, "text": "下周", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 3692, "end_time": 4384, "text": "我们要", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 4384, "end_time": 4846, "text": "上线", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 4846, "end_time": 5076, "text": "玄", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 5076, "end_time": 5307, "text": "枢", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 5307, "end_time": 5538, "text": "系", "punctuation": "", "fixed": true, "speaker_id": 0},
+      {"begin_time": 5538, "end_time": 6000, "text": "统", "punctuation": "。", "fixed": true, "speaker_id": 0}
+    ]
+  },
+  "text": "请把漆原项目的报告发给罗柯，下周我们要上线玄枢系统。",
+  "sentences": [
+    {
+      "sentence_id": 1,
+      "begin_time": 0,
+      "end_time": 6000,
+      "text": "请把漆原项目的报告发给罗柯，下周我们要上线玄枢系统。",
+      "channel_id": 0,
+      "speaker_id": 0,
+      "sentence_end": true
+    }
+  ],
+  "usage": {
+    "duration": 6,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0
+  }
+}
+```
+
+<a id="qwen-audio-3-1-asr-flash"></a>
+
+<a id="qwen-audio-3-1-asr-flash-h4"></a>
+
+#### qwen-audio-3.1-asr-flash
+
+<a id="code-block-9"></a>
 
 ```bash
 curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation" \
@@ -664,7 +781,7 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/mu
 }'
 ```
 
-<a id="code-block-8"></a>
+<a id="code-block-10"></a>
 
 ```json
 {

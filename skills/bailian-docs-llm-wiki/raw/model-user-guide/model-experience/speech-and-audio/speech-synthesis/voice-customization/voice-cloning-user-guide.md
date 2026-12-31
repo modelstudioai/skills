@@ -62,7 +62,7 @@ source_url: https://help.aliyun.com/zh/model-studio/voice-cloning-user-guide
 
 > **说明**
 >
-> Qwen-Audio-TTS / Qwen-Audio-Realtime / CosyVoice 的复刻音色在创建时绑定到 `target_model`，不能跨模型使用。如需让多个模型使用同一段音频的声音，应为每个模型分别创建音色。
+> Qwen-Audio-TTS / Qwen-Audio-Realtime / Qwen-Audio-Live / CosyVoice 的复刻音色在创建时绑定到 `target_model`，不能跨模型使用。如需让多个模型使用同一段音频的声音，应为每个模型分别创建音色。
 >
 > <a id="vc05_q1_h3"></a>
 
@@ -77,6 +77,12 @@ source_url: https://help.aliyun.com/zh/model-studio/voice-cloning-user-guide
 <a id="qat_vc_h3"></a>
 
 <a id="vc03_cosy_h3"></a>
+
+<a id="qwen-tts4-cloning"></a>
+
+**选择音色和韵律 (qwen-audio-4-tts)**
+
+创建两个复刻音色时，将 `target_model` 设为 qwen-audio-4-tts。要使用 A 的音色和 B 的韵律，建议将 `voice` 和 `speaker_timbre` 都设为 A 的 ID，将 `speaker_prosody` 设为 B 的 ID，并将 `speech_mode` 设为 `similarity`。即使指定了两个参考音色，`voice` 仍为必填参数。
 
 Qwen-Audio-TTS 和 CosyVoice 使用相同的音色创建和基础合成流程。以下以 qwen-audio-3.1-tts-plus 为例。
 
@@ -323,6 +329,83 @@ else:
 }
 ```
 
+<a id="qwen-audio-live"></a>
+
+<a id="qwen-audio-live-h4"></a>
+
+#### Qwen-Audio-Live
+
+<a id="qal_vc_h3"></a>
+
+**创建并查询音色**
+
+以下示例在华北2（北京）地域通过 HTTP API 为 qwen-audio-4-live 创建音色。如需使用自己的录音，请将 `audio` 的值替换为录音的公网 URL。
+
+<a id="code-block-8"></a>
+
+```python
+import os
+import time
+
+import requests
+
+workspace_id = "YOUR_WORKSPACE_ID"
+url = f"https://{workspace_id}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/customization"
+headers = {"Authorization": f"Bearer {os.environ['DASHSCOPE_API_KEY']}"}
+
+
+def request_voice(action, **params):
+    response = requests.post(
+        url,
+        headers=headers,
+        json={"model": "voice-enrollment", "input": {"action": action, **params}},
+        timeout=60,
+    )
+    response.raise_for_status()
+    return response.json()["output"]
+
+
+voice_id = request_voice(
+    "create_voice",
+    target_model="qwen-audio-4-live",
+    prefix="mylive",
+    audio="https://dashscope.oss-cn-beijing.aliyuncs.com/samples/audio/cosyvoice/cosyvoice-zeroshot-sample.wav",
+)["voice_id"]
+print(f"voice_id: {voice_id}")
+
+for _ in range(30):
+    status = request_voice("query_voice", voice_id=voice_id)["status"]
+    if status == "OK":
+        print("音色已就绪")
+        break
+    if status != "DEPLOYING":
+        raise RuntimeError(f"音色状态异常：{status}")
+    time.sleep(1)
+else:
+    raise TimeoutError(f"音色尚未就绪，请稍后使用 {voice_id} 再次查询")
+```
+
+**在 Live 会话中使用音色**
+
+音色状态为 `OK` 后，在创建音色的业务空间中连接 qwen-audio-4-live。发送 `session.update` 时，将 `session.voice` 设为上一步返回的 `voice_id`，替换示例中的 `VOICE_ID`。
+
+<a id="code-block-9"></a>
+
+```json
+{
+  "type": "session.update",
+  "event_id": "evt_voice",
+  "session": {
+    "model": "beta",
+    "voice": "VOICE_ID",
+    "delegation": {"type": "none"},
+    "instructions": "你是口算陪练。用简短的中文回答，数数时逐个读出数字。听不清时请用户重复，不猜测题目。"
+  }
+}
+```
+
+要运行[完整对话示例](../../speech-to-speech/qwen-audio-live.md#live-first-session)，将其中的 `zhixia` 替换为复刻音色 ID。
+
 <a id="minimax"></a>
 
 <a id="minimax-h4"></a>
@@ -335,7 +418,7 @@ MiniMax 通过 HTTP API 创建音色，并支持非实时语音合成。
 
 **创建音色**：用 `voice_id` 指定新音色的 ID，`audio_url` 指定可访问的音频 URL，`text` 指定试听文本。请求返回试听音频，费用见[计费说明](#vc07_billing_h3)。
 
-<a id="code-block-8"></a>
+<a id="code-block-10"></a>
 
 ```bash
 curl -X POST 'https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation' \
@@ -354,7 +437,7 @@ curl -X POST 'https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-gen
 
 **合成语音**：将创建时指定的 `voice_id` 传入 `voice_setting.voice_id`。
 
-<a id="code-block-9"></a>
+<a id="code-block-11"></a>
 
 ```bash
 curl -X POST "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation" \
@@ -387,6 +470,7 @@ curl -X POST "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-gen
 -   **Qwen-Audio-TTS**：[WebSocket 接入](../../../../../_short/qwen-audio-tts-websocket-api-6f9e2d20cf04ea96.md)、[AOQ 接入](../../../../../model-api-reference/realtime-api-directory/realtime-tts-model-apis/qwen-audio-tts-api/qwen-audio-tts-aoq-access.md)
 -   **CosyVoice**：[WebSocket 接入](../../../../../_short/cosyvoice-websocket-api-5929268331632771.md)、[AOQ 接入](../../../../../_short/cosyvoice-aoq-access-c0e8e4035486f433.md)
 -   **Qwen-Audio-Realtime**：[WebSocket 接入](../../../../../model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-websocket-access.md)、[WebRTC 接入](../../../../../model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-webrtc-access.md)、[AOQ 接入](../../../../../model-api-reference/realtime-api-directory/audio-realtime-api-directory/audio-realtime-aoq-access.md)
+-   **Qwen-Audio-Live**：[WebSocket 接入](../../../../../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)、[WebRTC 接入](../../../../../_short/qwen-audio-live-webrtc-access-2a873a21a2d29a3b.md)、[AOQ 接入](../../../../../_short/qwen-audio-live-aoq-access-7fc752b6a8e53044.md)
 -   **MiniMax**：[非实时语音合成 API 参考](../../../../../_short/minimax-synchronous-speech-synthesis-api-cddb40af595ff320.md)
 
 <a id="音频要求"></a>
@@ -497,6 +581,8 @@ Qwen-Audio-TTS、Qwen-Audio-Realtime 和 CosyVoice 使用相同的音色查询�
 
 创建的音色默认长期有效。保存音色 ID，需要时可通过查询接口确认音色是否可用。
 
+查询或删除 qwen-audio-4-live 的复刻音色时，在[音色复刻 HTTP API](../../../../../_short/voice-clone-design-http-api-b6a5abbe2d5d2730.md#h3-create-enrollment) 中传入 `input.voice_id`。将 `input.action` 设为 `query_voice` 可查询音色状态，设为 `delete_voice` 可删除音色。
+
 > **说明**
 >
 > MiniMax 的音色查询与删除请参见[声音管理](https://help.aliyun.com/zh/model-studio/sound-management)。
@@ -515,9 +601,11 @@ Qwen-Audio-TTS、Qwen-Audio-Realtime 和 CosyVoice 使用相同的音色查询�
 
 #### 华北2（北京）
 
--   **Qwen-Audio-TTS**：qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
+-   **Qwen-Audio-TTS**：qwen-audio-4-tts、qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
     
 -   **Qwen-Audio-Realtime**：qwen-audio-3.1-realtime-plus、qwen-audio-3.1-realtime-flash、qwen-audio-3.0-realtime-plus、qwen-audio-3.0-realtime-flash
+    
+-   **Qwen-Audio-Live**：qwen-audio-4-live
     
 -   **CosyVoice**：cosyvoice-v3.5-plus、cosyvoice-v3.5-flash、cosyvoice-v3-plus、cosyvoice-v3-flash、cosyvoice-v2
     
@@ -530,7 +618,9 @@ Qwen-Audio-TTS、Qwen-Audio-Realtime 和 CosyVoice 使用相同的音色查询�
 
 #### 新加坡
 
--   **Qwen-Audio-TTS**：qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
+-   **Qwen-Audio-TTS**：qwen-audio-4-tts、qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
+    
+-   **Qwen-Audio-Live**：qwen-audio-4-live
     
 -   **CosyVoice**：cosyvoice-v3-plus、cosyvoice-v3-flash
     
@@ -558,6 +648,8 @@ Qwen-Audio-TTS、Qwen-Audio-Realtime 和 CosyVoice 使用相同的音色查询�
 ## 计费说明
 
 -   **Qwen-Audio-TTS / Qwen-Audio-Realtime / CosyVoice**：创建音色免费。使用复刻音色合成语音或进行实时语音对话时，按目标模型计费。具体费用请参见[模型计费](../../../../test-1/model-pricing.md)。
+    
+-   **Qwen-Audio-Live**：实时语音对话费用见[模型调用计费](../../../../test-1/model-pricing.md#qwen-audio-live-pricing)。
     
 -   **MiniMax**：音色复刻本身不计费。复刻请求生成的试听音频按同步语音合成单价计费；首次使用复刻音色进行语音合成时，扣除 9.9 元音色解锁费用，且无免费额度。
     

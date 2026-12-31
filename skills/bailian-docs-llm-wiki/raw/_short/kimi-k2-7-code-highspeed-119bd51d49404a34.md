@@ -6,6 +6,10 @@ source_url: https://help.aliyun.com/zh/model-studio/kimi-k2-7-code-highspeed
 
 K2.7 Code高速版与普通版是同一个模型，但输出速度约为普通版的 5-6 倍，常规编程场景下（取输入长度中位数）输出速度约 180 Token/s，短上下文场景可达 260 Token/s ，带来更极致的编程体验。
 
+> **警告**
+>
+> 月之暗面直供的 kimi/kimi-k2.7-code-highspeed 将于 **2027 年 1 月 1 日** 下线。建议在下线前切换至 Kimi-K3.2 或其他模型。
+
 <a id="推理服务供应商"></a>
 
 <a id="h-490b2834e6"></a>

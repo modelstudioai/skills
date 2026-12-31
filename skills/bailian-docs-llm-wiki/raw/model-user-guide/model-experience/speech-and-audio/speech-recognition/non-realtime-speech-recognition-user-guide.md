@@ -28,7 +28,7 @@ source_url: https://help.aliyun.com/zh/model-studio/non-realtime-speech-recognit
 
 | 使用场景 | 推荐模型 | 调用方式 |
 | --- | --- | --- |
-| 5 分钟以内的短音频，需要直接获取结果 | [qwen-audio-3.1-asr-flash](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash) | 同步调用，可选择 SSE 流式输出。 |
+| 5 分钟以内的短音频，需要直接获取结果 | [qwen-audio-4-asr](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-4-asr?serviceSite=asia-pacific-china) | 同步调用，可选择 SSE 流式输出。 |
 | 长录音，或需要异步处理的音视频文件 | [qwen-audio-3.1-asr-flash-filetrans](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash-filetrans) | 提交异步任务，完成后下载转写结果。 |
 
 <a id="开始使用"></a>
@@ -39,7 +39,7 @@ source_url: https://help.aliyun.com/zh/model-studio/non-realtime-speech-recognit
 
 ## 开始使用
 
-在控制台[获取 API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)，并配置 `DASHSCOPE_API_KEY` 环境变量。
+将 `{WorkspaceId}` 替换为[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。
 
 以下示例使用公网可访问的 16 kHz、单声道 WAV [示例音频](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav)。
 
@@ -51,7 +51,7 @@ source_url: https://help.aliyun.com/zh/model-studio/non-realtime-speech-recognit
 
 #### Qwen-Audio-ASR
 
-示例使用 qwen-audio-3.1-asr-flash，一次提交完整音频，在当前请求中获取最终识别结果。
+示例使用 qwen-audio-4-asr，一次提交完整音频，在当前请求中获取最终识别结果。
 
 <a id="fig-code-group"></a>
 
@@ -68,7 +68,7 @@ curl \
   -H "Content-Type: application/json" \
   -H "X-DashScope-SSE: disable" \
   -d '{
-  "model": "qwen-audio-3.1-asr-flash",
+  "model": "qwen-audio-4-asr",
   "input": {
     "messages": [
       {
@@ -104,7 +104,7 @@ from urllib.request import Request, urlopen
 
 api_url = "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1"
 body = {
-    "model": "qwen-audio-3.1-asr-flash",
+    "model": "qwen-audio-4-asr",
     "input": {
         "messages": [
             {
@@ -135,7 +135,7 @@ request = Request(
 )
 with urlopen(request) as response:
     result = json.load(response)
-print(result["output"]["text"])
+print(result["text"])
 ```
 
 <a id="qwen-audio-asr-filetrans"></a>
@@ -328,8 +328,10 @@ for item in result["output"]["results"]:
 
 ### 处理识别结果
 
--   **同步识别**：Qwen-Audio-ASR 的 `output.text` 是当前累计的完整文本，`output.sentence` 是当前句子的详细结果。保存完整转写时读取 `output.text`。
+-   **同步识别**
     
+    -   使用 qwen-audio-4-asr 时，从顶层 `text` 读取转写文本，从 `sentence` 读取当前句详情。
+    -   qwen-audio-3.1-asr-flash 和 qwen-audio-3.0-asr-flash 的 `output.text` 是当前累计的完整文本，`output.sentence` 是当前句子的详细结果。保存完整转写时读取 `output.text`。
 -   **异步转写**：任务成功后，下载结果文件，读取 `transcripts[].text` 获取各声道的完整文本；需要字幕或音频定位时，读取 `transcripts[].sentences` 及其中的 `words`。
     
 -   **时间戳**：句子和字词中的 `begin_time`、`end_time` 以毫秒表示音频中的起止位置；任务查询结果中的 `end_time` 则是任务完成的日期时间。
@@ -355,7 +357,7 @@ for item in result["output"]["results"]:
 
 流式输出在提交完整音频后，通过 SSE 分次返回识别结果，便于在整段音频识别完成前展示转写进度。
 
-qwen-audio-3.1-asr-flash、Fun-ASR-Flash 和 Qwen3-ASR-Flash 支持流式输出。Qwen-Audio-ASR-Filetrans、Fun-ASR、Qwen3-ASR-Filetrans 和 Paraformer 等异步转写模型在任务完成后提供结果文件，不支持 SSE 流式输出。
+qwen-audio-4-asr、qwen-audio-3.1-asr-flash、Fun-ASR-Flash 和 Qwen3-ASR-Flash 支持流式输出。Qwen-Audio-ASR-Filetrans、Fun-ASR、Qwen3-ASR-Filetrans 和 Paraformer 等异步转写模型在任务完成后提供结果文件，不支持 SSE 流式输出。
 
 > **重要**
 >
@@ -363,6 +365,7 @@ qwen-audio-3.1-asr-flash、Fun-ASR-Flash 和 Qwen3-ASR-Flash 支持流式输出�
 
 | 模型 | 启用方式 | 结果处理与注意事项 |
 | --- | --- | --- |
+| qwen-audio-4-asr | `X-DashScope-SSE: enable` | 从顶层 `text` 读取转写文本。开启说话人分离后，从 `sentences` 读取各句的说话人和时间戳。 |
 | qwen-audio-3.1-asr-flash | `X-DashScope-SSE: enable` | `output.text` 是累计文本，收到更新时替换已有内容。短音频可能只返回一次结果。未开启说话人分离时，词级时间戳在 `output.sentence.words[i].fixed` 为 `true` 后固定；开启后读取 `output.sentences` 中当前及历史句子的结果。 |
 | Qwen3-ASR-Flash | OpenAI 兼容 API：`stream: true`。原生 HTTP API：`X-DashScope-SSE: enable`。 | OpenAI 兼容响应中的 `choices[].delta.content` 为增量文本，按返回顺序拼接。 |
 | Fun-ASR-Flash | `X-DashScope-SSE: enable` | Fun-ASR-Flash 在音频不少于 1 分钟时分次返回结果。 |
@@ -385,9 +388,15 @@ qwen-audio-3.1-asr-flash、Fun-ASR-Flash 和 Qwen3-ASR-Flash 支持流式输出�
 
 ### 文本润色与方言表达
 
-qwen-audio-3.1-asr-flash 支持原生文本润色，可整理口语中的语气词、重复和自我纠正，提高转写文本的可读性。
+qwen-audio-4-asr 和 qwen-audio-3.1-asr-flash 支持原生文本润色，可整理口语中的语气词、重复和自我纠正，提高转写文本的可读性。
 
-qwen-audio-3.1-asr-flash 和 qwen-audio-3.1-asr-flash-filetrans 默认将方言转写为普通话文本。需要保留方言特有表达时，设置 `keep_dialect: true`。
+qwen-audio-4-asr、qwen-audio-3.1-asr-flash 和 qwen-audio-3.1-asr-flash-filetrans 默认将方言转写为普通话文本。需要保留方言特有表达时，设置 `keep_dialect: true`。
+
+<a id="设置声学场景"></a>
+
+### 设置声学场景
+
+qwen-audio-4-asr：根据录音场景设置 `acoustic_scene`。会议室等远场录音使用 `far_field`（默认值），手机通话等近场录音使用 `near_field`。
 
 <a id="说话人分离"></a>
 
@@ -399,6 +408,7 @@ qwen-audio-3.1-asr-flash 和 qwen-audio-3.1-asr-flash-filetrans 默认将方言�
 
 | 模型 | 开启方式 | 结果位置 |
 | --- | --- | --- |
+| qwen-audio-4-asr | `diarization_enabled: true` | `sentences[].speaker_id` |
 | qwen-audio-3.1-asr-flash | `speaker_diarization_enabled: true` | `output.sentences[].speaker_id` |
 | Qwen-Audio-ASR-Filetrans、Fun-ASR、Paraformer | `diarization_enabled: true` | `transcripts[].sentences[].speaker_id` |
 
@@ -454,7 +464,7 @@ qwen-audio-3.1-asr-flash 和 qwen-audio-3.1-asr-flash-filetrans 默认将方言�
 
 #### 华北2（北京）
 
--   **Qwen-Audio-ASR：**qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash
+-   **Qwen-Audio-ASR：**qwen-audio-4-asr、qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash
 -   **Qwen-Audio-ASR-Filetrans：**qwen-audio-3.1-asr-flash-filetrans、qwen-audio-3.0-asr-flash-filetrans
 -   **Qwen3-ASR-Flash：**qwen3-asr-flash（稳定版）
 -   **Qwen3-ASR-Filetrans：**qwen3-asr-flash-filetrans（稳定版）
@@ -468,7 +478,7 @@ qwen-audio-3.1-asr-flash 和 qwen-audio-3.1-asr-flash-filetrans 默认将方言�
 
 #### 新加坡
 
--   **Qwen-Audio-ASR：**qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash
+-   **Qwen-Audio-ASR：**qwen-audio-4-asr、qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash
 -   **Qwen-Audio-ASR-Filetrans：**qwen-audio-3.1-asr-flash-filetrans、qwen-audio-3.0-asr-flash-filetrans
 -   **Qwen3-ASR-Flash：**qwen3-asr-flash（稳定版）
 -   **Qwen3-ASR-Filetrans：**qwen3-asr-flash-filetrans（稳定版）
@@ -482,6 +492,16 @@ qwen-audio-3.1-asr-flash 和 qwen-audio-3.1-asr-flash-filetrans 默认将方言�
 #### 美国（弗吉尼亚）
 
 **Qwen3-ASR-Flash：**qwen3-asr-flash（稳定版）
+
+<a id="德国-法兰克福"></a>
+
+<a id="德国-法兰克福-h4"></a>
+
+#### 德国（法兰克福）
+
+部署范围：欧盟
+
+-   **Qwen-Audio-ASR：**qwen-audio-4-asr
 
 <a id="使用限制"></a>
 
@@ -499,7 +519,7 @@ qwen-audio-3.1-asr-flash 和 qwen-audio-3.1-asr-flash-filetrans 默认将方言�
 
 | 模型 | 输入方式 | 音频格式 | 采样率 | 文件大小与时长 |
 | --- | --- | --- | --- | --- |
-| qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash | URL 或 Base64 Data URI，单次 1 个 | `aac`、`amr`、`avi`、`flac`、`flv`、`m4a`、`mkv`、`mov`、`mp3`、`mp4`、`mpeg`、`ogg`、`opus`、`wav`、`webm`、`wma`、`wmv` | 任意 | ≤2 GB；≤5 分钟 |
+| qwen-audio-4-asr、qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash | URL 或 Base64 Data URI，单次 1 个 | `aac`、`amr`、`avi`、`flac`、`flv`、`m4a`、`mkv`、`mov`、`mp3`、`mp4`、`mpeg`、`ogg`、`opus`、`wav`、`webm`、`wma`、`wmv` | 任意 | 时长 ≤5 分钟。使用 URL 时，文件大小 ≤2 GB。使用 Base64 时，请求体大小 ≤10 MB。 |
 | qwen-audio-3.1-asr-flash-filetrans、qwen-audio-3.0-asr-flash-filetrans | 公网可访问的文件 URL，单次 1 个 | `aac`、`amr`、`avi`、`flac`、`flv`、`m4a`、`mkv`、`mov`、`mp3`、`mp4`、`mpeg`、`ogg`、`opus`、`wav`、`webm`、`wma`、`wmv` | 任意 | ≤2 GB；≤12 小时 |
 | qwen3-asr-flash | URL 或 Base64 Data URI，单次 1 个 | `aac`、`amr`、`avi`、`aiff`、`flac`、`flv`、`mkv`、`mp3`、`mpeg`、`ogg`、`opus`、`wav`、`webm`、`wma`、`wmv` | PCM 为 16 kHz；其他格式任意，服务端重采样为 16 kHz | ≤10 MB；≤5 分钟 |
 | qwen3-asr-flash-filetrans | 公网可访问的文件 URL，单次 1 个 | `aac`、`amr`、`avi`、`flac`、`flv`、`m4a`、`mkv`、`mov`、`mp3`、`mp4`、`mpeg`、`ogg`、`opus`、`wav`、`webm`、`wma`、`wmv` | PCM 为 16 kHz；其他格式任意，服务端重采样为 16 kHz | ≤2 GB；≤12 小时 |

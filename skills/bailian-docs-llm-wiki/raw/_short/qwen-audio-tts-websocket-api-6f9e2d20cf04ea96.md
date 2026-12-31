@@ -130,7 +130,7 @@ WebSocket`wss://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api-ws/v1/inference
 
 ## 示例代码
 
-以下示例使用通用 WebSocket 库直接发送协议事件，使用 `qwen-audio-3.1-tts-flash` 和音色 `longanhuan_v3.1`。先[获取 API Key](../model-api-reference/preparations/get-api-key.md)并配置 `DASHSCOPE_API_KEY` 环境变量，将 `{WorkspaceId}` 替换为对应地域的业务空间 ID；使用其他地域时同时替换接口地址和 API Key。
+以下示例使用通用 WebSocket 库直接发送协议事件，使用 `qwen-audio-4-tts` 和音色 `longanhuan_v4`。先[获取 API Key](../model-api-reference/preparations/get-api-key.md)并配置 `DASHSCOPE_API_KEY` 环境变量，将 `{WorkspaceId}` 替换为对应地域的业务空间 ID；使用其他地域时同时替换接口地址和 API Key。
 
 <a id="sec-tabs-2"></a>
 
@@ -223,7 +223,7 @@ public class TTSWebSocketClient extends WebSocketClient {
 
         // 发送run-task事件
         // 如果enable_ssml设为true，只允许发送一次continue-task事件，否则会报错“Text request limit violated, expected 1.”
-        String runTaskCommand = "{ \"header\": { \"action\": \"run-task\", \"task_id\": \"" + taskId + "\", \"streaming\": \"duplex\" }, \"payload\": { \"task_group\": \"audio\", \"task\": \"tts\", \"function\": \"SpeechSynthesizer\", \"model\": \"qwen-audio-3.1-tts-flash\", \"parameters\": { \"text_type\": \"PlainText\", \"voice\": \"longanhuan_v3.1\", \"format\": \"mp3\", \"sample_rate\": 22050, \"volume\": 50, \"rate\": 1, \"pitch\": 1, \"enable_ssml\": false }, \"input\": {} }}";
+        String runTaskCommand = "{ \"header\": { \"action\": \"run-task\", \"task_id\": \"" + taskId + "\", \"streaming\": \"duplex\" }, \"payload\": { \"task_group\": \"audio\", \"task\": \"tts\", \"function\": \"SpeechSynthesizer\", \"model\": \"qwen-audio-4-tts\", \"parameters\": { \"text_type\": \"PlainText\", \"voice\": \"longanhuan_v4\", \"format\": \"mp3\", \"sample_rate\": 22050, \"volume\": 50, \"rate\": 1, \"pitch\": 1, \"enable_ssml\": false }, \"input\": {} }}";
         send(runTaskCommand);
     }
 
@@ -405,10 +405,10 @@ class TTSClient:
                 "task_group": "audio",
                 "task": "tts",
                 "function": "SpeechSynthesizer",
-                "model": "qwen-audio-3.1-tts-flash",
+                "model": "qwen-audio-4-tts",
                 "parameters": {
                     "text_type": "PlainText",
-                    "voice": "longanhuan_v3.1",
+                    "voice": "longanhuan_v4",
                     "format": "mp3",
                     "sample_rate": 22050,
                     "volume": 50,
@@ -634,10 +634,10 @@ func main() {
 			"task_group": "audio",
 			"task":       "tts",
 			"function":   "SpeechSynthesizer",
-			"model":      "qwen-audio-3.1-tts-flash",
+			"model":      "qwen-audio-4-tts",
 			"parameters": map[string]interface{}{
 				"text_type":   "PlainText",
-				"voice":       "longanhuan_v3.1",
+				"voice":       "longanhuan_v4",
 				"format":      "mp3",
 				"sample_rate": 22050,
 				"volume":      50,
@@ -883,11 +883,11 @@ class Program {
             task_group = "audio",
             task = "tts",
             function = "SpeechSynthesizer",
-            model = "qwen-audio-3.1-tts-flash",
+            model = "qwen-audio-4-tts",
             parameters = new
             {
                 text_type = "PlainText",
-                voice = "longanhuan_v3.1",
+                voice = "longanhuan_v4",
                 format = "mp3",
                 sample_rate = 22050,
                 volume = 50,
@@ -1192,10 +1192,10 @@ function sendRunTaskMessage($conn, $taskId) {
             "task_group" => "audio",
             "task" => "tts",
             "function" => "SpeechSynthesizer",
-            "model" => "qwen-audio-3.1-tts-flash",
+            "model" => "qwen-audio-4-tts",
             "parameters" => [
                 "text_type" => "PlainText",
-                "voice" => "longanhuan_v3.1",
+                "voice" => "longanhuan_v4",
                 "format" => "mp3",
                 "sample_rate" => 22050,
                 "volume" => 50,
@@ -1370,10 +1370,10 @@ ws.on('open', () => {
       task_group: 'audio',
       task: 'tts',
       function: 'SpeechSynthesizer',
-      model: 'qwen-audio-3.1-tts-flash',
+      model: 'qwen-audio-4-tts',
       parameters: {
         text_type: 'PlainText',
-        voice: 'longanhuan_v3.1', // 音色
+        voice: 'longanhuan_v4', // 音色
         format: 'mp3', // 音频格式
         sample_rate: 22050, // 采样率
         volume: 50, // 音量

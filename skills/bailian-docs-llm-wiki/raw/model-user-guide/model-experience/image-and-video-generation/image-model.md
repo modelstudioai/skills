@@ -44,7 +44,7 @@ source_url: https://help.aliyun.com/zh/model-studio/image-model
 
 -   <a id="29c51b3b75zh5"></a>
     
-    [千问](image-model/qwen-image-edit-guide.md#image-create)　用标题、日期和版式描述生成海报。千问 3.0 可在同一画面排布多种文字和图形。
+    [千问](image-model/qwen-image-edit-guide.md#image-create)　用标题、日期和版式描述生成海报。千问 3.5 可在同一画面排布多种文字和图形。
 -   <a id="6c339bc578yf1"></a>
     
     <a id="e1a2c3d4e5f0e"></a>
@@ -66,7 +66,7 @@ source_url: https://help.aliyun.com/zh/model-studio/image-model
 
 ## 图像编辑
 
--   用千问图像[修改图中文字](image-model/qwen-image-edit-guide.md#image-edit)，或[用线稿和两张实物图渲染阅读室](image-model/qwen-image-edit-guide.md#image-compose)。3.0 支持 1～3 张参考图，2.1 支持 1～10 张。
+-   用千问图像[修改图中文字](image-model/qwen-image-edit-guide.md#image-edit)，或[用线稿和两张实物图渲染阅读室](image-model/qwen-image-edit-guide.md#image-compose)。3.5 和 2.1 支持 1～10 张参考图，3.0 支持 1～3 张。
 -   <a id="e1a2c3d4e5f18"></a>
     
     <a id="e1a2c3d4e5f17"></a>
@@ -81,10 +81,11 @@ source_url: https://help.aliyun.com/zh/model-studio/image-model
 
 ## 推荐模型
 
-千问图像 2.1 支持[合成四张参考图](image-model/qwen-image-edit-guide.md#ec1bc82f88x04)和[提取透明素材](image-model/qwen-image-edit-guide.md#image-alpha)。需要[交替输出文字和图片](image-model/wan-image-edit.md#image-interleave)时，使用 wan2.6-image。
+用千问图像 3.5 [继续编辑上一轮生成的图片](image-model/qwen-image-edit-guide.md#image-continue)。千问图像 3.5 和 2.1 支持[合成四张参考图](image-model/qwen-image-edit-guide.md#ec1bc82f88x04)和[提取透明素材](image-model/qwen-image-edit-guide.md#image-alpha)。需要[交替输出文字和图片](image-model/wan-image-edit.md#image-interleave)时，使用 wan2.6-image。
 
 | 模型 ID（Model ID） | 适用场景 | 文生图 | 编辑 | 最大输出数 | 最大总像素（以正方形为例） |
 | --- | --- | --- | --- | --- | --- |
+| qwen-image-3.5 | 持续编辑、输出透明背景图片、多图合成 | 支持 | 支持 | 6 | 2048x2048 |
 | `qwen-image-3.0-pro` | 复杂版面生成、小字渲染、多语言字体 | 支持 | 支持 | 6 | 2048x2048 |
 | `qwen-image-3.0` | 同上，生成速度更快 | 支持 | 支持 | 6 | 2048x2048 |
 | `wan2.7-image-pro` | 文字渲染、品牌色、角色一致性多图生成、多图编辑 | 支持 | 支持 | 非组图 4 张<br>组图最多 12 张 | 4096 × 4096（非组图文生图）<br>2048 × 2048（编辑或组图） |
@@ -113,7 +114,7 @@ source_url: https://help.aliyun.com/zh/model-studio/image-model
 
 | 模型 | 同步请求 | 异步提交与查询 |
 | --- | --- | --- |
-| 千问 3.0 / 2.1 | <a id="4df3fe32e3vgd"></a><br><br><a id="20d2a7a72bgev"></a><br><br>[DashScope](../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md#6740266-sync-title) · [OpenAI](../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md#6740266-openai-title) | [DashScope](../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md#6740266-async-title) |
+| 千问 3.5 / 3.0 / 2.1 | <a id="4df3fe32e3vgd"></a><br><br><a id="20d2a7a72bgev"></a><br><br>[DashScope](../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md#6740266-sync-title) · [OpenAI](../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md#6740266-openai-title) | [DashScope](../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md#6740266-async-title) |
 | 万相 2.7 | [DashScope](../../../model-api-reference/image-generation/wan-image-api-reference/wan-image-generation-and-editing-api-reference.md#wan27-sync-title) | [DashScope](../../../model-api-reference/image-generation/wan-image-api-reference/wan-image-generation-and-editing-api-reference.md#wan27-async-title) |
 | z-image-turbo | [DashScope](../../../model-api-reference/image-generation/z-image-generation-api-reference/z-image-api-reference.md#39337f0fd0wzt) | — |
 
@@ -125,7 +126,7 @@ DashScope CLI
 
 ```bash
 export DASHSCOPE_HTTP_BASE_URL="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1"
-dashscope image-synthesis create -m qwen-image-3.0-pro -p "一册翻开的书，蓝色书页像波浪一样展开，米白色背景" -n 1
+dashscope image-synthesis create -m qwen-image-3.5 -p "一册翻开的书，蓝色书页像波浪一样展开，米白色背景" -n 1
 ```
 
 [DashScope SDK Expert](../../../model-api-reference/preparations/dashscope-sdk-expert.md)
@@ -146,7 +147,7 @@ DashScope 使用星号（`1024*1024`），千问 OpenAI 兼容接口使用字母
 
 | 文生图模型 | 总像素范围 | 默认值 |
 | --- | --- | --- |
-| Qwen-Image 3.0 / 2.1 | 512 × 512 – 2048 × 2048 | 自动选择 |
+| Qwen-Image 3.5 / 3.0 / 2.1 | 512 × 512 – 2048 × 2048 | 自动选择 |
 | Qwen-Image 2.0 | 512 × 512 – 2048 × 2048 | 2048 × 2048 |
 | wan2.7-image-pro | 768 × 768 – 4096 × 4096 | 2K |
 | wan2.7-image | 768 × 768 – 2048 × 2048 | 2K |
@@ -163,7 +164,8 @@ DashScope 使用星号（`1024*1024`），千问 OpenAI 兼容接口使用字母
 
 -   <a id="5ad5ca93c187i"></a>
     
-    **Qwen-Image 3.0 / 2.1** 默认自动推荐尺寸。文生图可用 `prompt_extend_mode` 选择 `direct` 或 `agent`，编辑时只支持 `direct`。
+    **Qwen-Image 3.5** 自动选择尺寸。文生图和编辑默认使用 `agent` 改写提示词，也可将 `prompt_extend_mode` 设为 `direct`。
+-   **Qwen-Image 3.0 / 2.1** 默认自动推荐尺寸。文生图可用 `prompt_extend_mode` 选择 `direct` 或 `agent`，编辑时只支持 `direct`。
 -   <a id="e3f4a5b6c7d50"></a>
     
     <a id="f0a1b2c3d4e57"></a>
@@ -231,7 +233,7 @@ DashScope 使用星号（`1024*1024`），千问 OpenAI 兼容接口使用字母
 
 ## API 参考
 
--   [千问图像 3.0 / 2.1](../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md)
+-   [千问图像 3.5 / 3.0 / 2.1](../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md)
 -   千问图像 2.0 · [文生图](../../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-api.md) · [图像编辑](../../../model-api-reference/image-generation/qwen-image-api-reference/legacy-qwen-image-models/qwen-image-edit-api.md)
 -   [万相 2.7 图像生成与编辑](../../../model-api-reference/image-generation/wan-image-api-reference/wan-image-generation-and-editing-api-reference.md)
 -   [万相 2.6 图像生成与编辑](../../../model-api-reference/image-generation/wan-image-api-reference/wan-image-generation-api-reference.md)
@@ -251,7 +253,7 @@ DashScope 使用星号（`1024*1024`），千问 OpenAI 兼容接口使用字母
 
 | 能力档位 | 闭源模型代表 | 百炼推荐 |
 | --- | --- | --- |
-| 高质量 | Nano Banana Pro、GPT Image、Seedream 4.0 | `qwen-image-3.0-pro`、`wan2.7-image-pro` |
+| 高质量 | Nano Banana Pro、GPT Image、Seedream 4.0 | qwen-image-3.5、`wan2.7-image-pro` |
 | 平衡 | Imagen 4 Ultra、Midjourney v7 | `qwen-image-3.0`、`wan2.7-image` |
 | 快速低成本 | FLUX.2 | `z-image-turbo` |
 
@@ -285,6 +287,7 @@ DashScope 使用星号（`1024*1024`），千问 OpenAI 兼容接口使用字母
 | --- | --- | --- | --- | --- |
 | `qwen-image-2.1-pro` | 支持 | 支持 | 6 | 2048x2048 |
 | `qwen-image-2.1-turbo` | 支持 | 支持 | 6 | 2048x2048 |
+| qwen-image-3.5 | 支持 | 支持 | 6 | 2048x2048 |
 | `qwen-image-3.0-pro` | 支持 | 支持 | 6 | 2048x2048 |
 | `qwen-image-3.0` | 支持 | 支持 | 6 | 2048x2048 |
 | `qwen-image-2.0-pro` | 支持 | 支持 | 6 | 2048x2048 |

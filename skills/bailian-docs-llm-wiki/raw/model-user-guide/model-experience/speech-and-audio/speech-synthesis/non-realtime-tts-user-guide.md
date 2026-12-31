@@ -18,7 +18,7 @@ source_url: https://help.aliyun.com/zh/model-studio/non-realtime-tts-user-guide
 
 <a id="783e508579rco"></a>
 
--   **多语言与方言**：根据目标语言选择模型和音色，也可通过指令指定方言。参见[方言](non-realtime-tts-user-guide.md#8a7604d333kut)。
+-   **多语言与方言**：根据目标语言或方言选择模型和音色。参见[方言](non-realtime-tts-user-guide.md#8a7604d333kut)。
 -   **表现力控制**：通过自然语言指令调整语速、情感等表达，或在文本中插入情感与富语言标签。参见[指令控制](non-realtime-tts-user-guide.md#nrt_instruct_h3)和[情感与富语言标签](non-realtime-tts-user-guide.md#nrt_emtag_h3)。
 -   **自定义音色**：通过[音色复刻](voice-customization/voice-cloning-user-guide.md)从音频样本创建音色，或通过[音色设计](voice-customization/voice-design-user-guide.md)使用文字描述创建音色。
 -   **精细控制与公式朗读**：使用 [SSML 与 LaTeX](ssml-latex-user-guide.md)控制停顿、发音等效果，或将公式转换为语音。
@@ -55,7 +55,7 @@ pip install requests
 
 #### Qwen-Audio-TTS（推荐）
 
-以下使用华北2（北京）地域的 qwen-audio-3.1-tts-flash 和系统音色 `longanhuan_v3.1`，演示非流式和流式输出。
+以下使用华北2（北京）地域的 qwen-audio-4-tts 和系统音色 `longanhuan_v4`，演示非流式和流式输出。
 
 <a id="sec-tabs-2"></a>
 
@@ -75,10 +75,10 @@ response = requests.post(
     'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer',
     headers={"Authorization": f"Bearer {os.environ['DASHSCOPE_API_KEY']}"},
     json={
-        "model": "qwen-audio-3.1-tts-flash",
+        "model": "qwen-audio-4-tts",
         "input": {
             "text": "你好，欢迎使用阿里云百炼。",
-            "voice": "longanhuan_v3.1",
+            "voice": "longanhuan_v4",
             "format": "wav",
             "sample_rate": 24000
         }
@@ -113,10 +113,10 @@ response = requests.post(
     'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer',
     headers={"Authorization": f"Bearer {os.environ['DASHSCOPE_API_KEY']}", "X-DashScope-SSE": "enable"},
     json={
-        "model": "qwen-audio-3.1-tts-flash",
+        "model": "qwen-audio-4-tts",
         "input": {
             "text": "你好，欢迎使用阿里云百炼。",
-            "voice": "longanhuan_v3.1",
+            "voice": "longanhuan_v4",
             "format": "wav",
             "sample_rate": 24000
         }
@@ -314,7 +314,7 @@ curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services
 
 ### 指令控制
 
-在请求的 `input` 中增加 `instruction`，用自然语言说明要合成的语种，描述语速、情感或说话方式，控制合成语音的表现。
+在请求的 `input` 中设置 `instruction`，用自然语言描述所需的情感、语气、角色和表达风格等。
 
 `instruction` 长度上限为 100 个字符，超出部分会被截断。计数时，汉字（包括简体、繁体汉字、日文汉字和韩文汉字）按 2 个字符计算，其他字符（包括标点符号、字母、数字、假名和谚文）按 1 个字符计算。
 
@@ -330,9 +330,11 @@ curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services
 
 #### Qwen-Audio-TTS
 
+qwen-audio-4-tts 的系统音色和复刻音色均支持 `instruction`。如需指定语种或方言，请使用 `language_hints`。
+
 qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash 的系统音色、复刻音色和设计音色均支持在合成请求中通过 `instruction` 设置自然语言指令。
 
-建议在 `instruction` 中说明合成语种和所需效果，以提升合成质量。指令中指定的语种须与待合成文本的语种一致。例如，合成荷兰语文本时，可设置：
+使用这四个型号时，如果未设置 `language_hints`，建议在 `instruction` 中说明合成语种和所需效果。指令中的语种须与待合成文本的语种一致。例如，合成荷兰语文本时，可设置：
 
 <a id="code-block-8"></a>
 
@@ -365,6 +367,10 @@ MiniMax 通过 `input.voice_setting.speed`、`pitch` 和 `emotion` 设置语速�
 <a id="qwen-audio-tts-2-h4"></a>
 
 #### Qwen-Audio-TTS
+
+使用 qwen-audio-4-tts 时，可通过 `language_hints` 指定方言。例如，`["zh-sh"]` 表示上海话。完整代码见[语言、方言和口音](tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts4-languages)。
+
+使用 qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash 时，按音色类型指定方言。
 
 -   **系统音色**：从 [Qwen-Audio-TTS 音色列表](tts-voice-list/qwen-audio-tts-voice-list.md)中选择支持目标方言的音色。直接支持该方言的音色无需额外设置；支持方言指令的音色使用指令控制参数 `instruction` 指定。
     
@@ -409,6 +415,27 @@ MiniMax 通过 `input.voice_setting.speed`、`pitch` 和 `emotion` 设置语速�
 
 Qwen3-TTS 使用支持目标方言的系统音色，参见 [Qwen3-TTS 音色列表](tts-voice-list/qwen-tts-voice-list.md)。
 
+<a id="控制时长和重音"></a>
+
+<a id="qwen-tts4-controls"></a>
+
+### 控制时长和重音
+
+用 qwen-audio-4-tts 配音时，`duration` 指定整个任务的目标时长（秒）。如果同时设置 `rate`，模型会在调整时长后再调整语速。
+
+在 [`input`](../../../../_short/qwen-audio-tts-http-api-ee05f9b13900b687.md#qwen-tts4-controls) 中设置合成参数，将需要重读的词语放在 `<strong>` 和 `</strong>` 之间。
+
+<a id="code-block-10"></a>
+
+```json
+{
+  "text": "我说的是<strong>明天</strong>下午三点，不是今天下午三点。",
+  "voice": "longanhuan_v4",
+  "duration": 5,
+  "rate": 1.25
+}
+```
+
 <a id="情感与富语言标签"></a>
 
 <a id="nrt_emtag_h3"></a>
@@ -417,7 +444,7 @@ Qwen3-TTS 使用支持目标方言的系统音色，参见 [Qwen3-TTS 音色列�
 
 > **说明**
 >
-> 适用于 qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus 和 qwen-audio-3.0-tts-flash。
+> 适用于 qwen-audio-4-tts、qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus 和 qwen-audio-3.0-tts-flash。
 
 情感与富语言标签可控制语音的情感和风格，并在指定位置加入笑声、叹息等拟声效果。将标签直接写入待合成文本 `text`，无需额外参数。
 
@@ -427,7 +454,7 @@ Qwen3-TTS 使用支持目标方言的系统音色，参见 [Qwen3-TTS 音色列�
 
 以下文本先使用兴奋语气，在指定位置插入笑声后继续合成正文：
 
-<a id="code-block-10"></a>
+<a id="code-block-11"></a>
 
 ```text
 [excited]今天的天气真不错！[laughing]我们一起出去玩吧！
@@ -435,7 +462,7 @@ Qwen3-TTS 使用支持目标方言的系统音色，参见 [Qwen3-TTS 音色列�
 
 以下文本在第二句切换为兴奋语气：
 
-<a id="code-block-11"></a>
+<a id="code-block-12"></a>
 
 ```text
 [serious]请注意安全事项。[excited]好了，现在让我们开始吧！
@@ -521,7 +548,7 @@ Qwen3-TTS 使用支持目标方言的系统音色，参见 [Qwen3-TTS 音色列�
 
 #### 华北2（北京）
 
--   **Qwen-Audio-TTS**：qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
+-   **Qwen-Audio-TTS**：qwen-audio-4-tts、qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
 -   **CosyVoice**：cosyvoice-v3.5-plus、cosyvoice-v3.5-flash、cosyvoice-v3-plus、cosyvoice-v3-flash、cosyvoice-v2
 -   **Qwen3-TTS**：qwen3-tts-flash
 -   **MiniMax**：MiniMax/speech-2.8-hd、MiniMax/speech-02-hd、MiniMax/speech-2.8-turbo、MiniMax/speech-02-turbo
@@ -532,7 +559,7 @@ Qwen3-TTS 使用支持目标方言的系统音色，参见 [Qwen3-TTS 音色列�
 
 #### 新加坡
 
--   **Qwen-Audio-TTS**：qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
+-   **Qwen-Audio-TTS**：qwen-audio-4-tts、qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
 -   **Qwen3-TTS**：qwen3-tts-flash
 
 <a id="德国-法兰克福"></a>

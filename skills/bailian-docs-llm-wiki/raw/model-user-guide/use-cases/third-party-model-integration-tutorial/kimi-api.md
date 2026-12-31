@@ -10,7 +10,7 @@ source_url: https://help.aliyun.com/zh/model-studio/kimi-api
 
 **模型体验：**您可以前往[体验中心](https://bailian.console.aliyun.com/cn-beijing/model/experience/text)体验 Kimi 模型效果。
 
-`kimi-k3.1-pro` 支持 [OpenAI Chat Completions](../../../model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md)、[OpenAI Responses](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)、[Anthropic Messages](../../../model-api-reference/qwen-api-reference/anthropic-api-messages.md) 和 DashScope 原生 API。
+kimi-k3.1-pro 支持 [OpenAI Chat Completions](../../../model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md)、[OpenAI Responses](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md)、[Anthropic Messages](../../../model-api-reference/qwen-api-reference/anthropic-api-messages.md) 和 DashScope 原生 API。DashScope 原生 API 不支持该模型的[视频输入](kimi-api.md#a018e89a5dl9t)。
 
 不同地域的服务接入地址不同，请根据您选择的地域配置对应的 Base URL。
 
@@ -1033,7 +1033,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic/v
 
 ## 多模态调用示例
 
-kimi-k3.1-pro、kimi-k3、kimi-k2.7-code、kimi-k2.6、kimi-k2.5 支持同时处理文本与图像输入。视频输入仅 kimi-k2.7-code、kimi-k2.6、kimi-k2.5 支持，kimi-k3.1-pro 和 kimi-k3 不支持视频输入。可通过 `enable_thinking` 参数开启思考模式。以下示例展示如何调用多模态能力。
+kimi-k3.1-pro、kimi-k3、kimi-k2.7-code、kimi-k2.6 和 kimi-k2.5 均支持同时输入文本和图片。除 kimi-k3 外，其余四个模型还支持[视频输入](kimi-api.md#a018e89a5dl9t)。可通过 `enable_thinking` 参数开启思考模式。
 
 <a id="开启或关闭思考模式"></a>
 
@@ -1515,9 +1515,19 @@ curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services
 
 ### 视频理解
 
-> **说明**
->
-> kimi-k3.1-pro 和 kimi-k3 不支持视频输入（仅支持文本与图片输入），本节视频理解示例及 `fps`、`max_frames` 参数均不适用于这两个型号。
+<a id="kimi-k3-1-pro"></a>
+
+#### kimi-k3.1-pro
+
+kimi-k3.1-pro 在本文列出的 6 个地域均支持视频输入，输出为文本。请使用 OpenAI 兼容 Chat Completions、OpenAI 兼容 Responses 或 Anthropic 兼容 Messages。
+
+每次请求最多可输入 6 个视频，每个视频不超过 100 MB，时长为 2–500 秒。支持的格式请参见[文件限制](kimi-api.md#f5cf21da8ee0k)中的“视频限制”。
+
+<a id="kimi-k2-7-code-kimi-k2-6-和-kimi-k2-5"></a>
+
+#### kimi-k2.7-code、kimi-k2.6 和 kimi-k2.5
+
+以下视频文件和图像列表示例以及 `fps`、`max_frames` 参数说明仅适用于 kimi-k2.7-code、kimi-k2.6 和 kimi-k2.5。
 
 <a id="sec-tabs-19"></a>
 
@@ -2056,7 +2066,9 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/
 
 ### 传入本地文件
 
-以下示例展示如何传入本地文件。OpenAI 兼容接口仅支持 Base64 编码方式，DashScope 同时支持 Base64 编码和文件路径两种方式。
+以下示例使用 kimi-k2.6。其中，本地视频文件和视频帧列表的示例及传入方式仅适用于 kimi-k2.7-code、kimi-k2.6 和 kimi-k2.5（不适用于 kimi-k3.1-pro 的视频输入）。
+
+在上述示例的适用范围内，OpenAI 兼容接口仅支持 Base64 编码方式，DashScope 同时支持 Base64 编码和文件路径两种方式。
 
 <a id="sec-tabs-22"></a>
 
@@ -2514,7 +2526,13 @@ public class Main {
 
 #### 视频限制
 
-以下视频限制仅适用于 kimi-k2.7-code、kimi-k2.6、kimi-k2.5；kimi-k3.1-pro 和 kimi-k3 不支持视频输入。
+kimi-k3.1-pro 的视频限制如下。
+
+-   每次请求最多输入 6 个视频。
+-   每个视频的大小不超过 100 MB，时长为 2–500 秒。
+-   支持的格式包括 MP4、AVI、MKV、MOV、FLV 和 WMV。
+
+以下限制仅适用于 kimi-k2.7-code、kimi-k2.6 和 kimi-k2.5。
 
 -   **以图像列表传入：**最少传入 4 张图片，最多 2000 张图片
     
@@ -2723,7 +2741,9 @@ API 层面没有专门的工具搜索接口。如果工具数量很多，可以�
 -   OpenAI Responses：使用 `reasoning.effort`。
 -   Anthropic Messages：使用 `output_config.effort`。
 
-kimi-k3.1-pro 的 `temperature`、`top_p`、`presence_penalty` 仅支持默认值，分别为 `1.0`、`0.95`、`0.0`；kimi-k3 的 `temperature`、`top_p` 仅支持默认值，分别为 `1.0`、`0.95`。传入非默认值会报错。kimi-k3.1-pro 和 kimi-k3 不支持视频输入，`fps` 和 `max_frames` 不适用。
+kimi-k3.1-pro 的 `temperature`、`top_p`、`presence_penalty` 仅支持默认值，分别为 `1.0`、`0.95`、`0.0`；kimi-k3 的 `temperature`、`top_p` 仅支持默认值，分别为 `1.0`、`0.95`。传入非默认值会报错。
+
+表中 `fps` 和 `max_frames` 参数（含默认值）仅适用于 kimi-k2.7-code、kimi-k2.6 和 kimi-k2.5。
 
 <a id="模型列表与计费"></a>
 
@@ -2733,7 +2753,7 @@ kimi-k3.1-pro 的 `temperature`、`top_p`、`presence_penalty` 仅支持默认�
 
 Kimi 系列模型是由月之暗面公司（Moonshot AI）推出的大语言模型。
 
--   [kimi-k3.1-pro](../../get-started-with-models/model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md)：支持文本与图片输入、文本输出和动态加载工具，不支持视频输入、Batch 和微调。
+-   [kimi-k3.1-pro](../../get-started-with-models/model-studio-model-list/model-list-text-generation/kimi-k3-1-pro.md)：支持文本、图片和视频输入，输出为文本。支持动态加载工具，不支持 Batch 和微调。
 -   kimi-k3：Kimi 旗舰模型，默认进行推理并采用保留式思考。支持文本与图片输入（暂不支持视频输入）、对话与 Agent 任务，并支持动态加载工具。
 -   kimi-k2.7-code：Kimi 编程模型，长上下文指令遵循更可靠，编程任务成功率更高。支持文本、图片与视频输入、思考模式、对话与 Agent 任务。
 -   kimi-k2.6：具备更强更稳的长程代码编写能力，指令遵循和自我纠错能力显著提升。同时支持文本、图片与视频输入、思考与非思考模式、对话与 Agent 任务。

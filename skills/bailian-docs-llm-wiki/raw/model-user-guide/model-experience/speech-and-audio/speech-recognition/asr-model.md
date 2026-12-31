@@ -30,9 +30,9 @@ source_url: https://help.aliyun.com/zh/model-studio/asr-model
 
 ## 模型选型
 
-按音频输入方式、业务场景和结果返回需求选择模型。以下推荐使用 Qwen-Audio 3.1 系列。
+按音频输入方式、业务场景和结果返回需求选择模型。
 
-<table><thead><tr><th><strong>类型</strong></th><th><strong>使用场景</strong></th><th><strong>推荐模型</strong></th><th><strong>主要区别</strong></th></tr></thead><tbody><tr><td rowspan="2"><p>实时</p></td><td><p>实时字幕、会议记录等持续转写</p></td><td><p><a href="https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash-streaming">qwen-audio-3.1-asr-flash-streaming</a></p></td><td><p>持续发送音频，同时接收中间结果和最终结果。</p></td></tr><tr><td><p>输入法、语音消息等短段语音输入</p></td><td><p><a href="https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash-message">qwen-audio-3.1-asr-flash-message</a></p></td><td><p>默认返回句子最终结果，可分别开启中间结果和文本润色。</p></td></tr><tr><td rowspan="2"><p>非实时</p></td><td><p>5 分钟以内的短音频文件</p></td><td><p><a href="https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash">qwen-audio-3.1-asr-flash</a></p></td><td><p>在当前请求中获取识别结果，可选择 SSE 流式输出。</p></td></tr><tr><td><p>长录音、后台音视频转写</p></td><td><p><a href="https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash-filetrans">qwen-audio-3.1-asr-flash-filetrans</a></p></td><td><p>提交异步任务，完成后下载转写结果文件。</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>类型</strong></th><th><strong>使用场景</strong></th><th><strong>推荐模型</strong></th><th><strong>主要区别</strong></th></tr></thead><tbody><tr><td rowspan="2"><p>实时</p></td><td><p>实时字幕、会议记录等持续转写</p></td><td><p><a href="https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-4-asr-streaming?serviceSite=asia-pacific-china">qwen-audio-4-asr-streaming</a></p></td><td><p>默认返回中间结果，可边说边查看转写，也可按等级或提示词润色文本。</p></td></tr><tr><td><p>输入法、语音消息等短段语音输入</p></td><td><p><a href="https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash-message">qwen-audio-3.1-asr-flash-message</a></p></td><td><p>默认返回句子最终结果，可分别开启中间结果和文本润色。</p></td></tr><tr><td rowspan="2"><p>非实时</p></td><td><p>5 分钟以内的短音频文件</p></td><td><p><a href="https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-4-asr?serviceSite=asia-pacific-china">qwen-audio-4-asr</a></p></td><td><p>在当前请求中获取识别结果，可选择 SSE 流式输出。</p></td></tr><tr><td><p>长录音、后台音视频转写</p></td><td><p><a href="https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash-filetrans">qwen-audio-3.1-asr-flash-filetrans</a></p></td><td><p>提交异步任务，完成后下载转写结果文件。</p></td></tr></tbody></table>
 
 <a id="识别方式"></a>
 
@@ -71,13 +71,13 @@ source_url: https://help.aliyun.com/zh/model-studio/asr-model
     
     <a id="asr-text-refinement"></a>
     
-     整理口语中的语气词、重复和自我纠正。qwen-audio-3.1-asr-flash-message 和 qwen-audio-3.1-asr-flash 支持原生文本润色。
+     整理口语中的语气词、重复和自我纠正。qwen-audio-4-asr-streaming、qwen-audio-4-asr、qwen-audio-3.1-asr-flash-message 和 qwen-audio-3.1-asr-flash 支持原生文本润色。
     
 -   **保留方言表达**：
     
     <a id="asr-dialect-expression"></a>
     
-     qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.1-asr-flash-message、qwen-audio-3.1-asr-flash、qwen-audio-3.1-asr-flash-filetrans 支持保留方言特有表达。识别某种方言与保留其文本表达是不同的能力。
+     qwen-audio-4-asr-streaming、qwen-audio-4-asr、qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.1-asr-flash-message、qwen-audio-3.1-asr-flash、qwen-audio-3.1-asr-flash-filetrans 支持保留方言特有表达。识别某种方言与保留其文本表达是不同的能力。
     
 -   **说话人分离**：
     
@@ -87,7 +87,7 @@ source_url: https://help.aliyun.com/zh/model-studio/asr-model
     
     <a id="b1a2c3d4e5f5a"></a>
     
-    为转写结果标注说话人编号，用于区分会议、访谈中的发言人。qwen-audio-3.1-asr-flash 和 qwen-audio-3.1-asr-flash-filetrans 支持该能力。
+    为转写结果标注说话人编号，用于区分会议、访谈中的发言人。qwen-audio-4-asr、qwen-audio-3.1-asr-flash 和 qwen-audio-3.1-asr-flash-filetrans 支持该能力。qwen-audio-4-asr-streaming：实时说话人分离功能处于邀测阶段。
     
 -   **时间戳**：
     
@@ -122,7 +122,12 @@ source_url: https://help.aliyun.com/zh/model-studio/asr-model
 
 Qwen-Audio-ASR-Streaming
 
+-   qwen-audio-4-asr-streaming：支持 153 个语种。
+    
+    -   **语种**：中文（含方言）、日语、英语、韩语、印尼语、西班牙语、葡萄牙语、泰语、越南语、俄语、法语、意大利语、德语、菲律宾语、立陶宛语、希腊语、保加利亚语、爱沙尼亚语、罗马尼亚语、匈牙利语、加泰罗尼亚语、丹麦语、荷兰语、挪威语、印地语、克罗地亚语、维吾尔语、捷克语、卢旺达语、哈萨克语、乌尔都语、土耳其语、瑞典语、旁遮普语、斯洛文尼亚语、孟加拉语、乌克兰语、白俄罗斯语、芬兰语、希伯来语、斯洛伐克语、马拉地语、泰米尔语、泰卢固语、斯瓦希里语、冰岛语、马耳他语、塞尔维亚语、亚美尼亚语、马拉雅拉姆语、卡纳达语、格鲁吉亚语、马其顿语、阿姆哈拉语、卢森堡语、古吉拉特语、波兰语、巴斯克语、南非荷兰语、卡比尔语、卢干达语、高棉语、缅甸语、阿萨姆语、波斯尼亚语、奥罗莫语、加利西亚语、祖鲁语、索马里语、毛利语、绍纳语、土库曼语、巴什基尔语、约鲁巴语、威尔士语、塞舌尔克里奥尔语、沃洛夫语、因纽特语、阿斯图里亚斯语、巽他语、爱尔兰语、老挝语、草原马里语、藏语、拉丁语、林加拉语、伊博语、爪哇语、瓜拉尼语、豪萨语、拉特加莱语、布吉语、吉尔吉斯语、刚果语、克里米亚鞑靼语、阿肯语、本巴语、卡姆巴语、奥克语、巴厘语、塔吉克语、伊洛卡诺语、齐切瓦语、北索托语、尼日利亚富拉语、邦阿西南语、迪尤拉语、吉库尤语、班查尔语、斯瓦蒂语、米南佳保语、南索托语、宿务语、亚齐语、海地克里奥尔语、北阿塞拜疆语、信德语、北乌兹别克语、标准马来语、米佐语、奥里亚语、达里语、提格利尼亚语、托斯克阿尔巴尼亚语、伊朗波斯语、世界语、马达加斯加语、埃及阿拉伯语、尼泊尔语、南普什图语、中库尔德语、南阿塞拜疆语、西弗里西亚语、僧伽罗语、恰蒂斯加尔语、迈蒂利语、阿瓦德语、博杰普尔语、摩揭陀语、喀尔喀蒙古语、曼尼普尔语、孔卡尼语、克什米尔语、桑塔利语、阿布哈兹语、卢奥语（肯尼亚、坦桑尼亚）、宗卡语、北库尔德语、迪维希语、提格雷语、鞑靼语、国际语、道本语。
+    -   **方言及地区语言**：粤语、上海话、闽南话、青岛话、湖南话、陕西话、济南话、客家话、山西话、苏州话、温州话、河南话、宁波话、四川话、南昌话、杭州话、西南官话、吴语、天津话、安徽话、东北话、湖北话、贵州话、昆明话、甘肃话、江苏话、辽宁话、河北话、山东话、云南话、江西话、武汉话、合肥话、北京话、银川话、广西话、兰州话、重庆话、南京话、柳州话、桂林话、藏语、哈萨克语、维吾尔语、蒙古语。
 -   qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.0-asr-flash-streaming：中文（普通话、粤语、吴语、闽南语、客家话、赣语、湘语、晋语；并支持中原、西南、冀鲁、江淮、兰银、胶辽、东北、北京、港台等，包括河南、陕西、湖北、四川、重庆、云南、贵州、广东、广西、河北、天津、山东、安徽、南京、江苏、杭州、甘肃、宁夏等地区官话口音）、英语、日语、韩语、越南语、泰语、印尼语、马来语、菲律宾语、印地语、阿拉伯语、法语、德语、西班牙语、葡萄牙语、俄语、意大利语、荷兰语、瑞典语、丹麦语、芬兰语、挪威语、希腊语、波兰语、捷克语、匈牙利语、罗马尼亚语、保加利亚语、克罗地亚语、斯洛伐克语
+    
 
 <a id="asr_message_h3"></a>
 
@@ -140,8 +145,14 @@ Qwen-Audio-ASR-Message
 
 Qwen-Audio-ASR
 
+-   qwen-audio-4-asr：支持 153 个语种，可自动识别语种或指定语种，也支持语种混用。
+    
+    -   **语种**：中文（含方言）、日语、英语、韩语、印尼语、西班牙语、葡萄牙语、泰语、越南语、俄语、法语、意大利语、德语、菲律宾语、立陶宛语、希腊语、保加利亚语、爱沙尼亚语、罗马尼亚语、匈牙利语、加泰罗尼亚语、丹麦语、荷兰语、挪威语、印地语、克罗地亚语、维吾尔语、捷克语、卢旺达语、哈萨克语、乌尔都语、土耳其语、瑞典语、旁遮普语、斯洛文尼亚语、孟加拉语、乌克兰语、白俄罗斯语、芬兰语、希伯来语、斯洛伐克语、马拉地语、泰米尔语、泰卢固语、斯瓦希里语、冰岛语、马耳他语、塞尔维亚语、亚美尼亚语、马拉雅拉姆语、卡纳达语、格鲁吉亚语、马其顿语、阿姆哈拉语、卢森堡语、古吉拉特语、波兰语、巴斯克语、南非荷兰语、卡比尔语、卢干达语、高棉语、缅甸语、阿萨姆语、波斯尼亚语、奥罗莫语、加利西亚语、祖鲁语、索马里语、毛利语、绍纳语、土库曼语、巴什基尔语、约鲁巴语、威尔士语、塞舌尔克里奥尔语、沃洛夫语、因纽特语、阿斯图里亚斯语、巽他语、爱尔兰语、老挝语、草原马里语、藏语、拉丁语、林加拉语、伊博语、爪哇语、瓜拉尼语、豪萨语、拉特加莱语、布吉语、吉尔吉斯语、刚果语、克里米亚鞑靼语、阿肯语、本巴语、卡姆巴语、奥克语、巴厘语、塔吉克语、伊洛卡诺语、齐切瓦语、北索托语、尼日利亚富拉语、邦阿西南语、迪尤拉语、吉库尤语、班查尔语、斯瓦蒂语、米南佳保语、南索托语、宿务语、亚齐语、海地克里奥尔语、北阿塞拜疆语、信德语、北乌兹别克语、标准马来语、米佐语、奥里亚语、达里语、提格利尼亚语、托斯克阿尔巴尼亚语、伊朗波斯语、世界语、马达加斯加语、埃及阿拉伯语、尼泊尔语、南普什图语、中库尔德语、南阿塞拜疆语、西弗里西亚语、僧伽罗语、恰蒂斯加尔语、迈蒂利语、阿瓦德语、博杰普尔语、摩揭陀语、喀尔喀蒙古语、曼尼普尔语、孔卡尼语、克什米尔语、桑塔利语、阿布哈兹语、卢奥语（肯尼亚、坦桑尼亚）、宗卡语、北库尔德语、迪维希语、提格雷语、鞑靼语、国际语、道本语。
+    -   **方言及地区语言**：粤语、上海话、闽南话、青岛话、湖南话、陕西话、济南话、客家话、山西话、苏州话、温州话、河南话、宁波话、四川话、南昌话、杭州话、西南官话、吴语、天津话、安徽话、东北话、湖北话、贵州话、昆明话、甘肃话、江苏话、辽宁话、河北话、山东话、云南话、江西话、武汉话、合肥话、北京话、银川话、广西话、兰州话、重庆话、南京话、柳州话、桂林话、藏语、哈萨克语、维吾尔语、蒙古语。
 -   qwen-audio-3.1-asr-flash：中文（普通话、粤语、吴语、闽南语、客家话、赣语、湘语、晋语；并支持中原、西南、冀鲁、江淮、兰银、胶辽、东北、北京、港台等，包括河南、陕西、湖北、四川、重庆、云南、贵州、广东、广西、河北、天津、山东、安徽、南京、江苏、杭州、甘肃、宁夏等地区官话口音）、英语、日语、韩语、越南语、泰语、印尼语、马来语、菲律宾语、印地语、阿拉伯语、法语、德语、西班牙语、葡萄牙语、俄语、意大利语、荷兰语、瑞典语、丹麦语、芬兰语、挪威语、希腊语、波兰语、捷克语、匈牙利语、罗马尼亚语、保加利亚语、克罗地亚语、斯洛伐克语、土耳其语、波斯语、马拉地语、马拉雅拉姆语、尼泊尔语、吉尔吉斯语、阿塞拜疆语、格鲁吉亚语、亚美尼亚语、斯洛文尼亚语、阿尔巴尼亚语、爱沙尼亚语、拉脱维亚语、立陶宛语、加泰罗尼亚语、巴斯克语、加利西亚语、奥里亚语、迪维希语、阿萨姆语、北库尔德语、提格雷语、西弗里西亚语、巴什基尔语、白俄罗斯语、鞑靼语、国际语、草原马里语、道本语
+    
 -   qwen-audio-3.0-asr-flash：中文（普通话、粤语、吴语、闽南语、客家话、赣语、湘语、晋语；并支持中原、西南、冀鲁、江淮、兰银、胶辽、东北、北京、港台等，包括河南、陕西、湖北、四川、重庆、云南、贵州、广东、广西、河北、天津、山东、安徽、南京、江苏、杭州、甘肃、宁夏等地区官话口音）、英语、日语、韩语、越南语、泰语、印尼语、马来语、菲律宾语、印地语、阿拉伯语、法语、德语、西班牙语、葡萄牙语、俄语、意大利语、荷兰语、瑞典语、丹麦语、芬兰语、挪威语、希腊语、波兰语、捷克语、匈牙利语、罗马尼亚语、保加利亚语、克罗地亚语、斯洛伐克语
+    
 
 <a id="qa30ft_sec02"></a>
 

@@ -18,7 +18,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 
 按[SDK简介](../model-api-reference/more-about-models/csharp-speech-sdk/csharp-sdk.md)安装 SDK 并配置 API Key。将示例地址中的 `WorkspaceId` 替换为同地域的业务空间 ID。
 
-用 `longanfengyue_v3.1` 音色分段合成两句话，将收到的音频依次写入 `output.wav`。运行后即可播放该文件。
+用 `longanfengyue_v4` 音色分段合成两句话，将收到的音频依次写入 `output.wav`。运行后即可播放该文件。
 
 <a id="code-block"></a>
 
@@ -27,8 +27,8 @@ using DashScope.Speech;
 
 await using var client = new CosyVoiceSpeechSynthesizer(new CosyVoiceSynthesizerOptions
 {
-    Model = "qwen-audio-3.1-tts-flash",
-    Voice = "longanfengyue_v3.1",
+    Model = "qwen-audio-4-tts",
+    Voice = "longanfengyue_v4",
     Url = "wss://WorkspaceId.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference",
     Format = "wav",
     SampleRate = 16000,

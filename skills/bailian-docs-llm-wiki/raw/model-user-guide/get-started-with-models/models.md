@@ -304,15 +304,15 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
-**qwen-image-3.0-pro**
+**qwen-image-3.5**
 
-图像生成
-
-
+图像生成、持续编辑与透明背景输出
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-image-3.0-pro)[
+
+
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-image-3.5)[
 
 ![](https://img.alicdn.com/imgextra/i4/O1CN01jUX90V26sRbiy5V5L_!!6000000007717-55-tps-40-40.svg)
 
@@ -466,7 +466,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
-**qwen-audio-3.1-asr-flash-streaming**
+**qwen-audio-4-asr-streaming**
 
 实时语音识别
 
@@ -474,11 +474,11 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash-streaming)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-4-asr-streaming?serviceSite=asia-pacific-china)[
 
 ![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
-**qwen-audio-3.1-asr-flash**
+**qwen-audio-4-asr**
 
 非实时语音识别
 
@@ -486,7 +486,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-asr-flash)[
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-4-asr?serviceSite=asia-pacific-china)[
 
 ![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
@@ -514,7 +514,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
-**qwen-audio-3.1-tts-plus**
+**qwen-audio-4-tts**
 
 实时、非实时
 
@@ -522,19 +522,7 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-tts-plus)[
-
-![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
-
-**qwen-audio-3.1-tts-flash**
-
-实时、非实时
-
-
-
-
-
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-tts-flash)
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-4-tts?serviceSite=asia-pacific-china)
 
 [查看更多](../model-experience/speech-and-audio/speech-synthesis/tts-model.md)
 
@@ -622,15 +610,15 @@ source_url: https://help.aliyun.com/zh/model-studio/models
 
 ![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 
-**qwen-audio-3.1-live**
+**qwen-audio-4-live**
 
-实时双工语音对话，支持委派后台任务
-
-
+全双工语音对话，支持双向打断和任务委派
 
 
 
-](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-live)[
+
+
+](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-4-live)[
 
 ![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/qwen-color.svg)
 

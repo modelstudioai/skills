@@ -32,12 +32,13 @@
       "description": "Qwen 新一代原生全模态模型，支持 1M 长序列，可直接输入文本、图像、音频与视频，基于 Qwen3.8-Flash-Next 架构。模型面向真实生产力场景中的 Agent 能力：在具备编程、文本知识工作、GUI 操作等 Agentic 能力的同时，在以音视频为核心的Agentic应用例如视频剪辑、音乐视频创作、影视制作与解说、音视频到图文摘要、音视频对话等需要综合处理文本、图像、音频和视频的工作流上取得了显著的效果。支持 2 通道与 4 通道空间音频解析，兼容 DashScope 与 OpenAI 协议，建议安装配套的 Qwen-MM-Plugins，便于 Agent 框架接入原生多模态能力。",
       "collectionTag": "qwen3.8",
       "features": [
-        "cache",
         "function-calling",
-        "prefix-completion",
         "structured-outputs",
         "web-search",
-        "streaming-output"
+        "cache",
+        "batch",
+        "streaming-output",
+        "prefix-completion"
       ],
       "provider": "qwen",
       "deploymentMethods": {},
@@ -69,6 +70,44 @@
           "ntmAmountType": "omni_input_token_cache",
           "type": "omni_input_token_cache",
           "priceName": "输入（缓存命中）"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "0.4",
+          "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "omni_input_token_batch",
+          "type": "omni_input_token_batch",
+          "priceName": "输入：文本（Batch File）"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "1.35",
+          "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "omni_output_token_batch",
+          "type": "omni_output_token_batch",
+          "priceName": "输出：文本（Batch File）"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "0.8",
+          "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
+          "discount": 0.5,
+          "ntmAmountType": "omni_input_token_batch",
+          "type": "omni_input_token_batch_chat",
+          "priceName": "输入：文本（Batch Chat）"
+        },
+        {
+          "priceUnit": "每百万tokens",
+          "price": "2.7",
+          "ntmItemCode": "sfm_inference_public_cn",
+          "timeBand": "standard",
+          "discount": 0.5,
+          "ntmAmountType": "omni_output_token_batch",
+          "type": "omni_output_token_batch_chat",
+          "priceName": "输出：文本（Batch Chat）"
         }
       ],
       "qpmInfo": {

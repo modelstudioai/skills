@@ -346,7 +346,7 @@ DPO-有监督-直接偏好优化（_Direct Preference Optimization_）训练数�
 
 请联系您的平台或空间管理员，检查并开通以下权限：
 
-1.  账号拥有发起调优任务所在的业务空间下 **模型调优-操作**、**模型部署-操作**、**模型评测-操作** 的页面权限。
+1.  账号拥有发起调优任务所在的业务空间下 **模型调优-操作**、**专属部署-操作**、**模型评测-操作** 的页面权限。
     
     相关介绍请参考：[账户权限管理](../../../security-and-compliance/permission-management-overview.md)。控制台链接：[百炼-账号管理](https://bailian.console.aliyun.com/settings/user-management)。
     

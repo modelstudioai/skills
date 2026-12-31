@@ -74,9 +74,9 @@ import java.io.IOException;
 
 public class Main {
     // 模型
-    private static String model = "qwen-audio-3.0-tts-flash";
+    private static String model = "qwen-audio-4-tts";
     // 音色
-    private static String voice = "longanhuan_v3.6";
+    private static String voice = "longanhuan_v4";
 
     public static void streamAudioDataToSpeaker() {
         try (DashScopeClient client = DashScopeClient.builder()
@@ -91,6 +91,8 @@ public class Main {
                      TtsSessionParams.builder()
                              .model(model) // 模型
                              .voice(voice) // 音色
+                             .format("mp3")
+                             .sampleRate(24000)
                              .build())) {
             // 建立WebSocket连接，等待task-started
             session.start();
@@ -181,9 +183,9 @@ import java.io.IOException;
 
 public class Main {
     // 模型
-    private static String model = "qwen-audio-3.0-tts-flash";
+    private static String model = "qwen-audio-4-tts";
     // 音色
-    private static String voice = "longanhuan_v3.6";
+    private static String voice = "longanhuan_v4";
 
     public static void streamAudioDataToSpeaker() {
         try (DashScopeClient client = DashScopeClient.builder()
@@ -199,6 +201,8 @@ public class Main {
                      TtsSessionParams.builder()
                              .model(model) // 模型
                              .voice(voice) // 音色
+                             .format("mp3")
+                             .sampleRate(24000)
                              .build())) {
             // 建立WebSocket连接，等待task-started
             session.start();
@@ -277,9 +281,9 @@ class TimeUtils {
 
 public class Main {
     // 模型
-    private static String model = "qwen-audio-3.0-tts-flash";
+    private static String model = "qwen-audio-4-tts";
     // 音色
-    private static String voice = "longanhuan_v3.6";
+    private static String voice = "longanhuan_v4";
 
     public static void streamAudioDataToSpeaker() {
         CountDownLatch latch = new CountDownLatch(1);
@@ -297,6 +301,8 @@ public class Main {
                      TtsSessionParams.builder()
                              .model(model) // 模型
                              .voice(voice) // 音色
+                             .format("mp3")
+                             .sampleRate(24000)
                              .build())) {
             // 实现回调接口SynthesisListener，注册监听器后音频与事件通过回调异步传递
             session.setListener(new SynthesisListener() {
@@ -414,8 +420,8 @@ public class Main {
             "可以听到接近同步的语音输出，", "极大地提升了交互体验，",
             "减少了用户等待时间。", "适用于调用大规模", "语言模型（LLM），以",
             "流式输入文本的方式", "进行语音合成的场景。"};
-    private static String model = "qwen-audio-3.0-tts-flash"; // 模型
-    private static String voice = "longanhuan_v3.6"; // 音色
+    private static String model = "qwen-audio-4-tts"; // 模型
+    private static String voice = "longanhuan_v4"; // 音色
 
     public static void streamAudioDataToSpeaker() {
         try (DashScopeClient client = DashScopeClient.builder()
@@ -525,8 +531,8 @@ class TimeUtils {
 }
 
 public class Main {
-    private static String model = "qwen-audio-3.0-tts-flash"; // 模型
-    private static String voice = "longanhuan_v3.6"; // 音色
+    private static String model = "qwen-audio-4-tts"; // 模型
+    private static String voice = "longanhuan_v4"; // 音色
 
     public static void streamAudioDataToSpeaker() {
         try (DashScopeClient client = DashScopeClient.builder()
@@ -542,6 +548,8 @@ public class Main {
                      TtsSessionParams.builder()
                              .model(model) // 模型
                              .voice(voice) // 音色
+                             .format("mp3")
+                             .sampleRate(24000)
                              .build())) {
             // 建立WebSocket连接，等待task-started
             session.start();
@@ -605,8 +613,8 @@ public class Main {
             "可以听到接近同步的语音输出，", "极大地提升了交互体验，",
             "减少了用户等待时间。", "适用于调用大规模", "语言模型（LLM），以",
             "流式输入文本的方式", "进行语音合成的场景。"};
-    private static String model = "qwen-audio-3.0-tts-flash";
-    private static String voice = "longanhuan_v3.6";
+    private static String model = "qwen-audio-4-tts";
+    private static String voice = "longanhuan_v4";
 
     public static void streamAudioDataToSpeaker() {
         try (DashScopeClient client = DashScopeClient.builder()
@@ -622,6 +630,8 @@ public class Main {
                      TtsSessionParams.builder()
                              .model(model) // 模型
                              .voice(voice) // 音色
+                             .format("mp3")
+                             .sampleRate(24000)
                              .build())) {
             // 建立WebSocket连接，等待task-started
             session.start();
@@ -688,6 +698,8 @@ public class Main {
 
 ### Qwen-Audio-TTS
 
+使用 qwen-audio-4-tts 时，通过 `TtsSessionParams.builder().parameters(...)` 传入 `speaker_timbre`、`speaker_prosody`、`speech_mode`、`duration`。取值和适用条件见[合成参数](qwen-audio-tts-client-events-26c1ffacfaed1e62.md#qwen-tts4-controls)。
+
 <a id="ttssessionparams"></a>
 
 <a id="model-qwen-audio-tts-h3-6m2k9p5r"></a>
@@ -702,8 +714,8 @@ public class Main {
 
 ```java
 TtsSessionParams params = TtsSessionParams.builder()
-    .model("qwen-audio-3.0-tts-flash") // 模型
-    .voice("longanhuan_v3.6") // 音色
+    .model("qwen-audio-4-tts") // 模型
+    .voice("longanhuan_v4") // 音色
     .format("wav") // 音频编码格式
     .sampleRate(8000) // 采样率
     .volume(50) // 音量，取值范围：[0, 100]
@@ -718,7 +730,7 @@ TtsSessionParams params = TtsSessionParams.builder()
 
 ##### Builder 方法
 
-<table><thead><tr><th><strong>方法</strong></th><th><strong>参数类型</strong></th><th><strong>必填</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>model(String)</code></td><td><code>String</code></td><td>是</td><td>模型名称。</td></tr><tr><td><code>voice(String)</code></td><td><code>String</code></td><td>是</td><td>语音合成所使用的音色。<ul><li><strong>系统音色</strong>：参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS音色列表</a></li><li><strong>复刻音色</strong>：通过声音复刻功能定制</li><li><strong>声音设计音色</strong>：通过声音设计功能定制</li></ul></td></tr><tr><td><code>format(String)</code></td><td><code>String</code></td><td>否</td><td>音频编码格式。<p>默认值：mp3。</p><p>可选值：pcm、wav、mp3、opus（不同模型支持范围不同），采样率需通过sampleRate单独设置。</p></td></tr><tr><td><code>sampleRate(Integer)</code></td><td><code>Integer</code></td><td>否</td><td>采样率（Hz），需与模型支持的采样率匹配，例如8000、16000、22050、24000、44100、48000。</td></tr><tr><td><code>volume(Integer)</code></td><td><code>Integer</code></td><td>否</td><td>音量。<p>默认值：50。</p><p>取值范围：[0, 100]。</p></td></tr><tr><td><code>speechRate(Float)</code></td><td><code>Float</code></td><td>否</td><td>语速。<p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></td></tr><tr><td><code>pitchRate(Float)</code></td><td><code>Float</code></td><td>否</td><td>音调。<p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></td></tr><tr><td><code>parameters(Map&lt;String, Object&gt;)</code>（键：<code>word_timestamp_enabled</code>）</td><td><code>Map</code></td><td>否</td><td>是否开启字级别时间戳。3.x中无独立builder方法，通过扩展参数开启：<code>.parameters(Collections.singletonMap(&quot;word_timestamp_enabled&quot;, true))</code>。<p>默认值：false。</p><p>仅在流式输出模式下可用。支持复刻音色；支持的系统音色请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS音色列表</a>。</p></td></tr><tr><td><code>seed(Integer)</code></td><td><code>Integer</code></td><td>否</td><td>生成时使用的随机数种子，用于控制合成结果的随机性。在模型版本、文本、音色及其他参数均相同的前提下，使用相同的 <code>seed</code> 有助于获得相近的合成结果，但不保证结果完全一致。由于模型推理具有非确定性，合成音频的时长可能存在差异。<p>默认值0。</p><p>取值范围：[0, 65535]。</p></td></tr><tr><td><code>languageHints(List&lt;String&gt;)</code></td><td><code>List&lt;String&gt;</code></td><td>否</td><td><p>指定语音合成的目标语言或方言。</p><p>每次传入一个语种或方言代号，数组中只有第一个元素生效。</p><p>当数字、缩写、符号等朗读方式或者小语种合成效果不符合预期时使用，例如：</p><ul><li>数字朗读方式不符合预期，“hello, this is 110”读成“hello, this is one one zero”而非“hello, this is 幺幺零”</li><li>符号朗读不准确，“@”读成“艾特”而非“at”</li><li>小语种合成效果差，合成不自然</li></ul><a id="accordion-语种取值范围"></a><section><p>语种取值范围</p><div><ul><li><p>zh：中文</p></li><li><p>en：英语</p></li><li><p>fr：法语</p></li><li><p>de：德语</p></li><li><p>ja：日语</p></li><li><p>ko：韩语</p></li><li><p>ru：俄语</p></li><li><p>pt：葡萄牙语</p></li><li><p>th：泰语</p></li><li><p>id：印尼语</p></li><li><p>vi：越南语</p></li><li><p>es：西班牙语</p></li><li><p>it：意大利语</p></li><li><p>ms：马来西亚语</p></li><li><p>fil：菲律宾语</p></li><li><p>ar：阿拉伯语</p></li><li><p>other：其他语种（适用于 <code>qwen-audio-3.1-tts-flash</code>）</p><p>保加利亚语、荷兰语、匈牙利语、罗马尼亚语、丹麦语、克罗地亚语、希腊语、捷克语、挪威语、瑞典语、印地语、斯洛伐克语、芬兰语、乌尔都语、塞尔维亚语、墨西哥西班牙语、立陶宛语、拉脱维亚语、土耳其语、波斯语、希伯来语、蒙古语、斯洛文尼亚语、阿塞拜疆语、波兰语、加泰罗尼亚语、高棉语、巴西葡萄牙语、老挝语、格鲁吉亚语、南非荷兰语、尼泊尔语、白俄罗斯语、马拉雅拉姆语、卢森堡语、阿尔巴尼亚语、泰米尔语、僧伽罗语、泰卢固语、爱沙尼亚语、宿务语、波斯尼亚语、缅甸语、亚美尼亚语、拉丁语、冰岛语、马耳他语、斯瓦希里语、哈萨克语、塞舌尔克里奥尔语、乌克兰语。</p></li></ul></div></section><a id="accordion-方言取值范围"></a><section><p>方言取值范围</p><div><p>适用于 qwen-audio-3.1-tts-flash 的<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-multilingual">多语种与方言音色</a>。具体支持的方言以所选音色为准。</p><ul><li>广东话：<code>zh-yue</code></li><li>东北话：<code>zh-ne</code></li><li>甘肃话：<code>zh-gs</code></li><li>贵州话：<code>zh-gz</code></li><li>河南话：<code>zh-ha</code></li><li>河北话：<code>zh-he</code></li><li>湖北话：<code>zh-hb</code></li><li>湖南话：<code>zh-hn</code></li><li>宁夏话：<code>zh-nx</code></li><li>陕西话：<code>zh-sx</code></li><li>山西话：<code>zh-shan</code></li><li>山东话：<code>zh-sd</code></li><li>青岛话：<code>zh-qd</code></li><li>四川话：<code>zh-sc</code></li><li>重庆话：<code>zh-cq</code></li><li>云南话：<code>zh-yn</code></li><li>江西话：<code>zh-jx</code></li><li>浙江话：<code>zh-zj</code></li><li>宁波话：<code>zh-nb</code></li><li>上海话：<code>zh-sh</code></li></ul><p>例如，合成上海话时，传入 <code>Arrays.asList(&quot;zh-sh&quot;)</code>。</p><p>同时使用 <code>instruction</code> 时，可用它控制语气或情感，不要再指定语种或方言。</p></div></section><div><div><p><strong>说明</strong>此参数用于指定语音合成的目标语言，该设置与声音复刻时的样本音频的语种无关。如需设置复刻任务的源语言，请参见<a href="voice-clone-design-http-api-b6a5abbe2d5d2730.md#h2-create">声音复刻API参考</a>。</p></div></div></td></tr><tr><td><code>instruction(String)</code></td><td><code>String</code></td><td>否</td><td>设置指令，用于控制方言、情感或角色等合成效果。<p>使用说明请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#12884a10929p9">指令控制</a>。</p></td></tr><tr><td><code>parameters(Map&lt;String, Object&gt;)</code>（键：<code>hot_fix</code>）</td><td><code>Map</code></td><td>否</td><td>文本热修复配置，用于自定义指定词语的发音或对待合成文本进行替换。3.x中无独立builder方法，通过扩展参数设置。<p>参数介绍：</p><ul><li>pronunciation：自定义发音。指定词语的拼音标注，用于纠正默认发音不准确的情况。</li><li>replace：文本替换。在语音合成前将指定词语替换为目标文本，替换后的文本将作为实际合成内容。</li></ul><p>示例：</p><a id="code-block-8"></a><pre class="language-java"><code>List&lt;Map&lt;String, String&gt;&gt; pronunciation = new ArrayList&lt;&gt;();
+<table><thead><tr><th><strong>方法</strong></th><th><strong>参数类型</strong></th><th><strong>必填</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>model(String)</code></td><td><code>String</code></td><td>是</td><td>模型名称。</td></tr><tr><td><code>voice(String)</code></td><td><code>String</code></td><td>是</td><td>语音合成所使用的音色。<ul><li><strong>系统音色</strong>：参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS音色列表</a></li><li><strong>复刻音色</strong>：通过声音复刻功能定制</li><li><strong>声音设计音色</strong>：通过声音设计功能定制</li></ul></td></tr><tr><td><code>format(String)</code></td><td><code>String</code></td><td>否</td><td>音频编码格式。<p>可选值：pcm、wav、mp3、opus（不同模型支持范围不同），采样率需通过sampleRate单独设置。</p></td></tr><tr><td><code>sampleRate(Integer)</code></td><td><code>Integer</code></td><td>否</td><td>采样率（Hz），需与模型支持的采样率匹配，例如8000、16000、22050、24000、44100、48000。</td></tr><tr><td><code>volume(Integer)</code></td><td><code>Integer</code></td><td>否</td><td>音量。<p>默认值：50。</p><p>取值范围：[0, 100]。</p></td></tr><tr><td><code>speechRate(Float)</code></td><td><code>Float</code></td><td>否</td><td>语速。<p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></td></tr><tr><td><code>pitchRate(Float)</code></td><td><code>Float</code></td><td>否</td><td>音调。<p>默认值：1.0。</p><p>取值范围：[0.5, 2.0]。</p></td></tr><tr><td><code>parameters(Map&lt;String, Object&gt;)</code>（键：<code>word_timestamp_enabled</code>）</td><td><code>Map</code></td><td>否</td><td>是否开启字级别时间戳。3.x中无独立builder方法，通过扩展参数开启：<code>.parameters(Collections.singletonMap(&quot;word_timestamp_enabled&quot;, true))</code>。<p>默认值：false。</p><p>仅在流式输出模式下可用。支持复刻音色；支持的系统音色请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS音色列表</a>。</p></td></tr><tr><td><code>seed(Integer)</code></td><td><code>Integer</code></td><td>否</td><td>生成时使用的随机数种子，用于控制合成结果的随机性。在模型版本、文本、音色及其他参数均相同的前提下，使用相同的 <code>seed</code> 有助于获得相近的合成结果，但不保证结果完全一致。由于模型推理具有非确定性，合成音频的时长可能存在差异。<p>默认值0。</p><p>取值范围：[0, 65535]。</p></td></tr><tr><td><code>languageHints(List&lt;String&gt;)</code></td><td><code>List&lt;String&gt;</code></td><td>否</td><td><p>指定语音合成的目标语言或方言。</p><p>每次传入一个语种或方言代号，数组中只有第一个元素生效。</p><p>当数字、缩写、符号等朗读方式或者小语种合成效果不符合预期时使用，例如：</p><ul><li>数字朗读方式不符合预期，“hello, this is 110”读成“hello, this is one one zero”而非“hello, this is 幺幺零”</li><li>符号朗读不准确，“@”读成“艾特”而非“at”</li><li>小语种合成效果差，合成不自然</li></ul><p>设置方式：</p><ul><li><p>qwen-audio-4-tts：从<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts4-languages">语言、方言和口音</a>中选择代码，例如 <code>Arrays.asList(&quot;zh-sh&quot;)</code> 表示上海话。</p></li><li><p>qwen-audio-3.1-tts-flash、qwen-audio-3.1-tts-plus、qwen-audio-3.0-tts-flash、qwen-audio-3.0-tts-plus：</p><a id="accordion-语种取值范围"></a><section><p>语种取值范围</p><div><ul><li><p>zh：中文</p></li><li><p>en：英语</p></li><li><p>fr：法语</p></li><li><p>de：德语</p></li><li><p>ja：日语</p></li><li><p>ko：韩语</p></li><li><p>ru：俄语</p></li><li><p>pt：葡萄牙语</p></li><li><p>th：泰语</p></li><li><p>id：印尼语</p></li><li><p>vi：越南语</p></li><li><p>es：西班牙语</p></li><li><p>it：意大利语</p></li><li><p>ms：马来西亚语</p></li><li><p>fil：菲律宾语</p></li><li><p>ar：阿拉伯语</p></li><li><p>other：其他语种（适用于 <code>qwen-audio-3.1-tts-flash</code>）</p><p>保加利亚语、荷兰语、匈牙利语、罗马尼亚语、丹麦语、克罗地亚语、希腊语、捷克语、挪威语、瑞典语、印地语、斯洛伐克语、芬兰语、乌尔都语、塞尔维亚语、墨西哥西班牙语、立陶宛语、拉脱维亚语、土耳其语、波斯语、希伯来语、蒙古语、斯洛文尼亚语、阿塞拜疆语、波兰语、加泰罗尼亚语、高棉语、巴西葡萄牙语、老挝语、格鲁吉亚语、南非荷兰语、尼泊尔语、白俄罗斯语、马拉雅拉姆语、卢森堡语、阿尔巴尼亚语、泰米尔语、僧伽罗语、泰卢固语、爱沙尼亚语、宿务语、波斯尼亚语、缅甸语、亚美尼亚语、拉丁语、冰岛语、马耳他语、斯瓦希里语、哈萨克语、塞舌尔克里奥尔语、乌克兰语。</p></li></ul></div></section><a id="accordion-方言取值范围"></a><section><p>方言取值范围</p><div><p>适用于 qwen-audio-3.1-tts-flash 的<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-multilingual">多语种与方言音色</a>。具体支持的方言以所选音色为准。</p><ul><li>广东话：<code>zh-yue</code></li><li>东北话：<code>zh-ne</code></li><li>甘肃话：<code>zh-gs</code></li><li>贵州话：<code>zh-gz</code></li><li>河南话：<code>zh-ha</code></li><li>河北话：<code>zh-he</code></li><li>湖北话：<code>zh-hb</code></li><li>湖南话：<code>zh-hn</code></li><li>宁夏话：<code>zh-nx</code></li><li>陕西话：<code>zh-sx</code></li><li>山西话：<code>zh-shan</code></li><li>山东话：<code>zh-sd</code></li><li>青岛话：<code>zh-qd</code></li><li>四川话：<code>zh-sc</code></li><li>重庆话：<code>zh-cq</code></li><li>云南话：<code>zh-yn</code></li><li>江西话：<code>zh-jx</code></li><li>浙江话：<code>zh-zj</code></li><li>宁波话：<code>zh-nb</code></li><li>上海话：<code>zh-sh</code></li></ul><p>例如，合成上海话时，传入 <code>Arrays.asList(&quot;zh-sh&quot;)</code>。</p><p>同时使用 <code>instruction</code> 时，可用它控制语气或情感，不要再指定语种或方言。</p></div></section></li></ul><div><div><p><strong>说明</strong>此参数用于指定语音合成的目标语言，该设置与声音复刻时的样本音频的语种无关。如需设置复刻任务的源语言，请参见<a href="voice-clone-design-http-api-b6a5abbe2d5d2730.md#h2-create">声音复刻API参考</a>。</p></div></div></td></tr><tr><td><code>instruction(String)</code></td><td><code>String</code></td><td>否</td><td>设置指令，用于控制情感、语气、角色和表达风格等。<p>使用说明请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#12884a10929p9">指令控制</a>。</p></td></tr><tr><td><code>parameters(Map&lt;String, Object&gt;)</code>（键：<code>hot_fix</code>）</td><td><code>Map</code></td><td>否</td><td>文本热修复配置，用于自定义指定词语的发音或对待合成文本进行替换。3.x中无独立builder方法，通过扩展参数设置。<p>参数介绍：</p><ul><li>pronunciation：自定义发音。指定词语的拼音标注，用于纠正默认发音不准确的情况。</li><li>replace：文本替换。在语音合成前将指定词语替换为目标文本，替换后的文本将作为实际合成内容。</li></ul><p>示例：</p><a id="code-block-8"></a><pre class="language-java"><code>List&lt;Map&lt;String, String&gt;&gt; pronunciation = new ArrayList&lt;&gt;();
 pronunciation.add(Collections.singletonMap(&quot;天气&quot;, &quot;tian1 qi4&quot;));
 
 List&lt;Map&lt;String, String&gt;&gt; replace = new ArrayList&lt;&gt;();
@@ -728,8 +740,10 @@ Map&lt;String, Object&gt; hotFix = new HashMap&lt;&gt;();
 hotFix.put(&quot;pronunciation&quot;, pronunciation);
 hotFix.put(&quot;replace&quot;, replace);
 TtsSessionParams params = TtsSessionParams.builder()
-                        .model(&quot;qwen-audio-3.0-tts-flash&quot;) // 模型
-                        .voice(&quot;longanhuan_v3.6&quot;) // 音色
+                        .model(&quot;qwen-audio-4-tts&quot;) // 模型
+                        .voice(&quot;longanhuan_v4&quot;) // 音色
+                        .format(&quot;mp3&quot;)
+                        .sampleRate(24000)
                         .parameters(Collections.singletonMap(&quot;hot_fix&quot;, hotFix))
                         .build();
 </code></pre></td></tr><tr><td><code>parameters(Map&lt;String, Object&gt;)</code></td><td><code>Map</code></td><td>否</td><td>设置扩展参数。</td></tr></tbody></table>
@@ -748,8 +762,10 @@ TtsSessionParams params = TtsSessionParams.builder()
 
 ```java
 TtsSessionParams params = TtsSessionParams.builder()
-  .model("qwen-audio-3.0-tts-flash")
-  .voice("longanhuan_v3.6")
+  .model("qwen-audio-4-tts")
+  .voice("longanhuan_v4")
+  .format("mp3")
+  .sampleRate(24000)
   .parameters(Collections.singletonMap("bit_rate", 32))
   .build();
 ```

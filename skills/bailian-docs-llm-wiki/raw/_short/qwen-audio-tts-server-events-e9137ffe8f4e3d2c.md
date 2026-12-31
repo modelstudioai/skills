@@ -56,12 +56,13 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
     "task_group": "audio",
     "task": "tts",
     "function": "SpeechSynthesizer",
-    "model": "qwen-audio-3.1-tts-flash",
+    "model": "qwen-audio-4-tts",
     "parameters": {
       "text_type": "PlainText",
-      "voice": "longanhuan_v3.1",
+      "voice": "longanhuan_v4",
       "format": "mp3",
-      "sample_rate": 22050
+      "sample_rate": 22050,
+      "word_timestamp_enabled": true
     }
   }
 }
@@ -162,7 +163,7 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
 > -   `usage` 表示当前任务的累计用量，**不要将各事件中的 `usage` 相加**。任务完成后，以 `task-finished` 中的最终累计用量为准。
 > -   qwen-audio-3.1-tts-flash：按输入和输出 Token 计费，用量分别对应 `input_tokens` 和 `output_tokens`，合计见 `total_tokens`。
 > -   qwen-audio-3.1-tts-plus：按字符计费（`characters`），同时返回上述 Token 统计字段。
-> -   qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash：按字符计费（`characters`）。
+> -   qwen-audio-4-tts、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash：按字符计费（`characters`）。
 
 `input_tokens`integer
 
@@ -196,7 +197,7 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
 {
   "header": {
     "action": "continue-task",
-    "task_id": "c67b3308-1737-4bfe-8292-6961cfa67bbe",
+    "task_id": "a39861ca-2fd0-4d6e-a75c-79aa66a5c2d6",
     "streaming": "duplex"
   },
   "payload": {
@@ -212,7 +213,7 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
 ```json
 {
   "header": {
-    "task_id": "c67b3308-1737-4bfe-8292-6961cfa67bbe",
+    "task_id": "a39861ca-2fd0-4d6e-a75c-79aa66a5c2d6",
     "event": "result-generated",
     "attributes": {
       "x-dashscope-inner-response-type": "ws"
@@ -227,7 +228,7 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
             "text": "你",
             "begin_index": 0,
             "end_index": 1,
-            "begin_time": 80,
+            "begin_time": 160,
             "end_time": 240
           },
           {
@@ -235,62 +236,27 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
             "begin_index": 1,
             "end_index": 2,
             "begin_time": 240,
-            "end_time": 320
+            "end_time": 560
           },
           {
-            "text": "，",
+            "text": "，欢",
             "begin_index": 2,
             "end_index": 3,
-            "begin_time": 320,
-            "end_time": 640
-          },
-          {
-            "text": "欢",
-            "begin_index": 3,
-            "end_index": 4,
-            "begin_time": 720,
+            "begin_time": 800,
             "end_time": 960
           },
           {
             "text": "迎",
-            "begin_index": 4,
-            "end_index": 5,
+            "begin_index": 3,
+            "end_index": 4,
             "begin_time": 960,
             "end_time": 1120
-          },
-          {
-            "text": "使",
-            "begin_index": 5,
-            "end_index": 6,
-            "begin_time": 1120,
-            "end_time": 1200
-          },
-          {
-            "text": "用",
-            "begin_index": 6,
-            "end_index": 7,
-            "begin_time": 1200,
-            "end_time": 1360
-          },
-          {
-            "text": "语",
-            "begin_index": 7,
-            "end_index": 8,
-            "begin_time": 1360,
-            "end_time": 1520
-          },
-          {
-            "text": "音",
-            "begin_index": 8,
-            "end_index": 9,
-            "begin_time": 1520,
-            "end_time": 1680
           }
         ]
       },
       "type": "sentence-begin",
       "original_text": "你好，欢迎使用语音合成。",
-      "normalized_text": "你好，欢迎使用语音合成。"
+      "normalized_text": "你好，欢迎使用语音合成"
     }
   }
 }
@@ -308,7 +274,7 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
 {
   "header": {
     "action": "continue-task",
-    "task_id": "c67b3308-1737-4bfe-8292-6961cfa67bbe",
+    "task_id": "a39861ca-2fd0-4d6e-a75c-79aa66a5c2d6",
     "streaming": "duplex"
   },
   "payload": {
@@ -324,7 +290,7 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
 ```json
 {
   "header": {
-    "task_id": "c67b3308-1737-4bfe-8292-6961cfa67bbe",
+    "task_id": "a39861ca-2fd0-4d6e-a75c-79aa66a5c2d6",
     "event": "result-generated",
     "attributes": {
       "x-dashscope-inner-response-type": "ws"
@@ -339,7 +305,7 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
             "text": "你",
             "begin_index": 0,
             "end_index": 1,
-            "begin_time": 80,
+            "begin_time": 160,
             "end_time": 240
           },
           {
@@ -347,56 +313,21 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
             "begin_index": 1,
             "end_index": 2,
             "begin_time": 240,
-            "end_time": 320
+            "end_time": 560
           },
           {
-            "text": "，",
+            "text": "，欢",
             "begin_index": 2,
             "end_index": 3,
-            "begin_time": 320,
-            "end_time": 640
-          },
-          {
-            "text": "欢",
-            "begin_index": 3,
-            "end_index": 4,
-            "begin_time": 720,
+            "begin_time": 800,
             "end_time": 960
           },
           {
             "text": "迎",
-            "begin_index": 4,
-            "end_index": 5,
+            "begin_index": 3,
+            "end_index": 4,
             "begin_time": 960,
             "end_time": 1120
-          },
-          {
-            "text": "使",
-            "begin_index": 5,
-            "end_index": 6,
-            "begin_time": 1120,
-            "end_time": 1200
-          },
-          {
-            "text": "用",
-            "begin_index": 6,
-            "end_index": 7,
-            "begin_time": 1200,
-            "end_time": 1360
-          },
-          {
-            "text": "语",
-            "begin_index": 7,
-            "end_index": 8,
-            "begin_time": 1360,
-            "end_time": 1520
-          },
-          {
-            "text": "音",
-            "begin_index": 8,
-            "end_index": 9,
-            "begin_time": 1520,
-            "end_time": 1680
           }
         ]
       },
@@ -418,7 +349,7 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
 {
   "header": {
     "action": "continue-task",
-    "task_id": "c67b3308-1737-4bfe-8292-6961cfa67bbe",
+    "task_id": "a39861ca-2fd0-4d6e-a75c-79aa66a5c2d6",
     "streaming": "duplex"
   },
   "payload": {
@@ -434,7 +365,7 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
 ```json
 {
   "header": {
-    "task_id": "c67b3308-1737-4bfe-8292-6961cfa67bbe",
+    "task_id": "a39861ca-2fd0-4d6e-a75c-79aa66a5c2d6",
     "event": "result-generated",
     "attributes": {
       "x-dashscope-inner-response-type": "ws"
@@ -449,7 +380,7 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
             "text": "你",
             "begin_index": 0,
             "end_index": 1,
-            "begin_time": 80,
+            "begin_time": 160,
             "end_time": 240
           },
           {
@@ -457,80 +388,73 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
             "begin_index": 1,
             "end_index": 2,
             "begin_time": 240,
-            "end_time": 320
+            "end_time": 560
           },
           {
-            "text": "，",
+            "text": "，欢",
             "begin_index": 2,
             "end_index": 3,
-            "begin_time": 320,
-            "end_time": 640
-          },
-          {
-            "text": "欢",
-            "begin_index": 3,
-            "end_index": 4,
-            "begin_time": 720,
+            "begin_time": 800,
             "end_time": 960
           },
           {
             "text": "迎",
-            "begin_index": 4,
-            "end_index": 5,
+            "begin_index": 3,
+            "end_index": 4,
             "begin_time": 960,
             "end_time": 1120
           },
           {
             "text": "使",
-            "begin_index": 5,
-            "end_index": 6,
+            "begin_index": 4,
+            "end_index": 5,
             "begin_time": 1120,
-            "end_time": 1200
+            "end_time": 1280
           },
           {
             "text": "用",
-            "begin_index": 6,
-            "end_index": 7,
-            "begin_time": 1200,
-            "end_time": 1360
+            "begin_index": 5,
+            "end_index": 6,
+            "begin_time": 1280,
+            "end_time": 1440
           },
           {
             "text": "语",
-            "begin_index": 7,
-            "end_index": 8,
-            "begin_time": 1360,
-            "end_time": 1520
+            "begin_index": 6,
+            "end_index": 7,
+            "begin_time": 1440,
+            "end_time": 1600
           },
           {
             "text": "音",
-            "begin_index": 8,
-            "end_index": 9,
-            "begin_time": 1520,
-            "end_time": 1680
+            "begin_index": 7,
+            "end_index": 8,
+            "begin_time": 1600,
+            "end_time": 1760
           },
           {
             "text": "合",
-            "begin_index": 9,
-            "end_index": 10,
-            "begin_time": 1680,
+            "begin_index": 8,
+            "end_index": 9,
+            "begin_time": 1760,
             "end_time": 1920
           },
           {
-            "text": "成。",
-            "begin_index": 10,
-            "end_index": 11,
+            "text": "成",
+            "begin_index": 9,
+            "end_index": 10,
             "begin_time": 1920,
-            "end_time": 2080
+            "end_time": 2400
           }
         ]
       },
       "type": "sentence-end",
       "original_text": "你好，欢迎使用语音合成。",
-      "normalized_text": "你好，欢迎使用语音合成。"
+      "normalized_text": "你好，欢迎使用语音合成"
     },
     "usage": {
-      "input_tokens": 12,
-      "output_tokens": 29,
+      "input_tokens": 11,
+      "output_tokens": 30,
       "total_tokens": 41,
       "characters": 22
     }
@@ -591,8 +515,8 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
   "payload": {
     "output": {},
     "usage": {
-      "input_tokens": 12,
-      "output_tokens": 29,
+      "input_tokens": 11,
+      "output_tokens": 30,
       "total_tokens": 41,
       "characters": 22
     }
@@ -642,10 +566,10 @@ Qwen-Audio-TTS 服务端事件参考，介绍任务启动、句子合成、任�
     "task_group": "audio",
     "task": "tts",
     "function": "SpeechSynthesizer",
-    "model": "qwen-audio-3.1-tts-flash",
+    "model": "qwen-audio-4-tts",
     "parameters": {
       "text_type": "PlainText",
-      "voice": "longanhuan_v3.1",
+      "voice": "longanhuan_v4",
       "format": "invalid-format",
       "sample_rate": 22050
     }

@@ -84,6 +84,7 @@ Token Plan 团队版的套餐权益、账号权限、坐席管理、升级续费
 | qwen-image-2.0 | 图片生成 |
 | qwen-image-2.0-pro | 图片生成 |
 | qwen-image-3.0-pro | 图片生成 |
+| qwen-image-3.5 | 图片生成 |
 | qwen-audio-3.0-tts-plus | 语音合成 |
 | qwen-audio-3.0-realtime-plus | 实时语音对话 |
 | qwen-audio-3.0-asr-flash | 语音识别 |

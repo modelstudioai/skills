@@ -6,7 +6,7 @@ source_url: https://help.aliyun.com/zh/model-studio/voice-clone-design-http-api
 
 创建、查询、更新和删除 Qwen-Audio 与 CosyVoice 复刻音色。
 
-本文适用于 Qwen-Audio-TTS、Qwen-Audio-Realtime、CosyVoice。
+本文适用于 Qwen-Audio-TTS、Qwen-Audio-Realtime、Qwen-Audio-Live 和 CosyVoice。为 qwen-audio-4-live 复刻音色的示例见 [Qwen-Audio-Live 音色复刻](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/voice-customization/voice-cloning-user-guide.md#qal_vc_h3)。
 
 先[获取 API Key](../model-api-reference/preparations/get-api-key.md)并[配置环境变量](../model-api-reference/preparations/get-api-key.md#20b17d4430qvt)。请求示例读取 `DASHSCOPE_API_KEY`。使用不同 API 管理同一音色时，请使用同一账号。
 
@@ -127,9 +127,11 @@ SDK 定义另见 [Java SDK](voice-clone-java-sdk-d83b31cde2e2050b.md)、[Go SDK]
 
 `target_model`string（创建时必选）
 
-后续使用音色的目标模型。必须与后续调用时使用的模型一致，否则调用失败。
+使用复刻音色的目标模型。对于 Qwen-Audio-TTS、Qwen-Audio-Realtime、Qwen-Audio-Live 和 CosyVoice，该值必须与后续调用时使用的模型一致，否则调用失败。
 
-目标模型可选择支持声音复刻的 Qwen-Audio-TTS、Qwen-Audio-Realtime 或 CosyVoice 型号，具体模型与地域见[支持模型](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/voice-customization/voice-cloning-user-guide.md#vc01_scope_h2)。
+目标模型可选择支持声音复刻的 Qwen-Audio-TTS、Qwen-Audio-Realtime、Qwen-Audio-Live 或 CosyVoice 型号，具体模型与地域见[支持模型](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/voice-customization/voice-cloning-user-guide.md#vc01_scope_h2)。
+
+为 Qwen-Audio-Live 创建音色时，填写 qwen-audio-4-live，与 Live 连接地址中的 `model` 一致。`alpha` 和 `beta` 是[会话参数 `session.model`](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-session-config) 的取值。
 
 `audio`string（创建或更新时，未传 `url` 则必选）
 
@@ -257,7 +259,7 @@ SDK 定义另见 [Java SDK](voice-clone-java-sdk-d83b31cde2e2050b.md)、[Go SDK]
 
 #### 创建
 
-示例使用 `qwen-audio-3.1-tts-plus`，请将 `input` 中的 `target_model` 替换为实际目标模型 ID。
+以下示例使用 qwen-audio-3.1-tts-plus，请将 `input.target_model` 替换为实际目标模型 ID。为 qwen-audio-4-live 创建音色的示例见 [Qwen-Audio-Live 音色复刻](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/voice-customization/voice-cloning-user-guide.md#qal_vc_h3)。
 
 以下为华北2（北京）地域的配置，调用时请将"{WorkspaceId}"替换为真实的业务空间ID，各地域的配置不同。
 

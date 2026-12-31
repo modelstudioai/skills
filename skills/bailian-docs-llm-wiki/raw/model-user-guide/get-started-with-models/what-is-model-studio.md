@@ -40,6 +40,8 @@ source_url: https://help.aliyun.com/zh/model-studio/what-is-model-studio
 
 <a id="开发者快速开始"></a>
 
+<a id="chat-completions"></a>
+
 <a id="overview-quickstart"></a>
 
 ## 快速开始
@@ -201,150 +203,6 @@ response = client.responses.create(
 puts response.output_text
 ```
 
-<a id="chat-completions"></a>
-
-![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/openai.svg)Chat Completions
-
-<a id="overview-chat-completions-language"></a>
-
-curlPythonJavaScript/TypeScriptJavaGoC#Ruby
-
-<a id="code-block-8"></a>
-
-```bash
-curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "qwen4-max",
-    "messages": [{"role": "user", "content": "你是谁？"}]
-  }'
-```
-
-<a id="code-block-9"></a>
-
-```python
-import os
-from openai import OpenAI
-
-client = OpenAI(
-    api_key=os.environ["DASHSCOPE_API_KEY"],
-    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-)
-response = client.chat.completions.create(
-    model="qwen4-max",
-    messages=[{"role": "user", "content": "你是谁？"}]
-)
-print(response.choices[0].message.content)
-```
-
-<a id="code-block-10"></a>
-
-```javascript
-import OpenAI from "openai";
-
-const client = new OpenAI({
-    apiKey: process.env.DASHSCOPE_API_KEY,
-    baseURL: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-});
-const response = await client.chat.completions.create({
-    model: "qwen4-max",
-    messages: [{ role: "user", content: "你是谁？" }]
-});
-console.log(response.choices[0].message.content);
-```
-
-<a id="code-block-11"></a>
-
-```java
-import com.openai.client.OpenAIClient;
-import com.openai.client.okhttp.OpenAIOkHttpClient;
-import com.openai.models.chat.completions.ChatCompletion;
-import com.openai.models.chat.completions.ChatCompletionCreateParams;
-
-public class Main {
-    public static void main(String[] args) {
-        OpenAIClient client = OpenAIOkHttpClient.builder()
-            .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-            .baseUrl("https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1")
-            .build();
-        ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-            .model("qwen4-max")
-            .addUserMessage("你是谁？")
-            .build();
-        ChatCompletion response = client.chat().completions().create(params);
-        System.out.println(response.choices().get(0).message().content().orElse(""));
-    }
-}
-```
-
-<a id="code-block-12"></a>
-
-```go
-package main
-
-import (
-    "context"
-    "fmt"
-    "os"
-
-    "github.com/openai/openai-go/v3"
-    "github.com/openai/openai-go/v3/option"
-)
-
-func main() {
-    client := openai.NewClient(
-        option.WithAPIKey(os.Getenv("DASHSCOPE_API_KEY")),
-        option.WithBaseURL("https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"),
-    )
-    response, err := client.Chat.Completions.New(context.Background(), openai.ChatCompletionNewParams{
-        Model: "qwen4-max",
-        Messages: []openai.ChatCompletionMessageParamUnion{
-            openai.UserMessage("你是谁？"),
-        },
-    })
-    if err != nil {
-        panic(err)
-    }
-    fmt.Println(response.Choices[0].Message.Content)
-}
-```
-
-<a id="code-block-13"></a>
-
-```csharp
-using System;
-using System.ClientModel;
-using OpenAI;
-using OpenAI.Chat;
-
-ChatClient client = new(
-    model: "qwen4-max",
-    credential: new ApiKeyCredential(Environment.GetEnvironmentVariable("DASHSCOPE_API_KEY")!),
-    options: new OpenAIClientOptions
-    {
-        Endpoint = new Uri("https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1")
-    });
-ChatCompletion response = client.CompleteChat("你是谁？");
-Console.WriteLine(response.Content[0].Text);
-```
-
-<a id="code-block-14"></a>
-
-```ruby
-require "openai"
-
-client = OpenAI::Client.new(
-  api_key: ENV.fetch("DASHSCOPE_API_KEY"),
-  base_url: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
-)
-response = client.chat.completions.create(
-  model: "qwen4-max",
-  messages: [{role: "user", content: "你是谁？"}]
-)
-puts response.choices.first.message.content
-```
-
 <a id="messages"></a>
 
 ![](https://unpkg.com/@lobehub/icons-static-svg@latest/icons/anthropic.svg)Messages
@@ -353,7 +211,7 @@ puts response.choices.first.message.content
 
 curlPythonJavaScript/TypeScriptJavaGoC#RubyPHP
 
-<a id="code-block-15"></a>
+<a id="code-block-8"></a>
 
 ```bash
 curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic/v1/messages" \
@@ -366,7 +224,7 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic/v1/messa
   }'
 ```
 
-<a id="code-block-16"></a>
+<a id="code-block-9"></a>
 
 ```python
 import os
@@ -386,7 +244,7 @@ for block in response.content:
         print(block.text)
 ```
 
-<a id="code-block-17"></a>
+<a id="code-block-10"></a>
 
 ```javascript
 import Anthropic from "@anthropic-ai/sdk";
@@ -405,7 +263,7 @@ for (const block of response.content) {
 }
 ```
 
-<a id="code-block-18"></a>
+<a id="code-block-11"></a>
 
 ```java
 import com.anthropic.client.AnthropicClient;
@@ -432,7 +290,7 @@ public class Main {
 }
 ```
 
-<a id="code-block-19"></a>
+<a id="code-block-12"></a>
 
 ```go
 package main
@@ -469,7 +327,7 @@ func main() {
 }
 ```
 
-<a id="code-block-20"></a>
+<a id="code-block-13"></a>
 
 ```csharp
 using System;
@@ -494,7 +352,7 @@ foreach (var block in response.Content)
 }
 ```
 
-<a id="code-block-21"></a>
+<a id="code-block-14"></a>
 
 ```ruby
 require "anthropic"
@@ -513,7 +371,7 @@ response.content.each do |block|
 end
 ```
 
-<a id="code-block-22"></a>
+<a id="code-block-15"></a>
 
 ```php
 <?php

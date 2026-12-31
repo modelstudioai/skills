@@ -24,12 +24,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tts-model
 
 ## 模型选型
 
-实时交互、内容制作和精细朗读控制对模型能力的要求不同，可根据以下需求选择模型。
-
-| 使用需求 | 推荐模型 | 选择说明 |
-| --- | --- | --- |
-| 语音助手、实时对话、智能客服 | [qwen-audio-3.1-tts-flash](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-tts-flash) | 面向低延迟交互场景，支持系统音色、音色复刻、音色设计、自然语言指令及情感与富语言标签。 |
-| 有声书、影视配音、品牌声音与内容制作 | [qwen-audio-3.1-tts-plus](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-3.1-tts-plus) | 侧重音质、自然度和细节表现，支持系统音色、音色复刻、音色设计及丰富的表达控制。 |
+推荐使用 [qwen-audio-4-tts](https://bailian.console.aliyun.com/cn-beijing/model/market/detail/qwen-audio-4-tts?serviceSite=asia-pacific-china) 进行实时或非实时语音合成。该模型支持指定合成时长、标记重音，适用于多语种配音、有声书和播客等场景。
 
 各系列的模型 ID 参见[支持模型](#tts_supported_models)。
 
@@ -129,7 +124,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tts-model
 
 #### 北京
 
--   **Qwen-Audio-TTS**：qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
+-   **Qwen-Audio-TTS**：qwen-audio-4-tts、qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
 -   **CosyVoice**：cosyvoice-v3.5-plus、cosyvoice-v3.5-flash、cosyvoice-v3-plus、cosyvoice-v3-flash、cosyvoice-v2
 -   **Qwen3-TTS**：qwen3-tts-flash-realtime、qwen3-tts-flash
 -   **MiniMax**：MiniMax/speech-2.8-hd、MiniMax/speech-2.8-turbo、MiniMax/speech-02-hd、MiniMax/speech-02-turbo
@@ -140,7 +135,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tts-model
 
 #### 新加坡
 
--   **Qwen-Audio-TTS**：qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
+-   **Qwen-Audio-TTS**：qwen-audio-4-tts、qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
 -   **CosyVoice**：cosyvoice-v3-plus、cosyvoice-v3-flash
 -   **Qwen3-TTS**：qwen3-tts-flash-realtime、qwen3-tts-flash
 
@@ -174,11 +169,7 @@ source_url: https://help.aliyun.com/zh/model-studio/tts-model
 
 <a id="qat_all01"></a>
 
-| 音色类型 | 合成输出语言与方言 |
-| --- | --- |
-| 系统音色 | 支持中文、英语等语言，具体范围因模型和音色而异，参见[Qwen-Audio-TTS 音色列表](tts-voice-list/qwen-audio-tts-voice-list.md)。 |
-| 复刻音色 | 中文（普通话、广东话、重庆话、东北话、甘肃话、贵州话、浙江话、河北话、河南话、湖北话、湖南话、江西话、宁波话、宁夏话、青岛话、陕西话、山西话、山东话、上海话、四川话、云南话）、英语、日语、韩语、俄语、法语、德语、葡萄牙语、泰语、印尼语、越南语、西班牙语、意大利语、马来西亚语、菲律宾语、阿拉伯语 （方言通过指令控制功能进行设置）<br><br>其他语种（适用于 qwen-audio-3.1-tts-flash）：保加利亚语、荷兰语、匈牙利语、罗马尼亚语、丹麦语、克罗地亚语、希腊语、捷克语、挪威语、瑞典语、印地语、斯洛伐克语、芬兰语、乌尔都语、塞尔维亚语、墨西哥西班牙语、立陶宛语、拉脱维亚语、土耳其语、波斯语、希伯来语、蒙古语、斯洛文尼亚语、阿塞拜疆语、波兰语、加泰罗尼亚语、高棉语、巴西葡萄牙语、老挝语、格鲁吉亚语、南非荷兰语、尼泊尔语、白俄罗斯语、马拉雅拉姆语、卢森堡语、阿尔巴尼亚语、泰米尔语、僧伽罗语、泰卢固语、爱沙尼亚语、宿务语、波斯尼亚语、缅甸语、亚美尼亚语、拉丁语、冰岛语、马耳他语、斯瓦希里语、哈萨克语、塞舌尔克里奥尔语、乌克兰语。 |
-| 设计音色 | 中文（普通话）、英文 |
+<table><thead><tr><th><strong>音色类型</strong></th><th><strong>合成输出语言与方言</strong></th></tr></thead><tbody><tr><td><p>系统音色</p></td><td><p>支持中文、英语等语言，具体范围因模型和音色而异，参见<a href="tts-voice-list/qwen-audio-tts-voice-list.md">Qwen-Audio-TTS 音色列表</a>。</p></td></tr><tr><td><p>复刻音色</p></td><td><ul><li><p>qwen-audio-4-tts：支持的语言、方言和口音与该模型的系统音色相同。</p></li><li><p>qwen-audio-3.1-tts、qwen-audio-3.0-tts 系列：中文（普通话、广东话、重庆话、东北话、甘肃话、贵州话、浙江话、河北话、河南话、湖北话、湖南话、江西话、宁波话、宁夏话、青岛话、陕西话、山西话、山东话、上海话、四川话、云南话）、英语、日语、韩语、俄语、法语、德语、葡萄牙语、泰语、印尼语、越南语、西班牙语、意大利语、马来西亚语、菲律宾语、阿拉伯语 （方言通过指令控制功能进行设置）</p><p>其他语种（适用于 qwen-audio-3.1-tts-flash）：保加利亚语、荷兰语、匈牙利语、罗马尼亚语、丹麦语、克罗地亚语、希腊语、捷克语、挪威语、瑞典语、印地语、斯洛伐克语、芬兰语、乌尔都语、塞尔维亚语、墨西哥西班牙语、立陶宛语、拉脱维亚语、土耳其语、波斯语、希伯来语、蒙古语、斯洛文尼亚语、阿塞拜疆语、波兰语、加泰罗尼亚语、高棉语、巴西葡萄牙语、老挝语、格鲁吉亚语、南非荷兰语、尼泊尔语、白俄罗斯语、马拉雅拉姆语、卢森堡语、阿尔巴尼亚语、泰米尔语、僧伽罗语、泰卢固语、爱沙尼亚语、宿务语、波斯尼亚语、缅甸语、亚美尼亚语、拉丁语、冰岛语、马耳他语、斯瓦希里语、哈萨克语、塞舌尔克里奥尔语、乌克兰语。</p></li></ul></td></tr><tr><td><p>设计音色</p></td><td><p>中文（普通话）、英文</p></td></tr></tbody></table>
 
 <a id="cosyvoice"></a>
 

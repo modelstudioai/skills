@@ -74,7 +74,7 @@ source_url: https://help.aliyun.com/zh/model-studio/data-connection
 
 在创建数据集前，请确保满足以下条件：
 
--   **账号权限**：主账号或具有数据集管理权限的 RAM 用户。RAM 用户需要主账号授权后才能使用数据集功能。授权方法请参见[权限管理](../../../../_short/application-permission-management-overview-120c7de0a1f705a5.md)。
+-   **账号权限**：主账号或具有数据集管理权限的 RAM 用户。RAM 用户需要主账号授权后才能使用数据集功能。授权方法请参见[权限管理](../../../../model-user-guide/security-and-compliance/permission-management-overview.md)。
     
 -   **数据源准备：**
     -   **文件/表格数据集：**已准备好要上传的文档或表格文件，或已创建OSS Bucket。

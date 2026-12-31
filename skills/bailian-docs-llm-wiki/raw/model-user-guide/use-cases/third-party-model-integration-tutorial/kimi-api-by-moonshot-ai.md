@@ -6,6 +6,10 @@ source_url: https://help.aliyun.com/zh/model-studio/kimi-api-by-moonshot-ai
 
 本文档介绍如何在阿里云百炼平台调用月之暗面（Moonshot AI）直供的模型推理服务。
 
+> **警告**
+>
+> 月之暗面直供的 kimi/kimi-k2.6、kimi/kimi-k2.7-code、kimi/kimi-k2.7-code-highspeed、kimi/kimi-k2.8-preview 将于 **2027 年 1 月 1 日** 下线。下线后，调用这些模型的请求将失败。建议在下线前切换至 Kimi-K3.2 或其他模型。
+
 > **重要**
 >
 > 本文档描述的功能仅在华北2（北京）地域可用，如需使用模型，需从华北2（北京）地域[获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)。

@@ -14,6 +14,8 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-web
 
 在[控制台](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)获取 API Key，并配置为环境变量 `DASHSCOPE_API_KEY`。
 
+将环境变量 `DASHSCOPE_WORKSPACE_ID` 设为与 API Key 同地域的业务空间 ID。
+
 <a id="安装-sdk"></a>
 
 <a id="model-qwen-audio-asr-streaming-installation"></a>
@@ -67,8 +69,8 @@ const pcm = await readFile('input.pcm')
 const asr = new RecognitionClient({
   apiKey: process.env.DASHSCOPE_API_KEY,
   workspaceId: process.env.DASHSCOPE_WORKSPACE_ID,
-  baseUrl: 'dashscope.aliyuncs.com',
-  model: 'qwen-audio-3.1-asr-flash-streaming',
+  baseUrl: `${process.env.DASHSCOPE_WORKSPACE_ID}.cn-beijing.maas.aliyuncs.com`,
+  model: 'qwen-audio-4-asr-streaming',
   format: 'pcm',
   sampleRate,
 })
@@ -111,9 +113,9 @@ try {
 | `model` | `string` | 否 | 模型 ID，默认 `qwen-audio-3.1-asr-flash-streaming`。 |
 | `format` | `'pcm' \| 'wav' \| 'mp3' \| 'opus' \| 'speex' \| 'aac' \| 'amr'` | 否 | 音频格式，默认 `pcm`；WAV 使用 PCM 编码，Opus/Speex 使用 Ogg 封装，AMR 使用 AMR-NB。 |
 | `sampleRate` | `number` | 否 | 实际音频采样率（Hz），默认 `16000`。 |
-| `vocabularyId` | `string` | 否 | 预编译热词列表 ID。 |
-| `languageHints` | `string[]` | 否 | 识别语言提示；未设置时自动识别。 |
-| `multiThresholdModeEnabled` | `boolean` | 否 | 多阈值模式，避免 VAD 断句过长，默认 `false`。 |
+| `vocabularyId` | `string` | 否 | 适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。预编译热词列表 ID。 |
+| `languageHints` | `string[]` | 否 | 识别语言提示；未设置时自动识别。使用 qwen-audio-4-asr-streaming 时，中间结果仅支持中文、英语、日语、韩语、葡萄牙语、西班牙语、印尼语及其组合。如果指定的语种中包含其他语种，则只返回最终识别结果。 |
+| `multiThresholdModeEnabled` | `boolean` | 否 | 适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。多阈值模式，避免 VAD 断句过长，默认 `false`。 |
 | `maxSentenceSilence` | `number` | 否 | VAD 断句静音阈值（ms），范围 `[200,6000]`，默认 `800`。 |
 | `heartbeat` | `boolean` | 否 | 静音保活开关，默认 `false`；开启后需持续发送静音音频。 |
 | `context` | `AsrContextMessage[]` | 否 | 识别上下文。消息格式为 `{ role, content: [{ type: "input_text", text }] }`，`role` 为 `user` 或 `assistant`；每种角色最多 5 条，文本共少于 400 字符，按对话轮次排列。 |
@@ -121,9 +123,15 @@ try {
 | `connectTimeoutMs` | `number` | 否 | 建连超时（ms），默认 `10000`。 |
 | `taskTimeoutMs` | `number` | 否 | 任务启动或结束的等待超时（ms），默认 `60000`；`0` 表示不限制。 |
 | `parameters.vad_model` | `'near_meeting_16k' \| 'far_field_meeting_16k'` | 否 | 近场或远场 VAD，默认 `far_field_meeting_16k`。 |
-| `parameters.keep_dialect` | `boolean` | 否 | 保留方言表达，默认 `false`。 |
+| `parameters.keep_dialect` | `boolean` | 否 | 保留方言表达，默认 `false`。使用 qwen-audio-4-asr-streaming 时，该参数仅在最终结果中生效。 |
 | `parameters.vocabulary` | `Record<string, number>` | 否 | 即时热词：键为词，值为权重 `[1,5]` 或 `50`。 |
 | `parameters.speech_noise_threshold` | `number` | 否 | VAD 灵敏度阈值，范围 `[-1,1]`。 |
+| `parameters.intermediate_result_enabled` | `boolean` | 否 | 仅适用于 qwen-audio-4-asr-streaming。是否返回中间结果，默认值为 `true`。 |
+| `parameters.pre_end_enabled` | `boolean` | 否 | 适用于 qwen-audio-4-asr-streaming。是否开启预判停，默认值为 `false`。设为 `true` 后，模型会在正式断句前预判当前句是否结束。 |
+| `parameters.disfluency_removal_enabled` | `boolean` | 否 | 仅适用于 qwen-audio-4-asr-streaming。是否开启文本润色，默认值为 `false`。开启后，可按等级或提示词润色。两者都不传时使用默认润色。 |
+| `parameters.smooth_level` | `number` | 否 | 仅适用于 qwen-audio-4-asr-streaming。润色等级，取值为整数 1～4。仅在开启文本润色时生效，不能与非空白的 `smooth_prompt` 同时使用。 |
+| `parameters.smooth_prompt` | `string` | 否 | 仅适用于 qwen-audio-4-asr-streaming。润色提示词，描述期望的改写方式。仅在开启文本润色时生效。 |
+| `parameters.speaker_diarization_enabled` | `boolean` | 否 | 仅适用于 qwen-audio-4-asr-streaming。是否开启实时说话人分离（邀测中），默认值为 `false`。不能与文本润色同时开启。 |
 
 <a id="接口参考"></a>
 

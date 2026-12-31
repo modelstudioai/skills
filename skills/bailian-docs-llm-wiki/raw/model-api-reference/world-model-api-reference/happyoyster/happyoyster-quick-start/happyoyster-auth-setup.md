@@ -43,7 +43,7 @@ API Host 与主 API Key 均从百炼控制台获取，临时 API Key 与 `ticket
 
 > **说明**
 >
-> API Host 与 API Key 必须属同一业务空间，否则返回 `AccessDenied`。
+> 调用对话等业务接口时，API Host 与 API Key 必须属同一业务空间，否则返回 `access_denied`；生成临时API Key 接口不校验两者是否属于同一业务空间。
 
 <a id="1-获取-api-host"></a>
 

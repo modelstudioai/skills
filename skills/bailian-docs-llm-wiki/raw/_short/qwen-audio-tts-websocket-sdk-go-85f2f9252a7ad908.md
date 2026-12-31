@@ -48,7 +48,7 @@ WebSocket`wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/inferen
 
 WebSocket`wss://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api-ws/v1/inference`
 
-此地域支持 qwen-audio-3.1-tts-flash，部署范围为欧盟。
+部署范围：欧盟
 
 <a id="快速开始"></a>
 
@@ -105,8 +105,8 @@ func main() {
 
 func run() error {
 	c := &ttsCallback{}
-	s, err := dashscope.NewSpeechSynthesizer(os.Getenv("DASHSCOPE_API_KEY"), "qwen-audio-3.1-tts-flash", &dashscope.SynthesisParams{
-		Voice:      "longanhuan_v3.1",
+	s, err := dashscope.NewSpeechSynthesizer(os.Getenv("DASHSCOPE_API_KEY"), "qwen-audio-4-tts", &dashscope.SynthesisParams{
+		Voice:      "longanhuan_v4",
 		Format:     "mp3",
 		SampleRate: 22050,
 	}, c,
@@ -166,7 +166,7 @@ func run() error {
 | `Rate` | `*float64` | `nil` | 语速倍率，取值范围 0.5～2.0（服务端默认 1.0）。 |
 | `Pitch` | `*float64` | `nil` | 音调倍率，取值范围 0.5～2.0（服务端默认 1.0）。 |
 | `WordTimestampEnabled` | `bool` | `false` | 是否开启字级别时间戳。默认值：`false`。仅在流式输出模式下可用。支持复刻音色；支持的系统音色请参见[Qwen-Audio-TTS音色列表](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md)。 |
-| `Extra` | `map[string]interface{}` | `nil` | 追加 `parameters`，同名键覆盖具名字段。 |
+| `Extra` | `map[string]interface{}` | `nil` | 追加 `parameters`，同名键覆盖具名字段。使用 qwen-audio-4-tts 时，通过 `Extra` 传入 `speaker_timbre`、`speaker_prosody`、`speech_mode`、`duration`。取值和适用条件见[合成参数](qwen-audio-tts-client-events-26c1ffacfaed1e62.md#qwen-tts4-controls)。 |
 
 使用 `Rate` 调节语速，使用 `Pitch` 调节音调。它们分别对应请求参数 `rate` 和 `pitch`。
 
@@ -183,8 +183,8 @@ func run() error {
 | `Extra["enable_ssml"]` | `bool` | `false` | 是否开启 SSML 功能。默认值：`false`。设为 `true` 后，仅允许发送一次 `continue-task` 指令。SSML 的使用限制（支持的模型、音色和接口），请参见[使用限制](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md#sl01_constraint_h3)。 |
 | `Extra["enable_markdown_filter"]` | `bool` | `false` | 是否启用 Markdown 过滤。启用后，服务会在合成前将 Markdown 转换成适合朗读的文本。默认值：`false`。设为 `true` 启用。 |
 | `Extra["seed"]` | `int` | `0` | 随机数种子，取值范围 0～65535（服务端默认 0）。 |
-| `Extra["instruction"]` | `string` | — | 设置指令，用于控制方言、情感或角色等合成效果。具体使用说明请参见[指令控制](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#12884a10929p9)。 |
-| `Extra["language_hints"]` | `[]string` | — | qwen-audio-3.1-tts-flash 使用多语种与方言音色时可[指定语种或方言](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-language-hints)，如 `[]string{"zh"}`（服务端仅处理数组中的第一个元素）。 |
+| `Extra["instruction"]` | `string` | — | 设置指令，用于控制情感、语气、角色和表达风格等。具体使用说明请参见[指令控制](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#12884a10929p9)。 |
+| `Extra["language_hints"]` | `[]string` | — | 指定合成语种或方言，例如 `[]string{"zh"}`。仅数组中的第一个值生效。qwen-audio-4-tts 请参见[语言、方言和口音代码](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts4-languages)，qwen-audio-3.1-tts-flash 请参见[多语种与方言音色的设置方法](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-language-hints)。 |
 | `Extra["hot_fix"]` | `map[string]interface{}` | — | 文本热修复配置，用于自定义指定词语的发音或对待合成文本进行替换。 |
 | `Extra["enable_llm_tn"]` | `bool` | `true` | 是否启用智能文本规范化。默认值为 `true`。 |
 | `Extra["enable_aigc_tag"]` | `bool` | `false` | 是否在 WAV、MP3 或 Opus 音频中写入 AIGC 隐性标识。 |
@@ -254,7 +254,7 @@ func run() error {
 
 ### Usage
 
-qwen-audio-3.1-tts-flash 按输入和输出 Token 计费。qwen-audio-3.1-tts-plus 和 3.0 系列按字符计费。详情请参见[计费说明](../model-user-guide/test-1/model-pricing.md#qattcn002h3)。
+qwen-audio-3.1-tts-flash 按输入和输出 Token 计费。qwen-audio-4-tts、qwen-audio-3.1-tts-plus 和 3.0 系列按字符计费。详情请参见[计费说明](../model-user-guide/test-1/model-pricing.md#qattcn002h3)。
 
 | 属性 | 类型 | 说明 |
 | --- | --- | --- |

@@ -1,0 +1,124 @@
+{
+  "name": "Qwen-Audio-4-ASR",
+  "description": "Qwen-Audio-4-ASR系列模型，分别为离线模型和实时模型。离线模型向语音识别和分角色转写的音频语言模型，可将录音转换为文本，并输出与说话人对应的转写内容及时间信息，适用于多语言和复杂声学环境中的录音转写。实时模型是面向实时语音识别的流式模型，可随音频输入持续返回增量转写文本，适用于语音输入、实时字幕、会议和客服通话等场景。",
+  "items": [
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Text"
+        ],
+        "request_modality": [
+          "Audio",
+          "Video",
+          "Text",
+          "Image"
+        ]
+      },
+      "description": "Qwen-Audio-4-ASR 是面向语音识别和分角色转写的音频语言模型，可将录音转换为文本，并输出与说话人对应的转写内容及时间信息，适用于多语言和复杂声学环境中的录音转写。核心能力如下：1.SDR 分角色识别：输出与说话人对应的转写文本和时间信息，保持跨轮次说话人标签一致，并支持短应答与重叠发言。2.多语言与方言识别：支持多语言、中文方言和语种混用，支持方言原文转写与方言转普通话。3.语种指令：支持不指定语种的自动识别，也可指定目标语种，引导模型输出对应的转写结果。4.复杂场景识别：覆盖噪声、远场、背景对话及多人声等复杂声学场景下的语音识别。5.行业实体与热词定制：支持人名、产品名和专业术语等业务实体识别，以及热词定制。6.上下文辅助识别：利用历史转写内容和业务上下文辅助识别同音词、专业术语与实体名称，保持连续对话中的实体表达一致。7.视觉上下文：支持端到端的视觉context热词增强能力，实体词召回率及CER与级联模型持平，显著降低部署成本。8.分角色转写：在转写结果中保留说话人、时间信息及重叠发言。9.业务适配：结合语种指令、热词、历史上下文和视觉上下文，适配多语言录音与行业转写需求.",
+      "features": [
+        "precompiled-hotwords",
+        "instant-hotwords",
+        "speaker-diarization"
+      ],
+      "provider": "qwen",
+      "deploymentMethods": {},
+      "model": "qwen-audio-4-asr",
+      "prices": [
+        {
+          "priceUnit": "每秒",
+          "price": "0.0002",
+          "ntmItemCode": "sfm_inferenceFunAudio_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "duration",
+          "type": "content_duration",
+          "priceName": "音频时长"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 1,
+          "count_limit": 10,
+          "type": "model-default"
+        }
+      },
+      "priceTimeBands": [
+        "standard"
+      ],
+      "capabilities": [
+        "ASR"
+      ],
+      "versionTag": "MAJOR",
+      "equivalentSnapshot": "",
+      "latestOnlineAt": "2026-12-30T16:05:06.054+00:00",
+      "inferenceProvider": "aliyun-bailian",
+      "name": "Qwen-Audio-4-ASR",
+      "category": "Audio",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "curl": "curl --location --request POST 'https://[workspace-id].cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation' \\\n     --header \"Authorization: Bearer $DASHSCOPE_API_KEY\" \\\n     --header \"Content-Type: application/json\" \\\n     --header \"X-DashScope-SSE: disable\" \\\n     --data '{\n    \"model\": \"qwen-audio-4-asr\",\n    \"input\": {\n        \"messages\": [\n            {\n                \"role\": \"user\",\n                \"content\": [\n                    {\n                        \"type\": \"input_audio\",\n                        \"input_audio\": {\n                            \"data\": \"{YOUR_AUDIO_URL}\"\n                        }\n                    }\n                ]\n            }\n        ]\n    },\n    \"parameters\": {\n        \"format\": \"wav\",\n        \"sample_rate\": \"16000\"\n    }\n}'",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/non-realtime-speech-recognition-user-guide"
+          }
+        }
+      }
+    },
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Text"
+        ],
+        "request_modality": [
+          "Audio"
+        ]
+      },
+      "description": "Qwen-Audio-4-ASR-Streaming是面向实时语音识别的流式模型，可随音频输入持续返回增量转写文本，适用于语音输入、实时字幕、会议和客服通话等场景。模型支持多语言与中文方言识别，本次新增可按需开启的实时分角色转写。核心能力:1.流式语音识别：边接收音频边返回增量文本，适合需要随说随看的语音输入、字幕和在线转写。2.实时分角色转写：开启后，在转写过程中输出带说话人标识的文本，可按说话人展示会议、访谈或通话内容。关闭后，输出常规流式转写文本。3.重叠语音识别：支持识别多人同时发言时的语音，适用于讨论中出现插话或发言交叠的场景。4.多语言与方言识别：支持多种语言和中文方言，可进行方言原文转写，也可将中文方言转写为普通话文本。5.热词定制：可提供人名、产品名和专业术语等业务词汇，辅助模型识别容易听错的专有名词。6.上下文辅助识别：可结合业务上下文辅助判断同音词、术语和实体名称，让转写更贴合当前场景。本次主要新增可选的实时分角色能力：需要区分发言人时，可在流式识别过程中获取带说话人标识的转写。语音输入、实时字幕等场景可继续使用常规流式转写。",
+      "features": [
+        "precompiled-hotwords",
+        "instant-hotwords",
+        "speaker-diarization"
+      ],
+      "provider": "qwen",
+      "deploymentMethods": {},
+      "model": "qwen-audio-4-asr-streaming",
+      "prices": [
+        {
+          "priceUnit": "每秒",
+          "price": "0.00025",
+          "ntmItemCode": "sfm_inferenceFunAudio_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "duration",
+          "type": "content_duration",
+          "priceName": "音频时长"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 1,
+          "count_limit": 20,
+          "type": "model-default",
+          "ws_concurrency_limit": 200
+        }
+      },
+      "priceTimeBands": [
+        "standard"
+      ],
+      "capabilities": [
+        "ASR"
+      ],
+      "versionTag": "MAJOR",
+      "equivalentSnapshot": "",
+      "latestOnlineAt": "2026-12-30T16:07:13.748+00:00",
+      "inferenceProvider": "aliyun-bailian",
+      "name": "Qwen-Audio-4-ASR-Streaming",
+      "category": "Audio",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "python": "from http import HTTPStatus\nimport dashscope\nfrom dashscope.audio.asr import Recognition\nimport os\n\n\ndashscope.api_key = os.environ.get('DASHSCOPE_API_KEY')\ndashscope.base_websocket_api_url='wss://[workspace-id].cn-beijing.maas.aliyuncs.com/api-ws/v1/inference'\n\nrecognition = Recognition(model='qwen-audio-4-asr-streaming',\n                          format='wav',\n                          sample_rate=16000,\n                          callback=None)\n# 请将 input.wav 替换为本地 WAV 音频文件路径。\nresult = recognition.call('input.wav')\nif result.status_code == HTTPStatus.OK:\n    print('Recognition result: ')\n    print(result.get_sentence())\nelse:\n    print('Error: ', result.message)\n    \nprint(\n    '[Metric] requestId: {}, first package delay ms: {}, last package delay ms: {}'\n    .format(\n        recognition.get_last_request_id(),\n        recognition.get_first_package_delay(),\n        recognition.get_last_package_delay(),\n    ))\n",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-client-events"
+          }
+        }
+      }
+    }
+  ]
+}

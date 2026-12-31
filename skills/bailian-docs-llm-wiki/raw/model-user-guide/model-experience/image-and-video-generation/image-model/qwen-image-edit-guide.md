@@ -4,17 +4,23 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-image-edit-guide
 
 # 千问图像生成与编辑
 
-用千问图像 3.0 制作海报和室内效果图，用 2.1 合成角色与场景或提取透明素材。
+使用千问图像 3.5 生成海报、持续编辑图片、合成多张参考图，并提取带透明通道的 PNG 素材。
 
 ![云上书市日场海报，热气球吊起书页上的微缩城镇，底部票根分三栏列出日程](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f8ac1.webp)
 
-[生成海报](#image-create)日场
+[原图 · 日场](#image-create)
 
-![云上书市夜场海报，钟楼后升起满月，右上角印章和底部三栏日程均已更新](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f8ac0.webp)
+![云上书市夜场海报，钟楼后升起满月，右上角印章和底部三栏日程均已更新](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f8a18.png)
 
-[编辑海报](#image-edit)夜场
+[第一轮 · 改为夜场](#image-edit)
 
-一次编辑将晴空换成星夜，更新印章和三栏日程，保留标题、日期和书城布局。
+![夜场海报右上角的印章由橘红色改为青绿色，印章文字仍为“夜场”](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f8a1f.png)
+
+[第二轮 · 印章改色](#image-continue)
+
+第一轮将晴空改为星夜，更新印章文字和三栏日程。第二轮只把右上角印章的底色改为青绿色，标题、日期、书城和日程保持不变。
+
+示例代码和两轮海报编辑均使用 qwen-image-3.5。日场原图和阅读室样图由 3.0 系列生成，角色合成和胸针样图由 2.1 系列生成。
 
 [线稿渲染](#image-compose)[多图合成](#ec1bc82f88x04)[抠图（透明 PNG）](#image-alpha)
 
@@ -26,7 +32,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-image-edit-guide
 
 ## 文生图
 
-用 qwen-image-3.0-pro 生成“云上书市”海报。按从上到下的顺序描述标题、书城和票根，用引号标出要印在海报上的文字，逐栏指定时间和活动。
+用 qwen-image-3.5 生成“云上书市”海报。按从上到下的顺序描述标题、书城和票根，用引号标出要印在海报上的文字，逐栏指定时间和活动。
 
 **提示词**
 
@@ -80,7 +86,7 @@ prompt = (
     "严格逐字排印引号中的文字，不出现其他文字。"
 )
 body = {
-    "model": "qwen-image-3.0-pro",
+    "model": "qwen-image-3.5",
     "input": {"messages": [{"role": "user", "content": [{"text": prompt}]}]},
     "parameters": {"n": 1, "size": "1536*1920"},
 }
@@ -124,7 +130,7 @@ response=$(curl -sS "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/s
   -H "Content-Type: application/json" \
   --data-binary @- <<'JSON'
 {
-  "model": "qwen-image-3.0-pro",
+  "model": "qwen-image-3.5",
   "input": {
     "messages": [
       {
@@ -189,7 +195,7 @@ prompt = (
     "严格逐字排印引号中的文字，不出现其他文字。"
 )
 body = {
-    "model": "qwen-image-3.0-pro",
+    "model": "qwen-image-3.5",
     "prompt": prompt,
     "n": 1,
     "size": "1536x1920",
@@ -231,7 +237,7 @@ response=$(curl -sS "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatib
   -H "Content-Type: application/json" \
   --data-binary @- <<'JSON'
 {
-  "model": "qwen-image-3.0-pro",
+  "model": "qwen-image-3.5",
   "prompt": "制作一张竖版文化节主视觉，像一份设计精良的旅行海报。顶部占五分之一，奶油白色的云间用浓蓝色超粗美术字排“云上书市”，右上放一枚橘红色圆形印章，反白字“日场”。标题下方细字横排“夏日阅读节  07.26”。中间是一座漂浮在晴空和云海中的精美微缩书城。巨大的朱红与奶白竖条纹热气球，细细的缆绳向下牵起整座岛屿。岛的基座是一本摊开的深蓝色精装书，金色书口，书页翻卷成山坡。从斜上方能看见书上三条错落的街道、拱廊、遮阳篷书摊、露天剧场和一座钟楼，蜿蜒的高架轨道绕过书脊，亮黄色电车驶过桥梁，读者在树下读书。近处一只折纸燕子穿过画面，远处是几朵卷云。微距摄影的真实纸纤维、黄铜、玻璃和树影，画面明亮而有深度。底部留出规整的暖白票根区，顶边是细密的齿孔。票根中间用两条竖线分成三栏，各栏上方是橘红色粗体时间，下方是深蓝色活动名称。左栏“10:00”“旧书交换”，中栏“13:30”“手工装订”，右栏“16:00”“作家对谈”。严格逐字排印引号中的文字，不出现其他文字。",
   "n": 1,
   "size": "1536x1920",
@@ -274,7 +280,7 @@ curl -fsSL "$url" -o poster.png
 
 <a id="6ffb9cd9568z7"></a>
 
-用 qwen-image-3.0-pro 编辑[日场海报](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f8acc.png)。按位置写出新场次和三栏日程，再指定光线变化，以及要保留的文字和物体。编辑时，[输入图片也可能计费](#supported-models)。
+用 qwen-image-3.5 编辑[日场海报](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f8acc.png)。按位置写出新场次和三栏日程，再指定光线变化，以及要保留的文字和物体。编辑时，[输入图片也可能计费](#supported-models)。
 
 DashScope 在一条 `user` 消息中按顺序放入图片，最后放一条 `text`。OpenAI 兼容接口仍用 `/images/generations`，在 JSON 顶层传 `image` 和 `prompt`。
 
@@ -323,13 +329,14 @@ prompt = (
 )
 content = [{"image": image} for image in images] + [{"text": prompt}]
 body = {
-    "model": "qwen-image-3.0-pro",
+    "model": "qwen-image-3.5",
     "input": {"messages": [{"role": "user", "content": content}]},
     "parameters": {
         "n": 1,
         "size": "1536*1920",
         "prompt_extend": True,
-        "prompt_extend_mode": "direct",
+        "prompt_extend_mode": "agent",
+        "consistent_edit": True,
     },
 }
 response = requests.post(
@@ -371,7 +378,7 @@ response=$(curl -sS "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/s
   -H "Content-Type: application/json" \
   --data-binary @- <<'JSON'
 {
-  "model": "qwen-image-3.0-pro",
+  "model": "qwen-image-3.5",
   "input": {
     "messages": [
       {
@@ -391,7 +398,8 @@ response=$(curl -sS "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/s
     "n": 1,
     "size": "1536*1920",
     "prompt_extend": true,
-    "prompt_extend_mode": "direct"
+    "prompt_extend_mode": "agent",
+    "consistent_edit": true
   }
 }
 JSON
@@ -437,13 +445,14 @@ prompt = (
     "确保深色天空上标题清晰。"
 )
 body = {
-    "model": "qwen-image-3.0-pro",
+    "model": "qwen-image-3.5",
     "prompt": prompt,
     "image": images[0],
     "n": 1,
     "size": "1536x1920",
     "prompt_extend": True,
-    "prompt_extend_mode": "direct",
+    "prompt_extend_mode": "agent",
+    "consistent_edit": True,
     "response_format": "url",
 }
 response = requests.post(
@@ -481,12 +490,13 @@ response=$(curl -sS "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatib
   -H "Content-Type: application/json" \
   --data-binary @- <<'JSON'
 {
-  "model": "qwen-image-3.0-pro",
+  "model": "qwen-image-3.5",
   "prompt": "为同一场云上书市制作夜场版。右上印章里的“日场”改成“夜场”。票根三栏从左到右依次改成“18:00”“诗歌朗读”、“19:30”“灯影剧场”、“21:00”“星空夜谈”，仍然上排是时间，下排是活动名称。标题、副标题和日期保持不变，保留票根的浅色纸张、齿孔和分栏线。把白天的云海变成深蓝星夜，在右侧钟楼后方升起一轮淡金色圆月。书摊之间挂起成串暖黄小灯，书页间飞出金色萤火虫。让热气球从内部透出暖光。保留书本、热气球、黄色电车、钟楼和白色折纸鸟的位置与比例，确保深色天空上标题清晰。",
   "n": 1,
   "size": "1536x1920",
   "prompt_extend": true,
-  "prompt_extend_mode": "direct",
+  "prompt_extend_mode": "agent",
+  "consistent_edit": true,
   "image": "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/images/6a4b3c2d1e0f8acc.png",
   "response_format": "url"
 }
@@ -499,7 +509,25 @@ curl -fsSL "$url" -o revised.png
 )
 ```
 
-继续编辑时，将上一次的结果作为新输入，只传本轮指令。要保留原图，请更换输出文件名。
+<a id="继续编辑夜场海报"></a>
+
+<a id="image-continue"></a>
+
+### 继续编辑夜场海报
+
+开启 `consistent_edit` 后，模型会尽量保留未指定修改的区域。每轮传入上一轮的 RGB 图片和本轮指令，无需重发历史消息。请勿同时开启 `force_rgba`，也不要在提示词中要求透明背景。
+
+例如，只把夜场海报右上角的印章改成青绿色。运行上面的任一 Python 编辑示例后，用以下代码替换其中的 `images` 和 `prompt` 赋值语句。将输出文件名改为 `revised-v2.png` 后重新运行，以保留第一版。
+
+<a id="code-block-3"></a>
+
+```python
+import base64
+
+encoded = base64.b64encode(Path("revised.png").read_bytes()).decode("ascii")
+images = ["data:image/png;base64," + encoded]
+prompt = "只把右上角印章的底色改成青绿色。保留印章文字、夜空、标题、日期和三栏日程，其他区域不变。"
+```
 
 <a id="f3dddcc9cc2w0"></a>
 
@@ -511,7 +539,7 @@ curl -fsSL "$url" -o revised.png
 
 使用公网图片时，直接将示例中的图片地址换成自己的 HTTP 或 HTTPS 地址。使用本地文件时，用以下代码替换 Python 编辑示例中整个 `images = [...]` 赋值语句，将最后一行的 `poster.png` 换成自己的文件路径。`image_source` 会将本地文件编码为 Base64 数据 URL，公网地址则原样返回。
 
-<a id="code-block-3"></a>
+<a id="code-block-4"></a>
 
 ```python
 import base64
@@ -544,7 +572,7 @@ images = [image_source("poster.png")]
 
 ## 线稿渲染
 
-用 qwen-image-3.0 将三张参考图合成一张室内效果图。图 1 确定视角和家具位置，图 2 提供单人椅的造型，图 3 提供地毯纹样。按输入顺序在提示词中引用各图。
+用 qwen-image-3.5 将三张参考图合成一张室内效果图。图 1 确定视角和家具位置，图 2 提供单人椅的造型，图 3 提供地毯纹样。按输入顺序在提示词中引用各图。
 
 ![两扇拱窗和弧形书架围成的阅读室线稿，左侧标出单人椅的位置](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f8ade.webp)
 
@@ -562,7 +590,7 @@ images = [image_source("poster.png")]
 
 **提示词**
 
-<a id="code-block-4"></a>
+<a id="code-block-5"></a>
 
 ```text
 将图 1 的室内铅笔稿变成一张地中海海边阅读室的建筑摄影照片。保留原稿的视角和透视，左墙有且仅有两扇拱形落地窗，右侧满墙的胡桃木书架向后弯成弧形，白色球形吊灯正下方是低矮的石材圆几。把图 2 的单人椅置于左侧前景，椅面朝向镜头，保留朱红色绒面、靠背下的月牙形镂空和圆柱形椅脚。在画面下方完整铺开图 3 的地毯，按地面透视压缩，保留钴蓝色底、白色分叉曲线、右侧橙色圆形和短流苏。圆几上有一本展开的画册和细长的透明琥珀色玻璃花瓶，几枝橙红色花朵。窗外是碧蓝海湾、远处的悬崖与白帆。金色斜阳透过左侧的高窗，投下明亮光斑、拱形长影和花瓶的琥珀色折射光。感觉温暖、生动，明暗层次丰富。画面中没有人物、文字或边框。
@@ -610,7 +638,7 @@ prompt = (
 )
 content = [{"image": image} for image in images] + [{"text": prompt}]
 body = {
-    "model": "qwen-image-3.0",
+    "model": "qwen-image-3.5",
     "input": {"messages": [{"role": "user", "content": content}]},
     "parameters": {"n": 1, "size": "1920*1280", "prompt_extend": False},
 }
@@ -653,7 +681,7 @@ response=$(curl -sS "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/s
   -H "Content-Type: application/json" \
   --data-binary @- <<'JSON'
 {
-  "model": "qwen-image-3.0",
+  "model": "qwen-image-3.5",
   "input": {
     "messages": [
       {
@@ -729,7 +757,7 @@ prompt = (
     "感觉温暖、生动，明暗层次丰富。画面中没有人物、文字或边框。"
 )
 body = {
-    "model": "qwen-image-3.0",
+    "model": "qwen-image-3.5",
     "prompt": prompt,
     "image": images,
     "n": 1,
@@ -772,7 +800,7 @@ response=$(curl -sS "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatib
   -H "Content-Type: application/json" \
   --data-binary @- <<'JSON'
 {
-  "model": "qwen-image-3.0",
+  "model": "qwen-image-3.5",
   "prompt": "将图 1 的室内铅笔稿变成一张地中海海边阅读室的建筑摄影照片。保留原稿的视角和透视，左墙有且仅有两扇拱形落地窗，右侧满墙的胡桃木书架向后弯成弧形，白色球形吊灯正下方是低矮的石材圆几。把图 2 的单人椅置于左侧前景，椅面朝向镜头，保留朱红色绒面、靠背下的月牙形镂空和圆柱形椅脚。在画面下方完整铺开图 3 的地毯，按地面透视压缩，保留钴蓝色底、白色分叉曲线、右侧橙色圆形和短流苏。圆几上有一本展开的画册和细长的透明琥珀色玻璃花瓶，几枝橙红色花朵。窗外是碧蓝海湾、远处的悬崖与白帆。金色斜阳透过左侧的高窗，投下明亮光斑、拱形长影和花瓶的琥珀色折射光。感觉温暖、生动，明暗层次丰富。画面中没有人物、文字或边框。",
   "n": 1,
   "size": "1920x1280",
@@ -799,7 +827,7 @@ curl -fsSL "$url" -o reading-room.png
 
 ## 多图合成
 
-用 qwen-image-2.1-pro 合成四张参考图。让图 1 的狐狸驾驶图 3 的边三轮摩托车，图 2 的海鹦抱着包裹坐在边斗里。用图 4 的灯塔和钟楼确定背景方位。
+用 qwen-image-3.5 合成四张参考图。让图 1 的狐狸驾驶图 3 的边三轮摩托车，图 2 的海鹦抱着包裹坐在边斗里。用图 4 的灯塔和钟楼确定背景方位。
 
 ![戴黄铜风镜、系黄围巾的毛毡狐狸](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f8ae8.webp)
 
@@ -821,7 +849,7 @@ curl -fsSL "$url" -o reading-room.png
 
 **提示词**
 
-<a id="code-block-5"></a>
+<a id="code-block-6"></a>
 
 ```text
 用四张参考图制作横幅定格动画电影剧照。图 4 是街道布景，保留左边灯塔、右边钟楼和海面落日。在雨后发亮的弧形石桥上，图 3 的薄荷绿边三轮摩托车向镜头飞驰。车头略偏向左，亮起的金色大灯在水面拉出一条长长倒影。图 1 的狐狸是驾驶员，戴蓝帽和黄铜风镜，双手分别握住两侧车把，黄围巾随风飘扬。图 2 的海鹦是乘客，坐在右边的边斗里，抱着盖有红色火漆印的包裹，保留红帽、橙色嘴和条纹毛衣。电影摄影，机位贴近路面，侧逆光勾勒湿润的绒毛和溅起的水珠，路边的街灯化作迷人的金色光斑。角色和车占画面宽度的三分之二，聚焦两个角色和前灯。只有一辆车、两个角色和一个包裹，无文字。
@@ -868,7 +896,7 @@ prompt = (
 )
 content = [{"image": image} for image in images] + [{"text": prompt}]
 body = {
-    "model": "qwen-image-2.1-pro",
+    "model": "qwen-image-3.5",
     "input": {"messages": [{"role": "user", "content": content}]},
     "parameters": {"n": 1, "size": "1728*1152"},
 }
@@ -911,7 +939,7 @@ response=$(curl -sS "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/s
   -H "Content-Type: application/json" \
   --data-binary @- <<'JSON'
 {
-  "model": "qwen-image-2.1-pro",
+  "model": "qwen-image-3.5",
   "input": {
     "messages": [
       {
@@ -988,7 +1016,7 @@ prompt = (
     "聚焦两个角色和前灯。只有一辆车、两个角色和一个包裹，无文字。"
 )
 body = {
-    "model": "qwen-image-2.1-pro",
+    "model": "qwen-image-3.5",
     "prompt": prompt,
     "image": images,
     "n": 1,
@@ -1030,7 +1058,7 @@ response=$(curl -sS "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatib
   -H "Content-Type: application/json" \
   --data-binary @- <<'JSON'
 {
-  "model": "qwen-image-2.1-pro",
+  "model": "qwen-image-3.5",
   "prompt": "用四张参考图制作横幅定格动画电影剧照。图 4 是街道布景，保留左边灯塔、右边钟楼和海面落日。在雨后发亮的弧形石桥上，图 3 的薄荷绿边三轮摩托车向镜头飞驰。车头略偏向左，亮起的金色大灯在水面拉出一条长长倒影。图 1 的狐狸是驾驶员，戴蓝帽和黄铜风镜，双手分别握住两侧车把，黄围巾随风飘扬。图 2 的海鹦是乘客，坐在右边的边斗里，抱着盖有红色火漆印的包裹，保留红帽、橙色嘴和条纹毛衣。电影摄影，机位贴近路面，侧逆光勾勒湿润的绒毛和溅起的水珠，路边的街灯化作迷人的金色光斑。角色和车占画面宽度的三分之二，聚焦两个角色和前灯。只有一辆车、两个角色和一个包裹，无文字。",
   "n": 1,
   "size": "1728x1152",
@@ -1057,7 +1085,7 @@ curl -fsSL "$url" -o mail-run.png
 
 ## 抠图（透明 PNG）
 
-用 qwen-image-2.1-turbo 从[原图](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f8af8.png)中抠出胸针。千问图像 2.1 Pro 和 Turbo 根据提示词决定是否输出透明通道。除了背景，还要写明哪些缝隙需要透出底色。
+用 qwen-image-3.5 从[原图](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f8af8.png)中抠出胸针。除了背景，还要写明哪些缝隙需要透出底色。
 
 ![粉色底纸上的蓝绿色珐琅蝴蝶胸针，翅膀外缘有金丝镂空](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f8afe.webp)
 
@@ -1069,11 +1097,11 @@ curl -fsSL "$url" -o mail-run.png
 
 棋盘格表示透明区域，包括两根触须之间和翅膀边缘的镂空处。下载的 PNG 不含棋盘格。
 
-本例使用 `prompt_extend=false` 保留原始指令。OpenAI 兼容接口不支持 `background`，透明背景需在提示词中说明。
+`force_rgba=true` 强制输出带透明通道的 PNG。即使设置 `prompt_extend=false` 关闭提示词改写，该参数也会生效。用提示词指定哪些区域需要透明。此时请勿开启 `consistent_edit`。[查看各版本的透明背景设置](../../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md#faq-image-background)。
 
 **提示词**
 
-<a id="code-block-6"></a>
+<a id="code-block-7"></a>
 
 ```text
 从照片抠出唯一的蝴蝶胸针，输出有真实透明通道的 PNG 素材。清除粉色底纸和投影，胸针外侧、两根触须之间、左右上翅外缘金丝之间的每个镂空孔都应完全透明。保留两根金色触须、细金边、蓝绿珐琅和中央的三颗蓝色宝石，不移动、不缩放主体。
@@ -1112,12 +1140,13 @@ prompt = (
 )
 content = [{"image": image} for image in images] + [{"text": prompt}]
 body = {
-    "model": "qwen-image-2.1-turbo",
+    "model": "qwen-image-3.5",
     "input": {"messages": [{"role": "user", "content": content}]},
     "parameters": {
         "n": 1,
         "size": "1152*1152",
         "prompt_extend": False,
+        "force_rgba": True,
         "seed": 42,
     },
 }
@@ -1160,7 +1189,7 @@ response=$(curl -sS "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/s
   -H "Content-Type: application/json" \
   --data-binary @- <<'JSON'
 {
-  "model": "qwen-image-2.1-turbo",
+  "model": "qwen-image-3.5",
   "input": {
     "messages": [
       {
@@ -1180,6 +1209,7 @@ response=$(curl -sS "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/s
     "n": 1,
     "size": "1152*1152",
     "prompt_extend": false,
+    "force_rgba": true,
     "seed": 42
   }
 }
@@ -1222,12 +1252,13 @@ prompt = (
     "保留两根金色触须、细金边、蓝绿珐琅和中央的三颗蓝色宝石，不移动、不缩放主体。"
 )
 body = {
-    "model": "qwen-image-2.1-turbo",
+    "model": "qwen-image-3.5",
     "prompt": prompt,
     "image": images[0],
     "n": 1,
     "size": "1152x1152",
     "prompt_extend": False,
+    "force_rgba": True,
     "seed": 42,
     "response_format": "url",
 }
@@ -1266,11 +1297,12 @@ response=$(curl -sS "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatib
   -H "Content-Type: application/json" \
   --data-binary @- <<'JSON'
 {
-  "model": "qwen-image-2.1-turbo",
+  "model": "qwen-image-3.5",
   "prompt": "从照片抠出唯一的蝴蝶胸针，输出有真实透明通道的 PNG 素材。清除粉色底纸和投影，胸针外侧、两根触须之间、左右上翅外缘金丝之间的每个镂空孔都应完全透明。保留两根金色触须、细金边、蓝绿珐琅和中央的三颗蓝色宝石，不移动、不缩放主体。",
   "n": 1,
   "size": "1152x1152",
   "prompt_extend": false,
+  "force_rgba": true,
   "seed": 42,
   "image": "https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f8af8.png",
   "response_format": "url"
@@ -1290,13 +1322,13 @@ curl -fsSL "$url" -o cutout.png
 
 下载[透明 PNG](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/common/images/6a4b3c2d1e0f8afc.png)或打开本次输出的 `cutout.png`。白底或画出的棋盘格都不能证明图片透明。用 Pillow 读取 Alpha 通道，0 表示完全透明，255 表示完全不透明。
 
-<a id="code-block-7"></a>
+<a id="code-block-8"></a>
 
 ```bash
 python3 -m pip install Pillow
 ```
 
-<a id="code-block-8"></a>
+<a id="code-block-9"></a>
 
 ```python
 from PIL import Image
@@ -1330,7 +1362,7 @@ with Image.open("cutout.png") as image:
 
 | 规格 | 输入图片 | 输出图片 |
 | --- | --- | --- |
-| 张数 | 文生图不传图。编辑时，3.0 系列支持 1–3 张，2.1 系列支持 1–10 张 | `n` 可设为 1–6，默认 1。示例只下载第一张 |
+| 张数 | 文生图不传图。编辑时，3.5 和 2.1 支持 1～10 张参考图，3.0 支持 1～3 张 | 返回图片 URL 时，`n` 可设为 1～6，默认值为 1。返回 Base64 数据时，`n` 只能为 1。示例只下载第一张图片 |
 | 格式 | JPG、JPEG、PNG、BMP、TIFF、WebP、GIF（仅首帧），每张不超过 10 MB | PNG，默认返回图片链接 |
 | 尺寸 | 宽和高均为 1–8000 像素，建议 384–2048 像素 | 总像素为 512 × 512 至 2048 × 2048 |
 | 宽高比 | 1:10 至 10:1 | 1:8 至 8:1 |
@@ -1347,9 +1379,11 @@ with Image.open("cutout.png") as image:
 
 ## 模型与 API
 
+千问图像 3.5 默认使用 `agent` 改写文生图和图像编辑的提示词。3.0 和 2.1 默认使用 `direct`，仅文生图支持 `agent`。千问图像 2.1 Pro 和 Turbo 根据提示词决定是否输出透明通道。
+
 <a id="supported-models"></a>
 
-适用地域与价格　[千问图像 3.0 系列](../../../test-1/model-pricing.md#2e0ddf5c9edy0) · [千问图像 2.1 Pro](../../../get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-2-1-pro.md#h-2c1pro-price) · [千问图像 2.1 Turbo](../../../get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-2-1-turbo.md#h-2c1turbo-price)
+适用地域与价格　[千问图像 3.5](../../../get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-3-5.md#pricing) · [千问图像 3.0 系列](../../../test-1/model-pricing.md#2e0ddf5c9edy0) · [千问图像 2.1 Pro](../../../get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-2-1-pro.md#h-2c1pro-price) · [千问图像 2.1 Turbo](../../../get-started-with-models/model-studio-model-list/model-list-image-generation/qwen-image-2-1-turbo.md#h-2c1turbo-price)
 
 API 参考　[DashScope 同步](../../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md#6740266-sync-title) · [DashScope 异步](../../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md#6740266-async-title) · [OpenAI 兼容](../../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md#6740266-openai-title) · [Python SDK ≥ 2.0.1 / Java SDK](../../../../model-api-reference/image-generation/qwen-image-api-reference/qwen-image-generation-and-editing-api-reference.md#6740266-sdk-title)
 

@@ -80,12 +80,12 @@ source_url: https://help.aliyun.com/zh/model-studio/update-model-permissions
 <a id="code-block"></a>
 
 ```bash
-curl -X POST "https://dashscope.aliyuncs.com/api/v1/models/permissions" \
+curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/models/permissions" \
     --header "Authorization: Bearer ${DASHSCOPE_API_KEY}" \
     --header 'Content-Type: application/json' \
     --data '{
         "models": [
-            {"model": "qwen-plus", "inference": true, "fine_tune": true, "deploy": false},
+            {"model": "qwen-plus", "inference": true, "finetune": true, "deploy": false},
             {"model": "qwen-max", "inference": true}
         ]
     }'
@@ -96,7 +96,7 @@ curl -X POST "https://dashscope.aliyuncs.com/api/v1/models/permissions" \
 <a id="code-block-2"></a>
 
 ```bash
-curl -X POST "https://dashscope.aliyuncs.com/api/v1/models/permissions" \
+curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/models/permissions" \
     --header "Authorization: Bearer ${DASHSCOPE_API_KEY}" \
     --header 'Content-Type: application/json' \
     --data '{"access_all_entities": "OPEN"}'

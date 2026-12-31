@@ -65,8 +65,8 @@ use DashScope\Speech\CosyVoiceSpeechSynthesizer;
 
 $options = new CosyVoiceSynthesizerOptions();
 $options->url = 'wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference';
-$options->model = 'qwen-audio-3.1-tts-flash';
-$options->voice = 'longanfengyue_v3.1';
+$options->model = 'qwen-audio-4-tts';
+$options->voice = 'longanfengyue_v4';
 $options->format = 'wav';
 $options->sampleRate = 24000;
 
@@ -136,7 +136,7 @@ $client->onSentence = function ($event) {
 | `rate` | `?float` | `null` | 语速倍率，取值范围 0.5～2.0（服务端默认 1.0）。 |
 | `pitch` | `?float` | `null` | 音调倍率，取值范围 0.5～2.0（服务端默认 1.0）。 |
 | `instruction` | `?string` | `null` | 控制情感、语调或角色的自然语言指令，适用范围见[指令控制](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#12884a10929p9)。 |
-| `languageHints` | `?array` | `null` | qwen-audio-3.1-tts-flash 使用多语种与方言音色时可[指定语种或方言](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-language-hints)，如 `['zh']`（服务端仅处理数组中的第一个元素）。 |
+| `languageHints` | `?array` | `null` | 指定合成语种或方言，例如 `['zh']`。仅数组中的第一个值生效。qwen-audio-4-tts 请参见[语言、方言和口音代码](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts4-languages)，qwen-audio-3.1-tts-flash 请参见[多语种与方言音色的设置方法](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-language-hints)。 |
 | `enableSsml` | `?bool` | `null` | 是否开启 SSML 解析。开启后单次任务仅可发送一次完整 SSML 文本（向 `synthesize()` 或 `streamAudio()` 传入单元素数组），详见 [SSML 使用限制](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md#supported-scope)。 |
 | `enableMarkdownFilter` | `?bool` | `null` | 是否先过滤输入文本中的 Markdown 标记再进行朗读合成。 |
 | `wordTimestampEnabled` | `?bool` | `null` | 是否在 `onSentence` 回调中返回字级时间戳（须搭配支持字级时间戳的[音色](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md)使用）。 |
@@ -145,7 +145,7 @@ $client->onSentence = function ($event) {
 | `enableAigcTag` | `?bool` | `null` | 是否在 WAV、MP3 或 Opus 音频中写入 AIGC 隐性标识。 |
 | `aigcPropagator` | `?string` | `null` | AIGC 传播者标识，仅当 `enableAigcTag` 为 `true` 时下发。 |
 | `aigcPropagateId` | `?string` | `null` | AIGC 传播编号，仅当 `enableAigcTag` 为 `true` 时下发。 |
-| `extraParametersJson` | `?string` | `null` | 附加协议参数的 JSON 对象字符串，合并至 `run-task` 的 `parameters`（同名字段覆盖已有值）。 |
+| `extraParametersJson` | `?string` | `null` | 附加协议参数的 JSON 对象字符串，合并至 `run-task` 的 `parameters`（同名字段覆盖已有值）。使用 qwen-audio-4-tts 时，通过 `extraParametersJson` 传入 `speaker_timbre`、`speaker_prosody`、`speech_mode`、`duration`。取值和适用条件见[合成参数](qwen-audio-tts-client-events-26c1ffacfaed1e62.md#qwen-tts4-controls)。 |
 | `connectTimeout` | `float` | `10.0` | 建立 WebSocket 连接的超时时间，单位为秒。 |
 | `startTimeout` | `float` | `10.0` | 等待 `task-started` 事件的超时时间，单位为秒。 |
 | `stopTimeout` | `float` | `10.0` | 等待 `task-finished` 事件的超时时间，单位为秒。合成较长文本时建议调大。 |
@@ -200,13 +200,13 @@ $client->onSentence = function ($event) {
 | `originalText` | `?string` | 输入的原始句子文本。 |
 | `normalizedText` | `?string` | 服务端规范化处理后的朗读文本。 |
 | `words` | `mixed` | 开启 `wordTimestampEnabled` 后服务端返回的字级时间戳数组，元素结构见[服务端事件](qwen-audio-tts-server-events-e9137ffe8f4e3d2c.md#h4r9t7v9x3)。 |
-| `billedCharacters` | `?int` | 句末（`phase === 'end'`）时从事件 `usage.characters` 读取的累计字符数（事件未携带该字段时 SDK 返回 `0`），其他阶段为 `null`。qwen-audio-3.1-tts-plus、qwen-audio-3.0-tts-flash 和 qwen-audio-3.0-tts-plus 按输入字符数计费；qwen-audio-3.1-tts-flash 按输入和输出 Token 计费，计费用量请读取任务完成后的 `$client->usage`。 |
+| `billedCharacters` | `?int` | 句末（`phase === 'end'`）时从事件 `usage.characters` 读取的累计字符数（事件未携带该字段时 SDK 返回 `0`），其他阶段为 `null`。qwen-audio-4-tts、qwen-audio-3.1-tts-plus、qwen-audio-3.0-tts-flash 和 qwen-audio-3.0-tts-plus 按输入字符数计费；qwen-audio-3.1-tts-flash 按输入和输出 Token 计费，计费用量请读取任务完成后的 `$client->usage`。 |
 
 <a id="任务用量"></a>
 
 ### 任务用量
 
-任务正常结束后，可通过 `$client->usage` 读取服务端 `task-finished` 返回的最终累计用量数组，或调用 `$client->usageText()` 获取格式化摘要：qwen-audio-3.1-tts-flash 按输入和输出 Token 计费（读取 `input_tokens` 和 `output_tokens`）；qwen-audio-3.1-tts-plus、qwen-audio-3.0-tts-flash 和 qwen-audio-3.0-tts-plus 按输入字符数计费（读取 `characters`，其中 qwen-audio-3.1-tts-plus 同时返回 Token 统计）。详细规则见 [Qwen-Audio-TTS 计费说明](../model-user-guide/test-1/model-pricing.md#qattcn002h3)。
+任务正常结束后，可通过 `$client->usage` 读取服务端 `task-finished` 返回的最终累计用量数组，或调用 `$client->usageText()` 获取格式化摘要：qwen-audio-3.1-tts-flash 按输入和输出 Token 计费（读取 `input_tokens` 和 `output_tokens`）；qwen-audio-4-tts、qwen-audio-3.1-tts-plus、qwen-audio-3.0-tts-flash 和 qwen-audio-3.0-tts-plus 按输入字符数计费（读取 `characters`，其中 qwen-audio-3.1-tts-plus 同时返回 Token 统计）。详细规则见 [Qwen-Audio-TTS 计费说明](../model-user-guide/test-1/model-pricing.md#qattcn002h3)。
 
 <a id="erroreventargs"></a>
 

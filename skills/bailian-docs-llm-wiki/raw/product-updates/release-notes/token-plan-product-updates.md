@@ -6,6 +6,20 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-product-updates
 
 Token Plan 的功能上线、模型支持、工具接入和计费权益调整记录。
 
+<a id="release-2026-12-30-qwen-image-3-5"></a>
+
+<a id="2026-12-30"></a>
+
+### 2026-12-30
+
+新增
+
+<a id="qwen-image-3-5-上线"></a>
+
+#### Qwen-Image-3.5 上线
+
+`qwen-image-3.5` 已上线 Token Plan 个人版和团队版，模型能力为图片生成，支持文生图和图生图。接入方法参见[接入图像生成模型](../../token-plan-user-guide/token-plan-best-practice/token-plan-image-generation.md)，模型范围见[个人版支持的模型](../../token-plan-user-guide/token-plan-personal/token-plan-personal-overview.md#tppo-h-models)和[团队版支持的模型](../../token-plan-user-guide/token-plan-team-edition/token-plan-team-overview.md#tpto-h-models)。
+
 <a id="release-2026-12-23-multi-api-key"></a>
 
 <a id="2026-12-23"></a>

@@ -464,14 +464,6 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 <table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价 （每百万Token）</strong></th><th><strong>输出单价 （每百万Token）</strong></th></tr></thead><tbody><tr><td rowspan="3"><p>qwen3-vl-plus</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>国际</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>1.468元</p></td><td><p>11.743元</p></td></tr><tr><td><p>32K&lt;Token≤128K</p></td><td><p>2.202元</p></td><td><p>17.614元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>4.404元</p></td><td><p>35.228元</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-5"></a>
-
-<a id="德国-法兰克福-5-h4"></a>
-
-#### 德国（法兰克福）
-
-<table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th></tr></thead><tbody><tr><td rowspan="3"><p>qwen3-vl-plus</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td rowspan="3"><p>全球</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>1元</p></td><td><p>10元</p></td></tr><tr><td><p>32K&lt;Token≤128K</p></td><td><p>1.5元</p></td><td><p>15元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>3元</p></td><td><p>30元</p></td></tr><tr><td rowspan="3"><p>qwen3-vl-plus</p></td><td rowspan="3"><p>欧盟</p></td><td rowspan="3"><p>非思考和思考模式</p></td><td><p>0&lt;Token≤32K</p></td><td><p>1.499元</p></td><td><p>11.991元</p></td></tr><tr><td><p>32K&lt;Token≤128K</p></td><td><p>2.248元</p></td><td><p>17.986元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>4.497元</p></td><td><p>35.972元</p></td></tr></tbody></table>
-
 <a id="中国香港-5"></a>
 
 <a id="中国香港-5-h4"></a>
@@ -520,9 +512,9 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 <table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong></th></tr></thead><tbody><tr><td><p>qwen-vl-ocr</p><blockquote><p>当前能力等同于qwen-vl-ocr-2025-11-20</p></blockquote></td><td><p>国际</p></td><td><p>0.514元</p></td><td><p>1.174元</p></td></tr><tr><td><p>qwen-vl-ocr-2025-11-20</p></td><td><p>国际</p></td><td><p>0.514元</p></td><td><p>1.174元</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-6"></a>
+<a id="德国-法兰克福-5"></a>
 
-<a id="德国-法兰克福-6-h4"></a>
+<a id="德国-法兰克福-5-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -588,9 +580,9 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 <table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价 （每百万Token）</strong></th><th><strong>输出单价 （每百万Token）</strong></th></tr></thead><tbody><tr><td rowspan="4"><p>qwen3-coder-flash</p><blockquote><p>当前能力等同于qwen3-coder-flash-2025-07-28</p></blockquote></td><td rowspan="4"><p>国际</p></td><td><p>0&lt;Token≤32K</p></td><td><p>2.202元</p></td><td><p>11.009元</p></td></tr><tr><td><p>32K&lt;Token≤128K</p></td><td><p>3.67元</p></td><td><p>18.348元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>5.871元</p></td><td><p>29.357元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>11.743元</p></td><td><p>70.457元</p></td></tr><tr><td rowspan="4"><p>qwen3-coder-flash-2025-07-28</p></td><td rowspan="4"><p>国际</p></td><td><p>0&lt;Token≤32K</p></td><td><p>2.202元</p></td><td><p>11.009元</p></td></tr><tr><td><p>32K&lt;Token≤128K</p></td><td><p>3.67元</p></td><td><p>18.348元</p></td></tr><tr><td><p>128K&lt;Token≤256K</p></td><td><p>5.871元</p></td><td><p>29.357元</p></td></tr><tr><td><p>256K&lt;Token≤1M</p></td><td><p>11.743元</p></td><td><p>70.457元</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-7"></a>
+<a id="德国-法兰克福-6"></a>
 
-<a id="德国-法兰克福-7-h4"></a>
+<a id="德国-法兰克福-6-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -678,9 +670,9 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 | qwen-mt-flash | 国际 | 1.174元 | 3.596元 |
 | qwen-mt-lite | 国际 | 0.881元 | 2.642元 |
 
-<a id="德国-法兰克福-8"></a>
+<a id="德国-法兰克福-7"></a>
 
-<a id="德国-法兰克福-8-h4"></a>
+<a id="德国-法兰克福-7-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -793,9 +785,9 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 <table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>qwen4-35b-a3b</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤1M</p></td><td><p>0.438元</p></td><td><p>2.625元</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-9"></a>
+<a id="德国-法兰克福-8"></a>
 
-<a id="德国-法兰克福-9-h4"></a>
+<a id="德国-法兰克福-8-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -885,9 +877,9 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 <table><thead><tr><th rowspan="2"><p><strong>模型 ID（Model ID）</strong></p></th><th rowspan="2"><p><strong>服务部署范围</strong></p></th><th rowspan="2"><p><strong>单次请求的输入Token范围</strong></p></th><th rowspan="2"><p><strong>输入单价（每百万Token）</strong></p></th><th colspan="2"><p><strong>输出单价（每百万Token）</strong></p></th></tr><tr><th><p><strong>非思考模式</strong></p></th><th><p><strong>思考模式（思维链+回答）</strong></p></th></tr></thead><tbody><tr><td><p>qwen3.6-35b-a3b</p></td><td><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.810325元</p></td><td><p>16.86195元</p></td><td><p>16.86195元</p></td></tr><tr><td><p>qwen3.6-27b</p></td><td><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>4.49652元</p></td><td><p>26.97912元</p></td><td><p>26.97912元</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-10"></a>
+<a id="德国-法兰克福-9"></a>
 
-<a id="德国-法兰克福-10-h4"></a>
+<a id="德国-法兰克福-9-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -931,9 +923,9 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 <table><thead><tr><th rowspan="2"><p><strong>模型 ID（Model ID）</strong></p></th><th rowspan="2"><p><strong>服务部署范围</strong></p></th><th rowspan="2"><p><strong>单次请求的输入Token范围</strong></p></th><th rowspan="2"><p><strong>输入单价（每百万Token）</strong></p></th><th colspan="2"><p><strong>输出单价（每百万Token）</strong></p></th></tr><tr><th><p><strong>非思考模式</strong></p></th><th><p><strong>思考模式（思维链+回答）</strong></p></th></tr></thead><tbody><tr><td><p>qwen3.5-397b-a17b</p></td><td><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>4.404元</p></td><td><p>26.421元</p></td><td><p>26.421元</p></td></tr><tr><td><p>qwen3.5-122b-a10b</p></td><td><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.936元</p></td><td><p>23.486元</p></td><td><p>23.486元</p></td></tr><tr><td><p>qwen3.5-27b</p></td><td><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>2.202元</p></td><td><p>17.614元</p></td><td><p>17.614元</p></td></tr><tr><td><p>qwen3.5-35b-a3b</p></td><td><p>国际</p></td><td><p>0&lt;Token≤256K</p></td><td><p>1.835元</p></td><td><p>14.678元</p></td><td><p>14.678元</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-11"></a>
+<a id="德国-法兰克福-10"></a>
 
-<a id="德国-法兰克福-11-h4"></a>
+<a id="德国-法兰克福-10-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -1011,9 +1003,9 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 <table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链+回答</strong></blockquote></th></tr></thead><tbody><tr><td><p>deepseek-v4.1-flash-1017</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>忙时 2.188元</p><p>闲时 1.094元</p></td><td><p>忙时 8.75元</p><p>闲时 4.375元</p></td></tr><tr><td><p>deepseek-v4.1-flash-1214</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>忙时 2.188元</p><p>闲时 1.094元</p></td><td><p>忙时 8.75元</p><p>闲时 4.375元</p></td></tr><tr><td><p>deepseek-v4.1-flash-1017</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>全球</p></td><td><p>忙时 2元</p><p>闲时 1元</p></td><td><p>忙时 8元</p><p>闲时 4元</p></td></tr><tr><td><p>deepseek-v4.1-flash</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>忙时 2.188元</p><p>闲时 1.094元</p></td><td><p>忙时 8.75元</p><p>闲时 4.375元</p></td></tr><tr><td><p>deepseek-v4-pro</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>17.986元</p></td><td><p>35.972元</p></td></tr><tr><td><p>deepseek-v4-pro-0813</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>忙时 9.625元</p><p>闲时 4.813元</p></td><td><p>忙时 28.875元</p><p>闲时 14.438元</p></td></tr><tr><td><p>deepseek-v4-pro-0813</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>全球</p></td><td><p>忙时 9元</p><p>闲时 4.5元</p></td><td><p>忙时 27元</p><p>闲时 13.5元</p></td></tr><tr><td><p>deepseek-v4-flash-0731</p><blockquote><p><a href="../model-experience/text-generation-model/context-cache.md">上下文缓存</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>忙时 3.208元</p><p>闲时 1.604元</p></td><td><p>忙时 9.625元</p><p>闲时 4.813元</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-12"></a>
+<a id="德国-法兰克福-11"></a>
 
-<a id="德国-法兰克福-12-h4"></a>
+<a id="德国-法兰克福-11-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -1112,9 +1104,9 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 | kimi-k2.7-code | 全球 | 仅思考模式 | 6.5元 | 27元 |
 | kimi-k2.5 | 全球 | 非思考和思考模式 | 4元 | 21元 |
 
-<a id="德国-法兰克福-13"></a>
+<a id="德国-法兰克福-12"></a>
 
-<a id="德国-法兰克福-13-h4"></a>
+<a id="德国-法兰克福-12-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -1163,6 +1155,8 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 <a id="a580a9aea67xs"></a>
 
 ### Kimi-月之暗面
+
+> kimi/kimi-k2.6、kimi/kimi-k2.7-code、kimi/kimi-k2.7-code-highspeed 将于 2027 年 1 月 1 日下线。建议提前切换至 Kimi-K3.2 或其他模型。
 
 计费规则：按输入Token和输出Token计费。
 
@@ -1214,9 +1208,9 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 <table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>模式</strong></th><th><strong>单次请求的输入Token数</strong></th><th><strong>输入单价（每百万Token）</strong></th><th><strong>输出单价（每百万Token）</strong><blockquote><strong>思维链和回答</strong></blockquote></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</th></tr></thead><tbody><tr><td><p>glm-5.4</p></td><td><p>国际</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3</p></td><td><p>国际</p></td><td><p>仅思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.208元</p></td><td><p>32.084元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.2-fast-preview</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>20.984元</p></td><td><p>65.948元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.3-prime</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>不区分阶梯</p></td><td><p>20.42元</p></td><td><p>64.17元</p></td><td><p>无</p></td></tr><tr><td><p>glm-5.1</p></td><td><p>国际</p></td><td><p>非思考和思考模式</p></td><td><p>0&lt;Token≤200K</p></td><td><p>10.492元</p></td><td><p>32.974元</p></td><td><p>无</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-14"></a>
+<a id="德国-法兰克福-13"></a>
 
-<a id="德国-法兰克福-14-h4"></a>
+<a id="德国-法兰克福-13-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -1279,6 +1273,8 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 <a id="2a394289d6erj"></a>
 
 ### MiniMax-稀宇科技
+
+> MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1 将于 2027 年 1 月 1 日下线。建议提前切换至 MiniMax-M4 或其他模型。
 
 计费规则：按输入Token和输出Token计费。
 
@@ -1413,7 +1409,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 华北2（北京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出图像分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.25元/张</p></td><td rowspan="2"><p>输入输出共10张</p></td></tr><tr><td><p>2k</p></td><td><p>0.5元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.18元/张</p></td><td rowspan="2"><p>输入输出共10张</p></td></tr><tr><td><p>2k</p></td><td><p>0.18元/张</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>输出图像分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th><th><p><strong>免费额度</strong><a href="new-free-quota.md#977b13081ab56">（注）</a></p><p>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）</p></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen-image-3.5</p></td><td><p>1K</p></td><td rowspan="2"><p>0.05元/张</p></td><td><p>0.08元/张</p></td><td rowspan="2"><p>输入和输出合计 10 张</p></td></tr><tr><td><p>2K</p></td><td><p>0.16元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.25元/张</p></td><td rowspan="2"><p>输入输出共10张</p></td></tr><tr><td><p>2k</p></td><td><p>0.5元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.18元/张</p></td><td rowspan="2"><p>输入输出共10张</p></td></tr><tr><td><p>2k</p></td><td><p>0.18元/张</p></td></tr></tbody></table>
 
 <a id="美国-弗吉尼亚-15"></a>
 
@@ -1421,7 +1417,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 美国（弗吉尼亚）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出图像分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.25元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.5元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.18元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.18元/张</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出图像分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen-image-3.5</p></td><td rowspan="2"><p>全球</p></td><td><p>1K</p></td><td rowspan="2"><p>0.05元/张</p></td><td><p>0.08元/张</p></td></tr><tr><td><p>2K</p></td><td><p>0.16元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.25元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.5元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.18元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.18元/张</p></td></tr></tbody></table>
 
 <a id="新加坡-17"></a>
 
@@ -1429,15 +1425,15 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 新加坡
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出图像分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td rowspan="2"><p>国际</p></td><td><p>1k</p></td><td rowspan="2"><p>0.022483元/张</p></td><td><p>0.299768元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.562065元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.25元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.5元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td rowspan="2"><p>国际</p></td><td><p>1k</p></td><td rowspan="2"><p>0.022483元/张</p></td><td><p>0.224826元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.224826元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.18元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.18元/张</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出图像分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen-image-3.5</p></td><td rowspan="2"><p>国际</p></td><td><p>1K</p></td><td rowspan="2"><p>0.058334元/张</p></td><td><p>0.087501元/张</p></td></tr><tr><td><p>2K</p></td><td><p>0.175002元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.5</p></td><td rowspan="2"><p>全球</p></td><td><p>1K</p></td><td rowspan="2"><p>0.05元/张</p></td><td><p>0.08元/张</p></td></tr><tr><td><p>2K</p></td><td><p>0.16元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td rowspan="2"><p>国际</p></td><td><p>1k</p></td><td rowspan="2"><p>0.022483元/张</p></td><td><p>0.299768元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.562065元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.25元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.5元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td rowspan="2"><p>国际</p></td><td><p>1k</p></td><td rowspan="2"><p>0.022483元/张</p></td><td><p>0.224826元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.224826元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.18元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.18元/张</p></td></tr></tbody></table>
 
-<a id="德国-法兰克福-15"></a>
+<a id="德国-法兰克福-14"></a>
 
-<a id="德国-法兰克福-15-h4"></a>
+<a id="德国-法兰克福-14-h4"></a>
 
 #### 德国（法兰克福）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出图像分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.25元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.5元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.18元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.18元/张</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出图像分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen-image-3.5</p></td><td rowspan="2"><p>全球</p></td><td><p>1K</p></td><td rowspan="2"><p>0.05元/张</p></td><td><p>0.08元/张</p></td></tr><tr><td><p>2K</p></td><td><p>0.16元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.25元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.5元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.18元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.18元/张</p></td></tr></tbody></table>
 
 <a id="日本-东京-9"></a>
 
@@ -1445,7 +1441,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 日本（东京）
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出图像分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.25元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.5元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.18元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.18元/张</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出图像分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen-image-3.5</p></td><td rowspan="2"><p>全球</p></td><td><p>1K</p></td><td rowspan="2"><p>0.05元/张</p></td><td><p>0.08元/张</p></td></tr><tr><td><p>2K</p></td><td><p>0.16元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.25元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.5元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.18元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.18元/张</p></td></tr></tbody></table>
 
 <a id="中国香港-10"></a>
 
@@ -1453,7 +1449,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-pricing
 
 #### 中国香港
 
-<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出图像分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.25元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.5元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.18元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.18元/张</p></td></tr></tbody></table>
+<table><thead><tr><th><p><strong>模型 ID（Model ID）</strong></p></th><th><p><strong>服务部署范围</strong></p></th><th><p><strong>输出图像分辨率</strong></p></th><th><p><strong>输入单价</strong></p></th><th><p><strong>输出单价</strong></p></th></tr></thead><tbody><tr><td rowspan="2"><p>qwen-image-3.5</p></td><td rowspan="2"><p>全球</p></td><td><p>1K</p></td><td rowspan="2"><p>0.05元/张</p></td><td><p>0.08元/张</p></td></tr><tr><td><p>2K</p></td><td><p>0.16元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0-pro</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.25元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.5元/张</p></td></tr><tr><td rowspan="2"><p>qwen-image-3.0</p></td><td rowspan="2"><p>全球</p></td><td><p>1k</p></td><td rowspan="2"><p>0.02元/张</p></td><td><p>0.18元/张</p></td></tr><tr><td><p>2k</p></td><td><p>0.18元/张</p></td></tr></tbody></table>
 
 <a id="千问图像生成与编辑2-0系列"></a>
 
@@ -1510,9 +1506,9 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 | qwen-image-2.0 | 国际 | 0.256873元/张 |
 | qwen-image-2.0-2026-03-03 | 国际 | 0.256873元/张 |
 
-<a id="德国-法兰克福-16"></a>
+<a id="德国-法兰克福-15"></a>
 
-<a id="德国-法兰克福-16-h4"></a>
+<a id="德国-法兰克福-15-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -1664,9 +1660,9 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 | wan2.1-t2i-plus | 国际 | 0.366962元/张 |
 | wan2.1-t2i-turbo | 国际 | 0.183481元/张 |
 
-<a id="德国-法兰克福-17"></a>
+<a id="德国-法兰克福-16"></a>
 
-<a id="德国-法兰克福-17-h4"></a>
+<a id="德国-法兰克福-16-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -1722,9 +1718,9 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 | wan2.7-image | 国际 | 0.224826元/张 |
 | wan2.6-image | 国际 | 0.220177元/张 |
 
-<a id="德国-法兰克福-18"></a>
+<a id="德国-法兰克福-17"></a>
 
-<a id="德国-法兰克福-18-h4"></a>
+<a id="德国-法兰克福-17-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -2054,6 +2050,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 计费规则：
 
+-   qwen-audio-4-asr：仅按输入音频的完整时长（含静音）计费。
 -   `qwen-audio-3.1-asr-flash`：按输入和输出 Token 数分别计费。
 -   `qwen-audio-3.0-asr-flash`：按输入音频的秒数计费，输出不计费。
 
@@ -2071,6 +2068,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 输入单价 | 输出单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- | --- |
+| qwen-audio-4-asr | 0.0002元/秒 | 不计费 | 36000 秒 |
 | qwen-audio-3.1-asr-flash | 0.8元/百万 Token | 2.7元/百万 Token | 100万 Token |
 | qwen-audio-3.0-asr-flash | 0.00022元/秒 | 不计费 | 无 |
 
@@ -2082,8 +2080,21 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 服务部署范围 | 输入单价 | 输出单价 |
 | --- | --- | --- | --- |
+| qwen-audio-4-asr | 国际 | 0.000219元/秒 | 不计费 |
 | qwen-audio-3.1-asr-flash | 国际 | 1.094元/百万 Token | 3.427元/百万 Token |
 | qwen-audio-3.0-asr-flash | 国际 | 0.00026元/秒 | 不计费 |
+
+<a id="德国-法兰克福-18"></a>
+
+<a id="德国-法兰克福-18-h4"></a>
+
+#### 德国（法兰克福）
+
+部署范围：欧盟
+
+| 模型 ID（Model ID） | 输入单价 | 输出单价 |
+| --- | --- | --- |
+| qwen-audio-4-asr | 0.000219元/秒 | 不计费 |
 
 <a id="qwen-audio-asr-streaming"></a>
 
@@ -2093,6 +2104,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 计费规则：
 
+-   qwen-audio-4-asr-streaming：仅按输入音频时长计费。计费时长从音频起点算至最后一个有效句尾，四舍五入到秒。计入开头和句间的静音，不计入末尾静音。
 -   `qwen-audio-3.1-asr-flash-streaming`：按输入和输出 Token 数分别计费。
 -   `qwen-audio-3.0-asr-flash-streaming`：按输入音频的秒数计费，输出不计费。
 
@@ -2110,6 +2122,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 输入单价 | 输出单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
 | --- | --- | --- | --- |
+| qwen-audio-4-asr-streaming | 0.00025元/秒 | 不计费 | 36,000 秒 |
 | qwen-audio-3.1-asr-flash-streaming | 6元/百万 Token | 4.5元/百万 Token | 100万 Token |
 | qwen-audio-3.0-asr-flash-streaming | 0.00033元/秒 | 不计费 | 无 |
 
@@ -2121,6 +2134,7 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 | 模型 ID（Model ID） | 服务部署范围 | 输入单价 | 输出单价 |
 | --- | --- | --- | --- |
+| qwen-audio-4-asr-streaming | 国际 | 0.000365元/秒 | 不计费 |
 | qwen-audio-3.1-asr-flash-streaming | 国际 | 6.781元/百万 Token | 5.104元/百万 Token |
 | qwen-audio-3.0-asr-flash-streaming | 国际 | 0.00066元/秒 | 不计费 |
 
@@ -2449,15 +2463,13 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 华北2（北京）
 
-| 模型 ID（Model ID） | 输入单价（每百万 Token） | 输出单价（每百万 Token） | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼或模型发布之日起90天内（以较晚者为准） |
+| 模型 ID（Model ID） | 输入单价 | 输出单价 | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼或模型发布之日起90天内（以较晚者为准） |
 | --- | --- | --- | --- |
-| qwen-audio-3.1-tts-flash | 1.5元 | 12元 | 100万 Token |
-
-| 模型 ID（Model ID） | 输入单价（每万字符） | **免费额度**[（注）](new-free-quota.md#977b13081ab56)有效期：自开通百炼或模型发布之日起90天内（以较晚者为准） |
-| --- | --- | --- |
-| qwen-audio-3.1-tts-plus | 1.4元 | 1万字符 |
-| qwen-audio-3.0-tts-plus | 1.4元 | 无 |
-| qwen-audio-3.0-tts-flash | 1元 | 无 |
+| qwen-audio-4-tts | 1.4元/万字符 | 不计费 | 1万字符 |
+| qwen-audio-3.1-tts-plus | 1.4元/万字符 | 不计费 | 1万字符 |
+| qwen-audio-3.1-tts-flash | 1.5元/百万 Token | 12元/百万 Token | 100万 Token |
+| qwen-audio-3.0-tts-plus | 1.4元/万字符 | 不计费 | 无 |
+| qwen-audio-3.0-tts-flash | 1元/万字符 | 不计费 | 无 |
 
 <a id="新加坡-32"></a>
 
@@ -2465,15 +2477,13 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 #### 新加坡
 
-| 模型 ID（Model ID） | 输入单价（每百万 Token） | 输出单价（每百万 Token） |
-| --- | --- | --- |
-| qwen-audio-3.1-tts-flash | 1.677元 | 13.636元 |
-
-| 模型 ID（Model ID） | 服务部署范围 | 输入单价（每万字符） |
-| --- | --- | --- |
-| qwen-audio-3.1-tts-plus | 国际 | 2.19元 |
-| qwen-audio-3.0-tts-plus | 国际 | 1.49884元 |
-| qwen-audio-3.0-tts-flash | 国际 | 1.12413元 |
+| 模型 ID（Model ID） | 服务部署范围 | 输入单价 | 输出单价 |
+| --- | --- | --- | --- |
+| qwen-audio-4-tts | 国际 | 1.458348元/万字符 | 不计费 |
+| qwen-audio-3.1-tts-plus | 国际 | 2.19元/万字符 | 不计费 |
+| qwen-audio-3.1-tts-flash | 国际 | 1.677元/百万 Token | 13.636元/百万 Token |
+| qwen-audio-3.0-tts-plus | 国际 | 1.49884元/万字符 | 不计费 |
+| qwen-audio-3.0-tts-flash | 国际 | 1.12413元/万字符 | 不计费 |
 
 <a id="德国-法兰克福-20"></a>
 
@@ -2842,7 +2852,10 @@ qwen-image-2.0 系列按张计费，支持文生图与图生图/图像编辑，�
 
 ### Qwen-Audio-Live
 
-Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话至少按 3 秒计费。超过 3 秒时，按实际会话时长计费。发送文字消息、静音或空闲的时间也计入会话时长。百炼调用后台模型时，按该模型的实际 Token 用量和单价另行计费。
+Qwen-Audio-Live 按会话时长（秒）计费。使用 Responses 模式时，后台模型的 Token 用量单独统计，不计入会话秒数。
+
+-   qwen-audio-4-live 分别按正常时长和待机时长计费。待机时长从 `session.paused` 计至 `session.resumed` 或会话关闭。麦克风静音或未发送音频并不代表进入待机。最终时长见 [session.closed](../../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-server-events.md#live-session-closed)。
+-   qwen-audio-3.1-live 单次会话至少按 3 秒计费，超过 3 秒按实际会话时长计费。发送文字消息、静音和空闲时间都计入会话时长。百炼调用后台模型时，按该模型的实际 Token 用量和单价另行计费。
 
 <a id="sec-tabs-79"></a>
 
@@ -2852,11 +2865,10 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 #### 华北2（北京）
 
-| 模型 ID | 单价（元/秒） |
-| --- | --- |
-| `qwen-audio-3.1-live` | 0.003330 |
-
-免费额度为 36,000 秒（10 小时），仅适用于华北2（北京）地域。有效期为 90 天，从开通阿里云百炼、模型发布或模型申请通过之日起计算，以较晚者为准。可在控制台查看额度和余额。详见[新人免费额度](new-free-quota.md#977b13081ab56)。
+| 模型 ID | 正常单价（元/秒） | 待机单价（元/秒） | **免费额度**[（注）](new-free-quota.md#977b13081ab56)<br><br>有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准） |
+| --- | --- | --- | --- |
+| qwen-audio-4-live | 0.003 | 0.0015 | 36,000 秒 |
+| qwen-audio-3.1-live | 0.003330 | 不适用 | 36,000 秒 |
 
 <a id="新加坡-39"></a>
 
@@ -2864,9 +2876,12 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 #### 新加坡
 
-| 模型 ID | 单价（元/秒） |
-| --- | --- |
-| `qwen-audio-3.1-live` | 0.005177 |
+部署范围：国际
+
+| 模型 ID | 正常单价（元/秒） | 待机单价（元/秒） |
+| --- | --- | --- |
+| qwen-audio-4-live | 0.004740 | 0.002370 |
+| qwen-audio-3.1-live | 0.005177 | 不适用 |
 
 <a id="音视频翻译"></a>
 
@@ -4257,6 +4272,36 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | text-embedding-v4 | 国际 | 0.514元 |
 | text-embedding-v3 | 国际 | 0.514元 |
 
+<a id="美国-弗吉尼亚-32"></a>
+
+<a id="美国-弗吉尼亚-32-h4"></a>
+
+#### 美国（弗吉尼亚）
+
+| 模型 ID（Model ID） | 服务部署范围 | 输入单价（每百万Token） |
+| --- | --- | --- |
+| qwen3.7-text-embedding | 全球 | 0.5元 |
+
+<a id="德国-法兰克福-30"></a>
+
+<a id="德国-法兰克福-30-h4"></a>
+
+#### 德国（法兰克福）
+
+| 模型 ID（Model ID） | 服务部署范围 | 输入单价（每百万Token） |
+| --- | --- | --- |
+| qwen3.7-text-embedding | 全球 | 0.5元 |
+
+<a id="日本-东京-18"></a>
+
+<a id="日本-东京-18-h4"></a>
+
+#### 日本（东京）
+
+| 模型 ID（Model ID） | 服务部署范围 | 输入单价（每百万Token） |
+| --- | --- | --- |
+| qwen3.7-text-embedding | 全球 | 0.5元 |
+
 <a id="中国香港-14"></a>
 
 <a id="中国香港-14-h4"></a>
@@ -4265,6 +4310,7 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 | 模型 ID（Model ID） | 服务部署范围 | 输入单价（每百万Token） |
 | --- | --- | --- |
+| qwen3.7-text-embedding | 全球 | 0.5元 |
 | text-embedding-v4 | 中国香港 | 0.51元 |
 
 <a id="多模态向量"></a>
@@ -4384,9 +4430,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 
 <table><thead><tr><th><strong>模型 ID（Model ID）</strong></th><th><strong>服务部署范围</strong></th><th><strong>输入单价 （每百万Token）</strong></th><th><strong>输出单价 （每百万Token）</strong></th></tr></thead><tbody><tr><td><p>qwen-plus-character</p><blockquote><p><a href="../model-experience/text-generation-model/specialized-models/role-play.md#6034f997cde74">Session Cache</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>3.747元</p></td><td><p>10.492元</p></td></tr><tr><td><p>qwen-flash-character</p><blockquote><p><a href="../model-experience/text-generation-model/specialized-models/role-play.md#6034f997cde74">Session Cache</a>享有折扣</p></blockquote></td><td><p>国际</p></td><td><p>0.375元</p></td><td><p>2.998元</p></td></tr><tr><td><p>qwen-plus-character-ja</p></td><td><p>国际</p></td><td><p>3.67元</p></td><td><p>10.275元</p></td></tr></tbody></table>
 
-<a id="美国-弗吉尼亚-32"></a>
+<a id="美国-弗吉尼亚-33"></a>
 
-<a id="美国-弗吉尼亚-32-h4"></a>
+<a id="美国-弗吉尼亚-33-h4"></a>
 
 #### 美国（弗吉尼亚）
 
@@ -4395,9 +4441,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | qwen-plus-character | 全球 | 0.8元 | 2元 |
 | qwen-flash-character | 全球 | 0.25元 | 1.5元 |
 
-<a id="德国-法兰克福-30"></a>
+<a id="德国-法兰克福-31"></a>
 
-<a id="德国-法兰克福-30-h4"></a>
+<a id="德国-法兰克福-31-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -4405,9 +4451,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | --- | --- | --- | --- |
 | qwen-plus-character | 全球 | 0.8元 | 2元 |
 
-<a id="日本-东京-18"></a>
+<a id="日本-东京-19"></a>
 
-<a id="日本-东京-18-h4"></a>
+<a id="日本-东京-19-h4"></a>
 
 #### 日本（东京）
 
@@ -4478,9 +4524,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | --- | --- | --- |
 | decision-model | 0.306元 | 无免费额度 |
 
-<a id="美国-弗吉尼亚-33"></a>
+<a id="美国-弗吉尼亚-34"></a>
 
-<a id="美国-弗吉尼亚-33-h4"></a>
+<a id="美国-弗吉尼亚-34-h4"></a>
 
 #### 美国（弗吉尼亚）
 
@@ -4488,9 +4534,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | --- | --- | --- |
 | decision-model | 0.3元 | 无免费额度 |
 
-<a id="德国-法兰克福-31"></a>
+<a id="德国-法兰克福-32"></a>
 
-<a id="德国-法兰克福-31-h4"></a>
+<a id="德国-法兰克福-32-h4"></a>
 
 #### 德国（法兰克福）
 
@@ -4498,9 +4544,9 @@ Qwen-Audio-Live 按会话时长（秒）计费。连接建立后，单次会话�
 | --- | --- | --- |
 | decision-model | 0.3元 | 无免费额度 |
 
-<a id="日本-东京-19"></a>
+<a id="日本-东京-20"></a>
 
-<a id="日本-东京-19-h4"></a>
+<a id="日本-东京-20-h4"></a>
 
 #### 日本（东京）
 

@@ -1,25 +1,25 @@
 {
-  "updatedAt": "2026-12-30",
-  "totalFamilies": 137,
-  "totalModels": 369,
+  "updatedAt": "2027-01-01",
+  "totalFamilies": 141,
+  "totalModels": 374,
   "profileCoverage": {
     "full": 0,
     "partial": 0,
     "structured-only": 0,
-    "none": 369
+    "none": 374
   },
   "capabilityDistribution": {
     "TG": 36,
     "VG": 20,
-    "IG": 17,
-    "ASR": 12,
+    "IG": 18,
+    "ASR": 13,
+    "TTS": 10,
     "Reasoning": 9,
-    "TTS": 9,
     "Realtime-ASR": 5,
     "VU": 5,
     "Multimodal-Omni": 5,
+    "Realtime-Chatting": 4,
     "Realtime-Omni": 4,
-    "Realtime-Chatting": 3,
     "ME": 2,
     "World-Model": 2,
     "TR": 2,
@@ -30,7 +30,7 @@
     "3D-generation": 1
   },
   "providerDistribution": {
-    "qwen": 67,
+    "qwen": 71,
     "qwen-domain-model": 26,
     "wan": 13,
     "pixverse": 5,
@@ -871,6 +871,53 @@
       "maxContextWindow": 64000
     },
     {
+      "slug": "qwen-audio-4-asr",
+      "name": "Qwen-Audio-4-ASR",
+      "primaryCapability": "ASR",
+      "capabilities": [
+        "ASR"
+      ],
+      "providers": [
+        "qwen"
+      ],
+      "itemCount": 2,
+      "items": [
+        "qwen-audio-4-asr",
+        "qwen-audio-4-asr-streaming"
+      ]
+    },
+    {
+      "slug": "qwen-audio-4-live",
+      "name": "Qwen-Audio-4-Live",
+      "primaryCapability": "Realtime-Chatting",
+      "capabilities": [
+        "Realtime-Chatting"
+      ],
+      "providers": [
+        "qwen"
+      ],
+      "itemCount": 1,
+      "items": [
+        "qwen-audio-4-live"
+      ]
+    },
+    {
+      "slug": "qwen-audio-4-tts",
+      "name": "Qwen-Audio-4-TTS",
+      "primaryCapability": "TTS",
+      "capabilities": [
+        "TTS"
+      ],
+      "providers": [
+        "qwen"
+      ],
+      "itemCount": 1,
+      "items": [
+        "qwen-audio-4-tts"
+      ],
+      "maxContextWindow": 1000000
+    },
+    {
       "slug": "qwen-audio-asr-flash-filetrans",
       "name": "Qwen-Audio-ASR-Flash-Filetrans",
       "primaryCapability": "ASR",
@@ -1020,6 +1067,22 @@
         "qwen-image-3.0",
         "qwen-image-3.0-pro"
       ]
+    },
+    {
+      "slug": "qwen-image-3.5",
+      "name": "Qwen-Image-3.5",
+      "primaryCapability": "IG",
+      "capabilities": [
+        "IG"
+      ],
+      "providers": [
+        "qwen"
+      ],
+      "itemCount": 1,
+      "items": [
+        "qwen-image-3.5"
+      ],
+      "maxContextWindow": 1000000
     },
     {
       "slug": "qwen-long",

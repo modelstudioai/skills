@@ -15,6 +15,7 @@ source_url: https://help.aliyun.com/zh/model-studio/token-plan-image-generation
 | 模型 | 说明 |
 | --- | --- |
 | `qwen-image-3.0-pro` | 千问图像生成与编辑 3.0 Pro，支持文生图和图生图 |
+| `qwen-image-3.5` | 千问图像生成与编辑 3.5，支持文生图和图生图 |
 | `qwen-image-2.0-pro` | 千问图像生成 2.0 Pro（团队版专属） |
 | `qwen-image-2.0` | 千问图像生成 2.0（团队版专属） |
 | `wan2.7-image` | 万相图像生成 |

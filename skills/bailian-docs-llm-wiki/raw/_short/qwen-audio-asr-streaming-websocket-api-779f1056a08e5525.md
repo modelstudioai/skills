@@ -88,7 +88,7 @@ WebSocket`wss://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api-ws/v1/inference
 
 ## 调用示例
 
-以下示例使用 qwen-audio-3.1-asr-flash-streaming。在[控制台获取 API Key 和 Base URL](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)，分别配置环境变量 `DASHSCOPE_API_KEY` 和 `DASHSCOPE_BASE_URL`。
+以下示例使用 qwen-audio-4-asr-streaming。在[控制台获取 API Key 和 Base URL](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)，分别配置环境变量 `DASHSCOPE_API_KEY` 和 `DASHSCOPE_BASE_URL`。
 
 下载[示例音频](https://g-adoc.alcasset.com/media/maas_docs/sfm-cn/zh/audios/6a4b3c2d1e0f9093.wav)并保存为 `asr_example.wav`。音频为 16 kHz、单声道、16-bit PCM 编码的 WAV 文件。
 
@@ -157,7 +157,7 @@ public class FunASRRealtimeClient {
     private static final String API_KEY = System.getenv("DASHSCOPE_API_KEY");
     private static final String URL = "wss://" + URI.create(System.getenv("DASHSCOPE_BASE_URL")).getHost() + "/api-ws/v1/inference";
     private static final String AUDIO_FILE = "asr_example.wav"; // 替换为您的音频文件路径
-    private static final String MODEL = "qwen-audio-3.1-asr-flash-streaming";
+    private static final String MODEL = "qwen-audio-4-asr-streaming";
 
     // 生成32位随机ID
     private static final String TASK_ID = UUID.randomUUID().toString().replace("-", "").substring(0, 32);
@@ -330,7 +330,7 @@ def send_run_task(ws):
             'task_group': 'audio',
             'task': 'asr',
             'function': 'recognition',
-            'model': 'qwen-audio-3.1-asr-flash-streaming',
+            'model': 'qwen-audio-4-asr-streaming',
             'parameters': {
                 'sample_rate': SAMPLE_RATE,
                 'format': 'wav'
@@ -610,7 +610,7 @@ func generateRunTaskCmd() (string, string, error) {
 			TaskGroup: "audio",
 			Task:      "asr",
 			Function:  "recognition",
-			Model:     "qwen-audio-3.1-asr-flash-streaming",
+			Model:     "qwen-audio-4-asr-streaming",
 			Parameters: Params{
 				Format:     "wav",
 				SampleRate: sampleRate,
@@ -824,7 +824,7 @@ function sendRunTask() {
       task_group: 'audio',
       task: 'asr',
       function: 'recognition',
-      model: 'qwen-audio-3.1-asr-flash-streaming',
+      model: 'qwen-audio-4-asr-streaming',
       parameters: {
         sample_rate: sampleRate,
         format: 'wav'
@@ -1039,7 +1039,7 @@ class Program {
                 ["task_group"] = "audio",
                 ["task"] = "asr",
                 ["function"] = "recognition",
-                ["model"] = "qwen-audio-3.1-asr-flash-streaming",
+                ["model"] = "qwen-audio-4-asr-streaming",
                 ["parameters"] = new JsonObject {
                     ["format"] = "wav",
                     ["sample_rate"] = AudioSampleRate,
@@ -1207,7 +1207,7 @@ function sendRunTaskMessage($conn, $taskId) {
             "task_group" => "audio",
             "task" => "asr",
             "function" => "recognition",
-            "model" => "qwen-audio-3.1-asr-flash-streaming",
+            "model" => "qwen-audio-4-asr-streaming",
             "parameters" => [
                 "format" => "wav",
                 "sample_rate" => SAMPLE_RATE

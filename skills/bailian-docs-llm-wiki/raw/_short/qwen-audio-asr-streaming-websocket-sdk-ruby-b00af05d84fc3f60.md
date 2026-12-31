@@ -24,7 +24,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-asr-streaming-web
 require 'dashscope'
 
 client = DashScope::Speech::FunAsrSpeechTranscriber.new(
-  model: 'qwen-audio-3.1-asr-flash-streaming',
+  model: 'qwen-audio-4-asr-streaming',
   url: 'wss://WorkspaceId.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference',
   format: 'pcm',
   sample_rate: 16_000

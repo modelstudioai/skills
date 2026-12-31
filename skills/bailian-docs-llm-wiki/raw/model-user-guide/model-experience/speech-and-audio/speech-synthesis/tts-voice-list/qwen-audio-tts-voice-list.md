@@ -19,7 +19,196 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
 
 ## 系统音色
 
-对于支持方言指令的音色，可通过指令控制字段 `instruction` 指定方言，例如 `请讲上海话。`。
+-   qwen-audio-4-tts：通过 `language_hints` 指定方言，例如 `["zh-sh"]` 表示上海话。
+-   qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash：对于支持方言指令的音色，可通过 `instruction` 指定方言，例如 `请讲上海话。`。
+
+<a id="qwen-audio-4-tts"></a>
+
+<a id="qwen-tts4-voices"></a>
+
+### qwen-audio-4-tts
+
+<a id="sec-tabs"></a>
+
+<a id="精品音色"></a>
+
+<a id="精品音色-h4"></a>
+
+#### 精品音色
+
+以下音色支持相同的[语言、方言和口音](#qwen-tts4-languages)，均支持 SSML、指令控制和字级时间戳。将 `voice` 设为表中的音色 ID。
+
+| 名称 | 音色 ID | 性别 | 功能适配标签 | 试听 |
+| --- | --- | --- | --- | --- |
+| 龙安灵心 | `longanlingxin_v4` | 女 | 社交陪伴（旗舰音色） |  |
+| 龙安灵希 | `longanlingxi_v4` | 女 | 社交陪伴（精品中文） |  |
+| 龙安风悦 | `longanfengyue_v4` | 女 | 社交陪伴（精品中文） |  |
+| 唐小柠 | `tangxiaoning_v4` | 女 | 小女孩 |  |
+| 龙安欢 | `longanhuan_v4` | 女 | 社交陪伴 |  |
+| 许南川 | `xunanchuan_v4` | 男 | 社交陪伴 |  |
+| 方清越 | `fangqingyue_v4` | 女 | 体育解说 |  |
+| 韩劲舟 | `hanjinzhou_v4` | 男 | 体育解说 |  |
+| 贺曜辰 | `heyaochen_v4` | 男 | 体育解说 |  |
+| 周知衡 | `zhouzhiheng_v4` | 男 | 体育解说 |  |
+| 程安和 | `chenganhe_v4` | 女 | 客服 |  |
+| 林语嘉 | `linyujia_v4` | 女 | 客服 |  |
+| 乔晴悠 | `qiaoqingyou_v4` | 女 | 客服 |  |
+| 苏予安 | `suyuan_v4` | 女 | 客服 |  |
+| 方庭岚 | `fangtinglan_v4` | 女 | 客服 |  |
+| 陈昭阳 | `chenzhaoyang_v4` | 男 | 客服 |  |
+| 梁墨衡 | `liangmoheng_v4` | 男 | 说书人 |  |
+| 苏怀宁 | `suhuaining_v4` | 女 | 有声书 |  |
+| 程书晏 | `chengshuyan_v4` | 男 | 有声书 |  |
+| Ethan | `Ethan_v4` | 男 | 英文男声 |  |
+| Claire | `Claire_v4` | 女 | 英文女声 |  |
+| Beth | `Beth_v4` | 女 | 美式女声 |  |
+| Cally | `Cally_v4` | 女 | 美式女声 |  |
+| Abby | `Abby_v4` | 女 | 美式女声 |  |
+| 许言初 | `xuyanchu_v4` | 女 | 新闻播报、有声书 |  |
+| 闻怀之 | `wenhuaizhi_v4` | 女 | 新闻播报、有声书、广告营销、客服助手、旁白 |  |
+| 霍拙石 | `huozhuoshi_v4` | 男 | 有声书、广告营销、旁白 |  |
+| 龙小夏 | `longxiaoxia_v4` | 女 | 语音助手 |  |
+| 于小云 | `yuxiaoyun_v4` | 女 | 广告营销、广播、客服助手、旁白 |  |
+| 安明远 | `anmingyuan_v4` | 男 | 广告营销、有声书、旁白 |  |
+| 龙铃 | `longling_v4` | 女 | 童声 |  |
+| 龙牛牛 | `longniuniu_v4` | 男 | 消费电子-儿童有声书 |  |
+| 龙修 | `longxiu_v4` | 男 | 有声书 |  |
+
+<a id="语言-方言和口音"></a>
+
+<a id="qwen-tts4-languages"></a>
+
+#### 语言、方言和口音
+
+将 `language_hints` 设为仅包含一个语种代码的数组，例如 `["zh-yue"]` 表示广东话。该模型的系统音色和复刻音色均支持表中的语言、方言和口音。
+
+<a id="sec-tabs-2"></a>
+
+<a id="常规语种"></a>
+
+<a id="常规语种-h4"></a>
+
+#### 常规语种
+
+| 语种 | 代码 | 语种 | 代码 |
+| --- | --- | --- | --- |
+| 英语 | `en` | 普通话 | `zh` |
+
+<a id="方言"></a>
+
+<a id="方言-h4"></a>
+
+#### 方言
+
+| 语种 | 代码 | 语种 | 代码 |
+| --- | --- | --- | --- |
+| 河南话 | `zh-ha` | 青岛话 | `zh-qd` |
+| 南京话 | `zh-nj` | 天津话 | `zh-tj` |
+| 闽南话 | `zh-nan` | 广东话 | `zh-yue` |
+| 温州话 | `zh-wz` | 湖南话 | `zh-hn` |
+| 四川话 | `zh-sc` | 苏州话 | `zh-sz` |
+| 济南话 | `zh-jn` | 山西话 | `zh-shan` |
+| 东北话 | `zh-ne` | 云南话 | `zh-yn` |
+| 安徽话 | `zh-ah` | 重庆话 | `zh-cq` |
+| 杭州话 | `zh-hz` | 上海话 | `zh-sh` |
+| 湖北话 | `zh-hb` | 江西话 | `zh-jx` |
+| 陕西话 | `zh-sx` | 河北话 | `zh-he` |
+| 甘肃话 | `zh-gs` | 宁夏话 | `zh-nx` |
+
+<a id="口音"></a>
+
+<a id="口音-h4"></a>
+
+#### 口音
+
+| 语种 | 代码 | 语种 | 代码 |
+| --- | --- | --- | --- |
+| 台湾口音普通话 | `zh-cmn-tw` | ABC口音普通话 | `zh-cmn-abc` |
+| 香港口音普通话 | `zh-cmn-hk` | 广西口音普通话 | `zh-cmn-gx` |
+| 香港粤语 | `zh-yue-hk` | 美式英语 | `en-us` |
+| 英式英语 | `en-gb` |  |  |
+
+<a id="其他语言"></a>
+
+<a id="其他语言-h4"></a>
+
+#### 其他语言
+
+| 语种 | 代码 | 语种 | 代码 |
+| --- | --- | --- | --- |
+| 墨西哥西班牙语 | `es-mx` | 印地语 | `hi` |
+| 加泰罗尼亚语 | `ca` | 荷兰语 | `nl` |
+| 希伯来语 | `he` | 乌克兰语 | `uk` |
+| 格鲁吉亚语 | `ka` | 阿塞拜疆语 | `az` |
+| 僧伽罗语 | `si` | 泰卢固语 | `te` |
+| 宿务语 | `ceb` | 白俄罗斯语 | `be` |
+| 缅甸语 | `my` | 阿尔巴尼亚语 | `sq` |
+| 高棉语 | `km` | 因纽特语 | `iu` |
+| 马拉雅拉姆语 | `ml` | 南非荷兰语 | `af` |
+| 巴西葡萄牙语 | `pt-br` | 印尼语 | `id` |
+| 菲律宾语 | `fil` | 哈萨克语 | `kk` |
+| 葡萄牙语 | `pt` | 塞尔维亚语 | `sr` |
+| 俄语 | `ru` | 土耳其语 | `tr` |
+| 蒙古语 | `mn` | 泰米尔语 | `ta` |
+| 拉丁语 | `la` | 马达加斯加语 | `mg` |
+| 瓜拉尼语 | `gn` | 意大利语 | `it` |
+| 亚美尼亚语 | `hy` | 伊博语 | `ig` |
+| 马耳他语 | `mt` | 克里米亚鞑靼语 | `crh` |
+| 米南佳保语 | `min` | 刚果语 | `kg` |
+| 德语 | `de` | 拉特加莱语 | `ltg` |
+| 布吉语 | `bug` | 海地克里奥尔语 | `ht` |
+| 伊洛卡诺语 | `ilo` | 邦阿西南语 | `pag` |
+| 日语 | `ja` | 阿肯语 | `ak` |
+| 巴厘语 | `ban` | 西班牙语 | `es` |
+| 齐切瓦语 | `ny` | 北索托语 | `nso` |
+| 本巴语 | `bem` | 尼日利亚富拉语 | `fuv` |
+| 斯瓦蒂语 | `ss` | 卡拜尔语 | `kab` |
+| 班查尔语 | `bjn` | 吉库尤语 | `ki` |
+| 南索托语 | `st` | 斯瓦希里语 | `sw` |
+| 迪尤拉语 | `dyu` | 亚齐语 | `ace` |
+| 北阿塞拜疆语 | `azj` | 巴斯克语 | `eu` |
+| 托斯克阿尔巴尼亚语 | `als` | 北乌兹别克语 | `uzn` |
+| 卢旺达语 | `rw` | 米佐语 | `lus` |
+| 达里语 | `prs` | 伊朗波斯语 | `pes` |
+| 加利西亚语 | `gl` | 索马里语 | `so` |
+| 埃及阿拉伯语 | `arz` | 信德语 | `sd` |
+| 法语 | `fr` | 巴什基尔语 | `ba` |
+| 阿姆哈拉语 | `am` | 中库尔德语 | `ckb` |
+| 南阿塞拜疆语 | `azb` | 南普什图语 | `pbt` |
+| 阿拉伯语 | `ar` | 吉尔吉斯语 | `ky` |
+| 迈蒂利语 | `mai` | 恰蒂斯加尔语 | `hne` |
+| 阿瓦德语 | `awa` | 摩揭陀语 | `mag` |
+| 奥里亚语 | `or` | 维吾尔语 | `ug` |
+| 提格利尼亚语 | `ti` | 古吉拉特语 | `gu` |
+| 卡纳达语 | `kn` | 孟加拉语 | `bn` |
+| 旁遮普语 | `pa` | 克什米尔语 | `ks` |
+| 阿萨姆语 | `as` | 喀尔喀蒙古语 | `khk` |
+| 博杰普尔语 | `bho` | 尼泊尔语 | `ne` |
+| 曼尼普尔语 | `mni` | 马拉地语 | `mr` |
+| 绍纳语 | `sn` | 孔卡尼语 | `kok` |
+| 桑塔利语 | `sat` | 越南语 | `vi` |
+| 卡姆巴语 | `kam` | 韩语 | `ko` |
+| 爪哇语 | `jv` | 豪萨语 | `ha` |
+| 林加拉语 | `ln` | 毛利语 | `mi` |
+| 约鲁巴语 | `yo` | 阿斯图里亚斯语 | `ast` |
+| 沃洛夫语 | `wo` | 威尔士语 | `cy` |
+| 马来语 | `ms` | 乌尔都语 | `ur` |
+| 卢干达语 | `lg` | 奥克语 | `oc` |
+| 泰语 | `th` | 塔吉克语 | `tg` |
+| 宗卡语 | `dz` | 拉脱维亚语 | `lv` |
+| 斯洛文尼亚语 | `sl` | 冰岛语 | `is` |
+| 立陶宛语 | `lt` | 保加利亚语 | `bg` |
+| 斯洛伐克语 | `sk` | 芬兰语 | `fi` |
+| 捷克语 | `cs` | 爱沙尼亚语 | `et` |
+| 匈牙利语 | `hu` | 瑞典语 | `sv` |
+| 波斯尼亚语 | `bs` | 挪威语 | `no` |
+| 克罗地亚语 | `hr` | 波兰语 | `pl` |
+| 卢森堡语 | `lb` | 希腊语 | `el` |
+| 丹麦语 | `da` | 祖鲁语 | `zu` |
+| 巽他语 | `su` | 爱尔兰语 | `ga` |
+| 马其顿语 | `mk` | 老挝语 | `lo` |
+| 波斯语 | `fa` | 罗马尼亚语 | `ro` |
+| 塞舌尔克里奥尔语 | `crs` |  |  |
 
 <a id="qwen-audio-3-1-tts-plus"></a>
 
@@ -27,7 +216,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
 
 ### qwen-audio-3.1-tts-plus
 
-<a id="sec-tabs"></a>
+<a id="sec-tabs-3"></a>
 
 <a id="旗舰音色"></a>
 
@@ -35,16 +224,16 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
 
 #### 旗舰音色
 
-<table><thead><tr><th><strong>名称</strong></th><th><strong>性别</strong></th><th><strong>特性支持</strong></th><th><strong>试听</strong></th></tr></thead><tbody><tr><td><p><strong>名称</strong>: 龙安灵心_v3.1</p><p><strong>voice 参数</strong>: <code>longanlingxin_v3.1</code></p></td><td><p>女</p></td><td><p>SSML: 支持</p><p>指令控制: 支持</p><p>时间戳: 支持</p></td><td><a id="sec-tabs-2"></a><section><a id="试听1"></a><section><a id="试听1-h4"></a><h4>试听1</h4><a id="code-block"></a><pre class="language-text"><code>你好呀，我是龙安灵心。在这个快节奏的世界里，我想做你耳畔最温柔的守候。无论是深夜的失眠还是清晨的微光，只要你需要，我都会在这里，用声音拥抱你的每一个情绪瞬间。
+<table><thead><tr><th><strong>名称</strong></th><th><strong>性别</strong></th><th><strong>特性支持</strong></th><th><strong>试听</strong></th></tr></thead><tbody><tr><td><p><strong>名称</strong>: 龙安灵心_v3.1</p><p><strong>voice 参数</strong>: <code>longanlingxin_v3.1</code></p></td><td><p>女</p></td><td><p>SSML: 支持</p><p>指令控制: 支持</p><p>时间戳: 支持</p></td><td><a id="sec-tabs-4"></a><section><a id="试听1"></a><section><a id="试听1-h4"></a><h4>试听1</h4><a id="code-block"></a><pre class="language-text"><code>你好呀，我是龙安灵心。在这个快节奏的世界里，我想做你耳畔最温柔的守候。无论是深夜的失眠还是清晨的微光，只要你需要，我都会在这里，用声音拥抱你的每一个情绪瞬间。
 </code></pre></section><a id="试听2"></a><section><a id="试听2-h4"></a><h4>试听2</h4><a id="code-block-2"></a><pre class="language-text"><code>今天过得怎么样？有没有遇到什么开心的小事，或者让你眉头紧锁的烦恼？别担心，慢慢说给我听。我会安静地陪伴着你，帮你梳理思绪，让心情像雨后的天空一样，重新变得清澈明亮。
 </code></pre></section><a id="试听3"></a><section><a id="试听3-h4"></a><h4>试听3</h4><a id="code-block-3"></a><pre class="language-text"><code>月亮已经爬上了树梢，星星在眨着眼睛。闭上眼睛，想象自己躺在柔软的云朵上，随着微风轻轻飘荡。所有的疲惫都随风散去，现在，请安心入睡，愿你在甜美的梦乡中，遇见最美的风景。
-</code></pre></section></section></td></tr><tr><td><p><strong>名称</strong>: 许南川</p><p><strong>voice 参数</strong>: <code>xunanchuan_v3.1</code></p></td><td><p>男</p></td><td><p>SSML: 支持</p><p>指令控制: 支持</p><p>时间戳: 支持</p></td><td><a id="sec-tabs-3"></a><section><a id="试听1-2"></a><section><a id="试听1-2-h4"></a><h4>试听1</h4><a id="code-block-4"></a><pre class="language-text"><code>遇见你之前，我的世界是黑白单调的；遇见你之后，色彩斑斓如雨后彩虹。我想牵着你的手，走过春夏秋冬，看遍世间繁华。无论风雨如何变幻，只要你在身边，便是人间最美风景。
+</code></pre></section></section></td></tr><tr><td><p><strong>名称</strong>: 许南川</p><p><strong>voice 参数</strong>: <code>xunanchuan_v3.1</code></p></td><td><p>男</p></td><td><p>SSML: 支持</p><p>指令控制: 支持</p><p>时间戳: 支持</p></td><td><a id="sec-tabs-5"></a><section><a id="试听1-2"></a><section><a id="试听1-2-h4"></a><h4>试听1</h4><a id="code-block-4"></a><pre class="language-text"><code>遇见你之前，我的世界是黑白单调的；遇见你之后，色彩斑斓如雨后彩虹。我想牵着你的手，走过春夏秋冬，看遍世间繁华。无论风雨如何变幻，只要你在身边，便是人间最美风景。
 </code></pre></section><a id="试听2-2"></a><section><a id="试听2-2-h4"></a><h4>试听2</h4><a id="code-block-5"></a><pre class="language-text"><code>我是许南川，一个喜欢用声音讲述故事的人。我的声音或许不够华丽，但足够真诚。希望能通过这磁性的语调，带你走进不同的世界，感受文字背后的温度与力量，期待与你相遇。
 </code></pre></section><a id="试听3-2"></a><section><a id="试听3-2-h4"></a><h4>试听3</h4><a id="code-block-6"></a><pre class="language-text"><code>在这个喧嚣的时代，保持清醒是一种奢侈。我喜欢在安静的午后，泡一杯茶，读一本好书。那种心灵的宁静，比任何物质的享受都来得珍贵。你呢？是否也渴望这样片刻的安宁？
-</code></pre></section></section></td></tr><tr><td><p><strong>名称</strong>: 龙安欢_v3.1</p><p><strong>voice 参数</strong>: <code>longanhuan_v3.1</code></p></td><td><p>女</p></td><td><p>SSML: 支持</p><p>指令控制: 支持</p><p>时间戳: 支持</p></td><td><a id="sec-tabs-4"></a><section><a id="试听1-3"></a><section><a id="试听1-3-h4"></a><h4>试听1</h4><a id="code-block-7"></a><pre class="language-text"><code>嗨，大家好！我是龙安欢。我喜欢笑，喜欢热闹，更喜欢看到大家快乐的样子。有什么烦心事尽管找我，保证让你笑着走出阴霾。让我们一起快乐起来吧！
+</code></pre></section></section></td></tr><tr><td><p><strong>名称</strong>: 龙安欢_v3.1</p><p><strong>voice 参数</strong>: <code>longanhuan_v3.1</code></p></td><td><p>女</p></td><td><p>SSML: 支持</p><p>指令控制: 支持</p><p>时间戳: 支持</p></td><td><a id="sec-tabs-6"></a><section><a id="试听1-3"></a><section><a id="试听1-3-h4"></a><h4>试听1</h4><a id="code-block-7"></a><pre class="language-text"><code>嗨，大家好！我是龙安欢。我喜欢笑，喜欢热闹，更喜欢看到大家快乐的样子。有什么烦心事尽管找我，保证让你笑着走出阴霾。让我们一起快乐起来吧！
 </code></pre></section><a id="试听2-3"></a><section><a id="试听2-3-h4"></a><h4>试听2</h4><a id="code-block-8"></a><pre class="language-text"><code>买衣服不要只看款式，更要看面料和剪裁。这件大衣版型正，羊毛含量高，穿在身上既保暖又有型。性价比超高，闭眼入都不会错。信我的准没错，赶紧入手一件过冬吧！
 </code></pre></section><a id="试听3-3"></a><section><a id="试听3-3-h4"></a><h4>试听3</h4><a id="code-block-9"></a><pre class="language-text"><code>天哪，今天的天气简直太糟糕了！出门忘带伞，结果淋成落汤鸡。不过没关系，回家喝杯热姜茶，洗个热水澡，又是一条好汉！你们今天过得怎么样？有没有什么趣事跟我分享呀？
-</code></pre></section></section></td></tr><tr><td><p><strong>名称</strong>: 龙安风悦_v3.1</p><p><strong>voice 参数</strong>: <code>longanfengyue_v3.1</code></p></td><td><p>女</p></td><td><p>SSML: 支持</p><p>指令控制: 支持</p><p>时间戳: 支持</p></td><td><a id="sec-tabs-5"></a><section><a id="试听1-4"></a><section><a id="试听1-4-h4"></a><h4>试听1</h4><a id="code-block-10"></a><pre class="language-text"><code>明天白天多云转晴，气温适宜，最高二十度，最低十五度。风力不大，非常适合户外活动。不过早晚温差较大，建议大家适当增减衣物，预防感冒。出行前记得查看实时路况哦。
+</code></pre></section></section></td></tr><tr><td><p><strong>名称</strong>: 龙安风悦_v3.1</p><p><strong>voice 参数</strong>: <code>longanfengyue_v3.1</code></p></td><td><p>女</p></td><td><p>SSML: 支持</p><p>指令控制: 支持</p><p>时间戳: 支持</p></td><td><a id="sec-tabs-7"></a><section><a id="试听1-4"></a><section><a id="试听1-4-h4"></a><h4>试听1</h4><a id="code-block-10"></a><pre class="language-text"><code>明天白天多云转晴，气温适宜，最高二十度，最低十五度。风力不大，非常适合户外活动。不过早晚温差较大，建议大家适当增减衣物，预防感冒。出行前记得查看实时路况哦。
 </code></pre></section><a id="试听2-4"></a><section><a id="试听2-4-h4"></a><h4>试听2</h4><a id="code-block-11"></a><pre class="language-text"><code>最近我在看一部老电影，里面的配乐特别经典，听得我忍不住单曲循环。你平时喜欢听什么类型的音乐？是轻快的流行乐，还是安静的纯音乐？推荐几首给我呗，我想换换口味。
 </code></pre></section><a id="试听3-4"></a><section><a id="试听3-4-h4"></a><h4>试听3</h4><a id="code-block-12"></a><pre class="language-text"><code>外婆坐在藤椅上，手里织着那条没完工的围巾，针脚细密而整齐。夕阳透过窗棂洒在她银白的发丝上，泛着柔和的光晕。她抬起头，笑着对我说：‘天凉了，快戴上吧。’那一刻，时光仿佛静止。
 </code></pre></section></section></td></tr></tbody></table>
@@ -59,7 +248,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
 >
 > 多语种与方言音色、精品英文音色、小语种音色支持北京和新加坡地域，其他类型音色仅支持北京地域。
 
-<a id="sec-tabs-6"></a>
+<a id="sec-tabs-8"></a>
 
 <a id="多语种与方言音色"></a>
 
@@ -106,7 +295,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
 >
 > 以下为 `language_hints` 可设置的语种和方言代号，实际支持范围以所选音色为准。未列出的语种或方言可传 `["other"]`。
 
-<a id="sec-tabs-7"></a>
+<a id="sec-tabs-9"></a>
 
 <a id="语种"></a>
 
@@ -129,9 +318,9 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
 -   泰语：`th`
 -   菲律宾语：`tl`
 
-<a id="方言"></a>
+<a id="方言-2"></a>
 
-<a id="方言-h4"></a>
+<a id="方言-2-h4"></a>
 
 #### 方言
 
@@ -158,10 +347,10 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
 
 | 音色信息 | 性别 | 特性支持 | 试听 |
 | --- | --- | --- | --- |
-| **名称**: 龙安欢\_v3.1<br><br>**voice 参数**: `longanhuan_v3.1` | 女 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 | <a id="sec-tabs-8"></a><br><br><a id="重庆话"></a><br><br><a id="重庆话-h4"></a><br><br>#### 重庆话<br><br><a id="宁波话"></a><br><br><a id="宁波话-h4"></a><br><br>#### 宁波话<br><br><a id="韩语"></a><br><br><a id="韩语-h4"></a><br><br>#### 韩语<br><br><a id="印尼语"></a><br><br><a id="印尼语-h4"></a><br><br>#### 印尼语 |
-| **名称**: 龙安灵心\_v3.1<br><br>**voice 参数**: `longanlingxin_v3.1` | 女 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 | <a id="sec-tabs-9"></a><br><br><a id="云南话"></a><br><br><a id="云南话-h4"></a><br><br>#### 云南话<br><br><a id="陕西话"></a><br><br><a id="陕西话-h4"></a><br><br>#### 陕西话<br><br><a id="上海话"></a><br><br><a id="上海话-h4"></a><br><br>#### 上海话<br><br><a id="法语"></a><br><br><a id="法语-h4"></a><br><br>#### 法语<br><br><a id="意大利语"></a><br><br><a id="意大利语-h4"></a><br><br>#### 意大利语 |
-| **名称**: 龙安风悦\_v3.1<br><br>**voice 参数**: `longanfengyue_v3.1` | 女 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 | <a id="sec-tabs-10"></a><br><br><a id="东北话"></a><br><br><a id="东北话-h4"></a><br><br>#### 东北话<br><br><a id="越南语"></a><br><br><a id="越南语-h4"></a><br><br>#### 越南语<br><br><a id="日语"></a><br><br><a id="日语-h4"></a><br><br>#### 日语 |
-| **名称**: 许南川<br><br>**voice 参数**: `xunanchuan_v3.1` | 男 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 | <a id="sec-tabs-11"></a><br><br><a id="甘肃话"></a><br><br><a id="甘肃话-h4"></a><br><br>#### 甘肃话<br><br><a id="东北话-2"></a><br><br><a id="东北话-2-h4"></a><br><br>#### 东北话<br><br><a id="法语-2"></a><br><br><a id="法语-2-h4"></a><br><br>#### 法语<br><br><a id="葡萄牙语"></a><br><br><a id="葡萄牙语-h4"></a><br><br>#### 葡萄牙语 |
+| **名称**: 龙安欢\_v3.1<br><br>**voice 参数**: `longanhuan_v3.1` | 女 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 | <a id="sec-tabs-10"></a><br><br><a id="重庆话"></a><br><br><a id="重庆话-h4"></a><br><br>#### 重庆话<br><br><a id="宁波话"></a><br><br><a id="宁波话-h4"></a><br><br>#### 宁波话<br><br><a id="韩语"></a><br><br><a id="韩语-h4"></a><br><br>#### 韩语<br><br><a id="印尼语"></a><br><br><a id="印尼语-h4"></a><br><br>#### 印尼语 |
+| **名称**: 龙安灵心\_v3.1<br><br>**voice 参数**: `longanlingxin_v3.1` | 女 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 | <a id="sec-tabs-11"></a><br><br><a id="云南话"></a><br><br><a id="云南话-h4"></a><br><br>#### 云南话<br><br><a id="陕西话"></a><br><br><a id="陕西话-h4"></a><br><br>#### 陕西话<br><br><a id="上海话"></a><br><br><a id="上海话-h4"></a><br><br>#### 上海话<br><br><a id="法语"></a><br><br><a id="法语-h4"></a><br><br>#### 法语<br><br><a id="意大利语"></a><br><br><a id="意大利语-h4"></a><br><br>#### 意大利语 |
+| **名称**: 龙安风悦\_v3.1<br><br>**voice 参数**: `longanfengyue_v3.1` | 女 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 | <a id="sec-tabs-12"></a><br><br><a id="东北话"></a><br><br><a id="东北话-h4"></a><br><br>#### 东北话<br><br><a id="越南语"></a><br><br><a id="越南语-h4"></a><br><br>#### 越南语<br><br><a id="日语"></a><br><br><a id="日语-h4"></a><br><br>#### 日语 |
+| **名称**: 许南川<br><br>**voice 参数**: `xunanchuan_v3.1` | 男 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 | <a id="sec-tabs-13"></a><br><br><a id="甘肃话"></a><br><br><a id="甘肃话-h4"></a><br><br>#### 甘肃话<br><br><a id="东北话-2"></a><br><br><a id="东北话-2-h4"></a><br><br>#### 东北话<br><br><a id="法语-2"></a><br><br><a id="法语-2-h4"></a><br><br>#### 法语<br><br><a id="葡萄牙语"></a><br><br><a id="葡萄牙语-h4"></a><br><br>#### 葡萄牙语 |
 
 <a id="精品中文音色"></a>
 
@@ -220,7 +409,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list
 | **名称**: 龙天\_v3.1<br><br>**voice 参数**: `longtian_v3.1` | 男 | 磁性、理智 | 社交陪伴 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 |  |
 | **名称**: 龙小诚\_v3.1<br><br>**voice 参数**: `longxiaocheng_v3.1` | 男 | 磁性、低音 | 社交陪伴 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 |  |
 | **名称**: 龙可\_v3.1<br><br>**voice 参数**: `longke_v3.1` | 儿童 | 懵懂 | 童声 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 |  |
-| **名称**: Bella\_v3.1<br><br>**voice 参数**: `loongbella_v3.1` | 女 | 干练、磁性、知性 | 英文、新闻播报 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 | <a id="sec-tabs-12"></a><br><br><a id="中文试听"></a><br><br><a id="中文试听-h4"></a><br><br>#### 中文试听<br><br><a id="英文试听"></a><br><br><a id="英文试听-h4"></a><br><br>#### 英文试听 |
+| **名称**: Bella\_v3.1<br><br>**voice 参数**: `loongbella_v3.1` | 女 | 干练、磁性、知性 | 英文、新闻播报 | SSML: 支持<br><br>指令控制: 支持<br><br>时间戳: 支持 | <a id="sec-tabs-14"></a><br><br><a id="中文试听"></a><br><br><a id="中文试听-h4"></a><br><br>#### 中文试听<br><br><a id="英文试听"></a><br><br><a id="英文试听-h4"></a><br><br>#### 英文试听 |
 
 <a id="精品英文音色"></a>
 

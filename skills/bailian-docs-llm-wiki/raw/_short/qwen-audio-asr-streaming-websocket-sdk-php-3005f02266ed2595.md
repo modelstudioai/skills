@@ -66,7 +66,7 @@ use DashScope\Speech\FunAsrSpeechTranscriber;
 
 $options = new FunAsrTranscriberOptions();
 $options->url = 'wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference';
-$options->model = 'qwen-audio-3.1-asr-flash-streaming';
+$options->model = 'qwen-audio-4-asr-streaming';
 $options->format = 'wav';
 $options->sampleRate = 16000;
 $chunkMs = 100;
@@ -105,6 +105,8 @@ try {
 
 ### 获取中间结果
 
+qwen-audio-4-asr-streaming 默认返回中间结果。
+
 如需获取同一句话断句前的动态更新，在调用 `start()` 前同时注册 `onSentenceBegin` 和 `onPartialResult`（新句子的首段中间文本可能随句首事件返回），按 `sentenceId` 覆盖当前句文本，并在 `onSentenceEnd` 中保存最终文本：
 
 <a id="code-block-2"></a>
@@ -131,15 +133,15 @@ $client->onPartialResult = $handlePartial;
 | `url` | `string` | `'wss://dashscope.aliyuncs.com/api-ws/v1/inference'` | 模型所在地域的 [WebSocket 接入地址](#endpoints)。使用业务空间专属域名时传入完整地址。 |
 | `apiKey` | `?string` | `null` | API Key。省略时读取环境变量 `DASHSCOPE_API_KEY`。 |
 | `workspaceId` | `?string` | `null` | 请求头 `X-DashScope-WorkSpace` 中的业务空间 ID。使用业务空间专属域名时，仍需在 `url` 中替换 `{WorkspaceId}`。 |
-| `model` | `string` | qwen-audio-3.1-asr-flash-streaming | 模型 ID，可选 qwen-audio-3.1-asr-flash-streaming 或 qwen-audio-3.0-asr-flash-streaming。 |
+| `model` | `string` | qwen-audio-3.1-asr-flash-streaming | 模型 ID，可选 qwen-audio-4-asr-streaming、qwen-audio-3.1-asr-flash-streaming 或 qwen-audio-3.0-asr-flash-streaming。 |
 | `format` | `string` | `'pcm'` | 音频格式，需与实际输入一致。支持 `pcm`、`wav`、`mp3`、`opus`、`speex`、`aac`、`amr`，格式约束见[客户端事件](qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md#9cae7e7b85ebm)。 |
 | `sampleRate` | `int` | `16000` | 音频采样率，单位为 Hz，需与实际音频一致。 |
-| `languageHints` | `?array` | `null` | 识别语种代码列表，如 `['zh', 'en']`。省略时自动识别语种。 |
-| `vocabularyId` | `?string` | `null` | 预编译热词表 ID，可跨请求复用。热词[支持的地域与型号](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#supported-models)目前为华北2（北京）与新加坡，新加坡地域的子业务空间暂不支持热词功能。 |
+| `languageHints` | `?array` | `null` | 识别语种代码列表，如 `['zh', 'en']`。省略时自动识别语种。使用 qwen-audio-4-asr-streaming 时，中间结果仅支持中文、英语、日语、韩语、葡萄牙语、西班牙语、印尼语及其组合。如果指定的语种中包含其他语种，则只返回最终识别结果。 |
+| `vocabularyId` | `?string` | `null` | 适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。预编译热词表 ID，可跨请求复用。热词[支持的地域与型号](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#supported-models)目前为华北2（北京）与新加坡，新加坡地域的子业务空间暂不支持热词功能。 |
 | `vocabulary` | `?array` | `null` | 当前任务的[即时热词](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md)及权重，如 `['启源' => 5]`。普通热词权重为 1～5；权重为 50 的超级热词最多 50 个，与预编译热词合并超过 2000 个时随机保留 2000 个。热词支持的地域见[支持的模型与地域](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#supported-models)，新加坡地域的子业务空间暂不支持热词功能。 |
-| `multiThresholdModeEnabled` | `?bool` | `null` | 是否启用多阈值 VAD 断句。连续说话导致单句过长时可设为 `true`。 |
-| `keepDialect` | `?bool` | `null` | 是否保留方言表达，仅适用于 qwen-audio-3.1-asr-flash-streaming。设为 `true` 时保留方言，默认转写为普通话。 |
-| `specialWordFilter` | `?string` | `null` | 敏感词过滤规则的 JSON 字符串，用于替换或移除指定词语。 |
+| `multiThresholdModeEnabled` | `?bool` | `null` | 适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。是否启用多阈值 VAD 断句。连续说话导致单句过长时可设为 `true`。 |
+| `keepDialect` | `?bool` | `null` | 是否保留方言表达，仅适用于 qwen-audio-4-asr-streaming 和 qwen-audio-3.1-asr-flash-streaming。设为 `true` 时保留方言，默认转写为普通话。使用 qwen-audio-4-asr-streaming 时，该参数仅在最终结果中生效。 |
+| `specialWordFilter` | `?string` | `null` | 仅适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。敏感词过滤规则的 JSON 字符串，用于替换或移除指定词语。 |
 | `maxSentenceSilence` | `?int` | `null` | 触发断句的静音时长阈值，单位为毫秒，取值范围 200～6000（服务端默认 800）。 |
 | `speechNoiseThreshold` | `?float` | `null` | 语音与噪声判定阈值，取值范围 -1.0～1.0。值越高越容易将弱语音判为噪声。 |
 | `heartbeat` | `?bool` | `null` | 持续发送静音音频时是否保持连接不断开。开启后服务端可能返回心跳帧，可在句子回调中通过 `!empty($rawPayload['output']['sentence']['heartbeat'])` 跳过。 |
@@ -147,6 +149,15 @@ $client->onPartialResult = $handlePartial;
 | `connectTimeout` | `float` | `10.0` | 建立 WebSocket 连接的超时时间，单位为秒。 |
 | `startTimeout` | `float` | `10.0` | 等待 `task-started` 事件的超时时间，单位为秒。 |
 | `stopTimeout` | `float` | `30.0` | 等待 `task-finished` 事件的超时时间，单位为秒。快于实时速率发送长音频时建议按音频时长调大。 |
+| `intermediateResultEnabled` | `?bool` | `null` | 仅适用于 qwen-audio-4-asr-streaming。是否返回中间结果，默认值为 `true`。 |
+| `disfluencyRemovalEnabled` | `?bool` | `null` | 仅适用于 qwen-audio-4-asr-streaming。是否开启文本润色，默认值为 `false`。开启后，可按等级或提示词润色。两者都不传时使用默认润色。 |
+
+qwen-audio-4-asr-streaming：通过 `extraParametersJson` 传入以下参数。
+
+-   `smooth_level`：润色等级，取值为整数 1～4。仅在开启文本润色时生效，不能与非空白的 `smooth_prompt` 同时使用。
+-   `smooth_prompt`：润色提示词，描述期望的改写方式。仅在开启文本润色时生效。
+-   `speaker_diarization_enabled`：是否开启实时说话人分离（邀测中），默认值为 `false`。不能与文本润色同时开启。
+-   `pre_end_enabled`：是否开启预判停，默认值为 `false`。设为 `true` 后，模型会在正式断句前预判当前句是否结束。
 
 <a id="关键接口"></a>
 
@@ -158,7 +169,7 @@ $client->onPartialResult = $handlePartial;
 | --- | --- | --- |
 | `start()` | `void` | 建立连接并发送 `run-task`，阻塞等待服务端确认任务启动。 |
 | `sendAudio(string $pcm)` | `void` | 发送一帧二进制音频数据（如 16 kHz、单声道、16 位音频每 100 毫秒为 3200 字节）。该方法仅发送数据，识别回调在 `stop()` 等待期间触发。 |
-| `sendContext(array $context)` | `void` | 仅适用于 qwen-audio-3.1-asr-flash-streaming。任务启动后通过 `continue-task` 更新[对话上下文](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#ctx_enhance_h2)，每项包含 `role` 和对象数组 `content`（`'user'` 使用 `[['type' => 'input_text', 'text' => '...']]`，`'assistant'` 使用 `[['type' => 'text', 'text' => '...']]`）；每轮按 `user`、`assistant` 顺序传入，两类消息各最多保留最近 5 条，每轮文本合计不超过 400 字符。 |
+| `sendContext(array $context)` | `void` | 仅适用于 qwen-audio-4-asr-streaming 和 qwen-audio-3.1-asr-flash-streaming。任务启动后通过 `continue-task` 更新[对话上下文](../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#ctx_enhance_h2)，每项包含 `role` 和对象数组 `content`（`'user'` 使用 `[['type' => 'input_text', 'text' => '...']]`，`'assistant'` 使用 `[['type' => 'text', 'text' => '...']]`）。qwen-audio-3.1-asr-flash-streaming：每轮按 `user`、`assistant` 顺序传入，两类消息各最多保留最近 5 条，每轮文本合计不超过 400 字符。 |
 | `stop()` | `void` | 发送 `finish-task` 通知服务端输入结束，持续读取并分发识别结果回调，直至收到 `task-finished`。 |
 | `cancel()` | `void` | 立即关闭连接并丢弃未接收的结果。 |
 | `transcribePcmFile(string $path, int $frameMilliseconds = 20, bool $realtime = true)` | `array` | 读取本地裸 PCM 文件，自动执行启动、分帧发送和收尾，返回按接收顺序排列的最终定稿句子（[RecognitionSentence](#sentence)）数组（同时触发已注册的回调）。`$realtime` 设为 `false` 时不按帧间隔等待。 |
@@ -177,7 +188,7 @@ $client->onPartialResult = $handlePartial;
 | `onSentenceBegin($sentence, $rawPayload)` | 检测到新句子的起始边界（`isBegin` 为 `true` 且未结束），可能同时携带该句的首段中间识别文本。 |
 | `onPartialResult($sentence, $rawPayload)` | 收到非句首、非句末的中间识别结果。同一 `sentenceId` 的文本会动态更新，展示时以最新文本覆盖上一条；开启 `heartbeat` 时可通过 `!empty($rawPayload['output']['sentence']['heartbeat'])` 跳过心跳帧。 |
 | `onSentenceEnd($sentence, $rawPayload)` | 收到一句话断句后的最终识别结果。 |
-| `onCompleted(?float $usageDurationSeconds, ?array $payload)` | 收到 `task-finished` 任务正常结束。`$usageDurationSeconds` 为服务端返回的累计音频处理时长（秒）；qwen-audio-3.1-asr-flash-streaming 按输入和输出 Token 计费，Token 用量从 `$payload['usage']` 读取，qwen-audio-3.0-asr-flash-streaming 按音频时长计费。 |
+| `onCompleted(?float $usageDurationSeconds, ?array $payload)` | 收到 `task-finished` 任务正常结束。`$usageDurationSeconds` 为服务端返回的累计音频处理时长（秒）；qwen-audio-3.1-asr-flash-streaming 按输入和输出 Token 计费，Token 用量从 `$payload['usage']` 读取，qwen-audio-3.0-asr-flash-streaming 按音频时长计费。<br>qwen-audio-4-asr-streaming：仅按音频时长（`$usageDurationSeconds`）计费。`input_tokens` 仅统计上下文 Token，`output_tokens` 固定为 `0`。 |
 | `onFailed($error)` | 任务失败或连接异常中断，参数为 [ErrorEventArgs](#error)。 |
 
 <a id="结果对象"></a>

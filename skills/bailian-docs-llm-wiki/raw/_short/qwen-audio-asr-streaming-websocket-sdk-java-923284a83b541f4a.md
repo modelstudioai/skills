@@ -128,7 +128,7 @@ public class Main {
                 .build();
             RecognitionSession session = client.audio().asr().createSession(
                 AsrSessionParams.builder()
-                        .model("qwen-audio-3.1-asr-flash-streaming")
+                        .model("qwen-audio-4-asr-streaming")
                         .format("wav")
                         .sampleRate(16000)
                         .build())) {
@@ -737,7 +737,27 @@ AsrSessionParams param = AsrSessionParams.builder()
   .build();
 ```
 
-<table><thead><tr><th><strong>参数</strong></th><th><strong>类型</strong></th><th><strong>是否必须</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>model</code></td><td><code>String</code></td><td>是</td><td>模型名称。</td></tr><tr><td><code>sampleRate</code></td><td><code>Integer</code></td><td>是</td><td><p>采样率（Hz），支持任意采样率。</p></td></tr><tr><td><code>format</code></td><td><code>String</code></td><td>是</td><td>音频格式。<p>取值范围：</p><ul><li><code>pcm</code></li><li><code>wav</code></li><li><code>mp3</code></li><li><code>opus</code></li><li><code>speex</code></li><li><code>aac</code></li><li><code>amr</code></li></ul><div><div><p><strong>重要</strong>opus/speex：必须使用Ogg封装；</p><p>wav：必须为PCM编码；</p><p>amr：仅支持AMR-NB类型。</p></div></div></td></tr><tr><td><code>keep_dialect</code></td><td><code>boolean</code></td><td>否</td><td>仅 <code>qwen-audio-3.1-asr-flash-streaming</code> 支持。默认 <code>false</code>，将方言转写为普通话；设为 <code>true</code> 时保留方言表达。通过 <code>.parameters(Collections.singletonMap(&quot;keep_dialect&quot;, value))</code> 设置。完整参数说明请参见<a href="qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md">客户端事件</a>。</td></tr><tr><td><code>vad_model</code></td><td><code>String</code></td><td>否</td><td>仅 <code>qwen-audio-3.1-asr-flash-streaming</code> 支持。可选 <code>near_meeting_16k</code>（近场）或 <code>far_field_meeting_16k</code>（远场，默认值）。通过 <code>.parameters(Collections.singletonMap(&quot;vad_model&quot;, value))</code> 设置。完整参数说明请参见<a href="qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md">客户端事件</a>。</td></tr><tr><td><code>vocabularyId</code></td><td><code>String</code></td><td>否</td><td>预编译热词列表 ID。<p>需预先调用创建热词列表接口生成，识别时传入该 ID 即可使用列表中的热词。</p><p>适用于词汇已知且相对稳定、需要跨请求复用同一词表的场景。</p><p>使用方法请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_precompiled_h3">预编译热词</a>。</p></td></tr><tr><td><code>vocabulary</code></td><td><code>Map&lt;String, Integer&gt;</code></td><td>否</td><td>即时热词。<p>以键值对形式传入，键为热词文本（<code>string</code>），值为热词权重（<code>integer</code>），无需预先创建热词列表。权重取值范围为 [1, 5] 或 50：取 [1, 5] 时值越大模型越倾向输出该词；取 50 时为超级热词，召回率大幅提升，但超级热词数量最多不超过 50 个。</p><p>适用于临时性、会话级别的热词优化。</p><p>与预编译热词同时配置时，系统会合并两类热词；合并后超过 2000 个时，随机选择 2000 个使用。使用方法请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_instant_h3">即时热词</a>。</p><p><code>vocabulary</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-5"></a><pre class="language-java"><code>Map&lt;String, Integer&gt; vocab = new HashMap&lt;&gt;();
+**使用 3 级润色**
+
+<a id="code-block-5"></a>
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+Map<String, Object> parameters = new HashMap<>();
+parameters.put("disfluency_removal_enabled", true);
+parameters.put("smooth_level", 3);
+
+AsrSessionParams param = AsrSessionParams.builder()
+  .model("qwen-audio-4-asr-streaming")
+  .format("pcm")
+  .sampleRate(16000)
+  .parameters(parameters)
+  .build();
+```
+
+<table><thead><tr><th><strong>参数</strong></th><th><strong>类型</strong></th><th><strong>是否必须</strong></th><th><strong>说明</strong></th></tr></thead><tbody><tr><td><code>model</code></td><td><code>String</code></td><td>是</td><td>模型名称。</td></tr><tr><td><code>sampleRate</code></td><td><code>Integer</code></td><td>是</td><td><p>输入音频的实际采样率（Hz）。</p></td></tr><tr><td><code>format</code></td><td><code>String</code></td><td>是</td><td>音频格式。<p>取值范围：</p><ul><li><code>pcm</code></li><li><code>wav</code></li><li><code>mp3</code></li><li><code>opus</code></li><li><code>speex</code></li><li><code>aac</code></li><li><code>amr</code></li></ul><div><div><p><strong>重要</strong>opus/speex：必须使用Ogg封装；</p><p>wav：必须为PCM编码；</p><p>amr：仅支持AMR-NB类型。</p></div></div></td></tr><tr><td><code>keep_dialect</code></td><td><code>boolean</code></td><td>否</td><td>仅适用于 qwen-audio-4-asr-streaming 和 qwen-audio-3.1-asr-flash-streaming。默认 <code>false</code>，将方言转写为普通话；设为 <code>true</code> 时保留方言表达。通过 <code>.parameters(Collections.singletonMap(&quot;keep_dialect&quot;, value))</code> 设置。完整参数说明请参见<a href="qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md">客户端事件</a>。<p>使用 qwen-audio-4-asr-streaming 时，该参数仅在最终结果中生效。</p></td></tr><tr><td><code>vad_model</code></td><td><code>String</code></td><td>否</td><td>仅适用于 qwen-audio-4-asr-streaming 和 qwen-audio-3.1-asr-flash-streaming。可选 <code>near_meeting_16k</code>（近场）或 <code>far_field_meeting_16k</code>（远场，默认值）。通过 <code>.parameters(Collections.singletonMap(&quot;vad_model&quot;, value))</code> 设置。完整参数说明请参见<a href="qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md">客户端事件</a>。</td></tr><tr><td><code>vocabularyId</code></td><td><code>String</code></td><td>否</td><td><p>适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。预编译热词列表 ID。</p><p>需预先调用创建热词列表接口生成，识别时传入该 ID 即可使用列表中的热词。</p><p>适用于词汇已知且相对稳定、需要跨请求复用同一词表的场景。</p><p>使用方法请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_precompiled_h3">预编译热词</a>。</p></td></tr><tr><td><code>vocabulary</code></td><td><code>Map&lt;String, Integer&gt;</code></td><td>否</td><td>即时热词。<p>以键值对形式传入，键为热词文本（<code>string</code>），值为热词权重（<code>integer</code>），无需预先创建热词列表。权重取值范围为 [1, 5] 或 50：取 [1, 5] 时值越大模型越倾向输出该词；取 50 时为超级热词，召回率大幅提升，但超级热词数量最多不超过 50 个。</p><p>适用于临时性、会话级别的热词优化。</p><p>与预编译热词同时配置时，系统会合并两类热词；合并后超过 2000 个时，随机选择 2000 个使用。使用方法请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md#hw_instant_h3">即时热词</a>。</p><p><code>vocabulary</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-6"></a><pre class="language-java"><code>Map&lt;String, Integer&gt; vocab = new HashMap&lt;&gt;();
 vocab.put(&quot;张三&quot;, 5);
 vocab.put(&quot;李四&quot;, 5);
 
@@ -747,43 +767,43 @@ AsrSessionParams param = AsrSessionParams.builder()
         .sampleRate(16000)
         .parameters(Collections.singletonMap(&quot;vocabulary&quot;, vocab))
         .build();
-</code></pre></td></tr><tr><td><code>max_sentence_silence</code></td><td><code>Integer</code></td><td>否</td><td>VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈值时，系统会判定该句子已结束。<p>默认值：800。</p><p>取值范围：[200, 6000]。</p><p><code>max_sentence_silence</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-6"></a><pre class="language-java"><code>AsrSessionParams param = AsrSessionParams.builder()
+</code></pre></td></tr><tr><td><code>max_sentence_silence</code></td><td><code>Integer</code></td><td>否</td><td>VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈值时，系统会判定该句子已结束。<p>默认值：800。</p><p>取值范围：[200, 6000]。</p><p><code>max_sentence_silence</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-7"></a><pre class="language-java"><code>AsrSessionParams param = AsrSessionParams.builder()
  .model(&quot;qwen-audio-3.1-asr-flash-streaming&quot;)
  .format(&quot;pcm&quot;)
  .sampleRate(16000)
  .parameters(Collections.singletonMap(&quot;max_sentence_silence&quot;, 800))
  .build();
-</code></pre></td></tr><tr><td><code>multi_threshold_mode_enabled</code></td><td><code>boolean</code></td><td>否</td><td><p>是否启用多阈值模式。启用后可防止 VAD 断句切割过长。</p><p>默认值：false。</p><p><code>multi_threshold_mode_enabled</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-7"></a><pre class="language-java"><code>AsrSessionParams param = AsrSessionParams.builder()
+</code></pre></td></tr><tr><td><code>multi_threshold_mode_enabled</code></td><td><code>boolean</code></td><td>否</td><td><p>适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。是否启用多阈值模式。启用后可防止 VAD 断句切割过长。</p><p>默认值：false。</p><p><code>multi_threshold_mode_enabled</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-8"></a><pre class="language-java"><code>AsrSessionParams param = AsrSessionParams.builder()
  .model(&quot;qwen-audio-3.1-asr-flash-streaming&quot;)
  .format(&quot;pcm&quot;)
  .sampleRate(16000)
  .parameters(Collections.singletonMap(&quot;multi_threshold_mode_enabled&quot;, true))
  .build();
-</code></pre></td></tr><tr><td><code>punctuation_prediction_enabled</code></td><td><code>boolean</code></td><td>否</td><td>设置是否在识别结果中自动添加标点：<ul><li>true（默认）：是，不支持修改。</li></ul><p><code>punctuation_prediction_enabled</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-8"></a><pre class="language-java"><code>AsrSessionParams param = AsrSessionParams.builder()
+</code></pre></td></tr><tr><td><code>punctuation_prediction_enabled</code></td><td><code>boolean</code></td><td>否</td><td>设置是否在识别结果中自动添加标点：<ul><li>true（默认）：是，不支持修改。</li></ul><p><code>punctuation_prediction_enabled</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-9"></a><pre class="language-java"><code>AsrSessionParams param = AsrSessionParams.builder()
  .model(&quot;qwen-audio-3.1-asr-flash-streaming&quot;)
  .format(&quot;pcm&quot;)
  .sampleRate(16000)
  .parameters(Collections.singletonMap(&quot;punctuation_prediction_enabled&quot;, false))
  .build();
-</code></pre></td></tr><tr><td><code>heartbeat</code></td><td><code>boolean</code></td><td>否</td><td>是否启用心跳包。<p>默认值：false。</p><ul><li>true：在持续发送静音音频的情况下，可保持与服务端的连接不中断。</li><li>false（默认）：即使持续发送静音音频，连接也将在一定时间后因超时而断开。</li></ul><p>静音音频指的是在音频文件或数据流中没有声音信号的内容。静音音频可以通过多种方法生成，例如使用音频编辑软件如Audacity或Adobe Audition，或者通过命令行工具如FFmpeg。</p><div><div><p><strong>说明</strong>使用该字段时，SDK版本不能低于3.0.0。</p></div></div><p><code>heartbeat</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-9"></a><pre class="language-java"><code>AsrSessionParams param = AsrSessionParams.builder()
+</code></pre></td></tr><tr><td><code>heartbeat</code></td><td><code>boolean</code></td><td>否</td><td>是否启用心跳包。<p>默认值：false。</p><ul><li>true：在持续发送静音音频的情况下，可保持与服务端的连接不中断。</li><li>false（默认）：即使持续发送静音音频，连接也将在一定时间后因超时而断开。</li></ul><p>静音音频指的是在音频文件或数据流中没有声音信号的内容。静音音频可以通过多种方法生成，例如使用音频编辑软件如Audacity或Adobe Audition，或者通过命令行工具如FFmpeg。</p><div><div><p><strong>说明</strong>使用该字段时，SDK版本不能低于3.0.0。</p></div></div><p><code>heartbeat</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-10"></a><pre class="language-java"><code>AsrSessionParams param = AsrSessionParams.builder()
  .model(&quot;qwen-audio-3.1-asr-flash-streaming&quot;)
  .format(&quot;pcm&quot;)
  .sampleRate(16000)
  .parameters(Collections.singletonMap(&quot;heartbeat&quot;, true))
  .build();
-</code></pre></td></tr><tr><td><code>language_hints</code></td><td><code>String[]</code></td><td>否</td><td>待识别音频语种。无默认值，不设置时模型自动识别。<a id="accordion-点击查看支持的语言代码"></a><section><p>点击查看支持的语言代码</p><div><ul><li>zh: 中文</li><li>en: 英文</li><li>ja: 日语</li><li>ko：韩语</li><li>vi：越南语</li><li>th：泰语</li><li>id：印尼语</li><li>ms：马来语</li><li>tl：菲律宾语</li><li>hi：印地语</li><li>ar：阿拉伯语</li><li>fr：法语</li><li>de：德语</li><li>es：西班牙语</li><li>pt：葡萄牙语</li><li>ru：俄语</li><li>it：意大利语</li><li>nl：荷兰语</li><li>sv：瑞典语</li><li>da：丹麦语</li><li>fi：芬兰语</li><li>no：挪威语</li><li>el：希腊语</li><li>pl：波兰语</li><li>cs：捷克语</li><li>hu：匈牙利语</li><li>ro：罗马尼亚语</li><li>bg：保加利亚语</li><li>hr：克罗地亚语</li><li>sk：斯洛伐克语</li></ul></div></section><p><code>language_hints</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-10"></a><pre class="language-java"><code>AsrSessionParams param = AsrSessionParams.builder()
+</code></pre></td></tr><tr><td><code>language_hints</code></td><td><code>String[]</code></td><td>否</td><td>待识别音频语种。无默认值，不设置时模型自动识别。<a id="accordion-点击查看支持的语言代码"></a><section><p>点击查看支持的语言代码</p><div><ul><li>zh: 中文</li><li>en: 英文</li><li>ja: 日语</li><li>ko：韩语</li><li>vi：越南语</li><li>th：泰语</li><li>id：印尼语</li><li>ms：马来语</li><li>tl：菲律宾语</li><li>hi：印地语</li><li>ar：阿拉伯语</li><li>fr：法语</li><li>de：德语</li><li>es：西班牙语</li><li>pt：葡萄牙语</li><li>ru：俄语</li><li>it：意大利语</li><li>nl：荷兰语</li><li>sv：瑞典语</li><li>da：丹麦语</li><li>fi：芬兰语</li><li>no：挪威语</li><li>el：希腊语</li><li>pl：波兰语</li><li>cs：捷克语</li><li>hu：匈牙利语</li><li>ro：罗马尼亚语</li><li>bg：保加利亚语</li><li>hr：克罗地亚语</li><li>sk：斯洛伐克语</li></ul></div></section><p>使用 qwen-audio-4-asr-streaming 时，中间结果仅支持中文、英语、日语、韩语、葡萄牙语、西班牙语、印尼语及其组合。如果指定的语种中包含其他语种，则只返回最终识别结果。</p><p><code>language_hints</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-11"></a><pre class="language-java"><code>AsrSessionParams param = AsrSessionParams.builder()
  .model(&quot;qwen-audio-3.1-asr-flash-streaming&quot;)
  .format(&quot;pcm&quot;)
  .sampleRate(16000)
  .parameters(Collections.singletonMap(&quot;language_hints&quot;, new String[]{&quot;zh&quot;}))
  .build();
-</code></pre></td></tr><tr><td><code>speech_noise_threshold</code></td><td><code>float</code></td><td>否</td><td>语音与噪音的判定阈值，用于调整语音活动检测（VAD）的灵敏度。<p>取值范围：[-1.0, 1.0]。</p><p>取值说明：</p><ul><li>取值越接近 -1：降低噪音判定阈值，噪音被识别为语音的概率增大，可能导致更多噪音被转写</li><li>取值越接近 +1：提高噪音判定阈值，语音被误判为噪音的概率增大，可能导致部分语音被过滤</li></ul><p>此参数为高级配置参数，调整可能显著影响识别效果，建议：</p><ul><li>调整前充分测试验证效果</li><li>根据实际音频环境小幅度调整（建议步长 0.1）</li></ul><p><code>speech_noise_threshold</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-11"></a><pre class="language-java"><code>AsrSessionParams param = AsrSessionParams.builder()
+</code></pre></td></tr><tr><td><code>speech_noise_threshold</code></td><td><code>float</code></td><td>否</td><td>语音与噪音的判定阈值，用于调整语音活动检测（VAD）的灵敏度。<p>取值范围：[-1.0, 1.0]。</p><p>取值说明：</p><ul><li>取值越接近 -1：降低噪音判定阈值，噪音被识别为语音的概率增大，可能导致更多噪音被转写</li><li>取值越接近 +1：提高噪音判定阈值，语音被误判为噪音的概率增大，可能导致部分语音被过滤</li></ul><p>此参数为高级配置参数，调整可能显著影响识别效果，建议：</p><ul><li>调整前充分测试验证效果</li><li>根据实际音频环境小幅度调整（建议步长 0.1）</li></ul><p><code>speech_noise_threshold</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-12"></a><pre class="language-java"><code>AsrSessionParams param = AsrSessionParams.builder()
  .model(&quot;qwen-audio-3.1-asr-flash-streaming&quot;)
  .format(&quot;pcm&quot;)
  .sampleRate(16000)
  .parameters(Collections.singletonMap(&quot;speech_noise_threshold&quot;, -0.5))
  .build();
-</code></pre></td></tr><tr><td><code>special_word_filter</code></td><td><code>String</code></td><td>否</td><td>指定在语音识别过程中需要处理的敏感词，并支持对不同敏感词设置不同的处理方式。详情请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/real-time-speech-recognition-user-guide.md#rt03_sensitive_h3">敏感词过滤</a>。<p><code>special_word_filter</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-12"></a><pre class="language-java"><code>// 1. 构建最外层对象
+</code></pre></td></tr><tr><td><code>special_word_filter</code></td><td><code>String</code></td><td>否</td><td><p>仅适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。指定在语音识别过程中需要处理的敏感词，并支持对不同敏感词设置不同的处理方式。详情请参见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/real-time-speech-recognition-user-guide.md#rt03_sensitive_h3">敏感词过滤</a>。</p><p><code>special_word_filter</code>需要通过<code>AsrSessionParams</code>实例的<code>parameters</code>方法进行设置：</p><a id="code-block-13"></a><pre class="language-java"><code>// 1. 构建最外层对象
 JSONObject root = new JSONObject();
 root.put(&quot;system_reserved_filter&quot;, true);
 
@@ -810,7 +830,7 @@ AsrSessionParams param = AsrSessionParams.builder()
  .sampleRate(16000)
  .parameters(Collections.singletonMap(&quot;special_word_filter&quot;, root.toString()))
  .build();
-</code></pre></td></tr><tr><td><code>input</code></td><td><code>Map&lt;String, Object&gt;</code></td><td>否</td><td>输入对象，用于传入对话上下文（context）。上下文用于辅助识别、提升专有词汇的识别准确率。使用方法详见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md">提升识别准确率</a>。<p>Map 中需包含 <code>context</code> 键，值为 <code>List&lt;Map&lt;String, Object&gt;&gt;</code> 类型的消息数组，每条消息包含以下字段：</p><ul><li><code>role</code>（String，必选）：消息角色。<code>user</code> 表示前几轮用户语音的识别结果或领域相关的词表；<code>assistant</code> 表示前几轮大语言模型的回复内容。</li><li><code>content</code>（List&lt;Map&gt;，必选）：消息内容列表。每个元素包含 <code>type</code>（String，role 为 user 时填 <code>input_text</code>，role 为 assistant 时填 <code>text</code>）和 <code>text</code>（String，文本内容）。</li></ul><div><div><p><strong>重要</strong>上下文消息（<code>input_text</code> 和 <code>text</code> 类型）各最多 5 条，超出时保留最近的 5 条。每轮上下文文本总长度不超过 400 个字符，超出部分从末尾截断。</p></div></div><div><div><p><strong>重要</strong>携带上下文时，<code>context</code> 中的消息顺序有要求：上下文消息必须按对话轮次排列，每轮中 <code>user</code>（<code>input_text</code> 类型）必须在对应的 <code>assistant</code>（<code>text</code> 类型）之前。</p></div></div><div><div><p><strong>说明</strong>使用该字段时，SDK版本不能低于3.0.0。</p></div></div><p><code>input</code>通过<code>RecognitionSession</code>实例的<code>updateContext</code>方法进行设置（需在<code>session.start()</code>之后、发送音频数据之前调用）：</p><a id="code-block-13"></a><pre class="language-java"><code>// 1. 构建 input 结构体
+</code></pre></td></tr><tr><td><a id="asr-session-input"></a><code>input</code></td><td><code>Map&lt;String, Object&gt;</code></td><td>否</td><td>输入对象，用于传入对话上下文（context）。上下文用于辅助识别、提升专有词汇的识别准确率。使用方法详见<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/improve-asr-accuracy.md">提升识别准确率</a>。<p>Map 中需包含 <code>context</code> 键，值为 <code>List&lt;Map&lt;String, Object&gt;&gt;</code> 类型的消息数组，每条消息包含以下字段：</p><ul><li><code>role</code>（String，必选）：消息角色。<code>user</code> 表示前几轮用户语音的识别结果或领域相关的词表；<code>assistant</code> 表示前几轮大语言模型的回复内容。</li><li><code>content</code>（List&lt;Map&gt;，必选）：消息内容列表。每个元素包含 <code>type</code>（String，role 为 user 时填 <code>input_text</code>，role 为 assistant 时填 <code>text</code>）和 <code>text</code>（String，文本内容）。</li></ul><div><div><p><strong>重要</strong>上下文消息（<code>input_text</code> 和 <code>text</code> 类型）各最多 5 条，超出时保留最近的 5 条。每轮上下文文本总长度不超过 400 个字符，超出部分从末尾截断。</p></div></div><div><div><p><strong>重要</strong>携带上下文时，<code>context</code> 中的消息顺序有要求：上下文消息必须按对话轮次排列，每轮中 <code>user</code>（<code>input_text</code> 类型）必须在对应的 <code>assistant</code>（<code>text</code> 类型）之前。</p></div></div><div><div><p><strong>说明</strong>使用该字段时，SDK版本不能低于3.0.0。</p></div></div><p><code>input</code>通过<code>RecognitionSession</code>实例的<code>updateContext</code>方法进行设置（需在<code>session.start()</code>之后、发送音频数据之前调用）：</p><a id="code-block-14"></a><pre class="language-java"><code>// 1. 构建 input 结构体
 Map&lt;String, Object&gt; userContent = new HashMap&lt;&gt;();
 userContent.put(&quot;type&quot;, &quot;input_text&quot;);
 userContent.put(&quot;text&quot;, &quot;你好啊&quot;);
@@ -832,7 +852,7 @@ input.put(&quot;context&quot;, Arrays.asList(userMessage, assistantMessage));
 
 // 2. 任务启动后，通过 updateContext 方法传入上下文
 session.updateContext(input);
-</code></pre></td></tr><tr><td><code>apiKey</code></td><td><code>String</code></td><td>否</td><td>用户API Key。SDK 3.x 起由 <code>DashScopeClient</code> 统一配置，无需在请求参数中传入。</td></tr></tbody></table>
+</code></pre></td></tr><tr><td><code>apiKey</code></td><td><code>String</code></td><td>否</td><td>用户API Key。SDK 3.x 起由 <code>DashScopeClient</code> 统一配置，无需在请求参数中传入。</td></tr><tr><td><code>intermediate_result_enabled</code></td><td><code>boolean</code></td><td>否</td><td><p>仅适用于 qwen-audio-4-asr-streaming。是否返回中间结果，默认值为 <code>true</code>。</p><p><code>.parameters(Collections.singletonMap(&quot;intermediate_result_enabled&quot;, value))</code></p></td></tr><tr><td><code>pre_end_enabled</code></td><td><code>boolean</code></td><td>否</td><td><p>适用于 qwen-audio-4-asr-streaming。是否开启预判停，默认值为 <code>false</code>。设为 <code>true</code> 后，模型会在正式断句前预判当前句是否结束。</p><p><code>.parameters(Collections.singletonMap(&quot;pre_end_enabled&quot;, value))</code></p></td></tr><tr><td><code>disfluency_removal_enabled</code></td><td><code>boolean</code></td><td>否</td><td><p>仅适用于 qwen-audio-4-asr-streaming。是否开启文本润色，默认值为 <code>false</code>。开启后，可按等级或提示词润色。两者都不传时使用默认润色。</p><p><code>.parameters(Collections.singletonMap(&quot;disfluency_removal_enabled&quot;, value))</code></p></td></tr><tr><td><code>smooth_level</code></td><td><code>int</code></td><td>否</td><td><p>仅适用于 qwen-audio-4-asr-streaming。润色等级，取值为整数 1～4。仅在开启文本润色时生效，不能与非空白的 <code>smooth_prompt</code> 同时使用。</p><p><code>.parameters(Collections.singletonMap(&quot;smooth_level&quot;, value))</code></p></td></tr><tr><td><code>smooth_prompt</code></td><td><code>String</code></td><td>否</td><td><p>仅适用于 qwen-audio-4-asr-streaming。润色提示词，描述期望的改写方式。仅在开启文本润色时生效。</p><p><code>.parameters(Collections.singletonMap(&quot;smooth_prompt&quot;, value))</code></p></td></tr><tr><td><code>speaker_diarization_enabled</code></td><td><code>boolean</code></td><td>否</td><td><p>仅适用于 qwen-audio-4-asr-streaming。是否开启实时说话人分离（邀测中），默认值为 <code>false</code>。不能与文本润色同时开启。</p><p><code>.parameters(Collections.singletonMap(&quot;speaker_diarization_enabled&quot;, value))</code></p></td></tr></tbody></table>
 
 <a id="接口参考"></a>
 
@@ -866,19 +886,19 @@ session.updateContext(input);
 
 `RecognitionSession`通过`client.audio().asr().createSession(...)`创建（import路径为`com.alibaba.dashscope.resources.audio.RecognitionSession`）。它实现了`AutoCloseable`，推荐通过try-with-resources管理，任务结束后自动关闭连接。它的关键接口如下：
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-14"></a><pre class="language-java"><code>public void setListener(RecognitionListener listener)
-</code></pre></td><td><ul><li><code>listener</code>：回调接口（RecognitionListener）</li></ul></td><td>无</td><td>注册回调接口。须在首次调用<code>start</code>之前设置，且与<code>results()</code>/<code>events()</code>拉取模式互斥，同一会话只能选择其一。</td></tr><tr><td><a id="code-block-15"></a><pre class="language-java"><code>public void start()
-</code></pre></td><td>无</td><td>无</td><td>发送run-task并阻塞等待task-started，随后会话进入可发送音频的状态。</td></tr><tr><td><a id="code-block-16"></a><pre class="language-java"><code>public void updateContext(Map&lt;String, Object&gt; payloadInput)
-</code></pre></td><td><ul><li><code>payloadInput</code>：上下文结构体，作为payload的input部分原样透传</li></ul></td><td>无</td><td>发送continue-task携带对话上下文，须在<code>start</code>之后、发送音频之前调用。使用方法详见<a href="#请求参数">请求参数</a>中的<code>input</code>参数。</td></tr><tr><td><a id="code-block-17"></a><pre class="language-java"><code>public void sendAudioFrame(ByteBuffer audioFrame)
-</code></pre></td><td><ul><li><code>audioFrame</code>：二进制音频流，为<code>ByteBuffer</code>类型（也支持<code>byte[]</code>重载）</li></ul></td><td>无</td><td>推送音频，每次推送的音频流不宜过大或过小，建议每包音频时长为100ms左右，大小在1KB~16KB之间。<p>识别结果通过回调接口（RecognitionListener）的onResult方法获取，或通过results()拉取。</p></td></tr><tr><td><a id="code-block-18"></a><pre class="language-java"><code>public void stop()
-</code></pre></td><td>无</td><td>无</td><td>停止实时识别：发送finish-task并阻塞当前线程，直到收到task-finished（收到task-failed会抛出异常）。<p>回调数据排空后，回调实例<code>RecognitionListener</code>的<code>onComplete</code>或者<code>onError</code>会被触发。</p></td></tr><tr><td><a id="code-block-19"></a><pre class="language-java"><code>public Iterable&lt;AsrResult&gt; results()
-</code></pre></td><td>无</td><td><code>Iterable&lt;AsrResult&gt;</code></td><td>拉取识别结果。与<code>setListener</code>回调模式互斥；任务结束后仍可遍历缓冲的结果。</td></tr><tr><td><a id="code-block-20"></a><pre class="language-java"><code>public boolean awaitCompletion(Duration timeout)
-</code></pre></td><td>timeout：等待时长</td><td>是否在超时前完成</td><td>等待回调交付与连接清理结束（仅回调模式），不要在回调方法内调用。</td></tr><tr><td><a id="code-block-21"></a><pre class="language-java"><code>public void close()
-</code></pre></td><td>无</td><td>无</td><td>关闭会话并释放WebSocket连接（幂等且为终态）。会话实现了<code>AutoCloseable</code>，推荐通过try-with-resources自动调用；也提供<code>forceClose()</code>立即中断当前连接。关于如何复用连接提升效率请参考<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/speech-recognition-best-practices.md#java">高并发最佳实践</a>。</td></tr><tr><td><a id="code-block-22"></a><pre class="language-java"><code>public String getRequestId()
-</code></pre></td><td>无</td><td>requestId</td><td>获取当前任务的requestId，在调用<code>start</code>开始新任务之后可以使用。另有<code>getTaskId()</code>获取当前任务的任务ID。</td></tr><tr><td><a id="code-block-23"></a><pre class="language-java"><code>public Duration getFirstPackageDelay()
-</code></pre></td><td>无</td><td>首包延迟（<code>java.time.Duration</code>，对应事件尚未发生时为null）</td><td>获取首包延迟，从发送第一包音频到收到首包识别结果延迟，在任务完成后使用。打印时可调用<code>toMillis()</code>转换为毫秒。</td></tr><tr><td><a id="code-block-24"></a><pre class="language-java"><code>public Duration getLastPackageDelay()
-</code></pre></td><td>无</td><td>尾包延迟（<code>java.time.Duration</code>，对应事件尚未发生时为null）</td><td>获得尾包延迟，发送<code>stop</code>指令到最后一包识别结果下发耗时，在任务完成后使用。打印时可调用<code>toMillis()</code>转换为毫秒。</td></tr><tr><td><a id="code-block-25"></a><pre class="language-java"><code>public LastResponse getLastResponse()
-</code></pre></td><td>无</td><td>最后一帧文本事件的header与最新用量信息</td><td>获取最近一次文本事件的信息（事件名、taskId、requestId、错误码等）。</td></tr><tr><td><a id="code-block-26"></a><pre class="language-java"><code>public Usage getUsage()
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-15"></a><pre class="language-java"><code>public void setListener(RecognitionListener listener)
+</code></pre></td><td><ul><li><code>listener</code>：回调接口（RecognitionListener）</li></ul></td><td>无</td><td>注册回调接口。须在首次调用<code>start</code>之前设置，且与<code>results()</code>/<code>events()</code>拉取模式互斥，同一会话只能选择其一。</td></tr><tr><td><a id="code-block-16"></a><pre class="language-java"><code>public void start()
+</code></pre></td><td>无</td><td>无</td><td>发送run-task并阻塞等待task-started，随后会话进入可发送音频的状态。</td></tr><tr><td><a id="code-block-17"></a><pre class="language-java"><code>public void updateContext(Map&lt;String, Object&gt; payloadInput)
+</code></pre></td><td><ul><li><code>payloadInput</code>：上下文结构体，作为payload的input部分原样透传</li></ul></td><td>无</td><td>发送continue-task携带对话上下文，须在<code>start</code>之后、发送音频之前调用。用法参见 <a href="#asr-session-input"><code>input</code> 参数</a>。</td></tr><tr><td><a id="code-block-18"></a><pre class="language-java"><code>public void sendAudioFrame(ByteBuffer audioFrame)
+</code></pre></td><td><ul><li><code>audioFrame</code>：二进制音频流，为<code>ByteBuffer</code>类型（也支持<code>byte[]</code>重载）</li></ul></td><td>无</td><td>推送音频，每次推送的音频流不宜过大或过小，建议每包音频时长为100ms左右，大小在1KB~16KB之间。<p>识别结果通过回调接口（RecognitionListener）的onResult方法获取，或通过results()拉取。</p></td></tr><tr><td><a id="code-block-19"></a><pre class="language-java"><code>public void stop()
+</code></pre></td><td>无</td><td>无</td><td>停止实时识别：发送finish-task并阻塞当前线程，直到收到task-finished（收到task-failed会抛出异常）。<p>回调数据排空后，回调实例<code>RecognitionListener</code>的<code>onComplete</code>或者<code>onError</code>会被触发。</p></td></tr><tr><td><a id="code-block-20"></a><pre class="language-java"><code>public Iterable&lt;AsrResult&gt; results()
+</code></pre></td><td>无</td><td><code>Iterable&lt;AsrResult&gt;</code></td><td>拉取识别结果。与<code>setListener</code>回调模式互斥；任务结束后仍可遍历缓冲的结果。</td></tr><tr><td><a id="code-block-21"></a><pre class="language-java"><code>public boolean awaitCompletion(Duration timeout)
+</code></pre></td><td>timeout：等待时长</td><td>是否在超时前完成</td><td>等待回调交付与连接清理结束（仅回调模式），不要在回调方法内调用。</td></tr><tr><td><a id="code-block-22"></a><pre class="language-java"><code>public void close()
+</code></pre></td><td>无</td><td>无</td><td>关闭会话并释放WebSocket连接（幂等且为终态）。会话实现了<code>AutoCloseable</code>，推荐通过try-with-resources自动调用；也提供<code>forceClose()</code>立即中断当前连接。关于如何复用连接提升效率请参考<a href="../model-user-guide/model-experience/speech-and-audio/speech-recognition/speech-recognition-best-practices.md#java">高并发最佳实践</a>。</td></tr><tr><td><a id="code-block-23"></a><pre class="language-java"><code>public String getRequestId()
+</code></pre></td><td>无</td><td>requestId</td><td>获取当前任务的requestId，在调用<code>start</code>开始新任务之后可以使用。另有<code>getTaskId()</code>获取当前任务的任务ID。</td></tr><tr><td><a id="code-block-24"></a><pre class="language-java"><code>public Duration getFirstPackageDelay()
+</code></pre></td><td>无</td><td>首包延迟（<code>java.time.Duration</code>，对应事件尚未发生时为null）</td><td>获取首包延迟，从发送第一包音频到收到首包识别结果延迟，在任务完成后使用。打印时可调用<code>toMillis()</code>转换为毫秒。</td></tr><tr><td><a id="code-block-25"></a><pre class="language-java"><code>public Duration getLastPackageDelay()
+</code></pre></td><td>无</td><td>尾包延迟（<code>java.time.Duration</code>，对应事件尚未发生时为null）</td><td>获得尾包延迟，发送<code>stop</code>指令到最后一包识别结果下发耗时，在任务完成后使用。打印时可调用<code>toMillis()</code>转换为毫秒。</td></tr><tr><td><a id="code-block-26"></a><pre class="language-java"><code>public LastResponse getLastResponse()
+</code></pre></td><td>无</td><td>最后一帧文本事件的header与最新用量信息</td><td>获取最近一次文本事件的信息（事件名、taskId、requestId、错误码等）。</td></tr><tr><td><a id="code-block-27"></a><pre class="language-java"><code>public Usage getUsage()
 </code></pre></td><td>无</td><td>用量信息</td><td>获取最近一次非空的任务用量信息，在任务完成后使用。</td></tr></tbody></table>
 
 <a id="回调接口-recognitionlistener"></a>
@@ -897,7 +917,7 @@ session.updateContext(input);
 
 回调在独立的SDK工作线程上串行交付，回调方法应快速返回；`onConnected`表示WebSocket握手成功，不等于`task-started`。当前任务的requestId可通过`session.getRequestId()`获取。
 
-<a id="code-block-27"></a>
+<a id="code-block-28"></a>
 
 ```java
 RecognitionListener listener = new RecognitionListener() {
@@ -919,10 +939,10 @@ RecognitionListener listener = new RecognitionListener() {
 };
 ```
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-28"></a><pre class="language-java"><code>public void onResult(AsrResult result)
-</code></pre></td><td><code>result</code>：<a href="#model-qwen-audio-asr-streaming-11a082e1d9ijq">实时识别结果（AsrResult）</a></td><td>无</td><td>当服务端返回识别结果时会被回调。</td></tr><tr><td><a id="code-block-29"></a><pre class="language-java"><code>public void onConnected(WsConnectionInfo info)
-</code></pre></td><td><code>info</code>：连接信息（requestId、connectionId、状态码等）</td><td>无</td><td>WebSocket握手成功后被回调（默认方法，可不实现）。表示连接建立，不等于<code>task-started</code>。</td></tr><tr><td><a id="code-block-30"></a><pre class="language-java"><code>public void onComplete()
-</code></pre></td><td>无</td><td>无</td><td>任务完成后该接口被回调。</td></tr><tr><td><a id="code-block-31"></a><pre class="language-java"><code>public void onError(Throwable e)
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-29"></a><pre class="language-java"><code>public void onResult(AsrResult result)
+</code></pre></td><td><code>result</code>：<a href="#model-qwen-audio-asr-streaming-11a082e1d9ijq">实时识别结果（AsrResult）</a></td><td>无</td><td>当服务端返回识别结果时会被回调。</td></tr><tr><td><a id="code-block-30"></a><pre class="language-java"><code>public void onConnected(WsConnectionInfo info)
+</code></pre></td><td><code>info</code>：连接信息（requestId、connectionId、状态码等）</td><td>无</td><td>WebSocket握手成功后被回调（默认方法，可不实现）。表示连接建立，不等于<code>task-started</code>。</td></tr><tr><td><a id="code-block-31"></a><pre class="language-java"><code>public void onComplete()
+</code></pre></td><td>无</td><td>无</td><td>任务完成后该接口被回调。</td></tr><tr><td><a id="code-block-32"></a><pre class="language-java"><code>public void onError(Throwable e)
 </code></pre></td><td><code>e</code>：异常信息</td><td>无</td><td>发生异常时该接口被回调。</td></tr></tbody></table>
 
 <a id="实时识别结果-asrresult"></a>
@@ -945,8 +965,8 @@ RecognitionListener listener = new RecognitionListener() {
 
 `AsrResult`代表一次实时识别的结果。
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-32"></a><pre class="language-java"><code>public Usage getUsage()
-</code></pre></td><td>无</td><td>用量信息</td><td>获取本次结果的用量信息。</td></tr><tr><td><a id="code-block-33"></a><pre class="language-java"><code>public Sentence getSentence()
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-33"></a><pre class="language-java"><code>public Usage getUsage()
+</code></pre></td><td>无</td><td>用量信息</td><td>获取本次结果的用量信息。</td></tr><tr><td><a id="code-block-34"></a><pre class="language-java"><code>public Sentence getSentence()
 </code></pre></td><td>无</td><td><a href="#model-qwen-audio-asr-streaming-e3e502b072h3a">单句信息（Sentence）</a></td><td>获取单句信息，包括时间戳和文本信息等。</td></tr></tbody></table>
 
 <a id="单句信息-asrresult-sentence"></a>
@@ -959,11 +979,11 @@ RecognitionListener listener = new RecognitionListener() {
 
 <a id="model-fun-asr-realtime-e3e502b072h3a"></a>
 
-<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-34"></a><pre class="language-java"><code>public Long getBeginTime()
-</code></pre></td><td>无</td><td>句子开始时间，单位为ms</td><td>返回句子开始时间。</td></tr><tr><td><a id="code-block-35"></a><pre class="language-java"><code>public Long getEndTime()
-</code></pre></td><td>无</td><td>句子结束时间，单位为ms</td><td>返回句子结束时间。</td></tr><tr><td><a id="code-block-36"></a><pre class="language-java"><code>public String getText()
-</code></pre></td><td>无</td><td>识别文本</td><td>返回识别文本。</td></tr><tr><td><a id="code-block-37"></a><pre class="language-java"><code>public Boolean getSentenceEnd()
-</code></pre></td><td>无</td><td>是否是完整句子，即产生断句</td><td>判断给定句子是否已经结束。</td></tr><tr><td><a id="code-block-38"></a><pre class="language-java"><code>public Map&lt;String, Object&gt; getExtra()
+<table><thead><tr><th><strong>接口/方法</strong></th><th><strong>参数</strong></th><th><strong>返回值</strong></th><th><strong>描述</strong></th></tr></thead><tbody><tr><td><a id="code-block-35"></a><pre class="language-java"><code>public Long getBeginTime()
+</code></pre></td><td>无</td><td>句子开始时间，单位为ms</td><td>返回句子开始时间。</td></tr><tr><td><a id="code-block-36"></a><pre class="language-java"><code>public Long getEndTime()
+</code></pre></td><td>无</td><td>句子结束时间，单位为ms</td><td>返回句子结束时间。</td></tr><tr><td><a id="code-block-37"></a><pre class="language-java"><code>public String getText()
+</code></pre></td><td>无</td><td>识别文本</td><td>返回识别文本。</td></tr><tr><td><a id="code-block-38"></a><pre class="language-java"><code>public Boolean getSentenceEnd()
+</code></pre></td><td>无</td><td>是否是完整句子，即产生断句</td><td>判断给定句子是否已经结束。</td></tr><tr><td><a id="code-block-39"></a><pre class="language-java"><code>public Map&lt;String, Object&gt; getExtra()
 </code></pre></td><td>无</td><td>Map集合</td><td>返回服务端下发的其他单句字段（如字级时间戳信息），键为字段名。详见<a href="#model-qwen-audio-asr-streaming-125fb5faa3y7t">字时间戳信息</a>。</td></tr></tbody></table>
 
 <a id="字时间戳信息"></a>

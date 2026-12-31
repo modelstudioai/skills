@@ -86,7 +86,7 @@ export DASHSCOPE_API_KEY
 3.  后端调用生成临时 API Key 接口，签发短有效期的 st- Key 返回给前端。
 4.  前端使用 st- Key 直连百炼调用模型。
 
-临时 API Key 默认有效期 60 秒，可通过 expire\_in\_seconds 设置 1~1800 秒（按任务所需的最短时长设置，不要无条件使用最大值），到期自动失效，不支持提前删除；**它继承签发它的长期 API Key 的全部权限**，需要更小权限时应先收窄用于签发的长期 Key。签发接口通过 OpenAPI 以长期 Key 发起调用，应校验调用权限并限制签发频率，避免成为公开的凭证发放入口。接口详情参见[生成临时API Key](../../model-api-reference/more-about-models/generate-temporary-api-key.md)。
+临时 API Key 默认有效期 60 秒，可通过 expire\_in\_seconds 设置 60~1800 秒（按任务所需的最短时长设置，不要无条件使用最大值），到期自动失效，不支持提前删除；**它继承签发它的长期 API Key 的全部权限**，需要更小权限时应先收窄用于签发的长期 Key。签发接口通过 OpenAPI 以长期 Key 发起调用，应校验调用权限并限制签发频率，避免成为公开的凭证发放入口。接口详情参见[生成临时API Key](../../model-api-reference/more-about-models/generate-temporary-api-key.md)。
 
 <a id="定期轮换与离岗回收"></a>
 

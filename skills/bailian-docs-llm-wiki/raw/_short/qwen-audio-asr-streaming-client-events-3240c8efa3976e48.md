@@ -12,7 +12,7 @@ Qwen-Audio-ASR-Streaming 客户端事件参考，介绍 run-task、finish-task �
 
 1.  发送 [run-task](qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md#run-task)，收到 [task-started](qwen-audio-asr-streaming-server-events-4757090610f208c7.md#task-started) 后开始发送音频。
 2.  持续发送音频，同时接收 [result-generated](qwen-audio-asr-streaming-server-events-4757090610f208c7.md#result-generated)。
-3.  使用 qwen-audio-3.1-asr-flash-streaming 时，可在任务运行期间通过 [continue-task](qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md#h-continue-task) 更新对话上下文；音频仍通过音频通道发送。
+3.  使用 qwen-audio-4-asr-streaming 或 qwen-audio-3.1-asr-flash-streaming 时，可在任务运行期间通过 [continue-task](qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md#h-continue-task) 更新对话上下文；音频仍通过音频通道发送。
 4.  音频发送完毕后发送 [finish-task](qwen-audio-asr-streaming-client-events-3240c8efa3976e48.md#finish-task)，继续接收结果，直到收到 [task-finished](qwen-audio-asr-streaming-server-events-4757090610f208c7.md#task-finished)；任务失败时返回 [task-failed](qwen-audio-asr-streaming-server-events-4757090610f208c7.md#task-failed)。
 
 音频数据不通过 `run-task` 发送：WebSocket 使用二进制帧，AOQ 使用 Audio Track。连接、鉴权和音频传输方式请参见 [WebSocket API](qwen-audio-asr-streaming-websocket-api-779f1056a08e5525.md) 或 [AOQ 接入](qwen-audio-asr-streaming-aoq-access-7b2cf295190f6172.md)。
@@ -67,7 +67,7 @@ Qwen-Audio-ASR-Streaming 客户端事件参考，介绍 run-task、finish-task �
 
 `format`string必填
 
-音频格式。
+音频格式。输入音频须为单声道。
 
 取值范围：
 
@@ -87,21 +87,21 @@ Qwen-Audio-ASR-Streaming 客户端事件参考，介绍 run-task、finish-task �
 
 `sample_rate`integer必填
 
-采样率（Hz），支持任意采样率。
+输入音频的实际采样率（Hz）。
 
 `keep_dialect`boolean可选
 
 > **说明**
 >
-> 仅适用于 qwen-audio-3.1-asr-flash-streaming。
+> 仅适用于 qwen-audio-4-asr-streaming 和 qwen-audio-3.1-asr-flash-streaming。
 
-是否保留方言表达，默认值为 `false`。`false`：将方言转写为普通话文本；`true`：保留方言表达。
+是否保留方言表达，默认值为 `false`。`false`：将方言转写为普通话文本；`true`：保留方言表达。使用 qwen-audio-4-asr-streaming 时，该参数仅在最终结果中生效。
 
 `vad_model`string可选
 
 > **说明**
 >
-> 仅适用于 qwen-audio-3.1-asr-flash-streaming。
+> 仅适用于 qwen-audio-4-asr-streaming 和 qwen-audio-3.1-asr-flash-streaming。
 
 VAD 模型，默认值为 `far_field_meeting_16k`。
 
@@ -117,6 +117,10 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 取值范围：\[200, 6000\]。
 
 `multi_threshold_mode_enabled`boolean可选
+
+> **说明**
+>
+> 适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。
 
 是否启用多阈值模式。启用后可防止 VAD 断句切割过长。
 
@@ -139,6 +143,10 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 -   根据实际音频环境小幅度调整（建议步长 0.1）
 
 `vocabulary_id`string可选
+
+> **说明**
+>
+> 适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。
 
 预编译热词列表 ID。
 
@@ -199,6 +207,8 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 -   `hr`：克罗地亚语
 -   `sk`：斯洛伐克语
 
+使用 qwen-audio-4-asr-streaming 时，中间结果仅支持中文、英语、日语、韩语、葡萄牙语、西班牙语、印尼语及其组合。如果指定的语种中包含其他语种，则只返回最终识别结果。
+
 `heartbeat`boolean可选
 
 是否启用心跳包。
@@ -214,6 +224,10 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 
 <a id="special-word-filter"></a>
 
+> **说明**
+>
+> 仅适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。
+
 敏感词过滤规则，用于将识别结果中的指定词汇替换为等长的星号，或从结果中移除。值为规则对象序列化后的 JSON 字符串。最多可设置 32 个敏感词；未传入该参数时不进行过滤。
 
 -   `filter_with_signed.word_list`：字符串数组。匹配的词替换为等长的星号。
@@ -227,6 +241,54 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
   "special_word_filter": "{\"filter_with_signed\":{\"word_list\":[\"项目\"]},\"filter_with_empty\":{\"word_list\":[\"报告\"]},\"system_reserved_filter\":false}"
 }
 ```
+
+`intermediate_result_enabled`boolean可选
+
+> **说明**
+>
+> 仅适用于 qwen-audio-4-asr-streaming。
+
+是否返回中间结果，默认值为 `true`。
+
+`pre_end_enabled`boolean可选
+
+> **说明**
+>
+> 适用于 qwen-audio-4-asr-streaming。
+
+是否开启预判停，默认值为 `false`。设为 `true` 后，模型会在正式断句前预判当前句是否结束。
+
+`disfluency_removal_enabled`boolean可选
+
+> **说明**
+>
+> 仅适用于 qwen-audio-4-asr-streaming。
+
+是否过滤语气词并对输出结果进行润色，默认值为 `false`。设置为 `true` 时启用。
+
+`smooth_level`integer可选
+
+> **说明**
+>
+> 仅适用于 qwen-audio-4-asr-streaming。
+
+润色等级。仅接受 JSON 整数 `1`、`2`、`3` 或 `4`。关闭润色时不生效。开启润色后，同时传入等级和非空白提示词会报错。
+
+`smooth_prompt`string可选
+
+> **说明**
+>
+> 仅适用于 qwen-audio-4-asr-streaming。
+
+润色提示词，用一句话描述要求，例如“去除重复表达，保留原话中的时间和数字”。仅在开启润色时生效。
+
+`speaker_diarization_enabled`boolean可选
+
+> **说明**
+>
+> 仅适用于 qwen-audio-4-asr-streaming。
+
+是否开启实时说话人分离（邀测中），默认值为 `false`。设为 `true` 时，不能同时开启 `disfluency_removal_enabled`。
 
 `input`object必填
 
@@ -285,7 +347,7 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
     "task_group": "audio",
     "task": "asr",
     "function": "recognition",
-    "model": "qwen-audio-3.1-asr-flash-streaming",
+    "model": "qwen-audio-4-asr-streaming",
     "parameters": {
       "format": "pcm",
       "sample_rate": 16000
@@ -420,6 +482,37 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 }
 ```
 
+<a id="按等级润色"></a>
+
+<a id="按等级润色-h4"></a>
+
+#### 按等级润色
+
+<a id="code-block-8"></a>
+
+```json
+{
+  "header": {
+    "action": "run-task",
+    "task_id": "4eb7ee31-a885-42c9-8198-b814b3c7d120",
+    "streaming": "duplex"
+  },
+  "payload": {
+    "task_group": "audio",
+    "task": "asr",
+    "function": "recognition",
+    "model": "qwen-audio-4-asr-streaming",
+    "parameters": {
+      "format": "pcm",
+      "sample_rate": 16000,
+      "disfluency_removal_enabled": true,
+      "smooth_level": 3
+    },
+    "input": {}
+  }
+}
+```
+
 <a id="continue-task"></a>
 
 <a id="h-continue-task"></a>
@@ -428,7 +521,7 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 
 > **说明**
 >
-> 仅适用于 qwen-audio-3.1-asr-flash-streaming。
+> 仅适用于 qwen-audio-4-asr-streaming 和 qwen-audio-3.1-asr-flash-streaming。
 
 收到 `task-started` 后，客户端可在任务运行期间发送 `continue-task` 事件，更新对话上下文以辅助后续识别。
 
@@ -456,6 +549,8 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 
 > **说明**
 >
+> 使用 qwen-audio-4-asr-streaming 和 qwen-audio-3.1-asr-flash-streaming 时，遵循以下规则。
+>
 > -   消息数量：`input_text` 和 `text` 类型的上下文消息各最多 5 条，超出时保留最近的 5 条。
 > -   文本长度：每轮 `user` 和 `assistant` 的 `text` 字段总长度不超过 400 个字符，每个字符计为 1；超出部分从末尾截断。
 > -   消息顺序：按对话轮次排列，每轮中 `user`（`input_text` 类型）必须在对应的 `assistant`（`text` 类型）之前。
@@ -482,7 +577,7 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 
 文本内容。当 `type` 为 `input_text` 时，填入前几轮用户语音的识别结果或领域相关的词表；当 `type` 为 `text` 时，填入前几轮大语言模型的回复内容。
 
-<a id="code-block-8"></a>
+<a id="code-block-9"></a>
 
 ```json
 {
@@ -518,7 +613,7 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 }
 ```
 
-<a id="code-block-9"></a>
+<a id="code-block-10"></a>
 
 ```json
 {
@@ -693,7 +788,7 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 
 固定为`{}`。
 
-<a id="code-block-10"></a>
+<a id="code-block-11"></a>
 
 ```json
 {
@@ -708,7 +803,7 @@ VAD 断句静音阈值（ms）。当一段语音后的静音时长超过该阈�
 }
 ```
 
-<a id="code-block-11"></a>
+<a id="code-block-12"></a>
 
 ```json
 {

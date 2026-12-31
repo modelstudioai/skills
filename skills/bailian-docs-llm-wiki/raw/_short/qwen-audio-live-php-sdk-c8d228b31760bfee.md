@@ -29,7 +29,9 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-php-sdk
 
 > **说明**
 >
-> Qwen-Audio-Live 仅支持业务空间专属域名。将 `{WorkspaceId}` 替换为所选地域的[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。SDK 会将 `model` 参数自动拼接到连接 URL 的查询字符串，设置 `url` 时传入 `/api-ws/v1/live` 路径且无需附带 `?model=...`。支持地域与协议说明见 [qwen-audio-3.1-live](../model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-to-speech/qwen-audio-3-1-live.md) 和 [Qwen-Audio-Live WebSocket 接入](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)。
+> Qwen-Audio-Live 仅支持业务空间专属域名。将 `{WorkspaceId}` 替换为所选地域的[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。支持的地域和型号见[支持的模型](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-supported-models)，鉴权方式见 [WebSocket 接入](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)。
+>
+> SDK 根据连接参数中的服务型号添加 `model` 查询参数，传入的地址无需附带 `?model=...`。
 
 <a id="sec-tabs"></a>
 
@@ -53,7 +55,7 @@ WebSocket`wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/live`
 
 ## 快速开始
 
-以下示例以华北2（北京）地域为例，演示与 qwen-audio-3.1-live 的全双工语音收发：前台语音模型使用 qwen-audio-4.0-realtime-preview（全双工 `duplex` 模式，音色 `zhixia`）。等待 `session.updated` 确认后，按 40 毫秒一帧（1280 字节）发送 `input.pcm` 并补发 1 秒静音帧，在持续调用 `pump()` 期间接收回复字幕与 24 kHz、16 位小端、单声道回复音频（保存为 `reply.pcm`），最后调用 `finish()` 正常关闭会话并输出计费时长。
+以下示例以华北2（北京）地域为例，使用 qwen-audio-4-live 进行全双工语音对话，设置 `frontModel` 为 `beta`，音色为知夏（`zhixia`）。等待 `session.updated` 确认后，按 40 毫秒一帧（1280 字节）发送 `input.pcm` 并补发 1 秒静音帧，在持续调用 `pump()` 期间接收回复字幕与 24 kHz、16 位小端、单声道回复音频（保存为 `reply.pcm`），最后调用 `finish()` 正常关闭会话并输出会话时长。
 
 <a id="code-block-2"></a>
 
@@ -66,8 +68,8 @@ use DashScope\Qwen\QwenLiveConversation;
 
 $options = new QwenLiveConversationOptions();
 $options->url = 'wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/live';
-$options->model = 'qwen-audio-3.1-live';
-$options->frontModel = 'qwen-audio-4.0-realtime-preview';
+$options->model = 'qwen-audio-4-live';
+$options->frontModel = 'beta';
 $options->turnDetectionMode = 'duplex';
 $options->voice = 'zhixia';
 $options->delegation = 'client';
@@ -140,10 +142,10 @@ try {
     fclose($output);
 }
 
-printf("\n会话计费时长：%s 秒\n", $live->usage?->seconds ?? '未知');
+printf("\n会话时长：%s 秒\n", $live->usage?->seconds ?? '未知');
 ```
 
-示例末尾固定等待 12 秒仅用于演示单轮语音收发；Qwen-Audio-Live 在连接建立后单次会话至少按 3 秒计费，超过 3 秒按实际保持连接的时长计费（含文字消息、静音与空闲等待时间），生产环境中请根据业务对话结束条件及时调用 `finish()` 关闭会话。
+示例末尾等待 12 秒以接收单轮回复。实际接入时，请在对话结束后及时调用 `finish()` 关闭会话。
 
 <a id="处理任务委派-client-模式"></a>
 
@@ -154,10 +156,13 @@ printf("\n会话计费时长：%s 秒\n", $live->usage?->seconds ?? '未知');
 <a id="code-block-3"></a>
 
 ```php
-$live->onDelegationCreated = function ($summary) use ($live) {
-    if ($summary->delegationId === null) {
+$handled = [];
+$live->onDelegationCreated = function ($summary) use ($live, &$handled) {
+    $id = $summary->delegationId;
+    if ($id === null || isset($handled[$id])) {
         return;
     }
+    $handled[$id] = true;
     // 根据 $summary->summary 和 $summary->context 执行业务逻辑后回传结果：
     $taskResult = '已查询到订单状态：包裹正在派送中，预计今日 18:00 前送达。';
     $live->sendCommentary(
@@ -178,13 +183,13 @@ $live->onDelegationCreated = function ($summary) use ($live) {
 | `url` | `string` | `'wss://dashscope.aliyuncs.com/api-ws/v1/realtime'` | 必填覆盖项。请显式设为 [接口地址](#endpoints) 中的 `/api-ws/v1/live` 业务空间专属域名（不含 `model` 查询参数，SDK 自动拼接）。 |
 | `apiKey` | `?string` | `null` | API Key。省略时读取环境变量 `DASHSCOPE_API_KEY`。 |
 | `workspaceId` | `?string` | `null` | 请求头 `X-DashScope-WorkSpace` 中的业务空间 ID。仍需在 `url` 中替换 `{WorkspaceId}`。 |
-| `model` | `string` | qwen-audio-3.1-live | Live 服务入口模型 ID，固定为 qwen-audio-3.1-live。 |
-| `frontModel` | `string` | qwen-audio-4.0-realtime-preview | 与用户直接语音交互的前台模型 ID（对应 `session.model`），可选 qwen-audio-4.0-realtime-preview 或 qwen-audio-3.1-realtime-flash。 |
-| `turnDetectionMode` | `?string` | `'duplex'` | 轮次检测模式：qwen-audio-4.0-realtime-preview 搭配 `'duplex'`（全双工边说边听），qwen-audio-3.1-realtime-flash 搭配 `'server_vad'`；设为 `null` 时省略该字段（采用服务端默认）。 |
-| `delegation` | `string` | `'client'` | 任务委派模式：`'client'`（由应用在 `onDelegationCreated` 后执行业务任务并回传结果）或 `'responses'`（由百炼调用 `responsesModel` 后台模型处理）。 |
+| `model` | `string` | qwen-audio-3.1-live | 连接使用的服务型号。调用新版时显式指定 qwen-audio-4-live。 |
+| `frontModel` | `string` | qwen-audio-4.0-realtime-preview | 对应 `session.model`。qwen-audio-4-live 传 `beta`，qwen-audio-3.1-live 传 qwen-audio-4.0-realtime-preview。 |
+| `turnDetectionMode` | `?string` | `'duplex'` | 示例沿用 SDK 的 `duplex` 设置。调用 qwen-audio-3.1-live 时，qwen-audio-4.0-realtime-preview 搭配 `'duplex'` 可开启全双工对话。设为 `null` 时省略该字段，采用服务端默认值。 |
+| `delegation` | `string` | `'client'` | `'client'` 由应用执行任务，`'responses'` 由百炼调用后台模型。qwen-audio-4-live 还可传 `'none'` 关闭委派。如需指定人设，可通过 `instructions` 设置[前台提示词](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-prompts-none)。 |
 | `responsesModel` | `?string` | `null` | `delegation` 设为 `'responses'` 时必填的后台模型 ID（如 qwen4-max）。 |
 | `modalities` | `array` | `['text', 'audio']` | 前台输出模态。 |
-| `voice` | `?string` | `null` | 前台输出音色，须与所选 `frontModel` 匹配（如 qwen-audio-4.0-realtime-preview 推荐使用 `'zhixia'`，可选列表见[客户端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md#live-session-update)）。 |
+| `voice` | `?string` | `null` | [音色 ID](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md#live-session-voice)。示例指定知夏（`zhixia`）。 |
 | `instructions` | `?string` | `null` | 前台系统提示词。 |
 | `toolsJson` | `?string` | `null` | 前台函数工具定义的 JSON 数组字符串，解析后写入 `session.tools`。 |
 | `vadThreshold` | `?float` | `null` | `'server_vad'` 模式下的语音检测阈值。 |
@@ -234,9 +239,9 @@ $live->onDelegationCreated = function ($summary) use ($live) {
 | `onUserTranscriptDelta(string $delta, ?int $startMs, ?int $endMs)` | 收到用户语音输入转写增量。 |
 | `onAssistantTextDelta(string $delta, ?int $startMs, ?int $endMs)` | 收到前台模型回复字幕增量。 |
 | `onAssistantAudioChunk(string $pcmBytes, ?int $startMs, ?int $endMs)` | 收到前台模型回复音频分片（24 kHz、单声道、16 位小端裸 PCM）。 |
-| `onDelegationCreated($summary, array $root)` | 收到 `session.delegation.created` 任务委派事件，第一个参数为 [QwenLiveDelegationSummary](#delegation)。 |
-| `onBackendEvent(string $innerType, array $root)` | `'responses'` 委派模式下收到 `response.event` 后台事件转发，`$innerType` 为内层事件类型（如 `response.completed`）。 |
-| `onFunctionCall(string $callId, ?string $name, ?string $argumentsJson)` | 前台模型请求调用工具函数。 |
+| `onDelegationCreated($summary, array $root)` | 收到新建委派事件 `session.delegation.created` 时触发，仅在 Client 模式下由应用执行任务，第一个参数为 [QwenLiveDelegationSummary](#delegation)。 |
+| `onBackendEvent(string $innerType, array $root)` | `'responses'` 委派模式下收到 `response.event` 后台事件转发，`$innerType` 为内层事件类型。`response.completed` 表示一轮推理完成。qwen-audio-4-live 返回 `task.updated` 时，读取 `$root['event']['task_status']` 判断任务状态。 |
+| `onFunctionCall(string $callId, ?string $name, ?string $argumentsJson)` | 前台模型请求调用工具函数。请在同一会话内按 `$callId` 去重。 |
 | `onUsageUpdated($usage)` | 会话期间定期收到 `session.usage.updated` 累计用量更新，参数为 [QwenLiveUsageSummary](#usage)（同时更新 `$live->usage`）。 |
 | `onClosed(string $reason, $usage)` | 收到 `session.closed` 会话结束回执，携带关闭原因和最终 [QwenLiveUsageSummary](#usage)。 |
 | `onRawEvent(?string $type, array $root)` | 收到其他服务端事件（如 `session.updated`、`session.input_audio.muted`）。 |
@@ -255,7 +260,7 @@ $live->onDelegationCreated = function ($summary) use ($live) {
 | 属性 | 类型 | 说明 |
 | --- | --- | --- |
 | `delegationId` | `?string` | 任务委派 ID，回传进展、指令或结果时传入该 ID。 |
-| `taskId` | `?string` | 任务 ID。 |
+| `taskId` | `?string` | qwen-audio-3.1-live 的任务 ID。qwen-audio-4-live 使用本次操作的 `delegationId`。 |
 | `summary` | `?string` | 前台模型提炼的任务摘要文本。 |
 | `offsetMs` | `?int` | 触发委派时的会话音频毫秒偏移。 |
 | `context` | `?array` | 委派附带的对话上下文数组。 |
@@ -266,11 +271,15 @@ $live->onDelegationCreated = function ($summary) use ($live) {
 
 ### QwenLiveUsageSummary
 
-也可通过客户端属性 `$live->usage` 读取最近一次更新的用量摘要（仅在收到 `session.closed` 后其 `seconds` 才为最终结算值，单次会话至少按 3 秒计费；若改用不等待 `session.closed` 的收尾模式或连接提前断开，该属性保留最近一次 `session.usage.updated` 快照或为 `null`）。若 `delegation` 设为 `'responses'`，所配置的 `responsesModel` 后台模型按其自身 Token 费率单独计费，后台 Token 用量可在 `onBackendEvent` 收到 `response.completed` 时从 `$root['event']['response']['usage']` 读取。
+`$live->usage` 保存最近一次用量摘要。收到 `session.closed` 后，可从 `onClosed` 回调或 `$live->usage` 读取最终用量。如果未等待关闭回执或连接提前断开，该属性可能为 `null` 或仅包含最近一次 `session.usage.updated` 上报的快照。
+
+在 `'responses'` 模式下，`onBackendEvent` 收到 `response.completed` 时，可从 `$root['event']['response']['usage']` 读取后台模型的 Token 用量。
+
+qwen-audio-3.1-live 单次会话至少按 3 秒计费，后台模型按其实际 Token 用量另行计费。各型号的计费规则见[模型调用计费](../model-user-guide/test-1/model-pricing.md#qwen-audio-live-pricing)。
 
 | 属性 | 类型 | 说明 |
 | --- | --- | --- |
-| `seconds` | `?float` | 累计会话计费秒数（收到 `session.closed` 后为最终结算值）。 |
+| `seconds` | `?float` | 累计会话时长（秒），收到 `session.closed` 后为最终值。 |
 | `contextUsageRatio` | `?float` | 最近一次 `session.usage.updated` 上报的会话上下文窗口占用比例。 |
 
 <a id="erroreventargs"></a>

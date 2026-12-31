@@ -6,6 +6,10 @@ source_url: https://help.aliyun.com/zh/model-studio/minimax-m2-7
 
 M2.7 能够自行构建复杂 Agent Harness，并基于 Agent Teams、复杂 Skills、Tool Search tool 等能力，完成高度复杂的生产力任务。
 
+> **警告**
+>
+> 稀宇科技直供的 MiniMax/MiniMax-M2.7 将于 **2027 年 1 月 1 日** 下线。建议在下线前切换至 MiniMax-M4 或其他模型。
+
 <a id="推理服务供应商"></a>
 
 <a id="h-490b2834e6"></a>

@@ -59,7 +59,7 @@ source_url: https://help.aliyun.com/zh/model-studio/improve-asr-accuracy
       --header "X-DashScope-SSE: disable" \
       --data '
     {
-      "model": "qwen-audio-3.1-asr-flash",
+      "model": "qwen-audio-4-asr",
       "input": {
         "messages": [
           {
@@ -96,7 +96,7 @@ source_url: https://help.aliyun.com/zh/model-studio/improve-asr-accuracy
       --header "X-DashScope-SSE: disable" \
       --data '
     {
-      "model": "qwen-audio-3.1-asr-flash",
+      "model": "qwen-audio-4-asr",
       "input": {
         "messages": [
           {
@@ -130,7 +130,7 @@ source_url: https://help.aliyun.com/zh/model-studio/improve-asr-accuracy
 
 | 配置 | 识别文本示例 |
 | --- | --- |
-| 未配置 | 请把漆园项目的报告发给罗科，下周我们要上线玄枢系统。 |
+| 未配置 | 请把漆原项目的报告发给罗柯，下周我们要上线玄枢系统。 |
 | 配置后 | 请把祺元项目的报告发给洛柯，下周我们要上线璇枢系统。 |
 
 <a id="预编译热词"></a>
@@ -522,7 +522,7 @@ finally:
 
 #### Qwen-Audio-ASR
 
-以下示例使用 `qwen-audio-3.1-asr-flash`，在 `input.messages` 中按顺序放入上下文消息，并将包含 `input_audio` 的当前音频消息放在最后。
+以下示例使用 qwen-audio-4-asr，在 `input.messages` 中按顺序放入上下文消息，并将包含 `input_audio` 的当前音频消息放在最后。
 
 <a id="code-block-9"></a>
 
@@ -533,7 +533,7 @@ curl --request POST 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/s
   --header "X-DashScope-SSE: disable" \
   --data '
 {
-  "model": "qwen-audio-3.1-asr-flash",
+  "model": "qwen-audio-4-asr",
   "input": {
     "messages": [
       {
@@ -821,7 +821,7 @@ for item in result["output"]["results"]:
 
 | 配置 | 识别文本示例 |
 | --- | --- |
-| 未配置 | 请把漆园项目的报告发给罗科，下周我们要上线玄枢系统。 |
+| 未配置 | 请把漆原项目的报告发给罗柯，下周我们要上线玄枢系统。 |
 | 配置后 | 请把祺元项目的报告发给洛柯，下周我们要上线璇枢系统。 |
 
 <a id="效果调优与排查"></a>
@@ -968,9 +968,9 @@ for item in result["output"]["results"]:
 
 #### 华北2（北京）
 
--   **Qwen-Audio-ASR**：qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash
+-   **Qwen-Audio-ASR**：qwen-audio-4-asr、qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash
     
--   **Qwen-Audio-ASR-Streaming**：qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.0-asr-flash-streaming
+-   **Qwen-Audio-ASR-Streaming**：qwen-audio-4-asr-streaming、qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.0-asr-flash-streaming
     
 -   **Qwen-Audio-ASR-Filetrans**：qwen-audio-3.1-asr-flash-filetrans、qwen-audio-3.0-asr-flash-filetrans
     
@@ -989,9 +989,9 @@ for item in result["output"]["results"]:
 >
 > 新加坡地域的子业务空间暂不支持热词功能。
 
--   **Qwen-Audio-ASR**：qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash
+-   **Qwen-Audio-ASR**：qwen-audio-4-asr、qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash
     
--   **Qwen-Audio-ASR-Streaming**：qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.0-asr-flash-streaming
+-   **Qwen-Audio-ASR-Streaming**：qwen-audio-4-asr-streaming、qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.0-asr-flash-streaming
     
 -   **Qwen-Audio-ASR-Filetrans**：qwen-audio-3.1-asr-flash-filetrans、qwen-audio-3.0-asr-flash-filetrans
     
@@ -999,6 +999,16 @@ for item in result["output"]["results"]:
     
 -   **Fun-ASR**：fun-asr
     
+
+<a id="德国-法兰克福"></a>
+
+<a id="德国-法兰克福-h4"></a>
+
+#### 德国（法兰克福）
+
+部署范围：欧盟
+
+-   **Qwen-Audio-ASR**：qwen-audio-4-asr
 
 <a id="上下文增强"></a>
 
@@ -1016,9 +1026,9 @@ for item in result["output"]["results"]:
 
 #### 华北2（北京）
 
--   **Qwen-Audio-ASR**：qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash
+-   **Qwen-Audio-ASR**：qwen-audio-4-asr、qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash
     
--   **Qwen-Audio-ASR-Streaming**：qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.0-asr-flash-streaming
+-   **Qwen-Audio-ASR-Streaming**：qwen-audio-4-asr-streaming、qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.0-asr-flash-streaming
     
 -   **Qwen-Audio-ASR-Filetrans**：qwen-audio-3.1-asr-flash-filetrans、qwen-audio-3.0-asr-flash-filetrans
     
@@ -1035,9 +1045,9 @@ for item in result["output"]["results"]:
 
 #### 新加坡
 
--   **Qwen-Audio-ASR**：qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash
+-   **Qwen-Audio-ASR**：qwen-audio-4-asr、qwen-audio-3.1-asr-flash、qwen-audio-3.0-asr-flash
     
--   **Qwen-Audio-ASR-Streaming**：qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.0-asr-flash-streaming
+-   **Qwen-Audio-ASR-Streaming**：qwen-audio-4-asr-streaming、qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.0-asr-flash-streaming
     
 -   **Qwen-Audio-ASR-Filetrans**：qwen-audio-3.1-asr-flash-filetrans、qwen-audio-3.0-asr-flash-filetrans
     
@@ -1047,6 +1057,16 @@ for item in result["output"]["results"]:
     
 -   **Fun-ASR-Flash**：fun-asr-flash-2026-06-15
     
+
+<a id="德国-法兰克福-2"></a>
+
+<a id="德国-法兰克福-2-h4"></a>
+
+#### 德国（法兰克福）
+
+部署范围：欧盟
+
+-   **Qwen-Audio-ASR**：qwen-audio-4-asr
 
 <a id="使用限制"></a>
 

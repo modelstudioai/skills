@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/realtime-tts-user-guide
 
 实时语音合成支持分段输入文本、逐段返回音频，适合将大模型生成的文本实时转换为语音。
 
--   **多语言与方言**：根据目标语言选择模型和音色，也可通过指令指定方言。参见[方言](realtime-tts-user-guide.md#tts_rt_dialect_h3)。
+-   **多语言与方言**：根据目标语言或方言选择模型和音色。参见[方言](realtime-tts-user-guide.md#tts_rt_dialect_h3)。
 -   **表现力控制**：通过自然语言指令调整语速、情感等表达，或在文本中插入情感与富语言标签。参见[指令控制](realtime-tts-user-guide.md#12884a10929p9)和[情感与富语言标签](realtime-tts-user-guide.md#rt_emtag_h3)。
 -   **自定义音色**：通过[音色复刻](voice-customization/voice-cloning-user-guide.md)从音频样本创建音色，或通过[音色设计](voice-customization/voice-design-user-guide.md)使用文字描述创建音色。
 -   **精细控制与公式朗读**：使用 [SSML 与 LaTeX](ssml-latex-user-guide.md)控制停顿、发音等效果，或将公式转换为语音。
@@ -45,7 +45,7 @@ source_url: https://help.aliyun.com/zh/model-studio/realtime-tts-user-guide
 
 #### Qwen-Audio-TTS（推荐）
 
-以下使用北京地域的 qwen-audio-3.1-tts-flash 和系统音色 `longanhuan_v3.1`，分段发送文本并将返回音频保存为 `output.mp3`。
+以下使用北京地域的 qwen-audio-4-tts 和系统音色 `longanhuan_v4`，分段发送文本并将返回音频保存为 `output.mp3`。
 
 <a id="fig-code-group"></a>
 
@@ -73,8 +73,8 @@ public class Main {
              // 创建语音合成会话（WebSocket双工；首个start()时才建立连接）
              SynthesisSession session = client.audio().tts().createSession(
                      TtsSessionParams.builder()
-                             .model("qwen-audio-3.1-tts-flash")
-                             .voice("longanhuan_v3.1")
+                             .model("qwen-audio-4-tts")
+                             .voice("longanhuan_v4")
                              .format("mp3") // 音频编码格式
                              .sampleRate(24000) // 采样率
                              .build())) {
@@ -120,8 +120,8 @@ client = dashscope.Client(
 with open("output.mp3", "wb") as audio:
     # 分段发送文本，逐段接收音频
     with client.audio.tts.connect(
-        model="qwen-audio-3.1-tts-flash",
-        voice="longanhuan_v3.1",
+        model="qwen-audio-4-tts",
+        voice="longanhuan_v4",
         format="mp3",
         sample_rate=24000,
     ) as session:
@@ -267,7 +267,7 @@ with open("output.mp3", "wb") as audio:
 
 ### 指令控制
 
-通过 `instruction` 参数，用自然语言说明要合成的语种，描述语速、情感或说话方式，控制合成语音的表现。
+通过 `instruction` 用自然语言描述所需的情感、语气、角色和表达风格等。
 
 `instruction` 长度上限为 100 个字符，超出部分会被截断。计数时，汉字（包括简体、繁体汉字、日文汉字和韩文汉字）按 2 个字符计算，其他字符（包括标点符号、字母、数字、假名和谚文）按 1 个字符计算。
 
@@ -283,9 +283,11 @@ with open("output.mp3", "wb") as audio:
 
 #### Qwen-Audio-TTS
 
+qwen-audio-4-tts 的系统音色和复刻音色均支持 `instruction`。如需指定语种或方言，请使用 `language_hints`。
+
 qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash 的系统音色、复刻音色和设计音色均支持在合成请求中通过 `instruction` 设置自然语言指令。
 
-建议在 `instruction` 中说明合成语种和所需效果，以提升合成质量。指令中指定的语种须与待合成文本的语种一致。例如，合成荷兰语文本时，可设置：
+使用这四个型号时，如果未设置 `language_hints`，建议在 `instruction` 中说明合成语种和所需效果。指令中的语种须与待合成文本的语种一致。例如，合成荷兰语文本时，可设置：
 
 <a id="code-block"></a>
 
@@ -316,6 +318,10 @@ qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、q
 <a id="qwen-audio-tts-2-h4"></a>
 
 #### Qwen-Audio-TTS
+
+使用 qwen-audio-4-tts 时，可通过 `language_hints` 指定方言。例如，`["zh-sh"]` 表示上海话。完整代码见[语言、方言和口音](tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts4-languages)。
+
+使用 qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash 时，按音色类型指定方言。
 
 -   **系统音色**：从 [Qwen-Audio-TTS 音色列表](tts-voice-list/qwen-audio-tts-voice-list.md)中选择支持目标方言的音色。直接支持该方言的音色无需额外设置；支持方言指令的音色使用指令控制参数 `instruction` 指定。
     
@@ -356,6 +362,29 @@ with client.audio.tts.connect(
 
 使用 Qwen3-TTS 时，请从 [Qwen3-TTS 音色列表](tts-voice-list/qwen-tts-voice-list.md#0ad0bfdd635ar)中选择支持目标方言的音色。
 
+<a id="控制时长和重音"></a>
+
+<a id="qwen-tts4-controls"></a>
+
+### 控制时长和重音
+
+用 qwen-audio-4-tts 配音时，`duration` 指定整个任务的目标时长（秒）。如果同时设置 `rate`，模型会在调整时长后再调整语速。
+
+在 `run-task` 事件的 [`parameters`](../../../../_short/qwen-audio-tts-client-events-26c1ffacfaed1e62.md#qwen-tts4-controls) 中设置时长和语速。分多次发送文本时，`duration` 作用于整个任务。
+
+<a id="code-block-3"></a>
+
+```json
+{
+  "text_type": "PlainText",
+  "voice": "longanhuan_v4",
+  "duration": 5,
+  "rate": 1.25
+}
+```
+
+在 `continue-task` 事件的 `input.text` 中标记重音。例如，`我说的是<strong>明天</strong>下午三点，不是今天下午三点`。
+
 <a id="情感与富语言标签"></a>
 
 <a id="rt_emtag_h3"></a>
@@ -364,7 +393,7 @@ with client.audio.tts.connect(
 
 > **说明**
 >
-> 适用于 qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus 和 qwen-audio-3.0-tts-flash。
+> 适用于 qwen-audio-4-tts、qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus 和 qwen-audio-3.0-tts-flash。
 
 情感与富语言标签可控制语音的情感和风格，并在指定位置加入笑声、叹息等拟声效果。将标签直接写入待合成文本 `text`，无需额外参数。
 
@@ -374,7 +403,7 @@ with client.audio.tts.connect(
 
 以下文本先使用兴奋语气，在指定位置插入笑声后继续合成正文：
 
-<a id="code-block-3"></a>
+<a id="code-block-4"></a>
 
 ```text
 [excited]今天的天气真不错！[laughing]我们一起出去玩吧！
@@ -382,7 +411,7 @@ with client.audio.tts.connect(
 
 以下文本在第二句切换为兴奋语气：
 
-<a id="code-block-4"></a>
+<a id="code-block-5"></a>
 
 ```text
 [serious]请注意安全事项。[excited]好了，现在让我们开始吧！
@@ -493,7 +522,7 @@ with client.audio.tts.connect(
 | 调用方式 | 版本要求 | 使用方法 |
 | --- | --- | --- |
 | Python SDK | 2.0.1 及以上版本 | 调用会话对象的 `session.cancel()`（`client.audio.tts.connect` 返回的会话）。 |
-| Java SDK | 3.0.0 及以上版本 | 调用会话对象的 `session.cancel()`（`client.audio().tts().createSession` 返回的会话）。 |
+| Java SDK | 3.0.0 及以上版本 | 调用会话对象的 `session.cancel()`。 |
 | WebSocket 原始协议 | 无需 SDK | 发送 `finish-task` 事件，并在 `input` 中设置 `directive=cancel`。 |
 
 <a id="支持模型"></a>
@@ -510,7 +539,7 @@ with client.audio.tts.connect(
 
 #### 华北2（北京）
 
--   **Qwen-Audio-TTS**：qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
+-   **Qwen-Audio-TTS**：qwen-audio-4-tts、qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
 -   **CosyVoice**：cosyvoice-v3.5-plus、cosyvoice-v3.5-flash、cosyvoice-v3-plus、cosyvoice-v3-flash、cosyvoice-v2
 -   **Qwen3-TTS**：qwen3-tts-flash-realtime
 -   **Sambert**：sambert-zhinan-v1、sambert-zhiqi-v1、sambert-zhichu-v1、sambert-zhide-v1、sambert-zhijia-v1、sambert-zhiru-v1、sambert-zhiqian-v1、sambert-zhixiang-v1、sambert-zhiwei-v1、sambert-zhihao-v1、sambert-zhijing-v1、sambert-zhiming-v1、sambert-zhimo-v1、sambert-zhina-v1、sambert-zhishu-v1、sambert-zhistella-v1、sambert-zhiting-v1、sambert-zhixiao-v1、sambert-zhiya-v1、sambert-zhiye-v1、sambert-zhiying-v1、sambert-zhiyuan-v1、sambert-zhiyue-v1、sambert-zhigui-v1、sambert-zhishuo-v1、sambert-zhimiao-emo-v1、sambert-zhimao-v1、sambert-zhilun-v1、sambert-zhifei-v1、sambert-zhida-v1、sambert-camila-v1、sambert-perla-v1、sambert-indah-v1、sambert-clara-v1、sambert-hanna-v1、sambert-beth-v1、sambert-betty-v1、sambert-cally-v1、sambert-cindy-v1、sambert-eva-v1、sambert-donna-v1、sambert-brian-v1、sambert-waan-v1，请参见[Sambert模型列表](../../../../_short/sambert-java-sdk-79ed7a3fed2f3f90.md#57d33631f7doi)
@@ -521,7 +550,7 @@ with client.audio.tts.connect(
 
 #### 新加坡
 
--   **Qwen-Audio-TTS**：qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
+-   **Qwen-Audio-TTS**：qwen-audio-4-tts、qwen-audio-3.1-tts-plus、qwen-audio-3.1-tts-flash、qwen-audio-3.0-tts-plus、qwen-audio-3.0-tts-flash
 -   **CosyVoice**：cosyvoice-v3-plus、cosyvoice-v3-flash
 -   **Qwen3-TTS**：qwen3-tts-flash-realtime
 

@@ -127,7 +127,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-routing
 | **`deepseek-v4-pro-0813`（忙时）** | 9元 | 0.9元 | 27元 |
 | **`deepseek-v4-pro-0813`（闲时）** | 4.5元 | 0.45元 | 13.5元 |
 | **`qwen3.8-max`** | 12元 | 1.5元 | 36元 |
-| **`qwen3.7-flash`** | 0-32K：0.2元<br><br>256k-1M：1.2元<br><br>32k-256K：0.6元 | 0-32K：0.04元<br><br>256k-1M：0.24元<br><br>32k-256K：0.12元 | 0-32K：0.8元<br><br>256k-1M：4.8元<br><br>32k-256K：2.4元 |
+| **`qwen3.7-flash`** | 0-32K：0.2元<br><br>32k-256K：0.6元<br><br>256k-1M：1.2元 | 0-32K：0.04元<br><br>32k-256K：0.12元<br><br>256k-1M：0.24元 | 0-32K：0.8元<br><br>32k-256K：2.4元<br><br>256k-1M：4.8元 |
 
 各版本表为该版本备选模型的调用价格（元/百万tokens）。deepseek-v4 系列采用忙时/闲时分时计费。备选模型开启思考模式时，思考 token 按输出价格计费。
 
