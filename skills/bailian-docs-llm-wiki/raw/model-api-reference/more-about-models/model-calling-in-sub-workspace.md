@@ -372,7 +372,7 @@ curl -X POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions 
 HTTP 请求地址：
 
 -   千问大语言模型：`POST https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation`
--   千问VL/Audio模型：`POST https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+-   多模态模型：`POST https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
 
 SDK 调用无需配置 `base_url`。
 
@@ -385,7 +385,7 @@ SDK 调用无需配置 `base_url`。
 HTTP 请求地址：
 
 -   千问大语言模型：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/text-generation/generation`
--   千问VL/OCR模型：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
+-   多模态模型：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`
 
 SDK 调用时构造 Client 传入业务空间与地域（各地域的region取值不同，新加坡地域为`ap-southeast-1`）：
 

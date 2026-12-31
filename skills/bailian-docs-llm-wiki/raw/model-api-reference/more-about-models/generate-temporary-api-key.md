@@ -16,7 +16,7 @@ source_url: https://help.aliyun.com/zh/model-studio/generate-temporary-api-key
 
 ## 前提条件
 
-在[API Key（北京）](https://bailian.console.aliyun.com/model/settings/api-key)、[API Key（新加坡）](https://bailian.console.aliyun.com/model/settings/api-key)或[API Key（弗吉尼亚）](https://bailian.console.aliyun.com/us-east-1/model/settings/api-key)或[API Key（中国香港）](https://bailian.console.aliyun.com/cn-hongkong/settings/api-key)页面创建永久API Key，并将其配置为环境变量 `DASHSCOPE_API_KEY`。配置方法请参见[配置API Key 到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。
+在[API Key（北京）](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)、[API Key（新加坡）](https://bailian.console.aliyun.com/ap-southeast-1/model/settings/api-key)或[API Key（弗吉尼亚）](https://bailian.console.aliyun.com/us-east-1/model/settings/api-key)或[API Key（中国香港）](https://bailian.console.aliyun.com/cn-hongkong/model/settings/api-key)页面创建永久API Key，并将其配置为环境变量 `DASHSCOPE_API_KEY`。配置方法请参见[配置API Key 到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。
 
 <a id="请求示例"></a>
 
@@ -24,7 +24,7 @@ source_url: https://help.aliyun.com/zh/model-studio/generate-temporary-api-key
 
 ## 请求示例
 
-临时API Key 默认有效期为 60 秒，支持通过 `expire_in_seconds` 参数设置有效期（TTL），范围为 \[1, 1800\] 秒。
+临时API Key 默认有效期为 60 秒，支持通过 `expire_in_seconds` 参数设置有效期（TTL），范围为 60~1800 秒；小于 60 秒的取值按 60 秒生效，大于 1800 秒的取值按 1800 秒生效。
 
 > 各地域的API Key 不同。
 

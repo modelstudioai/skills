@@ -66,7 +66,7 @@ import 'package:aliyun_neonui/neonui.dart';
 
 完整示例见整合包中的 `example/lib/pages/dashscope/dash_cosy_voice_stream_tts_page.dart`。
 
-在示例中使用模型 `qwen-audio-3.1-tts-flash`。
+在示例代码中，将 `model` 设为 `qwen-audio-4-tts`，将 `voice` 设为 `longanhuan_v4`。
 
 <a id="包内示例提供的模型"></a>
 
@@ -108,9 +108,9 @@ import 'package:aliyun_neonui/neonui.dart';
 
 ## 请求参数
 
-下例使用包内示例的一个模型。需要调整其他字段时，可参考同一整合包的 `example/lib/dashscope_params.dart`。更多参数说明见[Android SDK](qwen-audio-tts-websocket-sdk-android-deab75c7b0d9709a.md)、[iOS SDK](qwen-audio-tts-websocket-sdk-ios-20133baf35bd9806.md)、[HarmonyOS SDK](qwen-audio-tts-websocket-sdk-harmonyos-3937eb409e9f327d.md)。
+需要调整其他字段时，可参考同一整合包的 `example/lib/dashscope_params.dart`。更多参数说明见[Android SDK](qwen-audio-tts-websocket-sdk-android-deab75c7b0d9709a.md)、[iOS SDK](qwen-audio-tts-websocket-sdk-ios-20133baf35bd9806.md)、[HarmonyOS SDK](qwen-audio-tts-websocket-sdk-harmonyos-3937eb409e9f327d.md)。
 
-将 `YOUR_WS_HOST` 替换为相应地域的 WebSocket 主机名，`YOUR_DEVICE_ID` 替换为设备标识，并按所选地域设置 `YOUR_API_KEY`。
+示例使用北京地域。请将 `{WorkspaceId}` 替换为业务空间 ID，并使用该地域的 API Key。将 `YOUR_DEVICE_ID` 替换为设备标识。
 
 <a id="连接参数"></a>
 
@@ -124,7 +124,7 @@ import 'package:aliyun_neonui/neonui.dart';
 {
   "apikey": "YOUR_API_KEY",
   "device_id": "YOUR_DEVICE_ID",
-  "url": "wss://YOUR_WS_HOST/api-ws/v1/inference"
+  "url": "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference"
 }
 ```
 
@@ -138,8 +138,8 @@ import 'package:aliyun_neonui/neonui.dart';
 
 ```json
 {
-  "model": "qwen-audio-3.1-tts-flash",
-  "voice": "longanhuan_v3.1",
+  "model": "qwen-audio-4-tts",
+  "voice": "longanhuan_v4",
   "format": "pcm",
   "enable_audio_decoder": false,
   "sample_rate": 24000,

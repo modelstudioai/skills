@@ -18,6 +18,9 @@ Token Plan API 的错误码与处理方法。
 | 404 | `InvalidAction.NotFound` | Action 或版本不存在。 | 检查 `Action` 和 `Version`；席位接口版本为 `2023-09-30`，其他接口版本为 `2026-02-10`。 |
 | 404 | `InvalidAccessKeyId.NotFound` | AccessKey 不存在。 | 检查 AccessKey ID 是否正确、是否已禁用或删除。 |
 | 400 | `SignatureDoesNotMatch` | 请求签名不匹配。 | 使用 SDK 生成签名，检查签名算法、参数排序和编码。 |
+| 400 | `MissingAccessKeyId` | 请求缺少 AccessKey 鉴权信息，例如未携带 `Authorization` 请求头。 | 补充 `Authorization` 请求头，使用阿里云 AccessKey 进行 ACS3 签名；推荐使用阿里云 SDK 或 OpenAPI Explorer 发起调用。 |
+| 400 | `MissingDate` | 请求缺少日期请求头，该 Action 必须携带 `x-acs-date` 请求头。 | 补充 `x-acs-date` 请求头；推荐使用阿里云 SDK 或 OpenAPI Explorer 发起调用。 |
+| 400 | `InvalidTimeStamp.Format` | `x-acs-date` 日期格式不合法。 | 检查 `x-acs-date` 的格式；推荐使用阿里云 SDK 或 OpenAPI Explorer 发起调用。 |
 | 500 | `InternalError` | 服务端处理异常。 | 记录 `RequestId` 后重试；持续失败时提交工单。 |
 | 200 | `ORG-1003` | 系统预置角色不存在。 | 检查 `RoleCode` 或 `NewRoleCode`，使用接口支持的预置角色。 |
 | 200 | `COMMON-1004` | 参数取值无效，例如 `OrgRoleCode` 取值非法、`SsoSource` 或 `AccountName` 为空。 | 检查参数取值，按对应接口文档传入合法值。 |

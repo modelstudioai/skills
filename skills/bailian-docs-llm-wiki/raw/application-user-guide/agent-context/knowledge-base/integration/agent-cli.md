@@ -14,7 +14,7 @@ source_url: https://help.aliyun.com/zh/model-studio/rag/agent-cli
 
 1.  **Node.js ≥18** —— [下载安装](https://nodejs.org/)
 2.  **知识库服务**。访问[知识库页面](https://bailian.console.aliyun.com/cn-beijing/rag/knowledge/list)。如果页面显示**立即开通**，单击该按钮并等待 1–2 分钟生效。未开通时调用会返回 `403 Forbidden`
-3.  **DashScope API Key** —— 在 [API Key 页](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)创建，格式 `sk-xxx`。注意：`sk-sp-xxx` 是 Coding Plan Key，**不支持**知识库服务
+3.  **DashScope API Key** —— 在 [API Key 页](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)创建，格式 `sk-xxx`。注意：`sk-sp-` 开头的 API Key 是 Token Plan 与 Coding Plan 的套餐专属 API Key，**不支持**知识库服务
 
 <a id="安装-skill"></a>
 

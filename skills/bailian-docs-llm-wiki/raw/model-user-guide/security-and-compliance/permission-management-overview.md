@@ -43,12 +43,12 @@ source_url: https://help.aliyun.com/zh/model-studio/permission-management-overvi
     
     单击头像图标展开账号下拉面板，带有**主账号**标识的条目即为超级管理员账号。
     
--   拥有[AliyunBailianFullAccess](https://help.aliyun.com/zh/ram/developer-reference/aliyunbailianfullaccess) （百炼管理员）系统策略的 [RAM 用户](https://ram.console.aliyun.com/users)（账号）。可在百炼控制台右上角单击头像图标展开账号下拉面板，查看当前登录的RAM用户账号信息。该 RAM 用户可以通过百炼的全局管理菜单（[北京](https://bailian.console.aliyun.com/settings/workspace) | [新加坡](https://bailian.console.aliyun.com/settings/workspace) | [弗吉尼亚](https://bailian.console.aliyun.com/us-east-1/settings/workspace) | [法兰克福](https://bailian.console.aliyun.com/eu-central-1/settings/workspace)），为任意 RAM 用户（包括自己）授权任意**地域**、任意**空间**的几乎所有权限。（仅 [OpenAPI 接口权限](permission-management-overview.md#4adcb2854f9rv) | [中国香港](https://bailian.console.aliyun.com/cn-hongkong/settings/workspace) 需要阿里云主账号可以添加）
+-   拥有[AliyunBailianFullAccess](https://help.aliyun.com/zh/ram/developer-reference/aliyunbailianfullaccess) （百炼管理员）系统策略的 [RAM 用户](https://ram.console.aliyun.com/users)（账号）。可在百炼控制台右上角单击头像图标展开账号下拉面板，查看当前登录的RAM用户账号信息。该 RAM 用户可以通过百炼的全局管理菜单（[北京](https://bailian.console.aliyun.com/settings/workspace) | [新加坡](https://bailian.console.aliyun.com/ap-southeast-1/settings/workspace) | [弗吉尼亚](https://bailian.console.aliyun.com/us-east-1/settings/workspace) | [法兰克福](https://bailian.console.aliyun.com/eu-central-1/settings/workspace) | [日本（东京）](https://bailian.console.aliyun.com/ap-northeast-1/settings/workspace)），为任意 RAM 用户（包括自己）授权任意**地域**、任意**空间**的几乎所有权限。（仅 [OpenAPI 接口权限](permission-management-overview.md#4adcb2854f9rv) | [中国香港](https://bailian.console.aliyun.com/cn-hongkong/settings/workspace) 需要阿里云主账号可以添加）
     
     > [RAM用户](https://help.aliyun.com/zh/ram/user-guide/overview-of-ram-users)是阿里云主账号创建的子账号，用于安全地向团队内成员分配云资源和权限。
     
 
-超级管理员可以使用百炼的全局管理菜单（[北京](https://bailian.console.aliyun.com/settings/workspace) | [新加坡](https://bailian.console.aliyun.com/settings/workspace) | [弗吉尼亚](https://bailian.console.aliyun.com/us-east-1/settings/workspace) | [法兰克福](https://bailian.console.aliyun.com/eu-central-1/settings/workspace) | [中国香港](https://bailian.console.aliyun.com/cn-hongkong/settings/workspace)），进行多业务空间管理。功能包含：
+超级管理员可以使用百炼的全局管理菜单（[北京](https://bailian.console.aliyun.com/settings/workspace) | [新加坡](https://bailian.console.aliyun.com/ap-southeast-1/settings/workspace) | [弗吉尼亚](https://bailian.console.aliyun.com/us-east-1/settings/workspace) | [法兰克福](https://bailian.console.aliyun.com/eu-central-1/settings/workspace) | [日本（东京）](https://bailian.console.aliyun.com/ap-northeast-1/settings/workspace) | [中国香港](https://bailian.console.aliyun.com/cn-hongkong/settings/workspace)），进行多业务空间管理。功能包含：
 
 1.  新建业务空间，管理业务空间名称。
 2.  对所有[业务空间](permission-management-overview.md#dac6676deelh2)进行模型管理、模型限流。
@@ -79,7 +79,7 @@ source_url: https://help.aliyun.com/zh/model-studio/permission-management-overvi
 
 ## 业务空间权限管理
 
-百炼按地理区域划分资源和业务空间，**单个业务空间不能跨地域存在。即使各个地域的默认业务空间，也是不同的空间**。单击前往全局管理菜单（[北京](https://bailian.console.aliyun.com/settings/workspace) | [新加坡](https://bailian.console.aliyun.com/settings/workspace) | [弗吉尼亚](https://bailian.console.aliyun.com/us-east-1/settings/workspace) | [法兰克福](https://bailian.console.aliyun.com/eu-central-1/settings/workspace) | [中国香港](https://bailian.console.aliyun.com/cn-hongkong/settings/workspace)）。
+百炼按地理区域划分资源和业务空间，**单个业务空间不能跨地域存在。即使各个地域的默认业务空间，也是不同的空间**。单击前往全局管理菜单（[北京](https://bailian.console.aliyun.com/settings/workspace) | [新加坡](https://bailian.console.aliyun.com/ap-southeast-1/settings/workspace) | [弗吉尼亚](https://bailian.console.aliyun.com/us-east-1/settings/workspace) | [法兰克福](https://bailian.console.aliyun.com/eu-central-1/settings/workspace) | [日本（东京）](https://bailian.console.aliyun.com/ap-northeast-1/settings/workspace) | [中国香港](https://bailian.console.aliyun.com/cn-hongkong/settings/workspace)）。
 
 同时百炼的业务空间是进行**精细化权限管理**的**最小**管理单元，它可管理：
 
@@ -98,19 +98,21 @@ source_url: https://help.aliyun.com/zh/model-studio/permission-management-overvi
     
     > 默认业务空间无法设置此限制，该空间部署范围内的所有模型均可调用，且无法限流。
     
-    在**模型列表**中，通过**模型调用**列的开关控制模型授权状态，并在**当前空间限流**列分别设置请求数限流值与Token限流值及对应的时间单位（支持 1 秒、2 秒、3 秒、5 秒、10 秒、30 秒、60 秒）。未设置限流时，该空间将共享账号级别的总限流配额。
+    通过全局管理菜单进入[业务空间管理](https://bailian.console.aliyun.com/settings/workspace)页面，在目标业务空间的**操作**列单击**模型权限流控设置**，进入该空间的**模型列表**页面。通过**模型调用**列的开关控制模型授权状态，并在**当前空间限流**列分别设置请求数限流值与Token限流值及对应的时间单位（支持 1 秒、2 秒、3 秒、5 秒、10 秒、30 秒、60 秒）。未设置限流时，该空间将共享账号级别的总限流配额。
+    
+    勾选模型后单击**批量编辑**，可批量修改所选模型的授权与限流。模型列表末行的`授权全部及后续新增模型（仅针对模型调用）`开关用于一键授权当前空间全部模型（含后续新增模型）的模型调用权限。
     
 -   **限制模型训练**：管理某个模型可否在该业务空间进行调优（通过控制台和API）和调优后部署**。**
     
     > 默认业务空间无法设置此限制，所有支持调优的模型均可调优以及调优完成后部署。
     
-    在业务空间的**模型列表**页签中，搜索并找到目标模型，在**模型授权**区域的**模型训练**列中，打开或关闭授权开关即可控制该模型的训练权限。
+    在业务空间的**模型列表**页面中，搜索并找到目标模型，在**模型授权**区域的**模型训练**列中，打开或关闭授权开关即可控制该模型的训练权限。
     
 -   **限制模型部署**：管理某个模型可否在该业务空间**直接部署。**
     
     > 默认业务空间无法设置此限制，所有支持部署的模型均可部署。
     
-    在**模型列表**页签中，**模型授权**区域的**模型部署**列显示各模型的部署授权状态，通过 toggle 开关可将状态切换为**已授权**或**未授权**。
+    在**模型列表**页面中，**模型授权**区域的**模型部署**列显示各模型的部署授权状态，通过 toggle 开关可将状态切换为**已授权**或**未授权**。
     
 -   **用户（账号）控制台权限管理**：管理某个 RAM 用户是否能使用该业务空间**控制台**的功能以及能使用该业务空间控制台的哪些功能。控制台页面权限不影响该用户通过 API Key 调用模型（API Key 的权限由所属业务空间的模型授权决定）。
     
@@ -135,9 +137,9 @@ API Key 的状态随归属用户（账号）操作的变化如下。主账号和
 > -   2026年3月25日前由 RAM 用户创建的 API Key 与 RAM 用户绑定。在 RAM 控制台删除该 RAM 用户时，百炼会同步删除这些 API Key，且不可恢复。删除 RAM 用户前，请确认其名下 API Key 的使用情况；如需保留调用能力，请使用主账号或其他账号重新创建 API Key，并更新业务配置。
 > -   2026年3月25日及之后创建的 API Key 不与 RAM 用户级联。删除 RAM 用户后，这些 API Key 仍然保留并可继续使用。
 
-<table><thead><tr><th><strong>触发操作</strong></th><th><strong>主账号的 API Key</strong></th><th><strong>RAM 账号的 API Key</strong></th></tr></thead><tbody><tr><td><strong>主动删除 API Key</strong></td><td><p>支持（主账号默认具备权限；RAM 用户需具备所属业务空间的 API Key 管理权限）。删除后立即失效，不可恢复。</p></td><td><p>支持（主账号默认具备权限；RAM 用户需具备所属业务空间的 API Key 管理权限）。删除后立即失效，不可恢复。</p></td></tr><tr><td><strong>将账号移出业务空间</strong></td><td><p>—</p></td><td><p>API Key 失效</p><blockquote><p>重新加入业务空间后 API Key 恢复生效</p></blockquote></td></tr><tr><td><p><strong>在</strong><a href="https://ram.console.aliyun.com/roles">RAM 控制台</a><strong>删除账号/角色</strong></p></td><td><p>—</p></td><td><p>2026年3月25日前创建的 API Key：同步删除，不可恢复。</p><p>2026年3月25日及之后创建的 API Key：不受影响，继续有效。</p></td></tr><tr><td><strong>为 API Key 设置 IP 访问白名单</strong></td><td><p>全部地域的 API Key 均支持设置。</p></td><td><p>全部地域的 API Key 均支持设置。</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>触发操作</strong></th><th><strong>主账号的 API Key</strong></th><th><strong>RAM 账号的 API Key</strong></th></tr></thead><tbody><tr><td><strong>主动删除 API Key</strong></td><td><p>支持（主账号默认具备权限；RAM 用户需具备所属业务空间的 API Key 管理权限）。删除后立即失效，不可恢复。</p></td><td><p>支持（主账号默认具备权限；RAM 用户需具备所属业务空间的 API Key 管理权限）。删除后立即失效，不可恢复。</p></td></tr><tr><td><strong>将账号移出业务空间</strong></td><td><p>—</p></td><td><p>API Key 失效</p><blockquote><p>重新加入业务空间后 API Key 恢复生效</p></blockquote></td></tr><tr><td><p><strong>在</strong><a href="https://ram.console.aliyun.com/users">RAM 控制台</a><strong>删除账号/角色</strong></p></td><td><p>—</p></td><td><p>2026年3月25日前创建的 API Key：同步删除，不可恢复。</p><p>2026年3月25日及之后创建的 API Key：不受影响，继续有效。</p></td></tr><tr><td><strong>为 API Key 设置 IP 访问白名单</strong></td><td><p>全部地域的 API Key 均支持设置。</p></td><td><p>全部地域的 API Key 均支持设置。</p></td></tr></tbody></table>
 
-**管理 API Key**：在百炼控制台左侧导航栏中选择**账号管理**，找到目标 RAM 用户并单击**权限管理**，为该用户添加 API Key 权限。赋予对应 RAM 用户**创建、删除、查看该空间下所有 API Key**的权限。
+**管理 API Key**：在百炼控制台左侧导航栏中选择[账号管理](user-management.md)，找到目标 RAM 用户并单击**权限管理**，为该用户添加 API Key 权限。赋予对应 RAM 用户**创建、删除、查看该空间下所有 API Key**的权限。
 
 在**编辑权限**弹窗中，切换到**其他**页签，勾选**API Key**即可。
 
@@ -258,7 +260,7 @@ RAM 用户默认无权查看阿里云账单和购买阿里云预付费产品，�
 > 需要 阿里云账号（主账号）或具备[AliyunRAMFullAccess](https://help.aliyun.com/zh/ram/developer-reference/aliyunramfullaccess)系统策略的 RAM 用户操作。
 
 1.  前往 [RAM 控制台](https://ram.console.aliyun.com/users)，为 RAM 用户添加 [AliyunBailianFullAccess](https://help.aliyun.com/zh/ram/developer-reference/aliyunbailianfullaccess) （百炼管理员）权限和 [AliyunBSSOrderAccess](https://help.aliyun.com/zh/user-center/ram-policies-for-billing-management#h3-jp4-73a-2wi)（购买阿里云预付费产品）权限。
-2.  设置完成后即可通过百炼的全局管理菜单（[北京](https://bailian.console.aliyun.com/settings/workspace) | [新加坡](https://bailian.console.aliyun.com/settings/workspace) | [弗吉尼亚](https://bailian.console.aliyun.com/us-east-1/settings/workspace) | [法兰克福](https://bailian.console.aliyun.com/eu-central-1/settings/workspace) | [中国香港](https://bailian.console.aliyun.com/cn-hongkong/settings/workspace)），为任意 RAM 用户（包括自己）授权任意**地域**、任意**空间**的任意权限，并购买百炼的预付费产品。
+2.  设置完成后即可通过百炼的全局管理菜单（[北京](https://bailian.console.aliyun.com/settings/workspace) | [新加坡](https://bailian.console.aliyun.com/ap-southeast-1/settings/workspace) | [弗吉尼亚](https://bailian.console.aliyun.com/us-east-1/settings/workspace) | [法兰克福](https://bailian.console.aliyun.com/eu-central-1/settings/workspace) | [日本（东京）](https://bailian.console.aliyun.com/ap-northeast-1/settings/workspace) | [中国香港](https://bailian.console.aliyun.com/cn-hongkong/settings/workspace)），为任意 RAM 用户（包括自己）授权任意**地域**、任意**空间**的任意权限，并购买百炼的预付费产品。
 
 <a id="设置业务空间管理员"></a>
 
@@ -281,12 +283,12 @@ RAM 用户默认无权查看阿里云账单和购买阿里云预付费产品，�
 
 1.  若不使用**默认业务空间**，需保证业务空间已经为特定模型开通了[模型调用](permission-management-overview.md)权限。（需要超级管理员操作）
     
-2.  **若需要通过百炼的控制台调用**，需要在百炼控制台左侧导航栏中选择**账号管理**，找到目标 RAM 用户并单击**权限管理**，为该用户添加：（需要超级管理员或业务空间管理员操作）
+2.  **若需要通过百炼的控制台调用**，需要在百炼控制台左侧导航栏中选择[账号管理](user-management.md)，找到目标 RAM 用户并单击**权限管理**，为该用户添加：（需要超级管理员或业务空间管理员操作）
     
     1.  **模型体验-操作** 权限，用于在控制台上调用模型。
     2.  **批量推理-操作** 权限，用于支持 [批量推理](../model-high-speed-inference/batch-inference.md)功能。
     3.  **模型监控-操作** 权限，用于查看模型调用、评测的 Token 消耗量。
-3.  **若需要通过百炼的 API 调用，**需要为 RAM 用户在对应业务空间创建或分配 API Key，更多细节请参考本文的：[API Key 权限](permission-management-overview.md#f2704153a055r)。（需要超级管理员或业务空间管理员操作）
+3.  **若需要通过百炼的 API 调用，**需要为 RAM 用户在对应业务空间创建或分配 API Key，创建方法参见[获取与配置 API Key](../../model-api-reference/preparations/get-api-key.md)，更多细节请参考本文的：[API Key 权限](permission-management-overview.md#f2704153a055r)。（需要超级管理员或业务空间管理员操作）
     
 
 <a id="设置控制台模型调优权限"></a>
@@ -302,7 +304,7 @@ RAM 用户默认无权查看阿里云账单和购买阿里云预付费产品，�
     1.  **模型体验-操作** 权限，用于在控制台上调用调优后的模型。
     2.  **模型调优-操作** 权限。
     3.  **我的模型-操作** 权限，用于管理调优完成后的模型快照。
-    4.  **模型部署-操作** 权限，用于部署调优后的模型，模型部署后才能调用、评测。
+    4.  **专属部署-操作** 权限，用于部署调优后的模型，模型部署后才能调用、评测。
     5.  **模型评测-操作** 权限。
     6.  **数据管理-操作** 权限，用于管理调优数据集。
     7.  **模型监控-操作** 权限，用于查看模型调用、评测的 Token 消耗量。
@@ -314,7 +316,7 @@ RAM 用户默认无权查看阿里云账单和购买阿里云预付费产品，�
 ### 设置 API 模型调优权限
 
 1.  若不使用**默认业务空间**，需保证业务空间为特定模型开通了[模型调优（训练）](permission-management-overview.md)权限。（需要超级管理员操作）
-2.  为 RAM 用户在对应业务空间创建或分配 API Key，更多细节请参考本文的：[API Key 权限](permission-management-overview.md#f2704153a055r)。（需要超级管理员或业务空间管理员操作）
+2.  为 RAM 用户在对应业务空间创建或分配 API Key，创建方法参见[获取与配置 API Key](../../model-api-reference/preparations/get-api-key.md)，更多细节请参考本文的：[API Key 权限](permission-management-overview.md#f2704153a055r)。（需要超级管理员或业务空间管理员操作）
 
 <a id="常见问题"></a>
 

@@ -51,7 +51,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-webrtc-acces
 
 ## 运行浏览器示例
 
-示例使用 Responses 模式。准备 Node.js 20 或以上版本，在一个空目录下执行 `npm install ws`，并将百炼 API Key 配置到 `DASHSCOPE_API_KEY`。将 [WebSocket 接入](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md) 中填写业务空间 ID 后的请求地址复制到下面的 `UPSTREAM_URL`。
+示例使用华北2（北京）的接入地址，调用 qwen-audio-4-live，采用 Responses 模式。准备 Node.js 20 或以上版本，在一个空目录下执行 `npm install ws`，并将百炼 API Key 配置到 `DASHSCOPE_API_KEY`。将 [WebSocket 接入](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md) 中填写业务空间 ID 后的请求地址（保留 `?model=qwen-audio-4-live`）复制到下面的 `UPSTREAM_URL`。
 
 <a id="创建应用服务端"></a>
 
@@ -69,7 +69,7 @@ import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import WebSocket, { WebSocketServer } from "ws";
 
-const UPSTREAM_URL = "粘贴填写业务空间 ID 后的 WebSocket 请求地址";
+const UPSTREAM_URL = "wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-4-live";
 const apiKey = process.env.DASHSCOPE_API_KEY;
 const localOrigin = "http://localhost:8000";
 if (!apiKey) throw new Error("请设置 DASHSCOPE_API_KEY");
@@ -245,6 +245,7 @@ async function startWebRTC(control, audio, onTranscript, onConnected, onError) {
         if (id) seenTranscripts.add(id);
         onTranscript(message);
       } else if (message.type === "session.closed" && fromWebSocket) {
+        console.log("最终用量", message.usage);
         finish();
       } else if (message.type === "error") {
         throw new Error(message.error?.message || "会话失败");
@@ -310,7 +311,8 @@ async function startWebRTC(control, audio, onTranscript, onConnected, onError) {
       type: "session.update",
       event_id: crypto.randomUUID(),
       session: {
-        model: "qwen-audio-4.0-realtime-preview",
+        model: "beta",
+        voice: "zhixia",
         modalities: ["text", "audio"],
         delegation: { type: "responses", responses: { model: "qwen3.8-flash" } },
         transport: { type: "rtc", sdp }
@@ -328,7 +330,7 @@ async function startWebRTC(control, audio, onTranscript, onConnected, onError) {
     track.enabled = false;
     try {
       control.send(JSON.stringify({ type: "session.close", event_id: crypto.randomUUID() }));
-      closeTimer = setTimeout(finish, 8000);
+      closeTimer = setTimeout(() => fail(new Error("等待 session.closed 超时")), 8000);
     } catch (error) {
       fail(error);
     }
@@ -380,4 +382,4 @@ startButton.onclick = () => {
 
 业务接入见[任务委派与工具](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-delegation)。请求和返回字段见[客户端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md)与[服务端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-server-events.md)。
 
-点击**结束**，示例调用 `closeSession()` 发送 `session.close`。收到 `session.closed` 后停止音频采集并关闭连接。
+点击**结束**，示例调用 `closeSession()` 发送 `session.close`。收到 `session.closed` 后记录最终用量，停止音频采集并关闭连接。若会话进入待机，请保留上行音轨，让用户可以用语音唤醒会话。

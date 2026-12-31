@@ -382,7 +382,7 @@ rollout_runtime = FunctionComponentRuntime(
 **四角关系：cpu × memory\_size × concurrency × capacity**
 
 -   单实例吞吐 = `concurrency`（受 cpu / memory\_size 承载力约束）
--   集群吞吐 = `concurrency × capacity`（Rollout 阶段有效并发上限）
+-   集群吞吐 = `concurrency × capacity`（函数侧并发能力）
 -   FC 系统默认（`memory_size=10MB / concurrency=2 / capacity=10`）**生产必须改**：`memory_size ≥ 4096` / `disk_size ≥ 512`
 -   `capacity` 是初始实例数，与 `min_capacity / max_capacity` 形成弹性区间
 
@@ -403,8 +403,10 @@ rollout_runtime = FunctionComponentRuntime(
 
 **并发估算公式**：
 
+-   训练并行的最大 Rollout 数 = `min(8 × max_concurrent_sessions, batch_size × n_rollouts)`（后一项为单个训练步的 Rollout 总数）
+-   `max_concurrent_sessions` 为训练超参数，取 0 表示不限制，此时上限为 `batch_size × n_rollouts`；参数说明见[Agent 框架行为](rl-training-config-monitoring.md#hp-agent-behavior)与[批次与采样](rl-training-config-monitoring.md#hp-batch-sampling)；qwen3.5-flash-2026-02-23 的超参组不含此参数，无法通过该参数调整上限
 -   `目标并发 ≈ batch_size × n_rollouts × 单次 Rollout 平均耗时(s) / 期望单 step 耗时(s)`（同时处于 in-flight 的 Rollout 请求数）
--   反推 `concurrency × capacity ≥ 目标并发 × 1.2 缓冲`
+-   反推 `concurrency × capacity ≥ 目标并发 × 1.2 缓冲`；目标并发高于训练并行的最大 Rollout 数时，以该上限为准
 
 <a id="训练超参数"></a>
 
@@ -412,7 +414,7 @@ rollout_runtime = FunctionComponentRuntime(
 
 ### 训练超参数
 
-RL 训练超参由服务端超参组统一定义：qwen3.5-9b 对应 qwen-rl-v1；35B 系列中 qwen3.6-flash-2026-04-16 与 qwen3.6-35b-a3b 对应 qwen-rl-m35b-v1 完整组，qwen3.5-flash-2026-02-23 使用参数较少的精简超参组（不含 SAPO 温度、重要性采样裁剪、off-policy 控制等参数）。qwen-rl-v1 与完整组绝大部分参数一致，差异集中在 MoE 并行参数（仅完整组提供）。提交时按所选模型自动匹配超参组，无需指定组名。
+RL 训练超参由服务端超参组统一定义：qwen3.5-9b 对应 qwen-rl-v1；35B 系列中 qwen3.6-flash-2026-04-16 与 qwen3.6-35b-a3b 对应 qwen-rl-m35b-v1 完整组，qwen3.5-flash-2026-02-23 使用参数较少的精简超参组（不含 SAPO 温度、重要性采样裁剪、off-policy 控制等参数）。qwen-rl-v1 与完整组绝大部分参数一致，差异集中在 MoE 并行参数与 `ignore_tool_argument_key_order`（仅完整组提供）。提交时按所选模型自动匹配超参组，无需指定组名。
 
 > **说明**
 >
@@ -420,9 +422,9 @@ RL 训练超参由服务端超参组统一定义：qwen3.5-9b 对应 qwen-rl-v1�
 
 提交任务时无需传入全部超参，未传入的参数由服务端自动补全或按训练框架默认值执行；`clip_ratio_low`、`tau_pos`、`tau_neg`、`actor_max_token_len_per_gpu`、`log_prob_max_token_len_per_gpu` 及显存与重计算组的多数参数不在任务详情中回显。qwen3.5-flash-2026-02-23 例外：该模型须显式传入 `nnodes_rollout`（取值见下方推荐训练配置表）。
 
-控制台暂不支持创建强化学习任务，超参配置与任务提交通过 SDK 完成。服务端超参组将 `n_epochs`、`learning_rate`、`batch_size`（35B 完整组另含 `expert_model_parallel_size`）标记为基础参数，其余为高级参数。
+控制台暂不支持创建强化学习任务，超参配置与任务提交通过 SDK 完成。服务端超参组将 `n_epochs`、`learning_rate`、`batch_size` 标记为基础参数，35B 系列另含 `expert_model_parallel_size`；qwen3.5-flash-2026-02-23 还将节点数、GPU 数、并行度、推理显存占比等资源规格参数标记为基础参数，其余为高级参数。
 
-参数按功能分为 8 组：算法与优化、批次与采样、序列长度、学习率与调度、评估与保存、分布式并行与资源、Agent 框架行为、显存与重计算。
+参数按功能分为 8 组：算法与优化、批次与采样、序列长度、学习率与调度、评估与保存、分布式并行与资源、Agent 框架行为、显存与重计算。下表以 qwen3.5-9b 与 35B 完整组的超参组为基准，qwen3.5-flash-2026-02-23 的超参组不含其中部分参数（如 `use_kl_loss`、`val_batch_size` 及显存与重计算整组）；该模型可配置的参数以[查询超参数定义](../../../../_short/create-fine-tuning-job-api-ec89a5612f9a9ba9.md#txt-hp-params-h2)接口返回的清单为准。
 
 <a id="算法与优化"></a>
 
@@ -432,7 +434,7 @@ RL 训练超参由服务端超参组统一定义：qwen3.5-9b 对应 qwen-rl-v1�
 
 | 参数 | 简介 |
 | --- | --- |
-| algorithm | RL 训练算法（grpo / dapo / gspo / sapo / cispo），选型建议见「算法选型」 |
+| algorithm | RL 训练算法（grpo / dapo / gspo / sapo / cispo），选型建议见「算法选型」；qwen3.5-flash-2026-02-23 仅支持 grpo / dapo / gspo |
 | use\_kl\_loss | 是否在损失中加入 KL 正则项，约束策略不偏离参考模型过远 |
 | kl\_loss\_coef | KL 损失系数，越大对参考模型的约束越强 |
 | clip\_ratio\_high | 重要性采样比上界裁剪幅度，与 clip\_ratio\_low 配合控制策略更新幅度 |
@@ -491,7 +493,7 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 | 参数 | 简介 |
 | --- | --- |
 | eval\_steps | 每隔多少训练步执行一次评估 |
-| save\_strategy | checkpoint 保存策略，当前仅支持按步数保存 |
+| save\_strategy | checkpoint 保存策略：steps 按步数保存，epoch 按训练轮次保存；qwen3.5-9b 与 35B 完整组当前仅支持 steps，qwen3.5-flash-2026-02-23 支持两种 |
 | save\_steps | 每隔多少训练步保存一次 checkpoint |
 | save\_total\_limit | 最多保留的 checkpoint 数，超出后删除最旧 |
 | val\_batch\_size | 验证阶段的批次大小，默认 512，未传入时由服务端自动补全 |
@@ -509,16 +511,16 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 | tensor\_model\_parallel\_size | 训练张量模型并行度（TP，1 / 2 / 4 / 8） |
 | pipeline\_model\_parallel\_size | 训练流水线模型并行度（PP，1 / 2 / 4 / 8） |
 | sequence\_parallel\_size | Context Parallel（CP）并行度（1 / 2 / 4 / 8），沿序列切分、分摊长序列显存 |
-| expert\_model\_parallel\_size | MoE 专家模型并行度（EP，1 / 2 / 4 / 8 / 16 / 32 / 64 / 128），须整除模型专家数，仅 35B 系列提供 |
+| expert\_model\_parallel\_size | MoE 专家模型并行度（EP，1 / 2 / 4 / 8 / 16 / 32 / 64 / 128；qwen3.5-flash-2026-02-23 最高为 8），须整除模型专家数，仅 35B 系列提供 |
 | nnodes\_rollout | 推理（rollout）节点数（1 / 2 / 4 / 8） |
 | n\_gpus\_rollout | 每推理节点 GPU 数（1 / 2 / 4 / 8），推理总卡数 = nnodes\_rollout × n\_gpus\_rollout |
 | inference\_tensor\_parallel\_size | 推理引擎张量并行度（1 / 2 / 4 / 8） |
-| inference\_expert\_parallel\_size | 推理引擎专家并行度（1 / 2 / 4 / 8 / 16），仅 35B 系列提供 |
+| inference\_expert\_parallel\_size | 推理引擎专家并行度（1 / 2 / 4 / 8 / 16），仅 qwen3.6-flash-2026-04-16 与 qwen3.6-35b-a3b 提供 |
 | inference\_gpu\_memory\_utilization | 推理引擎 GPU 显存占用比例（KV cache 等），越大吞吐越高但 OOM 风险越大 |
 
 **参数约束**（提交时服务端会校验以下组合，以实际校验结果为准）：
 
--   `batch_size` 须在 \[8, 2048\] 内且为 8 的倍数；`ppo_mini_batch_size` 须在 \[1, 256\] 内；`max_length` / `max_prompt_length` 须在 \[128, 131072\] 内
+-   `batch_size` 须在 \[8, 2048\] 内且为 8 的倍数；`ppo_mini_batch_size` 须在 \[1, 256\] 内；`max_length` / `max_prompt_length` 须在 \[128, 131072\] 内（qwen3.5-flash-2026-02-23 的 `max_prompt_length` 上限为 16384）
 -   `batch_size = N × ppo_mini_batch_size`（N 为正整数）；`batch_size`、`n_rollouts`、`ppo_mini_batch_size` 之间须满足整除关系，保证 mini-batch 均匀切分到各数据并行 worker
 -   `max_length` ≥ `max_prompt_length`，两者增大都会显著增加显存占用
 -   `actor_max_token_len_per_gpu`、`log_prob_max_token_len_per_gpu` 均须满足：该参数 × `sequence_parallel_size` ≥ `max_length`；`optimizer_offload_fraction` 须在 \[0, 1\] 内
@@ -540,8 +542,8 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 | 参数 | 简介 |
 | --- | --- |
 | enable\_last\_assistant\_rollback | Agent 框架 rollout 生成时是否启用最后一条 assistant 消息的回滚，true 表示开启；默认开启 |
-| ignore\_tool\_argument\_key\_order | 是否在比较工具调用参数时忽略 JSON 对象键的顺序，避免因键顺序不同将语义相同的参数判定为不一致；默认关闭 |
-| max\_concurrent\_sessions | 每个 framework worker 的 runner 同时执行的 rollout session 数，默认 128，0 表示不限制，未传入时由服务端自动补全 |
+| ignore\_tool\_argument\_key\_order | 是否在比较工具调用参数时忽略 JSON 对象键的顺序，避免因键顺序不同将语义相同的参数判定为不一致；默认关闭；qwen3.5-9b 与 qwen3.5-flash-2026-02-23 的超参组不含此参数 |
+| max\_concurrent\_sessions | 每个 framework worker 的 runner 同时执行的 rollout session 数，默认 128，0 表示不限制，未传入时由服务端自动补全；大于 0 时，该参数参与训练并行最大 Rollout 数的计算，估算方式见[FC Runtime 调优深化](rl-training-config-monitoring.md#547vvx6sgmydz)；qwen3.5-flash-2026-02-23 的超参组不含此参数 |
 
 <a id="显存与重计算"></a>
 
@@ -553,13 +555,13 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 
 | 参数 | 简介 |
 | --- | --- |
-| actor\_max\_token\_len\_per\_gpu | actor 侧单卡单批次最大 token 数，范围 \[128, 16384\]，默认 16384；未传入时不补全、不在任务详情中回显 |
+| actor\_max\_token\_len\_per\_gpu | actor 侧单卡单批次最大 token 数，范围 \[1, 2147483647\]，默认 16384；未传入时不补全、不在任务详情中回显 |
 | log\_prob\_max\_token\_len\_per\_gpu | log\_prob 计算侧单卡单批次最大 token 数，范围 \[128, 32768\]，默认 32768；回显行为同上 |
 | optimizer\_cpu\_offload | 是否将优化器状态卸载到 CPU 以减少 GPU 显存占用，取值 true / false，默认开启 |
 | optimizer\_offload\_fraction | 卸载到 CPU 的优化器状态比例，范围 \[0, 1\]，默认 1.0 |
 | mcore\_optimizer\_offload | 退出训练阶段时卸载引擎管理的优化器状态、进入训练阶段时再加载，默认开启，未传入时由服务端自动补全 |
 | mcore\_param\_offload | 训练闲置时将模型参数移至 CPU、释放 GPU 梯度缓冲区，默认开启，未传入时由服务端自动补全 |
-| recompute\_granularity | 激活值重计算粒度：full 全层重计算显存占用最低，selective 选择性重计算兼顾速度与显存，默认 full |
+| recompute\_granularity | 激活值重计算粒度（full / selective / null）：full 全层重计算显存占用最低，selective 选择性重计算兼顾速度与显存；默认 full |
 | recompute\_method | 重计算方式：uniform 均匀划分 Transformer 层，block 按流水线阶段指定层数，默认 uniform |
 | recompute\_modules | selective 粒度下需重计算的模块，以 JSON 字符串传入数组（如 '\["core\_attn"\]'），默认 '\["core\_attn"\]' |
 | recompute\_num\_layers | 每个重计算单元参与重计算的 Transformer 层数，默认 1 |
@@ -580,7 +582,7 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 
 #### 16k 上下文
 
-各模型上下文为 16k，按下表配置提交即可（表中未列出的超参无需传入）；需要 128k 上下文时切换页签：
+各模型上下文为 16k，按下表配置提交即可（表中未列出的超参无需传入；`inference_expert_parallel_size` 仅 qwen3.6-flash-2026-04-16 与 qwen3.6-35b-a3b 提供）；需要 128k 上下文时切换页签：
 
 | 参数 | qwen3.5-9b | 35B 系列（含 flash） |
 | --- | --- | --- |
@@ -618,7 +620,7 @@ Rollout 生成侧的采样参数（`temperature`、`top_p` 等）不在上表超
 
 > **说明**
 >
-> 9b 模型无 MoE 相关并行参数（表中以 - 表示，`inference&#95;gpu&#95;memory&#95;utilization` 以 - 表示无需传入）。`n&#95;gpus&#95;rollout` 与 `n&#95;gpus&#95;training` 保持 8 不变（2×8 + 4×8 = 48）；mtu\_capacity 为 48，提交时 resources 中的训练单元数量须相应调整。flash 系列（qwen3.6-flash-2026-04-16 / qwen3.5-flash-2026-02-23）需要 128k 上下文时，可参照 qwen3.6-35b-a3b 列配置。
+> 9b 模型无 MoE 相关并行参数（表中以 - 表示，`inference&#95;gpu&#95;memory&#95;utilization` 以 - 表示无需传入）。`n&#95;gpus&#95;rollout` 与 `n&#95;gpus&#95;training` 保持 8 不变（2×8 + 4×8 = 48）；mtu\_capacity 为 48，提交时 resources 中的训练单元数量须相应调整。qwen3.6-flash-2026-04-16 需要 128k 上下文时，可参照 qwen3.6-35b-a3b 列配置；qwen3.5-flash-2026-02-23 的 `max_prompt_length` 上限为 16384，不可照搬该列取值。
 
 > **重要**
 >
@@ -661,7 +663,7 @@ hyper_parameters = {
 
 ### 算法选型：GSPO / GRPO / DAPO / SAPO / CISPO
 
-服务端默认算法为 grpo（未指定 algorithm 时自动生效），作为保守基线适合入门与短回复场景；长序列、MoE 场景建议显式指定 gspo（通用推荐）；其余切换需带明确动机（复现 / 长 CoT / 收敛异常）。本文代码示例统一显式指定 gspo；首次跑通直接使用默认 grpo 亦可。
+服务端默认算法为 grpo（未指定 algorithm 时自动生效），作为保守基线适合入门与短回复场景；长序列、MoE 场景建议显式指定 gspo（通用推荐）；其余切换需带明确动机（复现 / 长 CoT / 收敛异常）。本文代码示例统一显式指定 gspo；首次跑通直接使用默认 grpo 亦可。qwen3.5-flash-2026-02-23 仅支持 grpo / dapo / gspo，下文 SAPO 与 CISPO 相关内容不适用于该模型。
 
 -   **GRPO**（DeepSeekMath 2024）：**Token 级**重要性采样 + 组内相对优势，去 critic
 -   **GSPO**（Qwen 2025，**通用推荐**）：**Sequence 级**重要性采样，方差更低，长序列训练稳定性更优
@@ -763,7 +765,7 @@ SAPO / CISPO 的裁剪机制（平滑门控 / IS 权重截断）与上表三个�
 | P3 KL 爆炸 | kl\_loss\_coef ↑ | × 5~10 | 降 lr |
 | KL ≈ 0、不学 | 查 Reward 区分度（本地 test\_functions 零成本） | — | 同 P1：数据 / lr 排查 |
 | P4 熵崩塌 | clip\_ratio\_high ↑ | 0.2 → 0.28 | 切 DAPO 或 n\_rollouts ↑ |
-| Rollout 慢 | n\_rollouts ↓ / max\_length 收紧 | — | 加 n\_gpus\_rollout（见高级并行）或 FC 并发（见 FC 调优） |
+| Rollout 慢 | n\_rollouts ↓ / max\_length 收紧 | — | 加 n\_gpus\_rollout（见高级并行）或 FC 并发（见[FC Runtime 调优深化](rl-training-config-monitoring.md#547vvx6sgmydz)） |
 | OOM（训练侧） | ppo\_mini\_batch\_size ↓ | × 0.5 | max\_length ↓ / tensor\_mp ↑（见高级并行；Rollout 侧 OOM 亦见该节） |
 | P9 截断率高 | max\_length ↑ | \+ 2048 | 查 max\_prompt\_length |
 | P6 过拟合 | 止损选点：按验证指标选较早 Checkpoint 发布 | — | 下次实验 n\_epochs 降至 1~2 |

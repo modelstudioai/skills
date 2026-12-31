@@ -12,19 +12,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-code-interpreter
 
 ## 使用方式
 
-代码解释器功能支持三种调用方式，启用参数有所不同：
-
-> Chat Completions API 和 DashScope 仅支持 `qwen3.5-plus` 和 `qwen3-max`（思考模式）。
-
-<a id="sec-tabs"></a>
-
-<a id="openai-兼容-responses-api"></a>
-
-<a id="openai-兼容-responses-api-h4"></a>
-
-#### OpenAI 兼容-Responses API
-
-通过 `tools` 参数启用代码解释器功能，需添加 `code_interpreter` 工具。
+调用 Responses API 时，开启思考模式并在 `tools` 中添加 `code_interpreter`。
 
 <a id="code-block"></a>
 
@@ -44,72 +32,7 @@ response = client.responses.create(
 print(response.output_text)
 ```
 
-<a id="openai-兼容-chat-completions-api"></a>
-
-<a id="openai-兼容-chat-completions-api-h4"></a>
-
-#### OpenAI 兼容-Chat Completions API
-
-在 API 请求中传入 `enable_code_interpreter: true` 即可启用代码解释器。
-
-<a id="code-block-2"></a>
-
-```python
-# 导入依赖与创建客户端...
-completion = client.chat.completions.create(
-    # 需使用支持代码解释器的模型
-    model="qwen3.5-plus",
-    messages=[{"role": "user", "content": "123的21次方是多少？"}],
-    # 由于 enable_code_interpreter 非 OpenAI 标准参数，使用 Python SDK 需要通过 extra_body 传入（使用Node.js SDK 需作为顶层参数传入）
-    extra_body={
-        "enable_code_interpreter": True,
-        # 代码解释器功能仅支持思考模式调用
-        "enable_thinking": True,
-    },
-    # 仅支持流式输出调用
-    stream=True
-)
-```
-
-> Chat Completions API 无法获取代码解释器运行的代码信息，如需获取请使用 Responses API 或 DashScope 协议。
-
-<a id="dashscope"></a>
-
-<a id="dashscope-h4"></a>
-
-#### DashScope
-
-在 API 请求中设置 `enable_code_interpreter` 为`true`即可启用代码解释器。
-
-<a id="code-block-3"></a>
-
-```python
-import os
-import dashscope
-
-# 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的region取值不同。
-client = dashscope.Client(
-    # 若没有配置环境变量，请用百炼API Key将下行替换为：api_key="sk-xxx"
-    # 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    workspace="{WorkspaceId}",
-    region="cn-beijing",
-)
-response = client.multimodal.chat.create(
-    model="qwen3.5-plus",
-    messages=[{"role": "user", "content": "123的21次方是多少？"}],
-    # 通过 enable_code_interpreter 参数开启代码解释器
-    parameters={"enable_code_interpreter": True},
-    # 代码解释器功能仅支持思考模式
-    enable_thinking=True,
-    # 仅支持流式输出调用
-    stream=True
-)
-```
-
-代码解释器运行的代码将通过`tool_info`字段返回。
-
-启用后，模型将分阶段处理请求：
+模型按需调用代码解释器。调用过程分为以下几个阶段。
 
 1.  **思考**：模型分析用户请求，并生成解决问题的思路和步骤。
 2.  **代码执行**：模型生成并执行 Python 代码。
@@ -118,10 +41,7 @@ response = client.multimodal.chat.create(
 
 > 第二步和第三步可能循环执行多次。
 
-不同 API 返回的字段有所差异：
-
--   Responses API：思考内容通过 output 中 type="reasoning" 的对象返回，代码执行通过 type="code\_interpreter\_call" 返回，回复通过 type="message" 返回。
--   Chat Completions API / DashScope：思考内容通过 reasoning\_content 字段返回，回复通过 content 字段返回。DashScope 额外支持 tool\_info 字段返回代码内容。
+在 `output` 数组中，`type` 为 `reasoning`、`code_interpreter_call` 和 `message` 的条目分别包含思考内容、代码执行信息和回复。
 
 <a id="支持的模型"></a>
 
@@ -133,10 +53,11 @@ response = client.multimodal.chat.create(
 
 ## 支持的模型
 
-支持 Qwen3.5 及后续版本中的 Max、Plus、Flash 和开源模型（qwen3.6-27b 除外）。
-
--   DeepSeek：deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-flash-0731
--   Kimi：kimi-k3.1-pro
+| 模型系列 | 支持的模型 |
+| --- | --- |
+| 千问 | Qwen3.5 及后续版本中的 Max、Plus、Flash 和开源模型（`qwen3.6-27b` 除外） |
+| DeepSeek | `deepseek-v4.1-flash-1017`<br>`deepseek-v4.1-flash-1214`<br>`deepseek-v4-flash-0731` |
+| Kimi | `kimi-k3.1-pro`（阿里云百炼部署） |
 
 <a id="快速开始"></a>
 
@@ -252,7 +173,7 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 
 ###### 响应示例
 
-<a id="code-block-4"></a>
+<a id="code-block-2"></a>
 
 ```text
 ====================回复内容====================
@@ -272,7 +193,7 @@ ResponseUsage(input_tokens=1160, input_tokens_details=InputTokensDetails(cached_
 
 以下示例使用 OpenAI Python SDK，演示如何在流式响应中解析 API 返回的数据。
 
-<a id="code-block-5"></a>
+<a id="code-block-3"></a>
 
 ```python
 import os
@@ -349,14 +270,8 @@ if final_response and final_response.usage:
 
 ## 注意事项
 
--   代码解释器与 [Function Calling](qwen-function-calling.md) 互斥，不可同时启用。
-    
-    > 同时启用会报错。
-    
 -   启用代码解释器后，单次请求会触发多次模型推理，`usage` 字段汇总所有调用的 Token 消耗。
-    
 -   大模型在进行精确数值计算（如时间戳转换、日期格式化、复杂数学运算等）时可能产生偏差。建议在涉及精确计算的场景下启用代码解释器，由 Python 代码完成计算，以确保结果准确。
-    
 
 <a id="计费说明"></a>
 

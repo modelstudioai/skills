@@ -70,7 +70,7 @@
 - [agent development light application billing document](guides/agent-development-light-application-billing-document.md) — 11 篇源文档
 - [agent development light application guidelines for use](guides/agent-development-light-application-guidelines-for-use.md) — 10 篇源文档
 - [agent development light application update announcement](guides/agent-development-light-application-update-announcement.md) — 19 篇源文档
-- [agent development llm application](guides/agent-development-llm-application.md) — 58 篇源文档
+- [agent development llm application](guides/agent-development-llm-application.md) — 56 篇源文档
 - [agent development managed agents](guides/agent-development-managed-agents.md) — 40 篇源文档
 - [agent development miaobi and miaoce best practices](guides/agent-development-miaobi-and-miaoce-best-practices.md) — 9 篇源文档
 - [agent development miaobi miaoce shenjiao](guides/agent-development-miaobi-miaoce-shenjiao.md) — 40 篇源文档
@@ -114,11 +114,11 @@
 - [get started with models model list audio understanding](guides/get-started-with-models-model-list-audio-understanding.md) — 2 篇源文档
 - [get started with models model list decision](guides/get-started-with-models-model-list-decision.md) — 2 篇源文档
 - [get started with models model list embedding reranking](guides/get-started-with-models-model-list-embedding-reranking.md) — 18 篇源文档
-- [get started with models model list image generation](guides/get-started-with-models-model-list-image-generation.md) — 48 篇源文档
+- [get started with models model list image generation](guides/get-started-with-models-model-list-image-generation.md) — 49 篇源文档
 - [get started with models model list omni](guides/get-started-with-models-model-list-omni.md) — 8 篇源文档
-- [get started with models model list speech recognition](guides/get-started-with-models-model-list-speech-recognition.md) — 21 篇源文档
-- [get started with models model list speech synthesis](guides/get-started-with-models-model-list-speech-synthesis.md) — 20 篇源文档
-- [get started with models model list speech to speech](guides/get-started-with-models-model-list-speech-to-speech.md) — 9 篇源文档
+- [get started with models model list speech recognition](guides/get-started-with-models-model-list-speech-recognition.md) — 23 篇源文档
+- [get started with models model list speech synthesis](guides/get-started-with-models-model-list-speech-synthesis.md) — 21 篇源文档
+- [get started with models model list speech to speech](guides/get-started-with-models-model-list-speech-to-speech.md) — 10 篇源文档
 - [get started with models model list text generation](guides/get-started-with-models-model-list-text-generation.md) — 1 篇源文档
 - [get started with models model list video generation](guides/get-started-with-models-model-list-video-generation.md) — 1 篇源文档
 - [get started with models model list visual understanding](guides/get-started-with-models-model-list-visual-understanding.md) — 5 篇源文档
@@ -134,7 +134,7 @@
 - [model monitoring](guides/model-monitoring.md) — 5 篇源文档
 - [model training](guides/model-training.md) — 45 篇源文档
 - [release notes](guides/release-notes.md) — 9 篇源文档
-- [security and compliance](guides/security-and-compliance.md) — 17 篇源文档
+- [security and compliance](guides/security-and-compliance.md) — 18 篇源文档
 - [service announcements](guides/service-announcements.md) — 2 篇源文档
 - [support](guides/support.md) — 4 篇源文档
 - [test 1](guides/test-1.md) — 8 篇源文档
@@ -176,7 +176,7 @@
 - [mcp api overview](api/mcp-api-overview.md) — 18 篇源文档
 - [model management](api/model-management.md) — 6 篇源文档
 - [model production](api/model-production.md) — 27 篇源文档
-- [more](api/more.md) — 4 篇源文档
+- [more](api/more.md) — 3 篇源文档
 - [more about models](api/more-about-models.md) — 33 篇源文档
 - [more models](api/more-models.md) — 5 篇源文档
 - [openai compatible agents api](api/openai-compatible-agents-api.md) — 5 篇源文档
@@ -187,7 +187,7 @@
 - [openai compatible agents api openai compatible agents api vault](api/openai-compatible-agents-api-openai-compatible-agents-api-vault.md) — 14 篇源文档
 - [parse api overview](api/parse-api-overview.md) — 9 篇源文档
 - [preparations](api/preparations.md) — 7 篇源文档
-- [qwen api reference](api/qwen-api-reference.md) — 9 篇源文档
+- [qwen api reference](api/qwen-api-reference.md) — 10 篇源文档
 - [qwen mt translation models](api/qwen-mt-translation-models.md) — 4 篇源文档
 - [rag api](api/rag-api.md) — 5 篇源文档
 - [rag api knowledge](api/rag-api-knowledge.md) — 4 篇源文档

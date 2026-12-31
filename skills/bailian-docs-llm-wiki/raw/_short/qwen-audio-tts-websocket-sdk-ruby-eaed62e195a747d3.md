@@ -24,9 +24,9 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-tts-websocket-sdk
 require 'dashscope'
 
 client = DashScope::Speech::CosyVoiceSpeechSynthesizer.new(
-  model: 'qwen-audio-3.1-tts-flash',
+  model: 'qwen-audio-4-tts',
   url: 'wss://WorkspaceId.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference',
-  voice: 'longanfengyue_v3.1',
+  voice: 'longanfengyue_v4',
   format: 'wav',
   sample_rate: 16_000
 )

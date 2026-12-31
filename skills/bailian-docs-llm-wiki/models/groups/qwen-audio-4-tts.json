@@ -1,0 +1,65 @@
+{
+  "name": "Qwen-Audio-4-TTS",
+  "description": "Qwen-Audio-4.0-TTS 是面向多语言、高自然度语音生成场景打造的语音合成大模型，扩展了语言、中文方言和口音覆盖，并进一步增强了语音表达的可控性。模型支持音色与说话风格解耦，通过灵活组合不同音色与说话风格，实现更加丰富的语音表达。在声音复刻场景中，提供多种复刻模式，以满足不同的声音还原与表达需求。同时，模型支持时长、重音及更灵活的 FineTag 控制，可用于内容创作、有声书、播客和影视配音等语音生成场景。",
+  "items": [
+    {
+      "inferenceMetadata": {
+        "response_modality": [
+          "Audio"
+        ],
+        "request_modality": [
+          "Text"
+        ]
+      },
+      "description": "Qwen-Audio-4.0-TTS 是面向多语言、高自然度语音生成场景打造的语音合成大模型，扩展了语言、中文方言和口音覆盖，并进一步增强了语音表达的可控性。模型支持音色与说话风格解耦，通过灵活组合不同音色与说话风格，实现更加丰富的语音表达。在声音复刻场景中，提供多种复刻模式，以满足不同的声音还原与表达需求。同时，模型支持时长、重音及更灵活的 FineTag 控制，可用于内容创作、有声书、播客和影视配音等语音生成场景。",
+      "features": [
+        "voice-instructions",
+        "emotion-para-tags"
+      ],
+      "provider": "qwen",
+      "deploymentMethods": {},
+      "model": "qwen-audio-4-tts",
+      "prices": [
+        {
+          "priceUnit": "每万字符",
+          "price": "1.4",
+          "ntmItemCode": "sfm_inferenceFunAudio_public_cn",
+          "timeBand": "standard",
+          "ntmAmountType": "audio_tts",
+          "type": "cosy_tts_number",
+          "priceName": "语音合成"
+        }
+      ],
+      "qpmInfo": {
+        "model-default-actual": {
+          "count_limit_period": 1,
+          "count_limit": 3,
+          "type": "model-default",
+          "ws_concurrency_limit": 100
+        }
+      },
+      "priceTimeBands": [
+        "standard"
+      ],
+      "capabilities": [
+        "TTS"
+      ],
+      "versionTag": "MAJOR",
+      "maxOutputTokens": 131072,
+      "latestOnlineAt": "2026-12-30T16:03:10.990+00:00",
+      "contextWindow": 1000000,
+      "maxInputTokens": 991808,
+      "inferenceProvider": "aliyun-bailian",
+      "name": "Qwen-Audio-4-TTS",
+      "category": "Audio",
+      "samples": {
+        "dashscope": {
+          "default": {
+            "python": "import dashscope\nfrom dashscope.audio.tts_v2 import AudioFormat, SpeechSynthesizer\n\n# 请先将百炼 API Key 配置到环境变量 DASHSCOPE_API_KEY。\ndashscope.base_websocket_api_url = \"wss://[workspace-id].cn-beijing.maas.aliyuncs.com/api-ws/v1/inference\"\n\nsynthesizer = SpeechSynthesizer(\n    model=\"qwen-audio-4-tts\",\n    voice=\"longanhuan_v4\",\n    format=AudioFormat.MP3_24000HZ_MONO_256KBPS,\n)\naudio = synthesizer.call(\"今天天气怎么样？\")\n\nwith open(\"output.mp3\", \"wb\") as f:\n    f.write(audio)",
+            "docUrl": "https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-audio-tts-client-events"
+          }
+        }
+      }
+    }
+  ]
+}

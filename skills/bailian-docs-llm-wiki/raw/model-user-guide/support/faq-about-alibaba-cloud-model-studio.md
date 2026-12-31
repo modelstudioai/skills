@@ -118,7 +118,7 @@ curl --location 'https://bailian.aliyuncs.com/v2/app/completions' \
     
 2.  **开通阿里云百炼服务后如何关闭？**
     
-    目前，阿里云百炼服务开通后暂不支持关闭。如果您通过API来调用模型/应用，您只需要在控制台的[API-Key（北京）](https://bailian.console.aliyun.com/settings/api-key)或[API-Key（新加坡）](https://bailian.console.aliyun.com/settings/api-key)页面中删除已创建的 API-Key 即可避免后续的调用。
+    目前，阿里云百炼服务开通后暂不支持关闭。如果您通过API来调用模型/应用，您只需要在控制台的[API-Key（北京）](https://bailian.console.aliyun.com/settings/api-key)或[API-Key（新加坡）](https://bailian.console.aliyun.com/ap-southeast-1/model/settings/api-key)页面中删除已创建的 API-Key 即可避免后续的调用。
     
 3.  **如何体验大模型服务？**
     

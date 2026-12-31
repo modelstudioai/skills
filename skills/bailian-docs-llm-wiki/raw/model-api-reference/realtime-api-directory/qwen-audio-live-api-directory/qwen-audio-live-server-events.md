@@ -8,6 +8,8 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-server-event
 
 通过控制 WebSocket 接收 JSON 事件。使用 WebRTC 或 AOQ 时，先从控制 WebSocket 等待 `session.updated`。媒体连接就绪后，也可通过 WebRTC DataChannel 或 AOQ 数据轨接收服务端事件。
 
+`session.thinking.appended`、`session.instructions.appended` 和 `session.commentary.appended` 只表示已受理。显式传入的 `start_ms` 和 `end_ms` 原样返回，省略时 qwen-audio-4-live 按扣除待机时长后的活跃时间计算。
+
 按 `type` 处理事件。回执的 `client_event_id` 对应请求的 `event_id`。服务端事件自己的 `event_id` 标识当前事件。
 
 <a id="session-created"></a>
@@ -44,7 +46,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-server-event
 
 `model`string必填
 
-部署的默认前台语音模型。
+建连时返回的模型标识。对于 qwen-audio-3.1-live，该字段表示默认前台语音模型。会话配置生效后，请查看 [session.updated](#live-session-updated)。
 
 `modalities`array按模型返回
 
@@ -52,7 +54,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-server-event
 
 `voice`string按模型返回
 
-默认音色。
+建连时的音色。实际使用的音色以 `session.updated` 为准。
 
 `turn_detection`object按模型返回
 
@@ -98,9 +100,11 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-server-event
 
 用于输入音频转写的模型。
 
-`model_inference`boolean必填
+`model_inference`booleanqwen-audio-3.1-live 必填
 
 服务具有接入模型的能力。会话配置生效后再开始推理交互。
+
+**qwen-audio-3.1-live 示例**
 
 <a id="code-block"></a>
 
@@ -133,7 +137,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-server-event
 
 ## session.updated
 
-会话配置已生效。使用返回的配置。
+会话配置已生效。收到此事件后再开始发送音频。qwen-audio-4-live 不回显历史消息。若同时返回 `wake_policy` 和 `idle_timeout_s`，表示已启用待机。
 
 `type`string必填
 
@@ -157,7 +161,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-server-event
 
 `model`string必填
 
-生效的前台语音模型。
+生效的 `session.model`。qwen-audio-4-live 默认返回 `beta`。
 
 `object`string按配置返回
 
@@ -166,6 +170,18 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-server-event
 `modalities`array按配置返回
 
 生效的输出模态。
+
+`voice`string可选
+
+生效的[音色 ID](qwen-audio-live-client-events.md#live-session-voice)。
+
+`wake_policy`object启用待机时返回
+
+语音唤醒策略。`type` 为 `speech`，`vad_threshold` 为检测阈值。
+
+`idle_timeout_s`integer启用待机时返回
+
+进入待机前的空闲时长，单位为秒。
 
 `delegation`object必填
 
@@ -177,7 +193,7 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-server-event
 
 `type`string必填
 
-`client` 或 `responses`。
+`client`、`responses` 或 `none`。
 
 `transport`object按配置返回
 
@@ -264,7 +280,10 @@ Relay 路由索引。
   "session": {
     "id": "sess_demo",
     "object": "realtime.session",
-    "model": "qwen-audio-4.0-realtime-preview",
+    "model": "beta",
+    "voice": "zhixia",
+    "wake_policy": {"type": "speech", "vad_threshold": 0.5},
+    "idle_timeout_s": 10,
     "modalities": [
       "text",
       "audio"
@@ -333,6 +352,60 @@ Relay 路由索引。
 }
 ```
 
+<a id="session-paused"></a>
+
+<a id="live-session-paused"></a>
+
+## session.paused
+
+qwen-audio-4-live 空闲超时且暂停完成后发送。保持连接和会话 ID 不变，继续上行麦克风音频。只有语音能唤醒会话。待机期间也可以发送 [session.close](qwen-audio-live-client-events.md#live-session-close)。
+
+-   通过 `session.item.create` 输入的用户文字暂存，恢复后再处理，无单独回执。
+-   通过 `session.commentary.append` 输入的文字，以及 Client 模式回传的进度、追问和结果，受理后暂缓发送回执。
+-   Responses 后台任务继续执行，`response.event` 正常下发。任务完成不会唤醒前台。
+
+`type`string必填
+
+事件类型，固定为 `session.paused`。
+
+`event_id`string必填
+
+服务端事件 ID。
+
+<a id="code-block-5"></a>
+
+```json
+{
+  "type": "session.paused",
+  "event_id": "evt_paused"
+}
+```
+
+<a id="session-resumed"></a>
+
+<a id="live-session-resumed"></a>
+
+## session.resumed
+
+检测到用户语音并成功恢复后发送。服务随后按受理顺序补发待机期间暂缓的追加回执。若待机期间关闭会话或恢复失败，服务会清理待发回执。首次启动仅返回 [session.updated](#live-session-updated)，不发送本事件。
+
+`type`string必填
+
+事件类型，固定为 `session.resumed`。
+
+`event_id`string必填
+
+服务端事件 ID。
+
+<a id="code-block-6"></a>
+
+```json
+{
+  "type": "session.resumed",
+  "event_id": "evt_resumed"
+}
+```
+
 <a id="session-input-audio-muted"></a>
 
 <a id="live-input-audio-muted"></a>
@@ -353,7 +426,7 @@ Relay 路由索引。
 
 对应客户端请求的 `event_id`。
 
-<a id="code-block-5"></a>
+<a id="code-block-7"></a>
 
 ```json
 {
@@ -383,7 +456,7 @@ Relay 路由索引。
 
 对应客户端请求的 `event_id`。
 
-<a id="code-block-6"></a>
+<a id="code-block-8"></a>
 
 ```json
 {
@@ -399,7 +472,7 @@ Relay 路由索引。
 
 ## session.input\_transcript.delta
 
-收到用户语音的转写。
+收到用户语音转写。字幕可能迟到。按从握手成功起算的 `start_ms` 排列用户和模型的字幕。
 
 `type`string必填
 
@@ -421,7 +494,7 @@ Relay 路由索引。
 
 会话时间线上的结束时间，单位为毫秒。
 
-<a id="code-block-7"></a>
+<a id="code-block-9"></a>
 
 ```json
 {
@@ -439,7 +512,7 @@ Relay 路由索引。
 
 ## session.output\_transcript.delta
 
-收到前台语音回复的字幕。字幕时间戳用于定位会话时间线。
+回复字幕可能迟到。按从握手成功起算的 `start_ms` 排列各段字幕，同一段的增量按到达顺序拼接。
 
 `type`string必填
 
@@ -461,7 +534,7 @@ Relay 路由索引。
 
 会话时间线上的结束时间，单位为毫秒。
 
-<a id="code-block-8"></a>
+<a id="code-block-10"></a>
 
 ```json
 {
@@ -479,7 +552,7 @@ Relay 路由索引。
 
 ## session.output\_audio.delta
 
-收到前台语音的音频分片。
+收到回复音频分片。音频时间戳按 PCM 采样位置计算。
 
 `type`string必填
 
@@ -501,7 +574,7 @@ Base64 编码的 24 kHz 单声道 PCM16LE 原始音频。解码后字节数为�
 
 会话时间线上的结束时间，单位为毫秒。
 
-<a id="code-block-9"></a>
+<a id="code-block-11"></a>
 
 ```json
 {
@@ -518,7 +591,7 @@ Base64 编码的 24 kHz 单声道 PCM16LE 原始音频。解码后字节数为�
 
 ## session.delegation.created
 
-前台模型派发任务。Client 和 Responses 模式都可收到该事件。回传任务结果时，使用对应任务事件中的 `delegation_id`。
+qwen-audio-4-live 仅在新建委派时发送本事件。补充或修改任务时发送 [session.delegation.update](#live-delegation-update)。Client 和 Responses 均可收到新建、修改、查询和取消事件。Client 按同一会话中每次操作的 `delegation_id` 去重并回传，Responses 由服务处理委派操作。关闭委派后不发送这四种事件。
 
 `type`string必填
 
@@ -534,17 +607,17 @@ Base64 编码的 24 kHz 单声道 PCM16LE 原始音频。解码后字节数为�
 
 `delegation_id`string必填
 
-本次派发对应的任务 ID。
+新建操作的 ID，最长 128 字符。
 
 `task_id`string可选
 
-任务 ID。回传时使用 `delegation_id`。
+qwen-audio-3.1-live 的兼容字段。qwen-audio-4-live 不下发此字段。回传时使用 `delegation_id`。
 
-`summary`string任务派发时返回
+`summary`string必填
 
-本次派发的任务摘要。
+本次委派的完整目标。
 
-`context`object任务派发时返回
+`context`object必填
 
 任务受理时的上下文快照。
 
@@ -556,7 +629,7 @@ Base64 编码的 24 kHz 单声道 PCM16LE 原始音频。解码后字节数为�
 
 上下文摘要。
 
-`messages`array\[object\]任务派发时返回
+`messages`array\[object\]必填
 
 上下文消息。
 
@@ -634,9 +707,9 @@ Base64 编码的 24 kHz 单声道 PCM16LE 原始音频。解码后字节数为�
 
 `arguments`string可选
 
-兼容字段。JSON 字符串，可包含 `summary`。
+原始工具参数的 JSON 字符串。qwen-audio-4-live 使用 `request` 表达目标。
 
-<a id="code-block-10"></a>
+<a id="code-block-12"></a>
 
 ```json
 {
@@ -644,7 +717,6 @@ Base64 编码的 24 kHz 单声道 PCM16LE 原始音频。解码后字节数为�
   "event_id": "evt_delegation",
   "offset_ms": 3600,
   "delegation_id": "task_stock",
-  "task_id": "task_stock",
   "summary": "查询雨伞库存。",
   "context": {
     "summary": "",
@@ -670,7 +742,144 @@ Base64 编码的 24 kHz 单声道 PCM16LE 原始音频。解码后字节数为�
       }
     }
   ],
-  "arguments": "{\"summary\":\"查询雨伞库存。\"}"
+  "arguments": "{\"request\":\"查询雨伞库存。\"}"
+}
+```
+
+<a id="session-delegation-update"></a>
+
+<a id="live-delegation-update"></a>
+
+## session.delegation.update
+
+用户补充信息、回答追问或修改已有任务时发送。示例中，Client 更新 `task_stock` 的查询条件，并使用 `update_002` 回传进度和结果。
+
+`type`string必填
+
+事件类型，固定为 `session.delegation.update`。
+
+`event_id`string必填
+
+服务端事件 ID。
+
+`offset_ms`number必填
+
+本次操作在会话时间线上的偏移，单位为毫秒。
+
+`delegation_id`string必填
+
+本次操作的 ID。Client 模式下，使用此 ID 回传进度、追问或结果。
+
+`target_delegation_id`string必填
+
+要更新的操作 ID。
+
+`summary`string必填
+
+仅描述本次变化。
+
+`supplements`array可选
+
+本次更新随附的补充信息及上下文。
+
+<a id="code-block-13"></a>
+
+```json
+{
+  "type": "session.delegation.update",
+  "event_id": "evt_update",
+  "offset_ms": 8200,
+  "delegation_id": "update_002",
+  "target_delegation_id": "task_stock",
+  "summary": "只查黑色折叠伞。"
+}
+```
+
+<a id="session-delegation-get"></a>
+
+<a id="live-delegation-get"></a>
+
+## session.delegation.get
+
+用户查询进度时发送。Client 使用 [session.commentary.append](qwen-audio-live-client-events.md#live-commentary-append) 回传状态，示例中填写 `delegation_id=get_003`。
+
+`type`string必填
+
+事件类型，固定为 `session.delegation.get`。
+
+`event_id`string必填
+
+服务端事件 ID。
+
+`offset_ms`number必填
+
+本次操作在会话时间线上的偏移，单位为毫秒。
+
+`delegation_id`string必填
+
+本次操作的 ID。Client 模式下，使用此 ID 回传进度、追问或结果。
+
+`target_delegation_ids`array必填
+
+待查询的操作 ID 数组。只查一项也使用数组，空数组表示查询全部。
+
+<a id="code-block-14"></a>
+
+```json
+{
+  "type": "session.delegation.get",
+  "event_id": "evt_get",
+  "offset_ms": 10100,
+  "delegation_id": "get_003",
+  "target_delegation_ids": [
+    "update_002"
+  ]
+}
+```
+
+<a id="session-delegation-cancel"></a>
+
+<a id="live-delegation-cancel"></a>
+
+## session.delegation.cancel
+
+用户请求取消时发送。两个目标字段必须且只能出现一个。撤回尚未生效的取消请求时，目标指向上一次取消操作的 ID。已执行的外部操作无法据此回滚。
+
+Client 仅向本次取消操作回传 [session.commentary.append](qwen-audio-live-client-events.md#live-commentary-append)，示例中填写 `delegation_id=cancel_004`。只有确认全部停止才省略 `error`。拒绝、部分成功或结果未知时必须带上 `error` 并用 `content` 说明。
+
+`type`string必填
+
+事件类型，固定为 `session.delegation.cancel`。
+
+`event_id`string必填
+
+服务端事件 ID。
+
+`offset_ms`number必填
+
+本次操作在会话时间线上的偏移，单位为毫秒。
+
+`delegation_id`string必填
+
+本次操作的 ID。Client 模式下，使用此 ID 回传进度、追问或结果。
+
+`target_delegation_id`string单项时必填
+
+要取消的单个操作 ID。
+
+`target_delegation_ids`array多项时必填
+
+至少两个不同的目标操作 ID。
+
+<a id="code-block-15"></a>
+
+```json
+{
+  "type": "session.delegation.cancel",
+  "event_id": "evt_cancel",
+  "offset_ms": 13700,
+  "delegation_id": "cancel_004",
+  "target_delegation_id": "update_002"
 }
 ```
 
@@ -680,7 +889,7 @@ Base64 编码的 24 kHz 单声道 PCM16LE 原始音频。解码后字节数为�
 
 ## session.event
 
-接收前台函数调用。使用 `call_id` 关联结果。
+收到 `event.type=response.output_item.done` 且 `event.item.type=function_call` 时，按 `call_id` 去重并执行函数。用 [session.item.create](qwen-audio-live-client-events.md#live-item-create) 回传结果，无需发送 `response.create`。
 
 `type`string必填
 
@@ -746,14 +955,14 @@ JSON 字符串形式的函数参数。
 
 前台响应 ID。
 
-<a id="code-block-11"></a>
+<a id="code-block-16"></a>
 
 ```json
 {
   "type": "session.event",
   "event_id": "evt_frontend_tool",
   "event": {
-    "type": "response.output_item.added",
+    "type": "response.output_item.done",
     "item": {
       "type": "function_call",
       "name": "lookup_stock",
@@ -774,7 +983,9 @@ JSON 字符串形式的函数参数。
 
 ## response.event
 
-服务通过 `response.event` 转发后台模型返回的所有 Responses 流式事件。`event.type` 为 `response.completed` 时，表示后台生成完成。前台语音回复通过字幕和音频事件返回。
+后台模型事件。`event.type=response.completed` 只表示一轮推理结束，一项任务可能需要多轮推理。qwen-audio-4-live 的 `event.type=task.updated` 且 `event.task_status=completed` 表示任务完成。自动委派时，使用外层 `delegation_id` 关联本次委派操作。语音是否播完需根据音频接收和本地播放状态另行判断。
+
+后台调用自定义函数时，由应用执行并通过 [response.item.create](qwen-audio-live-client-events.md#live-response-item-create) 回传结果。自动委派的函数结果收齐后无需另发 `response.create`。
 
 `type`string必填
 
@@ -803,6 +1014,10 @@ JSON 字符串形式的函数参数。
 `type`string必填
 
 内层事件名。
+
+`task_status`string按事件返回
+
+`task.updated` 事件中的任务状态。`completed` 表示任务已完成。
 
 `response`object按事件返回
 
@@ -836,7 +1051,15 @@ JSON 字符串形式的函数参数。
 
 输入和输出的 Token 总数。
 
-<a id="code-block-12"></a>
+<a id="sec-tabs-2"></a>
+
+<a id="单轮推理完成"></a>
+
+<a id="单轮推理完成-h4"></a>
+
+#### 单轮推理完成
+
+<a id="code-block-17"></a>
 
 ```json
 {
@@ -853,6 +1076,26 @@ JSON 字符串形式的函数参数。
         "total_tokens": 40
       }
     }
+  }
+}
+```
+
+<a id="任务完成"></a>
+
+<a id="任务完成-h4"></a>
+
+#### 任务完成
+
+<a id="code-block-18"></a>
+
+```json
+{
+  "type": "response.event",
+  "event_id": "evt_task",
+  "delegation_id": "task_calc",
+  "event": {
+    "type": "task.updated",
+    "task_status": "completed"
   }
 }
 ```
@@ -885,7 +1128,7 @@ JSON 字符串形式的函数参数。
 
 对应客户端请求的 `event_id`。
 
-<a id="code-block-13"></a>
+<a id="code-block-19"></a>
 
 ```json
 {
@@ -925,7 +1168,7 @@ JSON 字符串形式的函数参数。
 
 对应客户端请求的 `event_id`。
 
-<a id="code-block-14"></a>
+<a id="code-block-20"></a>
 
 ```json
 {
@@ -965,7 +1208,7 @@ JSON 字符串形式的函数参数。
 
 对应客户端请求的 `event_id`。
 
-<a id="code-block-15"></a>
+<a id="code-block-21"></a>
 
 ```json
 {
@@ -983,7 +1226,7 @@ JSON 字符串形式的函数参数。
 
 ## session.usage.updated
 
-会话激活后，服务每 5 秒上报一次累计计费时长，空闲时也会上报。当前值取最新的 `usage.seconds`，最终值从 `session.closed` 中读取。后台模型的 Token 用量见 `response.event`。
+服务约每 5 秒上报累计用量，待机期间继续上报。`session.update` 不会重置计数。各次快照无需累加，不能用于判断回复或播放是否结束。最终用量从 [session.closed](#live-session-closed) 读取。后台模型的 Token 用量见 [response.event](#live-response-event)。
 
 `type`string必填
 
@@ -1003,7 +1246,17 @@ JSON 字符串形式的函数参数。
 
 `seconds`number必填
 
-会话累计计费时长（秒）。连接建立后，取 3 秒与实际会话时长中的较大值。
+会话累计时长（秒）。qwen-audio-4-live 的 `seconds = active_seconds + paused_seconds`。计费规则见[模型调用计费](../../../model-user-guide/test-1/model-pricing.md#qwen-audio-live-pricing)。
+
+qwen-audio-3.1-live 的计费时长至少为 3 秒，超过 3 秒时按实际会话时长计费。
+
+`active_seconds`number4-Live 必填
+
+累计正常时长（秒）。未进入待机时等于 `seconds`。
+
+`paused_seconds`number4-Live 必填
+
+累计待机时长（秒）。从 `session.paused` 计至 `session.resumed` 或会话关闭，未进入待机时为 0。
 
 `context_window`object可选
 
@@ -1015,16 +1268,18 @@ JSON 字符串形式的函数参数。
 
 `usage_ratio`number可选
 
-Token 用量除以上下文上限。结果可能滞后。
+Token 用量除以上下文上限。该比例可能滞后，不能用于计算费用。
 
-<a id="code-block-16"></a>
+<a id="code-block-22"></a>
 
 ```json
 {
   "type": "session.usage.updated",
   "event_id": "evt_usage",
   "usage": {
-    "seconds": 32.5
+    "seconds": 32.5,
+    "active_seconds": 28.5,
+    "paused_seconds": 4
   },
   "context_window": {
     "usage_ratio": 0.12
@@ -1050,7 +1305,7 @@ Token 用量除以上下文上限。结果可能滞后。
 
 `reason`string必填
 
-关闭原因。可能为 `close_requested`、`expired`、`content`、`remote_hangup` 或 `connection_lost`。
+关闭原因。可能为 `close_requested`、`expired`、`content`、`remote_hangup`、`error` 或 `connection_lost`。
 
 `session`object必填
 
@@ -1074,7 +1329,7 @@ Token 用量除以上下文上限。结果可能滞后。
 
 `model`string随快照返回
 
-会话使用的前台语音模型。
+会话结束时的模型配置。
 
 `usage`object必填
 
@@ -1086,9 +1341,19 @@ Token 用量除以上下文上限。结果可能滞后。
 
 `seconds`number必填
 
-会话累计计费时长（秒）。连接建立后，取 3 秒与实际会话时长中的较大值。
+会话累计时长（秒）。qwen-audio-4-live 的 `seconds = active_seconds + paused_seconds`。计费规则见[模型调用计费](../../../model-user-guide/test-1/model-pricing.md#qwen-audio-live-pricing)。
 
-<a id="code-block-17"></a>
+qwen-audio-3.1-live 的计费时长至少为 3 秒，超过 3 秒时按实际会话时长计费。
+
+`active_seconds`number4-Live 必填
+
+累计正常时长（秒）。未进入待机时等于 `seconds`。
+
+`paused_seconds`number4-Live 必填
+
+累计待机时长（秒）。从 `session.paused` 计至 `session.resumed` 或会话关闭，未进入待机时为 0。
+
+<a id="code-block-23"></a>
 
 ```json
 {
@@ -1099,10 +1364,12 @@ Token 用量除以上下文上限。结果可能滞后。
     "id": "sess_demo",
     "object": "realtime.session",
     "status": "active",
-    "model": "qwen-audio-4.0-realtime-preview"
+    "model": "beta"
   },
   "usage": {
-    "seconds": 45.8
+    "seconds": 45.8,
+    "active_seconds": 41.8,
+    "paused_seconds": 4
   }
 }
 ```
@@ -1113,7 +1380,7 @@ Token 用量除以上下文上限。结果可能滞后。
 
 ## error
 
-收到 `error` 时，根据 `error.code` 检查请求和会话状态。如果随后收到 `session.closed`，需要继续对话时再建立新连接并配置会话。
+按 `error.code` 和 `error.param` 定位问题。可恢复错误可在当前连接修正。发生致命错误时，服务发送 `error` 并通过 `session.closed` 返回 `reason=error`。传输中断时可能收不到关闭回执，需重新连接并初始化会话。
 
 `type`string必填
 
@@ -1143,11 +1410,15 @@ Token 用量除以上下文上限。结果可能滞后。
 
 错误说明。
 
+`param`string可选
+
+与错误关联的参数路径，例如 `session.voice`。
+
 `event_id`string可选
 
 对应客户端请求的 `event_id`。
 
-<a id="code-block-18"></a>
+<a id="code-block-24"></a>
 
 ```json
 {
@@ -1157,6 +1428,7 @@ Token 用量除以上下文上限。结果可能滞后。
     "type": "invalid_request_error",
     "code": "invalid_session_configuration",
     "message": "Invalid session configuration",
+    "param": "session.voice",
     "event_id": "evt_update_client"
   }
 }

@@ -40,7 +40,7 @@ source_url: https://help.aliyun.com/zh/model-studio/omni
 | **离线音频输出**：上传音频或视频文件，生成语音回复 | Qwen3.5-Omni | [非实时（Qwen-Omni）](qwen-omni.md) |
 | **实时语音翻译**：语音同传，时延低至2.3秒，支持60种语言（同声传译、多语言会议） | Qwen3.8-LiveTranslate-Flash-Realtime | [实时语音/音视频翻译-千问](qwen3-5-livetranslate-flash-realtime.md) |
 | **音视频文件翻译**：上传音频/视频文件翻译为目标语言（视频配音、播客翻译） | Qwen3-Livetranslate | [音视频文件翻译-千问](qwen3-livetranslate-flash.md) |
-| **声音复刻**：提供参考音频，AI用该音色生成语音回复 | Qwen3.8-Omni-Flash-Realtime；Qwen3.5-Omni Plus / Flash | [声音复刻](qwen-omni-voice-cloning-user-guide.md) |
+| **声音复刻**：提供参考音频，AI用该音色生成语音回复 | Qwen3.8-Omni-Flash-Realtime、Qwen3.5-Omni Plus / Flash、Qwen-Audio-4-Live | [Omni 声音复刻](qwen-omni-voice-cloning-user-guide.md)<br><br>[Live 音色复刻](../speech-and-audio/speech-synthesis/voice-customization/voice-cloning-user-guide.md#qal_vc_h3) |
 
 -   使用 Qwen3.8-Omni-Flash 进行内容分析时，支持音频最长3小时、视频最长2小时。
 -   支持工具调用（Function Calling）：Qwen3.8-Omni-Flash-Realtime、Qwen3.8-Omni-Flash、Qwen3.5-Omni Plus / Flash（文本输出）、Qwen3.5-Omni-Realtime、Qwen3-Omni-Flash、Qwen-Audio Realtime、[Qwen-Audio-Live](../speech-and-audio/speech-to-speech/qwen-audio-live.md#live-function-calling)。
@@ -156,7 +156,7 @@ Qwen3.8 / 3.5-Livetranslate 支持60种语言（29种音频+文本，31种仅文
 | qwen3.8-livetranslate-flash-realtime | Realtime API（WebSocket / WebRTC / AOQ） | 实时翻译 |
 | qwen3-livetranslate-flash | Chat Completions | 音视频文件翻译 |
 | qwen-audio-3.1-realtime-plus / qwen-audio-3.1-realtime-flash / qwen-audio-3.0-realtime-plus | Realtime API（WebSocket） | 实时语音对话 |
-| [qwen-audio-3.1-live](../../get-started-with-models/model-studio-model-list/model-list-speech-to-speech/qwen-audio-3-1-live.md) | Realtime API（WebSocket、WebRTC、AOQ） | 实时语音对话与任务委派 |
+| qwen-audio-4-live | Realtime API（WebSocket、WebRTC、AOQ） | 全双工语音对话、双向打断、任务委派、[声音复刻](../speech-and-audio/speech-synthesis/voice-customization/voice-cloning-user-guide.md#qal_vc_h3) |
 
 <a id="所有模型"></a>
 
@@ -260,6 +260,7 @@ Qwen3.8 / 3.5-Livetranslate 支持60种语言（29种音频+文本，31种仅文
 
 | 模型ID | API | 输入 | Function Calling | 联网搜索 | 思考模式 |
 | --- | --- | --- | --- | --- | --- |
+| [qwen-audio-4-live](../../get-started-with-models/model-studio-model-list/model-list-speech-to-speech/qwen-audio-4-live.md) | Realtime API（WebSocket、WebRTC、AOQ） | 音频、文本 | 支持 | \-- | \-- |
 | [qwen-audio-3.1-live](../../get-started-with-models/model-studio-model-list/model-list-speech-to-speech/qwen-audio-3-1-live.md) | Realtime API（WebSocket、WebRTC、AOQ） | 音频、文本 | 支持 | 不支持 | 不支持 |
 | `qwen-audio-3.1-realtime-plus` | Realtime API（WebSocket） | 音频、文本 | 支持 | 支持 | 不支持 |
 | `qwen-audio-3.1-realtime-flash` | Realtime API（WebSocket） | 音频、文本 | 支持 | 支持 | 不支持 |

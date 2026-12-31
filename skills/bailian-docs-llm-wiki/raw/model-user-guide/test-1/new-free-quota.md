@@ -298,7 +298,7 @@ ASR 类模型需在百炼控制台业务空间逐一开通权限后方可调用�
 
 超出免费额度后会自动从账号余额扣费。可通过以下方式降低扣费风险：
 
--   删除已创建的 API-Key：进入阿里云百炼的[API-Key（北京）](https://bailian.console.aliyun.com/settings/api-key)或[API-Key（新加坡）](https://bailian.console.aliyun.com/settings/api-key)页面，删除已创建的 API-Key。删除后将无法通过API调用模型，不再产生调用费用。
+-   删除已创建的 API-Key：进入阿里云百炼的[API-Key（北京）](https://bailian.console.aliyun.com/settings/api-key)或[API-Key（新加坡）](https://bailian.console.aliyun.com/ap-southeast-1/model/settings/api-key)页面，删除已创建的 API-Key。删除后将无法通过API调用模型，不再产生调用费用。
     
 -   设置[高额消费预警](https://billing-cost.console.aliyun.com/home/alarm-threshold)：当产品日账单超过预警阈值时，每天短信提醒一次（统计截止昨日24点）。
     

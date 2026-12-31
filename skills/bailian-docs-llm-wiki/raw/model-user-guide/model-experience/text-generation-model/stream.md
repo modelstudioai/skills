@@ -8,13 +8,13 @@ source_url: https://help.aliyun.com/zh/model-studio/stream
 
 <a id="4880e0d360hlk"></a>
 
-回复如何逐段显示本次新增的文字
+回复如何逐段显示 本次新增的文字
 
-01阳光经雨滴折射和反射，
+01 **阳光经雨滴折射和反射，**
 
-02阳光经雨滴折射和反射，分散成不同颜色，
+02 阳光经雨滴折射和反射，**分散成不同颜色，**
 
-03阳光经雨滴折射和反射，分散成不同颜色，形成彩虹。
+03 阳光经雨滴折射和反射，分散成不同颜色，**形成彩虹。**
 
 <a id="开启流式输出"></a>
 
@@ -30,19 +30,21 @@ source_url: https://help.aliyun.com/zh/model-studio/stream
 
 <a id="sec-tabs"></a>
 
-<a id="openai-responses"></a>
+<a id="responses"></a>
 
-<a id="openai-responses-h4"></a>
+<a id="responses-h4"></a>
 
-#### OpenAI Responses
+#### Responses
 
-stream=Truestream: true"stream": true
+将 `stream` 设为 `true`。
 
-<a id="stream-responses-language"></a>
+<a id="fig-code-group"></a>
 
-PythonNode.jscurl
+<a id="fig-code-group-python-tab"></a>
 
-<a id="code-block"></a>
+Python
+
+<a id="code-code-group-python"></a>
 
 ```python
 import os
@@ -66,11 +68,14 @@ for event in stream:
         raise RuntimeError(event.type)
 ```
 
-[安装 SDK](../../../model-api-reference/preparations/install-sdk.md)
+<a id="fig-code-group-node-js-tab"></a>
 
-<a id="code-block-2"></a>
+Node.js
+
+<a id="code-code-group-node-js"></a>
 
 ```javascript
+// 保存为 stream.mjs（ES 模块）。
 import OpenAI from "openai";
 
 const client = new OpenAI({
@@ -95,9 +100,11 @@ for await (const event of stream) {
 }
 ```
 
-stream.mjs · [安装 SDK](../../../model-api-reference/preparations/install-sdk.md)
+<a id="fig-code-group-curl-tab"></a>
 
-<a id="code-block-3"></a>
+curl
+
+<a id="code-code-group-curl"></a>
 
 ```bash
 curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/responses" \
@@ -112,114 +119,13 @@ curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-
 
 **返回片段 01**（仅展示正文字段）
 
-<a id="code-block-4"></a>
+<a id="code-block"></a>
 
 ```json
 {
   "type": "response.output_text.delta",
   "delta": "阳光经雨滴折射和反射，"
 }
-```
-
-只追加 `response.output_text.delta` 事件中的 `delta`。`response.reasoning_text.delta` 返回思考摘要片段，`response.output_text.done` 包含完整文本。
-
-收到 `response.completed` 后，从 `event.response.usage` 读取用量。详见[流式事件](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md#94ea60632am5g)。
-
-<a id="openai-chat-completions"></a>
-
-<a id="openai-chat-completions-h4"></a>
-
-#### OpenAI Chat Completions
-
-stream=Truestream: true"stream": true
-
-<a id="stream-chat-language"></a>
-
-PythonNode.jscurl
-
-<a id="code-block-5"></a>
-
-```python
-import os
-from openai import OpenAI
-
-url = "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
-client = OpenAI(api_key=os.environ["DASHSCOPE_API_KEY"], base_url=url)
-
-stream = client.chat.completions.create(
-    model="qwen4-max",
-    stream=True,
-    messages=[{"role": "user", "content": "用一句话解释彩虹是怎么形成的。"}],
-    stream_options={"include_usage": True},
-)
-
-parts = []
-for chunk in stream:
-    if chunk.usage:
-        print(f"\nTokens: {chunk.usage.total_tokens}")
-    if not chunk.choices:
-        continue
-    text = chunk.choices[0].delta.content
-    if text:
-        parts.append(text)
-        print(text, end="", flush=True)
-
-answer = "".join(parts)
-```
-
-[安装 SDK](../../../model-api-reference/preparations/install-sdk.md)
-
-<a id="code-block-6"></a>
-
-```javascript
-import OpenAI from "openai";
-
-const client = new OpenAI({
-    apiKey: process.env.DASHSCOPE_API_KEY,
-    baseURL: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-});
-
-const stream = await client.chat.completions.create({
-    model: "qwen4-max",
-    stream: true,
-    messages: [{ role: "user", content: "用一句话解释彩虹是怎么形成的。" }],
-    stream_options: { include_usage: true },
-});
-
-const parts = [];
-for await (const chunk of stream) {
-    const text = chunk.choices[0]?.delta?.content;
-    if (text) {
-        parts.push(text);
-        process.stdout.write(text);
-    }
-    if (chunk.usage) console.log("\nTokens:", chunk.usage.total_tokens);
-}
-const answer = parts.join("");
-```
-
-stream.mjs · [安装 SDK](../../../model-api-reference/preparations/install-sdk.md)
-
-<a id="code-block-7"></a>
-
-```bash
-curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions" \
-  -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "qwen4-max",
-    "stream": true,
-    "messages": [{"role": "user", "content": "用一句话解释彩虹是怎么形成的。"}],
-    "stream_options": {"include_usage": true}
-  }'
-```
-
-**返回片段 01**（仅展示正文字段）
-
-<a id="code-block-8"></a>
-
-```json
-{"choices": [{"delta": {"content": "阳光经雨滴折射和反射，"}}]}
 ```
 
 <a id="a041ab55bem9e"></a>
@@ -236,25 +142,27 @@ curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-
 
 <a id="ea5bf1cf2e473"></a>
 
-非流式调用从 `choices[0].message.content` 读取完整正文。开启流式输出后，按顺序拼接各数据块中的 `choices[0].delta.content`。如需显示思考内容，请单独拼接 `delta.reasoning_content`。
+只拼接 `response.output_text.delta` 事件中的 `delta`。`response.output_text.done` 已包含完整正文，无需再次追加。
 
-设置 `stream_options.include_usage=true` 后，最后一个数据块包含用量。此时 `choices` 为空数组，请直接读取 `usage`。使用 curl 时，`data: [DONE]` 表示流结束。详见[响应字段](../../../model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md#e98e6b7aa5nb2)。
+收到 `response.completed` 后，从 `event.response.usage` 读取用量。详见[流式事件](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md#94ea60632am5g)。
 
-如需在多轮对话中[保留思考过程](deep-thinking.md#jln7docdq5et5)，请在支持该功能的模型上设置 `preserve_thinking=true`，并将拼接好的 `reasoning_content` 写回对应的 `assistant` 消息。启用[思维链摘要与加密](cot-summary.md#streaming)后，即使正文为空，也要保存单独返回的 `encrypted_content`，并在下一轮原样回传。
+思考内容通过 `response.reasoning_text.delta` 返回。开启[思维链摘要与加密](cot-summary.md#streaming)后，改从 `response.reasoning_summary_text.delta` 读取摘要。要在下一轮恢复思考，请在收到 `response.completed` 后保存 `event.response.output` 中的 `reasoning` 项，并原样回传其中的 `encrypted_content`。
 
-<a id="anthropic-messages"></a>
+<a id="messages"></a>
 
-<a id="anthropic-messages-h4"></a>
+<a id="messages-h4"></a>
 
-#### Anthropic Messages
+#### Messages
 
-stream=Truestream: true"stream": true
+将 `stream` 设为 `true`。
 
-<a id="stream-messages-language"></a>
+<a id="fig-code-group-2"></a>
 
-PythonNode.jscurl
+<a id="fig-code-group-2-python-tab"></a>
 
-<a id="code-block-9"></a>
+Python
+
+<a id="code-code-group-2-python"></a>
 
 ```python
 import os
@@ -278,11 +186,14 @@ for event in stream:
         print(f"Stop reason: {event.delta.stop_reason}")
 ```
 
-`python -m pip install anthropic`
+<a id="fig-code-group-2-node-js-tab"></a>
 
-<a id="code-block-10"></a>
+Node.js
+
+<a id="code-code-group-2-node-js"></a>
 
 ```javascript
+// 保存为 stream.mjs（ES 模块）。
 import Anthropic from "@anthropic-ai/sdk";
 
 const client = new Anthropic({
@@ -307,9 +218,11 @@ for await (const event of stream) {
 }
 ```
 
-stream.mjs · `npm install @anthropic-ai/sdk`
+<a id="fig-code-group-2-curl-tab"></a>
 
-<a id="code-block-11"></a>
+curl
+
+<a id="code-code-group-2-curl"></a>
 
 ```bash
 curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic/v1/messages" \
@@ -326,7 +239,7 @@ curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthro
 
 **返回片段 01**（仅展示正文字段）
 
-<a id="code-block-12"></a>
+<a id="code-block-2"></a>
 
 ```json
 {
@@ -345,15 +258,16 @@ curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthro
 
 #### DashScope
 
-stream=TruecreateStreamingX-DashScope-SSE: enable
+<a id="fig-code-group-3"></a>
 
-<a id="stream-dash-language"></a>
+<a id="fig-code-group-3-python-tab"></a>
 
-PythonJavacurl
+Python
 
-<a id="code-block-13"></a>
+<a id="code-code-group-3-python"></a>
 
 ```python
+# DashScope Python SDK 2.x
 import os
 import dashscope
 
@@ -376,6 +290,7 @@ for chunk in stream:
         usage = chunk.usage
     if not chunk.choices:
         continue
+    # 思考内容在 chunk.choices[0].delta.reasoning_content 中。
     text = chunk.choices[0].delta.content
     if text:
         parts.append(text)
@@ -386,11 +301,15 @@ if usage:
     print(f"\nTokens: {usage.total_tokens}")
 ```
 
-[安装 SDK 2.x](../../../model-api-reference/preparations/install-sdk.md)
+<a id="fig-code-group-3-java-tab"></a>
 
-<a id="code-block-14"></a>
+Java
+
+<a id="code-code-group-3-java"></a>
 
 ```java
+// Main.java (DashScope Java SDK 3.x)
+// SDK 2.x 使用 streamCall。
 import com.alibaba.dashscope.DashScopeClient;
 import com.alibaba.dashscope.types.common.ResponseStream;
 import com.alibaba.dashscope.types.common.Usage;
@@ -423,7 +342,7 @@ public class Main {
                 if (chunk.getUsage() != null) usage = chunk.getUsage();
                 MultimodalChoice choice = chunk.firstChoice();
                 if (choice != null && choice.getMessage() != null) {
-                    System.out.print(choice.getMessage().text());
+                    System.out.print(choice.getMessage().text());  // 本次新增的正文
                     System.out.flush();
                 }
             }
@@ -433,11 +352,15 @@ public class Main {
 }
 ```
 
-Main.java · [安装 SDK 3.x](../../../model-api-reference/preparations/install-sdk.md)
+<a id="fig-code-group-3-curl-tab"></a>
 
-<a id="code-block-15"></a>
+curl
+
+<a id="code-code-group-3-curl"></a>
 
 ```bash
+# 从 output.choices[0].message.content 数组中逐项读取 text。
+# usage 是累计用量，只取最后一次返回的值。
 curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation" \
   -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
   -H "Content-Type: application/json" \
@@ -453,7 +376,7 @@ curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/serv
 
 **HTTP 返回片段 01**（仅展示正文字段）
 
-<a id="code-block-16"></a>
+<a id="code-block-3"></a>
 
 ```json
 {
@@ -471,15 +394,11 @@ curl --no-buffer "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/serv
 
 <a id="e93608c894qfe"></a>
 
-本例通过多模态接口发送文本。Python SDK 2.x 设置 `stream=True`，从 `choices[0].delta.content` 读取正文，从 `delta.reasoning_content` 读取思考内容。
-
 <a id="5bf7669c0esuw"></a>
 
 <a id="ddd53209dbzc3"></a>
 
-Java SDK 3.x 调用 `createStreaming`，用 `choice.getMessage().text()` 读取本次新增的正文。使用 2.x 时，调用 `streamCall`。
-
-HTTP 请求设置 `X-DashScope-SSE: enable`。从 `output.choices[0].message.content` 数组逐项读取 `text`。`usage` 是累计用量，取最后一次即可。详见[响应字段](../../../model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md#0e1c44902ea1e)。
+本例通过多模态接口发送文本。详见[响应字段](../../../model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md#0e1c44902ea1e)。
 
 <a id="3434f14720siq"></a>
 
@@ -499,14 +418,14 @@ SDK 会自动解析服务器发送事件（SSE）。使用 `curl --no-buffer` �
 
 | API | 正常完成 | 未完成或被截断 |
 | --- | --- | --- |
-| OpenAI Responses | `response.completed` | `response.incomplete` |
-| OpenAI Chat Completions / DashScope | `finish_reason: stop` | `finish_reason: length` |
-| Anthropic Messages | `stop_reason: end_turn` | `stop_reason: max_tokens` |
+| Responses | `response.completed` | `response.incomplete` |
+| Messages | `stop_reason: end_turn` | `stop_reason: max_tokens` |
+| DashScope | `finish_reason: stop` | `finish_reason: length` |
 
 -   **启用[工具调用](tool-calls/qwen-function-calling.md#953d0d7b1ahuk)时**，还要检查模型是否请求调用自定义函数。如果参数分段返回，按调用索引分别拼接，收齐后再解析 JSON。
-    -   使用 OpenAI Responses 时，收到 `response.completed` 后，检查 `event.response.output` 中是否有 `type` 为 `function_call` 的项。
-    -   使用 OpenAI Chat Completions 或 DashScope 时，检查 `finish_reason` 是否为 `tool_calls`。
-    -   使用 Anthropic Messages 时，检查 `stop_reason` 是否为 `tool_use`。
+    -   使用 Responses 时，收到 `response.completed` 后，检查 `event.response.output` 中是否有 `type` 为 `function_call` 的项。
+    -   使用 Messages 时，检查 `stop_reason` 是否为 `tool_use`。
+    -   使用 DashScope 时，检查 `finish_reason` 是否为 `tool_calls`。
 -   <a id="efc117f59a2gm"></a>
     
     **请求被拒绝时**，根据接口返回的[错误码](../../../model-api-reference/preparations/error-code.md)排查。使用 DashScope Python SDK 2.x 时，可从 `DashScopeError` 中获取 `code` 和 `request_id`。
@@ -540,7 +459,7 @@ SDK 会自动解析服务器发送事件（SSE）。使用 `curl --no-buffer` �
 
 <a id="24452535a8371"></a>
 
-如果模型支持关闭思考，可在 Chat Completions 请求体中设置 `enable_thinking=false`。使用 Python 时，OpenAI SDK 传入 `extra_body={"enable_thinking": False}`，DashScope SDK 传入 `enable_thinking=False`。
+如果模型支持关闭思考，可在 Responses API 请求中将 `reasoning.effort` 设为 `"none"`。使用 DashScope Python SDK 时，设置 `enable_thinking=False`。
 
 <a id="为什么回复会一次性显示"></a>
 
@@ -566,9 +485,7 @@ DashScope Python SDK 2.x 默认增量返回。Java SDK 使用 `incrementalOutput
 
 ### 为什么没有收到 Token 用量？
 
-如果收到最后一段正文就断开连接，可能会漏掉用量数据。使用 OpenAI Responses 时，收到 `response.completed` 事件后再读取 `event.response.usage`。
-
-使用 OpenAI Chat Completions 时，在请求中设置 `stream_options={"include_usage": true}`。收到 `finish_reason` 后继续读取，从最后一个数据块中获取 `usage`，即使 `choices` 为空也不要跳过。
+如果收到最后一段正文就断开连接，可能会漏掉用量数据。使用 Responses 时，收到 `response.completed` 事件后再读取 `event.response.usage`。
 
 <a id="中途停止生成-如何计费"></a>
 
@@ -584,7 +501,7 @@ DashScope Python SDK 2.x 默认增量返回。Java SDK 使用 `incrementalOutput
 
 ### 可以流式返回 JSON 吗？
 
-可以。使用支持 [JSON Mode](qwen-structured-output.md) 的模型调用 Chat Completions 时，在提示词中要求输出 JSON，同时设置 `stream=true` 和 `response_format={"type": "json_object"}`。单个片段可能不是有效的 JSON，请在回复正常结束后解析拼接好的正文。
+可以。使用 Responses API 时，选择支持 [JSON Mode](qwen-structured-output.md) 的模型，在提示词中明确要求输出 JSON，并设置 `stream=true` 和 `text.format={"type": "json_object"}`。单个片段可能不是有效的 JSON，请在收到 `response.completed` 后再解析拼接好的正文。
 
 <a id="切换到流式输出要改哪些代码"></a>
 

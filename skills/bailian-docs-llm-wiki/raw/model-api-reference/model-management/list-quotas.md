@@ -164,6 +164,20 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/models/limits?mo
 
 模型限流配额列表，每个元素为一个模型的限流配额。
 
+`supports`Object
+
+模型的动态限流能力。
+
+`autoTPM`Boolean | null
+
+`true` 表示模型支持按每分钟 Token 数（TPM）进行[同步动态限流](../../model-user-guide/get-started-with-models/rate-limit.md#dynamic-rate-limiting)。`false`、`null` 或字段缺省均表示不支持。
+
+当 `supports.autoTPM` 为 `true` 时，`model_limit` 中的 `request_limit` 可能缺省或为 `null`。
+
+`autoAsyncConcurrency`Boolean | null
+
+`true` 表示模型支持[动态调整异步任务的并发额度](../../model-user-guide/get-started-with-models/rate-limit.md#async-dynamic-rate-limiting)。`false`、`null` 或字段缺省均表示不支持。
+
 `model`String
 
 模型 ID。
@@ -178,11 +192,11 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/models/limits?mo
 
 `request_limit`Number | null
 
-请求频率限制值。值为 `null` 表示不限制请求频率，此时 `request_limit_period` 也为 `null`。
+每个周期内的请求次数上限。`null` 表示未返回固定的请求次数上限，此时 `request_limit_period` 也为 `null`。
 
 `request_limit_period`Number | null
 
-请求限流的时间周期，单位秒。值为 `60` 表示每分钟（RPM），值为 `1` 表示每秒（QPS）。值为 `null` 表示不限制请求频率。
+请求限流周期，单位为秒。`60` 表示每分钟（RPM），`1` 表示每秒（QPS）。`null` 表示未返回固定的请求限流周期。
 
 `usage_limit`Number | null
 
@@ -212,6 +226,8 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/models/limits?mo
 
 <a id="b1c2d3e4f5a400"></a>
 
+以下示例仅展示部分模型。限流值以实际响应为准。
+
 <a id="code-block-3"></a>
 
 ```json
@@ -222,14 +238,18 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/models/limits?mo
     "output": {
         "total": 453,
         "page_no": 1,
-        "page_size": 10,
+        "page_size": 100,
         "quotas": [
             {
+                "supports": {
+                    "autoTPM": true,
+                    "autoAsyncConcurrency": null
+                },
                 "model": "qwen3.8-max",
-                "workspace_id": "llm-8l75168qayuhsr3o",
+                "workspace_id": "{WorkspaceId}",
                 "model_limit": {
-                    "request_limit": 500,
-                    "request_limit_period": 1,
+                    "request_limit": null,
+                    "request_limit_period": null,
                     "usage_limit": 500000,
                     "usage_limit_field": "total_tokens",
                     "usage_limit_period": 6,
@@ -239,8 +259,12 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/models/limits?mo
                 "workspace_limit": null
             },
             {
+                "supports": {
+                    "autoTPM": null,
+                    "autoAsyncConcurrency": null
+                },
                 "model": "wan2.6-i2v-flash",
-                "workspace_id": "llm-8l75168qayuhsr3o",
+                "workspace_id": "{WorkspaceId}",
                 "model_limit": {
                     "request_limit": 5,
                     "request_limit_period": 1,
@@ -253,16 +277,38 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/models/limits?mo
                 "workspace_limit": null
             },
             {
+                "supports": {
+                    "autoTPM": null,
+                    "autoAsyncConcurrency": null
+                },
                 "model": "qwen-image-3.0-pro",
-                "workspace_id": "llm-8l75168qayuhsr3o",
+                "workspace_id": "{WorkspaceId}",
                 "model_limit": {
-                    "request_limit": 2,
+                    "request_limit": 5,
                     "request_limit_period": 60,
-                    "usage_limit": 1000000,
-                    "usage_limit_field": "total_tokens",
-                    "usage_limit_period": 60,
-                    "async_user_queue_limit": null,
-                    "async_user_concurrency_limit": null
+                    "usage_limit": null,
+                    "usage_limit_field": null,
+                    "usage_limit_period": null,
+                    "async_user_queue_limit": 200,
+                    "async_user_concurrency_limit": 10
+                },
+                "workspace_limit": null
+            },
+            {
+                "supports": {
+                    "autoTPM": false,
+                    "autoAsyncConcurrency": true
+                },
+                "model": "happywan",
+                "workspace_id": "{WorkspaceId}",
+                "model_limit": {
+                    "request_limit": null,
+                    "request_limit_period": null,
+                    "usage_limit": null,
+                    "usage_limit_field": null,
+                    "usage_limit_period": null,
+                    "async_user_queue_limit": 500,
+                    "async_user_concurrency_limit": 5
                 },
                 "workspace_limit": null
             }
@@ -274,9 +320,10 @@ curl "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/models/limits?mo
 
 以上示例中：
 
--   `qwen3.8-max`：每秒最多 500 次请求，每 6 秒最多使用 500,000 Token，未设置业务空间级别限制。
+-   `qwen3.8-max`：支持动态 TPM 限流。本例中每 6 秒的用量限额为 500,000 Token，未返回固定的请求次数上限。
 -   `wan2.6-i2v-flash`：每秒最多 5 次请求，无用量限制，异步任务最大排队数 500、最大并发数 5。
--   `qwen-image-3.0-pro`：每分钟最多 2 次请求，每分钟最多使用 1,000,000 Token，未设置业务空间级别限制。
+-   `qwen-image-3.0-pro`：每分钟最多 5 次请求，异步任务最多排队 200 个、同时执行 10 个。
+-   `happywan`：支持异步动态限流。本例中最多可排队 500 个任务，同时执行 5 个任务。
 
 <a id="错误码"></a>
 

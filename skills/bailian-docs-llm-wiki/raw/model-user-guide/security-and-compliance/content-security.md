@@ -40,9 +40,9 @@ source_url: https://help.aliyun.com/zh/model-studio/content-security
     
     即页面显示**全局设置**标题，右侧状态为**已开通（不可取消）**，页面主体展示**自建安全机制承诺函**全文内容。
     
-2.  单击**去授权**，开启 AI 安全护栏。
+2.  阅读**安全管理**页面的护栏说明：本配置为付费服务；使用 AI 安全护栏表示您已同意《自建安全机制承诺函》。
     
-3.  确认授权。
+3.  按页面引导选择接入方式：单击**前往业务空间管理**，通过业务空间配置开关接入（可分别勾选**输入检测**、**输出检测**）；或在调用时设置请求头，参见[步骤三：设置请求头header](content-security.md#efe2cfd8148qy)。
     
 
 <a id="步骤三-设置请求头header"></a>
@@ -431,7 +431,7 @@ curl -X POST https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation
 
 ### 查看审核结果
 
-登录[AI 安全护栏控制台](https://yundun.console.aliyun.com/?spm=a2c4g.11186623.0.0.7129eb8bc4Mksa&p=guardrail#/overview)，在**检测结果结果查询**页签页面查看审核结果，以进一步分析文本内容中高频的违规类型，审核结果示例如下。
+登录[AI 安全护栏控制台](https://yundun.console.aliyun.com/?spm=a2c4g.11186623.0.0.7129eb8bc4Mksa&p=guardrail#/overview)，在**检测结果** > **结果查询**页面查看审核结果，以进一步分析文本内容中高频的违规类型，审核结果示例如下。
 
 结果查询页面包含筛选栏（支持按条件、文本内容、时间范围搜索）和结果表格。表格列包括**文本内容**、**服务Service**、**风险等级**、**返回标签（释义）**、**反馈结果**、**请求时间**和**操作**。示例中两条记录分别对应`bailian_query_check`（请求检查）和`bailian_response_check`（响应检查）服务，均被标记为**高风险**，返回标签为`contraband_act（疑似其他的刑事犯罪）:100`，每行可单击**详情**或**反馈**进行操作。
 

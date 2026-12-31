@@ -31,22 +31,39 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-python-sdk
 
 <a id="接口地址"></a>
 
+<a id="endpoints"></a>
+
 ## 接口地址
 
-| 地域 | WebSocket 地址 |
-| --- | --- |
-| 华北2（北京） | `wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/live` |
-| 新加坡 | `wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/live` |
+> **说明**
+>
+> Qwen-Audio-Live 仅支持业务空间专属域名。将 `{WorkspaceId}` 替换为所选地域的[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。支持的地域和型号见[支持的模型](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-supported-models)，鉴权方式见 [WebSocket 接入](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)。
+>
+> SDK 根据连接参数中的服务型号添加 `model` 查询参数，传入的地址无需附带 `?model=...`。
 
-`connect()` 的 `model` 是入口路由，固定为 `qwen-audio-3.1-live`；前台语音模型在 `update_session()` 的 `model` 中另行指定，两者独立。
+<a id="sec-tabs"></a>
 
-Qwen-Audio-Live 使用 `/api-ws/v1/live` 协议接入，连接与鉴权见 [WebSocket 接入](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)，能力与限制见 [Qwen-Audio-Live](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md)。
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
+
+WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/live`
+
+<a id="新加坡"></a>
+
+<a id="新加坡-h4"></a>
+
+#### 新加坡
+
+WebSocket`wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/live`
 
 <a id="快速开始"></a>
 
 ## 快速开始
 
-本示例使用华北2（北京）的接入地址，前台语音模型为 `qwen-audio-3.1-realtime-flash`。设置 `delegation={"type": "none"}`，由前台模型直接回答，不委托任务。
+本示例在华北2（北京）调用 qwen-audio-4-live，将 `delegation.type` 设为 `none`，并通过 `instructions` 将模型设为口算陪练。
 
 <a id="调用流程"></a>
 
@@ -99,7 +116,7 @@ def main(input_path):
     reply = bytearray()
     with Client() as client:  # 读取 DASHSCOPE_API_KEY / DASHSCOPE_WORKSPACE
         with client.audio.live.connect(
-            model="qwen-audio-3.1-live",
+            model="qwen-audio-4-live",
             ws_url=(
                 f"wss://{client.config.workspace}.cn-beijing"
                 ".maas.aliyuncs.com/api-ws/v1/live"
@@ -107,9 +124,10 @@ def main(input_path):
             timeout=30,
         ) as session:
             session.update_session(
-                model="qwen-audio-3.1-realtime-flash",
+                model="beta",
+                voice="zhixia",
                 delegation={"type": "none"},
-                instructions="用简洁中文回答用户的语音问题。",
+                instructions="你是口算陪练。用简短的中文回答，数数时逐个读出数字。听不清时请用户重复，不猜测题目。",
                 input_audio_format="pcm",
                 output_audio_format="pcm",
             )
@@ -165,7 +183,7 @@ if __name__ == "__main__":
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
-| `model` | `str` | 必填。入口路由模型，固定 `qwen-audio-3.1-live`，只用于拼接 URL，不是前台语音模型。 |
+| `model` | `str` | 必填。用于拼接 URL 的服务型号，可选 qwen-audio-4-live 或 qwen-audio-3.1-live。 |
 | `ws_url` | `str` | 完整 `/api-ws/v1/live` 地址。省略时使用 SDK 默认的 `/api-ws/v1/realtime` 路径，Live 场景必须显式传入。 |
 | `api_key`、`workspace` | `str` | 默认读取 `DASHSCOPE_API_KEY` 与 `DASHSCOPE_WORKSPACE`，须与接口地址同地域。 |
 | `timeout` | `float` | 建连与读写超时（秒），默认取 `Client` 配置。 |
@@ -176,21 +194,21 @@ if __name__ == "__main__":
 
 ### 配置会话
 
-调用 `update_session()` 设置前台模型和委托方式。`model` 和 `delegation` 为必填参数，其他字段仅在传入时发送。收到 `session.updated` 后再发送音频。
+调用 `update_session()` 配置会话和委派方式。`model` 和 `delegation` 为必填参数，其他字段仅在传入时发送。收到 `session.updated` 后再发送音频。
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
-| `model` | `str` | 必填。前台语音模型：`qwen-audio-4.0-realtime-preview` 或 `qwen-audio-3.1-realtime-flash`。传入不支持的模型会收到可恢复的 `invalid_request_error`，错误信息中列出当前可用的前台模型。 |
+| `model` | `str` | SDK 方法必填，对应 `session.model`。qwen-audio-4-live 传 `beta`，qwen-audio-3.1-live 传 qwen-audio-4.0-realtime-preview。 |
 | `delegation` | `dict` | 必填。任务执行方式，取值见下表。 |
-| `instructions` | `str` | 前台系统提示词。省略时使用内置提示词，填写后覆盖。 |
-| `voice` | `str` | 音色 ID，默认 `yunshu`，推荐 `zhixia`。可选 `zhixia`、`yunshu`、`xiaoman`、`wanfeng`、`qingyou`、`poxiao`、`maiya`、`wulong`、`xuesong`，须由所选前台模型支持。 |
-| `turn_detection` | `dict` | 双工对话传 `{"type": "duplex"}`，且前台模型须为 `qwen-audio-4.0-realtime-preview`。 |
+| `instructions` | `str` | 对话提示词。qwen-audio-4-live 的默认行为取决于委派模式，参见[编写提示词](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-write-prompts)。 |
+| `voice` | `str` | [音色 ID](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md#live-session-voice)。qwen-audio-4-live 默认知夏（`zhixia`），qwen-audio-3.1-live 默认云舒（`yunshu`）。 |
+| `turn_detection` | `dict` | 调用 qwen-audio-3.1-live 时，双工对话传 `{"type": "duplex"}`，且前台模型须为 `qwen-audio-4.0-realtime-preview`。 |
 | `input_audio_format`、`output_audio_format` | `str` | 固定 `"pcm"`，其他取值 SDK 直接拒绝。输入 16 kHz、输出 24 kHz，均为 16 位小端单声道，不通过参数协商。 |
 | `modalities` | `list[str]` | 输出模态，默认 `["text", "audio"]`。 |
 | `tools` | `list[dict]` | 前台函数定义（`type="function"` 加 `name`、`description`、`parameters`），默认空。 |
-| `tts`、`context`、`input_audio_transcription` | `dict` | TTS 扩展、上下文与输入转写配置。上下文压缩可省略，例如 `{"compaction": {"enabled": False, "mode": "local"}}`。 |
+| `tts`、`context`、`input_audio_transcription` | `dict` | TTS 扩展、上下文与输入转写配置。qwen-audio-3.1-live 的 `context` 可省略，也可配置上下文压缩，例如 `{"compaction": {"enabled": False, "mode": "local"}}`。 |
 | `transport` | `dict` | 省略或空对象使用 WebSocket。`rtc`、`aoq` 的媒体连接由对应接入方式处理，本 SDK 只承载控制 WebSocket。 |
-| `parameters` | `dict` | 透传合并进 `session` 节点的扩展字段，不得与上述已命名参数同名。 |
+| `parameters` | `dict` | 透传到 `session` 的扩展字段，不得与已命名参数同名。qwen-audio-4-live 可在首次配置时传入 `input`、`idle_timeout_s` 和 `wake_policy`，见[管理会话](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-sessions)。 |
 | `event_id` | `str` | 自定义事件 ID（1~128 字符），省略时自动生成。 |
 
 <a id="选择委托模式"></a>
@@ -201,7 +219,7 @@ if __name__ == "__main__":
 
 | `type` | 说明 |
 | --- | --- |
-| `none` | 不委托，前台模型直接回答。 |
+| `none` | 关闭委派，仍可使用前台工具。首次配置时省略 `instructions` 不会加载默认人设。 |
 | `responses` | 由后台 Responses 模型执行任务，必须同时提供非空的 `delegation.responses.model`（例如 `qwen4-max`），可选 `instructions`、`tools`。 |
 | `client` | 应用自行执行任务，通过 `session.delegation.created` 接收任务并回传结果。 |
 
@@ -227,8 +245,8 @@ if __name__ == "__main__":
 | `append_thinking(content, *, delegation_id)` | `session.thinking.append` | 回传任务进度。 |
 | `append_instruction(content, *, delegation_id, task_id=None)` | `session.instruction.append` | 提供需要用户补充的问题。 |
 | `append_commentary(content=None, *, delegation_id=None, error=None)` | `session.commentary.append` | 回传任务结果或业务错误；不带 `delegation_id` 时用于提交用户文本。 |
-| `create_response_item(item)` | `response.item.create` | Responses 模式下缓存下一个后台任务的输入。 |
-| `create_response(response=None)` | `response.create` | 发起后台任务，或请求前台模型回复。 |
+| `create_response_item(item)` | `response.item.create` | 添加后台输入或回传后台函数结果。 |
+| `create_response(response=None)` | `response.create` | 主动发起独立的后台任务。 |
 | `end_session()` | `session.close` | 挂断，继续接收直到 `session.closed`。 |
 | `send_event({...})` | 任意 | 发送原始事件，自动补充 `event_id`。 |
 | `recv_event()`、`events()` | — | 阻塞读取一个事件，或迭代事件流；`events()` 在 `session.closed` 后结束。 |
@@ -264,9 +282,11 @@ if __name__ == "__main__":
 | `session.delegation.created` | 前台模型派发委托任务。 |
 | `session.instructions.appended`、`session.thinking.appended`、`session.commentary.appended` | 任务回传确认。 |
 | `session.event` | 前台模型内部事件流，含前台函数调用。 |
-| `response.event` | 后台 Responses 任务事件流，含 `delegation.completed`、`execution.updated` 等生命周期事件。 |
+| `response.event` | 后台 Responses 任务事件流，qwen-audio-4-live 的内层 `task.updated` 中，`task_status=completed` 表示任务完成。 |
+| `session.paused`、`session.resumed` | qwen-audio-4-live 进入待机、由语音唤醒。 |
+| `session.delegation.update`、`session.delegation.get`、`session.delegation.cancel` | qwen-audio-4-live 修改、查询和取消委派。 |
 | `session.usage.updated` | 累计用量。 |
-| `session.closed` | 会话结束，`reason` 说明原因（主动挂断为 `close_requested`），`usage.seconds` 为最终计费时长。 |
+| `session.closed` | 会话结束，`reason` 说明原因（主动挂断为 `close_requested`），`usage.seconds` 为最终会话时长。 |
 | `error` | 错误事件。 |
 
 <a id="处理错误"></a>
@@ -300,7 +320,7 @@ except DashScopeError as error:
 
 ### 查看计费用量
 
-`session.usage.updated` 报告当前累计用量；最终计费时长以 `session.closed` 中的 `usage.seconds` 为准。
+`session.usage.updated` 报告当前累计用量。最终会话时长以 `session.closed` 中的 `usage.seconds` 为准。qwen-audio-4-live 的正常和待机时长分别为 `usage.active_seconds` 和 `usage.paused_seconds`。
 
 <a id="任务委托"></a>
 
@@ -310,7 +330,7 @@ except DashScopeError as error:
 
 ### 由应用执行任务（`client`）
 
-设置 `delegation={"type": "client"}` 后，前台模型通过 `session.delegation.created` 派发任务。事件包含 `delegation_id`、`task_id`、`summary` 和 `arguments`。
+设置 `delegation={"type": "client"}` 后，前台模型通过 `session.delegation.created` 派发任务。qwen-audio-4-live 按本次操作的 `delegation_id` 去重和回传，不下发 `task_id`。修改、查询和取消的处理见[服务端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-server-events.md#live-delegation-update)。
 
 收到事件后，将任务放入应用已有的有界队列，不要在事件接收线程中执行任务。队列满时应报错或终止，不能静默丢弃任务。下面的函数由队列的工作线程调用，`execute` 是应用提供的任务执行函数。
 
@@ -322,11 +342,6 @@ def handle_task(session, task, execute):
     if not delegation_id:
         raise ValueError("缺少 delegation_id")
     session.append_thinking("正在处理任务", delegation_id=delegation_id)
-    session.append_instruction(
-        "结果返回前不要编造回答。",
-        delegation_id=delegation_id,
-        task_id=task.get("task_id"),
-    )
     try:
         output = execute(task)
     except Exception as exc:
@@ -359,8 +374,8 @@ session.create_response_item(
 session.create_response()
 ```
 
--   `create_response_item()` 缓存下一个 Responses 任务的输入，不用于提交当前委托任务的结果。`delegation.type` 为 `none` 时，服务端会拒绝该事件。
--   后台任务需要调用函数时，从 `response.event` 取得 `call_id`，并通过 `create_response_item()` 回传 `function_call_output`。
+-   主动发起后台任务时，用 `create_response_item()` 提供初始输入。
+-   后台任务需要调用函数时，从 `response.event` 取得 `call_id`，并通过 `create_response_item()` 回传 `function_call_output`。自动委派的函数结果收齐后，后台继续推理，无需再调用 `create_response()`。
 -   可以通过 `create_response(response={...})` 传入 Responses API 风格的生成配置。
 
 <a id="处理前台函数调用"></a>
@@ -370,28 +385,33 @@ session.create_response()
 前台函数调用不依赖任务委托，按以下步骤处理：
 
 1.  在 `update_session()` 的 `tools` 中注册函数。
-2.  在 `session.event` 中收到 `response.function_call_arguments.done` 后，读取 `call_id` 和完整的 `arguments`。同一 `call_id` 只执行一次函数。
-3.  调用 `submit_function_output()` 回传结果。如果需要模型给出语音回答，再调用 `create_response()`。
+2.  在 `session.event` 中等待 `response.output_item.done`，检查 `item.type` 是否为 `function_call`。按 `call_id` 去重，调用已注册的函数。
+3.  用 `submit_function_output()` 回传结果，无需再调用 `create_response()`。
 
-以下片段演示事件分发和结果回传。实际接入时，需由应用按 `call_id` 去重。
+以下片段中的 `execute_tool` 由应用实现。
 
 <a id="code-block-7"></a>
 
 ```python
+handled = set()
 for event in session.events():
     if event["type"] != "session.event":
         continue
     inner = event.get("event") or {}
-    if inner.get("type") == "response.function_call_arguments.done":
-        result = execute_tool(inner["name"], inner["arguments"])
-        session.submit_function_output(inner["call_id"], result)
-        session.create_response()
+    item = inner.get("item") or {}
+    if inner.get("type") != "response.output_item.done" or item.get("type") != "function_call":
+        continue
+    call_id = item["call_id"]
+    if call_id not in handled:
+        handled.add(call_id)
+        result = execute_tool(item["name"], item["arguments"])
+        session.submit_function_output(call_id, result)
 ```
 
 <a id="提交用户文本"></a>
 
 ### 提交用户文本
 
-调用 `create_session_item()` 创建 `input_text` 消息，再调用 `create_response()` 请求回复。也可以调用不带 `delegation_id` 的 `append_commentary(content)` 提交用户文本。
+调用 `create_session_item()` 创建 `input_text` 消息，或调用不带 `delegation_id` 的 `append_commentary(content)` 提交用户文本。不要用 `create_response()` 触发前台回复。
 
 在双工模式下，服务端通常会根据输入音频自动触发回复，不要为每帧音频调用 `create_response()`。

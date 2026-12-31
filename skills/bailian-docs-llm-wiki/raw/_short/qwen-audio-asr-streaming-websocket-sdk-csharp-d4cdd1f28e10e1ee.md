@@ -33,10 +33,11 @@ const int ChunkBytes = AudioSampleRate * ChunkMs / 1000 * 2; // 单声道 PCM16
 
 await using var client = new FunAsrSpeechTranscriber(new FunAsrTranscriberOptions
 {
-    Model = "qwen-audio-3.1-asr-flash-streaming",
+    Model = "qwen-audio-4-asr-streaming",
     Url = "wss://WorkspaceId.cn-beijing.maas.aliyuncs.com/api-ws/v1/inference",
     Format = "wav",
     SampleRate = AudioSampleRate,
+    IntermediateResultEnabled = true,
 });
 client.PartialResult += (_, e) => Console.WriteLine($"中间结果: {e.Sentence.Text}");
 client.SentenceEnd += (_, e) => Console.WriteLine($"定稿: {e.Sentence.Text}");
@@ -92,14 +93,21 @@ await client.StopAsync();
 | `Format` | `string` | `pcm` | 音频格式。 |
 | `SampleRate` | `int` | `16000` | 音频采样率，单位 Hz。<br><br>> **说明**<br>><br>> `Qwen-Audio-ASR-Message` 仅支持 `16000` Hz。 |
 | `MaxSentenceSilence` | `int?` | `null` | VAD 断句的静音阈值，单位毫秒。 |
-| `MultiThresholdModeEnabled` | `bool?` | `null` | 是否启用多阈值 VAD 断句。<br><br>> **说明**<br>><br>> 仅适用于 `Qwen-Audio-ASR-Streaming` 系列。 |
-| `KeepDialect` | `bool?` | `null` | 是否保留方言表达。<br><br>> **说明**<br>><br>> `Qwen-Audio-ASR-Streaming` 系列仅适用于 `qwen-audio-3.1-asr-flash-streaming`；`Qwen-Audio-ASR-Message` 系列仅在最终识别结果（`SentenceEnd`）中生效，中间结果（`PartialResult`）不支持。 |
+| `MultiThresholdModeEnabled` | `bool?` | `null` | 是否启用多阈值 VAD 断句。<br><br>> **说明**<br>><br>> 适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。 |
+| `KeepDialect` | `bool?` | `null` | 是否保留方言表达。<br><br>> **说明**<br>><br>> `Qwen-Audio-ASR-Streaming` 系列中，仅 qwen-audio-4-asr-streaming 和 qwen-audio-3.1-asr-flash-streaming 支持此参数。qwen-audio-4-asr-streaming 和 `Qwen-Audio-ASR-Message` 系列仅在最终识别结果（`SentenceEnd`）中生效，中间结果（`PartialResult`）不支持。 |
 | `Heartbeat` | `bool?` | `null` | 持续发送静音音频时是否保持连接。 |
-| `VocabularyId` | `string?` | `null` | 预编译热词表 ID。 |
+| `VocabularyId` | `string?` | `null` | 适用于 qwen-audio-3.1-asr-flash-streaming、qwen-audio-3.0-asr-flash-streaming 和 qwen-audio-3.1-asr-flash-message。预编译热词表 ID。 |
 | `Vocabulary` | `IDictionary<string, int>?` | `null` | 即时热词及对应权重。 |
-| `LanguageHints` | `IList<string>?` | `null` | 语种提示。 |
+| `LanguageHints` | `IList<string>?` | `null` | 语种提示。使用 qwen-audio-4-asr-streaming 和 Qwen-Audio-ASR-Message 时，中间结果仅支持中文、英语、日语、韩语、葡萄牙语、西班牙语、印尼语及其组合。如果指定的语种中包含其他语种，则只返回最终识别结果。 |
 | `SpeechNoiseThreshold` | `float?` | `null` | 语音与噪音的判定阈值。 |
-| `SpecialWordFilter` | `string?` | `null` | 敏感词过滤规则，传入 JSON 字符串。<br><br>> **说明**<br>><br>> 仅适用于 `Qwen-Audio-ASR-Streaming` 系列。 |
+| `SpecialWordFilter` | `string?` | `null` | 敏感词过滤规则，传入 JSON 字符串。<br><br>> **说明**<br>><br>> 仅适用于 qwen-audio-3.1-asr-flash-streaming 和 qwen-audio-3.0-asr-flash-streaming。 |
 | `ExtraParametersJson` | `string?` | `null` | JSON 对象字符串，合并到协议的 `parameters` 对象。 |
-| `IntermediateResultEnabled` | `bool?` | `null` | 是否返回中间结果。默认只返回定稿；设为 `true` 后，可通过 `PartialResult` 接收中间结果。<br><br>> **说明**<br>><br>> 仅适用于 `Qwen-Audio-ASR-Message` 系列（`Qwen-Audio-ASR-Streaming` 系列默认持续返回中间结果）。 |
-| `DisfluencyRemovalEnabled` | `bool?` | `null` | 是否过滤语气词。<br><br>> **说明**<br>><br>> 仅适用于 `Qwen-Audio-ASR-Message` 系列。 |
+| `IntermediateResultEnabled` | `bool?` | `null` | qwen-audio-4-asr-streaming 默认返回中间结果，可通过 `PartialResult` 接收。3.1 和 3.0 Streaming 默认返回中间结果。Qwen-Audio-ASR-Message 默认只返回最终结果，将 `IntermediateResultEnabled` 设为 `true` 可开启中间结果。 |
+| `DisfluencyRemovalEnabled` | `bool?` | `null` | Qwen-Audio-ASR-Message：是否过滤语气词。<br><br>qwen-audio-4-asr-streaming：是否开启文本润色，默认值为 `false`。开启后，可按等级或提示词润色。两者都不传时使用默认润色。 |
+
+qwen-audio-4-asr-streaming：通过 `ExtraParametersJson` 传入以下参数。
+
+-   `smooth_level`：润色等级，取值为整数 1～4。仅在开启文本润色时生效，不能与非空白的 `smooth_prompt` 同时使用。
+-   `smooth_prompt`：润色提示词，描述期望的改写方式。仅在开启文本润色时生效。
+-   `speaker_diarization_enabled`：是否开启实时说话人分离（邀测中），默认值为 `false`。不能与文本润色同时开启。
+-   `pre_end_enabled`：是否开启预判停，默认值为 `false`。设为 `true` 后，模型会在正式断句前预判当前句是否结束。

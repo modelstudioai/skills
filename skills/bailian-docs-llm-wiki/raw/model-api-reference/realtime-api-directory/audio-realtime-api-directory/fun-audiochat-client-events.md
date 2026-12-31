@@ -80,6 +80,22 @@ TTS 音色名称。3.1 Plus/Flash 的默认值为 `longanqian_v3.1`，3.0 Plus/F
 
 是否开启情绪增强功能。开启后，回复音色的情绪变化更明显。默认值：`true`。可选值：`true`、`false`。
 
+`hot_fix`object（可选）
+
+自定义语音回复中特定词语的读法。
+
+<a id="accordion-属性-2"></a>
+
+属性
+
+`pronunciation`array\[object\]（可选）
+
+为词语指定读音。每个对象的键为词语，值为带声调的拼音，例如 `chong2 qing4`。
+
+`replace`array\[object\]（可选）
+
+在合成语音前替换文本。每个对象的键为原文，值为实际朗读的文本。
+
 `instructions`string（可选）
 
 系统指令，用于设定模型的角色身份、回答风格和行为偏好。对整个会话生效。
@@ -96,7 +112,7 @@ TTS 音色名称。3.1 Plus/Flash 的默认值为 `longanqian_v3.1`，3.0 Plus/F
 
 输入音频转写配置。
 
-<a id="accordion-属性-2"></a>
+<a id="accordion-属性-3"></a>
 
 属性
 
@@ -125,7 +141,7 @@ TTS 音色名称。3.1 Plus/Flash 的默认值为 `longanqian_v3.1`，3.0 Plus/F
 
 输入音频转写的即时热词配置。适用于 `qwen-audio-3.0-realtime-plus`、`qwen-audio-3.0-realtime-flash`、`qwen-audio-3.1-realtime-plus` 和 `qwen-audio-3.1-realtime-flash`。
 
-<a id="accordion-属性-3"></a>
+<a id="accordion-属性-4"></a>
 
 属性
 
@@ -139,7 +155,7 @@ TTS 音色名称。3.1 Plus/Flash 的默认值为 `longanqian_v3.1`，3.0 Plus/F
 
 输出音频配置。适用于 `qwen-audio-3.1-realtime-plus` 和 `qwen-audio-3.1-realtime-flash`。
 
-<a id="accordion-属性-4"></a>
+<a id="accordion-属性-5"></a>
 
 属性
 
@@ -182,7 +198,7 @@ TTS 音色名称。3.1 Plus/Flash 的默认值为 `longanqian_v3.1`，3.0 Plus/F
 
 联网搜索配置，仅在 `enable_search` 为 `true` 时生效。
 
-<a id="accordion-属性-5"></a>
+<a id="accordion-属性-6"></a>
 
 属性
 
@@ -194,7 +210,7 @@ TTS 音色名称。3.1 Plus/Flash 的默认值为 `longanqian_v3.1`，3.0 Plus/F
 
 Function Calling 工具定义列表。配置后模型可根据用户输入自主决定是否调用工具。
 
-<a id="accordion-属性-6"></a>
+<a id="accordion-属性-7"></a>
 
 属性
 
@@ -204,7 +220,7 @@ Function Calling 工具定义列表。配置后模型可根据用户输入自主
 
 `function`object
 
-<a id="accordion-属性-7"></a>
+<a id="accordion-属性-8"></a>
 
 属性
 
@@ -220,7 +236,7 @@ Function Calling 工具定义列表。配置后模型可根据用户输入自主
 
 对工具函数入参的描述，模型据此提取所需入参。若函数无需入参，可不指定。
 
-<a id="accordion-属性-8"></a>
+<a id="accordion-属性-9"></a>
 
 属性
 
@@ -242,7 +258,7 @@ Function Calling 工具定义列表。配置后模型可根据用户输入自主
 
 轮次检测配置。设为 `null` 可切换为 push-to-talk 模式（手动提交音频并触发推理）。若不提供此字段，系统将使用默认参数启用 VAD。
 
-<a id="accordion-属性-9"></a>
+<a id="accordion-属性-10"></a>
 
 属性
 
@@ -265,6 +281,13 @@ VAD 灵敏度。适用于 `server_vad`、`smart_turn` 和 `smart_turn_v2`。值�
 语音结束后的最短静音时间（毫秒）。仅在 server\_vad 模式下生效（smart\_turn / smart\_turn\_v2 模式下无效）。静音达到该时长后，触发模型响应。值越低，响应越快，但短暂停顿也可能误触发。
 
 取值范围为\[200, 6000\]，默认值为 800。对话场景推荐 400-800。
+
+`eagerness`string（可选）
+
+控制助手何时接话。仅当 `turn_detection.type` 为 `smart_turn_v2` 时生效。
+
+-   `medium`（默认值）：给用户留出继续说话的时间，适合日常对话和较长的提问。
+-   `high`：接话更快，适合短指令。用户在句中停顿时，助手可能提前回复。
 
 `voiceprint_audio_urls`array（可选）
 
@@ -331,13 +354,38 @@ VAD 灵敏度。适用于 `server_vad`、`smart_turn` 和 `smart_turn_v2`。值�
 }
 ```
 
+<a id="朗读与接话"></a>
+
+<a id="朗读与接话-h4"></a>
+
+#### 朗读与接话
+
+<a id="code-block-4"></a>
+
+```json
+{
+    "type": "session.update",
+    "session": {
+        "modalities": ["text", "audio"],
+        "hot_fix": {
+            "pronunciation": [{"重庆": "chong2 qing4"}],
+            "replace": [{"APP": "应用程序"}]
+        },
+        "turn_detection": {
+            "type": "smart_turn_v2",
+            "eagerness": "medium"
+        }
+    }
+}
+```
+
 <a id="即时热词"></a>
 
 <a id="即时热词-h4"></a>
 
 #### 即时热词
 
-<a id="code-block-4"></a>
+<a id="code-block-5"></a>
 
 ```json
 {
@@ -362,7 +410,7 @@ VAD 灵敏度。适用于 `server_vad`、`smart_turn` 和 `smart_turn_v2`。值�
 
 Function Calling：
 
-<a id="code-block-5"></a>
+<a id="code-block-6"></a>
 
 ```json
 {
@@ -409,7 +457,7 @@ Function Calling：
 
 声纹注册（voiceprint\_audio\_urls）：
 
-<a id="code-block-6"></a>
+<a id="code-block-7"></a>
 
 ```json
 {
@@ -442,7 +490,7 @@ Function Calling：
 
 Base64 编码的音频数据。
 
-<a id="code-block-7"></a>
+<a id="code-block-8"></a>
 
 ```json
 {
@@ -465,7 +513,7 @@ server\_vad / smart\_turn / smart\_turn\_v2 模式下此事件被忽略。
 
 事件类型，固定为 `input_audio_buffer.commit`。
 
-<a id="code-block-8"></a>
+<a id="code-block-9"></a>
 
 ```json
 {
@@ -485,7 +533,7 @@ server\_vad / smart\_turn / smart\_turn\_v2 模式下此事件被忽略。
 
 事件类型，固定为 `input_audio_buffer.clear`。
 
-<a id="code-block-9"></a>
+<a id="code-block-10"></a>
 
 ```json
 {
@@ -517,7 +565,7 @@ server\_vad / smart\_turn / smart\_turn\_v2 模式下此事件被忽略。
 
 要创建的对话项。
 
-<a id="accordion-属性-10"></a>
+<a id="accordion-属性-11"></a>
 
 属性
 
@@ -584,7 +632,7 @@ server\_vad / smart\_turn / smart\_turn\_v2 模式下此事件被忽略。
 
 注入用户文本消息：
 
-<a id="code-block-10"></a>
+<a id="code-block-11"></a>
 
 ```json
 {
@@ -612,7 +660,7 @@ server\_vad / smart\_turn / smart\_turn\_v2 模式下此事件被忽略。
 
 写回 Function Calling 结果：
 
-<a id="code-block-11"></a>
+<a id="code-block-12"></a>
 
 ```json
 {
@@ -641,7 +689,7 @@ server\_vad / smart\_turn / smart\_turn\_v2 模式下此事件被忽略。
 
 要查询的对话项 ID。服务端以 `conversation.item.retrieved` 事件返回查询结果。
 
-<a id="code-block-12"></a>
+<a id="code-block-13"></a>
 
 ```json
 {
@@ -666,7 +714,7 @@ server\_vad / smart\_turn / smart\_turn\_v2 模式下此事件被忽略。
 
 要删除的对话项 ID。
 
-<a id="code-block-13"></a>
+<a id="code-block-14"></a>
 
 ```json
 {
@@ -701,7 +749,7 @@ server\_vad / smart\_turn / smart\_turn\_v2 模式下此事件被忽略。
 
 用于覆盖本轮推理的会话默认配置。不传时使用当前会话配置。
 
-<a id="accordion-属性-11"></a>
+<a id="accordion-属性-12"></a>
 
 属性
 
@@ -713,7 +761,7 @@ server\_vad / smart\_turn / smart\_turn\_v2 模式下此事件被忽略。
 
 覆盖本轮的 TTS 音色。
 
-<a id="code-block-14"></a>
+<a id="code-block-15"></a>
 
 ```json
 {
@@ -738,7 +786,7 @@ server\_vad / smart\_turn / smart\_turn\_v2 模式下此事件被忽略。
 
 事件类型，固定为 `response.cancel`。
 
-<a id="code-block-15"></a>
+<a id="code-block-16"></a>
 
 ```json
 {

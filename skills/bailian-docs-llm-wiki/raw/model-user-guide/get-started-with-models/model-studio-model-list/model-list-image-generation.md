@@ -4,6 +4,7 @@ source_url: https://help.aliyun.com/zh/model-studio/model-list-image-generation
 
 # 图像生成
 
+-   [qwen-image-3.5](model-list-image-generation/qwen-image-3-5.md)
 -   [qwen-image-3.0-pro](model-list-image-generation/qwen-image-3-0-pro.md)
 -   [qwen-image-3.0](model-list-image-generation/qwen-image-3-0.md)
 -   [qwen-image-2.1-pro](model-list-image-generation/qwen-image-2-1-pro.md)

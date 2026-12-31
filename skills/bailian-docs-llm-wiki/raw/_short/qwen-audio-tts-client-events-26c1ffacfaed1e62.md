@@ -72,9 +72,45 @@ Qwen-Audio-TTS 客户端事件参考，介绍 run-task、continue-task、finish-
 
 语音合成所使用的音色。
 
+qwen-audio-4-tts 支持系统音色和[复刻音色](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/voice-customization/voice-cloning-user-guide.md#vc01_scope_h2)。复刻音色支持音色与韵律解耦，可通过 `speaker_timbre` 指定音色，通过 `speaker_prosody` 指定韵律。使用该功能时，仍需传入 `voice`，建议与 `speaker_timbre` 保持一致。
+
 -   **系统音色**：参见[Qwen-Audio-TTS音色列表](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md)
 -   **复刻音色**：通过音色复刻功能定制
 -   **音色设计音色**：通过音色设计功能定制
+
+<a id="qwen-tts4-controls"></a>
+
+`speaker_timbre`string可选
+
+指定用于控制声音特征的复刻音色 ID，仅适用于 qwen-audio-4-tts。省略时沿用 `voice` 的音色特征。仅限复刻音色之间组合，不能与系统音色混用。
+
+`speaker_prosody`string可选
+
+指定用于控制说话风格、语调和节奏的复刻音色 ID，仅适用于 qwen-audio-4-tts。省略时沿用 `voice` 的韵律。仅限复刻音色之间组合，不能与系统音色混用。
+
+`speech_mode`string可选
+
+韵律模式，仅适用于 qwen-audio-4-tts。
+
+-   `prosody`（默认）：韵律美化模式，提升合成语音的自然度和流畅度。系统音色仅支持此模式。
+-   `similarity`：相似度优先模式，尽量保留参考音频的说话风格、语调和节奏。仅适用于复刻音色。
+
+以下 `parameters` 片段使用 A 的音色和 B 的韵律。请将 `voice_A` 和 `voice_B` 替换为 qwen-audio-4-tts 的两个复刻音色 ID。
+
+<a id="code-block"></a>
+
+```json
+{
+  "voice": "voice_A",
+  "speaker_timbre": "voice_A",
+  "speaker_prosody": "voice_B",
+  "speech_mode": "similarity"
+}
+```
+
+`duration`number可选
+
+整个任务的目标音频时长，仅适用于 qwen-audio-4-tts。单位为秒，支持小数。取值大于 0 且不超过 60。传入 `0` 等同于不指定时长。建议设为自然朗读时长的 0.5 到 2 倍，超出该范围可能导致内容失真或时长偏离目标。设置 `rate` 后，模型先按目标时长合成，再调整语速。
 
 `format`string可选
 
@@ -84,14 +120,14 @@ Qwen-Audio-TTS 客户端事件参考，介绍 run-task、continue-task、finish-
 
 -   `pcm`
 -   `wav`
--   `mp3`（默认）
+-   `mp3`
 -   `opus`
 
 `sample_rate`integer可选
 
 音频采样率（Hz）。
 
-取值范围：8000, 16000, 22050（默认）, 24000, 44100, 48000。
+取值范围：8000, 16000, 22050, 24000, 44100, 48000。
 
 `volume`integer可选
 
@@ -167,77 +203,84 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
 -   符号朗读不准确，“@”读成“艾特”而非“at”
 -   小语种合成效果差，合成不自然
 
-<a id="accordion-语种取值范围"></a>
+设置方式：
 
-语种取值范围
-
--   `zh`：中文
+-   qwen-audio-4-tts：从[语言、方言和口音](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts4-languages)中选择代码，例如 `["zh-sh"]` 表示上海话。
     
--   `en`：英语
+-   qwen-audio-3.1-tts-flash、qwen-audio-3.1-tts-plus、qwen-audio-3.0-tts-flash、qwen-audio-3.0-tts-plus：
     
--   `fr`：法语
+    <a id="accordion-语种取值范围"></a>
     
--   `de`：德语
+    语种取值范围
     
--   `ja`：日语
+    -   `zh`：中文
+        
+    -   `en`：英语
+        
+    -   `fr`：法语
+        
+    -   `de`：德语
+        
+    -   `ja`：日语
+        
+    -   `ko`：韩语
+        
+    -   `ru`：俄语
+        
+    -   `pt`：葡萄牙语
+        
+    -   `th`：泰语
+        
+    -   `id`：印尼语
+        
+    -   `vi`：越南语
+        
+    -   `es`：西班牙语
+        
+    -   `it`：意大利语
+        
+    -   `ms`：马来西亚语
+        
+    -   `fil`：菲律宾语
+        
+    -   `ar`：阿拉伯语
+        
+    -   `other`：其他语种（适用于 qwen-audio-3.1-tts-flash）
+        
+        保加利亚语、荷兰语、匈牙利语、罗马尼亚语、丹麦语、克罗地亚语、希腊语、捷克语、挪威语、瑞典语、印地语、斯洛伐克语、芬兰语、乌尔都语、塞尔维亚语、墨西哥西班牙语、立陶宛语、拉脱维亚语、土耳其语、波斯语、希伯来语、蒙古语、斯洛文尼亚语、阿塞拜疆语、波兰语、加泰罗尼亚语、高棉语、巴西葡萄牙语、老挝语、格鲁吉亚语、南非荷兰语、尼泊尔语、白俄罗斯语、马拉雅拉姆语、卢森堡语、阿尔巴尼亚语、泰米尔语、僧伽罗语、泰卢固语、爱沙尼亚语、宿务语、波斯尼亚语、缅甸语、亚美尼亚语、拉丁语、冰岛语、马耳他语、斯瓦希里语、哈萨克语、塞舌尔克里奥尔语、乌克兰语。
+        
     
--   `ko`：韩语
+    <a id="accordion-方言取值范围"></a>
     
--   `ru`：俄语
+    方言取值范围
     
--   `pt`：葡萄牙语
+    适用于 qwen-audio-3.1-tts-flash 的[多语种与方言音色](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-multilingual)。具体支持的方言以所选音色为准。
     
--   `th`：泰语
+    -   广东话：`zh-yue`
+    -   东北话：`zh-ne`
+    -   甘肃话：`zh-gs`
+    -   贵州话：`zh-gz`
+    -   河南话：`zh-ha`
+    -   河北话：`zh-he`
+    -   湖北话：`zh-hb`
+    -   湖南话：`zh-hn`
+    -   宁夏话：`zh-nx`
+    -   陕西话：`zh-sx`
+    -   山西话：`zh-shan`
+    -   山东话：`zh-sd`
+    -   青岛话：`zh-qd`
+    -   四川话：`zh-sc`
+    -   重庆话：`zh-cq`
+    -   云南话：`zh-yn`
+    -   江西话：`zh-jx`
+    -   浙江话：`zh-zj`
+    -   宁波话：`zh-nb`
+    -   上海话：`zh-sh`
     
--   `id`：印尼语
+    例如，合成上海话时，设置 `"language_hints": ["zh-sh"]`。
     
--   `vi`：越南语
+    同时使用 `instruction` 时，可用它控制语气或情感，不要再指定语种或方言。
     
--   `es`：西班牙语
-    
--   `it`：意大利语
-    
--   `ms`：马来西亚语
-    
--   `fil`：菲律宾语
-    
--   `ar`：阿拉伯语
-    
--   `other`：其他语种（适用于 qwen-audio-3.1-tts-flash）
-    
-    保加利亚语、荷兰语、匈牙利语、罗马尼亚语、丹麦语、克罗地亚语、希腊语、捷克语、挪威语、瑞典语、印地语、斯洛伐克语、芬兰语、乌尔都语、塞尔维亚语、墨西哥西班牙语、立陶宛语、拉脱维亚语、土耳其语、波斯语、希伯来语、蒙古语、斯洛文尼亚语、阿塞拜疆语、波兰语、加泰罗尼亚语、高棉语、巴西葡萄牙语、老挝语、格鲁吉亚语、南非荷兰语、尼泊尔语、白俄罗斯语、马拉雅拉姆语、卢森堡语、阿尔巴尼亚语、泰米尔语、僧伽罗语、泰卢固语、爱沙尼亚语、宿务语、波斯尼亚语、缅甸语、亚美尼亚语、拉丁语、冰岛语、马耳他语、斯瓦希里语、哈萨克语、塞舌尔克里奥尔语、乌克兰语。
-    
-
-<a id="accordion-方言取值范围"></a>
-
-方言取值范围
-
-适用于 qwen-audio-3.1-tts-flash 的[多语种与方言音色](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-multilingual)。具体支持的方言以所选音色为准。
-
--   广东话：`zh-yue`
--   东北话：`zh-ne`
--   甘肃话：`zh-gs`
--   贵州话：`zh-gz`
--   河南话：`zh-ha`
--   河北话：`zh-he`
--   湖北话：`zh-hb`
--   湖南话：`zh-hn`
--   宁夏话：`zh-nx`
--   陕西话：`zh-sx`
--   山西话：`zh-shan`
--   山东话：`zh-sd`
--   青岛话：`zh-qd`
--   四川话：`zh-sc`
--   重庆话：`zh-cq`
--   云南话：`zh-yn`
--   江西话：`zh-jx`
--   浙江话：`zh-zj`
--   宁波话：`zh-nb`
--   上海话：`zh-sh`
-
-例如，合成上海话时，设置 `"language_hints": ["zh-sh"]`。
-
-同时使用 `instruction` 时，可用它控制语气或情感，不要再指定语种或方言。
 
 > **说明**
 >
@@ -245,7 +288,7 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
 
 `instruction`string可选
 
-设置指令，用于控制方言、情感或角色等合成效果。具体使用说明请参见[指令控制](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#12884a10929p9)。
+设置指令，用于控制情感、语气、角色和表达风格等。具体使用说明请参见[指令控制](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/realtime-tts-user-guide.md#12884a10929p9)。
 
 `enable_aigc_tag`boolean可选
 
@@ -276,7 +319,7 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
 
 以下示例用拼音标注中文词语的发音，并替换待合成文本。
 
-<a id="code-block"></a>
+<a id="code-block-2"></a>
 
 ```json
 {
@@ -317,7 +360,7 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
 
 输入数据：固定为空对象 `{}`，待合成文本通过 `continue-task` 指令发送。
 
-<a id="code-block-2"></a>
+<a id="code-block-3"></a>
 
 ```json
 {
@@ -331,18 +374,19 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
     "task_group": "audio",
     "task": "tts",
     "function": "SpeechSynthesizer",
-    "model": "qwen-audio-3.1-tts-flash",
+    "model": "qwen-audio-4-tts",
     "parameters": {
       "text_type": "PlainText",
-      "voice": "longanhuan_v3.1",
+      "voice": "longanhuan_v4",
       "format": "mp3",
-      "sample_rate": 22050
+      "sample_rate": 22050,
+      "word_timestamp_enabled": true
     }
   }
 }
 ```
 
-<a id="code-block-3"></a>
+<a id="code-block-4"></a>
 
 ```json
 {
@@ -388,11 +432,13 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
 
 待合成文本。单次最多 20000 字符，累计最多 200000 字符。
 
+使用 qwen-audio-4-tts 时，在文本中用 `<strong>` 和 `</strong>` 包裹需要重读的词语。例如，`我说的是<strong>明天</strong>下午三点。`
+
 > **说明**
 >
 > 发送间隔不得超过 23 秒，否则连接超时。
 
-<a id="code-block-4"></a>
+<a id="code-block-5"></a>
 
 ```json
 {
@@ -409,7 +455,7 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
 }
 ```
 
-<a id="code-block-5"></a>
+<a id="code-block-6"></a>
 
 ```json
 {
@@ -424,11 +470,40 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
     "output": {
       "sentence": {
         "index": 0,
-        "words": []
+        "words": [
+          {
+            "text": "你",
+            "begin_index": 0,
+            "end_index": 1,
+            "begin_time": 160,
+            "end_time": 240
+          },
+          {
+            "text": "好",
+            "begin_index": 1,
+            "end_index": 2,
+            "begin_time": 240,
+            "end_time": 560
+          },
+          {
+            "text": "，欢",
+            "begin_index": 2,
+            "end_index": 3,
+            "begin_time": 800,
+            "end_time": 960
+          },
+          {
+            "text": "迎",
+            "begin_index": 3,
+            "end_index": 4,
+            "begin_time": 960,
+            "end_time": 1120
+          }
+        ]
       },
       "type": "sentence-begin",
       "original_text": "你好，欢迎使用语音合成。",
-      "normalized_text": "你好，欢迎使用语音合成。"
+      "normalized_text": "你好，欢迎使用语音合成"
     }
   }
 }
@@ -480,7 +555,7 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
 
 #### 正常结束
 
-<a id="code-block-6"></a>
+<a id="code-block-7"></a>
 
 ```json
 {
@@ -495,7 +570,7 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
 }
 ```
 
-<a id="code-block-7"></a>
+<a id="code-block-8"></a>
 
 ```json
 {
@@ -509,8 +584,8 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
   "payload": {
     "output": {},
     "usage": {
-      "input_tokens": 12,
-      "output_tokens": 29,
+      "input_tokens": 11,
+      "output_tokens": 30,
       "total_tokens": 41,
       "characters": 22
     }
@@ -524,7 +599,7 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
 
 #### 取消任务
 
-<a id="code-block-8"></a>
+<a id="code-block-9"></a>
 
 ```json
 {
@@ -541,7 +616,7 @@ SSML 的使用限制（支持的模型、音色和接口），请参见[使用�
 }
 ```
 
-<a id="code-block-9"></a>
+<a id="code-block-10"></a>
 
 ```json
 {

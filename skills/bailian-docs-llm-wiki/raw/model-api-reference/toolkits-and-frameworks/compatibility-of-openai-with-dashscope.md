@@ -4,6 +4,10 @@ source_url: https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with
 
 # OpenAI Chat接口兼容
 
+> **说明**
+>
+> 新项目推荐使用 [Responses API](compatibility-with-openai-responses-api.md)，可通过上一轮响应的 ID 继续对话，也可调用网页抓取等内置工具。已使用 Chat Completions 的应用可参考[迁移指南](../qwen-api-reference/migrate-to-responses.md)，按场景逐步切换。
+
 通过阿里云百炼的 OpenAI 兼容 Chat Completions 接口，您可以调用千问（Qwen）模型，以及 DeepSeek、Kimi、GLM、MiniMax 等系列中受支持的第三方模型。只需调整 API Key、BASE\_URL 和模型名称，即可将原有 OpenAI 代码迁移至阿里云百炼。
 
 <a id="兼容openai需要信息"></a>

@@ -122,17 +122,6 @@ Z-Image 是一款轻量级文生图模型，可快速生成图像，支持中英
 }
 </code></pre></section></section></td></tr></tbody></table>
 
-<a id="使用限制"></a>
-
-<a id="63a009e43a1iy"></a>
-
-<a id="c928ee689aw6l"></a>
-
-## 使用限制
-
--   图像`url`均只保留 24 小时，请及时下载。
--   **内容审核**：输入的 `prompt` 和输出的图像均会经过内容安全审核，包含违规内容的请求将报错“IPInfringementSuspect”或“DataInspectionFailed”，具体参见[错误码](../../preparations/error-code.md)。
-
 <a id="计费与限流"></a>
 
 <a id="5dafefe82bgrh"></a>
@@ -152,4 +141,8 @@ Z-Image 是一款轻量级文生图模型，可快速生成图像，支持中英
 
 ## 错误码
 
-如果模型调用失败并返回报错信息，请参见[错误码](../../preparations/error-code.md)进行解决。
+<a id="63a009e43a1iy"></a>
+
+<a id="c928ee689aw6l"></a>
+
+输入的 `prompt` 和生成的图像都会经过内容安全审核。审核未通过时，接口返回 `IPInfringementSuspect` 或 `DataInspectionFailed`。错误原因和解决方法请参见[错误码](../../preparations/error-code.md)。

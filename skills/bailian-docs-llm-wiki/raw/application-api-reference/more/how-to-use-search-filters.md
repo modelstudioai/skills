@@ -199,7 +199,7 @@ DashScopeDocumentRetrieverOptions options = DashScopeDocumentRetrieverOptions.bu
 
 ## 前置步骤
 
--   [子账号](../../_short/application-permission-management-overview-120c7de0a1f705a5.md)（主账号不需要）需[获取AliyunBailianDataFullAccess策略](https://help.aliyun.com/zh/model-studio/grant-data-access-permission-to-ram-user)，并[加入一个业务空间](https://help.aliyun.com/zh/model-studio/grant-the-business-space-permission-to-ram-users)，然后才能使用阿里云API操作知识库。
+-   [子账号](../../model-user-guide/security-and-compliance/permission-management-overview.md)（主账号不需要）需[获取AliyunBailianDataFullAccess策略](https://help.aliyun.com/zh/model-studio/grant-data-access-permission-to-ram-user)，并[加入一个业务空间](https://help.aliyun.com/zh/model-studio/grant-the-business-space-permission-to-ram-users)，然后才能使用阿里云API操作知识库。
     
     > 子账号只能操作自己已加入的业务空间中的知识库；主账号可操作所有业务空间下的知识库。
     

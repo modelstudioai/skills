@@ -13,4 +13,4 @@ source_url: https://help.aliyun.com/zh/model-studio/llm-application
 -   [插件](llm-application/plug-in.md)
 -   [应用发布与分享](llm-application/application-publishing-and-sharing.md)
 -   [应用调用](llm-application/bailian-application-calling.md)
--   [权限管理](llm-application/application-permission-management.md)
+-   [权限管理](../../model-user-guide/security-and-compliance/permission-management-overview.md)

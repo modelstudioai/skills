@@ -73,7 +73,7 @@ RAM 子账号授权步骤
 
 > **说明**
 >
-> Coding Plan 的 API Key 和 Base URL 与百炼按量计费的 API Key（`sk-xxxxx`）和Base URL（`https://dashscope.aliyuncs.com/xxxxxx`）不互通，请勿混用。
+> Coding Plan 的 API Key 和 Base URL 与百炼按量计费的 API Key（`sk-` 开头）和 Base URL（`https://dashscope.aliyuncs.com/compatible-mode/v1`）不互通，请勿混用。
 
 <a id="步骤三-接入ai工具"></a>
 

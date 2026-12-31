@@ -20,6 +20,36 @@ source_url: https://help.aliyun.com/zh/model-studio/qwen-audio-live-csharp-sdk
 ffmpeg -i input.wav -ar 16000 -ac 1 -f s16le input.pcm
 ```
 
+<a id="接口地址"></a>
+
+<a id="endpoints"></a>
+
+## 接口地址
+
+> **说明**
+>
+> Qwen-Audio-Live 仅支持业务空间专属域名。将 `{WorkspaceId}` 替换为所选地域的[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。支持的地域和型号见[支持的模型](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-supported-models)，鉴权方式见 [WebSocket 接入](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)。
+>
+> SDK 根据连接参数中的服务型号添加 `model` 查询参数，传入的地址无需附带 `?model=...`。
+
+<a id="sec-tabs"></a>
+
+<a id="华北2-北京"></a>
+
+<a id="华北2-北京-h4"></a>
+
+#### 华北2（北京）
+
+WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/live`
+
+<a id="新加坡"></a>
+
+<a id="新加坡-h4"></a>
+
+#### 新加坡
+
+WebSocket`wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/live`
+
 <a id="快速开始"></a>
 
 ## 快速开始
@@ -39,8 +69,8 @@ await using var output = File.Create("reply.pcm");
 await using var live = new QwenLiveConversation(new QwenLiveConversationOptions
 {
     Url = "wss://WorkspaceId.cn-beijing.maas.aliyuncs.com/api-ws/v1/live",
-    Model = "qwen-audio-3.1-live",
-    FrontModel = "qwen-audio-4.0-realtime-preview",
+    Model = "qwen-audio-4-live",
+    FrontModel = "beta",
     TurnDetectionMode = QwenLiveTurnMode.Duplex,
     Voice = "zhixia",
     Delegation = QwenLiveDelegationMode.Client
@@ -84,11 +114,11 @@ Console.WriteLine($"\nSession duration: {live.Usage?.Seconds} s");
 
 | 参数 | 说明 |
 | --- | --- |
-| `Model` | 连接使用的模型 ID，填 `qwen-audio-3.1-live`。 |
-| `FrontModel` | 直接与用户对话的模型。示例使用 `qwen-audio-4.0-realtime-preview`。 |
+| `Model` | 连接使用的服务型号，示例显式指定 qwen-audio-4-live。 |
+| `FrontModel` | 对应 [`session.model`](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md#live-session-update)。qwen-audio-4-live 传 `beta`，qwen-audio-3.1-live 传 qwen-audio-4.0-realtime-preview。 |
 | `TurnDetectionMode` | 示例使用 `duplex`，让模型在回复时继续接收用户语音。 |
-| `Voice` | 选择前台模型支持的音色。示例使用 `zhixia`。 |
-| `Delegation` | 示例使用 Client 模式。若选 Responses 模式，需要配置后台模型。 |
+| `Voice` | [音色 ID](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-client-events.md#live-session-voice)。示例使用 `zhixia`。 |
+| `Delegation` | 示例使用 Client 模式。使用 Responses 模式时需配置后台模型。调用 qwen-audio-4-live 时，可传 `QwenLiveDelegationMode.None` 关闭委派。如需指定人设，可通过 `Instructions` 设置[前台提示词](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-prompts-none)。 |
 
 更多会话配置见 [Qwen-Audio-Live API 参考](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-api-reference.md)。
 
@@ -116,11 +146,11 @@ Console.WriteLine($"\nSession duration: {live.Usage?.Seconds} s");
 | `AssistantAudioChunk` | 回复音频分片。 |
 | `DelegationCreated` | 任务委派摘要。 |
 | `BackendEvent` | Responses 模式下的后台事件。 |
-| `FunctionCall` | 前台函数调用。 |
+| `FunctionCall` | 前台函数调用。请在同一会话内按 `CallId` 去重，同一次调用只执行一次。 |
 | `UsageUpdated` / `Closed` | 累计用量更新或会话结束。结束事件包含最终用量。 |
 | `RawServerEvent` / `ErrorOccurred` | 其他服务端事件或错误。 |
 
--   委派摘要提供 `DelegationId`、`TaskId`、`Summary`、`OffsetMs` 和 `Context`。回传委派进度时使用委派 ID。
+-   委派摘要提供 `DelegationId`、`TaskId`、`Summary`、`OffsetMs` 和 `Context`。新建委派时，按 `DelegationId` 关联进度和结果。qwen-audio-4-live 不下发 `task_id`。修改、查询和取消的处理方式见[服务端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-server-events.md#live-delegation-update)。
 -   `Usage` 返回最近一次用量，包括 `Seconds` 和可选的上下文窗口占用比例。正常关闭时，从 `session.closed` 获取最终用量。
 
 音频通过 `session.input_audio.append` 发送。连接、关闭及事件字段见 [WebSocket 连接](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)和[服务端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-server-events.md)。

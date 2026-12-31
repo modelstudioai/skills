@@ -6,6 +6,10 @@ source_url: https://help.aliyun.com/zh/model-studio/minimax-api-by-minimax
 
 本文档介绍如何在阿里云百炼平台调用稀宇科技（简称MiniMax）直供的模型推理服务。
 
+> **警告**
+>
+> 稀宇科技直供的 MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1 将于 **2027 年 1 月 1 日** 下线。下线后，调用这些模型的请求将失败。建议在下线前切换至 MiniMax-M4 或其他模型。
+
 > **重要**
 >
 > 本文档描述的功能仅在华北2（北京）地域可用，如需使用模型，需从华北2（北京）地域[获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)。
@@ -28,6 +32,8 @@ source_url: https://help.aliyun.com/zh/model-studio/minimax-api-by-minimax
 <a id="9d84551784a6l"></a>
 
 ## 快速开始
+
+下方示例使用即将下线的 MiniMax/MiniMax-M2.7。新接入时，建议参考 [MiniMax-M4 调用示例](#minimax-m4-example)。
 
 API 使用前提：已[获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)并完成[配置API Key到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。如果通过SDK调用，需要[安装SDK](../../../model-api-reference/preparations/install-sdk.md)。
 
@@ -344,6 +350,8 @@ print(response.choices[0].message.content)
 | 默认限流 | 500 RPM、20,000,000 TPM | 500 RPM、20,000,000 TPM |
 
 实际服务可能同时按 RPS（RPM/60）与 TPS（TPM/60）执行每秒限流，具体规则请参见[限流](../../get-started-with-models/rate-limit.md)。
+
+<a id="minimax-m4-example"></a>
 
 使用以下示例调用 MiniMax/MiniMax-M4，通过 `reasoning_effort` 设置思考深度，并通过 `max_completion_tokens` 指定生成内容长度上限：
 

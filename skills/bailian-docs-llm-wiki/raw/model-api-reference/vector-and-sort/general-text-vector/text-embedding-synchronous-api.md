@@ -28,7 +28,51 @@ source_url: https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-a
 
 #### 新加坡
 
-<table><thead><tr><th><strong>模型名称</strong></th><th><strong>向量维度</strong></th><th><strong>最大行数</strong></th><th><p><strong>单行最大</strong>Token<strong>数</strong></p></th><th><strong>单价（每千输入Token）</strong></th><th><strong>支持语种</strong></th><th><strong>免费额度</strong></th></tr></thead><tbody><tr><td><p>qwen3.7-text-embedding</p></td><td><p>2560、2,048、1,536、1,024（默认）、768、512、256</p></td><td><p>20</p></td><td><p>128,000</p></td><td><p>0.000525元</p></td><td><p>中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等201种主流语种与方言</p></td><td><p>无免费额度</p></td></tr><tr><td><p>text-embedding-v4</p><blockquote><p>属于<a href="https://qwenlm.github.io/zh/blog/qwen3-embedding/">Qwen3-Embedding</a>系列</p></blockquote></td><td><p>2,048、1,536、1,024（默认）、768、512、256、128、64</p></td><td rowspan="2"><p>10</p></td><td rowspan="2"><p>8,192</p></td><td rowspan="2"><p>0.000514元</p></td><td><p>中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等100+主流语种及多种编程语言</p></td><td><p>无免费额度</p></td></tr><tr><td><p>text-embedding-v3</p></td><td><p>1,024（默认）、768、512</p></td><td><p>中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等50+主流语种</p></td><td><p>无免费额度</p></td></tr></tbody></table>
+<table><thead><tr><th><strong>模型名称</strong></th><th><strong>向量维度</strong></th><th><strong>最大行数</strong></th><th><p><strong>单行最大</strong>Token<strong>数</strong></p></th><th><strong>单价（每千输入Token）</strong></th><th><strong>支持语种</strong></th><th><strong>免费额度</strong></th></tr></thead><tbody><tr><td><p>qwen3.7-text-embedding</p></td><td><p>2560、2,048、1,536、1,024（默认）、768、512、256</p></td><td><p>20</p></td><td><p>128,000</p></td><td><p>国际：0.000525元</p><p>全球：0.0005元</p></td><td><p>中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等201种主流语种与方言</p></td><td><p>无免费额度</p></td></tr><tr><td><p>text-embedding-v4</p><blockquote><p>属于<a href="https://qwenlm.github.io/zh/blog/qwen3-embedding/">Qwen3-Embedding</a>系列</p></blockquote></td><td><p>2,048、1,536、1,024（默认）、768、512、256、128、64</p></td><td rowspan="2"><p>10</p></td><td rowspan="2"><p>8,192</p></td><td rowspan="2"><p>0.000514元</p></td><td><p>中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等100+主流语种及多种编程语言</p></td><td><p>无免费额度</p></td></tr><tr><td><p>text-embedding-v3</p></td><td><p>1,024（默认）、768、512</p></td><td><p>中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等50+主流语种</p></td><td><p>无免费额度</p></td></tr></tbody></table>
+
+<a id="美国-弗吉尼亚"></a>
+
+<a id="美国-弗吉尼亚-h4"></a>
+
+#### 美国（弗吉尼亚）
+
+部署范围：全球
+
+| 模型名称 | 向量维度 | 最大行数 | 单行最大**Token**数 | 单价（每千输入Token） | 支持语种 |
+| --- | --- | --- | --- | --- | --- |
+| qwen3.7-text-embedding | 2560、2,048、1,536、1,024（默认）、768、512、256 | 20 | 128,000 | 0.0005元 | 中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等201种主流语种与方言 |
+
+<a id="德国-法兰克福"></a>
+
+<a id="德国-法兰克福-h4"></a>
+
+#### 德国（法兰克福）
+
+部署范围：全球
+
+| 模型名称 | 向量维度 | 最大行数 | 单行最大**Token**数 | 单价（每千输入Token） | 支持语种 |
+| --- | --- | --- | --- | --- | --- |
+| qwen3.7-text-embedding | 2560、2,048、1,536、1,024（默认）、768、512、256 | 20 | 128,000 | 0.0005元 | 中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等201种主流语种与方言 |
+
+<a id="日本-东京"></a>
+
+<a id="日本-东京-h4"></a>
+
+#### 日本（东京）
+
+部署范围：全球
+
+| 模型名称 | 向量维度 | 最大行数 | 单行最大**Token**数 | 单价（每千输入Token） | 支持语种 |
+| --- | --- | --- | --- | --- | --- |
+| qwen3.7-text-embedding | 2560、2,048、1,536、1,024（默认）、768、512、256 | 20 | 128,000 | 0.0005元 | 中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等201种主流语种与方言 |
+
+<a id="中国香港"></a>
+
+<a id="中国香港-h4"></a>
+
+#### 中国香港
+
+<table><thead><tr><th><strong>模型名称</strong></th><th><strong>部署范围</strong></th><th><strong>向量维度</strong></th><th><strong>最大行数</strong></th><th><p><strong>单行最大</strong>Token<strong>数</strong></p></th><th><strong>单价（每千输入Token）</strong></th><th><strong>支持语种</strong></th></tr></thead><tbody><tr><td><p>qwen3.7-text-embedding</p></td><td><p>全球</p></td><td><p>2560、2,048、1,536、1,024（默认）、768、512、256</p></td><td><p>20</p></td><td><p>128,000</p></td><td><p>0.0005元</p></td><td><p>中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等201种主流语种与方言</p></td></tr><tr><td><p>text-embedding-v4</p><blockquote><p>属于<a href="https://qwenlm.github.io/zh/blog/qwen3-embedding/">Qwen3-Embedding</a>系列</p></blockquote></td><td><p>中国香港</p></td><td><p>2,048、1,536、1,024（默认）、768、512、256、128、64</p></td><td><p>10</p></td><td><p>8,192</p></td><td><p>0.00051元</p></td><td><p>中文、英语、西班牙语、法语、葡萄牙语、印尼语、日语、韩语、德语、俄罗斯语等100+主流语种及多种编程语言</p></td></tr></tbody></table>
 
 关于模型限流，请参考[限流](../../../model-user-guide/get-started-with-models/rate-limit.md#953ddcd76495l)。
 
@@ -44,6 +88,10 @@ source_url: https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-a
 
 OpenAI 兼容和 DashScope 原生文本向量接口均支持浏览器跨域预检（CORS）。浏览器直连会暴露 API Key，生产环境请通过服务端代理调用。
 
+> **说明**
+>
+> 调用时请将 `{WorkspaceId}` 替换为所选地域的[业务空间 ID](../../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)，并使用该地域的 API Key。各模型支持地域请参见[文本向量模型](../../../model-user-guide/model-experience/embedding-rerank-model/embedding.md#ee47f9d186aa2)。
+
 <a id="openai兼容"></a>
 
 <a id="f4e8c45964o4x"></a>
@@ -52,17 +100,59 @@ OpenAI 兼容和 DashScope 原生文本向量接口均支持浏览器跨域预�
 
 <a id="sec-tabs-2"></a>
 
-<a id="公共云"></a>
+<a id="华北2-北京"></a>
 
-<a id="公共云-h4"></a>
+<a id="华北2-北京-h4"></a>
 
-#### 公共云
+#### 华北2（北京）
 
-**使用SDK调用时需配置的base\_url：**`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`
+-   SDK 的 `base_url`：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`
+-   HTTP 请求地址：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings`
 
-**使用HTTP方式调用时需配置的endpoint：**`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings`
+<a id="新加坡-2"></a>
 
-调用时请将`{WorkspaceId}`替换为真实的[业务空间ID](../../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
+<a id="新加坡-2-h4"></a>
+
+#### 新加坡
+
+-   SDK 的 `base_url`：`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1`
+-   HTTP 请求地址：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/embeddings`
+
+<a id="美国-弗吉尼亚-2"></a>
+
+<a id="美国-弗吉尼亚-2-h4"></a>
+
+#### 美国（弗吉尼亚）
+
+-   SDK 的 `base_url`：`https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/compatible-mode/v1`
+-   HTTP 请求地址：`POST https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/compatible-mode/v1/embeddings`
+
+<a id="德国-法兰克福-2"></a>
+
+<a id="德国-法兰克福-2-h4"></a>
+
+#### 德国（法兰克福）
+
+-   SDK 的 `base_url`：`https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/compatible-mode/v1`
+-   HTTP 请求地址：`POST https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/compatible-mode/v1/embeddings`
+
+<a id="日本-东京-2"></a>
+
+<a id="日本-东京-2-h4"></a>
+
+#### 日本（东京）
+
+-   SDK 的 `base_url`：`https://{WorkspaceId}.ap-northeast-1.maas.aliyuncs.com/compatible-mode/v1`
+-   HTTP 请求地址：`POST https://{WorkspaceId}.ap-northeast-1.maas.aliyuncs.com/compatible-mode/v1/embeddings`
+
+<a id="中国香港-2"></a>
+
+<a id="中国香港-2-h4"></a>
+
+#### 中国香港
+
+-   SDK 的 `base_url`：`https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/compatible-mode/v1`
+-   HTTP 请求地址：`POST https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/compatible-mode/v1/embeddings`
 
 <table><tbody><tr><td><a id="d150fab3e6rgl"></a><h3>请求体</h3><p><strong>model</strong><code>string</code><strong>必选</strong></p><p>调用的模型名称，参考<a href="text-embedding-synchronous-api.md#0e41425c577u4">模型概览</a>表格中的模型名称进行选择。</p><p><strong>input</strong><code>array&lt;string&gt; 或 string 或 file</code><strong>必选</strong></p><p>输入待处理的文本。可以是字符串（string）、字符串列表（array）或文件（file）。不同模型版本支持的文本长度和批量大小不同，具体如下：</p><ul><li><strong>qwen3.7-text-embedding 模型：</strong><ul><li><strong>输入为字符串</strong>：最长支持 <strong>128,000</strong> Token。</li><li><strong>输入为字符串列表或文件</strong>：最多支持 <strong>20</strong> 条（行），每条（行）最长支持 <strong>128,000</strong> Token。</li></ul></li><li><strong>text-embedding-v3 / v4 模型：</strong><ul><li><strong>输入为字符串</strong>：最长支持 <strong>8,192</strong> Token。</li><li><strong>输入为字符串列表或文件</strong>：最多支持 <strong>10</strong> 条（行），每条（行）最长支持 <strong>8,192</strong> Token。</li></ul></li><li><strong>text-embedding-v1 / v2 模型：</strong><ul><li><strong>输入为字符串</strong>：最长支持 <strong>2,048</strong> Token。</li><li><strong>输入为字符串列表或文件</strong>：最多支持 <strong>25</strong> 条（行），每条（行）最长支持 <strong>2,048</strong> Token。</li></ul></li></ul><p><strong>dimensions</strong> <code>integer</code> <strong>可选</strong></p><p>指定的向量维度，必须为以下值之一：<code>2560（仅适用于qwen3.7-text-embedding）、</code>2048（仅适用于<code>text-embedding-v4</code>）、1536（仅适用于<code>text-embedding-v4</code>）1024、768、512、256、128 或 64，默认值为1024。</p><p><strong>encoding_format</strong> <code>string</code> <strong>可选</strong></p><p>用于控制返回的Embedding格式，入参支持<code>float</code>和<code>base64</code>，出参的Embedding数据也支持<code>float</code>和<code>base64</code>两种格式。实际返回格式取决于请求路由到的网关：</p><ul><li><p><strong>老网关</strong>：无论<code>encoding_format</code>设置为<code>float</code>还是<code>base64</code>，均只返回<code>float</code>类型数据，不支持输出<code>base64</code>数据。</p></li><li><p><strong>新网关</strong>：</p><ul><li><strong>短请求</strong>：按<code>encoding_format</code>设置的格式返回数据。</li><li><strong>长请求</strong>：内部路由到老网关，仅返回<code>float</code>类型数据。</li></ul></li></ul></td><td><a id="sec-tabs-3"></a><section><a id="输入字符串"></a><section><a id="输入字符串-h4"></a><h4>输入字符串</h4><a id="fig-code-group"></a><div><a id="fig-code-group-python-tab"></a>Python<div><a id="code-code-group-python"></a><pre class="language-python"><code>import os
 from openai import OpenAI
@@ -360,17 +450,59 @@ curl --location 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-m
 
 <a id="sec-tabs-5"></a>
 
-<a id="公共云-2"></a>
+<a id="华北2-北京-2"></a>
 
-<a id="公共云-2-h4"></a>
+<a id="华北2-北京-2-h4"></a>
 
-#### 公共云
+#### 华北2（北京）
 
-**使用SDK调用时需配置的base\_url：**https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1
+-   SDK 的 `base_url`：`https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1`
+-   HTTP 请求地址：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding`
 
-**使用HTTP方式调用时需配置的endpoint：**POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding
+<a id="新加坡-3"></a>
 
-调用时请将`{WorkspaceId}`替换为真实的[业务空间ID](../../../model-user-guide/get-started-with-models/regions.md#h2_migrate_domain)。
+<a id="新加坡-3-h4"></a>
+
+#### 新加坡
+
+-   SDK 的 `base_url`：`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1`
+-   HTTP 请求地址：`POST https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding`
+
+<a id="美国-弗吉尼亚-3"></a>
+
+<a id="美国-弗吉尼亚-3-h4"></a>
+
+#### 美国（弗吉尼亚）
+
+-   SDK 的 `base_url`：`https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v1`
+-   HTTP 请求地址：`POST https://{WorkspaceId}.us-east-1.maas.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding`
+
+<a id="德国-法兰克福-3"></a>
+
+<a id="德国-法兰克福-3-h4"></a>
+
+#### 德国（法兰克福）
+
+-   SDK 的 `base_url`：`https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api/v1`
+-   HTTP 请求地址：`POST https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding`
+
+<a id="日本-东京-3"></a>
+
+<a id="日本-东京-3-h4"></a>
+
+#### 日本（东京）
+
+-   SDK 的 `base_url`：`https://{WorkspaceId}.ap-northeast-1.maas.aliyuncs.com/api/v1`
+-   HTTP 请求地址：`POST https://{WorkspaceId}.ap-northeast-1.maas.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding`
+
+<a id="中国香港-3"></a>
+
+<a id="中国香港-3-h4"></a>
+
+#### 中国香港
+
+-   SDK 的 `base_url`：`https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/api/v1`
+-   HTTP 请求地址：`POST https://{WorkspaceId}.cn-hongkong.maas.aliyuncs.com/api/v1/services/embeddings/text-embedding/text-embedding`
 
 <table><tbody><tr><td><a id="afcd41d2b57zf"></a><h3>请求体</h3><p><strong>model</strong><code>string</code><strong>必选</strong></p><p>调用的模型，参考<a href="text-embedding-synchronous-api.md#0e41425c577u4">模型概览</a>表格中的模型名称进行选择。</p><p><strong>input</strong><code>string</code><em>或</em><code>array&lt;string&gt;</code><strong>必选</strong></p><p>输入待处理的文本。可以是字符串（string）、字符串列表（array）或文件（file）。不同模型版本支持的文本长度和批量大小不同，具体如下：</p><ul><li><strong>qwen3.7-text-embedding、qwen3.7-text-embedding-flash 模型：</strong><ul><li><strong>输入为字符串</strong>：最长支持 <strong>128,000</strong> Token。</li><li><strong>输入为字符串列表或文件</strong>：最多支持 <strong>20</strong> 条（行），每条（行）最长支持 <strong>128,000</strong> Token。</li></ul></li><li><strong>text-embedding-v3 / v4 模型：</strong><ul><li><strong>输入为字符串</strong>：最长支持 <strong>8,192</strong> Token。</li><li><strong>输入为字符串列表或文件</strong>：最多支持 <strong>10</strong> 条（行），每条（行）最长支持 <strong>8,192</strong> Token。</li></ul></li><li><strong>text-embedding-v1 / v2 模型：</strong><ul><li><strong>输入为字符串</strong>：最长支持 <strong>2,048</strong> Token。</li><li><strong>输入为字符串列表或文件</strong>：最多支持 <strong>25</strong> 条（行），每条（行）最长支持 <strong>2,048</strong> Token。</li></ul></li></ul><p><strong>text_type</strong> <code>string</code><strong>可选</strong></p><blockquote><p>通过 HTTP 调用时，请将 <strong>text_type</strong>放入parameters对象中。</p></blockquote><p>文本转换为向量后可以应用于检索、聚类、分类等下游任务，对检索这类非对称任务为了达到更好的检索效果建议区分查询文本（query）和底库文本（document）类型，入库、聚类、分类等对称任务可以不用特殊指定，采用系统默认值<code>document</code>即可。</p><p><strong>dimension</strong> <code>integer</code> <strong>可选</strong></p><blockquote><p>通过 HTTP 调用时，请将 <strong>dimension</strong>放入parameters对象中。</p></blockquote><p>指定的向量维度，必须为以下值之一：<code>2560（仅适用于qwen3.7-text-embedding）、</code>2048（仅适用于<code>text-embedding-v4</code>）、1536（仅适用于<code>text-embedding-v4</code>）1024、768、512、256、128 或 64，默认值为1024。</p><p><strong>output_type</strong> <code>string</code> <strong>可选</strong></p><blockquote><p>通过 HTTP 调用时，请将 <strong>output_type</strong>放入parameters对象中。</p></blockquote><p>用户指定输出离散向量表示只适用于<code>qwen3.7-text-embedding、``text-embedding-v3</code>与<code>text-embedding-v4</code>模型，取值在dense、sparse、dense&amp;sparse之间，默认取dense，只输出连续向量。稀疏向量输出（<code>sparse</code>和<code>dense&amp;amp;sparse</code>）仅支持通过 DashScope 接口调用。</p><p><strong>instruct</strong> <code>string</code> <strong>可选</strong></p><p>添加自定义任务说明，可用于指导模型理解查询意图。建议使用英文撰写，通常可带来约 1%–5% 的效果提升。</p><p>该参数仅在 <code>text_type</code> 取值为 <code>query</code> 时生效，并按输入文本的条数计入 Token 用量。<code>text_type</code> 取值为 <code>document</code> 或未设置 <code>text_type</code> 时，该参数不生效，也不计入 Token 用量。</p></td><td><a id="sec-tabs-6"></a><section><a id="输入字符串-2"></a><section><a id="输入字符串-2-h4"></a><h4>输入字符串</h4><a id="fig-code-group-4"></a><div><a id="fig-code-group-4-python-tab"></a>Python<div><a id="code-code-group-4-python"></a><pre class="language-python"><code>import os
 import dashscope

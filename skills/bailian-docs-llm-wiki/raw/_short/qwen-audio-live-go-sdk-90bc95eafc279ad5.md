@@ -28,7 +28,9 @@ ffmpeg -i input.wav -ar 16000 -ac 1 -f s16le input.pcm
 
 > **说明**
 >
-> Qwen-Audio-Live 仅支持业务空间专属域名。将 `{WorkspaceId}` 替换为所选地域的[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。SDK 会将 `model` 参数自动拼接到连接 URL 的查询字符串，设置 `WithURL` 时传入 `/api-ws/v1/live` 路径且无需附带 `?model=...`。支持地域与协议说明见 [qwen-audio-3.1-live](../model-user-guide/get-started-with-models/model-studio-model-list/model-list-speech-to-speech/qwen-audio-3-1-live.md) 和 [Qwen-Audio-Live WebSocket 接入](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)。
+> Qwen-Audio-Live 仅支持业务空间专属域名。将 `{WorkspaceId}` 替换为所选地域的[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace)，并将环境变量 `DASHSCOPE_API_KEY` 设为该地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key)。支持的地域和型号见[支持的模型](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-supported-models)，鉴权方式见 [WebSocket 接入](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-websocket-access.md)。
+>
+> 使用 `WithURL` 时，请在地址中显式指定 `?model=qwen-audio-4-live`。省略查询参数时，SDK 默认连接 qwen-audio-3.1-live。
 
 <a id="sec-tabs"></a>
 
@@ -38,7 +40,7 @@ ffmpeg -i input.wav -ar 16000 -ac 1 -f s16le input.pcm
 
 #### 华北2（北京）
 
-WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/live`
+WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-4-live`
 
 <a id="新加坡"></a>
 
@@ -46,7 +48,7 @@ WebSocket`wss://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api-ws/v1/live`
 
 #### 新加坡
 
-WebSocket`wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/live`
+WebSocket`wss://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-4-live`
 
 <a id="快速开始"></a>
 
@@ -134,12 +136,12 @@ func run() error {
 		sessionClosed: make(chan struct{}),
 	}
 	s, err := dashscope.NewAudioLive(os.Getenv("DASHSCOPE_API_KEY"), workspace, &dashscope.AudioLiveConfig{
-		Model:         "qwen-audio-4.0-realtime-preview",
+		Model:         "beta",
 		Voice:         "zhixia",
 		TurnDetection: &dashscope.TurnDetection{Type: "duplex"},
-		Delegation:    &dashscope.AudioLiveDelegation{Type: "responses"},
+		Delegation:    &dashscope.AudioLiveDelegation{Type: "responses", Model: "qwen4-max"},
 	}, c,
-		dashscope.WithURL("wss://"+workspace+".cn-beijing.maas.aliyuncs.com/api-ws/v1/live"),
+		dashscope.WithURL("wss://"+workspace+".cn-beijing.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-4-live"),
 		dashscope.WithWaitTimeout(15*time.Second),
 	)
 	if err != nil {
@@ -224,7 +226,7 @@ func run() error {
 | `workspaceID` | `string` | — | 所选地域的业务空间 ID。 |
 | `cfg` | `*AudioLiveConfig` | `nil` | 会话配置。字段见下表。 |
 | `cb` | `AudioLiveCallback` | — | 必填。实现回调接口的对象。 |
-| `WithURL` | `string` | — | 传入所选地域的[完整 WebSocket 地址](#endpoints)。省略时，SDK 使用 `workspaceID` 构造北京地域的地址。 |
+| `WithURL` | `string` | — | 传入所选地域的[完整 WebSocket 地址](#endpoints)。连接 qwen-audio-4-live 时，地址须包含 `?model=qwen-audio-4-live`。省略 `WithURL` 时，SDK 使用 `workspaceID` 构造北京地域的 qwen-audio-3.1-live 地址。 |
 | `WithWaitTimeout` | `time.Duration` | `30 * time.Second` | `Connect` 等待 `session.updated` 的超时时间。 |
 
 <a id="audioliveconfig"></a>
@@ -233,15 +235,15 @@ func run() error {
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `Model` | `string` | qwen-audio-4.0-realtime-preview | 前台语音模型，对应 `session.model`。连接地址中的 `model` 固定为 qwen-audio-3.1-live。 |
+| `Model` | `string` | qwen-audio-4.0-realtime-preview | 对应 `session.model`。连接 qwen-audio-4-live 时传 `beta`，连接 qwen-audio-3.1-live 时可用 SDK 默认值。 |
 | `Modalities` | `[]string` | `["text", "audio"]` | 前台模型输出的模态。 |
-| `Voice` | `string` | `yunshu` | 使用所选型号支持的音色。 |
-| `Instructions` | `string` | `""` | 系统提示词。 |
-| `TurnDetection` | `*TurnDetection` | `Type: "duplex"` | 使用 `duplex` 时，前台模型选择 qwen-audio-4.0-realtime-preview。 |
+| `Voice` | `string` | `yunshu` | SDK 默认传入云舒。选择知夏时显式传入 `zhixia`。详见[配置音色](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-configure-voice)。 |
+| `Instructions` | `string` | `""` | 前台提示词。`Connect` 建立连接时，如果 `Instructions` 为 `""`，SDK 会省略 `session.instructions`。如需清空 qwen-audio-4-live 的前台基础提示词，请在建立连接时向 `Extra` 添加 `"instructions": ""`，或在后续调用 `UpdateSession` 时传入该键值对。 |
+| `TurnDetection` | `*TurnDetection` | `Type: "duplex"` | 调用 qwen-audio-3.1-live 且使用 `duplex` 时，前台模型选择 qwen-audio-4.0-realtime-preview。 |
 | `Delegation` | `*AudioLiveDelegation` | `Type: "responses"` | 委托配置。 |
-| `Delegation.Type` | `string` | `responses` | 后端委托用 `responses`，应用自行处理用 `client`。 |
+| `Delegation.Type` | `string` | `responses` | `responses` 由后台模型执行任务，`client` 由应用执行。qwen-audio-4-live 还可传 `none` 关闭委派。如需指定人设，可通过 `Instructions` 设置[前台提示词](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-prompts-none)。 |
 | `Delegation.Model` | `string` | qwen4-max | `responses` 模式使用的后端模型。 |
-| `Extra` | `map[string]interface{}` | `nil` | 补充或覆盖 `session` 中的同名字段。例如 `tools` 和 `transport`。 |
+| `Extra` | `map[string]interface{}` | `nil` | 补充或覆盖 `session` 中的同名字段。例如 `tools` 和 `transport`。qwen-audio-4-live 的历史消息和待机参数见[管理会话](../model-user-guide/model-experience/speech-and-audio/speech-to-speech/qwen-audio-live.md#live-sessions)。 |
 
 `NewAudioLive` 使用独立的 `/live` 协议，与 Realtime 系列的 `/realtime`（含实时翻译）不是同一套事件与轮次流程，不能混用入口或地址。
 
@@ -268,7 +270,7 @@ func run() error {
 | `CloseSession()` | `error` | `session.close` | 发送 `session.close`，收到 `session.closed` 后再调用 `Close`。 |
 | `Close()` | — | — | 释放本地连接，可重复调用。 |
 
-语音输入静音和取消静音只影响上行音频。发送文本后需调用 `CreateResponse` 触发回复。
+语音输入静音和取消静音只影响上行音频。提交用户文本时无需调用 `CreateResponse`。主动创建独立的后台任务时，先用 `CreateResponseItem` 提供输入，再调用 `CreateResponse`。
 
 <a id="回调"></a>
 
@@ -292,7 +294,7 @@ func run() error {
 | `OnClosed()` | — | 连接关闭，恰好一次且为最后一次回调。 |
 | `OnRawEvent(ev map[string]interface{})` | — | 实现 `RawEventCallback` 可读取完整事件。 |
 
-`session.usage.updated` 返回累计用量。最终计费时长见 `session.closed` 的 `usage.seconds`。
+`session.usage.updated` 返回累计用量。最终时长见 `session.closed` 的 `usage.seconds`。qwen-audio-4-live 的正常和待机时长分别为 `usage.active_seconds` 和 `usage.paused_seconds`。
 
 <a id="结果对象"></a>
 
@@ -305,16 +307,16 @@ func run() error {
 | 属性 | 类型 | 说明 |
 | --- | --- | --- |
 | `DelegationID` | `string` | 委托任务标识。 |
-| `TaskID` | `string` | 任务标识。 |
+| `TaskID` | `string` | qwen-audio-3.1-live 的任务标识。qwen-audio-4-live 不下发此字段。 |
 | `Summary` | `string` | 任务摘要。 |
-| `Arguments` | `map[string]interface{}` | 任务参数。 |
+| `Arguments` | `map[string]interface{}` | 任务参数。qwen-audio-4-live 的 `arguments` 是可选的 JSON 字符串，需从 `task.Raw["arguments"]` 读取并解析。 |
 | `Raw` | `map[string]interface{}` | 包含委托任务信息的完整 `session.delegation.created` 事件。 |
 
 <a id="客户端委托"></a>
 
 ## 客户端委托
 
-把 `Delegation.Type` 设为 `client` 后，`OnDelegationCreated` 交付 `DelegationTask`（`DelegationID`、`TaskID`、`Summary`、`Arguments`、`Raw`）。回调中只把任务入应用已有的有界执行队列，队列满时须报错或终止，不能丢任务。以下函数由队列的工作协程调用，`execute` 是应用已有的执行器。
+把 `Delegation.Type` 设为 `client` 后，`OnDelegationCreated` 返回 `DelegationTask`。从 `Summary` 读取任务目标，从 `Raw["context"]` 读取上下文。在回调中按本次操作的 `DelegationID` 去重，再将任务放入应用已有的有界执行队列，队列满时须报错或终止，不能丢任务。以下函数由队列的工作协程调用，`execute` 是应用已有的执行器。
 
 <a id="code-block-3"></a>
 
@@ -326,9 +328,6 @@ func handleTask(ctx context.Context, s *dashscope.AudioLive, task *dashscope.Del
 	}
 	id := task.DelegationID
 	if err := s.AppendThinking(id, "正在处理任务"); err != nil {
-		return err
-	}
-	if err := s.AppendInstruction(id, "结果返回前不要编造回答。", task.TaskID); err != nil {
 		return err
 	}
 	output, taskErr := execute(ctx, task)
@@ -345,4 +344,6 @@ func handleTask(ctx context.Context, s *dashscope.AudioLive, task *dashscope.Del
 }
 ```
 
-`AppendThinking` 和 `AppendInstruction` 回传进展，`AppendCommentary` 或 `AppendCommentaryWithParams` 回传结果或业务错误。`delegation_id` 必需，`task_id` 不能替代它。回传后通话继续，不额外创建新的 Responses 任务。前置函数调用是另一条链路：从 `session.event` 取 `call_id`，执行后用 `SendFunctionResult` 回传，需要回答再 `CreateResponse`；`CreateResponseItem` 用于缓存新 Responses 任务的输入，不是活动委托的结果。
+按本次操作的 `DelegationID` 去重。用 `AppendThinking` 回传进度，需要用户补充信息时调用 `AppendInstruction`（qwen-audio-4-live 的 `taskID` 传空字符串）。用 `AppendCommentary` 或 `AppendCommentaryWithParams` 回传结果或业务错误。修改、查询和取消见[服务端事件](../model-api-reference/realtime-api-directory/qwen-audio-live-api-directory/qwen-audio-live-server-events.md#live-delegation-update)。
+
+前台函数调用从 `session.event` 内的 `response.output_item.done` 读取 `function_call`，按 `call_id` 去重后用 `SendFunctionResult` 回传。自动委派的后台任务调用自定义函数时，从 `response.event` 读取调用信息，用 `CreateResponseItem` 回传结果。以上两种情况均无需再调用 `CreateResponse`。

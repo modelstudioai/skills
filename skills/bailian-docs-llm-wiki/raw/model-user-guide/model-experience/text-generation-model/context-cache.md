@@ -4,329 +4,193 @@ source_url: https://help.aliyun.com/zh/model-studio/context-cache
 
 # 上下文缓存（Context Cache）
 
-调用大模型时，不同推理请求可能出现输入内容的重叠（例如多轮对话或对同一本书的多次提问）。上下文缓存（Context Cache）技术可以缓存这些请求的公共前缀，减少推理时的重复计算。这能提升响应速度，并在不影响回复效果的前提下降低您的使用成本。
+多次请求开头完全相同的部分称为公共前缀。上下文缓存复用这部分内容的计算结果，可以缩短响应时间、降低输入成本，不影响回复效果。
 
-`qwen4-max`: [Prompt Cache](explicit-cache-qwen4.md).
+[隐式缓存](context-cache.md#2317ea09cfxok)在支持该功能的模型上默认开启。如果需要在有效期内稳定复用指定内容，可以使用[显式缓存](context-cache.md#825f201c5fy6o)。一次请求只使用一种缓存模式。
 
-为满足不同场景的需求，上下文缓存提供两种工作模式，可以根据对便捷性、确定性及成本的需求进行选择：
-
--   [显式缓存](context-cache.md#825f201c5fy6o)：需要**主动开启**的缓存模式。需要主动为指定内容创建缓存，以在有效期（默认 5 分钟）内实现确定性命中。除了输入 Token 计费，用于创建缓存的 Token 通常按输入 Token 标准单价的 125% 计费，后续命中通常仅需支付 10% 的费用，具体价格见[如何计费](context-cache.md#904e3da8aatwp)。 `qwen4-max` 的显式缓存用法请参见 [显式缓存](explicit-cache-qwen4.md)。
--   [隐式缓存](context-cache.md#2317ea09cfxok)：此为自动模式，无需额外配置，且无法关闭，适合追求便捷的通用场景。系统会**自动识别**请求内容的**公共前缀**并进行缓存，但缓存**命中率不确定**。对命中缓存的部分，通常按输入 Token 标准单价的 20% 计费，具体价格见[如何计费](context-cache.md#7768a4362ailr)。
-
-| 项目 | 显式缓存 | 隐式缓存 |
+| 对比项 | 显式缓存 | 隐式缓存 |
 | --- | --- | --- |
-| 是否影响回复效果 | 不影响 | 不影响 |
-| 用于创建缓存Token计费 | 通常为输入 Token 单价的125% | 输入 Token 单价的100% |
-| 命中缓存的输入 Token 计费 | 通常为输入 Token 单价的10%（[详见计费说明](context-cache.md#904e3da8aatwp)） | 通常为输入 Token 单价的20%（[详见计费说明](context-cache.md#7768a4362ailr)） |
-| 缓存最少 Token 数 | 1024 | 1024 |
-| 缓存有效期 | 默认 5 分钟（命中后重置）；kimi-k3.1-pro、kimi-k3 可选 1 小时 | 不确定，系统会定期清理长期未使用的缓存数据 |
+| 缓存方式 | 在要复用的内容末尾设置断点。部分模型支持[自动设置断点](explicit-cache-qwen4.md#advanced) | 默认开启，无法手动关闭。系统自动匹配公共前缀，不保证命中 |
+| 最短前缀 | 1,024 Token | 百炼部署的模型为 1,024 Token，部分第三方模型为 512 Token，详见[命中条件](context-cache.md#cf508f91cc3x4) |
+| 有效期 | 默认 5 分钟，部分模型支持 [1 小时](context-cache.md#explicit-cache-ttl) | 无固定有效期，系统定期清理 |
+| 输入计费 | 创建、命中和普通输入分别计费。[创建单价](https://bailian.console.aliyun.com/cn-beijing/model/market)取决于有效期。[显式缓存计费示例](context-cache.md#904e3da8aatwp) | 命中和普通输入分别计费，无额外创建费用。[隐式缓存计费示例](context-cache.md#7768a4362ailr) |
+| 支持的模型 | [支持显式缓存的模型](context-cache.md#29f4500309mmr) | [支持隐式缓存的模型](context-cache.md#05160254d97rg) |
 
-两者的最小 Token 数虽然相同，但含义不同：显式缓存由用户主动创建和管理；隐式缓存由系统自动创建和管理，达到 1,024 Token 仅代表具备命中条件，不保证实际命中。
+在 Responses API 中开启 [Session 缓存](context-cache.md#7fc35587e9byq)后，系统优先使用显式缓存。模型仅支持隐式缓存时，命中部分仍按隐式缓存计费。
 
-> **说明**
->
-> 显式缓存、隐式缓存两者互斥，单个请求只能应用其中一种模式。
-
-> **说明**
->
-> 预置吞吐（PTU）部署同样支持上下文缓存。命中缓存时，PTU 额度消耗按缓存折扣系数折算。详见[预置吞吐长输入与缓存](context-cache.md)。
-
-> **说明**
->
-> 下方示例使用 Chat Completions、DashScope 和 Anthropic 兼容接口。Responses API 另有 [Session 缓存](../../../model-api-reference/toolkits-and-frameworks/compatibility-with-openai-responses-api.md#example-session-cache-title)配置。
+预置吞吐（PTU）部署支持上下文缓存，命中部分按[缓存折算系数](../../model-high-speed-inference/tpm-reservation-index/tpm-reservation-long-input.md#tpm-long-input-conversion-h2)消耗额度。
 
 <a id="显式缓存"></a>
 
 <a id="825f201c5fy6o"></a>
 
-## 显式缓存
-
-与隐式缓存相比，显式缓存需要显式创建并承担相应开销，但能实现更高的缓存命中率和更低的访问延迟。
-
-<a id="使用方式"></a>
-
 <a id="d041c165d4wi3"></a>
 
-### 使用方式
+## 显式缓存
 
-在 messages 中加入`"cache_control": {"type": "ephemeral"}`标记，系统将以每个`cache_control`标记位置为终点，向前回溯最多 20 个 `content` 块，尝试命中缓存。
+显式缓存可以复用从输入开头到指定位置的计算结果。这个位置称为**缓存断点**。
 
-> 单次请求最多支持加入4 个缓存标记。
+-   **连续追问**时，在每轮 Responses API 请求中开启 [Session 缓存](context-cache.md#7fc35587e9byq)。从第二轮起，只需提供上轮响应 ID 和新问题。
+-   **独立提问**时，可在系统指令、参考资料等固定内容末尾[手动设置断点](context-cache.md#e6a07a16d4o9z)。每次发送完整资料，只更换断点后的问题。
 
--   **未命中缓存**
-    
-    系统将从messages数组开头到 `cache_control`标记之间的内容创建为新的缓存块，有效期为 5 分钟。
-    
-    > 缓存创建发生在模型响应之后，建议在创建请求完成后再尝试命中该缓存。
-    
-    > 缓存块的内容最少为 1024 Token。
-    
--   **命中缓存**
-    
-    选取最长的匹配前缀作为命中的缓存块，并将该缓存块的有效期重置为5分钟。
-    
-
-以下示例说明其使用方式：
-
-1.  **发起第一个请求**：发送包含超 1024 Token 文本 A 的系统消息，并加入缓存标记：
-
-<a id="code-block"></a>
-
-```json
-[{"role": "system", "content": [{"type": "text", "text": A, "cache_control": {"type": "ephemeral"}}]}]
-```
-
-系统将创建首个缓存块，记为 A 缓存块。 2. **发起第二个请求：**发送以下结构的请求：
-
-<a id="code-block-2"></a>
-
-```json
-[
-    {"role": "system", "content": A},
-    <其他 message>
-    {"role": "user","content": [{"type": "text", "text": B, "cache_control": {"type": "ephemeral"}}]}
-]
-```
-
--   若“其他message”不超过 20 条，则命中 A 缓存块，并将其有效期重置为 5 分钟；同时，系统会基于 A、其他message和 B 创建一个新的缓存块。
--   若“其他message”超过 20 条，则无法命中 A 缓存块，系统仍会基于完整上下文（A + 其他message + B）创建新缓存块。
-
-<a id="支持的模型"></a>
-
-<a id="29f4500309mmr"></a>
-
-### 支持的模型
-
-<a id="sec-tabs"></a>
-
-<a id="华北2-北京"></a>
-
-<a id="华北2-北京-h4"></a>
-
-#### 华北2（北京）
-
-千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20、qwen3.7-max-2026-06-08
-
-千问开源：qwen4-35b-a3b、qwen3.8-2.4t-a95b、qwen3.8-27b
-
-千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26、qwen3.6-plus、qwen3.5-plus、qwen3.5-plus-2026-04-20、qwen-plus
-
-千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen3.6-flash、qwen3.5-flash、qwen-flash
-
-千问 Coder：qwen3-coder-flash
-
-千问 Character：qwen-plus-character
-
-千问 Doc：qwen-doc-turbo
-
-Kimi：kimi-k3.1-pro、kimi-k3、kimi-k2.6、kimi-k2.5、kimi-k2.7-code
-
-GLM：glm-5.1
-
-<a id="美国-弗吉尼亚"></a>
-
-<a id="美国-弗吉尼亚-h4"></a>
-
-#### 美国（弗吉尼亚）
-
-不同服务部署范围支持的模型不同。
-
--   **美国部署范围：**
-    -   千问 Max: qwen4-max、qwen3.8-max、qwen3.7-max
-    -   千问 Plus: qwen3.7-plus
-    -   千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.6-flash
-    -   Kimi：kimi-k3
--   **全球服务部署范围：**
-    
-    千问开源：qwen4-35b-a3b
-    
-    千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20、qwen3.7-max-2026-06-08
-    
-    千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26、qwen3.6-plus、qwen3.5-plus、qwen-plus
-    
-    千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen3.6-flash、qwen3.5-flash、qwen-flash
-    
-    千问 Coder：qwen3-coder-flash
-    
-    Kimi：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
-    
-    GLM：glm-5.1
-    
-
-<a id="新加坡"></a>
-
-<a id="新加坡-h4"></a>
-
-#### 新加坡
-
-> 以下模型均为国际部署范围。
-
-千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20、qwen3.7-max-2026-06-08
-
-千问开源：qwen4-35b-a3b、qwen3.8-2.4t-a95b、qwen3.8-27b
-
-千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26、qwen3.6-plus、qwen3.5-plus、qwen3.5-plus-2026-04-20、qwen-plus
-
-千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen3.6-flash、qwen3.5-flash、qwen-flash
-
-千问 Coder：qwen3-coder-flash
-
-Kimi：kimi-k3.1-pro、kimi-k3
-
-<a id="德国-法兰克福"></a>
-
-<a id="德国-法兰克福-h4"></a>
-
-#### 德国（法兰克福）
-
-不同服务部署范围支持的模型不同。
-
--   **全球服务部署范围：**
-    
-    千问开源：qwen4-35b-a3b
-    
-    千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20、qwen3.7-max-2026-06-08
-    
-    千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26、qwen3.6-plus、qwen3.5-plus、qwen-plus
-    
-    千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen3.6-flash、qwen3.5-flash、qwen-flash
-    
-    千问 Coder：qwen3-coder-flash
-    
-    Kimi：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
-    
-    GLM：glm-5.1
-    
--   **欧盟服务部署范围：**
-    
-    千问 Plus：qwen-plus
-    
-    千问 Flash：qwen3.8-flash、qwen3.5-flash
-    
-
-<a id="日本-东京"></a>
-
-<a id="日本-东京-h4"></a>
-
-#### 日本（东京）
-
-不同服务部署范围支持的模型不同。
-
--   **日本服务部署范围：**
-    
-    千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26
-    
--   **全球服务部署范围：**
-    
-    千问开源：qwen4-35b-a3b
-    
-    千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20
-    
-    千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26、qwen3.6-plus
-    
-    千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen3.6-flash
-    
-    Kimi：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
-    
-    GLM：glm-5.1
-    
-
-<a id="中国香港"></a>
-
-<a id="中国香港-h4"></a>
-
-#### 中国香港
-
-不同服务部署范围支持的模型不同。
-
--   **全球服务部署范围：**
-    
-    千问开源：qwen4-35b-a3b
-    
-    千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20、qwen3.7-max-2026-06-08
-    
-    千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26、qwen3.6-plus
-    
-    千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen3.6-flash
-    
-    Kimi：kimi-k3.1-pro、kimi-k2.7-code
-    
--   **中国香港服务部署范围：**
-    
-    千问 Plus：qwen-plus
-    
-    千问 Flash：qwen3.8-flash、qwen3.5-flash
-    
-
-<a id="快速开始"></a>
+<a id="显式缓存调用示例"></a>
 
 <a id="7fc35587e9byq"></a>
 
-### 快速开始
+### 显式缓存调用示例
 
-以下示例展示了在 OpenAI 兼容、DashScope 和 Anthropic 兼容协议中，缓存块的创建与命中机制。
+代码生成一份库存表，分两次查询不同商品的库存。输出第二行的**命中**大于 0，表示第二次请求复用了缓存。
 
-<a id="sec-tabs-2"></a>
+将北京地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key) 存入环境变量 `DASHSCOPE_API_KEY`，用[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace) 替换 `{WorkspaceId}`。curl 示例还需要 Bash 和 jq。
 
-<a id="openai-兼容"></a>
+<a id="sec-tabs"></a>
 
-<a id="openai-兼容-h4"></a>
+<a id="responses-api"></a>
 
-#### OpenAI 兼容
+<a id="responses-api-h4"></a>
 
-<a id="code-block-3"></a>
+#### Responses API
+
+1.  每轮都设置请求头 `x-dashscope-session-cache: enable`，开启 [Session 缓存](../../../model-api-reference/toolkits-and-frameworks/compatibility-with-openai-responses-api.md#example-session-cache-title)。该请求头的默认值为 `disable`。
+2.  第一轮发送库存表和问题。保留默认设置 `store=true`，以便下一轮[通过响应 ID 引用历史消息](context-cache.md#faq-ttl-h3)。
+3.  第二轮只发送新问题，将第一轮响应顶层的 `id` 传给 `previous_response_id`。仅设置 `previous_response_id` 不会开启 Session 缓存。
+
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
 
 ```python
-from openai import OpenAI
 import os
+import time
+from openai import OpenAI
 
-client = OpenAI(
-    # 若没有配置环境变量，请将下行替换为：api_key="sk-xxx"
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    # 以下为华北2（北京）地域的URL，调用时请将WorkspaceId替换为真实的业务空间ID，各地域的URL不同。
+session_client = OpenAI(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
     base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    default_headers={"x-dashscope-session-cache": "enable"},
 )
 
-# 模拟的代码仓库内容，最小可缓存提示词长度为 1024 Token
-long_text_content = "<Your Code Here>" * 400
+# 生成一份超过 1,024 Token 的库存表。
+stock = "\n".join(f"商品 A{i:03d} 库存 {i * 3} 件" for i in range(1, 121))
+first = session_client.responses.create(
+    model="qwen4-max",
+    input=stock + "\n商品 A037 有多少件？只回答数字。",
+)
 
-# 发起请求的函数
-def get_completion(user_input):
-    messages = [
-        {
-            "role": "system",
-            "content": [
-                {
-                    "type": "text",
-                    "text": long_text_content,
-                    # 在此处放置 cache_control 标记，将创建从 messages 数组的开头到当前 content 所在位置的所有内容作为缓存块。
-                    "cache_control": {"type": "ephemeral"},
-                }
-            ],
-        },
-        # 每次的提问内容不同
-        {
-            "role": "user",
-            "content": user_input,
-        },
-    ]
-    completion = client.chat.completions.create(
-        # 选择支持显式缓存的模型
-        model="qwen3.8-max",
-        messages=messages,
-    )
-    return completion
+# 只发送追问，用上一轮的响应 ID 关联库存表和回答。
+time.sleep(0.3)
+second = session_client.responses.create(
+    model="qwen4-max",
+    previous_response_id=first.id,
+    input="商品 A038 有多少件？只回答数字。",
+)
 
-# 第一次请求
-first_completion = get_completion("这段代码的内容是什么")
-print(f"第一次请求创建缓存 Token：{first_completion.usage.prompt_tokens_details.cache_creation_input_tokens}")
-print(f"第一次请求命中缓存 Token：{first_completion.usage.prompt_tokens_details['cached_tokens']}")
-print("=" * 20)
-# 第二次请求，代码内容一致，只修改了提问问题
-second_completion = get_completion("这段代码可以怎么优化")
-print(f"第二次请求创建缓存 Token：{second_completion.usage.prompt_tokens_details.cache_creation_input_tokens}")
-print(f"第二次请求命中缓存 Token：{second_completion.usage.prompt_tokens_details['cached_tokens']}")
+for response in (first, second):
+    details = response.usage.input_tokens_details
+    print("库存", response.output_text, "输入", response.usage.input_tokens,
+          "创建", details.cache_write_tokens, "命中", details.cached_tokens)
 ```
+
+<a id="fig-code-group-node-js-tab"></a>
+
+Node.js
+
+<a id="code-code-group-node-js"></a>
+
+```javascript
+import OpenAI from "openai";
+
+const sessionClient = new OpenAI({
+    apiKey: process.env.DASHSCOPE_API_KEY,
+    baseURL: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+    defaultHeaders: { "x-dashscope-session-cache": "enable" },
+});
+
+const stock = Array.from({ length: 120 }, (_, i) => {
+    const id = String(i + 1).padStart(3, "0");
+    return "商品 A" + id + " 库存 " + (i + 1) * 3 + " 件";
+}).join("\n");
+
+const first = await sessionClient.responses.create({
+    model: "qwen4-max",
+    input: stock + "\n商品 A037 有多少件？只回答数字。",
+});
+
+await new Promise(resolve => setTimeout(resolve, 300));
+const second = await sessionClient.responses.create({
+    model: "qwen4-max",
+    previous_response_id: first.id,
+    input: "商品 A038 有多少件？只回答数字。",
+});
+
+for (const response of [first, second]) {
+    const details = response.usage.input_tokens_details;
+    console.log("库存", response.output_text, "输入", response.usage.input_tokens,
+        "创建", details.cache_write_tokens, "命中", details.cached_tokens);
+}
+```
+
+<a id="fig-code-group-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-curl"></a>
+
+```bash
+url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/responses"
+stock=$(for i in {1..120}; do
+  printf '商品 A%03d 库存 %d 件\n' "$i" "$((i * 3))"
+done)
+
+request() {
+  curl -fsS "$url" \
+    -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+    -H "Content-Type: application/json" \
+    -H "x-dashscope-session-cache: enable" \
+    -d @-
+}
+
+show_usage() {
+  jq -r '
+    .usage as $u |
+    .output[].content[]? | select(.type == "output_text") |
+    "库存 \(.text) 输入 \($u.input_tokens) " +
+    "创建 \($u.input_tokens_details.cache_write_tokens) 命中 \($u.input_tokens_details.cached_tokens)"'
+}
+
+first=$(jq -n --arg stock "$stock" '{
+  model: "qwen4-max",
+  input: ($stock + "\n商品 A037 有多少件？只回答数字。")
+}' | request)
+printf '%s\n' "$first" | show_usage
+id=$(printf '%s\n' "$first" | jq -er '.id')
+
+sleep 0.3
+jq -n --arg id "$id" '{
+  model: "qwen4-max",
+  previous_response_id: $id,
+  input: "商品 A038 有多少件？只回答数字。"
+}' | request | show_usage
+```
+
+**示例输出**
+
+<a id="code-block"></a>
+
+```text
+库存 111 输入 1715 创建 1709 命中 0
+库存 114 输入 1743 创建 28 命中 1709
+```
+
+第二轮没有重发库存表，但 `usage.input_tokens` 仍包含历史消息，共 1,743 个 Token。
+
+-   从缓存中读取 **1,709 个**（`usage.input_tokens_details.cached_tokens`）。
+-   新写入缓存 **28 个**（`usage.input_tokens_details.cache_write_tokens`）。
+-   其余 **6 个**按普通输入计费。
 
 <a id="dashscope"></a>
 
@@ -334,151 +198,149 @@ print(f"第二次请求命中缓存 Token：{second_completion.usage.prompt_toke
 
 #### DashScope
 
-<a id="fig-code-group"></a>
+两次请求都在系统消息中发送完整的库存表，并在表格所在的文本块上设置 `cache_control`。模型响应后才会创建缓存，请等第一次请求完成后再发送第二个问题。
 
-<a id="fig-code-group-python-tab"></a>
+<a id="fig-code-group-2"></a>
 
-python
+<a id="fig-code-group-2-python-tab"></a>
 
-<a id="code-code-group-python"></a>
+Python
+
+<a id="code-code-group-2-python"></a>
 
 ```python
+# DashScope Python SDK 2.x
 import os
 import dashscope
 
-# 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的region取值不同。
 client = dashscope.Client(
-    # 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：api_key = "sk-xxx",
-    # 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    api_key=os.environ["DASHSCOPE_API_KEY"],
     workspace="{WorkspaceId}",
     region="cn-beijing",
 )
 
-# 模拟的代码仓库内容，最小可缓存提示词长度为 1024 Token
-long_text_content = "<Your Code Here>" * 400
+stock = "\n".join(f"商品 A{i:03d} 库存 {i * 3} 件" for i in range(1, 121))
+prefix = {
+    "type": "text",
+    "text": stock,
+    "cache_control": {"type": "ephemeral"},
+}
+questions = ["商品 A037 有多少件？只回答数字。", "商品 A038 有多少件？只回答数字。"]
 
-# 发起请求的函数
-def get_completion(user_input):
-    messages = [
-        {
-            "role": "system",
-            "content": [
-                {
-                    "type": "text",
-                    "text": long_text_content,
-                    # 在此处放置 cache_control 标记，将创建从 messages 数组的开头到当前 content 所在位置的所有内容作为缓存块。
-                    "cache_control": {"type": "ephemeral"},
-                }
-            ],
-        },
-        # 每次的提问内容不同
-        {
-            "role": "user",
-            "content": [{"text": user_input}],
-        },
-    ]
+for question in questions:
     response = client.multimodal.chat.create(
-        model="qwen3.8-max",
-        messages=messages,
+        model="qwen4-max",
+        messages=[
+            {"role": "system", "content": [prefix]},
+            {"role": "user", "content": [{"text": question}]},
+        ],
     )
-    return response
-
-# 第一次请求
-first_completion = get_completion("这段代码的内容是什么")
-print(f"第一次请求创建缓存 Token：{first_completion.usage.prompt_tokens_details['cache_creation_input_tokens']}")
-print(f"第一次请求命中缓存 Token：{first_completion.usage.prompt_tokens_details['cached_tokens']}")
-print("=" * 20)
-# 第二次请求，代码内容一致，只修改了提问问题
-second_completion = get_completion("这段代码可以怎么优化")
-print(f"第二次请求创建缓存 Token：{second_completion.usage.prompt_tokens_details['cache_creation_input_tokens']}")
-print(f"第二次请求命中缓存 Token：{second_completion.usage.prompt_tokens_details['cached_tokens']}")
+    details = response.usage.prompt_tokens_details
+    print("库存", response.output_text, "输入", response.usage.input_tokens,
+          "创建", details["cache_creation_input_tokens"], "命中", details["cached_tokens"])
 ```
 
-<a id="fig-code-group-java-tab"></a>
+<a id="fig-code-group-2-java-tab"></a>
 
-java
+Java
 
-<a id="code-code-group-java"></a>
+<a id="code-code-group-2-java"></a>
 
 ```java
-// Java SDK 最低版本为 2.21.6
-import com.alibaba.dashscope.aigc.generation.Generation;
-import com.alibaba.dashscope.aigc.generation.GenerationParam;
-import com.alibaba.dashscope.aigc.generation.GenerationResult;
-import com.alibaba.dashscope.common.Message;
-import com.alibaba.dashscope.common.MessageContentText;
-import com.alibaba.dashscope.common.Role;
-import com.alibaba.dashscope.exception.ApiException;
-import com.alibaba.dashscope.exception.InputRequiredException;
-import com.alibaba.dashscope.exception.NoApiKeyException;
-
-import java.util.Arrays;
-import java.util.Collections;
+// Main.java (DashScope Java SDK 3.x)
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
+import java.util.List;
+import java.util.Map;
+import java.util.StringJoiner;
 
 public class Main {
-    private static final String MODEL = "qwen3.7-max";
-    // 模拟代码仓库内容（400次重复确保超过1024 Token）
-    private static final String LONG_TEXT_CONTENT = generateLongText(400);
-    private static String generateLongText(int repeatCount) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < repeatCount; i++) {
-            sb.append("<Your Code Here>");
-        }
-        return sb.toString();
-    }
-    private static GenerationResult getCompletion(String userQuestion)
-            throws NoApiKeyException, ApiException, InputRequiredException {
-        // 以下为华北2（北京）地域的URL，调用时请将WorkspaceId替换为真实的业务空间ID，各地域的URL不同。
-        Generation gen = new Generation("http", "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1");
-
-        // 构建带缓存控制的系统消息
-        MessageContentText systemContent = MessageContentText.builder()
-                .type("text")
-                .text(LONG_TEXT_CONTENT)
-                .cacheControl(MessageContentText.CacheControl.builder()
-                        .type("ephemeral") // 设置缓存类型
-                        .build())
-                .build();
-
-        Message systemMsg = Message.builder()
-                .role(Role.SYSTEM.getValue())
-                .contents(Collections.singletonList(systemContent))
-                .build();
-        Message userMsg = Message.builder()
-                .role(Role.USER.getValue())
-                .content(userQuestion)
-                .build();
-
-        // 构建请求参数
-        GenerationParam param = GenerationParam.builder()
-                .model(MODEL)
-                .messages(Arrays.asList(systemMsg, userMsg))
-                .resultFormat(GenerationParam.ResultFormat.MESSAGE)
-                .build();
-        return gen.call(param);
-    }
-
-    private static void printCacheInfo(GenerationResult result, String requestLabel) {
-        System.out.printf("%s创建缓存 Token: %d%n", requestLabel, result.getUsage().getPromptTokensDetails().getCacheCreationInputTokens());
-        System.out.printf("%s命中缓存 Token: %d%n", requestLabel, result.getUsage().getPromptTokensDetails().getCachedTokens());
-    }
-
     public static void main(String[] args) {
-        try {
-            // 第一次请求
-            GenerationResult firstResult = getCompletion("这段代码的内容是什么");
-            printCacheInfo(firstResult, "第一次请求");
-            System.out.println(new String(new char[20]).replace('\0', '='));            // 第二次请求
-            GenerationResult secondResult = getCompletion("这段代码可以怎么优化");
-            printCacheInfo(secondResult, "第二次请求");
-        } catch (NoApiKeyException | ApiException | InputRequiredException e) {
-            System.err.println("API调用失败: " + e.getMessage());
-            e.printStackTrace();
+        StringJoiner stock = new StringJoiner("\n");
+        for (int i = 1; i <= 120; i++) {
+            stock.add("商品 A%03d 库存 %d 件".formatted(i, i * 3));
+        }
+        var prefix = ContentPart.text(stock.toString())
+                .withValue("cache_control", Map.of("type", "ephemeral"));
+        var system = MultimodalMessage.system(List.of(prefix));
+        var questions = List.of(
+                "商品 A037 有多少件？只回答数字。",
+                "商品 A038 有多少件？只回答数字。");
+
+        try (var client = DashScopeClient.builder()
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .build()) {
+            for (String question : questions) {
+                var user = MultimodalMessage.user(List.of(ContentPart.text(question)));
+                var response = client.multimodal().chat().create(
+                        MultimodalChatCreateParams.builder()
+                                .model("qwen4-max")
+                                .messages(List.of(system, user))
+                                .build());
+                var usage = response.getUsage();
+                var details = (Map<?, ?>) usage.getExtra().get("prompt_tokens_details");
+                System.out.printf("库存 %s 输入 %d 创建 %s 命中 %s%n",
+                        response.outputText(), usage.getInputTokens(),
+                        details.get("cache_creation_input_tokens"), details.get("cached_tokens"));
+            }
         }
     }
 }
 ```
+
+<a id="fig-code-group-2-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-2-curl"></a>
+
+```bash
+url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+stock=$(for i in {1..120}; do
+  printf '商品 A%03d 库存 %d 件\n' "$i" "$((i * 3))"
+done)
+
+for question in \
+  "商品 A037 有多少件？只回答数字。" \
+  "商品 A038 有多少件？只回答数字。"
+do
+  jq -n --arg stock "$stock" --arg question "$question" '{
+    model: "qwen4-max",
+    input: {messages: [
+      {role: "system", content: [{
+        type: "text",
+        text: $stock,
+        cache_control: {type: "ephemeral"}
+      }]},
+      {role: "user", content: [{text: $question}]}
+    ]}
+  }' | curl -fsS "$url" \
+    -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d @- | jq -r '
+      .usage.prompt_tokens_details as $u |
+      .output.choices[0].message.content[0].text as $answer |
+      "库存 \($answer) 输入 \(.usage.input_tokens) " +
+      "创建 \($u.cache_creation_input_tokens) 命中 \($u.cached_tokens)"'
+done
+```
+
+**示例输出**
+
+<a id="code-block-2"></a>
+
+```text
+库存 111 输入 1683 创建 1659 命中 0
+库存 114 输入 1683 创建 0 命中 1659
+```
+
+第一次请求写入了 1,659 个 Token，第二次全部复用。`usage.input_tokens` 包含命中量。第二次请求的普通输入是 `1,683 − 1,659 = 24` 个 Token。
+
+在 `usage.prompt_tokens_details` 中，`cache_creation_input_tokens` 表示写入量，`cached_tokens` 表示命中量。
 
 <a id="anthropic-兼容"></a>
 
@@ -486,903 +348,251 @@ public class Main {
 
 #### Anthropic 兼容
 
-<a id="code-block-4"></a>
+两次请求都在 `system` 中发送完整的库存表，并在表格所在的文本块上设置 `cache_control`。模型响应后才会创建缓存，请等第一次请求完成后再更换 `messages` 中的问题。
+
+<a id="fig-code-group-3"></a>
+
+<a id="fig-code-group-3-python-tab"></a>
+
+Python
+
+<a id="code-code-group-3-python"></a>
 
 ```python
-import anthropic
 import os
+from anthropic import Anthropic
 
-api_key = os.getenv("DASHSCOPE_API_KEY")
-client = anthropic.Anthropic(
-    # 若没有配置环境变量，请将下行替换为：api_key="sk-xxx"
-    api_key=api_key,
-    # 以下为华北2（北京）地域的URL，调用时请将WorkspaceId替换为真实的业务空间ID，各地域的URL不同。
+client = Anthropic(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
     base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic",
-    default_headers={"Authorization": f"Bearer {api_key}"},
 )
 
-# 模拟的代码仓库内容，最小可缓存提示词长度为 1024 Token
-long_text_content = "<Your Code Here>" * 400
+stock = "\n".join(f"商品 A{i:03d} 库存 {i * 3} 件" for i in range(1, 121))
+prefix = {
+    "type": "text",
+    "text": stock,
+    "cache_control": {"type": "ephemeral"},
+}
+questions = ["商品 A037 有多少件？只回答数字。", "商品 A038 有多少件？只回答数字。"]
 
-# 发起请求的函数
-def get_completion(user_input):
+for question in questions:
     response = client.messages.create(
-        # 选择支持显式缓存的模型
-        model="qwen3.8-max",
-        max_tokens=1024,
-        system=[
-            {
-                "type": "text",
-                "text": long_text_content,
-                # 在此处放置 cache_control 标记，将创建 system text内容作为缓存块，也可放置在messages消息中
-                "cache_control": {"type": "ephemeral"},
-            }
-        ],
-        messages=[
-            # 每次的提问内容不同
-            {"role": "user", "content": user_input},
-        ],
+        model="qwen4-max",
+        max_tokens=2048,
+        system=[prefix],
+        messages=[{"role": "user", "content": question}],
     )
-    return response
-
-# 第一次请求
-first_completion = get_completion("这段代码的内容是什么")
-print(f"第一次请求创建缓存 Token：{first_completion.usage.cache_creation_input_tokens}")
-print(f"第一次请求命中缓存 Token：{first_completion.usage.cache_read_input_tokens}")
-print("=" * 20)
-# 第二次请求，代码内容一致，只修改了提问问题
-second_completion = get_completion("这段代码可以怎么优化")
-print(f"第二次请求创建缓存 Token：{second_completion.usage.cache_creation_input_tokens}")
-print(f"第二次请求命中缓存 Token：{second_completion.usage.cache_read_input_tokens}")
+    usage = response.usage
+    answer = "".join(block.text for block in response.content if block.type == "text")
+    written = usage.cache_creation_input_tokens or 0
+    cached = usage.cache_read_input_tokens or 0
+    total = usage.input_tokens + written + cached
+    print("库存", answer, "输入", total, "创建", written, "命中", cached)
 ```
 
-模拟的代码仓库内容通过添加 `cache_control`标记启用显式缓存。后续针对该代码仓库的提问请求，系统可复用该缓存块，无需重新计算，可获得比创建缓存前更快的响应与更低的成本。
+<a id="fig-code-group-3-node-js-tab"></a>
 
-<a id="code-block-5"></a>
+Node.js
 
-```text
-第一次请求创建缓存 Token：1605
-第一次请求命中缓存 Token：0
-====================
-第二次请求创建缓存 Token：0
-第二次请求命中缓存 Token：1605
-```
+<a id="code-code-group-3-node-js"></a>
 
-<a id="使用多个缓存标记实现精细控制"></a>
+```javascript
+import Anthropic from "@anthropic-ai/sdk";
 
-<a id="2bb8a2e7desl2"></a>
+const client = new Anthropic({
+    apiKey: process.env.DASHSCOPE_API_KEY,
+    baseURL: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic",
+});
 
-### 使用多个缓存标记实现精细控制
+const stock = Array.from({ length: 120 }, (_, i) => {
+    const id = String(i + 1).padStart(3, "0");
+    return "商品 A" + id + " 库存 " + (i + 1) * 3 + " 件";
+}).join("\n");
+const prefix = {
+    type: "text",
+    text: stock,
+    cache_control: { type: "ephemeral" },
+};
+const questions = ["商品 A037 有多少件？只回答数字。", "商品 A038 有多少件？只回答数字。"];
 
-在复杂场景中，提示词通常由多个重用频率不同的部分组成。使用多个缓存标记可实现精细控制。
-
-例如，智能客服的提示词通常包括：
-
--   **系统人设：**高度稳定，几乎不变。
--   **外部知识：**半稳定，通过知识库检索或工具查询获得，可能在连续对话中保持不变。
--   **对话历史：**动态增长。
--   **当前问题：**每次不同。
-
-如果将整个提示词作为一个整体缓存，任何微小变化（如外部知识改变）都可能导致无法命中缓存。
-
-在请求中最多可设置四个缓存标记，为提示词的不同部分分别创建缓存块，从而提升命中率并实现精细控制。
-
-<a id="设置缓存有效期-ttl"></a>
-
-<a id="explicit-cache-ttl"></a>
-
-### 设置缓存有效期（TTL）
-
-显式缓存默认有效期为 5 分钟，命中后重置。kimi-k3.1-pro、kimi-k3 支持将有效期设置为 5 分钟（`5m`）或 1 小时（`1h`），默认为 `5m`。在 `cache_control` 标记中添加 `ttl` 字段即可设置：
-
-<a id="code-block-6"></a>
-
-```json
-{
-  "type": "text",
-  "text": "<指定的提示词>",
-  "cache_control": {"type": "ephemeral", "ttl": "1h"}
+for (const question of questions) {
+    const response = await client.messages.create({
+        model: "qwen4-max",
+        max_tokens: 2048,
+        system: [prefix],
+        messages: [{ role: "user", content: question }],
+    });
+    const usage = response.usage;
+    const answer = response.content.filter(block => block.type === "text")
+        .map(block => block.text).join("");
+    const written = usage.cache_creation_input_tokens ?? 0;
+    const cached = usage.cache_read_input_tokens ?? 0;
+    const total = usage.input_tokens + written + cached;
+    console.log("库存", answer, "输入", total, "创建", written, "命中", cached);
 }
 ```
 
-未设置 `ttl` 时默认为 `5m`。缓存在有效期内被命中时，按本次请求的 TTL 续期。kimi-k3.1-pro、kimi-k3 不同 TTL 的计费比例见[如何计费](context-cache.md#904e3da8aatwp)中的例外说明。
+<a id="fig-code-group-3-curl-tab"></a>
 
-<a id="如何计费"></a>
+curl
 
-<a id="904e3da8aatwp"></a>
+<a id="code-code-group-3-curl"></a>
 
-### 如何计费
+```bash
+url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic/v1/messages"
+stock=$(for i in {1..120}; do
+  printf '商品 A%03d 库存 %d 件\n' "$i" "$((i * 3))"
+done)
 
-显式缓存仅影响输入 Token 的计费方式。规则如下：
+for question in \
+  "商品 A037 有多少件？只回答数字。" \
+  "商品 A038 有多少件？只回答数字。"
+do
+  jq -n --arg stock "$stock" --arg question "$question" '{
+    model: "qwen4-max",
+    max_tokens: 2048,
+    system: [{
+      type: "text",
+      text: $stock,
+      cache_control: {type: "ephemeral"}
+    }],
+    messages: [{role: "user", content: $question}]
+  }' | curl -fsS "$url" \
+    -H "x-api-key: $DASHSCOPE_API_KEY" \
+    -H "anthropic-version: 2023-06-01" \
+    -H "Content-Type: application/json" \
+    -d @- | jq -r '
+      .usage as $u |
+      [.content[] | select(.type == "text") | .text] | join("") as $answer |
+      ($u.cache_creation_input_tokens // 0) as $written |
+      ($u.cache_read_input_tokens // 0) as $cached |
+      ($u.input_tokens + $written + $cached) as $total |
+      "库存 \($answer) 输入 \($total) 创建 \($written) 命中 \($cached)"'
+done
+```
 
--   **创建缓存**：新创建的缓存内容按标准输入单价的 125% 计费。若新请求的缓存内容包含已有缓存作为前缀，则仅对新增部分计费（即新缓存 Token 数减去已有缓存 Token 数）。
-    
-    例如：若已有 1200 Token 的缓存 A，新请求需缓存 1500 Token 的内容 AB，则前 1200 Token 按缓存命中计费（标准单价的 10%），新增的 300 Token 按创建缓存计费（标准单价的 125%）。
-    
-    > 创建缓存所用的 Token数通过`cache_creation_input_tokens` 参数查看。
-    
--   **命中缓存**：按标准输入单价的 10% 计费。
-    
-    > 命中缓存的 Token数通过 `cached_tokens` 参数查看。
-    
--   **其他 Token**：未命中且未创建缓存的 Token 按原价计费。
-    
--   **例外**：以下模型的显式缓存单价不适用上述通用比例，具体价格请参见百炼控制台。
-    
-    -   qwen4-max、qwen4-35b-a3b：显式缓存创建和命中价格不适用上述通用比例。 具体价格请参见百炼控制台。
-    -   qwen3.8-max、qwen3.8-max-0902、qwen3.8-2.4t-a95b：创建缓存按标准输入单价的 125% 计费，但命中缓存的价格不是标准输入单价的 10%。
-    -   qwen3.8-flash：**创建缓存的价格不是标准输入单价的 125%**，命中缓存的价格也不是标准输入单价的 10%，且不同地域的比例不同。
-    -   kimi-k3.1-pro、kimi-k3：缓存有效期可选 5min 或 1h。命中缓存按标准输入单价的 10% 计费；创建缓存 5min 按标准输入单价的 100% 计费，1h 按 200% 计费。
+**示例输出**
 
-<a id="可缓存内容"></a>
+<a id="code-block-3"></a>
+
+```text
+库存 111 输入 1683 创建 1659 命中 0
+库存 114 输入 1683 创建 0 命中 1659
+```
+
+第一次写入 1,659 个 Token，第二次全部复用。第二次的 `usage.input_tokens` 为 24，只统计普通输入。
+
+加上创建量（`usage.cache_creation_input_tokens`）和命中量（`usage.cache_read_input_tokens`），总输入为 `24 + 0 + 1,659 = 1,683` 个 Token。
+
+<a id="支持显式缓存的模型"></a>
+
+<a id="29f4500309mmr"></a>
+
+### 支持显式缓存的模型
+
+在 Responses API 中，只有部分模型支持[手动设置断点](context-cache.md#e6a07a16d4o9z)。
+
+| 模型系列 | 模型 ID |
+| --- | --- |
+| 千问 Max | qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-06-08、qwen3.7-max-2026-05-20 |
+| 千问 Plus | qwen3.7-plus、qwen3.7-plus-2026-05-26、qwen3.6-plus、qwen3.5-plus、qwen3.5-plus-2026-04-20、qwen-plus |
+| 千问 Flash | qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen3.6-flash、qwen3.5-flash、qwen-flash |
+| 千问 Coder | qwen3-coder-flash |
+| 千问 Character | qwen-plus-character（仅限北京） |
+| 千问 Doc | qwen-doc-turbo |
+| 千问开源 | qwen4-35b-a3b、qwen3.8-27b、qwen3.8-2.4t-a95b |
+| Kimi | kimi-k3.1-pro、kimi-k3、kimi-k2.7-code、kimi-k2.6、kimi-k2.5 |
+| GLM | glm-5.1 |
+
+<a id="显式缓存的范围与限制"></a>
 
 <a id="6b2bbf688a3dl"></a>
 
-### 可缓存内容
-
-仅 `messages` 数组中的以下消息类型支持添加缓存标记：
-
--   系统消息（System Message）
-    
-    > **说明**
-    >
-    > 若请求包含 `tools` 参数（Function Calling 场景），工具定义会作为系统消息的一部分参与缓存计算。工具定义不支持独立缓存，在工具定义中添加缓存标记会被忽略，缓存标记只能添加在 messages 的 content 中。
-    
--   用户消息（User Message）
-    
-    > 例如，通过 OpenAI 兼容接口调用 qwen3.8-flash，对同一张图片多次提问时，可在 `image_url` 内容块中添加 `cache_control`，将每次变化的问题放在图片之后。
-    
--   助手消息（Assistant Message）
-    
--   工具消息（Tool Message，即工具执行后的结果）
-    
-
-以系统消息为例，需将 `content` 字段改为数组形式，并添加 `cache_control` 字段：
-
-<a id="code-block-7"></a>
-
-```json
-{
-  "role": "system",
-  "content": [
-    {
-      "type": "text",
-      "text": "<指定的提示词>",
-      "cache_control": {
-        "type": "ephemeral"
-      }
-    }
-  ]
-}
-```
-
-此结构同样适用于 `messages` 数组中的其他消息类型。
-
-<a id="缓存限制"></a>
-
 <a id="3ac7cbab7fzz0"></a>
 
-### 缓存限制
+### 显式缓存的范围与限制
 
--   最小可缓存提示词长度为 **1024**Token。
-    
--   缓存采用从后向前的前缀匹配策略，系统会自动检查最近的 20 个 content 块。若待匹配内容与带有 `cache_control` 标记的消息之间间隔超过 20 个 content 块，则无法命中缓存。
-    
--   仅支持将 `type` 设置为 `ephemeral`。缓存默认有效期为 5 分钟；kimi-k3.1-pro、kimi-k3 可通过 `ttl` 字段设置为 5 分钟（`5m`）或 1 小时（`1h`），详见[设置缓存有效期（TTL）](context-cache.md#explicit-cache-ttl)。
-    
--   单次请求最多可添加 4 个缓存标记。
-    
-    > 若缓存标记个数大于4，则最后四个缓存标记生效。
-    
+从输入开头到断点所在内容块的末尾都可以缓存。缓存写入后，同一账号使用同一模型，在有效期内保持前缀和断点不变，即可命中。最后一个断点之后的问题按普通输入计费。
 
-<a id="提高-function-calling-缓存命中率"></a>
+| 项目 | 说明 |
+| --- | --- |
+| 消息内容 | 可缓存系统指令、用户提供的资料、历史回复和工具调用结果。 |
+| 图片和文件 | 模型和接口都需支持相应的输入类型和缓存标记。 |
+| 工具定义 | 需与系统消息一起缓存，不能单独缓存。 |
+| 最短前缀 | 从输入开头到每个断点至少有 **1,024 个 Token**。 |
+| 断点数量 | 每次请求最多 **4 个**，包括[自动断点](explicit-cache-qwen4.md#auto)。超出时只保留最后 4 个有效断点。 |
+| 断点标记 | `prompt_cache_breakpoint` 的 `mode` 固定为 `explicit`，`cache_control` 的 `type` 固定为 `ephemeral`。 |
+| 回溯范围 | 系统从每个断点向前最多检查 **20 个 `content` 块**。新增内容较多时，保留原前缀末尾的断点。 |
 
-<a id="a7c4e9f21bn6q"></a>
-
-### 提高 Function Calling 缓存命中率
-
-由于工具定义会被序列化为 JSON 字符串参与缓存计算，请确保每次请求的工具定义完全一致，以避免缓存失效。具体需注意：
-
--   **工具列表顺序一致**：tools 数组中各工具的排列顺序需保持一致；
--   **字段顺序一致**：同一个 tool 的 JSON 字段顺序需保持一致；
--   **字段结构一致**：不要遗漏或新增字段，即使该字段为空或可选。
-
-<a id="并行工具调用场景下的消息结构优化"></a>
-
-<a id="h3-parallel-tool-opt"></a>
-
-### 并行工具调用场景下的消息结构优化
-
-在并行工具调用场景下，模型会一次返回多个 `tool_calls`，需逐一执行这些工具并将结果回传。如果将每个工具结果作为独立的 `tool` 消息传入，多条连续同角色消息会在消息数组中各自占据一个 `content` 块位置。当待匹配内容（如系统消息上的缓存标记）与最后一条 `tool` 消息之间的 `content` 块数量超过 20，缓存将无法命中。
-
-**优化方案**：在发送请求前，将连续同角色的 `tool` 消息预先合并为一条消息 + 多个 `content` 块，减少消息数组中的块层级，降低超出 20 块回溯窗口的风险。
-
-**合并前（分开传，不推荐）**
-
-每个工具结果单独一条 `tool` 消息，多条消息分别占据独立的 `content` 块位置：
-
-<a id="code-block-8"></a>
-
-```python
-# 并行工具调用后，逐条回传结果（不推荐）
-# 若工具数量较多，连续tool消息可能使缓存标记超出20块回溯范围
-messages.extend([
-    {
-        "role": "tool",
-        "tool_call_id": "call_abc123",
-        "content": "北京当前气温：25°C，晴"
-    },
-    {
-        "role": "tool",
-        "tool_call_id": "call_def456",
-        "content": "当前时间：2024-01-15 14:30:00"
-    },
-    {
-        "role": "tool",
-        "tool_call_id": "call_ghi789",
-        "content": "1 USD = 7.24 CNY"
-    }
-])
-```
-
-**合并后（合并传，推荐）**
-
-将所有工具结果合并为一条消息 + 多个 `content` 块，并在最后一个 `content` 块添加 `cache_control` 标记：
-
-<a id="code-block-9"></a>
-
-```python
-# 并行工具调用后，合并回传结果（推荐）
-# 将所有tool结果收集为单条消息的content块，减少消息总量
-tool_results = []
-for tool_call in response.choices[0].message.tool_calls:
-    # 执行各工具，获取返回结果
-    result = execute_tool(tool_call.function.name, tool_call.function.arguments)
-    tool_results.append({
-        "type": "text",
-        "text": result,
-        "tool_call_id": tool_call.id
-    })
-
-# 在最后一个content块添加cache_control标记（稳定位置）
-if tool_results:
-    tool_results[-1]["cache_control"] = {"type": "ephemeral"}
-
-# 合并为单条消息追加到消息数组
-messages.append({
-    "role": "tool",
-    "content": tool_results
-})
-```
-
-在消息数组的其他稳定位置（如系统消息末尾）可设置额外的 `cache_control` 标记，单次请求最多支持 4 个标记，合理分布可进一步提升缓存命中率。
-
-<a id="使用示例"></a>
+<a id="设置缓存断点和有效期"></a>
 
 <a id="e6a07a16d4o9z"></a>
 
-### 使用示例
+### 设置缓存断点和有效期
 
-<a id="accordion-针对长文本的不同提问"></a>
+手动指定缓存范围时，在要复用的最后一个内容块上设置断点。每次请求都发送完整资料，保持断点位置不变，只更换断点后的问题。
 
-针对长文本的不同提问
+-   使用 **Responses API** 时，仅 qwen4-max、qwen4-35b-a3b、kimi-k3.1-pro 和 kimi-k3 支持手动设置断点。在请求体顶层设置 `"prompt_cache_options": {"mode": "explicit"}`，在内容块上设置 `"prompt_cache_breakpoint": {"mode": "explicit"}`。
+-   使用 **DashScope 或 Anthropic 兼容接口**时，在内容块上设置 `"cache_control": {"type": "ephemeral"}`。使用 DashScope 时，将消息的 `content` 写成数组。参见[显式缓存调用示例](context-cache.md#7fc35587e9byq)。
 
-<a id="code-block-10"></a>
+缓存**图片或文件**时，在对应的内容块上设置断点，保持从输入开头到断点的内容和顺序不变。使用 Responses API 时，文件对应的内容块类型为 `input_file`。
+
+<a id="accordion-在图片上设置缓存断点"></a>
+
+在图片上设置缓存断点
+
+两次请求都在**图片内容块**上设置断点。先问图中是什么动物，再问它身上有什么花纹。断点后的问题按普通输入计费。
+
+创建缓存时，输入开头到图片末尾至少要有 **1,024 个 Token**，不包括断点后的问题。前缀太短时，可以把共用的分类规则等固定内容放在图片前面。
+
+<a id="sec-tabs-2"></a>
+
+<a id="responses-api-2"></a>
+
+<a id="responses-api-2-h4"></a>
+
+#### Responses API
+
+在 `input_image` 上设置 `prompt_cache_breakpoint`，将问题放在随后的 `input_text` 中。用 `extra_body` 在请求体顶层传入 `prompt_cache_options`。
+
+<a id="code-block-4"></a>
 
 ```python
-from openai import OpenAI
 import os
+from openai import OpenAI
 
 client = OpenAI(
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    # 以下为华北2（北京）base_url，新加坡地域的base_url为https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+    api_key=os.environ["DASHSCOPE_API_KEY"],
     base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
 )
 
-# 模拟的代码仓库内容
-long_text_content = "<Your Code Here>" * 400
-
-# 发起请求的函数
-def get_completion(user_input):
-    messages = [
-        {
-            "role": "system",
-            "content": [
-                {
-                    "type": "text",
-                    "text": long_text_content,
-                    # 在此处放置 cache_control 标记，将创建从messages数组开始，到本content结束位置（即模拟的代码仓库内容）的缓存。
-                    "cache_control": {"type": "ephemeral"},
-                }
-            ],
-        },
-        {
-            "role": "user",
-            "content": user_input,
-        },
-    ]
-    completion = client.chat.completions.create(
-        # 选择支持显式缓存的模型
-        model="qwen3.8-max",
-        messages=messages,
-    )
-    return completion
-
-# 第一次请求
-first_completion = get_completion("这段代码的内容是什么")
-created_cache_tokens = first_completion.usage.prompt_tokens_details.cache_creation_input_tokens
-print(f"第一次请求创建缓存 Token：{created_cache_tokens}")
-hit_cached_tokens = first_completion.usage.prompt_tokens_details['cached_tokens']
-print(f"第一次请求命中缓存 Token：{hit_cached_tokens}")
-print(f"第一次请求未命中也未创建缓存的 Token：{first_completion.usage.prompt_tokens-created_cache_tokens-hit_cached_tokens}")
-print("=" * 20)
-# 第二次请求，代码内容一致，只修改了提问问题
-second_completion = get_completion("这段代码有哪些可以优化的地方")
-created_cache_tokens = second_completion.usage.prompt_tokens_details.cache_creation_input_tokens
-print(f"第二次请求创建缓存 Token：{created_cache_tokens}")
-hit_cached_tokens = second_completion.usage.prompt_tokens_details['cached_tokens']
-print(f"第二次请求命中缓存 Token：{hit_cached_tokens}")
-print(f"第二次请求未命中也未创建缓存的 Token：{second_completion.usage.prompt_tokens-created_cache_tokens-hit_cached_tokens}")
-```
-
-此示例缓存代码仓库内容作为前缀。后续针对该仓库进行不同提问。
-
-<a id="code-block-11"></a>
-
-```text
-第一次请求创建缓存 Token：1605
-第一次请求命中缓存 Token：0
-第一次请求未命中也未创建缓存的 Token：13
-====================
-第二次请求创建缓存 Token：0
-第二次请求命中缓存 Token：1605
-第二次请求未命中也未创建缓存的 Token：15
-```
-
-> 系统为保证模型效果，会追加少量内部Token，这部分Token按标准输入价格计费，请参见[常见问题](context-cache.md#b728b718d5dxf)。
-
-<a id="accordion-function-calling-时缓存工具列表"></a>
-
-Function Calling 时缓存工具列表
-
-在使用 Function Calling 场景下缓存系统消息时，`tools` 参数会作为系统消息的一部分参与缓存。需确保每次请求的工具定义完全一致（包括工具顺序、字段顺序、字段结构），并在 messages 的最后一个 content 上添加 `cache_control` 标记。
-
-以下为完整流程：第一次请求创建缓存，第二次请求命中缓存。
-
-<a id="code-block-12"></a>
-
-```python
-from openai import OpenAI
-import os
-
-client = OpenAI(
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-)
-
-# 模拟的代码仓库内容，确保超过显式缓存最小 1024 Token 阈值
-long_text_content = "<Your Code Here>" * 400
-
-# 工具定义：确保每次请求完全一致（工具顺序、字段顺序、字段结构）
-tools = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_weather",
-            "description": "查询指定城市的当前天气信息",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "city": {
-                        "type": "string",
-                        "description": "城市名称，如北京、上海、纽约等"
-                    },
-                    "unit": {
-                        "type": "string",
-                        "description": "温度单位，celsius（摄氏度）或 fahrenheit（华氏度），默认为 celsius",
-                        "enum": ["celsius", "fahrenheit"]
-                    }
-                },
-                "required": ["city"],
-                "additionalProperties": False
-            },
-            "strict": True
-        }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_current_time",
-            "description": "查询指定时区的当前日期和时间",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "timezone": {
-                        "type": "string",
-                        "description": "IANA 时区名称，如 Asia/Shanghai、America/New_York 等，默认为 Asia/Shanghai"
-                    }
-                },
-                "required": [],
-                "additionalProperties": False
-            },
-            "strict": True
-        }
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "convert_currency",
-            "description": "按照实时汇率进行货币金额的单位转换",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "from_currency": {
-                        "type": "string",
-                        "description": "源货币的 ISO 4217 代码，如 CNY、USD、EUR 等"
-                    },
-                    "to_currency": {
-                        "type": "string",
-                        "description": "目标货币的 ISO 4217 代码"
-                    },
-                    "amount": {
-                        "type": "number",
-                        "description": "需要转换的金额"
-                    }
-                },
-                "required": ["from_currency", "to_currency", "amount"],
-                "additionalProperties": False
-            },
-            "strict": True
-        }
-    }
-]
-
-def get_completion(user_input, messages=None):
-    if messages is None:
-        messages = [
-            {
-                "role": "system",
-                "content": [
-                    {
-                        "type": "text",
-                        "text": long_text_content,
-                        # 在此处放置 cache_control 标记，将创建从 messages 数组的开头到当前 content 所在位置的所有内容作为缓存块。
-                        # cache_control 只能加在 messages 的 content 上，不能加在 tools 上
-                        "cache_control": {"type": "ephemeral"},
-                    }
-                ],
-            }
-        ]
-
-    messages.append({"role": "user", "content": user_input})
-
-    completion = client.chat.completions.create(
-        # 选择支持显式缓存的模型
-        model="qwen3.7-plus",
-        messages=messages,
-        tools=tools,
-        # 关闭深度思考模式
-        extra_body={"enable_thinking": False},
-    )
-    return completion
-
-# 第一次请求：创建缓存
-print("=== 第一次请求（创建缓存）===")
-first_completion = get_completion("北京现在天气怎么样？")
-usage = first_completion.usage
-print(f"Prompt Tokens: {usage.prompt_tokens}")
-print(f"创建缓存 Token: {usage.prompt_tokens_details.cache_creation_input_tokens}")
-print(f"命中缓存 Token: {usage.prompt_tokens_details['cached_tokens']}")
-print(f"模型选择了工具: {[t.function.name for t in first_completion.choices[0].message.tool_calls or []]}")
-print()
-
-# 第二次请求：相同 system message，只修改提问内容，命中缓存
-print("=== 第二次请求（命中缓存）===")
-messages = [
-    {
-        "role": "system",
-        "content": [
-            {
-                "type": "text",
-                "text": long_text_content,
-                "cache_control": {"type": "ephemeral"},
-            }
-        ],
-    }
-]
-second_completion = get_completion("上海现在天气怎么样？", messages=messages)
-usage = second_completion.usage
-print(f"Prompt Tokens: {usage.prompt_tokens}")
-print(f"创建缓存 Token: {usage.prompt_tokens_details.cache_creation_input_tokens}")
-print(f"命中缓存 Token: {usage.prompt_tokens_details['cached_tokens']}")
-print(f"模型选择了工具: {[t.function.name for t in second_completion.choices[0].message.tool_calls or []]}")
-```
-
-运行代码得到类似如下输出：
-
-<a id="code-block-13"></a>
-
-```text
-=== 第一次请求（创建缓存）===
- Prompt Tokens: 2174
- 创建缓存 Token: 2156
- 命中缓存 Token: 0
- 模型选择了工具: ['get_weather']
-
- === 第二次请求（命中缓存）===
- Prompt Tokens: 2174
- 创建缓存 Token: 0
- 命中缓存 Token: 2156
- 模型选择了工具: ['get_weather']
-```
-
-<a id="accordion-持续多轮对话"></a>
-
-持续多轮对话
-
-在日常聊天的多轮对话场景，可将每一次请求的 messages 数组中最后一个 content 添加缓存标记。从第二轮对话开始，每次请求都将命中并刷新前一轮对话创建的缓存块，且创建新的缓存块。
-
-<a id="code-block-14"></a>
-
-```python
-from openai import OpenAI
-import os
-
-client = OpenAI(
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    # 以下为华北2（北京）base_url，新加坡base_url为https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
-    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-)
-
-system_prompt = "你是说话风趣的人。" * 400
-messages = [{"role": "system", "content": system_prompt}]
-
-def get_completion(messages):
-    completion = client.chat.completions.create(
-        model="qwen3.8-max",
-        messages=messages,
-    )
-    return completion
-
-while True:
-    user_input = input("请输入：")
-    messages.append({"role": "user", "content": [{"type": "text", "text": user_input, "cache_control": {"type": "ephemeral"}}]})
-    completion = get_completion(messages)
-    print(f"[AI Response] {completion.choices[0].message.content}")
-    messages.append(completion.choices[0].message)
-    created_cache_tokens = completion.usage.prompt_tokens_details.cache_creation_input_tokens
-    hit_cached_tokens = completion.usage.prompt_tokens_details['cached_tokens']
-    uncached_tokens = completion.usage.prompt_tokens - created_cache_tokens - hit_cached_tokens
-    print(f"[Cache Info] 创建缓存 Token：{created_cache_tokens}")
-    print(f"[Cache Info] 命中缓存 Token：{hit_cached_tokens}")
-    print(f"[Cache Info] 未命中也未创建缓存的 Token：{uncached_tokens}")
-```
-
-运行以上代码，输入问题与大模型沟通，每次提问都会命中前一轮创建的缓存块。
-
-<a id="隐式缓存"></a>
-
-<a id="2317ea09cfxok"></a>
-
-## 隐式缓存
-
-deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建显式缓存。使用 Chat Completions 时，可通过 `usage.prompt_tokens_details.cached_tokens` 查看命中的 Token 数。
-
-<a id="支持的模型-2"></a>
-
-<a id="05160254d97rg"></a>
-
-### 支持的模型
-
-<a id="sec-tabs-3"></a>
-
-<a id="华北2-北京-2"></a>
-
-<a id="华北2-北京-2-h4"></a>
-
-#### 华北2（北京）
-
--   **全模态模型**
-    -   千问 Omni：`qwen3.8-omni-flash`
--   **文本生成模型**
-    -   千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20、qwen3.7-max-2026-06-08、qwen-max
-    -   千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26、qwen-plus
-    -   千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen-flash
-    -   千问 Coder：qwen3-coder-flash
-    -   千问 Character：qwen-plus-character、qwen-flash-character、qwen-flash-character-2026-02-26
-    -   千问开源：qwen4-35b-a3b、qwen3.8-2.4t-a95b、qwen3.8-27b
-    -   DeepSeek（阿里云百炼部署）：deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731
-    -   DeepSeek（快手万擎部署）：vanchin/deepseek-v4.1-flash、vanchin/deepseek-v4.1-flash-1017、vanchin/deepseek-v4.1-flash-1214、vanchin/deepseek-v4-pro、vanchin/deepseek-v4-pro-0813、vanchin/deepseek-v3.2-think、vanchin/deepseek-v3.1-terminus、vanchin/deepseek-r1、vanchin/deepseek-v3
-    -   Kimi（阿里云百炼部署）：kimi-k3.1-pro、kimi-k3.1-pro-prime、kimi-k3、kimi-k2.7-code、kimi-k2.6、kimi-k2.5
-    -   Kimi（月之暗面部署）：kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed、kimi/kimi-k3、kimi/kimi-k2.8-preview、kimi/kimi-k2.7-code-highspeed、kimi/kimi-k2.7-code、kimi/kimi-k2.6
-    -   GLM（阿里云百炼部署）：glm-5.4、glm-5.3、glm-5.3-prime、glm-5.2、glm-5.2-fast-preview、glm-5.1、glm-5
-    -   GLM（智谱部署）：ZHIPU/GLM-5.4、ZHIPU/GLM-5.3-FlashX、ZHIPU/GLM-5.3-Flash、ZHIPU/GLM-5.3、ZHIPU/GLM-5.2、ZHIPU/GLM-5.1、ZHIPU/GLM-5
-    -   MiniMax（阿里云百炼部署）：MiniMax-M2.5
-    -   MiniMax（稀宇科技部署）：MiniMax/MiniMax-M4、MiniMax/MiniMax-M3.1-Flash、MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1
-    -   MiMo（小米部署）：xiaomi/mimo-v2.6-pro-ultraspeed、xiaomi/mimo-v2.5-pro
-    -   Stepfun（阶跃星辰部署）：stepfun/step-3.7-flash、stepfun/step-5、stepfun/step-5-preview
-    -   Unisound（云知声部署）：unisound/unisound-u2
-    -   Ling（蚂蚁数科部署）：antdigital/Ling-3.1-flash、antdigital/ling-3.2-air
-    -   Xing（星辰大模型部署）：Xing/Xing4.1-Preview
--   **行业模型**
-    -   [数据挖掘](specialized-models/data-mining-qwen-doc.md)：qwen-doc-turbo
-    -   [对话分析](../../../_short/tongyi-xiaomi-analysis-pro-972391ee7b0391a7.md)：tongyi-xiaomi-analysis-pro、tongyi-xiaomi-analysis-flash
-
-<a id="新加坡-2"></a>
-
-<a id="新加坡-2-h4"></a>
-
-#### 新加坡
-
-> 以下模型均为国际部署范围。
-
--   **全模态模型**
-    -   千问 Omni：`qwen3.8-omni-flash`
--   **文本生成模型**
-    -   千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20、qwen3.7-max-2026-06-08、qwen-max
-    -   千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26、qwen-plus
-    -   千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen-flash
-    -   千问 Coder：qwen3-coder-flash
-    -   千问 Character：qwen-plus-character、qwen-flash-character、qwen-plus-character-ja
-    -   千问开源：qwen4-35b-a3b、qwen3.8-2.4t-a95b、qwen3.8-27b
-    -   DeepSeek：deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731
-    -   GLM（阿里云百炼部署）：glm-5.4、glm-5.3、glm-5.3-prime、glm-5.2、glm-5.2-fast-preview、glm-5.1
-    -   Kimi（阿里云百炼部署）：kimi-k3.1-pro、kimi-k3.1-pro-prime、kimi-k3、kimi-k2.7-code
-
-<a id="美国-弗吉尼亚-2"></a>
-
-<a id="美国-弗吉尼亚-2-h4"></a>
-
-#### 美国（弗吉尼亚）
-
-不同服务部署范围支持的模型不同。
-
--   **全球服务部署范围：**
-    -   全模态模型
-        
-        -   千问 Omni：`qwen3.8-omni-flash`
-    -   文本生成模型
-        
-        -   千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20、qwen3.7-max-2026-06-08
-        -   千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26、qwen-plus
-        -   千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen-flash
-        -   千问 Coder：qwen3-coder-flash
-        -   千问开源：qwen4-35b-a3b
-        -   千问 Character：qwen-plus-character、qwen-flash-character
-        -   DeepSeek（阿里云百炼部署）：deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731
-        -   Kimi（阿里云百炼部署）：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
-        -   GLM（阿里云百炼部署）：glm-5.4、glm-5.3、glm-5.2、glm-5.1
--   **美国服务部署范围：**
-    -   文本生成模型
-        
-        -   千问 Max：qwen4-max、qwen3.8-max、qwen3.7-max
-        -   千问 Plus：qwen3.7-plus
-        -   千问 Flash：qwen3.8-flash、qwen3.7-flash
-        -   DeepSeek（阿里云百炼部署）：deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731
-        -   GLM（阿里云百炼部署）：glm-5.3、glm-5.2
-
-<a id="德国-法兰克福-2"></a>
-
-<a id="德国-法兰克福-2-h4"></a>
-
-#### 德国（法兰克福）
-
-不同服务部署范围支持的模型不同。
-
--   **全球服务部署范围：**
-    -   全模态模型
-        
-        -   千问 Omni：`qwen3.8-omni-flash`
-    -   文本生成模型
-        
-        -   千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20、qwen3.7-max-2026-06-08
-        -   千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26、qwen-plus
-        -   千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen-flash
-        -   千问 Coder：qwen3-coder-flash
-        -   千问开源：qwen4-35b-a3b
-        -   千问 Character：qwen-plus-character
-        -   DeepSeek（阿里云百炼部署）：deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731
-        -   Kimi（阿里云百炼部署）：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
-        -   GLM（阿里云百炼部署）：glm-5.4、glm-5.3、glm-5.2、glm-5.1
--   **欧盟服务部署范围：**
-    -   文本生成模型
-        
-        -   千问 Plus：qwen-plus
-        -   千问 Flash：qwen3.8-flash
-
-<a id="日本-东京-2"></a>
-
-<a id="日本-东京-2-h4"></a>
-
-#### 日本（东京）
-
-不同服务部署范围支持的模型不同。
-
--   **日本服务部署范围：**
-    -   文本生成模型
-        
-        -   千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26
-        -   DeepSeek（阿里云百炼部署）：deepseek-v4-pro
--   **全球服务部署范围：**
-    -   全模态模型
-        
-        -   千问 Omni：`qwen3.8-omni-flash`
-    -   文本生成模型
-        
-        -   千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20
-        -   千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26
-        -   千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15
-        -   千问开源：qwen4-35b-a3b
-        -   千问 Character：qwen-plus-character
-        -   DeepSeek（阿里云百炼部署）：deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731
-        -   GLM（阿里云百炼部署）：glm-5.4、glm-5.3、glm-5.2、glm-5.1
-        -   Kimi（阿里云百炼部署）：kimi-k3.1-pro、kimi-k3、kimi-k2.5、kimi-k2.7-code
-
-<a id="中国香港-2"></a>
-
-<a id="中国香港-2-h4"></a>
-
-#### 中国香港
-
-不同服务部署范围支持的模型不同。
-
--   **全球服务部署范围：**
-    -   千问 Omni：`qwen3.8-omni-flash`
-        
-    -   千问 Max：qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-05-20、qwen3.7-max-2026-06-08
-        
-    -   千问 Plus：qwen3.7-plus、qwen3.7-plus-2026-05-26
-        
-    -   千问 Flash：qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15
-        
-    -   千问开源：qwen4-35b-a3b
-        
-    -   千问 Character：qwen-plus-character
-        
-    -   DeepSeek（阿里云百炼部署）：deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-pro-0813、deepseek-v4-flash-0731
-        
-    -   GLM（阿里云百炼部署）：glm-5.4、glm-5.3、glm-5.2
-        
-    -   KIMI（阿里云百炼部署）：kimi-k3.1-pro、kimi-k2.7-code
-        
--   **中国香港服务部署范围：**
-    -   文本生成模型
-        
-        -   千问 Plus：qwen-plus
-        -   千问 Flash：qwen3.8-flash
-
-<a id="工作方式"></a>
-
-<a id="cf508f91cc3x4"></a>
-
-### 工作方式
-
-向支持隐式缓存的模型发送请求时，该功能会自动开启。系统的工作方式如下：
-
-1.  **查找**：收到请求后，系统基于**前缀匹配**原则，检查缓存中是否存在请求中 `messages` 数组内容的公共前缀。
-    
-2.  **判断**：
-    
-    -   若命中缓存，系统直接使用缓存结果进行后续部分的推理。
-    -   若未命中，系统按常规处理请求，并将本次提示词的前缀存入缓存，以备后续请求使用。
-
-> 系统会定期清理长期未使用的缓存数据。上下文缓存命中概率并非100%，即使请求上下文完全一致，仍可能未命中，具体命中概率由系统判定。
-
-> **说明**
->
-> 对于阿里云百炼部署的支持隐式缓存的模型，当请求之间存在不少于 1024 Token 的相同前缀时，该公共前缀具备隐式缓存写入和命中的技术条件。智谱部署的GLM、稀宇科技部署的 MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5 为 512。
-
-达到最小 Token 数不代表请求必然命中缓存。实际是否命中还会受到缓存生成状态、缓存有效期及系统调度等因素影响，请以 API 响应中的缓存命中 Token 数为准。
-
-<a id="提升命中缓存的概率"></a>
-
-<a id="879d1c813epsv"></a>
-
-### 提升命中缓存的概率
-
-隐式缓存的命中逻辑是判断不同请求的**前缀**是否存在重复内容。为提高命中概率，**请将重复内容置于提示词开头，差异内容置于末尾。**
-
--   **文本模型**：假设系统已缓存"ABCD"，则请求"ABE"可能命中"AB"部分，而请求"BCD"则无法命中。
-    
--   **视觉理解模型：**
-    -   对**同一图像或视频**进行多次提问：将图像或视频放在文本信息前会提高命中概率。
-    -   对**不同图像或视频**提问同一问题：将文本信息放在图像或视频前面会提高命中概率。
-
-<a id="如何计费-2"></a>
-
-<a id="7768a4362ailr"></a>
-
-### 如何计费
-
-开启隐式缓存模式无需额外付费。
-
-当请求命中缓存时，命中的输入 Token 按 `cached_token` 计费，折扣比例因模型来源不同而有差异；未被命中的输入 Token 按标准 `input_token`计费。输出 Token 仍按原价计费。
-
--   阿里云百炼部署的模型（deepseek-v4.1-flash、deepseek-v4.1-flash-1017、deepseek-v4.1-flash-1214、deepseek-v4-pro、deepseek-v4-pro-0813、deepseek-v4-flash-0731、qwen4-max、qwen4-35b-a3b、qwen3.8-max、qwen3.8-max-0902、qwen3.8-flash、qwen3.8-2.4t-a95b、qwen3.8-omni-flash 除外）：`cached_token` 单价为 `input_token` 单价的 **20%**
--   qwen3.8-omni-flash：命中缓存的输入 Token 按固定单价计费，各地域单价见[模型价格](../../test-1/model-pricing.md#4c2e910ce4pcq)。
--   deepseek-v4-pro：`cached_token` 单价不是 `input_token` 单价的 20%，具体价格请参见百炼控制台
--   deepseek-v4.1-flash、deepseek-v4.1-flash-1017：`cached_token` 单价为 `input_token` 单价的 **2%**。在华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港六个地域的繁忙、闲时时段均适用，按对应地域和时段的输入单价计算。
--   deepseek-v4.1-flash、deepseek-v4.1-flash-1214：`cached_token` 单价为 `input_token` 单价的 **2%**。在华北2（北京）、新加坡、美国（弗吉尼亚）、德国（法兰克福）、日本（东京）和中国香港六个地域的繁忙、闲时时段均适用，按对应地域和时段的输入单价计算。
--   deepseek-v4-pro-0813、deepseek-v4-flash-0731：`cached_token` 单价为 `input_token` 单价的 **10%**
--   qwen4-max、qwen4-35b-a3b、qwen3.8-max、qwen3.8-max-0902、qwen3.8-flash、qwen3.8-2.4t-a95b：`cached_token` 单价不是 `input_token` 单价的 20%，具体价格请参见百炼控制台
--   DeepSeek（快手万擎部署）：vanchin/deepseek-v4.1-flash、vanchin/deepseek-v4.1-flash-1017、vanchin/deepseek-v4.1-flash-1214 为 **2%**；vanchin/deepseek-v4-pro-0813 为 **3.33%**；vanchin/deepseek-v4-pro 为 **8.33%**；vanchin/deepseek-v3.2-think 为 **10%**；vanchin/deepseek-v3.1-terminus、vanchin/deepseek-r1、vanchin/deepseek-v3 为 **40%**
--   Kimi（阿里云百炼部署）：kimi-k3 为 **10%**
--   Kimi（月之暗面部署）：kimi/kimi-k3.1-pro、kimi/kimi-k3 为 **10%**；kimi/kimi-k3.1-pro-highspeed 为 **5%**；kimi/kimi-k2.6 为 **16.9%**；kimi/kimi-k2.8-preview 为 **26.15%**
--   GLM（阿里云百炼部署）：`cached_token` 单价比例因地域而异，具体价格请参见百炼控制台。glm-5.3、glm-5.3-prime、glm-5.2、glm-5.2-fast-preview 在新加坡的国际部署范围和美国（弗吉尼亚）的美国部署范围为 **20%**，在全球部署范围及其他情况下为 **25%**；glm-5.1 在新加坡为 **18.57%**，在其他地域为 **20%**；glm-5 为 **20%**；glm-5.4 在新加坡为 **20%**，在其他地域为 **25%**
--   MiniMax（稀宇科技部署）：MiniMax/MiniMax-M4 为 **6%**，MiniMax/MiniMax-M3.1-Flash、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1 为 **10%**，MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7 为 **20%**
--   GLM（智谱部署）：ZHIPU/GLM-5.4、ZHIPU/GLM-5.3、ZHIPU/GLM-5.2、ZHIPU/GLM-5.1、ZHIPU/GLM-5 均为 **25%**；ZHIPU/GLM-5.3-Flash 为 **28.75%**；ZHIPU/GLM-5.3-FlashX 为 **28.5%**
--   Stepfun（阶跃星辰部署）：stepfun/step-5 为 **10%**；stepfun/step-5-preview 为 **5%**
--   Unisound（云知声部署）：unisound/unisound-u2 为 **20%**
--   Ling（蚂蚁数科部署）：antdigital/Ling-3.1-flash、antdigital/ling-3.2-air 为 **20%**
--   Xing（星辰大模型部署）：Xing/Xing4.1-Preview 为 **2%**
-
-示例：某请求包含 10,000 个输入 Token，其中 5,000 个命中缓存。费用计算如下：
-
--   未命中 Token (5,000)：按 100% 单价计费
--   命中 Token (5,000)：按 20% 单价计费
-
-总输入费用相当于无缓存模式的 60%：(50% × 100%) + (50% × 20%) = 60%。
-
-![image.png](https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/1913916571/p893561.png)
-
-可从[返回结果](context-cache.md#366ab5759d8ab)的`cached_tokens`属性获取命中缓存的 Token 数。
-
-> [OpenAI兼容-Batch（文件输入）](../../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md)方式调用无法享受缓存折扣。
-
-<a id="命中缓存的案例"></a>
-
-<a id="366ab5759d8ab"></a>
-
-### 命中缓存的案例
-
-<a id="sec-tabs-4"></a>
-
-<a id="文本生成模型"></a>
-
-<a id="文本生成模型-h4"></a>
-
-#### 文本生成模型
-
-<a id="sec-tabs-5"></a>
-
-<a id="openai兼容"></a>
-
-<a id="openai兼容-h4"></a>
-
-#### OpenAI兼容
-
-当您使用 OpenAI 兼容的方式调用模型并触发了隐式缓存后，可以得到如下的返回结果，在`usage.prompt_tokens_details['cached_tokens']`可以查看命中缓存的 Token 数（该数值为`usage.prompt_tokens`的一部分）。
-
-<a id="code-block-15"></a>
-
-```json
-{
-    "choices": [
-        {
-            "message": {
-                "role": "assistant",
-                "content": "我是阿里云开发的一款超大规模语言模型，我叫千问。"
-            },
-            "finish_reason": "stop",
-            "index": 0,
-            "logprobs": null
-        }
-    ],
-    "object": "chat.completion",
-    "usage": {
-        "prompt_tokens": 3019,
-        "completion_tokens": 104,
-        "total_tokens": 3123,
-        "prompt_tokens_details": {
-            "cached_tokens": 2048
-        }
-    },
-    "created": 1735120033,
-    "system_fingerprint": null,
-    "model": "qwen-plus",
-    "id": "chatcmpl-6ada9ed2-7f33-9de2-8bb0-78bd4035025a"
+image = {
+    "type": "input_image",
+    "image_url": "https://dashscope.oss-cn-beijing.aliyuncs.com/images/tiger.png",
+    "prompt_cache_breakpoint": {"mode": "explicit"},
 }
+questions = [
+    "图中是什么动物？只回答动物名称。",
+    "图中的动物身上是条纹还是斑点？只回答条纹或斑点。",
+]
+
+for question in questions:
+    response = client.responses.create(
+        model="qwen4-max",
+        input=[{
+            "role": "user",
+            "content": [image, {"type": "input_text", "text": question}],
+        }],
+        extra_body={"prompt_cache_options": {"mode": "explicit"}},
+    )
+    details = response.usage.input_tokens_details
+    print(response.output_text, "创建", details.cache_write_tokens,
+          "命中", details.cached_tokens)
 ```
+
+第二次请求的示例输出为 `条纹 创建 0 命中 1078`。
+
+在 `usage.input_tokens_details` 中，`cached_tokens` 表示命中量，`cache_write_tokens` 表示创建量。
 
 <a id="dashscope-2"></a>
 
@@ -1390,36 +600,46 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
 
 #### DashScope
 
-当您通过 HTTP 方式调用模型并触发了隐式缓存后，可以得到如下的返回结果（HTTP 接口返回），在`usage.prompt_tokens_details['cached_tokens']`可以查看命中缓存的 Token 数（该数值是 `usage.input_tokens` 的一部分）。通过 DashScope Python SDK 2.0 调用时，返回的是扁平化后的响应对象，同样在 `response.usage.prompt_tokens_details['cached_tokens']` 查看命中缓存的 Token 数。
+在 `image` 所在的内容块中设置 `cache_control`。
 
-<a id="code-block-16"></a>
+<a id="code-block-5"></a>
 
-```json
-{
-    "request_id": "f3acaa33-e248-97bb-96d5-cbeed34699e1",
-    "output": {
-        "text": null,
-        "finish_reason": null,
-        "choices": [
-            {
-                "finish_reason": "stop",
-                "message": {
-                    "role": "assistant",
-                    "content": "我是一个来自阿里云的大规模语言模型，我叫千问。我可以生成各种类型的文本，如文章、故事、诗歌、故事等，并能够根据不同的场景和需求进行变换和扩展。此外，我还能够回答各种问题，提供帮助和解决方案。如果您有任何问题或需要帮助，请随时告诉我，我会尽力提供支持。请注意，连续重复相同的内容可能无法获得更详细的答复，建议您提供更多具体信息或变化提问方式以便我更好地理解您的需求。"
-                }
-            }
-        ]
-    },
-    "usage": {
-        "input_tokens": 3019,
-        "output_tokens": 101,
-        "prompt_tokens_details": {
-            "cached_tokens": 2048
-        },
-        "total_tokens": 3120
-    }
+```python
+# DashScope Python SDK 2.x
+import os
+import dashscope
+
+client = dashscope.Client(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    workspace="{WorkspaceId}",
+    region="cn-beijing",
+)
+
+image = {
+    "image": "https://dashscope.oss-cn-beijing.aliyuncs.com/images/tiger.png",
+    "cache_control": {"type": "ephemeral"},
 }
+questions = [
+    "图中是什么动物？只回答动物名称。",
+    "图中的动物身上是条纹还是斑点？只回答条纹或斑点。",
+]
+
+for question in questions:
+    response = client.multimodal.chat.create(
+        model="qwen4-max",
+        messages=[{
+            "role": "user",
+            "content": [image, {"text": question}],
+        }],
+    )
+    details = getattr(response.usage, "prompt_tokens_details", None) or {}
+    print(response.output_text, "创建", details.get("cache_creation_input_tokens", 0),
+          "命中", details.get("cached_tokens", 0))
 ```
+
+第二次请求的示例输出为 `条纹 创建 0 命中 1042`。其中图片占 1,026 个 Token（`usage.image_tokens`）。
+
+在 `usage.prompt_tokens_details` 中，`cached_tokens` 表示命中量，`cache_creation_input_tokens` 表示创建量。
 
 <a id="anthropic-兼容-2"></a>
 
@@ -1427,83 +647,500 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
 
 #### Anthropic 兼容
 
-当您使用 Anthropic 兼容的方式调用模型并触发了隐式缓存后，命中缓存的 Token 数通过 `usage.cache_read_input_tokens` 查看（该数值不计入 `usage.input_tokens`，而是单独报告）。
+在 `type` 为 `image` 的内容块上设置 `cache_control`，与 `source` 同级。
 
-<a id="code-block-17"></a>
+<a id="code-block-6"></a>
 
-```json
-{
-    "id": "msg_01XFDUDYJgAACzvnptvVoYEL",
-    "type": "message",
-    "role": "assistant",
-    "content": [
-        {
-            "type": "text",
-            "text": "这段内容是重复的占位文本"
-        }
-    ],
-    "model": "qwen3.7-max",
-    "stop_reason": "end_turn",
-    "usage": {
-        "input_tokens": 82,
-        "cache_creation_input_tokens": 0,
-        "cache_read_input_tokens": 1536,
-        "output_tokens": 14
-    }
+```python
+import os
+from anthropic import Anthropic
+
+client = Anthropic(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic",
+)
+
+image = {
+    "type": "image",
+    "source": {
+        "type": "url",
+        "url": "https://dashscope.oss-cn-beijing.aliyuncs.com/images/tiger.png",
+    },
+    "cache_control": {"type": "ephemeral"},
+}
+questions = [
+    "图中是什么动物？只回答动物名称。",
+    "图中的动物身上是条纹还是斑点？只回答条纹或斑点。",
+]
+
+for question in questions:
+    response = client.messages.create(
+        model="qwen4-max",
+        max_tokens=2048,
+        messages=[{
+            "role": "user",
+            "content": [image, {"type": "text", "text": question}],
+        }],
+    )
+    answer = "".join(item.text for item in response.content if item.type == "text")
+    usage = response.usage
+    print(answer, "创建", usage.cache_creation_input_tokens,
+          "命中", usage.cache_read_input_tokens)
+```
+
+第二次请求的示例输出为 `条纹 创建 0 命中 1042`。
+
+在 `usage` 中，`cache_read_input_tokens` 表示命中量，`cache_creation_input_tokens` 表示创建量。
+
+<a id="accordion-追加资料时-如何复用原来的缓存"></a>
+
+追加资料时，如何复用原来的缓存？
+
+追加资料后，系统从新断点向前最多检查 [20 个内容块](context-cache.md#3ac7cbab7fzz0)，复用匹配的最长缓存前缀。
+
+用 Responses API 查询运费时，第一次在运费表 A 末尾设置断点。第二次保留表 A 的内容，追加运费表 B，并将断点移到表 B 末尾。
+
+<a id="fig-code-group-4"></a>
+
+<a id="fig-code-group-4-python-tab"></a>
+
+Python
+
+<a id="code-code-group-4-python"></a>
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+
+def rates(start, end):
+    return "\n".join(f"线路 R{i:03d} 运费 {2 * i + 80} 元" for i in range(start, end + 1))
+
+
+def query(tables, route):
+    content = [{"type": "input_text", "text": table} for table in tables]
+    content[-1]["prompt_cache_breakpoint"] = {"mode": "explicit"}
+    content.append({"type": "input_text", "text": f"线路 {route} 运费多少元？只回答数字。"})
+    response = client.responses.create(
+        model="qwen4-max",
+        input=[{"role": "user", "content": content}],
+        extra_body={"prompt_cache_options": {"mode": "explicit"}},
+    )
+    details = response.usage.input_tokens_details
+    written = details.cache_write_tokens
+    cached = details.cached_tokens
+    regular = response.usage.input_tokens - written - cached
+    print("运费", response.output_text, "创建", written, "命中", cached, "普通输入", regular)
+
+
+table_a = rates(1, 120)
+table_b = "\n" + rates(121, 150)
+query([table_a], "R025")
+query([table_a, table_b], "R139")
+```
+
+<a id="fig-code-group-4-node-js-tab"></a>
+
+Node.js
+
+<a id="code-code-group-4-node-js"></a>
+
+```javascript
+import OpenAI from "openai";
+
+const client = new OpenAI({
+    apiKey: process.env.DASHSCOPE_API_KEY,
+    baseURL: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+});
+
+function rates(start, end) {
+    return Array.from({ length: end - start + 1 }, (_, i) => {
+        const n = start + i;
+        const id = String(n).padStart(3, "0");
+        return "线路 R" + id + " 运费 " + (2 * n + 80) + " 元";
+    }).join("\n");
+}
+
+async function query(tables, route) {
+    const content = tables.map(text => ({ type: "input_text", text }));
+    content.at(-1).prompt_cache_breakpoint = { mode: "explicit" };
+    const question = "线路 " + route + " 运费多少元？只回答数字。";
+    content.push({ type: "input_text", text: question });
+    const response = await client.responses.create({
+        model: "qwen4-max",
+        input: [{ role: "user", content }],
+        prompt_cache_options: { mode: "explicit" },
+    });
+    const details = response.usage.input_tokens_details;
+    const written = details.cache_write_tokens;
+    const cached = details.cached_tokens;
+    const regular = response.usage.input_tokens - written - cached;
+    console.log("运费", response.output_text, "创建", written,
+        "命中", cached, "普通输入", regular);
+}
+
+const tableA = rates(1, 120);
+const tableB = "\n" + rates(121, 150);
+await query([tableA], "R025");
+await query([tableA, tableB], "R139");
+```
+
+**示例输出**
+
+<a id="code-block-7"></a>
+
+```text
+运费 130 创建 1722 命中 0 普通输入 20
+运费 358 创建 420 命中 1722 普通输入 20
+```
+
+第二次请求复用了表 A 的 1,722 个 Token，只写入新增的 420 个 Token。**1,024 个 Token 的最低要求适用于整个前缀**，因此表 B 可以更短。断点后的问题按[普通输入计费](context-cache.md#904e3da8aatwp)。
+
+将断点移到表 B 末尾后，表 A 的缓存不会续期。如需单独复用表 A 并为其续期，请保留表 A 末尾的断点，在表 B 末尾再设置一个断点。
+
+<a id="使用多个缓存断点"></a>
+
+<a id="2bb8a2e7desl2"></a>
+
+#### 使用多个缓存断点
+
+可以按内容的更新频率设置多个断点。每个断点对应的前缀都必须**至少包含 1,024 个 Token**，长度从输入开头算起。
+
+1.  在系统指令末尾设置第一个断点。检索结果变化时，仍能复用系统指令。
+2.  在检索结果末尾设置第二个断点。对同一份资料追问时，可一并复用系统指令和检索结果。
+3.  如需复用对话历史，可在历史消息末尾再设置一个断点，把当前问题放在最后。
+
+<a id="设置缓存有效期-ttl"></a>
+
+<a id="explicit-cache-ttl"></a>
+
+#### 设置缓存有效期（TTL）
+
+显式缓存的默认有效期为 5 分钟（`5m`）。保留原断点并命中缓存时，系统会自动[续期](explicit-cache-qwen4.md#ttl-rules)。
+
+qwen4-max、qwen4-35b-a3b、kimi-k3.1-pro 和 kimi-k3 支持将有效期设为 1 小时（`1h`）。
+
+-   使用 **Responses API** 的 Session 缓存或手动断点时，在请求体顶层的 `prompt_cache_options` 中添加 `"ttl": "1h"`。使用 [OpenAI Python SDK](../../../model-api-reference/preparations/install-sdk.md) 时，通过 `extra_body` 传入 `prompt_cache_options`。
+-   使用 **DashScope 或 Anthropic 兼容接口**时，在内容块的 `cache_control` 中添加 `"ttl": "1h"`。
+
+从 `5m` 升级到 `1h` 时，升级部分按 [1 小时的缓存创建单价](explicit-cache-qwen4.md#billing)计费。详见[计费示例](context-cache.md#904e3da8aatwp)。
+
+<a id="缓存工具定义"></a>
+
+<a id="a7c4e9f21bn6q"></a>
+
+#### 缓存工具定义
+
+使用 Function Calling 时，在系统消息末尾设置断点，可以一起缓存工具定义和系统消息。直接在 `tools` 中添加 `cache_control` 会被忽略，无法单独缓存工具定义。
+
+工具定义会序列化为 JSON，参与前缀匹配。建议每次复用同一份 `tools`，保持工具排列顺序、字段顺序和结构一致，包括空字段和可选字段。
+
+<a id="accordion-复用天气查询工具的定义"></a>
+
+复用天气查询工具的定义
+
+用 Responses API 询问两座城市的天气。两次请求复用同一份工具定义和系统消息。系统消息中加入城市代码表，使前缀达到 1,024 个 Token 的最低要求。示例不执行天气查询。
+
+<a id="fig-code-group-5"></a>
+
+<a id="fig-code-group-5-python-tab"></a>
+
+Python
+
+<a id="code-code-group-5-python"></a>
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+# 每次请求都复用相同的工具列表和城市代码表。
+tools = [{
+    "type": "function",
+    "name": "get_weather",
+    "description": "Get the weather in a city.",
+    "parameters": {
+        "type": "object",
+        "properties": {"city": {"type": "string"}},
+        "required": ["city"],
+    },
+}]
+codes = "\n".join(f"城市代码 C{i:03d} 对应第 {i} 个服务区" for i in range(1, 101))
+questions = ["北京现在的天气怎么样？", "上海现在的天气怎么样？"]
+
+for question in questions:
+    response = client.responses.create(
+        model="qwen4-max",
+        tools=tools,
+        input=[
+            {"role": "system", "content": [{
+                "type": "input_text",
+                "text": codes,
+                "prompt_cache_breakpoint": {"mode": "explicit"},
+            }]},
+            {"role": "user", "content": question},
+        ],
+        extra_body={"prompt_cache_options": {"mode": "explicit"}},
+    )
+    details = response.usage.input_tokens_details
+    names = [item.name for item in response.output if item.type == "function_call"]
+    print("工具", names, "输入", response.usage.input_tokens,
+          "创建", details.cache_write_tokens, "命中", details.cached_tokens)
+```
+
+<a id="fig-code-group-5-node-js-tab"></a>
+
+Node.js
+
+<a id="code-code-group-5-node-js"></a>
+
+```javascript
+import OpenAI from "openai";
+
+const client = new OpenAI({
+    apiKey: process.env.DASHSCOPE_API_KEY,
+    baseURL: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+});
+
+const tools = [{
+    type: "function",
+    name: "get_weather",
+    description: "Get the weather in a city.",
+    parameters: {
+        type: "object",
+        properties: { city: { type: "string" } },
+        required: ["city"],
+    },
+}];
+const codes = Array.from({ length: 100 }, (_, i) => {
+    const id = String(i + 1).padStart(3, "0");
+    return "城市代码 C" + id + " 对应第 " + (i + 1) + " 个服务区";
+}).join("\n");
+const questions = [
+    "北京现在的天气怎么样？",
+    "上海现在的天气怎么样？"
+];
+
+for (const question of questions) {
+    const response = await client.responses.create({
+        model: "qwen4-max",
+        tools,
+        input: [
+            { role: "system", content: [{
+                type: "input_text",
+                text: codes,
+                prompt_cache_breakpoint: { mode: "explicit" },
+            }] },
+            { role: "user", content: question },
+        ],
+        prompt_cache_options: { mode: "explicit" },
+    });
+    const details = response.usage.input_tokens_details;
+    const names = response.output.filter(item => item.type === "function_call")
+        .map(item => item.name);
+    console.log("工具", names, "输入", response.usage.input_tokens,
+        "创建", details.cache_write_tokens, "命中", details.cached_tokens);
 }
 ```
 
-<a id="视觉理解模型"></a>
+**示例输出**
 
-<a id="视觉理解模型-h4"></a>
+<a id="code-block-8"></a>
 
-#### 视觉理解模型
+```text
+工具 ['get_weather'] 输入 1799 创建 1783 命中 0
+工具 ['get_weather'] 输入 1799 创建 0 命中 1783
+```
 
-以下示例多次调用 qwen3.8-flash，将同一张图片放在问题之前，让模型用一个英文单词回答图中有什么动物。三个接口的 HTTP 响应均显示有 2,304 个输入 Token 命中隐式缓存。
+第二次请求复用了 1,783 个 Token，包括工具定义和系统消息。
 
-<a id="sec-tabs-6"></a>
+<a id="并行调用工具时的断点位置"></a>
 
-<a id="openai兼容-2"></a>
+<a id="h3-parallel-tool-opt"></a>
 
-<a id="openai兼容-2-h4"></a>
+#### 并行调用工具时的断点位置
 
-#### OpenAI兼容
+如果只需要复用工具定义和系统消息，保留系统消息末尾的断点即可。将断点移到大量工具结果之后，原前缀可能超出 [20 个内容块的回溯范围](context-cache.md#3ac7cbab7fzz0)。
 
-`usage.prompt_tokens_details.cached_tokens` 表示命中缓存的 Token 数，已计入 `usage.prompt_tokens`。
+使用 [Responses API 回传工具结果](tool-calls/qwen-function-calling.md#e819c10e32nge)时，先将完整的 `response.output` 追加到对话历史，再为每个 `function_call` 分别追加一条 `function_call_output`，用 `call_id` 对应调用和结果。
 
-<a id="code-block-18"></a>
+<a id="显式缓存计费"></a>
 
-```json
-{
-  "id": "chatcmpl-...",
-  "object": "chat.completion",
-  "created": 1798169888,
-  "model": "qwen3.8-flash",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": "dog"
-      },
-      "finish_reason": "stop",
-      "logprobs": null
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 2539,
-    "total_tokens": 2541,
-    "completion_tokens": 2,
-    "prompt_tokens_details": {
-      "cached_tokens": 2304,
-      "image_tokens": 2503,
-      "text_tokens": 36
-    },
-    "completion_tokens_details": {
-      "text_tokens": 2
-    }
-  }
+<a id="904e3da8aatwp"></a>
+
+### 显式缓存计费
+
+一次请求可以同时读取已有缓存、写入新内容。每个输入 Token 只按下表中的一项计费。输出 Token 的计费方式不变。
+
+| 输入部分 | 如何确定 Token 数 | 适用单价 |
+| --- | --- | --- |
+| 读取缓存 | 从已有缓存读取的部分，不含升级有效期的部分 | 显式缓存命中单价 |
+| 创建缓存 | 新写入的前缀、已有前缀的新增部分，以及从 5m 升级到 1h 的部分 | 对应有效期的显式缓存创建单价 |
+| 普通输入 | 既未读取也未写入缓存的部分，例如断点后的问题 | 输入单价 |
+
+以 Responses API 查询运费为例。第一次请求发送运费表 A，后续每次请求都按顺序发送表 A 和表 B。断点设在最后一张表的末尾，问题放在断点后。后续请求均在缓存过期前发出。表中用量单位为 Token。
+
+| 请求 | 总输入 | 读取 | 创建 | 普通输入 |
+| --- | --- | --- | --- | --- |
+| 首次提交表 A（5m） | 1,742 | 0 | 1,722 | 20 |
+| 追加表 B（5m） | 2,162 | 1,722 | 420 | 20 |
+| 将两张表的有效期改为 1h | 2,162 | 0 | 2,142 | 20 |
+| 以 5m 再次查询两张表 | 2,162 | 2,142 | 0 | 20 |
+
+第二次请求共输入 2,162 个 Token（`usage.input_tokens`）。扣除 `usage.input_tokens_details` 中的命中量（`cached_tokens`）和创建量（`cache_write_tokens`），普通输入为 `2,162 − 1,722 − 420 = 20` 个 Token。以下公式使用每百万 Token 的单价。
+
+`输入费用 = (1,722 × 命中单价 + 420 × 5 分钟创建单价 + 20 × 普通输入单价) ÷ 1,000,000`
+
+-   **第三次请求**将有效期从 5 分钟升级到 1 小时，2,142 个 Token 全部按 1 小时创建单价计费。
+-   **第四次请求**指定 5 分钟，但已有的 1 小时缓存仍然有效，2,142 个 Token 只按命中单价计费。
+
+断点后移时，实际读取量可能小于原前缀长度。请按[各接口返回的用量字段](context-cache.md#b728b718d5dxf)计算。
+
+<a id="隐式缓存"></a>
+
+<a id="2317ea09cfxok"></a>
+
+## 隐式缓存
+
+[支持隐式缓存的模型](context-cache.md#05160254d97rg)自动匹配请求开头的相同内容，无需设置断点。即使前缀足够长，也不保证命中。
+
+<a id="隐式缓存调用示例"></a>
+
+<a id="implicit-cache-example"></a>
+
+<a id="366ab5759d8ab"></a>
+
+### 隐式缓存调用示例
+
+用两次独立请求查询库存。每次都发送**完整的库存表**，只更换末尾问题中的商品编号。输出第二行的**命中**大于 0，表示第二次请求复用了缓存。
+
+将北京地域的 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key) 存入环境变量 `DASHSCOPE_API_KEY`，用[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace) 替换 `{WorkspaceId}`。curl 示例还需要 Bash 和 jq。
+
+<a id="sec-tabs-3"></a>
+
+<a id="responses-api-3"></a>
+
+<a id="responses-api-3-h4"></a>
+
+#### Responses API
+
+无需设置 `x-dashscope-session-cache` 请求头或 `prompt_cache_options`。在支持[自动断点](explicit-cache-qwen4.md#auto)的模型上，将 `prompt_cache_options.mode` 设为 `implicit` 会启用自动断点，按**显式缓存**计费。
+
+<a id="fig-code-group-6"></a>
+
+<a id="fig-code-group-6-python-tab"></a>
+
+Python
+
+<a id="code-code-group-6-python"></a>
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+# 生成一份超过 1,024 Token 的库存表。
+stock = "\n".join(f"商品 A{i:03d} 库存 {i * 3} 件" for i in range(1, 121))
+questions = [
+    "商品 A037 有多少件？只回答数字。",
+    "商品 A038 有多少件？只回答数字。",
+]
+
+for question in questions:
+    response = client.responses.create(
+        model="qwen4-max",
+        input=stock + "\n" + question,
+    )
+    details = response.usage.input_tokens_details
+    print("库存", response.output_text, "输入", response.usage.input_tokens,
+          "命中", details.cached_tokens)
+```
+
+<a id="fig-code-group-6-node-js-tab"></a>
+
+Node.js
+
+<a id="code-code-group-6-node-js"></a>
+
+```javascript
+import OpenAI from "openai";
+
+const client = new OpenAI({
+    apiKey: process.env.DASHSCOPE_API_KEY,
+    baseURL: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+});
+
+const stock = Array.from({ length: 120 }, (_, i) => {
+    const id = String(i + 1).padStart(3, "0");
+    return "商品 A" + id + " 库存 " + (i + 1) * 3 + " 件";
+}).join("\n");
+
+const questions = [
+    "商品 A037 有多少件？只回答数字。",
+    "商品 A038 有多少件？只回答数字。",
+];
+
+for (const question of questions) {
+    const response = await client.responses.create({
+        model: "qwen4-max",
+        input: stock + "\n" + question,
+    });
+    const details = response.usage.input_tokens_details;
+    console.log("库存", response.output_text, "输入", response.usage.input_tokens,
+        "命中", details.cached_tokens);
 }
+```
+
+<a id="fig-code-group-6-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-6-curl"></a>
+
+```bash
+url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/responses"
+stock=$(for i in {1..120}; do
+  printf '商品 A%03d 库存 %d 件\n' "$i" "$((i * 3))"
+done)
+
+for question in \
+  "商品 A037 有多少件？只回答数字。" \
+  "商品 A038 有多少件？只回答数字。"
+do
+  jq -n --arg stock "$stock" --arg question "$question" '{
+    model: "qwen4-max",
+    input: ($stock + "\n" + $question)
+  }' | curl -fsS "$url" \
+    -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d @- | jq -r '
+      .usage as $u |
+      .output[].content[]? | select(.type == "output_text") |
+      "库存 \(.text) 输入 \($u.input_tokens) " +
+      "命中 \($u.input_tokens_details.cached_tokens)"'
+done
+```
+
+**示例输出**
+
+<a id="code-block-9"></a>
+
+```text
+库存 111 输入 1715 命中 0
+库存 114 输入 1715 命中 1536
 ```
 
 <a id="dashscope-3"></a>
@@ -1512,46 +1149,135 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
 
 #### DashScope
 
-本例中，`usage.prompt_tokens_details.cached_tokens` 表示命中缓存的 Token 数，已计入 `usage.input_tokens`。使用 DashScope Python SDK 2.0 时，可通过 `response.usage.prompt_tokens_details['cached_tokens']` 查看。
+<a id="fig-code-group-7"></a>
 
-<a id="code-block-19"></a>
+<a id="fig-code-group-7-python-tab"></a>
 
-```json
-{
-  "request_id": "...",
-  "output": {
-    "choices": [
-      {
-        "finish_reason": "stop",
-        "message": {
-          "role": "assistant",
-          "content": [
-            {
-              "text": "Dog"
+Python
+
+<a id="code-code-group-7-python"></a>
+
+```python
+# DashScope Python SDK 2.x
+import os
+import dashscope
+
+client = dashscope.Client(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    workspace="{WorkspaceId}",
+    region="cn-beijing",
+)
+
+stock = "\n".join(f"商品 A{i:03d} 库存 {i * 3} 件" for i in range(1, 121))
+questions = [
+    "商品 A037 有多少件？只回答数字。",
+    "商品 A038 有多少件？只回答数字。",
+]
+
+for question in questions:
+    response = client.multimodal.chat.create(
+        model="qwen4-max",
+        messages=[
+            {"role": "system", "content": [{"text": stock}]},
+            {"role": "user", "content": [{"text": question}]},
+        ],
+    )
+    usage = response.usage
+    details = getattr(usage, "prompt_tokens_details", None) or {}
+    print("库存", response.output_text, "输入", usage.input_tokens,
+          "命中", details.get("cached_tokens", 0))
+```
+
+<a id="fig-code-group-7-java-tab"></a>
+
+Java
+
+<a id="code-code-group-7-java"></a>
+
+```java
+// Main.java (DashScope Java SDK 3.x)
+import com.alibaba.dashscope.DashScopeClient;
+import com.alibaba.dashscope.types.multimodal.ContentPart;
+import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
+import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
+import java.util.List;
+import java.util.Map;
+import java.util.StringJoiner;
+
+public class Main {
+    public static void main(String[] args) {
+        StringJoiner stock = new StringJoiner("\n");
+        for (int i = 1; i <= 120; i++) {
+            stock.add("商品 A%03d 库存 %d 件".formatted(i, i * 3));
+        }
+        var system = MultimodalMessage.system(List.of(ContentPart.text(stock.toString())));
+        var questions = List.of(
+                "商品 A037 有多少件？只回答数字。",
+                "商品 A038 有多少件？只回答数字。");
+
+        try (var client = DashScopeClient.builder()
+                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
+                .workspace("{WorkspaceId}")
+                .region("cn-beijing")
+                .build()) {
+            for (String question : questions) {
+                var user = MultimodalMessage.user(List.of(ContentPart.text(question)));
+                var response = client.multimodal().chat().create(
+                        MultimodalChatCreateParams.builder()
+                                .model("qwen4-max")
+                                .messages(List.of(system, user))
+                                .build());
+                var usage = response.getUsage();
+                var details = (Map<?, ?>) usage.getExtra().get("prompt_tokens_details");
+                var cached = details == null ? null : details.get("cached_tokens");
+                System.out.printf("库存 %s 输入 %d 命中 %s%n", response.outputText(),
+                        usage.getInputTokens(), cached == null ? 0 : cached);
             }
-          ]
-        },
-        "index": 0
-      }
-    ]
-  },
-  "usage": {
-    "input_tokens": 2539,
-    "output_tokens": 2,
-    "total_tokens": 2541,
-    "input_tokens_details": {
-      "text_tokens": 36,
-      "image_tokens": 2503
-    },
-    "output_tokens_details": {
-      "text_tokens": 2
-    },
-    "image_tokens": 2503,
-    "prompt_tokens_details": {
-      "cached_tokens": 2304
+        }
     }
-  }
 }
+```
+
+<a id="fig-code-group-7-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-7-curl"></a>
+
+```bash
+url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
+stock=$(for i in {1..120}; do
+  printf '商品 A%03d 库存 %d 件\n' "$i" "$((i * 3))"
+done)
+
+for question in \
+  "商品 A037 有多少件？只回答数字。" \
+  "商品 A038 有多少件？只回答数字。"
+do
+  jq -n --arg stock "$stock" --arg question "$question" '{
+    model: "qwen4-max",
+    input: {messages: [
+      {role: "system", content: [{text: $stock}]},
+      {role: "user", content: [{text: $question}]}
+    ]}
+  }' | curl -fsS "$url" \
+    -H "Authorization: Bearer $DASHSCOPE_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d @- | jq -r '
+      .usage as $u |
+      .output.choices[0].message.content[0].text as $answer |
+      ($u.prompt_tokens_details.cached_tokens // 0) as $cached |
+      "库存 \($answer) 输入 \($u.input_tokens) 命中 \($cached)"'
+done
+```
+
+**示例输出**
+
+<a id="code-block-10"></a>
+
+```text
+库存 111 输入 1683 命中 0
+库存 114 输入 1683 命中 1536
 ```
 
 <a id="anthropic-兼容-3"></a>
@@ -1560,155 +1286,475 @@ deepseek-v4.1-flash 仅支持隐式缓存。传入 `cache_control` 不会创建�
 
 #### Anthropic 兼容
 
-`usage.cache_read_input_tokens` 单独统计命中缓存的 Token 数。本例中，`usage.input_tokens` 仅包含未命中缓存的 235 个输入 Token。
+<a id="fig-code-group-8"></a>
 
-<a id="code-block-20"></a>
+<a id="fig-code-group-8-python-tab"></a>
+
+Python
+
+<a id="code-code-group-8-python"></a>
+
+```python
+import os
+from anthropic import Anthropic
+
+client = Anthropic(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic",
+)
+
+stock = "\n".join(f"商品 A{i:03d} 库存 {i * 3} 件" for i in range(1, 121))
+questions = [
+    "商品 A037 有多少件？只回答数字。",
+    "商品 A038 有多少件？只回答数字。",
+]
+
+for question in questions:
+    response = client.messages.create(
+        model="qwen4-max",
+        max_tokens=2048,
+        system=stock,
+        messages=[{"role": "user", "content": question}],
+    )
+    usage = response.usage
+    answer = "".join(block.text for block in response.content if block.type == "text")
+    cached = usage.cache_read_input_tokens or 0
+    print("库存", answer, "输入", usage.input_tokens + cached, "命中", cached)
+```
+
+<a id="fig-code-group-8-node-js-tab"></a>
+
+Node.js
+
+<a id="code-code-group-8-node-js"></a>
+
+```javascript
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic({
+    apiKey: process.env.DASHSCOPE_API_KEY,
+    baseURL: "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic",
+});
+
+const stock = Array.from({ length: 120 }, (_, i) => {
+    const id = String(i + 1).padStart(3, "0");
+    return "商品 A" + id + " 库存 " + (i + 1) * 3 + " 件";
+}).join("\n");
+
+const questions = [
+    "商品 A037 有多少件？只回答数字。",
+    "商品 A038 有多少件？只回答数字。",
+];
+
+for (const question of questions) {
+    const response = await client.messages.create({
+        model: "qwen4-max",
+        max_tokens: 2048,
+        system: stock,
+        messages: [{ role: "user", content: question }],
+    });
+    const usage = response.usage;
+    const answer = response.content.filter(block => block.type === "text")
+        .map(block => block.text).join("");
+    const cached = usage.cache_read_input_tokens ?? 0;
+    console.log("库存", answer, "输入", usage.input_tokens + cached, "命中", cached);
+}
+```
+
+<a id="fig-code-group-8-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-8-curl"></a>
+
+```bash
+url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic/v1/messages"
+stock=$(for i in {1..120}; do
+  printf '商品 A%03d 库存 %d 件\n' "$i" "$((i * 3))"
+done)
+
+for question in \
+  "商品 A037 有多少件？只回答数字。" \
+  "商品 A038 有多少件？只回答数字。"
+do
+  jq -n --arg stock "$stock" --arg question "$question" '{
+    model: "qwen4-max",
+    max_tokens: 2048,
+    system: $stock,
+    messages: [{role: "user", content: $question}]
+  }' | curl -fsS "$url" \
+    -H "x-api-key: $DASHSCOPE_API_KEY" \
+    -H "anthropic-version: 2023-06-01" \
+    -H "Content-Type: application/json" \
+    -d @- | jq -r '
+      .usage as $u |
+      [.content[] | select(.type == "text") | .text] | join("") as $answer |
+      ($u.cache_read_input_tokens // 0) as $cached |
+      "库存 \($answer) 输入 \($u.input_tokens + $cached) 命中 \($cached)"'
+done
+```
+
+**示例输出**
+
+<a id="code-block-11"></a>
+
+```text
+库存 111 输入 1683 命中 0
+库存 114 输入 1683 命中 1536
+```
+
+<a id="支持隐式缓存的模型"></a>
+
+<a id="05160254d97rg"></a>
+
+### 支持隐式缓存的模型
+
+> 月之暗面直供的部分 Kimi 模型和稀宇科技直供的部分 MiniMax 模型将于 2027 年 1 月 1 日下线。请核对[下线模型 ID 和迁移建议](../../../product-updates/release-notes/model-depreciation.md#cn2027jan01h)。
+
+| 模型系列 | 模型 ID |
+| --- | --- |
+| 千问 Max | qwen4-max、qwen3.8-max、qwen3.8-max-0902、qwen3.7-max、qwen3.7-max-2026-06-08、qwen3.7-max-2026-05-20、qwen-max |
+| 千问 Plus | qwen3.7-plus、qwen3.7-plus-2026-05-26、qwen-plus |
+| 千问 Flash | qwen3.8-flash、qwen3.7-flash、qwen3.7-flash-2026-07-15、qwen-flash |
+| 千问 Coder | qwen3-coder-flash |
+| 千问 Character | qwen-flash-character、qwen-flash-character-2026-02-26、qwen-plus-character、qwen-plus-character-ja |
+| [千问 Doc](specialized-models/data-mining-qwen-doc.md) | qwen-doc-turbo |
+| [千问 Omni](../../test-1/model-pricing.md#4c2e910ce4pcq) | qwen3.8-omni-flash |
+| 千问开源 | qwen4-35b-a3b、qwen3.8-27b、qwen3.8-2.4t-a95b |
+| DeepSeek | deepseek-v4.1-flash、vanchin/deepseek-v4.1-flash、deepseek-v4.1-flash-1214、vanchin/deepseek-v4.1-flash-1214、deepseek-v4.1-flash-1017、vanchin/deepseek-v4.1-flash-1017、deepseek-v4-pro、vanchin/deepseek-v4-pro、deepseek-v4-pro-0813、vanchin/deepseek-v4-pro-0813、deepseek-v4-flash-0731、vanchin/deepseek-v3.2-think、vanchin/deepseek-v3.1-terminus、vanchin/deepseek-r1、vanchin/deepseek-v3 |
+| Kimi | kimi-k3.1-pro、kimi-k3.1-pro-prime、kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed、kimi-k3、kimi/kimi-k3、kimi/kimi-k2.8-preview、kimi-k2.7-code、kimi/kimi-k2.7-code-highspeed、kimi/kimi-k2.7-code、kimi-k2.6、kimi/kimi-k2.6、kimi-k2.5 |
+| GLM | glm-5.4、ZHIPU/GLM-5.4、glm-5.3、glm-5.3-prime、ZHIPU/GLM-5.3、ZHIPU/GLM-5.3-FlashX、ZHIPU/GLM-5.3-Flash、glm-5.2、glm-5.2-fast-preview、ZHIPU/GLM-5.2、glm-5.1、ZHIPU/GLM-5.1、glm-5、ZHIPU/GLM-5 |
+| MiniMax | MiniMax/MiniMax-M4、MiniMax/MiniMax-M3.1-Flash、MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7、MiniMax-M2.5、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1 |
+| MiMo | xiaomi/mimo-v2.6-pro-ultraspeed |
+| Stepfun | stepfun/step-5、stepfun/step-5-preview、stepfun/step-3.7-flash |
+| Unisound | unisound/unisound-u2 |
+| Ling | antdigital/ling-3.2-air、antdigital/Ling-3.1-flash |
+| Xing | Xing/Xing4.1-Preview |
+| [对话分析](../../../_short/tongyi-xiaomi-analysis-pro-972391ee7b0391a7.md) | tongyi-xiaomi-analysis-pro、tongyi-xiaomi-analysis-flash |
+
+<a id="隐式缓存的范围与限制"></a>
+
+<a id="cf508f91cc3x4"></a>
+
+### 隐式缓存的范围与限制
+
+命中时，模型复用公共前缀的计算结果，只处理剩余输入。未命中时，模型处理全部输入，系统可将前缀存入缓存。
+
+| 部署方和模型 | 最短公共前缀 |
+| --- | --- |
+| 百炼部署的模型 | 1,024 Token |
+| 智谱部署的 GLM（模型 ID 以 `ZHIPU/` 开头） | 512 Token |
+| 稀宇科技部署的 MiniMax/MiniMax-M3、MiniMax/MiniMax-M2.7 和 MiniMax/MiniMax-M2.5 | 512 Token |
+
+即使前缀足够长，也可能因缓存尚未生成、已被清理或系统调度而未命中。请以响应中的[缓存读取量](context-cache.md#implicit-cache-example)为准。
+
+<a id="提高隐式缓存命中率"></a>
+
+<a id="879d1c813epsv"></a>
+
+<a id="c54101d34fvj1"></a>
+
+### 提高隐式缓存命中率
+
+**把固定内容放在请求开头，把每次变化的内容放在最后。**
+
+| 场景 | 保持不变的开头 | 每次变化的结尾 |
+| --- | --- | --- |
+| 长文本问答 | 系统提示词和文章全文 | 针对文章的问题 |
+| 代码补全 | 文件中已有的代码 | 在文件末尾新增的代码 |
+| 多轮对话 | 按原顺序保留的对话历史 | 上一轮回复和本轮问题 |
+| 角色扮演或少样本提示 | 角色设定、输出格式和示例 | 本次任务，如待推广的商品 |
+| 对同一图片或视频提问 | 图片或视频 | 不同问题，如概括内容或标注事件时间 |
+| 用同一问题分析不同图片或视频 | 固定的问题 | 每次提交的图片或视频 |
+
+分析不同图片或视频时，只重复一句简短的问题通常达不到[最短公共前缀长度](context-cache.md#cf508f91cc3x4)。如果有共用的分析要求、分类规则或示例，也放在图片或视频之前。
+
+<a id="accordion-对同一张图片多次提问"></a>
+
+对同一张图片多次提问
+
+先让模型识别图片中的动物，再问它身上有什么花纹。每次都把**同一张图片放在问题前面**，无需设置缓存参数。
+
+<a id="sec-tabs-4"></a>
+
+<a id="responses-api-4"></a>
+
+<a id="responses-api-4-h4"></a>
+
+#### Responses API
+
+<a id="code-block-12"></a>
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+image = {
+    "type": "input_image",
+    "image_url": "https://dashscope.oss-cn-beijing.aliyuncs.com/images/tiger.png",
+}
+questions = [
+    "图中是什么动物？只回答动物名称。",
+    "图中的动物身上是条纹还是斑点？只回答条纹或斑点。",
+]
+
+for question in questions:
+    response = client.responses.create(
+        model="qwen4-max",
+        input=[{
+            "role": "user",
+            "content": [image, {"type": "input_text", "text": question}],
+        }],
+    )
+    details = response.usage.input_tokens_details
+    print(response.output_text, "命中", details.cached_tokens)
+```
+
+第二次请求的示例输出为 `条纹 命中 1024`。1,098 个输入 Token 中，1,024 个命中缓存（`usage.input_tokens_details.cached_tokens`），其余 74 个按普通输入计费。
+
+<a id="accordion-查看第二次请求的响应节选"></a>
+
+查看第二次请求的响应节选
+
+<a id="code-block-13"></a>
 
 ```json
 {
-  "id": "msg_...",
-  "type": "message",
-  "role": "assistant",
-  "model": "qwen3.8-flash",
-  "content": [
-    {
-      "type": "text",
-      "text": "Dog"
-    }
-  ],
-  "stop_reason": "end_turn",
-  "stop_sequence": null,
   "usage": {
-    "input_tokens": 235,
-    "output_tokens": 2,
-    "cache_creation_input_tokens": 0,
-    "cache_read_input_tokens": 2304,
+    "input_tokens": 1098,
+    "input_tokens_details": {
+      "cached_tokens": 1024,
+      "cache_write_tokens": 0
+    },
+    "output_tokens": 20,
+    "output_tokens_details": {"reasoning_tokens": 17},
+    "total_tokens": 1118
+  },
+  "object": "response",
+  "model": "qwen4-max",
+  "status": "completed",
+  "output": [{
+    "type": "message",
+    "role": "assistant",
+    "content": [{"type": "output_text", "text": "条纹"}]
+  }]
+}
+```
+
+<a id="dashscope-4"></a>
+
+<a id="dashscope-4-h4"></a>
+
+#### DashScope
+
+<a id="code-block-14"></a>
+
+```python
+# DashScope Python SDK 2.x
+import os
+import dashscope
+
+client = dashscope.Client(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    workspace="{WorkspaceId}",
+    region="cn-beijing",
+)
+
+image = {
+    "image": "https://dashscope.oss-cn-beijing.aliyuncs.com/images/tiger.png",
+}
+questions = [
+    "图中是什么动物？只回答动物名称。",
+    "图中的动物身上是条纹还是斑点？只回答条纹或斑点。",
+]
+
+for question in questions:
+    response = client.multimodal.chat.create(
+        model="qwen4-max",
+        messages=[{
+            "role": "user",
+            "content": [image, {"text": question}],
+        }],
+    )
+    details = getattr(response.usage, "prompt_tokens_details", None) or {}
+    print(response.output_text, "命中", details.get("cached_tokens", 0))
+```
+
+第二次请求的示例输出为 `条纹 命中 1024`。1,062 个输入 Token 中，1,024 个命中缓存（`usage.prompt_tokens_details.cached_tokens`），其余 38 个按普通输入计费。
+
+<a id="accordion-查看第二次请求的响应节选-2"></a>
+
+查看第二次请求的响应节选
+
+<a id="code-block-15"></a>
+
+```json
+{
+  "usage": {
+    "input_tokens": 1062,
+    "output_tokens": 49,
+    "total_tokens": 1111,
+    "input_tokens_details": {"text_tokens": 36, "image_tokens": 1026},
+    "output_tokens_details": {"reasoning_tokens": 46},
+    "image_tokens": 1026,
     "prompt_tokens_details": {
-      "cached_tokens": 2304
+      "cached_tokens": 1024
     }
+  },
+  "request_id": "...",
+  "output": {
+    "choices": [{
+      "finish_reason": "stop",
+      "message": {
+        "role": "assistant",
+        "content": [{"text": "条纹"}],
+        "reasoning_content": "..."
+      },
+      "index": 0
+    }]
   }
 }
 ```
 
-<a id="典型场景"></a>
+<a id="anthropic-兼容-4"></a>
 
-<a id="c54101d34fvj1"></a>
+<a id="anthropic-兼容-4-h4"></a>
 
-### 典型场景
+#### Anthropic 兼容
 
-如果您的不同请求有着相同的前缀信息，上下文缓存可以有效提升这些请求的推理速度，降低推理成本与首包延迟。以下是几个典型的应用场景：
-
-1.  **基于长文本的问答**
-    
-    适用于需要针对固定的长文本（如小说、教材、法律文件等）发送多次请求的业务场景。
-    
-    **第一次请求的消息数组**
-
-<a id="code-block-21"></a>
+<a id="code-block-16"></a>
 
 ```python
-messages = [{"role": "system","content": "你是一个语文老师，你可以帮助学生进行阅读理解。"},
-          {"role": "user","content": "<文章内容> 这篇课文表达了作者怎样的思想感情？"}]
-```
+import os
+from anthropic import Anthropic
 
-**之后请求的消息数组**
+client = Anthropic(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/apps/anthropic",
+)
 
-<a id="code-block-22"></a>
-
-```python
-messages = [{"role": "system","content": "你是一个语文老师，你可以帮助学生进行阅读理解。"},
-          {"role": "user","content": "<文章内容> 请赏析这篇课文的第三自然段。"}]
-```
-
-虽然提问的问题不同，但都基于同一篇文章。相同的系统提示和文章内容构成了大量重复的前缀信息，有较大概率命中缓存。 2. **代码自动补全**
-
-在代码自动补全场景，大模型会结合上下文中存在的代码进行代码自动补全。随着用户的持续编码，代码的前缀部分会保持不变。上下文缓存可以缓存之前的代码，提升补全速度。 3. **多轮对话**
-
-实现多轮对话需要将每一轮的对话信息添加到 messages 数组中，因此每轮对话的请求都会存在与前轮对话前缀相同的情况，有较高概率命中缓存。
-
-**第一轮对话的消息数组**
-
-<a id="code-block-23"></a>
-
-```python
-messages=[{"role": "system","content": "You are a helpful assistant."},
-          {"role": "user","content": "你是谁？"}]
-```
-
-**第二轮对话的消息数组**
-
-<a id="code-block-24"></a>
-
-```python
-messages=[{"role": "system","content": "You are a helpful assistant."},
-          {"role": "user","content": "你是谁？"},
-          {"role": "assistant","content": "我是由阿里云开发的千问。"},
-          {"role": "user","content": "你能干什么？"}]
-```
-
-随着对话轮数的增加，缓存带来的推理速度优势与成本优势会更明显。 4. **角色扮演或 Few Shot**
-
-在角色扮演或 Few-shot 学习的场景中，您通常需要在提示词中加入大量信息来指引大模型的输出格式，这样不同的请求之间会有大量重复的前缀信息。
-
-以让大模型扮演营销专家为例，System prompt包含有大量文本信息，以下是两次请求的消息示例：
-
-<a id="code-block-25"></a>
-
-```python
-system_prompt = """你是一位经验丰富的营销专家。请针对不同产品提供详细的营销建议，格式如下：
-
-1. 目标受众：xxx
-
-2. 主要卖点：xxx
-
-3. 营销渠道：xxx
-...
-12. 长期发展策略：xxx
-
-请确保你的建议具体、可操作，并与产品特性高度相关。"""
-
-# 第一次请求的user message 提问关于智能手表
-messages_1=[
-  {"role": "system", "content": system_prompt},
-  {"role": "user", "content": "请为一款新上市的智能手表提供营销建议。"}
+image = {
+    "type": "image",
+    "source": {
+        "type": "url",
+        "url": "https://dashscope.oss-cn-beijing.aliyuncs.com/images/tiger.png",
+    },
+}
+questions = [
+    "图中是什么动物？只回答动物名称。",
+    "图中的动物身上是条纹还是斑点？只回答条纹或斑点。",
 ]
 
-# 第二次请求的user message 提问关于笔记本电脑，由于system_prompt相同，有较大概率命中 Cache
-messages_2=[
-  {"role": "system", "content": system_prompt},
-  {"role": "user", "content": "请为一款新上市的笔记本电脑提供营销建议。"}
-]
+for question in questions:
+    response = client.messages.create(
+        model="qwen4-max",
+        max_tokens=2048,
+        messages=[{
+            "role": "user",
+            "content": [image, {"type": "text", "text": question}],
+        }],
+    )
+    answer = "".join(item.text for item in response.content if item.type == "text")
+    usage = response.usage
+    print(answer, "命中", usage.cache_read_input_tokens)
 ```
 
-使用上下文缓存后，即使用户频繁更换询问的产品类型（如从智能手表到笔记本电脑），系统也可以在触发缓存后快速响应。 5. **视频理解**
+第二次请求的示例输出为 `条纹 命中 1024`。`usage.cache_read_input_tokens` 和 `usage.prompt_tokens_details.cached_tokens` 记录同一批命中的 Token，只计一次。`usage.input_tokens` 只统计 38 个普通输入 Token。总输入为 `38 + 1,024 = 1,062` 个 Token。
 
-在视频理解场景中，如果对同一个视频提问多次，将`video`放在`text`前会提高命中缓存的概率；如果对不同的视频提问相同的问题，则将`text`放在`video`前面，会提高命中缓存的概率。以下是对同一个视频请求两次的消息示例：
+<a id="accordion-查看第二次请求的响应节选-3"></a>
 
-<a id="code-block-26"></a>
+查看第二次请求的响应节选
 
-````python
-# 第一次请求的user message 提问这段视频的内容
-messages1 = [
-    {"role":"system","content":[{"text": "You are a helpful assistant."}]},
-    {"role": "user",
-        "content": [
-            {"video": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250328/eepdcq/phase_change_480p.mov"},
-            {"text": "这段视频的内容是什么?"}
-        ]
+<a id="code-block-17"></a>
+
+```json
+{
+  "usage": {
+    "input_tokens": 38,
+    "output_tokens": 28,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 1024,
+    "prompt_tokens_details": {
+      "cached_tokens": 1024
     }
+  },
+  "id": "msg_...",
+  "type": "message",
+  "role": "assistant",
+  "model": "qwen4-max",
+  "content": [
+    {"type": "thinking", "thinking": "..."},
+    {"type": "text", "text": "条纹"}
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null
+}
+```
+
+<a id="accordion-对同一段视频多次提问"></a>
+
+对同一段视频多次提问
+
+用 DashScope 先生成视频摘要，再按时间列出主要事件。两次都把 `video` 放在 `text` 之前，只更换问题。
+
+<a id="code-block-18"></a>
+
+```python
+# DashScope Python SDK 2.x
+import os
+import dashscope
+
+client = dashscope.Client(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    workspace="{WorkspaceId}",
+    region="cn-beijing",
+)
+
+video = {
+    "video": (
+        "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/"
+        "zh-CN/20250328/eepdcq/phase_change_480p.mov"
+    ),
+}
+questions = [
+    "用一句话概括视频内容。",
+    "用 JSON 数组列出视频中的主要事件。"
+    "每项包含 start_time、end_time 和 event。只返回 JSON。",
 ]
 
-# 第二次请求的user message 提问关于视频时间戳相关的问题，由于基于同一个视频进行提问，将video放在text前面，有较大概率命中 Cache
-messages2 = [
-    {"role":"system","content":[{"text": "You are a helpful assistant."}]},
-    {"role": "user",
-        "content": [
-            {"video": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20250328/eepdcq/phase_change_480p.mov"},
-            {"text": "请你描述下视频中的一系列活动事件，以JSON格式输出开始时间（start_time）、结束时间（end_time）、事件（event），不要输出```json```代码段"}
-        ]
-    }
-]
-````
+for question in questions:
+    response = client.multimodal.chat.create(
+        model="qwen4-max",
+        messages=[{
+            "role": "user",
+            "content": [video, {"text": question}],
+        }],
+    )
+    details = getattr(response.usage, "prompt_tokens_details", None) or {}
+    print(response.output_text)
+    print("命中", details.get("cached_tokens", 0))
+```
+
+本例中，第二次请求复用了 9,472 个 Token（`usage.prompt_tokens_details.cached_tokens`）。
+
+<a id="隐式缓存计费"></a>
+
+<a id="7768a4362ailr"></a>
+
+### 隐式缓存计费
+
+隐式缓存不额外收取创建费用。命中的输入 Token 按[隐式缓存命中单价](https://bailian.console.aliyun.com/cn-beijing/model/market)计费，其余按普通输入单价计费。输出 Token 的计费方式不变。
+
+例如，一次请求共输入 1,715 个 Token，其中 1,536 个命中缓存，其余 179 个按普通输入计费。公式中的单价以每百万 Token 为单位。
+
+`输入费用 = (1,536 × 隐式缓存命中单价 + 179 × 普通输入单价) ÷ 1,000,000`
+
+通过 [OpenAI 兼容 Batch（文件输入）](../../../model-api-reference/toolkits-and-frameworks/batch-interfaces-compatible-with-openai.md#fecc98d9514rv) 发起的请求不享受缓存折扣。
 
 <a id="常见问题"></a>
 
@@ -1716,20 +1762,21 @@ messages2 = [
 
 ## 常见问题
 
-<a id="q-上下文缓存的有效期是多久-可以保留多长时间"></a>
+<a id="q-上下文缓存的有效期是多久"></a>
 
 <a id="faq-ttl-h3"></a>
 
-### Q：上下文缓存的有效期是多久（可以保留多长时间）？
+### Q：上下文缓存的有效期是多久？
 
-A：上下文缓存的有效期取决于缓存类型：
+A：**显式缓存**默认保留 5 分钟，部分模型支持[设置为 1 小时](context-cache.md#explicit-cache-ttl)。系统会自动清理过期的缓存块。
 
--   **显式缓存**：默认有效期为 5 分钟，且每次命中后会重新计时 5 分钟；若超过 5 分钟未被命中，系统将自动清理该缓存块。kimi-k3.1-pro、kimi-k3 可将有效期设置为 1 小时，详见[设置缓存有效期（TTL）](context-cache.md#explicit-cache-ttl)。
--   **隐式缓存**：由系统自动管理，无固定有效期，系统会定期清理长期未使用的缓存数据。
+**隐式缓存**没有固定有效期，系统定期清理长期未使用的缓存。
 
 > **说明**
 >
-> 此处的有效期指通过 API 调用时上下文缓存的生命周期，与**体验中心**的**模型调试**面板中展示的历史对话记录不是同一功能。
+> 缓存过期不影响**体验中心**的**模型调试**面板中显示的历史对话记录。
+>
+> 通过 `previous_response_id` 继续对话时，即使缓存已过期，仍可在[响应 ID 的有效期](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md#8b91df45f4k58)内引用历史消息。如果上一轮设置了 `store=false`，系统不会保存该轮响应，后续请求无法通过响应 ID 引用它。
 
 <a id="q-如何关闭隐式缓存"></a>
 
@@ -1737,7 +1784,9 @@ A：上下文缓存的有效期取决于缓存类型：
 
 ### Q：如何关闭隐式缓存？
 
-A：无法关闭。隐式缓存对所有适用模型请求开启的前提是对回复效果没有影响，且在命中缓存时降低使用成本，提升响应速度。
+A：无法关闭。支持隐式缓存的模型默认开启该功能。
+
+将 `x-dashscope-session-cache` 设为 `disable` 只会关闭 Session 缓存。
 
 <a id="q-为什么创建显式缓存后没有命中"></a>
 
@@ -1745,10 +1794,18 @@ A：无法关闭。隐式缓存对所有适用模型请求开启的前提是对�
 
 ### Q：为什么创建显式缓存后没有命中？
 
-A：有以下可能原因：
+A：先确认[模型支持显式缓存](context-cache.md#29f4500309mmr)。如果模型仅支持隐式缓存，开启 Session 缓存或设置 `cache_control` 都不会创建显式缓存。
 
--   创建后 5 分钟内未被命中，超过有效期系统将清理该缓存块；
--   最后一个`content`与已存在的缓存块的间隔大于20个`content`块时，不会命中缓存，建议创建新的缓存块。
+检查首次请求的[缓存创建量](context-cache.md#b728b718d5dxf)。从输入开头到断点不足 1,024 个 Token 时，请求仍可成功，但不会创建缓存。
+
+如果后续请求的读取量为 0，请逐项排查。
+
+-   缓存尚未写入完成。请等上一次请求完成后再试。
+-   缓存已过期。默认有效期为 5 分钟，系统会清理过期的缓存块。
+-   前缀发生变化。请检查系统消息、工具定义和历史消息是否保持一致，包括顺序和空格。
+-   断点与已有缓存块末尾的间隔超过 20 个 `content` 块。可保留原前缀末尾的断点，或在新位置创建缓存块。
+
+如果将有效期从 5 分钟升级到 1 小时，即使命中已有缓存，升级部分也计入创建量，不计入读取量。详见[续期规则](explicit-cache-qwen4.md#ttl-rules)。
 
 <a id="q-显式缓存命中后-是否会重置有效期"></a>
 
@@ -1756,7 +1813,7 @@ A：有以下可能原因：
 
 ### Q：显式缓存命中后，是否会重置有效期？
 
-A：是的，每次命中都会将该缓存块的有效期重置为5分钟。
+A：保留原断点并命中时，系统按本次请求的有效期续期，默认为 5 分钟。依次发送请求时，如果按本次有效期算出的到期时间更早，原到期时间保持不变。如果将断点后移且不保留原断点，读取原前缀不会为原缓存块续期。详见[续期规则](explicit-cache-qwen4.md#ttl-rules)。
 
 <a id="q-不同账号之间的显式缓存是否会共享"></a>
 
@@ -1764,31 +1821,37 @@ A：是的，每次命中都会将该缓存块的有效期重置为5分钟。
 
 ### Q：不同账号之间的显式缓存是否会共享？
 
-A：不会。无论是隐式缓存还是显式缓存，数据都在账号级别隔离，不会共享。
+A：不会。显式缓存和隐式缓存都按账号隔离。
 
-<a id="q-相同账号使用不同模型显式缓存是否会共享"></a>
+<a id="q-同一账号下-不同模型能共享显式缓存吗"></a>
 
 <a id="bf7bad26d5mry"></a>
 
-### Q：相同账号使用不同模型显式缓存是否会共享？
+### Q：同一账号下，不同模型能共享显式缓存吗？
 
-A：不会。缓存数据存在模型间隔离，不会共享。
+A：不能。不同模型的缓存相互隔离。
 
-<a id="q-为什么usage的input-tokens不等于cache-creation-input-tokens和cached-tokens的总和"></a>
+<a id="q-为什么-usage-的-input-tokens-不等于-cache-creation-input-tokens-和-cached-tokens-的总和"></a>
 
 <a id="b728b718d5dxf"></a>
 
-### Q：为什么`usage`的`input_tokens`不等于`cache_creation_input_tokens`和`cached_tokens`的总和？
+### Q：为什么 `usage` 的 `input_tokens` 不等于 `cache_creation_input_tokens` 和 `cached_tokens` 的总和？
 
-A：为了确保模型输出效果，后端服务会在用户提供的提示词之后追加少量 Token（通常在10以内），这些 Token 在 `cache_control` 标记之后，因此不会被计入缓存的创建或读取，但会计入总的 `input_tokens`。
+A：以 DashScope 为例，`input_tokens` 还包含普通输入，例如断点后的问题。为了确保模型输出效果，后端服务会在提示词之后追加少量 Token（通常在 10 个以内）。这些 Token 位于 `cache_control` 标记之后，不计入缓存的创建量或读取量，但计入 `input_tokens`。
 
-<a id="q-如何查看一段时间内-按天-按周-的缓存命中-token-数量"></a>
+各接口统计输入 Token 的方式有所不同。
+
+-   Responses API 的 `usage.input_tokens` 包含普通输入、缓存创建和缓存读取。`input_tokens_details.cached_tokens` 表示读取量。部分模型不返回创建量 `input_tokens_details.cache_write_tokens`，详见[缓存用量](explicit-cache-qwen4.md#usage)。
+-   DashScope 的 `usage.input_tokens` 同样包含这三部分。`usage.prompt_tokens_details` 中的 `cache_creation_input_tokens` 表示创建量，`cached_tokens` 表示读取量。
+-   Anthropic 兼容接口用 `input_tokens` 单独统计普通输入，另用 `cache_creation_input_tokens` 和 `cache_read_input_tokens` 统计创建量和读取量。详见[隐式缓存调用示例](context-cache.md#implicit-cache-example)。
+
+<a id="q-如何按天或按周查看缓存命中的-token-数"></a>
 
 <a id="faq-cache-stats-by-day-h3"></a>
 
-### Q：如何查看一段时间内（按天/按周）的缓存命中 Token 数量？
+### Q：如何按天或按周查看缓存命中的 Token 数？
 
-A：可通过以下方式获取指定时间段内的缓存命中数据：
+A：可通过模型监控查看每日命中量，或导出账单明细按天、按周汇总。
 
--   **模型监控：**在百炼控制台“[模型监控](https://bailian.console.aliyun.com/cn-beijing/model/telemetry)”页面，选择目标模型和时间范围，查看 `cache_tokens` 指标（支持按分钟/按小时精度统计）。
--   **账单明细：**在百炼控制台“账单详情”页面导出账单明细，按计费类型筛选"缓存命中"（`cache`）相关记录，按日期分组汇总，可获取每日的缓存命中 Token 计量数据。详细操作请参见[账单查询与成本管理](../../test-1/bill-query-and-cost-management.md)。
+-   **模型监控：**在百炼控制台“[模型监控](https://bailian.console.aliyun.com/cn-beijing/model/telemetry)”页面，进入目标模型的监控详情，选择时间范围，查看[缓存命中量](../../model-monitoring/model-telemetry.md#h3-md-metrics)（`cache_tokens`）。查询范围不超过 1 天时，可按分钟或小时查看。超过 1 天时，可按天查看。
+-   **账单明细：**在百炼控制台导出目标时间段的账单明细，筛选缓存命中（`cache`）记录，按天或按周汇总命中的 Token 数。汇总时不要计入缓存创建量。账单明细仅包含后付费账单。详细操作请参见[账单查询与成本管理](../../test-1/bill-query-and-cost-management.md#bill-detail-console)。

@@ -58,6 +58,8 @@ source_url: https://help.aliyun.com/zh/model-studio/partial-mode
     -   Qwen3-VL 开源系列（非思考模式）
     -   Kimi（月之暗面部署）：kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed、kimi/kimi-k3、kimi/kimi-k2.6、kimi/kimi-k2.5
 
+kimi/kimi-k2.6 将于 2027 年 1 月 1 日下线。[查看迁移建议](../../../product-updates/release-notes/model-depreciation.md#cn2027jan01h)
+
 <a id="快速开始"></a>
 
 <a id="60fff25d07fxh"></a>

@@ -14,7 +14,7 @@ Base URL 是模型 API 的调用地址。Base URL必须与同一计费方案的 
 
 根据使用场景选择合适的域名：
 
--   Dashscope 域名（`dashscope.aliyuncs.com` 等）：原有中心化共享域名，当前可继续使用，建议迁移至业务空间专属域名。
+-   Dashscope 域名（`dashscope.aliyuncs.com` 等）：原有中心化共享域名，建议迁移至业务空间专属域名。其中，`dashscope.aliyuncs.com` 自 2026 年 9 月 30 日起进入维护状态，不再支持新特性（仍可正常使用）。
 -   业务空间专属域名（`[workspace-id].[region].maas.aliyuncs.com`）：推荐用于生产环境，提供更高吞吐、更低时延与业务空间级流量隔离。
 -   试用域名（`trial.[region].maas.aliyuncs.com`）：适用于临时测试与快速验证，限流值较小。
 

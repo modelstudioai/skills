@@ -50,7 +50,7 @@ POST`https://{WorkspaceId}.ap-southeast-1.maas.aliyuncs.com/api/v1/services/audi
 
 POST`https://{WorkspaceId}.eu-central-1.maas.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer`
 
-此地域支持 qwen-audio-3.1-tts-flash，部署范围为欧盟。
+部署范围：欧盟
 
 <a id="快速开始"></a>
 
@@ -88,9 +88,9 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	res, err := dashscope.Synthesize(ctx, os.Getenv("DASHSCOPE_API_KEY"), &dashscope.SynthesizeRequest{
-		Model:       "qwen-audio-3.1-tts-flash",
+		Model:       "qwen-audio-4-tts",
 		Text:        "您好，欢迎使用百炼语音合成。",
-		Voice:       "longanhuan_v3.1",
+		Voice:       "longanhuan_v4",
 		Format:      "mp3",
 		SampleRate:  22050,
 		BaseURL:     "https://" + os.Getenv("DASHSCOPE_WORKSPACE_ID") + ".cn-beijing.maas.aliyuncs.com",
@@ -131,9 +131,9 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	res, err := dashscope.SynthesizeStream(ctx, os.Getenv("DASHSCOPE_API_KEY"), &dashscope.SynthesizeRequest{
-		Model:        "qwen-audio-3.1-tts-flash",
+		Model:        "qwen-audio-4-tts",
 		Text:         "您好，欢迎使用百炼语音合成。",
-		Voice:        "longanhuan_v3.1",
+		Voice:        "longanhuan_v4",
 		Format:       "mp3",
 		SampleRate:   22050,
 		BaseURL:      "https://" + os.Getenv("DASHSCOPE_WORKSPACE_ID") + ".cn-beijing.maas.aliyuncs.com",
@@ -172,7 +172,7 @@ func main() {
 | `WorkspaceID` | `string` | — | 使用与[接口地址](#endpoints)对应的业务空间 ID 和 API Key。 |
 | `Protocol` | `SynthesizeProtocol` | `"tts"` | 留空即可使用本模型的默认协议 `SynthesizeProtocolTTS`。 |
 | `Extra` | `map[string]interface{}` | `nil` | 追加 `parameters`，同名键覆盖具名字段。 |
-| `Input` | `map[string]interface{}` | `nil` | 扩展 `input` 并覆盖同名项。例如通过 `Input["rate"]` 调节语速。 |
+| `Input` | `map[string]interface{}` | `nil` | 扩展 `input` 并覆盖同名项。例如通过 `Input["rate"]` 调节语速。使用 qwen-audio-4-tts 时，通过 `Input` 传入 `speaker_timbre`、`speaker_prosody`、`speech_mode`、`duration`。取值和适用条件见[合成参数](qwen-audio-tts-http-api-ee05f9b13900b687.md#qwen-tts4-controls)。 |
 | `OnEvent` | `func(map[string]interface{})` | `nil` | 每收到一个 SSE 事件时调用。 |
 | `CollectAudio` | `bool` | `false` | 传入 `onAudio` 回调时，设为 `true` 可在逐片处理音频的同时将完整音频保存在 `res.AudioData` 中。 |
 
@@ -192,8 +192,8 @@ func main() {
 | `Input["enable_ssml"]` | `bool` | — | 使用 SSML 时，将 `enable_ssml` 设为 `true`。支持的模型、音色与标签见[SSML](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/ssml-latex-user-guide.md#sl01_constraint_h3)。 |
 | `Input["enable_markdown_filter"]` | `bool` | `false` | 是否启用 Markdown 过滤。启用后，服务会在合成前将 Markdown 转换成适合朗读的文本。 |
 | `Input["seed"]` | `int` | `0` | 随机数种子，取值范围 0～65535（服务端默认 0）。 |
-| `Input["instruction"]` | `string` | — | 控制方言、情感或角色等合成效果的指令。适用模型、音色与写法参见[指令控制](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/non-realtime-tts-user-guide.md#nrt_instruct_h3)。 |
-| `Input["language_hints"]` | `[]string` | — | 通过 `Input["language_hints"]` 指定合成语种，例如 `[]string{"zh"}`。仅数组中的第一个值生效。qwen-audio-3.1-tts-flash 使用多语种与方言音色时，请参见[语种和方言设置](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-language-hints)。 |
+| `Input["instruction"]` | `string` | — | 设置指令，用于控制情感、语气、角色和表达风格等。适用模型、音色与写法参见[指令控制](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/non-realtime-tts-user-guide.md#nrt_instruct_h3)。 |
+| `Input["language_hints"]` | `[]string` | — | 指定合成语种或方言，例如 `[]string{"zh"}`。仅数组中的第一个值生效。qwen-audio-4-tts 请参见[语言、方言和口音代码](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts4-languages)，qwen-audio-3.1-tts-flash 请参见[多语种与方言音色的设置方法](../model-user-guide/model-experience/speech-and-audio/speech-synthesis/tts-voice-list/qwen-audio-tts-voice-list.md#qwen-tts31-language-hints)。 |
 | `Input["hot_fix"]` | `map[string]interface{}` | — | 为特定词语调整读法。需要纠正发音时，可为原词指定拼音；需要改读其他文本时，可在合成前替换原词。 |
 | `Input["enable_llm_tn"]` | `bool` | `true` | 是否启用智能文本规范化。默认值为 `true`。 |
 | `Input["enable_aigc_tag"]` | `bool` | `false` | 是否在 WAV、MP3 或 Opus 音频中写入 AIGC 隐性标识。 |
@@ -235,7 +235,7 @@ func main() {
 
 ### Usage
 
-qwen-audio-3.1-tts-flash 按输入和输出 Token 计费。qwen-audio-3.1-tts-plus 和 3.0 系列按字符计费。详情请参见[计费说明](../model-user-guide/test-1/model-pricing.md#qattcn002h3)。
+qwen-audio-3.1-tts-flash 按输入和输出 Token 计费。qwen-audio-4-tts、qwen-audio-3.1-tts-plus 和 3.0 系列按字符计费。详情请参见[计费说明](../model-user-guide/test-1/model-pricing.md#qattcn002h3)。
 
 | 属性 | 类型 | 说明 |
 | --- | --- | --- |

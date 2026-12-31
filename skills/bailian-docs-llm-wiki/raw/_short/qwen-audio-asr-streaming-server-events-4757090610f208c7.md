@@ -91,6 +91,8 @@ Qwen-Audio-ASR-Streaming 服务端事件参考，介绍任务启动、识别结�
 
 返回识别结果，包括句子开始、中间结果、句子最终结果和心跳。
 
+qwen-audio-4-asr-streaming 默认返回中间结果。将 `intermediate_result_enabled` 设为 `false` 可关闭中间结果。
+
 > **重要**
 >
 > **`sentence_end=true` 仅表示当前句子结束，不表示任务结束。** 心跳结果（`heartbeat=true`）可跳过；任务是否结束以 `task-finished` 为准。
@@ -130,6 +132,22 @@ Qwen-Audio-ASR-Streaming 服务端事件参考，介绍任务启动、识别结�
 `text`string
 
 识别文本。
+
+`language`string
+
+> **说明**
+>
+> 仅适用于 qwen-audio-4-asr-streaming。
+
+当前句的语种代码，例如 `"zh"` 表示中文。在句尾有语种结果时返回，中间结果可省略。无需额外传参。无法确定语种时，可能返回 `unknown`。
+
+`speaker_id`string
+
+> **说明**
+>
+> 仅适用于 qwen-audio-4-asr-streaming。
+
+当前会话中的说话人编号。开启实时说话人分离（邀测中）后，没有有效编号时可省略。
 
 `sentence_begin`boolean
 
@@ -205,6 +223,7 @@ Qwen-Audio-ASR-Streaming 服务端事件参考，介绍任务启动、识别结�
 
 `usage` 为当前任务的累计用量，部分中间结果可能不包含该字段。不要将各事件中的 `usage` 相加。
 
+-   qwen-audio-4-asr-streaming：仅按音频时长（`duration`）计费。
 -   qwen-audio-3.0-asr-flash-streaming：按音频时长计费，对应 `duration`。
 -   qwen-audio-3.1-asr-flash-streaming：按 Token 计费，对应 `input_tokens`、`output_tokens` 和 `total_tokens`。
 
@@ -216,17 +235,25 @@ Qwen-Audio-ASR-Streaming 服务端事件参考，介绍任务启动、识别结�
 
 累计音频时长（秒）。
 
+qwen-audio-4-asr-streaming：从音频起点到最后一个有效句尾的时长，四舍五入到秒。计入开头和句间的静音，不计入末尾静音。
+
 `input_tokens`integer
 
 累计输入 Token 数。
+
+qwen-audio-4-asr-streaming：仅统计上下文 Token，取当前任务截至本次事件的最大值。
 
 `output_tokens`integer
 
 累计输出 Token 数。
 
+qwen-audio-4-asr-streaming：固定为 `0`。
+
 `total_tokens`integer
 
 累计 Token 总数，为输入和输出 Token 数之和。
+
+qwen-audio-4-asr-streaming：等于 `input_tokens`，不含音频时长。
 
 <a id="sec-tabs"></a>
 

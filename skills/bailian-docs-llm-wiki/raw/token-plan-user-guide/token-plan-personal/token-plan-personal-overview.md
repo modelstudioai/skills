@@ -71,6 +71,7 @@ Grok Build 原名为 Cursor，Grok Build 与 Cursor 指同一个工具。
 | qwen3.7-plus | 推理模型、视觉理解、文本生成 |
 | qwen3.6-flash | 推理模型、视觉理解、文本生成 |
 | qwen-image-3.0-pro | 图片生成 |
+| qwen-image-3.5 | 图片生成 |
 | qwen-audio-3.0-tts-plus | 语音合成 |
 | qwen-audio-3.0-realtime-plus | 实时语音对话 |
 | qwen-audio-3.0-asr-flash | 语音识别 |

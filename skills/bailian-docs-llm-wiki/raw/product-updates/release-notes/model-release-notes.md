@@ -302,7 +302,7 @@ API 参考新增模型导入目录, 涵盖导入任务与自定义模型对象�
 
 #### 新增生成临时 API Key 文档
 
-新增生成临时 API Key 文档，在不可信环境下避免永久 API Key 泄露， [了解详情](../../application-api-reference/more/application-obtain-temporary-authentication-token.md)
+新增生成临时 API Key 文档，在不可信环境下避免永久 API Key 泄露， [了解详情](../../model-api-reference/more-about-models/generate-temporary-api-key.md)
 
 <a id="release-2026-06-01"></a>
 

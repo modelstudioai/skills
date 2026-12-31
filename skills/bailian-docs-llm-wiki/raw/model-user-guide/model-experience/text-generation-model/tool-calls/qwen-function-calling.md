@@ -136,6 +136,8 @@ Function Calling 通过应用程序与大模型之间的多步骤交互实现：
     
     -   kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed、kimi/kimi-k3、kimi/kimi-k2.7-code-highspeed、kimi/kimi-k2.7-code、kimi/kimi-k2.6、kimi/kimi-k2.5
 
+kimi/kimi-k2.6、kimi/kimi-k2.7-code、kimi/kimi-k2.7-code-highspeed 将于 2027 年 1 月 1 日下线。[查看迁移建议](../../../../product-updates/release-notes/model-depreciation.md#cn2027jan01h)
+
 > 在思考模式下，使用 kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed、kimi/kimi-k3、kimi/kimi-k2.7-code-highspeed、kimi/kimi-k2.7-code、kimi/kimi-k2.6、kimi/kimi-k2.5 进行工具调用时，需在每轮 assistant 消息中保留 `reasoning_content` 字段；`tool_choice` 支持 `"auto"`（默认）、`"none"`，kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed、kimi/kimi-k3 还支持 `"required"`，否则会报错。kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed 不支持 `parallel_tool_calls` 参数。
 
 <a id="minimax"></a>
@@ -155,6 +157,8 @@ Function Calling 通过应用程序与大模型之间的多步骤交互实现：
     -   MiniMax/MiniMax-M2.7
     -   MiniMax/MiniMax-M2.5
     -   MiniMax/MiniMax-M2.1
+
+MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1 将于 2027 年 1 月 1 日下线。[查看迁移建议](../../../../product-updates/release-notes/model-depreciation.md#cn2027jan01h)
 
 > MiniMax/MiniMax-M4 和 MiniMax/MiniMax-M3.1-Flash 不支持通过 `parallel_tool_calls` 控制工具调用的并行性。设置为 `false` 也不能保证串行调用，模型仍可能在一轮中返回多个 `tool_calls`，请按实际返回结果处理。MiniMax/MiniMax-M4 的 `tool_choice` 不生效，`none`、`required` 或指定函数名称均不能保证模型按指定方式调用工具；MiniMax/MiniMax-M3.1-Flash 的 `tool_choice` 仅支持 `auto`，其他取值可能报错或不生效，指定函数名称不能保证模型调用该函数。进行多轮 Function Calling 时，必须将模型返回的完整 assistant 消息加入对话历史，包括 `reasoning_content` 和 `tool_calls` 字段。不要手工重建或丢弃其中的字段。MiniMax/MiniMax-M4 按需思考，简单的工具调用可能不返回 `reasoning_content`，读取前先判断该字段是否存在。
 
