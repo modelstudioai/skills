@@ -346,7 +346,7 @@ SFT 图片训练数据用于千问 VL 多模态理解（控制台 UI 选项为�
 
 resized\_width 与 resized\_height 为可选的目标缩放控制参数，用于指定图片目标缩放尺寸，非图片准入上限。图片准入上限为宽高不超过 1024 px、单张不超过 10 MB。图片准入具体数值以控制台实际展示为准。
 
-图片消耗 token 计算详见[图像与视频理解-计费与限流](../../model-experience/text-generation-model/vision.md#dabab9c6413c9)。
+图片 Token 用量的计算方法见[估算图像和视频的 Token 用量](../../model-experience/text-generation-model/vision.md#estimate-vision-tokens)。
 
 <a id="视频输入限制"></a>
 
@@ -363,7 +363,7 @@ resized\_width 与 resized\_height 为可选的目标缩放控制参数，用于
 >
 > 训练数据中的图片与视频须同时满足模型调用的输入限制（如图像分辨率、视频时长、帧率等），调用限制详见[视频限制](../../model-experience/text-generation-model/vision.md)。
 
-视频消耗 token 计算详见[图像与视频理解-计费与限流](../../model-experience/text-generation-model/vision.md#dabab9c6413c9)。
+视频 Token 用量的计算方法见[估算图像和视频的 Token 用量](../../model-experience/text-generation-model/vision.md#estimate-vision-tokens)。
 
 两种模式的字段对比与样例见下文：
 

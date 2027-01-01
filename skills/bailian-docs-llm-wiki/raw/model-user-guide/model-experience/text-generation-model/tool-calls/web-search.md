@@ -57,7 +57,7 @@ Qwen3.6 及更早版本
 
 ## 参数说明
 
-`enable_search` 的相关参数见下表。Responses API 和 Anthropic 协议下的 `web_search` 不支持配置以下参数。
+`enable_search` 的相关参数见下表。Responses 和 Anthropic 协议下的 `web_search` 不支持配置以下参数。
 
 <a id="顶层参数"></a>
 
@@ -113,7 +113,7 @@ Qwen3.6 及更早版本
 
 ## 调用示例
 
-以下示例统一使用多模态模型 `qwen4-max`，联网查询杭州西湖的天气和游览提醒。DashScope、Chat Completions 使用 `max` 策略；Responses、Anthropic 使用 `web_search` 工具。
+以下示例统一使用多模态模型 `qwen4-max`，联网查询杭州西湖的天气和游览提醒。DashScope、Chat 使用 `max` 策略。Responses、Anthropic 使用 `web_search` 工具。
 
 <a id="744bf8e1c66p3"></a>
 
@@ -133,11 +133,11 @@ Qwen3.6 及更早版本
 
 <a id="sec-tabs"></a>
 
-<a id="dashscope"></a>
+<a id="responses"></a>
 
-<a id="dashscope-h4"></a>
+<a id="responses-h4"></a>
 
-#### DashScope
+#### Responses
 
 <a id="fig-code-group"></a>
 
@@ -146,353 +146,6 @@ Qwen3.6 及更早版本
 Python
 
 <a id="code-code-group-python"></a>
-
-```python
-import os
-import dashscope
-
-client = dashscope.Client(
-    api_key=os.environ["DASHSCOPE_API_KEY"],
-    workspace=os.environ["DASHSCOPE_WORKSPACE"],
-    region="cn-beijing",
-)
-stream = client.multimodal.chat.create(
-    model="qwen4-max",
-    messages=[{"role": "user", "content": [{"text": '请联网查询2026年11月18日杭州西湖的天气、气温、降雨和风力，以及景区近期游览提醒，给出简短路线与穿衣建议，注明信息来源，正文控制在200字以内。'}]}],
-    stream=True,
-    incremental_output=True,
-    max_tokens=2500,
-    enable_search=True,
-    search_options={
-        "search_strategy": "max",
-        "forced_search": True,
-        "enable_search_extension": True,
-        "enable_source": True,
-        "enable_citation": True,
-        "citation_format": "[ref_<number>]",
-        "prepend_search_result": True,
-    },
-)
-usage = None
-sources_printed = False
-for chunk in stream:
-    if chunk.search_info and not sources_printed:
-        print(chunk.search_info.model_dump_json(indent=2))
-        sources_printed = True
-    for choice in chunk.choices:
-        print(choice.delta.content or "", end="", flush=True)
-    if chunk.usage:
-        usage = chunk.usage
-print()
-if usage:
-    print(usage.model_dump_json(indent=2))
-```
-
-<a id="fig-code-group-node-js-http-tab"></a>
-
-Node.js（HTTP）
-
-<a id="code-code-group-node-js-http"></a>
-
-```javascript
-// Node.js 18 及以上，使用内置 fetch，无需安装依赖。
-const response = await fetch(
-  `https://${process.env.DASHSCOPE_WORKSPACE}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`,
-  {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.DASHSCOPE_API_KEY}`,
-      "Content-Type": "application/json",
-      "X-DashScope-SSE": "enable",
-    },
-    body: JSON.stringify({
-  "model": "qwen4-max",
-  "input": {
-    "messages": [
-      {
-        "role": "user",
-        "content": [
-          {
-            "text": "请联网查询2026年11月18日杭州西湖的天气、气温、降雨和风力，以及景区近期游览提醒，给出简短路线与穿衣建议，注明信息来源，正文控制在200字以内。"
-          }
-        ]
-      }
-    ]
-  },
-  "parameters": {
-    "incremental_output": true,
-    "max_tokens": 2500,
-    "enable_search": true,
-    "search_options": {
-      "search_strategy": "max",
-      "forced_search": true,
-      "enable_search_extension": true,
-      "enable_source": true,
-      "enable_citation": true,
-      "citation_format": "[ref_<number>]",
-      "prepend_search_result": true
-    }
-  }
-}),
-    signal: AbortSignal.timeout(240000),
-  },
-);
-if (!response.ok) {
-  throw new Error(`HTTP ${response.status}: ${await response.text()}`);
-}
-// 逐段输出 SSE 响应，包括搜索来源、回答分片和用量统计。
-const decoder = new TextDecoder();
-for await (const chunk of response.body) {
-  process.stdout.write(decoder.decode(chunk, { stream: true }));
-}
-process.stdout.write(decoder.decode());
-```
-
-<a id="fig-code-group-curl-tab"></a>
-
-curl
-
-<a id="code-code-group-curl"></a>
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-: "${DASHSCOPE_API_KEY:?请设置 DASHSCOPE_API_KEY}"
-: "${DASHSCOPE_WORKSPACE:?请设置 DASHSCOPE_WORKSPACE}"
-host="https://${DASHSCOPE_WORKSPACE}.cn-beijing.maas.aliyuncs.com"
-
-curl -sS --no-buffer --max-time 240 \
-  --config <(printf 'header = "Authorization: Bearer %s"\n' "$DASHSCOPE_API_KEY") \
-  "$host/api/v1/services/aigc/multimodal-generation/generation" \
-  -H "Content-Type: application/json" \
-  -H "X-DashScope-SSE: enable" \
-  --data-binary @- <<'JSON'
-{
-  "model": "qwen4-max",
-  "input": {
-    "messages": [
-      {
-        "role": "user",
-        "content": [
-          {
-            "text": "请联网查询2026年11月18日杭州西湖的天气、气温、降雨和风力，以及景区近期游览提醒，给出简短路线与穿衣建议，注明信息来源，正文控制在200字以内。"
-          }
-        ]
-      }
-    ]
-  },
-  "parameters": {
-    "incremental_output": true,
-    "max_tokens": 2500,
-    "enable_search": true,
-    "search_options": {
-      "search_strategy": "max",
-      "forced_search": true,
-      "enable_search_extension": true,
-      "enable_source": true,
-      "enable_citation": true,
-      "citation_format": "[ref_<number>]",
-      "prepend_search_result": true
-    }
-  }
-}
-JSON
-```
-
-`output.search_info.search_results` 返回搜索来源，正文中的 `[ref_n]` 对应来源编号；`usage.plugins.search` 返回搜索计数和策略。
-
-<a id="accordion-查看响应示例"></a>
-
-查看响应示例
-
-以下响应省略了重复条目、内容分片和长文本。
-
-<a id="code-block"></a>
-
-```text
-id:1
-event:result
-:HTTP_STATUS/200
-data: {"output":{"choices":[{"message":{"content":"","role":"assistant"},"finish_reason":"null"}],"search_info":{"search_results":[{"url":"https://www.sina.cn/news/detail/5366647989994682.html","title":"杭州11 月18 日16 时三小时天气预报","index":1,"icon":"https://img.alicdn.com/imgextra/i2/O1CN01mvEkNg1mbgbrppM5C_!!6000000004973-55-tps-32-32.svg","site_name":"新浪网"},"…（省略其余同类条目）"]}},"usage":{},"request_id":"18111bce-11b8-9833-ae80-1f0048984c37"}
-
-…（省略重复的内容分片）
-
-id:2
-event:result
-:HTTP_STATUS/200
-data: {"output":{"choices":[{"finish_reason":"null","message":{"role":"assistant","content":[],"reasoning_content":"The"}}],"search_info":{"extra_tool_info":[{"result":"杭州市2026-11-18基本天气信息：\n天气：阴\n温度：14℃\n风向：西北风\n风力：3级","tool":"weather"}],"search_results":[]}},"usage":{"input_tokens":1211,"output_tokens":1,"total_tokens":1212,"input_tokens_details":{"text_tokens":1211},"output_tokens_details":{"reasoning_tokens":1},"prompt_tokens_details":{"cached_tokens":0},"plugins":{"search":{"count":1,"strategy":"max"}}},"request_id":"18111bce-11b8-9833-ae80-1f0048984c37"}
-
-…（省略重复的内容分片）
-
-id:167
-event:result
-:HTTP_STATUS/200
-data: {"output":{"choices":[{"finish_reason":"null","message":{"role":"assistant","content":[{"text":"**2"}],"reasoning_content":""}}],"search_info":{"extra_tool_info":[{"result":"杭州市2026-11-18基本天气信息：\n天气：阴\n温度：14℃\n风向：西北风\n风力：3级","tool":"weather"}],"search_results":[]}},"usage":{"input_tokens":1211,"output_tokens":547,"total_tokens":1758,"input_tokens_details":{"text_tokens":1211},"output_tokens_details":{"reasoning_tokens":544},"prompt_tokens_details":{"cached_tokens":0},"plugins":{"search":{"count":1,"strategy":"max"}}},"request_id":"18111bce-11b8-9833-ae80-1f0048984c37"}
-
-…（省略重复的内容分片）
-
-id:225
-event:result
-:HTTP_STATUS/200
-data: {"output":{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":[]}}],"search_info":{"extra_tool_info":[{"result":"杭州市2026-11-18基本天气信息：\n天气：阴\n温度：14℃\n风向：西北风\n风力：3级","tool":"weather"}],"search_results":[]}},"usage":{"input_tokens":1211,"output_tokens":788,"total_tokens":1999,"input_tokens_details":{"text_tokens":1211},"output_tokens_details":{"reasoning_tokens":544},"prompt_tokens_details":{"cached_tokens":0},"plugins":{"search":{"count":1,"strategy":"max"}}},"request_id":"18111bce-11b8-9833-ae80-1f0048984c37"}
-```
-
-<a id="openai-兼容-chat-completions"></a>
-
-<a id="openai-兼容-chat-completions-h4"></a>
-
-#### OpenAI 兼容-Chat Completions
-
-<a id="fig-code-group-2"></a>
-
-<a id="fig-code-group-2-python-tab"></a>
-
-Python
-
-<a id="code-code-group-2-python"></a>
-
-```python
-import os
-from openai import OpenAI
-
-client = OpenAI(
-    api_key=os.environ["DASHSCOPE_API_KEY"],
-    base_url=f"https://{os.environ['DASHSCOPE_WORKSPACE']}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-)
-stream = client.chat.completions.create(
-    model="qwen4-max",
-    messages=[{"role": "user", "content": '请联网查询2026年11月18日杭州西湖的天气、气温、降雨和风力，以及景区近期游览提醒，给出简短路线与穿衣建议，注明信息来源，正文控制在200字以内。'}],
-    stream=True,
-    stream_options={"include_usage": True},
-    max_tokens=2500,
-    extra_body={
-        "enable_search": True,
-        "include_tool_usage": True,
-        "search_options": {"search_strategy": "max", "forced_search": True},
-    },
-)
-for chunk in stream:
-    for choice in chunk.choices:
-        print(choice.delta.content or "", end="", flush=True)
-    if chunk.usage:
-        print(chunk.usage.model_dump_json(indent=2))
-```
-
-<a id="fig-code-group-2-node-js-tab"></a>
-
-Node.js
-
-<a id="code-code-group-2-node-js"></a>
-
-```javascript
-import OpenAI from "openai";
-
-const client = new OpenAI({
-  apiKey: process.env.DASHSCOPE_API_KEY,
-  baseURL: `https://${process.env.DASHSCOPE_WORKSPACE}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`,
-});
-const stream = await client.chat.completions.create({
-  model: "qwen4-max",
-  messages: [{ role: "user", content: "请联网查询2026年11月18日杭州西湖的天气、气温、降雨和风力，以及景区近期游览提醒，给出简短路线与穿衣建议，注明信息来源，正文控制在200字以内。" }],
-  stream: true,
-  stream_options: { include_usage: true },
-  max_tokens: 2500,
-  enable_search: true,
-  include_tool_usage: true,
-  search_options: { search_strategy: "max", forced_search: true },
-});
-for await (const chunk of stream) {
-  for (const choice of chunk.choices) process.stdout.write(choice.delta.content ?? "");
-  if (chunk.usage) console.log(JSON.stringify(chunk.usage, null, 2));
-}
-```
-
-<a id="fig-code-group-2-curl-tab"></a>
-
-curl
-
-<a id="code-code-group-2-curl"></a>
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-: "${DASHSCOPE_API_KEY:?请设置 DASHSCOPE_API_KEY}"
-: "${DASHSCOPE_WORKSPACE:?请设置 DASHSCOPE_WORKSPACE}"
-host="https://${DASHSCOPE_WORKSPACE}.cn-beijing.maas.aliyuncs.com"
-
-curl -sS --no-buffer --max-time 240 \
-  --config <(printf 'header = "Authorization: Bearer %s"\n' "$DASHSCOPE_API_KEY") \
-  "$host/compatible-mode/v1/chat/completions" \
-  -H "Content-Type: application/json" \
-  --data-binary @- <<'JSON'
-{
-  "model": "qwen4-max",
-  "messages": [
-    {
-      "role": "user",
-      "content": "请联网查询2026年11月18日杭州西湖的天气、气温、降雨和风力，以及景区近期游览提醒，给出简短路线与穿衣建议，注明信息来源，正文控制在200字以内。"
-    }
-  ],
-  "stream": true,
-  "stream_options": {
-    "include_usage": true
-  },
-  "max_tokens": 2500,
-  "enable_search": true,
-  "include_tool_usage": true,
-  "search_options": {
-    "search_strategy": "max",
-    "forced_search": true
-  }
-}
-JSON
-```
-
-`choices[].delta.content` 返回回答分片，最后的 `usage` 返回用量统计；启用 `include_tool_usage` 后，搜索计数位于 `usage.x_tools.search.count`。
-
-<a id="accordion-查看响应示例-2"></a>
-
-查看响应示例
-
-以下响应省略了重复条目、内容分片和长文本。
-
-<a id="code-block-2"></a>
-
-```text
-data: {"model":"qwen4-max","id":"chatcmpl-ab888ded-f63b-9eee-93b8-fb015e1c081f","created":1795766819,"object":"chat.completion.chunk","usage":null,"choices":[{"logprobs":null,"index":0,"delta":{"role":"assistant","content":"","reasoning_content":""},"finish_reason":null}]}
-
-…（省略重复的内容分片）
-
-data: {"id":"chatcmpl-ab888ded-f63b-9eee-93b8-fb015e1c081f","object":"chat.completion.chunk","created":1795766819,"model":"qwen4-max","choices":[{"index":0,"delta":{"reasoning_content":"The","content":""},"logprobs":null,"finish_reason":null}],"usage":null}
-
-…（省略重复的内容分片）
-
-data: {"id":"chatcmpl-ab888ded-f63b-9eee-93b8-fb015e1c081f","object":"chat.completion.chunk","created":1795766819,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"**","reasoning_content":""},"logprobs":null,"finish_reason":null}],"usage":null}
-
-…（省略重复的内容分片）
-
-data: {"id":"chatcmpl-ab888ded-f63b-9eee-93b8-fb015e1c081f","object":"chat.completion.chunk","created":1795766819,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"","reasoning_content":""},"finish_reason":"stop","logprobs":null}],"usage":null}
-
-…（省略重复的内容分片）
-
-data: {"id":"chatcmpl-ab888ded-f63b-9eee-93b8-fb015e1c081f","object":"chat.completion.chunk","created":1795766819,"model":"qwen4-max","choices":[],"usage":{"prompt_tokens":1932,"total_tokens":2747,"completion_tokens":815,"prompt_tokens_details":{"cached_tokens":0,"text_tokens":1932},"completion_tokens_details":{"reasoning_tokens":609}}}
-
-data: [DONE]
-```
-
-<a id="openai-兼容-responses"></a>
-
-<a id="openai-兼容-responses-h4"></a>
-
-#### OpenAI 兼容-Responses
-
-<a id="fig-code-group-3"></a>
-
-<a id="fig-code-group-3-python-tab"></a>
-
-Python
-
-<a id="code-code-group-3-python"></a>
 
 ```python
 import os
@@ -517,11 +170,11 @@ for item in response.output:
 print(response.model_dump_json(indent=2))
 ```
 
-<a id="fig-code-group-3-node-js-tab"></a>
+<a id="fig-code-group-node-js-tab"></a>
 
 Node.js
 
-<a id="code-code-group-3-node-js"></a>
+<a id="code-code-group-node-js"></a>
 
 ```javascript
 import OpenAI from "openai";
@@ -540,11 +193,11 @@ console.log(response.output_text);
 console.log(JSON.stringify(response, null, 2));
 ```
 
-<a id="fig-code-group-3-curl-tab"></a>
+<a id="fig-code-group-curl-tab"></a>
 
 curl
 
-<a id="code-code-group-3-curl"></a>
+<a id="code-code-group-curl"></a>
 
 ```bash
 #!/usr/bin/env bash
@@ -573,13 +226,13 @@ JSON
 
 `web_search_call` 返回搜索状态和来源 URL，`message` 返回回答；`tool_usage.web_search.num_requests` 返回搜索计数。
 
-<a id="accordion-查看响应示例-3"></a>
+<a id="accordion-查看响应示例"></a>
 
 查看响应示例
 
 以下响应省略了重复条目、内容分片和长文本。
 
-<a id="code-block-3"></a>
+<a id="code-block"></a>
 
 ```json
 {
@@ -704,11 +357,358 @@ JSON
 }
 ```
 
-<a id="anthropic-兼容"></a>
+<a id="dashscope"></a>
 
-<a id="anthropic-兼容-h4"></a>
+<a id="dashscope-h4"></a>
 
-#### Anthropic 兼容
+#### DashScope
+
+<a id="fig-code-group-2"></a>
+
+<a id="fig-code-group-2-python-tab"></a>
+
+Python
+
+<a id="code-code-group-2-python"></a>
+
+```python
+import os
+import dashscope
+
+client = dashscope.Client(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    workspace=os.environ["DASHSCOPE_WORKSPACE"],
+    region="cn-beijing",
+)
+stream = client.multimodal.chat.create(
+    model="qwen4-max",
+    messages=[{"role": "user", "content": [{"text": '请联网查询2026年11月18日杭州西湖的天气、气温、降雨和风力，以及景区近期游览提醒，给出简短路线与穿衣建议，注明信息来源，正文控制在200字以内。'}]}],
+    stream=True,
+    incremental_output=True,
+    max_tokens=2500,
+    enable_search=True,
+    search_options={
+        "search_strategy": "max",
+        "forced_search": True,
+        "enable_search_extension": True,
+        "enable_source": True,
+        "enable_citation": True,
+        "citation_format": "[ref_<number>]",
+        "prepend_search_result": True,
+    },
+)
+usage = None
+sources_printed = False
+for chunk in stream:
+    if chunk.search_info and not sources_printed:
+        print(chunk.search_info.model_dump_json(indent=2))
+        sources_printed = True
+    for choice in chunk.choices:
+        print(choice.delta.content or "", end="", flush=True)
+    if chunk.usage:
+        usage = chunk.usage
+print()
+if usage:
+    print(usage.model_dump_json(indent=2))
+```
+
+<a id="fig-code-group-2-node-js-http-tab"></a>
+
+Node.js（HTTP）
+
+<a id="code-code-group-2-node-js-http"></a>
+
+```javascript
+// Node.js 18 及以上，使用内置 fetch，无需安装依赖。
+const response = await fetch(
+  `https://${process.env.DASHSCOPE_WORKSPACE}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation`,
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.DASHSCOPE_API_KEY}`,
+      "Content-Type": "application/json",
+      "X-DashScope-SSE": "enable",
+    },
+    body: JSON.stringify({
+  "model": "qwen4-max",
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "text": "请联网查询2026年11月18日杭州西湖的天气、气温、降雨和风力，以及景区近期游览提醒，给出简短路线与穿衣建议，注明信息来源，正文控制在200字以内。"
+          }
+        ]
+      }
+    ]
+  },
+  "parameters": {
+    "incremental_output": true,
+    "max_tokens": 2500,
+    "enable_search": true,
+    "search_options": {
+      "search_strategy": "max",
+      "forced_search": true,
+      "enable_search_extension": true,
+      "enable_source": true,
+      "enable_citation": true,
+      "citation_format": "[ref_<number>]",
+      "prepend_search_result": true
+    }
+  }
+}),
+    signal: AbortSignal.timeout(240000),
+  },
+);
+if (!response.ok) {
+  throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+}
+// 逐段输出 SSE 响应，包括搜索来源、回答分片和用量统计。
+const decoder = new TextDecoder();
+for await (const chunk of response.body) {
+  process.stdout.write(decoder.decode(chunk, { stream: true }));
+}
+process.stdout.write(decoder.decode());
+```
+
+<a id="fig-code-group-2-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-2-curl"></a>
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+: "${DASHSCOPE_API_KEY:?请设置 DASHSCOPE_API_KEY}"
+: "${DASHSCOPE_WORKSPACE:?请设置 DASHSCOPE_WORKSPACE}"
+host="https://${DASHSCOPE_WORKSPACE}.cn-beijing.maas.aliyuncs.com"
+
+curl -sS --no-buffer --max-time 240 \
+  --config <(printf 'header = "Authorization: Bearer %s"\n' "$DASHSCOPE_API_KEY") \
+  "$host/api/v1/services/aigc/multimodal-generation/generation" \
+  -H "Content-Type: application/json" \
+  -H "X-DashScope-SSE: enable" \
+  --data-binary @- <<'JSON'
+{
+  "model": "qwen4-max",
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "text": "请联网查询2026年11月18日杭州西湖的天气、气温、降雨和风力，以及景区近期游览提醒，给出简短路线与穿衣建议，注明信息来源，正文控制在200字以内。"
+          }
+        ]
+      }
+    ]
+  },
+  "parameters": {
+    "incremental_output": true,
+    "max_tokens": 2500,
+    "enable_search": true,
+    "search_options": {
+      "search_strategy": "max",
+      "forced_search": true,
+      "enable_search_extension": true,
+      "enable_source": true,
+      "enable_citation": true,
+      "citation_format": "[ref_<number>]",
+      "prepend_search_result": true
+    }
+  }
+}
+JSON
+```
+
+`output.search_info.search_results` 返回搜索来源，正文中的 `[ref_n]` 对应来源编号；`usage.plugins.search` 返回搜索计数和策略。
+
+<a id="accordion-查看响应示例-2"></a>
+
+查看响应示例
+
+以下响应省略了重复条目、内容分片和长文本。
+
+<a id="code-block-2"></a>
+
+```text
+id:1
+event:result
+:HTTP_STATUS/200
+data: {"output":{"choices":[{"message":{"content":"","role":"assistant"},"finish_reason":"null"}],"search_info":{"search_results":[{"url":"https://www.sina.cn/news/detail/5366647989994682.html","title":"杭州11 月18 日16 时三小时天气预报","index":1,"icon":"https://img.alicdn.com/imgextra/i2/O1CN01mvEkNg1mbgbrppM5C_!!6000000004973-55-tps-32-32.svg","site_name":"新浪网"},"…（省略其余同类条目）"]}},"usage":{},"request_id":"18111bce-11b8-9833-ae80-1f0048984c37"}
+
+…（省略重复的内容分片）
+
+id:2
+event:result
+:HTTP_STATUS/200
+data: {"output":{"choices":[{"finish_reason":"null","message":{"role":"assistant","content":[],"reasoning_content":"The"}}],"search_info":{"extra_tool_info":[{"result":"杭州市2026-11-18基本天气信息：\n天气：阴\n温度：14℃\n风向：西北风\n风力：3级","tool":"weather"}],"search_results":[]}},"usage":{"input_tokens":1211,"output_tokens":1,"total_tokens":1212,"input_tokens_details":{"text_tokens":1211},"output_tokens_details":{"reasoning_tokens":1},"prompt_tokens_details":{"cached_tokens":0},"plugins":{"search":{"count":1,"strategy":"max"}}},"request_id":"18111bce-11b8-9833-ae80-1f0048984c37"}
+
+…（省略重复的内容分片）
+
+id:167
+event:result
+:HTTP_STATUS/200
+data: {"output":{"choices":[{"finish_reason":"null","message":{"role":"assistant","content":[{"text":"**2"}],"reasoning_content":""}}],"search_info":{"extra_tool_info":[{"result":"杭州市2026-11-18基本天气信息：\n天气：阴\n温度：14℃\n风向：西北风\n风力：3级","tool":"weather"}],"search_results":[]}},"usage":{"input_tokens":1211,"output_tokens":547,"total_tokens":1758,"input_tokens_details":{"text_tokens":1211},"output_tokens_details":{"reasoning_tokens":544},"prompt_tokens_details":{"cached_tokens":0},"plugins":{"search":{"count":1,"strategy":"max"}}},"request_id":"18111bce-11b8-9833-ae80-1f0048984c37"}
+
+…（省略重复的内容分片）
+
+id:225
+event:result
+:HTTP_STATUS/200
+data: {"output":{"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":[]}}],"search_info":{"extra_tool_info":[{"result":"杭州市2026-11-18基本天气信息：\n天气：阴\n温度：14℃\n风向：西北风\n风力：3级","tool":"weather"}],"search_results":[]}},"usage":{"input_tokens":1211,"output_tokens":788,"total_tokens":1999,"input_tokens_details":{"text_tokens":1211},"output_tokens_details":{"reasoning_tokens":544},"prompt_tokens_details":{"cached_tokens":0},"plugins":{"search":{"count":1,"strategy":"max"}}},"request_id":"18111bce-11b8-9833-ae80-1f0048984c37"}
+```
+
+<a id="chat"></a>
+
+<a id="chat-h4"></a>
+
+#### Chat
+
+<a id="fig-code-group-3"></a>
+
+<a id="fig-code-group-3-python-tab"></a>
+
+Python
+
+<a id="code-code-group-3-python"></a>
+
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    base_url=f"https://{os.environ['DASHSCOPE_WORKSPACE']}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+stream = client.chat.completions.create(
+    model="qwen4-max",
+    messages=[{"role": "user", "content": '请联网查询2026年11月18日杭州西湖的天气、气温、降雨和风力，以及景区近期游览提醒，给出简短路线与穿衣建议，注明信息来源，正文控制在200字以内。'}],
+    stream=True,
+    stream_options={"include_usage": True},
+    max_tokens=2500,
+    extra_body={
+        "enable_search": True,
+        "include_tool_usage": True,
+        "search_options": {"search_strategy": "max", "forced_search": True},
+    },
+)
+for chunk in stream:
+    for choice in chunk.choices:
+        print(choice.delta.content or "", end="", flush=True)
+    if chunk.usage:
+        print(chunk.usage.model_dump_json(indent=2))
+```
+
+<a id="fig-code-group-3-node-js-tab"></a>
+
+Node.js
+
+<a id="code-code-group-3-node-js"></a>
+
+```javascript
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: process.env.DASHSCOPE_API_KEY,
+  baseURL: `https://${process.env.DASHSCOPE_WORKSPACE}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1`,
+});
+const stream = await client.chat.completions.create({
+  model: "qwen4-max",
+  messages: [{ role: "user", content: "请联网查询2026年11月18日杭州西湖的天气、气温、降雨和风力，以及景区近期游览提醒，给出简短路线与穿衣建议，注明信息来源，正文控制在200字以内。" }],
+  stream: true,
+  stream_options: { include_usage: true },
+  max_tokens: 2500,
+  enable_search: true,
+  include_tool_usage: true,
+  search_options: { search_strategy: "max", forced_search: true },
+});
+for await (const chunk of stream) {
+  for (const choice of chunk.choices) process.stdout.write(choice.delta.content ?? "");
+  if (chunk.usage) console.log(JSON.stringify(chunk.usage, null, 2));
+}
+```
+
+<a id="fig-code-group-3-curl-tab"></a>
+
+curl
+
+<a id="code-code-group-3-curl"></a>
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+: "${DASHSCOPE_API_KEY:?请设置 DASHSCOPE_API_KEY}"
+: "${DASHSCOPE_WORKSPACE:?请设置 DASHSCOPE_WORKSPACE}"
+host="https://${DASHSCOPE_WORKSPACE}.cn-beijing.maas.aliyuncs.com"
+
+curl -sS --no-buffer --max-time 240 \
+  --config <(printf 'header = "Authorization: Bearer %s"\n' "$DASHSCOPE_API_KEY") \
+  "$host/compatible-mode/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  --data-binary @- <<'JSON'
+{
+  "model": "qwen4-max",
+  "messages": [
+    {
+      "role": "user",
+      "content": "请联网查询2026年11月18日杭州西湖的天气、气温、降雨和风力，以及景区近期游览提醒，给出简短路线与穿衣建议，注明信息来源，正文控制在200字以内。"
+    }
+  ],
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "max_tokens": 2500,
+  "enable_search": true,
+  "include_tool_usage": true,
+  "search_options": {
+    "search_strategy": "max",
+    "forced_search": true
+  }
+}
+JSON
+```
+
+`choices[].delta.content` 返回回答分片，最后的 `usage` 返回用量统计；启用 `include_tool_usage` 后，搜索计数位于 `usage.x_tools.search.count`。
+
+<a id="accordion-查看响应示例-3"></a>
+
+查看响应示例
+
+以下响应省略了重复条目、内容分片和长文本。
+
+<a id="code-block-3"></a>
+
+```text
+data: {"model":"qwen4-max","id":"chatcmpl-ab888ded-f63b-9eee-93b8-fb015e1c081f","created":1795766819,"object":"chat.completion.chunk","usage":null,"choices":[{"logprobs":null,"index":0,"delta":{"role":"assistant","content":"","reasoning_content":""},"finish_reason":null}]}
+
+…（省略重复的内容分片）
+
+data: {"id":"chatcmpl-ab888ded-f63b-9eee-93b8-fb015e1c081f","object":"chat.completion.chunk","created":1795766819,"model":"qwen4-max","choices":[{"index":0,"delta":{"reasoning_content":"The","content":""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+…（省略重复的内容分片）
+
+data: {"id":"chatcmpl-ab888ded-f63b-9eee-93b8-fb015e1c081f","object":"chat.completion.chunk","created":1795766819,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"**","reasoning_content":""},"logprobs":null,"finish_reason":null}],"usage":null}
+
+…（省略重复的内容分片）
+
+data: {"id":"chatcmpl-ab888ded-f63b-9eee-93b8-fb015e1c081f","object":"chat.completion.chunk","created":1795766819,"model":"qwen4-max","choices":[{"index":0,"delta":{"content":"","reasoning_content":""},"finish_reason":"stop","logprobs":null}],"usage":null}
+
+…（省略重复的内容分片）
+
+data: {"id":"chatcmpl-ab888ded-f63b-9eee-93b8-fb015e1c081f","object":"chat.completion.chunk","created":1795766819,"model":"qwen4-max","choices":[],"usage":{"prompt_tokens":1932,"total_tokens":2747,"completion_tokens":815,"prompt_tokens_details":{"cached_tokens":0,"text_tokens":1932},"completion_tokens_details":{"reasoning_tokens":609}}}
+
+data: [DONE]
+```
+
+<a id="anthropic"></a>
+
+<a id="anthropic-h4"></a>
+
+#### Anthropic
 
 <a id="fig-code-group-4"></a>
 

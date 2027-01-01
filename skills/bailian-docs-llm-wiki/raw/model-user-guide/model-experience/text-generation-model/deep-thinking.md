@@ -4,23 +4,9 @@ source_url: https://help.aliyun.com/zh/model-studio/deep-thinking
 
 # 深度思考
 
-深度思考模型在生成回复前先进行推理，从而在逻辑推理、数学计算等复杂任务中提升准确性。本文介绍如何通过API调用 Qwen、DeepSeek 等深度思考模型。
+深度思考模型在生成回复前先进行推理，从而在逻辑推理、数学计算等复杂任务中提升准确性。
 
-> 本文介绍如何通过 OpenAI 兼容的 Chat Completion 接口或 DashScope 接口调用深度思考模型。 Responses API用法参见： [深度思考](../../../model-api-reference/toolkits-and-frameworks/compatibility-with-openai-responses-api.md#example-deep-thinking-title) 。
-
-<a id="效果演示"></a>
-
-<a id="h2_demo_deep_thinking"></a>
-
-## 效果演示
-
-以下是一个深度思考模型的对话示例，展示模型如何先进行推理再给出回答。
-
-|  |
-| --- |
-| **用户提问**<br><br>9.9和9.11谁大<br><br>**思考过程**（reasoning\_content 字段）<br><br>首先，用户的问题是："9.9和9.11谁大"，这看起来是在比较两个数字：9.9 和 9.11。<br><br>我需要理解这些数字的含义。在数学中，9.9 等同于 9.90，而 9.11 是 9.11。<br><br>为了比较它们，我应该将它们视为小数。9.9 是 9 + 9/10 = 9.9，而 9.11 是 9 + 11/100 = 9.11。<br><br>现在，比较 9.9 和 9.11：9.9 等于 9.90（因为 9.9 = 9.90），9.11 是 9.11。现在，9.90 与 9.11 比较：9.90 大于 9.11，因为 90/100 > 11/100。<br><br>更精确地：9.9 = 99/10 = 990/100，9.11 = 911/100，990/100 与 911/100 比较，显然 990 > 911，所以 990/100 > 911/100，因此 9.9 > 9.11。<br><br>我也可以直接看小数部分：9.9 的小数部分是 0.9，9.11 的小数部分是 0.11。0.9 大于 0.11，因为 0.9 = 0.90 > 0.11。<br><br>所以，9.9 大于 9.11。<br><br>**模型回答**（content 字段）<br><br>结论：9.9 大于 9.11。 |
-
-你也可以在百炼控制台的[体验中心](https://bailian.console.aliyun.com/model/experience/text)选择模型并开启深度思考，直接查看思考过程。
+在[体验中心](https://bailian.console.aliyun.com/model/experience/text)中选择混合思考模型，用同一个问题对比开启和关闭思考时的回答与耗时。调用示例见[快速开始](#0be77a07d89w8)。
 
 <a id="使用方式"></a>
 
@@ -28,66 +14,9 @@ source_url: https://help.aliyun.com/zh/model-studio/deep-thinking
 
 ## 使用方式
 
-百炼深度思考模型分为两种模式：
+**混合思考模式**允许按请求开启或关闭思考。Responses 使用 `reasoning.effort` 调节思考强度，DashScope 使用 `enable_thinking` 开关思考。**仅思考模式**的模型始终先思考，无法关闭。
 
--   **混合思考模式**：可按请求开启或关闭思考，控制参数因模型而异。以下示例使用 `enable_thinking`，取值如下：
-    
-    -   设为`true`：模型先思考再回复；
-    -   设为`false`：模型直接回复；
-    
-    <a id="sec-tabs"></a>
-    
-    <a id="openai-兼容"></a>
-    
-    <a id="openai-兼容-h4"></a>
-    
-    #### OpenAI 兼容
-    
-    <a id="code-block"></a>
-    
-    ```python
-    # 导入依赖与创建客户端...
-    completion = client.chat.completions.create(
-        model="qwen4-max", # 选择模型
-        messages=[{"role": "user", "content": "你是谁"}],
-        # 由于 enable_thinking 非 OpenAI 标准参数，需要通过 extra_body 传入
-        extra_body={"enable_thinking":True},
-        # 流式输出方式调用
-        stream=True,
-        # 使流式返回的最后一个数据包包含Token消耗信息
-        stream_options={
-            "include_usage": True
-        }
-    )
-    ```
-    
-    <a id="dashscope"></a>
-    
-    <a id="dashscope-h4"></a>
-    
-    #### DashScope
-    
-    > Qwen3.5 系列的 DashScope API采用多模态接口，以下示例会报错 `url error` ，调用方式请参见 [开启/关闭思考模式](vision.md#bc67a9a2bd2of) 。
-    
-    <a id="code-block-2"></a>
-    
-    ```python
-    # 导入依赖与创建客户端...
-    
-    response = client.multimodal.chat.create(
-        # 可按需更换为其它深度思考模型
-        model="qwen4-max",
-        messages=messages,
-        enable_thinking=True,
-        stream=True,
-        # 流式输出默认为增量模式：每个数据块仅包含新生成的内容。
-    )
-    ```
-    
--   **仅思考模式**：模型始终在回复前进行思考，无法关闭。除无需设置 `enable_thinking` 参数外，请求格式与混合思考模式一致。
-    
-
-思考内容通过`reasoning_content`字段返回，回复内容通过`content`字段返回。深度思考需要额外推理时间，本文示例默认采用流式调用（推荐，可实时查看思考过程、避免长时间等待）。商业版深度思考模型同时支持非流式（同步）输出，用法及注意事项参见下方**常见问题**；部分模型（如 qwen3.5-122b-a10b、qwen3.5-27b 等开源版）仅支持流式输出，非流式调用会报错。
+流式输出可以边生成边查看。部分开源模型（如 qwen3.5-122b-a10b 和 qwen3.5-27b）仅支持流式输出。商业版模型的非流式调用方式见[常见问题](#b654fdb6bblx9)。
 
 <a id="支持的模型"></a>
 
@@ -95,465 +24,106 @@ source_url: https://help.aliyun.com/zh/model-studio/deep-thinking
 
 ## 支持的模型
 
-<a id="sec-tabs-2"></a>
+使用 Responses 前，请核对[支持的模型和参数](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md#f8eeeafac1c22)。
 
-<a id="qwen4"></a>
+<a id="accordion-千问模型"></a>
 
-<a id="qwen4-h4"></a>
+千问模型
 
-#### Qwen4
+<table><thead><tr><th>系列</th><th>模型</th><th>思考模式</th></tr></thead><tbody><tr><td>Qwen4</td><td>qwen4-max、qwen4-35b-a3b</td><td>默认开启，可关闭</td></tr><tr><td>Qwen3.8</td><td>qwen3.8-max、qwen3.8-max-0902<br>qwen3.8-flash、qwen3.8-omni-flash</td><td>默认开启，可关闭</td></tr><tr><td rowspan="2">Qwen3.8<br>开源版</td><td>qwen3.8-27b</td><td>默认开启，可关闭</td></tr><tr><td>qwen3.8-2.4t-a95b</td><td>始终开启</td></tr><tr><td rowspan="2">Qwen3.7</td><td>qwen3.7-max、qwen3.7-max-2026-05-20<br>qwen3.7-max-2026-06-08<br>qwen3.7-plus、qwen3.7-plus-2026-05-26<br>qwen3.7-flash、qwen3.7-flash-2026-07-15</td><td>默认开启，可关闭</td></tr><tr><td>qwen3.7-max-preview、qwen3.7-max-2026-05-17</td><td>始终开启</td></tr><tr><td>Qwen3.6</td><td>qwen3.6-plus、qwen3.6-plus-2026-04-02<br>qwen3.6-flash、qwen3.6-flash-2026-04-16</td><td>默认开启，可关闭</td></tr><tr><td>Qwen3.6<br>开源版</td><td>qwen3.6-35b-a3b、qwen3.6-27b</td><td>默认开启，可关闭</td></tr><tr><td>Qwen3.5<br>商业版</td><td>qwen3.5-plus、qwen3.5-plus-2026-02-15<br>qwen3.5-flash、qwen3.5-flash-2026-02-23</td><td>默认开启，可关闭</td></tr><tr><td>Qwen3.5<br>开源版</td><td>qwen3.5-397b-a17b、qwen3.5-122b-a10b<br>qwen3.5-27b、qwen3.5-35b-a3b</td><td>默认开启，可关闭</td></tr><tr><td>Qwen3<br>商业版</td><td>qwen-plus、qwen-plus-latest<br>qwen-plus-2025-04-28 及之后的快照版模型<br>qwen-flash<br>qwen-flash-2025-07-28 及之后的快照版模型</td><td>默认关闭，可开启</td></tr></tbody></table>
 
-**千问4**（混合思考模式，**默认开启思考模式**）：qwen4-max、qwen4-35b-a3b。
+<a id="accordion-其他模型"></a>
 
-<a id="qwen3-8"></a>
+其他模型
 
-<a id="qwen3-8-h4"></a>
+<table><thead><tr><th>系列</th><th>模型</th><th>思考模式</th></tr></thead><tbody><tr><td rowspan="2">DeepSeek<br>阿里云百炼</td><td>deepseek-v4.1-flash、deepseek-v4.1-flash-1017<br>deepseek-v4.1-flash-1214、deepseek-v4-pro</td><td>默认开启，可关闭</td></tr><tr><td>deepseek-r1 蒸馏模型</td><td>始终开启</td></tr><tr><td rowspan="2">DeepSeek<br>硅基流动</td><td>siliconflow/deepseek-v3.2<br>siliconflow/deepseek-v3.1-terminus</td><td>默认关闭，可开启</td></tr><tr><td>siliconflow/deepseek-r1-0528</td><td>始终开启</td></tr><tr><td rowspan="2">DeepSeek<br>快手万擎</td><td>vanchin/deepseek-v3.2-think<br>vanchin/deepseek-v3.1-terminus</td><td>默认关闭，可开启</td></tr><tr><td>vanchin/deepseek-r1</td><td>始终开启</td></tr><tr><td rowspan="3">Kimi<br>阿里云百炼</td><td>kimi-k3.1-pro、kimi-k3.1-pro-prime<br>kimi-k3</td><td>默认开启，可关闭</td></tr><tr><td>kimi-k2.6、kimi-k2.5</td><td>默认关闭，可开启</td></tr><tr><td>kimi-k2.7-code</td><td>始终开启</td></tr><tr><td rowspan="2">Kimi<br>月之暗面</td><td>kimi/kimi-k2.6、kimi/kimi-k2.5</td><td>默认开启，可关闭</td></tr><tr><td>kimi/kimi-k3.1-pro、kimi/kimi-k3<br>kimi/kimi-k3.1-pro-highspeed<br>kimi/kimi-k2.7-code<br>kimi/kimi-k2.7-code-highspeed</td><td>始终开启</td></tr><tr><td rowspan="2">GLM</td><td>glm-5.4、glm-5.3</td><td>始终开启</td></tr><tr><td>glm-5.2、glm-5.2-fast-preview、glm-5.1、glm-5</td><td>默认开启，可关闭</td></tr><tr><td>MiniMax<br>阿里云百炼</td><td>MiniMax-M2.5</td><td>始终开启</td></tr><tr><td rowspan="3">MiniMax<br>稀宇科技</td><td>MiniMax/MiniMax-M4<br>MiniMax/MiniMax-M3.1-Flash</td><td>始终开启</td></tr><tr><td>MiniMax/MiniMax-M3</td><td>默认自适应，可关闭</td></tr><tr><td>MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5<br>MiniMax/MiniMax-M2.1</td><td>始终开启</td></tr><tr><td>Stepfun</td><td>stepfun/step-3.7-flash、stepfun/step-5<br>stepfun/step-5-preview</td><td>始终开启</td></tr><tr><td>Ling</td><td>antdigital/Ling-3.1-flash<br>antdigital/ling-3.2-air</td><td>默认开启，可关闭</td></tr><tr><td>Xing</td><td>Xing/Xing4.1-Preview</td><td>默认开启，可关闭</td></tr></tbody></table>
 
-#### Qwen3.8
-
-**千问3.8 Max系列**（混合思考模式，**默认开启思考模式**）：qwen3.8-max、qwen3.8-max-0902
-
-**千问3.8 Flash系列**（混合思考模式，**默认开启思考模式**）：qwen3.8-flash
-
-**千问3.8 开源系列**（混合思考模式，**默认开启思考模式**）：qwen3.8-27b
-
-**千问3.8 开源系列**（**仅支持思考模式**）：qwen3.8-2.4t-a95b
-
-**千问3.8 Omni系列**（混合思考模式，**默认开启思考模式**）：qwen3.8-omni-flash。通过 `reasoning_effort` 调节思考力度，详见[思考模式配置](../omni-modal/qwen-omni.md#bc67a9a2bd2of)。
-
-<a id="qwen3-7"></a>
-
-<a id="qwen3-7-h4"></a>
-
-#### Qwen3.7
-
-**千问3.7 Max系列**（混合思考模式，**默认开启思考模式**）：qwen3.7-max、qwen3.7-max-2026-05-20、qwen3.7-max-2026-06-08
-
-**千问3.7 Max系列**（**仅支持思考模式**）：qwen3.7-max-preview、qwen3.7-max-2026-05-17
-
-**千问3.7 Plus系列**（混合思考模式，**默认开启思考模式**）：qwen3.7-plus、qwen3.7-plus-2026-05-26
-
-**千问3.7 Flash系列**（混合思考模式，**默认开启思考模式**）：qwen3.7-flash、qwen3.7-flash-2026-07-15
-
-<a id="qwen3-6"></a>
-
-<a id="qwen3-6-h4"></a>
-
-#### Qwen3.6
-
-**千问3.6 Plus系列**（混合思考模式，**默认开启思考模式**）：qwen3.6-plus、qwen3.6-plus-2026-04-02
-
-**千问3.6 Flash系列**（混合思考模式，**默认开启思考模式**）：qwen3.6-flash、qwen3.6-flash-2026-04-16
-
-**千问3.6 开源版**：qwen3.6-35b-a3b
-
-<a id="qwen3-5"></a>
-
-<a id="qwen3-5-h4"></a>
-
-#### Qwen3.5
-
--   **商业版**
-    -   **千问3.5 Plus系列**（混合思考模式，**默认开启思考模式**）：qwen3.5-plus、qwen3.5-plus-2026-02-15
-    -   **千问3.5 Flash系列**（混合思考模式，**默认开启思考模式**）：qwen3.5-flash、qwen3.5-flash-2026-02-23
--   **开源版**
-    -   混合思考模式，**默认开启思考模式**：qwen3.5-397b-a17b、 qwen3.5-122b-a10b、qwen3.5-27b、qwen3.5-35b-a3b
-
-<a id="kimi"></a>
-
-<a id="kimi-h4"></a>
-
-#### Kimi
-
--   阿里云百炼部署
-    
-    -   混合思考模式，默认关闭思考模式：kimi-k2.6、kimi-k2.5
-    -   混合思考模式，默认开启思考模式：kimi-k3.1-pro、kimi-k3
-    -   仅思考模式：kimi-k2.7-code
--   月之暗面部署
-    
-    -   混合思考模式，默认开启思考模式：kimi/kimi-k2.6、kimi/kimi-k2.5
-    -   仅思考模式：kimi/kimi-k3.1-pro、kimi/kimi-k3.1-pro-highspeed、kimi/kimi-k3、kimi/kimi-k2.7-code-highspeed、kimi/kimi-k2.7-code
-
-kimi/kimi-k2.6、kimi/kimi-k2.7-code、kimi/kimi-k2.7-code-highspeed 将于 2027 年 1 月 1 日下线。[查看迁移建议](../../../product-updates/release-notes/model-depreciation.md#cn2027jan01h)
-
-<a id="qwen3"></a>
-
-<a id="qwen3-h4"></a>
-
-#### Qwen3
-
--   **千问Plus系列**（混合思考模式，默认不开启思考模式）：qwen-plus、qwen-plus-latest、qwen-plus-2025-04-28 及之后的快照版模型
--   **千问Flash系列**（混合思考模式，默认不开启思考模式）：qwen-flash、qwen-flash-2025-07-28 及之后的快照版模型
-
-<a id="deepseek"></a>
-
-<a id="deepseek-h4"></a>
-
-#### DeepSeek
-
--   阿里云百炼部署
-    
-    -   `deepseek-v4.1-flash-1017` 支持深度思考。
-    -   `deepseek-v4.1-flash-1214` 支持深度思考。
-    -   混合思考模式，默认开启思考模式：deepseek-v4.1-flash、deepseek-v4-pro
-    -   仅思考模式：deepseek-r1蒸馏模型
--   硅基流动部署
-    
-    -   混合思考模式，默认不开启思考模式：siliconflow/deepseek-v3.2、siliconflow/deepseek-v3.1-terminus
-    -   仅思考模式：siliconflow/deepseek-r1-0528
--   快手万擎部署
-    
-    -   混合思考模式，默认不开启思考模式：vanchin/deepseek-v3.2-think、vanchin/deepseek-v3.1-terminus
-    -   仅思考模式：vanchin/deepseek-r1
-
-<a id="glm"></a>
-
-<a id="glm-h4"></a>
-
-#### GLM
-
--   仅思考模式：glm-5.4、glm-5.3
-    
-    > **说明**
-    >
-    > glm-5.4 始终开启思考，不支持关闭。传入 `enable_thinking`\=`false` 会返回 `invalid_parameter_error` 错误。可通过 `reasoning_effort` 参数设置 `low`、`high` 或 `max` 调整思考深度。
-    
--   混合思考模式，默认开启思考模式：glm-5.2、glm-5.2-fast-preview、glm-5.1、glm-5
-    
-
-<a id="minimax"></a>
-
-<a id="minimax-h4"></a>
-
-#### MiniMax
-
--   阿里云百炼部署
-    
-    -   仅思考模式：MiniMax-M2.5
--   稀宇科技部署
-    
-    -   仅思考模式：MiniMax/MiniMax-M4
-        
-        > **说明**
-        >
-        > MiniMax/MiniMax-M4 始终开启思考，不支持关闭。可通过 `reasoning_effort` 参数设置 `low`、`medium`、`high`、`xhigh` 或 `max`，默认值为 `max`。
-        
-    -   仅思考模式：MiniMax/MiniMax-M3.1-Flash
-        
-        > **说明**
-        >
-        > MiniMax/MiniMax-M3.1-Flash 始终开启思考，不支持关闭。可通过 `reasoning_effort` 参数设置 `low`、`medium`、`high`、`xhigh` 或 `max`，默认值为 `max`。
-        
-    -   混合思考模式：MiniMax/MiniMax-M3
-        
-        > **说明**
-        >
-        > MiniMax/MiniMax-M3 通过 `thinking` 参数控制思考模式，取值为 `adaptive`（自适应，默认）或 `disabled`（关闭）。详细用法请参见[MiniMax-稀宇科技](../../use-cases/third-party-model-integration-tutorial/minimax-api-by-minimax.md)。
-        
-    -   仅思考模式：MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1
-        
-
-MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1 将于 2027 年 1 月 1 日下线。[查看迁移建议](../../../product-updates/release-notes/model-depreciation.md#cn2027jan01h)
-
-<a id="stepfun"></a>
-
-<a id="stepfun-h4"></a>
-
-#### Stepfun
-
-仅思考模式：stepfun/step-3.7-flash、stepfun/step-5、stepfun/step-5-preview
-
-<a id="ling"></a>
-
-<a id="ling-h4"></a>
-
-#### Ling
-
-混合思考模式，默认开启思考模式：antdigital/Ling-3.1-flash、antdigital/ling-3.2-air
-
-<a id="xing"></a>
-
-<a id="xing-h4"></a>
-
-#### Xing
-
-混合思考模式，默认开启思考模式：Xing/Xing4.1-Preview
+-   对 glm-5.4 设置 `enable_thinking=false` 会返回 `invalid_parameter_error`。可将 `reasoning_effort` 设为 `low`、`high` 或 `max` 调节思考强度。
+-   MiniMax/MiniMax-M4 和 MiniMax/MiniMax-M3.1-Flash 的 `reasoning_effort` 可设为 `low`、`medium`、`high`、`xhigh` 或 `max`，默认为 `max`。
+-   MiniMax/MiniMax-M3 通过 `thinking` 控制思考模式，可选 `adaptive`（自适应，默认）或 `disabled`（关闭）。详见 [MiniMax-稀宇科技](../../use-cases/third-party-model-integration-tutorial/minimax-api-by-minimax.md)。
+-   kimi/kimi-k2.6、kimi/kimi-k2.7-code、kimi/kimi-k2.7-code-highspeed 将于 2027 年 1 月 1 日下线。[查看迁移建议](../../../product-updates/release-notes/model-depreciation.md#cn2027jan01h)
+-   MiniMax/MiniMax-M2.7、MiniMax/MiniMax-M2.5、MiniMax/MiniMax-M2.1 将于 2027 年 1 月 1 日下线。[查看迁移建议](../../../product-updates/release-notes/model-depreciation.md#cn2027jan01h)
 
 <a id="快速开始"></a>
 
 <a id="0be77a07d89w8"></a>
 
+<a id="h2_demo_deep_thinking"></a>
+
 ## 快速开始
 
-API 使用前提：已[获取与配置 API Key](../../../model-api-reference/preparations/get-api-key.md)并完成[配置API Key到环境变量](https://help.aliyun.com/zh/model-studio/configure-api-key-through-environment-variables)。如果通过SDK调用，需要[安装 OpenAI 或 DashScope SDK](../../../model-api-reference/preparations/install-sdk.md)（DashScope Java SDK需不低于 3.0.0 版本）。
+用 [API Key](https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key) 设置环境变量 `DASHSCOPE_API_KEY`，用同地域的[业务空间 ID](https://bailian.console.aliyun.com/cn-beijing/settings/workspace) 替换 `{WorkspaceId}`。
 
-以下代码以流式调用 qwen4-max 开启思考模式为例。
+<a id="sec-tabs"></a>
 
-<a id="sec-tabs-3"></a>
+<a id="responses"></a>
 
-<a id="openai兼容"></a>
+<a id="responses-h4"></a>
 
-<a id="openai兼容-h4"></a>
-
-#### OpenAI兼容
-
-<a id="sec-tabs-4"></a>
-
-<a id="python"></a>
-
-<a id="python-h4"></a>
-
-#### Python
+#### Responses
 
 <a id="476b0d8764uct"></a>
 
-### 示例代码
-
-<a id="code-block-3"></a>
-
-```python
-from openai import OpenAI
-import os
-
-# 初始化OpenAI客户端
-client = OpenAI(
-    # 如果没有配置环境变量，请用阿里云百炼API Key替换：api_key="sk-xxx"
-    # 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    # 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的配置不同。
-    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-)
-
-messages = [{"role": "user", "content": "你是谁"}]
-
-completion = client.chat.completions.create(
-    model="qwen4-max",  # 您可以按需更换为其它深度思考模型
-    messages=messages,
-    extra_body={"enable_thinking": True},
-    stream=True,
-    stream_options={
-        "include_usage": True
-    },
-)
-
-reasoning_content = ""  # 完整思考过程
-answer_content = ""  # 完整回复
-is_answering = False  # 是否进入回复阶段
-print("\n" + "=" * 20 + "思考过程" + "=" * 20 + "\n")
-
-for chunk in completion:
-    if not chunk.choices:
-        print("\nUsage:")
-        print(chunk.usage)
-        continue
-
-    delta = chunk.choices[0].delta
-
-    # 只收集思考内容
-    if hasattr(delta, "reasoning_content") and delta.reasoning_content is not None:
-        if not is_answering:
-            print(delta.reasoning_content, end="", flush=True)
-        reasoning_content += delta.reasoning_content
-
-    # 收到content，开始进行回复
-    if hasattr(delta, "content") and delta.content:
-        if not is_answering:
-            print("\n" + "=" * 20 + "完整回复" + "=" * 20 + "\n")
-            is_answering = True
-        print(delta.content, end="", flush=True)
-        answer_content += delta.content
-```
-
-<a id="0a46d1b6d1jwu"></a>
-
-### 返回结果
-
-<a id="code-block-4"></a>
-
-```text
-====================思考过程====================
-
-好的，用户问“你是谁”，我需要给出一个准确且友好的回答。首先，我要确认自己的身份，即千问，由阿里巴巴集团旗下的通义实验室研发。接下来，应该说明我的主要功能，比如回答问题、创作文字、逻辑推理等。同时，要保持语气亲切，避免过于技术化，让用户感觉轻松。还要注意不要使用复杂术语，确保回答简洁明了。另外，可能需要加入一些互动元素，邀请用户提问，促进进一步交流。最后，检查是否有遗漏的重要信息，比如我的中文名称“千问”和英文名称“Qwen”，以及所属公司和实验室。确保回答全面且符合用户期望。
-====================完整回复====================
-
-你好！我是千问，是阿里巴巴集团旗下的通义实验室自主研发的超大规模语言模型。我可以回答问题、创作文字、进行逻辑推理、编程等，旨在为用户提供高质量的信息和服务。你可以叫我Qwen，或者直接叫我千问。有什么我可以帮你的吗？
-```
-
-<a id="node-js"></a>
-
-<a id="node-js-h4"></a>
-
-#### Node.js
-
 <a id="aa3379a8a8m8l"></a>
-
-### 示例代码
-
-<a id="code-block-5"></a>
-
-```javascript
-import OpenAI from "openai";
-import process from 'process';
-
-// 初始化 openai 客户端
-const openai = new OpenAI({
-    // 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-    apiKey: process.env.DASHSCOPE_API_KEY, // 从环境变量读取
-    // 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的配置不同。
-    baseURL: 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1'
-});
-
-let reasoningContent = '';
-let answerContent = '';
-let isAnswering = false;
-
-async function main() {
-    try {
-        const messages = [{ role: 'user', content: '你是谁' }];
-        const stream = await openai.chat.completions.create({
-            model: 'qwen4-max',
-            messages,
-            stream: true,
-            enable_thinking: true
-        });
-        console.log('\n' + '='.repeat(20) + '思考过程' + '='.repeat(20) + '\n');
-
-        for await (const chunk of stream) {
-            if (!chunk.choices?.length) {
-                console.log('\nUsage:');
-                console.log(chunk.usage);
-                continue;
-            }
-
-            const delta = chunk.choices[0].delta;
-
-            // 只收集思考内容
-            if (delta.reasoning_content !== undefined && delta.reasoning_content !== null) {
-                if (!isAnswering) {
-                    process.stdout.write(delta.reasoning_content);
-                }
-                reasoningContent += delta.reasoning_content;
-            }
-
-            // 收到content，开始进行回复
-            if (delta.content !== undefined && delta.content) {
-                if (!isAnswering) {
-                    console.log('\n' + '='.repeat(20) + '完整回复' + '='.repeat(20) + '\n');
-                    isAnswering = true;
-                }
-                process.stdout.write(delta.content);
-                answerContent += delta.content;
-            }
-        }
-    } catch (error) {
-        console.error('Error:', error);
-    }
-}
-
-main();
-```
-
-<a id="ea1e31951foc2"></a>
-
-### 返回结果
-
-<a id="code-block-6"></a>
-
-```text
-====================思考过程====================
-
-好的，用户问“你是谁”，我需要回答我的身份。首先，我应该明确说明我是千问，由阿里云开发的超大规模语言模型。接下来，可以提到我的主要功能，比如回答问题、创作文字、逻辑推理等。还要强调我的多语言支持，包括中文和英文，这样用户知道我可以处理不同语言的请求。另外，可能需要解释一下我的应用场景，比如学习、工作和生活中的帮助。不过用户的问题比较直接，可能不需要太详细的信息，保持简洁明了。同时，要确保语气友好，邀请用户进一步提问。检查有没有遗漏的重要信息，比如我的版本或最新更新，但可能用户不需要那么详细。最后，确认回答准确无误，没有错误信息。
-====================完整回复====================
-
-我是千问，是阿里巴巴集团旗下的通义实验室自主研发的超大规模语言模型。我能够回答问题、创作文字、逻辑推理、编程等多种任务，支持中英文等多种语言。如果你有任何问题或需要帮，欢迎随时告诉我！
-```
-
-<a id="http"></a>
-
-<a id="http-h4"></a>
-
-#### HTTP
 
 <a id="8a6ac5c012uov"></a>
 
-### 示例代码
+<a id="code-block"></a>
 
-<a id="sec-tabs-5"></a>
+```python
+import os
+from openai import OpenAI
 
-<a id="curl"></a>
+client = OpenAI(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
 
-<a id="curl-h4"></a>
+stream = client.responses.create(
+    model="qwen4-max",
+    input="计算 137 × 281 + 69 的值，仅输出最终整数。",
+    reasoning={"effort": "low"},
+    store=False,
+    stream=True,
+)
 
-#### curl
-
-<a id="code-block-7"></a>
-
-```bash
-# ======= 重要提示 =======
-# 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-# 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的配置不同。
-# === 执行时请删除该注释 ===
-curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions \
--H "Authorization: Bearer $DASHSCOPE_API_KEY" \
--H "Content-Type: application/json" \
--d '{
-    "model": "qwen4-max",
-    "messages": [
-        {
-            "role": "user",
-            "content": "你是谁"
-        }
-    ],
-    "stream": true,
-    "stream_options": {
-        "include_usage": true
-    },
-    "enable_thinking": true
-}'
+print("思考过程")
+answer_started = False
+for event in stream:
+    if event.type == "response.reasoning_text.delta":
+        print(event.delta, end="", flush=True)
+    elif event.type == "response.output_text.delta":
+        if not answer_started:
+            print("\n答案")
+            answer_started = True
+        print(event.delta, end="", flush=True)
+    elif event.type == "response.completed":
+        print("\n思考 Token 数", event.response.usage.output_tokens_details.reasoning_tokens)
+    elif event.type in ("response.incomplete", "response.failed", "error"):
+        raise RuntimeError(event.type)
 ```
 
-<a id="3434f14720siq"></a>
+<a id="dashscope"></a>
 
-### 返回结果
-
-以下为 `qwen3.8-max` 的返回示例，用于说明响应字段。
-
-<a id="code-block-8"></a>
-
-```json
-data: {"choices":[{"delta":{"content":null,"role":"assistant","reasoning_content":""},"index":0,"logprobs":null,"finish_reason":null}],"object":"chat.completion.chunk","usage":null,"created":1745485391,"system_fingerprint":null,"model":"qwen3.8-max","id":"chatcmpl-e2edaf2c-8aaf-9e54-90e2-b21dd5045503"}
-
-.....
-
-data: {"choices":[{"finish_reason":"stop","delta":{"content":"","reasoning_content":null},"index":0,"logprobs":null}],"object":"chat.completion.chunk","usage":null,"created":1745485391,"system_fingerprint":null,"model":"qwen3.8-max","id":"chatcmpl-e2edaf2c-8aaf-9e54-90e2-b21dd5045503"}
-
-data: {"choices":[],"object":"chat.completion.chunk","usage":{"prompt_tokens":10,"completion_tokens":360,"total_tokens":370,"completion_tokens_details":{"reasoning_tokens":286}},"created":1745485391,"system_fingerprint":null,"model":"qwen3.8-max","id":"chatcmpl-e2edaf2c-8aaf-9e54-90e2-b21dd5045503"}
-
-data: [DONE]
-```
-
-<a id="dashscope-2"></a>
-
-<a id="dashscope-2-h4"></a>
+<a id="dashscope-h4"></a>
 
 #### DashScope
 
-> Qwen3.5 系列的 DashScope API采用多模态接口，以下示例会报错 `url error` ，调用方式请参见 [开启/关闭思考模式](vision.md#bc67a9a2bd2of) 。
-
-<a id="sec-tabs-6"></a>
-
-<a id="python-2"></a>
-
-<a id="python-2-h4"></a>
-
-#### Python
+> Qwen3.5 系列须使用多模态接口。若遇到 `url error`，请参见[模型与调用接口不匹配或 SDK 版本过低](../../../model-api-reference/preparations/error-code.md#error_url)。
 
 <a id="ed8257af27xad"></a>
 
-### 示例代码
+<a id="4ac031f0676c1"></a>
 
-<a id="code-block-9"></a>
+<a id="e93608c894qfe"></a>
+
+<a id="fig-code-group"></a>
+
+<a id="fig-code-group-python-tab"></a>
+
+Python
+
+<a id="code-code-group-python"></a>
 
 ```python
 import os
@@ -568,7 +138,7 @@ client = dashscope.Client(
     region="cn-beijing",
 )
 
-messages = [{"role": "user", "content": [{"text": "你是谁？"}]}]
+messages = [{"role": "user", "content": [{"text": "计算 137 × 281 + 69 的值，仅输出最终整数。"}]}]
 
 completion = client.multimodal.chat.create(
     # 可按需更换为其它深度思考模型
@@ -615,39 +185,14 @@ for chunk in completion:
 # print(f"{answer_content}")
 ```
 
-<a id="ba3b8246a48qv"></a>
+<a id="fig-code-group-java-tab"></a>
 
-### 返回结果
+Java
 
-<a id="code-block-10"></a>
-
-```text
-====================思考过程====================
-好的，用户问：“你是谁？”我需要回答这个问题。首先，我要明确自己的身份，即千问，由阿里云开发的超大规模语言模型。接下来，要说明我的功能和用途，比如回答问题、创作文字、逻辑推理等。同时，要强调我的目标是成为用户的得力助手，提供帮助和支持。
-
-在表达时，要保持口语化，避免使用专业术语或复杂句式。可以加入一些亲切的语气词，比如“你好呀～”，让对话更自然。另外，要确保信息准确，不遗漏关键点，比如我的开发者、主要功能和使用场景。
-
-还要考虑用户可能的后续问题，比如具体的应用例子或技术细节，所以在回答中可以适当埋下伏笔，引导用户进一步提问。例如，提到“无论是日常生活的疑问还是专业领域的问题，我都能尽力提供帮助”，这样既全面又开放。
-
-最后，检查回答是否流畅，有没有重复或冗余的信息，确保简洁明了。同时，保持友好和专业的平衡，让用户感受到既亲切又可靠。
-====================完整回复====================
-你好呀～我是千问，是阿里云开发的一款超大规模语言模型。我能够回答问题、创作文字、进行逻辑推理、编程等等，旨在为用户提供帮助和支持。无论是日常生活的疑问还是专业领域的问题，我都能尽力提供帮助。有什么我可以帮你的吗？
-```
-
-<a id="java"></a>
-
-<a id="java-h4"></a>
-
-#### Java
-
-<a id="4ac031f0676c1"></a>
-
-### 示例代码
-
-<a id="code-block-11"></a>
+<a id="code-code-group-java"></a>
 
 ```java
-// DashScope Java SDK 3.x（不低于 3.0.0）
+// DashScope Java SDK 3.0.0 或更高版本
 import java.util.Collections;
 import java.util.List;
 import com.alibaba.dashscope.DashScopeClient;
@@ -706,7 +251,7 @@ public class Main {
                 .region("cn-beijing")
                 .build()) {
             List<MultimodalMessage> messages = Collections.singletonList(
-                    MultimodalMessage.user(Collections.singletonList(ContentPart.text("你是谁？"))));
+                    MultimodalMessage.user(Collections.singletonList(ContentPart.text("计算 137 × 281 + 69 的值，仅输出最终整数。"))));
             // 流式输出默认为增量模式：每个数据块仅包含新生成的内容。
             try (ResponseStream<MultimodalChatChunk> responses = client.multimodal().chat().createStreaming(
                     MultimodalChatCreateParams.builder()
@@ -734,44 +279,11 @@ public class Main {
 }
 ```
 
-<a id="24452535a8371"></a>
+<a id="fig-code-group-curl-tab"></a>
 
-### 返回结果
+curl
 
-<a id="code-block-12"></a>
-
-```text
-====================思考过程====================
-好的，用户问“你是谁？”，我需要根据之前的设定来回答。首先，我的角色是千问，阿里巴巴集团旗下的超大规模语言模型。要保持口语化，简洁易懂。
-
-用户可能刚接触我，或者想确认我的身份。应该先直接回答我是谁，然后简要说明我的功能和用途，比如回答问题、创作文字、编程等。还要提到支持多语言，这样用户知道我可以处理不同语言的需求。
-
-另外，根据指导方针，要保持拟人性，所以语气要友好，可能用表情符号增加亲切感。同时，可能需要引导用户进一步提问或使用我的功能，比如问他们需要什么帮助。
-
-需要注意不要使用复杂术语，避免冗长。检查是否有遗漏的关键点，比如多语言支持和具体能力。确保回答符合所有要求，包括口语化和简洁。
-====================完整回复====================
-你好！我是千问，阿里巴巴集团旗下的超大规模语言模型。我能够回答问题、创作文字，比如写故事、写公文、写邮件、写剧本、逻辑推理、编程等，还能表达观点，玩游戏等。我熟练掌握多种语言，包括但不限于中文、英文、德语、法语、西班牙语等。有什么需要我帮忙的吗？
-```
-
-<a id="http-2"></a>
-
-<a id="http-2-h4"></a>
-
-#### HTTP
-
-<a id="e93608c894qfe"></a>
-
-### 示例代码
-
-<a id="sec-tabs-7"></a>
-
-<a id="curl-2"></a>
-
-<a id="curl-2-h4"></a>
-
-#### curl
-
-<a id="code-block-13"></a>
+<a id="code-code-group-curl"></a>
 
 ```bash
 # ======= 重要提示 =======
@@ -788,7 +300,7 @@ curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services
         "messages":[
             {
                 "role": "user",
-                "content": [{"text": "你是谁？"}]
+                "content": [{"text": "计算 137 × 281 + 69 的值，仅输出最终整数。"}]
             }
         ]
     },
@@ -800,339 +312,120 @@ curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services
 }'
 ```
 
+<a id="0a46d1b6d1jwu"></a>
+
+<a id="ea1e31951foc2"></a>
+
+<a id="3434f14720siq"></a>
+
+<a id="ba3b8246a48qv"></a>
+
+<a id="24452535a8371"></a>
+
 <a id="1e0bfae0c9vk1"></a>
 
-### 返回结果
-
-<a id="code-block-14"></a>
+<a id="code-block-2"></a>
 
 ```text
-id:1
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"嗯","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":14,"input_tokens":11,"output_tokens":3},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
+思考过程
+137 × 281 = 137 × 280 + 137 = 38497
+38497 + 69 = 38566
 
-id:2
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"，","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":15,"input_tokens":11,"output_tokens":4},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:3
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"用户","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":16,"input_tokens":11,"output_tokens":5},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:4
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"问","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":17,"input_tokens":11,"output_tokens":6},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:5
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"“","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":18,"input_tokens":11,"output_tokens":7},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-......
-
-id:358
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"帮助","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":373,"input_tokens":11,"output_tokens":362},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:359
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"，","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":374,"input_tokens":11,"output_tokens":363},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:360
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"欢迎","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":375,"input_tokens":11,"output_tokens":364},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:361
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"随时","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":376,"input_tokens":11,"output_tokens":365},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:362
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"告诉我","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":377,"input_tokens":11,"output_tokens":366},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:363
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"！","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":378,"input_tokens":11,"output_tokens":367},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:364
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"","role":"assistant"},"finish_reason":"stop"}]},"usage":{"total_tokens":378,"input_tokens":11,"output_tokens":367},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
+答案
+38566
 ```
 
 <a id="核心能力"></a>
 
 <a id="f8de8e9a49ucb"></a>
 
+<a id="8fa1d9d3a7jxk"></a>
+
 ## 核心能力
 
-<a id="切换思考-非思考模式"></a>
+<a id="关闭思考"></a>
 
 <a id="5a3fefa9786lt"></a>
 
-### 切换思考/非思考模式
+### 关闭思考
 
-启用思考模式可提升回复质量，但会增加响应延迟和 Token 消耗。使用混合思考模式的模型时，可根据问题复杂度动态切换，无需更换模型：
+对于混合思考模型，修改[快速开始](#0be77a07d89w8)中的以下参数即可关闭思考。
 
--   简单任务（日常聊天、简单问答）：将`enable_thinking`设为`false`关闭思考；
--   复杂任务（逻辑推理、代码生成、数学解答）：将`enable_thinking`设为`true`开启思考。
+<a id="sec-tabs-2"></a>
 
-<a id="sec-tabs-8"></a>
+<a id="responses-2"></a>
 
-<a id="openai兼容-2"></a>
+<a id="responses-2-h4"></a>
 
-<a id="openai兼容-2-h4"></a>
-
-#### OpenAI兼容
-
-> **重要**
->
-> `enable_thinking`非 OpenAI 标准参数，若使用 OpenAI Python SDK请通过 `extra_body`传入，Node.js SDK中作为顶层参数传入。
-
-<a id="sec-tabs-9"></a>
-
-<a id="python-3"></a>
-
-<a id="python-3-h4"></a>
-
-#### Python
+#### Responses
 
 <a id="0f2b6b7fcalv1"></a>
 
-### 示例代码
-
-<a id="code-block-15"></a>
-
-```python
-from openai import OpenAI
-import os
-
-# 初始化OpenAI客户端
-client = OpenAI(
-    # 如果没有配置环境变量，请用阿里云百炼API Key替换：api_key="sk-xxx"
-    # 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    # 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的配置不同。
-    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-)
-
-messages = [{"role": "user", "content": "你是谁"}]
-completion = client.chat.completions.create(
-    model="qwen4-max",
-    messages=messages,
-    # 通过 extra_body 设置 enable_thinking 开启思考过程
-    extra_body={"enable_thinking": True},
-    stream=True,
-    stream_options={
-        "include_usage": True
-    },
-)
-
-reasoning_content = ""  # 完整思考过程
-answer_content = ""  # 完整回复
-is_answering = False  # 是否进入回复阶段
-print("\n" + "=" * 20 + "思考过程" + "=" * 20 + "\n")
-
-for chunk in completion:
-    if not chunk.choices:
-        print("\n" + "=" * 20 + "Token 消耗" + "=" * 20 + "\n")
-        print(chunk.usage)
-        continue
-
-    delta = chunk.choices[0].delta
-
-    # 只收集思考内容
-    if hasattr(delta, "reasoning_content") and delta.reasoning_content is not None:
-        if not is_answering:
-            print(delta.reasoning_content, end="", flush=True)
-        reasoning_content += delta.reasoning_content
-
-    # 收到content，开始进行回复
-    if hasattr(delta, "content") and delta.content:
-        if not is_answering:
-            print("\n" + "=" * 20 + "完整回复" + "=" * 20 + "\n")
-            is_answering = True
-        print(delta.content, end="", flush=True)
-        answer_content += delta.content
-```
-
-<a id="20bbe18d4apdz"></a>
-
-### 返回结果
-
-<a id="code-block-16"></a>
-
-```text
-====================思考过程====================
-
-嗯，用户问“你是谁”，我需要先确定他们想知道什么。可能他们第一次接触我，或者想确认我的身份。我应该先介绍自己是千问，由通义实验室研发。然后要说明我的功能，比如回答问题、创作文字、编程等，这样用户了解我能提供什么帮助。还要提到我支持多种语言，这样国际用户也会知道他们可以用不同语言交流。最后保持友好，邀请他们提问，这样可以促进进一步互动。要注意简洁明了，避免技术术语太多，让用户容易理解。可能用户需要的是快速了解我的能力，所以重点放在功能和用途上。还要检查有没有遗漏的信息，比如是否要提到阿里巴巴集团，或者更多技术细节。不过用户可能只需要基本的信息，不需要太深入。确保回答友好且专业，同时鼓励用户继续提问。
-====================完整回复====================
-
-我是千问，由通义实验室研发的超大规模语言模型。我可以帮助你回答问题、创作文字、编程、表达观点等，支持多语言交流。有什么需要我帮忙的吗？
-====================Token 消耗====================
-
-CompletionUsage(completion_tokens=221, prompt_tokens=10, total_tokens=231, completion_tokens_details=CompletionTokensDetails(accepted_prediction_tokens=None, audio_tokens=None, reasoning_tokens=172, rejected_prediction_tokens=None), prompt_tokens_details=PromptTokensDetails(audio_tokens=None, cached_tokens=0))
-```
-
-<a id="node-js-2"></a>
-
-<a id="node-js-2-h4"></a>
-
-#### Node.js
-
 <a id="504bfa803c59y"></a>
-
-### 示例代码
-
-<a id="code-block-17"></a>
-
-```javascript
-import OpenAI from "openai";
-import process from 'process';
-
-// 初始化OpenAI客户端
-const openai = new OpenAI({
-    // 如果没有配置环境变量，请用阿里云百炼API Key替换：apiKey: "sk-xxx"
-    // 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-    apiKey: process.env.DASHSCOPE_API_KEY,
-    // 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的配置不同。
-    baseURL: 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1'
-});
-
-let reasoningContent = ''; // 完整思考过程
-let answerContent = ''; // 完整回复
-let isAnswering = false; // 是否进入回复阶段
-
-async function main() {
-    try {
-        const messages = [{ role: 'user', content: '你是谁' }];
-
-        const stream = await openai.chat.completions.create({
-            model: 'qwen4-max',
-            messages,
-            // 注意：在 Node.js SDK，enable_thinking 这样的非标准参数作为顶层属性传递的，无需放在 extra_body 中
-            enable_thinking: true,
-            stream: true,
-            stream_options: {
-                include_usage: true
-            },
-        });
-
-        console.log('\n' + '='.repeat(20) + '思考过程' + '='.repeat(20) + '\n');
-
-        for await (const chunk of stream) {
-            if (!chunk.choices?.length) {
-                console.log('\n' + '='.repeat(20) + 'Token 消耗' + '='.repeat(20) + '\n');
-                console.log(chunk.usage);
-                continue;
-            }
-
-            const delta = chunk.choices[0].delta;
-
-            // 只收集思考内容
-            if (delta.reasoning_content !== undefined && delta.reasoning_content !== null) {
-                if (!isAnswering) {
-                    process.stdout.write(delta.reasoning_content);
-                }
-                reasoningContent += delta.reasoning_content;
-            }
-
-            // 收到content，开始进行回复
-            if (delta.content !== undefined && delta.content) {
-                if (!isAnswering) {
-                    console.log('\n' + '='.repeat(20) + '完整回复' + '='.repeat(20) + '\n');
-                    isAnswering = true;
-                }
-                process.stdout.write(delta.content);
-                answerContent += delta.content;
-            }
-        }
-    } catch (error) {
-        console.error('Error:', error);
-    }
-}
-
-main();
-```
-
-<a id="afb225cc29u3t"></a>
-
-### 返回结果
-
-<a id="code-block-18"></a>
-
-```text
-====================思考过程====================
-
-嗯，用户问“你是谁”，我需要先确定他们想知道什么。可能他们第一次接触我，或者想确认我的身份。我应该先介绍自己的名字和身份，比如千问，英文名Qwen。然后说明我是阿里巴巴集团旗下的通义实验室自主研发的超大规模语言模型。接下来要提到我的功能，比如回答问题、创作文字、编程、表达观点等，这样用户能了解我的用途。还要提到我支持多语言，这样国际用户会觉得有用。最后邀请他们提问，保持友好和开放的态度。注意用简洁易懂的语言，避免技术术语太多。可能用户需要帮助，或者只是好奇，所以回应要亲切，鼓励他们进一步互动。另外，可能需要考虑用户是否有更深层的需求，比如测试我的能力或者寻找特定帮助，但初次回答还是以基本信息和引导为主。保持口语化，不用复杂句子，让信息传达更有效。
-====================完整回复====================
-
-你好！我是千问，英文名Qwen，是阿里巴巴集团旗下的通义实验室自主研发的超大规模语言模型。我可以帮助你回答问题、创作文字（比如写故事、写公文、写邮件、写剧本等）、进行逻辑推理、编程，甚至表达观点和玩游戏。我支持多种语言，包括但不限于中文、英文、德语、法语、西班牙语等。
-
-如果你有任何问题或需要帮助，随时告诉我！
-====================Token 消耗====================
-
-{
-  prompt_tokens: 10,
-  completion_tokens: 288,
-  total_tokens: 298,
-  completion_tokens_details: { reasoning_tokens: 188 },
-  prompt_tokens_details: { cached_tokens: 0 }
-}
-```
-
-<a id="http-3"></a>
-
-<a id="http-3-h4"></a>
-
-#### HTTP
 
 <a id="9296838816y68"></a>
 
-### 示例代码
+<a id="20bbe18d4apdz"></a>
 
-<a id="sec-tabs-10"></a>
+<a id="afb225cc29u3t"></a>
 
-<a id="curl-3"></a>
+<a id="code-block-3"></a>
 
-<a id="curl-3-h4"></a>
-
-#### curl
-
-<a id="code-block-19"></a>
-
-```bash
-# ======= 重要提示 =======
-# 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-# 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的配置不同。
-# === 执行时请删除该注释 ===
-curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions \
--H "Authorization: Bearer $DASHSCOPE_API_KEY" \
--H "Content-Type: application/json" \
--d '{
-    "model": "qwen4-max",
-    "messages": [
-        {
-            "role": "user",
-            "content": "你是谁"
-        }
-    ],
-    "stream": true,
-    "stream_options": {
-        "include_usage": true
-    },
-    "enable_thinking": true
-}'
+```python
+reasoning={"effort": "none"},
 ```
+
+要重新开启思考，将 `none` 改为模型支持的[思考强度档位](#reasoning-effort)。
+
+<a id="dashscope-2"></a>
+
+<a id="dashscope-2-h4"></a>
+
+#### DashScope
+
+<a id="fbd4f30ff2lyr"></a>
+
+<a id="c1a078ac98toz"></a>
+
+<a id="d7b4e7164300j"></a>
+
+<a id="81dc6a7769h34"></a>
+
+<a id="adea09a017k6l"></a>
+
+<a id="f64c0e57dfnap"></a>
+
+<a id="code-block-4"></a>
+
+```python
+enable_thinking=False,
+```
+
+Java 使用 `.enableThinking(false)`，HTTP 请求在 `parameters` 中设置 `"enable_thinking": false`。
+
+<a id="设置思考强度"></a>
+
+<a id="reasoning-effort"></a>
+
+### 设置思考强度
+
+简单任务可降低思考强度以缩短响应时间。多步推理任务可提高思考强度，但可能消耗更多 Token。
+
+<a id="sec-tabs-3"></a>
+
+<a id="responses-3"></a>
+
+<a id="responses-3-h4"></a>
+
+#### Responses
+
+<a id="code-block-5"></a>
+
+```python
+reasoning={"effort": "high"},
+```
+
+各模型的档位映射和默认值见 [`reasoning.effort`](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md#f8eeeafac1c22)。
 
 <a id="dashscope-3"></a>
 
@@ -1140,363 +433,36 @@ curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/
 
 #### DashScope
 
-> Qwen3.5 系列的 DashScope API采用多模态接口，以下示例会报错 `url error` ，调用方式请参见 [开启/关闭思考模式](vision.md#bc67a9a2bd2of) 。
-
-<a id="sec-tabs-11"></a>
-
-<a id="python-4"></a>
-
-<a id="python-4-h4"></a>
-
-#### Python
-
-<a id="fbd4f30ff2lyr"></a>
-
-### 示例代码
-
-<a id="code-block-20"></a>
+<a id="code-block-6"></a>
 
 ```python
-import os
-import dashscope
-
-# 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的region取值不同。
-client = dashscope.Client(
-    # 如果没有配置环境变量，请用阿里云百炼API Key替换：api_key="sk-xxx"
-    # 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    workspace="{WorkspaceId}",
-    region="cn-beijing",
-)
-
-# 初始化请求参数
-messages = [{"role": "user", "content": [{"text": "你是谁？"}]}]
-
-completion = client.multimodal.chat.create(
-    model="qwen4-max",
-    messages=messages,
-    enable_thinking=True,  # 开启思考过程
-    stream=True,           # 开启流式输出（流式输出默认为增量模式）
-)
-
-reasoning_content = ""  # 完整思考过程
-answer_content = ""     # 完整回复
-is_answering = False    # 是否进入回复阶段
-
-print("\n" + "=" * 20 + "思考过程" + "=" * 20 + "\n")
-
-for chunk in completion:
-    delta = chunk.choices[0].delta
-
-    # 只收集思考内容
-    if delta.reasoning_content:
-        if not is_answering:
-            print(delta.reasoning_content, end="", flush=True)
-        reasoning_content += delta.reasoning_content
-
-    # 收到 content，开始进行回复
-    if delta.content:
-        if not is_answering:
-            print("\n" + "=" * 20 + "完整回复" + "=" * 20 + "\n")
-            is_answering = True
-        print(delta.content, end="", flush=True)
-        answer_content += delta.content
-
-print("\n" + "=" * 20 + "Token 消耗" + "=" * 20 + "\n")
-print(chunk.usage)
-# 循环结束后，reasoning_content 和 answer_content 变量中包含了完整的内容
-# 您可以在这里根据需要进行后续处理
-# print(f"\n\n完整思考过程:\n{reasoning_content}")
-# print(f"\n完整回复:\n{answer_content}")
+parameters={"reasoning_effort": "high"},
 ```
 
-<a id="c1a078ac98toz"></a>
+建议不要同时设置 `reasoning_effort` 和 `thinking_budget`，否则可能导致请求失败。
 
-### 返回结果
+各模型的档位映射和默认值见 [`reasoning_effort`](../../../model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md#2a1c410015otp)。
 
-<a id="code-block-21"></a>
-
-```text
-====================思考过程====================
-
-嗯，用户问“你是谁？”，我需要先确定他们想知道什么。可能他们第一次接触我，或者想确认我的身份。首先，我应该介绍自己的名字，千问，然后说明我是通义实验室研发的超大规模语言模型。接下来，可能需要解释我的功能，比如回答问题、创作文字、编程等，这样用户能了解我的用途。还要提到我支持多种语言，这样国际用户也能知道他们可以用不同语言交流。最后，保持友好，邀请他们提问，这样能促进进一步的互动。要注意用简洁易懂的语言，避免技术术语太多，让用户容易理解。可能用户有更深层的需求，比如测试我的能力，或者寻找帮助，所以提供具体的例子会更好，比如写故事、写公文、写邮件等。还要确保回答结构清晰，分点说明功能，但可能不需要用项目符号，而是自然过渡。另外，要强调我是AI助手，没有个人意识，所有回答都基于训练数据，这样避免误解。可能需要检查有没有遗漏的重要信息，比如多模态能力，或者最新的更新，但根据之前的回复，可能不需要太深入。总之，回答要全面但简洁，友好且有帮助，让用户感到被理解和支持。
-====================完整回复====================
-
-我是千问，阿里巴巴集团旗下的通义实验室自主研发的超大规模语言模型。我可以帮助你：
-
-1. **回答问题**：无论是学术问题、常识问题还是专业领域问题，我都可以尝试为你解答。
-2. **创作文字**：写故事、写公文、写邮件、写剧本等，我都可以帮你完成。
-3. **逻辑推理**：我可以帮助你进行逻辑推理和解决问题。
-4. **编程**：我可以理解并生成多种编程语言的代码。
-5. **多语言支持**：我支持多种语言，包括但不限于中文、英文、德语、法语、西班牙语等。
-
-如果你有任何问题或需要帮助，随时告诉我！
-====================Token 消耗====================
-
-{"input_tokens": 11, "output_tokens": 405, "total_tokens": 416, "output_tokens_details": {"reasoning_tokens": 256}, "prompt_tokens_details": {"cached_tokens": 0}}
-```
-
-<a id="java-2"></a>
-
-<a id="java-2-h4"></a>
-
-#### Java
-
-<a id="d7b4e7164300j"></a>
-
-### 示例代码
-
-<a id="code-block-22"></a>
-
-```java
-// DashScope Java SDK 3.x（不低于 3.0.0）
-import java.util.Collections;
-import java.util.List;
-import com.alibaba.dashscope.DashScopeClient;
-import com.alibaba.dashscope.errors.DashScopeException;
-import com.alibaba.dashscope.types.common.ResponseStream;
-import com.alibaba.dashscope.types.multimodal.ContentPart;
-import com.alibaba.dashscope.types.multimodal.MultimodalChatChunk;
-import com.alibaba.dashscope.types.multimodal.MultimodalChatCreateParams;
-import com.alibaba.dashscope.types.multimodal.MultimodalChoice;
-import com.alibaba.dashscope.types.multimodal.MultimodalMessage;
-import com.alibaba.dashscope.types.multimodal.MultimodalOutputMessage;
-
-public class Main {
-    private static StringBuilder reasoningContent = new StringBuilder();
-    private static StringBuilder finalContent = new StringBuilder();
-    private static boolean isFirstPrint = true;
-
-    private static void handleMultimodalChatChunk(MultimodalChatChunk chunk) {
-        MultimodalChoice choice = chunk.firstChoice();
-        // 判断choice与消息是否存在
-        if (choice == null || choice.getMessage() == null) {
-            return;
-        }
-        MultimodalOutputMessage message = choice.getMessage();
-        // 思考内容（流式输出默认为增量模式：每个数据块仅包含新生成的内容）
-        String reasoning = message.getReasoningContent() == null ? "" : message.getReasoningContent();
-        // 回复内容
-        String content = message.text() == null ? "" : message.text();
-
-        if (!reasoning.isEmpty()) {
-            reasoningContent.append(reasoning);
-            if (isFirstPrint) {
-                System.out.println("====================思考过程====================");
-                isFirstPrint = false;
-            }
-            System.out.print(reasoning);
-        }
-
-        if (!content.isEmpty()) {
-            finalContent.append(content);
-            if (!isFirstPrint) {
-                System.out.println("\n====================完整回复====================");
-                isFirstPrint = true;
-            }
-            System.out.print(content);
-        }
-    }
-
-    public static void main(String[] args) {
-        // 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的region取值不同。
-        try (DashScopeClient client = DashScopeClient.builder()
-                // 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-                // 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：.apiKey("sk-xxx")
-                .apiKey(System.getenv("DASHSCOPE_API_KEY"))
-                .workspace("{WorkspaceId}")
-                .region("cn-beijing")
-                .build()) {
-            List<MultimodalMessage> messages = Collections.singletonList(
-                    MultimodalMessage.user(Collections.singletonList(ContentPart.text("你是谁？"))));
-            // 流式输出默认为增量模式：每个数据块仅包含新生成的内容。
-            try (ResponseStream<MultimodalChatChunk> responses = client.multimodal().chat().createStreaming(
-                    MultimodalChatCreateParams.builder()
-                            .model("qwen4-max")
-                            .messages(messages)
-                            .enableThinking(true)
-                            .build())) {
-                for (MultimodalChatChunk chunk : responses) {
-                    handleMultimodalChatChunk(chunk);
-                }
-            }
-//             打印最终结果
-//            if (reasoningContent.length() > 0) {
-//                System.out.println("\n====================完整回复====================");
-//                System.out.println(finalContent.toString());
-//            }
-        } catch (DashScopeException e) {
-            // SDK 3.x 调用失败抛出 DashScopeException，自带错误码、HTTP 状态码与请求 ID，便于排障
-            System.err.println("调用失败: code=" + e.getCode()
-                    + ", HTTP状态码=" + e.getStatusCode()
-                    + ", 请求ID=" + e.getRequestId());
-        }
-        System.exit(0);
-    }
-}
-```
-
-<a id="81dc6a7769h34"></a>
-
-### 返回结果
-
-<a id="code-block-23"></a>
-
-```text
-====================思考过程====================
-嗯，用户问“你是谁？”，我需要先确定他们想了解什么。可能他们想知道我的身份，或者是在测试我的反应。首先，我应该明确回答我是千问，阿里巴巴集团旗下的超大规模语言模型。然后，可能需要简要介绍我的功能，比如回答问题、创作文字、编程等，这样用户能了解我的用途。还要提到我支持多种语言，这样国际用户也会知道他们可以用不同语言交流。最后，保持友好，邀请他们提问，这样他们会觉得亲切，愿意继续互动。要注意回答不要太长，但信息要全面。可能用户还有后续问题，比如我的技术细节或者使用场景，但初次回答应该简洁明了。确保没有使用专业术语，让所有用户都能理解。检查有没有遗漏的重要信息，比如多语言支持和具体功能例子。好的，这样应该能覆盖用户的需求了。
-====================完整回复====================
-我是千问，阿里巴巴集团旗下的超大规模语言模型。我能够回答问题、创作文字（如写故事、写公文、写邮件、写剧本等）、进行逻辑推理、编程、表达观点、玩游戏等，支持多语言交流，包括但不限于中文、英文、德语、法语、西班牙语等。如果你有任何问题或需要帮助，欢迎随时告诉我！
-```
-
-<a id="http-4"></a>
-
-<a id="http-4-h4"></a>
-
-#### HTTP
-
-<a id="adea09a017k6l"></a>
-
-### 示例代码
-
-<a id="sec-tabs-12"></a>
-
-<a id="curl-4"></a>
-
-<a id="curl-4-h4"></a>
-
-#### curl
-
-<a id="code-block-24"></a>
-
-```bash
-# ======= 重要提示 =======
-# 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-# 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的配置不同。
-# === 执行时请删除该注释 ===
-curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation" \
--H "Authorization: Bearer $DASHSCOPE_API_KEY" \
--H "Content-Type: application/json" \
--H "X-DashScope-SSE: enable" \
--d '{
-    "model": "qwen4-max",
-    "input":{
-        "messages":[
-            {
-                "role": "user",
-                "content": [{"text": "你是谁？"}]
-            }
-        ]
-    },
-    "parameters":{
-        "enable_thinking": true,
-        "incremental_output": true,
-        "result_format": "message"
-    }
-}'
-```
-
-<a id="f64c0e57dfnap"></a>
-
-### 返回结果
-
-<a id="code-block-25"></a>
-
-```text
-id:1
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"嗯","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":14,"input_tokens":11,"output_tokens":3},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:2
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"，","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":15,"input_tokens":11,"output_tokens":4},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:3
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"用户","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":16,"input_tokens":11,"output_tokens":5},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:4
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"问","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":17,"input_tokens":11,"output_tokens":6},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:5
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"“","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":18,"input_tokens":11,"output_tokens":7},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-......
-
-id:358
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"帮助","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":373,"input_tokens":11,"output_tokens":362},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:359
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"，","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":374,"input_tokens":11,"output_tokens":363},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:360
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"欢迎","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":375,"input_tokens":11,"output_tokens":364},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:361
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"随时","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":376,"input_tokens":11,"output_tokens":365},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:362
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"告诉我","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":377,"input_tokens":11,"output_tokens":366},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:363
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"！","reasoning_content":"","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":378,"input_tokens":11,"output_tokens":367},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-
-id:364
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"","role":"assistant"},"finish_reason":"stop"}]},"usage":{"total_tokens":378,"input_tokens":11,"output_tokens":367},"request_id":"25d58c29-c47b-9e8d-a0f1-d6c309ec58b1"}
-```
-
-此外，**Qwen3 开源版混合思考模型以及 qwen-plus-2025-04-28 模型**支持通过提示词动态控制思考模式。`enable_thinking`为`true`时，在提示词中加入`/no_think`可关闭思考；多轮对话中如需重新开启，在最新提示词中加入`/think`即可。模型始终遵循最新的`/think`或`/no_think`指令。
-
-<a id="限制思考长度"></a>
+<a id="token-预算"></a>
 
 <a id="e7c0002fe4meu"></a>
 
-### 限制思考长度
+### Token 预算
 
-深度思考模型有时会生成冗长的推理过程，增加等待时间并消耗更多 Token。通过 `thinking_budget` 参数可设置推理过程的最大 Token 数，超过限制后模型立即输出回复。kimi-k3.1-pro 和 kimi-k3 不支持该参数，不能通过它限制思考长度。
+<a id="sec-tabs-4"></a>
 
-支持的模型及各模型的默认值，请参见 [Chat Completions 参数说明](../../../model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md#afcd41d2b57zf) 和 [DashScope 参数说明](../../../model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md#2a1c410015otp)。
+<a id="responses-4"></a>
 
-以下仅列出关键参数，完整的流式调用代码请参见[快速开始](#0be77a07d89w8)。
+<a id="responses-4-h4"></a>
 
-<a id="sec-tabs-13"></a>
+#### Responses
 
-<a id="openai兼容-3"></a>
+用 `max_output_tokens` 设置输出上限。思考 Token [是否计入上限](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md#f8eeeafac1c22)取决于模型，无法单独限制思考长度。达到上限时，响应状态为 `incomplete`，回复可能被截断。如果思考用完了全部预算，则不会返回答案。
 
-<a id="openai兼容-3-h4"></a>
-
-#### OpenAI兼容
-
-<a id="code-block-26"></a>
+<a id="code-block-7"></a>
 
 ```python
-completion = client.chat.completions.create(
-    model="qwen4-max",
-    messages=messages,
-    # thinking_budget 设置思考过程的最大 Token 数
-    extra_body={"enable_thinking": True, "thinking_budget": 50},
-    stream=True,
-)
+max_output_tokens=2048,
 ```
 
 <a id="dashscope-4"></a>
@@ -1505,360 +471,68 @@ completion = client.chat.completions.create(
 
 #### DashScope
 
-<a id="code-block-27"></a>
+`thinking_budget` 只限制思考 Token 数。达到上限后，模型开始生成回复。kimi-k3.1-pro 和 kimi-k3 不支持该参数，deepseek-v4.1-flash 会忽略该参数。参见[支持的模型和默认值](../../../model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md#2a1c410015otp)。
+
+<a id="code-block-8"></a>
 
 ```python
-completion = client.multimodal.chat.create(
-    model="qwen4-max",
-    messages=messages,
-    enable_thinking=True,
-    # thinking_budget 设置思考过程的最大 Token 数
-    thinking_budget=50,
-    stream=True,
-)
+thinking_budget=500,
 ```
 
 <a id="传递思考过程"></a>
 
 <a id="jln7docdq5et5"></a>
 
-### 传递思考过程
-
-kimi-k3.1-pro 和 kimi-k3（阿里云百炼部署）默认保留客户端传入的历史 `reasoning_content`。建议在多轮请求中完整回传历史 assistant 消息及其 `reasoning_content`。
-
-多轮对话中，`preserve_thinking` 控制模型是否读取历史 assistant 消息中的 `reasoning_content`。设为 `true` 后，这些思考内容会拼接到下一轮输入。客户端需在请求的 `messages` 中提供历史 assistant 消息及其 `reasoning_content`。各型号的默认值以[Chat Completions 参数说明](../../../model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md)为准。
-
-> **重要**
->
-> 支持的模型及各模型的默认值，请参见 [Chat Completions 参数说明](../../../model-api-reference/qwen-api-reference/qwen-api-via-openai-chat-completions.md#afcd41d2b57zf) 和 [DashScope 参数说明](../../../model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md#2a1c410015otp)。
-
-> 对于支持此参数的 Qwen3.8 Max、Qwen3.7、Qwen3.6 和 Kimi 型号，若历史消息中不包含 `reasoning_content`，开启此参数不会报错。
-
-> 开启后，历史对话中的 `reasoning_content` 会计入输入 Token 数量和计费。
-
-<a id="sec-tabs-14"></a>
-
-<a id="openai兼容-4"></a>
-
-<a id="openai兼容-4-h4"></a>
-
-#### OpenAI兼容
-
-> **说明**
->
-> `preserve_thinking`非 OpenAI 标准参数，使用 Python SDK需通过`extra_body`传入。
-
-<a id="sec-tabs-15"></a>
-
-<a id="python-5"></a>
-
-<a id="python-5-h4"></a>
-
-#### Python
-
 <a id="6q1m6d42gm7zm"></a>
-
-### 示例代码
-
-<a id="code-block-28"></a>
-
-```python
-from openai import OpenAI
-import os
-
-client = OpenAI(
-    # 如果没有配置环境变量，请用阿里云百炼API Key替换：api_key="sk-xxx"
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
-)
-
-# 第一轮对话
-messages = [
-    {"role": "user", "content": "我需要为一个日均千万消息的电商系统选择消息队列，请推荐"}
-]
-
-first_reasoning = ""
-first_content = ""
-is_answering = False
-
-completion = client.chat.completions.create(
-    model="qwen4-max",
-    messages=messages,
-    extra_body={"enable_thinking": True},
-    stream=True,
-    stream_options={"include_usage": True},
-)
-
-print("=" * 20 + "第一轮思考过程" + "=" * 20)
-
-for chunk in completion:
-    if not chunk.choices:
-        continue
-    delta = chunk.choices[0].delta
-    if hasattr(delta, "reasoning_content") and delta.reasoning_content is not None:
-        first_reasoning += delta.reasoning_content
-        if not is_answering:
-            print(delta.reasoning_content, end="", flush=True)
-    if hasattr(delta, "content") and delta.content:
-        if not is_answering:
-            print("\n" + "=" * 20 + "第一轮回复" + "=" * 20)
-            is_answering = True
-        print(delta.content, end="", flush=True)
-        first_content += delta.content
-
-# 第二轮对话：传递思考过程，追问模型为什么排除了Kafka
-messages = [
-    {"role": "user", "content": "我需要为一个日均千万消息的电商系统选择消息队列，请推荐"},
-    {
-        "role": "assistant",
-        "content": first_content,
-        "reasoning_content": first_reasoning,
-    },
-    {"role": "user", "content": "你在对比时为什么排除了Kafka？"},
-]
-
-reasoning_content = ""
-answer_content = ""
-is_answering = False
-
-# preserve_thinking 通过 extra_body 传入
-completion = client.chat.completions.create(
-    model="qwen4-max",
-    messages=messages,
-    extra_body={
-        "enable_thinking": True,
-        "preserve_thinking": True,
-    },
-    stream=True,
-    stream_options={"include_usage": True},
-)
-
-print("\n" + "=" * 20 + "第二轮思考过程" + "=" * 20)
-
-for chunk in completion:
-    if not chunk.choices:
-        continue
-    delta = chunk.choices[0].delta
-    if hasattr(delta, "reasoning_content") and delta.reasoning_content is not None:
-        if not is_answering:
-            print(delta.reasoning_content, end="", flush=True)
-        reasoning_content += delta.reasoning_content
-    if hasattr(delta, "content") and delta.content:
-        if not is_answering:
-            print("\n" + "=" * 20 + "第二轮回复" + "=" * 20)
-            is_answering = True
-        print(delta.content, end="", flush=True)
-        answer_content += delta.content
-```
 
 <a id="zj18n55n2hahz"></a>
 
-### 返回结果
-
-<a id="code-block-29"></a>
-
-```text
-====================第一轮思考过程====================
-用户需要为日均千万消息的电商系统选择消息队列。让我从吞吐量、可靠性、延迟消息、事务支持等维度对比主流方案...
-
-RocketMQ：阿里电商场景验证，原生支持事务消息和延迟消息，分区级严格有序...
-Kafka：极高吞吐量，但无原生事务消息和延迟消息支持，需自研补偿机制...
-RabbitMQ：延迟低，但集群扩展能力有限，峰值万级TPS...
-====================第一轮回复====================
-综合电商场景的核心需求（事务消息、延迟消息、顺序性、峰值应对），推荐 Apache RocketMQ。如果团队已有 Kafka 生态或需强实时分析能力，Kafka 也是可行方案。
-====================第二轮思考过程====================
-用户在追问为什么排除了Kafka。回顾我的历史思考过程，我并没有排除Kafka，而是给了它4星评分。让我参考之前的详细对比分析来解释...
-
-在上一轮思考中，我对比了RocketMQ和Kafka在事务消息、延迟消息、顺序性方面的差异。Kafka的劣势主要在于需要额外架构设计来补齐电商特有语义...
-====================第二轮回复====================
-我并没有排除Kafka。Kafka在吞吐量和生态方面表现优秀，之所以RocketMQ评分略高，是因为电商核心链路的"开箱即用"特性匹配度：RocketMQ原生支持事务消息和延迟消息，而Kafka需要通过Outbox Pattern等架构模式自行实现。如果团队已有Kafka生态，它完全能胜任千万级消息场景。
-```
-
-<a id="node-js-3"></a>
-
-<a id="node-js-3-h4"></a>
-
-#### Node.js
-
 <a id="myoz9dl6pyu63"></a>
-
-### 示例代码
-
-<a id="code-block-30"></a>
-
-```javascript
-import OpenAI from "openai";
-import process from 'process';
-
-const openai = new OpenAI({
-    // 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-    apiKey: process.env.DASHSCOPE_API_KEY,
-    baseURL: 'https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1'
-});
-
-async function main() {
-    // 第一轮对话
-    let firstReasoning = '';
-    let firstContent = '';
-    let isAnswering = false;
-
-    const stream1 = await openai.chat.completions.create({
-        model: 'qwen4-max',
-        messages: [{ role: 'user', content: '我需要为一个日均千万消息的电商系统选择消息队列，请推荐' }],
-        stream: true,
-        enable_thinking: true
-    });
-
-    console.log('='.repeat(20) + '第一轮思考过程' + '='.repeat(20));
-
-    for await (const chunk of stream1) {
-        if (!chunk.choices?.length) continue;
-        const delta = chunk.choices[0].delta;
-        if (delta.reasoning_content !== undefined && delta.reasoning_content !== null) {
-            firstReasoning += delta.reasoning_content;
-            if (!isAnswering) process.stdout.write(delta.reasoning_content);
-        }
-        if (delta.content !== undefined && delta.content) {
-            if (!isAnswering) {
-                console.log('\n' + '='.repeat(20) + '第一轮回复' + '='.repeat(20));
-                isAnswering = true;
-            }
-            process.stdout.write(delta.content);
-            firstContent += delta.content;
-        }
-    }
-
-    // 第二轮对话：传递思考过程
-    let reasoningContent = '';
-    let answerContent = '';
-    isAnswering = false;
-
-    const stream2 = await openai.chat.completions.create({
-        model: 'qwen4-max',
-        messages: [
-            { role: 'user', content: '我需要为一个日均千万消息的电商系统选择消息队列，请推荐' },
-            {
-                role: 'assistant',
-                content: firstContent,
-                reasoning_content: firstReasoning
-            },
-            { role: 'user', content: '你在对比时为什么排除了Kafka？' }
-        ],
-        stream: true,
-        enable_thinking: true,
-        // preserve_thinking 作为顶层参数传入
-        preserve_thinking: true
-    });
-
-    console.log('\n' + '='.repeat(20) + '第二轮思考过程' + '='.repeat(20));
-
-    for await (const chunk of stream2) {
-        if (!chunk.choices?.length) continue;
-        const delta = chunk.choices[0].delta;
-        if (delta.reasoning_content !== undefined && delta.reasoning_content !== null) {
-            if (!isAnswering) process.stdout.write(delta.reasoning_content);
-            reasoningContent += delta.reasoning_content;
-        }
-        if (delta.content !== undefined && delta.content) {
-            if (!isAnswering) {
-                console.log('\n' + '='.repeat(20) + '第二轮回复' + '='.repeat(20));
-                isAnswering = true;
-            }
-            process.stdout.write(delta.content);
-            answerContent += delta.content;
-        }
-    }
-}
-
-main();
-```
 
 <a id="83wsvftv26m9f"></a>
 
-### 返回结果
-
-<a id="code-block-31"></a>
-
-```text
-====================第一轮思考过程====================
-用户需要为日均千万消息的电商系统选择消息队列。让我从吞吐量、可靠性、延迟消息、事务支持等维度对比主流方案...
-====================第一轮回复====================
-综合电商场景的核心需求，推荐 Apache RocketMQ。如果团队已有 Kafka 生态，Kafka 也是可行方案。
-====================第二轮思考过程====================
-用户追问为什么排除了Kafka。参考我之前的思考过程，我并没有排除Kafka...
-====================第二轮回复====================
-我并没有排除Kafka。Kafka在吞吐量和生态方面表现优秀，之所以RocketMQ评分略高，是因为电商核心链路的"开箱即用"特性匹配度。
-```
-
-<a id="http-5"></a>
-
-<a id="http-5-h4"></a>
-
-#### HTTP
-
 <a id="ayokqnr2jhn7d"></a>
-
-### 示例代码
-
-<a id="sec-tabs-16"></a>
-
-<a id="curl-5"></a>
-
-<a id="curl-5-h4"></a>
-
-#### curl
-
-<a id="code-block-32"></a>
-
-```bash
-# 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-curl -X POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions \
--H "Authorization: Bearer $DASHSCOPE_API_KEY" \
--H "Content-Type: application/json" \
--d '{
-    "model": "qwen4-max",
-    "messages": [
-        {
-            "role": "user",
-            "content": "我需要为一个日均千万消息的电商系统选择消息队列，请推荐"
-        },
-        {
-            "role": "assistant",
-            "content": "综合电商场景的核心需求，推荐 Apache RocketMQ。",
-            "reasoning_content": "用户需要为日均千万消息的电商系统选择消息队列。RocketMQ原生支持事务消息和延迟消息，更适合电商场景。Kafka吞吐量极高但需自研补偿机制。"
-        },
-        {
-            "role": "user",
-            "content": "你在对比时为什么排除了Kafka？"
-        }
-    ],
-    "stream": true,
-    "stream_options": {
-        "include_usage": true
-    },
-    "enable_thinking": true,
-    "preserve_thinking": true
-}'
-```
 
 <a id="9llmpvme58had"></a>
 
-### 返回结果
+### 传递思考过程
 
-以下为 `qwen3.8-max` 的返回示例，用于说明响应字段。
+<a id="sec-tabs-5"></a>
 
-<a id="code-block-33"></a>
+<a id="responses-5"></a>
 
-```json
-data: {"choices":[{"delta":{"content":null,"role":"assistant","reasoning_content":""},"index":0,"logprobs":null,"finish_reason":null}],"object":"chat.completion.chunk","usage":null,"created":1743523200,"system_fingerprint":null,"model":"qwen4-max","id":"chatcmpl-example-001"}
+<a id="responses-5-h4"></a>
 
-.....
+#### Responses
 
-data: {"choices":[{"finish_reason":"stop","delta":{"content":"","reasoning_content":null},"index":0,"logprobs":null}],"object":"chat.completion.chunk","usage":null,"created":1743523200,"system_fingerprint":null,"model":"qwen4-max","id":"chatcmpl-example-001"}
+要让模型参考上一轮的思考过程，请将完整的 `output` 追加到下一轮的 `input`，保留其中的 `reasoning` 条目。仅用 `previous_response_id` [接续对话](../../../model-api-reference/qwen-api-reference/migrate-to-responses.md#conversation)时，不会自动传递明文思考过程。
 
-data: {"choices":[],"object":"chat.completion.chunk","usage":{"prompt_tokens":3463,"completion_tokens":2387,"total_tokens":5850,"completion_tokens_details":{"reasoning_tokens":1347}},"created":1743523200,"system_fingerprint":null,"model":"qwen4-max","id":"chatcmpl-example-001"}
+<a id="code-block-9"></a>
 
-data: [DONE]
+```python
+import os
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ["DASHSCOPE_API_KEY"],
+    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+)
+
+history = []
+questions = [
+    "31 乘以 7 是多少？只答数字。",
+    "再加 9 等于多少？只答数字。",
+]
+for question in questions:
+    history.append({"role": "user", "content": question})
+    response = client.responses.create(
+        model="qwen4-max",
+        input=history,
+        reasoning={"effort": "low"},
+        store=False,
+    )
+    history.extend(response.output)
+    print(response.output_text)
 ```
 
 <a id="dashscope-5"></a>
@@ -1867,152 +541,65 @@ data: [DONE]
 
 #### DashScope
 
-> **说明**
->
-> Java SDK暂不支持`preserve_thinking`参数。通过HTTP调用时，请将`preserve_thinking`放入`parameters`对象中。
+要让模型参考上一轮的思考过程，请设置 `preserve_thinking=true`，并将包含 `reasoning_content` 的 `assistant` 消息原样追加到 `messages`。
 
-<a id="sec-tabs-17"></a>
-
-<a id="python-6"></a>
-
-<a id="python-6-h4"></a>
-
-#### Python
+模型使用的历史思考按输入 Token 计费。[查看支持的模型和默认值](../../../model-api-reference/qwen-api-reference/qwen-api-via-dashscope.md#preserve-thinking)
 
 <a id="2hybb7qx5x673"></a>
 
-### 示例代码
+<a id="km28zc40ouxpi"></a>
 
-<a id="code-block-34"></a>
+<a id="fig-code-group-2"></a>
+
+<a id="fig-code-group-2-python-tab"></a>
+
+Python
+
+<a id="code-code-group-2-python"></a>
 
 ```python
 import os
 import dashscope
 
-# 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的region取值不同。
 client = dashscope.Client(
-    # 若没有配置环境变量，请用阿里云百炼API Key将下行替换为：api_key="sk-xxx"
-    # 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
     api_key=os.getenv("DASHSCOPE_API_KEY"),
     workspace="{WorkspaceId}",
     region="cn-beijing",
 )
 
-# 第一轮对话
-messages = [
-    {"role": "user", "content": [{"text": "我需要为一个日均千万消息的电商系统选择消息队列，请推荐"}]}
+messages = []
+questions = [
+    "31 乘以 7 是多少？只答数字。",
+    "再加 9 等于多少？只答数字。",
 ]
-
-first_reasoning = ""
-first_content = ""
-is_answering = False
-
-completion = client.multimodal.chat.create(
-    model="qwen4-max",
-    messages=messages,
-    enable_thinking=True,
-    stream=True,
-    # 流式输出默认为增量模式：每个数据块仅包含新生成的内容。
-)
-
-print("=" * 20 + "第一轮思考过程" + "=" * 20)
-
-for chunk in completion:
-    content_text = chunk.choices[0].delta.content or ""
-    reasoning_text = chunk.choices[0].delta.reasoning_content or ""
-    if content_text == "" and reasoning_text == "":
-        pass
-    else:
-        if reasoning_text != "" and content_text == "":
-            print(reasoning_text, end="", flush=True)
-            first_reasoning += reasoning_text
-        elif content_text != "":
-            if not is_answering:
-                print("\n" + "=" * 20 + "第一轮回复" + "=" * 20)
-                is_answering = True
-            print(content_text, end="", flush=True)
-            first_content += content_text
-
-# 第二轮对话：传递思考过程
-messages = [
-    {"role": "user", "content": [{"text": "我需要为一个日均千万消息的电商系统选择消息队列，请推荐"}]},
-    {
+for question in questions:
+    messages.append({"role": "user", "content": [{"text": question}]})
+    stream = client.multimodal.chat.create(
+        model="qwen4-max",
+        messages=messages,
+        enable_thinking=True,
+        parameters={"preserve_thinking": True},
+        stream=True,
+    )
+    answer = ""
+    reasoning = ""
+    for chunk in stream:
+        delta = chunk.choices[0].delta
+        answer += delta.content or ""
+        reasoning += delta.reasoning_content or ""
+    messages.append({
         "role": "assistant",
-        "content": [{"text": first_content}],
-        "reasoning_content": first_reasoning,
-    },
-    {"role": "user", "content": [{"text": "你在对比时为什么排除了Kafka？"}]},
-]
-
-reasoning_content = ""
-answer_content = ""
-is_answering = False
-
-completion = client.multimodal.chat.create(
-    model="qwen4-max",
-    messages=messages,
-    enable_thinking=True,
-    # 传递思考过程（preserve_thinking 非 SDK 签名参数，统一通过 parameters 传入）
-    parameters={"preserve_thinking": True},
-    stream=True,
-    # 流式输出默认为增量模式：每个数据块仅包含新生成的内容。
-)
-
-print("\n" + "=" * 20 + "第二轮思考过程" + "=" * 20)
-
-for chunk in completion:
-    content_text = chunk.choices[0].delta.content or ""
-    reasoning_text = chunk.choices[0].delta.reasoning_content or ""
-    if content_text == "" and reasoning_text == "":
-        pass
-    else:
-        if reasoning_text != "" and content_text == "":
-            print(reasoning_text, end="", flush=True)
-            reasoning_content += reasoning_text
-        elif content_text != "":
-            if not is_answering:
-                print("\n" + "=" * 20 + "第二轮回复" + "=" * 20)
-                is_answering = True
-            print(content_text, end="", flush=True)
-            answer_content += content_text
+        "content": [{"text": answer}],
+        "reasoning_content": reasoning,
+    })
+    print(answer)
 ```
 
-<a id="1wpk5lk2sxtce"></a>
+<a id="fig-code-group-2-curl-tab"></a>
 
-### 返回结果
+curl
 
-<a id="code-block-35"></a>
-
-```text
-====================第一轮思考过程====================
-用户需要为日均千万消息的电商系统选择消息队列。让我从吞吐量、可靠性、延迟消息、事务支持等维度对比主流方案...
-====================第一轮回复====================
-综合电商场景的核心需求，推荐 Apache RocketMQ。如果团队已有 Kafka 生态，Kafka 也是可行方案。
-====================第二轮思考过程====================
-用户追问为什么排除了Kafka。参考我之前的思考过程，我并没有排除Kafka...
-====================第二轮回复====================
-我并没有排除Kafka。Kafka在吞吐量和生态方面表现优秀，之所以RocketMQ评分略高，是因为电商核心链路的"开箱即用"特性匹配度。
-```
-
-<a id="http-6"></a>
-
-<a id="http-6-h4"></a>
-
-#### HTTP
-
-<a id="km28zc40ouxpi"></a>
-
-### 示例代码
-
-<a id="sec-tabs-18"></a>
-
-<a id="curl-6"></a>
-
-<a id="curl-6-h4"></a>
-
-#### curl
-
-<a id="code-block-36"></a>
+<a id="code-code-group-2-curl"></a>
 
 ```bash
 # 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
@@ -2026,16 +613,16 @@ curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services
         "messages":[
             {
                 "role": "user",
-                "content": [{"text": "我需要为一个日均千万消息的电商系统选择消息队列，请推荐"}]
+                "content": [{"text": "31 乘以 7 是多少？只答数字。"}]
             },
             {
                 "role": "assistant",
-                "content": [{"text": "综合电商场景的核心需求，推荐 Apache RocketMQ。"}],
-                "reasoning_content": "用户需要为日均千万消息的电商系统选择消息队列。RocketMQ原生支持事务消息和延迟消息，更适合电商场景。Kafka吞吐量极高但需自研补偿机制。"
+                "content": [{"text": "217"}],
+                "reasoning_content": "31 × 7 = 217"
             },
             {
                 "role": "user",
-                "content": [{"text": "你在对比时为什么排除了Kafka？"}]
+                "content": [{"text": "再加 9 等于多少？只答数字。"}]
             }
         ]
     },
@@ -2048,40 +635,11 @@ curl -X POST "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services
 }'
 ```
 
+<a id="1wpk5lk2sxtce"></a>
+
 <a id="rq5sek85kfs70"></a>
 
-### 返回结果
-
-<a id="code-block-37"></a>
-
-```text
-id:1
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"用户","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":3466,"output_tokens":3,"input_tokens":3463,"output_tokens_details":{"reasoning_tokens":1}},"request_id":"example-request-001"}
-
-id:2
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"追问","role":"assistant"},"finish_reason":"null"}]},"usage":{"total_tokens":3467,"output_tokens":4,"input_tokens":3463,"output_tokens_details":{"reasoning_tokens":2}},"request_id":"example-request-001"}
-
-......
-
-id:200
-event:result
-:HTTP_STATUS/200
-data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"","role":"assistant"},"finish_reason":"stop"}]},"usage":{"total_tokens":5850,"output_tokens":2387,"input_tokens":3463,"output_tokens_details":{"reasoning_tokens":1347}},"request_id":"example-request-001"}
-```
-
-<a id="其他功能"></a>
-
-<a id="8fa1d9d3a7jxk"></a>
-
-### 其他功能
-
--   [多轮对话](multi-round-conversation.md#9c315c95a8omt)
--   [工具调用](tool-calls/qwen-function-calling.md#fbf3d739f2q9f)
--   [联网搜索](tool-calls/web-search.md#9b41940862qf3)
+两轮依次输出 `217` 和 `226`。
 
 <a id="计费说明"></a>
 
@@ -2102,125 +660,62 @@ data:{"output":{"choices":[{"message":{"content":"","reasoning_content":"","role
 
 ## 常见问题
 
-<a id="accordion-q-chat-completions-同时传入-reasoning-effort-none-和-enable-thinking-false-会怎样"></a>
-
-Q：Chat Completions 同时传入 reasoning\_effort="none" 和 enable\_thinking=False 会怎样？
-
-如果模型支持通过 `reasoning_effort="none"` 关闭思考，同时传入 `extra_body={"chat_template_kwargs": {"enable_thinking": False}}` 时，请求正常返回 HTTP 200，响应只有最终答案，没有思考内容。
-
 <a id="accordion-q-怎么关闭思考模式"></a>
 
 Q：怎么关闭思考模式？
 
-是否能关闭思考模式取决于所用模型：
+使用 Responses 时，如果模型支持关闭思考，设置 `reasoning.effort="none"`。使用 DashScope 时，请按模型选择参数。
 
 -   混合思考模式模型（如 qwen3.6-plus、deepseek-v4-pro）：将 `enable_thinking` 设为 `false` 即可关闭；
 -   仅思考模式模型（如 glm-5.4、glm-5.3、kimi-k2.7-code）：无法关闭。
 -   kimi-k3.1-pro 和 kimi-k3 默认开启思考，可通过 `enable_thinking=false` 关闭，但建议保持开启。kimi-k3.1-pro 关闭思考会显著影响输出效果，强烈建议保持开启。
 
-`enable_thinking` 是百炼的扩展参数，不属于 OpenAI 标准字段。使用 OpenAI Java SDK 时，`ChatCompletionCreateParams` 不原生支持该字段，需通过 `extraBody` 方法传入：
-
-<a id="code-block-38"></a>
-
-```java
-// enable_thinking 非 OpenAI 标准参数，Java SDK 需通过 extra_body 传递
-ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-    .model("qwen3.6-plus")
-    .messages(List.of(
-        ChatCompletionMessageParam.builder()
-            .role(ChatCompletionMessageParamRole.USER)
-            .content("你好")
-            .build()
-    ))
-    .extraBody(Map.of("enable_thinking", false))
-    .build();
-
-client.chat().completions().create(params);
-```
-
 <a id="accordion-q-如何确认思考模式是否已开启"></a>
 
 Q：如何确认思考模式是否已开启？
 
-若思考模式与非思考模式下的调用耗时差异极小，说明思考模式可能未实际开启。按以下步骤排查：
-
-1.  检查 API 请求中是否正确传入 `enable_thinking=true` 参数。使用 OpenAI Java SDK 时，该参数需通过 `extraBody` 传入（参见上一问示例）。
-2.  查看响应中是否包含 `reasoning_content` 字段，并确认用量中 `reasoning_tokens` 大于 0。不包含该字段或 `reasoning_tokens=0` 表示思考模式未启用。
-3.  对比思考与非思考模式下的响应时间与 `completion_tokens`。启用思考模式后，响应中会出现 `reasoning_content` 字段，且总耗时显著增加（实测约为非思考模式的 3 倍）；若两者耗时差异极小，说明思考模式未实际生效，请检查参数是否正确传入并重试。
-
-<a id="accordion-q-qwen3-7-plus-调用响应慢如何排查"></a>
-
-Q：qwen3.7-plus 调用响应慢如何排查？
-
-qwen3.7-plus 属于混合思考模式模型，且默认开启思考模式。思考过程会生成大量推理 Token（实测占总输出 Token 的 60% 以上），因此单次调用的总耗时明显长于非思考模式。此时 Token 生成速度本身并无异常（实测约 52～54 Tokens/s），总耗时的差异主要来自思考过程产生的 Token 数量，而非模型或网络变慢。
-
-排查步骤：
-
-1.  确认是否开启了思考模式。qwen3.7-plus 默认开启，可根据响应中是否返回 `reasoning_content` 字段判断。
-2.  查看响应用量中的 `completion_tokens` 与 `reasoning_tokens`。若 `reasoning_tokens` 占比较高，则总耗时长属于思考模式的预期表现。
-3.  若无需思考过程，在请求中将 `enable_thinking` 设为 `false` 关闭思考模式。关闭后输出 Token 大幅减少，实测总耗时可降低 60%～75%。
-4.  若需保留思考能力，可改用**流式输出**，以更快获得首个 Token 并实时查看思考过程，避免长时间等待完整响应。
-
-> 用量统计中展示的是单次调用的整体耗时（含思考 Token 的生成时间），并非单个 Token 的生成延迟。
+使用 Responses 时，在 `response.completed` 中查看 `usage.output_tokens_details.reasoning_tokens`。值大于 0 表明本次请求生成了思考 Token。
 
 <a id="accordion-q-如何以非流式-同步-方式调用深度思考模型"></a>
 
 Q：如何以非流式（同步）方式调用深度思考模型？
 
-本文示例默认采用流式输出（推荐，可实时查看思考过程、避免长时间等待）。商业版深度思考模型（如 qwen-plus、qwen-flash 等）也支持非流式（同步）输出，一次性返回完整的思考过程与回复。
+对于支持非流式输出的模型，在 Responses 请求中设置 `stream=False`。复用[快速开始](#0be77a07d89w8)中的 OpenAI 客户端，直接读取返回对象的 `output_text`。需要思考摘要时，从 `output` 中的 `reasoning` 项读取 `summary`。
 
-> 将流式示例改为非流式时，请同步修改**结果解析代码**：非流式调用返回的是完整的响应对象（`completion`），**不能**再像流式示例那样通过 `for chunk in completion` 迭代（否则会报错 `'tuple' object has no attribute 'choices'`），而应直接读取 `completion.choices[0].message.reasoning_content`（思考过程）与 `completion.choices[0].message.content`（回复内容）。此外，`stream=False` 时不能设置 `stream_options` 参数。
-
-以下以 OpenAI 兼容接口、非流式调用 qwen4-max 开启思考模式为例：
-
-<a id="code-block-39"></a>
+<a id="code-block-10"></a>
 
 ```python
-from openai import OpenAI
-import os
-
-client = OpenAI(
-    # 如果没有配置环境变量，请用阿里云百炼API Key替换：api_key="sk-xxx"
-    # 各地域的API Key不同。获取API Key：https://help.aliyun.com/zh/model-studio/get-api-key
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
-    # 以下为华北2（北京）地域的配置，调用时请将{WorkspaceId}替换为真实的业务空间ID，各地域的配置不同。
-    base_url="https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+response = client.responses.create(
+    model="qwen4-max",
+    input="计算 137 × 281 + 69 的值，仅输出最终整数。",
+    reasoning={"effort": "low", "summary": "auto"},
+    store=False,
+    stream=False,
 )
-
-completion = client.chat.completions.create(
-    model="qwen4-max",  # 请替换为支持非流式输出的深度思考模型
-    messages=[{"role": "user", "content": "你是谁"}],
-    extra_body={"enable_thinking": True},
-    stream=False,  # 非流式（同步）输出；stream=False 时不能设置 stream_options
-)
-
-# 非流式返回完整响应对象，直接读取 message，无需（也不能）迭代
-message = completion.choices[0].message
-print("=" * 20 + "思考过程" + "=" * 20 + "\n")
-print(getattr(message, "reasoning_content", "") or "")
-print("\n" + "=" * 20 + "完整回复" + "=" * 20 + "\n")
-print(message.content)
+for item in response.output:
+    if item.type == "reasoning":
+        for part in item.summary:
+            print(part.text)
+print(response.output_text)
 ```
 
-> 部分模型（如 qwen3.5-122b-a10b、qwen3.5-27b 等开源版）仅支持流式输出，非流式调用会报错 `parameter.enable_thinking only support stream call`，此类模型请使用流式调用。
+<a id="accordion-q-免费额度用完后如何购买-token"></a>
 
-<a id="accordion-q-免费额度-用完后如何购买-token"></a>
-
-Q： 免费额度 用完后如何购买 Token？
+Q：免费额度用完后如何购买 Token？
 
 前往[费用与成本](https://usercenter2.aliyun.com/home)中心充值，保持账户余额充足即可正常调用模型。
 
-> 超出免费额度后自动扣费，出账周期为分钟级，消费明细请前往 \*\*[账单详情](https://billing-cost.console.aliyun.com/finance/expense-report/expense-detail-by-instance)\*\* 进行查看。
+> 超出免费额度后自动扣费，出账周期为分钟级，消费明细请前往 [**账单详情**](https://billing-cost.console.aliyun.com/finance/expense-report/expense-detail-by-instance) 进行查看。
 
 <a id="accordion-q-如何接入-chatbox-cherry-studio-cline-或-dify"></a>
 
-Q：如何接入 Chatbox 、 Cherry Studio 、 Cline 或 Dify ？
+Q：如何接入 Chatbox、Cherry Studio、Cline 或 Dify？
 
 请根据所用工具参考以下步骤：
 
 > 以下以常用工具为例，其他大模型工具的接入方法类似。
 
-<a id="sec-tabs-19"></a>
+<a id="sec-tabs-6"></a>
 
 <a id="chatbox"></a>
 
@@ -2248,7 +743,7 @@ Q：如何接入 Chatbox 、 Cherry Studio 、 Cline 或 Dify ？
 
 <a id="accordion-q-可以上传图片或文档进行提问吗"></a>
 
-Q： 可以上传图片或文档进行提问吗 ？
+Q：可以上传图片或文档进行提问吗？
 
 Qwen4-35B-A3B 支持文本、图片和视频输入。Qwen3-VL 模型支持图片深度思考，[Qwen-Long](specialized-models/long-context-qwen-long.md) 模型支持文档输入。
 
@@ -2263,7 +758,7 @@ Q：如何在使用 LangChain 时输出思考过程？
     将 `langchain_community` 和 `dashscope` 更新到最新版本：
     
 
-<a id="code-block-40"></a>
+<a id="code-block-11"></a>
 
 ```bash
 pip install -U langchain_community dashscope
@@ -2274,7 +769,7 @@ pip install -U langchain_community dashscope
     通过以下代码分别打印思考过程与回复内容：
     
 
-<a id="code-block-41"></a>
+<a id="code-block-12"></a>
 
 ```python
 from langchain_community.chat_models.tongyi import ChatTongyi
@@ -2301,20 +796,9 @@ for chunk in completion:
         print(chunk.content,end="",flush=True)
 ```
 
-输出示例：
+<a id="accordion-q-如何查看-token-用量和调用次数"></a>
 
-<a id="code-block-42"></a>
-
-```text
-====================思考过程 ====================
-好的，用户问“你是谁”，我需要给出一个准确且友好的回答。首先，我应该介绍自己的名字和基本功能，让用户了解我的用途。然后，可能需要提到我是通义实验室研发的，这样增加权威性。还要说明我能做什么，比如回答问题、创作文字等，这样用户知道可以怎么使用我。同时，保持语气亲切，避免太技术化的术语，让回答更易懂。另外，可能需要检查是否有遗漏的信息，比如多语言支持或者应用场景，但用户的问题比较基础，可能不需要太详细。最后，确保回答简洁明了，不冗长，符合用户的快速获取信息的需求。
-====================回复内容====================
-我是Qwen3，是阿里巴巴集团旗下的通义实验室自主研发的超大规模语言模型。我可以帮助你回答问题、创作文字（如写故事、公文、邮件、剧本等）、进行逻辑推理、编程，甚至表达观点和玩游戏。我支持多种语言，包括但不限于中文、英文、德语、法语、西班牙语等，旨在为全球用户提供高效、便捷的服务。如果你有任何问题或需要帮助，欢迎随时告诉我！
-```
-
-<a id="accordion-q-如何查看token-消耗-量-及-调用次数"></a>
-
-Q：如何查看Token 消耗 量 及 调用次数？
+Q：如何查看 Token 用量和调用次数？
 
 模型调用发生后**分钟级**即可在监控图表查看。登录模型监控页面（[北京](https://bailian.console.aliyun.com/cn-beijing/model/telemetry)或[新加坡](https://bailian.console.aliyun.com/ap-southeast-1/model/telemetry)），在左侧导航栏选择**运维管理** > **模型监控**进入监控概览页，设置查询条件（例如，选择时间范围、业务空间等），再在**模型列表**区域找到目标模型并单击**查看详情**，即可查看该模型的调用统计结果。具体请参见[模型监控](../../model-monitoring/model-telemetry.md)文档。
 
@@ -2324,19 +808,11 @@ Q：如何查看Token 消耗 量 及 调用次数？
 
 Q：长提示词生成失败或超时怎么办？
 
-使用长提示词调用模型时出现生成失败或响应超时，通常是因为开启了思考模式（`enable_thinking` 为 `true`）。思考模式会增加处理时间，长提示词场景下可能导致响应被截断或请求超时。
-
-解决方案：
-
--   关闭思考模式：将 `enable_thinking` 设为 `false`，处理时间可从约 50 秒降至约 30 秒。
--   开启流式输出：将 `stream` 设为 `true`，避免非流式调用的超时限制。
--   调大超时时间：如需保留思考模式，请将客户端超时时间设为 180 秒以上。
+如果模型支持关闭思考，可在 Responses 请求中设置 `reasoning.effort="none"`。如需保留思考，设置 `stream=True` 逐步接收输出，并将客户端超时时间调至 180 秒或更长。
 
 <a id="accordion-q-使用第三方客户端调用深度思考模型时-输出思考标签后客户端断连怎么办"></a>
 
 Q：使用第三方客户端调用深度思考模型时，输出思考标签后客户端断连怎么办？
-
-该问题属于客户端侧问题，并非模型限制思考过程输出。百炼平台通过 `enable_thinking` 参数控制思考模式开关，模型返回结果中的 `reasoning_content` 字段包含完整思考过程内容，模型侧会正常返回思考内容。断连通常由客户端网络波动或客户端版本兼容问题引起。
 
 排查步骤：
 
@@ -2359,6 +835,8 @@ Q：使用视觉模型（如 qwen3-vl-plus）进行图片安全判断时，模�
 <a id="8202e9793agxx"></a>
 
 ## API 参考
+
+[Responses 参数](../../../model-api-reference/qwen-api-reference/openai-compatible-responses/qwen-api-via-openai-responses.md#f8eeeafac1c22)和[深度思考示例](../../../model-api-reference/toolkits-and-frameworks/compatibility-with-openai-responses-api.md#example-deep-thinking-title)。
 
 深度思考模型的输入输出参数，请参见[文本生成](../../../model-api-reference/qwen-api-reference.md)。
 
